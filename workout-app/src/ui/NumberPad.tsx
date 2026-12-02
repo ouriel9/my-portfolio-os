@@ -51,6 +51,11 @@ export interface NumberPadProps {
   editKey?: string | number
   captureKeyboard?: boolean
   disabled?: boolean
+  /**
+   * Shorter keys for a pad docked under content that must stay visible (workout):
+   * 56 px on normal phones, down to 44 px on short screens / large text.
+   */
+  compact?: boolean
   className?: string
 }
 
@@ -71,6 +76,7 @@ export function NumberPad({
   editKey,
   captureKeyboard,
   disabled,
+  compact,
   className,
 }: NumberPadProps) {
   const t = useStrings(uiStrings)
@@ -153,7 +159,8 @@ export function NumberPad({
   const plus = useAutoRepeat(() => nudge(1), { disabled: disabled || !step })
   const back = useLongPress(backspace, clear)
 
-  const key = cn(KEY_H, 'press grid place-items-center rounded-md bg-surface text-ink active:bg-press disabled:opacity-40 select-none')
+  const keyH = compact ? KEY_H_COMPACT : KEY_H
+  const key = cn(keyH, 'press grid place-items-center rounded-md bg-surface text-ink active:bg-press disabled:opacity-40 select-none')
   const digit = cn(key, 'text-[length:min(var(--text-screen-title),36px)] leading-none font-semibold num')
   const small = 'text-[length:min(var(--text-label),20px)] leading-tight font-semibold'
 
@@ -228,7 +235,7 @@ export function NumberPad({
             action.run()
           }}
           className={cn(
-            KEY_H,
+            keyH,
             'press col-span-3 rounded-md bg-primary px-2 text-[length:min(var(--text-body),22px)] leading-tight font-semibold text-on-primary',
             'active:opacity-90 disabled:opacity-40',
           )}
@@ -242,6 +249,7 @@ export function NumberPad({
 
 /** Key height: 56 px, a little taller on tall screens, never scaled up by large text. */
 const KEY_H = 'h-[min(3.5rem,max(56px,7dvh))]'
+const KEY_H_COMPACT = 'h-[min(3.5rem,max(44px,9dvh))]'
 
 function PadKey({
   children,

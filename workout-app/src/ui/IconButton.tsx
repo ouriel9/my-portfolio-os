@@ -16,8 +16,11 @@ export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   label: string
   icon: ReactNode
   variant?: 'ghost' | 'secondary' | 'primary'
-  /** md = 44 × 44, lg = 56 × 56. */
-  size?: 'md' | 'lg'
+  /**
+   * md = 44 × 44, lg = 56 × 56 (both grow with the text size).
+   * sm = 44 × 44 fixed: dense chrome that must not grow at large text (e.g. a keypad header).
+   */
+  size?: 'sm' | 'md' | 'lg'
   /** Marks a toggle-style icon button as on (aria-pressed). */
   pressed?: boolean
 }
@@ -41,7 +44,11 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       title={title ?? label}
       className={cn(
         'press inline-grid shrink-0 place-items-center rounded-full disabled:opacity-40',
-        size === 'md' ? 'size-11 [&_svg]:size-6' : 'size-14 [&_svg]:size-7',
+        size === 'sm'
+          ? 'size-[44px] [&_svg]:size-[min(1.5rem,28px)]'
+          : size === 'md'
+            ? 'size-11 [&_svg]:size-6'
+            : 'size-14 [&_svg]:size-7',
         variants[variant],
         className,
       )}

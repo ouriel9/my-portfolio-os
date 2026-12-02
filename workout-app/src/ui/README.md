@@ -48,7 +48,7 @@ Numeral utilities: `num` (tabular), `num-condensed` (wdth 75), `num-compressed` 
 ```ts
 Button({ variant?: 'primary'|'secondary'|'ghost'|'destructive', size?: 'lg'|'md', block?, loading?, icon?, iconEnd?, ...button })
 buttonClass({ variant, size, block, className })      // style a <Link> like a button
-IconButton({ label: string /*required*/, icon, variant?: 'ghost'|'secondary'|'primary', size?: 'md'|'lg', pressed? })
+IconButton({ label: string /*required*/, icon, variant?: 'ghost'|'secondary'|'primary', size?: 'sm'|'md'|'lg', pressed? })  // sm = fixed 44 px
 Sheet({ open?, defaultOpen?, onOpenChange?, onOpenChangeComplete?, trigger?, title, description?, hideTitle?,
         showClose? = true, headerEnd?, footer?, snapPoints?, snapPoint?, defaultSnapPoint?, onSnapPointChange?,
         keyboardAware?, dismissible? = true, fullHeight?, initialFocus?, className?, contentClassName?, children })
@@ -65,7 +65,7 @@ TextArea({ label, value, onValueChange?, onChange?, hint?, error?, hideLabel?, r
 fieldClass                                             // look of a text control, for custom inputs
 NumberPad({ value: string, onValueChange, allowDecimal? = true, maxDecimals? = 2, maxIntegerDigits? = 4, step?,
             min? = 0, max?, onNext?, onDone?, nextLabel?, doneLabel?, decimalKey?: '.'|',', editKey?,
-            captureKeyboard?, disabled? })
+            captureKeyboard?, disabled?, compact? })   // keys capped at 56 px; compact: 44–56 px
 NumberPadDisplay({ value: string, placeholder?, unit?, label, active?, invalid?, error?, onClick?, size?: 'num'|'md' })
 ListGroup({ title?, footer?, action?, insetDividers? = true, children })
 ListRow({ label, description?, detail?, icon?, onClick?, href?, chevron?, switch?: {checked, onCheckedChange},

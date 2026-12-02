@@ -52,10 +52,13 @@ test.describe('program editor', () => {
     await expect(rows.nth(1)).toContainText(BENCH)
 
     // …and with the keyboard (focus the handle, one arrow press = one place, announced).
-    // Only one press here: quick successive presses can lose a move (see SortableList race).
+    // Quick successive presses must all land (no move lost while the previous write is in flight):
+    // down, down, up = one place down.
     const benchHandle = page.getByRole('button', { name: `שינוי מיקום: ${BENCH}` })
     await benchHandle.focus()
     await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('ArrowUp')
     await expect(page.getByText(`${BENCH}, מקום 3 מתוך 9`)).toBeAttached()
     await expect(rows.nth(1)).toContainText(DECLINE)
     await expect(rows.nth(2)).toContainText(BENCH)

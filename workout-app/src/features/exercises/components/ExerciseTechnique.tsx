@@ -13,7 +13,7 @@ import { useId, useState, type ReactNode } from 'react'
 import type { ExerciseDef } from '@/core/types'
 import { getBuiltinExercise } from '@/data/library'
 import { routes } from '@/app/routes'
-import { useL, useLocale, useStrings } from '@/i18n'
+import { useL, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
 import { Button } from '@/ui/Button'
 import { cn } from '@/ui/cn'
@@ -105,7 +105,7 @@ function TechniqueBody({ exercise, compact }: { exercise: ExerciseDef; compact?:
           </p>
         </TextBlock>
       )}
-      <Tempo tempo={content?.tempo} />
+      <Tempo tempo={L.text(content?.tempo)} />
       {notes && <Notes text={notes} compact={compact} />}
       {!hasText && <p className="mt-6 px-4 text-body text-ink-2">{t.noContent}</p>}
       {!compact && <Defaults exercise={exercise} />}
@@ -212,16 +212,12 @@ function Steps({ title, items }: { title: string; items: string[] }) {
 
 function Tempo({ tempo }: { tempo?: string }) {
   const t = useStrings(exStrings)
-  const locale = useLocale()
   if (!tempo) return null
   const parsed = parseTempo(tempo)
-  // The explanation is authored in English only; Hebrew shows the structured part.
   if (!parsed) {
-    const text = locale === 'en' ? tempo : /isometric/i.test(tempo) ? t.tempoIsometric : null
-    if (!text) return null
     return (
       <TextBlock title={t.tempo}>
-        <p className="border-y border-line px-4 py-3 text-body text-ink">{text}</p>
+        <p className="border-y border-line px-4 py-3 text-body text-ink">{tempo}</p>
       </TextBlock>
     )
   }
@@ -236,7 +232,7 @@ function Tempo({ tempo }: { tempo?: string }) {
             </li>
           ))}
         </ol>
-        {locale === 'en' && parsed.explanation && <p className="text-body text-ink">{parsed.explanation}</p>}
+        {parsed.explanation && <p className="text-body text-ink">{parsed.explanation}</p>}
       </div>
     </TextBlock>
   )

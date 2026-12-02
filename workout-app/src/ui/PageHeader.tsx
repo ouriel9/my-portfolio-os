@@ -127,9 +127,10 @@ export function PageHeader({
       </div>
       {!compact && (
         <div ref={titleRef} className="px-4 pb-4 pt-1">
-          <div className="flex items-center gap-3">
+          {/* Large text: a leading plate takes its own line and long words break instead of overflowing. */}
+          <div className="flex flex-wrap items-center gap-3">
             {leading}
-            <h1 className="min-w-0 text-screen-title font-condensed text-ink">{title}</h1>
+            <h1 className="min-w-0 text-screen-title font-condensed text-ink [overflow-wrap:anywhere]">{title}</h1>
           </div>
           {subtitle != null && <p className="mt-1 text-body text-ink-2">{subtitle}</p>}
         </div>

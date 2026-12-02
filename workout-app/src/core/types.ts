@@ -81,7 +81,8 @@ export interface ExerciseContent {
   mistakes: LocalizedList
   breathing?: LocalizedText
   notes?: LocalizedText
-  tempo?: string
+  /** e.g. "3-1-1-0: …" — code first, then the explanation in each language. */
+  tempo?: LocalizedText
   sources?: string[]
 }
 
