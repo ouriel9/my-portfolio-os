@@ -76,7 +76,7 @@ export const historyStrings = defineStrings({
     energyBodyweight: 'Bodyweight used',
     energyDefault: 'default',
     energyMethod:
-      'MET method (Compendium of Physical Activities): the pace of your sets sets the intensity, times bodyweight and duration. Accurate to about 25% either way.',
+      'MET method, per the Compendium of Physical Activities: the pace of your sets sets the intensity, times bodyweight and duration. Accurate to about 25% either way.',
     energyAssumed: 'Log your bodyweight for a closer estimate.',
   },
   he: {
@@ -152,7 +152,7 @@ export const historyStrings = defineStrings({
     energyBodyweight: 'משקל גוף בחישוב',
     energyDefault: 'ברירת מחדל',
     energyMethod:
-      'שיטת MET (לפי Compendium of Physical Activities): קצב הסטים קובע את העצימות, כפול משקל הגוף ומשך האימון. הדיוק הוא בערך 25% לכל כיוון.',
+      'שיטת MET לפי ה־\u2066Compendium of Physical Activities\u2069: קצב הסטים קובע את העצימות, כפול משקל הגוף ומשך האימון. הדיוק הוא בערך 25% לכל כיוון.',
     energyAssumed: 'רישום משקל גוף ייתן הערכה מדויקת יותר.',
   },
 })

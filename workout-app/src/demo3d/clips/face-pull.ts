@@ -23,7 +23,7 @@
 import { CableTower } from '../props'
 import { type GripArmSpec, type PoseSpec, type Side, solvePose } from '../rig/pose'
 import { clamp01, smoothstep } from '../rig/math'
-import { type V3, add, addScaled, mix } from './helpers'
+import { type V3, add, addScaled, cross, mix, normalize } from './helpers'
 import { rep } from './timing'
 import { defineClip } from './types'
 
@@ -57,25 +57,35 @@ function body(p: number): PoseSpec {
 const head1 = solvePose(body(1)).frames.head
 
 /** Hand path (left hand; mirror x for the right). */
-const START: V3 = [0.15, 1.58, 0.6]
+const START: V3 = [0.15, 1.58, 0.635]
 // finish: beside the temple, in front of the ear, rope pulled apart
-const END: V3 = addScaled(add(head1.o, [0.29, 0.11, 0]), head1.z, 0.085)
+const END: V3 = addScaled(add(head1.o, [0.285, 0.12, 0]), head1.z, 0.1)
 
 function handL(p: number): V3 {
-  const back = smoothstep(clamp01(p / 0.85)) // straight back along the cable line first …
-  const spread = smoothstep(clamp01((p - 0.45) / 0.55)) // … then apart, up and back
-  return [mix(START[0], END[0], spread), mix(START[1], END[1], 0.35 * back + 0.65 * spread), mix(START[2], END[2], back)]
+  // straight back along the cable line first, then (last ~20 cm) apart, up and back
+  const spread = smoothstep(clamp01((p - 0.55) / 0.45))
+  return [mix(START[0], END[0], spread), mix(START[1], END[1], 0.3 * p + 0.7 * spread), mix(START[2], END[2], p)]
 }
 
-/** Overhand grip: thumbs in (toward the carabiner side), elbows out. */
-function grip(at: V3, side: Side, p: number): GripArmSpec {
+/** Thumb that gives palm normal `n` with fingers along `f` (left: n = f × t, right: n = t × f). */
+function thumbFor(f: V3, n: V3, side: Side): V3 {
+  return normalize(side === 'l' ? cross(n, f) : cross(f, n))
+}
+
+/**
+ * Overhand grip, elbows out. The palm faces down while the arms reach and
+ * turns to face forward as the shoulders rotate externally at the finish.
+ */
+function grip(at: V3, side: Side, p: number, fore: V3 | null): GripArmSpec {
   const sx = side === 'l' ? 1 : -1
+  const spread = smoothstep(clamp01((p - 0.5) / 0.5))
+  const palm = normalize([0, mix(-1, -0.1, spread), mix(0.15, 1, spread)])
   return {
     grip: at,
-    thumb: [-sx, 0, 0.45],
-    pole: [1, mix(-0.5, -0.45, p), mix(0.05, -0.3, p)],
+    thumb: fore ? thumbFor(fore, palm, side) : [-sx, 0, 0.2],
+    pole: [1, mix(-0.5, -0.4, p), mix(0.05, -0.25, p)],
     poleSpace: 'body',
-    wristFlex: mix(2, -8, p),
+    wristFlex: mix(2, -6, p),
   }
 }
 
@@ -95,8 +105,15 @@ export const facePull = defineClip({
     const p = timing.progress(t) // 0 = arms long toward the pulley, 1 = hands beside the temples
     const L = handL(p)
     const R: V3 = [-L[0], L[1], L[2]]
+    const base = body(p)
+    // pass 1 finds the forearms; pass 2 sets the thumbs for the wanted palm direction
+    const s1 = solvePose({ ...base, arms: { l: grip(L, 'l', p, null), r: grip(R, 'r', p, null) } })
+    const fore = (side: Side) => {
+      const f = s1.frames[side === 'l' ? 'lForearm' : 'rForearm']
+      return f.y
+    }
     return {
-      pose: { ...body(p), arms: { l: grip(L, 'l', p), r: grip(R, 'r', p) } },
+      pose: { ...base, arms: { l: grip(L, 'l', p, fore('l')), r: grip(R, 'r', p, fore('r')) } },
       props: { tower: { left: L, right: R } },
       effort: timing.effort(t),
     }

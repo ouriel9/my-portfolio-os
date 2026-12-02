@@ -20,6 +20,7 @@ import type { BodyweightEntry, Session, WorkoutSet } from '@/core/types'
 import { sessionEnergy, useGroupOf, useSetsBetween } from '../data'
 import { makeBodyweightAt } from '../lib/bodyweight'
 import { Kcal } from './Kcal'
+import { MetaLine } from './MetaLine'
 import { groupByBand, muscleRows, shiftWeek, weekStartFor, type BandGroup } from '../lib/weeks'
 import { progressStrings } from '../strings'
 
@@ -91,14 +92,15 @@ export function WeeklyMuscleSets({ sessions: finished, bodyweights }: { sessions
         <p className="py-6 text-body text-ink-2">{s.noSetsWeek}</p>
       ) : (
         <div className="flex flex-col">
-          <p className="-mt-1 mb-3 flex flex-wrap gap-x-1.5 text-body text-ink-2">
+          <MetaLine className="-mt-1 mb-3 text-body text-ink-2">
             <span>{s.weekSummary(sessions, hardSets)}</span>
             {kcal > 0 && (
-              <span>
-                · <Kcal value={kcal} /> <span className="text-caption">({s.weekKcal})</span>
+              <span className="inline-flex items-baseline gap-1">
+                <Kcal value={kcal} />
+                <span className="text-caption">{s.weekKcal}</span>
               </span>
             )}
-          </p>
+          </MetaLine>
           {/* Ruler: the productive band's edges on the bar scale. */}
           <div aria-hidden className="grid grid-cols-[minmax(0,7.5rem)_1fr_2.75rem] gap-3">
             <span />

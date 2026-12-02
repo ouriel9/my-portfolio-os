@@ -25,7 +25,7 @@ import { cn } from '@/ui/cn'
 import { DayTag } from '@/ui/DayTag'
 import { Duration } from '@/ui/Duration'
 import { EmptyState } from '@/ui/EmptyState'
-import { ArrowDownIcon, ArrowUpIcon, EqualsIcon, ScalesIcon } from '@/ui/icons'
+import { ArrowDownIcon, ArrowUpIcon, EqualsIcon, InfoIcon, ScalesIcon } from '@/ui/icons'
 import { ListGroup, ListRow } from '@/ui/List'
 import { NumberPad, NumberPadDisplay } from '@/ui/NumberPad'
 import { Num } from '@/ui/Num'
@@ -36,6 +36,7 @@ import { Sheet } from '@/ui/Sheet'
 import { Skeleton, SkeletonGroup, SkeletonRow } from '@/ui/Skeleton'
 import { Weight } from '@/ui/Weight'
 import { useUnitLabel, useUnits } from '@/ui/units'
+import { EnergySheet, EnergyValue, useSessionEnergy } from './components/Energy'
 import { LoadText } from './components/LoadText'
 import { setProgramTargets } from './data'
 import { useWorkoutIndex } from './hooks'
@@ -71,8 +72,10 @@ function Summary({ session, sets }: { session: Session; sets: WorkoutSet[] }) {
   const index = useWorkoutIndex(session)
   const latestBw = useLatestBodyweight() ?? null
   const [bwOpen, setBwOpen] = useState(false)
+  const [energyOpen, setEnergyOpen] = useState(false)
 
   const done = useMemo(() => sets.filter((s) => s.done), [sets])
+  const energy = useSessionEnergy(session, done)
   const totals = liveTotals(done, (id) => traitsOf(lookup(id)), session.bodyweightKg ?? latestBw)
   const duration = ((session.endedAt ?? Date.now()) - session.startedAt) / 1000
 
@@ -142,6 +145,18 @@ function Summary({ session, sets }: { session: Session; sets: WorkoutSet[] }) {
         <ListRow label={t.duration} trailing={<Duration seconds={duration} format="minutes" className="text-body text-ink" />} />
         <ListRow label={t.sets} trailing={<Num value={totals.done} className="text-body text-ink" />} />
         <ListRow label={t.volume} trailing={<Weight kg={Math.round(totals.volumeKg)} className="text-body text-ink" />} />
+        {energy && (
+          <ListRow
+            label={t.calories}
+            onClick={() => setEnergyOpen(true)}
+            trailing={
+              <span className="inline-flex items-center gap-2">
+                <EnergyValue kcal={energy.kcal} className="text-body text-ink" />
+                <InfoIcon aria-hidden size={20} className="text-ink-3" />
+              </span>
+            }
+          />
+        )}
       </ListGroup>
 
       {prRows.length > 0 && (
@@ -236,6 +251,12 @@ function Summary({ session, sets }: { session: Session; sets: WorkoutSet[] }) {
         </div>
       </div>
 
+      <EnergySheet
+        open={energyOpen}
+        onOpenChange={setEnergyOpen}
+        energy={energy}
+        onLogBodyweight={() => setBwOpen(true)}
+      />
       <BodyweightSheet
         open={bwOpen}
         onOpenChange={setBwOpen}

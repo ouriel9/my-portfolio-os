@@ -48,7 +48,7 @@ export function EnergyValue({ kcal, className }: { kcal: number; className?: str
   const t = useStrings(workoutStrings)
   return (
     <span className={cn('whitespace-nowrap', className)}>
-      <span aria-hidden>≈ </span>
+      ≈{' '}
       <Num value={kcal} unit={t.kcal} />
     </span>
   )
@@ -72,7 +72,7 @@ export function EnergySheet({
       {energy && (
         <>
           <p className="px-4 pb-4 text-ink" aria-live="polite">
-            <span aria-hidden className="text-title text-ink-2">
+            <span className="text-title text-ink-2">
               ≈{' '}
             </span>
             <Num value={energy.kcal} unit={t.kcal} size="num" condensed className="font-bold" />

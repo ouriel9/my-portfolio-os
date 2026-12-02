@@ -9,7 +9,7 @@ export function Kcal({ value, className }: { value: number; className?: string }
   const rtl = useLocale() === 'he'
   return (
     <bdi dir={rtl ? 'rtl' : 'ltr'} className={cn('whitespace-nowrap', className)}>
-      ≈ <Num value={value} maxDecimals={0} unit={s.kcal} />
+      ≈ <Num value={Math.round(value)} unit={s.kcal} />
     </bdi>
   )
 }

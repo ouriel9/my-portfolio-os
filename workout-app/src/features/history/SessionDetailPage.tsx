@@ -23,6 +23,7 @@ import { fmtDate, useL, useStrings } from '@/i18n'
 import { tap } from '@/native/haptics'
 import { usePrograms, dayIndexOf, sessionEnergy, sessionSummary, useGroupOf } from '@/features/progress/data'
 import { Kcal } from '@/features/progress/components/Kcal'
+import { MetaLine } from '@/features/progress/components/MetaLine'
 import { useProgressFormat } from '@/features/progress/format'
 import { makeBodyweightAt } from '@/features/progress/lib/bodyweight'
 import { exercisePRs } from '@/features/progress/lib/prFeed'
@@ -167,37 +168,23 @@ export default function SessionDetailPage() {
         }
       />
 
-      <p className="flex flex-wrap items-center gap-x-2 px-4 text-body text-ink-2">
+      <MetaLine className="px-4 text-body text-ink-2">
         <Duration seconds={summary.durationMs / 1000} format="minutes" className="text-ink" />
-        <span aria-hidden>·</span>
         <span>{s.sets(summary.workingSets)}</span>
-        {summary.volumeKg > 0 && (
-          <>
-            <span aria-hidden>·</span>
-            <Num value={fmt.value('volume', fmt.toUnit('volume', summary.volumeKg))} unit={unit} />
-          </>
-        )}
+        {summary.volumeKg > 0 && <Num value={fmt.value('volume', fmt.toUnit('volume', summary.volumeKg))} unit={unit} />}
         {energy && (
-          <>
-            <span aria-hidden>·</span>
-            <button
-              type="button"
-              aria-label={s.energyOpen}
-              onClick={() => setSheet('energy')}
-              className="press hit-44 inline-flex items-center gap-1 rounded-sm text-ink-2 underline decoration-control decoration-dotted underline-offset-4"
-            >
-              <Kcal value={energy.kcal} />
-              <InfoIcon aria-hidden size={16} className="text-ink-3" />
-            </button>
-          </>
+          <button
+            type="button"
+            aria-label={s.energyOpen}
+            onClick={() => setSheet('energy')}
+            className="press hit-44 inline-flex items-center gap-1 rounded-sm text-ink-2 underline decoration-control decoration-dotted underline-offset-4"
+          >
+            <Kcal value={energy.kcal} />
+            <InfoIcon aria-hidden size={16} className="text-ink-3" />
+          </button>
         )}
-        {prCount > 0 && (
-          <>
-            <span aria-hidden>·</span>
-            <span className="font-semibold text-pr">{s.prs(prCount)}</span>
-          </>
-        )}
-      </p>
+        {prCount > 0 && <span className="font-semibold text-pr">{s.prs(prCount)}</span>}
+      </MetaLine>
       {session.notes && <p className="mt-3 whitespace-pre-line px-4 text-body text-ink" dir="auto">{session.notes}</p>}
 
       {session.exercises.map((se) => {

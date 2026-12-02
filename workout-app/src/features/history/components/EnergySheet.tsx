@@ -41,7 +41,7 @@ export function EnergySheet({
             label={s.energyRange}
             detail={
               <bdi dir={rtl ? 'rtl' : 'ltr'} className="text-ink">
-                <Num value={`${formatNum(energy.low, 0)}–${formatNum(energy.high, 0)}`} unit={p.kcal} />
+                <Num value={`${formatNum(Math.round(energy.low))}–${formatNum(Math.round(energy.high))}`} unit={p.kcal} />
               </bdi>
             }
           />

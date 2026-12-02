@@ -19,6 +19,7 @@ import { PRMark } from '@/ui/PRMark'
 import { Sheet } from '@/ui/Sheet'
 import { Weight } from '@/ui/Weight'
 import { useNow } from '../hooks'
+import { EnergyValue, useSessionEnergy } from './Energy'
 import { liveTotals, sessionPRs } from '../logic'
 import { workoutStrings } from '../strings'
 import { tpl } from '../tpl'
@@ -47,6 +48,7 @@ export function FinishSheet({
   const bw = useLatestBodyweight() ?? null
   const [confirm, setConfirm] = useState(false)
   const [busy, setBusy] = useState(false)
+  const energy = useSessionEnergy(session, sets, now)
   const totals = liveTotals(sets, (id) => traitsOf(lookup(id)), session.bodyweightKg ?? bw)
 
   // PR count across the workout (only computed while the sheet is open).
@@ -105,6 +107,7 @@ export function FinishSheet({
           <ListRow label={t.duration} trailing={<Duration seconds={(now - session.startedAt) / 1000} className="text-body text-ink" />} />
           <ListRow label={t.sets} trailing={<Num value={totals.done} className="text-body text-ink" />} />
           <ListRow label={t.volume} trailing={<Weight kg={Math.round(totals.volumeKg)} className="text-body text-ink" />} />
+          {energy && <ListRow label={t.calories} trailing={<EnergyValue kcal={energy.kcal} className="text-body text-ink" />} />}
           <ListRow
             label={t.prs}
             trailing={

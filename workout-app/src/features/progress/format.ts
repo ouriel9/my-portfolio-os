@@ -19,7 +19,8 @@ export function useProgressFormat() {
 
   /** Display-unit value → text without unit. */
   const value = (kind: MetricKind, v: number, opts: { estimate?: boolean } = {}) => {
-    if (kind === 'count') return formatNumber(Math.round(v), 0)
+    // Integers via String(): core formatNumber(v, 0) strips significant zeros ("10" → "1").
+    if (kind === 'count') return String(Math.round(v))
     if (kind === 'volume') return fmtNumber(Math.round(v), locale, 0)
     if (opts.estimate) return formatNumber(Math.abs(v) >= 40 ? Math.round(v) : Math.round(v * 2) / 2, 1)
     return formatNumber(v, units === 'kg' ? 2 : 1)

@@ -24,7 +24,7 @@ export const progressStrings = defineStrings({
     noSetsWeek: 'No sets logged this week.',
     setsOf: (muscle: string, sets: string) => `${muscle}: ${sets} sets`,
     kcal: 'kcal',
-    weekKcal: 'active, estimated',
+    weekKcal: 'active',
 
     /* PR feed */
     prsTitle: 'Recent records',
@@ -142,7 +142,7 @@ export const progressStrings = defineStrings({
     noSetsWeek: 'לא נרשמו סטים בשבוע הזה.',
     setsOf: (muscle: string, sets: string) => `${muscle}: ${sets} סטים`,
     kcal: 'קק״ל',
-    weekKcal: 'פעילות, הערכה',
+    weekKcal: 'בפעילות',
 
     prsTitle: 'שיאים אחרונים',
     prKind: {

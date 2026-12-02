@@ -14,6 +14,7 @@ import { Num } from '@/ui/Num'
 import { useProgressFormat } from '@/features/progress/format'
 import { PRDiamond } from '@/features/progress/components/RecentPRs'
 import { Kcal } from '@/features/progress/components/Kcal'
+import { MetaLine } from '@/features/progress/components/MetaLine'
 import { historyStrings } from '../strings'
 
 export function SessionRow({
@@ -51,32 +52,18 @@ export function SessionRow({
           <span className="truncate text-body text-ink">{session.focus || s.workout(session.title)}</span>
           <span className="shrink-0 text-caption text-ink-2">{date}</span>
         </span>
-        <span className="flex flex-wrap items-center gap-x-1.5 text-caption text-ink-2">
+        <MetaLine className="text-caption text-ink-2">
           <Duration seconds={summary.durationMs / 1000} format="minutes" />
-          <span aria-hidden>·</span>
           <span>{s.sets(summary.workingSets)}</span>
-          {summary.volumeKg > 0 && (
-            <>
-              <span aria-hidden>·</span>
-              <Num value={fmt.value('volume', fmt.toUnit('volume', summary.volumeKg))} unit={fmt.unitLabel} />
-            </>
-          )}
-          {kcal != null && (
-            <>
-              <span aria-hidden>·</span>
-              <Kcal value={kcal} />
-            </>
-          )}
+          {summary.volumeKg > 0 && <Num value={fmt.value('volume', fmt.toUnit('volume', summary.volumeKg))} unit={fmt.unitLabel} />}
+          {kcal != null && <Kcal value={kcal} />}
           {prs > 0 && (
-            <>
-              <span aria-hidden>·</span>
-              <span className="inline-flex items-center gap-1 font-semibold text-pr">
-                <PRDiamond className="size-3" />
-                {s.prs(prs)}
-              </span>
-            </>
+            <span className="inline-flex items-center gap-1 font-semibold text-pr">
+              <PRDiamond className="size-3" />
+              {s.prs(prs)}
+            </span>
           )}
-        </span>
+        </MetaLine>
       </span>
       <ForwardIcon aria-hidden size={20} className="shrink-0 text-ink-3" />
     </Link>
