@@ -1,0 +1,1267 @@
+{
+  "exercises": [
+    {
+      "id": "pull-up",
+      "name_en": "Pull-Up",
+      "name_he": "מתח",
+      "aliases_en": [
+        "Pullup",
+        "Overhand pull-up",
+        "Bodyweight pull-up",
+        "Weighted pull-up",
+        "Assisted pull-up"
+      ],
+      "aliases_he": [
+        "עליות מתח",
+        "מתח באחיזה עליונה",
+        "מתח רחב",
+        "מתח עם משקל",
+        "מתח עם עזרה",
+        "פול-אפ"
+      ],
+      "equipment": "bodyweight",
+      "category": "compound",
+      "primary_muscles": [
+        "lats"
+      ],
+      "secondary_muscles": [
+        "upper-back",
+        "biceps",
+        "brachialis",
+        "rear-delts",
+        "traps",
+        "forearms",
+        "abs"
+      ],
+      "setup_en": [
+        "Grip the bar overhand (palms facing away), hands about 1.2-1.5x shoulder width – wide enough that your forearms are close to vertical at the top, no wider.",
+        "Wrap your thumbs around the bar and squeeze it hard.",
+        "Hang at full arm extension, legs together and slightly in front (or knees bent, ankles crossed); squeeze glutes and brace abs so the body doesn't swing.",
+        "Weighted sets: hang the plate or dumbbell from a dip belt between your thighs, or wear a vest. Assisted sets: kneel on the assistance pad or put a foot/knee in a band."
+      ],
+      "setup_he": [
+        "אחוז במוט באחיזה עליונה (כפות הידיים קדימה), ברוחב פי 1.2-1.5 מרוחב הכתפיים – כך שבנקודה העליונה האמות כמעט אנכיות. לא רחב יותר.",
+        "סגור את האגודל סביב המוט ולחץ עליו חזק.",
+        "היתלה עם ידיים ישרות, רגליים צמודות ומעט קדימה (או ברכיים כפופות וקרסוליים משולבים); כווץ ישבן ובטן כדי לא להתנדנד.",
+        "סטים עם משקל: תלה את המשקולת על חגורת משקולות בין הירכיים או לבש אפוד. סטים עם עזרה: כרע על משטח מכונת העזרה או הכנס רגל/ברך לגומייה."
+      ],
+      "execution_en": [
+        "From a dead hang, pull your shoulder blades down and back while the arms stay straight – the body rises 3-5 cm.",
+        "Drive your elbows down toward your back pockets and pull until your chin clears the bar and your upper chest approaches it.",
+        "Pause briefly at the top without craning your neck.",
+        "Lower under control over 2-3 seconds all the way to straight arms – every rep starts from a full hang."
+      ],
+      "execution_he": [
+        "מתלייה מלאה, משוך את השכמות למטה ולאחור כשהידיים עדיין ישרות – הגוף עולה 3-5 ס״מ.",
+        "הובל עם המרפקים למטה, לכיוון הכיסים האחוריים, ומשוך עד שהסנטר עובר את המוט והחזה העליון מתקרב אליו.",
+        "החזק רגע קצר למעלה בלי למתוח את הצוואר קדימה.",
+        "רד בשליטה במשך 2-3 שניות עד ידיים ישרות – כל חזרה מתחילה מתלייה מלאה."
+      ],
+      "cues_en": [
+        "Shoulders away from ears",
+        "Elbows to back pockets",
+        "Chest to the bar",
+        "Ribs down, legs quiet",
+        "Full hang every rep"
+      ],
+      "cues_he": [
+        "כתפיים רחוק מהאוזניים",
+        "מרפקים לכיסים האחוריים",
+        "חזה אל המוט",
+        "צלעות למטה, רגליים שקטות",
+        "תלייה מלאה בכל חזרה"
+      ],
+      "mistakes_en": [
+        "Half reps – not returning to a dead hang, or stopping before the chin clears the bar.",
+        "Kipping, kicking or swinging the legs to get over the bar.",
+        "Craning the chin up and forward to 'reach' the bar instead of pulling higher.",
+        "Shrugging the shoulders to the ears at the bottom and through the pull.",
+        "An excessively wide grip, which shortens the range and stresses the shoulders."
+      ],
+      "mistakes_he": [
+        "חצאי חזרות – לא יורדים עד תלייה מלאה או לא מעלים את הסנטר מעל המוט.",
+        "בעיטות, נדנוד או קיפינג כדי לעבור את המוט.",
+        "מתיחת הסנטר קדימה ולמעלה במקום למשוך גבוה יותר.",
+        "כתפיים צמודות לאוזניים בתחתית ולאורך המשיכה.",
+        "אחיזה רחבה מדי – מקצרת את הטווח ומעמיסה על הכתפיים."
+      ],
+      "breathing_en": "Breathe in and brace at the bottom, exhale as you get past the hardest part of the pull, breathe in again on the way down.",
+      "breathing_he": "שאף ונעל את הבטן בתחתית, נשוף כשאתה עובר את החלק הקשה של המשיכה, ושאף שוב בירידה.",
+      "tempo": "2-1-1-1 – a 2 s lowering keeps tension on the lats; the 1 s dead-hang pause kills swing and momentum; pull up fast but strict, brief hold with chin over the bar.",
+      "rep_range": "5-10",
+      "rest_seconds": 120,
+      "weight_increment_kg": 2.5,
+      "motion_description": "Orientation: athlete hangs vertically under a fixed horizontal bar (diameter ~30 mm) mounted ~2.3 m high, so the feet are at least 10 cm off the floor at full arm extension. The athlete faces the bar; the bar runs left-right. Grip: pronated (palms facing forward, away from the face), hands ~1.3-1.5x shoulder width (~55-65 cm between hands on an average adult), thumbs wrapped. The hands never move on the bar; the whole body translates vertically. START (dead hang): elbows fully extended (~175° included angle); arms overhead in the scapular plane, ~160-170° of shoulder elevation, each upper arm angled ~15-20° outward from vertical because of the wide grip; scapulae elevated and upwardly rotated (shoulders near the ears); trunk vertical; hips extended (0-10° flexion); legs straight and together with the feet slightly in front of the body (alternative: knees flexed ~90° with ankles crossed behind); ankles relaxed in slight plantarflexion. PHASE 1 – scapular set (~0.3 s): elbows stay straight; the shoulder girdle depresses and retracts, raising the whole body ~3-5 cm. PHASE 2 – pull (~1 s): elbows flex from ~175° to ~60-75° included angle; the upper arms sweep down and slightly back in the frontal/scapular plane (shoulder adduction + extension) from ~165° to ~20-40° of abduction, so the elbows finish pointing down and slightly forward beside the lower ribs. The trunk tilts back ~10-20° from vertical with mild upper-back extension so the chest, not the face, approaches the bar. END (top): chin just above bar height, the bar ~5-10 cm in front of the throat at chin-to-collarbone level; head neutral (no neck craning); 1 s hold. Total vertical travel of the body ~45-60 cm. Legs stay still throughout (no kicking): hip and knee angles do not change. LOWERING: exact reverse path over ~2 s back to the dead hang, then ~1 s pause. Variants: weighted – a plate or dumbbell hangs from a dip-belt chain between the thighs and must not swing; assisted – knees rest on a platform of an assisted pull-up machine that pushes upward with a counterweight.",
+      "notes_en": "8-set structure: treat the sets as quality work and expect reps to drop from set to set – stop each set 1-2 reps short of failure so all 8 stay clean. Progression and logging: (1) Fewer than 5 clean reps? Use the assisted pull-up machine or a band and log the assistance as NEGATIVE kg (20 kg counterweight = -20). Remove 5 kg of assistance once every set reaches the top of the rep range. (2) Bodyweight: log 0 kg. Once every set reaches ~8-10 strict reps, start adding load. (3) Weighted: log the added load as POSITIVE kg (+2.5, +5 ...) using a dip belt or vest. Add 1.25-2.5 kg at a time, drop back to ~5 reps per set and build reps again (double progression). A practical 8-set layout once weighted: 3-4 weighted top sets of 4-8 reps, then 4-5 bodyweight back-off sets. Effective load = bodyweight + added kg (or minus assistance), so keep your bodyweight current in the app to compare sessions fairly. Add weight slowly – elbow irritation is the usual limiter. Very wide grips reduce scapular retraction range and raise shoulder-impingement risk. Chin-ups (palms facing you) shift more work to the biceps and make a good alternate.",
+      "notes_he": "מבנה של 8 סטים: כל הסטים הם סטים איכותיים, וצפוי שמספר החזרות ירד מסט לסט – עצור כל סט 1-2 חזרות לפני כישלון כדי שכל השמונה יישארו נקיים. התקדמות ורישום: (1) פחות מ-5 חזרות נקיות? השתמש במכונת מתח עם עזרה או בגומייה ורשום את העזרה כמשקל שלילי (משקל נגדי של 20 ק״ג נרשם כמינוס 20). הורד 5 ק״ג עזרה כשכל הסטים מגיעים לראש טווח החזרות. (2) משקל גוף: רשום 0. כשכל הסטים מגיעים ל-8-10 חזרות נקיות – הגיע הזמן להוסיף משקל. (3) מתח עם משקל: רשום את התוספת כמשקל חיובי (פלוס 2.5, פלוס 5...) עם חגורת משקולות או אפוד. הוסף 1.25-2.5 ק״ג בכל פעם, רד לכ-5 חזרות בסט ובנה שוב את החזרות (התקדמות כפולה). חלוקה מעשית ל-8 סטים כשכבר עובדים עם משקל: 3-4 סטים כבדים של 4-8 חזרות עם משקל, ואחריהם 4-5 סטים במשקל גוף. העומס בפועל = משקל גוף + התוספת (או פחות העזרה), ולכן עדכן את משקל הגוף שלך באפליקציה כדי להשוות אימונים בצורה הוגנת. הוסף משקל בהדרגה – גירוי במרפקים הוא המגביל הנפוץ. אחיזה רחבה מאוד מצמצמת את תנועת השכמות ומעלה סיכון לצביטה בכתף. מתח באחיזה תחתונה (כפות ידיים אליך) מעביר יותר עבודה לבייספס ומתאים כחלופה.",
+      "sources": [
+        "https://www.nasm.org/resource-center/exercise-library/pull-up",
+        "https://pubmed.ncbi.nlm.nih.gov/26383875/",
+        "https://barbend.com/weighted-pull-up",
+        "https://www.muscleandstrength.com/exercises/pull-up"
+      ]
+    },
+    {
+      "id": "seated-cable-row",
+      "name_en": "Seated Cable Row (V-Handle)",
+      "name_he": "חתירה בישיבה בפולי תחתון (משולש)",
+      "aliases_en": [
+        "Low cable row",
+        "Seated row",
+        "Close-grip cable row",
+        "V-bar row",
+        "Seated pulley row"
+      ],
+      "aliases_he": [
+        "חתירה בישיבה",
+        "חתירה בפולי",
+        "חתירה עם משולש",
+        "חתירה צרה בכבל",
+        "פולי תחתון לגב"
+      ],
+      "equipment": "cable",
+      "category": "compound",
+      "primary_muscles": [
+        "lats",
+        "upper-back"
+      ],
+      "secondary_muscles": [
+        "rear-delts",
+        "traps",
+        "biceps",
+        "brachialis",
+        "forearms",
+        "lower-back"
+      ],
+      "setup_en": [
+        "Clip a V-handle (close, neutral grip) to the low pulley and set the weight.",
+        "Sit on the bench with your feet on the foot plates, knees slightly bent (~20-30°) – never locked.",
+        "Grab the handle and slide back until your arms are straight and the stack lifts off its rest with your torso upright.",
+        "Chest up, natural arch in the lower back, shoulders down."
+      ],
+      "setup_he": [
+        "חבר משולש (ידית צרה באחיזה ניטרלית) לפולי התחתון וקבע משקל.",
+        "שב על הספסל עם כפות הרגליים על משטח הרגליים, ברכיים כפופות מעט (כ-20-30 מעלות) – אף פעם לא נעולות.",
+        "תפוס את הידית והתרחק לאחור עד שהידיים ישרות והמשקל מתרומם מהמנוחה כשהגו זקוף.",
+        "חזה למעלה, קשת טבעית בגב התחתון, כתפיים למטה."
+      ],
+      "execution_en": [
+        "Start each rep stretched: arms long, shoulder blades reaching forward, torso hinged ~10-15° forward from the hips with a neutral spine.",
+        "Bring your torso back to upright while pulling the handle to your lower ribs/upper belly, elbows close to your sides.",
+        "Finish by squeezing the shoulder blades together with the elbows behind you; hold 1 second.",
+        "Let the arms extend and the shoulder blades slide forward under control until you feel the lats stretch."
+      ],
+      "execution_he": [
+        "התחל כל חזרה במתיחה: ידיים ארוכות, שכמות נפתחות קדימה, הגו נוטה כ-10-15 מעלות קדימה מהירכיים עם גב ישר.",
+        "חזור לגו זקוף תוך משיכת הידית לצלעות התחתונות או לבטן העליונה, מרפקים צמודים לגוף.",
+        "סיים בקירוב השכמות זו לזו כשהמרפקים מאחוריך; החזק שנייה.",
+        "שחרר את הידיים ותן לשכמות להיפתח קדימה בשליטה עד שאתה מרגיש מתיחה בגב הרחב."
+      ],
+      "cues_en": [
+        "Chest proud, spine long",
+        "Pull with the elbows, not the hands",
+        "Handle to lower ribs",
+        "Squeeze, then reach",
+        "Torso moves 15 degrees, not 45"
+      ],
+      "cues_he": [
+        "חזה גאה, גב ארוך",
+        "מושכים עם המרפקים, לא עם הידיים",
+        "ידית לצלעות התחתונות",
+        "סחיטה – ואז הושטה",
+        "הגו זז 15 מעלות, לא 45"
+      ],
+      "mistakes_en": [
+        "Big torso swing – leaning far back to move the weight.",
+        "Rounding the lower back to reach forward at the stretch.",
+        "Shrugging the shoulders toward the ears as you pull.",
+        "Cutting the stretch short – the arms never fully extend.",
+        "Pulling high to the chest with flared elbows, turning it into a rear-delt/upper-trap row."
+      ],
+      "mistakes_he": [
+        "תנופה גדולה של הגו – נשכבים אחורה כדי להזיז את המשקל.",
+        "עיגול הגב התחתון כדי להגיע קדימה במתיחה.",
+        "הרמת הכתפיים לאוזניים בזמן המשיכה.",
+        "קיצור המתיחה – הידיים אף פעם לא מתיישרות עד הסוף.",
+        "משיכה גבוהה לחזה עם מרפקים פתוחים – התרגיל הופך לכתף אחורית וטרפזים."
+      ],
+      "breathing_en": "Inhale as you reach forward into the stretch; exhale as you pull the handle in.",
+      "breathing_he": "שאף כשאתה נמתח קדימה; נשוף כשאתה מושך את הידית אליך.",
+      "tempo": "2-1-1-1 – controlled 2 s return, 1 s in the lat stretch, strong pull, 1 s squeeze with the shoulder blades together; removes the rocking that shifts load to the lower back.",
+      "rep_range": "8-12",
+      "rest_seconds": 120,
+      "weight_increment_kg": 5,
+      "motion_description": "Equipment: low-row cable station. A long flat bench ~40-45 cm high points toward the weight stack; at its far end is a foot platform with two foot plates inclined ~70-80° from the floor, ~60-80 cm from the front of the seat. The pulley is low, roughly at foot-plate height (~30-45 cm above the floor), so the cable runs horizontally to the athlete. Handle: V-handle (close-grip double-D) – two parallel grips ~12-15 cm apart, held in a neutral grip (palms facing each other, thumbs up). Orientation: athlete sits on the bench facing the stack, feet on the plates hip-width apart, knees slightly bent (knee flexion ~20-30°, included angle ~150-160°) and fixed for the whole set; ankles ~90-100°. START (stretched): arms straight forward along the cable line (elbows ~175°, shoulder flexion ~80-90°); scapulae protracted (shoulders reaching forward); trunk inclined forward ~10-15° past vertical (included hip angle between thigh and trunk ~75-80°) with a neutral spine; the handle is ~50-60 cm in front of the abdomen, roughly at knee height. PULL (~1 s): the trunk rotates back to vertical about the hips (~15°), the scapulae retract, the shoulders extend and the elbows flex; elbows travel close to the torso (shoulder abduction ~10-20°) and finish behind the back line of the trunk. END: handle touching the upper abdomen/lower ribs; elbows flexed to ~70-80° included angle; shoulder extension ~30-40° (upper arm angled back from vertical); scapulae fully retracted and depressed; chest up; trunk upright, 0-5° behind vertical (never more than ~10°). Hold 1 s. Hand path: a straight horizontal line along the cable, ~50-60 cm long, at a constant height ~20-30 cm above the seat. Fixed: feet, ankles, knees, head neutral in line with the trunk. Moving: shoulders, scapulae, elbows, and a small (~15°) hip hinge. RETURN: exact reverse over ~2 s, ending in the stretched start position with a 1 s pause.",
+      "notes_en": "The V-handle keeps the elbows tucked close to the body, which biases the lats; a wide overhand bar flares the elbows and shifts work toward the upper back and rear delts. A small, controlled torso movement (~15°) increases the lat stretch and is fine; big swings are cheating and load the lower back. If your lower back tires first, keep the torso fixed upright and move only the arms and shoulder blades. Many stacks jump 5-7 kg per pin – if the jump is too big, add reps first or use a small add-on plate.",
+      "notes_he": "המשולש שומר על המרפקים צמודים לגוף ומדגיש את הגב הרחב; מוט רחב באחיזה עליונה פותח את המרפקים ומעביר עבודה לגב העליון ולכתף האחורית. תנועה קטנה ומבוקרת של הגו (כ-15 מעלות) מגדילה את המתיחה בגב הרחב וזה בסדר; תנופות גדולות הן רמאות ומעמיסות על הגב התחתון. אם הגב התחתון מתעייף ראשון – השאר את הגו קבוע וזקוף והזז רק ידיים ושכמות. בהרבה מכונות הקפיצה בין משקולות היא 5-7 ק״ג – אם הקפיצה גדולה מדי, הוסף קודם חזרות או השתמש בתוספת משקל קטנה.",
+      "sources": [
+        "https://www.acefitness.org/resources/everyone/exercise-library/48/seated-row/",
+        "https://nasm.org/exercise-library/seated-machine-row-close-grip",
+        "https://bodyrecomposition.com/training/cable-row-technique",
+        "https://barbend.com/seated-cable-row/"
+      ]
+    },
+    {
+      "id": "seated-dumbbell-curl",
+      "name_en": "Seated Dumbbell Curl",
+      "name_he": "כפיפת מרפקים בישיבה עם משקולות יד",
+      "aliases_en": [
+        "Seated biceps curl",
+        "Seated DB curl",
+        "Seated supinated curl",
+        "Seated dumbbell biceps curl"
+      ],
+      "aliases_he": [
+        "כפיפת מרפקים בישיבה",
+        "בייספס בישיבה",
+        "כפיפות משקולות יד בישיבה"
+      ],
+      "equipment": "dumbbell",
+      "category": "isolation",
+      "primary_muscles": [
+        "biceps"
+      ],
+      "secondary_muscles": [
+        "brachialis",
+        "forearms"
+      ],
+      "setup_en": [
+        "Sit at the end of a flat bench, or on an upright bench with your back supported; feet flat, about hip-width.",
+        "Hold a dumbbell in each hand, arms hanging straight at your sides, palms facing forward.",
+        "Sit tall: chest up, shoulders back and down, upper arms vertical and close to your sides."
+      ],
+      "setup_he": [
+        "שב בקצה ספסל שטוח, או על ספסל עם משענת זקופה; כפות רגליים על הרצפה ברוחב האגן.",
+        "החזק משקולת יד בכל יד, ידיים ישרות לצד הגוף, כפות הידיים פונות קדימה.",
+        "שב זקוף: חזה למעלה, כתפיים לאחור ולמטה, הזרועות אנכיות וצמודות לגוף."
+      ],
+      "execution_en": [
+        "Curl both dumbbells up by bending only at the elbows, palms turned up (little finger slightly higher than the thumb at the top).",
+        "Stop when the forearms are about vertical and the biceps is fully shortened – the elbows may drift forward a few cm, no more.",
+        "Squeeze for a moment at the top.",
+        "Lower slowly to a full elbow extension without letting the shoulders roll forward."
+      ],
+      "execution_he": [
+        "כופף את שתי המשקולות רק ממפרק המרפק, כפות הידיים פונות למעלה (הזרת מעט גבוהה מהאגודל בנקודה העליונה).",
+        "עצור כשהאמות בערך אנכיות והבייספס מכווץ עד הסוף – המרפקים יכולים לזוז קדימה כמה ס״מ, לא יותר.",
+        "כווץ רגע למעלה.",
+        "הורד לאט עד יישור מלא של המרפק, בלי לגלגל את הכתפיים קדימה."
+      ],
+      "cues_en": [
+        "Elbows pinned",
+        "Pinky up, palms to the ceiling",
+        "Squeeze at the top",
+        "Slow to full extension",
+        "Torso stays still"
+      ],
+      "cues_he": [
+        "מרפקים נעולים במקום",
+        "זרת למעלה, כף יד לתקרה",
+        "סחיטה למעלה",
+        "לאט עד יישור מלא",
+        "הגו לא זז"
+      ],
+      "mistakes_en": [
+        "Swinging the torso or bouncing off the bench to start the weight.",
+        "Stopping the descent halfway – the elbows never fully straighten.",
+        "Elbows drifting far forward so the front delts lift the weight.",
+        "Wrists curling back or palms rotating inward during the lift."
+      ],
+      "mistakes_he": [
+        "תנופה עם הגו או קפיצה מהספסל כדי להתחיל את התנועה.",
+        "עצירת הירידה באמצע – המרפקים לא מתיישרים עד הסוף.",
+        "מרפקים שנודדים רחוק קדימה – הכתף הקדמית מרימה את המשקל.",
+        "שורש כף היד מתכופף לאחור או שכפות הידיים מסתובבות פנימה במהלך ההרמה."
+      ],
+      "breathing_en": "Exhale as you curl up, inhale as you lower.",
+      "breathing_he": "נשוף בהרמה, שאף בהורדה.",
+      "tempo": "3-0-1-1 – slow 3 s lowering keeps tension through the stretched range, 1 s squeeze at peak contraction; no rest at the bottom so the biceps stays loaded.",
+      "rep_range": "8-12",
+      "rest_seconds": 90,
+      "weight_increment_kg": 2,
+      "motion_description": "Equipment: flat bench (seat ~45 cm high) or an adjustable bench with the backrest upright at 90°; one dumbbell per hand, handle horizontal and oriented left-right. Orientation: athlete sits upright facing forward; thighs horizontal (hip flexion ~90°), knees ~90°, feet flat on the floor hip-width apart, ankles ~90°; trunk vertical, head neutral. With a backrest, the back of the head, shoulders and pelvis touch the pad. START: upper arms vertical at the sides of the torso (shoulder flexion 0°, abduction ~5-10° so the dumbbells clear the thighs and seat edge); elbows fully extended (~175-180°); forearms fully supinated (palms facing forward); dumbbells hanging beside the hips just outside the seat edge. CURL (~1 s): only the elbows flex. The forearms rotate as rigid levers around the elbow joint in the sagittal plane; each dumbbell traces a forward-and-up arc of radius ~30-35 cm (forearm length). END: elbows flexed to ~40-50° included angle, forearms just past vertical, dumbbells ~10-15 cm in front of the shoulders, palms facing up/back toward the shoulders with the little-finger side slightly higher than the thumb side; the upper arms may drift forward by at most ~10-15° of shoulder flexion. Hold 1 s. Wrists stay neutral (straight) throughout. Fixed: trunk, hips, legs, scapulae (shoulders down and back). Both arms move simultaneously (an alternating-arm variant also exists). LOWERING: reverse arc over ~3 s back to full elbow extension.",
+      "notes_en": "Sitting removes leg drive and limits torso swing, so this is a stricter curl than the standing version. The fully supinated (palms-up) grip maximises biceps involvement because the biceps both flexes the elbow and supinates the forearm – a 2023 EMG study in bodybuilders found roughly 12-19% higher biceps activity with a supinated grip than with neutral or pronated grips. The weight increment is per dumbbell; if the jump to the next pair is too big, add reps first (double progression) before moving up.",
+      "notes_he": "הישיבה מבטלת עזרה מהרגליים ומגבילה תנופה של הגו, ולכן זו כפיפה נקייה יותר מהגרסה בעמידה. אחיזה עם כפות ידיים כלפי מעלה ממקסמת את עבודת הבייספס, כי הבייספס גם מכופף את המרפק וגם מסובב את האמה – מחקר EMG משנת 2023 על מפתחי גוף מצא פעילות בייספס גבוהה בכ-12-19% באחיזה כזו לעומת אחיזה ניטרלית או עליונה. תוספת המשקל היא לכל משקולת; אם הקפיצה לזוג הבא גדולה מדי, הוסף קודם חזרות (התקדמות כפולה) ורק אז עלה במשקל.",
+      "sources": [
+        "https://www.acefitness.org/exerciselibrary/44/seated-dumbbell-bicep-curl",
+        "https://www.acefitness.org/resources/everyone/exercise-library/184/seated-biceps-curl/",
+        "https://pubmed.ncbi.nlm.nih.gov/36976950/",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC6047503"
+      ]
+    },
+    {
+      "id": "seated-hammer-curl",
+      "name_en": "Seated Hammer Curl",
+      "name_he": "פטישים בישיבה",
+      "aliases_en": [
+        "Seated neutral-grip curl",
+        "Seated dumbbell hammer curl",
+        "Hammer curl"
+      ],
+      "aliases_he": [
+        "פטישים",
+        "כפיפת מרפקים באחיזת פטיש",
+        "האמר בישיבה",
+        "כפיפת מרפקים ניטרלית"
+      ],
+      "equipment": "dumbbell",
+      "category": "isolation",
+      "primary_muscles": [
+        "brachialis",
+        "forearms"
+      ],
+      "secondary_muscles": [
+        "biceps"
+      ],
+      "setup_en": [
+        "Sit at the end of a flat bench or on an upright bench, feet flat about hip-width.",
+        "Hold the dumbbells at your sides with palms facing your thighs (thumbs pointing forward).",
+        "Sit tall, shoulders down and back, upper arms close to the torso."
+      ],
+      "setup_he": [
+        "שב בקצה ספסל שטוח או על ספסל עם משענת זקופה, כפות רגליים על הרצפה ברוחב האגן.",
+        "החזק את המשקולות לצד הגוף, כפות הידיים פונות לירכיים (אגודלים קדימה).",
+        "שב זקוף, כתפיים למטה ולאחור, זרועות צמודות לגוף."
+      ],
+      "execution_en": [
+        "Curl the dumbbells up with the thumbs leading – the forearms never rotate.",
+        "Keep the elbows at your sides and bring the dumbbells to about shoulder height in front of the shoulders.",
+        "Squeeze briefly at the top.",
+        "Lower slowly to straight arms."
+      ],
+      "execution_he": [
+        "כופף את המשקולות כשהאגודלים מובילים – האמות לא מסתובבות בכלל.",
+        "השאר את המרפקים צמודים לגוף והבא את המשקולות לגובה הכתפיים, מול הכתפיים.",
+        "כווץ רגע למעלה.",
+        "הורד לאט עד ידיים ישרות."
+      ],
+      "cues_en": [
+        "Thumbs to the ceiling",
+        "Grip it like a hammer",
+        "Elbows glued to ribs",
+        "Control the lowering",
+        "No body English"
+      ],
+      "cues_he": [
+        "אגודלים לתקרה",
+        "אחוז כמו פטיש",
+        "מרפקים דבוקים לצלעות",
+        "שליטה בירידה",
+        "בלי תנופות"
+      ],
+      "mistakes_en": [
+        "Swinging the weights up with the hips and torso.",
+        "Letting the wrists bend or the dumbbells tilt – keep the wrist straight in line with the forearm.",
+        "Rotating the palms up mid-rep, which turns it into a regular curl.",
+        "Short, choppy reps that never reach full elbow extension."
+      ],
+      "mistakes_he": [
+        "הנפת המשקולות בעזרת האגן והגו.",
+        "שורש כף יד שמתכופף או משקולת שנוטה – שמור על שורש כף היד ישר בקו האמה.",
+        "סיבוב כפות הידיים למעלה באמצע החזרה – זה הופך את התרגיל לכפיפה רגילה.",
+        "חזרות קצרות וקטועות שלא מגיעות ליישור מלא של המרפק."
+      ],
+      "breathing_en": "Exhale as you curl up, inhale as you lower.",
+      "breathing_he": "נשוף בהרמה, שאף בהורדה.",
+      "tempo": "3-0-1-1 – controlled 3 s lowering, 1 s squeeze at the top; steady tempo stops the swing that heavy hammer curls invite.",
+      "rep_range": "8-12",
+      "rest_seconds": 90,
+      "weight_increment_kg": 2,
+      "motion_description": "Equipment: flat bench (seat ~45 cm high) or adjustable bench with the backrest upright at 90°; one dumbbell per hand. Orientation: athlete sits upright facing forward; hips ~90°, knees ~90°, feet flat hip-width apart; trunk vertical, head neutral. Grip: neutral – forearms in mid-position (neither supinated nor pronated); the dumbbell handles point front-to-back (sagittal), palms face the thighs, thumbs forward/up. START: upper arms vertical at the sides (shoulder flexion 0°, slight abduction ~5-10° to clear the seat), elbows fully extended (~175-180°), dumbbells hanging beside the hips just outside the seat edge. CURL (~1 s): only the elbows flex; forearms rotate around the elbow in the sagittal plane, each dumbbell traces a forward-and-up arc of radius ~30-35 cm. The forearm rotation stays fixed in neutral the entire time (thumb side stays on top). END: elbows flexed to ~45-50° included angle, forearms just past vertical, dumbbell heads ~10-15 cm in front of the shoulders, thumbs pointing up and slightly back; upper arms drift forward no more than ~10°. Hold 1 s. Wrists neutral (straight) throughout. Fixed: trunk, hips, legs, scapulae. Both arms move together (alternating-arm variant also exists). LOWERING: reverse arc over ~3 s to full elbow extension.",
+      "notes_en": "The neutral (thumbs-up) grip removes the biceps' supination role and gives the brachioradialis good leverage, so hammer curls are used to bias the brachialis and brachioradialis – more arm and forearm thickness. EMG evidence is mixed: a 2023 study in bodybuilders found biceps and brachioradialis activity both somewhat lower than with a supinated grip, so treat hammer curls as a complement to supinated curls, not a replacement. Most people can use the same or slightly heavier dumbbells than in the supinated curl. Increment is per dumbbell.",
+      "notes_he": "האחיזה הניטרלית (אגודלים למעלה) מוציאה את הבייספס מתפקיד סיבוב האמה ונותנת מנוף טוב לשריר הזרוע-אמתי (ברכיורדיאליס), ולכן פטישים משמשים להדגשת הברכיאליס והאמה – עובי של הזרוע והאמה. ממצאי ה-EMG לא חד-משמעיים: מחקר משנת 2023 על מפתחי גוף מצא פעילות נמוכה מעט יותר גם בבייספס וגם בברכיורדיאליס לעומת אחיזה עם כפות ידיים למעלה – אז פטישים הם תוספת לכפיפה הרגילה, לא תחליף. רוב המתאמנים מרימים בפטישים משקל זהה או מעט כבד יותר מאשר בכפיפה רגילה. התוספת היא לכל משקולת.",
+      "sources": [
+        "https://pubmed.ncbi.nlm.nih.gov/36976950/",
+        "https://www.muscleandstrength.com/exercises/seated-hammer-curl.html",
+        "https://fitnessvolt.com/seated-hammer-curl/"
+      ]
+    },
+    {
+      "id": "preacher-curl-machine",
+      "name_en": "Machine Preacher Curl",
+      "name_he": "כפיפת מרפקים במכונת ספסל כומר",
+      "aliases_en": [
+        "Preacher curl machine",
+        "Scott curl machine",
+        "Lever preacher curl",
+        "Machine biceps curl"
+      ],
+      "aliases_he": [
+        "ספסל כומר",
+        "סקוט",
+        "כפיפת מרפקים בסקוט",
+        "מכונת בייספס",
+        "כפיפת מרפקים בספסל כומר"
+      ],
+      "equipment": "machine",
+      "category": "isolation",
+      "primary_muscles": [
+        "biceps",
+        "brachialis"
+      ],
+      "secondary_muscles": [
+        "forearms"
+      ],
+      "setup_en": [
+        "Adjust the seat so your armpits sit snugly on the top edge of the arm pad and the backs of your upper arms lie flat on it.",
+        "Line your elbows up with the machine's pivot point (usually marked).",
+        "Grip the handle underhand, both hands together at about shoulder width, wrists straight.",
+        "Sit tall with feet flat and chest against the top edge of the pad."
+      ],
+      "setup_he": [
+        "כוונן את גובה המושב כך שבתי השחי צמודים לקצה העליון של הכרית והחלק האחורי של הזרועות מונח עליה לגמרי.",
+        "יישר את המרפקים מול ציר הסיבוב של המכונה (בדרך כלל מסומן).",
+        "אחוז בידית באחיזה תחתונה, שתי הידיים יחד ברוחב הכתפיים, שורשי כף יד ישרים.",
+        "שב זקוף, כפות רגליים על הרצפה, חזה צמוד לקצה העליון של הכרית."
+      ],
+      "execution_en": [
+        "From an almost-straight arm (slight bend, no hard lockout), curl the handle up by bending only at the elbows.",
+        "Keep the backs of your arms pressed into the pad the whole time – the elbows never lift.",
+        "Curl until the forearms are about vertical and squeeze for a second.",
+        "Lower slowly all the way back to the near-straight start – the bottom range is the most valuable part."
+      ],
+      "execution_he": [
+        "מזרוע כמעט ישרה (כיפוף קל, בלי נעילה), כופף את הידית למעלה רק ממפרק המרפק.",
+        "גב הזרועות נשאר לחוץ לכרית לאורך כל התנועה – המרפקים לא מתרוממים.",
+        "כופף עד שהאמות בערך אנכיות וכווץ שנייה.",
+        "הורד לאט עד נקודת ההתחלה הכמעט ישרה – החלק התחתון של הטווח הוא החשוב ביותר."
+      ],
+      "cues_en": [
+        "Armpits on the pad",
+        "Elbows on the pivot",
+        "Own the bottom",
+        "Squeeze, don't heave",
+        "Slow negative"
+      ],
+      "cues_he": [
+        "בתי שחי על הכרית",
+        "מרפקים מול הציר",
+        "שליטה בתחתית",
+        "לכווץ, לא לזרוק",
+        "ירידה איטית"
+      ],
+      "mistakes_en": [
+        "Seat too low or too high so the elbows are not on the pivot – the resistance curve feels wrong and the elbow is stressed.",
+        "Skipping the bottom half of the range to lift more weight.",
+        "Lifting the elbows or shoulders off the pad, or leaning back to finish the rep.",
+        "Dropping fast into a locked elbow at the bottom – an uncontrolled heavy stretch strains the elbow and biceps tendon."
+      ],
+      "mistakes_he": [
+        "מושב נמוך או גבוה מדי כך שהמרפקים לא מול הציר – ההתנגדות מרגישה לא נכון והמרפק מועמס.",
+        "ויתור על החצי התחתון של הטווח כדי להרים יותר משקל.",
+        "הרמת המרפקים או הכתפיים מהכרית, או נטייה לאחור כדי לסיים חזרה.",
+        "נפילה מהירה לנעילת מרפק בתחתית – מתיחה כבדה ולא מבוקרת מעמיסה על המרפק ועל גיד הבייספס."
+      ],
+      "breathing_en": "Exhale as you curl up, inhale as you lower.",
+      "breathing_he": "נשוף בהרמה, שאף בהורדה.",
+      "tempo": "3-1-1-1 – slow 3 s eccentric and a brief controlled pause near full extension load the biceps at long length, the range a 2023 preacher-curl study linked to more (distal) growth; 1 s squeeze at the top.",
+      "rep_range": "10-15",
+      "rest_seconds": 90,
+      "weight_increment_kg": 2.5,
+      "motion_description": "Equipment: selectorized preacher-curl machine. Height-adjustable seat (~45-60 cm) facing a padded arm rest. The arm pad's upper surface slopes down and away from the athlete at ~40-50° from horizontal; its top edge sits at armpit/upper-chest height when seated. A lever arm rotates about a horizontal left-right pivot axis at the lower-front end of the pad, at elbow level; the athlete's elbow joint axes are aligned with this pivot. At the free end of the lever is a straight or slightly cambered bar (or two linked handles) gripped by both hands together, supinated (palms up/toward the face), ~35-45 cm apart. Orientation: athlete seated upright facing the pad, chest and armpits against its top edge, the backs of both upper arms lying flat on the sloped pad; the upper arms point forward and downward ~40-50° below horizontal (shoulder flexion ~40-50°). Feet flat on the floor, knees ~90°. START (bottom): elbows nearly straight (~160-165° included angle, not locked); forearms continue the line of the upper arms down the slope; hands at the lowest point, in front of and slightly below the pad's lower edge. CURL (~1 s): only the elbows flex. The bar travels on a circular arc around the machine pivot (coaxial with the elbows, radius ~30-35 cm = forearm length), upward and toward the face. END (top): elbows flexed to ~50-60° included angle, forearms approximately vertical, hands at chin/upper-chest height ~15-20 cm in front of the face. Hold 1 s. Fixed: upper arms on the pad, shoulders, trunk, legs; wrists neutral. Both arms move together, symmetrically. LOWERING: reverse arc over ~3 s to the near-straight start, 1 s controlled pause.",
+      "notes_en": "Naming: this is a preacher (Scott) curl. A 'Roman chair' is a different station – the hyperextension/back-extension bench. Because the upper arms are in front of the body, the preacher curl is hardest near the bottom, where the biceps is long. Pedrosa et al. (2023) found that training the initial (lengthened) part of the preacher curl produced more distal biceps growth and a bigger strength gain than training only the top part – so never cut the bottom range; use a load you can control there. A neutral-grip handle (if the machine has one) shifts emphasis toward the brachialis and brachioradialis.",
+      "notes_he": "שם נכון: זו כפיפת מרפקים בספסל כומר (Preacher), שנקראת גם 'סקוט' על שם מפתח הגוף לארי סקוט. 'ספסל רומאי' (Roman chair) הוא מכונה אחרת לגמרי – ספסל פשיטת הגב (היפראקסטנשן). מכיוון שהזרועות מונחות לפני הגוף, התרגיל קשה במיוחד בתחתית, כשהבייספס מתוח. מחקר של פדרוסה ועמיתיו (2023) מצא שאימון בחלק התחתון (המתוח) של כפיפה בספסל כומר הביא ליותר היפרטרופיה בחלק הרחוק של הבייספס ולשיפור כוח גדול יותר מאשר אימון בחלק העליון בלבד – אז לא מקצרים את התחתית, ובוחרים משקל שאפשר לשלוט בו שם. אם במכונה יש ידיות ניטרליות, הן מעבירות יותר דגש לברכיאליס ולאמה.",
+      "sources": [
+        "https://exrx.net/WeightExercises/Brachialis/LVPreacherCurl",
+        "https://pubmed.ncbi.nlm.nih.gov/36828324/",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC9960616",
+        "https://learn.athleanx.com/articles/how-to-do-preacher-curls"
+      ]
+    },
+    {
+      "id": "leg-press",
+      "name_en": "Leg Press (45-Degree Sled)",
+      "name_he": "לחיצת רגליים 45°",
+      "aliases_en": [
+        "45-degree leg press",
+        "Sled leg press",
+        "Incline leg press",
+        "Plate-loaded leg press"
+      ],
+      "aliases_he": [
+        "לחיצת רגליים",
+        "לג פרס",
+        "מכונת לחיצת רגליים",
+        "לחיצת רגליים בשיפוע"
+      ],
+      "equipment": "machine",
+      "category": "compound",
+      "primary_muscles": [
+        "quads",
+        "glutes"
+      ],
+      "secondary_muscles": [
+        "adductors"
+      ],
+      "setup_en": [
+        "Load the plates evenly on both sides; set the backrest so your lower back and hips stay flat on the pad even at the bottom.",
+        "Sit with your back and head on the pad; place your feet flat in the middle of the platform, hip- to shoulder-width, toes out 10-30°.",
+        "Press the platform up slightly, release the safety handles and hold the side grips.",
+        "Start with the knees almost straight but not locked."
+      ],
+      "setup_he": [
+        "העמס משקולות שווה בשני הצדדים; כוונן את משענת הגב כך שהגב התחתון והאגן נשארים צמודים לכרית גם בתחתית.",
+        "שב עם הגב והראש על הכרית; הנח כפות רגליים מלאות במרכז המשטח, ברוחב האגן עד הכתפיים, אצבעות פתוחות 10-30 מעלות.",
+        "דחוף מעט את המשטח, שחרר את ידיות הבטיחות ואחוז בידיות הצד.",
+        "התחל עם ברכיים כמעט ישרות – לא נעולות."
+      ],
+      "execution_en": [
+        "Lower the sled under control by bending the knees and hips, knees tracking over the 2nd-3rd toes.",
+        "Go as deep as you can while your tailbone and lower back stay on the pad and your heels stay down – usually knees at 90° or a bit deeper.",
+        "Drive through the whole foot (mid-foot and heel) and press the sled back up.",
+        "Stop just short of locking the knees and start the next rep. Re-engage the safety handles after the last rep."
+      ],
+      "execution_he": [
+        "הורד את המשטח בשליטה בכיפוף הברכיים והירכיים, כשהברכיים בקו האצבע השנייה-שלישית.",
+        "רד עמוק ככל שאפשר כל עוד עצם הזנב והגב התחתון נשארים על הכרית והעקבים על המשטח – בדרך כלל ברכיים ב-90 מעלות או מעט עמוק יותר.",
+        "דחוף דרך כל כף הרגל (אמצע כף הרגל והעקב) והחזר את המשטח למעלה.",
+        "עצור רגע לפני נעילת הברכיים והתחל את החזרה הבאה. בסוף הסט סגור את ידיות הבטיחות."
+      ],
+      "cues_en": [
+        "Back glued to the pad",
+        "Knees over toes, not in",
+        "Push through mid-foot",
+        "Deep, but hips stay down",
+        "Soft knees at the top"
+      ],
+      "cues_he": [
+        "גב דבוק לכרית",
+        "ברכיים מעל האצבעות, לא פנימה",
+        "דחיפה דרך אמצע כף הרגל",
+        "עמוק – אבל האגן נשאר למטה",
+        "ברכיים רכות למעלה"
+      ],
+      "mistakes_en": [
+        "Going so deep that the pelvis tucks under and the lower back peels off the pad under load.",
+        "Locking or snapping the knees straight at the top.",
+        "Knees caving inward on the way up.",
+        "Heels lifting off the platform at the bottom.",
+        "Pushing on the knees with the hands to grind out reps."
+      ],
+      "mistakes_he": [
+        "ירידה עמוקה מדי עד שהאגן מתגלגל והגב התחתון מתנתק מהכרית תחת עומס.",
+        "נעילה או הקפצה של הברכיים בנקודה העליונה.",
+        "ברכיים שקורסות פנימה בעלייה.",
+        "עקבים שמתרוממים מהמשטח בתחתית.",
+        "דחיפה עם הידיים על הברכיים כדי לסיים חזרות."
+      ],
+      "breathing_en": "Inhale and brace on the way down, hold it briefly through the bottom, exhale as you pass the hardest part on the way up. Avoid long breath-holds if you have high blood pressure.",
+      "breathing_he": "שאף ונעל את הבטן בירידה, החזק לרגע בתחתית ונשוף כשאתה עובר את החלק הקשה בעלייה. אם יש לך לחץ דם גבוה – הימנע מעצירת נשימה ממושכת.",
+      "tempo": "3-1-1-0 – a 3 s descent and a 1 s pause at the bottom remove the bounce and keep quads and glutes loaded at long length; drive up, no rest at the top.",
+      "rep_range": "8-12",
+      "rest_seconds": 150,
+      "weight_increment_kg": 10,
+      "motion_description": "Equipment: plate-loaded 45° leg press. A sled carrying a large flat foot platform (~70 x 50 cm) rides on two parallel rails inclined 45° to the floor, moving up-and-away from the user; the platform face is perpendicular to the rails. Plates load on horns on the sled. At the low end of the rails is the seat: a reclined backrest ~35-45° from horizontal (adjustable) with a seat pan and headrest; grip handles beside the hips; safety-stop levers on the sled side lock/unlock it. Orientation: athlete lies reclined on the backrest facing up the rails, pelvis, back and head on the pads, hands on the side handles. Feet flat on the platform at mid-height, ~hip-to-shoulder width (heels ~25-35 cm apart), toes turned out 10-30°. START (top): knees extended to ~165-170° (soft, not locked), legs aligned with the rail direction; included hip angle between thigh and trunk ~95-105° (hip flexion ~75-85°); ankles ~90-100° (neutral). DESCENT (~3 s): the sled travels straight down the 45° rails toward the athlete by ~40-55 cm; knees and hips flex and ankles dorsiflex; knees track over the 2nd-3rd toes (slightly outward). BOTTOM: knee included angle ~70-90° (knee flexion ~90-110°); hip flexion ~115-130° (thighs approach the sides of the ribcage but the pelvis stays on the seat); ankle dorsiflexion ~15-25° with heels still flat. Pause ~1 s. ASCENT (~1 s): reverse; the feet push the platform back up the rails to the start. Fixed: pelvis, lower back, upper back and head on the pads; hands on handles; feet do not move relative to the platform. Moving: hips, knees, ankles; the platform and feet translate linearly along the 45° rail axis.",
+      "notes_en": "Foot position shifts the emphasis: lower and narrower on the platform = more knee travel and quad emphasis; higher and wider = more hip flexion and glute/adductor emphasis. EMG differences are modest and studies disagree, so pick the stance that lets you go deep with a flat back. Depth beats load – a full-depth rep with less weight beats a quarter rep with the whole rack. Logged weight = plates you add. The sled itself (often 40-70 kg) and the 45° angle mean numbers aren't comparable between machines – log on the same machine. Single-leg presses are a good unilateral option.",
+      "notes_he": "מיקום הרגליים משנה את הדגש: נמוך וצר על המשטח = יותר תנועה בברך ודגש על הארבע-ראשי; גבוה ורחב = יותר כיפוף בירך ודגש על הישבן והמקרבים. ההבדלים במחקרי EMG קטנים ולא עקביים, אז בחר עמידה שמאפשרת לך לרדת עמוק עם גב צמוד. עומק חשוב יותר ממשקל – חזרה מלאה עם פחות משקל עדיפה על רבע חזרה עם כל הפלטות. המשקל שנרשם = הפלטות שהוספת. המשקל של העגלה עצמה (לרוב 40-70 ק״ג) וזווית ה-45° גורמים לכך שמספרים לא בני השוואה בין מכונות – רשום תמיד על אותה מכונה. לחיצת רגל אחת היא אפשרות טובה לעבודה חד-צדדית.",
+      "sources": [
+        "https://www.acefitness.org/resources/everyone/exercise-library/154/seated-leg-press/",
+        "https://nasm.org/exercise-library/leg-press",
+        "https://pubmed.ncbi.nlm.nih.gov/11528346/"
+      ]
+    },
+    {
+      "id": "leg-press-calf-raise",
+      "name_en": "Leg Press Calf Raise",
+      "name_he": "תאומים במכונת לחיצת רגליים",
+      "aliases_en": [
+        "Calf press",
+        "Leg press calf press",
+        "Toe press on leg press",
+        "Calf raise on leg press"
+      ],
+      "aliases_he": [
+        "תאומים בלחיצת רגליים",
+        "הרמות עקבים בלג פרס",
+        "לחיצת תאומים",
+        "תאומים בלג פרס"
+      ],
+      "equipment": "machine",
+      "category": "isolation",
+      "primary_muscles": [
+        "calves"
+      ],
+      "secondary_muscles": [],
+      "setup_en": [
+        "Sit in the leg press and put the balls of your feet on the bottom edge of the platform, heels hanging off, feet hip-width, toes straight.",
+        "Press the sled up to nearly straight knees (soft, not locked) and release the safety handles; if your machine allows, set the safety stops just below the working range.",
+        "Keep your back flat on the pad and the knees fixed at that angle for the whole set."
+      ],
+      "setup_he": [
+        "שב במכונת לחיצת הרגליים והנח את כריות כפות הרגליים על הקצה התחתון של המשטח, עקבים באוויר, ברוחב האגן, אצבעות ישר.",
+        "דחוף את המשטח עד ברכיים כמעט ישרות (רכות, לא נעולות) ושחרר את ידיות הבטיחות; אם המכונה מאפשרת, קבע את עצירות הבטיחות קצת מתחת לטווח העבודה.",
+        "השאר את הגב צמוד לכרית ואת הברכיים קבועות בזווית הזו לאורך כל הסט."
+      ],
+      "execution_en": [
+        "Let the platform push your toes back toward you until you feel a deep stretch in the calves.",
+        "Hold the stretch for 1-2 seconds – no bounce.",
+        "Push through the big toe and second toe and point your feet as far as possible.",
+        "Squeeze for a second at the top, then lower slowly back into the stretch."
+      ],
+      "execution_he": [
+        "תן למשטח לדחוף את האצבעות אליך עד שאתה מרגיש מתיחה עמוקה בשוקיים.",
+        "החזק את המתיחה 1-2 שניות – בלי קפיצה.",
+        "דחוף דרך הבוהן והאצבע השנייה ופשוט את כפות הרגליים עד הסוף.",
+        "כווץ שנייה למעלה ורד לאט חזרה למתיחה."
+      ],
+      "cues_en": [
+        "Only the ankles move",
+        "Stretch and pause – no bounce",
+        "Drive through the big toe",
+        "Full point at the top",
+        "Slow back down"
+      ],
+      "cues_he": [
+        "רק הקרסוליים זזים",
+        "מתיחה והחזקה – בלי קפיצה",
+        "דחיפה דרך הבוהן",
+        "פשיטה מלאה למעלה",
+        "ירידה איטית"
+      ],
+      "mistakes_en": [
+        "Bouncing out of the bottom on the Achilles tendon's elastic recoil.",
+        "Short, fast reps in the top half only.",
+        "Bending and straightening the knees to help move the sled.",
+        "Only the toes on the edge, so the feet can slip under load – put the balls of the feet on the edge and wear shoes with grip."
+      ],
+      "mistakes_he": [
+        "קפיצה מהתחתית על הקפיץ של גיד אכילס.",
+        "חזרות קצרות ומהירות רק בחצי העליון.",
+        "כיפוף ויישור הברכיים כדי לעזור להזיז את המשטח.",
+        "רק קצות האצבעות על הקצה – כף הרגל עלולה להחליק תחת עומס. הנח את כריות כפות הרגליים על הקצה ונעל נעליים עם אחיזה טובה."
+      ],
+      "breathing_en": "Breathe rhythmically: exhale as you press, inhale as you lower into the stretch.",
+      "breathing_he": "נשום בקצב: נשוף בדחיפה, שאף בירידה למתיחה.",
+      "tempo": "2-2-1-1 – a 2 s pause in the stretched position removes the Achilles-tendon bounce so the calf muscle does the work; 1 s squeeze at the top.",
+      "rep_range": "10-15",
+      "rest_seconds": 60,
+      "weight_increment_kg": 10,
+      "motion_description": "Equipment: the same plate-loaded 45° leg-press sled (rails at 45° to the floor, platform face perpendicular to the rails, reclined backrest ~35-45° from horizontal, side handles, safety stops). Orientation: athlete reclined on the backrest facing up the rails, hands on the side handles. Only the balls of the feet (metatarsal heads) are on the LOWER edge of the platform; the heels hang off below/behind that edge; feet hip-width (~20-25 cm), toes pointing straight up the rails. Knees nearly straight (~170° included angle) and held fixed; hips at ~75-85° flexion and fixed; pelvis, back and head on the pads. START (stretch): ankles dorsiflexed ~15-25° past neutral – heels drop below the platform edge as the platform comes back toward the athlete; the sled is at the low point of this short range. Pause ~2 s. PRESS (~1 s): ankles plantarflex; the forefoot pushes the platform up the rails. The sled travels only ~8-12 cm along the rails. END: ankles plantarflexed ~30-40° from neutral (up on the balls of the feet, feet 'pointing'). Hold 1 s. LOWERING (~2 s): reverse back into the stretch. Only the ankle joints move; knee and hip angles, pelvis and trunk stay constant. Both feet move together.",
+      "notes_en": "With straight knees this trains both the gastrocnemius and the soleus; the bent-knee (seated) calf raise biases the soleus. The stretched bottom range matters most: Kassiano et al. (2023), using leg-press calf raises, found that training in the lengthened range grew the gastrocnemius at least as well as full range and better than training only the top half. Always use the full stretch + pause. Safety: the sled is unlocked while your knees are nearly straight – start with moderate loads, keep your feet secure, and re-lock the safety handles before getting out.",
+      "notes_he": "עם ברכיים ישרות התרגיל עובד גם על הגסטרוקנמיוס וגם על הסוליאוס; תאומים בישיבה (ברכיים כפופות) מדגישים את הסוליאוס. הטווח התחתון, המתוח, הוא החשוב ביותר: קסיאנו ועמיתיו (2023) השתמשו בדיוק בתאומים במכונת לחיצת רגליים ומצאו שאימון בטווח המתוח בנה את התאומים לפחות כמו טווח מלא, וטוב יותר מאימון בחצי העליון בלבד. תמיד מתיחה מלאה והחזקה. בטיחות: העגלה משוחררת בזמן שהברכיים כמעט ישרות – התחל במשקלים בינוניים, שמור על כפות רגליים יציבות וסגור את ידיות הבטיחות לפני שאתה יוצא מהמכונה.",
+      "sources": [
+        "https://pubmed.ncbi.nlm.nih.gov/37015016/",
+        "https://www.frontiersin.org/articles/10.3389/fpsyg.2025.1494323/full"
+      ]
+    },
+    {
+      "id": "leg-extension",
+      "name_en": "Leg Extension",
+      "name_he": "פשיטת ברכיים במכונה",
+      "aliases_en": [
+        "Machine leg extension",
+        "Seated leg extension",
+        "Knee extension",
+        "Quad extension"
+      ],
+      "aliases_he": [
+        "פשיטת ברכיים",
+        "לג אקסטנשן",
+        "פשיטות ברכיים בישיבה",
+        "מכונת ארבע-ראשי"
+      ],
+      "equipment": "machine",
+      "category": "isolation",
+      "primary_muscles": [
+        "quads"
+      ],
+      "secondary_muscles": [],
+      "setup_en": [
+        "Adjust the backrest so your knee joint lines up with the machine's pivot (marked dot) and the backs of your knees touch the seat edge.",
+        "Set the shin pad on your lower shins, just above the ankles.",
+        "If the backrest reclines, lean it back slightly – a more open hip increases the stretch on the rectus femoris.",
+        "Hold the side handles and keep your hips pressed down into the seat."
+      ],
+      "setup_he": [
+        "כוונן את משענת הגב כך שמפרק הברך מיושר מול ציר המכונה (הנקודה המסומנת) והחלק האחורי של הברך נוגע בקצה המושב.",
+        "מקם את כרית השוק על החלק התחתון של השוק, ממש מעל הקרסוליים.",
+        "אם המשענת נוטה – הטה אותה מעט לאחור: זווית ירך פתוחה יותר מגבירה את המתיחה על הראש הישר של הארבע-ראשי.",
+        "אחוז בידיות הצד ושמור את האגן לחוץ למושב."
+      ],
+      "execution_en": [
+        "Extend the knees until the legs are straight without lifting your hips off the seat.",
+        "Hold the top for a full second with the quads squeezed hard.",
+        "Lower slowly until the knees are bent to at least 90°, the stack just short of touching.",
+        "Start the next rep without resting the weight."
+      ],
+      "execution_he": [
+        "פשוט את הברכיים עד שהרגליים ישרות, בלי להרים את האגן מהמושב.",
+        "החזק שנייה מלאה למעלה עם כיווץ חזק של הארבע-ראשי.",
+        "הורד לאט עד שהברכיים כפופות לפחות ל-90 מעלות, כשהמשקולות כמעט נוגעות.",
+        "התחל את החזרה הבאה בלי להניח את המשקל."
+      ],
+      "cues_en": [
+        "Knee on the pivot",
+        "Squeeze and hold at the top",
+        "Hips stay down",
+        "Slow to 90 degrees or deeper",
+        "Toes up, quads tight"
+      ],
+      "cues_he": [
+        "ברך מול הציר",
+        "כיווץ והחזקה למעלה",
+        "האגן נשאר במושב",
+        "לאט עד 90 מעלות ויותר",
+        "אצבעות למעלה, ארבע-ראשי דרוך"
+      ],
+      "mistakes_en": [
+        "Kicking the weight up with momentum and letting it drop.",
+        "Hips lifting off the seat to finish the rep.",
+        "Knee not aligned with the pivot, so the pad slides along the shin – uneven resistance and extra knee stress.",
+        "Partial reps that never bend the knee past ~45°."
+      ],
+      "mistakes_he": [
+        "בעיטה עם תנופה והפלת המשקל למטה.",
+        "האגן מתרומם מהמושב כדי לסיים חזרה.",
+        "ברך לא מיושרת מול הציר, כך שהכרית מחליקה לאורך השוק – התנגדות לא אחידה ועומס מיותר על הברך.",
+        "חזרות חלקיות שלא מכופפות את הברך יותר מ-45 מעלות."
+      ],
+      "breathing_en": "Exhale as you extend, inhale as you lower.",
+      "breathing_he": "נשוף בפשיטה, שאף בהורדה.",
+      "tempo": "3-0-1-1 – 1 s peak-contraction hold at full extension, then a controlled 3 s lowering; no rest at the bottom keeps the quads under constant tension.",
+      "rep_range": "10-15",
+      "rest_seconds": 90,
+      "weight_increment_kg": 5,
+      "motion_description": "Equipment: selectorized leg-extension machine. Padded seat ~45-50 cm high; backrest adjustable fore-aft and on many models reclinable (~100-120° to the seat); grip handles on both sides of the seat. A lever arm rotates about a horizontal left-right axis beside the knees at the front edge of the seat (marked pivot dot). A cylindrical shin roller (~10 cm diameter) on the lever rests on the front of the lower shins ~3-5 cm above the ankle joints. Orientation: athlete seated facing forward, backs of the knees at the front edge of the seat, knee joint axes aligned with the lever pivot; trunk against the backrest, reclined ~10-30° from vertical (hip flexion ~60-80°; more recline = more rectus femoris stretch); hands on the side handles. START: knees flexed ~90-100° (shins angled slightly back under the seat), ankles neutral (~90°, toes up). EXTENSION (~1 s): both lower legs rotate forward and up around the knee axis; the roller travels on an arc of radius ~35-40 cm (shin length). END: knees fully extended (~175-180° included angle), lower legs horizontal or slightly above, quads contracted. Hold 1 s. LOWERING (~3 s): reverse arc back to at least 90° of knee flexion without the stack resting. Fixed: thighs on the seat, pelvis, trunk, hands. Only the knees move; both legs move together.",
+      "notes_en": "The only common machine that isolates all four quadriceps heads, including the rectus femoris, which squats and leg presses train less because it also crosses the hip. A 2025 randomized study found that leg extensions with a reclined hip (~40° of hip flexion) grew the rectus femoris more than an upright seat (~90°), with similar vastus growth – lean back if your machine allows. Knee discomfort: shorten the top or bottom range and reduce the load rather than dropping the exercise – leg extensions are a standard knee-rehab exercise.",
+      "notes_he": "המכונה הנפוצה היחידה שמבודדת את כל ארבעת ראשי הארבע-ראשי, כולל הראש הישר (רקטוס פמוריס) – ראש שסקוואט ולחיצת רגליים עובדים עליו פחות, כי הוא חוצה גם את מפרק הירך. מחקר אקראי משנת 2025 מצא שפשיטת ברכיים בישיבה נוטה לאחור (כ-40 מעלות כיפוף בירך) בנתה את הראש הישר יותר מאשר במושב זקוף (כ-90 מעלות), עם גדילה דומה בשאר הראשים – אם המכונה מאפשרת, הטה את המשענת לאחור. כאב בברך: קצר את הטווח העליון או התחתון והורד משקל במקום לוותר על התרגיל – פשיטת ברכיים היא תרגיל סטנדרטי בשיקום ברך.",
+      "sources": [
+        "https://pubmed.ncbi.nlm.nih.gov/39699974/",
+        "https://biolayne.com/reps/issue-35/leg-extensions-to-lean-or-not-to-lean-back/"
+      ]
+    },
+    {
+      "id": "seated-leg-curl",
+      "name_en": "Seated Leg Curl",
+      "name_he": "כפיפת ברכיים בישיבה",
+      "aliases_en": [
+        "Seated hamstring curl",
+        "Machine seated leg curl",
+        "Seated knee flexion"
+      ],
+      "aliases_he": [
+        "כפיפת ברכיים במכונה בישיבה",
+        "המסטרינג בישיבה",
+        "כפיפות ברכיים",
+        "ירך אחורית בישיבה"
+      ],
+      "equipment": "machine",
+      "category": "isolation",
+      "primary_muscles": [
+        "hamstrings"
+      ],
+      "secondary_muscles": [
+        "calves"
+      ],
+      "setup_en": [
+        "Adjust the backrest so your knees line up with the machine's pivot.",
+        "Rest your lower legs on the roller just above the heels (Achilles area), legs straight.",
+        "Lower the thigh pad firmly onto your thighs just above the knees so they can't lift.",
+        "Hold the handles; sit tall or lean the torso slightly forward for a bigger hamstring stretch."
+      ],
+      "setup_he": [
+        "כוונן את משענת הגב כך שהברכיים מיושרות מול ציר המכונה.",
+        "הנח את השוקיים על הרולר ממש מעל העקבים (באזור גיד אכילס), רגליים ישרות.",
+        "הורד את כרית הירכיים בחוזקה על הירכיים, ממש מעל הברכיים, כך שלא יוכלו להתרומם.",
+        "אחוז בידיות; שב זקוף או הטה את הגו מעט קדימה למתיחה גדולה יותר של הירך האחורית."
+      ],
+      "execution_en": [
+        "Bend the knees and pull the roller down and back as far as you can, ideally past 90°.",
+        "Squeeze the hamstrings for a second at the end.",
+        "Return slowly to almost-straight legs, keeping tension in the stretch.",
+        "Keep the thighs pinned and the hips in the seat throughout."
+      ],
+      "execution_he": [
+        "כופף את הברכיים ומשוך את הרולר למטה ולאחור כמה שאפשר, רצוי מעבר ל-90 מעלות.",
+        "כווץ את הירך האחורית שנייה בסוף התנועה.",
+        "חזור לאט עד רגליים כמעט ישרות, תוך שמירה על מתח במתיחה.",
+        "השאר את הירכיים לחוצות והאגן במושב לאורך כל התנועה."
+      ],
+      "cues_en": [
+        "Knees on the pivot",
+        "Heels to the seat",
+        "Lean in for the stretch",
+        "Slow back to almost straight",
+        "Hips stay planted"
+      ],
+      "cues_he": [
+        "ברכיים מול הציר",
+        "עקבים אל המושב",
+        "נטייה קדימה למתיחה",
+        "חזרה איטית עד כמעט ישר",
+        "אגן נטוע במושב"
+      ],
+      "mistakes_en": [
+        "Thigh pad too loose – the thighs lift and range is lost.",
+        "Rushing the return and letting the stack slam.",
+        "Cutting the stretch short – the knees never get close to straight.",
+        "Leaning back and yanking with the arms to move the weight."
+      ],
+      "mistakes_he": [
+        "כרית ירכיים רפויה מדי – הירכיים מתרוממות והטווח הולך לאיבוד.",
+        "חזרה מהירה מדי שמטיחה את המשקולות.",
+        "קיצור המתיחה – הברכיים אף פעם לא מתקרבות ליישור.",
+        "נטייה לאחור ומשיכה בידיות כדי להזיז את המשקל."
+      ],
+      "breathing_en": "Exhale as you curl, inhale as you return.",
+      "breathing_he": "נשוף בכיפוף, שאף בחזרה.",
+      "tempo": "3-0-1-1 – a slow 3 s return into the stretch, where the hips-flexed seated position loads the hamstrings at long length; 1 s squeeze at full flexion.",
+      "rep_range": "8-12",
+      "rest_seconds": 90,
+      "weight_increment_kg": 5,
+      "motion_description": "Equipment: selectorized seated leg-curl machine. Seat with a backrest adjustable fore-aft (often reclined ~10-20°); a hinged thigh hold-down pad clamps across the tops of the lower thighs just above the knees; grip handles at the sides. A lever arm rotates about a horizontal left-right axis beside the knees (aligned with the knee joints); its cylindrical lower-leg roller sits under/behind the lower calves just above the heels (Achilles area). Orientation: athlete seated facing forward, thighs horizontal and pointing forward, hips flexed ~90-110° (trunk upright, or leaning forward ~10-20° for more hamstring stretch). START: knees nearly extended (~160-170° included angle), lower legs pointing forward and slightly down, resting on the roller; ankles neutral (~90°). CURL (~1 s): both lower legs rotate down and back around the knee axis; the heels sweep an arc of radius ~35-40 cm (shin length) toward and under the front edge of the seat. END: knee included angle ~60-70° (knee flexion ~110-120°), heels below/behind the front edge of the seat. Hold 1 s. RETURN (~3 s): reverse arc back to near-straight knees. Fixed: thighs (pinned under the pad), pelvis, trunk, hands. Only the knees move; both legs together.",
+      "notes_en": "Prefer the seated version when you can: Maeo et al. (2021) trained one leg seated and the other lying for 12 weeks and found ~14% vs ~9% whole-hamstring growth in favour of seated, attributed to training the two-joint hamstrings at longer lengths with the hips flexed. Lying variant: see 'lying-leg-curl' – still effective, useful for variety or when the seated machine is taken. Ankles flexed (toes toward shins) lets the calves help; pointed toes reduce calf help and make the hamstrings work harder.",
+      "notes_he": "כשאפשר, עדיף בישיבה: מאאו ועמיתיו (2021) אימנו רגל אחת בישיבה ורגל שנייה בשכיבה במשך 12 שבועות ומצאו גדילה של כ-14% לעומת כ-9% בירך האחורית לטובת הישיבה – כנראה בזכות אימון השרירים הדו-מפרקיים במצב מוארך יותר, כשהירך כפופה. גרסה בשכיבה: ראה 'כפיפת ברכיים בשכיבה' – עדיין יעילה, טובה לגיוון או כשהמכונה בישיבה תפוסה. קרסול כפוף (אצבעות לכיוון השוק) מאפשר לתאומים לעזור; קצות אצבעות מתוחות מפחיתות את העזרה ומעמיסות יותר על הירך האחורית.",
+      "sources": [
+        "https://pubmed.ncbi.nlm.nih.gov/33009197/",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC7969179",
+        "https://en.wikipedia.org/wiki/Leg_curl"
+      ]
+    },
+    {
+      "id": "lying-leg-curl",
+      "name_en": "Lying Leg Curl",
+      "name_he": "כפיפת ברכיים בשכיבה",
+      "aliases_en": [
+        "Prone leg curl",
+        "Lying hamstring curl",
+        "Prone knee flexion"
+      ],
+      "aliases_he": [
+        "כפיפת ברכיים בשכיבה על הבטן",
+        "המסטרינג בשכיבה",
+        "כפיפות ברכיים בשכיבה",
+        "ירך אחורית בשכיבה"
+      ],
+      "equipment": "machine",
+      "category": "isolation",
+      "primary_muscles": [
+        "hamstrings"
+      ],
+      "secondary_muscles": [
+        "calves"
+      ],
+      "setup_en": [
+        "Lie face down with your knees just off the end of the pad (kneecaps free) and lined up with the pivot.",
+        "Set the roller on the back of your lower legs, just above the heels.",
+        "Grip the handles and press your hips into the pad – the angled bench keeps the hips slightly bent."
+      ],
+      "setup_he": [
+        "שכב על הבטן כשהברכיים ממש מעבר לקצה הכרית (פיקות הברך חופשיות) ומיושרות מול הציר.",
+        "מקם את הרולר על החלק האחורי של השוקיים, ממש מעל העקבים.",
+        "אחוז בידיות ולחץ את האגן לכרית – השיפוע של הספסל משאיר את הירכיים כפופות מעט."
+      ],
+      "execution_en": [
+        "Curl your heels toward your glutes as far as you can without lifting your hips.",
+        "Squeeze for a second at the top.",
+        "Lower slowly to almost-straight knees.",
+        "Keep the pelvis flat on the pad for the whole set."
+      ],
+      "execution_he": [
+        "משוך את העקבים לכיוון הישבן כמה שאפשר, בלי להרים את האגן.",
+        "כווץ שנייה למעלה.",
+        "הורד לאט עד ברכיים כמעט ישרות.",
+        "שמור את האגן צמוד לכרית לאורך כל הסט."
+      ],
+      "cues_en": [
+        "Hips glued down",
+        "Heels to glutes",
+        "Slow on the way down",
+        "Never fully relax at the bottom",
+        "Pointed toes = more hamstring"
+      ],
+      "cues_he": [
+        "אגן דבוק לספסל",
+        "עקבים לישבן",
+        "ירידה איטית",
+        "לא להרפות לגמרי בתחתית",
+        "אצבעות מתוחות = יותר ירך אחורית"
+      ],
+      "mistakes_en": [
+        "Hips rising off the pad and the lower back arching as the hamstrings tire.",
+        "Jerking the weight up and dropping it.",
+        "Knees resting on the pad instead of just past it – presses on the kneecaps and misaligns the pivot.",
+        "Short reps that only work the top of the range."
+      ],
+      "mistakes_he": [
+        "האגן מתרומם מהכרית והגב התחתון מתקשת כשהירך האחורית מתעייפת.",
+        "משיכה בתנופה והפלת המשקל.",
+        "ברכיים על הכרית במקום ממש מעבר לה – לחץ על פיקות הברך וציר לא מיושר.",
+        "חזרות קצרות שעובדות רק על החלק העליון של הטווח."
+      ],
+      "breathing_en": "Exhale as you curl, inhale as you lower.",
+      "breathing_he": "נשוף בכיפוף, שאף בהורדה.",
+      "tempo": "3-0-1-1 – controlled 3 s lowering and a 1 s squeeze at the top, where the lying curl is hardest for the shortened hamstrings.",
+      "rep_range": "8-12",
+      "rest_seconds": 90,
+      "weight_increment_kg": 5,
+      "motion_description": "Equipment: prone (lying) leg-curl machine. Padded bench ~70-80 cm high, usually angled/humped so the hips sit higher than the chest and are flexed ~10-20°; grip handles at the front under the chest. A lever arm rotates about a horizontal left-right axis just beyond the end of the bench, aligned with the knees; its cylindrical roller rests on the back of the lower legs just above the heels (Achilles area). Orientation: athlete lies face down, head toward the handles, torso and thighs on the pad, kneecaps just off the end of the pad, legs straight back. START: knees ~170-175° (near straight), hips ~10-20° flexion (set by the bench angle), ankles neutral or plantarflexed. CURL (~1 s): both lower legs rotate upward around the knee axis; the heels arc up and toward the glutes (radius ~35-40 cm). END: knee flexion ~110-130° (included angle ~50-70°), lower legs past vertical, heels ~15-25 cm from the glutes; pelvis still pressed into the pad. Hold 1 s. LOWERING (~3 s): reverse arc to near-straight knees. Fixed: trunk, pelvis, thighs, arms. Only the knees move; both legs together.",
+      "notes_en": "Alternate for the seated leg curl. With the hips nearly straight, the two-joint hamstrings work at shorter lengths than when seated; Maeo et al. (2021) found less growth than seated (~9% vs ~14%) but still a solid result. Use it when the seated machine is unavailable or for variety. An angled (hips-bent) bench gives more stretch than a flat one. Pointing the toes reduces calf assistance and makes the hamstrings work harder.",
+      "notes_he": "חלופה לכפיפת ברכיים בישיבה. כשהירכיים כמעט ישרות, שרירי הירך האחורית הדו-מפרקיים עובדים במצב מקוצר יותר מאשר בישיבה; מאאו ועמיתיו (2021) מצאו גדילה קטנה יותר מאשר בישיבה (כ-9% לעומת כ-14%), אבל עדיין תוצאה טובה. השתמש בה כשהמכונה בישיבה לא פנויה או לגיוון. ספסל משופע (ירכיים כפופות) נותן יותר מתיחה מספסל שטוח. מתיחת קצות האצבעות מפחיתה את העזרה מהתאומים ומעמיסה יותר על הירך האחורית.",
+      "sources": [
+        "https://pubmed.ncbi.nlm.nih.gov/33009197/",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC7969179",
+        "https://en.wikipedia.org/wiki/Leg_curl",
+        "https://www.austincc.edu/hirsh/ExerciseGuide/legcurl.htm"
+      ]
+    },
+    {
+      "id": "hip-abduction-machine",
+      "name_en": "Hip Abduction Machine",
+      "name_he": "מרחיקים במכונה",
+      "aliases_en": [
+        "Seated hip abduction",
+        "Abductor machine",
+        "Outer thigh machine",
+        "Machine hip abduction"
+      ],
+      "aliases_he": [
+        "מכונת מרחיקים",
+        "מרחיקים",
+        "מרחיקי ירך",
+        "הרחקת ירכיים בישיבה"
+      ],
+      "equipment": "machine",
+      "category": "isolation",
+      "primary_muscles": [
+        "abductors"
+      ],
+      "secondary_muscles": [
+        "glutes"
+      ],
+      "setup_en": [
+        "Set the start lever so the pads begin with your thighs together or slightly apart.",
+        "Sit all the way back, feet on the foot rests, pads against the outside of your knees.",
+        "Hold the handles and brace. Sit upright – or hinge forward ~30° from the hips to bias the upper glutes."
+      ],
+      "setup_he": [
+        "כוונן את נקודת ההתחלה כך שהכריות מתחילות כשהירכיים צמודות או מעט פתוחות.",
+        "שב עמוק במושב, כפות רגליים על משענות הרגליים, הכריות צמודות לצד החיצוני של הברכיים.",
+        "אחוז בידיות ונעל את הבטן. שב זקוף – או הטה את הגו כ-30 מעלות קדימה מהירכיים כדי להדגיש את הישבן העליון."
+      ],
+      "execution_en": [
+        "Push your knees outward against the pads as far as your hips allow.",
+        "Hold the open position for a second.",
+        "Return slowly until the stack almost touches – don't let the legs snap back.",
+        "Keep the torso still; the motion comes only from the hips."
+      ],
+      "execution_he": [
+        "דחוף את הברכיים החוצה נגד הכריות עד כמה שהירכיים מאפשרות.",
+        "החזק שנייה במצב הפתוח.",
+        "חזור לאט עד שהמשקולות כמעט נוגעות – אל תיתן לרגליים להיטרק פנימה.",
+        "הגו לא זז; התנועה מגיעה רק ממפרקי הירך."
+      ],
+      "cues_en": [
+        "Knees out, hips stay down",
+        "Pause wide",
+        "Control the return",
+        "Torso quiet",
+        "Lean forward for upper glutes"
+      ],
+      "cues_he": [
+        "ברכיים החוצה, אגן במושב",
+        "החזקה בפתיחה",
+        "שליטה בחזרה",
+        "גו שקט",
+        "נטייה קדימה לישבן העליון"
+      ],
+      "mistakes_en": [
+        "Letting the stack slam between reps.",
+        "Rocking the torso back and forth to move the weight.",
+        "Short half-range reps with too much weight.",
+        "Lifting the hips off the seat at the end of the range."
+      ],
+      "mistakes_he": [
+        "הטחת המשקולות בין חזרות.",
+        "נדנוד הגו קדימה ואחורה כדי להזיז את המשקל.",
+        "חצאי חזרות קצרות עם משקל כבד מדי.",
+        "הרמת האגן מהמושב בסוף הטווח."
+      ],
+      "breathing_en": "Exhale as you push out, inhale as you return.",
+      "breathing_he": "נשוף בפתיחה, שאף בחזרה.",
+      "tempo": "2-0-1-1 – 1 s hold at full abduction for the peak glute-medius contraction, controlled 2 s return so the stack never bounces.",
+      "rep_range": "12-20",
+      "rest_seconds": 60,
+      "weight_increment_kg": 5,
+      "motion_description": "Equipment: seated hip abduction machine (often a dual abduction/adduction machine). Seat ~45-50 cm high, backrest reclined ~10-20° from vertical, side handles. Two leg levers each rotate about a vertical axis located near the front of the seat roughly in line with each hip joint; each lever carries a padded plate on the OUTER (lateral) side of the knee/lower thigh. Foot pegs/footrests keep the knees bent ~90°. A start-position selector sets how close the legs begin. Orientation: athlete seated facing forward, back against the pad (variant: trunk hinged forward ~30° from the hips, chest toward the knees, to bias the upper glutes); hips flexed ~90°, knees ~90°, feet on the footrests, hands on the handles. START: thighs nearly parallel, knees ~10-20 cm apart (hip abduction ~0-5° each side). ABDUCTION (~1 s): both thighs rotate outward simultaneously in the horizontal plane about the hip joints (with hips flexed 90° this is abduction in flexion / horizontal abduction); the knees travel outward on arcs of radius ~40-45 cm (thigh length). END: each thigh ~35-45° from the midline, knees ~60-80 cm apart. Hold 1 s. RETURN (~2 s): reverse to the start without the stack touching. Fixed: pelvis on the seat, trunk, hip-flexion and knee angles; the lower legs and feet move with the thighs (feet slide/swing with the footrests).",
+      "notes_en": "Trains the gluteus medius and minimus plus the upper gluteus maximus – hip stabilisers that help keep the knees aligned in squats, lunges and running. EMG work shows the hip abductor machine favours the gluteus medius over the tensor fasciae latae, and that the upper portion of the gluteus maximus is more active than the lower portion in abduction/external-rotation tasks. Leaning forward puts the hips in more flexion and is a common coaching cue to bias the upper glutes (direct evidence on the machine is limited). Works well as a higher-rep finisher.",
+      "notes_he": "עובד על הגלוטאוס מדיוס ומינימוס ועל החלק העליון של הישבן הגדול – מייצבי אגן שעוזרים לשמור על הברכיים בקו בסקוואט, בלאנג׳ים ובריצה. מחקרי EMG מראים שמכונת המרחיקים מפעילה את הגלוטאוס מדיוס יותר ממותח הפשיה הרחבה (TFL), ושהחלק העליון של הישבן הגדול פעיל יותר מהחלק התחתון בתנועות של הרחקה וסיבוב חיצוני. נטייה קדימה מגדילה את הכיפוף בירך והיא הנחיה נפוצה להדגשת הישבן העליון (הראיות הישירות על המכונה מוגבלות). מתאים כתרגיל סיום עם הרבה חזרות.",
+      "sources": [
+        "https://pubmed.ncbi.nlm.nih.gov/35500965/",
+        "https://pubmed.ncbi.nlm.nih.gov/27494053/",
+        "https://pubmed.ncbi.nlm.nih.gov/22034614/"
+      ]
+    },
+    {
+      "id": "hip-adduction-machine",
+      "name_en": "Hip Adduction Machine",
+      "name_he": "מקרבים במכונה",
+      "aliases_en": [
+        "Seated hip adduction",
+        "Adductor machine",
+        "Inner thigh machine",
+        "Machine hip adduction"
+      ],
+      "aliases_he": [
+        "מכונת מקרבים",
+        "מקרבים",
+        "מקרבי ירך",
+        "קירוב ירכיים בישיבה"
+      ],
+      "equipment": "machine",
+      "category": "isolation",
+      "primary_muscles": [
+        "adductors"
+      ],
+      "secondary_muscles": [],
+      "setup_en": [
+        "Set the start lever to a wide position that gives a comfortable inner-thigh stretch – not your maximum split.",
+        "Sit all the way back, feet on the foot rests, pads against the inside of your knees.",
+        "Hold the handles, chest up, back on the pad."
+      ],
+      "setup_he": [
+        "כוונן את נקודת ההתחלה למצב פתוח שנותן מתיחה נוחה בירך הפנימית – לא לפיסוק המקסימלי שלך.",
+        "שב עמוק במושב, כפות רגליים על משענות הרגליים, הכריות צמודות לצד הפנימי של הברכיים.",
+        "אחוז בידיות, חזה למעלה, גב צמוד למשענת."
+      ],
+      "execution_en": [
+        "Squeeze your legs together until the pads meet or nearly meet.",
+        "Hold for a second.",
+        "Open slowly back into the stretch, controlling the weight all the way.",
+        "Over the weeks, widen the start position gradually as your flexibility improves."
+      ],
+      "execution_he": [
+        "קרב את הרגליים עד שהכריות נפגשות או כמעט נפגשות.",
+        "החזק שנייה.",
+        "פתח לאט חזרה למתיחה, בשליטה מלאה על המשקל.",
+        "לאורך השבועות, הרחב בהדרגה את נקודת ההתחלה ככל שהגמישות משתפרת."
+      ],
+      "cues_en": [
+        "Squeeze the knees together",
+        "Slow into the stretch",
+        "Pause when closed",
+        "Back stays on the pad",
+        "Don't let it yank you open"
+      ],
+      "cues_he": [
+        "לחץ את הברכיים יחד",
+        "לאט לתוך המתיחה",
+        "החזקה בסגירה",
+        "הגב נשאר על המשענת",
+        "אל תיתן למכונה לפתוח אותך"
+      ],
+      "mistakes_en": [
+        "Starting too wide with heavy weight – a fast route to a groin strain.",
+        "Letting the pads fly open at the end of each rep.",
+        "Rocking the torso to move the weight.",
+        "Cutting the stretch short with partial reps."
+      ],
+      "mistakes_he": [
+        "התחלה רחבה מדי עם משקל כבד – דרך מהירה למתיחת שריר במפשעה.",
+        "לתת לכריות להיפתח בבת אחת בסוף כל חזרה.",
+        "נדנוד הגו כדי להזיז את המשקל.",
+        "קיצור המתיחה עם חצאי חזרות."
+      ],
+      "breathing_en": "Exhale as you squeeze in, inhale as you open.",
+      "breathing_he": "נשוף בקירוב, שאף בפתיחה.",
+      "tempo": "3-1-1-1 – slow 3 s opening and a 1 s pause in the stretch keep the adductors loaded at long length while limiting groin-strain risk; 1 s squeeze when closed.",
+      "rep_range": "12-15",
+      "rest_seconds": 60,
+      "weight_increment_kg": 5,
+      "motion_description": "Equipment: seated hip adduction machine (often the same dual machine as abduction). Seat ~45-50 cm high, backrest reclined ~10-20° from vertical, side handles. Two leg levers each rotate about a vertical axis near the front of the seat roughly in line with each hip joint; each lever carries a padded plate on the INNER (medial) side of the knee/lower thigh. Footrests keep the knees bent ~90°. A range selector sets how wide the legs start. Orientation: athlete seated upright facing forward, back on the pad, hips flexed ~90°, knees ~90°, feet on the footrests, hands on the handles. START (stretch): thighs abducted ~35-50° each side, knees ~70-90 cm apart. ADDUCTION (~1 s): both thighs swing inward simultaneously in the horizontal plane about the hip joints; the knees travel on arcs of radius ~40-45 cm. END: knees ~10-15 cm apart or pads touching (hip abduction ~0-5°). Hold 1 s. RETURN (~3 s): reverse back into the stretch, 1 s pause. Fixed: pelvis on the seat, trunk, hip-flexion and knee angles; lower legs and feet move with the thighs.",
+      "notes_en": "Trains the adductor group (adductor magnus, longus and brevis, pectineus, gracilis). The adductor magnus is also a powerful hip extensor and grows well from deep squats and leg presses; the machine adds direct adduction work and builds groin resilience (groin strains are common in field and court sports). Build the stretch range gradually over weeks rather than forcing it.",
+      "notes_he": "עובד על קבוצת המקרבים (המקרב הגדול, הארוך והקצר, הפקטינאוס והגרציליס). המקרב הגדול הוא גם פושט ירך חזק ונבנה היטב מסקוואט עמוק ומלחיצת רגליים; המכונה מוסיפה עבודת קירוב ישירה ומחזקת את אזור המפשעה (מתיחות במפשעה נפוצות בכדורגל ובענפי מגרש). הרחב את טווח המתיחה בהדרגה לאורך שבועות – אל תכריח אותו.",
+      "sources": [
+        "https://exrx.net/Muscles/Adductors",
+        "https://www.strongerbyscience.com/squats-adductors/",
+        "https://pubmed.ncbi.nlm.nih.gov/22537037/"
+      ]
+    },
+    {
+      "id": "back-extension-45",
+      "name_en": "45-Degree Back Extension",
+      "name_he": "פשיטת גב בספסל 45°",
+      "aliases_en": [
+        "45-degree hyperextension",
+        "Hyperextension",
+        "Roman chair back extension",
+        "Back raise",
+        "45-degree back raise"
+      ],
+      "aliases_he": [
+        "היפראקסטנשן",
+        "פשיטות גב",
+        "פשיטת גב בכיסא רומאי",
+        "ספסל רומאי",
+        "פשיטת גב בספסל משופע"
+      ],
+      "equipment": "bodyweight",
+      "category": "compound",
+      "primary_muscles": [
+        "lower-back",
+        "glutes",
+        "hamstrings"
+      ],
+      "secondary_muscles": [
+        "upper-back"
+      ],
+      "setup_en": [
+        "Adjust the thigh pad so its top edge sits just below your hip bones (at the hip crease) – you must be able to bend freely at the hips.",
+        "Step in, press the front of your thighs against the pad and lock your ankles under the roller, legs straight.",
+        "Cross your arms on your chest, or hold a plate against it for extra load.",
+        "Start with your body in one straight line from heels to head."
+      ],
+      "setup_he": [
+        "כוונן את כרית הירכיים כך שהקצה העליון שלה נמצא ממש מתחת לעצמות האגן (בקו המפשעה) – צריך להתכופף מהירכיים בחופשיות.",
+        "היכנס לספסל, הצמד את קדמת הירכיים לכרית ונעל את הקרסוליים מתחת לרולר, רגליים ישרות.",
+        "שלב ידיים על החזה, או החזק פלטה צמודה לחזה לתוספת משקל.",
+        "התחל כשהגוף בקו ישר אחד מהעקבים עד הראש."
+      ],
+      "execution_en": [
+        "Hinge at the hips and lower your torso toward the floor under control, spine neutral, until you feel a strong hamstring stretch (torso close to vertical).",
+        "Squeeze your glutes and drive your hips into the pad to raise the torso.",
+        "Stop when your body is back in a straight line – don't arch past it.",
+        "Pause for a second at the top, then lower again."
+      ],
+      "execution_he": [
+        "התכופף מהירכיים והורד את הגו לכיוון הרצפה בשליטה, עם גב ניטרלי, עד שמרגישים מתיחה חזקה בירך האחורית (הגו כמעט אנכי).",
+        "כווץ את הישבן ודחוף את האגן לכרית כדי להרים את הגו.",
+        "עצור כשהגוף חוזר לקו ישר – אל תקשת את הגב מעבר לזה.",
+        "החזק שנייה למעלה ורד שוב."
+      ],
+      "cues_en": [
+        "Hinge, don't fold",
+        "Hips drive into the pad",
+        "Squeeze glutes to rise",
+        "Straight line, not a banana",
+        "Chin tucked, neck neutral"
+      ],
+      "cues_he": [
+        "ציר מהירך, לא קיפול של הגב",
+        "אגן נדחף לכרית",
+        "כיווץ ישבן לעלייה",
+        "קו ישר, לא בננה",
+        "סנטר אסוף, צוואר ניטרלי"
+      ],
+      "mistakes_en": [
+        "Pad set too high (on the stomach), so the movement can only come from the lower back.",
+        "Arching hard past straight at the top (true 'hyperextension').",
+        "Swinging up with momentum and dropping down.",
+        "Cranking the neck up to look forward.",
+        "Loading heavy while deliberately rounding the lower back."
+      ],
+      "mistakes_he": [
+        "כרית גבוהה מדי (על הבטן) – התנועה יכולה להגיע רק מהגב התחתון.",
+        "קשת חזקה מעבר לקו הישר בנקודה העליונה.",
+        "עלייה בתנופה ונפילה למטה.",
+        "הרמת הראש ומתיחת הצוואר כדי להסתכל קדימה.",
+        "עבודה עם משקל כבד תוך עיגול מכוון של הגב התחתון."
+      ],
+      "breathing_en": "Inhale at the top before lowering, exhale as you rise past the midpoint.",
+      "breathing_he": "שאף למעלה לפני הירידה, נשוף כשאתה עובר את אמצע העלייה.",
+      "tempo": "2-1-1-1 – smooth 2 s lowering, 1 s pause in the hamstring stretch, controlled rise and 1 s hold in the straight line; removes the swing that loads the spine.",
+      "rep_range": "10-15",
+      "rest_seconds": 90,
+      "weight_increment_kg": 2.5,
+      "motion_description": "Equipment: 45° hyperextension (back-extension) bench. A rigid frame inclined so the user's legs lie on a line 45° to the floor (feet low at the rear, hips high at the front). Components: a foot platform at the rear-bottom, perpendicular to the legs; one or two height-adjustable thigh pads (~30-40 cm long) supporting the front of the thighs from just above the knees up to the hip crease, top edge just below the front hip bones; an ankle roller locking behind the lower calves/Achilles just above the heels. The front of the bench is open so the torso can hang down. Orientation: athlete faces forward and down; feet flat on the platform, legs straight (knees ~175°), front of the thighs on the pad, ankles under the roller (~90°). Arms crossed on the chest (hands on opposite shoulders) or holding a plate against the sternum. START (top): heels, hips, shoulders and head in one straight line inclined 45° up from the floor; hip extension 0° (hip included angle ~180°); spine neutral; head in line with the trunk. LOWERING (~2 s): the torso rotates forward and down as a rigid segment about the hip joints (pivot at the pad's top edge); hips flex to ~90-110°; the torso ends pointing ~45-65° below horizontal (near vertical), head ~30-50 cm above the floor; the head traces an arc of radius ~75-85 cm (hip-to-crown distance). Pause 1 s. RAISE (~1 s): reverse arc back to the straight 45° line; no extension beyond it (lumbar extension past neutral <= 5°). Hold 1 s. Neutral-spine version: spinal angles stay constant, all motion is at the hips. Glute-biased version: pelvis posteriorly tilted and upper back rounded (~20-30° thoracic flexion), held constant throughout. Fixed: feet, ankles, knees, thighs on the pad, arms on the chest. Moving: hips only.",
+      "notes_en": "Pad position (this bench locks the legs from the ankles up to the knees/thighs): set the thigh pad's top edge at the hip crease so the hinge happens at the hips. Lower on the thigh = more range; on the belly = lower-back-only. Two valid styles: (1) neutral spine, hinge only at the hips – glutes and hamstrings move the load while the spinal erectors hold the spine isometrically; (2) glute-biased – tuck the pelvis, round the upper back slightly, feet turned out – less lower back, more glutes. Don't combine heavy loads with deliberate lower-back rounding. The 45° bench loads the glutes well (more than seated back-extension machines in EMG comparisons). Loading: hold a plate or dumbbell to the chest and log it as +kg; hands behind the head makes it harder without load. Name: this bench is what a 'Roman chair' is – not the preacher-curl bench.",
+      "notes_he": "מיקום הכרית (בספסל הזה הרגליים נעולות מהקרסוליים עד הברכיים והירכיים): קבע את הקצה העליון של כרית הירכיים בקו המפשעה כך שהציר יהיה במפרק הירך. נמוך יותר על הירך = יותר טווח; על הבטן = עבודה של הגב התחתון בלבד. שני סגנונות לגיטימיים: (1) גב ניטרלי וציר רק מהירכיים – הישבן והירך האחורית מזיזים את המשקל, ושרירי הגב התחתון מחזיקים את עמוד השדרה יציב; (2) דגש ישבן – אגן מגולגל פנימה, גב עליון מעוגל מעט וכפות רגליים פתוחות החוצה – פחות גב תחתון, יותר ישבן. אל תשלב משקל כבד עם עיגול מכוון של הגב התחתון. ספסל ה-45° מפעיל את הישבן היטב – יותר ממכונות פשיטת גב בישיבה בהשוואות EMG. תוספת משקל: החזק פלטה או משקולת יד צמודה לחזה ורשום כפלוס ק״ג; ידיים מאחורי הראש מקשות גם בלי משקל. שם: זה הספסל שנקרא 'ספסל רומאי' (Roman chair) – לא ספסל הכומר של כפיפות המרפקים.",
+      "sources": [
+        "https://rosetta.to/u/jeffnippard/the-most-underrated-exercise-to-get-yoked-hits-the-traps-triceps-lats-glutes",
+        "https://barbend.com/hyperextension-glutes-hamstrings",
+        "https://www.roguefitness.com/de/theindex/video/movement-demo-back-extensions",
+        "https://exrx.net/Muscles/ErectorSpinae"
+      ]
+    },
+    {
+      "id": "side-back-extension",
+      "name_en": "Side Back Extension (45-Degree Bench)",
+      "name_he": "כפיפה צידית בספסל 45°",
+      "aliases_en": [
+        "Lateral hyperextension",
+        "Side hyperextension",
+        "Roman chair side bend",
+        "45-degree side bend",
+        "Hyperextension side bend"
+      ],
+      "aliases_he": [
+        "פשיטת גב צידית",
+        "כפיפות צד בספסל רומאי",
+        "היפראקסטנשן צידי",
+        "כפיפה צידית בהיפראקסטנשן",
+        "אלכסונים בספסל 45°"
+      ],
+      "equipment": "bodyweight",
+      "category": "isolation",
+      "primary_muscles": [
+        "obliques"
+      ],
+      "secondary_muscles": [
+        "lower-back"
+      ],
+      "setup_en": [
+        "Turn sideways on the 45° bench: the side of your hip/upper thigh on the pad, its top edge just below your waist so your torso can bend sideways freely.",
+        "Lock your feet under the roller, staggered (top foot behind) or stacked, legs straight.",
+        "Cross your arms on your chest or hold a light plate there; start with your body in one straight line."
+      ],
+      "setup_he": [
+        "עלה על ספסל ה-45° בצד: צד האגן/הירך העליונה על הכרית, הקצה העליון שלה ממש מתחת למותן – כך שהגו יכול להתכופף לצד בחופשיות.",
+        "נעל את כפות הרגליים מתחת לרולר, בדירוג (הרגל העליונה מאחור) או אחת על השנייה, רגליים ישרות.",
+        "שלב ידיים על החזה או החזק שם פלטה קלה; התחל כשהגוף בקו ישר אחד."
+      ],
+      "execution_en": [
+        "Bend sideways at the waist and lower your torso toward the floor under control until you feel a stretch along your top side.",
+        "Raise the torso by crunching your top side (ribs toward hip) back to straight and slightly beyond.",
+        "Pause at the top, then lower again – keep the torso in its plane, no twisting forward or back.",
+        "Finish all reps, then switch sides."
+      ],
+      "execution_he": [
+        "התכופף לצד מהמותן והורד את הגו לכיוון הרצפה בשליטה, עד שמרגישים מתיחה לאורך הצד העליון.",
+        "הרם את הגו בכיווץ הצד העליון (צלעות לכיוון האגן) עד קו ישר ומעט מעבר.",
+        "החזק רגע למעלה ורד שוב – הגו נשאר באותו מישור, בלי להסתובב קדימה או אחורה.",
+        "סיים את כל החזרות והחלף צד."
+      ],
+      "cues_en": [
+        "Ribs to hip",
+        "Stay in the plane – no twisting",
+        "Slow stretch down",
+        "Pad below the waist",
+        "Small weight, big control"
+      ],
+      "cues_he": [
+        "צלעות לאגן",
+        "להישאר במישור – בלי סיבוב",
+        "מתיחה איטית למטה",
+        "כרית מתחת למותן",
+        "משקל קטן, שליטה גדולה"
+      ],
+      "mistakes_en": [
+        "Rotating the chest toward the floor or ceiling instead of a pure side bend.",
+        "Pad too high (on the ribs/waist), blocking the bend.",
+        "Jerking up with momentum, especially with a plate.",
+        "Training one side only, or uneven reps per side."
+      ],
+      "mistakes_he": [
+        "סיבוב החזה לכיוון הרצפה או התקרה במקום כפיפה צידית נקייה.",
+        "כרית גבוהה מדי (על הצלעות או המותן) שחוסמת את הכפיפה.",
+        "עלייה בתנופה, במיוחד עם פלטה.",
+        "אימון של צד אחד בלבד, או מספר חזרות שונה בכל צד."
+      ],
+      "breathing_en": "Exhale as you lift, inhale as you lower.",
+      "breathing_he": "נשוף בעלייה, שאף בירידה.",
+      "tempo": "2-1-1-1 – slow lowering into the side stretch, 1 s pause, controlled lift and 1 s hold; momentum shifts the stress from the obliques to the spine.",
+      "rep_range": "12-15",
+      "rest_seconds": 60,
+      "weight_increment_kg": 2.5,
+      "motion_description": "Equipment: the same 45° hyperextension bench (legs on a 45° incline, foot platform, ankle roller, height-adjustable thigh/hip pad). Orientation: athlete turned 90° so the side of the body faces down the incline: the lateral side of the lower hip/upper thigh rests on the pad, whose top edge is just below the waist (below the iliac crest) so the trunk overhangs freely. Legs straight (knees ~175°); both feet under the roller, staggered (top foot behind the bottom foot) or stacked; ankles ~90°. Arms crossed on the chest, or a light plate held on the chest. The chest faces sideways (perpendicular to the bench's long axis), not toward the floor or ceiling. START (top): body in one straight line along the 45° incline (or with ~10-15° of lateral flexion toward the ceiling). LOWERING (~2 s): the trunk bends sideways toward the floor within the body's frontal plane – lumbar and lower-thoracic lateral flexion, plus a little hip motion over the pad – to ~30-40° of lateral flexion toward the floor; the head travels down an arc of radius ~60-70 cm (pivot roughly at the waist / top of the pad). Pause 1 s. RAISE (~1 s): lateral flexion back through straight to ~10-20° toward the ceiling (top-side ribs approach the top hip). Hold 1 s. Total arc ~45-60°. No trunk rotation and no forward/backward bending. Fixed: legs, feet, pelvis on the pad, arms on the chest. Repeat as a mirror image on the other side.",
+      "notes_en": "Trains lateral trunk flexion: the external and internal obliques (primary) and the quadratus lumborum (logged under lower-back). The working side is the one facing the ceiling. Log reps per side and keep both sides equal. Load by holding a plate on the chest (log as +kg); holding it higher (behind the head) makes it harder. It builds the oblique muscles – it doesn't burn fat off the waist. If you have disc or SI-joint issues, start with bodyweight and a small range.",
+      "notes_he": "עובד על כפיפה צידית של הגו: שרירי הבטן האלכסוניים החיצוניים והפנימיים (עיקריים) ושריר המרובע המותני (נרשם תחת גב תחתון). הצד שעובד הוא הצד הפונה לתקרה. רשום חזרות לכל צד ושמור על מספר שווה בשני הצדדים. תוספת משקל: פלטה צמודה לחזה (רשום כפלוס ק״ג); החזקה גבוהה יותר (מאחורי הראש) מקשה. התרגיל בונה את השרירים האלכסוניים – הוא לא שורף שומן מהמותן. אם יש לך בעיות דיסק או במפרק העצה-כסל, התחל במשקל גוף ובטווח קטן.",
+      "sources": [
+        "https://exrx.net/Muscles/QuadratusLumborum",
+        "https://www.strongerbyscience.com/core-training/",
+        "https://gymnavigator.com/workout-center/exercise/94/side-bends-at-hyperextension",
+        "https://pubmed.ncbi.nlm.nih.gov/11415651/"
+      ]
+    }
+  ]
+}

@@ -1,24 +1,34 @@
 /**
- * Double-progression suggestions.
+ * Double-progression suggestions (training-science §2.7).
  *
- * Rule set (per exercise, using the most recent completed session):
- *  1. Every working set reached the TOP of the rep range at the same load
- *     → increase load by the exercise increment ("weight").
- *  2. Any working set fell BELOW the bottom of the range for two sessions
- *     in a row at the same load → suggest a ~5–10% reduction ("deload").
- *  3. Otherwise keep the load and aim for +1 rep on the weakest set ("reps").
- *  4. No history → "new" (the user picks a starting weight).
+ *  0. Break detection (days since this exercise was last done):
+ *       11–20 d hold · 21–41 d −10 % · 42–90 d −20 % · > 90 d −30 % (recalibrate)
+ *  1. Every working set at/above the top of the range → add load, but only if
+ *     the predicted reps at the new load reach the bottom of the range;
+ *     otherwise keep adding reps (soft cap repMax + 3) — avoids the
+ *     jump → miss → deload → same-weight loop for coarse increments.
+ *  2. Below the range two sessions in a row at the same load → deload
+ *     (min(floor(load·0.9), load − inc)).
+ *  3. Below the range once → hold.
+ *  4. Otherwise: +1 rep on each set that is below the top (per-set targets).
  */
+import { estimate1RM, repsForLoad } from './lifting'
 import type { WorkoutSet } from './types'
 
 export type SuggestionKind = 'new' | 'weight' | 'reps' | 'deload' | 'hold'
+export type SuggestionReason = 'break' | 'increment-too-big' | 'misses' | undefined
 
 export interface Suggestion {
   kind: SuggestionKind
+  reason?: SuggestionReason
   /** Proposed working load (kg) — null when unknown. */
   weightKg: number | null
-  /** Target reps for the working sets. */
+  /** Headline target reps (lowest per-set target). */
   reps: number | null
+  /** Per-set rep targets, aligned with last session's working sets. */
+  perSet?: number[]
+  /** Days since the exercise was last done (for "welcome back" copy). */
+  gapDays?: number
 }
 
 export interface SessionSets {
@@ -27,7 +37,8 @@ export interface SessionSets {
   sets: WorkoutSet[]
 }
 
-const isWorking = (s: WorkoutSet) => s.done && s.kind !== 'warmup' && s.reps != null
+const isWorking = (s: WorkoutSet) => s.done && s.kind !== 'warmup' && s.reps != null && s.reps > 0
+const EPS = 0.05
 
 /** Most common (modal) working load of a session — the "working weight". */
 export function workingLoad(sets: WorkoutSet[]): number | null {
@@ -41,43 +52,75 @@ export function workingLoad(sets: WorkoutSet[]): number | null {
   return best
 }
 
+export const floorTo = (v: number, s: number) => (s ? Number((Math.floor(v / s + 1e-9) * s).toFixed(3)) : v)
+const roundTo = (v: number, s: number) => (s ? Number((Math.round(v / s) * s).toFixed(3)) : v)
+
+/** Deload target that always actually reduces the load. */
+export function deloadTarget(load: number, inc: number, pct = 0.1): number {
+  if (load <= 0) return load
+  return Math.max(0, Math.min(floorTo(load * (1 - pct), inc), load - inc))
+}
+
 export function suggestNext(
   history: SessionSets[], // newest first
   repMin: number,
   repMax: number,
   incrementKg: number,
+  now = Date.now(),
 ): Suggestion {
   const last = history.find((h) => h.sets.some(isWorking))
   if (!last) return { kind: 'new', weightKg: null, reps: repMin }
   const load = workingLoad(last.sets)
-  const working = last.sets.filter((s) => isWorking(s) && (s.weightKg ?? 0) === load)
+  const working = last.sets.filter((s) => isWorking(s) && Math.abs((s.weightKg ?? 0) - (load ?? 0)) < EPS)
   if (load == null || !working.length) return { kind: 'new', weightKg: null, reps: repMin }
+  const reps = working.sort((a, b) => a.index - b.index).map((s) => s.reps ?? 0)
+  const inc = incrementKg || 2.5
 
-  const reps = working.map((s) => s.reps ?? 0)
-  const allTop = reps.every((r) => r >= repMax)
-  if (allTop) {
-    return { kind: 'weight', weightKg: round(load + incrementKg, incrementKg), reps: repMin }
+  // 0. Breaks
+  const gapDays = Math.floor((now - last.completedAt) / 864e5)
+  if (gapDays > 20) {
+    const pct = gapDays > 90 ? 0.3 : gapDays > 41 ? 0.2 : 0.1
+    const w = load > 0 ? deloadTarget(load, inc, pct) : load
+    return { kind: 'deload', reason: 'break', weightKg: w, reps: repMin, perSet: reps.map(() => repMin), gapDays }
+  }
+  if (gapDays > 10) {
+    return { kind: 'hold', reason: 'break', weightKg: load, reps: Math.min(...reps), perSet: reps, gapDays }
   }
 
-  const belowMin = reps.some((r) => r < repMin)
-  if (belowMin) {
+  // 1. Top of the range everywhere → add load if feasible.
+  if (reps.every((r) => r >= repMax)) {
+    // Bodyweight exercises (load ≤ 0 = strict/assisted): progress by reps or reduced assistance.
+    const next = roundTo(load + inc, inc)
+    if (load <= 0) {
+      return { kind: 'weight', weightKg: next, reps: repMin, perSet: reps.map(() => repMin) }
+    }
+    const e1 = Math.max(...reps.map((r) => estimate1RM(load, Math.min(r, 15)) ?? 0))
+    const predicted = repsForLoad(e1, next)
+    if (predicted >= repMin || Math.min(...reps) >= repMax + 3) {
+      const target = Math.max(repMin, Math.min(repMax, Math.floor(predicted)))
+      return { kind: 'weight', weightKg: next, reps: target, perSet: reps.map(() => target) }
+    }
+    const perSet = reps.map((r) => Math.min(repMax + 3, r + 1))
+    return { kind: 'reps', reason: 'increment-too-big', weightKg: load, reps: Math.min(...perSet), perSet }
+  }
+
+  // 2/3. Below the range
+  if (reps.some((r) => r < repMin)) {
     const prev = history.slice(history.indexOf(last) + 1).find((h) => h.sets.some(isWorking))
     const prevLoad = prev ? workingLoad(prev.sets) : null
     const prevBelow =
-      prev && prevLoad === load &&
-      prev.sets.filter((s) => isWorking(s) && s.weightKg === load).some((s) => (s.reps ?? 0) < repMin)
+      prev &&
+      prevLoad != null &&
+      Math.abs(prevLoad - load) < EPS &&
+      prev.sets.filter((s) => isWorking(s) && Math.abs((s.weightKg ?? 0) - load) < EPS).some((s) => (s.reps ?? 0) < repMin)
     if (prevBelow && load > 0) {
-      const reduced = Math.max(0, round(load * 0.9, incrementKg))
-      return { kind: 'deload', weightKg: reduced, reps: repMin }
+      return { kind: 'deload', reason: 'misses', weightKg: deloadTarget(load, inc), reps: repMin, perSet: reps.map(() => repMin) }
     }
-    return { kind: 'hold', weightKg: load, reps: repMin }
+    const perSet = reps.map((r) => Math.max(r, repMin))
+    return { kind: 'hold', weightKg: load, reps: Math.min(...perSet), perSet }
   }
 
-  const weakest = Math.min(...reps)
-  return { kind: 'reps', weightKg: load, reps: Math.min(repMax, weakest + 1) }
-}
-
-function round(v: number, step: number) {
-  if (!step) return v
-  return Number((Math.round(v / step) * step).toFixed(3))
+  // 4. Rep progression per set
+  const perSet = reps.map((r) => Math.min(repMax, r + (r < repMax ? 1 : 0)))
+  return { kind: 'reps', weightKg: load, reps: Math.min(...perSet), perSet }
 }

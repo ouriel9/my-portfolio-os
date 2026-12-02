@@ -2,7 +2,7 @@
 
 | # | Decision | Why |
 |---|---|---|
-| D1 | The program's second chest exercise is **Decline** barbell bench press (raise the foot end of a flat bench). **Incline** is one tap away as an alternative. | The request said both "negative slope / plates under the seat" (decline) and "butt lower than upper body" (incline). Two of the three clues point to decline. The angle recommendation is in the exercise notes. |
+| D1 | The program's second chest exercise is **Decline** barbell bench press (raise the foot end of a flat bench). **Incline** is one tap away as an alternative. **Angle: about 15° (10–20° range).** On a ~120 cm bench, raise the seat end about 31 cm (10° ≈ 21 cm, 20° ≈ 41 cm) on one stable base, with feet anchored. | The request said both "negative slope / plates under the seat" (decline) and "butt lower than upper body" (incline). Two of the three clues point to decline. Research shows no reliable lower-chest advantage of decline over flat, and a 30° incline adds upper-chest stimulus (Lauver 2016; Rodríguez-Ridao 2020). So the exercise notes suggest trying the 30° incline, but the owner's choice stays. |
 | D2 | "Roman bench" with elbows on a front pad = **Preacher curl machine** (ספסל כומר). | The described movement is a preacher curl. The Roman chair is the back-extension bench, which the program already includes. |
 | D3 | "The reverse machine for hamstrings" = **Seated leg curl**; lying leg curl is offered as an alternative. | Seated is the most common partner to the leg extension machine, and evidence slightly favours it for hypertrophy (Maeo 2021). |
 | D4 | Rear delt "pulley a bit above the shoulder, pulling back" = **Face pull**; cable reverse fly is the alternative. | Matches the single-pulley, pull-back description. |
@@ -17,3 +17,4 @@
 | D13 | Exercise demos are a **procedural 3D mannequin** (our own geometry). No third-party models, GIFs or videos. | No licensing risk for mass distribution. Lets the user view any angle and highlights the working muscles. |
 | D14 | Hebrew UI copy uses **verbal nouns** for actions ("התחלת אימון", "שמירה"). | Gender-neutral and idiomatic for Israeli UIs. |
 | D15 | The workout names "A/B/C" stay Latin in Hebrew mode. | Matches Israeli gym usage. |
+| D16 | Progression and PR rules follow research/training-science.md: feasibility check on weight jumps, per-set rep targets, break detection, deloads that always reduce, and PRs from ≤ 10 performed reps that are never RPE-adjusted. Assisted sets only earn "less assistance" PRs. Weekly volume is counted per muscle (primary 1, secondary 0.5). | Research found concrete bugs in the first version (no-op deloads, false PRs on assisted pull-ups, RPE-inflated PRs). |

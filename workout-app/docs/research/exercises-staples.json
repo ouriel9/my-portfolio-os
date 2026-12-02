@@ -1,0 +1,1552 @@
+{
+  "exercises": [
+    {
+      "id": "barbell-back-squat",
+      "name_en": "Barbell Back Squat",
+      "name_he": "סקוואט עם מוט",
+      "aliases_en": ["Back Squat", "Squat", "High-Bar Squat", "BB Squat"],
+      "aliases_he": ["סקוואט", "סקוואט אחורי", "כפיפות ברכיים עם מוט"],
+      "equipment": "barbell",
+      "category": "compound",
+      "primary_muscles": ["quads", "glutes"],
+      "secondary_muscles": ["adductors", "hamstrings", "lower-back", "abs"],
+      "setup_en": [
+        "Set the J-hooks so the bar sits at mid-chest height (about armpit level) and the safety pins just below your lowest squat depth.",
+        "Grip the bar evenly, slightly wider than shoulder width, step under it and rest it on your upper traps, not on your neck. Keep the wrists straight and the elbows pointing down and slightly back.",
+        "Breathe in, brace, stand the bar up with both feet under it and take 2-3 short steps back, just enough to clear the hooks.",
+        "Stand with feet shoulder width or slightly wider, toes turned out 15-30°, weight balanced over the mid-foot."
+      ],
+      "setup_he": [
+        "כוון את הווים כך שהמוט יהיה בגובה אמצע החזה (בערך בגובה בית השחי), ואת מוטות הביטחון מעט מתחת לעומק התחתון שלך.",
+        "אחוז במוט באחיזה סימטרית, מעט רחבה מהכתפיים, היכנס מתחתיו והנח אותו על הטרפזים העליונים — לא על הצוואר. שורשי כף היד ישרים, המרפקים מכוונים למטה ומעט אחורה.",
+        "קח נשימה, נעל את הבטן, הרם את המוט מהווים כששתי הרגליים מתחתיו וצעד 2-3 צעדים קצרים לאחור — רק כמה שצריך כדי להתרחק מהווים.",
+        "עמוד ברוחב כתפיים או מעט יותר, אצבעות הרגליים פונות החוצה 15-30°, והמשקל מאוזן על אמצע כף הרגל."
+      ],
+      "execution_en": [
+        "Take a big breath into your belly and brace as if about to be punched; hold the brace for the whole rep.",
+        "Bend the hips and knees at the same time and sit down between your heels, pushing the knees out in line with the toes.",
+        "Descend under control until the hip crease is at or just below the top of the knee, chest up and the bar over the mid-foot.",
+        "Drive up by pushing the floor away with the whole foot, so hips and shoulders rise at the same rate.",
+        "Lock out hips and knees at the top, exhale, re-brace and start the next rep."
+      ],
+      "execution_he": [
+        "קח נשימה עמוקה לבטן ונעל אותה כאילו מישהו עומד לתת לך אגרוף; שמור על הנעילה לאורך כל החזרה.",
+        "כופף את הירכיים והברכיים בו-זמנית ו״שב״ בין העקבים, כשהברכיים נדחפות החוצה בקו אחד עם האצבעות.",
+        "רד בשליטה עד שקפל הירך בגובה החלק העליון של הברך או מעט מתחתיו; החזה למעלה והמוט מעל אמצע כף הרגל.",
+        "עלה בדחיפת הרצפה עם כל כף הרגל, כשהאגן והכתפיים עולים באותו קצב.",
+        "נעל ירכיים וברכיים למעלה, נשוף, נעל את הבטן מחדש והתחל את החזרה הבאה."
+      ],
+      "cues_en": [
+        "Spread the floor with your feet",
+        "Knees track over the toes",
+        "Chest up, bar over mid-foot",
+        "Brace before you descend",
+        "Push the floor away",
+        "Hips and chest rise together"
+      ],
+      "cues_he": [
+        "״פתח״ את הרצפה עם הרגליים",
+        "ברכיים בכיוון האצבעות",
+        "חזה למעלה, מוט מעל אמצע כף הרגל",
+        "נעל בטן לפני הירידה",
+        "דחוף את הרצפה ממך",
+        "אגן וחזה עולים יחד"
+      ],
+      "mistakes_en": [
+        "Knees caving inward on the way up; usually the load is too heavy. Push the knees out over the toes.",
+        "Hips shooting up before the chest (a 'good-morning squat'), which dumps the load onto the lower back.",
+        "Cutting depth as the weight goes up. Keep the same depth on every rep so your progress is real.",
+        "Heels lifting or the weight shifting onto the toes.",
+        "Losing the brace at the bottom so the lower back rounds under a heavy load."
+      ],
+      "mistakes_he": [
+        "ברכיים שקורסות פנימה בעלייה — לרוב המשקל כבד מדי. דחוף את הברכיים החוצה מעל האצבעות.",
+        "האגן ״בורח״ למעלה לפני החזה, והעומס עובר לגב התחתון.",
+        "קיצור העומק ככל שהמשקל עולה — שמור על אותו עומק בכל חזרה כדי שההתקדמות תהיה אמיתית.",
+        "עקבים שמתרוממים או משקל שעובר לאצבעות.",
+        "איבוד נעילת הבטן בתחתית, כך שהגב התחתון מתעגל תחת עומס כבד."
+      ],
+      "breathing_en": "Take a big breath into the belly and brace at the top before descending. Hold it through the bottom and the hardest part of the ascent, exhale near lockout, and take a fresh breath before the next rep.",
+      "breathing_he": "שאיפה עמוקה לבטן ונעילה למעלה לפני הירידה. החזק את האוויר בתחתית ובחלק הקשה של העלייה, נשוף קרוב לנעילה וקח נשימה חדשה לפני החזרה הבאה.",
+      "tempo": "3-0-1-0 — a controlled ~3 s descent keeps depth and bar path consistent; no rest at the bottom, then a powerful drive up.",
+      "rep_range": "6-10",
+      "rest_seconds": 180,
+      "weight_increment_kg": 2.5,
+      "motion_description": "Angle convention: 0° = joint fully straight (standing anatomical position). Figure stands upright facing forward, feet flat, heels ~1.1-1.2x shoulder width apart, toes rotated outward ~20°. A 2.2 m Olympic barbell (28 mm shaft, 45 cm diameter plates at each end) lies horizontally across the back of the shoulders on the upper trapezius, just below the base of the neck, centered on the spine and perpendicular to the facing direction. Hands grip the bar ~5-10 cm outside each shoulder, palms facing forward, elbows bent ~70-90° and pointing down and slightly back; hands, elbows and bar stay fixed relative to the upper back for the whole rep. START/TOP: knees 0-5°, hips 0° (torso vertical), shins vertical. DESCENT (~3 s): hips, knees and ankles bend together; the pelvis moves backward and down while the knees move forward and outward, staying in line with the toes (never inward). BOTTOM: knee flexion ~110-125°, hip flexion ~100-115°, shins tilted forward ~30-35° from vertical, torso leaning forward ~35-45° from vertical with the spine kept straight (no rounding), hip crease level with or slightly below the top of the kneecap (thighs slightly below horizontal). The barbell travels in a straight vertical line that stays directly above the middle of the foot throughout. Head stays in line with the torso, gaze on the floor ~1-2 m ahead. ASCENT (~1 s): reverse the same path; hips and shoulders rise at the same rate, so the torso angle stays roughly constant through the first half. Fixed: entire soles (heels never lift), grip, bar on back, spine shape. Moving: ankles, knees, hips. Equipment: a squat rack with uprights ~1.2 m apart and J-hooks at the figure's mid-chest height (~1.3-1.4 m for a 1.75 m person); the bar is off the hooks during the reps.",
+      "notes_en": "This is the high-bar squat (bar on the upper traps). In the low-bar version the bar sits lower on the rear delts and the torso leans further forward. Depth standard: hip crease at or below the top of the knee. Full squats produced more glute and adductor growth than half squats, with similar quad growth (Kubo et al., 2019). Always set the safety pins just below your bottom position. If ankle mobility limits depth, heeled lifting shoes or thin plates under the heels help. Rest 2-3 min: longer rests led to more strength and size than 1 min in trained lifters (Schoenfeld et al., 2016).",
+      "notes_he": "מתואר כאן סקוואט ״היי-בר״ (מוט על הטרפזים העליונים); בגרסת ״לו-בר״ המוט יושב נמוך יותר על הכתף האחורית והגו נוטה יותר קדימה. סטנדרט העומק: קפל הירך בגובה החלק העליון של הברך או מתחתיו. סקוואט מלא הביא ליותר גדילה של הישבן והמקרבים מחצי סקוואט, עם גדילה דומה של הארבע ראשי (Kubo ושות׳, 2019). תמיד כוון את מוטות הביטחון מעט מתחת לעומק התחתון שלך. אם גמישות הקרסול מגבילה את העומק — נעלי הרמה עם עקב או פלטות דקות מתחת לעקבים יעזרו. נוח 2-3 דקות: מנוחה ארוכה הביאה ליותר כוח ומסה ממנוחה של דקה אצל מתאמנים מנוסים (Schoenfeld ושות׳, 2016).",
+      "sources": [
+        "https://strongerbyscience.com/how-to-squat/",
+        "https://exrx.net/WeightExercises/GluteusMaximus/BBSquat",
+        "https://exrx.net/WeightExercises/Quadriceps/BBSquat",
+        "https://educ.jmu.edu/~strength/Exercise_Technique/barbell_back_squat.htm",
+        "https://pubmed.ncbi.nlm.nih.gov/26605807/"
+      ]
+    },
+    {
+      "id": "conventional-deadlift",
+      "name_en": "Conventional Deadlift",
+      "name_he": "דדליפט",
+      "aliases_en": ["Deadlift", "Barbell Deadlift", "DL"],
+      "aliases_he": ["דדליפט קלאסי", "דדליפט קונבנציונלי", "הרמת משקל מתה"],
+      "equipment": "barbell",
+      "category": "compound",
+      "primary_muscles": ["glutes", "hamstrings", "lower-back"],
+      "secondary_muscles": ["quads", "adductors", "upper-back", "traps", "lats", "forearms"],
+      "setup_en": [
+        "Stand with feet about hip width, toes slightly out, with the bar over the middle of your foot (about 2-3 cm from the shins).",
+        "Hinge down and grip the bar just outside your legs with a double overhand grip. Switch to a mixed grip or straps only when grip becomes the limit.",
+        "Bend the knees until the shins touch the bar, without rolling the bar forward.",
+        "Lift the chest and pull the slack out of the bar: shoulders slightly in front of the bar, back flat, lats tight."
+      ],
+      "setup_he": [
+        "עמוד ברוחב אגן, אצבעות מעט החוצה, כשהמוט מעל אמצע כף הרגל (כ-2-3 ס״מ מהשוקיים).",
+        "התכופף מהאגן ואחוז במוט ממש מחוץ לרגליים באחיזה עליונה בשתי הידיים. עבור לאחיזה מעורבת או לרצועות רק כשהאחיזה מגבילה אותך.",
+        "כופף את הברכיים עד שהשוקיים נוגעות במוט — בלי לגלגל אותו קדימה.",
+        "הרם את החזה ו״מתח את הרפיון״ מהמוט: הכתפיים מעט לפני המוט, הגב ישר והרחב הגבי מכווץ."
+      ],
+      "execution_en": [
+        "Breathe in and brace hard. Your arms are long hooks; they don't pull.",
+        "Push the floor away with your legs. The bar leaves the floor and stays in contact with, or very close to, your shins and thighs.",
+        "Once the bar passes the knees, drive the hips forward and stand tall.",
+        "Lock out with the glutes squeezed and the shoulders stacked over the hips. Don't lean back.",
+        "Lower by pushing the hips back first, bend the knees once the bar passes them, and set the bar down over the mid-foot."
+      ],
+      "execution_he": [
+        "שאף ונעל את הבטן חזק. הידיים הן ווים ארוכים — הן לא מושכות.",
+        "דחוף את הרצפה עם הרגליים; המוט עוזב את הרצפה ונשאר צמוד, או כמעט צמוד, לשוקיים ולירכיים.",
+        "ברגע שהמוט עובר את הברכיים, דחוף את האגן קדימה ועמוד זקוף.",
+        "נעל למעלה עם ישבן מכווץ וכתפיים מעל האגן. אל תישען אחורה.",
+        "הורד בדחיפת האגן אחורה קודם, כופף ברכיים רק אחרי שהמוט עובר אותן, והנח את המוט מעל אמצע כף הרגל."
+      ],
+      "cues_en": [
+        "Bar over mid-foot",
+        "Pull the slack out before you pull",
+        "Push the floor away",
+        "Drag the bar up your legs",
+        "Chest up, lats tight",
+        "Stand tall, don't lean back"
+      ],
+      "cues_he": [
+        "מוט מעל אמצע כף הרגל",
+        "מתח את הרפיון לפני שמושכים",
+        "דחוף את הרצפה",
+        "המוט ״מתחכך״ ברגליים כל הדרך למעלה",
+        "חזה למעלה, רחב גבי נעול",
+        "עמוד זקוף — בלי להישען אחורה"
+      ],
+      "mistakes_en": [
+        "Starting with the bar too far from the shins, so it swings forward off the floor and loads the lower back.",
+        "Jerking the bar off the floor without taking the slack out, which rounds the back.",
+        "Hips shooting up first, turning the lift into a stiff-legged pull.",
+        "Rounding the lower back under load.",
+        "Leaning back hard at lockout instead of finishing with the glutes."
+      ],
+      "mistakes_he": [
+        "מוט רחוק מדי מהשוקיים בהתחלה, כך שהוא ״בורח״ קדימה ומעמיס על הגב התחתון.",
+        "משיכה בבת אחת בלי למתוח את הרפיון, מה שמעגל את הגב.",
+        "האגן עולה ראשון והתרגיל הופך למשיכה ברגליים ישרות.",
+        "עיגול הגב התחתון תחת עומס.",
+        "הטיה חזקה לאחור בנעילה במקום לסיים עם הישבן."
+      ],
+      "breathing_en": "Breathe in and brace before each rep with the bar on the floor, hold through the pull, and exhale at lockout or after setting the bar down. Treat every rep as a fresh single and reset your breath on the floor.",
+      "breathing_he": "שאף ונעל את הבטן לפני כל חזרה כשהמוט על הרצפה, החזק את האוויר לאורך המשיכה ונשוף בנעילה או אחרי הנחת המוט. התייחס לכל חזרה כאל חזרה בודדת וקח נשימה חדשה על הרצפה.",
+      "tempo": "2-1-1-0 — a controlled ~2 s lowering, a 1 s dead stop on the floor to reset the brace (no bouncing), then a fast but smooth pull.",
+      "rep_range": "4-6",
+      "rest_seconds": 180,
+      "weight_increment_kg": 5,
+      "motion_description": "Angle convention: 0° = joint fully straight. A 2.2 m barbell with 45 cm plates rests on the floor (shaft center ~22.5 cm above the floor), perpendicular to the figure's facing direction. Figure stands facing the bar, heels ~25-30 cm apart (hip width), toes out ~10-15°, the bar directly over the middle of the foot, ~2-3 cm in front of the shins. START (bottom): hands grip the bar just outside the shins (~50 cm apart), palms facing the body, arms straight and vertical (elbows 0°), shoulder blades directly above the bar so the shoulders sit slightly in front of it; shins tilted forward ~10-20° and touching the bar; knee flexion ~65-80°; hips higher than the knees and lower than the shoulders; torso inclined ~30-40° above horizontal; included angle between torso and thigh ~60-75° (hip flexion ~105-120°); spine straight, head in line with the spine, gaze on the floor ~2 m ahead. PULL (~1 s): the bar rises in a straight vertical line over the mid-foot, in contact with (or within 1-2 cm of) the shins and then the thighs. Phase 1 (floor to knee): the knees straighten and the shins move back toward vertical while the torso angle stays nearly constant. Phase 2 (knee to lockout): the hips extend, the torso rotates up to vertical and the knees finish straightening. TOP: knees 0°, hips 0°, torso vertical, shoulders stacked over the hips (no backward lean, no shrug), arms hanging straight, bar resting against the upper/mid thighs at ~75-80 cm. LOWERING (~2 s): the hips move back first with the knees nearly straight until the bar passes the knees, then the knees bend and the bar is set down on the floor over the mid-foot. Fixed: feet, grip, elbows (arms never bend), spine shape. Moving: hips, knees, ankles.",
+      "notes_en": "Conventional stance shown; sumo is a valid alternative. Use a double overhand grip as long as you can, then straps or a mixed grip for heavy sets (alternate which hand is underhand across sessions). Each rep starts from a dead stop. Deadlifts are very fatiguing, so keep sets in the low-rep range and avoid grinding reps to failure. A 5 kg jump suits early progress; switch to 2.5 kg when it stalls.",
+      "notes_he": "מוצגת עמידה קלאסית; סומו היא חלופה לגיטימית. עבוד באחיזה עליונה כל עוד אפשר, ובסטים הכבדים עבור לרצועות או לאחיזה מעורבת (החלף בין אימונים איזו יד בתחתונה). כל חזרה מתחילה ממצב עצירה מלאה. דדליפט מעייף מאוד — שמור על מעט חזרות בסט והימנע מחזרות ״טחונות״ עד כשל. קפיצה של 5 ק״ג מתאימה בהתחלה; כשההתקדמות נתקעת, עבור ל-2.5 ק״ג.",
+      "sources": [
+        "https://www.strongerbyscience.com/how-to-deadlift/",
+        "https://startingstrength.com/training/the-deadlift-pushing-the-floor",
+        "https://barbend.com/deadlift-shin-angle/",
+        "https://stronglifts.com/deadlift/",
+        "https://pubmed.ncbi.nlm.nih.gov/26605807/"
+      ]
+    },
+    {
+      "id": "romanian-deadlift",
+      "name_en": "Romanian Deadlift",
+      "name_he": "דדליפט רומני",
+      "aliases_en": ["RDL", "Barbell RDL", "Romanian DL"],
+      "aliases_he": ["RDL", "רומני", "דדליפט רומני עם מוט"],
+      "equipment": "barbell",
+      "category": "compound",
+      "primary_muscles": ["hamstrings", "glutes"],
+      "secondary_muscles": ["lower-back", "adductors", "upper-back", "forearms"],
+      "setup_en": [
+        "Start standing: take the bar off hip-height hooks, or deadlift it up from the floor.",
+        "Feet hip width, toes forward or slightly out; overhand grip just outside the thighs.",
+        "Soften the knees (about 15-20°) and lock that angle in. Ribs down, shoulders back, bar against the thighs."
+      ],
+      "setup_he": [
+        "התחל בעמידה: הורד את המוט מווים בגובה האגן, או הרם אותו מהרצפה בדדליפט.",
+        "רגליים ברוחב אגן, אצבעות קדימה או מעט החוצה; אחיזה עליונה ממש מחוץ לירכיים.",
+        "כופף קלות את הברכיים (בערך 15-20°) ונעל את הזווית. צלעות למטה, כתפיים לאחור והמוט צמוד לירכיים."
+      ],
+      "execution_en": [
+        "Breathe in and brace, then push your hips straight back, as if closing a car door with your butt.",
+        "Let the bar slide down your thighs, staying in contact with your legs. The knee angle barely changes.",
+        "Lower until you feel a strong hamstring stretch, usually mid-shin to just below the knee, without your back rounding.",
+        "Drive the hips forward to stand up, squeezing the glutes at the top without leaning back."
+      ],
+      "execution_he": [
+        "שאף ונעל את הבטן, ואז דחוף את האגן ישר לאחור — כאילו אתה סוגר דלת של רכב עם הישבן.",
+        "תן למוט לגלוש לאורך הירכיים, צמוד לרגליים. זווית הברך כמעט לא משתנה.",
+        "רד עד שאתה מרגיש מתיחה חזקה באחורי הירך — בדרך כלל עד אמצע השוק או מעט מתחת לברך — בלי שהגב יתעגל.",
+        "דחוף את האגן קדימה לעמידה, וכווץ את הישבן למעלה בלי להישען אחורה."
+      ],
+      "cues_en": [
+        "Hips back, not down",
+        "Bar glued to your legs",
+        "Soft knees, locked angle",
+        "Long spine, neutral neck",
+        "Stop at the stretch, not at the floor",
+        "Squeeze the glutes to stand"
+      ],
+      "cues_he": [
+        "אגן אחורה, לא למטה",
+        "המוט דבוק לרגליים",
+        "ברכיים רכות בזווית קבועה",
+        "גב ארוך, צוואר ניטרלי",
+        "עצור במתיחה, לא ברצפה",
+        "כווץ ישבן כדי לעלות"
+      ],
+      "mistakes_en": [
+        "Turning it into a squat by bending the knees more and more on the way down.",
+        "Chasing depth by rounding the lower back past what your hamstrings allow.",
+        "Letting the bar drift away from the legs, which loads the lower back.",
+        "Leaning back or shrugging the bar up at the top."
+      ],
+      "mistakes_he": [
+        "הפיכת התרגיל לסקוואט — כיפוף הולך וגדל של הברכיים בירידה.",
+        "״רדיפה״ אחרי עומק על חשבון עיגול הגב התחתון, מעבר למה שאחורי הירך מאפשרים.",
+        "המוט מתרחק מהרגליים, וזה מעמיס על הגב התחתון.",
+        "הטיה לאחור או משיכת כתפיים למעלה בסוף התנועה."
+      ],
+      "breathing_en": "Breathe in and brace at the top, hold it while lowering and through the bottom, and exhale once the bar passes the knees on the way up or at lockout.",
+      "breathing_he": "שאף ונעל את הבטן למעלה, החזק את האוויר בירידה ובתחתית, ונשוף כשהמוט עובר את הברכיים בדרך למעלה או בנעילה.",
+      "tempo": "3-1-1-0 — a slow 3 s lowering under stretch loads the hamstrings; a short pause at the bottom removes the bounce; strong hip drive up.",
+      "rep_range": "6-10",
+      "rest_seconds": 150,
+      "weight_increment_kg": 2.5,
+      "motion_description": "Angle convention: 0° = joint fully straight. Figure starts standing upright facing forward, heels ~25 cm apart, holding a 2.2 m barbell (45 cm plates) at arm's length in front of the thighs, palms facing the body, hands just outside the thighs (~50 cm apart), arms straight and vertical. Knees bent ~15-20° and held at that angle. The movement is a hip hinge. DESCENT (~3 s): the pelvis moves straight backward ~15-25 cm (behind the heels) while the torso pivots forward around the hip joints as a rigid straight unit (spine never rounds). BOTTOM: torso ~70-80° from vertical (10-20° above horizontal), hip flexion ~80-95°, knee flexion ~15-25° (increases by at most ~10°), shins near vertical (≤10° forward). The bar slides down the front of the thighs in contact with them (within 1-2 cm), on a vertical path over the mid-foot, and stops at mid-shin to just below the kneecap (~35-45 cm above the floor); the plates do not touch the floor. Arms hang vertically from the shoulders the whole time, so the shoulders end slightly in front of the bar. The head stays in line with the spine (gaze moves down to the floor ~1 m ahead). ASCENT (~1 s): the hips drive forward and the torso rotates back to vertical. Fixed: soles flat, knee angle (nearly), straight elbows, spine shape, grip. Moving: hips (main), slight ankle change.",
+      "notes_en": "Unlike the conventional deadlift, the RDL starts from the top and the bar doesn't touch the floor between reps, so the hamstrings stay loaded in a lengthened position, which is valuable for hypertrophy. Your range depends on hamstring flexibility: stop when the pelvis can't tilt further forward without the spine rounding. Straps are fine; grip shouldn't limit the hamstrings.",
+      "notes_he": "בניגוד לדדליפט הקלאסי, ה-RDL מתחיל מלמעלה והמוט לא נוגע ברצפה בין החזרות — כך אחורי הירך נשארים בעומס במצב מוארך, וזה תורם להיפרטרופיה. טווח התנועה תלוי בגמישות אחורי הירך: עצור כשהאגן כבר לא יכול להמשיך להיטות קדימה בלי שהגב יתעגל. רצועות זה בסדר — האחיזה לא צריכה להגביל את אחורי הירך.",
+      "sources": [
+        "https://exrx.net/WeightExercises/OlympicLifts/RomanianDeadlift",
+        "https://www.nasm.org/resource-center/exercise-library/romanian-deadlift-barbell",
+        "https://www.strongerbyscience.com/how-to-deadlift/"
+      ]
+    },
+    {
+      "id": "standing-overhead-press",
+      "name_en": "Standing Overhead Press",
+      "name_he": "לחיצת כתפיים בעמידה",
+      "aliases_en": ["OHP", "Overhead Press", "Military Press", "Barbell Shoulder Press", "Strict Press"],
+      "aliases_he": ["לחיצת כתפיים עם מוט", "לחיצה צבאית", "מיליטרי פרס", "OHP"],
+      "equipment": "barbell",
+      "category": "compound",
+      "primary_muscles": ["front-delts"],
+      "secondary_muscles": ["side-delts", "triceps", "upper-chest", "traps", "abs"],
+      "setup_en": [
+        "Set the bar in the rack at collarbone / upper-chest height.",
+        "Grip just outside shoulder width, wrists stacked over the elbows so the forearms are vertical from the front and the side.",
+        "Unrack with the bar resting on the front delts and upper chest, step back and stand with feet hip width.",
+        "Squeeze the glutes and quads and brace your abs so the ribs stay down."
+      ],
+      "setup_he": [
+        "הצב את המוט במתקן בגובה עצמות הבריח / החזה העליון.",
+        "אחוז מעט רחב מרוחב הכתפיים, שורשי כף היד מעל המרפקים, כך שהאמות אנכיות מלפנים ומהצד.",
+        "הוצא את המוט כשהוא מונח על הכתפיים הקדמיות והחזה העליון, צעד אחורה ועמוד ברוחב אגן.",
+        "כווץ ישבן וירכיים ונעל את הבטן כדי שהצלעות יישארו למטה."
+      ],
+      "execution_en": [
+        "Take a breath and brace; pull the chin slightly back to clear a path for the bar.",
+        "Press the bar straight up, close to your face.",
+        "As the bar passes your forehead, move your head forward under it so the bar finishes over the back of your head and your mid-foot.",
+        "Lock the elbows and shrug slightly up at the top, upper arms by your ears.",
+        "Lower under control to the upper chest, moving the head back again to make room."
+      ],
+      "execution_he": [
+        "קח נשימה ונעל את הבטן; משוך את הסנטר מעט לאחור כדי לפנות דרך למוט.",
+        "לחץ את המוט ישר למעלה, קרוב לפנים.",
+        "כשהמוט עובר את המצח, הכנס את הראש קדימה מתחתיו כך שהמוט יסיים מעל העורף ומעל אמצע כף הרגל.",
+        "נעל מרפקים ומשוך מעט את הכתפיים למעלה; הזרועות ליד האוזניים.",
+        "הורד בשליטה אל החזה העליון, ותוך כדי הזז שוב את הראש מעט לאחור כדי לפנות מקום."
+      ],
+      "cues_en": [
+        "Glutes tight, ribs down",
+        "Forearms vertical",
+        "Bar close to the face",
+        "Head through at the top",
+        "Finish over mid-foot",
+        "No leaning back"
+      ],
+      "cues_he": [
+        "ישבן מכווץ, צלעות למטה",
+        "אמות אנכיות",
+        "המוט קרוב לפנים",
+        "ראש קדימה בסוף התנועה",
+        "סיים מעל אמצע כף הרגל",
+        "בלי להישען אחורה"
+      ],
+      "mistakes_en": [
+        "Leaning back excessively and turning it into an incline press that strains the lower back.",
+        "Pressing the bar forward around the face instead of moving the head out of the way.",
+        "Flared elbows and wrists bent back, so the forearms aren't under the bar.",
+        "Using an unintended knee dip and leg drive (that's a push press).",
+        "Not finishing with the bar stacked over the shoulders and mid-foot."
+      ],
+      "mistakes_he": [
+        "הטיה מוגזמת לאחור, שהופכת את התרגיל ללחיצה בשיפוע ומעמיסה על הגב התחתון.",
+        "לחיצת המוט קדימה מסביב לפנים במקום להזיז את הראש מהדרך.",
+        "מרפקים פתוחים לצדדים ושורשי כף יד מכופפים לאחור, כך שהאמות לא מתחת למוט.",
+        "דחיפה לא מכוונת מהרגליים (כיפוף ברכיים קטן) — זה כבר פוש פרס.",
+        "סיום כשהמוט לא נמצא מעל הכתפיים ומעל אמצע כף הרגל."
+      ],
+      "breathing_en": "Breathe in and brace before each rep, either with the bar locked out overhead or at the shoulders. Hold through the sticking point around forehead height and exhale near lockout.",
+      "breathing_he": "שאף ונעל את הבטן לפני כל חזרה — כשהמוט נעול מעל הראש או כשהוא על הכתפיים. החזק את האוויר דרך נקודת הקושי בגובה המצח ונשוף קרוב לנעילה.",
+      "tempo": "2-0-1-1 — a controlled 2 s lowering, no bounce off the chest, a hard press, and a brief lockout to stack the bar.",
+      "rep_range": "6-10",
+      "rest_seconds": 150,
+      "weight_increment_kg": 2.5,
+      "motion_description": "Angle convention: 0° = joint fully straight; shoulder flexion 0° = arm hanging by the side, 180° = arm straight overhead. Figure stands facing forward, feet hip width, knees and hips locked at 0°, torso vertical (a slight backward lean of at most ~10° is allowed while the bar passes the face). A 2.2 m barbell starts resting horizontally on the front of the shoulders at collarbone level, perpendicular to the facing direction. Hands grip it palms forward, ~1.1-1.2x shoulder width; forearms vertical from the front and the side; elbows slightly in front of the bar; upper arms pointing down and slightly forward (shoulder flexion ~15-25°), elbow flexion ~150-160°. PRESS (~1 s): the bar rises in a straight vertical line; as it passes the chin and nose the head and neck translate ~5 cm backward (chin tucks), then move forward again once the bar passes the forehead. TOP: elbows 0°, shoulder flexion ~170-180°, upper arms beside the ears, bar directly above the shoulder joints, the back of the head and the middle of the foot; the shoulders shrug up ~2 cm. Seen from the side, the bar path is close to a straight vertical line over the mid-foot. LOWERING (~2 s): reverse back to the collarbones. Fixed: feet, knees, hips, grip, torso (apart from the small lean). Moving: shoulders, elbows, shoulder blades, small head/neck translation.",
+      "notes_en": "This is the strict press, with no leg drive. Choose the grip width that keeps your forearms vertical at the bottom. A 2.5 kg jump is about 5% at 50 kg, which is a lot for a press, so use 1.25 kg or fractional plates when available, or build reps first (double progression).",
+      "notes_he": "זו לחיצה קפדנית — בלי דחיפה מהרגליים. בחר רוחב אחיזה שבו האמות אנכיות בתחתית. קפיצה של 2.5 ק״ג היא כ-5% ב-50 ק״ג, וזה הרבה ללחיצת כתפיים — השתמש בפלטות של 1.25 ק״ג או בפלטות שבר אם יש, או התקדם קודם בחזרות (double progression).",
+      "sources": [
+        "https://www.acefitness.org/resources/everyone/exercise-library/71/standing-shoulder-press/",
+        "https://stronglifts.com/overhead-press/",
+        "https://exrx.net/WeightExercises/DeltoidAnterior/BBMilitaryPress"
+      ]
+    },
+    {
+      "id": "seated-dumbbell-shoulder-press",
+      "name_en": "Seated Dumbbell Shoulder Press",
+      "name_he": "לחיצת כתפיים בישיבה עם משקולות יד",
+      "aliases_en": ["Seated DB Press", "Dumbbell Shoulder Press", "Seated Dumbbell Press"],
+      "aliases_he": ["לחיצת כתפיים עם משקולות", "לחיצת כתפיים בישיבה", "לחיצת כתפיים במשקולות יד"],
+      "equipment": "dumbbell",
+      "category": "compound",
+      "primary_muscles": ["front-delts"],
+      "secondary_muscles": ["side-delts", "triceps", "upper-chest", "traps"],
+      "setup_en": [
+        "Set an adjustable bench to 75-90° (upright or one notch back) and sit with your back and head on the pad, feet flat and wide.",
+        "Kick the dumbbells up to shoulder height, one knee at a time.",
+        "Start with the dumbbells just outside the shoulders at ear-to-chin height, palms forward (or slightly in), forearms vertical and elbows slightly in front of the body."
+      ],
+      "setup_he": [
+        "כוון ספסל מתכוונן ל-75-90° (זקוף או חריץ אחד אחורה) ושב כשהגב והראש צמודים לריפוד, כפות הרגליים על הרצפה ברוחב.",
+        "העלה את המשקולות לגובה הכתפיים בעזרת דחיפה מהברכיים, אחת אחרי השנייה.",
+        "התחל כשהמשקולות ממש מחוץ לכתפיים, בגובה האוזניים-סנטר, כפות הידיים קדימה (או מעט פנימה), האמות אנכיות והמרפקים מעט לפני הגוף."
+      ],
+      "execution_en": [
+        "Brace and keep your upper back and glutes on the bench.",
+        "Press up and slightly in so the dumbbells finish over the shoulders, nearly touching.",
+        "Lock out softly at the top without shrugging the shoulders to your ears.",
+        "Lower under control until the dumbbells are at ear level or a little below (upper arms about parallel to the floor or slightly lower)."
+      ],
+      "execution_he": [
+        "נעל את הבטן ושמור על הגב העליון והישבן צמודים לספסל.",
+        "לחץ למעלה ומעט פנימה כך שהמשקולות יסיימו מעל הכתפיים, כמעט נוגעות זו בזו.",
+        "נעל ברכות למעלה, בלי למשוך את הכתפיים לאוזניים.",
+        "הורד בשליטה עד שהמשקולות בגובה האוזניים או מעט מתחת (הזרועות בערך מקבילות לרצפה או מעט נמוך יותר)."
+      ],
+      "cues_en": [
+        "Forearms stacked under the weights",
+        "Elbows slightly forward, not straight out",
+        "Press up and slightly in",
+        "Ribs down, back on the pad",
+        "Control the bottom",
+        "Don't clang the dumbbells"
+      ],
+      "cues_he": [
+        "האמות מתחת למשקולות",
+        "מרפקים מעט קדימה, לא ישר לצדדים",
+        "לחץ למעלה ומעט פנימה",
+        "צלעות למטה, גב על הריפוד",
+        "שליטה בתחתית",
+        "בלי להתנגש עם המשקולות למעלה"
+      ],
+      "mistakes_en": [
+        "Arching the lower back off the pad, turning it into an incline press.",
+        "Elbows flared straight out to the sides with the dumbbells drifting wide.",
+        "Bouncing out of the bottom or cutting the range short to lift heavier.",
+        "Bench reclined too far (below ~70°), which shifts work to the chest."
+      ],
+      "mistakes_he": [
+        "קשת מוגזמת בגב התחתון והתרחקות מהריפוד — התרגיל הופך ללחיצה בשיפוע.",
+        "מרפקים פתוחים ישר לצדדים והמשקולות ״בורחות״ החוצה.",
+        "קפיצה מהתחתית או קיצור הטווח כדי להרים יותר.",
+        "ספסל שכוב מדי (מתחת ל-70° בערך), מה שמעביר עבודה לחזה."
+      ],
+      "breathing_en": "Inhale at the top or while lowering, brace at the bottom, and exhale as you press through the hardest part.",
+      "breathing_he": "שאף למעלה או בזמן ההורדה, נעל את הבטן בתחתית ונשוף בזמן הלחיצה דרך החלק הקשה.",
+      "tempo": "3-0-1-0 — a slow lowering keeps the dumbbells stable and loads the delts in the stretched position; press smoothly without bouncing.",
+      "rep_range": "8-12",
+      "rest_seconds": 120,
+      "weight_increment_kg": 2,
+      "motion_description": "Angle convention: 0° = joint fully straight; shoulder abduction 0° = arm by the side, 180° = arm overhead. Equipment: adjustable bench with the backrest inclined 75-90° from horizontal (near upright) and a horizontal seat ~45 cm high. Figure sits with the buttocks against the base of the backrest, the upper back and back of the head on the pad, feet flat on the floor wider than the hips, knees ~90°. One dumbbell in each hand (round or hex heads, ~35 cm long). BOTTOM: upper arms raised out to the sides ~80-90° and angled ~20-30° forward of the shoulder line, elbows bent ~90°, forearms vertical, palms facing forward, both dumbbell handles horizontal and pointing left-right in one line, dumbbells at ear-to-chin height ~10 cm outside the shoulders. PRESS (~1 s): the elbows straighten and the arms rise in a slight arc up and inward. TOP: elbows 0-10°, shoulder abduction ~160-170°, dumbbells directly above the shoulder joints and 5-15 cm apart. LOWERING (~3 s): same arc back to the bottom position. Fixed: torso against the backrest, hips, legs, head. Moving: shoulders, elbows, shoulder blades.",
+      "notes_en": "A 75-90° back support lets you press heavier with less lower-back involvement than standing. A neutral or semi-neutral grip (palms facing in or angled) is often easier on the shoulders. Dumbbell jumps are relatively large (2-2.5 kg per hand), so progress reps within the range before moving up. Log the weight of one dumbbell.",
+      "notes_he": "משענת של 75-90° מאפשרת ללחוץ כבד יותר ועם פחות מעורבות של הגב התחתון לעומת עמידה. אחיזה ניטרלית או חצי-ניטרלית (כפות ידיים פונות פנימה או באלכסון) לרוב נוחה יותר לכתפיים. הקפיצות במשקולות יד גדולות יחסית (2-2.5 ק״ג לכל יד), אז התקדם קודם בחזרות בתוך הטווח ורק אז עלה במשקל. רשום את המשקל של משקולת אחת.",
+      "sources": [
+        "https://acefitness.org/education-and-resources/lifestyle/exercise-library/43/seated-shoulder-press",
+        "https://exrx.net/WeightExercises/DeltoidAnterior/DBShoulderPress"
+      ]
+    },
+    {
+      "id": "incline-dumbbell-press",
+      "name_en": "Incline Dumbbell Press",
+      "name_he": "לחיצת חזה בשיפוע חיובי עם משקולות יד",
+      "aliases_en": ["Incline DB Press", "Incline Dumbbell Bench Press", "Incline Press"],
+      "aliases_he": ["לחיצה בשיפוע חיובי", "שיפוע חיובי עם משקולות", "לחיצת חזה עליון עם משקולות"],
+      "equipment": "dumbbell",
+      "category": "compound",
+      "primary_muscles": ["upper-chest"],
+      "secondary_muscles": ["chest", "front-delts", "triceps"],
+      "setup_en": [
+        "Set the bench to about 30°, and no steeper than 45°; higher angles shift the work to the front delts.",
+        "Sit with the dumbbells on your thighs, lie back and use your knees to bring them up over your chest.",
+        "Pull the shoulder blades back and down, keep a slight natural arch and plant your feet firmly.",
+        "Start with the arms straight and the dumbbells over the upper chest, palms forward or slightly turned in."
+      ],
+      "setup_he": [
+        "כוון את הספסל לכ-30°, ולא יותר מ-45° — בזוויות גבוהות יותר העבודה עוברת לכתף הקדמית.",
+        "שב עם המשקולות על הירכיים, שכב לאחור והעלה אותן בעזרת הברכיים אל מעל החזה.",
+        "קרב את השכמות ומשוך אותן למטה, שמור על קשת טבעית קלה בגב והצמד את כפות הרגליים לרצפה.",
+        "התחל כשהידיים ישרות והמשקולות מעל החזה העליון, כפות הידיים קדימה או מעט פנימה."
+      ],
+      "execution_en": [
+        "Lower the dumbbells to the sides of the upper chest, elbows about 45-60° from the torso and forearms vertical.",
+        "Go as deep as your shoulders comfortably allow, with the dumbbells around chest level and a clear stretch in the pecs.",
+        "Press up and slightly in, so the dumbbells finish over the upper chest and collarbones.",
+        "Keep the shoulder blades pinned to the bench for the whole set."
+      ],
+      "execution_he": [
+        "הורד את המשקולות לצדי החזה העליון, המרפקים בזווית של כ-45-60° מהגוף והאמות אנכיות.",
+        "רד עמוק ככל שהכתפיים מאפשרות בנוחות — המשקולות בערך בגובה החזה, עם מתיחה ברורה בחזה.",
+        "לחץ למעלה ומעט פנימה, כך שהמשקולות יסיימו מעל החזה העליון ועצמות הבריח.",
+        "שמור על השכמות צמודות לספסל לאורך כל הסט."
+      ],
+      "cues_en": [
+        "Shoulder blades back and down",
+        "Elbows at 45-60°, not 90°",
+        "Forearms vertical",
+        "Deep stretch at the bottom",
+        "Press up and slightly in",
+        "Feet drive into the floor"
+      ],
+      "cues_he": [
+        "שכמות אחורה ולמטה",
+        "מרפקים ב-45-60°, לא 90°",
+        "אמות אנכיות",
+        "מתיחה עמוקה בתחתית",
+        "לחץ למעלה ומעט פנימה",
+        "רגליים נועצות ברצפה"
+      ],
+      "mistakes_en": [
+        "Bench set too steep (above 45°), which turns it into a shoulder press.",
+        "Elbows flared to 90°, adding shoulder stress and reducing the chest stretch.",
+        "Shoulders rolling forward off the bench at the top.",
+        "Half reps that stop well above chest level.",
+        "Butt lifting off the seat, which flattens the incline."
+      ],
+      "mistakes_he": [
+        "ספסל תלול מדי (מעל 45°) — התרגיל הופך ללחיצת כתפיים.",
+        "מרפקים פתוחים ל-90° — יותר עומס על הכתף ופחות מתיחה בחזה.",
+        "כתפיים שמתרוממות קדימה מהספסל למעלה.",
+        "חצאי חזרות שנעצרים הרבה מעל גובה החזה.",
+        "ישבן שמתרומם מהמושב ו״משטח״ את השיפוע."
+      ],
+      "breathing_en": "Inhale as you lower, then exhale while pressing through the sticking point.",
+      "breathing_he": "שאף בזמן ההורדה, ונשוף בזמן הלחיצה דרך נקודת הקושי.",
+      "tempo": "3-1-1-0 — a controlled 3 s lowering and a brief pause in the stretch improve stability and load the chest at long muscle lengths.",
+      "rep_range": "8-12",
+      "rest_seconds": 120,
+      "weight_increment_kg": 2,
+      "motion_description": "Angle convention: 0° = joint fully straight. Equipment: adjustable bench with the backrest inclined 30° above horizontal and the seat tilted up ~10-15°. Figure lies on its back on the incline: head, upper back and buttocks on the pad, feet flat on the floor beside the bench, knees ~90°, so the torso is inclined 30°. Shoulder blades pulled together; small lower-back arch (2-4 cm off the pad). One dumbbell in each hand. TOP: arms straight (elbows 0-5°) and pointing straight up (vertical to the floor), dumbbells directly above the upper chest / collarbones, 5-10 cm apart, handles horizontal and pointing left-right in one line (or rotated up to ~30° inward). DESCENT (~3 s): the elbows bend and move down and outward; the upper arms stay at ~45-60° from the torso (not at 90°); the forearms stay vertical. BOTTOM: elbows ~90-100°, dumbbells beside the upper chest at chest height, elbows ~5-10 cm below the level of the bench surface, a stretch across the chest. PRESS (~1 s): the dumbbells travel in a slight arc up and inward back to the top position. Fixed: torso on the bench, hips, legs, head. Moving: shoulders, elbows, slight shoulder-blade motion.",
+      "notes_en": "An EMG study comparing bench angles found ~30° gave the most upper-chest (clavicular pec) activation, while angles above 45° shifted the work toward the front delts and reduced pec performance (Rodríguez-Ridao et al., 2020). EMG isn't growth, but 30-45° is a sound default. Log the weight of one dumbbell.",
+      "notes_he": "מחקר EMG שהשווה זוויות ספסל מצא שבכ-30° ההפעלה של החזה העליון (החלק הבריחי) הגבוהה ביותר, ומעל 45° העבודה עוברת לכתף הקדמית והביצועים של החזה יורדים (Rodríguez-Ridao ושות׳, 2020). EMG הוא לא מדד ישיר לגדילה, אבל 30-45° הן ברירת מחדל טובה. רשום את המשקל של משקולת אחת.",
+      "sources": [
+        "https://pubmed.ncbi.nlm.nih.gov/33049982/",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC7579505",
+        "https://pubmed.ncbi.nlm.nih.gov/25799093/"
+      ]
+    },
+    {
+      "id": "dumbbell-bench-press",
+      "name_en": "Dumbbell Bench Press",
+      "name_he": "לחיצת חזה עם משקולות יד",
+      "aliases_en": ["Flat Dumbbell Press", "DB Bench Press", "Flat DB Press"],
+      "aliases_he": ["לחיצת חזה במשקולות", "לחיצת חזה על ספסל שטוח עם משקולות", "לחיצה שטוחה עם משקולות"],
+      "equipment": "dumbbell",
+      "category": "compound",
+      "primary_muscles": ["chest"],
+      "secondary_muscles": ["front-delts", "triceps", "upper-chest"],
+      "setup_en": [
+        "Sit on the end of a flat bench with the dumbbells standing on your thighs.",
+        "Lie back and use your knees to kick the dumbbells up over your chest.",
+        "Pull the shoulder blades back and down, keep a slight arch and plant your feet firmly on the floor.",
+        "Start with the arms straight over the mid-chest, palms forward or slightly turned in."
+      ],
+      "setup_he": [
+        "שב בקצה ספסל שטוח כשהמשקולות עומדות על הירכיים.",
+        "שכב לאחור והעלה את המשקולות אל מעל החזה בעזרת דחיפה מהברכיים.",
+        "קרב את השכמות ומשוך אותן למטה, שמור על קשת קלה בגב והצמד את כפות הרגליים לרצפה.",
+        "התחל כשהידיים ישרות מעל אמצע החזה, כפות הידיים קדימה או מעט פנימה."
+      ],
+      "execution_en": [
+        "Lower the dumbbells in a slight arc to the sides of the mid-chest, elbows about 45-60° from the torso.",
+        "Stop with the dumbbells at chest level, or slightly lower if your shoulders are comfortable, feeling a stretch across the chest.",
+        "Press up and slightly in until the arms are straight and the dumbbells are over the chest.",
+        "Don't bang the dumbbells together at the top; keep tension on the chest."
+      ],
+      "execution_he": [
+        "הורד את המשקולות בקשת קלה לצדי אמצע החזה, המרפקים בזווית של כ-45-60° מהגוף.",
+        "עצור כשהמשקולות בגובה החזה, או מעט מתחת אם נוח לכתפיים, עם מתיחה לרוחב החזה.",
+        "לחץ למעלה ומעט פנימה עד שהידיים ישרות והמשקולות מעל החזה.",
+        "אל תנקוש את המשקולות זו בזו למעלה — שמור על מתח בחזה."
+      ],
+      "cues_en": [
+        "Shoulder blades pinned",
+        "Forearms vertical",
+        "Elbows at 45-60°: arrow, not T",
+        "Deep, controlled stretch",
+        "Press up and in",
+        "Leg drive, butt on the bench"
+      ],
+      "cues_he": [
+        "שכמות נעולות לספסל",
+        "אמות אנכיות",
+        "מרפקים ב-45-60° — חץ, לא T",
+        "מתיחה עמוקה ומבוקרת",
+        "לחץ למעלה ופנימה",
+        "דחיפה מהרגליים, ישבן על הספסל"
+      ],
+      "mistakes_en": [
+        "Elbows flared to 90° (T-shape), which increases shoulder strain.",
+        "Losing the shoulder-blade position so the shoulders roll forward.",
+        "Short range of motion, stopping far above the chest.",
+        "Uneven pressing, with one arm lagging or drifting.",
+        "An unsafe finish: dropping the dumbbells out to the sides with straight arms instead of bringing them to the chest and thighs."
+      ],
+      "mistakes_he": [
+        "מרפקים פתוחים ל-90° (צורת T), מה שמגביר את העומס על הכתף.",
+        "איבוד מנח השכמות, כך שהכתפיים מתגלגלות קדימה.",
+        "טווח תנועה קצר שנעצר הרבה מעל החזה.",
+        "לחיצה לא סימטרית — יד אחת מפגרת או נודדת.",
+        "סיום לא בטוח: הפלת המשקולות לצדדים בידיים ישרות במקום להוריד אותן לחזה ולירכיים."
+      ],
+      "breathing_en": "Inhale while lowering, hold briefly at the bottom, and exhale while pressing.",
+      "breathing_he": "שאף בזמן ההורדה, החזק רגע בתחתית ונשוף בזמן הלחיצה.",
+      "tempo": "3-1-1-0 — a slow lowering and a short pause in the stretch keep the dumbbells stable and the chest loaded.",
+      "rep_range": "8-12",
+      "rest_seconds": 120,
+      "weight_increment_kg": 2,
+      "motion_description": "Angle convention: 0° = joint fully straight. Equipment: flat bench ~42-45 cm high, ~120 cm long, pad ~28 cm wide. Figure lies on its back along the bench: head, upper back and buttocks on the pad, feet flat on the floor either side, knees ~80-90°, small lower-back arch (2-5 cm), shoulder blades pulled together. One dumbbell in each hand. TOP: arms vertical (shoulder flexion ~90°), elbows 0-5°, dumbbells directly above the mid-chest (nipple line), 5-10 cm apart, handles horizontal and pointing left-right in one line (or rotated up to ~30° inward). DESCENT (~3 s): the elbows bend and move down and outward in a slight arc; the upper arms stay ~45-60° from the torso; the forearms stay vertical. BOTTOM: elbows ~90°, dumbbells beside the chest at nipple-line height, elbows ~5-10 cm below the level of the bench surface. PRESS (~1 s): reverse along the same slight arc, finishing over the chest. Fixed: head, torso, hips, legs. Moving: shoulders, elbows, slight shoulder-blade motion.",
+      "notes_en": "Dumbbells allow a deeper stretch and work each arm independently compared with the barbell, at the cost of stability and total load. To finish a set safely, lower the dumbbells to your chest, then to your thighs, and rock up to a seated position. Log the weight of one dumbbell.",
+      "notes_he": "לעומת מוט, משקולות יד מאפשרות מתיחה עמוקה יותר ועבודה עצמאית של כל יד, על חשבון יציבות ומשקל כולל. כדי לסיים סט בבטחה, הורד את המשקולות לחזה, משם לירכיים, והתרומם לישיבה בתנופה קלה. רשום את המשקל של משקולת אחת.",
+      "sources": [
+        "https://exrx.net/WeightExercises/PectoralSternal/DBBenchPress",
+        "https://www.acefitness.org/resources/everyone/exercise-library/13/dumbbell-bench-press/"
+      ]
+    },
+    {
+      "id": "lat-pulldown",
+      "name_en": "Lat Pulldown",
+      "name_he": "פולי עליון",
+      "aliases_en": ["Wide-Grip Lat Pulldown", "Cable Pulldown", "Front Lat Pulldown"],
+      "aliases_he": ["משיכה בפולי עליון", "פולי עליון רחב", "משיכת פולי לחזה"],
+      "equipment": "cable",
+      "category": "compound",
+      "primary_muscles": ["lats"],
+      "secondary_muscles": ["upper-back", "biceps", "brachialis", "rear-delts", "forearms"],
+      "setup_en": [
+        "Adjust the knee pad so your thighs are locked in snugly with your feet flat on the floor.",
+        "Stand, grab the bar with an overhand grip about 1.2-1.5x shoulder width, and sit down holding it.",
+        "Sit tall with a slight lean back (about 10-20°), chest up, arms fully straight overhead."
+      ],
+      "setup_he": [
+        "כוון את רפידת הברכיים כך שהירכיים נעולות היטב מתחתיה, וכפות הרגליים על הרצפה.",
+        "עמוד, אחוז במוט באחיזה עליונה ברוחב של בערך פי 1.2-1.5 מרוחב הכתפיים, ושב כשהוא בידיים.",
+        "שב זקוף עם הטיה קלה לאחור (כ-10-20°), חזה למעלה והידיים ישרות לגמרי מעל הראש."
+      ],
+      "execution_en": [
+        "Start each rep by pulling the shoulder blades down, then drive the elbows down and back toward your hips.",
+        "Pull the bar to the upper chest (around the collarbones), in front of the head and never behind the neck.",
+        "Squeeze the lats for a moment, chest up to meet the bar.",
+        "Return under control until the arms are fully straight and you feel a stretch in the lats."
+      ],
+      "execution_he": [
+        "התחל כל חזרה במשיכת השכמות למטה, ואז הובל את המרפקים למטה ולאחור לכיוון האגן.",
+        "משוך את המוט אל החזה העליון (באזור עצמות הבריח) — מלפני הראש, אף פעם לא מאחורי הצוואר.",
+        "כווץ את הרחב הגבי לרגע, כשהחזה עולה לקראת המוט.",
+        "חזור בשליטה עד שהידיים ישרות לגמרי ואתה מרגיש מתיחה ברחב הגבי."
+      ],
+      "cues_en": [
+        "Elbows to your back pockets",
+        "Chest up to the bar",
+        "Shoulders down, away from the ears",
+        "Hands are hooks; pull with the elbows",
+        "Full stretch at the top",
+        "No swinging"
+      ],
+      "cues_he": [
+        "מרפקים לכיסים האחוריים",
+        "חזה עולה לקראת המוט",
+        "כתפיים למטה, רחוק מהאוזניים",
+        "הידיים הן ווים — מושכים עם המרפקים",
+        "מתיחה מלאה למעלה",
+        "בלי תנופות"
+      ],
+      "mistakes_en": [
+        "Leaning far back and using body momentum, which turns it into a row.",
+        "Pulling the bar behind the neck.",
+        "Shrugging the shoulders up and letting the biceps do the work.",
+        "Cutting the stretch short by not letting the arms straighten fully at the top.",
+        "Letting the weight stack crash between reps."
+      ],
+      "mistakes_he": [
+        "הטיה חזקה לאחור ושימוש בתנופת הגוף — התרגיל הופך לחתירה.",
+        "משיכת המוט מאחורי הצוואר.",
+        "משיכת הכתפיים לאוזניים והעברת העבודה ליד הקדמית.",
+        "קיצור המתיחה — הידיים לא מתיישרות עד הסוף למעלה.",
+        "המשקולות ״נוחתות״ בחבטה בין החזרות."
+      ],
+      "breathing_en": "Exhale as you pull the bar down, and inhale as you let it rise into the stretch. Keep the trunk braced throughout.",
+      "breathing_he": "נשוף בזמן המשיכה למטה ושאף כשהמוט עולה למתיחה. שמור על בטן נעולה לאורך כל התנועה.",
+      "tempo": "3-0-1-1 — a slow 3 s return to a full stretch, a deliberate pull, and a 1 s squeeze at the chest.",
+      "rep_range": "8-12",
+      "rest_seconds": 120,
+      "weight_increment_kg": 5,
+      "motion_description": "Angle convention: 0° = joint fully straight; shoulder 180° = arm straight overhead. Equipment: lat pulldown station, seat ~45-50 cm high facing the machine column, padded knee roller just above the thighs; a ~120 cm straight bar hangs from a cable attached at its center, the cable running vertically up to a pulley ~2.0-2.3 m above the floor directly above (or slightly in front of) the figure's head; the weight stack is in the column in front. Figure sits with thighs horizontal under the roller, knees ~90°, feet flat. START: arms straight overhead (elbows 0°, shoulders ~170-180°), hands palms-forward on the bar ~1.3-1.5x shoulder width (~60-70 cm apart), torso leaning back ~10-20° from vertical, chest up. PULL (~1 s): the shoulder blades first drop ~2-3 cm, then the elbows bend and travel down and slightly back toward the sides of the ribs while the bar moves down in front of the face on a near-vertical path, slightly toward the body. END: bar at the upper chest / collarbones, ~3-5 cm in front of the chest; elbows bent ~80-100°, pointing down, beside and slightly behind the torso; torso lean unchanged (~15-20°). RETURN (~3 s): reverse to the start; the cable stays taut. The weight stack rises as the bar comes down. Fixed: hips and legs (locked under the pad), torso angle, head. Moving: shoulders, shoulder blades, elbows.",
+      "notes_en": "Pulling in front of the head gives the same or more lat activation than behind the neck, with better shoulder position. A pronated grip at about 1-1.5x shoulder width is a good default; grip width has only a modest effect, so use the width that lets you drive the elbows fully down to your sides. Close neutral-grip and underhand variations are valid alternatives.",
+      "notes_he": "משיכה מלפני הראש מפעילה את הרחב הגבי באותה מידה או יותר ממשיכה מאחורי הצוואר, ועם מנח טוב יותר לכתף. אחיזה עליונה ברוחב של פי 1-1.5 מהכתפיים היא ברירת מחדל טובה; לרוחב האחיזה יש השפעה מתונה בלבד, אז בחר רוחב שמאפשר להוריד את המרפקים עד הסוף לצדי הגוף. אחיזה צרה ניטרלית או אחיזה תחתונה הן חלופות לגיטימיות.",
+      "sources": [
+        "https://www.acefitness.org/education-and-resources/lifestyle/exercise-library/158/seated-lat-pulldown",
+        "https://blog.nasm.org/biomechanics-of-the-lat-pulldown",
+        "https://pubmed.ncbi.nlm.nih.gov/20543740/",
+        "https://pubmed.ncbi.nlm.nih.gov/19855327/"
+      ]
+    },
+    {
+      "id": "barbell-bent-over-row",
+      "name_en": "Barbell Bent-Over Row",
+      "name_he": "חתירה במוט",
+      "aliases_en": ["Barbell Row", "Bent-Over Row", "BB Row"],
+      "aliases_he": ["חתירה בהטיה עם מוט", "חתירה עם מוט", "חתירה בכפיפה"],
+      "equipment": "barbell",
+      "category": "compound",
+      "primary_muscles": ["lats", "upper-back"],
+      "secondary_muscles": ["rear-delts", "traps", "biceps", "brachialis", "lower-back", "forearms"],
+      "setup_en": [
+        "Deadlift or unrack the bar to standing: feet hip width, overhand grip slightly wider than shoulder width.",
+        "Soften the knees and hinge at the hips until the torso is about 30-45° above horizontal. Closer to parallel means more range for the back but more lower-back load.",
+        "Brace the abs, keep the back flat and let the bar hang at arm's length below the shoulders, around knee height."
+      ],
+      "setup_he": [
+        "הרם את המוט מהרצפה או מהמתקן לעמידה: רגליים ברוחב אגן, אחיזה עליונה מעט רחבה מהכתפיים.",
+        "כופף קלות את הברכיים וקפל מהאגן עד שהגו בזווית של כ-30-45° מעל לאופק. ככל שקרוב יותר למקביל לרצפה — יותר טווח לגב, אבל יותר עומס על הגב התחתון.",
+        "נעל את הבטן, שמור על גב ישר ותן למוט להיתלות בידיים ישרות מתחת לכתפיים, בערך בגובה הברכיים."
+      ],
+      "execution_en": [
+        "Pull the bar to your lower chest / upper abdomen, driving the elbows back at about 45° from the torso.",
+        "Touch or nearly touch your body and squeeze the shoulder blades together for a moment.",
+        "Lower under control to full arm extension, letting the shoulder blades spread.",
+        "Keep the torso angle fixed; your back shouldn't rise and fall with each rep."
+      ],
+      "execution_he": [
+        "משוך את המוט לחזה התחתון / הבטן העליונה, כשהמרפקים נעים לאחור בזווית של כ-45° מהגוף.",
+        "גע או כמעט גע בגוף, וקרב את השכמות לרגע.",
+        "הורד בשליטה עד יישור מלא של הידיים, ותן לשכמות להיפתח.",
+        "שמור על זווית גו קבועה — הגב לא עולה ויורד עם כל חזרה."
+      ],
+      "cues_en": [
+        "Elbows back, not up",
+        "Lock the torso angle",
+        "Pull to the lower chest",
+        "Squeeze the shoulder blades",
+        "Flat back, braced core",
+        "Bar path straight up and down"
+      ],
+      "cues_he": [
+        "מרפקים אחורה, לא למעלה",
+        "זווית גו נעולה",
+        "משוך לחזה התחתון",
+        "קרב שכמות",
+        "גב ישר, בטן נעולה",
+        "המוט נע ישר למעלה ולמטה"
+      ],
+      "mistakes_en": [
+        "Standing up more on every rep and using hip momentum to swing the bar.",
+        "Rounding the lower back.",
+        "Pulling with the arms only, so the elbows stop short and the shoulder blades don't move.",
+        "Shrugging the bar up toward the neck.",
+        "Craning the head up; keep the neck in line with the spine."
+      ],
+      "mistakes_he": [
+        "הזדקפות הולכת וגדלה בכל חזרה ושימוש בתנופה מהאגן.",
+        "עיגול הגב התחתון.",
+        "משיכה רק עם הידיים — המרפקים נעצרים מוקדם והשכמות לא זזות.",
+        "משיכת המוט בכתפיים למעלה לכיוון הצוואר.",
+        "הרמת הראש למעלה — הצוואר נשאר בקו אחד עם הגב."
+      ],
+      "breathing_en": "Brace before each rep, exhale as you pull to the body, and inhale on the way down while keeping the trunk tight.",
+      "breathing_he": "נעל את הבטן לפני כל חזרה, נשוף בזמן המשיכה לגוף ושאף בדרך למטה — בלי לשחרר את הגו.",
+      "tempo": "2-0-1-1 — a controlled lowering, a strict and fast pull, and a 1 s squeeze at the top.",
+      "rep_range": "6-10",
+      "rest_seconds": 120,
+      "weight_increment_kg": 2.5,
+      "motion_description": "Angle convention: 0° = joint fully straight. Figure stands facing forward, feet hip width, holding a 2.2 m barbell (45 cm plates) with palms facing the body, hands ~1.1-1.3x shoulder width. Knees bent ~15-25°; hips hinged so the torso is inclined ~45-60° from vertical (30-45° above horizontal); spine straight; head in line with the spine, gaze on the floor ~1 m ahead. START: arms hang straight down (vertical to the floor, elbows 0°) from the shoulders; the bar hangs at knee to mid-shin height directly over the mid-foot; shoulder blades spread apart. PULL (~1 s): the elbows bend and travel back and up past the torso with the upper arms ~30-45° out from the sides of the body; the bar moves in a straight vertical line up to the lower chest / upper abdomen just below the sternum; the shoulder blades pull together. TOP: elbows bent ~90-110° and positioned above and behind the back, bar touching (or 1-2 cm from) the body. LOWERING (~2 s): reverse to straight arms. Fixed: legs, hips and torso angle (no rising or dipping), spine shape, head. Moving: shoulders, shoulder blades, elbows.",
+      "notes_en": "Torso angle sets the emphasis: closer to parallel (Pendlay-style) gives the upper back more range but loads the lower back more; about 30-45° above horizontal is a good balance. An underhand grip brings in more biceps. If your lower back tires before your upper back, use a chest-supported row instead.",
+      "notes_he": "זווית הגו קובעת את הדגש: קרוב יותר למקביל לרצפה (בסגנון פנדליי) נותן לגב העליון יותר טווח אבל מעמיס יותר על הגב התחתון; כ-30-45° מעל האופק זה איזון טוב. אחיזה תחתונה מכניסה יותר יד קדמית. אם הגב התחתון מתעייף לפני הגב העליון — עבור לחתירה עם תמיכת חזה.",
+      "sources": [
+        "https://stronglifts.com/barbell-row/",
+        "https://barbend.com/barbell-row/",
+        "https://us.humankinetics.com/blogs/excerpt/bent-over-row"
+      ]
+    },
+    {
+      "id": "one-arm-dumbbell-row",
+      "name_en": "One-Arm Dumbbell Row",
+      "name_he": "חתירה ביד אחת עם משקולת יד",
+      "aliases_en": ["Single-Arm Dumbbell Row", "DB Row", "Bench Dumbbell Row"],
+      "aliases_he": ["חתירה ביד אחת", "חתירה עם משקולת יד", "חתירה על ספסל"],
+      "equipment": "dumbbell",
+      "category": "compound",
+      "primary_muscles": ["lats", "upper-back"],
+      "secondary_muscles": ["rear-delts", "traps", "biceps", "brachialis", "forearms"],
+      "setup_en": [
+        "To row with the right arm, put your left knee and left hand on a flat bench; right foot on the floor, slightly back and out to the side.",
+        "Get your torso roughly parallel to the floor, back flat, hips and shoulders square to the floor.",
+        "Pick up the dumbbell with a neutral grip (palm facing in) and let it hang straight down under the shoulder."
+      ],
+      "setup_he": [
+        "כדי לחתור ביד ימין, הנח את הברך השמאלית והיד השמאלית על ספסל שטוח; כף רגל ימין על הרצפה, מעט אחורה ולצד.",
+        "הבא את הגו למצב שקרוב למקביל לרצפה, גב ישר, אגן וכתפיים ישרים מול הרצפה.",
+        "הרם את המשקולת באחיזה ניטרלית (כף היד פונה פנימה) ותן לה להיתלות ישר מתחת לכתף."
+      ],
+      "execution_en": [
+        "Let the shoulder blade drop slightly toward the floor for a full stretch, then pull the elbow up and back toward the hip.",
+        "Keep the elbow close to the body, with the dumbbell moving in an arc toward your hip pocket.",
+        "Pause at the top with the elbow just past the torso, without twisting the trunk open.",
+        "Lower under control to a full stretch. Finish all reps, then switch sides."
+      ],
+      "execution_he": [
+        "תן לשכמה לרדת מעט לכיוון הרצפה למתיחה מלאה, ואז משוך את המרפק למעלה ולאחור לכיוון האגן.",
+        "המרפק צמוד לגוף, והמשקולת נעה בקשת לכיוון הכיס האחורי.",
+        "עצור רגע למעלה כשהמרפק מעט מעבר לקו הגו — בלי לסובב את הגו החוצה.",
+        "הורד בשליטה עד מתיחה מלאה. סיים את כל החזרות ורק אז החלף צד."
+      ],
+      "cues_en": [
+        "Elbow to the hip pocket",
+        "Hips and shoulders square to the floor",
+        "Reach long at the bottom",
+        "Pull with the back; the hand is a hook",
+        "Don't twist open",
+        "Neutral neck"
+      ],
+      "cues_he": [
+        "מרפק לכיס האחורי",
+        "אגן וכתפיים ישרים מול הרצפה",
+        "הושט ארוך בתחתית",
+        "מושכים עם הגב — היד היא וו",
+        "בלי לסובב את הגו",
+        "צוואר ניטרלי"
+      ],
+      "mistakes_en": [
+        "Twisting the torso open to heave the weight up.",
+        "Pulling straight up toward the chest with a flared elbow, which takes work away from the lats.",
+        "Rounded back or sagging hips.",
+        "Short range: not letting the arm straighten at the bottom."
+      ],
+      "mistakes_he": [
+        "סיבוב הגו החוצה כדי ״להעיף״ את המשקולת למעלה.",
+        "משיכה ישר לחזה עם מרפק פתוח, מה שמוריד עבודה מהרחב הגבי.",
+        "גב מעוגל או אגן ״נופל״.",
+        "טווח קצר — היד לא מתיישרת בתחתית."
+      ],
+      "breathing_en": "Exhale as you row up and inhale as you lower, keeping the trunk braced throughout.",
+      "breathing_he": "נשוף בזמן המשיכה למעלה ושאף בזמן ההורדה, ושמור על בטן נעולה לאורך כל התנועה.",
+      "tempo": "2-1-1-1 — 1 s pauses in the stretch and at the top remove momentum; a controlled 2 s lowering.",
+      "rep_range": "8-12",
+      "rest_seconds": 90,
+      "weight_increment_kg": 2,
+      "motion_description": "Angle convention: 0° = joint fully straight. Equipment: flat bench ~45 cm high, ~120 cm long. Described for rowing with the RIGHT arm (mirror for the left). The left knee (bent ~90°) and left shin rest on the bench pad; the left hand is flat on the bench directly under the left shoulder with the left arm straight and vertical. The right foot is on the floor beside the bench, ~30-40 cm out to the side, right knee bent ~10-20°. The torso is horizontal (±10°), facing the floor, spine straight, head in line; hips and shoulders level. START: the right arm hangs straight down (elbow 0°) holding a dumbbell with a neutral grip (handle pointing front-to-back, parallel to the bench), dumbbell ~15-25 cm above the floor, right shoulder blade slightly lowered toward the floor. PULL (~1 s): the right elbow bends and travels up and back along the side of the body (upper arm staying within ~10-20° of the torso); the dumbbell moves in a slight arc up and back toward the right hip. TOP: elbow bent ~90-100°, elbow above the level of the back, dumbbell beside the lower ribs / hip, upper arm ~20° past the line of the torso, shoulder blade pulled in. The torso rotates no more than ~10°. LOWERING (~2 s): reverse. Fixed: supporting knee and hand, hips, torso, head, right foot. Moving: right shoulder, right shoulder blade, right elbow.",
+      "notes_en": "The bench support takes most of the load off the lower back, which makes this a good row for heavy loading and for people with back limitations. Elbow path sets the emphasis: elbow tucked and moving toward the hip for more lats; elbow flared ~45° toward the chest for more upper back and rear delts. Log the dumbbell weight and reps per side.",
+      "notes_he": "התמיכה בספסל מורידה את רוב העומס מהגב התחתון, ולכן זו חתירה טובה לעבודה כבדה ולמי שיש לו מגבלות בגב. מסלול המרפק קובע את הדגש: מרפק צמוד שנע לכיוון האגן — יותר רחב גבי; מרפק פתוח בכ-45° לכיוון החזה — יותר גב עליון וכתף אחורית. רשום את משקל המשקולת ואת מספר החזרות לכל צד.",
+      "sources": [
+        "https://acefitness.org/acefit/exercise-library-details/3/126",
+        "https://nfpt.com/proper-form-for-a-one-arm-dumbbell-row/",
+        "https://barbend.com/dumbbell-row/"
+      ]
+    },
+    {
+      "id": "parallel-bar-dip",
+      "name_en": "Parallel Bar Dip",
+      "name_he": "מקבילים",
+      "aliases_en": ["Dips", "Chest Dip", "Bar Dip"],
+      "aliases_he": ["דיפס", "מקבילים לחזה", "שקיעות במקבילים"],
+      "equipment": "bodyweight",
+      "category": "compound",
+      "primary_muscles": ["chest", "triceps"],
+      "secondary_muscles": ["front-delts", "abs"],
+      "setup_en": [
+        "Grip the parallel bars with a neutral grip (palms facing in), about shoulder width or slightly wider.",
+        "Jump or step up to a straight-arm support: elbows locked, shoulders pushed down away from the ears.",
+        "Bend the knees and cross the ankles behind you if needed, and stop any swinging.",
+        "Lean the torso slightly forward (~20-30°) for more chest; stay more upright for more triceps."
+      ],
+      "setup_he": [
+        "אחוז במקבילים באחיזה ניטרלית (כפות הידיים פונות פנימה), ברוחב הכתפיים או מעט יותר.",
+        "קפוץ או עלה לתמיכה בידיים ישרות: מרפקים נעולים, כתפיים נדחפות למטה, רחוק מהאוזניים.",
+        "כופף ברכיים ושלב קרסוליים מאחור אם צריך, ועצור כל תנופה.",
+        "הטה את הגו מעט קדימה (כ-20-30°) לדגש על החזה; גו זקוף יותר — דגש על היד האחורית."
+      ],
+      "execution_en": [
+        "Lower yourself by bending the elbows, letting them travel back rather than flaring out, while the torso keeps its slight forward lean.",
+        "Descend until the upper arms are about parallel to the floor (shoulders slightly below the elbows), or as deep as your shoulders tolerate without pain.",
+        "Press back up by straightening the elbows, keeping the shoulders down.",
+        "Lock out at the top without shrugging, then start the next rep."
+      ],
+      "execution_he": [
+        "רד בכיפוף המרפקים — המרפקים נעים לאחור ולא נפתחים לצדדים — כשהגו שומר על ההטיה הקלה קדימה.",
+        "רד עד שהזרועות בערך מקבילות לרצפה (הכתפיים מעט מתחת למרפקים), או עמוק ככל שהכתפיים מאפשרות בלי כאב.",
+        "עלה בחזרה ביישור המרפקים, כשהכתפיים נשארות למטה.",
+        "נעל למעלה בלי למשוך כתפיים לאוזניים, והתחל את החזרה הבאה."
+      ],
+      "cues_en": [
+        "Shoulders down and back",
+        "Elbows back, not out",
+        "Proud chest, slight forward lean",
+        "Controlled depth",
+        "Push the bars away",
+        "No swinging"
+      ],
+      "cues_he": [
+        "כתפיים למטה ולאחור",
+        "מרפקים אחורה, לא החוצה",
+        "חזה פתוח, הטיה קלה קדימה",
+        "עומק מבוקר",
+        "דחוף את המקבילים ממך",
+        "בלי תנופות"
+      ],
+      "mistakes_en": [
+        "Sinking too deep with the shoulders rolling forward, which strains the front of the shoulder.",
+        "Shrugging up into the ears at the top or the bottom.",
+        "Flaring the elbows wide.",
+        "Kicking or swinging the legs to get up.",
+        "Half reps from the top only."
+      ],
+      "mistakes_he": [
+        "ירידה עמוקה מדי כשהכתפיים מתגלגלות קדימה — עומס על קדמת הכתף.",
+        "כתפיים שעולות לאוזניים למעלה או למטה.",
+        "מרפקים שנפתחים לצדדים.",
+        "בעיטות או תנופה ברגליים כדי לעלות.",
+        "חצאי חזרות רק מלמעלה."
+      ],
+      "breathing_en": "Inhale as you lower, and exhale as you press up.",
+      "breathing_he": "שאף בירידה ונשוף בעלייה.",
+      "tempo": "2-1-1-0 — a controlled 2 s descent and a brief pause at the bottom remove the bounce at the shoulder's most vulnerable point.",
+      "rep_range": "6-12",
+      "rest_seconds": 120,
+      "weight_increment_kg": 2.5,
+      "motion_description": "Angle convention: 0° = joint fully straight. Equipment: dip station with two parallel horizontal bars (3-5 cm diameter), ~45-55 cm apart (inside to inside), ~1.2-1.4 m above the floor, running front-to-back relative to the figure. Figure is between the bars facing forward along them. START/TOP: arms straight and vertical (elbows 0°), hands gripping the bars with palms facing each other, body suspended with feet off the floor, knees bent ~90° with ankles crossed behind, torso leaning forward ~15-25° from vertical, shoulders pushed down. DESCENT (~2 s): the elbows bend and move straight backward (flared no more than ~20-30° from the body); the upper arms rotate backward at the shoulders; the whole body lowers ~25-35 cm; forward lean increases slightly to ~25-35°; forearms stay close to vertical. BOTTOM (pause ~1 s): elbows ~90-100°, upper arms about parallel to the floor and pointing backward, shoulders level with or slightly below the elbows. ASCENT (~1 s): reverse to straight arms. Fixed: hands on the bars, leg position. Moving: shoulders, elbows, shoulder blades; the whole body moves up and down.",
+      "notes_en": "Bodyweight exercise: log reps, and once 12+ reps are easy add weight with a dip belt (log it as added kg). Beginners can use an assisted dip machine or a band (log assistance as negative kg). The bottom of the dip puts the shoulder into deep extension; if your shoulders hurt, stop with the upper arms parallel to the floor.",
+      "notes_he": "תרגיל משקל גוף: רשום חזרות, וכשיותר מ-12 חזרות קלות — הוסף משקל עם חגורת משקולות (רשום כתוספת ק״ג). מתחילים יכולים לעבוד במכונת מקבילים עם סיוע או עם גומייה (רשום את הסיוע כק״ג שלילי). בתחתית התרגיל הכתף נמצאת בהטיה עמוקה לאחור; אם יש כאב בכתפיים — עצור כשהזרועות מקבילות לרצפה.",
+      "sources": [
+        "https://stronglifts.com/dips/",
+        "https://barbend.com/dips/",
+        "https://elitefts.com/blogs/training/dips-done-right"
+      ]
+    },
+    {
+      "id": "push-up",
+      "name_en": "Push-Up",
+      "name_he": "שכיבות סמיכה",
+      "aliases_en": ["Press-Up", "Pushup"],
+      "aliases_he": ["שכיבת סמיכה", "פושאפ", "סמיכות"],
+      "equipment": "bodyweight",
+      "category": "compound",
+      "primary_muscles": ["chest"],
+      "secondary_muscles": ["front-delts", "triceps", "abs"],
+      "setup_en": [
+        "Place your hands on the floor slightly wider than shoulder width, fingers forward, hands under or just outside the shoulders.",
+        "Extend the legs back, feet together or hip width, on the balls of the feet.",
+        "Make a straight line from head to heels: glutes squeezed, abs braced, ribs down.",
+        "Screw the hands into the floor so the elbow pits face slightly forward."
+      ],
+      "setup_he": [
+        "הנח את כפות הידיים על הרצפה מעט רחב מהכתפיים, אצבעות קדימה, הידיים מתחת לכתפיים או ממש מחוצה להן.",
+        "פשוט את הרגליים לאחור, כפות רגליים צמודות או ברוחב אגן, על כריות כפות הרגליים.",
+        "צור קו ישר מהראש ועד העקבים: ישבן מכווץ, בטן נעולה, צלעות למטה.",
+        "״הברג״ את כפות הידיים לרצפה כך שקפלי המרפקים פונים מעט קדימה."
+      ],
+      "execution_en": [
+        "Lower your whole body as one unit, elbows traveling back at about 30-45° from the torso.",
+        "Descend until your chest is 2-5 cm from the floor.",
+        "Push the floor away to straighten the arms, keeping the body rigid.",
+        "At the top, push a little further to spread the shoulder blades, then start the next rep."
+      ],
+      "execution_he": [
+        "הורד את כל הגוף כיחידה אחת, כשהמרפקים נעים לאחור בזווית של כ-30-45° מהגוף.",
+        "רד עד שהחזה 2-5 ס״מ מהרצפה.",
+        "דחוף את הרצפה ממך עד יישור הידיים, והגוף נשאר נוקשה.",
+        "למעלה, דחוף עוד קצת כדי לפתוח את השכמות, והתחל את החזרה הבאה."
+      ],
+      "cues_en": [
+        "Body like a plank",
+        "Elbows at 45°: arrow shape",
+        "Chest to the floor, not the head",
+        "Glutes tight",
+        "Push the floor away",
+        "Spread the shoulder blades at the top"
+      ],
+      "cues_he": [
+        "גוף כמו קרש",
+        "מרפקים ב-45° — צורת חץ",
+        "החזה יורד לרצפה, לא הראש",
+        "ישבן מכווץ",
+        "דחוף את הרצפה ממך",
+        "פתח שכמות למעלה"
+      ],
+      "mistakes_en": [
+        "Hips sagging (lower back arched) or piked up high.",
+        "Elbows flared to 90° (T-shape).",
+        "Head dropping forward and 'pecking' toward the floor.",
+        "Partial reps that stop halfway down."
+      ],
+      "mistakes_he": [
+        "אגן ״נופל״ (קשת בגב התחתון) או מורם גבוה מדי.",
+        "מרפקים פתוחים ל-90° (צורת T).",
+        "ראש שצונח קדימה ו״מנקר״ לכיוון הרצפה.",
+        "חצאי חזרות שנעצרים באמצע הדרך."
+      ],
+      "breathing_en": "Inhale on the way down, and exhale as you push up.",
+      "breathing_he": "שאף בירידה ונשוף בדחיפה למעלה.",
+      "tempo": "2-1-1-0 — a controlled 2 s lowering and a short pause just above the floor remove the bounce and make every rep comparable.",
+      "rep_range": "10-20",
+      "rest_seconds": 90,
+      "weight_increment_kg": 2.5,
+      "motion_description": "Angle convention: 0° = joint fully straight. Figure is face-down in a straight-arm plank: palms flat on the floor ~45-55 cm apart (slightly wider than the shoulders), fingers pointing forward, wrists directly below the shoulder joints at the top. Legs straight (knees 0°), feet hip width apart, weight on the toes (toes bent, ankles ~90°). The body is one straight line from head to heels, inclined ~15-20° above horizontal at the top (shoulders higher than the ankles). TOP: elbows 0°, arms vertical, arms at ~80-90° to the torso. DESCENT (~2 s): the whole body lowers as a rigid board, pivoting around the toes; the elbows bend and move backward with the upper arms ~30-45° out from the sides of the torso. BOTTOM (pause ~1 s): elbows ~90-110°, chest ~3-5 cm above the floor, body nearly horizontal (~5° incline), upper arms about level with the torso, forearms close to vertical. ASCENT (~1 s): reverse to straight arms. Head stays in line with the spine, gaze on the floor slightly ahead of the hands. Fixed: hands and toes on the floor, straight body line (no sagging or piking). Moving: shoulders, elbows, shoulder blades; the body rotates as one unit around the toes.",
+      "notes_en": "Bodyweight exercise. Progress by adding reps, then by slowing the tempo, elevating the feet, or adding a weight vest or plate on the upper back (log as added kg). Too hard? Put your hands on a bench or bar and lower the height over time. Done hard and close to failure, push-ups build the chest and triceps much like the bench press.",
+      "notes_he": "תרגיל משקל גוף. התקדם קודם בחזרות, ואחר כך בהאטת הקצב, בהרמת הרגליים או בהוספת אפוד משקולות / פלטה על הגב העליון (רשום כתוספת ק״ג). קשה מדי? הנח את הידיים על ספסל או מוט והנמך את הגובה עם הזמן. כשעובדים קשה וקרוב לכשל, שכיבות סמיכה בונות חזה ויד אחורית בדומה ללחיצת חזה.",
+      "sources": [
+        "https://www.acefitness.org/resources/everyone/exercise-library/41/push-up/",
+        "https://catalystathletics.com/exercise/869/Push-Up/"
+      ]
+    },
+    {
+      "id": "bulgarian-split-squat",
+      "name_en": "Bulgarian Split Squat",
+      "name_he": "סקוואט בולגרי",
+      "aliases_en": ["Rear-Foot-Elevated Split Squat", "RFESS", "Dumbbell Bulgarian Split Squat"],
+      "aliases_he": ["בולגרי", "מכרע בולגרי", "סקוואט בולגרי עם משקולות"],
+      "equipment": "dumbbell",
+      "category": "compound",
+      "primary_muscles": ["quads", "glutes"],
+      "secondary_muscles": ["adductors", "abductors", "hamstrings"],
+      "setup_en": [
+        "Stand about two steps in front of a bench at roughly knee height, a dumbbell in each hand at your sides.",
+        "Place the top of your back foot (laces down) on the bench.",
+        "Set the front foot so that at the bottom the front shin is vertical to slightly forward; keep the feet hip width apart side to side for balance, not on a tightrope.",
+        "Stand tall with most of your weight (about 80-90%) on the front leg."
+      ],
+      "setup_he": [
+        "עמוד כשני צעדים לפני ספסל בגובה הברך בערך, משקולת יד בכל יד לצדי הגוף.",
+        "הנח את גב כף הרגל האחורית (השרוכים למטה) על הספסל.",
+        "מקם את הרגל הקדמית כך שבתחתית השוק הקדמית אנכית או נוטה מעט קדימה; שמור על מרחק ברוחב אגן בין הרגליים לצדדים לשיווי משקל — לא כמו על חבל.",
+        "עמוד זקוף כשרוב המשקל (כ-80-90%) על הרגל הקדמית."
+      ],
+      "execution_en": [
+        "Lower straight down by bending the front knee and hip; the back knee drops toward the floor.",
+        "Descend until the front thigh is about parallel to the floor and the back knee is a few centimeters above it.",
+        "Keep the front knee tracking over the toes and the front heel planted.",
+        "Drive through the whole front foot to stand up. Finish all reps, then switch legs."
+      ],
+      "execution_he": [
+        "רד ישר למטה בכיפוף הברך והירך הקדמיות; הברך האחורית יורדת לכיוון הרצפה.",
+        "רד עד שהירך הקדמית בערך מקבילה לרצפה והברך האחורית כמה סנטימטרים מעליה.",
+        "הברך הקדמית בכיוון האצבעות והעקב הקדמי צמוד לרצפה.",
+        "עלה בדחיפה עם כל כף הרגל הקדמית. סיים את כל החזרות ורק אז החלף רגל."
+      ],
+      "cues_en": [
+        "Most of the weight on the front leg",
+        "Drop the back knee straight down",
+        "Front heel stays down",
+        "Knee over the toes",
+        "Lean forward slightly for glutes, stay upright for quads",
+        "Control the bottom"
+      ],
+      "cues_he": [
+        "רוב המשקל על הרגל הקדמית",
+        "הברך האחורית יורדת ישר למטה",
+        "עקב קדמי על הרצפה",
+        "ברך מעל האצבעות",
+        "הטיה קלה קדימה לישבן, גו זקוף לארבע ראשי",
+        "שליטה בתחתית"
+      ],
+      "mistakes_en": [
+        "Front foot too close to the bench, so the heel lifts and the knee jams forward.",
+        "Pushing off with the back leg instead of the front.",
+        "Front knee collapsing inward.",
+        "Bench too high, which strains the rear hip and limits depth.",
+        "Bouncing out of the bottom."
+      ],
+      "mistakes_he": [
+        "רגל קדמית קרובה מדי לספסל — העקב מתרומם והברך נדחקת קדימה.",
+        "דחיפה עם הרגל האחורית במקום עם הקדמית.",
+        "ברך קדמית שקורסת פנימה.",
+        "ספסל גבוה מדי, שמעמיס על הירך האחורית ומגביל את העומק.",
+        "קפיצה מהתחתית."
+      ],
+      "breathing_en": "Inhale and brace at the top, hold it as you descend, and exhale as you drive up.",
+      "breathing_he": "שאף ונעל את הבטן למעלה, החזק את האוויר בירידה ונשוף בדחיפה למעלה.",
+      "tempo": "3-1-1-0 — a slow descent and a short pause at the bottom improve balance and maximize the stretch on the front-leg glute and quad.",
+      "rep_range": "8-12",
+      "rest_seconds": 90,
+      "weight_increment_kg": 2,
+      "motion_description": "Angle convention: 0° = joint fully straight. Equipment: flat bench ~40-50 cm high (about knee height) directly behind the figure. Figure stands facing away from the bench. Rear leg: the top of the foot (laces) rests on the bench pad. Front foot flat on the floor ~60-90 cm in front of the bench edge (one long stride); the feet are ~15-20 cm apart side to side. A dumbbell hangs in each hand, arms straight at the sides, palms facing the body. TOP: front knee ~5-10°, front hip ~0-10°, torso upright or leaning forward ~10-15°, rear hip extended ~10-20° behind the body, rear knee bent ~60-90°. DESCENT (~3 s): the body lowers almost vertically; the front knee bends and moves slightly forward over the toes, the front hip bends; the rear knee moves straight down toward the floor while the rear thigh stays close to vertical. BOTTOM (pause ~1 s): front knee ~90-100°, front thigh about parallel to the floor, front shin tilted ~10-20° forward, front hip flexion ~80-100°, torso leaning ~15-30° forward, rear knee bent ~90-110° and 3-8 cm above the floor. ASCENT (~1 s): reverse. The dumbbells move straight up and down with the body. Fixed: front sole flat, rear foot on the bench, straight hanging arms. Moving: both hips, both knees, front ankle.",
+      "notes_en": "Log the weight of one dumbbell (per hand) and reps per leg; start with your weaker leg. A more forward lean and a longer stance bias the glutes; a more upright torso and a slightly shorter stance bias the quads. Balance is the early limit, so start with bodyweight or light dumbbells, or hold a support with one hand.",
+      "notes_he": "רשום את המשקל של משקולת אחת (לכל יד) ואת מספר החזרות לכל רגל; התחל ברגל החלשה. הטיה גדולה יותר קדימה וצעד ארוך יותר מדגישים את הישבן; גו זקוף וצעד מעט קצר יותר מדגישים את הארבע ראשי. בהתחלה שיווי המשקל הוא המגבלה — התחל במשקל גוף או במשקולות קלות, או החזק תמיכה ביד אחת.",
+      "sources": [
+        "https://www.nasm.org/resource-center/exercise-library/bulgarian-split-squat",
+        "https://powerliftingtechnique.com/bulgarian-split-squat/",
+        "https://experiencelife.lifetime.life/article/check-your-bulgarian-split-squat-form-with-these-4-expert-cues/"
+      ]
+    },
+    {
+      "id": "barbell-hip-thrust",
+      "name_en": "Barbell Hip Thrust",
+      "name_he": "היפ תראסט",
+      "aliases_en": ["Hip Thrust", "BB Hip Thrust", "Bench Glute Bridge"],
+      "aliases_he": ["היפ תראסט עם מוט", "דחיפות אגן", "גשר ישבן על ספסל"],
+      "equipment": "barbell",
+      "category": "compound",
+      "primary_muscles": ["glutes"],
+      "secondary_muscles": ["hamstrings", "quads", "adductors"],
+      "setup_en": [
+        "Sit on the floor with the lower edge of your shoulder blades against the side of a flat bench (about 40-45 cm high).",
+        "Roll a padded barbell over your legs until it sits in your hip crease; use a bar pad or a thick towel.",
+        "Plant your feet flat about shoulder width, slightly turned out, so that at the top your shins are vertical.",
+        "Hold the bar with both hands just outside the hips so it doesn't roll."
+      ],
+      "setup_he": [
+        "שב על הרצפה כשהקצה התחתון של השכמות צמוד לדופן של ספסל שטוח (בגובה כ-40-45 ס״מ).",
+        "גלגל מוט עם ריפוד על הרגליים עד שהוא יושב בקפל הירך; השתמש בכרית למוט או במגבת עבה.",
+        "הצב את כפות הרגליים על הרצפה ברוחב כתפיים, מעט החוצה, כך שלמעלה השוקיים יהיו אנכיות.",
+        "החזק את המוט בשתי ידיים ממש מחוץ לאגן כדי שלא יתגלגל."
+      ],
+      "execution_en": [
+        "Brace, tuck the chin slightly and keep your gaze forward, not at the ceiling.",
+        "Drive through your heels and mid-foot and push the hips up until the torso is parallel to the floor and the hips are fully extended.",
+        "Squeeze the glutes hard at the top with a slight backward tuck of the pelvis: ribs down, no lower-back arch.",
+        "Lower under control until the hips are ~30-40 cm lower and the plates are just above the floor, then repeat."
+      ],
+      "execution_he": [
+        "נעל את הבטן, הכנס מעט את הסנטר והסתכל קדימה — לא לתקרה.",
+        "דחוף דרך העקבים ואמצע כף הרגל והרם את האגן עד שהגו מקביל לרצפה והירכיים פשוטות לגמרי.",
+        "כווץ את הישבן חזק למעלה עם הטיית אגן קלה לאחור: צלעות למטה, בלי קשת בגב התחתון.",
+        "הורד בשליטה עד שהאגן נמוך בכ-30-40 ס״מ והפלטות ממש מעל הרצפה, וחזור."
+      ],
+      "cues_en": [
+        "Chin tucked, eyes forward",
+        "Ribs down, tuck the pelvis at the top",
+        "Shins vertical at lockout",
+        "Drive through the heels",
+        "Pivot on the bench at the shoulder blades",
+        "Squeeze, don't arch"
+      ],
+      "cues_he": [
+        "סנטר פנימה, מבט קדימה",
+        "צלעות למטה, הטה את האגן למעלה",
+        "שוקיים אנכיות בנעילה",
+        "דחיפה דרך העקבים",
+        "ציר התנועה הוא השכמות על הספסל",
+        "לכווץ, לא לקשת את הגב"
+      ],
+      "mistakes_en": [
+        "Arching the lower back at the top instead of extending the hips.",
+        "Feet too far out (hamstrings take over) or too close (quads take over).",
+        "Bench too high, or resting on the bench at the neck or upper shoulders.",
+        "Cutting the top short, so the hips never reach full extension.",
+        "Knees caving in on the way up."
+      ],
+      "mistakes_he": [
+        "קשת בגב התחתון למעלה במקום פשיטה של הירכיים.",
+        "רגליים רחוקות מדי (אחורי הירך משתלטים) או קרובות מדי (הארבע ראשי משתלט).",
+        "ספסל גבוה מדי, או הישענות על הספסל באזור הצוואר והכתפיים העליונות.",
+        "קיצור החלק העליון — האגן לא מגיע לפשיטה מלאה.",
+        "ברכיים שקורסות פנימה בעלייה."
+      ],
+      "breathing_en": "Inhale and brace at the bottom, hold it as you drive up, and exhale during the squeeze at the top or on the way down.",
+      "breathing_he": "שאף ונעל את הבטן בתחתית, החזק את האוויר בדחיפה למעלה ונשוף בכיווץ למעלה או בדרך למטה.",
+      "tempo": "2-0-1-2 — a controlled lowering, a powerful drive, and a 2 s squeeze at the top, where this exercise loads the glutes most.",
+      "rep_range": "8-12",
+      "rest_seconds": 120,
+      "weight_increment_kg": 5,
+      "motion_description": "Angle convention: 0° = joint fully straight. Equipment: flat bench ~40-45 cm high placed sideways behind the figure; a 2.2 m barbell with 45 cm plates (with a foam pad on the shaft) lies across the figure's hip crease, perpendicular to the body; at the bottom the plates are on or just above the floor. Figure sits on the floor with its back to the bench; the lower tips of the shoulder blades rest on the bench's long edge. Feet flat on the floor ~shoulder width, toes out ~15°, placed so the shins are vertical at the top (heels ~40-50 cm in front of the buttocks). Hands hold the bar just outside the hips, elbows bent, steadying it. BOTTOM: buttocks ~10-20 cm above the floor, hip flexion ~80-100°, knees bent ~110-130°, torso sloping down from the bench to the hips at ~30-40° below horizontal, chin tucked. THRUST (~1 s): the hips extend and rise ~25-35 cm; the torso pivots around the shoulder-blade contact point on the bench edge (the bench does not move); the bar rises vertically with the hips. TOP (hold ~2 s): hips at 0° (torso and thighs in one straight horizontal line, parallel to the floor), knees ~90°, shins vertical, chin tucked so the gaze is forward toward the knees, pelvis slightly tucked (no lower-back arch). LOWERING (~2 s): reverse. Fixed: feet, shoulder-blade contact on the bench, hands on the bar, chin tuck. Moving: hips (main), knees (small change), torso rotating about the bench edge.",
+      "notes_en": "The hip thrust loads the glutes most at full hip extension (lockout), which complements squats that load them in the stretch. Bret Contreras recommends a bench around 16 in (~40 cm), which suits most people. Use a thick bar pad and, for heavy loads, full-size 45 cm plates so the bar clears your hips at the bottom.",
+      "notes_he": "ההיפ תראסט מעמיס על הישבן בעיקר בפשיטה מלאה של הירך (בנעילה), וזה משלים את הסקוואט שמעמיס עליו במתיחה. ברט קונטרראס ממליץ על ספסל בגובה של כ-40 ס״מ, שמתאים לרוב המתאמנים. השתמש בכרית עבה למוט, ובמשקלים כבדים בפלטות בקוטר מלא (45 ס״מ) כדי שהמוט יעבור מעל האגן בתחתית.",
+      "sources": [
+        "https://bretcontreras.com/how-to-hip-thrust/",
+        "https://bretcontreras.com/10-steps-to-the-perfect-hip-thrust",
+        "https://www.lookgreatnaked.com/articles/barbell_hip_thrust.pdf"
+      ]
+    },
+    {
+      "id": "plank",
+      "name_en": "Plank",
+      "name_he": "פלאנק",
+      "aliases_en": ["Front Plank", "Forearm Plank", "Elbow Plank"],
+      "aliases_he": ["פלאנק אמות", "פלאנק קדמי", "החזקת פלאנק"],
+      "equipment": "bodyweight",
+      "category": "isolation",
+      "primary_muscles": ["abs"],
+      "secondary_muscles": ["obliques", "glutes", "front-delts", "quads"],
+      "setup_en": [
+        "Lie face down with your forearms on the floor, elbows directly under the shoulders, forearms parallel or hands lightly together.",
+        "Extend the legs back, feet hip width, on the balls of the feet.",
+        "Lift your body so it forms a straight line from head to heels."
+      ],
+      "setup_he": [
+        "שכב על הבטן כשהאמות על הרצפה, המרפקים בדיוק מתחת לכתפיים, האמות מקבילות או כפות הידיים נוגעות קלות זו בזו.",
+        "פשוט את הרגליים לאחור, ברוחב אגן, על כריות כפות הרגליים.",
+        "הרם את הגוף כך שייצור קו ישר מהראש ועד העקבים."
+      ],
+      "execution_en": [
+        "Squeeze the glutes and quads and pull the ribs down toward the pelvis (a slight backward tuck of the pelvis).",
+        "Push the floor away with your forearms so the upper back doesn't sag between the shoulder blades.",
+        "Hold the position for the target time while breathing steadily.",
+        "End the set when you can no longer keep the hips level, not when the clock says so."
+      ],
+      "execution_he": [
+        "כווץ ישבן וירכיים ומשוך את הצלעות למטה לכיוון האגן (הטיית אגן קלה לאחור).",
+        "דחוף את הרצפה עם האמות כדי שהגב העליון לא ״ישקע״ בין השכמות.",
+        "החזק את המנח לאורך הזמן שנקבע, עם נשימה רגועה.",
+        "סיים את הסט כשאתה כבר לא מצליח לשמור על אגן ישר — לא כשהשעון אומר."
+      ],
+      "cues_en": [
+        "Straight line from head to heels",
+        "Glutes tight",
+        "Ribs down, tuck the pelvis slightly",
+        "Elbows under the shoulders",
+        "Push the floor away",
+        "Keep breathing"
+      ],
+      "cues_he": [
+        "קו ישר מהראש לעקבים",
+        "ישבן מכווץ",
+        "צלעות למטה, אגן מעט פנימה",
+        "מרפקים מתחת לכתפיים",
+        "דחוף את הרצפה ממך",
+        "תמשיך לנשום"
+      ],
+      "mistakes_en": [
+        "Hips sagging toward the floor, arching the lower back.",
+        "Hips piked up high to make it easier.",
+        "Holding your breath.",
+        "Dropping the head or looking up at the mirror; keep the neck neutral.",
+        "Chasing long holds with poor form. Once 60 s is easy, make it harder rather than longer."
+      ],
+      "mistakes_he": [
+        "אגן ששוקע לרצפה וקשת בגב התחתון.",
+        "אגן מורם גבוה כדי להקל.",
+        "עצירת נשימה.",
+        "ראש שצונח או מבט למעלה למראה — הצוואר נשאר ניטרלי.",
+        "רדיפה אחרי החזקות ארוכות בטכניקה גרועה. כש-60 שניות קלות — הקשה את התרגיל במקום להאריך."
+      ],
+      "breathing_en": "Breathe slowly and steadily throughout the hold, with short breaths behind a braced abdomen. Never hold your breath.",
+      "breathing_he": "נשום לאט ובאופן קבוע לאורך כל ההחזקה — נשימות קצרות מאחורי בטן נעולה. לעולם אל תעצור נשימה.",
+      "tempo": "Isometric hold — no lowering or lifting phases; 30-60 s of continuous tension where position quality matters, not speed.",
+      "rep_range": "30-60s",
+      "rest_seconds": 60,
+      "weight_increment_kg": 0,
+      "motion_description": "Static hold, no joint movement. Angle convention: 0° = joint fully straight. Figure is face-down on the floor supported on the forearms and toes. Elbows directly below the shoulder joints (upper arms vertical, at ~90° to the torso), elbows bent 90°, forearms flat on the floor pointing forward, parallel and ~shoulder width apart, palms down (or hands lightly clasped). Legs straight (knees 0°), feet hip width apart, toes on the floor, ankles ~90°. The body is one straight line from head to heels, hips at 0° (no bend and no sag), inclined ~10-15° from horizontal with the shoulders higher than the ankles (shoulder height ~30-35 cm above the floor). Head in line with the spine, gaze on the floor between the hands. Optional animation: a subtle breathing motion of the chest and abdomen (≤1 cm) looped for 30-60 s. Fixed: everything. Moving: nothing (breathing only).",
+      "notes_en": "Duration exercise: logged in seconds, not reps (target 30-60 s per set). Holds much longer than ~60 s add little. Once 60 s with perfect form is easy, make it harder: try an RKC plank (squeeze everything as hard as possible for 10-20 s), move the elbows further forward, lift one foot, or add a plate on the back (log as added kg).",
+      "notes_he": "תרגיל זמן: נרשם בשניות ולא בחזרות (יעד של 30-60 שניות לסט). החזקות ארוכות בהרבה מ-60 שניות מוסיפות מעט. כש-60 שניות בטכניקה מושלמת קלות — הקשה את התרגיל: פלאנק RKC (כיווץ מקסימלי של כל הגוף ל-10-20 שניות), הזזת המרפקים קדימה, הרמת רגל אחת, או פלטה על הגב (רשום כתוספת ק״ג).",
+      "sources": [
+        "https://acefitness.org/resources/everyone/exercise-library/32/front-plank/",
+        "https://www.columbiadoctors.org/health-library/multimedia/front-plank/"
+      ]
+    },
+    {
+      "id": "cable-crossover",
+      "name_en": "Cable Crossover (High-to-Low)",
+      "name_he": "קרוסאובר מלמעלה למטה",
+      "aliases_en": ["High-to-Low Cable Fly", "Cable Fly", "Standing Cable Crossover", "Cable Crossover"],
+      "aliases_he": ["קרוסאובר", "קרוס אובר בכבלים", "פרפר בכבלים מלמעלה למטה"],
+      "equipment": "cable",
+      "category": "isolation",
+      "primary_muscles": ["chest"],
+      "secondary_muscles": ["front-delts"],
+      "setup_en": [
+        "Set both pulleys above shoulder height (around head height or higher) and attach single D-handles.",
+        "Grab a handle in each hand and step forward into a split stance so the cables are under tension.",
+        "Lean your torso forward slightly (~10-20°), chest up, shoulder blades back.",
+        "Start with the arms out to the sides and slightly up, elbows softly bent (~15-30°) and fixed, with a stretch across the chest."
+      ],
+      "setup_he": [
+        "כוון את שתי הגלגלות מעל גובה הכתפיים (בערך בגובה הראש או גבוה יותר) וחבר ידיות D בודדות.",
+        "אחוז ידית בכל יד וצעד קדימה לעמידת צעד כך שהכבלים במתח.",
+        "הטה את הגו מעט קדימה (כ-10-20°), חזה למעלה ושכמות לאחור.",
+        "התחל כשהידיים פתוחות לצדדים ומעט למעלה, המרפקים כפופים קלות (כ-15-30°) ונעולים, עם מתיחה לרוחב החזה."
+      ],
+      "execution_en": [
+        "Bring the handles down and forward in an arc, as if hugging a big tree, toward the front of your hips / lower abdomen.",
+        "Keep the elbow angle fixed: the movement happens at the shoulders, not the elbows.",
+        "Bring the hands together (or cross them slightly) in front of the lower torso and squeeze the chest for a moment.",
+        "Return slowly along the same arc into the stretch, without letting the shoulders roll forward."
+      ],
+      "execution_he": [
+        "הבא את הידיות למטה וקדימה בקשת — כאילו אתה מחבק עץ גדול — לכיוון קדמת האגן / הבטן התחתונה.",
+        "זווית המרפק נשארת קבועה: התנועה קורית בכתפיים, לא במרפקים.",
+        "חבר את הידיים (או הצלב אותן מעט) מול הגו התחתון וכווץ את החזה לרגע.",
+        "חזור לאט באותה קשת אל המתיחה, בלי לתת לכתפיים להתגלגל קדימה."
+      ],
+      "cues_en": [
+        "Hug a tree",
+        "Elbows locked in a soft bend",
+        "Hands meet in front of the hips",
+        "Chest up, shoulders back",
+        "Slow stretch on the way back",
+        "Fly, don't press"
+      ],
+      "cues_he": [
+        "חבק עץ",
+        "מרפקים נעולים בכיפוף קל",
+        "הידיים נפגשות מול האגן",
+        "חזה למעלה, כתפיים לאחור",
+        "מתיחה איטית בחזרה",
+        "פרפר, לא לחיצה"
+      ],
+      "mistakes_en": [
+        "Bending and straightening the elbows, which turns it into a press.",
+        "Using too much weight and rocking the torso to finish reps.",
+        "Letting the hands travel too far back at the stretch, pulling the shoulders forward.",
+        "Shrugging or rolling the shoulders forward at the squeeze."
+      ],
+      "mistakes_he": [
+        "כיפוף ויישור של המרפקים — התרגיל הופך ללחיצה.",
+        "משקל כבד מדי ונדנוד הגו כדי לסיים חזרות.",
+        "הידיים נסוגות רחוק מדי לאחור במתיחה ומושכות את הכתפיים קדימה.",
+        "משיכת כתפיים למעלה או גלגול שלהן קדימה בכיווץ."
+      ],
+      "breathing_en": "Inhale on the way back into the stretch, and exhale while bringing the handles together.",
+      "breathing_he": "שאף בדרך חזרה אל המתיחה, ונשוף בזמן חיבור הידיות.",
+      "tempo": "3-0-1-1 — a slow 3 s return into the stretch, a controlled squeeze, and a 1 s hold where the cables keep tension at peak contraction.",
+      "rep_range": "10-15",
+      "rest_seconds": 90,
+      "weight_increment_kg": 2.5,
+      "motion_description": "Angle convention: 0° = joint fully straight. Equipment: cable crossover station with two cable towers ~2.5-3.5 m apart on the figure's left and right; both pulleys set high, ~1.8-2.0 m above the floor; a single D-handle on each cable. Figure stands centered between the towers (or ~30 cm in front of the line joining them), facing perpendicular to that line, in a split stance (one foot ~40-50 cm ahead of the other), knees bent ~10-15°, torso leaning forward ~15-20° from vertical. START: each arm extended out to its side, in line with its cable, hands at about shoulder height or slightly above and ~10-20° behind the line of the chest; elbows bent ~15-25°; palms facing forward and slightly down; the cables run from the hands up and outward to the high pulleys. MOVEMENT (~1 s): the arms sweep down, forward and inward in an arc (radius ~ arm length) on a plane tilted ~30-45° below horizontal; the elbow angle stays fixed at ~20°; wrists neutral. END (hold ~1 s): hands meet (or cross by 5-10 cm) ~20-30 cm in front of the body at belly-button to hip height; palms facing each other or down; arms ~30-45° below horizontal. RETURN (~3 s): same arc back to the start. Fixed: feet, legs, torso lean, elbow angle, wrists. Moving: shoulders, slight shoulder-blade motion.",
+      "notes_en": "High-to-low (pulleys above the shoulders, hands finishing near the hips) emphasizes the lower, sternal fibers of the chest. Cables keep tension through the whole range, unlike dumbbell flyes, which lose tension at the top. Keep the load moderate, because the shoulder works on a long lever at the stretch. Log the stack weight per side.",
+      "notes_he": "בגרסה מלמעלה למטה (גלגלות מעל הכתפיים והידיים מסיימות ליד האגן) הדגש הוא על הסיבים התחתונים של החזה. הכבלים שומרים על מתח לאורך כל הטווח, בניגוד לפרפר עם משקולות יד שמאבד מתח למעלה. עבוד במשקל בינוני — במתיחה הכתף עובדת עם מנוף ארוך. רשום את המשקל בכל צד.",
+      "sources": [
+        "https://exrx.net/WeightExercises/PectoralSternal/CBStandingFly",
+        "https://pubmed.ncbi.nlm.nih.gov/26605807/"
+      ]
+    },
+    {
+      "id": "dumbbell-lateral-raise",
+      "name_en": "Dumbbell Lateral Raise",
+      "name_he": "הרחקת כתפיים עם משקולות יד",
+      "aliases_en": ["Side Raise", "Lateral Raise", "DB Lateral Raise", "Side Lateral Raise"],
+      "aliases_he": ["הרחקת כתפיים", "הרחקה לצדדים", "הרמות צד"],
+      "equipment": "dumbbell",
+      "category": "isolation",
+      "primary_muscles": ["side-delts"],
+      "secondary_muscles": ["front-delts", "traps"],
+      "setup_en": [
+        "Stand with feet hip width, a dumbbell in each hand at your sides (or slightly in front of the thighs), palms facing in.",
+        "Lean forward very slightly (~10°) and brace so the torso stays still.",
+        "Soften the elbows (~10-20°) and keep that bend for the whole set."
+      ],
+      "setup_he": [
+        "עמוד ברוחב אגן, משקולת יד בכל יד לצדי הגוף (או מעט לפני הירכיים), כפות הידיים פונות פנימה.",
+        "הטה את הגו מעט מאוד קדימה (כ-10°) ונעל את הבטן כדי שהגו יישאר יציב.",
+        "כופף קלות את המרפקים (כ-10-20°) ושמור על הכיפוף הזה לאורך כל הסט."
+      ],
+      "execution_en": [
+        "Raise the dumbbells out to the sides and slightly forward (about 20-30° in front of the body), leading with the elbows.",
+        "Stop when the upper arms are about parallel to the floor (shoulder height).",
+        "Keep the hands level with or slightly below the elbows; there's no need to tip the dumbbells like pouring a jug.",
+        "Lower slowly under control, without letting the dumbbells rest at your sides."
+      ],
+      "execution_he": [
+        "הרם את המשקולות לצדדים ומעט קדימה (כ-20-30° לפני קו הגוף), כשהמרפקים מובילים.",
+        "עצור כשהזרועות בערך מקבילות לרצפה (גובה הכתפיים).",
+        "כפות הידיים בגובה המרפקים או מעט מתחתם — אין צורך ״לשפוך את הקנקן״.",
+        "הורד לאט ובשליטה, בלי לתת למשקולות לנוח לצדי הגוף."
+      ],
+      "cues_en": [
+        "Lead with the elbows",
+        "Push the dumbbells out, not up",
+        "Shoulders down, away from the ears",
+        "Stop at shoulder height",
+        "Slow on the way down",
+        "No swinging"
+      ],
+      "cues_he": [
+        "המרפקים מובילים",
+        "דחוף את המשקולות החוצה, לא למעלה",
+        "כתפיים למטה, רחוק מהאוזניים",
+        "עצור בגובה הכתפיים",
+        "לאט בירידה",
+        "בלי תנופות"
+      ],
+      "mistakes_en": [
+        "Swinging the body and using momentum to lift heavier dumbbells.",
+        "Shrugging so the traps take over.",
+        "Bending the elbows more and more until it becomes an upright row.",
+        "Raising the hands far above the elbows or rotating the thumbs down hard.",
+        "Going too heavy: this exercise works best with light weights and higher reps."
+      ],
+      "mistakes_he": [
+        "תנופות בגוף ושימוש במומנטום כדי להרים משקולות כבדות יותר.",
+        "משיכת כתפיים למעלה, כך שהטרפזים לוקחים את העבודה.",
+        "כיפוף הולך וגדל של המרפקים עד שזה הופך לחתירה אנכית.",
+        "הרמת הידיים הרבה מעל המרפקים או סיבוב חזק של האגודל למטה.",
+        "משקל כבד מדי — התרגיל עובד הכי טוב עם משקל קל וחזרות רבות."
+      ],
+      "breathing_en": "Exhale as you raise, and inhale as you lower.",
+      "breathing_he": "נשוף בהרמה ושאף בהורדה.",
+      "tempo": "2-0-1-1 — a controlled 2 s lowering, a smooth raise without swinging, and a 1 s pause at shoulder height.",
+      "rep_range": "12-20",
+      "rest_seconds": 60,
+      "weight_increment_kg": 1,
+      "motion_description": "Angle convention: 0° = joint fully straight; shoulder abduction 0° = arm by the side, 90° = arm horizontal out to the side. Figure stands facing forward, feet hip width, knees bent ~5-10°, torso leaning forward ~10° from vertical, holding a dumbbell in each hand. START: arms hang at the sides, slightly in front of the thighs (~10-15° forward), elbows bent ~15°, palms facing the body, dumbbell handles pointing front-to-back. RAISE (~1 s): both arms lift out to the sides in the scapular plane (~20-30° forward of a pure side raise) to ~80-90° abduction; elbows keep their ~15° bend; the elbows lead and stay level with or slightly higher than the hands. TOP (pause ~1 s): upper arms parallel to the floor, hands at shoulder height, palms facing down, dumbbell handles horizontal pointing forward, wrists neutral. The hands trace an arc (radius ~ arm length) up and outward. LOWERING (~2 s): same arc back to the start without touching the thighs. Fixed: legs, torso, head, elbow angle, wrists. Moving: shoulders (with a small upward rotation of the shoulder blades).",
+      "notes_en": "Raising slightly in front of the body (the scapular plane, ~20-30° forward) is comfortable for most shoulders and keeps the side delts working. Use light weights and higher reps. Dumbbell jumps of 1-2 kg are a big percentage on this exercise, so progress reps first. Cable lateral raises are a good alternative that keeps tension at the bottom. Log the weight of one dumbbell.",
+      "notes_he": "הרמה מעט לפני קו הגוף (במישור השכמה, כ-20-30° קדימה) נוחה לרוב הכתפיים ושומרת את העבודה בכתף האמצעית. עבוד עם משקל קל וחזרות רבות. קפיצה של 1-2 ק״ג היא אחוז גדול בתרגיל הזה — התקדם קודם בחזרות. הרחקה בכבל היא חלופה טובה ששומרת על מתח גם בתחתית. רשום את המשקל של משקולת אחת.",
+      "sources": [
+        "https://exrx.net/WeightExercises/DeltoidLateral/DBLateralRaise",
+        "https://pubmed.ncbi.nlm.nih.gov/26605807/"
+      ]
+    },
+    {
+      "id": "barbell-curl",
+      "name_en": "Barbell Curl",
+      "name_he": "כפיפת מרפקים עם מוט",
+      "aliases_en": ["Standing Barbell Curl", "BB Curl", "Biceps Curl"],
+      "aliases_he": ["כפיפת מרפקים במוט", "בייספס עם מוט", "כפיפת מרפקים בעמידה"],
+      "equipment": "barbell",
+      "category": "isolation",
+      "primary_muscles": ["biceps"],
+      "secondary_muscles": ["brachialis", "forearms"],
+      "setup_en": [
+        "Stand tall, feet hip width, holding the bar with an underhand grip about shoulder width.",
+        "Let the arms hang fully straight with the bar against the thighs.",
+        "Keep the elbows at your sides, slightly in front of the hips; brace and squeeze the glutes so the torso stays still."
+      ],
+      "setup_he": [
+        "עמוד זקוף ברוחב אגן, ואחוז במוט באחיזה תחתונה ברוחב הכתפיים.",
+        "תן לידיים להיתלות ישרות לגמרי כשהמוט צמוד לירכיים.",
+        "המרפקים צמודים לצדי הגוף, מעט לפני האגן; נעל את הבטן וכווץ את הישבן כדי שהגו יישאר יציב."
+      ],
+      "execution_en": [
+        "Curl the bar up in an arc by bending the elbows, keeping the upper arms nearly still.",
+        "Bring the bar up to upper-chest / shoulder height, letting the elbows drift forward only slightly at the top.",
+        "Squeeze the biceps for a moment.",
+        "Lower slowly until the arms are fully straight again."
+      ],
+      "execution_he": [
+        "הרם את המוט בקשת על ידי כיפוף המרפקים, כשהזרועות כמעט לא זזות.",
+        "הבא את המוט לגובה החזה העליון / הכתפיים; המרפקים זזים קדימה רק מעט למעלה.",
+        "כווץ את היד הקדמית לרגע.",
+        "הורד לאט עד שהידיים ישרות לגמרי שוב."
+      ],
+      "cues_en": [
+        "Elbows pinned to your sides",
+        "No hip swing",
+        "Wrists neutral",
+        "Squeeze at the top",
+        "Full extension at the bottom",
+        "Slow negative"
+      ],
+      "cues_he": [
+        "מרפקים צמודים לגוף",
+        "בלי תנופה מהאגן",
+        "שורשי כף יד ניטרליים",
+        "כיווץ למעלה",
+        "יישור מלא בתחתית",
+        "ירידה איטית"
+      ],
+      "mistakes_en": [
+        "Swinging the hips and leaning back to heave the weight up.",
+        "Elbows traveling far forward so the front delts help lift the bar.",
+        "Not straightening the arms fully at the bottom (half reps).",
+        "Wrists bent back under the load.",
+        "Dropping the bar quickly on the way down."
+      ],
+      "mistakes_he": [
+        "תנופה מהאגן והטיה לאחור כדי ״להעיף״ את המשקל.",
+        "מרפקים שנעים הרבה קדימה, כך שהכתף הקדמית עוזרת להרים.",
+        "יישור חלקי בתחתית (חצאי חזרות).",
+        "שורשי כף היד מכופפים לאחור תחת העומס.",
+        "הפלת המוט מהר בירידה."
+      ],
+      "breathing_en": "Exhale as you curl up, and inhale as you lower.",
+      "breathing_he": "נשוף בהרמה ושאף בהורדה.",
+      "tempo": "3-0-1-1 — a 3 s lowering emphasizes the eccentric; a strict curl; a 1 s squeeze at the top.",
+      "rep_range": "8-12",
+      "rest_seconds": 90,
+      "weight_increment_kg": 2.5,
+      "motion_description": "Angle convention: 0° = joint fully straight. Figure stands facing forward, feet hip width, knees 0-5°, torso vertical. A straight barbell (fixed curl bar ~1.2 m, or a 2.2 m Olympic bar) is held with palms facing forward, hands ~40-45 cm apart (shoulder width). START: arms hang straight (elbows 0-5°), upper arms vertical beside the torso, the bar resting against the front of the thighs. CURL (~1 s): the elbows bend from ~0° to ~130-145°; the forearms rotate upward around the elbows; the bar travels in a semicircular arc (radius ~ forearm length, ~30 cm) forward and up, ending ~5-10 cm in front of the upper chest, just below the chin. The upper arms stay nearly vertical (they tilt forward at most ~15-20° at the top, the elbows moving forward ≤5 cm). TOP: pause ~1 s. LOWERING (~3 s): same arc back to straight arms. Wrists stay neutral. Fixed: legs, torso, upper arms (almost), wrists. Moving: elbows (main), slight shoulder motion at the top.",
+      "notes_en": "An EZ-bar is a wrist-friendly alternative to the straight bar. A slight forward tilt of the upper arm at the top is fine; big swings are not. For hypertrophy, a controlled lowering and full extension at the bottom matter more than the load. Fixed curl barbells usually come in 2.5 kg steps.",
+      "notes_he": "מוט EZ הוא חלופה ידידותית יותר לשורשי כף היד מאשר מוט ישר. הטיה קלה של הזרוע קדימה למעלה זה בסדר — תנופות גדולות לא. להיפרטרופיה, ירידה מבוקרת ויישור מלא בתחתית חשובים יותר מהמשקל. מוטות כפיפה קבועים מגיעים לרוב בקפיצות של 2.5 ק״ג.",
+      "sources": [
+        "https://exrx.net/WeightExercises/Biceps/BBCurl",
+        "https://pubmed.ncbi.nlm.nih.gov/26605807/"
+      ]
+    },
+    {
+      "id": "hanging-leg-raise",
+      "name_en": "Hanging Leg Raise",
+      "name_he": "הרמות רגליים בתלייה",
+      "aliases_en": ["Hanging Straight-Leg Raise", "HLR", "Bar Leg Raise"],
+      "aliases_he": ["הרמת רגליים בתלייה", "הרמות רגליים במתח", "הרמות רגליים על מתח"],
+      "equipment": "bodyweight",
+      "category": "isolation",
+      "primary_muscles": ["abs", "hip-flexors"],
+      "secondary_muscles": ["obliques", "forearms", "lats"],
+      "setup_en": [
+        "Hang from a pull-up bar with an overhand grip about shoulder width, arms straight.",
+        "Pull the shoulders down slightly (an active hang) so you aren't hanging loosely on the joints.",
+        "Keep the legs straight and together, slightly in front of the body, and stop any swinging before you start."
+      ],
+      "setup_he": [
+        "היתלה ממוט מתח באחיזה עליונה ברוחב הכתפיים, ידיים ישרות.",
+        "משוך מעט את הכתפיים למטה (תלייה אקטיבית) כדי לא להיתלות רפוי על המפרקים.",
+        "רגליים ישרות וצמודות, מעט לפני הגוף, ועצור כל תנופה לפני שמתחילים."
+      ],
+      "execution_en": [
+        "Brace and tuck the pelvis backward as you start raising the legs.",
+        "Raise the straight legs (or bent knees for an easier version) until they are at least parallel to the floor; for more abs, keep curling the pelvis up toward the chest.",
+        "Pause briefly at the top without swinging.",
+        "Lower slowly to the start, stopping the legs from swinging back behind you."
+      ],
+      "execution_he": [
+        "נעל את הבטן והטה את האגן לאחור כשאתה מתחיל להרים את הרגליים.",
+        "הרם את הרגליים הישרות (או ברכיים כפופות לגרסה קלה יותר) לפחות עד מקביל לרצפה; לעוד עבודה של הבטן, המשך ״לגלגל״ את האגן למעלה לכיוון החזה.",
+        "עצור רגע למעלה בלי תנופה.",
+        "הורד לאט חזרה להתחלה, ועצור את הרגליים לפני שהן מתנדנדות לאחור."
+      ],
+      "cues_en": [
+        "Curl the pelvis up, don't just lift the legs",
+        "No swinging",
+        "Active shoulders",
+        "Slow on the way down",
+        "Legs together, toes pointed",
+        "Exhale at the top"
+      ],
+      "cues_he": [
+        "גלגל את האגן למעלה, לא רק תרים רגליים",
+        "בלי תנופות",
+        "כתפיים אקטיביות",
+        "לאט בירידה",
+        "רגליים צמודות, אצבעות מתוחות",
+        "נשוף למעלה"
+      ],
+      "mistakes_en": [
+        "Swinging and using momentum (kipping).",
+        "Only bending at the hips without curling the pelvis, so the hip flexors do the work and the lower back arches.",
+        "Dropping the legs fast on the way down.",
+        "Letting grip fail first; use straps or ab slings if needed."
+      ],
+      "mistakes_he": [
+        "תנופות ושימוש במומנטום (קיפינג).",
+        "כיפוף רק במפרק הירך בלי לגלגל את האגן — כופפי הירך עושים את העבודה והגב התחתון מתקשת.",
+        "הפלת הרגליים מהר בירידה.",
+        "האחיזה נגמרת לפני הבטן — השתמש ברצועות או בלולאות לבטן אם צריך."
+      ],
+      "breathing_en": "Exhale as you raise the legs and curl the pelvis, and inhale as you lower.",
+      "breathing_he": "נשוף בזמן הרמת הרגליים וגלגול האגן, ושאף בזמן ההורדה.",
+      "tempo": "3-0-1-1 — a slow 3 s lowering prevents swinging; a 1 s pause at the top ensures the abs, not momentum, finished the rep.",
+      "rep_range": "8-15",
+      "rest_seconds": 60,
+      "weight_increment_kg": 0,
+      "motion_description": "Angle convention: 0° = joint fully straight; hip flexion 0° = legs in line with the torso. Equipment: horizontal pull-up bar ~2.2-2.4 m high, so the feet hang clear of the floor. Figure hangs facing forward, hands palms-forward on the bar ~45-50 cm apart, arms straight overhead (elbows 0°, shoulders ~170-180°), shoulders pulled slightly down. START: body vertical, hips 0-10°, knees 0°, legs together, toes pointed (~30°). RAISE (~1 s): the hips bend; the straight legs swing forward and up in an arc (radius ~ leg length, ~90 cm) around the hip joints; in the last third the pelvis tucks backward and the lower spine curls ~10-20°. TOP (pause ~1 s): hip flexion ~90-110° (legs at or slightly above horizontal), knees 0°, torso tilted ~10-15° back from vertical as a counter-reaction. LOWERING (~3 s): reverse to the start, stopping the legs at vertical (no backward swing). Keep the body's center of mass under the bar. Fixed: hands on the bar, straight elbows, straight knees. Moving: hips, pelvis and lower spine; slight shoulder motion.",
+      "notes_en": "Bodyweight exercise; progress by reps and range. Progression: bent-knee raises, then straight-leg raises to horizontal, then toes-to-bar. Once 15 controlled reps are easy, hold a light dumbbell between the feet (log as added kg). The hip flexors do much of the lifting; the abs are trained mainly by curling the pelvis up.",
+      "notes_he": "תרגיל משקל גוף; ההתקדמות היא בחזרות ובטווח. הדרגתיות: הרמת ברכיים כפופות, אחר כך רגליים ישרות עד מקביל, ואז אצבעות למוט. כש-15 חזרות מבוקרות קלות — החזק משקולת יד קלה בין כפות הרגליים (רשום כתוספת ק״ג). כופפי הירך עושים חלק גדול מההרמה; הבטן עובדת בעיקר בגלגול האגן למעלה.",
+      "sources": [
+        "https://exrx.net/WeightExercises/HipFlexors/HangingLegHipRaise"
+      ]
+    },
+    {
+      "id": "lying-ez-bar-skull-crusher",
+      "name_en": "Lying EZ-Bar Skull Crusher",
+      "name_he": "פשיטת מרפקים בשכיבה עם מוט EZ",
+      "aliases_en": ["Skull Crusher", "EZ-Bar Lying Triceps Extension", "Lying Triceps Extension", "French Press"],
+      "aliases_he": ["פשיטת מרפקים בשכיבה", "פרנץ׳ פרס", "סקאל קראשר"],
+      "equipment": "ez-bar",
+      "category": "isolation",
+      "primary_muscles": ["triceps"],
+      "secondary_muscles": ["forearms"],
+      "setup_en": [
+        "Lie on a flat bench with your head near the end and your feet flat on the floor.",
+        "Grip the EZ-bar on the inner angled grips with an overhand grip, hands about 15-25 cm apart.",
+        "Press the bar up over your chest, then let the arms tilt slightly back so the bar is above your forehead, with the upper arms angled ~10-20° toward your head."
+      ],
+      "setup_he": [
+        "שכב על ספסל שטוח כשהראש קרוב לקצה וכפות הרגליים על הרצפה.",
+        "אחוז במוט ה-EZ בחלקים המשופעים הפנימיים באחיזה עליונה, הידיים במרחק של כ-15-25 ס״מ זו מזו.",
+        "לחץ את המוט אל מעל החזה, ואז הטה מעט את הידיים לאחור כך שהמוט מעל המצח והזרועות נוטות בכ-10-20° לכיוון הראש."
+      ],
+      "execution_en": [
+        "Keeping the upper arms still, bend the elbows to lower the bar in an arc toward the top of your forehead or just behind your head.",
+        "Go until the forearms are slightly below parallel and you feel a stretch in the triceps; the elbows point up, not out.",
+        "Extend the elbows to bring the bar back to the start without slamming into lockout.",
+        "Keep the upper arms tilted slightly back so the triceps stay under tension at the top."
+      ],
+      "execution_he": [
+        "בלי להזיז את הזרועות, כופף את המרפקים והורד את המוט בקשת אל החלק העליון של המצח או מעט מאחורי הראש.",
+        "רד עד שהאמות מעט מתחת למקביל ואתה מרגיש מתיחה ביד האחורית; המרפקים מכוונים לתקרה, לא לצדדים.",
+        "פשוט את המרפקים והחזר את המוט לנקודת ההתחלה, בלי ״לחבוט״ בנעילה.",
+        "שמור על הזרועות מוטות מעט לאחור כדי שהיד האחורית תישאר במתח גם למעלה."
+      ],
+      "cues_en": [
+        "Elbows point at the ceiling, not out",
+        "Upper arms still",
+        "Lower to the forehead or just behind the head",
+        "Neutral wrists",
+        "Slow and controlled near your face",
+        "Stretch at the bottom"
+      ],
+      "cues_he": [
+        "מרפקים לתקרה, לא לצדדים",
+        "הזרועות לא זזות",
+        "הורד למצח או מעט מאחורי הראש",
+        "שורשי כף יד ניטרליים",
+        "לאט ובשליטה ליד הפנים",
+        "מתיחה בתחתית"
+      ],
+      "mistakes_en": [
+        "Elbows flaring outward.",
+        "Moving the upper arms, so it turns into a pullover or a press.",
+        "Dropping the bar quickly toward the face; always control the lowering.",
+        "Going too heavy, which aggravates the elbows.",
+        "Wrists bent back."
+      ],
+      "mistakes_he": [
+        "מרפקים שנפתחים לצדדים.",
+        "תזוזה של הזרועות — התרגיל הופך לפולאובר או ללחיצה.",
+        "הפלת המוט מהר לכיוון הפנים — תמיד לשלוט בירידה.",
+        "משקל כבד מדי, שמציק למרפקים.",
+        "שורשי כף יד מכופפים לאחור."
+      ],
+      "breathing_en": "Inhale as you lower the bar, and exhale as you extend the elbows.",
+      "breathing_he": "שאף בזמן הורדת המוט ונשוף בזמן פשיטת המרפקים.",
+      "tempo": "3-0-1-0 — a slow 3 s lowering for safety near the head and a full long-head stretch; a controlled extension.",
+      "rep_range": "8-12",
+      "rest_seconds": 90,
+      "weight_increment_kg": 2.5,
+      "motion_description": "Angle convention: 0° = joint fully straight. Equipment: flat bench ~42-45 cm high; EZ curl bar ~120 cm long with a W-shaped zig-zag in the middle. Figure lies on its back along the bench, head near the end (head supported), feet flat on the floor, knees ~90°. The bar is held palms-away (overhand) on the inner angled sections, hands ~15-25 cm apart, wrists angled ~15-20° to follow the bend of the bar. START: arms straight (elbows 0-10°), upper arms tilted back from vertical toward the head by ~10-20°, bar above the forehead / eyes, ~60 cm above the face. LOWERING (~3 s): only the elbows bend; the forearms rotate backward around the elbows, so the bar travels in an arc (radius ~ forearm length, ~30 cm) down toward the top of the forehead / just above the head. BOTTOM: elbows bent ~110-130°, bar ~3-5 cm above and slightly behind the forehead at hairline level, forearms slightly below horizontal, elbows pointing at the ceiling about shoulder width apart (not flared). EXTENSION (~1 s): reverse to the start. Fixed: upper arms (their angle stays constant), torso, legs, head, wrists. Moving: elbows only.",
+      "notes_en": "Lowering behind the head instead of to the forehead raises the arms further overhead and stretches the long head of the triceps more. The angled grip of the EZ-bar reduces wrist strain. The bar travels near your face, so use a spotter or keep the load moderate. If your elbows hurt, switch to dumbbells or cables.",
+      "notes_he": "הורדה מאחורי הראש במקום למצח מרימה את הזרועות יותר מעל הראש ומותחת יותר את הראש הארוך של היד האחורית. האחיזה המשופעת של מוט ה-EZ מפחיתה את העומס על שורשי כף היד. המוט עובר קרוב לפנים — עבוד עם שומר או במשקל בינוני. אם המרפקים כואבים, עבור למשקולות יד או לכבלים.",
+      "sources": [
+        "https://acefitness.org/resources/everyone/exercise-library/36/lying-barbell-triceps-extensions"
+      ]
+    }
+  ]
+}
