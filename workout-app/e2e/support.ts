@@ -115,8 +115,11 @@ export async function finishWorkout(page: Page, name = 'A') {
 }
 
 /** The value cell of a static ListRow, found by its exact label ("סטים", "נפח"). */
-export const listRow = (scope: Page | Locator, label: string) =>
-  scope.locator('li').filter({ has: scope.getByText(label, { exact: true }) })
+export function listRow(scope: Page | Locator, label: string) {
+  // The inner locator must be page-rooted: it is evaluated inside each <li>.
+  const page = 'page' in scope && typeof scope.page === 'function' ? scope.page() : (scope as Page)
+  return scope.locator('li').filter({ has: page.getByText(label, { exact: true }) })
+}
 
 /** One full bench session: set 1 typed (weight × reps), sets 2–4 ticked from their ghosts, finished. */
 export async function benchSession(page: Page, weight: string, reps: string, workout = 'A') {
@@ -128,11 +131,15 @@ export async function benchSession(page: Page, weight: string, reps: string, wor
   await expect(page).toHaveURL(/#\/$/)
 }
 
-/** No horizontal scrolling at this width (RTL overflow bugs show up here first). */
+/**
+ * No horizontal scrolling at this width once motion settles (RTL overflow bugs
+ * show up here first). Polls because step/sheet transitions slide in from the side.
+ */
 export async function expectNoHorizontalScroll(page: Page) {
-  const { scroll, client } = await page.evaluate(() => ({
-    scroll: document.documentElement.scrollWidth,
-    client: document.documentElement.clientWidth,
-  }))
-  expect(scroll, 'page scrolls sideways').toBeLessThanOrEqual(client)
+  await expect
+    .poll(
+      () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+      { message: 'page scrolls sideways', timeout: 3_000 },
+    )
+    .toBeLessThanOrEqual(0)
 }
