@@ -23,6 +23,8 @@ export const progressStrings = defineStrings({
     bandNote: 'Hard sets only, no warm-ups. A muscle that assists counts half a set.',
     noSetsWeek: 'No sets logged this week.',
     setsOf: (muscle: string, sets: string) => `${muscle}: ${sets} sets`,
+    kcal: 'kcal',
+    weekKcal: 'active, estimated',
 
     /* PR feed */
     prsTitle: 'Recent records',
@@ -139,6 +141,8 @@ export const progressStrings = defineStrings({
     bandNote: 'רק סטים קשים, בלי חימום. שריר עוזר נספר כחצי סט.',
     noSetsWeek: 'לא נרשמו סטים בשבוע הזה.',
     setsOf: (muscle: string, sets: string) => `${muscle}: ${sets} סטים`,
+    kcal: 'קק״ל',
+    weekKcal: 'פעילות, הערכה',
 
     prsTitle: 'שיאים אחרונים',
     prKind: {

@@ -223,13 +223,14 @@ function forwardOpen(order: WorkoutSet[], afterId: string): WorkoutSet | null {
 /* ───────────────────────── Next-set text ───────────────────────── */
 
 const LRI = '\u2066'
+const RLI = '\u2067'
 const PDI = '\u2069'
-/** Left-to-right mark: keeps "× 8" after a Hebrew unit from flipping inside an LTR run. */
-export const LRM = '\u200E'
 
 /**
  * "Set 3 · 80 kg × 8" for the rest timer and its notification (plain text).
- * Hebrew isolates the number run so it never reorders ("סט 3 · ⁦80 ק״ג × 8⁩").
+ * Hebrew follows the reading direction like <Num> does ("80 ק״ג": unit to the
+ * left of the number): the load is a right-to-left isolate and each signed
+ * number inside it a left-to-right isolate, so nothing reorders.
  */
 export function nextSetText(args: {
   locale: Locale
@@ -242,7 +243,9 @@ export function nextSetText(args: {
   const { locale, units, kind, number, logType, values } = args
   const t = workoutStrings[locale]
   const c = common[locale]
+  const he = locale === 'he'
   const unit = units === 'kg' ? c.kg : c.lb
+  const ltr = (v: string | number) => (he ? `${LRI}${v}${PDI}` : String(v))
   let load: string
   if (logType === 'duration') {
     load = tplText(t.nextSec, { sec: values.durationSec ?? 0 })
@@ -251,9 +254,9 @@ export function nextSetText(args: {
   } else {
     const w = formatWeight(Math.abs(values.weightKg), units)
     const signed = logType === 'bodyweight_reps' ? `${values.weightKg < 0 ? '−' : '+'}${w}` : values.weightKg < 0 ? `−${w}` : w
-    load = `${signed} ${unit}${LRM} × ${values.reps ?? 0}`
+    load = `${ltr(signed)} ${unit} × ${values.reps ?? 0}`
   }
-  if (locale === 'he') load = `${LRI}${load}${PDI}`
+  if (he) load = `${RLI}${load}${PDI}`
   return kind === 'warmup' ? tplText(t.nextWarmup, { load }) : tplText(t.nextSet, { n: number, load })
 }
 
@@ -326,7 +329,7 @@ export function compareBest(today: WorkoutSet | null, last: WorkoutSet | null, l
   return dr === 0 ? { kind: 'same' } : { kind: 'reps', value: dr }
 }
 
-/** Live totals for the finish sheet. Volume counts working sets (per-hand ×2, bodyweight + added). */
+/** Live totals for the finish sheet. Working sets (incl. timed ones) and their volume (per-hand ×2, bodyweight + added). */
 export function liveTotals(
   sets: WorkoutSet[],
   traitsFor: (exerciseId: string) => LoadTraits,
@@ -340,7 +343,7 @@ export function liveTotals(
       undone++
       continue
     }
-    if (s.kind !== 'warmup') done++
+    if (isWorkingSet(s)) done++
     volumeKg += setVolume(s, traitsFor(s.exerciseId), bodyweightKg)
   }
   return { done, undone, volumeKg }

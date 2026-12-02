@@ -68,6 +68,16 @@ export const historyStrings = defineStrings({
     editSetLabel: (n: number) => `Edit set ${n}`,
     openExercise: (name: string) => `Open ${name}`,
     perHand: 'per hand',
+    energyTitle: 'Estimated calories',
+    energyOpen: 'Estimated calories, details',
+    energyActive: 'Active calories: on top of what your body burns at rest.',
+    energyRange: 'Likely range',
+    energyTotal: 'Total incl. resting',
+    energyBodyweight: 'Bodyweight used',
+    energyDefault: 'default',
+    energyMethod:
+      'MET method (Compendium of Physical Activities): the pace of your sets sets the intensity, times bodyweight and duration. Accurate to about 25% either way.',
+    energyAssumed: 'Log your bodyweight for a closer estimate.',
   },
   he: {
     title: 'היסטוריה',
@@ -134,5 +144,15 @@ export const historyStrings = defineStrings({
     editSetLabel: (n: number) => `עריכת סט ${n}`,
     openExercise: (name: string) => `פתיחת ${name}`,
     perHand: 'לכל יד',
+    energyTitle: 'קלוריות משוערות',
+    energyOpen: 'קלוריות משוערות, פרטים',
+    energyActive: 'קלוריות פעילות: מעבר למה שהגוף שורף במנוחה.',
+    energyRange: 'טווח סביר',
+    energyTotal: 'סה״כ כולל מנוחה',
+    energyBodyweight: 'משקל גוף בחישוב',
+    energyDefault: 'ברירת מחדל',
+    energyMethod:
+      'שיטת MET (לפי Compendium of Physical Activities): קצב הסטים קובע את העצימות, כפול משקל הגוף ומשך האימון. הדיוק הוא בערך 25% לכל כיוון.',
+    energyAssumed: 'רישום משקל גוף ייתן הערכה מדויקת יותר.',
   },
 })

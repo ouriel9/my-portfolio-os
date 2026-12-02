@@ -13,7 +13,7 @@ import { dayKey } from '@/core/dates'
 import { workingLoad } from '@/core/progression'
 import { getExerciseSets, logBodyweight, updateSession } from '@/core/repo'
 import type { PRKind } from '@/core/stats'
-import { traitsOf } from '@/core/stats'
+import { isWorkingSet, traitsOf } from '@/core/stats'
 import type { Session, WorkoutSet } from '@/core/types'
 import { formatWeight, fromDisplay, parseDecimal } from '@/core/units'
 import { useExerciseLookup } from '@/data/library'
@@ -115,7 +115,7 @@ function Summary({ session, sets }: { session: Session; sets: WorkoutSet[] }) {
           }
         }
         const allKinds = [...new Set([...prs.values()].flat())].sort((a, b) => PR_ORDER.indexOf(a) - PR_ORDER.indexOf(b))
-        const working = own.filter((s) => s.kind !== 'warmup').length
+        const working = own.filter(isWorkingSet).length
         return { se, ex, name: L.text(ex.name), own, working, best, delta, prSet, prKinds: allKinds }
       })
       .filter((r): r is NonNullable<typeof r> => !!r)

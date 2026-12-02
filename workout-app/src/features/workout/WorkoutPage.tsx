@@ -238,16 +238,12 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
 
     tap()
     if (latest.current.pad) setPad(null)
-    if (lt === 'duration' && fresh.durationSec == null) await updateSet(setId, { durationSec: eff.durationSec })
-    const updated = await toggleSetDone(setId, {
+    const done = await toggleSetDone(setId, {
       weightKg: lt === 'bodyweight_reps' ? (eff.weightKg ?? 0) : eff.weightKg,
       reps: lt === 'duration' ? fresh.reps : eff.reps,
+      durationSec: lt === 'duration' ? eff.durationSec : null,
     })
-    if (!updated) return
-    const done: WorkoutSet = {
-      ...updated,
-      durationSec: lt === 'duration' ? eff.durationSec : updated.durationSec,
-    }
+    if (!done) return
     const after = sets.map((x) => (x.id === setId ? done : x))
 
     // PR check against other sessions + sets ticked earlier today.

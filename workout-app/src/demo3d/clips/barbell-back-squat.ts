@@ -28,28 +28,27 @@ const FOOT_Z = 0
 /** Middle of the foot (heel → toe tip ≈ 7.2 cm ahead of the ankle), world z. */
 const MIDFOOT_Z = FOOT_Z + 0.072 * Math.cos(TOE_OUT * DEG)
 const toe = (sx: number): V3 => [sx * Math.sin(TOE_OUT * DEG), 0, Math.cos(TOE_OUT * DEG)]
+/** Knees point along the feet (the default pole splits pelvis-forward and toe, which lets them drift in). */
 const LEGS = {
-  l: { plant: [STANCE_X, 0, FOOT_Z] as V3, toe: toe(1) },
-  r: { plant: [-STANCE_X, 0, FOOT_Z] as V3, toe: toe(-1) },
+  l: { plant: [STANCE_X, 0, FOOT_Z] as V3, toe: toe(1), pole: toe(1.15) },
+  r: { plant: [-STANCE_X, 0, FOOT_Z] as V3, toe: toe(-1), pole: toe(-1.15) },
 }
 
 /* ── bar on the back ── */
 /** High-bar shelf: on the upper traps just below C7, thorax-local. */
 const BAR_LOCAL: V3 = [0, 0.283, -0.079]
-const GRIP_HW = 0.33 // hands just outside the shoulders
+const GRIP_HW = 0.35 // hands just outside the shoulders
 const bar = new Barbell({ plates: [20, 20], gripHalfWidth: GRIP_HW })
 
 /* ── trunk schedule ── */
-const PITCH_TOP = 4
 const PITCH_BOTTOM = 47
 /** Most of the forward lean happens early; out of the hole the torso angle barely changes. */
 const lean = (p: number) => 1 - Math.pow(1 - p, 2.2)
 const SCAP = { protraction: -0.8, elevation: 0.12 } // shoulder blades squeezed: a shelf for the bar
 
-function trunk(p: number, y: number, z: number): PoseSpec {
-  const k = lean(p)
+function trunkAt(pitch: number, k: number, y: number, z: number): PoseSpec {
   return {
-    root: { pos: [0, y, z], pitch: mix(PITCH_TOP, PITCH_BOTTOM, k) },
+    root: { pos: [0, y, z], pitch },
     spine: { flex: mix(-2, -5, k), lumbar: { flex: mix(0, -2, k) } }, // braced, neutral (no rounding)
     neck: { flex: mix(2, -6, k) }, // head in line with the torso, eyes ~1.5 m ahead on the floor
     scapula: { l: SCAP, r: SCAP },
@@ -59,6 +58,13 @@ function trunk(p: number, y: number, z: number): PoseSpec {
 function barOf(pose: PoseSpec): V3 {
   return toWorld(solvePose(pose).frames.thorax, BAR_LOCAL)
 }
+/**
+ * Standing tall the hips sit ~5 cm ahead of the ankles (normal posture); the
+ * trunk leans just enough to bring the bar on the traps over the mid-foot.
+ */
+const HIP_AHEAD_TOP = 0.07
+const PITCH_TOP = solve1d((pt) => MIDFOOT_Z - barOf(trunkAt(pt, 0, 0, 0))[2] - (FOOT_Z + HIP_AHEAD_TOP), 0, 25)
+const trunk = (p: number, y: number, z: number) => trunkAt(mix(PITCH_TOP, PITCH_BOTTOM, lean(p)), lean(p), y, z)
 /** Pelvis z that puts the bar over the mid-foot (only depends on the trunk angles). */
 function pelvisZ(p: number): number {
   return MIDFOOT_Z - barOf(trunk(p, 0, 0))[2]
@@ -119,4 +125,4 @@ export const barbellBackSquat = defineClip({
 })
 
 /** Exposed for tests / docs. */
-export const backSquatSetup = { Y_TOP, Y_BOTTOM, BAR_TOP, BAR_BOTTOM, MIDFOOT_Z }
+export const backSquatSetup = { PITCH_TOP, Y_TOP, Y_BOTTOM, BAR_TOP, BAR_BOTTOM, MIDFOOT_Z }

@@ -189,24 +189,24 @@ describe('nextSetText', () => {
   const v = (weightKg: number | null, reps: number | null, durationSec: number | null = null) => ({ weightKg, reps, durationSec })
   it('formats weight × reps in both languages', () => {
     expect(nextSetText({ locale: 'en', units: 'kg', kind: 'normal', number: 3, logType: 'weight_reps', values: v(80, 8) })).toBe(
-      'Set 3 · 80 kg\u200E × 8',
+      'Set 3 · 80 kg × 8',
     )
     expect(nextSetText({ locale: 'he', units: 'kg', kind: 'normal', number: 3, logType: 'weight_reps', values: v(82.5, 6) })).toBe(
-      'סט 3 · \u206682.5 ק״ג\u200E × 6\u2069',
+      'סט 3 · \u2067\u206682.5\u2069 ק״ג × 6\u2069',
     )
   })
   it('handles lb, warm-ups, bodyweight and duration', () => {
     expect(nextSetText({ locale: 'en', units: 'lb', kind: 'normal', number: 1, logType: 'weight_reps', values: v(100, 5) })).toBe(
-      'Set 1 · 220.5 lb\u200E × 5',
+      'Set 1 · 220.5 lb × 5',
     )
     expect(nextSetText({ locale: 'en', units: 'kg', kind: 'warmup', number: 1, logType: 'weight_reps', values: v(20, 10) })).toBe(
-      'Warm-up · 20 kg\u200E × 10',
+      'Warm-up · 20 kg × 10',
     )
     expect(nextSetText({ locale: 'en', units: 'kg', kind: 'normal', number: 2, logType: 'bodyweight_reps', values: v(0, 8) })).toBe(
       'Set 2 · 8 reps',
     )
     expect(nextSetText({ locale: 'en', units: 'kg', kind: 'normal', number: 2, logType: 'bodyweight_reps', values: v(-15, 8) })).toBe(
-      'Set 2 · −15 kg\u200E × 8',
+      'Set 2 · −15 kg × 8',
     )
     expect(nextSetText({ locale: 'en', units: 'kg', kind: 'normal', number: 1, logType: 'duration', values: v(null, null, 45) })).toBe(
       'Set 1 · 45 sec',

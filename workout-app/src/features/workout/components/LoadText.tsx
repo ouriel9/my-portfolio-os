@@ -1,17 +1,17 @@
 /**
- * "82.5 ק״ג × 6" as ONE left-to-right island (the unit sits small on the
- * baseline, an LRM keeps "× 6" from flipping after the Hebrew unit).
- * Bodyweight sets show the signed added load ("+10" / "−15"), or just the reps
- * when no load was added; duration sets show a clock.
+ * "82.5 kg × 6" as one isolated run that follows the reading direction like
+ * <Num> does: English reads left to right; Hebrew reads "82.5 ק״ג × 6" right to
+ * left (unit to the left of the number on screen). Bodyweight sets show the
+ * signed added load ("+10" / "−15"), or just the reps when no load was added;
+ * duration sets show a clock.
  */
 import type { LogType } from '@/core/types'
 import { formatWeight } from '@/core/units'
-import { useStrings } from '@/i18n'
+import { useLocale, useStrings } from '@/i18n'
 import { cn } from '@/ui/cn'
 import { Duration } from '@/ui/Duration'
 import { Num } from '@/ui/Num'
 import { useUnitLabel, useUnits } from '@/ui/units'
-import { LRM } from '../logic'
 import { workoutStrings } from '../strings'
 
 export function LoadText({
@@ -28,6 +28,7 @@ export function LoadText({
   className?: string
 }) {
   const t = useStrings(workoutStrings)
+  const rtl = useLocale() === 'he'
   const units = useUnits()
   const unit = useUnitLabel()
   if (logType === 'duration') return <Duration seconds={durationSec ?? 0} className={className} />
@@ -36,12 +37,10 @@ export function LoadText({
   const abs = formatWeight(Math.abs(w), units)
   const signed = logType === 'bodyweight_reps' ? `${w < 0 ? '−' : '+'}${abs}` : w < 0 ? `−${abs}` : abs
   return (
-    <bdi dir="ltr" className={cn('num whitespace-nowrap', className)}>
-      {signed}
-      <span className="ms-[0.25em] align-baseline text-[max(0.8125em,0.8125rem)] font-medium text-ink-2 [font-stretch:100%]">
-        {unit}
-      </span>
-      {LRM} × {reps ?? 0}
+    <bdi dir={rtl ? 'rtl' : 'ltr'} className={cn('whitespace-nowrap', className)}>
+      <Num value={signed} unit={unit} />
+      {' × '}
+      <Num value={reps ?? 0} />
     </bdi>
   )
 }

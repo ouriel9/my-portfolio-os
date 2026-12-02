@@ -12,6 +12,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '@/core/db'
+import { estimateSessionEnergy, type EnergyEstimate } from '@/core/energy'
 import { summarizeSession, traitsOf, type LoadTraits, type SessionSummary } from '@/core/stats'
 import type { BodyweightEntry, ExerciseDef, Program, Session, WorkoutSet } from '@/core/types'
 import { useExerciseLookup } from '@/data/library'
@@ -180,6 +181,25 @@ export function sessionSummary(
   bwAt: (t: number) => number | null,
 ): SessionSummary {
   return summarizeSession({ ...s, bodyweightKg: s.bodyweightKg ?? bwAt(s.startedAt) }, sets, traitsFor)
+}
+
+/**
+ * Estimated active kcal (core/energy, MET method). Bodyweight: the session's own, else the
+ * logged bodyweight for that day (latest on or before it, else the earliest), else the default.
+ */
+export function sessionEnergy(
+  s: Session,
+  sets: WorkoutSet[],
+  groupOf: (exerciseId: string) => string | undefined,
+  bwAt: (t: number) => number | null,
+): EnergyEstimate | null {
+  return estimateSessionEnergy({ startedAt: s.startedAt, endedAt: s.endedAt, sets, groupOf, bodyweightKg: s.bodyweightKg ?? bwAt(s.startedAt) })
+}
+
+/** Exercise id → muscle group (for the energy estimate's lower-body share). */
+export function useGroupOf(): (exerciseId: string) => string | undefined {
+  const lookup = useExerciseLookup()
+  return useMemo(() => (id: string) => lookup(id).group, [lookup])
 }
 
 /** Plate-code index of a session's workout: its position in the program, else by its A/B/C letter. */

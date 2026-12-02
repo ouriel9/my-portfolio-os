@@ -12,8 +12,8 @@
  *     few cm toward the head only near lockout, finishing over the shoulders.
  */
 import { Barbell, Bench, BenchRack } from '../props'
-import type { Side } from '../rig/pose'
-import { type V3, add, addScaled, bezier2, lerp, scale, thumbOnBar } from './helpers'
+import { type Side, solvePose } from '../rig/pose'
+import { type V3, add, addScaled, bezier2, lerp, scale, solve1d, thumbOnBar } from './helpers'
 import { settleSupine, solveForearmVerticalGrip, torsoSurface } from './b1-bench-body'
 import { rep } from './timing'
 import { defineClip } from './types'
@@ -22,11 +22,11 @@ const bench = new Bench({ position: [0, 0, 0], raisePlates: 6 })
 const BAR_AXIS: V3 = [1, 0, 0]
 
 // ── 1. body on the sloped pad: pelvis at the high end, head toward the rack
-const { BASE, solved: baseSolved, N } = settleSupine(bench, { tilt: 8, hipAlong: -0.13 })
+const { BASE, solved: baseSolved, N } = settleSupine(bench, { tilt: 6, hipAlong: -0.13 })
 const SHOULDER_MID = scale(add(baseSolved.joints.lShoulder, baseSolved.joints.rShoulder), 0.5)
 
 // ── 2. bar positions: touch at the bottom of the pecs (lower sternum)
-const TOUCH = torsoSurface(baseSolved, 0.335, 1)
+const TOUCH = torsoSurface(baseSolved, 0.34, 1)
 const BOTTOM: V3 = addScaled(TOUCH, N, Barbell.SHAFT_RADIUS + 0.004)
 
 function armSpec(side: Side, barC: V3, hw: number) {
@@ -36,19 +36,22 @@ function armSpec(side: Side, barC: V3, hw: number) {
     grip,
     thumb: thumbOnBar(BAR_AXIS, side, 'in'),
     wristFlex: -14,
-    // elbows under the bar, ~50° from the torso
-    poleTarget: add(grip, [sx * 0.03, -0.55, 0.08]) as V3,
+    // elbows under the bar (forearms vertical in the side view), ~60° from the torso
+    poleTarget: add(grip, [sx * 0.03, -0.55, 0.035]) as V3,
   }
 }
-const GRIP_HW = solveForearmVerticalGrip(BASE, BOTTOM, armSpec)
+// forearms vertical at the bottom, capped at the flat-bench width (~88 cm between the hands)
+const GRIP_HW = Math.min(0.44, solveForearmVerticalGrip(BASE, BOTTOM, armSpec))
 const bar = new Barbell({ plates: [20, 10], gripHalfWidth: GRIP_HW })
 
-// ── 3. lockout: arms vertical to the floor, bar over the shoulders (elbows soft)
-const REACH = 0.665
-const lat = GRIP_HW - Math.abs(baseSolved.joints.lShoulder[0])
-const OVER_SHOULDERS: V3 = add(SHOULDER_MID, [0, Math.sqrt(REACH * REACH - lat * lat), 0])
-// stay within a few cm of vertical: lockout a touch toward the feet of dead-centre
-const TOP: V3 = [0, OVER_SHOULDERS[1] - 0.004, OVER_SHOULDERS[2] + 0.035]
+// ── 3. lockout: arms vertical to the floor, bar over the shoulders, elbows ~10° short of locked.
+// The bar stays a touch (≈3 cm) toward the feet of dead-centre so the path is near-vertical.
+const TOP_Z = SHOULDER_MID[2] + 0.03
+const TOP: V3 = [
+  0,
+  solve1d((y) => solvePose({ ...BASE, arms: { l: armSpec('l', [0, y, TOP_Z], GRIP_HW), r: armSpec('r', [0, y, TOP_Z], GRIP_HW) } }).angles.lElbow - 10, 0.9, 1.3),
+  TOP_Z,
+]
 // near-vertical path that drifts toward the head only in the last third
 const CTRL: V3 = [0, lerp(BOTTOM, TOP, 0.55)[1], BOTTOM[2] - 0.004]
 

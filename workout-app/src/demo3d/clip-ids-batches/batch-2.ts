@@ -1,2 +1,2 @@
 /** Ids of the clips in clips/batch-2.ts (dependency-free; kept in sync by validate.test.ts). */
-export const BATCH_2_IDS: string[] = ['overhead-cable-triceps-extension']
+export const BATCH_2_IDS: string[] = ['overhead-cable-triceps-extension', 'cable-lateral-raise-bilateral']
