@@ -5,8 +5,8 @@
  * hip-width apart) and pivoting about them; the palms are flat on the mat,
  * slightly wider than the shoulders, fingers forward. The clip drives the
  * board angle; the arms are solved by IK from the fixed hands:
- *   top    — ~19° incline, arms straight (soft elbows) over the hands, shoulder
- *            blades spread,
+ *   top    — ~18° incline, arms nearly straight (elbows unlocked, ~15–18°) over
+ *            the hands, shoulder blades spread,
  *   bottom — body almost horizontal with the chest about a fist off the mat,
  *            elbows travelling back at ~45° from the torso (arrow, not T),
  *            forearms close to vertical, shoulder blades drawn together.
@@ -60,7 +60,8 @@ function board(beta: number, prot: number): PoseSpec {
 const PROT_TOP = 0.55
 const PROT_BOTTOM = -0.6
 
-// ── hands: just behind the shoulders at the top (≈ under the lower edge of the shoulder joint), elbows ~12° soft (unlocked)
+// ── hands ~10 cm behind the shoulder joints at the top (under the front of the shoulders). The top is solved with a
+//    free wrist at 12° of elbow bend; with the flat-palm grip the solver settles at ~15–18° (see b4-floor.ts).
 const shoulderZ = (beta: number) => {
   const s = solvePose(board(beta, PROT_TOP))
   return (s.joints.lShoulder[2] + s.joints.rShoulder[2]) / 2

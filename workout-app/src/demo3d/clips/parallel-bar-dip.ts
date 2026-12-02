@@ -2,15 +2,15 @@
  * Parallel-bar dip (chest version) on a dip station.
  *
  * Neutral grip on the bars (palms facing in), hands fixed; the whole body
- * moves. The clip drives the SHOULDER joints along an arc — straight above the
- * hands at lockout → down and forward until the upper arms are about parallel
- * to the floor — with the forward lean growing from ~18° to ~30°, and places
- * the pelvis under them; the arms are solved by IK from the bars:
- *   top    — arms straight and vertical, shoulders pushed down (no shrug),
- *   bottom — elbows ~95°, travelling straight back (not flared), forearms
- *            near vertical, shoulders level with the elbows, chest proud.
- * Knees bent ~90° with the feet together behind, legs still. The body's centre
- * of mass stays over the hands all the way down.
+ * moves. The rep drives the elbow bend (via the shoulder-to-bar distance) and
+ * the forward lean (~15° → ~32°); the inclination of the arms is solved at
+ * every step so the body's centre of mass stays over the hands, and the pelvis
+ * is placed under the shoulders; the arms are solved by IK from the bars:
+ *   top    — arms straight (elbows ~7° soft), shoulders pushed down (no shrug),
+ *            shoulders slightly ahead of the hands to balance the forward lean,
+ *   bottom — elbows ~105°, travelling straight back (flare < 20°), forearms
+ *            ~20° off vertical, upper arms about parallel to the floor, chest proud.
+ * Knees bent ~80° with the feet together behind, legs still.
  */
 import { DipStation } from '../props'
 import { type GripArmSpec, type PoseSpec, type Side, type SolvedPose, solvePose } from '../rig/pose'
@@ -36,7 +36,7 @@ const timing = rep({
 const arm = (side: Side): GripArmSpec =>
   hold(side === 'l' ? D.handleL : D.handleR, side, { thumb: [0, 0, 1], pole: [0.22, -0.15, -1], poleSpace: 'body', wristFlex: -8 })
 
-/** Knees bent ~90°, feet together behind the body, slightly pointed. */
+/** Knees bent ~80°, thighs a little forward, feet together behind the body, slightly pointed. */
 const LEGS = {
   l: { fk: { flex: 27, abduct: -2.5, rotate: -6, knee: 80 }, ankleFlex: -22 },
   r: { fk: { flex: 27, abduct: -2.5, rotate: -6, knee: 80 }, ankleFlex: -22 },

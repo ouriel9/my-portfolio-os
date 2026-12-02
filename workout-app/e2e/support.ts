@@ -1,0 +1,138 @@
+/**
+ * Shared steps for the Forma e2e suite. Everything goes through the UI with
+ * role/label selectors (the app's own accessible names), never app internals,
+ * so the suite runs against the production build.
+ *
+ * Hebrew is the default locale; English strings are only used by the tests
+ * that switch language.
+ */
+import { expect, type Locator, type Page } from '@playwright/test'
+
+export const BENCH = 'לחיצת חזה במוט על ספסל שטוח'
+export const DECLINE = 'לחיצת חזה במוט בשיפוע שלילי'
+export const SQUAT = 'סקוואט עם מוט'
+
+/* ───────────────────────── Onboarding ───────────────────────── */
+
+const ONBOARDING = {
+  he: { cont: 'המשך', finish: 'סיום ההגדרה', notNow: 'לא עכשיו' },
+  en: { cont: 'Continue', finish: 'Finish setup', notNow: 'Not now' },
+} as const
+
+/** First run: language → units → program (owner's A/B) → alerts, accepting the defaults. */
+export async function onboard(page: Page, opts: { locale?: 'he' | 'en'; units?: 'kg' | 'lb' } = {}) {
+  const locale = opts.locale ?? 'he'
+  await page.goto('./#/')
+  await expect(page).toHaveURL(/#\/onboarding$/)
+  await expect(page.getByRole('progressbar', { name: 'שלב 1 מתוך 4' })).toBeVisible()
+  if (locale === 'en') await page.getByRole('radio', { name: 'English' }).click()
+  const s = ONBOARDING[locale]
+  await page.getByRole('button', { name: s.cont, exact: true }).click()
+  if (opts.units === 'lb') await page.getByRole('radio', { name: locale === 'he' ? /ליברות/ : /Pounds/ }).click()
+  await page.getByRole('button', { name: s.cont, exact: true }).click()
+  await page.getByRole('button', { name: s.cont, exact: true }).click()
+  // Step 4: "Turn on alerts / Not now" when the browser can still ask, otherwise "Finish setup".
+  const finish = page.getByRole('button', { name: s.finish, exact: true }).or(page.getByRole('button', { name: s.notNow, exact: true }))
+  await finish.first().click()
+  await expect(page).toHaveURL(/#\/$/)
+}
+
+/* ───────────────────────── Train ───────────────────────── */
+
+export async function startWorkout(page: Page, name = 'A') {
+  await page.getByRole('button', { name: `התחלת אימון ${name}`, exact: true }).click()
+  await expect(page).toHaveURL(/#\/workout$/)
+  await expect(page.getByRole('heading', { level: 1, name: `אימון ${name}` })).toBeVisible()
+}
+
+/** "Pick another workout" sheet → choose a workout of the active program. */
+export async function pickNextWorkout(page: Page, name: string) {
+  await page.getByRole('button', { name: 'בחירת אימון אחר' }).click()
+  const sheet = page.getByRole('dialog', { name: 'בחירת אימון' })
+  await expect(sheet).toBeVisible()
+  await sheet.getByRole('button', { name: new RegExp(`אימון ${name}\\b`) }).first().click()
+  await expect(sheet).toBeHidden()
+  await expect(page.getByRole('button', { name: `התחלת אימון ${name}`, exact: true })).toBeVisible()
+}
+
+/* ───────────────────────── Workout ───────────────────────── */
+
+export const exercise = (page: Page, name: string) => page.getByRole('region', { name, exact: true })
+export const weightCell = (ex: Locator, n: number) => ex.getByRole('button', { name: `משקל בסט ${n}`, exact: true })
+export const repsCell = (ex: Locator, n: number) => ex.getByRole('button', { name: `חזרות בסט ${n}`, exact: true })
+export const tick = (ex: Locator, n: number) => ex.getByRole('button', { name: `סימון סט ${n} כבוצע`, exact: true })
+export const untick = (ex: Locator, n: number) => ex.getByRole('button', { name: `ביטול הסימון של סט ${n}`, exact: true })
+export const restDock = (page: Page) => page.getByRole('region', { name: 'טיימר מנוחה', exact: true })
+
+/** The docked NumberPad for one exercise + field ("משקל" / "חזרות"). */
+export const pad = (page: Page, exerciseName: string, field: 'משקל' | 'חזרות') =>
+  page.getByRole('region', { name: `${exerciseName}, ${field}`, exact: true })
+
+export async function typeOnPad(padRegion: Locator, value: string) {
+  await expect(padRegion).toBeVisible()
+  for (const ch of value) {
+    const name = ch === '.' ? 'נקודה עשרונית' : ch
+    await padRegion.getByRole('button', { name, exact: true }).click()
+  }
+}
+
+/** Type weight then reps for set n on the docked keypad (weight cell → digits → Next → digits → close). */
+export async function enterSet(page: Page, exerciseName: string, n: number, weight: string, reps: string) {
+  const ex = exercise(page, exerciseName)
+  await weightCell(ex, n).click()
+  const w = pad(page, exerciseName, 'משקל')
+  await expect(w.getByText(`סט ${n} · משקל`)).toBeVisible()
+  await typeOnPad(w, weight)
+  await expect(weightCell(ex, n)).toHaveText(weight)
+  await w.getByRole('button', { name: 'הבא', exact: true }).click()
+  const r = pad(page, exerciseName, 'חזרות')
+  await typeOnPad(r, reps)
+  await expect(repsCell(ex, n)).toHaveText(reps)
+  await r.getByRole('button', { name: 'סגירת המקלדת' }).click()
+  await expect(r).toBeHidden()
+}
+
+export async function tickSet(page: Page, exerciseName: string, n: number) {
+  const ex = exercise(page, exerciseName)
+  await tick(ex, n).click()
+  await expect(untick(ex, n)).toHaveAttribute('aria-pressed', 'true')
+}
+
+/** "3:00" / "1:02:03" → seconds. */
+export function clockToSec(text: string): number {
+  const parts = text.replace(/[^\d:]/g, '').split(':').map(Number)
+  return parts.reduce((acc, p) => acc * 60 + p, 0)
+}
+
+/** Opens the finish sheet from the bottom button and confirms. Lands on the summary. */
+export async function finishWorkout(page: Page, name = 'A') {
+  await page.getByRole('button', { name: 'סיום אימון', exact: true }).click()
+  const sheet = page.getByRole('dialog', { name: `סיום אימון ${name}` })
+  await expect(sheet).toBeVisible()
+  await sheet.getByRole('button', { name: 'סיום אימון', exact: true }).click()
+  await expect(page).toHaveURL(/#\/workout\/summary\/[^/]+$/)
+  return sheet
+}
+
+/** The value cell of a static ListRow, found by its exact label ("סטים", "נפח"). */
+export const listRow = (scope: Page | Locator, label: string) =>
+  scope.locator('li').filter({ has: scope.getByText(label, { exact: true }) })
+
+/** One full bench session: set 1 typed (weight × reps), sets 2–4 ticked from their ghosts, finished. */
+export async function benchSession(page: Page, weight: string, reps: string, workout = 'A') {
+  await startWorkout(page, workout)
+  await enterSet(page, BENCH, 1, weight, reps)
+  for (let n = 1; n <= 4; n++) await tickSet(page, BENCH, n)
+  await finishWorkout(page, workout)
+  await page.getByRole('button', { name: 'סיום', exact: true }).click()
+  await expect(page).toHaveURL(/#\/$/)
+}
+
+/** No horizontal scrolling at this width (RTL overflow bugs show up here first). */
+export async function expectNoHorizontalScroll(page: Page) {
+  const { scroll, client } = await page.evaluate(() => ({
+    scroll: document.documentElement.scrollWidth,
+    client: document.documentElement.clientWidth,
+  }))
+  expect(scroll, 'page scrolls sideways').toBeLessThanOrEqual(client)
+}

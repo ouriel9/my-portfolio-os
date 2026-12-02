@@ -1,0 +1,60 @@
+import { expect, test } from '@playwright/test'
+import { BENCH, expectNoHorizontalScroll } from './support'
+
+test.describe('first run', () => {
+  test('onboarding in Hebrew lands on Train with workout A of the owner’s program @small', async ({ page }) => {
+    await page.goto('./#/history')
+    // Any route redirects to onboarding until it is finished.
+    await expect(page).toHaveURL(/#\/onboarding$/)
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'he')
+
+    // Step 1: language, Hebrew preselected.
+    await expect(page.getByRole('heading', { level: 1, name: 'שפת האפליקציה' })).toBeVisible()
+    await expect(page.getByRole('radio', { name: 'עברית' })).toHaveAttribute('aria-checked', 'true')
+    await page.getByRole('button', { name: 'המשך', exact: true }).click()
+
+    // Step 2: units, kg preselected. Back returns to step 1 and forward again.
+    await expect(page.getByRole('progressbar', { name: 'שלב 2 מתוך 4' })).toBeVisible()
+    await expect(page.getByRole('radio', { name: /קילוגרם/ })).toHaveAttribute('aria-checked', 'true')
+    await page.getByRole('button', { name: 'חזרה', exact: true }).click()
+    await expect(page.getByRole('progressbar', { name: 'שלב 1 מתוך 4' })).toBeVisible()
+    await page.getByRole('button', { name: 'המשך', exact: true }).click()
+    await page.getByRole('button', { name: 'המשך', exact: true }).click()
+
+    // Step 3: the owner's A/B program is preselected and previews both workouts.
+    await expect(page.getByRole('heading', { level: 1, name: 'תוכנית אימונים' })).toBeVisible()
+    const mine = page.getByRole('radio', { name: 'התוכנית שלי · A/B' })
+    await expect(mine).toHaveAttribute('aria-checked', 'true')
+    await expect(page.getByText(BENCH).first()).toBeVisible()
+    await expectNoHorizontalScroll(page)
+    await page.getByRole('button', { name: 'המשך', exact: true }).click()
+
+    // Step 4: alerts, then finish.
+    await expect(page.getByRole('heading', { level: 1, name: 'התראה בסוף המנוחה' })).toBeVisible()
+    await page
+      .getByRole('button', { name: 'סיום ההגדרה', exact: true })
+      .or(page.getByRole('button', { name: 'לא עכשיו', exact: true }))
+      .first()
+      .click()
+
+    // Train: workout A of "התוכנית שלי", 8 exercises, bench first, one primary action.
+    await expect(page).toHaveURL(/#\/$/)
+    await expect(page.getByRole('heading', { level: 1, name: 'אימון A' })).toBeVisible()
+    await expect(page.getByText('חזה · יד אחורית · כתפיים · בטן', { exact: true })).toBeVisible()
+    await expect(page.getByText('8 תרגילים')).toBeVisible()
+    const preview = page.getByRole('main').getByRole('list').first()
+    await expect(preview.getByRole('listitem').first()).toContainText(BENCH)
+    await expect(preview.getByRole('listitem').first()).toContainText('4 × 6–10')
+    await expect(page.getByRole('button', { name: 'התחלת אימון A', exact: true })).toBeVisible()
+    await expect(page.getByRole('link', { name: /התוכנית שלי/ })).toContainText('A/B')
+    await expect(page.getByRole('navigation', { name: 'ניווט ראשי' }).getByRole('link')).toHaveCount(4)
+    await expectNoHorizontalScroll(page)
+
+    // Finished onboarding sticks across a reload.
+    await page.reload()
+    await expect(page).toHaveURL(/#\/$/)
+    await expect(page.getByRole('heading', { level: 1, name: 'אימון A' })).toBeVisible()
+  })
+
+})

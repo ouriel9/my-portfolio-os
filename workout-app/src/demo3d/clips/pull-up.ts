@@ -10,9 +10,9 @@
  *   1. dead hang, arms straight (elbows ~5°), shoulders up but not slumped,
  *   2. scapular set: shoulder blades down & back with straight arms → the body
  *      rises ~3–4 cm before the elbows bend,
- *   3. pull: elbows drive down and back beside the ribs, trunk leans back
- *      ~14° with mild thoracic extension so the chest (not the face) meets the
- *      bar; chin clears the bar, head neutral,
+ *   3. pull: elbows drive down beside the ribs, trunk leans back ~8° with mild
+ *      thoracic extension so the chest (not the face) comes to the bar; chin
+ *      clears the bar, head neutral; wrists extend a little over the bar,
  *   4. slow lowering along the same path back to a full hang.
  * Legs stay quiet: hips and knees keep the same small bend all rep.
  */
@@ -28,7 +28,7 @@ class PullUpStation extends PullUpBar {
   readonly occluder = true
 }
 
-const BAR_H = 2.35 // high enough that the pointed toes clear the floor by ~10 cm in the dead hang
+const BAR_H = 2.37 // high enough that the pointed toes clear the floor by ~10 cm in the dead hang
 const GRIP_HW = 0.29 // 58 cm between the hands ≈ 1.45× the shoulder-joint width
 const bar = new PullUpStation({ height: BAR_H, gripHalfWidth: GRIP_HW })
 const A = bar.anchors({})
@@ -49,10 +49,12 @@ const LEGS = { l: LEG, r: LEG }
 /**
  * Overhand, thumbs wrapped toward the middle. Elbow pole: out & back in the hang,
  * swinging down (and a touch forward, scapular plane) as the elbows drive to the ribs.
+ * The wrists extend ~30° by the top (knuckles over the bar), which lets the chest
+ * come closer to the bar for the same elbow bend.
  */
 const arm = (side: Side, q: number): GripArmSpec => {
   const k = 1 - (1 - q) * (1 - q)
-  return hold(side === 'l' ? A.gripL : A.gripR, side, { thumb: 'in', pole: [mix(1, 0.25, k), mix(-0.2, -1, k), mix(-0.4, 0.22, k)], poleSpace: 'body', wristFlex: (globalThis as any).__WF * q })
+  return hold(side === 'l' ? A.gripL : A.gripR, side, { thumb: 'in', pole: [mix(1, 0.25, k), mix(-0.2, -1, k), mix(-0.4, 0.22, k)], poleSpace: 'body', wristFlex: -30 * q })
 }
 
 interface Trunk {
@@ -105,8 +107,9 @@ const HANG_Z = -0.025 // legs slightly in front → shoulders a touch behind the
 const HANG_Y = solve1d((y) => solvePose(placed(HANG, [0, y, HANG_Z])).angles.lElbow - 5, BAR_H - 0.75, BAR_H - 0.5)
 const S_HANG: V3 = [0, HANG_Y, HANG_Z]
 
-// ── top: shoulders behind the bar; height such that the chin clears the bar top by ~2.5 cm
-const TOP_Z = -0.185
+// ── top: shoulders ~14 cm behind the bar (bar ~10 cm in front of the throat); height such that the chin clears
+//    the top of the bar by 1.5 cm. Elbows end at ~144°, close to the solver's 150° limit.
+const TOP_Z = -0.14
 const CHIN_CLEAR = BAR_H + PullUpBar.BAR_RADIUS + 0.015
 const TOP_Y = solve1d((y) => chinOf(solvePose(placed(TOP, [0, y, TOP_Z])))[1] - CHIN_CLEAR, BAR_H - 0.3, BAR_H + 0.05)
 const S_TOP: V3 = [0, TOP_Y, TOP_Z]
