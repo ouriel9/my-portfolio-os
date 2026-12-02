@@ -10,13 +10,17 @@ import type { SolvedPose } from './pose'
 export interface MannequinProps {
   bodyColor?: string
   accent?: string
+  /** Secondary-muscle colour (default: soft mix of body and accent). */
+  secondaryAccent?: string
   highlight?: MuscleHighlight
+  /** false = never request frames (off-screen viewer). Default true. */
+  active?: boolean
   /** Optional static pose (for previews); animated scenes call `ref.setPose` instead. */
   pose?: SolvedPose
 }
 
 export const Mannequin = forwardRef<MannequinView, MannequinProps>(function Mannequin(
-  { bodyColor = DEFAULT_BODY_COLOR, accent = DEFAULT_ACCENT, highlight, pose },
+  { bodyColor = DEFAULT_BODY_COLOR, accent = DEFAULT_ACCENT, secondaryAccent, highlight, pose, active = true },
   ref,
 ) {
   const view = useMemo(() => new MannequinView({ bodyColor, accent }), [])
@@ -24,9 +28,9 @@ export const Mannequin = forwardRef<MannequinView, MannequinProps>(function Mann
   useImperativeHandle(ref, () => view, [view])
   useEffect(() => () => view.dispose(), [view])
   useEffect(() => {
-    view.setColors(bodyColor, accent)
+    view.setColors(bodyColor, accent, secondaryAccent)
     invalidate()
-  }, [view, bodyColor, accent, invalidate])
+  }, [view, bodyColor, accent, secondaryAccent, invalidate])
   const hKey = highlight ? `${highlight.primary.join(',')}|${highlight.secondary.join(',')}` : ''
   const first = useMemo(() => ({ done: false }), [])
   useEffect(() => {
@@ -41,7 +45,7 @@ export const Mannequin = forwardRef<MannequinView, MannequinProps>(function Mann
     }
   }, [view, pose, invalidate])
   useFrame((_, dt) => {
-    if (view.tick(dt)) invalidate()
+    if (view.tick(dt) && active) invalidate()
   })
   return <primitive object={view.object3d} dispose={null} />
 })

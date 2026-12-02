@@ -39,11 +39,15 @@ export function onToes(x: number, y: number, zTip: number, lift: number): { leg:
 /** Signed angle of a vector in the (y, z) plane, degrees. */
 const yzAngle = (v: V3) => Math.atan2(v[2], v[1]) * RAD
 
+/** How to aim the elbows: a body-space pole, or a world point per side. */
+export type ElbowAim = { pole: V3 } | { targets: { l: V3; r: V3 } }
+
 /**
  * Flat palms at the given wrist centres, fingers along `fingers` (a unit vector
- * in the YZ plane; default +Z), elbows aimed by a body-space pole.
+ * in the YZ plane; default +Z).
  */
-export function flatHands(base: PoseSpec, wrist: { l: V3; r: V3 }, pole: V3, fingers: V3 = [0, 0, 1], refine?: number): { l: GripArmSpec; r: GripArmSpec } {
+export function flatHands(base: PoseSpec, wrist: { l: V3; r: V3 }, aim: ElbowAim, fingers: V3 = [0, 0, 1], refine = 1): { l: GripArmSpec; r: GripArmSpec } {
+  const elbowAim = (side: Side) => ('pole' in aim ? { pole: aim.pole, poleSpace: 'body' as const } : { poleTarget: aim.targets[side] })
   const spec = (side: Side, elbow: V3): GripArmSpec => {
     const w = side === 'l' ? wrist.l : wrist.r
     const D = normalize(rejectFrom(normalize(sub(w, elbow)), X))
@@ -52,12 +56,12 @@ export function flatHands(base: PoseSpec, wrist: { l: V3; r: V3 }, pole: V3, fin
     const T = thumbOnBar(X, side, 'in')
     const N = side === 'l' ? cross(fingers, T) : cross(T, fingers)
     const grip = add(addScaled(w, fingers, GRIP_OFFSET[1]), scale(N, GRIP_OFFSET[2]))
-    return { grip, thumb: T, wristFlex: wf, pole, poleSpace: 'body', hand: 'flat' }
+    return { grip, thumb: T, wristFlex: wf, hand: 'flat', ...elbowAim(side) }
   }
-  // pass 1: free wrists → forearm directions; then refine once with the gripping solve itself
-  let s = solvePose({ ...base, arms: { l: { wrist: wrist.l, pole, poleSpace: 'body' }, r: { wrist: wrist.r, pole, poleSpace: 'body' } } })
+  // pass 1: free wrists → forearm directions; then refine with the gripping solve itself
+  let s = solvePose({ ...base, arms: { l: { wrist: wrist.l, ...elbowAim('l') }, r: { wrist: wrist.r, ...elbowAim('r') } } })
   let arms = { l: spec('l', s.joints.lElbow), r: spec('r', s.joints.rElbow) }
-  for (let i = 0; i < (refine ?? 1); i++) {
+  for (let i = 0; i < refine; i++) {
     s = solvePose({ ...base, arms })
     arms = { l: spec('l', s.joints.lElbow), r: spec('r', s.joints.rElbow) }
   }

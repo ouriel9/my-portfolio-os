@@ -98,7 +98,7 @@ export const pushUp = defineClip({
   frame(t) {
     const p = timing.progress(t) // 0 = top (arms straight), 1 = bottom (chest near the mat)
     const base = board(mix(BETA_TOP, BETA_BOTTOM, p), mix(PROT_TOP, PROT_BOTTOM, p))
-    return { pose: { ...base, arms: flatHands(base, WRISTS, ELBOW_POLE) }, effort: timing.effort(t) }
+    return { pose: { ...base, arms: flatHands(base, WRISTS, { pole: ELBOW_POLE }) }, effort: timing.effort(t) }
   },
 })
 

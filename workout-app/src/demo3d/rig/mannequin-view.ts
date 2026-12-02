@@ -17,6 +17,8 @@ export interface MuscleHighlight {
 export interface MannequinOptions {
   bodyColor?: THREE.ColorRepresentation
   accent?: THREE.ColorRepresentation
+  /** Secondary-muscle colour. Default: 38 % of the way from the body colour to the accent. */
+  secondaryAccent?: THREE.ColorRepresentation
 }
 
 export const DEFAULT_BODY_COLOR = '#d8cec3'
@@ -38,6 +40,7 @@ export class MannequinView {
     uPrim: { value: this.prim },
     uSec: { value: this.sec },
     uAccent: { value: new THREE.Color(DEFAULT_ACCENT) },
+    uSecondary: { value: new THREE.Color(DEFAULT_ACCENT) },
     uBody: { value: new THREE.Color(DEFAULT_BODY_COLOR) },
     uRestShade: { value: new THREE.Color(0.965, 0.952, 0.938) },
     uEffort: { value: 0 },
@@ -81,6 +84,7 @@ void main() {
         .replace(
           'void main() {',
           `uniform vec3 uAccent;
+uniform vec3 uSecondary;
 uniform vec3 uBody;
 uniform vec3 uRestShade;
 uniform float uEffort;
@@ -99,7 +103,7 @@ void main() {`,
   // white vertex colour = skin (takes the body colour); anything else is an absolute colour (shoes)
   vec3 base = diffuseColor.r > 0.99 ? uBody : diffuseColor.rgb;
   vec3 col = mix(base, base * uRestShade, vMus);
-  col = mix(col, mix(uBody, uAccent, 0.38), se * 0.9);
+  col = mix(col, uSecondary, se * 0.9);
   col = mix(col, uAccent, pr * 0.92);
   diffuseColor.rgb = col;
   float glow = pr * (0.03 + 0.2 * uEffort) + se * (0.006 + 0.04 * uEffort);`,
@@ -123,7 +127,7 @@ void main() {`,
     this.mesh.receiveShadow = true
     this.object3d.add(this.mesh)
     this.mesh.bind(this.skeleton, new THREE.Matrix4())
-    this.setColors(opts.bodyColor ?? DEFAULT_BODY_COLOR, opts.accent ?? DEFAULT_ACCENT)
+    this.setColors(opts.bodyColor ?? DEFAULT_BODY_COLOR, opts.accent ?? DEFAULT_ACCENT, opts.secondaryAccent)
   }
 
   /** Pose all bones from a solved pose. */
@@ -143,9 +147,15 @@ void main() {`,
     }
   }
 
-  setColors(body: THREE.ColorRepresentation, accent: THREE.ColorRepresentation) {
+  /**
+   * Body, primary-accent and (optional) secondary-accent colours. Without a
+   * secondary colour, secondary muscles use a softer mix of body and accent.
+   */
+  setColors(body: THREE.ColorRepresentation, accent: THREE.ColorRepresentation, secondary?: THREE.ColorRepresentation) {
     this.uniforms.uBody.value.set(body)
     this.uniforms.uAccent.value.set(accent)
+    if (secondary !== undefined) this.uniforms.uSecondary.value.set(secondary)
+    else this.uniforms.uSecondary.value.copy(this.uniforms.uBody.value).lerp(this.uniforms.uAccent.value, 0.38)
   }
 
   setEffort(e: number) {
