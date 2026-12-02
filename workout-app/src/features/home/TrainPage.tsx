@@ -147,11 +147,10 @@ function NextHero({ snap, program }: { snap: TrainSnapshot; program: Program }) 
           {kcal != null && (
             <>
               {' · '}
-              <span aria-label={t.kcalLabel(kcal)}>
-                <span aria-hidden>
-                  <Interp text={t.aboutKcal} values={{ n: <Num value={kcal} unit={t.kcal} /> }} />
-                </span>
+              <span aria-hidden>
+                <Interp text={t.aboutKcal} values={{ n: <Num value={kcal} unit={t.kcal} /> }} />
               </span>
+              <span className="sr-only">{t.kcalLabel(kcal)}</span>
             </>
           )}
         </p>

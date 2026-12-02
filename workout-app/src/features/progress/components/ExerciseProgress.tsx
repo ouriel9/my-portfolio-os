@@ -14,7 +14,7 @@ import { formatNumber } from '@/core/units'
 import { useBodyweights, useExerciseSets } from '@/app/hooks'
 import { useSettings } from '@/app/settings'
 import { useExercise } from '@/data/library'
-import { fmtDate, fmtNumber, useL, useStrings } from '@/i18n'
+import { fmtDate, fmtNumber, useL, useLocale, useStrings } from '@/i18n'
 import { Button } from '@/ui/Button'
 import { LineChart, type ActivePoint, type LinePoint } from '@/ui/chart'
 import { cn } from '@/ui/cn'
@@ -253,9 +253,11 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string }) {
   )
 }
 
+/** "≈ 118 ק״ג": the ≈ precedes the number in reading order (Num sets the unit's side). */
 function BigValue({ estimate, text, unit }: { estimate: boolean; text: string; unit: string }) {
+  const rtl = useLocale() === 'he'
   return (
-    <bdi dir="ltr" className="inline-flex items-baseline whitespace-nowrap">
+    <bdi dir={rtl ? 'rtl' : 'ltr'} className="inline-flex items-baseline whitespace-nowrap">
       {estimate && <span className="me-1 text-title font-semibold text-ink-2">≈</span>}
       <Num value={text} unit={unit} size="num-lg" condensed className="font-bold text-ink" />
     </bdi>

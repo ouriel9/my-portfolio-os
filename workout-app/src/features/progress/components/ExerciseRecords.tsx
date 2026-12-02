@@ -80,7 +80,7 @@ export function ExerciseRecords({ exerciseId }: { exerciseId: string }) {
       pr: book.e1rm,
       value: (
         <span className="flex flex-col items-end">
-          <bdi dir="ltr" className="whitespace-nowrap">
+          <bdi dir={locale === 'he' ? 'rtl' : 'ltr'} className="whitespace-nowrap">
             <span className="me-0.5 text-ink-2">≈</span>
             <Num value={fmt.value('load', fmt.toUnit('load', book.e1rm.value), { estimate: true })} unit={fmt.unitLabel} className="text-ink" />
           </bdi>

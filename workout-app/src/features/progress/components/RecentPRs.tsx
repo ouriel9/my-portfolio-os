@@ -6,7 +6,7 @@
 import { useState } from 'react'
 import { routes } from '@/app/routes'
 import { useExerciseLookup } from '@/data/library'
-import { fmtDate, fmtRelativeDays, useL, useStrings } from '@/i18n'
+import { fmtDate, fmtRelativeDays, useL, useLocale, useStrings } from '@/i18n'
 import { Button } from '@/ui/Button'
 import { ListGroup, ListRow } from '@/ui/List'
 import { Num } from '@/ui/Num'
@@ -70,13 +70,14 @@ export function RecentPRs({ index }: { index: TrainingIndex }) {
 
 function PRLine({ ev, bodyweight }: { ev: PREvent; bodyweight?: boolean }) {
   const s = useStrings(progressStrings)
+  const locale = useLocale()
   const fmt = useProgressFormat()
   const kind = s.prKind[ev.kind]
   let value
   if (ev.kind === 'e1rm') {
     value = (
       <>
-        <bdi dir="ltr">
+        <bdi dir={locale === 'he' ? 'rtl' : 'ltr'}>
           ≈ <Num value={fmt.value('load', fmt.toUnit('load', ev.value), { estimate: true })} unit={fmt.unitLabel} className="text-ink" />
         </bdi>{' '}
         <span>
