@@ -70,11 +70,8 @@ function legs(rearAnkle: V3, rearFlex: number) {
   }
 }
 
-let BETA_TOP = 0 // set once the top position is known
-const betaAt = (p: number) => BETA_TOP * (1 - p) * (1 - p)
-
 /** Pose with the rear shoe oriented on the pad (ankle angle re-solved from the shin). */
-function legPose(p: number, y: number, z: number, pivotZ: number, beta = betaAt(p)): { pose: PoseSpec; s: SolvedPose } {
+function legPose(p: number, y: number, z: number, pivotZ: number, beta: number): { pose: PoseSpec; s: SolvedPose } {
   const foot = rearFoot(pivotZ, beta)
   const f = solvePose({ ...trunk(p, y, z), legs: legs(foot.ankle, 0) }).frames.rFoot
   const flex = -signedAngle(f.z, foot.toe, f.x) / DEG
@@ -111,7 +108,9 @@ const BOTTOM = (() => {
 const TOP_Z = BOTTOM.z - 0.02
 const TOP_Y = solve1d((y) => legResidual(legPose(0, y, TOP_Z, BOTTOM.pivotZ, 0).s, 'l', FRONT_PLANT, 8), 0.7, 0.95)
 // at the top the rear shin is near horizontal: lift the ankle (roll on the toes) to keep it at ~50° plantar flexion
-BETA_TOP = solve1d((b) => legPose(0, TOP_Y, TOP_Z, BOTTOM.pivotZ, b).s.angles.rAnkle + 50, 0, 40)
+const BETA_TOP = solve1d((b) => legPose(0, TOP_Y, TOP_Z, BOTTOM.pivotZ, b).s.angles.rAnkle + 50, 0, 40)
+/** Rear-foot roll: ankle lifted at the top, laces flat on the pad from mid-descent to the bottom. */
+const betaAt = (p: number) => BETA_TOP * (1 - p) * (1 - p)
 
 /* ── bench: seat end toward the lifter; the pad ends under the laces, the ankle hangs just past it ── */
 const bench = new Bench({ position: [-FOOT_X, 0, BOTTOM.pivotZ + 0.15 - 0.342] })
@@ -139,7 +138,7 @@ export const bulgarianSplitSquat = defineClip({
   ],
   frame(t) {
     const p = timing.progress(t) // 0 = top, 1 = bottom
-    const { pose: lp, s: ls } = legPose(p, mix(TOP_Y, BOTTOM.y, p), mix(TOP_Z, BOTTOM.z, p), BOTTOM.pivotZ)
+    const { pose: lp, s: ls } = legPose(p, mix(TOP_Y, BOTTOM.y, p), mix(TOP_Z, BOTTOM.z, p), BOTTOM.pivotZ, betaAt(p))
     const th = ls.frames.thorax.y
     const lean = Math.atan2(th[2], th[1]) / DEG
     const pose: PoseSpec = { ...lp, arms: { l: hangingArm(lean), r: hangingArm(lean) } }
@@ -154,4 +153,4 @@ export const bulgarianSplitSquat = defineClip({
 })
 
 /** Exposed for tests / docs. */
-export const splitSquatSetup = { BOTTOM, TOP_Y, TOP_Z, get BETA_TOP() { return BETA_TOP } }
+export const splitSquatSetup = { BOTTOM, TOP_Y, TOP_Z, BETA_TOP }
