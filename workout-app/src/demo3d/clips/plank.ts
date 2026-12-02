@@ -34,12 +34,13 @@ function board(beta: number, breath: number): PoseSpec {
   const r = onToes(-FOOT_X, SURF, TOE_Z, LIFT)
   const { up, forward } = boardAxes(beta)
   const ankleMid = scale(add(l.ankle, r.ankle), 0.5)
-  const hip = addScaled(addScaled(ankleMid, up, Math.sqrt(LEG * LEG - 0.01 * 0.01)), [0, 1, 0], 0.002 * breath)
-  const sc = { elevation: -0.15, protraction: PROT + 0.06 * (1 - breath) }
+  const hip = addScaled(ankleMid, up, Math.sqrt(LEG * LEG - 0.01 * 0.01))
+  // the shoulder blades glide forward as the ribcage lifts, so the shoulders (and elbows) stay put
+  const sc = { elevation: -0.15, protraction: PROT + 0.09 * breath }
   return {
     root: { pos: hip, up, forward },
     // ribs down / slight posterior pelvic tilt; the chest lifts a hair on the inhale
-    spine: { flex: 1.5, lumbar: { flex: -0.4 * breath }, thorax: { flex: -0.9 * breath } },
+    spine: { flex: 1.5, lumbar: { flex: -0.3 * breath }, thorax: { flex: -0.8 * breath } },
     neck: { flex: -4 + 0.6 * breath },
     scapula: { l: sc, r: sc },
     legs: { l: l.leg, r: r.leg },

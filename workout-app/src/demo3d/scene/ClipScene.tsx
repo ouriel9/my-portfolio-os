@@ -135,7 +135,7 @@ export function ClipScene({
     fault.current = { failed: false, reported: false }
     if (buildErrors.length) fail(buildErrors[0])
     if (active) invalidate()
-  }, [clip, buildErrors]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [clip, buildErrors])
 
   // keep the loop alive while playing; resume after the tab becomes visible
   useEffect(() => {
