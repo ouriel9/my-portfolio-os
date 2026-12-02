@@ -18,6 +18,7 @@ export const workoutStrings = defineStrings({
     colReps: 'Reps',
     colTime: 'Sec',
     colDone: 'Done',
+    colPerHand: (unit: string) => `${unit}/hand`,
     assist: 'assist',
     perHand: 'per hand',
     setLabel: (n: number) => `Set ${n}`,
@@ -30,6 +31,10 @@ export const workoutStrings = defineStrings({
     timeOf: (ref: string) => `${ref} time in seconds`,
     setTypeOf: (ref: string) => `${ref}, set type`,
     noPrevious: 'No previous',
+    cellEmpty: 'empty',
+    suggested: 'suggested',
+    bwShort: 'BW',
+    bodyweightOnly: 'bodyweight',
 
     addSet: 'Add set',
     addWarmups: 'Add warm-up sets',
@@ -86,6 +91,7 @@ export const workoutStrings = defineStrings({
     supersetHint: 'Alternate exercises, rest after each round',
 
     hintNew: 'First time · find a weight for {range} reps',
+    hintTarget: 'First time · program target {weight}, {range} reps',
     hintNewDuration: 'First time · hold for {range} sec',
     hintWeight: 'All sets reached {top} last time',
     hintReps: 'Same weight, beat last time set by set',
@@ -110,6 +116,7 @@ export const workoutStrings = defineStrings({
     undoneOne: 'One set is not ticked and will be dropped.',
     undoneMany: '{n} sets are not ticked and will be dropped.',
     nothingLogged: "No sets are ticked yet. Finishing now won't save this workout.",
+    endsAtAdjusted: 'Left open: it ends at {time}, {min} min after the last set.',
     discardWorkout: 'Discard workout',
     discardTitle: (name: string) => `Discard workout ${name}?`,
     discardBody: 'Every set logged in this workout will be deleted.',
@@ -128,6 +135,7 @@ export const workoutStrings = defineStrings({
     nextSec: '{sec} sec',
 
     padWeight: 'Weight',
+    padWeightPerHand: 'Weight per hand',
     padAdded: 'Added',
     padAssisted: 'Assisted',
     padReps: 'Reps',
@@ -141,6 +149,7 @@ export const workoutStrings = defineStrings({
 
     stopwatchStart: 'Start stopwatch',
     stopwatchStop: 'Stop stopwatch',
+    stopwatchRunning: 'stopwatch running',
 
     // Summary
     summaryDone: 'Done',
@@ -199,6 +208,7 @@ export const workoutStrings = defineStrings({
     colReps: 'חזרות',
     colTime: 'שנ׳',
     colDone: 'בוצע',
+    colPerHand: (unit: string) => `${unit} ליד`,
     assist: 'סיוע',
     perHand: 'לכל יד',
     setLabel: (n: number) => `סט ${n}`,
@@ -211,6 +221,10 @@ export const workoutStrings = defineStrings({
     timeOf: (ref: string) => `זמן ב${ref}, בשניות`,
     setTypeOf: (ref: string) => `${ref}, סוג סט`,
     noPrevious: 'אין קודם',
+    cellEmpty: 'ריק',
+    suggested: 'הצעה',
+    bwShort: 'מ״ג',
+    bodyweightOnly: 'משקל גוף',
 
     addSet: 'הוספת סט',
     addWarmups: 'הוספת סטי חימום',
@@ -267,6 +281,7 @@ export const workoutStrings = defineStrings({
     supersetHint: 'מחליפים בין התרגילים, מנוחה אחרי כל סבב',
 
     hintNew: 'פעם ראשונה · לבחור משקל ל־{range} חזרות',
+    hintTarget: 'פעם ראשונה · יעד מהתוכנית {weight}, {range} חזרות',
     hintNewDuration: 'פעם ראשונה · להחזיק {range} שניות',
     hintWeight: 'בפעם הקודמת כל הסטים הגיעו ל־{top}',
     hintReps: 'אותו משקל, לשפר כל סט מהפעם הקודמת',
@@ -291,6 +306,7 @@ export const workoutStrings = defineStrings({
     undoneOne: 'סט אחד לא סומן ולא יישמר.',
     undoneMany: '{n} סטים לא סומנו ולא יישמרו.',
     nothingLogged: 'עוד לא סומנו סטים. סיום עכשיו לא ישמור את האימון.',
+    endsAtAdjusted: 'האימון נשאר פתוח: שעת הסיום תירשם {time}, {min} דק׳ אחרי הסט האחרון.',
     discardWorkout: 'מחיקת האימון',
     discardTitle: (name: string) => `מחיקת אימון ${name}?`,
     discardBody: 'כל הסטים שנרשמו באימון הזה יימחקו.',
@@ -309,6 +325,7 @@ export const workoutStrings = defineStrings({
     nextSec: '{sec} שניות',
 
     padWeight: 'משקל',
+    padWeightPerHand: 'משקל ליד',
     padAdded: 'תוספת',
     padAssisted: 'סיוע',
     padReps: 'חזרות',
@@ -322,6 +339,7 @@ export const workoutStrings = defineStrings({
 
     stopwatchStart: 'הפעלת סטופר',
     stopwatchStop: 'עצירת סטופר',
+    stopwatchRunning: 'הסטופר פועל',
 
     summaryDone: 'סיום',
     setsCount: (n: number) => (n === 1 ? 'סט אחד' : '{n} סטים'),

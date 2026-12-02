@@ -4,7 +4,7 @@
  * sound/vibration, keep-awake). Remaining time is derived from `endsAt`.
  *
  *   startRest(120, { label: 'לחיצת חזה', next: 'הבא: סט 3 · 80 ק״ג × 8' })   // after a set is ticked
- *   adjustRest(+15) · skipRest() · pauseRest() · resumeRest()
+ *   adjustRest(+15) · skipRest() · pauseRest() · resumeRest() · updateRestMeta({ next })
  *   const clock = useRestClock()        // { active, paused, remainingSec, fraction, … } ticking once per second
  *   useKeepAwake(sessionInProgress)     // on the workout screen (honours settings.keepScreenOn)
  *   <RestDock />                        // from './RestDock', bottom of the workout screen
@@ -21,6 +21,7 @@ export type { RestMeta }
 export { initRestTimerSync } from './sync'
 export { useRestClock, type RestClock } from './useRestClock'
 export { useKeepAwake } from './useKeepAwake'
+export { useLargeText } from './useLargeText'
 export { useTimerPermissions } from './useTimerPermissions'
 
 /** Start (or restart) a rest of `seconds`. */
@@ -44,6 +45,19 @@ export function pauseRest() {
 
 export function resumeRest() {
   useTimer.getState().resume()
+}
+
+/**
+ * Refresh the running rest's text (dock, scoreboard, Android notification), e.g. when the set
+ * named in `next` is edited during the rest. Ignored when no rest is running.
+ */
+export function updateRestMeta(patch: Partial<RestMeta>) {
+  useTimer.getState().updateMeta(patch)
+}
+
+/** The running rest's meta (re-renders only when it changes, not every second). */
+export function useRestMeta(): RestMeta | null {
+  return useTimer((s) => (isTimerActive(s) ? s.meta : null))
 }
 
 export function isRestActive(): boolean {

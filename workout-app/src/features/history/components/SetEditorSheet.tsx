@@ -1,11 +1,14 @@
 /**
- * Edit one logged set of a past workout: weight and reps on the NumberPad, set type,
- * and (bodyweight exercises) added load vs assistance. The pad's action key saves;
- * deleting offers undo. Weights are entered in the user's unit and stored in kg.
+ * Edit one logged set of a past workout, or log a new one: weight and reps (seconds for
+ * timed exercises such as the plank) on the NumberPad, set type, and (bodyweight
+ * exercises) added load vs assistance. The pad's action key saves; nothing is written
+ * before that, so dismissing the sheet always means cancel. A new set shows the previous
+ * set's numbers as ghosts, and saving with an empty field logs the ghost (one tap logs
+ * "same as shown"). Weights are entered in the user's unit and stored in kg.
  */
 import { useState } from 'react'
 import type { LoadTraits } from '@/core/stats'
-import type { SetKind, WorkoutSet } from '@/core/types'
+import type { LogType, SetKind, WorkoutSet } from '@/core/types'
 import { formatWeight, fromDisplay, parseDecimal, stepFor } from '@/core/units'
 import { useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
@@ -16,32 +19,51 @@ import { NumberPad, NumberPadDisplay } from '@/ui/NumberPad'
 import { SegmentedControl } from '@/ui/SegmentedControl'
 import { Sheet } from '@/ui/Sheet'
 import { useUnitLabel, useUnits } from '@/ui/units'
+import type { PastSetValues } from '../data'
 import { historyStrings } from '../strings'
 
+/** What the sheet edits: a logged set, or a set that does not exist until it is saved. */
+export type SetEditorTarget =
+  | { mode: 'edit'; set: WorkoutSet; number: number }
+  | {
+      mode: 'new'
+      /** Identifies this draft (a new key reloads the fields). */
+      key: string
+      number: number
+      /** The previous set's numbers, shown as ghosts. */
+      ghost: PastSetValues | null
+    }
+
 export interface SetEditorSheetProps {
-  set: WorkoutSet | null
-  /** 1-based number shown in the title. */
-  number: number
+  target: SetEditorTarget | null
   exerciseName: string
+  logType: LogType
   traits: LoadTraits
   incrementKg: number
   open: boolean
   onOpenChange: (open: boolean) => void
-  onSave: (patch: Pick<WorkoutSet, 'weightKg' | 'reps' | 'kind'>) => void
-  onDelete: () => void
+  onSave: (values: PastSetValues) => void
+  /** Edit mode only. */
+  onDelete?: () => void
 }
 
-type Field = 'weight' | 'reps'
+type Field = 'weight' | 'reps' | 'time'
 
-export function SetEditorSheet({ set, number, exerciseName, traits, incrementKg, open, onOpenChange, onSave, onDelete }: SetEditorSheetProps) {
+const weightText = (kg: number | null | undefined, units: 'kg' | 'lb') => (kg == null || kg === 0 ? '' : formatWeight(Math.abs(kg), units))
+
+export function SetEditorSheet({ target, exerciseName, logType, traits, incrementKg, open, onOpenChange, onSave, onDelete }: SetEditorSheetProps) {
   const s = useStrings(historyStrings)
   const c = useStrings(common)
   const units = useUnits()
   const unit = useUnitLabel()
   const bw = !!traits.bodyweight
+  const timed = logType === 'duration'
+  const isNew = target?.mode === 'new'
+  const ghost = target?.mode === 'new' ? target.ghost : null
 
   const [weight, setWeight] = useState('')
   const [reps, setReps] = useState('')
+  const [secs, setSecs] = useState('')
   const [kind, setKind] = useState<SetKind>('normal')
   const [sign, setSign] = useState<1 | -1>(1)
   const [field, setField] = useState<Field>('weight')
@@ -49,17 +71,19 @@ export function SetEditorSheet({ set, number, exerciseName, traits, incrementKg,
   const [loaded, setLoaded] = useState<string | null>(null)
   const [editKey, setEditKey] = useState(0)
 
-  // Load the set's values each time the sheet opens on a (new) set.
-  const key = open && set ? set.id : null
+  // Load the values each time the sheet opens on a (new) target.
+  const key = open && target ? (target.mode === 'edit' ? target.set.id : target.key) : null
   if (key !== loaded) {
     setLoaded(key)
-    if (set) {
-      const kg = set.weightKg
-      setWeight(kg == null ? '' : formatWeight(Math.abs(kg), units))
-      setReps(set.reps == null ? '' : String(set.reps))
-      setKind(set.kind)
+    if (target) {
+      const src = target.mode === 'edit' ? target.set : null
+      const kg = src ? src.weightKg : (ghost?.weightKg ?? null)
+      setWeight(src ? (src.weightKg == null ? '' : formatWeight(Math.abs(src.weightKg), units)) : '')
+      setReps(src?.reps == null ? '' : String(src.reps))
+      setSecs(src?.durationSec == null ? '' : String(src.durationSec))
+      setKind(src?.kind ?? 'normal')
       setSign(kg != null && kg < 0 ? -1 : 1)
-      setField(bw && !kg ? 'reps' : 'weight')
+      setField(timed ? 'time' : bw && !kg ? 'reps' : 'weight')
       setError(null)
       setEditKey((k) => k + 1)
     }
@@ -70,37 +94,53 @@ export function SetEditorSheet({ set, number, exerciseName, traits, incrementKg,
     setEditKey((k) => k + 1)
   }
 
+  const fail = (f: Field, text: string) => {
+    setError({ field: f, text })
+    setField(f)
+    warning()
+  }
+
   const save = () => {
+    // Empty fields of a new set log the ghost shown in them.
+    if (timed) {
+      const t = parseDecimal(secs) ?? (isNew ? (ghost?.durationSec ?? null) : null)
+      if (t == null || t < 1 || !Number.isInteger(t)) return fail('time', s.invalidSeconds)
+      const prev = target?.mode === 'edit' ? target.set : null
+      onSave({ kind, durationSec: t, reps: prev?.reps ?? null, weightKg: prev?.weightKg ?? null })
+      onOpenChange(false)
+      return
+    }
+    const r = parseDecimal(reps) ?? (isNew ? (ghost?.reps ?? null) : null)
+    if (r == null || r < 1 || !Number.isInteger(r)) return fail('reps', s.invalidReps)
     const w = parseDecimal(weight)
-    const r = parseDecimal(reps)
-    if (r == null || r < 1 || !Number.isInteger(r)) {
-      setError({ field: 'reps', text: s.invalidReps })
-      setField('reps')
-      warning()
-      return
-    }
-    if (w != null && w < 0) {
-      setError({ field: 'weight', text: s.invalidWeight })
-      setField('weight')
-      warning()
-      return
-    }
-    const kg = w == null ? (bw ? 0 : null) : Math.round(fromDisplay(w, units) * 1000) / 1000
-    onSave({ weightKg: kg == null ? null : kg === 0 ? 0 : kg * (bw ? sign : 1), reps: r, kind })
+    if (w != null && w < 0) return fail('weight', s.invalidWeight)
+    // Magnitude in kg: typed (display unit → kg), else a new set's ghost (already kg).
+    const abs =
+      w != null ? Math.round(fromDisplay(w, units) * 1000) / 1000 : isNew && ghost?.weightKg != null ? Math.abs(ghost.weightKg) : bw ? 0 : null
+    onSave({
+      weightKg: abs == null ? null : abs === 0 ? 0 : abs * (bw ? sign : 1),
+      reps: r,
+      kind,
+      durationSec: target?.mode === 'edit' ? (target.set.durationSec ?? null) : null,
+    })
     onOpenChange(false)
   }
 
-  const step = field === 'weight' ? stepFor(units, incrementKg) : 1
+  const step = field === 'weight' ? stepFor(units, incrementKg) : field === 'time' ? 5 : 1
+  const value = field === 'weight' ? weight : field === 'reps' ? reps : secs
+  const number = target?.number ?? 1
 
   return (
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
-      title={s.editSet(number, exerciseName)}
+      title={isNew ? s.newSet(number, exerciseName) : s.editSet(number, exerciseName)}
       footer={
-        <Button variant="destructive" block icon={<TrashIcon />} onClick={onDelete}>
-          {s.deleteSet}
-        </Button>
+        !isNew && onDelete ? (
+          <Button variant="destructive" block icon={<TrashIcon />} onClick={onDelete}>
+            {s.deleteSet}
+          </Button>
+        ) : undefined
       }
     >
       <SegmentedControl
@@ -109,7 +149,7 @@ export function SetEditorSheet({ set, number, exerciseName, traits, incrementKg,
         onValueChange={setKind}
         options={(['normal', 'warmup', 'drop', 'failure'] as const).map((k) => ({ value: k, label: s.kinds[k] }))}
       />
-      {bw && (
+      {bw && !timed && (
         <SegmentedControl
           className="mt-2"
           label={s.loadDirection}
@@ -121,45 +161,63 @@ export function SetEditorSheet({ set, number, exerciseName, traits, incrementKg,
           ]}
         />
       )}
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        <div className="flex min-w-0 flex-col gap-1">
-          <span className="text-caption text-ink-2">
-            {bw ? (sign === 1 ? s.added : s.assisted) : s.weight}
-            {traits.perHand ? ` · ${s.perHand}` : ''}
-          </span>
+      {timed ? (
+        <div className="mt-3 flex min-w-0 flex-col gap-1">
+          <span className="text-caption text-ink-2">{s.holdTime}</span>
           <NumberPadDisplay
-            value={weight}
-            placeholder={bw ? '0' : undefined}
-            unit={unit}
-            label={s.weight}
-            active={field === 'weight'}
-            invalid={error?.field === 'weight'}
-            error={error?.field === 'weight' ? error.text : undefined}
-            onClick={() => focus('weight')}
+            value={secs}
+            placeholder={ghost?.durationSec != null ? String(ghost.durationSec) : undefined}
+            unit={c.sec}
+            label={s.holdTime}
+            active
+            invalid={error?.field === 'time'}
+            error={error?.field === 'time' ? error.text : undefined}
+            onClick={() => focus('time')}
           />
         </div>
-        <div className="flex min-w-0 flex-col gap-1">
-          <span className="text-caption text-ink-2">{s.reps}</span>
-          <NumberPadDisplay
-            value={reps}
-            label={s.reps}
-            active={field === 'reps'}
-            invalid={error?.field === 'reps'}
-            error={error?.field === 'reps' ? error.text : undefined}
-            onClick={() => focus('reps')}
-          />
+      ) : (
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <div className="flex min-w-0 flex-col gap-1">
+            <span className="text-caption text-ink-2">
+              {bw ? (sign === 1 ? s.added : s.assisted) : s.weight}
+              {traits.perHand ? ` · ${s.perHand}` : ''}
+            </span>
+            <NumberPadDisplay
+              value={weight}
+              placeholder={ghost ? weightText(ghost.weightKg, units) || (bw ? '0' : undefined) : bw ? '0' : undefined}
+              unit={unit}
+              label={s.weight}
+              active={field === 'weight'}
+              invalid={error?.field === 'weight'}
+              error={error?.field === 'weight' ? error.text : undefined}
+              onClick={() => focus('weight')}
+            />
+          </div>
+          <div className="flex min-w-0 flex-col gap-1">
+            <span className="text-caption text-ink-2">{s.reps}</span>
+            <NumberPadDisplay
+              value={reps}
+              placeholder={ghost?.reps != null ? String(ghost.reps) : undefined}
+              label={s.reps}
+              active={field === 'reps'}
+              invalid={error?.field === 'reps'}
+              error={error?.field === 'reps' ? error.text : undefined}
+              onClick={() => focus('reps')}
+            />
+          </div>
         </div>
-      </div>
+      )}
       <NumberPad
         className="mt-3"
-        value={field === 'weight' ? weight : reps}
+        value={value}
         onValueChange={(v) => {
           setError(null)
           if (field === 'weight') setWeight(v)
-          else setReps(v)
+          else if (field === 'reps') setReps(v)
+          else setSecs(v)
         }}
         allowDecimal={field === 'weight'}
-        maxIntegerDigits={field === 'weight' ? 4 : 3}
+        maxIntegerDigits={field === 'weight' ? 4 : field === 'time' ? 4 : 3}
         step={step}
         editKey={`${field}-${editKey}`}
         onDone={save}

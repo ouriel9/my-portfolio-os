@@ -16,7 +16,7 @@ export const exStrings = defineStrings({
     removeFilter: (name: string) => `Remove filter: ${name}`,
     showResults: (n: number) => (n === 1 ? 'Show 1 exercise' : `Show ${n} exercises`),
     inProgram: 'In my program',
-    allExercises: 'All exercises',
+    allExercises: 'More exercises',
     myExercises: 'My exercises',
     results: (n: number) => (n === 1 ? '1 exercise' : `${n} exercises`),
     noResultsTitle: 'No exercises match',
@@ -50,6 +50,8 @@ export const exStrings = defineStrings({
     musclesLabel: 'Muscles worked',
     demoPreparing: 'Movement demo in preparation',
     demoPreparingBody: 'Worked muscles shown on a neutral stance.',
+    noCustomDemo: 'No movement demo',
+    noCustomDemoBody: 'Pick a similar movement from the library to show its demo here.',
     viewerError: 'The 3D demo could not load. The text below covers the technique.',
     retry3d: 'Load demo again',
     loading3d: 'Loading 3D demo',
@@ -115,12 +117,17 @@ export const exStrings = defineStrings({
     createSave: 'Create exercise',
     deleteExercise: 'Delete exercise',
     deleteTitle: (name: string) => `Delete ${name}?`,
-    deleteBodyUnused: 'It will be removed from the library and from your programs’ pickers.',
+    deleteBodyUnused: 'It leaves the library and the exercise picker.',
+    deleteBodyInProgram: 'It leaves the library and the exercise picker. Programs that include it keep it.',
     deleteBodyUsed: (n: number) =>
       n === 1
-        ? 'Its 1 logged set stays in your history, but without the exercise name.'
-        : `Its ${n} logged sets stay in your history, but without the exercise name.`,
+        ? 'It leaves the library and the exercise picker. Its 1 logged set stays in your history, under this name.'
+        : `It leaves the library and the exercise picker. Its ${n} logged sets stay in your history, under this name.`,
     deleted: (name: string) => `${name} deleted`,
+    deleteFailed: 'The exercise was not deleted. Try again.',
+    archivedNote: 'Deleted from the library. Its history and records stay.',
+    restoreExercise: 'Restore exercise',
+    restored: (name: string) => `${name} restored`,
     saveFailed: 'The exercise was not saved. Try again.',
 
     // picker
@@ -142,7 +149,7 @@ export const exStrings = defineStrings({
     removeFilter: (name: string) => `הסרת הסינון: ${name}`,
     showResults: (n: number) => (n === 1 ? 'הצגת תרגיל אחד' : `הצגת ${n} תרגילים`),
     inProgram: 'בתוכנית שלי',
-    allExercises: 'כל התרגילים',
+    allExercises: 'תרגילים נוספים',
     myExercises: 'התרגילים שלי',
     results: (n: number) => (n === 1 ? 'תרגיל אחד' : `${n} תרגילים`),
     noResultsTitle: 'לא נמצאו תרגילים',
@@ -175,6 +182,8 @@ export const exStrings = defineStrings({
     musclesLabel: 'שרירים עובדים',
     demoPreparing: 'הדגמת התנועה בהכנה',
     demoPreparingBody: 'השרירים העובדים מוצגים בעמידה ניטרלית.',
+    noCustomDemo: 'אין הדגמת תנועה',
+    noCustomDemoBody: 'אפשר לבחור תנועה דומה מהספרייה כדי להציג כאן את ההדגמה שלה.',
     viewerError: 'ההדגמה בתלת־ממד לא נטענה. ההנחיות למטה מכסות את הטכניקה.',
     retry3d: 'טעינת ההדגמה מחדש',
     loading3d: 'טעינת ההדגמה בתלת־ממד',
@@ -238,12 +247,17 @@ export const exStrings = defineStrings({
     createSave: 'יצירת התרגיל',
     deleteExercise: 'מחיקת התרגיל',
     deleteTitle: (name: string) => `מחיקת ${name}?`,
-    deleteBodyUnused: 'התרגיל יוסר מהספרייה ומרשימות הבחירה.',
+    deleteBodyUnused: 'התרגיל יוסר מהספרייה ומרשימת הבחירה.',
+    deleteBodyInProgram: 'התרגיל יוסר מהספרייה ומרשימת הבחירה. תוכניות שכוללות אותו ימשיכו לכלול אותו.',
     deleteBodyUsed: (n: number) =>
       n === 1
-        ? 'הסט שנרשם יישאר בהיסטוריה, אבל בלי שם התרגיל.'
-        : `${n} הסטים שנרשמו יישארו בהיסטוריה, אבל בלי שם התרגיל.`,
+        ? 'התרגיל יוסר מהספרייה ומרשימת הבחירה. הסט שנרשם יישאר בהיסטוריה, עם שם התרגיל.'
+        : `התרגיל יוסר מהספרייה ומרשימת הבחירה. ${n} הסטים שנרשמו יישארו בהיסטוריה, עם שם התרגיל.`,
     deleted: (name: string) => `${name} נמחק`,
+    deleteFailed: 'התרגיל לא נמחק. אפשר לנסות שוב.',
+    archivedNote: 'התרגיל נמחק מהספרייה. ההיסטוריה והשיאים שלו נשמרים.',
+    restoreExercise: 'שחזור התרגיל',
+    restored: (name: string) => `${name} שוחזר`,
     saveFailed: 'התרגיל לא נשמר. אפשר לנסות שוב.',
 
     pickerTitle: 'הוספת תרגיל',

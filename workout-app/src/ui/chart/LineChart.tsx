@@ -21,12 +21,15 @@
  *  - Scrubbing: touch-action pan-y + pointer capture, nearest point by binary search,
  *    haptic select() per step, ←/→/Home/End/Escape on the keyboard, an aria-live readout,
  *    and a visually hidden data table.
- *  - 1–2 points: no curve, an honest "log one more session" note.
+ *  - Straight segments between sessions (D6: no smoothed curves) — each point is one
+ *    logged session, nothing is implied between them.
+ *  - 1–2 points: an honest "log one more session" note (a caller can replace it with a
+ *    more specific one through `note`).
  *  - Draws in once on first mount (pathLength), skipped under reduced motion.
  *  - More than `maxPoints` (200) points: LTTB downsampling that never drops PR points.
  */
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
-import { curveLinear, curveMonotoneX, line } from 'd3-shape'
+import { curveLinear, line } from 'd3-shape'
 import { fmtDate, useLocale, useStrings } from '@/i18n'
 import { select } from '@/native/haptics'
 import { cn } from '../cn'
@@ -75,6 +78,8 @@ export interface LineChartProps<D = unknown> {
   maxPoints?: number
   /** Shown instead of the plot content when there are no points. */
   emptyText?: ReactNode
+  /** Replaces the chart's own honesty note (1–2 points / axis not at 0); null hides it. */
+  note?: ReactNode
   /** Extra footnote, shown after the chart's own honesty note. */
   footnote?: ReactNode
   /** Colour of the ring around points: the surface the chart sits on. */
@@ -99,6 +104,7 @@ export function LineChart<D = unknown>({
   weekStartsOn = 0,
   maxPoints = 200,
   emptyText,
+  note: noteOverride,
   footnote,
   surface = 'var(--color-bg)',
   className,
@@ -145,7 +151,7 @@ export function LineChart<D = unknown>({
     return line<LinePoint<D>>()
       .x((p) => xsc(p.x))
       .y((p) => ysc(p.y))
-      .curve(n >= 3 ? curveMonotoneX : curveLinear)(plotted)
+      .curve(curveLinear)(plotted)
   }, [plotted, n, width, x0, x1, d0, d1, plotLeft, plotRight, plotBottom, plotTop])
 
   // Draw-in once, on the first mount that has a line.
@@ -221,7 +227,8 @@ export function LineChart<D = unknown>({
       }`
     : ''
 
-  const note = n === 1 ? s.onePoint : n === 2 ? s.twoPoints : n > 2 && !dom.includesZero ? s.axisFrom(formatTick(dom.domain[0])) : null
+  const axisNote = n > 2 && !dom.includesZero ? s.axisFrom(formatTick(dom.domain[0])) : null
+  const note = noteOverride !== undefined ? noteOverride : n === 1 ? s.onePoint : n === 2 ? s.twoPoints : axisNote
   const tablePoints = points.length <= 400 ? points : plotted
 
   const crisp = (v: number) => Math.round(v) + 0.5

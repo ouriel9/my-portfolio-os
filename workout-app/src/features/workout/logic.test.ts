@@ -65,7 +65,7 @@ describe('matchPrevious', () => {
 })
 
 describe('resolveGhosts', () => {
-  const base = { logType: 'weight_reps' as const, repMin: 6, incrementKg: 2.5 }
+  const base = { logType: 'weight_reps' as const, repMin: 6, incrementKg: 2.5, units: 'kg' as const }
 
   it('uses the suggestion per-set targets, else last time', () => {
     const prev = last([[80, 8], [80, 8], [80, 7], [80, 6]])
@@ -106,6 +106,45 @@ describe('resolveGhosts', () => {
     const today = [set({ index: 0 })]
     const g = resolveGhosts({ ...base, sets: today, previous: new Map(), suggestion: { kind: 'new', weightKg: null, reps: 6 } })
     expect(g.get(today[0].id)).toEqual({ weightKg: null, reps: 6, durationSec: null })
+  })
+
+  it('without history the program target is the working-weight ghost; history wins once there is some', () => {
+    const today = [set({ index: 0 }), set({ index: 1 })]
+    const fresh = resolveGhosts({
+      ...base,
+      sets: today,
+      previous: new Map(),
+      suggestion: { kind: 'new', weightKg: null, reps: 6 },
+      targetKg: 60,
+    })
+    expect(today.map((s) => fresh.get(s.id))).toEqual([
+      { weightKg: 60, reps: 6, durationSec: null },
+      { weightKg: 60, reps: 6, durationSec: null },
+    ])
+    // A weight typed today still leads over the target.
+    const typed = [set({ index: 0, weightKg: 55 }), set({ index: 1 })]
+    const g = resolveGhosts({ ...base, sets: typed, previous: new Map(), suggestion: null, targetKg: 60 })
+    expect(g.get(typed[1].id)?.weightKg).toBe(55)
+    // With history, the suggestion / last time lead and the target is ignored.
+    const prev = last([[70, 10], [70, 10]])
+    const suggestion: Suggestion = { kind: 'reps', weightKg: 70, reps: 11, perSet: [11, 11] }
+    const h = resolveGhosts({ ...base, sets: today, previous: matchPrevious(today, prev), suggestion, targetKg: 60 })
+    expect(h.get(today[0].id)?.weightKg).toBe(70)
+    const noSugg = resolveGhosts({ ...base, sets: today, previous: matchPrevious(today, prev), suggestion: null, targetKg: 60 })
+    expect(noSugg.get(today[0].id)?.weightKg).toBe(70)
+  })
+
+  it('a bodyweight target is added load', () => {
+    const today = [set({ index: 0 })]
+    const g = resolveGhosts({ ...base, logType: 'bodyweight_reps', sets: today, previous: new Map(), suggestion: null, targetKg: 5 })
+    expect(g.get(today[0].id)?.weightKg).toBe(5)
+  })
+
+  it('drop sets snap to the lb grid for lb users', () => {
+    // 100 kg ≈ 220.5 lb → 80 % ≈ 176.4 lb → floor to 5 lb = 175 lb.
+    const today = [set({ index: 0, weightKg: 100, reps: 8 }), set({ index: 1, kind: 'drop' })]
+    const g = resolveGhosts({ ...base, units: 'lb', sets: today, previous: new Map(), suggestion: null })
+    expect((g.get(today[1].id)!.weightKg! / 0.45359237).toFixed(3)).toBe('175.000')
   })
 
   it('drop sets default to ~80 % of the set above, rounded down to the increment', () => {
@@ -187,29 +226,29 @@ describe('afterTick', () => {
 
 describe('nextSetText', () => {
   const v = (weightKg: number | null, reps: number | null, durationSec: number | null = null) => ({ weightKg, reps, durationSec })
-  it('formats weight × reps in both languages', () => {
+  it('formats weight × reps in both languages (the load never wraps: no-break spaces)', () => {
     expect(nextSetText({ locale: 'en', units: 'kg', kind: 'normal', number: 3, logType: 'weight_reps', values: v(80, 8) })).toBe(
-      'Set 3 · 80 kg × 8',
+      'Set 3 · 80\u00A0kg\u00A0×\u00A08',
     )
     expect(nextSetText({ locale: 'he', units: 'kg', kind: 'normal', number: 3, logType: 'weight_reps', values: v(82.5, 6) })).toBe(
-      'סט 3 · \u2067\u206682.5\u2069 ק״ג × 6\u2069',
+      'סט 3 · \u2067\u206682.5\u2069\u00A0ק״ג\u00A0×\u00A06\u2069',
     )
   })
   it('handles lb, warm-ups, bodyweight and duration', () => {
     expect(nextSetText({ locale: 'en', units: 'lb', kind: 'normal', number: 1, logType: 'weight_reps', values: v(100, 5) })).toBe(
-      'Set 1 · 220.5 lb × 5',
+      'Set 1 · 220.5\u00A0lb\u00A0×\u00A05',
     )
     expect(nextSetText({ locale: 'en', units: 'kg', kind: 'warmup', number: 1, logType: 'weight_reps', values: v(20, 10) })).toBe(
-      'Warm-up · 20 kg × 10',
+      'Warm-up · 20\u00A0kg\u00A0×\u00A010',
     )
     expect(nextSetText({ locale: 'en', units: 'kg', kind: 'normal', number: 2, logType: 'bodyweight_reps', values: v(0, 8) })).toBe(
-      'Set 2 · 8 reps',
+      'Set 2 · 8\u00A0reps',
     )
     expect(nextSetText({ locale: 'en', units: 'kg', kind: 'normal', number: 2, logType: 'bodyweight_reps', values: v(-15, 8) })).toBe(
-      'Set 2 · −15 kg × 8',
+      'Set 2 · −15\u00A0kg\u00A0×\u00A08',
     )
     expect(nextSetText({ locale: 'en', units: 'kg', kind: 'normal', number: 1, logType: 'duration', values: v(null, null, 45) })).toBe(
-      'Set 1 · 45 sec',
+      'Set 1 · 45\u00A0sec',
     )
   })
 })

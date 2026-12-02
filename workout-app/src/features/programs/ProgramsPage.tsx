@@ -5,12 +5,11 @@
  */
 import { useMemo, useState } from 'react'
 import { Link, useLocation } from 'wouter'
-import { deleteProgram, duplicateProgram } from '@/core/repo'
 import type { Program } from '@/core/types'
 import { usePrograms } from '@/app/hooks'
 import { routes } from '@/app/routes'
 import { useSettings } from '@/app/settings'
-import { useStrings } from '@/i18n'
+import { useLocale, useStrings } from '@/i18n'
 import {
   Button,
   ConfirmDialog,
@@ -24,10 +23,12 @@ import {
   SkeletonGroup,
   SkeletonRow,
   toast,
+  toastUndo,
 } from '@/ui'
 import { CheckCircleIcon, CopyIcon, DotsThreeIcon, PencilSimpleIcon, PlusIcon, TrashIcon } from '@/ui/icons'
 import { cn } from '@/ui/cn'
-import { setActiveProgram } from './data'
+import { archiveProgram, duplicateProgramAsShown, restoreProgram, setActiveProgram } from './data'
+import { localizeProgram } from './localize'
 import { Interp } from './components/Interp'
 import { NewProgramSheet } from './components/NewProgramSheet'
 import { splitLabel } from './model'
@@ -36,6 +37,7 @@ import { programStrings } from './strings'
 export default function ProgramsPage() {
   const t = useStrings(programStrings)
   const programs = usePrograms()
+  const locale = useLocale()
   const { activeProgramId } = useSettings()
   const [, navigate] = useLocation()
   const [newOpen, setNewOpen] = useState(false)
@@ -44,13 +46,14 @@ export default function ProgramsPage() {
   const [confirmOpen, setConfirmOpen] = useState(false)
 
   // Active first, then oldest first (stable while editing; updatedAt would reshuffle the list).
+  // Template names show in the current language (localize.ts).
   const sorted = useMemo(
     () =>
       programs &&
-      [...programs].sort(
-        (a, b) => Number(b.id === activeProgramId) - Number(a.id === activeProgramId) || a.createdAt - b.createdAt,
-      ),
-    [programs, activeProgramId],
+      programs
+        .map((p) => localizeProgram(p, locale))
+        .sort((a, b) => Number(b.id === activeProgramId) - Number(a.id === activeProgramId) || a.createdAt - b.createdAt),
+    [programs, activeProgramId, locale],
   )
 
   const openMenu = (p: Program) => {
@@ -60,13 +63,13 @@ export default function ProgramsPage() {
 
   const onDuplicate = async (p: Program) => {
     setMenuOpen(false)
-    const copy = await duplicateProgram(p.id, t.copySuffix)
+    const copy = await duplicateProgramAsShown(p, t.copySuffix)
     if (copy) toast(t.duplicated)
   }
 
   const onDelete = async (p: Program) => {
-    await deleteProgram(p.id)
-    toast(t.deleted(p.name))
+    const done = await archiveProgram(p.id)
+    if (done) toastUndo(t.deleted(p.name), () => void restoreProgram(p.id, done.wasActive))
   }
 
   return (
@@ -79,11 +82,15 @@ export default function ProgramsPage() {
           <SkeletonRow leading={false} />
         </SkeletonGroup>
       ) : sorted.length === 0 ? (
-        <EmptyState
-          title={t.emptyTitle}
-          description={t.emptyBody}
-          action={{ label: t.newProgram, onClick: () => setNewOpen(true), icon: <PlusIcon weight="bold" /> }}
-        />
+        <>
+          <EmptyState fill title={t.emptyTitle} description={t.emptyBody} />
+          {/* The one primary action sits in the thumb zone, under the centred message. */}
+          <div className="mt-auto px-4 pb-4 pt-6">
+            <Button size="lg" block icon={<PlusIcon weight="bold" />} onClick={() => setNewOpen(true)}>
+              {t.newProgram}
+            </Button>
+          </div>
+        </>
       ) : (
         <>
           <ul role="list" className="flex flex-col border-y border-line">

@@ -18,6 +18,10 @@ export interface RestMeta {
   next?: string
   sessionId?: string
   sessionExerciseId?: string
+  /** The set the "next" line describes; the workout screen re-derives `next` when that set is edited. */
+  nextSetId?: string
+  /** Session exercise of the set that started this rest (decides whether `next` names the exercise). */
+  fromSessionExerciseId?: string
 }
 
 export interface TimerState {
@@ -38,6 +42,8 @@ export interface TimerState {
   skip: () => void
   pause: () => void
   resume: () => void
+  /** Patch the running (or paused) rest's meta, e.g. a fresh "next" line. No-op when idle. */
+  updateMeta: (patch: Partial<RestMeta>) => void
   /**
    * Called by the ticker / native layer when the end time has passed. `at` = when the rest
    * really ended (defaults to now); a late finish passes `endsAt` so the in-app cue doesn't replay.
@@ -85,6 +91,14 @@ export const useTimer = create<TimerState>()(
         const { pausedLeftSec } = get()
         if (pausedLeftSec == null) return
         set({ endsAt: Date.now() + pausedLeftSec * 1000, pausedLeftSec: null })
+      },
+      updateMeta: (patch) => {
+        const { meta, endsAt, pausedLeftSec } = get()
+        if (!meta || (endsAt == null && pausedLeftSec == null)) return
+        const next = { ...meta, ...patch }
+        const keys = Object.keys(next) as (keyof RestMeta)[]
+        if (keys.every((k) => next[k] === meta[k])) return
+        set({ meta: next })
       },
       markFinished: (at) => set({ endsAt: null, pausedLeftSec: null, finishedAt: at ?? Date.now() }),
     }),

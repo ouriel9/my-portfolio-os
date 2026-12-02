@@ -60,6 +60,9 @@ SegmentedControl<V>({ value, onValueChange, options: {value, label, icon?, ariaL
 Switch({ checked, onCheckedChange, label?, disabled?, id? })
 Stepper({ value: number, onValueChange, label, step? = 1, min? = 0, max?, unit?, format?, size?: 'lg'|'md',
           onValueClick?, disabled? })
+TextField({ label, value, onValueChange?, onChange?, hint?, error?, hideLabel?, size?: 'lg'|'md', ...input })   // 56/44 min
+TextArea({ label, value, onValueChange?, onChange?, hint?, error?, hideLabel?, rows? = 3, ...textarea })
+fieldClass                                             // look of a text control, for custom inputs
 NumberPad({ value: string, onValueChange, allowDecimal? = true, maxDecimals? = 2, maxIntegerDigits? = 4, step?,
             min? = 0, max?, onNext?, onDone?, nextLabel?, doneLabel?, decimalKey?: '.'|',', editKey?,
             captureKeyboard?, disabled? })

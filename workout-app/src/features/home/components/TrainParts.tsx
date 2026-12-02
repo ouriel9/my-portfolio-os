@@ -12,6 +12,7 @@ import { select } from '@/native/haptics'
 import { DayTag, dayTone, Duration, Num, Sheet, Weight } from '@/ui'
 import { cn } from '@/ui/cn'
 import { CheckIcon } from '@/ui/icons'
+import { BidiText } from '@/features/exercises/components/BidiText'
 import { Interp } from '@/features/programs/components/Interp'
 import { plateLabel } from '@/features/programs/model'
 import { programStrings } from '@/features/programs/strings'
@@ -135,8 +136,11 @@ export function ExercisePreview({
         const ex = lookup(s.exerciseId)
         return (
           <>
-            <div className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-body text-ink">{text(ex.name)}</span>
+            <div className={NAME_COLUMN}>
+              {/* Wraps before it cuts: the end of a name often tells similar cable exercises apart. */}
+              <span className="line-clamp-3 text-pretty text-body text-ink [overflow-wrap:anywhere]">
+                <BidiText text={text(ex.name)} />
+              </span>
               <span className="text-caption text-ink-2">
                 <Scheme slot={s} duration={ex.logType === 'duration'} />
               </span>
@@ -148,6 +152,12 @@ export function ExercisePreview({
     />
   )
 }
+
+/**
+ * Name column of a preview row: it keeps at least 10rem (rem grows with the text size),
+ * so at large text the trailing value wraps under the name instead of squeezing it.
+ */
+const NAME_COLUMN = 'flex min-w-[min(10rem,100%)] flex-1 basis-0 flex-col'
 
 /** Hairline rows showing the first 5 items, with an inline "+N more" / "Show fewer" toggle. */
 function CollapsibleList<T extends { id: string }>({ items, render }: { items: T[]; render: (item: T) => ReactNode }) {
@@ -163,7 +173,7 @@ function CollapsibleList<T extends { id: string }>({ items, render }: { items: T
         {shown.map((it) => (
           <li
             key={it.id}
-            className="relative flex min-h-14 items-center gap-3 px-4 py-2 after:absolute after:bottom-0 after:end-0 after:start-4 after:h-px after:bg-line after:content-[''] last:after:hidden"
+            className="relative flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 after:absolute after:bottom-0 after:end-0 after:start-4 after:h-px after:bg-line after:content-[''] last:after:hidden"
           >
             {render(it)}
           </li>
@@ -192,16 +202,24 @@ function Scheme({ slot, duration }: { slot: Pick<ProgramExercise, 'sets' | 'repM
 function LastValue({ ex, last }: { ex: ExerciseDef; last: LastLoad | undefined }) {
   const c = useStrings(common)
   if (!last) return null
-  const cls = 'shrink-0 text-label text-ink'
+  const cls = 'ms-auto shrink-0 text-label text-ink'
   if (ex.logType === 'duration') {
     if (last.durationSec == null) return null
     return <Duration seconds={last.durationSec} format="seconds" className={cls} />
   }
   if (last.load == null) return null
   if (ex.logType === 'bodyweight_reps') {
-    if (last.load === 0) return <span className="shrink-0 text-caption text-ink-2">{c.bodyweight}</span>
+    if (last.load === 0) return <span className="ms-auto shrink-0 text-caption text-ink-2">{c.bodyweight}</span>
     return <Weight kg={last.load} sign className={cls} />
   }
+  if (ex.perHand)
+    return (
+      // Dumbbells are logged per hand (as in the workout logger), so say so next to the number.
+      <span className="ms-auto flex shrink-0 flex-col items-end text-end">
+        <Weight kg={last.load} className="text-label text-ink" />
+        <span className="text-caption text-ink-2">{c.perHand}</span>
+      </span>
+    )
   return <Weight kg={last.load} className={cls} />
 }
 
@@ -220,8 +238,17 @@ export function SessionExerciseList({
         const complete = it.total > 0 && it.done >= it.total
         return (
           <>
-            <span className={cn('min-w-0 flex-1 truncate text-body', complete ? 'text-ink-2' : 'text-ink')}>{it.name}</span>
-            <span className="flex shrink-0 items-center gap-1.5 text-label text-ink-2">
+            <span className={NAME_COLUMN}>
+              <span
+                className={cn(
+                  'line-clamp-3 text-pretty text-body [overflow-wrap:anywhere]',
+                  complete ? 'text-ink-2' : 'text-ink',
+                )}
+              >
+                <BidiText text={it.name} />
+              </span>
+            </span>
+            <span className="ms-auto flex shrink-0 items-center gap-1.5 text-label text-ink-2">
               {complete && <CheckIcon size={18} weight="bold" className="text-ink" aria-label={t.done} />}
               <Num value={`${it.done}/${it.total}`} />
             </span>
@@ -252,7 +279,8 @@ export function WeekStrip({ days, program }: { days: WeekDay[]; program: Program
     colorIndex >= 0 && program ? p.workout(program.workouts[colorIndex].name) : title ? p.workout(title) : ''
 
   return (
-    <ol role="list" className="grid grid-cols-7 gap-1">
+    // No gaps: each full-width day cell is the tap target (47 px at 360), the today pill's inset separates them.
+    <ol role="list" className="-mx-2 grid grid-cols-7">
       {days.map((d) => {
         const weekday = fmtDate(d.start, locale, { weekday: 'narrow' })
         const long = fmtDate(d.start, locale, { weekday: 'long', day: 'numeric', month: 'short' })

@@ -7,7 +7,7 @@
  */
 import { prsForSet, isWorkingSet, setE1RM, setVolume, type LoadTraits, type PRKind } from '@/core/stats'
 import type { Suggestion } from '@/core/progression'
-import { formatWeight } from '@/core/units'
+import { formatWeight, snapLoadKg } from '@/core/units'
 import type { Locale, LogType, SessionExercise, SetKind, Units, WorkoutSet } from '@/core/types'
 import { common } from '@/i18n/common'
 import { workoutStrings } from './strings'
@@ -57,15 +57,14 @@ export function effective(set: Pick<WorkoutSet, 'weightKg' | 'reps' | 'durationS
   }
 }
 
-const floorStep = (v: number, step: number) => (step > 0 ? Number((Math.floor(v / step + 1e-9) * step).toFixed(3)) : v)
-
 /**
  * Ghost (placeholder) values for every set of one session exercise.
  * Working sets: today's weight (an earlier set's typed weight, else the
- * suggestion, else last time) × the suggestion's per-set rep target (else last
- * time's reps). Warm-ups: last time's warm-up. Drop sets: last time's drop set,
- * else ~80 % of the set above. Duration sets: last time's seconds, else the
- * bottom of the target range.
+ * suggestion, else last time, else the program slot's target weight — the
+ * target only leads when there is no history) × the suggestion's per-set rep
+ * target (else last time's reps). Warm-ups: last time's warm-up. Drop sets:
+ * last time's drop set, else ~80 % of the set above (on the user's unit grid).
+ * Duration sets: last time's seconds, else the bottom of the target range.
  */
 export function resolveGhosts(args: {
   sets: WorkoutSet[]
@@ -74,8 +73,12 @@ export function resolveGhosts(args: {
   logType: LogType
   repMin: number
   incrementKg: number
+  units: Units
+  /** Program slot target (kg; added load for bodyweight). Used only without history. */
+  targetKg?: number | null
 }): Map<string, Values> {
-  const { previous, suggestion, logType, repMin, incrementKg } = args
+  const { previous, suggestion, logType, repMin, incrementKg, units } = args
+  const target = args.targetKg ?? null
   const sets = [...args.sets].sort(byIndex)
   const out = new Map<string, Values>()
   const bw = logType === 'bodyweight_reps'
@@ -97,14 +100,15 @@ export function resolveGhosts(args: {
     } else if (isWarm(s)) {
       g = { weightKg: prev?.weightKg ?? null, reps: prev?.reps ?? null, durationSec: null }
     } else if (s.kind === 'drop') {
-      const fromAbove = above.weightKg != null && above.weightKg > 0 ? floorStep(above.weightKg * 0.8, incrementKg) : null
+      const fromAbove =
+        above.weightKg != null && above.weightKg > 0 ? snapLoadKg(above.weightKg * 0.8, units, incrementKg, 'floor') : null
       g = {
         weightKg: prev?.kind === 'drop' ? prev.weightKg : (fromAbove ?? above.weightKg),
         reps: prev?.kind === 'drop' ? prev.reps : above.reps,
         durationSec: null,
       }
     } else {
-      const weightKg = typed?.weightKg ?? sugg?.weightKg ?? prev?.weightKg ?? above.weightKg ?? (bw ? 0 : null)
+      const weightKg = typed?.weightKg ?? sugg?.weightKg ?? prev?.weightKg ?? target ?? above.weightKg ?? (bw ? 0 : null)
       // A weight typed today that departs from the plan → aim for what was just done at it.
       const offPlan = typed != null && typed.reps != null && (sugg?.weightKg == null || Math.abs(typed.weightKg - sugg.weightKg) >= 0.05)
       const reps =
@@ -225,6 +229,7 @@ function forwardOpen(order: WorkoutSet[], afterId: string): WorkoutSet | null {
 const LRI = '\u2066'
 const RLI = '\u2067'
 const PDI = '\u2069'
+const NBSP = '\u00A0'
 
 /**
  * "Set 3 · 80 kg × 8" for the rest timer and its notification (plain text).
@@ -256,6 +261,8 @@ export function nextSetText(args: {
     const signed = logType === 'bodyweight_reps' ? `${values.weightKg < 0 ? '−' : '+'}${w}` : values.weightKg < 0 ? `−${w}` : w
     load = `${ltr(signed)} ${unit} × ${values.reps ?? 0}`
   }
+  // One unbreakable run: "70 ק״ג" / "× 10" must never wrap apart (scoreboard at large text).
+  load = load.replace(/ /g, NBSP)
   if (he) load = `${RLI}${load}${PDI}`
   return kind === 'warmup' ? tplText(t.nextWarmup, { load }) : tplText(t.nextSet, { n: number, load })
 }

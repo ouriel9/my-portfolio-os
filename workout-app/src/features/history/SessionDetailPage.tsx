@@ -1,7 +1,9 @@
 /**
  * Session detail (/history/:sessionId): every set of a finished workout, all editable.
- *  - tap a set → weight / reps / type on the NumberPad (SetEditorSheet); add sets; delete
- *    a set with undo;
+ *  - tap a set → weight / reps (seconds for timed exercises) / type on the NumberPad
+ *    (SetEditorSheet); add a set (written only when saved); delete a set with undo;
+ *  - add a forgotten exercise (ExercisePickerSheet → its first set), remove an exercise
+ *    with undo (per-exercise menu sheet);
  *  - date + start time (sets move with it), duration, bodyweight, notes;
  *  - estimated calories (core/energy) with an info sheet;
  *  - delete the whole workout (ConfirmDialog naming it, then undo);
@@ -14,13 +16,15 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useBodyweights, useSession, useSessionSets } from '@/app/hooks'
 import { routes } from '@/app/routes'
 import { deleteSession, getExerciseSets, removeSet, updateSession, updateSet } from '@/core/repo'
+import { isWorkingSet } from '@/core/stats'
 import type { PRKind } from '@/core/stats'
 import { traitsOf } from '@/core/stats'
-import type { WorkoutSet } from '@/core/types'
+import type { SessionExercise, WorkoutSet } from '@/core/types'
 import { formatNumber, fromDisplay, toDisplay } from '@/core/units'
 import { useExerciseLookup } from '@/data/library'
 import { fmtDate, useL, useStrings } from '@/i18n'
 import { tap } from '@/native/haptics'
+import { ExercisePickerSheet } from '@/features/exercises/components/ExercisePickerSheet'
 import { usePrograms, dayIndexOf, sessionEnergy, sessionSummary, useGroupOf } from '@/features/progress/data'
 import { Kcal } from '@/features/progress/components/Kcal'
 import { MetaLine } from '@/features/progress/components/MetaLine'
@@ -34,23 +38,51 @@ import { ConfirmDialog } from '@/ui/ConfirmDialog'
 import { DayTag } from '@/ui/DayTag'
 import { Duration } from '@/ui/Duration'
 import { EmptyState } from '@/ui/EmptyState'
-import { CalendarBlankIcon, ForwardIcon, InfoIcon, NoteIcon, PencilSimpleIcon, PlusIcon, ScalesIcon, TimerIcon, TrashIcon } from '@/ui/icons'
+import { IconButton } from '@/ui/IconButton'
+import { CalendarBlankIcon, ChartLineIcon, DotsThreeIcon, InfoIcon, NoteIcon, PencilSimpleIcon, PlusIcon, ScalesIcon, TimerIcon, TrashIcon } from '@/ui/icons'
 import { ListGroup, ListRow } from '@/ui/List'
 import { Num } from '@/ui/Num'
 import { PageHeader } from '@/ui/PageHeader'
 import { PRMark } from '@/ui/PRMark'
 import { SetKindBadge } from '@/ui/SetKindBadge'
+import { Sheet } from '@/ui/Sheet'
 import { SkeletonGroup, SkeletonRow, SkeletonText } from '@/ui/Skeleton'
 import { toastUndo } from '@/ui/Toaster'
 import { useUnitLabel, useUnits } from '@/ui/units'
 import { Weight } from '@/ui/Weight'
-import { addPastSet, moveSession, restoreSession, restoreSet, setSessionDuration, snapshotSession } from './data'
+import {
+  addPastExercise,
+  addPastSet,
+  moveSession,
+  removePastExercise,
+  restorePastExercise,
+  restoreSession,
+  restoreSet,
+  setSessionDuration,
+  snapshotSession,
+  type PastSetValues,
+} from './data'
 import { EnergySheet } from './components/EnergySheet'
 import { DateTimeSheet, NotesSheet } from './components/SessionSheets'
-import { SetEditorSheet } from './components/SetEditorSheet'
+import { SetEditorSheet, type SetEditorTarget } from './components/SetEditorSheet'
 import { historyStrings } from './strings'
 
-type Editor = 'date' | 'duration' | 'bodyweight' | 'notes' | 'delete' | 'energy' | null
+type Editor = 'date' | 'duration' | 'bodyweight' | 'notes' | 'delete' | 'energy' | 'picker' | null
+
+/** The set editor's subject: a set of an exercise already in the session, or of one being added. */
+interface SetEditing {
+  target: SetEditorTarget
+  exerciseId: string
+  /** null: the exercise is added together with this first set. */
+  sessionExerciseId: string | null
+}
+
+const valuesOf = (x: Pick<WorkoutSet, 'kind' | 'weightKg' | 'reps' | 'durationSec'>): PastSetValues => ({
+  kind: x.kind === 'warmup' ? 'normal' : x.kind,
+  weightKg: x.weightKg,
+  reps: x.reps,
+  durationSec: x.durationSec ?? null,
+})
 
 export default function SessionDetailPage() {
   const s = useStrings(historyStrings)
@@ -67,9 +99,11 @@ export default function SessionDetailPage() {
   const fmt = useProgressFormat()
   const groupOf = useGroupOf()
 
-  const [editing, setEditing] = useState<{ setId: string; number: number } | null>(null)
+  const [editing, setEditing] = useState<SetEditing | null>(null)
   const [editorOpen, setEditorOpen] = useState(false)
   const [sheet, setSheet] = useState<Editor>(null)
+  // The exercise menu keeps its subject while it animates closed.
+  const [menu, setMenu] = useState<{ se: SessionExercise; open: boolean } | null>(null)
 
   // Full history of the exercises in this session → PR marks, recomputed on every edit.
   const exIds = useMemo(() => [...new Set(session?.exercises.map((e) => e.exerciseId) ?? [])].join(','), [session])
@@ -131,15 +165,55 @@ export default function SessionDetailPage() {
   const dateLong = fmtDate(session.startedAt, locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
   const time = fmtDate(session.startedAt, locale, { hour: '2-digit', minute: '2-digit' })
   const dateShort = fmtDate(session.startedAt, locale, { day: 'numeric', month: 'short' })
-  const editingSet = editing ? sets.find((x) => x.id === editing.setId) ?? null : null
-  const editingEx = editingSet ? lookup(editingSet.exerciseId) : null
+  const editTarget = liveTarget(editing?.target ?? null, sets)
+  const editingEx = editing ? lookup(editing.exerciseId) : null
   const bwGhost = bwAt(session.startedAt)
   const energy = sessionEnergy(session, sets, groupOf, bwAt)
 
   const openSet = (set: WorkoutSet, number: number) => {
     tap()
-    setEditing({ setId: set.id, number })
+    setEditing({ target: { mode: 'edit', set, number }, exerciseId: set.exerciseId, sessionExerciseId: set.sessionExerciseId })
     setEditorOpen(true)
+  }
+
+  /** "Add set": a draft with the last set's numbers as ghosts. Nothing is written until Save. */
+  const openNewSet = (se: SessionExercise, exSets: WorkoutSet[]) => {
+    tap()
+    const last = exSets[exSets.length - 1]
+    const number = exSets.filter((y) => y.kind !== 'warmup').length + 1
+    setEditing({
+      target: { mode: 'new', key: `${se.id}:${exSets.length}:${Date.now()}`, number, ghost: last ? valuesOf(last) : null },
+      exerciseId: se.exerciseId,
+      sessionExerciseId: se.id,
+    })
+    setEditorOpen(true)
+  }
+
+  /** Picked a forgotten exercise: its first set opens as a draft, ghosted from its last session before this one. */
+  const openNewExercise = (exerciseId: string) => {
+    const key = `ex:${exerciseId}:${Date.now()}`
+    setEditing({ target: { mode: 'new', key, number: 1, ghost: null }, exerciseId, sessionExerciseId: null })
+    setEditorOpen(true)
+    void getExerciseSets(exerciseId).then((hist) => {
+      const working = hist.filter(isWorkingSet)
+      const before = working.filter((x) => x.completedAt < session.startedAt)
+      const last = (before.length ? before : working).at(-1)
+      if (!last) return
+      setEditing((cur) => (cur?.target.mode === 'new' && cur.target.key === key ? { ...cur, target: { ...cur.target, ghost: valuesOf(last) } } : cur))
+    })
+  }
+
+  const saveSet = (values: PastSetValues) => {
+    if (!editing) return
+    if (editing.target.mode === 'edit') void updateSet(editing.target.set.id, values)
+    else if (editing.sessionExerciseId) void addPastSet(session.id, editing.sessionExerciseId, values)
+    else void addPastExercise(session.id, lookup(editing.exerciseId), values)
+  }
+
+  const removeExercise = async (se: SessionExercise) => {
+    setMenu({ se, open: false })
+    const removed = await removePastExercise(session.id, se.id)
+    if (removed) toastUndo(s.exerciseRemoved(text(lookup(se.exerciseId).name)), () => void restorePastExercise(removed))
   }
 
   const deleteSet = (set: WorkoutSet) => {
@@ -192,21 +266,27 @@ export default function SessionDetailPage() {
         const traits = traitsOf(ex)
         const exSets = sets.filter((x) => x.sessionExerciseId === se.id)
         let n = 0
+        const timed = ex.logType === 'duration'
         return (
           <section key={se.id} className="mt-8" aria-label={text(ex.name)}>
-            <Link
-              href={routes.exercise(se.exerciseId, 'history')}
-              className="flex min-h-11 items-center gap-2 px-4 outline-offset-[-2px] active:opacity-70"
-            >
-              <h2 className="min-w-0 flex-1 text-title text-ink">{text(ex.name)}</h2>
-              <ForwardIcon aria-hidden size={20} className="shrink-0 text-ink-3" />
-            </Link>
+            <div className="flex items-center gap-1 pe-2">
+              <Link
+                href={routes.exercise(se.exerciseId, 'history')}
+                aria-label={s.openExercise(text(ex.name))}
+                className="flex min-h-11 min-w-0 flex-1 items-center ps-4 outline-offset-[-2px] active:opacity-70"
+              >
+                <h2 className="min-w-0 break-words text-title text-ink [text-align:match-parent]" dir="auto">
+                  {text(ex.name)}
+                </h2>
+              </Link>
+              <IconButton label={s.more(text(ex.name))} icon={<DotsThreeIcon weight="bold" />} onClick={() => setMenu({ se, open: true })} />
+            </div>
             {traits.perHand && <p className="px-4 text-caption text-ink-3">{s.perHand}</p>}
             <ul role="list" className="mt-1 border-y border-line">
               {exSets.map((x) => {
                 const number = x.kind === 'warmup' ? 0 : ++n
                 const pr = prKinds.has(x.id)
-                const value = <SetValue kg={x.weightKg} reps={x.reps} bodyweight={traits.bodyweight} />
+                const value = <SetValue kg={x.weightKg} reps={x.reps} bodyweight={traits.bodyweight} timed={timed} durationSec={x.durationSec} />
                 return (
                   <li key={x.id} className="relative not-last:after:absolute not-last:after:inset-x-0 not-last:after:bottom-0 not-last:after:ms-14 not-last:after:h-px not-last:after:bg-line">
                     <button
@@ -231,10 +311,7 @@ export default function SessionDetailPage() {
                 variant="ghost"
                 className="-ms-4"
                 icon={<PlusIcon weight="bold" />}
-                onClick={async () => {
-                  const added = await addPastSet(session.id, se.id)
-                  if (added) openSet(added, exSets.filter((y) => y.kind !== 'warmup').length + 1)
-                }}
+                onClick={() => openNewSet(se, exSets)}
               >
                 {s.addSet}
               </Button>
@@ -242,6 +319,13 @@ export default function SessionDetailPage() {
           </section>
         )
       })}
+
+      {!session.exercises.length && <p className="mt-8 px-4 text-body text-ink-2">{s.noExercises}</p>}
+      <div className="mt-8 px-4">
+        <Button variant="secondary" block icon={<PlusIcon weight="bold" />} onClick={() => setSheet('picker')}>
+          {s.addExercise}
+        </Button>
+      </div>
 
       <div className="mt-8">
         <ListGroup title={s.details}>
@@ -281,14 +365,31 @@ export default function SessionDetailPage() {
       <SetEditorSheet
         open={editorOpen}
         onOpenChange={setEditorOpen}
-        set={editingSet}
-        number={editing?.number ?? 1}
+        target={editTarget}
         exerciseName={editingEx ? text(editingEx.name) : ''}
+        logType={editingEx?.logType ?? 'weight_reps'}
         traits={editingEx ? traitsOf(editingEx) : {}}
         incrementKg={editingEx?.incrementKg ?? 2.5}
-        onSave={(patch) => editingSet && void updateSet(editingSet.id, patch)}
-        onDelete={() => editingSet && deleteSet(editingSet)}
+        onSave={saveSet}
+        onDelete={editTarget?.mode === 'edit' ? () => deleteSet(editTarget.set) : undefined}
       />
+
+      <ExercisePickerSheet
+        open={sheet === 'picker'}
+        onOpenChange={(o) => setSheet(o ? 'picker' : null)}
+        title={s.addExercise}
+        excludeIds={session.exercises.map((e) => e.exerciseId)}
+        onPick={openNewExercise}
+      />
+
+      <Sheet open={!!menu?.open} onOpenChange={(o) => setMenu((m) => (m ? { ...m, open: o } : m))} title={menu ? text(lookup(menu.se.exerciseId).name) : ''}>
+        {menu && (
+          <ListGroup insetDividers={false}>
+            <ListRow icon={<ChartLineIcon />} label={s.exerciseHistory} href={routes.exercise(menu.se.exerciseId, 'history')} />
+            <ListRow icon={<TrashIcon />} label={s.removeExercise} destructive onClick={() => void removeExercise(menu.se)} />
+          </ListGroup>
+        )}
+      </Sheet>
 
       <DateTimeSheet
         open={sheet === 'date'}
@@ -372,4 +473,11 @@ export default function SessionDetailPage() {
       />
     </>
   )
+}
+
+/** Edit mode follows the live set (an undo or another tab may have changed it). */
+function liveTarget(t: SetEditorTarget | null, sets: WorkoutSet[]): SetEditorTarget | null {
+  if (t?.mode !== 'edit') return t
+  const id = t.set.id
+  return { ...t, set: sets.find((x) => x.id === id) ?? t.set }
 }

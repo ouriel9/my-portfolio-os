@@ -7,6 +7,7 @@
 import { db, type FormaDB } from '@/core/db'
 import { dayKey } from '@/core/dates'
 import { BackupError, validateBackup, type Backup } from '@/core/repo'
+import type { Session, WorkoutSet } from '@/core/types'
 
 /* ───────────────────────── Names & sizes ───────────────────────── */
 
@@ -31,6 +32,51 @@ export function jsonBlob(backup: Backup): Blob {
   return new Blob([JSON.stringify(backup)], { type: 'application/json' })
 }
 
+/* ───────────────────────── CSV ───────────────────────── */
+
+const pad2 = (n: number) => String(n).padStart(2, '0')
+
+/** Quote when needed; text that a spreadsheet would run as a formula gets a leading '. */
+function csvCell(v: string, text = false) {
+  const safe = text && /^[=+\-@\t\r]/.test(v) ? `'${v}` : v
+  return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe
+}
+
+/**
+ * Flat CSV of every logged set (kg). Date and time are the LOCAL calendar day and
+ * clock, like everywhere else in the app: a set at 00:30 belongs to that day, not
+ * to the previous one as a UTC timestamp would put it.
+ */
+export function setsCsv(sessions: Session[], sets: WorkoutSet[], nameOf: (exerciseId: string) => string): string {
+  const byId = new Map(sessions.map((s) => [s.id, s]))
+  const rows = [['date', 'time', 'workout', 'exercise', 'set', 'kind', 'weight_kg', 'reps', 'rpe', 'duration_sec'].join(',')]
+  const done = sets.filter((s) => s.done).sort((a, b) => a.completedAt - b.completedAt || a.index - b.index)
+  const n = (v: number | null | undefined) => (v == null ? '' : String(v))
+  for (const s of done) {
+    const at = new Date(s.completedAt)
+    rows.push(
+      [
+        dayKey(at),
+        `${pad2(at.getHours())}:${pad2(at.getMinutes())}`,
+        csvCell(byId.get(s.sessionId)?.title ?? '', true),
+        csvCell(nameOf(s.exerciseId), true),
+        String(s.index + 1),
+        s.kind,
+        n(s.weightKg),
+        n(s.reps),
+        n(s.rpe),
+        n(s.durationSec),
+      ].join(','),
+    )
+  }
+  return rows.join('\n')
+}
+
+export async function exportSetsCsv(nameOf: (exerciseId: string) => string, d: FormaDB = db): Promise<string> {
+  const [sessions, sets] = await Promise.all([d.sessions.toArray(), d.sets.toArray()])
+  return setsCsv(sessions, sets, nameOf)
+}
+
 /* ───────────────────────── Import ───────────────────────── */
 
 export type ImportErrorCode = 'format' | 'version' | 'damaged' | 'read'
@@ -51,17 +97,79 @@ export function parseBackupText(text: string): Backup {
   }
   try {
     const b = validateBackup(raw)
-    // Deeper shape checks than core's: every record table must hold objects with ids.
-    const d = b.data
-    const tables = [d.programs, d.sessions, d.sets, d.bodyweights, d.customExercises, d.settings] as unknown[][]
-    if (tables.some((t) => t.some((r) => !r || typeof r !== 'object' || typeof (r as { id?: unknown }).id !== 'string')))
-      throw new BackupError('shape')
-    if (d.exercisePrefs != null && !Array.isArray(d.exercisePrefs)) throw new BackupError('shape')
+    if (!backupShapeOk(b.data)) throw new BackupError('shape')
     return b
   } catch (e) {
     if (e instanceof BackupError) throw new ImportError(e.message === 'format' ? 'format' : e.message === 'version' ? 'version' : 'damaged')
     throw new ImportError('damaged')
   }
+}
+
+/* Field checks. Import replaces everything, so a file that parses but would crash
+   the screens (a session without endedAt counts as the active workout; one without
+   exercises breaks every list) is rejected before anything is touched. */
+type Rec = Record<string, unknown>
+const isRec = (v: unknown): v is Rec => !!v && typeof v === 'object' && !Array.isArray(v)
+const str = (v: unknown) => typeof v === 'string'
+const num = (v: unknown) => typeof v === 'number' && Number.isFinite(v)
+const numOrNull = (v: unknown) => v === null || num(v)
+const optNumOrNull = (v: unknown) => v === undefined || numOrNull(v)
+const arrOf = (v: unknown, ok: (r: Rec) => boolean) => Array.isArray(v) && v.every((r) => isRec(r) && ok(r))
+const withId = (ok: (r: Rec) => boolean) => (r: Rec) => str(r.id) && ok(r)
+
+const programOk = withId(
+  (p) =>
+    str(p.name) &&
+    arrOf(p.workouts, (w) => str(w.id) && str(w.name) && arrOf(w.exercises, (e) => str(e.id) && str(e.exerciseId) && num(e.sets))),
+)
+const sessionOk = withId(
+  (s) =>
+    str(s.title) &&
+    num(s.startedAt) &&
+    'endedAt' in s &&
+    numOrNull(s.endedAt) &&
+    arrOf(s.exercises, (e) => str(e.id) && str(e.exerciseId)),
+)
+const setOk = withId(
+  (s) =>
+    str(s.sessionId) &&
+    str(s.sessionExerciseId) &&
+    str(s.exerciseId) &&
+    str(s.kind) &&
+    num(s.index) &&
+    typeof s.done === 'boolean' &&
+    num(s.completedAt) &&
+    optNumOrNull(s.weightKg) &&
+    optNumOrNull(s.reps) &&
+    optNumOrNull(s.durationSec),
+)
+const bodyweightOk = withId((b) => str(b.day) && num(b.kg))
+const exerciseOk = withId(
+  (e) =>
+    isRec(e.name) &&
+    str(e.name.he) &&
+    str(e.name.en) &&
+    str(e.group) &&
+    str(e.logType) &&
+    Array.isArray(e.primary) &&
+    Array.isArray(e.secondary) &&
+    Array.isArray(e.repRange),
+)
+const settingsOk = (s: Rec) => s.id === 'app'
+const prefsOk = (p: Rec) => str(p.exerciseId)
+
+/** True when every record has the fields the app reads without a fallback. */
+export function backupShapeOk(d: Backup['data']): boolean {
+  return (
+    arrOf(d.programs, programOk) &&
+    arrOf(d.sessions, sessionOk) &&
+    d.sessions.filter((s) => s.endedAt === null).length <= 1 &&
+    arrOf(d.sets, setOk) &&
+    arrOf(d.bodyweights, bodyweightOk) &&
+    arrOf(d.customExercises, exerciseOk) &&
+    arrOf(d.settings, settingsOk) &&
+    (d.exercisePrefs == null || arrOf(d.exercisePrefs, prefsOk))
+  )
 }
 
 export interface BackupSummary {

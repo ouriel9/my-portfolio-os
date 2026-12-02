@@ -87,12 +87,12 @@ function NextHero({ snap, program }: { snap: TrainSnapshot; program: Program }) 
     return (
       <>
         <PageHeader title={c.nav.train} actions={<HeaderActions />} />
-        <EmptyState
-          fill
-          title={t.noWorkoutsTitle}
-          description={t.noWorkoutsBody}
-          action={{ label: t.editProgram, onClick: () => navigate(routes.program(program.id)) }}
-        />
+        <EmptyState fill title={t.noWorkoutsTitle} description={t.noWorkoutsBody} />
+        <StickyAction>
+          <Button size="lg" block onClick={() => navigate(routes.program(program.id))}>
+            {t.editProgram}
+          </Button>
+        </StickyAction>
         <ProgramSection program={program} />
       </>
     )
@@ -177,14 +177,15 @@ function NextHero({ snap, program }: { snap: TrainSnapshot; program: Program }) 
       )}
 
       {workout.exercises.length === 0 ? (
-        <EmptyState
-          title={t.emptyWorkoutTitle(heading)}
-          description={t.emptyWorkoutBody}
-          action={{
-            label: t.addExercises,
-            onClick: () => navigate(routes.programWorkout(program.id, workout.id)),
-          }}
-        />
+        <>
+          <EmptyState title={t.emptyWorkoutTitle(heading)} description={t.emptyWorkoutBody} />
+          {/* The screen's one primary action keeps the thumb-zone spot that "Start workout" has. */}
+          <StickyAction>
+            <Button size="lg" block onClick={() => navigate(routes.programWorkout(program.id, workout.id))}>
+              {t.addExercises}
+            </Button>
+          </StickyAction>
+        </>
       ) : (
         <>
           <div className="mt-6">
@@ -354,7 +355,13 @@ function NoProgram() {
   return (
     <>
       <PageHeader title={c.nav.train} actions={<HeaderActions />} />
-      <EmptyState fill title={t.emptyTitle} description={t.emptyBody} action={{ label: t.choose, onClick: () => setOpen(true) }} />
+      <EmptyState fill title={t.emptyTitle} description={t.emptyBody} />
+      {/* Pinned to the bottom of the screen (thumb zone), under the centred message. */}
+      <div className="mt-auto px-4 pb-4 pt-6">
+        <Button size="lg" block onClick={() => setOpen(true)}>
+          {t.choose}
+        </Button>
+      </div>
       <NewProgramSheet open={open} onOpenChange={setOpen} activate="always" />
     </>
   )

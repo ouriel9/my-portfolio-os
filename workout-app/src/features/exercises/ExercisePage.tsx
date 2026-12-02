@@ -11,15 +11,18 @@ import type { ExerciseDef } from '@/core/types'
 import { routes, type ExerciseTab } from '@/app/routes'
 import { useL, useLocale, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
+import { restoreCustomExercise } from '@/core/repo'
+import { Button } from '@/ui/Button'
 import { EmptyState } from '@/ui/EmptyState'
 import { IconButton } from '@/ui/IconButton'
 import { PencilSimpleIcon } from '@/ui/icons'
 import { PageHeader } from '@/ui/PageHeader'
-import { SegmentedControl } from '@/ui/SegmentedControl'
 import { Skeleton, SkeletonGroup, SkeletonText } from '@/ui/Skeleton'
+import { toast, toastError } from '@/ui/Toaster'
 import { ExerciseHistory } from '@/features/progress/components/ExerciseHistory'
 import { ExerciseProgress } from '@/features/progress/components/ExerciseProgress'
 import { ExerciseRecords } from '@/features/progress/components/ExerciseRecords'
+import { AdaptiveSegmentedControl } from './components/AdaptiveSegmentedControl'
 import { BidiText } from './components/BidiText'
 import { CustomExerciseSheet } from './components/CustomExerciseSheet'
 import { ExerciseTechnique } from './components/ExerciseTechnique'
@@ -104,8 +107,10 @@ function ExerciseView({ exercise, tab }: { exercise: ExerciseDef; tab: ExerciseT
         }
       />
 
+      {exercise.archived && <ArchivedNote exercise={exercise} />}
+
       <StickyBar>
-        <SegmentedControl<ExerciseTab>
+        <AdaptiveSegmentedControl<ExerciseTab>
           label={t.tabsLabel}
           value={tab}
           onValueChange={go}
@@ -129,6 +134,32 @@ function ExerciseView({ exercise, tab }: { exercise: ExerciseDef; tab: ExerciseT
         />
       )}
     </>
+  )
+}
+
+/** A deleted (archived) custom exercise still opens from history; it can be restored here. */
+function ArchivedNote({ exercise }: { exercise: ExerciseDef }) {
+  const t = useStrings(exStrings)
+  const L = useL()
+  const [busy, setBusy] = useState(false)
+  const restore = async () => {
+    setBusy(true)
+    try {
+      await restoreCustomExercise(exercise.id)
+      toast(t.restored(L.text(exercise.name)))
+    } catch {
+      toastError(t.saveFailed)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 pb-3">
+      <p className="min-w-0 flex-1 basis-56 text-caption text-ink-2">{t.archivedNote}</p>
+      <Button variant="secondary" loading={busy} onClick={() => void restore()} className="h-auto! min-h-11 whitespace-normal! py-2">
+        {t.restoreExercise}
+      </Button>
+    </div>
   )
 }
 

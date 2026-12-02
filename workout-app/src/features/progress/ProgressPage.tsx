@@ -63,18 +63,16 @@ export default function ProgressPage() {
     <>
       <PageHeader title={s.title} />
       <WeeklyMuscleSets sessions={sessions} bodyweights={bodyweights ?? []} />
-      <div className="mt-8">
-        {index ? (
-          <RecentPRs index={index} />
-        ) : (
-          <SkeletonGroup>
-            <Skeleton className="mx-4 mb-3 h-4 w-32" />
-            <SkeletonRow />
-            <SkeletonRow />
-            <SkeletonRow />
-          </SkeletonGroup>
-        )}
-      </div>
+      {index ? (
+        <RecentPRs index={index} />
+      ) : (
+        <SkeletonGroup className="mt-8">
+          <Skeleton className="mx-4 mb-3 h-6 w-36" />
+          <SkeletonRow />
+          <SkeletonRow />
+          <SkeletonRow />
+        </SkeletonGroup>
+      )}
       {index ? (
         <TrainedExercises index={index} />
       ) : (

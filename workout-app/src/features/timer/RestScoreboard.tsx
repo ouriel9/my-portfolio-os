@@ -1,7 +1,7 @@
 /**
  * Expanded rest timer: a full-height sheet with the scoreboard countdown (the one fluid size,
- * `text-num-timer`), the draining bar and the controls in the thumb zone:
- * −15 · pause/resume · +15, and "skip rest" pinned in the footer.
+ * `text-num-timer`) and the draining bar; the controls are pinned in the footer (thumb zone,
+ * always on screen, also at 200 % text): −15 · pause/resume · +15, then "skip rest".
  * Closes itself shortly after the rest ends (after the flash) or when it is skipped.
  */
 import { useEffect } from 'react'
@@ -13,7 +13,7 @@ import { PauseIcon, PlayIcon, SkipForwardIcon } from '@/ui/icons'
 import { AnimatePresence, iconSwap, m } from '@/ui/motion'
 import { adjustRest, pauseRest, resumeRest, skipRest } from './api'
 import { bidiSafe } from './bidi'
-import { DrainBar } from './DrainBar'
+import { DrainBar, WARN_SECONDS } from './DrainBar'
 import { FinishFlash } from './FinishFlash'
 import { timerStrings } from './strings'
 import type { RestClock } from './useRestClock'
@@ -37,30 +37,55 @@ export function RestScoreboard({ open, onOpenChange, clock, finishedShown }: Res
   }, [open, clock.active, finishedShown, onOpenChange])
 
   const title = meta?.label ? t.restWith(meta.label) : t.rest
-  const status = finished ? t.restOver : clock.paused ? t.paused : null
+  const warn = clock.running && clock.remainingSec <= WARN_SECONDS
+  const status = finished ? t.restOver : clock.paused ? t.paused : warn ? t.lastSeconds : null
 
   return (
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
-      title={title}
+      title={<span className="line-clamp-2">{title}</span>}
       description={meta?.next ? <bdi>{bidiSafe(meta.next)}</bdi> : undefined}
       fullHeight
       contentClassName="flex flex-col"
       footer={
-        <Button
-          variant="secondary"
-          size="lg"
-          block
-          disabled={!clock.active}
-          icon={<SkipForwardIcon weight="bold" />}
-          onClick={() => {
-            tap()
-            skipRest()
-          }}
-        >
-          {t.skip}
-        </Button>
+        <div className="flex flex-col gap-3">
+          <div className="flex items-center justify-center gap-6">
+            <AdjustButton delta={-15} label={t.minus15} disabled={!clock.active} />
+            <IconButton
+              size="lg"
+              variant="primary"
+              disabled={!clock.active}
+              label={clock.paused ? t.resume : t.pause}
+              onClick={() => {
+                tap()
+                if (clock.paused) resumeRest()
+                else pauseRest()
+              }}
+              icon={
+                <AnimatePresence initial={false} mode="popLayout">
+                  <m.span key={clock.paused ? 'play' : 'pause'} {...iconSwap} className="grid place-items-center">
+                    {clock.paused ? <PlayIcon weight="fill" /> : <PauseIcon weight="fill" />}
+                  </m.span>
+                </AnimatePresence>
+              }
+            />
+            <AdjustButton delta={15} label={t.plus15} disabled={!clock.active} />
+          </div>
+          <Button
+            variant="secondary"
+            size="lg"
+            block
+            disabled={!clock.active}
+            icon={<SkipForwardIcon weight="bold" />}
+            onClick={() => {
+              tap()
+              skipRest()
+            }}
+          >
+            {t.skip}
+          </Button>
+        </div>
       }
     >
       <div className="relative flex flex-1 flex-col justify-center gap-6 py-6">
@@ -69,34 +94,11 @@ export function RestScoreboard({ open, onOpenChange, clock, finishedShown }: Res
           <div role="timer" aria-label={t.timeLeft} className={cn('font-extrabold leading-none', clock.paused ? 'text-ink-2' : 'text-ink')}>
             <Duration seconds={clock.remainingSec} size="timer" condensed="compressed" />
           </div>
-          <p className={cn('min-h-6 text-body', finished ? 'text-ink' : 'text-ink-2')} aria-live="polite">
+          <p className={cn('min-h-6 text-body', finished || warn ? 'text-ink' : 'text-ink-2')} aria-live="polite">
             {status}
           </p>
         </div>
         <DrainBar clock={clock} finished={finished} className="h-2 rounded-full" />
-      </div>
-
-      <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 pb-2">
-        <AdjustButton delta={-15} label={t.minus15} disabled={!clock.active} />
-        <IconButton
-          size="lg"
-          variant="primary"
-          disabled={!clock.active}
-          label={clock.paused ? t.resume : t.pause}
-          onClick={() => {
-            tap()
-            if (clock.paused) resumeRest()
-            else pauseRest()
-          }}
-          icon={
-            <AnimatePresence initial={false} mode="popLayout">
-              <m.span key={clock.paused ? 'play' : 'pause'} {...iconSwap} className="grid place-items-center">
-                {clock.paused ? <PlayIcon weight="fill" /> : <PauseIcon weight="fill" />}
-              </m.span>
-            </AnimatePresence>
-          }
-        />
-        <AdjustButton delta={15} label={t.plus15} disabled={!clock.active} />
       </div>
     </Sheet>
   )

@@ -95,11 +95,13 @@ export function TabBar({ location }: { location: string }) {
   return (
     <nav aria-label={s.tabs} className="border-t border-line bg-bg pb-safe">
       <ul className="mx-auto grid max-w-xl grid-cols-4">
+        {/* Large text: labels grow only up to 16 px (icons carry the tab), then ellipsize inside their own
+            column; the full word stays the link's accessible name. */}
         {TABS.map((tab) => {
           const isActive = tab.path === active
           const Icon = tab.icon
           return (
-            <li key={tab.path}>
+            <li key={tab.path} className="min-w-0">
               <Link
                 href={tab.path}
                 // Switching between root tabs replaces history (Android back goes to Train, not through tabs).
@@ -112,8 +114,8 @@ export function TabBar({ location }: { location: string }) {
                   } else select()
                 }}
                 className={cn(
-                  'relative flex h-14 select-none flex-col items-center justify-center gap-0.5 outline-offset-[-4px]',
-                  'text-caption font-medium transition-colors duration-fast',
+                  'relative flex min-h-14 min-w-0 select-none flex-col items-center justify-center gap-0.5 px-1 py-1 outline-offset-[-4px]',
+                  'text-[min(var(--text-caption),16px)] leading-[1.25] font-medium transition-colors duration-fast',
                   isActive ? 'text-ink' : 'text-ink-3 active:text-ink-2',
                 )}
               >
@@ -125,8 +127,8 @@ export function TabBar({ location }: { location: string }) {
                     className="absolute -top-px h-0.5 w-8 rounded-full bg-ink"
                   />
                 )}
-                <Icon size={24} weight={isActive ? 'fill' : 'regular'} aria-hidden />
-                <span className="leading-4">{t.nav[tab.key]}</span>
+                <Icon size={24} weight={isActive ? 'fill' : 'regular'} aria-hidden className="shrink-0" />
+                <span className="block max-w-full truncate">{t.nav[tab.key]}</span>
               </Link>
             </li>
           )

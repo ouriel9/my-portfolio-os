@@ -14,8 +14,8 @@ export const progressStrings = defineStrings({
     lastWeek: 'Last week',
     prevWeek: 'Previous week',
     nextWeek: 'Next week',
-    weekSummary: (sessions: number, sets: number) =>
-      `${sessions === 1 ? '1 workout' : `${sessions} workouts`} · ${sets === 1 ? '1 hard set' : `${sets} hard sets`}`,
+    weekSessions: (n: number) => (n === 1 ? '1 workout' : `${n} workouts`),
+    weekHardSets: (n: number) => (n === 1 ? '1 hard set' : `${n} hard sets`),
     bandAbove: 'Above 20 sets',
     bandIn: '10–20 sets · productive range',
     bandBelow: 'Under 10 sets',
@@ -67,7 +67,7 @@ export const progressStrings = defineStrings({
     /* exercise progress */
     metricLabel: 'Metric',
     rangeLabel: 'Time range',
-    metrics: { e1rm: 'e1RM', max: 'Weight', volume: 'Volume', bestSet: 'Best set', reps: 'Reps' },
+    metrics: { e1rm: 'e1RM', max: 'Weight', volume: 'Volume', bestSet: 'Best set', reps: 'Reps', time: 'Time' },
     addedLoad: 'Added',
     metricLong: {
       e1rm: 'Estimated 1RM',
@@ -75,6 +75,7 @@ export const progressStrings = defineStrings({
       volume: 'Session volume',
       bestSet: 'Best set volume',
       reps: 'Most reps in a set',
+      time: 'Longest hold',
     },
     addedLoadLong: 'Heaviest added load',
     volumeScope: 'Volume of',
@@ -88,6 +89,8 @@ export const progressStrings = defineStrings({
     vsPrev: 'vs previous',
     firstSession: 'First session',
     formula: 'e1RM = average of Epley and Brzycki on the best set of up to 10 reps (11–12 reps drawn hollow).',
+    e1rmCoverage: (shown: number, total: number) =>
+      `e1RM shown for ${shown} of ${total} sessions: sets over 12 reps can't be estimated. Weight or Reps shows them all.`,
     perHandNote: 'Dumbbell weights are per hand. Volume counts both hands.',
     bwNote: 'Volume and e1RM add your logged bodyweight.',
     noBwForE1rm: 'Log your bodyweight to chart e1RM and volume for this exercise.',
@@ -112,8 +115,12 @@ export const progressStrings = defineStrings({
     weightCol: 'Weight',
     dateCol: 'Date',
     estimate: 'estimate',
-    repMaxNote: 'Best = the heaviest weight lifted for at least that many reps. Estimate = from your best e1RM.',
+    repMaxNote: 'Best = the heaviest weight lifted for at least that many reps.',
     repMaxFrom: (reps: number) => `in a set of ${reps}`,
+    estTitle: 'Estimated from your best e1RM',
+    estNote: (value: string, unit: string) => `From ≈ ${value} ${unit}. Shown only where the estimate is above what you have lifted.`,
+    repCount: (n: number) => (n === 1 ? '1 rep' : `${n} reps`),
+    longestHold: 'Longest hold',
     noRecords: 'Records appear after your first session with this exercise.',
     openSession: (date: string) => `Open the workout of ${date}`,
 
@@ -133,8 +140,8 @@ export const progressStrings = defineStrings({
     lastWeek: 'שבוע שעבר',
     prevWeek: 'השבוע הקודם',
     nextWeek: 'השבוע הבא',
-    weekSummary: (sessions: number, sets: number) =>
-      `${sessions === 1 ? 'אימון אחד' : `${sessions} אימונים`} · ${sets === 1 ? 'סט קשה אחד' : `${sets} סטים קשים`}`,
+    weekSessions: (n: number) => (n === 1 ? 'אימון אחד' : `${n} אימונים`),
+    weekHardSets: (n: number) => (n === 1 ? 'סט קשה אחד' : `${n} סטים קשים`),
     bandAbove: 'מעל 20 סטים',
     bandIn: '\u206610–20\u2069 סטים · הטווח המומלץ',
     bandBelow: 'מתחת ל־10 סטים',
@@ -182,7 +189,7 @@ export const progressStrings = defineStrings({
 
     metricLabel: 'מדד',
     rangeLabel: 'טווח זמן',
-    metrics: { e1rm: '1RM', max: 'משקל', volume: 'נפח', bestSet: 'סט טוב', reps: 'חזרות' },
+    metrics: { e1rm: '1RM', max: 'משקל', volume: 'נפח', bestSet: 'סט טוב', reps: 'חזרות', time: 'זמן' },
     addedLoad: 'תוספת',
     metricLong: {
       e1rm: '1RM משוער',
@@ -190,6 +197,7 @@ export const progressStrings = defineStrings({
       volume: 'נפח האימון',
       bestSet: 'נפח הסט הטוב',
       reps: 'הכי הרבה חזרות בסט',
+      time: 'ההחזקה הארוכה',
     },
     addedLoadLong: 'תוספת המשקל הגבוהה',
     volumeScope: 'נפח של',
@@ -203,6 +211,8 @@ export const progressStrings = defineStrings({
     vsPrev: 'לעומת הקודם',
     firstSession: 'אימון ראשון',
     formula: '1RM משוער = ממוצע של אפלי וברזיצקי על הסט הטוב עד 10 חזרות (\u206611–12\u2069 חזרות מסומנות בעיגול ריק).',
+    e1rmCoverage: (shown: number, total: number) =>
+      `ה־1RM מוצג ל־${shown} מתוך ${total} אימונים: אי אפשר להעריך אותו מסטים של יותר מ־12 חזרות. משקל או חזרות מציגים את כולם.`,
     perHandNote: 'משקל המשקולות הוא לכל יד. הנפח סופר את שתי הידיים.',
     bwNote: 'הנפח וה־1RM כוללים את משקל הגוף שנרשם.',
     noBwForE1rm: 'רישום משקל גוף יאפשר גרף 1RM ונפח לתרגיל הזה.',
@@ -226,8 +236,12 @@ export const progressStrings = defineStrings({
     weightCol: 'משקל',
     dateCol: 'תאריך',
     estimate: 'הערכה',
-    repMaxNote: 'שיא = המשקל הכבד ביותר שהורם לפחות למספר החזרות הזה. הערכה = לפי ה־1RM המשוער הגבוה ביותר.',
+    repMaxNote: 'שיא = המשקל הכבד ביותר שהורם לפחות למספר החזרות הזה.',
     repMaxFrom: (reps: number) => `בסט של ${reps}`,
+    estTitle: 'הערכה לפי ה־1RM המשוער',
+    estNote: (value: string, unit: string) => `לפי \u2066≈ ${value}\u2069 ${unit}. מוצג רק כשההערכה גבוהה ממה שכבר הורם.`,
+    repCount: (n: number) => (n === 1 ? 'חזרה אחת' : `${n} חזרות`),
+    longestHold: 'ההחזקה הארוכה',
     noRecords: 'השיאים יופיעו אחרי האימון הראשון עם התרגיל.',
     openSession: (date: string) => `פתיחת האימון מ־${date}`,
 

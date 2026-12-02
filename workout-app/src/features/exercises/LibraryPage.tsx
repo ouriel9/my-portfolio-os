@@ -11,7 +11,7 @@ import { useLocation } from 'wouter'
 import type { ExerciseDef } from '@/core/types'
 import { useActiveProgram } from '@/app/hooks'
 import { routes } from '@/app/routes'
-import { useAllExercises } from '@/data/library'
+import { useSelectableExercises } from '@/data/library'
 import { useLocale, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
 import { DayTag } from '@/ui/DayTag'
@@ -38,7 +38,7 @@ export default function LibraryPage() {
   const c = useStrings(common)
   const locale = useLocale()
   const [, navigate] = useLocation()
-  const all = useAllExercises()
+  const all = useSelectableExercises()
   const program = useActiveProgram()
   const [query, setQueryState] = useState(memory.query)
   const [filters, setFiltersState] = useState<Filters>(memory.filters)

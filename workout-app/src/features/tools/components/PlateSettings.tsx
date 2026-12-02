@@ -62,11 +62,11 @@ function PlateChipsEditor({ setup }: { setup: PlateSetup }) {
       <span className="text-body text-ink">
         {t.plates} <span className="text-caption text-ink-2">({unit})</span>
       </span>
-      <div role="group" aria-label={t.plates} className="grid grid-cols-4 gap-2">
+      <div role="group" aria-label={t.plates} className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-2">
         {[...choices.standard, ...extra].map(chip)}
       </div>
       <span className="text-caption text-ink-2">{t.fractional}</span>
-      <div role="group" aria-label={t.fractional} className="grid grid-cols-4 gap-2">
+      <div role="group" aria-label={t.fractional} className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-2">
         {choices.fractional.map(chip)}
       </div>
     </div>

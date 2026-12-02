@@ -2,7 +2,9 @@
  * SortableList — rows reordered by dragging a handle (Motion Reorder) or with
  * the keyboard (focus the handle, ArrowUp / ArrowDown). The new order is kept
  * locally while dragging and committed ONCE on drop (or per key press), so the
- * database sees a single whole-document write per move.
+ * database sees a single whole-document write per move. Stored orders that are
+ * still catching up with earlier moves are ignored (orderSync.ts), so quick
+ * key presses never lose a move.
  *
  *   <SortableList items={workouts} itemName={(w) => heading(w)} onCommit={(ids) => save(ids)}
  *     renderItem={(w, { handle }) => <div className="flex">{handle}…</div>} />
@@ -15,12 +17,17 @@ import { cn } from '@/ui/cn'
 import { DotsSixVerticalIcon } from '@/ui/icons'
 import { m } from '@/ui/motion'
 import { moveItem } from '../model'
+import { commitOrder, failCommit, initOrderSync, orderKey, receiveStored, type OrderSync } from '../orderSync'
 import { programStrings } from '../strings'
 
 export interface SortableListProps<T extends { id: string }> {
   items: readonly T[]
-  /** Called with the new id order after a drop or a keyboard move (only when it changed). */
-  onCommit: (ids: string[]) => void
+  /**
+   * Called with the new id order after a drop or a keyboard move (only when it changed).
+   * May return a promise: resolving to a falsy value (or rejecting) means the write
+   * failed, and the list goes back to the stored order.
+   */
+  onCommit: (ids: string[]) => unknown
   /** Accessible name of an item, used for the handle label and announcements. */
   itemName: (item: T) => string
   renderItem: (item: T, ctx: { handle: ReactNode; index: number; dragging: boolean }) => ReactNode
@@ -40,43 +47,58 @@ export function SortableList<T extends { id: string }>({
   const t = useStrings(programStrings)
   const hintId = useId()
   const ids = items.map((i) => i.id)
-  const key = ids.join('|')
 
-  const [order, setOrder] = useState(ids)
-  const [seenKey, setSeenKey] = useState(key)
   const [dragging, setDragging] = useState<string | null>(null)
   const [announce, setAnnounce] = useState('')
+  const [stateSync, setSync] = useState(() => initOrderSync(ids))
+  // Adopt the stored order when it changes (not mid-drag, not while it lags behind our own writes).
+  const sync = receiveStored(stateSync, ids, dragging !== null)
+  if (sync !== stateSync) setSync(sync)
 
-  // Adopt the stored order whenever it changes, except mid-drag.
-  if (key !== seenKey && !dragging) {
-    setSeenKey(key)
-    setOrder(ids)
+  // Handlers read the latest state (two key presses can land before a re-render).
+  const syncRef = useRef(sync)
+  syncRef.current = sync
+  const storedRef = useRef(ids)
+  storedRef.current = ids
+  const apply = (next: OrderSync) => {
+    syncRef.current = next
+    setSync(next)
   }
 
-  const orderRef = useRef(order)
-  orderRef.current = order
-
   const byId = new Map(items.map((i) => [i.id, i]))
-  const visible = order.filter((id) => byId.has(id))
+  const visible = sync.order.filter((id) => byId.has(id))
+  const visibleNow = () => syncRef.current.order.filter((id) => byId.has(id))
 
   const commit = (next: string[]) => {
-    if (next.join('|') !== key) onCommit(next)
+    const { state, write } = commitOrder(syncRef.current, next)
+    apply(state)
+    if (!write) return
+    const key = orderKey(next)
+    const failed = () => apply(failCommit(syncRef.current, key, storedRef.current))
+    const result = onCommit(next)
+    if (result instanceof Promise) result.then((ok) => !ok && failed(), failed)
   }
 
   const move = (id: string, delta: number) => {
-    const from = visible.indexOf(id)
+    const current = visibleNow()
+    const from = current.indexOf(id)
     const to = from + delta
-    if (from < 0 || to < 0 || to >= visible.length) return
-    const next = moveItem(visible, from, to)
+    if (from < 0 || to < 0 || to >= current.length) return
+    const next = moveItem(current, from, to)
     select()
-    setOrder(next)
     commit(next)
     setAnnounce(t.movedTo(itemName(byId.get(id)!), to + 1, next.length))
   }
 
   return (
     <>
-      <m.Reorder.Group as="ul" axis="y" values={visible} onReorder={setOrder} className={className}>
+      <m.Reorder.Group
+        as="ul"
+        axis="y"
+        values={visible}
+        onReorder={(order: string[]) => apply({ ...syncRef.current, order })}
+        className={className}
+      >
         {visible.map((id, index) => {
           const item = byId.get(id)!
           return (
@@ -93,7 +115,7 @@ export function SortableList<T extends { id: string }>({
               }}
               onDragEnd={() => {
                 setDragging(null)
-                commit(orderRef.current.filter((x) => byId.has(x)))
+                commit(visibleNow())
               }}
             >
               {(handle) => renderItem(item, { handle, index, dragging: dragging === id })}

@@ -1,12 +1,11 @@
 /**
  * Workout-module writes that core/repo.ts doesn't cover yet (undo restores,
- * warm-up insertion, per-session exercise patches, supersets, program targets).
+ * warm-up insertion, per-session exercise patches, supersets and moves, program targets).
  * Same conventions as repo: one Dexie transaction per action, contiguous set
  * indices, kg storage. Tested in data.test.ts.
  */
 import { db, type FormaDB } from '@/core/db'
 import { uid } from '@/core/id'
-import { reorderSessionExercises } from '@/core/repo'
 import type { Session, SessionExercise, WorkoutSet } from '@/core/types'
 
 const byIndex = (a: WorkoutSet, b: WorkoutSet) => a.index - b.index
@@ -15,33 +14,43 @@ async function siblingsOf(seId: string, d: FormaDB) {
   return (await d.sets.where('sessionExerciseId').equals(seId).toArray()).sort(byIndex)
 }
 
-/** Undo of a set delete: put the set back at its old position. */
-export async function restoreSet(set: WorkoutSet, d: FormaDB = db) {
-  await d.transaction('rw', d.sessions, d.sets, async () => {
+/**
+ * Undo of a set delete: put the set back at its old position. Refused (returns false) when
+ * the workout is gone or already finished (finishing drops unticked sets, so an undo after
+ * Finish must not slip one back in), or its exercise was removed meanwhile.
+ */
+export async function restoreSet(set: WorkoutSet, d: FormaDB = db): Promise<boolean> {
+  return d.transaction('rw', d.sessions, d.sets, async () => {
     const session = await d.sessions.get(set.sessionId)
-    if (!session?.exercises.some((e) => e.id === set.sessionExerciseId)) return
+    if (!session || session.endedAt != null) return false
+    if (!session.exercises.some((e) => e.id === set.sessionExerciseId)) return false
     const rest = (await siblingsOf(set.sessionExerciseId, d)).filter((s) => s.id !== set.id)
     const at = Math.max(0, Math.min(set.index, rest.length))
     const ordered = [...rest.slice(0, at), set, ...rest.slice(at)]
     await d.sets.bulkPut(ordered.map((s, i) => ({ ...s, index: i })))
+    return true
   })
 }
 
-/** Undo of "remove from workout": the exercise goes back to `position` with its sets. */
+/**
+ * Undo of "remove from workout": the exercise goes back to `position` with its sets.
+ * Refused (false) when the workout is gone or finished meanwhile.
+ */
 export async function restoreSessionExercise(
   sessionId: string,
   se: SessionExercise,
   position: number,
   sets: WorkoutSet[],
   d: FormaDB = db,
-) {
-  await d.transaction('rw', d.sessions, d.sets, async () => {
+): Promise<boolean> {
+  return d.transaction('rw', d.sessions, d.sets, async () => {
     const session = await d.sessions.get(sessionId)
-    if (!session || session.exercises.some((e) => e.id === se.id)) return
+    if (!session || session.endedAt != null || session.exercises.some((e) => e.id === se.id)) return false
     const list = [...session.exercises]
     list.splice(Math.max(0, Math.min(position, list.length)), 0, se)
-    await d.sessions.update(sessionId, { exercises: list })
+    await d.sessions.update(sessionId, { exercises: normalizeSupersets(list) })
     await d.sets.bulkPut(sets)
+    return true
   })
 }
 
@@ -110,51 +119,85 @@ export async function patchSessionExercise(
   })
 }
 
-/** Superset this exercise with the one below it (joins an existing group). */
+/**
+ * Supersets are runs of ADJACENT exercises sharing a group id (what groupBlocks shows).
+ * After a move, a removal or a leave, a run can be left with one member or split in two:
+ * single members lose their group and a later run reusing an id gets a fresh one, so a
+ * stale id can never pull a distant exercise into a new superset.
+ */
+export function normalizeSupersets(list: readonly SessionExercise[]): SessionExercise[] {
+  const out = list.map((e) => ({ ...e }))
+  const seen = new Set<string>()
+  let i = 0
+  while (i < out.length) {
+    const g = out[i].supersetGroup
+    if (!g) {
+      out[i].supersetGroup = null
+      i++
+      continue
+    }
+    let j = i
+    while (j + 1 < out.length && out[j + 1].supersetGroup === g) j++
+    if (j === i) out[i].supersetGroup = null
+    else {
+      const id = seen.has(g) ? uid() : g
+      seen.add(g)
+      for (let k = i; k <= j; k++) out[k].supersetGroup = id
+    }
+    i = j + 1
+  }
+  return out
+}
+
+/** Indices [from, to] of the adjacent run around `i` sharing its group (just [i, i] when ungrouped). */
+function runAround(list: readonly SessionExercise[], i: number): [number, number] {
+  const g = list[i]?.supersetGroup
+  if (!g) return [i, i]
+  let a = i
+  let b = i
+  while (a > 0 && list[a - 1].supersetGroup === g) a--
+  while (b + 1 < list.length && list[b + 1].supersetGroup === g) b++
+  return [a, b]
+}
+
+/** Superset this exercise with the one below it (joining the adjacent runs of both, if any). */
 export async function supersetWithNext(sessionId: string, sessionExerciseId: string, d: FormaDB = db) {
   await d.transaction('rw', d.sessions, async () => {
     const session = await d.sessions.get(sessionId)
     if (!session) return
-    const i = session.exercises.findIndex((e) => e.id === sessionExerciseId)
-    const a = session.exercises[i]
-    const b = session.exercises[i + 1]
-    if (!a || !b) return
-    const group = a.supersetGroup || b.supersetGroup || uid()
-    const old = new Set([a.supersetGroup, b.supersetGroup].filter(Boolean))
-    await d.sessions.update(sessionId, {
-      exercises: session.exercises.map((e) =>
-        e.id === a.id || e.id === b.id || (e.supersetGroup && old.has(e.supersetGroup)) ? { ...e, supersetGroup: group } : e,
-      ),
-    })
+    const list = normalizeSupersets(session.exercises)
+    const i = list.findIndex((e) => e.id === sessionExerciseId)
+    if (i < 0 || i + 1 >= list.length) return
+    const [from] = runAround(list, i)
+    const [, to] = runAround(list, i + 1)
+    const group = list[i].supersetGroup || list[i + 1].supersetGroup || uid()
+    for (let k = from; k <= to; k++) list[k].supersetGroup = group
+    await d.sessions.update(sessionId, { exercises: normalizeSupersets(list) })
   })
 }
 
-/** Take one exercise out of its superset; a group left with one member dissolves. */
+/** Take one exercise out of its superset; a run left with one member dissolves, a split run becomes two. */
 export async function leaveSuperset(sessionId: string, sessionExerciseId: string, d: FormaDB = db) {
   await d.transaction('rw', d.sessions, async () => {
     const session = await d.sessions.get(sessionId)
-    const me = session?.exercises.find((e) => e.id === sessionExerciseId)
-    if (!session || !me?.supersetGroup) return
-    const group = me.supersetGroup
-    const left = session.exercises.filter((e) => e.supersetGroup === group && e.id !== me.id)
-    await d.sessions.update(sessionId, {
-      exercises: session.exercises.map((e) =>
-        e.id === me.id || (left.length < 2 && e.supersetGroup === group) ? { ...e, supersetGroup: null } : e,
-      ),
-    })
+    if (!session?.exercises.some((e) => e.id === sessionExerciseId && e.supersetGroup)) return
+    const list = session.exercises.map((e) => (e.id === sessionExerciseId ? { ...e, supersetGroup: null } : e))
+    await d.sessions.update(sessionId, { exercises: normalizeSupersets(list) })
   })
 }
 
-/** Move an exercise one place up (-1) or down (+1). */
+/** Move an exercise one place up (-1) or down (+1); superset runs are re-normalized. */
 export async function moveSessionExercise(sessionId: string, sessionExerciseId: string, dir: -1 | 1, d: FormaDB = db) {
-  const session = await d.sessions.get(sessionId)
-  if (!session) return
-  const ids = session.exercises.map((e) => e.id)
-  const i = ids.indexOf(sessionExerciseId)
-  const j = i + dir
-  if (i < 0 || j < 0 || j >= ids.length) return
-  ;[ids[i], ids[j]] = [ids[j], ids[i]]
-  await reorderSessionExercises(sessionId, ids, d)
+  await d.transaction('rw', d.sessions, async () => {
+    const session = await d.sessions.get(sessionId)
+    if (!session) return
+    const list = [...session.exercises]
+    const i = list.findIndex((e) => e.id === sessionExerciseId)
+    const j = i + dir
+    if (i < 0 || j < 0 || j >= list.length) return
+    ;[list[i], list[j]] = [list[j], list[i]]
+    await d.sessions.update(sessionId, { exercises: normalizeSupersets(list) })
+  })
 }
 
 /**

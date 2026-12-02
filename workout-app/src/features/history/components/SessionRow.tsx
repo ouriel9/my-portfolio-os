@@ -48,8 +48,11 @@ export function SessionRow({
     >
       <DayTag index={dayIndex} label={session.title || '–'} className="self-start" />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="flex items-baseline justify-between gap-3">
-          <span className="truncate text-body text-ink">{session.focus || s.workout(session.title)}</span>
+        {/* The title keeps at least half the line; at large text sizes the date wraps under it. */}
+        <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+          <span className="line-clamp-2 min-w-[50%] flex-1 break-words text-body text-ink [text-align:match-parent]" dir="auto">
+            {session.focus || s.workout(session.title)}
+          </span>
           <span className="shrink-0 text-caption text-ink-2">{date}</span>
         </span>
         <MetaLine className="text-caption text-ink-2">

@@ -115,11 +115,15 @@ export function ListRow({
           {icon}
         </span>
       )}
-      <span className="flex min-w-0 flex-1 flex-col py-2">
-        <span className={cn('text-body', destructive ? 'text-danger' : 'text-ink')}>{label}</span>
-        {description && <span className="text-caption text-ink-2">{description}</span>}
+      {/* Label + detail share one wrapping line: the detail sits at the end while the label keeps at least
+          7rem, and drops under the label (still end-aligned) when it cannot, e.g. at 200 % text. */}
+      <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 py-2">
+        <span className="flex min-w-0 grow basis-28 flex-col">
+          <span className={cn('text-body break-words', destructive ? 'text-danger' : 'text-ink')}>{label}</span>
+          {description && <span className="text-caption text-ink-2 break-words">{description}</span>}
+        </span>
+        {detail != null && <span className="ms-auto max-w-full shrink-0 text-end text-body text-ink-2 break-words">{detail}</span>}
       </span>
-      {detail != null && <span className="max-w-[45%] shrink-0 truncate text-body text-ink-2">{detail}</span>}
       {sw ? (
         <Switch checked={sw.checked} onCheckedChange={sw.onCheckedChange} disabled={disabled} />
       ) : (

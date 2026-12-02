@@ -5,7 +5,6 @@
  */
 import { useState } from 'react'
 import { Link, useLocation, useParams } from 'wouter'
-import { deleteProgram, duplicateProgram } from '@/core/repo'
 import type { Program, ProgramWorkout } from '@/core/types'
 import { useProgram } from '@/app/hooks'
 import { goBack } from '@/app/navigation'
@@ -27,9 +26,11 @@ import {
   SkeletonGroup,
   SkeletonRow,
   toast,
+  toastUndo,
 } from '@/ui'
 import { CheckCircleIcon, CopyIcon, DotsThreeIcon, PencilSimpleIcon, PlusIcon, TrashIcon } from '@/ui/icons'
-import { setActiveProgram, updateProgram } from './data'
+import { archiveProgram, duplicateProgramAsShown, restoreProgram, setActiveProgram, updateProgram } from './data'
+import { useLocalizedProgram } from './localize'
 import { ListGroupShell, rowDivider, WorkoutCounts } from './components/ListShell'
 import { ProgramNameSheet, WorkoutNameSheet } from './components/NameSheets'
 import { SortableList } from './components/SortableList'
@@ -39,7 +40,8 @@ import { programStrings } from './strings'
 export default function ProgramEditorPage() {
   const t = useStrings(programStrings)
   const { pid } = useParams<{ pid: string }>()
-  const program = useProgram(pid)
+  // Template texts show in the current language (localize.ts); writes always start from the stored copy.
+  const program = useLocalizedProgram(useProgram(pid))
 
   if (program === undefined) {
     return (
@@ -52,7 +54,7 @@ export default function ProgramEditorPage() {
       </>
     )
   }
-  if (program === null) {
+  if (program === null || program.archived) {
     return (
       <>
         <PageHeader title={t.notFound} back={routes.programs} compact />
@@ -124,7 +126,7 @@ function Editor({ program }: { program: Program }) {
         <SortableList
           items={program.workouts}
           itemName={heading}
-          onCommit={(ids) => void updateProgram(program.id, (p) => reorderWorkouts(p, ids))}
+          onCommit={(ids) => updateProgram(program.id, (p) => reorderWorkouts(p, ids))}
           className="flex flex-col border-y border-line"
           itemClassName={rowDivider}
           renderItem={(w, { handle, index }) => (
@@ -191,7 +193,7 @@ function Editor({ program }: { program: Program }) {
             label={t.duplicate}
             onClick={async () => {
               setMenuOpen(false)
-              const copy = await duplicateProgram(program.id, t.copySuffix)
+              const copy = await duplicateProgramAsShown(program, t.copySuffix)
               if (copy) {
                 toast(t.duplicated)
                 navigate(routes.program(copy.id), { replace: true })
@@ -217,9 +219,9 @@ function Editor({ program }: { program: Program }) {
         description={t.deleteBody}
         confirmLabel={t.delete}
         onConfirm={async () => {
-          await deleteProgram(program.id)
-          toast(t.deleted(program.name))
+          const done = await archiveProgram(program.id)
           goBack(routes.programs)
+          if (done) toastUndo(t.deleted(program.name), () => void restoreProgram(program.id, done.wasActive))
         }}
       />
 

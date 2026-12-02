@@ -5,7 +5,7 @@
  * Language and units apply the moment they are picked; the program choice is
  * applied once, at the end (programChoice.ts).
  */
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'wouter'
 import { useOverlay } from '@/app/overlays'
 import { ensureSeed } from '@/app/seed'
@@ -13,6 +13,7 @@ import { setSettings, useSettings } from '@/app/settings'
 import type { Locale, Units } from '@/core/types'
 import { getBuiltinExercise } from '@/data/library'
 import { DEFAULT_TEMPLATE_ID, TEMPLATES } from '@/data/programs'
+import { BidiText } from '@/features/exercises/components/BidiText'
 import { defaultSetupKg } from '@/features/tools/plates'
 import { useTimerPermissions } from '@/features/timer/useTimerPermissions'
 import { getLocale, isRTL, useLocale, useStrings } from '@/i18n'
@@ -71,7 +72,9 @@ export default function OnboardingPage() {
   const offset = 16 * dir * (isRTL(locale) ? -1 : 1)
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    // overflow-x: clip (not hidden: the sticky progress bar keeps working) stops the ±16 px step
+    // slide-in from making the page pan sideways while it animates.
+    <div className="flex min-h-dvh flex-col overflow-x-clip">
       <div className="sticky top-0 z-sticky bg-bg pt-safe">
         <div className="flex h-12 items-center gap-2 px-1">
           <IconButton
@@ -137,7 +140,8 @@ export default function OnboardingPage() {
           {step === 3 && (
             <Step title={t.alertsTitle} subtitle={t.alertsBody} headingRef={headingRef}>
               <AlertsNote alerts={alerts} />
-              {alerts.status !== 'granted' && <p className="mt-4 px-4 text-caption text-ink-2">{t.alertsLater}</p>}
+              {/* Only while the choice is still open: a blocked or unsupported browser can't be fixed in Settings. */}
+              {alerts.status === 'prompt' && <p className="mt-4 px-4 text-caption text-ink-2">{t.alertsLater}</p>}
             </Step>
           )}
         </m.div>
@@ -303,7 +307,12 @@ function ProgramOptions({ value, onChange }: { value: ProgramChoice; onChange: (
                   <div className="flex min-w-0 flex-col">
                     <span className="text-label text-ink">{w.focus}</span>
                     <span className="text-caption text-ink-2">
-                      {w.exercises.map((e) => getBuiltinExercise(e.exerciseId)?.name[locale] ?? e.exerciseId).join(' · ')}
+                      {w.exercises.map((e, i) => (
+                        <Fragment key={e.id}>
+                          {i > 0 && ' · '}
+                          <BidiText text={getBuiltinExercise(e.exerciseId)?.name[locale] ?? e.exerciseId} />
+                        </Fragment>
+                      ))}
                     </span>
                   </div>
                 </div>

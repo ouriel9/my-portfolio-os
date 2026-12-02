@@ -11,6 +11,7 @@ import { useExerciseLookup } from '@/data/library'
 import { useLocale, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
 import { formatNumber } from '@/core/units'
+import { cn } from '@/ui/cn'
 import { IconButton } from '@/ui/IconButton'
 import { BackIcon, ForwardIcon } from '@/ui/icons'
 import { Num } from '@/ui/Num'
@@ -67,21 +68,19 @@ export function WeeklyMuscleSets({ sessions: finished, bodyweights }: { sessions
   const groupTitle: Record<BandGroup, string> = { above: s.bandAbove, in: s.bandIn, below: s.bandBelow }
 
   return (
-    <Section
-      title={s.weeklyTitle}
-      description={
-        <>
+    <Section title={s.weeklyTitle}>
+      {/* Week navigation under the title (not in the heading's action slot), so a large
+          text size never squeezes the title into a column. */}
+      <div className="-mt-2 mb-2 flex items-center gap-3">
+        <p className="min-w-0 flex-1 text-caption text-ink-2">
           {weekName ? `${weekName} · ` : ''}
           <bdi>{range}</bdi>
-        </>
-      }
-      action={
-        <div className="flex">
+        </p>
+        <div className="-me-3 flex shrink-0">
           <IconButton label={s.prevWeek} icon={<BackIcon />} onClick={() => setOffset((o) => o - 1)} />
           <IconButton label={s.nextWeek} icon={<ForwardIcon />} disabled={offset >= 0} onClick={() => setOffset((o) => Math.min(0, o + 1))} />
         </div>
-      }
-    >
+      </div>
       {!weekSets ? (
         <SkeletonGroup className="flex flex-col gap-3 py-2">
           {Array.from({ length: 6 }, (_, i) => (
@@ -91,9 +90,13 @@ export function WeeklyMuscleSets({ sessions: finished, bodyweights }: { sessions
       ) : !rows.length ? (
         <p className="py-6 text-body text-ink-2">{s.noSetsWeek}</p>
       ) : (
-        <div className="flex flex-col">
-          <MetaLine className="-mt-1 mb-3 text-body text-ink-2">
-            <span>{s.weekSummary(sessions, hardSets)}</span>
+        // Container queries in rem: the label column is 7.5rem, so the row layout depends on
+        // the text size. Wide enough → name · bar · value on one line; otherwise (large text,
+        // narrow screens) name and value share a line and the bar runs full width below.
+        <div className="@container flex flex-col">
+          <MetaLine className="mb-3 text-body text-ink-2">
+            <span>{s.weekSessions(sessions)}</span>
+            <span>{s.weekHardSets(hardSets)}</span>
             {kcal > 0 && (
               <span className="inline-flex items-baseline gap-1">
                 <Kcal value={kcal} />
@@ -102,9 +105,8 @@ export function WeeklyMuscleSets({ sessions: finished, bodyweights }: { sessions
             )}
           </MetaLine>
           {/* Ruler: the productive band's edges on the bar scale. */}
-          <div aria-hidden className="grid grid-cols-[minmax(0,7.5rem)_1fr_2.75rem] gap-3">
-            <span />
-            <span className="relative h-4">
+          <div aria-hidden className={cn(ROW_GRID, 'mb-1')}>
+            <span className="relative col-span-2 h-4 @min-[18rem]:col-span-1 @min-[18rem]:col-start-2">
               {[10, 20].map((v) => (
                 <span
                   key={v}
@@ -115,7 +117,6 @@ export function WeeklyMuscleSets({ sessions: finished, bodyweights }: { sessions
                 </span>
               ))}
             </span>
-            <span />
           </div>
           {groups.map((g) => (
             <div key={g.group} role="group" aria-label={groupTitle[g.group]} className="flex flex-col">
@@ -125,15 +126,18 @@ export function WeeklyMuscleSets({ sessions: finished, bodyweights }: { sessions
                   const muscle = c.muscles[r.muscle]
                   const value = formatNumber(r.sets, 1)
                   return (
-                    <li key={r.muscle} className="grid min-h-8 grid-cols-[minmax(0,7.5rem)_1fr_2.75rem] items-center gap-x-3">
-                      <span className="truncate text-body text-ink">{muscle}</span>
-                      <span className="relative h-8 self-stretch" aria-hidden>
+                    <li key={r.muscle} className={cn(ROW_GRID, 'min-h-8 items-center pb-2 @min-[18rem]:pb-0')}>
+                      <span className="col-start-1 row-start-1 min-w-0 break-words text-body text-ink @min-[18rem]:truncate">{muscle}</span>
+                      <span
+                        className="relative col-span-2 col-start-1 row-start-2 h-4 self-stretch @min-[18rem]:col-span-1 @min-[18rem]:col-start-2 @min-[18rem]:row-start-1 @min-[18rem]:h-8"
+                        aria-hidden
+                      >
                         {/* productive band: rows stack it into one column */}
                         <span className="absolute inset-y-0 border-x border-line bg-tonal" style={{ insetInlineStart: pct(10), width: pct(10) }} />
                         <span className="absolute inset-y-0 start-0 border-s border-control" />
                         <span className="absolute start-0 top-1/2 h-2 -translate-y-1/2 rounded-e-full bg-ink" style={{ width: pct(r.sets) }} />
                       </span>
-                      <span className="text-end text-label text-ink">
+                      <span className="col-start-2 row-start-1 text-end text-label text-ink @min-[18rem]:col-start-3">
                         <span className="sr-only">{s.setsOf(muscle, value)}</span>
                         <span aria-hidden>
                           <Num value={value} />
@@ -151,3 +155,6 @@ export function WeeklyMuscleSets({ sessions: finished, bodyweights }: { sessions
     </Section>
   )
 }
+
+/** Stacked: [name | value] over a full-width bar. Wide: [name | bar | value]. */
+const ROW_GRID = 'grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 @min-[18rem]:grid-cols-[minmax(0,7.5rem)_1fr_2.75rem]'

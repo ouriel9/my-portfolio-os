@@ -102,7 +102,7 @@ export const TEMPLATES: ProgramTemplate[] = [
     id: 'ppl',
     name: { he: 'דחיפה · משיכה · רגליים', en: 'Push · Pull · Legs' },
     description: {
-      he: 'פיצול ABC קלאסי. מתאים ל-3 עד 6 אימונים בשבוע.',
+      he: 'פיצול ABC קלאסי. מתאים ל־3 עד 6 אימונים בשבוע.',
       en: 'Classic ABC split. Run it 3–6 days a week.',
     },
     split: 'A/B/C',

@@ -13,7 +13,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ExerciseDef } from '@/core/types'
 import { useActiveProgram } from '@/app/hooks'
-import { useAllExercises } from '@/data/library'
+import { useSelectableExercises } from '@/data/library'
 import { useLocale, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
 import { EmptyState } from '@/ui/EmptyState'
@@ -152,7 +152,7 @@ function PickerBody({
   const t = useStrings(exStrings)
   const c = useStrings(common)
   const locale = useLocale()
-  const all = useAllExercises()
+  const all = useSelectableExercises()
   const program = useActiveProgram()
   const recentIds = useRecentExerciseIds(true, 8)
 

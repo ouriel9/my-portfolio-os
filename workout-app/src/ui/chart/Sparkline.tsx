@@ -2,12 +2,13 @@
  * Sparkline — the LineChart in miniature for list rows: one series, no axes, no
  * interaction. Stroke is `currentColor` (set text-ink-2 / text-ink-3 on a parent);
  * the newest point gets a dot in ink, a PR at the newest point a red diamond.
- * Decorative by default: the row's text must carry the numbers.
+ * Decorative by default: the row's text must carry the numbers. Straight segments
+ * between sessions, never a smoothed curve (D6).
  *
  *   <Sparkline values={series.map((p) => p.e1rm)} className="text-ink-3" />
  */
 import { useMemo } from 'react'
-import { curveLinear, curveMonotoneX, line } from 'd3-shape'
+import { curveLinear, line } from 'd3-shape'
 import { cn } from '../cn'
 import { lttbIndices } from './lttb'
 import { linearScale } from './scale'
@@ -43,7 +44,7 @@ export function Sparkline({ values, width = 72, height = 28, lastIsPR, label, cl
     const hi = Math.max(...ys)
     const xs = linearScale([pts[0].x, pts[n - 1].x], [pad, width - pad])
     const yScale = linearScale(hi - lo < 1e-9 ? [lo - 1, hi + 1] : [lo, hi], [height - pad, pad])
-    d = n >= 2 ? line<{ x: number; y: number }>().x((p) => xs(p.x)).y((p) => yScale(p.y)).curve(n >= 3 ? curveMonotoneX : curveLinear)(pts) : null
+    d = n >= 2 ? line<{ x: number; y: number }>().x((p) => xs(p.x)).y((p) => yScale(p.y)).curve(curveLinear)(pts) : null
     last = { x: n === 1 ? width - pad : xs(pts[n - 1].x), y: yScale(pts[n - 1].y) }
   }
 

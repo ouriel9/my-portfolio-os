@@ -5,14 +5,14 @@
  */
 import type { ReactNode } from 'react'
 import { Link } from 'wouter'
+import { traitsOf } from '@/core/stats'
 import type { ExerciseDef } from '@/core/types'
+import { SetValue } from '@/features/progress/components/SetValue'
 import { useL, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
 import { cn } from '@/ui/cn'
 import { Duration } from '@/ui/Duration'
 import { ForwardIcon } from '@/ui/icons'
-import { Num } from '@/ui/Num'
-import { Weight } from '@/ui/Weight'
 import type { BestSet } from '../data'
 import { BidiText } from './BidiText'
 import { exStrings } from '../strings'
@@ -34,18 +34,22 @@ export function ExerciseRow({ exercise, best, href, onClick, trailing, chevron }
   const t = useStrings(exStrings)
   const caption = exerciseCaption(exercise, c)
 
+  // Name and best set share a line while the name keeps ~10rem; at large text the
+  // best set wraps under the name (end-aligned) instead of squeezing it to one word a line.
   const body = (
     <>
-      <span className="flex min-w-0 flex-1 flex-col py-2">
-        <span className="text-body text-ink">
-          <BidiText text={L.text(exercise.name)} />
+      <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 py-2">
+        <span className="flex min-w-0 flex-1 basis-[10rem] flex-col">
+          <span className="text-body text-ink">
+            <BidiText text={L.text(exercise.name)} />
+          </span>
+          <span className="text-caption text-ink-2">
+            {exercise.custom ? `${t.custom} · ${caption}` : caption}
+          </span>
         </span>
-        <span className="text-caption text-ink-2">
-          {exercise.custom ? `${t.custom} · ${caption}` : caption}
-        </span>
+        {best && <BestSetBadge best={best} exercise={exercise} label={t.lastBest} />}
+        {trailing}
       </span>
-      {best && <BestSetBadge best={best} exercise={exercise} label={t.lastBest} />}
-      {trailing}
       {chevron && <ForwardIcon aria-hidden size={20} className="shrink-0 text-ink-3" />}
     </>
   )
@@ -74,27 +78,23 @@ export function ExerciseRow({ exercise, best, href, onClick, trailing, chevron }
   )
 }
 
-/** "82.5 kg × 8" · "+10 kg × 8" · "12 reps" · "1:00". */
+/**
+ * "82.5 kg × 8" · "+10 kg × 8" · "12 reps" · "1:00", written exactly like the
+ * Progress and History screens (SetValue), plus "per hand" for dumbbell work.
+ */
 export function BestSetBadge({ best, exercise, label }: { best: BestSet; exercise: ExerciseDef; label: string }) {
   const c = useStrings(common)
-  let value: ReactNode
-  if (exercise.logType === 'duration' && best.durationSec) {
-    value = <Duration seconds={best.durationSec} />
-  } else if (exercise.logType === 'bodyweight_reps' && !best.weightKg) {
-    value = <Num value={best.reps} unit={c.reps} />
-  } else {
-    value = (
-      <bdi dir="ltr" className="num whitespace-nowrap">
-        <Weight kg={best.weightKg} sign={exercise.logType === 'bodyweight_reps'} />
-        <span className="text-ink-3"> × </span>
-        <Num value={best.reps} />
-      </bdi>
-    )
-  }
+  const traits = traitsOf(exercise)
+  const timed = exercise.logType === 'duration' && !!best.durationSec
   return (
-    <span className="shrink-0 text-caption text-ink-2 [&_bdi]:text-ink-2">
+    <span className="ms-auto flex shrink-0 flex-col items-end text-end text-caption text-ink-2">
       <span className="sr-only">{label}: </span>
-      {value}
+      {timed ? (
+        <Duration seconds={best.durationSec!} />
+      ) : (
+        <SetValue kg={best.weightKg} reps={best.reps} bodyweight={traits.bodyweight} />
+      )}
+      {traits.perHand && !timed && <span className="text-ink-3">{c.perHand}</span>}
     </span>
   )
 }

@@ -60,6 +60,16 @@ describe('rankExercises', () => {
     expect(top('פק דק', 'he')[0]).toBe('pec-deck')
   })
 
+  it('ranks exercises named with the word above alias-only matches ("bench")', () => {
+    for (const locale of ['en', 'he'] as const) {
+      const r = top('bench', locale)
+      const named = ['barbell-bench-press', 'dumbbell-bench-press', 'decline-barbell-bench-press', 'incline-barbell-bench-press']
+      const aliasOnly = ['one-arm-dumbbell-row', 'barbell-hip-thrust', 'incline-dumbbell-press']
+      for (const n of named) for (const a of aliasOnly) expect(r.indexOf(n)).toBeLessThan(r.indexOf(a))
+      expect(r[0]).toBe('barbell-bench-press')
+    }
+  })
+
   it('requires every term somewhere in the fields', () => {
     expect(top('bench decline')).toEqual(['decline-barbell-bench-press'])
     expect(top('zzqx')).toEqual([])

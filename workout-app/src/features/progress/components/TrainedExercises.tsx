@@ -1,7 +1,9 @@
 /**
- * Exercises the user has trained, most recent first: e1RM sparkline (reps for bodyweight
- * exercises) and the latest best set. Search (he/en/aliases) + muscle-group filter (Sheet).
- * Tap → the exercise's Progress tab.
+ * Exercises the user has trained, most recent first: a sparkline of the metric the
+ * exercise's chart opens on (lib/metrics.defaultMetricFor: e1RM for low-rep work, weight or
+ * reps for high-rep work, reps for bodyweight, seconds for timed) and the latest best set.
+ * Search (he/en/aliases) + muscle-group filter (Sheet). Tap → the exercise's Progress tab.
+ * At large text sizes the sparkline steps aside so the name keeps the row.
  */
 import { useMemo, useState } from 'react'
 import { Link } from 'wouter'
@@ -21,7 +23,7 @@ import { Num } from '@/ui/Num'
 import { Section } from '@/ui/Section'
 import { Sheet } from '@/ui/Sheet'
 import type { TrainingIndex } from '../data'
-import { metricSeries } from '../lib/metrics'
+import { defaultMetricFor, metricSeries, withDurations } from '../lib/metrics'
 import { progressStrings } from '../strings'
 import { SetValue } from './SetValue'
 
@@ -39,11 +41,12 @@ export function TrainedExercises({ index }: { index: TrainingIndex }) {
     for (const [id, sets] of index.setsByExercise) {
       const ex = lookup(id)
       const traits = index.traitsFor(id)
-      const series = exerciseSeries(sets, traits, index.bwAt)
+      const timed = ex.logType === 'duration'
+      const series = withDurations(exerciseSeries(sets, traits, index.bwAt), sets)
       if (!series.length) continue
-      const pts = metricSeries(series, traits.bodyweight ? 'reps' : 'e1rm')
+      const pts = metricSeries(series, defaultMetricFor(series, sets, traits, timed))
       const last = series[series.length - 1]
-      out.push({ id, ex, traits, last, sessions: series.length, spark: pts.map((p) => ({ x: p.at, y: p.value })), lastPR: !!pts[pts.length - 1]?.pr })
+      out.push({ id, ex, traits, timed, last, sessions: series.length, spark: pts.map((p) => ({ x: p.at, y: p.value })), lastPR: !!pts[pts.length - 1]?.pr })
     }
     return out.sort((a, b) => b.last.at - a.last.at)
   }, [index, lookup])
@@ -68,8 +71,9 @@ export function TrainedExercises({ index }: { index: TrainingIndex }) {
 
   return (
     <Section title={s.exercisesTitle} gutter={false}>
-      <div className="flex gap-2 px-4">
-        <label className="relative min-w-0 flex-1">
+      {/* Search and filter share a line; at large text sizes the filter wraps below. */}
+      <div className="flex flex-wrap gap-2 px-4">
+        <label className="relative min-w-0 flex-[1_1_10rem]">
           <span className="sr-only">{s.searchLabel}</span>
           <MagnifyingGlassIcon aria-hidden size={20} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-ink-3" />
           <input
@@ -93,7 +97,7 @@ export function TrainedExercises({ index }: { index: TrainingIndex }) {
         </label>
         <Button
           variant="secondary"
-          className={cn('max-w-[45%] px-3', group !== 'all' && 'text-ink')}
+          className={cn('max-w-full px-3', group !== 'all' && 'text-ink')}
           iconEnd={<CaretDownIcon size={16} weight="bold" />}
           onClick={() => setSheet(true)}
           aria-label={`${s.groupFilter}: ${group === 'all' ? s.allGroups : c.groups[group]}`}
@@ -105,7 +109,7 @@ export function TrainedExercises({ index }: { index: TrainingIndex }) {
       {filtered.length === 0 ? (
         <p className="px-4 py-6 text-body text-ink-2">{s.noMatches}</p>
       ) : (
-        <ul role="list" className="mt-3 border-y border-line">
+        <ul role="list" className="@container mt-3 border-y border-line">
           {filtered.map((i) => (
             <li key={i.id} className="relative not-last:border-b not-last:border-line">
               <Link
@@ -113,17 +117,23 @@ export function TrainedExercises({ index }: { index: TrainingIndex }) {
                 className="flex min-h-16 items-center gap-3 px-4 py-2 outline-offset-[-2px] transition-colors duration-fast active:bg-press"
               >
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="line-clamp-2 text-body text-ink">{text(i.ex.name)}</span>
+                  <span className="break-words text-body text-ink [text-align:match-parent]" dir="auto">
+                    {text(i.ex.name)}
+                  </span>
                   <span className="flex flex-wrap items-baseline gap-x-1.5 text-caption text-ink-2">
-                    {i.last.best && (
-                      <SetValue kg={i.last.best.weightKg} reps={i.last.best.reps} bodyweight={i.traits.bodyweight} className="text-ink" />
+                    {i.timed ? (
+                      <SetValue kg={null} reps={null} timed durationSec={i.last.maxSec} className="text-ink" />
+                    ) : (
+                      i.last.best && <SetValue kg={i.last.best.weightKg} reps={i.last.best.reps} bodyweight={i.traits.bodyweight} className="text-ink" />
                     )}
                     {i.traits.perHand && <span>{c.perHand}</span>}
                     <span aria-hidden>·</span>
                     <span>{when(i.last.at)}</span>
                   </span>
                 </span>
-                <Sparkline values={i.spark} lastIsPR={i.lastPR} className="text-ink-3" />
+                <span className="hidden shrink-0 @min-[20rem]:block">
+                  <Sparkline values={i.spark} lastIsPR={i.lastPR} className="text-ink-3" />
+                </span>
                 <ForwardIcon aria-hidden size={20} className="shrink-0 text-ink-3" />
               </Link>
             </li>

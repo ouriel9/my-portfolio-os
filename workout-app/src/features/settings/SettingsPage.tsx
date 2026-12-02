@@ -1,6 +1,7 @@
 /**
  * /settings — preferences in grouped rows (no cards). Every picker is a Sheet;
- * changes apply at once (language flips the document direction immediately).
+ * changes apply at once (language flips the document direction immediately, and
+ * template programs the user never edited follow the new language).
  * The rest-timer group is the timer module's own TimerSettingsSection.
  */
 import { useState } from 'react'
@@ -28,9 +29,16 @@ import { PageHeader } from '@/ui/PageHeader'
 import { AboutSection } from './components/AboutSection'
 import { ChoiceSheet } from './components/ChoiceSheet'
 import { DataSection } from './components/DataSection'
+import { relocalizePrograms } from './relocalize'
 import { LANGUAGE_NAMES, settingsStrings } from './strings'
 
 type Picker = 'language' | 'units' | 'theme' | 'week' | null
+
+/** Switch the UI language and carry untouched template program text (names, focus lines) along. */
+async function changeLanguage(from: Locale, to: Locale) {
+  await setSettings({ locale: to })
+  await relocalizePrograms(from, to)
+}
 
 export default function SettingsPage() {
   const t = useStrings(settingsStrings)
@@ -96,7 +104,7 @@ export default function SettingsPage() {
           { value: 'he', label: <span lang="he">{LANGUAGE_NAMES.he}</span> },
           { value: 'en', label: <span lang="en">{LANGUAGE_NAMES.en}</span> },
         ]}
-        onChoose={(locale) => void setSettings({ locale })}
+        onChoose={(locale) => void changeLanguage(s.locale, locale)}
       />
       <ChoiceSheet<Units>
         open={picker === 'units'}

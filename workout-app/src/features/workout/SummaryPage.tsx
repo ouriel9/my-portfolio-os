@@ -312,13 +312,17 @@ function TargetsToggle({ session, done }: { session: Session; done: WorkoutSet[]
   const program = useProgram(session.programId ?? null)
   const workout = program?.workouts.find((w) => w.id === session.workoutId)
 
+  // Written exactly where the workout screen reads it: slot.targetKg (kg, the working load;
+  // added load for bodyweight), keyed by the session exercise's slot, and only while the slot
+  // still holds that exercise (a replaced exercise's sets never become the old slot's target).
   const targets = useMemo(() => {
     const out: Record<string, number> = {}
     if (!workout) return out
     for (const se of session.exercises) {
-      if (!se.slotId || !workout.exercises.some((x) => x.id === se.slotId)) continue
+      const slot = se.slotId ? workout.exercises.find((x) => x.id === se.slotId) : undefined
+      if (!slot || slot.exerciseId !== se.exerciseId) continue
       const w = workingLoad(done.filter((s) => s.sessionExerciseId === se.id))
-      if (w != null) out[se.slotId] = w
+      if (w != null) out[slot.id] = w
     }
     return out
   }, [workout, session.exercises, done])

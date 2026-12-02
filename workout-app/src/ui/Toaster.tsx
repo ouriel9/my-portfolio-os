@@ -1,6 +1,9 @@
 /**
- * Toaster + toast helpers (sonner). Top-centre (keeps the bottom thumb zone free),
- * below the status bar, RTL-aware, themed from tokens. Mounted once in App.
+ * Toaster + toast helpers (sonner). Bottom-centre snackbars, stacked just above
+ * whatever is docked at the bottom (tab bar + active-workout bar, the rest
+ * timer, the workout keypad), so they never cover the screen header and the Undo
+ * action stays in the thumb zone. RTL-aware, themed from tokens, the region is
+ * named in the UI language. Mounted once in App.
  *
  *   import { toast, toastUndo } from '@/ui/Toaster'
  *   toastUndo('הסט נמחק', () => restoreSet(set))      // 6 s, "ביטול פעולה" action
@@ -12,16 +15,22 @@
 import { Toaster as Sonner, toast as sonnerToast, type ExternalToast } from 'sonner'
 import { getLocale, isRTL, useLocale } from '@/i18n'
 import { common } from '@/i18n/common'
+import { uiStrings } from './strings'
+
+/** Clears the measured bottom chrome (--shell-bottom) and the workout docks, at least the safe area. */
+const BOTTOM =
+  'calc(max(var(--shell-bottom, 0px) + var(--rest-dock-h, 0px) + var(--pad-dock-h, 0px), var(--safe-bottom, 0px)) + 8px)'
 
 export function Toaster() {
   const locale = useLocale()
   return (
     <Sonner
-      position="top-center"
+      position="bottom-center"
       dir={isRTL(locale) ? 'rtl' : 'ltr'}
-      offset={{ top: 'calc(var(--safe-top) + 8px)' }}
-      mobileOffset={{ top: 'calc(var(--safe-top) + 8px)', left: '8px', right: '8px' }}
-      swipeDirections={['top']}
+      containerAriaLabel={uiStrings[locale].notifications}
+      offset={{ bottom: BOTTOM }}
+      mobileOffset={{ bottom: BOTTOM, left: '8px', right: '8px' }}
+      swipeDirections={['bottom']}
       visibleToasts={3}
       duration={4000}
       gap={8}

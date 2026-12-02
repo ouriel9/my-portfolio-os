@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { prsForSet } from '@/core/stats'
 import type { WorkoutSet } from '@/core/types'
 import { makeBodyweightAt } from './bodyweight'
-import { availableMetrics, inRange, metricSeries, rangeStart } from './metrics'
+import { roundShown } from '../format'
+import { availableMetrics, defaultMetricFor, e1rmSources, inRange, metricSeries, rangeStart, withDurations } from './metrics'
 import { buildPRFeed, exercisePRs } from './prFeed'
 import { bucketByWeek, groupByBand, muscleRows, shiftWeek, weekBounds, weekStartFor } from './weeks'
 import { exerciseSeries } from '@/core/stats'
@@ -144,6 +145,83 @@ describe('metric series', () => {
     const pts = [{ at: new Date(2026, 5, 1).getTime() }, { at: new Date(2026, 10, 20).getTime() }]
     expect(inRange(pts, '1m', now)).toHaveLength(1)
     expect(inRange(pts, 'all', now)).toHaveLength(2)
+  })
+})
+
+describe('default chart metric', () => {
+  /** One session per day: `sets` of (kg × reps). */
+  const history = (sessions: Array<Array<[number, number]>>) =>
+    sessions.flatMap((ss, i) => ss.map(([kg, r], k) => set(`d${i}`, kg, r, i * 864e5 + k * 60_000)))
+
+  it('opens on e1RM for low-rep work', () => {
+    const sets = history(Array.from({ length: 8 }, (_, i) => [[80 + i * 2.5, 6], [80 + i * 2.5, 6]]))
+    expect(defaultMetricFor(exerciseSeries(sets), sets, {})).toBe('e1rm')
+  })
+
+  it('high-rep work at a fixed load opens on reps (calf raise 100 × 13 → 21)', () => {
+    const sets = history(Array.from({ length: 18 }, (_, i) => [[100, 13 + Math.floor(i / 2)], [100, 12 + Math.floor(i / 2)]]))
+    const series = exerciseSeries(sets)
+    // e1RM exists only for the first sessions (≤ 12 reps), so the chart would show a false decline.
+    expect(series.filter((p) => p.e1rm != null).length).toBeLessThan(4)
+    expect(defaultMetricFor(series, sets, {})).toBe('reps')
+  })
+
+  it('high-rep work with rising loads opens on weight (double progression)', () => {
+    const sets = history(Array.from({ length: 12 }, (_, i) => [[10 + Math.floor(i / 3) * 2.5, 12 + (i % 3) * 3]]))
+    expect(defaultMetricFor(exerciseSeries(sets), sets, {})).toBe('max')
+  })
+
+  it('bodyweight → reps, timed → time', () => {
+    const sets = history([[[0, 10]], [[0, 12]]])
+    expect(defaultMetricFor(exerciseSeries(sets, { bodyweight: true }), sets, { bodyweight: true })).toBe('reps')
+    expect(defaultMetricFor([], [], {}, true)).toBe('time')
+    expect(availableMetrics({}, false, true)).toEqual(['time'])
+  })
+
+  it('looks at the current block: an old low-rep phase does not keep e1RM as the default', () => {
+    const old = Array.from({ length: 20 }, (_, i): Array<[number, number]> => [[60, 8 + (i % 2)]])
+    const now = Array.from({ length: 12 }, (_, i): Array<[number, number]> => [[40, 15 + (i % 4)]])
+    const sets = history([...old, ...now])
+    expect(defaultMetricFor(exerciseSeries(sets), sets, {})).not.toBe('e1rm')
+  })
+})
+
+describe('e1RM source set', () => {
+  it('names the ≤ 10-rep set that produced the estimate, not a higher-scoring 11–12-rep set', () => {
+    const a = set('a', 100, 12, 1) // chart e1RM 140 (low confidence)
+    const b = set('a', 100, 8, 2) //  ≈ 125 (confident, wins)
+    const series = exerciseSeries([a, b])
+    const src = e1rmSources([a, b], {})
+    expect(src.get('a')?.id).toBe(b.id)
+    expect(series[0].e1rmLowConfidence).toBe(false)
+    // core's `best` (by score) is the 12-rep set: the readout must not use it.
+    expect(series[0].best).toMatchObject({ reps: 12 })
+  })
+  it('falls back to the best 11–12-rep set when that is all there is', () => {
+    const a = set('a', 50, 11, 1)
+    const b = set('a', 52.5, 12, 2)
+    expect(e1rmSources([a, b, set('a', 40, 20, 3)], {}).get('a')?.id).toBe(b.id)
+  })
+})
+
+describe('timed sets', () => {
+  it('chart the longest hold per session', () => {
+    const t = (sid: string, sec: number, at: number): WorkoutSet => ({ ...set(sid, 0, 0, at), reps: null, durationSec: sec })
+    const sets = [t('a', 30, 1), t('a', 45, 2), t('b', 50, 10)]
+    const pts = metricSeries(withDurations(exerciseSeries(sets), sets), 'time')
+    expect(pts.map((p) => p.value)).toEqual([45, 50])
+    expect(pts[1].pr).toBe(true)
+  })
+})
+
+describe('shown rounding', () => {
+  it('rounds estimates under 40 to 0.5 and whole numbers above, so deltas match the readouts', () => {
+    const last = roundShown('load', 10.25, 'kg', true)
+    const first = roundShown('load', 10.5, 'kg', true)
+    expect(last - first).toBe(0) // 10.25 shows as 10.5: "↓ 0.5 since …" would contradict it
+    expect(roundShown('load', 93.4, 'kg', true)).toBe(93)
+    expect(roundShown('load', 62.504, 'kg')).toBe(62.5)
+    expect(roundShown('time', 44.6, 'kg')).toBe(45)
   })
 })
 

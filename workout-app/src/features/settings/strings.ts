@@ -74,6 +74,7 @@ export const settingsStrings = defineStrings({
       `Backup from {date}: ${sessions === 1 ? '{sessions} workout' : '{sessions} workouts'}, ${sets === 1 ? '{sets} set' : '{sets} sets'}, ${programs === 1 ? '{programs} program' : '{programs} programs'}. Everything on this device now will be replaced.`,
     importConfirm: 'Replace all data',
     importDone: 'Backup restored',
+    importUndone: 'Your previous data is back',
     restoredSummary: (sessions: number, sets: number) =>
       `${sessions === 1 ? '{sessions} workout' : '{sessions} workouts'} · ${sets === 1 ? '{sets} set' : '{sets} sets'}`,
     importErrors: {
@@ -157,6 +158,7 @@ export const settingsStrings = defineStrings({
       `גיבוי מ־{date}: ${sessions === 1 ? 'אימון אחד' : '{sessions} אימונים'}, ${sets === 1 ? 'סט אחד' : '{sets} סטים'}, ${programs === 1 ? 'תוכנית אחת' : '{programs} תוכניות'}. כל מה שיש עכשיו במכשיר יוחלף.`,
     importConfirm: 'החלפת כל הנתונים',
     importDone: 'הגיבוי שוחזר',
+    importUndone: 'הנתונים הקודמים הוחזרו',
     restoredSummary: (sessions: number, sets: number) =>
       `${sessions === 1 ? 'אימון אחד' : '{sessions} אימונים'} · ${sets === 1 ? 'סט אחד' : '{sets} סטים'}`,
     importErrors: {

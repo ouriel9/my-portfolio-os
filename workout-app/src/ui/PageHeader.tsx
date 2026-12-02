@@ -10,7 +10,7 @@
  * `back`: true → in-app history back (falls back to "/"), a path → back with that fallback,
  * a function → custom. The chevron mirrors in RTL.
  */
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { goBack } from '@/app/navigation'
 import { useStrings } from '@/i18n'
 import { cn } from './cn'
@@ -49,7 +49,9 @@ export function PageHeader({
   const t = useStrings(uiStrings)
   const barRef = useRef<HTMLDivElement>(null)
   const titleRef = useRef<HTMLDivElement>(null)
+  const rowRef = useRef<HTMLDivElement>(null)
   const [collapsed, setCollapsed] = useState(!!compact)
+  const tight = useTightRow(rowRef)
 
   useEffect(() => {
     if (compact) return setCollapsed(true)
@@ -89,23 +91,38 @@ export function PageHeader({
           'border-b border-transparent transition-colors duration-moderate data-collapsed:border-line',
         )}
       >
-        <div className="relative flex h-12 items-center gap-1 px-1">
-          {back ? (
-            <IconButton label={backLabel ?? t.back} icon={<BackIcon />} onClick={onBack} />
-          ) : (
-            <span className="w-3" aria-hidden />
+        {/* Three columns: back · compact title · actions. The sides get their full width first; the title takes
+            what is left (centred on the screen when it fits, truncated when it does not), so it is never drawn
+            over the actions (e.g. the workout clock). When even the sides do not fit (very large text on a
+            small phone) the row turns `data-tight`: the actions may wrap onto two lines instead of overflowing. */}
+        <div
+          ref={rowRef}
+          data-tight={tight || undefined}
+          className={cn(
+            'grid min-h-12 items-center gap-x-2 px-1',
+            tight
+              ? 'grid-cols-[auto_minmax(0,1fr)_auto]'
+              : 'grid-cols-[minmax(max-content,1fr)_minmax(0,max-content)_minmax(max-content,1fr)]',
           )}
+        >
+          <div className="flex items-center justify-start">
+            {back ? (
+              <IconButton label={backLabel ?? t.back} icon={<BackIcon />} onClick={onBack} />
+            ) : (
+              <span className="w-3" aria-hidden />
+            )}
+          </div>
           <div
             aria-hidden={!collapsed}
             className={cn(
-              'pointer-events-none absolute inset-x-14 top-0 flex h-12 items-center justify-center',
+              'pointer-events-none min-w-0 text-center',
               'transition-[opacity,translate] duration-moderate ease-spring',
               collapsed ? 'translate-y-0 opacity-100' : 'translate-y-1 opacity-0',
             )}
           >
-            <span className="truncate text-label text-ink">{compactTitle ?? title}</span>
+            <span className="block truncate text-label text-ink">{compactTitle ?? title}</span>
           </div>
-          <div className="ms-auto flex items-center gap-1">{actions}</div>
+          <div className={cn('flex min-w-0 items-center justify-end gap-1', tight && 'flex-wrap py-1')}>{actions}</div>
         </div>
       </div>
       {!compact && (
@@ -119,4 +136,31 @@ export function PageHeader({
       )}
     </header>
   )
+}
+
+/**
+ * True while the header row cannot fit its back button and actions side by side
+ * (their natural width is remembered so the row only relaxes once it fits again).
+ */
+function useTightRow(ref: React.RefObject<HTMLDivElement | null>) {
+  const [tight, setTight] = useState(false)
+  const need = useRef(0)
+  useLayoutEffect(() => {
+    const row = ref.current
+    if (!row || typeof ResizeObserver === 'undefined') return
+    const check = () => {
+      if (!tight) {
+        if (row.scrollWidth > row.clientWidth + 1) {
+          need.current = row.scrollWidth
+          setTight(true)
+        }
+      } else if (row.clientWidth >= need.current) setTight(false)
+    }
+    check()
+    const ro = new ResizeObserver(check)
+    ro.observe(row)
+    for (const child of Array.from(row.children)) ro.observe(child)
+    return () => ro.disconnect()
+  }, [ref, tight])
+  return tight
 }

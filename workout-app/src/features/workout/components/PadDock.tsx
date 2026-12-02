@@ -3,19 +3,27 @@
  * rest dock when a rest is running). Edits one cell at a time; every key is
  * written to the DB immediately. The draft starts as the ghost so ± steps from
  * what the lifter sees, while the first digit replaces it (NumberPad editKey).
+ *
+ * Screen readers hear the value as it is typed (polite live readout). At large text the
+ * dock is capped below the screen height with its header pinned, the keys shrink with the
+ * viewport, the header shows the value being typed, and the rest countdown folds into the
+ * header (the page hides the rest dock meanwhile), so nothing the lifter needs is off-screen.
  */
 import { useState } from 'react'
+import { useLargeText, useRestClock } from '@/features/timer/api'
 import { useOverlay } from '@/app/overlays'
 import { updateSet } from '@/core/repo'
 import type { ExerciseDef, Units, WorkoutSet } from '@/core/types'
 import { formatWeight, fromDisplay, parseDecimal, stepFor } from '@/core/units'
 import { useStrings } from '@/i18n'
-import { CalculatorIcon, XIcon } from '@/ui/icons'
+import { formatClock } from '@/ui/Duration'
+import { CalculatorIcon, TimerIcon, XIcon } from '@/ui/icons'
 import { IconButton } from '@/ui/IconButton'
 import { m, spring } from '@/ui/motion'
 import { NumberPad } from '@/ui/NumberPad'
 import { Num } from '@/ui/Num'
 import { SegmentedControl } from '@/ui/SegmentedControl'
+import { useUnitLabel } from '@/ui/units'
 import type { PadField } from '../context'
 import type { Values } from '../logic'
 import { workoutStrings } from '../strings'
@@ -56,6 +64,8 @@ function initialDraft(set: WorkoutSet, field: PadField, ghost: Values | undefine
 export function PadDock(props: PadDockProps) {
   const { set, field, ex, exerciseName, number, ghost, incrementKg, units, onNext, onClose, onPlates, captureKeyboard } = props
   const t = useStrings(workoutStrings)
+  const unit = useUnitLabel()
+  const compact = useLargeText()
   const key = `${set.id}:${field}`
   const bw = ex.logType === 'bodyweight_reps'
 
@@ -95,7 +105,21 @@ export function PadDock(props: PadDockProps) {
     if (draft !== '') persistWeight(draft, negative)
   }
 
-  const fieldLabel = field === 'weight' ? (bw ? (assist ? t.padAssisted : t.padAdded) : t.padWeight) : field === 'reps' ? t.padReps : t.padTime
+  const fieldLabel =
+    field === 'weight'
+      ? bw
+        ? assist
+          ? t.padAssisted
+          : t.padAdded
+        : ex.perHand
+          ? t.padWeightPerHand
+          : t.padWeight
+      : field === 'reps'
+        ? t.padReps
+        : t.padTime
+  const valueUnit = field === 'weight' ? unit : field === 'duration' ? t.colTime : undefined
+  const signedDraft = draft && field === 'weight' && bw ? `${assist ? '−' : '+'}${draft}` : draft
+  const readout = `${fieldLabel}: ${signedDraft ? `${signedDraft}${valueUnit ? ` ${valueUnit}` : ''}` : t.cellEmpty}`
   const step = field === 'weight' ? stepFor(units, incrementKg) : field === 'reps' ? 1 : 5
   const showPlates = field === 'weight' && BARBELLS.includes(ex.equipment)
 
@@ -106,15 +130,27 @@ export function PadDock(props: PadDockProps) {
       initial={{ y: '100%' }}
       animate={{ y: 0 }}
       transition={spring.moderate}
-      className="fixed inset-x-0 z-timer border-t border-line bg-raised shadow-overlay light:border-t-0"
+      className="fixed inset-x-0 z-timer flex max-h-[calc(100dvh-var(--rest-dock-h,0px)-var(--safe-top)-8rem)] flex-col border-t border-line bg-raised shadow-overlay light:border-t-0"
       style={{ bottom: 'var(--rest-dock-h, 0px)' }}
     >
-      <div className="mx-auto max-w-xl px-2 pb-[calc(0.5rem+var(--safe-bottom))]">
-        <div className="flex min-h-12 items-center gap-2 ps-2">
+      <span className="sr-only" aria-live="polite">
+        {readout}
+      </span>
+      <div className="mx-auto flex min-h-0 w-full max-w-xl flex-col px-2 pb-[calc(0.5rem+var(--safe-bottom))]">
+        <div className="flex min-h-12 shrink-0 items-center gap-2 ps-2">
           <p className="min-w-0 flex-1 truncate text-label text-ink">
             {tpl(t.padContext, { n: <Num value={number} />, field: fieldLabel })}
-            <span className="font-normal text-ink-2"> · {exerciseName}</span>
+            {compact ? (
+              // The edited cell may be scrolled away at large text: show the value here.
+              <span aria-hidden>
+                {' '}
+                <Num value={signedDraft || null} unit={valueUnit} className="text-title font-bold" />
+              </span>
+            ) : (
+              <span className="font-normal text-ink-2"> · {exerciseName}</span>
+            )}
           </p>
+          {compact && <MiniRest />}
           {field === 'weight' && bw && (
             <SegmentedControl
               label={t.loadMode}
@@ -140,6 +176,9 @@ export function PadDock(props: PadDockProps) {
           <IconButton label={t.padClose} icon={<XIcon />} onClick={onClose} />
         </div>
         <NumberPad
+          // Keys follow the viewport height (56 px on normal phones, shorter at large text) so the
+          // dock never grows taller than the screen.
+          className="min-h-0 shrink overflow-y-auto auto-rows-[min(3.5rem,max(44px,9dvh))] [&>*]:h-auto"
           value={draft}
           onValueChange={change}
           editKey={key}
@@ -155,5 +194,22 @@ export function PadDock(props: PadDockProps) {
         />
       </div>
     </m.div>
+  )
+}
+
+/** The rest countdown, folded into the keypad header while the rest dock is hidden (large text). */
+function MiniRest() {
+  const clock = useRestClock()
+  const t = useStrings(workoutStrings)
+  if (!clock.active) return null
+  return (
+    <span
+      role="timer"
+      aria-label={`${t.restLabel} ${formatClock(clock.remainingSec)}`}
+      className="inline-flex shrink-0 items-center gap-1 text-label text-ink-2"
+    >
+      <TimerIcon size={18} aria-hidden />
+      <Num value={formatClock(clock.remainingSec)} />
+    </span>
   )
 }

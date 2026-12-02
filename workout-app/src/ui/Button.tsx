@@ -13,7 +13,9 @@
  *  - secondary    tonal fill (ink at 10 %). Everyday actions.
  *  - ghost        text only, pressed tint. Tertiary/inline actions.
  *  - destructive  red text only. Always names the object ("מחיקת אימון B").
- * Sizes: lg = 56 (logging path, sheet footers), md = 44 (everything else).
+ * Sizes: lg = 56 (logging path, sheet footers), md = 44 (everything else). These are
+ * MINIMUM heights: at large text sizes a label that no longer fits wraps onto a
+ * second line and the button grows (never "Start work…").
  * Copy: verb + object, 1–4 words; Hebrew uses verbal nouns (התחלת…, שמירת…, מחיקת…).
  */
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
@@ -36,7 +38,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const base =
-  'press relative inline-flex shrink-0 items-center justify-center gap-2 rounded-md whitespace-nowrap ' +
+  'press relative inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-md text-center ' +
   'font-semibold outline-offset-2 disabled:opacity-40 aria-disabled:opacity-40'
 
 const variants: Record<ButtonVariant, string> = {
@@ -47,8 +49,8 @@ const variants: Record<ButtonVariant, string> = {
 }
 
 const sizes: Record<ButtonSize, string> = {
-  lg: 'h-14 px-6 text-body [&_svg]:size-6',
-  md: 'h-11 px-4 text-label [&_svg]:size-5',
+  lg: 'min-h-14 px-6 py-2 text-body [&_svg]:size-6 [&_svg]:shrink-0',
+  md: 'min-h-11 px-4 py-1.5 text-label [&_svg]:size-5 [&_svg]:shrink-0',
 }
 
 /** Class string for non-button elements that must look like a Button (e.g. a wouter <Link>). */
@@ -77,7 +79,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     >
       <span className={cn('inline-flex min-w-0 items-center gap-2', loading && 'invisible')}>
         {icon}
-        {children != null && <span className="truncate">{children}</span>}
+        {children != null && <span className="min-w-0 text-balance break-words">{children}</span>}
         {iconEnd}
       </span>
       {loading && (

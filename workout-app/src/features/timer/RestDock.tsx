@@ -11,6 +11,9 @@
  *
  * Layout (thumb zone): label line, then the scoreboard digits and −15 / +15 / skip (56 px).
  * Tap anywhere outside the buttons to open the full-height scoreboard (pause/resume there).
+ * Large text (useLargeText): one compact row, digits + status + skip; ±15 live in the scoreboard.
+ * `hidden`: the workout screen folds the dock into the keypad header while typing at large
+ * text (the scoreboard and the "rest over" announcement keep working).
  * Digits update once per second from `endsAt` and do not roll (no NumberFlow: a rolling digit
  * every second is exactly the motion design-principles §4 rules out; the tabular, compressed
  * face keeps the width steady, and ±15 is acknowledged by the bar jump + a haptic).
@@ -24,19 +27,21 @@ import { CaretUpIcon, PlayIcon, SkipForwardIcon } from '@/ui/icons'
 import { AnimatePresence, exit, m, spring } from '@/ui/motion'
 import { resumeRest, skipRest } from './api'
 import { bidiSafe } from './bidi'
-import { DrainBar } from './DrainBar'
+import { DrainBar, WARN_SECONDS } from './DrainBar'
 import { FinishFlash } from './FinishFlash'
 import { AdjustButton, RestScoreboard } from './RestScoreboard'
 import { timerStrings } from './strings'
 import { initRestTimerSync } from './sync'
 import { useFinishFlash } from './useFinishFlash'
 import { useKeepAwake } from './useKeepAwake'
+import { useLargeText } from './useLargeText'
 import { useRestClock } from './useRestClock'
 
-export function RestDock({ className }: { className?: string }) {
+export function RestDock({ className, hidden = false }: { className?: string; hidden?: boolean }) {
   const t = useStrings(timerStrings)
   const clock = useRestClock()
   const finishedShown = useFinishFlash(clock.finishedAt)
+  const compact = useLargeText()
   const [expanded, setExpanded] = useState(false)
   const dock = useRef<HTMLDivElement>(null)
 
@@ -46,7 +51,7 @@ export function RestDock({ className }: { className?: string }) {
   useKeepAwake(clock.active)
 
   const finished = !clock.active && finishedShown != null
-  const visible = clock.active || finished
+  const visible = (clock.active || finished) && !hidden
 
   // Publish the dock height for the workout screen's bottom padding.
   useLayoutEffect(() => {
@@ -72,9 +77,59 @@ export function RestDock({ className }: { className?: string }) {
   }, [])
 
   const meta = clock.meta
-  const label = [finished ? t.restOver : clock.paused ? t.paused : t.rest, bidiSafe(meta?.next || meta?.label || '')]
-    .filter(Boolean)
-    .join(' · ')
+  const warn = clock.running && clock.remainingSec <= WARN_SECONDS
+  const status = finished ? t.restOver : clock.paused ? t.paused : warn ? t.lastSeconds : null
+  const label = [status ?? t.rest, bidiSafe(meta?.next || meta?.label || '')].filter(Boolean).join(' · ')
+
+  const skip = (
+    <IconButton
+      size="lg"
+      variant="secondary"
+      label={t.skip}
+      icon={<SkipForwardIcon weight="fill" />}
+      className="rounded-md"
+      onClick={(e) => {
+        e.stopPropagation()
+        tap()
+        skipRest()
+      }}
+    />
+  )
+  const resume = (
+    <IconButton
+      size="lg"
+      variant="secondary"
+      label={t.resume}
+      icon={<PlayIcon weight="fill" />}
+      className="rounded-md"
+      onClick={(e) => {
+        e.stopPropagation()
+        tap()
+        resumeRest()
+      }}
+    />
+  )
+  // The digits are the button's visible name; the sr-only prefix says what tapping does.
+  const digits = (
+    <button
+      type="button"
+      disabled={!clock.active}
+      onClick={(e) => {
+        e.stopPropagation()
+        open()
+      }}
+      className={cn(
+        'flex h-14 shrink-0 items-center rounded-md text-start outline-offset-2',
+        !compact && 'grow basis-auto',
+        clock.paused || finished ? 'text-ink-2' : 'text-ink',
+      )}
+    >
+      <span className="sr-only">{`${t.expand}, ${t.timeLeft} `}</span>
+      <span role="timer" className="font-extrabold">
+        <Duration seconds={clock.remainingSec} size={compact ? 'num' : 'num-lg'} condensed="compressed" />
+      </span>
+    </button>
+  )
 
   return (
     <>
@@ -98,83 +153,43 @@ export function RestDock({ className }: { className?: string }) {
           >
             <FinishFlash at={finished ? finishedShown : null} />
             <DrainBar clock={clock} finished={finished} className="h-1" />
-            <div className="mx-auto max-w-xl px-4 pb-3 pt-2">
-
-              <div className="flex min-h-6 items-center gap-2">
+            {compact ? (
+              <div className="mx-auto flex max-w-xl items-center gap-2 px-4 py-2">
+                {digits}
                 <p className={cn('min-w-0 flex-1 truncate text-caption', finished ? 'text-label text-ink' : 'text-ink-2')}>
-                  <bdi>{label}</bdi>
+                  {status}
                 </p>
-                {clock.active && <CaretUpIcon aria-hidden size={16} className="shrink-0 text-ink-3" />}
+                {clock.active && clock.paused && resume}
+                {clock.active && skip}
               </div>
+            ) : (
+              <div className="mx-auto max-w-xl px-4 pb-3 pt-2">
+                <div className="flex min-h-6 items-center gap-2">
+                  <p className={cn('min-w-0 flex-1 truncate text-caption', finished ? 'text-label text-ink' : 'text-ink-2')}>
+                    <bdi>{label}</bdi>
+                  </p>
+                  {clock.active && <CaretUpIcon aria-hidden size={16} className="shrink-0 text-ink-3" />}
+                </div>
 
-              {/* Wraps the buttons onto a second line instead of clipping (narrow screens, 200 % text). */}
-              <div className="mt-1 flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  disabled={!clock.active}
-                  aria-label={`${t.expand}, ${t.timeLeft}`}
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    open()
-                  }}
-                  className={cn(
-                    'flex h-14 shrink-0 grow basis-auto items-center rounded-md text-start outline-offset-2',
-                    clock.paused || finished ? 'text-ink-2' : 'text-ink',
+                {/* Wraps the buttons onto a second line instead of clipping (narrow screens). */}
+                <div className="mt-1 flex flex-wrap items-center gap-2">
+                  {digits}
+                  {clock.active && !clock.paused && (
+                    <>
+                      <AdjustButton delta={-15} label={t.minus15} />
+                      <AdjustButton delta={15} label={t.plus15} />
+                      {skip}
+                    </>
                   )}
-                >
-                  <span role="timer" className="font-extrabold">
-                    <Duration seconds={clock.remainingSec} size="num-lg" condensed="compressed" />
-                  </span>
-                </button>
-
-                {clock.active && !clock.paused && (
-                  <>
-                    <AdjustButton delta={-15} label={t.minus15} />
-                    <AdjustButton delta={15} label={t.plus15} />
-                    <IconButton
-                      size="lg"
-                      variant="secondary"
-                      label={t.skip}
-                      icon={<SkipForwardIcon weight="fill" />}
-                      className="rounded-md"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        tap()
-                        skipRest()
-                      }}
-                    />
-                  </>
-                )}
-                {clock.active && clock.paused && (
-                  <>
-                    <IconButton
-                      size="lg"
-                      variant="secondary"
-                      label={t.resume}
-                      icon={<PlayIcon weight="fill" />}
-                      className="rounded-md"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        tap()
-                        resumeRest()
-                      }}
-                    />
-                    <IconButton
-                      size="lg"
-                      variant="secondary"
-                      label={t.skip}
-                      icon={<SkipForwardIcon weight="fill" />}
-                      className="rounded-md"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        tap()
-                        skipRest()
-                      }}
-                    />
-                  </>
-                )}
+                  {clock.active && clock.paused && (
+                    <>
+                      {resume}
+                      {skip}
+                    </>
+                  )}
+                </div>
               </div>
-            </div>
+            )}
           </m.div>
         )}
       </AnimatePresence>

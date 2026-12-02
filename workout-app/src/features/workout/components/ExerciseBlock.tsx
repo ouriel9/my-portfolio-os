@@ -18,12 +18,12 @@ import { IconButton } from '@/ui/IconButton'
 import { DotsThreeIcon, EqualsIcon, NoteIcon, PlusIcon, TimerIcon, TrendDownIcon, TrendUpIcon, WrenchIcon } from '@/ui/icons'
 import { Num } from '@/ui/Num'
 import { Weight } from '@/ui/Weight'
-import { useUnitLabel } from '@/ui/units'
+import { useUnitLabel, useUnits } from '@/ui/units'
 import { useWorkout } from '../context'
 import { matchPrevious, resolveGhosts, sessionPRs, setNumbers } from '../logic'
 import { workoutStrings } from '../strings'
 import { tpl } from '../tpl'
-import { GRID, SetRow } from './SetRow'
+import { GRID, SetRow, WIDE_ONLY } from './SetRow'
 
 export interface ExerciseBlockProps {
   se: SessionExercise
@@ -32,14 +32,20 @@ export interface ExerciseBlockProps {
   prefs: ExercisePrefs | undefined
   /** Position inside a superset (1-based), shown as a small index chip. */
   supersetIndex?: number
+  /**
+   * The program slot's target weight (kg; added load for bodyweight), when this exercise
+   * still is the slot's exercise. The starting weight while the exercise has no history.
+   */
+  targetKg?: number | null
 }
 
-export function ExerciseBlock({ se, ex, sets, prefs, supersetIndex }: ExerciseBlockProps) {
+export function ExerciseBlock({ se, ex, sets, prefs, supersetIndex, targetKg = null }: ExerciseBlockProps) {
   const t = useStrings(workoutStrings)
   const c = useStrings(common)
   const L = useL()
   const unit = useUnitLabel()
-  const { sessionId, actions } = useWorkout()
+  const units = useUnits()
+  const { sessionId, rtl, actions } = useWorkout()
   const name = L.text(ex.name)
   const incrementKg = prefs?.incrementKg ?? ex.incrementKg
   const logType = ex.logType
@@ -51,14 +57,16 @@ export function ExerciseBlock({ se, ex, sets, prefs, supersetIndex }: ExerciseBl
 
   const suggestion = useMemo<Suggestion | null>(() => {
     if (!recent || logType === 'duration') return null
-    return suggestNext(recent, se.repMin, se.repMax, incrementKg)
-  }, [recent, logType, se.repMin, se.repMax, incrementKg])
+    return suggestNext(recent, se.repMin, se.repMax, incrementKg, { units })
+  }, [recent, logType, se.repMin, se.repMax, incrementKg, units])
 
   const lastSets = recent?.[0]?.sets
   const previous = useMemo(() => matchPrevious(sets, lastSets), [sets, lastSets])
+  // The target only seeds the ghosts once history has loaded (no flash of target → suggestion).
+  const target = recent && logType !== 'duration' ? targetKg : null
   const ghosts = useMemo(
-    () => resolveGhosts({ sets, previous, suggestion, logType, repMin: se.repMin, incrementKg }),
-    [sets, previous, suggestion, logType, se.repMin, incrementKg],
+    () => resolveGhosts({ sets, previous, suggestion, logType, repMin: se.repMin, incrementKg, units, targetKg: target }),
+    [sets, previous, suggestion, logType, se.repMin, incrementKg, units, target],
   )
   const numbers = useMemo(() => setNumbers(sets), [sets])
   const prs = useMemo(() => sessionPRs(sets, prior, traits), [sets, prior, traits])
@@ -73,7 +81,7 @@ export function ExerciseBlock({ se, ex, sets, prefs, supersetIndex }: ExerciseBl
   const muscle = ex.primary[0] ? c.muscles[ex.primary[0]] : null
 
   return (
-    <section aria-label={name} data-se-id={se.id} className="flex flex-col">
+    <section aria-label={name} data-se-id={se.id} className="@container flex flex-col">
       <div className="flex items-start gap-1 ps-4 pe-2">
         {supersetIndex != null && (
           <span aria-hidden className="mt-1.5 me-1 inline-grid size-6 shrink-0 place-items-center rounded-sm bg-tonal text-caption font-bold text-ink">
@@ -93,11 +101,14 @@ export function ExerciseBlock({ se, ex, sets, prefs, supersetIndex }: ExerciseBl
 
       <div className="flex items-center gap-3 px-4">
         <p className="min-w-0 flex-1 text-caption text-ink-2">
-          <Num
-            value={`${working} × ${se.repMin}–${se.repMax}`}
-            unit={logType === 'duration' ? c.sec : undefined}
-            className="font-semibold text-ink"
-          />
+          {logType === 'duration' ? (
+            // Sets × seconds: the unit belongs to the range, so each part is its own island.
+            <bdi dir={rtl ? 'rtl' : 'ltr'} className="whitespace-nowrap font-semibold text-ink">
+              <Num value={working} /> × <Num value={`${se.repMin}–${se.repMax}`} unit={c.sec} />
+            </bdi>
+          ) : (
+            <Num value={`${working} × ${se.repMin}–${se.repMax}`} className="font-semibold text-ink" />
+          )}
           {muscle && <> · {muscle}</>}
           {' · '}
           {c.equipment[ex.equipment]}
@@ -148,13 +159,25 @@ export function ExerciseBlock({ se, ex, sets, prefs, supersetIndex }: ExerciseBl
         </button>
       )}
 
-      <Hint suggestion={suggestion} recentLoad={lastSets ? workingLoad(lastSets) : null} se={se} logType={logType} />
+      <Hint
+        suggestion={suggestion}
+        recentLoad={lastSets ? workingLoad(lastSets) : null}
+        se={se}
+        logType={logType}
+        targetKg={target}
+      />
 
       <div className={cn(GRID, 'mt-2 px-4 pb-1 text-caption text-ink-3 *:min-w-0 *:truncate')} aria-hidden>
         <span className="text-center">{t.colSet}</span>
-        <span className="text-center">{t.colPrevious}</span>
+        <span className={cn('text-center', WIDE_ONLY)}>{t.colPrevious}</span>
         <span className="text-center">
-          {logType === 'duration' ? t.colTime : logType === 'bodyweight_reps' ? `+${unit}` : unit}
+          {logType === 'duration'
+            ? t.colTime
+            : logType === 'bodyweight_reps'
+              ? `+${unit}`
+              : ex.perHand
+                ? t.colPerHand(unit)
+                : unit}
         </span>
         <span className="text-center">{logType === 'duration' ? '' : t.colReps}</span>
         <span />
@@ -169,6 +192,7 @@ export function ExerciseBlock({ se, ex, sets, prefs, supersetIndex }: ExerciseBl
               previous={previous.get(s.id)}
               number={numbers.get(s.id) ?? s.index + 1}
               logType={logType}
+              perHand={ex.perHand}
               prKinds={prs.get(s.id)}
             />
           </div>
@@ -191,11 +215,13 @@ function Hint({
   recentLoad,
   se,
   logType,
+  targetKg,
 }: {
   suggestion: Suggestion | null
   recentLoad: number | null
   se: SessionExercise
   logType: ExerciseDef['logType']
+  targetKg: number | null
 }) {
   const t = useStrings(workoutStrings)
   const range = <Num value={`${se.repMin}–${se.repMax}`} />
@@ -210,7 +236,16 @@ function Hint({
   switch (suggestion.kind) {
     case 'new':
       return (
-        <p className="mt-1 px-4 text-caption text-ink-2">{tpl(t.hintNew, { range })}</p>
+        <p className="mt-1 px-4 text-caption text-ink-2">
+          {targetKg != null
+            ? tpl(t.hintTarget, {
+                weight: (
+                  <Weight kg={targetKg} sign={logType === 'bodyweight_reps'} className="font-semibold text-ink" />
+                ),
+                range,
+              })
+            : tpl(t.hintNew, { range })}
+        </p>
       )
     case 'weight': {
       const delta = suggestion.weightKg != null && recentLoad != null ? suggestion.weightKg - recentLoad : null

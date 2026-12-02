@@ -4,11 +4,14 @@
  * next exercise, and a non-gesture "remove" (the row also swipes away).
  * Every change is saved as it happens (whole program document); the sheet
  * keeps a local draft so steppers never lag behind the database.
+ * While the target weight is being typed, the NumberPad takes the sheet footer
+ * in place of "Done", so only one primary action shows at a time.
  */
 import { useEffect, useRef, useState } from 'react'
 import type { ExerciseDef, ProgramExercise, ProgramWorkout } from '@/core/types'
 import { formatWeight, fromDisplay, parseDecimal, stepFor } from '@/core/units'
 import { useOverlay } from '@/app/overlays'
+import { BidiText } from '@/features/exercises/components/BidiText'
 import { useL, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
 import {
@@ -24,6 +27,7 @@ import {
   useUnits,
 } from '@/ui'
 import { TrashIcon } from '@/ui/icons'
+import { isolateNumberRuns } from '../bidi'
 import { updateProgram } from '../data'
 import { clampSlot, linkedWithNext, setSupersetWithNext, updateSlot, updateWorkout } from '../model'
 import { programStrings } from '../strings'
@@ -43,6 +47,7 @@ export function SlotSheet({ programId, workout, slotId, open, onOpenChange, look
   const t = useStrings(programStrings)
   const c = useStrings(common)
   const { text } = useL()
+  const units = useUnits()
   const index = workout.exercises.findIndex((e) => e.id === slotId)
   const live = index >= 0 ? workout.exercises[index] : null
   // Keep showing the last slot while the sheet animates out after a removal.
@@ -51,17 +56,52 @@ export function SlotSheet({ programId, workout, slotId, open, onOpenChange, look
   const slot = live ?? (lastSlot.current?.id === slotId ? lastSlot.current : null)
   const ex = slot ? lookup(slot.exerciseId) : null
 
+  /* ── target weight: typed text in display units (kg in storage); the pad lives in the footer ── */
+  const [typed, setTyped] = useState<{ slotId: string; value: string; editing: boolean } | null>(null)
+  const [wasOpen, setWasOpen] = useState(open)
+  if (open !== wasOpen) {
+    setWasOpen(open)
+    if (open) setTyped(null) // start from the stored value each time the sheet opens
+  }
+  const mine = slot && typed?.slotId === slot.id ? typed : null
+  const weight = mine ? mine.value : slot?.targetKg != null ? formatWeight(slot.targetKg, units) : ''
+  const padOpen = open && !!live && !!mine?.editing
+  const setPadOpen = (editing: boolean) => {
+    if (slot) setTyped({ slotId: slot.id, value: weight, editing })
+  }
+  useOverlay(padOpen, () => setPadOpen(false))
+  const commitWeight = (v: string, editing = padOpen) => {
+    if (!slot) return
+    setTyped({ slotId: slot.id, value: v, editing })
+    const n = parseDecimal(v)
+    const targetKg = n == null ? null : Number(fromDisplay(n, units).toFixed(3))
+    void updateProgram(programId, (p) => updateWorkout(p, workout.id, (w) => updateSlot(w, slot.id, { targetKg })))
+  }
+
   return (
     <Sheet
       open={open && !!live}
       onOpenChange={onOpenChange}
-      title={ex ? text(ex.name) : ''}
+      title={ex ? <BidiText text={text(ex.name)} /> : ''}
       description={ex ? `${c.equipment[ex.equipment]} · ${c.groups[ex.group]}` : undefined}
       keyboardAware
       footer={
-        <Button size="lg" block onClick={() => onOpenChange(false)}>
-          {t.done}
-        </Button>
+        padOpen && slot && ex ? (
+          <NumberPad
+            value={weight}
+            onValueChange={(v) => commitWeight(v)}
+            step={stepFor(units, ex.incrementKg)}
+            maxDecimals={units === 'kg' ? 2 : 1}
+            onDone={() => setPadOpen(false)}
+            doneLabel={t.save}
+            editKey={slot.id}
+            captureKeyboard
+          />
+        ) : (
+          <Button size="lg" block onClick={() => onOpenChange(false)}>
+            {t.done}
+          </Button>
+        )
       }
     >
       {slot && ex && (
@@ -73,6 +113,10 @@ export function SlotSheet({ programId, workout, slotId, open, onOpenChange, look
           index={index}
           ex={ex}
           nextName={workout.exercises[index + 1] ? text(lookup(workout.exercises[index + 1].exerciseId).name) : null}
+          weight={weight}
+          padOpen={padOpen}
+          onTogglePad={() => setPadOpen(!padOpen)}
+          onClearWeight={() => commitWeight('', false)}
           onRemove={() => {
             onOpenChange(false)
             onRemove(slot)
@@ -90,6 +134,10 @@ function SlotForm({
   index,
   ex,
   nextName,
+  weight,
+  padOpen,
+  onTogglePad,
+  onClearWeight,
   onRemove,
 }: {
   programId: string
@@ -98,39 +146,39 @@ function SlotForm({
   index: number
   ex: ExerciseDef
   nextName: string | null
+  /** Target weight as typed, in display units ('' = none). */
+  weight: string
+  padOpen: boolean
+  onTogglePad: () => void
+  onClearWeight: () => void
   onRemove: () => void
 }) {
   const t = useStrings(programStrings)
-  const units = useUnits()
   const unitLabel = useUnitLabel()
   const [draft, setDraft] = useState(slot)
   const isDuration = ex.logType === 'duration'
 
-  const save = (patch: Partial<Omit<ProgramExercise, 'id'>>) => {
+  const save = (patch: Partial<Pick<ProgramExercise, 'sets' | 'repMin' | 'repMax' | 'restSec'>>) => {
     const next = clampSlot({ ...draft, ...patch })
     setDraft(next)
-    // Write only the numeric fields (notes have their own debounced writer).
-    const { sets, repMin, repMax, restSec, targetKg } = next
-    const write = { sets, repMin, repMax, restSec, ...('targetKg' in patch ? { targetKg } : {}) }
-    void updateProgram(programId, (p) => updateWorkout(p, workout.id, (w) => updateSlot(w, slot.id, write)))
+    // Write only the numeric fields (target weight and notes have their own writers).
+    const { sets, repMin, repMax, restSec } = next
+    void updateProgram(programId, (p) =>
+      updateWorkout(p, workout.id, (w) => updateSlot(w, slot.id, { sets, repMin, repMax, restSec })),
+    )
   }
 
-  /* ── target weight (display units in the pad, kg in storage) ── */
-  const [padOpen, setPadOpen] = useState(false)
-  const [weight, setWeight] = useState(draft.targetKg != null ? formatWeight(draft.targetKg, units) : '')
-  useOverlay(padOpen, () => setPadOpen(false))
-  const padRef = useRef<HTMLDivElement>(null)
+  // The pad takes the footer and shrinks the body: keep the field being typed into in view.
+  const weightRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (padOpen) padRef.current?.scrollIntoView({
+    if (padOpen)
+      weightRef.current?.scrollIntoView({
         block: 'nearest',
         behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
       })
   }, [padOpen])
-  const commitWeight = (v: string) => {
-    setWeight(v)
-    const n = parseDecimal(v)
-    save({ targetKg: n == null ? null : Number(fromDisplay(n, units).toFixed(3)) })
-  }
+  const weightLabel =
+    ex.logType === 'bodyweight_reps' ? t.addedWeight : ex.perHand ? t.targetWeightPerHand : t.targetWeight
 
   /* ── notes: debounced, flushed on unmount ── */
   const [notes, setNotes] = useState(draft.notes ?? '')
@@ -159,10 +207,11 @@ function SlotForm({
         <Stepper label={t.sets} value={draft.sets} onValueChange={(v) => save({ sets: v })} min={1} max={20} size="md" />
       </Field>
 
+      {/* Minimum and maximum as two full-width rows, each value between its own − / + (as Sets and Rest). */}
       <Field label={isDuration ? t.secRange : t.repRange}>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="flex flex-col gap-3">
           <div className="flex flex-col gap-1">
-            <span className="text-center text-caption text-ink-3" aria-hidden>
+            <span className="text-caption text-ink-3" aria-hidden>
               {t.minimum}
             </span>
             <Stepper
@@ -176,7 +225,7 @@ function SlotForm({
             />
           </div>
           <div className="flex flex-col gap-1">
-            <span className="text-center text-caption text-ink-3" aria-hidden>
+            <span className="text-caption text-ink-3" aria-hidden>
               {t.maximum}
             </span>
             <Stepper
@@ -205,45 +254,25 @@ function SlotForm({
         />
       </Field>
 
-      <Field label={ex.logType === 'bodyweight_reps' ? t.addedWeight : t.targetWeight} hint={t.targetHint}>
-        <div className="flex items-center gap-2">
+      <Field label={weightLabel} hint={t.targetHint}>
+        <div ref={weightRef} className="flex scroll-mb-4 items-center gap-2">
           <div className="min-w-0 flex-1">
             <NumberPadDisplay
-              label={ex.logType === 'bodyweight_reps' ? t.addedWeight : t.targetWeight}
+              label={weightLabel}
               value={weight}
               placeholder={t.noTarget}
               unit={weight ? unitLabel : undefined}
               active={padOpen}
-              onClick={() => setPadOpen((o) => !o)}
+              onClick={onTogglePad}
               size="md"
             />
           </div>
           {weight !== '' && (
-            <Button
-              variant="ghost"
-              onClick={() => {
-                setPadOpen(false)
-                commitWeight('')
-              }}
-            >
+            <Button variant="ghost" onClick={onClearWeight}>
               {t.clearTarget}
             </Button>
           )}
         </div>
-        {padOpen && (
-          <div ref={padRef} className="mt-2 scroll-mb-4">
-            <NumberPad
-              value={weight}
-              onValueChange={commitWeight}
-              step={stepFor(units, ex.incrementKg)}
-              maxDecimals={units === 'kg' ? 2 : 1}
-              onDone={() => setPadOpen(false)}
-              doneLabel={t.save}
-              editKey={slot.id}
-              captureKeyboard
-            />
-          </div>
-        )}
       </Field>
 
       <TextArea
@@ -263,7 +292,7 @@ function SlotForm({
       <ListGroup insetDividers={false} className="-mx-4">
         <ListRow
           label={t.supersetWithNext}
-          description={isLast ? t.supersetLastReason : nextName ? t.supersetNext(nextName) : undefined}
+          description={isLast ? t.supersetLastReason : nextName ? t.supersetNext(isolateNumberRuns(nextName)) : undefined}
           disabled={isLast}
           switch={{
             checked: linked,

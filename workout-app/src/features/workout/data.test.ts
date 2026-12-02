@@ -122,6 +122,54 @@ describe('workout data module', () => {
     expect(cur.exercises.every((e) => !e.supersetGroup)).toBe(true)
   })
 
+  it('an undo after Finish (or after the workout is gone) restores nothing', async () => {
+    const { s } = await start()
+    const bench = s.exercises[0].id
+    const [first, second] = await setsOf(bench)
+    await repo.toggleSetDone(first.id, { weightKg: 60, reps: 8 }, d)
+    const victim = { ...(await d.sets.get(second.id))! }
+    await repo.removeSet(victim.id, d)
+    await repo.finishSession(s.id, d)
+    expect(await restoreSet(victim, d)).toBe(false)
+    expect((await setsOf(bench)).map((x) => [x.index, x.done])).toEqual([[0, true]])
+
+    const other = await start()
+    const se = other.s.exercises[1]
+    const snap = await setsOf(se.id)
+    await repo.removeSessionExercise(other.s.id, se.id, d)
+    await repo.discardSession(other.s.id, d)
+    expect(await restoreSessionExercise(other.s.id, se, 1, snap, d)).toBe(false)
+    expect(await d.sets.where('sessionExerciseId').equals(se.id).count()).toBe(0)
+  })
+
+  it('moving an exercise out of a superset leaves no stale group behind', async () => {
+    const { s } = await start()
+    const [a, b, c] = s.exercises
+    await supersetWithNext(s.id, a.id, d) // A+B, C single
+    await moveSessionExercise(s.id, b.id, 1, d) // A, C, B
+    let cur = (await d.sessions.get(s.id))!
+    expect(cur.exercises.map((e) => e.id)).toEqual([a.id, c.id, b.id])
+    expect(cur.exercises.every((e) => !e.supersetGroup)).toBe(true)
+    await supersetWithNext(s.id, a.id, d) // intends A+C only
+    cur = (await d.sessions.get(s.id))!
+    const [x, y, z] = cur.exercises
+    expect(x.supersetGroup).toBeTruthy()
+    expect(y.supersetGroup).toBe(x.supersetGroup)
+    expect(z.supersetGroup ?? null).toBeNull()
+  })
+
+  it('leaving the middle of a three-exercise superset dissolves the singles around it', async () => {
+    const { s } = await start()
+    const [a, b] = s.exercises
+    await supersetWithNext(s.id, a.id, d)
+    await supersetWithNext(s.id, b.id, d) // A+B+C
+    let cur = (await d.sessions.get(s.id))!
+    expect(new Set(cur.exercises.map((e) => e.supersetGroup)).size).toBe(1)
+    await leaveSuperset(s.id, b.id, d)
+    cur = (await d.sessions.get(s.id))!
+    expect(cur.exercises.map((e) => e.supersetGroup ?? null)).toEqual([null, null, null])
+  })
+
   it('writes program targets and returns the previous values', async () => {
     const { p } = await start()
     const prev = await setProgramTargets(p.id, 'A', { slot1: 82.5, slot2: 50 }, d)

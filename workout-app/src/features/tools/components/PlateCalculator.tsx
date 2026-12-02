@@ -36,11 +36,20 @@ export function usePlateCalc(initial: string, onChange?: (value: string) => void
 export type PlateCalcState = ReturnType<typeof usePlateCalc>
 
 /** Target weight field (tap to edit on the pad). */
-export function TargetField({ state, inSheet }: { state: PlateCalcState; inSheet?: boolean }) {
+export function TargetField({
+  state,
+  inSheet,
+  fieldRef,
+}: {
+  state: PlateCalcState
+  inSheet?: boolean
+  /** The field's box (the docked pad checks whether it is in sight). */
+  fieldRef?: (el: HTMLDivElement | null) => void
+}) {
   const t = useStrings(toolStrings)
   const unit = useUnitLabel()
   return (
-    <div className="flex flex-col gap-2">
+    <div ref={fieldRef} className="flex flex-col gap-2">
       <span className="text-label text-ink-2">{t.target}</span>
       <NumberPadDisplay
         label={t.target}

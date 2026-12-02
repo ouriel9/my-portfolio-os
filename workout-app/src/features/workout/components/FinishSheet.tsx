@@ -6,10 +6,10 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useLatestBodyweight } from '@/app/hooks'
-import { getExerciseSets } from '@/core/repo'
+import { finishTimeFor, getExerciseSets, STALE_FINISH_PAD_MS } from '@/core/repo'
 import { traitsOf } from '@/core/stats'
 import type { ExerciseDef, Session, WorkoutSet } from '@/core/types'
-import { useStrings } from '@/i18n'
+import { fmtDate, useLocale, useStrings } from '@/i18n'
 import { Button } from '@/ui/Button'
 import { ConfirmDialog } from '@/ui/ConfirmDialog'
 import { Duration } from '@/ui/Duration'
@@ -44,11 +44,14 @@ export function FinishSheet({
   onDiscard: () => void
 }) {
   const t = useStrings(workoutStrings)
+  const locale = useLocale()
   const now = useNow(1000, open)
   const bw = useLatestBodyweight() ?? null
   const [confirm, setConfirm] = useState(false)
   const [busy, setBusy] = useState(false)
-  const energy = useSessionEnergy(session, sets, now)
+  // What finishing will store: now, or (left open > 30 min) shortly after the last set.
+  const end = finishTimeFor(sets, session.startedAt, now)
+  const energy = useSessionEnergy(session, sets, end.endedAt)
   const totals = liveTotals(sets, (id) => traitsOf(lookup(id)), session.bodyweightKg ?? bw)
 
   // PR count across the workout (only computed while the sheet is open).
@@ -104,7 +107,10 @@ export function FinishSheet({
         }
       >
         <ListGroup insetDividers={false}>
-          <ListRow label={t.duration} trailing={<Duration seconds={(now - session.startedAt) / 1000} className="text-body text-ink" />} />
+          <ListRow
+            label={t.duration}
+            trailing={<Duration seconds={(end.endedAt - session.startedAt) / 1000} className="text-body text-ink" />}
+          />
           <ListRow label={t.sets} trailing={<Num value={totals.done} className="text-body text-ink" />} />
           <ListRow label={t.volume} trailing={<VolumeText kg={totals.volumeKg} className="text-body text-ink" />} />
           {energy && <ListRow label={t.calories} trailing={<EnergyValue kcal={energy.kcal} className="text-body text-ink" />} />}
@@ -122,6 +128,14 @@ export function FinishSheet({
             }
           />
         </ListGroup>
+        {end.adjusted && (
+          <p className="px-4 pt-3 text-body text-ink-2">
+            {tpl(t.endsAtAdjusted, {
+              time: <Num value={fmtDate(end.endedAt, locale, { hour: '2-digit', minute: '2-digit' })} />,
+              min: <Num value={Math.round(STALE_FINISH_PAD_MS / 60_000)} />,
+            })}
+          </p>
+        )}
         {(nothing || totals.undone > 0) && (
           <p className="px-4 pt-3 text-body text-ink-2">
             {nothing

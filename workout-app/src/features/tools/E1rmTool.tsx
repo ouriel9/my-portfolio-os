@@ -33,6 +33,7 @@ export function E1rmTool() {
   })
   const [field, setField] = useState<Field | null>(mem.weight === '' ? 'weight' : null)
   const [editKey, setEditKey] = useState(0)
+  const [fieldsEl, setFieldsEl] = useState<HTMLDivElement | null>(null)
   const [rpeOpen, setRpeOpen] = useState(false)
 
   const open = (f: Field | null) => {
@@ -49,7 +50,7 @@ export function E1rmTool() {
     <>
       <PageHeader title={t.e1rm} back="/tools" />
       <div className="flex flex-col px-4">
-        <div className="grid grid-cols-[3fr_2fr] gap-2">
+        <div ref={setFieldsEl} className="grid grid-cols-[3fr_2fr] gap-2">
           <Field label={t.weight}>
             <NumberPadDisplay label={t.weight} value={mem.weight} unit={mem.weight ? unit : undefined} active={field === 'weight'} onClick={() => open('weight')} />
           </Field>
@@ -133,7 +134,16 @@ export function E1rmTool() {
         )}
       </div>
 
-      <DockedPad open={field != null} onClose={() => open(null)}>
+      <DockedPad
+        open={field != null}
+        onClose={() => open(null)}
+        field={fieldsEl}
+        echo={
+          field === 'weight'
+            ? { label: t.weight, value: mem.weight, unit }
+            : { label: t.reps, value: mem.reps }
+        }
+      >
         {field === 'weight' ? (
           <NumberPad
             value={mem.weight}

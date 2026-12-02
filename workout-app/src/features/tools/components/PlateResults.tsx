@@ -77,17 +77,18 @@ export function PlateResults({ calc, units, onPickTarget, className }: PlateResu
         )}
 
         {(calc.status === 'exact' || calc.status === 'nearest' || calc.status === 'bar-only') && (
-          <p className="mt-2 flex flex-wrap items-center gap-x-2 text-caption text-ink-2">
-            <span>{t.bar}</span>
-            <Num
-              value={
-                perSide.length
-                  ? `${formatNumber(calc.bar)} + 2 × ${formatNumber(calc.perSideTotal)} = ${formatNumber(achieved)}`
-                  : formatNumber(calc.bar)
-              }
-              unit={unit}
-              className="min-w-0 whitespace-normal!"
-            />
+          // Labelled parts, each "label value unit", so the line reads right in Hebrew too
+          // (one LTR equation put "מוט" next to the total and the unit next to the bar).
+          <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-ink-2">
+            <Part label={t.bar} value={calc.bar} unit={unit} />
+            {perSide.length > 0 && (
+              <>
+                <span aria-hidden>·</span>
+                <Part label={t.perSide} value={calc.perSideTotal} unit={unit} />
+                <span aria-hidden>·</span>
+                <Part label={t.total} value={achieved} unit={unit} strong />
+              </>
+            )}
             {calc.status !== 'nearest' && (
               <span className="ms-auto inline-flex items-center gap-1 text-ink">
                 <CheckIcon aria-hidden weight="bold" className="size-4" />
@@ -98,6 +99,15 @@ export function PlateResults({ calc, units, onPickTarget, className }: PlateResu
         )}
       </div>
     </div>
+  )
+}
+
+function Part({ label, value, unit, strong }: { label: string; value: number; unit: string; strong?: boolean }) {
+  return (
+    <span className="inline-flex items-baseline gap-1 whitespace-nowrap">
+      {label}
+      <Num value={value} unit={unit} className={strong ? 'font-semibold text-ink' : 'text-ink'} />
+    </span>
   )
 }
 

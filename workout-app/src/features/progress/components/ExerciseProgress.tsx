@@ -6,7 +6,11 @@
  * Metric (e1RM / weight / volume / reps) × range (1M / 3M / 1Y / All) → one LineChart with
  * PR markers and scrubbing. Headline value with the change since the range start; the e1RM
  * headline names the set it comes from ("≈ 118 ק״ג · מתוך 100 × 6").
- * Bodyweight exercises lead with reps and added load; per-hand dumbbells are labelled.
+ * The chart opens on e1RM only when the recent sets are in its range (≤ 10–12 reps);
+ * high-rep work opens on weight or reps (lib/metrics.defaultMetricFor), and an e1RM chart
+ * that has to leave sessions out says how many.
+ * Bodyweight exercises lead with reps and added load; timed exercises (plank) chart the
+ * longest hold; per-hand dumbbells are labelled.
  */
 import { useMemo, useState } from 'react'
 import { exerciseSeries, traitsOf } from '@/core/stats'
@@ -26,12 +30,14 @@ import { useProgressFormat } from '../format'
 import { makeBodyweightAt } from '../lib/bodyweight'
 import {
   availableMetrics,
-  defaultMetric,
+  defaultMetricFor,
+  e1rmSources,
   inRange,
   METRIC_KIND,
   metricSeries,
   RANGES,
   rangeStart,
+  withDurations,
   type MetricId,
   type MetricPoint,
   type RangeId,
@@ -63,15 +69,21 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string }) {
   const bodyweights = useBodyweights()
 
   const traits = useMemo(() => traitsOf(ex), [ex])
+  const timed = ex?.logType === 'duration'
   const bwAt = useMemo(() => makeBodyweightAt(bodyweights ?? []), [bodyweights])
-  const series = useMemo(() => (sets && bodyweights ? exerciseSeries(sets, traits, bwAt) : undefined), [sets, bodyweights, traits, bwAt])
+  const series = useMemo(
+    () => (sets && bodyweights ? withDurations(exerciseSeries(sets, traits, bwAt), sets) : undefined),
+    [sets, bodyweights, traits, bwAt],
+  )
+  const sources = useMemo(() => (sets ? e1rmSources(sets, traits, bwAt) : new Map()), [sets, traits, bwAt])
   const hasBw = (bodyweights?.length ?? 0) > 0
-  const metrics = availableMetrics(traits, hasBw)
+  const metrics = availableMetrics(traits, hasBw, timed)
+  const preferred = useMemo(() => (series && sets ? defaultMetricFor(series, sets, traits, timed) : null), [series, sets, traits, timed])
 
   // Per-exercise metric choice (resets when the panel shows another exercise).
   const [choice, setChoice] = useState<{ id: string; metric: MetricId | null }>({ id: exerciseId, metric: null })
   const chosen = choice.id === exerciseId ? choice.metric : null
-  const metric: MetricId = chosen && metrics.includes(chosen) ? chosen : (metrics.includes(defaultMetric(traits)) ? defaultMetric(traits) : metrics[0])
+  const metric: MetricId = chosen && metrics.includes(chosen) ? chosen : preferred && metrics.includes(preferred) ? preferred : metrics[0]
   const [volScope, setVolScope] = useState<'volume' | 'bestSet'>('volume')
   const [range, setRangeState] = useState<RangeId>(readRange)
   const setRange = (r: RangeId) => {
@@ -122,24 +134,33 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string }) {
   }
 
   const valueText = (v: number) => fmt.value(kind, v, { estimate })
+  /** Difference of the values as displayed, so a delta always matches its two readouts. */
+  const diff = (a: number, b: number) => fmt.round(kind, a, { estimate }) - fmt.round(kind, b, { estimate })
   const last = visible[visible.length - 1] ?? full[full.length - 1]
   const first = visible[0]
   const lastFull = full[full.length - 1]
+  // e1RM can't be estimated from sets over 12 reps: say how many sessions the chart leaves out.
+  const inRangeSessions = effective === 'e1rm' ? inRange(series, range).length : 0
+  const coverageNote =
+    effective === 'e1rm' && visible.length > 0 && visible.length < inRangeSessions ? s.e1rmCoverage(visible.length, inRangeSessions) : undefined
 
   const readout = (active: ActivePoint<MetricPoint> | null) => {
     const p = active?.point.data ?? last
     if (!p) return <ReadoutFrame label={longLabel} value={null} line3={null} />
     const v = fmt.toUnit(kind, p.value)
+    // The set that produced this e1RM (not the session's heaviest or highest-scoring set).
+    const src = estimate ? sources.get(p.sessionId) : undefined
     let line3: React.ReactNode
     if (active) {
       const prev = active.prev?.data
+      const d = prev ? diff(v, fmt.toUnit(kind, prev.value)) : 0
       line3 = prev ? (
-        <Delta value={v - fmt.toUnit(kind, prev.value)} text={valueText(Math.abs(v - fmt.toUnit(kind, prev.value)))} unit={unit} suffix={s.vsPrev} />
+        <Delta value={d} text={valueText(Math.abs(d))} unit={unit} suffix={s.vsPrev} />
       ) : (
         <span>{s.firstSession}</span>
       )
     } else if (first && visible.length >= 2) {
-      const d = v - fmt.toUnit(kind, first.value)
+      const d = diff(v, fmt.toUnit(kind, first.value))
       line3 = (
         <Delta
           value={d}
@@ -166,10 +187,10 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string }) {
             ) : (
               <BigValue estimate={estimate} text={valueText(v)} unit={unit} />
             )}
-            {estimate && p.point.best && (
+            {estimate && src && (
               <span className="ms-3 inline-flex items-baseline gap-1.5 text-body text-ink-2">
                 <span>{s.from}</span>
-                <SetValue kg={p.point.best.weightKg} reps={p.point.best.reps} bodyweight={traits.bodyweight} showUnit={!!traits.bodyweight && !p.point.best.weightKg} className="text-ink" />
+                <SetValue kg={src.weightKg} reps={src.reps} bodyweight={traits.bodyweight} showUnit={!!traits.bodyweight && !src.weightKg} className="text-ink" />
               </span>
             )}
             {effective === 'volume' && (
@@ -191,12 +212,14 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string }) {
 
   return (
     <div className="flex flex-col px-4">
-      <SegmentedControl
-        label={s.metricLabel}
-        value={metric}
-        onValueChange={(m) => setChoice({ id: exerciseId, metric: m })}
-        options={metrics.map((m) => ({ value: m, label: label(m) }))}
-      />
+      {metrics.length > 1 && (
+        <SegmentedControl
+          label={s.metricLabel}
+          value={metric}
+          onValueChange={(m) => setChoice({ id: exerciseId, metric: m })}
+          options={metrics.map((m) => ({ value: m, label: label(m) }))}
+        />
+      )}
       {metric === 'volume' && (
         <div className="mt-2 flex items-center gap-3">
           <span className="shrink-0 text-caption text-ink-2">{s.volumeScope}</span>
@@ -214,13 +237,14 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string }) {
       )}
 
       <LineChart
-        className="mt-5"
+        className={metrics.length > 1 ? 'mt-5' : undefined}
         points={points}
         label={s.chartLabel(longLabel, exName)}
         unit={unit}
-        integer={kind === 'count'}
+        integer={kind === 'count' || kind === 'time'}
+        note={coverageNote}
         weekStartsOn={weekStartFor(locale, settings.weekStartsOn)}
-        formatTick={(v) => (kind === 'volume' ? fmtNumber(v, locale, 0) : formatNumber(v, 2))}
+        formatTick={(v) => (kind === 'volume' ? fmtNumber(v, locale, 0) : kind === 'time' ? String(Math.round(v)) : formatNumber(v, 2))}
         formatValue={(v) => `${estimate ? '≈ ' : ''}${valueText(v)} ${unit}`}
         readout={readout}
         emptyText={

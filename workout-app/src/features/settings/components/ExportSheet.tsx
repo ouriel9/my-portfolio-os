@@ -6,7 +6,7 @@
  */
 import { useEffect, useState, type ReactNode } from 'react'
 import { Capacitor } from '@capacitor/core'
-import { exportBackup, exportCsv } from '@/core/repo'
+import { exportBackup } from '@/core/repo'
 import { useExerciseLookup } from '@/data/library'
 import { useL, useStrings } from '@/i18n'
 import { success } from '@/native/haptics'
@@ -21,6 +21,7 @@ import {
   canShareFile,
   copyText,
   csvBlob,
+  exportSetsCsv,
   formatBytes,
   saveBlob,
   shareFile,
@@ -79,7 +80,7 @@ function ExportBody({ kind, onDone }: { kind: ExportKind; onDone: () => void }) 
         const name = backupFilename('backup', now)
         return { file: new File([text], name, { type: 'application/json' }), text, sessions: s.sessions, sets: s.sets }
       }
-      const csv = await exportCsv((id) => l(lookup(id).name))
+      const csv = await exportSetsCsv((id) => l(lookup(id).name))
       const name = backupFilename('csv', now)
       const blob = csvBlob(csv)
       return { file: new File([blob], name, { type: blob.type }), text: csv, sessions: 0, sets: Math.max(0, csv.split('\n').length - 1) }

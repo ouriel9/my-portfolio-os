@@ -29,6 +29,7 @@ export function WarmupTool() {
   })
   const [field, setField] = useState<Field | null>(mem.weight === '' ? 'weight' : null)
   const [editKey, setEditKey] = useState(0)
+  const [fieldsEl, setFieldsEl] = useState<HTMLDivElement | null>(null)
   const open = (f: Field | null) => {
     if (f && f !== field) setEditKey((k) => k + 1)
     setField(f)
@@ -46,7 +47,7 @@ export function WarmupTool() {
     <>
       <PageHeader title={t.warmup} back="/tools" />
       <div className="flex flex-col px-4">
-        <div className="grid grid-cols-[3fr_2fr] gap-2">
+        <div ref={setFieldsEl} className="grid grid-cols-[3fr_2fr] gap-2">
           <div className="flex min-w-0 flex-col gap-2">
             <span className="text-label text-ink-2">{t.working}</span>
             <NumberPadDisplay label={t.working} value={mem.weight} unit={mem.weight ? unit : undefined} active={field === 'weight'} onClick={() => open('weight')} />
@@ -88,7 +89,16 @@ export function WarmupTool() {
         </section>
       </div>
 
-      <DockedPad open={field != null} onClose={() => open(null)}>
+      <DockedPad
+        open={field != null}
+        onClose={() => open(null)}
+        field={fieldsEl}
+        echo={
+          field === 'weight'
+            ? { label: t.working, value: mem.weight, unit }
+            : { label: t.workingReps, value: mem.reps }
+        }
+      >
         {field === 'weight' ? (
           <NumberPad
             value={mem.weight}

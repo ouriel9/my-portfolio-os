@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
 import { setSettings, useSettings } from '@/app/settings'
-import { importBackup, type Backup } from '@/core/repo'
+import { exportBackup, importBackup, type Backup } from '@/core/repo'
 import { skipRest } from '@/features/timer/api'
 import { fmtDate, getLocale, useLocale, useStrings } from '@/i18n'
 import { success, warning } from '@/native/haptics'
@@ -16,7 +16,7 @@ import { ArchiveIcon, ArrowCounterClockwiseIcon, DownloadSimpleIcon, ExportIcon,
 import { ListGroup, ListRow } from '@/ui/List'
 import { formatNum, Num } from '@/ui/Num'
 import { Skeleton } from '@/ui/Skeleton'
-import { toast } from '@/ui/Toaster'
+import { toast, toastError, toastUndo } from '@/ui/Toaster'
 import {
   formatBytes,
   ImportError,
@@ -60,30 +60,49 @@ export function DataSection() {
     }
   }
 
+  /** Replace all data with `backup`; mirror + document language/theme follow its settings at once. */
+  const replaceWith = async (backup: Backup) => {
+    skipRest() // a running rest timer belongs to a workout that is about to disappear
+    await importBackup(backup)
+    const s = backup.data.settings.find((x) => x.id === 'app')
+    await setSettings({
+      locale: s?.locale ?? getLocale(),
+      theme: s?.theme ?? current.theme,
+      onboarded: true,
+    })
+  }
+
   const restore = async () => {
     if (!pending) return
     const { backup, summary } = pending
     setPending(null)
+    let before: Backup
     try {
-      await importBackup(backup)
-      const s = backup.data.settings.find((x) => x.id === 'app')
-      // Mirror + document language/theme follow the restored settings at once.
-      await setSettings({
-        locale: s?.locale ?? getLocale(),
-        theme: s?.theme ?? current.theme,
-        onboarded: true,
-      })
-      success()
-      toast(t.importDone, {
+      // In-memory snapshot of what is replaced, so the import can be undone.
+      before = await exportBackup()
+      await replaceWith(backup)
+    } catch {
+      warning()
+      setError('write')
+      return
+    }
+    success()
+    toastUndo(
+      t.importDone,
+      () => {
+        replaceWith(before).then(
+          () => toast(t.importUndone),
+          () => toastError(t.importErrors.write),
+        )
+      },
+      {
+        duration: 10_000,
         description: fill(t.restoredSummary(summary.sessions, summary.sets), {
           sessions: <Num value={summary.sessions} />,
           sets: <Num value={summary.sets} />,
         }),
-      })
-    } catch {
-      warning()
-      setError('write')
-    }
+      },
+    )
   }
 
   const deleteAll = async () => {

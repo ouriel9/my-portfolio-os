@@ -16,11 +16,15 @@ import { Button } from '@/ui/Button'
 import { cn } from '@/ui/cn'
 import { CubeIcon, InfoIcon, PauseIcon, PlayIcon } from '@/ui/icons'
 import { AnimatePresence, iconSwap, m, useReducedMotion } from '@/ui/motion'
-import { SegmentedControl } from '@/ui/SegmentedControl'
+import { saveCustomExercise } from '@/core/repo'
+import { LIBRARY } from '@/data/library'
+import { toastError } from '@/ui/Toaster'
 import { select } from '@/native/haptics'
 import { useDocumentVisible, useInView, useMuscleColors } from '../hooks'
 import { exStrings } from '../strings'
 import { CLIP_IDS, hasClip } from '@/demo3d/clip-ids'
+import { AdaptiveSegmentedControl } from './AdaptiveSegmentedControl'
+import { ExercisePickerSheet } from './ExercisePickerSheet'
 import type { ViewerStatus } from './Viewer3D'
 
 const Viewer3D = lazy(() => import('./Viewer3D'))
@@ -29,6 +33,17 @@ type Preset = 'front' | 'side' | 'back' | 'top' | 'three-quarter'
 const PRESETS: Preset[] = ['front', 'side', 'back', 'top', 'three-quarter']
 
 type Status = ViewerStatus | 'error'
+
+/** "Moves like" can only point at built-ins (they carry the clips). */
+let builtinIds: ReadonlySet<string> | null = null
+const getBuiltinIds = () => (builtinIds ??= new Set(LIBRARY.map((e) => e.id)))
+
+/**
+ * Overlay controls sit on the 3D frame, so they must not grow with the text size
+ * (at 200 % they would cover the mannequin): fixed 44 px, label capped at 18 px.
+ */
+const OVERLAY_SIZE = 'size-[44px] [&_svg]:size-[20px]'
+const OVERLAY_PILL = 'h-[44px] min-w-[56px] px-3 text-[length:min(0.9375rem,18px)] font-semibold leading-none'
 
 /** Known before the engine chunk loads (the clip-id manifest has no three.js). */
 const initialStatus = (clipId: string | null): ViewerStatus =>
@@ -63,7 +78,18 @@ export function TechniqueViewer({ exercise, compact, className }: TechniqueViewe
   const [free, setFree] = useState(false)
   const [reframe, setReframe] = useState(0)
   const [attempt, setAttempt] = useState(0)
+  const [pickDemo, setPickDemo] = useState(false)
   const drag = useRef<{ x: number; y: number } | null>(null)
+  // A custom exercise has no clip of its own; the fix is a "moves like" built-in, not waiting.
+  const customNoDemo = !!exercise.custom && !hasClip(exercise.animation)
+
+  const chooseDemo = async (id: string) => {
+    try {
+      await saveCustomExercise({ ...exercise, animation: id })
+    } catch {
+      toastError(t.saveFailed)
+    }
+  }
 
   // Mount the engine once the frame comes near the viewport; keep it mounted after.
   useEffect(() => {
@@ -155,7 +181,7 @@ export function TechniqueViewer({ exercise, compact, className }: TechniqueViewe
         {status === 'none' && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 px-8 text-center">
             <CubeIcon aria-hidden className="mb-2 size-10 text-ink-3" />
-            <p className="text-label text-ink">{t.demoPreparing}</p>
+            <p className="text-label text-ink">{customNoDemo ? t.noCustomDemo : t.demoPreparing}</p>
           </div>
         )}
 
@@ -171,11 +197,11 @@ export function TechniqueViewer({ exercise, compact, className }: TechniqueViewe
                     select()
                     setUserPlaying((p) => !p)
                   }}
-                  className={overlayButton('size-11')}
+                  className={overlayButton(OVERLAY_SIZE)}
                 >
                   <AnimatePresence initial={false} mode="popLayout">
                     <m.span key={userPlaying ? 'pause' : 'play'} {...iconSwap} className="inline-grid place-items-center">
-                      {userPlaying ? <PauseIcon weight="fill" className="size-5" /> : <PlayIcon weight="fill" className="size-5" />}
+                      {userPlaying ? <PauseIcon weight="fill" /> : <PlayIcon weight="fill" />}
                     </m.span>
                   </AnimatePresence>
                 </button>
@@ -187,7 +213,7 @@ export function TechniqueViewer({ exercise, compact, className }: TechniqueViewe
                     select()
                     setSpeed((s) => (s === 1 ? 0.5 : 1))
                   }}
-                  className={overlayButton('h-11 min-w-14 px-3 text-label')}
+                  className={overlayButton(OVERLAY_PILL)}
                 >
                   <bdi dir="ltr" className="num">
                     {speed === 1 ? '1×' : '0.5×'}
@@ -200,11 +226,11 @@ export function TechniqueViewer({ exercise, compact, className }: TechniqueViewe
             ) : (
               <span />
             )}
-            {ready && (
+            {ready && status === 'clip' && (
               <span
                 aria-hidden
                 className={cn(
-                  'flex h-11 min-w-0 items-center gap-1.5 px-2 text-caption text-ink-2 transition-opacity duration-moderate',
+                  'flex h-[44px] min-w-0 items-center gap-1.5 px-2 text-[length:min(0.8125rem,15px)] text-ink-2 transition-opacity duration-moderate [&_svg]:size-[16px]',
                   touched ? 'opacity-0' : 'opacity-100',
                 )}
               >
@@ -216,7 +242,7 @@ export function TechniqueViewer({ exercise, compact, className }: TechniqueViewe
         )}
       </div>
 
-      {status === 'fallback' && (
+      {status === 'fallback' && !customNoDemo && (
         <p className="-mt-1 flex items-start gap-2 text-caption text-ink-2">
           <InfoIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-ink-3" />
           <span>
@@ -224,9 +250,24 @@ export function TechniqueViewer({ exercise, compact, className }: TechniqueViewe
           </span>
         </p>
       )}
+      {customNoDemo && (status === 'fallback' || status === 'none') && (
+        <div className="-mt-1 flex flex-col items-start gap-1">
+          <p className="flex items-start gap-2 text-caption text-ink-2">
+            <InfoIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-ink-3" />
+            <span>
+              <span className="font-semibold text-ink">{t.noCustomDemo}.</span> {t.noCustomDemoBody}
+            </span>
+          </p>
+          {!compact && (
+            <Button variant="ghost" className="-ms-4 h-auto! min-h-11 whitespace-normal! py-2" onClick={() => setPickDemo(true)}>
+              {t.movesLikePick}
+            </Button>
+          )}
+        </div>
+      )}
 
       {status !== 'error' && status !== 'none' && (
-        <SegmentedControl<Preset | 'free'>
+        <AdaptiveSegmentedControl<Preset | 'free'>
           label={t.camera}
           value={free ? 'free' : preset}
           onValueChange={(p) => {
@@ -240,6 +281,17 @@ export function TechniqueViewer({ exercise, compact, className }: TechniqueViewe
       )}
 
       <MuscleLegend exercise={exercise} compact={compact} labels={{ primary: t.primary, secondary: t.secondary, title: t.musclesLabel }} muscles={c.muscles} />
+
+      {customNoDemo && !compact && (
+        <ExercisePickerSheet
+          open={pickDemo}
+          onOpenChange={setPickDemo}
+          title={t.movesLikePick}
+          onlyIds={getBuiltinIds()}
+          allowCreate={false}
+          onPick={(id) => void chooseDemo(id)}
+        />
+      )}
     </div>
   )
 }

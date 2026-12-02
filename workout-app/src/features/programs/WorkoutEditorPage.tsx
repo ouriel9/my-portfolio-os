@@ -12,6 +12,7 @@ import { useProgram } from '@/app/hooks'
 import { goBack } from '@/app/navigation'
 import { routes } from '@/app/routes'
 import { useExerciseLookup } from '@/data/library'
+import { BidiText } from '@/features/exercises/components/BidiText'
 import { ExercisePickerSheet } from '@/features/exercises/components/ExercisePickerSheet'
 import { useL, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
@@ -30,7 +31,9 @@ import {
   Weight,
 } from '@/ui'
 import { LinkIcon, PencilSimpleIcon, PlusIcon } from '@/ui/icons'
+import { isolateNumberRuns } from './bidi'
 import { updateProgram } from './data'
+import { useLocalizedProgram } from './localize'
 import { Interp } from './components/Interp'
 import { ListGroupShell, rowDivider, WorkoutCounts } from './components/ListShell'
 import { WorkoutNameSheet } from './components/NameSheets'
@@ -43,7 +46,8 @@ import { programStrings } from './strings'
 export default function WorkoutEditorPage() {
   const t = useStrings(programStrings)
   const { pid, wid } = useParams<{ pid: string; wid: string }>()
-  const program = useProgram(pid)
+  // Template texts show in the current language (localize.ts); writes always start from the stored copy.
+  const program = useLocalizedProgram(useProgram(pid))
 
   if (program === undefined) {
     return (
@@ -57,15 +61,16 @@ export default function WorkoutEditorPage() {
       </>
     )
   }
-  const index = program ? program.workouts.findIndex((w) => w.id === wid) : -1
-  if (!program || index < 0) {
-    const fallback = program ? routes.program(program.id) : routes.programs
+  // An archived (deleted, undo pending) program reads as not found.
+  const index = program && !program.archived ? program.workouts.findIndex((w) => w.id === wid) : -1
+  if (!program || program.archived || index < 0) {
+    const fallback = program && !program.archived ? routes.program(program.id) : routes.programs
     return (
       <>
-        <PageHeader title={program ? t.workoutNotFound : t.notFound} back={fallback} compact />
+        <PageHeader title={program && !program.archived ? t.workoutNotFound : t.notFound} back={fallback} compact />
         <EmptyState
           fill
-          title={program ? t.workoutNotFound : t.notFound}
+          title={program && !program.archived ? t.workoutNotFound : t.notFound}
           description={t.notFoundBody}
           action={{ label: t.backToPrograms, onClick: () => goBack(fallback), variant: 'secondary' }}
         />
@@ -77,6 +82,7 @@ export default function WorkoutEditorPage() {
 
 function WorkoutEditor({ program, workout, index }: { program: Program; workout: ProgramWorkout; index: number }) {
   const t = useStrings(programStrings)
+  const c = useStrings(common)
   const lookup = useExerciseLookup()
   const { text } = useL()
   const [pickerOpen, setPickerOpen] = useState(false)
@@ -104,7 +110,7 @@ function WorkoutEditor({ program, workout, index }: { program: Program; workout:
       return next
     })
     if (!saved || !box.before) return
-    toastUndo(t.removed(nameOf(slot)), () => {
+    toastUndo(t.removed(isolateNumberRuns(nameOf(slot))), () => {
       void edit((w) =>
         // Nothing else changed since: restore exactly (keeps a superset partner linked).
         JSON.stringify(w.exercises) === box.after ? { ...w, exercises: box.before! } : insertSlot(w, slot, box.at),
@@ -127,18 +133,22 @@ function WorkoutEditor({ program, workout, index }: { program: Program; workout:
       />
 
       {workout.exercises.length === 0 ? (
-        <EmptyState
-          title={t.workoutEmptyTitle}
-          description={t.workoutEmptyBody}
-          action={{ label: t.addExercise, onClick: () => setPickerOpen(true), icon: <PlusIcon weight="bold" /> }}
-        />
+        <>
+          <EmptyState fill title={t.workoutEmptyTitle} description={t.workoutEmptyBody} />
+          {/* The one primary action sits in the thumb zone, under the centred message. */}
+          <div className="mt-auto px-4 pb-4 pt-6">
+            <Button size="lg" block icon={<PlusIcon weight="bold" />} onClick={() => setPickerOpen(true)}>
+              {t.addExercise}
+            </Button>
+          </div>
+        </>
       ) : (
         <>
           <ListGroupShell title={<WorkoutCounts workout={workout} />} footer={t.editorFooter}>
             <SortableList
               items={workout.exercises}
               itemName={nameOf}
-              onCommit={(ids) => void edit((w) => reorderSlots(w, ids))}
+              onCommit={(ids) => edit((w) => reorderSlots(w, ids))}
               className="flex flex-col border-y border-line"
               itemClassName={rowDivider}
               renderItem={(slot, { handle }) => {
@@ -154,10 +164,14 @@ function WorkoutEditor({ program, workout, index }: { program: Program; workout:
                           setSlotId(slot.id)
                           setSlotOpen(true)
                         }}
-                        className="flex min-h-14 w-full select-none items-center gap-3 py-2 ps-1 pe-4 text-start outline-offset-[-2px] transition-colors duration-fast active:bg-press"
+                        className="flex min-h-14 w-full select-none flex-wrap items-center gap-x-3 gap-y-1 py-2 ps-1 pe-4 text-start outline-offset-[-2px] transition-colors duration-fast active:bg-press"
                       >
-                        <span className="flex min-w-0 flex-1 flex-col">
-                          <span className="truncate text-body text-ink">{text(ex.name)}</span>
+                        {/* The name keeps at least 10rem (grows with text size): at large text the
+                            target weight wraps under it instead of squeezing it. */}
+                        <span className="flex min-w-[min(10rem,100%)] flex-1 basis-0 flex-col">
+                          <span className="line-clamp-3 text-pretty text-body text-ink [overflow-wrap:anywhere]">
+                            <BidiText text={text(ex.name)} />
+                          </span>
                           <span className="flex min-w-0 flex-wrap items-center gap-x-2 text-caption text-ink-2">
                             <SlotMeta slot={slot} duration={ex.logType === 'duration'} />
                             {slot.supersetGroup && (
@@ -169,7 +183,10 @@ function WorkoutEditor({ program, workout, index }: { program: Program; workout:
                           </span>
                         </span>
                         {slot.targetKg != null && (
-                          <Weight kg={slot.targetKg} className="shrink-0 text-label text-ink-2" />
+                          <span className="ms-auto flex shrink-0 flex-col items-end text-end">
+                            <Weight kg={slot.targetKg} className="text-label text-ink-2" />
+                            {ex.perHand && <span className="text-caption text-ink-3">{c.perHand}</span>}
+                          </span>
                         )}
                       </button>
                     </SwipeToRemove>

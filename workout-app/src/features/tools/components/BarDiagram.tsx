@@ -119,27 +119,22 @@ export function PlateSwatch({ weight, units, className }: { weight: number; unit
 }
 
 /**
- * Inline per-side plate chips for compact rows (warm-up steps): coloured like the
- * plate, number printed on it. Follows the reading direction like any list.
+ * Inline per-side plate chips for compact rows (warm-up steps): a neutral chip with
+ * the number and a small plate swatch, so a green 10 or blue 20 is never mistaken
+ * for a day tag (A/B/C chips use the same plate hues). Follows the reading direction.
  */
 export function PlateChips({ plates, units, className }: { plates: number[]; units: Units; className?: string }) {
   return (
     <span className={cn('inline-flex flex-wrap items-center gap-1', className)}>
-      {plates.map((w, i) => {
-        const look = plateLook(w, units)
-        return (
-          <span
-            key={`${i}-${w}`}
-            className={cn(
-              'num-condensed inline-grid h-6 min-w-7 place-items-center rounded-sm px-1 text-caption font-bold leading-none',
-              look.outline && 'ring-1 ring-inset ring-control',
-            )}
-            style={{ backgroundColor: look.color, color: INK[look.ink] }}
-          >
-            <Num value={w} condensed />
-          </span>
-        )
-      })}
+      {plates.map((w, i) => (
+        <span
+          key={`${i}-${w}`}
+          className="inline-flex h-6 items-center gap-1 rounded-sm bg-tonal ps-1 pe-1.5 text-caption font-semibold leading-none text-ink"
+        >
+          <PlateSwatch weight={w} units={units} className="h-4 w-1.5" />
+          <Num value={w} condensed />
+        </span>
+      ))}
     </span>
   )
 }

@@ -15,6 +15,9 @@
  *  - Hold ⌫ to clear. Every key gives a light haptic tick.
  *  - The grid is always LTR (like every phone keypad, also in Hebrew); labels stay localised.
  *  - `captureKeyboard` also accepts digits / . , / Backspace / Enter from a hardware keyboard.
+ *  - Large text: keys stop growing at 56 px (or 7 % of a tall viewport), digits at 36 px and
+ *    the ± / Next / Done labels at 20 px, so the pad always fits under the field it edits;
+ *    action labels wrap instead of being clipped.
  */
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { formatNumber, parseDecimal } from '@/core/units'
@@ -150,8 +153,9 @@ export function NumberPad({
   const plus = useAutoRepeat(() => nudge(1), { disabled: disabled || !step })
   const back = useLongPress(backspace, clear)
 
-  const key = 'press grid h-14 place-items-center rounded-md bg-surface text-ink active:bg-press disabled:opacity-40 select-none'
-  const digit = cn(key, 'text-screen-title font-semibold num')
+  const key = cn(KEY_H, 'press grid place-items-center rounded-md bg-surface text-ink active:bg-press disabled:opacity-40 select-none')
+  const digit = cn(key, 'text-[length:min(var(--text-screen-title),36px)] leading-none font-semibold num')
+  const small = 'text-[length:min(var(--text-label),20px)] leading-tight font-semibold'
 
   return (
     <div
@@ -166,7 +170,7 @@ export function NumberPad({
         </PadKey>
       ))}
       {step ? (
-        <button type="button" className={cn(key, 'text-label')} disabled={disabled} aria-label={`${t.decrease} ${step}`} {...minus}>
+        <button type="button" className={cn(key, small)} disabled={disabled} aria-label={`${t.decrease} ${step}`} {...minus}>
           <Num value={-step} />
         </button>
       ) : null}
@@ -176,7 +180,7 @@ export function NumberPad({
         </PadKey>
       ))}
       {step ? (
-        <button type="button" className={cn(key, 'text-label')} disabled={disabled} aria-label={`${t.increase} ${step}`} {...plus}>
+        <button type="button" className={cn(key, small)} disabled={disabled} aria-label={`${t.increase} ${step}`} {...plus}>
           <Num value={step} sign />
         </button>
       ) : null}
@@ -194,7 +198,11 @@ export function NumberPad({
             tap()
             action.run()
           }}
-          className="press row-span-2 grid place-items-center rounded-md bg-primary px-1 text-label text-on-primary active:opacity-90 disabled:opacity-40"
+          className={cn(
+            'press row-span-2 grid min-w-0 place-items-center rounded-md bg-primary px-1 text-center text-on-primary',
+            'hyphens-auto [overflow-wrap:anywhere] active:opacity-90 disabled:opacity-40',
+            small,
+          )}
         >
           {action.label}
         </button>
@@ -219,7 +227,11 @@ export function NumberPad({
             tap()
             action.run()
           }}
-          className="press col-span-3 h-14 rounded-md bg-primary text-body font-semibold text-on-primary active:opacity-90 disabled:opacity-40"
+          className={cn(
+            KEY_H,
+            'press col-span-3 rounded-md bg-primary px-2 text-[length:min(var(--text-body),22px)] leading-tight font-semibold text-on-primary',
+            'active:opacity-90 disabled:opacity-40',
+          )}
         >
           {action.label}
         </button>
@@ -227,6 +239,9 @@ export function NumberPad({
     </div>
   )
 }
+
+/** Key height: 56 px, a little taller on tall screens, never scaled up by large text. */
+const KEY_H = 'h-[min(3.5rem,max(56px,7dvh))]'
 
 function PadKey({
   children,

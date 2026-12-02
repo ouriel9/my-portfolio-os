@@ -2,8 +2,8 @@
  * CONTRACT (owned by the progress/history module): the exercise page's History tab.
  * <ExerciseHistory exerciseId="barbell-bench-press" /> — full-width panel, no page header.
  *
- * Sessions newest first, each as a compact set list ("60 × 8 · 60 × 8 · 62.5 × 6") with
- * the date and workout tag. PR sets are underlined in red with the word "PR" once per row.
+ * Sessions newest first, each as a compact set list ("60 × 8 · 60 × 8 · 62.5 × 6", or
+ * "45 שנ׳ · 50 שנ׳" for timed exercises) with the date and workout tag. PR sets are underlined in red with the word "PR" once per row.
  * Long histories page in 20 sessions at a time. Tapping a session opens it.
  */
 import { Fragment, useMemo, useState } from 'react'
@@ -19,6 +19,7 @@ import { fmtDate, useLocale, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
 import { Button } from '@/ui/Button'
 import { DayTag } from '@/ui/DayTag'
+import { Duration } from '@/ui/Duration'
 import { ForwardIcon } from '@/ui/icons'
 import { Num } from '@/ui/Num'
 import { PRMark } from '@/ui/PRMark'
@@ -91,6 +92,7 @@ export function ExerciseHistory({ exerciseId }: { exerciseId: string }) {
 
   const thisYear = new Date().getFullYear()
   const bw = !!traits.bodyweight
+  const timed = ex?.logType === 'duration'
   const anyLoad = !bw || sets!.some((x) => (x.weightKg ?? 0) !== 0)
   const setLabel = (x: WorkoutSet) => {
     if (bw && !x.weightKg) return String(x.reps ?? '–')
@@ -100,10 +102,12 @@ export function ExerciseHistory({ exerciseId }: { exerciseId: string }) {
 
   return (
     <div className="flex flex-col">
-      <p className="px-4 pb-2 text-caption text-ink-3">
-        {!anyLoad ? c.reps : bw ? `${s.addedLoad} ${unitLabel} × ${c.reps}` : `${unitLabel} × ${c.reps}`}
-        {traits.perHand ? ` · ${c.perHand}` : ''}
-      </p>
+      {!timed && (
+        <p className="px-4 pb-2 text-caption text-ink-3">
+          {!anyLoad ? c.reps : bw ? `${s.addedLoad} ${unitLabel} × ${c.reps}` : `${unitLabel} × ${c.reps}`}
+          {traits.perHand ? ` · ${c.perHand}` : ''}
+        </p>
+      )}
       <ul role="list" className="border-y border-line">
         {page!.map((g) => {
           const session = sessions.get(g.sessionId)
@@ -132,7 +136,8 @@ export function ExerciseHistory({ exerciseId }: { exerciseId: string }) {
                     {g.sets.map((x, i) => {
                       const isPR = prKinds.has(x.id)
                       const warm = x.kind === 'warmup'
-                      const v = <Num value={setLabel(x)} />
+                      // Timed sets carry their unit: a bare "45" would read as reps.
+                      const v = timed ? <Duration seconds={x.durationSec ?? null} format="seconds" /> : <Num value={setLabel(x)} />
                       return (
                         <Fragment key={x.id}>
                           {i > 0 && (

@@ -1,7 +1,9 @@
 /**
  * Recent PRs across exercises (computed from history by lib/prFeed). The red diamond is
  * the same mark the charts use; the record's kind is always spelled out next to it.
- * Tap → the exercise's Records tab.
+ * Tap → the exercise's Records tab. A Section like its peers on the Progress tab. The date
+ * trails the row when there is room; at large text sizes it moves under the name, which
+ * always wraps in full rather than being cut.
  */
 import { useState } from 'react'
 import { routes } from '@/app/routes'
@@ -10,6 +12,7 @@ import { fmtDate, fmtRelativeDays, useL, useLocale, useStrings } from '@/i18n'
 import { Button } from '@/ui/Button'
 import { ListGroup, ListRow } from '@/ui/List'
 import { Num } from '@/ui/Num'
+import { Section } from '@/ui/Section'
 import type { TrainingIndex } from '../data'
 import { useProgressFormat } from '../format'
 import type { PREvent } from '../lib/prFeed'
@@ -35,7 +38,11 @@ export function RecentPRs({ index }: { index: TrainingIndex }) {
   const events = index.feed.events.slice(0, open ? LONG : SHORT)
 
   if (!events.length) {
-    return <p className="px-4 py-4 text-body text-ink-2">{s.noPRs}</p>
+    return (
+      <Section title={s.prsTitle}>
+        <p className="text-body text-ink-2">{s.noPRs}</p>
+      </Section>
+    )
   }
 
   const when = (t: number) => {
@@ -44,31 +51,38 @@ export function RecentPRs({ index }: { index: TrainingIndex }) {
   }
 
   return (
-    <ListGroup
-      title={s.prsTitle}
-      footer={
-        index.feed.events.length > SHORT ? (
-          <Button variant="ghost" className="-ms-4" onClick={() => setOpen((o) => !o)}>
-            {open ? s.showLess : s.showMore}
-          </Button>
-        ) : undefined
-      }
-    >
-      {events.map((ev) => (
-        <ListRow
-          key={`${ev.exerciseId}-${ev.sessionId}`}
-          icon={<PRDiamond className="size-4" />}
-          label={<span className="line-clamp-1">{text(lookup(ev.exerciseId).name)}</span>}
-          description={<PRLine ev={ev} bodyweight={index.traitsFor(ev.exerciseId).bodyweight} />}
-          detail={<span className="text-caption">{when(ev.at)}</span>}
-          href={routes.exercise(ev.exerciseId, 'records')}
-        />
-      ))}
-    </ListGroup>
+    <Section title={s.prsTitle} gutter={false}>
+      <div className="@container">
+        <ListGroup
+          footer={
+            index.feed.events.length > SHORT ? (
+              <Button variant="ghost" className="-ms-4" onClick={() => setOpen((o) => !o)}>
+                {open ? s.showLess : s.showMore}
+              </Button>
+            ) : undefined
+          }
+        >
+          {events.map((ev) => (
+            <ListRow
+              key={`${ev.exerciseId}-${ev.sessionId}`}
+              icon={<PRDiamond className="size-4" />}
+              label={
+                <span className="block break-words [text-align:match-parent]" dir="auto">
+                  {text(lookup(ev.exerciseId).name)}
+                </span>
+              }
+              description={<PRLine ev={ev} bodyweight={index.traitsFor(ev.exerciseId).bodyweight} when={when(ev.at)} />}
+              detail={<span className="hidden text-caption @min-[22rem]:inline">{when(ev.at)}</span>}
+              href={routes.exercise(ev.exerciseId, 'records')}
+            />
+          ))}
+        </ListGroup>
+      </div>
+    </Section>
   )
 }
 
-function PRLine({ ev, bodyweight }: { ev: PREvent; bodyweight?: boolean }) {
+function PRLine({ ev, bodyweight, when }: { ev: PREvent; bodyweight?: boolean; when: string }) {
   const s = useStrings(progressStrings)
   const locale = useLocale()
   const fmt = useProgressFormat()
@@ -92,6 +106,7 @@ function PRLine({ ev, bodyweight }: { ev: PREvent; bodyweight?: boolean }) {
     <span className="flex flex-wrap items-baseline gap-x-2">
       <span className="font-semibold text-ink-2">{kind}</span>
       <span>{value}</span>
+      <span className="@min-[22rem]:hidden">{when}</span>
     </span>
   )
 }

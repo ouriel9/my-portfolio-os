@@ -259,7 +259,7 @@ function initIosNotifications(): () => void {
     })
   }
   const unsub = useTimer.subscribe((s, p) => {
-    if (s.endsAt !== p.endsAt || s.pausedLeftSec !== p.pausedLeftSec) sync()
+    if (s.endsAt !== p.endsAt || s.pausedLeftSec !== p.pausedLeftSec || s.meta?.next !== p.meta?.next) sync()
   })
   sync()
   return unsub

@@ -8,7 +8,10 @@
  * Motion: one linear Web Animation from the current share to 0 over the remaining time
  * (compositor-driven `transform`, no per-frame JS), recreated only when the rest changes
  * (±15, pause, resume). Paused or reduced motion: a static width that steps once per second.
- * In the last 10 s the fill turns yellow (the plate-code yellow, `bg-day-b`).
+ * In the last 10 s the bar turns yellow (the plate-code yellow, `bg-day-b`): dark theme, the
+ * fill turns yellow on the near-black track; light theme, the yellow is too pale to read as a
+ * fill on the light track (≈1.5:1), so the TRACK turns yellow and the fill stays ink (9.5:1).
+ * The dock and scoreboard also say it in words ("Almost done"), so colour is never the only cue.
  */
 import { useLayoutEffect, useRef } from 'react'
 import { cn } from '@/ui/cn'
@@ -40,12 +43,17 @@ export function DrainBar({ clock, className, finished }: { clock: RestClock; cla
 
   const warn = clock.active && !finished && clock.remainingSec <= WARN_SECONDS
   return (
-    <div dir="ltr" aria-hidden className={cn('relative overflow-hidden bg-sunk', className)}>
+    <div
+      dir="ltr"
+      aria-hidden
+      data-warn={warn || undefined}
+      className={cn('relative overflow-hidden transition-colors duration-slow', warn ? 'bg-sunk light:bg-day-b' : 'bg-sunk', className)}
+    >
       <div
         ref={fill}
         className={cn(
           'absolute inset-y-0 start-0 w-full origin-left transition-colors duration-slow',
-          warn ? 'bg-day-b' : clock.paused ? 'bg-ink-3' : 'bg-ink',
+          warn ? 'bg-day-b light:bg-ink' : clock.paused ? 'bg-ink-3' : 'bg-ink',
         )}
       />
     </div>

@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { describe, expect, it } from 'vitest'
 import { FormaDB } from '@/core/db'
 import { BACKUP_FORMAT, BACKUP_VERSION, exportBackup, importBackup, type Backup } from '@/core/repo'
-import { backupFilename, csvBlob, formatBytes, ImportError, parseBackupText, summarizeBackup, wipeAllData } from './backup'
+import { backupFilename, csvBlob, formatBytes, ImportError, parseBackupText, setsCsv, summarizeBackup, wipeAllData } from './backup'
 import { fill } from './rich'
 
 const backup = (patch: Partial<Backup['data']> = {}): Backup => ({
@@ -71,6 +71,53 @@ describe('parseBackupText', () => {
     expect(code(JSON.stringify(backup({ sets: [{ id: 1 } as never] })))).toBe('damaged')
     expect(code(JSON.stringify(backup({ programs: [null as never] })))).toBe('damaged')
     expect(code(JSON.stringify(backup({ exercisePrefs: 'x' as never })))).toBe('damaged')
+  })
+
+  it('rejects records that parse but would break the app, before anything is replaced', () => {
+    const s1 = backup().data.sessions[0]
+    const x1 = backup().data.sets[0]
+    const { endedAt: _e, ...noEnd } = s1
+    const { exercises: _x, ...noExercises } = s1
+    expect(code(JSON.stringify(backup({ sessions: [noEnd as never] })))).toBe('damaged')
+    expect(code(JSON.stringify(backup({ sessions: [noExercises as never] })))).toBe('damaged')
+    expect(code(JSON.stringify(backup({ sessions: [{ ...s1, startedAt: 'monday' } as never] })))).toBe('damaged')
+    expect(
+      code(JSON.stringify(backup({ sessions: [{ ...s1, endedAt: null }, { ...s1, id: 's9', endedAt: null }] }))),
+    ).toBe('damaged')
+    expect(code(JSON.stringify(backup({ sets: [{ ...x1, weightKg: '80' } as never] })))).toBe('damaged')
+    expect(code(JSON.stringify(backup({ sets: [{ ...x1, done: 1 } as never] })))).toBe('damaged')
+    expect(code(JSON.stringify(backup({ programs: [{ id: 'p', name: 'X', workouts: [{ id: 'w' }] } as never] })))).toBe('damaged')
+    expect(code(JSON.stringify(backup({ customExercises: [{ id: 'c1', name: 'Row' } as never] })))).toBe('damaged')
+    expect(code(JSON.stringify(backup({ settings: [{ id: 'other' } as never] })))).toBe('damaged')
+    expect(code(JSON.stringify(backup({ bodyweights: [{ id: 'b', day: '2026-12-01', kg: null } as never] })))).toBe('damaged')
+  })
+
+  it('accepts what the app itself exports', async () => {
+    const d = new FormaDB(`backup-shape-${Math.random()}`)
+    await importBackup(backup(), d)
+    const text = JSON.stringify(await exportBackup(d))
+    expect(code(text)).toBe('ok')
+    d.close()
+  })
+})
+
+describe('setsCsv', () => {
+  it('writes the local calendar day and clock, not UTC', () => {
+    const at = new Date(2026, 11, 2, 0, 30).getTime() // 00:30 local on 2 Dec
+    const b = backup({
+      sets: [{ ...backup().data.sets[0], completedAt: at }],
+    })
+    const [head, row] = setsCsv(b.data.sessions, b.data.sets, () => 'Bench press').split('\n')
+    expect(head).toBe('date,time,workout,exercise,set,kind,weight_kg,reps,rpe,duration_sec')
+    expect(row).toBe('2026-12-02,00:30,A,Bench press,1,normal,80,8,,')
+  })
+
+  it('leaves out unlogged sets and quotes or defuses risky text', () => {
+    const b = backup()
+    const csv = setsCsv(b.data.sessions, b.data.sets, () => '=HYPERLINK("x"), row')
+    const lines = csv.split('\n')
+    expect(lines).toHaveLength(2)
+    expect(lines[1]).toContain(`"'=HYPERLINK(""x""), row"`)
   })
 })
 
