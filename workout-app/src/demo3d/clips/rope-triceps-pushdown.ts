@@ -17,7 +17,7 @@ import { type V3, add, hold, mix, scale } from './helpers'
 import { rep } from './timing'
 import { defineClip } from './types'
 
-const tower = new CableTower({ position: [0, 0, 0.8], yaw: 180, pulleyHeight: 1.95, attachment: 'rope', restCable: 0.75 })
+const tower = new CableTower({ position: [0, 0, 0.64], yaw: 180, pulleyHeight: 1.95, attachment: 'rope', restCable: 0.75 })
 
 const timing = rep({
   first: 'concentric',
@@ -29,6 +29,7 @@ const timing = rep({
 })
 
 const STANCE = 0.13
+const PUSH_FLEX = Number(process.env.PF ?? 15)
 const LEGS = {
   l: { plant: [STANCE, 0, 0.0] as V3, toe: [0.16, 0, 1] as V3 },
   r: { plant: [-STANCE, 0, 0.0] as V3, toe: [-0.16, 0, 1] as V3 },
@@ -37,7 +38,7 @@ const LEGS = {
 /** Body: slight hip hinge, braced neutral spine, eyes on the rope. */
 function body(p: number): PoseSpec {
   return {
-    root: { pos: [0, HIP_HEIGHT - 0.017, -0.04], pitch: 13 },
+    root: { pos: [0, HIP_HEIGHT - 0.017, -0.04], pitch: 10 },
     spine: { flex: 3 + p * 2 },
     neck: { flex: 8 },
     scapula: { l: { elevation: -0.3, protraction: -0.15 }, r: { elevation: -0.3, protraction: -0.15 } },
@@ -45,10 +46,15 @@ function body(p: number): PoseSpec {
   }
 }
 
-/** FK arms: upper arm along the torso, elbow from ~100° to ~5°, hands spreading at the bottom. */
+/**
+ * FK arms. The upper arm hangs VERTICALLY in the world (flexion relative to the
+ * leaning trunk ≈ the lean), elbows at the sides of the ribs; only the elbow
+ * moves (~100° → ~5°). Top: forearms angled in so the fists are ~15 cm apart
+ * on the rope. Bottom: hands in front of the thighs, rope spread ~40 cm.
+ */
 function fkArm(p: number): ArmSpec {
   return {
-    fk: { flex: mix(6, 2, p), abduct: mix(6, 9, p), rotate: mix(4, -16, p * p), elbow: mix(102, 5, p) },
+    fk: { flex: mix(PUSH_FLEX, PUSH_FLEX - 2, p), abduct: mix(4, 5, p), rotate: mix(24, -8, p * p), elbow: mix(100, 5, p) },
     pronation: mix(-5, 38, p * p),
   }
 }
