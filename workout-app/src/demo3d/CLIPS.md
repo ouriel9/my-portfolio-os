@@ -289,7 +289,17 @@ directions nlerp, root slerp) when a clip is easier to write as start/end poses.
 3. **Screenshots**: `node scripts/shoot-clips.mjs --url http://localhost:5199
    --out ./.shots [--cell 300] [clip-id …]` saves `<out>/<id>.png` sheets and
    prints the validator report (exit 1 on failure);
-   `--frame <id>:<t>:<az>:<el>` saves single frames. `.shots/` is a scratch
+   `--frame <id>:<t>:<az>:<el>` saves single frames.
+   * `--timeout <sec>` (default 180) bounds the wait for each page; a timed-out
+     page is reloaded once.
+   * **Other people editing files?** Vite's HMR reloads `dev-demo.html`
+     mid-render and the shot times out. Use `--no-hmr` (alias `--serve`)
+     instead of `--url`: the script starts its own Vite through the JS API with
+     `server.hmr = false` and the file watcher off (`--port`, default 5199, the
+     next free port if taken), shoots, and closes it. It serves the files as
+     they were when the run started. Use it only when no other dev server is
+     running for the project (Vite 8 allows one per project); otherwise point
+     `--url` at the running server and rely on the automatic retry. `.shots/` is a scratch
    output folder — don't commit it. **Open the PNGs and look at them** from
    every angle before calling a clip done.
 
@@ -325,18 +335,39 @@ directions nlerp, root slerp) when a clip is easier to write as start/end poses.
 ```tsx
 const DemoCanvas = lazy(() => import('@/demo3d/DemoCanvas'))
 <Suspense fallback={null}>
-  <DemoCanvas clipId={ex.animation} playing speed={1} cameraPreset="three-quarter"
+  <DemoCanvas clipId={ex.animation} playing={playing} speed={1} cameraPreset={preset}
               highlight={{ primary: ex.primary, secondary: ex.secondary }}
-              accent="#FF6A2B" bodyColor="#d8cec3" background="transparent"
-              onPhase={(p) => setPhase(p.key)} className="h-80 w-full" />
+              accent="var(--color-muscle)" secondaryAccent="var(--color-muscle-soft)"
+              active={onScreen && docVisible} resetKey={reframe}
+              onOrbitStart={() => setFree(true)} onClipError={report}
+              onReady={() => setReady(true)} className="h-80 w-full" />
 </Suspense>
 ```
-Props: `clipId, playing, speed (0.25–1.5), t (freeze/scrub 0..1), cameraPreset
-('front' | 'side' | 'back' | 'top' | 'three-quarter' | 'free'), highlight,
-accent, bodyColor, background ('transparent' | CSS colour), onPhase, className,
-style` (+ advanced: `view, cameraTarget, cameraDistance, instantCamera,
-interactive, preserveDrawingBuffer, onEvaluate, onReady, children`).
-`@/demo3d/clip-ids` (`CLIP_IDS`, `hasClip`) has no three.js dependency.
-Rendering is on demand: frames are only drawn while playing, while the camera
-moves / is dragged, or during highlight fades, and never while the document is
-hidden. All assets are procedural — nothing is fetched from the network.
+
+| Prop | Meaning |
+| --- | --- |
+| `clipId` | registered clip id (`@/demo3d/clip-ids` lists them without three.js) |
+| `playing`, `speed` (0.25–1.5), `t` | playback; `t` (0..1) freezes / scrubs |
+| `cameraPreset` | `'front' \| 'side' \| 'back' \| 'top' \| 'three-quarter' \| 'free'` (animated transitions) |
+| `resetKey` | change it to re-frame to `cameraPreset` — also when the preset is unchanged (after the user orbited away) |
+| `highlight` | `{ primary, secondary }` muscle ids (default: the clip's `muscles`) |
+| `accent`, `secondaryAccent`, `bodyColor` | colours: hex/rgb/hsl, **any CSS colour incl. `oklch()`**, or **`var(--token)`** (re-resolved on theme changes). `secondaryAccent` defaults to a soft body/accent mix |
+| `background` | `'transparent'` (default) or a colour (same formats) |
+| `active` | `false` when off-screen / hidden: the render loop is set to `'never'` — no frames at all, orbit controls and their damping disabled. Default `true` |
+| `onOrbitStart`, `onOrbitEnd` | user starts / ends a drag or pinch |
+| `onViewChange(view)` | `{ azimuthDeg, elevationDeg, distance, user }`, at most once per rendered frame while the camera moves (`user` = drag vs preset animation) |
+| `onPhase(phase, i)` | rep phase changes |
+| `onReady()` | once the scene is lit and settled (environment captured, shaders compiled) |
+| `onClipError(error, clipId)` | the clip threw (`frame()`, a prop's `build()`/`update()`) or produced a non-finite pose. The viewer keeps running and shows the `idle-stand` stance with the muscles highlighted and the equipment hidden. Without the callback the error is logged once |
+| `quality` | `'auto'` (default: `'low'` on phones / ≤ 4 cores / ≤ 4 GB), `'high'`, `'low'` |
+| `maxDpr` | device-pixel-ratio cap (default 2 on high, 1.6 on low) |
+| `className`, `style` | container styling |
+| advanced | `view, cameraTarget, cameraDistance, instantCamera, interactive, preserveDrawingBuffer, onEvaluate, children` |
+
+Rendering is on demand: frames are drawn only while playing, while the camera
+animates / is dragged / damps (the damping tail is cut once motion is
+imperceptible), during highlight fades, and for a few settle frames after mount;
+never while the document is hidden or `active` is false. The `'low'` tier uses a
+256² contact-shadow pass rendered every 2nd frame while playing; on every tier
+the shadow is reused on camera-only frames (orbiting a paused pose). All assets
+are procedural — nothing is fetched from the network.

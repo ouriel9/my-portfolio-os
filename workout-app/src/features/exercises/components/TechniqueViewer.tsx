@@ -118,7 +118,9 @@ export function TechniqueViewer({ exercise, compact, className }: TechniqueViewe
                   speed={speed}
                   preset={preset}
                   reframe={reframe}
+                  active={onScreen && docVisible}
                   accent={colors.primary}
+                  secondaryAccent={colors.secondary}
                   onStatus={onStatus}
                   onReady={onReady}
                 />

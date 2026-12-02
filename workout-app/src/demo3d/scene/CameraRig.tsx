@@ -96,7 +96,7 @@ export function CameraRig({
   const animating = useRef(false)
   const initialised = useRef(false)
   const fitRef = useRef(4)
-  const interaction = useRef({ dragging: false, user: false, tail: false, still: 0, last: new THREE.Vector3(), viewQueued: false })
+  const interaction = useRef({ dragging: false, user: false, tail: false, tailStart: 0, still: 0, last: new THREE.Vector3(), viewQueued: false })
   const cbs = useRef({ onOrbitStart, onOrbitEnd, onViewChange })
   cbs.current = { onOrbitStart, onOrbitEnd, onViewChange }
   const activeRef = useRef(active)
@@ -160,6 +160,7 @@ export function CameraRig({
     const end = () => {
       st.dragging = false
       st.tail = true
+      st.tailStart = performance.now()
       st.still = 0
       cbs.current.onOrbitEnd?.()
     }
@@ -195,10 +196,14 @@ export function CameraRig({
 
     // cut the damping tail once the motion is imperceptible (runs after drei's update at −1)
     if (st.tail && !st.dragging && !animating.current) {
+      // three-stdlib damping is per-frame, so on slow GPUs the tail can last many
+      // seconds: stop when the per-frame motion is imperceptible, or after 0.7 s
+      // once it is merely small (the residual applied at once is < ~2°).
       const moved = st.last.distanceTo(camera.position) / Math.max(0.1, fitRef.current)
-      if (moved < 4e-4) st.still++
+      if (moved < 1.2e-3) st.still++
       else st.still = 0
-      if (st.still >= 2) {
+      const old = performance.now() - st.tailStart > 700
+      if (st.still >= 2 || (old && moved < 5e-3)) {
         c.enableDamping = false
         c.update() // applies and clears the residual delta
         c.enableDamping = true
@@ -235,7 +240,7 @@ export function CameraRig({
       enabled={interactive && active}
       enablePan={false}
       enableDamping
-      dampingFactor={0.1}
+      dampingFactor={0.14}
       rotateSpeed={0.75}
       zoomSpeed={0.7}
       minPolarAngle={0.12}

@@ -230,7 +230,9 @@ function Grabber({ want, onShot }: { want: string; onShot: (key: string, url: st
         if (!s.key) return
         s.frames++
         if (s.frames < 4) {
-          invalidate()
+          // not invalidate() directly: from an after-effect, a frame requested while
+          // the loop is about to stop would be dropped → request it on the next tick
+          requestAnimationFrame(() => invalidate())
           return
         }
         const key = s.key
