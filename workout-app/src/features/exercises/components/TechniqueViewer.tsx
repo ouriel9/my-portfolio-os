@@ -12,6 +12,7 @@ import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, ty
 import type { ExerciseDef } from '@/core/types'
 import { useL, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
+import { Button } from '@/ui/Button'
 import { cn } from '@/ui/cn'
 import { CubeIcon, InfoIcon, PauseIcon, PlayIcon } from '@/ui/icons'
 import { AnimatePresence, iconSwap, m, useReducedMotion } from '@/ui/motion'
@@ -61,6 +62,7 @@ export function TechniqueViewer({ exercise, compact, className }: TechniqueViewe
   // (even the previous one) re-frames. `reframe` makes a repeated preset a new request.
   const [free, setFree] = useState(false)
   const [reframe, setReframe] = useState(0)
+  const [attempt, setAttempt] = useState(0)
   const drag = useRef<{ x: number; y: number } | null>(null)
 
   // Mount the engine once the frame comes near the viewport; keep it mounted after.
@@ -98,7 +100,7 @@ export function TechniqueViewer({ exercise, compact, className }: TechniqueViewe
         )}
       >
         {mounted && status !== 'error' && status !== 'none' && (
-          <ViewerBoundary onError={onError}>
+          <ViewerBoundary key={attempt} onError={onError}>
             <Suspense fallback={null}>
               <div
                 role="img"
@@ -136,6 +138,16 @@ export function TechniqueViewer({ exercise, compact, className }: TechniqueViewe
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-8 text-center">
             <CubeIcon aria-hidden className="size-10 text-ink-3" />
             <p className="max-w-[28ch] text-body text-ink-2">{t.viewerError}</p>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setReady(false)
+                setAttempt((n) => n + 1)
+                setStatus(initialStatus(exercise.animation))
+              }}
+            >
+              {t.retry3d}
+            </Button>
           </div>
         )}
         {status === 'none' && (

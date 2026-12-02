@@ -36,6 +36,10 @@ export interface SeatedCurlOptions {
   pronation: [number, number]
   /** Shoulder abduction at the bottom / top (dumbbell clearance). */
   abduct: [number, number]
+  /** Humeral rotation at the bottom / top (− = external: keeps the curl plane from swinging inward). */
+  rotate?: [number, number]
+  /** Feet: lateral offset of each foot from the midline. */
+  feetX?: number
   /** Elbow flexion at the top. */
   elbowTop: number
   muscles: { primary: MuscleId[]; secondary: MuscleId[] }
@@ -48,6 +52,8 @@ export function makeSeatedCurl(o: SeatedCurlOptions) {
   const dbL = new Dumbbell()
   const dbR = new Dumbbell()
   const seatTop = bench.padPoint(-0.2)[1]
+  const feetX = o.feetX ?? HIP_HALF_WIDTH + 0.02
+  const rot = o.rotate ?? [0, 0]
 
   const timing = rep({
     first: 'concentric',
@@ -64,8 +70,8 @@ export function makeSeatedCurl(o: SeatedCurlOptions) {
     neck: { flex: 4 },
     scapula: { l: { elevation: -0.3, protraction: -0.35 }, r: { elevation: -0.3, protraction: -0.35 } },
     legs: {
-      l: { plant: [HIP_HALF_WIDTH + 0.06, 0, 0.47], toe: [0.2, 0, 1] },
-      r: { plant: [-HIP_HALF_WIDTH - 0.06, 0, 0.47], toe: [-0.2, 0, 1] },
+      l: { plant: [feetX, 0, 0.47], toe: [0.15, 0, 1] },
+      r: { plant: [-feetX, 0, 0.47], toe: [-0.15, 0, 1] },
     },
   }
 
@@ -74,7 +80,7 @@ export function makeSeatedCurl(o: SeatedCurlOptions) {
     // upper arm stays pinned until the forearm passes horizontal, then drifts a few degrees forward
     const drift = Math.max(0, (p - 0.45) / 0.55)
     return {
-      fk: { flex: mix(1, 12, drift * drift), abduct: mix(o.abduct[0], o.abduct[1], p), rotate: 0, elbow: mix(6, o.elbowTop, p) },
+      fk: { flex: mix(1, 12, drift * drift), abduct: mix(o.abduct[0], o.abduct[1], p), rotate: mix(rot[0], rot[1], p), elbow: mix(6, o.elbowTop, p) },
       pronation: mix(o.pronation[0], o.pronation[1], p),
       wristFlex: mix(0, 6, p),
       hand: 'grip',
@@ -117,8 +123,9 @@ export const seatedDumbbellCurl = makeSeatedCurl({
   id: 'seated-dumbbell-curl',
   title: 'Seated dumbbell curl',
   // palms forward at the bottom, a touch more supination (little finger up) at the top
-  pronation: [-82, -90],
-  abduct: [9, 7],
+  pronation: [-78, -84],
+  abduct: [13, 9],
+  rotate: [-12, -8],
   elbowTop: 136,
   muscles: { primary: ['biceps'], secondary: ['brachialis', 'forearms'] },
   camera: { azimuthDeg: 38, elevationDeg: 8, zoom: 1.05 },

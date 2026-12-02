@@ -42,7 +42,8 @@ export const progressStrings = defineStrings({
 
     /* trained exercises */
     exercisesTitle: 'Exercises',
-    searchPlaceholder: 'Search exercises',
+    searchPlaceholder: 'Search',
+    searchLabel: 'Search trained exercises',
     clearSearch: 'Clear search',
     allGroups: 'All groups',
     groupFilter: 'Muscle group',
@@ -158,7 +159,8 @@ export const progressStrings = defineStrings({
     noPRs: 'שיאים יופיעו כאן מהאימון השני של כל תרגיל.',
 
     exercisesTitle: 'תרגילים',
-    searchPlaceholder: 'חיפוש תרגיל',
+    searchPlaceholder: 'חיפוש',
+    searchLabel: 'חיפוש בתרגילים שבוצעו',
     clearSearch: 'ניקוי החיפוש',
     allGroups: 'כל הקבוצות',
     groupFilter: 'קבוצת שרירים',

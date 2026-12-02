@@ -54,8 +54,8 @@ const R = (() => {
 const S0 = solvePose(body(0))
 const S1 = solvePose(body(1))
 const TH = S0.frames.thorax
-/** Left-arm start direction (world): out to the side, ~8° up, ~12° behind the chest line. */
-const U0 = normalize(add(add(TH.x, scale(TH.y, 0.1)), scale(TH.z, -0.2)))
+/** Left-arm start direction (world): out to the side, ~13° up toward the cable, ~11° behind the chest line. */
+const U0 = normalize(add(add(TH.x, scale(TH.y, 0.24)), scale(TH.z, -0.2)))
 /** Left-arm end: hands meet in front of the lower abdomen / hips. */
 const END_L: V3 = [0.036, 0.95, 0]
 const U1 = (() => {

@@ -21,6 +21,7 @@ export type { RestMeta }
 export { initRestTimerSync } from './sync'
 export { useRestClock, type RestClock } from './useRestClock'
 export { useKeepAwake } from './useKeepAwake'
+export { useTimerPermissions } from './useTimerPermissions'
 
 /** Start (or restart) a rest of `seconds`. */
 export function startRest(seconds: number, meta: RestMeta) {

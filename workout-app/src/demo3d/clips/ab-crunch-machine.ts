@@ -1,23 +1,25 @@
 /**
- * Ab crunch machine (seated, handles beside the head, shins against the foot
- * rollers).
+ * Ab crunch machine (seated, handles in front of the shoulders, shins
+ * against the foot rollers).
  *
- * The pelvis stays on the seat; the crunch is SPINAL flexion: the ribcage
- * curls down toward the pelvis (~42° of combined lumbar + thoracic flexion),
- * the head stays in line with the torso with the chin slightly tucked, and
- * the arms only hold on: the handles ride with the upper torso
- * (`machine.handles(flex)`), so the arms are fixed relative to the trunk.
- * The lower legs press forward into the rollers, feet flat.
+ * Seated tall against the back pad, feet flat with the knees at ~90° and the
+ * lower shins resting on the rollers; hands hold the handles at shoulder
+ * height with the elbows bent ~90° and pointing forward and down. The
+ * pelvis stays on the seat; the crunch is SPINAL flexion: exhale and curl
+ * the ribcage down toward the pelvis (~42° of combined lumbar + thoracic
+ * flexion), head in line with the torso and the chin slightly tucked,
+ * squeeze 1 s, then uncurl slowly back to upright. The arms only hold on:
+ * the handles ride with the upper torso (`machine.handles(flex)`), so the
+ * arms are fixed relative to the trunk and the lever swings about its pivot
+ * beside the navel.
  */
-import { AbCrunch } from '../props'
-import { type Side, solvePose } from '../rig/pose'
-import { HIP_HALF_WIDTH, LEG_PROFILE, SHANK, THIGH, sampleLimb } from '../rig/proportions'
-import { toWorld } from '../rig/math'
-import { type V3, dist, hold, mix, solve1d } from './helpers'
+import { AbCrunchLever } from '../props/ab-crunch-lever'
+import type { Side } from '../rig/pose'
+import { hold, mix } from './helpers'
 import { rep } from './timing'
 import { defineClip } from './types'
 
-const machine = new AbCrunch({ position: [0, 0, 0], seatHeight: 0.48 })
+const machine = new AbCrunchLever({ position: [0, 0, 0], seatHeight: 0.48, kneeFlex: 88 })
 
 const timing = rep({
   first: 'concentric',
@@ -31,28 +33,10 @@ const timing = rep({
 const FLEX_TOP = 0 // upright, neutral spine
 const FLEX_BOTTOM = 42 // ribs to hips
 
-// ── feet: flat on the floor, lower shins resting against the front rollers
-const ROLLER = { y: 0.22, z: 0.6, r: 0.045 } // AbCrunch roller axis (local)
-const FOOT_X = HIP_HALF_WIDTH + 0.02
-const hip = machine.hip
-const feet = (z: number) => ({
-  l: { plant: machine.w([FOOT_X, 0, z]), toe: machine.wd([0.12, 0, 1]) },
-  r: { plant: machine.w([-FOOT_X, 0, z]), toe: machine.wd([-0.12, 0, 1]) },
-})
-/** Clearance between the front of the left shin and the roller surface. */
-function shinGap(z: number): number {
-  const s = solvePose({ root: { pos: hip }, legs: feet(z) })
-  const roller = machine.w([FOOT_X, ROLLER.y, ROLLER.z])
-  let best = Infinity
-  for (let f = 0.3; f <= 0.95; f += 0.01) {
-    const st = sampleLimb(LEG_PROFILE, THIGH + f * SHANK)
-    const front = toWorld(s.frames.lShank, [0, f * SHANK, (st.ap ?? 0) + st.rap])
-    best = Math.min(best, dist(front, roller) - ROLLER.r)
-  }
-  return best
+const LEGS = {
+  l: { plant: machine.footPlant('l'), toe: machine.footToe('l') },
+  r: { plant: machine.footPlant('r'), toe: machine.footToe('r') },
 }
-const FOOT_Z = solve1d((z) => shinGap(z) - 0.002, 0.42, 0.6)
-const LEGS = feet(FOOT_Z)
 
 export const abCrunchMachine = defineClip({
   id: 'ab-crunch-machine',
@@ -68,19 +52,21 @@ export const abCrunchMachine = defineClip({
     { landmark: 'sitBones', prop: 'machine', anchor: 'seat', mode: 'surface' },
     { landmark: 'sacrum', prop: 'machine', anchor: 'backrest', mode: 'surface' },
     { landmark: 'upperBack', prop: 'machine', anchor: 'backrest', mode: 'surface', during: [0.95, 1] },
+    { landmark: 'lShinFront', prop: 'machine', anchor: 'footRollerL', tolerance: 0.01 },
+    { landmark: 'rShinFront', prop: 'machine', anchor: 'footRollerR', tolerance: 0.01 },
   ],
   frame(t) {
     const p = timing.progress(t) // 0 = upright, 1 = fully curled
     const flex = mix(FLEX_TOP, FLEX_BOTTOM, p)
     const h = machine.handles(flex)
-    // elbows forward and down, a little out; the arms just hold on
-    const arm = (side: Side) => hold(h[side], side, { pole: [0.35, -0.55, 0.75], poleSpace: 'body' })
+    // elbows forward and down, slightly out; the arms just hold on
+    const arm = (side: Side) => hold(h[side], side, { pole: [0.3, -0.8, 0.5], poleSpace: 'body' })
     return {
       pose: {
-        root: { pos: hip },
+        root: { pos: machine.hip },
         spine: { flex },
         neck: { flex: mix(8, 12, p) },
-        scapula: { l: { elevation: 0.05, protraction: mix(0.1, 0.3, p) }, r: { elevation: 0.05, protraction: mix(0.1, 0.3, p) } },
+        scapula: { l: { elevation: -0.1, protraction: mix(0.1, 0.3, p) }, r: { elevation: -0.1, protraction: mix(0.1, 0.3, p) } },
         arms: { l: arm('l'), r: arm('r') },
         legs: LEGS,
       },
@@ -89,6 +75,3 @@ export const abCrunchMachine = defineClip({
     }
   },
 })
-
-/** Exposed for tests / docs. */
-export const abCrunchSetup = { FOOT_Z }

@@ -1,13 +1,13 @@
 /**
  * Calf raise on the 45° leg press.
  *
- * Same seat position as the leg press: pelvis, back and head on the pads,
+ * Same seat position as the leg press: pelvis and back on the pad, head in line,
  * hands on the side handles. Only the balls of the feet are on the LOWER edge
  * of the platform (feet hip-width, toes straight up the plate) and the heels
  * hang off below it. The knees are held almost straight (~10° flexion) and
  * never change; only the ankles move. Rocking the rigid foot about its
  * forefoot contact pushes the sled up the rails: from a deep calf stretch
- * (~18° dorsiflexion, 1.5 s pause) up onto the balls of the feet (~35°
+ * (~16° dorsiflexion, 1.5 s pause) up onto the balls of the feet (~32°
  * plantar flexion, 1 s squeeze) and slowly back down. The sled position is
  * solved every frame so the knee angle stays constant.
  */
@@ -59,14 +59,15 @@ function torso(neckFlex: number): PoseSpec {
     scapula: { l: { elevation: -0.15, protraction: -0.2 }, r: { elevation: -0.15, protraction: -0.2 } },
   }
 }
+// head in line with the torso: the back of the skull on the backrest plane (the pad ends just below it)
 const NECK = solve1d((nf) => aboveplane(landmark(solvePose(torso(nf)), 'headBack'), back.p, back.normal!) - 0.004, -10, 45)
 const BODY = torso(NECK)
 
 /** Sled travel that keeps the knees at KNEE for a foot rotation. */
 const travelFor = (lift: number) => solve1d((tr) => solvePose({ ...BODY, legs: legs(tr, lift) }).angles.lKnee - KNEE, -0.05, machine.maxTravel)
 const ankleAt = (lift: number) => solvePose({ ...BODY, legs: legs(travelFor(lift), lift) }).angles.lAnkle
-const LIFT_STRETCH = solve1d((l) => ankleAt(l) - 18, -40, 70) // deep stretch, heels below the edge
-const LIFT_TOP = solve1d((l) => ankleAt(l) + 35, -40, 70) // up on the balls of the feet
+const LIFT_STRETCH = solve1d((l) => ankleAt(l) - 16, -40, 70) // deep stretch, heels below the edge
+const LIFT_TOP = solve1d((l) => ankleAt(l) + 32, -40, 70) // up on the balls of the feet
 
 // travel lookup over the rep (cheap per frame)
 const N = 32
@@ -93,7 +94,6 @@ export const legPressCalfRaise = defineClip({
     { landmark: 'sitBones', prop: 'machine', anchor: 'seat', mode: 'surface' },
     { landmark: 'sacrum', prop: 'machine', anchor: 'backrest', mode: 'surface' },
     { landmark: 'upperBack', prop: 'machine', anchor: 'backrest', mode: 'surface' },
-    { landmark: 'headBack', prop: 'machine', anchor: 'backrest', mode: 'surface' },
     { landmark: 'lToe', prop: 'machine', anchor: 'footPlate', mode: 'surface' },
     { landmark: 'rToe', prop: 'machine', anchor: 'footPlate', mode: 'surface' },
     { landmark: 'lGrip', prop: 'machine', anchor: 'handleL' },

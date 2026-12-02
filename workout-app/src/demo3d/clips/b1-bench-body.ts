@@ -130,6 +130,10 @@ export interface DbPressOpts {
   topElbow?: number
   /** Cap on the bottom half-width between the handles (m). */
   maxHalfWidth?: number
+  /** Outward bow of the hand path at mid-height (m). Default 0.035. */
+  bow?: number
+  /** Outward bias of the elbow pole (m). Default 0.05. */
+  poleOut?: number
 }
 
 /**
@@ -148,10 +152,11 @@ export function makeDumbbellPress(setup: SupineSetup, o: DbPressOpts) {
     // pronated: thumbs point to the midline; neutral: thumbs toward the head
     return add(scale(X, -sx * Math.cos(turn)), scale(hz, Math.sin(turn)))
   }
+  const poleOut = o.poleOut ?? 0.05
   const arm = (side: 'l' | 'r', c: V3, hw: number) => {
     const sx = side === 'l' ? 1 : -1
     const grip = add(c, scale(X, sx * hw))
-    return { grip, thumb: thumbOf(side), wristFlex: -8, poleTarget: add(grip, [sx * 0.05, -0.55, 0]) as V3 }
+    return { grip, thumb: thumbOf(side), wristFlex: -8, poleTarget: add(grip, [sx * poleOut, -0.55, 0]) as V3 }
   }
   const touch = torsoSurface(solved, o.touchR, 1)
   const shMid = scale(add(solved.joints.lShoulder, solved.joints.rShoulder), 0.5)
@@ -166,7 +171,7 @@ export function makeDumbbellPress(setup: SupineSetup, o: DbPressOpts) {
   const T: V3 = [TOP_HW, topY, topZ]
   // near-straight "up and in" line, bowed slightly outward (hands converge in the top half)
   const M = scale(add(B, T), 0.5)
-  const C: V3 = [M[0] + 0.035, M[1], M[2]]
+  const C: V3 = [M[0] + (o.bow ?? 0.035), M[1], M[2]]
   const thumbL = thumbOf('l')
   const thumbR = thumbOf('r')
   return {
@@ -178,7 +183,7 @@ export function makeDumbbellPress(setup: SupineSetup, o: DbPressOpts) {
       const gr: V3 = [-q[0], q[1], q[2]]
       const mk = (side: 'l' | 'r', g: V3) => {
         const sx = side === 'l' ? 1 : -1
-        return { grip: g, thumb: side === 'l' ? thumbL : thumbR, wristFlex: -8, poleTarget: add(g, [sx * 0.05, -0.55, 0]) as V3 }
+        return { grip: g, thumb: side === 'l' ? thumbL : thumbR, wristFlex: -8, poleTarget: add(g, [sx * poleOut, -0.55, 0]) as V3 }
       }
       return {
         arms: { l: mk('l', gl), r: mk('r', gr) },

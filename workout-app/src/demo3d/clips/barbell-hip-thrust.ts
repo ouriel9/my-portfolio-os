@@ -47,8 +47,7 @@ function torso(a: number, tuck: number): PoseSpec {
   const s0 = solvePose(spec)
   const back = torsoSurface(s0, SCAP_R, -1)
   // contact: back surface point sits on the rounded edge (radius) along the body's forward axis
-  const target = addScaled(EDGE, s0.frames.thorax.z, -0) // edge centre
-  const want = addScaled(target, s0.frames.thorax.z, 0.022 - SINK)
+  const want = addScaled(EDGE, s0.frames.thorax.z, ThrustBench.EDGE_R - SINK)
   const shift = sub(want, back)
   return { ...spec, root: { ...spec.root, pos: add(spec.root.pos, shift) } }
 }

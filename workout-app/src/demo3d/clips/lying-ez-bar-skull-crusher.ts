@@ -88,7 +88,7 @@ export const lyingEzBarSkullCrusher = defineClip({
   id: 'lying-ez-bar-skull-crusher',
   title: 'Lying EZ-bar skull crusher',
   durationSec: timing.durationSec,
-  camera: { azimuthDeg: 72, elevationDeg: 14, zoom: 1.15 },
+  camera: { azimuthDeg: 72, elevationDeg: 14, zoom: 1.0 },
   phases: timing.phases,
   muscles: { primary: ['triceps'], secondary: ['forearms'] },
   props: { bench, ez },

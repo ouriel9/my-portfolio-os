@@ -57,7 +57,7 @@ function body(p: number): PoseSpec {
 const head1 = solvePose(body(1)).frames.head
 
 /** Hand path (left hand; mirror x for the right). */
-const START: V3 = [0.15, 1.58, 0.635]
+const START: V3 = [0.14, 1.58, 0.646]
 // finish: beside the temple, in front of the ear, rope pulled apart
 const END: V3 = addScaled(add(head1.o, [0.285, 0.12, 0]), head1.z, 0.1)
 

@@ -6,18 +6,18 @@
  * LEFT tower's, so the cables cross in front of the chest. The pulley line is
  * a short step in front of the chest so the crossed cables clear it at the T.
  *
- * Start: arms straight forward at shoulder height, hands crossed (~18°
- * horizontal adduction; the left wrist just under the right), elbows ~12°.
- * Sweep: a horizontal arc at constant shoulder height (FK: abduction 90°,
- * the arm rotating about the vertical through the shoulder) out to a T in
- * the frontal plane. Elbow angle, wrists, torso and head stay fixed; the
+ * Start: arms straight forward at shoulder height, hands crossed (~17°
+ * horizontal adduction, the right wrist just over the left), elbows ~12°.
+ * Sweep: each hand travels a horizontal circular arc around its shoulder
+ * (fixed radius = fixed elbow angle) at constant shoulder height, out to a T
+ * in the frontal plane. Elbows, wrists, torso and head stay fixed; the
  * shoulder blades retract slightly near the end. Neutral grip (thumbs up),
  * leading with the backs of the hands.
  */
 import { OccludingCableCrossover } from '../props/occluding-crossover'
-import { type ArmSpec, type PoseSpec, type Side, solvePose, thumbDir } from '../rig/pose'
+import { type GripArmSpec, type PoseSpec, type Side, solvePose, thumbDir } from '../rig/pose'
 import { clamp01, smoothstep } from '../rig/math'
-import { type V3, mix } from './helpers'
+import { type V3, DEG, add, mix, normalize, scale, solve1d } from './helpers'
 import { rep } from './timing'
 import { defineClip } from './types'
 
@@ -44,25 +44,52 @@ function body(p: number): PoseSpec {
   }
 }
 
+const THETA0 = -22 // start: across the midline
+const THETA1 = 92 // finish: a T, just behind the frontal plane
+
 /**
- * FK arm, horizontal: abduct ≈ 90° and `flex` sweeps the arm about the
- * vertical (flex 90 = straight forward, 0 = out to the side, > 90 = across).
- * The crossed hands are staggered vertically (right over left) by ±3 cm
- * (with flex > 90 a smaller abduction raises the hand).
+ * Hand direction from the shoulder: horizontal, `theta` from straight ahead
+ * toward the side. Near the crossing the right hand rides ~3 cm above the
+ * left so the wrists pass over each other instead of through each other.
  */
-function arm(p: number, side: Side): ArmSpec {
-  const over = side === 'r' ? 1 : -1
+function dirOf(theta: number, side: Side): V3 {
+  const sx = side === 'l' ? 1 : -1
+  const a = theta * DEG
+  const lift = (side === 'r' ? 1 : -1) * 0.05 * (1 - smoothstep(clamp01((theta - THETA0) / 45)))
+  return normalize([sx * Math.sin(a), lift, Math.cos(a)])
+}
+
+function armAt(theta: number, side: Side, shoulder: V3, radius: number): GripArmSpec {
+  const a = theta * DEG
   return {
-    fk: { flex: mix(107, -2, p), abduct: mix(90 - 3.5 * over, 89, p), rotate: 0, elbow: 12 },
-    pronation: 0,
+    grip: add(shoulder, scale(dirOf(theta, side), radius)),
+    thumb: [0, 1, 0],
+    // olecranon: out when the arm points forward, back at the T
+    pole: [Math.cos(a), -0.1, -Math.sin(a)],
+    poleSpace: 'body',
     wristFlex: 0,
-    hand: 'grip',
   }
 }
 
-// pulleys at the height of the hands, ~45 cm in front of the shoulders
-const HAND_Y = solvePose({ ...body(0.5), arms: { l: arm(0.5, 'l'), r: arm(0.5, 'r') } }).joints.lGrip[1]
-const crossover = new OccludingCableCrossover({ position: [0, 0, 0.45], halfSpan: 1.55, pulleyHeight: HAND_Y, attachment: 'd-handle', restCable: 1.25 })
+/** Shoulder → grip radius that keeps the elbows ~12° bent through the arc. */
+const R = (() => {
+  const base = body(0.5)
+  const sh = solvePose(base).joints.lShoulder
+  return solve1d((r) => solvePose({ ...base, arms: { l: armAt(45, 'l', sh, r) } }).angles.lElbow - 12, 0.5, 0.69)
+})()
+
+function arm(p: number, side: Side, shoulder: V3): GripArmSpec {
+  return armAt(mix(THETA0, THETA1, p), side, shoulder, R)
+}
+
+const S_MID = solvePose(body(0.5))
+const crossover = new OccludingCableCrossover({
+  position: [0, 0, 0.45],
+  halfSpan: 1.55,
+  pulleyHeight: S_MID.joints.lShoulder[1] - 0.01,
+  attachment: 'd-handle',
+  restCable: 1.25,
+})
 
 export const cableReverseFly = defineClip({
   id: 'cable-reverse-fly',
@@ -79,12 +106,14 @@ export const cableReverseFly = defineClip({
   ],
   frame(t) {
     const p = timing.progress(t) // 0 = hands crossed in front, 1 = arms in a T
-    const pose: PoseSpec = { ...body(p), arms: { l: arm(p, 'l'), r: arm(p, 'r') } }
-    const s = solvePose(pose)
+    const base = body(p)
+    const b = solvePose(base)
+    const arms = { l: arm(p, 'l', b.joints.lShoulder), r: arm(p, 'r', b.joints.rShoulder) }
+    const s = solvePose({ ...base, arms })
     const state = {
-      left: { grip: s.joints.rGrip, axis: thumbDir(s.frames.rHand, 'r') as V3 },
-      right: { grip: s.joints.lGrip, axis: thumbDir(s.frames.lHand, 'l') as V3 },
+      left: { grip: arms.r.grip, axis: thumbDir(s.frames.rHand, 'r') as V3 },
+      right: { grip: arms.l.grip, axis: thumbDir(s.frames.lHand, 'l') as V3 },
     }
-    return { pose, props: { cross: state }, effort: timing.effort(t) }
+    return { pose: { ...base, arms }, props: { cross: state }, effort: timing.effort(t) }
   },
 })

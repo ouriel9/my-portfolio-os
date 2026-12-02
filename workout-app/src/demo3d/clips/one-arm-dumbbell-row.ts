@@ -22,6 +22,7 @@
  */
 import { Bench, Dumbbell } from '../props'
 import { type ArmSpec, type PoseSpec, solvePose, thumbDir } from '../rig/pose'
+import { landmark } from '../rig/landmarks'
 import { FOREARM, HAND, HIP_HALF_WIDTH, SHANK, THIGH, UPPER_ARM } from '../rig/proportions'
 import { type V3, DEG, mix } from './helpers'
 import { rep } from './timing'
@@ -41,7 +42,7 @@ const timing = rep({
 })
 
 // ── torso: facing the floor, head toward −Z (so the figure's right / working side is +X), a few degrees head-up
-const SLOPE = 11
+const SLOPE = 12
 const UPV: V3 = [0, Math.sin(SLOPE * DEG), -Math.cos(SLOPE * DEG)]
 const FWD: V3 = [0, -Math.cos(SLOPE * DEG), -Math.sin(SLOPE * DEG)]
 
@@ -64,16 +65,17 @@ function supportArm(wrist: V3, forearmFromVertical: number): ArmSpec {
 }
 
 const HIP_Y = 0.895
-const KNEE_Y = PAD + 0.048
-/** Knee joint behind the hip (toward +Z) for a kneeling thigh reaching the pad. */
-const KNEE_BACK = Math.sqrt(THIGH * THIGH - (HIP_Y - KNEE_Y) ** 2)
-/** Shin along the pad toward the end of the bench (lower shin and foot hang off the end). */
-const SHIN_DIR: V3 = [0, -0.03, 1]
-const FINGERTIPS_Z = -0.843 // the flat hand ends ~1 cm before the head end of the pad
+const KNEE_Y = PAD + 0.05 // knee joint over the pad: the tibial tuberosity rests on it
+/** Kneeling thigh: knee a little ahead of the hip (hip flexion ≈ 95°), long enough to reach the pad. */
+const KNEE_AHEAD = Math.sqrt(THIGH * THIGH - (HIP_Y - KNEE_Y) ** 2)
+/** Shin flat on the pad toward the end of the bench (the shin front tapers toward the ankle). */
+const SHIN_DIR: V3 = [0, -0.042, 1]
+/** Where the shin-front landmark (82 % down the shin) rests: just before the end of the seat pad. */
+const SHIN_ON_PAD_Z = bench.padPoint(-0.315)[2]
 
 function layout(kneeZ: number) {
   const knee: V3 = [-0.005, KNEE_Y, kneeZ]
-  const hipZ = kneeZ - KNEE_BACK
+  const hipZ = kneeZ + KNEE_AHEAD
   const pelvis: V3 = [knee[0] + HIP_HALF_WIDTH, HIP_Y, hipZ]
   const sl = Math.hypot(...SHIN_DIR)
   const ankle: V3 = [knee[0], knee[1] + (SHANK * SHIN_DIR[1]) / sl, knee[2] + (SHANK * SHIN_DIR[2]) / sl]
@@ -82,8 +84,9 @@ function layout(kneeZ: number) {
     spine: { flex: 0 },
     neck: { flex: -6 },
     legs: {
-      l: { ankle, pole: [0, -0.6, -1], ankleFlex: -32 },
-      // standing leg: foot beside the bench, out to the side and back, toes toward the head end
+      // foot relaxed, hanging off the end of the bench
+      l: { ankle, pole: [0, -0.4, -1], ankleFlex: -40 },
+      // standing leg: foot beside the bench, out to the side and back, toes turned out toward the head end
       r: { plant: [pelvis[0] + HIP_HALF_WIDTH + 0.1, 0, hipZ + 0.25], toe: [0.65, 0, -1], pole: [0.65, 0.05, -1] },
     },
   }
@@ -99,11 +102,11 @@ function layout(kneeZ: number) {
   }
   const s = solvePose({ ...trunk, scapula: { l: SCAP_L, r: scapR(0) }, arms: { l: supportArm(wrist, foreAng) } })
   const tips = s.frames.lHand.o[2] + s.frames.lHand.y[2] * HAND
-  return { knee, pelvis, trunk, support: supportArm(wrist, foreAng), wrist, foreAng, tips }
+  return { knee, pelvis, trunk, support: supportArm(wrist, foreAng), wrist, foreAng, tips, shin: landmark(s, 'lShinFront') }
 }
-// slide the whole set-up along the bench so the hand fits on the pad
-const L0 = layout(0.1)
-const L = layout(0.1 + FINGERTIPS_Z - L0.tips)
+// slide the set-up along the bench so the shin lies on the seat pad up to its end
+const L0 = layout(0)
+const L = layout(SHIN_ON_PAD_Z - L0.shin[2])
 const TRUNK = L.trunk
 const SUPPORT = L.support
 
@@ -129,8 +132,7 @@ export const oneArmDumbbellRow = defineClip({
   props: { bench, db },
   contacts: [
     { landmark: 'lPalm', prop: 'bench', anchor: 'backPad', mode: 'surface' },
-    // the pad carries the tibial tuberosity just under the kneecap; the kneecap landmark sits ~3.3 cm above it by anatomy
-    { landmark: 'lKneeFront', prop: 'bench', anchor: 'seatPad', mode: 'surface', tolerance: 0.04 },
+    { landmark: 'lShinFront', prop: 'bench', anchor: 'seatPad', mode: 'surface' },
     { landmark: 'rGrip', prop: 'db', anchor: 'grip' },
   ],
   frame(t) {
@@ -151,4 +153,4 @@ export const oneArmDumbbellRow = defineClip({
 })
 
 /** Exposed for tests / docs. */
-export const rowSetup = { knee: L.knee, pelvis: L.pelvis, wrist: L.wrist, forearmFromVertical: L.foreAng, fingertipsZ: L.tips }
+export const rowSetup = { knee: L.knee, pelvis: L.pelvis, wrist: L.wrist, forearmFromVertical: L.foreAng, fingertipsZ: L.tips, shinFront: L.shin }

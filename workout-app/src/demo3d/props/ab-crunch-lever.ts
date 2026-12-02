@@ -182,6 +182,7 @@ export class AbCrunchLever extends Assembly<AbCrunchLeverState> {
     const dropL = cyl()
     const dropR = cyl()
     const arm = cyl()
+    const link = cyl()
     const q = new THREE.Quaternion()
     const up = new THREE.Vector3(0, 1, 0)
     return (s: AbCrunchLeverState) => {
@@ -202,12 +203,12 @@ export class AbCrunchLever extends Assembly<AbCrunchLeverState> {
       const lowR = addScaled(addScaled(r.p, r.axis, -0.075), fwd, 0.05)
       stretchBetween(dropL, addScaled(l.p, l.axis, -0.07), lowL, 0.014)
       stretchBetween(dropR, addScaled(r.p, r.axis, -0.07), lowR, 0.014)
-      stretchBetween(bar, add(lowL, scale(t.x, 0.0)), lowR, 0.016)
+      stretchBetween(bar, lowL, lowR, 0.016)
+      // lever arm: from the pivot up to the bar's right end (via a short outrigger)
       const outR: V3 = [pv[0] + 0.02, lowR[1], lowR[2]]
-      stretchBetween(arm, outR, [pv[0] + 0.02, pv[1], pv[2]], 0.024)
-      // short link from the bar end out to the lever arm
+      stretchBetween(arm, [pv[0] + 0.02, pv[1], pv[2]], outR, 0.024)
+      stretchBetween(link, outR, lowR, 0.016)
       setLift((s.flex / 45) * 0.33)
-      void sub
     }
   }
 }

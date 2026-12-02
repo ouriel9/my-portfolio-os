@@ -7,16 +7,26 @@ import { getSettings, updateSettings } from '@/core/repo'
 import { DEFAULT_TEMPLATE_ID, TEMPLATES } from '@/data/programs'
 import { getLocale } from '@/i18n'
 
-export async function ensureSeed() {
-  // Only on a fresh install: a user who deleted every program must not get it back on reload.
-  if ((await getSettings()).onboarded) return
-  const count = await db.programs.count()
-  if (count > 0) return
-  const tpl = TEMPLATES.find((t) => t.id === DEFAULT_TEMPLATE_ID)!
-  const program = tpl.build(getLocale())
-  await db.programs.put(program)
-  const s = await getSettings()
-  if (!s.activeProgramId) await updateSettings({ activeProgramId: program.id, locale: getLocale() })
+let seeding: Promise<void> | null = null
+
+/** Concurrency-safe: parallel callers (app start-up, dev fixtures) share one run. */
+export function ensureSeed(): Promise<void> {
+  return (seeding ??= doSeed().finally(() => {
+    seeding = null
+  }))
+}
+
+async function doSeed() {
+  await db.transaction('rw', db.programs, db.settings, async () => {
+    // Only on a fresh install: a user who deleted every program must not get it back on reload.
+    if ((await getSettings()).onboarded) return
+    if ((await db.programs.count()) > 0) return
+    const tpl = TEMPLATES.find((t) => t.id === DEFAULT_TEMPLATE_ID)!
+    const program = tpl.build(getLocale())
+    await db.programs.put(program)
+    const s = await getSettings()
+    if (!s.activeProgramId) await updateSettings({ activeProgramId: program.id, locale: getLocale() })
+  })
 }
 
 /** Install any template as a new program (used by onboarding / program picker). */

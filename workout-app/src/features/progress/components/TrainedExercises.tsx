@@ -70,7 +70,7 @@ export function TrainedExercises({ index }: { index: TrainingIndex }) {
     <Section title={s.exercisesTitle} gutter={false}>
       <div className="flex gap-2 px-4">
         <label className="relative min-w-0 flex-1">
-          <span className="sr-only">{s.searchPlaceholder}</span>
+          <span className="sr-only">{s.searchLabel}</span>
           <MagnifyingGlassIcon aria-hidden size={20} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-ink-3" />
           <input
             type="search"

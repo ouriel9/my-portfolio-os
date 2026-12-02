@@ -51,8 +51,8 @@ function arm(p: number, side: Side): ArmSpec {
   return {
     fk: {
       flex: mix(22 + 3.5 * stagger, 24, p),
-      abduct: mix(-21, 85, p),
-      rotate: mix(8, 4, p),
+      abduct: mix(-21, 88, p),
+      rotate: mix(8, 10, p),
       elbow: 18,
     },
     pronation: mix(40, 2, p),

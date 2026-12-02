@@ -50,7 +50,7 @@ export const historyStrings = defineStrings({
     loadDirection: 'Load',
     reps: 'Reps',
     kind: 'Set type',
-    kinds: { normal: 'Working', warmup: 'Warm-up', drop: 'Drop', failure: 'Failure' },
+    kinds: { normal: 'Working', warmup: 'Warm', drop: 'Drop', failure: 'Failure' },
     invalidReps: 'Enter at least 1 rep.',
     invalidWeight: 'Enter a weight of 0 or more.',
     saveDate: 'Save date',

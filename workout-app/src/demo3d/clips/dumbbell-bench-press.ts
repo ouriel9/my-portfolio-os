@@ -24,6 +24,7 @@ const press = makeDumbbellPress(setup, {
   touchR: 0.36, // nipple line
   topToward: 0.45, // top: between the nipple line (0) and over the shoulder joints (1)
   handleTurn: 25,
+  bow: 0.08, // hands stay wide longer, converge near lockout
 })
 
 const hip = setup.solved.joints.pelvis
@@ -38,7 +39,7 @@ export const dumbbellBenchPress = defineClip({
   id: 'dumbbell-bench-press',
   title: 'Dumbbell bench press',
   durationSec: timing.durationSec,
-  camera: { azimuthDeg: 40, elevationDeg: 18, zoom: 1.15 },
+  camera: { azimuthDeg: 40, elevationDeg: 18, zoom: 0.98 },
   phases: timing.phases,
   muscles: { primary: ['chest'], secondary: ['front-delts', 'triceps', 'upper-chest'] },
   props: { bench, dbL, dbR },

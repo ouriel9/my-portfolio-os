@@ -17,7 +17,7 @@ import { SIT_DEPTH, TOE_FRONT } from '../rig/proportions'
 import { type PoseSpec, type SolvedPose, solvePose } from '../rig/pose'
 import { landmark } from '../rig/landmarks'
 import type { Anchor, Bounds } from './types'
-import { Assembly, type Materials, PartBuilder, type Placement, UNIT_GEOMETRIES, geo, stretchBetween, worldDirToLocal, worldToLocal } from './kit'
+import { Assembly, type Materials, PartBuilder, type Placement, UNIT_GEOMETRIES, createMaterials, geo, stretchBetween, worldDirToLocal, worldToLocal } from './kit'
 
 const X: V3 = [1, 0, 0]
 const Y: V3 = [0, 1, 0]
@@ -195,7 +195,10 @@ export class LatPulldown extends Assembly<LatPulldownState> {
     tower.add('cable', geo.rod([0, P[1] + PULLEY_R, P[2]], [0, topY - 0.09 + PULLEY_R, cz], 0.0032, 8))
     // static lower stack
     for (let i = 0; i < 9; i++) tower.add('stack', geo.box([0, 0.09 + i * 0.042, cz], [0.3, 0.038, 0.13], 0.006))
-    const towerG = tower.build(mats, 'pulldown-tower')
+    // The tower (column, top arm, stack) is ONE occluder with its OWN materials, so
+    // fading it in front views leaves the seat, rollers and bar opaque.
+    const towerMats = createMaterials()
+    const towerG = tower.build(towerMats, 'pulldown-tower')
     towerG.userData.occluder = true
     root.add(towerG)
     root.add(b.build(mats, 'pulldown'))
@@ -204,12 +207,11 @@ export class LatPulldown extends Assembly<LatPulldownState> {
     const sb = new PartBuilder()
     for (let i = 9; i < 14; i++) sb.add('stack', geo.box([0, 0.09 + i * 0.042, cz], [0.3, 0.038, 0.13], 0.006))
     sb.add('frameLight', geo.box([0, 0.09 + 14 * 0.042, cz], [0.31, 0.02, 0.14], 0.005))
-    const stack = sb.build(mats, 'pulldown-stack')
-    stack.userData.occluder = true
-    root.add(stack)
+    const stack = sb.build(towerMats, 'pulldown-stack')
+    towerG.add(stack)
     const stackTopY = 0.09 + 14 * 0.042 + 0.01
-    const stackCable = new THREE.Mesh(UNIT_GEOMETRIES.cylinder, mats.cable)
-    root.add(stackCable)
+    const stackCable = new THREE.Mesh(UNIT_GEOMETRIES.cylinder, towerMats.cable)
+    towerG.add(stackCable)
 
     // bar (moves): chrome shaft with angled ends, rubber grips, swivel + cable
     const bar = new THREE.Group()

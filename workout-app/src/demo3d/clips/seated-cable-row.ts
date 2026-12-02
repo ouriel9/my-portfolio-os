@@ -1,0 +1,112 @@
+/**
+ * Seated cable row (V-handle, low-row station).
+ *
+ * Seated facing the stack, feet on the inclined plates, knees softly bent and
+ * fixed. Neutral close grip on the V-handle (palms facing, thumbs up).
+ * Start (stretch): arms long along the cable, shoulder blades reaching
+ * forward, trunk hinged ~12° forward from the hips with a neutral spine.
+ * Pull: the trunk comes back to upright about the hips (~15°, finished early),
+ * the shoulder blades retract and depress, the elbows travel close to the
+ * sides and finish behind the trunk with the handle at the upper abdomen.
+ * Squeeze, then a controlled return with a slight forward reach — the hinge is
+ * at the hips, the spine never rounds.
+ *
+ * The handle path is a straight line along the cable at constant height; the
+ * pelvis rolls over the sit bones (root height solved so they stay on the seat).
+ */
+import { SeatedCableRow } from '../props'
+import { type GripArmSpec, type PoseSpec } from '../rig/pose'
+import { clamp01, smoothstep } from '../rig/math'
+import { SIT_DEPTH } from '../rig/proportions'
+import { type V3, DEG, mix, normalize } from './helpers'
+import { rep } from './timing'
+import { defineClip } from './types'
+
+const row = new SeatedCableRow({ attachment: 'v-handle' })
+
+const timing = rep({
+  first: 'concentric',
+  concentric: 1.05,
+  bottomPause: 0.8,
+  eccentric: 2.0,
+  topPause: 0.7,
+  labels: { concentric: 'pull', bottom: 'squeeze', eccentric: 'forward', top: 'stretch' },
+})
+
+const SEAT = row.anchors({}).seat.p
+/** The lifter sits ~4.5 cm behind the fitted hip so the knees stay only softly bent. */
+const HIP = row.w(row.hipLocal)
+const HIP_Z = HIP[2] - 0.045
+
+/** Pelvis centre for a trunk pitch: the sit bones stay on the seat as the pelvis rolls. */
+function rootAt(pitch: number): V3 {
+  const a = pitch * DEG
+  // sit-bone point in the pelvis frame: (0, −SIT_DEPTH, −0.035), rotated by the pitch about x
+  const dy = -SIT_DEPTH * Math.cos(a) + 0.035 * Math.sin(a)
+  return [HIP[0], SEAT[1] - dy - 0.003, HIP_Z]
+}
+
+const UP_PLATE = row.plateUp
+const N_PLATE = row.wd(row.plateNormal)
+const LEGS = {
+  l: { plant: row.footPlant(0.12, 0.0), normal: N_PLATE, toe: UP_PLATE },
+  r: { plant: row.footPlant(-0.12, 0.0), normal: N_PLATE, toe: UP_PLATE },
+}
+
+// handle path: straight, along the cable, at constant height
+const Y_HANDLE = row.pulley[1] + 0.04
+const Z_START = HIP_Z + 0.72
+const Z_END = HIP_Z + 0.18
+
+function body(p: number): PoseSpec {
+  const trunk = smoothstep(clamp01(p / 0.6)) // the hinge finishes early in the pull …
+  const blades = smoothstep(clamp01((p - 0.1) / 0.9)) // … the shoulder blades squeeze through the end
+  const pitch = mix(12, -3, trunk)
+  const sc = { protraction: mix(0.75, -0.9, blades), elevation: mix(0.05, -0.4, blades) }
+  return {
+    root: { pos: rootAt(pitch), pitch },
+    spine: { flex: mix(2, -3, trunk) },
+    neck: { flex: mix(4, 0, trunk) },
+    scapula: { l: sc, r: sc },
+    legs: LEGS,
+  }
+}
+
+function grip(a: { p: V3; axis?: V3 }, p: number): GripArmSpec {
+  return {
+    grip: a.p,
+    thumb: a.axis!,
+    pole: [mix(0.35, 0.7, p), -0.6, -1],
+    poleSpace: 'body',
+    wristFlex: mix(4, -4, p),
+  }
+}
+
+export const seatedCableRow = defineClip({
+  id: 'seated-cable-row',
+  title: 'Seated cable row',
+  durationSec: timing.durationSec,
+  camera: { azimuthDeg: 66, elevationDeg: 14, zoom: 1.05 },
+  phases: timing.phases,
+  muscles: { primary: ['lats', 'upper-back'], secondary: ['rear-delts', 'traps', 'biceps', 'brachialis', 'forearms', 'lower-back'] },
+  props: { row },
+  contacts: [
+    { landmark: 'lGrip', prop: 'row', anchor: 'gripL' },
+    { landmark: 'rGrip', prop: 'row', anchor: 'gripR' },
+    { landmark: 'sitBones', prop: 'row', anchor: 'seat', mode: 'surface' },
+    { landmark: 'lSole', prop: 'row', anchor: 'footPlate', mode: 'surface' },
+    { landmark: 'rSole', prop: 'row', anchor: 'footPlate', mode: 'surface' },
+  ],
+  frame(t) {
+    const p = timing.progress(t) // 0 = stretched forward, 1 = handle at the abdomen
+    const center: V3 = [0, Y_HANDLE, mix(Z_START, Z_END, p)]
+    // the grips tilt a little with the forearms (thumbs up and slightly forward at the stretch)
+    const up = normalize([0, 1, mix(0.35, 0.05, p)])
+    const a = row.anchors({ center, up })
+    return {
+      pose: { ...body(p), arms: { l: grip(a.gripL, p), r: grip(a.gripR, p) } },
+      props: { row: { center, up } },
+      effort: timing.effort(t),
+    }
+  },
+})

@@ -5,5 +5,7 @@ import { cableLateralRaiseBilateral } from './cable-lateral-raise-bilateral'
 import { facePull } from './face-pull'
 import { cableReverseFly } from './cable-reverse-fly'
 import { cableCrossover } from './cable-crossover'
+import { seatedCableRow } from './seated-cable-row'
+import { latPulldown } from './lat-pulldown'
 
-export const BATCH_2: AnyClip[] = [overheadCableTricepsExtension, cableLateralRaiseBilateral, facePull, cableReverseFly, cableCrossover]
+export const BATCH_2: AnyClip[] = [overheadCableTricepsExtension, cableLateralRaiseBilateral, facePull, cableReverseFly, cableCrossover, seatedCableRow, latPulldown]

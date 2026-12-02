@@ -1,7 +1,7 @@
 /**
  * 45° leg press (plate-loaded sled).
  *
- * Reclined on the backrest with the pelvis, back and head on the pads and the
+ * Reclined on the backrest with the pelvis and back on the pad, head in line, and the
  * hands on the side handles. Feet flat in the middle of the platform, a bit
  * wider than the hips, toes turned out ~15°. The sled runs straight down the
  * 45° rails until the knees reach ~90° of flexion (pelvis still on the seat,
@@ -53,7 +53,7 @@ function torso(neckFlex: number): PoseSpec {
     scapula: { l: { elevation: -0.15, protraction: -0.2 }, r: { elevation: -0.15, protraction: -0.2 } },
   }
 }
-// head back on the pad
+// head in line with the torso: the back of the skull on the backrest plane (the pad ends just below it)
 const NECK = solve1d((nf) => aboveplane(landmark(solvePose(torso(nf)), 'headBack'), back.p, back.normal!) - 0.004, -10, 45)
 const BODY = torso(NECK)
 
@@ -78,7 +78,6 @@ export const legPress = defineClip({
     { landmark: 'sitBones', prop: 'machine', anchor: 'seat', mode: 'surface' },
     { landmark: 'sacrum', prop: 'machine', anchor: 'backrest', mode: 'surface' },
     { landmark: 'upperBack', prop: 'machine', anchor: 'backrest', mode: 'surface' },
-    { landmark: 'headBack', prop: 'machine', anchor: 'backrest', mode: 'surface' },
     { landmark: 'lSole', prop: 'machine', anchor: 'footPlate', mode: 'surface' },
     { landmark: 'rSole', prop: 'machine', anchor: 'footPlate', mode: 'surface' },
     { landmark: 'lHeel', prop: 'machine', anchor: 'footPlate', mode: 'surface' },
