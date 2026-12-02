@@ -329,7 +329,7 @@ function useAlerts(onGranted: () => void) {
   const status = perms.notifications
   useEffect(() => {
     if (asked && status === 'granted') onGranted()
-  }, [asked, status]) // eslint-disable-line
+  }, [asked, status])
   return {
     status,
     asked,

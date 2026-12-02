@@ -46,7 +46,10 @@ export function formatNum(value: number | string | null | undefined, maxDecimals
   if (value == null || value === '') return placeholder
   if (typeof value === 'string') return value
   if (!Number.isFinite(value)) return placeholder
-  const s = formatNumber(Math.abs(value), maxDecimals)
+  // Thousands separators for big numbers (session volume "4,240"); digits stay Western.
+  const s = formatNumber(Math.abs(value), maxDecimals).replace(/^(\d+)/, (int) =>
+    int.length > 3 ? int.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : int,
+  )
   if (value < 0 && s !== '0') return `−${s}`
   return sign && value > 0 ? `+${s}` : s
 }

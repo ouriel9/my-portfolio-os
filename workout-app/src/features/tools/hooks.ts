@@ -8,7 +8,7 @@ export function usePlateSetup(): PlateSetup {
   const s = useSettings()
   // Keyed by value: the live query hands out a new platesKg array on every emission.
   const key = `${s.units}|${s.barKg}|${s.platesKg.join(',')}`
-  return useMemo(() => resolvePlateSetup(s.units, s.barKg, s.platesKg), [key]) // eslint-disable-line
+  return useMemo(() => resolvePlateSetup(s.units, s.barKg, s.platesKg), [key])
 }
 
 const KEY = 'forma.tools.v1'

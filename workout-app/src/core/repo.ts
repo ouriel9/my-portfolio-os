@@ -196,7 +196,7 @@ export async function updateSet(id: string, patch: Partial<Omit<WorkoutSet, 'id'
  */
 export async function toggleSetDone(
   id: string,
-  fallback?: { weightKg: number | null; reps: number | null },
+  fallback?: { weightKg: number | null; reps: number | null; durationSec?: number | null },
   d: FormaDB = db,
 ): Promise<WorkoutSet | undefined> {
   return d.transaction('rw', d.sets, async () => {
@@ -211,6 +211,7 @@ export async function toggleSetDone(
       completedAt: Date.now(),
       weightKg: s.weightKg ?? fallback?.weightKg ?? null,
       reps: s.reps ?? fallback?.reps ?? null,
+      durationSec: s.durationSec ?? fallback?.durationSec ?? null,
     }
     await d.sets.update(id, patch)
     return { ...s, ...patch }

@@ -39,7 +39,7 @@ export function BarDiagram({ perSide, units, height = 132, label, className }: B
   }, [])
 
   const key = perSide.join(',')
-  const layout = useMemo(() => layoutBar(perSide, units, { width, height }), [key, units, width, height]) // eslint-disable-line
+  const layout = useMemo(() => layoutBar(perSide, units, { width, height }), [key, units, width, height])
 
   return (
     <div ref={ref} dir="ltr" className={cn('w-full', className)}>

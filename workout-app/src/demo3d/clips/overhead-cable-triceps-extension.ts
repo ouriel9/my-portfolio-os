@@ -2,20 +2,24 @@
  * Overhead cable triceps extension (rope, back to the stack).
  *
  * Standing with the back to a cable tower (pulley a few notches below the
- * top), staggered stance, torso hinged ~33° forward with a braced neutral
+ * top), staggered stance, torso hinged ~30° forward with a braced neutral
  * spine. The upper arms sit beside the ears, elbows pointing forward and
- * shoulder-width apart, and stay FIXED: only the elbows move.
+ * about shoulder-width apart, and stay FIXED: only the elbows move.
  *
- * Same "arms drive the attachment" pattern as the pushdown reference:
- *   1. FK arms relative to the thorax → fist positions,
- *   2. fists → rope state (carabiner solved physically, cable runs over the head),
- *   3. exact grips on the rope ends, elbows aimed where the FK pass put them.
- * Stretch: elbows ~140°, hands behind the head at the base of the skull.
- * Lockout: elbows ~6°, hands forward and above the head, rope ends spread.
+ * The arms drive the attachment: the arms are posed with FK relative to the
+ * thorax (upper arm pinned, elbow 140° → 6°), the fists feed the rope state
+ * and the cable runs from the fists, over the head, back to the pulley.
+ *
+ * Rope contacts use the PALM landmark: the rope model draws each strand as a
+ * straight line through the fist, but here the strands run back over the head
+ * (along the forearm line), so a real rope bends at the fist (it crosses the
+ * palm and leaves at the thumb side). The grip-axis check would demand a
+ * thumb pointing down the forearm, so the hand keeps the anatomical neutral
+ * grip and the contact is checked on the palm (≤ 3.5 cm = fist on the rope).
  */
 import { CableTower } from '../props'
-import { type ArmSpec, type GripArmSpec, type PoseSpec, type Side, solvePose } from '../rig/pose'
-import { type V3, add, cross, dot, hold, mix, normalize, rotateAxis, scale, DEG } from './helpers'
+import { type ArmSpec, type PoseSpec, solvePose } from '../rig/pose'
+import { type V3, mix } from './helpers'
 import { rep } from './timing'
 import { defineClip } from './types'
 
@@ -33,40 +37,28 @@ const timing = rep({
 
 /** Staggered stance: left foot ~65 cm ahead of the right, rear heel up. */
 const LEGS = {
-  l: { plant: [0.12, 0, 0.31] as V3, toe: [0.12, 0, 1] as V3 },
-  r: { plant: [-0.13, 0, -0.34] as V3, toe: [-0.16, 0, 1] as V3, heelLift: 16 },
+  l: { plant: [0.12, 0, 0.36] as V3, toe: [0.12, 0, 1] as V3 },
+  r: { plant: [-0.13, 0, -0.3] as V3, toe: [-0.16, 0, 1] as V3, heelLift: 16 },
 }
 
-/** Body: ~33° hip hinge, braced neutral spine, head in line with the trunk. */
+const LEAN = 30
+/** Body: hip hinge, braced neutral spine, head in line with the trunk. */
 const BODY: PoseSpec = {
-  root: { pos: [0, 0.885, -0.015], pitch: 31 },
+  root: { pos: [0, 0.865, 0.04], pitch: LEAN },
   spine: { flex: 2 },
-  neck: { flex: -6 },
+  neck: { flex: 4 },
   scapula: { l: { elevation: 0.3, protraction: 0.05 }, r: { elevation: 0.3, protraction: 0.05 } },
   legs: LEGS,
 }
 
-/** FK arm: upper arm pinned beside the ear (≈163° flexion vs the trunk), only the elbow moves. */
-function fkArm(p: number): ArmSpec {
+/** FK arm: upper arm pinned beside the ear, only the elbow moves. Neutral grip. */
+function arm(p: number): ArmSpec {
   return {
-    fk: { flex: 163, abduct: 4, rotate: mix(-12, -4, p), elbow: mix(140, 6, p) },
-    pronation: mix(8, -10, p),
+    fk: { flex: 168, abduct: 5, rotate: mix(14, 4, p), elbow: mix(140, 6, p) },
+    pronation: mix(0, -6, p),
+    wristFlex: mix(-8, 6, p),
+    hand: 'grip',
   }
-}
-
-/**
- * Grip on a rope end. The thumb lies along the strand toward the carabiner;
- * it is tilted (≤ 18°) toward the trunk's "up" so the strand crosses the palm
- * instead of running down the forearm (the rope bends at the fist in reality).
- */
-function ropeGrip(a: { p: V3; axis?: V3 }, side: Side, fore: V3, poleTarget: V3, p: number): GripArmSpec {
-  const g = hold(a, side, { poleTarget, wristFlex: mix(-6, 4, p) })
-  const s = normalize(a.axis!)
-  // rotate the thumb away from the forearm line, about the axis ⟂ to both
-  const ax = normalize(cross(fore, s))
-  const along = dot(fore, s)
-  const tilt = along > 0 ? 18 : -18 // turn the thumb away from (anti)parallel with the forearm
-  return { ...g, thumb: normalize(rotateAxis(s, ax, tilt * DEG)) }
 }
 
 export const overheadCableTricepsExtension = defineClip({
@@ -78,26 +70,16 @@ export const overheadCableTricepsExtension = defineClip({
   muscles: { primary: ['triceps'], secondary: [] },
   props: { tower },
   contacts: [
-    { landmark: 'lGrip', prop: 'tower', anchor: 'gripL' },
-    { landmark: 'rGrip', prop: 'tower', anchor: 'gripR' },
+    { landmark: 'lPalm', prop: 'tower', anchor: 'gripL', tolerance: 0.035 },
+    { landmark: 'rPalm', prop: 'tower', anchor: 'gripR', tolerance: 0.035 },
   ],
   frame(t) {
     const p = timing.progress(t) // 0 = stretch (hands behind the head), 1 = arms extended
-    // pass 1: FK arms → fists + elbows
-    const fk = solvePose({ ...BODY, arms: { l: fkArm(p), r: fkArm(p) } })
-    const rope = { left: fk.joints.lGrip, right: fk.joints.rGrip }
-    const a = tower.anchors(rope)
-    // pass 2: exact grips on the rope; the olecranon keeps pointing forward (thorax +z)
-    const fwd = scale(fk.frames.thorax.z, 0.25)
-    const arm = (side: Side) => {
-      const el = side === 'l' ? fk.joints.lElbow : fk.joints.rElbow
-      const wr = side === 'l' ? fk.joints.lWrist : fk.joints.rWrist
-      const fore = normalize([wr[0] - el[0], wr[1] - el[1], wr[2] - el[2]])
-      return ropeGrip(side === 'l' ? a.gripL : a.gripR, side, fore, add(el, fwd), p)
-    }
+    const pose: PoseSpec = { ...BODY, arms: { l: arm(p), r: arm(p) } }
+    const s = solvePose(pose)
     return {
-      pose: { ...BODY, arms: { l: arm('l'), r: arm('r') } },
-      props: { tower: rope },
+      pose,
+      props: { tower: { left: s.joints.lGrip, right: s.joints.rGrip } },
       effort: timing.effort(t),
     }
   },

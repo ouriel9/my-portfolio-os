@@ -9,7 +9,9 @@ import type { ExerciseDef, MuscleId, Session, WorkoutSet } from './types'
 /** kg tolerance for comparing loads (lb↔kg round-trips). */
 export const LOAD_EPS = 0.05
 
-export const isWorkingSet = (s: WorkoutSet) => s.done && s.kind !== 'warmup' && (s.reps ?? 0) > 0
+/** A logged, non-warm-up set with reps (or, for timed exercises, a duration). */
+export const isWorkingSet = (s: WorkoutSet) =>
+  s.done && s.kind !== 'warmup' && ((s.reps ?? 0) > 0 || (s.durationSec ?? 0) > 0)
 
 /** Exercise traits that change the maths. */
 export interface LoadTraits {

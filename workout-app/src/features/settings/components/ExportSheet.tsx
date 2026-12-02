@@ -91,7 +91,7 @@ function ExportBody({ kind, onDone }: { kind: ExportKind; onDone: () => void }) 
       alive = false
     }
     // The lookup only adds custom exercises; one snapshot per open is enough.
-  }, [kind]) // eslint-disable-line
+  }, [kind])
 
   const name = prep?.file.name ?? backupFilename(kind === 'backup' ? 'backup' : 'csv')
   const size = prep ? formatBytes(prep.file.size) : null
