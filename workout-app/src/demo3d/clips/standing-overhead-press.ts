@@ -89,7 +89,7 @@ export const standingOverheadPress = defineClip({
   id: 'standing-overhead-press',
   title: 'Standing overhead press',
   durationSec: timing.durationSec,
-  camera: { azimuthDeg: 78, elevationDeg: 8, fit: 'figure', zoom: 0.95 },
+  camera: { azimuthDeg: 62, elevationDeg: 8, zoom: 1.0 },
   phases: timing.phases,
   muscles: { primary: ['front-delts'], secondary: ['side-delts', 'triceps', 'upper-chest', 'traps', 'abs'] },
   props: { bar },

@@ -4,7 +4,7 @@
  * The pull is solved from physical constraints at module load, then played
  * back from a small table:
  *   - the bar travels on a VERTICAL line over the mid-foot,
- *   - the arms are straight hooks (elbows ~4°, never pulling),
+ *   - the arms are straight hooks (elbows ~5°, never pulling),
  *   - the bar is DRAGGED UP THE LEGS: at every height the front of the
  *     shin / kneecap / thigh is a few millimetres behind the bar,
  *   - the torso angle follows a schedule: nearly constant from the floor to
@@ -194,15 +194,14 @@ function full(pitch: number, k: number, y: number, z: number, barY: number): { p
 }
 
 const gripL = (c: V3): V3 => bar.gripAt({ center: c }, GRIP_HW)
-const R = DEG // pitch is solved in radians (keeps the Newton steps well scaled)
 
 /** Lockout: torso vertical (no lean back), knees ~3°, bar resting on the thighs, arms long. */
 const PITCH_LOCK = 2 // cancels the slight spine extension: thorax vertical, shoulders over hips
 
-// ── start: bar on the floor over the mid-foot, shins touching it, arms straight; torso ~34°
+// ── start: bar on the floor over the mid-foot, shins touching it, arms straight; torso ~32°
 //    above horizontal → the hips sit above the knees and below the shoulders, and the
 //    shoulders end up in front of the bar (arms angled slightly back).
-const START_PITCH = 59
+const START_PITCH = 61
 /** 0 at the start set-up … 1 at lockout: blends neck / scapula / spine details with the torso angle. */
 const kOf = (pitch: number) => Math.min(1, Math.max(0, (START_PITCH - pitch) / (START_PITCH - PITCH_LOCK)))
 const START = (() => {
@@ -220,7 +219,7 @@ const START = (() => {
 
 /*
  * The pull, per bar height s ∈ [0, 1]:
- *   floor → knee: torso angle prescribed (rises only ~5°), solve hip height & fore-aft
+ *   floor → knee: torso angle prescribed (rises only ~6°), solve hip height & fore-aft
  *                 for straight arms + shin contact → the knees extend, shins go vertical;
  *   knee → lockout: knee angle prescribed (straightens steadily, never re-bends),
  *                 solve hips + torso angle for straight arms + thigh contact.

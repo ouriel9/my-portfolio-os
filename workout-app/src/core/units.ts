@@ -29,7 +29,8 @@ export function roundTo(value: number, step: number): number {
 export function formatNumber(value: number, maxDecimals = 2): string {
   if (!Number.isFinite(value)) return '–'
   const fixed = value.toFixed(maxDecimals)
-  return fixed.replace(/\.?0+$/, '') || '0'
+  // Only strip zeros after a decimal point ("82.50" → "82.5"), never integer zeros ("280").
+  return maxDecimals > 0 ? fixed.replace(/\.?0+$/, '') || '0' : fixed
 }
 
 export function formatWeight(kg: number | null | undefined, units: Units): string {

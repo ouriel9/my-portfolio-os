@@ -2,11 +2,14 @@
  * Seated dumbbell curl (supinated) — and the shared builder for the seated
  * hammer curl.
  *
- * Setup: sitting tall at the foot end of a flat bench (sit bones ~12 cm from
- * the front edge), thighs about horizontal, feet flat a little wider than the
- * hips, shoulders down and back. A dumbbell hangs in each hand beside the
- * bench, upper arms vertical at the sides with ~8° of abduction so the inner
- * dumbbell heads clear the seat and the thighs.
+ * Setup: sitting tall at the foot end of a flat bench (sit bones ~18 cm from
+ * the front edge), thighs about horizontal, feet flat about hip-width, shoulders
+ * down and back. A dumbbell hangs in each hand beside the bench, upper arms
+ * vertical at the sides. A little abduction (≈ 10–13°) plus ~10° of external
+ * rotation (the elbow's natural carrying angle) keeps the curl plane sagittal
+ * so the inner dumbbell heads clear the seat edge and pass just outside the
+ * thighs (checked numerically while authoring: ≥ 0 cm against the thigh
+ * capsule over the whole rep).
  *
  * Movement: only the elbows flex (FK arms relative to the thorax). The
  * dumbbells trace a forward-and-up arc around the elbows, the upper arms
@@ -26,7 +29,7 @@ import { rep } from './timing'
 import { type Clip, defineClip } from './types'
 import type { MuscleId } from '@/core/types'
 
-/** How far the pelvis sits behind the front edge of the seat (bench local z of the hip). */
+/** The bench is shifted back so the hip sits this far ahead of its seat/back hinge (seat front edge ~14 cm ahead of the hip). */
 const HIP_ON_SEAT = 0.2
 
 export interface SeatedCurlOptions {

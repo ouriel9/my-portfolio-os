@@ -398,7 +398,8 @@ export function LineChart<D = unknown>({
                   className="absolute whitespace-nowrap text-caption leading-none text-ink-3"
                   style={{ insetInlineStart: left, top: plotBottom + 9 }}
                 >
-                  {text}
+                  {/* bdi: a Hebrew date keeps its own order; the span itself stays in the LTR plot space */}
+                  <bdi>{text}</bdi>
                 </span>
               )
             })}

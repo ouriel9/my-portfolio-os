@@ -38,7 +38,9 @@ export async function seedDemoHistory(opts: { weeks?: number; leaveActive?: bool
   await ensureSeed()
   if ((await db.programs.count()) === 0) await installTemplate('my-ab')
   const settings = await getSettings()
-  const program = (await db.programs.get(settings.activeProgramId!)) ?? (await db.programs.toCollection().first())!
+  const program =
+    (settings.activeProgramId ? await db.programs.get(settings.activeProgramId) : undefined) ??
+    (await db.programs.toCollection().first())!
   const rand = rng(42)
   const now = Date.now()
   const DAY = 864e5

@@ -1,15 +1,17 @@
 /**
  * One-arm dumbbell row (right arm), left knee and left hand on a flat bench.
  *
- * Setup (all derived at module load from the bench and the anatomy):
- *   - the left shin lies along the seat end of the bench (foot hanging off the
- *     end), the knee joint sitting on the pad,
- *   - the pelvis is as high as the kneeling thigh allows while the right foot
- *     still reaches the floor beside the bench (out to the side and a little
- *     back) with a soft knee; hips level,
- *   - the torso is a straight, neutral line facing the floor, only a few
- *     degrees head-up; the left arm is straight (soft elbow), the palm flat on
- *     the pad just ahead of the shoulder,
+ * Setup (derived at module load from the bench and the anatomy):
+ *   - the left shin lies flat along the seat end of the pad (shin-front
+ *     landmark ~3 cm before the end, the relaxed foot hanging off the end), the
+ *     knee joint just ahead of the hip (hip flexion ≈ 95°, knee ≈ 105°),
+ *   - pelvis height is the compromise between the kneeling thigh and the right
+ *     foot, which is planted beside the bench (out to the side and back, clear
+ *     of the bench's front foot) with a soft ~14° knee; hips level,
+ *   - the torso is a straight, neutral line facing the floor, 12° head-up (with
+ *     this anatomy and a 43 cm bench a flatter back would need the support hand
+ *     beyond the end of the pad); the left arm is straight (soft elbow), palm
+ *     flat on the pad a little ahead of the shoulder, fingertips ~1 cm from the end,
  *   - the right arm hangs straight under the shoulder with the shoulder blade
  *     dropped toward the floor, neutral grip (handle parallel to the bench).
  *
@@ -17,8 +19,10 @@
  * (abduction ≤ 15°) while the shoulder blade retracts; the forearm stays about
  * vertical ("the hand is a hook") so the dumbbell arcs up and back toward the
  * hip, finishing beside the lower ribs with the elbow above the back. Torso,
- * hips, head, the supporting knee / hand and the right foot stay fixed.
- * 1 s stretch at the bottom, 1 s squeeze at the top, 2 s lowering.
+ * hips, head, the supporting knee / hand and the right foot stay fixed (the
+ * trunk turns ≤ 3°). ~1 s stretch at the bottom, ~1 s squeeze at the top,
+ * 2 s lowering. The finish keeps the dumbbell's rear head ~1 cm in front of
+ * the standing thigh.
  */
 import { Bench, Dumbbell } from '../props'
 import { type ArmSpec, type PoseSpec, solvePose, thumbDir } from '../rig/pose'
@@ -41,7 +45,7 @@ const timing = rep({
   labels: { concentric: 'pull', eccentric: 'down', bottom: 'squeeze', top: 'stretch' },
 })
 
-// ── torso: facing the floor, head toward −Z (so the figure's right / working side is +X), a few degrees head-up
+// ── torso: facing the floor, head toward −Z (so the figure's right / working side is +X), slightly head-up
 const SLOPE = 12
 const UPV: V3 = [0, Math.sin(SLOPE * DEG), -Math.cos(SLOPE * DEG)]
 const FWD: V3 = [0, -Math.cos(SLOPE * DEG), -Math.sin(SLOPE * DEG)]
@@ -87,7 +91,7 @@ function layout(kneeZ: number) {
       // foot relaxed, hanging off the end of the bench
       l: { ankle, pole: [0, -0.4, -1], ankleFlex: -40 },
       // standing leg: foot beside the bench, out to the side and back, toes turned out toward the head end
-      r: { plant: [pelvis[0] + HIP_HALF_WIDTH + 0.1, 0, hipZ + 0.25], toe: [0.65, 0, -1], pole: [0.65, 0.05, -1] },
+      r: { plant: [pelvis[0] + HIP_HALF_WIDTH + 0.15, 0, hipZ + 0.22], toe: [0.45, 0, -1], pole: [0.45, 0.05, -1] },
     },
   }
   // iterate: shoulder → wrist on the pad → shoulder (scapulohumeral rhythm moves it a little)

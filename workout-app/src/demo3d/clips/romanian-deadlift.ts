@@ -35,10 +35,10 @@ const bar = new Barbell({ plates: [20, 20], gripHalfWidth: GRIP_HW })
 const gapAt = (u: number) => mix(0.004, 0.011, u * u)
 const ELBOW = 6
 
-const PITCH_TOP = 2 // with the braced spine the thorax is vertical: standing tall, no lean back
-const KNEE_TOP = 16 // soft knees, locked in
-const KNEE_BOTTOM = 25 // barely changes (hinge, not squat)
-const BAR_BOTTOM = 0.37 // mid-shin: the hamstring stretch, plates well off the floor
+const PITCH_TOP = 4 // with the braced spine the thorax is ~vertical: standing tall, no lean back
+const KNEE_TOP = 12 // soft knees, locked in
+const KNEE_BOTTOM = 22 // barely changes (hinge, not squat)
+const BAR_BOTTOM = 0.39 // mid-shin: the hamstring stretch, plates well off the floor
 
 function body(pitch: number, k: number, y: number, z: number): PoseSpec {
   return {
