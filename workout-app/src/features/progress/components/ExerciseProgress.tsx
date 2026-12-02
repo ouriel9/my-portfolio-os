@@ -31,6 +31,7 @@ import {
   METRIC_KIND,
   metricSeries,
   RANGES,
+  rangeStart,
   type MetricId,
   type MetricPoint,
   type RangeId,
@@ -144,7 +145,12 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string }) {
           value={d}
           text={valueText(Math.abs(d))}
           unit={unit}
-          suffix={range === 'all' ? s.since(fmtDate(first.at, locale, { day: 'numeric', month: 'short', year: 'numeric' })) : s.deltaIn[range]}
+          suffix={
+            // "in 3 months" only when the data really spans the range; otherwise "since <first date>".
+            range !== 'all' && first.at - (rangeStart(range) ?? 0) < 14 * 864e5
+              ? s.deltaIn[range]
+              : s.since(fmtDate(first.at, locale, { day: 'numeric', month: 'short', ...(new Date(first.at).getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) }))
+          }
         />
       )
     } else line3 = null

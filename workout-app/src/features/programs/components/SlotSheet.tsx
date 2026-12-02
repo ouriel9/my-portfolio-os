@@ -203,6 +203,8 @@ function SlotForm({
         <div className="flex items-center gap-2">
           <div className="min-w-0 flex-1">
             <NumberPadDisplay
+              // Light theme: surface == raised (the sheet), so give the idle field a visible edge.
+              className="light:[&>button:not([data-active])]:border-line"
               label={ex.logType === 'bodyweight_reps' ? t.addedWeight : t.targetWeight}
               value={weight}
               placeholder={t.noTarget}

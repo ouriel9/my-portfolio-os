@@ -13,9 +13,11 @@ export const rowDivider =
   "after:pointer-events-none after:absolute after:bottom-0 after:end-0 after:start-4 after:h-px after:bg-line after:content-[''] last:after:hidden"
 
 /** "8 exercises · 32 sets" with tabular numerals. */
-export function WorkoutCounts({ workout }: { workout: ProgramWorkout }) {
+export function WorkoutCounts({ workout, compact }: { workout: ProgramWorkout; compact?: boolean }) {
   const t = useStrings(programStrings)
   if (!workout.exercises.length) return <>{t.noExercisesYet}</>
+  if (compact)
+    return <Interp text={t.exerciseCount(workout.exercises.length)} values={{ n: <Num value={workout.exercises.length} /> }} />
   const sets = totalSets(workout)
   return (
     <Interp

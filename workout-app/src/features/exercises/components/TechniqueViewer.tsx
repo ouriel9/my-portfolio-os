@@ -70,6 +70,8 @@ export function TechniqueViewer({ exercise, compact, className }: TechniqueViewe
     <div className={cn('flex flex-col gap-3', className)}>
       <div
         ref={setFrame}
+        data-status={status}
+        data-playing={playing || undefined}
         onPointerDown={() => setTouched(true)}
         className={cn(
           'relative isolate w-full overflow-hidden rounded-lg bg-surface light:bg-sunk',

@@ -139,7 +139,7 @@ function Editor({ program }: { program: Program }) {
                   <span className="flex min-w-0 items-baseline gap-2">
                     <span className="min-w-0 flex-1 truncate text-body font-medium text-ink">{heading(w)}</span>
                     <span className="shrink-0 text-caption text-ink-3">
-                      <WorkoutCounts workout={w} />
+                      <WorkoutCounts workout={w} compact />
                     </span>
                   </span>
                   {w.focus ? <span className="truncate text-caption text-ink-2">{w.focus}</span> : null}

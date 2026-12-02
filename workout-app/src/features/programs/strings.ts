@@ -56,6 +56,7 @@ export const programStrings = defineStrings({
     workoutMeta: (ex: number, sets: number) =>
       `${ex === 1 ? '1 exercise' : '{ex} exercises'} · ${sets === 1 ? '1 set' : '{sets} sets'}`,
     noExercisesYet: 'No exercises yet',
+    exerciseCount: (n: number) => (n === 1 ? '1 exercise' : '{n} exercises'),
     moveHandle: (name: string) => `Reorder ${name}`,
     moveHint: 'Use the up and down arrow keys to move it.',
     movedTo: (name: string, pos: number, total: number) => `${name}, position ${pos} of ${total}`,
@@ -149,6 +150,7 @@ export const programStrings = defineStrings({
     workoutMeta: (ex: number, sets: number) =>
       `${ex === 1 ? 'תרגיל אחד' : '{ex} תרגילים'} · ${sets === 1 ? 'סט אחד' : '{sets} סטים'}`,
     noExercisesYet: 'עוד אין תרגילים',
+    exerciseCount: (n: number) => (n === 1 ? 'תרגיל אחד' : '{n} תרגילים'),
     moveHandle: (name: string) => `שינוי מיקום: ${name}`,
     moveHint: 'החיצים למעלה ולמטה מזיזים את השורה.',
     movedTo: (name: string, pos: number, total: number) => `${name}, מקום ${pos} מתוך ${total}`,

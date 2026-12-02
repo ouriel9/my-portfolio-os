@@ -139,10 +139,14 @@ export function ExerciseRecords({ exerciseId }: { exerciseId: string }) {
   }
   const repRows = Array.from({ length: 12 }, (_, i) => i + 1).map((r) => {
     const actual = best[r]
-    const est = !actual && e1rm != null ? weightForReps(e1rm, r) : null
+    const est = e1rm != null ? weightForReps(e1rm, r) : null
     return { r, actual, est }
   })
   const showTable = repRows.some((x) => x.actual)
+  const hasEst = e1rm != null
+  const grid = hasEst
+    ? 'grid grid-cols-[2.5rem_minmax(0,1fr)_4.5rem_4.75rem_1rem] items-center gap-2 px-4'
+    : 'grid grid-cols-[2.5rem_minmax(0,1fr)_4.75rem_1rem] items-center gap-2 px-4'
 
   return (
     <div className="flex flex-col">
@@ -167,9 +171,12 @@ export function ExerciseRecords({ exerciseId }: { exerciseId: string }) {
             <p className="px-4 pb-2 text-caption text-ink-3">{traits.perHand ? s.perHandNote : s.addedLoadLong}</p>
           )}
           <div role="table" aria-labelledby="repmax-title" className="border-y border-line">
-            <div role="row" className="grid h-9 grid-cols-[4rem_1fr_auto_1.25rem] items-center gap-3 px-4 text-caption text-ink-3">
+            <div role="row" className={`${grid} h-9 text-caption text-ink-3`}>
               <span role="columnheader">{s.repsCol}</span>
-              <span role="columnheader">{s.weightCol}</span>
+              <span role="columnheader">{s.bestCol}</span>
+              <span role="columnheader" className={hasEst ? 'text-end' : 'sr-only'}>
+                {s.estimateCol}
+              </span>
               <span role="columnheader" className="text-end">
                 {s.dateCol}
               </span>
@@ -181,27 +188,30 @@ export function ExerciseRecords({ exerciseId }: { exerciseId: string }) {
                   <span role="cell" className="num-condensed text-title font-bold text-ink">
                     {r}
                   </span>
-                  <span role="cell" className="min-w-0 text-body">
+                  <span role="cell" className="flex min-w-0 flex-col py-1.5">
                     {actual ? (
-                      <span className="flex items-baseline gap-2">
-                        <Weight kg={actual.pr.value} className="text-ink" />
+                      <>
+                        <Weight kg={actual.pr.value} className="text-body text-ink" />
                         {actual.reps !== r && <span className="truncate text-caption text-ink-3">{s.repMaxFrom(actual.reps)}</span>}
-                      </span>
-                    ) : est != null ? (
-                      <bdi dir="ltr" className="text-ink-3">
-                        ≈ <Weight kg={Math.round(est * 2) / 2} />
-                      </bdi>
+                      </>
                     ) : (
-                      <span className="text-ink-3">–</span>
+                      <span className="text-body text-ink-3">–</span>
+                    )}
+                  </span>
+                  <span role="cell" className={hasEst ? 'text-end text-body text-ink-2' : 'sr-only'}>
+                    {est != null && (
+                      <bdi dir="ltr" className="num whitespace-nowrap">
+                        ≈ {fmt.value('load', fmt.toUnit('load', est), { estimate: true })}
+                      </bdi>
                     )}
                   </span>
                   <span role="cell" className="text-end text-caption text-ink-2">
-                    {actual ? fmtDate(actual.pr.at, locale, { day: 'numeric', month: 'short', year: '2-digit' }) : est != null ? s.estimate : ''}
+                    {actual ? fmtDate(actual.pr.at, locale, { day: 'numeric', month: 'short', year: '2-digit' }) : ''}
                   </span>
                   {actual ? <ForwardIcon aria-hidden size={16} className="text-ink-3" /> : <span aria-hidden />}
                 </>
               )
-              const cls = 'relative grid min-h-11 grid-cols-[4rem_1fr_auto_1.25rem] items-center gap-3 px-4 border-t border-line'
+              const cls = `${grid} relative min-h-12 border-t border-line`
               return actual ? (
                 <Link
                   key={r}

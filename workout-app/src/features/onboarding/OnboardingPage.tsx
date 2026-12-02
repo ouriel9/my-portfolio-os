@@ -137,6 +137,7 @@ export default function OnboardingPage() {
           {step === 3 && (
             <Step title={t.alertsTitle} subtitle={t.alertsBody} headingRef={headingRef}>
               <AlertsNote alerts={alerts} />
+              {alerts.status !== 'granted' && <p className="mt-4 px-4 text-caption text-ink-2">{t.alertsLater}</p>}
             </Step>
           )}
         </m.div>

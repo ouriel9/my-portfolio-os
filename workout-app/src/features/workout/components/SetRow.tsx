@@ -42,6 +42,7 @@ export const SetRow = memo(function SetRow({ set, ghost, previous, number, logTy
   const running = stopwatch?.setId === set.id ? stopwatch.startedAt : null
   const isPR = !!prKinds?.length && set.done
   const done = set.done
+  const ref = set.kind === 'warmup' ? t.warmupLabel(number) : t.setLabel(number)
 
   const weight = set.weightKg ?? ghost?.weightKg ?? null
   const weightGhost = set.weightKg == null
@@ -76,7 +77,7 @@ export const SetRow = memo(function SetRow({ set, ghost, previous, number, logTy
           type="button"
           onClick={() => actions.openSetSheet(set.id)}
           className="press hit-44 flex h-14 flex-col items-center justify-center rounded-md"
-          aria-label={`${t.setLabel(number)}, ${t.setKind}`}
+          aria-label={t.setTypeOf(ref)}
         >
           <SetKindBadge kind={set.kind} number={number} done={done} />
           {showRpe && set.rpe != null && (
@@ -103,7 +104,7 @@ export const SetRow = memo(function SetRow({ set, ghost, previous, number, logTy
         {/* KG / +KG / SEC */}
         {duration ? (
           <Cell
-            label={t.timeOf(number)}
+            label={t.timeOf(ref)}
             active={activeField === 'duration' || running != null}
             done={done}
             ghost={secsGhost && running == null}
@@ -113,7 +114,7 @@ export const SetRow = memo(function SetRow({ set, ghost, previous, number, logTy
           </Cell>
         ) : (
           <Cell
-            label={t.weightOf(number)}
+            label={t.weightOf(ref)}
             active={activeField === 'weight'}
             done={done}
             ghost={weightGhost}
@@ -147,7 +148,7 @@ export const SetRow = memo(function SetRow({ set, ghost, previous, number, logTy
           </button>
         ) : (
           <Cell
-            label={t.repsOf(number)}
+            label={t.repsOf(ref)}
             active={activeField === 'reps'}
             done={done}
             ghost={repsGhost}
@@ -161,7 +162,7 @@ export const SetRow = memo(function SetRow({ set, ghost, previous, number, logTy
         <button
           type="button"
           aria-pressed={done}
-          aria-label={done ? t.markUndone(number) : t.markDone(number)}
+          aria-label={done ? t.markUndone(ref) : t.markDone(ref)}
           onClick={() => actions.toggle(set.id)}
           className={cn(
             'press grid h-14 w-14 place-items-center rounded-md border-2',

@@ -34,7 +34,6 @@ import { skipRest, startRest, useKeepAwake } from '@/features/timer/api'
 import { RestDock } from '@/features/timer/RestDock'
 import { PlateCalculatorSheet } from '@/features/tools/components/PlateCalculatorSheet'
 import { isRTL, useL, useLocale, useStrings } from '@/i18n'
-import { common } from '@/i18n/common'
 import { heavy, success, tap } from '@/native/haptics'
 import { Button } from '@/ui/Button'
 import { DayTag } from '@/ui/DayTag'
@@ -85,7 +84,6 @@ export default function WorkoutPage() {
 
 function ActiveWorkout({ session, leaving }: { session: Session; leaving: MutableRefObject<boolean> }) {
   const t = useStrings(workoutStrings)
-  const c = useStrings(common)
   const L = useL()
   const locale = useLocale()
   const rtl = isRTL(locale)
@@ -603,7 +601,7 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
         title={
           setSheetSet && setSheetInfo
             ? setSheetSet.kind === 'warmup'
-              ? `${c.setKinds.warmup} ${setSheetInfo.numbers.get(setSheetSet.id) ?? ''}`
+              ? t.warmupLabel(setSheetInfo.numbers.get(setSheetSet.id) ?? 1)
               : t.setLabel(setSheetInfo.numbers.get(setSheetSet.id) ?? setSheetSet.index + 1)
             : ''
         }
