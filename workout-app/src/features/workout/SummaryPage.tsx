@@ -65,7 +65,6 @@ const PR_ORDER: PRKind[] = ['weight', 'e1rm', 'assist', 'reps', 'volume']
 
 function Summary({ session, sets }: { session: Session; sets: WorkoutSet[] }) {
   const t = useStrings(workoutStrings)
-  const c = useStrings(common)
   const L = useL()
   const locale = useLocale()
   const lookup = useExerciseLookup()

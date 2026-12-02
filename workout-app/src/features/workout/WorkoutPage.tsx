@@ -50,8 +50,22 @@ import { LoadText } from './components/LoadText'
 import { PadDock } from './components/PadDock'
 import { GRID } from './components/SetRow'
 import { PRBanner, type PRNotice } from './components/PRBanner'
-import { ExerciseMenuSheet, RestSheet, SetSheet, SetupSheet, TechniqueSheet, type MenuAction } from './components/Sheets'
-import { WorkoutContext, type ExInfo, type PadField, type PadTarget, type WorkoutActions, type WorkoutCtx } from './context'
+import {
+  ExerciseMenuSheet,
+  RestSheet,
+  SetSheet,
+  SetupSheet,
+  TechniqueSheet,
+  type MenuAction,
+} from './components/Sheets'
+import {
+  WorkoutContext,
+  type ExInfo,
+  type PadField,
+  type PadTarget,
+  type WorkoutActions,
+  type WorkoutCtx,
+} from './context'
 import {
   insertWarmupSets,
   leaveSuperset,
@@ -110,7 +124,10 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
   const [focusSetId, setFocusSetId] = useState<string | null>(null)
   const [freshPrId, setFreshPrId] = useState<string | null>(null)
   const [prNotice, setPrNotice] = useState<PRNotice | null>(null)
-  const [stopwatch, setStopwatch] = useState<{ setId: string; startedAt: number } | null>(null)
+  const [stopwatch, setStopwatch] = useState<{
+    setId: string
+    startedAt: number
+  } | null>(null)
   const menu = useSheetState<string>()
   const rest = useSheetState<string>()
   const setup = useSheetState<string>()
@@ -121,8 +138,9 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
   const finish = useSheetState<true>()
 
   // Latest render state for event handlers (keeps `actions` stable for memoised rows).
-  const latest = useRef({ session, sets: sets ?? [], setsBySe, settings, units, locale, pad, stopwatch, lookup, unitLabel })
-  latest.current = { session, sets: sets ?? [], setsBySe, settings, units, locale, pad, stopwatch, lookup, unitLabel }
+  const now = { session, sets: sets ?? [], setsBySe, settings, units, locale, pad, stopwatch, lookup, unitLabel }
+  const latest = useRef(now)
+  latest.current = now
 
   const order = useMemo(() => workoutOrder(session.exercises, setsBySe), [session.exercises, setsBySe])
   const focusOpen = focusSetId && order.find((s) => s.id === focusSetId && !s.done) ? focusSetId : null
@@ -144,7 +162,9 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
         return
       }
       const css = getComputedStyle(document.documentElement)
-      const dock = (parseFloat(css.getPropertyValue('--rest-dock-h')) || 0) + (parseFloat(css.getPropertyValue('--pad-dock-h')) || 0)
+      const dock =
+        (parseFloat(css.getPropertyValue('--rest-dock-h')) || 0) +
+        (parseFloat(css.getPropertyValue('--pad-dock-h')) || 0)
       const r = el.getBoundingClientRect()
       const topLimit = 72
       const bottomLimit = window.innerHeight - dock - 12
@@ -159,11 +179,15 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
     requestAnimationFrame(() => requestAnimationFrame(run))
   }, [])
 
-  const stopStopwatch = useCallback(async () => {
+  /** Stops the inline stopwatch and stores its seconds; returns them (null when none ran). */
+  const stopStopwatch = useCallback(async (): Promise<number | null> => {
     const sw = latest.current.stopwatch
-    if (!sw) return
+    if (!sw) return null
     setStopwatch(null)
-    await updateSet(sw.setId, { durationSec: Math.max(1, Math.round((Date.now() - sw.startedAt) / 1000)) })
+    latest.current.stopwatch = null
+    const sec = Math.max(1, Math.round((Date.now() - sw.startedAt) / 1000))
+    await updateSet(sw.setId, { durationSec: sec })
+    return sec
   }, [])
 
   const openPad = useCallback(
@@ -176,93 +200,112 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
 
   /* ── the ✓ ── */
 
+  // Sets whose ✓ is being written: a fast double tap must not tick-then-untick.
+  const inFlight = useRef(new Set<string>())
+
   const toggle = useCallback(
     async (setId: string) => {
-      const { session, sets, settings, units, locale, stopwatch, unitLabel } = latest.current
-      const s = sets.find((x) => x.id === setId)
-      const info = s && registry.current.get(s.sessionExerciseId)
-      if (!s || !info) return
-      if (s.done) {
-        tap()
-        await toggleSetDone(setId)
-        return
-      }
-      const lt = info.ex.logType
-      if (stopwatch?.setId === setId) await stopStopwatch()
-      const fresh = s
-      const eff = effective(fresh, info.ghosts.get(setId))
-      if (lt === 'weight_reps' && eff.weightKg == null) return openPad(setId, 'weight')
-      if (lt !== 'duration' && eff.reps == null) return openPad(setId, 'reps')
-      if (lt === 'duration' && eff.durationSec == null) return openPad(setId, 'duration')
-
-      tap()
-      if (latest.current.pad) setPad(null)
-      if (lt === 'duration' && fresh.durationSec == null) await updateSet(setId, { durationSec: eff.durationSec })
-      const updated = await toggleSetDone(setId, {
-        weightKg: lt === 'bodyweight_reps' ? (eff.weightKg ?? 0) : eff.weightKg,
-        reps: lt === 'duration' ? fresh.reps : eff.reps,
-      })
-      if (!updated) return
-      const done: WorkoutSet = { ...updated, durationSec: lt === 'duration' ? eff.durationSec : updated.durationSec }
-      const after = sets.map((x) => (x.id === setId ? done : x))
-
-      // PR check against other sessions + sets ticked earlier today.
-      const kinds = prsForLiveSet(
-        done,
-        info.prior,
-        after.filter((x) => x.exerciseId === done.exerciseId),
-        info.traits,
-      )
-      if (kinds.length) {
-        heavy()
-        setFreshPrId(setId)
-        const w = done.weightKg ?? 0
-        const bwOnly = lt === 'bodyweight_reps' && w === 0
-        const wText = lt === 'bodyweight_reps' ? `${w < 0 ? '−' : '+'}${formatWeight(Math.abs(w), units)}` : formatWeight(w, units)
-        const text = bwOnly ? `${done.reps} ${t.reps}` : `${wText} ${unitLabel} × ${done.reps}`
-        setPrNotice({
-          id: Date.now(),
-          value: <LoadText kg={done.weightKg} reps={done.reps} logType={lt} />,
-          text,
-          exercise: info.name,
-        })
-      }
-
-      // Superset advance + rest.
-      const bySe = new Map<string, WorkoutSet[]>()
-      for (const e of session.exercises) bySe.set(e.id, [])
-      for (const x of after) bySe.get(x.sessionExerciseId)?.push(x)
-      const next = afterTick(session.exercises, bySe, setId)
-      setFocusSetId(next.focusSetId)
-      if (next.focusSetId) ensureVisible(next.focusSetId, true, 'focus')
-
-      const restSec = info.se.restSec
-      if (next.rest && settings.autoStartRest && restSec > 0) {
-        const ns = next.nextSetId ? after.find((x) => x.id === next.nextSetId) : undefined
-        const ni = ns ? registry.current.get(ns.sessionExerciseId) : undefined
-        let nextText: string | undefined
-        if (ns && ni) {
-          nextText = nextSetText({
-            locale,
-            units,
-            kind: ns.kind,
-            number: ni.numbers.get(ns.id) ?? ns.index + 1,
-            logType: ni.ex.logType,
-            values: effective(ns, ni.ghosts.get(ns.id)),
-          })
-          if (ni.se.id !== info.se.id) nextText = `${ni.name} · ${nextText}`
-        }
-        startRest(restSec, {
-          label: ni?.name ?? info.name,
-          next: nextText,
-          sessionId: session.id,
-          sessionExerciseId: ns?.sessionExerciseId ?? info.se.id,
-        })
+      if (inFlight.current.has(setId)) return
+      inFlight.current.add(setId)
+      try {
+        await commitToggle(setId)
+      } finally {
+        // Let the live query catch up before the same ✓ is accepted again.
+        setTimeout(() => inFlight.current.delete(setId), 250)
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [ensureVisible, openPad, stopStopwatch],
+    [],
   )
+
+  const commitToggle = async (setId: string) => {
+    const { session, sets, settings, units, locale, stopwatch, unitLabel } = latest.current
+    const t = workoutStrings[locale]
+    const s = sets.find((x) => x.id === setId)
+    const info = s && registry.current.get(s.sessionExerciseId)
+    if (!s || !info) return
+    if (s.done) {
+      tap()
+      await toggleSetDone(setId)
+      return
+    }
+    const lt = info.ex.logType
+    const timed = stopwatch?.setId === setId ? await stopStopwatch() : null
+    const fresh: WorkoutSet = timed != null ? { ...s, durationSec: timed } : s
+    const eff = effective(fresh, info.ghosts.get(setId))
+    if (lt === 'weight_reps' && eff.weightKg == null) return openPad(setId, 'weight')
+    if (lt !== 'duration' && eff.reps == null) return openPad(setId, 'reps')
+    if (lt === 'duration' && eff.durationSec == null) return openPad(setId, 'duration')
+
+    tap()
+    if (latest.current.pad) setPad(null)
+    if (lt === 'duration' && fresh.durationSec == null) await updateSet(setId, { durationSec: eff.durationSec })
+    const updated = await toggleSetDone(setId, {
+      weightKg: lt === 'bodyweight_reps' ? (eff.weightKg ?? 0) : eff.weightKg,
+      reps: lt === 'duration' ? fresh.reps : eff.reps,
+    })
+    if (!updated) return
+    const done: WorkoutSet = {
+      ...updated,
+      durationSec: lt === 'duration' ? eff.durationSec : updated.durationSec,
+    }
+    const after = sets.map((x) => (x.id === setId ? done : x))
+
+    // PR check against other sessions + sets ticked earlier today.
+    const kinds = prsForLiveSet(
+      done,
+      info.prior,
+      after.filter((x) => x.exerciseId === done.exerciseId),
+      info.traits,
+    )
+    if (kinds.length) {
+      heavy()
+      setFreshPrId(setId)
+      const w = done.weightKg ?? 0
+      const bwOnly = lt === 'bodyweight_reps' && w === 0
+      const wText =
+        lt === 'bodyweight_reps' ? `${w < 0 ? '−' : '+'}${formatWeight(Math.abs(w), units)}` : formatWeight(w, units)
+      const text = bwOnly ? `${done.reps} ${t.reps}` : `${wText} ${unitLabel} × ${done.reps}`
+      setPrNotice({
+        id: Date.now(),
+        value: <LoadText kg={done.weightKg} reps={done.reps} logType={lt} />,
+        text,
+        exercise: info.name,
+      })
+    }
+
+    // Superset advance + rest.
+    const bySe = new Map<string, WorkoutSet[]>()
+    for (const e of session.exercises) bySe.set(e.id, [])
+    for (const x of after) bySe.get(x.sessionExerciseId)?.push(x)
+    const next = afterTick(session.exercises, bySe, setId)
+    setFocusSetId(next.focusSetId)
+    if (next.focusSetId) ensureVisible(next.focusSetId, true, 'focus')
+
+    const restSec = info.se.restSec
+    if (next.rest && settings.autoStartRest && restSec > 0) {
+      const ns = next.nextSetId ? after.find((x) => x.id === next.nextSetId) : undefined
+      const ni = ns ? registry.current.get(ns.sessionExerciseId) : undefined
+      let nextText: string | undefined
+      if (ns && ni) {
+        nextText = nextSetText({
+          locale,
+          units,
+          kind: ns.kind,
+          number: ni.numbers.get(ns.id) ?? ns.index + 1,
+          logType: ni.ex.logType,
+          values: effective(ns, ni.ghosts.get(ns.id)),
+        })
+        if (ni.se.id !== info.se.id) nextText = `${ni.name} · ${nextText}`
+      }
+      startRest(restSec, {
+        label: ni?.name ?? info.name,
+        next: nextText,
+        sessionId: session.id,
+        sessionExerciseId: ns?.sessionExerciseId ?? info.se.id,
+      })
+    }
+  }
 
   /* ── other row actions ── */
 
@@ -276,7 +319,11 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
         const prev = s && registry.current.get(s.sessionExerciseId)?.previous.get(setId)
         if (!s || !prev) return
         tap()
-        void updateSet(setId, { weightKg: prev.weightKg, reps: prev.reps, durationSec: prev.durationSec ?? null })
+        void updateSet(setId, {
+          weightKg: prev.weightKg,
+          reps: prev.reps,
+          durationSec: prev.durationSec ?? null,
+        })
       },
       deleteSet: (setId) => {
         const s = latest.current.sets.find((x) => x.id === setId)
@@ -285,7 +332,9 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
         if (latest.current.pad?.setId === setId) setPad(null)
         if (latest.current.stopwatch?.setId === setId) setStopwatch(null)
         tap()
-        void removeSet(setId).then(() => toastUndo(workoutStrings[latest.current.locale].setDeleted(n), () => void restoreSet(s)))
+        void removeSet(setId).then(() =>
+          toastUndo(workoutStrings[latest.current.locale].setDeleted(n), () => void restoreSet(s)),
+        )
       },
       addSet: (seId) => {
         tap()
@@ -380,7 +429,10 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
 
   /* ── finish / discard ── */
 
-  const snapshot = () => ({ session: structuredClone(session), sets: structuredClone(sets ?? []) })
+  const snapshot = () => ({
+    session: structuredClone(session),
+    sets: structuredClone(sets ?? []),
+  })
   const restoreLater = (snap: { session: Session; sets: WorkoutSet[] }) => async () => {
     const ok = await restoreSession(snap.session, snap.sets)
     if (ok) hashNavigate(routes.workout)
@@ -425,7 +477,17 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
   }, [sets, nextUpId, ensureVisible])
 
   const ctx = useMemo<WorkoutCtx>(
-    () => ({ sessionId: session.id, units, rtl, pad, nextUpId, freshPrId, showRpe: settings.showRpe, stopwatch, actions }),
+    () => ({
+      sessionId: session.id,
+      units,
+      rtl,
+      pad,
+      nextUpId,
+      freshPrId,
+      showRpe: settings.showRpe,
+      stopwatch,
+      actions,
+    }),
     [session.id, units, rtl, pad, nextUpId, freshPrId, settings.showRpe, stopwatch, actions],
   )
 
@@ -466,7 +528,10 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
   const setSheetSet = sets?.find((s) => s.id === setSheet.data)
   const setSheetInfo = setSheetSet ? registry.current.get(setSheetSet.sessionExerciseId) : undefined
   const setupEx = setup.data ? lookup(setup.data) : null
-  const replaceSe = picker.data?.mode === 'replace' ? session.exercises.find((e) => e.id === (picker.data as { seId: string }).seId) : undefined
+  const replaceSe =
+    picker.data?.mode === 'replace'
+      ? session.exercises.find((e) => e.id === (picker.data as { seId: string }).seId)
+      : undefined
   const title = t.workoutTitle(session.title)
 
   return (
@@ -493,7 +558,11 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
         <EmptyState
           title={t.emptyTitle}
           description={t.emptyBody}
-          action={{ label: t.addExercise, icon: <PlusIcon weight="bold" />, onClick: openAdd }}
+          action={{
+            label: t.addExercise,
+            icon: <PlusIcon weight="bold" />,
+            onClick: openAdd,
+          }}
         />
       ) : (
         <div className="flex flex-col gap-8 pt-2">
@@ -507,7 +576,12 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
                 prefs={prefsMap.get(b.exercises[0].exerciseId)}
               />
             ) : (
-              <div key={b.group} role="group" aria-label={t.superset} className="flex flex-col gap-6 border-y border-line py-4">
+              <div
+                key={b.group}
+                role="group"
+                aria-label={t.superset}
+                className="flex flex-col gap-6 border-y border-line py-4"
+              >
                 <p className="flex items-center gap-2 px-4 text-label text-ink">
                   <LinkIcon size={18} weight="bold" aria-hidden />
                   {t.superset}
@@ -541,7 +615,10 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
       )}
 
       {/* Keeps the last rows clear of the docked keypad / rest timer. */}
-      <div aria-hidden className="h-[calc(var(--rest-dock-h,0px)+var(--pad-dock-h,0px)+1.5rem+var(--safe-bottom))] shrink-0" />
+      <div
+        aria-hidden
+        className="h-[calc(var(--rest-dock-h,0px)+var(--pad-dock-h,0px)+1.5rem+var(--safe-bottom))] shrink-0"
+      />
 
       <RestDock />
       {pad && padSet && padInfo && (
@@ -572,7 +649,9 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
         name={menuSe ? L.text(lookup(menuSe.exerciseId).name) : ''}
         canUp={menuIdx > 0}
         canDown={menuIdx >= 0 && menuIdx < session.exercises.length - 1}
-        inSuperset={!!menuSe && groupBlocks(session.exercises).some((b) => b.kind === 'superset' && b.exercises.includes(menuSe))}
+        inSuperset={
+          !!menuSe && groupBlocks(session.exercises).some((b) => b.kind === 'superset' && b.exercises.includes(menuSe))
+        }
         canWarmup={
           !!menuSe &&
           lookup(menuSe.exerciseId).logType === 'weight_reps' &&
@@ -680,7 +759,10 @@ function scrollToExercise(seId: string) {
       return
     }
     const top = el.getBoundingClientRect().top + window.scrollY - 64
-    window.scrollTo({ top, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+    window.scrollTo({
+      top,
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    })
   }
   requestAnimationFrame(run)
 }

@@ -1,18 +1,22 @@
 /**
  * History tab (/history): month calendar (workout dots in plate colours, tap a day to
- * filter) and every finished workout, newest first, grouped by month. The list renders
- * in pages of 40 as it scrolls, so 1,000 sessions stay smooth.
+ * filter) and every finished workout, newest first, grouped by month.
+ *
+ * Long-list friendly: sessions render in chunks of 40 as the list scrolls; each chunk
+ * loads only its own sets for the summaries. PR counts come from the full-history index
+ * and fill in when it is ready (see progress/data.ts).
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
-import { useNextWorkout } from '@/app/hooks'
+import { useBodyweights, useFinishedSessions, useNextWorkout } from '@/app/hooks'
 import { routes } from '@/app/routes'
 import { useSettings } from '@/app/settings'
 import { dayKey, parseDayKey } from '@/core/dates'
 import { startSession } from '@/core/repo'
-import type { Session } from '@/core/types'
+import type { Program, Session } from '@/core/types'
 import { fmtDate, useLocale, useStrings } from '@/i18n'
-import { useTrainingIndex } from '@/features/progress/data'
+import { dayIndexOf, sessionSummary, usePrograms, useSetsOfSessions, useTraitsFor, useTrainingIndex } from '@/features/progress/data'
+import { makeBodyweightAt } from '@/features/progress/lib/bodyweight'
 import { weekStartFor } from '@/features/progress/lib/weeks'
 import { Button } from '@/ui/Button'
 import { EmptyState } from '@/ui/EmptyState'
@@ -23,23 +27,24 @@ import { SessionRow } from './components/SessionRow'
 import { addMonths, monthOf } from './lib/calendar'
 import { historyStrings } from './strings'
 
-const PAGE = 40
+const CHUNK = 40
 
 export default function HistoryPage() {
   const s = useStrings(historyStrings)
   const locale = useLocale()
   const settings = useSettings()
-  const index = useTrainingIndex()
+  const sessions = useFinishedSessions()
+  const programs = usePrograms()
   const next = useNextWorkout()
   const [, navigate] = useLocation()
   const [ym, setYm] = useState(() => monthOf(Date.now()))
   const [day, setDay] = useState<string | null>(null)
-  const [shown, setShown] = useState(PAGE)
+  const [chunks, setChunks] = useState(1)
   const sentinel = useRef<HTMLDivElement>(null)
 
   const byDay = useMemo(() => {
     const m = new Map<string, Session[]>()
-    for (const x of index?.sessions ?? []) {
+    for (const x of sessions ?? []) {
       const k = dayKey(x.startedAt)
       const arr = m.get(k)
       if (arr) arr.push(x)
@@ -47,18 +52,18 @@ export default function HistoryPage() {
     }
     for (const arr of m.values()) arr.sort((a, b) => a.startedAt - b.startedAt)
     return m
-  }, [index])
+  }, [sessions])
 
-  const list = day ? (byDay.get(day) ?? []) : (index?.sessions ?? [])
+  const list = day ? (byDay.get(day) ?? []) : (sessions ?? [])
   const total = list.length
-  const visible = list.slice(0, shown)
+  const shown = Math.min(total, chunks * CHUNK)
 
-  // Render more rows as the end of the list approaches.
+  // Render the next chunk as the end of the list approaches.
   useEffect(() => {
     const el = sentinel.current
     if (!el || shown >= total) return
     const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) setShown((n) => n + PAGE)
+      if (entries.some((e) => e.isIntersecting)) setChunks((n) => n + 1)
     }, { rootMargin: '800px 0px' })
     io.observe(el)
     return () => io.disconnect()
@@ -74,7 +79,7 @@ export default function HistoryPage() {
     } else navigate(routes.train)
   }
 
-  if (!index) {
+  if (!sessions || !programs) {
     return (
       <>
         <PageHeader title={s.title} />
@@ -91,7 +96,7 @@ export default function HistoryPage() {
     )
   }
 
-  if (!index.sessions.length) {
+  if (!sessions.length) {
     return (
       <>
         <PageHeader title={s.title} />
@@ -100,8 +105,8 @@ export default function HistoryPage() {
     )
   }
 
-  // Month headers between rows (sticky under the top bar).
-  let lastMonth = ''
+  const monthOfSession = (x: Session) => fmtDate(x.startedAt, locale, { month: 'long', year: 'numeric' })
+
   return (
     <>
       <PageHeader title={s.title} />
@@ -111,11 +116,11 @@ export default function HistoryPage() {
         canGoNext={canGoNext}
         onMonthChange={(d) => setYm((v) => addMonths(v, d))}
         byDay={byDay}
-        dayIndex={index.dayIndex}
+        dayIndex={(x) => dayIndexOf(x, programs)}
         selected={day}
         onSelect={(k) => {
           setDay(k)
-          setShown(PAGE)
+          setChunks(1)
         }}
         weekStartsOn={weekStartFor(locale, settings.weekStartsOn)}
       />
@@ -131,25 +136,11 @@ export default function HistoryPage() {
             </Button>
           </div>
         )}
-        <ul role="list" className="flex flex-col">
-          {visible.map((x) => {
-            const month = fmtDate(x.startedAt, locale, { month: 'long', year: 'numeric' })
-            const header = !day && month !== lastMonth
-            lastMonth = month
-            return (
-              <li key={x.id}>
-                {header && (
-                  <h2 className="sticky top-[calc(var(--safe-top)+3rem)] z-[1] border-b border-line bg-bg px-4 pb-1 pt-4 text-label text-ink-2">
-                    {month}
-                  </h2>
-                )}
-                <div className="relative after:absolute after:inset-x-0 after:bottom-0 after:ms-14 after:h-px after:bg-line">
-                  <SessionRow session={x} summary={index.summary(x)} prs={index.feed.countBySession.get(x.id) ?? 0} dayIndex={index.dayIndex(x)} />
-                </div>
-              </li>
-            )
-          })}
-        </ul>
+        {Array.from({ length: Math.ceil(shown / CHUNK) }, (_, c) => {
+          const part = list.slice(c * CHUNK, Math.min(shown, (c + 1) * CHUNK))
+          const prevMonth = c === 0 ? '' : monthOfSession(list[c * CHUNK - 1])
+          return <SessionChunk key={`${day ?? 'all'}-${c}`} sessions={part} programs={programs} prevMonth={prevMonth} showMonths={!day} />
+        })}
         {shown < total && (
           <div ref={sentinel} className="py-2">
             <SkeletonGroup label={s.loadingMore}>
@@ -159,5 +150,63 @@ export default function HistoryPage() {
         )}
       </div>
     </>
+  )
+}
+
+/** One chunk of the list: loads only its own sets for the row summaries. */
+function SessionChunk({
+  sessions,
+  programs,
+  prevMonth,
+  showMonths,
+}: {
+  sessions: Session[]
+  programs: Map<string, Program>
+  prevMonth: string
+  showMonths: boolean
+}) {
+  const locale = useLocale()
+  const sets = useSetsOfSessions(sessions.map((x) => x.id))
+  const bodyweights = useBodyweights()
+  const traitsFor = useTraitsFor()
+  const index = useTrainingIndex()
+  const bwAt = useMemo(() => makeBodyweightAt(bodyweights ?? []), [bodyweights])
+
+  if (!sets || !bodyweights) {
+    return (
+      <SkeletonGroup>
+        {sessions.slice(0, 6).map((x) => (
+          <SkeletonRow key={x.id} />
+        ))}
+      </SkeletonGroup>
+    )
+  }
+
+  let last = prevMonth
+  return (
+    <ul role="list" className="flex flex-col">
+      {sessions.map((x) => {
+        const month = fmtDate(x.startedAt, locale, { month: 'long', year: 'numeric' })
+        const header = showMonths && month !== last
+        last = month
+        return (
+          <li key={x.id}>
+            {header && (
+              <h2 className="sticky top-[calc(var(--safe-top)+3rem)] z-[1] border-b border-line bg-bg px-4 pb-1 pt-4 text-label text-ink-2">
+                {month}
+              </h2>
+            )}
+            <div className="relative after:absolute after:inset-x-0 after:bottom-0 after:ms-14 after:h-px after:bg-line">
+              <SessionRow
+                session={x}
+                summary={sessionSummary(x, sets.get(x.id) ?? [], traitsFor, bwAt)}
+                prs={index?.feed.countBySession.get(x.id) ?? 0}
+                dayIndex={dayIndexOf(x, programs)}
+              />
+            </div>
+          </li>
+        )
+      })}
+    </ul>
   )
 }

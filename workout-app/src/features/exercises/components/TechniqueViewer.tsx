@@ -8,7 +8,7 @@
  * and a caption; a device without WebGL gets a static message. Text content
  * never waits for any of this.
  */
-import { Component, lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { ExerciseDef } from '@/core/types'
 import { useL, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
@@ -52,6 +52,11 @@ export function TechniqueViewer({ exercise, compact, className }: TechniqueViewe
   const [status, setStatus] = useState<Status>('loading')
   const [ready, setReady] = useState(false)
   const [touched, setTouched] = useState(false)
+  // After a drag the view is "free": no preset is selected, and tapping any preset
+  // (even the previous one) re-frames. `reframe` makes a repeated preset a new request.
+  const [free, setFree] = useState(false)
+  const [reframe, setReframe] = useState(0)
+  const drag = useRef<{ x: number; y: number } | null>(null)
 
   // Mount the engine once the frame comes near the viewport; keep it mounted after.
   useEffect(() => {
@@ -72,7 +77,16 @@ export function TechniqueViewer({ exercise, compact, className }: TechniqueViewe
         ref={setFrame}
         data-status={status}
         data-playing={playing || undefined}
-        onPointerDown={() => setTouched(true)}
+        onPointerDown={(e) => {
+          setTouched(true)
+          drag.current = { x: e.clientX, y: e.clientY }
+        }}
+        onPointerMove={(e) => {
+          const d = drag.current
+          if (d && !free && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8) setFree(true)
+        }}
+        onPointerUp={() => (drag.current = null)}
+        onPointerCancel={() => (drag.current = null)}
         className={cn(
           'relative isolate w-full overflow-hidden rounded-lg bg-surface light:bg-sunk',
           compact ? 'aspect-[16/10]' : 'aspect-[4/3]',
@@ -96,6 +110,7 @@ export function TechniqueViewer({ exercise, compact, className }: TechniqueViewe
                   playing={playing}
                   speed={speed}
                   preset={preset}
+                  reframe={reframe}
                   accent={colors.primary}
                   onStatus={onStatus}
                   onReady={onReady}
@@ -186,10 +201,15 @@ export function TechniqueViewer({ exercise, compact, className }: TechniqueViewe
       )}
 
       {status !== 'error' && status !== 'none' && (
-        <SegmentedControl<Preset>
+        <SegmentedControl<Preset | 'free'>
           label={t.camera}
-          value={preset}
-          onValueChange={setPreset}
+          value={free ? 'free' : preset}
+          onValueChange={(p) => {
+            if (p === 'free') return
+            setFree(false)
+            setPreset(p)
+            setReframe((n) => n + 1)
+          }}
           options={PRESETS.map((p) => ({ value: p, label: t.presets[p], ariaLabel: t.presetAria[p] }))}
         />
       )}

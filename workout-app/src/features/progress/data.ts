@@ -9,7 +9,7 @@
  * an edit refreshes in the background. Derivation itself is O(n) (~30 ms).
  * Writes never happen here: they go through core/repo (and history/data.ts).
  */
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '@/core/db'
 import { summarizeSession, traitsOf, type LoadTraits, type SessionSummary } from '@/core/stats'
@@ -30,9 +30,25 @@ export interface TrainingData {
 let lastData: TrainingData | undefined
 let lastIndex: { data: TrainingData; lookup: (id: string) => ExerciseDef; index: TrainingIndex } | undefined
 
-/** All finished sessions + their done sets (heavy; see the header). Last result is reused while refreshing. */
+/**
+ * All finished sessions + their done sets (heavy; see the header). The read starts once
+ * the screen's own small queries have had a head start (idle callback), and the last
+ * result is reused while it refreshes.
+ */
 export function useTrainingData(): TrainingData | undefined {
+  const [ready, setReady] = useState(!!lastData)
+  useEffect(() => {
+    if (ready) return
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void }
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(() => setReady(true), { timeout: 600 })
+      return () => w.cancelIdleCallback?.(id)
+    }
+    const t = setTimeout(() => setReady(true), 300)
+    return () => clearTimeout(t)
+  }, [ready])
   const live = useLiveQuery(async () => {
+    if (!ready) return undefined
     const [sessions, sets, bodyweights, programs] = await Promise.all([
       db.sessions.orderBy('startedAt').reverse().toArray(),
       db.sets.where('completedAt').above(0).toArray(),
@@ -42,7 +58,7 @@ export function useTrainingData(): TrainingData | undefined {
     const finished = sessions.filter((s) => s.endedAt != null)
     const ids = new Set(finished.map((s) => s.id))
     return { sessions: finished, sets: sets.filter((s) => s.done && ids.has(s.sessionId)), bodyweights, programs }
-  }, [])
+  }, [ready])
   if (live) lastData = live
   return live ?? lastData
 }

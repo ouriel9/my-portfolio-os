@@ -12,6 +12,7 @@
 import { useEffect } from 'react'
 import { DemoCanvas, type CameraPreset } from '@/demo3d/DemoCanvas'
 import { getClip, listClipIds } from '@/demo3d/clips/registry'
+import { presetAngles } from '@/demo3d/scene/fit'
 import type { MuscleId } from '@/core/types'
 
 export type ViewerStatus = 'clip' | 'fallback' | 'none'
@@ -23,6 +24,8 @@ export interface Viewer3DProps {
   playing: boolean
   speed: number
   preset: CameraPreset
+  /** Bump to re-frame the same preset after the user orbited away (engine has no reset prop yet). */
+  reframe?: number
   accent?: string
   className?: string
   onStatus: (status: ViewerStatus) => void
@@ -43,12 +46,18 @@ export default function Viewer3D({
   playing,
   speed,
   preset,
+  reframe = 0,
   accent,
   className,
   onStatus,
   onReady,
 }: Viewer3DProps) {
   const { id, status } = resolveClip(clipId)
+  const clip = id ? getClip(id) : undefined
+  // A sub-visible azimuth nudge on every other request changes the view key, so
+  // CameraRig animates back to the preset even when the preset name is unchanged.
+  const base = clip ? presetAngles(preset, { azimuthDeg: clip.camera.azimuthDeg, elevationDeg: clip.camera.elevationDeg }) : null
+  const view = base && reframe ? { azimuthDeg: base.azimuthDeg + (reframe % 2 ? 1e-4 : 0), elevationDeg: base.elevationDeg } : undefined
 
   useEffect(() => {
     onStatus(status)
@@ -62,6 +71,7 @@ export default function Viewer3D({
       speed={speed}
       t={status === 'fallback' ? 0 : undefined}
       cameraPreset={preset}
+      view={view}
       highlight={{ primary, secondary }}
       accent={accent}
       className={className}
