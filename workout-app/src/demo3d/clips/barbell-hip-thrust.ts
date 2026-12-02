@@ -82,7 +82,7 @@ const A_TOP = solve1d((a) => hipExtensionAt(a) - 2, -10, 25) // ~2° extension: 
 const FOOT_Z = feetFor(torso(A_TOP, 1))
 
 // ── bottom: hips lowered until the plates are ~1.5 cm off the floor
-const A_BOT = solve1d((a) => barCenter(solvePose(torso(a, 0)))[1] - (PLATE_R + Number(process.env.PM ?? 0.015)), A_TOP, 60)
+const A_BOT = solve1d((a) => barCenter(solvePose(torso(a, 0)))[1] - (PLATE_R + 0.05), A_TOP, 60)
 
 const LEGS = {
   l: { plant: [STANCE, 0, FOOT_Z] as V3, toe: [Math.sin(TOE_OUT), 0, Math.cos(TOE_OUT)] as V3 },
