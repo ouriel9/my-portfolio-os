@@ -175,7 +175,6 @@ export const workoutStrings = defineStrings({
     // Energy estimate
     calories: 'Calories',
     kcal: 'kcal',
-    energyAria: (n: string) => `About ${n} kcal. Show how this is estimated`,
     energyTitle: 'Estimated calories',
     energyRange: 'Likely range',
     energyTotal: 'Including resting',
@@ -355,7 +354,6 @@ export const workoutStrings = defineStrings({
 
     calories: 'קלוריות',
     kcal: 'קק״ל',
-    energyAria: (n: string) => `בערך ${n} קק״ל. הצגת אופן החישוב`,
     energyTitle: 'הערכת קלוריות',
     energyRange: 'טווח סביר',
     energyTotal: 'כולל מנוחה',

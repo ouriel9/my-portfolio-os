@@ -2,5 +2,6 @@
 import type { AnyClip } from './types'
 import { overheadCableTricepsExtension } from './overhead-cable-triceps-extension'
 import { cableLateralRaiseBilateral } from './cable-lateral-raise-bilateral'
+import { facePull } from './face-pull'
 
-export const BATCH_2: AnyClip[] = [overheadCableTricepsExtension, cableLateralRaiseBilateral]
+export const BATCH_2: AnyClip[] = [overheadCableTricepsExtension, cableLateralRaiseBilateral, facePull]

@@ -1,0 +1,154 @@
+/**
+ * One-arm dumbbell row (right arm), left knee and left hand on a flat bench.
+ *
+ * Setup (all derived at module load from the bench and the anatomy):
+ *   - the left shin lies along the seat end of the bench (foot hanging off the
+ *     end), the knee joint sitting on the pad,
+ *   - the pelvis is as high as the kneeling thigh allows while the right foot
+ *     still reaches the floor beside the bench (out to the side and a little
+ *     back) with a soft knee; hips level,
+ *   - the torso is a straight, neutral line facing the floor, only a few
+ *     degrees head-up; the left arm is straight (soft elbow), the palm flat on
+ *     the pad just ahead of the shoulder,
+ *   - the right arm hangs straight under the shoulder with the shoulder blade
+ *     dropped toward the floor, neutral grip (handle parallel to the bench).
+ *
+ * Movement: the right elbow travels up and back along the side of the body
+ * (abduction ≤ 15°) while the shoulder blade retracts; the forearm stays about
+ * vertical ("the hand is a hook") so the dumbbell arcs up and back toward the
+ * hip, finishing beside the lower ribs with the elbow above the back. Torso,
+ * hips, head, the supporting knee / hand and the right foot stay fixed.
+ * 1 s stretch at the bottom, 1 s squeeze at the top, 2 s lowering.
+ */
+import { Bench, Dumbbell } from '../props'
+import { type ArmSpec, type LegSpec, type PoseSpec, solvePose, thumbDir } from '../rig/pose'
+import { landmark } from '../rig/landmarks'
+import { FOREARM, HIP_HALF_WIDTH, SHANK, THIGH, UPPER_ARM } from '../rig/proportions'
+import { type V3, DEG, mix } from './helpers'
+import { rep } from './timing'
+import { defineClip } from './types'
+
+const bench = new Bench({ position: [0, 0, 0] })
+const db = new Dumbbell()
+const PAD = Bench.PAD_TOP
+
+const timing = rep({
+  first: 'concentric',
+  concentric: 1.05,
+  bottomPause: 0.8,
+  eccentric: 2.0,
+  topPause: 0.75,
+  labels: { concentric: 'pull', eccentric: 'down', bottom: 'squeeze', top: 'stretch' },
+})
+
+// ── torso: facing the floor, head toward −Z (so the figure's right / working side is +X), a few degrees head-up
+const SLOPE = 8
+const UPV: V3 = [0, Math.sin(SLOPE * DEG), -Math.cos(SLOPE * DEG)]
+const FWD: V3 = [0, -Math.cos(SLOPE * DEG), -Math.sin(SLOPE * DEG)]
+
+// ── kneeling leg: knee joint over the seat pad, thigh slanting slightly back from vertical
+const HIP_Y = 0.9
+const KNEE: V3 = [-0.005, PAD + 0.048, 0.19]
+const KNEE_BACK = Math.sqrt(THIGH * THIGH - (HIP_Y - KNEE[1]) ** 2) // knee behind the hip (toward +Z)
+const HIP_Z = KNEE[2] - KNEE_BACK
+const PELVIS: V3 = [KNEE[0] + HIP_HALF_WIDTH, HIP_Y, HIP_Z]
+/** Shin along the pad toward the end of the bench (lower shin and foot hang off the end). */
+const SHIN_DIR: V3 = [0, -0.03, 1]
+const sl = Math.hypot(...SHIN_DIR)
+const L_ANKLE: V3 = [KNEE[0], KNEE[1] + (SHANK * SHIN_DIR[1]) / sl, KNEE[2] + (SHANK * SHIN_DIR[2]) / sl]
+const LEG_L: LegSpec = { ankle: L_ANKLE, pole: [0, -0.6, -1], ankleFlex: -32 }
+// standing leg: foot beside the bench, out to the side and a little back, toes toward the head end
+const LEG_R: LegSpec = {
+  plant: [PELVIS[0] + HIP_HALF_WIDTH + 0.17, 0, HIP_Z + 0.16],
+  toe: [0.3, 0, -1],
+  pole: [0.25, 0.05, -1],
+}
+
+const SCAP_L = { elevation: 0.05, protraction: 0.2 }
+const scapR = (p: number) => ({ elevation: mix(0.05, -0.2, p), protraction: mix(0.6, -0.85, p) })
+
+const TRUNK: PoseSpec = {
+  root: { pos: PELVIS, forward: FWD, up: UPV },
+  spine: { flex: 0 },
+  neck: { flex: -6 },
+  legs: { l: LEG_L, r: LEG_R },
+}
+
+// ── support arm: straight with a soft elbow, palm flat on the pad ahead of the shoulder
+const SUPPORT_ELBOW = 8
+const REACH = Math.sqrt(UPPER_ARM ** 2 + FOREARM ** 2 + 2 * UPPER_ARM * FOREARM * Math.cos(SUPPORT_ELBOW * DEG))
+const WRIST_Y = PAD + 0.019
+function supportArm(wrist: V3, forearmFromVertical: number): ArmSpec {
+  return {
+    wrist,
+    palm: [0, 0, 1], // ⟂ forearm toward the feet → after the wrist extension the palm faces the pad
+    wristFlex: -(90 - forearmFromVertical),
+    pole: [0.3, -1, -0.15],
+    poleSpace: 'body',
+    hand: 'flat',
+  }
+}
+// iterate: shoulder → wrist on the pad → shoulder (scapulohumeral rhythm moves it a little)
+let wristL: V3 = [-0.1, WRIST_Y, HIP_Z - 0.7]
+let foreAng = 20
+for (let i = 0; i < 4; i++) {
+  const s = solvePose({ ...TRUNK, scapula: { l: SCAP_L, r: scapR(0) }, arms: { l: supportArm(wristL, foreAng) } })
+  const sh = s.joints.lShoulder
+  const dy = sh[1] - WRIST_Y
+  const dz = Math.sqrt(Math.max(0, REACH * REACH - dy * dy))
+  wristL = [sh[0] + 0.015, WRIST_Y, sh[2] - dz]
+  const fa = s.frames.lForearm.y
+  foreAng = Math.acos(Math.min(1, -fa[1])) / DEG
+}
+const SUPPORT = supportArm(wristL, foreAng)
+
+// ── rowing arm (FK, thorax-relative): hanging straight → elbow up and back along the ribs
+const HANG = 90 - SLOPE + 2 // shoulder flexion that hangs the arm straight down (just ahead of vertical)
+function rowArm(p: number): ArmSpec {
+  // the elbow bends at the same rate the upper arm swings back → the forearm stays ~vertical
+  return {
+    fk: { flex: mix(HANG, -12, p), abduct: mix(8, 14, p), rotate: mix(0, 6, p), elbow: mix(4, 92, p) },
+    pronation: mix(0, 6, p),
+    wristFlex: 0,
+    hand: 'grip',
+  }
+}
+
+export const oneArmDumbbellRow = defineClip({
+  id: 'one-arm-dumbbell-row',
+  title: 'One-arm dumbbell row',
+  durationSec: timing.durationSec,
+  camera: { azimuthDeg: 112, elevationDeg: 14, zoom: 1.05 },
+  phases: timing.phases,
+  muscles: { primary: ['lats', 'upper-back'], secondary: ['rear-delts', 'traps', 'biceps', 'brachialis', 'forearms'] },
+  props: { bench, db },
+  contacts: [
+    { landmark: 'lPalm', prop: 'bench', anchor: 'backPad', mode: 'surface' },
+    { landmark: 'lKneeFront', prop: 'bench', anchor: 'seatPad', mode: 'surface', tolerance: 0.03 },
+    { landmark: 'rGrip', prop: 'db', anchor: 'grip' },
+  ],
+  frame(t) {
+    const p = timing.progress(t)
+    const pose: PoseSpec = {
+      ...TRUNK,
+      spine: { flex: 0, twist: mix(0, -3, p) },
+      scapula: { l: SCAP_L, r: scapR(p) },
+      arms: { l: SUPPORT, r: rowArm(p) },
+    }
+    const s = solvePose(pose)
+    return {
+      pose,
+      props: { db: { center: s.joints.rGrip, axis: thumbDir(s.frames.rHand, 'r') as V3 } },
+      effort: timing.effort(t),
+    }
+  },
+})
+
+/** Exposed for tests / docs. */
+export const rowSetup = {
+  PELVIS,
+  KNEE,
+  wristL,
+  foreAng,
+  kneeFront: landmark(solvePose({ ...TRUNK, arms: { l: SUPPORT } }), 'lKneeFront'),
+}

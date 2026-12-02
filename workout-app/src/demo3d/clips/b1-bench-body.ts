@@ -14,7 +14,7 @@ import { type PoseSpec, type SolvedPose, solvePose } from '../rig/pose'
 import { landmark } from '../rig/landmarks'
 import { LUMBAR_LENGTH, LUMBAR_ORIGIN, UPPER_ARM, FOREARM, sampleTorso } from '../rig/proportions'
 import { toWorld } from '../rig/math'
-import { type V3, add, addScaled, dist, dot, restOn, scale, solve1d, sub } from './helpers'
+import { type V3, add, addScaled, bezier2, dist, dot, restOn, scale, solve1d, sub } from './helpers'
 
 export const SCAP_BENCH = { elevation: -0.45, protraction: -0.75 } // shoulder blades down & back
 
@@ -111,4 +111,86 @@ export function solveForearmVerticalGrip(
     const want = sub(s.joints.lWrist, [0, FOREARM, 0])
     return dist(s.joints.lShoulder, want) - UPPER_ARM
   }, lo, hi)
+}
+
+/* ───────────────────────── Dumbbell presses on a bench ───────────────────────── */
+
+export interface DbPressOpts {
+  /** Torso height (r) of the line the dumbbells come down beside (chest level). */
+  touchR: number
+  /** Lockout position along the body: 0 = over the touch line, 1 = over the shoulder joints. */
+  topToward: number
+  /** Handles turned from pronated (left-right) toward neutral, degrees. */
+  handleTurn: number
+  /** Gap between the inner dumbbell heads at lockout (m). Default 0.06. */
+  topGap?: number
+  /** Handle height relative to the chest surface at the bottom (m). Default 0. */
+  bottomDrop?: number
+  /** Elbow flexion at lockout (deg). Default 9. */
+  topElbow?: number
+  /** Cap on the bottom half-width between the handles (m). */
+  maxHalfWidth?: number
+}
+
+/**
+ * Two dumbbells pressed from beside the chest (forearms vertical) to straight
+ * arms over the chest along a gentle "up, then in" arc. Returns a per-progress
+ * evaluator (p = 0 lockout, 1 bottom) giving the grip arm specs and the
+ * dumbbell states.
+ */
+export function makeDumbbellPress(setup: SupineSetup, o: DbPressOpts) {
+  const { BASE, solved, HEAD } = setup
+  const X: V3 = [1, 0, 0]
+  const hz = normalizeH(HEAD)
+  const turn = (o.handleTurn * Math.PI) / 180
+  const thumbOf = (side: 'l' | 'r'): V3 => {
+    const sx = side === 'l' ? 1 : -1
+    // pronated: thumbs point to the midline; neutral: thumbs toward the head
+    return add(scale(X, -sx * Math.cos(turn)), scale(hz, Math.sin(turn)))
+  }
+  const arm = (side: 'l' | 'r', c: V3, hw: number) => {
+    const sx = side === 'l' ? 1 : -1
+    const grip = add(c, scale(X, sx * hw))
+    return { grip, thumb: thumbOf(side), wristFlex: -8, poleTarget: add(grip, [sx * 0.05, -0.55, 0]) as V3 }
+  }
+  const touch = torsoSurface(solved, o.touchR, 1)
+  const shMid = scale(add(solved.joints.lShoulder, solved.joints.rShoulder), 0.5)
+  // bottom line: at chest-surface height, beside the chest
+  const bottomC: V3 = [0, touch[1] + (o.bottomDrop ?? 0), touch[2]]
+  const BOTTOM_HW = Math.min(o.maxHalfWidth ?? 0.5, solveForearmVerticalGrip(BASE, bottomC, arm, 0.3, 0.55))
+  // lockout: inner heads `topGap` apart (head half-length 0.134, radius 0.075)
+  const TOP_HW = (o.topGap ?? 0.06) / 2 + 0.134 * Math.cos(turn) + 0.075 * Math.sin(turn)
+  const topZ = touch[2] + (shMid[2] - touch[2]) * o.topToward
+  const topY = solve1d((y) => solvePose({ ...BASE, arms: { l: arm('l', [0, y, topZ], TOP_HW), r: arm('r', [0, y, topZ], TOP_HW) } }).angles.lElbow - (o.topElbow ?? 9), touch[1], touch[1] + 0.8)
+  const B: V3 = [BOTTOM_HW, bottomC[1], bottomC[2]]
+  const T: V3 = [TOP_HW, topY, topZ]
+  // near-straight "up and in" line, bowed slightly outward (hands converge in the top half)
+  const M = scale(add(B, T), 0.5)
+  const C: V3 = [M[0] + 0.035, M[1], M[2]]
+  const thumbL = thumbOf('l')
+  const thumbR = thumbOf('r')
+  return {
+    TOP: T,
+    BOTTOM: B,
+    at(p: number) {
+      const q = bezier2(T, C, B, p) // left-hand handle centre
+      const gl: V3 = [q[0], q[1], q[2]]
+      const gr: V3 = [-q[0], q[1], q[2]]
+      const mk = (side: 'l' | 'r', g: V3) => {
+        const sx = side === 'l' ? 1 : -1
+        return { grip: g, thumb: side === 'l' ? thumbL : thumbR, wristFlex: -8, poleTarget: add(g, [sx * 0.05, -0.55, 0]) as V3 }
+      }
+      return {
+        arms: { l: mk('l', gl), r: mk('r', gr) },
+        dbL: { center: gl, axis: thumbL },
+        dbR: { center: gr, axis: thumbR },
+      }
+    },
+  }
+}
+
+/** Horizontal (XZ) unit projection of a direction. */
+function normalizeH(d: V3): V3 {
+  const l = Math.hypot(d[0], d[2]) || 1
+  return [d[0] / l, 0, d[2] / l]
 }

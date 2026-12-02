@@ -6,7 +6,7 @@
  * "Resume" with elapsed time and set progress. Below: this week (inline, no
  * tiles) and the active program.
  */
-import { useCallback, useMemo, useState } from 'react'
+import { Fragment, useCallback, useMemo, useState } from 'react'
 import { useLocation } from 'wouter'
 import { weekStreak } from '@/core/dates'
 import { startSession } from '@/core/repo'
@@ -155,11 +155,13 @@ function NextHero({ snap, program }: { snap: TrainSnapshot; program: Program }) 
           ]
             .filter(Boolean)
             .map((item, i, all) => (
-              <span key={i} className="whitespace-nowrap">
-                {item}
-                {i < all.length - 1 && <span aria-hidden>{' ·'}</span>}
+              <Fragment key={i}>
+                <span className="whitespace-nowrap">
+                  {item}
+                  {i < all.length - 1 && <span aria-hidden>{' ·'}</span>}
+                </span>
                 {i < all.length - 1 && ' '}
-              </span>
+              </Fragment>
             ))}
         </p>
         {next.overridden && <p className="text-caption text-ink-2">{t.pickedInstead(p.workout(next.rotation.name))}</p>}

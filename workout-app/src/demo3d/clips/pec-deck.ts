@@ -31,7 +31,7 @@ const timing = rep({
 })
 
 const ANGLE_OPEN = 4 // upper arms ~5° behind the frontal plane: deep but safe stretch, hands in line with the chest
-const ANGLE_CLOSED = 104 // handles meet in front of the sternum
+const ANGLE_CLOSED = 103 // handles meet in front of the sternum
 
 const back = machine.anchors({ angle: 0 }).backrest
 const hip = machine.hip
@@ -49,8 +49,8 @@ const BODY = torso(NECK)
 
 // feet flat, a little wider than the hips, knees ~90° over the toes
 const LEGS = {
-  l: { plant: [0.17, 0, hip[2] + 0.47] as V3, toe: [0.22, 0, 1] as V3 },
-  r: { plant: [-0.17, 0, hip[2] + 0.47] as V3, toe: [-0.22, 0, 1] as V3 },
+  l: { plant: [0.17, 0, hip[2] + 0.41] as V3, toe: [0.22, 0, 1] as V3 },
+  r: { plant: [-0.17, 0, hip[2] + 0.41] as V3, toe: [-0.22, 0, 1] as V3 },
 }
 
 export const pecDeck = defineClip({
