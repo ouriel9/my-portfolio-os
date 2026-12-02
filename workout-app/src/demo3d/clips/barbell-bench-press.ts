@@ -90,11 +90,12 @@ const CTRL: V3 = [0, (BOTTOM[1] + TOP[1]) / 2 - 0.02, lerp(BOTTOM, TOP, 0.82)[2]
 
 const rack = new BenchRack({ position: [0, 0, TOP[2] - 0.15], hookHeight: TOP[1] - 0.07 })
 
-// ── 5. feet planted wide on the floor, knees out over the toes
+// ── 5. feet flat on the floor ~52 cm apart (a little wider than the shoulders), slightly
+//    BEHIND the knees (shins ~5° back, knees ~90°) so the legs can drive; knees over the toes
 const hipPt = baseSolved.joints.pelvis
 const FEET = {
-  l: { plant: [0.34, 0, hipPt[2] + 0.43] as V3, toe: [0.42, 0, 1] as V3 },
-  r: { plant: [-0.34, 0, hipPt[2] + 0.43] as V3, toe: [-0.42, 0, 1] as V3 },
+  l: { plant: [0.26, 0, hipPt[2] + 0.36] as V3, toe: [0.3, 0, 1] as V3 },
+  r: { plant: [-0.26, 0, hipPt[2] + 0.36] as V3, toe: [-0.3, 0, 1] as V3 },
 }
 
 const timing = rep({ first: 'eccentric', eccentric: 2.0, bottomPause: 0.35, concentric: 1.1, topPause: 0.6 })

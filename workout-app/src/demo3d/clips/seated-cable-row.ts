@@ -11,8 +11,13 @@
  * Squeeze, then a controlled return with a slight forward reach — the hinge is
  * at the hips, the spine never rounds.
  *
- * The handle path is a straight line along the cable at constant height; the
+ * The handle path is a straight line at constant height (upper abdomen, ~28 cm
+ * above the seat; the cable rises a few degrees from the low pulley); the
  * pelvis rolls over the sit bones (root height solved so they stay on the seat).
+ * At the stretch the elbows are ~7° short of locked; at the finish the handle
+ * is ~3 cm off the upper abdomen (the fists touch it), the elbows sit behind
+ * the back line (~107° flexion, ~19° abduction) and the forearms hug the sides
+ * of the trunk with ~0.5 cm of clearance (wrists curled ~15° around the grips).
  */
 import { SeatedCableRow } from '../props'
 import { type GripArmSpec, type PoseSpec } from '../rig/pose'
@@ -53,10 +58,10 @@ const LEGS = {
   r: { plant: row.footPlant(-0.12, 0.0), normal: N_PLATE, toe: UP_PLATE },
 }
 
-// handle path: straight, along the cable, at constant height
-const Y_HANDLE = row.pulley[1] + 0.04
-const Z_START = HIP_Z + 0.72
-const Z_END = HIP_Z + 0.18
+// handle path: straight, at constant height — the upper abdomen (≈ 28 cm above the seat)
+const Y_HANDLE = row.pulley[1] + 0.08
+const Z_START = HIP_Z + 0.75 // arms long: elbows ~7° short of locked
+const Z_END = HIP_Z + 0.12 // handle centre ~3 cm off the abdomen: the fists touch it
 
 function body(p: number): PoseSpec {
   const trunk = smoothstep(clamp01(p / 0.6)) // the hinge finishes early in the pull …
@@ -76,9 +81,10 @@ function grip(a: { p: V3; axis?: V3 }, p: number): GripArmSpec {
   return {
     grip: a.p,
     thumb: a.axis!,
-    pole: [mix(0.35, 0.7, p), -0.6, -1],
+    // elbows a little out at the finish so the forearms pass around the trunk, not through it
+    pole: [mix(0.35, 0.8, p), -0.6, -1],
     poleSpace: 'body',
-    wristFlex: mix(4, -4, p),
+    wristFlex: mix(2, 15, p),
   }
 }
 

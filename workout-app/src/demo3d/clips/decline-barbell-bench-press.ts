@@ -25,8 +25,9 @@ const BAR_AXIS: V3 = [1, 0, 0]
 const { BASE, solved: baseSolved, N } = settleSupine(bench, { tilt: 6, hipAlong: -0.13 })
 const SHOULDER_MID = scale(add(baseSolved.joints.lShoulder, baseSolved.joints.rShoulder), 0.5)
 
-// ── 2. bar positions: touch at the bottom of the pecs (lower sternum)
-const TOUCH = torsoSurface(baseSolved, 0.34, 1)
+// ── 2. bar positions: touch at the bottom of the pecs (lower sternum) — a little
+//    LOWER on the chest than the flat bench (nipple line ≈ r 0.36, flat touch ≈ 0.325)
+const TOUCH = torsoSurface(baseSolved, 0.32, 1)
 const BOTTOM: V3 = addScaled(TOUCH, N, Barbell.SHAFT_RADIUS + 0.004)
 
 function armSpec(side: Side, barC: V3, hw: number) {
@@ -36,17 +37,19 @@ function armSpec(side: Side, barC: V3, hw: number) {
     grip,
     thumb: thumbOnBar(BAR_AXIS, side, 'in'),
     wristFlex: -14,
-    // elbows under the bar (forearms vertical in the side view), ~60° from the torso
-    poleTarget: add(grip, [sx * 0.03, -0.55, 0.035]) as V3,
+    // elbows tucked ~60–65° from the torso. With the torso tilted head-down, a pole
+    // straight below the bar would swing the elbows toward the head (~78°, flared);
+    // aiming it toward the feet keeps the tuck with the forearms within ~10° of vertical.
+    poleTarget: add(grip, [sx * 0.03, -0.55, 0.12]) as V3,
   }
 }
-// forearms vertical at the bottom, capped at the flat-bench width (~88 cm between the hands)
-const GRIP_HW = Math.min(0.44, solveForearmVerticalGrip(BASE, BOTTOM, armSpec))
+// forearms near-vertical at the bottom, capped at ~84 cm between the hands (spec: 75–85 cm, ≈1.5× shoulders)
+const GRIP_HW = Math.min(0.42, solveForearmVerticalGrip(BASE, BOTTOM, armSpec))
 const bar = new Barbell({ plates: [20, 10], gripHalfWidth: GRIP_HW })
 
 // ── 3. lockout: arms vertical to the floor, bar over the shoulders, elbows ~10° short of locked.
-// The bar stays a touch (≈3 cm) toward the feet of dead-centre so the path is near-vertical.
-const TOP_Z = SHOULDER_MID[2] + 0.03
+// The bar stays a touch (≈4.5 cm) toward the feet of dead-centre so the path is near-vertical.
+const TOP_Z = SHOULDER_MID[2] + 0.045
 const TOP: V3 = [
   0,
   solve1d((y) => solvePose({ ...BASE, arms: { l: armSpec('l', [0, y, TOP_Z], GRIP_HW), r: armSpec('r', [0, y, TOP_Z], GRIP_HW) } }).angles.lElbow - 10, 0.9, 1.3),

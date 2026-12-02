@@ -45,6 +45,7 @@ it('probe', () => {
           `${side}: elb=${n(side === 'l' ? s.angles.lElbow : s.angles.rElbow)} uaFromTorsoDown=${n(elevFromDown)} uaLoc=${f(ual)} sagFlex=${n(flex)} lat=${n(abd)} foreVsWorldY=${n(ang(fa, [0, 1, 0]))} twist=${n(side === 'l' ? s.angles.lForearmTwist : s.angles.rForearmTwist)} wdev=${n(side === 'l' ? s.angles.lWristDev : s.angles.rWristDev)} grip=${f(gr)} sh=${f(sh)} el=${f(el)}`,
         )
       }
+      out.push(`lKnee=${f(J.lKnee)} lAnkle=${f(J.lAnkle)} lHip=${f(J.lHip)} shinVsY=${n(ang(sub(J.lKnee, J.lAnkle), [0, 1, 0]))} thighTorso=${n(ang(sub(J.lKnee, J.lHip), [-ty[0], -ty[1], -ty[2]] as V))}`)
       out.push(`knees=${n(s.angles.lKnee)},${n(s.angles.rKnee)} pelvis=${f(J.pelvis)} head=${f(J.headPivot)} thoraxY=${f(ty)} thoraxZ=${f(tz)}`)
       try {
         out.push(`chest=${f(landmark(s, 'chest') as V)} sternum=${f(landmark(s, 'sternum') as V)} headBack=${f(landmark(s, 'headBack') as V)}`)
