@@ -150,7 +150,7 @@ export function ExerciseBlock({ se, ex, sets, prefs, supersetIndex }: ExerciseBl
 
       <Hint suggestion={suggestion} recentLoad={lastSets ? workingLoad(lastSets) : null} se={se} logType={logType} />
 
-      <div className={cn(GRID, 'mt-2 px-4 pb-1 text-caption text-ink-3')} aria-hidden>
+      <div className={cn(GRID, 'mt-2 px-4 pb-1 text-caption text-ink-3 *:min-w-0 *:truncate')} aria-hidden>
         <span className="text-center">{t.colSet}</span>
         <span className="text-center">{t.colPrevious}</span>
         <span className="text-center">

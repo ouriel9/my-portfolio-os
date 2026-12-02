@@ -44,12 +44,16 @@ export function SlotSheet({ programId, workout, slotId, open, onOpenChange, look
   const c = useStrings(common)
   const { text } = useL()
   const index = workout.exercises.findIndex((e) => e.id === slotId)
-  const slot = index >= 0 ? workout.exercises[index] : null
+  const live = index >= 0 ? workout.exercises[index] : null
+  // Keep showing the last slot while the sheet animates out after a removal.
+  const lastSlot = useRef(live)
+  if (live) lastSlot.current = live
+  const slot = live ?? (lastSlot.current?.id === slotId ? lastSlot.current : null)
   const ex = slot ? lookup(slot.exerciseId) : null
 
   return (
     <Sheet
-      open={open && !!slot}
+      open={open && !!live}
       onOpenChange={onOpenChange}
       title={ex ? text(ex.name) : ''}
       description={ex ? `${c.equipment[ex.equipment]} · ${c.groups[ex.group]}` : undefined}
@@ -105,8 +109,10 @@ function SlotForm({
   const save = (patch: Partial<Omit<ProgramExercise, 'id'>>) => {
     const next = clampSlot({ ...draft, ...patch })
     setDraft(next)
-    const { id: _id, ...rest } = next
-    void updateProgram(programId, (p) => updateWorkout(p, workout.id, (w) => updateSlot(w, slot.id, rest)))
+    // Write only the numeric fields (notes have their own debounced writer).
+    const { sets, repMin, repMax, restSec, targetKg } = next
+    const write = { sets, repMin, repMax, restSec, ...('targetKg' in patch ? { targetKg } : {}) }
+    void updateProgram(programId, (p) => updateWorkout(p, workout.id, (w) => updateSlot(w, slot.id, write)))
   }
 
   /* ── target weight (display units in the pad, kg in storage) ── */

@@ -36,7 +36,7 @@ export function usePlateCalc(initial: string, onChange?: (value: string) => void
 export type PlateCalcState = ReturnType<typeof usePlateCalc>
 
 /** Target weight field (tap to edit on the pad). */
-export function TargetField({ state }: { state: PlateCalcState }) {
+export function TargetField({ state, inSheet }: { state: PlateCalcState; inSheet?: boolean }) {
   const t = useStrings(toolStrings)
   const unit = useUnitLabel()
   return (
@@ -48,6 +48,8 @@ export function TargetField({ state }: { state: PlateCalcState }) {
         unit={state.value ? unit : undefined}
         active={state.editing}
         onClick={() => state.setEditing(true)}
+        // On a sheet (raised) the surface fill disappears in light mode: recess the field instead.
+        className={inSheet ? '[&>button]:bg-sunk' : undefined}
       />
     </div>
   )

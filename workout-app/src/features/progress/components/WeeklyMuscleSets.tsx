@@ -15,11 +15,12 @@ import { IconButton } from '@/ui/IconButton'
 import { BackIcon, ForwardIcon } from '@/ui/icons'
 import { Num } from '@/ui/Num'
 import { Section } from '@/ui/Section'
-import type { TrainingIndex } from '../data'
+import { Skeleton, SkeletonGroup } from '@/ui/Skeleton'
+import { useSetsBetween } from '../data'
 import { groupByBand, muscleRows, shiftWeek, weekStartFor, type BandGroup } from '../lib/weeks'
 import { progressStrings } from '../strings'
 
-export function WeeklyMuscleSets({ index }: { index: TrainingIndex }) {
+export function WeeklyMuscleSets() {
   const s = useStrings(progressStrings)
   const c = useStrings(common)
   const locale = useLocale()
@@ -30,15 +31,15 @@ export function WeeklyMuscleSets({ index }: { index: TrainingIndex }) {
   const start = shiftWeek(startOfWeek(Date.now(), ws), offset)
   const end = shiftWeek(start, 1)
 
+  const weekSets = useSetsBetween(start, end)
   const { rows, sessions, hardSets } = useMemo(() => {
-    const sets = index.sets.filter((x) => x.completedAt >= start && x.completedAt < end)
-    const per = setsPerMuscle(sets, lookup)
+    const sets = weekSets ?? []
     return {
-      rows: muscleRows(per),
-      sessions: index.sessions.filter((x) => x.startedAt >= start && x.startedAt < end).length,
+      rows: muscleRows(setsPerMuscle(sets, lookup)),
+      sessions: new Set(sets.map((x) => x.sessionId)).size,
       hardSets: sets.filter(isHardSet).length,
     }
-  }, [index, start, end, lookup])
+  }, [weekSets, lookup])
 
   const groups = groupByBand(rows)
   const max = Math.max(25, Math.ceil(Math.max(0, ...rows.map((r) => r.sets)) / 5) * 5)
@@ -66,7 +67,13 @@ export function WeeklyMuscleSets({ index }: { index: TrainingIndex }) {
         </div>
       }
     >
-      {!rows.length ? (
+      {!weekSets ? (
+        <SkeletonGroup className="flex flex-col gap-3 py-2">
+          {Array.from({ length: 6 }, (_, i) => (
+            <Skeleton key={i} className="h-3 w-full" />
+          ))}
+        </SkeletonGroup>
+      ) : !rows.length ? (
         <p className="py-6 text-body text-ink-2">{s.noSetsWeek}</p>
       ) : (
         <div className="flex flex-col">

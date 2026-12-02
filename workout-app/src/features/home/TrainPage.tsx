@@ -89,7 +89,7 @@ function NextHero({ snap, program }: { snap: TrainSnapshot; program: Program }) 
           description={t.noWorkoutsBody}
           action={{ label: t.editProgram, onClick: () => navigate(routes.program(program.id)) }}
         />
-        <ProgramSection snap={snap} program={program} />
+        <ProgramSection program={program} />
       </>
     )
   }
@@ -172,18 +172,18 @@ function NextHero({ snap, program }: { snap: TrainSnapshot; program: Program }) 
               {t.start(workout.name)}
             </Button>
           </StickyAction>
-          {program.workouts.length > 1 && (
-            <div className="px-4">
-              <Button variant="ghost" block icon={<SwapIcon />} onClick={() => setPickOpen(true)}>
-                {t.pickAnother}
-              </Button>
-            </div>
-          )}
         </>
+      )}
+      {program.workouts.length > 1 && (
+        <div className="px-4">
+          <Button variant="ghost" block icon={<SwapIcon />} onClick={() => setPickOpen(true)}>
+            {t.pickAnother}
+          </Button>
+        </div>
       )}
 
       <WeekSection snap={snap} program={program} />
-      <ProgramSection snap={snap} program={program} />
+      <ProgramSection program={program} />
 
       <PickWorkoutSheet
         open={pickOpen}
@@ -267,7 +267,7 @@ function ActiveHero({ snap, session }: { snap: TrainSnapshot; session: Session }
       </StickyAction>
 
       <WeekSection snap={snap} program={snap.program} />
-      {snap.program && <ProgramSection snap={snap} program={snap.program} />}
+      {snap.program && <ProgramSection program={snap.program} />}
     </>
   )
 }
@@ -277,11 +277,8 @@ function ActiveHero({ snap, session }: { snap: TrainSnapshot; session: Session }
 function WeekSection({ snap, program }: { snap: TrainSnapshot; program: Program | null }) {
   const t = useStrings(homeStrings)
   const now = Date.now()
-  const week = useMemo(
-    () => buildWeek(snap.week, program, now, snap.settings.weekStartsOn),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [snap.week, program, snap.settings.weekStartsOn],
-  )
+  // Rebuilt when the data changes (the snapshot re-runs on any session change).
+  const week = useMemo(() => buildWeek(snap.week, program, Date.now(), snap.settings.weekStartsOn), [snap.week, program, snap.settings.weekStartsOn])
   const count = weekSessionCount(week)
   const streak = weekStreak(snap.starts, now, snap.settings.weekStartsOn)
   return (
@@ -303,7 +300,7 @@ function WeekSection({ snap, program }: { snap: TrainSnapshot; program: Program 
   )
 }
 
-function ProgramSection({ program }: { snap: TrainSnapshot; program: Program }) {
+function ProgramSection({ program }: { program: Program }) {
   const t = useStrings(homeStrings)
   const p = useStrings(programStrings)
   const exercises = program.workouts.reduce((n, w) => n + w.exercises.length, 0)

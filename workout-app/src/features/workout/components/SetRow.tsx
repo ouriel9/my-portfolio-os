@@ -21,7 +21,9 @@ import { workoutStrings } from '../strings'
 import { useSwipeAction } from '../useSwipeAction'
 
 /** Shared with the column header so both line up. */
-export const GRID = 'grid grid-cols-[2.5rem_minmax(0,1fr)_4.75rem_4rem_3.5rem] items-center gap-1.5'
+// Fixed columns may shrink (px minimums) so 200 % text never scrolls sideways; PREVIOUS gives way first.
+export const GRID =
+  'grid grid-cols-[minmax(32px,2.5rem)_minmax(0,1fr)_minmax(56px,4.75rem)_minmax(44px,4rem)_minmax(48px,3.5rem)] items-center gap-1.5'
 
 export interface SetRowProps {
   set: WorkoutSet
@@ -165,7 +167,7 @@ export const SetRow = memo(function SetRow({ set, ghost, previous, number, logTy
           aria-label={done ? t.markUndone(ref) : t.markDone(ref)}
           onClick={() => actions.toggle(set.id)}
           className={cn(
-            'press grid h-14 w-14 place-items-center rounded-md border-2',
+            'press grid h-14 w-full place-items-center rounded-md border-2',
             done
               ? 'border-primary bg-primary text-on-primary'
               : nextUpId === set.id

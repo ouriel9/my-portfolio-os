@@ -1,10 +1,11 @@
 /**
  * Progress tab (/progress): weekly hard sets per muscle, recent PRs, the trained-exercise
  * list (sparklines → per-exercise charts) and bodyweight. New users get one line and
- * one action.
+ * one action. The week and bodyweight render from small queries at once; the PR feed and
+ * exercise list wait for the full-history index (see data.ts).
  */
 import { useLocation } from 'wouter'
-import { useNextWorkout } from '@/app/hooks'
+import { useBodyweights, useFinishedSessions, useNextWorkout } from '@/app/hooks'
 import { routes } from '@/app/routes'
 import { startSession } from '@/core/repo'
 import { useStrings } from '@/i18n'
@@ -20,6 +21,8 @@ import { progressStrings } from './strings'
 
 export default function ProgressPage() {
   const s = useStrings(progressStrings)
+  const sessions = useFinishedSessions()
+  const bodyweights = useBodyweights()
   const index = useTrainingIndex()
   const next = useNextWorkout()
   const [, navigate] = useLocation()
@@ -31,34 +34,58 @@ export default function ProgressPage() {
     } else navigate(routes.train)
   }
 
-  return (
-    <>
-      <PageHeader title={s.title} />
-      {!index ? (
+  if (!sessions) {
+    return (
+      <>
+        <PageHeader title={s.title} />
         <SkeletonGroup className="flex flex-col gap-3 px-4">
           <Skeleton className="h-6 w-40" />
           <Skeleton className="h-4 w-56" />
           {Array.from({ length: 6 }, (_, i) => (
             <Skeleton key={i} className="h-3 w-full" />
           ))}
-          <SkeletonRow leading={false} className="-mx-4 mt-6" />
-          <SkeletonRow leading={false} className="-mx-4" />
         </SkeletonGroup>
-      ) : !index.sessions.length ? (
-        <>
-          <EmptyState title={s.emptyTitle} action={{ label: s.startFirst, onClick: () => void startFirst() }} />
-          <BodyweightSection entries={index.bodyweights} />
-        </>
+      </>
+    )
+  }
+
+  if (!sessions.length) {
+    return (
+      <>
+        <PageHeader title={s.title} />
+        <EmptyState title={s.emptyTitle} action={{ label: s.startFirst, onClick: () => void startFirst() }} />
+        {bodyweights && <BodyweightSection entries={bodyweights} />}
+      </>
+    )
+  }
+
+  return (
+    <>
+      <PageHeader title={s.title} />
+      <WeeklyMuscleSets />
+      <div className="mt-8">
+        {index ? (
+          <RecentPRs index={index} />
+        ) : (
+          <SkeletonGroup>
+            <Skeleton className="mx-4 mb-3 h-4 w-32" />
+            <SkeletonRow />
+            <SkeletonRow />
+            <SkeletonRow />
+          </SkeletonGroup>
+        )}
+      </div>
+      {index ? (
+        <TrainedExercises index={index} />
       ) : (
-        <div className="flex flex-col">
-          <WeeklyMuscleSets index={index} />
-          <div className="mt-8">
-            <RecentPRs index={index} />
-          </div>
-          <TrainedExercises index={index} />
-          <BodyweightSection entries={index.bodyweights} />
-        </div>
+        <SkeletonGroup className="mt-8">
+          <Skeleton className="mx-4 mb-3 h-6 w-28" />
+          <SkeletonRow leading={false} />
+          <SkeletonRow leading={false} />
+          <SkeletonRow leading={false} />
+        </SkeletonGroup>
       )}
+      {bodyweights && <BodyweightSection entries={bodyweights} />}
     </>
   )
 }

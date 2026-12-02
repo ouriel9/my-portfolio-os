@@ -116,7 +116,8 @@ function Summary({ session, sets }: { session: Session; sets: WorkoutSet[] }) {
           }
         }
         const allKinds = [...new Set([...prs.values()].flat())].sort((a, b) => PR_ORDER.indexOf(a) - PR_ORDER.indexOf(b))
-        return { se, ex, name: L.text(ex.name), own, best, delta, prSet, prKinds: allKinds }
+        const working = own.filter((s) => s.kind !== 'warmup').length
+        return { se, ex, name: L.text(ex.name), own, working, best, delta, prSet, prKinds: allKinds }
       })
       .filter((r): r is NonNullable<typeof r> => !!r)
   }, [session.exercises, done, history, lookup, L])
@@ -186,9 +187,7 @@ function Summary({ session, sets }: { session: Session; sets: WorkoutSet[] }) {
                 label={r.name}
                 description={
                   <span className="inline-flex flex-wrap items-center gap-x-2">
-                    <span>
-                      <Num value={r.own.filter((s) => s.kind !== 'warmup').length} /> {c.sets}
-                    </span>
+                    <span>{tpl(t.setsCount(r.working), { n: <Num value={r.working} /> })}</span>
                     <span aria-hidden>·</span>
                     {r.best && (
                       <LoadText

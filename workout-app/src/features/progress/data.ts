@@ -1,7 +1,12 @@
 /**
- * Progress/history read model. One live query loads finished sessions, their done sets,
- * bodyweights and programs; everything else (PR feed, per-exercise and per-session
- * groupings) is derived once in memory (O(n), fine for ~1,000 sessions × 25 sets).
+ * Progress/history read model.
+ *
+ * The full index (every done set → PR feed, per-exercise series) needs one read of the
+ * whole sets table: ~1.4 s for 1,000 sessions × 44 sets in Chromium, so it never blocks
+ * first paint. Screens render from small scoped queries first (sessions, one week, one
+ * page of sessions, one exercise) and fill PR counts / feeds in when the index arrives.
+ * The last index is kept in memory (stale-while-revalidate), so revisits are instant and
+ * an edit refreshes in the background. Derivation itself is O(n) (~30 ms).
  * Writes never happen here: they go through core/repo (and history/data.ts).
  */
 import { useMemo } from 'react'
@@ -22,8 +27,12 @@ export interface TrainingData {
   programs: Program[]
 }
 
+let lastData: TrainingData | undefined
+let lastIndex: { data: TrainingData; lookup: (id: string) => ExerciseDef; index: TrainingIndex } | undefined
+
+/** All finished sessions + their done sets (heavy; see the header). Last result is reused while refreshing. */
 export function useTrainingData(): TrainingData | undefined {
-  return useLiveQuery(async () => {
+  const live = useLiveQuery(async () => {
     const [sessions, sets, bodyweights, programs] = await Promise.all([
       db.sessions.orderBy('startedAt').reverse().toArray(),
       db.sets.where('completedAt').above(0).toArray(),
@@ -34,6 +43,8 @@ export function useTrainingData(): TrainingData | undefined {
     const ids = new Set(finished.map((s) => s.id))
     return { sessions: finished, sets: sets.filter((s) => s.done && ids.has(s.sessionId)), bodyweights, programs }
   }, [])
+  if (live) lastData = live
+  return live ?? lastData
 }
 
 export interface TrainingIndex extends TrainingData {
@@ -92,7 +103,45 @@ export function buildIndex(data: TrainingData, lookup: (id: string) => ExerciseD
 export function useTrainingIndex(): TrainingIndex | undefined {
   const data = useTrainingData()
   const lookup = useExerciseLookup()
-  return useMemo(() => (data ? buildIndex(data, lookup) : undefined), [data, lookup])
+  return useMemo(() => {
+    if (!data) return undefined
+    if (lastIndex && lastIndex.data === data && lastIndex.lookup === lookup) return lastIndex.index
+    const index = buildIndex(data, lookup)
+    lastIndex = { data, lookup, index }
+    return index
+  }, [data, lookup])
+}
+
+/** Done sets completed in [start, end) — one week of the weekly-volume view. */
+export function useSetsBetween(start: number, end: number): WorkoutSet[] | undefined {
+  return useLiveQuery(
+    async () => (await db.sets.where('completedAt').between(start, end, true, false).toArray()).filter((x) => x.done),
+    [start, end],
+  )
+}
+
+/** Done sets of the given sessions (one rendered page of the history list). */
+export function useSetsOfSessions(ids: string[]): Map<string, WorkoutSet[]> | undefined {
+  const key = ids.join(',')
+  return useLiveQuery(async () => {
+    const list = key ? await db.sets.where('sessionId').anyOf(key.split(',')).toArray() : []
+    const map = new Map<string, WorkoutSet[]>()
+    for (const x of list) if (x.done) push(map, x.sessionId, x)
+    return map
+  }, [key])
+}
+
+/** Cheap per-exercise traits lookup (no index needed). */
+export function useTraitsFor(): (exerciseId: string) => LoadTraits {
+  const lookup = useExerciseLookup()
+  return useMemo(() => {
+    const cache = new Map<string, LoadTraits>()
+    return (id: string) => {
+      let t = cache.get(id)
+      if (!t) cache.set(id, (t = traitsOf(lookup(id))))
+      return t
+    }
+  }, [lookup])
 }
 
 function push<K, V>(map: Map<K, V[]>, k: K, v: V) {

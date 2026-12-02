@@ -55,7 +55,7 @@ function SheetBody({
       title={title}
       footer={state.editing ? <PlatePad state={state} /> : undefined}
     >
-      <TargetField state={state} />
+      <TargetField state={state} inSheet />
       <PlateCalcBody state={state} />
     </Sheet>
   )

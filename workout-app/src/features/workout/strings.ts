@@ -144,6 +144,7 @@ export const workoutStrings = defineStrings({
 
     // Summary
     summaryDone: 'Done',
+    setsCount: (n: number) => (n === 1 ? 'One set' : '{n} sets'),
     summaryCompleted: 'Completed',
     summaryExercises: 'Exercises',
     summaryPrs: 'Personal records',
@@ -308,6 +309,7 @@ export const workoutStrings = defineStrings({
     stopwatchStop: 'עצירת סטופר',
 
     summaryDone: 'סיום',
+    setsCount: (n: number) => (n === 1 ? 'סט אחד' : '{n} סטים'),
     summaryCompleted: 'הושלם',
     summaryExercises: 'תרגילים',
     summaryPrs: 'שיאים אישיים',

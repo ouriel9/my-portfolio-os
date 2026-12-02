@@ -134,6 +134,5 @@ export function useLastLoads(exerciseIds: readonly string[]): Record<string, Las
       }),
     )
     return out
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key])
+  }, [key]) // `key` encodes exerciseIds
 }

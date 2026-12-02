@@ -48,6 +48,7 @@ import { ExerciseBlock } from './components/ExerciseBlock'
 import { FinishSheet } from './components/FinishSheet'
 import { LoadText } from './components/LoadText'
 import { PadDock } from './components/PadDock'
+import { GRID } from './components/SetRow'
 import { PRBanner, type PRNotice } from './components/PRBanner'
 import { ExerciseMenuSheet, RestSheet, SetSheet, SetupSheet, TechniqueSheet, type MenuAction } from './components/Sheets'
 import { WorkoutContext, type ExInfo, type PadField, type PadTarget, type WorkoutActions, type WorkoutCtx } from './context'
@@ -727,7 +728,7 @@ function BlocksSkeleton() {
           <Skeleton className="h-4 w-36" />
           <div className="mt-3 flex flex-col gap-1">
             {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="grid grid-cols-[2.5rem_minmax(0,1fr)_4.75rem_4rem_3.5rem] gap-1.5">
+              <div key={i} className={GRID}>
                 <Skeleton className="h-14" />
                 <Skeleton className="h-14 opacity-50" />
                 <Skeleton className="h-14" />

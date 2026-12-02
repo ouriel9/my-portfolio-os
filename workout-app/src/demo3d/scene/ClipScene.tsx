@@ -141,13 +141,15 @@ export function ClipScene({
     // fade equipment between the camera and the figure
     let fading = false
     if (fadeOccluders) {
-      const chest = e.solved.joints.thorax
-      const pelvis = e.solved.joints.pelvis
+      const J = e.solved.joints
+      // fade when equipment hides the trunk, the head or either shoulder
+      const aims = [J.thorax, J.pelvis, J.headPivot, J.lShoulder, J.rShoulder]
       for (const p of occluders) {
         let blocked = false
         p.object.updateWorldMatrix(true, true)
         p.box.setFromObject(p.object)
-        for (const aim of [chest, pelvis]) {
+        for (const aim of aims) {
+          if (blocked) break
           tmp.set(aim[0], aim[1], aim[2])
           ray.origin.copy(camera.position)
           ray.direction.copy(tmp).sub(camera.position)
