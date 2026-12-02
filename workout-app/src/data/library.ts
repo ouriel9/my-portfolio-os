@@ -58,10 +58,23 @@ export function unknownExercise(id: string): ExerciseDef {
   }
 }
 
-/** All exercises (built-in + custom), live. */
+/**
+ * All exercises (built-in + custom, INCLUDING archived custom ones), live.
+ * Use it for lookups (history, records, programs). Pickers and the library
+ * list use `useSelectableExercises`.
+ */
 export function useAllExercises(): ExerciseDef[] {
   const custom = useLiveQuery(() => db.customExercises.toArray(), [], [])
   return useMemo(() => [...LIBRARY, ...(custom ?? [])], [custom])
+}
+
+/** Exercises the user can pick or browse: everything except archived custom exercises. */
+export const selectableExercises = (all: ExerciseDef[]) => all.filter((e) => !e.archived)
+
+/** Live list for pickers and the library: archived custom exercises are left out. */
+export function useSelectableExercises(): ExerciseDef[] {
+  const all = useAllExercises()
+  return useMemo(() => selectableExercises(all), [all])
 }
 
 /** Lookup that also resolves custom exercises; never returns undefined. */

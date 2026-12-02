@@ -403,8 +403,33 @@ export async function saveCustomExercise(ex: ExerciseDef, d: FormaDB = db) {
   await d.customExercises.put({ ...ex, custom: true })
 }
 
+/**
+ * Hard delete. Only safe when no set references the exercise; prefer
+ * `archiveCustomExercise` once it has history (names in old sessions must
+ * keep resolving).
+ */
 export async function deleteCustomExercise(id: string, d: FormaDB = db) {
   await d.customExercises.delete(id)
+}
+
+/** True when any set (logged or planned) or program slot uses the exercise. */
+export async function isExerciseInUse(id: string, d: FormaDB = db): Promise<boolean> {
+  if ((await d.sets.where('exerciseId').equals(id).count()) > 0) return true
+  const programs = await d.programs.toArray()
+  return programs.some((p) => p.workouts.some((w) => w.exercises.some((e) => e.exerciseId === id)))
+}
+
+/**
+ * Hide a custom exercise from pickers and the library (`useSelectableExercises`)
+ * while keeping it for lookups, so history, records and programs still show
+ * its name. Undo with `restoreCustomExercise`.
+ */
+export async function archiveCustomExercise(id: string, d: FormaDB = db) {
+  await d.customExercises.update(id, { archived: true })
+}
+
+export async function restoreCustomExercise(id: string, d: FormaDB = db) {
+  await d.customExercises.update(id, { archived: false })
 }
 
 /* ───────────────────────── Exercise prefs ───────────────────────── */

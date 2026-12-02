@@ -106,6 +106,11 @@ export interface ExerciseDef {
   content?: ExerciseContent
   /** True for user-created exercises (stored in the DB, not the bundled library). */
   custom?: boolean
+  /**
+   * Custom exercises only: hidden from pickers and the library but kept so
+   * logged history still resolves its name. Set via repo.archiveCustomExercise.
+   */
+  archived?: boolean
   /** Alternatives the user can swap to in one tap. */
   alternatives?: ID[]
   /**
