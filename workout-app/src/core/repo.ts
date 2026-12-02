@@ -1,0 +1,516 @@
+/**
+ * Data-access layer. Every write to IndexedDB goes through these functions so
+ * invariants live in one place (set indices are contiguous, one active session,
+ * kg canonical storage, `updatedAt` bumps…). UI reads via `useLiveQuery`.
+ */
+import { db, type FormaDB } from './db'
+import { uid } from './id'
+import { dayKey } from './dates'
+import { DEFAULT_PLATES_KG } from './lifting'
+import type {
+  BodyweightEntry,
+  ExerciseDef,
+  ExercisePrefs,
+  Program,
+  ProgramWorkout,
+  Session,
+  SessionExercise,
+  Settings,
+  SetKind,
+  WorkoutSet,
+} from './types'
+
+/* ───────────────────────── Settings ───────────────────────── */
+
+export const DEFAULT_SETTINGS: Settings = {
+  id: 'app',
+  locale: 'he',
+  units: 'kg',
+  theme: 'system',
+  activeProgramId: null,
+  defaultRestSec: 120,
+  autoStartRest: true,
+  restSound: true,
+  restVibration: true,
+  keepScreenOn: true,
+  barKg: 20,
+  platesKg: DEFAULT_PLATES_KG,
+  weekStartsOn: 0,
+  onboarded: false,
+  showRpe: false,
+}
+
+export async function getSettings(d: FormaDB = db): Promise<Settings> {
+  const s = await d.settings.get('app')
+  return { ...DEFAULT_SETTINGS, ...s }
+}
+
+export async function updateSettings(patch: Partial<Omit<Settings, 'id'>>, d: FormaDB = db) {
+  const current = await getSettings(d)
+  await d.settings.put({ ...current, ...patch, id: 'app' })
+}
+
+/* ───────────────────────── Programs ───────────────────────── */
+
+export async function saveProgram(p: Program, d: FormaDB = db) {
+  await d.programs.put({ ...p, updatedAt: Date.now() })
+}
+
+export async function createProgram(name: string, workouts: ProgramWorkout[] = [], d: FormaDB = db): Promise<Program> {
+  const now = Date.now()
+  const p: Program = { id: uid(), name, workouts, createdAt: now, updatedAt: now }
+  await d.programs.put(p)
+  return p
+}
+
+export async function duplicateProgram(id: string, nameSuffix: string, d: FormaDB = db): Promise<Program | null> {
+  const p = await d.programs.get(id)
+  if (!p) return null
+  const copy: Program = structuredClone(p)
+  copy.id = uid()
+  copy.name = `${p.name} ${nameSuffix}`.trim()
+  copy.createdAt = copy.updatedAt = Date.now()
+  copy.workouts = copy.workouts.map((w) => ({
+    ...w,
+    id: uid(),
+    exercises: w.exercises.map((e) => ({ ...e, id: uid() })),
+  }))
+  await d.programs.put(copy)
+  return copy
+}
+
+export async function deleteProgram(id: string, d: FormaDB = db) {
+  await d.transaction('rw', d.programs, d.settings, async () => {
+    await d.programs.delete(id)
+    const s = await getSettings(d)
+    if (s.activeProgramId === id) {
+      const other = await d.programs.orderBy('updatedAt').reverse().first()
+      await updateSettings({ activeProgramId: other?.id ?? null }, d)
+    }
+  })
+}
+
+/* ───────────────────────── Sessions ───────────────────────── */
+
+export async function getActiveSession(d: FormaDB = db): Promise<Session | undefined> {
+  return d.sessions.orderBy('startedAt').reverse().filter((s) => s.endedAt == null).first()
+}
+
+/**
+ * Start a session from a program workout. Creates the session-exercise list
+ * and one empty (not done) set row per planned set. Inputs stay empty — the UI
+ * shows last time's numbers / the progression suggestion as placeholders.
+ */
+export async function startSession(
+  args: { program?: Program | null; workout?: ProgramWorkout | null; title?: string },
+  d: FormaDB = db,
+): Promise<Session> {
+  const existing = await getActiveSession(d)
+  if (existing) return existing
+  const now = Date.now()
+  const exercises: SessionExercise[] = (args.workout?.exercises ?? []).map((slot) => ({
+    id: uid(),
+    exerciseId: slot.exerciseId,
+    slotId: slot.id,
+    repMin: slot.repMin,
+    repMax: slot.repMax,
+    restSec: slot.restSec,
+    notes: slot.notes,
+    supersetGroup: slot.supersetGroup ?? null,
+  }))
+  const session: Session = {
+    id: uid(),
+    programId: args.program?.id ?? null,
+    workoutId: args.workout?.id ?? null,
+    title: args.workout?.name ?? args.title ?? '',
+    focus: args.workout?.focus,
+    startedAt: now,
+    endedAt: null,
+    exercises,
+  }
+  const sets: WorkoutSet[] = []
+  for (const [i, se] of exercises.entries()) {
+    const slot = args.workout!.exercises[i]
+    for (let k = 0; k < slot.sets; k++) sets.push(blankSet(session.id, se, k, now))
+  }
+  await d.transaction('rw', d.sessions, d.sets, async () => {
+    await d.sessions.put(session)
+    await d.sets.bulkPut(sets)
+  })
+  return session
+}
+
+function blankSet(sessionId: string, se: SessionExercise, index: number, now = Date.now(), kind: SetKind = 'normal'): WorkoutSet {
+  return {
+    id: uid(),
+    sessionId,
+    sessionExerciseId: se.id,
+    exerciseId: se.exerciseId,
+    index,
+    kind,
+    weightKg: null,
+    reps: null,
+    rpe: null,
+    done: false,
+    completedAt: 0,
+    createdAt: now,
+  }
+}
+
+export async function getSessionSets(sessionId: string, d: FormaDB = db): Promise<WorkoutSet[]> {
+  const sets = await d.sets.where('sessionId').equals(sessionId).toArray()
+  return sets.sort((a, b) => a.index - b.index)
+}
+
+export async function updateSession(id: string, patch: Partial<Omit<Session, 'id'>>, d: FormaDB = db) {
+  await d.sessions.update(id, patch)
+}
+
+/** Append a set to a session exercise, copying the previous set's numbers. */
+export async function addSet(sessionId: string, sessionExerciseId: string, kind: SetKind = 'normal', d: FormaDB = db) {
+  return d.transaction('rw', d.sessions, d.sets, async () => {
+    const session = await d.sessions.get(sessionId)
+    const se = session?.exercises.find((e) => e.id === sessionExerciseId)
+    if (!session || !se) return null
+    const siblings = (await d.sets.where('sessionExerciseId').equals(sessionExerciseId).toArray()).sort(
+      (a, b) => a.index - b.index,
+    )
+    const last = siblings[siblings.length - 1]
+    const s = blankSet(sessionId, se, siblings.length, Date.now(), kind)
+    if (last) {
+      s.weightKg = last.weightKg
+      s.reps = last.reps
+    }
+    await d.sets.put(s)
+    return s
+  })
+}
+
+export async function updateSet(id: string, patch: Partial<Omit<WorkoutSet, 'id' | 'sessionId'>>, d: FormaDB = db) {
+  await d.sets.update(id, patch)
+}
+
+/**
+ * Tick / untick a set. When ticking with empty inputs, `fallback` (the
+ * placeholder the user saw) is committed — one tap logs "same as shown".
+ */
+export async function toggleSetDone(
+  id: string,
+  fallback?: { weightKg: number | null; reps: number | null },
+  d: FormaDB = db,
+): Promise<WorkoutSet | undefined> {
+  return d.transaction('rw', d.sets, async () => {
+    const s = await d.sets.get(id)
+    if (!s) return undefined
+    if (s.done) {
+      await d.sets.update(id, { done: false, completedAt: 0 })
+      return { ...s, done: false, completedAt: 0 }
+    }
+    const patch: Partial<WorkoutSet> = {
+      done: true,
+      completedAt: Date.now(),
+      weightKg: s.weightKg ?? fallback?.weightKg ?? null,
+      reps: s.reps ?? fallback?.reps ?? null,
+    }
+    await d.sets.update(id, patch)
+    return { ...s, ...patch }
+  })
+}
+
+export async function removeSet(id: string, d: FormaDB = db) {
+  await d.transaction('rw', d.sets, async () => {
+    const s = await d.sets.get(id)
+    if (!s) return
+    await d.sets.delete(id)
+    await reindex(s.sessionExerciseId, d)
+  })
+}
+
+async function reindex(sessionExerciseId: string, d: FormaDB) {
+  const rest = (await d.sets.where('sessionExerciseId').equals(sessionExerciseId).toArray()).sort(
+    (a, b) => a.index - b.index,
+  )
+  await Promise.all(rest.map((r, i) => (r.index !== i ? d.sets.update(r.id, { index: i }) : null)))
+}
+
+export async function addExerciseToSession(
+  sessionId: string,
+  ex: ExerciseDef,
+  opts: { sets?: number; afterId?: string } = {},
+  d: FormaDB = db,
+) {
+  return d.transaction('rw', d.sessions, d.sets, async () => {
+    const session = await d.sessions.get(sessionId)
+    if (!session) return null
+    const se: SessionExercise = {
+      id: uid(),
+      exerciseId: ex.id,
+      slotId: null,
+      repMin: ex.repRange[0],
+      repMax: ex.repRange[1],
+      restSec: ex.restSec,
+    }
+    const list = [...session.exercises]
+    const at = opts.afterId ? list.findIndex((e) => e.id === opts.afterId) + 1 : list.length
+    list.splice(at <= 0 ? list.length : at, 0, se)
+    await d.sessions.update(sessionId, { exercises: list })
+    const n = opts.sets ?? 3
+    await d.sets.bulkPut(Array.from({ length: n }, (_, k) => blankSet(sessionId, se, k)))
+    return se
+  })
+}
+
+/** Swap the exercise of a session slot (e.g. machine taken). Logged sets keep their numbers. */
+export async function replaceSessionExercise(sessionId: string, sessionExerciseId: string, ex: ExerciseDef, d: FormaDB = db) {
+  await d.transaction('rw', d.sessions, d.sets, async () => {
+    const session = await d.sessions.get(sessionId)
+    if (!session) return
+    const exercises = session.exercises.map((e) =>
+      e.id === sessionExerciseId ? { ...e, exerciseId: ex.id, slotId: null } : e,
+    )
+    await d.sessions.update(sessionId, { exercises })
+    const sets = await d.sets.where('sessionExerciseId').equals(sessionExerciseId).toArray()
+    await Promise.all(sets.map((s) => d.sets.update(s.id, { exerciseId: ex.id })))
+  })
+}
+
+export async function removeSessionExercise(sessionId: string, sessionExerciseId: string, d: FormaDB = db) {
+  await d.transaction('rw', d.sessions, d.sets, async () => {
+    const session = await d.sessions.get(sessionId)
+    if (!session) return
+    await d.sessions.update(sessionId, { exercises: session.exercises.filter((e) => e.id !== sessionExerciseId) })
+    await d.sets.where('sessionExerciseId').equals(sessionExerciseId).delete()
+  })
+}
+
+export async function reorderSessionExercises(sessionId: string, orderedIds: string[], d: FormaDB = db) {
+  const session = await d.sessions.get(sessionId)
+  if (!session) return
+  const byId = new Map(session.exercises.map((e) => [e.id, e]))
+  const exercises = orderedIds.map((id) => byId.get(id)).filter(Boolean) as SessionExercise[]
+  await d.sessions.update(sessionId, { exercises })
+}
+
+/**
+ * Finish: drop sets that were never ticked, stamp endedAt, and remove
+ * exercises that ended with no logged sets. Returns null (and deletes the
+ * session) when nothing at all was logged.
+ */
+export async function finishSession(sessionId: string, d: FormaDB = db): Promise<Session | null> {
+  return d.transaction('rw', d.sessions, d.sets, async () => {
+    const session = await d.sessions.get(sessionId)
+    if (!session) return null
+    const sets = await d.sets.where('sessionId').equals(sessionId).toArray()
+    const undone = sets.filter((s) => !s.done)
+    await d.sets.bulkDelete(undone.map((s) => s.id))
+    const kept = sets.filter((s) => s.done)
+    if (!kept.length) {
+      await d.sessions.delete(sessionId)
+      return null
+    }
+    const withSets = new Set(kept.map((s) => s.sessionExerciseId))
+    const exercises = session.exercises.filter((e) => withSets.has(e.id))
+    for (const e of exercises) await reindex(e.id, d)
+    const endedAt = Date.now()
+    await d.sessions.update(sessionId, { endedAt, exercises })
+    return { ...session, endedAt, exercises }
+  })
+}
+
+export async function discardSession(sessionId: string, d: FormaDB = db) {
+  await d.transaction('rw', d.sessions, d.sets, async () => {
+    await d.sets.where('sessionId').equals(sessionId).delete()
+    await d.sessions.delete(sessionId)
+  })
+}
+
+/** Delete a finished session from history (with its sets). */
+export const deleteSession = discardSession
+
+/* ───────────────────────── History queries ───────────────────────── */
+
+/** All DONE sets of an exercise, oldest → newest. */
+export async function getExerciseSets(exerciseId: string, d: FormaDB = db): Promise<WorkoutSet[]> {
+  return d.sets
+    .where('[exerciseId+completedAt]')
+    .between([exerciseId, 1], [exerciseId, Infinity])
+    .toArray()
+}
+
+/**
+ * The most recent finished-session sets of an exercise, excluding
+ * `excludeSessionId` — powers the "previous" column. Returns newest-first
+ * groups, up to `limit` sessions.
+ */
+export async function getRecentSessionsForExercise(
+  exerciseId: string,
+  excludeSessionId: string | null,
+  limit = 3,
+  d: FormaDB = db,
+): Promise<Array<{ sessionId: string; completedAt: number; sets: WorkoutSet[] }>> {
+  const groups: Array<{ sessionId: string; completedAt: number; sets: WorkoutSet[] }> = []
+  const seen = new Map<string, WorkoutSet[]>()
+  await d.sets
+    .where('[exerciseId+completedAt]')
+    .between([exerciseId, 1], [exerciseId, Infinity])
+    .reverse()
+    .until(() => seen.size > limit)
+    .each((s) => {
+      if (s.sessionId === excludeSessionId) return
+      const arr = seen.get(s.sessionId)
+      if (arr) arr.push(s)
+      else seen.set(s.sessionId, [s])
+    })
+  for (const [sessionId, sets] of seen) {
+    if (groups.length >= limit) break
+    sets.sort((a, b) => a.index - b.index)
+    groups.push({ sessionId, completedAt: Math.max(...sets.map((s) => s.completedAt)), sets })
+  }
+  return groups
+}
+
+export async function getFinishedSessions(d: FormaDB = db): Promise<Session[]> {
+  const all = await d.sessions.orderBy('startedAt').reverse().toArray()
+  return all.filter((s) => s.endedAt != null)
+}
+
+/* ───────────────────────── Bodyweight ───────────────────────── */
+
+export async function logBodyweight(kg: number, day = dayKey(), d: FormaDB = db) {
+  const existing = await d.bodyweights.where('day').equals(day).first()
+  const entry: BodyweightEntry = { id: existing?.id ?? uid(), day, kg, createdAt: Date.now() }
+  await d.bodyweights.put(entry)
+  return entry
+}
+
+export async function deleteBodyweight(id: string, d: FormaDB = db) {
+  await d.bodyweights.delete(id)
+}
+
+/** Latest bodyweight on or before `t` (for bodyweight-exercise volume). */
+export async function bodyweightAt(t: number, d: FormaDB = db): Promise<number | null> {
+  const all = await d.bodyweights.orderBy('day').toArray()
+  const key = dayKey(t)
+  let best: number | null = null
+  for (const e of all) if (e.day <= key) best = e.kg
+  return best ?? all[0]?.kg ?? null
+}
+
+/* ───────────────────────── Custom exercises ───────────────────────── */
+
+export async function saveCustomExercise(ex: ExerciseDef, d: FormaDB = db) {
+  await d.customExercises.put({ ...ex, custom: true })
+}
+
+export async function deleteCustomExercise(id: string, d: FormaDB = db) {
+  await d.customExercises.delete(id)
+}
+
+/* ───────────────────────── Exercise prefs ───────────────────────── */
+
+export async function saveExercisePrefs(exerciseId: string, patch: Partial<Omit<ExercisePrefs, 'exerciseId' | 'updatedAt'>>, d: FormaDB = db) {
+  const current = await d.exercisePrefs.get(exerciseId)
+  await d.exercisePrefs.put({ ...current, ...patch, exerciseId, updatedAt: Date.now() })
+}
+
+/* ───────────────────────── Backup ───────────────────────── */
+
+export const BACKUP_FORMAT = 'forma-backup'
+export const BACKUP_VERSION = 1
+
+export interface Backup {
+  format: typeof BACKUP_FORMAT
+  version: number
+  exportedAt: number
+  data: {
+    programs: Program[]
+    sessions: Session[]
+    sets: WorkoutSet[]
+    bodyweights: BodyweightEntry[]
+    customExercises: ExerciseDef[]
+    settings: Settings[]
+    exercisePrefs?: ExercisePrefs[]
+  }
+}
+
+export async function exportBackup(d: FormaDB = db): Promise<Backup> {
+  const [programs, sessions, sets, bodyweights, customExercises, settings, exercisePrefs] = await Promise.all([
+    d.programs.toArray(),
+    d.sessions.toArray(),
+    d.sets.toArray(),
+    d.bodyweights.toArray(),
+    d.customExercises.toArray(),
+    d.settings.toArray(),
+    d.exercisePrefs.toArray(),
+  ])
+  return {
+    format: BACKUP_FORMAT,
+    version: BACKUP_VERSION,
+    exportedAt: Date.now(),
+    data: { programs, sessions, sets, bodyweights, customExercises, settings, exercisePrefs },
+  }
+}
+
+export class BackupError extends Error {}
+
+export function validateBackup(raw: unknown): Backup {
+  const b = raw as Backup
+  if (!b || typeof b !== 'object' || b.format !== BACKUP_FORMAT) throw new BackupError('format')
+  if (typeof b.version !== 'number' || b.version > BACKUP_VERSION) throw new BackupError('version')
+  const d = b.data
+  const arrays = ['programs', 'sessions', 'sets', 'bodyweights', 'customExercises', 'settings'] as const
+  if (!d || arrays.some((k) => !Array.isArray(d[k]))) throw new BackupError('shape')
+  for (const s of d.sets) {
+    if (typeof s.id !== 'string' || typeof s.sessionId !== 'string' || typeof s.exerciseId !== 'string')
+      throw new BackupError('sets')
+  }
+  return b
+}
+
+/** Replace ALL local data with the backup (atomic). */
+export async function importBackup(raw: unknown, d: FormaDB = db) {
+  const b = validateBackup(raw)
+  const tables = [d.programs, d.sessions, d.sets, d.bodyweights, d.customExercises, d.settings, d.exercisePrefs]
+  await d.transaction('rw', tables, async () => {
+    await Promise.all(tables.map((t) => t.clear()))
+    await d.programs.bulkPut(b.data.programs)
+    await d.sessions.bulkPut(b.data.sessions)
+    await d.sets.bulkPut(b.data.sets)
+    await d.bodyweights.bulkPut(b.data.bodyweights)
+    await d.customExercises.bulkPut(b.data.customExercises)
+    await d.settings.bulkPut(b.data.settings)
+    await d.exercisePrefs.bulkPut(b.data.exercisePrefs ?? [])
+  })
+}
+
+/** Flat CSV of every logged set (kg), for spreadsheets. */
+export async function exportCsv(
+  nameOf: (exerciseId: string) => string,
+  d: FormaDB = db,
+): Promise<string> {
+  const [sessions, sets] = await Promise.all([d.sessions.toArray(), d.sets.toArray()])
+  const byId = new Map(sessions.map((s) => [s.id, s]))
+  const rows = [['date', 'workout', 'exercise', 'set', 'kind', 'weight_kg', 'reps', 'rpe', 'duration_sec']]
+  const done = sets
+    .filter((s) => s.done)
+    .sort((a, b) => a.completedAt - b.completedAt || a.index - b.index)
+  for (const s of done) {
+    const sess = byId.get(s.sessionId)
+    rows.push([
+      new Date(s.completedAt).toISOString(),
+      sess?.title ?? '',
+      nameOf(s.exerciseId),
+      String(s.index + 1),
+      s.kind,
+      s.weightKg == null ? '' : String(s.weightKg),
+      s.reps == null ? '' : String(s.reps),
+      s.rpe == null ? '' : String(s.rpe),
+      s.durationSec == null ? '' : String(s.durationSec),
+    ])
+  }
+  return rows.map((r) => r.map(csvCell).join(',')).join('\n')
+}
+
+function csvCell(v: string) {
+  return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v
+}

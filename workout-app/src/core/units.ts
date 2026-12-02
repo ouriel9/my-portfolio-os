@@ -1,0 +1,60 @@
+import type { Units } from './types'
+
+export const LB_PER_KG = 2.2046226218
+
+export const kgToLb = (kg: number) => kg * LB_PER_KG
+export const lbToKg = (lb: number) => lb / LB_PER_KG
+
+/** Convert a canonical kg value to the display unit. */
+export function toDisplay(kg: number, units: Units): number {
+  return units === 'kg' ? kg : kgToLb(kg)
+}
+
+/** Convert a value typed in the display unit back to canonical kg. */
+export function fromDisplay(value: number, units: Units): number {
+  return units === 'kg' ? value : lbToKg(value)
+}
+
+/** Round to the nearest multiple of `step` (avoids 62.49999 artefacts). */
+export function roundTo(value: number, step: number): number {
+  if (!step) return value
+  const r = Math.round(value / step) * step
+  return Number(r.toFixed(4))
+}
+
+/**
+ * Format a weight for display: strips trailing zeros, keeps up to 2 decimals
+ * (1.25 kg plates exist), always Western digits (also used in Hebrew UI).
+ */
+export function formatNumber(value: number, maxDecimals = 2): string {
+  if (!Number.isFinite(value)) return '–'
+  const fixed = value.toFixed(maxDecimals)
+  return fixed.replace(/\.?0+$/, '') || '0'
+}
+
+export function formatWeight(kg: number | null | undefined, units: Units): string {
+  if (kg == null) return '–'
+  const v = toDisplay(kg, units)
+  // lb values are shown to 1 decimal at most; kg up to 2 (1.25 plates).
+  return formatNumber(units === 'kg' ? roundTo(v, 0.01) : roundTo(v, 0.1), units === 'kg' ? 2 : 1)
+}
+
+/**
+ * Parse a user-typed number. Accepts "62,5" (comma decimal) and "62.5".
+ * Returns null for empty/invalid input.
+ */
+export function parseDecimal(input: string): number | null {
+  const s = input.trim().replace(',', '.')
+  if (s === '' || s === '.' || s === '-') return null
+  const n = Number(s)
+  return Number.isFinite(n) ? n : null
+}
+
+/** Weight increments offered by steppers in the display unit. */
+export function stepFor(units: Units, incrementKg = 2.5): number {
+  if (units === 'kg') return incrementKg
+  // Map common kg jumps to sensible lb jumps.
+  if (incrementKg <= 1) return 2.5
+  if (incrementKg <= 2.5) return 5
+  return 10
+}
