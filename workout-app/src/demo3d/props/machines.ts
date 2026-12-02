@@ -83,7 +83,7 @@ function stackTower(owner: THREE.Object3D, mats: Materials, base: V3, height = 1
   const mb = new PartBuilder()
   for (let i = 8; i < 13; i++) mb.add('stack', geo.box([x, 0.09 + i * 0.04, z], [0.27, 0.036, 0.12], 0.006))
   mb.add('frameLight', geo.box([x, 0.09 + 13 * 0.04, z], [0.28, 0.02, 0.13], 0.005))
-  mb.add('steel', geo.rod([x, 0.09 + 13 * 0.04, z], [x, height - 0.05, z], 0.006, 8))
+  mb.add('steel', geo.rod([x, 0.09 + 13 * 0.04, z], [x, 0.07, z], 0.006, 8) /* selector rod runs down through the stack */)
   const moving = mb.build(mats, 'stack-moving')
   parent.add(moving)
   return (lift: number) => {

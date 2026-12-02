@@ -92,7 +92,9 @@ export function stackTower(parent: THREE.Object3D, shared: Materials, base: V3, 
   const mb = new PartBuilder()
   for (let i = 8; i < 13; i++) mb.add('stack', geo.box([x, 0.09 + i * 0.04, z], [0.27, 0.036, 0.12], 0.006))
   mb.add('frameLight', geo.box([x, 0.09 + 13 * 0.04, z], [0.28, 0.02, 0.13], 0.005))
-  mb.add('steel', geo.rod([x, 0.09 + 13 * 0.04, z], [x, height - 0.05, z], 0.006, 8))
+  // Selector rod runs DOWN through the stack (as on real machines), so it never pokes
+  // out of the top of the tower when the moving plates lift.
+  mb.add('steel', geo.rod([x, 0.09 + 13 * 0.04, z], [x, 0.07, z], 0.006, 8))
   const moving = mb.build(mats, 'stack-moving')
   tower.add(moving)
   parent.add(tower)
