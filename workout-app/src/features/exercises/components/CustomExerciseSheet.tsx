@@ -1,0 +1,424 @@
+/**
+ * Create / edit / delete a custom exercise. Stored with repo.saveCustomExercise.
+ *
+ *   <CustomExerciseSheet open={o} onOpenChange={setO} onSaved={(id) => …} />              // create
+ *   <CustomExerciseSheet open={o} onOpenChange={setO} exercise={ex} onDeleted={() => …} />  // edit
+ *   <CustomExerciseSheet … initialName="Hack squat" />                                      // create from a search
+ */
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { deleteCustomExercise, saveCustomExercise } from '@/core/repo'
+import { MUSCLES, type Equipment, type ExerciseDef, type LogType, type MuscleGroup, type MuscleId } from '@/core/types'
+import { lbToKg, kgToLb } from '@/core/units'
+import { getBuiltinExercise, LIBRARY } from '@/data/library'
+import { GROUP_ORDER, MUSCLE_GROUP } from '@/data/muscles'
+import { useL, useLocale, useStrings } from '@/i18n'
+import { common } from '@/i18n/common'
+import { Button } from '@/ui/Button'
+import { ConfirmDialog } from '@/ui/ConfirmDialog'
+import { formatClock } from '@/ui/Duration'
+import { SegmentedControl } from '@/ui/SegmentedControl'
+import { Sheet } from '@/ui/Sheet'
+import { Stepper } from '@/ui/Stepper'
+import { Switch } from '@/ui/Switch'
+import { toast, toastError } from '@/ui/Toaster'
+import { useUnitLabel, useUnits } from '@/ui/units'
+import { formatNumber } from '@/core/units'
+import { success } from '@/native/haptics'
+import { countExerciseSets, deriveCategory, newCustomId } from '../data'
+import { EQUIPMENT_ORDER } from '../model'
+import { exStrings } from '../strings'
+import { Chip, ChipGroup } from './Chip'
+import { ExercisePickerSheet } from './ExercisePickerSheet'
+import { TextField } from './TextField'
+import { ForwardIcon } from '@/ui/icons'
+
+export interface CustomExerciseSheetProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  /** Edit this custom exercise; omit to create. */
+  exercise?: ExerciseDef | null
+  /** Prefill the name in the current language (create from a search query). */
+  initialName?: string
+  /** Prefill the muscle group (e.g. from an active filter). */
+  initialGroup?: MuscleGroup
+  onSaved?: (id: string) => void
+  onDeleted?: () => void
+}
+
+interface Draft {
+  nameHe: string
+  nameEn: string
+  group: MuscleGroup
+  equipment: Equipment
+  logType: LogType
+  primary: MuscleId[]
+  secondary: MuscleId[]
+  repMin: number
+  repMax: number
+  restSec: number
+  incrementKg: number
+  perHand: boolean
+  animation: string | null
+}
+
+const INCREMENTS_KG = [1, 1.25, 2.5, 5]
+const INCREMENTS_LB = [2.5, 5, 10]
+
+function draftFrom(ex: ExerciseDef | null | undefined, locale: 'he' | 'en', initialName = '', initialGroup?: MuscleGroup): Draft {
+  if (ex)
+    return {
+      nameHe: ex.name.he,
+      nameEn: ex.name.en,
+      group: ex.group,
+      equipment: ex.equipment,
+      logType: ex.logType,
+      primary: [...ex.primary],
+      secondary: [...ex.secondary],
+      repMin: ex.repRange[0],
+      repMax: ex.repRange[1],
+      restSec: ex.restSec,
+      incrementKg: ex.incrementKg,
+      perHand: !!ex.perHand,
+      animation: ex.animation,
+    }
+  return {
+    nameHe: locale === 'he' ? initialName : '',
+    nameEn: locale === 'en' ? initialName : '',
+    group: initialGroup ?? 'chest',
+    equipment: 'machine',
+    logType: 'weight_reps',
+    primary: [],
+    secondary: [],
+    repMin: 8,
+    repMax: 12,
+    restSec: 90,
+    incrementKg: 2.5,
+    perHand: false,
+    animation: null,
+  }
+}
+
+const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v])
+
+export function CustomExerciseSheet({
+  open,
+  onOpenChange,
+  exercise,
+  initialName,
+  initialGroup,
+  onSaved,
+  onDeleted,
+}: CustomExerciseSheetProps) {
+  const t = useStrings(exStrings)
+  const c = useStrings(common)
+  const L = useL()
+  const locale = useLocale()
+  const units = useUnits()
+  const unitLabel = useUnitLabel()
+  const [d, setD] = useState<Draft>(() => draftFrom(exercise, locale, initialName, initialGroup))
+  const [nameError, setNameError] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+  const [demoOpen, setDemoOpen] = useState(false)
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [usedSets, setUsedSets] = useState(0)
+  const firstName = useRef<HTMLInputElement>(null)
+  const editing = !!exercise
+
+  useEffect(() => {
+    if (!open) return
+    setD(draftFrom(exercise, locale, initialName, initialGroup))
+    setNameError(null)
+  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }))
+
+  // Muscles of the chosen group first, then the rest (library order).
+  const muscleOrder = useMemo(
+    () => [...MUSCLES.filter((m) => MUSCLE_GROUP[m] === d.group), ...MUSCLES.filter((m) => MUSCLE_GROUP[m] !== d.group)],
+    [d.group],
+  )
+
+  const increments = units === 'kg' ? INCREMENTS_KG : INCREMENTS_LB
+  const incrementDisplay = units === 'kg' ? d.incrementKg : Math.round(kgToLb(d.incrementKg) * 4) / 4
+
+  const builtinIds = useMemo(() => new Set(LIBRARY.map((e) => e.id)), [])
+  const demo = d.animation ? getBuiltinExercise(d.animation) : undefined
+
+  const save = async () => {
+    const he = d.nameHe.trim()
+    const en = d.nameEn.trim()
+    if (!he && !en) {
+      setNameError(t.nameRequired)
+      firstName.current?.focus()
+      return
+    }
+    setSaving(true)
+    try {
+      const id = exercise?.id ?? newCustomId()
+      const def: ExerciseDef = {
+        ...(exercise ?? {}),
+        id,
+        name: { he: he || en, en: en || he },
+        equipment: d.equipment,
+        category: deriveCategory(d.primary, d.secondary),
+        group: d.group,
+        primary: d.primary,
+        secondary: d.secondary.filter((m) => !d.primary.includes(m)),
+        logType: d.logType,
+        repRange: [Math.min(d.repMin, d.repMax), Math.max(d.repMin, d.repMax)],
+        restSec: d.restSec,
+        incrementKg: d.incrementKg,
+        animation: d.animation,
+        perHand: d.equipment === 'dumbbell' ? d.perHand : undefined,
+        custom: true,
+      }
+      await saveCustomExercise(def)
+      success()
+      onOpenChange(false)
+      onSaved?.(id)
+    } catch {
+      toastError(t.saveFailed)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const askDelete = async () => {
+    if (!exercise) return
+    setUsedSets(await countExerciseSets(exercise.id))
+    setConfirmOpen(true)
+  }
+
+  const doDelete = async () => {
+    if (!exercise) return
+    await deleteCustomExercise(exercise.id)
+    toast(t.deleted(L.text(exercise.name)))
+    onOpenChange(false)
+    onDeleted?.()
+  }
+
+  const nameFields = [
+    <TextField
+      key="he"
+      ref={locale === 'he' ? firstName : undefined}
+      label={t.nameHe}
+      value={d.nameHe}
+      onValueChange={(v) => {
+        set('nameHe', v)
+        if (nameError) setNameError(null)
+      }}
+      placeholder={t.namePlaceholderHe}
+      dir="rtl"
+      lang="he"
+      enterKeyHint="next"
+      error={locale === 'he' ? nameError : null}
+    />,
+    <TextField
+      key="en"
+      ref={locale === 'en' ? firstName : undefined}
+      label={t.nameEn}
+      value={d.nameEn}
+      onValueChange={(v) => {
+        set('nameEn', v)
+        if (nameError) setNameError(null)
+      }}
+      placeholder={t.namePlaceholderEn}
+      dir="ltr"
+      lang="en"
+      enterKeyHint="next"
+      error={locale === 'en' ? nameError : null}
+    />,
+  ]
+
+  return (
+    <>
+      <Sheet
+        open={open}
+        onOpenChange={onOpenChange}
+        title={editing ? t.editTitle : t.newExercise}
+        description={editing ? L.text(exercise!.name) : undefined}
+        fullHeight
+        keyboardAware
+        footer={
+          <Button size="lg" block loading={saving} onClick={save}>
+            {editing ? t.saveExercise : t.createSave}
+          </Button>
+        }
+      >
+        <div className="flex flex-col gap-8 pb-4">
+          <div className="flex flex-col gap-4">{locale === 'he' ? nameFields : [...nameFields].reverse()}</div>
+
+          <Field title={t.muscleGroup}>
+            <ChipGroup label={t.muscleGroup} single>
+              {GROUP_ORDER.map((g) => (
+                <Chip key={g} role="radio" selected={d.group === g} onToggle={() => set('group', g)}>
+                  {c.groups[g]}
+                </Chip>
+              ))}
+            </ChipGroup>
+          </Field>
+
+          <Field title={t.equipment}>
+            <ChipGroup label={t.equipment} single>
+              {EQUIPMENT_ORDER.map((e) => (
+                <Chip key={e} role="radio" selected={d.equipment === e} onToggle={() => set('equipment', e)}>
+                  {c.equipment[e]}
+                </Chip>
+              ))}
+            </ChipGroup>
+            {d.equipment === 'dumbbell' && (
+              <label className="mt-1 flex min-h-11 cursor-pointer items-center justify-between gap-3">
+                <span className="text-body text-ink">{t.perHand}</span>
+                <Switch checked={d.perHand} onCheckedChange={(v) => set('perHand', v)} />
+              </label>
+            )}
+          </Field>
+
+          <Field title={t.logType}>
+            <SegmentedControl<LogType>
+              label={t.logType}
+              value={d.logType}
+              onValueChange={(v) => set('logType', v)}
+              options={(['weight_reps', 'bodyweight_reps', 'duration'] as LogType[]).map((v) => ({ value: v, label: t.logTypes[v] }))}
+            />
+          </Field>
+
+          <Field title={t.primaryMuscles}>
+            <ChipGroup label={t.primaryMuscles}>
+              {muscleOrder.map((m) => (
+                <Chip
+                  key={m}
+                  selected={d.primary.includes(m)}
+                  onToggle={() =>
+                    setD((x) => ({ ...x, primary: toggle(x.primary, m), secondary: x.secondary.filter((s) => s !== m) }))
+                  }
+                >
+                  {c.muscles[m]}
+                </Chip>
+              ))}
+            </ChipGroup>
+          </Field>
+
+          <Field title={t.secondaryMuscles}>
+            <ChipGroup label={t.secondaryMuscles}>
+              {muscleOrder
+                .filter((m) => !d.primary.includes(m))
+                .map((m) => (
+                  <Chip key={m} selected={d.secondary.includes(m)} onToggle={() => set('secondary', toggle(d.secondary, m))}>
+                    {c.muscles[m]}
+                  </Chip>
+                ))}
+            </ChipGroup>
+          </Field>
+
+          {d.logType !== 'duration' && (
+            <Field title={t.repRange}>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="flex min-w-0 flex-col gap-1.5">
+                  <span className="text-caption text-ink-2">{t.minReps}</span>
+                  <Stepper size="md" label={t.minReps} value={d.repMin} min={1} max={50} onValueChange={(v) => set('repMin', v)} />
+                </div>
+                <div className="flex min-w-0 flex-col gap-1.5">
+                  <span className="text-caption text-ink-2">{t.maxReps}</span>
+                  <Stepper size="md" label={t.maxReps} value={d.repMax} min={1} max={50} onValueChange={(v) => set('repMax', v)} />
+                </div>
+              </div>
+            </Field>
+          )}
+
+          <Field title={t.restBetween}>
+            <Stepper
+              size="md"
+              label={t.restBetween}
+              value={d.restSec}
+              step={15}
+              min={0}
+              max={600}
+              format={formatClock}
+              onValueChange={(v) => set('restSec', v)}
+            />
+          </Field>
+
+          {d.logType !== 'duration' && d.equipment !== 'bodyweight' && (
+            <Field title={t.increment}>
+              <ChipGroup label={t.increment} single>
+                {increments.map((v) => {
+                  const kg = units === 'kg' ? v : lbToKg(v)
+                  return (
+                    <Chip key={v} role="radio" selected={Math.abs(incrementDisplay - v) < 0.01} onToggle={() => set('incrementKg', kg)}>
+                      <bdi dir="ltr" className="num">
+                        {formatNumber(v)} <span className="text-[0.8125rem] font-medium opacity-80">{unitLabel}</span>
+                      </bdi>
+                    </Chip>
+                  )
+                })}
+              </ChipGroup>
+            </Field>
+          )}
+
+          <Field title={t.movesLike} hint={t.movesLikeHint}>
+            <ul role="list" className="-mx-4 border-y border-line">
+              <li>
+                <button
+                  type="button"
+                  onClick={() => setDemoOpen(true)}
+                  className="flex min-h-14 w-full items-center gap-3 px-4 text-start outline-offset-[-2px] transition-colors duration-fast active:bg-press"
+                >
+                  <span className="flex-1 text-body text-ink">{demo ? L.text(demo.name) : t.movesLikePick}</span>
+                  {!demo && <span className="text-body text-ink-2">{t.none}</span>}
+                  <ForwardIcon aria-hidden size={20} className="shrink-0 text-ink-3" />
+                </button>
+              </li>
+            </ul>
+            {demo && (
+              <Button variant="ghost" className="-ms-4 self-start" onClick={() => set('animation', null)}>
+                {t.clearDemo}
+              </Button>
+            )}
+          </Field>
+
+          {editing && (
+            <Button variant="destructive" className="-ms-4 self-start" onClick={askDelete}>
+              {t.deleteExercise}
+            </Button>
+          )}
+        </div>
+
+        <ExercisePickerSheet
+          open={demoOpen}
+          onOpenChange={setDemoOpen}
+          title={t.movesLikePick}
+          onlyIds={builtinIds}
+          allowCreate={false}
+          onPick={(id) => {
+            set('animation', id)
+            setDemoOpen(false)
+          }}
+        />
+      </Sheet>
+
+      {exercise && (
+        <ConfirmDialog
+          open={confirmOpen}
+          onOpenChange={setConfirmOpen}
+          title={t.deleteTitle(L.text(exercise.name))}
+          description={usedSets ? t.deleteBodyUsed(usedSets) : t.deleteBodyUnused}
+          confirmLabel={t.deleteExercise}
+          onConfirm={doDelete}
+        />
+      )}
+    </>
+  )
+}
+
+function Field({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <section className="flex flex-col gap-3">
+      <div className="flex flex-col gap-0.5">
+        <h3 className="text-label text-ink-2">{title}</h3>
+        {hint && <p className="text-caption text-ink-3">{hint}</p>}
+      </div>
+      {children}
+    </section>
+  )
+}

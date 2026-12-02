@@ -3,8 +3,11 @@
  */
 import type { AnyClip } from './types'
 import { idleStand } from './idle-stand'
+import { barbellBenchPress } from './barbell-bench-press'
+import { ropeTricepsPushdown } from './rope-triceps-pushdown'
+import { legExtension } from './leg-extension'
 
-const CLIPS: AnyClip[] = [idleStand]
+const CLIPS: AnyClip[] = [barbellBenchPress, ropeTricepsPushdown, legExtension, idleStand]
 
 const byId = new Map<string, AnyClip>(CLIPS.map((c) => [c.id, c]))
 

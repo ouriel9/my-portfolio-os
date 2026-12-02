@@ -39,17 +39,17 @@ export type Materials = Record<MatKey, THREE.MeshStandardMaterial>
 export function createMaterials(): Materials {
   const m = (color: string, roughness: number, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness })
   return {
-    frame: m('#2b2e33', 0.46, 0.5),
-    frameLight: m('#3b3f46', 0.44, 0.55),
-    upholstery: m('#45484f', 0.8, 0),
-    chrome: m('#c4c8ce', 0.3, 0.9),
-    steel: m('#8e939a', 0.34, 0.8),
-    rubber: m('#1d1e21', 0.86, 0),
-    cable: m('#18191b', 0.55, 0.2),
-    rope: m('#2a2c30', 0.95, 0),
-    stack: m('#33363b', 0.42, 0.6),
-    foam: m('#3e4147', 0.9, 0),
-    mat: m('#2b2d30', 0.98, 0),
+    frame: m('#50555d', 0.55, 0.08),
+    frameLight: m('#6a7079', 0.5, 0.1),
+    upholstery: m('#6c7077', 0.8, 0),
+    chrome: m('#d2d5da', 0.28, 0.85),
+    steel: m('#9ea3aa', 0.34, 0.75),
+    rubber: m('#303135', 0.82, 0),
+    cable: m('#26272a', 0.55, 0.2),
+    rope: m('#3a3c41', 0.95, 0),
+    stack: m('#5a5e66', 0.48, 0.12),
+    foam: m('#62666d', 0.9, 0),
+    mat: m('#3b3d41', 0.98, 0),
     rimBlue: m('#41618f', 0.6, 0.1),
     rimYellow: m('#b39a3e', 0.6, 0.1),
     rimGreen: m('#4f7a55', 0.6, 0.1),
@@ -208,13 +208,18 @@ export class PartBuilder {
   }
 }
 
-/** Dispose all geometries and materials under an object. */
+/** Dispose all geometries and materials under an object (views own their materials). */
 export function disposeTree(o: THREE.Object3D) {
   o.traverse((c) => {
     const m = c as THREE.Mesh
-    if (m.geometry) m.geometry.dispose()
+    if (m.geometry && m.geometry !== UNIT_GEOMETRIES.cylinder) m.geometry.dispose()
+    const mat = m.material
+    if (mat) for (const x of Array.isArray(mat) ? mat : [mat]) x.dispose()
   })
 }
+
+/** Shared unit geometries (never disposed). */
+export const UNIT_GEOMETRIES = { cylinder: new THREE.CylinderGeometry(1, 1, 1, 12, 1) }
 
 /** Place a unit cylinder (height 1 along Y, radius 1) between a and b with radius r. */
 export function stretchBetween(mesh: THREE.Object3D, a: V3, b: V3, r: number) {

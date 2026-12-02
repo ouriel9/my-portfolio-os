@@ -31,6 +31,20 @@ export function evaluateClip(clip: AnyClip, t: number): EvaluatedFrame {
 
 /** Union bounds of the figure (and optionally props) over the loop. */
 export function clipBounds(clip: AnyClip, samples = 12, includeProps = true): Bounds {
+  if (includeProps) {
+    // frame the figure plus nearby equipment (props are clipped to the figure box ± 0.7 m)
+    const fig = rawBounds(clip, samples, false)
+    const all = rawBounds(clip, samples, true)
+    const m = 0.7
+    return {
+      min: [0, 1, 2].map((i) => Math.min(fig.min[i], Math.max(all.min[i], fig.min[i] - m))) as unknown as V3,
+      max: [0, 1, 2].map((i) => Math.max(fig.max[i], Math.min(all.max[i], fig.max[i] + m))) as unknown as V3,
+    }
+  }
+  return rawBounds(clip, samples, false)
+}
+
+function rawBounds(clip: AnyClip, samples: number, includeProps: boolean): Bounds {
   const min: [number, number, number] = [Infinity, Infinity, Infinity]
   const max: [number, number, number] = [-Infinity, -Infinity, -Infinity]
   const grow = (p: V3, pad = 0) => {
@@ -41,7 +55,7 @@ export function clipBounds(clip: AnyClip, samples = 12, includeProps = true): Bo
   }
   for (let i = 0; i < samples; i++) {
     const e = evaluateClip(clip, i / samples)
-    for (const j of Object.values(e.solved.joints)) grow(j, 0.11)
+    for (const j of Object.values(e.solved.joints)) grow(j, 0.09)
     // head top
     const h = e.solved.frames.head
     grow([h.o[0] + h.y[0] * 0.2, h.o[1] + h.y[1] * 0.2, h.o[2] + h.y[2] * 0.2], 0.08)

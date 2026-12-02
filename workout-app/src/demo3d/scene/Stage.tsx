@@ -84,11 +84,11 @@ export function Stage({ center, radius, target, background, shadows = true }: St
 
   return (
     <>
-      <hemisphereLight args={['#fbf7f2', '#9c9286', 0.5]} />
+      <hemisphereLight args={['#fbf7f2', '#a89e92', 0.75]} />
       <directionalLight ref={key} intensity={1.85} color="#fff3e6" />
       <directionalLight ref={rim} intensity={1.35} color="#eef3ff" />
       <directionalLight ref={fill} intensity={0.32} color="#f3eee8" />
-      <Environment resolution={128} frames={1} environmentIntensity={0.55}>
+      <Environment resolution={128} frames={1} environmentIntensity={0.65}>
         <Lightformer form="rect" intensity={1.4} position={[0, 5, 0]} rotation-x={Math.PI / 2} scale={[8, 8, 1]} />
         <Lightformer form="rect" intensity={0.9} position={[5, 1.6, 2]} scale={[3, 2.5, 1]} target={[0, 1, 0]} />
         <Lightformer form="rect" intensity={0.7} position={[-5, 1.8, -1]} scale={[3, 2.5, 1]} target={[0, 1, 0]} />

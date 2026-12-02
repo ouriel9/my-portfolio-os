@@ -32,9 +32,23 @@ interface LiveProp {
   key: string
   model: PropModel<unknown>
   view: PropView<unknown>
+}
+
+/** Something that fades when it blocks the camera's view of the figure. */
+interface Occluder {
+  object: THREE.Object3D
   opacity: number
   box: THREE.Box3
   materials: THREE.Material[]
+}
+
+function collectMaterials(o: THREE.Object3D): THREE.Material[] {
+  const out: THREE.Material[] = []
+  o.traverse((c) => {
+    const m = (c as THREE.Mesh).material
+    if (m) for (const mm of Array.isArray(m) ? m : [m]) if (!out.includes(mm)) out.push(mm)
+  })
+  return out
 }
 
 export function ClipScene({
@@ -55,16 +69,25 @@ export function ClipScene({
   const clock = useRef({ t: 0, phase: -1 })
 
   const props = useMemo<LiveProp[]>(() => {
-    return Object.entries(clip.props).map(([key, model]) => {
-      const view = (model as PropModel<unknown>).build()
-      const materials: THREE.Material[] = []
-      view.object3d.traverse((o) => {
-        const m = (o as THREE.Mesh).material
-        if (m) for (const mm of Array.isArray(m) ? m : [m]) if (!materials.includes(mm)) materials.push(mm)
-      })
-      return { key, model: model as PropModel<unknown>, view, opacity: 1, box: new THREE.Box3(), materials }
-    })
+    return Object.entries(clip.props).map(([key, model]) => ({
+      key,
+      model: model as PropModel<unknown>,
+      view: (model as PropModel<unknown>).build(),
+    }))
   }, [clip])
+  const occluders = useMemo<Occluder[]>(() => {
+    const out: Occluder[] = []
+    for (const p of props) {
+      if (p.model.occluder) {
+        out.push({ object: p.view.object3d, opacity: 1, box: new THREE.Box3(), materials: collectMaterials(p.view.object3d) })
+        continue
+      }
+      p.view.object3d.traverse((o) => {
+        if (o.userData.occluder) out.push({ object: o, opacity: 1, box: new THREE.Box3(), materials: collectMaterials(o) })
+      })
+    }
+    return out
+  }, [props])
   useEffect(() => () => props.forEach((p) => p.view.dispose()), [props])
 
   // restart the clock when the clip changes
@@ -84,6 +107,7 @@ export function ClipScene({
   }, [playing, invalidate, t])
 
   const ray = useMemo(() => new THREE.Ray(), [])
+  const caster = useMemo(() => new THREE.Raycaster(), [])
   const tmp = useMemo(() => new THREE.Vector3(), [])
 
   useFrame((_, dt) => {
@@ -119,10 +143,10 @@ export function ClipScene({
     if (fadeOccluders) {
       const chest = e.solved.joints.thorax
       const pelvis = e.solved.joints.pelvis
-      for (const p of props) {
-        if (!p.model.occluder) continue
+      for (const p of occluders) {
         let blocked = false
-        p.box.setFromObject(p.view.object3d)
+        p.object.updateWorldMatrix(true, true)
+        p.box.setFromObject(p.object)
         for (const aim of [chest, pelvis]) {
           tmp.set(aim[0], aim[1], aim[2])
           ray.origin.copy(camera.position)
@@ -130,7 +154,12 @@ export function ClipScene({
           const len = ray.direction.length()
           ray.direction.normalize()
           const hit = ray.intersectBox(p.box, new THREE.Vector3())
-          if (hit && hit.distanceTo(camera.position) < len - 0.25) blocked = true
+          if (hit && hit.distanceTo(camera.position) < len - 0.25) {
+            // precise test against the actual meshes
+            caster.set(ray.origin, ray.direction)
+            caster.far = len - 0.2
+            if (caster.intersectObject(p.object, true).length) blocked = true
+          }
         }
         const goal = blocked ? 0.22 : 1
         const k = 1 - Math.exp(-Math.min(dt, 0.05) * 8)

@@ -1,0 +1,337 @@
+/**
+ * Pure logic for the workout logger (unit-tested in logic.test.ts):
+ *  - previous-set matching and the ghost-value resolver,
+ *  - superset blocks and what happens after a set is ticked (focus, rest, "next"),
+ *  - the plain-text "next set" line for the rest timer / notification,
+ *  - live PR detection and best-set deltas for the summary.
+ */
+import { prsForSet, isWorkingSet, setE1RM, setVolume, type LoadTraits, type PRKind } from '@/core/stats'
+import type { Suggestion } from '@/core/progression'
+import { formatWeight } from '@/core/units'
+import type { Locale, LogType, SessionExercise, SetKind, Units, WorkoutSet } from '@/core/types'
+import { common } from '@/i18n/common'
+import { workoutStrings } from './strings'
+import { tplText } from './tpl'
+
+export interface Values {
+  weightKg: number | null
+  reps: number | null
+  durationSec: number | null
+}
+
+export const EMPTY_VALUES: Values = { weightKg: null, reps: null, durationSec: null }
+
+const byIndex = (a: WorkoutSet, b: WorkoutSet) => a.index - b.index
+const isWarm = (s: Pick<WorkoutSet, 'kind'>) => s.kind === 'warmup'
+
+/* ───────────────────────── Previous + ghosts ───────────────────────── */
+
+/**
+ * Pair each set with last session's set at the same position. Warm-ups pair
+ * with warm-ups and working sets with working sets, so adding warm-ups today
+ * never shifts the PREVIOUS column of the working sets.
+ */
+export function matchPrevious(sets: WorkoutSet[], lastSets: WorkoutSet[] | undefined): Map<string, WorkoutSet | undefined> {
+  const out = new Map<string, WorkoutSet | undefined>()
+  const last = [...(lastSets ?? [])].filter((s) => s.done).sort(byIndex)
+  const lastWarm = last.filter(isWarm)
+  const lastWork = last.filter((s) => !isWarm(s))
+  let w = 0
+  let k = 0
+  for (const s of [...sets].sort(byIndex)) {
+    out.set(s.id, isWarm(s) ? lastWarm[w++] : lastWork[k++])
+  }
+  return out
+}
+
+/** Value actually typed, else the ghost. */
+export function effective(set: Pick<WorkoutSet, 'weightKg' | 'reps' | 'durationSec'>, ghost: Values | undefined): Values {
+  return {
+    weightKg: set.weightKg ?? ghost?.weightKg ?? null,
+    reps: set.reps ?? ghost?.reps ?? null,
+    durationSec: set.durationSec ?? ghost?.durationSec ?? null,
+  }
+}
+
+const floorStep = (v: number, step: number) => (step > 0 ? Number((Math.floor(v / step + 1e-9) * step).toFixed(3)) : v)
+
+/**
+ * Ghost (placeholder) values for every set of one session exercise.
+ * Working sets: today's weight (an earlier set's typed weight, else the
+ * suggestion, else last time) × the suggestion's per-set rep target (else last
+ * time's reps). Warm-ups: last time's warm-up. Drop sets: last time's drop set,
+ * else ~80 % of the set above. Duration sets: last time's seconds, else the
+ * bottom of the target range.
+ */
+export function resolveGhosts(args: {
+  sets: WorkoutSet[]
+  previous: Map<string, WorkoutSet | undefined>
+  suggestion: Suggestion | null | undefined
+  logType: LogType
+  repMin: number
+  incrementKg: number
+}): Map<string, Values> {
+  const { previous, suggestion, logType, repMin, incrementKg } = args
+  const sets = [...args.sets].sort(byIndex)
+  const out = new Map<string, Values>()
+  const bw = logType === 'bodyweight_reps'
+  const sugg = suggestion && suggestion.kind !== 'new' ? suggestion : null
+  let workIdx = 0
+  let above: Values = EMPTY_VALUES
+  let typedWeight: number | null = null
+
+  for (const s of sets) {
+    const prev = previous.get(s.id)
+    let g: Values
+    if (logType === 'duration') {
+      g = {
+        weightKg: prev?.weightKg ?? null,
+        reps: null,
+        durationSec: prev?.durationSec ?? above.durationSec ?? repMin,
+      }
+    } else if (isWarm(s)) {
+      g = { weightKg: prev?.weightKg ?? null, reps: prev?.reps ?? null, durationSec: null }
+    } else if (s.kind === 'drop') {
+      const fromAbove = above.weightKg != null && above.weightKg > 0 ? floorStep(above.weightKg * 0.8, incrementKg) : null
+      g = {
+        weightKg: prev?.kind === 'drop' ? prev.weightKg : (fromAbove ?? above.weightKg),
+        reps: prev?.kind === 'drop' ? prev.reps : above.reps,
+        durationSec: null,
+      }
+    } else {
+      const weightKg = typedWeight ?? sugg?.weightKg ?? prev?.weightKg ?? above.weightKg ?? (bw ? 0 : null)
+      const reps =
+        sugg?.perSet?.[workIdx] ??
+        (sugg && sugg.perSet?.length ? sugg.perSet[sugg.perSet.length - 1] : null) ??
+        sugg?.reps ??
+        prev?.reps ??
+        above.reps ??
+        (suggestion?.kind === 'new' ? (suggestion.reps ?? repMin) : null)
+      g = { weightKg, reps, durationSec: null }
+    }
+    out.set(s.id, g)
+    const eff = effective(s, g)
+    if (!isWarm(s)) {
+      above = eff
+      if (s.kind !== 'drop') {
+        workIdx++
+        if (s.weightKg != null) typedWeight = s.weightKg
+      }
+    }
+  }
+  return out
+}
+
+/* ───────────────────────── Numbering ───────────────────────── */
+
+/** 1-based number of each set: warm-ups count among warm-ups, the rest among the rest. */
+export function setNumbers(sets: WorkoutSet[]): Map<string, number> {
+  const out = new Map<string, number>()
+  let w = 0
+  let k = 0
+  for (const s of [...sets].sort(byIndex)) out.set(s.id, isWarm(s) ? ++w : ++k)
+  return out
+}
+
+/* ───────────────────────── Supersets ───────────────────────── */
+
+export type Block = { kind: 'single'; exercises: [SessionExercise] } | { kind: 'superset'; group: string; exercises: SessionExercise[] }
+
+/** Consecutive exercises sharing a non-empty `supersetGroup` form one block. */
+export function groupBlocks(exercises: SessionExercise[]): Block[] {
+  const out: Block[] = []
+  for (const e of exercises) {
+    const g = e.supersetGroup || null
+    const last = out[out.length - 1]
+    if (g && last && last.kind === 'superset' && last.group === g) last.exercises.push(e)
+    else if (g) out.push({ kind: 'superset', group: g, exercises: [e] })
+    else out.push({ kind: 'single', exercises: [e] })
+  }
+  // A "superset" of one exercise is just a single exercise.
+  return out.map((b) => (b.kind === 'superset' && b.exercises.length < 2 ? { kind: 'single', exercises: [b.exercises[0]] } : b))
+}
+
+/** Every set in workout order (exercise order, then set index). */
+export function workoutOrder(exercises: SessionExercise[], setsBySe: Map<string, WorkoutSet[]>): WorkoutSet[] {
+  return exercises.flatMap((e) => [...(setsBySe.get(e.id) ?? [])].sort(byIndex))
+}
+
+export interface AfterTick {
+  /** Start the rest timer. */
+  rest: boolean
+  /** Set the UI should move to (superset partner); null = stay. */
+  focusSetId: string | null
+  /** The set coming up next (for the timer's "next" line). */
+  nextSetId: string | null
+}
+
+/**
+ * What happens after `tickedSetId` was marked done. `setsBySe` must already
+ * reflect the tick.
+ *  - Straight sets: rest unless the next set is a drop set or nothing is left after this set.
+ *  - Superset: move to the next partner with an open set and don't rest; after
+ *    the last exercise of the round, rest and go back to the first open exercise.
+ */
+export function afterTick(exercises: SessionExercise[], setsBySe: Map<string, WorkoutSet[]>, tickedSetId: string): AfterTick {
+  const order = workoutOrder(exercises, setsBySe)
+  const ticked = order.find((s) => s.id === tickedSetId)
+  if (!ticked) return { rest: false, focusSetId: null, nextSetId: null }
+  const firstOpen = (seId: string) => [...(setsBySe.get(seId) ?? [])].sort(byIndex).find((s) => !s.done) ?? null
+
+  const block = groupBlocks(exercises).find((b) => b.exercises.some((e) => e.id === ticked.sessionExerciseId))
+  if (block && block.kind === 'superset') {
+    const members = block.exercises
+    const p = members.findIndex((e) => e.id === ticked.sessionExerciseId)
+    for (let q = p + 1; q < members.length; q++) {
+      const open = firstOpen(members[q].id)
+      if (open) return { rest: false, focusSetId: open.id, nextSetId: open.id }
+    }
+    // End of the round: back to the first exercise with an open set.
+    for (const m of members) {
+      const open = firstOpen(m.id)
+      if (open)
+        return {
+          rest: open.kind !== 'drop',
+          focusSetId: open.sessionExerciseId === ticked.sessionExerciseId ? null : open.id,
+          nextSetId: open.id,
+        }
+    }
+    const lastOfBlock = members[members.length - 1]
+    const lastSet = order.filter((s) => s.sessionExerciseId === lastOfBlock.id).pop()
+    const next = lastSet ? forwardOpen(order, lastSet.id) : null
+    return { rest: !!next && next.kind !== 'drop', focusSetId: null, nextSetId: next?.id ?? null }
+  }
+
+  const next = forwardOpen(order, tickedSetId)
+  return { rest: !!next && next.kind !== 'drop', focusSetId: null, nextSetId: next?.id ?? null }
+}
+
+function forwardOpen(order: WorkoutSet[], afterId: string): WorkoutSet | null {
+  const i = order.findIndex((s) => s.id === afterId)
+  for (let j = i + 1; j < order.length; j++) if (!order[j].done) return order[j]
+  return null
+}
+
+/* ───────────────────────── Next-set text ───────────────────────── */
+
+const LRI = '⁦'
+const PDI = '⁩'
+
+/**
+ * "Set 3 · 80 kg × 8" for the rest timer and its notification (plain text).
+ * Hebrew isolates the number run so it never reorders ("סט 3 · ⁦80 ק״ג × 8⁩").
+ */
+export function nextSetText(args: {
+  locale: Locale
+  units: Units
+  kind: SetKind
+  number: number
+  logType: LogType
+  values: Values
+}): string {
+  const { locale, units, kind, number, logType, values } = args
+  const t = workoutStrings[locale]
+  const c = common[locale]
+  const unit = units === 'kg' ? c.kg : c.lb
+  let load: string
+  if (logType === 'duration') {
+    load = tplText(t.nextSec, { sec: values.durationSec ?? 0 })
+  } else if (values.weightKg == null || (logType === 'bodyweight_reps' && values.weightKg === 0)) {
+    load = tplText(t.nextReps, { reps: values.reps ?? 0 })
+  } else {
+    const w = formatWeight(Math.abs(values.weightKg), units)
+    const signed = logType === 'bodyweight_reps' ? `${values.weightKg < 0 ? '−' : '+'}${w}` : values.weightKg < 0 ? `−${w}` : w
+    load = `${signed} ${unit} × ${values.reps ?? 0}`
+  }
+  if (locale === 'he') load = `${LRI}${load}${PDI}`
+  return kind === 'warmup' ? tplText(t.nextWarmup, { load }) : tplText(t.nextSet, { n: number, load })
+}
+
+/* ───────────────────────── PRs ───────────────────────── */
+
+/**
+ * PRs of a set just logged. `prior` = this exercise's sets from OTHER sessions;
+ * `session` = this session's sets (sets ticked earlier today count as history,
+ * so a repeat of today's best is not a second PR). An exercise's first-ever
+ * session never produces PRs.
+ */
+export function prsForLiveSet(candidate: WorkoutSet, prior: WorkoutSet[], session: WorkoutSet[], traits: LoadTraits): PRKind[] {
+  if (!prior.some(isWorkingSet)) return []
+  const earlier = session.filter(
+    (s) =>
+      s.id !== candidate.id &&
+      s.done &&
+      (s.completedAt < candidate.completedAt || (s.completedAt === candidate.completedAt && s.index < candidate.index)),
+  )
+  return prsForSet(candidate, [...prior, ...earlier], traits)
+}
+
+/** PR kinds for every done set of one exercise in this session (in tick order). */
+export function sessionPRs(sessionSets: WorkoutSet[], prior: WorkoutSet[], traits: LoadTraits): Map<string, PRKind[]> {
+  const out = new Map<string, PRKind[]>()
+  if (!prior.some(isWorkingSet)) return out
+  const done = sessionSets.filter((s) => s.done)
+  for (const s of done) {
+    const kinds = prsForLiveSet(s, prior, done, traits)
+    if (kinds.length) out.set(s.id, kinds)
+  }
+  return out
+}
+
+/* ───────────────────────── Summary ───────────────────────── */
+
+/** Best working set: highest e1RM, else load × reps, else longest hold. */
+export function bestSet(sets: WorkoutSet[], traits: LoadTraits = {}, logType: LogType = 'weight_reps'): WorkoutSet | null {
+  const done = sets.filter((s) => s.done && s.kind !== 'warmup')
+  if (logType === 'duration') {
+    return done.reduce<WorkoutSet | null>((b, s) => ((s.durationSec ?? 0) > (b?.durationSec ?? -1) ? s : b), null)
+  }
+  let best: WorkoutSet | null = null
+  let bestScore = -Infinity
+  for (const s of done.filter(isWorkingSet)) {
+    const e = traits.bodyweight ? null : setE1RM(s, traits)
+    const w = s.weightKg ?? 0
+    const score = e ?? w * 1000 + (s.reps ?? 0)
+    if (score > bestScore) {
+      bestScore = score
+      best = s
+    }
+  }
+  return best
+}
+
+export type Delta = { kind: 'first' } | { kind: 'same' } | { kind: 'weight'; value: number } | { kind: 'reps'; value: number } | { kind: 'time'; value: number }
+
+/** Compare today's best set with last time's: weight first, then reps (or seconds). */
+export function compareBest(today: WorkoutSet | null, last: WorkoutSet | null, logType: LogType = 'weight_reps'): Delta | null {
+  if (!today) return null
+  if (!last) return { kind: 'first' }
+  if (logType === 'duration') {
+    const d = (today.durationSec ?? 0) - (last.durationSec ?? 0)
+    return d === 0 ? { kind: 'same' } : { kind: 'time', value: d }
+  }
+  const dw = Number(((today.weightKg ?? 0) - (last.weightKg ?? 0)).toFixed(3))
+  if (Math.abs(dw) >= 0.05) return { kind: 'weight', value: dw }
+  const dr = (today.reps ?? 0) - (last.reps ?? 0)
+  return dr === 0 ? { kind: 'same' } : { kind: 'reps', value: dr }
+}
+
+/** Live totals for the finish sheet. Volume counts working sets (per-hand ×2, bodyweight + added). */
+export function liveTotals(
+  sets: WorkoutSet[],
+  traitsFor: (exerciseId: string) => LoadTraits,
+  bodyweightKg: number | null,
+): { done: number; undone: number; volumeKg: number } {
+  let done = 0
+  let undone = 0
+  let volumeKg = 0
+  for (const s of sets) {
+    if (!s.done) {
+      undone++
+      continue
+    }
+    if (s.kind !== 'warmup') done++
+    volumeKg += setVolume(s, traitsFor(s.exerciseId), bodyweightKg)
+  }
+  return { done, undone, volumeKg }
+}

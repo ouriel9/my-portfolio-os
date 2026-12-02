@@ -89,21 +89,27 @@ export class Barbell implements PropModel<BarState> {
     const X: V3 = [1, 0, 0]
     b.add('chrome', geo.rod([-0.655, 0, 0], [0.655, 0, 0], Barbell.SHAFT_RADIUS, 20))
     // knurl marks (subtle darker bands)
+    const ends: THREE.Group[] = []
     for (const s of [-1, 1]) {
       b.add('steel', geo.disc([s * 0.41, 0, 0], X, 0.0142, 0.004, 20))
       b.add('steel', geo.disc([s * 0.665, 0, 0], X, 0.028, 0.022, 28))
       b.add('chrome', geo.rod([s * 0.676, 0, 0], [s * 1.095, 0, 0], 0.025, 28))
       b.add('steel', geo.disc([s * 1.097, 0, 0], X, 0.0255, 0.006, 28))
+      // plates + collar on their own group so they can fade when blocking the view
+      const pb = new PartBuilder()
       let x = 0.684
       for (const kg of this.plates) {
         const p = plateSpec(kg)
-        addPlate(b, [s * (x + p.t / 2), 0, 0], X, kg)
+        addPlate(pb, [s * (x + p.t / 2), 0, 0], X, kg)
         x += p.t + 0.002
       }
-      // spring collar
-      b.add('frameLight', geo.disc([s * (x + 0.012), 0, 0], X, 0.034, 0.024, 28))
+      pb.add('frameLight', geo.disc([s * (x + 0.012), 0, 0], X, 0.034, 0.024, 28))
+      const g = pb.build(createMaterials(), s < 0 ? 'plates-r' : 'plates-l')
+      g.userData.occluder = true
+      ends.push(g)
     }
     const root = b.build(mats, 'barbell')
+    for (const g of ends) root.add(g)
     root.matrixAutoUpdate = false
     return view<BarState>(root, mats, (s) => {
       root.matrix.copy(barMatrix(s.center, s.axis ?? [1, 0, 0]))

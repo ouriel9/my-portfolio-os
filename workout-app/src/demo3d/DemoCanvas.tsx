@@ -146,6 +146,7 @@ export function DemoCanvas({
         view={viewAngles}
         target={cameraTarget ?? clip.camera.target}
         distance={cameraDistance ?? clip.camera.distance}
+        distanceScale={1 / (clip.camera.zoom ?? 1)}
         instant={instantCamera}
         interactive={interactive}
         frameKey={clip.id}

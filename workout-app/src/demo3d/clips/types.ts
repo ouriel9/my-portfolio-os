@@ -39,8 +39,10 @@ export interface ClipCamera {
   /** Hero view used for the 'three-quarter' preset: 0 = front (+Z), 90 = figure's left side (+X). */
   azimuthDeg: number
   elevationDeg: number
-  /** Framing for auto-fit: 'all' (figure + props, default) or 'figure'. */
+  /** Framing for auto-fit: 'all' (figure + nearby props, default) or 'figure'. */
   fit?: 'all' | 'figure'
+  /** Extra zoom on top of auto-fit (>1 = closer). Default 1. */
+  zoom?: number
 }
 
 /** "This body landmark must touch that prop anchor" — checked by the validator. */

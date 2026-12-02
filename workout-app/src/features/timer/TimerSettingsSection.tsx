@@ -1,9 +1,242 @@
 /**
  * CONTRACT (owned by the timer module): settings section embedded in the
  * Settings page — default rest, auto-start, sound/vibration, alert mode
- * (standard / ring on silent / vibrate), notification permission status.
- * Placeholder until implemented.
+ * (standard / ring on silent / vibrate, Android), keep screen on, and the
+ * notification permission status with an in-context request button, plus the
+ * Android battery tip (deep link to the system list).
+ *
+ *   <TimerSettingsSection />   // renders two ListGroups; full-bleed, brings its own gutters
  */
+import { useState, type ReactNode } from 'react'
+import { setSettings, useSettings } from '@/app/settings'
+import { useStrings } from '@/i18n'
+import { keepAwakeSupported } from '@/native/keepAwake'
+import { Button, Duration, ListGroup, ListRow, Sheet, Stepper } from '@/ui'
+import { formatClock } from '@/ui/Duration'
+import {
+  BellIcon,
+  InfoIcon,
+  RepeatIcon,
+  SpeakerHighIcon,
+  SunIcon,
+  TimerIcon,
+  VibrateIcon,
+  WarningCircleIcon,
+} from '@/ui/icons'
+import type { RestAlertMode } from './nativeSync'
+import { timerStrings } from './strings'
+import { useTimerPrefs } from './timerPrefs'
+import { useTimerPermissions } from './useTimerPermissions'
+
+const MIN_REST = 30
+const MAX_REST = 300
+const REST_STEP = 15
+const ALERT_MODES: RestAlertMode[] = ['standard', 'alarm', 'vibrate']
+
 export function TimerSettingsSection() {
-  return null
+  const t = useStrings(timerStrings).settings
+  const s = useSettings()
+  const alertMode = useTimerPrefs((p) => p.alertMode)
+  const setAlertMode = useTimerPrefs((p) => p.setAlertMode)
+  const perms = useTimerPermissions()
+  const android = perms.platform === 'android'
+  const [restOpen, setRestOpen] = useState(false)
+  const [modeOpen, setModeOpen] = useState(false)
+  const wakeOk = keepAwakeSupported()
+
+  return (
+    <div className="flex flex-col gap-6">
+      <ListGroup title={t.title}>
+        <ListRow
+          icon={<TimerIcon />}
+          label={t.defaultRest}
+          detail={<Duration seconds={s.defaultRestSec} />}
+          onClick={() => setRestOpen(true)}
+          chevron
+        />
+        <ListRow
+          icon={<RepeatIcon />}
+          label={t.autoStart}
+          description={t.autoStartHint}
+          switch={{ checked: s.autoStartRest, onCheckedChange: (v) => void setSettings({ autoStartRest: v }) }}
+        />
+        <ListRow
+          icon={<SpeakerHighIcon />}
+          label={t.sound}
+          switch={{ checked: s.restSound, onCheckedChange: (v) => void setSettings({ restSound: v }) }}
+        />
+        <ListRow
+          icon={<VibrateIcon />}
+          label={t.vibration}
+          switch={{ checked: s.restVibration, onCheckedChange: (v) => void setSettings({ restVibration: v }) }}
+        />
+        {android && (
+          <ListRow
+            icon={<BellIcon />}
+            label={t.alertMode}
+            detail={t.alertModes[alertMode]}
+            onClick={() => setModeOpen(true)}
+            chevron
+          />
+        )}
+        <ListRow
+          icon={<SunIcon />}
+          label={t.keepScreenOn}
+          description={wakeOk ? undefined : t.keepScreenOnUnsupported}
+          disabled={!wakeOk}
+          switch={{ checked: s.keepScreenOn && wakeOk, onCheckedChange: (v) => void setSettings({ keepScreenOn: v }) }}
+        />
+      </ListGroup>
+
+      <NotificationsGroup perms={perms} />
+
+      <RestPickerSheet open={restOpen} onOpenChange={setRestOpen} value={s.defaultRestSec} />
+
+      <Sheet open={modeOpen} onOpenChange={setModeOpen} title={t.alertMode}>
+        <ListGroup footer={t.alertModeFooter} className="-mx-4">
+          {ALERT_MODES.map((m) => (
+            <ListRow
+              key={m}
+              label={t.alertModes[m]}
+              description={t.alertModeHints[m]}
+              selected={alertMode === m}
+              onClick={() => {
+                setAlertMode(m)
+                setModeOpen(false)
+              }}
+            />
+          ))}
+        </ListGroup>
+      </Sheet>
+    </div>
+  )
 }
+
+/* ───────────────────────── notifications ───────────────────────── */
+
+function NotificationsGroup({ perms }: { perms: ReturnType<typeof useTimerPermissions> }) {
+  const t = useStrings(timerStrings).settings
+  const { platform, notifications: st, android } = perms
+  const why = platform === 'android' ? t.notifWhyAndroid : platform === 'web' ? t.notifWhyWeb : undefined
+
+  let help: ReactNode = null
+  if (st === 'prompt') {
+    help = <Hint action={<Button variant="secondary" onClick={() => void perms.request()}>{t.allowNotifications}</Button>} />
+  } else if (st === 'denied') {
+    help =
+      platform === 'android' ? (
+        <Hint
+          icon={<WarningCircleIcon />}
+          text={t.notifDenied}
+          action={
+            <Button variant="secondary" onClick={() => void perms.openNotificationSettings()}>
+              {t.openNotificationSettings}
+            </Button>
+          }
+        />
+      ) : (
+        <Hint icon={<WarningCircleIcon />} text={platform === 'web' ? t.notifDeniedWeb : t.notifDenied} />
+      )
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <ListGroup title={t.notifications} footer={platform === 'web' ? t.webHonest : undefined}>
+        <ListRow icon={<BellIcon />} label={t.notifications} description={why} detail={t.notifStatus[st]} />
+      </ListGroup>
+      {help}
+
+      {platform === 'android' && android && (
+        <>
+          {st === 'granted' && android.exactAlarm === 'denied' && (
+            <Hint
+              icon={<InfoIcon />}
+              text={t.exactAlarmOff}
+              action={
+                <Button variant="secondary" onClick={() => void perms.openExactAlarmSettings()}>
+                  {t.allowExactAlarm}
+                </Button>
+              }
+            />
+          )}
+          {st === 'granted' && android.promoted === 'denied' && (
+            <Hint
+              icon={<InfoIcon />}
+              text={t.liveUpdatesOff}
+              action={
+                <Button variant="secondary" onClick={() => void perms.openNotificationSettings(true)}>
+                  {t.openLiveUpdates}
+                </Button>
+              }
+            />
+          )}
+          {android.batteryUnrestricted ? (
+            <Hint icon={<InfoIcon />} text={t.batteryOk} />
+          ) : (
+            <Hint
+              icon={<InfoIcon />}
+              title={t.batteryTitle}
+              text={t.batteryBody}
+              action={
+                <Button variant="secondary" onClick={() => void perms.openBatterySettings()}>
+                  {t.openBatterySettings}
+                </Button>
+              }
+            />
+          )}
+        </>
+      )}
+    </div>
+  )
+}
+
+/** A short explanatory block under a group: optional icon + title + text, then one action. */
+function Hint({ icon, title, text, action }: { icon?: ReactNode; title?: string; text?: string; action?: ReactNode }) {
+  return (
+    <div className="flex gap-3 px-4">
+      {icon && <span className="mt-0.5 grid size-6 shrink-0 place-items-center text-ink-3 [&_svg]:size-5">{icon}</span>}
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
+        {(title || text) && (
+          <p className="text-caption text-ink-2">
+            {title && <span className="block text-label text-ink">{title}</span>}
+            {text}
+          </p>
+        )}
+        {action}
+      </div>
+    </div>
+  )
+}
+
+/* ───────────────────────── default rest picker ───────────────────────── */
+
+function RestPickerSheet({ open, onOpenChange, value }: { open: boolean; onOpenChange: (o: boolean) => void; value: number }) {
+  const t = useStrings(timerStrings).settings
+  // Local value while the sheet is open (the live query lags behind fast auto-repeat), written through.
+  const [draft, setDraft] = useState(value)
+  const [wasOpen, setWasOpen] = useState(open)
+  if (open !== wasOpen) {
+    setWasOpen(open)
+    if (open) setDraft(clampRest(value))
+  }
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange} title={t.defaultRest} description={t.defaultRestHint}>
+      <div className="pb-2 pt-2">
+        <Stepper
+          label={t.defaultRest}
+          value={draft}
+          step={REST_STEP}
+          min={MIN_REST}
+          max={MAX_REST}
+          format={formatClock}
+          onValueChange={(v) => {
+            setDraft(v)
+            void setSettings({ defaultRestSec: v })
+          }}
+        />
+      </div>
+    </Sheet>
+  )
+}
+
+const clampRest = (v: number) => Math.min(MAX_REST, Math.max(MIN_REST, Math.round(v / REST_STEP) * REST_STEP))

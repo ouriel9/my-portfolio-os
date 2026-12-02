@@ -12,7 +12,7 @@ import * as THREE from 'three'
 import { type V3, add, addScaled, clamp, cross, dist, dot, len, lerp, normalize, rejectFrom, scale, sub } from '../rig/math'
 import { SIT_DEPTH } from '../rig/proportions'
 import type { Anchor, Bounds } from './types'
-import { Assembly, type Materials, PartBuilder, type Placement, geo, stretchBetween, worldToLocal, worldDirToLocal } from './kit'
+import { Assembly, type Materials, PartBuilder, type Placement, UNIT_GEOMETRIES, geo, stretchBetween, worldToLocal, worldDirToLocal } from './kit'
 
 export type AttachmentKind = 'rope' | 'd-handle' | 'v-handle' | 'bar' | 'none'
 
@@ -113,8 +113,7 @@ function solveAttachment(cfg: AttachmentConfig, s: CableState, pulley: V3): Solv
   }
 }
 
-const UNIT_CYL = new THREE.CylinderGeometry(1, 1, 1, 12, 1)
-UNIT_CYL.translate(0, 0, 0)
+const UNIT_CYL = UNIT_GEOMETRIES.cylinder
 
 /** Three.js view of an attachment + the cable; everything in the owner's local space. */
 function attachmentView(cfg: AttachmentConfig, mats: Materials) {

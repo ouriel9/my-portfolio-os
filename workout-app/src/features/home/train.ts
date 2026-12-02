@@ -1,0 +1,136 @@
+/**
+ * Pure logic behind the Train tab: next workout with a manual override, the
+ * week strip, break detection and a typical-duration estimate.
+ * Kept free of React and Dexie so it is unit-tested (train.test.ts).
+ */
+import { addDays, startOfDay, startOfWeek } from '@/core/dates'
+import { nextWorkout } from '@/core/rotation'
+import type { Program, ProgramWorkout, Session } from '@/core/types'
+
+/** Days without any finished session before the "welcome back" note shows. */
+export const BREAK_DAYS = 14
+
+/** "Do B instead of A": stored per device until a session of that program finishes. */
+export interface NextOverride {
+  programId: string
+  workoutId: string
+  /** When it was set (ms). A session of the program finishing after this clears it. */
+  at: number
+}
+
+type SessionLike = Pick<Session, 'id' | 'programId' | 'workoutId' | 'startedAt' | 'endedAt'>
+
+/** Most recent finished session that belongs to the program's rotation. Newest-first input. */
+export function lastRotationSession<S extends SessionLike>(program: Program, newestFirst: readonly S[]): S | null {
+  return (
+    newestFirst.find(
+      (s) => s.endedAt != null && s.programId === program.id && program.workouts.some((w) => w.id === s.workoutId),
+    ) ?? null
+  )
+}
+
+/** An override is live while it points at a workout of this program and nothing of the program finished since. */
+export function isOverrideLive(
+  override: NextOverride | null | undefined,
+  program: Program,
+  lastFinished: Pick<Session, 'endedAt'> | null,
+): override is NextOverride {
+  if (!override || override.programId !== program.id) return false
+  if (!program.workouts.some((w) => w.id === override.workoutId)) return false
+  return !(lastFinished?.endedAt != null && lastFinished.endedAt > override.at)
+}
+
+export interface NextResolution {
+  /** What the Train tab offers now. */
+  workout: ProgramWorkout
+  /** What the plain rotation says (A → B → A…). */
+  rotation: ProgramWorkout
+  /** True when the user picked something other than the rotation's choice. */
+  overridden: boolean
+}
+
+export function resolveNext(
+  program: Program,
+  newestFirst: readonly Session[],
+  override: NextOverride | null | undefined,
+): NextResolution | null {
+  const last = lastRotationSession(program, newestFirst)
+  const rotation = nextWorkout(program, last ? [last] : [])
+  if (!rotation) return null
+  if (isOverrideLive(override, program, last)) {
+    const picked = program.workouts.find((w) => w.id === override.workoutId)!
+    return { workout: picked, rotation, overridden: picked.id !== rotation.id }
+  }
+  return { workout: rotation, rotation, overridden: false }
+}
+
+/** Whole calendar days between two instants (local time), b − a. */
+export function calendarDays(a: number, b: number): number {
+  return Math.round((startOfDay(b) - startOfDay(a)) / 864e5)
+}
+
+/** Days since the last finished session when it is a break (≥ BREAK_DAYS), else null. */
+export function breakDays(lastFinishedAt: number | null | undefined, now = Date.now()): number | null {
+  if (lastFinishedAt == null) return null
+  const d = calendarDays(lastFinishedAt, now)
+  return d >= BREAK_DAYS ? d : null
+}
+
+/* ───────────────────────── Week strip ───────────────────────── */
+
+export interface WeekDot {
+  sessionId: string
+  /** Position of the workout in the active program (colour), −1 = other / ad-hoc. */
+  colorIndex: number
+  title: string
+  active: boolean
+}
+
+export interface WeekDay {
+  /** Local midnight of the day. */
+  start: number
+  isToday: boolean
+  isFuture: boolean
+  dots: WeekDot[]
+}
+
+/** The 7 days of the week containing `now`, each with the sessions started that day (oldest first). */
+export function buildWeek(
+  sessions: readonly Pick<Session, 'id' | 'programId' | 'workoutId' | 'startedAt' | 'endedAt' | 'title'>[],
+  program: Pick<Program, 'id' | 'workouts'> | null,
+  now = Date.now(),
+  weekStartsOn: 0 | 1 = 0,
+): WeekDay[] {
+  const first = startOfWeek(now, weekStartsOn)
+  const today = startOfDay(now)
+  const days: WeekDay[] = Array.from({ length: 7 }, (_, i) => {
+    const start = addDays(first, i)
+    return { start, isToday: start === today, isFuture: start > today, dots: [] }
+  })
+  const sorted = [...sessions].sort((a, b) => a.startedAt - b.startedAt)
+  for (const s of sorted) {
+    const day = startOfDay(s.startedAt)
+    const slot = days.find((d) => d.start === day)
+    if (!slot) continue
+    const colorIndex =
+      program && s.programId === program.id ? program.workouts.findIndex((w) => w.id === s.workoutId) : -1
+    slot.dots.push({ sessionId: s.id, colorIndex, title: s.title, active: s.endedAt == null })
+  }
+  return days
+}
+
+export const weekSessionCount = (week: readonly WeekDay[]) => week.reduce((n, d) => n + d.dots.length, 0)
+
+/* ───────────────────────── Duration ───────────────────────── */
+
+/** Typical length in minutes from recent sessions (median of up to 3, rounded to 5), null without data. */
+export function typicalMinutes(durationsMs: readonly number[]): number | null {
+  const mins = durationsMs
+    .slice(0, 3)
+    .map((d) => d / 60000)
+    .filter((m) => m >= 5 && m <= 360)
+    .sort((a, b) => a - b)
+  if (!mins.length) return null
+  const mid = mins[Math.floor(mins.length / 2)]
+  return Math.max(5, Math.round(mid / 5) * 5)
+}

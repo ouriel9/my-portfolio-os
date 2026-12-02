@@ -35,6 +35,25 @@ describe('rest timer store', () => {
     expect(remainingSec(useTimer.getState())).toBe(45)
   })
 
+  it('stamps startedAt on start and keeps it across ±15 / pause', () => {
+    useTimer.getState().start(60, { label: 'x' })
+    const startedAt = useTimer.getState().startedAt
+    expect(startedAt).toBe(Date.now())
+    vi.advanceTimersByTime(1000)
+    useTimer.getState().adjust(15)
+    useTimer.getState().pause()
+    useTimer.getState().resume()
+    expect(useTimer.getState().startedAt).toBe(startedAt)
+  })
+
+  it('marks finished at a given time (late finish keeps the real end)', () => {
+    useTimer.getState().start(5, { label: 'x' })
+    const endsAt = useTimer.getState().endsAt!
+    vi.advanceTimersByTime(60_000)
+    useTimer.getState().markFinished(endsAt)
+    expect(useTimer.getState().finishedAt).toBe(endsAt)
+  })
+
   it('marks finished', () => {
     useTimer.getState().start(5, { label: 'x' })
     useTimer.getState().markFinished()

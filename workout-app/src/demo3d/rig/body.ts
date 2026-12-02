@@ -202,6 +202,18 @@ const PATCHES: Patch[] = [
   { m: null, space: 'leg', y: TH - 0.004, ang: 0, w: 0.024, h: 0.03, amp: 0.011 },
   { m: null, space: 'leg', y: TH, ang: 90, w: 0.02, h: 0.03, amp: 0.003 },
   { m: null, space: 'leg', y: TH, ang: -90, w: 0.02, h: 0.03, amp: 0.004 },
+  // highlight regions (no relief): make multi-head muscles read as one area
+  { m: 'quads', space: 'leg', y: 0.24, ang: 15, w: 0.085, h: 0.19, amp: 0 },
+  { m: 'hamstrings', space: 'leg', y: 0.22, ang: 180, w: 0.07, h: 0.17, amp: 0 },
+  { m: 'calves', space: 'leg', y: TH + 0.15, ang: 180, w: 0.055, h: 0.13, amp: 0 },
+  { m: 'triceps', space: 'arm', y: 0.15, ang: 175, w: 0.045, h: 0.12, amp: 0 },
+  { m: 'forearms', space: 'arm', y: UA + 0.08, ang: 20, w: 0.05, h: 0.1, amp: 0 },
+  { m: 'abs', space: 'torso', y: 0.21, ang: 0, w: 0.06, h: 0.13, amp: 0 },
+  { m: 'lats', space: 'torso', y: 0.32, ang: 118, w: 0.09, h: 0.13, amp: 0 },
+  { m: 'chest', space: 'torso', y: 0.36, ang: 22, w: 0.085, h: 0.065, amp: 0 },
+  { m: 'glutes', space: 'torso', y: -0.03, ang: 150, w: 0.095, h: 0.085, amp: 0 },
+  { m: 'traps', space: 'torso', y: 0.5, ang: 150, w: 0.07, h: 0.07, amp: 0 },
+  { m: 'lower-back', space: 'torso', y: 0.16, ang: 170, w: 0.045, h: 0.1, amp: 0 },
   // calves
   { m: 'calves', space: 'leg', y: TH + 0.12, ang: -148, w: 0.032, h: 0.085, amp: 0.01 },
   { m: 'calves', space: 'leg', y: TH + 0.11, ang: 148, w: 0.028, h: 0.075, amp: 0.008 },

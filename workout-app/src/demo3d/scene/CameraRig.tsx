@@ -76,7 +76,7 @@ export function CameraRig({
       el = Math.asin(Math.max(-1, Math.min(1, rel.y / r))) / DEG
     }
     const dir = viewDir(az, el)
-    const fit = distance ?? fitDistance(bounds, dir, cam.fov, aspect, 1.08)
+    const fit = distance ?? fitDistance(bounds, dir, cam.fov, aspect, 1.0)
     fitRef.current = fit
     const dist = fit * distanceScale
     goal.current = { target: t, az, el, dist }

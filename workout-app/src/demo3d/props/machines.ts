@@ -13,11 +13,13 @@ import { ANKLE_HEIGHT, LEG_PROFILE, SHANK, THIGH, sampleLimb } from '../rig/prop
 import { type SolvedPose, solvePose } from '../rig/pose'
 import { landmark } from '../rig/landmarks'
 import type { Anchor, Bounds } from './types'
-import { Assembly, type Materials, PartBuilder, type Placement, geo, stretchBetween } from './kit'
+import { Assembly, type Materials, PartBuilder, type Placement, UNIT_GEOMETRIES, geo, stretchBetween } from './kit'
 
 const X: V3 = [1, 0, 0]
 const Y: V3 = [0, 1, 0]
 const Z: V3 = [0, 0, 1]
+/** Side-handle axis: angled up-forward so it lies across the palm of an arm reaching down to it. */
+const HANDLE_AXIS: V3 = normalize([0, 0.62, 0.78])
 
 /* ───────────────────────── Shared helpers ───────────────────────── */
 
@@ -183,8 +185,8 @@ export class LegExtension extends Assembly<LeverState> {
       backrest: { p: this.back.p, normal: this.back.n },
       shinPadL: { p: add(contact, [0.095, 0, 0]), normal: scale(this.frontDir(s.lever), -1) },
       shinPadR: { p: add(contact, [-0.095, 0, 0]), normal: scale(this.frontDir(s.lever), -1) },
-      handleL: { p: [0.27, this.seatHeight + 0.05, hz], axis: Z },
-      handleR: { p: [-0.27, this.seatHeight + 0.05, hz], axis: Z },
+      handleL: { p: [0.27, this.seatHeight + 0.05, hz], axis: HANDLE_AXIS },
+      handleR: { p: [-0.27, this.seatHeight + 0.05, hz], axis: HANDLE_AXIS },
     }
   }
   protected localBounds(): Bounds {
@@ -212,8 +214,8 @@ export class LegExtension extends Assembly<LeverState> {
     // side handles
     for (const sx of [-1, 1]) {
       const h: V3 = [sx * 0.27, this.seatHeight + 0.05, this.hipLocal[2] + 0.13]
-      addHandle(b, h, Z, 0.14)
-      b.add('frame', geo.tube([sx * 0.27, this.seatHeight + 0.05, h[2] - 0.08], [sx * 0.2, this.seatHeight - 0.1, h[2] - 0.12], 0.035, 0.035, X))
+      addHandle(b, h, HANDLE_AXIS, 0.13)
+      b.add('frame', geo.tube(addScaled(h, HANDLE_AXIS, -0.07), [sx * 0.2, this.seatHeight - 0.1, h[2] - 0.12], 0.035, 0.035, X))
     }
     root.add(b.build(mats, 'leg-ext'))
     const setLift = stackTower(root, mats, [-0.62, 0, -0.35], 1.5)
@@ -307,8 +309,8 @@ export class SeatedLegCurl extends Assembly<LeverState> {
       calfPadR: { p: add(contact, [-0.095, 0, 0]), normal: scale(this.backDir(s.lever), -1) },
       thighPadL: { p: add(tc, [0.1, 0, 0]), normal: [0, -1, 0] },
       thighPadR: { p: add(tc, [-0.1, 0, 0]), normal: [0, -1, 0] },
-      handleL: { p: [0.28, this.seatHeight + 0.06, hz], axis: Z },
-      handleR: { p: [-0.28, this.seatHeight + 0.06, hz], axis: Z },
+      handleL: { p: [0.28, this.seatHeight + 0.06, hz], axis: HANDLE_AXIS },
+      handleR: { p: [-0.28, this.seatHeight + 0.06, hz], axis: HANDLE_AXIS },
     }
   }
   protected localBounds(): Bounds {
@@ -336,8 +338,8 @@ export class SeatedLegCurl extends Assembly<LeverState> {
     b.add('foam', geo.roller([0.015, tr[1], tr[2]], [0.205, tr[1], tr[2]], this.rollerRadius))
     for (const sx of [-1, 1]) {
       const h: V3 = [sx * 0.28, this.seatHeight + 0.06, this.hipLocal[2] + 0.15]
-      addHandle(b, h, Z, 0.14)
-      b.add('frame', geo.tube(addScaled(h, Z, -0.07), [sx * 0.2, this.seatHeight - 0.1, h[2] - 0.12], 0.035, 0.035, X))
+      addHandle(b, h, HANDLE_AXIS, 0.13)
+      b.add('frame', geo.tube(addScaled(h, HANDLE_AXIS, -0.07), [sx * 0.2, this.seatHeight - 0.1, h[2] - 0.12], 0.035, 0.035, X))
     }
     root.add(b.build(mats, 'seated-curl'))
     const setLift = stackTower(root, mats, [-0.62, 0, -0.4], 1.5)
@@ -806,8 +808,8 @@ export class HipMachine extends Assembly<HipMachineState> {
       backrest: { p: this.back.p, normal: this.back.n },
       kneePadL: { p: pl.p, normal: pl.n },
       kneePadR: { p: pr.p, normal: pr.n },
-      handleL: { p: [0.27, this.seatHeight + 0.05, -0.02], axis: Z },
-      handleR: { p: [-0.27, this.seatHeight + 0.05, -0.02], axis: Z },
+      handleL: { p: [0.27, this.seatHeight + 0.05, -0.02], axis: HANDLE_AXIS },
+      handleR: { p: [-0.27, this.seatHeight + 0.05, -0.02], axis: HANDLE_AXIS },
     }
   }
   protected localBounds(): Bounds {
@@ -821,8 +823,9 @@ export class HipMachine extends Assembly<HipMachineState> {
     b.add('frame', geo.tube([-0.4, 0.035, -0.68], [0.4, 0.035, -0.68], 0.07, 0.07, Z))
     b.add('frame', geo.beam([0, 0.07, -0.6], addScaled(bc, this.back.n, -0.09), 0.07, X))
     for (const sx of [-1, 1]) {
-      addHandle(b, [sx * 0.27, this.seatHeight + 0.05, -0.02], Z, 0.14)
-      b.add('frame', geo.tube([sx * 0.27, this.seatHeight + 0.05, -0.09], [sx * 0.2, this.seatHeight - 0.1, -0.12], 0.035, 0.035, X))
+      const h: V3 = [sx * 0.27, this.seatHeight + 0.05, -0.02]
+      addHandle(b, h, HANDLE_AXIS, 0.13)
+      b.add('frame', geo.tube(addScaled(h, HANDLE_AXIS, -0.07), [sx * 0.2, this.seatHeight - 0.1, -0.12], 0.035, 0.035, X))
     }
     root.add(b.build(mats, 'hip-machine'))
     const setLift = stackTower(root, mats, [0, 0, -0.95], 1.4)
@@ -939,7 +942,7 @@ export class AbCrunch extends Assembly<AbCrunchState> {
     }
     const hL = mkHandle()
     const hR = mkHandle()
-    const UNIT = new THREE.CylinderGeometry(1, 1, 1, 10)
+    const UNIT = UNIT_GEOMETRIES.cylinder
     const armR = new THREE.Mesh(UNIT, mats.frame)
     const bridge = new THREE.Mesh(UNIT, mats.frame)
     root.add(armR, bridge)

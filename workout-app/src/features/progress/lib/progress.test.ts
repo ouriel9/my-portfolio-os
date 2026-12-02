@@ -1,0 +1,201 @@
+import { describe, expect, it } from 'vitest'
+import { prsForSet } from '@/core/stats'
+import type { WorkoutSet } from '@/core/types'
+import { makeBodyweightAt } from './bodyweight'
+import { availableMetrics, inRange, metricSeries, rangeStart } from './metrics'
+import { buildPRFeed, exercisePRs } from './prFeed'
+import { bucketByWeek, groupByBand, muscleRows, shiftWeek, weekBounds, weekStartFor } from './weeks'
+import { exerciseSeries } from '@/core/stats'
+
+let n = 0
+const set = (
+  sessionId: string,
+  weightKg: number,
+  reps: number,
+  at: number,
+  kind: WorkoutSet['kind'] = 'normal',
+  exerciseId = 'ex',
+): WorkoutSet => ({
+  id: `s${n++}`,
+  sessionId,
+  sessionExerciseId: `se-${sessionId}`,
+  exerciseId,
+  index: n,
+  kind,
+  weightKg,
+  reps,
+  rpe: null,
+  done: true,
+  completedAt: at,
+  createdAt: at,
+})
+
+/* ───────────────────────── PR feed ───────────────────────── */
+
+describe('PR feed builder', () => {
+  it('never mints PRs in the first session', () => {
+    const r = exercisePRs('ex', [set('a', 60, 8, 1), set('a', 70, 8, 2), set('a', 80, 8, 3)])
+    expect(r.events).toHaveLength(0)
+    expect(r.kindsBySet.size).toBe(0)
+  })
+
+  it('one event per exercise per session with the best headline', () => {
+    const sets = [set('a', 60, 8, 1), set('b', 62.5, 8, 10), set('b', 65, 6, 11), set('c', 65, 7, 20)]
+    const r = exercisePRs('ex', sets)
+    expect(r.events.map((e) => e.sessionId)).toEqual(['b', 'c'])
+    const b = r.events[0]
+    expect(b.kind).toBe('e1rm')
+    expect(b.kinds).toContain('weight')
+    expect(b.setIds).toHaveLength(2)
+    // c: 65 × 7 beats 65 × 6 → e1RM PR (heavier e1RM), not just reps
+    expect(r.events[1].kind).toBe('e1rm')
+  })
+
+  it('rep PR at a load used before', () => {
+    const r = exercisePRs('ex', [set('a', 60, 8, 1), set('b', 60, 9, 10)])
+    // 60 × 9 has a higher e1RM than 60 × 8, so e1RM wins the headline; reps only when nothing else
+    expect(r.events[0].kind).toBe('e1rm')
+    const r2 = exercisePRs('ex', [set('a', 60, 12, 1), set('b', 60, 11, 5), set('c', 50, 13, 10), set('d', 50, 14, 20)])
+    expect(r2.events.find((e) => e.sessionId === 'd')!.kind).toBe('reps')
+  })
+
+  it('assisted pull-ups only earn "less assistance" (no weight PR)', () => {
+    const traits = { bodyweight: true }
+    const r = exercisePRs('pu', [set('a', -30, 8, 1), set('b', -25, 8, 10), set('c', 5, 6, 20)], traits)
+    expect(r.events[0].kind).toBe('assist')
+    expect(r.events[1].kind).toBe('weight')
+    expect(r.events.every((e) => !e.kinds.includes('e1rm'))).toBe(true)
+  })
+
+  it('ignores warm-ups and drop sets for e1RM', () => {
+    const r = exercisePRs('ex', [set('a', 60, 8, 1), set('b', 100, 5, 10, 'warmup'), set('c', 70, 5, 20, 'drop')])
+    expect(r.events.map((e) => e.sessionId)).toEqual(['c'])
+    expect(r.events[0].kinds).not.toContain('e1rm')
+  })
+
+  it('matches core prsForSet on randomised histories', () => {
+    let seed = 7
+    const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32)
+    for (let trial = 0; trial < 40; trial++) {
+      const bodyweight = trial % 3 === 0
+      const traits = { bodyweight }
+      const sets: WorkoutSet[] = []
+      let t = 1
+      for (let s = 0; s < 12; s++) {
+        const count = 1 + Math.floor(rand() * 4)
+        for (let k = 0; k < count; k++) {
+          const w = bodyweight ? Math.round((rand() * 40 - 25) / 2.5) * 2.5 : 40 + Math.round((rand() * 30) / 2.5) * 2.5
+          const kind = rand() < 0.1 ? 'warmup' : rand() < 0.1 ? 'drop' : 'normal'
+          sets.push(set(`t${trial}-${s}`, w, 3 + Math.floor(rand() * 10), t++, kind))
+        }
+      }
+      const { kindsBySet } = exercisePRs('ex', sets, traits)
+      const firstSession = sets.find((s) => s.kind !== 'warmup')?.sessionId
+      for (const s of sets) {
+        if (s.sessionId === firstSession) continue
+        const history = sets.filter((h) => h.completedAt < s.completedAt)
+        expect(kindsBySet.get(s.id) ?? []).toEqual(prsForSet(s, history, traits))
+      }
+    }
+  })
+
+  it('aggregates across exercises, newest first, with per-session counts', () => {
+    const byEx = new Map([
+      ['a', [set('s1', 60, 8, 1, 'normal', 'a'), set('s2', 65, 8, 10, 'normal', 'a')]],
+      ['b', [set('s1', 20, 10, 2, 'normal', 'b'), set('s2', 22, 10, 11, 'normal', 'b'), set('s3', 24, 10, 30, 'normal', 'b')]],
+    ])
+    const feed = buildPRFeed(byEx, () => ({}))
+    expect(feed.events.map((e) => e.sessionId)).toEqual(['s3', 's2', 's2'])
+    expect(feed.countBySession.get('s2')).toBe(2)
+    expect(feed.countBySession.get('s3')).toBe(1)
+    expect(feed.countBySession.has('s1')).toBe(false)
+  })
+})
+
+/* ───────────────────────── Metrics ───────────────────────── */
+
+describe('metric series', () => {
+  const series = exerciseSeries([
+    set('a', 60, 8, 1),
+    set('b', 62.5, 8, 10),
+    set('c', 60, 8, 20),
+    set('d', 65, 8, 30),
+  ])
+  it('flags chart PRs as a running maximum, never on the first point', () => {
+    const pts = metricSeries(series, 'max')
+    expect(pts.map((p) => p.pr)).toEqual([false, true, false, true])
+  })
+  it('low-confidence e1RM points are never PRs', () => {
+    const s = exerciseSeries([set('a', 60, 8, 1), set('b', 70, 12, 10)])
+    const pts = metricSeries(s, 'e1rm')
+    expect(pts[1].lowConfidence).toBe(true)
+    expect(pts[1].pr).toBe(false)
+  })
+  it('bodyweight exercises lead with reps; e1RM and volume need a bodyweight', () => {
+    expect(availableMetrics({ bodyweight: true }, false)).toEqual(['reps', 'max'])
+    expect(availableMetrics({ bodyweight: true }, true)[0]).toBe('reps')
+    expect(availableMetrics({}, false)[0]).toBe('e1rm')
+  })
+  it('ranges are calendar months back from today', () => {
+    const now = new Date(2026, 11, 2, 15).getTime()
+    expect(new Date(rangeStart('3m', now)!).getMonth()).toBe(8)
+    expect(new Date(rangeStart('1y', now)!).getFullYear()).toBe(2025)
+    expect(rangeStart('all', now)).toBeNull()
+    const pts = [{ at: new Date(2026, 5, 1).getTime() }, { at: new Date(2026, 10, 20).getTime() }]
+    expect(inRange(pts, '1m', now)).toHaveLength(1)
+    expect(inRange(pts, 'all', now)).toHaveLength(2)
+  })
+})
+
+/* ───────────────────────── Weeks ───────────────────────── */
+
+describe('week bucketing', () => {
+  const day = (m: number, d: number, h = 12) => new Date(2026, m - 1, d, h).getTime()
+  it('Hebrew weeks start on Sunday regardless of the setting', () => {
+    expect(weekStartFor('he', 1)).toBe(0)
+    expect(weekStartFor('en', 1)).toBe(1)
+  })
+  it('bounds are local midnights, 7 days apart', () => {
+    // Wed 2 Dec 2026
+    const { start, end } = weekBounds(day(12, 2), 0)
+    expect(new Date(start).getDay()).toBe(0)
+    expect(new Date(start).getDate()).toBe(29)
+    expect(new Date(end).getDate()).toBe(6)
+    expect(new Date(weekBounds(day(12, 2), 1).start).getDay()).toBe(1)
+  })
+  it('steps across DST changes by calendar days', () => {
+    // Israel DST ends late October; a week step must land on Sunday midnight.
+    const { start } = weekBounds(day(10, 20), 0)
+    const next = shiftWeek(start, 1)
+    expect(new Date(next).getDay()).toBe(0)
+    expect(new Date(next).getHours()).toBe(0)
+  })
+  it('buckets Saturday and Sunday into different Sunday-first weeks', () => {
+    const b = bucketByWeek([day(11, 28), day(11, 29), day(12, 2)], (t) => t, 0)
+    expect([...b.values()].map((v) => v.length)).toEqual([1, 2])
+    const m = bucketByWeek([day(11, 28), day(11, 29), day(12, 2)], (t) => t, 1)
+    expect([...m.values()].map((v) => v.length)).toEqual([2, 1])
+  })
+  it('muscle rows sort by sets and group by the 10–20 band', () => {
+    const rows = muscleRows({ chest: 12, triceps: 22, biceps: 6, lats: 0, quads: 10 })
+    expect(rows.map((r) => r.muscle)).toEqual(['triceps', 'chest', 'quads', 'biceps'])
+    expect(groupByBand(rows).map((g) => [g.group, g.rows.length])).toEqual([
+      ['above', 1],
+      ['in', 2],
+      ['below', 1],
+    ])
+  })
+})
+
+/* ───────────────────────── Bodyweight ───────────────────────── */
+
+describe('bodyweight lookup', () => {
+  const e = (day: string, kg: number) => ({ id: day, day, kg, createdAt: 0 })
+  const at = makeBodyweightAt([e('2026-11-20', 82), e('2026-11-01', 83), e('2026-11-27', 81.5)])
+  it('uses the latest entry on or before the day, else the earliest', () => {
+    expect(at(new Date(2026, 10, 25).getTime())).toBe(82)
+    expect(at(new Date(2026, 10, 27, 23).getTime())).toBe(81.5)
+    expect(at(new Date(2026, 9, 1).getTime())).toBe(83)
+    expect(makeBodyweightAt([])(0)).toBeNull()
+  })
+})
