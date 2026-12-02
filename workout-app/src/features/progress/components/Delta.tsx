@@ -26,9 +26,11 @@ export function Delta({
   const Icon = flat ? EqualsIcon : value > 0 ? ArrowUpIcon : ArrowDownIcon
   const sign = flat ? '' : value > 0 ? '+' : '−'
   return (
-    <span className={cn('inline-flex min-w-0 items-center gap-1.5', className)}>
+    // max-w-full: the suffix ("since 24 Sept") truncates first at large text sizes instead
+    // of pushing the page sideways; the value itself never shrinks.
+    <span className={cn('inline-flex min-w-0 max-w-full items-center gap-1.5', className)}>
       <Icon aria-hidden weight="bold" className="size-4 shrink-0" />
-      <Num value={`${sign}${text}`} unit={unit} className="font-semibold text-ink" />
+      <Num value={`${sign}${text}`} unit={unit} className="shrink-0 font-semibold text-ink" />
       {suffix && <span className="min-w-0 truncate">{suffix}</span>}
     </span>
   )

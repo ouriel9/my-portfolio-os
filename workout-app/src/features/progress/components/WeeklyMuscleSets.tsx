@@ -71,12 +71,12 @@ export function WeeklyMuscleSets({ sessions: finished, bodyweights }: { sessions
     <Section title={s.weeklyTitle}>
       {/* Week navigation under the title (not in the heading's action slot), so a large
           text size never squeezes the title into a column. */}
-      <div className="-mt-2 mb-2 flex items-center gap-3">
-        <p className="min-w-0 flex-1 text-caption text-ink-2">
-          {weekName ? `${weekName} · ` : ''}
-          <bdi>{range}</bdi>
+      <div className="-mt-2 mb-2 flex flex-wrap items-center gap-x-3">
+        <p className="min-w-[min(100%,14rem)] flex-1 text-caption text-ink-2">
+          {weekName && <span className="whitespace-nowrap">{weekName} ·</span>}{weekName && ' '}
+          <bdi className="whitespace-nowrap">{range}</bdi>
         </p>
-        <div className="-me-3 flex shrink-0">
+        <div className="-me-3 ms-auto flex shrink-0">
           <IconButton label={s.prevWeek} icon={<BackIcon />} onClick={() => setOffset((o) => o - 1)} />
           <IconButton label={s.nextWeek} icon={<ForwardIcon />} disabled={offset >= 0} onClick={() => setOffset((o) => Math.min(0, o + 1))} />
         </div>

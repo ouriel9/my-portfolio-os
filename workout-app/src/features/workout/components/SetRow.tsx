@@ -344,7 +344,8 @@ function Cell({
     >
       <span
         className={cn(
-          'max-w-full truncate text-screen-title font-bold leading-none num-condensed @max-[22rem]:text-title @max-[22rem]:leading-none',
+          // Narrow block (large text): the value scales with the block width instead of the text size.
+          'max-w-full truncate text-screen-title font-bold leading-none num-condensed @max-[22rem]:text-[min(1.25rem,7cqw)] @max-[22rem]:leading-none',
           ghost ? 'text-ink-3' : 'text-ink',
         )}
       >

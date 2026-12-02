@@ -31,7 +31,12 @@ test.describe('safety nets', () => {
     const bench = exercise(page, BENCH)
     await weightCell(bench, 1).click()
     await typeOnPad(pad(page, BENCH, 'משקל'), '70')
-    // On the web, browser back is left to the browser (Android back is handled natively).
+    // Browser / PWA back closes the keypad first and stays on the workout…
+    await page.goBack()
+    await expect(pad(page, BENCH, 'משקל')).toBeHidden()
+    await expect(page).toHaveURL(/#\/workout$/)
+    await expect(weightCell(bench, 1)).toHaveText('70')
+    // …and the next back leaves the screen.
     await page.goBack()
     await expect(page).toHaveURL(/#\/$/)
     await expect(page.getByRole('button', { name: /המשך אימון A/ })).toBeVisible()
@@ -40,6 +45,25 @@ test.describe('safety nets', () => {
     await expect(weightCell(exercise(page, BENCH), 1)).toHaveText('70')
     // Transient layers start closed.
     await expect(pad(page, BENCH, 'משקל')).toBeHidden()
+  })
+
+  test('browser back closes a sheet and stays put; a sheet closed by hand leaves no extra back step', async ({ page }) => {
+    const bench = exercise(page, BENCH)
+    const setSheet = page.getByRole('dialog', { name: 'סט 1' })
+    await bench.getByRole('button', { name: 'סט 1, סוג סט' }).click()
+    await expect(setSheet).toBeVisible()
+    await page.goBack()
+    await expect(setSheet).toBeHidden()
+    await expect(page).toHaveURL(/#\/workout$/)
+
+    // Closed from the UI (Escape): the next back leaves the workout screen right away.
+    await bench.getByRole('button', { name: 'סט 1, סוג סט' }).click()
+    await expect(setSheet).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(setSheet).toBeHidden()
+    await page.goBack()
+    await expect(page).toHaveURL(/#\/$/)
+    await expect(page.getByRole('button', { name: /המשך אימון A/ })).toBeVisible()
   })
 
   test('deleting a set offers undo, and undo brings back its values', async ({ page }) => {

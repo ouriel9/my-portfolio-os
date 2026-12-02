@@ -248,6 +248,7 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
         number: ni.numbers.get(ns.id) ?? ns.index + 1,
         logType: ni.ex.logType,
         values: effective(ns, ni.ghosts.get(ns.id)),
+        perHand: ni.ex.perHand,
       })
       if (ni.se.id !== fromSeId) next = `${ni.name} · ${next}`
       return { label: ni.name, next, sessionExerciseId: ns.sessionExerciseId, nextSetId: ns.id } satisfies Partial<RestMeta>
@@ -596,12 +597,22 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
       <PageHeader
         title={title}
         leading={<DayTag index={dayIndex} label={session.title} size="lg" />}
-        subtitle={session.focus}
+        subtitle={
+          largeText ? (
+            // Large text: the clock moves under the title so the top bar keeps room for "Finish".
+            <>
+              {session.focus && <>{session.focus} · </>}
+              <Elapsed since={session.startedAt} label={t.elapsed} className="text-ink-2" />
+            </>
+          ) : (
+            session.focus
+          )
+        }
         back="/"
         backLabel={t.leave}
         actions={
           <>
-            <Elapsed since={session.startedAt} label={t.elapsed} />
+            {!largeText && <Elapsed since={session.startedAt} label={t.elapsed} className="px-1 text-label text-ink-2" />}
             <Button variant="ghost" onClick={openFinish}>
               {t.finish}
             </Button>
@@ -811,10 +822,10 @@ function groupBySe(session: Session, sets: WorkoutSet[]) {
 }
 
 /** The workout clock in the top bar (re-renders itself only, once a second). */
-function Elapsed({ since, label }: { since: number; label: string }) {
+function Elapsed({ since, label, className }: { since: number; label: string; className?: string }) {
   const now = useNow(1000)
   return (
-    <span className="px-1 text-label text-ink-2" role="timer" aria-label={label}>
+    <span className={className} role="timer" aria-label={label}>
       <Duration seconds={(now - since) / 1000} />
     </span>
   )

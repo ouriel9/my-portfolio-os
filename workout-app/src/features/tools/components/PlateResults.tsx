@@ -79,13 +79,11 @@ export function PlateResults({ calc, units, onPickTarget, className }: PlateResu
         {(calc.status === 'exact' || calc.status === 'nearest' || calc.status === 'bar-only') && (
           // Labelled parts, each "label value unit", so the line reads right in Hebrew too
           // (one LTR equation put "מוט" next to the total and the unit next to the bar).
-          <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-ink-2">
+          <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-caption text-ink-2">
             <Part label={t.bar} value={calc.bar} unit={unit} />
             {perSide.length > 0 && (
               <>
-                <span aria-hidden>·</span>
                 <Part label={t.perSide} value={calc.perSideTotal} unit={unit} />
-                <span aria-hidden>·</span>
                 <Part label={t.total} value={achieved} unit={unit} strong />
               </>
             )}

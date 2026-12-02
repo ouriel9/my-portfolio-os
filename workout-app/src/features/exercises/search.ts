@@ -49,7 +49,9 @@ function fieldScore(field: string, q: string, terms: string[]): number {
   if (field.startsWith(q)) return 500
   const words = field.split(' ')
   const wordStart = terms.every((t) => words.some((w) => w.startsWith(t)))
-  if (field.includes(` ${q}`)) return 320
+  const at = field.indexOf(` ${q}`)
+  // A later word matches a little less ("Bench Press" over "… 45-Degree Bench").
+  if (at >= 0) return 320 - 10 * Math.min(4, field.slice(0, at).split(' ').length - 1)
   if (wordStart) return 260
   if (field.includes(q)) return 160
   if (terms.every((t) => field.includes(t))) return 80

@@ -5,6 +5,7 @@
 import '@/styles/index.css'
 import { createRoot } from 'react-dom/client'
 import { Capacitor } from '@capacitor/core'
+import Dexie from 'dexie'
 import { getSettings } from '@/core/repo'
 import { applyDocumentLocale, getLocale } from '@/i18n'
 import App from '@/app/App'
@@ -12,7 +13,7 @@ import { shouldSkipOnboarding } from '@/app/onboardingGate'
 import { ensureSeed } from '@/app/seed'
 import { applyTheme } from '@/app/settings'
 import { shellStrings } from '@/app/strings'
-import { toast } from '@/ui/Toaster'
+import { toast, toastError } from '@/ui/Toaster'
 import { initRestTimerSync } from '@/features/timer/sync'
 
 const native = (() => {
@@ -33,6 +34,20 @@ applyTheme()
 initRestTimerSync()
 
 void navigator.storage?.persist?.().catch(() => undefined)
+
+// Logging writes are fire-and-forget (one tap must never wait on IndexedDB). If one fails
+// (quota, a closed database), say so instead of letting the typed value vanish on reload.
+const isStorageError = (e: unknown) =>
+  e instanceof Dexie.DexieError || (typeof DOMException !== 'undefined' && e instanceof DOMException && e.name === 'QuotaExceededError')
+let lastStorageError = 0
+addEventListener('unhandledrejection', (ev) => {
+  if (!isStorageError(ev.reason)) return
+  console.error('storage write failed', ev.reason)
+  if (Date.now() - lastStorageError < 8000) return
+  lastStorageError = Date.now()
+  const t = shellStrings[getLocale()]
+  toastError(t.saveFailed, { duration: 10_000, action: { label: t.reload, onClick: () => location.reload() } })
+})
 
 async function bootstrap() {
   try {

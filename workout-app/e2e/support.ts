@@ -58,8 +58,10 @@ export async function pickNextWorkout(page: Page, name: string) {
 /* ───────────────────────── Workout ───────────────────────── */
 
 export const exercise = (page: Page, name: string) => page.getByRole('region', { name, exact: true })
-export const weightCell = (ex: Locator, n: number) => ex.getByRole('button', { name: `משקל בסט ${n}`, exact: true })
-export const repsCell = (ex: Locator, n: number) => ex.getByRole('button', { name: `חזרות בסט ${n}`, exact: true })
+/** A value cell. Its accessible name is "<field> in set n: <spoken value>", so match the prefix. */
+const cellName = (field: string, n: number) => new RegExp(`^${field} בסט ${n}(?::|$)`)
+export const weightCell = (ex: Locator, n: number) => ex.getByRole('button', { name: cellName('משקל', n) })
+export const repsCell = (ex: Locator, n: number) => ex.getByRole('button', { name: cellName('חזרות', n) })
 export const tick = (ex: Locator, n: number) => ex.getByRole('button', { name: `סימון סט ${n} כבוצע`, exact: true })
 export const untick = (ex: Locator, n: number) => ex.getByRole('button', { name: `ביטול הסימון של סט ${n}`, exact: true })
 export const restDock = (page: Page) => page.getByRole('region', { name: 'טיימר מנוחה', exact: true })

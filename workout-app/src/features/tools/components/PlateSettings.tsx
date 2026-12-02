@@ -57,16 +57,17 @@ function PlateChipsEditor({ setup }: { setup: PlateSetup }) {
   const chip = (p: number) => (
     <PlateToggle key={p} weight={p} on={on.has(p)} setup={setup} onToggle={() => toggle(p)} only={on.has(p) && on.size === 1} />
   )
+  // Four chips a row; at large text they reflow to fewer (never narrower than 4rem).
   return (
     <div className="flex flex-col gap-3">
       <span className="text-body text-ink">
         {t.plates} <span className="text-caption text-ink-2">({unit})</span>
       </span>
-      <div role="group" aria-label={t.plates} className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-2">
+      <div role="group" aria-label={t.plates} className="grid grid-cols-[repeat(auto-fill,minmax(max(4rem,calc((100%_-_1.5rem)/4)),1fr))] gap-2">
         {[...choices.standard, ...extra].map(chip)}
       </div>
       <span className="text-caption text-ink-2">{t.fractional}</span>
-      <div role="group" aria-label={t.fractional} className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-2">
+      <div role="group" aria-label={t.fractional} className="grid grid-cols-[repeat(auto-fill,minmax(max(4rem,calc((100%_-_1.5rem)/4)),1fr))] gap-2">
         {choices.fractional.map(chip)}
       </div>
     </div>

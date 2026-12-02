@@ -77,13 +77,13 @@ export function DockedPad({
             style={{ bottom: 'var(--shell-bottom)' }}
           >
             {echo && hidden && (
-              <div aria-hidden className="mb-2 flex min-w-0 items-baseline justify-between gap-3 px-1">
-                <span className="min-w-0 truncate text-label text-ink-2">{echo.label}</span>
+              <div aria-hidden className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 px-1">
+                <span className="min-w-0 text-label text-ink-2">{echo.label}</span>
                 <Num
                   value={echo.value || null}
                   unit={echo.value ? echo.unit : undefined}
                   condensed
-                  className="shrink-0 text-title font-bold text-ink"
+                  className="ms-auto text-[length:min(1.25rem,32px)] leading-tight font-bold text-ink"
                 />
               </div>
             )}

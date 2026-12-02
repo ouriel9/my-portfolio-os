@@ -17,7 +17,7 @@ import { Link } from 'wouter'
 import type { Session } from '@/core/types'
 import { useRestClock } from '@/features/timer/api'
 import { useNow, useWorkoutIndex } from '@/features/workout/hooks'
-import { heldSeconds, useStopwatch } from '@/features/workout/stopwatch'
+import { useStopwatch } from '@/features/workout/stopwatch'
 import { workoutStrings } from '@/features/workout/strings'
 import { useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
@@ -63,7 +63,7 @@ function Bar({ session }: { session: Session }) {
         <span
           className="inline-flex shrink-0 items-center gap-1.5 text-label text-ink"
           role="timer"
-          aria-label={`${t.stopwatchRunning} ${heldSeconds(sw!.startedAt, now)} ${c.sec}`}
+          aria-label={`${t.stopwatchRunning} ${hold} ${c.sec}`}
         >
           <TimerIcon size={18} aria-hidden className="text-ink-2" />
           <Num value={hold} unit={c.sec} condensed className="text-title font-bold" />

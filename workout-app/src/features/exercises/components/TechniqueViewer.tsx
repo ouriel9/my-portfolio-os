@@ -227,15 +227,20 @@ export function TechniqueViewer({ exercise, compact, className }: TechniqueViewe
               <span />
             )}
             {ready && status === 'clip' && (
+              // Shown whole or not at all: the zero-width first item makes a hint that
+              // does not fit wrap onto a second line, which the fixed height clips away.
               <span
                 aria-hidden
                 className={cn(
-                  'flex h-[44px] min-w-0 items-center gap-1.5 px-2 text-[length:min(0.8125rem,15px)] text-ink-2 transition-opacity duration-moderate [&_svg]:size-[16px]',
+                  'flex h-[44px] min-w-0 flex-wrap items-center overflow-hidden px-2 text-[length:min(0.8125rem,15px)] text-ink-2 transition-opacity duration-moderate',
                   touched ? 'opacity-0' : 'opacity-100',
                 )}
               >
-                <CubeIcon className="size-4 shrink-0" />
-                <span className="truncate">{t.dragHint}</span>
+                <span className="h-[44px] w-0" />
+                <span className="inline-flex h-[44px] items-center gap-1.5 whitespace-nowrap">
+                  <CubeIcon className="size-[16px] shrink-0" />
+                  {t.dragHint}
+                </span>
               </span>
             )}
           </div>

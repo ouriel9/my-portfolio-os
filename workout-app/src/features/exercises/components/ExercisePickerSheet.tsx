@@ -8,7 +8,8 @@
  *   <ExercisePickerSheet … title="החלפת תרגיל" suggestedIds={ex.alternatives} />   // replace
  *
  * Order without a query: suggested ids → recently trained → everything else by
- * muscle group. Tapping a row calls onPick(id) and closes the sheet.
+ * muscle group. Tapping a row calls onPick(id) and closes the sheet. Deleted
+ * (archived) custom exercises are never offered.
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ExerciseDef } from '@/core/types'

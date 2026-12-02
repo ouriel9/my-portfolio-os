@@ -116,7 +116,12 @@ export function BodyweightSection({ entries }: { entries: BodyweightEntry[] }) {
   const visible = all ? list : list.slice(0, SHOWN)
 
   return (
-    <Section title={s.bwTitle} action={logButton}>
+    <Section>
+      {/* Own heading row: title and action wrap instead of overlapping at large text sizes. */}
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-x-3">
+        <h2 className="min-w-0 break-words text-title text-ink">{s.bwTitle}</h2>
+        <div className="-mb-2 -me-3 ms-auto">{logButton}</div>
+      </div>
       <LineChart
         points={points}
         label={s.bwChart}

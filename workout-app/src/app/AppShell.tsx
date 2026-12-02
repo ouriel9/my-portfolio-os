@@ -115,7 +115,7 @@ export function TabBar({ location }: { location: string }) {
                 }}
                 className={cn(
                   'relative flex min-h-14 min-w-0 select-none flex-col items-center justify-center gap-0.5 px-1 py-1 outline-offset-[-4px]',
-                  'text-[min(var(--text-caption),16px)] leading-[1.25] font-medium transition-colors duration-fast',
+                  'text-[length:min(var(--text-caption),16px)] leading-[1.25] font-medium transition-colors duration-fast',
                   isActive ? 'text-ink' : 'text-ink-3 active:text-ink-2',
                 )}
               >

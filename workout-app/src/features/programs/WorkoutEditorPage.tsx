@@ -166,10 +166,10 @@ function WorkoutEditor({ program, workout, index }: { program: Program; workout:
                         }}
                         className="flex min-h-14 w-full select-none flex-wrap items-center gap-x-3 gap-y-1 py-2 ps-1 pe-4 text-start outline-offset-[-2px] transition-colors duration-fast active:bg-press"
                       >
-                        {/* The name keeps at least 10rem (grows with text size): at large text the
+                        {/* The full name (it is what tells similar exercises apart) keeps at least 10rem: at large text the
                             target weight wraps under it instead of squeezing it. */}
                         <span className="flex min-w-[min(10rem,100%)] flex-1 basis-0 flex-col">
-                          <span className="line-clamp-3 text-pretty text-body text-ink [overflow-wrap:anywhere]">
+                          <span className="text-pretty text-body text-ink [overflow-wrap:anywhere]">
                             <BidiText text={text(ex.name)} />
                           </span>
                           <span className="flex min-w-0 flex-wrap items-center gap-x-2 text-caption text-ink-2">

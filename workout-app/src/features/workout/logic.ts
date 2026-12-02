@@ -244,12 +244,15 @@ export function nextSetText(args: {
   number: number
   logType: LogType
   values: Values
+  /** Dumbbell exercises: the unit reads "kg/hand" / "ק״ג ליד". */
+  perHand?: boolean
 }): string {
-  const { locale, units, kind, number, logType, values } = args
+  const { locale, units, kind, number, logType, values, perHand } = args
   const t = workoutStrings[locale]
   const c = common[locale]
   const he = locale === 'he'
-  const unit = units === 'kg' ? c.kg : c.lb
+  const baseUnit = units === 'kg' ? c.kg : c.lb
+  const unit = perHand ? t.colPerHand(baseUnit) : baseUnit
   const ltr = (v: string | number) => (he ? `${LRI}${v}${PDI}` : String(v))
   let load: string
   if (logType === 'duration') {

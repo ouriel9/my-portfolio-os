@@ -178,8 +178,8 @@ function NextHero({ snap, program }: { snap: TrainSnapshot; program: Program }) 
 
       {workout.exercises.length === 0 ? (
         <>
-          <EmptyState title={t.emptyWorkoutTitle(heading)} description={t.emptyWorkoutBody} />
-          {/* The screen's one primary action keeps the thumb-zone spot that "Start workout" has. */}
+          {/* `fill` pushes the screen's one primary action down into the thumb zone (where "Start workout" sits). */}
+          <EmptyState fill title={t.emptyWorkoutTitle(heading)} description={t.emptyWorkoutBody} />
           <StickyAction>
             <Button size="lg" block onClick={() => navigate(routes.programWorkout(program.id, workout.id))}>
               {t.addExercises}

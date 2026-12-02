@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Forma",
   "short_name": "Forma",
-  "description": "יומן אימוני כוח עם הדגמת תרגילים בתלת-ממד",
+  "description": "יומן אימוני כוח עם הדגמת תרגילים בתלת־ממד",
   "lang": "he",
   "dir": "rtl",
   "start_url": "./",

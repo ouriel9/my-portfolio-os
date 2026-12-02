@@ -24,6 +24,24 @@ describe('rest timer store', () => {
     expect(isTimerActive(useTimer.getState())).toBe(false)
   })
 
+  it('updates the running rest meta (the "next" line) without touching its time', () => {
+    useTimer.getState().start(90, { label: 'Bench', next: 'Set 2 · 70 kg × 10', nextSetId: 's2' })
+    const { endsAt, startedAt } = useTimer.getState()
+    vi.advanceTimersByTime(5_000)
+    useTimer.getState().updateMeta({ next: 'Set 2 · 72.5 kg × 10' })
+    expect(useTimer.getState().meta).toEqual({ label: 'Bench', next: 'Set 2 · 72.5 kg × 10', nextSetId: 's2' })
+    expect(useTimer.getState().endsAt).toBe(endsAt)
+    expect(useTimer.getState().startedAt).toBe(startedAt)
+    // Same values: no store write (no native re-push).
+    const before = useTimer.getState().meta
+    useTimer.getState().updateMeta({ next: 'Set 2 · 72.5 kg × 10' })
+    expect(useTimer.getState().meta).toBe(before)
+    // Idle: ignored.
+    useTimer.getState().skip()
+    useTimer.getState().updateMeta({ next: 'x' })
+    expect(useTimer.getState().meta).toBeNull()
+  })
+
   it('pauses and resumes without losing time', () => {
     useTimer.getState().start(60, { label: 'x' })
     vi.advanceTimersByTime(10_000)

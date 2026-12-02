@@ -68,6 +68,10 @@ describe('rankExercises', () => {
       for (const n of named) for (const a of aliasOnly) expect(r.indexOf(n)).toBeLessThan(r.indexOf(a))
       expect(r[0]).toBe('barbell-bench-press')
     }
+    // "… (45-Degree Bench)" matches late in its name: even in the program + recent, it stays below
+    const boosted = top('bench', 'en', (id) => (id === 'side-back-extension' ? 10 : id === 'barbell-bench-press' ? 6 : 0))
+    expect(boosted[0]).toBe('barbell-bench-press')
+    expect(boosted.indexOf('dumbbell-bench-press')).toBeLessThan(boosted.indexOf('side-back-extension'))
   })
 
   it('requires every term somewhere in the fields', () => {

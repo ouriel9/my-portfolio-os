@@ -26,6 +26,8 @@
  *  - 1–2 points: an honest "log one more session" note (a caller can replace it with a
  *    more specific one through `note`).
  *  - Draws in once on first mount (pathLength), skipped under reduced motion.
+ *  - Text-size aware: label gutters and paddings scale with the root font size, so axis
+ *    labels never collide at 200 % text.
  *  - More than `maxPoints` (200) points: LTTB downsampling that never drops PR points.
  */
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -114,6 +116,9 @@ export function LineChart<D = unknown>({
   const reduced = useReducedMotion()
   const hintId = useId()
   const [boxRef, width] = useElementWidth<HTMLDivElement>()
+  // px per CSS rem / 16: label sizes are rem-based, so their gutters scale with them.
+  const k = useMemo(() => rootFontScale(), [width])
+  const xAxis = X_AXIS * k
   const [active, setActive] = useState<number | null>(null)
   const activeRef = useRef<number | null>(null)
   activeRef.current = active
@@ -131,11 +136,11 @@ export function LineChart<D = unknown>({
 
   const dom = useMemo(() => valueDomain(plotted.map((p) => p.y), { count: 4, integer }), [plotted, integer])
   const tickTexts = dom.ticks.map(formatTick)
-  const yLabelW = Math.max(28, Math.max(...tickTexts.map((t) => t.length), (unit ?? '').length) * 7.6 + 4)
+  const yLabelW = Math.max(28 * k, Math.max(...tickTexts.map((t) => t.length), (unit ?? '').length) * 7.6 * k + 4)
 
   const plotLeft = PAD_START
   const plotRight = Math.max(plotLeft + 1, width - yLabelW - 12)
-  const plotTop = PAD_TOP
+  const plotTop = PAD_TOP * k
   const plotBottom = height - 6
   const x0 = n ? plotted[0].x : 0
   const x1 = n ? plotted[n - 1].x : 1
@@ -270,13 +275,13 @@ export function LineChart<D = unknown>({
           if (e.pointerType === 'mouse' && !dragging.current) setIndex(null)
         }}
         className="relative select-none rounded-sm outline-offset-4 [touch-action:pan-y] [-webkit-touch-callout:none]"
-        style={{ height: height + X_AXIS }}
+        style={{ height: height + xAxis }}
       >
         <span id={hintId} className="sr-only">
           {s.keyboardHint}
         </span>
         {width > 0 && (
-          <svg width={width} height={height + X_AXIS} className="absolute inset-0 block overflow-visible" aria-hidden>
+          <svg width={width} height={height + xAxis} className="absolute inset-0 block overflow-visible" aria-hidden>
             {/* value gridlines */}
             {dom.ticks.map((t) => (
               <line
@@ -394,7 +399,7 @@ export function LineChart<D = unknown>({
             {xTicks.map((t, i) => {
               const text = tickLabel(t)
               const x = n === 1 ? xScale(x0) : xScale(t.t)
-              const w = text.length * 7.2
+              const w = text.length * 7.2 * k
               const centered = n === 1 || xTicks.length === 1
               const left = centered ? Math.max(0, Math.min(width - w, x - w / 2)) : x + 4
               if (!centered && left + w > width + 2) return null
@@ -403,7 +408,7 @@ export function LineChart<D = unknown>({
                 <span
                   key={t.t}
                   className="absolute whitespace-nowrap text-caption leading-none text-ink-3"
-                  style={{ insetInlineStart: left, top: plotBottom + 9 }}
+                  style={{ insetInlineStart: left, top: plotBottom + 9 * k }}
                 >
                   {/* bdi: a Hebrew date keeps its own order; the span itself stays in the LTR plot space */}
                   <bdi>{text}</bdi>
@@ -417,7 +422,7 @@ export function LineChart<D = unknown>({
                 className="absolute -translate-x-1/2 text-caption font-bold leading-none text-pr"
                 style={{
                   insetInlineStart: Math.max(plotLeft + 12, Math.min(plotRight - 8, xs[lastPR])),
-                  top: Math.max(0, yScale(plotted[lastPR].y) - 24),
+                  top: Math.max(0, yScale(plotted[lastPR].y) - 24 * k),
                 }}
               >
                 {s.pr}
@@ -481,4 +486,11 @@ function Diamond({ cx, cy, r, surface }: { cx: number; cy: number; r: number; su
       paintOrder="stroke"
     />
   )
+}
+
+/** Root font size relative to the 16 px default (2 at 200 % text). */
+function rootFontScale(): number {
+  if (typeof document === 'undefined') return 1
+  const px = parseFloat(getComputedStyle(document.documentElement).fontSize)
+  return Number.isFinite(px) && px > 0 ? Math.max(1, px / 16) : 1
 }

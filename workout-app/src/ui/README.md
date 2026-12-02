@@ -37,7 +37,7 @@ Numeral utilities: `num` (tabular), `num-condensed` (wdth 75), `num-compressed` 
 
 **Shape** `rounded-sm` 4 · `rounded-md` 8 · `rounded-lg` 12 · `rounded-full`. Concentric: outer = inner + padding (12 = 8 + 4).
 **Spacing** 4-px scale, use 1/2/3/4/6/8/12/16 (4…64 px). 4–8 inside a group, 24–32 between groups. 16-px side gutter (`px-4`).
-**Control heights** exactly two: **56** (`h-14`, logging path, sheet footers) and **44** (`h-11`).
+**Control heights** exactly two: **56** (`h-14`, logging path, sheet footers) and **44** (`h-11`). Text controls use them as minimums (`min-h-14` / `min-h-11`) so large text wraps and grows instead of clipping; `Button` already does.
 **Motion** `duration-fast|moderate|slow` (+ `-exit`), `ease-spring`, `ease-spring-bounce`, `ease-exit`, `press` (scale .96). JS: `spring.fast|moderate|slow`, `exit.*`, `iconSwap` from `@/ui/motion`.
 **Layers** `z-sticky` 10 · `z-timer` 20 · `z-sheet` 30 · `z-toast` 40 · `z-modal` 50.
 **Safe area** `pt-safe` `pb-safe` `mb-safe`, vars `--safe-top` `--safe-bottom`; `pb-shell` clears the tab bar (`--shell-bottom`, measured).
@@ -71,6 +71,9 @@ ListGroup({ title?, footer?, action?, insetDividers? = true, children })
 ListRow({ label, description?, detail?, icon?, onClick?, href?, chevron?, switch?: {checked, onCheckedChange},
           trailing?, selected?, destructive?, disabled?, size?: 'lg'|'md' })
 PageHeader({ title, compactTitle?, back?: boolean|string|(() => void), backLabel?, actions?, subtitle?, leading?, compact? })
+                                                       // compact title never overlaps actions; the bar row gets
+                                                       // data-tight (actions may wrap) when even back + actions don't fit:
+                                                       // hide secondary actions there with `[[data-tight]_&]:hidden`
 Section({ title?, description?, action?, gutter? = true, children })
 DayTag({ index, label, size?: 'sm'|'md'|'lg', variant?: 'chip'|'dot' })  · dayTone(i) · dayColorVar(i)
 SetKindBadge({ kind: SetKind, number?, done? })
@@ -81,7 +84,7 @@ Weight({ kg, showUnit? = true, sign?, size?, condensed? })   // canonical kg →
 Duration({ seconds, format?: 'clock'|'minutes'|'seconds', size?, condensed? })   · formatClock(sec)
 EmptyState({ title, description?, icon?, action?: {label, onClick, variant?, icon?}, fill? })
 Skeleton({ className }) · SkeletonText({ lines? }) · SkeletonRow({ leading? }) · SkeletonGroup({ label?, children })
-Toaster() (mounted in App) · toast(msg, opts) · toastUndo(msg, onUndo, opts?) · toastError(msg, opts?)
+Toaster() (mounted in App; bottom-centre above the tab bar / rest timer / keypad) · toast(msg, opts) · toastUndo(msg, onUndo, opts?) · toastError(msg, opts?)
 useUnits() · useUnitLabel() · useWeightFormatter()       // (kg, withUnit?) => "82.5 ק״ג" for plain strings
 useAutoRepeat(action, { delay?, interval?, fastInterval?, accelerateAfter?, disabled? })  // spread on a <button>
 ```

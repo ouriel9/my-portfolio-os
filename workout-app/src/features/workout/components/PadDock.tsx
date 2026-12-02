@@ -30,6 +30,11 @@ import { workoutStrings } from '../strings'
 import { tpl } from '../tpl'
 
 const BARBELLS: ExerciseDef['equipment'][] = ['barbell', 'ez-bar', 'smith']
+/**
+ * Large text: header buttons stay at the 44 px touch minimum instead of growing with the text
+ * (important: IconButton's own size-11 would otherwise win on source order).
+ */
+const SMALL_ICON_BUTTON = 'size-[44px]! [&_svg]:size-6!'
 
 export interface PadDockProps {
   set: WorkoutSet
@@ -138,19 +143,24 @@ export function PadDock(props: PadDockProps) {
       </span>
       <div className="mx-auto flex min-h-0 w-full max-w-xl flex-col px-2 pb-[calc(0.5rem+var(--safe-bottom))]">
         <div className="flex min-h-12 shrink-0 items-center gap-2 ps-2">
-          <p className="min-w-0 flex-1 truncate text-label text-ink">
-            {tpl(t.padContext, { n: <Num value={number} />, field: fieldLabel })}
-            {compact ? (
-              // The edited cell may be scrolled away at large text: show the value here.
-              <span aria-hidden>
-                {' '}
-                <Num value={signedDraft || null} unit={valueUnit} className="text-title font-bold" />
-              </span>
-            ) : (
+          {compact ? (
+            // Large text: the edited cell may be scrolled away, so the value being typed is shown
+            // here; the set number and the folded rest countdown go on a caption line.
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-label text-ink">
+                {fieldLabel} <Num value={signedDraft || null} className="font-bold" />
+              </p>
+              <p className="flex min-w-0 items-center gap-2 text-caption text-ink-2">
+                <span className="truncate">{tpl(t.setLabelTpl, { n: <Num value={number} /> })}</span>
+                <MiniRest />
+              </p>
+            </div>
+          ) : (
+            <p className="min-w-0 flex-1 truncate text-label text-ink">
+              {tpl(t.padContext, { n: <Num value={number} />, field: fieldLabel })}
               <span className="font-normal text-ink-2"> · {exerciseName}</span>
-            )}
-          </p>
-          {compact && <MiniRest />}
+            </p>
+          )}
           {field === 'weight' && bw && (
             <SegmentedControl
               label={t.loadMode}
@@ -167,13 +177,19 @@ export function PadDock(props: PadDockProps) {
             <IconButton
               label={t.plates}
               icon={<CalculatorIcon />}
+              className={compact ? SMALL_ICON_BUTTON : undefined}
               onClick={() => {
                 const v = parseDecimal(draft)
                 onPlates(v == null ? null : fromDisplay(v, units))
               }}
             />
           )}
-          <IconButton label={t.padClose} icon={<XIcon />} onClick={onClose} />
+          <IconButton
+            label={t.padClose}
+            icon={<XIcon />}
+            onClick={onClose}
+            className={compact ? SMALL_ICON_BUTTON : undefined}
+          />
         </div>
         <NumberPad
           // Keys follow the viewport height (56 px on normal phones, shorter at large text) so the
@@ -206,9 +222,9 @@ function MiniRest() {
     <span
       role="timer"
       aria-label={`${t.restLabel} ${formatClock(clock.remainingSec)}`}
-      className="inline-flex shrink-0 items-center gap-1 text-label text-ink-2"
+      className="inline-flex shrink-0 items-center gap-1"
     >
-      <TimerIcon size={18} aria-hidden />
+      <TimerIcon size={16} aria-hidden />
       <Num value={formatClock(clock.remainingSec)} />
     </span>
   )

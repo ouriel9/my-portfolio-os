@@ -234,6 +234,11 @@ describe('nextSetText', () => {
       'סט 3 · \u2067\u206682.5\u2069\u00A0ק״ג\u00A0×\u00A06\u2069',
     )
   })
+  it('names the per-hand convention for dumbbells', () => {
+    expect(
+      nextSetText({ locale: 'en', units: 'kg', kind: 'normal', number: 2, logType: 'weight_reps', values: v(12, 12), perHand: true }),
+    ).toBe('Set 2 · 12\u00A0kg/hand\u00A0×\u00A012')
+  })
   it('handles lb, warm-ups, bodyweight and duration', () => {
     expect(nextSetText({ locale: 'en', units: 'lb', kind: 'normal', number: 1, logType: 'weight_reps', values: v(100, 5) })).toBe(
       'Set 1 · 220.5\u00A0lb\u00A0×\u00A05',
