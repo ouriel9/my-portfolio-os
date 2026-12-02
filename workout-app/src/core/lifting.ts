@@ -3,6 +3,8 @@
  * Pure functions — unit tested in lifting.test.ts.
  * Spec: docs/research/training-science.md §1, §4, §5.
  */
+import { fromDisplayClean, snapTo, stepFor, toDisplay } from './units'
+import type { Units } from './types'
 
 /* ───────────────────────── Estimated 1RM ───────────────────────── */
 
@@ -179,16 +181,22 @@ export type WarmupEquipment = 'barbell' | 'other'
  *  6–9 reps:  bar×10 · 40%×8 · 60%×5 · 80%×3
  *  ≥ 10 reps: (bar×10) · 50%×8 · 75%×4
  * Only barbell-type equipment gets a "bar" step; others start at 40–50 %.
- * Loads are rounded to `stepKg`, de-duplicated, and always < working weight.
+ * Loads are rounded to the user's grid, de-duplicated, and always < working
+ * weight. `stepKg` is the exercise increment in kg; with `units` = 'lb' the
+ * loads land on the lb grid (`stepFor('lb', stepKg)`) and a kg bar setting
+ * that is not a real lb bar falls back to the 45 lb bar.
  */
 export function warmupRamp(
   workingKg: number,
-  opts: { reps?: number; equipment?: WarmupEquipment; barKg?: number; stepKg?: number } = {},
+  opts: { reps?: number; equipment?: WarmupEquipment; barKg?: number; stepKg?: number; units?: Units } = {},
 ): WarmupSet[] {
   const reps = opts.reps ?? 8
   const equipment = opts.equipment ?? 'barbell'
-  const barKg = equipment === 'barbell' ? (opts.barKg ?? 20) : 0
-  const step = opts.stepKg ?? 2.5
+  const units = opts.units ?? 'kg'
+  const bar = opts.barKg ?? DEFAULT_BAR.kg
+  // Only callers that state the unit get the bar sanity check (tools pass a bar already in their unit).
+  const barKg = equipment !== 'barbell' ? 0 : opts.units ? barForUnits(bar, units) : bar
+  const step = stepFor(units, opts.stepKg ?? 2.5)
   if (!(workingKg > 0) || (equipment === 'barbell' && workingKg <= barKg)) return []
   let scheme: Array<[number, number]>
   if (reps <= 5) {
@@ -203,12 +211,23 @@ export function warmupRamp(
   const out: WarmupSet[] = []
   for (const [pct, r] of scheme) {
     const raw = pct === 0 ? barKg : workingKg * pct
-    const kg = Math.max(barKg, Math.round(raw / step) * step)
-    if (kg <= 0 || kg >= workingKg) continue
-    if (out.some((s) => s.kg === kg)) continue
-    out.push({ pct, kg: round2(kg), reps: r })
+    const snapped = fromDisplayClean(snapTo(toDisplay(raw, units), step), units)
+    const kg = units === 'kg' ? round2(Math.max(barKg, snapped)) : Math.max(barKg, snapped)
+    if (kg <= 0 || kg >= workingKg - 1e-6) continue
+    if (out.some((s) => Math.abs(s.kg - kg) < 1e-6)) continue
+    out.push({ pct, kg, reps: r })
   }
   // Light working weights: drop near-max singles (fatigue without benefit).
   if (equipment === 'barbell' && workingKg < barKg * 2.5) return out.filter((s) => s.pct < 0.85)
   return out
+}
+
+/**
+ * The bar (kg) on the user's grid: a stored bar that is not a real bar in
+ * that unit (20 kg read as 44.09 lb) falls back to the unit's standard bar.
+ */
+export function barForUnits(barKg: number, units: Units): number {
+  const v = toDisplay(barKg, units)
+  const real = v >= 0 && Math.abs(v * 4 - Math.round(v * 4)) < 0.02
+  return real ? barKg : fromDisplayClean(DEFAULT_BAR[units], units)
 }

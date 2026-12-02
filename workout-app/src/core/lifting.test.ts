@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { estimate1RM, loadPlates, warmupRamp, weightForReps, repsForLoad, rpeToRir, DEFAULT_PLATES_KG, DEFAULT_PLATES_LB } from './lifting'
+import { estimate1RM, loadPlates, warmupRamp, weightForReps, repsForLoad, rpeToRir, barForUnits, DEFAULT_PLATES_KG, DEFAULT_PLATES_LB } from './lifting'
+import { formatWeight, fromDisplay } from './units'
 
 describe('estimate1RM', () => {
   it('returns the weight for a single', () => expect(estimate1RM(140, 1)).toBe(140))
@@ -76,4 +77,30 @@ describe('warmupRamp', () => {
     expect(ramp.map((s) => s.kg)).toEqual([16, 22])
   })
   it('returns nothing when working weight ≤ bar', () => expect(warmupRamp(20)).toEqual([]))
+})
+
+describe('warmupRamp for lb users', () => {
+  const lb = (v: number) => fromDisplay(v, 'lb')
+  const shown = (kgs: number[]) => kgs.map((k) => Number(formatWeight(k, 'lb')))
+  it('225 lb × 5 → 45 / 90 / 135 / 170 / 190 lb (not 88.2 / 132.3 / 170.9 / 192.9)', () => {
+    const ramp = warmupRamp(lb(225), { reps: 5, barKg: 20, stepKg: 2.5, units: 'lb' })
+    expect(shown(ramp.map((s) => s.kg))).toEqual([45, 90, 135, 170, 190])
+  })
+  it('keeps a real lb bar and the 2.5 lb step of a 1 kg increment', () => {
+    const ramp = warmupRamp(lb(135), { reps: 8, barKg: lb(35), stepKg: 1, units: 'lb' })
+    expect(shown(ramp.map((s) => s.kg))).toEqual([35, 55, 80, 107.5])
+  })
+  it('never repeats the working weight', () => {
+    const ramp = warmupRamp(lb(95), { reps: 10, units: 'lb' })
+    expect(ramp.every((s) => s.kg < lb(95))).toBe(true)
+    expect(shown(ramp.map((s) => s.kg))).toEqual([45, 50, 70])
+  })
+  it('kg results are unchanged when the unit is given', () => {
+    expect(warmupRamp(100, { reps: 5, units: 'kg' })).toEqual(warmupRamp(100, { reps: 5 }))
+  })
+  it('barForUnits falls back to the unit bar only for impossible bars', () => {
+    expect(formatWeight(barForUnits(20, 'lb'), 'lb')).toBe('45')
+    expect(barForUnits(lb(35), 'lb')).toBe(lb(35))
+    expect(barForUnits(15, 'kg')).toBe(15)
+  })
 })

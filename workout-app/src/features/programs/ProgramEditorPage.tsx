@@ -130,19 +130,19 @@ function Editor({ program }: { program: Program }) {
           renderItem={(w, { handle, index }) => (
             <div className="flex items-center gap-1 ps-1 pe-2">
               {handle}
+              {/* Name on the first line, "8 exercises · focus" under it. The text column keeps at
+                  least 6rem: at large text sizes it wraps below the plate instead of collapsing. */}
               <Link
                 href={routes.programWorkout(program.id, w.id)}
-                className="flex min-h-14 min-w-0 flex-1 select-none items-center gap-3 rounded-md py-2 pe-1 outline-offset-[-2px] transition-colors duration-fast active:bg-press"
+                className="flex min-h-14 min-w-0 flex-1 select-none flex-wrap items-center gap-x-3 gap-y-1 rounded-md py-2 pe-1 outline-offset-[-2px] transition-colors duration-fast active:bg-press"
               >
                 <DayTag index={index} label={plateLabel(w.name, index)} />
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="flex min-w-0 items-baseline gap-2">
-                    <span className="min-w-0 flex-1 truncate text-body font-medium text-ink">{heading(w)}</span>
-                    <span className="shrink-0 text-caption text-ink-3">
-                      <WorkoutCounts workout={w} compact />
-                    </span>
+                <span className="flex min-w-[min(6rem,100%)] flex-1 basis-0 flex-col">
+                  <span className="line-clamp-2 text-body font-medium text-ink [overflow-wrap:anywhere]">{heading(w)}</span>
+                  <span className="line-clamp-2 text-caption text-ink-2 [overflow-wrap:anywhere]">
+                    <WorkoutCounts workout={w} compact />
+                    {w.focus ? ` · ${w.focus}` : null}
                   </span>
-                  {w.focus ? <span className="truncate text-caption text-ink-2">{w.focus}</span> : null}
                 </span>
               </Link>
               <IconButton

@@ -261,17 +261,57 @@ export async function addExerciseToSession(
   })
 }
 
-/** Swap the exercise of a session slot (e.g. machine taken). Logged sets keep their numbers. */
-export async function replaceSessionExercise(sessionId: string, sessionExerciseId: string, ex: ExerciseDef, d: FormaDB = db) {
-  await d.transaction('rw', d.sessions, d.sets, async () => {
+/**
+ * Swap the exercise of a session slot (e.g. the machine is taken). Logged
+ * history is never re-labelled:
+ *  - nothing ticked yet → the session exercise is re-pointed in place;
+ *  - some sets ticked → those sets stay with the ORIGINAL exercise (same
+ *    session exercise, same slotId) and only the unticked sets move to a new
+ *    session exercise for `ex`, inserted right after it.
+ * Unticked sets that move lose their drafts (numbers typed for the old
+ * exercise), so ghosts come from the new exercise's own history.
+ * Returns the session exercise that now holds `ex` (null if not found).
+ */
+export async function replaceSessionExercise(
+  sessionId: string,
+  sessionExerciseId: string,
+  ex: ExerciseDef,
+  d: FormaDB = db,
+): Promise<SessionExercise | null> {
+  return d.transaction('rw', d.sessions, d.sets, async () => {
     const session = await d.sessions.get(sessionId)
-    if (!session) return
-    const exercises = session.exercises.map((e) =>
-      e.id === sessionExerciseId ? { ...e, exerciseId: ex.id, slotId: null } : e,
+    const at = session ? session.exercises.findIndex((e) => e.id === sessionExerciseId) : -1
+    if (!session || at < 0) return null
+    const old = session.exercises[at]
+    const sets = (await d.sets.where('sessionExerciseId').equals(sessionExerciseId).toArray()).sort(
+      (a, b) => a.index - b.index,
     )
+    const done = sets.filter((s) => s.done)
+    const open = sets.filter((s) => !s.done)
+    const clearDraft = { weightKg: null, reps: null, durationSec: null, rpe: null }
+
+    if (!done.length) {
+      const se: SessionExercise = { ...old, exerciseId: ex.id, slotId: null }
+      const exercises = session.exercises.map((e, i) => (i === at ? se : e))
+      await d.sessions.update(sessionId, { exercises })
+      await Promise.all(open.map((s) => d.sets.update(s.id, { exerciseId: ex.id, ...clearDraft })))
+      return se
+    }
+
+    // Split: the original keeps its logged sets; the rest move to a new session exercise.
+    const se: SessionExercise = { ...old, id: uid(), exerciseId: ex.id, slotId: null }
+    const exercises = [...session.exercises]
+    exercises.splice(at + 1, 0, se)
     await d.sessions.update(sessionId, { exercises })
-    const sets = await d.sets.where('sessionExerciseId').equals(sessionExerciseId).toArray()
-    await Promise.all(sets.map((s) => d.sets.update(s.id, { exerciseId: ex.id })))
+    await Promise.all([
+      ...done.map((s, i) => (s.index !== i ? d.sets.update(s.id, { index: i }) : null)),
+      ...open.map((s, i) =>
+        d.sets.update(s.id, { sessionExerciseId: se.id, exerciseId: ex.id, index: i, ...clearDraft }),
+      ),
+    ])
+    // Every set was ticked: the new exercise still gets one set to log.
+    if (!open.length) await d.sets.put(blankSet(sessionId, se, 0))
+    return se
   })
 }
 
@@ -292,12 +332,50 @@ export async function reorderSessionExercises(sessionId: string, orderedIds: str
   await d.sessions.update(sessionId, { exercises })
 }
 
+/** Finishing more than this long after the last ticked set counts as "left open". */
+export const STALE_FINISH_MS = 30 * 60_000
+/** A session left open ends this long after its last ticked set (cool-down, re-racking). */
+export const STALE_FINISH_PAD_MS = 2 * 60_000
+
+export interface FinishTime {
+  /** The endedAt that `finishSession` will store. */
+  endedAt: number
+  /** True when the session was left open and endedAt was moved back to the last set. */
+  adjusted: boolean
+  /** completedAt of the last ticked set (null when nothing is ticked). */
+  lastSetAt: number | null
+}
+
 /**
- * Finish: drop sets that were never ticked, stamp endedAt, and remove
- * exercises that ended with no logged sets. Returns null (and deletes the
- * session) when nothing at all was logged.
+ * When a workout ends. Normally `now`; when the last ticked set is more than
+ * 30 min old (the session was left open), the last set's time + 2 min so
+ * duration, energy and "last done" are not inflated. The finish sheet can call
+ * this with the live sets to tell the user before they confirm.
  */
-export async function finishSession(sessionId: string, d: FormaDB = db): Promise<Session | null> {
+export function finishTimeFor(
+  sets: ReadonlyArray<Pick<WorkoutSet, 'done' | 'completedAt'>>,
+  startedAt: number,
+  now = Date.now(),
+): FinishTime {
+  let last = 0
+  for (const s of sets) if (s.done && s.completedAt > last) last = s.completedAt
+  if (!last) return { endedAt: now, adjusted: false, lastSetAt: null }
+  if (now - last <= STALE_FINISH_MS) return { endedAt: now, adjusted: false, lastSetAt: last }
+  return { endedAt: Math.max(startedAt, Math.min(now, last + STALE_FINISH_PAD_MS)), adjusted: true, lastSetAt: last }
+}
+
+export type FinishedSession = Session & {
+  /** True when endedAt was moved back to the last set (see `finishTimeFor`). Not stored. */
+  endedAtAdjusted: boolean
+}
+
+/**
+ * Finish: drop sets that were never ticked, stamp endedAt (see
+ * `finishTimeFor` for sessions left open), and remove exercises that ended
+ * with no logged sets. Returns null (and deletes the session) when nothing at
+ * all was logged.
+ */
+export async function finishSession(sessionId: string, d: FormaDB = db, now = Date.now()): Promise<FinishedSession | null> {
   return d.transaction('rw', d.sessions, d.sets, async () => {
     const session = await d.sessions.get(sessionId)
     if (!session) return null
@@ -312,9 +390,9 @@ export async function finishSession(sessionId: string, d: FormaDB = db): Promise
     const withSets = new Set(kept.map((s) => s.sessionExerciseId))
     const exercises = session.exercises.filter((e) => withSets.has(e.id))
     for (const e of exercises) await reindex(e.id, d)
-    const endedAt = Date.now()
+    const { endedAt, adjusted } = finishTimeFor(kept, session.startedAt, now)
     await d.sessions.update(sessionId, { endedAt, exercises })
-    return { ...session, endedAt, exercises }
+    return { ...session, endedAt, exercises, endedAtAdjusted: adjusted }
   })
 }
 

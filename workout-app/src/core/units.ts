@@ -59,3 +59,30 @@ export function stepFor(units: Units, incrementKg = 2.5): number {
   if (incrementKg <= 2.5) return 5
   return 10
 }
+
+export type SnapMode = 'round' | 'floor' | 'ceil'
+
+/**
+ * Snap a computed load (kg) to what the user can actually load: a multiple of
+ * `stepFor(units, incrementKg)` in the DISPLAY unit, returned as kg. kg users
+ * get the kg grid (62.5); lb users get the lb grid (135 lb → 140 lb, never
+ * 137.8 lb). Use it for every suggested number (progression, deload, drop
+ * sets, warm-ups); never for numbers the user typed.
+ */
+export function snapLoadKg(kg: number, units: Units, incrementKg = 2.5, mode: SnapMode = 'round'): number {
+  const step = stepFor(units, incrementKg)
+  return fromDisplayClean(snapTo(toDisplay(kg, units), step, mode), units)
+}
+
+/** Multiple of `step` (round / floor / ceil), tolerant of float noise (139.9999 floors to 140). */
+export function snapTo(value: number, step: number, mode: SnapMode = 'round'): number {
+  if (!(step > 0)) return value
+  const q = value / step
+  const n = mode === 'floor' ? Math.floor(q + 1e-4) : mode === 'ceil' ? Math.ceil(q - 1e-4) : Math.round(q)
+  return Number((n * step).toFixed(4))
+}
+
+/** Display value → kg without float tails (140 lb → 63.502932 kg; kg values unchanged). */
+export function fromDisplayClean(value: number, units: Units): number {
+  return units === 'kg' ? value : Number(fromDisplay(value, units).toFixed(6))
+}

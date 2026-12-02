@@ -1,12 +1,15 @@
 /**
  * Create / edit / delete a custom exercise. Stored with repo.saveCustomExercise.
+ * "Delete" archives an exercise that history or a program still uses (it leaves
+ * the library and pickers but keeps resolving by id), and hard-deletes an unused
+ * one. Both offer Undo.
  *
  *   <CustomExerciseSheet open={o} onOpenChange={setO} onSaved={(id) => …} />              // create
  *   <CustomExerciseSheet open={o} onOpenChange={setO} exercise={ex} onDeleted={() => …} />  // edit
  *   <CustomExerciseSheet … initialName="Hack squat" />                                      // create from a search
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { deleteCustomExercise, saveCustomExercise } from '@/core/repo'
+import { archiveCustomExercise, deleteCustomExercise, isExerciseInUse, restoreCustomExercise, saveCustomExercise } from '@/core/repo'
 import { MUSCLES, type Equipment, type ExerciseDef, type LogType, type MuscleGroup, type MuscleId } from '@/core/types'
 import { lbToKg, kgToLb } from '@/core/units'
 import { getBuiltinExercise, LIBRARY } from '@/data/library'
@@ -16,13 +19,13 @@ import { common } from '@/i18n/common'
 import { Button } from '@/ui/Button'
 import { ConfirmDialog } from '@/ui/ConfirmDialog'
 import { formatClock } from '@/ui/Duration'
+import { Num } from '@/ui/Num'
 import { SegmentedControl } from '@/ui/SegmentedControl'
 import { Sheet } from '@/ui/Sheet'
 import { Stepper } from '@/ui/Stepper'
 import { Switch } from '@/ui/Switch'
-import { toast, toastError } from '@/ui/Toaster'
+import { toastError, toastUndo } from '@/ui/Toaster'
 import { useUnitLabel, useUnits } from '@/ui/units'
-import { formatNumber } from '@/core/units'
 import { success } from '@/native/haptics'
 import { countExerciseSets, deriveCategory, newCustomId } from '../data'
 import { EQUIPMENT_ORDER } from '../model'
@@ -140,7 +143,7 @@ export function CustomExerciseSheet({
   const [saving, setSaving] = useState(false)
   const [demoOpen, setDemoOpen] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
-  const [usedSets, setUsedSets] = useState(0)
+  const [usage, setUsage] = useState<{ sets: number; inUse: boolean }>({ sets: 0, inUse: false })
   const [allMuscles, setAllMuscles] = useState(false)
   const firstName = useRef<HTMLInputElement>(null)
   const editing = !!exercise
@@ -213,16 +216,27 @@ export function CustomExerciseSheet({
 
   const askDelete = async () => {
     if (!exercise) return
-    setUsedSets(await countExerciseSets(exercise.id))
+    const [sets, inUse] = await Promise.all([countExerciseSets(exercise.id), isExerciseInUse(exercise.id)])
+    setUsage({ sets, inUse })
     setConfirmOpen(true)
   }
 
   const doDelete = async () => {
     if (!exercise) return
-    await deleteCustomExercise(exercise.id)
-    toast(t.deleted(L.text(exercise.name)))
-    onOpenChange(false)
-    onDeleted?.()
+    const snapshot = exercise
+    try {
+      // Re-checked at confirm time: a set may have been logged since the dialog opened.
+      const archive = await isExerciseInUse(snapshot.id)
+      if (archive) await archiveCustomExercise(snapshot.id)
+      else await deleteCustomExercise(snapshot.id)
+      onOpenChange(false)
+      onDeleted?.()
+      toastUndo(t.deleted(L.text(snapshot.name)), () => {
+        void (archive ? restoreCustomExercise(snapshot.id) : saveCustomExercise(snapshot))
+      })
+    } catch {
+      toastError(t.deleteFailed)
+    }
   }
 
   const nameFields = [
@@ -381,9 +395,7 @@ export function CustomExerciseSheet({
                   const kg = units === 'kg' ? v : lbToKg(v)
                   return (
                     <Chip key={v} role="radio" selected={Math.abs(incrementDisplay - v) < 0.01} onToggle={() => set('incrementKg', kg)}>
-                      <bdi dir="ltr" className="num">
-                        {formatNumber(v)} <span className="text-[0.8125rem] font-medium opacity-80">{unitLabel}</span>
-                      </bdi>
+                      <Num value={v} unit={unitLabel} />
                     </Chip>
                   )
                 })}
@@ -412,7 +424,7 @@ export function CustomExerciseSheet({
             )}
           </Field>
 
-          {editing && (
+          {editing && !exercise?.archived && (
             <Button variant="destructive" className="-ms-4 self-start" onClick={askDelete}>
               {t.deleteExercise}
             </Button>
@@ -437,7 +449,7 @@ export function CustomExerciseSheet({
           open={confirmOpen}
           onOpenChange={setConfirmOpen}
           title={t.deleteTitle(L.text(exercise.name))}
-          description={usedSets ? t.deleteBodyUsed(usedSets) : t.deleteBodyUnused}
+          description={usage.sets ? t.deleteBodyUsed(usage.sets) : usage.inUse ? t.deleteBodyInProgram : t.deleteBodyUnused}
           confirmLabel={t.deleteExercise}
           onConfirm={doDelete}
         />

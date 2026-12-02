@@ -11,9 +11,14 @@
  *     (min(floor(load·0.9), load − inc)).
  *  3. Below the range once → hold.
  *  4. Otherwise: +1 rep on each set that is below the top (per-set targets).
+ *
+ * New loads are computed on the user's loadable grid: kg users step by the
+ * exercise increment in kg, lb users by `stepFor('lb', increment)` in lb
+ * (135 lb → 140 lb), so a one-tap commit never stores 137.8 lb.
  */
 import { estimate1RM, repsForLoad } from './lifting'
-import type { WorkoutSet } from './types'
+import { fromDisplayClean, snapTo, stepFor, toDisplay } from './units'
+import type { Units, WorkoutSet } from './types'
 
 export type SuggestionKind = 'new' | 'weight' | 'reps' | 'deload' | 'hold'
 export type SuggestionReason = 'break' | 'increment-too-big' | 'misses' | undefined
@@ -55,10 +60,25 @@ export function workingLoad(sets: WorkoutSet[]): number | null {
 export const floorTo = (v: number, s: number) => (s ? Number((Math.floor(v / s + 1e-9) * s).toFixed(3)) : v)
 const roundTo = (v: number, s: number) => (s ? Number((Math.round(v / s) * s).toFixed(3)) : v)
 
-/** Deload target that always actually reduces the load. */
-export function deloadTarget(load: number, inc: number, pct = 0.1): number {
+/**
+ * Deload target that always actually reduces the load by at least one step
+ * and lands on the user's grid: floor(min(load·(1−pct), load − step)).
+ * `inc` is the exercise increment in kg; with `units` = 'lb' the maths runs
+ * on the lb grid (`stepFor('lb', inc)`).
+ */
+export function deloadTarget(load: number, inc: number, pct = 0.1, units: Units = 'kg'): number {
   if (load <= 0) return load
-  return Math.max(0, Math.min(floorTo(load * (1 - pct), inc), load - inc))
+  const step = stepFor(units, inc)
+  const v = toDisplay(load, units)
+  const target = Math.max(0, snapTo(Math.min(v * (1 - pct), v - step), step, 'floor'))
+  return fromDisplayClean(target, units)
+}
+
+export interface SuggestOptions {
+  /** Clock for break detection (tests). */
+  now?: number
+  /** The user's unit: suggested loads are rounded to its grid. Default kg. */
+  units?: Units
 }
 
 export function suggestNext(
@@ -66,8 +86,9 @@ export function suggestNext(
   repMin: number,
   repMax: number,
   incrementKg: number,
-  now = Date.now(),
+  opts: SuggestOptions | number = {},
 ): Suggestion {
+  const { now = Date.now(), units = 'kg' } = typeof opts === 'number' ? { now: opts } : opts
   const last = history.find((h) => h.sets.some(isWorking))
   if (!last) return { kind: 'new', weightKg: null, reps: repMin }
   const load = workingLoad(last.sets)
@@ -80,7 +101,7 @@ export function suggestNext(
   const gapDays = Math.floor((now - last.completedAt) / 864e5)
   if (gapDays > 20) {
     const pct = gapDays > 90 ? 0.3 : gapDays > 41 ? 0.2 : 0.1
-    const w = load > 0 ? deloadTarget(load, inc, pct) : load
+    const w = load > 0 ? deloadTarget(load, inc, pct, units) : load
     return { kind: 'deload', reason: 'break', weightKg: w, reps: repMin, perSet: reps.map(() => repMin), gapDays }
   }
   if (gapDays > 10) {
@@ -90,7 +111,8 @@ export function suggestNext(
   // 1. Top of the range everywhere → add load if feasible.
   if (reps.every((r) => r >= repMax)) {
     // Bodyweight exercises (load ≤ 0 = strict/assisted): progress by reps or reduced assistance.
-    const next = roundTo(load + inc, inc)
+    const step = stepFor(units, inc)
+    const next = fromDisplayClean(roundTo(toDisplay(load, units) + step, step), units)
     if (load <= 0) {
       return { kind: 'weight', weightKg: next, reps: repMin, perSet: reps.map(() => repMin) }
     }
@@ -114,7 +136,7 @@ export function suggestNext(
       Math.abs(prevLoad - load) < EPS &&
       prev.sets.filter((s) => isWorking(s) && Math.abs((s.weightKg ?? 0) - load) < EPS).some((s) => (s.reps ?? 0) < repMin)
     if (prevBelow && load > 0) {
-      return { kind: 'deload', reason: 'misses', weightKg: deloadTarget(load, inc), reps: repMin, perSet: reps.map(() => repMin) }
+      return { kind: 'deload', reason: 'misses', weightKg: deloadTarget(load, inc, 0.1, units), reps: repMin, perSet: reps.map(() => repMin) }
     }
     const perSet = reps.map((r) => Math.max(r, repMin))
     return { kind: 'hold', weightKg: load, reps: Math.min(...perSet), perSet }

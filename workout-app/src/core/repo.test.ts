@@ -89,3 +89,142 @@ describe('backup', () => {
     expect(await repo.bodyweightAt(new Date(2026, 11, 5).getTime(), d)).toBe(81)
   })
 })
+
+const ex = (id: string): import('./types').ExerciseDef => ({
+  id, name: { he: id, en: id }, equipment: 'dumbbell', category: 'compound', group: 'chest',
+  primary: ['chest'], secondary: [], logType: 'weight_reps', repRange: [8, 12], restSec: 90, incrementKg: 2, animation: null,
+})
+
+describe('replaceSessionExercise', () => {
+  it('nothing ticked → re-points the session exercise in place and clears drafts', async () => {
+    const p = program()
+    const s = await repo.startSession({ program: p, workout: p.workouts[0] }, d)
+    const seId = s.exercises[0].id
+    const first = (await repo.getSessionSets(s.id, d)).find((x) => x.sessionExerciseId === seId)!
+    await repo.updateSet(first.id, { weightKg: 100 }, d)
+    const se = await repo.replaceSessionExercise(s.id, seId, ex('dumbbell-bench-press'), d)
+    expect(se).toMatchObject({ id: seId, exerciseId: 'dumbbell-bench-press', slotId: null })
+    const after = await d.sessions.get(s.id)
+    expect(after!.exercises.map((e) => e.exerciseId)).toEqual(['dumbbell-bench-press', 'pec-deck'])
+    const sets = (await repo.getSessionSets(s.id, d)).filter((x) => x.sessionExerciseId === seId)
+    expect(sets).toHaveLength(4)
+    expect(sets.every((x) => x.exerciseId === 'dumbbell-bench-press' && x.weightKg == null)).toBe(true)
+  })
+
+  it('never re-labels ticked sets: they stay with the original, the rest move to a new exercise after it', async () => {
+    const p = program()
+    const s = await repo.startSession({ program: p, workout: p.workouts[0] }, d)
+    const orig = s.exercises[0]
+    const bench = (await repo.getSessionSets(s.id, d)).filter((x) => x.sessionExerciseId === orig.id)
+    await repo.toggleSetDone(bench[0].id, { weightKg: 100, reps: 5 }, d)
+    await repo.updateSet(bench[1].id, { weightKg: 100, reps: 5 }, d) // typed, not ticked
+    const se = await repo.replaceSessionExercise(s.id, orig.id, ex('dumbbell-bench-press'), d)
+
+    const session = (await d.sessions.get(s.id))!
+    expect(session.exercises.map((e) => [e.exerciseId, e.slotId ?? null])).toEqual([
+      ['barbell-bench-press', 'slot1'],
+      ['dumbbell-bench-press', null],
+      ['pec-deck', 'slot2'],
+    ])
+    expect(session.exercises[0].id).toBe(orig.id)
+    expect(se!.id).toBe(session.exercises[1].id)
+    expect(se).toMatchObject({ repMin: orig.repMin, repMax: orig.repMax, restSec: orig.restSec })
+
+    const sets = await repo.getSessionSets(s.id, d)
+    const kept = sets.filter((x) => x.sessionExerciseId === orig.id)
+    const moved = sets.filter((x) => x.sessionExerciseId === se!.id).sort((a, b) => a.index - b.index)
+    expect(kept).toHaveLength(1)
+    expect(kept[0]).toMatchObject({ exerciseId: 'barbell-bench-press', weightKg: 100, reps: 5, done: true, index: 0 })
+    expect(moved.map((x) => x.index)).toEqual([0, 1, 2])
+    expect(moved.every((x) => x.exerciseId === 'dumbbell-bench-press' && !x.done && x.weightKg == null && x.reps == null)).toBe(true)
+
+    // History and records stay with the exercise that was actually lifted.
+    await repo.toggleSetDone(moved[0].id, { weightKg: 30, reps: 10 }, d)
+    await repo.finishSession(s.id, d)
+    expect((await repo.getExerciseSets('barbell-bench-press', d)).map((x) => [x.weightKg, x.reps])).toEqual([[100, 5]])
+    expect((await repo.getExerciseSets('dumbbell-bench-press', d)).map((x) => [x.weightKg, x.reps])).toEqual([[30, 10]])
+  })
+
+  it('keeps ticked sets contiguous when ticked and open sets interleave', async () => {
+    const p = program()
+    const s = await repo.startSession({ program: p, workout: p.workouts[0] }, d)
+    const orig = s.exercises[0]
+    const bench = (await repo.getSessionSets(s.id, d)).filter((x) => x.sessionExerciseId === orig.id)
+    await repo.toggleSetDone(bench[0].id, { weightKg: 80, reps: 8 }, d)
+    await repo.toggleSetDone(bench[2].id, { weightKg: 80, reps: 7 }, d)
+    const se = await repo.replaceSessionExercise(s.id, orig.id, ex('machine-chest-press'), d)
+    const sets = await repo.getSessionSets(s.id, d)
+    expect(sets.filter((x) => x.sessionExerciseId === orig.id).map((x) => [x.index, x.reps])).toEqual([[0, 8], [1, 7]])
+    expect(sets.filter((x) => x.sessionExerciseId === se!.id).map((x) => x.index)).toEqual([0, 1])
+  })
+
+  it('every set ticked → the new exercise starts with one empty set', async () => {
+    const p = program()
+    const s = await repo.startSession({ program: p, workout: p.workouts[0] }, d)
+    const orig = s.exercises[1]
+    for (const x of (await repo.getSessionSets(s.id, d)).filter((x) => x.sessionExerciseId === orig.id))
+      await repo.toggleSetDone(x.id, { weightKg: 40, reps: 12 }, d)
+    const se = await repo.replaceSessionExercise(s.id, orig.id, ex('cable-crossover'), d)
+    const sets = await repo.getSessionSets(s.id, d)
+    expect(sets.filter((x) => x.sessionExerciseId === orig.id && x.exerciseId === 'pec-deck')).toHaveLength(3)
+    expect(sets.filter((x) => x.sessionExerciseId === se!.id).map((x) => [x.exerciseId, x.done])).toEqual([['cable-crossover', false]])
+  })
+})
+
+describe('finishSession on a session left open', () => {
+  const MIN = 60_000
+  it('ends 2 min after the last ticked set when finishing > 30 min later', async () => {
+    const p = program()
+    const s = await repo.startSession({ program: p, workout: p.workouts[0] }, d)
+    const sets = await repo.getSessionSets(s.id, d)
+    const last = s.startedAt + 50 * MIN
+    await repo.updateSet(sets[0].id, { done: true, completedAt: s.startedAt + 5 * MIN, weightKg: 80, reps: 8 }, d)
+    await repo.updateSet(sets[1].id, { done: true, completedAt: last, weightKg: 80, reps: 8 }, d)
+    const now = last + 2 * 24 * 60 * MIN // two days later
+    expect(repo.finishTimeFor(await repo.getSessionSets(s.id, d), s.startedAt, now)).toEqual({
+      endedAt: last + 2 * MIN, adjusted: true, lastSetAt: last,
+    })
+    const res = await repo.finishSession(s.id, d, now)
+    expect(res).toMatchObject({ endedAt: last + 2 * MIN, endedAtAdjusted: true })
+    expect((await d.sessions.get(s.id))!.endedAt).toBe(last + 2 * MIN)
+    expect((await d.sessions.get(s.id)) as object).not.toHaveProperty('endedAtAdjusted')
+  })
+
+  it('uses the finish time when the last set is recent', async () => {
+    const p = program()
+    const s = await repo.startSession({ program: p, workout: p.workouts[0] }, d)
+    const sets = await repo.getSessionSets(s.id, d)
+    const last = s.startedAt + 40 * MIN
+    await repo.updateSet(sets[0].id, { done: true, completedAt: last, weightKg: 80, reps: 8 }, d)
+    const now = last + 30 * MIN // exactly at the threshold: not stale
+    const res = await repo.finishSession(s.id, d, now)
+    expect(res).toMatchObject({ endedAt: now, endedAtAdjusted: false })
+  })
+
+  it('finishTimeFor never ends before the start or after now', () => {
+    expect(repo.finishTimeFor([], 1000, 5000)).toEqual({ endedAt: 5000, adjusted: false, lastSetAt: null })
+    expect(repo.finishTimeFor([{ done: false, completedAt: 0 }], 1000, 5000)).toMatchObject({ endedAt: 5000, adjusted: false })
+    const start = 10 * MIN
+    expect(repo.finishTimeFor([{ done: true, completedAt: start - MIN }], start, start + 60 * MIN).endedAt).toBe(start + MIN)
+  })
+})
+
+describe('archived custom exercises', () => {
+  it('archive / restore keeps the exercise for lookups', async () => {
+    await repo.saveCustomExercise(ex('my-press'), d)
+    expect(await repo.isExerciseInUse('my-press', d)).toBe(false)
+    await repo.archiveCustomExercise('my-press', d)
+    expect(await d.customExercises.get('my-press')).toMatchObject({ archived: true, custom: true })
+    await repo.restoreCustomExercise('my-press', d)
+    expect((await d.customExercises.get('my-press'))!.archived).toBe(false)
+  })
+  it('isExerciseInUse sees sets and program slots', async () => {
+    const p = program()
+    await repo.saveProgram(p, d)
+    expect(await repo.isExerciseInUse('pec-deck', d)).toBe(true)
+    const s = await repo.startSession({ title: 'free' }, d)
+    await repo.addExerciseToSession(s.id, ex('my-row'), { sets: 1 }, d)
+    expect(await repo.isExerciseInUse('my-row', d)).toBe(true)
+    expect(await repo.isExerciseInUse('nothing', d)).toBe(false)
+  })
+})

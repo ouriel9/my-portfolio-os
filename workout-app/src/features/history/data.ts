@@ -6,13 +6,27 @@
  */
 import { db, type FormaDB } from '@/core/db'
 import { uid } from '@/core/id'
-import type { Session, WorkoutSet } from '@/core/types'
+import type { ExerciseDef, Session, SessionExercise, SetKind, WorkoutSet } from '@/core/types'
+
+/** The numbers of a set being logged after the fact. */
+export interface PastSetValues {
+  kind: SetKind
+  weightKg: number | null
+  reps: number | null
+  durationSec?: number | null
+}
 
 /**
- * Append a logged (done) set to an exercise of a finished session, copying the previous
- * set's numbers. Its completedAt sits just after the exercise's last set.
+ * Append a logged (done) set with the given numbers to an exercise of a finished session.
+ * Called only when the user saves the editor, so dismissing it writes nothing.
+ * Its completedAt sits just after the exercise's last set.
  */
-export async function addPastSet(sessionId: string, sessionExerciseId: string, d: FormaDB = db): Promise<WorkoutSet | null> {
+export async function addPastSet(
+  sessionId: string,
+  sessionExerciseId: string,
+  values: PastSetValues,
+  d: FormaDB = db,
+): Promise<WorkoutSet | null> {
   return d.transaction('rw', d.sessions, d.sets, async () => {
     const session = await d.sessions.get(sessionId)
     const se = session?.exercises.find((e) => e.id === sessionExerciseId)
@@ -20,22 +34,86 @@ export async function addPastSet(sessionId: string, sessionExerciseId: string, d
     const siblings = (await d.sets.where('sessionExerciseId').equals(sessionExerciseId).toArray()).sort((a, b) => a.index - b.index)
     const last = siblings[siblings.length - 1]
     const at = (last?.completedAt || session.endedAt || session.startedAt) + 1000
-    const set: WorkoutSet = {
-      id: uid(),
-      sessionId,
-      sessionExerciseId,
-      exerciseId: se.exerciseId,
-      index: siblings.length,
-      kind: 'normal',
-      weightKg: last?.weightKg ?? null,
-      reps: last?.reps ?? null,
-      rpe: null,
-      done: true,
-      completedAt: at,
-      createdAt: Date.now(),
-    }
+    const set = pastSet(session, se, siblings.length, at, values)
     await d.sets.put(set)
     return set
+  })
+}
+
+function pastSet(session: Session, se: SessionExercise, index: number, at: number, v: PastSetValues): WorkoutSet {
+  return {
+    id: uid(),
+    sessionId: session.id,
+    sessionExerciseId: se.id,
+    exerciseId: se.exerciseId,
+    index,
+    kind: v.kind,
+    weightKg: v.weightKg,
+    reps: v.reps,
+    durationSec: v.durationSec ?? null,
+    rpe: null,
+    done: true,
+    completedAt: at,
+    createdAt: Date.now(),
+  }
+}
+
+/**
+ * Add a forgotten exercise to a finished session, with its first logged set, in one
+ * transaction (the exercise never exists without a set). It goes at the end of the
+ * workout, and its set is timed just after the session's last logged set.
+ */
+export async function addPastExercise(
+  sessionId: string,
+  ex: Pick<ExerciseDef, 'id' | 'repRange' | 'restSec'>,
+  first: PastSetValues,
+  d: FormaDB = db,
+): Promise<{ sessionExercise: SessionExercise; set: WorkoutSet } | null> {
+  return d.transaction('rw', d.sessions, d.sets, async () => {
+    const session = await d.sessions.get(sessionId)
+    if (!session || session.endedAt == null) return null
+    const se: SessionExercise = { id: uid(), exerciseId: ex.id, slotId: null, repMin: ex.repRange[0], repMax: ex.repRange[1], restSec: ex.restSec }
+    const sets = await d.sets.where('sessionId').equals(sessionId).toArray()
+    const lastAt = sets.reduce((m, x) => Math.max(m, x.completedAt), 0)
+    const at = Math.min(Math.max(lastAt, session.startedAt) + 1000, Math.max(session.endedAt, session.startedAt + 1000))
+    await d.sessions.update(sessionId, { exercises: [...session.exercises, se] })
+    const set = pastSet(session, se, 0, at, first)
+    await d.sets.put(set)
+    return { sessionExercise: se, set }
+  })
+}
+
+/** What removePastExercise took out, for undo. */
+export interface RemovedExercise {
+  sessionId: string
+  sessionExercise: SessionExercise
+  /** Its position in session.exercises. */
+  position: number
+  sets: WorkoutSet[]
+}
+
+/** Remove a whole exercise (and its sets) from a session. Returns what undo needs. */
+export async function removePastExercise(sessionId: string, sessionExerciseId: string, d: FormaDB = db): Promise<RemovedExercise | null> {
+  return d.transaction('rw', d.sessions, d.sets, async () => {
+    const session = await d.sessions.get(sessionId)
+    const position = session?.exercises.findIndex((e) => e.id === sessionExerciseId) ?? -1
+    if (!session || position < 0) return null
+    const sets = await d.sets.where('sessionExerciseId').equals(sessionExerciseId).toArray()
+    await d.sessions.update(sessionId, { exercises: session.exercises.filter((e) => e.id !== sessionExerciseId) })
+    await d.sets.bulkDelete(sets.map((x) => x.id))
+    return { sessionId, sessionExercise: session.exercises[position], position, sets }
+  })
+}
+
+/** Undo for removePastExercise: the exercise returns to its old position with its sets. */
+export async function restorePastExercise(r: RemovedExercise, d: FormaDB = db) {
+  await d.transaction('rw', d.sessions, d.sets, async () => {
+    const session = await d.sessions.get(r.sessionId)
+    if (!session) return
+    const list = session.exercises.filter((e) => e.id !== r.sessionExercise.id)
+    list.splice(Math.min(r.position, list.length), 0, r.sessionExercise)
+    await d.sessions.update(r.sessionId, { exercises: list })
+    await d.sets.bulkPut(r.sets)
   })
 }
 
