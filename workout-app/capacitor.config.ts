@@ -5,18 +5,18 @@ const config: CapacitorConfig = {
   appName: 'Forma',
   webDir: 'dist',
   android: {
-    backgroundColor: '#141210',
+    backgroundColor: '#100e0d',
   },
   plugins: {
     SplashScreen: {
       launchShowDuration: 600,
-      backgroundColor: '#141210',
+      backgroundColor: '#100e0d',
       showSpinner: false,
       androidScaleType: 'CENTER_CROP',
     },
     LocalNotifications: {
       smallIcon: 'ic_stat_forma',
-      iconColor: '#FF6A2B',
+      iconColor: '#468de5',
     },
   },
 }

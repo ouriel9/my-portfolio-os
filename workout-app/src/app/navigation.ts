@@ -17,7 +17,6 @@ type Stamped = { __fd?: number } & Record<string, unknown>
 
 let tracking = false
 let lastWasPop = false
-let popPending = false
 let knownDepth = 0
 let lastLength = 0
 
@@ -37,10 +36,12 @@ export function trackNavigation(): boolean {
   const replace = history.replaceState.bind(history)
   history.pushState = (state: unknown, unused: string, url?: string | URL | null) => {
     knownDepth = (depthOf(history.state) ?? knownDepth) + 1
+    lastWasPop = false
     push(withDepth(state, knownDepth), unused, url)
     lastLength = history.length
   }
   history.replaceState = (state: unknown, unused: string, url?: string | URL | null) => {
+    lastWasPop = false
     replace(withDepth(state, depthOf(history.state) ?? knownDepth), unused, url)
   }
 
@@ -49,23 +50,21 @@ export function trackNavigation(): boolean {
   replace(withDepth(history.state, knownDepth), '')
   lastLength = history.length
 
-  addEventListener('popstate', (e) => {
+  // popstate fires before hashchange (and React may render the new route synchronously),
+  // so the pop flag is decided here.
+  addEventListener('popstate', (e: PopStateEvent) => {
     const d = depthOf(e.state)
     if (d !== undefined) {
       // Real back/forward to an entry we stamped.
-      popPending = true
+      lastWasPop = true
       knownDepth = d
     } else {
       // Fragment navigation (location.hash = …): a new entry if history grew.
+      lastWasPop = false
       knownDepth = history.length > lastLength ? knownDepth + 1 : knownDepth
       replace(withDepth(history.state, knownDepth), '')
-      popPending = false
     }
     lastLength = history.length
-  })
-  addEventListener('hashchange', () => {
-    lastWasPop = popPending
-    popPending = false
   })
   return true
 }

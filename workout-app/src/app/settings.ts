@@ -59,7 +59,8 @@ export function applyTheme(pref: ThemePref = (readMirror().theme as ThemePref) ?
   root.dataset.theme = t
   root.style.colorScheme = t
   const meta = document.querySelector('meta[name="theme-color"]')
-  if (meta) meta.setAttribute('content', getComputedStyle(root).getPropertyValue('--color-bg').trim() || (t === 'dark' ? '#141210' : '#f4f1ec'))
+  // Hex mirrors of --color-bg (theme-color doesn't reliably accept oklch()).
+  if (meta) meta.setAttribute('content', t === 'dark' ? '#100e0d' : '#f8f6f5')
 }
 
 media?.addEventListener('change', () => {

@@ -10,7 +10,11 @@ import { persist } from 'zustand/middleware'
 export interface RestMeta {
   /** Exercise name shown in the notification ("Bench press"). */
   label: string
-  /** Optional "next: set 3 · 80 kg × 8" line. */
+  /**
+   * Optional, complete and already localized "next" line, e.g. "Next: set 3 · 80 kg × 8".
+   * Shown verbatim in the rest dock and the Android notification (wrap nothing: the timer
+   * module isolates it for bidi).
+   */
   next?: string
   sessionId?: string
   sessionExerciseId?: string
@@ -24,6 +28,8 @@ export interface TimerState {
   /** When paused: seconds left. */
   pausedLeftSec: number | null
   meta: RestMeta | null
+  /** When the current rest was started (epoch ms); identifies one rest across ±15 / pause. */
+  startedAt: number | null
   /** Bumps every time a rest finishes naturally (for the "rest over" cue). */
   finishedAt: number | null
 
@@ -32,8 +38,11 @@ export interface TimerState {
   skip: () => void
   pause: () => void
   resume: () => void
-  /** Called by the ticker / native layer when the end time has passed. */
-  markFinished: () => void
+  /**
+   * Called by the ticker / native layer when the end time has passed. `at` = when the rest
+   * really ended (defaults to now); a late finish passes `endsAt` so the in-app cue doesn't replay.
+   */
+  markFinished: (at?: number) => void
 }
 
 export const useTimer = create<TimerState>()(
@@ -43,11 +52,13 @@ export const useTimer = create<TimerState>()(
       totalSec: 0,
       pausedLeftSec: null,
       meta: null,
+      startedAt: null,
       finishedAt: null,
 
       start: (seconds, meta) => {
         const s = Math.max(1, Math.round(seconds))
-        set({ endsAt: Date.now() + s * 1000, totalSec: s, pausedLeftSec: null, meta, finishedAt: null })
+        const now = Date.now()
+        set({ endsAt: now + s * 1000, totalSec: s, pausedLeftSec: null, meta, startedAt: now, finishedAt: null })
       },
       adjust: (delta) => {
         const { endsAt, pausedLeftSec, totalSec } = get()
@@ -75,11 +86,17 @@ export const useTimer = create<TimerState>()(
         if (pausedLeftSec == null) return
         set({ endsAt: Date.now() + pausedLeftSec * 1000, pausedLeftSec: null })
       },
-      markFinished: () => set({ endsAt: null, pausedLeftSec: null, finishedAt: Date.now() }),
+      markFinished: (at) => set({ endsAt: null, pausedLeftSec: null, finishedAt: at ?? Date.now() }),
     }),
     {
       name: 'forma.timer',
-      partialize: (s) => ({ endsAt: s.endsAt, totalSec: s.totalSec, pausedLeftSec: s.pausedLeftSec, meta: s.meta }),
+      partialize: (s) => ({
+        endsAt: s.endsAt,
+        totalSec: s.totalSec,
+        pausedLeftSec: s.pausedLeftSec,
+        meta: s.meta,
+        startedAt: s.startedAt,
+      }),
     },
   ),
 )
