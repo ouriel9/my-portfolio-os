@@ -176,8 +176,9 @@ function ProgramRow({ program, active, onMore }: { program: Program; active: boo
         href={routes.program(program.id)}
         className="flex min-h-14 min-w-0 flex-1 select-none flex-col justify-center py-2 ps-4 pe-2 outline-offset-[-2px] transition-colors duration-fast active:bg-press"
       >
-        <span className="truncate text-body font-medium text-ink">{program.name}</span>
-        <span className="flex min-w-0 items-center gap-1.5 text-caption text-ink-2">
+        <span className="line-clamp-2 text-body font-medium text-ink [overflow-wrap:anywhere]">{program.name}</span>
+        {/* Wraps instead of cutting the count at large text sizes. */}
+        <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-caption text-ink-2">
           {active && (
             <>
               <CheckCircleIcon size={16} weight="fill" className="shrink-0 text-ink" aria-hidden />
@@ -185,7 +186,7 @@ function ProgramRow({ program, active, onMore }: { program: Program; active: boo
               <span aria-hidden>·</span>
             </>
           )}
-          <span className="truncate">
+          <span>
             <Interp
               text={t.programMeta(exercises)}
               values={{ split: <Num value={splitLabel(program.workouts)} />, n: <Num value={exercises} /> }}

@@ -72,7 +72,7 @@ export function ExerciseBlock({ se, ex, sets, prefs, supersetIndex, targetKg = n
   const prs = useMemo(() => sessionPRs(sets, prior, traits), [sets, prior, traits])
 
   useLayoutEffect(() => {
-    actions.register({ se, ex, name, incrementKg, traits, ghosts, previous, numbers, prior, suggestion, prs })
+    actions.register({ se, ex, name, incrementKg, traits, ghosts, previous, numbers, prior, suggestion, prs, ready: recent !== undefined })
   })
 
   const working = sets.filter((s) => s.kind !== 'warmup').length

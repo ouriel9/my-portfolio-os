@@ -31,12 +31,12 @@ import { formatWeight } from '@/core/units'
 import { useExerciseLookup } from '@/data/library'
 import { ExercisePickerSheet } from '@/features/exercises/components/ExercisePickerSheet'
 import {
+  getRestMeta,
   skipRest,
   startRest,
   updateRestMeta,
   useKeepAwake,
   useLargeText,
-  useRestMeta,
   type RestMeta,
 } from '@/features/timer/api'
 import { RestDock } from '@/features/timer/RestDock'
@@ -238,6 +238,8 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
       // The named set was deleted or ticked meanwhile: describe the next open set instead.
       if (!ns && nextSetId) ns = ordered.find((x) => !x.done && x.sessionExerciseId === fallbackSeId) ?? ordered.find((x) => !x.done)
       const ni = ns ? registry.current.get(ns.sessionExerciseId) : undefined
+      // Its block is still loading history: the ghosts (and so the text) are not final yet.
+      if (ni && !ni.ready) return null
       if (!ns || !ni) {
         return { label: from?.name ?? '', next: undefined, sessionExerciseId: fromSeId, nextSetId: undefined } satisfies Partial<RestMeta>
       }
@@ -346,6 +348,7 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
     const restSec = info.se.restSec
     if (next.rest && settings.autoStartRest && restSec > 0) {
       startRest(restSec, {
+        label: info.name,
         ...describeRest(next.nextSetId, info.se.id, after),
         sessionId: session.id,
         fromSessionExerciseId: info.se.id,
@@ -353,12 +356,19 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
     }
   }
 
-  // Keep the rest's "next" line (dock, scoreboard, notification) true when that set is edited,
-  // deleted or changes kind during the rest. Runs after the blocks registered fresh ghosts.
-  const restMeta = useRestMeta()
+  /**
+   * Keep the running rest's "next" line (dock, scoreboard, notification) true when that set is
+   * edited, deleted or changes kind during the rest. Called whenever a block registers fresh
+   * ghosts (every block render) and after the page renders; updateRestMeta ignores no-ops.
+   */
+  const refreshRestMeta = useCallback(() => {
+    const m = getRestMeta()
+    if (!m || m.sessionId !== latest.current.session.id || !m.fromSessionExerciseId) return
+    const fresh = describeRest(m.nextSetId, m.fromSessionExerciseId, latest.current.sets, m.sessionExerciseId)
+    if (fresh) updateRestMeta(fresh)
+  }, [describeRest])
   useEffect(() => {
-    if (!restMeta || restMeta.sessionId !== session.id || !restMeta.fromSessionExerciseId || !sets) return
-    updateRestMeta(describeRest(restMeta.nextSetId, restMeta.fromSessionExerciseId, sets, restMeta.sessionExerciseId))
+    if (sets) refreshRestMeta()
   })
 
   /* ── other row actions ── */
@@ -367,7 +377,10 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
     () => ({
       toggle: (id) => void toggle(id),
       openPad,
-      register: (info) => registry.current.set(info.se.id, info),
+      register: (info) => {
+        registry.current.set(info.se.id, info)
+        refreshRestMeta()
+      },
       copyPrevious: (setId) => {
         const s = latest.current.sets.find((x) => x.id === setId)
         const prev = s && registry.current.get(s.sessionExerciseId)?.previous.get(setId)
@@ -422,7 +435,7 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
       },
     }),
     // Sheet `show`/`hide` only call stable state setters; handlers read state from `latest`.
-    [toggle, openPad, ensureVisible, stopStopwatch],
+    [toggle, openPad, ensureVisible, stopStopwatch, refreshRestMeta],
   )
 
   /* ── exercise ⋯ actions ── */

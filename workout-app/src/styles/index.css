@@ -76,6 +76,16 @@
   --color-on-day-b: oklch(0.2 0.006 30);
   --color-on-day-c: oklch(0.2 0.006 30);
 
+  /* Plate colour code (IWF). Only for the bar diagram and swatches, never as chips (see src/ui/README.md). */
+  --color-plate-25: oklch(0.568 0.2 26.4);
+  --color-plate-20: oklch(0.513 0.16 255.7);
+  --color-plate-15: oklch(0.792 0.16 72.4);
+  --color-plate-10: oklch(0.523 0.135 144.2);
+  --color-plate-5: oklch(0.97 0 0);
+  --color-plate-2_5: oklch(0.568 0.2 26.4);
+  --color-plate-1_25: oklch(0.793 0.018 229.1);
+  --color-plate-0_5: oklch(0.97 0 0);
+
   /* Snackbar (sonner) */
   --color-snackbar: oklch(0.3 0.008 30);
   --color-on-snackbar: oklch(0.95 0.006 85);

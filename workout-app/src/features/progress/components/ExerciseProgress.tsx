@@ -45,6 +45,7 @@ import {
 import { weekStartFor } from '../lib/weeks'
 import { progressStrings } from '../strings'
 import { Delta } from './Delta'
+import { ExerciseEmpty } from './ExerciseEmpty'
 import { SetValue } from './SetValue'
 
 const RANGE_KEY = 'forma.progress.range'
@@ -124,14 +125,7 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string }) {
     )
   }
 
-  if (!series.length) {
-    return (
-      <div className="px-4 py-10 text-center">
-        <p className="text-title text-ink">{s.noHistory}</p>
-        <p className="mt-2 text-body text-ink-2">{s.noHistoryHint}</p>
-      </div>
-    )
-  }
+  if (!series.length) return <ExerciseEmpty exerciseId={exerciseId} title={s.exEmptyTitle} description={s.noHistoryHint} />
 
   const valueText = (v: number) => fmt.value(kind, v, { estimate })
   /** Difference of the values as displayed, so a delta always matches its two readouts. */
@@ -188,13 +182,14 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string }) {
               <BigValue estimate={estimate} text={valueText(v)} unit={unit} />
             )}
             {estimate && src && (
-              <span className="ms-3 inline-flex items-baseline gap-1.5 text-body text-ink-2">
+              // Secondary: at large text sizes (narrow container) it steps aside for the value.
+              <span className="ms-3 hidden items-baseline gap-1.5 text-body text-ink-2 @min-[19rem]:inline-flex">
                 <span>{s.from}</span>
-                <SetValue kg={src.weightKg} reps={src.reps} bodyweight={traits.bodyweight} showUnit={!!traits.bodyweight && !src.weightKg} className="text-ink" />
+                <SetValue kg={src.weightKg} reps={src.reps} bodyweight={traits.bodyweight} className="text-ink" />
               </span>
             )}
             {effective === 'volume' && (
-              <span className="ms-3 text-body text-ink-2">{s.sets(p.point.sets)}</span>
+              <span className="ms-3 hidden whitespace-nowrap text-body text-ink-2 @min-[19rem]:inline">{s.sets(p.point.sets)}</span>
             )}
           </>
         }
@@ -211,7 +206,7 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string }) {
   ].filter(Boolean)
 
   return (
-    <div className="flex flex-col px-4">
+    <div className="@container flex flex-col px-4">
       {metrics.length > 1 && (
         <SegmentedControl
           label={s.metricLabel}
@@ -221,7 +216,7 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string }) {
         />
       )}
       {metric === 'volume' && (
-        <div className="mt-2 flex items-center gap-3">
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="shrink-0 text-caption text-ink-2">{s.volumeScope}</span>
           <SegmentedControl
             label={s.volumeScope}

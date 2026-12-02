@@ -55,9 +55,10 @@ export function updateRestMeta(patch: Partial<RestMeta>) {
   useTimer.getState().updateMeta(patch)
 }
 
-/** The running rest's meta (re-renders only when it changes, not every second). */
-export function useRestMeta(): RestMeta | null {
-  return useTimer((s) => (isTimerActive(s) ? s.meta : null))
+/** The running (or paused) rest's meta; null when no rest is running. */
+export function getRestMeta(): RestMeta | null {
+  const s = useTimer.getState()
+  return isTimerActive(s) ? s.meta : null
 }
 
 export function isRestActive(): boolean {

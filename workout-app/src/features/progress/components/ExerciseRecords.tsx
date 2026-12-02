@@ -28,6 +28,7 @@ import { Weight } from '@/ui/Weight'
 import { useProgressFormat } from '../format'
 import { makeBodyweightAt } from '../lib/bodyweight'
 import { progressStrings } from '../strings'
+import { ExerciseEmpty } from './ExerciseEmpty'
 import { SetValue } from './SetValue'
 
 export function ExerciseRecords({ exerciseId }: { exerciseId: string }) {
@@ -65,13 +66,7 @@ export function ExerciseRecords({ exerciseId }: { exerciseId: string }) {
     )
   }
 
-  if (!data.count) {
-    return (
-      <div className="px-4 py-10 text-center">
-        <p className="text-title text-ink">{s.noRecords}</p>
-      </div>
-    )
-  }
+  if (!data.count) return <ExerciseEmpty exerciseId={exerciseId} title={s.exEmptyTitle} description={s.noRecords} />
 
   const { book, byId, mostReps, longest } = data
   const date = (t: number) => fmtDate(t, locale, { day: 'numeric', month: 'short', year: 'numeric' })
@@ -100,7 +95,7 @@ export function ExerciseRecords({ exerciseId }: { exerciseId: string }) {
           </bdi>
           {src && (
             <span className="text-caption text-ink-2">
-              {s.from} <SetValue kg={src.weightKg} reps={src.reps} showUnit={false} />
+              {s.from} <SetValue kg={src.weightKg} reps={src.reps} />
             </span>
           )}
         </span>

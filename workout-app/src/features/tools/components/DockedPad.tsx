@@ -3,7 +3,7 @@
  * thumb zone, while a tool field is being edited. Android back closes it first
  * (overlay stack). A spacer of the same height keeps the page scrollable above it.
  *
- * Large text: the keys stop growing at 56 px (PAD_FIT), and whenever the field
+ * Large text: the shared NumberPad caps key height at 56 px; whenever the field
  * being edited is hidden (behind the header or the pad, or scrolled away) the
  * pad repeats its label and value above the keys, so typing is never blind.
  */
@@ -19,11 +19,6 @@ import { Num } from '@/ui/Num'
  * at 20 px. Identical to the defaults at 100 % text. Targets NumberPad's own key
  * classes; a stop-gap until NumberPad caps its keys itself (then these match nothing).
  */
-const PAD_FIT = cn(
-  '[&_button.h-14]:h-[min(3.5rem,max(56px,7dvh))]',
-  '[&_button.text-screen-title]:text-[length:min(1.625rem,36px)] [&_button.text-screen-title]:leading-none',
-  '[&_button.text-label]:text-[length:min(0.9375rem,20px)]',
-)
 
 export interface PadEcho {
   /** Field label, e.g. "Target weight". */
@@ -73,7 +68,7 @@ export function DockedPad({
             initial={{ y: '100%', opacity: 0 }}
             animate={{ y: 0, opacity: 1, transition: spring.moderate }}
             exit={{ y: '100%', opacity: 0, transition: exit.moderate }}
-            className={cn('fixed inset-x-0 z-sticky mx-auto max-w-xl border-t border-line bg-bg px-4 pb-3 pt-3', PAD_FIT)}
+            className={cn('fixed inset-x-0 z-sticky mx-auto max-w-xl border-t border-line bg-bg px-4 pb-3 pt-3')}
             style={{ bottom: 'var(--shell-bottom)' }}
           >
             {echo && hidden && (

@@ -24,6 +24,8 @@ export interface ExInfo {
   prior: WorkoutSet[]
   suggestion: Suggestion | null
   prs: Map<string, PRKind[]>
+  /** History has loaded, so ghosts are final (not a first-paint placeholder). */
+  ready: boolean
 }
 
 export interface WorkoutActions {

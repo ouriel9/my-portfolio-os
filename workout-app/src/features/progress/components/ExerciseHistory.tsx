@@ -29,6 +29,7 @@ import { dayIndexOf, usePrograms } from '../data'
 import { useProgressFormat } from '../format'
 import { exercisePRs } from '../lib/prFeed'
 import { progressStrings } from '../strings'
+import { ExerciseEmpty } from './ExerciseEmpty'
 
 const PAGE = 20
 
@@ -82,13 +83,7 @@ export function ExerciseHistory({ exerciseId }: { exerciseId: string }) {
     )
   }
 
-  if (!groups.length) {
-    return (
-      <div className="px-4 py-10 text-center">
-        <p className="text-title text-ink">{s.noSessions}</p>
-      </div>
-    )
-  }
+  if (!groups.length) return <ExerciseEmpty exerciseId={exerciseId} title={s.exEmptyTitle} description={s.noSessions} />
 
   const thisYear = new Date().getFullYear()
   const bw = !!traits.bodyweight

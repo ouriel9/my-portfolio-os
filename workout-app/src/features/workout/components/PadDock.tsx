@@ -10,11 +10,11 @@
  * header (the page hides the rest dock meanwhile), so nothing the lifter needs is off-screen.
  */
 import { useState } from 'react'
-import { useLargeText, useRestClock } from '@/features/timer/api'
 import { useOverlay } from '@/app/overlays'
 import { updateSet } from '@/core/repo'
 import type { ExerciseDef, Units, WorkoutSet } from '@/core/types'
 import { formatWeight, fromDisplay, parseDecimal, stepFor } from '@/core/units'
+import { useLargeText, useRestClock } from '@/features/timer/api'
 import { useStrings } from '@/i18n'
 import { formatClock } from '@/ui/Duration'
 import { CalculatorIcon, TimerIcon, XIcon } from '@/ui/icons'

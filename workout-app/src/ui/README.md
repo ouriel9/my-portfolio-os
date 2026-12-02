@@ -117,6 +117,8 @@ Shell (`@/app/*`): `useOverlay(open, close)` / `pushOverlay(close)` (overlays.ts
 **Colour**
 - **No new colours, no raw hex/oklch in components, no gradients, glows, glass or `backdrop-blur`.** Opacity modifiers on tokens (`bg-control/70`) are fine.
 - One accent per view. Day colours mean A/B/C; red means PR or destructive; nothing else is coloured.
+- Plate colours (`--color-plate-25 … -0_5`, kg IWF, identical in both themes) appear ONLY in the plate-calculator
+  bar diagram and plate swatches, always with the number printed on the plate. Never as chips, tags, dots or accents.
 
 **RTL**
 - Logical properties only: `ms/me/ps/pe/start/end/inset-inline`, `text-start/end`. Never `ml/mr/pl/pr/left/right`.

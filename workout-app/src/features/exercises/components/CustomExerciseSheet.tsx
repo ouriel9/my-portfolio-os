@@ -27,6 +27,7 @@ import { Switch } from '@/ui/Switch'
 import { toastError, toastUndo } from '@/ui/Toaster'
 import { useUnitLabel, useUnits } from '@/ui/units'
 import { success } from '@/native/haptics'
+import { useSettings } from '@/app/settings'
 import { countExerciseSets, deriveCategory, newCustomId } from '../data'
 import { EQUIPMENT_ORDER } from '../model'
 import { exStrings } from '../strings'
@@ -87,7 +88,13 @@ const REP_RANGES: Array<[number, number]> = [
 const INCREMENTS_KG = [1, 1.25, 2.5, 5]
 const INCREMENTS_LB = [2.5, 5, 10]
 
-function draftFrom(ex: ExerciseDef | null | undefined, locale: 'he' | 'en', initialName = '', initialGroup?: MuscleGroup): Draft {
+function draftFrom(
+  ex: ExerciseDef | null | undefined,
+  locale: 'he' | 'en',
+  initialName = '',
+  initialGroup?: MuscleGroup,
+  defaultRestSec = 90,
+): Draft {
   if (ex)
     return {
       nameHe: ex.name.he,
@@ -114,7 +121,7 @@ function draftFrom(ex: ExerciseDef | null | undefined, locale: 'he' | 'en', init
     secondary: [],
     repMin: 8,
     repMax: 12,
-    restSec: 90,
+    restSec: defaultRestSec,
     incrementKg: 2.5,
     perHand: false,
     animation: null,
@@ -136,9 +143,10 @@ export function CustomExerciseSheet({
   const c = useStrings(common)
   const L = useL()
   const locale = useLocale()
+  const settings = useSettings()
   const units = useUnits()
   const unitLabel = useUnitLabel()
-  const [d, setD] = useState<Draft>(() => draftFrom(exercise, locale, initialName, initialGroup))
+  const [d, setD] = useState<Draft>(() => draftFrom(exercise, locale, initialName, initialGroup, settings.defaultRestSec))
   const [nameError, setNameError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [demoOpen, setDemoOpen] = useState(false)
@@ -150,7 +158,7 @@ export function CustomExerciseSheet({
 
   useEffect(() => {
     if (!open) return
-    setD(draftFrom(exercise, locale, initialName, initialGroup))
+    setD(draftFrom(exercise, locale, initialName, initialGroup, settings.defaultRestSec))
     setNameError(null)
     setAllMuscles(false)
   }, [open]) // eslint-disable-line react-hooks/exhaustive-deps

@@ -7,6 +7,7 @@ import { db, type FormaDB } from './db'
 import { uid } from './id'
 import { dayKey } from './dates'
 import { DEFAULT_PLATES_KG } from './lifting'
+import { backupShapeOk } from './backupShape'
 import type {
   BodyweightEntry,
   ExerciseDef,
@@ -234,22 +235,29 @@ async function reindex(sessionExerciseId: string, d: FormaDB) {
   await Promise.all(rest.map((r, i) => (r.index !== i ? d.sets.update(r.id, { index: i }) : null)))
 }
 
+/**
+ * Add an exercise mid-workout. Rest: the user's own rest for that exercise
+ * (exercise prefs) → the exercise's rest → Settings › default rest (for
+ * exercises without a rest of their own, e.g. a custom exercise saved with 0).
+ */
 export async function addExerciseToSession(
   sessionId: string,
   ex: ExerciseDef,
   opts: { sets?: number; afterId?: string } = {},
   d: FormaDB = db,
 ) {
-  return d.transaction('rw', d.sessions, d.sets, async () => {
+  return d.transaction('rw', [d.sessions, d.sets, d.exercisePrefs, d.settings], async () => {
     const session = await d.sessions.get(sessionId)
     if (!session) return null
+    const prefs = await d.exercisePrefs.get(ex.id)
+    const restSec = prefs?.restSec || ex.restSec || (await getSettings(d)).defaultRestSec
     const se: SessionExercise = {
       id: uid(),
       exerciseId: ex.id,
       slotId: null,
       repMin: ex.repRange[0],
       repMax: ex.repRange[1],
-      restSec: ex.restSec,
+      restSec,
     }
     const list = [...session.exercises]
     const at = opts.afterId ? list.findIndex((e) => e.id === opts.afterId) + 1 : list.length
@@ -564,10 +572,7 @@ export function validateBackup(raw: unknown): Backup {
   const d = b.data
   const arrays = ['programs', 'sessions', 'sets', 'bodyweights', 'customExercises', 'settings'] as const
   if (!d || arrays.some((k) => !Array.isArray(d[k]))) throw new BackupError('shape')
-  for (const s of d.sets) {
-    if (typeof s.id !== 'string' || typeof s.sessionId !== 'string' || typeof s.exerciseId !== 'string')
-      throw new BackupError('sets')
-  }
+  if (!backupShapeOk(d)) throw new BackupError('shape')
   return b
 }
 
@@ -585,36 +590,4 @@ export async function importBackup(raw: unknown, d: FormaDB = db) {
     await d.settings.bulkPut(b.data.settings)
     await d.exercisePrefs.bulkPut(b.data.exercisePrefs ?? [])
   })
-}
-
-/** Flat CSV of every logged set (kg), for spreadsheets. */
-export async function exportCsv(
-  nameOf: (exerciseId: string) => string,
-  d: FormaDB = db,
-): Promise<string> {
-  const [sessions, sets] = await Promise.all([d.sessions.toArray(), d.sets.toArray()])
-  const byId = new Map(sessions.map((s) => [s.id, s]))
-  const rows = [['date', 'workout', 'exercise', 'set', 'kind', 'weight_kg', 'reps', 'rpe', 'duration_sec']]
-  const done = sets
-    .filter((s) => s.done)
-    .sort((a, b) => a.completedAt - b.completedAt || a.index - b.index)
-  for (const s of done) {
-    const sess = byId.get(s.sessionId)
-    rows.push([
-      new Date(s.completedAt).toISOString(),
-      sess?.title ?? '',
-      nameOf(s.exerciseId),
-      String(s.index + 1),
-      s.kind,
-      s.weightKg == null ? '' : String(s.weightKg),
-      s.reps == null ? '' : String(s.reps),
-      s.rpe == null ? '' : String(s.rpe),
-      s.durationSec == null ? '' : String(s.durationSec),
-    ])
-  }
-  return rows.map((r) => r.map(csvCell).join(',')).join('\n')
-}
-
-function csvCell(v: string) {
-  return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v
 }

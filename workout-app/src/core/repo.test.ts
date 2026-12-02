@@ -228,3 +228,32 @@ describe('archived custom exercises', () => {
     expect(await repo.isExerciseInUse('nothing', d)).toBe(false)
   })
 })
+
+describe('addExerciseToSession rest', () => {
+  it('uses the exercise prefs rest, then the exercise rest, then Settings › default rest', async () => {
+    const s = await repo.startSession({ title: 'free' }, d)
+    await repo.updateSettings({ defaultRestSec: 150 }, d)
+    const own = await repo.addExerciseToSession(s.id, ex('a'), { sets: 1 }, d)
+    expect(own!.restSec).toBe(90)
+    await repo.saveExercisePrefs('b', { restSec: 45 }, d)
+    expect((await repo.addExerciseToSession(s.id, ex('b'), { sets: 1 }, d))!.restSec).toBe(45)
+    const none = { ...ex('c'), restSec: 0 }
+    expect((await repo.addExerciseToSession(s.id, none, { sets: 1 }, d))!.restSec).toBe(150)
+  })
+})
+
+describe('validateBackup field checks', () => {
+  it('rejects records the screens cannot read', async () => {
+    const p = program()
+    const s = await repo.startSession({ program: p, workout: p.workouts[0] }, d)
+    const good = JSON.parse(JSON.stringify(await repo.exportBackup(d)))
+    expect(() => repo.validateBackup(good)).not.toThrow()
+    const noKind = structuredClone(good)
+    delete noKind.data.sets[0].kind
+    expect(() => repo.validateBackup(noKind)).toThrow(repo.BackupError)
+    const twoActive = structuredClone(good)
+    twoActive.data.sessions.push({ ...twoActive.data.sessions[0], id: 'other' })
+    expect(() => repo.validateBackup(twoActive)).toThrow(repo.BackupError)
+    expect(s.endedAt).toBeNull()
+  })
+})

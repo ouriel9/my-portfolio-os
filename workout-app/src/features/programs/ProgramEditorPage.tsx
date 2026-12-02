@@ -103,7 +103,7 @@ function Editor({ program }: { program: Program }) {
         title={program.name}
         back={routes.programs}
         subtitle={
-          <span className="flex items-center gap-1.5">
+          <span className="flex flex-wrap items-center gap-x-1.5">
             {active && (
               <>
                 <CheckCircleIcon size={18} weight="fill" className="shrink-0 text-ink" aria-hidden />

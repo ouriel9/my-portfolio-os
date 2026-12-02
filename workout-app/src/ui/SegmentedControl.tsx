@@ -12,13 +12,20 @@
  *
  * Selection changes colour only (no weight change → no reflow, T8). For more than
  * 5 options, or long labels, use a Sheet with a ListGroup instead.
+ *
+ * Large text (`adaptive`, default on): while every label fits an equal share of
+ * the width it is the plain control. When one does not (200 % text, long words
+ * at 320 px) segments keep their natural width and the row scrolls sideways
+ * inside itself, with the selected segment kept in view; labels are never cut to
+ * "ט…" and the page never scrolls horizontally. The decision uses each label's
+ * natural width, so it is the same in both layouts and cannot flip back and forth.
  */
-import { useId, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Toggle } from '@base-ui/react/toggle'
 import { ToggleGroup } from '@base-ui/react/toggle-group'
 import { select } from '@/native/haptics'
 import { cn } from './cn'
-import { LayoutGroup, m, spring } from './motion'
+import { LayoutGroup, m, spring, useReducedMotion } from './motion'
 
 export interface SegmentOption<V extends string = string> {
   value: V
@@ -40,6 +47,8 @@ export interface SegmentedControlProps<V extends string = string> {
   /** Stretch to the container width (default true). */
   block?: boolean
   disabled?: boolean
+  /** Scroll sideways instead of truncating when labels do not fit (default true). */
+  adaptive?: boolean
   className?: string
 }
 
@@ -51,59 +60,131 @@ export function SegmentedControl<V extends string = string>({
   size = 'md',
   block = true,
   disabled,
+  adaptive = true,
   className,
 }: SegmentedControlProps<V>) {
   const id = useId()
+  const ref = useRef<HTMLDivElement>(null)
+  const labelsKey = options.map((o) => (typeof o.label === 'string' ? o.label : o.value)).join('|')
+  const scroll = useOverflowScroll(ref, adaptive, labelsKey, value)
   return (
-    <LayoutGroup id={id}>
-      <ToggleGroup
-        aria-label={label}
-        value={[value]}
-        disabled={disabled}
-        onValueChange={(group) => {
-          const next = group[0] as V | undefined
-          if (next && next !== value) {
-            select()
-            onValueChange(next)
-          }
-        }}
-        className={cn(
-          'grid auto-cols-fr grid-flow-col rounded-lg bg-sunk',
-          block ? 'w-full' : 'w-fit',
-          disabled && 'opacity-40',
-          className,
-        )}
-      >
-        {options.map((o) => {
-          const selected = o.value === value
-          return (
-            <Toggle
-              key={o.value}
-              value={o.value}
-              disabled={o.disabled}
-              aria-label={o.ariaLabel}
-              className={cn(
-                'relative flex min-w-0 items-center justify-center gap-1.5 rounded-lg px-2.5 outline-offset-[-2px]',
-                'text-label transition-colors duration-fast select-none',
-                'data-disabled:opacity-40',
-                size === 'md' ? 'h-11' : 'h-14',
-                selected ? 'text-ink' : 'text-ink-2 active:text-ink',
-              )}
-            >
-              {selected && (
-                <m.span
-                  layoutId="segment-pill"
-                  transition={spring.moderate}
-                  aria-hidden
-                  className="absolute inset-1 rounded-md bg-pill light:ring-1 light:ring-line"
-                />
-              )}
-              {o.icon && <span className="relative inline-flex [&_svg]:size-5">{o.icon}</span>}
-              {o.label != null && <span className="relative truncate">{o.label}</span>}
-            </Toggle>
-          )
-        })}
-      </ToggleGroup>
-    </LayoutGroup>
+    <div
+      ref={ref}
+      data-scroll={scroll || undefined}
+      data-base-ui-swipe-ignore={scroll ? 'x' : undefined}
+      className={cn(
+        'min-w-0',
+        block ? 'w-full' : 'w-fit max-w-full',
+        scroll && 'overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+        className,
+      )}
+    >
+      <LayoutGroup id={id}>
+        <ToggleGroup
+          aria-label={label}
+          value={[value]}
+          disabled={disabled}
+          onValueChange={(group) => {
+            const next = group[0] as V | undefined
+            if (next && next !== value) {
+              select()
+              onValueChange(next)
+            }
+          }}
+          className={cn(
+            'grid grid-flow-col rounded-lg bg-sunk',
+            scroll ? 'w-max auto-cols-auto' : cn('auto-cols-fr', block ? 'w-full' : 'w-fit'),
+            disabled && 'opacity-40',
+          )}
+        >
+          {options.map((o) => {
+            const selected = o.value === value
+            return (
+              <Toggle
+                key={o.value}
+                value={o.value}
+                disabled={o.disabled}
+                aria-label={o.ariaLabel}
+                className={cn(
+                  'relative flex min-w-0 items-center justify-center gap-1.5 rounded-lg px-2.5 outline-offset-[-2px]',
+                  'text-label transition-colors duration-fast select-none',
+                  'data-disabled:opacity-40',
+                  size === 'md' ? 'h-11' : 'h-14',
+                  selected ? 'text-ink' : 'text-ink-2 active:text-ink',
+                )}
+              >
+                {selected && (
+                  <m.span
+                    layoutId="segment-pill"
+                    transition={spring.moderate}
+                    aria-hidden
+                    className="absolute inset-1 rounded-md bg-pill light:ring-1 light:ring-line"
+                  />
+                )}
+                {o.icon && <span className="relative inline-flex [&_svg]:size-5">{o.icon}</span>}
+                {o.label != null && <span className={cn('relative', scroll ? 'whitespace-nowrap' : 'truncate')}>{o.label}</span>}
+              </Toggle>
+            )
+          })}
+        </ToggleGroup>
+      </LayoutGroup>
+    </div>
   )
+}
+
+/** True while the widest label × segment count exceeds the row: switch to natural widths + row scroll. */
+function useOverflowScroll(ref: RefObject<HTMLDivElement | null>, enabled: boolean, labelsKey: string, value: string) {
+  const [scroll, setScroll] = useState(false)
+  const reduced = useReducedMotion()
+
+  useLayoutEffect(() => {
+    const wrap = ref.current
+    if (!enabled || !wrap || typeof ResizeObserver === 'undefined') return setScroll(false)
+    let raf = 0
+    const measure = () => {
+      raf = 0
+      const buttons = [...wrap.querySelectorAll<HTMLElement>('button')]
+      if (!buttons.length || !wrap.clientWidth) return
+      const widest = Math.max(...buttons.map(naturalWidth))
+      setScroll(widest * buttons.length > wrap.clientWidth + 0.5)
+    }
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(measure)
+    }
+    measure()
+    // The wrapper tracks width changes; the label spans track text-size changes.
+    const ro = new ResizeObserver(schedule)
+    ro.observe(wrap)
+    wrap.querySelectorAll('button > span:last-child').forEach((el) => ro.observe(el))
+    void document.fonts?.ready.then(schedule)
+    return () => {
+      ro.disconnect()
+      cancelAnimationFrame(raf)
+    }
+  }, [ref, enabled, labelsKey])
+
+  // Keep the selected segment in view (horizontal only: the page never moves).
+  useEffect(() => {
+    const wrap = ref.current
+    if (!scroll || !wrap) return
+    const sel = wrap.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (!sel) return
+    const w = wrap.getBoundingClientRect()
+    const r = sel.getBoundingClientRect()
+    const pad = 16
+    const delta = r.left < w.left ? r.left - w.left - pad : r.right > w.right ? r.right - w.right + pad : 0
+    if (delta) wrap.scrollBy({ left: delta, behavior: reduced ? 'auto' : 'smooth' })
+  }, [ref, scroll, value, reduced])
+
+  return scroll
+}
+
+/** Width a segment needs to show its whole label: padding + in-flow children + gaps. */
+function naturalWidth(btn: HTMLElement): number {
+  const cs = getComputedStyle(btn)
+  const kids = [...btn.children].filter((k) => getComputedStyle(k).position !== 'absolute') as HTMLElement[]
+  const gap = parseFloat(cs.columnGap) || 0
+  let w = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) + gap * Math.max(0, kids.length - 1)
+  for (const k of kids) w += k.scrollWidth
+  return Math.ceil(w)
 }

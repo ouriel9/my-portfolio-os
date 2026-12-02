@@ -95,7 +95,7 @@ function PRLine({ ev, bodyweight, when }: { ev: PREvent; bodyweight?: boolean; w
           ≈ <Num value={fmt.value('load', fmt.toUnit('load', ev.value), { estimate: true })} unit={fmt.unitLabel} className="text-ink" />
         </bdi>{' '}
         <span>
-          {s.from} <SetValue kg={ev.set.weightKg} reps={ev.set.reps} showUnit={false} />
+          {s.from} <SetValue kg={ev.set.weightKg} reps={ev.set.reps} />
         </span>
       </>
     )

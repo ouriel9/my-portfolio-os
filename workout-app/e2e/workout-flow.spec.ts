@@ -68,6 +68,32 @@ test('an exercise added mid-workout shows last time’s values', async ({ page }
   await expect(weightCell(again, 1)).toHaveText('55')
 })
 
+test('replacing an exercise mid-way keeps the sets already done with the original', async ({ page }) => {
+  const DB_PRESS = 'לחיצת חזה עם משקולות יד'
+  await onboard(page)
+  await startWorkout(page, 'A')
+  await enterSet(page, BENCH, 1, '100', '5')
+  await tickSet(page, BENCH, 1)
+
+  // Machine taken: ⋯ → Replace exercise → dumbbell press (a suggested alternative).
+  await exercise(page, BENCH).getByRole('button', { name: `עוד פעולות: ${BENCH}` }).click()
+  await page.getByRole('dialog').getByRole('button', { name: /החלפת תרגיל/ }).click()
+  const picker = page.getByRole('dialog', { name: `החלפת ${BENCH}` })
+  await expect(picker).toBeVisible()
+  await picker.getByRole('button', { name: new RegExp(DB_PRESS) }).first().click()
+  await expect(picker).toBeHidden()
+
+  // The logged 100 × 5 stays barbell bench; only the open sets became dumbbell press, with no 100 kg ghost.
+  const bench = exercise(page, BENCH)
+  const dumbbell = exercise(page, DB_PRESS)
+  await expect(bench.getByRole('listitem')).toHaveCount(1)
+  await expect(weightCell(bench, 1)).toHaveText('100')
+  await expect(dumbbell.getByRole('listitem')).toHaveCount(3)
+  await expect(weightCell(dumbbell, 1)).not.toHaveText('100')
+  await expect(page.locator('[data-se-id]').first()).toHaveAttribute('aria-label', BENCH)
+  await expect(page.locator('[data-se-id]').nth(1)).toHaveAttribute('aria-label', DB_PRESS)
+})
+
 test('logging in pounds (chosen at onboarding) keeps lb end to end', async ({ page }) => {
   await onboard(page, { units: 'lb' })
   await startWorkout(page, 'A')
