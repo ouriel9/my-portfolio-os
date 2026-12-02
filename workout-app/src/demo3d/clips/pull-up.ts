@@ -43,7 +43,7 @@ const timing = rep({
 })
 
 /** Quiet legs: together, slightly in front of the body, soft knees, relaxed pointed feet. */
-const LEG = { fk: { flex: 10, abduct: -2.2, knee: 8 }, ankleFlex: -24 }
+const LEG = { fk: { flex: 7, abduct: -2.2, knee: 8 }, ankleFlex: -24 }
 const LEGS = { l: LEG, r: LEG }
 
 /**
@@ -91,7 +91,7 @@ function placed(b: Trunk, S: V3): PoseSpec {
 /* ── key trunk states ── */
 const HANG: Trunk = { pitch: 0, ext: 0, neck: 0, elev: 0.6, prot: 0.1, q: 0 }
 const SET: Trunk = { pitch: -1, ext: 1, neck: 1, elev: -0.25, prot: -0.2, q: 0.05 }
-const TOP: Trunk = { pitch: -12, ext: 8, neck: 6, elev: -0.85, prot: -0.85, q: 1 }
+const TOP: Trunk = { pitch: -8, ext: 5, neck: 5, elev: -0.85, prot: -0.85, q: 1 }
 
 /** Chin (front-lower jaw) in the head frame. */
 const CHIN_LOCAL: V3 = [0, -0.028, 0.072]
