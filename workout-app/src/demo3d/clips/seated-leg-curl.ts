@@ -1,9 +1,10 @@
 /**
  * Seated leg curl (selectorised).
  *
- * Seated against the backrest with the knee joints on the machine's pivot
- * axis, the thigh pad clamped across the lower thighs just above the knees
- * and the calf roller just above the heels; hands on the side handles. Only
+ * Sitting tall against an upright backrest (hips ~90° flexed, for the
+ * hamstring stretch) with the knee joints on the machine's pivot axis, the
+ * thigh pad clamped across the lower thighs just above the knees and the
+ * calf roller just above the heels; hands on the side handles. Only
  * the knees move: from nearly straight (~15° flexion) the heels sweep down
  * and back on the roller's arc to ~113° of flexion (heels under the front of
  * the seat), squeeze 1 s, then a slow ~2.6 s return. Thighs, pelvis and
@@ -16,7 +17,9 @@ import { type V3, hold, mix } from './helpers'
 import { rep } from './timing'
 import { defineClip } from './types'
 
-const machine = new SeatedLegCurl({ position: [0, 0, 0], seatHeight: 0.5, recline: 15 })
+// upright backrest: sitting tall puts the hips at ~90° of flexion (a reclined back would
+// shorten the hamstrings and give away the seated curl's stretch)
+const machine = new SeatedLegCurl({ position: [0, 0, 0], seatHeight: 0.5, recline: 0 })
 
 const timing = rep({
   first: 'concentric',
@@ -62,7 +65,7 @@ export const seatedLegCurl = defineClip({
       pose: {
         root: { pos: machine.hip, pitch: -machine.recline },
         spine: { flex: mix(0, 3, p) },
-        neck: { flex: mix(14, 18, p) },
+        neck: { flex: mix(6, 10, p) }, // head in line with the upright trunk, eyes ahead
         scapula: { l: { elevation: -0.2 }, r: { elevation: -0.2 } },
         arms: {
           l: hold(handles.handleL, 'l', { thumb: [0, 1, 1], pole: [0.4, -0.2, -1], poleSpace: 'body' }),

@@ -1,22 +1,24 @@
 /**
  * Lying (prone) leg curl.
  *
- * Face down with the head toward the handles (+Z), chest, hips and thighs on
- * the pads, kneecaps just past the end of the thigh pad so the knee joints
- * sit on the lever's pivot axis, roller on the backs of the lower legs just
- * above the heels; hands on the front handles. Only the knees move: from
- * nearly straight (~6° flexion) the heels arc up toward the glutes to ~118°
- * of flexion (shins past vertical), squeeze 1 s, then a slow ~2.6 s lowering
- * that stops short of full relaxation. The hips stay pressed into the pad
- * (pelvis and trunk fixed); toes gently pointed.
+ * Face down on an ANGLED bench (head toward the handles, +Z): the bench breaks
+ * at the hips, so the hips sit highest and stay flexed ~15° ("press your hips
+ * into the pad – the angled bench keeps the hips slightly bent"); fronts of the
+ * hips, chest and thighs on the pads, kneecaps just past the end of the thigh
+ * pad so the knee joints sit on the lever's pivot axis, roller on the backs of
+ * the lower legs just above the heels; hands on the front handles. Only the
+ * knees move: from nearly straight (~6° flexion) the heels arc up toward the
+ * glutes to ~118° of flexion (shins past vertical), squeeze 1 s, then a slow
+ * ~2.6 s lowering that stops short of full relaxation. The hips stay pressed
+ * into the pad (pelvis and trunk fixed); toes gently pointed.
  */
-import { LyingLegCurl } from '../props'
+import { AngledLyingLegCurl } from '../props/lying-leg-curl-angled'
 import { HIP_HALF_WIDTH } from '../rig/proportions'
 import { type V3, hold, mix } from './helpers'
 import { rep } from './timing'
 import { defineClip } from './types'
 
-const machine = new LyingLegCurl({ position: [0, 0, 0], pivotHeight: 0.72 })
+const machine = new AngledLyingLegCurl({ position: [0, 0, 0], pivotHeight: 0.74, hipFlex: 15 })
 
 const timing = rep({
   first: 'concentric',
@@ -45,6 +47,7 @@ export const lyingLegCurl = defineClip({
     { landmark: 'lThighFront', prop: 'machine', anchor: 'thighPad', mode: 'surface' },
     { landmark: 'rThighFront', prop: 'machine', anchor: 'thighPad', mode: 'surface' },
     { landmark: 'chest', prop: 'machine', anchor: 'chestPad', mode: 'surface' },
+    { landmark: 'hipFront', prop: 'machine', anchor: 'chestPad', mode: 'surface' },
     { landmark: 'lGrip', prop: 'machine', anchor: 'handleL' },
     { landmark: 'rGrip', prop: 'machine', anchor: 'handleR' },
   ],
@@ -59,7 +62,7 @@ export const lyingLegCurl = defineClip({
     const arm = (s: 'l' | 'r') => hold(s === 'l' ? handles.handleL : handles.handleR, s, { thumb: 'in', pole: [0.35, 0, 1], poleSpace: 'body' })
     return {
       pose: {
-        root: { pos: machine.hip, forward: [0, -1, 0], up: [0, 0, 1] },
+        root: { pos: machine.hip, forward: machine.forward, up: machine.up },
         neck: { flex: -18 },
         scapula: { l: { elevation: 0.1, protraction: 0.1 }, r: { elevation: 0.1, protraction: 0.1 } },
         arms: { l: arm('l'), r: arm('r') },

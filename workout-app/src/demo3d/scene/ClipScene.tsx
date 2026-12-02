@@ -202,8 +202,10 @@ export function ClipScene({
     let fading = false
     if (fadeOccluders && !failed) {
       const J = shown.solved.joints
-      // fade when equipment hides the trunk, the head or either shoulder
-      const aims = [J.thorax, J.pelvis, J.headPivot, J.lShoulder, J.rShoulder]
+      // fade when equipment hides the trunk, the head, the shoulders, or the working
+      // arms (elbows + hands: a plate in front of the bar path hides the technique).
+      // Hits within 25 cm of an aim are ignored, so the bar/handle in the hand never fades.
+      const aims = [J.thorax, J.pelvis, J.headPivot, J.lShoulder, J.rShoulder, J.lElbow, J.rElbow, J.lGrip, J.rGrip]
       for (const p of occluders) {
         let blocked = false
         p.object.updateWorldMatrix(true, true)

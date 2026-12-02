@@ -17,7 +17,9 @@ import { DEG, aboveplane, hold, mix, rotateAxis, solve1d } from './helpers'
 import { rep } from './timing'
 import { defineClip } from './types'
 
-const machine = new LegPress({ position: [0, 0, 0], railAngle: 45, recline: 52 })
+// backrest 35° from the floor (the reclined end of the usual 35-45°): keeps the hips at ~92° of flexion
+// at the top and ~134° at the bottom, as open as the machine allows with the feet mid-high on the plate
+const machine = new LegPress({ position: [0, 0, 0], railAngle: 45, recline: 55 })
 
 const timing = rep({
   first: 'eccentric',
@@ -70,7 +72,9 @@ export const legPress = defineClip({
   id: 'leg-press',
   title: 'Leg press',
   durationSec: timing.durationSec,
-  camera: { azimuthDeg: 72, elevationDeg: 14, zoom: 1.0 },
+  // behind-left, above the shoulder: feet on the platform, knee path and depth are all in view (from the
+  // side, the 45 cm plates on the sled horns hide the feet and, at the bottom, the knees)
+  camera: { azimuthDeg: 125, elevationDeg: 22, zoom: 1.15 },
   phases: timing.phases,
   muscles: { primary: ['quads', 'glutes'], secondary: ['adductors'] },
   props: { machine },

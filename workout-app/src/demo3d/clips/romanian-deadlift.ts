@@ -115,7 +115,9 @@ export const romanianDeadlift = defineClip({
   id: 'romanian-deadlift',
   title: 'Romanian deadlift',
   durationSec: timing.durationSec,
-  camera: { azimuthDeg: 70, elevationDeg: 8, zoom: 1.05 },
+  // front-left three-quarter: the hinge still reads, and the near plate no longer hides the bar
+  // sliding down the thighs (top) or the shins (bottom) as it does from the side
+  camera: { azimuthDeg: 55, elevationDeg: 10, zoom: 1.05 },
   phases: timing.phases,
   muscles: { primary: ['hamstrings', 'glutes'], secondary: ['lower-back', 'adductors', 'upper-back', 'forearms'] },
   props: { bar },

@@ -6,18 +6,27 @@
  *      sides, only the elbow moves) → read where the fists end up,
  *   2. hand those fist positions to the rope as its state (the cable + the
  *      carabiner are solved physically from them),
- *   3. re-pose the arms with exact grips on the rope anchors (thumbs along
- *      the strands), elbows aimed where the FK pass put them.
- * The rope ends spread apart at the bottom (external rotation + pronation).
+ *   3. re-pose the arms with exact grips on the rope anchors, elbows aimed
+ *      where the FK pass put them. The THUMB comes from the FK hand, not from
+ *      the strand: a real rope bends at the fist (it enters at the index
+ *      finger and crosses the palm), while the rope model draws a straight
+ *      strand. Forcing the thumb along the strand twists the wrist ~45° as
+ *      soon as the hands are where they belong (in front of the thighs).
+ *      `BentRopeTower` draws the rope tails + end knobs leaving the fists on
+ *      the little-finger side (`exitL/R` = −thumb).
+ * Upper arms hang vertically (flexion relative to the leaning trunk ≈ the
+ * lean), so the hands finish in front of the thighs and the cable stays in
+ * front of the body. The rope ends spread a little at the bottom (external
+ * rotation + pronation).
  */
-import { CableTower } from '../props'
-import { type ArmSpec, type PoseSpec, type Side, solvePose } from '../rig/pose'
+import { BentRopeTower } from '../props/bent-rope-tower'
+import { type ArmSpec, type PoseSpec, type Side, solvePose, thumbDir } from '../rig/pose'
 import { HIP_HEIGHT } from '../rig/proportions'
-import { type V3, add, hold, mix, scale } from './helpers'
+import { type V3, add, mid, mix, scale, sub } from './helpers'
 import { rep } from './timing'
 import { defineClip } from './types'
 
-const tower = new CableTower({ position: [0, 0, 0.64], yaw: 180, pulleyHeight: 1.95, attachment: 'rope', restCable: 0.75 })
+const tower = new BentRopeTower({ position: [0, 0, 0.8], yaw: 180, pulleyHeight: 1.95, restCable: 0.75 })
 
 const timing = rep({
   first: 'concentric',
@@ -29,7 +38,6 @@ const timing = rep({
 })
 
 const STANCE = 0.13
-const PUSH_FLEX = Number(process.env.PF ?? 15)
 const LEGS = {
   l: { plant: [STANCE, 0, 0.0] as V3, toe: [0.16, 0, 1] as V3 },
   r: { plant: [-STANCE, 0, 0.0] as V3, toe: [-0.16, 0, 1] as V3 },
@@ -49,12 +57,12 @@ function body(p: number): PoseSpec {
 /**
  * FK arms. The upper arm hangs VERTICALLY in the world (flexion relative to the
  * leaning trunk ≈ the lean), elbows at the sides of the ribs; only the elbow
- * moves (~100° → ~5°). Top: forearms angled in so the fists are ~15 cm apart
- * on the rope. Bottom: hands in front of the thighs, rope spread ~40 cm.
+ * moves (~100° → locked). Top: forearms angled in so the fists are ~17 cm
+ * apart on the rope. Bottom: hands in front of the thighs, rope spread ~30 cm.
  */
 function fkArm(p: number): ArmSpec {
   return {
-    fk: { flex: mix(PUSH_FLEX, PUSH_FLEX - 2, p), abduct: mix(4, 5, p), rotate: mix(24, -8, p * p), elbow: mix(100, 5, p) },
+    fk: { flex: mix(15, 18, p), abduct: mix(1.5, -2, p), rotate: mix(15, -8, p * p), elbow: mix(100, 1, p) },
     pronation: mix(-5, 38, p * p),
   }
 }
@@ -65,26 +73,37 @@ export const ropeTricepsPushdown = defineClip({
   durationSec: timing.durationSec,
   camera: { azimuthDeg: 122, elevationDeg: 10, fit: 'figure', zoom: 0.92 },
   phases: timing.phases,
-  muscles: { primary: ['triceps'], secondary: ['forearms'] },
+  muscles: { primary: ['triceps'], secondary: [] },
   props: { tower },
   contacts: [
-    { landmark: 'lGrip', prop: 'tower', anchor: 'gripL' },
-    { landmark: 'rGrip', prop: 'tower', anchor: 'gripR' },
+    // palm landmark: the fist sits on the rope end, but the strand leaves it at an
+    // angle (the rope bends at the fist), so the grip-axis check does not apply
+    { landmark: 'lPalm', prop: 'tower', anchor: 'gripL', tolerance: 0.035 },
+    { landmark: 'rPalm', prop: 'tower', anchor: 'gripR', tolerance: 0.035 },
   ],
   frame(t) {
     const p = timing.progress(t) // 0 = hands at the chest, 1 = arms extended
     const base = body(p)
     // pass 1: FK arms → fist positions + where the elbows are
     const fk = solvePose({ ...base, arms: { l: fkArm(p), r: fkArm(p) } })
-    const rope = { left: fk.joints.lGrip, right: fk.joints.rGrip }
+    const thumbL = thumbDir(fk.frames.lHand, 'l')
+    const thumbR = thumbDir(fk.frames.rHand, 'r')
+    // rope ends on the fists; tails + knobs leave on the little-finger side (−thumb)
+    const rope = { left: fk.joints.lGrip, right: fk.joints.rGrip, exitL: scale(thumbL, -1), exitR: scale(thumbR, -1) }
     const a = tower.anchors(rope)
-    // pass 2: exact grips on the rope, elbows kept where FK put them (pointing back)
-    const back = scale(fk.frames.thorax.z, -0.25)
-    const arm = (side: Side) =>
-      hold(side === 'l' ? a.gripL : a.gripR, side, {
-        poleTarget: add(side === 'l' ? fk.joints.lElbow : fk.joints.rElbow, back),
-        wristFlex: mix(0, -8, p),
-      })
+    // pass 2: exact grips on the rope ends; thumbs from the FK hands (the rope bends
+    // at the fist), elbows kept exactly where FK put them (pole pushed out along the bend)
+    const arm = (side: Side): ArmSpec => {
+      const J = fk.joints
+      const [sh, el, gr] = side === 'l' ? [J.lShoulder, J.lElbow, J.lGrip] : [J.rShoulder, J.rElbow, J.rGrip]
+      return {
+        grip: (side === 'l' ? a.gripL : a.gripR).p,
+        thumb: side === 'l' ? thumbL : thumbR,
+        // (+ a little "behind" so the pole never collapses onto the arm at lockout)
+        poleTarget: add(add(el, scale(sub(el, mid(sh, gr)), 1.5)), scale(fk.frames.thorax.z, -0.08)),
+        wristFlex: 0, // wrists neutral, in line with the forearms (bending them back is a listed mistake)
+      }
+    }
     return {
       pose: { ...base, arms: { l: arm('l'), r: arm('r') } },
       props: { tower: rope },

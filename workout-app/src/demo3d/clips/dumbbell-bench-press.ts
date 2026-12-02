@@ -3,9 +3,9 @@
  *
  *   - lying on a flat bench like the barbell press: blades pinned, small arch,
  *     head on the pad, feet planted wide,
- *   - grip between pronated and neutral (handles turned ~25° in),
- *   - bottom: dumbbells beside the chest at the nipple line, forearms
- *     vertical, elbows ~60° from the torso and just below the bench top,
+ *   - grip between pronated and neutral (handles turned ~30° in),
+ *   - bottom: dumbbells beside the lower chest, just under the nipple line,
+ *     forearms vertical, elbows ~65° from the torso, below the bench top,
  *   - press up and slightly in along a gentle arc, finishing with straight
  *     (soft) arms over the chest, the dumbbells a few cm apart.
  */
@@ -21,16 +21,20 @@ const dbR = new Dumbbell()
 
 const setup = settleSupine(bench, { tilt: 7, hipAlong: -0.06 })
 const press = makeDumbbellPress(setup, {
-  touchR: 0.36, // nipple line
-  topToward: 0.45, // top: between the nipple line (0) and over the shoulder joints (1)
-  handleTurn: 25,
+  // just below the nipple line (r 0.36): with vertical forearms this keeps the upper
+  // arms ~65° from the torso (at the nipple line they flare to ~74°)
+  touchR: 0.32,
+  topToward: 0.45, // top: between the touch line (0) and over the shoulder joints (1) ≈ over the nipple line
+  handleTurn: 30, // handles turned ~30° in from pronated: helps the elbow tuck
+  poleOut: 0, // elbows straight under the handles, not pushed outward
   bow: 0.08, // hands stay wide longer, converge near lockout
 })
 
+// feet flat ~52 cm apart, slightly behind the knees (knees ~90°), as on the barbell bench
 const hip = setup.solved.joints.pelvis
 const FEET = {
-  l: { plant: [0.34, 0, hip[2] + 0.43] as V3, toe: [0.42, 0, 1] as V3 },
-  r: { plant: [-0.34, 0, hip[2] + 0.43] as V3, toe: [-0.42, 0, 1] as V3 },
+  l: { plant: [0.26, 0, hip[2] + 0.36] as V3, toe: [0.3, 0, 1] as V3 },
+  r: { plant: [-0.26, 0, hip[2] + 0.36] as V3, toe: [-0.3, 0, 1] as V3 },
 }
 
 const timing = rep({ first: 'eccentric', eccentric: 2.4, bottomPause: 0.35, concentric: 1.1, topPause: 0.5 })

@@ -156,7 +156,7 @@ export const pullUp = defineClip({
   durationSec: timing.durationSec,
   camera: { azimuthDeg: 38, elevationDeg: 8, zoom: 1.05 },
   phases: timing.phases,
-  muscles: { primary: ['lats'], secondary: ['upper-back', 'biceps', 'brachialis', 'rear-delts', 'forearms'] },
+  muscles: { primary: ['lats'], secondary: ['upper-back', 'biceps', 'brachialis', 'rear-delts', 'traps', 'forearms', 'abs'] },
   props: { bar },
   contacts: [
     { landmark: 'lGrip', prop: 'bar', anchor: 'gripL' },

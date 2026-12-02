@@ -39,3 +39,27 @@ it('decline variants', () => {
   console.log('bench top at foot end', bench.padPoint(-0.33), 'hinge', bench.padPoint(0), 'tilt', (bench.tilt * 180) / Math.PI)
   console.log('pelvis', solved.joints.pelvis, 'sitBones-ish')
 })
+
+it('decline thigh vs seat edge', async () => {
+  const { getClip } = await import('@/demo3d/clips/registry')
+  const { evaluateClip } = await import('@/demo3d/clips/evaluate')
+  const clip = getClip('decline-barbell-bench-press')!
+  const bench = (clip.props as { bench: Bench }).bench
+  const s = evaluateClip(clip, 0).solved
+  const H = s.joints.lHip as V3
+  const K = s.joints.lKnee as V3
+  const segDist = (p: V3) => {
+    const d = sub(K, H)
+    const t = Math.max(0, Math.min(1, dot(sub(p, H), d) / dot(d, d)))
+    const q: V3 = [H[0] + d[0] * t, H[1] + d[1] * t, H[2] + d[2] * t]
+    return { dist: len(sub(p, q)), t }
+  }
+  let worst = { dist: 9, t: 0, s: 0 }
+  for (let i = 0; i <= 33; i++) {
+    const sPad = -i / 100
+    const p = bench.padPoint(sPad, 0.135)
+    const r = segDist(p)
+    if (r.dist < worst.dist) worst = { ...r, s: sPad }
+  }
+  console.log('closest seat-edge point to thigh axis', worst, 'hip', H, 'knee', K)
+})

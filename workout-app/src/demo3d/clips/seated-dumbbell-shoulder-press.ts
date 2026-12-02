@@ -4,9 +4,11 @@
  *
  *   - glutes against the base of the backrest, upper back and head on the
  *     pad, no lumbar arch (ribs down), feet flat and wider than the hips,
- *   - bottom: upper arms ~10° below horizontal and ~25° forward of the
- *     shoulder line (scapular plane), elbows ~90°, forearms vertical,
- *     palms forward, handles in one left-right line at about ear height,
+ *   - bottom: upper arms ~20° below horizontal and ~25° forward of the
+ *     shoulder line (scapular plane), elbows ~100°, forearms vertical,
+ *     palms forward, handles in one left-right line between ear and crown
+ *     height (with vertical forearms, a horizontal upper arm would leave the
+ *     dumbbells above the head — a shortened rep),
  *   - press up and slightly in along an arc to soft lockout with the
  *     dumbbells over the shoulder joints, ~10 cm apart; slow return.
  */
@@ -29,7 +31,7 @@ const { BASE, solved } = settleSupine(bench, { tilt: 0, seat: true, scap: SCAP }
 const TH = solved.frames.thorax
 
 // ── bottom: elbow from the scapular-plane upper arm, forearm vertical, palm forward
-const ABD = 76 * (Math.PI / 180) // from arm-down: upper arm ~14° below horizontal
+const ABD = 70 * (Math.PI / 180) // from arm-down: upper arm ~20° below horizontal, dumbbells about ear-to-crown height
 const FWD = 25 * (Math.PI / 180) // forward of the frontal plane
 function bottomGrip(side: Side): V3 {
   const sx = side === 'l' ? 1 : -1
@@ -77,7 +79,7 @@ export const seatedDumbbellShoulderPress = defineClip({
   id: 'seated-dumbbell-shoulder-press',
   title: 'Seated dumbbell shoulder press',
   durationSec: timing.durationSec,
-  camera: { azimuthDeg: 32, elevationDeg: 8, zoom: 1.05 },
+  camera: { azimuthDeg: 32, elevationDeg: 8, zoom: 0.97 }, // 1.05 cropped the feet in the front preset
   phases: timing.phases,
   muscles: { primary: ['front-delts'], secondary: ['side-delts', 'triceps', 'upper-chest', 'traps'] },
   props: { bench, dbL, dbR },

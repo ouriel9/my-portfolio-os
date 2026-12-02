@@ -26,7 +26,9 @@ const smoothstepRange = (x: number, a: number, b: number) => {
   return u * u * (3 - 2 * u)
 }
 const GRIP_HW = 0.28 // hands just outside the delts (~56 cm apart)
-const bar = new Barbell({ plates: [20, 5], gripHalfWidth: GRIP_HW })
+// 10 + 5 kg a side (50 kg): the 33 cm plates leave the head and the bar path readable in the
+// side view, where 45 cm 20 kg plates (the far one sits right behind the head) hid both
+const bar = new Barbell({ plates: [10, 5], gripHalfWidth: GRIP_HW })
 
 const STANCE = 0.11
 const LEGS = {

@@ -316,7 +316,9 @@ export const conventionalDeadlift = defineClip({
   id: 'conventional-deadlift',
   title: 'Conventional deadlift',
   durationSec: timing.durationSec,
-  camera: { azimuthDeg: 68, elevationDeg: 8, zoom: 1.05 },
+  // front-left three-quarter: back angle and bar path still read, and the near plate no longer
+  // hides the shins (start) or the hips (lockout) as it does from the side
+  camera: { azimuthDeg: 55, elevationDeg: 10, zoom: 1.05 },
   phases: timing.phases,
   muscles: { primary: ['glutes', 'hamstrings', 'lower-back'], secondary: ['quads', 'adductors', 'upper-back', 'traps', 'lats', 'forearms'] },
   props: { bar },

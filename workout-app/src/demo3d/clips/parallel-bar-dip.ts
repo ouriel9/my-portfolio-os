@@ -122,7 +122,7 @@ export const parallelBarDip = defineClip({
   durationSec: timing.durationSec,
   camera: { azimuthDeg: 62, elevationDeg: 8, zoom: 1.05 },
   phases: timing.phases,
-  muscles: { primary: ['chest', 'triceps'], secondary: ['front-delts'] },
+  muscles: { primary: ['chest', 'triceps'], secondary: ['front-delts', 'abs'] },
   props: { dip },
   contacts: [
     { landmark: 'lGrip', prop: 'dip', anchor: 'handleL' },

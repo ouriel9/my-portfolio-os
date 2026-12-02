@@ -16,7 +16,8 @@ import { add, hold, mix } from './helpers'
 import { rep } from './timing'
 import { defineClip } from './types'
 
-const machine = new HipMachine({ position: [0, 0, 0], mode: 'abduction', seatHeight: 0.48 })
+// seat 51 cm: with the shins vertical the soles land ON the footrests (top at 10 cm) instead of sinking through them
+const machine = new HipMachine({ position: [0, 0, 0], mode: 'abduction', seatHeight: 0.511 })
 
 const timing = rep({
   first: 'concentric',

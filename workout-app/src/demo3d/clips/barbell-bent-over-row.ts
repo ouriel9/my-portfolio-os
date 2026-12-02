@@ -85,7 +85,8 @@ export const barbellBentOverRow = defineClip({
   id: 'barbell-bent-over-row',
   title: 'Barbell bent-over row',
   durationSec: timing.durationSec,
-  camera: { azimuthDeg: 55, elevationDeg: 10, zoom: 1.05 },
+  // a little higher and more frontal than a pure side view: the far plate no longer sits over the head and both elbows stay visible
+  camera: { azimuthDeg: 48, elevationDeg: 20, zoom: 1.05 },
   phases: timing.phases,
   muscles: { primary: ['lats', 'upper-back'], secondary: ['rear-delts', 'traps', 'biceps', 'brachialis', 'lower-back', 'forearms'] },
   props: { bar },

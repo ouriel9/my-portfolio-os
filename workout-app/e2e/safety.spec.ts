@@ -117,4 +117,37 @@ test.describe('safety nets', () => {
     await tick(exercise(page, BENCH), 2).click()
     await expect(dock).toBeVisible()
   })
+
+  test('no rest before a drop set; the rest after it runs out and says so', async ({ page }) => {
+    const bench = exercise(page, BENCH)
+    // Set 2 becomes a drop set (set sheet from the set number).
+    await bench.getByRole('button', { name: 'סט 2, סוג סט' }).click()
+    const sheet = page.getByRole('dialog', { name: 'סט 2' })
+    await sheet.getByRole('button', { name: /דרופ סט/ }).click()
+    await expect(sheet).toBeHidden()
+
+    await enterSet(page, BENCH, 1, '60', '8')
+    await tickSet(page, BENCH, 1)
+    // Straight into the drop: no rest timer.
+    await page.waitForTimeout(600)
+    await expect(restDock(page)).toBeHidden()
+
+    // The drop set's ghost is lighter than 60; ticking it starts the rest before set 3.
+    await expect(weightCell(bench, 2)).not.toHaveText('60')
+    await tickSet(page, BENCH, 2)
+    const dock = restDock(page)
+    await expect(dock).toBeVisible()
+
+    // Bring the rest down to its last seconds with −15 (−15 at zero would count as a skip),
+    // then let it run out: "המנוחה הסתיימה" is announced and the dock leaves.
+    const timer = dock.getByRole('timer')
+    const minus = dock.getByRole('button', { name: 'הפחתת 15 שניות' })
+    while (clockToSec(await timer.innerText()) > 20) {
+      const before = clockToSec(await timer.innerText())
+      await minus.click()
+      await expect.poll(async () => clockToSec(await timer.innerText())).toBeLessThanOrEqual(before - 14)
+    }
+    await expect(dock.getByText('המנוחה הסתיימה')).toBeVisible({ timeout: 25_000 })
+    await expect(dock).toBeHidden({ timeout: 6_000 })
+  })
 })

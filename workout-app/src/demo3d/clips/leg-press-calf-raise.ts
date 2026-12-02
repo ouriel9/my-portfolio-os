@@ -1,15 +1,17 @@
 /**
  * Calf raise on the 45° leg press.
  *
- * Same seat position as the leg press: pelvis and back on the pad, head in line,
- * hands on the side handles. Only the balls of the feet are on the LOWER edge
- * of the platform (feet hip-width, toes straight up the plate) and the heels
- * hang off below it. The knees are held almost straight (~10° flexion) and
- * never change; only the ankles move. Rocking the rigid foot about its
- * forefoot contact pushes the sled up the rails: from a deep calf stretch
- * (~16° dorsiflexion, 1.5 s pause) up onto the balls of the feet (~32°
- * plantar flexion, 1 s squeeze) and slowly back down. The sled position is
- * solved every frame so the knee angle stays constant.
+ * Same machine as the leg press, with the backrest set a little more upright
+ * (45° from the floor) so the hips stay at ~70-78° of flexion with straight
+ * legs; pelvis and back on the pad, head in line, hands on the side handles.
+ * The BALLS of the feet (metatarsal heads, not just the toes) sit on the
+ * LOWER edge of the platform, feet hip-width, toes straight up the plate,
+ * heels hanging off below it. The knees are held almost straight (~10°
+ * flexion) and never change; only the ankles move. Rocking the rigid foot
+ * about its forefoot contact pushes the sled up the rails: from a deep calf
+ * stretch (~16° dorsiflexion, 1.5 s pause) up onto the balls of the feet
+ * (~32° plantar flexion, 1 s squeeze) and slowly back down. The sled
+ * position is solved every frame so the knee angle stays constant.
  */
 import { LongStrokeLegPress } from '../props/leg-press-long'
 import { type PoseSpec, type Side, solvePose } from '../rig/pose'
@@ -20,7 +22,9 @@ import { rep } from './timing'
 import { defineClip } from './types'
 
 // the leg press with the sled allowed past its top stop (feet on the lower edge need a high sled)
-const machine = new LongStrokeLegPress({ position: [0, 0, 0], railAngle: 45, recline: 52, maxTravel: 1.6 })
+// backrest 45° from the floor (the upright end of the usual 35-45°): with the legs straight and the
+// feet low on the plate, the leg press's 52° recline would open the hips to ~60°
+const machine = new LongStrokeLegPress({ position: [0, 0, 0], railAngle: 45, recline: 45, maxTravel: 1.6 })
 
 const timing = rep({
   first: 'concentric',
@@ -32,8 +36,12 @@ const timing = rep({
 })
 
 const FOOT_X = 0.11 // hip-width
-const EDGE_UP = -0.3 // the plate's lower edge (plate centre → edge along the plate)
-const PIVOT = BALL_OF_FOOT + 0.035 // the foot rocks about the forefoot just ahead of the ball (solver's heel-lift pivot)
+/**
+ * Ball of the foot on the plate, just above its lower edge (plate centre → edge = 0.31 m, the
+ * rounded corner ends ~1 cm in): the metatarsal heads bear on the plate, toes on it, heel off it.
+ * The solver rocks the foot about a point 3.5 cm ahead of the ball, so the contact stays on the plate.
+ */
+const BALL_UP = -0.29
 const KNEE = 10 // fixed, almost straight
 
 const hip = machine.hip
@@ -44,7 +52,7 @@ const back = handles.backrest
 function legs(travel: number, lift: number): PoseSpec['legs'] {
   const plate = machine.footPlate(travel)
   const leg = (sx: number) => ({
-    plant: machine.plant(travel, sx * FOOT_X, EDGE_UP - PIVOT),
+    plant: machine.plant(travel, sx * FOOT_X, BALL_UP - BALL_OF_FOOT),
     normal: plate.normal,
     toe: plate.axis,
     heelLift: lift,
@@ -86,7 +94,9 @@ export const legPressCalfRaise = defineClip({
   id: 'leg-press-calf-raise',
   title: 'Leg press calf raise',
   durationSec: timing.durationSec,
-  camera: { azimuthDeg: 78, elevationDeg: 10, zoom: 1.0 },
+  // behind-left, above the shoulder, looking down the legs: from the side the sled's bearing block,
+  // the near rail and the plates hide the feet, the only joints that move
+  camera: { azimuthDeg: 125, elevationDeg: 22, zoom: 1.25 },
   phases: timing.phases,
   muscles: { primary: ['calves'], secondary: [] },
   props: { machine },

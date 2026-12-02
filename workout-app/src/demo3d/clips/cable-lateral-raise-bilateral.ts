@@ -55,7 +55,9 @@ function arm(p: number, side: Side): ArmSpec {
       rotate: mix(8, 10, p),
       elbow: 18,
     },
-    pronation: mix(40, 2, p),
+    // palms face the body at the bottom and turn to face the FLOOR at the top (thumbs level,
+    // pointing forward-in): with less pronation the rig's scapular-plane abduction ends thumbs-up
+    pronation: mix(40, 80, p),
     wristFlex: 0,
     hand: 'grip',
   }

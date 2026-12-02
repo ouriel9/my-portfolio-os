@@ -16,15 +16,18 @@
  * palm and leaves at the thumb side). The grip-axis check would demand a
  * thumb pointing down the forearm, so the hand keeps the anatomical neutral
  * grip and the contact is checked on the palm (≤ 3.5 cm = fist on the rope).
+ * The `BentRopeTower` re-aims each rope tail + end knob along the fist's grip
+ * axis, out of the little-finger side (`exitL/R` = −thumb), instead of
+ * running straight on along the strand through the knuckles.
  */
-import { CableTower } from '../props'
-import { type ArmSpec, type PoseSpec, solvePose } from '../rig/pose'
-import { type V3, mix } from './helpers'
+import { BentRopeTower } from '../props/bent-rope-tower'
+import { type ArmSpec, type PoseSpec, solvePose, thumbDir } from '../rig/pose'
+import { type V3, mix, scale } from './helpers'
 import { rep } from './timing'
 import { defineClip } from './types'
 
 // Tower BEHIND the figure: local +Z (the pulley side) faces the figure's back.
-const tower = new CableTower({ position: [0, 0, -0.92], yaw: 0, pulleyHeight: 1.8, attachment: 'rope', restCable: 0.68 })
+const tower = new BentRopeTower({ position: [0, 0, -0.92], yaw: 0, pulleyHeight: 1.8, restCable: 0.68 })
 
 const timing = rep({
   first: 'concentric',
@@ -79,7 +82,14 @@ export const overheadCableTricepsExtension = defineClip({
     const s = solvePose(pose)
     return {
       pose,
-      props: { tower: { left: s.joints.lGrip, right: s.joints.rGrip } },
+      props: {
+        tower: {
+          left: s.joints.lGrip,
+          right: s.joints.rGrip,
+          exitL: scale(thumbDir(s.frames.lHand, 'l'), -1),
+          exitR: scale(thumbDir(s.frames.rHand, 'r'), -1),
+        },
+      },
       effort: timing.effort(t),
     }
   },

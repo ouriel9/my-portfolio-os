@@ -20,7 +20,7 @@
  * vertical ("the hand is a hook") so the dumbbell arcs up and back toward the
  * hip, finishing beside the lower ribs with the elbow above the back. Torso,
  * hips, head, the supporting knee / hand and the right foot stay fixed (the
- * trunk turns ≤ 3°). ~1 s stretch at the bottom, ~1 s squeeze at the top,
+ * trunk does not turn open, so the straight support arm stays still). ~1 s stretch at the bottom, ~1 s squeeze at the top,
  * 2 s lowering. The finish keeps the dumbbell's rear head ~1 cm in front of
  * the standing thigh.
  */
@@ -143,7 +143,8 @@ export const oneArmDumbbellRow = defineClip({
     const p = timing.progress(t)
     const pose: PoseSpec = {
       ...TRUNK,
-      spine: { flex: 0, twist: mix(0, -3, p) },
+      // square hips and shoulders: no twist (a twist also moves the left shoulder and would bend the locked support arm)
+      spine: { flex: 0 },
       scapula: { l: SCAP_L, r: scapR(p) },
       arms: { l: SUPPORT, r: rowArm(p) },
     }

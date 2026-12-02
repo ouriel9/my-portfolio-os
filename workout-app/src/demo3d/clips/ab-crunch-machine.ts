@@ -3,8 +3,8 @@
  * against the foot rollers).
  *
  * Seated tall against the back pad, feet flat with the knees at ~90° and the
- * lower shins resting on the rollers; hands hold the handles at shoulder
- * height with the elbows bent ~90° and pointing forward and down. The
+ * lower shins resting on the rollers; hands hold the handles at chin
+ * height with the elbows bent ~120° and pointing forward and down. The
  * pelvis stays on the seat; the crunch is SPINAL flexion: exhale and curl
  * the ribcage down toward the pelvis (~42° of combined lumbar + thoracic
  * flexion), head in line with the torso and the chin slightly tucked,
@@ -19,7 +19,10 @@ import { hold, mix } from './helpers'
 import { rep } from './timing'
 import { defineClip } from './types'
 
-const machine = new AbCrunchLever({ position: [0, 0, 0], seatHeight: 0.48, kneeFlex: 88 })
+// handles at chin height ~32 cm in front of the shoulders (thorax frame), so the hands sit in front
+// of / beside the head with the elbows bent ~120° and pointing forward and down (the prop's default,
+// 50 cm out at arm's length with the elbows at 90°, reads as reaching for a handlebar)
+const machine = new AbCrunchLever({ position: [0, 0, 0], seatHeight: 0.48, kneeFlex: 88, handle: [0.19, 0.34, 0.36] })
 
 const timing = rep({
   first: 'concentric',

@@ -19,7 +19,7 @@
  * the back line (~107° flexion, ~19° abduction) and the forearms hug the sides
  * of the trunk with ~0.5 cm of clearance (wrists curled ~15° around the grips).
  */
-import { SeatedCableRow } from '../props'
+import { SeatedRowStation } from '../props/seated-row-station'
 import { type GripArmSpec, type PoseSpec } from '../rig/pose'
 import { clamp01, smoothstep } from '../rig/math'
 import { SIT_DEPTH } from '../rig/proportions'
@@ -27,7 +27,7 @@ import { type V3, DEG, mix, normalize } from './helpers'
 import { rep } from './timing'
 import { defineClip } from './types'
 
-const row = new SeatedCableRow({ attachment: 'v-handle' })
+const row = new SeatedRowStation({ attachment: 'v-handle' })
 
 const timing = rep({
   first: 'concentric',
@@ -62,6 +62,10 @@ const LEGS = {
 const Y_HANDLE = row.pulley[1] + 0.08
 const Z_START = HIP_Z + 0.75 // arms long: elbows ~7° short of locked
 const Z_END = HIP_Z + 0.12 // handle centre ~3 cm off the abdomen: the fists touch it
+/** Handle tilt: thumbs up and slightly forward at the stretch, upright at the abdomen. */
+const handleUp = (p: number): V3 => normalize([0, 1, mix(0.35, 0.05, p)])
+// the cable is already taut at the stretch: the stack hangs ~2.5 cm above its pins and rises through the whole pull
+row.tautAt({ center: [0, Y_HANDLE, Z_START], up: handleUp(0) })
 
 function body(p: number): PoseSpec {
   const trunk = smoothstep(clamp01(p / 0.6)) // the hinge finishes early in the pull …
@@ -92,7 +96,8 @@ export const seatedCableRow = defineClip({
   id: 'seated-cable-row',
   title: 'Seated cable row',
   durationSec: timing.durationSec,
-  camera: { azimuthDeg: 66, elevationDeg: 14, zoom: 1.05 },
+  // frame the lifter, handle and cable (the tall stack tower would otherwise shrink the figure to ~45 % of the view)
+  camera: { azimuthDeg: 66, elevationDeg: 14, fit: 'figure', zoom: 0.92 },
   phases: timing.phases,
   muscles: { primary: ['lats', 'upper-back'], secondary: ['rear-delts', 'traps', 'biceps', 'brachialis', 'forearms', 'lower-back'] },
   props: { row },
@@ -107,7 +112,7 @@ export const seatedCableRow = defineClip({
     const p = timing.progress(t) // 0 = stretched forward, 1 = handle at the abdomen
     const center: V3 = [0, Y_HANDLE, mix(Z_START, Z_END, p)]
     // the grips tilt a little with the forearms (thumbs up and slightly forward at the stretch)
-    const up = normalize([0, 1, mix(0.35, 0.05, p)])
+    const up = handleUp(p)
     const a = row.anchors({ center, up })
     return {
       pose: { ...body(p), arms: { l: grip(a.gripL, p), r: grip(a.gripR, p) } },

@@ -16,7 +16,8 @@ import { boardAxes, flatHands, onToes } from './b4-floor'
 import { pingPong } from './timing'
 import { defineClip } from './types'
 
-const mat = new ExerciseMat({ position: [0, 0, 0.3] })
+// 2 m mat, placed so both the toe tips (z ≈ −0.52) and the fingertips (z ≈ 1.30) rest on it with ~6 cm to spare
+const mat = new ExerciseMat({ position: [0, 0, 0.36], length: 2.0 })
 const SURF = mat.topY
 
 const FOOT_X = 0.1 // feet hip-width apart

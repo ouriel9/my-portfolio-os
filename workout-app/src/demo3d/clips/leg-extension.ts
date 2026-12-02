@@ -8,24 +8,25 @@
  *     targets from the same value (`machine.ankleAt(lever, x)`),
  *   - hands hold the side handles via `hold(anchor)`.
  */
-import { LegExtension } from '../props'
+import { PreloadedLegExtension } from '../props/leg-extension-preloaded'
 import { HIP_HALF_WIDTH } from '../rig/proportions'
 import { hold, mix } from './helpers'
 import { rep } from './timing'
 import { defineClip } from './types'
 
-const machine = new LegExtension({ position: [0, 0, 0], seatHeight: 0.5, recline: 15 })
+// range-of-motion stop below the start (knee ~95°): the stack stays just off the pile between reps
+const machine = new PreloadedLegExtension({ position: [0, 0, 0], seatHeight: 0.5, recline: 15, restLever: -10 })
 
 const timing = rep({
   first: 'concentric',
   concentric: 1.15,
-  bottomPause: 0.6,
-  eccentric: 2.0,
+  bottomPause: 1.0, // "hold the top for a full second"
+  eccentric: 2.6, // slow lowering
   topPause: 0.35,
   labels: { concentric: 'extend', eccentric: 'down', bottom: 'squeeze' },
 })
 
-const LEVER_START = 4 // shin ~just past vertical: knee ≈ 86°
+const LEVER_START = -5 // shin a little behind vertical: knee ≈ 95° ("lower to at least 90°")
 const LEVER_END = 80 // near lockout: knee ≈ 10°
 const handles = machine.anchors({ lever: 0 })
 

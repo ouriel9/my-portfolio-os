@@ -82,7 +82,8 @@ export const latPulldown = defineClip({
   id: 'lat-pulldown',
   title: 'Lat pulldown',
   durationSec: timing.durationSec,
-  camera: { azimuthDeg: 48, elevationDeg: 10, zoom: 1.0 },
+  // frame the lifter and the bar, not the whole 2.3 m tower (which would shrink the figure to ~45 % of the view)
+  camera: { azimuthDeg: 48, elevationDeg: 10, fit: 'figure', zoom: 0.9 },
   phases: timing.phases,
   muscles: { primary: ['lats'], secondary: ['upper-back', 'biceps', 'brachialis', 'rear-delts', 'forearms'] },
   props: { machine },

@@ -59,10 +59,11 @@ function barOf(pose: PoseSpec): V3 {
   return toWorld(solvePose(pose).frames.thorax, BAR_LOCAL)
 }
 /**
- * Standing tall the hips sit ~8 cm ahead of the ankles; the trunk leans
- * (~10°) just enough to bring the bar on the traps over the mid-foot.
+ * Standing tall the hips sit ~11 cm ahead of the ankles (just in front of the
+ * mid-foot); the trunk leans (~7°) just enough to bring the bar on the traps
+ * over the mid-foot, so the hips finish practically locked out (~5° short).
  */
-const HIP_AHEAD_TOP = 0.08
+const HIP_AHEAD_TOP = 0.11
 const PITCH_TOP = solve1d((pt) => MIDFOOT_Z - barOf(trunkAt(pt, 0, 0, 0))[2] - (FOOT_Z + HIP_AHEAD_TOP), 0, 25)
 const trunk = (p: number, y: number, z: number) => trunkAt(mix(PITCH_TOP, PITCH_BOTTOM, lean(p)), lean(p), y, z)
 /** Pelvis z that puts the bar over the mid-foot (only depends on the trunk angles). */

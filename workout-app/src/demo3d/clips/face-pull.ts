@@ -15,20 +15,23 @@
  *
  * Rope contacts use the PALM landmark: in a face pull the strands run along
  * the line of pull, i.e. along the forearms, and a real rope bends at the
- * fist (it crosses the palm and leaves between thumb and index). The rope
- * model draws a straight strand through the fist, so the grip-axis check
- * would force the thumb down the forearm; the hand keeps an anatomical
- * overhand grip instead and the contact is checked on the palm (≤ 3.5 cm).
+ * fist (it enters between thumb and index and crosses the palm). The rope
+ * model draws a straight strand into the fist, so the grip-axis check would
+ * force the thumb down the forearm; the hand keeps an anatomical overhand
+ * grip instead and the contact is checked on the palm (≤ 3.5 cm). The
+ * `BentRopeTower` re-aims each rope tail + end knob along the fist's grip
+ * axis, out of the little-finger side (`exitL/R` = −thumb), instead of
+ * letting it continue straight along the strand into the wrist.
  */
-import { CableTower } from '../props'
+import { BentRopeTower } from '../props/bent-rope-tower'
 import { type GripArmSpec, type PoseSpec, type Side, solvePose } from '../rig/pose'
 import { clamp01, smoothstep } from '../rig/math'
-import { type V3, add, addScaled, cross, mix, normalize } from './helpers'
+import { type V3, add, addScaled, cross, mix, normalize, scale } from './helpers'
 import { rep } from './timing'
 import { defineClip } from './types'
 
 // Tower in front of the figure, pulley facing it (yaw 180), set just above head height.
-const tower = new CableTower({ position: [0, 0, 1.5], yaw: 180, pulleyHeight: 1.8, attachment: 'rope', restCable: 0.55 })
+const tower = new BentRopeTower({ position: [0, 0, 1.5], yaw: 180, pulleyHeight: 1.8, restCable: 0.55 })
 
 const timing = rep({
   first: 'concentric',
@@ -108,9 +111,12 @@ export const facePull = defineClip({
     const base = body(p)
     // pass 1 finds the forearms; pass 2 sets the thumbs for the wanted palm direction
     const s1 = solvePose({ ...base, arms: { l: grip(L, 'l', p, null), r: grip(R, 'r', p, null) } })
+    const armL = grip(L, 'l', p, s1.frames.lForearm.y)
+    const armR = grip(R, 'r', p, s1.frames.rForearm.y)
     return {
-      pose: { ...base, arms: { l: grip(L, 'l', p, s1.frames.lForearm.y), r: grip(R, 'r', p, s1.frames.rForearm.y) } },
-      props: { tower: { left: L, right: R } },
+      pose: { ...base, arms: { l: armL, r: armR } },
+      // rope ends leave the fists on the little-finger side
+      props: { tower: { left: L, right: R, exitL: scale(armL.thumb, -1), exitR: scale(armR.thumb, -1) } },
       effort: timing.effort(t),
     }
   },

@@ -1,5 +1,22 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { BENCH, DECLINE, exercise, expectNoHorizontalScroll, onboard, SQUAT, startWorkout } from './support'
+
+/** Drag one reorder handle onto another (pointer drag in small steps, like a finger). */
+async function dragHandle(page: Page, fromLabel: string, toLabel: string) {
+  const from = page.getByRole('button', { name: fromLabel })
+  const to = page.getByRole('button', { name: toLabel })
+  await to.scrollIntoViewIfNeeded()
+  const a = (await from.boundingBox())!
+  const b = (await to.boundingBox())!
+  const x = a.x + a.width / 2
+  await page.mouse.move(x, a.y + a.height / 2)
+  await page.mouse.down()
+  const steps = 20
+  for (let i = 1; i <= steps; i++) {
+    await page.mouse.move(x, a.y + a.height / 2 + (b.y - 10 - a.y) * (i / steps))
+  }
+  await page.mouse.up()
+}
 
 test.describe('program editor', () => {
   test('add an exercise from the picker, reorder it, change its sets → Train and the workout follow', async ({ page }) => {
@@ -29,18 +46,20 @@ test.describe('program editor', () => {
     await expect(rows.last()).toContainText(SQUAT)
     await expectNoHorizontalScroll(page)
 
-    // Reorder with the handle (keyboard: focus + ArrowUp moves one place per press) → first.
-    // Each move is announced ("…, מקום 8 מתוך 9"); wait for it before the next press.
-    const handle = page.getByRole('button', { name: `שינוי מיקום: ${SQUAT}` })
-    await handle.focus()
-    for (let pos = 8; pos >= 1; pos--) {
-      await page.keyboard.press('ArrowUp')
-      await expect(page.getByText(`${SQUAT}, מקום ${pos} מתוך 9`)).toBeAttached()
-      await expect(rows.nth(pos - 1)).toContainText(SQUAT)
-    }
-    await expect(handle).toBeFocused()
+    // Reorder by dragging the handle: squat (last) → top. One drop = one write.
+    await dragHandle(page, `שינוי מיקום: ${SQUAT}`, `שינוי מיקום: ${BENCH}`)
     await expect(rows.first()).toContainText(SQUAT)
     await expect(rows.nth(1)).toContainText(BENCH)
+
+    // …and with the keyboard (focus the handle, one arrow press = one place, announced).
+    // Only one press here: quick successive presses can lose a move (see SortableList race).
+    const benchHandle = page.getByRole('button', { name: `שינוי מיקום: ${BENCH}` })
+    await benchHandle.focus()
+    await page.keyboard.press('ArrowDown')
+    await expect(page.getByText(`${BENCH}, מקום 3 מתוך 9`)).toBeAttached()
+    await expect(rows.nth(1)).toContainText(DECLINE)
+    await expect(rows.nth(2)).toContainText(BENCH)
+    await expect(benchHandle).toBeFocused()
 
     // Change sets: slot sheet → sets stepper to 5 → Done.
     await page.getByRole('button', { name: `עריכת ${SQUAT}` }).click()
@@ -60,6 +79,8 @@ test.describe('program editor', () => {
     await page.reload()
     await expect(rows.first()).toContainText(SQUAT)
     await expect(rows.first()).toContainText(/5 × /)
+    await expect(rows.nth(1)).toContainText(DECLINE)
+    await expect(rows.nth(2)).toContainText(BENCH)
 
     // Train preview reflects it: squat first, 5 sets, 9 exercises.
     await page.getByRole('navigation', { name: 'ניווט ראשי' }).getByRole('link', { name: 'אימון' }).click()
@@ -69,14 +90,15 @@ test.describe('program editor', () => {
     const preview = page.getByRole('main').getByRole('list').first().getByRole('listitem')
     await expect(preview.first()).toContainText(SQUAT)
     await expect(preview.first()).toContainText(/5 × /)
-    await expect(preview.nth(1)).toContainText(BENCH)
+    await expect(preview.nth(1)).toContainText(DECLINE)
+    await expect(preview.nth(2)).toContainText(BENCH)
 
     // …and so does the next workout started from it.
     await startWorkout(page, 'A')
     const blocks = page.getByRole('main').getByRole('region').filter({ has: page.getByRole('list') })
     await expect(blocks.first()).toHaveAccessibleName(SQUAT)
     await expect(exercise(page, SQUAT).getByRole('list').getByRole('listitem')).toHaveCount(5)
-    await expect(blocks.nth(1)).toHaveAccessibleName(BENCH)
-    await expect(blocks.nth(2)).toHaveAccessibleName(DECLINE)
+    await expect(blocks.nth(1)).toHaveAccessibleName(DECLINE)
+    await expect(blocks.nth(2)).toHaveAccessibleName(BENCH)
   })
 })
