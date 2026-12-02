@@ -43,6 +43,9 @@ export interface DemoCanvasProps {
   style?: CSSProperties
   /** Advanced: explicit view angles (overrides cameraPreset). */
   view?: ViewAngles
+  /** Advanced: explicit orbit target / distance (close-ups, dev tools). */
+  cameraTarget?: [number, number, number]
+  cameraDistance?: number
   /** Advanced: snap camera changes instead of animating them. */
   instantCamera?: boolean
   /** Advanced: allow orbit interaction (default true). */
@@ -88,6 +91,8 @@ export function DemoCanvas({
   className,
   style,
   view,
+  cameraTarget,
+  cameraDistance,
   instantCamera,
   interactive = true,
   preserveDrawingBuffer,
@@ -139,8 +144,8 @@ export function DemoCanvas({
       <CameraRig
         bounds={bounds}
         view={viewAngles}
-        target={clip.camera.target}
-        distance={clip.camera.distance}
+        target={cameraTarget ?? clip.camera.target}
+        distance={cameraDistance ?? clip.camera.distance}
         instant={instantCamera}
         interactive={interactive}
         frameKey={clip.id}

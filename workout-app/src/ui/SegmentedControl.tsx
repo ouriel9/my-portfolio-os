@@ -83,7 +83,7 @@ export function SegmentedControl<V extends string = string>({
               disabled={o.disabled}
               aria-label={o.ariaLabel}
               className={cn(
-                'relative flex min-w-0 items-center justify-center gap-1.5 rounded-lg px-3 outline-offset-[-2px]',
+                'relative flex min-w-0 items-center justify-center gap-1.5 rounded-lg px-2.5 outline-offset-[-2px]',
                 'text-label transition-colors duration-fast select-none',
                 'data-disabled:opacity-40',
                 size === 'md' ? 'h-11' : 'h-14',

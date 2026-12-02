@@ -18,6 +18,7 @@ import { getClip, listClipIds } from '../clips/registry'
 import { formatReport, validateClip } from '../rig/validate'
 import type { EvaluatedFrame } from '../clips/evaluate'
 import type { CameraPreset } from '../scene/fit'
+import type { MuscleId } from '@/core/types'
 
 declare global {
   interface Window {
@@ -28,6 +29,15 @@ declare global {
 
 const q = new URLSearchParams(location.search)
 const num = (k: string) => (q.has(k) ? Number(q.get(k)) : undefined)
+/** hl=0 → none; hl=chest,triceps|front-delts → primary|secondary; absent → the clip's own muscles */
+function highlightParam() {
+  const h = q.get('hl')
+  if (h === null) return undefined
+  if (h === '0') return { primary: [], secondary: [] }
+  const [p = '', s = ''] = h.split('|')
+  const list = (x: string) => x.split(',').filter(Boolean) as MuscleId[]
+  return { primary: list(p), secondary: list(s) }
+}
 
 function List() {
   useEffect(() => {
@@ -116,8 +126,10 @@ function Single({ clipId }: { clipId: string }) {
         cameraPreset={preset}
         view={az !== undefined ? { azimuthDeg: az, elevationDeg: el ?? 10 } : undefined}
         instantCamera={t !== undefined}
+        cameraTarget={q.has('tx') ? [num('tx')!, num('ty')!, num('tz')!] : undefined}
+        cameraDistance={num('d')}
         background={bg}
-        highlight={q.get('hl') === '0' ? { primary: [], secondary: [] } : undefined}
+        highlight={highlightParam()}
         preserveDrawingBuffer
         onEvaluate={onEvaluate}
         onReady={() => (window.__demoReady = true)}
@@ -218,6 +230,7 @@ function Sheet({ clipId }: { clipId: string }) {
             interactive={false}
             background={bg}
             onReady={() => setReady(true)}
+            highlight={highlightParam()}
             preserveDrawingBuffer
           >
             {ready && <Grabber want={cur.key} onShot={onShot} />}

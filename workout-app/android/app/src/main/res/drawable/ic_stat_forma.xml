@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Forma notification icon: the brand mark (loaded bar end) as a white silhouette. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M1.75,10.88H16.41V13.12H1.75ZM2.61,9.41H3.99V14.59H2.61ZM4.77,7.51H7.18V16.48H4.77ZM8.04,5.96H10.80V18.04H8.04ZM11.67,4.41H14.77V19.59H11.67ZM15.55,9.84H16.75V14.16H15.55ZM16.70,11.31H24V12.69H16.70Z" />
+</vector>

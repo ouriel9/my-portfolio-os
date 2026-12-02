@@ -1,31 +1,47 @@
 /**
- * Procedural mannequin body: bone list, rest pose, and the skinned geometry
- * (base body + muscle overlays). Built once per module and shared.
+ * Procedural mannequin body: bone list, bind pose, and ONE skinned geometry.
  *
- * All geometry is authored in each bone's LOCAL frame (or rest-world for the
- * torso), moved to rest-world with the rest frames, and skinned with
- * boneInverse = inverse(rest frame). At runtime a bone's world matrix is simply
- * its SolvedPose frame.
+ *  - Torso + neck: a lofted superellipse surface, linearly skinned across
+ *    pelvis → lumbar → thorax → neck → head (+ shoulder girdles).
+ *  - Arms / legs: one continuous lathe per limb (shoulder dome → wrist,
+ *    hip dome → ankle) blended across the elbow / knee, with the forearm
+ *    twist spread over four bones so pronation never pinches.
+ *  - Hands (grip / relaxed / flat variants on separate bones), shoes, head.
+ *  - Muscles: surface patches (centre given as height + angle on the body)
+ *    that both SCULPT the surface (displacement along the normal) and carry
+ *    soft per-vertex weights used to tint highlighted muscles in the shader.
  */
 import * as THREE from 'three'
 import { MUSCLES, type MuscleId } from '@/core/types'
 import { ellipsoid, loftRings, superXY, sweep } from './geometry'
-import { type Frame, type V3, clamp, frameToMatrixArray, normalize, rotateLocal, signedAngle, smoothstep } from './math'
 import {
+  type Frame,
+  type V3,
+  clamp,
+  cross,
+  dot,
+  frameToMatrixArray,
+  normalize,
+  rotateAxis,
+  rotateLocal,
+  signedAngle,
+  smoothstep,
+  sub,
+} from './math'
+import {
+  ARM_PROFILE,
   FOREARM,
-  FOREARM_PROFILE,
-  type LimbStation,
   HANDLE_RADIUS,
+  HIP_HEIGHT,
+  LEG_PROFILE,
+  type LimbStation,
   SHANK,
-  SHANK_PROFILE,
   THIGH,
-  THIGH_PROFILE,
   UPPER_ARM,
-  UPPER_ARM_PROFILE,
   sampleLimb,
   sampleTorso,
 } from './proportions'
-import { type HandShape, type Side, type SolvedPose, SIDES, solvePose, standingPose } from './pose'
+import { type HandShape, type Side, type SolvedPose, SIDES, solvePose } from './pose'
 
 /* ───────────────────────── Bones ───────────────────────── */
 
@@ -95,11 +111,14 @@ export function boneFrames(p: SolvedPose): (Frame | null)[] {
   return out
 }
 
-/** The bind pose: standing, arms relaxed at the sides. */
-export const REST_POSE: SolvedPose = solvePose(standingPose())
+/** The bind pose: standing, straight limbs, arms 10° out. */
+export const REST_POSE: SolvedPose = solvePose({
+  root: { pos: [0, HIP_HEIGHT, 0] },
+  arms: { l: { fk: { abduct: 10, elbow: 0 } }, r: { fk: { abduct: 10, elbow: 0 } } },
+  legs: { l: { fk: { abduct: 1.5, knee: 0 } }, r: { fk: { abduct: 1.5, knee: 0 } } },
+})
 const REST_FRAMES = (() => {
   const f = boneFrames(REST_POSE)
-  // every hand shape binds to the rest hand frame
   for (const s of SIDES) {
     for (const b of ['HandGrip', 'HandRelaxed', 'HandFlat'] as SideBone[]) f[BONE_INDEX[`${s}${b}`]] = REST_POSE.frames[`${s}Hand`]
   }
@@ -108,11 +127,217 @@ const REST_FRAMES = (() => {
 const ROOT_Y = REST_POSE.frames.pelvis.o[1]
 
 export function restBoneInverses(): THREE.Matrix4[] {
-  return REST_FRAMES.map((f) => {
-    const m = new THREE.Matrix4()
-    m.fromArray(frameToMatrixArray(f) as number[])
-    return m.invert()
-  })
+  return REST_FRAMES.map((f) => new THREE.Matrix4().fromArray(frameToMatrixArray(f) as number[]).invert())
+}
+
+/* ───────────────────────── Muscle patches ───────────────────────── */
+
+type PatchSpace = 'torso' | 'arm' | 'leg'
+interface Patch {
+  m: MuscleId | null // null = bony landmark (relief only)
+  space: PatchSpace
+  /** torso: height above the hip line; limbs: metres from the proximal joint */
+  y: number
+  /** around the body: 0 = front, +90 = the figure's left / limb's lateral side, 180 = back */
+  ang: number
+  /** half-width across, half-height along (metres, on the surface) */
+  w: number
+  h: number
+  tilt?: number
+  /** relief amplitude (metres) */
+  amp: number
+}
+
+const UA = UPPER_ARM
+const TH = THIGH
+const PATCHES: Patch[] = [
+  // chest
+  { m: 'chest', space: 'torso', y: 0.352, ang: 27, w: 0.078, h: 0.06, tilt: -10, amp: 0.009 },
+  { m: 'upper-chest', space: 'torso', y: 0.43, ang: 30, w: 0.07, h: 0.036, tilt: 12, amp: 0.006 },
+  // abs
+  { m: 'abs', space: 'torso', y: 0.302, ang: 9, w: 0.028, h: 0.026, amp: 0.0045 },
+  { m: 'abs', space: 'torso', y: 0.247, ang: 9, w: 0.028, h: 0.026, amp: 0.0045 },
+  { m: 'abs', space: 'torso', y: 0.192, ang: 9, w: 0.028, h: 0.026, amp: 0.0045 },
+  { m: 'abs', space: 'torso', y: 0.118, ang: 8.5, w: 0.027, h: 0.046, amp: 0.004 },
+  // obliques / serratus line
+  { m: 'obliques', space: 'torso', y: 0.19, ang: 60, w: 0.048, h: 0.085, tilt: -14, amp: 0.005 },
+  { m: 'obliques', space: 'torso', y: 0.3, ang: 70, w: 0.034, h: 0.04, tilt: -25, amp: 0.004 },
+  // back
+  { m: 'lats', space: 'torso', y: 0.29, ang: 132, w: 0.072, h: 0.11, tilt: -22, amp: 0.006 },
+  { m: 'lats', space: 'torso', y: 0.385, ang: 107, w: 0.045, h: 0.075, tilt: -8, amp: 0.009 },
+  { m: 'upper-back', space: 'torso', y: 0.415, ang: 150, w: 0.05, h: 0.045, amp: 0.005 },
+  { m: 'upper-back', space: 'torso', y: 0.38, ang: 122, w: 0.03, h: 0.03, amp: 0.005 },
+  { m: 'upper-back', space: 'torso', y: 0.43, ang: 170, w: 0.024, h: 0.045, amp: 0.003 },
+  { m: 'traps', space: 'torso', y: 0.54, ang: 132, w: 0.075, h: 0.042, amp: 0.009 },
+  { m: 'traps', space: 'torso', y: 0.47, ang: 167, w: 0.034, h: 0.06, amp: 0.004 },
+  { m: 'traps', space: 'torso', y: 0.39, ang: 172, w: 0.024, h: 0.06, amp: 0.003 },
+  { m: 'lower-back', space: 'torso', y: 0.17, ang: 165, w: 0.026, h: 0.1, amp: 0.007 },
+  // hips
+  { m: 'glutes', space: 'torso', y: -0.035, ang: 146, w: 0.08, h: 0.075, amp: 0.016 },
+  { m: null, space: 'torso', y: -0.05, ang: 179, w: 0.014, h: 0.07, amp: -0.004 },
+  { m: 'abductors', space: 'torso', y: 0.045, ang: 96, w: 0.045, h: 0.05, amp: 0.006 },
+  { m: 'hip-flexors', space: 'torso', y: -0.02, ang: 36, w: 0.034, h: 0.055, tilt: 35, amp: 0.003 },
+  // shoulders (arm space)
+  { m: 'side-delts', space: 'arm', y: 0.02, ang: 90, w: 0.046, h: 0.078, amp: 0.011 },
+  { m: 'front-delts', space: 'arm', y: 0.015, ang: 32, w: 0.04, h: 0.07, tilt: 12, amp: 0.009 },
+  { m: 'rear-delts', space: 'arm', y: 0.025, ang: 148, w: 0.04, h: 0.066, tilt: -12, amp: 0.008 },
+  // upper arm
+  { m: 'biceps', space: 'arm', y: 0.18, ang: -6, w: 0.032, h: 0.095, amp: 0.009 },
+  { m: 'brachialis', space: 'arm', y: 0.245, ang: 72, w: 0.02, h: 0.05, amp: 0.004 },
+  { m: 'triceps', space: 'arm', y: 0.15, ang: -158, w: 0.03, h: 0.1, amp: 0.007 },
+  { m: 'triceps', space: 'arm', y: 0.12, ang: 128, w: 0.026, h: 0.07, amp: 0.007 },
+  // elbow (bony)
+  { m: null, space: 'arm', y: UA + 0.004, ang: 180, w: 0.016, h: 0.022, amp: 0.006 },
+  // forearm
+  { m: 'forearms', space: 'arm', y: UA + 0.075, ang: -32, w: 0.03, h: 0.08, amp: 0.006 },
+  { m: 'forearms', space: 'arm', y: UA + 0.06, ang: 70, w: 0.026, h: 0.08, amp: 0.007 },
+  // thigh
+  { m: 'quads', space: 'leg', y: 0.2, ang: 0, w: 0.036, h: 0.15, amp: 0.006 },
+  { m: 'quads', space: 'leg', y: 0.22, ang: 68, w: 0.046, h: 0.15, amp: 0.008 },
+  { m: 'quads', space: 'leg', y: 0.34, ang: -45, w: 0.03, h: 0.06, amp: 0.009 },
+  { m: 'hamstrings', space: 'leg', y: 0.21, ang: 155, w: 0.035, h: 0.14, amp: 0.006 },
+  { m: 'hamstrings', space: 'leg', y: 0.21, ang: -155, w: 0.035, h: 0.14, amp: 0.006 },
+  { m: 'adductors', space: 'leg', y: 0.1, ang: -100, w: 0.045, h: 0.1, amp: 0.006 },
+  // knee (bony)
+  { m: null, space: 'leg', y: TH - 0.004, ang: 0, w: 0.024, h: 0.03, amp: 0.011 },
+  { m: null, space: 'leg', y: TH, ang: 90, w: 0.02, h: 0.03, amp: 0.003 },
+  { m: null, space: 'leg', y: TH, ang: -90, w: 0.02, h: 0.03, amp: 0.004 },
+  // calves
+  { m: 'calves', space: 'leg', y: TH + 0.12, ang: -148, w: 0.032, h: 0.085, amp: 0.01 },
+  { m: 'calves', space: 'leg', y: TH + 0.11, ang: 148, w: 0.028, h: 0.075, amp: 0.008 },
+  { m: 'calves', space: 'leg', y: TH + 0.23, ang: 180, w: 0.045, h: 0.08, amp: 0.004 },
+]
+
+interface PatchFrame {
+  m: number // muscle index or -1
+  c: V3
+  u: V3
+  v: V3
+  n: V3
+  w: number
+  h: number
+  dep: number
+  amp: number
+}
+
+/** Surface point + normal of the torso at height r (above the hip line) and angle (deg, 0 = front, 90 = left). */
+function torsoSurface(r: number, angDeg: number): { p: V3; n: V3 } {
+  const at = (rr: number, th: number): V3 => {
+    const s = sampleTorso(rr)
+    const zc = (s.front + s.back) / 2
+    const [cx, cy] = superXY(th, s.n)
+    const depth = cy >= 0 ? s.front - zc : zc - s.back
+    return [cx * s.hw, ROOT_Y + rr, zc + cy * depth]
+  }
+  const s = sampleTorso(r)
+  const zc = (s.front + s.back) / 2
+  const target = (angDeg * Math.PI) / 180
+  let best = 0
+  let bestErr = Infinity
+  for (let i = 0; i < 1440; i++) {
+    const th = (i / 1440) * Math.PI * 2
+    const p = at(r, th)
+    const a = Math.atan2(p[0], p[2] - zc)
+    const err = Math.abs(Math.atan2(Math.sin(a - target), Math.cos(a - target)))
+    if (err < bestErr) {
+      bestErr = err
+      best = th
+    }
+  }
+  const p = at(r, best)
+  const t1 = sub(at(r, best + 0.01), at(r, best - 0.01))
+  const t2 = sub(at(r + 0.01, best), at(r - 0.01, best))
+  let n = normalize(cross(t1, t2))
+  if (dot(n, [p[0], 0, p[2] - zc]) < 0) n = [-n[0], -n[1], -n[2]]
+  return { p, n }
+}
+
+function patchFrame(pt: Patch, side: Side): PatchFrame {
+  const m = pt.m ? MUSCLES.indexOf(pt.m) : -1
+  let c: V3
+  let n: V3
+  if (pt.space === 'torso') {
+    const ang = side === 'l' ? pt.ang : -pt.ang
+    const s = torsoSurface(pt.y, ang)
+    c = s.p
+    n = s.n
+  } else {
+    // limb local: lateral = −X on the left, +X on the right
+    const lat = side === 'l' ? -1 : 1
+    const prof = pt.space === 'arm' ? ARM_PROFILE : LEG_PROFILE
+    const st = sampleLimb(prof, pt.y)
+    const a = (pt.ang * Math.PI) / 180
+    c = [lat * Math.sin(a) * st.rl, pt.y, (st.ap ?? 0) + Math.cos(a) * st.rap]
+    n = normalize([(lat * Math.sin(a)) / st.rl, 0, Math.cos(a) / st.rap])
+  }
+  let v: V3 = pt.space === 'torso' ? normalize(sub([0, 1, 0], [n[0] * n[1], n[1] * n[1], n[2] * n[1]])) : [0, 1, 0]
+  let u = normalize(cross(v, n))
+  const mirror = side === 'l' ? 1 : -1
+  const tilt = (((pt.tilt ?? 0) * Math.PI) / 180) * mirror * (pt.space === 'torso' ? 1 : -1)
+  if (tilt) {
+    u = rotateAxis(u, n, tilt)
+    v = rotateAxis(v, n, tilt)
+  }
+  return { m, c, u, v, n, w: pt.w, h: pt.h, dep: Math.max(pt.w, pt.h), amp: pt.amp }
+}
+
+const PATCH_FRAMES: Record<string, PatchFrame[]> = {}
+function patchesFor(space: PatchSpace, side: Side): PatchFrame[] {
+  const key = `${space}-${side}`
+  if (!PATCH_FRAMES[key]) PATCH_FRAMES[key] = PATCHES.filter((p) => p.space === space).map((p) => patchFrame(p, side))
+  return PATCH_FRAMES[key]
+}
+
+/**
+ * Apply muscle relief to a geometry authored in the patch space and return the
+ * per-vertex muscle weights (top 4).
+ */
+function sculpt(g: THREE.BufferGeometry, patches: PatchFrame[]): { idx: Float32Array; w: Float32Array } {
+  g.computeVertexNormals()
+  const p = g.attributes.position as THREE.BufferAttribute
+  const nrm = g.attributes.normal as THREE.BufferAttribute
+  const n = p.count
+  const idx = new Float32Array(n * 4)
+  const wts = new Float32Array(n * 4)
+  const acc = new Map<number, number>()
+  for (let i = 0; i < n; i++) {
+    const x = p.getX(i)
+    const y = p.getY(i)
+    const z = p.getZ(i)
+    let disp = 0
+    acc.clear()
+    for (const f of patches) {
+      const dx = x - f.c[0]
+      const dy = y - f.c[1]
+      const dz = z - f.c[2]
+      const a = (dx * f.u[0] + dy * f.u[1] + dz * f.u[2]) / f.w
+      const b = (dx * f.v[0] + dy * f.v[1] + dz * f.v[2]) / f.h
+      const c = (dx * f.n[0] + dy * f.n[1] + dz * f.n[2]) / f.dep
+      const d2 = a * a + b * b + c * c
+      if (d2 >= 1.7) continue
+      const d = Math.sqrt(d2)
+      if (d2 < 1) {
+        const dome = (1 - d2) * (1 - d2)
+        disp += f.amp * (0.65 * dome + 0.35 * smoothstep((1 - d) / 0.6))
+      }
+      if (f.m >= 0) {
+        const w = smoothstep((1.3 - d) / 0.7)
+        acc.set(f.m, Math.max(acc.get(f.m) ?? 0, w))
+      }
+    }
+    if (disp) {
+      p.setXYZ(i, x + nrm.getX(i) * disp, y + nrm.getY(i) * disp, z + nrm.getZ(i) * disp)
+    }
+    const top = [...acc.entries()].sort((q, r) => r[1] - q[1]).slice(0, 4)
+    const tot = top.reduce((s, e) => s + e[1], 0)
+    const k = tot > 1 ? 1 / tot : 1
+    for (let j = 0; j < 4; j++) {
+      idx[i * 4 + j] = top[j] ? top[j][0] : 0
+      wts[i * 4 + j] = top[j] ? top[j][1] * k : 0
+    }
+  }
+  g.computeVertexNormals()
+  return { idx, w: wts }
 }
 
 /* ───────────────────────── Geometry accumulation ───────────────────────── */
@@ -125,22 +350,23 @@ class SkinBuilder {
   col: number[] = []
   si: number[] = []
   sw: number[] = []
+  mi: number[] = []
+  mw: number[] = []
   idx: number[] = []
-  muscle: number[] = []
-  edge: number[] = []
 
   /**
    * Append a geometry authored in `frame`-local coordinates (or rest-world when frame is null).
-   * `skin(pLocal, pWorld)` returns the bone influences of a vertex.
+   * `skin(pLocal)` returns the bone influences of a vertex.
    */
   add(
     g: THREE.BufferGeometry,
     frame: Frame | null,
-    skin: (pl: V3, pw: V3) => Influence[],
+    skin: (pl: V3) => Influence[],
     color: (pl: V3) => V3 = () => [1, 1, 1],
-    extra?: { muscle: number; edge: (i: number) => number },
+    muscles?: { idx: Float32Array; w: Float32Array },
   ) {
     const p = g.attributes.position as THREE.BufferAttribute
+    if (!g.attributes.normal) g.computeVertexNormals()
     const n = g.attributes.normal as THREE.BufferAttribute
     const base = this.pos.length / 3
     const m = new THREE.Matrix4()
@@ -158,7 +384,7 @@ class SkinBuilder {
       this.nrm.push(vn.x, vn.y, vn.z)
       const c = color(pl)
       this.col.push(c[0], c[1], c[2])
-      const inf = skin(pl, [v.x, v.y, v.z])
+      const inf = skin(frame ? pl : [v.x, v.y, v.z])
         .filter((x) => x[1] > 1e-4)
         .sort((a, b) => b[1] - a[1])
         .slice(0, 4)
@@ -166,27 +392,23 @@ class SkinBuilder {
       for (let k = 0; k < 4; k++) {
         this.si.push(inf[k] ? BONE_INDEX[inf[k][0]] : 0)
         this.sw.push(inf[k] ? inf[k][1] / tot : 0)
-      }
-      if (extra) {
-        this.muscle.push(extra.muscle)
-        this.edge.push(extra.edge(i))
+        this.mi.push(muscles ? muscles.idx[i * 4 + k] : 0)
+        this.mw.push(muscles ? muscles.w[i * 4 + k] : 0)
       }
     }
     const index = g.index!
     for (let i = 0; i < index.count; i++) this.idx.push(base + index.getX(i))
   }
 
-  build(withMuscle: boolean): THREE.BufferGeometry {
+  build(): THREE.BufferGeometry {
     const g = new THREE.BufferGeometry()
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3))
     g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nrm, 3))
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3))
     g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(this.si, 4))
     g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(this.sw, 4))
-    if (withMuscle) {
-      g.setAttribute('aMuscle', new THREE.Float32BufferAttribute(this.muscle, 1))
-      g.setAttribute('aEdge', new THREE.Float32BufferAttribute(this.edge, 1))
-    }
+    g.setAttribute('aMusIdx', new THREE.Float32BufferAttribute(this.mi, 4))
+    g.setAttribute('aMusW', new THREE.Float32BufferAttribute(this.mw, 4))
     g.setIndex(this.idx)
     g.computeBoundingSphere()
     return g
@@ -201,9 +423,9 @@ function torsoSkin(pw: V3): Influence[] {
   const r = pw[1] - ROOT_Y
   const wPL = smoothstep((r - 0.02) / 0.13)
   const wLT = smoothstep((r - 0.19) / 0.13)
-  const wTN = smoothstep((r - 0.535) / 0.07)
-  const wNH = smoothstep((r - 0.64) / 0.05)
-  let pelvis = 1 - wPL
+  const wTN = smoothstep((r - 0.56) / 0.07)
+  const wNH = smoothstep((r - 0.655) / 0.05)
+  const pelvis = 1 - wPL
   const lumbar = wPL * (1 - wLT)
   let thorax = wLT * (1 - wTN)
   const neck = wTN * (1 - wNH)
@@ -211,7 +433,6 @@ function torsoSkin(pw: V3): Influence[] {
   const g = smoothstep((Math.abs(x) - 0.06) / 0.11) * smoothstep((r - 0.37) / 0.12) * 0.85
   const girdle = thorax * g
   thorax -= girdle
-  if (pelvis < 0) pelvis = 0
   return [
     ['pelvis', pelvis],
     ['lumbar', lumbar],
@@ -228,177 +449,193 @@ const rigid =
 
 /* ───────────────────────── Part generators ───────────────────────── */
 
-const RADIAL = 40
-
 /** Torso + neck loft in rest-world coordinates. */
 function torsoGeometry(): THREE.BufferGeometry {
+  const radial = 72
   const rs: number[] = []
-  // dense near the rounded bottom, regular above
-  for (let r = -0.108; r < -0.07; r += 0.006) rs.push(r)
-  for (let r = -0.07; r <= 0.555; r += 0.0175) rs.push(r)
-  rs.push(0.555)
+  for (let r = -0.108; r < -0.07; r += 0.005) rs.push(r)
+  for (let r = -0.07; r < 0.592; r += 0.0085) rs.push(r)
+  rs.push(0.592)
   const rings: V3[][] = []
   for (const r of rs) {
     const s = sampleTorso(r)
     const ring: V3[] = []
     const zc = (s.front + s.back) / 2
-    for (let j = 0; j < RADIAL; j++) {
-      const th = (j / RADIAL) * Math.PI * 2
+    for (let j = 0; j < radial; j++) {
+      const th = (j / radial) * Math.PI * 2
       const [cx, cy] = superXY(th, s.n)
       const depth = cy >= 0 ? s.front - zc : zc - s.back
       ring.push([cx * Math.max(s.hw, 0.002), ROOT_Y + r, zc + cy * Math.max(depth, 0.002)])
     }
     rings.push(ring)
   }
-  // neck
+  // neck (r, centre z, radius)
   const neck: [number, number, number][] = [
-    // r, zc, radius
-    [0.575, -0.033, 0.061],
-    [0.6, -0.031, 0.058],
-    [0.63, -0.029, 0.056],
-    [0.66, -0.028, 0.055],
-    [0.69, -0.03, 0.053],
-    [0.715, -0.035, 0.045],
+    [0.606, -0.032, 0.0655],
+    [0.628, -0.03, 0.063],
+    [0.65, -0.029, 0.061],
+    [0.675, -0.028, 0.06],
+    [0.7, -0.03, 0.058],
+    [0.725, -0.034, 0.05],
   ]
   for (const [r, zc, rad] of neck) {
     const ring: V3[] = []
-    for (let j = 0; j < RADIAL; j++) {
-      const th = (j / RADIAL) * Math.PI * 2
-      ring.push([Math.cos(th) * rad * 1.02, ROOT_Y + r, zc + Math.sin(th) * rad])
+    for (let j = 0; j < radial; j++) {
+      const th = (j / radial) * Math.PI * 2
+      ring.push([Math.cos(th) * rad * 1.08, ROOT_Y + r, zc + Math.sin(th) * rad])
     }
     rings.push(ring)
   }
   return loftRings(rings)
 }
 
-/** Elliptic lathe along +Y from 0 to length with rounded end caps. */
-function limbGeometry(profile: LimbStation[], length: number, capStart = true, capEnd = true): THREE.BufferGeometry {
+/** Continuous limb lathe along +Y from a proximal dome to a distal cap (local coordinates). */
+function limbGeometry(profile: LimbStation[], radial: number, step: number, domeH: number, capH: number): THREE.BufferGeometry {
   const rings: V3[][] = []
-  const radial = 32
-  const ring = (t: number, k: number, yOff: number) => {
-    const s = sampleLimb(profile, t)
+  const ring = (y: number, k: number, yAt = y) => {
+    const s = sampleLimb(profile, y)
     const out: V3[] = []
     for (let j = 0; j < radial; j++) {
       const th = (j / radial) * Math.PI * 2
-      out.push([Math.cos(th) * s.rl * k, t * length + yOff, (s.ap ?? 0) + Math.sin(th) * s.rap * k])
+      out.push([Math.cos(th) * s.rl * k, yAt, (s.ap ?? 0) + Math.sin(th) * s.rap * k])
     }
     return out
   }
-  const capN = 5
-  if (capStart) {
-    const s = sampleLimb(profile, 0)
-    const cr = Math.min(s.rl, s.rap)
-    for (let i = capN; i >= 1; i--) {
-      const a = (i / capN) * (Math.PI / 2)
-      rings.push(ring(0, Math.max(Math.cos(a), 0.03), -Math.sin(a) * cr))
-    }
+  const capN = 7
+  for (let i = capN; i >= 1; i--) {
+    const a = (i / capN) * (Math.PI / 2)
+    rings.push(ring(0, Math.max(Math.cos(a), 0.03), -Math.sin(a) * domeH))
   }
-  const n = 22
-  for (let i = 0; i <= n; i++) rings.push(ring(i / n, 1, 0))
-  if (capEnd) {
-    const s = sampleLimb(profile, 1)
-    const cr = Math.min(s.rl, s.rap)
-    for (let i = 1; i <= capN; i++) {
-      const a = (i / capN) * (Math.PI / 2)
-      rings.push(ring(1, Math.max(Math.cos(a), 0.03), Math.sin(a) * cr))
-    }
+  const L = profile[profile.length - 1].y
+  const n = Math.ceil(L / step)
+  for (let i = 0; i <= n; i++) rings.push(ring((i / n) * L, 1))
+  for (let i = 1; i <= capN; i++) {
+    const a = (i / capN) * (Math.PI / 2)
+    rings.push(ring(L, Math.max(Math.cos(a), 0.03), L + Math.sin(a) * capH))
   }
   return loftRings(rings)
 }
 
-/** Hand in its local frame (Y = fingers, Z = palm normal). `t` = thumb side sign in local X. */
+/**
+ * Hand in its local frame (Y = fingers, Z = palm normal). Thumb on local −X
+ * (left) / +X (right). Palm + fingers are ONE mitten sweep from the wrist to
+ * the fingertips, so there is no seam at the knuckles.
+ */
 function handGeometries(side: Side, shape: HandShape): THREE.BufferGeometry[] {
   const t = side === 'l' ? -1 : 1
   const parts: THREE.BufferGeometry[] = []
-  // palm
-  parts.push(ellipsoid([0, 0.05, 0.0], [0.04, 0.056, 0.0165], [0, 0, 0], { n: 3, taper: -0.12, w: 28, h: 18 }))
-  // thenar eminence
-  parts.push(ellipsoid([t * 0.024, 0.036, 0.011], [0.019, 0.032, 0.014], [0, 0, t * 12]))
-  // fingers (mitten)
+  // centre line of the mitten (in the YZ plane)
   let path: V3[]
   if (shape === 'grip') {
     const gy = 0.082
     const gz = 0.03
-    const rho = HANDLE_RADIUS + 0.011
-    path = [[0, 0.098, 0.004]]
-    for (const deg of [-25, 10, 45, 80, 115, 150, 182]) {
+    const rho = HANDLE_RADIUS + 0.0118
+    path = [
+      [0, -0.004, -0.002],
+      [0, 0.03, -0.001],
+      [0, 0.07, 0.0],
+      [0, 0.099, 0.004],
+    ]
+    for (const deg of [-26, 10, 46, 82, 118, 152, 178]) {
       const a = (deg * Math.PI) / 180
-      const rr = deg < 0 ? rho + 0.004 : rho
+      const rr = deg < 0 ? rho + 0.005 : rho
       path.push([0, gy + Math.cos(a) * rr, gz + Math.sin(a) * rr])
     }
   } else if (shape === 'relaxed') {
     path = [
-      [0, 0.098, 0.002],
-      [0, 0.128, 0.008],
-      [0, 0.152, 0.024],
-      [0, 0.163, 0.048],
+      [0, -0.004, -0.002],
+      [0, 0.035, -0.001],
+      [0, 0.075, 0.0],
+      [0, 0.105, 0.003],
+      [0, 0.135, 0.01],
+      [0, 0.16, 0.025],
+      [0, 0.174, 0.044],
     ]
   } else {
     path = [
-      [0, 0.098, 0.0],
-      [0, 0.135, 0.002],
-      [0, 0.168, 0.006],
-      [0, 0.186, 0.01],
+      [0, -0.004, -0.002],
+      [0, 0.04, -0.001],
+      [0, 0.09, 0.0],
+      [0, 0.13, 0.002],
+      [0, 0.165, 0.005],
+      [0, 0.188, 0.009],
     ]
   }
+  // palm fraction of the path length (approx.) → width/thickness profile
+  const curve = new THREE.CatmullRomCurve3(path.map((p) => new THREE.Vector3(...p)), false, 'centripetal')
+  const total = curve.getLength()
+  const knuckleS = 0.1 / total
   parts.push(
-    sweep(path, (s) => [0.04 - 0.005 * s, 0.0118 - 0.0022 * s, 3], {
-      segments: 24,
-      radial: 24,
-      widthAxis: [1, 0, 0],
-    }),
+    sweep(
+      path,
+      (s) => {
+        if (s < knuckleS) {
+          const k = s / knuckleS
+          const w = 0.031 + 0.011 * Math.sin(Math.min(1, k * 1.25) * Math.PI * 0.5)
+          const h = 0.0195 - 0.0065 * k
+          return [w, h, 3]
+        }
+        const k = (s - knuckleS) / (1 - knuckleS)
+        return [0.042 - 0.006 * k, 0.013 - 0.0028 * k, 3]
+      },
+      { segments: shape === 'grip' ? 44 : 32, radial: 28, widthAxis: [1, 0, 0] },
+    ),
   )
+  // wrist bridge
+  parts.push(ellipsoid([0, 0.002, -0.001], [0.031, 0.024, 0.0225], [0, 0, 0], { w: 24, h: 14 }))
+  // thenar eminence (thumb base)
+  parts.push(ellipsoid([t * 0.025, 0.035, 0.009], [0.019, 0.03, 0.0145], [0, 0, t * 16]))
   // thumb
   let thumb: V3[]
   if (shape === 'grip') {
     thumb = [
-      [t * 0.033, 0.024, 0.006],
-      [t * 0.045, 0.044, 0.028],
-      [t * 0.041, 0.062, 0.056],
-      [t * 0.024, 0.079, 0.07],
-      [t * 0.006, 0.092, 0.069],
+      [t * 0.03, 0.024, 0.007],
+      [t * 0.045, 0.044, 0.027],
+      [t * 0.043, 0.06, 0.052],
+      [t * 0.028, 0.076, 0.07],
+      [t * 0.01, 0.089, 0.071],
     ]
   } else if (shape === 'relaxed') {
     thumb = [
-      [t * 0.033, 0.024, 0.006],
-      [t * 0.048, 0.05, 0.02],
-      [t * 0.052, 0.075, 0.032],
-      [t * 0.046, 0.094, 0.04],
+      [t * 0.028, 0.026, 0.008],
+      [t * 0.038, 0.054, 0.02],
+      [t * 0.036, 0.079, 0.03],
+      [t * 0.029, 0.094, 0.033],
     ]
   } else {
     thumb = [
-      [t * 0.033, 0.024, 0.004],
-      [t * 0.052, 0.05, 0.006],
-      [t * 0.064, 0.077, 0.005],
-      [t * 0.07, 0.098, 0.003],
+      [t * 0.03, 0.026, 0.004],
+      [t * 0.05, 0.054, 0.006],
+      [t * 0.06, 0.08, 0.005],
+      [t * 0.064, 0.098, 0.003],
     ]
   }
-  parts.push(sweep(thumb, (s) => [0.0118 - 0.0025 * s, 0.0108 - 0.002 * s, 2.2], { segments: 16, radial: 16 }))
+  parts.push(sweep(thumb, (s) => [0.0138 - 0.0038 * s, 0.0122 - 0.0026 * s, 2.2], { segments: 18, radial: 18 }))
   return parts
 }
 
 /** Shoe in the foot frame (origin ankle, Y up, Z toes). */
 function shoeGeometry(): THREE.BufferGeometry {
-  // z, half width, top y, bottom y, lateral shift
+  // z, half width, top y, bottom y
   const st: [number, number, number, number][] = [
-    [-0.069, 0.004, -0.04, -0.06],
-    [-0.067, 0.02, -0.022, -0.065],
-    [-0.062, 0.03, 0.0, -0.068],
-    [-0.05, 0.035, 0.018, -0.069],
-    [-0.03, 0.038, 0.027, -0.069],
-    [0.0, 0.041, 0.03, -0.069],
-    [0.03, 0.044, 0.016, -0.069],
-    [0.07, 0.048, -0.008, -0.069],
-    [0.11, 0.051, -0.022, -0.069],
-    [0.15, 0.052, -0.031, -0.069],
-    [0.18, 0.048, -0.037, -0.068],
-    [0.198, 0.04, -0.042, -0.067],
-    [0.208, 0.028, -0.047, -0.065],
-    [0.213, 0.012, -0.052, -0.063],
-    [0.214, 0.003, -0.055, -0.062],
+    [-0.069, 0.014, -0.03, -0.062],
+    [-0.067, 0.024, -0.016, -0.066],
+    [-0.063, 0.03, 0.002, -0.068],
+    [-0.05, 0.036, 0.02, -0.069],
+    [-0.03, 0.039, 0.03, -0.069],
+    [0.0, 0.042, 0.033, -0.069],
+    [0.03, 0.045, 0.018, -0.069],
+    [0.07, 0.049, -0.006, -0.069],
+    [0.11, 0.052, -0.02, -0.069],
+    [0.15, 0.053, -0.029, -0.069],
+    [0.18, 0.049, -0.035, -0.068],
+    [0.198, 0.041, -0.04, -0.067],
+    [0.208, 0.029, -0.045, -0.065],
+    [0.212, 0.016, -0.05, -0.063],
+    [0.2135, 0.008, -0.052, -0.0625],
   ]
   const rings: V3[][] = []
-  const radial = 36
+  const radial = 40
   for (const [z, hw, top, bot] of st) {
     const ring: V3[] = []
     const mid = (top + bot) / 2
@@ -411,12 +648,12 @@ function shoeGeometry(): THREE.BufferGeometry {
     }
     rings.push(ring)
   }
-  return loftRings(rings)
+  return loftRings(rings, true)
 }
 
 /** Egg-shaped head in the head frame (origin at the head pivot). */
 function headGeometry(): THREE.BufferGeometry {
-  const g = new THREE.SphereGeometry(1, 40, 30)
+  const g = new THREE.SphereGeometry(1, 44, 32)
   g.deleteAttribute('uv')
   const p = g.attributes.position as THREE.BufferAttribute
   for (let i = 0; i < p.count; i++) {
@@ -427,7 +664,7 @@ function headGeometry(): THREE.BufferGeometry {
     const taper = lower ? 1 - 0.3 * uy * uy : 1 - 0.06 * uy * uy
     const x = ux * 0.077 * taper
     const y = uy * 0.118
-    let z = uz * 0.098 * (lower ? 1 - 0.1 * uy * uy : 1)
+    let z = uz * 0.097 * (lower ? 1 - 0.1 * uy * uy : 1)
     if (lower && uz > 0) z += 0.012 * -uy * uz // jaw slightly forward
     if (uz < 0 && uy > -0.2) z *= 1.04 // occiput
     p.setXYZ(i, x, y, z)
@@ -437,168 +674,73 @@ function headGeometry(): THREE.BufferGeometry {
   return g
 }
 
-/* ───────────────────────── Muscles ───────────────────────── */
-
-type BlobSeg = 'torso' | 'UpperArm' | 'Forearm' | 'Thigh' | 'Shank'
-interface Blob {
-  m: MuscleId
-  seg: BlobSeg
-  /** torso: rest [x(left), r, z]; limbs: local [lateral, y, z(anterior)] */
-  c: V3
-  r: V3
-  rot?: V3
-  taper?: number
-  /** outward reference point (defaults to the segment axis) */
-  from?: V3
-}
-
-const BLOBS: Blob[] = [
-  // ── chest
-  { m: 'chest', seg: 'torso', c: [0.078, 0.36, 0.108], r: [0.072, 0.052, 0.026], rot: [8, 18, -14] },
-  { m: 'upper-chest', seg: 'torso', c: [0.08, 0.425, 0.096], r: [0.064, 0.034, 0.024], rot: [-10, 18, 14] },
-  // ── abs (4 rows) and lower abs
-  { m: 'abs', seg: 'torso', c: [0.031, 0.305, 0.104], r: [0.03, 0.027, 0.012], rot: [8, 10, 0] },
-  { m: 'abs', seg: 'torso', c: [0.031, 0.25, 0.098], r: [0.03, 0.027, 0.012], rot: [4, 10, 0] },
-  { m: 'abs', seg: 'torso', c: [0.031, 0.195, 0.096], r: [0.029, 0.027, 0.012], rot: [0, 10, 0] },
-  { m: 'abs', seg: 'torso', c: [0.03, 0.12, 0.093], r: [0.029, 0.05, 0.012], rot: [-6, 8, 0] },
-  // ── obliques
-  { m: 'obliques', seg: 'torso', c: [0.112, 0.19, 0.06], r: [0.035, 0.1, 0.05], rot: [0, 35, -12] },
-  { m: 'obliques', seg: 'torso', c: [0.13, 0.3, 0.05], r: [0.03, 0.05, 0.045], rot: [0, 40, -25] },
-  // ── back
-  { m: 'lats', seg: 'torso', c: [0.085, 0.25, -0.076], r: [0.06, 0.1, 0.022], rot: [0, -20, 12] },
-  { m: 'lats', seg: 'torso', c: [0.135, 0.355, -0.06], r: [0.045, 0.1, 0.04], rot: [0, -40, 14] },
-  { m: 'upper-back', seg: 'torso', c: [0.092, 0.41, -0.098], r: [0.052, 0.048, 0.02], rot: [0, -12, 0] },
-  { m: 'upper-back', seg: 'torso', c: [0.14, 0.385, -0.085], r: [0.028, 0.045, 0.024], rot: [0, -35, 25] },
-  { m: 'upper-back', seg: 'torso', c: [0.042, 0.42, -0.104], r: [0.03, 0.055, 0.014], rot: [0, 0, 12] },
-  { m: 'traps', seg: 'torso', c: [0.085, 0.52, -0.04], r: [0.075, 0.026, 0.048], rot: [0, 0, -24] },
-  { m: 'traps', seg: 'torso', c: [0.032, 0.45, -0.1], r: [0.036, 0.095, 0.016], rot: [6, 0, -6] },
-  { m: 'lower-back', seg: 'torso', c: [0.034, 0.17, -0.079], r: [0.024, 0.11, 0.017], rot: [-6, 0, 0] },
-  // ── hips
-  { m: 'glutes', seg: 'torso', c: [0.075, -0.032, -0.1], r: [0.083, 0.085, 0.045], rot: [10, -12, 0] },
-  { m: 'abductors', seg: 'torso', c: [0.145, 0.045, -0.035], r: [0.04, 0.055, 0.06], rot: [0, -30, 8] },
-  { m: 'hip-flexors', seg: 'torso', c: [0.085, 0.0, 0.066], r: [0.03, 0.06, 0.025], rot: [10, 15, 28] },
-  // ── upper arm (local: lateral, y down the bone, z anterior)
-  { m: 'side-delts', seg: 'UpperArm', c: [0.026, 0.035, 0.0], r: [0.034, 0.078, 0.046], taper: 0.35, from: [0, 0, 0] },
-  { m: 'front-delts', seg: 'UpperArm', c: [0.008, 0.028, 0.03], r: [0.034, 0.072, 0.03], rot: [0, 0, 8], taper: 0.4, from: [0, 0, 0] },
-  { m: 'rear-delts', seg: 'UpperArm', c: [0.008, 0.028, -0.03], r: [0.034, 0.07, 0.029], rot: [0, 0, 8], taper: 0.4, from: [0, 0, 0] },
-  { m: 'biceps', seg: 'UpperArm', c: [-0.004, 0.18, 0.022], r: [0.03, 0.1, 0.03], taper: 0.1 },
-  { m: 'brachialis', seg: 'UpperArm', c: [0.03, 0.245, 0.008], r: [0.017, 0.05, 0.021] },
-  { m: 'triceps', seg: 'UpperArm', c: [-0.008, 0.15, -0.022], r: [0.031, 0.12, 0.028], taper: -0.15 },
-  { m: 'triceps', seg: 'UpperArm', c: [0.024, 0.115, -0.016], r: [0.022, 0.07, 0.022] },
-  // ── forearm
-  { m: 'forearms', seg: 'Forearm', c: [-0.01, 0.075, 0.014], r: [0.027, 0.08, 0.022], taper: 0.25 },
-  { m: 'forearms', seg: 'Forearm', c: [0.021, 0.06, 0.002], r: [0.021, 0.08, 0.024], taper: 0.3 },
-  // ── thigh
-  { m: 'quads', seg: 'Thigh', c: [0.0, 0.2, 0.044], r: [0.034, 0.15, 0.034], taper: 0.15 },
-  { m: 'quads', seg: 'Thigh', c: [0.046, 0.23, 0.008], r: [0.038, 0.15, 0.046], taper: 0.1 },
-  { m: 'quads', seg: 'Thigh', c: [-0.036, 0.335, 0.02], r: [0.03, 0.06, 0.031], taper: -0.25 },
-  { m: 'hamstrings', seg: 'Thigh', c: [0.022, 0.21, -0.043], r: [0.038, 0.14, 0.034] },
-  { m: 'hamstrings', seg: 'Thigh', c: [-0.022, 0.21, -0.042], r: [0.036, 0.14, 0.032] },
-  { m: 'adductors', seg: 'Thigh', c: [-0.05, 0.12, 0.0], r: [0.038, 0.1, 0.045], rot: [0, 0, 8], taper: 0.3 },
-  // ── shank
-  { m: 'calves', seg: 'Shank', c: [-0.016, 0.125, -0.036], r: [0.028, 0.085, 0.03] },
-  { m: 'calves', seg: 'Shank', c: [0.019, 0.115, -0.032], r: [0.025, 0.075, 0.028] },
-  { m: 'calves', seg: 'Shank', c: [0.0, 0.22, -0.026], r: [0.038, 0.08, 0.024] },
-]
-
 /* ───────────────────────── Build ───────────────────────── */
 
-export interface MannequinGeometry {
-  body: THREE.BufferGeometry
-  muscles: THREE.BufferGeometry
-}
+let cache: THREE.BufferGeometry | null = null
 
-let cache: MannequinGeometry | null = null
-
-export function buildMannequinGeometry(): MannequinGeometry {
+/** The whole mannequin as one skinned geometry (cached, shared between instances). */
+export function buildMannequinGeometry(): THREE.BufferGeometry {
   if (cache) return cache
-  const body = new SkinBuilder()
-  const mus = new SkinBuilder()
+  const B = new SkinBuilder()
   const F = (name: BoneName) => REST_FRAMES[BONE_INDEX[name]]
-  const white = (): V3 => [1, 1, 1]
 
-  // torso + neck
-  body.add(torsoGeometry(), null, (_pl, pw) => torsoSkin(pw), white)
-  // head
-  body.add(headGeometry(), F('head'), rigid('head'))
+  // torso + neck (rest-world)
+  const torso = torsoGeometry()
+  const tm = sculpt(torso, [...patchesFor('torso', 'l'), ...patchesFor('torso', 'r')])
+  B.add(torso, null, (pw) => torsoSkin(pw), undefined, tm)
+  B.add(headGeometry(), F('head'), rigid('head'))
 
   for (const s of SIDES) {
-    // shoulder ball
-    body.add(ellipsoid([0, 0.004, 0], [0.05, 0.052, 0.05]), F(`${s}UpperArm`), rigid(`${s}UpperArm`))
-    body.add(limbGeometry(UPPER_ARM_PROFILE, UPPER_ARM), F(`${s}UpperArm`), rigid(`${s}UpperArm`))
-    body.add(ellipsoid([0, 0, 0], [0.04, 0.04, 0.038]), F(`${s}Forearm`), rigid(`${s}Forearm`))
-    // forearm with twist distribution
-    body.add(limbGeometry(FOREARM_PROFILE, FOREARM), F(`${s}Forearm`), (pl) => {
-      const t = clamp(pl[1] / FOREARM, 0, 1)
-      const k = clamp((t - 0.12) / 0.8, 0, 1) * 3
-      const i = Math.min(2, Math.floor(k))
-      const f = k - i
-      const names: BoneName[] = [`${s}Forearm`, `${s}ForearmT1`, `${s}ForearmT2`, `${s}ForearmT3`]
-      return [
-        [names[i], 1 - f],
-        [names[i + 1], f],
-      ]
-    })
-    body.add(ellipsoid([0, FOREARM + 0.004, 0], [0.021, 0.022, 0.028]), F(`${s}Forearm`), rigid(`${s}ForearmT3`))
+    // arm: shoulder dome → wrist (upper-arm local; the rest arm is straight)
+    const arm = limbGeometry(ARM_PROFILE, 48, 0.008, 0.052, 0.012)
+    const am = sculpt(arm, patchesFor('arm', s))
+    const fore: BoneName[] = [`${s}Forearm`, `${s}ForearmT1`, `${s}ForearmT2`, `${s}ForearmT3`]
+    B.add(
+      arm,
+      F(`${s}UpperArm`),
+      (pl) => {
+        const y = pl[1]
+        const e = smoothstep((y - (UPPER_ARM - 0.035)) / 0.07)
+        const tF = clamp((y - UPPER_ARM) / FOREARM, 0, 1)
+        const k = clamp((tF - 0.12) / 0.8, 0, 1) * 3
+        const i = Math.min(2, Math.floor(k))
+        const f = k - i
+        return [
+          [`${s}UpperArm`, 1 - e],
+          [fore[i], e * (1 - f)],
+          [fore[i + 1], e * f],
+        ]
+      },
+      undefined,
+      am,
+    )
     for (const shape of ['grip', 'relaxed', 'flat'] as HandShape[]) {
-      for (const g of handGeometries(s, shape)) body.add(g, F(`${s}${HAND_BONE[shape]}`), rigid(`${s}${HAND_BONE[shape]}`))
+      for (const g of handGeometries(s, shape)) B.add(g, F(`${s}${HAND_BONE[shape]}`), rigid(`${s}${HAND_BONE[shape]}`))
     }
-    // legs
-    body.add(limbGeometry(THIGH_PROFILE, THIGH), F(`${s}Thigh`), rigid(`${s}Thigh`))
-    body.add(ellipsoid([0, THIGH - 0.012, 0.043], [0.03, 0.034, 0.018]), F(`${s}Thigh`), rigid(`${s}Thigh`))
-    body.add(ellipsoid([0, 0.004, -0.002], [0.051, 0.052, 0.05]), F(`${s}Shank`), rigid(`${s}Shank`))
-    body.add(limbGeometry(SHANK_PROFILE, SHANK), F(`${s}Shank`), rigid(`${s}Shank`))
-    body.add(ellipsoid([0, SHANK - 0.004, -0.004], [0.037, 0.03, 0.032]), F(`${s}Shank`), rigid(`${s}Shank`))
-    const shoeCol = (pl: V3): V3 => (pl[1] < -0.058 ? [0.2, 0.2, 0.21] : [0.38, 0.38, 0.4])
-    body.add(shoeGeometry(), F(`${s}Foot`), rigid(`${s}Foot`), shoeCol)
+    // leg: hip dome → ankle (thigh local)
+    const leg = limbGeometry(LEG_PROFILE, 56, 0.01, 0.075, 0.02)
+    const lm = sculpt(leg, patchesFor('leg', s))
+    B.add(
+      leg,
+      F(`${s}Thigh`),
+      (pl) => {
+        const e = smoothstep((pl[1] - (THIGH - 0.045)) / 0.09)
+        return [
+          [`${s}Thigh`, 1 - e],
+          [`${s}Shank`, e],
+        ]
+      },
+      undefined,
+      lm,
+    )
+    // ankle bones (malleoli) inside the shoe collar
+    B.add(ellipsoid([0, SHANK - 0.006, -0.004], [0.037, 0.028, 0.032]), F(`${s}Shank`), rigid(`${s}Shank`))
+    const shoeCol = (pl: V3): V3 => (pl[1] < -0.059 ? [0.16, 0.16, 0.17] : [0.33, 0.33, 0.35])
+    B.add(shoeGeometry(), F(`${s}Foot`), rigid(`${s}Foot`), shoeCol)
   }
 
-  // muscles
-  for (const b of BLOBS) {
-    const mi = MUSCLES.indexOf(b.m)
-    for (const s of SIDES) {
-      const sign = s === 'l' ? 1 : -1
-      const rot: V3 = b.rot ?? [0, 0, 0]
-      if (b.seg === 'torso') {
-        const c: V3 = [b.c[0] * sign, ROOT_Y + b.c[1], b.c[2]]
-        const rotM: V3 = [rot[0], rot[1] * sign, rot[2] * sign]
-        const st = sampleTorso(b.c[1])
-        const axisPt: V3 = [0, ROOT_Y + b.c[1], (st.front + st.back) / 2]
-        const out = normalize([c[0] - axisPt[0], c[1] - axisPt[1], c[2] - axisPt[2]])
-        const g = ellipsoid(c, b.r, rotM, { taper: b.taper })
-        const edge = edgeFn(rotM, out)
-        mus.add(g, null, (_pl, pw) => torsoSkin(pw), white, { muscle: mi, edge })
-      } else {
-        // limb local: X_local = −lateral on the left side, +lateral on the right
-        const lx = s === 'l' ? -1 : 1
-        const c: V3 = [b.c[0] * lx, b.c[1], b.c[2]]
-        const rotM: V3 = lx < 0 ? [rot[0], -rot[1], -rot[2]] : rot
-        const fromPt: V3 = b.from ? [b.from[0] * lx, b.from[1], b.from[2]] : [0, b.c[1], 0]
-        const out = normalize([c[0] - fromPt[0], c[1] - fromPt[1], c[2] - fromPt[2]])
-        const g = ellipsoid(c, b.r, rotM, { taper: b.taper })
-        const edge = edgeFn(rotM, out)
-        const bone: BoneName = `${s}${b.seg}` as BoneName
-        mus.add(g, F(bone), rigid(bone), white, { muscle: mi, edge })
-      }
-    }
-  }
-
-  cache = { body: body.build(false), muscles: mus.build(true) }
+  cache = B.build()
   return cache
-}
-
-/** Per-vertex "crown" factor of an ellipsoid blob: 1 at the outward crown, 0 at its rim. */
-function edgeFn(rotDeg: V3, outward: V3): (i: number) => number {
-  // the generator is a SphereGeometry(1, 24, 16): recompute unit directions in the same order
-  const unit = new THREE.SphereGeometry(1, 24, 16).attributes.position as THREE.BufferAttribute
-  const m = new THREE.Matrix4().makeRotationFromEuler(
-    new THREE.Euler((rotDeg[0] * Math.PI) / 180, (rotDeg[1] * Math.PI) / 180, (rotDeg[2] * Math.PI) / 180),
-  )
-  const v = new THREE.Vector3()
-  return (i: number) => {
-    v.set(unit.getX(i), unit.getY(i), unit.getZ(i)).applyMatrix4(m)
-    return clamp(v.x * outward[0] + v.y * outward[1] + v.z * outward[2], 0, 1)
-  }
 }
 
 export { MUSCLES }

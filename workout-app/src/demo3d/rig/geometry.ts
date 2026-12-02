@@ -11,7 +11,7 @@ import type { V3 } from './math'
  * seam. Winding is fixed automatically so normals point away from the ring
  * centres. Degenerate first/last rings act as pointed/rounded caps.
  */
-export function loftRings(rings: V3[][]): THREE.BufferGeometry {
+export function loftRings(rings: V3[][], caps = false): THREE.BufferGeometry {
   const nR = rings.length
   const n = rings[0].length
   const pos = new Float32Array(nR * n * 3)
@@ -58,8 +58,30 @@ export function loftRings(rings: V3[][]): THREE.BufferGeometry {
       }
     }
   }
+  let posOut: Float32Array = pos
+  if (caps) {
+    const c0 = ringCenter(rings[0])
+    const c1 = ringCenter(rings[nR - 1])
+    posOut = new Float32Array(pos.length + 6)
+    posOut.set(pos)
+    const a0 = nR * n
+    const a1 = a0 + 1
+    posOut.set(c0, a0 * 3)
+    posOut.set(c1, a1 * 3)
+    const last = (nR - 1) * n
+    for (let j = 0; j < n; j++) {
+      const j2 = (j + 1) % n
+      if (!flip) {
+        idx.push(a0, j, j2) // start cap faces backward
+        idx.push(a1, last + j2, last + j)
+      } else {
+        idx.push(a0, j2, j)
+        idx.push(a1, last + j, last + j2)
+      }
+    }
+  }
   const g = new THREE.BufferGeometry()
-  g.setAttribute('position', new THREE.BufferAttribute(pos, 3))
+  g.setAttribute('position', new THREE.BufferAttribute(posOut, 3))
   g.setIndex(idx)
   g.computeVertexNormals()
   return g

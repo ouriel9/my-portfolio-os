@@ -108,33 +108,49 @@ export function Stepper({
   )
 
   return (
-    <div role="group" aria-label={label} className={cn('flex items-center gap-2', className)}>
-      <button type="button" aria-label={`${t.decrease} ${label}`} disabled={!canDec} className={btn} {...dec}>
-        <MinusIcon weight="bold" />
-      </button>
-      <div
-        role="spinbutton"
-        tabIndex={disabled ? -1 : 0}
-        aria-label={label}
-        aria-valuenow={value}
-        aria-valuemin={Number.isFinite(min) ? min : undefined}
-        aria-valuemax={Number.isFinite(max) ? max : undefined}
-        aria-valuetext={typeof unit === 'string' ? `${text} ${unit}` : text}
-        aria-disabled={disabled || undefined}
-        onKeyDown={onKeyDown}
-        onClick={onValueClick}
-        className={cn(
-          'flex min-w-0 flex-1 items-center justify-center rounded-md outline-offset-[-2px] select-none',
-          size === 'lg' ? 'h-14 text-num font-bold' : 'h-11 text-title',
-          onValueClick && 'press cursor-pointer active:bg-press',
-          disabled && 'opacity-40',
-        )}
-      >
-        <Num value={text} unit={unit} condensed={size === 'lg'} />
+    // Container query: on a very narrow row (320 px at 200 % text) the value takes its own line.
+    <div role="group" aria-label={label} className={cn('@container', className)}>
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          aria-label={`${t.decrease} ${label}`}
+          disabled={!canDec}
+          className={cn(btn, '@max-[16rem]:flex-1')}
+          {...dec}
+        >
+          <MinusIcon weight="bold" />
+        </button>
+        <div
+          role="spinbutton"
+          tabIndex={disabled ? -1 : 0}
+          aria-label={label}
+          aria-valuenow={value}
+          aria-valuemin={Number.isFinite(min) ? min : undefined}
+          aria-valuemax={Number.isFinite(max) ? max : undefined}
+          aria-valuetext={typeof unit === 'string' ? `${text} ${unit}` : text}
+          aria-disabled={disabled || undefined}
+          onKeyDown={onKeyDown}
+          onClick={onValueClick}
+          className={cn(
+            'flex min-w-0 flex-1 items-center justify-center rounded-md outline-offset-[-2px] select-none',
+            '@max-[16rem]:order-first @max-[16rem]:basis-full',
+            size === 'lg' ? 'h-14 text-num font-bold' : 'h-11 text-title',
+            onValueClick && 'press cursor-pointer active:bg-press',
+            disabled && 'opacity-40',
+          )}
+        >
+          <Num value={text} unit={unit} condensed={size === 'lg'} />
+        </div>
+        <button
+          type="button"
+          aria-label={`${t.increase} ${label}`}
+          disabled={!canInc}
+          className={cn(btn, '@max-[16rem]:flex-1')}
+          {...inc}
+        >
+          <PlusIcon weight="bold" />
+        </button>
       </div>
-      <button type="button" aria-label={`${t.increase} ${label}`} disabled={!canInc} className={btn} {...inc}>
-        <PlusIcon weight="bold" />
-      </button>
     </div>
   )
 }

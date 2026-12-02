@@ -2,41 +2,70 @@
  * In-app history depth, so "back" never leaves the app (hash routing: the first
  * entry may belong to another site, or be a cold start from a notification).
  *
- *   goBack('/history')   // history.back() when we navigated here in-app, else replace to fallback
+ *   goBack('/history')   // history.back() when there is an in-app entry behind us, else replace to fallback
  *   canGoBack()
+ *   isPopNavigation()    // last location change came from back/forward (scroll restoration)
  *
- * AppShell calls trackNavigation() once.
+ * Every history entry is stamped with its depth (`history.state.__fd`) by wrapping
+ * pushState/replaceState (wouter calls them at navigation time). Plain fragment
+ * navigations (location.hash = …) are stamped on hashchange. AppShell calls
+ * trackNavigation() once.
  */
 import { navigate } from 'wouter/use-hash-location'
 
-let depth = 0
-let popping = false
+type Stamped = { __fd?: number } & Record<string, unknown>
+
 let tracking = false
-let lastPath = ''
-let lastLength = 0
 let lastWasPop = false
+let popPending = false
+let knownDepth = 0
+let lastLength = 0
 
-const currentPath = () => '/' + location.hash.replace(/^#?\/?/, '')
+const depthOf = (state: unknown): number | undefined => {
+  const d = (state as Stamped | null)?.__fd
+  return typeof d === 'number' ? d : undefined
+}
+const withDepth = (state: unknown, d: number): Stamped =>
+  state && typeof state === 'object' ? { ...(state as Stamped), __fd: d } : { __fd: d }
 
-/** Starts tracking in-app depth. Idempotent. Returns true if this call started it. */
+/** Starts tracking in-app depth. Idempotent. */
 export function trackNavigation(): boolean {
   if (tracking || typeof window === 'undefined') return false
   tracking = true
-  lastPath = currentPath()
+
+  const push = history.pushState.bind(history)
+  const replace = history.replaceState.bind(history)
+  history.pushState = (state: unknown, unused: string, url?: string | URL | null) => {
+    knownDepth = (depthOf(history.state) ?? knownDepth) + 1
+    push(withDepth(state, knownDepth), unused, url)
+    lastLength = history.length
+  }
+  history.replaceState = (state: unknown, unused: string, url?: string | URL | null) => {
+    replace(withDepth(state, depthOf(history.state) ?? knownDepth), unused, url)
+  }
+
+  // Stamp the entry we started on (keeps its depth across reloads).
+  knownDepth = depthOf(history.state) ?? 0
+  replace(withDepth(history.state, knownDepth), '')
   lastLength = history.length
-  addEventListener('popstate', () => {
-    popping = true
+
+  addEventListener('popstate', (e) => {
+    const d = depthOf(e.state)
+    if (d !== undefined) {
+      // Real back/forward to an entry we stamped.
+      popPending = true
+      knownDepth = d
+    } else {
+      // Fragment navigation (location.hash = …): a new entry if history grew.
+      knownDepth = history.length > lastLength ? knownDepth + 1 : knownDepth
+      replace(withDepth(history.state, knownDepth), '')
+      popPending = false
+    }
+    lastLength = history.length
   })
   addEventListener('hashchange', () => {
-    const p = currentPath()
-    if (p === lastPath) return
-    lastPath = p
-    // pop → one level up; push (history grew) → one level down; replace → unchanged.
-    if (popping) depth = Math.max(0, depth - 1)
-    else if (history.length > lastLength) depth += 1
-    lastLength = history.length
-    lastWasPop = popping
-    popping = false
+    lastWasPop = popPending
+    popPending = false
   })
   return true
 }
@@ -47,10 +76,10 @@ export function isPopNavigation(): boolean {
 }
 
 export function canGoBack(): boolean {
-  return depth > 0
+  return (depthOf(history.state) ?? knownDepth) > 0
 }
 
 export function goBack(fallback = '/') {
-  if (depth > 0) history.back()
+  if (canGoBack()) history.back()
   else navigate(fallback, { replace: true })
 }

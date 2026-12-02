@@ -1,6 +1,6 @@
 /**
- * Imperative three.js view of the mannequin: one skeleton, two skinned meshes
- * (base body + muscle overlays), shader-injected muscle tinting and rim light.
+ * Imperative three.js view of the mannequin: one skeleton, ONE skinned mesh
+ * (single draw call), shader-injected muscle tinting and a soft rim term.
  * Updated per frame with `setPose()`; never triggers React re-renders.
  */
 import * as THREE from 'three'
@@ -19,27 +19,17 @@ export interface MannequinOptions {
   accent?: THREE.ColorRepresentation
 }
 
-export const DEFAULT_BODY_COLOR = '#d6cdc2'
+export const DEFAULT_BODY_COLOR = '#d8cec3'
 export const DEFAULT_ACCENT = '#FF6A2B'
 
 const N = MUSCLES.length
-
-const RIM_CHUNK = /* glsl */ `
-#include <emissivemap_fragment>
-{
-  float ndv = clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);
-  totalEmissiveRadiance += uRimColor * pow(1.0 - ndv, 3.0) * uRim;
-}
-`
 
 export class MannequinView {
   readonly object3d = new THREE.Group()
   private bones: THREE.Bone[]
   private skeleton: THREE.Skeleton
-  private body: THREE.SkinnedMesh
-  private muscles: THREE.SkinnedMesh
-  private bodyMat: THREE.MeshStandardMaterial
-  private muscleMat: THREE.MeshStandardMaterial
+  private mesh: THREE.SkinnedMesh
+  private material: THREE.MeshStandardMaterial
   private prim = new Float32Array(N)
   private sec = new Float32Array(N)
   private primTarget = new Float32Array(N)
@@ -49,10 +39,10 @@ export class MannequinView {
     uSec: { value: this.sec },
     uAccent: { value: new THREE.Color(DEFAULT_ACCENT) },
     uBody: { value: new THREE.Color(DEFAULT_BODY_COLOR) },
-    uRestShade: { value: new THREE.Color(0.9, 0.875, 0.85) },
+    uRestShade: { value: new THREE.Color(0.93, 0.905, 0.88) },
     uEffort: { value: 0 },
     uRimColor: { value: new THREE.Color('#fff4ea') },
-    uRim: { value: 0.14 },
+    uRim: { value: 0.12 },
   }
   private tmp = new Array<number>(16)
 
@@ -68,68 +58,70 @@ export class MannequinView {
     })
     this.skeleton = new THREE.Skeleton(this.bones, restBoneInverses())
 
-    this.bodyMat = new THREE.MeshStandardMaterial({ color: DEFAULT_BODY_COLOR, roughness: 0.74, metalness: 0, vertexColors: true })
-    this.bodyMat.onBeforeCompile = (shader) => {
-      shader.uniforms.uRimColor = this.uniforms.uRimColor
-      shader.uniforms.uRim = this.uniforms.uRim
-      shader.fragmentShader = shader.fragmentShader
-        .replace('void main() {', 'uniform vec3 uRimColor;\nuniform float uRim;\nvoid main() {')
-        .replace('#include <emissivemap_fragment>', RIM_CHUNK)
-    }
-    this.bodyMat.customProgramCacheKey = () => 'forma-body'
-
-    this.muscleMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.66, metalness: 0 })
-    this.muscleMat.onBeforeCompile = (shader) => {
+    const mat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.72, metalness: 0, vertexColors: true })
+    mat.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, this.uniforms)
       shader.vertexShader = shader.vertexShader
-        .replace('void main() {', 'attribute float aMuscle;\nattribute float aEdge;\nvarying float vMuscle;\nvarying float vEdge;\nvoid main() {')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMuscle = aMuscle;\nvEdge = aEdge;')
+        .replace(
+          'void main() {',
+          `attribute vec4 aMusIdx;
+attribute vec4 aMusW;
+uniform float uPrim[${N}];
+uniform float uSec[${N}];
+varying float vPrim;
+varying float vSec;
+varying float vMus;
+void main() {
+  ivec4 mi = ivec4(aMusIdx + 0.5);
+  vPrim = aMusW.x * uPrim[mi.x] + aMusW.y * uPrim[mi.y] + aMusW.z * uPrim[mi.z] + aMusW.w * uPrim[mi.w];
+  vSec = aMusW.x * uSec[mi.x] + aMusW.y * uSec[mi.y] + aMusW.z * uSec[mi.z] + aMusW.w * uSec[mi.w];
+  vMus = clamp(aMusW.x + aMusW.y + aMusW.z + aMusW.w, 0.0, 1.0);`,
+        )
       shader.fragmentShader = shader.fragmentShader
         .replace(
           'void main() {',
-          `uniform float uPrim[${N}];
-uniform float uSec[${N}];
-uniform vec3 uAccent;
+          `uniform vec3 uAccent;
 uniform vec3 uBody;
 uniform vec3 uRestShade;
 uniform float uEffort;
 uniform vec3 uRimColor;
 uniform float uRim;
-varying float vMuscle;
-varying float vEdge;
+varying float vPrim;
+varying float vSec;
+varying float vMus;
 void main() {`,
         )
         .replace(
           '#include <color_fragment>',
           `#include <color_fragment>
-  int mi = int(vMuscle + 0.5);
-  float pr = uPrim[mi];
-  float se = uSec[mi];
-  float crown = smoothstep(0.0, 0.55, vEdge);
-  vec3 restCol = mix(uBody, uBody * uRestShade, 0.35 + 0.65 * crown);
-  vec3 secCol = mix(uBody, uAccent, 0.42);
-  vec3 col = mix(restCol, secCol, se * (0.25 + 0.75 * crown));
-  col = mix(col, uAccent * 0.92, pr * (0.3 + 0.7 * crown));
+  float pr = clamp(vPrim, 0.0, 1.0);
+  float se = clamp(vSec, 0.0, 1.0);
+  vec3 base = diffuseColor.rgb * uBody;
+  vec3 col = mix(base, base * uRestShade, vMus);
+  col = mix(col, mix(uBody, uAccent, 0.38), se * 0.9);
+  col = mix(col, uAccent, pr * 0.92);
   diffuseColor.rgb = col;
-  float glow = (pr * (0.05 + 0.22 * uEffort) + se * (0.015 + 0.06 * uEffort)) * crown;`,
+  float glow = pr * (0.03 + 0.2 * uEffort) + se * (0.006 + 0.04 * uEffort);`,
         )
         .replace(
           '#include <emissivemap_fragment>',
-          `${RIM_CHUNK}
-  totalEmissiveRadiance += uAccent * glow;`,
+          `#include <emissivemap_fragment>
+  {
+    float ndv = clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);
+    totalEmissiveRadiance += uRimColor * pow(1.0 - ndv, 3.0) * uRim;
+    totalEmissiveRadiance += uAccent * glow;
+  }`,
         )
     }
-    this.muscleMat.customProgramCacheKey = () => `forma-muscle-${N}`
+    mat.customProgramCacheKey = () => `forma-mannequin-${N}`
+    this.material = mat
 
-    this.body = new THREE.SkinnedMesh(geo.body, this.bodyMat)
-    this.muscles = new THREE.SkinnedMesh(geo.muscles, this.muscleMat)
-    for (const m of [this.body, this.muscles]) {
-      m.frustumCulled = false
-      m.castShadow = true
-      m.receiveShadow = true
-      this.object3d.add(m)
-      m.bind(this.skeleton, new THREE.Matrix4())
-    }
+    this.mesh = new THREE.SkinnedMesh(geo, mat)
+    this.mesh.frustumCulled = false
+    this.mesh.castShadow = true
+    this.mesh.receiveShadow = true
+    this.object3d.add(this.mesh)
+    this.mesh.bind(this.skeleton, new THREE.Matrix4())
     this.setColors(opts.bodyColor ?? DEFAULT_BODY_COLOR, opts.accent ?? DEFAULT_ACCENT)
   }
 
@@ -143,16 +135,14 @@ void main() {`,
         b.matrix.fromArray(frameToMatrixArray(f, this.tmp) as number[])
       } else {
         // collapsed (inactive hand shape)
-        b.matrix.makeScale(1e-4, 1e-4, 1e-4)
-        const w = p.frames[(b.name.startsWith('l') ? 'lHand' : 'rHand') as 'lHand'].o
-        b.matrix.setPosition(w[0], w[1], w[2])
+        const w = p.frames[b.name.startsWith('l') ? 'lHand' : 'rHand'].o
+        b.matrix.makeScale(1e-4, 1e-4, 1e-4).setPosition(w[0], w[1], w[2])
       }
       b.matrixWorldNeedsUpdate = true
     }
   }
 
   setColors(body: THREE.ColorRepresentation, accent: THREE.ColorRepresentation) {
-    this.bodyMat.color.set(body)
     this.uniforms.uBody.value.set(body)
     this.uniforms.uAccent.value.set(accent)
   }
@@ -196,8 +186,7 @@ void main() {`,
   }
 
   dispose() {
-    this.bodyMat.dispose()
-    this.muscleMat.dispose()
+    this.material.dispose()
     this.skeleton.dispose()
     // geometry is cached and shared between instances — not disposed here
   }

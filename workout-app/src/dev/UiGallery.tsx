@@ -68,7 +68,7 @@ const copy = {
     type: 'טיפוגרפיה',
     screenTitle: 'אימון B',
     sectionTitle: 'השבוע',
-    body: 'הסט הקודם: 80 ק״ג × 8. המשקל עולה כשכל הסטים מגיעים לקצה טווח החזרות.',
+    body: 'המשקל עולה כשכל הסטים מגיעים לקצה טווח החזרות. הסט הקודם:',
     label: 'שמירת סט',
     caption: 'לפני 3 ימים · 52 דק׳',
     colour: 'צבעים',
@@ -121,7 +121,7 @@ const copy = {
     setTypeDesc: 'סט 3 · לחיצת חזה במוט',
     openEdit: 'עריכת סט',
     editSet: 'עריכת סט 2',
-    editSetDesc: 'לחיצת חזה במוט · בפעם הקודמת 80 × 8',
+    editSetDesc: 'לחיצת חזה במוט · בפעם הקודמת',
     openKeyboard: 'הערה לתרגיל',
     note: 'הערה',
     notePlaceholder: 'מושב 4, פין 7, ידיות רחבות',
@@ -156,7 +156,7 @@ const copy = {
     type: 'Typography',
     screenTitle: 'Workout B',
     sectionTitle: 'This week',
-    body: 'Last set: 80 kg × 8. The weight goes up once every set reaches the top of the rep range.',
+    body: 'The weight goes up once every set reaches the top of the rep range. Last set:',
     label: 'Save set',
     caption: '3 days ago · 52 min',
     colour: 'Colour',
@@ -209,7 +209,7 @@ const copy = {
     setTypeDesc: 'Set 3 · Barbell bench press',
     openEdit: 'Edit set',
     editSet: 'Edit set 2',
-    editSetDesc: 'Barbell bench press · last time 80 × 8',
+    editSetDesc: 'Barbell bench press · last time',
     openKeyboard: 'Exercise note',
     note: 'Note',
     notePlaceholder: 'Seat 4, pin 7, wide handles',
@@ -303,10 +303,12 @@ function TypeSection({ g }: { g: G }) {
           <p className="text-screen-title font-condensed">{g.screenTitle}</p>
         </div>
         <p className="text-title">{g.sectionTitle}</p>
-        <p className="text-body text-ink">{g.body}</p>
+        <p className="text-body text-ink">
+          {g.body} <Num value="80 × 8" />
+        </p>
         <p className="text-label">{g.label}</p>
         <p className="text-caption text-ink-2">{g.caption}</p>
-        <div className="flex items-end gap-6 border-t border-line pt-4">
+        <div className="flex flex-wrap items-end gap-x-6 gap-y-2 border-t border-line pt-4">
           <Num value={82.5} unit="kg" size="num" condensed className="font-bold" />
           <Num value={102.5} size="num-lg" condensed className="font-extrabold" />
         </div>
@@ -341,7 +343,7 @@ const SWATCHES: Array<[string, string]> = [
 function ColourSection({ g }: { g: G }) {
   return (
     <Section title={g.colour}>
-      <ul className="grid grid-cols-2 gap-x-4 gap-y-2" dir="ltr">
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-x-4 gap-y-2" dir="ltr">
         {SWATCHES.map(([name, cls]) => (
           <li key={name} className="flex items-center gap-2">
             <span className={`size-6 shrink-0 rounded-sm border border-line ${cls}`} />
@@ -436,7 +438,7 @@ function ControlsSection({ g, c }: { g: G; c: C }) {
             { value: 'volume', label: c.sets },
           ]}
         />
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <SegmentedControl
             label={g.units}
             value={units}
@@ -460,7 +462,7 @@ function ControlsSection({ g, c }: { g: G; c: C }) {
             ]}
           />
         </div>
-        <div className="flex items-center gap-6 py-2">
+        <div className="flex flex-wrap items-center gap-6 py-2">
           <Switch checked={on} onCheckedChange={setOn} label="on" />
           <Switch checked={off} onCheckedChange={setOff} label="off" />
           <Switch checked disabled onCheckedChange={() => undefined} label="disabled" />
@@ -566,7 +568,7 @@ function MarksSection({ g }: { g: G }) {
           <DayTag index={1} label="B" variant="dot" />
           <DayTag index={2} label="C" variant="dot" />
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {kinds.map(([k, n], i) => (
             <SetKindBadge key={i} kind={k} number={n} done={i === 1} />
           ))}
@@ -612,7 +614,7 @@ function NumbersSection({ g, c }: { g: G; c: C }) {
         <ListRow icon={<ClockCounterClockwiseIcon />} label={g.sessionLength} detail={<Duration seconds={3125} format="minutes" />} />
         <ListRow label={g.delta} detail={<Weight kg={2.5} sign />} />
       </ListGroup>
-      <div className="mt-4 grid grid-cols-[2rem_1fr_1fr] items-center gap-x-3 gap-y-1 px-4 text-body" dir="ltr">
+      <div className="mt-4 grid grid-cols-[auto_minmax(0,6rem)_minmax(0,3rem)] items-center justify-items-end gap-x-4 gap-y-1 px-4 text-body" dir="ltr">
         {[
           [1, 111, 8],
           [2, 88.5, 10],
@@ -724,7 +726,11 @@ function OverlaysSection({ g, c }: { g: G; c: C }) {
         open={editOpen}
         onOpenChange={setEditOpen}
         title={g.editSet}
-        description={g.editSetDesc}
+        description={
+          <>
+            {g.editSetDesc} <Num value="80 × 8" />
+          </>
+        }
         footer={<SheetClose render={<Button size="lg" block icon={<CheckIcon weight="bold" />} />}>{g.saveSet}</SheetClose>}
       >
         <div className="flex flex-col gap-4 pt-1">

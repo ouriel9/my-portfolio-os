@@ -163,6 +163,7 @@ function useScrollRestoration(location: string) {
     if (current.current === location) return
     current.current = location
     const target = isPopNavigation() ? (positions.get(location) ?? 0) : 0
+    ;(window as any).__dbg = [...((window as any).__dbg ?? []), [location, isPopNavigation(), target, document.documentElement.scrollHeight]]
     window.scrollTo(0, target)
     if (target > 0) {
       // Lazy routes render a frame later; retry briefly until the page is tall enough.

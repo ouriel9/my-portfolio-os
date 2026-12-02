@@ -73,7 +73,7 @@ export function Num({
         <span
           className={cn(
             'ms-[0.25em] align-baseline font-medium text-ink-2 [font-stretch:100%] [font-variation-settings:normal]',
-            size === 'inherit' ? 'text-[0.8125em]' : 'text-[max(0.8125rem,0.4em)]',
+            size === 'inherit' ? 'text-[max(0.8125em,0.8125rem)]' : 'text-[max(0.8125rem,0.4em)]',
             unitClassName,
           )}
         >
