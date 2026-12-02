@@ -37,7 +37,7 @@ import { Skeleton, SkeletonGroup, SkeletonRow } from '@/ui/Skeleton'
 import { Weight } from '@/ui/Weight'
 import { useUnitLabel, useUnits } from '@/ui/units'
 import { EnergySheet, EnergyValue, useSessionEnergy } from './components/Energy'
-import { LoadText } from './components/LoadText'
+import { LoadText, VolumeText } from './components/LoadText'
 import { setProgramTargets } from './data'
 import { useWorkoutIndex } from './hooks'
 import { bestSet, compareBest, liveTotals, sessionPRs, type Delta } from './logic'
@@ -144,7 +144,7 @@ function Summary({ session, sets }: { session: Session; sets: WorkoutSet[] }) {
       <ListGroup insetDividers={false}>
         <ListRow label={t.duration} trailing={<Duration seconds={duration} format="minutes" className="text-body text-ink" />} />
         <ListRow label={t.sets} trailing={<Num value={totals.done} className="text-body text-ink" />} />
-        <ListRow label={t.volume} trailing={<Weight kg={Math.round(totals.volumeKg)} className="text-body text-ink" />} />
+        <ListRow label={t.volume} trailing={<VolumeText kg={totals.volumeKg} className="text-body text-ink" />} />
         {energy && (
           <ListRow
             label={t.calories}

@@ -6,7 +6,7 @@
  * duration sets show a clock.
  */
 import type { LogType } from '@/core/types'
-import { formatWeight } from '@/core/units'
+import { formatWeight, toDisplay } from '@/core/units'
 import { useLocale, useStrings } from '@/i18n'
 import { cn } from '@/ui/cn'
 import { Duration } from '@/ui/Duration'
@@ -43,4 +43,15 @@ export function LoadText({
       <Num value={reps ?? 0} />
     </bdi>
   )
+}
+
+/**
+ * A large weight total (session volume) in the user's units, rounded and with
+ * thousands grouping ("9,945 kg"). <Weight> formats to a string, which <Num>
+ * doesn't group, so totals go through here.
+ */
+export function VolumeText({ kg, className }: { kg: number; className?: string }) {
+  const units = useUnits()
+  const unit = useUnitLabel()
+  return <Num value={Math.round(toDisplay(kg, units))} unit={unit} className={className} />
 }

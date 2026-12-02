@@ -41,7 +41,7 @@ const timing = rep({
 })
 
 // ── torso: facing the floor, head toward −Z (so the figure's right / working side is +X), a few degrees head-up
-const SLOPE = 10
+const SLOPE = 11
 const UPV: V3 = [0, Math.sin(SLOPE * DEG), -Math.cos(SLOPE * DEG)]
 const FWD: V3 = [0, -Math.cos(SLOPE * DEG), -Math.sin(SLOPE * DEG)]
 
@@ -49,7 +49,7 @@ const SCAP_L = { elevation: 0.05, protraction: 0.2 }
 const scapR = (p: number) => ({ elevation: mix(0.05, -0.2, p), protraction: mix(0.6, -0.85, p) })
 
 // ── support arm: straight with a soft elbow, palm flat on the pad ahead of the shoulder
-const SUPPORT_ELBOW = 8
+const SUPPORT_ELBOW = 10
 const REACH = Math.sqrt(UPPER_ARM ** 2 + FOREARM ** 2 + 2 * UPPER_ARM * FOREARM * Math.cos(SUPPORT_ELBOW * DEG))
 const WRIST_Y = PAD + 0.019
 function supportArm(wrist: V3, forearmFromVertical: number): ArmSpec {
@@ -63,13 +63,13 @@ function supportArm(wrist: V3, forearmFromVertical: number): ArmSpec {
   }
 }
 
-const HIP_Y = 0.89
+const HIP_Y = 0.895
 const KNEE_Y = PAD + 0.048
 /** Knee joint behind the hip (toward +Z) for a kneeling thigh reaching the pad. */
 const KNEE_BACK = Math.sqrt(THIGH * THIGH - (HIP_Y - KNEE_Y) ** 2)
 /** Shin along the pad toward the end of the bench (lower shin and foot hang off the end). */
 const SHIN_DIR: V3 = [0, -0.03, 1]
-const FINGERTIPS_Z = -0.835 // the flat hand ends 1.7 cm before the head end of the pad
+const FINGERTIPS_Z = -0.843 // the flat hand ends ~1 cm before the head end of the pad
 
 function layout(kneeZ: number) {
   const knee: V3 = [-0.005, KNEE_Y, kneeZ]
@@ -84,7 +84,7 @@ function layout(kneeZ: number) {
     legs: {
       l: { ankle, pole: [0, -0.6, -1], ankleFlex: -32 },
       // standing leg: foot beside the bench, out to the side and back, toes toward the head end
-      r: { plant: [pelvis[0] + HIP_HALF_WIDTH + 0.12, 0, hipZ + 0.24], toe: [0.65, 0, -1], pole: [0.65, 0.05, -1] },
+      r: { plant: [pelvis[0] + HIP_HALF_WIDTH + 0.1, 0, hipZ + 0.25], toe: [0.65, 0, -1], pole: [0.65, 0.05, -1] },
     },
   }
   // iterate: shoulder → wrist on the pad → shoulder (scapulohumeral rhythm moves it a little)
@@ -112,7 +112,7 @@ const HANG = 90 - SLOPE + 2 // shoulder flexion that hangs the arm straight down
 function rowArm(p: number): ArmSpec {
   // the elbow bends at the same rate the upper arm swings back → the forearm stays ~vertical
   return {
-    fk: { flex: mix(HANG, -24, p), abduct: mix(8, 14, p), rotate: mix(0, 6, p), elbow: mix(4, 110, p) },
+    fk: { flex: mix(HANG, -24, p), abduct: mix(8, 15, p), rotate: mix(0, 6, p), elbow: mix(4, 111, p) },
     pronation: mix(0, 6, p),
     wristFlex: 0,
     hand: 'grip',
@@ -129,7 +129,8 @@ export const oneArmDumbbellRow = defineClip({
   props: { bench, db },
   contacts: [
     { landmark: 'lPalm', prop: 'bench', anchor: 'backPad', mode: 'surface' },
-    { landmark: 'lKneeFront', prop: 'bench', anchor: 'seatPad', mode: 'surface', tolerance: 0.03 },
+    // the pad carries the tibial tuberosity just under the kneecap; the kneecap landmark sits ~3.3 cm above it by anatomy
+    { landmark: 'lKneeFront', prop: 'bench', anchor: 'seatPad', mode: 'surface', tolerance: 0.04 },
     { landmark: 'rGrip', prop: 'db', anchor: 'grip' },
   ],
   frame(t) {

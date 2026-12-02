@@ -3,5 +3,7 @@ import type { AnyClip } from './types'
 import { seatedDumbbellCurl } from './seated-dumbbell-curl'
 import { seatedHammerCurl } from './seated-hammer-curl'
 import { barbellCurl } from './barbell-curl'
+import { dumbbellLateralRaise } from './dumbbell-lateral-raise'
+import { oneArmDumbbellRow } from './one-arm-dumbbell-row'
 
-export const BATCH_6: AnyClip[] = [seatedDumbbellCurl, seatedHammerCurl, barbellCurl]
+export const BATCH_6: AnyClip[] = [seatedDumbbellCurl, seatedHammerCurl, barbellCurl, dumbbellLateralRaise, oneArmDumbbellRow]

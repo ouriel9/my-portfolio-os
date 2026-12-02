@@ -6,7 +6,7 @@ import { Children, type ReactNode } from 'react'
 import { cn } from '@/ui/cn'
 
 export function MetaLine({ children, className }: { children: ReactNode; className?: string }) {
-  const items = Children.toArray(children).filter((c) => c != null && c !== false && c !== '')
+  const items = Children.toArray(children).filter((c) => c !== '')
   return (
     <span className={cn('flex flex-wrap items-center gap-x-1.5 gap-y-0.5', className)}>
       {items.map((item, i) => (
