@@ -20,7 +20,7 @@ export const chartStrings = defineStrings({
     value: 'ערך',
     pr: 'שיא',
     prLong: 'שיא אישי',
-    lowConfidence: 'הערכה מסט של 11–12 חזרות',
+    lowConfidence: 'הערכה מסט של \u206611–12\u2069 חזרות',
     onePoint: 'עוד אימון אחד ויופיע כאן קו.',
     twoPoints: 'שני אימונים עד עכשיו. המגמה תתבהר אחרי עוד כמה.',
     axisFrom: (v: string) => `הציר מתחיל ב־${v}, לא ב־0.`,

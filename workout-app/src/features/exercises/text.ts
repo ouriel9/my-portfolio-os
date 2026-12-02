@@ -59,3 +59,59 @@ export function sourceLabel(url: string): string {
     return url
   }
 }
+
+/* ───────────────────────── bidi ───────────────────────── */
+
+/** Number runs that must stay LTR in Hebrew text: 45°, 15–20°, 1.5×, 60%, 10–20 (with a unit glyph). */
+const NUMBER_RUN = /\d+(?:[.,]\d+)?(?:\s?[–-]\s?\d+(?:[.,]\d+)?)?\s?[°×%]/g
+
+export function splitNumberRuns(text: string): Array<{ text: string; num: boolean }> {
+  const out: Array<{ text: string; num: boolean }> = []
+  let last = 0
+  for (const m of text.matchAll(NUMBER_RUN)) {
+    const at = m.index ?? 0
+    if (at > last) out.push({ text: text.slice(last, at), num: false })
+    out.push({ text: m[0], num: true })
+    last = at + m[0].length
+  }
+  if (last < text.length || !out.length) out.push({ text: text.slice(last), num: false })
+  return out
+}
+
+/* ───────────────────────── notes ───────────────────────── */
+
+export interface NoteParagraph {
+  /** Short lead ("Angle recommendation:"), sentence-cased; null when the paragraph has none. */
+  lead: string | null
+  body: string
+}
+
+/** Sentence boundaries: ". " followed by a capital, a Hebrew letter, a digit-free quote or bracket. */
+const SENTENCE_END = /(?<=[.!?])\s+(?=[A-Zא-ת'"‘“(])/
+
+/** "ANGLE RECOMMENDATION:" / "Grip width:" / "המלצת זווית:" at the start of a sentence. */
+function leadOf(sentence: string): { lead: string; rest: string } | null {
+  const i = sentence.indexOf(':')
+  if (i < 2 || i > 48) return null
+  const lead = sentence.slice(0, i).trim()
+  if (/\d/.test(lead)) return null
+  const caps = /^[A-Z][A-Z\s()'’-]+$/.test(lead)
+  if (!caps && lead.split(/\s+/).length > 5) return null
+  const pretty = caps ? lead[0] + lead.slice(1).toLowerCase() : lead
+  return { lead: `${pretty}:`, rest: sentence.slice(i + 1).trim() }
+}
+
+/**
+ * Split long coaching notes into paragraphs. A sentence that opens with a short
+ * "Lead:" starts a new paragraph; other sentences join the current one.
+ */
+export function noteParagraphs(text: string): NoteParagraph[] {
+  const sentences = text.split(SENTENCE_END).map((s) => s.trim()).filter(Boolean)
+  const out: NoteParagraph[] = []
+  for (const s of sentences) {
+    const l = leadOf(s)
+    if (l || !out.length) out.push({ lead: l?.lead ?? null, body: l ? l.rest : s })
+    else out[out.length - 1].body += ` ${s}`
+  }
+  return out
+}

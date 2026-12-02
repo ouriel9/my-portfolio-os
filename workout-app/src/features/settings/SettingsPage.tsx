@@ -1,4 +1,134 @@
-/** Placeholder — implemented by the feature module owner. */
+/**
+ * /settings — preferences in grouped rows (no cards). Every picker is a Sheet;
+ * changes apply at once (language flips the document direction immediately).
+ * The rest-timer group is the timer module's own TimerSettingsSection.
+ */
+import { useState } from 'react'
+import { resolveTheme, setSettings, useSettings } from '@/app/settings'
+import { useActiveProgram } from '@/app/hooks'
+import { routes } from '@/app/routes'
+import type { Locale, ThemePref, Units } from '@/core/types'
+import { BarAndPlatesGroup } from '@/features/tools/components/PlateSettings'
+import { defaultSetupKg } from '@/features/tools/plates'
+import { plateSettingsStrings } from '@/features/tools/strings'
+import { TimerSettingsSection } from '@/features/timer/TimerSettingsSection'
+import { useStrings } from '@/i18n'
+import {
+  CalculatorIcon,
+  CalendarBlankIcon,
+  ChartBarIcon,
+  MoonIcon,
+  NoteIcon,
+  ScalesIcon,
+  SunIcon,
+  TranslateIcon,
+} from '@/ui/icons'
+import { ListGroup, ListRow } from '@/ui/List'
+import { PageHeader } from '@/ui/PageHeader'
+import { AboutSection } from './components/AboutSection'
+import { ChoiceSheet } from './components/ChoiceSheet'
+import { DataSection } from './components/DataSection'
+import { LANGUAGE_NAMES, settingsStrings } from './strings'
+
+type Picker = 'language' | 'units' | 'theme' | 'week' | null
+
 export default function SettingsPage() {
-  return <div className="p-6">SettingsPage</div>
+  const t = useStrings(settingsStrings)
+  const ps = useStrings(plateSettingsStrings)
+  const s = useSettings()
+  const program = useActiveProgram()
+  const [picker, setPicker] = useState<Picker>(null)
+  const close = (open: boolean) => !open && setPicker(null)
+  const dark = resolveTheme(s.theme) === 'dark'
+
+  return (
+    <>
+      <PageHeader title={t.title} back="/" />
+      <div className="flex flex-col gap-6">
+        <ListGroup title={t.general}>
+          <ListRow icon={<TranslateIcon />} label={t.language} detail={LANGUAGE_NAMES[s.locale]} chevron onClick={() => setPicker('language')} />
+          <ListRow icon={<ScalesIcon />} label={t.units} detail={t.unitShort[s.units]} chevron onClick={() => setPicker('units')} />
+          <ListRow
+            icon={dark ? <MoonIcon /> : <SunIcon />}
+            label={t.theme}
+            detail={t.themeNames[s.theme]}
+            chevron
+            onClick={() => setPicker('theme')}
+          />
+          <ListRow
+            icon={<CalendarBlankIcon />}
+            label={t.weekStart}
+            detail={s.weekStartsOn === 0 ? t.weekDays.sun : t.weekDays.mon}
+            chevron
+            onClick={() => setPicker('week')}
+          />
+        </ListGroup>
+
+        <ListGroup title={t.logging}>
+          <ListRow
+            icon={<ChartBarIcon />}
+            label={t.rpe}
+            description={t.rpeHelp}
+            switch={{ checked: s.showRpe, onCheckedChange: (v) => void setSettings({ showRpe: v }) }}
+          />
+        </ListGroup>
+
+        <TimerSettingsSection />
+
+        <BarAndPlatesGroup title={ps.title} />
+
+        <ListGroup title={t.training}>
+          <ListRow icon={<NoteIcon />} label={t.programs} detail={program?.name ?? (program === null ? t.noProgram : undefined)} href={routes.programs} />
+          <ListRow icon={<CalculatorIcon />} label={t.tools} detail={t.toolsHelp} href={routes.tools()} />
+        </ListGroup>
+
+        <DataSection />
+
+        <AboutSection />
+      </div>
+
+      <ChoiceSheet<Locale>
+        open={picker === 'language'}
+        onOpenChange={close}
+        title={t.language}
+        value={s.locale}
+        options={[
+          { value: 'he', label: <span lang="he">{LANGUAGE_NAMES.he}</span> },
+          { value: 'en', label: <span lang="en">{LANGUAGE_NAMES.en}</span> },
+        ]}
+        onChoose={(locale) => void setSettings({ locale })}
+      />
+      <ChoiceSheet<Units>
+        open={picker === 'units'}
+        onOpenChange={close}
+        title={t.units}
+        description={t.unitsHelp}
+        value={s.units}
+        options={[
+          { value: 'kg', label: t.unitNames.kg },
+          { value: 'lb', label: t.unitNames.lb },
+        ]}
+        onChoose={(units) => void setSettings({ units, ...defaultSetupKg(units) })}
+      />
+      <ChoiceSheet<ThemePref>
+        open={picker === 'theme'}
+        onOpenChange={close}
+        title={t.theme}
+        value={s.theme}
+        options={(['system', 'dark', 'light'] as const).map((v) => ({ value: v, label: t.themeNames[v] }))}
+        onChoose={(theme) => void setSettings({ theme })}
+      />
+      <ChoiceSheet<'0' | '1'>
+        open={picker === 'week'}
+        onOpenChange={close}
+        title={t.weekStart}
+        value={String(s.weekStartsOn) as '0' | '1'}
+        options={[
+          { value: '0', label: t.weekDays.sun },
+          { value: '1', label: t.weekDays.mon },
+        ]}
+        onChoose={(v) => void setSettings({ weekStartsOn: v === '1' ? 1 : 0 })}
+      />
+    </>
+  )
 }

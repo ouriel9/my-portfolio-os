@@ -3,7 +3,7 @@
  * The timer module owns the implementation details (native notification sync,
  * sound/vibration, keep-awake). Remaining time is derived from `endsAt`.
  *
- *   startRest(120, { label: 'לחיצת חזה', next: 'סט 3 · ⁦80 ק״ג × 8⁩' })   // after a set is ticked
+ *   startRest(120, { label: 'לחיצת חזה', next: 'הבא: סט 3 · 80 ק״ג × 8' })   // after a set is ticked
  *   adjustRest(+15) · skipRest() · pauseRest() · resumeRest()
  *   const clock = useRestClock()        // { active, paused, remainingSec, fraction, … } ticking once per second
  *   useKeepAwake(sessionInProgress)     // on the workout screen (honours settings.keepScreenOn)
@@ -50,10 +50,11 @@ export function isRestActive(): boolean {
 }
 
 /**
- * Wraps a left-to-right run (numbers, "80 kg × 8") in Unicode isolates so it keeps its order
- * inside Hebrew text, also in plain strings such as `RestMeta.next` and notifications.
+ * Bidi helpers for plain strings such as `RestMeta.next`: `ltrRun("80 ק״ג × 8")` keeps one run in
+ * order inside Hebrew text; `bidiSafe(sentence)` does it for every number run. The timer applies
+ * `bidiSafe` to `meta.next` itself, so passing the plain localized sentence is fine.
  */
-export const ltrRun = (s: string) => `⁦${s}⁩`
+export { bidiSafe, ltrRun } from './bidi'
 
 /**
  * The first rest is the moment the notification permission makes sense (docs: request in context,

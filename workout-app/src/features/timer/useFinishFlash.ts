@@ -1,24 +1,24 @@
 /**
- * After a FRESH finish (finishedAt < 3 s old: never on resume/reload), keep the "rest over"
- * state on screen for a moment so the 240 ms chalk-white flash and the label can be seen.
+ * After a FRESH finish (the hold is shorter than the 3 s freshness window, so a finish adopted
+ * on resume/reload never shows), keep the "rest over" state on screen for a moment so the
+ * 240 ms chalk-white flash and the label can be seen.
+ * Computed during render (no one-frame gap in which the rest looks "gone"), cleared by a timer.
  * Returns the finishedAt being shown, or null.
  */
 import { useEffect, useState } from 'react'
-import { isFreshFinish } from './nativeSync'
 
 export const FINISHED_HOLD_MS = 2600
 
 export function useFinishFlash(finishedAt: number | null): number | null {
-  const [shown, setShown] = useState<number | null>(null)
+  const [expired, setExpired] = useState<number | null>(null)
+  const age = finishedAt == null ? Infinity : Date.now() - finishedAt
+  const shown = finishedAt != null && expired !== finishedAt && age >= -1000 && age < FINISHED_HOLD_MS ? finishedAt : null
+
   useEffect(() => {
-    if (finishedAt == null || !isFreshFinish(finishedAt, Date.now())) {
-      setShown(null)
-      return
-    }
-    setShown(finishedAt)
-    const left = Math.max(0, FINISHED_HOLD_MS - (Date.now() - finishedAt))
-    const t = setTimeout(() => setShown(null), left)
+    if (shown == null) return
+    const t = setTimeout(() => setExpired(shown), Math.max(0, FINISHED_HOLD_MS - (Date.now() - shown)))
     return () => clearTimeout(t)
-  }, [finishedAt])
+  }, [shown])
+
   return shown
 }

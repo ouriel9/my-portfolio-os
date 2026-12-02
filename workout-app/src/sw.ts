@@ -9,3 +9,22 @@ cleanupOutdatedCaches()
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') void self.skipWaiting()
 })
+
+// Tapping the web "Rest over" notification (tag 'forma-rest') returns to the workout.
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const target = new URL('./#/workout', self.registration.scope).href
+  event.waitUntil(
+    (async () => {
+      const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+      for (const w of wins) {
+        if ('focus' in w) {
+          await w.focus()
+          if ('navigate' in w && !w.url.includes('#/workout')) await w.navigate(target).catch(() => undefined)
+          return
+        }
+      }
+      await self.clients.openWindow(target)
+    })(),
+  )
+})

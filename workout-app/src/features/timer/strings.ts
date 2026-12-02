@@ -3,11 +3,11 @@ import { defineStrings } from '@/i18n'
 /**
  * Rest timer strings (dock, scoreboard, notifications, settings).
  * Hebrew: verbal nouns on buttons, gender-neutral body copy, ״/׳ in units.
- * Number runs inside notification text are isolated with LRI…PDI (⁦…⁩) so
+ * Number runs inside notification text are isolated with LRI…PDI (\u2066…\u2069) so
  * "−15" never renders as "15−" in an RTL shade.
  */
-const LRI = '⁦'
-const PDI = '⁩'
+const LRI = '\u2066'
+const PDI = '\u2069'
 const ltr = (s: string) => `${LRI}${s}${PDI}`
 
 export const timerStrings = defineStrings({
@@ -73,8 +73,9 @@ export const timerStrings = defineStrings({
       keepScreenOn: 'Keep the screen on during workouts',
       keepScreenOnUnsupported: 'This browser can’t keep the screen on.',
       notifications: 'Notifications',
+      notifPermission: 'Notification permission',
       notifStatus: { granted: 'On', denied: 'Off', prompt: 'Not allowed yet', unsupported: 'Not available' },
-      notifWhyAndroid: 'Shows a live countdown on the lock screen with −15 / +15 / skip, and alerts you when rest is over.',
+      notifWhyAndroid: 'A live countdown on the lock screen with buttons to add, subtract or skip, and an alert when rest is over.',
       notifWhyWeb: 'Lets the browser show “Rest over” when Forma is in the background.',
       notifDenied: 'The timer still works in the app. Turn notifications on in system settings to see it on the lock screen.',
       notifDeniedWeb: 'Notifications are blocked for this site. Allow them in the browser’s site settings.',
@@ -153,8 +154,9 @@ export const timerStrings = defineStrings({
       keepScreenOn: 'מסך דולק במהלך האימון',
       keepScreenOnUnsupported: 'הדפדפן הזה לא יכול להשאיר את המסך דולק.',
       notifications: 'התראות',
+      notifPermission: 'הרשאת התראות',
       notifStatus: { granted: 'מופעלות', denied: 'כבויות', prompt: 'עדיין לא אושרו', unsupported: 'לא זמינות' },
-      notifWhyAndroid: 'ספירה לאחור חיה במסך הנעילה עם ‎−15 / ‎+15 / דילוג, והתראה כשהמנוחה נגמרת.',
+      notifWhyAndroid: 'ספירה לאחור חיה במסך הנעילה עם כפתורים להוספה, להפחתה ולדילוג, והתראה כשהמנוחה נגמרת.',
       notifWhyWeb: 'מאפשר לדפדפן להציג „המנוחה הסתיימה” כש-Forma ברקע.',
       notifDenied: 'הטיימר ממשיך לעבוד באפליקציה. כדי לראות אותו במסך הנעילה צריך להפעיל התראות בהגדרות המערכת.',
       notifDeniedWeb: 'ההתראות חסומות לאתר הזה. אפשר להתיר אותן בהגדרות האתר בדפדפן.',

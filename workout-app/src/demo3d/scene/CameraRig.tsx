@@ -97,7 +97,7 @@ export function CameraRig({
     }
     onTarget?.(center)
     invalidate()
-  }, [frameKey, view?.azimuthDeg, view?.elevationDeg, bounds, center[0], center[1], center[2], distance, distanceScale, aspect, instant]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [frameKey, view?.azimuthDeg, view?.elevationDeg, bounds, center[0], center[1], center[2], distance, distanceScale, aspect, instant])
 
   // cancel preset animation when the user grabs the camera
   useEffect(() => {

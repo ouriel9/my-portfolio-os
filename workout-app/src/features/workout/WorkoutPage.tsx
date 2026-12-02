@@ -1,4 +1,706 @@
-/** Placeholder — implemented by the feature module owner. */
+/**
+ * Active workout (/workout) — the logging screen used between sets.
+ *
+ * Data: the active session + its sets (live), per-exercise history inside each
+ * ExerciseBlock. Every edit is written to IndexedDB immediately (repo / ./data),
+ * so a reload restores the exact state; transient UI (keypad, sheets) starts closed.
+ *
+ * The core loop: ✓ on a row commits what it shows (typed value, else the ghost),
+ * gives a haptic tick, checks PRs, advances supersets and starts the rest.
+ */
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject } from 'react'
+import { useLocation } from 'wouter'
+import { navigate as hashNavigate } from 'wouter/use-hash-location'
+import { useActiveSession, useSessionSets } from '@/app/hooks'
+import { routes } from '@/app/routes'
+import { useSettings } from '@/app/settings'
+import { warmupRamp } from '@/core/lifting'
+import {
+  addExerciseToSession,
+  addSet,
+  discardSession,
+  finishSession,
+  removeSessionExercise,
+  removeSet,
+  replaceSessionExercise,
+  toggleSetDone,
+  updateSet,
+} from '@/core/repo'
+import type { Session, SetKind, WorkoutSet } from '@/core/types'
+import { formatWeight } from '@/core/units'
+import { useExerciseLookup } from '@/data/library'
+import { ExercisePickerSheet } from '@/features/exercises/components/ExercisePickerSheet'
+import { skipRest, startRest, useKeepAwake } from '@/features/timer/api'
+import { RestDock } from '@/features/timer/RestDock'
+import { PlateCalculatorSheet } from '@/features/tools/components/PlateCalculatorSheet'
+import { isRTL, useL, useLocale, useStrings } from '@/i18n'
+import { common } from '@/i18n/common'
+import { heavy, success, tap } from '@/native/haptics'
+import { Button } from '@/ui/Button'
+import { DayTag } from '@/ui/DayTag'
+import { Duration } from '@/ui/Duration'
+import { EmptyState } from '@/ui/EmptyState'
+import { LinkIcon, PlusIcon } from '@/ui/icons'
+import { PageHeader } from '@/ui/PageHeader'
+import { Skeleton, SkeletonGroup } from '@/ui/Skeleton'
+import { toast, toastError, toastUndo } from '@/ui/Toaster'
+import { useUnitLabel, useUnits } from '@/ui/units'
+import { ExerciseBlock } from './components/ExerciseBlock'
+import { FinishSheet } from './components/FinishSheet'
+import { LoadText } from './components/LoadText'
+import { PadDock } from './components/PadDock'
+import { PRBanner, type PRNotice } from './components/PRBanner'
+import { ExerciseMenuSheet, RestSheet, SetSheet, SetupSheet, TechniqueSheet, type MenuAction } from './components/Sheets'
+import { WorkoutContext, type ExInfo, type PadField, type PadTarget, type WorkoutActions, type WorkoutCtx } from './context'
+import {
+  insertWarmupSets,
+  leaveSuperset,
+  moveSessionExercise,
+  patchSessionExercise,
+  restoreSession,
+  restoreSessionExercise,
+  restoreSet,
+  supersetWithNext,
+} from './data'
+import { prefersReducedMotion, useNow, usePrefsMap, useSheetState, useWorkoutIndex } from './hooks'
+import { afterTick, effective, groupBlocks, nextSetText, prsForLiveSet, workoutOrder } from './logic'
+import { workoutStrings } from './strings'
+
+const BARBELL_LIKE = new Set(['barbell', 'ez-bar', 'smith'])
+
 export default function WorkoutPage() {
-  return <div className="p-6">WorkoutPage</div>
+  const session = useActiveSession()
+  const [, navigate] = useLocation()
+  const leaving = useRef(false)
+
+  useEffect(() => {
+    if (session === null && !leaving.current) navigate('/', { replace: true })
+  }, [session, navigate])
+
+  if (!session) return <WorkoutSkeleton />
+  return <ActiveWorkout key={session.id} session={session} leaving={leaving} />
+}
+
+/* ───────────────────────── Screen ───────────────────────── */
+
+function ActiveWorkout({ session, leaving }: { session: Session; leaving: MutableRefObject<boolean> }) {
+  const t = useStrings(workoutStrings)
+  const c = useStrings(common)
+  const L = useL()
+  const locale = useLocale()
+  const rtl = isRTL(locale)
+  const settings = useSettings()
+  const units = useUnits()
+  const unitLabel = useUnitLabel()
+  const lookup = useExerciseLookup()
+  const sets = useSessionSets(session.id)
+  const prefsMap = usePrefsMap(session.exercises.map((e) => e.exerciseId))
+  const dayIndex = useWorkoutIndex(session)
+  const now = useNow(1000)
+  useKeepAwake(true)
+
+  const setsBySe = useMemo(() => {
+    const m = new Map<string, WorkoutSet[]>()
+    for (const e of session.exercises) m.set(e.id, [])
+    for (const s of sets ?? []) m.get(s.sessionExerciseId)?.push(s)
+    return m
+  }, [sets, session.exercises])
+
+  const registry = useRef(new Map<string, ExInfo>())
+
+  const [pad, setPad] = useState<PadTarget | null>(null)
+  const [focusSetId, setFocusSetId] = useState<string | null>(null)
+  const [freshPrId, setFreshPrId] = useState<string | null>(null)
+  const [prNotice, setPrNotice] = useState<PRNotice | null>(null)
+  const [stopwatch, setStopwatch] = useState<{ setId: string; startedAt: number } | null>(null)
+  const menu = useSheetState<string>()
+  const rest = useSheetState<string>()
+  const setup = useSheetState<string>()
+  const setSheet = useSheetState<string>()
+  const technique = useSheetState<string>()
+  const picker = useSheetState<{ mode: 'add' } | { mode: 'replace'; seId: string }>()
+  const plates = useSheetState<number | null>()
+  const finish = useSheetState<true>()
+
+  // Latest render state for event handlers (keeps `actions` stable for memoised rows).
+  const latest = useRef({ session, sets: sets ?? [], setsBySe, settings, units, locale, pad, stopwatch, lookup, unitLabel })
+  latest.current = { session, sets: sets ?? [], setsBySe, settings, units, locale, pad, stopwatch, lookup, unitLabel }
+
+  const order = useMemo(() => workoutOrder(session.exercises, setsBySe), [session.exercises, setsBySe])
+  const focusOpen = focusSetId && order.find((s) => s.id === focusSetId && !s.done) ? focusSetId : null
+  const nextUpId = focusOpen ?? order.find((s) => !s.done)?.id ?? null
+
+  /* ── helpers ── */
+
+  const ensureVisible = useCallback((setId: string, smooth = true) => {
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        const el = document.querySelector<HTMLElement>(`[data-set-id="${CSS.escape(setId)}"]`)
+        if (!el) return
+        const css = getComputedStyle(document.documentElement)
+        const dock = (parseFloat(css.getPropertyValue('--rest-dock-h')) || 0) + (parseFloat(css.getPropertyValue('--pad-dock-h')) || 0)
+        const r = el.getBoundingClientRect()
+        const topLimit = 72
+        const bottomLimit = window.innerHeight - dock - 12
+        const behavior: ScrollBehavior = smooth && !prefersReducedMotion() ? 'smooth' : 'auto'
+        if (r.bottom > bottomLimit) window.scrollBy({ top: r.bottom - bottomLimit, behavior })
+        else if (r.top < topLimit) window.scrollBy({ top: r.top - topLimit, behavior })
+      }),
+    )
+  }, [])
+
+  const stopStopwatch = useCallback(async () => {
+    const sw = latest.current.stopwatch
+    if (!sw) return
+    setStopwatch(null)
+    await updateSet(sw.setId, { durationSec: Math.max(1, Math.round((Date.now() - sw.startedAt) / 1000)) })
+  }, [])
+
+  const openPad = useCallback(
+    (setId: string, field: PadField) => {
+      setPad({ setId, field })
+      ensureVisible(setId)
+    },
+    [ensureVisible],
+  )
+
+  /* ── the ✓ ── */
+
+  const toggle = useCallback(
+    async (setId: string) => {
+      const { session, sets, settings, units, locale, stopwatch, unitLabel } = latest.current
+      const s = sets.find((x) => x.id === setId)
+      const info = s && registry.current.get(s.sessionExerciseId)
+      if (!s || !info) return
+      if (s.done) {
+        tap()
+        await toggleSetDone(setId)
+        return
+      }
+      const lt = info.ex.logType
+      if (stopwatch?.setId === setId) await stopStopwatch()
+      const fresh = s
+      const eff = effective(fresh, info.ghosts.get(setId))
+      if (lt === 'weight_reps' && eff.weightKg == null) return openPad(setId, 'weight')
+      if (lt !== 'duration' && eff.reps == null) return openPad(setId, 'reps')
+      if (lt === 'duration' && eff.durationSec == null) return openPad(setId, 'duration')
+
+      tap()
+      if (latest.current.pad) setPad(null)
+      if (lt === 'duration' && fresh.durationSec == null) await updateSet(setId, { durationSec: eff.durationSec })
+      const updated = await toggleSetDone(setId, {
+        weightKg: lt === 'bodyweight_reps' ? (eff.weightKg ?? 0) : eff.weightKg,
+        reps: lt === 'duration' ? fresh.reps : eff.reps,
+      })
+      if (!updated) return
+      const done: WorkoutSet = { ...updated, durationSec: lt === 'duration' ? eff.durationSec : updated.durationSec }
+      const after = sets.map((x) => (x.id === setId ? done : x))
+
+      // PR check against other sessions + sets ticked earlier today.
+      const kinds = prsForLiveSet(
+        done,
+        info.prior,
+        after.filter((x) => x.exerciseId === done.exerciseId),
+        info.traits,
+      )
+      if (kinds.length) {
+        heavy()
+        setFreshPrId(setId)
+        const w = done.weightKg ?? 0
+        const bwOnly = lt === 'bodyweight_reps' && w === 0
+        const wText = lt === 'bodyweight_reps' ? `${w < 0 ? '−' : '+'}${formatWeight(Math.abs(w), units)}` : formatWeight(w, units)
+        const text = bwOnly ? `${done.reps} ${t.reps}` : `${wText} ${unitLabel} × ${done.reps}`
+        setPrNotice({
+          id: Date.now(),
+          value: <LoadText kg={done.weightKg} reps={done.reps} logType={lt} />,
+          text,
+          exercise: info.name,
+        })
+      }
+
+      // Superset advance + rest.
+      const bySe = new Map<string, WorkoutSet[]>()
+      for (const e of session.exercises) bySe.set(e.id, [])
+      for (const x of after) bySe.get(x.sessionExerciseId)?.push(x)
+      const next = afterTick(session.exercises, bySe, setId)
+      setFocusSetId(next.focusSetId)
+      if (next.focusSetId) ensureVisible(next.focusSetId)
+
+      const restSec = info.se.restSec
+      if (next.rest && settings.autoStartRest && restSec > 0) {
+        const ns = next.nextSetId ? after.find((x) => x.id === next.nextSetId) : undefined
+        const ni = ns ? registry.current.get(ns.sessionExerciseId) : undefined
+        let nextText: string | undefined
+        if (ns && ni) {
+          nextText = nextSetText({
+            locale,
+            units,
+            kind: ns.kind,
+            number: ni.numbers.get(ns.id) ?? ns.index + 1,
+            logType: ni.ex.logType,
+            values: effective(ns, ni.ghosts.get(ns.id)),
+          })
+          if (ni.se.id !== info.se.id) nextText = `${ni.name} · ${nextText}`
+        }
+        startRest(restSec, {
+          label: ni?.name ?? info.name,
+          next: nextText,
+          sessionId: session.id,
+          sessionExerciseId: ns?.sessionExerciseId ?? info.se.id,
+        })
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [ensureVisible, openPad, stopStopwatch],
+  )
+
+  /* ── other row actions ── */
+
+  const actions = useMemo<WorkoutActions>(
+    () => ({
+      toggle: (id) => void toggle(id),
+      openPad,
+      register: (info) => registry.current.set(info.se.id, info),
+      copyPrevious: (setId) => {
+        const s = latest.current.sets.find((x) => x.id === setId)
+        const prev = s && registry.current.get(s.sessionExerciseId)?.previous.get(setId)
+        if (!s || !prev) return
+        tap()
+        void updateSet(setId, { weightKg: prev.weightKg, reps: prev.reps, durationSec: prev.durationSec ?? null })
+      },
+      deleteSet: (setId) => {
+        const s = latest.current.sets.find((x) => x.id === setId)
+        if (!s) return
+        const n = registry.current.get(s.sessionExerciseId)?.numbers.get(setId) ?? s.index + 1
+        if (latest.current.pad?.setId === setId) setPad(null)
+        if (latest.current.stopwatch?.setId === setId) setStopwatch(null)
+        tap()
+        void removeSet(setId).then(() => toastUndo(workoutStrings[latest.current.locale].setDeleted(n), () => void restoreSet(s)))
+      },
+      addSet: (seId) => {
+        tap()
+        void addSet(latest.current.session.id, seId).then((s) => s && ensureVisible(s.id))
+      },
+      openSetSheet: (setId) => {
+        setPad(null)
+        setSheet.show(setId)
+      },
+      openMenu: (seId) => {
+        setPad(null)
+        menu.show(seId)
+      },
+      openRest: (seId) => rest.show(seId),
+      openSetup: (exerciseId) => {
+        setPad(null)
+        setup.show(exerciseId)
+      },
+      openTechnique: (exerciseId) => technique.show(exerciseId),
+      toggleStopwatch: (setId) => {
+        const sw = latest.current.stopwatch
+        if (sw?.setId === setId) {
+          tap()
+          void stopStopwatch()
+          return
+        }
+        if (sw) void stopStopwatch()
+        tap()
+        setPad(null)
+        setStopwatch({ setId, startedAt: Date.now() })
+      },
+    }),
+    // Sheet setters are stable per render cycle; handlers read state from `latest`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [toggle, openPad, ensureVisible, stopStopwatch],
+  )
+
+  /* ── exercise ⋯ actions ── */
+
+  const onMenu = async (a: MenuAction) => {
+    const seId = menu.data
+    const se = session.exercises.find((e) => e.id === seId)
+    if (!se) return
+    const info = registry.current.get(se.id)
+    const ex = lookup(se.exerciseId)
+    const name = L.text(ex.name)
+    menu.hide()
+    switch (a) {
+      case 'replace':
+        return picker.show({ mode: 'replace', seId: se.id })
+      case 'technique':
+        return technique.show(se.exerciseId)
+      case 'setup':
+        return setup.show(se.exerciseId)
+      case 'rest':
+        return rest.show(se.id)
+      case 'warmups': {
+        const own = setsBySe.get(se.id) ?? []
+        const first = own.find((s) => s.kind !== 'warmup')
+        const eff = first && info ? effective(first, info.ghosts.get(first.id)) : null
+        const ramp =
+          eff?.weightKg != null
+            ? warmupRamp(eff.weightKg, {
+                reps: eff.reps ?? se.repMin,
+                equipment: BARBELL_LIKE.has(ex.equipment) ? 'barbell' : 'other',
+                barKg: settings.barKg,
+                stepKg: info?.incrementKg ?? ex.incrementKg,
+              })
+            : []
+        if (!ramp.length) return void toast(t.warmupsNeedWeight)
+        const n = await insertWarmupSets(session.id, se.id, ramp)
+        tap()
+        return void toast(t.warmupsAdded(n))
+      }
+      case 'superset':
+        return void supersetWithNext(session.id, se.id)
+      case 'ungroup':
+        return void leaveSuperset(session.id, se.id)
+      case 'up':
+      case 'down':
+        return void moveSessionExercise(session.id, se.id, a === 'up' ? -1 : 1)
+      case 'remove': {
+        const position = session.exercises.findIndex((e) => e.id === se.id)
+        const snapshot = [...(setsBySe.get(se.id) ?? [])]
+        if (pad && snapshot.some((s) => s.id === pad.setId)) setPad(null)
+        await removeSessionExercise(session.id, se.id)
+        toastUndo(t.removedExercise(name), () => void restoreSessionExercise(session.id, se, position, snapshot))
+        return
+      }
+    }
+  }
+
+  /* ── finish / discard ── */
+
+  const snapshot = () => ({ session: structuredClone(session), sets: structuredClone(sets ?? []) })
+  const restoreLater = (snap: { session: Session; sets: WorkoutSet[] }) => async () => {
+    const ok = await restoreSession(snap.session, snap.sets)
+    if (ok) hashNavigate(routes.workout)
+    else toastError(workoutStrings[latest.current.locale].restoreBlocked)
+  }
+
+  const doFinish = async () => {
+    const snap = snapshot()
+    leaving.current = true
+    await stopStopwatch()
+    setPad(null)
+    const res = await finishSession(session.id)
+    skipRest()
+    finish.hide()
+    if (!res) {
+      hashNavigate('/', { replace: true })
+      toastUndo(t.notSaved, restoreLater(snap))
+      return
+    }
+    success()
+    hashNavigate(routes.summary(session.id), { replace: true })
+  }
+
+  const doDiscard = async () => {
+    const snap = snapshot()
+    leaving.current = true
+    setPad(null)
+    await discardSession(session.id)
+    skipRest()
+    finish.hide()
+    hashNavigate('/', { replace: true })
+    toastUndo(t.discarded(session.title), restoreLater(snap))
+  }
+
+  /* ── resume: bring the set you're on into view once ── */
+
+  const resumed = useRef(false)
+  useLayoutEffect(() => {
+    if (resumed.current || !sets) return
+    resumed.current = true
+    if (sets.some((s) => s.done) && nextUpId) ensureVisible(nextUpId, false)
+  }, [sets, nextUpId, ensureVisible])
+
+  const ctx = useMemo<WorkoutCtx>(
+    () => ({ sessionId: session.id, units, rtl, pad, nextUpId, freshPrId, showRpe: settings.showRpe, stopwatch, actions }),
+    [session.id, units, rtl, pad, nextUpId, freshPrId, settings.showRpe, stopwatch, actions],
+  )
+
+  /* ── pad target ── */
+
+  const padSet = pad ? sets?.find((s) => s.id === pad.setId) : undefined
+  const padInfo = padSet ? registry.current.get(padSet.sessionExerciseId) : undefined
+  const padNext = useMemo(() => {
+    if (!pad || !padSet || !padInfo) return null
+    if (pad.field === 'weight') return () => setPad({ setId: pad.setId, field: 'reps' })
+    const i = order.findIndex((s) => s.id === pad.setId)
+    const nxt = order.slice(i + 1).find((s) => !s.done)
+    if (!nxt) return null
+    const nInfo = registry.current.get(nxt.sessionExerciseId)
+    const field: PadField = nInfo?.ex.logType === 'duration' ? 'duration' : 'weight'
+    return () => {
+      setPad({ setId: nxt.id, field })
+      ensureVisible(nxt.id)
+    }
+  }, [pad, padSet, padInfo, order, ensureVisible])
+
+  const dismissPr = useCallback(() => setPrNotice(null), [])
+
+  /* ── render ── */
+
+  const blocks = groupBlocks(session.exercises)
+  const menuSe = session.exercises.find((e) => e.id === menu.data)
+  const menuIdx = menuSe ? session.exercises.indexOf(menuSe) : -1
+  const restSe = session.exercises.find((e) => e.id === rest.data)
+  const setSheetSet = sets?.find((s) => s.id === setSheet.data)
+  const setSheetInfo = setSheetSet ? registry.current.get(setSheetSet.sessionExerciseId) : undefined
+  const setupEx = setup.data ? lookup(setup.data) : null
+  const replaceSe = picker.data?.mode === 'replace' ? session.exercises.find((e) => e.id === (picker.data as { seId: string }).seId) : undefined
+  const title = t.workoutTitle(session.title)
+
+  return (
+    <WorkoutContext.Provider value={ctx}>
+      <PageHeader
+        title={title}
+        leading={<DayTag index={dayIndex} label={session.title} size="lg" />}
+        subtitle={session.focus}
+        back={() => hashNavigate('/')}
+        backLabel={t.leave}
+        actions={
+          <>
+            <span className="px-1 text-label text-ink-2" role="timer" aria-label={t.elapsed}>
+              <Duration seconds={(now - session.startedAt) / 1000} />
+            </span>
+            <Button variant="ghost" onClick={() => finish.show(true)}>
+              {t.finish}
+            </Button>
+          </>
+        }
+      />
+
+      {!sets ? (
+        <BlocksSkeleton />
+      ) : session.exercises.length === 0 ? (
+        <EmptyState
+          title={t.emptyTitle}
+          description={t.emptyBody}
+          action={{ label: t.addExercise, icon: <PlusIcon weight="bold" />, onClick: () => picker.show({ mode: 'add' }) }}
+        />
+      ) : (
+        <div className="flex flex-col gap-8 pt-2">
+          {blocks.map((b) =>
+            b.kind === 'single' ? (
+              <ExerciseBlock
+                key={b.exercises[0].id}
+                se={b.exercises[0]}
+                ex={lookup(b.exercises[0].exerciseId)}
+                sets={setsBySe.get(b.exercises[0].id) ?? []}
+                prefs={prefsMap.get(b.exercises[0].exerciseId)}
+              />
+            ) : (
+              <div key={b.group} role="group" aria-label={t.superset} className="flex flex-col gap-6 border-y border-line py-4">
+                <p className="flex items-center gap-2 px-4 text-label text-ink">
+                  <LinkIcon size={18} weight="bold" aria-hidden />
+                  {t.superset}
+                  <span className="min-w-0 truncate text-caption font-normal text-ink-2">· {t.supersetHint}</span>
+                </p>
+                {b.exercises.map((se, i) => (
+                  <ExerciseBlock
+                    key={se.id}
+                    se={se}
+                    ex={lookup(se.exerciseId)}
+                    sets={setsBySe.get(se.id) ?? []}
+                    prefs={prefsMap.get(se.exerciseId)}
+                    supersetIndex={i + 1}
+                  />
+                ))}
+              </div>
+            ),
+          )}
+        </div>
+      )}
+
+      {session.exercises.length > 0 && (
+        <div className="mt-8 flex flex-col gap-3 px-4">
+          <Button variant="secondary" block icon={<PlusIcon weight="bold" />} onClick={() => picker.show({ mode: 'add' })}>
+            {t.addExercise}
+          </Button>
+          <Button size="lg" block onClick={() => finish.show(true)}>
+            {t.finishWorkout}
+          </Button>
+        </div>
+      )}
+
+      {/* Keeps the last rows clear of the docked keypad / rest timer. */}
+      <div aria-hidden className="h-[calc(var(--rest-dock-h,0px)+var(--pad-dock-h,0px)+1.5rem+var(--safe-bottom))] shrink-0" />
+
+      <RestDock />
+      {pad && padSet && padInfo && (
+        <PadDockMeasured>
+          <PadDock
+            set={padSet}
+            field={pad.field}
+            ex={padInfo.ex}
+            exerciseName={padInfo.name}
+            number={padInfo.numbers.get(padSet.id) ?? padSet.index + 1}
+            ghost={padInfo.ghosts.get(padSet.id)}
+            incrementKg={padInfo.incrementKg}
+            units={units}
+            onNext={padNext}
+            onClose={() => setPad(null)}
+            onPlates={(kg) => plates.show(kg)}
+            captureKeyboard={!plates.open}
+          />
+        </PadDockMeasured>
+      )}
+
+      <PRBanner notice={prNotice} onDismiss={dismissPr} />
+
+      {/* Sheets */}
+      <ExerciseMenuSheet
+        open={menu.open}
+        onOpenChange={menu.onOpenChange}
+        name={menuSe ? L.text(lookup(menuSe.exerciseId).name) : ''}
+        canUp={menuIdx > 0}
+        canDown={menuIdx >= 0 && menuIdx < session.exercises.length - 1}
+        inSuperset={!!menuSe && groupBlocks(session.exercises).some((b) => b.kind === 'superset' && b.exercises.includes(menuSe))}
+        canWarmup={!!menuSe && lookup(menuSe.exerciseId).logType === 'weight_reps'}
+        onAction={(a) => void onMenu(a)}
+      />
+      <RestSheet
+        open={rest.open}
+        onOpenChange={rest.onOpenChange}
+        name={restSe ? L.text(lookup(restSe.exerciseId).name) : ''}
+        value={restSe?.restSec ?? 0}
+        onChange={(sec) => restSe && void patchSessionExercise(session.id, restSe.id, { restSec: sec })}
+      />
+      <SetupSheet
+        open={setup.open}
+        onOpenChange={setup.onOpenChange}
+        exerciseId={setup.data ?? ''}
+        name={setupEx ? L.text(setupEx.name) : ''}
+        prefs={setup.data ? prefsMap.get(setup.data) : undefined}
+        defaultIncrementKg={setupEx?.incrementKg ?? 2.5}
+        units={units}
+      />
+      <SetSheet
+        open={setSheet.open}
+        onOpenChange={setSheet.onOpenChange}
+        title={
+          setSheetSet && setSheetInfo
+            ? setSheetSet.kind === 'warmup'
+              ? `${c.setKinds.warmup} ${setSheetInfo.numbers.get(setSheetSet.id) ?? ''}`
+              : t.setLabel(setSheetInfo.numbers.get(setSheetSet.id) ?? setSheetSet.index + 1)
+            : ''
+        }
+        description={setSheetInfo?.name ?? ''}
+        kind={setSheetSet?.kind ?? 'normal'}
+        rpe={setSheetSet?.rpe ?? null}
+        showRpe={settings.showRpe}
+        onKind={(k: SetKind) => {
+          if (!setSheetSet) return
+          tap()
+          void updateSet(setSheetSet.id, { kind: k })
+          setSheet.hide()
+        }}
+        onRpe={(r) => setSheetSet && void updateSet(setSheetSet.id, { rpe: r })}
+        onDelete={() => {
+          if (!setSheetSet) return
+          setSheet.hide()
+          actions.deleteSet(setSheetSet.id)
+        }}
+      />
+      <TechniqueSheet
+        open={technique.open}
+        onOpenChange={technique.onOpenChange}
+        exerciseId={technique.data}
+        name={technique.data ? L.text(lookup(technique.data).name) : ''}
+      />
+      <ExercisePickerSheet
+        open={picker.open}
+        onOpenChange={picker.onOpenChange}
+        title={replaceSe ? t.replaceTitle(L.text(lookup(replaceSe.exerciseId).name)) : t.addExerciseTitle}
+        excludeIds={replaceSe ? [replaceSe.exerciseId] : session.exercises.map((e) => e.exerciseId)}
+        suggestedIds={replaceSe ? lookup(replaceSe.exerciseId).alternatives : undefined}
+        onPick={async (exerciseId) => {
+          const ex = lookup(exerciseId)
+          picker.hide()
+          if (replaceSe) await replaceSessionExercise(session.id, replaceSe.id, ex)
+          else {
+            const se = await addExerciseToSession(session.id, ex, { sets: 3 })
+            if (se) {
+              requestAnimationFrame(() =>
+                document.querySelector(`[data-se-id="${CSS.escape(se.id)}"]`)?.scrollIntoView({
+                  block: 'start',
+                  behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+                }),
+              )
+            }
+          }
+        }}
+      />
+      <PlateCalculatorSheet open={plates.open} onOpenChange={plates.onOpenChange} targetKg={plates.data ?? null} />
+      <FinishSheet
+        open={finish.open}
+        onOpenChange={finish.onOpenChange}
+        session={session}
+        sets={sets ?? []}
+        lookup={lookup}
+        title={session.title}
+        onFinish={doFinish}
+        onDiscard={() => void doDiscard()}
+      />
+    </WorkoutContext.Provider>
+  )
+}
+
+/** Publishes the keypad height as --pad-dock-h so the page can keep rows clear of it. */
+function PadDockMeasured({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    const el = ref.current?.firstElementChild as HTMLElement | null
+    if (!el) return
+    const apply = () => root.style.setProperty('--pad-dock-h', `${el.offsetHeight}px`)
+    apply()
+    const ro = new ResizeObserver(apply)
+    ro.observe(el)
+    return () => {
+      ro.disconnect()
+      root.style.setProperty('--pad-dock-h', '0px')
+    }
+  }, [])
+  return <div ref={ref}>{children}</div>
+}
+
+/* ───────────────────────── Loading ───────────────────────── */
+
+function WorkoutSkeleton() {
+  return (
+    <div className="pt-safe">
+      <div className="h-12" />
+      <div className="flex items-center gap-3 px-4 pb-4 pt-1">
+        <Skeleton className="size-10" />
+        <Skeleton className="h-7 w-32" />
+      </div>
+      <BlocksSkeleton />
+    </div>
+  )
+}
+
+function BlocksSkeleton() {
+  return (
+    <SkeletonGroup className="flex flex-col gap-8 pt-2">
+      {[0, 1].map((k) => (
+        <div key={k} className="flex flex-col gap-2 px-4">
+          <Skeleton className="h-6 w-48" />
+          <Skeleton className="h-4 w-36" />
+          <div className="mt-3 flex flex-col gap-1">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="grid grid-cols-[2.5rem_minmax(0,1fr)_4.75rem_4rem_3.5rem] gap-1.5">
+                <Skeleton className="h-14" />
+                <Skeleton className="h-14 opacity-50" />
+                <Skeleton className="h-14" />
+                <Skeleton className="h-14" />
+                <Skeleton className="h-14" />
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </SkeletonGroup>
+  )
 }

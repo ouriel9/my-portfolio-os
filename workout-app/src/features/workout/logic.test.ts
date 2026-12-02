@@ -54,6 +54,14 @@ describe('matchPrevious', () => {
     expect(m.get(today[3].id)?.reps).toBe(7)
     expect(m.get(today[4].id)).toBeUndefined()
   })
+
+  it('a drop set today only pairs with last time\'s drop set', () => {
+    const prev = last([[60, 8], [60, 8], [45, 10, 'drop']])
+    const today = [set({ index: 0 }), set({ index: 1, kind: 'drop' }), set({ index: 2 })]
+    const m = matchPrevious(today, prev)
+    expect(m.get(today[1].id)?.weightKg).toBe(45)
+    expect(m.get(today[2].id)?.index).toBe(1)
+  })
 })
 
 describe('resolveGhosts', () => {
@@ -80,6 +88,18 @@ describe('resolveGhosts', () => {
     const g = resolveGhosts({ ...base, sets: today, previous: matchPrevious(today, prev), suggestion: null })
     expect(g.get(today[1].id)).toEqual({ weightKg: 62.5, reps: 9, durationSec: null })
     expect(g.get(today[2].id)).toEqual({ weightKg: 62.5, reps: 9, durationSec: null })
+  })
+
+  it('a weight typed off-plan carries forward with the reps just done at it', () => {
+    const prev = last([[70, 10], [70, 10], [70, 9]])
+    const suggestion: Suggestion = { kind: 'reps', weightKg: 70, reps: 10, perSet: [10, 10, 10] }
+    const today = [set({ index: 0, weightKg: 72.5, reps: 8 }), set({ index: 1 }), set({ index: 2 })]
+    const g = resolveGhosts({ ...base, sets: today, previous: matchPrevious(today, prev), suggestion })
+    expect(g.get(today[1].id)).toEqual({ weightKg: 72.5, reps: 8, durationSec: null })
+    // typing the planned weight keeps the planned reps
+    const onPlan = [set({ index: 0, weightKg: 70, reps: 10 }), set({ index: 1 })]
+    const g2 = resolveGhosts({ ...base, sets: onPlan, previous: matchPrevious(onPlan, prev), suggestion })
+    expect(g2.get(onPlan[1].id)).toEqual({ weightKg: 70, reps: 10, durationSec: null })
   })
 
   it('first time: no weight ghost, reps = bottom of the range', () => {
@@ -169,24 +189,24 @@ describe('nextSetText', () => {
   const v = (weightKg: number | null, reps: number | null, durationSec: number | null = null) => ({ weightKg, reps, durationSec })
   it('formats weight × reps in both languages', () => {
     expect(nextSetText({ locale: 'en', units: 'kg', kind: 'normal', number: 3, logType: 'weight_reps', values: v(80, 8) })).toBe(
-      'Set 3 · 80 kg × 8',
+      'Set 3 · 80 kg\u200E × 8',
     )
     expect(nextSetText({ locale: 'he', units: 'kg', kind: 'normal', number: 3, logType: 'weight_reps', values: v(82.5, 6) })).toBe(
-      'סט 3 · ⁦82.5 ק״ג × 6⁩',
+      'סט 3 · \u206682.5 ק״ג\u200E × 6\u2069',
     )
   })
   it('handles lb, warm-ups, bodyweight and duration', () => {
     expect(nextSetText({ locale: 'en', units: 'lb', kind: 'normal', number: 1, logType: 'weight_reps', values: v(100, 5) })).toBe(
-      'Set 1 · 220.5 lb × 5',
+      'Set 1 · 220.5 lb\u200E × 5',
     )
     expect(nextSetText({ locale: 'en', units: 'kg', kind: 'warmup', number: 1, logType: 'weight_reps', values: v(20, 10) })).toBe(
-      'Warm-up · 20 kg × 10',
+      'Warm-up · 20 kg\u200E × 10',
     )
     expect(nextSetText({ locale: 'en', units: 'kg', kind: 'normal', number: 2, logType: 'bodyweight_reps', values: v(0, 8) })).toBe(
       'Set 2 · 8 reps',
     )
     expect(nextSetText({ locale: 'en', units: 'kg', kind: 'normal', number: 2, logType: 'bodyweight_reps', values: v(-15, 8) })).toBe(
-      'Set 2 · −15 kg × 8',
+      'Set 2 · −15 kg\u200E × 8',
     )
     expect(nextSetText({ locale: 'en', units: 'kg', kind: 'normal', number: 1, logType: 'duration', values: v(null, null, 45) })).toBe(
       'Set 1 · 45 sec',

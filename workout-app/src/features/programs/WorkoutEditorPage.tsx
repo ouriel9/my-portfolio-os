@@ -1,4 +1,229 @@
-/** Placeholder — implemented by the feature module owner. */
+/**
+ * /programs/:pid/:wid — the exercises of one workout in order. Tap a row for
+ * the slot editor (sets, reps, rest, target, notes, superset); drag the handle
+ * (or arrow keys) to reorder; swipe a row toward the start edge to remove it
+ * (undo toast), or remove it from the slot editor. "Add exercise" opens the
+ * library picker; new slots take the library defaults.
+ */
+import { useState } from 'react'
+import { useParams } from 'wouter'
+import type { Program, ProgramExercise, ProgramWorkout } from '@/core/types'
+import { useProgram } from '@/app/hooks'
+import { goBack } from '@/app/navigation'
+import { routes } from '@/app/routes'
+import { useExerciseLookup } from '@/data/library'
+import { ExercisePickerSheet } from '@/features/exercises/components/ExercisePickerSheet'
+import { useL, useStrings } from '@/i18n'
+import { common } from '@/i18n/common'
+import {
+  Button,
+  DayTag,
+  Duration,
+  EmptyState,
+  IconButton,
+  Num,
+  PageHeader,
+  Skeleton,
+  SkeletonGroup,
+  SkeletonRow,
+  toastUndo,
+  Weight,
+} from '@/ui'
+import { LinkIcon, PencilSimpleIcon, PlusIcon } from '@/ui/icons'
+import { updateProgram } from './data'
+import { Interp } from './components/Interp'
+import { ListGroupShell, rowDivider, WorkoutCounts } from './components/ListShell'
+import { WorkoutNameSheet } from './components/NameSheets'
+import { SlotSheet } from './components/SlotSheet'
+import { SortableList } from './components/SortableList'
+import { SwipeToRemove } from './components/SwipeToRemove'
+import { insertSlot, newSlot, plateLabel, removeSlot, reorderSlots, updateWorkout } from './model'
+import { programStrings } from './strings'
+
 export default function WorkoutEditorPage() {
-  return <div className="p-6">WorkoutEditorPage</div>
+  const t = useStrings(programStrings)
+  const { pid, wid } = useParams<{ pid: string; wid: string }>()
+  const program = useProgram(pid)
+
+  if (program === undefined) {
+    return (
+      <>
+        <PageHeader title={<Skeleton className="h-8 w-40" />} compactTitle="" back={routes.program(pid)} />
+        <SkeletonGroup className="border-y border-line">
+          <SkeletonRow leading={false} />
+          <SkeletonRow leading={false} />
+          <SkeletonRow leading={false} />
+        </SkeletonGroup>
+      </>
+    )
+  }
+  const index = program ? program.workouts.findIndex((w) => w.id === wid) : -1
+  if (!program || index < 0) {
+    const fallback = program ? routes.program(program.id) : routes.programs
+    return (
+      <>
+        <PageHeader title={program ? t.workoutNotFound : t.notFound} back={fallback} compact />
+        <EmptyState
+          fill
+          title={program ? t.workoutNotFound : t.notFound}
+          description={t.notFoundBody}
+          action={{ label: t.backToPrograms, onClick: () => goBack(fallback), variant: 'secondary' }}
+        />
+      </>
+    )
+  }
+  return <WorkoutEditor program={program} workout={program.workouts[index]} index={index} />
+}
+
+function WorkoutEditor({ program, workout, index }: { program: Program; workout: ProgramWorkout; index: number }) {
+  const t = useStrings(programStrings)
+  const lookup = useExerciseLookup()
+  const { text } = useL()
+  const [pickerOpen, setPickerOpen] = useState(false)
+  const [nameOpen, setNameOpen] = useState(false)
+  const [slotId, setSlotId] = useState<string | null>(null)
+  const [slotOpen, setSlotOpen] = useState(false)
+
+  const heading = t.workout(workout.name)
+  const nameOf = (s: ProgramExercise) => text(lookup(s.exerciseId).name)
+  const edit = (fn: (w: ProgramWorkout) => ProgramWorkout) =>
+    updateProgram(program.id, (p) => updateWorkout(p, workout.id, fn))
+
+  const add = (exerciseId: string) => {
+    void edit((w) => insertSlot(w, newSlot(lookup(exerciseId))))
+  }
+
+  const remove = async (slot: ProgramExercise) => {
+    if (slotId === slot.id) setSlotOpen(false)
+    const box: { before?: ProgramExercise[]; after?: string; at: number } = { at: 0 }
+    const saved = await edit((w) => {
+      box.before = w.exercises
+      box.at = w.exercises.findIndex((e) => e.id === slot.id)
+      const next = removeSlot(w, slot.id)
+      box.after = JSON.stringify(next.exercises)
+      return next
+    })
+    if (!saved || !box.before) return
+    toastUndo(t.removed(nameOf(slot)), () => {
+      void edit((w) =>
+        // Nothing else changed since: restore exactly (keeps a superset partner linked).
+        JSON.stringify(w.exercises) === box.after ? { ...w, exercises: box.before! } : insertSlot(w, slot, box.at),
+      )
+    })
+  }
+
+  // Superset numbering in order of appearance ("Superset 1", "Superset 2").
+  const groupNo = new Map<string, number>()
+  for (const s of workout.exercises) if (s.supersetGroup && !groupNo.has(s.supersetGroup)) groupNo.set(s.supersetGroup, groupNo.size + 1)
+
+  return (
+    <>
+      <PageHeader
+        title={heading}
+        leading={<DayTag index={index} label={plateLabel(workout.name, index)} size="lg" />}
+        subtitle={workout.focus || undefined}
+        back={routes.program(program.id)}
+        actions={<IconButton label={t.editWorkout} icon={<PencilSimpleIcon />} onClick={() => setNameOpen(true)} />}
+      />
+
+      {workout.exercises.length === 0 ? (
+        <EmptyState
+          title={t.workoutEmptyTitle}
+          description={t.workoutEmptyBody}
+          action={{ label: t.addExercise, onClick: () => setPickerOpen(true), icon: <PlusIcon weight="bold" /> }}
+        />
+      ) : (
+        <>
+          <ListGroupShell title={<WorkoutCounts workout={workout} />} footer={t.editorFooter}>
+            <SortableList
+              items={workout.exercises}
+              itemName={nameOf}
+              onCommit={(ids) => void edit((w) => reorderSlots(w, ids))}
+              className="flex flex-col border-y border-line"
+              itemClassName={rowDivider}
+              renderItem={(slot, { handle }) => {
+                const ex = lookup(slot.exerciseId)
+                return (
+                  <div className="flex items-stretch">
+                    <div className="flex items-center ps-1">{handle}</div>
+                    <SwipeToRemove className="flex-1" label={t.swipeRemove} onRemove={() => void remove(slot)}>
+                      <button
+                        type="button"
+                        aria-label={t.editExercise(text(ex.name))}
+                        onClick={() => {
+                          setSlotId(slot.id)
+                          setSlotOpen(true)
+                        }}
+                        className="flex min-h-14 w-full select-none items-center gap-3 py-2 ps-1 pe-4 text-start outline-offset-[-2px] transition-colors duration-fast active:bg-press"
+                      >
+                        <span className="flex min-w-0 flex-1 flex-col">
+                          <span className="truncate text-body text-ink">{text(ex.name)}</span>
+                          <span className="flex min-w-0 flex-wrap items-center gap-x-2 text-caption text-ink-2">
+                            <SlotMeta slot={slot} duration={ex.logType === 'duration'} />
+                            {slot.supersetGroup && (
+                              <span className="inline-flex items-center gap-1 text-ink">
+                                <LinkIcon size={14} weight="bold" aria-hidden />
+                                {t.superset} <Num value={groupNo.get(slot.supersetGroup) ?? 1} />
+                              </span>
+                            )}
+                          </span>
+                        </span>
+                        {slot.targetKg != null && (
+                          <Weight kg={slot.targetKg} className="shrink-0 text-label text-ink-2" />
+                        )}
+                      </button>
+                    </SwipeToRemove>
+                  </div>
+                )
+              }}
+            />
+          </ListGroupShell>
+          <div className="mt-6 px-4">
+            <Button variant="secondary" block icon={<PlusIcon weight="bold" />} onClick={() => setPickerOpen(true)}>
+              {t.addExercise}
+            </Button>
+          </div>
+        </>
+      )}
+
+      <ExercisePickerSheet
+        open={pickerOpen}
+        onOpenChange={setPickerOpen}
+        title={t.addExercise}
+        excludeIds={workout.exercises.map((e) => e.exerciseId)}
+        onPick={(id) => {
+          setPickerOpen(false)
+          add(id)
+        }}
+      />
+      <SlotSheet
+        programId={program.id}
+        workout={workout}
+        slotId={slotId}
+        open={slotOpen}
+        onOpenChange={setSlotOpen}
+        lookup={lookup}
+        onRemove={(s) => void remove(s)}
+      />
+      <WorkoutNameSheet programId={program.id} workout={workout} open={nameOpen} onOpenChange={setNameOpen} />
+    </>
+  )
+}
+
+/** "4 × 6–10 · 2:00 rest" (seconds range for timed exercises). */
+function SlotMeta({ slot, duration }: { slot: ProgramExercise; duration?: boolean }) {
+  const t = useStrings(programStrings)
+  const c = useStrings(common)
+  const reps = slot.repMin === slot.repMax ? `${slot.repMin}` : `${slot.repMin}–${slot.repMax}`
+  return (
+    <span>
+      <Interp
+        text={slot.restSec > 0 ? t.slotMeta : t.slotMetaNoRest}
+        values={{
+          scheme: <Num value={`${slot.sets} × ${reps}`} unit={duration ? c.sec : undefined} />,
+          rest: <Duration seconds={slot.restSec} />,
+        }}
+      />
+    </span>
+  )
 }

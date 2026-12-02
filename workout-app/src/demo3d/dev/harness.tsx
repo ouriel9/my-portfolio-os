@@ -14,7 +14,8 @@ import { StrictMode, useCallback, useEffect, useMemo, useRef, useState } from 'r
 import { createRoot } from 'react-dom/client'
 import { addAfterEffect, useThree } from '@react-three/fiber'
 import { DemoCanvas } from '../DemoCanvas'
-import { getClip, listClipIds } from '../clips/registry'
+import { getClip, listClipIds, registerClip } from '../clips/registry'
+import { DEV_CLIPS } from './gallery'
 import { formatReport, validateClip } from '../rig/validate'
 import type { EvaluatedFrame } from '../clips/evaluate'
 import type { CameraPreset } from '../scene/fit'
@@ -26,6 +27,9 @@ declare global {
     __demoReport?: string
   }
 }
+
+// dev fit-check clips are only registered inside the harness
+for (const c of DEV_CLIPS) if (!getClip(c.id)) registerClip(c)
 
 const q = new URLSearchParams(location.search)
 const num = (k: string) => (q.has(k) ? Number(q.get(k)) : undefined)
@@ -87,6 +91,24 @@ function Diagnostics({ clipId }: { clipId: string }) {
   )
 }
 
+/** Exposes render stats for scripts: window.__demoInfo = { frames, calls, triangles }. */
+function InfoProbe() {
+  const gl = useThree((s) => s.gl)
+  useEffect(
+    () =>
+      addAfterEffect(() => {
+        const w = window as unknown as { __demoInfo?: { frames: number; calls: number; triangles: number } }
+        const i = w.__demoInfo ?? { frames: 0, calls: 0, triangles: 0 }
+        i.frames++
+        i.calls = gl.info.render.calls
+        i.triangles = gl.info.render.triangles
+        w.__demoInfo = i
+      }),
+    [gl],
+  )
+  return null
+}
+
 function Single({ clipId }: { clipId: string }) {
   const t = num('t')
   const az = num('az')
@@ -133,7 +155,9 @@ function Single({ clipId }: { clipId: string }) {
         preserveDrawingBuffer
         onEvaluate={onEvaluate}
         onReady={() => (window.__demoReady = true)}
-      />
+      >
+        <InfoProbe />
+      </DemoCanvas>
       <pre
         ref={live}
         style={{ position: 'absolute', left: 8, top: 6, margin: 0, font: '11px ui-monospace, monospace', color: '#444' }}

@@ -10,7 +10,7 @@ import { deleteCustomExercise, saveCustomExercise } from '@/core/repo'
 import { MUSCLES, type Equipment, type ExerciseDef, type LogType, type MuscleGroup, type MuscleId } from '@/core/types'
 import { lbToKg, kgToLb } from '@/core/units'
 import { getBuiltinExercise, LIBRARY } from '@/data/library'
-import { GROUP_ORDER, MUSCLE_GROUP } from '@/data/muscles'
+import { GROUP_ORDER } from '@/data/muscles'
 import { useL, useLocale, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
 import { Button } from '@/ui/Button'
@@ -60,6 +60,26 @@ interface Draft {
   perHand: boolean
   animation: string | null
 }
+
+/** Muscles usually involved when the main group is X (shown first; "All muscles" reveals the rest). */
+const RELATED: Record<MuscleGroup, MuscleId[]> = {
+  chest: ['chest', 'upper-chest', 'front-delts', 'triceps'],
+  back: ['lats', 'upper-back', 'traps', 'lower-back', 'rear-delts', 'biceps', 'brachialis', 'forearms'],
+  shoulders: ['front-delts', 'side-delts', 'rear-delts', 'traps', 'upper-chest', 'triceps'],
+  arms: ['biceps', 'brachialis', 'forearms', 'triceps', 'front-delts'],
+  legs: ['quads', 'hamstrings', 'glutes', 'adductors', 'abductors', 'calves', 'lower-back'],
+  core: ['abs', 'obliques', 'hip-flexors', 'lower-back'],
+}
+
+const REP_RANGES: Array<[number, number]> = [
+  [3, 5],
+  [5, 8],
+  [6, 10],
+  [8, 12],
+  [10, 15],
+  [12, 20],
+  [15, 25],
+]
 
 const INCREMENTS_KG = [1, 1.25, 2.5, 5]
 const INCREMENTS_LB = [2.5, 5, 10]
@@ -121,6 +141,7 @@ export function CustomExerciseSheet({
   const [demoOpen, setDemoOpen] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [usedSets, setUsedSets] = useState(0)
+  const [allMuscles, setAllMuscles] = useState(false)
   const firstName = useRef<HTMLInputElement>(null)
   const editing = !!exercise
 
@@ -128,15 +149,22 @@ export function CustomExerciseSheet({
     if (!open) return
     setD(draftFrom(exercise, locale, initialName, initialGroup))
     setNameError(null)
+    setAllMuscles(false)
   }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }))
 
-  // Muscles of the chosen group first, then the rest (library order).
-  const muscleOrder = useMemo(
-    () => [...MUSCLES.filter((m) => MUSCLE_GROUP[m] === d.group), ...MUSCLES.filter((m) => MUSCLE_GROUP[m] !== d.group)],
-    [d.group],
-  )
+  // Related muscles of the chosen group first; the rest on demand (selected ones always stay visible).
+  const muscleOrder = useMemo(() => {
+    const related = RELATED[d.group]
+    const rest = MUSCLES.filter((m) => !related.includes(m))
+    return allMuscles ? [...related, ...rest] : [...related, ...rest.filter((m) => d.primary.includes(m) || d.secondary.includes(m))]
+  }, [d.group, allMuscles, d.primary, d.secondary])
+  const hiddenMuscles = MUSCLES.length - muscleOrder.length
+
+  const ranges = REP_RANGES.some(([a, b]) => a === d.repMin && b === d.repMax)
+    ? REP_RANGES
+    : [...REP_RANGES, [d.repMin, d.repMax] as [number, number]].sort((a, b) => a[0] - b[0] || a[1] - b[1])
 
   const increments = units === 'kg' ? INCREMENTS_KG : INCREMENTS_LB
   const incrementDisplay = units === 'kg' ? d.incrementKg : Math.round(kgToLb(d.incrementKg) * 4) / 4
@@ -309,20 +337,27 @@ export function CustomExerciseSheet({
                   </Chip>
                 ))}
             </ChipGroup>
+            {hiddenMuscles > 0 && (
+              <Button variant="ghost" className="-ms-4 self-start" onClick={() => setAllMuscles(true)}>
+                {t.allMuscles}
+              </Button>
+            )}
           </Field>
 
           {d.logType !== 'duration' && (
             <Field title={t.repRange}>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="flex min-w-0 flex-col gap-1.5">
-                  <span className="text-caption text-ink-2">{t.minReps}</span>
-                  <Stepper size="md" label={t.minReps} value={d.repMin} min={1} max={50} onValueChange={(v) => set('repMin', v)} />
-                </div>
-                <div className="flex min-w-0 flex-col gap-1.5">
-                  <span className="text-caption text-ink-2">{t.maxReps}</span>
-                  <Stepper size="md" label={t.maxReps} value={d.repMax} min={1} max={50} onValueChange={(v) => set('repMax', v)} />
-                </div>
-              </div>
+              <ChipGroup label={t.repRange} single>
+                {ranges.map(([a, b]) => (
+                  <Chip
+                    key={`${a}-${b}`}
+                    role="radio"
+                    selected={d.repMin === a && d.repMax === b}
+                    onToggle={() => setD((x) => ({ ...x, repMin: a, repMax: b }))}
+                  >
+                    <bdi dir="ltr" className="num">{`${a}–${b}`}</bdi>
+                  </Chip>
+                ))}
+              </ChipGroup>
             </Field>
           )}
 

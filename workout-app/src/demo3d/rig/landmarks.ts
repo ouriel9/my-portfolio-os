@@ -39,6 +39,7 @@ export type SideLandmark =
   | 'CalfBack'
   | 'KneeFront'
   | 'ThighFront'
+  | 'UpperThigh'
   | 'ThighBack'
   | 'UpperArmBack'
   | 'ElbowBack'
@@ -68,6 +69,7 @@ export const LANDMARK_DOC: Record<string, string> = {
   CalfBack: 'back of the lower leg, 85% down (leg-curl pad contact)',
   KneeFront: 'front of the kneecap',
   ThighFront: 'front of the thigh, 75% down (leg-curl / seated thigh pad)',
+  UpperThigh: 'front of the thigh just below the hip crease (back-extension pad)',
   ThighBack: 'back of the thigh at mid-length (seat contact)',
   UpperArmBack: 'back of the upper arm, 70% down (preacher pad)',
   ElbowBack: 'olecranon',
@@ -150,6 +152,8 @@ export function landmark(p: SolvedPose, name: Landmark): V3 {
       return toWorld(F[`${side}Thigh`], [0, THIGH - 0.005, 0.066])
     case 'ThighFront':
       return limbSurface(F[`${side}Thigh`], LEG_PROFILE, 0, 0.75 * THIGH, 1)
+    case 'UpperThigh':
+      return limbSurface(F[`${side}Thigh`], LEG_PROFILE, 0, 0.16 * THIGH, 1)
     case 'ThighBack':
       return limbSurface(F[`${side}Thigh`], LEG_PROFILE, 0, 0.5 * THIGH, -1)
     case 'UpperArmBack':

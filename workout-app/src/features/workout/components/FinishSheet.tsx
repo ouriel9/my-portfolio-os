@@ -1,0 +1,142 @@
+/**
+ * Finish sheet: a calm preview (duration, sets, volume, PRs, sets that will be
+ * dropped), "Finish workout" (primary) and "Discard workout" (ConfirmDialog
+ * that names the workout; the page offers an undo toast afterwards).
+ */
+import { useState } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useLatestBodyweight } from '@/app/hooks'
+import { getExerciseSets } from '@/core/repo'
+import { traitsOf } from '@/core/stats'
+import type { ExerciseDef, Session, WorkoutSet } from '@/core/types'
+import { useStrings } from '@/i18n'
+import { Button } from '@/ui/Button'
+import { ConfirmDialog } from '@/ui/ConfirmDialog'
+import { Duration } from '@/ui/Duration'
+import { ListGroup, ListRow } from '@/ui/List'
+import { Num } from '@/ui/Num'
+import { PRMark } from '@/ui/PRMark'
+import { Sheet } from '@/ui/Sheet'
+import { Weight } from '@/ui/Weight'
+import { useNow } from '../hooks'
+import { liveTotals, sessionPRs } from '../logic'
+import { workoutStrings } from '../strings'
+import { tpl } from '../tpl'
+
+export function FinishSheet({
+  open,
+  onOpenChange,
+  session,
+  sets,
+  lookup,
+  title,
+  onFinish,
+  onDiscard,
+}: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  session: Session
+  sets: WorkoutSet[]
+  lookup: (id: string) => ExerciseDef
+  title: string
+  onFinish: () => Promise<void>
+  onDiscard: () => void
+}) {
+  const t = useStrings(workoutStrings)
+  const now = useNow(1000, open)
+  const bw = useLatestBodyweight() ?? null
+  const [confirm, setConfirm] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const totals = liveTotals(sets, (id) => traitsOf(lookup(id)), session.bodyweightKg ?? bw)
+
+  // PR count across the workout (only computed while the sheet is open).
+  const exerciseIds = [...new Set(sets.filter((s) => s.done).map((s) => s.exerciseId))].sort()
+  const prCount = useLiveQuery(
+    async () => {
+      if (!open) return 0
+      let n = 0
+      for (const id of exerciseIds) {
+        const all = await getExerciseSets(id)
+        const prior = all.filter((s) => s.sessionId !== session.id)
+        n += sessionPRs(
+          sets.filter((s) => s.exerciseId === id),
+          prior,
+          traitsOf(lookup(id)),
+        ).size
+      }
+      return n
+    },
+    [open, exerciseIds.join('|'), sets, session.id],
+  )
+
+  const nothing = totals.done === 0 && !sets.some((s) => s.done)
+
+  return (
+    <>
+      <Sheet
+        open={open}
+        onOpenChange={onOpenChange}
+        title={t.finishTitle(title)}
+        contentClassName="px-0"
+        footer={
+          <div className="flex flex-col gap-1">
+            <Button
+              size="lg"
+              block
+              loading={busy}
+              onClick={async () => {
+                setBusy(true)
+                try {
+                  await onFinish()
+                } finally {
+                  setBusy(false)
+                }
+              }}
+            >
+              {t.finishWorkout}
+            </Button>
+            <Button size="lg" block variant="destructive" onClick={() => setConfirm(true)}>
+              {t.discardWorkout}
+            </Button>
+          </div>
+        }
+      >
+        <ListGroup insetDividers={false}>
+          <ListRow label={t.duration} trailing={<Duration seconds={(now - session.startedAt) / 1000} className="text-body text-ink" />} />
+          <ListRow label={t.sets} trailing={<Num value={totals.done} className="text-body text-ink" />} />
+          <ListRow label={t.volume} trailing={<Weight kg={Math.round(totals.volumeKg)} className="text-body text-ink" />} />
+          <ListRow
+            label={t.prs}
+            trailing={
+              prCount ? (
+                <span className="inline-flex items-center gap-2">
+                  <PRMark />
+                  <Num value={prCount} className="text-body text-ink" />
+                </span>
+              ) : (
+                <Num value={prCount ?? 0} className="text-body text-ink-2" />
+              )
+            }
+          />
+        </ListGroup>
+        {(nothing || totals.undone > 0) && (
+          <p className="px-4 pt-3 text-body text-ink-2">
+            {nothing
+              ? t.nothingLogged
+              : totals.undone === 1
+                ? t.undoneOne
+                : tpl(t.undoneMany, { n: <Num value={totals.undone} /> })}
+          </p>
+        )}
+      </Sheet>
+      <ConfirmDialog
+        open={confirm}
+        onOpenChange={setConfirm}
+        title={t.discardTitle(title)}
+        description={t.discardBody}
+        confirmLabel={t.discardConfirm(title)}
+        onConfirm={onDiscard}
+      />
+    </>
+  )
+}

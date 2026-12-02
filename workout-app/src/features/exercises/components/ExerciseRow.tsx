@@ -14,6 +14,7 @@ import { ForwardIcon } from '@/ui/icons'
 import { Num } from '@/ui/Num'
 import { Weight } from '@/ui/Weight'
 import type { BestSet } from '../data'
+import { BidiText } from './BidiText'
 import { exStrings } from '../strings'
 import { exerciseCaption } from '../text'
 
@@ -36,7 +37,9 @@ export function ExerciseRow({ exercise, best, href, onClick, trailing, chevron }
   const body = (
     <>
       <span className="flex min-w-0 flex-1 flex-col py-2">
-        <span className="text-body text-ink">{L.text(exercise.name)}</span>
+        <span className="text-body text-ink">
+          <BidiText text={L.text(exercise.name)} />
+        </span>
         <span className="text-caption text-ink-2">
           {exercise.custom ? `${t.custom} · ${caption}` : caption}
         </span>

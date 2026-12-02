@@ -1,0 +1,219 @@
+/**
+ * Settings › Data: export backup (JSON), import backup, export CSV, storage
+ * status, and "delete all data". Import and delete are the app's only
+ * ConfirmDialogs here; both name what is lost.
+ */
+import { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'wouter'
+import { setSettings, useSettings } from '@/app/settings'
+import { importBackup, type Backup } from '@/core/repo'
+import { skipRest } from '@/features/timer/api'
+import { fmtDate, getLocale, useLocale, useStrings } from '@/i18n'
+import { success, warning } from '@/native/haptics'
+import { Button } from '@/ui/Button'
+import { ConfirmDialog } from '@/ui/ConfirmDialog'
+import { ArchiveIcon, ArrowCounterClockwiseIcon, DownloadSimpleIcon, ExportIcon, TrashIcon } from '@/ui/icons'
+import { ListGroup, ListRow } from '@/ui/List'
+import { Num } from '@/ui/Num'
+import { Skeleton } from '@/ui/Skeleton'
+import { toast } from '@/ui/Toaster'
+import {
+  formatBytes,
+  ImportError,
+  parseBackupText,
+  readFileText,
+  readStorageStatus,
+  requestPersist,
+  summarizeBackup,
+  wipeAllData,
+  type BackupSummary,
+  type ImportErrorCode,
+  type StorageStatus,
+} from '../backup'
+import { fill } from '../rich'
+import { settingsStrings } from '../strings'
+import { ExportSheet, type ExportKind } from './ExportSheet'
+
+export function DataSection() {
+  const t = useStrings(settingsStrings)
+  const locale = useLocale()
+  const current = useSettings()
+  const [, navigate] = useLocation()
+  const fileRef = useRef<HTMLInputElement>(null)
+  const [exportKind, setExportKind] = useState<ExportKind | null>(null)
+  const [pending, setPending] = useState<{ backup: Backup; summary: BackupSummary } | null>(null)
+  const [error, setError] = useState<ImportErrorCode | 'write' | null>(null)
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const storage = useStorageStatus()
+
+  const onFile = async (file: File | undefined) => {
+    if (!file) return
+    setError(null)
+    try {
+      const backup = parseBackupText(await readFileText(file))
+      setPending({ backup, summary: summarizeBackup(backup) })
+    } catch (e) {
+      warning()
+      setError(e instanceof ImportError ? e.code : 'damaged')
+    } finally {
+      if (fileRef.current) fileRef.current.value = '' // the same file can be picked again
+    }
+  }
+
+  const restore = async () => {
+    if (!pending) return
+    const { backup, summary } = pending
+    setPending(null)
+    try {
+      await importBackup(backup)
+      const s = backup.data.settings.find((x) => x.id === 'app')
+      // Mirror + document language/theme follow the restored settings at once.
+      await setSettings({
+        locale: s?.locale ?? getLocale(),
+        theme: s?.theme ?? current.theme,
+        onboarded: true,
+      })
+      success()
+      toast(t.importDone, {
+        description: fill(t.restoredSummary(summary.sessions, summary.sets), {
+          sessions: <Num value={summary.sessions} />,
+          sets: <Num value={summary.sets} />,
+        }),
+      })
+    } catch {
+      warning()
+      setError('write')
+    }
+  }
+
+  const deleteAll = async () => {
+    skipRest()
+    await wipeAllData()
+    await setSettings({ locale: getLocale(), theme: 'system', units: 'kg' })
+    toast(t.deleteAllDone)
+    navigate('/onboarding', { replace: true })
+  }
+
+  const usage = storage?.usage != null ? formatBytes(storage.usage) : null
+
+  return (
+    <>
+      <ListGroup
+        title={t.data}
+        footer={
+          error ? (
+            <span role="alert" className="text-danger">
+              {fill(t.importErrors[error], { file: <bdi dir="ltr">forma-backup-….json</bdi> })}
+            </span>
+          ) : (
+            t.dataFooter
+          )
+        }
+      >
+        <ListRow icon={<ExportIcon />} label={t.exportBackup} description={t.exportBackupHelp} onClick={() => setExportKind('backup')} />
+        <ListRow
+          icon={<ArrowCounterClockwiseIcon />}
+          label={t.importBackup}
+          description={t.importBackupHelp}
+          onClick={() => {
+            setError(null)
+            fileRef.current?.click()
+          }}
+        />
+        <ListRow icon={<DownloadSimpleIcon />} label={t.exportCsv} description={t.exportCsvHelp} onClick={() => setExportKind('csv')} />
+        <ListRow
+          icon={<ArchiveIcon />}
+          label={t.storage}
+          description={
+            storage === null ? (
+              <Skeleton className="mt-1 h-3.5 w-40" />
+            ) : storage.persisted == null ? (
+              t.storageUnknown
+            ) : storage.persisted ? (
+              t.storageProtected
+            ) : (
+              t.storageUnprotected
+            )
+          }
+          detail={storage === null ? undefined : usage ? <Num value={usage.value} unit={usage.unit} /> : undefined}
+        />
+        {storage && storage.persisted === false && storage.canPersist && (
+          <li className="px-4 pb-3 ps-13">
+            <Button variant="secondary" onClick={() => void storage.protect()}>
+              {t.protect}
+            </Button>
+            {storage.denied && <p className="mt-2 text-caption text-ink-2">{t.protectFailed}</p>}
+          </li>
+        )}
+      </ListGroup>
+
+      <ListGroup>
+        <ListRow icon={<TrashIcon />} label={t.deleteAll} destructive onClick={() => setDeleteOpen(true)} />
+      </ListGroup>
+
+      <input
+        ref={fileRef}
+        type="file"
+        accept=".json,application/json"
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden
+        data-testid="backup-file"
+        onChange={(e) => void onFile(e.target.files?.[0])}
+      />
+
+      <ExportSheet kind={exportKind} onClose={() => setExportKind(null)} />
+
+      <ConfirmDialog
+        open={pending != null}
+        onOpenChange={(o) => !o && setPending(null)}
+        title={t.importTitle}
+        description={
+          pending
+            ? fill(t.importBody(pending.summary.sessions, pending.summary.sets, pending.summary.programs), {
+                date: fmtDate(pending.summary.exportedAt, locale, { day: 'numeric', month: 'short', year: 'numeric' }),
+                sessions: <Num value={pending.summary.sessions} />,
+                sets: <Num value={pending.summary.sets} />,
+                programs: <Num value={pending.summary.programs} />,
+              })
+            : undefined
+        }
+        confirmLabel={t.importConfirm}
+        onConfirm={restore}
+      />
+
+      <ConfirmDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        title={t.deleteAllTitle}
+        description={t.deleteAllBody}
+        confirmLabel={t.deleteAll}
+        onConfirm={deleteAll}
+      />
+    </>
+  )
+}
+
+function useStorageStatus(): (StorageStatus & { denied: boolean; protect: () => Promise<void> }) | null {
+  const [status, setStatus] = useState<StorageStatus | null>(null)
+  const [denied, setDenied] = useState(false)
+  useEffect(() => {
+    let alive = true
+    readStorageStatus()
+      .then((s) => alive && setStatus(s))
+      .catch(() => alive && setStatus({ persisted: null, usage: null, canPersist: false }))
+    return () => {
+      alive = false
+    }
+  }, [])
+  if (!status) return null
+  return {
+    ...status,
+    denied,
+    protect: async () => {
+      const ok = await requestPersist()
+      setDenied(!ok)
+      setStatus(await readStorageStatus())
+    },
+  }
+}

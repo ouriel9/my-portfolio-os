@@ -19,7 +19,7 @@ export const Mannequin = forwardRef<MannequinView, MannequinProps>(function Mann
   { bodyColor = DEFAULT_BODY_COLOR, accent = DEFAULT_ACCENT, highlight, pose },
   ref,
 ) {
-  const view = useMemo(() => new MannequinView({ bodyColor, accent }), []) // eslint-disable-line react-hooks/exhaustive-deps
+  const view = useMemo(() => new MannequinView({ bodyColor, accent }), [])
   const invalidate = useThree((s) => s.invalidate)
   useImperativeHandle(ref, () => view, [view])
   useEffect(() => () => view.dispose(), [view])
@@ -33,7 +33,7 @@ export const Mannequin = forwardRef<MannequinView, MannequinProps>(function Mann
     view.setHighlight(highlight, !first.done)
     first.done = true
     invalidate()
-  }, [view, hKey, invalidate]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [view, hKey, invalidate])
   useEffect(() => {
     if (pose) {
       view.setPose(pose)

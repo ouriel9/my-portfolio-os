@@ -54,6 +54,7 @@ describe('names and labels', () => {
     expect(nextWorkoutName([])).toBe('A')
     expect(nextWorkoutName([{ name: 'A' }, { name: 'B' }])).toBe('C')
     expect(nextWorkoutName([{ name: 'a' }, { name: 'C' }])).toBe('B')
+    expect(nextWorkoutName([{ name: 'Push' }, { name: 'Pull' }, { name: 'Legs' }])).toBe('D')
   })
 
   it('blank workouts are A, B, C… and clamp to at least one', () => {

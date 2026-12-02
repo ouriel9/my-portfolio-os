@@ -25,6 +25,7 @@ import { CustomExerciseSheet } from './components/CustomExerciseSheet'
 import { ExerciseRow } from './components/ExerciseRow'
 import { FilterSheet } from './components/FilterSheet'
 import { SearchBar } from './components/SearchBar'
+import { StickyBar } from './components/StickyBar'
 import { useLastBests } from './hooks'
 import { groupByMuscle, NO_FILTERS, useExerciseListModel, type Filters } from './model'
 import { exStrings } from './strings'
@@ -88,7 +89,7 @@ export default function LibraryPage() {
         actions={<IconButton label={t.createExercise} icon={<PlusIcon />} onClick={() => setCreateOpen(true)} />}
       />
 
-      <div className="sticky top-[calc(var(--safe-top)+3rem)] z-sticky bg-bg px-4 pb-3">
+      <StickyBar>
         <SearchBar
           query={query}
           onQueryChange={setQuery}
@@ -96,7 +97,7 @@ export default function LibraryPage() {
           onFiltersChange={setFilters}
           onOpenFilters={() => setFiltersOpen(true)}
         />
-      </div>
+      </StickyBar>
 
       {program === undefined ? (
         <SkeletonGroup className="mt-4 flex flex-col">
@@ -119,7 +120,7 @@ export default function LibraryPage() {
       ) : sections ? (
         <div className="flex flex-col">
           {sections.workouts.length > 0 && (
-            <section aria-label={t.inProgram} className="mt-3 flex flex-col gap-6">
+            <section aria-label={t.inProgram} className="mt-3 flex flex-col gap-2">
               <h2 className="px-4 text-title text-ink">{t.inProgram}</h2>
               {sections.workouts.map((w) => (
                 <ListGroup
@@ -130,7 +131,6 @@ export default function LibraryPage() {
                       {w.focus && <span className="truncate">{w.focus}</span>}
                     </span>
                   }
-                  className="-mt-3"
                 >
                   {w.items.map(row)}
                 </ListGroup>
@@ -138,10 +138,10 @@ export default function LibraryPage() {
             </section>
           )}
           {sections.groups.length > 0 && (
-            <section aria-label={c.nav.exercises} className="mt-10 flex flex-col gap-6 first:mt-3">
+            <section aria-label={c.nav.exercises} className="mt-10 flex flex-col gap-2 first:mt-3">
               {sections.workouts.length > 0 && <h2 className="px-4 text-title text-ink">{t.allExercises}</h2>}
               {sections.groups.map(({ group, items }) => (
-                <ListGroup key={group} title={c.groups[group]} className="-mt-3">
+                <ListGroup key={group} title={c.groups[group]}>
                   {items.map(row)}
                 </ListGroup>
               ))}

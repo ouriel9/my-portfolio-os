@@ -1,4 +1,363 @@
-/** Placeholder — implemented by the feature module owner. */
+/**
+ * Train tab (route "/") — rotation first. The screen title IS the next workout
+ * (big plate letter, focus, when it was last done), followed by what it
+ * contains, one primary "Start workout A" in the thumb zone and a quiet
+ * "Pick another workout". While a session runs, the same hero becomes
+ * "Resume" with elapsed time and set progress. Below: this week (inline, no
+ * tiles) and the active program.
+ */
+import { useMemo, useState } from 'react'
+import { useLocation } from 'wouter'
+import { weekStreak } from '@/core/dates'
+import { startSession } from '@/core/repo'
+import type { Program, Session } from '@/core/types'
+import { routes } from '@/app/routes'
+import { useExerciseLookup } from '@/data/library'
+import { useL, useStrings } from '@/i18n'
+import { common } from '@/i18n/common'
+import { tap } from '@/native/haptics'
+import { Button, EmptyState, ListGroup, ListRow, Num, PageHeader, Skeleton, SkeletonGroup, SkeletonRow, toastError } from '@/ui'
+import { BarbellIcon, GearIcon, SwapIcon, WrenchIcon } from '@/ui/icons'
+import { Interp } from '@/features/programs/components/Interp'
+import { NewProgramSheet } from '@/features/programs/components/NewProgramSheet'
+import { isShortName, letterFor, plateLabel, splitLabel } from '@/features/programs/model'
+import { programStrings } from '@/features/programs/strings'
+import {
+  DayPlate,
+  Elapsed,
+  ExercisePreview,
+  IconLink,
+  PickWorkoutSheet,
+  SessionExerciseList,
+  useLastDoneLabel,
+  WeekStrip,
+} from './components/TrainParts'
+import { useNextOverride } from './nextOverride'
+import { homeStrings } from './strings'
+import { breakDays, buildWeek, resolveNext, typicalMinutes, weekSessionCount } from './train'
+import { useLastLoads, useTrainSnapshot, type TrainSnapshot } from './useTrain'
+
 export default function TrainPage() {
-  return <div className="p-6">TrainPage</div>
+  const snap = useTrainSnapshot()
+  if (!snap) return <TrainSkeleton />
+  if (snap.active) return <ActiveHero snap={snap} session={snap.active} />
+  if (!snap.program) return <NoProgram />
+  return <NextHero snap={snap} program={snap.program} />
 }
+
+/* ───────────────────────── Header ───────────────────────── */
+
+function HeaderActions() {
+  const t = useStrings(homeStrings)
+  return (
+    <>
+      <IconLink href={routes.tools()} label={t.tools} icon={<WrenchIcon />} />
+      <IconLink href={routes.settings} label={t.settings} icon={<GearIcon />} />
+    </>
+  )
+}
+
+/* ───────────────────────── Next workout ───────────────────────── */
+
+function NextHero({ snap, program }: { snap: TrainSnapshot; program: Program }) {
+  const t = useStrings(homeStrings)
+  const p = useStrings(programStrings)
+  const c = useStrings(common)
+  const [, navigate] = useLocation()
+  const lookup = useExerciseLookup()
+  const override = useNextOverride()
+  const lastDone = useLastDoneLabel()
+  const [pickOpen, setPickOpen] = useState(false)
+  const [starting, setStarting] = useState(false)
+
+  const next = useMemo(
+    () => resolveNext(program, snap.lastRotation ? [snap.lastRotation] : [], override),
+    [program, snap.lastRotation, override],
+  )
+  const workout = next?.workout ?? null
+  const ids = useMemo(() => workout?.exercises.map((e) => e.exerciseId) ?? [], [workout])
+  const loads = useLastLoads(ids)
+
+  if (!next || !workout) {
+    return (
+      <>
+        <PageHeader title={c.nav.train} actions={<HeaderActions />} />
+        <EmptyState
+          fill
+          title={t.noWorkoutsTitle}
+          description={t.noWorkoutsBody}
+          action={{ label: t.editProgram, onClick: () => navigate(routes.program(program.id)) }}
+        />
+        <ProgramSection snap={snap} program={program} />
+      </>
+    )
+  }
+
+  const index = program.workouts.findIndex((w) => w.id === workout.id)
+  const heading = p.workout(workout.name)
+  const info = snap.byWorkout[workout.id]
+  const minutes = typicalMinutes(info?.durations ?? [])
+  const gap = breakDays(snap.lastFinishedAt)
+  const firstTime = !info && loads !== undefined && Object.keys(loads).length === 0
+
+  const start = async () => {
+    if (starting) return
+    setStarting(true)
+    tap()
+    try {
+      await startSession({ program, workout })
+      navigate(routes.workout)
+    } catch (err) {
+      console.error(err)
+      toastError(t.startError)
+      setStarting(false)
+    }
+  }
+
+  return (
+    <>
+      <PageHeader
+        title={heading}
+        leading={<DayPlate index={index} label={plateLabel(workout.name, index)} />}
+        subtitle={workout.focus || undefined}
+        actions={<HeaderActions />}
+      />
+
+      <div className="-mt-2 px-4">
+        <p className="text-caption text-ink-2">
+          {lastDone(info?.lastEndedAt)}
+          {workout.exercises.length > 0 && (
+            <>
+              {' · '}
+              <Interp text={t.exercises(workout.exercises.length)} values={{ n: <Num value={workout.exercises.length} /> }} />
+            </>
+          )}
+          {minutes != null && (
+            <>
+              {' · '}
+              <Interp text={t.aboutMinutes} values={{ n: <Num value={minutes} unit={c.min} /> }} />
+            </>
+          )}
+        </p>
+        {next.overridden && <p className="text-caption text-ink-2">{t.pickedInstead(p.workout(next.rotation.name))}</p>}
+      </div>
+
+      {gap != null && (
+        <div className="mx-4 mt-4 rounded-lg bg-surface px-4 py-3 light:border light:border-line">
+          <p className="text-label text-ink">{t.breakTitle}</p>
+          <p className="mt-1 text-body text-ink-2">
+            <Interp text={t.breakBody} values={{ n: <Num value={gap} /> }} />
+          </p>
+        </div>
+      )}
+
+      {workout.exercises.length === 0 ? (
+        <EmptyState
+          title={t.emptyWorkoutTitle(heading)}
+          description={t.emptyWorkoutBody}
+          action={{
+            label: t.addExercises,
+            onClick: () => navigate(routes.programWorkout(program.id, workout.id)),
+          }}
+        />
+      ) : (
+        <>
+          <div className="mt-6">
+            <ExercisePreview slots={workout.exercises} lookup={lookup} loads={loads} />
+            {firstTime && <p className="px-4 pt-2 text-caption text-ink-3">{t.firstTime}</p>}
+          </div>
+          <div className="mt-6 flex flex-col gap-2 px-4">
+            <Button size="lg" block loading={starting} onClick={() => void start()}>
+              {t.start(workout.name)}
+            </Button>
+            {program.workouts.length > 1 && (
+              <Button variant="ghost" block icon={<SwapIcon />} onClick={() => setPickOpen(true)}>
+                {t.pickAnother}
+              </Button>
+            )}
+          </div>
+        </>
+      )}
+
+      <WeekSection snap={snap} program={program} />
+      <ProgramSection snap={snap} program={program} />
+
+      <PickWorkoutSheet
+        open={pickOpen}
+        onOpenChange={setPickOpen}
+        program={program}
+        current={workout}
+        rotation={next.rotation}
+        lastDoneOf={(wid) => snap.byWorkout[wid]?.lastEndedAt ?? null}
+      />
+    </>
+  )
+}
+
+/* ───────────────────────── Session in progress ───────────────────────── */
+
+function ActiveHero({ snap, session }: { snap: TrainSnapshot; session: Session }) {
+  const t = useStrings(homeStrings)
+  const p = useStrings(programStrings)
+  const c = useStrings(common)
+  const { text } = useL()
+  const [, navigate] = useLocation()
+  const lookup = useExerciseLookup()
+  const program = snap.program && snap.program.id === session.programId ? snap.program : null
+  const index = program ? program.workouts.findIndex((w) => w.id === session.workoutId) : -1
+  const title = session.title.trim()
+  const heading = title ? p.workout(title) : c.nav.train
+  const label = isShortName(title) ? title : index >= 0 ? letterFor(index) : <BarbellIcon size={28} weight="bold" />
+  const done = snap.progress?.done ?? 0
+  const total = snap.progress?.total ?? 0
+  const pct = total ? Math.round((done / total) * 100) : 0
+
+  const items = session.exercises.map((e) => ({
+    id: e.id,
+    name: text(lookup(e.exerciseId).name),
+    done: snap.progress?.byExercise[e.id]?.done ?? 0,
+    total: snap.progress?.byExercise[e.id]?.total ?? 0,
+  }))
+
+  return (
+    <>
+      <PageHeader
+        title={heading}
+        leading={<DayPlate index={index} label={label} />}
+        subtitle={session.focus || undefined}
+        actions={<HeaderActions />}
+      />
+      <div className="-mt-2 flex flex-col gap-3 px-4">
+        <p className="flex items-center gap-2 text-body text-ink-2">
+          <span className="font-semibold text-ink">{t.inProgress}</span>
+          <span aria-hidden>·</span>
+          <span className="sr-only">{t.elapsed}</span>
+          <Elapsed since={session.startedAt} className="text-ink" />
+        </p>
+        <div className="flex flex-col gap-2">
+          <div
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={total}
+            aria-valuenow={done}
+            aria-label={t.setsDone.replace('{done}', String(done)).replace('{total}', String(total))}
+            className="h-1.5 overflow-hidden rounded-full bg-tonal"
+          >
+            <div className="h-full rounded-full bg-ink" style={{ width: `${pct}%` }} />
+          </div>
+          <p className="text-caption text-ink-2" aria-hidden>
+            <Interp text={t.setsDone} values={{ done: <Num value={done} />, total: <Num value={total} /> }} />
+          </p>
+        </div>
+      </div>
+
+      {items.length > 0 && (
+        <div className="mt-6">
+          <SessionExerciseList items={items} />
+        </div>
+      )}
+
+      <div className="mt-6 px-4">
+        <Button size="lg" block onClick={() => navigate(routes.workout)}>
+          {title ? t.resume(title) : t.resumeGeneric}
+        </Button>
+      </div>
+
+      <WeekSection snap={snap} program={snap.program} />
+      {snap.program && <ProgramSection snap={snap} program={snap.program} />}
+    </>
+  )
+}
+
+/* ───────────────────────── Week + program ───────────────────────── */
+
+function WeekSection({ snap, program }: { snap: TrainSnapshot; program: Program | null }) {
+  const t = useStrings(homeStrings)
+  const now = Date.now()
+  const week = useMemo(
+    () => buildWeek(snap.week, program, now, snap.settings.weekStartsOn),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [snap.week, program, snap.settings.weekStartsOn],
+  )
+  const count = weekSessionCount(week)
+  const streak = weekStreak(snap.starts, now, snap.settings.weekStartsOn)
+  return (
+    <section aria-labelledby="train-week" className="mt-10 px-4">
+      <h2 id="train-week" className="mb-3 text-title text-ink">
+        {t.thisWeek}
+      </h2>
+      <WeekStrip days={week} program={program} />
+      <p className="mt-3 text-body text-ink-2">
+        <Interp text={t.weekCount(count)} values={{ n: <Num value={count} /> }} />
+        {streak >= 2 && (
+          <>
+            {' · '}
+            <Interp text={t.streak(streak)} values={{ n: <Num value={streak} /> }} />
+          </>
+        )}
+      </p>
+    </section>
+  )
+}
+
+function ProgramSection({ program }: { snap: TrainSnapshot; program: Program }) {
+  const t = useStrings(homeStrings)
+  const p = useStrings(programStrings)
+  const exercises = program.workouts.reduce((n, w) => n + w.exercises.length, 0)
+  return (
+    <ListGroup title={t.program} className="mt-8">
+      <ListRow
+        label={program.name}
+        description={
+          <Interp
+            text={p.programMeta(exercises)}
+            values={{ split: <Num value={splitLabel(program.workouts)} />, n: <Num value={exercises} /> }}
+          />
+        }
+        detail={t.allPrograms}
+        href={routes.programs}
+      />
+    </ListGroup>
+  )
+}
+
+/* ───────────────────────── Empty + loading ───────────────────────── */
+
+function NoProgram() {
+  const t = useStrings(homeStrings)
+  const c = useStrings(common)
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <PageHeader title={c.nav.train} actions={<HeaderActions />} />
+      <EmptyState fill title={t.emptyTitle} description={t.emptyBody} action={{ label: t.choose, onClick: () => setOpen(true) }} />
+      <NewProgramSheet open={open} onOpenChange={setOpen} activate="always" />
+    </>
+  )
+}
+
+function TrainSkeleton() {
+  return (
+    <div className="pt-safe">
+      <div className="h-12" />
+      <SkeletonGroup>
+        <div className="flex items-center gap-3 px-4 pb-4 pt-1">
+          <Skeleton className="size-14 rounded-md" />
+          <div className="flex flex-1 flex-col gap-2">
+            <Skeleton className="h-7 w-32" />
+            <Skeleton className="h-4 w-48" />
+          </div>
+        </div>
+        <div className="mt-6 border-y border-line">
+          {Array.from({ length: 5 }, (_, i) => (
+            <SkeletonRow key={i} leading={false} />
+          ))}
+        </div>
+        <div className="mt-6 px-4">
+          <Skeleton className="h-14 w-full rounded-md" />
+        </div>
+      </SkeletonGroup>
+    </div>
+  )
+}
+

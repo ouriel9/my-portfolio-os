@@ -1,0 +1,121 @@
+import 'fake-indexeddb/auto'
+import { describe, expect, it } from 'vitest'
+import { FormaDB } from '@/core/db'
+import { BACKUP_FORMAT, BACKUP_VERSION, exportBackup, importBackup, type Backup } from '@/core/repo'
+import { backupFilename, csvBlob, formatBytes, ImportError, parseBackupText, summarizeBackup, wipeAllData } from './backup'
+import { fill } from './rich'
+
+const backup = (patch: Partial<Backup['data']> = {}): Backup => ({
+  format: BACKUP_FORMAT,
+  version: BACKUP_VERSION,
+  exportedAt: Date.UTC(2026, 11, 2, 9),
+  data: {
+    programs: [{ id: 'p1', name: 'A/B', workouts: [], createdAt: 1, updatedAt: 1 }],
+    sessions: [
+      { id: 's1', title: 'A', startedAt: 1, endedAt: 2, exercises: [] },
+      { id: 's2', title: 'B', startedAt: 3, endedAt: null, exercises: [] },
+    ],
+    sets: [
+      { id: 'x1', sessionId: 's1', sessionExerciseId: 'e1', exerciseId: 'bench', index: 0, kind: 'normal', weightKg: 80, reps: 8, done: true, completedAt: 2, createdAt: 1 },
+      { id: 'x2', sessionId: 's2', sessionExerciseId: 'e2', exerciseId: 'bench', index: 0, kind: 'normal', weightKg: null, reps: null, done: false, completedAt: 0, createdAt: 3 },
+    ],
+    bodyweights: [],
+    customExercises: [],
+    settings: [],
+    exercisePrefs: [],
+    ...patch,
+  },
+})
+
+describe('backupFilename', () => {
+  it('uses the local calendar day, zero padded', () => {
+    expect(backupFilename('backup', new Date(2026, 0, 5, 23, 59))).toBe('forma-backup-2026-01-05.json')
+    expect(backupFilename('csv', new Date(2026, 11, 2, 0, 1))).toBe('forma-sets-2026-12-02.csv')
+  })
+
+  it('accepts epoch ms', () => {
+    expect(backupFilename('backup', new Date(2025, 8, 9).getTime())).toBe('forma-backup-2025-09-09.json')
+  })
+})
+
+describe('formatBytes', () => {
+  it('rounds to a short human size', () => {
+    expect(formatBytes(120)).toEqual({ value: 1, unit: 'KB' })
+    expect(formatBytes(48_400)).toEqual({ value: 48, unit: 'KB' })
+    expect(formatBytes(1_234_567)).toEqual({ value: 1.2, unit: 'MB' })
+    expect(formatBytes(2_500_000_000)).toEqual({ value: 2.5, unit: 'GB' })
+  })
+})
+
+describe('parseBackupText', () => {
+  it('accepts a valid backup (with or without BOM)', () => {
+    const text = JSON.stringify(backup())
+    expect(parseBackupText(text).data.sets).toHaveLength(2)
+    expect(parseBackupText('﻿' + text).format).toBe(BACKUP_FORMAT)
+  })
+
+  const code = (text: string) => {
+    try {
+      parseBackupText(text)
+      return 'ok'
+    } catch (e) {
+      return e instanceof ImportError ? e.code : 'other'
+    }
+  }
+
+  it('maps every failure to a user-facing code', () => {
+    expect(code('not json')).toBe('format')
+    expect(code('{"hello":1}')).toBe('format')
+    expect(code(JSON.stringify({ ...backup(), version: BACKUP_VERSION + 1 }))).toBe('version')
+    expect(code(JSON.stringify({ ...backup(), data: { programs: [] } }))).toBe('damaged')
+    expect(code(JSON.stringify(backup({ sets: [{ id: 1 } as never] })))).toBe('damaged')
+    expect(code(JSON.stringify(backup({ programs: [null as never] })))).toBe('damaged')
+    expect(code(JSON.stringify(backup({ exercisePrefs: 'x' as never })))).toBe('damaged')
+  })
+})
+
+describe('summarizeBackup', () => {
+  it('counts finished workouts and logged sets only', () => {
+    expect(summarizeBackup(backup())).toEqual({ exportedAt: Date.UTC(2026, 11, 2, 9), sessions: 1, sets: 1, programs: 1 })
+  })
+})
+
+describe('csvBlob', () => {
+  it('prefixes a UTF-8 BOM for Excel', async () => {
+    const b = csvBlob('a,b\n1,2')
+    const buf = await new Promise<ArrayBuffer>((resolve) => {
+      const r = new FileReader()
+      r.onload = () => resolve(r.result as ArrayBuffer)
+      r.readAsArrayBuffer(b)
+    })
+    const bytes = new Uint8Array(buf)
+    expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf])
+    expect(b.type).toContain('text/csv')
+  })
+})
+
+describe('export → wipe → import round trip', () => {
+  it('restores exactly what was exported', async () => {
+    const d = new FormaDB('roundtrip-test')
+    const b = backup({ settings: [{ id: 'app' } as never] })
+    await importBackup(b, d)
+    const exported = await exportBackup(d)
+    await wipeAllData(d)
+    expect(await d.sets.count()).toBe(0)
+    expect(await d.programs.count()).toBe(0)
+    await importBackup(parseBackupText(JSON.stringify(exported)), d)
+    expect(await d.sets.count()).toBe(2)
+    expect(await d.sessions.count()).toBe(2)
+    expect((await d.programs.get('p1'))?.name).toBe('A/B')
+    d.close()
+  })
+})
+
+describe('fill', () => {
+  it('replaces slots with nodes and keeps text', () => {
+    const out = fill('{a} sets · {b}', { a: 3, b: 'x' })
+    expect(out).toHaveLength(5)
+    expect(out[2]).toBe(' sets · ')
+    expect(fill('{missing} ok', {})).toEqual(['', '{missing}', ' ok'])
+  })
+})

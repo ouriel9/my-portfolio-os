@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Forma progress panels — dev harness (temporary)</title>
+    <script>
+      (function () {
+        try {
+          var l = localStorage.getItem('forma.locale') === 'en' ? 'en' : 'he';
+          document.documentElement.lang = l;
+          document.documentElement.dir = l === 'he' ? 'rtl' : 'ltr';
+          var m = JSON.parse(localStorage.getItem('forma.settings.mirror') || '{}');
+          document.documentElement.dataset.theme = m.theme === 'light' ? 'light' : 'dark';
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/features/progress/dev/harness.tsx"></script>
+  </body>
+</html>

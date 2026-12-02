@@ -558,7 +558,8 @@ function solveLeg(side: Side, spec: LegSpec | undefined, pelvis: Frame, hip: V3)
     foot = { ...foot, o: addScaled(l.plant, n, ANKLE_HEIGHT) }
     const lift = (l.heelLift ?? 0) * DEG
     if (lift !== 0) {
-      const ball = toWorld(foot, [0, -ANKLE_HEIGHT, BALL_OF_FOOT])
+      // pivot between the ball and the toe tip: the shoe is rigid, so this keeps the toes on the floor
+      const ball = toWorld(foot, [0, -ANKLE_HEIGHT, BALL_OF_FOOT + 0.035])
       const r = (v: V3) => rotateAxis(v, foot.x, lift)
       foot = { o: add(ball, r(sub(foot.o, ball))), x: foot.x, y: r(foot.y), z: r(foot.z) }
     }

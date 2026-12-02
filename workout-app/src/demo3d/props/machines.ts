@@ -556,10 +556,27 @@ export class LegPress extends Assembly<LegPressState> {
       footPlate: { p: c, normal: this.plateNormal, axis: this.plateUp },
       plantL: { p: add(c, [0.15, 0, 0]), normal: this.plateNormal, axis: this.plateUp },
       plantR: { p: add(c, [-0.15, 0, 0]), normal: this.plateNormal, axis: this.plateUp },
-      handleL: { p: add(sit, [0.29, 0.06, 0.12]), axis: Z },
-      handleR: { p: add(sit, [-0.29, 0.06, 0.12]), axis: Z },
+      handleL: { p: this.handle('l'), axis: this.handleAxis },
+      handleR: { p: this.handle('r'), axis: this.handleAxis },
     }
   }
+  /** Side handle beside the hip, reachable with relaxed arms. */
+  private handle(side: 'l' | 'r'): V3 {
+    return toWorld(this.fig.frames.pelvis, [side === 'l' ? 0.27 : -0.27, 0.05, 0.06])
+  }
+  /** Handle axis: across the palm of a forearm reaching down to it (solved once). */
+  private get handleAxis(): V3 {
+    if (this._axis) return this._axis
+    const fwd = this.fig.frames.pelvis.z
+    const s = solvePose({
+      root: { pos: this.hipLocal, pitch: -this.recline },
+      arms: { l: { grip: this.handle('l'), thumb: fwd, pole: [0.6, 0, -1], poleSpace: 'body' } },
+    })
+    const D = normalize(sub(s.joints.lWrist, s.joints.lElbow))
+    this._axis = normalize(sub(fwd, scale(D, dot(fwd, D))))
+    return this._axis
+  }
+  private _axis?: V3
   protected localBounds(): Bounds {
     return { min: [-0.55, 0, -1.0], max: [0.55, 1.75, 1.5] }
   }
@@ -588,9 +605,10 @@ export class LegPress extends Assembly<LegPressState> {
     b.add('frame', geo.beam([0, 0.07, -0.25], addScaled(bc, this.back.n, -0.1), 0.08, X))
     b.add('frame', geo.beam([0, 0.07, sit[2]], addScaled(sit, this.seatN, -0.1), 0.08, X))
     for (const sx of [-1, 1]) {
-      const h = add(sit, [sx * 0.29, 0.06, 0.12])
-      addHandle(b, h, Z, 0.16)
-      b.add('frame', geo.tube(addScaled(h, Z, -0.08), [sx * 0.29, 0.1, h[2] - 0.2], 0.035, 0.035, X))
+      const h = this.handle(sx > 0 ? 'l' : 'r')
+      const ax = this.handleAxis
+      addHandle(b, h, ax, 0.13)
+      b.add('frame', geo.tube(addScaled(h, ax, -0.065), [sx * 0.3, 0.1, h[2] - 0.1], 0.035, 0.035, X))
     }
     root.add(b.build(mats, 'leg-press'))
     // sled
@@ -890,7 +908,7 @@ export class AbCrunch extends Assembly<AbCrunchState> {
   }
   private handleLocal(side: 'l' | 'r', flex: number): V3 {
     const sx = side === 'l' ? 1 : -1
-    return toWorld(this.thorax(flex), [sx * 0.15, 0.36, 0.12])
+    return toWorld(this.thorax(flex), [sx * 0.2, 0.55, 0.2])
   }
   /** World grip points for a flexion (thumbs point back along the thorax). */
   handles(flex: number): { l: Anchor; r: Anchor } {

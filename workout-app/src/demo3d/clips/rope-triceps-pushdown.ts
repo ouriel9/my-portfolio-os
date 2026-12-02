@@ -57,7 +57,7 @@ export const ropeTricepsPushdown = defineClip({
   id: 'rope-triceps-pushdown',
   title: 'Rope triceps pushdown',
   durationSec: timing.durationSec,
-  camera: { azimuthDeg: 62, elevationDeg: 10, zoom: 1.05 },
+  camera: { azimuthDeg: 122, elevationDeg: 10, fit: 'figure', zoom: 0.92 },
   phases: timing.phases,
   muscles: { primary: ['triceps'], secondary: ['forearms'] },
   props: { tower },

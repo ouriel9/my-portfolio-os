@@ -6,7 +6,7 @@ import { forwardRef, useId, type InputHTMLAttributes, type TextareaHTMLAttribute
 import { cn } from '@/ui/cn'
 
 export const fieldClass =
-  'w-full min-w-0 rounded-md border border-control bg-surface px-3 text-body text-ink ' +
+  'min-w-0 rounded-md border border-control bg-surface px-3 text-body text-ink ' +
   'placeholder:text-ink-3 focus-visible:border-focus focus-visible:outline-none aria-invalid:border-danger'
 
 export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange'> {
@@ -36,7 +36,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
         onChange={(e) => onValueChange(e.target.value)}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errId : undefined}
-        className={cn(fieldClass, 'h-11')}
+        className={cn(fieldClass, 'h-11 w-full')}
         {...rest}
       />
       {error && (
@@ -67,7 +67,7 @@ export function TextAreaField({ label, value, onValueChange, className, id, rows
         rows={rows}
         value={value}
         onChange={(e) => onValueChange(e.target.value)}
-        className={cn(fieldClass, 'resize-none py-2.5')}
+        className={cn(fieldClass, 'w-full resize-none py-2.5')}
         {...rest}
       />
     </div>

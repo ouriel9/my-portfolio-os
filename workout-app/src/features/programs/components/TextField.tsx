@@ -6,8 +6,7 @@ import { forwardRef, useId, type InputHTMLAttributes, type TextareaHTMLAttribute
 import { cn } from '@/ui/cn'
 
 const field =
-  'w-full rounded-md border border-control bg-surface px-4 text-body text-ink placeholder:text-ink-3 ' +
-  'transition-colors duration-fast focus:border-focus'
+  'w-full rounded-md border border-control bg-surface px-4 text-body text-ink placeholder:text-ink-3'
 
 interface Common {
   label: string

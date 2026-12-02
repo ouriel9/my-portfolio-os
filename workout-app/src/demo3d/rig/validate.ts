@@ -6,7 +6,7 @@
  *
  * Used by `validate.test.ts` (CI) and the dev harness overlay.
  */
-import { type V3, angleBetween, dist, dot, isFiniteV, normalize, rejectFrom, sub, RAD } from './math'
+import { angleBetween, dist, dot, isFiniteV, normalize, sub, RAD } from './math'
 import { type SolvedPose, SIDES } from './pose'
 import { landmark } from './landmarks'
 import { evaluateClip } from '../clips/evaluate'
@@ -195,6 +195,3 @@ export function formatReport(r: ValidationReport): string {
   return `${r.clipId}: ${r.issues.length} issue(s)\n${lines.join('\n')}`
 }
 
-/** Exposed for tests. */
-export const _internal = { rejectFrom }
-export type { V3 }

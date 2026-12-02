@@ -13,6 +13,7 @@ import { ensureSeed } from '@/app/seed'
 import { applyTheme } from '@/app/settings'
 import { shellStrings } from '@/app/strings'
 import { toast } from '@/ui/Toaster'
+import { initRestTimerSync } from '@/features/timer/sync'
 
 const native = (() => {
   try {
@@ -27,6 +28,9 @@ const BG_HEX = { dark: '#100e0d', light: '#f8f6f5' } as const
 
 applyDocumentLocale()
 applyTheme()
+// Rest timer: finish ticker, in-app cue, Android notification bridge, iOS/web fallbacks.
+// Must run at startup so changes made from the notification while the app was dead are adopted.
+initRestTimerSync()
 
 void navigator.storage?.persist?.().catch(() => undefined)
 

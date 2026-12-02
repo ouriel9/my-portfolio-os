@@ -13,7 +13,7 @@ import type { ExerciseDef } from '@/core/types'
 import { useL, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
 import { cn } from '@/ui/cn'
-import { CubeIcon, PauseIcon, PlayIcon } from '@/ui/icons'
+import { CubeIcon, InfoIcon, PauseIcon, PlayIcon } from '@/ui/icons'
 import { AnimatePresence, iconSwap, m, useReducedMotion } from '@/ui/motion'
 import { SegmentedControl } from '@/ui/SegmentedControl'
 import { select } from '@/native/haptics'
@@ -58,13 +58,6 @@ export function TechniqueViewer({ exercise, compact, className }: TechniqueViewe
     if (near) setMounted(true)
   }, [near])
 
-  // A new exercise (alternatives tap) starts from the hero view again.
-  useEffect(() => {
-    setPreset('three-quarter')
-    setReady(false)
-    setStatus((s) => (s === 'error' ? s : 'loading'))
-  }, [exercise.id, exercise.animation])
-
   const onStatus = useCallback((s: ViewerStatus) => setStatus(s), [])
   const onReady = useCallback(() => setReady(true), [])
   const onError = useCallback(() => setStatus('error'), [])
@@ -87,7 +80,6 @@ export function TechniqueViewer({ exercise, compact, className }: TechniqueViewe
           <ViewerBoundary onError={onError}>
             <Suspense fallback={null}>
               <div
-                key={`${exercise.id}:${exercise.animation ?? ''}`}
                 role="img"
                 aria-label={t.viewerLabel(L.text(exercise.name))}
                 className={cn(
@@ -122,13 +114,6 @@ export function TechniqueViewer({ exercise, compact, className }: TechniqueViewe
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-8 text-center">
             <CubeIcon aria-hidden className="size-10 text-ink-3" />
             <p className="max-w-[28ch] text-body text-ink-2">{t.viewerError}</p>
-          </div>
-        )}
-
-        {status === 'fallback' && (
-          <div className="pointer-events-none absolute inset-x-0 top-0 p-3">
-            <p className="text-label text-ink">{t.demoPreparing}</p>
-            <p className="mt-0.5 max-w-[30ch] text-caption text-ink-2">{t.demoPreparingBody}</p>
           </div>
         )}
 
@@ -188,6 +173,15 @@ export function TechniqueViewer({ exercise, compact, className }: TechniqueViewe
           </div>
         )}
       </div>
+
+      {status === 'fallback' && (
+        <p className="-mt-1 flex items-start gap-2 text-caption text-ink-2">
+          <InfoIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-ink-3" />
+          <span>
+            <span className="font-semibold text-ink">{t.demoPreparing}.</span> {t.demoPreparingBody}
+          </span>
+        </p>
+      )}
 
       {status !== 'error' && status !== 'none' && (
         <SegmentedControl<Preset>

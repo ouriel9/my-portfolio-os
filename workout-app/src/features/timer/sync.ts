@@ -22,6 +22,7 @@ import { getLocale } from '@/i18n'
 import { initRestTimerBridge, RestTimer, type RestTimerStrings } from '@/native/restTimer'
 import { formatClock } from '@/ui/Duration'
 import { toast } from '@/ui/Toaster'
+import { bidiSafe } from './bidi'
 import { playRestOverCue, unlockAudio } from './cue'
 import { isFreshFinish, resolveAlertMode } from './nativeSync'
 import { timerPlatform } from './platform'
@@ -89,7 +90,7 @@ function nativeStrings(): RestTimerStrings {
 
 export const notificationTitle = (meta: RestMeta | null) => t().notif.title(meta?.label ?? '')
 const notificationBody = (meta: RestMeta | null, paused: boolean) => {
-  const next = meta?.next ?? ''
+  const next = bidiSafe(meta?.next ?? '')
   return paused ? (next ? `${t().notif.paused} · ${next}` : t().notif.paused) : next
 }
 
@@ -178,8 +179,8 @@ export function initRestTimerSync(): () => void {
       .catch(() => undefined)
   }
 
-  // 3. Android
-  if (platform === 'android') {
+  // 3. Android (kill switch: localStorage['forma.restTimer.native'] = 'off' keeps the in-app timer only)
+  if (platform === 'android' && !nativeTimerDisabled()) {
     cleanups.push(
       initRestTimerBridge({
         title: notificationTitle,
@@ -210,6 +211,15 @@ export function initRestTimerSync(): () => void {
   return dispose
 }
 
+/** Kill switch for the native notification path (user-voice §4: ship it behind one). */
+function nativeTimerDisabled(): boolean {
+  try {
+    return localStorage.getItem('forma.restTimer.native') === 'off'
+  } catch {
+    return false
+  }
+}
+
 /* ───────────────────────── iOS: one local notification at endsAt ───────────────────────── */
 
 function initIosNotifications(): () => void {
@@ -236,7 +246,7 @@ function initIosNotifications(): () => void {
             {
               id: IOS_NOTIFICATION_ID,
               title: text.notif.overTitle,
-              body: s.meta?.next ?? s.meta?.label ?? '',
+              body: bidiSafe(s.meta?.next ?? s.meta?.label ?? ''),
               schedule: { at: new Date(endsAt), allowWhileIdle: true },
               interruptionLevel: 'timeSensitive',
               ...(settings.restSound ? {} : { silent: true }),
@@ -262,7 +272,7 @@ async function showWebNotification(meta: RestMeta | null, finishedAt: number) {
   if (Date.now() - finishedAt > 60_000) return // too late to be useful
   const title = t().notif.overTitle
   const options: NotificationOptions & { renotify?: boolean; vibrate?: number[]; timestamp?: number } = {
-    body: meta?.next ?? meta?.label ?? '',
+    body: bidiSafe(meta?.next ?? meta?.label ?? ''),
     tag: WEB_NOTIFICATION_TAG,
     renotify: true,
     silent: !settings.restSound,

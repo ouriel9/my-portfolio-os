@@ -52,7 +52,6 @@ export function Sparkline({ values, width = 72, height = 28, lastIsPR, label, cl
       width={width}
       height={height}
       viewBox={`0 0 ${width} ${height}`}
-      dir="ltr"
       className={cn('block shrink-0 overflow-visible', className)}
       role={label ? 'img' : undefined}
       aria-label={label}

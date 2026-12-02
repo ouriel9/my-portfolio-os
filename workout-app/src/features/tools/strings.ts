@@ -7,7 +7,7 @@ export const toolStrings = defineStrings({
     plates: 'Plate calculator',
     platesDesc: 'How to load the bar for any weight',
     e1rm: '1RM calculator',
-    e1rmDesc: 'Your max from any set, with % and rep tables',
+    e1rmDesc: 'Your max from any set, with load tables',
     warmup: 'Warm-up planner',
     warmupDesc: 'Warm-up sets that build to your working weight',
 
@@ -74,7 +74,7 @@ export const toolStrings = defineStrings({
     plates: 'מחשבון פלטות',
     platesDesc: 'איך להעמיס את המוט לכל משקל',
     e1rm: 'מחשבון 1RM',
-    e1rmDesc: 'המקסימום המשוער מכל סט, עם טבלת אחוזים וחזרות',
+    e1rmDesc: 'מקסימום משוער מכל סט, עם טבלת משקלים',
     warmup: 'תכנון חימום',
     warmupDesc: 'סטי חימום שמובילים למשקל העבודה',
 

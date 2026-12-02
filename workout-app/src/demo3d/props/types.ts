@@ -45,4 +45,5 @@ export interface PropModel<S = unknown> {
 }
 
 export type StateOf<M> = M extends PropModel<infer S> ? S : never
-export type PropSet = Record<string, PropModel<any>> // eslint-disable-line @typescript-eslint/no-explicit-any
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type PropSet = Record<string, PropModel<any>>

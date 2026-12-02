@@ -39,7 +39,7 @@ export class MannequinView {
     uSec: { value: this.sec },
     uAccent: { value: new THREE.Color(DEFAULT_ACCENT) },
     uBody: { value: new THREE.Color(DEFAULT_BODY_COLOR) },
-    uRestShade: { value: new THREE.Color(0.93, 0.905, 0.88) },
+    uRestShade: { value: new THREE.Color(0.965, 0.952, 0.938) },
     uEffort: { value: 0 },
     uRimColor: { value: new THREE.Color('#fff4ea') },
     uRim: { value: 0.12 },
@@ -96,7 +96,8 @@ void main() {`,
           `#include <color_fragment>
   float pr = clamp(vPrim, 0.0, 1.0);
   float se = clamp(vSec, 0.0, 1.0);
-  vec3 base = diffuseColor.rgb * uBody;
+  // white vertex colour = skin (takes the body colour); anything else is an absolute colour (shoes)
+  vec3 base = diffuseColor.r > 0.99 ? uBody : diffuseColor.rgb;
   vec3 col = mix(base, base * uRestShade, vMus);
   col = mix(col, mix(uBody, uAccent, 0.38), se * 0.9);
   col = mix(col, uAccent, pr * 0.92);

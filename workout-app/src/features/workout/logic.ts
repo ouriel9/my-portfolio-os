@@ -28,18 +28,22 @@ const isWarm = (s: Pick<WorkoutSet, 'kind'>) => s.kind === 'warmup'
 
 /**
  * Pair each set with last session's set at the same position. Warm-ups pair
- * with warm-ups and working sets with working sets, so adding warm-ups today
- * never shifts the PREVIOUS column of the working sets.
+ * with warm-ups, drop sets with drop sets and working sets with working sets,
+ * so adding warm-ups today never shifts the PREVIOUS column of the working sets.
  */
 export function matchPrevious(sets: WorkoutSet[], lastSets: WorkoutSet[] | undefined): Map<string, WorkoutSet | undefined> {
   const out = new Map<string, WorkoutSet | undefined>()
+  // Warm-ups pair with warm-ups, drop sets with drop sets, everything else by position.
+  const cls = (s: WorkoutSet) => (s.kind === 'warmup' || s.kind === 'drop' ? s.kind : 'work')
   const last = [...(lastSets ?? [])].filter((s) => s.done).sort(byIndex)
-  const lastWarm = last.filter(isWarm)
-  const lastWork = last.filter((s) => !isWarm(s))
-  let w = 0
-  let k = 0
+  const pools = new Map<string, WorkoutSet[]>()
+  for (const s of last) pools.set(cls(s), [...(pools.get(cls(s)) ?? []), s])
+  const seen = new Map<string, number>()
   for (const s of [...sets].sort(byIndex)) {
-    out.set(s.id, isWarm(s) ? lastWarm[w++] : lastWork[k++])
+    const k = cls(s)
+    const i = seen.get(k) ?? 0
+    seen.set(k, i + 1)
+    out.set(s.id, pools.get(k)?.[i])
   }
   return out
 }
@@ -78,7 +82,8 @@ export function resolveGhosts(args: {
   const sugg = suggestion && suggestion.kind !== 'new' ? suggestion : null
   let workIdx = 0
   let above: Values = EMPTY_VALUES
-  let typedWeight: number | null = null
+  // Latest working set today with a typed weight (and its reps, if typed too).
+  let typed: { weightKg: number; reps: number | null } | null = null
 
   for (const s of sets) {
     const prev = previous.get(s.id)
@@ -99,8 +104,11 @@ export function resolveGhosts(args: {
         durationSec: null,
       }
     } else {
-      const weightKg = typedWeight ?? sugg?.weightKg ?? prev?.weightKg ?? above.weightKg ?? (bw ? 0 : null)
+      const weightKg = typed?.weightKg ?? sugg?.weightKg ?? prev?.weightKg ?? above.weightKg ?? (bw ? 0 : null)
+      // A weight typed today that departs from the plan → aim for what was just done at it.
+      const offPlan = typed != null && typed.reps != null && (sugg?.weightKg == null || Math.abs(typed.weightKg - sugg.weightKg) >= 0.05)
       const reps =
+        (offPlan ? typed!.reps : null) ??
         sugg?.perSet?.[workIdx] ??
         (sugg && sugg.perSet?.length ? sugg.perSet[sugg.perSet.length - 1] : null) ??
         sugg?.reps ??
@@ -115,7 +123,7 @@ export function resolveGhosts(args: {
       above = eff
       if (s.kind !== 'drop') {
         workIdx++
-        if (s.weightKg != null) typedWeight = s.weightKg
+        if (s.weightKg != null) typed = { weightKg: s.weightKg, reps: s.reps }
       }
     }
   }
@@ -214,8 +222,10 @@ function forwardOpen(order: WorkoutSet[], afterId: string): WorkoutSet | null {
 
 /* ───────────────────────── Next-set text ───────────────────────── */
 
-const LRI = '⁦'
-const PDI = '⁩'
+const LRI = '\u2066'
+const PDI = '\u2069'
+/** Left-to-right mark: keeps "× 8" after a Hebrew unit from flipping inside an LTR run. */
+export const LRM = '\u200E'
 
 /**
  * "Set 3 · 80 kg × 8" for the rest timer and its notification (plain text).
@@ -241,7 +251,7 @@ export function nextSetText(args: {
   } else {
     const w = formatWeight(Math.abs(values.weightKg), units)
     const signed = logType === 'bodyweight_reps' ? `${values.weightKg < 0 ? '−' : '+'}${w}` : values.weightKg < 0 ? `−${w}` : w
-    load = `${signed} ${unit} × ${values.reps ?? 0}`
+    load = `${signed} ${unit}${LRM} × ${values.reps ?? 0}`
   }
   if (locale === 'he') load = `${LRI}${load}${PDI}`
   return kind === 'warmup' ? tplText(t.nextWarmup, { load }) : tplText(t.nextSet, { n: number, load })

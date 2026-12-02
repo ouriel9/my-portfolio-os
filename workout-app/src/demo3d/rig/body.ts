@@ -596,16 +596,16 @@ function handGeometries(side: Side, shape: HandShape): THREE.BufferGeometry[] {
   // wrist bridge
   parts.push(ellipsoid([0, 0.002, -0.001], [0.031, 0.024, 0.0225], [0, 0, 0], { w: 24, h: 14 }))
   // thenar eminence (thumb base)
-  parts.push(ellipsoid([t * 0.025, 0.035, 0.009], [0.019, 0.03, 0.0145], [0, 0, t * 16]))
+  parts.push(ellipsoid([t * 0.026, shape === 'grip' ? 0.04 : 0.035, shape === 'grip' ? 0.014 : 0.009], [0.021, 0.034, 0.017], [0, 0, t * 16]))
   // thumb
   let thumb: V3[]
   if (shape === 'grip') {
+    // wraps the near side of the handle and lies across the curled fingers
     thumb = [
-      [t * 0.03, 0.024, 0.007],
-      [t * 0.045, 0.044, 0.027],
-      [t * 0.043, 0.06, 0.052],
-      [t * 0.028, 0.076, 0.07],
-      [t * 0.01, 0.089, 0.071],
+      [t * 0.03, 0.036, 0.014],
+      [t * 0.032, 0.052, 0.04],
+      [t * 0.02, 0.068, 0.062],
+      [t * 0.003, 0.078, 0.07],
     ]
   } else if (shape === 'relaxed') {
     thumb = [
@@ -622,7 +622,8 @@ function handGeometries(side: Side, shape: HandShape): THREE.BufferGeometry[] {
       [t * 0.064, 0.098, 0.003],
     ]
   }
-  parts.push(sweep(thumb, (s) => [0.0138 - 0.0038 * s, 0.0122 - 0.0026 * s, 2.2], { segments: 18, radial: 18 }))
+  const tr = shape === 'grip' ? 0.0158 : 0.0138
+  parts.push(sweep(thumb, (s) => [tr - 0.004 * s, tr - 0.0025 - 0.0022 * s, 2.2], { segments: 18, radial: 18 }))
   return parts
 }
 
@@ -747,7 +748,7 @@ export function buildMannequinGeometry(): THREE.BufferGeometry {
     )
     // ankle bones (malleoli) inside the shoe collar
     B.add(ellipsoid([0, SHANK - 0.006, -0.004], [0.037, 0.028, 0.032]), F(`${s}Shank`), rigid(`${s}Shank`))
-    const shoeCol = (pl: V3): V3 => (pl[1] < -0.059 ? [0.16, 0.16, 0.17] : [0.33, 0.33, 0.35])
+    const shoeCol = (pl: V3): V3 => (pl[1] < -0.059 ? [0.045, 0.045, 0.048] : [0.115, 0.112, 0.11])
     B.add(shoeGeometry(), F(`${s}Foot`), rigid(`${s}Foot`), shoeCol)
   }
 

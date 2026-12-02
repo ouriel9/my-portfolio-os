@@ -3,7 +3,7 @@
  * pull-up bar, dip station, floor mat, preacher bench, 45° back extension.
  */
 import * as THREE from 'three'
-import { type V3, DEG, add, addScaled, cross, normalize, rotateAxis, scale, sub } from '../rig/math'
+import { type V3, DEG, add, addScaled, rotateAxis, scale, sub } from '../rig/math'
 import { ANKLE_HEIGHT, ARM_PROFILE, SHANK, THIGH, sampleLimb } from '../rig/proportions'
 import { solvePose } from '../rig/pose'
 import { landmark } from '../rig/landmarks'
@@ -489,7 +489,8 @@ export class Hyperextension extends Assembly<Static> {
     this.bodyForward = [0, -Math.cos(a), Math.sin(a)]
     this.hipLocal = [0, cfg.hipHeight ?? 0.98, 0.1]
     const fig = solvePose({ root: { pos: this.hipLocal, forward: this.bodyForward, up: this.bodyUp } })
-    this.padPoint = addScaled(landmark(fig, 'hipFront'), this.bodyUp, -0.035)
+    // the pad supports the upper thighs just below the hip crease
+    this.padPoint = scale(add(landmark(fig, 'lUpperThigh'), landmark(fig, 'rUpperThigh')), 0.5)
     const legLen = THIGH + SHANK
     const ankle = (sx: number) => addScaled(add(this.hipLocal, [sx * 0.1, 0, 0]), this.bodyUp, -legLen + 0.004)
     this.plantL = addScaled(ankle(1), this.bodyUp, -ANKLE_HEIGHT)
@@ -559,4 +560,3 @@ export class Hyperextension extends Assembly<Static> {
   }
 }
 
-export { cross, normalize }

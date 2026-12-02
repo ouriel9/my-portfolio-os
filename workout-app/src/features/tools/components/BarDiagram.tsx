@@ -8,7 +8,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Units } from '@/core/types'
 import { cn } from '@/ui/cn'
 import { Num } from '@/ui/Num'
-import { LABEL_FONT, layoutBar, plateDims, plateLook, type PlateRect } from '../plates'
+import { LABEL_FONT, layoutBar, plateDims, plateLook, type PlateRect, type Rect } from '../plates'
 
 /* Plate colours are fixed (IWF), so label ink must not follow the theme. These two
    tokens hold the same lightness in both themes: dark ink and light ink. */
@@ -51,9 +51,9 @@ export function BarDiagram({ perSide, units, height = 132, label, className }: B
         viewBox={`0 0 ${layout.width} ${layout.height}`}
         className="block overflow-visible"
       >
-        <rect {...layout.sleeve} rx={2} fill="var(--color-control)" />
-        <rect {...layout.shaft} rx={1} fill="var(--color-control)" />
-        <rect {...layout.collar} rx={2} fill="var(--color-ink-3)" />
+        <rect {...box(layout.sleeve)} rx={2} fill="var(--color-control)" />
+        <rect {...box(layout.shaft)} rx={1} fill="var(--color-control)" />
+        <rect {...box(layout.collar)} rx={2} fill="var(--color-ink-3)" />
         {layout.plates.map((p, i) => (
           <Plate key={`${i}-${p.weight}`} p={p} />
         ))}
@@ -61,6 +61,8 @@ export function BarDiagram({ perSide, units, height = 132, label, className }: B
     </div>
   )
 }
+
+const box = (r: Rect) => ({ x: r.x, y: r.y, width: r.w, height: r.h })
 
 function Plate({ p }: { p: PlateRect }) {
   const cx = p.x + p.w / 2

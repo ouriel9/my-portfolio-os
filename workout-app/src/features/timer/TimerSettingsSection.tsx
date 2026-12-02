@@ -121,7 +121,17 @@ function NotificationsGroup({ perms }: { perms: ReturnType<typeof useTimerPermis
 
   let help: ReactNode = null
   if (st === 'prompt') {
-    help = <Hint action={<Button variant="secondary" onClick={() => void perms.request()}>{t.allowNotifications}</Button>} />
+    help = (
+      <Hint
+        icon={<InfoIcon />}
+        text={why}
+        action={
+          <Button variant="secondary" onClick={() => void perms.request()}>
+            {t.allowNotifications}
+          </Button>
+        }
+      />
+    )
   } else if (st === 'denied') {
     help =
       platform === 'android' ? (
@@ -142,7 +152,7 @@ function NotificationsGroup({ perms }: { perms: ReturnType<typeof useTimerPermis
   return (
     <div className="flex flex-col gap-3">
       <ListGroup title={t.notifications} footer={platform === 'web' ? t.webHonest : undefined}>
-        <ListRow icon={<BellIcon />} label={t.notifications} description={why} detail={t.notifStatus[st]} />
+        <ListRow icon={<BellIcon />} label={t.notifPermission} detail={t.notifStatus[st]} />
       </ListGroup>
       {help}
 

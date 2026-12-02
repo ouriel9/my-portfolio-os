@@ -23,6 +23,7 @@ import { cn } from '@/ui/cn'
 import { CaretUpIcon, PlayIcon, SkipForwardIcon } from '@/ui/icons'
 import { AnimatePresence, exit, m, spring } from '@/ui/motion'
 import { resumeRest, skipRest } from './api'
+import { bidiSafe } from './bidi'
 import { DrainBar } from './DrainBar'
 import { FinishFlash } from './FinishFlash'
 import { AdjustButton, RestScoreboard } from './RestScoreboard'
@@ -71,9 +72,9 @@ export function RestDock({ className }: { className?: string }) {
   }, [])
 
   const meta = clock.meta
-  const label = finished
-    ? t.restOver
-    : [clock.paused ? t.paused : t.rest, meta?.next || meta?.label].filter(Boolean).join(' · ')
+  const label = [finished ? t.restOver : clock.paused ? t.paused : t.rest, bidiSafe(meta?.next || meta?.label || '')]
+    .filter(Boolean)
+    .join(' · ')
 
   return (
     <>
@@ -106,7 +107,8 @@ export function RestDock({ className }: { className?: string }) {
                 {clock.active && <CaretUpIcon aria-hidden size={16} className="shrink-0 text-ink-3" />}
               </div>
 
-              <div className="mt-1 flex items-center gap-2">
+              {/* Wraps the buttons onto a second line instead of clipping (narrow screens, 200 % text). */}
+              <div className="mt-1 flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   disabled={!clock.active}
@@ -116,7 +118,7 @@ export function RestDock({ className }: { className?: string }) {
                     open()
                   }}
                   className={cn(
-                    'flex h-14 min-w-0 flex-1 items-center rounded-md text-start outline-offset-2',
+                    'flex h-14 shrink-0 grow basis-auto items-center rounded-md text-start outline-offset-2',
                     clock.paused || finished ? 'text-ink-2' : 'text-ink',
                   )}
                 >

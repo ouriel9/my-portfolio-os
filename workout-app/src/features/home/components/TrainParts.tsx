@@ -1,0 +1,331 @@
+/**
+ * Building blocks of the Train tab: the day plate, header links, the exercise
+ * preview, the week strip, the elapsed clock and the "pick another workout" sheet.
+ */
+import { useEffect, useState, type ReactNode } from 'react'
+import { Link } from 'wouter'
+import type { ExerciseDef, Program, ProgramExercise, ProgramWorkout } from '@/core/types'
+import { routes } from '@/app/routes'
+import { fmtDate, fmtRelativeDays, useL, useStrings } from '@/i18n'
+import { common } from '@/i18n/common'
+import { select } from '@/native/haptics'
+import { DayTag, dayTone, Duration, Num, Sheet, Weight } from '@/ui'
+import { cn } from '@/ui/cn'
+import { CheckIcon } from '@/ui/icons'
+import { Interp } from '@/features/programs/components/Interp'
+import { plateLabel } from '@/features/programs/model'
+import { programStrings } from '@/features/programs/strings'
+import { setNextOverride } from '../nextOverride'
+import { homeStrings } from '../strings'
+import type { WeekDay } from '../train'
+import type { LastLoad } from '../useTrain'
+
+/* ───────────────────────── Plate ───────────────────────── */
+
+const PLATE: Record<ReturnType<typeof dayTone>, string> = {
+  a: 'bg-day-a text-on-day-a',
+  b: 'bg-day-b text-on-day-b',
+  c: 'bg-day-c text-on-day-c',
+  neutral: 'bg-tonal text-ink',
+}
+const DOT: Record<ReturnType<typeof dayTone>, string> = {
+  a: 'bg-day-a',
+  b: 'bg-day-b',
+  c: 'bg-day-c',
+  neutral: 'bg-ink-3',
+}
+
+/** The hero's big day letter: a 56 px plate in the workout's plate colour (A blue, B yellow, C green). */
+export function DayPlate({ index, label }: { index: number; label: ReactNode }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        'grid size-14 shrink-0 place-items-center rounded-md font-condensed text-num font-bold leading-none',
+        PLATE[dayTone(index)],
+      )}
+    >
+      <bdi>{label}</bdi>
+    </span>
+  )
+}
+
+/** Icon-only navigation link with the IconButton look (44 px, labelled). */
+export function IconLink({ href, label, icon }: { href: string; label: string; icon: ReactNode }) {
+  return (
+    <Link
+      href={href}
+      aria-label={label}
+      title={label}
+      className="press inline-grid size-11 shrink-0 place-items-center rounded-full text-ink active:bg-press [&_svg]:size-6"
+    >
+      {icon}
+    </Link>
+  )
+}
+
+/* ───────────────────────── Relative "last done" ───────────────────────── */
+
+/** "Last done 3 days ago" within a week, "Last done on 12 Nov" after (D7). */
+export function useLastDoneLabel() {
+  const t = useStrings(homeStrings)
+  const { locale } = useL()
+  return (at: number | null | undefined, now = Date.now()) => {
+    if (at == null) return t.notDoneYet
+    const days = Math.round((new Date(now).setHours(0, 0, 0, 0) - new Date(at).setHours(0, 0, 0, 0)) / 864e5)
+    return days <= 7 ? t.lastDoneRelative(fmtRelativeDays(at, locale, now)) : t.lastDoneDate(fmtDate(at, locale))
+  }
+}
+
+/* ───────────────────────── Exercise preview ───────────────────────── */
+
+const PREVIEW = 5
+
+export function ExercisePreview({
+  slots,
+  lookup,
+  loads,
+}: {
+  slots: ProgramExercise[]
+  lookup: (id: string) => ExerciseDef
+  loads: Record<string, LastLoad> | undefined
+}) {
+  const { text } = useL()
+  return (
+    <CollapsibleList
+      items={slots}
+      render={(s) => {
+        const ex = lookup(s.exerciseId)
+        return (
+          <>
+            <div className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate text-body text-ink">{text(ex.name)}</span>
+              <span className="text-caption text-ink-2">
+                <Scheme slot={s} duration={ex.logType === 'duration'} />
+              </span>
+            </div>
+            <LastValue ex={ex} last={loads?.[s.exerciseId]} />
+          </>
+        )
+      }}
+    />
+  )
+}
+
+/** Hairline rows showing the first 5 items, with an inline "+N more" / "Show fewer" toggle. */
+function CollapsibleList<T extends { id: string }>({ items, render }: { items: T[]; render: (item: T) => ReactNode }) {
+  const t = useStrings(homeStrings)
+  const [expanded, setExpanded] = useState(false)
+  // Show everything when only one row would be hidden ("+1 more" wastes a row).
+  const limit = items.length <= PREVIEW + 1 ? items.length : PREVIEW
+  const shown = expanded ? items : items.slice(0, limit)
+  const hidden = items.length - limit
+  return (
+    <div>
+      <ul role="list" className="flex flex-col border-y border-line">
+        {shown.map((it) => (
+          <li
+            key={it.id}
+            className="relative flex min-h-14 items-center gap-3 px-4 py-2 after:absolute after:bottom-0 after:end-0 after:start-4 after:h-px after:bg-line after:content-[''] last:after:hidden"
+          >
+            {render(it)}
+          </li>
+        ))}
+      </ul>
+      {hidden > 0 && (
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((e) => !e)}
+          className="flex min-h-11 w-full select-none items-center px-4 text-start text-label text-ink-2 outline-offset-[-2px] transition-colors duration-fast active:bg-press"
+        >
+          <span>{expanded ? t.showLess : <Interp text={t.moreExercises(hidden)} values={{ n: <Num value={hidden} /> }} />}</span>
+        </button>
+      )}
+    </div>
+  )
+}
+
+function Scheme({ slot, duration }: { slot: Pick<ProgramExercise, 'sets' | 'repMin' | 'repMax'>; duration?: boolean }) {
+  const c = useStrings(common)
+  const reps = slot.repMin === slot.repMax ? `${slot.repMin}` : `${slot.repMin}–${slot.repMax}`
+  return <Num value={`${slot.sets} × ${reps}`} unit={duration ? c.sec : undefined} />
+}
+
+function LastValue({ ex, last }: { ex: ExerciseDef; last: LastLoad | undefined }) {
+  const c = useStrings(common)
+  if (!last) return null
+  const cls = 'shrink-0 text-label text-ink'
+  if (ex.logType === 'duration') {
+    if (last.durationSec == null) return null
+    return <Duration seconds={last.durationSec} format="seconds" className={cls} />
+  }
+  if (last.load == null) return null
+  if (ex.logType === 'bodyweight_reps') {
+    if (last.load === 0) return <span className="shrink-0 text-caption text-ink-2">{c.bodyweight}</span>
+    return <Weight kg={last.load} sign className={cls} />
+  }
+  return <Weight kg={last.load} className={cls} />
+}
+
+/* ───────────────────────── Session progress ───────────────────────── */
+
+export function SessionExerciseList({
+  items,
+}: {
+  items: Array<{ id: string; name: string; done: number; total: number }>
+}) {
+  const t = useStrings(homeStrings)
+  return (
+    <CollapsibleList
+      items={items}
+      render={(it) => {
+        const complete = it.total > 0 && it.done >= it.total
+        return (
+          <>
+            <span className={cn('min-w-0 flex-1 truncate text-body', complete ? 'text-ink-2' : 'text-ink')}>{it.name}</span>
+            <span className="flex shrink-0 items-center gap-1.5 text-label text-ink-2">
+              {complete && <CheckIcon size={18} weight="bold" className="text-ink" aria-label={t.done} />}
+              <Num value={`${it.done}/${it.total}`} />
+            </span>
+          </>
+        )
+      }}
+    />
+  )
+}
+
+/** m:ss / h:mm:ss since `since`, ticking once a second. Not announced (it would be noisy). */
+export function Elapsed({ since, className }: { since: number; className?: string }) {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(id)
+  }, [])
+  return <Duration seconds={Math.max(0, (now - since) / 1000)} className={className} />
+}
+
+/* ───────────────────────── Week strip ───────────────────────── */
+
+export function WeekStrip({ days, program }: { days: WeekDay[]; program: Program | null }) {
+  const t = useStrings(homeStrings)
+  const p = useStrings(programStrings)
+  const { locale } = useL()
+  const titleOf = (title: string, colorIndex: number) =>
+    colorIndex >= 0 && program ? p.workout(program.workouts[colorIndex].name) : title ? p.workout(title) : ''
+
+  return (
+    <ol role="list" className="grid grid-cols-7 gap-1">
+      {days.map((d) => {
+        const weekday = fmtDate(d.start, locale, { weekday: 'narrow' })
+        const long = fmtDate(d.start, locale, { weekday: 'long', day: 'numeric', month: 'short' })
+        const finished = d.dots.find((x) => !x.active)
+        const label = d.dots.length
+          ? t.daySession(long, d.dots.map((x) => titleOf(x.title, x.colorIndex)).join(', '))
+          : d.isToday
+            ? `${t.today}, ${long}`
+            : long
+        const body = (
+          <>
+            <span className={cn('text-caption', d.isToday ? 'font-semibold text-ink' : 'text-ink-3')}>{weekday}</span>
+            <Num
+              value={new Date(d.start).getDate()}
+              className={cn('text-label', d.isToday ? 'text-ink' : d.isFuture ? 'text-ink-3' : 'text-ink-2')}
+            />
+            <span className="flex h-2.5 items-center gap-1" aria-hidden>
+              {d.dots.slice(0, 3).map((x) => (
+                <span
+                  key={x.sessionId}
+                  className={cn('size-2 rounded-full', DOT[dayTone(x.colorIndex)], x.active && 'opacity-60')}
+                />
+              ))}
+            </span>
+          </>
+        )
+        const cell = cn(
+          'flex min-h-16 flex-col items-center justify-center gap-1 rounded-md py-2',
+          d.isToday && 'bg-tonal',
+        )
+        return (
+          <li key={d.start} aria-current={d.isToday ? 'date' : undefined}>
+            {finished ? (
+              <Link
+                href={routes.session(finished.sessionId)}
+                aria-label={label}
+                className={cn(cell, 'press select-none outline-offset-[-2px] active:bg-press')}
+              >
+                {body}
+              </Link>
+            ) : (
+              <div className={cell} aria-label={label} role="group">
+                {body}
+              </div>
+            )}
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+/* ───────────────────────── Pick another workout ───────────────────────── */
+
+export function PickWorkoutSheet({
+  open,
+  onOpenChange,
+  program,
+  current,
+  rotation,
+  lastDoneOf,
+}: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  program: Program
+  current: ProgramWorkout
+  rotation: ProgramWorkout
+  lastDoneOf: (wid: string) => number | null
+}) {
+  const t = useStrings(homeStrings)
+  const p = useStrings(programStrings)
+  const lastDone = useLastDoneLabel()
+
+  const pick = (w: ProgramWorkout) => {
+    select()
+    setNextOverride(w.id === rotation.id ? null : { programId: program.id, workoutId: w.id, at: Date.now() })
+    onOpenChange(false)
+  }
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange} title={t.pickTitle} description={t.pickDescription}>
+      <ul role="list" className="-mx-4 flex flex-col border-y border-line">
+        {program.workouts.map((w, i) => {
+          const selected = w.id === current.id
+          return (
+            <li
+              key={w.id}
+              className="relative after:absolute after:bottom-0 after:end-0 after:start-4 after:h-px after:bg-line after:content-[''] last:after:hidden"
+            >
+              <button
+                type="button"
+                aria-pressed={selected}
+                onClick={() => pick(w)}
+                className="flex min-h-14 w-full select-none items-center gap-3 px-4 py-2 text-start outline-offset-[-2px] transition-colors duration-fast active:bg-press"
+              >
+                <DayTag index={i} label={plateLabel(w.name, i)} />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="flex min-w-0 items-baseline gap-2">
+                    <span className="truncate text-body font-medium text-ink">{p.workout(w.name)}</span>
+                    {w.id === rotation.id && <span className="shrink-0 text-caption text-ink-2">{t.nextInRotation}</span>}
+                  </span>
+                  {w.focus && <span className="truncate text-caption text-ink-2">{w.focus}</span>}
+                  <span className="truncate text-caption text-ink-3">{lastDone(lastDoneOf(w.id))}</span>
+                </span>
+                <CheckIcon aria-hidden weight="bold" className={cn('size-5 shrink-0 text-ink', !selected && 'invisible')} />
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    </Sheet>
+  )
+}

@@ -194,7 +194,7 @@ function PickerBody({
       </div>
 
       {browsing ? (
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-2">
           {suggested.length > 0 && (
             <ListGroup title={t.suggested} className="-mx-4">
               {suggested.map((e) => (
@@ -219,7 +219,7 @@ function PickerBody({
           {allowCreate && <CreateRow label={t.createExercise} onClick={onCreate} />}
         </div>
       ) : model.results.length > 0 ? (
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-2">
           <ListGroup title={t.results(model.results.length)} className="-mx-4">
             {model.results.map((e) => (
               <ExerciseRow key={e.id} exercise={e} onClick={() => onPick(e.id)} />

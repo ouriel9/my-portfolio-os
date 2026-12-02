@@ -162,7 +162,8 @@ export function ClipScene({
           }
         }
         const goal = blocked ? 0.22 : 1
-        const k = 1 - Math.exp(-Math.min(dt, 0.05) * 8)
+        // animate while playing; snap when paused / scrubbing so stills are correct
+        const k = playing && t === undefined ? 1 - Math.exp(-Math.min(dt, 0.05) * 8) : 1
         const next = Math.abs(goal - p.opacity) < 0.01 ? goal : p.opacity + (goal - p.opacity) * k
         if (next !== p.opacity) {
           fading = true

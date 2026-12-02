@@ -9,7 +9,7 @@
  * the pulley.
  */
 import * as THREE from 'three'
-import { type V3, add, addScaled, clamp, cross, dist, dot, len, lerp, normalize, rejectFrom, scale, sub } from '../rig/math'
+import { type V3, add, addScaled, clamp, cross, dist, len, normalize, rejectFrom, scale, sub } from '../rig/math'
 import { SIT_DEPTH } from '../rig/proportions'
 import type { Anchor, Bounds } from './types'
 import { Assembly, type Materials, PartBuilder, type Placement, UNIT_GEOMETRIES, geo, stretchBetween, worldToLocal, worldDirToLocal } from './kit'
@@ -583,4 +583,3 @@ export class SeatedCableRow extends Assembly<CableState> {
   }
 }
 
-export { dot, lerp }

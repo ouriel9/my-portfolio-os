@@ -12,6 +12,7 @@ import { cn } from '@/ui/cn'
 import { PauseIcon, PlayIcon, SkipForwardIcon } from '@/ui/icons'
 import { AnimatePresence, iconSwap, m } from '@/ui/motion'
 import { adjustRest, pauseRest, resumeRest, skipRest } from './api'
+import { bidiSafe } from './bidi'
 import { DrainBar } from './DrainBar'
 import { FinishFlash } from './FinishFlash'
 import { timerStrings } from './strings'
@@ -43,7 +44,7 @@ export function RestScoreboard({ open, onOpenChange, clock, finishedShown }: Res
       open={open}
       onOpenChange={onOpenChange}
       title={title}
-      description={meta?.next ? <bdi>{meta.next}</bdi> : undefined}
+      description={meta?.next ? <bdi>{bidiSafe(meta.next)}</bdi> : undefined}
       fullHeight
       contentClassName="flex flex-col"
       footer={
@@ -75,7 +76,7 @@ export function RestScoreboard({ open, onOpenChange, clock, finishedShown }: Res
         <DrainBar clock={clock} finished={finished} className="h-2 rounded-full" />
       </div>
 
-      <div className="flex items-center justify-center gap-6 pb-2">
+      <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 pb-2">
         <AdjustButton delta={-15} label={t.minus15} disabled={!clock.active} />
         <IconButton
           size="lg"

@@ -23,9 +23,11 @@ export function splitLabel(workouts: Pick<ProgramWorkout, 'name'>[]): string {
   return workouts.map((w, i) => plateLabel(w.name, i)).join('/')
 }
 
-/** First letter A–Z not already used as a workout name. */
+/** The letter of the next position (D after Push/Pull/Legs), else the first unused letter A–Z. */
 export function nextWorkoutName(workouts: Pick<ProgramWorkout, 'name'>[]): string {
   const used = new Set(workouts.map((w) => w.name.trim().toUpperCase()))
+  const byPosition = letterFor(workouts.length)
+  if (workouts.length < 26 && !used.has(byPosition)) return byPosition
   for (const l of LETTERS) if (!used.has(l)) return l
   return String(workouts.length + 1)
 }
