@@ -5,6 +5,7 @@ import type { Program } from '@/core/types'
 import {
   insertWarmupSets,
   leaveSuperset,
+  movedExercises,
   moveSessionExercise,
   patchSessionExercise,
   restoreSession,
@@ -57,7 +58,7 @@ describe('workout data module', () => {
     const victim = { ...(await d.sets.get(before[1].id))! }
     await repo.removeSet(victim.id, d)
     expect((await setsOf(bench)).map((x) => x.index)).toEqual([0, 1])
-    await restoreSet(victim, d)
+    expect(await restoreSet(victim, d)).toBe('restored')
     const after = await setsOf(bench)
     expect(after.map((x) => x.id)).toEqual(before.map((x) => x.id))
     expect(after.map((x) => x.index)).toEqual([0, 1, 2])
@@ -130,7 +131,7 @@ describe('workout data module', () => {
     const victim = { ...(await d.sets.get(second.id))! }
     await repo.removeSet(victim.id, d)
     await repo.finishSession(s.id, d)
-    expect(await restoreSet(victim, d)).toBe(false)
+    expect(await restoreSet(victim, d)).toBe('ended')
     expect((await setsOf(bench)).map((x) => [x.index, x.done])).toEqual([[0, true]])
 
     const other = await start()
@@ -142,20 +143,71 @@ describe('workout data module', () => {
     expect(await d.sets.where('sessionExerciseId').equals(se.id).count()).toBe(0)
   })
 
-  it('moving an exercise out of a superset leaves no stale group behind', async () => {
+  it('a superset moves as a block: it can be repositioned without breaking up', async () => {
     const { s } = await start()
     const [a, b, c] = s.exercises
-    await supersetWithNext(s.id, a.id, d) // A+B, C single
-    await moveSessionExercise(s.id, b.id, 1, d) // A, C, B
+    await supersetWithNext(s.id, b.id, d) // A, [B+C]
+    // In-run swap: C up stays inside the superset.
+    await moveSessionExercise(s.id, c.id, -1, d)
     let cur = (await d.sessions.get(s.id))!
     expect(cur.exercises.map((e) => e.id)).toEqual([a.id, c.id, b.id])
-    expect(cur.exercises.every((e) => !e.supersetGroup)).toBe(true)
-    await supersetWithNext(s.id, a.id, d) // intends A+C only
+    expect(cur.exercises[1].supersetGroup).toBeTruthy()
+    expect(cur.exercises[2].supersetGroup).toBe(cur.exercises[1].supersetGroup)
+    // C is the first member: "Move up" takes the whole superset above A.
+    await moveSessionExercise(s.id, c.id, -1, d)
     cur = (await d.sessions.get(s.id))!
-    const [x, y, z] = cur.exercises
-    expect(x.supersetGroup).toBeTruthy()
-    expect(y.supersetGroup).toBe(x.supersetGroup)
-    expect(z.supersetGroup ?? null).toBeNull()
+    expect(cur.exercises.map((e) => e.id)).toEqual([c.id, b.id, a.id])
+    expect(cur.exercises[0].supersetGroup).toBeTruthy()
+    expect(cur.exercises[1].supersetGroup).toBe(cur.exercises[0].supersetGroup)
+    expect(cur.exercises[2].supersetGroup ?? null).toBeNull()
+    // A single exercise jumps over the superset as a whole.
+    await moveSessionExercise(s.id, a.id, -1, d)
+    cur = (await d.sessions.get(s.id))!
+    expect(cur.exercises.map((e) => e.id)).toEqual([a.id, c.id, b.id])
+    expect(cur.exercises[1].supersetGroup).toBe(cur.exercises[2].supersetGroup)
+    expect(cur.exercises[1].supersetGroup).toBeTruthy()
+  })
+
+  it('movedExercises reports when an exercise cannot move', () => {
+    const list = [
+      { id: 'x', exerciseId: 'x', repMin: 6, repMax: 10, restSec: 60, supersetGroup: null },
+      { id: 'a', exerciseId: 'a', repMin: 6, repMax: 10, restSec: 60, supersetGroup: 'g' },
+      { id: 'b', exerciseId: 'b', repMin: 6, repMax: 10, restSec: 60, supersetGroup: 'g' },
+    ]
+    expect(movedExercises(list, 'x', -1)).toBeNull()
+    expect(movedExercises(list, 'b', 1)).toBeNull()
+    expect(movedExercises(list, 'a', 1)?.map((e) => e.id)).toEqual(['x', 'b', 'a'])
+    // The QA case: [X, A+B] → A up → [A+B, X], still one superset.
+    const up = movedExercises(list, 'a', -1)!
+    expect(up.map((e) => e.id)).toEqual(['a', 'b', 'x'])
+    expect(up[0].supersetGroup).toBe(up[1].supersetGroup)
+    expect(up[0].supersetGroup).toBeTruthy()
+  })
+
+  it('undo of a set delete after "Replace exercise" puts it back under the new exercise', async () => {
+    const { s } = await start()
+    const bench = s.exercises[0]
+    const sets = await setsOf(bench.id)
+    await repo.updateSet(sets[2].id, { weightKg: 80, reps: 8 }, d)
+    const victim = { ...(await d.sets.get(sets[2].id))! }
+    await repo.removeSet(victim.id, d)
+    const db = { id: 'dumbbell-bench-press', perHand: true, logType: 'weight_reps' } as unknown as Parameters<typeof repo.replaceSessionExercise>[2]
+    await repo.replaceSessionExercise(s.id, bench.id, db, d)
+    expect(await restoreSet(victim, d)).toBe('restored')
+    const after = await setsOf(bench.id)
+    expect(after.map((x) => x.exerciseId)).toEqual(['dumbbell-bench-press', 'dumbbell-bench-press', 'dumbbell-bench-press'])
+    expect(after[2]).toMatchObject({ id: victim.id, weightKg: null, reps: null, done: false })
+  })
+
+  it('undo of a set delete is refused once its exercise was removed', async () => {
+    const { s } = await start()
+    const se = s.exercises[1]
+    const [first] = await setsOf(se.id)
+    const victim = { ...first }
+    await repo.removeSet(victim.id, d)
+    await repo.removeSessionExercise(s.id, se.id, d)
+    expect(await restoreSet(victim, d)).toBe('exercise-gone')
+    expect(await d.sets.where('sessionExerciseId').equals(se.id).count()).toBe(0)
   })
 
   it('leaving the middle of a three-exercise superset dissolves the singles around it', async () => {

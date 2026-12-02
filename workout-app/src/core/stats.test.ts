@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildPRBook, exerciseSeries, prsForSet, summarizeSession, setsPerMuscle, volumeBand } from './stats'
+import { bestSetOf, buildPRBook, exerciseSeries, prsForSet, summarizeSession, setsPerMuscle, volumeBand } from './stats'
 import { weekStreak, formatClock, startOfWeek } from './dates'
 import { nextWorkout } from './rotation'
 import type { Program, Session, WorkoutSet } from './types'
@@ -30,6 +30,45 @@ describe('exerciseSeries', () => {
   it('11–12 rep sets are low-confidence e1RM', () => {
     const s = exerciseSeries([set('a', 50, 12, 1)])
     expect(s[0].e1rmLowConfidence).toBe(true)
+  })
+  it('reps gained at the top of an 8–12 range move the chart e1RM (as a low-confidence point)', () => {
+    const wk1 = [set('a', 55, 10, 1), set('a', 55, 10, 2), set('a', 55, 9, 3), set('a', 55, 8, 4)]
+    const wk2 = [set('b', 55, 11, 10), set('b', 55, 11, 11), set('b', 55, 10, 12), set('b', 55, 9, 13)]
+    const s = exerciseSeries([...wk1, ...wk2])
+    expect(s[0].e1rmLowConfidence).toBe(false)
+    expect(s[1].e1rm!).toBeGreaterThan(s[0].e1rm!)
+    expect(s[1].e1rmLowConfidence).toBe(true)
+  })
+  it('a ≤ 10-rep estimate that is at least as high stays confident', () => {
+    const s = exerciseSeries([set('a', 50, 12, 1), set('a', 70, 6, 2)])
+    expect(s[0].e1rmLowConfidence).toBe(false)
+  })
+})
+
+describe('best set', () => {
+  const bw = { bodyweight: true }
+  it('bodyweight: never prefers a lower-rep set because of the e1RM cap', () => {
+    // Side bends at bodyweight, 82 kg logged: 15, 15, 13, 12 → 15 (not the only ≤ 12-rep set).
+    const sets = [set('a', 0, 15, 1), set('a', 0, 15, 2), set('a', 0, 13, 3), set('a', 0, 12, 4)]
+    expect(bestSetOf(sets, bw)?.reps).toBe(15)
+    expect(exerciseSeries(sets, bw, () => 82)[0].best).toEqual({ weightKg: 0, reps: 15 })
+  })
+  it('bodyweight: added load first, then reps', () => {
+    const sets = [set('a', 0, 10, 1), set('a', 5, 8, 2), set('a', 5, 7, 3), set('a', 0, 12, 4)]
+    expect(exerciseSeries(sets, bw, () => 82)[0].best).toEqual({ weightKg: 5, reps: 8 })
+  })
+  it('assisted: less assistance wins, then reps', () => {
+    const sets = [set('a', -20, 10, 1), set('a', -10, 6, 2), set('a', -10, 5, 3)]
+    expect(bestSetOf(sets, bw)).toMatchObject({ weightKg: -10, reps: 6 })
+  })
+  it('loaded: more reps at the same load always rank higher, past the e1RM cap too', () => {
+    expect(bestSetOf([set('a', 60, 12, 1), set('a', 60, 15, 2), set('a', 60, 13, 3)])?.reps).toBe(15)
+    expect(bestSetOf([set('a', 60, 10, 1), set('a', 60, 13, 2)])?.reps).toBe(13)
+  })
+  it('loaded: estimated strength across loads, warm-ups excluded', () => {
+    expect(bestSetOf([set('a', 60, 15, 1), set('a', 100, 5, 2)])).toMatchObject({ weightKg: 100 })
+    expect(bestSetOf([set('a', 90, 10, 1), set('a', 100, 3, 2)])).toMatchObject({ weightKg: 90 })
+    expect(bestSetOf([set('a', 140, 3, 1, 'warmup'), set('a', 100, 3, 2)])).toMatchObject({ weightKg: 100 })
   })
 })
 

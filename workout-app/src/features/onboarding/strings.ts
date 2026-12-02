@@ -6,6 +6,9 @@ export const onboardingStrings = defineStrings({
     continue: 'Continue',
     back: 'Back',
 
+    /** One quiet line under the Forma wordmark on the first screen. */
+    tagline: 'A strength training log with 3D exercise demos.',
+
     languageTitle: 'App language',
     /** Shown under the title in the OTHER language, for someone who can't read this one. */
     languageOther: 'שפת האפליקציה',
@@ -38,6 +41,8 @@ export const onboardingStrings = defineStrings({
     step: (n: number, of: number) => `שלב ${n} מתוך ${of}`,
     continue: 'המשך',
     back: 'חזרה',
+
+    tagline: 'יומן אימוני כוח עם הדגמות תרגילים בתלת־ממד.',
 
     languageTitle: 'שפת האפליקציה',
     languageOther: 'App language',

@@ -17,14 +17,18 @@
  *    next to the newest data (Stocks-app style).
  *  - 2 px line, visible points, PR points = red diamond (shape + colour) with a direct
  *    "PR" label on the latest one, low-confidence points hollow. No area fill, no legend.
- *  - Tabular tick labels, unit as the axis title, and a note when the axis does not start at 0.
+ *  - Tabular tick labels, unit as the axis title, and a note whenever the axis does not
+ *    start at 0. `minSpan` keeps a zoomed axis from turning a small change into the full
+ *    plot height. One point: the axis starts at 0.
  *  - Scrubbing: touch-action pan-y + pointer capture, nearest point by binary search,
  *    haptic select() per step, ←/→/Home/End/Escape on the keyboard, an aria-live readout,
  *    and a visually hidden data table.
  *  - Straight segments between sessions (D6: no smoothed curves) — each point is one
  *    logged session, nothing is implied between them.
- *  - 1–2 points: an honest "log one more session" note (a caller can replace it with a
- *    more specific one through `note`).
+ *  - 1–2 points: an honest "log one more session" note (a caller can word it for its own
+ *    data through `sparseNote`, e.g. weigh-ins), shown together with the axis note and
+ *    any `footnote` — notes add up, none replaces another (D6).
+ *  - 2–3 points: the x-axis labels are the points' own dates, not calendar ticks.
  *  - Draws in once on first mount (pathLength), skipped under reduced motion.
  *  - Text-size aware: label gutters and paddings scale with the root font size, so axis
  *    labels never collide at 200 % text.
@@ -80,10 +84,12 @@ export interface LineChartProps<D = unknown> {
   maxPoints?: number
   /** Shown instead of the plot content when there are no points. */
   emptyText?: ReactNode
-  /** Replaces the chart's own honesty note (1–2 points / axis not at 0); null hides it. */
-  note?: ReactNode
-  /** Extra footnote, shown after the chart's own honesty note. */
+  /** Wording of the 1–2 point note for this data ("log one more weigh-in"); null hides it. */
+  sparseNote?: { one?: ReactNode; two?: ReactNode } | null
+  /** Extra footnote, shown after the chart's own honesty notes (never instead of them). */
   footnote?: ReactNode
+  /** Smallest y span (value units) a zoomed-in axis may show, e.g. 5 kg for loads. */
+  minSpan?: number
   /** Colour of the ring around points: the surface the chart sits on. */
   surface?: string
   className?: string
@@ -106,8 +112,9 @@ export function LineChart<D = unknown>({
   weekStartsOn = 0,
   maxPoints = 200,
   emptyText,
-  note: noteOverride,
+  sparseNote,
   footnote,
+  minSpan,
   surface = 'var(--color-bg)',
   className,
 }: LineChartProps<D>) {
@@ -134,7 +141,11 @@ export function LineChart<D = unknown>({
     setActive(null)
   }
 
-  const dom = useMemo(() => valueDomain(plotted.map((p) => p.y), { count: 4, integer }), [plotted, integer])
+  // One point: the axis starts at 0 (a lone dot on a zoomed axis would need explaining).
+  const dom = useMemo(
+    () => valueDomain(plotted.map((p) => p.y), { count: 4, integer, minSpan, zero: plotted.length === 1 ? 'always' : 'auto' }),
+    [plotted, integer, minSpan],
+  )
   const tickTexts = dom.ticks.map(formatTick)
   const yLabelW = Math.max(28 * k, Math.max(...tickTexts.map((t) => t.length), (unit ?? '').length) * 7.6 * k + 4)
 
@@ -166,11 +177,14 @@ export function LineChart<D = unknown>({
     if (path) drawn.current = true
   }, [path])
 
+  // 2–3 points: label the points' own dates (calendar ticks would name days with no session).
+  const ownDates = n >= 2 && n <= 3 && x1 - x0 >= 864e5
   const xTicks: TimeTick[] = useMemo(() => {
     if (!n || !width) return []
     if (x1 - x0 < 864e5) return [{ t: x0, unit: 'day' }]
+    if (ownDates) return plotted.map((p) => ({ t: p.x, unit: 'day' as const }))
     return timeTicks(x0, x1, Math.max(1, Math.floor((plotRight - plotLeft) / 78)), weekStartsOn)
-  }, [n, width, x0, x1, plotLeft, plotRight, weekStartsOn])
+  }, [n, width, x0, x1, plotLeft, plotRight, weekStartsOn, ownDates, plotted])
 
   const tickLabel = (t: TimeTick) => {
     if (t.unit === 'year') return fmtDate(t.t, locale, { year: 'numeric' })
@@ -187,6 +201,7 @@ export function LineChart<D = unknown>({
   const gap = n > 1 ? (plotRight - plotLeft) / (n - 1) : Infinity
   const dense = gap < DOT_GAP
   const dotR = gap >= 22 ? 3.5 : gap >= 13 ? 3 : 2.5
+  const prHalf = (s.pr.length * 8 * k) / 2 + 2
   const lastPR = (() => {
     for (let i = n - 1; i >= 0; i--) if (plotted[i].pr) return i
     return -1
@@ -232,8 +247,10 @@ export function LineChart<D = unknown>({
       }`
     : ''
 
-  const axisNote = n > 2 && !dom.includesZero ? s.axisFrom(formatTick(dom.domain[0])) : null
-  const note = noteOverride !== undefined ? noteOverride : n === 1 ? s.onePoint : n === 2 ? s.twoPoints : axisNote
+  // Honesty notes (D6) add up: few points, a zoomed axis, then the caller's footnote.
+  const fewNote = sparseNote === null ? null : n === 1 ? (sparseNote?.one ?? s.onePoint) : n === 2 ? (sparseNote?.two ?? s.twoPoints) : null
+  const axisNote = n >= 2 && !dom.includesZero ? s.axisFrom(formatTick(dom.domain[0])) : null
+  const notes = [fewNote, axisNote, footnote].filter((x) => x != null && x !== false && x !== '')
   const tablePoints = points.length <= 400 ? points : plotted
 
   const crisp = (v: number) => Math.round(v) + 0.5
@@ -395,15 +412,27 @@ export function LineChart<D = unknown>({
                 {tickTexts[i]}
               </span>
             ))}
-            {/* x-axis labels, start-aligned at their tick */}
+            {/* x-axis labels: start-aligned at calendar ticks; centred under a point's own date */}
             {xTicks.map((t, i) => {
               const text = tickLabel(t)
               const x = n === 1 ? xScale(x0) : xScale(t.t)
               const w = text.length * 7.2 * k
-              const centered = n === 1 || xTicks.length === 1
+              const centered = n === 1 || xTicks.length === 1 || ownDates
               const left = centered ? Math.max(0, Math.min(width - w, x - w / 2)) : x + 4
               if (!centered && left + w > width + 2) return null
               if (!centered && i < xTicks.length - 1 && left + w > xScale(xTicks[i + 1].t)) return null
+              // Own dates: the first always shows, then the last unless it would touch the
+              // first; a middle label must clear both of them.
+              if (ownDates && i > 0) {
+                const box = (j: number) => {
+                  const bw = tickLabel(xTicks[j]).length * 7.2 * k
+                  const bl = Math.max(0, Math.min(width - bw, xScale(xTicks[j].t) - bw / 2))
+                  return [bl, bl + bw] as const
+                }
+                const last = xTicks.length - 1
+                if (left < box(0)[1] + 8) return null
+                if (i < last && left + w > box(last)[0] - 8) return null
+              }
               return (
                 <span
                   key={t.t}
@@ -421,7 +450,8 @@ export function LineChart<D = unknown>({
                 aria-hidden
                 className="absolute -translate-x-1/2 text-caption font-bold leading-none text-pr"
                 style={{
-                  insetInlineStart: Math.max(plotLeft + 12, Math.min(plotRight - 8, xs[lastPR])),
+                  // Centred over the marker, but never into the y-axis labels' gutter (large text).
+                  insetInlineStart: Math.max(plotLeft + prHalf, Math.min(plotRight - prHalf, xs[lastPR])),
                   top: Math.max(0, yScale(plotted[lastPR].y) - 24 * k),
                 }}
               >
@@ -438,10 +468,11 @@ export function LineChart<D = unknown>({
         )}
       </div>
 
-      {(note || footnote) && (
+      {notes.length > 0 && (
         <figcaption className="mt-1 flex flex-col gap-0.5 text-caption text-ink-3">
-          {note && <span>{note}</span>}
-          {footnote && <span>{footnote}</span>}
+          {notes.map((note, i) => (
+            <span key={i}>{note}</span>
+          ))}
         </figcaption>
       )}
 

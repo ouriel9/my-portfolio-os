@@ -58,6 +58,25 @@ export function formatNum(value: number | string | null | undefined, maxDecimals
   return sign && value > 0 ? `+${s}` : s
 }
 
+/**
+ * The served font draws U+2212 at hyphen width, so "−2.5" looked lighter than "+2.5". Each minus
+ * sits in a box as wide as "+" and its bar is stretched to the plus bar's length (`.num-minus`
+ * in styles/index.css). The text stays a real "−" for screen readers and copy.
+ */
+function withMinus(text: string): ReactNode {
+  if (!text.includes('−')) return text
+  return text.split('−').flatMap((part, i) =>
+    i === 0
+      ? [part]
+      : [
+          <span key={i} className="num-minus">
+            <span>−</span>
+          </span>,
+          part,
+        ],
+  )
+}
+
 export function Num({
   value,
   unit,
@@ -82,7 +101,7 @@ export function Num({
         className,
       )}
     >
-      {rtl ? <span dir="ltr">{text}</span> : text}
+      {rtl ? <span dir="ltr">{withMinus(text)}</span> : withMinus(text)}
       {hasUnit && (
         <span
           className={cn(

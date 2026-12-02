@@ -3,8 +3,18 @@
  * file that parses but would crash the screens (a session without endedAt
  * counts as the active workout; one without exercises breaks every list) is
  * rejected before anything is touched. Used by repo.validateBackup.
+ *
+ * Referential integrity (`dropOrphanSets`): a set whose workout (sessionId) is not in
+ * the file is dropped (and counted) rather than imported or failing the whole file. Such
+ * a set is invisible in History, but it would still count as an extra workout in Progress
+ * and feed records, charts and PREVIOUS. The rest of a hand-trimmed or partial backup is
+ * still worth restoring, so the file is not rejected for it; the import summary can say
+ * how many sets were left out (repo.checkBackup → droppedSets).
+ * A set whose workout exists but no longer lists its exercise is kept: it still belongs
+ * to a logged workout, and dropping it could destroy real data left by an older version.
  */
 import type { Backup } from './repo'
+import type { WorkoutSet } from './types'
 
 type Rec = Record<string, unknown>
 const isRec = (v: unknown): v is Rec => !!v && typeof v === 'object' && !Array.isArray(v)
@@ -68,4 +78,16 @@ export function backupShapeOk(d: Backup['data']): boolean {
     arrOf(d.settings, settingsOk) &&
     (d.exercisePrefs == null || arrOf(d.exercisePrefs, prefsOk))
   )
+}
+
+/**
+ * Splits off sets that point to no workout in the file (unknown sessionId). Run after
+ * `backupShapeOk`, so every record has the fields read here.
+ */
+export function dropOrphanSets(d: Backup['data']): { data: Backup['data']; dropped: WorkoutSet[] } {
+  const sessionIds = new Set(d.sessions.map((s) => s.id))
+  const kept: WorkoutSet[] = []
+  const dropped: WorkoutSet[] = []
+  for (const set of d.sets) (sessionIds.has(set.sessionId) ? kept : dropped).push(set)
+  return { data: dropped.length ? { ...d, sets: kept } : d, dropped }
 }

@@ -258,6 +258,35 @@ describe('validateBackup field checks', () => {
   })
 })
 
+describe('backup referential integrity', () => {
+  it('drops sets whose workout is not in the file, and counts them', async () => {
+    const p = program()
+    const s = await repo.startSession({ program: p, workout: p.workouts[0] }, d)
+    const good = JSON.parse(JSON.stringify(await repo.exportBackup(d)))
+    const total = good.data.sets.length
+    expect(repo.checkBackup(good).droppedSets).toBe(0)
+    expect(repo.checkBackup(good).backup).toBe(good)
+
+    const partial = structuredClone(good)
+    const ghost = { ...partial.data.sets[0], id: 'ghost-set', sessionId: 'ghost-session' }
+    const ghost2 = { ...partial.data.sets[1], id: 'ghost-set-2', sessionId: 'ghost-session' }
+    // Its workout exists, so it stays (it still belongs to a logged workout).
+    const stray = { ...partial.data.sets[0], id: 'stray-set', sessionExerciseId: 'not-in-this-session' }
+    partial.data.sets.push(ghost, ghost2, stray)
+    const checked = repo.checkBackup(partial)
+    expect(checked.droppedSets).toBe(2)
+    expect(checked.backup.data.sets).toHaveLength(total + 1)
+    expect(checked.backup.data.sets.map((x) => x.id)).not.toContain('ghost-set')
+    expect(partial.data.sets).toHaveLength(total + 3) // the parsed file itself is not mutated
+
+    const d2 = new FormaDB(`test-${i++}`)
+    await repo.importBackup(partial, d2)
+    expect(await d2.sets.count()).toBe(total + 1)
+    expect(await d2.sets.get('ghost-set')).toBeUndefined()
+    expect(s.endedAt).toBeNull()
+  })
+})
+
 describe('startSession', () => {
   it('a double tap never creates two active sessions', async () => {
     const p = program()

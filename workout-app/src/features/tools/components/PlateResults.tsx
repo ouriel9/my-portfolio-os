@@ -69,7 +69,11 @@ export function PlateResults({ calc, units, onPickTarget, className }: PlateResu
                 <li key={g.weight} className="flex h-11 items-center gap-3 border-b border-line">
                   <PlateSwatch weight={g.weight} units={units} />
                   <Num value={g.weight} unit={unit} className="text-body font-semibold text-ink" />
-                  <Num value={`× ${g.count}`} className="ms-auto text-body text-ink-2" />
+                  {/* The margin sits on a wrapper: on the LTR isolate itself, ms-auto would resolve
+                      to margin-left and keep the count beside the weight in Hebrew. */}
+                  <span className="ms-auto text-body text-ink-2">
+                    <Num value={`× ${g.count}`} />
+                  </span>
                 </li>
               ))}
             </ul>

@@ -3,7 +3,9 @@
  *  - tap a set → weight / reps (seconds for timed exercises) / type on the NumberPad
  *    (SetEditorSheet); add a set (written only when saved); delete a set with undo;
  *  - add a forgotten exercise (ExercisePickerSheet → its first set), remove an exercise
- *    with undo (per-exercise menu sheet);
+ *    with undo (per-exercise menu sheet); removing the last one deletes the workout, so it
+ *    asks first, like "Delete workout" (an empty workout would still drive the rotation);
+ *  - set rows are the edit target (no per-row icons);
  *  - date + start time (sets move with it), duration, bodyweight, notes;
  *  - estimated calories (core/energy) with an info sheet;
  *  - delete the whole workout (ConfirmDialog naming it, then undo);
@@ -26,6 +28,7 @@ import { fmtDate, useL, useStrings } from '@/i18n'
 import { tap } from '@/native/haptics'
 import { ExercisePickerSheet } from '@/features/exercises/components/ExercisePickerSheet'
 import { usePrograms, dayIndexOf, sessionEnergy, sessionSummary, useGroupOf } from '@/features/progress/data'
+import { EmptyScreen } from '@/features/progress/components/EmptyScreen'
 import { Kcal } from '@/features/progress/components/Kcal'
 import { MetaLine } from '@/features/progress/components/MetaLine'
 import { useProgressFormat } from '@/features/progress/format'
@@ -37,9 +40,8 @@ import { Button } from '@/ui/Button'
 import { ConfirmDialog } from '@/ui/ConfirmDialog'
 import { DayTag } from '@/ui/DayTag'
 import { Duration } from '@/ui/Duration'
-import { EmptyState } from '@/ui/EmptyState'
 import { IconButton } from '@/ui/IconButton'
-import { CalendarBlankIcon, ChartLineIcon, DotsThreeIcon, InfoIcon, NoteIcon, PencilSimpleIcon, PlusIcon, ScalesIcon, TimerIcon, TrashIcon } from '@/ui/icons'
+import { CalendarBlankIcon, ChartLineIcon, DotsThreeIcon, InfoIcon, NoteIcon, PlusIcon, ScalesIcon, TimerIcon, TrashIcon } from '@/ui/icons'
 import { ListGroup, ListRow } from '@/ui/List'
 import { Num } from '@/ui/Num'
 import { PageHeader } from '@/ui/PageHeader'
@@ -102,6 +104,8 @@ export default function SessionDetailPage() {
   const [editing, setEditing] = useState<SetEditing | null>(null)
   const [editorOpen, setEditorOpen] = useState(false)
   const [sheet, setSheet] = useState<Editor>(null)
+  // The delete dialog was opened by removing the workout's last exercise (its own wording).
+  const [lastExercise, setLastExercise] = useState(false)
   // The exercise menu keeps its subject while it animates closed.
   const [menu, setMenu] = useState<{ se: SessionExercise; open: boolean } | null>(null)
 
@@ -144,7 +148,7 @@ export default function SessionDetailPage() {
     return (
       <>
         <PageHeader title={s.title} back={routes.history} compact />
-        <EmptyState fill title={s.notFoundTitle} description={s.notFoundBody} action={{ label: s.backToHistory, onClick: () => navigate(routes.history, { replace: true }), variant: 'secondary' }} />
+        <EmptyScreen title={s.notFoundTitle} description={s.notFoundBody} action={{ label: s.backToHistory, onClick: () => navigate(routes.history, { replace: true }) }} />
       </>
     )
   }
@@ -153,7 +157,7 @@ export default function SessionDetailPage() {
     return (
       <>
         <PageHeader title={s.workout(session.title)} back={routes.history} compact />
-        <EmptyState fill title={s.inProgressTitle} description={s.inProgressBody} action={{ label: s.openWorkout, onClick: () => navigate(routes.workout) }} />
+        <EmptyScreen title={s.inProgressTitle} description={s.inProgressBody} action={{ label: s.openWorkout, onClick: () => navigate(routes.workout) }} />
       </>
     )
   }
@@ -212,6 +216,12 @@ export default function SessionDetailPage() {
 
   const removeExercise = async (se: SessionExercise) => {
     setMenu({ se, open: false })
+    // The last exercise takes the workout with it: confirm it as a workout delete.
+    if (session.exercises.length <= 1) {
+      setLastExercise(true)
+      setSheet('delete')
+      return
+    }
     const removed = await removePastExercise(session.id, se.id)
     if (removed) toastUndo(s.exerciseRemoved(text(lookup(se.exerciseId).name)), () => void restorePastExercise(removed))
   }
@@ -236,9 +246,10 @@ export default function SessionDetailPage() {
         back={routes.history}
         leading={<DayTag index={dayIndexOf(session, programs)} label={name} size="lg" />}
         subtitle={
-          <>
-            {dateLong} · <bdi>{time}</bdi>
-          </>
+          <MetaLine>
+            <span>{dateLong}</span>
+            <bdi>{time}</bdi>
+          </MetaLine>
         }
       />
 
@@ -299,7 +310,6 @@ export default function SessionDetailPage() {
                       <span className={x.kind === 'warmup' ? 'text-body text-ink-2' : 'text-body text-ink'}>
                         {pr ? <PRMark>{value}</PRMark> : value}
                       </span>
-                      <PencilSimpleIcon aria-hidden size={18} className="ms-auto shrink-0 text-ink-3" />
                     </button>
                   </li>
                 )
@@ -358,7 +368,15 @@ export default function SessionDetailPage() {
             detail={session.notes ? undefined : s.addNote}
             onClick={() => setSheet('notes')}
           />
-          <ListRow icon={<TrashIcon />} label={s.deleteWorkout(name)} destructive onClick={() => setSheet('delete')} />
+          <ListRow
+            icon={<TrashIcon />}
+            label={s.deleteWorkout(name)}
+            destructive
+            onClick={() => {
+              setLastExercise(false)
+              setSheet('delete')
+            }}
+          />
         </ListGroup>
       </div>
 
@@ -467,7 +485,7 @@ export default function SessionDetailPage() {
         open={sheet === 'delete'}
         onOpenChange={(o) => setSheet(o ? 'delete' : null)}
         title={s.deleteTitle(name, dateShort)}
-        description={s.deleteBody}
+        description={lastExercise ? s.deleteLastBody : s.deleteBody}
         confirmLabel={s.deleteWorkout(name)}
         onConfirm={deleteWorkout}
       />

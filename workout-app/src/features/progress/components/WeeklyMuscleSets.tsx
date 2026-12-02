@@ -2,10 +2,12 @@
  * Weekly hard sets per muscle (core/stats.setsPerMuscle) as a horizontal bar list against
  * the 10–20 "productive" band. Rows are grouped under text band headings (never colour
  * alone); bars grow from the inline start; one accent (ink). Week navigation back/forward.
+ * A workout belongs to the week it started in, whole: its sets, its count and its kcal
+ * (lib/weeks.weekWorkouts), so a workout past midnight at the week's end is counted once.
  */
 import { useMemo, useState } from 'react'
 import { startOfWeek } from '@/core/dates'
-import { isHardSet, setsPerMuscle } from '@/core/stats'
+import { setsPerMuscle } from '@/core/stats'
 import { useSettings } from '@/app/settings'
 import { useExerciseLookup } from '@/data/library'
 import { useLocale, useStrings } from '@/i18n'
@@ -17,15 +19,15 @@ import { BackIcon, ForwardIcon } from '@/ui/icons'
 import { Num } from '@/ui/Num'
 import { Section } from '@/ui/Section'
 import { Skeleton, SkeletonGroup } from '@/ui/Skeleton'
-import type { BodyweightEntry, Session, WorkoutSet } from '@/core/types'
-import { sessionEnergy, useGroupOf, useSetsBetween } from '../data'
+import type { BodyweightEntry } from '@/core/types'
+import { sessionEnergy, useGroupOf, useWeekSessions } from '../data'
 import { makeBodyweightAt } from '../lib/bodyweight'
 import { Kcal } from './Kcal'
 import { MetaLine } from './MetaLine'
-import { groupByBand, muscleRows, shiftWeek, weekStartFor, type BandGroup } from '../lib/weeks'
+import { groupByBand, muscleRows, shiftWeek, weekStartFor, weekWorkouts, type BandGroup } from '../lib/weeks'
 import { progressStrings } from '../strings'
 
-export function WeeklyMuscleSets({ sessions: finished, bodyweights }: { sessions: Session[]; bodyweights: BodyweightEntry[] }) {
+export function WeeklyMuscleSets({ bodyweights }: { bodyweights: BodyweightEntry[] }) {
   const s = useStrings(progressStrings)
   const c = useStrings(common)
   const locale = useLocale()
@@ -36,26 +38,24 @@ export function WeeklyMuscleSets({ sessions: finished, bodyweights }: { sessions
   const start = shiftWeek(startOfWeek(Date.now(), ws), offset)
   const end = shiftWeek(start, 1)
 
-  const weekSets = useSetsBetween(start, end)
+  const week = useWeekSessions(start, end)
+  const weekSets = week?.sets
   const groupOf = useGroupOf()
   const bwAt = useMemo(() => makeBodyweightAt(bodyweights), [bodyweights])
   const { rows, sessions, hardSets, kcal } = useMemo(() => {
-    const sets = weekSets ?? []
-    const bySession = new Map<string, WorkoutSet[]>()
-    for (const x of sets) bySession.set(x.sessionId, [...(bySession.get(x.sessionId) ?? []), x])
+    const w = weekWorkouts(week?.sessions ?? [], week?.sets ?? [], start, end)
     // Active kcal of this week's finished workouts (an open workout counts once it ends).
     let kcal = 0
-    for (const sess of finished) {
-      const own = bySession.get(sess.id)
-      if (own) kcal += sessionEnergy(sess, own, groupOf, bwAt)?.kcal ?? 0
+    for (const { session, sets } of w.workouts) {
+      if (session.endedAt != null) kcal += sessionEnergy(session, sets, groupOf, bwAt)?.kcal ?? 0
     }
     return {
-      rows: muscleRows(setsPerMuscle(sets, lookup)),
-      sessions: bySession.size,
-      hardSets: sets.filter(isHardSet).length,
+      rows: muscleRows(setsPerMuscle(w.sets, lookup)),
+      sessions: w.workouts.length,
+      hardSets: w.hardSets,
       kcal,
     }
-  }, [weekSets, lookup, finished, groupOf, bwAt])
+  }, [week, start, end, lookup, groupOf, bwAt])
 
   const groups = groupByBand(rows)
   const max = Math.max(25, Math.ceil(Math.max(0, ...rows.map((r) => r.sets)) / 5) * 5)
@@ -72,10 +72,10 @@ export function WeeklyMuscleSets({ sessions: finished, bodyweights }: { sessions
       {/* Week navigation under the title (not in the heading's action slot), so a large
           text size never squeezes the title into a column. */}
       <div className="-mt-2 mb-2 flex flex-wrap items-center gap-x-3">
-        <p className="min-w-[min(100%,14rem)] flex-1 text-caption text-ink-2">
-          {weekName && <span className="whitespace-nowrap">{weekName} ·</span>}{weekName && ' '}
+        <MetaLine className="min-w-[min(100%,14rem)] flex-1 text-caption text-ink-2">
+          {weekName && <span>{weekName}</span>}
           <bdi className="whitespace-nowrap">{range}</bdi>
-        </p>
+        </MetaLine>
         <div className="-me-3 ms-auto flex shrink-0">
           <IconButton label={s.prevWeek} icon={<BackIcon />} onClick={() => setOffset((o) => o - 1)} />
           <IconButton label={s.nextWeek} icon={<ForwardIcon />} disabled={offset >= 0} onClick={() => setOffset((o) => Math.min(0, o + 1))} />

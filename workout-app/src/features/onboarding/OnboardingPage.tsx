@@ -99,7 +99,12 @@ export default function OnboardingPage() {
           className="flex flex-1 flex-col"
         >
           {step === 0 && (
-            <Step title={t.languageTitle} subtitle={<span lang={locale === 'he' ? 'en' : 'he'}>{t.languageOther}</span>} headingRef={headingRef}>
+            <Step
+              title={t.languageTitle}
+              subtitle={<span lang={locale === 'he' ? 'en' : 'he'}>{t.languageOther}</span>}
+              headingRef={headingRef}
+              intro={<Brand />}
+            >
               <Options label={t.languageTitle}>
                 {(['he', 'en'] as Locale[]).map((l) => (
                   <Option
@@ -187,20 +192,48 @@ function Progress({ step, label }: { step: number; label: string }) {
   )
 }
 
+/**
+ * First screen identity: the wordmark and one quiet line, static (no motion, no
+ * illustration). The name is a wordmark, so it stays Latin and LTR in Hebrew too.
+ * Like a logo it does not grow past 56 px with the text size, and at large text the
+ * line under it gives way (container query in rem), so the language choice stays
+ * on the first screen.
+ */
+function Brand() {
+  const t = useStrings(onboardingStrings)
+  return (
+    <div className="@container mb-[min(2.5rem,48px)]">
+      <p
+        lang="en"
+        dir="ltr"
+        translate="no"
+        className="w-fit font-condensed text-[min(3.5rem,56px)] font-bold leading-none tracking-tight text-ink"
+      >
+        Forma
+      </p>
+      <p className="mt-2 hidden max-w-[44ch] text-body text-ink-2 @[17rem]:block">{t.tagline}</p>
+    </div>
+  )
+}
+
 function Step({
   title,
   subtitle,
   headingRef,
+  intro,
   children,
 }: {
   title: ReactNode
   subtitle?: ReactNode
   headingRef: React.RefObject<HTMLHeadingElement | null>
+  /** Above the question (the first step's wordmark). */
+  intro?: ReactNode
   children: ReactNode
 }) {
   return (
     <section className="flex flex-1 flex-col pb-40">
       <div className="px-4 pb-8 pt-8">
+        {intro}
         <h1 ref={headingRef} tabIndex={-1} className="text-screen-title font-condensed text-ink outline-none">
           {title}
         </h1>

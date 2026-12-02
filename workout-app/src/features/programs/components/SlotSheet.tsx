@@ -12,6 +12,7 @@ import type { ExerciseDef, ProgramExercise, ProgramWorkout } from '@/core/types'
 import { formatWeight, fromDisplay, parseDecimal, stepFor } from '@/core/units'
 import { useOverlay } from '@/app/overlays'
 import { BidiText } from '@/features/exercises/components/BidiText'
+import { exerciseCaption } from '@/features/exercises/text'
 import { useL, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
 import {
@@ -83,7 +84,7 @@ export function SlotSheet({ programId, workout, slotId, open, onOpenChange, look
       open={open && !!live}
       onOpenChange={onOpenChange}
       title={ex ? <BidiText text={text(ex.name)} /> : ''}
-      description={ex ? `${c.equipment[ex.equipment]} · ${c.groups[ex.group]}` : undefined}
+      description={ex ? exerciseCaption(ex, c) : undefined}
       keyboardAware
       footer={
         padOpen && slot && ex ? (

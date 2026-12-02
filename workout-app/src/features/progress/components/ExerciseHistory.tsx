@@ -6,7 +6,7 @@
  * "45 שנ׳ · 50 שנ׳" for timed exercises) with the date and workout tag. PR sets are underlined in red with the word "PR" once per row.
  * Long histories page in 20 sessions at a time. Tapping a session opens it.
  */
-import { Fragment, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'wouter'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { routes } from '@/app/routes'
@@ -30,6 +30,7 @@ import { useProgressFormat } from '../format'
 import { exercisePRs } from '../lib/prFeed'
 import { progressStrings } from '../strings'
 import { ExerciseEmpty } from './ExerciseEmpty'
+import { MetaLine } from './MetaLine'
 
 const PAGE = 20
 
@@ -127,31 +128,21 @@ export function ExerciseHistory({ exerciseId }: { exerciseId: string }) {
                     <span className="truncate">{date}</span>
                     {hasPR && <PRMark className="ms-1" />}
                   </span>
-                  <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-body">
-                    {g.sets.map((x, i) => {
+                  {/* MetaLine: a wrapped line never starts or ends with a dot. */}
+                  <MetaLine className="text-body">
+                    {g.sets.map((x) => {
                       const isPR = prKinds.has(x.id)
                       const warm = x.kind === 'warmup'
                       // Timed sets carry their unit: a bare "45" would read as reps.
                       const v = timed ? <Duration seconds={x.durationSec ?? null} format="seconds" /> : <Num value={setLabel(x)} />
                       return (
-                        <Fragment key={x.id}>
-                          {i > 0 && (
-                            <span aria-hidden className="text-ink-3">
-                              ·
-                            </span>
-                          )}
-                          <span className={warm ? 'text-ink-3' : 'text-ink'}>
-                            {warm && <span className="me-1 text-caption font-semibold">{s.warmupShort}</span>}
-                            {isPR ? (
-                              <PRMark hideLabel>{v}</PRMark>
-                            ) : (
-                              v
-                            )}
-                          </span>
-                        </Fragment>
+                        <span key={x.id} className={warm ? 'text-ink-3' : 'text-ink'}>
+                          {warm && <span className="me-1 text-caption font-semibold">{s.warmupShort}</span>}
+                          {isPR ? <PRMark hideLabel>{v}</PRMark> : v}
+                        </span>
                       )
                     })}
-                  </span>
+                  </MetaLine>
                 </span>
                 <ForwardIcon aria-hidden size={20} className="mt-0.5 shrink-0 text-ink-3" />
               </Link>

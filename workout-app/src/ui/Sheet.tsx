@@ -24,6 +24,10 @@
  *  - Children that scroll horizontally (carousels, swipeable rows) need data-base-ui-swipe-ignore="x".
  *  - Nested sheets work: open another <Sheet> from inside; back closes the top one first.
  *  - Content is a motion layoutRoot, so <SegmentedControl> pills animate correctly inside.
+ *  - Lists: a <ListGroup> placed directly in the sheet runs edge to edge (rows, hairlines and
+ *    pressed state span the sheet; labels line up with the title at 16 px). Don't add -mx-4.
+ *    `contentClassName="px-0"` drops the 16 px gutter for sheets whose children bring their own.
+ *  - While open it tells the Toaster whether a toast fits above it (topRoom.ts).
  */
 import { useState, type ReactElement, type ReactNode } from 'react'
 import { Drawer } from '@base-ui/react/drawer'
@@ -34,6 +38,7 @@ import { IconButton } from './IconButton'
 import { XIcon } from './icons'
 import { m } from './motion'
 import { uiStrings } from './strings'
+import { useReportTopRoom } from './topRoom'
 
 export type SheetSnapPoint = number | string
 
@@ -110,6 +115,11 @@ export function Sheet({
   }
 
   useOverlay(isOpen, () => setOpen(false))
+  const [popup, setPopup] = useState<HTMLDivElement | null>(null)
+  useReportTopRoom(isOpen, popup)
+
+  // cn() does not merge classes, so a caller's own inline padding replaces the gutter instead of fighting it.
+  const ownGutter = /(^|\s)(px|ps|pe)-/.test(contentClassName ?? '')
 
   const snapProps =
     snapPoints && snapPoints.length
@@ -134,6 +144,7 @@ export function Sheet({
       />
       <Drawer.Viewport className="fixed inset-0 z-sheet flex items-end justify-center">
         <Drawer.Popup
+          ref={setPopup}
           {...(initialFocus !== undefined ? { initialFocus } : {})}
           className={cn(
             'group/sheet relative flex w-full max-w-xl min-h-0 flex-col outline-none',
@@ -177,7 +188,9 @@ export function Sheet({
           <Drawer.Content
             render={<m.div layoutRoot />}
             className={cn(
-              'min-h-0 flex-1 touch-auto overflow-y-auto overscroll-contain px-4',
+              'min-h-0 flex-1 touch-auto overflow-y-auto overscroll-contain',
+              // One list geometry in every sheet: ListGroups directly inside bleed to the sheet's edges.
+              !ownGutter && 'px-4 [&>[data-list-group]]:-mx-4',
               footer ? 'pb-4' : 'pb-[calc(1.5rem+var(--safe-bottom))]',
               contentClassName,
             )}

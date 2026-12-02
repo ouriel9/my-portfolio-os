@@ -18,6 +18,7 @@ import { formatNum, Num } from '@/ui/Num'
 import { Skeleton } from '@/ui/Skeleton'
 import { toast, toastError, toastUndo } from '@/ui/Toaster'
 import {
+  displayAfterImport,
   formatBytes,
   ImportError,
   parseBackupText,
@@ -30,8 +31,9 @@ import {
   type ImportErrorCode,
   type StorageStatus,
 } from '../backup'
+import { relocalizePrograms } from '../relocalize'
 import { fill } from '../rich'
-import { settingsStrings } from '../strings'
+import { LANGUAGE_NAMES, settingsStrings } from '../strings'
 import { ExportSheet, type ExportKind } from './ExportSheet'
 
 export function DataSection() {
@@ -60,16 +62,20 @@ export function DataSection() {
     }
   }
 
-  /** Replace all data with `backup`; mirror + document language/theme follow its settings at once. */
+  /**
+   * Replace all data with `backup`. The device keeps its own language, units and theme
+   * (displayAfterImport); template programs written in the backup's language follow
+   * the device's, as on a language switch.
+   */
   const replaceWith = async (backup: Backup) => {
     skipRest() // a running rest timer belongs to a workout that is about to disappear
+    const device = { ...current, locale: getLocale() }
     await importBackup(backup)
     const s = backup.data.settings.find((x) => x.id === 'app')
-    await setSettings({
-      locale: s?.locale ?? getLocale(),
-      theme: s?.theme ?? current.theme,
-      onboarded: true,
-    })
+    const { patch } = displayAfterImport(device, s)
+    await setSettings(patch)
+    const from = s?.locale
+    if (from && patch.locale && from !== patch.locale) await relocalizePrograms(from, patch.locale)
   }
 
   const restore = async () => {
@@ -192,14 +198,24 @@ export function DataSection() {
         onOpenChange={(o) => !o && setPending(null)}
         title={t.importTitle}
         description={
-          pending
-            ? fill(t.importBody(pending.summary.sessions, pending.summary.sets, pending.summary.programs), {
+          pending ? (
+            <>
+              {fill(t.importBody(pending.summary.sessions, pending.summary.sets, pending.summary.programs), {
                 date: fmtDate(pending.summary.exportedAt, locale, { day: 'numeric', month: 'short', year: 'numeric' }),
                 sessions: <Num value={pending.summary.sessions} />,
                 sets: <Num value={pending.summary.sets} />,
                 programs: <Num value={pending.summary.programs} />,
-              })
-            : undefined
+              })}
+              <span className="mt-2 block">
+                {current.onboarded
+                  ? fill(t.importKeeps, {
+                      language: <bdi lang={current.locale}>{LANGUAGE_NAMES[current.locale]}</bdi>,
+                      units: t.unitShort[current.units],
+                    })
+                  : t.importTakesDisplay}
+              </span>
+            </>
+          ) : undefined
         }
         confirmLabel={t.importConfirm}
         onConfirm={restore}

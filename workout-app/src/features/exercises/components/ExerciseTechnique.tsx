@@ -55,12 +55,14 @@ function TechniqueBody({ exercise, compact }: { exercise: ExerciseDef; compact?:
   const notes = L.text(content?.notes)
   const hasText = cues.length + setup.length + execution.length + mistakes.length > 0 || !!breathing || !!notes
 
+  // Cues are short imperatives: emphasised body text, quieter than the sheet / page title above them.
+  // In the workout sheet they open the sheet, so they sit right under its title (no section gap).
   const cuesBlock = cues.length > 0 && (
-    <TextBlock title={t.cues}>
+    <TextBlock title={t.cues} tight={compact}>
       <ul role="list">
         {cues.map((c, i) => (
           <Item key={i}>
-            <span className="text-title text-ink">
+            <span className="text-body font-semibold text-ink">
               <BidiText text={c} />
             </span>
           </Item>
@@ -158,11 +160,22 @@ function Notes({ text, compact }: { text: string; compact?: boolean }) {
 
 /* ───────────────────────── building blocks ───────────────────────── */
 
-function TextBlock({ title, children, className }: { title: ReactNode; children: ReactNode; className?: string }) {
+function TextBlock({
+  title,
+  children,
+  className,
+  tight,
+}: {
+  title: ReactNode
+  children: ReactNode
+  className?: string
+  /** First block of a sheet: no top gap and no 44 px heading row above the label. */
+  tight?: boolean
+}) {
   const id = useId()
   return (
-    <section aria-labelledby={id} className={cn('mt-6', className)}>
-      <h2 id={id} className="flex min-h-11 items-end px-4 pb-1 text-label text-ink-2">
+    <section aria-labelledby={id} className={cn(tight ? 'mt-2' : 'mt-6', className)}>
+      <h2 id={id} className={cn('flex items-end px-4 pb-1 text-label text-ink-2', !tight && 'min-h-11')}>
         {title}
       </h2>
       <div className="[&>ul]:border-y [&>ul]:border-line">{children}</div>
@@ -223,12 +236,16 @@ function Tempo({ tempo }: { tempo?: string }) {
   }
   return (
     <TextBlock title={t.tempoSeconds}>
-      <div className="flex flex-col gap-3 border-y border-line px-4 py-3">
-        <ol role="list" aria-label={parsed.code} className="grid grid-cols-4 gap-2">
+      <div className="@container flex flex-col gap-3 border-y border-line px-4 py-3">
+        {/* Four phases in a row; when the row is narrow for the text size (large text) they
+            take two rows of two, so a label is never broken mid-word. */}
+        <ol role="list" aria-label={parsed.code} className="grid grid-cols-2 gap-x-2 gap-y-3 @[18rem]:grid-cols-4">
           {parsed.parts.map((sec, i) => (
-            <li key={i} className="flex flex-col">
+            // items-start: digit and label share the column's reading-start edge. Without it the
+            // digit's LTR isolate stretches and sits at the left while a Hebrew label sits at the right.
+            <li key={i} className="flex min-w-0 flex-col items-start">
               <Num value={sec} condensed className="text-title font-bold text-ink" />
-              <span className="text-caption text-ink-2">{t.tempoParts[i]}</span>
+              <span className="max-w-full break-words text-caption text-ink-2">{t.tempoParts[i]}</span>
             </li>
           ))}
         </ol>

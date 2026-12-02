@@ -8,8 +8,14 @@
  * dock is capped below the screen height with its header pinned, the keys shrink with the
  * viewport, the header shows the value being typed, and the rest countdown folds into the
  * header (the page hides the rest dock meanwhile), so nothing the lifter needs is off-screen.
+ *
+ * Keyboard: opening the pad moves focus into it (the region), and Tab from the edited cell goes
+ * to the pad's controls and on to the rest of the row (as if the pad sat right after the cell).
+ * Typed digits, Backspace and Enter (= Next) only reach the pad while focus is inside it, on the
+ * edited cell or nowhere; Enter on any other control (✓, Finish…) keeps its own meaning, and
+ * Enter on a pad key presses that key. Escape closes the pad and returns focus to the cell.
  */
-import { useState } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { useOverlay } from '@/app/overlays'
 import { updateSet } from '@/core/repo'
 import type { ExerciseDef, Units, WorkoutSet } from '@/core/types'
@@ -86,6 +92,89 @@ export function PadDock(props: PadDockProps) {
 
   useOverlay(true, onClose)
 
+  /* ── keyboard + focus ── */
+
+  const [root, setRoot] = useState<HTMLDivElement | null>(null)
+  const [focused, setFocused] = useState<Element | null>(() => document.activeElement)
+  useEffect(() => {
+    const update = () => setFocused(document.activeElement)
+    document.addEventListener('focusin', update)
+    document.addEventListener('focusout', update)
+    return () => {
+      document.removeEventListener('focusin', update)
+      document.removeEventListener('focusout', update)
+    }
+  }, [])
+  const isCell = (el: Element | null, setId = set.id, f: PadField = field) =>
+    !!el && el.getAttribute('data-field') === f && el.closest('[data-set-id]')?.getAttribute('data-set-id') === setId
+  const focusOk = !focused || focused === document.body || !!root?.contains(focused) || isCell(focused)
+  const capture = captureKeyboard && focusOk
+
+  // The pad takes focus when it opens.
+  useEffect(() => {
+    root?.focus({ preventScroll: true })
+  }, [root])
+
+  // Next moved the edit to another cell: a cell that had focus hands it on, so the focus ring
+  // and the edited cell never disagree.
+  const focusKey = useRef(key)
+  useEffect(() => {
+    if (focusKey.current === key) return
+    focusKey.current = key
+    const a = document.activeElement
+    if (a?.hasAttribute('data-field') && a.closest('[data-set-id]')) cellOf(set.id, field)?.focus({ preventScroll: true })
+  }, [key, set.id, field])
+
+  /** Close, handing focus back to the edited cell when it was in the pad. */
+  const close = () => {
+    const a = document.activeElement
+    if (!a || a === document.body || root?.contains(a)) cellOf(set.id, field)?.focus({ preventScroll: true })
+    onClose()
+  }
+
+  useEffect(() => {
+    if (!captureKeyboard) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || !root) return
+      const a = document.activeElement
+      const inPad = !!a && root.contains(a)
+      if (e.key === 'Escape' && (inPad || isCell(a) || !a || a === document.body)) {
+        e.preventDefault()
+        close()
+        return
+      }
+      if (e.key !== 'Tab') return
+      const own = tabbables(root)
+      if (!e.shiftKey && isCell(a) && own.length) {
+        // Cell → pad.
+        e.preventDefault()
+        own[0].focus()
+      } else if (e.shiftKey && inPad && (a === root || a === own[0])) {
+        // Pad → back to the cell.
+        const cell = cellOf(set.id, field)
+        if (cell) {
+          e.preventDefault()
+          cell.focus()
+        }
+      } else if (!e.shiftKey && inPad && a === own[own.length - 1]) {
+        // Pad → whatever follows the cell on the page.
+        const cell = cellOf(set.id, field)
+        const after = cell && tabbables(document.body).find((x) => !root.contains(x) && cell.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_FOLLOWING)
+        if (after) {
+          e.preventDefault()
+          after.focus()
+        }
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  })
+
+  // Enter on a pad key presses that key; it must not also reach the pad's "Next" shortcut.
+  const onKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Enter' && e.target !== e.currentTarget && (e.target as Element).closest('button')) e.stopPropagation()
+  }
+
   const persistWeight = (str: string, negative: boolean) => {
     const v = parseDecimal(str)
     const kg = v == null ? null : Number((fromDisplay(v, units) * (negative ? -1 : 1)).toFixed(4))
@@ -130,12 +219,15 @@ export function PadDock(props: PadDockProps) {
 
   return (
     <m.div
+      ref={setRoot}
       role="region"
+      tabIndex={-1}
+      onKeyDown={onKeyDown}
       aria-label={`${exerciseName}, ${fieldLabel}`}
       initial={{ y: '100%' }}
       animate={{ y: 0 }}
       transition={spring.moderate}
-      className="fixed inset-x-0 z-timer flex max-h-[calc(100dvh-var(--rest-dock-h,0px)-var(--safe-top)-8rem)] flex-col border-t border-line bg-raised shadow-overlay light:border-t-0"
+      className="fixed inset-x-0 z-timer flex max-h-[calc(100dvh-var(--rest-dock-h,0px)-var(--safe-top)-8rem)] flex-col border-t border-line bg-raised shadow-overlay outline-offset-[-2px] light:border-t-0"
       style={{ bottom: 'var(--rest-dock-h, 0px)' }}
     >
       <span className="sr-only" aria-live="polite">
@@ -187,7 +279,7 @@ export function PadDock(props: PadDockProps) {
           <IconButton
             label={t.padClose}
             icon={<XIcon />}
-            onClick={onClose}
+            onClick={close}
             className={compact ? SMALL_ICON_BUTTON : undefined}
           />
         </div>
@@ -203,14 +295,26 @@ export function PadDock(props: PadDockProps) {
           maxDecimals={field === 'weight' ? 2 : 0}
           maxIntegerDigits={field === 'weight' ? 4 : 3}
           onNext={onNext ?? undefined}
-          onDone={onNext ? undefined : onClose}
+          onDone={onNext ? undefined : close}
           nextLabel={t.padNext}
           doneLabel={t.padDone}
-          captureKeyboard={captureKeyboard}
+          captureKeyboard={capture}
         />
       </div>
     </m.div>
   )
+}
+
+/** The value cell of a set row (SetRow marks them with data-field). */
+function cellOf(setId: string, field: PadField): HTMLElement | null {
+  return document.querySelector<HTMLElement>(`[data-set-id="${CSS.escape(setId)}"] [data-field="${field}"]`)
+}
+
+/** Keyboard-reachable controls inside `scope`, in document order. */
+function tabbables(scope: Element): HTMLElement[] {
+  return [
+    ...scope.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'),
+  ].filter((el) => !el.hasAttribute('disabled') && el.tabIndex >= 0 && el.getClientRects().length > 0)
 }
 
 /** The rest countdown, folded into the keypad header while the rest dock is hidden (large text). */

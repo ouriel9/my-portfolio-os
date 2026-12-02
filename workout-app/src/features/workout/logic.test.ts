@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import type { Suggestion } from '@/core/progression'
+import { suggestNext, type Suggestion } from '@/core/progression'
 import type { SessionExercise, SetKind, WorkoutSet } from '@/core/types'
 import {
   afterTick,
   bestSet,
   compareBest,
+  effective,
   groupBlocks,
   liveTotals,
   matchPrevious,
@@ -65,7 +66,7 @@ describe('matchPrevious', () => {
 })
 
 describe('resolveGhosts', () => {
-  const base = { logType: 'weight_reps' as const, repMin: 6, incrementKg: 2.5, units: 'kg' as const }
+  const base = { logType: 'weight_reps' as const, repMin: 6, repMax: 10, incrementKg: 2.5, units: 'kg' as const }
 
   it('uses the suggestion per-set targets, else last time', () => {
     const prev = last([[80, 8], [80, 8], [80, 7], [80, 6]])
@@ -100,6 +101,62 @@ describe('resolveGhosts', () => {
     const onPlan = [set({ index: 0, weightKg: 70, reps: 10 }), set({ index: 1 })]
     const g2 = resolveGhosts({ ...base, sets: onPlan, previous: matchPrevious(onPlan, prev), suggestion })
     expect(g2.get(onPlan[1].id)).toEqual({ weightKg: 70, reps: 10, durationSec: null })
+  })
+
+  it('never ghosts fewer reps than last time at the same load (except deloads and breaks)', () => {
+    const prev = last([[65, 12], [65, 13], [65, 11]])
+    const today = [0, 1, 2].map((i) => set({ index: i }))
+    const suggestion = suggestNext([{ sessionId: 'prev', completedAt: Date.now() - 2 * 864e5, sets: prev }], 8, 12, 2.5)
+    const g = resolveGhosts({ ...base, repMin: 8, repMax: 12, sets: today, previous: matchPrevious(today, prev), suggestion })
+    expect(today.map((s) => g.get(s.id)?.reps)).toEqual([12, 13, 12])
+    // Ignoring a load increase and typing last time's weight: the reps follow last time, not the new-load target.
+    const up: Suggestion = { kind: 'weight', weightKg: 67.5, reps: 9, perSet: [9, 9, 9] }
+    const typed = [set({ index: 0, weightKg: 65 }), set({ index: 1 }), set({ index: 2 })]
+    const g2 = resolveGhosts({ ...base, repMin: 8, repMax: 12, sets: typed, previous: matchPrevious(typed, prev), suggestion: up })
+    expect(typed.map((s) => effective(s, g2.get(s.id)))).toEqual([
+      { weightKg: 65, reps: 12, durationSec: null },
+      { weightKg: 65, reps: 13, durationSec: null },
+      { weightKg: 65, reps: 11, durationSec: null },
+    ])
+    // A deload may ask for fewer.
+    const down: Suggestion = { kind: 'deload', reason: 'break', weightKg: 65, reps: 8, perSet: [8, 8, 8] }
+    const g3 = resolveGhosts({ ...base, repMin: 8, repMax: 12, sets: today, previous: matchPrevious(today, prev), suggestion: down })
+    expect(today.map((s) => g3.get(s.id)?.reps)).toEqual([8, 8, 8])
+  })
+
+  it('mixed loads last time: every set keeps its own load, and a typed weight only spreads to sets that had the same load', () => {
+    // Pull-ups 5–12: BW × 10, +5 × 8, +5 × 7, +5 × 6, BW × 8, BW × 7, BW × 6, assisted −15 × 8.
+    const prev = last([[0, 10], [5, 8], [5, 7], [5, 6], [0, 8], [0, 7], [0, 6], [-15, 8]])
+    const suggestion = suggestNext([{ sessionId: 'prev', completedAt: Date.now() - 3 * 864e5, sets: prev }], 5, 12, 2.5)
+    expect(suggestion).toMatchObject({ kind: 'reps', mixed: true })
+    const bw = { ...base, logType: 'bodyweight_reps' as const, repMin: 5, repMax: 12 }
+    const today = prev.map((_, i) => set({ index: i }))
+    const g = resolveGhosts({ ...bw, sets: today, previous: matchPrevious(today, prev), suggestion })
+    expect(today.map((s) => [g.get(s.id)?.weightKg, g.get(s.id)?.reps])).toEqual([
+      [0, 11],
+      [5, 9],
+      [5, 8],
+      [5, 7],
+      [0, 9],
+      [0, 8],
+      [0, 7],
+      [-15, 9],
+    ])
+    // Copying set 2's previous (+5 × 8) carries +5 to the other +5 sets only.
+    const copied = today.map((s, i) => (i === 1 ? { ...s, weightKg: 5, reps: 8 } : s))
+    const g2 = resolveGhosts({ ...bw, sets: copied, previous: matchPrevious(copied, prev), suggestion })
+    expect(copied.map((s) => g2.get(s.id)?.weightKg)).toEqual([0, 5, 5, 5, 0, 0, 0, -15])
+    // A new weight typed on a +5 set moves the other +5 sets with it (aiming for what was just done there).
+    const heavier = today.map((s, i) => (i === 1 ? { ...s, weightKg: 7.5, reps: 7 } : s))
+    const g3 = resolveGhosts({ ...bw, sets: heavier, previous: matchPrevious(heavier, prev), suggestion })
+    expect(heavier.slice(2).map((s) => [g3.get(s.id)?.weightKg, g3.get(s.id)?.reps])).toEqual([
+      [7.5, 7],
+      [7.5, 7],
+      [0, 9],
+      [0, 8],
+      [0, 7],
+      [-15, 9],
+    ])
   })
 
   it('first time: no weight ghost, reps = bottom of the range', () => {
@@ -238,6 +295,17 @@ describe('nextSetText', () => {
     expect(
       nextSetText({ locale: 'en', units: 'kg', kind: 'normal', number: 2, logType: 'weight_reps', values: v(12, 12), perHand: true }),
     ).toBe('Set 2 · 12\u00A0kg/hand\u00A0×\u00A012')
+    expect(
+      nextSetText({ locale: 'he', units: 'kg', kind: 'normal', number: 1, logType: 'weight_reps', values: v(12.5, 10), perHand: true }),
+    ).toBe('סט 1 · \u2067\u206612.5\u2069\u00A0ק״ג\u00A0לכל\u00A0יד\u00A0×\u00A010\u2069')
+  })
+  it('groups thousands like the rest of the UI', () => {
+    expect(nextSetText({ locale: 'en', units: 'kg', kind: 'normal', number: 2, logType: 'weight_reps', values: v(9999, 999) })).toBe(
+      'Set 2 · 9,999\u00A0kg\u00A0×\u00A0999',
+    )
+    expect(nextSetText({ locale: 'en', units: 'kg', kind: 'normal', number: 2, logType: 'bodyweight_reps', values: v(0, 1200) })).toBe(
+      'Set 2 · 1,200\u00A0reps',
+    )
   })
   it('handles lb, warm-ups, bodyweight and duration', () => {
     expect(nextSetText({ locale: 'en', units: 'lb', kind: 'normal', number: 1, logType: 'weight_reps', values: v(100, 5) })).toBe(

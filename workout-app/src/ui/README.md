@@ -38,9 +38,11 @@ Numeral utilities: `num` (tabular), `num-condensed` (wdth 75), `num-compressed` 
 **Shape** `rounded-sm` 4 · `rounded-md` 8 · `rounded-lg` 12 · `rounded-full`. Concentric: outer = inner + padding (12 = 8 + 4).
 **Spacing** 4-px scale, use 1/2/3/4/6/8/12/16 (4…64 px). 4–8 inside a group, 24–32 between groups. 16-px side gutter (`px-4`).
 **Control heights** exactly two: **56** (`h-14`, logging path, sheet footers) and **44** (`h-11`). Text controls use them as minimums (`min-h-14` / `min-h-11`) so large text wraps and grows instead of clipping; `Button` already does.
+**Text fields** one height per context: **44** (`TextField` default `size="md"`, `TextArea`) in every form and sheet (names, notes, setup values, search); **56** (`size="lg"`) only on the logging path, beside 56-px logging controls. Use `@/ui` `TextField`/`TextArea`/`fieldClass`, never a local copy.
 **Motion** `duration-fast|moderate|slow` (+ `-exit`), `ease-spring`, `ease-spring-bounce`, `ease-exit`, `press` (scale .96). JS: `spring.fast|moderate|slow`, `exit.*`, `iconSwap` from `@/ui/motion`.
 **Layers** `z-sticky` 10 · `z-timer` 20 · `z-sheet` 30 · `z-toast` 40 · `z-modal` 50.
 **Safe area** `pt-safe` `pb-safe` `mb-safe`, vars `--safe-top` `--safe-bottom`; `pb-shell` clears the tab bar (`--shell-bottom`, measured).
+**Bottom insets** (published on `<html>`, read by bottom toasts): `--shell-bottom` (tab bar + workout bar), `--rest-dock-h`, `--pad-dock-h`, `--sticky-action-h` (a screen's pinned bottom action: call `useStickyActionInset(ref)` on it).
 **Misc** `hit-44` (extends a small control's hit area to 44 px), `sr-only-live`.
 
 ## 2. Components
@@ -60,7 +62,7 @@ SegmentedControl<V>({ value, onValueChange, options: {value, label, icon?, ariaL
 Switch({ checked, onCheckedChange, label?, disabled?, id? })
 Stepper({ value: number, onValueChange, label, step? = 1, min? = 0, max?, unit?, format?, size?: 'lg'|'md',
           onValueClick?, disabled? })
-TextField({ label, value, onValueChange?, onChange?, hint?, error?, hideLabel?, size?: 'lg'|'md', ...input })   // 56/44 min
+TextField({ label, value, onValueChange?, onChange?, hint?, error?, hideLabel?, size?: 'md'|'lg', ...input })   // 44 (default) / 56 (logging path)
 TextArea({ label, value, onValueChange?, onChange?, hint?, error?, hideLabel?, rows? = 3, ...textarea })
 fieldClass                                             // look of a text control, for custom inputs
 NumberPad({ value: string, onValueChange, allowDecimal? = true, maxDecimals? = 2, maxIntegerDigits? = 4, step?,
@@ -70,7 +72,8 @@ NumberPadDisplay({ value: string, placeholder?, unit?, label, active?, invalid?,
 ListGroup({ title?, footer?, action?, insetDividers? = true, children })
 ListRow({ label, description?, detail?, icon?, onClick?, href?, chevron?, switch?: {checked, onCheckedChange},
           trailing?, selected?, destructive?, disabled?, size?: 'lg'|'md' })
-PageHeader({ title, compactTitle?, back?: boolean|string|(() => void), backLabel?, actions?, subtitle?, leading?, compact? })
+PageHeader({ title, compactTitle?, compactTitleShort?, back?: boolean|string|(() => void), backLabel?, actions?, subtitle?, leading?, compact? })
+                                                       // compactTitleShort ("A") replaces the compact title when it would be cut
                                                        // compact title never overlaps actions; the bar row gets
                                                        // data-tight (actions may wrap) when even back + actions don't fit:
                                                        // hide secondary actions there with `[[data-tight]_&]:hidden`
@@ -84,7 +87,10 @@ Weight({ kg, showUnit? = true, sign?, size?, condensed? })   // canonical kg →
 Duration({ seconds, format?: 'clock'|'minutes'|'seconds', size?, condensed? })   · formatClock(sec)
 EmptyState({ title, description?, icon?, action?: {label, onClick, variant?, icon?}, fill? })
 Skeleton({ className }) · SkeletonText({ lines? }) · SkeletonRow({ leading? }) · SkeletonGroup({ label?, children })
-Toaster() (mounted in App) · toast(msg, opts) (top) · toastUndo(msg, onUndo, opts?) / toastAction(msg, {label, onClick}, opts?) (bottom, above the tab bar / rest timer / keypad) · toastError(msg, opts?) (top; bottom when it has an action)
+Toaster() (mounted in App) · toast(msg, opts) (top) · toastUndo(msg, onUndo, opts?) / toastAction(msg, {label, onClick}, opts?) (bottom, above the tab bar / rest timer / keypad / sticky action;
+  TOP while any layer from app/overlays is open, behind a sheet too tall to leave room) · toastError(msg, opts?) (top; placed like Undo when it has an action)
+  · toastPinned(msg, {label, onClick}) (top, never times out, "Not now" closes it: the update prompt)
+useStickyActionInset(ref)                              // a screen's pinned bottom action: bottom toasts sit above it
 useUnits() · useUnitLabel() · useWeightFormatter()       // (kg, withUnit?) => "82.5 ק״ג" for plain strings
 useAutoRepeat(action, { delay?, interval?, fastInterval?, accelerateAfter?, disabled? })  // spread on a <button>
 ```
@@ -105,6 +111,7 @@ Shell (`@/app/*`): `useOverlay(open, close)` / `pushOverlay(close)` (overlays.ts
 
 **Pickers, menus, editors**
 - **Use `<Sheet>` for every picker, menu, "more" action and editor.** Never Base UI Menu/Popover/Select (they pull floating-ui).
+- Lists in sheets have one geometry: put the `ListGroup` directly in the sheet and it runs edge to edge (rows pad 16, labels line up with the sheet title). No `-mx-4`, no wrapper. `contentClassName="px-0"` only for sheets whose children all bring their own `px-4`.
 - `<ConfirmDialog>` only for irreversible deletes (program, workout, all data). Deleting a set/exercise → soft delete + `toastUndo`.
 - Anything else that behaves like a layer (an inline NumberPad dock, edit mode) registers with `useOverlay(open, close)` so Android back closes it first.
 
@@ -113,6 +120,7 @@ Shell (`@/app/*`): `useOverlay(open, close)` / `pushOverlay(close)` (overlays.ts
 - Weights are kg in storage; display with `<Weight kg>` / `useWeightFormatter()`. Never convert by hand.
 - Weight/reps entry uses `<NumberPad>` + `<NumberPadDisplay>` (ghost placeholder = last session). Steps from `stepFor()` / exercise increment.
 - Deltas: `sign` prop (+2.5 / −1). PRs: `<PRMark>` (mark + word + colour), plus `haptics.heavy()` once.
+- A minus is always U+2212 via `Num`/`formatNum`; `Num` draws it at the width and height of "+" (`.num-minus`), because the font's own minus is hyphen-sized. Don't type "-" before a number.
 
 **Colour**
 - **No new colours, no raw hex/oklch in components, no gradients, glows, glass or `backdrop-blur`.** Opacity modifiers on tokens (`bg-control/70`) are fine.
@@ -134,6 +142,8 @@ Shell (`@/app/*`): `useOverlay(open, close)` / `pushOverlay(close)` (overlays.ts
 
 **Copy**
 - Buttons are verb + object, 1–4 words. Hebrew uses verbal nouns, gender-neutral: "התחלת אימון B", "שמירת סט", "מחיקת התוכנית", "דילוג על המנוחה".
+  Exception: the NumberPad action key is one short word ("Save" / "שמירה", "Next" / "הבא"); the sheet title names the object.
+- Shared concepts use the word from `@/i18n/common` (glossary at its top): set kinds (`setKinds`, `setKindsCompact` for segmented controls), `technique`, `bodyweight`.
 - No exclamation marks, emoji, hype words, em-dash runs. Units with ״/׳ (ק״ג, דק׳). Glossary: סט, חזרה, מנוחה, אימון, תוכנית.
 - Destructive actions name the object in the title and the button. Errors say what failed and how to fix it.
 - Strings live in each feature's `strings.ts` via `defineStrings`; shared words in `@/i18n/common`.

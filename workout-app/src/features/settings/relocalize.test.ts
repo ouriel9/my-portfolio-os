@@ -30,28 +30,51 @@ describe('relocalizeProgram', () => {
     expect(out.workouts.map((w) => w.name)).toEqual(['Push', 'Pull', 'Legs'])
   })
 
-  it('never touches text the user edited', () => {
+  it('leaves a template program alone once the user edited any of its text (no recorded origin)', () => {
     const he = build('my-ab', 'he')
-    const edited: Program = {
+    const renamed: Program = { ...he, name: 'התוכנית של דנה' }
+    const refocused: Program = { ...he, workouts: [{ ...he.workouts[0], focus: 'חזה בלבד' }, he.workouts[1]] }
+    expect(relocalizeProgram(renamed, 'he', 'en')).toBeNull()
+    expect(relocalizeProgram(refocused, 'he', 'en')).toBeNull()
+  })
+
+  it('still follows the language when the workouts were only reordered', () => {
+    const he = build('ppl', 'he')
+    const out = relocalizeProgram({ ...he, workouts: [he.workouts[2], he.workouts[0], he.workouts[1]] }, 'he', 'en')!
+    expect(out.workouts.map((w) => w.name)).toEqual(['Legs', 'Push', 'Pull'])
+  })
+
+  it('never renames names the user typed that happen to equal template text', () => {
+    const w = (id: string, name: string, focus?: string) => ({ id, name, focus, exercises: [] })
+    const split: Program = { id: 'p', name: 'My split', createdAt: 0, updatedAt: 0, workouts: [w('1', 'Upper'), w('2', 'Lower')] }
+    const ppl: Program = {
+      id: 'q',
+      name: 'Full body',
+      createdAt: 0,
+      updatedAt: 0,
+      workouts: [w('1', 'Push'), w('2', 'Pull'), w('3', 'Legs', 'Quads & glutes')],
+    }
+    // Same workout names and focus lines as the template, but the user's own program name.
+    const en = build('upper-lower', 'en')
+    const lookalike: Program = { ...en, name: 'Upper/Lower' }
+    expect(relocalizeProgram(split, 'en', 'he')).toBeNull()
+    expect(relocalizeProgram(ppl, 'en', 'he')).toBeNull()
+    expect(relocalizeProgram(lookalike, 'en', 'he')).toBeNull()
+  })
+
+  it('with a recorded template origin, rewrites every string that still matches and keeps edits', () => {
+    const he = build('my-ab', 'he')
+    const en = build('my-ab', 'en')
+    const edited = {
       ...he,
+      templateId: 'my-ab',
       name: 'התוכנית של דנה',
       workouts: [{ ...he.workouts[0], focus: 'חזה בלבד' }, he.workouts[1]],
-    }
+    } as Program
     const out = relocalizeProgram(edited, 'he', 'en')!
     expect(out.name).toBe('התוכנית של דנה')
     expect(out.workouts[0].focus).toBe('חזה בלבד')
-    expect(out.workouts[1].focus).toBe(build('my-ab', 'en').workouts[1].focus)
-  })
-
-  it('leaves programs that did not come from a template alone', () => {
-    const own: Program = {
-      id: 'p1',
-      name: 'Strength',
-      createdAt: 0,
-      updatedAt: 0,
-      workouts: [{ id: 'w1', name: 'A', focus: 'Heavy day', exercises: [] }],
-    }
-    expect(relocalizeProgram(own, 'en', 'he')).toBeNull()
+    expect(out.workouts[1].focus).toBe(en.workouts[1].focus)
   })
 
   it('does nothing when the language does not change or the text is already current', () => {

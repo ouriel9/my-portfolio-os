@@ -2,8 +2,15 @@
  * Language switch for template programs. A program installed from a template has
  * its name, workout names and focus lines baked in as plain text in the language
  * of install ("התוכנית שלי", "חזה · יד אחורית · כתפיים · בטן"). When the language
- * changes, only strings that are still byte-identical to the template's text in
- * the previous language are rewritten; ids, slots and anything the user edited stay.
+ * changes, those strings follow it, but ONLY for a program that provably came from
+ * that template, and only strings still byte-identical to the template's text.
+ *
+ * Provenance: a program that records its template (`templateId`, when the install
+ * stores it) is matched against that template alone. Otherwise the whole program
+ * must still read exactly as the template (its name and every workout's name and
+ * focus line), so a user's own "My split" with workouts "Upper" / "Lower" or
+ * "Push" / "Pull" / "Legs" is never renamed, and neither is anything once edited.
+ * Ids, slots and exercises are never touched.
  * Pure part (relocalizeProgram) is unit tested in relocalize.test.ts.
  */
 import { db } from '@/core/db'
@@ -18,51 +25,89 @@ interface TemplateText {
 
 const cache = new Map<string, TemplateText>()
 
-function textOf(templateId: string, locale: Locale): TemplateText {
+function textOf(templateId: string, locale: Locale): TemplateText | null {
   const key = `${templateId}:${locale}`
   let t = cache.get(key)
   if (!t) {
-    const p = TEMPLATES.find((x) => x.id === templateId)!.build(locale)
+    const tpl = TEMPLATES.find((x) => x.id === templateId)
+    if (!tpl) return null
+    const p = tpl.build(locale)
     t = { name: p.name, workouts: p.workouts.map((w) => ({ name: w.name, focus: w.focus })) }
     cache.set(key, t)
   }
   return t
 }
 
-/** The template workout a program workout came from: by focus line, then by name. */
-function matchWorkout(w: { name: string; focus?: string }, from: TemplateText): number {
-  const byFocus = w.focus ? from.workouts.findIndex((x) => x.focus === w.focus) : -1
-  return byFocus >= 0 ? byFocus : from.workouts.findIndex((x) => x.name === w.name)
+/** Template origin, when the program records it (installs may store `templateId`). */
+function storedOrigin(p: Program): string | null {
+  const id = (p as Program & { templateId?: unknown }).templateId
+  return typeof id === 'string' && id ? id : null
 }
 
+const sameText = (w: { name: string; focus?: string }, x: { name: string; focus?: string }) =>
+  w.name === x.name && (w.focus ?? '') === (x.focus ?? '')
+
 /**
- * `p` with its untouched template strings in `to`, or null when nothing changes.
- * The template is the one whose `from` text matches the most translatable strings.
+ * For each program workout, the index of its template workout, or null when the
+ * program is not (any more) exactly the template: same name, same number of
+ * workouts, each workout's name and focus equal to a distinct template workout
+ * (order may differ: reordering the rotation is not an edit of the text).
  */
+function wholeMatch(p: Program, from: TemplateText): number[] | null {
+  if (p.name !== from.name || p.workouts.length !== from.workouts.length) return null
+  const used = new Set<number>()
+  const map: number[] = []
+  for (const w of p.workouts) {
+    const j = from.workouts.findIndex((x, i) => !used.has(i) && sameText(w, x))
+    if (j < 0) return null
+    used.add(j)
+    map.push(j)
+  }
+  return map
+}
+
+/** With a recorded origin: each workout's template index by its untouched focus, then name (−1 = none). */
+function looseMatch(p: Program, from: TemplateText): number[] {
+  const used = new Set<number>()
+  return p.workouts.map((w) => {
+    const byFocus = w.focus ? from.workouts.findIndex((x, i) => !used.has(i) && x.focus === w.focus) : -1
+    const j = byFocus >= 0 ? byFocus : from.workouts.findIndex((x, i) => !used.has(i) && x.name === w.name)
+    if (j >= 0) used.add(j)
+    return j
+  })
+}
+
+/** `p` with its untouched template strings in `to`, or null when nothing changes. */
 export function relocalizeProgram(p: Program, from: Locale, to: Locale): Program | null {
   if (from === to) return null
-  let best: { id: string; score: number } | null = null
-  for (const tpl of TEMPLATES) {
-    const a = textOf(tpl.id, from)
-    const b = textOf(tpl.id, to)
-    let score = p.name === a.name && a.name !== b.name ? 2 : 0
-    for (const w of p.workouts) {
-      const j = matchWorkout(w, a)
-      if (j < 0) continue
-      if (w.focus && w.focus === a.workouts[j].focus && a.workouts[j].focus !== b.workouts[j].focus) score++
-      if (w.name === a.workouts[j].name && a.workouts[j].name !== b.workouts[j].name) score++
+  const origin = storedOrigin(p)
+  let templateId: string | null = null
+  let map: number[] | null = null
+  if (origin) {
+    const a = textOf(origin, from)
+    if (a) {
+      templateId = origin
+      map = looseMatch(p, a)
     }
-    if (score > 0 && (!best || score > best.score)) best = { id: tpl.id, score }
+  } else {
+    for (const tpl of TEMPLATES) {
+      const m = wholeMatch(p, textOf(tpl.id, from)!)
+      if (m) {
+        templateId = tpl.id
+        map = m
+        break
+      }
+    }
   }
-  if (!best) return null
+  if (!templateId || !map) return null
 
-  const a = textOf(best.id, from)
-  const b = textOf(best.id, to)
+  const a = textOf(templateId, from)!
+  const b = textOf(templateId, to)!
   let changed = false
   const name = p.name === a.name ? b.name : p.name
   if (name !== p.name) changed = true
-  const workouts = p.workouts.map((w) => {
-    const j = matchWorkout(w, a)
+  const workouts = p.workouts.map((w, i) => {
+    const j = map[i]
     if (j < 0) return w
     const next = {
       ...w,

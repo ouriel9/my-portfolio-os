@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { prsForSet } from '@/core/stats'
-import type { WorkoutSet } from '@/core/types'
+import type { Session, WorkoutSet } from '@/core/types'
 import { makeBodyweightAt } from './bodyweight'
 import { roundShown } from '../format'
 import { availableMetrics, defaultMetricFor, e1rmSources, inRange, metricSeries, rangeStart, withDurations } from './metrics'
 import { buildPRFeed, exercisePRs } from './prFeed'
-import { bucketByWeek, groupByBand, muscleRows, shiftWeek, weekBounds, weekStartFor } from './weeks'
+import { bucketByWeek, groupByBand, muscleRows, shiftWeek, weekBounds, weekStartFor, weekWorkouts } from './weeks'
 import { exerciseSeries } from '@/core/stats'
 
 let n = 0
@@ -187,15 +187,22 @@ describe('default chart metric', () => {
 })
 
 describe('e1RM source set', () => {
-  it('names the ≤ 10-rep set that produced the estimate, not a higher-scoring 11–12-rep set', () => {
-    const a = set('a', 100, 12, 1) // chart e1RM 140 (low confidence)
-    const b = set('a', 100, 8, 2) //  ≈ 125 (confident, wins)
+  it('names the set that produced the estimate: a higher 11–12-rep estimate wins, drawn low-confidence', () => {
+    const a = set('a', 100, 12, 1) // chart e1RM 140 (low confidence, wins)
+    const b = set('a', 100, 8, 2) //  ≈ 125 (confident)
     const series = exerciseSeries([a, b])
     const src = e1rmSources([a, b], {})
-    expect(src.get('a')?.id).toBe(b.id)
+    expect(src.get('a')?.id).toBe(a.id)
+    expect(series[0].e1rmLowConfidence).toBe(true)
+    expect(series[0].e1rm).toBeCloseTo(140)
+  })
+  it('names the ≤ 10-rep set when its estimate is the higher one', () => {
+    const a = set('a', 70, 12, 1) // 98 (low confidence)
+    const b = set('a', 90, 6, 2) //  ≈ 107 (confident, wins)
+    const series = exerciseSeries([a, b])
+    expect(e1rmSources([a, b], {}).get('a')?.id).toBe(b.id)
     expect(series[0].e1rmLowConfidence).toBe(false)
-    // core's `best` (by score) is the 12-rep set: the readout must not use it.
-    expect(series[0].best).toMatchObject({ reps: 12 })
+    expect(series[0].best).toMatchObject({ weightKg: 90, reps: 6 })
   })
   it('falls back to the best 11–12-rep set when that is all there is', () => {
     const a = set('a', 50, 11, 1)
@@ -253,6 +260,20 @@ describe('week bucketing', () => {
     expect([...b.values()].map((v) => v.length)).toEqual([1, 2])
     const m = bucketByWeek([day(11, 28), day(11, 29), day(12, 2)], (t) => t, 1)
     expect([...m.values()].map((v) => v.length)).toEqual([2, 1])
+  })
+  it('a workout past midnight into a new week counts once, whole, in the week it started', () => {
+    // Sat 5 Dec 23:50 → Sun 6 Dec 00:20; weeks start on Sunday.
+    const started = new Date(2026, 11, 5, 23, 50).getTime()
+    const sess: Session = { id: 'late', title: 'A', startedAt: started, endedAt: started + 30 * 60_000, exercises: [] }
+    const sets = [set('late', 60, 8, started + 5 * 60_000), set('late', 60, 8, started + 8 * 60_000), set('late', 60, 8, started + 15 * 60_000)]
+    const prev = weekBounds(started, 0)
+    const next = weekBounds(prev.end, 0)
+    const a = weekWorkouts([sess], sets, prev.start, prev.end)
+    const b = weekWorkouts([sess], sets, next.start, next.end)
+    expect(a.workouts).toHaveLength(1)
+    expect(a.hardSets).toBe(3)
+    expect(b.workouts).toHaveLength(0)
+    expect(b.hardSets).toBe(0)
   })
   it('muscle rows sort by sets and group by the 10–20 band', () => {
     const rows = muscleRows({ chest: 12, triceps: 22, biceps: 6, lats: 0, quads: 10 })

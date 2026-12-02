@@ -1,11 +1,13 @@
 /**
  * Pure logic behind the Train tab: next workout with a manual override, the
- * week strip, break detection and a typical-duration estimate.
+ * week strip, break detection (with the workout's own suggested weights) and a
+ * typical-duration estimate.
  * Kept free of React and Dexie so it is unit-tested (train.test.ts).
  */
 import { addDays, startOfDay, startOfWeek } from '@/core/dates'
+import { suggestNext, type SessionSets, type Suggestion } from '@/core/progression'
 import { nextWorkout } from '@/core/rotation'
-import type { Program, ProgramWorkout, Session } from '@/core/types'
+import type { ExerciseDef, Program, ProgramWorkout, Session, Units } from '@/core/types'
 
 /** Days without any finished session before the "welcome back" note shows. */
 export const BREAK_DAYS = 14
@@ -64,16 +66,97 @@ export function resolveNext(
   return { workout: rotation, rotation, overridden: false }
 }
 
-/** Whole calendar days between two instants (local time), b − a. */
-export function calendarDays(a: number, b: number): number {
-  return Math.round((startOfDay(b) - startOfDay(a)) / 864e5)
+/**
+ * Days since `at`, counted exactly as the workout's suggestions count a break
+ * (core/progression suggestNext: whole 24 h periods), so the Train tab and the
+ * workout never show two different numbers for the same gap.
+ */
+export function daysSince(at: number, now = Date.now()): number {
+  return Math.floor((now - at) / 864e5)
 }
 
 /** Days since the last finished session when it is a break (≥ BREAK_DAYS), else null. */
 export function breakDays(lastFinishedAt: number | null | undefined, now = Date.now()): number | null {
   if (lastFinishedAt == null) return null
-  const d = calendarDays(lastFinishedAt, now)
+  const d = daysSince(lastFinishedAt, now)
   return d >= BREAK_DAYS ? d : null
+}
+
+/* ───────────────────────── Suggested weights ───────────────────────── */
+
+export interface PreviewSlot {
+  id: string
+  exerciseId: string
+  repMin: number
+  repMax: number
+}
+
+export interface PreviewHistory {
+  recent: SessionSets[]
+  incrementKg?: number
+}
+
+/**
+ * What the workout will suggest for each slot: the SAME call the logger makes
+ * (suggestNext over the last 3 sessions, the slot's rep range, the user's weight
+ * step or the exercise's, the display units and the clock). Timed exercises and
+ * exercises without history get no suggestion (null), as in the logger.
+ */
+export function previewSuggestions(
+  slots: readonly PreviewSlot[],
+  exerciseOf: (id: string) => Pick<ExerciseDef, 'logType' | 'incrementKg'>,
+  history: Record<string, PreviewHistory | undefined>,
+  units: Units,
+  now = Date.now(),
+): Record<string, Suggestion | null> {
+  const out: Record<string, Suggestion | null> = {}
+  for (const s of slots) {
+    const ex = exerciseOf(s.exerciseId)
+    const h = history[s.exerciseId]
+    out[s.id] =
+      h && ex.logType !== 'duration'
+        ? suggestNext(h.recent, s.repMin, s.repMax, h.incrementKg ?? ex.incrementKg, { units, now })
+        : null
+  }
+  return out
+}
+
+/** A lighter restart weight after a break, when the suggestion is one (else null). */
+export function breakRestartKg(s: Suggestion | null | undefined, lastLoad: number | null | undefined): number | null {
+  if (!s || s.kind !== 'deload' || s.reason !== 'break' || s.weightKg == null) return null
+  return lastLoad == null || Math.abs(s.weightKg - lastLoad) > 0.01 ? s.weightKg : null
+}
+
+export interface BreakNote {
+  /** The day count to show: the one the workout's hints will show for this workout's exercises. */
+  days: number
+  /** True when the count is about this workout's exercises, false when about the last session of any kind. */
+  ofWorkout: boolean
+  /** Some suggested weights start lighter (deload); else they repeat last time (hold). */
+  lighter: boolean
+}
+
+/**
+ * The "welcome back" note: shown after BREAK_DAYS without any finished session.
+ * Its numbers come from the same suggestions the workout shows, so "start lighter"
+ * only appears when weights really are lighter, and the day count is the one the
+ * workout's "back after N days" hint will repeat. Without history for these
+ * exercises it falls back to the days since the last session.
+ */
+export function breakNote(
+  lastFinishedAt: number | null | undefined,
+  suggestions: readonly (Suggestion | null | undefined)[],
+  now = Date.now(),
+): BreakNote | null {
+  const since = breakDays(lastFinishedAt, now)
+  if (since == null) return null
+  const breaks = suggestions.filter((s): s is Suggestion => s?.reason === 'break' && s.gapDays != null)
+  if (!breaks.length) return { days: since, ofWorkout: false, lighter: false }
+  return {
+    days: Math.min(...breaks.map((s) => s.gapDays!)),
+    ofWorkout: true,
+    lighter: breaks.some((s) => s.kind === 'deload'),
+  }
 }
 
 /* ───────────────────────── Week strip ───────────────────────── */

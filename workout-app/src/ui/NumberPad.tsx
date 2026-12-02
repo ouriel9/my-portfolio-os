@@ -16,10 +16,10 @@
  *  - The grid is always LTR (like every phone keypad, also in Hebrew); labels stay localised.
  *  - `captureKeyboard` also accepts digits / . , / Backspace / Enter from a hardware keyboard.
  *  - Large text: keys stop growing at 56 px (or 7 % of a tall viewport), digits at 36 px and
- *    the ± / Next / Done labels at 20 px, so the pad always fits under the field it edits;
- *    action labels wrap instead of being clipped.
+ *    the ± / Next / Done labels at 20 px, so the pad always fits under the field it edits.
+ *    The action key wraps at spaces only (never hyphenates); keep its label to one short word.
  */
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { formatNumber, parseDecimal } from '@/core/units'
 import { useStrings } from '@/i18n'
 import { tap } from '@/native/haptics'
@@ -197,22 +197,7 @@ export function NumberPad({
         </PadKey>
       ))}
       {step && action ? (
-        <button
-          type="button"
-          dir="auto"
-          disabled={disabled}
-          onClick={() => {
-            tap()
-            action.run()
-          }}
-          className={cn(
-            'press row-span-2 grid min-w-0 place-items-center rounded-md bg-primary px-1 text-center text-on-primary',
-            'hyphens-auto [overflow-wrap:anywhere] active:opacity-90 disabled:opacity-40',
-            small,
-          )}
-        >
-          {action.label}
-        </button>
+        <ActionKey label={action.label} disabled={disabled} className={small} onPress={() => action.run()} />
       ) : step ? (
         <span className="row-span-2" aria-hidden />
       ) : null}
@@ -244,6 +229,59 @@ export function NumberPad({
         </button>
       )}
     </div>
+  )
+}
+
+/**
+ * The tall action key beside the ± keys. Labels wrap at spaces only (balanced, never hyphenated
+ * or broken inside a word); a word that is still wider than the key is scaled down to fit (not
+ * below 11 px). Keep labels short ("Next", "Save"): the sheet title already names what is saved.
+ */
+function ActionKey({ label, disabled, className, onPress }: { label: string; disabled?: boolean; className: string; onPress: () => void }) {
+  const ref = useRef<HTMLButtonElement>(null)
+  const [fitPx, setFitPx] = useState<number | null>(null)
+  useLayoutEffect(() => {
+    const el = ref.current
+    const text = el?.firstElementChild as HTMLElement | null
+    if (!el || !text || typeof ResizeObserver === 'undefined') return
+    const check = () => {
+      // Measure at the regular size: the widest word decides.
+      const prev = text.style.fontSize
+      text.style.fontSize = ''
+      const natural = parseFloat(getComputedStyle(text).fontSize)
+      const room = el.clientWidth - 8
+      const need = text.scrollWidth
+      text.style.fontSize = prev
+      setFitPx(need > room && room > 0 ? Math.max(11, Math.floor(natural * (room / need) * 10) / 10) : null)
+    }
+    check()
+    const ro = new ResizeObserver(check)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [label])
+  return (
+    <button
+      ref={ref}
+      type="button"
+      dir="auto"
+      disabled={disabled}
+      onClick={() => {
+        tap()
+        onPress()
+      }}
+      className={cn(
+        'press row-span-2 grid min-w-0 place-items-center overflow-hidden rounded-md bg-primary px-1 text-center text-on-primary',
+        'active:opacity-90 disabled:opacity-40',
+        className,
+      )}
+    >
+      <span
+        className="block max-w-full text-balance break-normal hyphens-none"
+        style={fitPx != null ? { fontSize: `${fitPx}px` } : undefined}
+      >
+        {label}
+      </span>
+    </button>
   )
 }
 

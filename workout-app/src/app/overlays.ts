@@ -14,7 +14,7 @@
  * entry above the page while this stack is non-empty and closes the top layer
  * when that entry is popped.
  */
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { connectOverlays, syncOverlayEntry } from './navigation'
 
 interface Entry {
@@ -27,11 +27,13 @@ interface Entry {
 
 const stack: Entry[] = []
 let seq = 0
+const listeners = new Set<() => void>()
 
 function add(close: () => void): Entry {
   const entry: Entry = { id: ++seq, close, closing: false }
   stack.push(entry)
   syncOverlayEntry()
+  notify()
   return entry
 }
 
@@ -40,6 +42,11 @@ function remove(entry: Entry) {
   const i = stack.findIndex((e) => e.id === entry.id)
   if (i >= 0) stack.splice(i, 1)
   syncOverlayEntry()
+  notify()
+}
+
+function notify() {
+  for (const l of listeners) l()
 }
 
 /** Register a layer. Returns a function that removes it (call it when the layer closes itself). */
@@ -76,6 +83,24 @@ export function overlayCount(): number {
 }
 
 connectOverlays({ count: overlayCount, closeTop: closeTopOverlay })
+
+/** True while any layer is registered (a sheet, a dialog, a docked keypad, a step of a flow). */
+export function anyOverlayOpen(): boolean {
+  return stack.length > 0
+}
+
+/** Called whenever a layer opens or closes. Returns the unsubscribe function. */
+export function subscribeOverlays(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
+}
+
+/** Re-renders when the first layer opens or the last one closes (e.g. the Toaster moves action toasts). */
+export function useAnyOverlayOpen(): boolean {
+  return useSyncExternalStore(subscribeOverlays, anyOverlayOpen, () => false)
+}
 
 /** Keeps a layer registered while `open` is true. `close` may change between renders. */
 export function useOverlay(open: boolean, close: () => void) {

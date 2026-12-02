@@ -7,7 +7,7 @@
 import { db, type FormaDB } from '@/core/db'
 import { dayKey } from '@/core/dates'
 import { BackupError, validateBackup, type Backup } from '@/core/repo'
-import type { Session, WorkoutSet } from '@/core/types'
+import type { Session, Settings, WorkoutSet } from '@/core/types'
 
 /* ───────────────────────── Names & sizes ───────────────────────── */
 
@@ -96,80 +96,12 @@ export function parseBackupText(text: string): Backup {
     throw new ImportError('format')
   }
   try {
-    const b = validateBackup(raw)
-    if (!backupShapeOk(b.data)) throw new BackupError('shape')
-    return b
+    // Envelope + every record's fields (core/backupShape): one check, shared with importBackup.
+    return validateBackup(raw)
   } catch (e) {
     if (e instanceof BackupError) throw new ImportError(e.message === 'format' ? 'format' : e.message === 'version' ? 'version' : 'damaged')
     throw new ImportError('damaged')
   }
-}
-
-/* Field checks. Import replaces everything, so a file that parses but would crash
-   the screens (a session without endedAt counts as the active workout; one without
-   exercises breaks every list) is rejected before anything is touched. */
-type Rec = Record<string, unknown>
-const isRec = (v: unknown): v is Rec => !!v && typeof v === 'object' && !Array.isArray(v)
-const str = (v: unknown) => typeof v === 'string'
-const num = (v: unknown) => typeof v === 'number' && Number.isFinite(v)
-const numOrNull = (v: unknown) => v === null || num(v)
-const optNumOrNull = (v: unknown) => v === undefined || numOrNull(v)
-const arrOf = (v: unknown, ok: (r: Rec) => boolean) => Array.isArray(v) && v.every((r) => isRec(r) && ok(r))
-const withId = (ok: (r: Rec) => boolean) => (r: Rec) => str(r.id) && ok(r)
-
-const programOk = withId(
-  (p) =>
-    str(p.name) &&
-    arrOf(p.workouts, (w) => str(w.id) && str(w.name) && arrOf(w.exercises, (e) => str(e.id) && str(e.exerciseId) && num(e.sets))),
-)
-const sessionOk = withId(
-  (s) =>
-    str(s.title) &&
-    num(s.startedAt) &&
-    'endedAt' in s &&
-    numOrNull(s.endedAt) &&
-    arrOf(s.exercises, (e) => str(e.id) && str(e.exerciseId)),
-)
-const setOk = withId(
-  (s) =>
-    str(s.sessionId) &&
-    str(s.sessionExerciseId) &&
-    str(s.exerciseId) &&
-    str(s.kind) &&
-    num(s.index) &&
-    typeof s.done === 'boolean' &&
-    num(s.completedAt) &&
-    optNumOrNull(s.weightKg) &&
-    optNumOrNull(s.reps) &&
-    optNumOrNull(s.durationSec),
-)
-const bodyweightOk = withId((b) => str(b.day) && num(b.kg))
-const exerciseOk = withId(
-  (e) =>
-    isRec(e.name) &&
-    str(e.name.he) &&
-    str(e.name.en) &&
-    str(e.group) &&
-    str(e.logType) &&
-    Array.isArray(e.primary) &&
-    Array.isArray(e.secondary) &&
-    Array.isArray(e.repRange),
-)
-const settingsOk = (s: Rec) => s.id === 'app'
-const prefsOk = (p: Rec) => str(p.exerciseId)
-
-/** True when every record has the fields the app reads without a fallback. */
-export function backupShapeOk(d: Backup['data']): boolean {
-  return (
-    arrOf(d.programs, programOk) &&
-    arrOf(d.sessions, sessionOk) &&
-    d.sessions.filter((s) => s.endedAt === null).length <= 1 &&
-    arrOf(d.sets, setOk) &&
-    arrOf(d.bodyweights, bodyweightOk) &&
-    arrOf(d.customExercises, exerciseOk) &&
-    arrOf(d.settings, settingsOk) &&
-    (d.exercisePrefs == null || arrOf(d.exercisePrefs, prefsOk))
-  )
 }
 
 export interface BackupSummary {
@@ -187,6 +119,43 @@ export function summarizeBackup(b: Backup): BackupSummary {
     sets: b.data.sets.filter((s) => s.done).length,
     programs: b.data.programs.filter((p) => !p.archived).length,
   }
+}
+
+/** Settings that describe how THIS device shows things, not the training data. */
+export type DisplayKey = 'locale' | 'units' | 'theme'
+
+export interface DisplayAfterImport {
+  /** Applied on top of the imported settings. */
+  patch: Partial<Omit<Settings, 'id'>>
+  /** What the device keeps from before (empty on a fresh install). */
+  kept: DisplayKey[]
+}
+
+/**
+ * A restore brings back data, not how this phone shows it: a set-up device keeps
+ * its language, units and theme (a backup made in lb must not silently turn a kg
+ * phone into lb). Its bar and plates stay too when the backup was in the other
+ * unit ("45 lb" stored as 20.41 kg makes no sense on a kg device). A fresh install
+ * (not onboarded yet) takes everything from the backup.
+ */
+export function displayAfterImport(
+  device: Pick<Settings, DisplayKey | 'onboarded' | 'barKg' | 'platesKg'>,
+  backup: Partial<Settings> | undefined,
+): DisplayAfterImport {
+  if (!device.onboarded) {
+    return { patch: { locale: backup?.locale ?? device.locale, theme: backup?.theme ?? device.theme, onboarded: true }, kept: [] }
+  }
+  const patch: Partial<Omit<Settings, 'id'>> = {
+    locale: device.locale,
+    units: device.units,
+    theme: device.theme,
+    onboarded: true,
+  }
+  if (backup?.units != null && backup.units !== device.units) {
+    patch.barKg = device.barKg
+    patch.platesKg = device.platesKg
+  }
+  return { patch, kept: ['locale', 'units', 'theme'] }
 }
 
 export async function readFileText(file: File): Promise<string> {

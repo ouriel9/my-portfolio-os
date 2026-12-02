@@ -19,6 +19,9 @@ import { common } from '@/i18n/common'
 import { tap } from '@/native/haptics'
 import { Button, EmptyState, ListGroup, ListRow, Num, PageHeader, Skeleton, SkeletonGroup, SkeletonRow, toastError } from '@/ui'
 import { BarbellIcon, GearIcon, SwapIcon, WrenchIcon } from '@/ui/icons'
+import { cn } from '@/ui/cn'
+import { useUnits } from '@/ui/units'
+import { BidiText } from '@/features/exercises/components/BidiText'
 import { Interp } from '@/features/programs/components/Interp'
 import { NewProgramSheet } from '@/features/programs/components/NewProgramSheet'
 import { isShortName, letterFor, plateLabel, splitLabel } from '@/features/programs/model'
@@ -36,7 +39,7 @@ import {
 } from './components/TrainParts'
 import { useNextOverride } from './nextOverride'
 import { homeStrings } from './strings'
-import { breakDays, buildWeek, resolveNext, typicalMinutes, weekSessionCount } from './train'
+import { breakNote, breakRestartKg, buildWeek, previewSuggestions, resolveNext, typicalMinutes, weekSessionCount } from './train'
 import { useLastLoads, useTrainSnapshot, useTypicalKcal, type TrainSnapshot } from './useTrain'
 
 export default function TrainPage() {
@@ -79,6 +82,18 @@ function NextHero({ snap, program }: { snap: TrainSnapshot; program: Program }) 
   const workout = next?.workout ?? null
   const ids = useMemo(() => workout?.exercises.map((e) => e.exerciseId) ?? [], [workout])
   const loads = useLastLoads(ids)
+  const units = useUnits()
+  // What the workout will suggest for each exercise (the logger's own call), so a break
+  // shows the lighter restart weights here too, and the note's day count matches its hints.
+  const suggestions = useMemo(
+    () => (loads && workout ? previewSuggestions(workout.exercises, lookup, loads, units, Date.now()) : {}),
+    [loads, workout, lookup, units],
+  )
+  const restart = useMemo(() => {
+    const out: Record<string, number | null> = {}
+    for (const s of workout?.exercises ?? []) out[s.id] = breakRestartKg(suggestions[s.id], loads?.[s.exerciseId]?.load)
+    return out
+  }, [suggestions, workout, loads])
   const bodyweight = useLatestBodyweight()
   const groupOf = useCallback((id: string) => lookup(id).group, [lookup])
   const typicalKcal = useTypicalKcal(workout ? (snap.byWorkout[workout.id]?.sessionIds ?? []) : [], groupOf, bodyweight)
@@ -103,7 +118,8 @@ function NextHero({ snap, program }: { snap: TrainSnapshot; program: Program }) 
   const info = snap.byWorkout[workout.id]
   const minutes = typicalMinutes(info?.durations ?? [])
   const kcal = typicalKcal ?? null
-  const gap = breakDays(snap.lastFinishedAt)
+  // Waits for the suggestions (loads) so the note never flips from one count to another.
+  const welcome = loads ? breakNote(snap.lastFinishedAt, Object.values(suggestions)) : null
   const firstTime = !info && loads !== undefined && Object.keys(loads).length === 0
 
   const start = async () => {
@@ -167,11 +183,27 @@ function NextHero({ snap, program }: { snap: TrainSnapshot; program: Program }) 
         {next.overridden && <p className="text-caption text-ink-2">{t.pickedInstead(p.workout(next.rotation.name))}</p>}
       </div>
 
-      {gap != null && (
+      {welcome && (
         <div className="mx-4 mt-4 rounded-lg bg-surface px-4 py-3 light:border light:border-line">
           <p className="text-label text-ink">{t.breakTitle}</p>
           <p className="mt-1 text-body text-ink-2">
-            <Interp text={t.breakBody} values={{ n: <Num value={gap} /> }} />
+            {welcome.ofWorkout ? (
+              <Interp
+                text={t.breakSinceWorkout}
+                values={{
+                  n: <Num value={welcome.days} />,
+                  // "Workout A" / "אימון A" never breaks before its letter.
+                  workout: (
+                    <span className={cn(isShortName(workout.name) && 'whitespace-nowrap')}>
+                      <BidiText text={heading} />
+                    </span>
+                  ),
+                }}
+              />
+            ) : (
+              <Interp text={t.breakSinceAny} values={{ n: <Num value={welcome.days} /> }} />
+            )}{' '}
+            {!welcome.ofWorkout ? t.breakNoHistory : welcome.lighter ? t.breakLighter : t.breakSame}
           </p>
         </div>
       )}
@@ -189,7 +221,7 @@ function NextHero({ snap, program }: { snap: TrainSnapshot; program: Program }) 
       ) : (
         <>
           <div className="mt-6">
-            <ExercisePreview slots={workout.exercises} lookup={lookup} loads={loads} />
+            <ExercisePreview slots={workout.exercises} lookup={lookup} loads={loads} restart={restart} />
             {firstTime && <p className="px-4 pt-2 text-caption text-ink-3">{t.firstTime}</p>}
           </div>
           <StickyAction>
@@ -307,8 +339,10 @@ function WeekSection({ snap, program }: { snap: TrainSnapshot; program: Program 
   const count = weekSessionCount(week)
   const streak = weekStreak(snap.starts, now, snap.settings.weekStartsOn)
   return (
-    <section aria-labelledby="train-week" className="mt-10 px-4">
-      <h2 id="train-week" className="mb-3 text-title text-ink">
+    // Same heading role as the Program group below (the ListGroup label): both are quiet
+    // context under the hero, so neither competes with the next workout's title.
+    <section aria-labelledby="train-week" className="mt-8 px-4">
+      <h2 id="train-week" className="mb-2 flex min-h-11 items-end pb-1 text-label text-ink-2">
         {t.thisWeek}
       </h2>
       <WeekStrip days={week} program={program} />

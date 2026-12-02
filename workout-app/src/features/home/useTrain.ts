@@ -10,7 +10,7 @@ import { db } from '@/core/db'
 import { startOfWeek } from '@/core/dates'
 import { getRecentSessionsForExercise, getSettings } from '@/core/repo'
 import { estimateSessionEnergy } from '@/core/energy'
-import { workingLoad } from '@/core/progression'
+import { workingLoad, type SessionSets } from '@/core/progression'
 import type { Program, Session, Settings, WorkoutSet } from '@/core/types'
 import { medianKcal } from './train'
 
@@ -113,9 +113,13 @@ export interface LastLoad {
   reps: number | null
   /** Longest hold (timed exercises). */
   durationSec: number | null
+  /** The 3 most recent sessions of the exercise, newest first: what the workout's suggestion reads. */
+  recent: SessionSets[]
+  /** The user's own weight step for the exercise (exercise prefs), when set. */
+  incrementKg?: number
 }
 
-function summarize(sets: WorkoutSet[]): LastLoad {
+function summarize(sets: WorkoutSet[]): Pick<LastLoad, 'load' | 'reps' | 'durationSec'> {
   const working = sets.filter((s) => s.done && s.kind !== 'warmup')
   const load = workingLoad(working)
   const atLoad = working.filter((s) => (s.weightKg ?? 0) === (load ?? 0))
@@ -127,15 +131,19 @@ function summarize(sets: WorkoutSet[]): LastLoad {
   return { load, reps, durationSec }
 }
 
-/** Last session's working load for each exercise id (only the ids on screen). */
+/**
+ * Last session's working load for each exercise id (only the ids on screen), plus
+ * the same history and weight step the workout logger feeds to `suggestNext`, so
+ * the preview can show the weights the workout will actually suggest.
+ */
 export function useLastLoads(exerciseIds: readonly string[]): Record<string, LastLoad> | undefined {
   const key = exerciseIds.join('|')
   return useLiveQuery(async () => {
     const out: Record<string, LastLoad> = {}
     await Promise.all(
       exerciseIds.map(async (id) => {
-        const [last] = await getRecentSessionsForExercise(id, null, 1)
-        if (last) out[id] = summarize(last.sets)
+        const [recent, prefs] = await Promise.all([getRecentSessionsForExercise(id, null, 3), db.exercisePrefs.get(id)])
+        if (recent[0]) out[id] = { ...summarize(recent[0].sets), recent, incrementKg: prefs?.incrementKg ?? undefined }
       }),
     )
     return out

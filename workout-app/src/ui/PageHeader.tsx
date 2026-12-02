@@ -5,7 +5,7 @@
  *
  *   <PageHeader title={t.nav.history} actions={<IconButton label="סינון" icon={<FunnelIcon />} />} />
  *   <PageHeader title="לחיצת חזה במוט" back="/exercises" subtitle="חזה · יד אחורית" />
- *   <PageHeader title="אימון B" back leading={<DayTag index={1} label="B" />} />
+ *   <PageHeader title="אימון B" back leading={<DayTag index={1} label="B" />} compactTitleShort="B" />
  *
  * `back`: true → in-app history back (falls back to "/"), a path → back with that fallback,
  * a function → custom. The chevron mirrors in RTL.
@@ -17,11 +17,17 @@ import { cn } from './cn'
 import { IconButton } from './IconButton'
 import { BackIcon } from './icons'
 import { uiStrings } from './strings'
+import { useTopBarInset } from './useStickyActionInset'
 
 export interface PageHeaderProps {
   title: ReactNode
   /** Plain-text title for the compact bar when `title` is not a string. */
   compactTitle?: ReactNode
+  /**
+   * Shorter compact title shown when the full one would be cut (large text, long names):
+   * e.g. just the day letter "A" for "Workout A". Without it the compact title ellipsizes.
+   */
+  compactTitleShort?: ReactNode
   back?: boolean | string | (() => void)
   backLabel?: string
   /** Trailing actions (IconButtons / ghost Buttons), at most 2. */
@@ -38,6 +44,7 @@ export interface PageHeaderProps {
 export function PageHeader({
   title,
   compactTitle,
+  compactTitleShort,
   back,
   backLabel,
   actions,
@@ -52,6 +59,9 @@ export function PageHeader({
   const rowRef = useRef<HTMLDivElement>(null)
   const [collapsed, setCollapsed] = useState(!!compact)
   const tight = useTightRow(rowRef)
+  useTopBarInset(barRef)
+  const fullTitleRef = useRef<HTMLSpanElement>(null)
+  const short = useCutOff(fullTitleRef, compactTitleShort != null)
 
   useEffect(() => {
     if (compact) return setCollapsed(true)
@@ -115,12 +125,17 @@ export function PageHeader({
           <div
             aria-hidden={!collapsed}
             className={cn(
-              'pointer-events-none min-w-0 text-center',
+              'pointer-events-none relative min-w-0 text-center',
               'transition-[opacity,translate] duration-moderate ease-spring',
               collapsed ? 'translate-y-0 opacity-100' : 'translate-y-1 opacity-0',
             )}
           >
-            <span className="block truncate text-label text-ink">{compactTitle ?? title}</span>
+            {/* The full title stays in flow (it sizes the column and is measured); when it would be cut,
+                the short form is drawn over it instead. */}
+            <span ref={fullTitleRef} className={cn('block truncate text-label text-ink', short && 'invisible')}>
+              {compactTitle ?? title}
+            </span>
+            {short && <span className="absolute inset-0 truncate text-label text-ink">{compactTitleShort}</span>}
           </div>
           <div className={cn('flex min-w-0 items-center justify-end gap-1', tight && 'flex-wrap py-1')}>{actions}</div>
         </div>
@@ -137,6 +152,21 @@ export function PageHeader({
       )}
     </header>
   )
+}
+
+/** True while the text of `ref` is wider than its box (it would show an ellipsis). */
+function useCutOff(ref: React.RefObject<HTMLElement | null>, enabled: boolean) {
+  const [cut, setCut] = useState(false)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!enabled || !el || typeof ResizeObserver === 'undefined') return setCut(false)
+    const check = () => setCut(el.scrollWidth > el.clientWidth + 1)
+    check()
+    const ro = new ResizeObserver(check)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [ref, enabled])
+  return cut
 }
 
 /**

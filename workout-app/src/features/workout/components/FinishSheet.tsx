@@ -2,6 +2,8 @@
  * Finish sheet: a calm preview (duration, sets, volume, PRs, sets that will be
  * dropped), "Finish workout" (primary) and "Discard workout" (ConfirmDialog
  * that names the workout; the page offers an undo toast afterwards).
+ * With nothing ticked there is nothing to finish: no table of zeros, "Keep logging" is the
+ * primary and "Discard workout" goes straight to the undo toast (nothing logged is lost).
  */
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -12,14 +14,12 @@ import type { ExerciseDef, Session, WorkoutSet } from '@/core/types'
 import { fmtDate, useLocale, useStrings } from '@/i18n'
 import { Button } from '@/ui/Button'
 import { ConfirmDialog } from '@/ui/ConfirmDialog'
-import { Duration } from '@/ui/Duration'
 import { ListGroup, ListRow } from '@/ui/List'
 import { Num } from '@/ui/Num'
-import { PRMark } from '@/ui/PRMark'
 import { Sheet } from '@/ui/Sheet'
 import { useNow } from '../hooks'
 import { EnergyValue, useSessionEnergy } from './Energy'
-import { VolumeText } from './LoadText'
+import { MinutesText, VolumeText } from './LoadText'
 import { liveTotals, sessionPRs } from '../logic'
 import { workoutStrings } from '../strings'
 import { tpl } from '../tpl'
@@ -84,49 +84,58 @@ export function FinishSheet({
         title={t.finishTitle(title)}
         contentClassName="px-0"
         footer={
-          <div className="flex flex-col gap-1">
-            <Button
-              size="lg"
-              block
-              loading={busy}
-              onClick={async () => {
-                setBusy(true)
-                try {
-                  await onFinish()
-                } finally {
-                  setBusy(false)
-                }
-              }}
-            >
-              {t.finishWorkout}
-            </Button>
-            <Button size="lg" block variant="destructive" onClick={() => setConfirm(true)}>
-              {t.discardWorkout}
-            </Button>
-          </div>
+          nothing ? (
+            <div className="flex flex-col gap-1">
+              <Button size="lg" block onClick={() => onOpenChange(false)}>
+                {t.keepLogging}
+              </Button>
+              <Button size="lg" block variant="destructive" onClick={onDiscard}>
+                {t.discardWorkout}
+              </Button>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-1">
+              <Button
+                size="lg"
+                block
+                loading={busy}
+                onClick={async () => {
+                  setBusy(true)
+                  try {
+                    await onFinish()
+                  } finally {
+                    setBusy(false)
+                  }
+                }}
+              >
+                {t.finishWorkout}
+              </Button>
+              <Button size="lg" block variant="destructive" onClick={() => setConfirm(true)}>
+                {t.discardWorkout}
+              </Button>
+            </div>
+          )
         }
       >
         <ListGroup insetDividers={false}>
+          {/* Minutes, like the summary right after it. */}
           <ListRow
             label={t.duration}
-            trailing={<Duration seconds={(end.endedAt - session.startedAt) / 1000} className="text-body text-ink" />}
+            trailing={<MinutesText seconds={(end.endedAt - session.startedAt) / 1000} className="text-body text-ink" />}
           />
-          <ListRow label={t.sets} trailing={<Num value={totals.done} className="text-body text-ink" />} />
-          <ListRow label={t.volume} trailing={<VolumeText kg={totals.volumeKg} className="text-body text-ink" />} />
-          {energy && <ListRow label={t.calories} trailing={<EnergyValue kcal={energy.kcal} className="text-body text-ink" />} />}
-          <ListRow
-            label={t.prs}
-            trailing={
-              prCount ? (
-                <span className="inline-flex items-center gap-2">
-                  <PRMark />
-                  <Num value={prCount} className="text-body text-ink" />
-                </span>
-              ) : (
-                <Num value={prCount ?? 0} className="text-body text-ink-2" />
-              )
-            }
-          />
+          {!nothing && (
+            <>
+              <ListRow label={t.sets} trailing={<Num value={totals.done} className="text-body text-ink" />} />
+              <ListRow label={t.volume} trailing={<VolumeText kg={totals.volumeKg} className="text-body text-ink" />} />
+              {energy && (
+                <ListRow label={t.calories} trailing={<EnergyValue kcal={energy.kcal} className="text-body text-ink" />} />
+              )}
+              <ListRow
+                label={t.prs}
+                trailing={<Num value={prCount ?? 0} className={`text-body ${prCount ? 'text-ink' : 'text-ink-2'}`} />}
+              />
+            </>
+          )}
         </ListGroup>
         {end.adjusted && (
           <p className="px-4 pt-3 text-body text-ink-2">

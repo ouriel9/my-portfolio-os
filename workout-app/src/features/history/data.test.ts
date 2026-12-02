@@ -85,6 +85,16 @@ describe('history writes', () => {
     expect((await ordered()).map((x) => x.id)).toEqual(['x0', 'x1', 'x2'])
   })
 
+  it('removing the last exercise deletes the workout too, and the undo brings it back', async () => {
+    const removed = (await removePastExercise('s1', 'se1', d))!
+    expect(removed.deletedSession?.id).toBe('s1')
+    expect(await d.sessions.get('s1')).toBeUndefined()
+    expect(await d.sets.where('sessionId').equals('s1').count()).toBe(0)
+    await restorePastExercise(removed, d)
+    expect((await d.sessions.get('s1'))!.exercises.map((e) => e.id)).toEqual(['se1'])
+    expect((await ordered()).map((x) => x.id)).toEqual(['x0', 'x1', 'x2'])
+  })
+
   it('restoreSet puts a deleted set back at its old index', async () => {
     const snap = (await d.sets.get('x1'))!
     await removeSet('x1', d)

@@ -8,14 +8,13 @@ import { useState } from 'react'
 import { setSettings } from '@/app/settings'
 import { formatNumber, parseDecimal } from '@/core/units'
 import { useStrings } from '@/i18n'
-import { select } from '@/native/haptics'
 import { Button } from '@/ui/Button'
-import { cn } from '@/ui/cn'
 import { ListGroup, ListRow } from '@/ui/List'
 import { Num } from '@/ui/Num'
 import { NumberPad, NumberPadDisplay } from '@/ui/NumberPad'
 import { Sheet } from '@/ui/Sheet'
 import { useUnitLabel } from '@/ui/units'
+import { Chip } from '@/features/exercises/components/Chip'
 import { usePlateSetup } from '../hooks'
 import { barChoices, plateChoices, plateLook, setupToKg, type PlateSetup } from '../plates'
 import { plateSettingsStrings } from '../strings'
@@ -88,28 +87,23 @@ function PlateToggle({
   onToggle: () => void
 }) {
   const look = plateLook(weight, setup.units)
+  // The app's one chip (selected = inverted fill); the plate's colour code rides along as a swatch in both states.
   return (
-    <button
-      type="button"
-      aria-pressed={on}
-      aria-disabled={only || undefined}
-      onClick={() => {
-        if (only) return
-        select()
-        onToggle()
-      }}
-      className={cn(
-        'press flex h-11 min-w-0 items-center justify-center gap-2 rounded-md border px-2 text-label',
-        on ? 'border-transparent bg-tonal text-ink' : 'border-control text-ink-3',
-      )}
+    <Chip
+      selected={on}
+      locked={only}
+      onToggle={onToggle}
+      block
+      leading={
+        <span
+          aria-hidden
+          className="h-4 w-2 shrink-0 rounded-sm"
+          style={{ backgroundColor: look.color, boxShadow: look.outline ? 'inset 0 0 0 1px var(--color-control)' : undefined }}
+        />
+      }
     >
-      <span
-        aria-hidden
-        className={cn('h-4 w-2 shrink-0 rounded-sm', !on && 'opacity-0')}
-        style={{ backgroundColor: look.color, boxShadow: look.outline ? 'inset 0 0 0 1px var(--color-control)' : undefined }}
-      />
       <Num value={weight} />
-    </button>
+    </Chip>
   )
 }
 

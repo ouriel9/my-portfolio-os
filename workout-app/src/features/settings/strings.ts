@@ -73,6 +73,10 @@ export const settingsStrings = defineStrings({
     importBody: (sessions: number, sets: number, programs: number) =>
       `Backup from {date}: ${sessions === 1 ? '{sessions} workout' : '{sessions} workouts'}, ${sets === 1 ? '{sets} set' : '{sets} sets'}, ${programs === 1 ? '{programs} program' : '{programs} programs'}. Everything on this device now will be replaced.`,
     importConfirm: 'Replace all data',
+    /** The device's display settings survive a restore (only data is replaced). */
+    importKeeps: 'This device keeps its language ({language}), units ({units}) and appearance.',
+    /** Fresh install: nothing to keep yet. */
+    importTakesDisplay: 'Language, units and appearance come from the backup.',
     importDone: 'Backup restored',
     importUndone: 'Your previous data is back',
     restoredSummary: (sessions: number, sets: number) =>
@@ -157,6 +161,8 @@ export const settingsStrings = defineStrings({
     importBody: (sessions: number, sets: number, programs: number) =>
       `גיבוי מ־{date}: ${sessions === 1 ? 'אימון אחד' : '{sessions} אימונים'}, ${sets === 1 ? 'סט אחד' : '{sets} סטים'}, ${programs === 1 ? 'תוכנית אחת' : '{programs} תוכניות'}. כל מה שיש עכשיו במכשיר יוחלף.`,
     importConfirm: 'החלפת כל הנתונים',
+    importKeeps: 'השפה ({language}), יחידות המשקל ({units}) והמראה של המכשיר הזה לא ישתנו.',
+    importTakesDisplay: 'השפה, יחידות המשקל והמראה יילקחו מהגיבוי.',
     importDone: 'הגיבוי שוחזר',
     importUndone: 'הנתונים הקודמים הוחזרו',
     restoredSummary: (sessions: number, sets: number) =>

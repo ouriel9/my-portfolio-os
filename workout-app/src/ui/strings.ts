@@ -16,6 +16,7 @@ export const uiStrings = defineStrings({
     close: 'Close',
     back: 'Back',
     notifications: 'Notifications',
+    notNow: 'Not now',
   },
   he: {
     pr: 'שיא',
@@ -31,5 +32,6 @@ export const uiStrings = defineStrings({
     close: 'סגירה',
     back: 'חזרה',
     notifications: 'התראות',
+    notNow: 'לא עכשיו',
   },
 })

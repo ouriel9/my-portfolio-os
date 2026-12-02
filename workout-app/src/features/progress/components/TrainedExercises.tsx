@@ -1,7 +1,8 @@
 /**
  * Exercises the user has trained, most recent first: a sparkline of the metric the
  * exercise's chart opens on (lib/metrics.defaultMetricFor: e1RM for low-rep work, weight or
- * reps for high-rep work, reps for bodyweight, seconds for timed) and the latest best set.
+ * reps for high-rep work, reps for bodyweight, seconds for timed) and the latest best set
+ * (core/stats.bestSetKey, the rule the workout summary and the library use).
  * Search (he/en/aliases) + muscle-group filter (Sheet). Tap → the exercise's Progress tab.
  * At large text sizes the sparkline steps aside so the name keeps the row.
  */
@@ -25,6 +26,7 @@ import { Sheet } from '@/ui/Sheet'
 import type { TrainingIndex } from '../data'
 import { defaultMetricFor, metricSeries, withDurations } from '../lib/metrics'
 import { progressStrings } from '../strings'
+import { MetaLine } from './MetaLine'
 import { SetValue } from './SetValue'
 
 export function TrainedExercises({ index }: { index: TrainingIndex }) {
@@ -120,16 +122,19 @@ export function TrainedExercises({ index }: { index: TrainingIndex }) {
                   <span className="break-words text-body text-ink [text-align:match-parent]" dir="auto">
                     {text(i.ex.name)}
                   </span>
-                  <span className="flex flex-wrap items-baseline gap-x-1.5 text-caption text-ink-2">
-                    {i.timed ? (
-                      <SetValue kg={null} reps={null} timed durationSec={i.last.maxSec} className="text-ink" />
-                    ) : (
-                      i.last.best && <SetValue kg={i.last.best.weightKg} reps={i.last.best.reps} bodyweight={i.traits.bodyweight} className="text-ink" />
+                  <MetaLine className="text-caption text-ink-2">
+                    {(i.timed || i.last.best) && (
+                      <span className="inline-flex flex-wrap items-baseline gap-x-1.5">
+                        {i.timed ? (
+                          <SetValue kg={null} reps={null} timed durationSec={i.last.maxSec} className="text-ink" />
+                        ) : (
+                          i.last.best && <SetValue kg={i.last.best.weightKg} reps={i.last.best.reps} bodyweight={i.traits.bodyweight} className="text-ink" />
+                        )}
+                        {i.traits.perHand && <span>{c.perHand}</span>}
+                      </span>
                     )}
-                    {i.traits.perHand && <span>{c.perHand}</span>}
-                    <span aria-hidden>·</span>
                     <span>{when(i.last.at)}</span>
-                  </span>
+                  </MetaLine>
                 </span>
                 <span className="hidden shrink-0 @min-[20rem]:block">
                   <Sparkline values={i.spark} lastIsPR={i.lastPR} className="text-ink-3" />

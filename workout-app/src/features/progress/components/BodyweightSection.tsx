@@ -1,6 +1,7 @@
 /**
  * Bodyweight: latest value + trend chart, quick log for today (NumberPad sheet →
- * repo.logBodyweight), and the entries list with delete + undo.
+ * repo.logBodyweight), and the entries list. Tapping an entry opens it in the same sheet
+ * to correct the value or delete it (with undo); rows carry no icons of their own.
  */
 import { useState } from 'react'
 import { parseDayKey } from '@/core/dates'
@@ -11,7 +12,6 @@ import { fmtDate, fmtRelativeDays, useLocale, useStrings } from '@/i18n'
 import { useSettings } from '@/app/settings'
 import { Button } from '@/ui/Button'
 import { LineChart, type ActivePoint } from '@/ui/chart'
-import { IconButton } from '@/ui/IconButton'
 import { PlusIcon, TrashIcon } from '@/ui/icons'
 import { ListGroup, ListRow } from '@/ui/List'
 import { Section } from '@/ui/Section'
@@ -34,11 +34,19 @@ export function BodyweightSection({ entries }: { entries: BodyweightEntry[] }) {
   const unit = useUnitLabel()
   const [sheet, setSheet] = useState(false)
   const [all, setAll] = useState(false)
+  // The entry being edited keeps its subject while the sheet animates closed.
+  const [edit, setEdit] = useState<{ entry: BodyweightEntry; open: boolean } | null>(null)
 
   const sorted = [...entries].sort((a, b) => (a.day < b.day ? -1 : 1))
   const latest = sorted[sorted.length - 1]
   const points = sorted.map((e) => ({ x: parseDayKey(e.day).getTime() + NOON, y: toDisplay(e.kg, units), data: e }))
   const fmtV = (v: number) => formatNumber(v, 1)
+  const entryDate = (e: BodyweightEntry) =>
+    fmtDate(parseDayKey(e.day).getTime(), locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
+  const validate = (n: number) => {
+    const kg = fromDisplay(n, units)
+    return Number.isFinite(kg) && kg >= 20 && kg <= 400 ? null : s.bwInvalid
+  }
 
   const logButton = (
     <Button variant="ghost" icon={<PlusIcon weight="bold" />} onClick={() => setSheet(true)}>
@@ -58,13 +66,42 @@ export function BodyweightSection({ entries }: { entries: BodyweightEntry[] }) {
       step={units === 'kg' ? 0.1 : 0.2}
       maxDecimals={1}
       maxIntegerDigits={3}
-      validate={(n) => {
-        const kg = fromDisplay(n, units)
-        return Number.isFinite(kg) && kg >= 20 && kg <= 400 ? null : s.bwInvalid
-      }}
+      validate={validate}
       onSave={(n) => void logBodyweight(Math.round(fromDisplay(n, units) * 100) / 100)}
       saveLabel={s.saveBw}
     />
+  )
+
+  const editEl = edit && (
+    <NumberSheet
+      open={edit.open}
+      onOpenChange={(o) => setEdit((v) => (v ? { ...v, open: o } : v))}
+      title={s.editEntry(entryDate(edit.entry))}
+      label={s.bwTitle}
+      unit={unit}
+      initial={formatNumber(toDisplay(edit.entry.kg, units), 1)}
+      step={units === 'kg' ? 0.1 : 0.2}
+      maxDecimals={1}
+      maxIntegerDigits={3}
+      validate={validate}
+      onSave={(n) => void logBodyweight(Math.round(fromDisplay(n, units) * 100) / 100, edit.entry.day)}
+      saveLabel={s.saveBw}
+    >
+      <Button
+        variant="destructive"
+        block
+        className="mt-2"
+        icon={<TrashIcon />}
+        onClick={() => {
+          const e = edit.entry
+          setEdit({ entry: e, open: false })
+          void deleteBodyweight(e.id)
+          toastUndo(s.bwDeleted, () => void logBodyweight(e.kg, e.day))
+        }}
+      >
+        {s.deleteEntry}
+      </Button>
+    </NumberSheet>
   )
 
   if (!latest) {
@@ -131,6 +168,9 @@ export function BodyweightSection({ entries }: { entries: BodyweightEntry[] }) {
         formatTick={(v) => formatNumber(v, 1)}
         formatValue={(v) => `${fmtV(v)} ${unit}`}
         readout={readout}
+        // Weigh-ins, not workouts; and day-to-day noise never fills the plot.
+        sparseNote={{ one: s.bwOnePoint, two: s.bwTwoPoints }}
+        minSpan={toDisplay(2, units)}
       />
       <div className="-mx-4 mt-6">
         <ListGroup
@@ -143,31 +183,19 @@ export function BodyweightSection({ entries }: { entries: BodyweightEntry[] }) {
             ) : undefined
           }
         >
-          {visible.map((e) => {
-            const date = fmtDate(parseDayKey(e.day).getTime(), locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
-            return (
-              <ListRow
-                key={e.id}
-                size="md"
-                label={date}
-                detail={<Weight kg={e.kg} className="text-ink" />}
-                trailing={
-                  <IconButton
-                    label={s.deleteEntry(date)}
-                    icon={<TrashIcon />}
-                    className="-me-3 text-ink-2"
-                    onClick={() => {
-                      void deleteBodyweight(e.id)
-                      toastUndo(s.bwDeleted, () => void logBodyweight(e.kg, e.day))
-                    }}
-                  />
-                }
-              />
-            )
-          })}
+          {visible.map((e) => (
+            <ListRow
+              key={e.id}
+              size="md"
+              label={entryDate(e)}
+              detail={<Weight kg={e.kg} className="text-ink" />}
+              onClick={() => setEdit({ entry: e, open: true })}
+            />
+          ))}
         </ListGroup>
       </div>
       {sheetEl}
+      {editEl}
     </Section>
   )
 }

@@ -72,6 +72,19 @@ describe('valueDomain', () => {
   it('never pads a positive series below zero', () => {
     expect(valueDomain([1, 1.1]).domain[0]).toBeGreaterThanOrEqual(0)
   })
+  it('a minimum span keeps a small change small (+0.8 kg is not the full plot height)', () => {
+    const tight = valueDomain([80, 80.8])
+    expect(tight.domain[1] - tight.domain[0]).toBeLessThan(2)
+    const d = valueDomain([80, 80.8], { minSpan: 5 })
+    expect(d.domain[1] - d.domain[0]).toBeGreaterThanOrEqual(5)
+    expect(d.domain[0]).toBeLessThanOrEqual(80)
+    expect(d.domain[1]).toBeGreaterThanOrEqual(80.8)
+    // Ticks on whole or half units (here plate-friendly 2.5 kg steps), never quarter kilos.
+    expect(d.ticks.every((t) => Number.isInteger(t * 2))).toBe(true)
+    expect(d.includesZero).toBe(false)
+    // Wide data is left alone.
+    expect(valueDomain([60, 100], { minSpan: 5 }).domain).toEqual(valueDomain([60, 100]).domain)
+  })
 })
 
 describe('timeTicks', () => {

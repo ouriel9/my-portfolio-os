@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { suggestNext, workingLoad, deloadTarget, type SessionSets } from './progression'
+import { suggestNext, workingLoad, deloadTarget, inferIncrementKg, repTarget, type SessionSets } from './progression'
 import { formatWeight, fromDisplay, toDisplay } from './units'
 import type { WorkoutSet } from './types'
 
@@ -55,6 +55,55 @@ describe('suggestNext (double progression 8–12)', () => {
     expect(suggestNext([sess('a', base, 60)], 8, 12, 2.5, NOW)).toMatchObject({ kind: 'deload', weightKg: 80 })
     expect(suggestNext([sess('a', base, 120)], 8, 12, 2.5, NOW)).toMatchObject({ kind: 'deload', weightKg: 70 })
   })
+  it('never asks for fewer reps than last time at the same load (sets above the top keep their reps)', () => {
+    // Decline press 8–12: 65 × 12, 13, 11, 10 → set 2 stays at 13 (was clamped to 12).
+    const h = [sess('a', [set('a', 65, 12), set('a', 65, 13), set('a', 65, 11), set('a', 65, 10)])]
+    expect(suggestNext(h, 8, 12, 2.5, NOW)).toMatchObject({ kind: 'reps', weightKg: 65, perSet: [12, 13, 12, 11], reps: 11 })
+    // Ab machine 10–15: 40 × 16, 14, 14, 13 → 16, 15, 15, 14.
+    const ab = [sess('a', [set('a', 40, 16), set('a', 40, 14), set('a', 40, 14), set('a', 40, 13)])]
+    expect(suggestNext(ab, 10, 15, 5, NOW).perSet).toEqual([16, 15, 15, 14])
+    // Reps-first (big jump): above the soft cap a set keeps its reps.
+    const coarse = [sess('a', [set('a', 10, 12), set('a', 10, 16)])]
+    expect(suggestNext(coarse, 8, 12, 5, NOW)).toMatchObject({ kind: 'reps', reason: 'increment-too-big', perSet: [13, 16] })
+    // A deload or a break may ask for fewer.
+    expect(suggestNext([sess('a', [set('a', 60, 14), set('a', 60, 9)], 30)], 8, 12, 2.5, NOW).perSet).toEqual([8, 8])
+  })
+  it('mixed loads last time: no load change, every set progresses from its own reps', () => {
+    // Pull-ups 5–12: BW × 10, +5 × 8, +5 × 7, +5 × 6, BW × 8, BW × 7, BW × 6, assisted −15 × 8.
+    const loads: Array<[number, number]> = [[0, 10], [5, 8], [5, 7], [5, 6], [0, 8], [0, 7], [0, 6], [-15, 8]]
+    const h = [sess('a', loads.map(([w, r]) => set('a', w, r)))]
+    const s = suggestNext(h, 5, 12, 2.5, NOW)
+    expect(s).toMatchObject({ kind: 'reps', mixed: true, weightKg: null, perSet: [11, 9, 8, 7, 9, 8, 7, 9], reps: 7 })
+    // Every set at the top: still no load change; the lifter chooses which load to raise.
+    const top = [sess('a', [set('a', 100, 5), set('a', 90, 8)])]
+    expect(suggestNext(top, 5, 5, 2.5, NOW)).toMatchObject({ kind: 'hold', reason: 'top', mixed: true, perSet: [5, 8] })
+    // Below the range: hold at each set's own load, aiming for the bottom of the range.
+    const miss = [sess('a', [set('a', 100, 4), set('a', 90, 8)])]
+    expect(suggestNext(miss, 5, 8, 2.5, NOW)).toMatchObject({ kind: 'hold', mixed: true, perSet: [5, 8] })
+    // Breaks: same loads; a long one trims the reps (never more than last time).
+    expect(suggestNext([sess('a', [set('a', 100, 4), set('a', 90, 8)], 15)], 5, 8, 2.5, NOW)).toMatchObject({
+      kind: 'hold',
+      reason: 'break',
+      perSet: [4, 8],
+    })
+    expect(suggestNext([sess('a', [set('a', 100, 4), set('a', 90, 8)], 40)], 5, 8, 2.5, NOW)).toMatchObject({
+      kind: 'deload',
+      reason: 'break',
+      mixed: true,
+      weightKg: null,
+      perSet: [4, 5],
+    })
+  })
+  it('drop sets do not make a session "mixed"', () => {
+    const h = [sess('a', [set('a', 60, 10), set('a', 60, 9), set('a', 45, 12, 'drop')])]
+    expect(suggestNext(h, 8, 12, 2.5, NOW)).toMatchObject({ kind: 'reps', weightKg: 60, perSet: [11, 10] })
+  })
+  it('repTarget follows the suggestion kind', () => {
+    expect(repTarget({ kind: 'reps', weightKg: 60, reps: 9 }, 13, 8, 12)).toBe(13)
+    expect(repTarget({ kind: 'reps', weightKg: 60, reps: 9 }, 9, 8, 12)).toBe(10)
+    expect(repTarget({ kind: 'hold', weightKg: 60, reps: 8 }, 6, 8, 12)).toBe(8)
+    expect(repTarget({ kind: 'weight', weightKg: 62.5, reps: 9 }, 12, 8, 12)).toBe(9)
+  })
   it('ignores warm-up sets when finding the working load', () => {
     expect(workingLoad([set('a', 20, 10, 'warmup'), set('a', 60, 8), set('a', 60, 8)])).toBe(60)
   })
@@ -105,5 +154,26 @@ describe('lb users get loadable suggestions', () => {
   it('suggestNext still accepts a bare clock as the 5th argument', () => {
     const h = [sess('a', [set('a', 60, 12)])]
     expect(suggestNext(h, 8, 12, 2.5, NOW).weightKg).toBe(62.5)
+  })
+})
+
+describe('inferIncrementKg', () => {
+  it('keeps the default while the logged loads sit on its grid', () => {
+    expect(inferIncrementKg(2, [12, 14, 16])).toBe(2)
+    expect(inferIncrementKg(2.5, [60, 70, 62.5])).toBe(2.5)
+    expect(inferIncrementKg(2, [])).toBe(2)
+  })
+  it('switches to the step nearest the default that holds the loads (12.5 kg dumbbells → 2.5)', () => {
+    expect(inferIncrementKg(2, [12.5, 12.5])).toBe(2.5)
+    expect(inferIncrementKg(2, [15])).toBe(2.5) // not 5
+    expect(inferIncrementKg(2.5, [61.25])).toBe(1.25)
+    expect(inferIncrementKg(2.5, [13])).toBe(1)
+    // assisted / added bodyweight loads count by size
+    expect(inferIncrementKg(2, [-7.5])).toBe(2.5)
+  })
+  it('works on the lb grid for lb users', () => {
+    const lb = (v: number) => fromDisplay(v, 'lb')
+    expect(inferIncrementKg(2, [lb(25), lb(30)], 'lb')).toBe(2)
+    expect(inferIncrementKg(2, [lb(27.5)], 'lb')).toBe(1)
   })
 })

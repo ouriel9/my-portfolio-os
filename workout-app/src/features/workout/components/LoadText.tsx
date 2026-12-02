@@ -8,6 +8,7 @@
 import type { LogType } from '@/core/types'
 import { formatWeight, toDisplay } from '@/core/units'
 import { useLocale, useStrings } from '@/i18n'
+import { common } from '@/i18n/common'
 import { cn } from '@/ui/cn'
 import { Duration } from '@/ui/Duration'
 import { Num } from '@/ui/Num'
@@ -54,4 +55,14 @@ export function VolumeText({ kg, className }: { kg: number; className?: string }
   const units = useUnits()
   const unit = useUnitLabel()
   return <Num value={Math.round(toDisplay(kg, units))} unit={unit} className={className} />
+}
+
+/**
+ * A workout's length in whole minutes, the same on the finish sheet and the summary ("62 min");
+ * under a minute it reads "<1 min", never "0 min".
+ */
+export function MinutesText({ seconds, className }: { seconds: number; className?: string }) {
+  const c = useStrings(common)
+  if (seconds < 60) return <Num value="<1" unit={c.min} className={className} />
+  return <Duration seconds={seconds} format="minutes" className={className} />
 }

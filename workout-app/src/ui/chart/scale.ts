@@ -71,8 +71,13 @@ export interface ValueDomain extends NiceTicks {
 /**
  * Y domain for a series. Includes 0 when the data touches or crosses it, or when the
  * data already spans most of the way down to it; otherwise zooms in (and reports it).
+ * `minSpan` (in value units) keeps a zoomed axis from blowing a small change up to the
+ * full plot height (+0.8 kg on a 79.75–81 axis): the window is widened around the data.
  */
-export function valueDomain(values: number[], opts: { count?: number; integer?: boolean; zero?: 'auto' | 'always' } = {}): ValueDomain {
+export function valueDomain(
+  values: number[],
+  opts: { count?: number; integer?: boolean; zero?: 'auto' | 'always'; minSpan?: number } = {},
+): ValueDomain {
   const finite = values.filter((v) => Number.isFinite(v))
   if (!finite.length) return { ...niceTicks(0, 1, opts.count ?? 4, opts), includesZero: true }
   let lo = Math.min(...finite)
@@ -88,6 +93,12 @@ export function valueDomain(values: number[], opts: { count?: number; integer?: 
     const span = hi - lo || Math.abs(hi) * 0.1 || 1
     lo = Math.max(0, lo - span * 0.12)
     hi += span * 0.12
+    const min = opts.minSpan ?? 0
+    if (hi - lo < min) {
+      const mid = (lo + hi) / 2
+      lo = Math.max(0, mid - min / 2)
+      hi = lo + min
+    }
   }
   const t = niceTicks(lo, hi, opts.count ?? 4, opts)
   return { ...t, includesZero: t.domain[0] <= 0 && t.domain[1] >= 0 }

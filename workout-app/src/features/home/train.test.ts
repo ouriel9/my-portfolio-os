@@ -1,6 +1,18 @@
 import { describe, expect, it } from 'vitest'
-import type { Program, Session } from '@/core/types'
-import { breakDays, buildWeek, isOverrideLive, medianKcal, resolveNext, typicalMinutes, weekSessionCount } from './train'
+import { suggestNext } from '@/core/progression'
+import type { Program, Session, WorkoutSet } from '@/core/types'
+import {
+  breakDays,
+  breakNote,
+  breakRestartKg,
+  buildWeek,
+  isOverrideLive,
+  medianKcal,
+  previewSuggestions,
+  resolveNext,
+  typicalMinutes,
+  weekSessionCount,
+} from './train'
 
 const program: Program = {
   id: 'p',
@@ -117,12 +129,69 @@ describe('buildWeek', () => {
 })
 
 describe('breakDays', () => {
-  const now = at(2026, 12, 2)
-  it('is null under two weeks and counts calendar days from 14', () => {
+  const now = at(2026, 12, 2, 12)
+  it('is null under two weeks and counts whole days like the workout suggestions', () => {
     expect(breakDays(null, now)).toBeNull()
     expect(breakDays(at(2026, 11, 20), now)).toBeNull()
-    expect(breakDays(at(2026, 11, 18, 23), now)).toBe(14)
-    expect(breakDays(at(2026, 10, 1), now)).toBe(62)
+    expect(breakDays(at(2026, 11, 18, 12), now)).toBe(14)
+    expect(breakDays(at(2026, 11, 18, 23), now)).toBeNull() // 13.5 days
+    expect(breakDays(at(2026, 10, 1, 12), now)).toBe(62)
+  })
+})
+
+describe('break mode uses the workout\'s own suggestions', () => {
+  const DAY = 864e5
+  const now = at(2026, 12, 2, 12)
+  const set = (sessionId: string, completedAt: number, weightKg: number, reps: number, index: number): WorkoutSet => ({
+    id: `${sessionId}-${index}`,
+    sessionId,
+    sessionExerciseId: 'se',
+    exerciseId: 'bench',
+    index,
+    kind: 'normal',
+    weightKg,
+    reps,
+    done: true,
+    completedAt,
+    createdAt: completedAt,
+  })
+  const sessionAt = (id: string, daysAgo: number) => {
+    const t = now - daysAgo * DAY
+    return { sessionId: id, completedAt: t, sets: [0, 1, 2].map((i) => set(id, t, 70, 8, i)) }
+  }
+  const slots = [{ id: 'slot1', exerciseId: 'bench', repMin: 6, repMax: 10 }]
+  const lookup = () => ({ logType: 'weight_reps' as const, incrementKg: 2.5 })
+
+  it('suggests the same lighter restart weight as the logger after 3 weeks, and its day count', () => {
+    const history = { bench: { recent: [sessionAt('s1', 22.4), sessionAt('s0', 26)] } }
+    const sug = previewSuggestions(slots, lookup, history, 'kg', now)
+    const direct = suggestNext(history.bench.recent, 6, 10, 2.5, { units: 'kg', now })
+    expect(sug.slot1).toEqual(direct)
+    expect(sug.slot1).toMatchObject({ kind: 'deload', reason: 'break', gapDays: 22 })
+    expect(breakRestartKg(sug.slot1, 70)).toBe(sug.slot1!.weightKg)
+    expect(sug.slot1!.weightKg!).toBeLessThan(70)
+
+    // The last session of any kind was more recent (the other workout), but the note
+    // repeats the number the workout's hint will show for these exercises.
+    const note = breakNote(now - 20.5 * DAY, Object.values(sug), now)
+    expect(note).toEqual({ days: 22, ofWorkout: true, lighter: true })
+  })
+
+  it('says the weights repeat when the break only holds them (under 3 weeks)', () => {
+    const history = { bench: { recent: [sessionAt('s1', 15.2)] } }
+    const sug = previewSuggestions(slots, lookup, history, 'kg', now)
+    expect(sug.slot1).toMatchObject({ kind: 'hold', reason: 'break', weightKg: 70 })
+    expect(breakRestartKg(sug.slot1, 70)).toBeNull()
+    expect(breakNote(now - 15.2 * DAY, Object.values(sug), now)).toEqual({ days: 15, ofWorkout: true, lighter: false })
+  })
+
+  it('uses the user weight step and falls back to the last session without exercise history', () => {
+    const history = { bench: { recent: [sessionAt('s1', 30)], incrementKg: 5 } }
+    const sug = previewSuggestions(slots, lookup, history, 'kg', now)
+    expect(sug.slot1).toEqual(suggestNext(history.bench.recent, 6, 10, 5, { units: 'kg', now }))
+    expect(previewSuggestions(slots, lookup, {}, 'kg', now).slot1).toBeNull()
+    expect(breakNote(now - 16 * DAY, [null], now)).toEqual({ days: 16, ofWorkout: false, lighter: false })
+    expect(breakNote(now - 3 * DAY, [sug.slot1], now)).toBeNull()
   })
 })
 

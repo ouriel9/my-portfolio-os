@@ -11,8 +11,7 @@ import { useState, type ReactNode } from 'react'
 import { setSettings, useSettings } from '@/app/settings'
 import { useStrings } from '@/i18n'
 import { keepAwakeSupported } from '@/native/keepAwake'
-import { Button, Duration, ListGroup, ListRow, Sheet, Stepper } from '@/ui'
-import { formatClock } from '@/ui/Duration'
+import { Button, Duration, ListGroup, ListRow, Sheet } from '@/ui'
 import {
   BellIcon,
   InfoIcon,
@@ -24,13 +23,13 @@ import {
   WarningCircleIcon,
 } from '@/ui/icons'
 import type { RestAlertMode } from './nativeSync'
+import { REST_STEP_SEC, RestPicker } from './RestPicker'
 import { timerStrings } from './strings'
 import { useTimerPrefs } from './timerPrefs'
 import { useTimerPermissions } from './useTimerPermissions'
 
 const MIN_REST = 30
 const MAX_REST = 300
-const REST_STEP = 15
 const ALERT_MODES: RestAlertMode[] = ['standard', 'alarm', 'vibrate']
 
 export function TimerSettingsSection() {
@@ -230,23 +229,30 @@ function RestPickerSheet({ open, onOpenChange, value }: { open: boolean; onOpenC
     if (open) setDraft(clampRest(value))
   }
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title={t.defaultRest} description={t.defaultRestHint}>
-      <div className="pb-2 pt-2">
-        <Stepper
-          label={t.defaultRest}
-          value={draft}
-          step={REST_STEP}
-          min={MIN_REST}
-          max={MAX_REST}
-          format={formatClock}
-          onValueChange={(v) => {
-            setDraft(v)
-            void setSettings({ defaultRestSec: v })
-          }}
-        />
-      </div>
+    <Sheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t.defaultRest}
+      description={t.defaultRestHint}
+      footer={
+        <Button size="lg" block onClick={() => onOpenChange(false)}>
+          {t.done}
+        </Button>
+      }
+    >
+      <RestPicker
+        className="pt-2"
+        label={t.defaultRest}
+        value={draft}
+        min={MIN_REST}
+        max={MAX_REST}
+        onValueChange={(v) => {
+          setDraft(v)
+          void setSettings({ defaultRestSec: v })
+        }}
+      />
     </Sheet>
   )
 }
 
-const clampRest = (v: number) => Math.min(MAX_REST, Math.max(MIN_REST, Math.round(v / REST_STEP) * REST_STEP))
+const clampRest = (v: number) => Math.min(MAX_REST, Math.max(MIN_REST, Math.round(v / REST_STEP_SEC) * REST_STEP_SEC))

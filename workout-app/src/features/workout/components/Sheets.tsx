@@ -10,9 +10,9 @@ import { useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
 import { success } from '@/native/haptics'
 import { ExerciseTechnique } from '@/features/exercises/components/ExerciseTechnique'
+import { RestPicker } from '@/features/timer/RestPicker'
 import { Button } from '@/ui/Button'
 import { cn } from '@/ui/cn'
-import { formatClock } from '@/ui/Duration'
 import {
   ArrowDownIcon,
   ArrowUpIcon,
@@ -31,7 +31,6 @@ import { ListGroup, ListRow } from '@/ui/List'
 import { Num } from '@/ui/Num'
 import { SegmentedControl } from '@/ui/SegmentedControl'
 import { Sheet } from '@/ui/Sheet'
-import { Stepper } from '@/ui/Stepper'
 import { workoutStrings } from '../strings'
 
 /* ───────────────────────── Exercise ⋯ menu ───────────────────────── */
@@ -44,6 +43,7 @@ export function ExerciseMenuSheet({
   name,
   canUp,
   canDown,
+  canSuperset,
   inSuperset,
   canWarmup,
   onAction,
@@ -53,6 +53,8 @@ export function ExerciseMenuSheet({
   name: string
   canUp: boolean
   canDown: boolean
+  /** There is an exercise below to superset with. */
+  canSuperset: boolean
   inSuperset: boolean
   canWarmup: boolean
   onAction: (a: MenuAction) => void
@@ -69,7 +71,7 @@ export function ExerciseMenuSheet({
         {inSuperset ? (
           <ListRow icon={<LinkIcon />} label={t.menuUngroup} onClick={() => onAction('ungroup')} />
         ) : (
-          canDown && <ListRow icon={<LinkIcon />} label={t.menuSupersetNext} onClick={() => onAction('superset')} />
+          canSuperset && <ListRow icon={<LinkIcon />} label={t.menuSupersetNext} onClick={() => onAction('superset')} />
         )}
         <ListRow icon={<ArrowUpIcon />} label={t.menuMoveUp} disabled={!canUp} onClick={() => onAction('up')} />
         <ListRow icon={<ArrowDownIcon />} label={t.menuMoveDown} disabled={!canDown} onClick={() => onAction('down')} />
@@ -83,8 +85,6 @@ export function ExerciseMenuSheet({
 }
 
 /* ───────────────────────── Rest time ───────────────────────── */
-
-const REST_PRESETS = [60, 90, 120, 150, 180] as const
 
 export function RestSheet({
   open,
@@ -100,7 +100,6 @@ export function RestSheet({
   onChange: (sec: number) => void
 }) {
   const t = useStrings(workoutStrings)
-  const preset = REST_PRESETS.find((p) => p === value)
   return (
     <Sheet
       open={open}
@@ -113,22 +112,7 @@ export function RestSheet({
         </Button>
       }
     >
-      <Stepper
-        label={t.restLabel}
-        value={value}
-        onValueChange={(v) => onChange(Math.max(0, Math.min(600, v)))}
-        step={15}
-        min={0}
-        max={600}
-        format={(v) => (v > 0 ? formatClock(v) : t.restOff)}
-      />
-      <SegmentedControl
-        className="mt-4"
-        label={t.restTitle}
-        value={preset != null ? String(preset) : ''}
-        onValueChange={(v) => onChange(Number(v))}
-        options={REST_PRESETS.map((p) => ({ value: String(p), label: <Num value={formatClock(p)} /> }))}
-      />
+      <RestPicker label={t.restLabel} value={value} onValueChange={onChange} offLabel={t.restOff} />
       <p className="mt-4 text-caption text-ink-2">{t.restHint}</p>
     </Sheet>
   )

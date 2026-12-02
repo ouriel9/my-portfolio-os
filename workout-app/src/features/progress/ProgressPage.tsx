@@ -1,19 +1,20 @@
-import { useRef } from 'react'
 /**
  * Progress tab (/progress): weekly hard sets per muscle, recent PRs, the trained-exercise
- * list (sparklines → per-exercise charts) and bodyweight. New users get one line and
- * one action. The week and bodyweight render from small queries at once; the PR feed and
- * exercise list wait for the full-history index (see data.ts).
+ * list (sparklines → per-exercise charts) and bodyweight. New users get the one empty
+ * shape (EmptyScreen): title, one line, one action in the thumb zone. The week and
+ * bodyweight render from small queries at once; the PR feed and exercise list wait for
+ * the full-history index (see data.ts).
  */
+import { useRef } from 'react'
 import { useLocation } from 'wouter'
 import { useBodyweights, useFinishedSessions, useNextWorkout } from '@/app/hooks'
 import { routes } from '@/app/routes'
 import { startSession } from '@/core/repo'
 import { useStrings } from '@/i18n'
-import { EmptyState } from '@/ui/EmptyState'
 import { PageHeader } from '@/ui/PageHeader'
 import { Skeleton, SkeletonGroup, SkeletonRow } from '@/ui/Skeleton'
 import { BodyweightSection } from './components/BodyweightSection'
+import { EmptyScreen } from './components/EmptyScreen'
 import { RecentPRs } from './components/RecentPRs'
 import { TrainedExercises } from './components/TrainedExercises'
 import { WeeklyMuscleSets } from './components/WeeklyMuscleSets'
@@ -59,11 +60,14 @@ export default function ProgressPage() {
   }
 
   if (!sessions.length) {
+    // One shape for every empty screen: title, one line, the action in the thumb zone.
+    // Bodyweight entries logged before any workout (rare) still show, between the two.
     return (
       <>
         <PageHeader title={s.title} />
-        <EmptyState title={s.emptyTitle} action={{ label: s.startFirst, onClick: () => void startFirst() }} />
-        {bodyweights && <BodyweightSection entries={bodyweights} />}
+        <EmptyScreen title={s.emptyTitle} description={s.emptyBody} action={{ label: s.startWorkout, onClick: () => void startFirst() }}>
+          {bodyweights && bodyweights.length > 0 && <BodyweightSection entries={bodyweights} />}
+        </EmptyScreen>
       </>
     )
   }
@@ -71,7 +75,7 @@ export default function ProgressPage() {
   return (
     <>
       <PageHeader title={s.title} />
-      <WeeklyMuscleSets sessions={sessions} bodyweights={bodyweights ?? []} />
+      <WeeklyMuscleSets bodyweights={bodyweights ?? []} />
       {index ? (
         <RecentPRs index={index} />
       ) : (

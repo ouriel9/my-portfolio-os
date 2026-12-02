@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { describe, expect, it } from 'vitest'
 import { FormaDB } from '@/core/db'
 import { BACKUP_FORMAT, BACKUP_VERSION, exportBackup, importBackup, type Backup } from '@/core/repo'
-import { backupFilename, csvBlob, formatBytes, ImportError, parseBackupText, setsCsv, summarizeBackup, wipeAllData } from './backup'
+import { backupFilename, csvBlob, displayAfterImport, formatBytes, ImportError, parseBackupText, setsCsv, summarizeBackup, wipeAllData } from './backup'
 import { fill } from './rich'
 
 const backup = (patch: Partial<Backup['data']> = {}): Backup => ({
@@ -164,5 +164,29 @@ describe('fill', () => {
     expect(out).toHaveLength(5)
     expect(out[2]).toBe(' sets · ')
     expect(fill('{missing} ok', {})).toEqual(['', '{missing}', ' ok'])
+  })
+})
+
+describe('displayAfterImport', () => {
+  const device = { locale: 'he', units: 'kg', theme: 'dark', onboarded: true, barKg: 20, platesKg: [25, 20, 10, 5] } as const
+  const lbBackup = { locale: 'en', units: 'lb', theme: 'light', barKg: 20.41, platesKg: [20.41, 15.88] } as const
+
+  it('keeps the device language, units and theme, and its plates when the backup used the other unit', () => {
+    const r = displayAfterImport({ ...device, platesKg: [...device.platesKg] }, { ...lbBackup, platesKg: [...lbBackup.platesKg] })
+    expect(r.kept).toEqual(['locale', 'units', 'theme'])
+    expect(r.patch).toEqual({ locale: 'he', units: 'kg', theme: 'dark', onboarded: true, barKg: 20, platesKg: [25, 20, 10, 5] })
+  })
+
+  it('takes the backup bar and plates when the unit is the same', () => {
+    const r = displayAfterImport({ ...device, platesKg: [...device.platesKg] }, { units: 'kg', barKg: 15, platesKg: [20] })
+    expect(r.patch.barKg).toBeUndefined()
+    expect(r.patch.platesKg).toBeUndefined()
+    expect(r.patch.units).toBe('kg')
+  })
+
+  it('takes language and theme from the backup on a fresh install', () => {
+    const r = displayAfterImport({ ...device, onboarded: false, platesKg: [] }, { ...lbBackup, platesKg: [] })
+    expect(r.kept).toEqual([])
+    expect(r.patch).toEqual({ locale: 'en', theme: 'light', onboarded: true })
   })
 })

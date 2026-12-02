@@ -6,8 +6,9 @@
  *  - live PR detection and best-set deltas for the summary.
  */
 import { prsForSet, isWorkingSet, setE1RM, setVolume, type LoadTraits, type PRKind } from '@/core/stats'
-import type { Suggestion } from '@/core/progression'
+import { repTarget, type Suggestion } from '@/core/progression'
 import { formatWeight, snapLoadKg } from '@/core/units'
+import { formatNum } from '@/ui/Num'
 import type { Locale, LogType, SessionExercise, SetKind, Units, WorkoutSet } from '@/core/types'
 import { common } from '@/i18n/common'
 import { workoutStrings } from './strings'
@@ -59,12 +60,20 @@ export function effective(set: Pick<WorkoutSet, 'weightKg' | 'reps' | 'durationS
 
 /**
  * Ghost (placeholder) values for every set of one session exercise.
- * Working sets: today's weight (an earlier set's typed weight, else the
- * suggestion, else last time, else the program slot's target weight — the
- * target only leads when there is no history) × the suggestion's per-set rep
- * target (else last time's reps). Warm-ups: last time's warm-up. Drop sets:
- * last time's drop set, else ~80 % of the set above (on the user's unit grid).
- * Duration sets: last time's seconds, else the bottom of the target range.
+ *
+ * Working sets, load: a weight typed on an earlier set today, else the plan, else last time,
+ * else the program slot's target weight (the target only leads when there is no history).
+ * The plan is the suggestion's load when last time's working sets all used one load; when
+ * they used several (`suggestion.mixed`: a top set and back-offs, pull-ups at +5 / bodyweight /
+ * assisted) every set keeps its own previous load, and a weight typed today only carries to
+ * later sets that had the same load as the set it was typed on.
+ *
+ * Working sets, reps: the suggestion's target for this set from its own previous reps
+ * (`repTarget`), else last time. Never fewer than last time at the same load, unless the
+ * suggestion is a deload or a break.
+ *
+ * Warm-ups: last time's warm-up. Drop sets: last time's drop set, else ~80 % of the set above
+ * (on the user's unit grid). Duration sets: last time's seconds, else the bottom of the range.
  */
 export function resolveGhosts(args: {
   sets: WorkoutSet[]
@@ -72,21 +81,25 @@ export function resolveGhosts(args: {
   suggestion: Suggestion | null | undefined
   logType: LogType
   repMin: number
+  repMax: number
   incrementKg: number
   units: Units
   /** Program slot target (kg; added load for bodyweight). Used only without history. */
   targetKg?: number | null
 }): Map<string, Values> {
-  const { previous, suggestion, logType, repMin, incrementKg, units } = args
+  const { previous, suggestion, logType, repMin, repMax, incrementKg, units } = args
   const target = args.targetKg ?? null
   const sets = [...args.sets].sort(byIndex)
   const out = new Map<string, Values>()
   const bw = logType === 'bodyweight_reps'
   const sugg = suggestion && suggestion.kind !== 'new' ? suggestion : null
+  const mixed = !!sugg?.mixed
+  // Deloads and breaks may ask for fewer reps than last time; nothing else may.
+  const mayDrop = !!sugg && (sugg.kind === 'deload' || sugg.reason === 'break')
   let workIdx = 0
   let above: Values = EMPTY_VALUES
-  // Latest working set today with a typed weight (and its reps, if typed too).
-  let typed: { weightKg: number; reps: number | null } | null = null
+  // Latest working set today with a typed weight (and its reps, if typed too), with that set's previous load.
+  let typed: { weightKg: number; reps: number | null; prevKg: number | null } | null = null
 
   for (const s of sets) {
     const prev = previous.get(s.id)
@@ -108,17 +121,24 @@ export function resolveGhosts(args: {
         durationSec: null,
       }
     } else {
-      const weightKg = typed?.weightKg ?? sugg?.weightKg ?? prev?.weightKg ?? target ?? above.weightKg ?? (bw ? 0 : null)
+      // Bodyweight sets logged before strict sets stored 0 had no weight at all.
+      const prevKg = prev ? (prev.weightKg ?? (bw ? 0 : null)) : null
+      const prevReps = prev?.reps != null && prev.reps > 0 ? prev.reps : null
+      const carry = typed != null && (!mixed || prevKg == null || sameLoad(typed.prevKg, prevKg)) ? typed : null
+      const plannedKg = mixed ? prevKg : (sugg?.weightKg ?? null)
+      const weightKg = carry?.weightKg ?? plannedKg ?? prevKg ?? target ?? above.weightKg ?? (bw ? 0 : null)
       // A weight typed today that departs from the plan → aim for what was just done at it.
-      const offPlan = typed != null && typed.reps != null && (sugg?.weightKg == null || Math.abs(typed.weightKg - sugg.weightKg) >= 0.05)
-      const reps =
-        (offPlan ? typed!.reps : null) ??
-        sugg?.perSet?.[workIdx] ??
-        (sugg && sugg.perSet?.length ? sugg.perSet[sugg.perSet.length - 1] : null) ??
+      const offPlan = carry != null && carry.reps != null && !sameLoad(carry.weightKg, plannedKg)
+      let reps =
+        (offPlan ? carry!.reps : null) ??
+        (sugg && prevReps != null ? repTarget(sugg, prevReps, repMin, repMax) : null) ??
+        (sugg?.perSet?.length ? (sugg.perSet[workIdx] ?? sugg.perSet[sugg.perSet.length - 1]) : null) ??
         sugg?.reps ??
         prev?.reps ??
         above.reps ??
         (suggestion?.kind === 'new' ? (suggestion.reps ?? repMin) : null)
+      // Re-doing last time at the same load never asks for fewer reps.
+      if (!mayDrop && reps != null && prevReps != null && sameLoad(s.weightKg ?? weightKg, prevKg)) reps = Math.max(reps, prevReps)
       g = { weightKg, reps, durationSec: null }
     }
     out.set(s.id, g)
@@ -127,12 +147,18 @@ export function resolveGhosts(args: {
       above = eff
       if (s.kind !== 'drop') {
         workIdx++
-        if (s.weightKg != null) typed = { weightKg: s.weightKg, reps: s.reps }
+        if (s.weightKg != null) {
+          const prevKg = prev ? (prev.weightKg ?? (bw ? 0 : null)) : null
+          typed = { weightKg: s.weightKg, reps: s.reps, prevKg }
+        }
       }
     }
   }
   return out
 }
+
+const sameLoad = (a: number | null | undefined, b: number | null | undefined) =>
+  a != null && b != null && Math.abs(a - b) < 0.05
 
 /* ───────────────────────── Numbering ───────────────────────── */
 
@@ -244,7 +270,7 @@ export function nextSetText(args: {
   number: number
   logType: LogType
   values: Values
-  /** Dumbbell exercises: the unit reads "kg/hand" / "ק״ג ליד". */
+  /** Dumbbell exercises: the unit reads "kg/hand" / "ק״ג לכל יד". */
   perHand?: boolean
 }): string {
   const { locale, units, kind, number, logType, values, perHand } = args
@@ -252,17 +278,19 @@ export function nextSetText(args: {
   const c = common[locale]
   const he = locale === 'he'
   const baseUnit = units === 'kg' ? c.kg : c.lb
-  const unit = perHand ? t.colPerHand(baseUnit) : baseUnit
+  const unit = perHand ? t.unitPerHand(baseUnit) : baseUnit
   const ltr = (v: string | number) => (he ? `${LRI}${v}${PDI}` : String(v))
+  // Same thousands grouping as <Num> ("9,999").
+  const num = (v: number) => formatNum(v)
   let load: string
   if (logType === 'duration') {
-    load = tplText(t.nextSec, { sec: values.durationSec ?? 0 })
+    load = tplText(t.nextSec, { sec: num(values.durationSec ?? 0) })
   } else if (values.weightKg == null || (logType === 'bodyweight_reps' && values.weightKg === 0)) {
-    load = tplText(t.nextReps, { reps: values.reps ?? 0 })
+    load = tplText(t.nextReps, { reps: num(values.reps ?? 0) })
   } else {
-    const w = formatWeight(Math.abs(values.weightKg), units)
+    const w = formatNum(formatWeight(Math.abs(values.weightKg), units))
     const signed = logType === 'bodyweight_reps' ? `${values.weightKg < 0 ? '−' : '+'}${w}` : values.weightKg < 0 ? `−${w}` : w
-    load = `${ltr(signed)} ${unit} × ${values.reps ?? 0}`
+    load = `${ltr(signed)} ${unit} × ${num(values.reps ?? 0)}`
   }
   // One unbreakable run: "70 ק״ג" / "× 10" must never wrap apart (scoreboard at large text).
   load = load.replace(/ /g, NBSP)

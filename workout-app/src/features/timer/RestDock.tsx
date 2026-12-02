@@ -10,6 +10,9 @@
  *   <div className="pb-[calc(var(--rest-dock-h,0px)+1.5rem)]">…</div>
  *
  * Layout (thumb zone): label line, then the scoreboard digits and −15 / +15 / skip (56 px).
+ * The label line is "Rest · Set 3 · 80 kg × 8"; when the rest moves on to another exercise its
+ * name gets a line of its own (truncated) above the set line, which wraps but is never cut, so an
+ * ellipsis can never land inside a number.
  * Tap anywhere outside the buttons to open the full-height scoreboard (pause/resume there).
  * Large text (useLargeText): one compact row, digits + status + skip; ±15 live in the scoreboard.
  * `hidden`: the workout screen folds the dock into the keypad header while typing at large
@@ -79,7 +82,14 @@ export function RestDock({ className, hidden = false }: { className?: string; hi
   const meta = clock.meta
   const warn = clock.running && clock.remainingSec <= WARN_SECONDS
   const status = finished ? t.restOver : clock.paused ? t.paused : warn ? t.lastSeconds : null
-  const label = [status ?? t.rest, bidiSafe(meta?.next || meta?.label || '')].filter(Boolean).join(' · ')
+  const head = status ?? t.rest
+  const next = meta?.next ? bidiSafe(meta.next) : ''
+  // The next set belongs to another exercise: its name goes on its own line.
+  const nextExercise =
+    next && meta?.label && meta.sessionExerciseId && meta.fromSessionExerciseId && meta.sessionExerciseId !== meta.fromSessionExerciseId
+      ? meta.label
+      : ''
+  const nameLine = [head, nextExercise || (next ? '' : meta?.label)].filter(Boolean).join(' · ')
 
   const skip = (
     <IconButton
@@ -164,11 +174,24 @@ export function RestDock({ className, hidden = false }: { className?: string; hi
               </div>
             ) : (
               <div className="mx-auto max-w-xl px-4 pb-3 pt-2">
-                <div className="flex min-h-6 items-center gap-2">
-                  <p className={cn('min-w-0 flex-1 truncate text-caption', finished ? 'text-label text-ink' : 'text-ink-2')}>
-                    <bdi>{label}</bdi>
-                  </p>
-                  {clock.active && <CaretUpIcon aria-hidden size={16} className="shrink-0 text-ink-3" />}
+                <div className="flex min-h-6 items-start gap-2">
+                  <div className={cn('min-w-0 flex-1 text-caption', finished ? 'text-label text-ink' : 'text-ink-2')}>
+                    {next && !nextExercise ? (
+                      <p>
+                        {head} · <bdi className="whitespace-nowrap font-medium text-ink">{next}</bdi>
+                      </p>
+                    ) : (
+                      <p className="truncate">
+                        <bdi>{nameLine}</bdi>
+                      </p>
+                    )}
+                    {nextExercise && (
+                      <p className="font-medium text-ink">
+                        <bdi>{next}</bdi>
+                      </p>
+                    )}
+                  </div>
+                  {clock.active && <CaretUpIcon aria-hidden size={16} className="mt-0.5 shrink-0 text-ink-3" />}
                 </div>
 
                 {/* Wraps the buttons onto a second line instead of clipping (narrow screens). */}

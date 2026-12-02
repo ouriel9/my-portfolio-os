@@ -1,6 +1,7 @@
 /**
  * One finished workout in the History list: plate-colour tag, focus/title, date, then
  * duration · sets · volume · ≈ kcal · PR count. Numbers in one sentence line, not tiles (D3).
+ * An untouched template focus line follows the current language (lib/focus).
  */
 import { Link } from 'wouter'
 import { routes } from '@/app/routes'
@@ -15,6 +16,7 @@ import { useProgressFormat } from '@/features/progress/format'
 import { PRDiamond } from '@/features/progress/components/RecentPRs'
 import { Kcal } from '@/features/progress/components/Kcal'
 import { MetaLine } from '@/features/progress/components/MetaLine'
+import { localizedFocus } from '../lib/focus'
 import { historyStrings } from '../strings'
 
 export function SessionRow({
@@ -35,6 +37,8 @@ export function SessionRow({
   const locale = useLocale()
   const fmt = useProgressFormat()
   const thisYear = new Date().getFullYear()
+  const focus = localizedFocus(session.focus, locale)
+  const focusParts = focus ? focus.split(' · ').filter(Boolean) : []
   const date = fmtDate(session.startedAt, locale, {
     weekday: 'short',
     day: 'numeric',
@@ -50,8 +54,19 @@ export function SessionRow({
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         {/* The title keeps at least half the line; at large text sizes the date wraps under it. */}
         <span className="flex flex-wrap items-baseline justify-between gap-x-3">
-          <span className="line-clamp-2 min-w-[50%] flex-1 break-words text-body text-ink [text-align:match-parent]" dir="auto">
-            {session.focus || s.workout(session.title)}
+          <span className="min-w-[50%] flex-1 text-body text-ink [text-align:match-parent]" dir="auto">
+            {/* A "Chest · Triceps · …" focus line wraps between its parts, never leaving a dot behind. */}
+            {focusParts.length > 1 ? (
+              <MetaLine>
+                {focusParts.map((part, i) => (
+                  <span key={i} className="break-words">
+                    {part}
+                  </span>
+                ))}
+              </MetaLine>
+            ) : (
+              <span className="line-clamp-2 break-words">{focus || s.workout(session.title)}</span>
+            )}
           </span>
           <span className="shrink-0 text-caption text-ink-2">{date}</span>
         </span>

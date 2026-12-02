@@ -12,8 +12,10 @@
  * Row: [A] Workout A · 23:14 ……… ⏱ 1:23 ˄   — the whole row returns to /workout.
  * A running hold stopwatch (timed set) shows instead of the rest, counting up ("⏱ 42 sec"),
  * so leaving the logging screen mid-plank visibly keeps the hold going.
+ * On Train the hero already shows the workout in progress, so the bar only appears there while
+ * a rest or a hold is running. Its accessible name carries the clock and the countdown.
  */
-import { Link } from 'wouter'
+import { Link, useLocation } from 'wouter'
 import type { Session } from '@/core/types'
 import { useRestClock } from '@/features/timer/api'
 import { useNow, useWorkoutIndex } from '@/features/workout/hooks'
@@ -22,7 +24,7 @@ import { workoutStrings } from '@/features/workout/strings'
 import { useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
 import { DayTag } from '@/ui/DayTag'
-import { Duration } from '@/ui/Duration'
+import { Duration, formatClock } from '@/ui/Duration'
 import { Num } from '@/ui/Num'
 import { CaretUpIcon, TimerIcon } from '@/ui/icons'
 import { useActiveSession } from './hooks'
@@ -35,6 +37,7 @@ export function ActiveWorkoutBar() {
 }
 
 function Bar({ session }: { session: Session }) {
+  const [location] = useLocation()
   const t = useStrings(workoutStrings)
   const c = useStrings(common)
   const index = useWorkoutIndex(session)
@@ -44,11 +47,19 @@ function Bar({ session }: { session: Session }) {
   const hold = sw && sw.sessionId === session.id ? Math.max(0, Math.floor((now - sw.startedAt) / 1000)) : null
   const title = t.workoutTitle(session.title)
   const elapsed = (now - session.startedAt) / 1000
+  if (location === '/' && hold == null && !rest.active) return null
+  const label = [
+    `${t.keepLogging}: ${title}`,
+    `${t.elapsed} ${formatClock(elapsed)}`,
+    hold != null ? `${t.stopwatchRunning} ${hold} ${c.sec}` : rest.active ? `${t.restLabel} ${formatClock(rest.remainingSec)}` : null,
+  ]
+    .filter(Boolean)
+    .join(', ')
 
   return (
     <Link
       href={routes.workout}
-      aria-label={`${t.keepLogging}: ${title}`}
+      aria-label={label}
       className="flex h-14 w-full items-center gap-3 border-t border-line bg-surface px-4 outline-offset-[-2px] active:bg-press"
     >
       <DayTag index={index} label={session.title} />
@@ -62,14 +73,13 @@ function Bar({ session }: { session: Session }) {
       {hold != null ? (
         <span
           className="inline-flex shrink-0 items-center gap-1.5 text-label text-ink"
-          role="timer"
-          aria-label={`${t.stopwatchRunning} ${hold} ${c.sec}`}
+          aria-hidden
         >
           <TimerIcon size={18} aria-hidden className="text-ink-2" />
           <Num value={hold} unit={c.sec} condensed className="text-title font-bold" />
         </span>
       ) : rest.active && (
-        <span className="inline-flex shrink-0 items-center gap-1.5 text-label text-ink" role="timer" aria-label={t.restLabel}>
+        <span className="inline-flex shrink-0 items-center gap-1.5 text-label text-ink" aria-hidden>
           <TimerIcon size={18} aria-hidden className="text-ink-2" />
           <Duration seconds={rest.remainingSec} condensed className="text-title font-bold" />
         </span>

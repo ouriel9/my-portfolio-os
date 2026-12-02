@@ -14,21 +14,40 @@ async function siblingsOf(seId: string, d: FormaDB) {
   return (await d.sets.where('sessionExerciseId').equals(seId).toArray()).sort(byIndex)
 }
 
+export type RestoreResult = 'restored' | 'ended' | 'exercise-gone'
+
 /**
- * Undo of a set delete: put the set back at its old position. Refused (returns false) when
- * the workout is gone or already finished (finishing drops unticked sets, so an undo after
- * Finish must not slip one back in), or its exercise was removed meanwhile.
+ * Undo of a set delete: put the set back at its old position, under the exercise its session
+ * exercise holds NOW ("Replace exercise" may have re-pointed it meanwhile: the set then comes
+ * back as an open set of the new exercise, its old numbers cleared, so nothing is logged into
+ * the old exercise's history). Refused when the workout is gone or already finished (finishing
+ * drops unticked sets, so an undo after Finish must not slip one back in: 'ended'), or its
+ * session exercise was removed meanwhile ('exercise-gone').
  */
-export async function restoreSet(set: WorkoutSet, d: FormaDB = db): Promise<boolean> {
+export async function restoreSet(set: WorkoutSet, d: FormaDB = db): Promise<RestoreResult> {
   return d.transaction('rw', d.sessions, d.sets, async () => {
     const session = await d.sessions.get(set.sessionId)
-    if (!session || session.endedAt != null) return false
-    if (!session.exercises.some((e) => e.id === set.sessionExerciseId)) return false
+    if (!session || session.endedAt != null) return 'ended'
+    const se = session.exercises.find((e) => e.id === set.sessionExerciseId)
+    if (!se) return 'exercise-gone'
+    const back: WorkoutSet =
+      se.exerciseId === set.exerciseId
+        ? set
+        : {
+            ...set,
+            exerciseId: se.exerciseId,
+            weightKg: null,
+            reps: null,
+            durationSec: null,
+            rpe: null,
+            done: false,
+            completedAt: 0,
+          }
     const rest = (await siblingsOf(set.sessionExerciseId, d)).filter((s) => s.id !== set.id)
     const at = Math.max(0, Math.min(set.index, rest.length))
-    const ordered = [...rest.slice(0, at), set, ...rest.slice(at)]
+    const ordered = [...rest.slice(0, at), back, ...rest.slice(at)]
     await d.sets.bulkPut(ordered.map((s, i) => ({ ...s, index: i })))
-    return true
+    return 'restored'
   })
 }
 
@@ -186,17 +205,42 @@ export async function leaveSuperset(sessionId: string, sessionExerciseId: string
   })
 }
 
-/** Move an exercise one place up (-1) or down (+1); superset runs are re-normalized. */
+/**
+ * The exercise order after moving `id` one step up (-1) or down (+1), or null when it can't move.
+ * Supersets move as blocks: inside a superset a member swaps with its neighbour member; a member
+ * at the edge of its superset takes the whole superset past the neighbouring block, and a single
+ * exercise jumps over a neighbouring superset as a whole, so a move never breaks a superset up
+ * (leaving one is "Remove from superset").
+ */
+export function movedExercises(list: readonly SessionExercise[], id: string, dir: -1 | 1): SessionExercise[] | null {
+  const cur = normalizeSupersets(list)
+  const i = cur.findIndex((e) => e.id === id)
+  if (i < 0) return null
+  const [a, b] = runAround(cur, i)
+  const j = i + dir
+  if (a !== b && j >= a && j <= b) {
+    ;[cur[i], cur[j]] = [cur[j], cur[i]]
+    return cur
+  }
+  const edge = dir < 0 ? a - 1 : b + 1
+  if (edge < 0 || edge >= cur.length) return null
+  const [na, nb] = runAround(cur, edge)
+  const block = cur.slice(a, b + 1)
+  const neighbour = cur.slice(na, nb + 1)
+  return normalizeSupersets(
+    dir < 0
+      ? [...cur.slice(0, na), ...block, ...neighbour, ...cur.slice(b + 1)]
+      : [...cur.slice(0, a), ...neighbour, ...block, ...cur.slice(nb + 1)],
+  )
+}
+
+/** Move an exercise one step up (-1) or down (+1); see `movedExercises`. */
 export async function moveSessionExercise(sessionId: string, sessionExerciseId: string, dir: -1 | 1, d: FormaDB = db) {
   await d.transaction('rw', d.sessions, async () => {
     const session = await d.sessions.get(sessionId)
     if (!session) return
-    const list = [...session.exercises]
-    const i = list.findIndex((e) => e.id === sessionExerciseId)
-    const j = i + dir
-    if (i < 0 || j < 0 || j >= list.length) return
-    ;[list[i], list[j]] = [list[j], list[i]]
-    await d.sessions.update(sessionId, { exercises: normalizeSupersets(list) })
+    const exercises = movedExercises(session.exercises, sessionExerciseId, dir)
+    if (exercises) await d.sessions.update(sessionId, { exercises })
   })
 }
 

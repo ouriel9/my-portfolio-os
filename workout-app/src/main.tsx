@@ -1,19 +1,22 @@
 /**
- * Bootstrap: locale + theme before paint, persistent storage, first-run seed,
- * onboarding redirect, native chrome (status bar, splash), service worker, render.
+ * Bootstrap: locale + theme before paint, persistent storage, open the database (or show
+ * why it can't be), first-run seed, onboarding redirect, native chrome (status bar,
+ * splash), service worker, render.
  */
 import '@/styles/index.css'
-import { createRoot } from 'react-dom/client'
+import { createRoot, type Root } from 'react-dom/client'
 import { Capacitor } from '@capacitor/core'
 import Dexie from 'dexie'
+import { openDatabase } from '@/core/db'
 import { getSettings } from '@/core/repo'
 import { applyDocumentLocale, getLocale } from '@/i18n'
 import App from '@/app/App'
 import { shouldSkipOnboarding } from '@/app/onboardingGate'
 import { ensureSeed } from '@/app/seed'
 import { applyTheme } from '@/app/settings'
+import { StorageUnavailable } from '@/app/StorageUnavailable'
 import { shellStrings } from '@/app/strings'
-import { toast, toastAction, toastError } from '@/ui/Toaster'
+import { toast, toastError, toastPinned } from '@/ui/Toaster'
 import { initRestTimerSync } from '@/features/timer/sync'
 
 const native = (() => {
@@ -50,8 +53,23 @@ addEventListener('unhandledrejection', (ev) => {
 })
 
 async function bootstrap() {
+  const root = createRoot(document.getElementById('root')!)
+
+  // Storage first: with IndexedDB blocked (private mode, site data off) or stuck, every screen
+  // would wait on it forever. Say what failed and how to fix it instead of showing skeletons.
+  const { first, whenOpen } = openDatabase()
+  let opened = await first
+  if (!opened.ok) {
+    console.error('storage unavailable', opened.reason, opened.error)
+    showStorageError(root, opened.reason)
+    if (opened.reason !== 'timeout') return
+    // A late open (another tab let go of the database) still starts the app.
+    opened = await whenOpen
+    if (!opened.ok) return showStorageError(root, opened.reason)
+  }
+
   try {
-    // IndexedDB can be slow or blocked (private mode); never hold the first paint for long.
+    // A slow database must not hold the first paint for long.
     await Promise.race([ensureSeed(), new Promise((r) => setTimeout(r, 1500))])
     const s = await Promise.race([getSettings(), new Promise<null>((r) => setTimeout(() => r(null), 500))])
     const path = '/' + location.hash.replace(/^#?\/?/, '')
@@ -60,10 +78,16 @@ async function bootstrap() {
     console.error('bootstrap', err)
   }
 
-  createRoot(document.getElementById('root')!).render(<App />)
+  root.render(<App />)
 
   if (native) setupNativeChrome()
   else registerServiceWorker()
+}
+
+function showStorageError(root: Root, reason: Parameters<typeof StorageUnavailable>[0]['reason']) {
+  // Native: private browsing does not exist there, so every failure gets the generic copy.
+  root.render(<StorageUnavailable reason={native && reason === 'blocked' ? 'failed' : reason} />)
+  if (native) setupNativeChrome()
 }
 
 function setupNativeChrome() {
@@ -88,15 +112,28 @@ function registerServiceWorker() {
       immediate: true,
       onNeedRefresh() {
         const t = shellStrings[getLocale()]
-        toastAction(t.updateAvailable, { label: t.reload, onClick: () => void updateSW(true) }, {
-          duration: Number.POSITIVE_INFINITY,
-        })
+        // Top, waits for the user, closes with "Not now": never over a bottom action or a sheet's footer.
+        toastPinned(t.updateAvailable, { label: t.reload, onClick: () => void updateSW(true) }, { id: 'forma-update' })
       },
       onOfflineReady() {
-        toast(shellStrings[getLocale()].offlineReady)
+        // First launch: not during onboarding (it would sit on the step bar); once, a moment after it ends.
+        afterOnboarding(() => toast(shellStrings[getLocale()].offlineReady))
       },
     })
   })
+}
+
+const onOnboarding = () => /^#?\/?onboarding(\/|$)/.test(location.hash)
+
+/** Runs `show` now, or 1.5 s after the user leaves onboarding. */
+function afterOnboarding(show: () => void) {
+  if (!onOnboarding()) return show()
+  const onHash = () => {
+    if (onOnboarding()) return
+    removeEventListener('hashchange', onHash)
+    setTimeout(show, 1500)
+  }
+  addEventListener('hashchange', onHash)
 }
 
 void bootstrap()

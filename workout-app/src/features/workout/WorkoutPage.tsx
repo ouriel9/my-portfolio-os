@@ -12,6 +12,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { useLocation } from 'wouter'
 import { navigate as hashNavigate } from 'wouter/use-hash-location'
 import { useActiveSession, useProgram, useSessionSets } from '@/app/hooks'
+import { goBack, isOverlayEntry } from '@/app/navigation'
 import { routes } from '@/app/routes'
 import { useSettings } from '@/app/settings'
 import { warmupRamp } from '@/core/lifting'
@@ -77,6 +78,7 @@ import {
 import {
   insertWarmupSets,
   leaveSuperset,
+  movedExercises,
   moveSessionExercise,
   patchSessionExercise,
   restoreSession,
@@ -217,17 +219,20 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
     return sec
   }, [])
 
-  // A stopwatch restored for a set that is gone, already ticked or from another workout is dropped.
+  // A stopwatch restored for a set that is gone, already ticked, from another workout or (after
+  // "Replace exercise") now belonging to another exercise is dropped.
   useEffect(() => {
     if (!swRunning || !sets) return
     const s = swRunning.sessionId === session.id ? sets.find((x) => x.id === swRunning.setId) : undefined
-    if (!s || s.done) useStopwatch.getState().clear()
+    const moved = !!s && swRunning.exerciseId != null && s.exerciseId !== swRunning.exerciseId
+    if (!s || s.done || moved) useStopwatch.getState().clear()
   }, [swRunning, sets, session.id])
 
   /**
    * What the rest timer says about the set coming up: label = its exercise, next = "Set 3 ·
-   * 80 kg × 8" (prefixed with the exercise when the rest moves to another one). Read from the
-   * live sets and the blocks' ghosts, so it can be re-derived when that set is edited.
+   * 80 kg × 8" (never with the name in it: the dock puts the name on its own line when the rest
+   * moves to another exercise, so the numbers are never cut). Read from the live sets and the
+   * blocks' ghosts, so it can be re-derived when that set is edited.
    */
   const describeRest = useCallback(
     (nextSetId: string | null | undefined, fromSeId: string, all: WorkoutSet[], fallbackSeId?: string) => {
@@ -243,7 +248,7 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
       if (!ns || !ni) {
         return { label: from?.name ?? '', next: undefined, sessionExerciseId: fromSeId, nextSetId: undefined } satisfies Partial<RestMeta>
       }
-      let next = nextSetText({
+      const next = nextSetText({
         locale,
         units,
         kind: ns.kind,
@@ -252,7 +257,6 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
         values: effective(ns, ni.ghosts.get(ns.id)),
         perHand: ni.ex.perHand,
       })
-      if (ni.se.id !== fromSeId) next = `${ni.name} · ${next}`
       return { label: ni.name, next, sessionExerciseId: ns.sessionExerciseId, nextSetId: ns.id } satisfies Partial<RestMeta>
     },
     [],
@@ -267,6 +271,20 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
   )
 
   /* ── the ✓ ── */
+
+  // Undo toasts this workout raised ("Set 2 deleted"): dismissed (and only these) once it ends.
+  const undoToasts = useRef(new Set<string | number>())
+  const undoToast = useCallback((message: string, onUndo: () => void) => {
+    const id = toastUndo(message, () => {
+      undoToasts.current.delete(id)
+      onUndo()
+    })
+    undoToasts.current.add(id)
+  }, [])
+  const dismissUndoToasts = () => {
+    for (const id of undoToasts.current) toast.dismiss(id)
+    undoToasts.current.clear()
+  }
 
   // Sets whose ✓ is being written: a fast double tap must not tick-then-untick.
   const inFlight = useRef(new Set<string>())
@@ -294,6 +312,8 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
     if (s.done) {
       tap()
       await toggleSetDone(setId)
+      // Unticking the set whose tick started the running rest takes that rest back too.
+      if (getRestMeta()?.fromSetId === setId) skipRest()
       return
     }
     const lt = info.ex.logType
@@ -321,9 +341,11 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
       after.filter((x) => x.exerciseId === done.exerciseId),
       info.traits,
     )
-    if (kinds.length) {
+    if (kinds.length) setFreshPrId(setId)
+    // The banner and the heavy haptic are for load records (weight / e1RM). A rep record at a
+    // known weight is marked quietly on its row and listed in the summary.
+    if (kinds.includes('weight') || kinds.includes('e1rm')) {
       heavy()
-      setFreshPrId(setId)
       const w = done.weightKg ?? 0
       const bwOnly = lt === 'bodyweight_reps' && w === 0
       const wText =
@@ -352,6 +374,7 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
         ...describeRest(next.nextSetId, info.se.id, after),
         sessionId: session.id,
         fromSessionExerciseId: info.se.id,
+        fromSetId: setId,
       })
     }
   }
@@ -400,7 +423,13 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
         if (latest.current.stopwatch?.setId === setId) useStopwatch.getState().clear()
         tap()
         void removeSet(setId).then(() =>
-          toastUndo(workoutStrings[latest.current.locale].setDeleted(n), () => void restoreSet(s)),
+          undoToast(workoutStrings[latest.current.locale].setDeleted(n), () =>
+            void restoreSet(s).then((r) => {
+              const t = workoutStrings[latest.current.locale]
+              if (r === 'exercise-gone') toastError(t.restoreSetGone)
+              else if (r === 'ended') toastError(t.restoreEnded)
+            }),
+          ),
         )
       },
       addSet: (seId) => {
@@ -431,11 +460,12 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
         if (sw) void stopStopwatch()
         tap()
         setPad(null)
-        useStopwatch.getState().start({ sessionId: latest.current.session.id, setId, startedAt: Date.now() })
+        const exerciseId = latest.current.sets.find((x) => x.id === setId)?.exerciseId
+        useStopwatch.getState().start({ sessionId: latest.current.session.id, setId, exerciseId, startedAt: Date.now() })
       },
     }),
     // Sheet `show`/`hide` only call stable state setters; handlers read state from `latest`.
-    [toggle, openPad, ensureVisible, stopStopwatch, refreshRestMeta],
+    [toggle, openPad, ensureVisible, stopStopwatch, refreshRestMeta, undoToast],
   )
 
   /* ── exercise ⋯ actions ── */
@@ -487,8 +517,13 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
         const position = session.exercises.findIndex((e) => e.id === se.id)
         const snapshot = [...(setsBySe.get(se.id) ?? [])]
         if (pad && snapshot.some((s) => s.id === pad.setId)) setPad(null)
+        if (stopwatch && snapshot.some((s) => s.id === stopwatch.setId)) useStopwatch.getState().clear()
         await removeSessionExercise(session.id, se.id)
-        toastUndo(t.removedExercise(name), () => void restoreSessionExercise(session.id, se, position, snapshot))
+        undoToast(t.removedExercise(name), () =>
+          void restoreSessionExercise(session.id, se, position, snapshot).then(
+            (ok) => ok || toastError(workoutStrings[latest.current.locale].restoreEnded),
+          ),
+        )
         return
       }
     }
@@ -515,9 +550,9 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
     skipRest()
     finish.hide()
     // Undo toasts of this workout ("Set 2 deleted") no longer apply once it is finished.
-    toast.dismiss()
+    dismissUndoToasts()
     if (!res) {
-      hashNavigate('/', { replace: true })
+      leaveWorkout()
       toastUndo(t.notSaved, restoreLater(snap))
       return
     }
@@ -533,8 +568,8 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
     await discardSession(session.id)
     skipRest()
     finish.hide()
-    toast.dismiss()
-    hashNavigate('/', { replace: true })
+    dismissUndoToasts()
+    leaveWorkout()
     toastUndo(t.discarded(session.title), restoreLater(snap))
   }
 
@@ -599,6 +634,12 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
   const setSheetSet = sets?.find((s) => s.id === setSheet.data)
   const setSheetInfo = setSheetSet ? registry.current.get(setSheetSet.sessionExerciseId) : undefined
   const setupEx = setup.data ? lookup(setup.data) : null
+  // The step the block uses without a step of the lifter's own (inferred from logged loads).
+  const setupIncrement = (exerciseId: string | null) => {
+    if (!exerciseId || prefsMap.get(exerciseId)?.incrementKg != null) return undefined
+    for (const info of registry.current.values()) if (info.ex.id === exerciseId) return info.incrementKg
+    return undefined
+  }
   const replaceSe =
     picker.data?.mode === 'replace'
       ? session.exercises.find((e) => e.id === (picker.data as { seId: string }).seId)
@@ -731,8 +772,9 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
         open={menu.open}
         onOpenChange={menu.onOpenChange}
         name={menuSe ? L.text(lookup(menuSe.exerciseId).name) : ''}
-        canUp={menuIdx > 0}
-        canDown={menuIdx >= 0 && menuIdx < session.exercises.length - 1}
+        canUp={!!menuSe && movedExercises(session.exercises, menuSe.id, -1) != null}
+        canDown={!!menuSe && movedExercises(session.exercises, menuSe.id, 1) != null}
+        canSuperset={menuIdx >= 0 && menuIdx < session.exercises.length - 1}
         inSuperset={
           !!menuSe && groupBlocks(session.exercises).some((b) => b.kind === 'superset' && b.exercises.includes(menuSe))
         }
@@ -756,7 +798,7 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
         exerciseId={setup.data ?? ''}
         name={setupEx ? L.text(setupEx.name) : ''}
         prefs={setup.data ? prefsMap.get(setup.data) : undefined}
-        defaultIncrementKg={setupEx?.incrementKg ?? 2.5}
+        defaultIncrementKg={setupIncrement(setup.data) ?? setupEx?.incrementKg ?? 2.5}
         units={units}
       />
       <SetSheet
@@ -802,6 +844,9 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
           const ex = lookup(exerciseId)
           picker.hide()
           if (replaceSe) {
+            // A hold being timed belonged to the old exercise: it does not carry over.
+            const sw = latest.current.stopwatch
+            if (sw && (setsBySe.get(replaceSe.id) ?? []).some((x) => x.id === sw.setId)) useStopwatch.getState().clear()
             // With sets already ticked the exercise splits: the logged sets stay under the old
             // name and the new exercise continues as its own block right below.
             const se = await replaceSessionExercise(session.id, replaceSe.id, ex)
@@ -825,6 +870,24 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
       />
     </WorkoutContext.Provider>
   )
+}
+
+/**
+ * Leave the logging screen after a discard (or an empty finish) by going BACK to the screen the
+ * workout was opened from (normally Train), instead of replacing /workout with a second Train
+ * entry (back would then show Train again). On the web the closing sheets first consume their
+ * history entry; the pop waits for that so it never overshoots.
+ */
+function leaveWorkout() {
+  let frames = 0
+  const go = () => {
+    if (isOverlayEntry(history.state)) {
+      if (frames++ < 90) return void requestAnimationFrame(go)
+      return hashNavigate('/', { replace: true })
+    }
+    goBack('/')
+  }
+  go()
 }
 
 function groupBySe(session: Session, sets: WorkoutSet[]) {

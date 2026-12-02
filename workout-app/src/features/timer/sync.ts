@@ -28,7 +28,7 @@ import { isFreshFinish, resolveAlertMode } from './nativeSync'
 import { timerPlatform } from './platform'
 import { timerStrings } from './strings'
 import { useTimerPrefs } from './timerPrefs'
-import { isTimerActive, useTimer, type RestMeta } from './timerStore'
+import { isTimerActive, syncTimerAcrossTabs, useTimer, type RestMeta } from './timerStore'
 
 /** Direction A "live state" yellow (day-B / focus token, dark theme hex) for the notification accent. */
 const ACCENT_HEX = '#f6d236'
@@ -105,6 +105,7 @@ export function initRestTimerSync(): () => void {
   initialized = true
   const cleanups: Array<() => void> = []
   watchSettings()
+  syncTimerAcrossTabs()
 
   // 1. Finish ticker
   let timer: ReturnType<typeof setTimeout> | undefined

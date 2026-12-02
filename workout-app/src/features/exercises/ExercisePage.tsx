@@ -5,7 +5,7 @@
  * route's tab segment (replace navigation, so Android back leaves the page),
  * then the tab body: Technique (ours) or the progress module's panels.
  */
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useLocation, useParams } from 'wouter'
 import type { ExerciseDef } from '@/core/types'
 import { routes, type ExerciseTab } from '@/app/routes'
@@ -15,7 +15,7 @@ import { restoreCustomExercise } from '@/core/repo'
 import { Button } from '@/ui/Button'
 import { EmptyState } from '@/ui/EmptyState'
 import { IconButton } from '@/ui/IconButton'
-import { PencilSimpleIcon } from '@/ui/icons'
+import { BookOpenTextIcon, ChartLineUpIcon, ClockCounterClockwiseIcon, PencilSimpleIcon, TrophyIcon } from '@/ui/icons'
 import { PageHeader } from '@/ui/PageHeader'
 import { Skeleton, SkeletonGroup, SkeletonText } from '@/ui/Skeleton'
 import { toast, toastError } from '@/ui/Toaster'
@@ -32,6 +32,13 @@ import { exStrings } from './strings'
 import { exerciseCaption } from './text'
 
 const TABS: ExerciseTab[] = ['technique', 'progress', 'history', 'records']
+/** Shown alone (named by the tab label) when the labels do not fit, e.g. at 200 % text. */
+const TAB_ICONS: Record<ExerciseTab, ReactNode> = {
+  technique: <BookOpenTextIcon />,
+  progress: <ChartLineUpIcon />,
+  history: <ClockCounterClockwiseIcon />,
+  records: <TrophyIcon />,
+}
 const isTab = (v: string | undefined): v is ExerciseTab => !!v && (TABS as string[]).includes(v)
 
 export default function ExercisePage() {
@@ -81,14 +88,23 @@ function ExerciseView({ exercise, tab }: { exercise: ExerciseDef; tab: ExerciseT
   const [editOpen, setEditOpen] = useState(false)
 
   const name = L.text(exercise.name)
+  // "Chest · Barbell" (muscles · equipment) in both languages, as in the library and the picker.
+  // In Hebrew the English name follows as a quieter line: it is what most gyms and videos call it.
   const otherName = locale === 'he' ? exercise.name.en : ''
+  const caption = exerciseCaption(exercise, c)
   const subtitle =
     otherName && otherName !== name ? (
-      <bdi dir="ltr" lang="en">
-        {otherName}
-      </bdi>
+      <>
+        {caption}
+        {/* The block line keeps the page direction (start-aligned); only the name inside is LTR. */}
+        <span className="block text-caption text-ink-3">
+          <bdi dir="ltr" lang="en">
+            {otherName}
+          </bdi>
+        </span>
+      </>
     ) : (
-      exerciseCaption(exercise, c)
+      caption
     )
 
   const go = (next: ExerciseTab) =>
@@ -114,7 +130,7 @@ function ExerciseView({ exercise, tab }: { exercise: ExerciseDef; tab: ExerciseT
           label={t.tabsLabel}
           value={tab}
           onValueChange={go}
-          options={TABS.map((v) => ({ value: v, label: t.tabs[v] }))}
+          options={TABS.map((v) => ({ value: v, label: t.tabs[v], icon: TAB_ICONS[v] }))}
         />
       </StickyBar>
 

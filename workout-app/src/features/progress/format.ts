@@ -8,6 +8,7 @@ import { fmtNumber, useLocale, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
 import { useUnitLabel, useUnits } from '@/ui/units'
 import type { MetricKind } from './lib/metrics'
+import { progressStrings } from './strings'
 
 /**
  * Display-unit value → the number as it is shown: whole reps/seconds/volume; estimates
@@ -27,6 +28,7 @@ export function useProgressFormat() {
   const unitLabel = useUnitLabel()
   const locale = useLocale()
   const c = useStrings(common)
+  const p = useStrings(progressStrings)
 
   /** Canonical value → display unit (reps and seconds unchanged). */
   const toUnit = (kind: MetricKind, v: number) => (kind === 'count' || kind === 'time' ? v : toDisplay(v, units))
@@ -42,7 +44,9 @@ export function useProgressFormat() {
     return formatNumber(r, opts.estimate ? 1 : units === 'kg' ? 2 : 1)
   }
 
-  const unitFor = (kind: MetricKind) => (kind === 'count' ? c.reps : kind === 'time' ? c.sec : unitLabel)
+  /** Unit label of a metric; with `n`, a count word agrees with it ("1 rep", "+2 חזרות"). */
+  const unitFor = (kind: MetricKind, n?: number) =>
+    kind === 'count' ? (n == null ? c.reps : p.repUnit(n)) : kind === 'time' ? c.sec : unitLabel
 
   /** Weight (kg) → display text without unit, e.g. "62.5". */
   const weight = (kg: number | null | undefined) => formatWeight(kg, units)

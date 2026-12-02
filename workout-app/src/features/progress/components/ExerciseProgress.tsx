@@ -133,10 +133,18 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string }) {
   const last = visible[visible.length - 1] ?? full[full.length - 1]
   const first = visible[0]
   const lastFull = full[full.length - 1]
-  // e1RM can't be estimated from sets over 12 reps: say how many sessions the chart leaves out.
+  // e1RM can't be estimated from sets over 12 reps: say how many sessions the chart leaves out
+  // (a footnote: the chart's own honesty notes stay).
   const inRangeSessions = effective === 'e1rm' ? inRange(series, range).length : 0
   const coverageNote =
     effective === 'e1rm' && visible.length > 0 && visible.length < inRangeSessions ? s.e1rmCoverage(visible.length, inRangeSessions) : undefined
+
+  // A zoomed axis never shows less than one plate step or 6 % of the value for loads (≈ 5 kg
+  // on an 80 kg bench), or 10 % for volume: a +0.8 kg change must not fill the plot. Reps
+  // and seconds are whole steps already.
+  const maxY = points.length ? Math.max(...points.map((p) => Math.abs(p.y))) : 0
+  const minSpan =
+    kind === 'load' ? Math.max(fmt.toUnit('load', ex?.incrementKg ?? 2.5), maxY * 0.06) : kind === 'volume' ? maxY * 0.1 : undefined
 
   const readout = (active: ActivePoint<MetricPoint> | null) => {
     const p = active?.point.data ?? last
@@ -149,7 +157,7 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string }) {
       const prev = active.prev?.data
       const d = prev ? diff(v, fmt.toUnit(kind, prev.value)) : 0
       line3 = prev ? (
-        <Delta value={d} text={valueText(Math.abs(d))} unit={unit} suffix={s.vsPrev} />
+        <Delta value={d} text={valueText(Math.abs(d))} unit={fmt.unitFor(kind, d)} suffix={s.vsPrev} />
       ) : (
         <span>{s.firstSession}</span>
       )
@@ -159,7 +167,7 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string }) {
         <Delta
           value={d}
           text={valueText(Math.abs(d))}
-          unit={unit}
+          unit={fmt.unitFor(kind, d)}
           suffix={
             // "in 3 months" only when the data really spans the range; otherwise "since <first date>".
             range !== 'all' && first.at - (rangeStart(range) ?? 0) < 14 * 864e5
@@ -176,10 +184,10 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string }) {
           <>
             {active?.point.pr ? (
               <PRMark>
-                <BigValue estimate={estimate} text={valueText(v)} unit={unit} />
+                <BigValue estimate={estimate} text={valueText(v)} unit={fmt.unitFor(kind, fmt.round(kind, v, { estimate }))} />
               </PRMark>
             ) : (
-              <BigValue estimate={estimate} text={valueText(v)} unit={unit} />
+              <BigValue estimate={estimate} text={valueText(v)} unit={fmt.unitFor(kind, fmt.round(kind, v, { estimate }))} />
             )}
             {estimate && src && (
               // Secondary: at large text sizes (narrow container) it steps aside for the value.
@@ -237,7 +245,8 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string }) {
         label={s.chartLabel(longLabel, exName)}
         unit={unit}
         integer={kind === 'count' || kind === 'time'}
-        note={coverageNote}
+        footnote={coverageNote}
+        minSpan={minSpan}
         weekStartsOn={weekStartFor(locale, settings.weekStartsOn)}
         formatTick={(v) => (kind === 'volume' ? fmtNumber(v, locale, 0) : kind === 'time' ? String(Math.round(v)) : formatNumber(v, 2))}
         formatValue={(v) => `${estimate ? '≈ ' : ''}${valueText(v)} ${unit}`}
@@ -278,7 +287,8 @@ function BigValue({ estimate, text, unit }: { estimate: boolean; text: string; u
   return (
     <bdi dir={rtl ? 'rtl' : 'ltr'} className="inline-flex items-baseline whitespace-nowrap">
       {estimate && <span className="me-1 text-title font-semibold text-ink-2">≈</span>}
-      <Num value={text} unit={unit} size="num-lg" condensed className="font-bold text-ink" />
+      {/* Large text in a narrow panel: the 32-px numeral, so the unit is never clipped. */}
+      <Num value={text} unit={unit} size="num-lg" condensed className="font-bold text-ink @max-[20rem]:text-num" />
     </bdi>
   )
 }

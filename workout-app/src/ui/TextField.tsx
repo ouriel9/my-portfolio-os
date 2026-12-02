@@ -4,12 +4,13 @@
  * whole app (replaces the per-feature copies).
  *
  *   <TextField label="שם התוכנית" value={name} onValueChange={setName} error={nameError} />
- *   <TextField label="Seat" size="md" hideLabel value={v} onChange={(e) => setV(e.target.value)} />
+ *   <TextField label="Seat" hideLabel value={v} onChange={(e) => setV(e.target.value)} />
  *   <TextArea label="הערות" hint="מוצג בכל אימון" value={notes} onValueChange={setNotes} />
  *
  *  - 16 px text (no iOS zoom), control border ≥ 3:1, focus ring from tokens.
- *  - size: 'lg' = 56 (default, sheet forms) · 'md' = 44 (dense editors). Heights are minimums,
- *    so large text grows the field instead of clipping it.
+ *  - One height per context (README "Control heights"): 44 (`md`, the default) for every form
+ *    and sheet (names, notes, setup values, search); 56 (`lg`) only on the logging path, next to
+ *    56-px logging controls. Heights are minimums, so large text grows the field instead of clipping.
  *  - `hint` and `error` are linked with aria-describedby; `error` sets aria-invalid and the red border.
  *  - Controlled either way: `onValueChange(value)` or the native `onChange`.
  */
@@ -33,6 +34,7 @@ interface FieldChrome {
 }
 
 export interface TextFieldProps extends FieldChrome, Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> {
+  /** md = 44 (default: forms, sheets) · lg = 56 (logging path only). */
   size?: 'lg' | 'md'
 }
 
@@ -88,7 +90,7 @@ function Chrome({
 }
 
 export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField(
-  { label, hideLabel, hint, error, onValueChange, onChange, size = 'lg', className, id, type = 'text', ...rest },
+  { label, hideLabel, hint, error, onValueChange, onChange, size = 'md', className, id, type = 'text', ...rest },
   ref,
 ) {
   const { fid, hintId, errId, describedBy } = useFieldIds(id, hint, error)
@@ -129,7 +131,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
           onChange?.(e)
           onValueChange?.(e.target.value)
         }}
-        className={cn(fieldClass, 'min-h-14 resize-none px-4 py-3')}
+        className={cn(fieldClass, 'min-h-11 resize-none px-3 py-2.5')}
         {...rest}
       />
     </Chrome>

@@ -7,7 +7,7 @@ import { db, type FormaDB } from './db'
 import { uid } from './id'
 import { dayKey } from './dates'
 import { DEFAULT_PLATES_KG } from './lifting'
-import { backupShapeOk } from './backupShape'
+import { backupShapeOk, dropOrphanSets } from './backupShape'
 import type {
   BodyweightEntry,
   ExerciseDef,
@@ -548,15 +548,19 @@ export interface Backup {
 }
 
 export async function exportBackup(d: FormaDB = db): Promise<Backup> {
-  const [programs, sessions, sets, bodyweights, customExercises, settings, exercisePrefs] = await Promise.all([
-    d.programs.toArray(),
-    d.sessions.toArray(),
-    d.sets.toArray(),
-    d.bodyweights.toArray(),
-    d.customExercises.toArray(),
-    d.settings.toArray(),
-    d.exercisePrefs.toArray(),
-  ])
+  // One read transaction: a set logged while exporting can never land without its workout.
+  const tables = [d.programs, d.sessions, d.sets, d.bodyweights, d.customExercises, d.settings, d.exercisePrefs]
+  const [programs, sessions, sets, bodyweights, customExercises, settings, exercisePrefs] = await d.transaction('r', tables, () =>
+    Promise.all([
+      d.programs.toArray(),
+      d.sessions.toArray(),
+      d.sets.toArray(),
+      d.bodyweights.toArray(),
+      d.customExercises.toArray(),
+      d.settings.toArray(),
+      d.exercisePrefs.toArray(),
+    ]),
+  )
   return {
     format: BACKUP_FORMAT,
     version: BACKUP_VERSION,
@@ -567,7 +571,18 @@ export async function exportBackup(d: FormaDB = db): Promise<Backup> {
 
 export class BackupError extends Error {}
 
-export function validateBackup(raw: unknown): Backup {
+/** A validated backup, ready to import, and what was left out of it. */
+export interface CheckedBackup {
+  backup: Backup
+  /** Sets whose workout (or whose exercise in that workout) is not in the file; not imported. */
+  droppedSets: number
+}
+
+/**
+ * Validates a parsed backup file. Throws BackupError('format' | 'version' | 'shape') when it
+ * cannot be imported; drops sets that belong to no workout in the file (see backupShape.ts).
+ */
+export function checkBackup(raw: unknown): CheckedBackup {
   const b = raw as Backup
   if (!b || typeof b !== 'object' || b.format !== BACKUP_FORMAT) throw new BackupError('format')
   if (typeof b.version !== 'number' || b.version > BACKUP_VERSION) throw new BackupError('version')
@@ -575,10 +590,16 @@ export function validateBackup(raw: unknown): Backup {
   const arrays = ['programs', 'sessions', 'sets', 'bodyweights', 'customExercises', 'settings'] as const
   if (!d || arrays.some((k) => !Array.isArray(d[k]))) throw new BackupError('shape')
   if (!backupShapeOk(d)) throw new BackupError('shape')
-  return b
+  const { data, dropped } = dropOrphanSets(d)
+  return { backup: data === d ? b : { ...b, data }, droppedSets: dropped.length }
 }
 
-/** Replace ALL local data with the backup (atomic). */
+/** `checkBackup` without the count: the backup exactly as it will be imported. */
+export function validateBackup(raw: unknown): Backup {
+  return checkBackup(raw).backup
+}
+
+/** Replace ALL local data with the backup (atomic). Sets that belong to no workout are left out. */
 export async function importBackup(raw: unknown, d: FormaDB = db) {
   const b = validateBackup(raw)
   const tables = [d.programs, d.sessions, d.sets, d.bodyweights, d.customExercises, d.settings, d.exercisePrefs]

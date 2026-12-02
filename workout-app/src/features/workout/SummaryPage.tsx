@@ -1,15 +1,18 @@
 /**
  * Workout summary (/workout/summary/:sessionId). Calm: date, duration, volume,
- * sets; the PR list (the one authored moment: marks drawn in on the slow
- * spring); each exercise's best set with a delta vs last time (sign + arrow +
- * colour); optional bodyweight; Done → Train. (Program target weights are a
- * starting point only — history leads afterwards — so the summary no longer offers to overwrite them.)
+ * sets; the PR list (the one authored moment: load records drawn in on the slow
+ * spring, rep records in one quiet line); each exercise's best set with a delta vs
+ * last time (sign + arrow, in ink); optional bodyweight; Done → back to the screen
+ * the workout was opened from (normally Train; the summary replaced /workout, so no
+ * second Train entry is left behind). (Program target weights are a starting point
+ * only — history leads afterwards — so the summary no longer offers to overwrite them.)
  */
 import { useEffect, useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useParams } from 'wouter'
 import { navigate } from 'wouter/use-hash-location'
 import { useLatestBodyweight, useSession, useSessionSets } from '@/app/hooks'
+import { goBack } from '@/app/navigation'
 import { dayKey } from '@/core/dates'
 import { getExerciseSets, logBodyweight, updateSession } from '@/core/repo'
 import type { PRKind } from '@/core/stats'
@@ -21,9 +24,7 @@ import { fmtDate, useL, useLocale, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
 import { success, tap } from '@/native/haptics'
 import { Button } from '@/ui/Button'
-import { cn } from '@/ui/cn'
 import { DayTag } from '@/ui/DayTag'
-import { Duration } from '@/ui/Duration'
 import { EmptyState } from '@/ui/EmptyState'
 import { ArrowDownIcon, ArrowUpIcon, EqualsIcon, InfoIcon, ScalesIcon } from '@/ui/icons'
 import { ListGroup, ListRow } from '@/ui/List'
@@ -37,8 +38,8 @@ import { Skeleton, SkeletonGroup, SkeletonRow } from '@/ui/Skeleton'
 import { Weight } from '@/ui/Weight'
 import { useUnitLabel, useUnits } from '@/ui/units'
 import { EnergySheet, EnergyValue, useSessionEnergy } from './components/Energy'
-import { LoadText, VolumeText } from './components/LoadText'
-import { useWorkoutIndex } from './hooks'
+import { LoadText, MinutesText, VolumeText } from './components/LoadText'
+import { guardTapThrough, useWorkoutIndex } from './hooks'
 import { bestSet, compareBest, liveTotals, sessionPRs, type Delta } from './logic'
 import { workoutStrings } from './strings'
 import { tpl } from './tpl'
@@ -62,6 +63,12 @@ export default function SummaryPage() {
 }
 
 const PR_ORDER: PRKind[] = ['weight', 'e1rm', 'assist', 'reps', 'volume']
+
+/** Back to the screen the workout was opened from (normally Train): the summary replaced /workout. */
+const leave = () => {
+  guardTapThrough()
+  goBack('/')
+}
 
 function Summary({ session, sets }: { session: Session; sets: WorkoutSet[] }) {
   const t = useStrings(workoutStrings)
@@ -123,7 +130,9 @@ function Summary({ session, sets }: { session: Session; sets: WorkoutSet[] }) {
       .filter((r): r is NonNullable<typeof r> => !!r)
   }, [session.exercises, done, history, lookup, L])
 
-  const prRows = rows.filter((r) => r.prSet)
+  // Load records get a row each; rep records at a known weight only a quiet line (and their row mark).
+  const prRows = rows.filter((r) => r.prKinds.some((k) => k !== 'reps'))
+  const repPrNames = rows.filter((r) => r.prSet && r.prKinds.every((k) => k === 'reps')).map((r) => r.name)
   const dateText = fmtDate(session.startedAt, locale, { weekday: 'long', day: 'numeric', month: 'long' })
   const timeText = fmtDate(session.startedAt, locale, { hour: '2-digit', minute: '2-digit' })
 
@@ -137,11 +146,11 @@ function Summary({ session, sets }: { session: Session; sets: WorkoutSet[] }) {
             {dateText} · <Num value={timeText} />
           </>
         }
-        back={() => navigate('/', { replace: true })}
+        back={leave}
       />
 
       <ListGroup insetDividers={false}>
-        <ListRow label={t.duration} trailing={<Duration seconds={duration} format="minutes" className="text-body text-ink" />} />
+        <ListRow label={t.duration} trailing={<MinutesText seconds={duration} className="text-body text-ink" />} />
         <ListRow label={t.sets} trailing={<Num value={totals.done} className="text-body text-ink" />} />
         <ListRow label={t.volume} trailing={<VolumeText kg={totals.volumeKg} className="text-body text-ink" />} />
         {energy && (
@@ -158,29 +167,34 @@ function Summary({ session, sets }: { session: Session; sets: WorkoutSet[] }) {
         )}
       </ListGroup>
 
-      {prRows.length > 0 && (
+      {(prRows.length > 0 || repPrNames.length > 0) && (
         <Section title={t.summaryPrs} gutter={false}>
           <div aria-live="polite">
-            <ListGroup>
-              {prRows.map((r) => (
-                <ListRow
-                  key={r.se.id}
-                  label={r.name}
-                  description={r.prKinds.map((k) => t.prKinds[k]).join(' · ')}
-                  trailing={
-                    <PRMark animate>
-                      <LoadText
-                        kg={r.prSet!.weightKg}
-                        reps={r.prSet!.reps}
-                        durationSec={r.prSet!.durationSec}
-                        logType={r.ex.logType}
-                        className="text-body font-semibold text-ink"
-                      />
-                    </PRMark>
-                  }
-                />
-              ))}
-            </ListGroup>
+            {prRows.length > 0 && (
+              <ListGroup>
+                {prRows.map((r) => (
+                  <ListRow
+                    key={r.se.id}
+                    label={r.name}
+                    description={r.prKinds.map((k) => t.prKinds[k]).join(' · ')}
+                    trailing={
+                      <PRMark animate>
+                        <LoadText
+                          kg={r.prSet!.weightKg}
+                          reps={r.prSet!.reps}
+                          durationSec={r.prSet!.durationSec}
+                          logType={r.ex.logType}
+                          className="text-body font-semibold text-ink"
+                        />
+                      </PRMark>
+                    }
+                  />
+                ))}
+              </ListGroup>
+            )}
+            {repPrNames.length > 0 && (
+              <p className="px-4 pt-2 text-caption text-ink-2">{t.summaryRepPrs.replace('{names}', repPrNames.join(', '))}</p>
+            )}
           </div>
         </Section>
       )}
@@ -240,7 +254,7 @@ function Summary({ session, sets }: { session: Session; sets: WorkoutSet[] }) {
             block
             onClick={() => {
               tap()
-              navigate('/', { replace: true })
+              leave()
             }}
           >
             {t.summaryDone}
@@ -286,7 +300,8 @@ function DeltaTag({ delta }: { delta: Delta }) {
   const up = delta.value > 0
   const Icon = up ? ArrowUpIcon : ArrowDownIcon
   return (
-    <span className={cn('inline-flex items-center gap-1 text-label', up ? 'text-success' : 'text-ink-2')}>
+    // Deltas are ink like everywhere else (Progress); the arrow and the sign carry the direction.
+    <span className={`inline-flex items-center gap-1 text-label ${up ? 'text-ink' : 'text-ink-2'}`}>
       <Icon size={16} weight="bold" aria-hidden />
       <span className="sr-only">{up ? t.deltaUp : t.deltaDown}</span>
       {delta.kind === 'weight' ? (

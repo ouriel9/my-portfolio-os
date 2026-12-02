@@ -123,10 +123,13 @@ export function ExercisePreview({
   slots,
   lookup,
   loads,
+  restart,
 }: {
   slots: ProgramExercise[]
   lookup: (id: string) => ExerciseDef
   loads: Record<string, LastLoad> | undefined
+  /** Per slot id: the lighter weight the workout suggests after a break (kg), shown instead of last time's. */
+  restart?: Record<string, number | null>
 }) {
   const { text } = useL()
   return (
@@ -145,7 +148,7 @@ export function ExercisePreview({
                 <Scheme slot={s} duration={ex.logType === 'duration'} />
               </span>
             </div>
-            <LastValue ex={ex} last={loads?.[s.exerciseId]} />
+            <LastValue ex={ex} last={loads?.[s.exerciseId]} restartKg={restart?.[s.id] ?? null} />
           </>
         )
       }}
@@ -199,10 +202,29 @@ function Scheme({ slot, duration }: { slot: Pick<ProgramExercise, 'sets' | 'repM
   return <Num value={`${slot.sets} × ${reps}`} unit={duration ? c.sec : undefined} />
 }
 
-function LastValue({ ex, last }: { ex: ExerciseDef; last: LastLoad | undefined }) {
+function LastValue({ ex, last, restartKg }: { ex: ExerciseDef; last: LastLoad | undefined; restartKg: number | null }) {
   const c = useStrings(common)
+  const t = useStrings(homeStrings)
   if (!last) return null
   const cls = 'ms-auto shrink-0 text-label text-ink'
+  if (restartKg != null && last.load != null && ex.logType !== 'duration') {
+    // After a break: the lighter weight the workout will suggest, with last time's under it.
+    const bw = ex.logType === 'bodyweight_reps'
+    return (
+      <span className="ms-auto flex shrink-0 flex-col items-end text-end">
+        <Weight kg={restartKg} sign={bw} className="text-label text-ink" />
+        <span className="text-caption text-ink-2">
+          {ex.perHand && (
+            <>
+              {c.perHand}
+              <span aria-hidden>{' · '}</span>
+            </>
+          )}
+          <Interp text={t.wasWeight} values={{ w: <Weight kg={last.load} sign={bw} showUnit={false} /> }} />
+        </span>
+      </span>
+    )
+  }
   if (ex.logType === 'duration') {
     if (last.durationSec == null) return null
     return <Duration seconds={last.durationSec} format="seconds" className={cls} />

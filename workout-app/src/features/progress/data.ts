@@ -133,12 +133,18 @@ export function useTrainingIndex(enabled = true): TrainingIndex | undefined {
   }, [data, lookup])
 }
 
-/** Done sets completed in [start, end) — one week of the weekly-volume view. */
-export function useSetsBetween(start: number, end: number): WorkoutSet[] | undefined {
-  return useLiveQuery(
-    async () => (await db.sets.where('completedAt').between(start, end, true, false).toArray()).filter((x) => x.done),
-    [start, end],
-  )
+/**
+ * Workouts that STARTED in [start, end) and their done sets — one week of the weekly view.
+ * A workout belongs to the week it started in, whole (one that runs past midnight into the
+ * next week is not split or counted twice), as in History and the week strip.
+ * Includes an open workout (its sets count as they are ticked).
+ */
+export function useWeekSessions(start: number, end: number): { sessions: Session[]; sets: WorkoutSet[] } | undefined {
+  return useLiveQuery(async () => {
+    const sessions = await db.sessions.where('startedAt').between(start, end, true, false).toArray()
+    const lists = await Promise.all(sessions.map((x) => db.sets.where('sessionId').equals(x.id).toArray()))
+    return { sessions, sets: lists.flat().filter((x) => x.done && x.completedAt > 0) }
+  }, [start, end])
 }
 
 /** Done sets of the given sessions (one rendered page of the history list). */

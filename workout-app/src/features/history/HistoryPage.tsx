@@ -18,8 +18,8 @@ import { fmtDate, useLocale, useStrings } from '@/i18n'
 import { dayIndexOf, sessionEnergy, sessionSummary, useGroupOf, usePrograms, useSetsOfSessions, useTraitsFor, useTrainingIndex } from '@/features/progress/data'
 import { makeBodyweightAt } from '@/features/progress/lib/bodyweight'
 import { weekStartFor } from '@/features/progress/lib/weeks'
+import { EmptyScreen } from '@/features/progress/components/EmptyScreen'
 import { Button } from '@/ui/Button'
-import { EmptyState } from '@/ui/EmptyState'
 import { PageHeader } from '@/ui/PageHeader'
 import { Skeleton, SkeletonGroup, SkeletonRow } from '@/ui/Skeleton'
 import { MonthCalendar } from './components/MonthCalendar'
@@ -108,7 +108,7 @@ export default function HistoryPage() {
     return (
       <>
         <PageHeader title={s.title} />
-        <EmptyState fill title={s.emptyTitle} description={s.emptyBody} action={{ label: s.startWorkout, onClick: () => void startWorkout() }} />
+        <EmptyScreen title={s.emptyTitle} description={s.emptyBody} action={{ label: s.startWorkout, onClick: () => void startWorkout() }} />
       </>
     )
   }

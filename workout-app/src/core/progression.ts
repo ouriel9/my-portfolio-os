@@ -12,6 +12,14 @@
  *  3. Below the range once → hold.
  *  4. Otherwise: +1 rep on each set that is below the top (per-set targets).
  *
+ * Per-set rep targets (`repTarget`) never ask for fewer reps than the set did
+ * last time at the same load, except after a deload or a break.
+ *
+ * Mixed loads: when last session's working sets used more than one load (a
+ * top set and back-offs; pull-ups at +5, bodyweight and assisted) no load
+ * change is suggested. Each set keeps its own load (`mixed`, `weightKg` null)
+ * and its rep target follows its own reps by the same rules.
+ *
  * New loads are computed on the user's loadable grid: kg users step by the
  * exercise increment in kg, lb users by `stepFor('lb', increment)` in lb
  * (135 lb → 140 lb), so a one-tap commit never stores 137.8 lb.
@@ -21,17 +29,23 @@ import { fromDisplayClean, snapTo, stepFor, toDisplay } from './units'
 import type { Units, WorkoutSet } from './types'
 
 export type SuggestionKind = 'new' | 'weight' | 'reps' | 'deload' | 'hold'
-export type SuggestionReason = 'break' | 'increment-too-big' | 'misses' | undefined
+/**
+ * Why: 'break' (long gap), 'increment-too-big' (reps first), 'misses' (deload after two misses),
+ * 'top' (mixed loads, every set reached the top: the lifter decides which load to raise).
+ */
+export type SuggestionReason = 'break' | 'increment-too-big' | 'misses' | 'top' | undefined
 
 export interface Suggestion {
   kind: SuggestionKind
   reason?: SuggestionReason
-  /** Proposed working load (kg) — null when unknown. */
+  /** Proposed working load (kg) — null when unknown, or with `mixed` loads (each set keeps its own). */
   weightKg: number | null
   /** Headline target reps (lowest per-set target). */
   reps: number | null
-  /** Per-set rep targets, aligned with last session's working sets. */
+  /** Per-set rep targets, aligned with last session's working sets (warm-ups and drop sets excluded). */
   perSet?: number[]
+  /** Last session's working sets used more than one load: no load change, per-set targets only. */
+  mixed?: boolean
   /** Days since the exercise was last done (for "welcome back" copy). */
   gapDays?: number
 }
@@ -81,6 +95,34 @@ export interface SuggestOptions {
   units?: Units
 }
 
+/**
+ * Rep target for one working set that was done for `prevReps` last time, under suggestion `s`.
+ * At an unchanged load it is never lower than `prevReps`, except after a deload or a break.
+ */
+export function repTarget(s: Suggestion, prevReps: number, repMin: number, repMax: number): number {
+  switch (s.kind) {
+    case 'new':
+    case 'weight':
+      // A new load: the reps start over at the predicted target.
+      return s.reps ?? repMin
+    case 'deload':
+      // Mixed loads keep every load, so the deload is in the reps only.
+      return s.mixed ? Math.min(prevReps, repMin) : repMin
+    case 'hold':
+      return s.reason === 'break' || s.reason === 'top' ? prevReps : Math.max(prevReps, repMin)
+    case 'reps': {
+      const cap = s.reason === 'increment-too-big' ? repMax + 3 : repMax
+      return prevReps < cap ? prevReps + 1 : prevReps
+    }
+  }
+}
+
+/** Fills in `perSet` (from each set's own reps) and the headline `reps` (the lowest target). */
+function withTargets(s: Suggestion, reps: number[], repMin: number, repMax: number): Suggestion {
+  const perSet = reps.map((r) => repTarget(s, r, repMin, repMax))
+  return { ...s, reps: perSet.length ? Math.min(...perSet) : s.reps, perSet }
+}
+
 export function suggestNext(
   history: SessionSets[], // newest first
   repMin: number,
@@ -91,39 +133,49 @@ export function suggestNext(
   const { now = Date.now(), units = 'kg' } = typeof opts === 'number' ? { now: opts } : opts
   const last = history.find((h) => h.sets.some(isWorking))
   if (!last) return { kind: 'new', weightKg: null, reps: repMin }
-  const load = workingLoad(last.sets)
-  const working = last.sets.filter((s) => isWorking(s) && Math.abs((s.weightKg ?? 0) - (load ?? 0)) < EPS)
-  if (load == null || !working.length) return { kind: 'new', weightKg: null, reps: repMin }
-  const reps = working.sort((a, b) => a.index - b.index).map((s) => s.reps ?? 0)
+  // Working sets that carry the plan (drop sets are paired and ghosted on their own).
+  const all = last.sets.filter(isWorking).sort((a, b) => a.index - b.index)
+  const main = all.some((s) => s.kind !== 'drop') ? all.filter((s) => s.kind !== 'drop') : all
+  const loads: number[] = []
+  for (const s of main) {
+    const w = s.weightKg ?? 0
+    if (!loads.some((l) => Math.abs(l - w) < EPS)) loads.push(w)
+  }
+  const reps = main.map((s) => s.reps ?? 0)
   const inc = incrementKg || 2.5
+  const gapDays = Math.floor((now - last.completedAt) / 864e5)
+
+  if (loads.length > 1) {
+    const base = { mixed: true, weightKg: null, reps: null } as const
+    if (gapDays > 20) return withTargets({ ...base, kind: 'deload', reason: 'break', gapDays }, reps, repMin, repMax)
+    if (gapDays > 10) return withTargets({ ...base, kind: 'hold', reason: 'break', gapDays }, reps, repMin, repMax)
+    if (reps.every((r) => r >= repMax)) return withTargets({ ...base, kind: 'hold', reason: 'top' }, reps, repMin, repMax)
+    if (reps.some((r) => r < repMin)) return withTargets({ ...base, kind: 'hold' }, reps, repMin, repMax)
+    return withTargets({ ...base, kind: 'reps' }, reps, repMin, repMax)
+  }
+  const load = loads[0]
+  const target = (s: Suggestion) => withTargets(s, reps, repMin, repMax)
 
   // 0. Breaks
-  const gapDays = Math.floor((now - last.completedAt) / 864e5)
   if (gapDays > 20) {
     const pct = gapDays > 90 ? 0.3 : gapDays > 41 ? 0.2 : 0.1
     const w = load > 0 ? deloadTarget(load, inc, pct, units) : load
-    return { kind: 'deload', reason: 'break', weightKg: w, reps: repMin, perSet: reps.map(() => repMin), gapDays }
+    return target({ kind: 'deload', reason: 'break', weightKg: w, reps: repMin, gapDays })
   }
-  if (gapDays > 10) {
-    return { kind: 'hold', reason: 'break', weightKg: load, reps: Math.min(...reps), perSet: reps, gapDays }
-  }
+  if (gapDays > 10) return target({ kind: 'hold', reason: 'break', weightKg: load, reps: null, gapDays })
 
   // 1. Top of the range everywhere → add load if feasible.
   if (reps.every((r) => r >= repMax)) {
     // Bodyweight exercises (load ≤ 0 = strict/assisted): progress by reps or reduced assistance.
     const step = stepFor(units, inc)
     const next = fromDisplayClean(roundTo(toDisplay(load, units) + step, step), units)
-    if (load <= 0) {
-      return { kind: 'weight', weightKg: next, reps: repMin, perSet: reps.map(() => repMin) }
-    }
+    if (load <= 0) return target({ kind: 'weight', weightKg: next, reps: repMin })
     const e1 = Math.max(...reps.map((r) => estimate1RM(load, Math.min(r, 15)) ?? 0))
     const predicted = repsForLoad(e1, next)
     if (predicted >= repMin || Math.min(...reps) >= repMax + 3) {
-      const target = Math.max(repMin, Math.min(repMax, Math.floor(predicted)))
-      return { kind: 'weight', weightKg: next, reps: target, perSet: reps.map(() => target) }
+      return target({ kind: 'weight', weightKg: next, reps: Math.max(repMin, Math.min(repMax, Math.floor(predicted))) })
     }
-    const perSet = reps.map((r) => Math.min(repMax + 3, r + 1))
-    return { kind: 'reps', reason: 'increment-too-big', weightKg: load, reps: Math.min(...perSet), perSet }
+    return target({ kind: 'reps', reason: 'increment-too-big', weightKg: load, reps: null })
   }
 
   // 2/3. Below the range
@@ -136,13 +188,35 @@ export function suggestNext(
       Math.abs(prevLoad - load) < EPS &&
       prev.sets.filter((s) => isWorking(s) && Math.abs((s.weightKg ?? 0) - load) < EPS).some((s) => (s.reps ?? 0) < repMin)
     if (prevBelow && load > 0) {
-      return { kind: 'deload', reason: 'misses', weightKg: deloadTarget(load, inc, 0.1, units), reps: repMin, perSet: reps.map(() => repMin) }
+      return target({ kind: 'deload', reason: 'misses', weightKg: deloadTarget(load, inc, 0.1, units), reps: repMin })
     }
-    const perSet = reps.map((r) => Math.max(r, repMin))
-    return { kind: 'hold', weightKg: load, reps: Math.min(...perSet), perSet }
+    return target({ kind: 'hold', weightKg: load, reps: null })
   }
 
   // 4. Rep progression per set
-  const perSet = reps.map((r) => Math.min(repMax, r + (r < repMax ? 1 : 0)))
-  return { kind: 'reps', weightKg: load, reps: Math.min(...perSet), perSet }
+  return target({ kind: 'reps', weightKg: load, reps: null })
+}
+
+const INCREMENT_CANDIDATES = [5, 2.5, 2, 1.25, 1, 0.5]
+
+/**
+ * The weight step for an exercise without a step of the lifter's own: its default, unless the
+ * loads of the latest session are not on that grid (12.5 kg dumbbells with a default of 2). Then
+ * the step closest to the default that holds them (2.5), so ± and suggestions land on weights
+ * that exist (12.5 → 15, not 14.5).
+ */
+export function inferIncrementKg(defaultKg: number, loadsKg: readonly number[], units: Units = 'kg'): number {
+  const loads = loadsKg.map((l) => Math.abs(l)).filter((l) => l > 0)
+  const fits = (inc: number) => {
+    const step = stepFor(units, inc)
+    return loads.every((l) => {
+      const q = toDisplay(l, units) / step
+      return Math.abs(q - Math.round(q)) < 0.02
+    })
+  }
+  if (!loads.length || !(defaultKg > 0) || fits(defaultKg)) return defaultKg
+  const near = [...INCREMENT_CANDIDATES].sort(
+    (a, b) => Math.abs(Math.log(a / defaultKg)) - Math.abs(Math.log(b / defaultKg)) || a - b,
+  )
+  return near.find(fits) ?? defaultKg
 }

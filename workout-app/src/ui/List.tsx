@@ -14,6 +14,10 @@
  *
  * A row is a <button> (onClick), a wouter <Link> (href), a <label> (switch) or static.
  * Rows are 56 px (two-line or default) or 44 px (size="md"); the whole row is the target.
+ *
+ * Geometry is the same everywhere: the group spans its container edge to edge, rows pad 16 px,
+ * so labels line up with the page title / sheet title. Inside a <Sheet> a ListGroup placed directly
+ * in the sheet bleeds through the sheet's gutter by itself (no -mx-4 needed).
  */
 import { createContext, useContext, useId, type ReactNode } from 'react'
 import { Link } from 'wouter'
@@ -39,7 +43,7 @@ export interface ListGroupProps {
 export function ListGroup({ title, footer, action, insetDividers = true, className, children }: ListGroupProps) {
   const id = useId()
   return (
-    <section aria-labelledby={title ? id : undefined} className={cn('flex flex-col', className)}>
+    <section data-list-group="" aria-labelledby={title ? id : undefined} className={cn('flex flex-col', className)}>
       {(title || action) && (
         <div className="flex min-h-11 items-end justify-between gap-3 px-4 pb-1">
           {title && (

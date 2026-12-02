@@ -1,6 +1,16 @@
 import { defineStrings } from './index'
 
-/** Strings shared across features (units, generic actions, muscle names…). */
+/**
+ * Strings shared across features (units, generic actions, muscle names…).
+ *
+ * Glossary (W5: one word per concept, on every screen). When a feature needs one of these
+ * concepts, use the word from here instead of its own copy:
+ *  - set kinds: `setKinds` everywhere there is room (rows, sheets, badges' accessible names);
+ *    `setKindsCompact` only where four of them share one row (segmented controls). The compact
+ *    form is the same word with "set" dropped, never a different word ("Warm-up", not "Warm");
+ *  - `technique`: the exercise's how-to (menu row, tab, sheet title). Not "Form";
+ *  - `bodyweight`: one word in English, "משקל גוף" in Hebrew.
+ */
 export const common = defineStrings({
   en: {
     kg: 'kg',
@@ -39,7 +49,9 @@ export const common = defineStrings({
       'ez-bar': 'EZ bar', smith: 'Smith machine', other: 'Other',
     },
     setKinds: { warmup: 'Warm-up', normal: 'Working', drop: 'Drop set', failure: 'To failure' },
+    setKindsCompact: { warmup: 'Warm-up', normal: 'Working', drop: 'Drop', failure: 'Failure' },
     setKindShort: { warmup: 'W', normal: '', drop: 'D', failure: 'F' },
+    technique: 'Technique',
   },
   he: {
     kg: 'ק״ג',
@@ -78,6 +90,8 @@ export const common = defineStrings({
       'ez-bar': 'מוט EZ', smith: 'סמית׳', other: 'אחר',
     },
     setKinds: { warmup: 'חימום', normal: 'סט עבודה', drop: 'דרופ סט', failure: 'עד כשל' },
+    setKindsCompact: { warmup: 'חימום', normal: 'עבודה', drop: 'דרופ', failure: 'כשל' },
     setKindShort: { warmup: 'ח', normal: '', drop: 'ד', failure: 'כ' },
+    technique: 'טכניקה',
   },
 })

@@ -5,6 +5,10 @@
  * before that, so dismissing the sheet always means cancel. A new set shows the previous
  * set's numbers as ghosts, and saving with an empty field logs the ghost (one tap logs
  * "same as shown"). Weights are entered in the user's unit and stored in kg.
+ * A ghost may arrive after the sheet opens (a forgotten exercise's last session is read
+ * then): until the user picks Added/Assisted or types a weight, the mode follows it, so an
+ * assisted ghost (−20) is saved as assistance. A weight × reps set is never saved without
+ * a weight (as in live logging); only bodyweight exercises fall back to bodyweight alone.
  */
 import { useState } from 'react'
 import type { LoadTraits } from '@/core/stats'
@@ -70,6 +74,11 @@ export function SetEditorSheet({ target, exerciseName, logType, traits, incremen
   const [error, setError] = useState<{ field: Field; text: string } | null>(null)
   const [loaded, setLoaded] = useState<string | null>(null)
   const [editKey, setEditKey] = useState(0)
+  // The user's own choices, which a late ghost must not override.
+  const [signTouched, setSignTouched] = useState(false)
+  const [pristine, setPristine] = useState(true)
+  const ghostKg = ghost?.weightKg ?? null
+  const [seenGhostKg, setSeenGhostKg] = useState<number | null>(null)
 
   // Load the values each time the sheet opens on a (new) target.
   const key = open && target ? (target.mode === 'edit' ? target.set.id : target.key) : null
@@ -86,10 +95,22 @@ export function SetEditorSheet({ target, exerciseName, logType, traits, incremen
       setField(timed ? 'time' : bw && !kg ? 'reps' : 'weight')
       setError(null)
       setEditKey((k) => k + 1)
+      setSignTouched(false)
+      setPristine(true)
+      setSeenGhostKg(ghostKg)
+    }
+  } else if (key != null && isNew && ghostKg !== seenGhostKg) {
+    // The ghost arrived (or changed) after the sheet opened on this draft.
+    setSeenGhostKg(ghostKg)
+    if (!signTouched && weight === '') setSign(ghostKg != null && ghostKg < 0 ? -1 : 1)
+    if (pristine && !timed) {
+      setField(bw && !ghostKg ? 'reps' : 'weight')
+      setEditKey((k) => k + 1)
     }
   }
 
   const focus = (f: Field) => {
+    setPristine(false)
     setField(f)
     setEditKey((k) => k + 1)
   }
@@ -117,8 +138,10 @@ export function SetEditorSheet({ target, exerciseName, logType, traits, incremen
     // Magnitude in kg: typed (display unit → kg), else a new set's ghost (already kg).
     const abs =
       w != null ? Math.round(fromDisplay(w, units) * 1000) / 1000 : isNew && ghost?.weightKg != null ? Math.abs(ghost.weightKg) : bw ? 0 : null
+    // Live logging refuses a weight × reps set with no weight; so does this editor.
+    if (abs == null) return fail('weight', s.invalidWeight)
     onSave({
-      weightKg: abs == null ? null : abs === 0 ? 0 : abs * (bw ? sign : 1),
+      weightKg: abs === 0 ? 0 : abs * (bw ? sign : 1),
       reps: r,
       kind,
       durationSec: target?.mode === 'edit' ? (target.set.durationSec ?? null) : null,
@@ -154,7 +177,10 @@ export function SetEditorSheet({ target, exerciseName, logType, traits, incremen
           className="mt-2"
           label={s.loadDirection}
           value={sign === 1 ? 'added' : 'assisted'}
-          onValueChange={(v) => setSign(v === 'added' ? 1 : -1)}
+          onValueChange={(v) => {
+            setSignTouched(true)
+            setSign(v === 'added' ? 1 : -1)
+          }}
           options={[
             { value: 'added', label: s.added },
             { value: 'assisted', label: s.assisted },
@@ -212,6 +238,7 @@ export function SetEditorSheet({ target, exerciseName, logType, traits, incremen
         value={value}
         onValueChange={(v) => {
           setError(null)
+          setPristine(false)
           if (field === 'weight') setWeight(v)
           else if (field === 'reps') setReps(v)
           else setSecs(v)

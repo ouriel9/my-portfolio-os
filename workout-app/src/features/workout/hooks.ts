@@ -66,3 +66,20 @@ export function useSheetState<T>() {
 
 export const prefersReducedMotion = () =>
   typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/**
+ * Swallow clicks for a moment after a navigating tap, so the second tap of a double tap does not
+ * land on whatever the next screen has in the same spot (Summary "Done" sits where the tab bar
+ * appears).
+ */
+export function guardTapThrough(ms = 400) {
+  if (typeof window === 'undefined') return
+  const until = performance.now() + ms
+  const swallow = (e: Event) => {
+    if (performance.now() > until) return
+    e.preventDefault()
+    e.stopPropagation()
+  }
+  window.addEventListener('click', swallow, true)
+  setTimeout(() => window.removeEventListener('click', swallow, true), ms)
+}

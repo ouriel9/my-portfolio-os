@@ -31,7 +31,7 @@ import { useSettings } from '@/app/settings'
 import { countExerciseSets, deriveCategory, newCustomId } from '../data'
 import { EQUIPMENT_ORDER } from '../model'
 import { exStrings } from '../strings'
-import { Chip, ChipGroup } from './Chip'
+import { Chip, CHIP_UNIT, ChipGroup } from './Chip'
 import { ExercisePickerSheet } from './ExercisePickerSheet'
 import { TextField } from './TextField'
 import { ForwardIcon } from '@/ui/icons'
@@ -403,7 +403,7 @@ export function CustomExerciseSheet({
                   const kg = units === 'kg' ? v : lbToKg(v)
                   return (
                     <Chip key={v} role="radio" selected={Math.abs(incrementDisplay - v) < 0.01} onToggle={() => set('incrementKg', kg)}>
-                      <Num value={v} unit={unitLabel} />
+                      <Num value={v} unit={unitLabel} unitClassName={CHIP_UNIT} />
                     </Chip>
                   )
                 })}

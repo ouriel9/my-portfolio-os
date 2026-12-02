@@ -126,9 +126,9 @@ function relativeChange(points: SeriesPoint[], f: (p: SeriesPoint) => number): n
 }
 
 /**
- * The set behind each session's chart e1RM (core/stats.exerciseSeries' rule: the best
- * estimate from sets of ≤ 10 reps, else from 11–12 reps), so a readout can say
- * "≈ 93 from 70 × 10" with the set that really produced the number.
+ * The set behind each session's chart e1RM (core/stats.exerciseSeries' rule: the highest
+ * estimate from sets of ≤ 12 reps; on a tie the ≤ 10-rep set, which is the confident one),
+ * so a readout can say "≈ 93 from 70 × 10" with the set that really produced the number.
  */
 export function e1rmSources(sets: WorkoutSet[], traits: LoadTraits, bodyweightAt?: (t: number) => number | null): Map<string, WorkoutSet> {
   const best = new Map<string, { set: WorkoutSet; e: number; confident: boolean }>()
@@ -141,7 +141,7 @@ export function e1rmSources(sets: WorkoutSet[], traits: LoadTraits, bodyweightAt
     if (e == null) continue
     const confident = reps <= E1RM_HEADLINE_MAX_REPS
     const cur = best.get(s.sessionId)
-    if (!cur || (confident && !cur.confident) || (confident === cur.confident && e > cur.e)) best.set(s.sessionId, { set: s, e, confident })
+    if (!cur || e > cur.e + 1e-9 || (Math.abs(e - cur.e) <= 1e-9 && confident && !cur.confident)) best.set(s.sessionId, { set: s, e, confident })
   }
   return new Map([...best].map(([k, v]) => [k, v.set]))
 }

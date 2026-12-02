@@ -63,6 +63,9 @@ export const SetRow = memo(function SetRow({ set, ghost, previous, number, logTy
   const duration = logType === 'duration'
   const running = stopwatch?.setId === set.id ? stopwatch.startedAt : null
   const isPR = !!prKinds?.length && set.done
+  // The mark sits under the cell that set the record: reps for a rep record, the load otherwise.
+  const repPR = isPR && prKinds!.every((k) => k === 'reps')
+  const loadPR = isPR && !repPR
   const done = set.done
   const ref = set.kind === 'warmup' ? t.warmupLabel(number) : t.setLabel(number)
 
@@ -91,10 +94,10 @@ export const SetRow = memo(function SetRow({ set, ghost, previous, number, logTy
         : `${weightText} ${unit}${perHand ? ` ${t.perHand}` : ''}${bw && weight < 0 ? ` ${t.assist}` : ''}`,
     weightGhost,
   )
-  const prevSpoken = previous ? prevSpokenText(previous, logType, fmtW, unit, t, c.sec) : null
+  const prevSpoken = previous ? prevSpokenText(previous, logType, fmtW, perHand ? `${unit} ${t.perHand}` : unit, t, c.sec) : null
   const prWord = isPR ? <span className="font-bold text-pr">{ui.pr}</span> : null
 
-  const prevValue = previous ? <PrevValue p={previous} logType={logType} fmtW={fmtW} bwShort={t.bwShort} /> : null
+  const prevValue = previous ? <PrevValue p={previous} logType={logType} fmtW={fmtW} repUnit={t.repUnit} /> : null
 
   return (
     <div data-set-id={set.id} className="relative overflow-hidden">
@@ -145,6 +148,7 @@ export const SetRow = memo(function SetRow({ set, ghost, previous, number, logTy
         {/* KG / +KG / SEC */}
         {duration ? (
           <Cell
+            field="duration"
             label={`${t.timeOf(ref)}: ${running != null ? t.stopwatchRunning : spoken(secs == null ? null : `${secs} ${c.sec}`, secsGhost)}${prSpoken}`}
             active={activeField === 'duration' || running != null}
             done={done}
@@ -164,7 +168,8 @@ export const SetRow = memo(function SetRow({ set, ghost, previous, number, logTy
           </Cell>
         ) : (
           <Cell
-            label={`${t.weightOf(ref)}: ${weightSpoken}${prSpoken}`}
+            field="weight"
+            label={`${t.weightOf(ref)}: ${weightSpoken}${loadPR ? prSpoken : ''}`}
             active={activeField === 'weight'}
             done={done}
             ghost={weightGhost}
@@ -173,14 +178,17 @@ export const SetRow = memo(function SetRow({ set, ghost, previous, number, logTy
               bw && weight != null && weight < 0 ? (
                 <>
                   {t.assist}
-                  {prWord && <> {prWord}</>}
+                  {loadPR && <> {prWord}</>}
                 </>
-              ) : (
+              ) : loadPR ? (
                 prWord
-              )
+              ) : null
             }
           >
-            {isPR ? (
+            {bwOnly ? (
+              // A word, not a number: "גוף" / "BW" (never "מ״ג", which reads as milligram).
+              <span>{t.bwShort}</span>
+            ) : loadPR ? (
               <PRMark hideLabel animate={freshPrId === set.id}>
                 <Num value={weightText} />
               </PRMark>
@@ -207,13 +215,21 @@ export const SetRow = memo(function SetRow({ set, ghost, previous, number, logTy
           </button>
         ) : (
           <Cell
-            label={`${t.repsOf(ref)}: ${spoken(reps == null ? null : String(reps), repsGhost)}`}
+            field="reps"
+            label={`${t.repsOf(ref)}: ${spoken(reps == null ? null : String(reps), repsGhost)}${repPR ? prSpoken : ''}`}
             active={activeField === 'reps'}
             done={done}
             ghost={repsGhost}
             onClick={() => actions.openPad(set.id, 'reps')}
+            sub={repPR ? prWord : null}
           >
-            <Num value={reps} />
+            {repPR ? (
+              <PRMark hideLabel animate={freshPrId === set.id}>
+                <Num value={reps} />
+              </PRMark>
+            ) : (
+              <Num value={reps} />
+            )}
           </Cell>
         )}
 
@@ -259,31 +275,25 @@ export const SetRow = memo(function SetRow({ set, ghost, previous, number, logTy
  * Last time's values. Weight and reps sit on either side of a centred "×", so the "×"
  * lines up from row to row, and the weight sits on the same side as the KG column in
  * both directions (the grid follows the reading direction; each number is an LTR island).
- * Bodyweight sets with no added load read "BW × 12" / "מ״ג × 12".
+ * Bodyweight sets with no added load read just the reps ("12 reps" / "12 חזרות"), weighted
+ * ones "+5 × 8", assisted ones "−15 × 8".
  */
 function PrevValue({
   p,
   logType,
   fmtW,
-  bwShort,
+  repUnit,
 }: {
   p: WorkoutSet
   logType: LogType
   fmtW: (kg: number) => string
-  bwShort: string
+  repUnit: (n: number) => string
 }) {
   if (logType === 'duration') return <Num value={formatClock(p.durationSec ?? 0)} />
   const w = p.weightKg ?? 0
+  if (logType === 'bodyweight_reps' && w === 0) return <Num value={p.reps ?? 0} unit={repUnit(p.reps ?? 0)} />
   const load: ReactNode =
-    logType === 'bodyweight_reps' ? (
-      w === 0 ? (
-        bwShort
-      ) : (
-        <Num value={`${w < 0 ? '−' : '+'}${fmtW(w)}`} />
-      )
-    ) : (
-      <Num value={fmtW(w)} />
-    )
+    logType === 'bodyweight_reps' ? <Num value={`${w < 0 ? '−' : '+'}${fmtW(w)}`} /> : <Num value={fmtW(w)} />
   return (
     <span className="grid w-full grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-baseline gap-x-1">
       <span className="text-end">{load}</span>
@@ -313,8 +323,14 @@ function prevSpokenText(
   return `${fmtW(w)} ${unit} × ${reps}`
 }
 
+/**
+ * A value cell. The cell being edited (`active`) has the focus-coloured border and a light fill
+ * of the same colour, so it never looks like the keyboard focus ring (a 2 px ring outside the
+ * cell, with a gap) when typing with a hardware keyboard.
+ */
 function Cell({
   children,
+  field,
   label,
   active,
   done,
@@ -323,6 +339,7 @@ function Cell({
   onClick,
 }: {
   children: ReactNode
+  field: PadField
   label: string
   active: boolean
   done: boolean
@@ -334,12 +351,12 @@ function Cell({
     <button
       type="button"
       aria-label={label}
+      data-field={field}
       data-active={active || undefined}
       onClick={onClick}
       className={cn(
         'press flex h-14 min-w-0 flex-col items-center justify-center rounded-md border-2',
-        active ? 'border-focus' : 'border-transparent',
-        done ? 'bg-transparent' : 'bg-surface',
+        active ? 'border-focus bg-focus/15' : cn('border-transparent', done ? 'bg-transparent' : 'bg-surface'),
       )}
     >
       <span

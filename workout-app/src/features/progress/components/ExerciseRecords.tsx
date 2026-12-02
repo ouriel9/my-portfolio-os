@@ -29,6 +29,7 @@ import { useProgressFormat } from '../format'
 import { makeBodyweightAt } from '../lib/bodyweight'
 import { progressStrings } from '../strings'
 import { ExerciseEmpty } from './ExerciseEmpty'
+import { MetaLine } from './MetaLine'
 import { SetValue } from './SetValue'
 
 export function ExerciseRecords({ exerciseId }: { exerciseId: string }) {
@@ -69,7 +70,10 @@ export function ExerciseRecords({ exerciseId }: { exerciseId: string }) {
   if (!data.count) return <ExerciseEmpty exerciseId={exerciseId} title={s.exEmptyTitle} description={s.noRecords} />
 
   const { book, byId, mostReps, longest } = data
-  const date = (t: number) => fmtDate(t, locale, { day: 'numeric', month: 'short', year: 'numeric' })
+  // One date format on the screen (as in History): the year only when it is not this one.
+  const thisYear = new Date().getFullYear()
+  const date = (t: number) =>
+    fmtDate(t, locale, { day: 'numeric', month: 'short', ...(new Date(t).getFullYear() !== thisYear ? { year: 'numeric' } : {}) })
   const setOf = (pr: PR | null) => (pr?.setId ? byId.get(pr.setId) : undefined)
 
   const rows: Array<{ key: string; label: string; pr: PR | null; value: ReactNode }> = []
@@ -165,7 +169,8 @@ export function ExerciseRecords({ exerciseId }: { exerciseId: string }) {
 
   return (
     <div className="@container flex flex-col">
-      <ListGroup title={s.recordsTitle}>
+      {/* No heading: the selected "Records" tab already names this list. */}
+      <ListGroup>
         {rows.map((row) => (
           <ListRow
             key={row.key}
@@ -209,9 +214,10 @@ export function ExerciseRecords({ exerciseId }: { exerciseId: string }) {
                 </span>
                 <span role="cell" className="flex min-w-0 flex-col">
                   <Weight kg={actual.pr.value} className="text-body text-ink" />
-                  <span className="text-caption text-ink-2">
-                    {s.repMaxFrom(actual.reps)} · {fmtDate(actual.pr.at, locale, { day: 'numeric', month: 'short', year: '2-digit' })}
-                  </span>
+                  <MetaLine className="text-caption text-ink-2">
+                    <span>{s.repMaxFrom(actual.reps)}</span>
+                    <span>{date(actual.pr.at)}</span>
+                  </MetaLine>
                 </span>
                 <ForwardIcon aria-hidden size={16} className="text-ink-3" />
               </Link>

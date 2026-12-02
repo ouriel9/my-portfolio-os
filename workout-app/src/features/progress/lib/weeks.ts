@@ -3,8 +3,8 @@
  * Weeks start on Sunday in Hebrew (Israeli calendar); English follows the setting.
  */
 import { addDays, startOfWeek } from '@/core/dates'
-import { volumeBand, type VolumeBand } from '@/core/stats'
-import { MUSCLES, type Locale, type MuscleId } from '@/core/types'
+import { isHardSet, volumeBand, type VolumeBand } from '@/core/stats'
+import { MUSCLES, type Locale, type MuscleId, type Session, type WorkoutSet } from '@/core/types'
 
 export const weekStartFor = (locale: Locale, setting: 0 | 1): 0 | 1 => (locale === 'he' ? 0 : setting)
 
@@ -53,4 +53,27 @@ export function groupByBand(rows: MuscleRow[]): Array<{ group: BandGroup; rows: 
   return order
     .map((group) => ({ group, rows: rows.filter((r) => bandGroup(r.band) === group) }))
     .filter((g) => g.rows.length > 0)
+}
+
+export interface WeekWorkouts {
+  /** Workouts started in the week that have at least one done set, with those sets. */
+  workouts: Array<{ session: Session; sets: WorkoutSet[] }>
+  /** Every done set of those workouts (including any logged after midnight at the week's end). */
+  sets: WorkoutSet[]
+  hardSets: number
+}
+
+/** One week's workouts, each counted once, in the week it STARTED in ([start, end)). */
+export function weekWorkouts(sessions: Session[], sets: WorkoutSet[], start: number, end: number): WeekWorkouts {
+  const inWeek = new Map(sessions.filter((x) => x.startedAt >= start && x.startedAt < end).map((x) => [x.id, x]))
+  const bySession = new Map<string, WorkoutSet[]>()
+  for (const x of sets) {
+    if (!x.done || !inWeek.has(x.sessionId)) continue
+    const arr = bySession.get(x.sessionId)
+    if (arr) arr.push(x)
+    else bySession.set(x.sessionId, [x])
+  }
+  const workouts = [...bySession].map(([id, own]) => ({ session: inWeek.get(id)!, sets: own }))
+  const all = workouts.flatMap((w) => w.sets)
+  return { workouts, sets: all, hardSets: all.filter(isHardSet).length }
 }

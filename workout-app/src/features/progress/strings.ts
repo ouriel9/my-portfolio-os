@@ -1,12 +1,14 @@
 import { defineStrings } from '@/i18n'
+import { plural } from './lib/plural'
 
 /** Progress tab + the exercise page's Progress / History / Records panels. */
 export const progressStrings = defineStrings({
   en: {
     title: 'Progress',
 
-    emptyTitle: 'Your charts and records start with your first workout.',
-    startFirst: 'Start first workout',
+    emptyTitle: 'Nothing to chart yet',
+    emptyBody: 'Charts and records start with your first workout.',
+    startWorkout: 'Start a workout',
 
     /* weekly sets per muscle */
     weeklyTitle: 'Sets per muscle',
@@ -59,7 +61,10 @@ export const progressStrings = defineStrings({
     bwDeleted: 'Entry deleted',
     bwSaved: 'Bodyweight saved',
     bwEmpty: 'Log your weight to see its trend. Pull-up volume and e1RM use it too.',
-    deleteEntry: (date: string) => `Delete entry of ${date}`,
+    deleteEntry: 'Delete entry',
+    editEntry: (date: string) => `Bodyweight · ${date}`,
+    bwOnePoint: 'Log one more weigh-in to draw a line.',
+    bwTwoPoints: 'Two weigh-ins so far. The trend firms up with a few more.',
     showAll: (n: number) => `Show all ${n}`,
     bwChart: 'Bodyweight over time',
     bwInvalid: 'Enter a weight between 20 and 400.',
@@ -86,9 +91,10 @@ export const progressStrings = defineStrings({
     since: (date: string) => `since ${date}`,
     from: 'from',
     sets: (n: number) => (n === 1 ? '1 set' : `${n} sets`),
+    repUnit: (n: number) => plural('en', n, 'rep', 'reps'),
     vsPrev: 'vs previous',
     firstSession: 'First session',
-    formula: 'e1RM = average of Epley and Brzycki on the best set of up to 10 reps (11–12 reps drawn hollow).',
+    formula: 'e1RM = average of Epley and Brzycki on the best set of up to 10 reps. When a set of 11–12 reps estimates higher, it counts too, drawn hollow (less certain).',
     e1rmCoverage: (shown: number, total: number) =>
       `e1RM shown for ${shown} of ${total} sessions: sets over 12 reps can't be estimated. Weight or Reps shows them all.`,
     perHandNote: 'Dumbbell weights are per hand. Volume counts both hands.',
@@ -104,7 +110,6 @@ export const progressStrings = defineStrings({
     chartLabel: (metric: string, exercise: string) => `${metric}, ${exercise}`,
 
     /* records */
-    recordsTitle: 'Records',
     bestE1rm: 'Best estimated 1RM',
     heaviest: 'Heaviest weight',
     bestVolume: 'Best session volume',
@@ -134,8 +139,9 @@ export const progressStrings = defineStrings({
   he: {
     title: 'התקדמות',
 
-    emptyTitle: 'הגרפים והשיאים יופיעו כאן אחרי האימון הראשון.',
-    startFirst: 'התחלת אימון ראשון',
+    emptyTitle: 'עוד אין מה להציג',
+    emptyBody: 'הגרפים והשיאים יתחילו מהאימון הראשון.',
+    startWorkout: 'התחלת אימון',
 
     weeklyTitle: 'סטים לשריר',
     thisWeek: 'השבוע',
@@ -184,7 +190,10 @@ export const progressStrings = defineStrings({
     bwDeleted: 'הרישום נמחק',
     bwSaved: 'משקל הגוף נשמר',
     bwEmpty: 'רישום משקל הגוף מראה את המגמה, ומשמש גם לחישוב נפח ו־1RM במתח.',
-    deleteEntry: (date: string) => `מחיקת הרישום מ־${date}`,
+    deleteEntry: 'מחיקת הרישום',
+    editEntry: (date: string) => `משקל גוף · ${date}`,
+    bwOnePoint: 'עוד שקילה אחת ויופיע כאן קו.',
+    bwTwoPoints: 'שתי שקילות עד עכשיו. המגמה תתבהר אחרי עוד כמה.',
     showAll: (n: number) => `הצגת כל ה־${n}`,
     bwChart: 'משקל גוף לאורך זמן',
     bwInvalid: 'יש להזין משקל בין 20 ל־400.',
@@ -210,9 +219,10 @@ export const progressStrings = defineStrings({
     since: (date: string) => `מאז ${date}`,
     from: 'מתוך',
     sets: (n: number) => (n === 1 ? 'סט אחד' : `${n} סטים`),
+    repUnit: (n: number) => plural('he', n, 'חזרה', 'חזרות'),
     vsPrev: 'לעומת הקודם',
     firstSession: 'אימון ראשון',
-    formula: '1RM משוער = ממוצע של אפלי וברזיצקי על הסט הטוב עד 10 חזרות (\u206611–12\u2069 חזרות מסומנות בעיגול ריק).',
+    formula: '1RM משוער = ממוצע של אפלי וברזיצקי על הסט הטוב עד 10 חזרות. כשסט של \u206611–12\u2069 חזרות נותן הערכה גבוהה יותר, הוא נספר ומסומן בעיגול ריק (פחות ודאי).',
     e1rmCoverage: (shown: number, total: number) =>
       `ה־1RM מוצג ל־${shown} מתוך ${total} אימונים: אי אפשר להעריך אותו מסטים של יותר מ־12 חזרות. משקל או חזרות מציגים את כולם.`,
     perHandNote: 'משקל המשקולות הוא לכל יד. הנפח סופר את שתי הידיים.',
@@ -227,7 +237,6 @@ export const progressStrings = defineStrings({
     lastLogged: (date: string) => `רישום אחרון ב־${date}.`,
     chartLabel: (metric: string, exercise: string) => `${metric}, ${exercise}`,
 
-    recordsTitle: 'שיאים',
     bestE1rm: '1RM משוער הגבוה ביותר',
     heaviest: 'המשקל הכבד ביותר',
     bestVolume: 'נפח האימון הגבוה ביותר',

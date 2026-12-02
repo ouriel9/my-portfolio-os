@@ -321,6 +321,37 @@
   font-variation-settings: 'wdth' 75;
 }
 
+/* True minus (rendered by <Num>/formatNum as <span class="num-minus"><span>−</span></span>).
+   Noto Sans Hebrew draws U+2212 as its hyphen: 0.32 em wide and below the math axis, while "+"
+   is 0.57 em. The box takes the width of an invisible "+", and the bar is stretched to the plus
+   bar's length and raised to its height, per width axis (measured: 1.82 normal, 1.66 condensed,
+   1.56 compressed; +0.085 em). The text stays a real "−" for copy and screen readers. */
+@layer components {
+  .num-minus {
+    --minus-stretch: 1.82;
+    position: relative;
+    display: inline-block;
+  }
+  .num-minus::before {
+    content: '+';
+    content: '+' / '';
+    visibility: hidden;
+  }
+  .num-minus > span {
+    position: absolute;
+    inset: 0;
+    text-align: center;
+    transform: translateY(-0.085em) scaleX(var(--minus-stretch));
+  }
+  .num-condensed .num-minus,
+  .font-condensed .num-minus {
+    --minus-stretch: 1.66;
+  }
+  .num-compressed .num-minus {
+    --minus-stretch: 1.56;
+  }
+}
+
 /* Press feedback (M5): CSS scale 0.96, interruptible, fast spring. */
 @utility press {
   transition-property: transform, opacity, background-color, color, border-color;

@@ -13,7 +13,7 @@ import { ANKLE_HEIGHT, LEG_PROFILE, SHANK, THIGH, sampleLimb } from '../rig/prop
 import { type SolvedPose, solvePose } from '../rig/pose'
 import { landmark } from '../rig/landmarks'
 import type { Anchor, Bounds } from './types'
-import { Assembly, type Materials, PartBuilder, type Placement, UNIT_GEOMETRIES, geo, stretchBetween } from './kit'
+import { Assembly, type Materials, PartBuilder, type Placement, UNIT_GEOMETRIES, createMaterials, geo, stretchBetween } from './kit'
 
 const X: V3 = [1, 0, 0]
 const Y: V3 = [0, 1, 0]
@@ -61,9 +61,12 @@ function backPlane(f: SolvedPose): BackPlane {
 
 /**
  * Weight-stack tower: guide rods, shrouds, static + moving plates. Returns setLift(metres).
- * The whole tower is one occluder group: it fades when it hides the figure.
+ * The whole tower is one occluder group: it fades when it hides the figure. It is built
+ * with its OWN materials: the fade changes material opacity, so sharing the machine's
+ * 'frame' / 'steel' instances would ghost the seat frame and the moving arms too.
  */
-function stackTower(owner: THREE.Object3D, mats: Materials, base: V3, height = 1.55) {
+function stackTower(owner: THREE.Object3D, base: V3, height = 1.55) {
+  const mats = createMaterials()
   const parent = new THREE.Group()
   parent.name = 'stack-tower'
   parent.userData.occluder = true
@@ -225,7 +228,7 @@ export class LegExtension extends Assembly<LeverState> {
       b.add('frame', geo.tube(addScaled(h, HANDLE_AXIS, -0.07), [sx * 0.2, this.seatHeight - 0.1, h[2] - 0.12], 0.035, 0.035, X))
     }
     root.add(b.build(mats, 'leg-ext'))
-    const setLift = stackTower(root, mats, [-0.62, 0, -0.35], 1.5)
+    const setLift = stackTower(root, [-0.62, 0, -0.35], 1.5)
 
     // lever (rotates about X through the pivot)
     const lever = new THREE.Group()
@@ -349,7 +352,7 @@ export class SeatedLegCurl extends Assembly<LeverState> {
       b.add('frame', geo.tube(addScaled(h, HANDLE_AXIS, -0.07), [sx * 0.2, this.seatHeight - 0.1, h[2] - 0.12], 0.035, 0.035, X))
     }
     root.add(b.build(mats, 'seated-curl'))
-    const setLift = stackTower(root, mats, [-0.62, 0, -0.4], 1.5)
+    const setLift = stackTower(root, [-0.62, 0, -0.4], 1.5)
     const lever = new THREE.Group()
     lever.position.set(...P)
     const lb = new PartBuilder()
@@ -471,7 +474,7 @@ export class LyingLegCurl extends Assembly<LeverState> {
     b.add('frame', geo.beam([-0.3, 0.06, 0.0], [-0.3, P[1] + 0.05, 0.0], 0.085, X))
     b.add('steel', geo.disc([-0.27, P[1], P[2]], X, 0.055, 0.04, 28))
     root.add(b.build(mats, 'lying-curl'))
-    const setLift = stackTower(root, mats, [-0.62, 0, -0.25], 1.45)
+    const setLift = stackTower(root, [-0.62, 0, -0.25], 1.45)
     const lever = new THREE.Group()
     lever.position.set(...P)
     const lb = new PartBuilder()
@@ -728,7 +731,7 @@ export class PecDeck extends Assembly<PecDeckState> {
       b.add('steel', geo.disc([sx * l[0], topY - 0.06, l[2]], Y, 0.05, 0.05, 24))
     }
     root.add(b.build(mats, 'pec-deck'))
-    const setLift = stackTower(root, mats, [0, 0, colZ - 0.3], 1.85)
+    const setLift = stackTower(root, [0, 0, colZ - 0.3], 1.85)
     // arms: vertical post at the pivot → horizontal arm → handle post
     const arms = (['l', 'r'] as const).map((side) => {
       const g = new THREE.Group()
@@ -853,7 +856,7 @@ export class HipMachine extends Assembly<HipMachineState> {
       b.add('frame', geo.tube(addScaled(h, HANDLE_AXIS, -0.07), [sx * 0.2, this.seatHeight - 0.1, -0.12], 0.035, 0.035, X))
     }
     root.add(b.build(mats, 'hip-machine'))
-    const setLift = stackTower(root, mats, [0, 0, -0.95], 1.4)
+    const setLift = stackTower(root, [0, 0, -0.95], 1.4)
     const arms = (['l', 'r'] as const).map((side) => {
       const sx = side === 'l' ? 1 : -1
       const h = this.hipJoint(side)
@@ -956,7 +959,7 @@ export class AbCrunch extends Assembly<AbCrunchState> {
     b.add('frame', geo.beam([-0.33, 0.06, -0.05], pv, 0.08, X))
     b.add('steel', geo.disc(pv, X, 0.05, 0.05, 24))
     root.add(b.build(mats, 'ab-crunch'))
-    const setLift = stackTower(root, mats, [-0.6, 0, -0.35], 1.5)
+    const setLift = stackTower(root, [-0.6, 0, -0.35], 1.5)
     // handle arms: stretched tubes from the pivot to each handle
     const hb = new PartBuilder()
     hb.add('rubber', geo.rod([0, -0.07, 0], [0, 0.07, 0], 0.018))

@@ -20,8 +20,10 @@ export interface RestMeta {
   sessionExerciseId?: string
   /** The set the "next" line describes; the workout screen re-derives `next` when that set is edited. */
   nextSetId?: string
-  /** Session exercise of the set that started this rest (decides whether `next` names the exercise). */
+  /** Session exercise of the set that started this rest (the dock names the exercise when the rest moves on to another). */
   fromSessionExerciseId?: string
+  /** The set whose tick started this rest (unticking it takes the rest back). */
+  fromSetId?: string
 }
 
 export interface TimerState {
@@ -114,6 +116,19 @@ export const useTimer = create<TimerState>()(
     },
   ),
 )
+
+/**
+ * Keep two open tabs (or the installed PWA and a browser tab) on the same rest: another tab's
+ * write to the persisted state is picked up here. Idempotent; called from initRestTimerSync().
+ */
+let crossTab = false
+export function syncTimerAcrossTabs() {
+  if (crossTab || typeof window === 'undefined') return
+  crossTab = true
+  window.addEventListener('storage', (e) => {
+    if (e.key === useTimer.persist.getOptions().name) void useTimer.persist.rehydrate()
+  })
+}
 
 /** Seconds left (fractional) at time `now`; 0 when idle. */
 export function remainingSec(s: Pick<TimerState, 'endsAt' | 'pausedLeftSec'>, now = Date.now()): number {

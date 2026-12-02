@@ -6,7 +6,7 @@
  */
 import { useLayoutEffect, useMemo } from 'react'
 import { useExerciseSets, useRecentExerciseSessions } from '@/app/hooks'
-import { suggestNext, workingLoad, type Suggestion } from '@/core/progression'
+import { inferIncrementKg, suggestNext, workingLoad, type Suggestion } from '@/core/progression'
 import { traitsOf } from '@/core/stats'
 import type { ExerciseDef, ExercisePrefs, SessionExercise, WorkoutSet } from '@/core/types'
 import { useL, useStrings } from '@/i18n'
@@ -47,10 +47,16 @@ export function ExerciseBlock({ se, ex, sets, prefs, supersetIndex, targetKg = n
   const units = useUnits()
   const { sessionId, rtl, actions } = useWorkout()
   const name = L.text(ex.name)
-  const incrementKg = prefs?.incrementKg ?? ex.incrementKg
   const logType = ex.logType
 
   const recent = useRecentExerciseSessions(se.exerciseId, sessionId, 3)
+  // The lifter's own step, else the exercise default unless last time's loads are off its grid
+  // (12.5 kg dumbbells with a default of 2 step by 2.5).
+  const incrementKg = useMemo(() => {
+    if (prefs?.incrementKg != null) return prefs.incrementKg
+    const loads = (recent?.[0]?.sets ?? []).filter((x) => x.done && x.weightKg != null).map((x) => x.weightKg!)
+    return inferIncrementKg(ex.incrementKg, loads, units)
+  }, [prefs?.incrementKg, recent, ex.incrementKg, units])
   const history = useExerciseSets(se.exerciseId)
   const prior = useMemo(() => (history ?? []).filter((s) => s.sessionId !== sessionId), [history, sessionId])
   const traits = useMemo(() => traitsOf(ex), [ex])
@@ -65,8 +71,9 @@ export function ExerciseBlock({ se, ex, sets, prefs, supersetIndex, targetKg = n
   // The target only seeds the ghosts once history has loaded (no flash of target → suggestion).
   const target = recent && logType !== 'duration' ? targetKg : null
   const ghosts = useMemo(
-    () => resolveGhosts({ sets, previous, suggestion, logType, repMin: se.repMin, incrementKg, units, targetKg: target }),
-    [sets, previous, suggestion, logType, se.repMin, incrementKg, units, target],
+    () =>
+      resolveGhosts({ sets, previous, suggestion, logType, repMin: se.repMin, repMax: se.repMax, incrementKg, units, targetKg: target }),
+    [sets, previous, suggestion, logType, se.repMin, se.repMax, incrementKg, units, target],
   )
   const numbers = useMemo(() => setNumbers(sets), [sets])
   const prs = useMemo(() => sessionPRs(sets, prior, traits), [sets, prior, traits])
@@ -92,7 +99,7 @@ export function ExerciseBlock({ se, ex, sets, prefs, supersetIndex, targetKg = n
           type="button"
           onClick={() => actions.openTechnique(se.exerciseId)}
           aria-label={t.openTechnique(name)}
-          className="press min-h-11 min-w-0 flex-1 py-1 text-start text-title text-ink"
+          className="press min-h-11 min-w-0 flex-1 py-1 text-start text-title text-ink [overflow-wrap:anywhere]"
         >
           {name}
         </button>
@@ -101,7 +108,18 @@ export function ExerciseBlock({ se, ex, sets, prefs, supersetIndex, targetKg = n
 
       <div className="flex items-center gap-3 px-4">
         <p className="min-w-0 flex-1 text-caption text-ink-2">
-          {logType === 'duration' ? (
+          {working === 0 ? (
+            // No working sets (all deleted): the target range alone, never a plan of "0 ×".
+            <bdi dir={rtl ? 'rtl' : 'ltr'} className="whitespace-nowrap font-semibold text-ink">
+              {logType === 'duration' ? (
+                <Num value={`${se.repMin}–${se.repMax}`} unit={c.sec} />
+              ) : (
+                <>
+                  <Num value={`${se.repMin}–${se.repMax}`} /> {t.reps}
+                </>
+              )}
+            </bdi>
+          ) : logType === 'duration' ? (
             // Sets × seconds: the unit belongs to the range, so each part is its own island.
             <bdi dir={rtl ? 'rtl' : 'ltr'} className="whitespace-nowrap font-semibold text-ink">
               <Num value={working} /> × <Num value={`${se.repMin}–${se.repMax}`} unit={c.sec} />
@@ -167,21 +185,30 @@ export function ExerciseBlock({ se, ex, sets, prefs, supersetIndex, targetKg = n
         targetKg={target}
       />
 
-      <div className={cn(GRID, 'mt-2 px-4 pb-1 text-caption text-ink-3 *:min-w-0 *:truncate')} aria-hidden>
-        <span className="text-center">{t.colSet}</span>
-        <span className={cn('text-center', WIDE_ONLY)}>{t.colPrevious}</span>
-        <span className="text-center">
-          {logType === 'duration'
-            ? t.colTime
-            : logType === 'bodyweight_reps'
-              ? `+${unit}`
-              : ex.perHand
-                ? t.colPerHand(unit)
-                : unit}
-        </span>
-        <span className="text-center">{logType === 'duration' ? '' : t.colReps}</span>
-        <span />
-      </div>
+      {sets.length > 0 && (
+        <div className={cn(GRID, 'mt-2 items-end px-4 pb-1 text-caption text-ink-3 *:min-w-0 *:truncate')} aria-hidden>
+          <span className="text-center">{t.colSet}</span>
+          <span className={cn('text-center', WIDE_ONLY)}>{t.colPrevious}</span>
+          <span className="flex flex-col items-center">
+            {logType === 'duration' ? (
+              t.colTime
+            ) : (
+              <>
+                {/* Per-hand and added loads get a small second line ("ק״ג / לכל יד"), never "ק״ג ליד" or "+ק״ג". */}
+                <span className="max-w-full truncate leading-4">{unit}</span>
+                {(ex.perHand || logType === 'bodyweight_reps') && (
+                  // Wraps at large text instead of being cut ("per / hand").
+                  <span className="max-w-full whitespace-normal text-center leading-4">
+                    {ex.perHand ? t.colSubPerHand : t.colSubAdded}
+                  </span>
+                )}
+              </>
+            )}
+          </span>
+          <span className="text-center">{logType === 'duration' ? '' : t.colReps}</span>
+          <span />
+        </div>
+      )}
 
       <div role="list" className="flex flex-col gap-1">
         {sets.map((s) => (
@@ -225,6 +252,7 @@ function Hint({
 }) {
   const t = useStrings(workoutStrings)
   const range = <Num value={`${se.repMin}–${se.repMax}`} />
+  const top = <Num value={se.repMax} />
   let icon = TrendUpIcon
   let label: React.ReactNode = null
   let reason: React.ReactNode = null
@@ -244,7 +272,7 @@ function Hint({
                 ),
                 range,
               })
-            : tpl(t.hintNew, { range })}
+            : tpl(logType === 'bodyweight_reps' ? t.hintNewBodyweight : t.hintNew, { range })}
         </p>
       )
     case 'weight': {
@@ -255,24 +283,31 @@ function Hint({
     }
     case 'reps': {
       label = <Num value={1} sign unit={t.repUnit(1)} />
-      reason = suggestion.reason === 'increment-too-big' ? t.hintRepsBig : t.hintReps
+      reason =
+        suggestion.reason === 'increment-too-big'
+          ? t.hintRepsBig
+          : tpl(suggestion.mixed ? t.hintRepsMixed : t.hintReps, { top })
       break
     }
     case 'hold':
       icon = EqualsIcon
-      label = t.hintHold
+      label = suggestion.reason === 'top' ? t.hintSame : t.hintHold
       reason =
         suggestion.reason === 'break'
           ? tpl(t.hintHoldBreak, { days: <Num value={suggestion.gapDays ?? 0} /> })
-          : tpl(t.hintHoldMiss, { min: <Num value={se.repMin} /> })
+          : suggestion.reason === 'top'
+            ? tpl(t.hintTopMixed, { top })
+            : tpl(t.hintHoldMiss, { min: <Num value={se.repMin} /> })
       break
     case 'deload':
       icon = TrendDownIcon
       label = t.hintDeload
       reason =
-        suggestion.reason === 'break'
-          ? tpl(t.hintDeloadBreak, { days: <Num value={suggestion.gapDays ?? 0} />, weight: <Weight kg={suggestion.weightKg} /> })
-          : tpl(t.hintDeloadMiss, { min: <Num value={se.repMin} />, weight: <Weight kg={suggestion.weightKg} /> })
+        suggestion.reason !== 'break'
+          ? tpl(t.hintDeloadMiss, { min: <Num value={se.repMin} />, weight: <Weight kg={suggestion.weightKg} /> })
+          : suggestion.mixed
+            ? tpl(t.hintDeloadBreakMixed, { days: <Num value={suggestion.gapDays ?? 0} />, min: <Num value={se.repMin} /> })
+            : tpl(t.hintDeloadBreak, { days: <Num value={suggestion.gapDays ?? 0} />, weight: <Weight kg={suggestion.weightKg} /> })
       break
   }
   const Icon = icon

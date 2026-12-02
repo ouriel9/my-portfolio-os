@@ -90,24 +90,47 @@ export interface RemovedExercise {
   /** Its position in session.exercises. */
   position: number
   sets: WorkoutSet[]
+  /**
+   * Set when it was the workout's last exercise: the workout itself was deleted too (an
+   * empty workout would still drive the rotation and "last done"), as finishing a live
+   * workout with nothing logged does. Undo puts it back.
+   */
+  deletedSession?: Session
 }
 
-/** Remove a whole exercise (and its sets) from a session. Returns what undo needs. */
+/**
+ * Remove a whole exercise (and its sets) from a session. Removing the last exercise deletes
+ * the workout. Returns what undo needs.
+ */
 export async function removePastExercise(sessionId: string, sessionExerciseId: string, d: FormaDB = db): Promise<RemovedExercise | null> {
   return d.transaction('rw', d.sessions, d.sets, async () => {
     const session = await d.sessions.get(sessionId)
     const position = session?.exercises.findIndex((e) => e.id === sessionExerciseId) ?? -1
     if (!session || position < 0) return null
     const sets = await d.sets.where('sessionExerciseId').equals(sessionExerciseId).toArray()
-    await d.sessions.update(sessionId, { exercises: session.exercises.filter((e) => e.id !== sessionExerciseId) })
+    const rest = session.exercises.filter((e) => e.id !== sessionExerciseId)
+    const removed: RemovedExercise = { sessionId, sessionExercise: session.exercises[position], position, sets }
+    if (!rest.length) {
+      // Any stray sets of the workout go with it (and come back with the undo).
+      const all = await d.sets.where('sessionId').equals(sessionId).toArray()
+      await d.sets.bulkDelete(all.map((x) => x.id))
+      await d.sessions.delete(sessionId)
+      return { ...removed, sets: all, deletedSession: session }
+    }
+    await d.sessions.update(sessionId, { exercises: rest })
     await d.sets.bulkDelete(sets.map((x) => x.id))
-    return { sessionId, sessionExercise: session.exercises[position], position, sets }
+    return removed
   })
 }
 
 /** Undo for removePastExercise: the exercise returns to its old position with its sets. */
 export async function restorePastExercise(r: RemovedExercise, d: FormaDB = db) {
   await d.transaction('rw', d.sessions, d.sets, async () => {
+    if (r.deletedSession) {
+      await d.sessions.put(r.deletedSession)
+      await d.sets.bulkPut(r.sets)
+      return
+    }
     const session = await d.sessions.get(r.sessionId)
     if (!session) return
     const list = session.exercises.filter((e) => e.id !== r.sessionExercise.id)
