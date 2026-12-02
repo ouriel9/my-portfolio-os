@@ -134,3 +134,11 @@ export function typicalMinutes(durationsMs: readonly number[]): number | null {
   const mid = mins[Math.floor(mins.length / 2)]
   return Math.max(5, Math.round(mid / 5) * 5)
 }
+
+/** Median of per-session kcal estimates (nulls ignored), rounded to 5; null without data. */
+export function medianKcal(values: readonly (number | null | undefined)[]): number | null {
+  const v = values.filter((x): x is number => x != null && Number.isFinite(x) && x > 0).sort((a, b) => a - b)
+  if (!v.length) return null
+  const mid = v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2
+  return Math.round(mid / 5) * 5
+}

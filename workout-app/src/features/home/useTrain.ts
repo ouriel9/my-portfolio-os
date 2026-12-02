@@ -9,8 +9,10 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '@/core/db'
 import { startOfWeek } from '@/core/dates'
 import { getRecentSessionsForExercise, getSettings } from '@/core/repo'
+import { estimateSessionEnergy } from '@/core/energy'
 import { workingLoad } from '@/core/progression'
 import type { Program, Session, Settings, WorkoutSet } from '@/core/types'
+import { medianKcal } from './train'
 
 export type SessionLite = Pick<Session, 'id' | 'programId' | 'workoutId' | 'startedAt' | 'endedAt' | 'title'>
 
@@ -26,8 +28,8 @@ export interface TrainSnapshot {
   lastRotation: Session | null
   /** End of the most recent finished session of any kind (break detection). */
   lastFinishedAt: number | null
-  /** Per workout id: last end time and up to 3 recent durations (ms), newest first. */
-  byWorkout: Record<string, { lastEndedAt: number; durations: number[] }>
+  /** Per workout id: last end time and the 3 most recent sessions (ids + durations in ms), newest first. */
+  byWorkout: Record<string, { lastEndedAt: number; durations: number[]; sessionIds: string[] }>
   /** All session start times (from the index), for the week streak. */
   starts: number[]
 }
@@ -71,8 +73,11 @@ async function loadTrain(): Promise<TrainSnapshot> {
         if (lastFinishedAt == null || s.endedAt > lastFinishedAt) lastFinishedAt = s.endedAt
         if (s.workoutId && workoutIds.has(s.workoutId)) {
           if (!lastRotation && s.programId === program?.id) lastRotation = s
-          const entry = (byWorkout[s.workoutId] ??= { lastEndedAt: s.endedAt, durations: [] })
-          if (entry.durations.length < 3) entry.durations.push(s.endedAt - s.startedAt)
+          const entry = (byWorkout[s.workoutId] ??= { lastEndedAt: s.endedAt, durations: [], sessionIds: [] })
+          if (entry.durations.length < 3) {
+            entry.durations.push(s.endedAt - s.startedAt)
+            entry.sessionIds.push(s.id)
+          }
         }
       }
       if (s.startedAt < weekStart && complete()) stop = true
@@ -135,4 +140,34 @@ export function useLastLoads(exerciseIds: readonly string[]): Record<string, Las
     )
     return out
   }, [key]) // `key` encodes exerciseIds
+}
+
+/* ───────────────────────── Energy estimate ───────────────────────── */
+
+/**
+ * Typical active kcal of a workout: the median of `estimateSessionEnergy` over
+ * its recent finished sessions (MET method, core/energy). Null without history.
+ */
+export function useTypicalKcal(
+  sessionIds: readonly string[],
+  groupOf: (exerciseId: string) => string | undefined,
+  bodyweightKg: number | null | undefined,
+): number | null | undefined {
+  const key = sessionIds.join('|')
+  const data = useLiveQuery(async () => {
+    if (!sessionIds.length) return []
+    const [sessions, sets] = await Promise.all([
+      db.sessions.bulkGet([...sessionIds]),
+      db.sets.where('sessionId').anyOf([...sessionIds]).toArray(),
+    ])
+    return sessions.flatMap((s) =>
+      s && s.endedAt != null
+        ? [{ startedAt: s.startedAt, endedAt: s.endedAt, sets: sets.filter((x) => x.sessionId === s.id) }]
+        : [],
+    )
+  }, [key]) // `key` encodes sessionIds
+  if (data === undefined) return undefined
+  return medianKcal(
+    data.map((d) => estimateSessionEnergy({ ...d, groupOf, bodyweightKg })?.kcal ?? null),
+  )
 }

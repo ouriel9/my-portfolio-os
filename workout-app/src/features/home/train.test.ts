@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Program, Session } from '@/core/types'
-import { breakDays, buildWeek, isOverrideLive, resolveNext, typicalMinutes, weekSessionCount } from './train'
+import { breakDays, buildWeek, isOverrideLive, medianKcal, resolveNext, typicalMinutes, weekSessionCount } from './train'
 
 const program: Program = {
   id: 'p',
@@ -131,5 +131,15 @@ describe('typicalMinutes', () => {
     expect(typicalMinutes([])).toBeNull()
     expect(typicalMinutes([62 * 60000, 71 * 60000, 58 * 60000, 200 * 60000])).toBe(60)
     expect(typicalMinutes([2 * 60000])).toBeNull()
+  })
+})
+
+describe('medianKcal', () => {
+  it('takes the median of the estimates, ignoring missing ones', () => {
+    expect(medianKcal([])).toBeNull()
+    expect(medianKcal([null, undefined])).toBeNull()
+    expect(medianKcal([380, 420, 300])).toBe(380)
+    expect(medianKcal([380, null, 420])).toBe(400)
+    expect(medianKcal([355])).toBe(355)
   })
 })

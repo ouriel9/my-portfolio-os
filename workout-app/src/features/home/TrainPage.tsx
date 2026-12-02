@@ -6,11 +6,12 @@
  * "Resume" with elapsed time and set progress. Below: this week (inline, no
  * tiles) and the active program.
  */
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useLocation } from 'wouter'
 import { weekStreak } from '@/core/dates'
 import { startSession } from '@/core/repo'
 import type { Program, Session } from '@/core/types'
+import { useLatestBodyweight } from '@/app/hooks'
 import { routes } from '@/app/routes'
 import { useExerciseLookup } from '@/data/library'
 import { useL, useStrings } from '@/i18n'
@@ -36,7 +37,7 @@ import {
 import { useNextOverride } from './nextOverride'
 import { homeStrings } from './strings'
 import { breakDays, buildWeek, resolveNext, typicalMinutes, weekSessionCount } from './train'
-import { useLastLoads, useTrainSnapshot, type TrainSnapshot } from './useTrain'
+import { useLastLoads, useTrainSnapshot, useTypicalKcal, type TrainSnapshot } from './useTrain'
 
 export default function TrainPage() {
   const snap = useTrainSnapshot()
@@ -78,6 +79,9 @@ function NextHero({ snap, program }: { snap: TrainSnapshot; program: Program }) 
   const workout = next?.workout ?? null
   const ids = useMemo(() => workout?.exercises.map((e) => e.exerciseId) ?? [], [workout])
   const loads = useLastLoads(ids)
+  const bodyweight = useLatestBodyweight()
+  const groupOf = useCallback((id: string) => lookup(id).group, [lookup])
+  const typicalKcal = useTypicalKcal(workout ? (snap.byWorkout[workout.id]?.sessionIds ?? []) : [], groupOf, bodyweight)
 
   if (!next || !workout) {
     return (
@@ -98,6 +102,7 @@ function NextHero({ snap, program }: { snap: TrainSnapshot; program: Program }) 
   const heading = p.workout(workout.name)
   const info = snap.byWorkout[workout.id]
   const minutes = typicalMinutes(info?.durations ?? [])
+  const kcal = typicalKcal ?? null
   const gap = breakDays(snap.lastFinishedAt)
   const firstTime = !info && loads !== undefined && Object.keys(loads).length === 0
 
@@ -137,6 +142,16 @@ function NextHero({ snap, program }: { snap: TrainSnapshot; program: Program }) 
             <>
               {' · '}
               <Interp text={t.aboutMinutes} values={{ n: <Num value={minutes} unit={c.min} /> }} />
+            </>
+          )}
+          {kcal != null && (
+            <>
+              {' · '}
+              <span aria-label={t.kcalLabel(kcal)}>
+                <span aria-hidden>
+                  <Interp text={t.aboutKcal} values={{ n: <Num value={kcal} unit={t.kcal} /> }} />
+                </span>
+              </span>
             </>
           )}
         </p>
