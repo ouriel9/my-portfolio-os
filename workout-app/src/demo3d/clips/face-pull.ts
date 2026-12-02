@@ -108,12 +108,8 @@ export const facePull = defineClip({
     const base = body(p)
     // pass 1 finds the forearms; pass 2 sets the thumbs for the wanted palm direction
     const s1 = solvePose({ ...base, arms: { l: grip(L, 'l', p, null), r: grip(R, 'r', p, null) } })
-    const fore = (side: Side) => {
-      const f = s1.frames[side === 'l' ? 'lForearm' : 'rForearm']
-      return f.y
-    }
     return {
-      pose: { ...base, arms: { l: grip(L, 'l', p, fore('l')), r: grip(R, 'r', p, fore('r')) } },
+      pose: { ...base, arms: { l: grip(L, 'l', p, s1.frames.lForearm.y), r: grip(R, 'r', p, s1.frames.rForearm.y) } },
       props: { tower: { left: L, right: R } },
       effort: timing.effort(t),
     }

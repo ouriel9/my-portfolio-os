@@ -4,26 +4,60 @@
  *   const DemoCanvas = lazy(() => import('@/demo3d/DemoCanvas'))
  *   <DemoCanvas clipId="barbell-bench-press" playing speed={1} cameraPreset="three-quarter" />
  *
- * Renders on demand: the loop runs only while playing, while the camera is
- * animating / being dragged, or while highlight fades run — and never while the
- * document is hidden.
+ * Renders on demand: frames are drawn only while playing, while the camera is
+ * animating / being dragged / damping, while highlight fades run, and for a
+ * few settle frames after mount (environment lighting) — never while the
+ * document is hidden, and nothing at all while `active` is false.
  */
-import { type CSSProperties, type ReactNode, useEffect, useMemo } from 'react'
+import { type CSSProperties, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
-import { Canvas, useThree } from '@react-three/fiber'
+import { Canvas } from '@react-three/fiber'
 import type { ClipPhase } from './clips/types'
 import { getClip } from './clips/registry'
 import { clipBounds } from './clips/evaluate'
 import type { EvaluatedFrame } from './clips/evaluate'
+import type { Bounds } from './props/types'
 import type { MuscleHighlight } from './rig/mannequin-view'
 import { DEFAULT_ACCENT, DEFAULT_BODY_COLOR } from './rig/mannequin-view'
 import { ClipScene } from './scene/ClipScene'
-import { CameraRig } from './scene/CameraRig'
-import { Stage } from './scene/Stage'
+import { CameraRig, type ViewChange } from './scene/CameraRig'
+import { Settle } from './scene/Settle'
+import { Stage, type RenderQuality } from './scene/Stage'
+import { useResolvedColor } from './scene/color'
+import { fallbackBounds } from './scene/fallback'
 import { boundsCenter, presetAngles, type CameraPreset, type ViewAngles } from './scene/fit'
 
-export type { CameraPreset } from './scene/fit'
+export type { CameraPreset, ViewAngles } from './scene/fit'
+export type { ViewChange } from './scene/CameraRig'
 export type { MuscleHighlight } from './rig/mannequin-view'
+export type { RenderQuality } from './scene/Stage'
+
+/* three ≥ r183 warns that THREE.Clock is deprecated; react-three-fiber 9 still
+   creates one internally. Drop exactly that message, forward everything else. */
+let consoleFilterInstalled = false
+function installThreeConsoleFilter() {
+  if (consoleFilterInstalled) return
+  consoleFilterInstalled = true
+  const prev = THREE.getConsoleFunction() as ((type: 'log' | 'warn' | 'error', message: string, ...params: unknown[]) => void) | null
+  THREE.setConsoleFunction((type, message, ...params) => {
+    if (type === 'warn' && typeof message === 'string' && message.startsWith('THREE.Clock:')) return
+    if (prev) prev(type, message, ...params)
+    else if (type === 'error') console.error(message, ...params)
+    else if (type === 'warn') console.warn(message, ...params)
+    else console.log(message, ...params)
+  })
+}
+installThreeConsoleFilter()
+
+/** 'low' on phones / low-memory or low-core devices, else 'high'. */
+export function detectQuality(): RenderQuality {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') return 'high'
+  const coarse = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches
+  const small = typeof screen !== 'undefined' && Math.min(screen.width, screen.height) < 820
+  const cores = navigator.hardwareConcurrency ?? 8
+  const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8
+  return (coarse && small) || cores <= 4 || mem <= 4 ? 'low' : 'high'
+}
 
 export interface DemoCanvasProps {
   clipId: string
@@ -34,13 +68,36 @@ export interface DemoCanvasProps {
   t?: number
   cameraPreset?: CameraPreset
   highlight?: MuscleHighlight
+  /** Primary-muscle colour. Any CSS colour, including oklch() and `var(--token)`. */
   accent?: string
+  /** Secondary-muscle colour (default: a soft mix of body and accent). Same formats as `accent`. */
+  secondaryAccent?: string
+  /** Mannequin clay colour. Same formats as `accent`. */
   bodyColor?: string
   /** 'transparent' (default) or a CSS colour. */
   background?: 'transparent' | string
   onPhase?: (phase: ClipPhase, index: number) => void
   className?: string
   style?: CSSProperties
+  /**
+   * false = the viewer is off-screen / hidden: no frames at all (render loop
+   * set to 'never', orbit controls and their damping disabled). Default true.
+   */
+  active?: boolean
+  /** Change to re-frame the camera to `cameraPreset` (also when the preset is unchanged). */
+  resetKey?: string | number
+  /** The user started dragging / pinching the view. */
+  onOrbitStart?: () => void
+  /** The user released the view. */
+  onOrbitEnd?: () => void
+  /** Camera moved (≤ once per frame); `user` distinguishes drags from preset animations. */
+  onViewChange?: (view: ViewChange) => void
+  /** The clip threw / produced an invalid pose; the viewer shows the idle stance instead. */
+  onClipError?: (error: unknown, clipId: string) => void
+  /** Rendering tier. 'auto' (default) picks 'low' on phones and low-end devices. */
+  quality?: 'auto' | RenderQuality
+  /** Device-pixel-ratio cap (default 2 on 'high', 1.6 on 'low'). */
+  maxDpr?: number
   /** Advanced: explicit view angles (overrides cameraPreset). */
   view?: ViewAngles
   /** Advanced: explicit orbit target / distance (close-ups, dev tools). */
@@ -54,27 +111,10 @@ export interface DemoCanvasProps {
   preserveDrawingBuffer?: boolean
   /** Advanced: called after every clip evaluation. */
   onEvaluate?: (e: EvaluatedFrame) => void
-  /** Advanced: called once the scene has rendered a few frames. */
+  /** Called once the scene is fully lit and settled (first stable frames). */
   onReady?: () => void
   /** Advanced: extra R3F children rendered inside the canvas (dev tools). */
   children?: ReactNode
-}
-
-function ReadySignal({ onReady }: { onReady?: () => void }) {
-  const invalidate = useThree((s) => s.invalidate)
-  useEffect(() => {
-    if (!onReady) return
-    let n = 0
-    let raf = 0
-    const step = () => {
-      invalidate()
-      if (++n >= 4) onReady()
-      else raf = requestAnimationFrame(step)
-    }
-    raf = requestAnimationFrame(step)
-    return () => cancelAnimationFrame(raf)
-  }, [onReady, invalidate])
-  return null
 }
 
 export function DemoCanvas({
@@ -85,11 +125,20 @@ export function DemoCanvas({
   cameraPreset = 'three-quarter',
   highlight,
   accent = DEFAULT_ACCENT,
+  secondaryAccent,
   bodyColor = DEFAULT_BODY_COLOR,
   background = 'transparent',
   onPhase,
   className,
   style,
+  active = true,
+  resetKey,
+  onOrbitStart,
+  onOrbitEnd,
+  onViewChange,
+  onClipError,
+  quality = 'auto',
+  maxDpr,
   view,
   cameraTarget,
   cameraDistance,
@@ -101,26 +150,52 @@ export function DemoCanvas({
   children,
 }: DemoCanvasProps) {
   const clip = getClip(clipId)
-  const bounds = useMemo(() => (clip ? clipBounds(clip, 12, clip.camera.fit !== 'figure') : null), [clip])
-  const figureBounds = useMemo(() => (clip ? clipBounds(clip, 8, false) : null), [clip])
+  // bounds evaluate the clip: a throwing clip must not take the viewer down
+  const framing = useMemo((): { bounds: Bounds; figure: Bounds; error?: unknown } | null => {
+    if (!clip) return null
+    try {
+      return { bounds: clipBounds(clip, 12, clip.camera.fit !== 'figure'), figure: clipBounds(clip, 8, false) }
+    } catch (error) {
+      const b = fallbackBounds()
+      return { bounds: b, figure: b, error }
+    }
+  }, [clip])
   const sp = Math.min(1.5, Math.max(0.25, speed))
+  const tier: RenderQuality = useMemo(() => (quality === 'auto' ? detectQuality() : quality), [quality])
+  const dprCap = maxDpr ?? (tier === 'low' ? 1.6 : 2)
+  const accentC = useResolvedColor(accent) ?? DEFAULT_ACCENT
+  const bodyC = useResolvedColor(bodyColor) ?? DEFAULT_BODY_COLOR
+  const secondaryC = useResolvedColor(secondaryAccent)
+  const bgC = useResolvedColor(background === 'transparent' ? undefined : background)
 
-  if (!clip || !bounds || !figureBounds) {
+  // a clip failure hides the equipment → refresh the (otherwise cached) contact shadow
+  const [faults, setFaults] = useState(0)
+  const errRef = useRef(onClipError)
+  errRef.current = onClipError
+  const handleClipError = useCallback((error: unknown, id: string) => {
+    setFaults((n) => n + 1)
+    if (errRef.current) errRef.current(error, id)
+    else console.error(`[demo3d] clip "${id}" failed; showing the idle stance instead`, error)
+  }, [])
+
+  if (!clip || !framing) {
     return <div className={className} style={style} data-demo-missing={clipId} />
   }
+  const { bounds, figure } = framing
   const hero: ViewAngles = { azimuthDeg: clip.camera.azimuthDeg, elevationDeg: clip.camera.elevationDeg }
   const viewAngles = view ?? presetAngles(cameraPreset, hero)
   const c = boundsCenter(bounds)
-  const fc = boundsCenter(figureBounds)
+  const fc = boundsCenter(figure)
   const span = Math.max(bounds.max[0] - bounds.min[0], bounds.max[2] - bounds.min[2])
   const floorRadius = Math.max(1.3, span * 0.75 + 0.3)
+  const animating = active && playing && t === undefined
 
   return (
     <Canvas
       className={className}
       style={{ touchAction: 'none', ...style }}
-      frameloop="demand"
-      dpr={[1, 2]}
+      frameloop={active ? 'demand' : 'never'}
+      dpr={[1, Math.max(1, dprCap)]}
       camera={{ fov: 30, near: 0.05, far: 60, position: [3, 1.6, 4] }}
       gl={{ antialias: true, alpha: true, preserveDrawingBuffer: !!preserveDrawingBuffer, powerPreference: 'high-performance' }}
       onCreated={({ gl }) => {
@@ -128,18 +203,30 @@ export function DemoCanvas({
         gl.toneMappingExposure = 1.0
       }}
     >
-      {background !== 'transparent' && <color attach="background" args={[background]} />}
-      <Stage center={[c[0], 0, c[2]]} radius={floorRadius} target={clip.camera.target ?? fc} background={background} />
+      {bgC && <color attach="background" args={[bgC]} />}
+      <Stage
+        center={[c[0], 0, c[2]]}
+        radius={floorRadius}
+        target={clip.camera.target ?? fc}
+        background={bgC ?? 'transparent'}
+        quality={tier}
+        animating={animating}
+        shadowKey={`${clip.id}|${t ?? ''}|${faults}`}
+      />
       <ClipScene
         clip={clip}
         playing={playing && t === undefined}
         speed={sp}
         t={t}
         highlight={highlight}
-        bodyColor={bodyColor}
-        accent={accent}
+        bodyColor={bodyC}
+        accent={accentC}
+        secondaryAccent={secondaryC}
         onPhase={onPhase}
         onEvaluate={onEvaluate}
+        onClipError={handleClipError}
+        preflightError={framing.error}
+        active={active}
       />
       <CameraRig
         bounds={bounds}
@@ -150,8 +237,13 @@ export function DemoCanvas({
         instant={instantCamera}
         interactive={interactive}
         frameKey={clip.id}
+        resetKey={resetKey}
+        active={active}
+        onOrbitStart={onOrbitStart}
+        onOrbitEnd={onOrbitEnd}
+        onViewChange={onViewChange}
       />
-      <ReadySignal onReady={onReady} />
+      <Settle active={active} settleKey={clip.id} onSettled={onReady} />
       {children}
     </Canvas>
   )

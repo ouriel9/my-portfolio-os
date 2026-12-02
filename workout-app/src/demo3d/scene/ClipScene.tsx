@@ -34,6 +34,8 @@ export interface ClipSceneProps {
   onEvaluate?: (e: EvaluatedFrame) => void
   /** Called once when the clip fails; the scene then shows the idle stance. */
   onClipError?: (error: unknown, clipId: string) => void
+  /** An error already caught while preparing the clip (e.g. framing) → fail immediately. */
+  preflightError?: unknown
   /** Fade equipment that blocks the view of the figure. */
   fadeOccluders?: boolean
   /** false = never request frames (off-screen / hidden viewer). */
@@ -81,6 +83,7 @@ export function ClipScene({
   onPhase,
   onEvaluate,
   onClipError,
+  preflightError,
   fadeOccluders = true,
   active = true,
 }: ClipSceneProps) {
@@ -133,9 +136,10 @@ export function ClipScene({
   useEffect(() => {
     clock.current = { t: 0, phase: -1 }
     fault.current = { failed: false, reported: false }
-    if (buildErrors.length) fail(buildErrors[0])
+    if (preflightError !== undefined) fail(preflightError)
+    else if (buildErrors.length) fail(buildErrors[0])
     if (active) invalidate()
-  }, [clip, buildErrors])
+  }, [clip, buildErrors, preflightError])
 
   // keep the loop alive while playing; resume after the tab becomes visible
   useEffect(() => {
