@@ -2,6 +2,12 @@
  * Drives one clip: owns the clip clock, evaluates the clip every frame, pushes
  * the solved pose into the mannequin and the prop states into the equipment.
  * Nothing here causes React re-renders per frame.
+ *
+ * Fault isolation: if the clip throws (in `frame()`, in a prop's `build()` or
+ * `update()`), or produces a non-finite pose, the scene switches to the
+ * neutral idle stance with the muscles still highlighted, hides the clip's
+ * equipment and reports the error once through `onClipError` — the Canvas
+ * never crashes because of one bad clip.
  */
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
@@ -11,6 +17,7 @@ import type { MannequinView, MuscleHighlight } from '../rig/mannequin-view'
 import type { AnyClip, ClipPhase } from '../clips/types'
 import { evaluateClip, wrap01, type EvaluatedFrame } from '../clips/evaluate'
 import type { PropModel, PropView } from '../props/types'
+import { fallbackFrame } from './fallback'
 
 export interface ClipSceneProps {
   clip: AnyClip
@@ -21,11 +28,16 @@ export interface ClipSceneProps {
   highlight?: MuscleHighlight
   bodyColor?: string
   accent?: string
+  secondaryAccent?: string
   onPhase?: (phase: ClipPhase, index: number) => void
   /** Called after each evaluation (dev tools). */
   onEvaluate?: (e: EvaluatedFrame) => void
+  /** Called once when the clip fails; the scene then shows the idle stance. */
+  onClipError?: (error: unknown, clipId: string) => void
   /** Fade equipment that blocks the view of the figure. */
   fadeOccluders?: boolean
+  /** false = never request frames (off-screen / hidden viewer). */
+  active?: boolean
 }
 
 interface LiveProp {
@@ -51,6 +63,12 @@ function collectMaterials(o: THREE.Object3D): THREE.Material[] {
   return out
 }
 
+function finitePose(e: EvaluatedFrame): boolean {
+  const p = e.solved.joints.pelvis
+  const h = e.solved.joints.headPivot
+  return [...p, ...h].every(Number.isFinite) && Number.isFinite(e.frame.effort)
+}
+
 export function ClipScene({
   clip,
   playing,
@@ -59,21 +77,42 @@ export function ClipScene({
   highlight,
   bodyColor,
   accent,
+  secondaryAccent,
   onPhase,
   onEvaluate,
+  onClipError,
   fadeOccluders = true,
+  active = true,
 }: ClipSceneProps) {
   const mannequin = useRef<MannequinView>(null)
   const invalidate = useThree((s) => s.invalidate)
   const camera = useThree((s) => s.camera)
   const clock = useRef({ t: 0, phase: -1 })
+  const fault = useRef<{ failed: boolean; reported: boolean }>({ failed: false, reported: false })
+  const errCb = useRef(onClipError)
+  errCb.current = onClipError
 
-  const props = useMemo<LiveProp[]>(() => {
-    return Object.entries(clip.props).map(([key, model]) => ({
-      key,
-      model: model as PropModel<unknown>,
-      view: (model as PropModel<unknown>).build(),
-    }))
+  const fail = (err: unknown) => {
+    const f = fault.current
+    f.failed = true
+    if (!f.reported) {
+      f.reported = true
+      if (errCb.current) errCb.current(err, clip.id)
+      else console.error(`[demo3d] clip "${clip.id}" failed; showing the idle stance instead`, err)
+    }
+  }
+
+  const { props, buildErrors } = useMemo(() => {
+    const out: LiveProp[] = []
+    const errors: unknown[] = []
+    for (const [key, model] of Object.entries(clip.props)) {
+      try {
+        out.push({ key, model: model as PropModel<unknown>, view: (model as PropModel<unknown>).build() })
+      } catch (err) {
+        errors.push(err)
+      }
+    }
+    return { props: out, buildErrors: errors }
   }, [clip])
   const occluders = useMemo<Occluder[]>(() => {
     const out: Occluder[] = []
@@ -90,21 +129,24 @@ export function ClipScene({
   }, [props])
   useEffect(() => () => props.forEach((p) => p.view.dispose()), [props])
 
-  // restart the clock when the clip changes
+  // restart the clock / fault state when the clip changes
   useEffect(() => {
     clock.current = { t: 0, phase: -1 }
-    invalidate()
-  }, [clip, invalidate])
+    fault.current = { failed: false, reported: false }
+    if (buildErrors.length) fail(buildErrors[0])
+    if (active) invalidate()
+  }, [clip, buildErrors]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // keep the loop alive while playing; resume after the tab becomes visible
   useEffect(() => {
+    if (!active) return
     if (playing) invalidate()
     const onVis = () => {
       if (document.visibilityState === 'visible') invalidate()
     }
     document.addEventListener('visibilitychange', onVis)
     return () => document.removeEventListener('visibilitychange', onVis)
-  }, [playing, invalidate, t])
+  }, [playing, invalidate, t, active])
 
   const ray = useMemo(() => new THREE.Ray(), [])
   const caster = useMemo(() => new THREE.Raycaster(), [])
@@ -112,24 +154,38 @@ export function ClipScene({
 
   useFrame((_, dt) => {
     const visible = typeof document === 'undefined' || document.visibilityState !== 'hidden'
+    const run = active && visible
     let time: number
     if (t !== undefined) {
       time = wrap01(t)
       clock.current.t = time
     } else {
-      if (playing && visible) clock.current.t = wrap01(clock.current.t + (Math.min(dt, 0.05) * speed) / clip.durationSec)
+      if (playing && run) clock.current.t = wrap01(clock.current.t + (Math.min(dt, 0.05) * speed) / clip.durationSec)
       time = clock.current.t
     }
-    const e = evaluateClip(clip, time)
+
+    let e: EvaluatedFrame | null = null
+    if (!fault.current.failed) {
+      try {
+        e = evaluateClip(clip, time)
+        if (!finitePose(e)) throw new Error(`clip "${clip.id}" produced a non-finite pose at t=${time.toFixed(3)}`)
+        for (const p of props) p.view.update(e.propStates[p.key])
+      } catch (err) {
+        e = null
+        fail(err)
+      }
+    }
+    const failed = fault.current.failed
+    const shown = e ?? fallbackFrame(t !== undefined ? 0 : time)
     const m = mannequin.current
     if (m) {
-      m.setPose(e.solved)
-      m.setEffort(e.frame.effort)
+      m.setPose(shown.solved)
+      m.setEffort(failed ? 0.4 : shown.frame.effort)
     }
-    for (const p of props) p.view.update(e.propStates[p.key])
+    for (const p of props) p.view.object3d.visible = !failed
 
     // phases
-    if (onPhase && clip.phases.length) {
+    if (!failed && onPhase && clip.phases.length) {
       let idx = 0
       for (let i = 0; i < clip.phases.length; i++) if (time >= clip.phases[i].at) idx = i
       if (idx !== clock.current.phase) {
@@ -140,8 +196,8 @@ export function ClipScene({
 
     // fade equipment between the camera and the figure
     let fading = false
-    if (fadeOccluders) {
-      const J = e.solved.joints
+    if (fadeOccluders && !failed) {
+      const J = shown.solved.joints
       // fade when equipment hides the trunk, the head or either shoulder
       const aims = [J.thorax, J.pelvis, J.headPivot, J.lShoulder, J.rShoulder]
       for (const p of occluders) {
@@ -184,13 +240,20 @@ export function ClipScene({
       }
     }
 
-    onEvaluate?.(e)
-    if ((playing && t === undefined && visible) || fading) invalidate()
+    if (e) onEvaluate?.(e)
+    if (run && ((playing && t === undefined) || fading)) invalidate()
   }, -1)
 
   return (
     <>
-      <Mannequin ref={mannequin} bodyColor={bodyColor} accent={accent} highlight={highlight ?? clip.muscles} />
+      <Mannequin
+        ref={mannequin}
+        bodyColor={bodyColor}
+        accent={accent}
+        secondaryAccent={secondaryAccent}
+        highlight={highlight ?? clip.muscles}
+        active={active}
+      />
       {props.map((p) => (
         <primitive key={p.key} object={p.view.object3d} dispose={null} />
       ))}
