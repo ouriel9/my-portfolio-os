@@ -169,7 +169,7 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string }) {
             {estimate && p.point.best && (
               <span className="ms-3 inline-flex items-baseline gap-1.5 text-body text-ink-2">
                 <span>{s.from}</span>
-                <SetValue kg={p.point.best.weightKg} reps={p.point.best.reps} bodyweight={traits.bodyweight} showUnit={false} className="text-ink" />
+                <SetValue kg={p.point.best.weightKg} reps={p.point.best.reps} bodyweight={traits.bodyweight} showUnit={!!traits.bodyweight && !p.point.best.weightKg} className="text-ink" />
               </span>
             )}
             {effective === 'volume' && (

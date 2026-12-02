@@ -12,7 +12,7 @@ import { useL, useStrings } from '@/i18n'
 import { success } from '@/native/haptics'
 import { Button } from '@/ui/Button'
 import { CopyIcon, DownloadSimpleIcon, ShareNetworkIcon } from '@/ui/icons'
-import { Num } from '@/ui/Num'
+import { formatNum, Num } from '@/ui/Num'
 import { Sheet } from '@/ui/Sheet'
 import { Skeleton } from '@/ui/Skeleton'
 import { toast, toastError } from '@/ui/Toaster'
@@ -131,7 +131,8 @@ function ExportBody({ kind, onDone }: { kind: ExportKind; onDone: () => void }) 
     summary = fill(kind === 'backup' ? t.exportSummary(prep.sessions, prep.sets) : t.exportCsvSummary(prep.sets), {
       sessions: <Num value={prep.sessions} />,
       sets: <Num value={prep.sets} />,
-      size: <Num value={size.value} unit={size.unit} />,
+      // Latin byte units stay one LTR run in Hebrew too ("458 KB").
+      size: <Num value={`${formatNum(size.value)} ${size.unit}`} />,
     })
 
   return (

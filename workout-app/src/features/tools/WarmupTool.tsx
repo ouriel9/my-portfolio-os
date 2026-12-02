@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { WarmupEquipment } from '@/core/lifting'
 import { parseDecimal } from '@/core/units'
-import { useStrings } from '@/i18n'
+import { useLocale, useStrings } from '@/i18n'
 import { cn } from '@/ui/cn'
 import { Num } from '@/ui/Num'
 import { NumberPad, NumberPadDisplay } from '@/ui/NumberPad'
@@ -119,6 +119,7 @@ export function WarmupTool() {
 
 function StepRow({ step, index, unit, units }: { step: WarmupStep; index: number; unit: string; units: 'kg' | 'lb' }) {
   const t = useStrings(toolStrings)
+  const locale = useLocale()
   const working = step.kind === 'working'
   const plates = step.plates?.perSide ?? []
   return (
@@ -130,9 +131,11 @@ function StepRow({ step, index, unit, units }: { step: WarmupStep; index: number
         <span className={cn('text-caption', working ? 'text-ink' : 'text-ink-2')}>
           {working ? t.workingSet : step.kind === 'bar' ? t.emptyBar : <Num value={`${Math.round(step.pct * 100)}%`} />}
         </span>
-        <bdi dir="ltr" className="self-start whitespace-nowrap">
-          <Num value={step.load} unit={unit} className="text-body font-semibold text-ink" />
-          <Num value={` × ${step.reps}`} className="text-body text-ink-2" />
+        {/* Like Num with a unit, "load × reps" follows the reading direction: "60 ק״ג × 8" reads weight first. */}
+        <bdi dir={locale === 'he' ? 'rtl' : 'ltr'} className="num self-start whitespace-nowrap text-body">
+          <Num value={step.load} unit={unit} className="font-semibold text-ink" />
+          <span className="mx-[0.3em] text-ink-3">×</span>
+          <Num value={step.reps} className="text-ink-2" />
         </bdi>
       </div>
       {step.plates && (

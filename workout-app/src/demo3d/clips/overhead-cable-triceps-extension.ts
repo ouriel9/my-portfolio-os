@@ -24,7 +24,7 @@ import { rep } from './timing'
 import { defineClip } from './types'
 
 // Tower BEHIND the figure: local +Z (the pulley side) faces the figure's back.
-const tower = new CableTower({ position: [0, 0, -1.02], yaw: 0, pulleyHeight: 1.8, attachment: 'rope', restCable: 0.78 })
+const tower = new CableTower({ position: [0, 0, -0.92], yaw: 0, pulleyHeight: 1.8, attachment: 'rope', restCable: 0.68 })
 
 const timing = rep({
   first: 'concentric',
@@ -38,13 +38,13 @@ const timing = rep({
 /** Staggered stance: left foot ~65 cm ahead of the right, rear heel up. */
 const LEGS = {
   l: { plant: [0.12, 0, 0.36] as V3, toe: [0.12, 0, 1] as V3 },
-  r: { plant: [-0.13, 0, -0.3] as V3, toe: [-0.16, 0, 1] as V3, heelLift: 16 },
+  r: { plant: [-0.13, 0, -0.32] as V3, toe: [-0.16, 0, 1] as V3, heelLift: 9 },
 }
 
 const LEAN = 30
 /** Body: hip hinge, braced neutral spine, head in line with the trunk. */
 const BODY: PoseSpec = {
-  root: { pos: [0, 0.865, 0.04], pitch: LEAN },
+  root: { pos: [0, 0.874, 0.08], pitch: LEAN },
   spine: { flex: 2 },
   neck: { flex: 4 },
   scapula: { l: { elevation: 0.3, protraction: 0.05 }, r: { elevation: 0.3, protraction: 0.05 } },

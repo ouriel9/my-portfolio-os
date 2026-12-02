@@ -36,7 +36,7 @@ const LEGS = {
 
 /* ── bar on the back ── */
 /** High-bar shelf: on the upper traps just below C7, thorax-local. */
-const BAR_LOCAL: V3 = [0, 0.283, -0.079]
+const BAR_LOCAL: V3 = [0, 0.28, -0.072]
 const GRIP_HW = 0.35 // hands just outside the shoulders
 const bar = new Barbell({ plates: [20, 20], gripHalfWidth: GRIP_HW })
 
@@ -62,7 +62,7 @@ function barOf(pose: PoseSpec): V3 {
  * Standing tall the hips sit ~5 cm ahead of the ankles (normal posture); the
  * trunk leans just enough to bring the bar on the traps over the mid-foot.
  */
-const HIP_AHEAD_TOP = 0.07
+const HIP_AHEAD_TOP = 0.08
 const PITCH_TOP = solve1d((pt) => MIDFOOT_Z - barOf(trunkAt(pt, 0, 0, 0))[2] - (FOOT_Z + HIP_AHEAD_TOP), 0, 25)
 const trunk = (p: number, y: number, z: number) => trunkAt(mix(PITCH_TOP, PITCH_BOTTOM, lean(p)), lean(p), y, z)
 /** Pelvis z that puts the bar over the mid-foot (only depends on the trunk angles). */

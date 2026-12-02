@@ -44,7 +44,11 @@ const sizes: Record<NumSize, string> = {
 
 export function formatNum(value: number | string | null | undefined, maxDecimals = 2, sign = false, placeholder = '–') {
   if (value == null || value === '') return placeholder
-  if (typeof value === 'string') return value
+  // Pre-formatted numeric strings (e.g. from <Weight>) get the same thousands grouping.
+  if (typeof value === 'string')
+    return /^[−+-]?\d{4,}(\.\d+)?$/.test(value)
+      ? value.replace(/(\d+)/, (int) => int.replace(/\B(?=(\d{3})+(?!\d))/g, ','))
+      : value
   if (!Number.isFinite(value)) return placeholder
   // Thousands separators for big numbers (session volume "4,240"); digits stay Western.
   const s = formatNumber(Math.abs(value), maxDecimals).replace(/^(\d+)/, (int) =>

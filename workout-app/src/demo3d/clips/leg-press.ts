@@ -4,7 +4,7 @@
  * Reclined on the backrest with the pelvis, back and head on the pads and the
  * hands on the side handles. Feet flat in the middle of the platform, a bit
  * wider than the hips, toes turned out ~15°. The sled runs straight down the
- * 45° rails until the knees reach ~95° of flexion (pelvis still on the seat,
+ * 45° rails until the knees reach ~90° of flexion (pelvis still on the seat,
  * heels down, knees tracking over the toes), pauses, then is pressed back up
  * to soft knees (~12° short of lockout). Only hips, knees and ankles move; the
  * feet never move on the plate. The sled stroke is solved from those knee
@@ -60,7 +60,7 @@ const BODY = torso(NECK)
 const kneeAt = (travel: number) => solvePose({ ...BODY, legs: legs(travel) }).angles.lKnee
 // sled stroke from the knee angles the coaching asks for
 const TRAVEL_TOP = solve1d((tr) => kneeAt(tr) - 12, -0.05, 1.05) // soft knees, never locked
-const TRAVEL_BOTTOM = solve1d((tr) => kneeAt(tr) - 95, -0.05, 1.05) // ~90–100° knee flexion
+const TRAVEL_BOTTOM = solve1d((tr) => kneeAt(tr) - 90, -0.05, 1.05) // ~90° knee flexion, pelvis still down
 
 const arm = (side: Side) =>
   hold(side === 'l' ? handles.handleL : handles.handleR, side, { pole: [0.6, 0, -1], poleSpace: 'body' })

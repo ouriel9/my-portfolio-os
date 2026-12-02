@@ -14,7 +14,7 @@ import { Button } from '@/ui/Button'
 import { ConfirmDialog } from '@/ui/ConfirmDialog'
 import { ArchiveIcon, ArrowCounterClockwiseIcon, DownloadSimpleIcon, ExportIcon, TrashIcon } from '@/ui/icons'
 import { ListGroup, ListRow } from '@/ui/List'
-import { Num } from '@/ui/Num'
+import { formatNum, Num } from '@/ui/Num'
 import { Skeleton } from '@/ui/Skeleton'
 import { toast } from '@/ui/Toaster'
 import {
@@ -135,7 +135,7 @@ export function DataSection() {
               t.storageUnprotected
             )
           }
-          detail={storage === null ? undefined : usage ? <Num value={usage.value} unit={usage.unit} /> : undefined}
+          detail={storage === null ? undefined : usage ? <Num value={`${formatNum(usage.value)} ${usage.unit}`} /> : undefined}
         />
         {storage && storage.persisted === false && storage.canPersist && (
           <li className="px-4 pb-3 ps-13">

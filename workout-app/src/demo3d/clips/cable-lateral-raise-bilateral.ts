@@ -12,13 +12,13 @@
  * in front of the left) to ~85° in the scapular plane (~25° forward of the
  * frontal plane), elbows fixed at ~18°, no shrug, torso still.
  */
-import { CableCrossover } from '../props'
+import { OccludingCableCrossover } from '../props/occluding-crossover'
 import { type ArmSpec, type PoseSpec, type Side, solvePose, thumbDir } from '../rig/pose'
 import { type V3, mix } from './helpers'
 import { rep } from './timing'
 import { defineClip } from './types'
 
-const crossover = new CableCrossover({ position: [0, 0, -0.02], halfSpan: 1.55, pulleyHeight: 0.14, attachment: 'd-handle', restCable: 1.45 })
+const crossover = new OccludingCableCrossover({ position: [0, 0, -0.02], halfSpan: 1.55, pulleyHeight: 0.14, attachment: 'd-handle', restCable: 1.45 })
 
 const timing = rep({
   first: 'concentric',
