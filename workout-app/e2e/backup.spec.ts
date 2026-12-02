@@ -30,7 +30,7 @@ test.describe('backup', () => {
 
     // Delete all data (confirm dialog names it) → back to first run.
     await page.getByRole('button', { name: 'מחיקת כל הנתונים' }).click()
-    const confirm = page.getByRole('alertdialog', { name: 'מחיקת כל הנתונים?' }).or(page.getByRole('dialog', { name: 'מחיקת כל הנתונים?' }))
+    const confirm = page.getByRole('alertdialog', { name: 'מחיקת כל הנתונים?' })
     await expect(confirm).toBeVisible()
     await confirm.getByRole('button', { name: 'מחיקת כל הנתונים' }).click()
     await expect(page).toHaveURL(/#\/onboarding$/)
@@ -51,12 +51,11 @@ test.describe('backup', () => {
     await page.getByRole('navigation', { name: 'ניווט ראשי' }).getByRole('link', { name: 'אימון' }).click()
     await page.getByRole('link', { name: 'הגדרות' }).click()
     await page.getByTestId('backup-file').setInputFiles(file)
-    const importDialog = page
-      .getByRole('alertdialog', { name: 'להחליף את כל הנתונים בגיבוי הזה?' })
-      .or(page.getByRole('dialog', { name: /גיבוי/ }))
+    const importDialog = page.getByRole('alertdialog', { name: 'החלפת כל הנתונים בגיבוי?' })
     await expect(importDialog).toBeVisible()
     await expect(importDialog).toContainText('אימון אחד')
-    await importDialog.getByRole('button', { name: /החלפת כל הנתונים/ }).click()
+    await expect(importDialog).toContainText('4 סטים')
+    await importDialog.getByRole('button', { name: 'החלפת כל הנתונים', exact: true }).click()
     await expect(page.getByText('הגיבוי שוחזר')).toBeVisible()
 
     await page.getByRole('button', { name: 'חזרה', exact: true }).click()
