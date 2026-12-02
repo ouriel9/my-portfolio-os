@@ -4,11 +4,12 @@
  * Legs, hips and torso are locked for the whole set (no rising / dipping):
  *   - soft knees, shins about vertical, hips pushed back, flat braced spine,
  *   - the pelvis position is solved from the knee angle and the hip set-back,
- *   - the bar path is a straight, near-vertical line from arm's length below
- *     the shoulders (just in front of the knees) up to the lower ribs, where it
- *     touches the torso (the touch point is read off the torso surface),
+ *   - the bar path is a straight, near-vertical line (slanting ~10° toward the
+ *     body) from arm's length (just in front of the knees) up to the upper
+ *     abdomen between the lower ribs and the navel, where it touches the torso
+ *     (the touch point is read off the torso surface); it stays over the foot,
  *   - the shoulder blades spread at the bottom and squeeze at the top; the
- *     elbows drive back and up at ~45° from the body.
+ *     elbows drive back and up, ~40° out from the body.
  */
 import { Barbell } from '../props'
 import { type PoseSpec, type Side, solvePose } from '../rig/pose'
@@ -84,7 +85,7 @@ export const barbellBentOverRow = defineClip({
   id: 'barbell-bent-over-row',
   title: 'Barbell bent-over row',
   durationSec: timing.durationSec,
-  camera: { azimuthDeg: 72, elevationDeg: 10, zoom: 1.05 },
+  camera: { azimuthDeg: 55, elevationDeg: 10, zoom: 1.05 },
   phases: timing.phases,
   muscles: { primary: ['lats', 'upper-back'], secondary: ['rear-delts', 'traps', 'biceps', 'brachialis', 'lower-back', 'forearms'] },
   props: { bar },

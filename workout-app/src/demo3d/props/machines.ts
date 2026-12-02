@@ -59,8 +59,15 @@ function backPlane(f: SolvedPose): BackPlane {
   return { p: scale(add(a, b), 0.5), n: nn, up }
 }
 
-/** Weight-stack tower: guide rods, shrouds, static + moving plates. Returns setLift(metres). */
-function stackTower(parent: THREE.Object3D, mats: Materials, base: V3, height = 1.55) {
+/**
+ * Weight-stack tower: guide rods, shrouds, static + moving plates. Returns setLift(metres).
+ * The whole tower is one occluder group: it fades when it hides the figure.
+ */
+function stackTower(owner: THREE.Object3D, mats: Materials, base: V3, height = 1.55) {
+  const parent = new THREE.Group()
+  parent.name = 'stack-tower'
+  parent.userData.occluder = true
+  owner.add(parent)
   const b = new PartBuilder()
   const [x, , z] = base
   for (const sx of [-1, 1]) {

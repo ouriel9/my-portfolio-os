@@ -11,8 +11,8 @@
  *   4. the standing height is solved for soft knees (~4°), the bottom height
  *      for the hip joint ~2.5 cm below the knee joint (hip crease below the
  *      top of the knee: at least parallel),
- *   5. feet are planted shoulder-width, toes out; the default knee pole keeps
- *      the knees over the toes.
+ *   5. feet are planted shoulder-width, toes out ~22°; the knee poles follow
+ *      the feet so the knees travel out over the toes.
  */
 import { Barbell, SquatRack } from '../props'
 import { type PoseSpec, type Side, solvePose } from '../rig/pose'
@@ -59,8 +59,8 @@ function barOf(pose: PoseSpec): V3 {
   return toWorld(solvePose(pose).frames.thorax, BAR_LOCAL)
 }
 /**
- * Standing tall the hips sit ~5 cm ahead of the ankles (normal posture); the
- * trunk leans just enough to bring the bar on the traps over the mid-foot.
+ * Standing tall the hips sit ~8 cm ahead of the ankles; the trunk leans
+ * (~10°) just enough to bring the bar on the traps over the mid-foot.
  */
 const HIP_AHEAD_TOP = 0.08
 const PITCH_TOP = solve1d((pt) => MIDFOOT_Z - barOf(trunkAt(pt, 0, 0, 0))[2] - (FOOT_Z + HIP_AHEAD_TOP), 0, 25)
@@ -103,7 +103,7 @@ export const barbellBackSquat = defineClip({
   id: 'barbell-back-squat',
   title: 'Barbell back squat',
   durationSec: timing.durationSec,
-  camera: { azimuthDeg: 62, elevationDeg: 10, zoom: 1.05 },
+  camera: { azimuthDeg: 32, elevationDeg: 12, zoom: 1.05 }, // front three-quarter: depth, knees over toes, bar on the back (a pure side view hides the body behind the plates)
   phases: timing.phases,
   muscles: { primary: ['quads', 'glutes'], secondary: ['adductors', 'hamstrings', 'lower-back', 'abs'] },
   props: { rack, bar },

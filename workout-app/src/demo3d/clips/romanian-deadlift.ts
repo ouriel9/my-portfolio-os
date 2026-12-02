@@ -4,14 +4,14 @@
  * A pure hip hinge solved from constraints at module load (same machinery as
  * the conventional deadlift):
  *   - the torso pivots about the hips as one rigid, neutral unit (fixed spine
- *     shape), from vertical to ~15° above horizontal,
- *   - the knees stay soft and nearly fixed (16° → 23°), the shins near vertical,
+ *     shape), from vertical to ~11° above horizontal,
+ *   - the knees stay soft and nearly fixed (12° → 22°), the shins near vertical,
  *   - the bar stays on a VERTICAL line over the mid-foot and SLIDES DOWN THE
- *     LEGS: the front of the thigh / shin is a few millimetres behind it at
- *     every height, from the hips down to mid-shin,
+ *     LEGS: the front of the thigh is a few millimetres behind it, the shin
+ *     about 1 cm, from the hips down to mid-shin (~39 cm off the floor),
  *   - the arms hang long (elbows ~6°): for each torso angle the hip height and
  *     fore-aft position are solved so the hands still reach the bar — the
- *     hips travel straight back behind the heels.
+ *     hips travel ~10 cm straight back, ending behind the heels.
  */
 import { Barbell } from '../props'
 import { type PoseSpec, type Side, solvePose } from '../rig/pose'
@@ -75,33 +75,39 @@ function solveAt(pitch: number, knee: number, k: number, guess: number[]): numbe
   )
 }
 
-// bottom: the torso angle at which the bar reaches mid-shin
-const BOTTOM = (() => {
-  const [y, z, pr] = newton(
-    ([y, z, pr]) => {
-      const { pose, c } = full(pr / R, 1, y, z, BAR_BOTTOM)
-      const s = solvePose(pose)
-      return [legResidual(s, 'l', LEGS.l.plant, KNEE_BOTTOM), legBarGap(s, 'l', c) - gapAt(1), armResidual(s, 'l', gripL(c), ELBOW)]
-    },
-    [0.85, -0.2, 72 * R],
-    40,
-  )
-  return { y, z, pitch: pr / R }
-})()
+/** Solve the hinge (lazily on first use, memoised: keeps registry loading cheap; deterministic). */
+function solveHinge() {
+  // bottom: the torso angle at which the bar reaches mid-shin
+  const BOTTOM = (() => {
+    const [y, z, pr] = newton(
+      ([y, z, pr]) => {
+        const { pose, c } = full(pr / R, 1, y, z, BAR_BOTTOM)
+        const s = solvePose(pose)
+        return [legResidual(s, 'l', LEGS.l.plant, KNEE_BOTTOM), legBarGap(s, 'l', c) - gapAt(1), armResidual(s, 'l', gripL(c), ELBOW)]
+      },
+      [0.85, -0.2, 72 * R],
+      40,
+    )
+    return { y, z, pitch: pr / R }
+  })()
 
-/** Rows [barY, pelvisY, pelvisZ, pitch, k] from standing (k = 0) to the bottom (k = 1). */
-const RAW: number[][] = []
-{
-  let g = [0.9, -0.02, 0.75]
-  const N = 24
-  for (let i = 0; i <= N; i++) {
-    const u = i / N
-    const pitch = mix(PITCH_TOP, BOTTOM.pitch, u)
-    const [y, z, by] = (g = solveAt(pitch, mix(KNEE_TOP, KNEE_BOTTOM, u), u, g))
-    RAW.push([by, y, z, pitch, u])
+  /** Rows [barY, pelvisY, pelvisZ, pitch, k] from standing (k = 0) to the bottom (k = 1). */
+  const RAW: number[][] = []
+  {
+    let g = [0.9, -0.02, 0.75]
+    const N = 24
+    for (let i = 0; i <= N; i++) {
+      const u = i / N
+      const pitch = mix(PITCH_TOP, BOTTOM.pitch, u)
+      const [y, z, by] = (g = solveAt(pitch, mix(KNEE_TOP, KNEE_BOTTOM, u), u, g))
+      RAW.push([by, y, z, pitch, u])
+    }
   }
+  const TABLE = resample(RAW, 36)
+  return { BOTTOM, RAW, TABLE }
 }
-const TABLE = resample(RAW, 36)
+let HINGE: ReturnType<typeof solveHinge> | undefined
+const hinge = () => (HINGE ??= solveHinge())
 
 const timing = rep({ first: 'eccentric', eccentric: 2.7, bottomPause: 0.25, concentric: 1.15, topPause: 0.6 })
 
@@ -119,11 +125,11 @@ export const romanianDeadlift = defineClip({
   ],
   frame(t) {
     const p = timing.progress(t) // 0 = standing, 1 = bar at mid-shin
-    const [barY, y, z, pitch, k] = catmull(TABLE, p)
+    const [barY, y, z, pitch, k] = catmull(hinge().TABLE, p)
     const { pose, c } = full(pitch, k, y, z, barY)
     return { pose, props: { bar: { center: c } }, effort: timing.effort(t) }
   },
 })
 
 /** Exposed for tests / docs. */
-export const rdlSetup = { BOTTOM, BAR_Z, RAW }
+export const rdlSetup = { BAR_Z, solved: hinge }

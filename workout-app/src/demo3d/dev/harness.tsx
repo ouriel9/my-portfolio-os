@@ -30,6 +30,27 @@ declare global {
 
 // dev fit-check clips are only registered inside the harness
 for (const c of DEV_CLIPS) if (!getClip(c.id)) registerClip(c)
+// a deliberately broken clip to exercise fault isolation (never validated / shipped)
+if (!getClip('dev-broken-clip')) {
+  const idle = getClip('idle-stand')!
+  registerClip({
+    ...idle,
+    id: 'dev-broken-clip',
+    title: 'DEV · throws after t = 0.4',
+    muscles: { primary: ['chest', 'quads'], secondary: ['triceps'] },
+    frame(t: number) {
+      if (t > 0.4) throw new Error('intentional failure for the fault-isolation check')
+      return idle.frame(t)
+    },
+  })
+}
+
+declare global {
+  interface Window {
+    __demoEvents?: { orbitStarts: number; orbitEnds: number; viewChanges: number; clipErrors: string[]; lastView?: unknown }
+  }
+}
+const events = (window.__demoEvents = { orbitStarts: 0, orbitEnds: 0, viewChanges: 0, clipErrors: [] as string[] })
 
 const q = new URLSearchParams(location.search)
 const num = (k: string) => (q.has(k) ? Number(q.get(k)) : undefined)
@@ -117,7 +138,9 @@ function Single({ clipId }: { clipId: string }) {
   const h = num('h')
   const bg = q.get('bg') ?? '#ece8e3'
   const preset = (q.get('preset') as CameraPreset | null) ?? 'three-quarter'
-  const [playing, setPlaying] = useState(true)
+  const [playing, setPlaying] = useState(q.get('play') !== '0')
+  const [active, setActive] = useState(q.get('active') !== '0')
+  const [resetKey, setResetKey] = useState(0)
   const live = useRef<HTMLPreElement>(null)
   const onEvaluate = useCallback((e: EvaluatedFrame) => {
     if (!live.current) return
@@ -134,6 +157,8 @@ function Single({ clipId }: { clipId: string }) {
   useEffect(() => {
     const k = (ev: KeyboardEvent) => {
       if (ev.code === 'Space') setPlaying((p) => !p)
+      if (ev.code === 'KeyA') setActive((a) => !a) // toggle `active`
+      if (ev.code === 'KeyR') setResetKey((n) => n + 1) // re-frame to the preset
     }
     addEventListener('keydown', k)
     return () => removeEventListener('keydown', k)
@@ -155,6 +180,19 @@ function Single({ clipId }: { clipId: string }) {
         preserveDrawingBuffer
         onEvaluate={onEvaluate}
         onReady={() => (window.__demoReady = true)}
+        active={active}
+        resetKey={resetKey}
+        secondaryAccent={q.get('sec') ?? undefined}
+        bodyColor={q.get('body') ?? undefined}
+        accent={q.get('accent') ?? undefined}
+        quality={(q.get('quality') as 'high' | 'low' | null) ?? 'auto'}
+        onOrbitStart={() => events.orbitStarts++}
+        onOrbitEnd={() => events.orbitEnds++}
+        onViewChange={(v) => {
+          events.viewChanges++
+          ;(events as { lastView?: unknown }).lastView = v
+        }}
+        onClipError={(err, id) => events.clipErrors.push(`${id}: ${(err as Error).message}`)}
       >
         <InfoProbe />
       </DemoCanvas>

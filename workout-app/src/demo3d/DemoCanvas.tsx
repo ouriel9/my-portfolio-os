@@ -9,7 +9,7 @@
  * few settle frames after mount (environment lighting) — never while the
  * document is hidden, and nothing at all while `active` is false.
  */
-import { type CSSProperties, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { type CSSProperties, type ReactNode, useCallback, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { Canvas } from '@react-three/fiber'
 import type { ClipPhase } from './clips/types'

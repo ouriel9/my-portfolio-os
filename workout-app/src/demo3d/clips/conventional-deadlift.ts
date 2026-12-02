@@ -29,12 +29,12 @@ import { defineClip } from './types'
 /* ───────────── shared numerics (exported for the batch's hinge clips) ───────────── */
 
 /** Damped Newton (backtracking line search) on n unknowns with a finite-difference Jacobian. */
-export function newton(f: (x: number[]) => number[], x0: number[], iters = 20, h = 1e-4, maxStep = 0.06): number[] {
+export function newton(f: (x: number[]) => number[], x0: number[], iters = 20, h = 1e-4, maxStep = 0.06, tol = 1e-6): number[] {
   const norm = (r: number[]) => Math.hypot(...r)
   let x = [...x0]
   let r = f(x)
   const n = x.length
-  for (let it = 0; it < iters && norm(r) > 1e-7; it++) {
+  for (let it = 0; it < iters && norm(r) > tol; it++) {
     const J: number[][] = r.map(() => new Array(n).fill(0))
     for (let j = 0; j < n; j++) {
       const xp = [...x]
@@ -155,6 +155,28 @@ export function legBarGap(s: SolvedPose, side: Side, bar: V3): number {
   return sign * best - Barbell.SHAFT_RADIUS
 }
 
+/**
+ * Re-sample the rows uniformly along the motion (bar travel + hip travel +
+ * torso rotation), so the playback speed is even through the whole pull.
+ */
+export function resample(raw: number[][], n: number): number[][] {
+  const cum = [0]
+  for (let i = 1; i < raw.length; i++) {
+    const [b0, y0, z0, p0] = raw[i - 1]
+    const [b1, y1, z1, p1] = raw[i]
+    cum.push(cum[i - 1] + Math.hypot(b1 - b0, y1 - y0, z1 - z0, 0.5 * (p1 - p0) * DEG))
+  }
+  const out: number[][] = []
+  for (let k = 0; k <= n; k++) {
+    const d = (k / n) * cum[cum.length - 1]
+    let i = 1
+    while (i < cum.length - 1 && cum[i] < d) i++
+    const u = (d - cum[i - 1]) / (cum[i] - cum[i - 1] || 1)
+    out.push(raw[i].map((v, j) => mix(raw[i - 1][j], v, u)))
+  }
+  return out
+}
+
 /* ───────────── set-up ───────────── */
 
 const STANCE_X = 0.12 // ankles: heels ~25 cm apart (hip width)
@@ -204,19 +226,6 @@ const PITCH_LOCK = 2 // cancels the slight spine extension: thorax vertical, sho
 const START_PITCH = 61
 /** 0 at the start set-up … 1 at lockout: blends neck / scapula / spine details with the torso angle. */
 const kOf = (pitch: number) => Math.min(1, Math.max(0, (START_PITCH - pitch) / (START_PITCH - PITCH_LOCK)))
-const START = (() => {
-  const [y, z] = newton(
-    ([y, z]) => {
-      const { pose, c } = full(START_PITCH, 0, y, z, H_FLOOR)
-      const s = solvePose(pose)
-      return [legBarGap(s, 'l', c) - GAP, armResidual(s, 'l', gripL(c), ELBOW)]
-    },
-    [0.6, -0.3],
-    40,
-  )
-  return { y, z, pitch: START_PITCH }
-})()
-
 /*
  * The pull, per bar height s ∈ [0, 1]:
  *   floor → knee: torso angle prescribed (rises only ~6°), solve hip height & fore-aft
@@ -228,69 +237,71 @@ const H_KNEE = 0.5 // ≈ kneecap height once the shins are vertical
 const RISE_TO_KNEE = 6 // deg of torso rise between the floor and the knee
 const N1 = 12 // rows floor → knee (uniform in bar height)
 const N2 = 20 // rows knee → lockout (denser toward lockout, where the hips come through)
-/** Raw rows [barY, pelvisY, pelvisZ, pitch]. */
-const RAW: number[][] = [[H_FLOOR, START.y, START.z, START.pitch]]
-{
-  let [y, z] = [START.y, START.z]
-  let pitch = START.pitch
-  for (let i = 1; i <= N1; i++) {
-    const barY = mix(H_FLOOR, H_KNEE, i / N1)
-    pitch = START.pitch - RISE_TO_KNEE * (i / N1)
-    const pt = pitch
-    ;[y, z] = newton(
-      ([y, z]) => {
-        const { pose, c } = full(pt, kOf(pt), y, z, barY)
-        const sp = solvePose(pose)
-        return [legBarGap(sp, 'l', c) - GAP, armResidual(sp, 'l', gripL(c), ELBOW)]
-      },
-      [y, z],
-    )
-    RAW.push([barY, y, z, pitch])
-  }
-  const { pose } = full(pitch, kOf(pitch), y, z, H_KNEE)
-  const kneeAtKnee = solvePose(pose).angles.lKnee
-  const pitchAtKnee = pitch
-  // hips and knees extend together (the knees lead a little): one progress value f
-  let barY = H_KNEE
-  for (let i = 1; i <= N2; i++) {
-    const f = 1 - Math.pow(1 - i / N2, 1.6)
-    const pt = mix(pitchAtKnee, PITCH_LOCK, f)
-    const knee = mix(kneeAtKnee, 3, Math.pow(f, 0.8))
-    ;[y, z, barY] = newton(
-      ([y, z, by]) => {
-        const { pose, c } = full(pt, kOf(pt), y, z, by)
-        const sp = solvePose(pose)
-        return [legResidual(sp, 'l', LEGS.l.plant, knee), legBarGap(sp, 'l', c) - GAP, armResidual(sp, 'l', gripL(c), ELBOW)]
-      },
-      [y, z, barY],
-    )
-    RAW.push([barY, y, z, pt])
-  }
-}
-const LOCK = { barY: RAW[RAW.length - 1][0], y: RAW[RAW.length - 1][1], z: RAW[RAW.length - 1][2] }
 /**
- * Re-sample the rows uniformly along the motion (bar travel + hip travel +
- * torso rotation), so the playback speed is even through the whole pull.
+ * Solve the whole pull (≈ 2–3 k pose solves). Done lazily on first use and
+ * memoised, so loading the clip registry stays cheap; the result is
+ * deterministic, so frame() stays pure.
  */
-export function resample(raw: number[][], n: number): number[][] {
-  const cum = [0]
-  for (let i = 1; i < raw.length; i++) {
-    const [b0, y0, z0, p0] = raw[i - 1]
-    const [b1, y1, z1, p1] = raw[i]
-    cum.push(cum[i - 1] + Math.hypot(b1 - b0, y1 - y0, z1 - z0, 0.5 * (p1 - p0) * DEG))
+function solvePull() {
+  const START = (() => {
+    const [y, z] = newton(
+      ([y, z]) => {
+        const { pose, c } = full(START_PITCH, 0, y, z, H_FLOOR)
+        const s = solvePose(pose)
+        return [legBarGap(s, 'l', c) - GAP, armResidual(s, 'l', gripL(c), ELBOW)]
+      },
+      [0.6, -0.3],
+      40,
+    )
+    return { y, z, pitch: START_PITCH }
+  })()
+
+  /** Raw rows [barY, pelvisY, pelvisZ, pitch]. */
+  const RAW: number[][] = [[H_FLOOR, START.y, START.z, START.pitch]]
+  {
+    let [y, z] = [START.y, START.z]
+    let pitch = START.pitch
+    for (let i = 1; i <= N1; i++) {
+      const barY = mix(H_FLOOR, H_KNEE, i / N1)
+      pitch = START.pitch - RISE_TO_KNEE * (i / N1)
+      const pt = pitch
+      ;[y, z] = newton(
+        ([y, z]) => {
+          const { pose, c } = full(pt, kOf(pt), y, z, barY)
+          const sp = solvePose(pose)
+          return [legBarGap(sp, 'l', c) - GAP, armResidual(sp, 'l', gripL(c), ELBOW)]
+        },
+        [y, z],
+      )
+      RAW.push([barY, y, z, pitch])
+    }
+    const { pose } = full(pitch, kOf(pitch), y, z, H_KNEE)
+    const kneeAtKnee = solvePose(pose).angles.lKnee
+    const pitchAtKnee = pitch
+    // hips and knees extend together (the knees lead a little): one progress value f
+    let barY = H_KNEE
+    for (let i = 1; i <= N2; i++) {
+      const f = 1 - Math.pow(1 - i / N2, 1.6)
+      const pt = mix(pitchAtKnee, PITCH_LOCK, f)
+      const knee = mix(kneeAtKnee, 3, Math.pow(f, 0.8))
+      ;[y, z, barY] = newton(
+        ([y, z, by]) => {
+          const { pose, c } = full(pt, kOf(pt), y, z, by)
+          const sp = solvePose(pose)
+          return [legResidual(sp, 'l', LEGS.l.plant, knee), legBarGap(sp, 'l', c) - GAP, armResidual(sp, 'l', gripL(c), ELBOW)]
+        },
+        [y, z, barY],
+      )
+      RAW.push([barY, y, z, pt])
+    }
   }
-  const out: number[][] = []
-  for (let k = 0; k <= n; k++) {
-    const d = (k / n) * cum[cum.length - 1]
-    let i = 1
-    while (i < cum.length - 1 && cum[i] < d) i++
-    const u = (d - cum[i - 1]) / (cum[i] - cum[i - 1] || 1)
-    out.push(raw[i].map((v, j) => mix(raw[i - 1][j], v, u)))
-  }
-  return out
+  const LOCK = { barY: RAW[RAW.length - 1][0], y: RAW[RAW.length - 1][1], z: RAW[RAW.length - 1][2] }
+  /** Rows [barY, pelvisY, pelvisZ, pitch, k]; k: 0 = start set-up … 1 = lockout (neck / scapula / spine details). */
+  const TABLE = resample(RAW, 40).map((r) => [...r, kOf(r[3])])
+  return { START, RAW, LOCK, TABLE }
 }
-/** Rows [barY, pelvisY, pelvisZ, pitch, k]; k: 0 = start set-up … 1 = lockout (neck / scapula / spine details). */
-const TABLE = resample(RAW, 40).map((r) => [...r, kOf(r[3])])
+let PULL: ReturnType<typeof solvePull> | undefined
+const pull = () => (PULL ??= solvePull())
 
 const timing = rep({
   first: 'concentric',
@@ -315,11 +326,11 @@ export const conventionalDeadlift = defineClip({
   ],
   frame(t) {
     const p = timing.progress(t) // 0 = bar on the floor, 1 = lockout
-    const [barY, y, z, pitch, k] = catmull(TABLE, p)
+    const [barY, y, z, pitch, k] = catmull(pull().TABLE, p)
     const { pose, c } = full(pitch, k, y, z, barY)
     return { pose, props: { bar: { center: c } }, effort: timing.effort(t) }
   },
 })
 
 /** Exposed for tests / docs. */
-export const deadliftSetup = { START, LOCK, BAR_Z, H_FLOOR, TABLE, RAW }
+export const deadliftSetup = { BAR_Z, H_FLOOR, solved: pull }
