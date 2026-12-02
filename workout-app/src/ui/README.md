@@ -84,7 +84,7 @@ Weight({ kg, showUnit? = true, sign?, size?, condensed? })   // canonical kg →
 Duration({ seconds, format?: 'clock'|'minutes'|'seconds', size?, condensed? })   · formatClock(sec)
 EmptyState({ title, description?, icon?, action?: {label, onClick, variant?, icon?}, fill? })
 Skeleton({ className }) · SkeletonText({ lines? }) · SkeletonRow({ leading? }) · SkeletonGroup({ label?, children })
-Toaster() (mounted in App; bottom-centre above the tab bar / rest timer / keypad) · toast(msg, opts) · toastUndo(msg, onUndo, opts?) · toastError(msg, opts?)
+Toaster() (mounted in App) · toast(msg, opts) (top) · toastUndo(msg, onUndo, opts?) / toastAction(msg, {label, onClick}, opts?) (bottom, above the tab bar / rest timer / keypad) · toastError(msg, opts?) (top; bottom when it has an action)
 useUnits() · useUnitLabel() · useWeightFormatter()       // (kg, withUnit?) => "82.5 ק״ג" for plain strings
 useAutoRepeat(action, { delay?, interval?, fastInterval?, accelerateAfter?, disabled? })  // spread on a <button>
 ```

@@ -2,15 +2,15 @@
  * Workout summary (/workout/summary/:sessionId). Calm: date, duration, volume,
  * sets; the PR list (the one authored moment: marks drawn in on the slow
  * spring); each exercise's best set with a delta vs last time (sign + arrow +
- * colour); "Update program targets"; optional bodyweight; Done → Train.
+ * colour); optional bodyweight; Done → Train. (Program target weights are a
+ * starting point only — history leads afterwards — so the summary no longer offers to overwrite them.)
  */
 import { useEffect, useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useParams } from 'wouter'
 import { navigate } from 'wouter/use-hash-location'
-import { useLatestBodyweight, useProgram, useSession, useSessionSets } from '@/app/hooks'
+import { useLatestBodyweight, useSession, useSessionSets } from '@/app/hooks'
 import { dayKey } from '@/core/dates'
-import { workingLoad } from '@/core/progression'
 import { getExerciseSets, logBodyweight, updateSession } from '@/core/repo'
 import type { PRKind } from '@/core/stats'
 import { isWorkingSet, traitsOf } from '@/core/stats'
@@ -38,7 +38,6 @@ import { Weight } from '@/ui/Weight'
 import { useUnitLabel, useUnits } from '@/ui/units'
 import { EnergySheet, EnergyValue, useSessionEnergy } from './components/Energy'
 import { LoadText, VolumeText } from './components/LoadText'
-import { setProgramTargets } from './data'
 import { useWorkoutIndex } from './hooks'
 import { bestSet, compareBest, liveTotals, sessionPRs, type Delta } from './logic'
 import { workoutStrings } from './strings'
@@ -222,8 +221,6 @@ function Summary({ session, sets }: { session: Session; sets: WorkoutSet[] }) {
       </Section>
 
       <Section gutter={false}>
-        <TargetsToggle session={session} done={done} />
-        <div className="h-6" />
         <ListGroup>
           <ListRow
             icon={<ScalesIcon />}
@@ -302,81 +299,6 @@ function DeltaTag({ delta }: { delta: Delta }) {
     </span>
   )
 }
-
-/* ───────────────────────── Program targets ───────────────────────── */
-
-const prevKey = (id: string) => `forma.workout.targetsPrev.${id}`
-
-function TargetsToggle({ session, done }: { session: Session; done: WorkoutSet[] }) {
-  const t = useStrings(workoutStrings)
-  const program = useProgram(session.programId ?? null)
-  const workout = program?.workouts.find((w) => w.id === session.workoutId)
-
-  // Written exactly where the workout screen reads it: slot.targetKg (kg, the working load;
-  // added load for bodyweight), keyed by the session exercise's slot, and only while the slot
-  // still holds that exercise (a replaced exercise's sets never become the old slot's target).
-  const targets = useMemo(() => {
-    const out: Record<string, number> = {}
-    if (!workout) return out
-    for (const se of session.exercises) {
-      const slot = se.slotId ? workout.exercises.find((x) => x.id === se.slotId) : undefined
-      if (!slot || slot.exerciseId !== se.exerciseId) continue
-      const w = workingLoad(done.filter((s) => s.sessionExerciseId === se.id))
-      if (w != null) out[slot.id] = w
-    }
-    return out
-  }, [workout, session.exercises, done])
-
-  const ids = Object.keys(targets)
-  const checked = !!workout && ids.length > 0 && ids.every((id) => workout.exercises.find((x) => x.id === id)?.targetKg === targets[id])
-  const [busy, setBusy] = useState(false)
-
-  if (program === undefined) return <Skeleton className="mx-4 h-14" />
-  if (!program || !workout || !ids.length) {
-    return (
-      <ListGroup>
-        <ListRow label={t.updateTargets} description={t.updateTargetsNone} disabled />
-      </ListGroup>
-    )
-  }
-
-  const toggle = async (on: boolean) => {
-    if (busy) return
-    setBusy(true)
-    try {
-      if (on) {
-        const prev = await setProgramTargets(program.id, workout.id, targets)
-        try {
-          sessionStorage.setItem(prevKey(session.id), JSON.stringify(prev))
-        } catch {
-          /* private mode: undo falls back to clearing */
-        }
-      } else {
-        let prev: Record<string, number | null> | null = null
-        try {
-          prev = JSON.parse(sessionStorage.getItem(prevKey(session.id)) || 'null')
-        } catch {
-          prev = null
-        }
-        await setProgramTargets(program.id, workout.id, prev ?? Object.fromEntries(ids.map((id) => [id, null])))
-      }
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <ListGroup>
-      <ListRow
-        label={t.updateTargets}
-        description={tpl(t.updateTargetsHelp, { name: <bdi>{session.title}</bdi> })}
-        switch={{ checked, onCheckedChange: (v) => void toggle(v) }}
-      />
-    </ListGroup>
-  )
-}
-
-/* ───────────────────────── Bodyweight ───────────────────────── */
 
 function BodyweightSheet({
   open,

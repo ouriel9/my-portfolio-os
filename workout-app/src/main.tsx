@@ -13,7 +13,7 @@ import { shouldSkipOnboarding } from '@/app/onboardingGate'
 import { ensureSeed } from '@/app/seed'
 import { applyTheme } from '@/app/settings'
 import { shellStrings } from '@/app/strings'
-import { toast, toastError } from '@/ui/Toaster'
+import { toast, toastAction, toastError } from '@/ui/Toaster'
 import { initRestTimerSync } from '@/features/timer/sync'
 
 const native = (() => {
@@ -88,9 +88,8 @@ function registerServiceWorker() {
       immediate: true,
       onNeedRefresh() {
         const t = shellStrings[getLocale()]
-        toast(t.updateAvailable, {
+        toastAction(t.updateAvailable, { label: t.reload, onClick: () => void updateSW(true) }, {
           duration: Number.POSITIVE_INFINITY,
-          action: { label: t.reload, onClick: () => void updateSW(true) },
         })
       },
       onOfflineReady() {

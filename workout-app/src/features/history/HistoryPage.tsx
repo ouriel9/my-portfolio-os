@@ -72,11 +72,19 @@ export default function HistoryPage() {
   const now = monthOf(Date.now())
   const canGoNext = ym.year < now.year || (ym.year === now.year && ym.month < now.month)
 
+  // Guard against double taps creating a second session while the first write is pending.
+  const starting = useRef(false)
   const startWorkout = async () => {
-    if (next) {
-      await startSession({ program: next.program, workout: next.workout })
-      navigate(routes.workout)
-    } else navigate(routes.train)
+    if (starting.current) return
+    starting.current = true
+    try {
+      if (next) {
+        await startSession({ program: next.program, workout: next.workout })
+        navigate(routes.workout)
+      } else navigate(routes.train)
+    } finally {
+      starting.current = false
+    }
   }
 
   if (!sessions || !programs) {

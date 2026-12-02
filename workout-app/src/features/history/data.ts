@@ -118,13 +118,17 @@ export async function restorePastExercise(r: RemovedExercise, d: FormaDB = db) {
 }
 
 /** Undo for repo.removeSet: put the set back at its old position, shifting later sets. */
-export async function restoreSet(snapshot: WorkoutSet, d: FormaDB = db) {
-  await d.transaction('rw', d.sets, async () => {
+/** Undo a set delete. Refuses (returns false) when its workout or exercise no longer exists. */
+export async function restoreSet(snapshot: WorkoutSet, d: FormaDB = db): Promise<boolean> {
+  return d.transaction('rw', d.sessions, d.sets, async () => {
+    const session = await d.sessions.get(snapshot.sessionId)
+    if (!session || !session.exercises.some((e) => e.id === snapshot.sessionExerciseId)) return false
     const siblings = (await d.sets.where('sessionExerciseId').equals(snapshot.sessionExerciseId).toArray()).sort((a, b) => a.index - b.index)
     const at = Math.min(snapshot.index, siblings.length)
     const ordered = [...siblings.filter((x) => x.id !== snapshot.id)]
     ordered.splice(at, 0, snapshot)
     await d.sets.bulkPut(ordered.map((x, i) => ({ ...x, index: i })))
+    return true
   })
 }
 

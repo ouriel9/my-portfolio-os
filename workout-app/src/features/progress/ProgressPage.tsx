@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 /**
  * Progress tab (/progress): weekly hard sets per muscle, recent PRs, the trained-exercise
  * list (sparklines → per-exercise charts) and bodyweight. New users get one line and
@@ -27,11 +28,19 @@ export default function ProgressPage() {
   const next = useNextWorkout()
   const [, navigate] = useLocation()
 
+  // Guard against double taps creating a second session while the first write is pending.
+  const starting = useRef(false)
   const startFirst = async () => {
-    if (next) {
-      await startSession({ program: next.program, workout: next.workout })
-      navigate(routes.workout)
-    } else navigate(routes.train)
+    if (starting.current) return
+    starting.current = true
+    try {
+      if (next) {
+        await startSession({ program: next.program, workout: next.workout })
+        navigate(routes.workout)
+      } else navigate(routes.train)
+    } finally {
+      starting.current = false
+    }
   }
 
   if (!sessions) {

@@ -257,3 +257,18 @@ describe('validateBackup field checks', () => {
     expect(s.endedAt).toBeNull()
   })
 })
+
+describe('startSession', () => {
+  it('a double tap never creates two active sessions', async () => {
+    const p = program()
+    const [a, b, c] = await Promise.all([
+      repo.startSession({ program: p, workout: p.workouts[0] }, d),
+      repo.startSession({ program: p, workout: p.workouts[0] }, d),
+      repo.startSession({ title: 'free' }, d),
+    ])
+    expect(b.id).toBe(a.id)
+    expect(c.id).toBe(a.id)
+    expect(await d.sessions.count()).toBe(1)
+    expect(await d.sets.count()).toBe(7)
+  })
+})

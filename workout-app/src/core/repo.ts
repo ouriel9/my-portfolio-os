@@ -101,44 +101,46 @@ export async function getActiveSession(d: FormaDB = db): Promise<Session | undef
  * Start a session from a program workout. Creates the session-exercise list
  * and one empty (not done) set row per planned set. Inputs stay empty — the UI
  * shows last time's numbers / the progression suggestion as placeholders.
+ * The "already active?" check runs inside the write transaction, so a double
+ * tap on "Start workout" can never create two active sessions.
  */
 export async function startSession(
   args: { program?: Program | null; workout?: ProgramWorkout | null; title?: string },
   d: FormaDB = db,
 ): Promise<Session> {
-  const existing = await getActiveSession(d)
-  if (existing) return existing
-  const now = Date.now()
-  const exercises: SessionExercise[] = (args.workout?.exercises ?? []).map((slot) => ({
-    id: uid(),
-    exerciseId: slot.exerciseId,
-    slotId: slot.id,
-    repMin: slot.repMin,
-    repMax: slot.repMax,
-    restSec: slot.restSec,
-    notes: slot.notes,
-    supersetGroup: slot.supersetGroup ?? null,
-  }))
-  const session: Session = {
-    id: uid(),
-    programId: args.program?.id ?? null,
-    workoutId: args.workout?.id ?? null,
-    title: args.workout?.name ?? args.title ?? '',
-    focus: args.workout?.focus,
-    startedAt: now,
-    endedAt: null,
-    exercises,
-  }
-  const sets: WorkoutSet[] = []
-  for (const [i, se] of exercises.entries()) {
-    const slot = args.workout!.exercises[i]
-    for (let k = 0; k < slot.sets; k++) sets.push(blankSet(session.id, se, k, now))
-  }
-  await d.transaction('rw', d.sessions, d.sets, async () => {
+  return d.transaction('rw', d.sessions, d.sets, async () => {
+    const existing = await getActiveSession(d)
+    if (existing) return existing
+    const now = Date.now()
+    const exercises: SessionExercise[] = (args.workout?.exercises ?? []).map((slot) => ({
+      id: uid(),
+      exerciseId: slot.exerciseId,
+      slotId: slot.id,
+      repMin: slot.repMin,
+      repMax: slot.repMax,
+      restSec: slot.restSec,
+      notes: slot.notes,
+      supersetGroup: slot.supersetGroup ?? null,
+    }))
+    const session: Session = {
+      id: uid(),
+      programId: args.program?.id ?? null,
+      workoutId: args.workout?.id ?? null,
+      title: args.workout?.name ?? args.title ?? '',
+      focus: args.workout?.focus,
+      startedAt: now,
+      endedAt: null,
+      exercises,
+    }
+    const sets: WorkoutSet[] = []
+    for (const [i, se] of exercises.entries()) {
+      const slot = args.workout!.exercises[i]
+      for (let k = 0; k < slot.sets; k++) sets.push(blankSet(session.id, se, k, now))
+    }
     await d.sessions.put(session)
     await d.sets.bulkPut(sets)
+    return session
   })
-  return session
 }
 
 function blankSet(sessionId: string, se: SessionExercise, index: number, now = Date.now(), kind: SetKind = 'normal'): WorkoutSet {
