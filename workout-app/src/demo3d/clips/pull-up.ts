@@ -52,7 +52,7 @@ const LEGS = { l: LEG, r: LEG }
  */
 const arm = (side: Side, q: number): GripArmSpec => {
   const k = 1 - (1 - q) * (1 - q)
-  return hold(side === 'l' ? A.gripL : A.gripR, side, { thumb: 'in', pole: [mix(1, 0.25, k), mix(-0.2, -1, k), mix(-0.4, 0.22, k)], poleSpace: 'body' })
+  return hold(side === 'l' ? A.gripL : A.gripR, side, { thumb: 'in', pole: [mix(1, 0.25, k), mix(-0.2, -1, k), mix(-0.4, 0.22, k)], poleSpace: 'body', wristFlex: (globalThis as any).__WF * q })
 }
 
 interface Trunk {
