@@ -139,7 +139,11 @@ export function DataSection() {
         />
         {storage && storage.persisted === false && storage.canPersist && (
           <li className="px-4 pb-3 ps-13">
-            <Button variant="secondary" onClick={() => void storage.protect()}>
+            <Button
+              variant="secondary"
+              className="h-auto! min-h-11 max-w-full whitespace-normal! py-2"
+              onClick={() => void storage.protect()}
+            >
               {t.protect}
             </Button>
             {storage.denied && <p className="mt-2 text-caption text-ink-2">{t.protectFailed}</p>}

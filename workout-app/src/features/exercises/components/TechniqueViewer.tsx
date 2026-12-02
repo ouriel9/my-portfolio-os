@@ -19,6 +19,7 @@ import { SegmentedControl } from '@/ui/SegmentedControl'
 import { select } from '@/native/haptics'
 import { useDocumentVisible, useInView, useMuscleColors } from '../hooks'
 import { exStrings } from '../strings'
+import { CLIP_IDS, hasClip } from '@/demo3d/clip-ids'
 import type { ViewerStatus } from './Viewer3D'
 
 const Viewer3D = lazy(() => import('./Viewer3D'))
@@ -26,7 +27,11 @@ const Viewer3D = lazy(() => import('./Viewer3D'))
 type Preset = 'front' | 'side' | 'back' | 'top' | 'three-quarter'
 const PRESETS: Preset[] = ['front', 'side', 'back', 'top', 'three-quarter']
 
-type Status = 'loading' | ViewerStatus | 'error'
+type Status = ViewerStatus | 'error'
+
+/** Known before the engine chunk loads (the clip-id manifest has no three.js). */
+const initialStatus = (clipId: string | null): ViewerStatus =>
+  hasClip(clipId) ? 'clip' : CLIP_IDS.length ? 'fallback' : 'none'
 
 export interface TechniqueViewerProps {
   exercise: ExerciseDef
@@ -49,7 +54,7 @@ export function TechniqueViewer({ exercise, compact, className }: TechniqueViewe
   const [userPlaying, setUserPlaying] = useState(!reduced)
   const [speed, setSpeed] = useState<1 | 0.5>(1)
   const [preset, setPreset] = useState<Preset>('three-quarter')
-  const [status, setStatus] = useState<Status>('loading')
+  const [status, setStatus] = useState<Status>(() => initialStatus(exercise.animation))
   const [ready, setReady] = useState(false)
   const [touched, setTouched] = useState(false)
   // After a drag the view is "free": no preset is selected, and tapping any preset
@@ -69,7 +74,7 @@ export function TechniqueViewer({ exercise, compact, className }: TechniqueViewe
 
   const animated = status === 'clip'
   const playing = animated && userPlaying && onScreen && docVisible
-  const showControls = status === 'clip' || status === 'fallback' || status === 'loading'
+  const showControls = status === 'clip' || status === 'fallback'
 
   return (
     <div className={cn('flex flex-col gap-3', className)}>
@@ -92,7 +97,7 @@ export function TechniqueViewer({ exercise, compact, className }: TechniqueViewe
           compact ? 'aspect-[16/10]' : 'aspect-[4/3]',
         )}
       >
-        {mounted && status !== 'error' && (
+        {mounted && status !== 'error' && status !== 'none' && (
           <ViewerBoundary onError={onError}>
             <Suspense fallback={null}>
               <div
@@ -127,10 +132,16 @@ export function TechniqueViewer({ exercise, compact, className }: TechniqueViewe
           </div>
         )}
 
-        {(status === 'error' || status === 'none') && (
+        {status === 'error' && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-8 text-center">
             <CubeIcon aria-hidden className="size-10 text-ink-3" />
             <p className="max-w-[28ch] text-body text-ink-2">{t.viewerError}</p>
+          </div>
+        )}
+        {status === 'none' && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 px-8 text-center">
+            <CubeIcon aria-hidden className="mb-2 size-10 text-ink-3" />
+            <p className="text-label text-ink">{t.demoPreparing}</p>
           </div>
         )}
 

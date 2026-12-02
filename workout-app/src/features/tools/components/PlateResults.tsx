@@ -47,7 +47,7 @@ export function PlateResults({ calc, units, onPickTarget, className }: PlateResu
         {calc.status === 'nearest' && calc.result && calc.target != null && (
           <div className="mb-4 flex flex-col gap-3">
             <p className="text-body text-ink">{t.notExact}</p>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-2">
               {calc.result.under != null && calc.result.under >= calc.bar && (
                 <NearestButton label={t.under} value={calc.result.under} delta={calc.result.under - calc.target} unit={unit} onPick={onPickTarget} />
               )}
@@ -116,7 +116,7 @@ function NearestButton({
   return (
     <Button variant="secondary" size="lg" className="h-auto min-h-14 flex-col gap-0 px-3 py-1.5" onClick={() => onPick(value)}>
       <span className="text-caption font-medium text-ink-2">{label}</span>
-      <span className="flex items-baseline gap-1.5">
+      <span className="flex flex-wrap items-baseline justify-center gap-x-1.5">
         <Num value={value} unit={unit} className="text-body font-semibold" />
         <Num value={Math.round(delta * 100) / 100} sign className="text-caption font-medium text-ink-2" />
       </span>
@@ -142,11 +142,12 @@ export function BarSwitch({
   const unit = useUnitLabel()
   const options = [...new Set([...barChoices(units), settingsBar])].sort((a, b) => b - a)
   return (
-    <div className={cn('flex items-center gap-3', className)}>
+    <div className={cn('flex flex-wrap items-center gap-x-3 gap-y-2', className)}>
       <span className="shrink-0 text-label text-ink-2">
         {t.bar} <span className="font-medium">({unit})</span>
       </span>
       <SegmentedControl
+        className="min-w-0 flex-1 basis-48"
         label={t.bar}
         value={String(value)}
         onValueChange={(v) => onChange(Number(v))}

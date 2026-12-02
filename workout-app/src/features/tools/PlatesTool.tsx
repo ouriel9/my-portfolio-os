@@ -26,7 +26,7 @@ export function PlatesTool() {
       <div className="flex flex-col px-4">
         <TargetField state={state} />
         <PlateCalcBody state={state} />
-        <div className="mt-6 flex items-center justify-between gap-3 border-t border-line pt-3">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-x-3 border-t border-line pt-3">
           <p className="text-caption text-ink-2">{t.platesFromSettings}</p>
           <Button
             variant="ghost"

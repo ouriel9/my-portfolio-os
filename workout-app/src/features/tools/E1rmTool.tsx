@@ -85,7 +85,7 @@ export function E1rmTool() {
             <p className="mt-2 text-body text-danger">{t.tooManyReps}</p>
           ) : e1rm ? (
             <>
-              <Num value={e1rm} maxDecimals={1} unit={unit} size="num-lg" condensed className="mt-1 block font-bold text-ink" />
+              <Num value={e1rm} maxDecimals={1} unit={unit} size="num-lg" condensed className="mt-1 block font-bold text-ink whitespace-normal! [overflow-wrap:anywhere]" />
               <p className="mt-3 text-caption text-ink-2">{t.formula}</p>
             </>
           ) : (
