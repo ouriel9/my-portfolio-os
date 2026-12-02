@@ -32,13 +32,12 @@ let lastIndex: { data: TrainingData; lookup: (id: string) => ExerciseDef; index:
 
 /**
  * All finished sessions + their done sets (heavy; see the header). The read starts once
- * the screen's own small queries have had a head start (idle callback), and the last
- * result is reused while it refreshes.
+ * `enabled` and the browser is idle, and the last result is reused while it refreshes.
  */
-export function useTrainingData(): TrainingData | undefined {
+export function useTrainingData(enabled = true): TrainingData | undefined {
   const [ready, setReady] = useState(!!lastData)
   useEffect(() => {
-    if (ready) return
+    if (ready || !enabled) return
     const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void }
     if (w.requestIdleCallback) {
       const id = w.requestIdleCallback(() => setReady(true), { timeout: 600 })
@@ -46,7 +45,7 @@ export function useTrainingData(): TrainingData | undefined {
     }
     const t = setTimeout(() => setReady(true), 300)
     return () => clearTimeout(t)
-  }, [ready])
+  }, [ready, enabled])
   const live = useLiveQuery(async () => {
     if (!ready) return undefined
     const [sessions, sets, bodyweights, programs] = await Promise.all([
@@ -116,8 +115,12 @@ export function buildIndex(data: TrainingData, lookup: (id: string) => ExerciseD
   }
 }
 
-export function useTrainingIndex(): TrainingIndex | undefined {
-  const data = useTrainingData()
+/**
+ * The full-history index. Pass `enabled = false` until the screen's own first data has
+ * arrived, so this heavy read does not queue in front of it in IndexedDB.
+ */
+export function useTrainingIndex(enabled = true): TrainingIndex | undefined {
+  const data = useTrainingData(enabled)
   const lookup = useExerciseLookup()
   return useMemo(() => {
     if (!data) return undefined

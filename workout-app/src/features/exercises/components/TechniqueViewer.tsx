@@ -179,12 +179,12 @@ export function TechniqueViewer({ exercise, compact, className }: TechniqueViewe
               <span
                 aria-hidden
                 className={cn(
-                  'flex h-11 items-center gap-1.5 px-2 text-caption text-ink-2 transition-opacity duration-moderate',
+                  'flex h-11 min-w-0 items-center gap-1.5 px-2 text-caption text-ink-2 transition-opacity duration-moderate',
                   touched ? 'opacity-0' : 'opacity-100',
                 )}
               >
-                <CubeIcon className="size-4" />
-                {t.dragHint}
+                <CubeIcon className="size-4 shrink-0" />
+                <span className="truncate">{t.dragHint}</span>
               </span>
             )}
           </div>

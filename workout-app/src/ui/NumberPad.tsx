@@ -343,7 +343,7 @@ export function NumberPadDisplay({
         onClick={onClick}
         className={cn(
           'press flex h-14 min-w-0 items-center justify-center rounded-md border-2 bg-surface px-3',
-          active ? 'border-focus' : 'border-transparent',
+          active ? 'border-focus' : 'border-transparent light:border-line',
           invalid && 'border-danger',
         )}
       >

@@ -126,9 +126,9 @@ export default function LibraryPage() {
                 <ListGroup
                   key={w.key}
                   title={
-                    <span className="flex min-w-0 items-center gap-2">
+                    <span className="flex items-center gap-2">
                       <DayTag index={w.index} label={w.name} size="sm" />
-                      {w.focus && <span className="truncate">{w.focus}</span>}
+                      {w.focus && <span>{w.focus}</span>}
                     </span>
                   }
                 >

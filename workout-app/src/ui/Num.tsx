@@ -1,7 +1,10 @@
 /**
  * Num — every number on screen goes through this (or <Weight>/<Duration>).
- * Large value + small, lighter unit on the same baseline, tabular digits, wrapped in
- * <bdi dir="ltr"> so "82.5 ק״ג × 8" never reorders inside Hebrew text (W3, D1).
+ * Large value + small, lighter unit on the same baseline, tabular digits, isolated
+ * in a <bdi> so it never reorders the surrounding text (W3, D1).
+ * The value itself is always an LTR run ("80 × 8", "−2.5"). With a unit, the
+ * isolate takes the reading direction, so Hebrew reads "70 ק״ג" (unit to the
+ * left of the number on screen) and English reads "70 kg".
  *
  *   <Num value={8} />                                  // inherits size: inline in a sentence/row
  *   <Num value={82.5} unit="ק״ג" size="num" condensed />  // 32 px set-input numeral
@@ -12,6 +15,7 @@
  */
 import type { ReactNode } from 'react'
 import { formatNumber } from '@/core/units'
+import { useLocale } from '@/i18n'
 import { cn } from './cn'
 
 export type NumSize = 'inherit' | 'num' | 'num-lg' | 'timer'
@@ -58,9 +62,12 @@ export function Num({
   className,
   unitClassName,
 }: NumProps) {
+  const hasUnit = unit != null && unit !== ''
+  const rtl = useLocale() === 'he' && hasUnit
+  const text = formatNum(value, maxDecimals, sign, placeholder)
   return (
     <bdi
-      dir="ltr"
+      dir={rtl ? 'rtl' : 'ltr'}
       className={cn(
         'whitespace-nowrap',
         condensed === 'compressed' ? 'num-compressed' : condensed ? 'num-condensed' : 'num',
@@ -68,8 +75,8 @@ export function Num({
         className,
       )}
     >
-      {formatNum(value, maxDecimals, sign, placeholder)}
-      {unit != null && unit !== '' && (
+      {rtl ? <span dir="ltr">{text}</span> : text}
+      {hasUnit && (
         <span
           className={cn(
             'ms-[0.25em] align-baseline font-medium text-ink-2 [font-stretch:100%] [font-variation-settings:normal]',

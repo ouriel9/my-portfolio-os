@@ -78,30 +78,33 @@ export function ExercisePickerSheet({
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
+      onOpenChangeComplete={(o) => {
+        if (o) return
+        setQuery('')
+        setFilters(NO_FILTERS)
+      }}
       title={title ?? t.pickerTitle}
       fullHeight
       keyboardAware
       initialFocus={inputRef}
       contentClassName="pt-0"
     >
-      {open && (
-        <PickerBody
-          inputRef={inputRef}
-          query={query}
-          setQuery={setQuery}
-          filters={filters}
-          setFilters={setFilters}
-          openFilters={() => setFiltersOpen(true)}
-          excludeIds={excludeIds}
-          suggestedIds={suggestedIds}
-          onlyIds={onlyIds}
-          allowCreate={allowCreate}
-          onPick={pick}
-          onCreate={() => setCreateOpen(true)}
-          filtersOpen={filtersOpen}
-          setFiltersOpen={setFiltersOpen}
-        />
-      )}
+      <PickerBody
+        inputRef={inputRef}
+        query={query}
+        setQuery={setQuery}
+        filters={filters}
+        setFilters={setFilters}
+        openFilters={() => setFiltersOpen(true)}
+        excludeIds={excludeIds}
+        suggestedIds={suggestedIds}
+        onlyIds={onlyIds}
+        allowCreate={allowCreate}
+        onPick={pick}
+        onCreate={() => setCreateOpen(true)}
+        filtersOpen={filtersOpen}
+        setFiltersOpen={setFiltersOpen}
+      />
       {allowCreate && (
         <CustomExerciseSheet
           open={createOpen}

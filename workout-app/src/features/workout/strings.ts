@@ -11,7 +11,7 @@ export const workoutStrings = defineStrings({
     finish: 'Finish',
     finishWorkout: 'Finish workout',
     elapsed: 'Elapsed',
-    leave: 'Back to tabs',
+    leave: 'Back to main screen',
 
     colSet: 'Set',
     colPrevious: 'Previous',
@@ -177,7 +177,7 @@ export const workoutStrings = defineStrings({
     finish: 'סיום',
     finishWorkout: 'סיום אימון',
     elapsed: 'זמן אימון',
-    leave: 'חזרה ללשוניות',
+    leave: 'חזרה למסך הראשי',
 
     colSet: 'סט',
     colPrevious: 'קודם',
@@ -218,7 +218,7 @@ export const workoutStrings = defineStrings({
     replaceTitle: (name: string) => `החלפת ${name}`,
     addExerciseTitle: 'הוספת תרגיל',
 
-    removedExercise: (name: string) => `${name} הוסר מהאימון`,
+    removedExercise: (name: string) => `הוסר מהאימון: ${name}`,
     setDeleted: (n: number) => `סט ${n} נמחק`,
     deleteSet: 'מחיקת הסט',
     swipeDelete: 'מחיקה',

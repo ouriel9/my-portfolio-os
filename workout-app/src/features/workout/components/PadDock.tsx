@@ -106,7 +106,7 @@ export function PadDock(props: PadDockProps) {
       initial={{ y: '100%' }}
       animate={{ y: 0 }}
       transition={spring.moderate}
-      className="fixed inset-x-0 z-timer border-t border-line bg-raised shadow-overlay"
+      className="fixed inset-x-0 z-timer border-t border-line bg-raised shadow-overlay light:border-t-0"
       style={{ bottom: 'var(--rest-dock-h, 0px)' }}
     >
       <div className="mx-auto max-w-xl px-2 pb-[calc(0.5rem+var(--safe-bottom))]">

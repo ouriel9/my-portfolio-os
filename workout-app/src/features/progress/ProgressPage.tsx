@@ -23,7 +23,7 @@ export default function ProgressPage() {
   const s = useStrings(progressStrings)
   const sessions = useFinishedSessions()
   const bodyweights = useBodyweights()
-  const index = useTrainingIndex()
+  const index = useTrainingIndex(!!sessions && !!bodyweights)
   const next = useNextWorkout()
   const [, navigate] = useLocation()
 

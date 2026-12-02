@@ -169,7 +169,7 @@ function SessionChunk({
   const sets = useSetsOfSessions(sessions.map((x) => x.id))
   const bodyweights = useBodyweights()
   const traitsFor = useTraitsFor()
-  const index = useTrainingIndex()
+  const index = useTrainingIndex(!!sets && !!bodyweights)
   const bwAt = useMemo(() => makeBodyweightAt(bodyweights ?? []), [bodyweights])
 
   if (!sets || !bodyweights) {

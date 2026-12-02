@@ -214,7 +214,6 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
         setTimeout(() => inFlight.current.delete(setId), 250)
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   )
 
@@ -367,8 +366,7 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
         setStopwatch({ setId, startedAt: Date.now() })
       },
     }),
-    // Sheet setters are stable per render cycle; handlers read state from `latest`.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Sheet `show`/`hide` only call stable state setters; handlers read state from `latest`.
     [toggle, openPad, ensureVisible, stopStopwatch],
   )
 

@@ -8,6 +8,8 @@ import { DEFAULT_TEMPLATE_ID, TEMPLATES } from '@/data/programs'
 import { getLocale } from '@/i18n'
 
 export async function ensureSeed() {
+  // Only on a fresh install: a user who deleted every program must not get it back on reload.
+  if ((await getSettings()).onboarded) return
   const count = await db.programs.count()
   if (count > 0) return
   const tpl = TEMPLATES.find((t) => t.id === DEFAULT_TEMPLATE_ID)!

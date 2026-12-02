@@ -59,7 +59,7 @@ export const toolStrings = defineStrings({
     workingReps: 'Working reps',
     equipment: 'Equipment',
     barbell: 'Barbell',
-    other: 'Dumbbells, machine',
+    other: 'Dumbbell, machine',
     warmupSets: 'Warm-up sets',
     workingSet: 'Working set',
     emptyBar: 'Empty bar',

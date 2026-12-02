@@ -9,7 +9,7 @@ import { uid } from '@/core/id'
 import { dayKey } from '@/core/dates'
 import { getSettings, updateSettings } from '@/core/repo'
 import type { Session, SessionExercise, WorkoutSet } from '@/core/types'
-import { ensureSeed } from '@/app/seed'
+import { ensureSeed, installTemplate } from '@/app/seed'
 
 /** Deterministic PRNG so screenshots are stable. */
 function rng(seed: number) {
@@ -36,6 +36,7 @@ export async function seedDemoHistory(opts: { weeks?: number; leaveActive?: bool
     await db.bodyweights.clear()
   })
   await ensureSeed()
+  if ((await db.programs.count()) === 0) await installTemplate('my-ab')
   const settings = await getSettings()
   const program = (await db.programs.get(settings.activeProgramId!)) ?? (await db.programs.toCollection().first())!
   const rand = rng(42)
