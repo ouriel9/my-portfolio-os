@@ -3,6 +3,7 @@
  *  - tap a set → weight / reps / type on the NumberPad (SetEditorSheet); add sets; delete
  *    a set with undo;
  *  - date + start time (sets move with it), duration, bodyweight, notes;
+ *  - estimated calories (core/energy) with an info sheet;
  *  - delete the whole workout (ConfirmDialog naming it, then undo);
  *  - PR marks are recomputed live from each exercise's full history.
  * All writes go through core/repo or ./data.
@@ -20,7 +21,8 @@ import { formatNumber, fromDisplay, toDisplay } from '@/core/units'
 import { useExerciseLookup } from '@/data/library'
 import { fmtDate, useL, useStrings } from '@/i18n'
 import { tap } from '@/native/haptics'
-import { usePrograms, dayIndexOf, sessionSummary } from '@/features/progress/data'
+import { usePrograms, dayIndexOf, sessionEnergy, sessionSummary, useGroupOf } from '@/features/progress/data'
+import { Kcal } from '@/features/progress/components/Kcal'
 import { useProgressFormat } from '@/features/progress/format'
 import { makeBodyweightAt } from '@/features/progress/lib/bodyweight'
 import { exercisePRs } from '@/features/progress/lib/prFeed'
@@ -31,7 +33,7 @@ import { ConfirmDialog } from '@/ui/ConfirmDialog'
 import { DayTag } from '@/ui/DayTag'
 import { Duration } from '@/ui/Duration'
 import { EmptyState } from '@/ui/EmptyState'
-import { CalendarBlankIcon, ForwardIcon, NoteIcon, PencilSimpleIcon, PlusIcon, ScalesIcon, TimerIcon, TrashIcon } from '@/ui/icons'
+import { CalendarBlankIcon, ForwardIcon, InfoIcon, NoteIcon, PencilSimpleIcon, PlusIcon, ScalesIcon, TimerIcon, TrashIcon } from '@/ui/icons'
 import { ListGroup, ListRow } from '@/ui/List'
 import { Num } from '@/ui/Num'
 import { PageHeader } from '@/ui/PageHeader'
@@ -42,11 +44,12 @@ import { toastUndo } from '@/ui/Toaster'
 import { useUnitLabel, useUnits } from '@/ui/units'
 import { Weight } from '@/ui/Weight'
 import { addPastSet, moveSession, restoreSession, restoreSet, setSessionDuration, snapshotSession } from './data'
+import { EnergySheet } from './components/EnergySheet'
 import { DateTimeSheet, NotesSheet } from './components/SessionSheets'
 import { SetEditorSheet } from './components/SetEditorSheet'
 import { historyStrings } from './strings'
 
-type Editor = 'date' | 'duration' | 'bodyweight' | 'notes' | 'delete' | null
+type Editor = 'date' | 'duration' | 'bodyweight' | 'notes' | 'delete' | 'energy' | null
 
 export default function SessionDetailPage() {
   const s = useStrings(historyStrings)
@@ -61,6 +64,7 @@ export default function SessionDetailPage() {
   const units = useUnits()
   const unit = useUnitLabel()
   const fmt = useProgressFormat()
+  const groupOf = useGroupOf()
 
   const [editing, setEditing] = useState<{ setId: string; number: number } | null>(null)
   const [editorOpen, setEditorOpen] = useState(false)
@@ -129,6 +133,7 @@ export default function SessionDetailPage() {
   const editingSet = editing ? sets.find((x) => x.id === editing.setId) ?? null : null
   const editingEx = editingSet ? lookup(editingSet.exerciseId) : null
   const bwGhost = bwAt(session.startedAt)
+  const energy = sessionEnergy(session, sets, groupOf, bwAt)
 
   const openSet = (set: WorkoutSet, number: number) => {
     tap()
@@ -170,6 +175,20 @@ export default function SessionDetailPage() {
           <>
             <span aria-hidden>·</span>
             <Num value={fmt.value('volume', fmt.toUnit('volume', summary.volumeKg))} unit={unit} />
+          </>
+        )}
+        {energy && (
+          <>
+            <span aria-hidden>·</span>
+            <button
+              type="button"
+              aria-label={s.energyOpen}
+              onClick={() => setSheet('energy')}
+              className="press hit-44 inline-flex items-center gap-1 rounded-sm text-ink-2 underline decoration-control decoration-dotted underline-offset-4"
+            >
+              <Kcal value={energy.kcal} />
+              <InfoIcon aria-hidden size={16} className="text-ink-3" />
+            </button>
           </>
         )}
         {prCount > 0 && (
@@ -346,6 +365,15 @@ export default function SessionDetailPage() {
         notes={session.notes ?? ''}
         onSave={(v) => void updateSession(session.id, { notes: v || undefined })}
       />
+
+      {energy && (
+        <EnergySheet
+          open={sheet === 'energy'}
+          onOpenChange={(o) => setSheet(o ? 'energy' : null)}
+          energy={energy}
+          bodyweightKg={session.bodyweightKg ?? bwAt(session.startedAt)}
+        />
+      )}
 
       <ConfirmDialog
         open={sheet === 'delete'}

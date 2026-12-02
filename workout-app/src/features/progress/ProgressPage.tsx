@@ -62,7 +62,7 @@ export default function ProgressPage() {
   return (
     <>
       <PageHeader title={s.title} />
-      <WeeklyMuscleSets />
+      <WeeklyMuscleSets sessions={sessions} bodyweights={bodyweights ?? []} />
       <div className="mt-8">
         {index ? (
           <RecentPRs index={index} />

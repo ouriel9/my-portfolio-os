@@ -15,7 +15,7 @@ import { dayKey, parseDayKey } from '@/core/dates'
 import { startSession } from '@/core/repo'
 import type { Program, Session } from '@/core/types'
 import { fmtDate, useLocale, useStrings } from '@/i18n'
-import { dayIndexOf, sessionSummary, usePrograms, useSetsOfSessions, useTraitsFor, useTrainingIndex } from '@/features/progress/data'
+import { dayIndexOf, sessionEnergy, sessionSummary, useGroupOf, usePrograms, useSetsOfSessions, useTraitsFor, useTrainingIndex } from '@/features/progress/data'
 import { makeBodyweightAt } from '@/features/progress/lib/bodyweight'
 import { weekStartFor } from '@/features/progress/lib/weeks'
 import { Button } from '@/ui/Button'
@@ -169,6 +169,7 @@ function SessionChunk({
   const sets = useSetsOfSessions(sessions.map((x) => x.id))
   const bodyweights = useBodyweights()
   const traitsFor = useTraitsFor()
+  const groupOf = useGroupOf()
   const index = useTrainingIndex(!!sets && !!bodyweights)
   const bwAt = useMemo(() => makeBodyweightAt(bodyweights ?? []), [bodyweights])
 
@@ -202,6 +203,7 @@ function SessionChunk({
                 summary={sessionSummary(x, sets.get(x.id) ?? [], traitsFor, bwAt)}
                 prs={index?.feed.countBySession.get(x.id) ?? 0}
                 dayIndex={dayIndexOf(x, programs)}
+                kcal={sessionEnergy(x, sets.get(x.id) ?? [], groupOf, bwAt)?.kcal ?? null}
               />
             </div>
           </li>

@@ -16,11 +16,14 @@ import { BackIcon, ForwardIcon } from '@/ui/icons'
 import { Num } from '@/ui/Num'
 import { Section } from '@/ui/Section'
 import { Skeleton, SkeletonGroup } from '@/ui/Skeleton'
-import { useSetsBetween } from '../data'
+import type { BodyweightEntry, Session, WorkoutSet } from '@/core/types'
+import { sessionEnergy, useGroupOf, useSetsBetween } from '../data'
+import { makeBodyweightAt } from '../lib/bodyweight'
+import { Kcal } from './Kcal'
 import { groupByBand, muscleRows, shiftWeek, weekStartFor, type BandGroup } from '../lib/weeks'
 import { progressStrings } from '../strings'
 
-export function WeeklyMuscleSets() {
+export function WeeklyMuscleSets({ sessions: finished, bodyweights }: { sessions: Session[]; bodyweights: BodyweightEntry[] }) {
   const s = useStrings(progressStrings)
   const c = useStrings(common)
   const locale = useLocale()
@@ -32,14 +35,25 @@ export function WeeklyMuscleSets() {
   const end = shiftWeek(start, 1)
 
   const weekSets = useSetsBetween(start, end)
-  const { rows, sessions, hardSets } = useMemo(() => {
+  const groupOf = useGroupOf()
+  const bwAt = useMemo(() => makeBodyweightAt(bodyweights), [bodyweights])
+  const { rows, sessions, hardSets, kcal } = useMemo(() => {
     const sets = weekSets ?? []
+    const bySession = new Map<string, WorkoutSet[]>()
+    for (const x of sets) bySession.set(x.sessionId, [...(bySession.get(x.sessionId) ?? []), x])
+    // Active kcal of this week's finished workouts (an open workout counts once it ends).
+    let kcal = 0
+    for (const sess of finished) {
+      const own = bySession.get(sess.id)
+      if (own) kcal += sessionEnergy(sess, own, groupOf, bwAt)?.kcal ?? 0
+    }
     return {
       rows: muscleRows(setsPerMuscle(sets, lookup)),
-      sessions: new Set(sets.map((x) => x.sessionId)).size,
+      sessions: bySession.size,
       hardSets: sets.filter(isHardSet).length,
+      kcal,
     }
-  }, [weekSets, lookup])
+  }, [weekSets, lookup, finished, groupOf, bwAt])
 
   const groups = groupByBand(rows)
   const max = Math.max(25, Math.ceil(Math.max(0, ...rows.map((r) => r.sets)) / 5) * 5)
@@ -77,7 +91,14 @@ export function WeeklyMuscleSets() {
         <p className="py-6 text-body text-ink-2">{s.noSetsWeek}</p>
       ) : (
         <div className="flex flex-col">
-          <p className="-mt-1 mb-3 text-body text-ink-2">{s.weekSummary(sessions, hardSets)}</p>
+          <p className="-mt-1 mb-3 flex flex-wrap gap-x-1.5 text-body text-ink-2">
+            <span>{s.weekSummary(sessions, hardSets)}</span>
+            {kcal > 0 && (
+              <span>
+                · <Kcal value={kcal} /> <span className="text-caption">({s.weekKcal})</span>
+              </span>
+            )}
+          </p>
           {/* Ruler: the productive band's edges on the bar scale. */}
           <div aria-hidden className="grid grid-cols-[minmax(0,7.5rem)_1fr_2.75rem] gap-3">
             <span />

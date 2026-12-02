@@ -130,29 +130,37 @@ function NextHero({ snap, program }: { snap: TrainSnapshot; program: Program }) 
       />
 
       <div className="-mt-2 px-4">
+        {/* One quiet line; each item stays whole, wrapping only happens at the separators. */}
         <p className="text-caption text-ink-2">
-          {lastDone(info?.lastEndedAt)}
-          {workout.exercises.length > 0 && (
-            <>
-              {' · '}
-              <Interp text={t.exercises(workout.exercises.length)} values={{ n: <Num value={workout.exercises.length} /> }} />
-            </>
-          )}
-          {minutes != null && (
-            <>
-              {' · '}
-              <Interp text={t.aboutMinutes} values={{ n: <Num value={minutes} unit={c.min} /> }} />
-            </>
-          )}
-          {kcal != null && (
-            <>
-              {' · '}
-              <span aria-hidden>
-                <Interp text={t.aboutKcal} values={{ n: <Num value={kcal} unit={t.kcal} /> }} />
+          {[
+            <span key="last">{lastDone(info?.lastEndedAt)}</span>,
+            workout.exercises.length > 0 && (
+              <span key="ex">
+                <Interp text={t.exercises(workout.exercises.length)} values={{ n: <Num value={workout.exercises.length} /> }} />
               </span>
-              <span className="sr-only">{t.kcalLabel(kcal)}</span>
-            </>
-          )}
+            ),
+            minutes != null && (
+              <span key="min">
+                <Interp text={t.aboutMinutes} values={{ n: <Num value={minutes} unit={c.min} /> }} />
+              </span>
+            ),
+            kcal != null && (
+              <span key="kcal">
+                <span aria-hidden>
+                  <Interp text={t.aboutKcal} values={{ n: <Num value={kcal} unit={t.kcal} /> }} />
+                </span>
+                <span className="sr-only">{t.kcalLabel(kcal)}</span>
+              </span>
+            ),
+          ]
+            .filter(Boolean)
+            .map((item, i, all) => (
+              <span key={i} className="whitespace-nowrap">
+                {item}
+                {i < all.length - 1 && <span aria-hidden>{' ·'}</span>}
+                {i < all.length - 1 && ' '}
+              </span>
+            ))}
         </p>
         {next.overridden && <p className="text-caption text-ink-2">{t.pickedInstead(p.workout(next.rotation.name))}</p>}
       </div>

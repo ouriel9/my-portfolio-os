@@ -8,7 +8,7 @@ import * as THREE from 'three'
 import { type V3, add, addScaled, clamp, cross, dot, normalize, scale, sub } from '../rig/math'
 import { type PoseSpec, type SolvedPose, solvePose } from '../rig/pose'
 import { landmark } from '../rig/landmarks'
-import { type Materials, PartBuilder, geo } from './kit'
+import { type Materials, PartBuilder, createMaterials, geo } from './kit'
 
 const X: V3 = [1, 0, 0]
 const Y: V3 = [0, 1, 0]
@@ -70,10 +70,11 @@ export function addHandle(b: PartBuilder, c: V3, axis: V3, len = 0.14) {
 
 /**
  * Weight-stack tower (guide rods, shrouds, static + moving plates) added to
- * `parent` and flagged as an occluder (it fades when it hides the figure).
- * Returns setLift(metres).
+ * `parent`. With `occluder`, the tower gets its own materials and is flagged
+ * so it fades when it hides the figure. Returns setLift(metres).
  */
-export function stackTower(parent: THREE.Object3D, mats: Materials, base: V3, height = 1.55) {
+export function stackTower(parent: THREE.Object3D, shared: Materials, base: V3, height = 1.55, occluder = false) {
+  const mats = occluder ? createMaterials() : shared
   const b = new PartBuilder()
   const [x, , z] = base
   for (const sx of [-1, 1]) {
@@ -86,7 +87,7 @@ export function stackTower(parent: THREE.Object3D, mats: Materials, base: V3, he
   b.add('frame', geo.tube([x - 0.25, 0.03, z], [x + 0.25, 0.03, z], 0.07, 0.36, Z))
   for (let i = 0; i < 8; i++) b.add('stack', geo.box([x, 0.09 + i * 0.04, z], [0.27, 0.036, 0.12], 0.006))
   const tower = new THREE.Group()
-  tower.userData.occluder = true
+  tower.userData.occluder = occluder
   tower.add(b.build(mats, 'stack'))
   const mb = new PartBuilder()
   for (let i = 8; i < 13; i++) mb.add('stack', geo.box([x, 0.09 + i * 0.04, z], [0.27, 0.036, 0.12], 0.006))

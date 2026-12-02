@@ -171,6 +171,22 @@ export const workoutStrings = defineStrings({
     },
     deltaUp: 'up',
     deltaDown: 'down',
+
+    // Energy estimate
+    calories: 'Calories',
+    kcal: 'kcal',
+    energyAria: (n: string) => `About ${n} kcal. Show how this is estimated`,
+    energyTitle: 'Estimated calories',
+    energyRange: 'Likely range',
+    energyTotal: 'Including resting',
+    energyIntensity: 'Intensity',
+    energyBodyweight: 'Bodyweight',
+    energyAssumed: 'assumed',
+    energyMethod:
+      'Active calories only: what this workout burned on top of your resting metabolism. Estimated as MET × bodyweight × time, with MET values from the {source}. Strength training estimates are rough, so read it as a range ({band}).',
+    energySource: 'Compendium of Physical Activities',
+    energyAssumedNote: 'Calculated for {kg} because no bodyweight is logged. Log yours for a closer estimate.',
+    energyLogBw: 'Log bodyweight',
   },
   he: {
     workoutTitle: (name: string) => `אימון ${name}`,
@@ -336,6 +352,21 @@ export const workoutStrings = defineStrings({
     },
     deltaUp: 'עלייה',
     deltaDown: 'ירידה',
+
+    calories: 'קלוריות',
+    kcal: 'קק״ל',
+    energyAria: (n: string) => `בערך ${n} קק״ל. הצגת אופן החישוב`,
+    energyTitle: 'הערכת קלוריות',
+    energyRange: 'טווח סביר',
+    energyTotal: 'כולל מנוחה',
+    energyIntensity: 'עצימות',
+    energyBodyweight: 'משקל גוף',
+    energyAssumed: 'הנחה',
+    energyMethod:
+      'קלוריות פעילות בלבד: מה שהאימון שרף מעבר לחילוף החומרים במנוחה. החישוב: MET × משקל גוף × זמן, לפי ערכי MET מ־{source}. הערכות לאימוני כוח הן גסות, ולכן כדאי להסתכל על הטווח ({band}).',
+    energySource: 'Compendium of Physical Activities',
+    energyAssumedNote: 'החישוב לפי {kg}, כי לא נרשם משקל גוף. רישום המשקל ייתן הערכה מדויקת יותר.',
+    energyLogBw: 'רישום משקל גוף',
   },
 })
 

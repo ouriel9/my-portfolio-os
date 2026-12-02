@@ -1,6 +1,6 @@
 /**
  * One finished workout in the History list: plate-colour tag, focus/title, date, then
- * duration · sets · volume · PR count. Numbers in one sentence line, not tiles (D3).
+ * duration · sets · volume · ≈ kcal · PR count. Numbers in one sentence line, not tiles (D3).
  */
 import { Link } from 'wouter'
 import { routes } from '@/app/routes'
@@ -13,9 +13,23 @@ import { ForwardIcon } from '@/ui/icons'
 import { Num } from '@/ui/Num'
 import { useProgressFormat } from '@/features/progress/format'
 import { PRDiamond } from '@/features/progress/components/RecentPRs'
+import { Kcal } from '@/features/progress/components/Kcal'
 import { historyStrings } from '../strings'
 
-export function SessionRow({ session, summary, prs, dayIndex }: { session: Session; summary: SessionSummary; prs: number; dayIndex: number }) {
+export function SessionRow({
+  session,
+  summary,
+  prs,
+  dayIndex,
+  kcal,
+}: {
+  session: Session
+  summary: SessionSummary
+  prs: number
+  dayIndex: number
+  /** Estimated active kcal (core/energy), or null when it can't be estimated. */
+  kcal?: number | null
+}) {
   const s = useStrings(historyStrings)
   const locale = useLocale()
   const fmt = useProgressFormat()
@@ -45,6 +59,12 @@ export function SessionRow({ session, summary, prs, dayIndex }: { session: Sessi
             <>
               <span aria-hidden>·</span>
               <Num value={fmt.value('volume', fmt.toUnit('volume', summary.volumeKg))} unit={fmt.unitLabel} />
+            </>
+          )}
+          {kcal != null && (
+            <>
+              <span aria-hidden>·</span>
+              <Kcal value={kcal} />
             </>
           )}
           {prs > 0 && (
