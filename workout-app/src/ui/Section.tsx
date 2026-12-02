@@ -28,16 +28,17 @@ export function Section({ title, description, action, gutter = true, className, 
   return (
     <section aria-labelledby={title ? id : undefined} className={cn('mt-8 first:mt-2', className)}>
       {(title || action) && (
-        <div className="mb-3 flex items-end justify-between gap-3 px-4">
-          <div className="min-w-0">
+        // Large text: the action drops to its own line (end-aligned) instead of drawing over the title.
+        <div className="mb-3 flex flex-wrap items-end justify-between gap-x-3 gap-y-1 px-4">
+          <div className="min-w-0 max-w-full">
             {title && (
-              <h2 id={id} className="text-title text-ink">
+              <h2 id={id} className="text-title text-ink break-words">
                 {title}
               </h2>
             )}
             {description && <p className="mt-0.5 text-caption text-ink-2">{description}</p>}
           </div>
-          {action && <div className="-mb-2 -me-3 shrink-0">{action}</div>}
+          {action && <div className="-mb-2 -me-3 ms-auto max-w-full shrink-0">{action}</div>}
         </div>
       )}
       <div className={cn(gutter && 'px-4')}>{children}</div>

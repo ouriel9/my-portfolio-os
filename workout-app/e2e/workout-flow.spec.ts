@@ -64,7 +64,7 @@ test('an exercise added mid-workout shows last time’s values', async ({ page }
   // Next A: decline press shows 55 × 9 as PREVIOUS and as the ghost of set 1.
   await startWorkout(page, 'A')
   const again = exercise(page, DECLINE)
-  await expect(again.getByRole('button', { name: /העתקת הערכים הקודמים/ }).first()).toContainText('55 × 9')
+  await expect(again.getByRole('button', { name: /העתקת הערכים הקודמים/ }).first()).toContainText(/55\s*×\s*9/)
   await expect(weightCell(again, 1)).toHaveText('55')
 })
 
@@ -115,7 +115,7 @@ test('logging in pounds (chosen at onboarding) keeps lb end to end', async ({ pa
   await pickNextWorkout(page, 'A')
   await startWorkout(page, 'A')
   await expect(weightCell(exercise(page, BENCH), 1)).toHaveText('135')
-  await expect(exercise(page, BENCH).getByRole('button', { name: /העתקת הערכים הקודמים/ }).first()).toContainText('135 × 8')
+  await expect(exercise(page, BENCH).getByRole('button', { name: /העתקת הערכים הקודמים/ }).first()).toContainText(/135\s*×\s*8/)
 })
 
 test.describe('history-backed', () => {

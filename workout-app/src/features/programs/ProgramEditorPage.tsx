@@ -5,6 +5,7 @@
  */
 import { useState } from 'react'
 import { Link, useLocation, useParams } from 'wouter'
+import { duplicateProgram } from '@/core/repo'
 import type { Program, ProgramWorkout } from '@/core/types'
 import { useProgram } from '@/app/hooks'
 import { goBack } from '@/app/navigation'
@@ -29,8 +30,7 @@ import {
   toastUndo,
 } from '@/ui'
 import { CheckCircleIcon, CopyIcon, DotsThreeIcon, PencilSimpleIcon, PlusIcon, TrashIcon } from '@/ui/icons'
-import { archiveProgram, duplicateProgramAsShown, restoreProgram, setActiveProgram, updateProgram } from './data'
-import { useLocalizedProgram } from './localize'
+import { archiveProgram, restoreProgram, setActiveProgram, updateProgram } from './data'
 import { ListGroupShell, rowDivider, WorkoutCounts } from './components/ListShell'
 import { ProgramNameSheet, WorkoutNameSheet } from './components/NameSheets'
 import { SortableList } from './components/SortableList'
@@ -40,8 +40,7 @@ import { programStrings } from './strings'
 export default function ProgramEditorPage() {
   const t = useStrings(programStrings)
   const { pid } = useParams<{ pid: string }>()
-  // Template texts show in the current language (localize.ts); writes always start from the stored copy.
-  const program = useLocalizedProgram(useProgram(pid))
+  const program = useProgram(pid)
 
   if (program === undefined) {
     return (
@@ -193,7 +192,7 @@ function Editor({ program }: { program: Program }) {
             label={t.duplicate}
             onClick={async () => {
               setMenuOpen(false)
-              const copy = await duplicateProgramAsShown(program, t.copySuffix)
+              const copy = await duplicateProgram(program.id, t.copySuffix)
               if (copy) {
                 toast(t.duplicated)
                 navigate(routes.program(copy.id), { replace: true })

@@ -5,11 +5,12 @@
  */
 import { useMemo, useState } from 'react'
 import { Link, useLocation } from 'wouter'
+import { duplicateProgram } from '@/core/repo'
 import type { Program } from '@/core/types'
 import { usePrograms } from '@/app/hooks'
 import { routes } from '@/app/routes'
 import { useSettings } from '@/app/settings'
-import { useLocale, useStrings } from '@/i18n'
+import { useStrings } from '@/i18n'
 import {
   Button,
   ConfirmDialog,
@@ -27,8 +28,7 @@ import {
 } from '@/ui'
 import { CheckCircleIcon, CopyIcon, DotsThreeIcon, PencilSimpleIcon, PlusIcon, TrashIcon } from '@/ui/icons'
 import { cn } from '@/ui/cn'
-import { archiveProgram, duplicateProgramAsShown, restoreProgram, setActiveProgram } from './data'
-import { localizeProgram } from './localize'
+import { archiveProgram, restoreProgram, setActiveProgram } from './data'
 import { Interp } from './components/Interp'
 import { NewProgramSheet } from './components/NewProgramSheet'
 import { splitLabel } from './model'
@@ -37,7 +37,6 @@ import { programStrings } from './strings'
 export default function ProgramsPage() {
   const t = useStrings(programStrings)
   const programs = usePrograms()
-  const locale = useLocale()
   const { activeProgramId } = useSettings()
   const [, navigate] = useLocation()
   const [newOpen, setNewOpen] = useState(false)
@@ -46,14 +45,13 @@ export default function ProgramsPage() {
   const [confirmOpen, setConfirmOpen] = useState(false)
 
   // Active first, then oldest first (stable while editing; updatedAt would reshuffle the list).
-  // Template names show in the current language (localize.ts).
   const sorted = useMemo(
     () =>
       programs &&
-      programs
-        .map((p) => localizeProgram(p, locale))
-        .sort((a, b) => Number(b.id === activeProgramId) - Number(a.id === activeProgramId) || a.createdAt - b.createdAt),
-    [programs, activeProgramId, locale],
+      [...programs].sort(
+        (a, b) => Number(b.id === activeProgramId) - Number(a.id === activeProgramId) || a.createdAt - b.createdAt,
+      ),
+    [programs, activeProgramId],
   )
 
   const openMenu = (p: Program) => {
@@ -63,7 +61,7 @@ export default function ProgramsPage() {
 
   const onDuplicate = async (p: Program) => {
     setMenuOpen(false)
-    const copy = await duplicateProgramAsShown(p, t.copySuffix)
+    const copy = await duplicateProgram(p.id, t.copySuffix)
     if (copy) toast(t.duplicated)
   }
 

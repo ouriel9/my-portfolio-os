@@ -6,12 +6,11 @@
  * Editing a program never touches sessions or sets.
  */
 import { db } from '@/core/db'
-import { createProgram, duplicateProgram, getSettings, saveProgram, updateSettings } from '@/core/repo'
+import { createProgram, getSettings, saveProgram, updateSettings } from '@/core/repo'
 import type { Program } from '@/core/types'
 import { setSettings } from '@/app/settings'
 import { getLocale } from '@/i18n'
 import { toastError } from '@/ui/Toaster'
-import { localizeProgram } from './localize'
 import { blankWorkouts } from './model'
 import { programStrings } from './strings'
 
@@ -79,18 +78,4 @@ export async function restoreProgram(pid: string, makeActive: boolean): Promise<
     await db.programs.put(rest)
     if (makeActive) await updateSettings({ activeProgramId: pid })
   })
-}
-
-/**
- * Duplicate a program as the user sees it: `shown` is the program with template
- * texts in the current language (localize.ts), so the copy is named and
- * written in that language instead of the language it was installed in.
- */
-export async function duplicateProgramAsShown(shown: Program, suffix: string): Promise<Program | null> {
-  const copy = await duplicateProgram(shown.id, suffix)
-  if (!copy) return null
-  const name = `${shown.name} ${suffix}`.trim()
-  const localized = localizeProgram(copy, getLocale())
-  if (localized === copy && name === copy.name) return copy
-  return (await updateProgram(copy.id, (p) => ({ ...localizeProgram(p, getLocale()), name }))) ?? copy
 }

@@ -5,7 +5,6 @@
  * last session and the last 3 of every workout are found). Session start times
  * come from the startedAt index alone (no documents) for the week streak.
  */
-import { useMemo } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '@/core/db'
 import { startOfWeek } from '@/core/dates'
@@ -13,8 +12,6 @@ import { getRecentSessionsForExercise, getSettings } from '@/core/repo'
 import { estimateSessionEnergy } from '@/core/energy'
 import { workingLoad } from '@/core/progression'
 import type { Program, Session, Settings, WorkoutSet } from '@/core/types'
-import { localizeProgram, localizeTemplateText } from '@/features/programs/localize'
-import { useLocale } from '@/i18n'
 import { medianKcal } from './train'
 
 export type SessionLite = Pick<Session, 'id' | 'programId' | 'workoutId' | 'startedAt' | 'endedAt' | 'title'>
@@ -103,25 +100,8 @@ async function loadTrain(): Promise<TrainSnapshot> {
   return { settings, program, active: act, progress, week, lastRotation, lastFinishedAt, byWorkout, starts }
 }
 
-/**
- * The Train snapshot, with template texts (program name, workout names and focus lines
- * from a template installed in another language) shown in the current language.
- * Starting a workout from it stores the session title and focus in that language too.
- */
 export function useTrainSnapshot(): TrainSnapshot | undefined {
-  const snap = useLiveQuery(loadTrain, [])
-  const locale = useLocale()
-  return useMemo(() => {
-    if (!snap) return snap
-    const program = snap.program && localizeProgram(snap.program, locale)
-    const active = snap.active && {
-      ...snap.active,
-      title: localizeTemplateText(snap.active.title, locale),
-      focus: snap.active.focus && localizeTemplateText(snap.active.focus, locale),
-    }
-    const week = snap.week.map((s) => ({ ...s, title: localizeTemplateText(s.title, locale) }))
-    return { ...snap, program, active, week }
-  }, [snap, locale])
+  return useLiveQuery(loadTrain, [])
 }
 
 /* ───────────────────────── Last time, per exercise ───────────────────────── */

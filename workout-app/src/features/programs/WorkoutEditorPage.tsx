@@ -33,7 +33,6 @@ import {
 import { LinkIcon, PencilSimpleIcon, PlusIcon } from '@/ui/icons'
 import { isolateNumberRuns } from './bidi'
 import { updateProgram } from './data'
-import { useLocalizedProgram } from './localize'
 import { Interp } from './components/Interp'
 import { ListGroupShell, rowDivider, WorkoutCounts } from './components/ListShell'
 import { WorkoutNameSheet } from './components/NameSheets'
@@ -46,8 +45,7 @@ import { programStrings } from './strings'
 export default function WorkoutEditorPage() {
   const t = useStrings(programStrings)
   const { pid, wid } = useParams<{ pid: string; wid: string }>()
-  // Template texts show in the current language (localize.ts); writes always start from the stored copy.
-  const program = useLocalizedProgram(useProgram(pid))
+  const program = useProgram(pid)
 
   if (program === undefined) {
     return (
