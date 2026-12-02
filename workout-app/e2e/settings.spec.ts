@@ -37,7 +37,7 @@ test.describe('settings', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible()
 
     // History: volume 1,920 kg → 4,233 lb.
-    await page.getByRole('button', { name: 'Back' }).click()
+    await page.getByRole('button', { name: 'Back', exact: true }).click()
     await page.getByRole('navigation').getByRole('link', { name: 'History' }).click()
     const row = page.getByRole('main').locator('a[href^="#/history/"]').first()
     await expect(row).toContainText('4,233')
