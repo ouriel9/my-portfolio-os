@@ -35,7 +35,7 @@ export function ExerciseTechnique({ exerciseId, compact }: { exerciseId: string;
   if (exercise === null) return null
   if (!exercise) {
     return (
-      <SkeletonGroup className="px-4">
+      <SkeletonGroup className={compact ? undefined : 'px-4'}>
         <SkeletonText lines={4} />
       </SkeletonGroup>
     )

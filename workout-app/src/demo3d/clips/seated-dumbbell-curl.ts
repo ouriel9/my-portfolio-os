@@ -117,7 +117,7 @@ export const seatedDumbbellCurl = makeSeatedCurl({
   id: 'seated-dumbbell-curl',
   title: 'Seated dumbbell curl',
   // palms forward at the bottom, a touch more supination (little finger up) at the top
-  pronation: [-86, -96],
+  pronation: [-82, -90],
   abduct: [9, 7],
   elbowTop: 136,
   muscles: { primary: ['biceps'], secondary: ['brachialis', 'forearms'] },

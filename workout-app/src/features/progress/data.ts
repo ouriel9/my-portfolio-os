@@ -50,13 +50,14 @@ export function useTrainingData(enabled = true): TrainingData | undefined {
     if (!ready) return undefined
     const [sessions, sets, bodyweights, programs] = await Promise.all([
       db.sessions.orderBy('startedAt').reverse().toArray(),
-      db.sets.where('completedAt').above(0).toArray(),
+      // Whole-table read: one observed range (an index range makes liveQuery track every key).
+      db.sets.toArray(),
       db.bodyweights.orderBy('day').toArray(),
       db.programs.toArray(),
     ])
     const finished = sessions.filter((s) => s.endedAt != null)
     const ids = new Set(finished.map((s) => s.id))
-    return { sessions: finished, sets: sets.filter((s) => s.done && ids.has(s.sessionId)), bodyweights, programs }
+    return { sessions: finished, sets: sets.filter((s) => s.done && s.completedAt > 0 && ids.has(s.sessionId)), bodyweights, programs }
   }, [ready])
   if (live) lastData = live
   return live ?? lastData

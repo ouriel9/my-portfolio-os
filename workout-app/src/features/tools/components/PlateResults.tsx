@@ -77,7 +77,7 @@ export function PlateResults({ calc, units, onPickTarget, className }: PlateResu
         )}
 
         {(calc.status === 'exact' || calc.status === 'nearest' || calc.status === 'bar-only') && (
-          <p className="mt-2 flex items-center gap-2 text-caption text-ink-2">
+          <p className="mt-2 flex flex-wrap items-center gap-x-2 text-caption text-ink-2">
             <span>{t.bar}</span>
             <Num
               value={
@@ -86,6 +86,7 @@ export function PlateResults({ calc, units, onPickTarget, className }: PlateResu
                   : formatNumber(calc.bar)
               }
               unit={unit}
+              className="min-w-0 whitespace-normal!"
             />
             {calc.status !== 'nearest' && (
               <span className="ms-auto inline-flex items-center gap-1 text-ink">
