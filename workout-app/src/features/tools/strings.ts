@@ -52,7 +52,7 @@ export const toolStrings = defineStrings({
     loadCol: 'Load',
     repsCol: 'Reps',
     repsAbout: (n: string) => `≈ ${n}`,
-    roundedTo: 'Loads rounded to the nearest',
+    roundedTo: 'Loads rounded to the nearest {step}.',
 
     // Warm-up
     working: 'Working weight',
@@ -117,7 +117,7 @@ export const toolStrings = defineStrings({
     loadCol: 'משקל',
     repsCol: 'חזרות',
     repsAbout: (n: string) => `≈ ${n}`,
-    roundedTo: 'המשקלים מעוגלים ל־',
+    roundedTo: 'המשקלים מעוגלים ל־{step}.',
 
     working: 'משקל עבודה',
     workingReps: 'חזרות בסט העבודה',

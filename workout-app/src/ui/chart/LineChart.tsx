@@ -171,11 +171,11 @@ export function LineChart<D = unknown>({
   }
   const longDate = (t: number) => fmtDate(t, locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
 
-  // Points stay visible but shrink as they crowd, so their surface rings don't chop the line into dashes.
+  // Points are beads on the line (no ring, so a plateau never reads as a dashed line) and
+  // shrink as they crowd; PR, hollow and active markers keep a surface ring.
   const gap = n > 1 ? (plotRight - plotLeft) / (n - 1) : Infinity
   const dense = gap < DOT_GAP
-  const dotR = gap >= 22 ? 3.5 : gap >= 13 ? 2.75 : 2.25
-  const ring = gap >= 22 ? 2 : 1.5
+  const dotR = gap >= 22 ? 3.5 : gap >= 13 ? 3 : 2.5
   const lastPR = (() => {
     for (let i = n - 1; i >= 0; i--) if (plotted[i].pr) return i
     return -1
@@ -354,7 +354,7 @@ export function LineChart<D = unknown>({
                     r={isActive ? 5 : n === 1 ? 4.5 : dotR}
                     fill="var(--color-ink)"
                     stroke={surface}
-                    strokeWidth={(isActive ? 2 : ring) * 2}
+                    strokeWidth={isActive || n === 1 ? 4 : 0}
                     paintOrder="stroke"
                   />
                 )

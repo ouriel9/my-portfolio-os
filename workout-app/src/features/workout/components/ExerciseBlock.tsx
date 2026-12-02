@@ -148,7 +148,7 @@ export function ExerciseBlock({ se, ex, sets, prefs, supersetIndex }: ExerciseBl
         </button>
       )}
 
-      <Hint suggestion={suggestion} recentLoad={lastSets ? workingLoad(lastSets) : null} se={se} logType={logType} unit={unit} />
+      <Hint suggestion={suggestion} recentLoad={lastSets ? workingLoad(lastSets) : null} se={se} logType={logType} />
 
       <div className={cn(GRID, 'mt-2 px-4 pb-1 text-caption text-ink-3')} aria-hidden>
         <span className="text-center">{t.colSet}</span>
@@ -191,13 +191,11 @@ function Hint({
   recentLoad,
   se,
   logType,
-  unit,
 }: {
   suggestion: Suggestion | null
   recentLoad: number | null
   se: SessionExercise
   logType: ExerciseDef['logType']
-  unit: string
 }) {
   const t = useStrings(workoutStrings)
   const range = <Num value={`${se.repMin}–${se.repMax}`} />
@@ -243,7 +241,6 @@ function Hint({
       break
   }
   const Icon = icon
-  void unit
   return (
     <p className="mt-1 flex items-start gap-2 px-4 text-caption text-ink-2">
       <Icon size={16} weight="bold" aria-hidden className="mt-0.5 shrink-0 text-ink" />

@@ -173,8 +173,9 @@ export function ClipScene({
             mat.opacity = base * next
             const tr = next < 0.999 || base < 1
             if (mat.transparent !== tr) {
+              // `transparent` is a program define (OPAQUE) in three ≥ r152 → recompile on toggle
               mat.transparent = tr
-              mat.depthWrite = !tr || base < 1 ? mat.depthWrite : true
+              mat.needsUpdate = true
             }
           }
         }

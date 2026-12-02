@@ -32,7 +32,7 @@ export const exStrings = defineStrings({
     editExercise: 'Edit exercise',
 
     tabsLabel: 'Exercise sections',
-    tabs: { technique: 'Technique', progress: 'Progress', history: 'History', records: 'Records' },
+    tabs: { technique: 'Form', progress: 'Charts', history: 'History', records: 'Records' },
 
     // technique
     viewerLabel: (name: string) => `3D demo of ${name}. Drag to rotate.`,
@@ -58,7 +58,8 @@ export const exStrings = defineStrings({
     mistakes: 'Common mistakes',
     breathing: 'Breathing',
     tempo: 'Tempo',
-    tempoParts: ['lower', 'pause', 'lift', 'hold'],
+    tempoSeconds: 'Tempo, seconds per phase',
+    tempoParts: ['Lower', 'Pause', 'Lift', 'Hold'],
     tempoIsometric: 'Steady hold',
     notes: 'Notes',
     showMore: 'Show more',
@@ -99,7 +100,7 @@ export const exStrings = defineStrings({
     namePlaceholderEn: 'e.g. Machine row',
     nameRequired: 'Enter a name in at least one language.',
     logType: 'Logged as',
-    logTypes: { weight_reps: 'Weight × reps', bodyweight_reps: 'Bodyweight', duration: 'Time' },
+    logTypes: { weight_reps: 'Weighted', bodyweight_reps: 'Bodyweight', duration: 'Timed' },
     primaryMuscles: 'Primary muscles',
     secondaryMuscles: 'Secondary muscles',
     allMuscles: 'Show all muscles',
@@ -156,7 +157,7 @@ export const exStrings = defineStrings({
     editExercise: 'עריכת התרגיל',
 
     tabsLabel: 'חלקי התרגיל',
-    tabs: { technique: 'טכניקה', progress: 'התקדמות', history: 'היסטוריה', records: 'שיאים' },
+    tabs: { technique: 'טכניקה', progress: 'גרפים', history: 'היסטוריה', records: 'שיאים' },
 
     viewerLabel: (name: string) => `הדגמה בתלת־ממד: ${name}. גרירה מסובבת את התצוגה.`,
     play: 'הפעלה',
@@ -165,7 +166,7 @@ export const exStrings = defineStrings({
     paused: 'ההדגמה מושהית',
     speed: (s: string) => `מהירות ${s}`,
     camera: 'זווית צפייה',
-    presets: { front: 'חזית', side: 'צד', back: 'גב', top: 'למעלה', 'three-quarter': '45°' },
+    presets: { front: 'חזית', side: 'צד', back: 'גב', top: 'מעל', 'three-quarter': '45°' },
     presetAria: { front: 'מבט מלפנים', side: 'מבט מהצד', back: 'מבט מאחור', top: 'מבט מלמעלה', 'three-quarter': 'מבט בזווית 45°' },
     dragHint: 'גרירה לסיבוב',
     primary: 'עיקריים',
@@ -181,6 +182,7 @@ export const exStrings = defineStrings({
     mistakes: 'טעויות נפוצות',
     breathing: 'נשימה',
     tempo: 'קצב',
+    tempoSeconds: 'קצב, שניות לכל שלב',
     tempoParts: ['הורדה', 'עצירה', 'הרמה', 'החזקה'],
     tempoIsometric: 'החזקה רציפה',
     notes: 'הערות',
@@ -220,7 +222,7 @@ export const exStrings = defineStrings({
     namePlaceholderEn: 'e.g. Machine row',
     nameRequired: 'יש להזין שם לפחות בשפה אחת.',
     logType: 'אופן הרישום',
-    logTypes: { weight_reps: 'משקל × חזרות', bodyweight_reps: 'משקל גוף', duration: 'זמן' },
+    logTypes: { weight_reps: 'עם משקל', bodyweight_reps: 'משקל גוף', duration: 'לפי זמן' },
     primaryMuscles: 'שרירים עיקריים',
     secondaryMuscles: 'שרירים משניים',
     allMuscles: 'הצגת כל השרירים',

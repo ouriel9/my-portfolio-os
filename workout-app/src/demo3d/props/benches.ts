@@ -496,6 +496,14 @@ export class Hyperextension extends Assembly<Static> {
     this.plantL = addScaled(ankle(1), this.bodyUp, -ANKLE_HEIGHT)
     this.plantR = addScaled(ankle(-1), this.bodyUp, -ANKLE_HEIGHT)
   }
+  /** World anchor of the top of the hip pad (where the hip crease sits). */
+  get hipPadTop(): Anchor {
+    return this.anchors(STATIC).hipPadTop
+  }
+  /** World hip-centre position of the fitted figure. */
+  get hip(): V3 {
+    return this.w(this.hipLocal)
+  }
   /** Back of the lower leg in contact with the roller (local). */
   private rollerContact(plant: V3): V3 {
     return addScaled(addScaled(plant, this.bodyUp, ANKLE_HEIGHT + 0.1), this.bodyForward, -0.045)

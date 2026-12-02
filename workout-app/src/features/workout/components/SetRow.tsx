@@ -183,8 +183,8 @@ function prevText(p: WorkoutSet, logType: LogType, fmtW: (kg: number) => string)
   if (logType === 'duration') return formatClock(p.durationSec ?? 0)
   const w = p.weightKg ?? 0
   if (logType === 'bodyweight_reps') {
-    const sw = w === 0 ? '0' : w < 0 ? `−${fmtW(w)}` : `+${fmtW(w)}`
-    return `${sw} × ${p.reps ?? 0}`
+    if (w === 0) return `× ${p.reps ?? 0}`
+    return `${w < 0 ? '−' : '+'}${fmtW(w)} × ${p.reps ?? 0}`
   }
   return `${fmtW(w)} × ${p.reps ?? 0}`
 }

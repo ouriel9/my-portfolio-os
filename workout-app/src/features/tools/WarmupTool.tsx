@@ -49,7 +49,7 @@ export function WarmupTool() {
         <div className="grid grid-cols-[3fr_2fr] gap-2">
           <div className="flex min-w-0 flex-col gap-2">
             <span className="text-label text-ink-2">{t.working}</span>
-            <NumberPadDisplay label={t.working} value={mem.weight} unit={unit} active={field === 'weight'} onClick={() => open('weight')} />
+            <NumberPadDisplay label={t.working} value={mem.weight} unit={mem.weight ? unit : undefined} active={field === 'weight'} onClick={() => open('weight')} />
           </div>
           <div className="flex min-w-0 flex-col gap-2">
             <span className="text-label text-ink-2">{t.reps}</span>

@@ -113,6 +113,13 @@ function SlotForm({
   const [padOpen, setPadOpen] = useState(false)
   const [weight, setWeight] = useState(draft.targetKg != null ? formatWeight(draft.targetKg, units) : '')
   useOverlay(padOpen, () => setPadOpen(false))
+  const padRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (padOpen) padRef.current?.scrollIntoView({
+        block: 'nearest',
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      })
+  }, [padOpen])
   const commitWeight = (v: string) => {
     setWeight(v)
     const n = parseDecimal(v)
@@ -218,17 +225,18 @@ function SlotForm({
           )}
         </div>
         {padOpen && (
-          <NumberPad
-            className="mt-2"
-            value={weight}
-            onValueChange={commitWeight}
-            step={stepFor(units, ex.incrementKg)}
-            maxDecimals={units === 'kg' ? 2 : 1}
-            onDone={() => setPadOpen(false)}
-            doneLabel={t.save}
-            editKey={slot.id}
-            captureKeyboard
-          />
+          <div ref={padRef} className="mt-2 scroll-mb-4">
+            <NumberPad
+              value={weight}
+              onValueChange={commitWeight}
+              step={stepFor(units, ex.incrementKg)}
+              maxDecimals={units === 'kg' ? 2 : 1}
+              onDone={() => setPadOpen(false)}
+              doneLabel={t.save}
+              editKey={slot.id}
+              captureKeyboard
+            />
+          </div>
         )}
       </Field>
 

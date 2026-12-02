@@ -79,7 +79,7 @@ export default function SettingsPage() {
 
         <ListGroup title={t.training}>
           <ListRow icon={<NoteIcon />} label={t.programs} detail={program?.name ?? (program === null ? t.noProgram : undefined)} href={routes.programs} />
-          <ListRow icon={<CalculatorIcon />} label={t.tools} detail={t.toolsHelp} href={routes.tools()} />
+          <ListRow icon={<CalculatorIcon />} label={t.tools} description={t.toolsHelp} href={routes.tools()} />
         </ListGroup>
 
         <DataSection />

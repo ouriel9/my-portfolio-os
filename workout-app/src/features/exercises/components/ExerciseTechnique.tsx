@@ -25,7 +25,7 @@ import { SkeletonGroup, SkeletonText } from '@/ui/Skeleton'
 import { Weight } from '@/ui/Weight'
 import { useExerciseById } from '../hooks'
 import { exStrings } from '../strings'
-import { exerciseCaption, noteParagraphs, parseTempo, splitLead, sourceLabel } from '../text'
+import { exerciseCaption, noteParagraphs, notePreview, parseTempo, splitLead, sourceLabel } from '../text'
 import { BidiText } from './BidiText'
 import { PersonalSection } from './ExercisePrefs'
 import { TechniqueViewer } from './TechniqueViewer'
@@ -121,16 +121,9 @@ function Notes({ text, compact }: { text: string; compact?: boolean }) {
   const paragraphs = noteParagraphs(text)
   const [open, setOpen] = useState(false)
   const id = useId()
-  // Show whole paragraphs up to ~360 characters, at least one.
-  let shown = 0
-  let chars = 0
-  for (const p of paragraphs) {
-    if (shown > 0 && chars + p.body.length > 360) break
-    chars += p.body.length + (p.lead?.length ?? 0)
-    shown++
-  }
-  const collapsible = shown < paragraphs.length
-  const visible = open || !collapsible ? paragraphs : paragraphs.slice(0, shown)
+  const preview = notePreview(paragraphs, 280)
+  const collapsible = preview !== paragraphs
+  const visible = open ? paragraphs : preview
   return (
     <TextBlock title={t.notes}>
       <div className="flex flex-col gap-3 border-y border-line px-4 py-3">
@@ -219,31 +212,30 @@ function Steps({ title, items }: { title: string; items: string[] }) {
 
 function Tempo({ tempo }: { tempo?: string }) {
   const t = useStrings(exStrings)
-  const c = useStrings(common)
   const locale = useLocale()
   if (!tempo) return null
   const parsed = parseTempo(tempo)
   // The explanation is authored in English only; Hebrew shows the structured part.
   if (!parsed) {
-    if (locale !== 'en') return null
+    const text = locale === 'en' ? tempo : /isometric/i.test(tempo) ? t.tempoIsometric : null
+    if (!text) return null
     return (
       <TextBlock title={t.tempo}>
-        <p className="border-y border-line px-4 py-3 text-body text-ink">{tempo}</p>
+        <p className="border-y border-line px-4 py-3 text-body text-ink">{text}</p>
       </TextBlock>
     )
   }
   return (
-    <TextBlock title={t.tempo}>
-      <div className="flex flex-col gap-2 border-y border-line px-4 py-3">
-        <Num value={parsed.code} condensed className="text-title font-bold text-ink" />
-        <p className="flex flex-wrap gap-x-3 gap-y-1 text-caption text-ink-2">
+    <TextBlock title={t.tempoSeconds}>
+      <div className="flex flex-col gap-3 border-y border-line px-4 py-3">
+        <ol role="list" aria-label={parsed.code} className="grid grid-cols-4 gap-2">
           {parsed.parts.map((sec, i) => (
-            <span key={i} className="inline-flex items-baseline gap-1">
-              <Num value={sec} unit={c.sec} className="text-ink" />
-              <span>{t.tempoParts[i]}</span>
-            </span>
+            <li key={i} className="flex flex-col">
+              <Num value={sec} condensed className="text-title font-bold text-ink" />
+              <span className="text-caption text-ink-2">{t.tempoParts[i]}</span>
+            </li>
           ))}
-        </p>
+        </ol>
         {locale === 'en' && parsed.explanation && <p className="text-body text-ink">{parsed.explanation}</p>}
       </div>
     </TextBlock>

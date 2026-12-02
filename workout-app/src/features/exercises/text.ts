@@ -115,3 +115,26 @@ export function noteParagraphs(text: string): NoteParagraph[] {
   }
   return out
 }
+
+/**
+ * Collapsed view of long notes: whole sentences up to about `max` characters
+ * (at least one). Returns the input array unchanged when everything fits.
+ */
+export function notePreview(paragraphs: NoteParagraph[], max = 280): NoteParagraph[] {
+  const total = paragraphs.reduce((n, p) => n + p.body.length + (p.lead?.length ?? 0), 0)
+  if (total <= max * 1.4) return paragraphs
+  const out: NoteParagraph[] = []
+  let chars = 0
+  for (const p of paragraphs) {
+    const sentences = p.body.split(SENTENCE_END)
+    let body = ''
+    for (const s of sentences) {
+      if ((out.length || body) && chars + s.length > max) break
+      body = body ? `${body} ${s}` : s
+      chars += s.length
+    }
+    if (body) out.push({ lead: p.lead, body })
+    if (body !== p.body || chars >= max) break
+  }
+  return out
+}

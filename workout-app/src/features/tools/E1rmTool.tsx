@@ -10,6 +10,7 @@ import { PageHeader } from '@/ui/PageHeader'
 import { SegmentedControl } from '@/ui/SegmentedControl'
 import { Sheet } from '@/ui/Sheet'
 import { useUnitLabel, useUnits } from '@/ui/units'
+import { fill } from '@/features/settings/rich'
 import { DockedPad } from './components/DockedPad'
 import { useToolMemory } from './hooks'
 import { percentTable, repsTable } from './plates'
@@ -50,7 +51,7 @@ export function E1rmTool() {
       <div className="flex flex-col px-4">
         <div className="grid grid-cols-[3fr_2fr] gap-2">
           <Field label={t.weight}>
-            <NumberPadDisplay label={t.weight} value={mem.weight} unit={unit} active={field === 'weight'} onClick={() => open('weight')} />
+            <NumberPadDisplay label={t.weight} value={mem.weight} unit={mem.weight ? unit : undefined} active={field === 'weight'} onClick={() => open('weight')} />
           </Field>
           <Field label={t.reps}>
             <NumberPadDisplay
@@ -126,7 +127,7 @@ export function E1rmTool() {
               />
             )}
             <p className="mt-2 text-caption text-ink-2">
-              {t.roundedTo} <Num value={step} unit={unit} />
+              {fill(t.roundedTo, { step: <Num value={step} unit={unit} /> })}
             </p>
           </section>
         )}

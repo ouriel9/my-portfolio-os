@@ -2,7 +2,7 @@
  * Building blocks of the Train tab: the day plate, header links, the exercise
  * preview, the week strip, the elapsed clock and the "pick another workout" sheet.
  */
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'wouter'
 import type { ExerciseDef, Program, ProgramExercise, ProgramWorkout } from '@/core/types'
 import { routes } from '@/app/routes'
@@ -61,6 +61,43 @@ export function IconLink({ href, label, icon }: { href: string; label: string; i
     >
       {icon}
     </Link>
+  )
+}
+
+/* ───────────────────────── Bottom-zone action ───────────────────────── */
+
+/**
+ * Keeps the screen's one primary action in the thumb zone: it sits in the flow
+ * after the content, and when that spot is below the fold it sticks just above
+ * the tab bar (solid background + hairline, no blur, no shadow).
+ */
+export function StickyAction({ children }: { children: ReactNode }) {
+  const sentinel = useRef<HTMLDivElement>(null)
+  const [stuck, setStuck] = useState(false)
+  useEffect(() => {
+    const el = sentinel.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const shell = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--shell-bottom')) || 0
+    const io = new IntersectionObserver(
+      ([e]) => setStuck(!e.isIntersecting && e.boundingClientRect.top > 0),
+      { rootMargin: `0px 0px -${Math.round(shell)}px 0px` },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+  return (
+    <>
+      <div
+        data-stuck={stuck || undefined}
+        className={cn(
+          'sticky bottom-[var(--shell-bottom)] z-sticky mt-6 border-t border-transparent bg-bg px-4 py-2',
+          'transition-colors duration-moderate data-stuck:border-line',
+        )}
+      >
+        {children}
+      </div>
+      <div ref={sentinel} aria-hidden className="-mt-px h-px" />
+    </>
   )
 }
 

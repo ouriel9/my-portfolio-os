@@ -22,6 +22,7 @@ import {
   PullUpBar,
   SeatedCableRow,
   SeatedLegCurl,
+  SquatRack,
 } from '../props'
 import { type ArmSpec, type PoseSpec, type Side, solvePose } from '../rig/pose'
 import { FOREARM, HIP_HALF_WIDTH, UPPER_ARM } from '../rig/proportions'
@@ -561,7 +562,56 @@ const devDecline = defineClip({
   },
 })
 
+/* ── high-bar back squat in a power rack ── */
+const rack = new SquatRack()
+const sqBar = new Barbell({ plates: [20, 20], gripHalfWidth: 0.47 })
+const sqRep = rep({ eccentric: 2.0, bottomPause: 0.2, concentric: 1.25, topPause: 0.6 })
+/** Bar on the upper traps, thorax-local (high-bar shelf). */
+const BAR_ON_BACK: V3 = [0, 0.29, -0.075]
+function squatTrunk(p: number): PoseSpec {
+  return {
+    root: { pos: [0, mix(0.928, 0.575, p), mix(-0.03, -0.245, p)], pitch: mix(9, 41, p) },
+    spine: { flex: mix(-3, -6, p) },
+    neck: { flex: mix(-6, -26, p) },
+    scapula: { l: { protraction: -0.8, elevation: 0.15 }, r: { protraction: -0.8, elevation: 0.15 } },
+  }
+}
+const barAt = (p: number): V3 => {
+  const th = solvePose(squatTrunk(p)).frames.thorax
+  return add(th.o, add(add(scale(th.x, BAR_ON_BACK[0]), scale(th.y, BAR_ON_BACK[1])), scale(th.z, BAR_ON_BACK[2])))
+}
+// feet under the bar's average line (mid-foot ≈ 7 cm ahead of the ankle)
+const SQ_FOOT_Z = (barAt(0)[2] + barAt(1)[2]) / 2 - 0.07
+const devSquat = defineClip({
+  id: 'dev-back-squat',
+  title: 'DEV · back squat (power rack)',
+  durationSec: sqRep.durationSec,
+  camera: cam(55, 10),
+  phases: sqRep.phases,
+  muscles: { primary: ['quads', 'glutes'], secondary: ['adductors', 'lower-back', 'hamstrings'] },
+  props: { rack, bar: sqBar },
+  contacts: [
+    { landmark: 'lGrip', prop: 'bar', anchor: 'gripL' },
+    { landmark: 'rGrip', prop: 'bar', anchor: 'gripR' },
+  ],
+  frame(t) {
+    const p = sqRep.progress(t)
+    const c = barAt(p)
+    const a = sqBar.anchors({ center: c })
+    return {
+      pose: {
+        ...squatTrunk(p),
+        legs: per((_, sx) => ({ plant: [sx * 0.19, 0, SQ_FOOT_Z] as V3, toe: [sx * 0.45, 0, 1] as V3 })),
+        arms: per((s) => hold(s === 'l' ? a.gripL : a.gripR, s, { thumb: 'in', pole: [0.3, -1, -0.6], poleSpace: 'body', wristFlex: -10 })),
+      },
+      props: { bar: { center: c } },
+      effort: sqRep.effort(t),
+    }
+  },
+})
+
 export const DEV_CLIPS: AnyClip[] = [
+  devSquat,
   devLegPress,
   devSeatedCurl,
   devLyingCurl,

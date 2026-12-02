@@ -272,14 +272,16 @@ function SetupForm({
       </div>
 
       <div className="mt-6 flex flex-col gap-2">
-        <span className="text-label text-ink-2">{t.incrementLabel}</span>
+        <span className="text-label text-ink-2">
+          {t.incrementLabel} · {units === 'kg' ? c.kg : c.lb}
+        </span>
         <SegmentedControl
           label={t.incrementLabel}
           value={String(inc)}
           onValueChange={(v) => setInc(Number(v))}
           options={incOptions.map((k) => ({
             value: String(k),
-            label: <Num value={stepFor(units, k)} unit={units === 'kg' ? c.kg : c.lb} />,
+            label: <Num value={stepFor(units, k)} />,
           }))}
         />
         <p className="text-caption text-ink-2">{t.incrementHint}</p>

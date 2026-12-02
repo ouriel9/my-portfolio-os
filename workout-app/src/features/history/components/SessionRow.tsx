@@ -10,13 +10,15 @@ import { fmtDate, useLocale, useStrings } from '@/i18n'
 import { DayTag } from '@/ui/DayTag'
 import { Duration } from '@/ui/Duration'
 import { ForwardIcon } from '@/ui/icons'
-import { Weight } from '@/ui/Weight'
+import { Num } from '@/ui/Num'
+import { useProgressFormat } from '@/features/progress/format'
 import { PRDiamond } from '@/features/progress/components/RecentPRs'
 import { historyStrings } from '../strings'
 
 export function SessionRow({ session, summary, prs, dayIndex }: { session: Session; summary: SessionSummary; prs: number; dayIndex: number }) {
   const s = useStrings(historyStrings)
   const locale = useLocale()
+  const fmt = useProgressFormat()
   const thisYear = new Date().getFullYear()
   const date = fmtDate(session.startedAt, locale, {
     weekday: 'short',
@@ -42,7 +44,7 @@ export function SessionRow({ session, summary, prs, dayIndex }: { session: Sessi
           {summary.volumeKg > 0 && (
             <>
               <span aria-hidden>·</span>
-              <Weight kg={Math.round(summary.volumeKg)} />
+              <Num value={fmt.value('volume', fmt.toUnit('volume', summary.volumeKg))} unit={fmt.unitLabel} />
             </>
           )}
           {prs > 0 && (

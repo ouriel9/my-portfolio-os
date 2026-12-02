@@ -20,6 +20,7 @@ export {
   type PreacherConfig,
   type HyperConfig,
 } from './benches'
+export { SquatRack, type SquatRackConfig } from './racks'
 export {
   CableTower,
   CableCrossover,

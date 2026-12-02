@@ -96,7 +96,6 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
   const sets = useSessionSets(session.id)
   const prefsMap = usePrefsMap(session.exercises.map((e) => e.exerciseId))
   const dayIndex = useWorkoutIndex(session)
-  const now = useNow(1000)
   useKeepAwake(true)
 
   const setsBySe = useMemo(() => {
@@ -132,21 +131,33 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
 
   /* ── helpers ── */
 
-  const ensureVisible = useCallback((setId: string, smooth = true) => {
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        const el = document.querySelector<HTMLElement>(`[data-set-id="${CSS.escape(setId)}"]`)
-        if (!el) return
-        const css = getComputedStyle(document.documentElement)
-        const dock = (parseFloat(css.getPropertyValue('--rest-dock-h')) || 0) + (parseFloat(css.getPropertyValue('--pad-dock-h')) || 0)
-        const r = el.getBoundingClientRect()
-        const topLimit = 72
-        const bottomLimit = window.innerHeight - dock - 12
-        const behavior: ScrollBehavior = smooth && !prefersReducedMotion() ? 'smooth' : 'auto'
-        if (r.bottom > bottomLimit) window.scrollBy({ top: r.bottom - bottomLimit, behavior })
-        else if (r.top < topLimit) window.scrollBy({ top: r.top - topLimit, behavior })
-      }),
-    )
+  /**
+   * Keep a set row clear of the sticky bar and the docked keypad/rest timer.
+   * 'nearest' scrolls the least; 'focus' (superset hand-off) brings the row to
+   * about a third of the free area so the partner's header is visible too.
+   */
+  const ensureVisible = useCallback((setId: string, smooth = true, mode: 'nearest' | 'focus' = 'nearest') => {
+    let tries = 0
+    const run = () => {
+      const el = document.querySelector<HTMLElement>(`[data-set-id="${CSS.escape(setId)}"]`)
+      if (!el) {
+        if (tries++ < 20) requestAnimationFrame(run)
+        return
+      }
+      const css = getComputedStyle(document.documentElement)
+      const dock = (parseFloat(css.getPropertyValue('--rest-dock-h')) || 0) + (parseFloat(css.getPropertyValue('--pad-dock-h')) || 0)
+      const r = el.getBoundingClientRect()
+      const topLimit = 72
+      const bottomLimit = window.innerHeight - dock - 12
+      const behavior: ScrollBehavior = smooth && !prefersReducedMotion() ? 'smooth' : 'auto'
+      const visible = r.top >= topLimit && r.bottom <= bottomLimit
+      if (mode === 'focus' && !visible) {
+        const target = topLimit + (bottomLimit - topLimit) * 0.35
+        window.scrollBy({ top: r.top - target, behavior })
+      } else if (r.bottom > bottomLimit) window.scrollBy({ top: r.bottom - bottomLimit, behavior })
+      else if (r.top < topLimit) window.scrollBy({ top: r.top - topLimit, behavior })
+    }
+    requestAnimationFrame(() => requestAnimationFrame(run))
   }, [])
 
   const stopStopwatch = useCallback(async () => {
@@ -224,7 +235,7 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
       for (const x of after) bySe.get(x.sessionExerciseId)?.push(x)
       const next = afterTick(session.exercises, bySe, setId)
       setFocusSetId(next.focusSetId)
-      if (next.focusSetId) ensureVisible(next.focusSetId)
+      if (next.focusSetId) ensureVisible(next.focusSetId, true, 'focus')
 
       const restSec = info.se.restSec
       if (next.rest && settings.autoStartRest && restSec > 0) {
@@ -438,6 +449,14 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
   }, [pad, padSet, padInfo, order, ensureVisible])
 
   const dismissPr = useCallback(() => setPrNotice(null), [])
+  const openFinish = () => {
+    setPad(null)
+    finish.show(true)
+  }
+  const openAdd = () => {
+    setPad(null)
+    picker.show({ mode: 'add' })
+  }
 
   /* ── render ── */
 
@@ -457,14 +476,12 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
         title={title}
         leading={<DayTag index={dayIndex} label={session.title} size="lg" />}
         subtitle={session.focus}
-        back={() => hashNavigate('/')}
+        back="/"
         backLabel={t.leave}
         actions={
           <>
-            <span className="px-1 text-label text-ink-2" role="timer" aria-label={t.elapsed}>
-              <Duration seconds={(now - session.startedAt) / 1000} />
-            </span>
-            <Button variant="ghost" onClick={() => finish.show(true)}>
+            <Elapsed since={session.startedAt} label={t.elapsed} />
+            <Button variant="ghost" onClick={openFinish}>
               {t.finish}
             </Button>
           </>
@@ -477,7 +494,7 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
         <EmptyState
           title={t.emptyTitle}
           description={t.emptyBody}
-          action={{ label: t.addExercise, icon: <PlusIcon weight="bold" />, onClick: () => picker.show({ mode: 'add' }) }}
+          action={{ label: t.addExercise, icon: <PlusIcon weight="bold" />, onClick: openAdd }}
         />
       ) : (
         <div className="flex flex-col gap-8 pt-2">
@@ -515,10 +532,10 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
 
       {session.exercises.length > 0 && (
         <div className="mt-8 flex flex-col gap-3 px-4">
-          <Button variant="secondary" block icon={<PlusIcon weight="bold" />} onClick={() => picker.show({ mode: 'add' })}>
+          <Button variant="secondary" block icon={<PlusIcon weight="bold" />} onClick={openAdd}>
             {t.addExercise}
           </Button>
-          <Button size="lg" block onClick={() => finish.show(true)}>
+          <Button size="lg" block onClick={openFinish}>
             {t.finishWorkout}
           </Button>
         </div>
@@ -557,7 +574,11 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
         canUp={menuIdx > 0}
         canDown={menuIdx >= 0 && menuIdx < session.exercises.length - 1}
         inSuperset={!!menuSe && groupBlocks(session.exercises).some((b) => b.kind === 'superset' && b.exercises.includes(menuSe))}
-        canWarmup={!!menuSe && lookup(menuSe.exerciseId).logType === 'weight_reps'}
+        canWarmup={
+          !!menuSe &&
+          lookup(menuSe.exerciseId).logType === 'weight_reps' &&
+          !(setsBySe.get(menuSe.id) ?? []).some((s) => s.kind === 'warmup')
+        }
         onAction={(a) => void onMenu(a)}
       />
       <RestSheet
@@ -621,14 +642,7 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
           if (replaceSe) await replaceSessionExercise(session.id, replaceSe.id, ex)
           else {
             const se = await addExerciseToSession(session.id, ex, { sets: 3 })
-            if (se) {
-              requestAnimationFrame(() =>
-                document.querySelector(`[data-se-id="${CSS.escape(se.id)}"]`)?.scrollIntoView({
-                  block: 'start',
-                  behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-                }),
-              )
-            }
+            if (se) scrollToExercise(se.id)
           }
         }}
       />
@@ -645,6 +659,31 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
       />
     </WorkoutContext.Provider>
   )
+}
+
+/** The workout clock in the top bar (re-renders itself only, once a second). */
+function Elapsed({ since, label }: { since: number; label: string }) {
+  const now = useNow(1000)
+  return (
+    <span className="px-1 text-label text-ink-2" role="timer" aria-label={label}>
+      <Duration seconds={(now - since) / 1000} />
+    </span>
+  )
+}
+
+/** Bring a just-added exercise's header to the top once it has rendered. */
+function scrollToExercise(seId: string) {
+  let tries = 0
+  const run = () => {
+    const el = document.querySelector<HTMLElement>(`[data-se-id="${CSS.escape(seId)}"]`)
+    if (!el || !el.querySelector('[data-set-id]')) {
+      if (tries++ < 30) requestAnimationFrame(run)
+      return
+    }
+    const top = el.getBoundingClientRect().top + window.scrollY - 64
+    window.scrollTo({ top, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+  }
+  requestAnimationFrame(run)
 }
 
 /** Publishes the keypad height as --pad-dock-h so the page can keep rows clear of it. */

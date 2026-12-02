@@ -45,7 +45,7 @@ export function TargetField({ state }: { state: PlateCalcState }) {
       <NumberPadDisplay
         label={t.target}
         value={state.value}
-        unit={unit}
+        unit={state.value ? unit : undefined}
         active={state.editing}
         onClick={() => state.setEditing(true)}
       />

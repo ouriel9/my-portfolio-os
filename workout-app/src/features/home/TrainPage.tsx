@@ -29,6 +29,7 @@ import {
   IconLink,
   PickWorkoutSheet,
   SessionExerciseList,
+  StickyAction,
   useLastDoneLabel,
   WeekStrip,
 } from './components/TrainParts'
@@ -166,16 +167,18 @@ function NextHero({ snap, program }: { snap: TrainSnapshot; program: Program }) 
             <ExercisePreview slots={workout.exercises} lookup={lookup} loads={loads} />
             {firstTime && <p className="px-4 pt-2 text-caption text-ink-3">{t.firstTime}</p>}
           </div>
-          <div className="mt-6 flex flex-col gap-2 px-4">
+          <StickyAction>
             <Button size="lg" block loading={starting} onClick={() => void start()}>
               {t.start(workout.name)}
             </Button>
-            {program.workouts.length > 1 && (
+          </StickyAction>
+          {program.workouts.length > 1 && (
+            <div className="px-4">
               <Button variant="ghost" block icon={<SwapIcon />} onClick={() => setPickOpen(true)}>
                 {t.pickAnother}
               </Button>
-            )}
-          </div>
+            </div>
+          )}
         </>
       )}
 
@@ -257,11 +260,11 @@ function ActiveHero({ snap, session }: { snap: TrainSnapshot; session: Session }
         </div>
       )}
 
-      <div className="mt-6 px-4">
+      <StickyAction>
         <Button size="lg" block onClick={() => navigate(routes.workout)}>
           {title ? t.resume(title) : t.resumeGeneric}
         </Button>
-      </div>
+      </StickyAction>
 
       <WeekSection snap={snap} program={snap.program} />
       {snap.program && <ProgramSection snap={snap} program={snap.program} />}

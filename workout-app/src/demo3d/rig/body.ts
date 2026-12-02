@@ -590,7 +590,7 @@ function handGeometries(side: Side, shape: HandShape): THREE.BufferGeometry[] {
         const k = (s - knuckleS) / (1 - knuckleS)
         return [0.042 - 0.006 * k, 0.013 - 0.0028 * k, 3]
       },
-      { segments: shape === 'grip' ? 44 : 32, radial: 28, widthAxis: [1, 0, 0] },
+      { segments: shape === 'grip' ? 40 : 28, radial: 24, widthAxis: [1, 0, 0] },
     ),
   )
   // wrist bridge
@@ -705,7 +705,7 @@ export function buildMannequinGeometry(): THREE.BufferGeometry {
 
   for (const s of SIDES) {
     // arm: shoulder dome → wrist (upper-arm local; the rest arm is straight)
-    const arm = limbGeometry(ARM_PROFILE, 48, 0.008, 0.052, 0.012)
+    const arm = limbGeometry(ARM_PROFILE, 40, 0.009, 0.052, 0.012)
     const am = sculpt(arm, patchesFor('arm', s))
     const fore: BoneName[] = [`${s}Forearm`, `${s}ForearmT1`, `${s}ForearmT2`, `${s}ForearmT3`]
     B.add(
@@ -731,7 +731,7 @@ export function buildMannequinGeometry(): THREE.BufferGeometry {
       for (const g of handGeometries(s, shape)) B.add(g, F(`${s}${HAND_BONE[shape]}`), rigid(`${s}${HAND_BONE[shape]}`))
     }
     // leg: hip dome → ankle (thigh local)
-    const leg = limbGeometry(LEG_PROFILE, 56, 0.01, 0.075, 0.02)
+    const leg = limbGeometry(LEG_PROFILE, 48, 0.011, 0.075, 0.02)
     const lm = sculpt(leg, patchesFor('leg', s))
     B.add(
       leg,
