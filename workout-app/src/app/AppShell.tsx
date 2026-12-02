@@ -1,0 +1,178 @@
+/**
+ * AppShell — page frame: document scroll, safe areas, the fixed bottom chrome
+ * (ActiveWorkoutBar above the TabBar), scroll restoration and Android back.
+ *
+ * Pages render inside <main>; they start with <PageHeader> (which owns the top
+ * safe area) and need no bottom padding: <main> already clears the bottom chrome
+ * via `pb-shell` (the chrome height is measured into --shell-bottom).
+ * The tab bar is hidden on /workout*, /onboarding and /dev/*.
+ */
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { Link, useLocation } from 'wouter'
+import { useStrings } from '@/i18n'
+import { common } from '@/i18n/common'
+import { select } from '@/native/haptics'
+import { cn } from '@/ui/cn'
+import { BarbellIcon, BookOpenTextIcon, ChartLineUpIcon, ClockCounterClockwiseIcon, type Icon } from '@/ui/icons'
+import { m, spring } from '@/ui/motion'
+import { ActiveWorkoutBar } from './ActiveWorkoutBar'
+import { initAndroidBack } from './backButton'
+import { isPopNavigation, trackNavigation } from './navigation'
+import { shellStrings } from './strings'
+
+const HIDE_CHROME = /^\/(workout|onboarding|dev)(\/|$)/
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const [location] = useLocation()
+  const showChrome = !HIDE_CHROME.test(location)
+  const bottomRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    trackNavigation()
+    return initAndroidBack()
+  }, [])
+
+  // Measure the fixed bottom chrome so pages, sheets and toasts can clear it.
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    const el = bottomRef.current
+    if (!el) {
+      root.style.setProperty('--shell-bottom', '0px')
+      return
+    }
+    const apply = () => root.style.setProperty('--shell-bottom', `${el.offsetHeight}px`)
+    apply()
+    const ro = new ResizeObserver(apply)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [showChrome])
+
+  useScrollRestoration(location)
+
+  return (
+    <div className="flex min-h-dvh flex-col bg-bg">
+      <main id="main" className="flex flex-1 flex-col pb-shell">
+        {children}
+      </main>
+      {showChrome && (
+        <div ref={bottomRef} className="fixed inset-x-0 bottom-0 z-sticky">
+          <ActiveWorkoutBar />
+          <TabBar location={location} />
+        </div>
+      )}
+    </div>
+  )
+}
+
+/* ───────────────────────── Tab bar ───────────────────────── */
+
+interface Tab {
+  path: '/' | '/history' | '/progress' | '/exercises'
+  key: 'train' | 'history' | 'progress' | 'exercises'
+  icon: Icon
+}
+
+const TABS: Tab[] = [
+  { path: '/', key: 'train', icon: BarbellIcon },
+  { path: '/history', key: 'history', icon: ClockCounterClockwiseIcon },
+  { path: '/progress', key: 'progress', icon: ChartLineUpIcon },
+  { path: '/exercises', key: 'exercises', icon: BookOpenTextIcon },
+]
+
+/** Which tab owns a path. Programs, settings and tools live under Train. */
+export function tabForPath(path: string): Tab['path'] {
+  for (const t of TABS) if (t.path !== '/' && (path === t.path || path.startsWith(t.path + '/'))) return t.path
+  return '/'
+}
+
+const isRootTab = (path: string) => TABS.some((t) => t.path === path)
+
+export function TabBar({ location }: { location: string }) {
+  const t = useStrings(common)
+  const s = useStrings(shellStrings)
+  const active = tabForPath(location)
+
+  return (
+    <nav aria-label={s.tabs} className="border-t border-line bg-bg pb-safe">
+      <ul className="mx-auto grid max-w-xl grid-cols-4">
+        {TABS.map((tab) => {
+          const isActive = tab.path === active
+          const Icon = tab.icon
+          return (
+            <li key={tab.path}>
+              <Link
+                href={tab.path}
+                // Switching between root tabs replaces history (Android back goes to Train, not through tabs).
+                replace={isRootTab(location)}
+                aria-current={isActive ? 'page' : undefined}
+                onClick={(e) => {
+                  if (location === tab.path) {
+                    e.preventDefault()
+                    window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+                  } else select()
+                }}
+                className={cn(
+                  'relative flex h-14 select-none flex-col items-center justify-center gap-0.5 outline-offset-[-4px]',
+                  'text-caption font-medium transition-colors duration-fast',
+                  isActive ? 'text-ink' : 'text-ink-3 active:text-ink-2',
+                )}
+              >
+                {isActive && (
+                  <m.span
+                    layoutId="tab-indicator"
+                    transition={spring.moderate}
+                    aria-hidden
+                    className="absolute -top-px h-0.5 w-8 rounded-full bg-ink"
+                  />
+                )}
+                <Icon size={24} weight={isActive ? 'fill' : 'regular'} aria-hidden />
+                <span className="leading-4">{t.nav[tab.key]}</span>
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
+    </nav>
+  )
+}
+
+/* ───────────────────────── Scroll restoration ───────────────────────── */
+
+const positions = new Map<string, number>()
+
+/** New screens start at the top; back/forward restores the previous scroll position. */
+function useScrollRestoration(location: string) {
+  const current = useRef(location)
+  useEffect(() => {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+    let raf = 0
+    const onScroll = () => {
+      if (raf) return
+      raf = requestAnimationFrame(() => {
+        raf = 0
+        positions.set(current.current, window.scrollY)
+      })
+    }
+    addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      cancelAnimationFrame(raf)
+      removeEventListener('scroll', onScroll)
+    }
+  }, [])
+  useLayoutEffect(() => {
+    if (current.current === location) return
+    current.current = location
+    const target = isPopNavigation() ? (positions.get(location) ?? 0) : 0
+    window.scrollTo(0, target)
+    if (target > 0) {
+      // Lazy routes render a frame later; retry briefly until the page is tall enough.
+      let tries = 0
+      const retry = () => {
+        if (Math.abs(window.scrollY - target) < 2 || tries++ > 20) return
+        window.scrollTo(0, target)
+        requestAnimationFrame(retry)
+      }
+      requestAnimationFrame(retry)
+    }
+  }, [location])
+}

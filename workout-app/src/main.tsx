@@ -1,0 +1,84 @@
+/**
+ * Bootstrap: locale + theme before paint, persistent storage, first-run seed,
+ * onboarding redirect, native chrome (status bar, splash), service worker, render.
+ */
+import '@/styles/index.css'
+import { createRoot } from 'react-dom/client'
+import { Capacitor } from '@capacitor/core'
+import { getSettings } from '@/core/repo'
+import { applyDocumentLocale, getLocale } from '@/i18n'
+import App from '@/app/App'
+import { shouldSkipOnboarding } from '@/app/onboardingGate'
+import { ensureSeed } from '@/app/seed'
+import { applyTheme } from '@/app/settings'
+import { shellStrings } from '@/app/strings'
+import { toast } from '@/ui/Toaster'
+
+const native = (() => {
+  try {
+    return Capacitor.isNativePlatform()
+  } catch {
+    return false
+  }
+})()
+
+/** Hex mirrors of --color-bg for native APIs that do not parse oklch(). Keep in sync with styles/index.css. */
+const BG_HEX = { dark: '#100e0d', light: '#f8f6f5' } as const
+
+applyDocumentLocale()
+applyTheme()
+
+void navigator.storage?.persist?.().catch(() => undefined)
+
+async function bootstrap() {
+  try {
+    // IndexedDB can be slow or blocked (private mode); never hold the first paint for long.
+    await Promise.race([ensureSeed(), new Promise((r) => setTimeout(r, 1500))])
+    const s = await Promise.race([getSettings(), new Promise<null>((r) => setTimeout(() => r(null), 500))])
+    const path = '/' + location.hash.replace(/^#?\/?/, '')
+    if (s && !s.onboarded && !shouldSkipOnboarding(path)) location.replace('#/onboarding')
+  } catch (err) {
+    console.error('bootstrap', err)
+  }
+
+  createRoot(document.getElementById('root')!).render(<App />)
+
+  if (native) setupNativeChrome()
+  else registerServiceWorker()
+}
+
+function setupNativeChrome() {
+  void import('@capacitor/status-bar').then(({ StatusBar, Style }) => {
+    const sync = () => {
+      const dark = document.documentElement.dataset.theme !== 'light'
+      StatusBar.setStyle({ style: dark ? Style.Dark : Style.Light }).catch(() => undefined)
+      StatusBar.setBackgroundColor({ color: dark ? BG_HEX.dark : BG_HEX.light }).catch(() => undefined)
+    }
+    sync()
+    new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+  })
+  void import('@capacitor/splash-screen').then(({ SplashScreen }) => {
+    requestAnimationFrame(() => SplashScreen.hide({ fadeOutDuration: 160 }).catch(() => undefined))
+  })
+}
+
+function registerServiceWorker() {
+  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return
+  void import('virtual:pwa-register').then(({ registerSW }) => {
+    const updateSW = registerSW({
+      immediate: true,
+      onNeedRefresh() {
+        const t = shellStrings[getLocale()]
+        toast(t.updateAvailable, {
+          duration: Number.POSITIVE_INFINITY,
+          action: { label: t.reload, onClick: () => void updateSW(true) },
+        })
+      },
+      onOfflineReady() {
+        toast(shellStrings[getLocale()].offlineReady)
+      },
+    })
+  })
+}
+
+void bootstrap()

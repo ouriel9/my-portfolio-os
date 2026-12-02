@@ -1,0 +1,122 @@
+/**
+ * PageHeader — large condensed screen title + a sticky top bar (back, actions).
+ * When the large title scrolls away, the bar shows a compact title and a hairline.
+ * Solid background, no blur (component-libs: no backdrop-filter on sticky headers).
+ *
+ *   <PageHeader title={t.nav.history} actions={<IconButton label="סינון" icon={<FunnelIcon />} />} />
+ *   <PageHeader title="לחיצת חזה במוט" back="/exercises" subtitle="חזה · יד אחורית" />
+ *   <PageHeader title="אימון B" back leading={<DayTag index={1} label="B" />} />
+ *
+ * `back`: true → in-app history back (falls back to "/"), a path → back with that fallback,
+ * a function → custom. The chevron mirrors in RTL.
+ */
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { goBack } from '@/app/navigation'
+import { useStrings } from '@/i18n'
+import { cn } from './cn'
+import { IconButton } from './IconButton'
+import { BackIcon } from './icons'
+import { uiStrings } from './strings'
+
+export interface PageHeaderProps {
+  title: ReactNode
+  /** Plain-text title for the compact bar when `title` is not a string. */
+  compactTitle?: ReactNode
+  back?: boolean | string | (() => void)
+  backLabel?: string
+  /** Trailing actions (IconButtons / ghost Buttons), at most 2. */
+  actions?: ReactNode
+  /** One line under the large title (ink-2). */
+  subtitle?: ReactNode
+  /** Element before the large title on the same line (e.g. <DayTag size="lg">). */
+  leading?: ReactNode
+  /** Only the compact bar (no large title), e.g. full-screen flows. */
+  compact?: boolean
+  className?: string
+}
+
+export function PageHeader({
+  title,
+  compactTitle,
+  back,
+  backLabel,
+  actions,
+  subtitle,
+  leading,
+  compact,
+  className,
+}: PageHeaderProps) {
+  const t = useStrings(uiStrings)
+  const barRef = useRef<HTMLDivElement>(null)
+  const titleRef = useRef<HTMLDivElement>(null)
+  const [collapsed, setCollapsed] = useState(!!compact)
+
+  useEffect(() => {
+    if (compact) return setCollapsed(true)
+    let raf = 0
+    const check = () => {
+      raf = 0
+      const bar = barRef.current
+      const big = titleRef.current
+      if (!bar || !big) return
+      setCollapsed(big.getBoundingClientRect().bottom <= bar.getBoundingClientRect().bottom + 4)
+    }
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(check)
+    }
+    check()
+    addEventListener('scroll', onScroll, { passive: true })
+    addEventListener('resize', onScroll, { passive: true })
+    return () => {
+      cancelAnimationFrame(raf)
+      removeEventListener('scroll', onScroll)
+      removeEventListener('resize', onScroll)
+    }
+  }, [compact])
+
+  const onBack = () => {
+    if (typeof back === 'function') back()
+    else goBack(typeof back === 'string' ? back : '/')
+  }
+
+  return (
+    <header className={cn('contents', className)}>
+      <div
+        ref={barRef}
+        data-collapsed={collapsed || undefined}
+        className={cn(
+          'sticky top-0 z-sticky bg-bg pt-safe',
+          'border-b border-transparent transition-colors duration-moderate data-collapsed:border-line',
+        )}
+      >
+        <div className="relative flex h-12 items-center gap-1 px-1">
+          {back ? (
+            <IconButton label={backLabel ?? t.back} icon={<BackIcon />} onClick={onBack} />
+          ) : (
+            <span className="w-3" aria-hidden />
+          )}
+          <div
+            aria-hidden={!collapsed}
+            className={cn(
+              'pointer-events-none absolute inset-x-14 top-0 flex h-12 items-center justify-center',
+              'transition-[opacity,translate] duration-moderate ease-spring',
+              collapsed ? 'translate-y-0 opacity-100' : 'translate-y-1 opacity-0',
+            )}
+          >
+            <span className="truncate text-label text-ink">{compactTitle ?? title}</span>
+          </div>
+          <div className="ms-auto flex items-center gap-1">{actions}</div>
+        </div>
+      </div>
+      {!compact && (
+        <div ref={titleRef} className="px-4 pb-4 pt-1">
+          <div className="flex items-center gap-3">
+            {leading}
+            <h1 className="min-w-0 text-screen-title font-condensed text-ink">{title}</h1>
+          </div>
+          {subtitle != null && <p className="mt-1 text-body text-ink-2">{subtitle}</p>}
+        </div>
+      )}
+    </header>
+  )
+}

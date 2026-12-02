@@ -1,0 +1,422 @@
+/*
+ * Forma design tokens — Direction A "Platform".
+ * Source of truth: docs/research/design-principles.md §4 (palettes, type, shape, motion).
+ *
+ * How to use (see src/ui/README.md for the full rulebook):
+ *   colours   bg-bg · bg-surface · bg-raised · bg-sunk · bg-tonal · active:bg-press
+ *             text-ink · text-ink-2 · text-ink-3 · border-line · border-control
+ *             bg-primary + text-on-primary · text-danger · text-pr · bg-day-a/b/c + text-on-day-a/b/c
+ *   type      text-caption · text-body · text-label · text-title · text-screen-title
+ *             text-num · text-num-lg · text-num-timer  (+ num / num-condensed / num-compressed)
+ *   radius    rounded-sm (4) · rounded-md (8) · rounded-lg (12) · rounded-full
+ *   motion    duration-fast/moderate/slow (+ -exit) · ease-spring · ease-spring-bounce · ease-exit · press
+ *   layers    z-sticky · z-timer · z-sheet · z-toast · z-modal
+ *   safe area pt-safe · pb-safe · --safe-top · --safe-bottom
+ *
+ * Tailwind's default palette, font sizes, radii, shadows, easings and animations
+ * are removed on purpose: only the tokens below exist.
+ */
+@import '@fontsource-variable/noto-sans-hebrew/standard.css';
+@import 'tailwindcss';
+
+/* Theme variants follow the data-theme attribute set by index.html / applyTheme(). */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+@custom-variant light (&:where([data-theme='light'], [data-theme='light'] *));
+
+/* ───────────────────────── Tokens (dark is the default) ───────────────────────── */
+
+@theme static {
+  --color-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
+  --ease-*: initial;
+  --animate-*: initial;
+  --blur-*: initial;
+
+  /* Surfaces: elevation = lighter steps, never shadows (dark). */
+  --color-bg: oklch(0.165 0.005 30); /* #100e0d page */
+  --color-surface: oklch(0.205 0.006 30); /* #1a1616 inputs, grouped areas */
+  --color-raised: oklch(0.25 0.007 30); /* #252020 sheets, dialogs */
+  --color-sunk: oklch(0.135 0.004 30); /* #0a0807 recessed tracks, keypad well */
+  --color-pill: oklch(0.32 0.008 30); /* selected segment on a sunk track */
+  --color-line: oklch(0.33 0.008 30); /* #393433 hairline dividers */
+  --color-control: oklch(0.5 0.008 30); /* #686260 control borders 3.2:1 */
+
+  /* Neutral overlays derived from ink: work on every surface in both themes. */
+  --color-tonal: color-mix(in oklab, var(--color-ink) 10%, transparent); /* secondary fills */
+  --color-press: color-mix(in oklab, var(--color-ink) 8%, transparent); /* pressed rows */
+  --color-scrim: oklch(0.08 0.004 30 / 0.64);
+
+  /* Text */
+  --color-ink: oklch(0.95 0.006 85); /* #f0eeea 16.7:1 */
+  --color-ink-2: oklch(0.76 0.008 70); /* #b4b0ac 9.0:1 */
+  --color-ink-3: oklch(0.66 0.008 70); /* #95918d 5.2:1 on raised */
+
+  /* Action: chalk-white "white light" fill. */
+  --color-primary: oklch(0.95 0.006 85);
+  --color-on-primary: oklch(0.2 0.006 30);
+  --color-focus: oklch(0.87 0.165 95); /* yellow ring */
+
+  /* Meaning */
+  --color-danger: oklch(0.66 0.2 27); /* #f45249 destructive text */
+  --color-pr: oklch(0.66 0.2 27); /* PR mark (same red, separate role) */
+  --color-success: oklch(0.74 0.14 155); /* #55c483 confirmations only */
+  --color-muscle: oklch(0.7 0.16 50); /* #eb7c33 3D primary muscle highlight */
+  --color-muscle-soft: oklch(0.55 0.1 50); /* 3D secondary muscles */
+
+  /* Day tags = plate code. A blue · B yellow · C green. */
+  --color-day-a: oklch(0.64 0.15 255); /* #468de5 */
+  --color-day-b: oklch(0.87 0.165 95); /* #f6d236 */
+  --color-day-c: oklch(0.7 0.15 150); /* #4cb86a */
+  --color-on-day-a: oklch(0.2 0.006 30);
+  --color-on-day-b: oklch(0.2 0.006 30);
+  --color-on-day-c: oklch(0.2 0.006 30);
+
+  /* Snackbar (sonner) */
+  --color-snackbar: oklch(0.3 0.008 30);
+  --color-on-snackbar: oklch(0.95 0.006 85);
+
+  /* Type: one family, wdth axis gives the condensed scoreboard voice. */
+  --font-sans: 'Noto Sans Hebrew Variable', system-ui, sans-serif;
+
+  --text-caption: 0.8125rem; /* 13/20 meta */
+  --text-caption--line-height: 1.25rem;
+  --text-body: 1rem; /* 16/24, Hebrew 16/26 */
+  --text-body--line-height: var(--body-leading);
+  --text-label: 0.9375rem; /* 15/20 at 600: buttons, row labels */
+  --text-label--line-height: 1.25rem;
+  --text-label--font-weight: 600;
+  --text-title: 1.25rem; /* 20/26 at 650: section + sheet titles */
+  --text-title--line-height: 1.625rem;
+  --text-title--font-weight: 650;
+  --text-screen-title: 1.625rem; /* 26/32 at wdth 75 / 700 */
+  --text-screen-title--line-height: 2rem;
+  --text-screen-title--font-weight: 700;
+  --text-num: 2rem; /* set inputs */
+  --text-num--line-height: 1;
+  --text-num-lg: 3.5rem; /* current weight */
+  --text-num-lg--line-height: 1;
+  --text-num-timer: clamp(5rem, 28vw, 9rem); /* the only fluid size */
+  --text-num-timer--line-height: 1;
+
+  /* Shape: 4 / 8 / 12, concentric (outer = inner + padding). */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Light theme only: one 2-layer shadow for sheets/dialogs. */
+  --shadow-overlay: none;
+
+  /* Motion. CSS springs settle in 1.5x the visual duration (fast 80 / moderate 160 /
+     slow 240 ms are ~97% complete at those times). Exits are tweens one tier quicker. */
+  --ease-spring: linear(0, 0.06, 0.186, 0.329, 0.466, 0.584, 0.682, 0.76, 0.821, 0.868, 0.903, 0.929, 0.949, 0.963, 0.973, 0.981, 0.986, 0.99, 0.993, 0.995, 1);
+  --ease-spring-bounce: linear(0, 0.061, 0.195, 0.351, 0.5, 0.63, 0.735, 0.818, 0.879, 0.923, 0.953, 0.974, 0.987, 0.995, 0.999, 1.002, 1.003, 1.003, 1.003, 1.002, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --default-transition-duration: var(--motion-fast);
+  --default-transition-timing-function: var(--ease-spring);
+}
+
+:root {
+  --body-leading: 1.5rem;
+
+  --motion-fast: 120ms;
+  --motion-moderate: 240ms;
+  --motion-slow: 360ms;
+  --motion-fast-exit: 60ms;
+  --motion-moderate-exit: 120ms;
+  --motion-slow-exit: 160ms;
+
+  /* z-index scale (L7) */
+  --z-base: 0;
+  --z-sticky: 10;
+  --z-timer: 20;
+  --z-sheet: 30;
+  --z-toast: 40;
+  --z-modal: 50;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* Height of the fixed bottom chrome (tab bar + active-workout bar); AppShell measures it. */
+  --shell-bottom: 0px;
+}
+
+:root:lang(he) {
+  --body-leading: 1.625rem;
+}
+
+/* Light theme: composed, not inverted. */
+:root[data-theme='light'] {
+  --color-bg: oklch(0.975 0.003 70); /* #f8f6f5 */
+  --color-surface: oklch(0.995 0.002 70); /* #fefdfc */
+  --color-raised: oklch(0.995 0.002 70);
+  --color-sunk: oklch(0.94 0.004 60); /* #edeae8 */
+  --color-pill: oklch(0.995 0.002 70);
+  --color-line: oklch(0.88 0.006 50); /* #dbd6d4 */
+  --color-control: oklch(0.62 0.01 40); /* #8c8482 3.4:1 */
+  --color-scrim: oklch(0.2 0.01 30 / 0.36);
+
+  --color-ink: oklch(0.21 0.008 30); /* #1c1716 16.5:1 */
+  --color-ink-2: oklch(0.43 0.01 40); /* #554e4c 7.6:1 */
+  --color-ink-3: oklch(0.52 0.01 40); /* #6e6765 5.1:1 */
+
+  --color-primary: oklch(0.21 0.008 30);
+  --color-on-primary: oklch(0.975 0.003 70);
+  --color-focus: oklch(0.52 0.15 255); /* blue ring */
+
+  --color-danger: oklch(0.56 0.2 27); /* #d02c2a */
+  --color-pr: oklch(0.56 0.2 27);
+  --color-success: oklch(0.52 0.12 155);
+  --color-muscle: oklch(0.62 0.17 45);
+  --color-muscle-soft: oklch(0.78 0.09 50);
+
+  --color-day-a: oklch(0.52 0.15 255); /* #1f68bc */
+  --color-day-b: oklch(0.8 0.16 90); /* #e6b816 fill only */
+  --color-day-c: oklch(0.52 0.14 150); /* #0a7e3a */
+  --color-on-day-a: oklch(0.995 0.002 70);
+  --color-on-day-b: oklch(0.21 0.008 30);
+  --color-on-day-c: oklch(0.995 0.002 70);
+
+  --color-snackbar: oklch(0.21 0.008 30);
+  --color-on-snackbar: oklch(0.975 0.003 70);
+
+  --shadow-overlay: 0 -1px 2px oklch(0.2 0.01 30 / 0.06), 0 -8px 24px oklch(0.2 0.01 30 / 0.1);
+}
+
+/* ───────────────────────── Base ───────────────────────── */
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    overscroll-behavior-y: none;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line) transparent;
+    scrollbar-gutter: auto;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    font-size: var(--text-body);
+    line-height: var(--body-leading);
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overscroll-behavior-y: none;
+  }
+
+  /* Light-on-dark text gets a touch more weight (C7). */
+  :root[data-theme='dark'] body {
+    font-weight: 420;
+  }
+
+  /* No letter-spacing on Hebrew, ever (T7). */
+  :lang(he) * {
+    letter-spacing: 0 !important;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--color-focus) 35%, transparent);
+    color: var(--color-ink);
+  }
+
+  input,
+  textarea,
+  [contenteditable] {
+    caret-color: var(--color-focus);
+  }
+
+  ::placeholder {
+    color: var(--color-ink-3);
+    opacity: 1;
+  }
+
+  :focus {
+    outline: none;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  button,
+  [role='button'],
+  a {
+    -webkit-touch-callout: none;
+  }
+
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-line);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  bdi {
+    unicode-bidi: isolate;
+  }
+}
+
+/* ───────────────────────── Utilities ───────────────────────── */
+
+/* Numerals: tabular, lining, no ligature surprises. */
+@utility num {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: 'tnum' 1, 'lnum' 1;
+}
+/* Scoreboard voice: condensed width from the same family (wdth axis). */
+@utility num-condensed {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-stretch: 75%;
+  font-variation-settings: 'wdth' 75;
+}
+/* Timer / hero numerals: narrowest width. */
+@utility num-compressed {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-stretch: 62.5%;
+  font-variation-settings: 'wdth' 62.5;
+}
+/* Condensed text (screen titles); not for body copy. */
+@utility font-condensed {
+  font-stretch: 75%;
+  font-variation-settings: 'wdth' 75;
+}
+
+/* Press feedback (M5): CSS scale 0.96, interruptible, fast spring. */
+@utility press {
+  transition-property: transform, opacity, background-color, color, border-color;
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--ease-spring);
+  -webkit-user-select: none;
+  user-select: none;
+  &:active:not(:disabled, [data-disabled], [aria-disabled='true']) {
+    transform: scale(0.96);
+  }
+}
+
+@utility duration-fast {
+  transition-duration: var(--motion-fast);
+}
+@utility duration-moderate {
+  transition-duration: var(--motion-moderate);
+}
+@utility duration-slow {
+  transition-duration: var(--motion-slow);
+}
+@utility duration-fast-exit {
+  transition-duration: var(--motion-fast-exit);
+}
+@utility duration-moderate-exit {
+  transition-duration: var(--motion-moderate-exit);
+}
+@utility duration-slow-exit {
+  transition-duration: var(--motion-slow-exit);
+}
+
+@utility z-sticky {
+  z-index: var(--z-sticky);
+}
+@utility z-timer {
+  z-index: var(--z-timer);
+}
+@utility z-sheet {
+  z-index: var(--z-sheet);
+}
+@utility z-toast {
+  z-index: var(--z-toast);
+}
+@utility z-modal {
+  z-index: var(--z-modal);
+}
+
+@utility pt-safe {
+  padding-top: var(--safe-top);
+}
+@utility pb-safe {
+  padding-bottom: var(--safe-bottom);
+}
+@utility mb-safe {
+  margin-bottom: var(--safe-bottom);
+}
+/* Bottom padding that clears the fixed tab bar / active-workout bar. */
+@utility pb-shell {
+  padding-bottom: calc(var(--shell-bottom) + 1.5rem);
+}
+
+/* Visually hidden but announced. */
+@utility sr-only-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Extends a small control's hit area to at least 44x44 without changing layout (X1). */
+@utility hit-44 {
+  position: relative;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    translate: -50% -50%;
+  }
+}
+
+/* ───────────────────────── Reduced motion (M4) ─────────────────────────
+   Keep fades, drop movement: transforms snap, opacity still eases. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 1ms;
+    --motion-moderate: 120ms;
+    --motion-slow: 160ms;
+    --motion-fast-exit: 1ms;
+    --motion-moderate-exit: 80ms;
+    --motion-slow-exit: 120ms;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+  .press:active {
+    transform: none !important;
+  }
+}
+
+@keyframes forma-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -1,0 +1,241 @@
+/**
+ * Dev harness for the 3D engine (not part of the production bundle).
+ *
+ *   /dev-demo.html?list                      → all clip ids
+ *   /dev-demo.html?clip=<id>                 → live viewer (orbit, playing)
+ *   /dev-demo.html?clip=<id>&t=0.5&az=30&el=15  → frozen frame at a fixed view
+ *   /dev-demo.html?sheet=<id>                → contact sheet: t ∈ {0, .25, .5, .75} × az ∈ {0, 90, 180, 45}
+ *
+ * Extra params: w, h (canvas px), bg (CSS colour or 'transparent'), hl=0 (no
+ * muscle highlight), preset=<front|side|back|top|three-quarter>, speed.
+ * Sets `window.__demoReady = true` once everything has rendered.
+ */
+import { StrictMode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { addAfterEffect, useThree } from '@react-three/fiber'
+import { DemoCanvas } from '../DemoCanvas'
+import { getClip, listClipIds } from '../clips/registry'
+import { formatReport, validateClip } from '../rig/validate'
+import type { EvaluatedFrame } from '../clips/evaluate'
+import type { CameraPreset } from '../scene/fit'
+
+declare global {
+  interface Window {
+    __demoReady?: boolean
+    __demoReport?: string
+  }
+}
+
+const q = new URLSearchParams(location.search)
+const num = (k: string) => (q.has(k) ? Number(q.get(k)) : undefined)
+
+function List() {
+  useEffect(() => {
+    window.__demoReady = true
+  }, [])
+  return (
+    <div style={{ padding: 24 }}>
+      <h1 style={{ font: '600 18px system-ui', margin: '0 0 12px' }}>Forma 3D clips</h1>
+      <ul id="clip-list">
+        {listClipIds().map((id) => (
+          <li key={id} data-clip={id}>
+            {id} — <a href={`?clip=${id}`}>view</a> · <a href={`?sheet=${id}`}>sheet</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+function Diagnostics({ clipId }: { clipId: string }) {
+  const text = useMemo(() => {
+    const c = getClip(clipId)
+    return c ? formatReport(validateClip(c)) : `unknown clip ${clipId}`
+  }, [clipId])
+  useEffect(() => {
+    window.__demoReport = text
+  }, [text])
+  return (
+    <pre
+      id="diagnostics"
+      style={{
+        position: 'absolute',
+        left: 8,
+        bottom: 8,
+        margin: 0,
+        maxWidth: '96vw',
+        whiteSpace: 'pre-wrap',
+        font: '11px ui-monospace, monospace',
+        color: text.includes('OK') ? '#2d6a3e' : '#a3361b',
+        background: 'rgba(255,255,255,0.75)',
+        padding: '4px 6px',
+        borderRadius: 4,
+      }}
+    >
+      {text}
+    </pre>
+  )
+}
+
+function Single({ clipId }: { clipId: string }) {
+  const t = num('t')
+  const az = num('az')
+  const el = num('el')
+  const w = num('w')
+  const h = num('h')
+  const bg = q.get('bg') ?? '#ece8e3'
+  const preset = (q.get('preset') as CameraPreset | null) ?? 'three-quarter'
+  const [playing, setPlaying] = useState(true)
+  const live = useRef<HTMLPreElement>(null)
+  const onEvaluate = useCallback((e: EvaluatedFrame) => {
+    if (!live.current) return
+    const d = e.solved.diagnostics
+    const a = e.solved.angles
+    live.current.textContent =
+      `t=${e.t.toFixed(3)} effort=${e.frame.effort.toFixed(2)}  elbow L/R ${a.lElbow.toFixed(0)}/${a.rElbow.toFixed(0)}  knee ${a.lKnee.toFixed(0)}/${a.rKnee.toFixed(0)}  ` +
+      `twist ${a.lForearmTwist.toFixed(0)}/${a.rForearmTwist.toFixed(0)}  reach(cm) ${Object.values(d.reachErrors)
+        .map((v) => (v * 100).toFixed(1))
+        .join('/')}` +
+      (d.clamped.length ? `  CLAMP ${d.clamped.join(',')}` : '') +
+      (d.warnings.length ? `  WARN ${d.warnings.join('; ')}` : '')
+  }, [])
+  useEffect(() => {
+    const k = (ev: KeyboardEvent) => {
+      if (ev.code === 'Space') setPlaying((p) => !p)
+    }
+    addEventListener('keydown', k)
+    return () => removeEventListener('keydown', k)
+  }, [])
+  return (
+    <div style={{ position: 'relative', width: w ?? '100vw', height: h ?? '100vh' }}>
+      <DemoCanvas
+        clipId={clipId}
+        playing={playing}
+        speed={num('speed') ?? 1}
+        t={t}
+        cameraPreset={preset}
+        view={az !== undefined ? { azimuthDeg: az, elevationDeg: el ?? 10 } : undefined}
+        instantCamera={t !== undefined}
+        background={bg}
+        highlight={q.get('hl') === '0' ? { primary: [], secondary: [] } : undefined}
+        preserveDrawingBuffer
+        onEvaluate={onEvaluate}
+        onReady={() => (window.__demoReady = true)}
+      />
+      <pre
+        ref={live}
+        style={{ position: 'absolute', left: 8, top: 6, margin: 0, font: '11px ui-monospace, monospace', color: '#444' }}
+      />
+      {q.get('diag') !== '0' && <Diagnostics clipId={clipId} />}
+    </div>
+  )
+}
+
+/* ───────────── contact sheet ───────────── */
+
+const SHEET_T = [0, 0.25, 0.5, 0.75]
+const SHEET_VIEWS = [
+  { az: 0, label: 'front' },
+  { az: 90, label: 'side' },
+  { az: 180, label: 'back' },
+  { az: 45, label: '3/4' },
+]
+
+function Grabber({ want, onShot }: { want: string; onShot: (key: string, url: string) => void }) {
+  const gl = useThree((s) => s.gl)
+  const invalidate = useThree((s) => s.invalidate)
+  const state = useRef({ key: '', frames: 0 })
+  useEffect(() => {
+    state.current = { key: want, frames: 0 }
+    invalidate()
+  }, [want, invalidate])
+  useEffect(
+    () =>
+      addAfterEffect(() => {
+        const s = state.current
+        if (!s.key) return
+        s.frames++
+        if (s.frames < 4) {
+          invalidate()
+          return
+        }
+        const key = s.key
+        s.key = ''
+        onShot(key, gl.domElement.toDataURL('image/png'))
+      }),
+    [gl, invalidate, onShot],
+  )
+  return null
+}
+
+function Sheet({ clipId }: { clipId: string }) {
+  const cell = num('cell') ?? 300
+  const bg = q.get('bg') ?? '#ece8e3'
+  const cells = useMemo(() => SHEET_T.flatMap((t) => SHEET_VIEWS.map((v) => ({ t, ...v, key: `${t}|${v.az}` }))), [])
+  const [idx, setIdx] = useState(0)
+  const [shots, setShots] = useState<Record<string, string>>({})
+  const [ready, setReady] = useState(false)
+  const cur = cells[Math.min(idx, cells.length - 1)]
+  const onShot = useCallback(
+    (key: string, url: string) => {
+      setShots((s) => ({ ...s, [key]: url }))
+      setIdx((i) => i + 1)
+    },
+    [setShots],
+  )
+  const done = idx >= cells.length
+  useEffect(() => {
+    if (done) requestAnimationFrame(() => (window.__demoReady = true))
+  }, [done])
+  return (
+    <div style={{ padding: 12 }}>
+      <div style={{ font: '600 15px system-ui', marginBottom: 6 }}>
+        {clipId} <span style={{ fontWeight: 400, color: '#666' }}>contact sheet</span>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${SHEET_VIEWS.length}, ${cell}px)`, gap: 6 }} id="sheet">
+        {cells.map((c) => (
+          <figure key={c.key} style={{ margin: 0, position: 'relative', width: cell, height: cell, background: bg }}>
+            {shots[c.key] && <img src={shots[c.key]} width={cell} height={cell} style={{ display: 'block' }} />}
+            <figcaption
+              style={{ position: 'absolute', left: 6, top: 4, font: '11px ui-monospace, monospace', color: '#555' }}
+            >
+              t={c.t.toFixed(2)} · {c.label} ({c.az}°)
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      <div style={{ position: 'relative', marginTop: 8 }}>
+        <Diagnostics clipId={clipId} />
+      </div>
+      {!done && (
+        <div style={{ position: 'fixed', left: -10000, top: 0, width: cell, height: cell }}>
+          <DemoCanvas
+            clipId={clipId}
+            playing={false}
+            t={cur.t}
+            view={{ azimuthDeg: cur.az, elevationDeg: 10 }}
+            instantCamera
+            interactive={false}
+            background={bg}
+            onReady={() => setReady(true)}
+            preserveDrawingBuffer
+          >
+            {ready && <Grabber want={cur.key} onShot={onShot} />}
+          </DemoCanvas>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function App() {
+  if (q.has('sheet')) return <Sheet clipId={q.get('sheet')!} />
+  if (q.has('clip')) return <Single clipId={q.get('clip')!} />
+  return <List />
+}
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+)
