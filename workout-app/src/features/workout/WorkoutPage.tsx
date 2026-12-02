@@ -40,6 +40,7 @@ import {
   useLargeText,
   type RestMeta,
 } from '@/features/timer/api'
+import { localizedFocus } from '@/features/history/lib/focus'
 import { RestDock } from '@/features/timer/RestDock'
 import { PlateCalculatorSheet } from '@/features/tools/components/PlateCalculatorSheet'
 import { isRTL, useL, useLocale, useStrings } from '@/i18n'
@@ -645,6 +646,8 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
       ? session.exercises.find((e) => e.id === (picker.data as { seId: string }).seId)
       : undefined
   const title = t.workoutTitle(session.title)
+  // Template focus text follows the current language; the lifter's own wording stays as written.
+  const focus = localizedFocus(session.focus, locale)
 
   return (
     <WorkoutContext.Provider value={ctx}>
@@ -655,11 +658,11 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
           largeText ? (
             // Large text: the clock moves under the title so the top bar keeps room for "Finish".
             <>
-              {session.focus && <>{session.focus} · </>}
+              {focus && <>{focus} · </>}
               <Elapsed since={session.startedAt} label={t.elapsed} className="text-ink-2" />
             </>
           ) : (
-            session.focus
+            focus
           )
         }
         back="/"

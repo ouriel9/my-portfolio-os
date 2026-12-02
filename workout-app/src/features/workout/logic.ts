@@ -5,7 +5,7 @@
  *  - the plain-text "next set" line for the rest timer / notification,
  *  - live PR detection and best-set deltas for the summary.
  */
-import { prsForSet, isWorkingSet, setE1RM, setVolume, type LoadTraits, type PRKind } from '@/core/stats'
+import { bestSetOf, prsForSet, isWorkingSet, setVolume, type LoadTraits, type PRKind } from '@/core/stats'
 import { repTarget, type Suggestion } from '@/core/progression'
 import { formatWeight, snapLoadKg } from '@/core/units'
 import { formatNum } from '@/ui/Num'
@@ -331,24 +331,16 @@ export function sessionPRs(sessionSets: WorkoutSet[], prior: WorkoutSet[], trait
 
 /* ───────────────────────── Summary ───────────────────────── */
 
-/** Best working set: highest e1RM, else load × reps, else longest hold. */
+/**
+ * Best working set, ranked like Progress and the Library (`bestSetOf`: estimated strength for
+ * loaded exercises, added load then reps for bodyweight); timed exercises: the longest hold.
+ */
 export function bestSet(sets: WorkoutSet[], traits: LoadTraits = {}, logType: LogType = 'weight_reps'): WorkoutSet | null {
-  const done = sets.filter((s) => s.done && s.kind !== 'warmup')
   if (logType === 'duration') {
+    const done = sets.filter((s) => s.done && s.kind !== 'warmup')
     return done.reduce<WorkoutSet | null>((b, s) => ((s.durationSec ?? 0) > (b?.durationSec ?? -1) ? s : b), null)
   }
-  let best: WorkoutSet | null = null
-  let bestScore = -Infinity
-  for (const s of done.filter(isWorkingSet)) {
-    const e = traits.bodyweight ? null : setE1RM(s, traits)
-    const w = s.weightKg ?? 0
-    const score = e ?? w * 1000 + (s.reps ?? 0)
-    if (score > bestScore) {
-      bestScore = score
-      best = s
-    }
-  }
-  return best
+  return bestSetOf(sets, traits)
 }
 
 export type Delta = { kind: 'first' } | { kind: 'same' } | { kind: 'weight'; value: number } | { kind: 'reps'; value: number } | { kind: 'time'; value: number }
