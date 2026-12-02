@@ -68,7 +68,7 @@ const BAR_BOTTOM: V3 = [0, BAR_Y0, BAR_Z0]
 
 function arm(side: Side, a: ReturnType<Barbell['anchors']>, p: number) {
   // elbows out ~45° and back: they point out-back when hanging, up-back-out at the top
-  return hold(side === 'l' ? a.gripL : a.gripR, side, { thumb: 'in', pole: [0.75, mix(-0.05, -0.45, p), -0.65], poleSpace: 'body', wristFlex: mix(0, 8, p) })
+  return hold(side === 'l' ? a.gripL : a.gripR, side, { thumb: 'in', pole: [0.62, mix(-0.05, -0.45, p), -0.72], poleSpace: 'body', wristFlex: mix(0, 8, p) })
 }
 
 const timing = rep({

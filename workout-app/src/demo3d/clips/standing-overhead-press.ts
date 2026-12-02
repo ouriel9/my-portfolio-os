@@ -25,7 +25,7 @@ const smoothstepRange = (x: number, a: number, b: number) => {
   const u = Math.min(1, Math.max(0, (x - a) / (b - a)))
   return u * u * (3 - 2 * u)
 }
-const GRIP_HW = 0.255 // ≈ 1.25× the shoulder-joint width, hands just outside the delts
+const GRIP_HW = 0.28 // hands just outside the delts (~56 cm apart)
 const bar = new Barbell({ plates: [20, 5], gripHalfWidth: GRIP_HW })
 
 const STANCE = 0.11
@@ -42,7 +42,7 @@ const MID_FOOT_Z = 0.055 // ankle + ~5 cm: the bar's vertical line
 function body(p: number, rootZ: number, retract: number): PoseSpec {
   const shrug = 1 - p
   return {
-    root: { pos: [0, HIP_HEIGHT - 0.003, rootZ], pitch: mix(1, -5, p) },
+    root: { pos: [0, HIP_HEIGHT - 0.0015, rootZ], pitch: mix(1, -5, p) },
     spine: { flex: mix(0, -2, p) },
     // chin tuck = neck back + head forward; at lockout the head comes "through" (slightly forward)
     neck: { flex: mix(8, 0, p) - 12 * retract },
@@ -69,7 +69,7 @@ function armSpec(side: Side, c: V3, p: number): NonNullable<NonNullable<PoseSpec
   // elbow direction: forward-down in the rack → out to the sides (scapular plane) mid-press
   // → out/back as the arms straighten overhead
   const lo: V3 = [sx * 0.06, -0.6, 0.2]
-  const mid: V3 = [sx * 0.28, -0.35, 0.65]
+  const mid: V3 = [sx * 0.38, -0.38, 0.52]
   const hi: V3 = [sx * 0.6, 0, -0.25]
   const off = p > 0.5 ? lerp(mid, lo, smoothstepRange(p, 0.5, 1)) : lerp(hi, mid, smoothstepRange(p, 0, 0.5))
   return { grip, thumb: thumbOnBar(BAR_AXIS, side, 'in'), wristFlex: mix(-12, -58, p), poleTarget: add(grip, off) }

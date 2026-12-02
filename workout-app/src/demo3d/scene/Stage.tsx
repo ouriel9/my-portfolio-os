@@ -6,8 +6,12 @@
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useFrame, useThree } from '@react-three/fiber'
-import { ContactShadows, Environment, Lightformer } from '@react-three/drei'
+import { Environment, Lightformer } from '@react-three/drei'
 import type { V3 } from '../rig/math'
+import { SoftShadow } from './SoftShadow'
+
+/** Rendering tier: 'low' targets mid-range phones (smaller, throttled shadow pass). */
+export type RenderQuality = 'high' | 'low'
 
 export interface StageProps {
   /** Floor centre (x, z) and radius. */
@@ -17,6 +21,11 @@ export interface StageProps {
   target: V3
   background: string
   shadows?: boolean
+  quality?: RenderQuality
+  /** Geometry is moving (playing): the shadow re-renders on its cadence. */
+  animating?: boolean
+  /** Changes whenever a still pose changes (scrub, new clip) → one shadow refresh. */
+  shadowKey?: unknown
 }
 
 function radialAlphaTexture(): THREE.DataTexture {
@@ -46,7 +55,16 @@ function luminance(c: string): number {
   return 0.2126 * col.r + 0.7152 * col.g + 0.0722 * col.b
 }
 
-export function Stage({ center, radius, target, background, shadows = true }: StageProps) {
+export function Stage({
+  center,
+  radius,
+  target,
+  background,
+  shadows = true,
+  quality = 'high',
+  animating = true,
+  shadowKey,
+}: StageProps) {
   const key = useRef<THREE.DirectionalLight>(null)
   const rim = useRef<THREE.DirectionalLight>(null)
   const fill = useRef<THREE.DirectionalLight>(null)
@@ -88,7 +106,9 @@ export function Stage({ center, radius, target, background, shadows = true }: St
       <directionalLight ref={key} intensity={1.85} color="#fff3e6" />
       <directionalLight ref={rim} intensity={1.35} color="#eef3ff" />
       <directionalLight ref={fill} intensity={0.32} color="#f3eee8" />
-      <Environment resolution={128} frames={1} environmentIntensity={0.65}>
+      {/* frames=3: re-capture the Lightformers on the first frames after mount (frames=1 can
+          capture before the portal children are ready → a darker environment on some loads) */}
+      <Environment resolution={128} frames={3} environmentIntensity={0.65}>
         <Lightformer form="rect" intensity={1.4} position={[0, 5, 0]} rotation-x={Math.PI / 2} scale={[8, 8, 1]} />
         <Lightformer form="rect" intensity={0.9} position={[5, 1.6, 2]} scale={[3, 2.5, 1]} target={[0, 1, 0]} />
         <Lightformer form="rect" intensity={0.7} position={[-5, 1.8, -1]} scale={[3, 2.5, 1]} target={[0, 1, 0]} />
@@ -107,14 +127,18 @@ export function Stage({ center, radius, target, background, shadows = true }: St
         />
       </mesh>
       {shadows && (
-        <ContactShadows
+        <SoftShadow
           position={[center[0], 0.001, center[2]]}
           scale={radius * 2}
-          resolution={512}
+          resolution={quality === 'low' ? 256 : 512}
           far={1.7}
           blur={2.4}
+          every={quality === 'low' ? 2 : 1}
+          smooth
           opacity={dark ? 0.6 : 0.48}
           color="#140f0a"
+          animating={animating}
+          refresh={shadowKey}
         />
       )}
     </>
