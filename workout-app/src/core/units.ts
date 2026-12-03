@@ -52,8 +52,16 @@ export function parseDecimal(input: string): number | null {
 }
 
 /** Weight increments offered by steppers in the display unit. */
+/** Plate steps lb lifters load (microplates to 5 lb pairs). */
+const LB_STEPS = [1.25, 2.5, 5, 10]
+
 export function stepFor(units: Units, incrementKg = 2.5): number {
   if (units === 'kg') return incrementKg
+  // An lb step stored as its exact kg value (1.134 kg = 2.5 lb, as older builds saved a custom
+  // exercise's lb chip) is that lb step, not the kg jump it happens to be closest to.
+  const lb = toDisplay(incrementKg, 'lb')
+  const exact = LB_STEPS.find((s) => Math.abs(lb - s) < 0.01)
+  if (exact) return exact
   // Map common kg jumps to sensible lb jumps.
   if (incrementKg <= 1) return 2.5
   if (incrementKg <= 2.5) return 5

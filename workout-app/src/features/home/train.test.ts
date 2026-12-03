@@ -179,6 +179,18 @@ describe('break mode uses the workout\'s own suggestions', () => {
     expect(note).toEqual({ days: 22, ofWorkout: true, lighter: true })
   })
 
+  it('never restarts a barbell lift below the empty bar, as the logger does', () => {
+    const t = now - 100 * DAY
+    const recent = [{ sessionId: 's1', completedAt: t, sets: [0, 1, 2].map((i) => set('s1', t, 22.5, 8, i)) }]
+    const barbell = () => ({ logType: 'weight_reps' as const, incrementKg: 2.5, equipment: 'barbell' as const })
+    const sug = previewSuggestions(slots, barbell, { bench: { recent } }, 'kg', now, 20)
+    expect(sug.slot1).toEqual(suggestNext(recent, 6, 10, 2.5, { units: 'kg', now, barKg: 20 }))
+    expect(sug.slot1!.weightKg).toBe(20)
+    // Machines and dumbbells have no bar.
+    const machine = () => ({ logType: 'weight_reps' as const, incrementKg: 2.5, equipment: 'machine' as const })
+    expect(previewSuggestions(slots, machine, { bench: { recent } }, 'kg', now, 20).slot1!.weightKg).toBeLessThan(20)
+  })
+
   it('says the weights repeat when the break only holds them (under 3 weeks)', () => {
     const history = { bench: { recent: [sessionAt('s1', 15.2)] } }
     const sug = previewSuggestions(slots, lookup, history, 'kg', now)

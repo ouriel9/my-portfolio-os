@@ -11,6 +11,7 @@ import { useLocation } from 'wouter'
 import { weekStreak } from '@/core/dates'
 import { startSession } from '@/core/repo'
 import type { Program, Session } from '@/core/types'
+import { useSettings } from '@/app/settings'
 import { useLatestBodyweight } from '@/app/hooks'
 import { routes } from '@/app/routes'
 import { useExerciseLookup } from '@/data/library'
@@ -86,11 +87,12 @@ function NextHero({ snap, program }: { snap: TrainSnapshot; program: Program }) 
   const ids = useMemo(() => workout?.exercises.map((e) => e.exerciseId) ?? [], [workout])
   const loads = useLastLoads(ids)
   const units = useUnits()
+  const { barKg } = useSettings()
   // What the workout will suggest for each exercise (the logger's own call), so a break
   // shows the lighter restart weights here too, and the note's day count matches its hints.
   const suggestions = useMemo(
-    () => (loads && workout ? previewSuggestions(workout.exercises, lookup, loads, units, Date.now()) : {}),
-    [loads, workout, lookup, units],
+    () => (loads && workout ? previewSuggestions(workout.exercises, lookup, loads, units, Date.now(), barKg) : {}),
+    [loads, workout, lookup, units, barKg],
   )
   const restart = useMemo(() => {
     const out: Record<string, number | null> = {}

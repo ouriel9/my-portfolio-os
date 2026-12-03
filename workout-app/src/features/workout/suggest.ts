@@ -2,7 +2,7 @@
  * What the workout's suggestion is computed from, shared with the Train tab's preview so both show
  * the same weights (unit-tested in suggest.test.ts). Free of React and Dexie, like home/train.ts.
  */
-import { inferIncrementKg, workingLoad, type SessionSets } from '@/core/progression'
+import { inferIncrementKg, mainWorkingLoad, type SessionSets } from '@/core/progression'
 import type { Units, WorkoutSet } from '@/core/types'
 
 /**
@@ -22,14 +22,7 @@ export function suggestionIncrementKg(
 
 const isWorking = (s: WorkoutSet) => s.done && s.kind !== 'warmup' && s.reps != null && s.reps > 0
 
-/**
- * One session's working (modal) load as `suggestNext` reads it: drop sets left out when the
- * session has other working sets. 100 × 10 then two drop sets at 70 worked at 100, not 70.
- */
-export function mainWorkingLoad(sets: readonly WorkoutSet[]): number | null {
-  const main = sets.filter((s) => s.kind !== 'drop')
-  return workingLoad(main.some(isWorking) ? main : [...sets])
-}
+export { mainWorkingLoad }
 
 /**
  * The load a "weight" suggestion adds to, for its "+2.5 kg" hint: the working load of the session

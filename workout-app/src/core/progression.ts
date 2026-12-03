@@ -90,6 +90,20 @@ export function workingLoad(sets: WorkoutSet[]): number | null {
   return best
 }
 
+/** A session's working sets without its drop sets, unless drop sets are all it worked. */
+function mainWorkingSets(sets: readonly WorkoutSet[]): WorkoutSet[] {
+  const working = sets.filter(isWorking)
+  return working.some((s) => s.kind !== 'drop') ? working.filter((s) => s.kind !== 'drop') : working
+}
+
+/**
+ * A session's working (modal) load as `suggestNext` reads it: drop sets left out when the
+ * session has other working sets. 100 × 10 then two drop sets at 70 worked at 100, not 70.
+ */
+export function mainWorkingLoad(sets: readonly WorkoutSet[]): number | null {
+  return workingLoad(mainWorkingSets(sets))
+}
+
 export const floorTo = (v: number, s: number) => (s ? Number((Math.floor(v / s + 1e-9) * s).toFixed(3)) : v)
 const roundTo = (v: number, s: number) => (s ? Number((Math.round(v / s) * s).toFixed(3)) : v)
 
@@ -103,8 +117,13 @@ export function deloadTarget(load: number, inc: number, pct = 0.1, units: Units 
   if (load <= 0) return load
   const step = stepFor(units, inc)
   const v = toDisplay(load, units)
-  const target = Math.max(0, snapTo(Math.min(v * (1 - pct), v - step), step, 'floor'))
-  return fromDisplayClean(target, units)
+  const target = snapTo(Math.min(v * (1 - pct), v - step), step, 'floor')
+  if (target > 0) return fromDisplayClean(target, units)
+  // A light load under one step (8 lb dumbbells on a 5 lb grid) deloads on the finest grid
+  // instead of to nothing: 8 lb → 7 lb. A load too light even for that stays.
+  const fine = units === 'lb' ? 1 : 0.5
+  const light = snapTo(Math.min(v * (1 - pct), v - fine), fine, 'floor')
+  return light > 0 ? fromDisplayClean(light, units) : load
 }
 
 export interface SuggestOptions {
@@ -158,8 +177,7 @@ export function suggestNext(
   const last = history.find((h) => h.sets.some(isWorking))
   if (!last) return { kind: 'new', weightKg: null, reps: repMin }
   // Working sets that carry the plan (drop sets are paired and ghosted on their own).
-  const all = last.sets.filter(isWorking).sort((a, b) => a.index - b.index)
-  const main = all.some((s) => s.kind !== 'drop') ? all.filter((s) => s.kind !== 'drop') : all
+  const main = mainWorkingSets(last.sets).sort((a, b) => a.index - b.index)
   const loads: number[] = []
   for (const s of main) {
     const w = s.weightKg ?? 0
@@ -211,12 +229,13 @@ export function suggestNext(
   // 2/3. Below the range
   if (reps.some((r) => r < repMin)) {
     const prev = history.slice(history.indexOf(last) + 1).find((h) => h.sets.some(isWorking))
-    const prevLoad = prev ? workingLoad(prev.sets) : null
+    // Drop sets are not the working load (100 × 5 then drops at 70 worked at 100).
+    const prevMain = prev ? mainWorkingSets(prev.sets) : []
+    const prevLoad = workingLoad(prevMain)
     const prevBelow =
-      prev &&
       prevLoad != null &&
       Math.abs(prevLoad - load) < EPS &&
-      prev.sets.filter((s) => isWorking(s) && Math.abs((s.weightKg ?? 0) - load) < EPS).some((s) => (s.reps ?? 0) < repMin)
+      prevMain.filter((s) => Math.abs((s.weightKg ?? 0) - load) < EPS).some((s) => (s.reps ?? 0) < repMin)
     if (prevBelow && load > 0) {
       const w = lighter(0.1)
       // Already at the empty bar there is nothing lighter to load: hold it and rebuild the reps.

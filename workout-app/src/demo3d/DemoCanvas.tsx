@@ -183,6 +183,11 @@ export function DemoCanvas({
   // (environment capture + contact shadow) and re-run the settle frames
   const [glGeneration, setGlGeneration] = useState(0)
   const onContextRestored = useCallback(() => setGlGeneration((n) => n + 1), [])
+  // …and one that never comes back fails the viewer, so its error boundary offers a retry
+  // (a fresh canvas and context) instead of a blank frame.
+  const [glLost, setGlLost] = useState(false)
+  const onContextGaveUp = useCallback(() => setGlLost(true), [])
+  if (glLost) throw new Error('[demo3d] the WebGL context was lost and not restored')
 
   if (!clip || !framing) {
     return <div className={className} style={style} data-demo-missing={clipId} />
@@ -209,7 +214,7 @@ export function DemoCanvas({
       }}
     >
       {bgC && <color attach="background" args={[bgC]} />}
-      <ContextRestore onRestored={onContextRestored} />
+      <ContextRestore onRestored={onContextRestored} onGaveUp={onContextGaveUp} />
       <Stage
         key={glGeneration}
         center={[c[0], 0, c[2]]}

@@ -246,3 +246,40 @@ describe('inferIncrementKg', () => {
     expect(inferIncrementKg(2, [lb(27.5)], 'lb')).toBe(1)
   })
 })
+
+describe('follow-ups: drop sets and light loads', () => {
+  const at = (load: number, reps: number, kind: WorkoutSet['kind'] = 'normal', i = 0): WorkoutSet => ({
+    id: `s${i}-${load}-${reps}-${kind}`, sessionId: 'x', sessionExerciseId: 'x', exerciseId: 'e', index: i, kind,
+    weightKg: load, reps, done: true, completedAt: 1, createdAt: 1,
+  })
+  const day = 864e5
+  const now = Date.UTC(2026, 5, 10, 12)
+  const sess = (id: string, daysAgo: number, sets: WorkoutSet[]): SessionSets => ({ sessionId: id, completedAt: now - daysAgo * day, sets })
+
+  it('a second miss deloads even when last-but-one also logged drop sets at another load', () => {
+    const miss = () => [at(100, 5, 'normal', 0), at(100, 5, 'normal', 1), at(70, 8, 'drop', 2), at(70, 7, 'drop', 3), at(70, 6, 'drop', 4)]
+    const s = suggestNext([sess('b', 2, miss()), sess('a', 5, miss())], 8, 12, 2.5, { now })
+    expect(s.kind).toBe('deload')
+    expect(s.weightKg).toBe(90)
+  })
+
+  it('light lb dumbbells deload on the finest grid, never to zero', () => {
+    const lb = (x: number) => fromDisplay(x, 'lb')
+    const shown = (kg: number) => Math.round(toDisplay(kg, 'lb') * 100) / 100
+    expect(shown(deloadTarget(lb(8), 2, 0.1, 'lb'))).toBe(7)
+    expect(shown(deloadTarget(lb(5), 2, 0.3, 'lb'))).toBe(3)
+    expect(deloadTarget(1, 2.5, 0.1, 'kg')).toBe(0.5)
+    // Nothing lighter to load: it stays.
+    expect(shown(deloadTarget(lb(1), 2, 0.1, 'lb'))).toBe(1)
+    for (let x = 1; x <= 60; x++) expect(deloadTarget(lb(x), 2, 0.3, 'lb')).toBeGreaterThan(0)
+    for (let x = 0.5; x <= 30; x += 0.5) expect(deloadTarget(x, 2.5, 0.3, 'kg')).toBeGreaterThan(0)
+  })
+
+  it('a long break on 8 lb dumbbells suggests a lighter pair, not an empty hand', () => {
+    const lb = (x: number) => fromDisplay(x, 'lb')
+    const s = suggestNext([sess('a', 100, [at(lb(8), 12), at(lb(8), 12)])], 10, 15, 2, { now, units: 'lb' })
+    expect(s.kind).toBe('deload')
+    expect(s.weightKg).toBeGreaterThan(0)
+    expect(Math.round(toDisplay(s.weightKg!, 'lb'))).toBe(5)
+  })
+})

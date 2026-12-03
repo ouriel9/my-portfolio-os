@@ -46,6 +46,10 @@ public class RestTimerPlugin extends Plugin {
 
     private static volatile boolean appVisible;
 
+    /** What the last resume (or load) saw, so a resume can tell what was turned on while away. */
+    private boolean couldPost;
+    private boolean couldExact;
+
     // ---- lifecycle ---------------------------------------------------------------------------
 
     @Override
@@ -53,11 +57,22 @@ public class RestTimerPlugin extends Plugin {
         instance = new WeakReference<>(this);
         // After a force-stop the persisted rest is still "active" but its alarm and countdown are gone.
         RestTimerNotifications.restoreOnce(getContext());
+        couldPost = RestTimerNotifications.canPost(getContext());
+        couldExact = RestTimerNotifications.canScheduleExact(getContext());
     }
 
     @Override
     protected void handleOnResume() {
         appVisible = true;
+        // Notifications (or exact alarms) turned on in system settings while the app was away: the
+        // running rest's countdown was never posted (post() skips while they are off) and its alarm
+        // may be inexact. Re-render it now instead of waiting for the next rest.
+        Context ctx = getContext();
+        boolean can = RestTimerNotifications.canPost(ctx);
+        boolean exact = RestTimerNotifications.canScheduleExact(ctx);
+        if ((can && !couldPost) || (exact && !couldExact)) RestTimerNotifications.refresh(ctx);
+        couldPost = can;
+        couldExact = exact;
     }
 
     /**

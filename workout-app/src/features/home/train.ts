@@ -107,10 +107,12 @@ export interface PreviewHistory {
  */
 export function previewSuggestions(
   slots: readonly PreviewSlot[],
-  exerciseOf: (id: string) => Pick<ExerciseDef, 'logType' | 'incrementKg'>,
+  exerciseOf: (id: string) => Pick<ExerciseDef, 'logType' | 'incrementKg'> & Partial<Pick<ExerciseDef, 'equipment'>>,
   history: Record<string, PreviewHistory | undefined>,
   units: Units,
   now = Date.now(),
+  /** The empty bar (settings.barKg): barbell suggestions never go below it, as in the logger. */
+  barKg?: number,
 ): Record<string, Suggestion | null> {
   const out: Record<string, Suggestion | null> = {}
   for (const s of slots) {
@@ -121,7 +123,7 @@ export function previewSuggestions(
       continue
     }
     const inc = suggestionIncrementKg(h.incrementKg, ex.incrementKg, h.recent[0]?.sets, units)
-    out[s.id] = suggestNext(h.recent, s.repMin, s.repMax, inc, { units, now })
+    out[s.id] = suggestNext(h.recent, s.repMin, s.repMax, inc, { units, now, barKg: ex.equipment === 'barbell' ? barKg : undefined })
   }
   return out
 }
