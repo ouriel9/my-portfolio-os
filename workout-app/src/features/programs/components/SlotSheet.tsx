@@ -13,11 +13,11 @@ import { formatWeight, fromDisplay, parseDecimal, stepFor } from '@/core/units'
 import { useOverlay } from '@/app/overlays'
 import { BidiText } from '@/features/exercises/components/BidiText'
 import { exerciseCaption } from '@/features/exercises/text'
+import { RestPicker } from '@/features/timer/RestPicker'
 import { useL, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
 import {
   Button,
-  formatClock,
   ListGroup,
   ListRow,
   NumberPad,
@@ -243,16 +243,8 @@ function SlotForm({
       </Field>
 
       <Field label={t.rest}>
-        <Stepper
-          label={t.rest}
-          value={draft.restSec}
-          step={15}
-          min={0}
-          max={600}
-          format={(v) => (v === 0 ? t.restOff : formatClock(v))}
-          onValueChange={(v) => save({ restSec: v })}
-          size="md"
-        />
+        {/* The app's one rest editor (stepper + presets), as in the workout and Settings. */}
+        <RestPicker size="md" label={t.rest} value={draft.restSec} onValueChange={(v) => save({ restSec: v })} offLabel={t.restOff} />
       </Field>
 
       <Field label={weightLabel} hint={t.targetHint}>
