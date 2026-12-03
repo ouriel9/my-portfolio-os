@@ -111,10 +111,14 @@ test.describe('safety nets', () => {
   test('finishing with nothing ticked saves nothing and offers undo', async ({ page }) => {
     await page.getByRole('button', { name: 'סיום אימון', exact: true }).click()
     const sheet = page.getByRole('dialog', { name: 'סיום אימון A' })
-    await expect(sheet.getByText('עוד לא סומנו סטים. סיום עכשיו לא ישמור את האימון.')).toBeVisible()
-    await sheet.getByRole('button', { name: 'סיום אימון', exact: true }).click()
+    // Nothing to save: the sheet says so and offers "keep logging" first, or leaving without a save.
+    await expect(sheet.getByText('עוד לא סומנו סטים, אז אין מה לשמור.')).toBeVisible()
+    await expect(sheet.getByRole('button', { name: 'סיום אימון', exact: true })).toHaveCount(0)
+    await expect(sheet.getByRole('button', { name: 'המשך רישום', exact: true })).toBeVisible()
+    await sheet.getByRole('button', { name: 'מחיקת האימון', exact: true }).click()
     await expect(page).toHaveURL(/#\/$/)
-    await expect(page.getByText('לא נרשמו סטים, האימון לא נשמר')).toBeVisible()
+    await expect(page.getByText('אימון A נמחק')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'ביטול פעולה' })).toBeVisible()
     // Still A next: the empty session did not advance the rotation.
     await expect(page.getByRole('heading', { level: 1, name: 'אימון A' })).toBeVisible()
     await page.getByRole('navigation', { name: 'ניווט ראשי' }).getByRole('link', { name: 'היסטוריה' }).click()

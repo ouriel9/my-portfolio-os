@@ -14,7 +14,7 @@
  *   <AdaptiveSegmentedControl label="Tabs" value={tab} onValueChange={go}
  *     options={[{ value: 'technique', label: 'Form', icon: <BookOpenTextIcon /> }, …]} />
  */
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { SegmentedControl, type SegmentOption } from '@/ui/SegmentedControl'
 import { cn } from '@/ui/cn'
 import { Chip, ChipGroup } from './Chip'
@@ -25,7 +25,15 @@ export interface AdaptiveOption<V extends string> extends Omit<SegmentOption<V>,
   icon?: ReactNode
 }
 
-type Mode = 'labels' | 'icons' | 'chips'
+export type AdaptiveMode = 'labels' | 'icons' | 'chips'
+
+/**
+ * Icon size in icon-only mode: grows with the text up to 28 px, so four icons fit at 360 px
+ * and 200 %. Literal class strings (Tailwind only generates classes it finds in the source).
+ */
+const ICON_SIZE = 'size-[min(1.25rem,28px)]'
+const ICON_SIZE_SVG = '[&>svg]:size-[min(1.25rem,28px)]!'
+type Mode = AdaptiveMode
 
 export function AdaptiveSegmentedControl<V extends string>({
   value,
@@ -34,6 +42,7 @@ export function AdaptiveSegmentedControl<V extends string>({
   label,
   size,
   className,
+  onModeChange,
 }: {
   value: V
   onValueChange: (value: V) => void
@@ -41,12 +50,17 @@ export function AdaptiveSegmentedControl<V extends string>({
   label: string
   size?: 'md' | 'lg'
   className?: string
+  /** Told which layout the control picked (e.g. to stop pinning it at large text). */
+  onModeChange?: (mode: AdaptiveMode) => void
 }) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const measureRef = useRef<HTMLDivElement>(null)
   const [mode, setMode] = useState<Mode>('labels')
   const allIcons = options.every((o) => o.icon != null)
   const key = options.map((o) => o.label).join('|')
+  const report = useRef(onModeChange)
+  report.current = onModeChange
+  useEffect(() => report.current?.(mode), [mode])
 
   useLayoutEffect(() => {
     const wrap = wrapRef.current
@@ -91,7 +105,7 @@ export function AdaptiveSegmentedControl<V extends string>({
             </span>
           ))}
           <span className="inline-flex shrink-0 px-2.5">
-            <span className="size-5" />
+            <span className={ICON_SIZE} />
           </span>
         </div>
       </div>
@@ -119,7 +133,17 @@ export function AdaptiveSegmentedControl<V extends string>({
           size={size}
           options={options.map((o) =>
             mode === 'icons'
-              ? { value: o.value, label: null, icon: <span title={o.label}>{o.icon}</span>, ariaLabel: o.ariaLabel ?? o.label, disabled: o.disabled }
+              ? {
+                  value: o.value,
+                  label: null,
+                  icon: (
+                    <span title={o.label} className={cn('inline-flex', ICON_SIZE_SVG)}>
+                      {o.icon}
+                    </span>
+                  ),
+                  ariaLabel: o.ariaLabel ?? o.label,
+                  disabled: o.disabled,
+                }
               : { value: o.value, label: o.label, ariaLabel: o.ariaLabel, disabled: o.disabled },
           )}
         />

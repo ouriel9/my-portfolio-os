@@ -87,6 +87,7 @@ function ExerciseView({ exercise, tab }: { exercise: ExerciseDef; tab: ExerciseT
   const locale = useLocale()
   const [, navigate] = useLocation()
   const [editOpen, setEditOpen] = useState(false)
+  const [largeTabs, setLargeTabs] = useState(false)
 
   const name = L.text(exercise.name)
   // "Chest · Barbell" (muscles · equipment) in both languages, as in the library and the picker.
@@ -127,8 +128,11 @@ function ExerciseView({ exercise, tab }: { exercise: ExerciseDef; tab: ExerciseT
 
       {exercise.archived && <ArchivedNote exercise={exercise} />}
 
-      <StickyBar>
+      {/* At large text the tabs turn into icons and stop pinning under the header:
+          a pinned bar would take a big share of a small screen (360 × 780 at 200 %). */}
+      <StickyBar sticky={!largeTabs}>
         <AdaptiveSegmentedControl<ExerciseTab>
+          onModeChange={(m) => setLargeTabs(m !== 'labels')}
           label={t.tabsLabel}
           value={tab}
           onValueChange={go}

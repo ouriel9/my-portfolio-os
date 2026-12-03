@@ -22,6 +22,14 @@ import { shellStrings } from './strings'
 
 const HIDE_CHROME = /^\/(workout|onboarding|dev)(\/|$)/
 
+/**
+ * Tap-through guard: a tap that navigated (e.g. the summary's "Done", a row that opens a screen)
+ * must not also land on the tab bar that appears under the finger. For this long after a route
+ * change, a click on the tab bar whose press started before that change is ignored.
+ */
+const TAP_THROUGH_MS = 350
+let navigatedAt = Number.NEGATIVE_INFINITY
+
 export function AppShell({ children }: { children: ReactNode }) {
   const [location] = useLocation()
   const showChrome = !HIDE_CHROME.test(location)
@@ -48,6 +56,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [showChrome])
 
   useScrollRestoration(location)
+  useLayoutEffect(() => {
+    navigatedAt = performance.now()
+  }, [location])
 
   return (
     <div className="flex min-h-dvh flex-col bg-bg">
@@ -91,9 +102,24 @@ export function TabBar({ location }: { location: string }) {
   const t = useStrings(common)
   const s = useStrings(shellStrings)
   const active = tabForPath(location)
+  const pressedAt = useRef<number | null>(null)
 
   return (
-    <nav aria-label={s.tabs} className="border-t border-line bg-bg pb-safe">
+    <nav
+      aria-label={s.tabs}
+      className="border-t border-line bg-bg pb-safe"
+      onPointerDownCapture={() => {
+        pressedAt.current = performance.now()
+      }}
+      onClickCapture={(e) => {
+        const startedBefore = pressedAt.current == null || pressedAt.current < navigatedAt
+        pressedAt.current = null
+        // Keyboard / assistive activation (detail 0) is always deliberate.
+        if (e.detail === 0 || !startedBefore || performance.now() - navigatedAt >= TAP_THROUGH_MS) return
+        e.preventDefault()
+        e.stopPropagation()
+      }}
+    >
       <ul className="mx-auto grid max-w-xl grid-cols-4">
         {/* Large text: labels grow only up to 16 px (icons carry the tab), then ellipsize inside their own
             column; the full word stays the link's accessible name. */}

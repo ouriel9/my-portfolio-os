@@ -63,6 +63,8 @@ interface Live {
 
 /** Action toasts on screen (they follow the layers); pinned and plain toasts never move. */
 const live = new Map<string | number, Live>()
+/** Pinned prompts (the update toast): only the user closes them, never `toast.dismiss()`. */
+const pinned = new Set<string | number>()
 const pending = new Map<string | number, ReturnType<typeof setTimeout>>()
 let seq = 0
 
@@ -187,18 +189,24 @@ export const toast = Object.assign(placed(sonnerToast as unknown as Create), son
   warning: placed(sonnerToast.warning as unknown as Create),
   error: placed(sonnerToast.error as unknown as Create),
   message: placed(sonnerToast.message as unknown as Create),
-  /** Also cancels action toasts that are about to appear. */
+  /**
+   * Also cancels action toasts that are about to appear. Never closes a pinned prompt (the
+   * "new version" toast): without an id it dismisses every other toast, one by one; with a
+   * pinned id it does nothing. Prefer dismissing the ids you raised.
+   */
   dismiss: (id?: string | number) => {
-    if (id === undefined) {
-      for (const timer of pending.values()) clearTimeout(timer)
-      pending.clear()
-      live.clear()
-    } else {
+    if (id !== undefined) {
+      if (pinned.has(id)) return id
       clearTimeout(pending.get(id))
       pending.delete(id)
       live.delete(id)
+      return sonnerToast.dismiss(id)
     }
-    return sonnerToast.dismiss(id)
+    for (const timer of pending.values()) clearTimeout(timer)
+    pending.clear()
+    live.clear()
+    for (const t of sonnerToast.getToasts()) if (!pinned.has(t.id)) sonnerToast.dismiss(t.id)
+    return undefined as unknown as string | number
   },
 })
 
@@ -228,11 +236,23 @@ export function toastError(message: string, options?: ExternalToast) {
  */
 export function toastPinned(message: string, action: { label: string; onClick: () => void }, options: ExternalToast = {}) {
   const t = uiStrings[getLocale()]
+  const id = options.id ?? `forma-pinned-${++seq}`
+  pinned.add(id)
+  const release = () => pinned.delete(id)
   return sonnerToast(message, {
     duration: Number.POSITIVE_INFINITY,
     ...options,
+    id,
     position: TOP_POSITION,
     action,
     cancel: { label: t.notNow, onClick: () => undefined },
+    onDismiss: (x) => {
+      release()
+      options.onDismiss?.(x)
+    },
+    onAutoClose: (x) => {
+      release()
+      options.onAutoClose?.(x)
+    },
   })
 }

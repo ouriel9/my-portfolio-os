@@ -8,6 +8,8 @@
  *
  * <Sheet> and <ConfirmDialog> already do this. Use it for anything else that
  * behaves like a layer (full-screen pickers, a NumberPad docked over the page, edit mode).
+ * While any layer is registered the Toaster shows action toasts (Undo) at the top, so they
+ * never sit on a layer's bottom actions (`useAnyOverlayOpen`, `subscribeOverlays`).
  *
  * Back comes from the Android back button on native (backButton.ts) and from
  * the browser / PWA back gesture on the web: navigation.ts keeps one history

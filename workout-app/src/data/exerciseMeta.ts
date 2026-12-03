@@ -9,7 +9,7 @@ export interface ExerciseMeta {
   group: MuscleGroup
   equipment: Equipment
   logType: LogType
-  /** Dumbbell exercises logged per hand. */
+  /** Logged per hand (two dumbbells, or two cable stacks): volume counts both hands. */
   perHand?: boolean
   alternatives?: string[]
   /** Workout the exercise belongs to in the owner's program (for ordering the library). */
@@ -24,7 +24,7 @@ export const EXERCISE_META: Record<string, ExerciseMeta> = {
   'pec-deck': { group: 'chest', equipment: 'machine', logType: 'weight_reps', tier: 'program', alternatives: ['cable-crossover'] },
   'rope-triceps-pushdown': { group: 'arms', equipment: 'cable', logType: 'weight_reps', tier: 'program', alternatives: ['overhead-cable-triceps-extension', 'lying-ez-bar-skull-crusher'] },
   'overhead-cable-triceps-extension': { group: 'arms', equipment: 'cable', logType: 'weight_reps', tier: 'program', alternatives: ['lying-ez-bar-skull-crusher', 'rope-triceps-pushdown'] },
-  'cable-lateral-raise-bilateral': { group: 'shoulders', equipment: 'cable', logType: 'weight_reps', tier: 'program', alternatives: ['dumbbell-lateral-raise'] },
+  'cable-lateral-raise-bilateral': { group: 'shoulders', equipment: 'cable', logType: 'weight_reps', perHand: true, tier: 'program', alternatives: ['dumbbell-lateral-raise'] },
   'face-pull': { group: 'shoulders', equipment: 'cable', logType: 'weight_reps', tier: 'program', alternatives: ['cable-reverse-fly'] },
   'cable-reverse-fly': { group: 'shoulders', equipment: 'cable', logType: 'weight_reps', tier: 'program', alternatives: ['face-pull'] },
   'ab-crunch-machine': { group: 'core', equipment: 'machine', logType: 'weight_reps', tier: 'program', alternatives: ['hanging-leg-raise', 'plank'] },

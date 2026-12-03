@@ -36,6 +36,15 @@ import { ExercisePickerSheet } from './ExercisePickerSheet'
 import { TextField } from './TextField'
 import { ForwardIcon } from '@/ui/icons'
 
+/** Longest exercise name: two lines of a list row; the field shows a counter near it. */
+const NAME_MAX = 80
+
+/**
+ * Equipment that can be logged per hand: two dumbbells, or two cables on two stacks
+ * (both low pulleys). Logged per hand, volume counts both, as for the built-ins.
+ */
+const perHandable = (e: Equipment) => e === 'dumbbell' || e === 'cable'
+
 export interface CustomExerciseSheetProps {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -112,8 +121,8 @@ function draftFrom(
       animation: ex.animation,
     }
   return {
-    nameHe: locale === 'he' ? initialName : '',
-    nameEn: locale === 'en' ? initialName : '',
+    nameHe: locale === 'he' ? initialName.slice(0, NAME_MAX) : '',
+    nameEn: locale === 'en' ? initialName.slice(0, NAME_MAX) : '',
     group: initialGroup ?? 'chest',
     equipment: 'machine',
     logType: 'weight_reps',
@@ -208,7 +217,7 @@ export function CustomExerciseSheet({
         restSec: d.restSec,
         incrementKg: d.incrementKg,
         animation: d.animation,
-        perHand: d.equipment === 'dumbbell' ? d.perHand : undefined,
+        perHand: perHandable(d.equipment) ? d.perHand : undefined,
         custom: true,
       }
       await saveCustomExercise(def)
@@ -258,6 +267,7 @@ export function CustomExerciseSheet({
         if (nameError) setNameError(null)
       }}
       placeholder={t.namePlaceholderHe}
+      maxLength={NAME_MAX}
       dir="rtl"
       lang="he"
       enterKeyHint="next"
@@ -273,6 +283,7 @@ export function CustomExerciseSheet({
         if (nameError) setNameError(null)
       }}
       placeholder={t.namePlaceholderEn}
+      maxLength={NAME_MAX}
       dir="ltr"
       lang="en"
       enterKeyHint="next"
@@ -316,7 +327,7 @@ export function CustomExerciseSheet({
                 </Chip>
               ))}
             </ChipGroup>
-            {d.equipment === 'dumbbell' && (
+            {perHandable(d.equipment) && (
               <label className="mt-1 flex min-h-11 cursor-pointer items-center justify-between gap-3">
                 <span className="text-body text-ink">{t.perHand}</span>
                 <Switch checked={d.perHand} onCheckedChange={(v) => set('perHand', v)} />

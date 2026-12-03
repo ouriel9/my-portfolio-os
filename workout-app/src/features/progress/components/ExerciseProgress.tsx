@@ -25,6 +25,7 @@ import { cn } from '@/ui/cn'
 import { Num } from '@/ui/Num'
 import { PRMark } from '@/ui/PRMark'
 import { SegmentedControl } from '@/ui/SegmentedControl'
+import { AdaptiveSegmentedControl } from '@/features/exercises/components/AdaptiveSegmentedControl'
 import { Skeleton, SkeletonGroup } from '@/ui/Skeleton'
 import { useProgressFormat } from '../format'
 import { makeBodyweightAt } from '../lib/bodyweight'
@@ -216,7 +217,8 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string }) {
   return (
     <div className="@container flex flex-col px-4">
       {metrics.length > 1 && (
-        <SegmentedControl
+        // Adaptive: equal segments when the labels fit, wrapping whole-label chips at large text.
+        <AdaptiveSegmentedControl
           label={s.metricLabel}
           value={metric}
           onValueChange={(m) => setChoice({ id: exerciseId, metric: m })}

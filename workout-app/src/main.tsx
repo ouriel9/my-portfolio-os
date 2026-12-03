@@ -90,7 +90,10 @@ function showStorageError(root: Root, reason: Parameters<typeof StorageUnavailab
   if (native) setupNativeChrome()
 }
 
+let nativeChrome = false
 function setupNativeChrome() {
+  if (nativeChrome) return
+  nativeChrome = true
   void import('@capacitor/status-bar').then(({ StatusBar, Style }) => {
     const sync = () => {
       const dark = document.documentElement.dataset.theme !== 'light'

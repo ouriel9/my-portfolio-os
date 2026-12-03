@@ -41,7 +41,9 @@ test.describe('first run', () => {
     // Train: workout A of "התוכנית שלי", 8 exercises, bench first, one primary action.
     await expect(page).toHaveURL(/#\/$/)
     await expect(page.getByRole('heading', { level: 1, name: 'אימון A' })).toBeVisible()
-    await expect(page.getByText('חזה · יד אחורית · כתפיים · בטן', { exact: true })).toBeVisible()
+    // The focus line (its parts wrap separately; the dots between them are drawn, not text).
+    const focusLine = page.getByRole('main').getByRole('paragraph').filter({ hasText: 'כתפיים' }).first()
+    for (const part of ['חזה', 'יד אחורית', 'כתפיים', 'בטן']) await expect(focusLine).toContainText(part)
     await expect(page.getByText('8 תרגילים')).toBeVisible()
     const preview = page.getByRole('main').getByRole('list').first()
     await expect(preview.getByRole('listitem').first()).toContainText(BENCH)

@@ -97,7 +97,7 @@ export const progressStrings = defineStrings({
     formula: 'e1RM = average of Epley and Brzycki on the best set of up to 10 reps. When a set of 11–12 reps estimates higher, it counts too, drawn hollow (less certain).',
     e1rmCoverage: (shown: number, total: number) =>
       `e1RM shown for ${shown} of ${total} sessions: sets over 12 reps can't be estimated. Weight or Reps shows them all.`,
-    perHandNote: 'Dumbbell weights are per hand. Volume counts both hands.',
+    perHandNote: 'Weights are per hand. Volume counts both hands.',
     bwNote: 'Volume and e1RM add your logged bodyweight.',
     noBwForE1rm: 'Log your bodyweight to chart e1RM and volume for this exercise.',
     exEmptyTitle: 'No sets logged yet',
@@ -225,7 +225,7 @@ export const progressStrings = defineStrings({
     formula: '1RM משוער = ממוצע של אפלי וברזיצקי על הסט הטוב עד 10 חזרות. כשסט של \u206611–12\u2069 חזרות נותן הערכה גבוהה יותר, הוא נספר ומסומן בעיגול ריק (פחות ודאי).',
     e1rmCoverage: (shown: number, total: number) =>
       `ה־1RM מוצג ל־${shown} מתוך ${total} אימונים: אי אפשר להעריך אותו מסטים של יותר מ־12 חזרות. משקל או חזרות מציגים את כולם.`,
-    perHandNote: 'משקל המשקולות הוא לכל יד. הנפח סופר את שתי הידיים.',
+    perHandNote: 'המשקל הוא לכל יד. הנפח סופר את שתי הידיים.',
     bwNote: 'הנפח וה־1RM כוללים את משקל הגוף שנרשם.',
     noBwForE1rm: 'רישום משקל גוף יאפשר גרף 1RM ונפח לתרגיל הזה.',
     exEmptyTitle: 'עוד לא נרשמו סטים',
