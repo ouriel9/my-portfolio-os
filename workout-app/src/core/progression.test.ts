@@ -110,8 +110,8 @@ describe('suggestNext (double progression 8–12)', () => {
 })
 
 describe('weight jumps for ranges that top out above 12 reps', () => {
-  // The feasibility check reads sets of up to 15 performed reps (Epley past 10); the chart's
-  // 12-rep e1RM cap used to make every 13+ rep session "infeasible" (reps until repMax + 3).
+  // The feasibility check reads the performed reps (Epley past 10, up to repsForLoad's 30); the
+  // chart's 12-rep e1RM cap used to make every 13+ rep session "infeasible" (reps until repMax + 3).
   it('10–15 at the top → the next weight (leg extension 80 × 15 → 82.5)', () => {
     const h = [sess('a', [set('a', 80, 15), set('a', 80, 15), set('a', 80, 15)])]
     // Reps target predicted from 15 performed reps (≈ 13.6), not the repMin fallback.
@@ -119,7 +119,18 @@ describe('weight jumps for ranges that top out above 12 reps', () => {
   })
   it('12–20 at the top with a 1 kg step → 21 kg (lateral raise 20 × 20)', () => {
     const h = [sess('a', [set('a', 20, 20), set('a', 20, 20)])]
-    expect(suggestNext(h, 12, 20, 1, NOW)).toMatchObject({ kind: 'weight', weightKg: 21, reps: 12 })
+    // 20 performed reps predict ≈ 17.6 at +5 %, not the 12 that a 15-rep cap would read.
+    expect(suggestNext(h, 12, 20, 1, NOW)).toMatchObject({ kind: 'weight', weightKg: 21, reps: 17 })
+  })
+  it('15–25 (a custom-exercise preset) at the top → the next weight, not reps until 28', () => {
+    // With the estimate capped at 15 reps, no heavier load could ever predict ≥ 15 reps.
+    const h = [sess('a', [set('a', 30, 25), set('a', 30, 25)])]
+    expect(suggestNext(h, 15, 25, 2.5, NOW)).toMatchObject({ kind: 'weight', weightKg: 32.5, reps: 20 })
+    const light = [sess('a', [set('a', 20, 25), set('a', 20, 25)])]
+    expect(suggestNext(light, 15, 25, 2.5, NOW)).toMatchObject({ kind: 'weight', weightKg: 22.5, reps: 18 })
+    // A jump that costs more than the range (+50 %) still adds reps first.
+    const tiny = [sess('a', [set('a', 5, 25), set('a', 5, 25)])]
+    expect(suggestNext(tiny, 15, 25, 2.5, NOW)).toMatchObject({ kind: 'reps', reason: 'increment-too-big', perSet: [26, 26] })
   })
   it('8–12 with every set past the top (60 × 13) → 62.5, as at 60 × 12', () => {
     const h = [sess('a', [set('a', 60, 13), set('a', 60, 13), set('a', 60, 13)])]

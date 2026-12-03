@@ -58,9 +58,10 @@ export interface MetricPoint {
   value: number
   /**
    * Beat every earlier value of this metric (never the first session, never a low-confidence
-   * estimate). e1RM follows the PR rule instead of the plotted (RPE-adjusted) value: the
-   * session's performed-reps e1RM (≤ 10 reps, `prE1rm`) beats every earlier one, so bodyweight
-   * exercises and a first ≤ 10-rep session never flag one (as in the banner and the PR feed).
+   * estimate). e1RM follows the PR rule instead of the plotted (RPE-adjusted) value: a set of
+   * the session earned an e1RM PR (`e1rmPR`, judged set by set from performed reps ≤ 10), so
+   * bodyweight exercises and the first ≤ 10-rep set never flag one (as in the banner and the
+   * PR feed).
    */
   pr: boolean
   lowConfidence: boolean
@@ -71,17 +72,11 @@ export interface MetricPoint {
 export function metricSeries(series: Array<SeriesPoint & { maxSec?: number }>, m: MetricId): MetricPoint[] {
   const out: MetricPoint[] = []
   let best = -Infinity
-  let bestPrE1rm: number | null = null
   for (const p of series) {
     const v = metricValue(p, m)
-    const priorPrE1rm = bestPrE1rm
-    if (p.prE1rm != null && (bestPrE1rm == null || p.prE1rm > bestPrE1rm)) bestPrE1rm = p.prE1rm
     if (v == null || !Number.isFinite(v)) continue
     const low = m === 'e1rm' && p.e1rmLowConfidence
-    const pr =
-      m === 'e1rm'
-        ? !low && p.prE1rm != null && priorPrE1rm != null && p.prE1rm > priorPrE1rm + LOAD_EPS
-        : out.length > 0 && v > best + 1e-6
+    const pr = m === 'e1rm' ? !low && p.e1rmPR : out.length > 0 && v > best + 1e-6
     out.push({ sessionId: p.sessionId, at: p.at, value: v, pr, lowConfidence: low, point: { maxSec: 0, ...p } })
     if (v > best) best = v
   }

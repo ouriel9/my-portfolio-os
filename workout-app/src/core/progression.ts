@@ -62,13 +62,19 @@ export interface SessionSets {
 const isWorking = (s: WorkoutSet) => s.done && s.kind !== 'warmup' && s.reps != null && s.reps > 0
 const EPS = 0.05
 
+/** Most reps the feasibility check reads: the domain of `repsForLoad`, its inverse. */
+const JUMP_MAX_REPS = 30
+
 /**
- * e1RM for the weight-jump feasibility check: performed reps up to 15 (the 2–10 blend, then
- * Epley), so isolation ranges that top out above the chart's 12-rep cap (10–15, 12–20) can
- * still earn a heavier weight. Never null for a load > 0.
+ * e1RM for the weight-jump feasibility check: the reps performed (the 2–10 blend, then Epley),
+ * so isolation ranges that top out above the chart's 12-rep cap (10–15, 12–20, 15–25) can still
+ * earn a heavier weight. Only the ratio between the two loads matters here (the estimate goes
+ * straight back into `repsForLoad`), so Epley's drift past ~10 reps does not; a cap below
+ * repMin (15 against a 15–25 range) would make every jump look infeasible. Never null for a
+ * load > 0.
  */
 function jumpE1RM(load: number, reps: number): number {
-  const r = Math.min(reps, 15)
+  const r = Math.min(reps, JUMP_MAX_REPS)
   return estimate1RM(load, r) ?? epley(load, r)
 }
 

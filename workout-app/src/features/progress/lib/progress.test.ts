@@ -74,7 +74,7 @@ describe('PR feed builder', () => {
     expect(r.events[0].kinds).not.toContain('e1rm')
   })
 
-  it('matches core prsForSet on randomised histories', () => {
+  it('matches core prsForSet (and the e1RM chart flags) on randomised histories', () => {
     let seed = 7
     const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32)
     for (let trial = 0; trial < 40; trial++) {
@@ -97,6 +97,11 @@ describe('PR feed builder', () => {
         if (s.sessionId === firstSession) continue
         const history = sets.filter((h) => h.completedAt < s.completedAt)
         expect(kindsBySet.get(s.id) ?? []).toEqual(prsForSet(s, history, traits))
+      }
+      // The e1RM chart flags exactly the sessions with an e1RM PR set (low-confidence points aside).
+      const e1rmSessions = new Set(sets.filter((s) => kindsBySet.get(s.id)?.includes('e1rm')).map((s) => s.sessionId))
+      for (const p of metricSeries(exerciseSeries(sets, traits), 'e1rm')) {
+        expect(p.pr).toBe(!p.lowConfidence && e1rmSessions.has(p.sessionId))
       }
     }
   })
@@ -145,6 +150,16 @@ describe('no baseline, no PR: every surface agrees', () => {
     const { kindsBySet } = exercisePRs('ex', sets)
     expect(kindsBySet.get(sets[1].id)).toEqual(['weight'])
     expect(kindsBySet.get(sets[2].id)).toEqual(['e1rm', 'weight'])
+  })
+  it('the baseline can be set earlier in the same session: a pyramid flags the chart as the feed does', () => {
+    // 12+ rep history, then 40 × 10 (baseline), 45 × 10 and 50 × 8 beat it in the same session.
+    const sets = [set('a', 30, 12, 1), set('b', 40, 10, 10), set('b', 45, 10, 11), set('b', 50, 8, 12)]
+    expect(prsForSet(sets[2], sets.slice(0, 2))).toEqual(['e1rm', 'weight'])
+    expect(exercisePRs('ex', sets).events.map((e) => e.kind)).toEqual(['e1rm'])
+    expect(metricSeries(exerciseSeries(sets), 'e1rm').map((p) => p.pr)).toEqual([false, true])
+    // …but never in an exercise's first session.
+    const first = [set('a', 40, 10, 1), set('a', 45, 10, 2)]
+    expect(metricSeries(exerciseSeries(first), 'e1rm').map((p) => p.pr)).toEqual([false])
   })
 })
 

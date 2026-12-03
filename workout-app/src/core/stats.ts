@@ -101,11 +101,12 @@ export interface SeriesPoint {
   /** True when the e1RM comes from an 11–12-rep set (draw as low confidence, never a PR). */
   e1rmLowConfidence: boolean
   /**
-   * The session's best e1RM by the PR rule (performed reps ≤ 10, no RPE adjustment, no drop
-   * sets; null for bodyweight exercises and when no set qualifies). Chart e1RM PRs are judged
-   * on it, so the chart, the live banner and the PR feed agree.
+   * A set of this session earned an e1RM PR by the PR rule, judged set by set as the live
+   * banner and the PR feed judge it (performed reps ≤ 10, no RPE adjustment, no drop sets, no
+   * bodyweight exercises; never in the first session; only against an earlier such set, which
+   * may be earlier in the same session). Chart e1RM PR flags follow it, so they agree.
    */
-  prE1rm: number | null
+  e1rmPR: boolean
   /** Heaviest working load (logged value: added load for BW exercises). */
   maxKg: number
   /** Σ load × reps of working sets (×2 for per-hand dumbbells). */
@@ -135,6 +136,16 @@ export function exerciseSeries(
     arr.push(s)
     bySession.set(s.sessionId, arr)
   }
+  // e1RM PRs set by set, in the PR feed's order (prFeed.exercisePRs: time, then set index).
+  const e1rmPRs = new Set<string>()
+  const timeline = sets.filter(isWorkingSet).sort((a, b) => a.completedAt - b.completedAt || a.index - b.index)
+  let bestE: number | null = null
+  for (const s of timeline) {
+    const e = prE1RM(s, traits)
+    if (e == null) continue
+    if (s.sessionId !== timeline[0].sessionId && bestE != null && e > bestE + LOAD_EPS) e1rmPRs.add(s.sessionId)
+    if (bestE == null || e > bestE) bestE = e
+  }
   const out: SeriesPoint[] = []
   for (const [sessionId, arr] of bySession) {
     const at = Math.min(...arr.map((s) => s.completedAt || s.createdAt))
@@ -142,7 +153,6 @@ export function exerciseSeries(
     // Best estimate from ≤ 10 reps (confident) and from any set up to the chart cap.
     let e1rmConfident: number | null = null
     let e1rmAny: number | null = null
-    let prE1rm: number | null = null
     let maxKg = -Infinity
     let volume = 0
     let bestSetVolume = 0
@@ -156,8 +166,6 @@ export function exerciseSeries(
         if (reps <= E1RM_HEADLINE_MAX_REPS && (e1rmConfident == null || e > e1rmConfident)) e1rmConfident = e
         if (e1rmAny == null || e > e1rmAny) e1rmAny = e
       }
-      const pe = prE1RM(s, traits)
-      if (pe != null && (prE1rm == null || pe > prE1rm)) prE1rm = pe
       maxKg = Math.max(maxKg, s.weightKg ?? 0)
       const v = setVolume(s, traits, bw)
       volume += v
@@ -172,7 +180,7 @@ export function exerciseSeries(
       at,
       e1rm: lowConfidence ? e1rmAny : e1rmConfident,
       e1rmLowConfidence: lowConfidence,
-      prE1rm,
+      e1rmPR: e1rmPRs.has(sessionId),
       maxKg: Number.isFinite(maxKg) ? maxKg : 0,
       volume,
       bestSetVolume,
