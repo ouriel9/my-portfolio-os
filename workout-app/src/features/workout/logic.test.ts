@@ -14,6 +14,7 @@ import {
   resolveGhosts,
   sessionPRs,
   setNumbers,
+  warmupsFor,
 } from './logic'
 
 let seq = 0
@@ -219,6 +220,28 @@ describe('resolveGhosts', () => {
     expect(dur.get(today[0].id)?.durationSec).toBe(45)
     const fresh = resolveGhosts({ ...base, logType: 'duration', repMin: 30, sets: today, previous: new Map(), suggestion: null })
     expect(fresh.get(today[0].id)?.durationSec).toBe(30)
+  })
+})
+
+describe('warmupsFor', () => {
+  const opts = { reps: 10, barKg: 20, stepKg: 2.5, units: 'kg' as const }
+  it('ramps EZ-bar and Smith work by percentage, not from the 20 kg Olympic bar', () => {
+    // Lying EZ-bar skull crushers at 17.5 / 20 kg still get warm-ups.
+    expect(warmupsFor(17.5, { ...opts, equipment: 'ez-bar' })?.map((s) => s.kg)).toEqual([10, 12.5])
+    expect(warmupsFor(20, { ...opts, equipment: 'smith' })?.map((s) => s.kg)).toEqual([10, 15])
+    // 25 kg: no 20 kg × 10 "bar" set at 80 %.
+    const ez = warmupsFor(25, { ...opts, equipment: 'ez-bar' })!
+    expect(ez.map((s) => [s.kg, s.reps])).toEqual([[12.5, 8], [20, 4]])
+    expect(ez.every((s) => s.pct > 0)).toBe(true)
+  })
+  it('keeps the bar step for a barbell', () => {
+    expect(warmupsFor(100, { ...opts, reps: 8, equipment: 'barbell' })?.map((s) => s.kg)).toEqual([20, 40, 60, 80])
+  })
+  it('tells no working weight (null) from one too light to warm up for ([])', () => {
+    expect(warmupsFor(null, { ...opts, equipment: 'barbell' })).toBeNull()
+    expect(warmupsFor(0, { ...opts, equipment: 'barbell' })).toBeNull()
+    expect(warmupsFor(20, { ...opts, equipment: 'barbell' })).toEqual([])
+    expect(warmupsFor(2, { ...opts, equipment: 'dumbbell' })).toEqual([])
   })
 })
 

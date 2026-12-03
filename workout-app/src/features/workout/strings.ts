@@ -70,6 +70,7 @@ export const workoutStrings = defineStrings({
     rpeClear: 'No RPE',
     warmupsAdded: (n: number) => (n === 1 ? 'Added 1 warm-up set' : `Added ${n} warm-up sets`),
     warmupsNeedWeight: 'Enter a working weight first, then add warm-ups',
+    warmupsTooLight: 'No warm-up sets needed at this weight',
 
     restTitle: 'Rest time',
     restHint: 'For this exercise, in this workout. The timer starts when you tick a set.',
@@ -271,6 +272,7 @@ export const workoutStrings = defineStrings({
     rpeClear: 'ללא',
     warmupsAdded: (n: number) => (n === 1 ? 'נוסף סט חימום אחד' : `נוספו ${n} סטי חימום`),
     warmupsNeedWeight: 'קודם מזינים משקל עבודה, ואז מוסיפים חימום',
+    warmupsTooLight: 'במשקל הזה אין צורך בסטי חימום',
 
     restTitle: 'זמן מנוחה',
     restHint: 'לתרגיל הזה, באימון הנוכחי. הטיימר מתחיל כשמסמנים סט.',

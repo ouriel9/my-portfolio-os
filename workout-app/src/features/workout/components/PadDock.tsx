@@ -19,7 +19,7 @@ import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent }
 import { useOverlay } from '@/app/overlays'
 import { updateSet } from '@/core/repo'
 import type { ExerciseDef, Units, WorkoutSet } from '@/core/types'
-import { formatWeight, fromDisplay, parseDecimal, stepFor } from '@/core/units'
+import { formatWeight, fromDisplay, fromDisplayClean, parseDecimal, stepFor } from '@/core/units'
 import { useLargeText, useRestClock } from '@/features/timer/api'
 import { useStrings } from '@/i18n'
 import { formatClock } from '@/ui/Duration'
@@ -177,7 +177,9 @@ export function PadDock(props: PadDockProps) {
 
   const persistWeight = (str: string, negative: boolean) => {
     const v = parseDecimal(str)
-    const kg = v == null ? null : Number((fromDisplay(v, units) * (negative ? -1 : 1)).toFixed(4))
+    // 6 decimals (fromDisplayClean): an lb entry must read back as the number typed, or later
+    // suggestions take it for a load entered in kg and re-snap it. `|| 0` keeps 0 from turning -0.
+    const kg = v == null ? null : fromDisplayClean(v, units) * (negative ? -1 : 1) || 0
     void updateSet(set.id, { weightKg: kg })
   }
 

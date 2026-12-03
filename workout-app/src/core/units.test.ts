@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { formatNumber, formatWeight, parseDecimal, toDisplay, fromDisplay, stepFor, snapLoadKg, snapTo, snapForeignLoadKg } from './units'
+import {
+  formatNumber,
+  formatWeight,
+  parseDecimal,
+  toDisplay,
+  fromDisplay,
+  fromDisplayClean,
+  stepFor,
+  snapLoadKg,
+  snapTo,
+  snapForeignLoadKg,
+  LB_INCREMENTS_KG,
+} from './units'
 
 describe('units', () => {
   it('formatNumber keeps integer zeros and strips decimal zeros', () => {
@@ -25,6 +37,9 @@ describe('units', () => {
     expect(fromDisplay(toDisplay(60, 'lb'), 'lb')).toBeCloseTo(60, 9)
     expect(stepFor('kg', 2.5)).toBe(2.5)
     expect(stepFor('lb', 2.5)).toBe(5)
+  })
+  it('stores the lb increment choices as kg values that step by what they say', () => {
+    expect(LB_INCREMENTS_KG.map((kg) => stepFor('lb', kg))).toEqual([2.5, 5, 10])
   })
 })
 
@@ -67,12 +82,32 @@ describe('snapForeignLoadKg', () => {
   it('leaves loads entered in the display unit alone, odd ones included', () => {
     expect(snapForeignLoadKg(6.8, 'kg')).toBe(6.8)
     expect(snapForeignLoadKg(61.25, 'kg')).toBe(61.25)
-    // lb entries as the keypad stores them (kg to 4 decimals) and as imports store them (6).
+    // lb entries as older keypad versions stored them (kg to 4 decimals) and as imports store them (6).
     for (let lb = 1; lb <= 400; lb += 0.5) {
       const k4 = Number(fromDisplay(lb, 'lb').toFixed(4))
       const k6 = Number(fromDisplay(lb, 'lb').toFixed(6))
       expect(snapForeignLoadKg(k4, 'lb')).toBe(k4)
       expect(snapForeignLoadKg(k6, 'lb')).toBe(k6)
     }
+  })
+  it('leaves every typed lb load alone, whichever screen stored it', () => {
+    // Each writer's formula for a typed load. The history set editor used to round to 3 decimals:
+    // 11 lb → 4.99 kg read back as 11.001 lb, taken for a kg entry and offered as 10 lb.
+    const writers: Record<string, (lb: number) => number> = {
+      // Workout keypad (PadDock): fromDisplayClean, negative for assistance.
+      keypad: (lb) => fromDisplayClean(lb, 'lb'),
+      keypadAssisted: (lb) => fromDisplayClean(lb, 'lb') * -1 || 0,
+      // History set editor (SetEditorSheet): the magnitude, then the bodyweight sign.
+      setEditor: (lb) => fromDisplayClean(lb, 'lb'),
+      setEditorAssisted: (lb) => -fromDisplayClean(lb, 'lb'),
+      // Program slot target (SlotSheet).
+      slotTarget: (lb) => fromDisplayClean(lb, 'lb'),
+    }
+    for (const [writer, store] of Object.entries(writers))
+      for (let lb = 1; lb <= 400; lb += 0.5) {
+        const kg = store(lb)
+        expect(snapForeignLoadKg(kg, 'lb'), `${writer}: ${lb} lb`).toBe(kg)
+        expect(toDisplay(kg, 'lb'), `${writer}: ${lb} lb`).toBeCloseTo(kg < 0 ? -lb : lb, 4)
+      }
   })
 })

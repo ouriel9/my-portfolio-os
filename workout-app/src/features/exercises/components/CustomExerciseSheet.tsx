@@ -11,7 +11,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { archiveCustomExercise, deleteCustomExercise, isExerciseInUse, restoreCustomExercise, saveCustomExercise } from '@/core/repo'
 import { GROUP_MAIN_MUSCLE, MUSCLES, type Equipment, type ExerciseDef, type LogType, type MuscleGroup, type MuscleId } from '@/core/types'
-import { lbToKg, kgToLb } from '@/core/units'
+import { LB_INCREMENTS_KG, stepFor } from '@/core/units'
 import { getBuiltinExercise, LIBRARY } from '@/data/library'
 import { GROUP_ORDER } from '@/data/muscles'
 import { useL, useLocale, useStrings } from '@/i18n'
@@ -106,7 +106,6 @@ const REP_RANGES: Array<[number, number]> = [
 ]
 
 const INCREMENTS_KG = [1, 1.25, 2.5, 5]
-const INCREMENTS_LB = [2.5, 5, 10]
 
 function draftFrom(
   ex: ExerciseDef | null | undefined,
@@ -217,8 +216,9 @@ export function CustomExerciseSheet({
     ? REP_RANGES
     : [...REP_RANGES, [d.repMin, d.repMax] as [number, number]].sort((a, b) => a[0] - b[0] || a[1] - b[1])
 
-  const increments = units === 'kg' ? INCREMENTS_KG : INCREMENTS_LB
-  const incrementDisplay = units === 'kg' ? d.incrementKg : Math.round(kgToLb(d.incrementKg) * 4) / 4
+  // Stored kg increments; each chip shows (and is selected by) the step it gives in the display unit.
+  const increments = units === 'kg' ? INCREMENTS_KG : LB_INCREMENTS_KG
+  const incrementStep = stepFor(units, d.incrementKg)
 
   const builtinIds = useMemo(() => new Set(LIBRARY.map((e) => e.id)), [])
   const demo = d.animation ? getBuiltinExercise(d.animation) : undefined
@@ -455,10 +455,10 @@ export function CustomExerciseSheet({
           {d.logType !== 'duration' && d.equipment !== 'bodyweight' && (
             <Field title={t.increment}>
               <ChipGroup label={t.increment} single>
-                {increments.map((v) => {
-                  const kg = units === 'kg' ? v : lbToKg(v)
+                {increments.map((kg) => {
+                  const v = stepFor(units, kg)
                   return (
-                    <Chip key={v} role="radio" selected={Math.abs(incrementDisplay - v) < 0.01} onToggle={() => set('incrementKg', kg)}>
+                    <Chip key={kg} role="radio" selected={Math.abs(incrementStep - v) < 0.01} onToggle={() => set('incrementKg', kg)}>
                       <Num value={v} unit={unitLabel} unitClassName={CHIP_UNIT} />
                     </Chip>
                   )

@@ -13,7 +13,7 @@
 import { useState } from 'react'
 import type { LoadTraits } from '@/core/stats'
 import type { LogType, SetKind, WorkoutSet } from '@/core/types'
-import { formatWeight, fromDisplay, parseDecimal, stepFor } from '@/core/units'
+import { formatWeight, fromDisplayClean, parseDecimal, stepFor } from '@/core/units'
 import { useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
 import { warning } from '@/native/haptics'
@@ -137,7 +137,7 @@ export function SetEditorSheet({ target, exerciseName, logType, traits, incremen
     if (w != null && w < 0) return fail('weight', s.invalidWeight)
     // Magnitude in kg: typed (display unit → kg), else a new set's ghost (already kg).
     const abs =
-      w != null ? Math.round(fromDisplay(w, units) * 1000) / 1000 : isNew && ghost?.weightKg != null ? Math.abs(ghost.weightKg) : bw ? 0 : null
+      w != null ? fromDisplayClean(w, units) : isNew && ghost?.weightKg != null ? Math.abs(ghost.weightKg) : bw ? 0 : null
     // Live logging refuses a weight × reps set with no weight; so does this editor.
     if (abs == null) return fail('weight', s.invalidWeight)
     onSave({
