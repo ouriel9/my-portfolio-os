@@ -1,0 +1,229 @@
+import { expect, test } from '@playwright/test'
+import {
+  BENCH,
+  benchSession,
+  clockToSec,
+  DECLINE,
+  enterSet,
+  exercise,
+  expectNoHorizontalScroll,
+  finishWorkout,
+  leaveSummary,
+  listRow,
+  onboard,
+  pad,
+  pickNextWorkout,
+  repsCell,
+  restDock,
+  startWorkout,
+  tick,
+  tickSet,
+  typeOnPad,
+  untick,
+  weightCell,
+} from './support'
+
+test.describe('workout logging', () => {
+  test.beforeEach(async ({ page }) => {
+    await onboard(page)
+  })
+
+  test('log 4 bench sets (typed + ghosts), rest countdown, finish → summary @small', async ({ page }) => {
+    await startWorkout(page, 'A')
+    const bench = exercise(page, BENCH)
+    await expect(bench).toBeVisible()
+    await expect(bench.getByRole('listitem')).toHaveCount(4)
+
+    // Set 1: weight 60 and reps 8 typed on the in-app keypad (no OS keyboard).
+    await weightCell(bench, 1).click()
+    const weightPad = pad(page, BENCH, 'משקל')
+    await expect(weightPad).toBeVisible()
+    await expect(page.locator('input:focus, textarea:focus')).toHaveCount(0)
+    await expectNoHorizontalScroll(page)
+    await typeOnPad(weightPad, '60')
+    await expect(weightCell(bench, 1)).toHaveText('60')
+    await weightPad.getByRole('button', { name: 'הבא', exact: true }).click()
+    const repsPad = pad(page, BENCH, 'חזרות')
+    await expect(repsPad.getByText('סט 1 · חזרות')).toBeVisible()
+    await typeOnPad(repsPad, '8')
+    await expect(repsCell(bench, 1)).toHaveText('8')
+    await repsPad.getByRole('button', { name: 'סגירת המקלדת' }).click()
+    await expect(repsPad).toBeHidden()
+
+    // Sets 2–4 show set 1's values as ghosts.
+    for (const n of [2, 3, 4]) {
+      await expect(weightCell(bench, n)).toHaveText('60')
+      await expect(repsCell(bench, n)).toHaveText('8')
+    }
+
+    // Tick set 1 → rest timer docks with the bench rest (3:00) and counts down.
+    await tickSet(page, BENCH, 1)
+    const dock = restDock(page)
+    await expect(dock).toBeVisible()
+    const timer = dock.getByRole('timer')
+    const first = clockToSec(await timer.innerText())
+    expect(first).toBeGreaterThan(170)
+    expect(first).toBeLessThanOrEqual(180)
+    await expect.poll(async () => clockToSec(await timer.innerText()), { timeout: 5_000 }).toBeLessThan(first)
+    await expect(dock.getByRole('button', { name: 'דילוג על המנוחה' })).toBeVisible()
+
+    // Remaining sets: one tap each, committing the ghost values.
+    for (const n of [2, 3, 4]) await tickSet(page, BENCH, n)
+    for (const n of [1, 2, 3, 4]) {
+      await expect(untick(bench, n)).toBeVisible()
+      await expect(weightCell(bench, n)).toHaveText('60')
+      await expect(repsCell(bench, n)).toHaveText('8')
+    }
+    // The next exercise is up next and the rest still runs.
+    await expect(tick(exercise(page, DECLINE), 1)).toBeVisible()
+    await expect(dock).toBeVisible()
+
+    // Finish sheet previews 4 sets and 4 × 60 × 8 = 1,920 kg; summary shows the same.
+    await page.getByRole('button', { name: 'סיום אימון', exact: true }).click()
+    const sheet = page.getByRole('dialog', { name: 'סיום אימון A' })
+    await expect(sheet).toBeVisible()
+    await expect(listRow(sheet, 'סטים')).toContainText('4')
+    await expect(listRow(sheet, 'נפח')).toContainText('1,920')
+    await expect(sheet.getByText(/סטים לא סומנו ולא יישמרו/)).toBeVisible()
+    await sheet.getByRole('button', { name: 'סיום אימון', exact: true }).click()
+
+    await expect(page).toHaveURL(/#\/workout\/summary\/[^/]+$/)
+    await expect(page.getByRole('heading', { level: 1, name: 'אימון A' })).toBeVisible()
+    await expect(listRow(page, 'סטים')).toContainText('4')
+    await expect(listRow(page, 'נפח')).toContainText('1,920')
+    const benchRow = listRow(page, BENCH)
+    await expect(benchRow).toContainText('4 סטים')
+    await expect(benchRow).toContainText('60')
+    await expect(benchRow).toContainText('× 8')
+    // The rest timer was stopped with the workout.
+    await expect(restDock(page)).toBeHidden()
+    await expectNoHorizontalScroll(page)
+
+    // Done → Train, where B is next in the rotation.
+    await leaveSummary(page)
+    await expect(page.getByRole('heading', { level: 1, name: 'אימון B' })).toBeVisible()
+  })
+
+  test('reload mid-workout keeps the exact state', async ({ page }) => {
+    await startWorkout(page, 'A')
+    const bench = exercise(page, BENCH)
+    await enterSet(page, BENCH, 1, '60', '8')
+    await tickSet(page, BENCH, 1)
+    // Set 2: weight typed but not ticked yet.
+    await weightCell(bench, 2).click()
+    await typeOnPad(pad(page, BENCH, 'משקל'), '62.5')
+    await expect(weightCell(bench, 2)).toHaveText('62.5')
+
+    const elapsedBefore = clockToSec(await page.getByRole('timer', { name: 'זמן אימון' }).innerText())
+    const restBefore = clockToSec(await restDock(page).getByRole('timer').innerText())
+
+    await page.reload()
+
+    await expect(page).toHaveURL(/#\/workout$/)
+    const after = exercise(page, BENCH)
+    await expect(untick(after, 1)).toHaveAttribute('aria-pressed', 'true')
+    await expect(weightCell(after, 1)).toHaveText('60')
+    await expect(repsCell(after, 1)).toHaveText('8')
+    await expect(weightCell(after, 2)).toHaveText('62.5')
+    await expect(tick(after, 2)).toHaveAttribute('aria-pressed', 'false')
+    await expect(tick(after, 3)).toHaveAttribute('aria-pressed', 'false')
+    // Transient UI starts closed.
+    await expect(pad(page, BENCH, 'משקל')).toBeHidden()
+
+    // The workout clock and the rest countdown carry on from absolute timestamps.
+    const elapsedAfter = clockToSec(await page.getByRole('timer', { name: 'זמן אימון' }).innerText())
+    expect(elapsedAfter).toBeGreaterThanOrEqual(elapsedBefore)
+    const dock = restDock(page)
+    await expect(dock).toBeVisible()
+    const restAfter = clockToSec(await dock.getByRole('timer').innerText())
+    expect(restAfter).toBeLessThanOrEqual(restBefore)
+    expect(restAfter).toBeGreaterThan(restBefore - 30)
+
+    // Train shows the running session as "resume", and resuming lands back on the same state.
+    await page.getByRole('button', { name: 'חזרה למסך הראשי' }).click()
+    await expect(page).toHaveURL(/#\/$/)
+    await page.getByRole('button', { name: /המשך אימון A/ }).click()
+    await expect(page).toHaveURL(/#\/workout$/)
+    await expect(weightCell(exercise(page, BENCH), 2)).toHaveText('62.5')
+  })
+
+  test('beating a previous best shows the PR banner without blocking logging', async ({ page }) => {
+    // Session 1 sets the baseline; a first-ever set is never a PR.
+    await startWorkout(page, 'A')
+    await enterSet(page, BENCH, 1, '60', '8')
+    await tickSet(page, BENCH, 1)
+    await expect(page.getByText('שיא חדש', { exact: true })).toBeHidden()
+    await finishWorkout(page, 'A')
+    await leaveSummary(page)
+
+    // Session 2: A again, 65 × 8 beats 60 × 8.
+    await pickNextWorkout(page, 'A')
+    await startWorkout(page, 'A')
+    const bench = exercise(page, BENCH)
+    // Last time's set shows in the PREVIOUS column and as the ghost.
+    await expect(bench.getByRole('button', { name: /העתקת הערכים הקודמים/ }).first()).toContainText('60')
+    await enterSet(page, BENCH, 1, '65', '8')
+    await tickSet(page, BENCH, 1)
+
+    const banner = page.getByText('שיא חדש', { exact: true })
+    await expect(banner).toBeVisible()
+    // The banner itself is aria-hidden (the live region below speaks for it).
+    const bannerButton = page.locator('button', { hasText: 'שיא חדש' })
+    await expect(bannerButton).toContainText(BENCH)
+    await expect(bannerButton).toContainText('65')
+    // Announced politely for screen readers.
+    await expect(page.locator('[aria-live="polite"]').filter({ hasText: 'שיא אישי חדש' })).toContainText('65')
+
+    // Not a modal: the next set can be ticked while the banner shows.
+    await tickSet(page, BENCH, 2)
+    // It goes away by itself.
+    await expect(banner).toBeHidden({ timeout: 8_000 })
+
+    // The summary lists the record.
+    await finishWorkout(page, 'A')
+    const prs = page.getByRole('region', { name: 'שיאים אישיים' }).or(page.locator('section').filter({ hasText: 'שיאים אישיים' }))
+    await expect(prs.first()).toContainText(BENCH)
+    await expect(prs.first()).toContainText('65')
+  })
+})
+
+test.describe('workout logging — history-backed', () => {
+  test('two sessions: History lists both and the bench chart has ≥ 2 points', async ({ page }) => {
+    await onboard(page)
+    await benchSession(page, '60', '8')
+    await pickNextWorkout(page, 'A')
+    await benchSession(page, '62.5', '8')
+
+    // History: both workouts, newest first.
+    await page.getByRole('navigation', { name: 'ניווט ראשי' }).getByRole('link', { name: 'היסטוריה' }).click()
+    await expect(page).toHaveURL(/#\/history$/)
+    const sessions = page.getByRole('main').locator('a[href^="#/history/"]')
+    await expect(sessions).toHaveCount(2)
+    await expect(sessions.first()).toContainText('4 סטים')
+    await expect(sessions.first()).toContainText('2,000')
+    await expect(sessions.nth(1)).toContainText('1,920')
+
+    // Session detail opens from the list.
+    await sessions.first().click()
+    await expect(page).toHaveURL(/#\/history\/[^/]+$/)
+    await expect(page.getByText(BENCH).first()).toBeVisible()
+    await page.goBack()
+
+    // Exercise library → bench → Charts tab.
+    await page.getByRole('navigation', { name: 'ניווט ראשי' }).getByRole('link', { name: 'תרגילים' }).click()
+    await page.getByRole('searchbox').or(page.getByRole('textbox')).first().fill('לחיצת חזה במוט')
+    await page.getByRole('link', { name: new RegExp(BENCH) }).or(page.getByRole('button', { name: new RegExp(BENCH) })).first().click()
+    await expect(page).toHaveURL(/#\/exercises\/barbell-bench-press/)
+    await page.getByRole('group', { name: 'חלקי התרגיל' }).getByRole('button', { name: 'גרפים' }).click()
+    await expect(page).toHaveURL(/#\/exercises\/barbell-bench-press\/progress$/)
+
+    const chart = page.getByRole('group', { name: new RegExp(BENCH) })
+    await expect(chart).toBeVisible()
+    // One point per session (sr-only data table mirrors the plotted points) and a drawn line.
+    await expect(page.locator('figure table tbody tr')).toHaveCount(2)
+    // Line + markers: plain sessions are dots, PR sessions are red diamonds.
+    await expect(chart.locator('svg path[stroke="var(--color-ink)"]')).toHaveCount(1)
+    expect(await chart.locator('svg circle, svg path[fill="var(--color-pr)"]').count()).toBeGreaterThanOrEqual(2)
+    await expectNoHorizontalScroll(page)
+  })
+})

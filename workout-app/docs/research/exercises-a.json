@@ -1,0 +1,802 @@
+{
+  "exercises": [
+    {
+      "id": "barbell-bench-press",
+      "name_en": "Barbell Bench Press",
+      "name_he": "לחיצת חזה במוט על ספסל שטוח",
+      "aliases_en": ["Bench Press", "Flat Bench Press", "Flat Barbell Press"],
+      "aliases_he": ["לחיצת חזה שטוחה", "בנץ' פרס", "לחיצת חזה במוט חופשי"],
+      "equipment": "barbell",
+      "category": "compound",
+      "primary_muscles": ["chest"],
+      "secondary_muscles": ["front-delts", "triceps"],
+      "setup_en": [
+        "Lie on the bench with your eyes directly under the bar. Set the rack's safety arms just below chest height at the bottom of the rep.",
+        "Grip the bar about 1.5× shoulder width so your forearms are vertical at the bottom. Wrap your thumbs around the bar and let it sit on the heel of your palm, over the forearm bones.",
+        "Pull your shoulder blades back and down into the bench and set a moderate arch: head, upper back and glutes stay on the pad, and the lower back lifts slightly.",
+        "Plant your feet flat on the floor, shoulder-width or a little wider and slightly behind your knees, and push into the floor to build tension.",
+        "Unrack with straight arms (take a hand-off if you can) and settle the bar directly over your shoulders."
+      ],
+      "setup_he": [
+        "לשכב על הספסל כשהעיניים בדיוק מתחת למוט, ולכוון את מוטות הבטיחות בכלוב מעט מתחת לגובה החזה בנקודה הנמוכה.",
+        "לתפוס את המוט ברוחב של כ־1.5 מרוחב הכתפיים, כך שהאמות אנכיות בתחתית. לסגור אגודל סביב המוט ולהניח אותו על בסיס כף היד, מעל עצמות האמה.",
+        "לקרב את השכמות ולמשוך אותן מטה אל הספסל, וליצור קשת מתונה: ראש, גב עליון וישבן על הספסל, גב תחתון מורם מעט.",
+        "להציב את כפות הרגליים על הרצפה, ברוחב הכתפיים או מעט יותר ומעט מאחורי הברכיים, ולדחוף ברצפה כדי לייצר מתח.",
+        "להוריד את המוט מהמתלים בידיים ישרות (עדיף עם עזרה של שומר) ולהביא אותו בדיוק מעל הכתפיים."
+      ],
+      "execution_en": [
+        "Take a big breath, brace, and lower the bar under control to your lower chest, at or just below nipple line.",
+        "Keep your elbows about 45–70° from your torso, forearms vertical and wrists stacked over the elbows.",
+        "Touch the chest lightly without bouncing. Your shoulder blades stay pinned.",
+        "Drive the bar up and slightly back toward your face so it finishes over your shoulders, pushing your feet into the floor.",
+        "Lock out without letting your shoulders roll off the bench, then reset your breath for the next rep."
+      ],
+      "execution_he": [
+        "לקחת נשימה עמוקה, לנעול בטן ולהוריד את המוט בשליטה אל החזה התחתון, בגובה הפטמות או מעט מתחת.",
+        "לשמור על מרפקים בזווית של כ־45–70 מעלות מהגוף, אמות אנכיות ושורשי כף היד מעל המרפקים.",
+        "לגעת בחזה בעדינות, בלי להקפיץ, כשהשכמות נשארות צמודות לספסל.",
+        "לדחוף את המוט למעלה ומעט לאחור לכיוון הפנים כך שיסיים מעל הכתפיים, ותוך כדי לדחוף ברגליים ברצפה.",
+        "לנעול מרפקים בלי שהכתפיים יתרוממו מהספסל, ולנשום מחדש לפני החזרה הבאה."
+      ],
+      "cues_en": [
+        "Shoulder blades in your back pockets",
+        "Bend the bar",
+        "Touch, don't bounce",
+        "Push yourself away from the bar",
+        "Legs drive, butt stays down",
+        "Finish over the shoulders"
+      ],
+      "cues_he": [
+        "שכמות לכיס האחורי",
+        "לשבור את המוט",
+        "לגעת, לא להקפיץ",
+        "לדחוף את הגוף לתוך הספסל",
+        "רגליים דוחפות, ישבן על הספסל",
+        "לסיים מעל הכתפיים"
+      ],
+      "mistakes_en": [
+        "Flaring the elbows to 90°. This shifts stress onto the shoulder joint; tuck them to about 45–70°.",
+        "Bouncing the bar off the chest. It takes tension off the pecs and loads the sternum and ribs; use a light touch instead.",
+        "Lifting your butt off the bench. It shortens the range and strains the lower back; drive with the legs but keep the glutes down.",
+        "Losing the shoulder-blade set at lockout so the shoulders roll forward. Keep them pinned for the whole set.",
+        "Lowering the bar too high, toward the neck. It puts the shoulder in a weak position; aim for the lower chest."
+      ],
+      "mistakes_he": [
+        "מרפקים פתוחים ל־90 מעלות: מעמיס על מפרק הכתף. לקרב אותם לכ־45–70 מעלות.",
+        "הקפצת המוט מהחזה: מוריד מתח מהחזה ומעמיס על עצם החזה והצלעות. מספיקה נגיעה עדינה.",
+        "הרמת הישבן מהספסל: מקצרת את הטווח ומעמיסה על הגב התחתון. לדחוף ברגליים, אבל הישבן נשאר למטה.",
+        "איבוד השכמות בנעילה, כשהכתפיים בורחות קדימה. השכמות צמודות לאורך כל הסט.",
+        "הורדה גבוהה מדי לכיוון הצוואר: מכניסה את הכתף למצב חלש. לכוון לחזה התחתון."
+      ],
+      "breathing_en": "Take a big belly breath and brace before each rep. Hold it on the way down and through the hardest part of the press, then exhale as the bar passes the sticking point or at lockout. If you have high blood pressure, exhale steadily through the press instead of holding your breath.",
+      "breathing_he": "לקחת נשימה עמוקה לבטן ולנעול את הבטן לפני כל חזרה. להחזיק את האוויר בירידה ובחלק הקשה של הדחיפה, ולנשוף כשהמוט עובר את נקודת הקושי או בנעילה. במקרה של לחץ דם גבוה, לנשוף לאורך כל הדחיפה במקום לעצור את הנשימה.",
+      "tempo": "2-1-1-0: a 2 s controlled descent, a brief touch-pause on the chest to remove the bounce, and a forceful press. Rep durations of about 0.5–8 s build muscle similarly (Schoenfeld 2015), so control matters more than going slow.",
+      "tempo_he": "2-1-1-0: הורדה מבוקרת של 2 שניות, עצירה קצרה בנגיעה בחזה כדי לבטל את ההקפצה, ודחיפה חזקה. משכי חזרה של כ־0.5–8 שניות בונים שריר באופן דומה (Schoenfeld 2015), ולכן השליטה חשובה יותר מאיטיות.",
+      "rep_range": "6-10",
+      "rest_seconds": 180,
+      "weight_increment_kg": 2.5,
+      "motion_description": "Conventions: shoulder flexion 0° = arm hanging alongside torso; elbow 0° = fully straight; knee/hip 0° = straight. EQUIPMENT: flat bench, pad ~120 cm long × 28 cm wide, top surface 43–45 cm above floor, placed lengthwise inside a power rack. J-hooks on the uprights hold a 220 cm Olympic barbell (2.8 cm shaft, plates at both ends) ~8–10 cm below the lifter's locked-out hands. Safety arms sit ~5 cm below the bar's lowest (chest-touch) height. BODY: supine along the bench, head toward the rack, eyes directly under the racked bar. Contacts: back of head, upper back/shoulder blades and glutes on the pad; lumbar spine lifted 3–6 cm off the pad (moderate arch). Feet flat on the floor ~40–50 cm apart, slightly behind the knees. Knee flexion ~80–95°, thighs sloping down from pad to knee (hip ~0–15° extension), ankles ~10–15° dorsiflexed. Shoulder blades retracted and depressed for the whole set. GRIP: pronated (palms toward feet), hands ~75–85 cm apart (≈1.5× shoulder width), bar across the heel of the palm over the forearm. START/TOP POSE: arms vertical (perpendicular to floor), elbows locked at 0°, shoulder flexion ~90° relative to torso, hands wider than shoulders (shoulder abduction ~70–75° in front view). Bar directly above the shoulder joints/collarbones, ~40–45 cm above the chest. BOTTOM POSE: bar touching the lower sternum (at or just below nipple line). Elbow flexion ~90–100°. Forearms vertical in both front and side views. Upper arms ~50–70° from the torso seen from above (tucked, not flared to 90°), elbows slightly below the bench-top plane (shoulder ~10–20° extension). Wrists neutral to ~15° extended, stacked over elbows. PATH: the bar moves in the sagittal plane along a shallow 'J'. From over the shoulders it descends and drifts ~5–10 cm toward the feet to the lower chest; the press reverses this path, up and back toward the head. Vertical travel ~40–45 cm. Timing: ~2 s down, ~0.5 s touch, ~1 s up. MOVING JOINTS: shoulders (horizontal adduction/abduction plus flexion/extension) and elbows. FIXED: head, torso, pelvis, legs and feet. Glutes never leave the pad, and the shoulder blades stay retracted (move <1 cm).",
+      "notes_en": "Grip width: about 1.5× shoulder width (forearms vertical at the bottom) balances chest involvement and shoulder comfort. Very wide grips add shoulder stress; close grips shift work to the triceps. A moderate arch with retracted shoulder blades protects the shoulders and improves leverage; it is not a cheat. Progression (double progression): once all 4 sets reach the top of the rep range with clean form, add 2.5 kg. Always bench inside a rack with the safety arms set, or with a spotter, and never use a thumbless grip.",
+      "notes_he": "רוחב אחיזה: כ־1.5 מרוחב הכתפיים (אמות אנכיות בתחתית) מאזן בין עבודת החזה לנוחות הכתף. אחיזה רחבה מאוד מעמיסה על הכתפיים, ואחיזה צרה מעבירה עבודה ליד האחורית. קשת מתונה עם שכמות מקורבות מגינה על הכתפיים ומשפרת מנוף, ואין בה רמאות. התקדמות (double progression): כשכל 4 הסטים מגיעים לקצה העליון של טווח החזרות בביצוע נקי, להוסיף 2.5 ק״ג. תמיד לעבוד בכלוב עם מוטות בטיחות או עם שומר, ולעולם לא להשתמש באחיזה בלי אגודל.",
+      "sources": [
+        "https://exrx.net/WeightExercises/PectoralSternal/BBBenchPress",
+        "https://www.strongerbyscience.com/how-to-bench/",
+        "https://doi.org/10.1007/s40279-015-0304-0",
+        "https://doi.org/10.3390/sports9020032",
+        "https://doi.org/10.1519/JSC.0000000000001272"
+      ]
+    },
+    {
+      "id": "decline-barbell-bench-press",
+      "name_en": "Decline Barbell Bench Press",
+      "name_he": "לחיצת חזה במוט בשיפוע שלילי",
+      "aliases_en": ["Decline Bench Press", "Decline Press", "Decline Barbell Press"],
+      "aliases_he": ["דקליין", "לחיצת חזה בשיפוע שלילי", "לחיצת חזה דקליין"],
+      "equipment": "barbell",
+      "category": "compound",
+      "primary_muscles": ["chest"],
+      "secondary_muscles": ["triceps", "front-delts"],
+      "setup_en": [
+        "Raise the seat (foot) end of a flat bench on a stable, level stack of plates so the pad slopes about 15° head-down, roughly 31 cm of rise on a 120 cm bench. Check the angle with a phone inclinometer app.",
+        "Position the bench in the rack with your eyes under the bar. Set the J-hooks so you can unrack with nearly straight arms, and set the safety arms just below chest height at the bottom of the rep.",
+        "Lie back with your head at the low end and hips at the high end. Brace your feet on the floor or the plate stack (or hook them under the rollers on a dedicated decline bench) so you can't slide toward the rack.",
+        "Grip about 1.5× shoulder width with your thumbs around the bar, and pull your shoulder blades back and down.",
+        "Unrack with straight arms (a spotter hand-off is strongly recommended) and bring the bar over your shoulders."
+      ],
+      "setup_he": [
+        "להגביה את קצה המושב (קצה הרגליים) של ספסל שטוח על ערימת פלטות יציבה ומפולסת, כך שהספסל ישפע כ־15 מעלות לכיוון הראש: הגבהה של כ־31 ס״מ בספסל באורך 120 ס״מ. לבדוק את הזווית עם אפליקציית מד־זווית בטלפון.",
+        "למקם את הספסל בכלוב כך שהעיניים מתחת למוט, לכוון את המתלים כך שאפשר להוריד את המוט בידיים כמעט ישרות, ואת מוטות הבטיחות מעט מתחת לגובה החזה בנקודה הנמוכה.",
+        "לשכב כשהראש בקצה הנמוך והאגן בקצה הגבוה. לקבע את הרגליים על הרצפה או על ערימת הפלטות (או לנעול אותן מתחת לגלילים בספסל דקליין ייעודי) כדי לא להחליק לכיוון הכלוב.",
+        "לתפוס ברוחב של כ־1.5 מרוחב הכתפיים, אגודל סביב המוט, ולקרב שכמות מטה ואחורה.",
+        "להוריד את המוט מהמתלים בידיים ישרות, רצוי מאוד עם עזרה של שומר, ולהביא אותו מעל הכתפיים."
+      ],
+      "execution_en": [
+        "Breathe, brace, and lower the bar under control to the bottom of your pecs (lower sternum).",
+        "Keep your elbows about 45–60° from your torso with forearms vertical. The bar path is nearly vertical to the floor.",
+        "Touch lightly without bouncing. Keep your shoulder blades pinned and your hips on the bench.",
+        "Press to lockout over your shoulders with your feet locked in so you don't slide.",
+        "After the last rep, rack the bar with straight arms before you sit up, and sit up slowly because blood has pooled toward your head."
+      ],
+      "execution_he": [
+        "לנשום, לנעול בטן ולהוריד את המוט בשליטה לחלק התחתון של החזה (תחתית עצם החזה).",
+        "לשמור על מרפקים בזווית של כ־45–60 מעלות מהגוף ואמות אנכיות. מסלול המוט כמעט אנכי לרצפה.",
+        "לגעת בעדינות בלי להקפיץ, כשהשכמות צמודות והאגן על הספסל.",
+        "לדחוף עד נעילה מעל הכתפיים, כשהרגליים נעולות כדי לא להחליק.",
+        "אחרי החזרה האחרונה להחזיר את המוט למתלים בידיים ישרות ורק אז לקום. לקום לאט, כי הדם זרם לכיוון הראש."
+      ],
+      "cues_en": [
+        "Lock the feet, then lock the back",
+        "Bar to the bottom of the pecs",
+        "Elbows under the bar",
+        "Touch and drive",
+        "Rack it before you sit up"
+      ],
+      "cues_he": [
+        "קודם רגליים נעולות, אחר כך גב",
+        "מוט לתחתית החזה",
+        "מרפקים מתחת למוט",
+        "לגעת ולדחוף",
+        "קודם מתלים, אחר כך קמים"
+      ],
+      "mistakes_en": [
+        "Going too steep (25–40°). It adds no meaningful lower-chest benefit, shortens the range and makes you slide; stay around 15°.",
+        "An unstable plate stack or unsecured feet. The bench can tip or you can slide off; use a flat, level stack and brace your feet.",
+        "Lowering the bar to the upper chest or neck. In a decline this strains the shoulders; touch the lower sternum.",
+        "Benching without safety arms or a spotter. Getting pinned while head-down is dangerous.",
+        "Sitting up quickly after the set, which can cause dizziness."
+      ],
+      "mistakes_he": [
+        "שיפוע חד מדי (25–40 מעלות): אין תועלת נוספת לחזה התחתון, הטווח מתקצר ומחליקים. להישאר סביב 15 מעלות.",
+        "ערימת פלטות לא יציבה או רגליים לא נעולות: הספסל עלול להתהפך, או שמחליקים מהספסל. ערימה שטוחה ומפולסת ורגליים קבועות.",
+        "הורדת המוט לחזה העליון או לצוואר: בדקליין זה מעמיס על הכתפיים. לגעת בתחתית עצם החזה.",
+        "עבודה בלי מוטות בטיחות או שומר: להיתקע מתחת למוט כשהראש למטה זה מסוכן.",
+        "קימה מהירה אחרי הסט: עלולה לגרום לסחרחורת."
+      ],
+      "breathing_en": "Take a big breath and brace before each rep, hold it on the way down, and exhale as you pass the sticking point or at lockout. Because your head is below your hips, don't hold your breath across several reps: take a fresh breath at the top of every rep.",
+      "breathing_he": "לקחת נשימה גדולה ולנעול את הבטן לפני כל חזרה, להחזיק את האוויר בירידה ולנשוף אחרי נקודת הקושי או בנעילה. הראש נמוך מהאגן, אז לא לעצור את הנשימה לאורך כמה חזרות ברצף: נשימה חדשה למעלה בכל חזרה.",
+      "tempo": "2-1-1-0: a controlled 2 s descent and a light touch-pause. The short range of motion makes it easy to bounce, and the pause keeps tension on the lower chest.",
+      "tempo_he": "2-1-1-0: הורדה מבוקרת של 2 שניות ועצירה קלה בנגיעה. בטווח הקצר קל להקפיץ, והעצירה שומרת על המתח בחזה התחתון.",
+      "rep_range": "8-12",
+      "rest_seconds": 150,
+      "weight_increment_kg": 2.5,
+      "motion_description": "EQUIPMENT: standard flat bench (pad ~120 cm long, top 43–45 cm high), distance between its two floor-contact points ≈120 cm. Its FOOT/SEAT end is raised on a level stack of weight plates ~31 cm high, so the pad slopes 15° down toward the head (10° = 20.8 cm rise, 20° = 41.0 cm). The head end stays on the floor inside a power rack, under J-hooks holding a 220 cm barbell set ~8–10 cm below the lifter's locked-out hands. Safety arms ~5 cm below the lowest bar position. (On a dedicated decline bench the geometry is the same, plus ankle rollers at the high end.) BODY: supine along the sloped pad, head at the LOW end toward the rack and pelvis at the HIGH end, so the torso's long axis tilts 15° below horizontal toward the head and the head sits ~25 cm lower than the hips. Shoulder blades retracted and pinned. Thighs continue along the pad (hip ~0–10° extension relative to torso). Knees bend over the raised end at ~90–110° with shins hanging roughly vertical, and feet planted on the floor or on the plate stack (or ankles hooked under rollers). GRIP: pronated, ~75–85 cm apart (≈1.5× shoulder width). TOP POSE: arms vertical relative to the FLOOR (gravity line), elbows locked 0°. Because the torso is tilted, shoulder flexion relative to the torso is ~75°. Bar above the shoulder joints. BOTTOM POSE: bar touching the lower sternum / bottom edge of the pecs. Elbow flexion ~90°, forearms vertical to the floor, upper arms ~45–60° from the torso seen from above, elbows about level with the bench top. PATH: a near-straight vertical line relative to the floor, drifting ≤5 cm toward the head near lockout. Vertical travel ~35–40 cm (about 10% shorter than flat). MOVING JOINTS: shoulders and elbows. FIXED: head, torso, pelvis, legs and feet, with the head below the hips for the whole set.",
+      "notes_en": "ANGLE RECOMMENDATION: 15° decline (acceptable range 10–20°). The EMG studies that tested a decline all used about 15–20° (Glass & Armstrong 1997: 15°; Barnett et al. 1995: 18°; Lauver et al. 2016: 15°). At about 15°, lower (sternocostal) chest activity is similar to the flat bench and higher than on an incline, while upper-chest and front-delt activity drops (Lauver 2016; Glass & Armstrong 1997). Saeterbakken et al. (2017), testing bench variations in competitive lifters, likewise found that bench angle mainly shifts work between the chest, front delts and triceps rather than isolating one region. Going steeper than ~20° adds no extra lower-chest emphasis. It shortens the range further, sends blood to your head, and on a flat bench with no leg rollers it makes you slide toward the rack. HOW HIGH TO RAISE THE SEAT END: rise = L·sin θ, where L is the distance between the bench's two floor-contact points (≈120 cm on a standard flat bench). 10° = 20.8 cm, 15° = 31.1 cm, 20° = 41.0 cm. If your bench's feet are closer together, for example 100 cm, the rises are 17.4, 25.9 and 34.2 cm. Confirm the angle with a phone inclinometer on the pad. Stack the plates flat and centred, check the stack doesn't rock, bench inside a rack with the safety arms set, and use a spotter. TERMINOLOGY: you wrote 'negative slope' and 'plates under the seat end'. Both mean hips higher than head, which is a DECLINE, and that is what is programmed. 'Butt lower than the upper body' means head higher than hips, which is an INCLINE. That is a different exercise that emphasises the upper chest, and it is available as the alternate incline-barbell-bench-press. PRACTICAL RECOMMENDATION: the flat bench (exercise 1) already trains the mid and lower chest hard, so a 30° incline adds more new stimulus (upper chest) than a decline does. If your goal is a complete, balanced chest, consider the incline swap; if you prefer the decline, use 15°.",
+      "notes_he": "המלצת זווית: שיפוע שלילי של 15 מעלות (טווח סביר: 10–20). המחקרים שמדדו פעילות שרירים (EMG) בדקליין השתמשו בכ־15–20 מעלות: Glass ו־Armstrong ‏(1997) בדקו 15 מעלות, Barnett ועמיתיו (1995) 18 מעלות ו־Lauver ועמיתיו (2016) 15 מעלות. בזווית כזו פעילות החזה התחתון דומה לספסל שטוח וגבוהה יותר מבשיפוע חיובי, והחזה העליון והכתף הקדמית עובדים פחות (Lauver 2016;‏ Glass ו־Armstrong 1997). גם Saeterbakken ועמיתיו (2017), שבדקו וריאציות בנץ׳ אצל מתאמנים תחרותיים, מצאו ששינוי זווית בעיקר מעביר עבודה בין החזה, הכתף הקדמית והיד האחורית, ולא מבודד אזור אחד. מעבר ל־20 מעלות אין תוספת לחזה התחתון: הטווח מתקצר, הדם עולה לראש, ובספסל שטוח בלי גלילים לרגליים מחליקים לכיוון הכלוב. כמה להגביה את קצה המושב: הגבהה = L·sin θ, כש־L הוא המרחק בין נקודות המגע של רגלי הספסל ברצפה (כ־120 ס״מ בספסל שטוח רגיל). 10 מעלות = 20.8 ס״מ, 15 מעלות = 31.1 ס״מ, 20 מעלות = 41.0 ס״מ. אם רגלי הספסל קרובות יותר, למשל 100 ס״מ, ההגבהות הן 17.4,‏ 25.9 ו־34.2 ס״מ. לוודא את הזווית עם אפליקציית מד־זווית על הכרית. לערום פלטות שטוחות ובמרכז, לבדוק שהערימה לא מתנדנדת, ולעבוד בכלוב עם מוטות בטיחות ועם שומר. מינוח: כתבת 'שיפוע שלילי' ו'משקולות מתחת למושב'. שניהם אומרים אגן גבוה מהראש, כלומר דקליין, וזה מה שבתוכנית. 'הישבן נמוך מפלג הגוף העליון' אומר ראש גבוה מהאגן, כלומר אינקליין. זה תרגיל אחר שמדגיש את החזה העליון, והוא זמין כחלופה. המלצה מעשית: הספסל השטוח (תרגיל 1) כבר עובד חזק על החזה האמצעי והתחתון, ולכן אינקליין ב־30 מעלות מוסיף גירוי חדש יותר (חזה עליון) מאשר דקליין. אם המטרה היא חזה מלא ומאוזן, לשקול להחליף לאינקליין; ואם דקליין עדיף, לעבוד ב־15 מעלות.",
+      "sources": [
+        "https://exrx.net/WeightExercises/PectoralSternal/BBDeclineBenchPress",
+        "https://doi.org/10.1080/17461391.2015.1022605",
+        "https://doi.org/10.3390/ijerph17197339",
+        "https://doi.org/10.1515/hukin-2017-0047",
+        "https://www.strongerbyscience.com/how-to-bench/"
+      ]
+    },
+    {
+      "id": "incline-barbell-bench-press",
+      "name_en": "Incline Barbell Bench Press",
+      "name_he": "לחיצת חזה במוט בשיפוע חיובי",
+      "aliases_en": ["Incline Bench Press", "Incline Press", "Incline Barbell Press"],
+      "aliases_he": ["אינקליין", "לחיצת חזה בשיפוע", "לחיצת חזה עליון במוט"],
+      "equipment": "barbell",
+      "category": "compound",
+      "primary_muscles": ["upper-chest"],
+      "secondary_muscles": ["chest", "front-delts", "triceps"],
+      "setup_en": [
+        "Set an adjustable bench to 30° (15–30° works; avoid 45° and above) inside a rack or an incline press station, and tilt the seat up a notch so you don't slide down.",
+        "Sit with your glutes deep in the seat crease and the bar just above your eyes. Set the safety arms just below upper-chest height at the bottom of the rep.",
+        "Grip slightly narrower than on the flat bench, about 1.3–1.5× shoulder width, so your forearms are vertical at the bottom.",
+        "Pull your shoulder blades back and down, keep a small arch, and plant your feet flat on the floor.",
+        "Unrack with straight arms and bring the bar over your shoulders, directly above your collarbones."
+      ],
+      "setup_he": [
+        "לכוון ספסל מתכוונן ל־30 מעלות (15–30 עובד; להימנע מ־45 ומעלה) בתוך כלוב או בעמדת אינקליין, ולהרים את המושב חור אחד כדי לא להחליק למטה.",
+        "לשבת עם הישבן עמוק בזווית המושב כשהמוט מעט מעל העיניים, ולכוון את מוטות הבטיחות מעט מתחת לגובה החזה העליון בנקודה הנמוכה.",
+        "לתפוס מעט צר יותר מאשר בשטוח, כ־1.3–1.5 מרוחב הכתפיים, כך שהאמות אנכיות בתחתית.",
+        "לקרב שכמות מטה ואחורה, לשמור על קשת קטנה ולהציב את כפות הרגליים על הרצפה.",
+        "להוריד את המוט מהמתלים בידיים ישרות ולהביא אותו מעל הכתפיים, בדיוק מעל עצמות הבריח."
+      ],
+      "execution_en": [
+        "Brace and lower the bar under control to your upper chest, about 5–8 cm below the collarbones.",
+        "Keep your elbows about 45–60° from your torso, with forearms vertical.",
+        "Touch lightly without bouncing or letting your shoulders roll forward.",
+        "Press up and slightly back until the bar is over your shoulders, keeping your head, upper back and glutes on the pad."
+      ],
+      "execution_he": [
+        "לנעול בטן ולהוריד את המוט בשליטה לחזה העליון, כ־5–8 ס״מ מתחת לעצמות הבריח.",
+        "לשמור על מרפקים בזווית של כ־45–60 מעלות מהגוף ואמות אנכיות.",
+        "לגעת בעדינות, בלי להקפיץ ובלי שהכתפיים יברחו קדימה.",
+        "לדחוף למעלה ומעט לאחור עד שהמוט מעל הכתפיים, כשהראש, הגב העליון והישבן צמודים לספסל."
+      ],
+      "cues_en": [
+        "Chest up to meet the bar",
+        "Bar to the top of the chest",
+        "Elbows under the wrists",
+        "Glutes deep in the seat",
+        "Press up and slightly back"
+      ],
+      "cues_he": [
+        "חזה למעלה לקראת המוט",
+        "מוט לחלק העליון של החזה",
+        "מרפקים מתחת לשורשי כף היד",
+        "ישבן עמוק במושב",
+        "לדחוף למעלה ומעט לאחור"
+      ],
+      "mistakes_en": [
+        "Setting the bench too steep (45° or more). The front delts take over and it becomes a shoulder press.",
+        "Touching the mid or lower chest. The bar path drifts and you lose the upper-chest emphasis.",
+        "Flaring the elbows to 90°, which irritates the shoulders.",
+        "Lifting your hips off the seat to flatten the angle, which cancels the incline.",
+        "Losing the shoulder-blade set at lockout."
+      ],
+      "mistakes_he": [
+        "ספסל תלול מדי (45 מעלות ומעלה): הכתף הקדמית משתלטת והתרגיל הופך ללחיצת כתפיים.",
+        "נגיעה באמצע או בתחתית החזה: מסלול המוט בורח ומאבדים את הדגש על החזה העליון.",
+        "מרפקים פתוחים ל־90 מעלות: מגרה את הכתפיים.",
+        "הרמת האגן מהמושב כדי 'ליישר' את הזווית: מבטלת את השיפוע.",
+        "איבוד השכמות בנעילה."
+      ],
+      "breathing_en": "Take a big breath and brace before each rep. Hold it on the descent and through the sticking point, then exhale near lockout.",
+      "breathing_he": "לקחת נשימה גדולה ולנעול את הבטן לפני כל חזרה, להחזיק את האוויר בירידה ובנקודת הקושי, ולנשוף לקראת הנעילה.",
+      "tempo": "2-1-1-0: a controlled 2 s lowering to the upper chest, a light touch-pause, and an explosive press. The pause stops the bar from bouncing off the chest and keeps the shoulders set.",
+      "tempo_he": "2-1-1-0: הורדה מבוקרת של 2 שניות לחזה העליון, עצירה קלה בנגיעה ודחיפה נמרצת. העצירה מונעת מהמוט לקפוץ מהחזה ושומרת על מנח הכתפיים.",
+      "rep_range": "6-10",
+      "rest_seconds": 150,
+      "weight_increment_kg": 2.5,
+      "motion_description": "EQUIPMENT: adjustable bench with the back pad set 30° above horizontal and the seat tilted ~10–15° up, seat top ~45 cm high. It stands inside a power rack (or an incline-press station with uprights), with J-hooks holding a 220 cm barbell ~8–10 cm below the locked-out hands. BODY: semi-reclined, with head, upper back and glutes on the pad. Torso 30° above horizontal (60° from vertical). Hips flexed ~30–40° (torso-to-thigh angle ~140–150°), knees ~90°, feet flat on the floor about shoulder-width apart. Shoulder blades retracted, small lumbar arch. GRIP: pronated, ~70–80 cm apart (≈1.3–1.5× shoulder width). TOP POSE: arms vertical (perpendicular to floor), elbows locked 0°. Shoulder flexion relative to the torso is ~120°. Bar directly above the shoulder joints/collarbones. BOTTOM POSE: bar touching the upper chest ~5–8 cm below the collarbones. Elbow flexion ~90–100°, forearms vertical to the floor, upper arms ~45–60° from the torso, elbows slightly behind the torso plane. PATH: a near-vertical line relative to the floor. The bar stays over the upper chest and shoulders, with ≤3–5 cm of backward drift toward the face near lockout. Vertical travel ~35–45 cm. MOVING JOINTS: shoulders (flexion/extension plus horizontal adduction) and elbows. FIXED: head, torso, pelvis, legs and feet.",
+      "notes_en": "ANGLE RECOMMENDATION: 30° (effective window 15–30°; avoid 45° and above). Rodríguez-Ridao et al. 2020 tested 0°, 15°, 30°, 45° and 60°. Upper (clavicular) chest activity peaked at 30°, and from 45° upward the front delts took over more of the work while mid and lower chest activity fell. Lauver et al. 2016 (−15° to 45°) and Trebs et al. 2010 (0°, 28°, 44°, 56°) likewise found upper-chest activity rising from flat to moderate inclines, with front-delt activity climbing at every step up. In a training study, Chaves et al. 2024 found that a 30° incline grew the upper chest more than the flat bench did, with similar mid and lower chest growth. If you only have a flat bench and raise its HEAD end on plates (rise = L·sin θ, L ≈ 120 cm), 15° needs ~31 cm, 20° ~41 cm and 30° ~60 cm. Beyond about 20°, use a real adjustable bench, and raise the J-hooks to match.",
+      "notes_he": "המלצת זווית: 30 מעלות (טווח יעיל 15–30; להימנע מ־45 ומעלה). Rodríguez-Ridao ועמיתיו (2020) בדקו 0, 15, 30, 45 ו־60 מעלות. פעילות החזה העליון הגיעה לשיא ב־30 מעלות, ומ־45 ומעלה הכתף הקדמית לקחה חלק גדול יותר מהעבודה והחזה האמצעי והתחתון עבדו פחות. גם Lauver ועמיתיו (2016) ו־Trebs ועמיתיו (2010) מצאו שהחזה העליון עובד יותר ככל שעולים משטוח לשיפוע מתון, והכתף הקדמית עובדת יותר בכל הגבהה. במחקר אימונים של Chaves ועמיתיו (2024), אינקליין ב־30 מעלות הגדיל את החזה העליון יותר מספסל שטוח, עם צמיחה דומה בחזה האמצעי והתחתון. אם יש רק ספסל שטוח ומגביהים את קצה הראש על פלטות (הגבהה = L·sin θ, ‏L ≈ 120 ס״מ): 15 מעלות = כ־31 ס״מ, 20 מעלות = כ־41 ס״מ, 30 מעלות = כ־60 ס״מ. מעבר ל־20 מעלות עדיף ספסל מתכוונן אמיתי, ולא לשכוח להגביה גם את המתלים בכלוב.",
+      "sources": [
+        "https://exrx.net/WeightExercises/PectoralClavicular/BBInclineBenchPress",
+        "https://doi.org/10.3390/ijerph17197339",
+        "https://doi.org/10.1080/17461391.2015.1022605",
+        "https://doi.org/10.1519/JSC.0b013e3181ddfae7"
+      ]
+    },
+    {
+      "id": "pec-deck",
+      "name_en": "Pec Deck (Machine Fly)",
+      "name_he": "מכונת פרפר",
+      "aliases_en": ["Machine Fly", "Pec Deck Fly", "Butterfly Machine", "Seated Chest Fly"],
+      "aliases_he": ["פרפר במכונה", "פק דק", "פרפר בישיבה", "באטרפליי"],
+      "equipment": "machine",
+      "category": "isolation",
+      "primary_muscles": ["chest"],
+      "secondary_muscles": ["front-delts"],
+      "setup_en": [
+        "Adjust the seat so the handles (or the centre of the elbow pads) are at mid-chest height and your upper arms sit roughly parallel to the floor, just below shoulder level.",
+        "Set the arm start position so that when the arms are open your hands are about in line with your chest. You should feel a deep stretch without your shoulders rolling forward or the weights resting on the stack.",
+        "Sit with your back and head flat on the pad, chest up, shoulder blades gently pulled back and feet flat on the floor.",
+        "Grip the vertical handles with palms facing forward and a slight, fixed bend in your elbows (about 15–20°)."
+      ],
+      "setup_he": [
+        "לכוון את גובה המושב כך שהידיות (או מרכז כריות המרפקים) יהיו בגובה אמצע החזה, והזרועות כמעט מקבילות לרצפה, מעט מתחת לגובה הכתפיים.",
+        "לכוון את נקודת הפתיחה כך שבמצב פתוח הידיים יהיו בערך בקו החזה. המתיחה צריכה להיות עמוקה, בלי שהכתפיים בורחות קדימה ובלי שהמשקל נח על הערימה.",
+        "לשבת עם גב וראש צמודים לכרית, חזה בחוץ, שכמות מקורבות קלות וכפות רגליים על הרצפה.",
+        "לאחוז בידיות האנכיות כשכפות הידיים פונות קדימה, עם כיפוף קל וקבוע במרפקים (כ־15–20 מעלות)."
+      ],
+      "execution_en": [
+        "From the open position, bring your arms together in a wide arc, as if hugging a big tree, leading with your upper arms.",
+        "Squeeze the handles together in front of your sternum and hold for about one second without letting your shoulders come off the pad.",
+        "Return slowly along the same arc until you feel a strong stretch across your chest, without letting the weight touch down.",
+        "Keep your elbow angle, wrists and torso fixed for the whole set. Only the shoulders move."
+      ],
+      "execution_he": [
+        "מהמצב הפתוח לקרב את הזרועות בקשת רחבה, כמו בחיבוק של עץ גדול, כשהזרועות מובילות את התנועה.",
+        "לכווץ את הידיות יחד מול עצם החזה ולהחזיק כשנייה, בלי שהכתפיים יתנתקו מהכרית.",
+        "לחזור לאט באותה קשת עד מתיחה חזקה לרוחב החזה, בלי להניח את המשקל.",
+        "זווית המרפק, שורשי כף היד והגו נשארים קבועים לאורך כל הסט. רק הכתפיים זזות."
+      ],
+      "cues_en": [
+        "Hug the tree",
+        "Elbows lead, hands follow",
+        "Squeeze and hold",
+        "Slow into the stretch",
+        "Shoulders stay on the pad",
+        "Chest proud"
+      ],
+      "cues_he": [
+        "לחבק עץ",
+        "המרפקים מובילים, הידיים אחריהם",
+        "לכווץ ולהחזיק",
+        "לאט לתוך המתיחה",
+        "כתפיים נשארות על הכרית",
+        "חזה בחוץ"
+      ],
+      "mistakes_en": [
+        "Seat too low or too high. This shifts work to the front delts or forces the shoulders into an awkward angle.",
+        "Bending and straightening the elbows during the rep. It turns the fly into a press and takes tension off the pecs.",
+        "Rounding the shoulders forward at the squeeze, which lets the front delts take over.",
+        "Letting the weight crash back or cutting the stretch short. The lengthened position is the most productive part of the rep.",
+        "Starting so deep that the shoulder is pried open past a comfortable stretch. Set the start so your hands stay about in line with your chest."
+      ],
+      "mistakes_he": [
+        "מושב נמוך או גבוה מדי: מעביר עבודה לכתף הקדמית או מכניס את הכתף לזווית לא נוחה.",
+        "כיפוף ויישור מרפקים במהלך החזרה: הופך את הפרפר ללחיצה ומוריד מתח מהחזה.",
+        "עיגול הכתפיים קדימה בכיווץ: הכתף הקדמית משתלטת.",
+        "לתת למשקל לטרוק או לקצר את המתיחה: המצב המוארך הוא החלק הכי אפקטיבי בחזרה.",
+        "פתיחה עמוקה מדי שמותחת את הכתף מעבר לנוח: לכוון את נקודת הפתיחה כך שהידיים יישארו בערך בקו החזה."
+      ],
+      "breathing_en": "Exhale as you bring the handles together and inhale slowly as you open into the stretch.",
+      "breathing_he": "לנשוף בקירוב הידיות ולשאוף לאט בפתיחה למתיחה.",
+      "tempo": "3-1-1-1: a slow 3 s opening into the stretch, a brief pause at the lengthened position, a controlled squeeze and a 1 s hold. Machine flys are well suited to controlled, high-tension reps that emphasise the stretch.",
+      "tempo_he": "3-1-1-1: פתיחה איטית של 3 שניות לתוך המתיחה, עצירה קצרה במצב המוארך, כיווץ מבוקר והחזקה של שנייה. פרפר במכונה מתאים במיוחד לחזרות מבוקרות במתח גבוה עם דגש על המתיחה.",
+      "rep_range": "10-15",
+      "rest_seconds": 90,
+      "weight_increment_kg": 5,
+      "motion_description": "EQUIPMENT: seated pec-deck/fly machine. Adjustable seat ~45–55 cm high, upright back pad (0–10° recline), weight stack behind. Two swinging arms rotate about VERTICAL axes located just above each shoulder joint, which line up with the shoulders when the seat height is correct. Each arm ends in a vertical handle (~20 cm long) at mid-chest height. (On the older elbow-pad variant, vertical pads contact the forearms with elbows bent 90°, and the motion is identical at the shoulder.) BODY: seated upright with back and head on the pad. Hips ~90°, knees ~90°, feet flat on the floor. Upper arms roughly horizontal, with shoulder abduction ~70–80° (elbows slightly below shoulder height). Elbows held at a FIXED ~15–20° of flexion (elbow angle ~160–165°). Wrists neutral, palms facing forward around the vertical handles. START/OPEN POSE: arms spread to the sides with upper arms in line with the torso's frontal plane (0–10° of horizontal abduction behind it), hands about level with the chest and ~140–160 cm apart. END/CLOSED POSE: arms swung forward to ~90° of horizontal adduction, pointing straight ahead. Handles touching or ~5 cm apart, ~35–45 cm in front of the sternum at mid-chest height. PATH: each hand travels a horizontal circular arc (radius ≈ 60–70 cm) centred on its shoulder's vertical axis, at constant height. MOVING JOINTS: shoulders only (horizontal adduction/abduction). FIXED: elbow angle, wrists, shoulder blades against the pad, torso, head, hips, legs.",
+      "notes_en": "Pec deck vs bench: an ACE-sponsored EMG study (University of Wisconsin–La Crosse) found chest activation on the pec deck comparable to the barbell bench press. That makes it a strong second chest movement with very low technical and joint demand. The machine keeps tension high at the open, stretched end, so emphasise a controlled stretch. Training a muscle at long lengths appears at least as good, and often better, for hypertrophy (Pedrosa et al. 2022; Wolf et al. 2023 meta-analysis). The elbow-pad version works the same way: keep your forearms vertical on the pads and push with your elbows. Many combination machines become a rear-delt fly when you face the pad, so check the handle and seat settings before each set.",
+      "notes_he": "פרפר מול בנץ׳: מחקר EMG במימון ACE (אוניברסיטת ויסקונסין–לה קרוס) מצא שפעילות החזה במכונת הפרפר דומה לזו שבלחיצת חזה במוט. לכן זה תרגיל חזה שני חזק, עם דרישה טכנית ועומס מפרקי נמוכים מאוד. המכונה שומרת על מתח גבוה במצב הפתוח והמתוח, אז לשים דגש על מתיחה מבוקרת. אימון שריר במצב מוארך נראה טוב לפחות באותה מידה, ולעתים קרובות טוב יותר, לצמיחת שריר (Pedrosa ועמיתיו 2022; מטה־אנליזה של Wolf ועמיתיו 2023). בגרסה עם כריות למרפקים העיקרון זהה: אמות אנכיות על הכריות, ודוחפים עם המרפקים. הרבה מכונות משולבות הופכות לפרפר הפוך לכתף אחורית כשיושבים עם הפנים לכרית, אז לבדוק את כיוון הידיות והמושב לפני כל סט.",
+      "sources": [
+        "https://exrx.net/Lists/ExList/ChestWt",
+        "https://doi.org/10.1080/17461391.2021.1927199",
+        "https://doi.org/10.3390/sports9020032"
+      ]
+    },
+    {
+      "id": "rope-triceps-pushdown",
+      "name_en": "Rope Triceps Pushdown",
+      "name_he": "פשיטת מרפקים בפולי עליון עם חבל",
+      "aliases_en": ["Rope Pushdown", "Cable Rope Pushdown", "Triceps Rope Extension"],
+      "aliases_he": ["פשיטת מרפקים בחבל", "פושדאון בחבל", "יד אחורית בפולי עליון"],
+      "equipment": "cable",
+      "category": "isolation",
+      "primary_muscles": ["triceps"],
+      "secondary_muscles": [],
+      "setup_en": [
+        "Attach a rope to the high pulley (top setting) and grab it with a neutral grip, palms facing each other, hands just below the end knobs.",
+        "Stand facing the stack about a step away, feet hip-width apart (or staggered) and knees soft.",
+        "Lean forward slightly (about 10–15°), brace your abs and pin your upper arms to your sides with the elbows just in front of your ribs.",
+        "Start with your elbows bent about 90–100°, forearms slightly above parallel and the weight lifted off the stack."
+      ],
+      "setup_he": [
+        "לחבר חבל לפולי העליון ולאחוז בו באחיזה ניטרלית (כפות ידיים פונות זו לזו), הידיים מעט מתחת לקצוות.",
+        "לעמוד מול המכונה במרחק של כצעד, רגליים ברוחב האגן (או בעמידת צעד), ברכיים רכות.",
+        "להטות את הגו קדימה מעט (כ־10–15 מעלות), לנעול בטן ולהצמיד את הזרועות לצידי הגוף, מרפקים מעט לפני הצלעות.",
+        "להתחיל ממרפקים כפופים בכ־90–100 מעלות, אמות מעט מעל המקביל לרצפה, כשהמשקל מורם מהערימה."
+      ],
+      "execution_en": [
+        "Push the rope down by straightening your elbows. Only the forearms move; the upper arms stay glued to your sides.",
+        "As you approach lockout, spread the rope ends apart and slightly outward beside your thighs.",
+        "Lock out fully and squeeze your triceps for a one-count.",
+        "Let your forearms rise under control back to about 90–100° of elbow bend, without letting the elbows drift forward or up."
+      ],
+      "execution_he": [
+        "לדחוף את החבל למטה על ידי יישור המרפקים. רק האמות זזות, והזרועות נשארות צמודות לגוף.",
+        "לקראת סוף התנועה לפתוח את קצוות החבל לצדדים, מעט החוצה ליד הירכיים.",
+        "ליישר מרפקים עד הסוף ולכווץ את היד האחורית לשנייה.",
+        "להחזיר את האמות בשליטה עד כיפוף של כ־90–100 מעלות, בלי שהמרפקים יברחו קדימה או למעלה."
+      ],
+      "cues_en": [
+        "Elbows glued to your ribs",
+        "Only the forearms move",
+        "Split the rope at the bottom",
+        "Lock out and squeeze",
+        "Chest tall, no body English"
+      ],
+      "cues_he": [
+        "מרפקים דבוקים לצלעות",
+        "רק האמות זזות",
+        "לפתוח את החבל למטה",
+        "ליישר עד הסוף ולכווץ",
+        "חזה פתוח, בלי לנדנד את הגוף"
+      ],
+      "mistakes_en": [
+        "Elbows drifting forward or up on the way back. The lats and shoulders join in and the triceps lose tension.",
+        "Leaning over the rope and pushing with your bodyweight, which turns it into a torso press-down.",
+        "Partial reps without full lockout. The triceps' peak contraction is at full extension.",
+        "Bending the wrists back at the bottom. Keep them neutral and in line with the forearms.",
+        "Going so heavy that the shoulders roll forward and the torso swings."
+      ],
+      "mistakes_he": [
+        "מרפקים שבורחים קדימה או למעלה בחזרה: הגב הרחב והכתפיים נכנסים לעבודה והיד האחורית מאבדת מתח.",
+        "רכינה מעל החבל ודחיפה עם משקל הגוף: הופך את התרגיל לדחיפה עם הגו.",
+        "חזרות חלקיות בלי יישור מלא: הכיווץ המקסימלי של היד האחורית הוא ביישור מלא.",
+        "שבירת שורשי כף היד לאחור בתחתית: לשמור אותם ניטרליים ובקו האמה.",
+        "משקל כבד מדי שגורם לכתפיים לברוח קדימה ולגו להתנדנד."
+      ],
+      "breathing_en": "Exhale as you push the rope down to lockout and inhale as your forearms come back up.",
+      "breathing_he": "לנשוף בדחיפת החבל למטה עד היישור, ולשאוף כשהאמות עולות בחזרה.",
+      "tempo": "2-0-1-1: a controlled 2 s return, a crisp extension and a 1 s squeeze at lockout, where the rope lets you spread your hands for a full contraction.",
+      "tempo_he": "2-0-1-1: חזרה מבוקרת של 2 שניות, יישור חד וכיווץ של שנייה בנעילה, שבה החבל מאפשר לפתוח את הידיים לכיווץ מלא.",
+      "rep_range": "10-15",
+      "rest_seconds": 90,
+      "weight_increment_kg": 2.5,
+      "motion_description": "EQUIPMENT: cable tower with the pulley at its top setting (~200–220 cm above the floor). A rope attachment (~60 cm, two strands with rubber end stops) hangs from a carabiner, with the weight stack inside the tower. BODY: standing and facing the tower, toes ~30–40 cm from its base, feet hip-width (~25 cm) or in a slight split stance. Knees ~10–15° flexed, hips flexed ~10–15° so the trunk leans forward ~10–15° from vertical. Spine neutral, head neutral, eyes forward. UPPER ARMS: vertical alongside the torso with the elbows touching the sides of the ribs. Shoulder flexion ~0–10° (elbows a hair in front of the torso line), abduction ~5–10°. The upper arms stay FIXED for the whole rep. GRIP: neutral (palms facing each other), hands just below the rope's end stops. START/TOP POSE: elbow flexion ~90–100° (forearms just above horizontal). Hands at lower-chest/upper-abdomen height, ~10–15 cm apart, ~30 cm in front of the body. END/BOTTOM POSE: elbows fully extended (0°), forearms vertical and in line with the upper arms. Hands beside the front of the thighs, ~30–40 cm apart with the rope spread. Forearms rotate ~30–45° toward pronation, so the palms face down and back. PATH: the hands sweep a downward arc (radius = forearm length, ~30–35 cm) around the fixed elbows, spreading outward over the last ~20° of extension. The cable stays nearly vertical from pulley to hands. MOVING JOINTS: elbows only, plus slight forearm pronation. FIXED: shoulders, upper arms, torso, legs.",
+      "notes_en": "With your upper arm at your side, the long head of the triceps (which also crosses the shoulder) is in a shortened position. Pushdowns are therefore strongest at full lockout, and they pair well with the overhead extension, which stretches the long head. In Maeo et al. 2023, overhead extensions grew the triceps about 1.4× as much as pushdowns over 12 weeks. Keep both in the program, with the pushdown as the shortened-position complement. Rope vs straight bar: the rope allows a neutral wrist and lets you spread your hands at the bottom for a fuller lockout, while a bar usually lets you lift slightly more. If the jumps between stack plates are large, add reps first or use the stack's half-plate add-on.",
+      "notes_he": "כשהזרוע צמודה לגוף, הראש הארוך של היד האחורית (שחוצה גם את הכתף) נמצא במצב מקוצר. לכן הפושדאון חזק במיוחד ביישור מלא, והוא משתלב טוב עם פשיטה מעל הראש, שמותחת את הראש הארוך. במחקר של Maeo ועמיתיו (2023), פשיטה מעל הראש הגדילה את היד האחורית בערך פי 1.4 לעומת פושדאון לאורך 12 שבועות. להשאיר את שני התרגילים בתוכנית, כשהפושדאון משלים את העבודה במצב המקוצר. חבל מול מוט ישר: החבל מאפשר שורש כף יד ניטרלי ופתיחה של הידיים למטה ליישור מלא יותר, ובמוט בדרך כלל אפשר להרים קצת יותר משקל. אם הקפיצות בין המשקולות במכונה גדולות, להוסיף קודם חזרות או להשתמש בתוספת חצי־משקולת של המכונה.",
+      "sources": [
+        "https://exrx.net/WeightExercises/Triceps/CBPushdown",
+        "https://doi.org/10.1080/17461391.2022.2100279",
+        "https://doi.org/10.3390/sports9020032"
+      ]
+    },
+    {
+      "id": "overhead-cable-triceps-extension",
+      "name_en": "Overhead Cable Triceps Extension",
+      "name_he": "פשיטת מרפקים מעל הראש בפולי עם חבל",
+      "aliases_en": ["Overhead Rope Extension", "Cable Overhead Extension", "Cable French Press"],
+      "aliases_he": ["פשיטת מרפקים מעל הראש", "פרנץ' פרס בפולי", "יד אחורית מעל הראש בחבל"],
+      "equipment": "cable",
+      "category": "isolation",
+      "primary_muscles": ["triceps"],
+      "secondary_muscles": [],
+      "setup_en": [
+        "Set the pulley a few notches below the top, around head height, and attach a rope.",
+        "Grab the rope with a neutral grip, turn your back to the stack and take one long step forward, bringing the rope over your head so your hands are behind it.",
+        "Take a staggered stance (one foot forward), lean your torso forward about 30–40° and brace your abs so your lower back doesn't arch.",
+        "Bring your upper arms beside your ears with the elbows pointing forward and about shoulder-width apart, elbows deeply bent and the weight off the stack."
+      ],
+      "setup_he": [
+        "לכוון את הפולי כמה חורים מתחת לגובה העליון, בערך בגובה הראש, ולחבר חבל.",
+        "לאחוז בחבל באחיזה ניטרלית, להסתובב עם הגב למכונה ולצעוד צעד ארוך קדימה, כשהחבל עובר מעל הראש והידיים מאחוריו.",
+        "לעמוד בעמידת צעד (רגל אחת קדימה), להטות את הגו קדימה בכ־30–40 מעלות ולנעול בטן כדי שהגב התחתון לא יקמר.",
+        "להביא את הזרועות ליד האוזניים, מרפקים מצביעים קדימה ברוחב הכתפיים, כפופים עמוק, והמשקל מורם מהערימה."
+      ],
+      "execution_en": [
+        "From the deep stretch with your hands behind your head, straighten your elbows to drive the rope forward and up until your arms are straight.",
+        "Keep your upper arms still beside your head. Only the forearms move.",
+        "At lockout, spread the rope slightly and squeeze your triceps.",
+        "Return slowly until you feel a strong stretch at the back of your arms, pause briefly, and repeat."
+      ],
+      "execution_he": [
+        "מתוך המתיחה העמוקה, כשהידיים מאחורי הראש, ליישר את המרפקים ולדחוף את החבל קדימה ולמעלה עד שהידיים ישרות.",
+        "הזרועות נשארות יציבות ליד הראש. רק האמות זזות.",
+        "ביישור המלא לפתוח מעט את החבל ולכווץ את היד האחורית.",
+        "לחזור לאט עד מתיחה חזקה בגב הזרוע, לעצור לרגע ולחזור על התנועה."
+      ],
+      "cues_en": [
+        "Elbows point forward, not out",
+        "Arms by your ears",
+        "Deep stretch, then punch forward",
+        "Ribs down, abs tight",
+        "Only the forearms travel"
+      ],
+      "cues_he": [
+        "מרפקים קדימה, לא לצדדים",
+        "זרועות ליד האוזניים",
+        "מתיחה עמוקה ואז אגרוף קדימה",
+        "צלעות למטה, בטן נעולה",
+        "רק האמות נעות"
+      ],
+      "mistakes_en": [
+        "Elbows flaring wide. It reduces triceps tension and loads the elbow and shoulder.",
+        "Moving the upper arms, pulling down like a pullover, so the lats take over. Keep the upper arms fixed.",
+        "Cutting the stretch short. The long-head stretch is the main reason to do this exercise.",
+        "Arching the lower back and flaring the ribs. Brace and keep the staggered stance.",
+        "Setting the pulley so the cable rubs your head or neck. Adjust it until the cable runs just over your head or shoulder."
+      ],
+      "mistakes_he": [
+        "מרפקים שנפתחים לצדדים: פחות מתח על היד האחורית ויותר עומס על המרפק והכתף.",
+        "הזזת הזרועות כמו בפולאובר: הגב הרחב משתלט. הזרועות נשארות קבועות.",
+        "קיצור המתיחה: המתיחה של הראש הארוך היא הסיבה המרכזית לעשות את התרגיל.",
+        "קשת בגב התחתון וצלעות פתוחות: לנעול בטן ולשמור על עמידת צעד.",
+        "גובה פולי שגורם לכבל להתחכך בראש או בצוואר: לכוון עד שהכבל עובר ממש מעל הראש או הכתף."
+      ],
+      "breathing_en": "Inhale as you lower into the stretch, and exhale as you extend the rope forward to lockout. Keep your abs braced throughout.",
+      "breathing_he": "לשאוף בירידה למתיחה ולנשוף ביישור החבל קדימה, כשהבטן נעולה לאורך כל התנועה.",
+      "tempo": "3-1-1-0: a slow 3 s return into the stretch with a 1 s pause there, then a smooth extension. Loading the long head at long muscle length is what makes this exercise so effective (Maeo 2023).",
+      "tempo_he": "3-1-1-0: חזרה איטית של 3 שניות לתוך המתיחה ועצירה של שנייה שם, ואז יישור חלק. העומס על הראש הארוך במצב מוארך הוא מה שהופך את התרגיל ליעיל כל כך (Maeo 2023).",
+      "rep_range": "10-15",
+      "rest_seconds": 90,
+      "weight_increment_kg": 2.5,
+      "motion_description": "EQUIPMENT: cable tower with the pulley set a few notches below the top, ~160–180 cm above the floor (about head height), with a rope attachment. BODY: standing with the BACK to the tower, ~60–90 cm in front of it, in a staggered stance. Front foot ~60–70 cm ahead of the rear foot, front knee ~20–30° flexed, rear knee ~10° flexed (rear heel may lift). Trunk leaned forward ~30–40° from vertical with a neutral spine, head neutral, gaze forward-down. The cable runs from the pulley, over the head, to the hands behind the head. UPPER ARMS: beside the ears, elbows pointing forward and ~shoulder-width apart. Shoulder flexion ~160–170° relative to the torso, which puts the upper arms ~40–50° above horizontal in world space, pointing forward and up. The upper arms stay FIXED. GRIP: neutral (palms facing each other). START/STRETCH POSE: elbow flexion ~130–145°, forearms folded back alongside the upper arms, hands behind the head at about the level of the base of the skull / upper neck. END POSE: elbows fully extended (0°), forearms in line with the upper arms, hands forward of and above the head, rope ends spread ~15–25 cm apart. PATH: the hands travel an arc (radius = forearm length, ~30–35 cm) around the fixed elbows, moving forward and upward. MOVING JOINTS: elbows only. FIXED: shoulders, upper arms, trunk lean, legs and feet.",
+      "notes_en": "Why overhead: with your arm overhead, the long head of the triceps, which also crosses the shoulder, is stretched. Maeo et al. 2023 compared overhead cable extensions with pushdowns over 12 weeks. Overhead training produced about 1.5× more long-head growth and about 1.4× more total triceps growth. Pulley height: a few notches below the top lines the cable up with your forearms in the stretched position while clearing your head. Too low and you have to lean far forward; too high and the cable pulls your elbows up and back. If your shoulders feel uncomfortable in full overhead flexion, lean further forward so your upper arms point more forward than up.",
+      "notes_he": "למה מעל הראש: כשהזרוע מעל הראש, הראש הארוך של היד האחורית, שחוצה גם את הכתף, נמצא במתיחה. Maeo ועמיתיו (2023) השוו פשיטה מעל הראש בפולי לפושדאון לאורך 12 שבועות. האימון מעל הראש הניב בערך פי 1.5 צמיחה בראש הארוך ובערך פי 1.4 צמיחה ביד האחורית כולה. גובה הפולי: כמה חורים מתחת לגובה העליון מיישר את הכבל עם האמות במצב המתוח, והכבל עובר מעל הראש בלי להתחכך. נמוך מדי, וצריך להתכופף הרבה קדימה; גבוה מדי, והכבל מושך את המרפקים למעלה ואחורה. אם הכתפיים לא נוחות כשהידיים מעל הראש, להתכופף יותר קדימה כך שהזרועות יפנו יותר קדימה ופחות למעלה.",
+      "sources": [
+        "https://exrx.net/Lists/ExList/ArmWt",
+        "https://doi.org/10.1080/17461391.2022.2100279",
+        "https://doi.org/10.1080/17461391.2021.1927199"
+      ]
+    },
+    {
+      "id": "cable-lateral-raise-bilateral",
+      "name_en": "Bilateral Cable Lateral Raise",
+      "name_he": "הרחקת כתפיים לצדדים בשני פולים תחתונים",
+      "aliases_en": ["Dual Cable Lateral Raise", "Cross-Cable Lateral Raise", "Cable Crossover Lateral Raise"],
+      "aliases_he": ["הרחקת כתפיים בפולי", "הרחקת כתפיים בהצלבה", "צדדיות בפולי"],
+      "equipment": "cable",
+      "category": "isolation",
+      "primary_muscles": ["side-delts"],
+      "secondary_muscles": ["front-delts", "traps"],
+      "setup_en": [
+        "Set both pulleys of the cable crossover to the lowest position and attach a single D-handle (or an ankle cuff worn on the wrist) to each.",
+        "Cross the cables: grab the LEFT handle with your RIGHT hand and the RIGHT handle with your LEFT hand, so the cables form an X in front of your hips.",
+        "Stand centred between the towers, roughly in line with the pulleys, feet hip-width, knees soft and torso tall or leaning very slightly forward.",
+        "Start with your hands in front of your hips, slightly crossed, elbows softly bent (about 15–20°) and shoulders down, away from your ears."
+      ],
+      "setup_he": [
+        "לכוון את שני הפולים בקרוסאובר לגובה הנמוך ביותר ולחבר לכל אחד ידית ליד אחת (או רצועת קרסול על שורש כף היד).",
+        "להצליב את הכבלים: יד ימין אוחזת בידית של הפולי השמאלי, ויד שמאל בידית של הפולי הימני, כך שהכבלים יוצרים X מול האגן.",
+        "לעמוד באמצע בין שני המגדלים, בערך בקו הפולים, רגליים ברוחב האגן, ברכיים רכות וגו זקוף או מוטה קדימה מעט מאוד.",
+        "להתחיל עם הידיים מול האגן, מעט מוצלבות, מרפקים כפופים קלות (כ־15–20 מעלות) וכתפיים רחוקות מהאוזניים."
+      ],
+      "execution_en": [
+        "Raise both arms out to the sides in a wide arc, slightly in front of your body (the scapular plane, about 20–30° forward), leading with your elbows.",
+        "Stop when your upper arms reach about shoulder height (80–90°), with elbows and hands roughly level, and don't shrug.",
+        "Lower slowly along the same path, letting the cables pull your hands back across the front of your hips into a full stretch.",
+        "Keep the elbow bend fixed and your torso still, with no swinging."
+      ],
+      "execution_he": [
+        "להרים את שתי הידיים לצדדים בקשת רחבה, מעט לפני קו הגוף (במישור השכמה, כ־20–30 מעלות קדימה), כשהמרפקים מובילים.",
+        "לעצור כשהזרועות מגיעות בערך לגובה הכתפיים (80–90 מעלות), מרפקים וידיים כמעט באותו גובה, בלי למשוך כתפיים לאוזניים.",
+        "להוריד לאט באותו מסלול, ולתת לכבלים למשוך את הידיים בחזרה מול האגן למתיחה מלאה.",
+        "לשמור על כיפוף מרפק קבוע וגו יציב, בלי תנופה."
+      ],
+      "cues_en": [
+        "Lead with the elbows",
+        "Reach for the walls",
+        "Shoulders down, neck long",
+        "Slow on the way down",
+        "Let the cables pull you into the stretch"
+      ],
+      "cues_he": [
+        "מרפקים מובילים",
+        "למתוח את הידיים אל הקירות",
+        "כתפיים למטה, צוואר ארוך",
+        "ירידה איטית",
+        "לתת לכבלים למשוך את הידיים למתיחה"
+      ],
+      "mistakes_en": [
+        "Shrugging as you lift, which lets the upper traps take over. Keep your shoulders down and stop at shoulder height.",
+        "Swinging the torso to start the rep. It removes tension at the bottom, which is the range where cables beat dumbbells.",
+        "Bending and straightening the elbows during the rep, which turns it into an upright row and lets you cheat the load.",
+        "Raising far above shoulder height with the thumbs turned down. It raises impingement risk without adding side-delt work.",
+        "Not crossing the cables (holding the same-side handle). The cable then pulls your arm outward at the bottom, so there is almost no tension where you need it."
+      ],
+      "mistakes_he": [
+        "משיכת כתפיים לאוזניים בהרמה: הטרפז העליון משתלט. כתפיים למטה, ועצירה בגובה הכתפיים.",
+        "תנופה עם הגו בתחילת החזרה: מורידה את המתח בתחתית, בדיוק בטווח שבו הפולי עדיף על משקולות יד.",
+        "כיפוף ויישור מרפקים במהלך החזרה: הופך את התרגיל לחתירה אנכית ומאפשר לרמות עם המשקל.",
+        "הרמה גבוהה הרבה מעל הכתפיים עם אגודלים כלפי מטה: מעלה סיכון לצביטה בכתף בלי להוסיף עבודה לכתף האמצעית.",
+        "עבודה בלי הצלבה (כל יד בפולי של הצד שלה): הכבל מושך את היד החוצה בתחתית, וכמעט אין מתח דווקא איפה שצריך."
+      ],
+      "breathing_en": "Exhale as you raise your arms and inhale as you lower them. Keep the breath relaxed; this exercise doesn't need a heavy brace.",
+      "breathing_he": "לנשוף בהרמה ולשאוף בהורדה. נשימה רגועה, אין צורך בנעילה כבדה.",
+      "tempo": "3-0-1-0: a 3 s lowering keeps tension through the bottom stretch, where the crossed cables still load the side delts and a dumbbell gives almost none.",
+      "tempo_he": "3-0-1-0: הורדה של 3 שניות שומרת על מתח לאורך המתיחה בתחתית, שבה הכבלים המוצלבים עדיין מעמיסים על הכתף האמצעית, ומשקולת יד כמעט לא מעמיסה.",
+      "rep_range": "12-20",
+      "rest_seconds": 75,
+      "weight_increment_kg": 2.5,
+      "motion_description": "EQUIPMENT: cable crossover with two towers ~3–3.5 m apart, both pulleys at the LOWEST setting (~10–20 cm above the floor), a single D-handle on each cable. BODY: standing centred between the towers, roughly on the line joining the two pulleys, facing forward (perpendicular to that line). Feet hip-width (~25 cm), knees ~5–10° flexed, torso upright or ≤10° forward lean, head neutral. GRIP/CABLE ROUTING: the RIGHT hand holds the LEFT tower's handle and the LEFT hand holds the RIGHT tower's handle. The two cables cross in an X IN FRONT of the pelvis (seen from the front), and they always pass in front of the body, never behind it. START POSE: arms hanging in front of the hips, each hand ~5–10 cm across the midline so the forearms are slightly crossed. Shoulder abduction ~0° to −10° (slight adduction across the body), shoulder flexion ~15–20°, elbow flexion ~15–20°, palms facing the body. END/TOP POSE: arms raised to the sides in the scapular plane, ~20–30° forward of the body's frontal plane. Shoulder abduction ~80–90° (upper arms about horizontal), elbows still ~15–20° flexed. Hands at or just below shoulder height and level with the elbows, palms facing down, ~150–170 cm apart. Shoulders stay depressed (no shrug); the shoulder blades upward-rotate naturally by ~20–30°. PATH: each hand travels a circular arc (radius ≈ arm length, ~60–70 cm) from in front of the hips outward and up to shoulder height. The arc lies in a vertical plane angled 20–30° forward of the frontal plane. Throughout, each cable runs from its hand diagonally down and across the front of the body to the opposite low pulley. MOVING JOINTS: shoulders (abduction) plus natural shoulder-blade rotation. FIXED: elbow angle, wrists, torso, legs.",
+      "notes_en": "Cross the cables in front of your body. Holding the opposite-side cable gives a line of pull that runs down and across your body, so the side delt is under tension even at the bottom with your arm by your side. That is exactly where a dumbbell has almost no lever arm. The result is a flatter resistance curve and load on the side delt in its lengthened position, which appears favourable for hypertrophy (Pedrosa et al. 2022; Wolf et al. 2023 meta-analysis). Without crossing, the same-side low pulley actually pulls your arm outward at the bottom, so it gives no resistance there. Crossing in front rather than behind is the practical choice when standing between both towers. The X sits in front of your hips, the cables don't rub your glutes or legs, and your arms naturally travel in the scapular plane (about 20–30° in front of the body), the most shoulder-friendly plane for raising. Stand roughly in line with the pulleys. Standing well in front of or behind them adds a backward or forward pull that shifts work to the front or rear delts. Use wrist cuffs if your grip tires first. The load per side is small, so progress reps first, then the smallest weight jump available.",
+      "notes_he": "הכבלים מוצלבים מלפני הגוף. כשאוחזים בכבל של הצד הנגדי, קו המשיכה עובר באלכסון למטה ולרוחב הגוף, כך שהכתף האמצעית במתח גם בתחתית, כשהיד לצד הגוף. בדיוק שם למשקולת יד כמעט אין זרוע מנוף. התוצאה היא עקומת התנגדות אחידה יותר ועומס על הכתף האמצעית במצב המוארך, שנראה מועיל לצמיחת שריר (Pedrosa ועמיתיו 2022; מטה־אנליזה של Wolf ועמיתיו 2023). בלי הצלבה, הפולי התחתון של אותו צד דווקא מושך את היד החוצה בתחתית, ולכן אין שם התנגדות. הצלבה מלפנים ולא מאחור היא הבחירה המעשית כשעומדים בין שני המגדלים. ה־X נמצא מול האגן, הכבלים לא מתחככים בישבן וברגליים, והידיים עולות באופן טבעי במישור השכמה (כ־20–30 מעלות לפני הגוף), המישור הידידותי ביותר לכתף בהרמה. לעמוד בערך בקו הפולים. עמידה הרבה לפניהם או מאחוריהם מוסיפה משיכה לאחור או קדימה ומעבירה עבודה לכתף הקדמית או האחורית. אם האחיזה מתעייפת ראשונה, להשתמש ברצועות לשורש כף היד. המשקל לכל צד קטן, אז קודם מוסיפים חזרות ורק אחר כך את קפיצת המשקל הקטנה ביותר.",
+      "sources": [
+        "https://exrx.net/Lists/ExList/ShouldWt",
+        "https://doi.org/10.1080/17461391.2021.1927199",
+        "https://doi.org/10.3390/sports9020032"
+      ]
+    },
+    {
+      "id": "face-pull",
+      "name_en": "Face Pull",
+      "name_he": "פייס פול בפולי עם חבל",
+      "aliases_en": ["Rope Face Pull", "Cable Face Pull", "Face Pull with External Rotation"],
+      "aliases_he": ["פייס פול", "משיכה לפנים בחבל", "כתף אחורית בחבל"],
+      "equipment": "cable",
+      "category": "compound",
+      "primary_muscles": ["rear-delts", "upper-back"],
+      "secondary_muscles": ["traps", "side-delts"],
+      "setup_en": [
+        "Set the pulley slightly above shoulder height, around forehead or eye level, and attach a rope.",
+        "Grip the rope overhand (palms down, knuckles up), with your hands just inside the end knots.",
+        "Step back until your arms are straight and the weight is off the stack. Stand tall with feet hip-width or in a split stance, ribs down.",
+        "Let your arms reach forward toward the pulley so your shoulder blades spread slightly at the start."
+      ],
+      "setup_he": [
+        "לכוון את הפולי מעט מעל גובה הכתפיים, בערך בגובה המצח או העיניים, ולחבר חבל.",
+        "לאחוז בחבל באחיזה עליונה (כפות ידיים למטה, פרקי אצבעות למעלה), הידיים ממש לפני הקצוות.",
+        "לצעוד אחורה עד שהידיים ישרות והמשקל מורם מהערימה. לעמוד זקוף, רגליים ברוחב האגן או בעמידת צעד, צלעות למטה.",
+        "לתת לידיים להימתח קדימה לכיוון הפולי כך שהשכמות נפתחות מעט בהתחלה."
+      ],
+      "execution_en": [
+        "Pull the rope toward your face, leading with your elbows high and wide (about shoulder height), and pull the rope ends apart as you go.",
+        "As the rope reaches your face, rotate your hands up and back so they finish beside your ears, above your elbows, in a double-biceps position.",
+        "Squeeze your rear delts and shoulder blades together and hold for one second, keeping your torso upright.",
+        "Return slowly to straight arms, letting your shoulder blades move forward again."
+      ],
+      "execution_he": [
+        "למשוך את החבל לכיוון הפנים כשהמרפקים מובילים, גבוהים ורחבים (בערך בגובה הכתפיים), ותוך כדי לפתוח את קצוות החבל לצדדים.",
+        "כשהחבל מגיע לפנים, לסובב את הידיים למעלה ולאחור כך שיסיימו ליד האוזניים, מעל המרפקים, בתנוחת 'דאבל ביספס'.",
+        "לכווץ את הכתף האחורית ואת השכמות ולהחזיק שנייה, כשהגו נשאר זקוף.",
+        "לחזור לאט עד ידיים ישרות ולתת לשכמות לנוע מעט קדימה."
+      ],
+      "cues_en": [
+        "Elbows high and wide",
+        "Pull the rope apart",
+        "Hands finish above the elbows",
+        "Show me a double-biceps",
+        "Don't lean back"
+      ],
+      "cues_he": [
+        "מרפקים גבוהים ורחבים",
+        "לקרוע את החבל לשניים",
+        "ידיים מסיימות מעל המרפקים",
+        "להראות דאבל ביספס",
+        "בלי להישען אחורה"
+      ],
+      "mistakes_en": [
+        "Pulley too low and elbows dropping. It turns into a row for the lats and mid-back, and you lose the rear-delt and external-rotation work.",
+        "Leaning back and yanking with your bodyweight. Use a load you can pause at your face.",
+        "Skipping the external rotation, so your hands end below your elbows. You miss the rotator-cuff work that makes face pulls shoulder-friendly.",
+        "Shrugging toward your ears, which lets the upper traps take over. Keep your shoulders down.",
+        "Pulling the rope to your chin or neck instead of eye level."
+      ],
+      "mistakes_he": [
+        "פולי נמוך מדי ומרפקים שנופלים: התרגיל הופך לחתירה לגב הרחב ולאמצע הגב, ומאבדים את הכתף האחורית ואת הסיבוב החיצוני.",
+        "הישענות אחורה ומשיכה עם משקל הגוף: לעבוד עם משקל שאפשר לעצור איתו מול הפנים.",
+        "דילוג על הסיבוב החיצוני, כשהידיים מסיימות מתחת למרפקים: מפספסים את עבודת השרוול המסובב שהופכת את הפייס פול לבריא לכתף.",
+        "משיכת כתפיים לאוזניים: הטרפז העליון משתלט. כתפיים למטה.",
+        "משיכה לסנטר או לצוואר במקום לגובה העיניים."
+      ],
+      "breathing_en": "Exhale as you pull the rope to your face and inhale as your arms return forward.",
+      "breathing_he": "לנשוף במשיכת החבל אל הפנים ולשאוף כשהידיים חוזרות קדימה.",
+      "tempo": "2-0-1-1: a smooth pull, a 1 s hold in full retraction and external rotation, and a 2 s controlled return. The hold makes sure the rear delts and external rotators finish the rep, not momentum.",
+      "tempo_he": "2-0-1-1: משיכה חלקה, החזקה של שנייה בקירוב מלא ובסיבוב חיצוני, וחזרה מבוקרת של 2 שניות. ההחזקה מבטיחה שהכתף האחורית והמסובבים החיצוניים מסיימים את החזרה, ולא התנופה.",
+      "rep_range": "12-20",
+      "rest_seconds": 75,
+      "weight_increment_kg": 2.5,
+      "motion_description": "EQUIPMENT: single cable tower with the pulley set slightly above shoulder height, at forehead/eye level (~160–180 cm above the floor for a 175 cm person), with a rope attachment. BODY: standing and facing the tower ~90–120 cm away, so the arms are straight and the stack is lifted at the start. Feet hip-width or in a split stance, knees ~10° flexed, torso upright (≤10° backward lean), head neutral. GRIP: pronated (palms down, knuckles up), hands just inside the rope's end stops. START POSE: arms reaching forward and slightly up toward the pulley. Shoulder flexion ~90–100°, abduction ~10–15°, elbows ~5–10° short of straight, shoulder blades slightly protracted. Hands ~15–20 cm apart at forehead/eye height. END POSE: hands beside the ears/temples, ~45–60 cm apart with the rope ends pulled apart, and the rope's midpoint ~5–10 cm in front of the forehead/nose. Shoulders abducted ~80–90°, with the upper arms about horizontal and the elbows level with or slightly above the shoulders. Elbows in line with or slightly behind the torso's frontal plane (horizontal abduction). Elbow flexion ~90–100°, forearms near vertical. Shoulder external rotation ~70–90°, so the hands sit above the elbows (double-biceps position). Shoulder blades retracted. PATH: the hands first travel straight back along the cable line toward the face. Over the last ~20 cm they spread apart and rotate up and back. MOVING JOINTS: shoulders (horizontal abduction plus external rotation), elbows (flexion), shoulder blades (retraction). FIXED: torso, pelvis, legs, head.",
+      "notes_en": "Pulley height: slightly above shoulder height, at forehead or eye level, is the sweet spot. The line of pull keeps your elbows high, so the rear delts and mid/lower traps do the work, and it allows full external rotation at the end. Set it higher and you add lower-trap work; set it lower and the exercise turns into a row. The external rotation at the end trains the infraspinatus and teres minor, the rotator-cuff muscles that are highly active in external-rotation exercises (Reinold et al. 2004). That is why face pulls are a staple for shoulder health in pressing-heavy programs like Workout A. Use a moderate load: if you can't hold the end position for one second, it's too heavy.",
+      "notes_he": "גובה הפולי: מעט מעל גובה הכתפיים, בגובה המצח או העיניים, הוא הגובה הנכון. קו המשיכה שומר על מרפקים גבוהים, כך שהכתף האחורית והטרפז האמצעי והתחתון עושים את העבודה, ומאפשר סיבוב חיצוני מלא בסוף. פולי גבוה יותר מוסיף עבודה לטרפז התחתון; נמוך יותר הופך את התרגיל לחתירה. הסיבוב החיצוני בסוף מאמן את האינפרספינטוס ואת הטרס מינור, שרירי השרוול המסובב שפעילים מאוד בתרגילי סיבוב חיצוני (Reinold ועמיתיו 2004). לכן פייס פול הוא תרגיל בסיס לבריאות הכתף בתוכניות עם הרבה לחיצות, כמו אימון A. לעבוד במשקל בינוני: אם אי אפשר להחזיק את מצב הסיום שנייה, המשקל כבד מדי.",
+      "sources": [
+        "https://exrx.net/Lists/ExList/ShouldWt",
+        "https://doi.org/10.2519/jospt.2004.34.7.385",
+        "https://doi.org/10.3390/sports9020032"
+      ]
+    },
+    {
+      "id": "cable-reverse-fly",
+      "name_en": "Cable Reverse Fly",
+      "name_he": "פרפר הפוך בפולי",
+      "aliases_en": ["Cable Rear Delt Fly", "Reverse Cable Crossover", "Standing Cable Reverse Flye"],
+      "aliases_he": ["פרפר אחורי בפולי", "כתף אחורית בהצלבת פולים", "רוורס פליי בפולי"],
+      "equipment": "cable",
+      "category": "isolation",
+      "primary_muscles": ["rear-delts"],
+      "secondary_muscles": ["upper-back", "traps"],
+      "setup_en": [
+        "Set both pulleys of the crossover at about shoulder height. Remove the handles and hold the cable ends (ball stops), or use single D-handles.",
+        "Cross the cables: your right hand holds the left cable and your left hand holds the right cable, so they cross in front of your chest.",
+        "Stand centred between the towers, roughly in line with the pulleys, feet hip-width, knees soft and chest up.",
+        "Start with your arms extended in front of your chest at shoulder height, hands crossed and elbows slightly bent (about 10–15°)."
+      ],
+      "setup_he": [
+        "לכוון את שני הפולים בקרוסאובר בערך לגובה הכתפיים. להוריד את הידיות ולאחוז בקצוות הכבל, או להשתמש בידיות ליד אחת.",
+        "להצליב את הכבלים: יד ימין אוחזת בכבל השמאלי ויד שמאל בכבל הימני, כך שהם מוצלבים מול החזה.",
+        "לעמוד באמצע בין המגדלים, בערך בקו הפולים, רגליים ברוחב האגן, ברכיים רכות וחזה בחוץ.",
+        "להתחיל עם הידיים מושטות לפנים בגובה הכתפיים, מוצלבות, ומרפקים כפופים קלות (כ־10–15 מעלות)."
+      ],
+      "execution_en": [
+        "Sweep your arms out and back in a wide horizontal arc at shoulder height, leading with the backs of your hands.",
+        "Stop when your arms are in line with your body, in a T. Don't pinch your shoulder blades hard or bring your arms far behind your torso.",
+        "Pause briefly, then return slowly along the same arc until your hands cross in front of you again.",
+        "Keep your elbow bend fixed and your torso still throughout."
+      ],
+      "execution_he": [
+        "לפתוח את הידיים לצדדים ולאחור בקשת אופקית רחבה בגובה הכתפיים, כשגב כף היד מוביל.",
+        "לעצור כשהידיים בקו הגוף, בצורת T, בלי לכווץ שכמות בכוח ובלי להביא את הידיים הרבה מאחורי הגו.",
+        "לעצור לרגע ולחזור לאט באותה קשת עד שהידיים מוצלבות שוב מלפנים.",
+        "כיפוף המרפקים קבוע והגו יציב לאורך כל התנועה."
+      ],
+      "cues_en": [
+        "Reach for the walls",
+        "Pull wide, not back",
+        "Long arms, soft elbows",
+        "Shoulders down",
+        "Slow back to the cross"
+      ],
+      "cues_he": [
+        "למתוח אל הקירות",
+        "למשוך לרוחב, לא לאחור",
+        "ידיים ארוכות, מרפקים רכים",
+        "כתפיים למטה",
+        "לאט חזרה להצלבה"
+      ],
+      "mistakes_en": [
+        "Turning it into a row by bending the elbows and pulling back, which lets the mid-back and biceps take over.",
+        "Squeezing the shoulder blades together hard. It shifts work to the rhomboids and traps; let the rear delts move the arm.",
+        "Letting the arms drift down toward the hips, which changes the line of pull. Keep your hands at shoulder height.",
+        "Using momentum or leaning back.",
+        "Going too heavy. The rear delts are small, so use light loads and higher reps."
+      ],
+      "mistakes_he": [
+        "הפיכת התרגיל לחתירה, עם כיפוף מרפקים ומשיכה לאחור: אמצע הגב והיד הקדמית משתלטים.",
+        "כיווץ שכמות חזק: מעביר עבודה למעוינים ולטרפז. לתת לכתף האחורית להזיז את היד.",
+        "ידיים שיורדות לכיוון האגן: משנה את קו המשיכה. הידיים נשארות בגובה הכתפיים.",
+        "תנופה או הישענות אחורה.",
+        "משקל כבד מדי: הכתף האחורית קטנה, אז לעבוד במשקל קל ובהרבה חזרות."
+      ],
+      "breathing_en": "Exhale as your arms open and inhale as they return to the cross.",
+      "breathing_he": "לנשוף כשהידיים נפתחות ולשאוף כשהן חוזרות להצלבה.",
+      "tempo": "2-0-1-1: a controlled opening, a 1 s hold in the T position and a 2 s return to the cross. The hold stops momentum from doing the work for these small muscles.",
+      "tempo_he": "2-0-1-1: פתיחה מבוקרת, החזקה של שנייה במצב T וחזרה של 2 שניות להצלבה. ההחזקה מונעת מהתנופה לעשות את העבודה במקום השרירים הקטנים האלה.",
+      "rep_range": "12-20",
+      "rest_seconds": 75,
+      "weight_increment_kg": 2.5,
+      "motion_description": "EQUIPMENT: cable crossover with two towers ~3–3.5 m apart and both pulleys at shoulder height (~140–150 cm above the floor), or one notch higher. No handles (the lifter holds the cable ball stops) or single D-handles. BODY: standing centred between the towers on the line joining the pulleys, facing forward. Feet hip-width, knees ~10° flexed, torso upright, head neutral. GRIP/CABLE ROUTING: the RIGHT hand holds the LEFT cable and the LEFT hand holds the RIGHT cable, palms facing down or toward each other, so the cables cross in front of the chest. START POSE: arms straight forward at shoulder height. Shoulder flexion ~90°, horizontally adducted ~15–20° across the midline so the hands are crossed (right hand slightly left of centre). Elbows ~10–15° flexed. END POSE: arms out to the sides in a T. Shoulder abduction ~90°, horizontally abducted to the frontal plane (0–5° behind it), elbows still ~10–15° flexed. Hands at shoulder height, ~150–170 cm apart. PATH: each hand moves along a horizontal circular arc (radius ≈ arm length, ~60–70 cm) at constant shoulder height. MOVING JOINTS: shoulders (horizontal abduction), with slight natural shoulder-blade retraction near the end. FIXED: elbow angle, wrists, torso, legs, head.",
+      "notes_en": "Crossing the cables keeps the rear delts under tension from the very start, with the arms crossed in front and the rear delts lengthened, and it puts the line of pull directly opposite the horizontal-abduction movement. Keep the pulleys at or slightly above shoulder height and keep your hands on that line. Keep the shoulder blades fairly quiet, with only slight retraction at the end, so the rear delts rather than the mid-back do the work. This is the alternate to the face pull. Choose it when face pulls bother your elbows, or when you want pure rear-delt work without elbow flexion or external rotation.",
+      "notes_he": "הצלבת הכבלים שומרת את הכתף האחורית במתח כבר מההתחלה, כשהידיים מוצלבות מלפנים והכתף האחורית מוארכת, וקו המשיכה מנוגד בדיוק לתנועת הפתיחה. לשמור את הפולים בגובה הכתפיים או מעט מעליו, ואת הידיים על אותו קו. השכמות נשארות כמעט שקטות, עם קירוב קל בסוף, כדי שהכתף האחורית תעבוד ולא אמצע הגב. זו החלופה לפייס פול. לבחור בה כשהפייס פול מציק למרפקים, או כשרוצים עבודה נקייה לכתף האחורית בלי כיפוף מרפק וסיבוב חיצוני.",
+      "sources": [
+        "https://exrx.net/Lists/ExList/ShouldWt",
+        "https://doi.org/10.3390/sports9020032"
+      ]
+    },
+    {
+      "id": "ab-crunch-machine",
+      "name_en": "Ab Crunch Machine",
+      "name_he": "כפיפות בטן במכונה",
+      "aliases_en": ["Machine Crunch", "Seated Ab Crunch", "Abdominal Crunch Machine"],
+      "aliases_he": ["מכונת בטן", "קראנץ' במכונה", "בטן במכונה"],
+      "equipment": "machine",
+      "category": "isolation",
+      "primary_muscles": ["abs"],
+      "secondary_muscles": ["obliques", "hip-flexors"],
+      "setup_en": [
+        "Adjust the seat so the machine's pivot lines up roughly with your lower ribs or navel, and the handles or chest pad sit at your upper chest or shoulders.",
+        "Hook your feet under the foot pads (or place them on the footrest) and sit tall with your back against the pad.",
+        "Hold the handles lightly beside your head or shoulders. Your arms only hold on; they don't pull.",
+        "Choose a load you can control for 10–15 reps with a full spinal curl."
+      ],
+      "setup_he": [
+        "לכוון את המושב כך שציר המכונה יהיה בערך בגובה הצלעות התחתונות או הטבור, והידיות או כרית החזה יהיו בגובה החזה העליון או הכתפיים.",
+        "לנעול את הרגליים מתחת לכריות (או להניח אותן על משענת הרגליים) ולשבת זקוף עם הגב צמוד לכרית.",
+        "לאחוז בידיות בקלילות ליד הראש או הכתפיים. הידיים רק מחזיקות, לא מושכות.",
+        "לבחור משקל שאפשר לשלוט בו ל־10–15 חזרות עם גלגול מלא של עמוד השדרה."
+      ],
+      "execution_en": [
+        "Exhale and curl your torso forward by pulling your ribcage down toward your pelvis, rounding first the upper back and then the lower back.",
+        "Keep your chin slightly tucked and your neck neutral, so your head moves with your torso rather than ahead of it.",
+        "Squeeze your abs hard at the bottom for one second without letting your hips do the work.",
+        "Uncurl slowly back to upright until you feel your abs lengthen, without letting the weight rest on the stack."
+      ],
+      "execution_he": [
+        "לנשוף ולהתכופף קדימה על ידי משיכת בית החזה מטה לכיוון האגן: לעגל קודם את הגב העליון ואחר כך את התחתון.",
+        "סנטר מעט מכונס וצוואר ניטרלי, כך שהראש זז יחד עם הגו ולא לפניו.",
+        "לכווץ את הבטן חזק למטה לשנייה, בלי שהירכיים יעשו את העבודה.",
+        "להתיישר לאט חזרה לישיבה זקופה עד שהבטן מתארכת, בלי להניח את המשקל על הערימה."
+      ],
+      "cues_en": [
+        "Ribs to hips",
+        "Curl, don't hinge",
+        "Breathe out as you crunch",
+        "Arms just hold on",
+        "Slow on the way up"
+      ],
+      "cues_he": [
+        "צלעות לאגן",
+        "לגלגל, לא להתקפל מהירך",
+        "נשיפה בכפיפה",
+        "הידיים רק מחזיקות",
+        "לאט בדרך למעלה"
+      ],
+      "mistakes_en": [
+        "Bending at the hips with a flat back, so the hip flexors do the work instead of the abs.",
+        "Pulling with the arms. The load moves but the abs barely work.",
+        "Yanking the neck forward, which strains it. Keep your head in line with your torso.",
+        "Going too heavy and using momentum. Choose a weight that allows a slow, full curl.",
+        "Short, bouncy reps. Use the full range from upright to fully curled."
+      ],
+      "mistakes_he": [
+        "התקפלות מהירכיים עם גב ישר: מכופפי הירך עושים את העבודה במקום הבטן.",
+        "משיכה עם הידיים: המשקל זז אבל הבטן כמעט לא עובדת.",
+        "משיכת הצוואר קדימה: מעמיסה על הצוואר. הראש בקו הגו.",
+        "משקל כבד מדי ותנופה: לבחור משקל שמאפשר גלגול איטי ומלא.",
+        "חזרות קצרות וקופצניות: לעבוד בטווח מלא, מישיבה זקופה ועד גלגול מלא."
+      ],
+      "breathing_en": "Exhale forcefully as you curl down, which helps the ribcage drop toward the pelvis, and inhale as you return to upright.",
+      "breathing_he": "לנשוף חזק בזמן הכפיפה, כי זה עוזר לבית החזה לרדת לכיוון האגן, ולשאוף בחזרה לישיבה זקופה.",
+      "tempo": "3-0-1-1: a slow 3 s return to upright, a controlled curl and a hard 1 s squeeze at full spinal flexion. The abs respond to controlled, full-range reps rather than momentum.",
+      "tempo_he": "3-0-1-1: חזרה איטית של 3 שניות לישיבה זקופה, גלגול מבוקר וכיווץ חזק של שנייה בכפיפה מלאה של עמוד השדרה. הבטן מגיבה לחזרות מבוקרות בטווח מלא, לא לתנופה.",
+      "rep_range": "10-15",
+      "rest_seconds": 75,
+      "weight_increment_kg": 5,
+      "motion_description": "EQUIPMENT: seated ab crunch machine. Seat ~45–50 cm high with a back pad. Two handles at shoulder/ear height (or a padded chest bar) attach to a lever that rotates about a horizontal left-right axis beside the lifter, at about navel/lower-rib height. Foot rollers or a footrest in front of the shins; weight stack behind or beside. (Designs vary; the body motion is the same.) BODY: seated with the back against the pad. Hips ~90–100° flexed (torso upright to ~10° reclined), knees ~90°, ankles hooked under the rollers or feet on the footrest. Hands hold the handles beside the head with elbows bent ~90–120° and pointing forward and down. The upper arms stay fixed relative to the torso. START POSE: torso upright, spine neutral with its natural lumbar curve, head neutral. END POSE: torso rolled forward ~35–50° from the start. That is ~30–40° of combined thoracic and lumbar flexion (spine visibly rounded, ribcage moving toward the pelvis) plus ≤10–15° of extra hip flexion. The head stays aligned with the torso, chin slightly tucked (~10° neck flexion). PATH: the chest and handles travel forward and down ~25–35 cm along an arc around the machine pivot. MOVING JOINTS: spine (segmental flexion) and slight hip flexion. FIXED: arms relative to torso, pelvis on the seat, legs and feet.",
+      "notes_en": "The abs (rectus abdominis) flex the spine, while the hip flexors flex the hip. A good crunch machine lets you load spinal flexion, curling the ribcage toward the pelvis, so think 'round the spine', not 'fold at the hips'. EMG research on abdominal exercises shows that crunch-type movements that limit hip flexion bias the rectus abdominis with relatively little hip-flexor contribution (Escamilla et al. 2006). Machine designs vary (chest pad, overhead handles, rotating seat), but the principle is the same. Progress like any other muscle: add reps within the range, then add weight.",
+      "notes_he": "הבטן (הישר הבטני) מכופפת את עמוד השדרה, ומכופפי הירך מכופפים את מפרק הירך. מכונת בטן טובה מאפשרת להעמיס על כפיפת עמוד השדרה, כלומר גלגול בית החזה לכיוון האגן. לכן לחשוב 'לעגל את הגב' ולא 'להתקפל מהירך'. מחקרי EMG על תרגילי בטן מראים שתנועות כפיפה שמגבילות את כפיפת הירך מדגישות את הישר הבטני, עם תרומה קטנה יחסית של מכופפי הירך (Escamilla ועמיתיו 2006). יש מכונות שונות (כרית חזה, ידיות מעל הראש, מושב מסתובב), אבל העיקרון זהה. מתקדמים כמו בכל שריר: קודם חזרות בתוך הטווח, ואז משקל.",
+      "sources": [
+        "https://exrx.net/Lists/ExList/WaistWt",
+        "https://doi.org/10.1093/ptj/86.5.656",
+        "https://doi.org/10.3390/sports9020032"
+      ]
+    }
+  ]
+}

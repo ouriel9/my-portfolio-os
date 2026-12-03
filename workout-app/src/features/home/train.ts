@@ -1,0 +1,241 @@
+/**
+ * Pure logic behind the Train tab: next workout with a manual override, the
+ * week strip, break detection (with the workout's own suggested weights) and a
+ * typical-duration estimate.
+ * Kept free of React and Dexie so it is unit-tested (train.test.ts).
+ */
+import { addDays, calendarDaysBetween, startOfDay, startOfWeek } from '@/core/dates'
+import { suggestNext, type SessionSets, type Suggestion } from '@/core/progression'
+import { nextWorkout } from '@/core/rotation'
+import type { ExerciseDef, Program, ProgramWorkout, Session, Units } from '@/core/types'
+import { deloadFloorOf, suggestionIncrementKg } from '@/features/workout/suggest'
+
+/** Days without any finished session before the "welcome back" note shows. */
+export const BREAK_DAYS = 14
+
+/** "Do B instead of A": stored per device until a session of that program finishes. */
+export interface NextOverride {
+  programId: string
+  workoutId: string
+  /** When it was set (ms). A session of the program finishing after this clears it. */
+  at: number
+}
+
+type SessionLike = Pick<Session, 'id' | 'programId' | 'workoutId' | 'startedAt' | 'endedAt'>
+
+/** Most recent finished session that belongs to the program's rotation. Newest-first input. */
+export function lastRotationSession<S extends SessionLike>(program: Program, newestFirst: readonly S[]): S | null {
+  return (
+    newestFirst.find(
+      (s) => s.endedAt != null && s.programId === program.id && program.workouts.some((w) => w.id === s.workoutId),
+    ) ?? null
+  )
+}
+
+/** An override is live while it points at a workout of this program and nothing of the program finished since. */
+export function isOverrideLive(
+  override: NextOverride | null | undefined,
+  program: Program,
+  lastFinished: Pick<Session, 'endedAt'> | null,
+): override is NextOverride {
+  if (!override || override.programId !== program.id) return false
+  if (!program.workouts.some((w) => w.id === override.workoutId)) return false
+  return !(lastFinished?.endedAt != null && lastFinished.endedAt > override.at)
+}
+
+export interface NextResolution {
+  /** What the Train tab offers now. */
+  workout: ProgramWorkout
+  /** What the plain rotation says (A → B → A…). */
+  rotation: ProgramWorkout
+  /** True when the user picked something other than the rotation's choice. */
+  overridden: boolean
+}
+
+export function resolveNext(
+  program: Program,
+  newestFirst: readonly Session[],
+  override: NextOverride | null | undefined,
+): NextResolution | null {
+  const last = lastRotationSession(program, newestFirst)
+  const rotation = nextWorkout(program, last ? [last] : [])
+  if (!rotation) return null
+  if (isOverrideLive(override, program, last)) {
+    const picked = program.workouts.find((w) => w.id === override.workoutId)!
+    return { workout: picked, rotation, overridden: picked.id !== rotation.id }
+  }
+  return { workout: rotation, rotation, overridden: false }
+}
+
+/**
+ * Calendar days since `at`, counted exactly as the workout's suggestions count a break
+ * (core/progression suggestNext) and as the "Last done" line and date labels count, so the
+ * Train tab and the workout never show two different numbers for the same gap.
+ */
+export function daysSince(at: number, now = Date.now()): number {
+  return calendarDaysBetween(at, now)
+}
+
+/** Days since the last finished session when it is a break (≥ BREAK_DAYS), else null. */
+export function breakDays(lastFinishedAt: number | null | undefined, now = Date.now()): number | null {
+  if (lastFinishedAt == null) return null
+  const d = daysSince(lastFinishedAt, now)
+  return d >= BREAK_DAYS ? d : null
+}
+
+/* ───────────────────────── Suggested weights ───────────────────────── */
+
+export interface PreviewSlot {
+  id: string
+  exerciseId: string
+  repMin: number
+  repMax: number
+}
+
+export interface PreviewHistory {
+  recent: SessionSets[]
+  /** The user's own weight step (exercise prefs), when set. */
+  incrementKg?: number
+}
+
+/**
+ * What the workout will suggest for each slot: the SAME call the logger makes
+ * (suggestNext over the last 3 sessions, the slot's rep range, the logger's weight
+ * step: the user's, else the exercise's fitted to last time's loads, the display
+ * units and the clock). Timed exercises and exercises without history get no
+ * suggestion (null), as in the logger.
+ */
+export function previewSuggestions(
+  slots: readonly PreviewSlot[],
+  exerciseOf: (id: string) => Pick<ExerciseDef, 'logType' | 'incrementKg'> & Partial<Pick<ExerciseDef, 'equipment'>>,
+  history: Record<string, PreviewHistory | undefined>,
+  units: Units,
+  now = Date.now(),
+  /** The empty bar (settings.barKg): barbell suggestions never go below it, as in the logger. */
+  barKg?: number,
+): Record<string, Suggestion | null> {
+  const out: Record<string, Suggestion | null> = {}
+  for (const s of slots) {
+    const ex = exerciseOf(s.exerciseId)
+    const h = history[s.exerciseId]
+    if (!h || ex.logType === 'duration') {
+      out[s.id] = null
+      continue
+    }
+    const inc = suggestionIncrementKg(h.incrementKg, ex.incrementKg, h.recent[0]?.sets, units)
+    out[s.id] = suggestNext(h.recent, s.repMin, s.repMax, inc, {
+      units,
+      now,
+      barKg: ex.equipment === 'barbell' ? barKg : undefined,
+      deloadFloor: deloadFloorOf(ex),
+    })
+  }
+  return out
+}
+
+/** A lighter restart weight after a break, when the suggestion is one (else null). */
+export function breakRestartKg(s: Suggestion | null | undefined, lastLoad: number | null | undefined): number | null {
+  // A break back at the same weight (sameLoad) eases in through the reps: no restart weight.
+  if (!s || s.kind !== 'deload' || s.reason !== 'break' || s.weightKg == null || s.sameLoad) return null
+  return lastLoad == null || Math.abs(s.weightKg - lastLoad) > 0.01 ? s.weightKg : null
+}
+
+export interface BreakNote {
+  /** The day count to show: the one the workout's hints will show for this workout's exercises. */
+  days: number
+  /** True when the count is about this workout's exercises, false when about the last session of any kind. */
+  ofWorkout: boolean
+  /** Some suggested weights start lighter; else they repeat last time (a hold, or reps only). */
+  lighter: boolean
+}
+
+/**
+ * The "welcome back" note: shown after BREAK_DAYS without any finished session.
+ * Its numbers come from the same suggestions the workout shows, so "start lighter"
+ * only appears when weights really are lighter, and the day count is the one the
+ * workout's "back after N days" hint will repeat. Without history for these
+ * exercises it falls back to the days since the last session.
+ */
+export function breakNote(
+  lastFinishedAt: number | null | undefined,
+  suggestions: readonly (Suggestion | null | undefined)[],
+  now = Date.now(),
+): BreakNote | null {
+  const since = breakDays(lastFinishedAt, now)
+  if (since == null) return null
+  const breaks = suggestions.filter((s): s is Suggestion => s?.reason === 'break' && s.gapDays != null)
+  if (!breaks.length) return { days: since, ofWorkout: false, lighter: false }
+  return {
+    days: Math.min(...breaks.map((s) => s.gapDays!)),
+    ofWorkout: true,
+    // A reps-only restart (mixed loads, nothing lighter to load) keeps every weight.
+    lighter: breaks.some((s) => s.kind === 'deload' && !s.mixed && !s.sameLoad),
+  }
+}
+
+/* ───────────────────────── Week strip ───────────────────────── */
+
+export interface WeekDot {
+  sessionId: string
+  /** Position of the workout in the active program (colour), −1 = other / ad-hoc. */
+  colorIndex: number
+  title: string
+  active: boolean
+}
+
+export interface WeekDay {
+  /** Local midnight of the day. */
+  start: number
+  isToday: boolean
+  isFuture: boolean
+  dots: WeekDot[]
+}
+
+/** The 7 days of the week containing `now`, each with the sessions started that day (oldest first). */
+export function buildWeek(
+  sessions: readonly Pick<Session, 'id' | 'programId' | 'workoutId' | 'startedAt' | 'endedAt' | 'title'>[],
+  program: Pick<Program, 'id' | 'workouts'> | null,
+  now = Date.now(),
+  weekStartsOn: 0 | 1 = 0,
+): WeekDay[] {
+  const first = startOfWeek(now, weekStartsOn)
+  const today = startOfDay(now)
+  const days: WeekDay[] = Array.from({ length: 7 }, (_, i) => {
+    const start = addDays(first, i)
+    return { start, isToday: start === today, isFuture: start > today, dots: [] }
+  })
+  const sorted = [...sessions].sort((a, b) => a.startedAt - b.startedAt)
+  for (const s of sorted) {
+    const day = startOfDay(s.startedAt)
+    const slot = days.find((d) => d.start === day)
+    if (!slot) continue
+    const colorIndex =
+      program && s.programId === program.id ? program.workouts.findIndex((w) => w.id === s.workoutId) : -1
+    slot.dots.push({ sessionId: s.id, colorIndex, title: s.title, active: s.endedAt == null })
+  }
+  return days
+}
+
+export const weekSessionCount = (week: readonly WeekDay[]) => week.reduce((n, d) => n + d.dots.length, 0)
+
+/* ───────────────────────── Duration ───────────────────────── */
+
+/** Typical length in minutes from recent sessions (median of up to 3, rounded to 5), null without data. */
+export function typicalMinutes(durationsMs: readonly number[]): number | null {
+  const mins = durationsMs
+    .slice(0, 3)
+    .map((d) => d / 60000)
+    .filter((m) => m >= 5 && m <= 360)
+    .sort((a, b) => a - b)
+  if (!mins.length) return null
+  const mid = mins[Math.floor(mins.length / 2)]
+  return Math.max(5, Math.round(mid / 5) * 5)
+}
+
+/** Median of per-session kcal estimates (nulls ignored), rounded to 5; null without data. */
+export function medianKcal(values: readonly (number | null | undefined)[]): number | null {
+  const v = values.filter((x): x is number => x != null && Number.isFinite(x) && x > 0).sort((a, b) => a - b)
+  if (!v.length) return null
+  const mid = v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2
+  return Math.round(mid / 5) * 5
+}

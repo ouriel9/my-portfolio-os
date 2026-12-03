@@ -124,3 +124,7 @@ apk_streamlit/_npm_log.txt
 keystore.properties
 **/keystore.properties
 *.keystore*
+
+# Forma (workout-app) Android signing keys: never commit (the repo is public)
+*.jks
+*.keystore
