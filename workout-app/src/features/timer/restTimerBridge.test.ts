@@ -231,13 +231,120 @@ describe('rest timer bridge (store ⇄ native)', () => {
     expect(onLateAlert).toHaveBeenCalledWith(50)
   })
 
-  it('re-arms native at startup when the store has a rest native lost (reboot / force-stop)', async () => {
+  it('re-starts native at startup when the store has a rest native no longer knows', async () => {
     useTimer.getState().start(120, { label: 'Row' })
     localStorage.setItem('forma.restTimer.nativeSession', '3')
     const s = setup({ sessionId: 3, version: 8, active: false })
     dispose = s.dispose
     await flush()
     expect(s.plugin.start).toHaveBeenCalledWith(expect.objectContaining({ endsAt: T0 + 120_000, totalSec: 120 }))
+  })
+
+  it('leaves a force-stopped rest to native: its prefs still say active, and load() re-arms it', async () => {
+    // A force-stop removes the alarm and the countdown but keeps the prefs, so getState() reports
+    // the same session and endsAt. JS cannot tell, so RestTimerPlugin.load() re-arms natively.
+    useTimer.getState().start(120, { label: 'Row' })
+    localStorage.setItem('forma.restTimer.nativeSession', '3')
+    const endsAt = useTimer.getState().endsAt
+    const s = setup({ sessionId: 3, version: 8, active: true, running: true, endsAt, totalSec: 120, lastAction: 'start', lastActionSource: 'js' })
+    dispose = s.dispose
+    await flush()
+    expect(s.plugin.start).not.toHaveBeenCalled()
+    expect(s.plugin.update).not.toHaveBeenCalled()
+    expect(s.plugin.stop).not.toHaveBeenCalled()
+  })
+
+  it('re-sends the running rest when the alert settings or the language change, and not while idle', async () => {
+    let alert = { alertMode: 'standard' as 'standard' | 'vibrate', vibrate: true }
+    let skip = 'Skip'
+    let changed: (() => void) | null = null
+    const unwatch = vi.fn()
+    const s = setup(undefined, {
+      alert: () => alert,
+      strings: () => ({ skip }),
+      watch: (cb) => {
+        changed = cb
+        return unwatch
+      },
+    })
+    dispose = s.dispose
+    await flush()
+    useTimer.getState().start(90, { label: 'Row', next: 'Next: set 2' })
+    await flush()
+
+    alert = { alertMode: 'vibrate', vibrate: true } // Sound switched off in Settings mid-rest
+    changed!()
+    await flush()
+    expect(s.plugin.update).toHaveBeenCalledTimes(1)
+    expect(s.plugin.update).toHaveBeenLastCalledWith(
+      expect.objectContaining({ endsAt: T0 + 90_000, pausedLeftSec: null, totalSec: 90, alertMode: 'vibrate', body: 'Next: set 2' }),
+    )
+
+    useTimer.getState().pause()
+    await flush()
+    skip = 'דילוג' // language switched while paused
+    changed!()
+    await flush()
+    expect(s.plugin.update).toHaveBeenLastCalledWith(expect.objectContaining({ pausedLeftSec: 90, body: 'Paused', strings: { skip: 'דילוג' } }))
+
+    useTimer.getState().skip()
+    await flush()
+    const calls = s.plugin.update.mock.calls.length + s.plugin.stop.mock.calls.length + s.plugin.start.mock.calls.length
+    changed!()
+    await flush()
+    expect(s.plugin.update.mock.calls.length + s.plugin.stop.mock.calls.length + s.plugin.start.mock.calls.length).toBe(calls)
+
+    s.dispose()
+    dispose = null
+    expect(unwatch).toHaveBeenCalledTimes(1)
+  })
+
+  it('holds a settings re-send at startup until getState() is adopted, so a +15 from the shade survives', async () => {
+    // The app died mid-rest and the user tapped +15 in the shade; the settings liveQuery answers
+    // (sound off) before getState() does. Sending the store's stale endsAt then would undo the +15.
+    useTimer.getState().start(60, { label: 'Row' })
+    localStorage.setItem('forma.restTimer.nativeSession', '3')
+    const plugin = fakePlugin({
+      sessionId: 3,
+      version: 9,
+      active: true,
+      running: true,
+      endsAt: T0 + 75_000,
+      totalSec: 75,
+      lastAction: 'plus',
+      lastActionSource: 'native',
+    })
+    let release!: () => void
+    const gate = new Promise<void>((r) => (release = r))
+    plugin.getState.mockImplementationOnce(async () => {
+      const snap = plugin.state
+      await gate
+      return snap
+    })
+    let alert = { alertMode: 'standard' as 'standard' | 'vibrate', vibrate: true }
+    let changed: (() => void) | null = null
+    dispose = initRestTimerBridge(
+      {
+        ...opts,
+        alert: () => alert,
+        watch: (cb) => {
+          changed = cb
+          return () => {}
+        },
+      },
+      { plugin: plugin as never, onResume: () => ({ remove: async () => {} }) },
+    )
+    alert = { alertMode: 'vibrate', vibrate: true }
+    changed!()
+    await flush()
+    expect(plugin.update).not.toHaveBeenCalled()
+
+    release()
+    await flush()
+    expect(useTimer.getState().endsAt).toBe(T0 + 75_000)
+    expect(plugin.update).toHaveBeenCalledTimes(1)
+    expect(plugin.update).toHaveBeenLastCalledWith(expect.objectContaining({ endsAt: T0 + 75_000, totalSec: 75, alertMode: 'vibrate' }))
+    expect(plugin.state.endsAt).toBe(T0 + 75_000)
   })
 
   it('stops a native rest the store no longer has, and clears a stale "rest over" on resume', async () => {

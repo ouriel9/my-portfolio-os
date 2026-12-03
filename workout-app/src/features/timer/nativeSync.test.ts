@@ -155,7 +155,7 @@ describe('planAdopt', () => {
 })
 
 describe('planReconcile', () => {
-  it('re-arms native after a reboot / force-stop', () => {
+  it('re-starts a rest native does not know', () => {
     expect(planReconcile(native({ active: false }), running(), 7)).toBe('start')
     expect(planReconcile(native(), running(), 6)).toBe('start') // native has another rest
   })

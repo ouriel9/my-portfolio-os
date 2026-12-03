@@ -64,15 +64,16 @@ export function applyDocumentLocale(l: Locale = current) {
   document.documentElement.dir = l === 'he' ? 'rtl' : 'ltr'
 }
 
+/** Calls `cb` after every language change (also outside React, e.g. the native notification text). */
+export function subscribeLocale(cb: () => void): () => void {
+  listeners.add(cb)
+  return () => {
+    listeners.delete(cb)
+  }
+}
+
 export function useLocale(): Locale {
-  return useSyncExternalStore(
-    (cb) => {
-      listeners.add(cb)
-      return () => listeners.delete(cb)
-    },
-    () => current,
-    () => current,
-  )
+  return useSyncExternalStore(subscribeLocale, () => current, () => current)
 }
 
 export function useStrings<T>(dict: { en: T; he: T }): T {

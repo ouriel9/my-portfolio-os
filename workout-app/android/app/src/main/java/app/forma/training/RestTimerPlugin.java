@@ -51,6 +51,8 @@ public class RestTimerPlugin extends Plugin {
     @Override
     public void load() {
         instance = new WeakReference<>(this);
+        // After a force-stop the persisted rest is still "active" but its alarm and countdown are gone.
+        RestTimerNotifications.restoreOnce(getContext());
     }
 
     @Override
@@ -58,8 +60,13 @@ public class RestTimerPlugin extends Plugin {
         appVisible = true;
     }
 
+    /**
+     * Not handleOnPause: JS plays the in-app cue while Capacitor's appStateChange says active, and
+     * that turns false only in onStop. A paused but still visible activity (Android 7-9
+     * split-screen, a dialog on top) would otherwise get the in-app cue and the system alert.
+     */
     @Override
-    protected void handleOnPause() {
+    protected void handleOnStop() {
         appVisible = false;
     }
 
@@ -158,6 +165,8 @@ public class RestTimerPlugin extends Plugin {
 
     @PermissionCallback
     private void onNotificationPermission(PluginCall call) {
+        // The first rest starts before this prompt, so its countdown was never posted: post it now.
+        RestTimerNotifications.refresh(getContext());
         if (call != null) call.resolve(permissionStatus());
     }
 
@@ -194,8 +203,9 @@ public class RestTimerPlugin extends Plugin {
 
     @ActivityCallback
     private void onSettingsResult(PluginCall call, ActivityResult result) {
-        // The user may have granted "Alarms & reminders": upgrade a running rest to an exact alarm.
-        RestTimerNotifications.rescheduleIfRunning(getContext());
+        // The user may have granted "Alarms & reminders" (upgrade the rest to an exact alarm) or
+        // turned notifications on (post the countdown that could not be posted before).
+        RestTimerNotifications.refresh(getContext());
         if (call != null) call.resolve(permissionStatus());
     }
 
