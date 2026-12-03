@@ -169,7 +169,7 @@ export function E1rmTool() {
       </DockedPad>
 
       <Sheet open={rpeOpen} onOpenChange={setRpeOpen} title={t.rpeTitle} description={t.rpeHelp}>
-        <ListGroup insetDividers={false} className="-mx-4">
+        <ListGroup insetDividers={false}>
           <ListRow
             size="md"
             label={t.rpeNone}

@@ -3,7 +3,11 @@ import type { Program } from '@/core/types'
 import { TEMPLATES } from '@/data/programs'
 import { relocalizeProgram } from './relocalize'
 
-const build = (id: string, locale: 'he' | 'en') => TEMPLATES.find((t) => t.id === id)!.build(locale)
+/** A program as installed before templates recorded their origin (no `templateId`). */
+const build = (id: string, locale: 'he' | 'en'): Program => {
+  const { templateId: _origin, ...p } = TEMPLATES.find((t) => t.id === id)!.build(locale)
+  return p
+}
 
 describe('relocalizeProgram', () => {
   it('rewrites an untouched A/B program into the new language, keeping ids and slots', () => {
@@ -75,6 +79,14 @@ describe('relocalizeProgram', () => {
     expect(out.name).toBe('התוכנית של דנה')
     expect(out.workouts[0].focus).toBe('חזה בלבד')
     expect(out.workouts[1].focus).toBe(en.workouts[1].focus)
+  })
+
+  it('a template install records its origin, so the language still follows after a rename', () => {
+    const he = TEMPLATES.find((t) => t.id === 'ppl')!.build('he')
+    expect(he.templateId).toBe('ppl')
+    const out = relocalizeProgram({ ...he, name: 'הפיצול שלי' }, 'he', 'en')!
+    expect(out.name).toBe('הפיצול שלי')
+    expect(out.workouts.map((w) => w.name)).toEqual(['Push', 'Pull', 'Legs'])
   })
 
   it('does nothing when the language does not change or the text is already current', () => {

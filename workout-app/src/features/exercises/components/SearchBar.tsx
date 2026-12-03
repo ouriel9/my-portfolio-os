@@ -43,7 +43,7 @@ export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(function S
         <div className="relative min-w-0 flex-1">
           <MagnifyingGlassIcon
             aria-hidden
-            className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-ink-3"
+            className="pointer-events-none absolute start-[12px] top-1/2 size-[20px] -translate-y-1/2 text-ink-3"
           />
           <input
             ref={ref}
@@ -65,7 +65,10 @@ export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(function S
               }
             }}
             className={cn(
-              'h-11 w-full min-w-0 rounded-md border border-transparent bg-tonal ps-10 pe-11 text-body text-ink',
+              // Text is capped at 20 px and the insets are px: at 200 % text the placeholder and
+              // query still fit next to the magnifier and the clear button (ellipsis, never under them).
+              'min-h-11 w-full min-w-0 text-ellipsis rounded-md border border-transparent bg-tonal ps-[40px] pe-[44px] text-ink',
+              'text-[length:min(var(--text-body),20px)]',
               'placeholder:text-ink-3 focus-visible:border-focus focus-visible:outline-none',
               '[&::-webkit-search-cancel-button]:hidden',
             )}
@@ -75,9 +78,9 @@ export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(function S
               type="button"
               aria-label={t.clearSearch}
               onClick={() => onQueryChange('')}
-              className="absolute end-0 top-0 inline-grid size-11 place-items-center rounded-full text-ink-2 active:text-ink"
+              className="absolute inset-y-0 end-0 inline-grid w-[44px] place-items-center rounded-md text-ink-2 active:text-ink"
             >
-              <XIcon className="size-5" />
+              <XIcon className="size-[20px]" />
             </button>
           )}
         </div>

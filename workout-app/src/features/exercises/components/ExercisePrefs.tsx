@@ -16,11 +16,11 @@ import { cn } from '@/ui/cn'
 import { IconButton } from '@/ui/IconButton'
 import { NotePencilIcon, PlusIcon, XIcon } from '@/ui/icons'
 import { Sheet } from '@/ui/Sheet'
+import { fieldClass, TextArea } from '@/ui/TextField'
 import { toastError } from '@/ui/Toaster'
 import { success } from '@/native/haptics'
 import { exStrings } from '../strings'
 import { Chip } from './Chip'
-import { fieldClass, TextAreaField } from './TextField'
 
 const hasPrefs = (p: ExercisePrefs | null | undefined) => !!(p && (p.note?.trim() || p.setup?.some((s) => s.value.trim())))
 
@@ -196,7 +196,7 @@ export function ExercisePrefsSheet({
                     placeholder={t.settingName}
                     value={r.label}
                     onChange={(e) => setRows((rs) => rs.map((x) => (x.key === r.key ? { ...x, label: e.target.value } : x)))}
-                    className={cn(fieldClass, 'h-11 flex-1')}
+                    className={cn(fieldClass, 'min-h-11 flex-1 px-3')}
                   />
                   <input
                     ref={(el) => {
@@ -208,7 +208,7 @@ export function ExercisePrefsSheet({
                     value={r.value}
                     enterKeyHint="done"
                     onChange={(e) => setRows((rs) => rs.map((x) => (x.key === r.key ? { ...x, value: e.target.value } : x)))}
-                    className={cn(fieldClass, 'h-11 w-28 shrink-0')}
+                    className={cn(fieldClass, 'min-h-11 shrink-0 basis-28 px-3')}
                   />
                   <IconButton
                     label={t.removeSetting(r.label || t.settingName)}
@@ -238,7 +238,7 @@ export function ExercisePrefsSheet({
           </div>
         </section>
 
-        <TextAreaField label={t.note} value={note} onValueChange={setNote} placeholder={t.notePlaceholder} rows={3} />
+        <TextArea label={t.note} value={note} onValueChange={setNote} placeholder={t.notePlaceholder} rows={3} />
       </div>
     </Sheet>
   )

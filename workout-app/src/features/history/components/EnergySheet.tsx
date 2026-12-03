@@ -34,33 +34,31 @@ export function EnergySheet({
         <Kcal value={energy.kcal} />
       </p>
       <p className="mt-2 text-body text-ink-2">{s.energyActive}</p>
-      <div className="-mx-4 mt-4">
-        <ListGroup insetDividers={false}>
-          <ListRow
-            size="md"
-            label={s.energyRange}
-            detail={
-              <bdi dir={rtl ? 'rtl' : 'ltr'} className="text-ink">
-                <Num value={`${formatNum(Math.round(energy.low))}–${formatNum(Math.round(energy.high))}`} unit={p.kcal} />
-              </bdi>
-            }
-          />
-          <ListRow size="md" label={s.energyTotal} detail={<Kcal value={energy.totalKcal} className="text-ink" />} />
-          <ListRow
-            size="md"
-            label={s.energyBodyweight}
-            detail={
-              energy.assumedBodyweight ? (
-                <span className="text-ink">
-                  <Weight kg={DEFAULT_BODYWEIGHT_KG} /> · {s.energyDefault}
-                </span>
-              ) : (
-                <Weight kg={bodyweightKg} className="text-ink" />
-              )
-            }
-          />
-        </ListGroup>
-      </div>
+      <ListGroup insetDividers={false} className="mt-4">
+        <ListRow
+          size="md"
+          label={s.energyRange}
+          detail={
+            <bdi dir={rtl ? 'rtl' : 'ltr'} className="text-ink">
+              <Num value={`${formatNum(Math.round(energy.low))}–${formatNum(Math.round(energy.high))}`} unit={p.kcal} />
+            </bdi>
+          }
+        />
+        <ListRow size="md" label={s.energyTotal} detail={<Kcal value={energy.totalKcal} className="text-ink" />} />
+        <ListRow
+          size="md"
+          label={s.energyBodyweight}
+          detail={
+            energy.assumedBodyweight ? (
+              <span className="text-ink">
+                <Weight kg={DEFAULT_BODYWEIGHT_KG} /> · {s.energyDefault}
+              </span>
+            ) : (
+              <Weight kg={bodyweightKg} className="text-ink" />
+            )
+          }
+        />
+      </ListGroup>
       <p className="mt-4 text-caption text-ink-3">{s.energyMethod}</p>
       {energy.assumedBodyweight && <p className="mt-2 text-caption text-ink-2">{s.energyAssumed}</p>}
     </Sheet>

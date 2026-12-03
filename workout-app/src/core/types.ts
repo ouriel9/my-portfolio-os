@@ -171,6 +171,12 @@ export interface Program {
   createdAt: number
   updatedAt: number
   archived?: boolean
+  /**
+   * The template this program was installed from (`ProgramTemplate.id`), if any. Lets a language
+   * switch translate the template's untouched text (settings/relocalize) even after the user
+   * edited some of it. Not set on blank programs; older installs may lack it.
+   */
+  templateId?: string
 }
 
 /* ───────────────────────── Sessions & sets ───────────────────────── */

@@ -5,8 +5,9 @@
  * changes, those strings follow it, but ONLY for a program that provably came from
  * that template, and only strings still byte-identical to the template's text.
  *
- * Provenance: a program that records its template (`templateId`, when the install
- * stores it) is matched against that template alone. Otherwise the whole program
+ * Provenance: a program that records its template (`Program.templateId`, set by every
+ * template install) is matched against that template alone. Otherwise (blank programs,
+ * installs from before templateId was recorded) the whole program
  * must still read exactly as the template (its name and every workout's name and
  * focus line), so a user's own "My split" with workouts "Upper" / "Lower" or
  * "Push" / "Pull" / "Legs" is never renamed, and neither is anything once edited.
@@ -38,9 +39,9 @@ function textOf(templateId: string, locale: Locale): TemplateText | null {
   return t
 }
 
-/** Template origin, when the program records it (installs may store `templateId`). */
+/** Template origin, when the program records it (an imported file may hold anything). */
 function storedOrigin(p: Program): string | null {
-  const id = (p as Program & { templateId?: unknown }).templateId
+  const id: unknown = p.templateId
   return typeof id === 'string' && id ? id : null
 }
 

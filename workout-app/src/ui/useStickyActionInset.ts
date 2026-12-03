@@ -4,7 +4,10 @@
  *
  *  - `useStickyActionInset(ref)`: a screen's pinned bottom action bar (Train's "Start workout",
  *    the summary's "Done", onboarding's "Continue") → `--sticky-action-h`; bottom toasts (Undo)
- *    sit above it instead of on it.
+ *    sit above it instead of on it. A `position: fixed` bar publishes its height. A
+ *    `position: sticky` one publishes how far its top edge is above the bottom chrome, so it
+ *    is cleared while it is still in the page flow (short page, not stuck yet) but within a
+ *    toast's reach of the bottom too; scrolled further up, out of the toast's way, it publishes 0.
  *  - `useTopBarInset(ref)`: the sticky top bar (PageHeader does this) → `--top-bar-h`; top toasts
  *    sit below it, so they never cover back, "Finish" or other header actions.
  *
@@ -47,8 +50,55 @@ export function usePublishedHeight(ref: RefObject<HTMLElement | null>, name: `--
   }, [ref, name, active])
 }
 
+/** Height a bottom toast may take (two lines at the current text size), for the reach test below. */
+const TOAST_ROOM_REM = 5
+const px = (root: HTMLElement, name: string) => parseFloat(root.style.getPropertyValue(name)) || 0
+
 export function useStickyActionInset(ref: RefObject<HTMLElement | null>, active = true) {
-  usePublishedHeight(ref, '--sticky-action-h', active)
+  const name = '--sticky-action-h'
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!active || !el) return
+    const key = Symbol(name)
+    const heights = registries.get(name) ?? new Map<symbol, number>()
+    registries.set(name, heights)
+    let frame = 0
+    const apply = () => {
+      frame = 0
+      if (getComputedStyle(el).position === 'fixed') {
+        heights.set(key, el.offsetHeight)
+        return publish(name)
+      }
+      const root = document.documentElement
+      // Where bottom toasts start (the Toaster stacks the same insets under --sticky-action-h).
+      const edge = innerHeight - px(root, '--shell-bottom') - px(root, '--rest-dock-h') - px(root, '--pad-dock-h')
+      const r = el.getBoundingClientRect()
+      const above = edge - r.top
+      const rem = parseFloat(getComputedStyle(root).fontSize) || 16
+      // A toast below the action (inset 0) clears it once its top is this far above the edge.
+      const reach = r.height + 16 + TOAST_ROOM_REM * rem
+      heights.set(key, above > 0 && above < reach ? Math.ceil(above) : 0)
+      publish(name)
+    }
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(apply)
+    }
+    apply()
+    schedule() // again once the shell has measured its own insets (parents' effects run after ours)
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule)
+    ro?.observe(el)
+    ro?.observe(document.body)
+    addEventListener('scroll', schedule, { passive: true })
+    addEventListener('resize', schedule)
+    return () => {
+      cancelAnimationFrame(frame)
+      ro?.disconnect()
+      removeEventListener('scroll', schedule)
+      removeEventListener('resize', schedule)
+      heights.delete(key)
+      publish(name)
+    }
+  }, [ref, active])
 }
 
 export function useTopBarInset(ref: RefObject<HTMLElement | null>, active = true) {

@@ -5,11 +5,10 @@
 import { useState } from 'react'
 import type { Program, ProgramWorkout } from '@/core/types'
 import { useStrings } from '@/i18n'
-import { Button, Sheet } from '@/ui'
+import { Button, Sheet, TextField } from '@/ui'
 import { updateProgram } from '../data'
 import { renameWorkout } from '../model'
 import { programStrings } from '../strings'
-import { TextField } from './TextField'
 
 export function ProgramNameSheet({
   program,

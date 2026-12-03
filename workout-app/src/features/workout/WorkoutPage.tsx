@@ -653,6 +653,7 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
     <WorkoutContext.Provider value={ctx}>
       <PageHeader
         title={title}
+        compactTitleShort={session.title}
         leading={<DayTag index={dayIndex} label={session.title} size="lg" />}
         subtitle={
           largeText ? (

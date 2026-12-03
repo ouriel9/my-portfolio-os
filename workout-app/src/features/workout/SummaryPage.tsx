@@ -7,7 +7,7 @@
  * second Train entry is left behind). (Program target weights are a starting point
  * only — history leads afterwards — so the summary no longer offers to overwrite them.)
  */
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useParams } from 'wouter'
 import { navigate } from 'wouter/use-hash-location'
@@ -37,6 +37,7 @@ import { Sheet } from '@/ui/Sheet'
 import { Skeleton, SkeletonGroup, SkeletonRow } from '@/ui/Skeleton'
 import { Weight } from '@/ui/Weight'
 import { useUnitLabel, useUnits } from '@/ui/units'
+import { useStickyActionInset } from '@/ui/useStickyActionInset'
 import { EnergySheet, EnergyValue, useSessionEnergy } from './components/Energy'
 import { LoadText, MinutesText, VolumeText } from './components/LoadText'
 import { guardTapThrough, useWorkoutIndex } from './hooks'
@@ -79,6 +80,8 @@ function Summary({ session, sets }: { session: Session; sets: WorkoutSet[] }) {
   const latestBw = useLatestBodyweight() ?? null
   const [bwOpen, setBwOpen] = useState(false)
   const [energyOpen, setEnergyOpen] = useState(false)
+  const bar = useRef<HTMLDivElement>(null)
+  useStickyActionInset(bar)
 
   const done = useMemo(() => sets.filter((s) => s.done), [sets])
   const energy = useSessionEnergy(session, done)
@@ -247,7 +250,7 @@ function Summary({ session, sets }: { session: Session; sets: WorkoutSet[] }) {
       </Section>
 
       <div aria-hidden className="h-24" />
-      <div className="fixed inset-x-0 bottom-0 z-sticky border-t border-line bg-bg px-4 pb-[calc(0.75rem+var(--safe-bottom))] pt-3">
+      <div ref={bar} className="fixed inset-x-0 bottom-0 z-sticky border-t border-line bg-bg px-4 pb-[calc(0.75rem+var(--safe-bottom))] pt-3">
         <div className="mx-auto max-w-xl">
           <Button
             size="lg"

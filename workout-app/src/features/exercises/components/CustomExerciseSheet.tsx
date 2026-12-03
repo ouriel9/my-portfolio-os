@@ -24,6 +24,7 @@ import { SegmentedControl } from '@/ui/SegmentedControl'
 import { Sheet } from '@/ui/Sheet'
 import { Stepper } from '@/ui/Stepper'
 import { Switch } from '@/ui/Switch'
+import { TextField } from '@/ui/TextField'
 import { toastError, toastUndo } from '@/ui/Toaster'
 import { useUnitLabel, useUnits } from '@/ui/units'
 import { success } from '@/native/haptics'
@@ -33,11 +34,21 @@ import { EQUIPMENT_ORDER } from '../model'
 import { exStrings } from '../strings'
 import { Chip, CHIP_UNIT, ChipGroup } from './Chip'
 import { ExercisePickerSheet } from './ExercisePickerSheet'
-import { TextField } from './TextField'
 import { ForwardIcon } from '@/ui/icons'
 
 /** Longest exercise name: two lines of a list row; the field shows a counter near it. */
 const NAME_MAX = 80
+/** The "72/80" counter appears under a name field this close to the limit (and not before). */
+const COUNTER_FROM = 15
+
+function nameCounter(value: string) {
+  if (value.length < NAME_MAX - COUNTER_FROM) return undefined
+  return (
+    <span className={value.length >= NAME_MAX ? 'block text-end text-ink' : 'block text-end text-ink-2'}>
+      <Num value={`${value.length}/${NAME_MAX}`} />
+    </span>
+  )
+}
 
 /**
  * Equipment that can be logged per hand: two dumbbells, or two cables on two stacks
@@ -268,6 +279,7 @@ export function CustomExerciseSheet({
       }}
       placeholder={t.namePlaceholderHe}
       maxLength={NAME_MAX}
+      hint={nameCounter(d.nameHe)}
       dir="rtl"
       lang="he"
       enterKeyHint="next"
@@ -284,6 +296,7 @@ export function CustomExerciseSheet({
       }}
       placeholder={t.namePlaceholderEn}
       maxLength={NAME_MAX}
+      hint={nameCounter(d.nameEn)}
       dir="ltr"
       lang="en"
       enterKeyHint="next"

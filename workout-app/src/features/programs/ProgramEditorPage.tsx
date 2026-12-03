@@ -179,7 +179,7 @@ function Editor({ program }: { program: Program }) {
       <ProgramNameSheet program={program} open={renameOpen} onOpenChange={setRenameOpen} />
 
       <Sheet open={menuOpen} onOpenChange={setMenuOpen} title={program.name}>
-        <ListGroup insetDividers={false} className="-mx-4">
+        <ListGroup insetDividers={false}>
           {!active && (
             <ListRow
               icon={<CheckCircleIcon />}
@@ -230,7 +230,7 @@ function Editor({ program }: { program: Program }) {
       {workoutMenu && (
         <>
           <Sheet open={workoutMenuOpen} onOpenChange={setWorkoutMenuOpen} title={heading(workoutMenu.workout)}>
-            <ListGroup insetDividers={false} className="-mx-4">
+            <ListGroup insetDividers={false}>
               <ListRow
                 icon={<PencilSimpleIcon />}
                 label={t.editWorkout}

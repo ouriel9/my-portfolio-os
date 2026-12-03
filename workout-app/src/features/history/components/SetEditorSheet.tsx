@@ -170,7 +170,7 @@ export function SetEditorSheet({ target, exerciseName, logType, traits, incremen
         label={s.kind}
         value={kind}
         onValueChange={setKind}
-        options={(['normal', 'warmup', 'drop', 'failure'] as const).map((k) => ({ value: k, label: s.kinds[k] }))}
+        options={(['normal', 'warmup', 'drop', 'failure'] as const).map((k) => ({ value: k, label: c.setKindsCompact[k] }))}
       />
       {bw && !timed && (
         <SegmentedControl

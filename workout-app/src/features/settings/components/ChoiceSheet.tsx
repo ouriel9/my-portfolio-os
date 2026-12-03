@@ -28,7 +28,7 @@ export function ChoiceSheet<V extends string>({
 }) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title={title} description={description}>
-      <ListGroup insetDividers={false} className="-mx-4">
+      <ListGroup insetDividers={false}>
         {options.map((o) => (
           <ListRow
             key={o.value}

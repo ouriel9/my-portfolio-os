@@ -73,6 +73,9 @@ export const settingsStrings = defineStrings({
     importBody: (sessions: number, sets: number, programs: number) =>
       `Backup from {date}: ${sessions === 1 ? '{sessions} workout' : '{sessions} workouts'}, ${sets === 1 ? '{sets} set' : '{sets} sets'}, ${programs === 1 ? '{programs} program' : '{programs} programs'}. Everything on this device now will be replaced.`,
     importConfirm: 'Replace all data',
+    /** Sets of a workout that is not in the file (a trimmed or partial backup) are not imported. */
+    importDropped: (n: number) =>
+      n === 1 ? 'One set that belongs to no workout in the file will be left out.' : '{n} sets that belong to no workout in the file will be left out.',
     /** The device's display settings survive a restore (only data is replaced). */
     importKeeps: 'This device keeps its language ({language}), units ({units}) and appearance.',
     /** Fresh install: nothing to keep yet. */
@@ -161,6 +164,7 @@ export const settingsStrings = defineStrings({
     importBody: (sessions: number, sets: number, programs: number) =>
       `גיבוי מ־{date}: ${sessions === 1 ? 'אימון אחד' : '{sessions} אימונים'}, ${sets === 1 ? 'סט אחד' : '{sets} סטים'}, ${programs === 1 ? 'תוכנית אחת' : '{programs} תוכניות'}. כל מה שיש עכשיו במכשיר יוחלף.`,
     importConfirm: 'החלפת כל הנתונים',
+    importDropped: (n: number) => (n === 1 ? 'סט אחד שלא שייך לאף אימון בקובץ לא ייובא.' : '{n} סטים שלא שייכים לאף אימון בקובץ לא ייובאו.'),
     importKeeps: 'השפה ({language}), יחידות המשקל ({units}) והמראה של המכשיר הזה לא ישתנו.',
     importTakesDisplay: 'השפה, יחידות המשקל והמראה יילקחו מהגיבוי.',
     importDone: 'הגיבוי שוחזר',

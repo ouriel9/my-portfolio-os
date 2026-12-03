@@ -10,12 +10,11 @@ import { useSettings } from '@/app/settings'
 import { TEMPLATES } from '@/data/programs'
 import { useL, useStrings } from '@/i18n'
 import { success } from '@/native/haptics'
-import { Button, DayTag, ListGroup, ListRow, Num, Sheet, Stepper } from '@/ui'
+import { Button, DayTag, ListGroup, ListRow, Num, Sheet, Stepper, TextField } from '@/ui'
 import { BackIcon, PlusIcon } from '@/ui/icons'
 import { createBlankProgram, setActiveProgram } from '../data'
 import { letterFor } from '../model'
 import { programStrings } from '../strings'
-import { TextField } from './TextField'
 
 export interface NewProgramSheetProps {
   open: boolean
@@ -81,8 +80,8 @@ export function NewProgramSheet({ open, onOpenChange, activate, onCreated }: New
       }
     >
       {view === 'pick' ? (
-        <div className="flex flex-col gap-6">
-          <ListGroup title={t.fromTemplate} insetDividers={false} className="-mx-4">
+        <>
+          <ListGroup title={t.fromTemplate} insetDividers={false}>
             {TEMPLATES.map((tpl) => (
               <ListRow
                 key={tpl.id}
@@ -94,7 +93,7 @@ export function NewProgramSheet({ open, onOpenChange, activate, onCreated }: New
               />
             ))}
           </ListGroup>
-          <ListGroup insetDividers={false} className="-mx-4">
+          <ListGroup insetDividers={false} className="mt-6">
             <ListRow
               icon={<PlusIcon />}
               label={t.blank}
@@ -103,7 +102,7 @@ export function NewProgramSheet({ open, onOpenChange, activate, onCreated }: New
               onClick={() => setView('blank')}
             />
           </ListGroup>
-        </div>
+        </>
       ) : (
         <div className="flex flex-col gap-6 pt-1">
           <TextField

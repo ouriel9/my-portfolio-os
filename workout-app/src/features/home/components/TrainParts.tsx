@@ -11,6 +11,7 @@ import { common } from '@/i18n/common'
 import { select } from '@/native/haptics'
 import { DayTag, dayTone, Duration, Num, Sheet, Weight } from '@/ui'
 import { cn } from '@/ui/cn'
+import { useStickyActionInset } from '@/ui/useStickyActionInset'
 import { CheckIcon } from '@/ui/icons'
 import { BidiText } from '@/features/exercises/components/BidiText'
 import { Interp } from '@/features/programs/components/Interp'
@@ -74,6 +75,8 @@ export function IconLink({ href, label, icon }: { href: string; label: string; i
  */
 export function StickyAction({ children }: { children: ReactNode }) {
   const sentinel = useRef<HTMLDivElement>(null)
+  const bar = useRef<HTMLDivElement>(null)
+  useStickyActionInset(bar)
   const [stuck, setStuck] = useState(false)
   useEffect(() => {
     const el = sentinel.current
@@ -89,6 +92,7 @@ export function StickyAction({ children }: { children: ReactNode }) {
   return (
     <>
       <div
+        ref={bar}
         data-stuck={stuck || undefined}
         className={cn(
           'sticky bottom-[var(--shell-bottom)] z-sticky mt-6 border-t border-transparent bg-bg px-4 py-2',

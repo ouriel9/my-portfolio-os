@@ -92,7 +92,7 @@ export function TimerSettingsSection() {
       <RestPickerSheet open={restOpen} onOpenChange={setRestOpen} value={s.defaultRestSec} />
 
       <Sheet open={modeOpen} onOpenChange={setModeOpen} title={t.alertMode}>
-        <ListGroup footer={t.alertModeFooter} className="-mx-4">
+        <ListGroup footer={t.alertModeFooter}>
           {ALERT_MODES.map((m) => (
             <ListRow
               key={m}

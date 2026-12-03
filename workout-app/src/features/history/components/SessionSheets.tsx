@@ -5,13 +5,15 @@
 import { useRef, useState } from 'react'
 import { dayKey } from '@/core/dates'
 import { Button } from '@/ui/Button'
+import { cn } from '@/ui/cn'
 import { Sheet } from '@/ui/Sheet'
+import { fieldClass } from '@/ui/TextField'
 import { useStrings } from '@/i18n'
 import { historyStrings } from '../strings'
 
 const pad = (n: number) => String(n).padStart(2, '0')
-const fieldClass =
-  'h-14 w-full min-w-0 rounded-md border border-control bg-surface px-3 text-body text-ink outline-none focus-visible:border-focus [color-scheme:inherit]'
+/** Date and time pickers: the shared field look at the form height (44). */
+const pickerClass = cn(fieldClass, 'min-h-11 px-3')
 
 export function DateTimeSheet({
   open,
@@ -66,11 +68,11 @@ export function DateTimeSheet({
       <div className="grid grid-cols-[3fr_2fr] gap-3">
         <label className="flex min-w-0 flex-col gap-1">
           <span className="text-caption text-ink-2">{s.date}</span>
-          <input type="date" dir="ltr" required value={date} max={dayKey()} onChange={(e) => setDate(e.target.value)} className={fieldClass} />
+          <input type="date" dir="ltr" required value={date} max={dayKey()} onChange={(e) => setDate(e.target.value)} className={pickerClass} />
         </label>
         <label className="flex min-w-0 flex-col gap-1">
           <span className="text-caption text-ink-2">{s.time}</span>
-          <input type="time" dir="ltr" required value={time} onChange={(e) => setTime(e.target.value)} className={fieldClass} />
+          <input type="time" dir="ltr" required value={time} onChange={(e) => setTime(e.target.value)} className={pickerClass} />
         </label>
       </div>
     </Sheet>
@@ -123,7 +125,7 @@ export function NotesSheet({
         rows={5}
         placeholder={s.notesPlaceholder}
         onChange={(e) => setText(e.target.value)}
-        className="w-full resize-none rounded-md border border-control bg-surface p-3 text-body text-ink outline-none focus-visible:border-focus"
+        className={cn(fieldClass, 'resize-none p-3')}
       />
     </Sheet>
   )

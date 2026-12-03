@@ -1,4 +1,5 @@
 import { defineStrings } from '@/i18n'
+import { common } from '@/i18n/common'
 
 /** Strings of the exercises module (library, exercise page, technique, picker, custom exercises). */
 export const exStrings = defineStrings({
@@ -32,7 +33,7 @@ export const exStrings = defineStrings({
     editExercise: 'Edit exercise',
 
     tabsLabel: 'Exercise sections',
-    tabs: { technique: 'Form', progress: 'Charts', history: 'History', records: 'Records' },
+    tabs: { technique: common.en.technique, progress: 'Charts', history: 'History', records: 'Records' },
 
     // technique
     viewerLabel: (name: string) => `3D demo of ${name}. Drag to rotate.`,
@@ -138,7 +139,7 @@ export const exStrings = defineStrings({
   he: {
     title: 'תרגילים',
     searchLabel: 'חיפוש תרגילים',
-    searchPlaceholder: 'חיפוש תרגיל, גם באנגלית',
+    searchPlaceholder: 'חיפוש תרגיל',
     clearSearch: 'ניקוי החיפוש',
     filters: 'סינון',
     filtersActive: (n: number) => (n === 1 ? 'מסנן אחד פעיל' : `${n} מסננים פעילים`),
@@ -165,7 +166,7 @@ export const exStrings = defineStrings({
     editExercise: 'עריכת התרגיל',
 
     tabsLabel: 'חלקי התרגיל',
-    tabs: { technique: 'טכניקה', progress: 'גרפים', history: 'היסטוריה', records: 'שיאים' },
+    tabs: { technique: common.he.technique, progress: 'גרפים', history: 'היסטוריה', records: 'שיאים' },
 
     viewerLabel: (name: string) => `הדגמה בתלת־ממד: ${name}. גרירה מסובבת את התצוגה.`,
     play: 'הפעלה',

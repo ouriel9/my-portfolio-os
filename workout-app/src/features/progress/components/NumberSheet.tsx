@@ -1,9 +1,13 @@
 /**
  * A bottom sheet with one NumberPad field: bodyweight, session duration, etc.
  * The pad's action key saves; an empty field saves the ghost value ("same as shown").
+ * The key reads just "Save" (README copy rule for the NumberPad action key): the sheet title
+ * names the object.
  */
 import { useState, type ReactNode } from 'react'
 import { parseDecimal } from '@/core/units'
+import { useStrings } from '@/i18n'
+import { common } from '@/i18n/common'
 import { warning } from '@/native/haptics'
 import { NumberPad, NumberPadDisplay } from '@/ui/NumberPad'
 import { Sheet } from '@/ui/Sheet'
@@ -27,7 +31,6 @@ export interface NumberSheetProps {
   /** Returns an error message for an invalid value. */
   validate?: (n: number) => string | null
   onSave: (n: number) => void
-  saveLabel: string
   /** Extra content under the pad (e.g. a "clear" ghost button). */
   children?: ReactNode
 }
@@ -47,9 +50,9 @@ export function NumberSheet({
   maxIntegerDigits = 4,
   validate,
   onSave,
-  saveLabel,
   children,
 }: NumberSheetProps) {
+  const c = useStrings(common)
   const [value, setValue] = useState(initial)
   const [error, setError] = useState<string | null>(null)
   const [wasOpen, setWasOpen] = useState(open)
@@ -98,7 +101,7 @@ export function NumberSheet({
         maxDecimals={maxDecimals}
         maxIntegerDigits={maxIntegerDigits}
         onDone={save}
-        doneLabel={saveLabel}
+        doneLabel={c.save}
         editKey={session}
         captureKeyboard={open}
       />

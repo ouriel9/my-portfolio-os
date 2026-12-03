@@ -42,7 +42,7 @@ Numeral utilities: `num` (tabular), `num-condensed` (wdth 75), `num-compressed` 
 **Motion** `duration-fast|moderate|slow` (+ `-exit`), `ease-spring`, `ease-spring-bounce`, `ease-exit`, `press` (scale .96). JS: `spring.fast|moderate|slow`, `exit.*`, `iconSwap` from `@/ui/motion`.
 **Layers** `z-sticky` 10 · `z-timer` 20 · `z-sheet` 30 · `z-toast` 40 · `z-modal` 50.
 **Safe area** `pt-safe` `pb-safe` `mb-safe`, vars `--safe-top` `--safe-bottom`; `pb-shell` clears the tab bar (`--shell-bottom`, measured).
-**Bottom insets** (published on `<html>`, read by bottom toasts): `--shell-bottom` (tab bar + workout bar), `--rest-dock-h`, `--pad-dock-h`, `--sticky-action-h` (a screen's pinned bottom action: call `useStickyActionInset(ref)` on it).
+**Bottom insets** (published on `<html>`, read by bottom toasts): `--shell-bottom` (tab bar + workout bar), `--rest-dock-h`, `--pad-dock-h`, `--sticky-action-h` (a screen's pinned bottom action: call `useStickyActionInset(ref)` on it; a sticky one is also cleared while it still sits in the page flow near the bottom).
 **Misc** `hit-44` (extends a small control's hit area to 44 px), `sr-only-live`.
 
 ## 2. Components

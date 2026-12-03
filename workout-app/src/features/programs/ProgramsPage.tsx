@@ -115,7 +115,7 @@ export default function ProgramsPage() {
 
       {menuFor && (
         <Sheet open={menuOpen} onOpenChange={setMenuOpen} title={menuFor.name}>
-          <ListGroup insetDividers={false} className="-mx-4">
+          <ListGroup insetDividers={false}>
             {menuFor.id !== activeProgramId && (
               <ListRow
                 icon={<CheckCircleIcon />}

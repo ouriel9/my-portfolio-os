@@ -428,7 +428,6 @@ export default function SessionDetailPage() {
         maxIntegerDigits={3}
         validate={(v) => (Number.isFinite(v) && v >= 1 && v <= 600 ? null : s.invalidDuration)}
         onSave={(v) => void setSessionDuration(session.id, v)}
-        saveLabel={s.saveDuration}
       />
 
       <NumberSheet
@@ -448,7 +447,6 @@ export default function SessionDetailPage() {
           return Number.isFinite(kg) && kg >= 20 && kg <= 400 ? null : s.invalidBw
         }}
         onSave={(v) => void updateSession(session.id, { bodyweightKg: Math.round(fromDisplay(v, units) * 100) / 100 })}
-        saveLabel={s.saveBodyweight}
       >
         {session.bodyweightKg != null && (
           <Button

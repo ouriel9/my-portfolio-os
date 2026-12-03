@@ -159,7 +159,7 @@ export function BarPickerSheet({
       }
     >
       {custom == null ? (
-        <ListGroup insetDividers={false} className="-mx-4">
+        <ListGroup insetDividers={false}>
           {choices.map((b) => (
             <ListRow key={b} label={<Num value={b} unit={unit} />} selected={setup.bar === b} onClick={() => pick(b)} />
           ))}

@@ -43,7 +43,7 @@ export function DataSection() {
   const [, navigate] = useLocation()
   const fileRef = useRef<HTMLInputElement>(null)
   const [exportKind, setExportKind] = useState<ExportKind | null>(null)
-  const [pending, setPending] = useState<{ backup: Backup; summary: BackupSummary } | null>(null)
+  const [pending, setPending] = useState<{ backup: Backup; summary: BackupSummary; droppedSets: number } | null>(null)
   const [error, setError] = useState<ImportErrorCode | 'write' | null>(null)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const storage = useStorageStatus()
@@ -52,8 +52,8 @@ export function DataSection() {
     if (!file) return
     setError(null)
     try {
-      const backup = parseBackupText(await readFileText(file))
-      setPending({ backup, summary: summarizeBackup(backup) })
+      const { backup, droppedSets } = parseBackupText(await readFileText(file))
+      setPending({ backup, summary: summarizeBackup(backup), droppedSets })
     } catch (e) {
       warning()
       setError(e instanceof ImportError ? e.code : 'damaged')
@@ -206,6 +206,9 @@ export function DataSection() {
                 sets: <Num value={pending.summary.sets} />,
                 programs: <Num value={pending.summary.programs} />,
               })}
+              {pending.droppedSets > 0 && (
+                <span className="mt-2 block">{fill(t.importDropped(pending.droppedSets), { n: <Num value={pending.droppedSets} /> })}</span>
+              )}
               <span className="mt-2 block">
                 {current.onboarded
                   ? fill(t.importKeeps, {

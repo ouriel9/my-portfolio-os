@@ -28,11 +28,11 @@ import {
   useUnits,
 } from '@/ui'
 import { TrashIcon } from '@/ui/icons'
+import { TextArea } from '@/ui/TextField'
 import { isolateNumberRuns } from '../bidi'
 import { updateProgram } from '../data'
 import { clampSlot, linkedWithNext, setSupersetWithNext, updateSlot, updateWorkout } from '../model'
 import { programStrings } from '../strings'
-import { TextArea } from './TextField'
 
 export interface SlotSheetProps {
   programId: string

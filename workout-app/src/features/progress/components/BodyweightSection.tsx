@@ -68,7 +68,6 @@ export function BodyweightSection({ entries }: { entries: BodyweightEntry[] }) {
       maxIntegerDigits={3}
       validate={validate}
       onSave={(n) => void logBodyweight(Math.round(fromDisplay(n, units) * 100) / 100)}
-      saveLabel={s.saveBw}
     />
   )
 
@@ -85,7 +84,6 @@ export function BodyweightSection({ entries }: { entries: BodyweightEntry[] }) {
       maxIntegerDigits={3}
       validate={validate}
       onSave={(n) => void logBodyweight(Math.round(fromDisplay(n, units) * 100) / 100, edit.entry.day)}
-      saveLabel={s.saveBw}
     >
       <Button
         variant="destructive"

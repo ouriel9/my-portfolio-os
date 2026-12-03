@@ -143,6 +143,7 @@ function NextHero({ snap, program }: { snap: TrainSnapshot; program: Program }) 
     <>
       <PageHeader
         title={heading}
+        compactTitleShort={plateLabel(workout.name, index)}
         leading={<DayPlate index={index} label={plateLabel(workout.name, index)} />}
         subtitle={workout.focus ? <MetaLine>{metaParts(workout.focus)}</MetaLine> : undefined}
         actions={<HeaderActions />}
@@ -279,6 +280,7 @@ function ActiveHero({ snap, session }: { snap: TrainSnapshot; session: Session }
     <>
       <PageHeader
         title={heading}
+        compactTitleShort={typeof label === 'string' ? label : undefined}
         leading={<DayPlate index={index} label={label} />}
         // The focus was copied in the language of the moment the workout started: show a
         // template line in the current language (history/lib/focus), as History does.

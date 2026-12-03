@@ -50,8 +50,18 @@ describe('formatBytes', () => {
 describe('parseBackupText', () => {
   it('accepts a valid backup (with or without BOM)', () => {
     const text = JSON.stringify(backup())
-    expect(parseBackupText(text).data.sets).toHaveLength(2)
-    expect(parseBackupText('﻿' + text).format).toBe(BACKUP_FORMAT)
+    expect(parseBackupText(text).backup.data.sets).toHaveLength(2)
+    expect(parseBackupText(text).droppedSets).toBe(0)
+    expect(parseBackupText('﻿' + text).backup.format).toBe(BACKUP_FORMAT)
+  })
+
+  it('leaves out sets of a workout that is not in the file, and counts them', () => {
+    const b = backup()
+    const orphan = { ...b.data.sets[0], id: 'x3', sessionId: 'gone' }
+    const parsed = parseBackupText(JSON.stringify(backup({ sets: [...b.data.sets, orphan] })))
+    expect(parsed.droppedSets).toBe(1)
+    expect(parsed.backup.data.sets.map((s) => s.id)).toEqual(['x1', 'x2'])
+    expect(summarizeBackup(parsed.backup).sets).toBe(1)
   })
 
   const code = (text: string) => {
@@ -150,7 +160,7 @@ describe('export → wipe → import round trip', () => {
     await wipeAllData(d)
     expect(await d.sets.count()).toBe(0)
     expect(await d.programs.count()).toBe(0)
-    await importBackup(parseBackupText(JSON.stringify(exported)), d)
+    await importBackup(parseBackupText(JSON.stringify(exported)).backup, d)
     expect(await d.sets.count()).toBe(2)
     expect(await d.sessions.count()).toBe(2)
     expect((await d.programs.get('p1'))?.name).toBe('A/B')

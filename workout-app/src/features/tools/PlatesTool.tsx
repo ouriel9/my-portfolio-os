@@ -52,7 +52,7 @@ export function PlatesTool() {
         <PlatePad state={state} />
       </DockedPad>
       <Sheet open={editPlates} onOpenChange={setEditPlates} title={ps.title}>
-        <BarAndPlatesGroup className="-mx-4" />
+        <BarAndPlatesGroup />
       </Sheet>
     </>
   )

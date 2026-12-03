@@ -4,6 +4,7 @@
  */
 import { db } from '@/core/db'
 import { getSettings, updateSettings } from '@/core/repo'
+import type { Program } from '@/core/types'
 import { DEFAULT_TEMPLATE_ID, TEMPLATES } from '@/data/programs'
 import { getLocale } from '@/i18n'
 
@@ -29,11 +30,14 @@ async function doSeed() {
   })
 }
 
-/** Install any template as a new program (used by onboarding / program picker). */
+/**
+ * Install any template as a new program (used by onboarding / program picker). The program
+ * records its template (`templateId`), so a later language switch can translate its text.
+ */
 export async function installTemplate(templateId: string, makeActive = true) {
   const tpl = TEMPLATES.find((t) => t.id === templateId)
   if (!tpl) return null
-  const program = tpl.build(getLocale())
+  const program: Program = { ...tpl.build(getLocale()), templateId: tpl.id }
   await db.programs.put(program)
   if (makeActive) await updateSettings({ activeProgramId: program.id })
   return program

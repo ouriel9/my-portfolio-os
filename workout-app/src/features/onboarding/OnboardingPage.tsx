@@ -24,6 +24,7 @@ import { DayTag } from '@/ui/DayTag'
 import { IconButton } from '@/ui/IconButton'
 import { BackIcon, CheckIcon } from '@/ui/icons'
 import { AnimatePresence, exit, m, spring } from '@/ui/motion'
+import { useStickyActionInset, useTopBarInset } from '@/ui/useStickyActionInset'
 import { applyProgramChoice, type ProgramChoice } from './programChoice'
 import { onboardingStrings } from './strings'
 
@@ -39,6 +40,8 @@ export default function OnboardingPage() {
   const [program, setProgram] = useState<ProgramChoice>(DEFAULT_TEMPLATE_ID)
   const [busy, setBusy] = useState(false)
   const headingRef = useRef<HTMLHeadingElement>(null)
+  const topBar = useRef<HTMLDivElement>(null)
+  useTopBarInset(topBar)
 
   // After "Delete all data" the database is empty: put the A/B program back so step 3 can preview it.
   useEffect(() => {
@@ -75,7 +78,7 @@ export default function OnboardingPage() {
     // overflow-x: clip (not hidden: the sticky progress bar keeps working) stops the ±16 px step
     // slide-in from making the page pan sideways while it animates.
     <div className="flex min-h-dvh flex-col overflow-x-clip">
-      <div className="sticky top-0 z-sticky bg-bg pt-safe">
+      <div ref={topBar} className="sticky top-0 z-sticky bg-bg pt-safe">
         <div className="flex h-12 items-center gap-2 px-1">
           <IconButton
             label={t.back}
@@ -245,8 +248,13 @@ function Step({
 }
 
 function Footer({ children }: { children: ReactNode }) {
+  const bar = useRef<HTMLDivElement>(null)
+  useStickyActionInset(bar)
   return (
-    <div className="fixed inset-x-0 bottom-0 z-sticky mx-auto flex max-w-xl flex-col gap-2 bg-bg px-4 pb-[calc(1rem+var(--safe-bottom))] pt-3">
+    <div
+      ref={bar}
+      className="fixed inset-x-0 bottom-0 z-sticky mx-auto flex max-w-xl flex-col gap-2 bg-bg px-4 pb-[calc(1rem+var(--safe-bottom))] pt-3"
+    >
       {children}
     </div>
   )

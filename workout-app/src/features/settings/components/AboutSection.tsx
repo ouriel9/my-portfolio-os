@@ -46,7 +46,7 @@ export function AboutSection() {
         <ListRow icon={<BookOpenTextIcon />} label={t.licences} chevron onClick={() => setOpen(true)} />
       </ListGroup>
       <Sheet open={open} onOpenChange={setOpen} title={t.licences} description={t.licencesHelp}>
-        <ListGroup insetDividers={false} className="-mx-4" footer={t.demosCredit}>
+        <ListGroup insetDividers={false} footer={t.demosCredit}>
           {CREDITS.map(([name, licence]) => (
             <ListRow key={name} size="md" label={<bdi>{name}</bdi>} detail={<bdi>{licence}</bdi>} />
           ))}

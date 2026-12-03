@@ -29,6 +29,7 @@ export interface ProgramTemplate {
   description: LocalizedText
   /** Number of distinct workouts in the rotation. */
   split: string
+  /** A fresh program from this template, in `locale`; it records `templateId` (= this id). */
   build: (locale: 'he' | 'en') => Program
 }
 
@@ -60,7 +61,7 @@ const F = {
   },
 }
 
-export const TEMPLATES: ProgramTemplate[] = [
+const DEFS: ProgramTemplate[] = [
   {
     id: 'my-ab',
     name: { he: 'התוכנית שלי · A/B', en: 'My program · A/B' },
@@ -185,5 +186,8 @@ export const TEMPLATES: ProgramTemplate[] = [
       ]),
   },
 ]
+
+/** Every program a template builds records its origin (Program.templateId). */
+export const TEMPLATES: ProgramTemplate[] = DEFS.map((t) => ({ ...t, build: (l) => ({ ...t.build(l), templateId: t.id }) }))
 
 export const DEFAULT_TEMPLATE_ID = 'my-ab'

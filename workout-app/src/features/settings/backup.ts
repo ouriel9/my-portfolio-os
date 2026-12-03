@@ -6,7 +6,7 @@
  */
 import { db, type FormaDB } from '@/core/db'
 import { dayKey } from '@/core/dates'
-import { BackupError, validateBackup, type Backup } from '@/core/repo'
+import { BackupError, checkBackup, type Backup, type CheckedBackup } from '@/core/repo'
 import type { Session, Settings, WorkoutSet } from '@/core/types'
 
 /* ───────────────────────── Names & sizes ───────────────────────── */
@@ -87,8 +87,12 @@ export class ImportError extends Error {
   }
 }
 
-/** Parse the text of a chosen file. Throws ImportError with a code the UI maps to copy. */
-export function parseBackupText(text: string): Backup {
+/**
+ * Parse the text of a chosen file into the backup as it will be imported, plus how many
+ * sets it leaves out (sets of a workout that is not in the file; the confirm dialog says so).
+ * Throws ImportError with a code the UI maps to copy.
+ */
+export function parseBackupText(text: string): CheckedBackup {
   let raw: unknown
   try {
     raw = JSON.parse(text.replace(/^﻿/, ''))
@@ -97,7 +101,7 @@ export function parseBackupText(text: string): Backup {
   }
   try {
     // Envelope + every record's fields (core/backupShape): one check, shared with importBackup.
-    return validateBackup(raw)
+    return checkBackup(raw)
   } catch (e) {
     if (e instanceof BackupError) throw new ImportError(e.message === 'format' ? 'format' : e.message === 'version' ? 'version' : 'damaged')
     throw new ImportError('damaged')
