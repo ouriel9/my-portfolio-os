@@ -67,6 +67,8 @@ const TOAST_ROOM_REM = 5
 
 /** Space between stacked toasts (the Toaster's `gap`). */
 const TOAST_GAP = 8
+/** The Toaster keeps toasts this far from the bottom chrome and from the top bar (TOP/BOTTOM). */
+const TOAST_EDGE_GAP = 8
 
 /**
  * Height of the bottom toast stack once expanded (px). Several Undo toasts stack, and the stack
@@ -107,9 +109,23 @@ export function useStickyActionInset(ref: RefObject<HTMLElement | null>, active 
       const r = el.getBoundingClientRect()
       const above = edge - r.top
       const rem = parseFloat(getComputedStyle(root).fontSize) || 16
+      const stack = Math.max(TOAST_ROOM_REM * rem, bottomToastStack())
       // A toast below the action (inset 0) clears it once its top is this far above the edge.
-      const reach = r.height + 16 + Math.max(TOAST_ROOM_REM * rem, bottomToastStack())
-      heights.set(key, above > 0 && above < reach ? Math.ceil(above) : 0)
+      const reach = r.height + 16 + stack
+      let inset = above > 0 && above < reach ? Math.ceil(above) : 0
+      // A lifted toast never rises over the top bar (back, title, "Finish"): it keeps the same
+      // 8px below it that top toasts keep. Where it can't fit between the bar and the action
+      // (very large text), it goes wherever it covers less of the action: lifted as high as the
+      // bar allows, or left at the bottom.
+      const room = Math.max(0, Math.floor(edge - TOAST_EDGE_GAP - stack - (px(root, '--top-bar-h') + TOAST_EDGE_GAP)))
+      if (inset > room) {
+        const cover = (lift: number) => {
+          const bottom = edge - TOAST_EDGE_GAP - lift
+          return Math.max(0, Math.min(r.bottom, bottom) - Math.max(r.top, bottom - stack))
+        }
+        inset = cover(room) < cover(0) ? room : 0
+      }
+      heights.set(key, inset)
       publish(name)
     }
     const schedule = () => {
