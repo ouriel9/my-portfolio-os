@@ -57,11 +57,15 @@ final class RestTimerNotifications {
     static final int ID_FINISHED = 7302;
 
     static final String CH_COUNTDOWN = "forma_rest_countdown";
-    static final String CH_DONE = "forma_rest_done";
-    static final String CH_DONE_SOUND = "forma_rest_done_sound";
-    static final String CH_DONE_ALARM = "forma_rest_done_alarm";
+    // The channels with a sound are versioned: a channel keeps its sound URI forever, and v1 froze
+    // it as a numeric resource id that a later build can repoint (see doneSound()).
+    static final String CH_DONE = "forma_rest_done_v2";
+    static final String CH_DONE_SOUND = "forma_rest_done_sound_v2";
+    static final String CH_DONE_ALARM = "forma_rest_done_alarm_v2";
     static final String CH_DONE_VIBRATE = "forma_rest_done_vibrate";
     static final String CH_DONE_SILENT = "forma_rest_done_silent";
+    /** v1 ids of the versioned channels; deleted once per process if an older build created them. */
+    private static final String[] LEGACY_CHANNELS = { "forma_rest_done", "forma_rest_done_sound", "forma_rest_done_alarm" };
 
     // ---- Explicit broadcasts handled by RestTimerReceiver -------------------------------------
     static final String ACTION_ALARM = "app.forma.training.resttimer.ALARM";
@@ -99,6 +103,12 @@ final class RestTimerNotifications {
     private static final long[] VIBRATION = {0L, 350L, 150L, 350L, 150L, 600L};
     /** The countdown auto-cancels this long after endsAt, in case the end alarm never runs. */
     private static final long COUNTDOWN_GRACE_MS = 10L * 60_000L;
+    /**
+     * A paused countdown needs a timeout of its own: on Android 8-14 an update without one keeps the
+     * running countdown's pending timeout, which then removes the paused notification (and, through
+     * its deleteIntent, marks it dismissed). A positive timeout replaces the pending one.
+     */
+    private static final long PAUSED_TIMEOUT_MS = 12L * 60L * 60_000L;
     private static final long FINISHED_TIMEOUT_MS = 5L * 60_000L;
     /** An alarm delivered earlier than endsAt - this is treated as stale and re-armed. */
     private static final long EARLY_TOLERANCE_MS = 1_000L;
@@ -108,6 +118,10 @@ final class RestTimerNotifications {
 
     private static final String PREFS = "forma_rest_timer";
     private static final Object LOCK = new Object();
+    /** Guarded by LOCK. */
+    private static boolean restoredThisProcess;
+    /** Guarded by LOCK. */
+    private static boolean legacyChannelsChecked;
 
     // =========================================================================================
     // State
@@ -374,6 +388,36 @@ final class RestTimerNotifications {
         }
     }
 
+    /**
+     * Re-renders the current rest: re-arms the end alarm (exact if now allowed) and re-posts the
+     * countdown, e.g. once POST_NOTIFICATIONS is granted (the first rest starts before the prompt,
+     * so its post() was a no-op). Idempotent: FLAG_UPDATE_CURRENT replaces a live alarm, the
+     * countdown updates quietly (onlyAlertOnce), and a swiped-away countdown stays away. An overdue
+     * rest is left to snapshot(), which finalizes it with the right alert policy.
+     */
+    static void refresh(Context ctx) {
+        synchronized (LOCK) {
+            State s = load(ctx);
+            if (!s.active || (s.running() && System.currentTimeMillis() >= s.endsAt)) return;
+            render(ctx, s);
+            save(ctx, s);
+        }
+    }
+
+    /**
+     * Called when the plugin loads; acts once per process. A force-stop (also an OEM "swipe away =
+     * force stop", or revoking "Alarms &amp; reminders" on Android 12) removes the alarm and the
+     * countdown but keeps the prefs, so getState() would report a healthy rest and JS would push
+     * nothing: re-arm it here.
+     */
+    static void restoreOnce(Context ctx) {
+        synchronized (LOCK) {
+            if (restoredThisProcess) return;
+            restoredThisProcess = true;
+            refresh(ctx);
+        }
+    }
+
     static boolean canScheduleExact(Context ctx) {
         AlarmManager am = ContextCompat.getSystemService(ctx, AlarmManager.class);
         return am != null && AlarmManagerCompat.canScheduleExactAlarms(am);
@@ -484,8 +528,9 @@ final class RestTimerNotifications {
     }
 
     /**
-     * Ends a running rest. While the activity is resumed the web UI plays the in-app cue (it gets
-     * the event or the stop() result); otherwise the system alert is the cue, if {@code alertAllowed}.
+     * Ends a running rest. While the activity is visible (resumed, until onStop) the web UI plays the
+     * in-app cue (it gets the event or the stop() result); otherwise the system alert is the cue, if
+     * {@code alertAllowed}.
      */
     private static State finishLocked(Context ctx, State s, long finishedAt, String source, boolean alertAllowed) {
         s.active = false;
@@ -542,7 +587,10 @@ final class RestTimerNotifications {
         if (s.body != null && !s.body.isEmpty()) b.setContentText(s.body);
         if (s.paused()) {
             // No chronometer while paused; the status-bar chip shows the frozen time instead.
-            b.setShowWhen(false).setUsesChronometer(false).setShortCriticalText(clock(s.pausedLeftSec));
+            b.setShowWhen(false)
+                .setUsesChronometer(false)
+                .setTimeoutAfter(PAUSED_TIMEOUT_MS)
+                .setShortCriticalText(clock(s.pausedLeftSec));
         } else {
             long remaining = Math.max(0L, s.endsAt - System.currentTimeMillis());
             b.setWhen(s.endsAt)
@@ -576,6 +624,11 @@ final class RestTimerNotifications {
                 b.setSound(doneSound(ctx));
             } else if (MODE_ALARM.equals(s.alertMode)) {
                 b.setSound(doneSound(ctx), AudioManager.STREAM_ALARM);
+            } else {
+                // Vibrate-only and silent: Android 7 demotes a notification with neither sound nor
+                // vibration to low importance (no banner). A one-element pattern counts as "noisy"
+                // but is never played (the platform only vibrates patterns longer than one entry).
+                b.setVibrate(new long[] { 0L });
             }
         }
         return b.build();
@@ -608,8 +661,16 @@ final class RestTimerNotifications {
     /**
      * Idempotent; re-creating an existing channel only updates its name/description (so a language
      * switch in the app renames the channels). Sound and vibration are frozen at first creation.
+     * Called under LOCK.
      */
     private static void ensureChannel(Context ctx, String id, State s) {
+        NotificationManagerCompat nm = NotificationManagerCompat.from(ctx);
+        if (!legacyChannelsChecked) {
+            legacyChannelsChecked = true;
+            for (String legacy : LEGACY_CHANNELS) {
+                if (nm.getNotificationChannelCompat(legacy) != null) nm.deleteNotificationChannel(legacy); // null below 26
+            }
+        }
         NotificationChannelCompat.Builder b;
         switch (id) {
             case CH_COUNTDOWN:
@@ -657,7 +718,7 @@ final class RestTimerNotifications {
                     .setVibrationPattern(VIBRATION);
                 break;
         }
-        NotificationManagerCompat.from(ctx).createNotificationChannel(b.build());
+        nm.createNotificationChannel(b.build());
     }
 
     private static AudioAttributes attrs(int usage) {
@@ -667,12 +728,17 @@ final class RestTimerNotifications {
             .build();
     }
 
-    /** Short bundled sound if res/raw/rest_done exists, else the user's default notification sound. */
+    /**
+     * Short bundled sound if res/raw/rest_done exists, else the user's default notification sound.
+     * The URI names the resource (android.resource://pkg/raw/rest_done) instead of using its numeric
+     * id: resource ids are positional, so a later build could point an id frozen in a channel at
+     * another resource.
+     */
     @SuppressLint("DiscouragedApi")
     private static Uri doneSound(Context ctx) {
-        int res = ctx.getResources().getIdentifier(RAW_SOUND_NAME, "raw", ctx.getPackageName());
-        if (res != 0) {
-            return Uri.parse(ContentResolver.SCHEME_ANDROID_RESOURCE + "://" + ctx.getPackageName() + "/" + res);
+        String pkg = ctx.getPackageName();
+        if (ctx.getResources().getIdentifier(RAW_SOUND_NAME, "raw", pkg) != 0) {
+            return Uri.parse(ContentResolver.SCHEME_ANDROID_RESOURCE + "://" + pkg + "/raw/" + RAW_SOUND_NAME);
         }
         return RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
     }

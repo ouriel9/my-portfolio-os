@@ -3,7 +3,8 @@
  * (android/app/src/main/java/app/forma/training/RestTimerPlugin.java, docs/research/android-timer.md).
  *
  * Contract
- * - JS owns the timer while the app is open: every change of `useTimer` is pushed with start/update/stop.
+ * - JS owns the timer while the app is open: every change of `useTimer` is pushed with start/update/stop,
+ *   and a running rest is re-sent (update) when the alert settings or the language change (`watch`).
  * - Native owns it while the app is backgrounded or dead: notification buttons (−15s/+15s/Skip) and the
  *   end alarm change native state, which is reported through the `action` event (bridge alive) and
  *   reconciled with getState() on startup and on every resume.
@@ -168,6 +169,12 @@ export interface RestTimerBridgeOptions {
   accentColor?: () => string | undefined
   /** The end alert came late (battery restrictions likely): offer the battery tip. */
   onLateAlert?: (lateBySec: number) => void
+  /**
+   * Subscribes to changes of what the callbacks above read (sound/vibration settings, alert mode,
+   * language) and returns the unsubscribe. A change re-sends the running rest, so its end alert
+   * and notification text follow the settings right away instead of at the next ±15 or pause.
+   */
+  watch?: (onChange: () => void) => () => void
 }
 
 const SESSION_KEY = 'forma.restTimer.nativeSession'
@@ -310,9 +317,19 @@ export function initRestTimerBridge(opts: RestTimerBridgeOptions, deps?: RestTim
     }
   }
 
+  /** Settings or language changed: re-send the running rest (an update carries the new common()). */
+  const refresh = () => {
+    const s = useTimer.getState()
+    if (disposed || !isActive(s)) return // idle: native has nothing to update (planPush would send a stop)
+    if (s.endsAt != null && s.endsAt <= now()) return // over: the ticker finishes it right now
+    lastKey = ''
+    push(s, s)
+  }
+
   const unsubscribe = useTimer.subscribe((s, prev) => {
     if (!adopting) push(s, prev)
   })
+  const unwatch = opts.watch?.(refresh)
   const handles: Array<Promise<PluginListenerHandle> | PluginListenerHandle> = [
     plugin.addListener('action', ({ state }) => adopt(state)),
     onResume(() => void reconcile()),
@@ -322,6 +339,7 @@ export function initRestTimerBridge(opts: RestTimerBridgeOptions, deps?: RestTim
   return () => {
     disposed = true
     unsubscribe()
+    unwatch?.()
     handles.forEach((h) => Promise.resolve(h).then((x) => x.remove()).catch(warn))
   }
 }

@@ -9,7 +9,7 @@
  *  2. In-app cue: beep (settings.restSound) + haptic (settings.restVibration), only when the app
  *     is in the foreground and `finishedAt` is < 3 s old. The flash is drawn by RestDock.
  *  3. Android: the native RestTimer bridge (live notification, −15/+15/Skip, exact alarm) with
- *     localized strings and the resolved alert mode.
+ *     localized strings and the resolved alert mode (re-sent when either changes mid-rest).
  *  4. iOS: one time-sensitive local notification at `endsAt` (@capacitor/local-notifications).
  *  5. Web: a service-worker "Rest over" notification when the page is hidden at the end (if
  *     permission was granted), and a "Rest ended 0:42 ago" toast when the user comes back.
@@ -18,7 +18,7 @@ import { liveQuery } from 'dexie'
 import { db } from '@/core/db'
 import { DEFAULT_SETTINGS } from '@/core/repo'
 import type { Settings } from '@/core/types'
-import { getLocale } from '@/i18n'
+import { getLocale, subscribeLocale } from '@/i18n'
 import { initRestTimerBridge, RestTimer, type RestTimerStrings } from '@/native/restTimer'
 import { formatClock } from '@/ui/Duration'
 import { toast } from '@/ui/Toaster'
@@ -39,13 +39,19 @@ const WEB_NOTIFICATION_TAG = 'forma-rest'
 
 let settings: Settings = DEFAULT_SETTINGS
 let settingsSub: { unsubscribe(): void } | null = null
+/** Called when restSound / restVibration change (the native alert mode depends on them). */
+const alertSettingsListeners = new Set<() => void>()
 
 function watchSettings() {
   if (settingsSub) return
   try {
     settingsSub = liveQuery(() => db.settings.get('app')).subscribe({
       next: (s) => {
+        const prev = settings
         settings = { ...DEFAULT_SETTINGS, ...s }
+        if (settings.restSound !== prev.restSound || settings.restVibration !== prev.restVibration) {
+          alertSettingsListeners.forEach((fn) => fn())
+        }
       },
       error: () => undefined,
     })
@@ -55,6 +61,19 @@ function watchSettings() {
 }
 
 export const getTimerSettings = () => settings
+
+/** What the native alert mode and notification text depend on: sound/vibration, alert mode, language. */
+function watchNativeInputs(onChange: () => void): () => void {
+  alertSettingsListeners.add(onChange)
+  const unsubs = [
+    () => void alertSettingsListeners.delete(onChange),
+    useTimerPrefs.subscribe((s, p) => {
+      if (s.alertMode !== p.alertMode) onChange()
+    }),
+    subscribeLocale(onChange),
+  ]
+  return () => unsubs.forEach((fn) => fn())
+}
 
 /* ───────────────────────── foreground tracking ───────────────────────── */
 
@@ -189,6 +208,7 @@ export function initRestTimerSync(): () => void {
         alert: () => resolveAlertMode(useTimerPrefs.getState().alertMode, settings.restSound, settings.restVibration),
         strings: nativeStrings,
         accentColor: () => ACCENT_HEX,
+        watch: watchNativeInputs,
         onLateAlert: (sec) => {
           if (useTimerPrefs.getState().batteryTipOffered) return
           useTimerPrefs.getState().markBatteryTipOffered()

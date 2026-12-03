@@ -124,7 +124,9 @@ export type ReconcilePlan = 'start' | 'stop-native' | 'update' | 'none'
 /** After adopting (startup, every resume): make native match the store again. */
 export function planReconcile(n: NativeSnapshot, s: TimerSnapshot, knownSession: number | null): ReconcilePlan {
   const nativeHasIt = n.active && knownSession != null && n.sessionId === knownSession
-  if (isActive(s) && !nativeHasIt) return 'start' // e.g. after a reboot or force-stop: re-arm
+  // Native lost or never got this rest (e.g. a failed start()). A reboot or force-stop does not land
+  // here: the native prefs survive, and native re-arms the rest itself (onBoot / RestTimerPlugin.load).
+  if (isActive(s) && !nativeHasIt) return 'start'
   if (!isActive(s) && nativeHasIt) return 'stop-native'
   if (isActive(s) && (n.endsAt !== s.endsAt || n.pausedLeftSec !== s.pausedLeftSec)) return 'update'
   return 'none'

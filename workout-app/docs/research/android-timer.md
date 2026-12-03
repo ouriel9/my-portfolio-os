@@ -45,10 +45,11 @@
 
 **Contract**
 
-- **The app is open.** Every store change is pushed (`start` for a new rest, `update` for ±/pause/resume/title, `stop` for skip/finish). The in-app ticker may finish the rest first and call `stop({finished:true})`. If the native alarm fires while the activity is **resumed**, native does *not* post the system alert. It emits `finished` and the web UI plays its own cue (`store.finishedAt` changed and is less than ~3 s old).
+- **The app is open.** Every store change is pushed (`start` for a new rest, `update` for ±/pause/resume/title, `stop` for skip/finish). The in-app ticker may finish the rest first and call `stop({finished:true})`. If the native alarm fires while the activity is **visible** (resumed, until `onStop`, which is when Capacitor's `appStateChange` turns false), native does *not* post the system alert. It emits `finished` and the web UI plays its own cue (`store.finishedAt` changed and is less than ~3 s old).
 - **The app is backgrounded or dead.** Only the notification buttons and the alarm change state. Each change bumps `version`, stamps `lastActionSource:'native'`, and is emitted if the bridge is alive. On every `resume` (and at startup) JS calls `getState()` and adopts native changes for the **same `sessionId`** only.
 - **The rest is ended natively:** `finished` sets `finishedAt` (alert posted); `skip` or `minus` past zero ends it with no alert (this mirrors `timerStore.adjust`).
-- **Edge cases:** after a reboot or force-stop the alarms and notifications are gone. On the next `getState()` an overdue rest is finalized as finished, and a still-running store rest is re-armed by `reconcile()`.
+- **Edge cases:** after a reboot or force-stop the alarms and notifications are gone, but the native prefs still say the rest is active. Native re-arms a still-running rest itself: `onBoot()` after a reboot, `RestTimerPlugin.load()` once per process after a force-stop. On the next `getState()` an overdue rest is finalized as finished. `reconcile()` re-starts a store rest only when native does not know it.
+- **Settings or language change mid-rest:** the bridge re-sends the running rest (`update`), so the end alert and the notification text follow at once.
 
 ---
 
@@ -152,7 +153,7 @@ The platform rules below come from AOSP `NotificationAttentionHelper`, `Vibratio
 
 | | `standard` (default) | `alarm` (opt-in "ring even on silent") | `vibrate` (opt-in "vibrate even on silent") |
 |---|---|---|---|
-| Channel | `forma_rest_done`: notification-usage sound + channel vibration | `forma_rest_done_alarm`: alarm-usage sound, no channel vibration | `forma_rest_done_vibrate`: no sound, no channel vibration |
+| Channel | `forma_rest_done_v2`: notification-usage sound + channel vibration | `forma_rest_done_alarm_v2`: alarm-usage sound, no channel vibration | `forma_rest_done_vibrate`: no sound, no channel vibration |
 | Ringer normal | sound + vibration | sound (alarm volume) + direct vibration | direct vibration |
 | Ringer vibrate | vibration | sound (alarm volume) + direct vibration | direct vibration |
 | Ringer silent | heads-up only | sound (alarm volume) + direct vibration | direct vibration |
@@ -163,13 +164,13 @@ The platform rules below come from AOSP `NotificationAttentionHelper`, `Vibratio
 Notes:
 - The alarm stream can route to the **speaker even with headphones connected**, which is why `alarm` is opt-in.
 - If you want the default to be stricter under DND, change `MODE_STANDARD`'s finished category to `CATEGORY_REMINDER` (one line).
-- **Channel settings are immutable after creation.** To change a sound or pattern, ship a new channel id (e.g. `forma_rest_done_v2`) and `deleteNotificationChannel` the old one.
+- **Channel settings are immutable after creation.** To change a sound or pattern, ship a new channel id and `deleteNotificationChannel` the old one. This was done once (`_v2`): v1 froze the sound as a numeric resource id (`android.resource://pkg/<id>`), which a later build can repoint, so the sound is now named (`android.resource://pkg/raw/rest_done`).
 - Ship a short sound as `res/raw/rest_done.wav` (generator in §4.8), otherwise the default notification sound is used. On the alarm channel a long alarm ringtone would be annoying, so the code deliberately never uses `TYPE_ALARM`.
 
 ### 2.8 Battery, OEM killers, and what to tell users
 
 - **Stock Android:** nothing to do. Swiping from Recents kills the process, but notifications and alarms survive.
-- **Force-stop** (Settings, or some OEM "swipe = force stop") removes our notifications and alarms. On the next launch `reconcile()` re-arms a still-running rest or finalizes an overdue one.
+- **Force-stop** (Settings, or some OEM "swipe = force stop") removes our notifications and alarms. On the next launch `RestTimerPlugin.load()` re-arms a still-running rest, and `getState()` finalizes an overdue one.
 - **Aggressive OEMs** (Xiaomi/HyperOS autostart + battery saver, Huawei/Honor app launch, Samsung "Sleeping/Deep sleeping apps", OnePlus/Oppo/Realme/Vivo background restrictions) can delay or drop alarms. The cure is the user setting battery usage to **Unrestricted**. That also makes `canScheduleExactAlarms()` true. `openBatterySettings()` and `batteryUnrestricted` support a help screen. Link dontkillmyapp.com for model-specific steps.
 - **Show the tip only on evidence.** In `adopt()`, if `n.finishedAt − previousEndsAt > 30 s`, the alert was late, so offer the tip once. Do **not** request `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` (Play-restricted). Use the settings list screen.
 
