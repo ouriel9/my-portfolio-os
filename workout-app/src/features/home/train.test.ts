@@ -187,6 +187,19 @@ describe('break mode uses the workout\'s own suggestions', () => {
     expect(breakNote(now - 15.2 * DAY, Object.values(sug), now)).toEqual({ days: 15, ofWorkout: true, lighter: false })
   })
 
+  it('restarts dumbbells on the rack’s grid, as the workout does (step fitted to last time’s loads)', () => {
+    // Seated curl: 17.5 kg dumbbells, exercise default step 2, 30 days off.
+    const curl = () => ({ logType: 'weight_reps' as const, incrementKg: 2 })
+    const t = now - 30 * DAY
+    const recent = [{ sessionId: 's1', completedAt: t, sets: [0, 1, 2].map((i) => set('s1', t, 17.5, 10, i)) }]
+    const sug = previewSuggestions(slots, curl, { bench: { recent } }, 'kg', now)
+    // What ExerciseBlock suggests: the 2 kg default does not fit 17.5, so it steps by 2.5.
+    expect(sug.slot1).toEqual(suggestNext(recent, 6, 10, 2.5, { units: 'kg', now }))
+    expect(breakRestartKg(sug.slot1, 17.5)).toBe(15) // not 14, a dumbbell a 2.5 kg rack does not have
+    // The lifter's own step still wins.
+    expect(previewSuggestions(slots, curl, { bench: { recent, incrementKg: 2 } }, 'kg', now).slot1?.weightKg).toBe(14)
+  })
+
   it('uses the user weight step and falls back to the last session without exercise history', () => {
     const history = { bench: { recent: [sessionAt('s1', 30)], incrementKg: 5 } }
     const sug = previewSuggestions(slots, lookup, history, 'kg', now)

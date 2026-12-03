@@ -15,7 +15,6 @@ import { useActiveSession, useProgram, useSessionSets } from '@/app/hooks'
 import { goBack, isOverlayEntry } from '@/app/navigation'
 import { routes } from '@/app/routes'
 import { useSettings } from '@/app/settings'
-import { warmupRamp } from '@/core/lifting'
 import {
   addExerciseToSession,
   addSet,
@@ -89,11 +88,9 @@ import {
   supersetWithNext,
 } from './data'
 import { prefersReducedMotion, useNow, usePrefsMap, useSheetState, useWorkoutIndex } from './hooks'
-import { afterTick, effective, groupBlocks, nextSetText, prsForLiveSet, workoutOrder } from './logic'
+import { afterTick, effective, groupBlocks, nextSetText, prsForLiveSet, warmupsFor, workoutOrder } from './logic'
 import { heldSeconds, useStopwatch } from './stopwatch'
 import { workoutStrings } from './strings'
-
-const BARBELL_LIKE = new Set(['barbell', 'ez-bar', 'smith'])
 
 export default function WorkoutPage() {
   const session = useActiveSession()
@@ -507,17 +504,15 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
         const own = setsBySe.get(se.id) ?? []
         const first = own.find((s) => s.kind !== 'warmup')
         const eff = first && info ? effective(first, info.ghosts.get(first.id)) : null
-        const ramp =
-          eff?.weightKg != null
-            ? warmupRamp(eff.weightKg, {
-                reps: eff.reps ?? se.repMin,
-                equipment: BARBELL_LIKE.has(ex.equipment) ? 'barbell' : 'other',
-                barKg: settings.barKg,
-                stepKg: info?.incrementKg ?? ex.incrementKg,
-                units: settings.units,
-              })
-            : []
-        if (!ramp.length) return void toast(t.warmupsNeedWeight)
+        const ramp = warmupsFor(eff?.weightKg, {
+          reps: eff?.reps ?? se.repMin,
+          equipment: ex.equipment,
+          barKg: settings.barKg,
+          stepKg: info?.incrementKg ?? ex.incrementKg,
+          units: settings.units,
+        })
+        if (!ramp) return void toast(t.warmupsNeedWeight)
+        if (!ramp.length) return void toast(t.warmupsTooLight)
         const n = await insertWarmupSets(session.id, se.id, ramp)
         tap()
         return void toast(t.warmupsAdded(n))

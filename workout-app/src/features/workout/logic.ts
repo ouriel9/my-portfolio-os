@@ -1,15 +1,17 @@
 /**
  * Pure logic for the workout logger (unit-tested in logic.test.ts):
  *  - previous-set matching and the ghost-value resolver,
+ *  - the warm-up sets the exercise menu adds,
  *  - superset blocks and what happens after a set is ticked (focus, rest, "next"),
  *  - the plain-text "next set" line for the rest timer / notification,
  *  - live PR detection and best-set deltas for the summary.
  */
 import { bestSetOf, prsForSet, isWorkingSet, setVolume, type LoadTraits, type PRKind } from '@/core/stats'
 import { repTarget, type Suggestion } from '@/core/progression'
+import { warmupRamp, type WarmupSet } from '@/core/lifting'
 import { formatWeight, snapForeignLoadKg, snapLoadKg } from '@/core/units'
 import { formatNum } from '@/ui/Num'
-import type { Locale, LogType, SessionExercise, SetKind, Units, WorkoutSet } from '@/core/types'
+import type { Equipment, Locale, LogType, SessionExercise, SetKind, Units, WorkoutSet } from '@/core/types'
 import { common } from '@/i18n/common'
 import { workoutStrings } from './strings'
 import { tplText } from './tpl'
@@ -161,6 +163,21 @@ export function resolveGhosts(args: {
 
 const sameLoad = (a: number | null | undefined, b: number | null | undefined) =>
   a != null && b != null && Math.abs(a - b) < 0.05
+
+/* ───────────────────────── Warm-ups ───────────────────────── */
+
+/**
+ * Warm-up sets before a working weight (core `warmupRamp`): null without a working weight, [] when
+ * it is too light to need any. Only a barbell starts from the empty bar: the bar setting is an
+ * Olympic bar, so EZ-bar and Smith work (lighter bars that vary) ramp by percentage alone.
+ */
+export function warmupsFor(
+  workingKg: number | null | undefined,
+  opts: { reps: number; equipment: Equipment; barKg: number; stepKg: number; units: Units },
+): WarmupSet[] | null {
+  if (workingKg == null || !(workingKg > 0)) return null
+  return warmupRamp(workingKg, { ...opts, equipment: opts.equipment === 'barbell' ? 'barbell' : 'other' })
+}
 
 /* ───────────────────────── Numbering ───────────────────────── */
 

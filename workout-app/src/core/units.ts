@@ -60,6 +60,12 @@ export function stepFor(units: Units, incrementKg = 2.5): number {
   return 10
 }
 
+/**
+ * The increments lb users choose from, as the kg values to store: stepFor turns them into 2.5 /
+ * 5 / 10 lb. Never store an lb choice as lbToKg(lb): 2.5 lb is 1.13 kg, which steps by 5 lb.
+ */
+export const LB_INCREMENTS_KG: readonly number[] = [1, 2.5, 5]
+
 export type SnapMode = 'round' | 'floor' | 'ceil'
 
 /**

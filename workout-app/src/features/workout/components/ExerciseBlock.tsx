@@ -6,7 +6,7 @@
  */
 import { useLayoutEffect, useMemo } from 'react'
 import { useExerciseSets, useRecentExerciseSessions } from '@/app/hooks'
-import { inferIncrementKg, suggestNext, workingLoad, type Suggestion } from '@/core/progression'
+import { inferIncrementKg, suggestNext, type Suggestion } from '@/core/progression'
 import { traitsOf } from '@/core/stats'
 import type { ExerciseDef, ExercisePrefs, SessionExercise, WorkoutSet } from '@/core/types'
 import { useL, useStrings } from '@/i18n'
@@ -21,6 +21,7 @@ import { Weight } from '@/ui/Weight'
 import { useUnitLabel, useUnits } from '@/ui/units'
 import { useWorkout } from '../context'
 import { matchPrevious, resolveGhosts, sessionPRs, setNumbers } from '../logic'
+import { suggestionBaseLoad, suggestionIncrementKg } from '../suggest'
 import { workoutStrings } from '../strings'
 import { tpl } from '../tpl'
 import { GRID, SetRow, WIDE_ONLY } from './SetRow'
@@ -51,12 +52,11 @@ export function ExerciseBlock({ se, ex, sets, prefs, supersetIndex, targetKg = n
 
   const recent = useRecentExerciseSessions(se.exerciseId, sessionId, 3)
   // The lifter's own step, else the exercise default unless last time's loads are off its grid
-  // (12.5 kg dumbbells with a default of 2 step by 2.5).
-  const incrementKg = useMemo(() => {
-    if (prefs?.incrementKg != null) return prefs.incrementKg
-    const loads = (recent?.[0]?.sets ?? []).filter((x) => x.done && x.weightKg != null).map((x) => x.weightKg!)
-    return inferIncrementKg(ex.incrementKg, loads, units)
-  }, [prefs?.incrementKg, recent, ex.incrementKg, units])
+  // (12.5 kg dumbbells with a default of 2 step by 2.5). The Train tab's preview uses the same.
+  const incrementKg = useMemo(
+    () => suggestionIncrementKg(prefs?.incrementKg, ex.incrementKg, recent?.[0]?.sets, units),
+    [prefs?.incrementKg, recent, ex.incrementKg, units],
+  )
   // The keypad's ± step also follows the weights ticked today (after a first 12.5 kg dumbbell set,
   // the next sets step by 2.5, not the default 2). Only ticked sets: a weight being typed or
   // stepped is half-done and must not move the step under the lifter's thumb. Suggestions keep
@@ -191,7 +191,7 @@ export function ExerciseBlock({ se, ex, sets, prefs, supersetIndex, targetKg = n
 
       <Hint
         suggestion={suggestion}
-        recentLoad={lastSets ? workingLoad(lastSets) : null}
+        recentLoad={suggestionBaseLoad(recent)}
         se={se}
         logType={logType}
         targetKg={target}

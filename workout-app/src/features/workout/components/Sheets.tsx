@@ -5,7 +5,7 @@
 import { useState, type ReactNode } from 'react'
 import { saveExercisePrefs } from '@/core/repo'
 import type { ExercisePrefs, SetKind, Units } from '@/core/types'
-import { stepFor } from '@/core/units'
+import { LB_INCREMENTS_KG, stepFor } from '@/core/units'
 import { useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
 import { success } from '@/native/haptics'
@@ -121,7 +121,6 @@ export function RestSheet({
 /* ───────────────────────── Note + machine setup ───────────────────────── */
 
 const KG_STEPS = [1, 1.25, 2, 2.5, 5]
-const LB_STEPS = [1, 2.5, 5] // stored kg increments that map to 2.5 / 5 / 10 lb
 
 const inputClass =
   'h-11 w-full min-w-0 rounded-md border border-control bg-surface px-3 text-body text-ink outline-offset-2 placeholder:text-ink-3'
@@ -179,7 +178,7 @@ function SetupForm({
   const [rows, setRows] = useState<Array<{ label: string; value: string }>>(prefs?.setup?.length ? prefs.setup : [])
   const [inc, setInc] = useState<number>(prefs?.incrementKg ?? defaultIncrementKg)
   const presets = Object.values(t.setupPresets).filter((p) => !rows.some((r) => r.label === p))
-  const steps = units === 'kg' ? KG_STEPS : LB_STEPS
+  const steps = units === 'kg' ? KG_STEPS : LB_INCREMENTS_KG
   const incOptions = steps.includes(inc) ? steps : [...steps, inc].sort((a, b) => a - b)
 
   const save = async () => {

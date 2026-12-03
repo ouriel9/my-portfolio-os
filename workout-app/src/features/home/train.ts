@@ -8,6 +8,7 @@ import { addDays, calendarDaysBetween, startOfDay, startOfWeek } from '@/core/da
 import { suggestNext, type SessionSets, type Suggestion } from '@/core/progression'
 import { nextWorkout } from '@/core/rotation'
 import type { ExerciseDef, Program, ProgramWorkout, Session, Units } from '@/core/types'
+import { suggestionIncrementKg } from '@/features/workout/suggest'
 
 /** Days without any finished session before the "welcome back" note shows. */
 export const BREAK_DAYS = 14
@@ -93,14 +94,16 @@ export interface PreviewSlot {
 
 export interface PreviewHistory {
   recent: SessionSets[]
+  /** The user's own weight step (exercise prefs), when set. */
   incrementKg?: number
 }
 
 /**
  * What the workout will suggest for each slot: the SAME call the logger makes
- * (suggestNext over the last 3 sessions, the slot's rep range, the user's weight
- * step or the exercise's, the display units and the clock). Timed exercises and
- * exercises without history get no suggestion (null), as in the logger.
+ * (suggestNext over the last 3 sessions, the slot's rep range, the logger's weight
+ * step: the user's, else the exercise's fitted to last time's loads, the display
+ * units and the clock). Timed exercises and exercises without history get no
+ * suggestion (null), as in the logger.
  */
 export function previewSuggestions(
   slots: readonly PreviewSlot[],
@@ -113,10 +116,12 @@ export function previewSuggestions(
   for (const s of slots) {
     const ex = exerciseOf(s.exerciseId)
     const h = history[s.exerciseId]
-    out[s.id] =
-      h && ex.logType !== 'duration'
-        ? suggestNext(h.recent, s.repMin, s.repMax, h.incrementKg ?? ex.incrementKg, { units, now })
-        : null
+    if (!h || ex.logType === 'duration') {
+      out[s.id] = null
+      continue
+    }
+    const inc = suggestionIncrementKg(h.incrementKg, ex.incrementKg, h.recent[0]?.sets, units)
+    out[s.id] = suggestNext(h.recent, s.repMin, s.repMax, inc, { units, now })
   }
   return out
 }
