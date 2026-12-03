@@ -10,14 +10,14 @@
  * never crashes because of one bad clip.
  */
 import { useEffect, useMemo, useRef } from 'react'
-import * as THREE from 'three'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Mannequin } from '../rig/Mannequin'
 import type { MannequinView, MuscleHighlight } from '../rig/mannequin-view'
 import type { AnyClip, ClipPhase } from '../clips/types'
 import { evaluateClip, wrap01, type EvaluatedFrame } from '../clips/evaluate'
-import type { PropModel, PropView } from '../props/types'
+import type { PropModel } from '../props/types'
 import { fallbackFrame } from './fallback'
+import { type LiveProp, ViewOcclusion, collectOccluders } from './occlusion'
 
 export interface ClipSceneProps {
   clip: AnyClip
@@ -40,29 +40,6 @@ export interface ClipSceneProps {
   fadeOccluders?: boolean
   /** false = never request frames (off-screen / hidden viewer). */
   active?: boolean
-}
-
-interface LiveProp {
-  key: string
-  model: PropModel<unknown>
-  view: PropView<unknown>
-}
-
-/** Something that fades when it blocks the camera's view of the figure. */
-interface Occluder {
-  object: THREE.Object3D
-  opacity: number
-  box: THREE.Box3
-  materials: THREE.Material[]
-}
-
-function collectMaterials(o: THREE.Object3D): THREE.Material[] {
-  const out: THREE.Material[] = []
-  o.traverse((c) => {
-    const m = (c as THREE.Mesh).material
-    if (m) for (const mm of Array.isArray(m) ? m : [m]) if (!out.includes(mm)) out.push(mm)
-  })
-  return out
 }
 
 function finitePose(e: EvaluatedFrame): boolean {
@@ -117,19 +94,7 @@ export function ClipScene({
     }
     return { props: out, buildErrors: errors }
   }, [clip])
-  const occluders = useMemo<Occluder[]>(() => {
-    const out: Occluder[] = []
-    for (const p of props) {
-      if (p.model.occluder) {
-        out.push({ object: p.view.object3d, opacity: 1, box: new THREE.Box3(), materials: collectMaterials(p.view.object3d) })
-        continue
-      }
-      p.view.object3d.traverse((o) => {
-        if (o.userData.occluder) out.push({ object: o, opacity: 1, box: new THREE.Box3(), materials: collectMaterials(o) })
-      })
-    }
-    return out
-  }, [props])
+  const occluders = useMemo(() => collectOccluders(props), [props])
   useEffect(() => () => props.forEach((p) => p.view.dispose()), [props])
 
   // restart the clock / fault state when the clip changes
@@ -152,9 +117,8 @@ export function ClipScene({
     return () => document.removeEventListener('visibilitychange', onVis)
   }, [playing, invalidate, t, active])
 
-  const ray = useMemo(() => new THREE.Ray(), [])
-  const caster = useMemo(() => new THREE.Raycaster(), [])
-  const tmp = useMemo(() => new THREE.Vector3(), [])
+  // decided per camera view over the whole loop, not per frame (see occlusion.ts)
+  const occlusion = useMemo(() => new ViewOcclusion(clip, props, occluders), [clip, props, occluders])
 
   useFrame((_, dt) => {
     const visible = typeof document === 'undefined' || document.visibilityState !== 'hidden'
@@ -200,37 +164,15 @@ export function ClipScene({
 
     // fade equipment between the camera and the figure
     let fading = false
-    if (fadeOccluders && !failed) {
-      const J = shown.solved.joints
-      // fade when equipment hides the trunk, the head, the shoulders, the working arms
-      // (elbows + hands) or the legs (knees + ankles): a plate in front of the bar path
-      // or a sled over the thighs hides the technique.
-      // Hits within 25 cm of an aim are ignored, so the bar/handle in the hand never fades.
-      const aims = [
-        J.thorax, J.pelvis, J.headPivot, J.lShoulder, J.rShoulder,
-        J.lElbow, J.rElbow, J.lGrip, J.rGrip,
-        J.lKnee, J.rKnee, J.lAnkle, J.rAnkle,
-      ]
-      for (const p of occluders) {
-        let blocked = false
-        p.object.updateWorldMatrix(true, true)
-        p.box.setFromObject(p.object)
-        for (const aim of aims) {
-          if (blocked) break
-          tmp.set(aim[0], aim[1], aim[2])
-          ray.origin.copy(camera.position)
-          ray.direction.copy(tmp).sub(camera.position)
-          const len = ray.direction.length()
-          ray.direction.normalize()
-          const hit = ray.intersectBox(p.box, new THREE.Vector3())
-          if (hit && hit.distanceTo(camera.position) < len - 0.25) {
-            // precise test against the actual meshes
-            caster.set(ray.origin, ray.direction)
-            caster.far = len - 0.2
-            if (caster.intersectObject(p.object, true).length) blocked = true
-          }
-        }
-        const goal = blocked ? 0.22 : 1
+    let settling = false
+    if (fadeOccluders && !failed && e && occluders.length) {
+      // while the camera moves this follows the pose on screen; the first still frame
+      // (requested below) decides for the whole loop and holds until the camera moves
+      const view = occlusion.update(camera.position, e)
+      settling = view.settling
+      const blocked = view.blocked
+      occluders.forEach((p, i) => {
+        const goal = blocked[i] ? 0.22 : 1
         // animate while playing; snap when paused / scrubbing so stills are correct
         const k = playing && t === undefined ? 1 - Math.exp(-Math.min(dt, 0.05) * 8) : 1
         const next = Math.abs(goal - p.opacity) < 0.01 ? goal : p.opacity + (goal - p.opacity) * k
@@ -248,11 +190,11 @@ export function ClipScene({
             }
           }
         }
-      }
+      })
     }
 
     if (e) onEvaluate?.(e)
-    if (run && ((playing && t === undefined) || fading)) invalidate()
+    if (run && ((playing && t === undefined) || fading || settling)) invalidate()
   }, -1)
 
   return (

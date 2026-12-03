@@ -39,6 +39,14 @@ export interface ClipCamera {
   /** Hero view used for the 'three-quarter' preset: 0 = front (+Z), 90 = figure's left side (+X). */
   azimuthDeg: number
   elevationDeg: number
+  /**
+   * World azimuth of the figure's front, for a clip that is not set up facing
+   * +Z with its left at +X (e.g. 180 = head / face toward −Z, left at −X). The
+   * front / side / back presets turn with it. Default 0.
+   */
+  facingDeg?: number
+  /** The figure's side the 'side' preset shows. Default 'left'; a one-sided exercise shows its working side. */
+  sideView?: 'left' | 'right'
   /** Framing for auto-fit: 'all' (figure + nearby props, default) or 'figure'. */
   fit?: 'all' | 'figure'
   /** Extra zoom on top of auto-fit (>1 = closer). Default 1. */

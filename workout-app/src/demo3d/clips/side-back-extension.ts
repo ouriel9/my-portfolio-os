@@ -42,7 +42,8 @@ export const sideBackExtension = defineClip({
   id: 'side-back-extension',
   title: 'Side back extension (45° bench)',
   durationSec: timing.durationSec,
-  camera: { azimuthDeg: 82, elevationDeg: 8, zoom: 1.05 },
+  // the bench's side stance turns the figure: belly toward +X, left side up and toward −Z
+  camera: { azimuthDeg: 82, elevationDeg: 8, zoom: 1.05, facingDeg: 90 },
   phases: timing.phases,
   muscles: { primary: ['obliques'], secondary: ['lower-back'] },
   props: { bench },

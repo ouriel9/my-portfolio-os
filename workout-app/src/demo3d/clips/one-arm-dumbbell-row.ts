@@ -130,7 +130,8 @@ export const oneArmDumbbellRow = defineClip({
   id: 'one-arm-dumbbell-row',
   title: 'One-arm dumbbell row',
   durationSec: timing.durationSec,
-  camera: { azimuthDeg: 112, elevationDeg: 14, zoom: 1.05 },
+  // set up facing −Z (head toward −Z, left at −X); 'side' shows the working (right) side
+  camera: { azimuthDeg: 112, elevationDeg: 14, zoom: 1.05, facingDeg: 180, sideView: 'right' },
   phases: timing.phases,
   muscles: { primary: ['lats', 'upper-back'], secondary: ['rear-delts', 'traps', 'biceps', 'brachialis', 'forearms'] },
   props: { bench, db },

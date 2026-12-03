@@ -29,7 +29,13 @@ the registry but are validated in CI — copy from them freely.
   toward the origin (the "front" view shows the figure's face).
 * **Camera azimuth**: 0 = front (+Z), 90 = the figure's left side (+X),
   180 = back. `camera.azimuthDeg/elevationDeg` is the clip's hero view (used by
-  the `'three-quarter'` preset); `front/side/back/top` presets are absolute.
+  the `'three-quarter'` preset; `'top'` looks down from its azimuth). The
+  `front/side/back` presets show the figure's face, left side and back: they
+  assume the default facing unless the clip sets `camera.facingDeg` (world
+  azimuth of the figure's front — e.g. 180 for a set-up built with the head
+  toward −Z and the left at −X). `camera.sideView: 'right'` makes `'side'`
+  show the right side (a one-sided exercise's working side). A test checks
+  every clip's facing against these presets.
 * **Body frame** (pelvis/thorax): x = figure's left, y = toward the head,
   z = belly direction.
 * **`poleSpace: 'body'`** vectors are `[outward, up, forward]` in the thorax
@@ -235,7 +241,10 @@ construction. Authoring new machines: extend `Assembly` (`props/kit.ts`), use
 `PartBuilder` + `geo.*` primitives (merged per material → few draw calls), put
 moving parts in their own groups updated in the returned updater, mark parts
 that may block the view with `userData.occluder = true` (or `occluder = true`
-on the model) so they fade when they hide the figure.
+on the model) so they fade when they hide the figure. The fade is decided per
+camera view over the whole rep (`scene/occlusion.ts`), so a part that hides the
+figure for only part of the rep stays faded instead of blinking; give it its
+own materials (`createMaterials()`) when the rest of the prop must stay opaque.
 
 ## 5. Timing (`clips/timing.ts`)
 
@@ -285,7 +294,8 @@ directions nlerp, root slerp) when a clip is easier to write as start/end poses.
      `&tx=&ty=&tz=&d=` close-up target/distance; `&hl=chest,front-delts|triceps`
      (primary|secondary) or `&hl=0`; `&bg=#111` background; `&w=&h=` size
    * `/dev-demo.html?sheet=<id>` — contact sheet: t ∈ {0, .25, .5, .75} ×
-     azimuth ∈ {0, 90, 180, 45}. `window.__demoReady` turns true when done.
+     the clip's front / side / back presets and 45° off its front (the
+     captions give the azimuths). `window.__demoReady` turns true when done.
 3. **Screenshots**: `node scripts/shoot-clips.mjs --url http://localhost:5199
    --out ./.shots [--cell 300] [clip-id …]` saves `<out>/<id>.png` sheets and
    prints the validator report (exit 1 on failure);
@@ -317,7 +327,9 @@ directions nlerp, root slerp) when a clip is easier to write as start/end poses.
 - [ ] **Penetrating pads / rollers** — use the machine helpers
       (`ankleAt(lever)`, `plant(travel)`) and pad contacts (`shinPadL`, `calfPadL`).
 - [ ] **Wrong facing** — the figure faces +Z by default; left is +X. A lying
-      figure's `up` is its head direction. Check the `front`/`side` sheet columns.
+      figure's `up` is its head direction. A set-up turned any other way needs
+      `camera.facingDeg`, or the Front/Side/Back buttons show the wrong side.
+      Check the `front`/`side` sheet columns.
 - [ ] **Elbow/knee flipping** — keep poles roughly perpendicular to the limb and
       continuous over the rep (body-space poles are the safest); validator flags flips.
 - [ ] **Hyperextended / clamped joints** — keep lockouts soft (elbows ~8–12°,
