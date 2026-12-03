@@ -126,6 +126,10 @@ describe('setsPerMuscle: custom exercise without a primary muscle', () => {
     }))
     expect(v).toEqual({ 'side-delts': 2, triceps: 1 })
   })
+  it('ignores sets of an id with no definition', () => {
+    const v = setsPerMuscle([set('a', 30, 10, 1, 'normal', null, 'gone')], () => ({ primary: [], secondary: [], group: 'core', missing: true }))
+    expect(v).toEqual({})
+  })
 })
 
 describe('calendarDaysBetween', () => {

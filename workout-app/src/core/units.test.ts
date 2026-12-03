@@ -52,17 +52,27 @@ describe('snapLoadKg', () => {
 })
 
 describe('snapForeignLoadKg', () => {
-  it('snaps loads from the other unit to a loadable step', () => {
-    expect(toDisplay(snapForeignLoadKg(70, 'lb'), 'lb')).toBeCloseTo(155, 4)
+  it('snaps loads entered in the other unit down to a loadable step', () => {
+    expect(toDisplay(snapForeignLoadKg(70, 'lb'), 'lb')).toBeCloseTo(152.5, 4)
     expect(toDisplay(snapForeignLoadKg(65, 'lb'), 'lb')).toBeCloseTo(142.5, 4)
-    expect(toDisplay(snapForeignLoadKg(45, 'lb'), 'lb')).toBeCloseTo(100, 4)
-    expect(snapForeignLoadKg(fromDisplay(135, 'lb'), 'kg')).toBe(61.25)
+    expect(toDisplay(snapForeignLoadKg(45, 'lb'), 'lb')).toBeCloseTo(97.5, 4)
+    expect(snapForeignLoadKg(fromDisplay(135, 'lb'), 'kg')).toBe(60)
+    expect(snapForeignLoadKg(Number(fromDisplay(135, 'lb').toFixed(4)), 'kg')).toBe(60)
+    // Assistance: down = more assistance (easier), never less.
     expect(toDisplay(snapForeignLoadKg(-20, 'lb'), 'lb')).toBeCloseTo(-45, 4)
   })
-  it("leaves loads entered in the display unit alone", () => {
+  it('never turns a same-weight plan into a heavier weight', () => {
+    for (let kg = 1; kg <= 200; kg += 0.5) expect(snapForeignLoadKg(kg, 'lb')).toBeLessThanOrEqual(kg + 1e-9)
+  })
+  it('leaves loads entered in the display unit alone, odd ones included', () => {
     expect(snapForeignLoadKg(6.8, 'kg')).toBe(6.8)
     expect(snapForeignLoadKg(61.25, 'kg')).toBe(61.25)
-    const lb = snapLoadKg(fromDisplay(137.5, 'lb'), 'lb', 1)
-    expect(snapForeignLoadKg(lb, 'lb')).toBe(lb)
+    // lb entries as the keypad stores them (kg to 4 decimals) and as imports store them (6).
+    for (let lb = 1; lb <= 400; lb += 0.5) {
+      const k4 = Number(fromDisplay(lb, 'lb').toFixed(4))
+      const k6 = Number(fromDisplay(lb, 'lb').toFixed(6))
+      expect(snapForeignLoadKg(k4, 'lb')).toBe(k4)
+      expect(snapForeignLoadKg(k6, 'lb')).toBe(k6)
+    }
   })
 })

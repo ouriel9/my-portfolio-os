@@ -170,6 +170,8 @@ export function CustomExerciseSheet({
   const [d, setD] = useState<Draft>(() => draftFrom(exercise, locale, initialName, initialGroup, settings.defaultRestSec))
   const [nameError, setNameError] = useState<string | null>(null)
   const [muscleError, setMuscleError] = useState<string | null>(null)
+  // Muscles the lifter chose (or an edited exercise's saved ones) are never replaced by a group change.
+  const [musclesChosen, setMusclesChosen] = useState(!!exercise)
   const primaryRef = useRef<HTMLElement>(null)
   const [saving, setSaving] = useState(false)
   const [demoOpen, setDemoOpen] = useState(false)
@@ -184,19 +186,24 @@ export function CustomExerciseSheet({
     setD(draftFrom(exercise, locale, initialName, initialGroup, settings.defaultRestSec))
     setNameError(null)
     setMuscleError(null)
+    setMusclesChosen(!!exercise)
     setAllMuscles(false)
   }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }))
 
-  /** A new group swaps the preselected muscle while the lifter has not chosen muscles of their own. */
-  const setGroup = (g: MuscleGroup) =>
-    setD((x) => {
-      const untouched = !x.primary.length || (x.primary.length === 1 && x.primary[0] === GROUP_MAIN_MUSCLE[x.group])
-      if (!untouched) return { ...x, group: g }
-      const main = GROUP_MAIN_MUSCLE[g]
-      return { ...x, group: g, primary: [main], secondary: x.secondary.filter((m) => m !== main) }
-    })
+  /**
+   * A new group swaps the preselected muscle of a NEW exercise while the lifter has not chosen
+   * muscles; an empty choice is filled too (it can't be saved). Chosen and saved muscles stay.
+   */
+  const setGroup = (g: MuscleGroup) => {
+    const main = GROUP_MAIN_MUSCLE[g]
+    const swap = !musclesChosen || !d.primary.length
+    if (swap) setMuscleError(null)
+    setD((x) =>
+      swap ? { ...x, group: g, primary: [main], secondary: x.secondary.filter((m) => m !== main) } : { ...x, group: g },
+    )
+  }
 
   // Related muscles of the chosen group first; the rest on demand (selected ones always stay visible).
   const muscleOrder = useMemo(() => {
@@ -383,6 +390,7 @@ export function CustomExerciseSheet({
                   selected={d.primary.includes(m)}
                   onToggle={() => {
                     setMuscleError(null)
+                    setMusclesChosen(true)
                     setD((x) => ({ ...x, primary: toggle(x.primary, m), secondary: x.secondary.filter((s) => s !== m) }))
                   }}
                 >

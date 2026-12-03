@@ -151,6 +151,8 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
   }, [sets, session.exercises])
 
   const registry = useRef(new Map<string, ExInfo>())
+  const [, setRegistryTick] = useState(0)
+  const bumpRegistry = useCallback(() => setRegistryTick((n) => n + 1), [])
 
   const [pad, setPad] = useState<PadTarget | null>(null)
   const [focusSetId, setFocusSetId] = useState<string | null>(null)
@@ -407,8 +409,16 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
       toggle: (id) => void toggle(id),
       openPad,
       register: (info) => {
+        const before = registry.current.get(info.se.id)
         registry.current.set(info.se.id, info)
         refreshRestMeta()
+        // The keypad reads its step from the registry while rendering: re-render it when the open
+        // exercise's step changes (blocks register after the page has rendered).
+        if (before && before.incrementKg !== info.incrementKg) {
+          const pad = latest.current.pad
+          const padSet = pad && latest.current.sets.find((x) => x.id === pad.setId)
+          if (padSet?.sessionExerciseId === info.se.id) bumpRegistry()
+        }
       },
       copyPrevious: (setId) => {
         const s = latest.current.sets.find((x) => x.id === setId)
@@ -471,7 +481,7 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
       },
     }),
     // Sheet `show`/`hide` only call stable state setters; handlers read state from `latest`.
-    [toggle, openPad, ensureVisible, stopStopwatch, refreshRestMeta, undoToast],
+    [toggle, openPad, ensureVisible, stopStopwatch, refreshRestMeta, undoToast, bumpRegistry],
   )
 
   /* ── exercise ⋯ actions ── */

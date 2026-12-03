@@ -57,10 +57,12 @@ export function ExerciseBlock({ se, ex, sets, prefs, supersetIndex, targetKg = n
     const loads = (recent?.[0]?.sets ?? []).filter((x) => x.done && x.weightKg != null).map((x) => x.weightKg!)
     return inferIncrementKg(ex.incrementKg, loads, units)
   }, [prefs?.incrementKg, recent, ex.incrementKg, units])
-  // The keypad's ± step also follows the weights typed today (a first 12.5 kg dumbbell set steps
-  // by 2.5, not the default 2). Suggestions keep the history-based step above.
+  // The keypad's ± step also follows the weights ticked today (after a first 12.5 kg dumbbell set,
+  // the next sets step by 2.5, not the default 2). Only ticked sets: a weight being typed or
+  // stepped is half-done and must not move the step under the lifter's thumb. Suggestions keep
+  // the history-based step above.
   const todayLoads = sets
-    .filter((x) => x.weightKg != null)
+    .filter((x) => x.done && x.weightKg != null)
     .map((x) => x.weightKg!)
     .join(',')
   const stepKg = useMemo(() => {

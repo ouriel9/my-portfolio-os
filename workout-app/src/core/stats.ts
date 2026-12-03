@@ -319,13 +319,13 @@ export const isHardSet = (s: WorkoutSet) => isWorkingSet(s) && (s.rpe == null ||
  */
 export function setsPerMuscle(
   sets: WorkoutSet[],
-  lookup: (exerciseId: string) => (Pick<ExerciseDef, 'primary' | 'secondary'> & { group?: MuscleGroup }) | undefined,
+  lookup: (exerciseId: string) => (Pick<ExerciseDef, 'primary' | 'secondary' | 'missing'> & { group?: MuscleGroup }) | undefined,
 ): Partial<Record<MuscleId, number>> {
   const out: Partial<Record<MuscleId, number>> = {}
   for (const s of sets) {
     if (!isHardSet(s)) continue
     const ex = lookup(s.exerciseId)
-    if (!ex) continue
+    if (!ex || ex.missing) continue
     const credit = new Map<MuscleId, number>()
     for (const m of ex.secondary) credit.set(m, 0.5)
     // A custom exercise saved with a group but no primary muscle still counts toward that group.

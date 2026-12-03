@@ -125,6 +125,11 @@ export interface ExerciseDef {
    * logged history still resolves its name. Set via repo.archiveCustomExercise.
    */
   archived?: boolean
+  /**
+   * Placeholder for an id that has no definition (a set from a backup whose custom exercise is
+   * gone; data/library unknownExercise). Its sets count toward no muscle.
+   */
+  missing?: boolean
   /** Alternatives the user can swap to in one tap. */
   alternatives?: ID[]
   /**

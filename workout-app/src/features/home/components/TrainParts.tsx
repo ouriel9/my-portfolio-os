@@ -5,6 +5,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'wouter'
 import type { ExerciseDef, Program, ProgramExercise, ProgramWorkout } from '@/core/types'
+import { snapForeignLoadKg } from '@/core/units'
+import { useUnits } from '@/ui/units'
 import { routes } from '@/app/routes'
 import { fmtDate, fmtRelativeDays, useL, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
@@ -209,6 +211,7 @@ function Scheme({ slot, duration }: { slot: Pick<ProgramExercise, 'sets' | 'repM
 function LastValue({ ex, last, restartKg }: { ex: ExerciseDef; last: LastLoad | undefined; restartKg: number | null }) {
   const c = useStrings(common)
   const t = useStrings(homeStrings)
+  const units = useUnits()
   if (!last) return null
   const cls = 'ms-auto shrink-0 text-label text-ink'
   if (restartKg != null && last.load != null && ex.logType !== 'duration') {
@@ -230,19 +233,22 @@ function LastValue({ ex, last, restartKg }: { ex: ExerciseDef; last: LastLoad | 
     return <Duration seconds={last.durationSec} format="seconds" className={cls} />
   }
   if (last.load == null) return null
+  // The working weight the workout will put in its sets: a load logged in the other unit reads
+  // as a loadable one here too (152.5 lb, not 154.3), as in the logger's ghosts.
+  const load = snapForeignLoadKg(last.load, units, ex.incrementKg)
   if (ex.logType === 'bodyweight_reps') {
-    if (last.load === 0) return <span className="ms-auto shrink-0 text-caption text-ink-2">{c.bodyweight}</span>
-    return <Weight kg={last.load} sign className={cls} />
+    if (load === 0) return <span className="ms-auto shrink-0 text-caption text-ink-2">{c.bodyweight}</span>
+    return <Weight kg={load} sign className={cls} />
   }
   if (ex.perHand)
     return (
       // Dumbbells are logged per hand (as in the workout logger), so say so next to the number.
       <span className="ms-auto flex shrink-0 flex-col items-end text-end">
-        <Weight kg={last.load} className="text-label text-ink" />
+        <Weight kg={load} className="text-label text-ink" />
         <span className="text-caption text-ink-2">{c.perHand}</span>
       </span>
     )
-  return <Weight kg={last.load} className={cls} />
+  return <Weight kg={load} className={cls} />
 }
 
 /* ───────────────────────── Session progress ───────────────────────── */

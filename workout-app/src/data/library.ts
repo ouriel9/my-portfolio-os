@@ -55,6 +55,7 @@ export function unknownExercise(id: string): ExerciseDef {
     incrementKg: 2.5,
     animation: null,
     custom: true,
+    missing: true,
   }
 }
 

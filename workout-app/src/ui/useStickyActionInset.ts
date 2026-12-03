@@ -18,7 +18,7 @@
  * Several elements at once publish the tallest. The tab bar and the workout docks are already
  * accounted for (--shell-bottom, --rest-dock-h, --pad-dock-h); don't add them here.
  */
-import { useLayoutEffect, type RefObject } from 'react'
+import { useLayoutEffect, useState, type RefObject } from 'react'
 
 const registries = new Map<string, Map<symbol, number>>()
 
@@ -27,10 +27,22 @@ function publish(name: string) {
   document.documentElement.style.setProperty(name, `${h}px`)
 }
 
+/**
+ * The element behind `ref`, as state: a ref filled in a later render (a page that first shows a
+ * skeleton, then the content) re-runs the effects that depend on it.
+ */
+function useTrackedElement(ref: RefObject<HTMLElement | null>): HTMLElement | null {
+  const [el, setEl] = useState<HTMLElement | null>(null)
+  useLayoutEffect(() => {
+    if (ref.current !== el) setEl(ref.current)
+  })
+  return el
+}
+
 /** Publishes the element's height (border box) as `name` on <html> while mounted and `active`. */
 export function usePublishedHeight(ref: RefObject<HTMLElement | null>, name: `--${string}`, active = true) {
+  const el = useTrackedElement(ref)
   useLayoutEffect(() => {
-    const el = ref.current
     if (!active || !el) return
     const key = Symbol(name)
     const heights = registries.get(name) ?? new Map<symbol, number>()
@@ -47,17 +59,37 @@ export function usePublishedHeight(ref: RefObject<HTMLElement | null>, name: `--
       heights.delete(key)
       publish(name)
     }
-  }, [ref, name, active])
+  }, [el, name, active])
 }
 
 /** Height a bottom toast may take (two lines at the current text size), for the reach test below. */
 const TOAST_ROOM_REM = 5
+
+/** Space between stacked toasts (the Toaster's `gap`). */
+const TOAST_GAP = 8
+
+/**
+ * Height of the bottom toast stack once expanded (px). Several Undo toasts stack, and the stack
+ * fans out upward while a finger or pointer rests on it, so the whole stack must clear the action,
+ * not just the front toast. At large text one toast alone can be far taller than two lines.
+ */
+function bottomToastStack(): number {
+  let h = 0
+  let n = 0
+  for (const t of document.querySelectorAll<HTMLElement>('[data-sonner-toast][data-y-position="bottom"]')) {
+    if (t.dataset.removed === 'true' || t.dataset.visible === 'false') continue
+    // A collapsed toast behind the front one takes the front's height; its own is --initial-height.
+    h += parseFloat(t.style.getPropertyValue('--initial-height')) || t.offsetHeight
+    n++
+  }
+  return n ? h + TOAST_GAP * (n - 1) : 0
+}
 const px = (root: HTMLElement, name: string) => parseFloat(root.style.getPropertyValue(name)) || 0
 
 export function useStickyActionInset(ref: RefObject<HTMLElement | null>, active = true) {
   const name = '--sticky-action-h'
+  const el = useTrackedElement(ref)
   useLayoutEffect(() => {
-    const el = ref.current
     if (!active || !el) return
     const key = Symbol(name)
     const heights = registries.get(name) ?? new Map<symbol, number>()
@@ -76,7 +108,7 @@ export function useStickyActionInset(ref: RefObject<HTMLElement | null>, active 
       const above = edge - r.top
       const rem = parseFloat(getComputedStyle(root).fontSize) || 16
       // A toast below the action (inset 0) clears it once its top is this far above the edge.
-      const reach = r.height + 16 + TOAST_ROOM_REM * rem
+      const reach = r.height + 16 + Math.max(TOAST_ROOM_REM * rem, bottomToastStack())
       heights.set(key, above > 0 && above < reach ? Math.ceil(above) : 0)
       publish(name)
     }
@@ -88,17 +120,23 @@ export function useStickyActionInset(ref: RefObject<HTMLElement | null>, active 
     const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule)
     ro?.observe(el)
     ro?.observe(document.body)
+    // The action also moves without resizing anything observable: rows removed above it on a page
+    // that still fills the screen (body keeps its min-height). A toast appearing is a DOM change
+    // too, so the inset is always fresh, and sized to the real toast, when one shows.
+    const mo = typeof MutationObserver === 'undefined' ? null : new MutationObserver(schedule)
+    mo?.observe(document.body, { childList: true, subtree: true })
     addEventListener('scroll', schedule, { passive: true })
     addEventListener('resize', schedule)
     return () => {
       cancelAnimationFrame(frame)
       ro?.disconnect()
+      mo?.disconnect()
       removeEventListener('scroll', schedule)
       removeEventListener('resize', schedule)
       heights.delete(key)
       publish(name)
     }
-  }, [ref, active])
+  }, [el, active])
 }
 
 export function useTopBarInset(ref: RefObject<HTMLElement | null>, active = true) {
