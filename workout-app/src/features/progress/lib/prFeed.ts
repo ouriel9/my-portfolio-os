@@ -7,7 +7,9 @@
  *  - each later set is compared with every earlier working set (earlier sessions and
  *    earlier sets of the same session), so two equal sets in a row count once;
  *  - e1RM PRs only from ≤ 10 performed reps, never RPE-adjusted, never for bodyweight
- *    exercises or drop sets; assisted sets only earn "less assistance" or rep PRs.
+ *    exercises or drop sets, and only against an earlier such set (the first one is the
+ *    baseline); assisted sets only earn "less assistance" or rep PRs, and the first strict
+ *    set (0 kg) after assisted ones is "less assistance" too.
  * prFeed.test.ts checks equivalence with prsForSet on randomised histories.
  */
 import { estimate1RM } from '@/core/lifting'
@@ -50,10 +52,13 @@ const repKey = (kg: number) => Math.round(kg * 100)
 /** Running record state of one exercise (mirrors prsForSet's view of `history`). */
 export class PRTracker {
   count = 0
-  private bestE = 0
+  /** Best e1RM of the ≤ 10-rep sets so far (null: none yet, so no e1RM PR is possible). */
+  private bestE: number | null = null
   private maxAll = -Infinity
   private maxPos = -Infinity
   private maxNeg = -Infinity
+  /** A strict or weighted set (≥ 0 kg) has been logged. */
+  private unassisted = false
   private repsAt = new Map<number, number>()
   constructor(private traits: LoadTraits = {}) {}
 
@@ -64,12 +69,14 @@ export class PRTracker {
     const w = s.weightKg ?? 0
     const bw = !!this.traits.bodyweight
     const e = prE1RM(s, this.traits)
-    if (e != null && e > this.bestE + LOAD_EPS) out.push('e1rm')
+    if (e != null && this.bestE != null && e > this.bestE + LOAD_EPS) out.push('e1rm')
     if (!bw || w > 0) {
       const best = bw ? (this.maxPos > -Infinity ? this.maxPos : 0) : this.maxAll
       if (w > best + LOAD_EPS) out.push('weight')
     }
-    if (bw && w < 0 && this.maxNeg > -Infinity && w > this.maxNeg + LOAD_EPS) out.push('assist')
+    if (bw && w < 0) {
+      if (this.maxNeg > -Infinity && w > this.maxNeg + LOAD_EPS) out.push('assist')
+    } else if (bw && Math.abs(w) < LOAD_EPS && this.maxNeg > -Infinity && !this.unassisted) out.push('assist')
     if (!out.length) {
       const k = repKey(w)
       let bestReps = -1
@@ -88,10 +95,11 @@ export class PRTracker {
     this.count++
     const w = s.weightKg ?? 0
     const e = prE1RM(s, this.traits)
-    if (e != null && e > this.bestE) this.bestE = e
+    if (e != null && (this.bestE == null || e > this.bestE)) this.bestE = e
     if (w > this.maxAll) this.maxAll = w
     if (w > 0 && w > this.maxPos) this.maxPos = w
     if (w < 0 && w > this.maxNeg) this.maxNeg = w
+    if (w > -LOAD_EPS) this.unassisted = true
     const k = repKey(w)
     const r = s.reps ?? 0
     if (r > (this.repsAt.get(k) ?? -1)) this.repsAt.set(k, r)

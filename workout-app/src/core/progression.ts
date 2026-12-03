@@ -9,6 +9,8 @@
  *     jump → miss → deload → same-weight loop for coarse increments.
  *  2. Below the range two sessions in a row at the same load → deload
  *     (min(floor(load·0.9), load − inc)).
+ *     Barbell loads never go below the empty bar (`barKg`): a deload stops at the bar, and at
+ *     the bar itself a break restarts at the bar (the reps drop) and two misses hold it.
  *  3. Below the range once → hold.
  *  4. Otherwise: +1 rep on each set that is below the top (per-set targets).
  *
@@ -25,7 +27,7 @@
  * (135 lb → 140 lb), so a one-tap commit never stores 137.8 lb.
  */
 import { calendarDaysBetween } from './dates'
-import { estimate1RM, repsForLoad } from './lifting'
+import { barForUnits, epley, estimate1RM, repsForLoad } from './lifting'
 import { fromDisplayClean, snapForeignLoadKg, snapTo, stepFor, toDisplay } from './units'
 import type { Units, WorkoutSet } from './types'
 
@@ -59,6 +61,22 @@ export interface SessionSets {
 
 const isWorking = (s: WorkoutSet) => s.done && s.kind !== 'warmup' && s.reps != null && s.reps > 0
 const EPS = 0.05
+
+/** Most reps the feasibility check reads: the domain of `repsForLoad`, its inverse. */
+const JUMP_MAX_REPS = 30
+
+/**
+ * e1RM for the weight-jump feasibility check: the reps performed (the 2–10 blend, then Epley),
+ * so isolation ranges that top out above the chart's 12-rep cap (10–15, 12–20, 15–25) can still
+ * earn a heavier weight. Only the ratio between the two loads matters here (the estimate goes
+ * straight back into `repsForLoad`), so Epley's drift past ~10 reps does not; a cap below
+ * repMin (15 against a 15–25 range) would make every jump look infeasible. Never null for a
+ * load > 0.
+ */
+function jumpE1RM(load: number, reps: number): number {
+  const r = Math.min(reps, JUMP_MAX_REPS)
+  return estimate1RM(load, r) ?? epley(load, r)
+}
 
 /** Most common (modal) working load of a session — the "working weight". */
 export function workingLoad(sets: WorkoutSet[]): number | null {
@@ -94,6 +112,11 @@ export interface SuggestOptions {
   now?: number
   /** The user's unit: suggested loads are rounded to its grid. Default kg. */
   units?: Units
+  /**
+   * The empty bar (kg, settings) when the exercise is loaded on one (equipment 'barbell'):
+   * deloads never suggest less. Omit for every other exercise.
+   */
+  barKg?: number
 }
 
 /**
@@ -131,7 +154,7 @@ export function suggestNext(
   incrementKg: number,
   opts: SuggestOptions | number = {},
 ): Suggestion {
-  const { now = Date.now(), units = 'kg' } = typeof opts === 'number' ? { now: opts } : opts
+  const { now = Date.now(), units = 'kg', barKg } = typeof opts === 'number' ? { now: opts } : opts
   const last = history.find((h) => h.sets.some(isWorking))
   if (!last) return { kind: 'new', weightKg: null, reps: repMin }
   // Working sets that carry the plan (drop sets are paired and ghosted on their own).
@@ -159,11 +182,14 @@ export function suggestNext(
   // A load logged in the other unit is offered on this unit's grid (154.32 lb → 155 lb).
   const target = (s: Suggestion) =>
     withTargets({ ...s, weightKg: s.weightKg == null ? null : snapForeignLoadKg(s.weightKg, units, inc) }, reps, repMin, repMax)
+  // A deload never goes below the empty bar (the bar on this unit's grid); a load at or under it stays.
+  const bar = barKg != null && barKg > 0 ? barForUnits(barKg, units) : 0
+  const lighter = (pct: number) => Math.max(deloadTarget(load, inc, pct, units), Math.min(bar, load))
 
   // 0. Breaks
   if (gapDays > 20) {
     const pct = gapDays > 90 ? 0.3 : gapDays > 41 ? 0.2 : 0.1
-    const w = load > 0 ? deloadTarget(load, inc, pct, units) : load
+    const w = load > 0 ? lighter(pct) : load
     return target({ kind: 'deload', reason: 'break', weightKg: w, reps: repMin, gapDays })
   }
   if (gapDays > 10) return target({ kind: 'hold', reason: 'break', weightKg: load, reps: null, gapDays })
@@ -174,7 +200,7 @@ export function suggestNext(
     const step = stepFor(units, inc)
     const next = fromDisplayClean(roundTo(toDisplay(load, units) + step, step), units)
     if (load <= 0) return target({ kind: 'weight', weightKg: next, reps: repMin })
-    const e1 = Math.max(...reps.map((r) => estimate1RM(load, Math.min(r, 15)) ?? 0))
+    const e1 = Math.max(...reps.map((r) => jumpE1RM(load, r)))
     const predicted = repsForLoad(e1, next)
     if (predicted >= repMin || Math.min(...reps) >= repMax + 3) {
       return target({ kind: 'weight', weightKg: next, reps: Math.max(repMin, Math.min(repMax, Math.floor(predicted))) })
@@ -192,7 +218,9 @@ export function suggestNext(
       Math.abs(prevLoad - load) < EPS &&
       prev.sets.filter((s) => isWorking(s) && Math.abs((s.weightKg ?? 0) - load) < EPS).some((s) => (s.reps ?? 0) < repMin)
     if (prevBelow && load > 0) {
-      return target({ kind: 'deload', reason: 'misses', weightKg: deloadTarget(load, inc, 0.1, units), reps: repMin })
+      const w = lighter(0.1)
+      // Already at the empty bar there is nothing lighter to load: hold it and rebuild the reps.
+      if (w < load - EPS) return target({ kind: 'deload', reason: 'misses', weightKg: w, reps: repMin })
     }
     return target({ kind: 'hold', weightKg: load, reps: null })
   }

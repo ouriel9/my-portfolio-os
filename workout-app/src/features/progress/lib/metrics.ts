@@ -56,7 +56,13 @@ export interface MetricPoint {
   sessionId: string
   at: number
   value: number
-  /** Beat every earlier value of this metric (never the first session, never a low-confidence estimate). */
+  /**
+   * Beat every earlier value of this metric (never the first session, never a low-confidence
+   * estimate). e1RM follows the PR rule instead of the plotted (RPE-adjusted) value: a set of
+   * the session earned an e1RM PR (`e1rmPR`, judged set by set from performed reps ≤ 10), so
+   * bodyweight exercises and the first ≤ 10-rep set never flag one (as in the banner and the
+   * PR feed).
+   */
   pr: boolean
   lowConfidence: boolean
   point: ProgressPoint
@@ -70,7 +76,7 @@ export function metricSeries(series: Array<SeriesPoint & { maxSec?: number }>, m
     const v = metricValue(p, m)
     if (v == null || !Number.isFinite(v)) continue
     const low = m === 'e1rm' && p.e1rmLowConfidence
-    const pr = out.length > 0 && !low && v > best + 1e-6
+    const pr = m === 'e1rm' ? !low && p.e1rmPR : out.length > 0 && v > best + 1e-6
     out.push({ sessionId: p.sessionId, at: p.at, value: v, pr, lowConfidence: low, point: { maxSec: 0, ...p } })
     if (v > best) best = v
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { prsForSet } from '@/core/stats'
+import { buildPRBook, prsForSet } from '@/core/stats'
 import type { Session, WorkoutSet } from '@/core/types'
 import { makeBodyweightAt } from './bodyweight'
 import { roundShown } from '../format'
@@ -74,7 +74,7 @@ describe('PR feed builder', () => {
     expect(r.events[0].kinds).not.toContain('e1rm')
   })
 
-  it('matches core prsForSet on randomised histories', () => {
+  it('matches core prsForSet (and the e1RM chart flags) on randomised histories', () => {
     let seed = 7
     const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32)
     for (let trial = 0; trial < 40; trial++) {
@@ -87,7 +87,8 @@ describe('PR feed builder', () => {
         for (let k = 0; k < count; k++) {
           const w = bodyweight ? Math.round((rand() * 40 - 25) / 2.5) * 2.5 : 40 + Math.round((rand() * 30) / 2.5) * 2.5
           const kind = rand() < 0.1 ? 'warmup' : rand() < 0.1 ? 'drop' : 'normal'
-          sets.push(set(`t${trial}-${s}`, w, 3 + Math.floor(rand() * 10), t++, kind))
+          // 3–15 reps: histories with only 11+ rep sets have no e1RM baseline yet.
+          sets.push(set(`t${trial}-${s}`, w, 3 + Math.floor(rand() * 13), t++, kind))
         }
       }
       const { kindsBySet } = exercisePRs('ex', sets, traits)
@@ -97,7 +98,20 @@ describe('PR feed builder', () => {
         const history = sets.filter((h) => h.completedAt < s.completedAt)
         expect(kindsBySet.get(s.id) ?? []).toEqual(prsForSet(s, history, traits))
       }
+      // The e1RM chart flags exactly the sessions with an e1RM PR set (low-confidence points aside).
+      const e1rmSessions = new Set(sets.filter((s) => kindsBySet.get(s.id)?.includes('e1rm')).map((s) => s.sessionId))
+      for (const p of metricSeries(exerciseSeries(sets, traits), 'e1rm')) {
+        expect(p.pr).toBe(!p.lowConfidence && e1rmSessions.has(p.sessionId))
+      }
     }
+  })
+
+  it('assisted → strict: the first 0 kg set is "less assistance", later ones are rep records', () => {
+    const traits = { bodyweight: true }
+    const strict = set('c', 0, 3, 20)
+    const r = exercisePRs('pu', [set('a', -10, 8, 1), set('b', -5, 8, 10), strict, set('d', 0, 5, 30)], traits)
+    expect(r.events.map((e) => e.kind)).toEqual(['assist', 'assist', 'reps'])
+    expect(r.kindsBySet.get(strict.id)).toEqual(['assist'])
   })
 
   it('aggregates across exercises, newest first, with per-session counts', () => {
@@ -115,6 +129,40 @@ describe('PR feed builder', () => {
 
 /* ───────────────────────── Metrics ───────────────────────── */
 
+describe('no baseline, no PR: every surface agrees', () => {
+  // Decision: an exercise's first session, and for e1RM its first set of ≤ 10 performed reps,
+  // only set the baseline. The PR book keeps them as records, but the live banner, the workout
+  // summary (prsForSet), the PR feed and history marks (exercisePRs) and the chart flags
+  // (metricSeries) never announce them as a new PR.
+  it('a fatigued 40 × 10 after 40 × 12–14 is not an e1RM PR anywhere', () => {
+    const sets = [set('a', 40, 12, 1), set('a', 40, 13, 2), set('b', 40, 14, 10), set('b', 40, 12, 11), set('b', 40, 10, 12)]
+    const fatigued = sets[4]
+    expect(prsForSet(fatigued, sets.slice(0, 4))).toEqual([])
+    const { events, kindsBySet } = exercisePRs('ex', sets)
+    expect(kindsBySet.get(fatigued.id)).toBeUndefined()
+    expect(events.map((e) => e.kinds)).toEqual([['reps']])
+    expect(buildPRBook(sets).e1rm?.setId).toBe(fatigued.id)
+  })
+  it('the chart flags the first e1RM that beats an earlier ≤ 10-rep estimate, as the feed does', () => {
+    const sets = [set('a', 30, 12, 1), set('b', 40, 10, 10), set('c', 42.5, 10, 20)]
+    expect(metricSeries(exerciseSeries(sets), 'e1rm').map((p) => p.pr)).toEqual([false, false, true])
+    expect(prsForSet(sets[1], [sets[0]])).toEqual(['weight'])
+    const { kindsBySet } = exercisePRs('ex', sets)
+    expect(kindsBySet.get(sets[1].id)).toEqual(['weight'])
+    expect(kindsBySet.get(sets[2].id)).toEqual(['e1rm', 'weight'])
+  })
+  it('the baseline can be set earlier in the same session: a pyramid flags the chart as the feed does', () => {
+    // 12+ rep history, then 40 × 10 (baseline), 45 × 10 and 50 × 8 beat it in the same session.
+    const sets = [set('a', 30, 12, 1), set('b', 40, 10, 10), set('b', 45, 10, 11), set('b', 50, 8, 12)]
+    expect(prsForSet(sets[2], sets.slice(0, 2))).toEqual(['e1rm', 'weight'])
+    expect(exercisePRs('ex', sets).events.map((e) => e.kind)).toEqual(['e1rm'])
+    expect(metricSeries(exerciseSeries(sets), 'e1rm').map((p) => p.pr)).toEqual([false, true])
+    // …but never in an exercise's first session.
+    const first = [set('a', 40, 10, 1), set('a', 45, 10, 2)]
+    expect(metricSeries(exerciseSeries(first), 'e1rm').map((p) => p.pr)).toEqual([false])
+  })
+})
+
 describe('metric series', () => {
   const series = exerciseSeries([
     set('a', 60, 8, 1),
@@ -130,6 +178,25 @@ describe('metric series', () => {
     const s = exerciseSeries([set('a', 60, 8, 1), set('b', 70, 12, 10)])
     const pts = metricSeries(s, 'e1rm')
     expect(pts[1].lowConfidence).toBe(true)
+    expect(pts[1].pr).toBe(false)
+  })
+  it('e1RM chart PRs come from performed reps, never from RPE (100 × 6 @ 7 after 100 × 8)', () => {
+    const sets = [set('a', 100, 8, 1), set('b', 100, 8, 10), { ...set('c', 100, 6, 20), rpe: 7 }]
+    const pts = metricSeries(exerciseSeries(sets), 'e1rm')
+    // The plotted line still reads the RPE (≈ 129 against ≈ 125)…
+    expect(pts[2].value).toBeGreaterThan(pts[1].value)
+    // …but fewer reps at the same weight is no record, as in the banner and the PR feed.
+    expect(pts.map((p) => p.pr)).toEqual([false, false, false])
+    expect(prsForSet(sets[2], sets.slice(0, 2))).toEqual([])
+    expect(exercisePRs('ex', sets).events).toHaveLength(0)
+    const more = [...sets, set('d', 102.5, 8, 30)]
+    expect(metricSeries(exerciseSeries(more), 'e1rm').at(-1)!.pr).toBe(true)
+  })
+  it('bodyweight exercises: a heavier bodyweight alone never flags an e1RM PR', () => {
+    const t = { bodyweight: true }
+    const sets = [set('a', 0, 8, 1), set('b', 0, 8, 10)]
+    const pts = metricSeries(exerciseSeries(sets, t, (at) => (at < 5 ? 80 : 84)), 'e1rm')
+    expect(pts[1].value).toBeGreaterThan(pts[0].value)
     expect(pts[1].pr).toBe(false)
   })
   it('bodyweight exercises lead with reps; e1RM and volume need a bodyweight', () => {
