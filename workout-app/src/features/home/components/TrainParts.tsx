@@ -213,13 +213,9 @@ function LastValue({ ex, last, restartKg }: { ex: ExerciseDef; last: LastLoad | 
     return (
       <span className="ms-auto flex shrink-0 flex-col items-end text-end">
         <Weight kg={restartKg} sign={bw} className="text-label text-ink" />
+        {/* One fact per line (end-aligned), so nothing dangles when it wraps. */}
+        {ex.perHand && <span className="text-caption text-ink-2">{c.perHand}</span>}
         <span className="text-caption text-ink-2">
-          {ex.perHand && (
-            <>
-              {c.perHand}
-              <span aria-hidden>{' · '}</span>
-            </>
-          )}
           <Interp text={t.wasWeight} values={{ w: <Weight kg={last.load} sign={bw} showUnit={false} /> }} />
         </span>
       </span>

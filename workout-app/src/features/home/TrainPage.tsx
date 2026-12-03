@@ -6,7 +6,7 @@
  * "Resume" with elapsed time and set progress. Below: this week (inline, no
  * tiles) and the active program.
  */
-import { Fragment, useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useLocation } from 'wouter'
 import { weekStreak } from '@/core/dates'
 import { startSession } from '@/core/repo'
@@ -22,6 +22,9 @@ import { BarbellIcon, GearIcon, SwapIcon, WrenchIcon } from '@/ui/icons'
 import { cn } from '@/ui/cn'
 import { useUnits } from '@/ui/units'
 import { BidiText } from '@/features/exercises/components/BidiText'
+import { metaParts } from '@/features/exercises/text'
+import { localizedFocus } from '@/features/history/lib/focus'
+import { MetaLine } from '@/features/progress/components/MetaLine'
 import { Interp } from '@/features/programs/components/Interp'
 import { NewProgramSheet } from '@/features/programs/components/NewProgramSheet'
 import { isShortName, letterFor, plateLabel, splitLabel } from '@/features/programs/model'
@@ -141,44 +144,36 @@ function NextHero({ snap, program }: { snap: TrainSnapshot; program: Program }) 
       <PageHeader
         title={heading}
         leading={<DayPlate index={index} label={plateLabel(workout.name, index)} />}
-        subtitle={workout.focus || undefined}
+        subtitle={workout.focus ? <MetaLine>{metaParts(workout.focus)}</MetaLine> : undefined}
         actions={<HeaderActions />}
       />
 
       <div className="-mt-2 px-4">
-        {/* One quiet line; each item stays whole, wrapping only happens at the separators. */}
+        {/* One quiet line; items move to the next line whole and no line starts or ends with "·". */}
         <p className="text-caption text-ink-2">
-          {[
-            <span key="last">{lastDone(info?.lastEndedAt)}</span>,
-            workout.exercises.length > 0 && (
-              <span key="ex">
-                <Interp text={t.exercises(workout.exercises.length)} values={{ n: <Num value={workout.exercises.length} /> }} />
-              </span>
-            ),
-            minutes != null && (
-              <span key="min">
-                <Interp text={t.aboutMinutes} values={{ n: <Num value={minutes} unit={c.min} /> }} />
-              </span>
-            ),
-            kcal != null && (
-              <span key="kcal">
-                <span aria-hidden>
-                  <Interp text={t.aboutKcal} values={{ n: <Num value={kcal} unit={t.kcal} /> }} />
+          <MetaLine>
+            {[
+              <span key="last">{lastDone(info?.lastEndedAt)}</span>,
+              workout.exercises.length > 0 && (
+                <span key="ex">
+                  <Interp text={t.exercises(workout.exercises.length)} values={{ n: <Num value={workout.exercises.length} /> }} />
                 </span>
-                <span className="sr-only">{t.kcalLabel(kcal)}</span>
-              </span>
-            ),
-          ]
-            .filter(Boolean)
-            .map((item, i, all) => (
-              <Fragment key={i}>
-                <span className="whitespace-nowrap">
-                  {item}
-                  {i < all.length - 1 && <span aria-hidden>{' ·'}</span>}
+              ),
+              minutes != null && (
+                <span key="min">
+                  <Interp text={t.aboutMinutes} values={{ n: <Num value={minutes} unit={c.min} /> }} />
                 </span>
-                {i < all.length - 1 && ' '}
-              </Fragment>
-            ))}
+              ),
+              kcal != null && (
+                <span key="kcal">
+                  <span aria-hidden>
+                    <Interp text={t.aboutKcal} values={{ n: <Num value={kcal} unit={t.kcal} /> }} />
+                  </span>
+                  <span className="sr-only">{t.kcalLabel(kcal)}</span>
+                </span>
+              ),
+            ].filter(Boolean)}
+          </MetaLine>
         </p>
         {next.overridden && <p className="text-caption text-ink-2">{t.pickedInstead(p.workout(next.rotation.name))}</p>}
       </div>
@@ -260,9 +255,10 @@ function ActiveHero({ snap, session }: { snap: TrainSnapshot; session: Session }
   const t = useStrings(homeStrings)
   const p = useStrings(programStrings)
   const c = useStrings(common)
-  const { text } = useL()
+  const { text, locale } = useL()
   const [, navigate] = useLocation()
   const lookup = useExerciseLookup()
+  const focus = localizedFocus(session.focus, locale)
   const program = snap.program && snap.program.id === session.programId ? snap.program : null
   const index = program ? program.workouts.findIndex((w) => w.id === session.workoutId) : -1
   const title = session.title.trim()
@@ -284,7 +280,9 @@ function ActiveHero({ snap, session }: { snap: TrainSnapshot; session: Session }
       <PageHeader
         title={heading}
         leading={<DayPlate index={index} label={label} />}
-        subtitle={session.focus || undefined}
+        // The focus was copied in the language of the moment the workout started: show a
+        // template line in the current language (history/lib/focus), as History does.
+        subtitle={focus ? <MetaLine>{metaParts(focus)}</MetaLine> : undefined}
         actions={<HeaderActions />}
       />
       <div className="-mt-2 flex flex-col gap-3 px-4">
@@ -347,13 +345,12 @@ function WeekSection({ snap, program }: { snap: TrainSnapshot; program: Program 
       </h2>
       <WeekStrip days={week} program={program} />
       <p className="mt-3 text-body text-ink-2">
-        <Interp text={t.weekCount(count)} values={{ n: <Num value={count} /> }} />
-        {streak >= 2 && (
-          <>
-            {' · '}
-            <Interp text={t.streak(streak)} values={{ n: <Num value={streak} /> }} />
-          </>
-        )}
+        <MetaLine>
+          {[
+            <Interp key="n" text={t.weekCount(count)} values={{ n: <Num value={count} /> }} />,
+            streak >= 2 && <Interp key="s" text={t.streak(streak)} values={{ n: <Num value={streak} /> }} />,
+          ].filter(Boolean)}
+        </MetaLine>
       </p>
     </section>
   )

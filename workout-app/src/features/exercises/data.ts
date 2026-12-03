@@ -10,6 +10,7 @@
 import { db, type FormaDB } from '@/core/db'
 import type { ExerciseDef, LogType, Program, WorkoutSet } from '@/core/types'
 import { uid } from '@/core/id'
+import { bestSetOf, traitsOf } from '@/core/stats'
 
 /* ───────────────────────── recent exercises ───────────────────────── */
 
@@ -44,26 +45,18 @@ export interface BestSet {
   completedAt: number
 }
 
-/** True when `a` is a better set than `b` for this log type. */
-function better(a: WorkoutSet, b: WorkoutSet, logType: LogType): boolean {
-  if (logType === 'duration') {
-    const da = a.durationSec ?? 0
-    const dbb = b.durationSec ?? 0
-    if (da !== dbb) return da > dbb
-  }
-  const wa = a.weightKg ?? 0
-  const wb = b.weightKg ?? 0
-  if (wa !== wb) return wa > wb
-  return (a.reps ?? 0) > (b.reps ?? 0)
-}
-
-/** The best working set (warm-ups excluded) of a list, or null. */
+/**
+ * The best working set (warm-ups excluded) of a list, or null. Loaded and
+ * bodyweight exercises rank exactly as the workout summary and Progress do
+ * (core/stats bestSetOf: estimated strength, so 90 × 10 beats 100 × 3; added load
+ * then reps for bodyweight work). Timed exercises rank by the longest hold.
+ */
 export function pickBestSet(sets: WorkoutSet[], logType: LogType = 'weight_reps'): WorkoutSet | null {
+  if (logType !== 'duration') return bestSetOf(sets.filter((s) => (s.reps ?? 0) > 0), traitsOf({ logType }))
   let best: WorkoutSet | null = null
   for (const s of sets) {
-    if (!s.done || s.kind === 'warmup') continue
-    if (logType === 'duration' ? !(s.durationSec || s.reps) : !s.reps) continue
-    if (!best || better(s, best, logType)) best = s
+    if (!s.done || s.kind === 'warmup' || !(s.durationSec || s.reps)) continue
+    if (!best || (s.durationSec ?? 0) > (best.durationSec ?? 0)) best = s
   }
   return best
 }

@@ -29,7 +29,8 @@ import { ExerciseTechnique } from './components/ExerciseTechnique'
 import { StickyBar } from './components/StickyBar'
 import { useExerciseById } from './hooks'
 import { exStrings } from './strings'
-import { exerciseCaption } from './text'
+import { exerciseCaptionParts } from './text'
+import { MetaLine } from '@/features/progress/components/MetaLine'
 
 const TABS: ExerciseTab[] = ['technique', 'progress', 'history', 'records']
 /** Shown alone (named by the tab label) when the labels do not fit, e.g. at 200 % text. */
@@ -91,7 +92,8 @@ function ExerciseView({ exercise, tab }: { exercise: ExerciseDef; tab: ExerciseT
   // "Chest · Barbell" (muscles · equipment) in both languages, as in the library and the picker.
   // In Hebrew the English name follows as a quieter line: it is what most gyms and videos call it.
   const otherName = locale === 'he' ? exercise.name.en : ''
-  const caption = exerciseCaption(exercise, c)
+  // Wraps between items, never leaving a "·" at a line's start or end (200 % text).
+  const caption = <MetaLine>{exerciseCaptionParts(exercise, c)}</MetaLine>
   const subtitle =
     otherName && otherName !== name ? (
       <>

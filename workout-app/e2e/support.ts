@@ -123,14 +123,24 @@ export function listRow(scope: Page | Locator, label: string) {
   return scope.locator('li').filter({ has: page.getByText(label, { exact: true }) })
 }
 
+/**
+ * Summary → "Done" → back on Train. The summary swallows taps for 400 ms after "Done" (a double
+ * tap must not land on the tab bar that appears in the same spot), so wait that out before the
+ * next tap, as a person would.
+ */
+export async function leaveSummary(page: Page) {
+  await page.getByRole('button', { name: 'סיום', exact: true }).click()
+  await expect(page).toHaveURL(/#\/$/)
+  await page.waitForTimeout(450)
+}
+
 /** One full bench session: set 1 typed (weight × reps), sets 2–4 ticked from their ghosts, finished. */
 export async function benchSession(page: Page, weight: string, reps: string, workout = 'A') {
   await startWorkout(page, workout)
   await enterSet(page, BENCH, 1, weight, reps)
   for (let n = 1; n <= 4; n++) await tickSet(page, BENCH, n)
   await finishWorkout(page, workout)
-  await page.getByRole('button', { name: 'סיום', exact: true }).click()
-  await expect(page).toHaveURL(/#\/$/)
+  await leaveSummary(page)
 }
 
 /**

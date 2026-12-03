@@ -8,10 +8,20 @@ interface CommonWords {
   equipment: Record<string, string>
 }
 
+/** ["Chest", "Barbell"]: primary muscles (max 2) then equipment, localized (the one meta order everywhere). */
+export function exerciseCaptionParts(ex: ExerciseDef, c: CommonWords): string[] {
+  const muscles = ex.primary.slice(0, 2).map((m) => c.muscles[m] ?? m)
+  return [...muscles, c.equipment[ex.equipment] ?? ex.equipment]
+}
+
 /** "Chest · Barbell" — primary muscles (max 2) and equipment, localized. */
 export function exerciseCaption(ex: ExerciseDef, c: CommonWords): string {
-  const muscles = ex.primary.slice(0, 2).map((m) => c.muscles[m] ?? m)
-  return [...muscles, c.equipment[ex.equipment] ?? ex.equipment].join(' · ')
+  return exerciseCaptionParts(ex, c).join(' · ')
+}
+
+/** A "·"-joined line ("Chest · Triceps · Abs") split into its items, for a wrapping MetaLine. */
+export function metaParts(line: string | null | undefined): string[] {
+  return (line ?? '').split(/\s+·\s+/).map((x) => x.trim()).filter(Boolean)
 }
 
 export interface ParsedTempo {

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { FormaDB } from '@/core/db'
 import type { Program, WorkoutSet } from '@/core/types'
+import { bestSetOf } from '@/core/stats'
 import { countExerciseSets, getLastBests, getRecentExerciseIds, pickBestSet, programExerciseOrder } from './data'
 
 let d: FormaDB
@@ -67,7 +68,7 @@ describe('getRecentExerciseIds', () => {
 })
 
 describe('pickBestSet', () => {
-  it('prefers heavier, then more reps, and skips warm-ups and empty sets', () => {
+  it('prefers more reps at a load, and skips warm-ups and empty sets', () => {
     const best = pickBestSet([
       set({ exerciseId: 'x', completedAt: 1, weightKg: 100, reps: 3, kind: 'warmup' }),
       set({ exerciseId: 'x', completedAt: 2, weightKg: 80, reps: 8 }),
@@ -75,6 +76,15 @@ describe('pickBestSet', () => {
       set({ exerciseId: 'x', completedAt: 4, weightKg: 85, reps: null }),
     ])
     expect(best).toMatchObject({ weightKg: 80, reps: 10 })
+  })
+
+  it('ranks loaded sets by estimated strength, like the summary and Progress (90 × 10 beats 100 × 3)', () => {
+    const sets = [
+      set({ exerciseId: 'x', completedAt: 1, weightKg: 100, reps: 3 }),
+      set({ exerciseId: 'x', completedAt: 2, weightKg: 90, reps: 10 }),
+    ]
+    expect(pickBestSet(sets)).toMatchObject({ weightKg: 90, reps: 10 })
+    expect(pickBestSet(sets)).toBe(bestSetOf(sets, {}))
   })
 
   it('ranks bodyweight sets by added load then reps (assistance counts as less)', () => {
@@ -110,7 +120,8 @@ describe('getLastBests', () => {
       set({ exerciseId: 'bench', sessionId: 'new', completedAt: 220, weightKg: 40, reps: 10, kind: 'warmup' }),
     ])
     const r = await getLastBests([{ id: 'bench', logType: 'weight_reps' }, { id: 'never', logType: 'weight_reps' }], d)
-    expect(r.bench).toMatchObject({ weightKg: 82.5, reps: 6 })
+    // 80 × 8 (e1RM ≈ 101) outranks 82.5 × 6 (≈ 99); the older 100 × 5 is not considered.
+    expect(r.bench).toMatchObject({ weightKg: 80, reps: 8 })
     expect(r.never).toBeUndefined()
   })
 })

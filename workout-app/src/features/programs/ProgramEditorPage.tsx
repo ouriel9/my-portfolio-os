@@ -32,6 +32,8 @@ import {
 import { CheckCircleIcon, CopyIcon, DotsThreeIcon, PencilSimpleIcon, PlusIcon, TrashIcon } from '@/ui/icons'
 import { archiveProgram, restoreProgram, setActiveProgram, updateProgram } from './data'
 import { ListGroupShell, rowDivider, WorkoutCounts } from './components/ListShell'
+import { metaParts } from '@/features/exercises/text'
+import { MetaLine } from '@/features/progress/components/MetaLine'
 import { ProgramNameSheet, WorkoutNameSheet } from './components/NameSheets'
 import { SortableList } from './components/SortableList'
 import { addWorkout, duplicateWorkout, plateLabel, removeWorkout, reorderWorkouts, splitLabel } from './model'
@@ -102,16 +104,18 @@ function Editor({ program }: { program: Program }) {
         title={program.name}
         back={routes.programs}
         subtitle={
-          <span className="flex flex-wrap items-center gap-x-1.5">
-            {active && (
-              <>
-                <CheckCircleIcon size={18} weight="fill" className="shrink-0 text-ink" aria-hidden />
-                <span className="font-semibold text-ink">{t.activeProgram}</span>
-                <span aria-hidden>·</span>
-              </>
-            )}
-            <Num value={splitLabel(program.workouts)} />
-          </span>
+          // Wraps between items; a line never starts or ends with "·" (MetaLine).
+          <MetaLine>
+            {[
+              active && (
+                <span key="active" className="inline-flex items-center gap-1.5">
+                  <CheckCircleIcon size={18} weight="fill" className="shrink-0 text-ink" aria-hidden />
+                  <span className="font-semibold text-ink">{t.activeProgram}</span>
+                </span>
+              ),
+              <Num key="split" value={splitLabel(program.workouts)} />,
+            ].filter(Boolean)}
+          </MetaLine>
         }
         actions={
           <>
@@ -140,10 +144,9 @@ function Editor({ program }: { program: Program }) {
                 <DayTag index={index} label={plateLabel(w.name, index)} />
                 <span className="flex min-w-[min(6rem,100%)] flex-1 basis-0 flex-col">
                   <span className="line-clamp-2 text-body font-medium text-ink [overflow-wrap:anywhere]">{heading(w)}</span>
-                  <span className="line-clamp-2 text-caption text-ink-2 [overflow-wrap:anywhere]">
-                    <WorkoutCounts workout={w} compact />
-                    {w.focus ? ` · ${w.focus}` : null}
-                  </span>
+                  <MetaLine className="text-caption text-ink-2 [overflow-wrap:anywhere]">
+                    {[<WorkoutCounts key="n" workout={w} compact />, ...metaParts(w.focus)]}
+                  </MetaLine>
                 </span>
               </Link>
               <IconButton

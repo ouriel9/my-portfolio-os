@@ -30,6 +30,8 @@ import { CheckCircleIcon, CopyIcon, DotsThreeIcon, PencilSimpleIcon, PlusIcon, T
 import { cn } from '@/ui/cn'
 import { archiveProgram, restoreProgram, setActiveProgram } from './data'
 import { Interp } from './components/Interp'
+import { metaParts } from '@/features/exercises/text'
+import { MetaLine } from '@/features/progress/components/MetaLine'
 import { NewProgramSheet } from './components/NewProgramSheet'
 import { splitLabel } from './model'
 import { programStrings } from './strings'
@@ -176,21 +178,24 @@ function ProgramRow({ program, active, onMore }: { program: Program; active: boo
       >
         <span className="line-clamp-2 text-body font-medium text-ink [overflow-wrap:anywhere]">{program.name}</span>
         {/* Wraps instead of cutting the count at large text sizes. */}
-        <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-caption text-ink-2">
-          {active && (
-            <>
-              <CheckCircleIcon size={16} weight="fill" className="shrink-0 text-ink" aria-hidden />
-              <span className="font-semibold text-ink">{t.active}</span>
-              <span aria-hidden>·</span>
-            </>
-          )}
-          <span>
-            <Interp
-              text={t.programMeta(exercises)}
-              values={{ split: <Num value={splitLabel(program.workouts)} />, n: <Num value={exercises} /> }}
-            />
-          </span>
-        </span>
+        <MetaLine className="text-caption text-ink-2">
+          {[
+            active && (
+              <span key="active" className="inline-flex items-center gap-1.5">
+                <CheckCircleIcon size={16} weight="fill" className="shrink-0 text-ink" aria-hidden />
+                <span className="font-semibold text-ink">{t.active}</span>
+              </span>
+            ),
+            // "A/B · 21 exercises": each part is its own item, so a wrap never strands a "·".
+            ...metaParts(t.programMeta(exercises)).map((part, i) => (
+              <Interp
+                key={i}
+                text={part}
+                values={{ split: <Num value={splitLabel(program.workouts)} />, n: <Num value={exercises} /> }}
+              />
+            )),
+          ].filter(Boolean)}
+        </MetaLine>
       </Link>
       <IconButton label={t.programActions(program.name)} icon={<DotsThreeIcon weight="bold" />} className="me-2" onClick={onMore} />
     </li>

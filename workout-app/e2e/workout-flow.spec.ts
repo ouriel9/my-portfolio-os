@@ -10,6 +10,7 @@ import {
   enterSet,
   exercise,
   finishWorkout,
+  leaveSummary,
   listRow,
   onboard,
   pickNextWorkout,
@@ -59,7 +60,7 @@ test('an exercise added mid-workout shows last time’s values', async ({ page }
   await enterSet(page, DECLINE, 1, '55', '9')
   await tickSet(page, DECLINE, 1)
   await finishWorkout(page, 'B')
-  await page.getByRole('button', { name: 'סיום', exact: true }).click()
+  await leaveSummary(page)
 
   // Next A: decline press shows 55 × 9 as PREVIOUS and as the ghost of set 1.
   await startWorkout(page, 'A')
@@ -109,7 +110,7 @@ test('logging in pounds (chosen at onboarding) keeps lb end to end', async ({ pa
   // 4 × 135 × 8 = 4,320 lb.
   await expect(listRow(page, 'נפח')).toContainText('4,320')
   await expect(listRow(page, 'נפח')).toContainText('ליב׳')
-  await page.getByRole('button', { name: 'סיום', exact: true }).click()
+  await leaveSummary(page)
 
   // A second session: the 135 lb ghost round-trips through kg storage without drift.
   await pickNextWorkout(page, 'A')

@@ -359,6 +359,16 @@ describe('summary helpers', () => {
     expect(compareBest(set({ index: 0, weightKg: 80, reps: 9, done: true }), bestSet(prev))).toEqual({ kind: 'reps', value: 1 })
     expect(compareBest(b, null)).toEqual({ kind: 'first' })
   })
+  it('best set ranks by estimated strength, like Progress (a high-rep light set never wins)', () => {
+    const sets = [set({ index: 0, weightKg: 20, reps: 15, done: true }), set({ index: 1, weightKg: 100, reps: 5, done: true })]
+    expect(bestSet(sets)?.weightKg).toBe(100)
+    // Bodyweight: added load first, then reps.
+    const bw = [set({ index: 0, weightKg: 0, reps: 15, done: true }), set({ index: 1, weightKg: 5, reps: 8, done: true })]
+    expect(bestSet(bw, { bodyweight: true }, 'bodyweight_reps')?.weightKg).toBe(5)
+    // Timed: the longest hold.
+    const holds = [set({ index: 0, durationSec: 40, done: true }), set({ index: 1, durationSec: 55, done: true })]
+    expect(bestSet(holds, {}, 'duration')?.durationSec).toBe(55)
+  })
   it('live totals count done sets and per-hand volume', () => {
     const sets = [
       set({ index: 0, weightKg: 20, reps: 10, done: true, exerciseId: 'curl' }),

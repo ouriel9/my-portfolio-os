@@ -8,6 +8,7 @@ import {
   exercise,
   expectNoHorizontalScroll,
   finishWorkout,
+  leaveSummary,
   listRow,
   onboard,
   pad,
@@ -99,8 +100,7 @@ test.describe('workout logging', () => {
     await expectNoHorizontalScroll(page)
 
     // Done → Train, where B is next in the rotation.
-    await page.getByRole('button', { name: 'סיום', exact: true }).click()
-    await expect(page).toHaveURL(/#\/$/)
+    await leaveSummary(page)
     await expect(page.getByRole('heading', { level: 1, name: 'אימון B' })).toBeVisible()
   })
 
@@ -154,7 +154,7 @@ test.describe('workout logging', () => {
     await tickSet(page, BENCH, 1)
     await expect(page.getByText('שיא חדש', { exact: true })).toBeHidden()
     await finishWorkout(page, 'A')
-    await page.getByRole('button', { name: 'סיום', exact: true }).click()
+    await leaveSummary(page)
 
     // Session 2: A again, 65 × 8 beats 60 × 8.
     await pickNextWorkout(page, 'A')

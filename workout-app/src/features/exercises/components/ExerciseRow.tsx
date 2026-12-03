@@ -16,7 +16,8 @@ import { ForwardIcon } from '@/ui/icons'
 import type { BestSet } from '../data'
 import { BidiText } from './BidiText'
 import { exStrings } from '../strings'
-import { exerciseCaption } from '../text'
+import { exerciseCaptionParts } from '../text'
+import { MetaLine } from '@/features/progress/components/MetaLine'
 
 export interface ExerciseRowProps {
   exercise: ExerciseDef
@@ -32,7 +33,7 @@ export function ExerciseRow({ exercise, best, href, onClick, trailing, chevron }
   const L = useL()
   const c = useStrings(common)
   const t = useStrings(exStrings)
-  const caption = exerciseCaption(exercise, c)
+  const caption = exerciseCaptionParts(exercise, c)
 
   // Name and best set share a line while the name keeps ~10rem; at large text the
   // best set wraps under the name (end-aligned) instead of squeezing it to one word a line.
@@ -43,9 +44,7 @@ export function ExerciseRow({ exercise, best, href, onClick, trailing, chevron }
           <span dir="auto" className="text-body text-ink break-words [overflow-wrap:anywhere] [text-align:match-parent]">
             <BidiText text={L.text(exercise.name)} />
           </span>
-          <span className="text-caption text-ink-2">
-            {exercise.custom ? `${t.custom} · ${caption}` : caption}
-          </span>
+          <MetaLine className="text-caption text-ink-2">{exercise.custom ? [t.custom, ...caption] : caption}</MetaLine>
         </span>
         {best && <BestSetBadge best={best} exercise={exercise} label={t.lastBest} />}
         {trailing}

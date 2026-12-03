@@ -86,7 +86,7 @@ export const historyStrings = defineStrings({
     energyBodyweight: 'Bodyweight used',
     energyDefault: 'default',
     energyMethod:
-      'MET method, per the Compendium of Physical Activities: the pace of your sets sets the intensity, times bodyweight and duration. Accurate to about 25% either way.',
+      'MET method, per the Compendium of Physical Activities: how densely you train (sets per minute) sets the intensity, multiplied by bodyweight and duration. Accurate to about 25% either way.',
     energyAssumed: 'Log your bodyweight for a closer estimate.',
   },
   he: {
