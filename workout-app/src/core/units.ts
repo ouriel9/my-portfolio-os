@@ -51,17 +51,30 @@ export function parseDecimal(input: string): number | null {
   return Number.isFinite(n) ? n : null
 }
 
-/** Weight increments offered by steppers in the display unit. */
-/** Plate steps lb lifters load (microplates to 5 lb pairs). */
-const LB_STEPS = [1.25, 2.5, 5, 10]
+/**
+ * Older builds saved a custom exercise's lb step chip as its exact kg value (2.5 lb as 1.134 kg).
+ * Today's chips save the codes in LB_INCREMENTS_KG (1 / 2.5 / 5), which read as 2.5 / 5 / 10 lb
+ * and step by the matching 1 / 2.5 / 5 kg. Custom exercises are healed to those codes on read.
+ */
+const LEGACY_LB_STEPS: ReadonlyArray<readonly [lb: number, code: number]> = [
+  [2.5, 1],
+  [5, 2.5],
+  [10, 5],
+]
 
+/** A stored increment as today's code: 1.134 kg (an older build's "2.5 lb") → 1. Others unchanged. */
+export function healIncrementKg(incrementKg: number): number {
+  const legacy = LEGACY_LB_STEPS.find(([lb]) => Math.abs(incrementKg - lb / LB_PER_KG) < 1e-3)
+  return legacy ? legacy[1] : incrementKg
+}
+
+/**
+ * Weight increment in the display unit, for steppers and suggestions. Pure: some callers pass
+ * an exact lb step as kg on purpose (the warm-up tool ramps on a 5 lb grid computed in kg), so
+ * stored legacy values are healed where they are read (data/library healCustomExercise).
+ */
 export function stepFor(units: Units, incrementKg = 2.5): number {
   if (units === 'kg') return incrementKg
-  // An lb step stored as its exact kg value (1.134 kg = 2.5 lb, as older builds saved a custom
-  // exercise's lb chip) is that lb step, not the kg jump it happens to be closest to.
-  const lb = toDisplay(incrementKg, 'lb')
-  const exact = LB_STEPS.find((s) => Math.abs(lb - s) < 0.01)
-  if (exact) return exact
   // Map common kg jumps to sensible lb jumps.
   if (incrementKg <= 1) return 2.5
   if (incrementKg <= 2.5) return 5

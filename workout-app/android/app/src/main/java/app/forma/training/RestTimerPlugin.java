@@ -46,7 +46,11 @@ public class RestTimerPlugin extends Plugin {
 
     private static volatile boolean appVisible;
 
-    /** What the last resume (or load) saw, so a resume can tell what was turned on while away. */
+    /**
+     * What this instance's last resume saw, so a resume can tell what was turned on while away.
+     * Both start false: a new instance (also an activity recreated in a live process, where
+     * restoreOnce() does nothing) re-renders once on its first resume. refresh() is idempotent.
+     */
     private boolean couldPost;
     private boolean couldExact;
 
@@ -57,8 +61,6 @@ public class RestTimerPlugin extends Plugin {
         instance = new WeakReference<>(this);
         // After a force-stop the persisted rest is still "active" but its alarm and countdown are gone.
         RestTimerNotifications.restoreOnce(getContext());
-        couldPost = RestTimerNotifications.canPost(getContext());
-        couldExact = RestTimerNotifications.canScheduleExact(getContext());
     }
 
     @Override

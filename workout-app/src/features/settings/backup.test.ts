@@ -192,6 +192,11 @@ describe('summarizeBackup', () => {
   it('counts finished workouts and logged sets only', () => {
     expect(summarizeBackup(backup())).toEqual({ exportedAt: Date.UTC(2026, 11, 2, 9), sessions: 1, sets: 1, programs: 1 })
   })
+  it('counts sets of finished workouts only, as it counts the workouts', () => {
+    const b = backup()
+    b.data.sets.push({ ...b.data.sets[0], id: 'x3', sessionId: 's2', done: true, completedAt: 4 })
+    expect(summarizeBackup(b)).toMatchObject({ sessions: 1, sets: 1 })
+  })
 })
 
 describe('csvBlob', () => {

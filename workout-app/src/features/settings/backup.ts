@@ -130,10 +130,13 @@ export interface BackupSummary {
 
 /** What the confirm dialog tells the user they are about to restore. */
 export function summarizeBackup(b: Backup): BackupSummary {
+  // Both counts cover finished workouts only, as History does: a workout in progress is in the
+  // file, but its sets are not counted against a workout count that leaves it out.
+  const finished = new Set(b.data.sessions.filter((s) => s.endedAt != null).map((s) => s.id))
   return {
     exportedAt: b.exportedAt,
-    sessions: b.data.sessions.filter((s) => s.endedAt != null).length,
-    sets: b.data.sets.filter((s) => s.done).length,
+    sessions: finished.size,
+    sets: b.data.sets.filter((s) => s.done && finished.has(s.sessionId)).length,
     programs: b.data.programs.filter((p) => !p.archived).length,
   }
 }

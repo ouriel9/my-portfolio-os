@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { suggestNext, workingLoad, deloadTarget, inferIncrementKg, repTarget, type SessionSets } from './progression'
-import { formatWeight, fromDisplay, toDisplay } from './units'
+import { formatWeight, fromDisplay, stepFor, toDisplay } from './units'
 import type { WorkoutSet } from './types'
 
 const NOW = new Date(2026, 11, 2).getTime()
@@ -266,20 +266,53 @@ describe('follow-ups: drop sets and light loads', () => {
   it('light lb dumbbells deload on the finest grid, never to zero', () => {
     const lb = (x: number) => fromDisplay(x, 'lb')
     const shown = (kg: number) => Math.round(toDisplay(kg, 'lb') * 100) / 100
-    expect(shown(deloadTarget(lb(8), 2, 0.1, 'lb'))).toBe(7)
-    expect(shown(deloadTarget(lb(5), 2, 0.3, 'lb'))).toBe(3)
-    expect(deloadTarget(1, 2.5, 0.1, 'kg')).toBe(0.5)
+    expect(shown(deloadTarget(lb(8), 2, 0.1, 'lb', 'fine'))).toBe(7)
+    expect(shown(deloadTarget(lb(5), 2, 0.3, 'lb', 'fine'))).toBe(3)
+    expect(deloadTarget(1, 2.5, 0.1, 'kg', 'fine')).toBe(0.5)
     // Nothing lighter to load: it stays.
-    expect(shown(deloadTarget(lb(1), 2, 0.1, 'lb'))).toBe(1)
-    for (let x = 1; x <= 60; x++) expect(deloadTarget(lb(x), 2, 0.3, 'lb')).toBeGreaterThan(0)
-    for (let x = 0.5; x <= 30; x += 0.5) expect(deloadTarget(x, 2.5, 0.3, 'kg')).toBeGreaterThan(0)
+    expect(shown(deloadTarget(lb(1), 2, 0.1, 'lb', 'fine'))).toBe(1)
+    for (let x = 1; x <= 60; x++) expect(deloadTarget(lb(x), 2, 0.3, 'lb', 'fine')).toBeGreaterThan(0)
+    for (let x = 0.5; x <= 30; x += 0.5) expect(deloadTarget(x, 2.5, 0.3, 'kg', 'fine')).toBeGreaterThan(0)
   })
 
   it('a long break on 8 lb dumbbells suggests a lighter pair, not an empty hand', () => {
     const lb = (x: number) => fromDisplay(x, 'lb')
-    const s = suggestNext([sess('a', 100, [at(lb(8), 12), at(lb(8), 12)])], 10, 15, 2, { now, units: 'lb' })
+    const s = suggestNext([sess('a', 100, [at(lb(8), 12), at(lb(8), 12)])], 10, 15, 2, { now, units: 'lb', deloadFloor: 'fine' })
     expect(s.kind).toBe('deload')
     expect(s.weightKg).toBeGreaterThan(0)
     expect(Math.round(toDisplay(s.weightKg!, 'lb'))).toBe(5)
+  })
+
+  it('added load on a bodyweight exercise deloads back to bodyweight, not to an odd plate', () => {
+    const misses = () => [at(2.5, 5, 'normal', 0), at(2.5, 5, 'normal', 1)]
+    const kg = suggestNext([sess('b', 2, misses()), sess('a', 5, misses())], 8, 12, 2.5, { now, deloadFloor: 'bodyweight' })
+    expect(kg).toMatchObject({ kind: 'deload', reason: 'misses', weightKg: 0 })
+    const lb5 = fromDisplay(5, 'lb')
+    const lbMiss = () => [at(lb5, 5, 'normal', 0), at(lb5, 5, 'normal', 1)]
+    expect(suggestNext([sess('b', 2, lbMiss()), sess('a', 5, lbMiss())], 8, 12, 2.5, { now, units: 'lb', deloadFloor: 'bodyweight' }).weightKg).toBe(0)
+    const brk = suggestNext([sess('a', 30, [at(2.5, 10), at(2.5, 10)])], 8, 12, 2.5, { now, deloadFloor: 'bodyweight' })
+    expect(brk).toMatchObject({ kind: 'deload', reason: 'break', weightKg: 0 })
+    expect(brk.sameLoad).toBeUndefined()
+  })
+
+  it('a stack\'s first plate holds on misses and restarts at the same weight after a break', () => {
+    const misses = () => [at(2.5, 5, 'normal', 0), at(2.5, 5, 'normal', 1)]
+    expect(suggestNext([sess('b', 2, misses()), sess('a', 5, misses())], 8, 12, 2.5, { now }).kind).toBe('hold')
+    const brk = suggestNext([sess('a', 30, [at(2.5, 10), at(2.5, 10)])], 8, 12, 2.5, { now })
+    expect(brk).toMatchObject({ kind: 'deload', reason: 'break', weightKg: 2.5, reps: 8, sameLoad: true })
+    // One step from zero: kg 2.5 / 5 / 10 on their own step, lb 5 / 10 lb on theirs.
+    for (const inc of [2.5, 5, 10]) expect(deloadTarget(inc, inc, 0.1, 'kg')).toBe(inc)
+    for (const inc of [2.5, 5]) {
+      const one = fromDisplay(stepFor('lb', inc), 'lb')
+      expect(deloadTarget(one, inc, 0.1, 'lb')).toBe(one)
+    }
+  })
+
+  it('a barbell at the empty bar restarts at the bar with the reps reset, flagged same-load', () => {
+    const brk = suggestNext([sess('a', 30, [at(20, 10), at(20, 10)])], 8, 12, 2.5, { now, barKg: 20 })
+    expect(brk).toMatchObject({ kind: 'deload', reason: 'break', weightKg: 20, sameLoad: true })
+    const lighter = suggestNext([sess('a', 30, [at(60, 10), at(60, 10)])], 8, 12, 2.5, { now, barKg: 20 })
+    expect(lighter.weightKg).toBeLessThan(60)
+    expect(lighter.sameLoad).toBeUndefined()
   })
 })

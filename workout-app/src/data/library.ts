@@ -6,6 +6,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo } from 'react'
 import { db } from '@/core/db'
+import { healIncrementKg } from '@/core/units'
 import type { ExerciseDef, Locale } from '@/core/types'
 import { GENERATED_EXERCISES } from './exercises.generated'
 import { EXERCISE_META } from './exerciseMeta'
@@ -60,13 +61,23 @@ export function unknownExercise(id: string): ExerciseDef {
 }
 
 /**
+ * A stored custom exercise as the app reads it: an older build's exact-kg lb step (1.134 kg for
+ * "2.5 lb") becomes today's code (units healIncrementKg), so steppers, suggestions and the edit
+ * form agree, and the next save stores the healed value.
+ */
+export function healCustomExercise(ex: ExerciseDef): ExerciseDef {
+  const incrementKg = healIncrementKg(ex.incrementKg)
+  return incrementKg === ex.incrementKg ? ex : { ...ex, incrementKg }
+}
+
+/**
  * All exercises (built-in + custom, INCLUDING archived custom ones), live.
  * Use it for lookups (history, records, programs). Pickers and the library
  * list use `useSelectableExercises`.
  */
 export function useAllExercises(): ExerciseDef[] {
   const custom = useLiveQuery(() => db.customExercises.toArray(), [], [])
-  return useMemo(() => [...LIBRARY, ...(custom ?? [])], [custom])
+  return useMemo(() => [...LIBRARY, ...(custom ?? []).map(healCustomExercise)], [custom])
 }
 
 /** Exercises the user can pick or browse: everything except archived custom exercises. */

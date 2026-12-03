@@ -8,7 +8,7 @@ import { addDays, calendarDaysBetween, startOfDay, startOfWeek } from '@/core/da
 import { suggestNext, type SessionSets, type Suggestion } from '@/core/progression'
 import { nextWorkout } from '@/core/rotation'
 import type { ExerciseDef, Program, ProgramWorkout, Session, Units } from '@/core/types'
-import { suggestionIncrementKg } from '@/features/workout/suggest'
+import { deloadFloorOf, suggestionIncrementKg } from '@/features/workout/suggest'
 
 /** Days without any finished session before the "welcome back" note shows. */
 export const BREAK_DAYS = 14
@@ -123,7 +123,12 @@ export function previewSuggestions(
       continue
     }
     const inc = suggestionIncrementKg(h.incrementKg, ex.incrementKg, h.recent[0]?.sets, units)
-    out[s.id] = suggestNext(h.recent, s.repMin, s.repMax, inc, { units, now, barKg: ex.equipment === 'barbell' ? barKg : undefined })
+    out[s.id] = suggestNext(h.recent, s.repMin, s.repMax, inc, {
+      units,
+      now,
+      barKg: ex.equipment === 'barbell' ? barKg : undefined,
+      deloadFloor: deloadFloorOf(ex),
+    })
   }
   return out
 }
@@ -139,7 +144,7 @@ export interface BreakNote {
   days: number
   /** True when the count is about this workout's exercises, false when about the last session of any kind. */
   ofWorkout: boolean
-  /** Some suggested weights start lighter (deload); else they repeat last time (hold). */
+  /** Some suggested weights start lighter; else they repeat last time (a hold, or reps only). */
   lighter: boolean
 }
 
@@ -162,7 +167,8 @@ export function breakNote(
   return {
     days: Math.min(...breaks.map((s) => s.gapDays!)),
     ofWorkout: true,
-    lighter: breaks.some((s) => s.kind === 'deload'),
+    // A reps-only restart (mixed loads, nothing lighter to load) keeps every weight.
+    lighter: breaks.some((s) => s.kind === 'deload' && !s.mixed && !s.sameLoad),
   }
 }
 

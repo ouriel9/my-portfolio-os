@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  healIncrementKg,
   formatNumber,
   formatWeight,
   parseDecimal,
@@ -112,15 +113,17 @@ describe('snapForeignLoadKg', () => {
   })
 })
 
-describe('stepFor: lb steps stored as exact kg', () => {
-  it('reads 1.134 kg (2.5 lb, older custom exercises) as 2.5 lb, and leaves kg jumps mapped as before', () => {
-    expect(stepFor('lb', fromDisplay(2.5, 'lb'))).toBe(2.5)
-    expect(stepFor('lb', Number(fromDisplay(2.5, 'lb').toFixed(3)))).toBe(2.5)
-    expect(stepFor('lb', fromDisplay(5, 'lb'))).toBe(5)
-    expect(stepFor('lb', fromDisplay(10, 'lb'))).toBe(10)
-    expect(stepFor('lb', 1)).toBe(2.5)
-    expect(stepFor('lb', 2.5)).toBe(5)
-    expect(stepFor('lb', 5)).toBe(10)
-    expect(stepFor('lb', 2)).toBe(5)
+describe('healIncrementKg: lb steps older builds stored as exact kg', () => {
+  it('maps 2.5 / 5 / 10 lb stored as exact kg to today\'s codes, in either unit', () => {
+    expect(healIncrementKg(fromDisplay(2.5, 'lb'))).toBe(1)
+    expect(healIncrementKg(Number(fromDisplay(2.5, 'lb').toFixed(3)))).toBe(1)
+    expect(healIncrementKg(fromDisplay(5, 'lb'))).toBe(2.5)
+    expect(healIncrementKg(fromDisplay(10, 'lb'))).toBe(5)
+    expect(stepFor('lb', healIncrementKg(fromDisplay(2.5, 'lb')))).toBe(2.5)
+    expect(stepFor('kg', healIncrementKg(fromDisplay(2.5, 'lb')))).toBe(1)
+    expect(stepFor('lb', healIncrementKg(fromDisplay(10, 'lb')))).toBe(10)
+  })
+  it('leaves every increment the app stores today alone', () => {
+    for (const v of [0.5, 1, 1.25, 2, 2.5, 5, 10]) expect(healIncrementKg(v)).toBe(v)
   })
 })

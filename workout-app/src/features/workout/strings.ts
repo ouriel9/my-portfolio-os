@@ -109,8 +109,10 @@ export const workoutStrings = defineStrings({
     hintHoldBreak: '{days} days since last time',
     hintHoldMiss: 'Some sets fell below {min} reps',
     hintDeload: 'Deload',
+    hintEaseBack: 'Ease back in',
     hintDeloadBreak: 'Back after {days} days, restart at {weight}',
     hintDeloadBreakMixed: 'Back after {days} days, same weights, up to {min} reps',
+    hintDeloadBreakSame: 'Back after {days} days, same weight, up to {min} reps',
     hintDeloadMiss: 'Below {min} reps twice, drop to {weight}',
     repUnit: (n: number) => (Math.abs(n) === 1 ? 'rep' : 'reps'),
 
@@ -311,8 +313,10 @@ export const workoutStrings = defineStrings({
     hintHoldBreak: 'עברו {days} ימים מהפעם הקודמת',
     hintHoldMiss: 'חלק מהסטים ירדו מתחת ל־{min} חזרות',
     hintDeload: 'ירידה במשקל',
+    hintEaseBack: 'חוזרים בהדרגה',
     hintDeloadBreak: 'חזרה אחרי {days} ימים, מתחילים מ־{weight}',
     hintDeloadBreakMixed: 'חזרה אחרי {days} ימים, אותם משקלים, עד {min} חזרות',
+    hintDeloadBreakSame: 'חזרה אחרי {days} ימים, אותו משקל, עד {min} חזרות',
     hintDeloadMiss: 'פעמיים מתחת ל־{min} חזרות, יורדים ל־{weight}',
     repUnit: (n: number) => (Math.abs(n) === 1 ? 'חזרה' : 'חזרות'),
 

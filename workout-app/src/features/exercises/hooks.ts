@@ -5,13 +5,17 @@ import { useEffect, useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '@/core/db'
 import type { ExerciseDef } from '@/core/types'
-import { getBuiltinExercise } from '@/data/library'
+import { getBuiltinExercise, healCustomExercise } from '@/data/library'
 import { getLastBests, getRecentExerciseIds, type BestSet } from './data'
 
 /** Built-ins resolve synchronously; custom ids are read live (undefined while loading, null when missing). */
 export function useExerciseById(id: string): ExerciseDef | null | undefined {
   const builtin = getBuiltinExercise(id)
-  const custom = useLiveQuery(async () => (builtin ? null : ((await db.customExercises.get(id)) ?? null)), [id, !!builtin])
+  const custom = useLiveQuery(async () => {
+    if (builtin) return null
+    const ex = await db.customExercises.get(id)
+    return ex ? healCustomExercise(ex) : null
+  }, [id, !!builtin])
   return builtin ?? custom
 }
 

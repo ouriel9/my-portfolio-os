@@ -2,8 +2,18 @@
  * What the workout's suggestion is computed from, shared with the Train tab's preview so both show
  * the same weights (unit-tested in suggest.test.ts). Free of React and Dexie, like home/train.ts.
  */
-import { inferIncrementKg, mainWorkingLoad, type SessionSets } from '@/core/progression'
-import type { Units, WorkoutSet } from '@/core/types'
+import { inferIncrementKg, mainWorkingLoad, type DeloadFloor, type SessionSets } from '@/core/progression'
+import type { ExerciseDef, Units, WorkoutSet } from '@/core/types'
+
+/**
+ * How a deload works below one weight step for this exercise: added load on bodyweight goes
+ * back to bodyweight, dumbbells (sold in finer steps at the light end) use a finer grid, and
+ * everything else (a stack's first plate, a bar) stays.
+ */
+export function deloadFloorOf(ex: Pick<ExerciseDef, 'logType'> & Partial<Pick<ExerciseDef, 'equipment'>>): DeloadFloor {
+  if (ex.logType !== 'weight_reps') return 'bodyweight'
+  return ex.equipment === 'dumbbell' ? 'fine' : 'hold'
+}
 
 /**
  * The weight step suggestions use: the lifter's own (exercise prefs), else the exercise default

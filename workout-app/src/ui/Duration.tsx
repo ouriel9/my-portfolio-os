@@ -3,7 +3,7 @@
  * Clocks are time: never mirrored, always LTR, tabular.
  *
  *   <Duration seconds={rest} />                          // "2:00"
- *   <Duration seconds={session.length} format="minutes" />  // "62 דק׳"
+ *   <Duration seconds={session.length} format="minutes" />  // "62 דק׳" ("<1 דק׳" under a minute)
  *   <Duration seconds={left} size="timer" condensed="compressed" />
  */
 import { useStrings } from '@/i18n'
@@ -29,7 +29,8 @@ export interface DurationProps extends Omit<NumProps, 'value' | 'unit' | 'sign'>
 export function Duration({ seconds, format = 'clock', ...rest }: DurationProps) {
   const t = useStrings(common)
   if (seconds == null || !Number.isFinite(seconds)) return <Num value={null} {...rest} />
-  if (format === 'minutes') return <Num value={Math.max(0, Math.round(seconds / 60))} unit={t.min} {...rest} />
+  // Under a minute reads "<1 min", never "0 min" (the summary, History and session detail agree).
+  if (format === 'minutes') return <Num value={seconds < 60 ? '<1' : Math.round(seconds / 60)} unit={t.min} {...rest} />
   if (format === 'seconds') return <Num value={Math.max(0, Math.round(seconds))} unit={t.sec} {...rest} />
   return <Num value={formatClock(seconds)} {...rest} />
 }

@@ -179,6 +179,32 @@ describe('break mode uses the workout\'s own suggestions', () => {
     expect(note).toEqual({ days: 22, ofWorkout: true, lighter: true })
   })
 
+  it('does not promise lighter weights when every restart weight stays (bar, first plate, mixed)', () => {
+    const t = now - 30 * DAY
+    const at20 = [{ sessionId: 's1', completedAt: t, sets: [0, 1].map((i) => set('s1', t, 20, 8, i)) }]
+    const barbell = () => ({ logType: 'weight_reps' as const, incrementKg: 2.5, equipment: 'barbell' as const })
+    const sug = previewSuggestions(slots, barbell, { bench: { recent: at20 } }, 'kg', now, 20)
+    expect(sug.slot1).toMatchObject({ kind: 'deload', reason: 'break', weightKg: 20, sameLoad: true })
+    expect(breakRestartKg(sug.slot1, 20)).toBeNull()
+    expect(breakNote(now - 30 * DAY, Object.values(sug), now)).toEqual({ days: 30, ofWorkout: true, lighter: false })
+    // Mixed loads keep every load too.
+    const mixed = [{ sessionId: 's1', completedAt: t, sets: [set('s1', t, 60, 8, 0), set('s1', t, 50, 10, 1)] }]
+    const m = previewSuggestions(slots, barbell, { bench: { recent: mixed } }, 'kg', now, 20)
+    expect(m.slot1).toMatchObject({ kind: 'deload', mixed: true })
+    expect(breakNote(now - 30 * DAY, Object.values(m), now)?.lighter).toBe(false)
+    // A real drop still says so.
+    const at60 = [{ sessionId: 's1', completedAt: t, sets: [0, 1].map((i) => set('s1', t, 60, 8, i)) }]
+    const d = previewSuggestions(slots, barbell, { bench: { recent: at60 } }, 'kg', now, 20)
+    expect(breakNote(now - 30 * DAY, Object.values(d), now)?.lighter).toBe(true)
+  })
+
+  it('pull-ups with added weight restart from bodyweight, not an odd plate', () => {
+    const t = now - 30 * DAY
+    const recent = [{ sessionId: 's1', completedAt: t, sets: [0, 1].map((i) => set('s1', t, 2.5, 8, i)) }]
+    const pullUp = () => ({ logType: 'bodyweight_reps' as const, incrementKg: 2.5, equipment: 'bodyweight' as const })
+    expect(previewSuggestions(slots, pullUp, { bench: { recent } }, 'kg', now).slot1).toMatchObject({ kind: 'deload', weightKg: 0 })
+  })
+
   it('never restarts a barbell lift below the empty bar, as the logger does', () => {
     const t = now - 100 * DAY
     const recent = [{ sessionId: 's1', completedAt: t, sets: [0, 1, 2].map((i) => set('s1', t, 22.5, 8, i)) }]

@@ -11,6 +11,7 @@
  *     (min(floor(load·0.9), load − inc)).
  *     Barbell loads never go below the empty bar (`barKg`): a deload stops at the bar, and at
  *     the bar itself a break restarts at the bar (the reps drop) and two misses hold it.
+ *     Below one weight step a deload follows `deloadFloor` (bodyweight, a finer grid, or hold).
  *  3. Below the range once → hold.
  *  4. Otherwise: +1 rep on each set that is below the top (per-set targets).
  *
@@ -51,7 +52,21 @@ export interface Suggestion {
   mixed?: boolean
   /** Days since the exercise was last done (for "welcome back" copy). */
   gapDays?: number
+  /**
+   * A break deload with nothing lighter to load (the empty bar, a stack's first plate,
+   * bodyweight): the weight stays and only the reps restart lower.
+   */
+  sameLoad?: boolean
 }
+
+/**
+ * What a deload does to a load that one weight step would take to zero or below.
+ *  - 'bodyweight': the load is ADDED to bodyweight, so zero (bodyweight) is the next load down.
+ *  - 'fine': free weights that also come in finer steps (light dumbbells: 8 lb → 7 lb,
+ *    2.5 kg → 2 kg) deload on a 1 lb / 0.5 kg grid.
+ *  - 'hold' (default): there is nothing lighter (a stack's first plate), so the load stays.
+ */
+export type DeloadFloor = 'bodyweight' | 'fine' | 'hold'
 
 export interface SessionSets {
   sessionId: string
@@ -113,14 +128,15 @@ const roundTo = (v: number, s: number) => (s ? Number((Math.round(v / s) * s).to
  * `inc` is the exercise increment in kg; with `units` = 'lb' the maths runs
  * on the lb grid (`stepFor('lb', inc)`).
  */
-export function deloadTarget(load: number, inc: number, pct = 0.1, units: Units = 'kg'): number {
+export function deloadTarget(load: number, inc: number, pct = 0.1, units: Units = 'kg', floor: DeloadFloor = 'hold'): number {
   if (load <= 0) return load
   const step = stepFor(units, inc)
   const v = toDisplay(load, units)
   const target = snapTo(Math.min(v * (1 - pct), v - step), step, 'floor')
   if (target > 0) return fromDisplayClean(target, units)
-  // A light load under one step (8 lb dumbbells on a 5 lb grid) deloads on the finest grid
-  // instead of to nothing: 8 lb → 7 lb. A load too light even for that stays.
+  // One step reaches zero: see DeloadFloor.
+  if (floor === 'bodyweight') return 0
+  if (floor === 'hold') return load
   const fine = units === 'lb' ? 1 : 0.5
   const light = snapTo(Math.min(v * (1 - pct), v - fine), fine, 'floor')
   return light > 0 ? fromDisplayClean(light, units) : load
@@ -136,6 +152,8 @@ export interface SuggestOptions {
    * deloads never suggest less. Omit for every other exercise.
    */
   barKg?: number
+  /** What a deload does below one weight step (DeloadFloor). Default 'hold'. */
+  deloadFloor?: DeloadFloor
 }
 
 /**
@@ -173,7 +191,7 @@ export function suggestNext(
   incrementKg: number,
   opts: SuggestOptions | number = {},
 ): Suggestion {
-  const { now = Date.now(), units = 'kg', barKg } = typeof opts === 'number' ? { now: opts } : opts
+  const { now = Date.now(), units = 'kg', barKg, deloadFloor } = typeof opts === 'number' ? { now: opts } : opts
   const last = history.find((h) => h.sets.some(isWorking))
   if (!last) return { kind: 'new', weightKg: null, reps: repMin }
   // Working sets that carry the plan (drop sets are paired and ghosted on their own).
@@ -202,13 +220,14 @@ export function suggestNext(
     withTargets({ ...s, weightKg: s.weightKg == null ? null : snapForeignLoadKg(s.weightKg, units, inc) }, reps, repMin, repMax)
   // A deload never goes below the empty bar (the bar on this unit's grid); a load at or under it stays.
   const bar = barKg != null && barKg > 0 ? barForUnits(barKg, units) : 0
-  const lighter = (pct: number) => Math.max(deloadTarget(load, inc, pct, units), Math.min(bar, load))
+  const lighter = (pct: number) => Math.max(deloadTarget(load, inc, pct, units, deloadFloor), Math.min(bar, load))
 
   // 0. Breaks
   if (gapDays > 20) {
     const pct = gapDays > 90 ? 0.3 : gapDays > 41 ? 0.2 : 0.1
     const w = load > 0 ? lighter(pct) : load
-    return target({ kind: 'deload', reason: 'break', weightKg: w, reps: repMin, gapDays })
+    const same = w >= load - EPS ? { sameLoad: true } : {}
+    return target({ kind: 'deload', reason: 'break', weightKg: w, reps: repMin, gapDays, ...same })
   }
   if (gapDays > 10) return target({ kind: 'hold', reason: 'break', weightKg: load, reps: null, gapDays })
 

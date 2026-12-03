@@ -22,7 +22,7 @@ import { Weight } from '@/ui/Weight'
 import { useUnitLabel, useUnits } from '@/ui/units'
 import { useWorkout } from '../context'
 import { matchPrevious, resolveGhosts, sessionPRs, setNumbers } from '../logic'
-import { suggestionBaseLoad, suggestionIncrementKg } from '../suggest'
+import { deloadFloorOf, suggestionBaseLoad, suggestionIncrementKg } from '../suggest'
 import { workoutStrings } from '../strings'
 import { tpl } from '../tpl'
 import { GRID, SetRow, WIDE_ONLY } from './SetRow'
@@ -77,10 +77,11 @@ export function ExerciseBlock({ se, ex, sets, prefs, supersetIndex, targetKg = n
 
   // Barbell deloads stop at the empty bar (an EZ or Smith bar is not the Olympic bar of the settings).
   const bar = ex.equipment === 'barbell' ? barKg : undefined
+  const deloadFloor = deloadFloorOf(ex)
   const suggestion = useMemo<Suggestion | null>(() => {
     if (!recent || logType === 'duration') return null
-    return suggestNext(recent, se.repMin, se.repMax, incrementKg, { units, barKg: bar })
-  }, [recent, logType, se.repMin, se.repMax, incrementKg, units, bar])
+    return suggestNext(recent, se.repMin, se.repMax, incrementKg, { units, barKg: bar, deloadFloor })
+  }, [recent, logType, se.repMin, se.repMax, incrementKg, units, bar, deloadFloor])
 
   const lastSets = recent?.[0]?.sets
   const previous = useMemo(() => matchPrevious(sets, lastSets), [sets, lastSets])
@@ -315,16 +316,23 @@ function Hint({
             ? tpl(t.hintTopMixed, { top })
             : tpl(t.hintHoldMiss, { min: <Num value={se.repMin} /> })
       break
-    case 'deload':
+    case 'deload': {
+      // A break with nothing lighter to load (mixed loads, the empty bar, a stack's first plate,
+      // bodyweight) eases back in through the reps only: it is not a weight drop.
+      const repsOnly = suggestion.mixed || suggestion.sameLoad
       icon = TrendDownIcon
-      label = t.hintDeload
+      label = repsOnly ? t.hintEaseBack : t.hintDeload
+      const days = <Num value={suggestion.gapDays ?? 0} />
       reason =
         suggestion.reason !== 'break'
           ? tpl(t.hintDeloadMiss, { min: <Num value={se.repMin} />, weight: <Weight kg={suggestion.weightKg} /> })
           : suggestion.mixed
-            ? tpl(t.hintDeloadBreakMixed, { days: <Num value={suggestion.gapDays ?? 0} />, min: <Num value={se.repMin} /> })
-            : tpl(t.hintDeloadBreak, { days: <Num value={suggestion.gapDays ?? 0} />, weight: <Weight kg={suggestion.weightKg} /> })
+            ? tpl(t.hintDeloadBreakMixed, { days, min: <Num value={se.repMin} /> })
+            : suggestion.sameLoad
+              ? tpl(t.hintDeloadBreakSame, { days, min: <Num value={se.repMin} /> })
+              : tpl(t.hintDeloadBreak, { days, weight: <Weight kg={suggestion.weightKg} /> })
       break
+    }
   }
   const Icon = icon
   return (
