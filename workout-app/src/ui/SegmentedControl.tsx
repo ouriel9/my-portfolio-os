@@ -14,11 +14,13 @@
  * 5 options, or long labels, use a Sheet with a ListGroup instead.
  *
  * Large text (`adaptive`, default on): while every label fits an equal share of
- * the width it is the plain control. When one does not (200 % text, long words
+ * the width it is the plain control. When one does not but all of them fit side by
+ * side (one long word, "Technique"), each segment gets its natural width plus an
+ * equal share of the room left. When even that does not fit (200 % text, long words
  * at 320 px) segments keep their natural width and the row scrolls sideways
  * inside itself, with the selected segment kept in view; labels are never cut to
  * "ט…" and the page never scrolls horizontally. The decision uses each label's
- * natural width, so it is the same in both layouts and cannot flip back and forth.
+ * natural width, so it is the same in every layout and cannot flip back and forth.
  */
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Toggle } from '@base-ui/react/toggle'
@@ -66,7 +68,8 @@ export function SegmentedControl<V extends string = string>({
   const id = useId()
   const ref = useRef<HTMLDivElement>(null)
   const labelsKey = options.map((o) => (typeof o.label === 'string' ? o.label : o.value)).join('|')
-  const scroll = useOverflowScroll(ref, adaptive, labelsKey, value)
+  const fit = useFit(ref, adaptive, labelsKey, value)
+  const scroll = fit === 'scroll'
   return (
     <div
       ref={ref}
@@ -93,7 +96,7 @@ export function SegmentedControl<V extends string = string>({
           }}
           className={cn(
             'grid grid-flow-col rounded-lg bg-sunk',
-            scroll ? 'w-max auto-cols-auto' : cn('auto-cols-fr', block ? 'w-full' : 'w-fit'),
+            scroll ? 'w-max auto-cols-auto' : cn(fit === 'content' ? 'auto-cols-auto' : 'auto-cols-fr', block ? 'w-full' : 'w-fit'),
             disabled && 'opacity-40',
           )}
         >
@@ -132,21 +135,29 @@ export function SegmentedControl<V extends string = string>({
   )
 }
 
-/** True while the widest label × segment count exceeds the row: switch to natural widths + row scroll. */
-function useOverflowScroll(ref: RefObject<HTMLDivElement | null>, enabled: boolean, labelsKey: string, value: string) {
-  const [scroll, setScroll] = useState(false)
+/**
+ * How the segments share the row: `equal` while the widest label × segment count fits;
+ * `content` (natural widths, the rest shared out) while the labels side by side fit;
+ * otherwise `scroll` (natural widths + row scroll).
+ */
+type Fit = 'equal' | 'content' | 'scroll'
+
+function useFit(ref: RefObject<HTMLDivElement | null>, enabled: boolean, labelsKey: string, value: string): Fit {
+  const [fit, setFit] = useState<Fit>('equal')
+  const scroll = fit === 'scroll'
   const reduced = useReducedMotion()
 
   useLayoutEffect(() => {
     const wrap = ref.current
-    if (!enabled || !wrap || typeof ResizeObserver === 'undefined') return setScroll(false)
+    if (!enabled || !wrap || typeof ResizeObserver === 'undefined') return setFit('equal')
     let raf = 0
     const measure = () => {
       raf = 0
       const buttons = [...wrap.querySelectorAll<HTMLElement>('button')]
       if (!buttons.length || !wrap.clientWidth) return
-      const widest = Math.max(...buttons.map(naturalWidth))
-      setScroll(widest * buttons.length > wrap.clientWidth + 0.5)
+      const widths = buttons.map(naturalWidth)
+      const room = wrap.clientWidth + 0.5
+      setFit(Math.max(...widths) * widths.length <= room ? 'equal' : widths.reduce((a, b) => a + b, 0) <= room ? 'content' : 'scroll')
     }
     const schedule = () => {
       if (!raf) raf = requestAnimationFrame(measure)
@@ -176,7 +187,7 @@ function useOverflowScroll(ref: RefObject<HTMLDivElement | null>, enabled: boole
     if (delta) wrap.scrollBy({ left: delta, behavior: reduced ? 'auto' : 'smooth' })
   }, [ref, scroll, value, reduced])
 
-  return scroll
+  return fit
 }
 
 /** Width a segment needs to show its whole label: padding + in-flow children + gaps. */

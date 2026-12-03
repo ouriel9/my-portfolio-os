@@ -2,7 +2,8 @@
  * The shared `SegmentedControl` with a large-text plan, so a label is never cut
  * mid-word ("Hist", "היס") in a sideways-scrolling strip:
  *
- *   1. every label fits an equal share of the row → the plain labelled control;
+ *   1. the labels fit side by side → the plain labelled control (equal segments, or
+ *      natural widths with the rest shared out when one long label needs more than a share);
  *   2. it does not, and every option has an icon → icons only, each named by its
  *      label (aria-label + tooltip), still one row (fits a sticky tab bar);
  *   3. otherwise → single-choice chips that wrap onto more lines, whole labels.
@@ -12,7 +13,7 @@
  * it picks, so it cannot flip back and forth.
  *
  *   <AdaptiveSegmentedControl label="Tabs" value={tab} onValueChange={go}
- *     options={[{ value: 'technique', label: 'Form', icon: <BookOpenTextIcon /> }, …]} />
+ *     options={[{ value: 'technique', label: 'Technique', icon: <BookOpenTextIcon /> }, …]} />
  */
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { SegmentedControl, type SegmentOption } from '@/ui/SegmentedControl'
@@ -76,7 +77,8 @@ export function AdaptiveSegmentedControl<V extends string>({
       const labels = spans.slice(0, n).map((s) => s.getBoundingClientRect().width)
       const icon = spans[n]?.getBoundingClientRect().width ?? Infinity
       const fits = (w: number) => w * n <= width + 0.5
-      setMode(fits(Math.max(...labels)) ? 'labels' : allIcons && fits(icon) ? 'icons' : 'chips')
+      const labelsFit = labels.reduce((a, b) => a + b, 0) <= width + 0.5
+      setMode(labelsFit ? 'labels' : allIcons && fits(icon) ? 'icons' : 'chips')
     }
     const schedule = () => {
       if (!raf) raf = requestAnimationFrame(decide)
