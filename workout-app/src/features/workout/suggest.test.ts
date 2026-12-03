@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { suggestNext, type SessionSets } from '@/core/progression'
 import type { SetKind, WorkoutSet } from '@/core/types'
-import { suggestionBaseLoad, suggestionIncrementKg } from './suggest'
+import { mainWorkingLoad, suggestionBaseLoad, suggestionIncrementKg } from './suggest'
 
 const set = (index: number, weightKg: number, reps: number, kind: SetKind = 'normal', done = true): WorkoutSet => ({
   id: `s${index}`,
@@ -48,5 +48,14 @@ describe('suggestionBaseLoad', () => {
     expect(suggestionBaseLoad([session([set(0, 50, 10, 'drop')])])).toBe(50)
     expect(suggestionBaseLoad([])).toBeNull()
     expect(suggestionBaseLoad(undefined)).toBeNull()
+  })
+})
+
+describe('mainWorkingLoad', () => {
+  it('is the load the main sets used, drop sets left out while there are others', () => {
+    expect(mainWorkingLoad([set(0, 100, 10), set(1, 70, 8, 'drop'), set(2, 70, 6, 'drop')])).toBe(100)
+    // Drop sets alone still have a load; warm-ups and sets not done never count.
+    expect(mainWorkingLoad([set(0, 20, 10, 'warmup'), set(1, 50, 10, 'drop'), set(2, 40, 8, 'drop'), set(3, 50, 6, 'drop')])).toBe(50)
+    expect(mainWorkingLoad([set(0, 20, 10, 'warmup'), set(1, 60, 10, 'normal', false)])).toBeNull()
   })
 })

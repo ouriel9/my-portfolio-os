@@ -11,6 +11,7 @@
  */
 import { useId, useState, type ReactNode } from 'react'
 import type { ExerciseDef } from '@/core/types'
+import { stepFor } from '@/core/units'
 import { getBuiltinExercise } from '@/data/library'
 import { routes } from '@/app/routes'
 import { useL, useStrings } from '@/i18n'
@@ -22,7 +23,7 @@ import { CaretDownIcon } from '@/ui/icons'
 import { ListGroup, ListRow } from '@/ui/List'
 import { Num } from '@/ui/Num'
 import { SkeletonGroup, SkeletonText } from '@/ui/Skeleton'
-import { Weight } from '@/ui/Weight'
+import { useUnitLabel, useUnits } from '@/ui/units'
 import { useExerciseById } from '../hooks'
 import { exStrings } from '../strings'
 import { exerciseCaption, noteParagraphs, notePreview, parseTempo, splitLead, sourceLabel } from '../text'
@@ -257,6 +258,8 @@ function Tempo({ tempo }: { tempo?: string }) {
 
 function Defaults({ exercise }: { exercise: ExerciseDef }) {
   const t = useStrings(exStrings)
+  const units = useUnits()
+  const unit = useUnitLabel()
   return (
     <ListGroup title={t.defaults} className="mt-6">
       <ListRow
@@ -265,7 +268,8 @@ function Defaults({ exercise }: { exercise: ExerciseDef }) {
       />
       <ListRow label={t.rest} detail={<Duration seconds={exercise.restSec} />} />
       {exercise.logType !== 'duration' && exercise.equipment !== 'bodyweight' && (
-        <ListRow label={t.increment} detail={<Weight kg={exercise.incrementKg} />} />
+        // The step ± and suggestions use in the display unit (a stored 2.5 kg steps by 5 lb, not 5.5).
+        <ListRow label={t.increment} detail={<Num value={stepFor(units, exercise.incrementKg)} unit={unit} />} />
       )}
       {exercise.perHand && <ListRow label={t.perHand} />}
     </ListGroup>

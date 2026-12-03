@@ -10,8 +10,9 @@ import { db } from '@/core/db'
 import { startOfWeek } from '@/core/dates'
 import { getRecentSessionsForExercise, getSettings } from '@/core/repo'
 import { estimateSessionEnergy } from '@/core/energy'
-import { workingLoad, type SessionSets } from '@/core/progression'
+import type { SessionSets } from '@/core/progression'
 import type { Program, Session, Settings, WorkoutSet } from '@/core/types'
+import { mainWorkingLoad } from '@/features/workout/suggest'
 import { medianKcal } from './train'
 
 export type SessionLite = Pick<Session, 'id' | 'programId' | 'workoutId' | 'startedAt' | 'endedAt' | 'title'>
@@ -119,9 +120,11 @@ export interface LastLoad {
   incrementKg?: number
 }
 
-function summarize(sets: WorkoutSet[]): Pick<LastLoad, 'load' | 'reps' | 'durationSec'> {
+/** Last time's working load (drop sets aside, as the workout's suggestion reads it), its best reps, its longest hold. */
+export function summarize(sets: WorkoutSet[]): Pick<LastLoad, 'load' | 'reps' | 'durationSec'> {
   const working = sets.filter((s) => s.done && s.kind !== 'warmup')
-  const load = workingLoad(working)
+  // 100 × 10 then two drop sets at 70 worked at 100: "restart at 90, was 70" would read backwards.
+  const load = mainWorkingLoad(working)
   const atLoad = working.filter((s) => (s.weightKg ?? 0) === (load ?? 0))
   const reps = atLoad.reduce<number | null>((m, s) => (s.reps != null && (m == null || s.reps > m) ? s.reps : m), null)
   const durationSec = working.reduce<number | null>(

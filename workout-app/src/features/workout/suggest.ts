@@ -23,13 +23,20 @@ export function suggestionIncrementKg(
 const isWorking = (s: WorkoutSet) => s.done && s.kind !== 'warmup' && s.reps != null && s.reps > 0
 
 /**
+ * One session's working (modal) load as `suggestNext` reads it: drop sets left out when the
+ * session has other working sets. 100 × 10 then two drop sets at 70 worked at 100, not 70.
+ */
+export function mainWorkingLoad(sets: readonly WorkoutSet[]): number | null {
+  const main = sets.filter((s) => s.kind !== 'drop')
+  return workingLoad(main.some(isWorking) ? main : [...sets])
+}
+
+/**
  * The load a "weight" suggestion adds to, for its "+2.5 kg" hint: the working load of the session
  * `suggestNext` reads (the newest with working sets), without drop sets as `suggestNext` leaves
  * them out. 100 × 10 then two drop sets at 70 is +2.5 kg on 100, not +32.5 on 70.
  */
 export function suggestionBaseLoad(recent: readonly SessionSets[] | undefined): number | null {
   const last = recent?.find((h) => h.sets.some(isWorking))
-  if (!last) return null
-  const main = last.sets.filter((s) => s.kind !== 'drop')
-  return workingLoad(main.some(isWorking) ? main : last.sets)
+  return last ? mainWorkingLoad(last.sets) : null
 }
