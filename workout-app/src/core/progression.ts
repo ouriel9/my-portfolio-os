@@ -24,8 +24,9 @@
  * exercise increment in kg, lb users by `stepFor('lb', increment)` in lb
  * (135 lb → 140 lb), so a one-tap commit never stores 137.8 lb.
  */
+import { calendarDaysBetween } from './dates'
 import { estimate1RM, repsForLoad } from './lifting'
-import { fromDisplayClean, snapTo, stepFor, toDisplay } from './units'
+import { fromDisplayClean, snapForeignLoadKg, snapTo, stepFor, toDisplay } from './units'
 import type { Units, WorkoutSet } from './types'
 
 export type SuggestionKind = 'new' | 'weight' | 'reps' | 'deload' | 'hold'
@@ -143,7 +144,8 @@ export function suggestNext(
   }
   const reps = main.map((s) => s.reps ?? 0)
   const inc = incrementKg || 2.5
-  const gapDays = Math.floor((now - last.completedAt) / 864e5)
+  // Calendar days, as every date label and "N days ago" in the app counts them.
+  const gapDays = calendarDaysBetween(last.completedAt, now)
 
   if (loads.length > 1) {
     const base = { mixed: true, weightKg: null, reps: null } as const
@@ -154,7 +156,9 @@ export function suggestNext(
     return withTargets({ ...base, kind: 'reps' }, reps, repMin, repMax)
   }
   const load = loads[0]
-  const target = (s: Suggestion) => withTargets(s, reps, repMin, repMax)
+  // A load logged in the other unit is offered on this unit's grid (154.32 lb → 155 lb).
+  const target = (s: Suggestion) =>
+    withTargets({ ...s, weightKg: s.weightKg == null ? null : snapForeignLoadKg(s.weightKg, units, inc) }, reps, repMin, repMax)
 
   // 0. Breaks
   if (gapDays > 20) {

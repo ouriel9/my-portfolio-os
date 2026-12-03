@@ -5,7 +5,7 @@
  * (undo toast), or remove it from the slot editor. "Add exercise" opens the
  * library picker; new slots take the library defaults.
  */
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useParams } from 'wouter'
 import type { Program, ProgramExercise, ProgramWorkout } from '@/core/types'
 import { useProgram } from '@/app/hooks'
@@ -28,6 +28,7 @@ import {
   SkeletonGroup,
   SkeletonRow,
   toastUndo,
+  useStickyActionInset,
   Weight,
 } from '@/ui'
 import { LinkIcon, PencilSimpleIcon, PlusIcon } from '@/ui/icons'
@@ -87,6 +88,13 @@ function WorkoutEditor({ program, workout, index }: { program: Program; workout:
   const [nameOpen, setNameOpen] = useState(false)
   const [slotId, setSlotId] = useState<string | null>(null)
   const [slotOpen, setSlotOpen] = useState(false)
+  // "Add exercise" sits in the page flow; near the bottom edge it publishes an inset so the
+  // Undo toast of a removal (often followed by adding a replacement) lands above it, not on it.
+  const emptyAddRef = useRef<HTMLDivElement>(null)
+  const addRef = useRef<HTMLDivElement>(null)
+  const empty = workout.exercises.length === 0
+  useStickyActionInset(emptyAddRef, empty)
+  useStickyActionInset(addRef, !empty)
 
   const heading = t.workout(workout.name)
   const nameOf = (s: ProgramExercise) => text(lookup(s.exerciseId).name)
@@ -130,11 +138,11 @@ function WorkoutEditor({ program, workout, index }: { program: Program; workout:
         actions={<IconButton label={t.editWorkout} icon={<PencilSimpleIcon />} onClick={() => setNameOpen(true)} />}
       />
 
-      {workout.exercises.length === 0 ? (
+      {empty ? (
         <>
           <EmptyState fill title={t.workoutEmptyTitle} description={t.workoutEmptyBody} />
           {/* The one primary action sits in the thumb zone, under the centred message. */}
-          <div className="mt-auto px-4 pb-4 pt-6">
+          <div ref={emptyAddRef} className="mt-auto px-4 pb-4 pt-6">
             <Button size="lg" block icon={<PlusIcon weight="bold" />} onClick={() => setPickerOpen(true)}>
               {t.addExercise}
             </Button>
@@ -193,7 +201,7 @@ function WorkoutEditor({ program, workout, index }: { program: Program; workout:
               }}
             />
           </ListGroupShell>
-          <div className="mt-6 px-4">
+          <div ref={addRef} className="mt-6 px-4">
             <Button variant="secondary" block icon={<PlusIcon weight="bold" />} onClick={() => setPickerOpen(true)}>
               {t.addExercise}
             </Button>

@@ -26,6 +26,14 @@ export function startOfWeek(t: number, weekStartsOn: 0 | 1 = 0): number {
   return d.getTime()
 }
 
+/**
+ * Calendar days from `from` to `to` in the device time zone (yesterday 23:00 → today 01:00 is 1),
+ * the count date labels use. Every "N days since" in the app uses this one rule.
+ */
+export function calendarDaysBetween(from: number, to: number = Date.now()): number {
+  return Math.round((startOfDay(to) - startOfDay(from)) / 864e5)
+}
+
 export function addDays(t: number, days: number): number {
   const d = new Date(t)
   d.setDate(d.getDate() + days)

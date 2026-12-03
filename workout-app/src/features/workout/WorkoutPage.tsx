@@ -54,6 +54,7 @@ import { PageHeader } from '@/ui/PageHeader'
 import { Skeleton, SkeletonGroup } from '@/ui/Skeleton'
 import { toast, toastError, toastUndo } from '@/ui/Toaster'
 import { useUnitLabel, useUnits } from '@/ui/units'
+import { useStickyActionInset } from '@/ui/useStickyActionInset'
 import { ExerciseBlock } from './components/ExerciseBlock'
 import { FinishSheet } from './components/FinishSheet'
 import { LoadText } from './components/LoadText'
@@ -124,6 +125,10 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
   const program = useProgram(session.programId ?? null)
   const largeText = useLargeText()
   useKeepAwake(true)
+  // "Add exercise" / "Finish workout" sit in the page flow: near the bottom edge they keep Undo
+  // toasts (exercise removed, set deleted) above them instead of under the lifter's thumb.
+  const endActionsRef = useRef<HTMLDivElement>(null)
+  useStickyActionInset(endActionsRef, session.exercises.length > 0)
 
   // Program slot targets by session exercise, only while the exercise still is the slot's one
   // (a replaced exercise starts from its own history, not the old exercise's target).
@@ -732,7 +737,7 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
       )}
 
       {session.exercises.length > 0 && (
-        <div className="mt-8 flex flex-col gap-3 px-4">
+        <div ref={endActionsRef} className="mt-8 flex flex-col gap-3 px-4">
           <Button variant="secondary" block icon={<PlusIcon weight="bold" />} onClick={openAdd}>
             {t.addExercise}
           </Button>

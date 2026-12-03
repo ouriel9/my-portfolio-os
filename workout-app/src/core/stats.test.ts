@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { bestSetOf, buildPRBook, exerciseSeries, prsForSet, summarizeSession, setsPerMuscle, volumeBand } from './stats'
-import { weekStreak, formatClock, startOfWeek } from './dates'
+import { weekStreak, formatClock, startOfWeek, calendarDaysBetween } from './dates'
 import { nextWorkout } from './rotation'
 import type { Program, Session, WorkoutSet } from './types'
 
@@ -114,6 +114,27 @@ describe('weekly sets per muscle', () => {
     ], lookup)
     expect(v).toEqual({ chest: 1, triceps: 0.5, 'front-delts': 0.5 })
     expect(volumeBand(12)).toBe('productive')
+  })
+})
+
+describe('setsPerMuscle: custom exercise without a primary muscle', () => {
+  it("counts toward its group's main muscle", () => {
+    const v = setsPerMuscle([set('a', 30, 10, 1, 'normal', null, 'landmine'), set('a', 30, 10, 1, 'normal', null, 'landmine')], () => ({
+      primary: [],
+      secondary: ['triceps'],
+      group: 'shoulders',
+    }))
+    expect(v).toEqual({ 'side-delts': 2, triceps: 1 })
+  })
+})
+
+describe('calendarDaysBetween', () => {
+  it('counts calendar days, not 24 h periods', () => {
+    const lateEvening = new Date(2026, 10, 10, 20, 17).getTime()
+    const earlyMorning = new Date(2026, 11, 3, 3, 11).getTime()
+    expect(calendarDaysBetween(lateEvening, earlyMorning)).toBe(23)
+    expect(calendarDaysBetween(new Date(2026, 11, 2, 23, 0).getTime(), new Date(2026, 11, 3, 1, 0).getTime())).toBe(1)
+    expect(calendarDaysBetween(earlyMorning, earlyMorning + 3600_000)).toBe(0)
   })
 })
 

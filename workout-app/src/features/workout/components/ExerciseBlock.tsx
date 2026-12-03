@@ -57,6 +57,16 @@ export function ExerciseBlock({ se, ex, sets, prefs, supersetIndex, targetKg = n
     const loads = (recent?.[0]?.sets ?? []).filter((x) => x.done && x.weightKg != null).map((x) => x.weightKg!)
     return inferIncrementKg(ex.incrementKg, loads, units)
   }, [prefs?.incrementKg, recent, ex.incrementKg, units])
+  // The keypad's ± step also follows the weights typed today (a first 12.5 kg dumbbell set steps
+  // by 2.5, not the default 2). Suggestions keep the history-based step above.
+  const todayLoads = sets
+    .filter((x) => x.weightKg != null)
+    .map((x) => x.weightKg!)
+    .join(',')
+  const stepKg = useMemo(() => {
+    if (prefs?.incrementKg != null || !todayLoads) return incrementKg
+    return inferIncrementKg(incrementKg, todayLoads.split(',').map(Number), units)
+  }, [prefs?.incrementKg, todayLoads, incrementKg, units])
   const history = useExerciseSets(se.exerciseId)
   const prior = useMemo(() => (history ?? []).filter((s) => s.sessionId !== sessionId), [history, sessionId])
   const traits = useMemo(() => traitsOf(ex), [ex])
@@ -79,7 +89,7 @@ export function ExerciseBlock({ se, ex, sets, prefs, supersetIndex, targetKg = n
   const prs = useMemo(() => sessionPRs(sets, prior, traits), [sets, prior, traits])
 
   useLayoutEffect(() => {
-    actions.register({ se, ex, name, incrementKg, traits, ghosts, previous, numbers, prior, suggestion, prs, ready: recent !== undefined })
+    actions.register({ se, ex, name, incrementKg: stepKg, traits, ghosts, previous, numbers, prior, suggestion, prs, ready: recent !== undefined })
   })
 
   const working = sets.filter((s) => s.kind !== 'warmup').length

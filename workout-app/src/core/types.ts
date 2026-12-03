@@ -54,6 +54,19 @@ export type MuscleId = (typeof MUSCLES)[number]
 /** Coarse groups used for filters, weekly volume and colour coding. */
 export type MuscleGroup = 'chest' | 'back' | 'shoulders' | 'arms' | 'legs' | 'core'
 
+/**
+ * The muscle a group stands for: the preselected primary muscle of a new custom exercise, and
+ * the muscle its sets count toward if it was saved without one (older custom exercises).
+ */
+export const GROUP_MAIN_MUSCLE: Record<MuscleGroup, MuscleId> = {
+  chest: 'chest',
+  back: 'lats',
+  shoulders: 'side-delts',
+  arms: 'biceps',
+  legs: 'quads',
+  core: 'abs',
+}
+
 export type Equipment =
   | 'barbell'
   | 'dumbbell'

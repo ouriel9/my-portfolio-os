@@ -24,7 +24,7 @@ export const progressStrings = defineStrings({
     rangeTick: 'productive 10–20',
     bandNote: 'Hard sets only, no warm-ups. A muscle that assists counts half a set.',
     noSetsWeek: 'No sets logged this week.',
-    setsOf: (muscle: string, sets: string) => `${muscle}: ${sets} sets`,
+    setsOf: (muscle: string, sets: string) => `${muscle}: ${sets} ${Number(sets) === 1 ? 'set' : 'sets'}`,
     kcal: 'kcal',
     weekKcal: 'active',
 
@@ -155,7 +155,7 @@ export const progressStrings = defineStrings({
     rangeTick: 'טווח מומלץ \u206610–20\u2069',
     bandNote: 'רק סטים קשים, בלי חימום. שריר עוזר נספר כחצי סט.',
     noSetsWeek: 'לא נרשמו סטים בשבוע הזה.',
-    setsOf: (muscle: string, sets: string) => `${muscle}: ${sets} סטים`,
+    setsOf: (muscle: string, sets: string) => (Number(sets) === 1 ? `${muscle}: סט אחד` : `${muscle}: ${sets} סטים`),
     kcal: 'קק״ל',
     weekKcal: 'בפעילות',
 

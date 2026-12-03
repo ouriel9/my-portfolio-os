@@ -74,6 +74,20 @@ export function snapLoadKg(kg: number, units: Units, incrementKg = 2.5, mode: Sn
   return fromDisplayClean(snapTo(toDisplay(kg, units), step, mode), units)
 }
 
+/**
+ * A stored load read in the other unit (70 kg shown in lb is 154.32 lb; 135 lb shown in kg is
+ * 61.23 kg) is not a load anyone can put on: suggested and ghost loads snap it to a fine
+ * loadable step of the display unit (155 lb, 61.25 kg). Loads entered in this unit (at most two
+ * decimals here) are returned unchanged, so a 6.8 kg stack or a 137.5 lb bar stays as it is.
+ * "Previous" values are never passed through this; they show what was done.
+ */
+export function snapForeignLoadKg(kg: number, units: Units, incrementKg = 2.5): number {
+  const v = toDisplay(kg, units)
+  if (Math.abs(v * 100 - Math.round(v * 100)) < 1e-3) return kg
+  const step = Math.min(stepFor(units, incrementKg), units === 'kg' ? 1.25 : 2.5)
+  return fromDisplayClean(snapTo(v, step, 'round'), units)
+}
+
 /** Multiple of `step` (round / floor / ceil), tolerant of float noise (139.9999 floors to 140). */
 export function snapTo(value: number, step: number, mode: SnapMode = 'round'): number {
   if (!(step > 0)) return value

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatNumber, formatWeight, parseDecimal, toDisplay, fromDisplay, stepFor, snapLoadKg, snapTo } from './units'
+import { formatNumber, formatWeight, parseDecimal, toDisplay, fromDisplay, stepFor, snapLoadKg, snapTo, snapForeignLoadKg } from './units'
 
 describe('units', () => {
   it('formatNumber keeps integer zeros and strips decimal zeros', () => {
@@ -48,5 +48,21 @@ describe('snapLoadKg', () => {
     expect(snapLoadKg(k, 'lb', 2.5, 'ceil')).toBe(k)
     expect(toDisplay(k, 'lb')).toBeCloseTo(140, 4)
     expect(snapTo(139.99999, 5, 'floor')).toBe(140)
+  })
+})
+
+describe('snapForeignLoadKg', () => {
+  it('snaps loads from the other unit to a loadable step', () => {
+    expect(toDisplay(snapForeignLoadKg(70, 'lb'), 'lb')).toBeCloseTo(155, 4)
+    expect(toDisplay(snapForeignLoadKg(65, 'lb'), 'lb')).toBeCloseTo(142.5, 4)
+    expect(toDisplay(snapForeignLoadKg(45, 'lb'), 'lb')).toBeCloseTo(100, 4)
+    expect(snapForeignLoadKg(fromDisplay(135, 'lb'), 'kg')).toBe(61.25)
+    expect(toDisplay(snapForeignLoadKg(-20, 'lb'), 'lb')).toBeCloseTo(-45, 4)
+  })
+  it("leaves loads entered in the display unit alone", () => {
+    expect(snapForeignLoadKg(6.8, 'kg')).toBe(6.8)
+    expect(snapForeignLoadKg(61.25, 'kg')).toBe(61.25)
+    const lb = snapLoadKg(fromDisplay(137.5, 'lb'), 'lb', 1)
+    expect(snapForeignLoadKg(lb, 'lb')).toBe(lb)
   })
 })

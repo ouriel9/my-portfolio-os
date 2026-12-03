@@ -10,7 +10,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { archiveCustomExercise, deleteCustomExercise, isExerciseInUse, restoreCustomExercise, saveCustomExercise } from '@/core/repo'
-import { MUSCLES, type Equipment, type ExerciseDef, type LogType, type MuscleGroup, type MuscleId } from '@/core/types'
+import { GROUP_MAIN_MUSCLE, MUSCLES, type Equipment, type ExerciseDef, type LogType, type MuscleGroup, type MuscleId } from '@/core/types'
 import { lbToKg, kgToLb } from '@/core/units'
 import { getBuiltinExercise, LIBRARY } from '@/data/library'
 import { GROUP_ORDER } from '@/data/muscles'
@@ -137,7 +137,8 @@ function draftFrom(
     group: initialGroup ?? 'chest',
     equipment: 'machine',
     logType: 'weight_reps',
-    primary: [],
+    // Preselected (and shown) so the sets count toward a muscle; the lifter edits it.
+    primary: [GROUP_MAIN_MUSCLE[initialGroup ?? 'chest']],
     secondary: [],
     repMin: 8,
     repMax: 12,
@@ -168,6 +169,8 @@ export function CustomExerciseSheet({
   const unitLabel = useUnitLabel()
   const [d, setD] = useState<Draft>(() => draftFrom(exercise, locale, initialName, initialGroup, settings.defaultRestSec))
   const [nameError, setNameError] = useState<string | null>(null)
+  const [muscleError, setMuscleError] = useState<string | null>(null)
+  const primaryRef = useRef<HTMLElement>(null)
   const [saving, setSaving] = useState(false)
   const [demoOpen, setDemoOpen] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
@@ -180,10 +183,20 @@ export function CustomExerciseSheet({
     if (!open) return
     setD(draftFrom(exercise, locale, initialName, initialGroup, settings.defaultRestSec))
     setNameError(null)
+    setMuscleError(null)
     setAllMuscles(false)
   }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }))
+
+  /** A new group swaps the preselected muscle while the lifter has not chosen muscles of their own. */
+  const setGroup = (g: MuscleGroup) =>
+    setD((x) => {
+      const untouched = !x.primary.length || (x.primary.length === 1 && x.primary[0] === GROUP_MAIN_MUSCLE[x.group])
+      if (!untouched) return { ...x, group: g }
+      const main = GROUP_MAIN_MUSCLE[g]
+      return { ...x, group: g, primary: [main], secondary: x.secondary.filter((m) => m !== main) }
+    })
 
   // Related muscles of the chosen group first; the rest on demand (selected ones always stay visible).
   const muscleOrder = useMemo(() => {
@@ -209,6 +222,11 @@ export function CustomExerciseSheet({
     if (!he && !en) {
       setNameError(t.nameRequired)
       firstName.current?.focus()
+      return
+    }
+    if (!d.primary.length) {
+      setMuscleError(t.muscleRequired)
+      primaryRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' })
       return
     }
     setSaving(true)
@@ -325,7 +343,7 @@ export function CustomExerciseSheet({
           <Field title={t.muscleGroup}>
             <ChipGroup label={t.muscleGroup} single>
               {GROUP_ORDER.map((g) => (
-                <Chip key={g} role="radio" selected={d.group === g} onToggle={() => set('group', g)}>
+                <Chip key={g} role="radio" selected={d.group === g} onToggle={() => setGroup(g)}>
                   {c.groups[g]}
                 </Chip>
               ))}
@@ -357,20 +375,26 @@ export function CustomExerciseSheet({
             />
           </Field>
 
-          <Field title={t.primaryMuscles}>
+          <Field title={t.primaryMuscles} hint={t.primaryHint} sectionRef={primaryRef}>
             <ChipGroup label={t.primaryMuscles}>
               {muscleOrder.map((m) => (
                 <Chip
                   key={m}
                   selected={d.primary.includes(m)}
-                  onToggle={() =>
+                  onToggle={() => {
+                    setMuscleError(null)
                     setD((x) => ({ ...x, primary: toggle(x.primary, m), secondary: x.secondary.filter((s) => s !== m) }))
-                  }
+                  }}
                 >
                   {c.muscles[m]}
                 </Chip>
               ))}
             </ChipGroup>
+            {muscleError && (
+              <p role="alert" className="text-caption text-danger">
+                {muscleError}
+              </p>
+            )}
           </Field>
 
           <Field title={t.secondaryMuscles}>
@@ -490,9 +514,19 @@ export function CustomExerciseSheet({
   )
 }
 
-function Field({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+function Field({
+  title,
+  hint,
+  children,
+  sectionRef,
+}: {
+  title: string
+  hint?: string
+  children: React.ReactNode
+  sectionRef?: React.Ref<HTMLElement>
+}) {
   return (
-    <section className="flex flex-col gap-3">
+    <section ref={sectionRef} className="flex flex-col gap-3">
       <div className="flex flex-col gap-0.5">
         <h3 className="text-label text-ink-2">{title}</h3>
         {hint && <p className="text-caption text-ink-3">{hint}</p>}

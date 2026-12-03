@@ -7,7 +7,7 @@
  */
 import { bestSetOf, prsForSet, isWorkingSet, setVolume, type LoadTraits, type PRKind } from '@/core/stats'
 import { repTarget, type Suggestion } from '@/core/progression'
-import { formatWeight, snapLoadKg } from '@/core/units'
+import { formatWeight, snapForeignLoadKg, snapLoadKg } from '@/core/units'
 import { formatNum } from '@/ui/Num'
 import type { Locale, LogType, SessionExercise, SetKind, Units, WorkoutSet } from '@/core/types'
 import { common } from '@/i18n/common'
@@ -141,6 +141,8 @@ export function resolveGhosts(args: {
       if (!mayDrop && reps != null && prevReps != null && sameLoad(s.weightKg ?? weightKg, prevKg)) reps = Math.max(reps, prevReps)
       g = { weightKg, reps, durationSec: null }
     }
+    // Loads from the other unit (a unit switch, an imported backup) are offered on this unit's grid.
+    if (g.weightKg != null) g = { ...g, weightKg: snapForeignLoadKg(g.weightKg, units, incrementKg) }
     out.set(s.id, g)
     const eff = effective(s, g)
     if (!isWarm(s)) {

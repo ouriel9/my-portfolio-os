@@ -130,11 +130,13 @@ describe('buildWeek', () => {
 
 describe('breakDays', () => {
   const now = at(2026, 12, 2, 12)
-  it('is null under two weeks and counts whole days like the workout suggestions', () => {
+  it('is null under two weeks and counts calendar days like the workout suggestions and date labels', () => {
     expect(breakDays(null, now)).toBeNull()
     expect(breakDays(at(2026, 11, 20), now)).toBeNull()
     expect(breakDays(at(2026, 11, 18, 12), now)).toBe(14)
-    expect(breakDays(at(2026, 11, 18, 23), now)).toBeNull() // 13.5 days
+    // 13.5 × 24 h, but 18 Nov → 2 Dec is 14 calendar days: the same number "Last done on 18 Nov" implies.
+    expect(breakDays(at(2026, 11, 18, 23), now)).toBe(14)
+    expect(breakDays(at(2026, 11, 19, 1), now)).toBeNull()
     expect(breakDays(at(2026, 10, 1, 12), now)).toBe(62)
   })
 })

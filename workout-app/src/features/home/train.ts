@@ -4,7 +4,7 @@
  * typical-duration estimate.
  * Kept free of React and Dexie so it is unit-tested (train.test.ts).
  */
-import { addDays, startOfDay, startOfWeek } from '@/core/dates'
+import { addDays, calendarDaysBetween, startOfDay, startOfWeek } from '@/core/dates'
 import { suggestNext, type SessionSets, type Suggestion } from '@/core/progression'
 import { nextWorkout } from '@/core/rotation'
 import type { ExerciseDef, Program, ProgramWorkout, Session, Units } from '@/core/types'
@@ -67,12 +67,12 @@ export function resolveNext(
 }
 
 /**
- * Days since `at`, counted exactly as the workout's suggestions count a break
- * (core/progression suggestNext: whole 24 h periods), so the Train tab and the
- * workout never show two different numbers for the same gap.
+ * Calendar days since `at`, counted exactly as the workout's suggestions count a break
+ * (core/progression suggestNext) and as the "Last done" line and date labels count, so the
+ * Train tab and the workout never show two different numbers for the same gap.
  */
 export function daysSince(at: number, now = Date.now()): number {
-  return Math.floor((now - at) / 864e5)
+  return calendarDaysBetween(at, now)
 }
 
 /** Days since the last finished session when it is a break (≥ BREAK_DAYS), else null. */

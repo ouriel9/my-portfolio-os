@@ -4,7 +4,7 @@
  * Spec: docs/research/training-science.md §6–§8.
  */
 import { epley, estimate1RM, E1RM_HEADLINE_MAX_REPS, rpeToRir } from './lifting'
-import type { ExerciseDef, MuscleId, Session, WorkoutSet } from './types'
+import { GROUP_MAIN_MUSCLE, type ExerciseDef, type MuscleGroup, type MuscleId, type Session, type WorkoutSet } from './types'
 
 /** kg tolerance for comparing loads (lb↔kg round-trips). */
 export const LOAD_EPS = 0.05
@@ -319,7 +319,7 @@ export const isHardSet = (s: WorkoutSet) => isWorkingSet(s) && (s.rpe == null ||
  */
 export function setsPerMuscle(
   sets: WorkoutSet[],
-  lookup: (exerciseId: string) => Pick<ExerciseDef, 'primary' | 'secondary'> | undefined,
+  lookup: (exerciseId: string) => (Pick<ExerciseDef, 'primary' | 'secondary'> & { group?: MuscleGroup }) | undefined,
 ): Partial<Record<MuscleId, number>> {
   const out: Partial<Record<MuscleId, number>> = {}
   for (const s of sets) {
@@ -328,7 +328,9 @@ export function setsPerMuscle(
     if (!ex) continue
     const credit = new Map<MuscleId, number>()
     for (const m of ex.secondary) credit.set(m, 0.5)
-    for (const m of ex.primary) credit.set(m, 1)
+    // A custom exercise saved with a group but no primary muscle still counts toward that group.
+    const primary = ex.primary.length || !ex.group ? ex.primary : [GROUP_MAIN_MUSCLE[ex.group]]
+    for (const m of primary) credit.set(m, 1)
     for (const [m, c] of credit) out[m] = (out[m] ?? 0) + c
   }
   return out

@@ -51,13 +51,14 @@ test.describe('settings', () => {
     await expect(page.getByRole('main')).toContainText('132.3')
     await expect(page.getByRole('main')).not.toContainText(/\b60\s*kg/)
 
-    // Logging in lb: a new A session ghosts last time's 132.3 lb and the keypad steps in 5 lb.
+    // Logging in lb: a new A session offers last time's 60 kg (132.3 lb) as a load that exists
+    // in lb, 132.5 lb, and the keypad steps in 5 lb.
     await page.getByRole('navigation').getByRole('link', { name: 'Train' }).click()
     await page.getByRole('button', { name: 'Pick another workout' }).click()
     await page.getByRole('dialog', { name: 'Pick a workout' }).getByRole('button', { name: /Workout A\b/ }).first().click()
     await page.getByRole('button', { name: 'Start workout A', exact: true }).click()
     const bench = page.getByRole('region', { name: 'Barbell Bench Press', exact: true })
-    await expect(bench.getByRole('button', { name: /^Set 1 weight(?::|$)/ })).toHaveText('132.3')
+    await expect(bench.getByRole('button', { name: /^Set 1 weight(?::|$)/ })).toHaveText('132.5')
     await bench.getByRole('button', { name: /^Set 1 weight(?::|$)/ }).click()
     const pad = page.getByRole('region', { name: 'Barbell Bench Press, Weight', exact: true })
     await expect(pad.getByRole('button', { name: 'Increase 5' })).toBeVisible()

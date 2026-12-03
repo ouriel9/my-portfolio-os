@@ -14,7 +14,7 @@
  *   // or uncontrolled with a trigger:
  *   <ConfirmDialog trigger={<Button variant="destructive">מחיקת אימון</Button>} … />
  */
-import { useState, type ReactElement, type ReactNode } from 'react'
+import { useRef, useState, type ReactElement, type ReactNode } from 'react'
 import { AlertDialog } from '@base-ui/react/alert-dialog'
 import { useOverlay } from '@/app/overlays'
 import { useStrings } from '@/i18n'
@@ -61,6 +61,8 @@ export function ConfirmDialog({
     onOpenChange?.(next)
   }
   useOverlay(isOpen, () => setOpen(false))
+  // Destructive confirms open on Cancel (WAI-ARIA alertdialog): Enter or Space right away never deletes.
+  const cancelRef = useRef<HTMLButtonElement>(null)
 
   return (
     <AlertDialog.Root
@@ -80,6 +82,7 @@ export function ConfirmDialog({
         />
         <AlertDialog.Viewport className="fixed inset-0 z-modal flex items-end justify-center px-2 pb-[calc(0.5rem+var(--safe-bottom))]">
           <AlertDialog.Popup
+            {...(destructive ? { initialFocus: cancelRef } : {})}
             className={cn(
               'w-full max-w-md rounded-lg bg-raised p-1 text-ink shadow-overlay outline-none',
               'transition-[transform,opacity] duration-moderate ease-spring',
@@ -105,7 +108,7 @@ export function ConfirmDialog({
               >
                 {confirmLabel}
               </AlertDialog.Close>
-              <AlertDialog.Close className={buttonClass({ variant: 'ghost', size: 'lg', block: true })}>
+              <AlertDialog.Close ref={cancelRef} className={buttonClass({ variant: 'ghost', size: 'lg', block: true })}>
                 {cancelLabel ?? t.cancel}
               </AlertDialog.Close>
             </div>

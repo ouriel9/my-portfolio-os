@@ -12,7 +12,7 @@
  *  - PR marks are recomputed live from each exercise's full history.
  * All writes go through core/repo or ./data.
  */
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useParams } from 'wouter'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useBodyweights, useSession, useSessionSets } from '@/app/hooks'
@@ -49,7 +49,8 @@ import { PRMark } from '@/ui/PRMark'
 import { SetKindBadge } from '@/ui/SetKindBadge'
 import { Sheet } from '@/ui/Sheet'
 import { SkeletonGroup, SkeletonRow, SkeletonText } from '@/ui/Skeleton'
-import { toastUndo } from '@/ui/Toaster'
+import { toast, toastUndo } from '@/ui/Toaster'
+import { useStickyActionInset } from '@/ui/useStickyActionInset'
 import { useUnitLabel, useUnits } from '@/ui/units'
 import { Weight } from '@/ui/Weight'
 import {
@@ -108,6 +109,12 @@ export default function SessionDetailPage() {
   const [lastExercise, setLastExercise] = useState(false)
   // The exercise menu keeps its subject while it animates closed.
   const [menu, setMenu] = useState<{ se: SessionExercise; open: boolean } | null>(null)
+  // Undo toasts of this workout's exercise/set removals: dismissed when the workout itself is deleted,
+  // since they can no longer restore anything once it is gone.
+  const undoIds = useRef<Array<string | number>>([])
+  // "Add exercise" is in the page flow: near the bottom it keeps Undo toasts above it, not on it.
+  const addRef = useRef<HTMLDivElement>(null)
+  useStickyActionInset(addRef, !!session)
 
   // Full history of the exercises in this session → PR marks, recomputed on every edit.
   const exIds = useMemo(() => [...new Set(session?.exercises.map((e) => e.exerciseId) ?? [])].join(','), [session])
@@ -223,18 +230,20 @@ export default function SessionDetailPage() {
       return
     }
     const removed = await removePastExercise(session.id, se.id)
-    if (removed) toastUndo(s.exerciseRemoved(text(lookup(se.exerciseId).name)), () => void restorePastExercise(removed))
+    if (removed)
+      undoIds.current.push(toastUndo(s.exerciseRemoved(text(lookup(se.exerciseId).name)), () => void restorePastExercise(removed)))
   }
 
   const deleteSet = (set: WorkoutSet) => {
     setEditorOpen(false)
     void removeSet(set.id)
-    toastUndo(s.setDeleted, () => void restoreSet(set))
+    undoIds.current.push(toastUndo(s.setDeleted, () => void restoreSet(set)))
   }
 
   const deleteWorkout = async () => {
     const snap = await snapshotSession(session.id)
     await deleteSession(session.id)
+    for (const id of undoIds.current.splice(0)) toast.dismiss(id)
     navigate(routes.history, { replace: true })
     if (snap) toastUndo(s.workoutDeleted, () => void restoreSession(snap.session, snap.sets))
   }
@@ -331,7 +340,7 @@ export default function SessionDetailPage() {
       })}
 
       {!session.exercises.length && <p className="mt-8 px-4 text-body text-ink-2">{s.noExercises}</p>}
-      <div className="mt-8 px-4">
+      <div ref={addRef} className="mt-8 px-4">
         <Button variant="secondary" block icon={<PlusIcon weight="bold" />} onClick={() => setSheet('picker')}>
           {s.addExercise}
         </Button>
