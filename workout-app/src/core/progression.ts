@@ -215,18 +215,25 @@ export function suggestNext(
     return withTargets({ ...base, kind: 'reps' }, reps, repMin, repMax)
   }
   const load = loads[0]
-  // A load logged in the other unit is offered on this unit's grid (154.32 lb → 155 lb).
-  const target = (s: Suggestion) =>
-    withTargets({ ...s, weightKg: s.weightKg == null ? null : snapForeignLoadKg(s.weightKg, units, inc) }, reps, repMin, repMax)
   // A deload never goes below the empty bar (the bar on this unit's grid); a load at or under it stays.
   const bar = barKg != null && barKg > 0 ? barForUnits(barKg, units) : 0
+  // The weight actually offered for a stored load: one logged in the other unit lands on this
+  // unit's grid (154.32 lb → 152.5 lb), and a load at or over the bar never lands under it (a
+  // 20 kg empty bar read in lb is 44.09 lb: the 45 lb bar, not 42.5).
+  const offer = (kg: number) => {
+    const snapped = snapForeignLoadKg(kg, units, inc)
+    return bar > 0 && kg >= Math.min(bar, barKg!) - EPS ? Math.max(snapped, bar) : snapped
+  }
+  const target = (s: Suggestion) =>
+    withTargets({ ...s, weightKg: s.weightKg == null ? null : offer(s.weightKg) }, reps, repMin, repMax)
   const lighter = (pct: number) => Math.max(deloadTarget(load, inc, pct, units, deloadFloor), Math.min(bar, load))
 
   // 0. Breaks
   if (gapDays > 20) {
     const pct = gapDays > 90 ? 0.3 : gapDays > 41 ? 0.2 : 0.1
     const w = load > 0 ? lighter(pct) : load
-    const same = w >= load - EPS ? { sameLoad: true } : {}
+    // "Same weight" is judged on what is offered, so the copy matches the weight in the sets.
+    const same = offer(w) >= offer(load) - EPS ? { sameLoad: true } : {}
     return target({ kind: 'deload', reason: 'break', weightKg: w, reps: repMin, gapDays, ...same })
   }
   if (gapDays > 10) return target({ kind: 'hold', reason: 'break', weightKg: load, reps: null, gapDays })
@@ -258,7 +265,7 @@ export function suggestNext(
     if (prevBelow && load > 0) {
       const w = lighter(0.1)
       // Already at the empty bar there is nothing lighter to load: hold it and rebuild the reps.
-      if (w < load - EPS) return target({ kind: 'deload', reason: 'misses', weightKg: w, reps: repMin })
+      if (offer(w) < offer(load) - EPS) return target({ kind: 'deload', reason: 'misses', weightKg: w, reps: repMin })
     }
     return target({ kind: 'hold', weightKg: load, reps: null })
   }

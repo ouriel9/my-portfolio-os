@@ -323,14 +323,18 @@ function Hint({
       icon = TrendDownIcon
       label = repsOnly ? t.hintEaseBack : t.hintDeload
       const days = <Num value={suggestion.gapDays ?? 0} />
+      // Bodyweight work: added load reads "+5 kg", and a drop to no added load reads as bodyweight.
+      const bw = logType === 'bodyweight_reps'
+      const toBodyweight = bw && suggestion.weightKg === 0
+      const weight = <Weight kg={suggestion.weightKg} sign={bw} />
       reason =
         suggestion.reason !== 'break'
-          ? tpl(t.hintDeloadMiss, { min: <Num value={se.repMin} />, weight: <Weight kg={suggestion.weightKg} /> })
+          ? tpl(toBodyweight ? t.hintDeloadMissBw : t.hintDeloadMiss, { min: <Num value={se.repMin} />, weight })
           : suggestion.mixed
             ? tpl(t.hintDeloadBreakMixed, { days, min: <Num value={se.repMin} /> })
             : suggestion.sameLoad
               ? tpl(t.hintDeloadBreakSame, { days, min: <Num value={se.repMin} /> })
-              : tpl(t.hintDeloadBreak, { days, weight: <Weight kg={suggestion.weightKg} /> })
+              : tpl(toBodyweight ? t.hintDeloadBreakBw : t.hintDeloadBreak, { days, weight })
       break
     }
   }

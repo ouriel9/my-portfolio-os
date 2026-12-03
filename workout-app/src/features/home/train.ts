@@ -135,7 +135,8 @@ export function previewSuggestions(
 
 /** A lighter restart weight after a break, when the suggestion is one (else null). */
 export function breakRestartKg(s: Suggestion | null | undefined, lastLoad: number | null | undefined): number | null {
-  if (!s || s.kind !== 'deload' || s.reason !== 'break' || s.weightKg == null) return null
+  // A break back at the same weight (sameLoad) eases in through the reps: no restart weight.
+  if (!s || s.kind !== 'deload' || s.reason !== 'break' || s.weightKg == null || s.sameLoad) return null
   return lastLoad == null || Math.abs(s.weightKg - lastLoad) > 0.01 ? s.weightKg : null
 }
 

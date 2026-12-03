@@ -219,7 +219,11 @@ function LastValue({ ex, last, restartKg }: { ex: ExerciseDef; last: LastLoad | 
     const bw = ex.logType === 'bodyweight_reps'
     return (
       <span className="ms-auto flex shrink-0 flex-col items-end text-end">
-        <Weight kg={restartKg} sign={bw} className="text-label text-ink" />
+        {bw && restartKg === 0 ? (
+          <span className="text-label text-ink">{c.bodyweight}</span>
+        ) : (
+          <Weight kg={restartKg} sign={bw} className="text-label text-ink" />
+        )}
         {/* One fact per line (end-aligned), so nothing dangles when it wraps. */}
         {ex.perHand && <span className="text-caption text-ink-2">{c.perHand}</span>}
         <span className="text-caption text-ink-2">

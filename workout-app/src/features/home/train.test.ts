@@ -187,6 +187,11 @@ describe('break mode uses the workout\'s own suggestions', () => {
     expect(sug.slot1).toMatchObject({ kind: 'deload', reason: 'break', weightKg: 20, sameLoad: true })
     expect(breakRestartKg(sug.slot1, 20)).toBeNull()
     expect(breakNote(now - 30 * DAY, Object.values(sug), now)).toEqual({ days: 30, ofWorkout: true, lighter: false })
+    // lb: the same kg-logged bar is offered as 45 lb (not 44.1 → 42.5), with no "was" restart line.
+    const lbSug = previewSuggestions(slots, barbell, { bench: { recent: at20 } }, 'lb', now, 20)
+    expect(lbSug.slot1).toMatchObject({ kind: 'deload', reason: 'break', sameLoad: true })
+    expect(breakRestartKg(lbSug.slot1, 20)).toBeNull()
+    expect(breakNote(now - 30 * DAY, Object.values(lbSug), now)?.lighter).toBe(false)
     // Mixed loads keep every load too.
     const mixed = [{ sessionId: 's1', completedAt: t, sets: [set('s1', t, 60, 8, 0), set('s1', t, 50, 10, 1)] }]
     const m = previewSuggestions(slots, barbell, { bench: { recent: mixed } }, 'kg', now, 20)

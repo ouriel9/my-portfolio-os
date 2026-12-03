@@ -315,4 +315,32 @@ describe('follow-ups: drop sets and light loads', () => {
     expect(lighter.weightKg).toBeLessThan(60)
     expect(lighter.sameLoad).toBeUndefined()
   })
+
+  it('judges "same weight" on the offered load when it was logged in the other unit', () => {
+    const lb = (v: number) => fromDisplay(v, 'lb')
+    // kg user, empty bar logged as 45 lb (20.41 kg): the 20 kg bar again, reps only — as the hold offers.
+    const at45 = (days: number) => [sess('a', days, [at(lb(45), 10), at(lb(45), 10)])]
+    expect(suggestNext(at45(30), 8, 12, 2.5, { now, barKg: 20 })).toMatchObject({ kind: 'deload', weightKg: 20, sameLoad: true })
+    expect(suggestNext(at45(15), 8, 12, 2.5, { now, barKg: 20 })).toMatchObject({ kind: 'hold', weightKg: 20 })
+    // Two misses there have nothing lighter on the bar either: a hold, not a "deload" to 20 kg.
+    const miss = [sess('b', 2, [at(lb(45), 6), at(lb(45), 6)]), sess('a', 5, [at(lb(45), 6), at(lb(45), 6)])]
+    expect(suggestNext(miss, 8, 12, 2.5, { now, barKg: 20 }).kind).toBe('hold')
+    // lb user, a first plate logged as 5 kg on a 10 lb stack: offered 10 lb now and after a break.
+    const plate = suggestNext([sess('a', 30, [at(5, 10), at(5, 10)])], 8, 12, 5, { now, units: 'lb', deloadFloor: 'hold' })
+    expect(plate).toMatchObject({ kind: 'deload', sameLoad: true })
+    expect(Number(formatWeight(plate.weightKg, 'lb'))).toBe(10)
+  })
+
+  it('lb users: an empty bar logged in kg is offered as the 45 lb bar, never 42.5', () => {
+    const at20 = (days: number) => [sess('a', days, [at(20, 10), at(20, 10)])]
+    const opts = { now, units: 'lb' as const, barKg: 20 }
+    for (const days of [2, 15, 30]) {
+      const s = suggestNext(at20(days), 8, 12, 2.5, opts)
+      expect(Number(formatWeight(s.weightKg, 'lb'))).toBe(45)
+    }
+    expect(suggestNext(at20(30), 8, 12, 2.5, opts)).toMatchObject({ kind: 'deload', sameLoad: true })
+    // A load under the bar (a lighter bar of the lifter's own) is not lifted to it.
+    const at15 = suggestNext([sess('a', 2, [at(15, 10), at(15, 10)])], 8, 12, 2.5, opts)
+    expect(Number(formatWeight(at15.weightKg, 'lb'))).toBeLessThan(45)
+  })
 })
