@@ -2000,7 +2000,10 @@ Create the secrets with `base64 -w0 release.jks` and store it as `ANDROID_KEYSTO
 8. **Swipe-away** (14+): swipe the countdown away. The alert still fires at the end, and a later JS `update()` doesn't re-post it for that rest.
 9. **Force-stop / reboot mid-rest:** reopen the app. An overdue rest becomes finished with no stale alert; a still-running rest is re-armed.
 10. **Pause / resume** from the app: the notification shows the static time and the chip shows `m:ss`. The alarm is cancelled on pause and re-armed on resume.
-11. **Lint:** run `./gradlew :app:lintDebug` once.
+11. **First rest on a fresh install (13+):** start a rest and tap Allow on the prompt. The countdown appears at once, with its buttons.
+12. **Long pause (8-14):** pause a 90 s rest at 0:30 and stay paused for 12+ minutes. The paused countdown stays, and comes back running on resume.
+13. **Settings mid-rest:** start a rest, switch Sound off (or the app language) in Settings, then background the app. The end alert and the notification text follow the new setting.
+14. **Lint:** run `./gradlew :app:lintDebug` once.
 
 ## 7. Open risks / not verified here
 
@@ -2009,7 +2012,7 @@ Create the secrets with `base64 -w0 release.jks` and store it as `ANDROID_KEYSTO
   - The Play policy page for `USE_EXACT_ALARM` (support.google.com) could not be fetched. The sideload/Play split above is based on the developer.android.com wording.
   - capacitorjs.com and developer.chrome.com were also blocked. Capacitor facts were taken from the installed sources and the capacitor-docs repo; the Chrome throttling numbers are from prior knowledge.
 - **OEM variance:** Live Update eligibility can have extra OEM criteria, and some ROMs kill alarms. Mitigate with the battery tip.
-- **The in-app cue is the lead's job.** While the activity is resumed, native intentionally doesn't post the system alert.
+- **The in-app cue is the lead's job.** While the activity is visible (resumed, until `onStop`), native intentionally doesn't post the system alert.
 
 ## 8. Sources
 

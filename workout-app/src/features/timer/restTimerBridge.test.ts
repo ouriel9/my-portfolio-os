@@ -299,6 +299,54 @@ describe('rest timer bridge (store ⇄ native)', () => {
     expect(unwatch).toHaveBeenCalledTimes(1)
   })
 
+  it('holds a settings re-send at startup until getState() is adopted, so a +15 from the shade survives', async () => {
+    // The app died mid-rest and the user tapped +15 in the shade; the settings liveQuery answers
+    // (sound off) before getState() does. Sending the store's stale endsAt then would undo the +15.
+    useTimer.getState().start(60, { label: 'Row' })
+    localStorage.setItem('forma.restTimer.nativeSession', '3')
+    const plugin = fakePlugin({
+      sessionId: 3,
+      version: 9,
+      active: true,
+      running: true,
+      endsAt: T0 + 75_000,
+      totalSec: 75,
+      lastAction: 'plus',
+      lastActionSource: 'native',
+    })
+    let release!: () => void
+    const gate = new Promise<void>((r) => (release = r))
+    plugin.getState.mockImplementationOnce(async () => {
+      const snap = plugin.state
+      await gate
+      return snap
+    })
+    let alert = { alertMode: 'standard' as 'standard' | 'vibrate', vibrate: true }
+    let changed: (() => void) | null = null
+    dispose = initRestTimerBridge(
+      {
+        ...opts,
+        alert: () => alert,
+        watch: (cb) => {
+          changed = cb
+          return () => {}
+        },
+      },
+      { plugin: plugin as never, onResume: () => ({ remove: async () => {} }) },
+    )
+    alert = { alertMode: 'vibrate', vibrate: true }
+    changed!()
+    await flush()
+    expect(plugin.update).not.toHaveBeenCalled()
+
+    release()
+    await flush()
+    expect(useTimer.getState().endsAt).toBe(T0 + 75_000)
+    expect(plugin.update).toHaveBeenCalledTimes(1)
+    expect(plugin.update).toHaveBeenLastCalledWith(expect.objectContaining({ endsAt: T0 + 75_000, totalSec: 75, alertMode: 'vibrate' }))
+    expect(plugin.state.endsAt).toBe(T0 + 75_000)
+  })
+
   it('stops a native rest the store no longer has, and clears a stale "rest over" on resume', async () => {
     localStorage.setItem('forma.restTimer.nativeSession', '4')
     const s = setup({ sessionId: 4, version: 5, active: true, running: true, endsAt: T0 + 30_000, lastActionSource: 'js', lastAction: 'start' })

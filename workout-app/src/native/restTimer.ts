@@ -217,6 +217,9 @@ export function initRestTimerBridge(opts: RestTimerBridgeOptions, deps?: RestTim
   let lastKey = pushKey(useTimer.getState())
   let adopting = false
   let disposed = false
+  /** getState() calls in flight; a settings re-send waits for them (see refresh). */
+  let reconciling = 0
+  let refreshPending = false
 
   const note = (st: RestTimerState | void) => {
     if (!st) return
@@ -289,7 +292,25 @@ export function initRestTimerBridge(opts: RestTimerBridgeOptions, deps?: RestTim
     }
   }
 
+  /** Settings or language changed: re-send the running rest (an update carries the new common()). */
+  const refresh = () => {
+    if (disposed) return
+    // A getState() is in flight (startup, resume): native may hold changes the store has not adopted
+    // yet (e.g. +15 tapped in the shade while the app was dead), and an update now would overwrite
+    // them. reconcile() re-sends once it has adopted them.
+    if (reconciling > 0) {
+      refreshPending = true
+      return
+    }
+    const s = useTimer.getState()
+    if (!isActive(s)) return // idle: native has nothing to update (planPush would send a stop)
+    if (s.endsAt != null && s.endsAt <= now()) return // over: the ticker finishes it right now
+    lastKey = ''
+    push(s, s)
+  }
+
   const reconcile = async () => {
+    reconciling++
     try {
       const n = await plugin.getState()
       if (disposed) return
@@ -297,6 +318,7 @@ export function initRestTimerBridge(opts: RestTimerBridgeOptions, deps?: RestTim
       const s = useTimer.getState()
       switch (planReconcile(n, s, knownSession)) {
         case 'start':
+          refreshPending = false // the start carries the current settings
           push(s, null)
           break
         case 'stop-native':
@@ -304,6 +326,7 @@ export function initRestTimerBridge(opts: RestTimerBridgeOptions, deps?: RestTim
           plugin.stop().then(note, warn)
           break
         case 'update':
+          refreshPending = false // so does the update
           lastKey = ''
           push(s, s)
           break
@@ -314,16 +337,13 @@ export function initRestTimerBridge(opts: RestTimerBridgeOptions, deps?: RestTim
       if (!isActive(useTimer.getState())) plugin.dismissFinished().catch(warn)
     } catch (e) {
       warn(e)
+    } finally {
+      reconciling--
+      if (reconciling === 0 && refreshPending) {
+        refreshPending = false
+        refresh()
+      }
     }
-  }
-
-  /** Settings or language changed: re-send the running rest (an update carries the new common()). */
-  const refresh = () => {
-    const s = useTimer.getState()
-    if (disposed || !isActive(s)) return // idle: native has nothing to update (planPush would send a stop)
-    if (s.endsAt != null && s.endsAt <= now()) return // over: the ticker finishes it right now
-    lastKey = ''
-    push(s, s)
   }
 
   const unsubscribe = useTimer.subscribe((s, prev) => {
