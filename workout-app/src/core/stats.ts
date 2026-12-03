@@ -53,16 +53,16 @@ export function setE1RM(s: WorkoutSet, traits: LoadTraits = {}, bodyweightKg: nu
  *  - bodyweight exercises: added load first (assistance is negative, so −10 beats −20),
  *    then reps. No e1RM: it needs a logged bodyweight and stops at 12 reps, so it would
  *    rank 12 reps above 15;
- *  - loaded exercises: estimated strength. Up to the e1RM cap this is the chart e1RM;
- *    above it the same Epley curve continues, so more reps at a load always rank higher
- *    (the cap never makes a lower-rep set win). Ties: heavier, then more reps.
+ *  - loaded exercises: estimated strength from the reps performed (no RPE adjustment: a
+ *    self-rating never ranks fewer reps at the same load above more). Up to the e1RM cap
+ *    this is the e1RM; above it the same Epley curve continues, so more reps at a load always
+ *    rank higher (the cap never makes a lower-rep set win). Ties: heavier, then more reps.
  */
 export function bestSetKey(s: WorkoutSet, traits: LoadTraits = {}): [number, number, number] {
   const w = s.weightKg ?? 0
   const r = s.reps ?? 0
   if (traits.bodyweight) return [w, r, 0]
-  const rir = rpeToRir(s.rpe)
-  const strength = w > 0 && r > 0 ? (estimate1RM(w, r, rir) ?? epley(w, r + rir)) : 0
+  const strength = w > 0 && r > 0 ? (estimate1RM(w, r) ?? epley(w, r)) : 0
   return [strength, w, r]
 }
 
@@ -100,6 +100,12 @@ export interface SeriesPoint {
   e1rm: number | null
   /** True when the e1RM comes from an 11–12-rep set (draw as low confidence, never a PR). */
   e1rmLowConfidence: boolean
+  /**
+   * The session's best e1RM by the PR rule (performed reps ≤ 10, no RPE adjustment, no drop
+   * sets; null for bodyweight exercises and when no set qualifies). Chart e1RM PRs are judged
+   * on it, so the chart, the live banner and the PR feed agree.
+   */
+  prE1rm: number | null
   /** Heaviest working load (logged value: added load for BW exercises). */
   maxKg: number
   /** Σ load × reps of working sets (×2 for per-hand dumbbells). */
@@ -136,6 +142,7 @@ export function exerciseSeries(
     // Best estimate from ≤ 10 reps (confident) and from any set up to the chart cap.
     let e1rmConfident: number | null = null
     let e1rmAny: number | null = null
+    let prE1rm: number | null = null
     let maxKg = -Infinity
     let volume = 0
     let bestSetVolume = 0
@@ -149,6 +156,8 @@ export function exerciseSeries(
         if (reps <= E1RM_HEADLINE_MAX_REPS && (e1rmConfident == null || e > e1rmConfident)) e1rmConfident = e
         if (e1rmAny == null || e > e1rmAny) e1rmAny = e
       }
+      const pe = prE1RM(s, traits)
+      if (pe != null && (prE1rm == null || pe > prE1rm)) prE1rm = pe
       maxKg = Math.max(maxKg, s.weightKg ?? 0)
       const v = setVolume(s, traits, bw)
       volume += v
@@ -163,6 +172,7 @@ export function exerciseSeries(
       at,
       e1rm: lowConfidence ? e1rmAny : e1rmConfident,
       e1rmLowConfidence: lowConfidence,
+      prE1rm,
       maxKg: Number.isFinite(maxKg) ? maxKg : 0,
       volume,
       bestSetVolume,
@@ -194,7 +204,10 @@ export interface PRBook {
   e1rm: PR | null
   /** Heaviest load (BW exercises: heaviest ADDED load > 0). */
   weight: PR | null
-  /** Least assistance (BW exercises with negative load); value is the (negative) load. */
+  /**
+   * Least assistance (BW exercises with negative load); value is the (negative) load. Null
+   * once a strict or weighted set (≥ 0 kg) follows it: the assistance is behind the lifter.
+   */
   assist: PR | null
   /** Best single-session volume. */
   volume: PR | null
@@ -215,6 +228,8 @@ export function buildPRBook(sets: WorkoutSet[], traits: LoadTraits = {}, bodywei
   const book: PRBook = { e1rm: null, weight: null, assist: null, volume: null, repsAt: new Map(), repMax: new Map() }
   const sorted = sets.filter(isWorkingSet).sort((a, b) => a.completedAt - b.completedAt)
   const sessionVol = new Map<string, { v: number; at: number }>()
+  // A strict or weighted set logged after the least-assistance record.
+  let unassistedSince = false
   for (const s of sorted) {
     const w = s.weightKg ?? 0
     const r = s.reps ?? 0
@@ -225,8 +240,10 @@ export function buildPRBook(sets: WorkoutSet[], traits: LoadTraits = {}, bodywei
       if (!book.weight || w > book.weight.value + LOAD_EPS)
         book.weight = { kind: 'weight', value: w, at: s.completedAt, sessionId: s.sessionId, setId: s.id }
     }
-    if (traits.bodyweight && w < 0 && (!book.assist || w > book.assist.value + LOAD_EPS))
+    if (traits.bodyweight && w < 0 && (!book.assist || w > book.assist.value + LOAD_EPS)) {
       book.assist = { kind: 'assist', value: w, at: s.completedAt, sessionId: s.sessionId, setId: s.id }
+      unassistedSince = false
+    } else if (traits.bodyweight && w > -LOAD_EPS && book.assist) unassistedSince = true
     const k = loadKey(w)
     const prevR = book.repsAt.get(k)
     if (!prevR || r > prevR.value)
@@ -243,6 +260,7 @@ export function buildPRBook(sets: WorkoutSet[], traits: LoadTraits = {}, bodywei
   for (const [sessionId, { v, at }] of sessionVol) {
     if (v > 0 && (!book.volume || v > book.volume.value + LOAD_EPS)) book.volume = { kind: 'volume', value: v, at, sessionId }
   }
+  if (unassistedSince) book.assist = null
   return book
 }
 
@@ -251,8 +269,10 @@ export function buildPRBook(sets: WorkoutSet[], traits: LoadTraits = {}, bodywei
  * include the candidate)? Drives the live PR banner. Rules:
  *  - first-ever session for the exercise → no PRs;
  *  - e1RM PRs only from ≤ 10 performed reps, never RPE-adjusted, never for
- *    bodyweight exercises or drop sets;
- *  - assisted sets (negative load) only earn "less assistance" or rep PRs;
+ *    bodyweight exercises or drop sets, and only against an earlier such set: the
+ *    first one (after a history of 11+ rep sets) sets the baseline, as a first session does;
+ *  - assisted sets (negative load) only earn "less assistance" or rep PRs; the first
+ *    strict set (0 kg) after assisted ones is "less assistance" too (the 0 kg milestone);
  *  - a rep PR needs a load used before (±0.05 kg).
  */
 export function prsForSet(candidate: WorkoutSet, history: WorkoutSet[], traits: LoadTraits = {}): PRKind[] {
@@ -263,8 +283,8 @@ export function prsForSet(candidate: WorkoutSet, history: WorkoutSet[], traits: 
   const w = candidate.weightKg ?? 0
   const e = prE1RM(candidate, traits)
   if (e != null) {
-    const bestE = Math.max(0, ...working.map((s) => prE1RM(s, traits) ?? 0))
-    if (e > bestE + LOAD_EPS) out.push('e1rm')
+    const prior = working.map((s) => prE1RM(s, traits)).filter((x): x is number => x != null)
+    if (prior.length && e > Math.max(...prior) + LOAD_EPS) out.push('e1rm')
   }
   if (!traits.bodyweight || w > 0) {
     const pool = traits.bodyweight ? working.filter((s) => (s.weightKg ?? 0) > 0) : working
@@ -274,6 +294,13 @@ export function prsForSet(candidate: WorkoutSet, history: WorkoutSet[], traits: 
   if (traits.bodyweight && w < 0) {
     const assisted = working.filter((s) => (s.weightKg ?? 0) < 0)
     if (assisted.length && w > Math.max(...assisted.map((s) => s.weightKg ?? 0)) + LOAD_EPS) out.push('assist')
+  } else if (
+    traits.bodyweight &&
+    Math.abs(w) < LOAD_EPS &&
+    working.some((s) => (s.weightKg ?? 0) < 0) &&
+    !working.some((s) => (s.weightKg ?? 0) > -LOAD_EPS)
+  ) {
+    out.push('assist')
   }
   if (!out.length) {
     const sameLoad = working.filter((s) => Math.abs((s.weightKg ?? 0) - w) < LOAD_EPS)

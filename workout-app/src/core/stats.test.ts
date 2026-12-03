@@ -65,6 +65,14 @@ describe('best set', () => {
     expect(bestSetOf([set('a', 60, 12, 1), set('a', 60, 15, 2), set('a', 60, 13, 3)])?.reps).toBe(15)
     expect(bestSetOf([set('a', 60, 10, 1), set('a', 60, 13, 2)])?.reps).toBe(13)
   })
+  it('loaded: ranks by the reps performed, never by RPE (100 × 8 @ 10 beats 100 × 7 @ 8)', () => {
+    const a = set('a', 100, 8, 1, 'normal', 10)
+    const b = set('a', 100, 7, 2, 'normal', 8)
+    expect(bestSetOf([a, b])).toBe(a)
+    expect(exerciseSeries([a, b])[0].best).toEqual({ weightKg: 100, reps: 8 })
+    // Across loads too: an RPE rating does not lift 95 × 6 @ 7 over 100 × 6.
+    expect(bestSetOf([set('a', 100, 6, 1), set('a', 95, 6, 2, 'normal', 7)])).toMatchObject({ weightKg: 100 })
+  })
   it('loaded: estimated strength across loads, warm-ups excluded', () => {
     expect(bestSetOf([set('a', 60, 15, 1), set('a', 100, 5, 2)])).toMatchObject({ weightKg: 100 })
     expect(bestSetOf([set('a', 90, 10, 1), set('a', 100, 3, 2)])).toMatchObject({ weightKg: 90 })
@@ -93,6 +101,35 @@ describe('PRs', () => {
     expect(prsForSet(set('c', -20, 12, 3), h, t)).toEqual([])
     expect(prsForSet(set('c', -5, 6, 3), h, t)).toEqual(['assist'])
     expect(prsForSet(set('c', 5, 3, 3), h, t)).toEqual(['weight'])
+  })
+  it('no baseline, no e1RM PR: the first ≤ 10-rep set after 11+ rep sets only sets the baseline', () => {
+    // Decision (as for a first session): an e1RM PR needs an earlier e1RM-eligible set to beat.
+    // Leg extension 10–15: 40 × 12, 13, then 40 × 14, 12 and a fatigued 40 × 10.
+    const h = [set('a', 40, 12, 1), set('a', 40, 13, 2), set('b', 40, 14, 10), set('b', 40, 12, 11)]
+    expect(prsForSet(set('b', 40, 10, 12), h)).toEqual([])
+    // Other kinds still count: a heavier set is a weight PR.
+    expect(prsForSet(set('b', 50, 8, 12), h)).toEqual(['weight'])
+    // Once a baseline exists, beating it is an e1RM PR.
+    expect(prsForSet(set('c', 40, 10, 20), [...h, set('b', 40, 9, 12)])).toEqual(['e1rm'])
+  })
+  it('the first strict set after assisted ones is "less assistance" (the 0 kg milestone), once', () => {
+    const t = { bodyweight: true }
+    const h = [set('a', -5, 6, 1), set('b', -2.5, 6, 2)]
+    expect(prsForSet(set('c', 0, 3, 3), h, t)).toEqual(['assist'])
+    const after = [...h, set('c', 0, 3, 3)]
+    expect(prsForSet(set('d', 0, 4, 4), after, t)).toEqual(['reps'])
+    expect(prsForSet(set('d', 0, 3, 4), after, t)).toEqual([])
+    // Strict work without assisted history: rep PRs only.
+    expect(prsForSet(set('b', 0, 5, 2), [set('a', 0, 4, 1)], t)).toEqual(['reps'])
+  })
+  it('the PR book drops "least assistance" once strict or weighted sets follow it', () => {
+    const t = { bodyweight: true }
+    const assisted = [set('a', -5, 6, 1), set('b', -2.5, 6, 2)]
+    expect(buildPRBook(assisted, t).assist?.value).toBe(-2.5)
+    expect(buildPRBook([...assisted, set('c', 0, 5, 3), set('c', 0, 8, 4)], t).assist).toBeNull()
+    expect(buildPRBook([...assisted, set('c', 5, 3, 3)], t).assist).toBeNull()
+    // A new least-assistance record after strict work shows again.
+    expect(buildPRBook([set('a', -5, 6, 1), set('b', 0, 2, 2), set('c', -2.5, 8, 3)], t).assist?.value).toBe(-2.5)
   })
   it('rep PR when e1RM not beaten', () => {
     const h = [set('a', 100, 5, 1), set('a', 60, 8, 2)]

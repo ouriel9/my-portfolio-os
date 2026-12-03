@@ -359,6 +359,16 @@ describe('summary helpers', () => {
     expect(compareBest(set({ index: 0, weightKg: 80, reps: 9, done: true }), bestSet(prev))).toEqual({ kind: 'reps', value: 1 })
     expect(compareBest(b, null)).toEqual({ kind: 'first' })
   })
+  it('best set ignores RPE: matching last time\'s 100 × 8 reads "same", not "−1 rep"', () => {
+    // 100 × 8 to failure (RPE 10), then 100 × 7 @ 8: the 7-rep set must not become the best.
+    const today = [
+      { ...set({ index: 0, weightKg: 100, reps: 8, done: true }), rpe: 10 },
+      { ...set({ index: 1, weightKg: 100, reps: 7, done: true }), rpe: 8 },
+    ]
+    const prev = [set({ index: 0, weightKg: 100, reps: 8, done: true, sessionId: 'prev' })]
+    expect(bestSet(today)?.reps).toBe(8)
+    expect(compareBest(bestSet(today), bestSet(prev))).toEqual({ kind: 'same' })
+  })
   it('best set ranks by estimated strength, like Progress (a high-rep light set never wins)', () => {
     const sets = [set({ index: 0, weightKg: 20, reps: 15, done: true }), set({ index: 1, weightKg: 100, reps: 5, done: true })]
     expect(bestSet(sets)?.weightKg).toBe(100)

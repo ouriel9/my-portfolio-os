@@ -109,6 +109,64 @@ describe('suggestNext (double progression 8–12)', () => {
   })
 })
 
+describe('weight jumps for ranges that top out above 12 reps', () => {
+  // The feasibility check reads sets of up to 15 performed reps (Epley past 10); the chart's
+  // 12-rep e1RM cap used to make every 13+ rep session "infeasible" (reps until repMax + 3).
+  it('10–15 at the top → the next weight (leg extension 80 × 15 → 82.5)', () => {
+    const h = [sess('a', [set('a', 80, 15), set('a', 80, 15), set('a', 80, 15)])]
+    // Reps target predicted from 15 performed reps (≈ 13.6), not the repMin fallback.
+    expect(suggestNext(h, 10, 15, 2.5, NOW)).toMatchObject({ kind: 'weight', weightKg: 82.5, reps: 13 })
+  })
+  it('12–20 at the top with a 1 kg step → 21 kg (lateral raise 20 × 20)', () => {
+    const h = [sess('a', [set('a', 20, 20), set('a', 20, 20)])]
+    expect(suggestNext(h, 12, 20, 1, NOW)).toMatchObject({ kind: 'weight', weightKg: 21, reps: 12 })
+  })
+  it('8–12 with every set past the top (60 × 13) → 62.5, as at 60 × 12', () => {
+    const h = [sess('a', [set('a', 60, 13), set('a', 60, 13), set('a', 60, 13)])]
+    expect(suggestNext(h, 8, 12, 2.5, NOW)).toMatchObject({ kind: 'weight', weightKg: 62.5, reps: 11 })
+  })
+  it('a jump that is still too big keeps adding reps (10–15 at 10 kg × 15, +5 kg)', () => {
+    const h = [sess('a', [set('a', 10, 15), set('a', 10, 15)])]
+    expect(suggestNext(h, 10, 15, 5, NOW)).toMatchObject({ kind: 'reps', reason: 'increment-too-big', perSet: [16, 16] })
+  })
+})
+
+describe('barbell deloads never go below the empty bar', () => {
+  const bar = { now: NOW, barKg: 20 }
+  it('two misses at the empty bar → hold the bar (nothing lighter to load)', () => {
+    const h = [sess('b', [set('b', 20, 6), set('b', 20, 5)]), sess('a', [set('a', 20, 7)], 5)]
+    expect(suggestNext(h, 8, 12, 2.5, bar)).toMatchObject({ kind: 'hold', weightKg: 20, perSet: [8, 8] })
+    // Without a bar (dumbbells, machines, EZ bar) the deload still reduces.
+    expect(suggestNext(h, 8, 12, 2.5, NOW)).toMatchObject({ kind: 'deload', reason: 'misses', weightKg: 17.5 })
+  })
+  it('a deload from just above the bar stops at the bar', () => {
+    const h = [sess('b', [set('b', 22.5, 6)]), sess('a', [set('a', 22.5, 7)], 5)]
+    expect(suggestNext(h, 8, 12, 2.5, bar)).toMatchObject({ kind: 'deload', reason: 'misses', weightKg: 20 })
+  })
+  it('after a break: restart no lighter than the bar (OHP 25 kg after 100 days, bench 22.5 kg after 60)', () => {
+    expect(suggestNext([sess('a', [set('a', 25, 8)], 100)], 6, 10, 2.5, bar)).toMatchObject({ kind: 'deload', reason: 'break', weightKg: 20, reps: 6 })
+    expect(suggestNext([sess('a', [set('a', 22.5, 8)], 60)], 6, 10, 2.5, bar)).toMatchObject({ kind: 'deload', reason: 'break', weightKg: 20 })
+    // At the bar the load stays and the reps drop.
+    expect(suggestNext([sess('a', [set('a', 20, 10), set('a', 20, 10)], 30)], 6, 10, 2.5, bar)).toMatchObject({
+      kind: 'deload',
+      reason: 'break',
+      weightKg: 20,
+      perSet: [6, 6],
+    })
+    // Heavier loads deload as before.
+    expect(suggestNext([sess('a', [set('a', 100, 8)], 30)], 6, 10, 2.5, bar).weightKg).toBe(90)
+  })
+  it('lb users: the bar is 45 lb', () => {
+    const lb = (v: number) => fromDisplay(v, 'lb')
+    const at45 = [sess('b', [set('b', lb(45), 5)]), sess('a', [set('a', lb(45), 5)], 5)]
+    const s = suggestNext(at45, 6, 10, 2.5, { now: NOW, units: 'lb', barKg: 20 })
+    expect(s.kind).toBe('hold')
+    expect(Number(formatWeight(s.weightKg, 'lb'))).toBe(45)
+    const at55 = [sess('a', [set('a', lb(55), 8)], 100)]
+    expect(Number(formatWeight(suggestNext(at55, 6, 10, 2.5, { now: NOW, units: 'lb', barKg: 20 }).weightKg, 'lb'))).toBe(45)
+  })
+})
+
 describe('lb users get loadable suggestions', () => {
   const lb = (v: number) => fromDisplay(v, 'lb')
   const shown = (kg: number | null) => Number(formatWeight(kg, 'lb'))

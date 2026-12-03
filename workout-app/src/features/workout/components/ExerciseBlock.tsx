@@ -6,6 +6,7 @@
  */
 import { useLayoutEffect, useMemo } from 'react'
 import { useExerciseSets, useRecentExerciseSessions } from '@/app/hooks'
+import { useSettings } from '@/app/settings'
 import { inferIncrementKg, suggestNext, workingLoad, type Suggestion } from '@/core/progression'
 import { traitsOf } from '@/core/stats'
 import type { ExerciseDef, ExercisePrefs, SessionExercise, WorkoutSet } from '@/core/types'
@@ -45,6 +46,7 @@ export function ExerciseBlock({ se, ex, sets, prefs, supersetIndex, targetKg = n
   const L = useL()
   const unit = useUnitLabel()
   const units = useUnits()
+  const { barKg } = useSettings()
   const { sessionId, rtl, actions } = useWorkout()
   const name = L.text(ex.name)
   const logType = ex.logType
@@ -73,10 +75,12 @@ export function ExerciseBlock({ se, ex, sets, prefs, supersetIndex, targetKg = n
   const prior = useMemo(() => (history ?? []).filter((s) => s.sessionId !== sessionId), [history, sessionId])
   const traits = useMemo(() => traitsOf(ex), [ex])
 
+  // Barbell deloads stop at the empty bar (an EZ or Smith bar is not the Olympic bar of the settings).
+  const bar = ex.equipment === 'barbell' ? barKg : undefined
   const suggestion = useMemo<Suggestion | null>(() => {
     if (!recent || logType === 'duration') return null
-    return suggestNext(recent, se.repMin, se.repMax, incrementKg, { units })
-  }, [recent, logType, se.repMin, se.repMax, incrementKg, units])
+    return suggestNext(recent, se.repMin, se.repMax, incrementKg, { units, barKg: bar })
+  }, [recent, logType, se.repMin, se.repMax, incrementKg, units, bar])
 
   const lastSets = recent?.[0]?.sets
   const previous = useMemo(() => matchPrevious(sets, lastSets), [sets, lastSets])
