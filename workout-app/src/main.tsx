@@ -16,6 +16,7 @@ import { ensureSeed } from '@/app/seed'
 import { applyTheme } from '@/app/settings'
 import { StorageUnavailable } from '@/app/StorageUnavailable'
 import { shellStrings } from '@/app/strings'
+import { updateHandlers } from '@/app/updatePrompt'
 import { toast, toastError, toastPinned } from '@/ui/Toaster'
 import { initRestTimerSync } from '@/features/timer/sync'
 
@@ -113,11 +114,16 @@ function registerServiceWorker() {
   void import('virtual:pwa-register').then(({ registerSW }) => {
     const updateSW = registerSW({
       immediate: true,
-      onNeedRefresh() {
-        const t = shellStrings[getLocale()]
-        // Top, waits for the user, closes with "Not now": never over a bottom action or a sheet's footer.
-        toastPinned(t.updateAvailable, { label: t.reload, onClick: () => void updateSW(true) }, { id: 'forma-update' })
-      },
+      // Only the tab where "Reload" was tapped reloads; other open tabs are told and reload when the user wants.
+      ...updateHandlers({
+        applyUpdate: () => void updateSW(true),
+        reload: () => location.reload(),
+        prompt(kind, onReload) {
+          const t = shellStrings[getLocale()]
+          // Top, waits for the user, closes with "Not now": never over a bottom action or a sheet's footer.
+          toastPinned(kind === 'available' ? t.updateAvailable : t.updateApplied, { label: t.reload, onClick: onReload }, { id: 'forma-update' })
+        },
+      }),
       onOfflineReady() {
         // First launch: not during onboarding (it would sit on the step bar); once, a moment after it ends.
         afterOnboarding(() => toast(shellStrings[getLocale()].offlineReady))

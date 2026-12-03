@@ -1,18 +1,18 @@
 /**
- * Settings › Data: export backup (JSON), import backup, export CSV, storage
- * status, and "delete all data". Import and delete are the app's only
- * ConfirmDialogs here; both name what is lost.
+ * Settings › Data: export backup (JSON), import backup (a file, or text pasted
+ * from a note), export CSV, storage status, and "delete all data". Import and
+ * delete are the app's only ConfirmDialogs here; both name what is lost.
  */
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
 import { setSettings, useSettings } from '@/app/settings'
-import { exportBackup, importBackup, type Backup } from '@/core/repo'
+import { exportBackup, importBackup, type Backup, type CheckedBackup } from '@/core/repo'
 import { skipRest } from '@/features/timer/api'
 import { fmtDate, getLocale, useLocale, useStrings } from '@/i18n'
 import { success, warning } from '@/native/haptics'
 import { Button } from '@/ui/Button'
 import { ConfirmDialog } from '@/ui/ConfirmDialog'
-import { ArchiveIcon, ArrowCounterClockwiseIcon, DownloadSimpleIcon, ExportIcon, TrashIcon } from '@/ui/icons'
+import { ArchiveIcon, ArrowCounterClockwiseIcon, DownloadSimpleIcon, ExportIcon, NoteIcon, TrashIcon } from '@/ui/icons'
 import { ListGroup, ListRow } from '@/ui/List'
 import { formatNum, Num } from '@/ui/Num'
 import { Skeleton } from '@/ui/Skeleton'
@@ -35,6 +35,7 @@ import { relocalizePrograms } from '../relocalize'
 import { fill } from '../rich'
 import { LANGUAGE_NAMES, settingsStrings } from '../strings'
 import { ExportSheet, type ExportKind } from './ExportSheet'
+import { ImportTextSheet } from './ImportTextSheet'
 
 export function DataSection() {
   const t = useStrings(settingsStrings)
@@ -43,17 +44,20 @@ export function DataSection() {
   const [, navigate] = useLocation()
   const fileRef = useRef<HTMLInputElement>(null)
   const [exportKind, setExportKind] = useState<ExportKind | null>(null)
+  const [textOpen, setTextOpen] = useState(false)
   const [pending, setPending] = useState<{ backup: Backup; summary: BackupSummary; droppedSets: number } | null>(null)
   const [error, setError] = useState<ImportErrorCode | 'write' | null>(null)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const storage = useStorageStatus()
 
+  /** A checked backup (from a file or pasted text) → the confirm dialog. */
+  const review = ({ backup, droppedSets }: CheckedBackup) => setPending({ backup, summary: summarizeBackup(backup), droppedSets })
+
   const onFile = async (file: File | undefined) => {
     if (!file) return
     setError(null)
     try {
-      const { backup, droppedSets } = parseBackupText(await readFileText(file))
-      setPending({ backup, summary: summarizeBackup(backup), droppedSets })
+      review(parseBackupText(await readFileText(file)))
     } catch (e) {
       warning()
       setError(e instanceof ImportError ? e.code : 'damaged')
@@ -145,6 +149,15 @@ export function DataSection() {
             fileRef.current?.click()
           }}
         />
+        <ListRow
+          icon={<NoteIcon />}
+          label={t.importText}
+          description={t.importTextHelp}
+          onClick={() => {
+            setError(null)
+            setTextOpen(true)
+          }}
+        />
         <ListRow icon={<DownloadSimpleIcon />} label={t.exportCsv} description={t.exportCsvHelp} onClick={() => setExportKind('csv')} />
         <ListRow
           icon={<ArchiveIcon />}
@@ -183,7 +196,7 @@ export function DataSection() {
       <input
         ref={fileRef}
         type="file"
-        accept=".json,application/json"
+        accept=".json,application/json,.txt,text/plain"
         className="sr-only"
         tabIndex={-1}
         aria-hidden
@@ -192,6 +205,15 @@ export function DataSection() {
       />
 
       <ExportSheet kind={exportKind} onClose={() => setExportKind(null)} />
+
+      <ImportTextSheet
+        open={textOpen}
+        onOpenChange={setTextOpen}
+        onBackup={(checked) => {
+          setTextOpen(false)
+          review(checked)
+        }}
+      />
 
       <ConfirmDialog
         open={pending != null}

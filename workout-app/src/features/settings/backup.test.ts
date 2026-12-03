@@ -2,7 +2,20 @@ import 'fake-indexeddb/auto'
 import { describe, expect, it } from 'vitest'
 import { FormaDB } from '@/core/db'
 import { BACKUP_FORMAT, BACKUP_VERSION, exportBackup, importBackup, type Backup } from '@/core/repo'
-import { backupFilename, csvBlob, displayAfterImport, formatBytes, ImportError, parseBackupText, setsCsv, summarizeBackup, wipeAllData } from './backup'
+import type { ExerciseDef } from '@/core/types'
+import {
+  backupFilename,
+  csvBlob,
+  csvFileText,
+  displayAfterImport,
+  exportSetsCsv,
+  formatBytes,
+  ImportError,
+  parseBackupText,
+  setsCsv,
+  summarizeBackup,
+  wipeAllData,
+} from './backup'
 import { fill } from './rich'
 
 const backup = (patch: Partial<Backup['data']> = {}): Backup => ({
@@ -131,6 +144,50 @@ describe('setsCsv', () => {
   })
 })
 
+describe('exportSetsCsv', () => {
+  const custom = (id: string, en: string, archived?: boolean): ExerciseDef => ({
+    id,
+    name: { he: `${en} (he)`, en },
+    equipment: 'machine',
+    category: 'compound',
+    group: 'shoulders',
+    primary: ['front-delts'],
+    secondary: [],
+    logType: 'weight_reps',
+    repRange: [8, 12],
+    restSec: 90,
+    incrementKg: 2.5,
+    animation: null,
+    custom: true,
+    ...(archived ? { archived } : {}),
+  })
+
+  it('names custom exercises (archived ones too) from the database, not by their ids', async () => {
+    // The bug: the export used a lookup captured before the custom exercises had loaded,
+    // so every custom exercise came out as "custom-…".
+    const d = new FormaDB('csv-names-test')
+    const set = backup().data.sets[0]
+    await importBackup(
+      backup({
+        customExercises: [custom('custom-zz1', 'My shoulder press'), custom('custom-old', 'Old machine row', true)],
+        sets: [
+          { ...set, id: 'a', exerciseId: 'custom-zz1', completedAt: 10 },
+          { ...set, id: 'b', exerciseId: 'custom-old', completedAt: 20 },
+          { ...set, id: 'c', exerciseId: 'barbell-bench-press', completedAt: 30 },
+          { ...set, id: 'd', exerciseId: 'custom-deleted', completedAt: 40 },
+        ],
+      }),
+      d,
+    )
+    const rows = (await exportSetsCsv((e) => e.name.en, d)).split('\n').slice(1)
+    expect(rows.map((r) => r.split(',')[3])).toEqual(['My shoulder press', 'Old machine row', 'Barbell Bench Press', 'custom-deleted'])
+    // The caller picks the language.
+    const he = (await exportSetsCsv((e) => e.name.he, d)).split('\n')[1]
+    expect(he.split(',')[3]).toBe('My shoulder press (he)')
+    d.close()
+  })
+})
+
 describe('summarizeBackup', () => {
   it('counts finished workouts and logged sets only', () => {
     expect(summarizeBackup(backup())).toEqual({ exportedAt: Date.UTC(2026, 11, 2, 9), sessions: 1, sets: 1, programs: 1 })
@@ -148,6 +205,11 @@ describe('csvBlob', () => {
     const bytes = new Uint8Array(buf)
     expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf])
     expect(b.type).toContain('text/csv')
+  })
+
+  it('csvFileText is the same file as text (BOM first), for the native save', () => {
+    expect(csvFileText('a,b')).toBe('\uFEFFa,b')
+    expect([...new TextEncoder().encode(csvFileText('a')).slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf])
   })
 })
 
