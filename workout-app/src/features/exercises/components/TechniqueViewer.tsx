@@ -8,7 +8,7 @@
  * and a caption; a device without WebGL gets a static message. Text content
  * never waits for any of this.
  */
-import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Component, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { ExerciseDef } from '@/core/types'
 import { useL, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
@@ -25,9 +25,11 @@ import { exStrings } from '../strings'
 import { CLIP_IDS, hasClip } from '@/demo3d/clip-ids'
 import { AdaptiveSegmentedControl } from './AdaptiveSegmentedControl'
 import { ExercisePickerSheet } from './ExercisePickerSheet'
+import { retryableLazy } from './retryableLazy'
 import type { ViewerStatus } from './Viewer3D'
 
-const Viewer3D = lazy(() => import('./Viewer3D'))
+/** The engine chunk; after a failed load the next attempt imports it again. */
+const viewer3D = retryableLazy(() => import('./Viewer3D'))
 
 type Preset = 'front' | 'side' | 'back' | 'top' | 'three-quarter'
 const PRESETS: Preset[] = ['front', 'side', 'back', 'top', 'three-quarter']
@@ -78,6 +80,8 @@ export function TechniqueViewer({ exercise, compact, className }: TechniqueViewe
   const [free, setFree] = useState(false)
   const [reframe, setReframe] = useState(0)
   const [attempt, setAttempt] = useState(0)
+  // re-read per attempt: Retry after a failed chunk load gets a component that imports again
+  const Viewer3D = useMemo(() => viewer3D(), [attempt])
   const [pickDemo, setPickDemo] = useState(false)
   const drag = useRef<{ x: number; y: number } | null>(null)
   // A custom exercise has no clip of its own; the fix is a "moves like" built-in, not waiting.

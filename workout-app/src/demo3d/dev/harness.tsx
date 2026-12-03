@@ -4,7 +4,8 @@
  *   /dev-demo.html?list                      → all clip ids
  *   /dev-demo.html?clip=<id>                 → live viewer (orbit, playing)
  *   /dev-demo.html?clip=<id>&t=0.5&az=30&el=15  → frozen frame at a fixed view
- *   /dev-demo.html?sheet=<id>                → contact sheet: t ∈ {0, .25, .5, .75} × az ∈ {0, 90, 180, 45}
+ *   /dev-demo.html?sheet=<id>                → contact sheet: t ∈ {0, .25, .5, .75} × front / side / back / 45° views
+ *                                              (relative to the figure, as the presets: clip.camera.facingDeg / sideView)
  *
  * Extra params: w, h (canvas px), bg (CSS colour or 'transparent'), hl=0 (no
  * muscle highlight), preset=<front|side|back|top|three-quarter>, speed.
@@ -18,7 +19,7 @@ import { getClip, listClipIds, registerClip } from '../clips/registry'
 import { DEV_CLIPS } from './gallery'
 import { formatReport, validateClip } from '../rig/validate'
 import type { EvaluatedFrame } from '../clips/evaluate'
-import type { CameraPreset } from '../scene/fit'
+import { presetAngles, type CameraPreset } from '../scene/fit'
 import type { MuscleId } from '@/core/types'
 
 declare global {
@@ -208,15 +209,21 @@ function Single({ clipId }: { clipId: string }) {
 /* ───────────── contact sheet ───────────── */
 
 const SHEET_T = [0, 0.25, 0.5, 0.75]
-const SHEET_VIEWS = [
-  { az: 0, label: 'front' },
-  { az: 90, label: 'side' },
-  { az: 180, label: 'back' },
-  { az: 45, label: '3/4' },
-]
+/** The front / side / back presets of the clip (they turn with `camera.facingDeg`) + 45° off its front. */
+function sheetViews(clipId: string) {
+  const cam = getClip(clipId)?.camera ?? { azimuthDeg: 45, elevationDeg: 10 }
+  const az = (p: CameraPreset) => presetAngles(p, cam)!.azimuthDeg
+  return [
+    { az: az('front'), label: 'front' },
+    { az: az('side'), label: 'side' },
+    { az: az('back'), label: 'back' },
+    { az: (az('front') + 45) % 360, label: '3/4' },
+  ]
+}
 
 function Grabber({ want, onShot }: { want: string; onShot: (key: string, url: string) => void }) {
   const gl = useThree((s) => s.gl)
+  const get = useThree((s) => s.get)
   const invalidate = useThree((s) => s.invalidate)
   const state = useRef({ key: '', frames: 0 })
   useEffect(() => {
@@ -229,7 +236,8 @@ function Grabber({ want, onShot }: { want: string; onShot: (key: string, url: st
         const s = state.current
         if (!s.key) return
         s.frames++
-        if (s.frames < 4) {
+        // ≥ 4 frames, and until the scene stops asking for more (occluder decision, fades)
+        if (s.frames < 4 || (get().internal.frames > 0 && s.frames < 90)) {
           // not invalidate() directly: from an after-effect, a frame requested while
           // the loop is about to stop would be dropped → request it on the next tick
           requestAnimationFrame(() => invalidate())
@@ -239,7 +247,7 @@ function Grabber({ want, onShot }: { want: string; onShot: (key: string, url: st
         s.key = ''
         onShot(key, gl.domElement.toDataURL('image/png'))
       }),
-    [gl, invalidate, onShot],
+    [gl, get, invalidate, onShot],
   )
   return null
 }
@@ -247,7 +255,8 @@ function Grabber({ want, onShot }: { want: string; onShot: (key: string, url: st
 function Sheet({ clipId }: { clipId: string }) {
   const cell = num('cell') ?? 300
   const bg = q.get('bg') ?? '#ece8e3'
-  const cells = useMemo(() => SHEET_T.flatMap((t) => SHEET_VIEWS.map((v) => ({ t, ...v, key: `${t}|${v.az}` }))), [])
+  const views = useMemo(() => sheetViews(clipId), [clipId])
+  const cells = useMemo(() => SHEET_T.flatMap((t) => views.map((v) => ({ t, ...v, key: `${t}|${v.az}` }))), [views])
   const [idx, setIdx] = useState(0)
   const [shots, setShots] = useState<Record<string, string>>({})
   const [ready, setReady] = useState(false)
@@ -268,7 +277,7 @@ function Sheet({ clipId }: { clipId: string }) {
       <div style={{ font: '600 15px system-ui', marginBottom: 6 }}>
         {clipId} <span style={{ fontWeight: 400, color: '#666' }}>contact sheet</span>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${SHEET_VIEWS.length}, ${cell}px)`, gap: 6 }} id="sheet">
+      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${views.length}, ${cell}px)`, gap: 6 }} id="sheet">
         {cells.map((c) => (
           <figure key={c.key} style={{ margin: 0, position: 'relative', width: cell, height: cell, background: bg }}>
             {shots[c.key] && <img src={shots[c.key]} width={cell} height={cell} style={{ display: 'block' }} />}

@@ -21,6 +21,7 @@ import type { MuscleHighlight } from './rig/mannequin-view'
 import { DEFAULT_ACCENT, DEFAULT_BODY_COLOR } from './rig/mannequin-view'
 import { ClipScene } from './scene/ClipScene'
 import { CameraRig, type ViewChange } from './scene/CameraRig'
+import { ContextRestore } from './scene/ContextRestore'
 import { Settle } from './scene/Settle'
 import { Stage, type RenderQuality } from './scene/Stage'
 import { useResolvedColor } from './scene/color'
@@ -178,12 +179,16 @@ export function DemoCanvas({
     else console.error(`[demo3d] clip "${id}" failed; showing the idle stance instead`, error)
   }, [])
 
+  // a restored WebGL context brings back empty render targets → rebuild the staging
+  // (environment capture + contact shadow) and re-run the settle frames
+  const [glGeneration, setGlGeneration] = useState(0)
+  const onContextRestored = useCallback(() => setGlGeneration((n) => n + 1), [])
+
   if (!clip || !framing) {
     return <div className={className} style={style} data-demo-missing={clipId} />
   }
   const { bounds, figure } = framing
-  const hero: ViewAngles = { azimuthDeg: clip.camera.azimuthDeg, elevationDeg: clip.camera.elevationDeg }
-  const viewAngles = view ?? presetAngles(cameraPreset, hero)
+  const viewAngles = view ?? presetAngles(cameraPreset, clip.camera)
   const c = boundsCenter(bounds)
   const fc = boundsCenter(figure)
   const span = Math.max(bounds.max[0] - bounds.min[0], bounds.max[2] - bounds.min[2])
@@ -204,7 +209,9 @@ export function DemoCanvas({
       }}
     >
       {bgC && <color attach="background" args={[bgC]} />}
+      <ContextRestore onRestored={onContextRestored} />
       <Stage
+        key={glGeneration}
         center={[c[0], 0, c[2]]}
         radius={floorRadius}
         target={clip.camera.target ?? fc}
@@ -243,7 +250,7 @@ export function DemoCanvas({
         onOrbitEnd={onOrbitEnd}
         onViewChange={onViewChange}
       />
-      <Settle active={active} settleKey={clip.id} onSettled={onReady} />
+      <Settle active={active} settleKey={`${clip.id}|${glGeneration}`} onSettled={onReady} />
       {children}
     </Canvas>
   )

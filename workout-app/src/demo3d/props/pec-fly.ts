@@ -8,7 +8,8 @@
  * a fixed elbow bend. The hands then travel a horizontal circle about the
  * shoulder at mid-chest height and the elbow angle stays constant over the
  * whole rep, as on a correctly adjusted machine. The backrest is tall enough
- * to support the head.
+ * to support the head. The backrest and the column behind it are one occluder
+ * (own materials): from behind they would hide the whole figure, so they fade.
  *
  * `angle`: 0 = handles out to the sides (stretch), 90 = straight ahead of
  * each shoulder, ≈ 105 = handles together in front of the sternum.
@@ -18,7 +19,7 @@ import { type V3, DEG, addScaled, normalize } from '../rig/math'
 import { type ScapulaSpec, type Side, type SolvedPose, solvePose } from '../rig/pose'
 import { landmark } from '../rig/landmarks'
 import type { Anchor, Bounds } from './types'
-import { Assembly, type Materials, PartBuilder, type Placement, geo } from './kit'
+import { Assembly, type Materials, PartBuilder, type Placement, createMaterials, geo } from './kit'
 import { type BackPlane, addSeatAndBack, backPlane, seatedFigure, sitOffset, stackTower } from './fitted-kit'
 
 const X: V3 = [1, 0, 0]
@@ -136,15 +137,18 @@ export class PecFly extends Assembly<PecFlyState> {
   }
   protected buildView(root: THREE.Group, mats: Materials) {
     const b = new PartBuilder()
+    // backrest pad + its plate, the column and the brace between them: everything that
+    // stands right behind the user (the seat, top beam and arms stay opaque)
+    const back = new PartBuilder()
     const topY = this.topY
-    const bc = addSeatAndBack(b, [0, this.seatHeight, 0.05], this.back, { seatDepth: 0.4, backLen: 0.86, backOffset: 0.15 })
+    const bc = addSeatAndBack(b, [0, this.seatHeight, 0.05], this.back, { seatDepth: 0.4, backLen: 0.86, backOffset: 0.15, backTo: back })
     b.add('frame', geo.beam([0, 0.07, 0.05], [0, this.seatHeight - 0.09, 0.05], 0.08, X))
     const colZ = bc[2] - 0.22
-    b.add('frame', geo.beam([0, 0.05, colZ], [0, topY + 0.05, colZ], 0.1, X))
+    back.add('frame', geo.beam([0, 0.05, colZ], [0, topY + 0.05, colZ], 0.1, X))
     b.add('frame', geo.tube([0, 0.045, colZ - 0.45], [0, 0.045, 0.45], 0.1, 0.07, X))
     b.add('frame', geo.tube([-0.35, 0.035, 0.42], [0.35, 0.035, 0.42], 0.07, 0.07, Z))
     b.add('frame', geo.tube([-0.3, 0.035, colZ - 0.42], [0.3, 0.035, colZ - 0.42], 0.07, 0.07, Z))
-    b.add('frame', geo.beam(addScaled(bc, this.back.n, -0.09), [0, bc[1], colZ], 0.06, X))
+    back.add('frame', geo.beam(addScaled(bc, this.back.n, -0.09), [0, bc[1], colZ], 0.06, X))
     // top beam carrying the two pivot housings right above the shoulders
     const l = this.shoulderLocal.l
     b.add('frame', geo.tube([-l[0] - 0.09, topY, colZ], [l[0] + 0.09, topY, colZ], 0.09, 0.08, Z))
@@ -153,6 +157,9 @@ export class PecFly extends Assembly<PecFlyState> {
       b.add('steel', geo.disc([sx * l[0], topY - 0.06, l[2]], Y, 0.05, 0.05, 24))
     }
     root.add(b.build(mats, 'pec-fly'))
+    const backG = back.build(createMaterials(), 'pec-fly-back')
+    backG.userData.occluder = true
+    root.add(backG)
     const setLift = stackTower(root, mats, [0, 0, colZ - 0.32], 1.9, true)
     // swinging arms: short vertical post under the pivot → horizontal arm → handle post + vertical handle
     const arms = (['l', 'r'] as const).map((side) => {

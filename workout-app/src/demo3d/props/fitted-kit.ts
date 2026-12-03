@@ -44,12 +44,15 @@ export function backPlane(f: SolvedPose): BackPlane {
   return { p: scale(add(a, b), 0.5), n: nn, up }
 }
 
-/** Seat + backrest built from a fitted figure. Returns the backrest pad centre. */
+/**
+ * Seat + backrest built from a fitted figure. Returns the backrest pad centre.
+ * `backTo`: builder for the backrest parts (e.g. an occluder group); default `b`.
+ */
 export function addSeatAndBack(
   b: PartBuilder,
   seatTop: V3,
   bp: BackPlane,
-  opts: { seatDepth?: number; backLen?: number; width?: number; backOffset?: number } = {},
+  opts: { seatDepth?: number; backLen?: number; width?: number; backOffset?: number; backTo?: PartBuilder } = {},
 ): V3 {
   const depth = opts.seatDepth ?? 0.4
   const w = opts.width ?? 0.36
@@ -57,8 +60,9 @@ export function addSeatAndBack(
   b.add('frame', geo.pad(addScaled(seatTop, Y, -0.08), Y, Z, depth - 0.05, w - 0.12, 0.016))
   const L = opts.backLen ?? 0.6
   const bc = addScaled(bp.p, bp.up, opts.backOffset ?? 0.06)
-  b.add('upholstery', geo.pad(bc, bp.n, bp.up, L, w - 0.02, 0.075))
-  b.add('frame', geo.pad(addScaled(bc, bp.n, -0.08), bp.n, bp.up, L - 0.05, w - 0.14, 0.016))
+  const back = opts.backTo ?? b
+  back.add('upholstery', geo.pad(bc, bp.n, bp.up, L, w - 0.02, 0.075))
+  back.add('frame', geo.pad(addScaled(bc, bp.n, -0.08), bp.n, bp.up, L - 0.05, w - 0.14, 0.016))
   return bc
 }
 

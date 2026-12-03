@@ -18,18 +18,35 @@ export function viewDir(az: number, el: number): V3 {
   return [Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)]
 }
 
-export function presetAngles(preset: CameraPreset, hero: ViewAngles): ViewAngles | null {
+/** A clip's camera as far as the presets are concerned (see `ClipCamera`). */
+export interface PresetCamera extends ViewAngles {
+  /** World azimuth of the figure's front (default 0 = +Z). */
+  facingDeg?: number
+  /** The figure's side the 'side' preset shows (default 'left'). */
+  sideView?: 'left' | 'right'
+}
+
+const wrap360 = (a: number) => ((a % 360) + 360) % 360
+
+/**
+ * View angles for a preset. front / side / back are relative to the figure
+ * (its face, its left — or right with `sideView` — and its back), so they show
+ * what their labels say even when a clip's set-up does not face +Z; top looks
+ * down from the hero azimuth; three-quarter is the hero view.
+ */
+export function presetAngles(preset: CameraPreset, hero: PresetCamera): ViewAngles | null {
+  const facing = hero.facingDeg ?? 0
   switch (preset) {
     case 'front':
-      return { azimuthDeg: 0, elevationDeg: 8 }
+      return { azimuthDeg: wrap360(facing), elevationDeg: 8 }
     case 'side':
-      return { azimuthDeg: 90, elevationDeg: 8 }
+      return { azimuthDeg: wrap360(facing + (hero.sideView === 'right' ? -90 : 90)), elevationDeg: 8 }
     case 'back':
-      return { azimuthDeg: 180, elevationDeg: 10 }
+      return { azimuthDeg: wrap360(facing + 180), elevationDeg: 10 }
     case 'top':
       return { azimuthDeg: hero.azimuthDeg, elevationDeg: 72 }
     case 'three-quarter':
-      return hero
+      return { azimuthDeg: hero.azimuthDeg, elevationDeg: hero.elevationDeg }
     case 'free':
       return null
   }
