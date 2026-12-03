@@ -37,6 +37,8 @@ export const settingsStrings = defineStrings({
     exportBackupHelp: 'One JSON file with everything',
     importBackup: 'Import backup',
     importBackupHelp: 'Replaces the data on this device',
+    importText: 'Import from text',
+    importTextHelp: 'Paste a backup that was copied as text',
     exportCsv: 'Export sets as CSV',
     exportCsvHelp: 'For spreadsheets',
     storage: 'Storage on this device',
@@ -62,11 +64,16 @@ export const settingsStrings = defineStrings({
     share: 'Share',
     copyText: 'Copy as text',
     saved: (name: string) => `Saved ${name}`,
-    copied: 'Copied. Paste it into a note or an email to keep it.',
+    /** Native save screen: the file could not be written (not shown when the user backs out). */
+    saveFailed: 'The file was not saved. Try again, or use Copy as text.',
+    /** A copied backup goes back in through Settings › Import from text. */
+    copied: 'Copied. Keep it in a note or an email; “Import from text” restores it.',
+    copiedCsv: 'Copied. Paste it into a spreadsheet.',
     copyFailed: 'Copying failed. Use Save file instead.',
     shareFailed: 'Sharing failed. Use Save file instead.',
     exportFailed: 'The export did not finish. Try again.',
-    nativeHint: 'If no file appears in Downloads, use Copy as text and keep it in a note.',
+    /** Android app: Save file opens the system save screen. */
+    nativeHint: 'Save file asks where to keep it, such as Downloads or a cloud folder.',
 
     // Import
     importTitle: 'Replace all data with this backup?',
@@ -90,6 +97,20 @@ export const settingsStrings = defineStrings({
       damaged: 'This backup file is damaged and could not be read. Try another copy.',
       read: 'The file could not be opened. Try again.',
       write: 'The backup could not be restored. Your data was not changed.',
+    },
+
+    // Import from text (a backup kept as a note)
+    importTextTitle: 'Import backup from text',
+    importTextLabel: 'Backup text',
+    importTextHint: 'Paste the whole backup, exactly as it was copied.',
+    pasteText: 'Paste from clipboard',
+    importTextConfirm: 'Import backup',
+    importTextErrors: {
+      format: 'This text is not a Forma backup. Copy the whole backup again and paste it here.',
+      version: 'This backup comes from a newer version of Forma. Update the app, then import it again.',
+      damaged: 'This backup text is incomplete or damaged. Copy the whole backup again.',
+      read: 'The clipboard could not be read. Long-press the box and paste instead.',
+      empty: 'The clipboard is empty. Copy the backup text first.',
     },
 
     about: 'About',
@@ -130,6 +151,8 @@ export const settingsStrings = defineStrings({
     exportBackupHelp: 'קובץ JSON אחד עם כל הנתונים',
     importBackup: 'ייבוא גיבוי',
     importBackupHelp: 'מחליף את הנתונים שבמכשיר',
+    importText: 'ייבוא מטקסט',
+    importTextHelp: 'הדבקת גיבוי שהועתק כטקסט',
     exportCsv: 'ייצוא סטים ל־CSV',
     exportCsvHelp: 'לגיליון אלקטרוני',
     storage: 'אחסון במכשיר',
@@ -154,11 +177,13 @@ export const settingsStrings = defineStrings({
     share: 'שיתוף',
     copyText: 'העתקה כטקסט',
     saved: (name: string) => `הקובץ נשמר: ${name}`,
-    copied: 'הועתק. אפשר להדביק בפתק או במייל ולשמור.',
+    saveFailed: 'הקובץ לא נשמר. אפשר לנסות שוב או להעתיק כטקסט.',
+    copied: 'הועתק. אפשר לשמור בפתק או במייל, ולשחזר דרך „ייבוא מטקסט”.',
+    copiedCsv: 'הועתק. אפשר להדביק בגיליון אלקטרוני.',
     copyFailed: 'ההעתקה לא הצליחה. אפשר לשמור כקובץ.',
     shareFailed: 'השיתוף לא הצליח. אפשר לשמור כקובץ.',
     exportFailed: 'הייצוא לא הסתיים. אפשר לנסות שוב.',
-    nativeHint: 'אם הקובץ לא מופיע בהורדות, אפשר להעתיק כטקסט ולשמור בפתק.',
+    nativeHint: 'בשמירת הקובץ אפשר לבחור איפה לשמור אותו, למשל בהורדות או בתיקייה בענן.',
 
     importTitle: 'החלפת כל הנתונים בגיבוי?',
     importBody: (sessions: number, sets: number, programs: number) =>
@@ -177,6 +202,19 @@ export const settingsStrings = defineStrings({
       damaged: 'קובץ הגיבוי פגום ולא נקרא. כדאי לנסות עותק אחר.',
       read: 'הקובץ לא נפתח. אפשר לנסות שוב.',
       write: 'השחזור לא הצליח. הנתונים במכשיר לא השתנו.',
+    },
+
+    importTextTitle: 'ייבוא גיבוי מטקסט',
+    importTextLabel: 'טקסט הגיבוי',
+    importTextHint: 'יש להדביק את כל הגיבוי, בדיוק כפי שהועתק.',
+    pasteText: 'הדבקה מהלוח',
+    importTextConfirm: 'ייבוא הגיבוי',
+    importTextErrors: {
+      format: 'הטקסט הזה אינו גיבוי של Forma. יש להעתיק שוב את כל הגיבוי ולהדביק כאן.',
+      version: 'הגיבוי נוצר בגרסה חדשה יותר של Forma. יש לעדכן את האפליקציה ולייבא שוב.',
+      damaged: 'טקסט הגיבוי חסר או פגום. יש להעתיק שוב את כל הגיבוי.',
+      read: 'לא ניתן לקרוא מהלוח. אפשר ללחוץ לחיצה ארוכה על התיבה ולהדביק.',
+      empty: 'הלוח ריק. יש להעתיק קודם את טקסט הגיבוי.',
     },
 
     about: 'אודות',

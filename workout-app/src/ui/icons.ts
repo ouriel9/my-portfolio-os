@@ -55,6 +55,7 @@ export {
   NotePencilIcon,
   NoteIcon,
   CopyIcon,
+  ClipboardTextIcon,
   SwapIcon,
   ShuffleIcon,
   DotsThreeIcon,

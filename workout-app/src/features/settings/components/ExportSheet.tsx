@@ -1,14 +1,14 @@
 /**
  * Export hand-off: prepares the file (JSON backup or CSV of sets), shows what is
- * in it, then saves it (Blob + anchor), shares it (Web Share with files, when the
- * platform has it) or copies it as text (the fallback that works everywhere,
- * including WebViews that ignore downloads).
+ * in it, then saves it (Blob + anchor in browsers; the system save screen in the
+ * Android app, whose WebView drops downloads), shares it (Web Share with files,
+ * when the platform has it) or copies it as text (works everywhere; a copied
+ * backup is restored with Settings › Import from text).
  */
 import { useEffect, useState, type ReactNode } from 'react'
-import { Capacitor } from '@capacitor/core'
 import { exportBackup } from '@/core/repo'
-import { useExerciseLookup } from '@/data/library'
 import { useL, useStrings } from '@/i18n'
+import { canSaveNatively, saveFileNatively } from '@/native/backupFile'
 import { success } from '@/native/haptics'
 import { Button } from '@/ui/Button'
 import { CopyIcon, DownloadSimpleIcon, ShareNetworkIcon } from '@/ui/icons'
@@ -21,6 +21,7 @@ import {
   canShareFile,
   copyText,
   csvBlob,
+  csvFileText,
   exportSetsCsv,
   formatBytes,
   saveBlob,
@@ -34,18 +35,13 @@ export type ExportKind = 'backup' | 'csv'
 
 interface Prepared {
   file: File
+  /** The file's exact contents, for the native save (the CSV keeps its BOM). */
+  fileText: string
+  /** What Copy as text puts on the clipboard. */
   text: string
   sessions: number
   sets: number
 }
-
-const native = (() => {
-  try {
-    return Capacitor.isNativePlatform()
-  } catch {
-    return false
-  }
-})()
 
 export function ExportSheet({ kind, onClose }: { kind: ExportKind | null; onClose: () => void }) {
   const t = useStrings(settingsStrings)
@@ -65,9 +61,10 @@ export function ExportSheet({ kind, onClose }: { kind: ExportKind | null; onClos
 function ExportBody({ kind, onDone }: { kind: ExportKind; onDone: () => void }) {
   const t = useStrings(settingsStrings)
   const { text: l } = useL()
-  const lookup = useExerciseLookup()
   const [prep, setPrep] = useState<Prepared | null>(null)
   const [failed, setFailed] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const nativeSave = canSaveNatively()
 
   useEffect(() => {
     let alive = true
@@ -78,12 +75,19 @@ function ExportBody({ kind, onDone }: { kind: ExportKind; onDone: () => void }) 
         const text = JSON.stringify(b)
         const s = summarizeBackup(b)
         const name = backupFilename('backup', now)
-        return { file: new File([text], name, { type: 'application/json' }), text, sessions: s.sessions, sets: s.sets }
+        return { file: new File([text], name, { type: 'application/json' }), fileText: text, text, sessions: s.sessions, sets: s.sets }
       }
-      const csv = await exportSetsCsv((id) => l(lookup(id).name))
+      // Names are resolved inside the export, from the custom exercises in the same read as the sets.
+      const csv = await exportSetsCsv((e) => l(e.name))
       const name = backupFilename('csv', now)
       const blob = csvBlob(csv)
-      return { file: new File([blob], name, { type: blob.type }), text: csv, sessions: 0, sets: Math.max(0, csv.split('\n').length - 1) }
+      return {
+        file: new File([blob], name, { type: blob.type }),
+        fileText: csvFileText(csv),
+        text: csv,
+        sessions: 0,
+        sets: Math.max(0, csv.split('\n').length - 1),
+      }
     }
     run()
       .then((p) => alive && setPrep(p))
@@ -91,18 +95,34 @@ function ExportBody({ kind, onDone }: { kind: ExportKind; onDone: () => void }) 
     return () => {
       alive = false
     }
-    // The lookup only adds custom exercises; one snapshot per open is enough.
+    // `l` only changes with the language, which can't change while the sheet is open.
   }, [kind])
 
   const name = prep?.file.name ?? backupFilename(kind === 'backup' ? 'backup' : 'csv')
   const size = prep ? formatBytes(prep.file.size) : null
   const shareable = prep ? canShareFile(prep.file) : false
 
-  const save = () => {
-    if (!prep) return
-    saveBlob(prep.file, prep.file.name)
+  const save = async () => {
+    if (!prep || saving) return
+    let name = prep.file.name
+    if (nativeSave) {
+      // The system save screen: "Saved" only once the file is written; backing out is not an error.
+      setSaving(true)
+      try {
+        const r = await saveFileNatively({ fileName: name, mimeType: prep.file.type.split(';')[0], text: prep.fileText })
+        if (!r.saved) return
+        name = r.name ?? name
+      } catch {
+        toastError(t.saveFailed)
+        return
+      } finally {
+        setSaving(false)
+      }
+    } else {
+      saveBlob(prep.file, name)
+    }
     success()
-    toast(t.saved(prep.file.name))
+    toast(t.saved(name))
     onDone()
   }
   const share = async () => {
@@ -119,7 +139,7 @@ function ExportBody({ kind, onDone }: { kind: ExportKind; onDone: () => void }) 
     try {
       await copyText(prep.text)
       success()
-      toast(t.copied)
+      toast(kind === 'backup' ? t.copied : t.copiedCsv)
       onDone()
     } catch {
       toastError(t.copyFailed)
@@ -147,7 +167,7 @@ function ExportBody({ kind, onDone }: { kind: ExportKind; onDone: () => void }) 
         </p>
       </div>
       <div className="flex flex-col gap-2">
-        <Button size="lg" block icon={<DownloadSimpleIcon weight="bold" />} disabled={!prep} onClick={save}>
+        <Button size="lg" block icon={<DownloadSimpleIcon weight="bold" />} disabled={!prep} loading={saving} onClick={() => void save()}>
           {t.saveFile}
         </Button>
         <div className={shareable ? 'grid grid-cols-2 gap-2' : 'grid'}>
@@ -160,7 +180,7 @@ function ExportBody({ kind, onDone }: { kind: ExportKind; onDone: () => void }) 
             {t.copyText}
           </Button>
         </div>
-        {native && <p className="text-caption text-ink-2">{t.nativeHint}</p>}
+        {nativeSave && <p className="text-caption text-ink-2">{t.nativeHint}</p>}
       </div>
     </div>
   )

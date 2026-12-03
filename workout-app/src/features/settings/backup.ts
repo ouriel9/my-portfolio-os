@@ -7,7 +7,8 @@
 import { db, type FormaDB } from '@/core/db'
 import { dayKey } from '@/core/dates'
 import { BackupError, checkBackup, type Backup, type CheckedBackup } from '@/core/repo'
-import type { Session, Settings, WorkoutSet } from '@/core/types'
+import type { ExerciseDef, Session, Settings, WorkoutSet } from '@/core/types'
+import { getBuiltinExercise, unknownExercise } from '@/data/library'
 
 /* ───────────────────────── Names & sizes ───────────────────────── */
 
@@ -25,8 +26,11 @@ export function formatBytes(bytes: number): { value: number; unit: 'KB' | 'MB' |
 
 /** CSV with a UTF-8 BOM so Excel opens Hebrew exercise names correctly. */
 export function csvBlob(csv: string): Blob {
-  return new Blob(['﻿', csv], { type: 'text/csv;charset=utf-8' })
+  return new Blob([csvFileText(csv)], { type: 'text/csv;charset=utf-8' })
 }
+
+/** The CSV file's exact text (BOM first), for savers that take text rather than a Blob. */
+export const csvFileText = (csv: string) => '\uFEFF' + csv
 
 export function jsonBlob(backup: Backup): Blob {
   return new Blob([JSON.stringify(backup)], { type: 'application/json' })
@@ -72,9 +76,18 @@ export function setsCsv(sessions: Session[], sets: WorkoutSet[], nameOf: (exerci
   return rows.join('\n')
 }
 
-export async function exportSetsCsv(nameOf: (exerciseId: string) => string, d: FormaDB = db): Promise<string> {
-  const [sessions, sets] = await Promise.all([d.sessions.toArray(), d.sets.toArray()])
-  return setsCsv(sessions, sets, nameOf)
+/**
+ * The CSV of everything in `d`. Exercise names come from the custom exercises read in the
+ * same transaction as the sets (archived ones too), then the library: a lookup taken from a
+ * live query at render time has no custom exercises yet when the export starts, which wrote
+ * them as their ids ("custom-a8Kd…").
+ */
+export async function exportSetsCsv(nameOf: (exercise: ExerciseDef) => string, d: FormaDB = db): Promise<string> {
+  const [sessions, sets, custom] = await d.transaction('r', [d.sessions, d.sets, d.customExercises], () =>
+    Promise.all([d.sessions.toArray(), d.sets.toArray(), d.customExercises.toArray()]),
+  )
+  const customById = new Map(custom.map((e) => [e.id, e]))
+  return setsCsv(sessions, sets, (id) => nameOf(customById.get(id) ?? getBuiltinExercise(id) ?? unknownExercise(id)))
 }
 
 /* ───────────────────────── Import ───────────────────────── */
@@ -173,8 +186,9 @@ export async function readFileText(file: File): Promise<string> {
 /* ───────────────────────── Hand-off ───────────────────────── */
 
 /**
- * Blob + anchor download. Works in browsers and in recent Android WebViews
- * (Capacitor); Share and Copy are offered next to it as fallbacks.
+ * Blob + anchor download, for browsers. The Android app's WebView drops these clicks
+ * (no DownloadListener): it saves through the system save screen instead
+ * (saveFileNatively, src/native/backupFile.ts).
  */
 export function saveBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob)

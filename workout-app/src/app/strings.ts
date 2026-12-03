@@ -5,6 +5,8 @@ export const shellStrings = defineStrings({
   en: {
     tabs: 'Main',
     updateAvailable: 'A new version of Forma is ready',
+    /** Another tab or window applied the update; this one reloads when the user chooses. */
+    updateApplied: 'Forma was updated in another window',
     reload: 'Reload',
     offlineReady: 'Forma now works offline',
     loadErrorTitle: 'This screen did not load',
@@ -35,6 +37,7 @@ export const shellStrings = defineStrings({
   he: {
     tabs: 'ניווט ראשי',
     updateAvailable: 'גרסה חדשה של Forma מוכנה',
+    updateApplied: 'Forma עודכנה בחלון אחר',
     reload: 'רענון',
     offlineReady: 'Forma עובדת עכשיו גם בלי רשת',
     loadErrorTitle: 'המסך לא נטען',

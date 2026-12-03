@@ -5,7 +5,8 @@ precacheAndRoute(self.__WB_MANIFEST)
 cleanupOutdatedCaches()
 
 // registerType 'prompt': the page's "Reload" action (registerSW → updateSW(true)) asks the
-// waiting worker to activate.
+// waiting worker to activate. It then controls every open tab; only the one that asked reloads
+// (src/app/updatePrompt.ts), the others offer a reload.
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') void self.skipWaiting()
 })
