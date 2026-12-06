@@ -1,5 +1,11 @@
 /**
- * Face pull (rope, single tower, pulley just above head height).
+ * Face pull (rope, single tower, pulley at forehead / eye height).
+ *
+ * Pulley at ~1.69 m for this 1.78 m figure (≈ 0.95 × stature): forehead /
+ * eye level when standing tall, clearly above the shoulders (spec §2). The
+ * start hand path (eye / nose level) then rises only a few degrees to the
+ * pulley — the intended line of pull; much higher would turn it into a
+ * pull-down, much lower into a row.
  *
  * Standing tall facing the tower, feet hip-width, knees soft. Overhand grip
  * on the rope (palms down, knuckles up, thumbs pointing in toward the
@@ -30,8 +36,8 @@ import { type V3, add, addScaled, cross, mix, normalize, scale } from './helpers
 import { rep } from './timing'
 import { defineClip } from './types'
 
-// Tower in front of the figure, pulley facing it (yaw 180), set just above head height.
-const tower = new BentRopeTower({ position: [0, 0, 1.5], yaw: 180, pulleyHeight: 1.8, restCable: 0.55 })
+// Tower in front of the figure, pulley facing it (yaw 180), set at forehead height.
+const tower = new BentRopeTower({ position: [0, 0, 1.5], yaw: 180, pulleyHeight: 1.69, restCable: 0.55 })
 
 const timing = rep({
   first: 'concentric',

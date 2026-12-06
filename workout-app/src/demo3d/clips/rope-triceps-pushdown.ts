@@ -1,5 +1,8 @@
 /**
- * REFERENCE CLIP — Rope triceps pushdown (high pulley).
+ * REFERENCE CLIP — Rope triceps pushdown (pulley on the top hole).
+ *
+ * The pulley sits on the tower's highest hole (2.09 m: `setupCard.pulley`
+ * 'top', spec §2), so the cable hangs almost straight down to the hands.
  *
  * Template for standing cable work where the ARMS drive the attachment:
  *   1. pose the arms with FK relative to the thorax (upper arms pinned to the
@@ -26,7 +29,10 @@ import { type V3, add, mid, mix, scale, sub } from './helpers'
 import { rep } from './timing'
 import { defineClip } from './types'
 
-const tower = new BentRopeTower({ position: [0, 0, 0.8], yaw: 180, pulleyHeight: 1.95, restCable: 0.75 })
+/** The tower's top adjustment hole (holes at 0.25 + 0.08·i m, i = 0…23; see props/cable.ts). */
+const TOP_HOLE = 0.25 + 23 * 0.08
+// restCable grows with the pulley so the stack lifts as much as it did from the old 1.95 m hole
+const tower = new BentRopeTower({ position: [0, 0, 0.8], yaw: 180, pulleyHeight: TOP_HOLE, restCable: 0.75 + (TOP_HOLE - 1.95) })
 
 const timing = rep({
   first: 'concentric',
