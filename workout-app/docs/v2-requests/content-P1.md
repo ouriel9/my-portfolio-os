@@ -78,3 +78,27 @@ The pose diagrams in `docs/research/cues/<id>.json` were checked against each cl
 - **cable-lateral-raise-bilateral:** both pulleys at the lowest setting (0.14 m) with cables crossed; figure centred on the pulley line; scapular plane about 25°; elbows at 18°; about 85° abduction.
 - **ab-crunch-machine:** about 42° of spinal flexion with the pelvis fixed; chin slightly tucked; hands at chin height; shins on the rollers.
 - **preacher-curl-machine:** 45° pad; elbows on the pivot; about 17° to about 125°; the upper arms never leave the pad.
+
+## 5. Adversarial review of batch P1: follow-ups
+
+The joint angles below were measured from the clips with `solvePose` at each cue diagram's phase.
+
+**For CLIPS: the in-progress clip edits were checked against the reviewed content (they were uncommitted in the working tree at review time).**
+- `seated-dumbbell-curl` and `seated-hammer-curl`:
+  - The trunk is about 28° from vertical, with the upper back and head on the pad.
+  - At phase 0, the upper arm is vertical in world space and about 29° behind the thorax. The `arms-hang-vertical` angle overlay will read about 29°, and the content says "slightly behind the torso, about 25°", which is fine.
+  - At phase 0.33 (squeeze hold), the forearms are 36–40° short of vertical. This matches the cues.
+  - The phases are unchanged. No further request.
+- `cable-reverse-fly`:
+  - The pulley is now the shoulder-joint centre + 0.10 m. The contract's `above-shoulder` band (5–12 cm above the acromion) covers this.
+  - Optional: if you want exactly "8–10 cm above the acromion", note that the acromion sits a few cm above the joint centre, so that would be about +0.12 m.
+- New pose diagrams from this review:
+  - **hammer curl `wrists-straight`:** side view, phase 0.33, wrist angle overlay. It needs the handle to stay at a right angle to the forearm, with no radial or ulnar deviation. The current `wristFlex` 0→6 in a neutral grip is fine.
+  - **ab crunch `lock-legs-sit-tall`:** side view, phase 0.95 (stretch hold). It shows the shins on the rollers and the sit bones and lower back on the pad.
+- **Optional, rope-triceps-pushdown:** the bottom squeeze hold is 0.45 s. The research tempo and the cue now say about 1 s. A `bottomPause` of about 0.8–1.0 s would match.
+
+**For INTEGRATOR: these research entries are outside CONTENT-PROGRAM's ownership, so they were left unchanged.**
+- **`decline-barbell-bench-press` execution_en/he:** change "45–60°" to "45–70°".
+  - The cue (now `elbows-tucked`) says 45–70°, the same as the flat bench.
+  - The clip's tuck is about 67° humeral elevation at the bottom (phase 0.55). It is built with forearms vertical to the floor, which on a decline naturally gives about 60–67°.
+- **`cable-lateral-raise-bilateral` setup_he:** change "ידית ליד אחת" to "ידית D בודדת". The original reads as "a handle next to one". The cue file and setup card already use the new wording.

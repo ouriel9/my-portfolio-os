@@ -95,8 +95,8 @@
         "en": "Extend forward and up until your arms are straight, then squeeze"
       },
       "detail": {
-        "he": "ליישר את המרפקים עד הסוף, כך שהידיים מצביעות קדימה ולמעלה בהמשך הזרועות, ולפתוח מעט את קצוות החבל בסוף התנועה. להחזיק כיווץ קצר ולהדק את גב הזרועות. לנשוף בזמן היישור. לא 'לזרוק' את הידיים קדימה: דחיפה חלקה ויציבה משאירה את המתח ביד האחורית ולא בכתפיים.",
-        "en": "Straighten your elbows fully so your arms point forward and up, in line with your upper arms, and spread the rope ends slightly apart at the finish. Hold a short squeeze, tightening the backs of your arms. Breathe out as you extend. Don't 'throw' your hands forward: a smooth, firm push keeps the tension on the triceps rather than the shoulders."
+        "he": "ליישר את המרפקים עד הסוף, כך שהאמות ממשיכות בקו ישר את הזרועות ומצביעות קדימה ולמעלה, ולפתוח מעט את קצוות החבל בסוף התנועה. להחזיק כיווץ קצר ולהדק את גב הזרועות, ולנשוף בזמן היישור. הפתיחה הקטנה של החבל מאפשרת יישור מלא בלי שהידיים ייתקעו זו בזו. לא 'לזרוק' את הידיים קדימה: דחיפה חלקה ויציבה משאירה את המתח ביד האחורית ולא בכתפיים. בדיקה: ביישור המלא הידיים מצביעות על נקודה גבוהה בקיר שמלפנים, והמרפקים לא ירדו.",
+        "en": "Straighten your elbows fully so your forearms continue the line of your upper arms, pointing forward and up, and spread the rope ends slightly apart at the finish. Hold a short squeeze, tightening the backs of your arms, and breathe out as you extend. The small spread lets you reach full extension without your hands jamming into each other. Don't 'throw' your hands forward: a smooth, firm push keeps the tension on the triceps rather than the shoulders. Self-check: at lockout your hands point at a high spot on the wall in front of you, and your elbows haven't dropped."
       }
     },
     {
@@ -115,7 +115,7 @@
           { "label": { "he": "יישור", "en": "Extend" }, "sec": 1 },
           { "label": { "he": "כיווץ", "en": "Squeeze" }, "sec": 0.5 },
           { "label": { "he": "חזרה", "en": "Return" }, "sec": 2.5 },
-          { "label": { "he": "מתיחה", "en": "Stretch" }, "sec": 0.5 }
+          { "label": { "he": "מתיחה", "en": "Stretch" }, "sec": 1 }
         ]
       }
     }

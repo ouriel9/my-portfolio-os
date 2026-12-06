@@ -27,6 +27,12 @@
       "detail": {
         "he": "לשבת עד הסוף לאחור, כך שהגב התחתון והאגן נוגעים בכרית, כפות הרגליים על הרצפה והברכיים בכ־90 מעלות, והגלילים צמודים לחלק התחתון של השוקיים מלפנים. קיבוע הרגליים משאיר את האגן יציב על המושב, ולכן הכפיפה חייבת לבוא מעמוד השדרה. כל חזרה מתחילה בישיבה זקופה עם גב ניטרלי – לא כשכבר שקועים קדימה. אם האגן מחליק קדימה על המושב במהלך הסט, להתארגן מחדש לפני שממשיכים.",
         "en": "Sit all the way back so your lower back and pelvis touch the pad, feet flat on the floor, knees at about 90°, with the rollers against the lower front of your shins. Locking the legs keeps your pelvis still on the seat, so the bend has to come from your spine. Start every rep sitting tall with a neutral back – not already slumped forward. If your hips slide forward on the seat during the set, reset before you continue."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.95,
+        "view": "side",
+        "highlight": ["lShinFront", "sitBones", "lowerBack"]
       }
     },
     {
@@ -124,8 +130,8 @@
         "en": "Pick a weight you can curl slowly through the full range for 10–15 reps"
       },
       "detail": {
-        "he": "הבטן מגיבה לעומס כמו כל שריר אחר, אבל רק אם העומס עובר דרכה. משקל כבד מדי מכריח למשוך עם הידיים, להתקפל מהירכיים או להקפיץ – הטעויות הקלאסיות במכונה הזו. לבחור משקל שבו כל חזרה נראית אותו דבר: גלגול מלא, כיווץ של שנייה וחזרה איטית. כשמגיעים לקצה העליון של טווח החזרות בביצוע נקי, להוסיף את קפיצת המשקל הקטנה ביותר.",
-        "en": "The abs respond to load like any other muscle, but only if the load actually goes through them. A weight that's too heavy forces you to yank with the arms, fold at the hips or bounce – the classic mistakes on this machine. Choose a weight that lets every rep look the same: full curl, one-second squeeze, slow return. When you reach the top of the rep range with clean form, add the smallest weight step."
+        "he": "הבטן מגיבה לעומס כמו כל שריר אחר, אבל רק אם העומס עובר דרכה. משקל כבד מדי מכריח למשוך עם הידיים, להתקפל מהירכיים או להקפיץ – הטעויות הקלאסיות במכונה הזו. לבחור משקל שבו כל חזרה נראית אותו דבר: גלגול מלא, כיווץ של שנייה וחזרה איטית. כשמגיעים לקצה העליון של טווח החזרות בביצוע נקי, להוסיף את קפיצת המשקל הקטנה ביותר. אם מרגישים כאב בגב התחתון (ולא עייפות בבטן), להוריד משקל ולקצר את הטווח, ואם הכאב לא עובר – להפסיק את התרגיל.",
+        "en": "The abs respond to load like any other muscle, but only if the load actually goes through them. A weight that's too heavy forces you to yank with the arms, fold at the hips or bounce – the classic mistakes on this machine. Choose a weight that lets every rep look the same: full curl, one-second squeeze, slow return. When you reach the top of the rep range with clean form, add the smallest weight step. If you feel pain in your lower back (rather than ab fatigue), drop the weight and shorten the range, and stop the exercise if the pain doesn't go away."
       }
     }
   ],

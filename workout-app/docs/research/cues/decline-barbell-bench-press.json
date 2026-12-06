@@ -8,8 +8,8 @@
         "en": "Raise the bench's foot end to about 15° on a flat, stable stack of plates"
       },
       "detail": {
-        "he": "לערום פלטות שטוחות ובמרכז מתחת לקצה המושב (קצה הרגליים) של ספסל שטוח, כך שהכרית משתפלת בכ־15 מעלות לכיוון הראש – בערך 30 ס״מ הגבהה בספסל רגיל באורך 120 ס״מ. לפני שנשכבים, ללחוץ על הקצה המוגבה ולוודא ששום דבר לא מתנדנד או זז. כ־15 מעלות כבר מעבירות את הדגש לחזה התחתון; שיפוע חד יותר לא מוסיף תועלת, מקצר את הטווח, מעלה יותר דם לראש וגורם להחליק לכיוון הכלוב. לבדוק את הזווית פעם אחת עם אפליקציית מד־זווית על הכרית, ולשמור את גובה הערימה באפליקציה.",
-        "en": "Stack plates flat and centred under the seat (foot) end of a flat bench so the pad slopes about 15° down toward your head – roughly 30 cm of rise on a standard 120 cm bench. Before you lie down, press on the raised end and make sure nothing rocks or shifts. About 15° already moves the emphasis to the lower chest; going steeper adds nothing useful, shortens the range, sends more blood to your head and makes you slide toward the rack. Check the angle once with a phone inclinometer app laid on the pad, then save the stack height in the app."
+        "he": "לבנות ערימה שטוחה של פלטות, ממורכזת מתחת לקצה המושב (קצה הרגליים) של ספסל שטוח, כך שהכרית משתפלת בכ־15 מעלות לכיוון הראש – הגבהה של כ־31 ס״מ בספסל רגיל באורך 120 ס״מ. לפני שנשכבים, ללחוץ על הקצה המוגבה ולוודא ששום דבר לא מתנדנד או זז. כ־15 מעלות כבר מעבירות את הדגש לחזה התחתון; שיפוע חד יותר לא מוסיף תועלת, מקצר את הטווח, מעלה יותר דם לראש וגורם להחליק לכיוון הכלוב. לבדוק את הזווית פעם אחת עם אפליקציית מד־זווית על הכרית, ולשמור את גובה הערימה באפליקציה.",
+        "en": "Stack plates flat and centred under the seat (foot) end of a flat bench so the pad slopes about 15° down toward your head – about 31 cm of rise on a standard 120 cm bench. Before you lie down, press on the raised end and make sure nothing rocks or shifts. About 15° already moves the emphasis to the lower chest; going steeper adds nothing useful, shortens the range, sends more blood to your head and makes you slide toward the rack. Check the angle once with a phone inclinometer app laid on the pad, then save the stack height in the app."
       },
       "diagram": {
         "kind": "pose",
@@ -91,14 +91,14 @@
       }
     },
     {
-      "id": "elbows-45-60",
+      "id": "elbows-tucked",
       "text": {
-        "he": "בירידה המרפקים בזווית של כ־45–60 מעלות מהגוף",
-        "en": "Keep the elbows about 45–60° from your body on the way down"
+        "he": "בירידה המרפקים בזווית של כ־45–70 מעלות מהגוף – כמו בספסל השטוח",
+        "en": "Keep the elbows about 45–70° from your body on the way down, as on the flat bench"
       },
       "detail": {
-        "he": "בירידה המרפקים נשארים קרובים לגוף, בזווית של כ־45–60 מעלות מהגו – במבט מלמעלה צורת חץ ולא האות T. בדקליין המרפקים מגיעים בתחתית בערך לגובה הספסל, וזה עומק טבעי ונוח לכתף. מרפקים שנפתחים לצדדים מעמיסים על החלק הקדמי של הכתף ומורידים כוח. לחשוב 'מרפקים מתחת למוט': כל אמה נשארת ישר מתחת למוט לאורך כל החזרה.",
-        "en": "As the bar comes down, keep your elbows tucked at roughly 45–60° from your torso – seen from above, an arrow shape, not a T. On the decline the elbows end up about level with the bench at the bottom, which is a natural, shoulder-friendly depth. Elbows flaring out to the sides load the front of the shoulder and cost you strength. Think 'elbows under the bar': each forearm stays directly beneath the bar for the whole rep."
+        "he": "בירידה המרפקים נשארים קרובים יחסית לגוף, בזווית של כ־45–70 מעלות מהגו – במבט מלמעלה צורת חץ ולא האות T. כך מפרק הכתף נמצא במצב חזק ונוח, והחזה התחתון עושה את רוב העבודה. מרפקים שנפתחים לצדדים עד 90 מעלות מעמיסים על החלק הקדמי של הכתף ומורידים כוח. לחשוב 'מרפקים מתחת למוט': כל אמה נשארת ישר מתחת למוט, אנכית לרצפה, לאורך כל החזרה. בדיקה: בתחתית המרפקים מצביעים חלקית לכיוון הרגליים, ולא ישר לצדדים.",
+        "en": "As the bar comes down, keep your elbows fairly close, at roughly 45–70° from your torso – seen from above, an arrow shape, not a T. That keeps the shoulder joint in a strong, comfortable position while the lower chest does most of the work. Elbows flaring out to 90° load the front of the shoulder and cost you strength. Think 'elbows under the bar': each forearm stays directly beneath the bar, vertical to the floor, for the whole rep. Self-check: at the bottom your elbows point partly toward your feet, not straight out to the sides."
       },
       "diagram": {
         "kind": "pose",
@@ -115,8 +115,8 @@
         "en": "Two seconds down, a light touch, then drive up to lockout"
       },
       "detail": {
-        "he": "הטווח בדקליין קצר בכ־10% מבספסל השטוח, ולכן מפתה להקפיץ את המוט מהחזה. להוריד בערך שתי שניות, לגעת לרגע קצר ואז לדחוף חזק. העצירה מבטלת את ההקפצה, שומרת על המתח בחזה התחתון ומגינה על עצם החזה והצלעות. לדחוף עד שהמרפקים ישרים והמוט מאוזן מעל הכתפיים, כשהאגן והשכמות נשארים על הספסל.",
-        "en": "The decline's range is about 10% shorter than the flat bench's, which makes it tempting to bounce the bar off your chest. Lower for about two seconds, touch for a split second, then press hard. The pause removes the bounce, keeps tension on the lower chest and protects the breastbone and ribs. Press until your elbows are straight and the bar is balanced over your shoulders, with your hips and shoulder blades staying on the bench."
+        "he": "הטווח בדקליין קצר יותר מאשר בספסל השטוח, ולכן מפתה להקפיץ את המוט מהחזה. להוריד בערך שתי שניות, לגעת לרגע קצר ואז לדחוף חזק. העצירה מבטלת את ההקפצה, שומרת על המתח בחזה התחתון ומגינה על עצם החזה והצלעות. לדחוף עד שהמרפקים ישרים והמוט מאוזן מעל הכתפיים, כשהאגן והשכמות נשארים על הספסל.",
+        "en": "The decline's range is shorter than the flat bench's, which makes it tempting to bounce the bar off your chest. Lower for about two seconds, touch for a split second, then press hard. The pause removes the bounce, keeps tension on the lower chest and protects the breastbone and ribs. Press until your elbows are straight and the bar is balanced over your shoulders, with your hips and shoulder blades staying on the bench."
       },
       "diagram": {
         "kind": "tempo",

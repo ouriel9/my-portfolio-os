@@ -8,8 +8,8 @@
         "en": "Set the safety arms 2–3 cm below where the bar touches your chest"
       },
       "detail": {
-        "he": "לשכב על הספסל עם הקשת הרגילה, לבדוק איפה המוט נוגע בחזה, ולכוון את מוטות הבטיחות של הכלוב 2–3 ס״מ מתחת לנקודה הזו. כך הם לא מפריעים לחזרה רגילה, אבל אם נתקעים, פשוט מורידים את המוט עליהם ומחליקים החוצה מתחתיו. בלי מוטות בטיחות או שומר, חזרה שנכשלה יכולה להשאיר את המוט על החזה או על הצוואר, וזו אחת התאונות המסוכנות באמת בחדר הכושר. בדיקה: להוריד מוט ריק לחזה – הוא צריך לגעת בחזה לפני שהוא נוגע במוטות הבטיחות. הטעות הנפוצה: לכוון אותם נמוך מדי, כך שהם לא יתפסו את המוט בזמן, או לוותר עליהם ב'ימים קלים'.",
-        "en": "Lie on the bench with your normal arch, note where the bar touches your chest, and set the rack's safety arms 2–3 cm below that point. That way they never get in the way of a normal rep, but if you fail, you simply lower the bar onto them and slide out from under it. Without safety arms or a spotter, a missed rep can leave the bar on your chest or neck, one of the few truly dangerous gym accidents. Self-check: lower an empty bar to your chest – it should touch you before it touches the arms. The usual mistake is setting them so low they could never catch the bar in time, or skipping them on 'light' days."
+        "he": "לשכב על הספסל עם הקשת הרגילה, לבדוק איפה המוט נוגע בחזה, ולכוון את מוטות הבטיחות של הכלוב 2–3 ס״מ מתחת לנקודה הזו. כך הם לא מפריעים לחזרה רגילה, אבל אם נתקעים, מורידים את המוט לחזה, משטחים את הקשת ונושפים – המוט נוחת על המוטות, ואז מחליקים החוצה מתחתיו. בלי מוטות בטיחות או שומר, חזרה שנכשלה יכולה להשאיר את המוט על החזה או על הצוואר, וזו אחת התאונות המסוכנות באמת בחדר הכושר. בדיקה: להוריד מוט ריק לחזה – הוא צריך לגעת בחזה לפני שהוא נוגע במוטות הבטיחות. הטעות הנפוצה: לכוון אותם נמוך מדי, כך שהמוט נלחץ על החזה לפני שהוא מגיע אליהם, או לוותר עליהם ב'ימים קלים'.",
+        "en": "Lie on the bench with your normal arch, note where the bar touches your chest, and set the rack's safety arms 2–3 cm below that point. That way they never get in the way of a normal rep, but if you fail, you lower the bar to your chest, flatten your arch and breathe out – the bar settles on the arms and you slide out from under it. Without safety arms or a spotter, a missed rep can leave the bar on your chest or neck, one of the few truly dangerous gym accidents. Self-check: lower an empty bar to your chest – it should touch you before it touches the arms. The usual mistake is setting them so low that the bar would pin you before it reached them, or skipping them on 'light' days."
       }
     },
     {
@@ -82,7 +82,7 @@
     {
       "id": "breathe-and-brace",
       "text": {
-        "he": "לקחת נשימה עמוקה לבטן ולנעול לפני כל חזרה",
+        "he": "לשאוף עמוק לבטן ולנעול את הגו לפני כל חזרה",
         "en": "Take a big breath into your belly and brace before every rep"
       },
       "detail": {

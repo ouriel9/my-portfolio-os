@@ -98,8 +98,8 @@
         "en": "Thumbs up, palms facing your body – and keep them that way"
       },
       "detail": {
-        "he": "לאחוז במשקולות כמו בפטישים: כפות הידיים פונות לירכיים, האגודלים מצביעים קדימה בתחתית ולמעלה בנקודה העליונה. האמות לא מסתובבות בכלל במהלך החזרה. באחיזה הניטרלית הזו הבייספס לא יכול לנצל את תפקיד סיבוב כף היד, ולכן יותר עבודה עוברת לברכיאליס (השריר שמתחת לבייספס) ולברכיורדיאליס (השריר העבה בצד העליון של האמה) – וזה מה שבונה עובי לזרוע ולאמה. אם כפות הידיים מתחילות להסתובב למעלה באמצע החזרה, התרגיל הופך לכפיפה רגילה.",
-        "en": "Hold the dumbbells like hammers: palms facing your thighs, thumbs pointing forward at the bottom and up at the top. Your forearms don't rotate at all during the rep. In this neutral grip the biceps can't use its palm-turning job, so more of the work goes to the brachialis (the muscle under the biceps) and the brachioradialis (the thick muscle on top of the forearm) – that's what builds arm and forearm thickness. If your palms start turning up mid-rep, it becomes a regular curl."
+        "he": "לאחוז במשקולות כמו בפטישים: כפות הידיים פונות לגוף, האגודלים מצביעים קדימה בתחתית ולמעלה בנקודה העליונה. האמות לא מסתובבות בכלל במהלך החזרה. הבייספס עדיין עובד, אבל באחיזה הזו לברכיורדיאליס (השריר העבה בצד העליון של האמה) יש מנוף טוב במיוחד, והברכיאליס (השריר שמתחת לבייספס) עובד בכל אחיזה – ולכן חלק גדול יותר מהעבודה עובר אליהם, וזה מה שבונה עובי לזרוע ולאמה. אם כפות הידיים מתחילות להסתובב למעלה באמצע החזרה, התרגיל הופך לכפיפה רגילה.",
+        "en": "Hold the dumbbells like hammers: palms facing your body, thumbs pointing forward at the bottom and up at the top. Your forearms don't rotate at all during the rep. The biceps still works, but in this grip the brachioradialis (the thick muscle on top of the forearm) has its best leverage, and the brachialis (the muscle under the biceps) works in every grip – so a bigger share of the work goes to them, which is what builds arm and forearm thickness. If your palms start turning up mid-rep, it becomes a regular curl."
       },
       "diagram": {
         "kind": "pose",
@@ -122,25 +122,32 @@
       "detail": {
         "he": "להרים את המשקולות בקשת על ידי כיפוף המרפקים בלבד, כשהאגודלים מובילים למעלה והזרועות נשארות תלויות. פטישים כבדים מפתים להניף את המרפקים קדימה או לנדנד את הגו; המשענת מונעת את הנדנוד, והריכוז במרפקים שומר עליהם במקום. תזוזה קטנה של המרפקים ממש למעלה זה בסדר. לנשוף בזמן הכפיפה.",
         "en": "Lift the dumbbells in an arc by bending only your elbows, thumbs leading the way up, while your upper arms stay hanging. Heavy hammer curls tempt you to swing the elbows forward or rock your torso; the backrest stops the rocking, and paying attention to your elbows keeps them in place. A little elbow movement at the very top is fine. Breathe out as you curl."
-      },
-      "diagram": {
-        "kind": "path",
-        "shape": "arc",
-        "label": {
-          "he": "המשקולות עולות בקשת סביב מרפקים קבועים",
-          "en": "Dumbbells arc up around fixed elbows"
-        }
       }
     },
     {
       "id": "wrists-straight",
       "text": {
-        "he": "שורשי כף יד ישרים, המשקולת בקו האמה",
-        "en": "Wrists straight, the dumbbell in line with your forearm"
+        "he": "שורשי כף יד ישרים – המשקולת לא נוטה קדימה או אחורה",
+        "en": "Wrists straight – the dumbbell doesn't tip forward or back"
       },
       "detail": {
-        "he": "לאחוז חזק באמצע הידית ולנעול את שורש כף היד ישר, כך שהמשקולת נשארת בקו האמה ולא נוטה קדימה או אחורה. שורש כף יד שמתכופף מבזבז כוח שהיה אמור לעבור לכופפי המרפק, ועלול לגרות את שורש כף היד ואת הצד החיצוני של המרפק. בדיקה: למעלה המשקולת עומדת כמעט זקופה, ראש אחד מעל השני, כמו פטיש שמוכן להכות – לא מוטה לכיוון הכתף.",
-        "en": "Grip the middle of the handle firmly and lock your wrist straight, so the dumbbell stays in line with your forearm instead of tipping forward or back. A bending wrist leaks force that should go to the elbow flexors and can irritate the wrist and the outside of the elbow. Self-check: at the top the dumbbell stands almost upright, one end above the other, like a hammer ready to strike – not tilted toward your shoulder."
+        "he": "לאחוז חזק באמצע הידית ולנעול את שורש כף היד ישר, כך שהידית נשארת בזווית ישרה לאמה לאורך כל החזרה. שורש כף יד שמתכופף מבזבז כוח שהיה אמור לעבור לכופפי המרפק, ועלול לגרות את שורש כף היד ואת הצד החיצוני של המרפק. בדיקה: הידית והאמה יוצרות כל הזמן את האות L – אם הקצה העליון של המשקולת 'נופל' לכיוון הכתף או נוטה קדימה, שורש כף היד מתכופף. הטעות הנפוצה היא 'לסחוט' את הסנטימטרים האחרונים בתנועה של שורש כף היד במקום של המרפק.",
+        "en": "Grip the middle of the handle firmly and lock your wrist straight, so the handle stays at a right angle to your forearm for the whole rep. A bending wrist leaks force that should go to the elbow flexors and can irritate the wrist and the outside of the elbow. Self-check: the handle and your forearm always form the letter L – if the top end of the dumbbell tips back toward your shoulder or forward, your wrist is bending. The common mistake is squeezing out the last few centimetres by moving the wrist instead of the elbow."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.33,
+        "view": "side",
+        "highlight": [
+          "lWrist",
+          "lGrip"
+        ],
+        "overlays": [
+          {
+            "type": "angle",
+            "joint": "lWrist"
+          }
+        ]
       }
     },
     {
@@ -150,8 +157,8 @@
         "en": "Squeeze at the top, then lower slowly (2–3 s) to straight arms"
       },
       "detail": {
-        "he": "לכופף כמה שאפשר בלי להזיז את המרפקים ולכווץ לרגע, ואז להוריד במשך שתיים־שלוש שניות עד מרפקים ישרים לגמרי, תוך שאיפה. ההורדה האיטית מונעת את התנופה שפטישים כבדים מזמינים, והתחתית המלאה מנצלת את המתיחה שזווית הספסל הזו נותנת. לא נותנים למרפקים 'להינעל' בבת אחת בתחתית – מסיימים את הירידה בשליטה. כל חזרה מתחילה מידיים תלויות ושקטות.",
-        "en": "Curl as high as you can without moving the elbows and squeeze briefly, then lower for two to three seconds all the way to straight elbows, breathing in. The slow lowering stops the swing that heavy hammer curls invite, and the full bottom position uses the stretch this bench angle gives you. Don't let the elbows snap straight at the bottom – finish the descent under control. Every rep starts from still, hanging arms."
+        "he": "לכופף כמה שאפשר בלי להזיז את המרפקים ולכווץ לרגע, ואז להוריד במשך שתיים־שלוש שניות עד מרפקים ישרים לגמרי, תוך שאיפה. ההורדה האיטית מונעת את התנופה שפטישים כבדים מזמינים, והתחתית המלאה מנצלת את המתיחה שזווית הספסל הזו נותנת. לא נותנים למרפקים 'להינעל' בבת אחת בתחתית – מסיימים את הירידה בשליטה. את החזרה הבאה מתחילים בתנועה חלקה, בלי להקפיץ מהתחתית.",
+        "en": "Curl as high as you can without moving the elbows and squeeze briefly, then lower for two to three seconds all the way to straight elbows, breathing in. The slow lowering stops the swing that heavy hammer curls invite, and the full bottom position uses the stretch this bench angle gives you. Don't let the elbows snap straight at the bottom – finish the descent under control. Start the next rep smoothly, without bouncing out of the bottom."
       },
       "diagram": {
         "kind": "tempo",

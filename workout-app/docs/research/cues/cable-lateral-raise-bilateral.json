@@ -4,11 +4,11 @@
     {
       "id": "both-pulleys-lowest",
       "text": {
-        "he": "לכוון את שני הפולים לחור הנמוך ביותר, עם ידית ליד אחת בכל אחד",
+        "he": "לכוון את שני הפולים לחור הנמוך ביותר, עם ידית D בודדת על כל כבל",
         "en": "Set both pulleys to the lowest hole, with a single D-handle on each"
       },
       "detail": {
-        "he": "להשתמש בשני המגדלים של הקרוסאובר, כששני הפולים למטה ליד הרצפה, ולחבר לכל אחד ידית ליד אחת (או רצועה לשורש כף היד). מהנקודה הנמוכה הזו הכבלים מושכים את הידיים למטה ולרוחב הגוף, כלומר בדיוק נגד הכיוון שבו הכתף האמצעית מרימה את הזרוע לצד. פולים גבוהים יותר משנים את קו המשיכה ומורידים את המתח מתחתית החזרה. שני הצדדים חייבים להיות באותו גובה בדיוק, כדי ששתי הכתפיים יקבלו עומס שווה.",
+        "he": "להשתמש בשני המגדלים של הקרוסאובר, כששני הפולים למטה ליד הרצפה, ולחבר לכל אחד ידית D בודדת (או רצועה לשורש כף היד). מהנקודה הנמוכה הזו הכבלים מושכים את הידיים למטה ולרוחב הגוף, כלומר בדיוק נגד הכיוון שבו הכתף האמצעית מרימה את הזרוע לצד. פולים גבוהים יותר משנים את קו המשיכה ומורידים את המתח מתחתית החזרה. שני הצדדים חייבים להיות באותו גובה בדיוק, כדי ששתי הכתפיים יקבלו עומס שווה.",
         "en": "Use both towers of the cable crossover with the pulleys all the way down near the floor, and clip a single D-handle (or a wrist cuff) to each. From that low point the cables pull your hands down and across your body, which is exactly against the direction the side delts lift the arm out to the side. Higher pulleys change the line of pull and take tension off the bottom of the rep. Both sides must be on exactly the same setting so both shoulders get the same load."
       },
       "diagram": { "kind": "pulley", "height": "floor", "towers": 2 }
@@ -37,8 +37,8 @@
         "en": "Stand centred between the towers, in line with the pulleys, knees soft"
       },
       "detail": {
-        "he": "לעמוד באמצע, כך ששני הכבלים באותו אורך, בערך על הקו הדמיוני שבין שני הפולים, רגליים ברוחב האגן וברכיים מעט כפופות. אפשר להטות את הגו קדימה ממש מעט (עד כ־10 מעלות), לא יותר. עמידה הרבה לפני קו הפולים או מאחוריו מוסיפה משיכה לאחור או קדימה ומעבירה עבודה לכתף האחורית או הקדמית. בדיקה: בתחתית, במבט מלפנים, שני הכבלים יוצרים X סימטרי.",
-        "en": "Stand in the middle so both cables are the same length, roughly on the imaginary line between the two pulleys, feet hip-width and knees slightly bent. You can lean forward very slightly (up to about 10°), but no more. Standing well in front of or behind the pulley line adds a backward or forward pull that shifts work to the rear or front delts. Self-check: at the bottom, seen from the front, the two cables make a symmetrical X."
+        "he": "לעמוד באמצע, כך ששני הכבלים באותו אורך, בערך על הקו הדמיוני שבין שני הפולים, רגליים ברוחב האגן וברכיים מעט כפופות. אפשר להטות את הגו קדימה ממש מעט (עד כ־10 מעלות), לא יותר. עמידה הרבה לפני קו הפולים או מאחוריו מוסיפה משיכה לאחור או קדימה ומעבירה עבודה לכתף הקדמית או האחורית. בדיקה: בתחתית, במבט מלפנים, שני הכבלים יוצרים X סימטרי.",
+        "en": "Stand in the middle so both cables are the same length, roughly on the imaginary line between the two pulleys, feet hip-width and knees slightly bent. You can lean forward very slightly (up to about 10°), but no more. Standing well in front of or behind the pulley line adds a backward or forward pull that shifts work to the front or rear delts. Self-check: at the bottom, seen from the front, the two cables make a symmetrical X."
       }
     },
     {
@@ -77,8 +77,7 @@
         "kind": "pose",
         "phase": 0.32,
         "view": "top",
-        "highlight": ["lElbow", "rElbow", "side-delts"],
-        "overlays": [{ "type": "angle", "joint": "lShoulder" }]
+        "highlight": ["lElbow", "rElbow", "side-delts"]
       }
     },
     {
@@ -96,7 +95,7 @@
         "phase": 0.32,
         "view": "front",
         "highlight": ["lElbow", "rElbow"],
-        "overlays": [{ "type": "level", "at": "shoulder" }]
+        "overlays": [{ "type": "level", "at": "shoulder" }, { "type": "angle", "joint": "lShoulder" }]
       }
     },
     {
@@ -136,7 +135,7 @@
       "height": "floor",
       "towers": 2,
       "attachment": {
-        "he": "ידית ליד אחת על כל כבל (או רצועה לשורש כף היד)",
+        "he": "ידית D בודדת על כל כבל (או רצועה לשורש כף היד)",
         "en": "A single D-handle on each cable (or a wrist cuff)"
       },
       "note": {
