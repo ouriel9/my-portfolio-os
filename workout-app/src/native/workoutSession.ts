@@ -21,6 +21,7 @@
  */
 import type { Locale, LocalizedText, SetKind, Units } from '@/core/types'
 import type { FocusPhase, NativeCommand } from '@/features/focus/machine'
+import { detectAndroidWorkoutSession } from './workoutSession.android'
 
 export type { NativeCommand, NativeCommandName } from '@/features/focus/machine'
 
@@ -188,14 +189,18 @@ export const webWorkoutSession: WorkoutSessionBridge = {
   },
 }
 
-let impl: WorkoutSessionBridge = webWorkoutSession
+let impl: WorkoutSessionBridge | null = null
 
-/** The bridge to use (the Android implementation installs itself with `setWorkoutSession`). */
+/**
+ * The bridge to use. On first use the Android implementation (./workoutSession.android.ts) is
+ * installed when the app runs on Android with the 'WorkoutSession' plugin; otherwise the web no-op.
+ */
 export function getWorkoutSession(): WorkoutSessionBridge {
+  if (!impl) impl = detectAndroidWorkoutSession() ?? webWorkoutSession
   return impl
 }
 
-/** NATIVE: install the Android implementation at startup (e.g. from src/native/workoutSessionAndroid.ts). */
+/** Replaces the bridge (tests; or an explicit install at startup). */
 export function setWorkoutSession(bridge: WorkoutSessionBridge) {
   impl = bridge
 }
