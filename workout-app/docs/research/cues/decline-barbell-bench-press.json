@@ -1,0 +1,181 @@
+{
+  "id": "decline-barbell-bench-press",
+  "cues": [
+    {
+      "id": "stable-15-degrees",
+      "text": {
+        "he": "להגביה את קצה הרגליים של הספסל לכ־15 מעלות, על ערימת פלטות שטוחה ויציבה",
+        "en": "Raise the bench's foot end to about 15° on a flat, stable stack of plates"
+      },
+      "detail": {
+        "he": "לערום פלטות שטוחות ובמרכז מתחת לקצה המושב (קצה הרגליים) של ספסל שטוח, כך שהכרית משתפלת בכ־15 מעלות לכיוון הראש – בערך 30 ס״מ הגבהה בספסל רגיל באורך 120 ס״מ. לפני שנשכבים, ללחוץ על הקצה המוגבה ולוודא ששום דבר לא מתנדנד או זז. כ־15 מעלות כבר מעבירות את הדגש לחזה התחתון; שיפוע חד יותר לא מוסיף תועלת, מקצר את הטווח, מעלה יותר דם לראש וגורם להחליק לכיוון הכלוב. לבדוק את הזווית פעם אחת עם אפליקציית מד־זווית על הכרית, ולשמור את גובה הערימה באפליקציה.",
+        "en": "Stack plates flat and centred under the seat (foot) end of a flat bench so the pad slopes about 15° down toward your head – roughly 30 cm of rise on a standard 120 cm bench. Before you lie down, press on the raised end and make sure nothing rocks or shifts. About 15° already moves the emphasis to the lower chest; going steeper adds nothing useful, shortens the range, sends more blood to your head and makes you slide toward the rack. Check the angle once with a phone inclinometer app laid on the pad, then save the stack height in the app."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.0,
+        "view": "side",
+        "highlight": ["pelvis", "headPivot"]
+      }
+    },
+    {
+      "id": "eyes-under-bar-safeties",
+      "text": {
+        "he": "עיניים מתחת למוט, ומוטות הבטיחות מעט מתחת לגובה החזה",
+        "en": "Eyes under the bar, safety arms set just below your chest"
+      },
+      "detail": {
+        "he": "למקם את הספסל בכלוב כך שבשכיבה העיניים בדיוק מתחת למוט שעל המתלים, ולכוון את המתלים נמוך מספיק כדי להוריד את המוט בידיים כמעט ישרות. את מוטות הבטיחות לכוון 2–3 ס״מ מתחת לנקודה שבה המוט נוגע בחזה. להיתקע מתחת למוט כשהראש נמוך מהאגן מסוכן יותר מאשר בספסל שטוח, כי אי אפשר לגלגל את המוט על הגוף ולצאת. מומלץ מאוד ששומר יעזור בהורדת המוט מהמתלים ובחזרות האחרונות.",
+        "en": "Position the bench in the rack so that, lying back, your eyes are right under the racked bar, and set the J-hooks low enough to unrack with nearly straight arms. Set the safety arms 2–3 cm below where the bar touches your chest. Getting stuck under a bar with your head lower than your hips is more dangerous than on a flat bench, because you can't roll the bar down your body to escape. A spotter for the hand-off and the last reps is strongly recommended."
+      }
+    },
+    {
+      "id": "lock-feet-first",
+      "text": {
+        "he": "קודם לקבע את הרגליים, כדי לא להחליק לכיוון הכלוב",
+        "en": "Lock your feet in first so you can't slide toward the rack"
+      },
+      "detail": {
+        "he": "בדקליין מאולתר שום דבר לא מחזיק את הרגליים, והשיפוע מושך את הגוף לכיוון הראש. להציב את כפות הרגליים רחב על הרצפה, משני צדי ערימת הפלטות (או לנעול אותן מתחת לגלילים בספסל דקליין ייעודי), ברכיים כפופות בכ־80–90 מעלות, ולדחוף קלות כאילו דוחפים את הגוף במעלה השיפוע. האגן צריך להרגיש מקובע על הקצה הגבוה של הכרית ולא לזוז במילימטר לאורך הסט. אם מרגישים החלקה באמצע הסט, להחזיר את המוט למתלים ולהתארגן מחדש – דחיפה תוך כדי החלקה מוציאה את המוט מהמסלול.",
+        "en": "On an improvised decline nothing holds your legs, and the slope pulls your body toward your head. Plant your feet wide on the floor on either side of the plate stack (or hook them under the rollers of a dedicated decline bench), knees bent about 80–90°, and push gently as if pushing your body up the slope. Your hips should feel fixed on the high end of the pad and not move a millimetre during the set. If you feel yourself sliding mid-set, rack the bar and reset – pressing while sliding drags the bar off its path."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.9,
+        "view": "three-quarter",
+        "highlight": ["lKnee", "lAnkle", "rKnee", "rAnkle"]
+      }
+    },
+    {
+      "id": "grip-and-blades",
+      "text": {
+        "he": "לאחוז ברוחב של בערך פי 1.5 מרוחב הכתפיים, ואז לקרב את השכמות לאחור ולמטה",
+        "en": "Grip about 1.5× shoulder width, then pin your shoulder blades back and down"
+      },
+      "detail": {
+        "he": "אותה אחיזה כמו בספסל השטוח: כ־1.5 מרוחב הכתפיים, אגודל סגור סביב המוט, והמוט על בסיס כף היד. בתחתית האמות צריכות להיות אנכיות לרצפה – לא לספסל – ושורשי כף היד מעל המרפקים. אחר כך לקרב את השכמות זו לזו ומטה ולהצמיד אותן לכרית, כאילו מכניסים אותן לכיסים האחוריים. זה מגן על הכתפיים ושומר על חזה גבוה, כך שלמוט יש מקום יציב לנחות עליו.",
+        "en": "Use the same grip as on the flat bench: about 1.5× shoulder width, thumbs around the bar, the bar on the heel of your palm. At the bottom your forearms should be vertical to the floor – not to the bench – with the wrists stacked over the elbows. Then squeeze the shoulder blades together and down and press them into the pad, as if tucking them into your back pockets. This protects the shoulders and keeps your chest high, so the bar has a stable place to land."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.55,
+        "view": "front",
+        "highlight": ["lElbow", "rElbow", "lWrist", "rWrist"]
+      }
+    },
+    {
+      "id": "fresh-breath-each-rep",
+      "text": {
+        "he": "נשימה חדשה למעלה בכל חזרה – הראש נמוך מהאגן",
+        "en": "Take a fresh breath at the top of every rep – your head is below your hips"
+      },
+      "detail": {
+        "he": "לשאוף למעלה, לנעול את הבטן, להחזיק את האוויר בירידה ולנשוף אחרי נקודת הקושי או בנעילה. כשהראש נמוך מהאגן הדם זורם אליו, ועצירת נשימה לאורך כמה חזרות ברצף מעלה עוד יותר את הלחץ בראש. לכן כל חזרה מתחילה בנשימה חדשה. אם מרגישים סחרחורת, רואים 'כוכבים' או מקבלים כאב ראש, להחזיר את המוט ולעצור את הסט.",
+        "en": "Breathe in at the top, brace your abs, hold the air on the way down and breathe out after the sticking point or at lockout. With your head below your hips, blood pools toward it, and holding your breath across several reps raises the pressure in your head even more. That is why every rep starts with a new breath. If you feel dizzy, see spots or get a headache, rack the bar and end the set."
+      }
+    },
+    {
+      "id": "bar-to-lower-pecs",
+      "text": {
+        "he": "להוריד את המוט לתחתית החזה, לקצה התחתון של עצם החזה",
+        "en": "Lower the bar to the bottom of your pecs, at the lower end of the breastbone"
+      },
+      "detail": {
+        "he": "בדקליין המוט נוגע מעט נמוך יותר מאשר בספסל השטוח: בתחתית שרירי החזה, ליד הקצה התחתון של עצם החזה. בגלל שהגו מוטה, החזה התחתון נמצא כמעט ישר מתחת לנקודת הנעילה, ולכן המוט נע כמעט ישר למעלה ולמטה. הורדה לחזה העליון או לכיוון הצוואר בתנוחה הזו מכניסה את הכתפיים לזווית חלשה ומועמסת. בדיקה: בתחתית המוט בדיוק מעל המרפקים, והאמות מצביעות ישר לתקרה.",
+        "en": "On the decline the bar touches a little lower than on the flat bench: at the bottom of the pecs, near the lower end of the breastbone. Because your torso is tilted, the lower chest sits almost straight below the lockout position, so the bar travels nearly straight up and down. Lowering to the upper chest or toward the neck in this position puts the shoulders at a weak, strained angle. Self-check: at the bottom the bar is right over your elbows and your forearms point straight at the ceiling."
+      },
+      "diagram": {
+        "kind": "path",
+        "shape": "vertical",
+        "label": { "he": "כמעט ישר למעלה ולמטה", "en": "Almost straight up and down" }
+      }
+    },
+    {
+      "id": "elbows-45-60",
+      "text": {
+        "he": "בירידה המרפקים בזווית של כ־45–60 מעלות מהגוף",
+        "en": "Keep the elbows about 45–60° from your body on the way down"
+      },
+      "detail": {
+        "he": "בירידה המרפקים נשארים קרובים לגוף, בזווית של כ־45–60 מעלות מהגו – במבט מלמעלה צורת חץ ולא האות T. בדקליין המרפקים מגיעים בתחתית בערך לגובה הספסל, וזה עומק טבעי ונוח לכתף. מרפקים שנפתחים לצדדים מעמיסים על החלק הקדמי של הכתף ומורידים כוח. לחשוב 'מרפקים מתחת למוט': כל אמה נשארת ישר מתחת למוט לאורך כל החזרה.",
+        "en": "As the bar comes down, keep your elbows tucked at roughly 45–60° from your torso – seen from above, an arrow shape, not a T. On the decline the elbows end up about level with the bench at the bottom, which is a natural, shoulder-friendly depth. Elbows flaring out to the sides load the front of the shoulder and cost you strength. Think 'elbows under the bar': each forearm stays directly beneath the bar for the whole rep."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.55,
+        "view": "top",
+        "highlight": ["lElbow", "rElbow"],
+        "overlays": [{ "type": "angle", "joint": "lShoulder" }]
+      }
+    },
+    {
+      "id": "touch-and-drive",
+      "text": {
+        "he": "שתי שניות ירידה, נגיעה עדינה, ודחיפה חזקה עד נעילה",
+        "en": "Two seconds down, a light touch, then drive up to lockout"
+      },
+      "detail": {
+        "he": "הטווח בדקליין קצר בכ־10% מבספסל השטוח, ולכן מפתה להקפיץ את המוט מהחזה. להוריד בערך שתי שניות, לגעת לרגע קצר ואז לדחוף חזק. העצירה מבטלת את ההקפצה, שומרת על המתח בחזה התחתון ומגינה על עצם החזה והצלעות. לדחוף עד שהמרפקים ישרים והמוט מאוזן מעל הכתפיים, כשהאגן והשכמות נשארים על הספסל.",
+        "en": "The decline's range is about 10% shorter than the flat bench's, which makes it tempting to bounce the bar off your chest. Lower for about two seconds, touch for a split second, then press hard. The pause removes the bounce, keeps tension on the lower chest and protects the breastbone and ribs. Press until your elbows are straight and the bar is balanced over your shoulders, with your hips and shoulder blades staying on the bench."
+      },
+      "diagram": {
+        "kind": "tempo",
+        "phases": [
+          { "label": { "he": "ירידה", "en": "Lower" }, "sec": 2 },
+          { "label": { "he": "נגיעה", "en": "Touch" }, "sec": 0.5 },
+          { "label": { "he": "דחיפה", "en": "Press" }, "sec": 1 },
+          { "label": { "he": "נעילה ונשימה", "en": "Lockout, breathe" }, "sec": 0.5 }
+        ]
+      }
+    },
+    {
+      "id": "rack-then-sit-up",
+      "text": {
+        "he": "קודם להחזיר את המוט למתלים בידיים ישרות, ורק אז לקום לאט",
+        "en": "Rack the bar with straight arms first, then sit up slowly"
+      },
+      "detail": {
+        "he": "אחרי החזרה האחרונה לנעול מרפקים ולהעביר את המוט אחורה עד שהוא פוגש את עמודי הכלוב, ורק אז להוריד אותו אל המתלים – לא מנסים להחזיר אותו בידיים כפופות. רק אחרי זה לעזוב את המוט ולקום, ולאט: אחרי סט עם ראש נמוך מהאגן, קימה מהירה עלולה לגרום לסחרחורת לכמה שניות. להוריד את הרגליים לצד, לשבת נשימה אחת, ורק אז לעמוד. הטעות הנפוצה: לקפוץ לישיבה ברגע שהמוט נוגע במתלים.",
+        "en": "After the last rep, lock your elbows and move the bar back until it meets the rack's uprights, and only then lower it onto the J-hooks – never try to rack it with bent arms. Only after that let go and sit up, and do it slowly: after a set with your head below your hips, getting up fast can make you dizzy for a few seconds. Swing your legs to the side, sit for a breath, and only then stand. The usual mistake is jumping up the moment the bar touches the hooks."
+      }
+    }
+  ],
+  "setupCard": {
+    "stance": {
+      "he": "כפות רגליים נטועות רחב על הרצפה משני צדי ערימת הפלטות (או נעולות מתחת לגלילים), ברכיים כפופות בכ־80–90 מעלות.",
+      "en": "Feet planted wide on the floor on either side of the plate stack (or hooked under the rollers), knees bent about 80–90°."
+    },
+    "position": {
+      "he": "הראש בקצה הנמוך בתוך הכלוב, האגן בקצה הגבוה, העיניים בדיוק מתחת למוט שעל המתלים.",
+      "en": "Head at the low end inside the rack, hips on the high end, eyes directly under the racked bar."
+    },
+    "machine": [
+      {
+        "label": { "he": "זווית שיפוע", "en": "Decline angle" },
+        "value": { "he": "כ־15 מעלות (טווח סביר 10–20), ראש נמוך מהאגן", "en": "≈15° (10–20° is fine), head lower than hips" }
+      },
+      {
+        "label": { "he": "הגבהה מתחת לקצה הרגליים", "en": "Rise under the foot end" },
+        "value": {
+          "he": "כ־31 ס״מ בספסל באורך 120 ס״מ – לבדוק עם אפליקציית מד־זווית; ערימה שטוחה ובמרכז",
+          "en": "≈31 cm on a 120 cm bench – check with a phone inclinometer; stack flat and centred"
+        }
+      },
+      {
+        "label": { "he": "מתלים למוט", "en": "J-hooks" },
+        "value": { "he": "נמוך מספיק כדי להוריד את המוט בידיים כמעט ישרות", "en": "Low enough to unrack with almost straight arms" }
+      },
+      {
+        "label": { "he": "מוטות בטיחות", "en": "Safety arms" },
+        "value": { "he": "2–3 ס״מ מתחת לנקודה שבה המוט נוגע בחזה", "en": "2–3 cm below the bar's touch point on your chest" }
+      }
+    ]
+  },
+  "sources": [
+    "https://exrx.net/WeightExercises/PectoralSternal/BBDeclineBenchPress",
+    "https://doi.org/10.1080/17461391.2015.1022605",
+    "https://doi.org/10.3390/ijerph17197339",
+    "https://doi.org/10.1515/hukin-2017-0047",
+    "https://www.strongerbyscience.com/how-to-bench/"
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "id": "overhead-cable-triceps-extension",
+  "cues": [
+    {
+      "id": "pulley-few-holes-below-top",
+      "text": {
+        "he": "לכוון את הפולי כמה חורים מתחת לגובה העליון – בערך בגובה קודקוד הראש",
+        "en": "Set the pulley a few holes below the top – about the top of your head"
+      },
+      "detail": {
+        "he": "אותו מגדל כמו בפושדאון, אבל להוריד את הפולי כמה חורים, לבערך גובה קודקוד הראש בעמידה זקופה, ולחבר חבל. אחרי שמתכופפים לתנוחה, הכבל עובר ממש מעל הראש ונמשך לאחור בקו האמות, כך שהוא מתנגד ליישור המרפקים בלי להתחכך בראש או בצוואר. פולי גבוה בהרבה מושך את המרפקים למעלה ולאחור; פולי נמוך בהרבה מכריח להתכופף מאוד, והכבל לוחץ על הצוואר. כשמוצאים את החור הנכון, לשמור את המספר באפליקציה.",
+        "en": "Use the same tower as the pushdown, but lower the pulley a few holes, to about the top of your head when you stand tall, and attach a rope. Once you lean forward into position, the cable runs just over your head and back along the line of your forearms, so it resists your elbows straightening without rubbing your head or neck. A much higher pulley drags your elbows up and back; a much lower one forces you to bend far over and presses the cable into your neck. When you find the hole that feels right, save its number in the app."
+      },
+      "diagram": { "kind": "pulley", "height": "above-head", "towers": 1 }
+    },
+    {
+      "id": "back-to-tower-step-out",
+      "text": {
+        "he": "גב למגדל, החבל מעל הראש, צעד ארוך קדימה",
+        "en": "Back to the tower, rope over your head, one long step out"
+      },
+      "detail": {
+        "he": "לאחוז בחבל בשתי הידיים, אגודלים למעלה, להסתובב עם הגב למגדל ולהעביר את החבל מעל הראש כך שהידיים מאחוריו. לצעוד צעד ארוך קדימה, מספיק רחוק כדי שהמשקל יישאר מורם מהערימה גם במתיחה הכי עמוקה. בדיקה: לתת לידיים לרדת עד הסוף מאחורי הראש פעם אחת – אם המשקולות נוחתות על הערימה, להתרחק עוד קצת. חשוב להיכנס לתנוחה בזהירות, כי סיבוב של הגוף עם משקל כשהידיים מעל הראש זו דרך קלה לפגוע בכתף.",
+        "en": "Take the rope in both hands, thumbs up, turn your back to the tower and bring the rope over your head so your hands are behind it. Take one long step away, far enough that the weight stays lifted off the stack even at your deepest stretch. Self-check: let your hands sink fully behind your head once – if the plates touch down, step a little further out. Get into position carefully, because twisting under load with your arms overhead is an easy way to hurt a shoulder."
+      }
+    },
+    {
+      "id": "stagger-and-lean",
+      "text": {
+        "he": "עמידת צעד, גו מוטה קדימה בכ־30 מעלות, בטן נעולה וצלעות למטה",
+        "en": "Staggered stance, lean forward about 30°, abs braced and ribs down"
+      },
+      "detail": {
+        "he": "להציב רגל אחת כ־60–70 ס״מ לפני השנייה, ברך קדמית כפופה מעט ועקב אחורי שיכול להתרומם, ולהטות את הגו קדימה בכ־30 מעלות עם גב ישר ונעול. עמידת הצעד נותנת בסיס יציב, כי הכבל מושך את הגוף לאחור כל הזמן. לנעול את הבטן ולשמור על הצלעות למטה: אם הגב התחתון מתקמר והצלעות נפתחות, העומס עובר לעמוד השדרה והזרועות זזות מהמקום. בדיקה: הגו לא זז בכלל בין המתיחה ליישור.",
+        "en": "Put one foot about 60–70 cm in front of the other, front knee slightly bent and rear heel free to lift, and lean your torso forward about 30° with a straight, braced back. The staggered stance gives you a stable base, because the cable is constantly pulling you backward. Brace your abs and keep your ribs pulled down: if your lower back arches and the ribs flare, the stress moves to your spine and your arms drift out of position. Self-check: your torso doesn't move at all between the stretch and the lockout."
+      },
+      "diagram": {
+        "kind": "angle",
+        "from": 30,
+        "to": 30,
+        "subject": "torso",
+        "label": { "he": "הטיה של כ־30° קדימה", "en": "≈30° forward lean" }
+      }
+    },
+    {
+      "id": "arms-by-ears",
+      "text": {
+        "he": "זרועות ליד האוזניים, מרפקים מצביעים קדימה, ברוחב הכתפיים",
+        "en": "Upper arms beside your ears, elbows pointing forward, shoulder-width apart"
+      },
+      "detail": {
+        "he": "להרים את הזרועות עד שהן ליד האוזניים, ולכוון את המרפקים קדימה, בערך ברוחב הכתפיים – לא פתוחים לצדדים. כשהזרוע מעל הראש, הראש הארוך של היד האחורית (החלק שחוצה גם את הכתף) נמצא במתיחה, וזו הסיבה העיקרית שהתרגיל הזה מגדיל את היד האחורית כל כך טוב. מרפקים פתוחים מקצרים את המתיחה ומעבירים עומס למפרקי המרפק והכתף. לחשוב על המרפקים כאילו הם בתוך צינור דמיוני מול הפנים.",
+        "en": "Raise your upper arms until they're next to your ears and point your elbows forward, about shoulder-width apart – not flared out to the sides. With the arm overhead, the long head of the triceps (the part that also crosses the shoulder) is stretched, which is the main reason this exercise grows the triceps so well. Flared elbows shorten that stretch and shift stress onto the elbow and shoulder joints. Think of keeping your elbows inside an imaginary tube in front of your face."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.31,
+        "view": "front",
+        "highlight": ["lElbow", "rElbow", "lShoulder", "rShoulder"]
+      }
+    },
+    {
+      "id": "deep-stretch-pause",
+      "text": {
+        "he": "לתת לידיים לרדת מאחורי הראש למתיחה עמוקה, ולעצור לרגע",
+        "en": "Let your hands sink behind your head into a deep stretch, then pause"
+      },
+      "detail": {
+        "he": "לכופף את המרפקים עד שהידיים מאחורי הראש, בערך בגובה בסיס הגולגולת, ומרגישים מתיחה חזקה לאורך גב הזרוע. לעצור שם לרגע ולא להקפיץ: הקפצה משתמשת בקפיץ של הגיד במקום בשריר ומטלטלת את המרפק. במחקר של Maeo ועמיתיו (2023), אימון במצב הזה, מעל הראש ובמתיחה, הגדיל את היד האחורית בערך פי 1.4 לעומת אותו תרגיל כשהזרועות לצד הגוף. לרדת רק עד כמה שהמרפקים והכתפיים מרשים – מתיחה עמוקה מרגישה חזקה, אבל אף פעם לא דוקרת.",
+        "en": "Bend your elbows until your hands are behind your head, roughly at the base of the skull, and you feel a strong stretch along the back of the upper arm. Pause there for a moment instead of bouncing out of it: a bounce uses the tendon's spring instead of the muscle and jerks the elbow. In Maeo and colleagues' 2023 study, training in this overhead, stretched position grew the triceps about 1.4× more than the same exercise done with the arms at the sides. Go only as deep as your elbows and shoulders allow – a deep stretch should feel intense, but never sharp."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.95,
+        "view": "side",
+        "highlight": ["lElbow", "triceps"],
+        "overlays": [{ "type": "angle", "joint": "lElbow" }]
+      }
+    },
+    {
+      "id": "upper-arms-still",
+      "text": {
+        "he": "הזרועות לא זזות – רק האמות נעות",
+        "en": "Keep the upper arms still – only the forearms travel"
+      },
+      "detail": {
+        "he": "המרפקים הם הציר: הם נשארים באותו מקום ליד הראש, והידיים נעות בקשת קדימה ולמעלה סביבם. אם הזרועות יורדות בזמן הדחיפה, התנועה הופכת לפולאובר והגב הרחב משתלט. הסיבה הרגילה היא משקל כבד מדי. בדיקה: המרפקים מצביעים לאותה נקודה על הקיר שמלפנים לאורך כל הסט.",
+        "en": "Your elbows are the hinge: they stay in the same place beside your head while your hands travel forward and up in an arc around them. If the upper arms swing down as you push, the movement turns into a pullover and the lats take over. The usual cause is a weight that's too heavy. Self-check: your elbows keep pointing at the same spot on the wall in front for the whole set."
+      }
+    },
+    {
+      "id": "extend-and-squeeze",
+      "text": {
+        "he": "ליישר קדימה ולמעלה עד שהידיים ישרות, ואז לכווץ",
+        "en": "Extend forward and up until your arms are straight, then squeeze"
+      },
+      "detail": {
+        "he": "ליישר את המרפקים עד הסוף, כך שהידיים מצביעות קדימה ולמעלה בהמשך הזרועות, ולפתוח מעט את קצוות החבל בסוף התנועה. להחזיק כיווץ קצר ולהדק את גב הזרועות. לנשוף בזמן היישור. לא 'לזרוק' את הידיים קדימה: דחיפה חלקה ויציבה משאירה את המתח ביד האחורית ולא בכתפיים.",
+        "en": "Straighten your elbows fully so your arms point forward and up, in line with your upper arms, and spread the rope ends slightly apart at the finish. Hold a short squeeze, tightening the backs of your arms. Breathe out as you extend. Don't 'throw' your hands forward: a smooth, firm push keeps the tension on the triceps rather than the shoulders."
+      }
+    },
+    {
+      "id": "slow-return-to-stretch",
+      "text": {
+        "he": "לחזור לאט (2–3 שניות) אל המתיחה – שם נמצאת הצמיחה",
+        "en": "Return slowly (2–3 s) into the stretch – that's where the growth is"
+      },
+      "detail": {
+        "he": "לתת לידיים לחזור אל מאחורי הראש לאט, תוך התנגדות לכבל לאורך כל הדרך, ולשאוף בזמן החזרה. החצי הזה, ירידה אל תוך מתיחה ארוכה, הוא מה שהופך את התרגיל ליעיל כל כך, אז לא ממהרים. חזרה איטית גם מונעת מהכבל למשוך את המרפקים מהמקום. אם אי אפשר לשלוט בדרך חזרה, להוריד משקל.",
+        "en": "Let your hands travel back behind your head slowly, resisting the cable all the way, and breathe in as you go. This half of the rep, lowering into a long stretch, is what makes the exercise so effective, so don't rush it. A slow return also keeps the cable from pulling your elbows out of position. If you can't control the way back, lighten the weight."
+      },
+      "diagram": {
+        "kind": "tempo",
+        "phases": [
+          { "label": { "he": "יישור", "en": "Extend" }, "sec": 1 },
+          { "label": { "he": "כיווץ", "en": "Squeeze" }, "sec": 0.5 },
+          { "label": { "he": "חזרה", "en": "Return" }, "sec": 2.5 },
+          { "label": { "he": "מתיחה", "en": "Stretch" }, "sec": 0.5 }
+        ]
+      }
+    }
+  ],
+  "setupCard": {
+    "pulley": {
+      "height": "above-head",
+      "towers": 1,
+      "attachment": { "he": "חבל", "en": "Rope" },
+      "note": {
+        "he": "כמה חורים מתחת לגובה העליון (נמוך יותר מאשר בפושדאון) – בערך בגובה קודקוד הראש בעמידה זקופה.",
+        "en": "A few holes below the very top (lower than for the pushdown) – about the top of your head when standing tall."
+      }
+    },
+    "stance": {
+      "he": "עמידת צעד: רגל אחת כ־60–70 ס״מ קדימה, ברך קדמית כפופה מעט, העקב האחורי יכול להתרומם; גו מוטה כ־30 מעלות קדימה, בטן נעולה.",
+      "en": "Staggered: one foot about 60–70 cm ahead, front knee slightly bent, rear heel may lift; torso leaning about 30° forward, abs braced."
+    },
+    "position": {
+      "he": "גב למגדל, צעד ארוך קדימה (הרגל האחורית כ־60 ס״מ לפניו), כך שהמשקל נשאר מורם גם במתיחה הכי עמוקה.",
+      "en": "Back to the tower, one long step out (rear foot about 60 cm in front of it), so the weight stays lifted even at the deepest stretch."
+    }
+  },
+  "sources": [
+    "https://exrx.net/Lists/ExList/ArmWt",
+    "https://doi.org/10.1080/17461391.2022.2100279",
+    "https://doi.org/10.1080/17461391.2021.1927199"
+  ]
+}

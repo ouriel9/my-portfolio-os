@@ -205,18 +205,22 @@
     },
     {
       "id": "seated-dumbbell-curl",
-      "name_en": "Seated Dumbbell Curl",
-      "name_he": "כפיפת מרפקים בישיבה עם משקולות יד",
+      "name_en": "Seated Incline Dumbbell Curl (65°)",
+      "name_he": "כפיפת מרפקים בישיבה בשיפוע קל",
       "aliases_en": [
+        "Seated Dumbbell Curl",
         "Seated biceps curl",
         "Seated DB curl",
         "Seated supinated curl",
-        "Seated dumbbell biceps curl"
+        "Seated dumbbell biceps curl",
+        "Slight-incline dumbbell curl"
       ],
       "aliases_he": [
+        "כפיפת מרפקים בישיבה עם משקולות יד",
         "כפיפת מרפקים בישיבה",
         "בייספס בישיבה",
-        "כפיפות משקולות יד בישיבה"
+        "כפיפות משקולות יד בישיבה",
+        "בייספס בשיפוע קל"
       ],
       "equipment": "dumbbell",
       "category": "isolation",
@@ -228,84 +232,94 @@
         "forearms"
       ],
       "setup_en": [
-        "Sit at the end of a flat bench, or on an upright bench with your back supported; feet flat, about hip-width.",
-        "Hold a dumbbell in each hand, arms hanging straight at your sides, palms facing forward.",
-        "Sit tall: chest up, shoulders back and down, upper arms vertical and close to your sides."
+        "Set an adjustable bench's backrest to about 65° from the floor (about 25° back from upright) – on most benches one or two holes below fully upright.",
+        "Put the seat on its lowest setting, sit all the way back and plant your feet flat on the floor, hip-width or a little wider, knees about 90°.",
+        "Rest your back, shoulders and the back of your head on the pad, and keep them there for the whole set.",
+        "Hold a dumbbell in each hand with your arms hanging straight down beside the bench, palms facing forward. Your upper arms point at the floor, slightly behind your torso."
       ],
       "setup_he": [
-        "לשבת בקצה ספסל שטוח, או על ספסל עם משענת זקופה; כפות רגליים על הרצפה ברוחב האגן.",
-        "להחזיק משקולת יד בכל יד, ידיים ישרות לצד הגוף, כפות הידיים פונות קדימה.",
-        "לשבת זקוף: חזה למעלה, כתפיים לאחור ולמטה, הזרועות אנכיות וצמודות לגוף."
+        "לכוון את המשענת של ספסל מתכוונן לכ־65 מעלות מהרצפה (כ־25 מעלות אחורה מהאנך) – ברוב הספסלים חור אחד או שניים מתחת למצב זקוף לגמרי.",
+        "להוריד את המושב לדרגה הנמוכה ביותר, לשבת עמוק לאחור ולהניח את כפות הרגליים על הרצפה, ברוחב האגן או מעט יותר, ברכיים בכ־90 מעלות.",
+        "להצמיד גב, כתפיים ואת אחורי הראש למשענת, ולהשאיר אותם שם לאורך כל הסט.",
+        "להחזיק משקולת יד בכל יד, ידיים תלויות ישר למטה לצד הספסל, כפות הידיים פונות קדימה. הזרועות מצביעות לרצפה, מעט מאחורי הגו."
       ],
       "execution_en": [
-        "Curl both dumbbells up by bending only at the elbows, palms turned up (little finger slightly higher than the thumb at the top).",
-        "Stop when the forearms are about vertical and the biceps is fully shortened – the elbows may drift forward a few cm, no more.",
-        "Squeeze for a moment at the top.",
-        "Lower slowly to a full elbow extension without letting the shoulders roll forward."
+        "Curl both dumbbells up by bending only at the elbows, turning the little finger slightly up as you rise.",
+        "Keep the elbows pointing at the floor and curl as high as you can without moving them – the forearms stop a little short of vertical, which is normal.",
+        "Squeeze the biceps for a second at the top.",
+        "Lower slowly (2–3 s) all the way to straight elbows, letting the arms hang long for the stretch, without lifting your back or head off the pad."
       ],
       "execution_he": [
-        "לכופף את שתי המשקולות רק ממפרק המרפק, כפות הידיים פונות למעלה (הזרת מעט גבוהה מהאגודל בנקודה העליונה).",
-        "לעצור כשהאמות בערך אנכיות והבייספס מכווץ עד הסוף – המרפקים יכולים לזוז קדימה כמה ס״מ, לא יותר.",
-        "לכווץ רגע למעלה.",
-        "להוריד לאט עד יישור מלא של המרפק, בלי לגלגל את הכתפיים קדימה."
+        "לכופף את שתי המשקולות רק ממפרק המרפק, ולסובב את הזרת מעט למעלה בזמן העלייה.",
+        "המרפקים ממשיכים להצביע לרצפה; לכופף כמה שאפשר בלי להזיז אותם – האמות עוצרות מעט לפני אנכי, וזה תקין.",
+        "לכווץ את הבייספס לשנייה למעלה.",
+        "להוריד לאט (2–3 שניות) עד מרפקים ישרים לגמרי ולתת לידיים להימתח למטה, בלי להרים את הגב או הראש מהמשענת."
       ],
       "cues_en": [
-        "Elbows pinned",
+        "Backrest ≈65°, seat all the way down",
+        "Head and back on the pad",
+        "Elbows point at the floor",
         "Pinky up, palms to the ceiling",
         "Squeeze at the top",
-        "Slow to full extension",
-        "Torso stays still"
+        "Slow to straight arms"
       ],
       "cues_he": [
-        "מרפקים נעולים במקום",
+        "משענת כ־65°, מושב הכי נמוך",
+        "ראש וגב על המשענת",
+        "מרפקים מצביעים לרצפה",
         "זרת למעלה, כף יד לתקרה",
         "סחיטה למעלה",
-        "לאט עד יישור מלא",
-        "הגו לא זז"
+        "לאט עד ידיים ישרות"
       ],
       "mistakes_en": [
-        "Swinging the torso or bouncing off the bench to start the weight.",
-        "Stopping the descent halfway – the elbows never fully straighten.",
-        "Elbows drifting far forward so the front delts lift the weight.",
-        "Wrists curling back or palms rotating inward during the lift."
+        "Reclining the backrest too far (45° or lower). That is a deep incline curl – a different, harder exercise – and it strains the front of the shoulder.",
+        "Lifting the head and shoulders off the pad to swing the weight up.",
+        "Elbows drifting forward at the top, so the front delts help and the biceps gets a rest.",
+        "Stopping the descent halfway – the stretch at the bottom is the main reason for the recline.",
+        "Wrists curling back or palms turning inward during the lift."
       ],
       "mistakes_he": [
-        "תנופה עם הגו או קפיצה מהספסל כדי להתחיל את התנועה.",
-        "עצירת הירידה באמצע – המרפקים לא מתיישרים עד הסוף.",
-        "מרפקים שנודדים רחוק קדימה – הכתף הקדמית מרימה את המשקל.",
-        "שורש כף היד מתכופף לאחור או שכפות הידיים מסתובבות פנימה במהלך ההרמה."
+        "משענת מוטה יותר מדי לאחור (45 מעלות ומטה): זו כפיפה בשיפוע עמוק – תרגיל אחר וקשה יותר – והיא מעמיסה על קדמת הכתף.",
+        "הרמת הראש והכתפיים מהמשענת כדי להניף את המשקל.",
+        "מרפקים שנודדים קדימה למעלה: הכתף הקדמית עוזרת והבייספס נח.",
+        "עצירת הירידה באמצע: המתיחה בתחתית היא הסיבה העיקרית לשיפוע.",
+        "שורש כף יד שמתכופף לאחור או כפות ידיים שמסתובבות פנימה בזמן ההרמה."
       ],
       "breathing_en": "Exhale as you curl up, inhale as you lower.",
       "breathing_he": "לנשוף בהרמה, לשאוף בהורדה.",
-      "tempo": "3-0-1-1 – slow 3 s lowering keeps tension through the stretched range, 1 s squeeze at peak contraction; no rest at the bottom so the biceps stays loaded.",
-      "tempo_he": "3-0-1-1 – הורדה איטית של 3 שניות שומרת על מתח בטווח המתוח, וכיווץ של שנייה בשיא; בלי מנוחה בתחתית, כדי שהבייספס יישאר בעומס.",
+      "tempo": "3-0-1-1 – slow 3 s lowering into the stretch at the bottom, no rest there so the biceps stays loaded, 1 s up and a 1 s squeeze at the top.",
+      "tempo_he": "3-0-1-1 – הורדה איטית של 3 שניות עד המתיחה בתחתית, בלי מנוחה שם כדי שהבייספס יישאר בעומס, שנייה של עלייה ושנייה של כיווץ למעלה.",
       "rep_range": "8-12",
       "rest_seconds": 90,
       "weight_increment_kg": 2,
-      "motion_description": "Equipment: flat bench (seat ~45 cm high) or an adjustable bench with the backrest upright at 90°; one dumbbell per hand, handle horizontal and oriented left-right. Orientation: athlete sits upright facing forward; thighs horizontal (hip flexion ~90°), knees ~90°, feet flat on the floor hip-width apart, ankles ~90°; trunk vertical, head neutral. With a backrest, the back of the head, shoulders and pelvis touch the pad. START: upper arms vertical at the sides of the torso (shoulder flexion 0°, abduction ~5-10° so the dumbbells clear the thighs and seat edge); elbows fully extended (~175-180°); forearms fully supinated (palms facing forward); dumbbells hanging beside the hips just outside the seat edge. CURL (~1 s): only the elbows flex. The forearms rotate as rigid levers around the elbow joint in the sagittal plane; each dumbbell traces a forward-and-up arc of radius ~30-35 cm (forearm length). END: elbows flexed to ~40-50° included angle, forearms just past vertical, dumbbells ~10-15 cm in front of the shoulders, palms facing up/back toward the shoulders with the little-finger side slightly higher than the thumb side; the upper arms may drift forward by at most ~10-15° of shoulder flexion. Hold 1 s. Wrists stay neutral (straight) throughout. Fixed: trunk, hips, legs, scapulae (shoulders down and back). Both arms move simultaneously (an alternating-arm variant also exists). LOWERING: reverse arc over ~3 s back to full elbow extension.",
-      "notes_en": "Sitting removes leg drive and limits torso swing, so this is a stricter curl than the standing version. The fully supinated (palms-up) grip maximises biceps involvement because the biceps both flexes the elbow and supinates the forearm – a 2023 EMG study in bodybuilders found roughly 12-19% higher biceps activity with a supinated grip than with neutral or pronated grips. The weight increment is per dumbbell; if the jump to the next pair is too big, add reps first (double progression) before moving up.",
-      "notes_he": "הישיבה מבטלת עזרה מהרגליים ומגבילה תנופה של הגו, ולכן זו כפיפה נקייה יותר מהגרסה בעמידה. אחיזה עם כפות ידיים כלפי מעלה ממקסמת את עבודת הבייספס, כי הבייספס גם מכופף את המרפק וגם מסובב את האמה – מחקר EMG משנת 2023 על מפתחי גוף מצא פעילות בייספס גבוהה בכ־12-19% באחיזה כזו לעומת אחיזה ניטרלית או עליונה. תוספת המשקל היא לכל משקולת; אם הקפיצה לזוג הבא גדולה מדי, להוסיף קודם חזרות (התקדמות כפולה) ורק אז לעלות במשקל.",
+      "motion_description": "EQUIPMENT: adjustable bench with the SEAT at its LOWEST setting and the BACKREST reclined to ~65° from horizontal (~25° back from vertical; usually 1–2 holes below upright); one dumbbell per hand, handle horizontal and oriented left-right. BODY: seated with the hips all the way back; trunk reclined ~25° from vertical with the upper back, shoulders and back of the head resting on the pad for the whole set; knees ~90°, feet flat on the floor hip-width or slightly wider. START/STRETCH POSE: upper arms hanging VERTICALLY (pointing straight at the floor), which places them ~25° behind the reclined trunk (shoulder extension ~25° relative to the torso); slight abduction ~5–10° so the dumbbells clear the seat; elbows fully extended (~175–180°); forearms fully supinated (palms facing forward); dumbbells hanging beside the seat, level with or slightly behind the hips. CURL (~1 s): only the elbows flex. The forearms rotate as rigid levers around the elbow in the sagittal plane; each dumbbell traces a forward-and-up arc of radius ~30–35 cm (forearm length). END: elbow flexion ~135–145° (included angle ~35–45°), so with vertical upper arms the forearms point up and forward, ~35–45° short of vertical; dumbbells in front of the shoulders; little-finger side slightly higher than the thumb side. The upper arms stay vertical (forward drift ≤5–10°). Hold 1 s. Wrists neutral (straight) throughout. FIXED: trunk and head on the pad, hips, legs, scapulae. Both arms move together. LOWERING: reverse arc over ~2–3 s back to full elbow extension.",
+      "notes_en": "Bench angle (owner's setup): seat all the way down and the backrest only slightly reclined, about 65° from the floor. The slight recline lets the upper arms hang a little behind the torso, so the biceps – which also crosses the shoulder – starts every rep from a gentle stretch, while the pad blocks any torso swing. It is easier on the front of the shoulder than a deep 45° incline curl. A 2023 arm-curl study on the preacher bench found more growth from training the stretched part of the range than the shortened part (Pedrosa 2023). The fully supinated grip maximises biceps involvement because the biceps both flexes the elbow and supinates the forearm – a 2023 EMG study in bodybuilders found roughly 12–19% higher biceps activity with a supinated grip than with neutral or pronated grips. The weight increment is per dumbbell; if the jump to the next pair is too big, add reps first (double progression) before moving up.",
+      "notes_he": "זווית הספסל (ההגדרה של המתאמן): מושב בדרגה הנמוכה ביותר ומשענת מוטה רק מעט לאחור, כ־65 מעלות מהרצפה. השיפוע הקל מאפשר לזרועות להיתלות מעט מאחורי הגו, כך שהבייספס – שחוצה גם את מפרק הכתף – מתחיל כל חזרה ממתיחה עדינה, והמשענת חוסמת תנופה של הגו. זה עדין יותר לקדמת הכתף מכפיפה בשיפוע עמוק של 45 מעלות. מחקר משנת 2023 על כפיפת מרפקים בספסל כומר מצא צמיחה גדולה יותר מאימון בחלק המתוח של הטווח מאשר בחלק המקוצר (Pedrosa 2023). אחיזה עם כפות ידיים כלפי מעלה ממקסמת את עבודת הבייספס, כי הבייספס גם מכופף את המרפק וגם מסובב את האמה – מחקר EMG משנת 2023 על מפתחי גוף מצא פעילות בייספס גבוהה בכ־12–19% באחיזה כזו לעומת אחיזה ניטרלית או עליונה. תוספת המשקל היא לכל משקולת; אם הקפיצה לזוג הבא גדולה מדי, להוסיף קודם חזרות (התקדמות כפולה) ורק אז לעלות במשקל.",
       "sources": [
-        "https://www.acefitness.org/exerciselibrary/44/seated-dumbbell-bicep-curl",
-        "https://www.acefitness.org/resources/everyone/exercise-library/184/seated-biceps-curl/",
+        "https://www.jssm.org/jssm-08-24.xml-Fulltext",
+        "https://doi.org/10.3390/sports11020039",
         "https://pubmed.ncbi.nlm.nih.gov/36976950/",
-        "https://pmc.ncbi.nlm.nih.gov/articles/PMC6047503"
+        "https://www.acefitness.org/resources/everyone/exercise-library/184/seated-biceps-curl/"
       ]
     },
     {
       "id": "seated-hammer-curl",
-      "name_en": "Seated Hammer Curl",
-      "name_he": "פטישים בישיבה",
+      "name_en": "Seated Incline Hammer Curl (65°)",
+      "name_he": "כפיפת פטישים בישיבה בשיפוע קל",
       "aliases_en": [
+        "Seated Hammer Curl",
         "Seated neutral-grip curl",
         "Seated dumbbell hammer curl",
-        "Hammer curl"
+        "Hammer curl",
+        "Slight-incline hammer curl"
       ],
       "aliases_he": [
+        "פטישים בישיבה",
         "פטישים",
         "כפיפת מרפקים באחיזת פטיש",
         "האמר בישיבה",
-        "כפיפת מרפקים ניטרלית"
+        "כפיפת מרפקים ניטרלית",
+        "פטישים בשיפוע קל"
       ],
       "equipment": "dumbbell",
       "category": "isolation",
@@ -317,51 +331,57 @@
         "biceps"
       ],
       "setup_en": [
-        "Sit at the end of a flat bench or on an upright bench, feet flat about hip-width.",
-        "Hold the dumbbells at your sides with palms facing your thighs (thumbs pointing forward).",
-        "Sit tall, shoulders down and back, upper arms close to the torso."
+        "Use the same bench setting as the palms-up curl: backrest about 65° from the floor (about 25° back from upright), usually one or two holes below fully upright.",
+        "Put the seat on its lowest setting, sit all the way back and plant your feet flat on the floor, hip-width or a little wider, knees about 90°.",
+        "Rest your back, shoulders and the back of your head on the pad, and keep them there for the whole set.",
+        "Hold the dumbbells with your arms hanging straight down beside the bench, palms facing your body and thumbs pointing forward. Your upper arms point at the floor, slightly behind your torso."
       ],
       "setup_he": [
-        "לשבת בקצה ספסל שטוח או על ספסל עם משענת זקופה, כפות רגליים על הרצפה ברוחב האגן.",
-        "להחזיק את המשקולות לצד הגוף, כפות הידיים פונות לירכיים (אגודלים קדימה).",
-        "לשבת זקוף, כתפיים למטה ולאחור, זרועות צמודות לגוף."
+        "אותה הגדרת ספסל כמו בכפיפה עם כפות ידיים למעלה: משענת בכ־65 מעלות מהרצפה (כ־25 מעלות אחורה מהאנך), בדרך כלל חור אחד או שניים מתחת למצב זקוף לגמרי.",
+        "להוריד את המושב לדרגה הנמוכה ביותר, לשבת עמוק לאחור ולהניח את כפות הרגליים על הרצפה, ברוחב האגן או מעט יותר, ברכיים בכ־90 מעלות.",
+        "להצמיד גב, כתפיים ואת אחורי הראש למשענת, ולהשאיר אותם שם לאורך כל הסט.",
+        "להחזיק את המשקולות כשהידיים תלויות ישר למטה לצד הספסל, כפות הידיים פונות לגוף והאגודלים קדימה. הזרועות מצביעות לרצפה, מעט מאחורי הגו."
       ],
       "execution_en": [
         "Curl the dumbbells up with the thumbs leading – the forearms never rotate.",
-        "Keep the elbows at your sides and bring the dumbbells to about shoulder height in front of the shoulders.",
-        "Squeeze briefly at the top.",
-        "Lower slowly to straight arms."
+        "Keep the elbows pointing at the floor and curl as high as you can without moving them; the dumbbells finish in front of the shoulders.",
+        "Squeeze briefly at the top, wrists straight and each dumbbell in line with the forearm.",
+        "Lower slowly (2–3 s) all the way to straight elbows, without lifting your back or head off the pad."
       ],
       "execution_he": [
         "לכופף את המשקולות כשהאגודלים מובילים – האמות לא מסתובבות בכלל.",
-        "להשאיר את המרפקים צמודים לגוף ולהביא את המשקולות לגובה הכתפיים, מול הכתפיים.",
-        "לכווץ רגע למעלה.",
-        "להוריד לאט עד ידיים ישרות."
+        "המרפקים ממשיכים להצביע לרצפה; לכופף כמה שאפשר בלי להזיז אותם, והמשקולות מסיימות מול הכתפיים.",
+        "לכווץ רגע למעלה, שורש כף היד ישר והמשקולת בקו האמה.",
+        "להוריד לאט (2–3 שניות) עד מרפקים ישרים לגמרי, בלי להרים את הגב או הראש מהמשענת."
       ],
       "cues_en": [
+        "Backrest ≈65°, seat all the way down",
+        "Head and back on the pad",
         "Thumbs to the ceiling",
-        "Grip it like a hammer",
-        "Elbows glued to ribs",
-        "Control the lowering",
-        "No body English"
+        "Elbows point at the floor",
+        "Wrists straight",
+        "Control the lowering"
       ],
       "cues_he": [
+        "משענת כ־65°, מושב הכי נמוך",
+        "ראש וגב על המשענת",
         "אגודלים לתקרה",
-        "לאחוז כמו פטיש",
-        "מרפקים דבוקים לצלעות",
-        "שליטה בירידה",
-        "בלי תנופות"
+        "מרפקים מצביעים לרצפה",
+        "שורש כף יד ישר",
+        "שליטה בירידה"
       ],
       "mistakes_en": [
-        "Swinging the weights up with the hips and torso.",
-        "Letting the wrists bend or the dumbbells tilt – keep the wrist straight in line with the forearm.",
+        "Reclining the backrest too far (45° or lower) – that is a different, deep-incline exercise and it strains the front of the shoulder.",
+        "Lifting the head and shoulders off the pad to swing the weights up.",
+        "Letting the wrists bend or the dumbbells tilt – keep the wrist straight, in line with the forearm.",
         "Rotating the palms up mid-rep, which turns it into a regular curl.",
         "Short, choppy reps that never reach full elbow extension."
       ],
       "mistakes_he": [
-        "הנפת המשקולות בעזרת האגן והגו.",
-        "שורש כף יד שמתכופף או משקולת שנוטה – לשמור על שורש כף היד ישר בקו האמה.",
-        "סיבוב כפות הידיים למעלה באמצע החזרה – זה הופך את התרגיל לכפיפה רגילה.",
+        "משענת מוטה יותר מדי לאחור (45 מעלות ומטה): זה תרגיל אחר, בשיפוע עמוק, והוא מעמיס על קדמת הכתף.",
+        "הרמת הראש והכתפיים מהמשענת כדי להניף את המשקולות.",
+        "שורש כף יד שמתכופף או משקולת שנוטה: לשמור על שורש כף היד ישר, בקו האמה.",
+        "סיבוב כפות הידיים למעלה באמצע החזרה: זה הופך את התרגיל לכפיפה רגילה.",
         "חזרות קצרות וקטועות שלא מגיעות ליישור מלא של המרפק."
       ],
       "breathing_en": "Exhale as you curl up, inhale as you lower.",
@@ -371,13 +391,13 @@
       "rep_range": "8-12",
       "rest_seconds": 90,
       "weight_increment_kg": 2,
-      "motion_description": "Equipment: flat bench (seat ~45 cm high) or adjustable bench with the backrest upright at 90°; one dumbbell per hand. Orientation: athlete sits upright facing forward; hips ~90°, knees ~90°, feet flat hip-width apart; trunk vertical, head neutral. Grip: neutral – forearms in mid-position (neither supinated nor pronated); the dumbbell handles point front-to-back (sagittal), palms face the thighs, thumbs forward/up. START: upper arms vertical at the sides (shoulder flexion 0°, slight abduction ~5-10° to clear the seat), elbows fully extended (~175-180°), dumbbells hanging beside the hips just outside the seat edge. CURL (~1 s): only the elbows flex; forearms rotate around the elbow in the sagittal plane, each dumbbell traces a forward-and-up arc of radius ~30-35 cm. The forearm rotation stays fixed in neutral the entire time (thumb side stays on top). END: elbows flexed to ~45-50° included angle, forearms just past vertical, dumbbell heads ~10-15 cm in front of the shoulders, thumbs pointing up and slightly back; upper arms drift forward no more than ~10°. Hold 1 s. Wrists neutral (straight) throughout. Fixed: trunk, hips, legs, scapulae. Both arms move together (alternating-arm variant also exists). LOWERING: reverse arc over ~3 s to full elbow extension.",
-      "notes_en": "The neutral (thumbs-up) grip removes the biceps' supination role and gives the brachioradialis good leverage, so hammer curls are used to bias the brachialis and brachioradialis – more arm and forearm thickness. EMG evidence is mixed: a 2023 study in bodybuilders found biceps and brachioradialis activity both somewhat lower than with a supinated grip, so treat hammer curls as a complement to supinated curls, not a replacement. Most people can use the same or slightly heavier dumbbells than in the supinated curl. Increment is per dumbbell.",
-      "notes_he": "האחיזה הניטרלית (אגודלים למעלה) מוציאה את הבייספס מתפקיד סיבוב האמה ונותנת מנוף טוב לשריר הזרוע־אמתי (ברכיורדיאליס), ולכן פטישים משמשים להדגשת הברכיאליס והאמה – עובי של הזרוע והאמה. ממצאי ה־EMG לא חד־משמעיים: מחקר משנת 2023 על מפתחי גוף מצא פעילות נמוכה מעט יותר גם בבייספס וגם בברכיורדיאליס לעומת אחיזה עם כפות ידיים למעלה – אז פטישים הם תוספת לכפיפה הרגילה, לא תחליף. רוב המתאמנים מרימים בפטישים משקל זהה או מעט כבד יותר מאשר בכפיפה רגילה. התוספת היא לכל משקולת.",
+      "motion_description": "EQUIPMENT: adjustable bench with the SEAT at its LOWEST setting and the BACKREST reclined to ~65° from horizontal (~25° back from vertical; usually 1–2 holes below upright) – the same setting as the seated incline dumbbell curl; one dumbbell per hand. BODY: seated with the hips all the way back; trunk reclined ~25° from vertical with the upper back, shoulders and back of the head resting on the pad for the whole set; knees ~90°, feet flat hip-width or slightly wider. GRIP: neutral – forearms in mid-position (neither supinated nor pronated); the dumbbell handles point front-to-back, palms face the body, thumbs forward. START/STRETCH POSE: upper arms hanging VERTICALLY (pointing straight at the floor), ~25° behind the reclined trunk; slight abduction ~5–10° to clear the seat; elbows fully extended (~175–180°); dumbbells hanging beside the seat, level with or slightly behind the hips. CURL (~1 s): only the elbows flex; the forearms rotate around the elbow in the sagittal plane and each dumbbell traces a forward-and-up arc of radius ~30–35 cm. The forearm rotation stays fixed in neutral the entire time (thumb side on top). END: elbow flexion ~135–145°, so with vertical upper arms the forearms point up and forward, ~35–45° short of vertical; dumbbell heads in front of the shoulders, thumbs pointing up and slightly back; upper arms drift forward no more than ~5–10°. Hold 1 s. Wrists neutral (straight) throughout. FIXED: trunk and head on the pad, hips, legs, scapulae. Both arms move together. LOWERING: reverse arc over ~2–3 s to full elbow extension.",
+      "notes_en": "Bench angle (owner's setup): the same as the palms-up curl – seat all the way down, backrest about 65° from the floor. The slight recline lets the upper arms hang a little behind the torso, adding a gentle stretch at the bottom, and the pad blocks the torso swing that heavy hammer curls invite. The neutral (thumbs-up) grip removes the biceps' supination role and gives the brachioradialis good leverage, so hammer curls are used to bias the brachialis and brachioradialis – more arm and forearm thickness. EMG evidence is mixed: a 2023 study in bodybuilders found biceps and brachioradialis activity both somewhat lower than with a supinated grip, so treat hammer curls as a complement to supinated curls, not a replacement. Most people can use the same or slightly heavier dumbbells than in the supinated curl. Increment is per dumbbell.",
+      "notes_he": "זווית הספסל (ההגדרה של המתאמן): כמו בכפיפה עם כפות ידיים למעלה – מושב בדרגה הנמוכה ביותר ומשענת בכ־65 מעלות מהרצפה. השיפוע הקל מאפשר לזרועות להיתלות מעט מאחורי הגו ומוסיף מתיחה עדינה בתחתית, והמשענת חוסמת את התנופה שפטישים כבדים מזמינים. האחיזה הניטרלית (אגודלים למעלה) מוציאה את הבייספס מתפקיד סיבוב האמה ונותנת מנוף טוב לשריר הזרוע־אמתי (ברכיורדיאליס), ולכן פטישים משמשים להדגשת הברכיאליס והאמה – עובי של הזרוע והאמה. ממצאי ה־EMG לא חד־משמעיים: מחקר משנת 2023 על מפתחי גוף מצא פעילות נמוכה מעט יותר גם בבייספס וגם בברכיורדיאליס לעומת אחיזה עם כפות ידיים למעלה – אז פטישים הם תוספת לכפיפה הרגילה, לא תחליף. רוב המתאמנים מרימים בפטישים משקל זהה או מעט כבד יותר מאשר בכפיפה רגילה. התוספת היא לכל משקולת.",
       "sources": [
         "https://pubmed.ncbi.nlm.nih.gov/36976950/",
-        "https://www.muscleandstrength.com/exercises/seated-hammer-curl.html",
-        "https://fitnessvolt.com/seated-hammer-curl/"
+        "https://www.jssm.org/jssm-08-24.xml-Fulltext",
+        "https://www.muscleandstrength.com/exercises/seated-hammer-curl.html"
       ]
     },
     {

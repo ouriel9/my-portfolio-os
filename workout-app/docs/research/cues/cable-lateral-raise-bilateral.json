@@ -1,0 +1,162 @@
+{
+  "id": "cable-lateral-raise-bilateral",
+  "cues": [
+    {
+      "id": "both-pulleys-lowest",
+      "text": {
+        "he": "לכוון את שני הפולים לחור הנמוך ביותר, עם ידית ליד אחת בכל אחד",
+        "en": "Set both pulleys to the lowest hole, with a single D-handle on each"
+      },
+      "detail": {
+        "he": "להשתמש בשני המגדלים של הקרוסאובר, כששני הפולים למטה ליד הרצפה, ולחבר לכל אחד ידית ליד אחת (או רצועה לשורש כף היד). מהנקודה הנמוכה הזו הכבלים מושכים את הידיים למטה ולרוחב הגוף, כלומר בדיוק נגד הכיוון שבו הכתף האמצעית מרימה את הזרוע לצד. פולים גבוהים יותר משנים את קו המשיכה ומורידים את המתח מתחתית החזרה. שני הצדדים חייבים להיות באותו גובה בדיוק, כדי ששתי הכתפיים יקבלו עומס שווה.",
+        "en": "Use both towers of the cable crossover with the pulleys all the way down near the floor, and clip a single D-handle (or a wrist cuff) to each. From that low point the cables pull your hands down and across your body, which is exactly against the direction the side delts lift the arm out to the side. Higher pulleys change the line of pull and take tension off the bottom of the rep. Both sides must be on exactly the same setting so both shoulders get the same load."
+      },
+      "diagram": { "kind": "pulley", "height": "floor", "towers": 2 }
+    },
+    {
+      "id": "cross-the-cables",
+      "text": {
+        "he": "להצליב את הכבלים: יד ימין לוקחת את הידית השמאלית, יד שמאל את הימנית",
+        "en": "Cross the cables: right hand takes the left handle, left hand the right"
+      },
+      "detail": {
+        "he": "לאחוז בידית של המגדל השמאלי ביד ימין ובידית של המגדל הימני ביד שמאל, כך שהכבלים יוצרים X מול האגן. כשהכבלים מוצלבים, כל כבל מושך את היד חזרה לרוחב הגוף גם כשהזרוע תלויה לצד הגוף – כך הכתף האמצעית בעומס כבר מהסנטימטר הראשון, בדיוק איפה שמשקולת יד כמעט לא נותנת התנגדות. בלי הצלבה, הכבל של אותו צד דווקא עוזר להרים את היד בתחתית. בהתחלה להעביר שורש כף יד אחד לפני השני, כדי שלא יתנגשו.",
+        "en": "Take the LEFT tower's handle in your RIGHT hand and the right tower's handle in your left hand, so the cables form an X in front of your hips. Crossed, each cable pulls your hand back across your body even when the arm hangs by your side – so the side delt is loaded from the very first centimetre, exactly where a dumbbell gives almost no resistance. Without the cross, the same-side cable actually helps lift your arm at the bottom. At the start, let one wrist pass in front of the other so they don't collide."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.0,
+        "view": "front",
+        "highlight": ["lWrist", "rWrist"]
+      }
+    },
+    {
+      "id": "stand-centred",
+      "text": {
+        "he": "לעמוד באמצע בין המגדלים, בקו הפולים, ברכיים רכות",
+        "en": "Stand centred between the towers, in line with the pulleys, knees soft"
+      },
+      "detail": {
+        "he": "לעמוד באמצע, כך ששני הכבלים באותו אורך, בערך על הקו הדמיוני שבין שני הפולים, רגליים ברוחב האגן וברכיים מעט כפופות. אפשר להטות את הגו קדימה ממש מעט (עד כ־10 מעלות), לא יותר. עמידה הרבה לפני קו הפולים או מאחוריו מוסיפה משיכה לאחור או קדימה ומעבירה עבודה לכתף האחורית או הקדמית. בדיקה: בתחתית, במבט מלפנים, שני הכבלים יוצרים X סימטרי.",
+        "en": "Stand in the middle so both cables are the same length, roughly on the imaginary line between the two pulleys, feet hip-width and knees slightly bent. You can lean forward very slightly (up to about 10°), but no more. Standing well in front of or behind the pulley line adds a backward or forward pull that shifts work to the rear or front delts. Self-check: at the bottom, seen from the front, the two cables make a symmetrical X."
+      }
+    },
+    {
+      "id": "shoulders-down",
+      "text": {
+        "he": "כתפיים למטה, צוואר ארוך – בלי למשוך כתפיים לאוזניים בהרמה",
+        "en": "Shoulders down, neck long – don't shrug as you lift"
+      },
+      "detail": {
+        "he": "לפני החזרה הראשונה לתת לכתפיים לרדת, רחוק מהאוזניים, ולהשאיר אותן שם. הכתף האמצעית מרימה את הזרוע; הטרפז העליון (השריר שבין הצוואר לכתף) מרים את כל הכתף, והוא אוהב להשתלט כשהמשקל כבד. משיכת כתפיים מקלה על החזרה, אבל לוקחת את העבודה מהכתף האמצעית ועלולה לצבוט את הכתף. בדיקה: במראה, המרחק בין האוזן לכתף נשאר זהה לאורך כל החזרה.",
+        "en": "Before the first rep, let your shoulders drop away from your ears and keep them there. The side delt lifts the arm; the upper trapezius (the muscle between neck and shoulder) lifts the whole shoulder, and it loves to take over when the weight is heavy. A shrug makes the rep feel easier but robs the side delts and can pinch the shoulder. Self-check: in a mirror, the distance between your ear and your shoulder stays the same throughout the rep."
+      }
+    },
+    {
+      "id": "elbows-lead",
+      "text": {
+        "he": "המרפקים מובילים, עם כיפוף קל וקבוע (כ־15–20 מעלות)",
+        "en": "Lead with the elbows, keeping a fixed slight bend (about 15–20°)"
+      },
+      "detail": {
+        "he": "לחשוב על להרים את המרפקים ולא את הידיים: המרפקים עולים ראשונים והידיים פשוט באות אחריהם, ונשארות בערך באותו גובה איתם למעלה. כיפוף המרפקים הקטן נשאר זהה לאורך כל החזרה. כיפוף ויישור של המרפקים בזמן ההרמה הופך את התנועה למעין חתירה אנכית ונותן לשרירים אחרים לרמות. העבודה צריכה להרגיש בצד החיצוני של הכתף, לא באמות או בצוואר.",
+        "en": "Think of lifting your elbows, not your hands: the elbows rise first and the hands simply follow, finishing about level with them at the top. Keep the small bend in your elbows the same for the whole rep. Bending and straightening the elbows during the lift turns it into a kind of upright row and lets other muscles cheat the weight up. The effort should be felt on the outside of the shoulder, not in the forearms or the neck."
+      }
+    },
+    {
+      "id": "slightly-forward-plane",
+      "text": {
+        "he": "להרים את הידיים מעט לפני קו הגוף, בכ־25–30 מעלות קדימה",
+        "en": "Raise your arms slightly in front of your body, about 25–30° forward"
+      },
+      "detail": {
+        "he": "לא להרים את הידיים ישר לצדדים בקו הגוף: לכוון אותן מעט קדימה, בכ־25–30 מעלות, כך שהן נעות בקו השכמות (מה שנקרא 'מישור השכמה'). זה הכיוון הטבעי שמפרק הכתף אוהב לנוע בו, ולכן יש יותר מקום במפרק ופחות סיכון לצביטה. הכתף האמצעית עדיין עושה את העבודה. במבט מלמעלה, בנקודה העליונה הזרועות יוצרות V רחב ופתוח לפנים, ולא קו ישר.",
+        "en": "Don't lift your arms straight out to the sides in line with your body: angle them slightly forward, about 25–30°, so they travel in line with your shoulder blades (the 'scapular plane'). That's the natural direction the shoulder joint likes to move in, so there's more room in the joint and less risk of pinching. The side delts still do the work. Seen from above, at the top your arms form a wide, open V in front of you, not a straight line."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.32,
+        "view": "top",
+        "highlight": ["lElbow", "rElbow", "side-delts"],
+        "overlays": [{ "type": "angle", "joint": "lShoulder" }]
+      }
+    },
+    {
+      "id": "stop-at-shoulder-height",
+      "text": {
+        "he": "לעצור כשהזרועות מגיעות לגובה הכתפיים",
+        "en": "Stop when your upper arms reach shoulder height"
+      },
+      "detail": {
+        "he": "להרים עד שהזרועות בערך מקבילות לרצפה, המרפקים בערך בגובה הכתפיים, ולעצור לרגע. זה סוף הטווח שבו הכתף האמצעית שולטת. הרמה הרבה יותר גבוהה מכניסה בעיקר את הטרפז העליון ומצמצמת את המרווח בחלק העליון של הכתף, בלי להוסיף עבודה לכתף האמצעית. לנשוף בדרך למעלה.",
+        "en": "Lift until your upper arms are about parallel to the floor, elbows roughly level with your shoulders, and pause for a moment. That's the end of the range the side delts own. Lifting much higher mostly brings in the upper traps and narrows the space at the top of the shoulder, without adding side-delt work. Breathe out on the way up."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.32,
+        "view": "front",
+        "highlight": ["lElbow", "rElbow"],
+        "overlays": [{ "type": "level", "at": "shoulder" }]
+      }
+    },
+    {
+      "id": "slow-into-stretch",
+      "text": {
+        "he": "להוריד במשך 2–3 שניות ולתת לכבלים למשוך את הידיים אל המתיחה",
+        "en": "Lower for 2–3 seconds and let the cables draw your hands into the stretch"
+      },
+      "detail": {
+        "he": "להוריד את הידיים לאט באותו מסלול, תוך התנגדות לאורך כל הדרך, עד שהידיים שוב מוצלבות מעט מול האגן. בתחתית הכבלים המוצלבים עדיין מושכים, ולכן הכתף האמצעית עובדת גם במצב המתוח – זה היתרון הגדול של הסידור הזה, אז לא לקצר אותו. לשאוף בזמן ההורדה. לא לתת לערימת המשקולות לנחות בין חזרות.",
+        "en": "Lower your arms slowly along the same path, resisting all the way, until your hands cross slightly in front of your hips again. At the bottom the crossed cables are still pulling, so the side delts work in their stretched position too – that's the big advantage of this setup, so don't cut it short. Breathe in as you lower. Don't let the weight stack touch down between reps."
+      },
+      "diagram": {
+        "kind": "tempo",
+        "phases": [
+          { "label": { "he": "הרמה", "en": "Raise" }, "sec": 1 },
+          { "label": { "he": "עצירה", "en": "Hold" }, "sec": 0.5 },
+          { "label": { "he": "הורדה", "en": "Lower" }, "sec": 2.5 },
+          { "label": { "he": "מתיחה", "en": "Stretch" }, "sec": 0.5 }
+        ]
+      }
+    },
+    {
+      "id": "no-swinging",
+      "text": {
+        "he": "בלי תנופה – אם צריך תנופה, המשקל כבד מדי",
+        "en": "No swinging – if you need momentum, the weight is too heavy"
+      },
+      "detail": {
+        "he": "הכתף האמצעית היא שריר קטן, ולכן התרגיל עובד הכי טוב במשקל קל ובחזרות נקיות, בטווח של כ־12–20. נדנוד הגו או 'קפיצה' מהברכיים כדי להתחיל את החזרה זורקים לפח בדיוק את הטווח התחתון שבו הפולי עדיף על משקולות יד. להתקדם קודם בחזרות, ורק אחר כך בקפיצת המשקל הקטנה ביותר שהמכונה מאפשרת. חזרה איטית ונקייה מרגישה כמו שריפה בצד החיצוני של הכתף.",
+        "en": "The side delt is a small muscle, so this exercise works best with a light weight and strict reps, around 12–20. Rocking your torso or bouncing at the knees to start a rep throws away exactly the bottom range where cables beat dumbbells. Progress by adding reps first, and only then take the smallest weight jump the stack allows. A slow, clean rep should feel like a burn on the outside of the shoulder."
+      }
+    }
+  ],
+  "setupCard": {
+    "pulley": {
+      "height": "floor",
+      "towers": 2,
+      "attachment": {
+        "he": "ידית ליד אחת על כל כבל (או רצועה לשורש כף היד)",
+        "en": "A single D-handle on each cable (or a wrist cuff)"
+      },
+      "note": {
+        "he": "שני הפולים בחור הנמוך ביותר. כבלים מוצלבים: יד ימין אוחזת בכבל השמאלי.",
+        "en": "Both pulleys on the lowest hole. Cables crossed: your right hand holds the left cable."
+      }
+    },
+    "stance": {
+      "he": "רגליים ברוחב האגן, ברכיים רכות, גו זקוף או מוטה קדימה עד כ־10 מעלות.",
+      "en": "Feet hip-width, knees soft, torso upright or leaning forward up to about 10°."
+    },
+    "position": {
+      "he": "באמצע בין שני המגדלים, על הקו שבין שני הפולים.",
+      "en": "Centred between the two towers, on the line between the pulleys."
+    }
+  },
+  "sources": [
+    "https://exrx.net/Lists/ExList/ShouldWt",
+    "https://doi.org/10.1080/17461391.2021.1927199",
+    "https://doi.org/10.47206/ijsc.v3i1.182",
+    "https://doi.org/10.3390/sports9020032"
+  ]
+}

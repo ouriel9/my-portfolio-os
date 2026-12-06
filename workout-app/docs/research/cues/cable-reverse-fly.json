@@ -1,0 +1,225 @@
+{
+  "id": "cable-reverse-fly",
+  "cues": [
+    {
+      "id": "pulleys-above-shoulder",
+      "text": {
+        "he": "לכוון את שני הפולים כרוחב כף יד מעל גובה הכתפיים",
+        "en": "Set both pulleys about a hand's width above shoulder height"
+      },
+      "detail": {
+        "he": "בקרוסאובר לכוון את שני הפולים לאותו חור, כ־8–10 ס״מ (רוחב כף יד) מעל קו הכתפיים. מהגובה הזה הכבלים מגיעים לידיים מעט מלמעלה ומהצד הנגדי, ולכן הם מושכים בדיוק נגד פתיחת הזרועות לצדדים, כשהידיים נשארות בגובה הכתפיים. פולים נמוכים בהרבה מושכים את הידיים למטה, והזרועות 'נופלות' לכיוון האגן; פולים גבוהים בהרבה מושכים את הידיים לכיוון האוזניים, והטרפז משתלט. אפשר לעבוד בלי ידיות, באחיזה בכדורי העצירה של הכבל, או עם ידית ליד אחת. כשמוצאים את החור הנכון, לשמור את המספר באפליקציה.",
+        "en": "On the crossover, set both pulleys to the same hole, about 8–10 cm (a hand's width) above the line of your shoulders. From there the cables reach your hands from slightly above and from the opposite side, so they pull straight against your arms sweeping out to the sides while your hands stay at shoulder height. Set much lower, the cables drag your hands down and the arms sag toward your hips; much higher, your hands get pulled up toward your ears and the traps take over. You can work without handles, holding the cable stop balls, or with single D-handles. When you find the right hole, save its number in the app."
+      },
+      "diagram": {
+        "kind": "pulley",
+        "height": "above-shoulder",
+        "towers": 2
+      }
+    },
+    {
+      "id": "cross-the-cables",
+      "text": {
+        "he": "להצליב את הכבלים: יד שמאל אוחזת בכבל הימני, יד ימין בשמאלי",
+        "en": "Cross the cables: left hand holds the right cable, right hand the left"
+      },
+      "detail": {
+        "he": "לקחת את הכבל של המגדל הימני ביד שמאל ואת הכבל של המגדל השמאלי ביד ימין, כך שהכבלים מוצלבים מול החזה. בנקודת ההתחלה הידיים מוצלבות לפנים והכתף האחורית כבר מתוחה ובעומס – ההצלבה היא שנותנת לתרגיל מתיחה תחת עומס כבר בתחילת החזרה. להשאיר שורש כף יד אחד מעט מעל השני בנקודת ההצלבה, כדי שלא יתנגשו. לאחוז בקצוות הכבל בקלילות: כפות הידיים הן רק ווים, והכתפיים עושות את העבודה.",
+        "en": "Take the right tower's cable in your LEFT hand and the left tower's cable in your RIGHT hand, so the cables cross in front of your chest. At the start your hands are crossed in front of you and the rear delts are already stretched and loaded – the cross is what gives this exercise a loaded stretch right at the start of the rep. Keep one wrist slightly above the other where they cross so they don't collide. Hold the cable ends lightly: your hands are just hooks, and the shoulders do the work."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.0,
+        "view": "top",
+        "highlight": [
+          "lWrist",
+          "rWrist"
+        ]
+      }
+    },
+    {
+      "id": "half-step-behind",
+      "text": {
+        "he": "לעמוד באמצע, כחצי צעד מאחורי קו הפולים, ברכיים רכות",
+        "en": "Stand centred, about half a step behind the line of the pulleys, knees soft"
+      },
+      "detail": {
+        "he": "לעמוד באמצע, כך ששני הכבלים באותו אורך, ואז לצעוד כחצי צעד (30–45 ס״מ) לאחור, כך שהפולים מעט לפני החזה. רגליים ברוחב האגן, ברכיים מעט כפופות, גו זקוף ובטן מהודקת קלות. כשעומדים מעט מאחורי קו הפולים, הכבלים עדיין מושכים את הידיים קדימה גם כשהזרועות מגיעות ל־T, וכך הכתף האחורית בעומס גם בסוף התנועה. עמידה בדיוק בקו הפולים הופכת את מצב ה־T לכמעט חסר משקל.",
+        "en": "Stand in the middle so both cables are the same length, then take about half a step (30–45 cm) back, so the pulleys are slightly in front of your chest. Feet hip-width, knees slightly bent, torso tall and abs lightly braced. Standing a little behind the pulley line means the cables still pull your hands forward when your arms reach the T, so the rear delts stay loaded at the end of the sweep too. Standing exactly in line with the pulleys makes the T position almost weightless."
+      }
+    },
+    {
+      "id": "soft-fixed-elbows",
+      "text": {
+        "he": "ידיים כמעט ישרות: כיפוף קל במרפקים (10–15 מעלות) שלא משתנה",
+        "en": "Arms almost straight: a slight elbow bend (10–15°) that never changes"
+      },
+      "detail": {
+        "he": "לשחרר את המרפקים רק מעט, כ־10–15 מעלות, ולהקפיא את הזווית הזו לכל הסט. ידיים ארוכות מחייבות את הכתף האחורית לעבוד עם מנוף ארוך, ולכן גם משקל קל מרגיש קשה – וזו בדיוק המטרה. אם המרפקים מתכופפים יותר בזמן הפתיחה, התנועה הופכת לחתירה, ואמצע הגב והיד הקדמית משתלטים. בדיקה: המרחק בין כפות הידיים לכתפיים נשאר זהה לאורך כל הקשת.",
+        "en": "Unlock your elbows just a little, about 10–15°, and freeze that angle for the whole set. Long arms make the rear delts work against a long lever, so even a light weight feels hard – which is exactly the point. If your elbows bend more as you open, the movement turns into a row and the mid-back and biceps take over. Self-check: the distance between your hands and your shoulders stays the same along the whole arc."
+      },
+      "diagram": {
+        "kind": "compare",
+        "good": {
+          "kind": "angle",
+          "from": 165,
+          "to": 170,
+          "subject": "joint",
+          "label": {
+            "he": "כיפוף קל וקבוע",
+            "en": "Slight, fixed bend"
+          }
+        },
+        "bad": {
+          "kind": "angle",
+          "from": 100,
+          "to": 100,
+          "subject": "joint",
+          "label": {
+            "he": "מרפק מתכופף = חתירה",
+            "en": "Bending elbows = a row"
+          }
+        },
+        "goodLabel": {
+          "he": "נכון",
+          "en": "Right"
+        },
+        "badLabel": {
+          "he": "לא נכון",
+          "en": "Wrong"
+        }
+      }
+    },
+    {
+      "id": "sweep-wide",
+      "text": {
+        "he": "לפתוח את הידיים לרוחב, לא לאחור – להימתח אל הקירות שבצדדים",
+        "en": "Sweep your arms out wide, not back – reach for the side walls"
+      },
+      "detail": {
+        "he": "להוביל את הידיים לצדדים בקשת רחבה ושטוחה בגובה הכתפיים, כשגב כף היד מוביל. לחשוב 'להיות כמה שיותר רחב' ולא 'למשוך לאחור'. התפקיד של הכתף האחורית הוא בדיוק התנועה הזו, פתיחה של זרוע ישרה לצד ולאחור; משיכה לאחור עם מרפקים כפופים מעבירה את העבודה לאמצע הגב. הידיים נשארות בגובה הכתפיים לאורך כל הקשת – אם הן שוקעות לכיוון האגן, קו המשיכה משתנה. לנשוף בזמן הפתיחה.",
+        "en": "Move your hands out to the sides along a wide, flat arc at shoulder height, leading with the backs of your hands. Think 'make myself as wide as possible' rather than 'pull back'. That sideways-and-back sweep of a straight arm is exactly the rear delt's job; pulling back with bent elbows hands the work to the mid-back. Keep your hands at shoulder height along the whole arc – if they sink toward your hips, the line of pull changes. Breathe out as you open."
+      },
+      "diagram": {
+        "kind": "path",
+        "shape": "arc",
+        "label": {
+          "he": "קשת רחבה ושטוחה בגובה הכתפיים",
+          "en": "Wide, flat arc at shoulder height"
+        }
+      }
+    },
+    {
+      "id": "stop-at-t",
+      "text": {
+        "he": "לעצור כשהזרועות יוצרות T, בקו הגוף",
+        "en": "Stop when your arms form a T, in line with your body"
+      },
+      "detail": {
+        "he": "לסיים כשהזרועות פרושות לצדדים בקו הכתפיים, ולעצור כשנייה. פתיחה הרבה מאחורי הגוף לא מוסיפה עבודה לכתף האחורית; היא רק מכריחה את השכמות להתקרב ונותנת לטרפז ולמעוינים לסיים את החזרה. התחושה צריכה להיות שריפה בחלק האחורי של הכתפיים, לא בין השכמות. בדיקה: ב־T הידיים בגובה הכתפיים וישר לצדדים, לא מאחורי הגוף.",
+        "en": "Finish when your arms are spread out to the sides in line with your shoulders, and pause for about a second. Going far behind your body adds no rear-delt work; it only forces the shoulder blades together and lets the traps and rhomboids finish the rep. You should feel a burn at the back of your shoulders, not between your shoulder blades. Self-check: in the T your hands are at shoulder height and straight out to the sides, not behind you."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.33,
+        "view": "back",
+        "highlight": [
+          "rear-delts"
+        ],
+        "overlays": [
+          {
+            "type": "level",
+            "at": "shoulder"
+          }
+        ]
+      }
+    },
+    {
+      "id": "blades-stay-quiet",
+      "text": {
+        "he": "כתפיים למטה, בלי לכווץ את השכמות בכוח",
+        "en": "Shoulders down; don't pinch your shoulder blades together hard"
+      },
+      "detail": {
+        "he": "להשאיר את הכתפיים למטה, רחוק מהאוזניים, ולתת לשכמות להישאר כמעט שקטות; קירוב טבעי קל ממש בסוף התנועה זה בסדר. הכתף האחורית מזיזה את הזרוע, והשרירים שבין השכמות מזיזים את השכמות עצמן. אם כל חזרה מתחילה בכיווץ שכמות, שרירי הגב הגדולים לוקחים את העומס והכתף האחורית כמעט לא עובדת. לחשוב 'הידיים זזות, הגב נשאר שקט'.",
+        "en": "Keep your shoulders down, away from your ears, and let your shoulder blades stay fairly quiet; a slight natural squeeze at the very end is fine. The rear delts move the arm, while the muscles between the shoulder blades move the blades themselves. If every rep starts with squeezing the blades together, those bigger back muscles take the load and the rear delts barely work. Think 'arms move, back stays still'."
+      }
+    },
+    {
+      "id": "slow-back-to-cross",
+      "text": {
+        "he": "לחזור לאט (כ־2 שניות) עד שהידיים מוצלבות שוב מלפנים",
+        "en": "Return slowly (about 2 s) until your hands cross in front again"
+      },
+      "detail": {
+        "he": "לתת לכבלים להחזיר את הזרועות באותה קשת, תוך התנגדות לאורך כל הדרך, עד שהידיים מוצלבות מול החזה. המצב המוצלב מותח את הכתף האחורית תחת עומס, אז לנצל אותו עד הסוף ולא לעצור באמצע. לשאוף כשהזרועות חוזרות פנימה. המשקל נשאר מורם מהערימה בין חזרות, כך שהמתח לא יורד.",
+        "en": "Let the cables bring your arms back along the same arc, resisting all the way, until your hands cross in front of your chest. The crossed position stretches the rear delts under load, so use it fully instead of stopping halfway. Breathe in as your arms come back in. Keep the weight off the stack between reps so the tension never drops."
+      },
+      "diagram": {
+        "kind": "tempo",
+        "phases": [
+          {
+            "label": {
+              "he": "פתיחה",
+              "en": "Open"
+            },
+            "sec": 1
+          },
+          {
+            "label": {
+              "he": "עצירה ב־T",
+              "en": "Hold the T"
+            },
+            "sec": 1
+          },
+          {
+            "label": {
+              "he": "חזרה להצלבה",
+              "en": "Back to the cross"
+            },
+            "sec": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "light-and-strict",
+      "text": {
+        "he": "משקל קל וביצוע נקי – בלי להישען לאחור ובלי תנופה",
+        "en": "Go light and strict – no leaning back, no swinging"
+      },
+      "detail": {
+        "he": "הכתף האחורית קטנה, ולכן התרגיל עובד הכי טוב במשקל קל ובהרבה חזרות (בערך 12–20). כשהמשקל כבד מדי, נשענים לאחור, מנדנדים את הגו או מכופפים מרפקים כדי לסיים חזרה – וכל אלה מרחיקים את העומס מהשריר שרוצים לאמן. קודם מוסיפים חזרות, ורק אחר כך את קפיצת המשקל הקטנה ביותר. סט טוב משאיר שריפה עמוקה בחלק האחורי של הכתפיים, לא אמות עייפות או כאב בגב התחתון.",
+        "en": "The rear delts are small, so this exercise works best with a light weight and higher reps (around 12–20). When the weight is too heavy, people lean back, swing the torso or bend the elbows to finish a rep – all of which move the load away from the muscle you want to train. Add reps first, and only then the smallest weight jump. A good set leaves a deep burn at the back of the shoulders, not tired forearms or a sore lower back."
+      }
+    }
+  ],
+  "setupCard": {
+    "pulley": {
+      "height": "above-shoulder",
+      "towers": 2,
+      "attachment": {
+        "he": "בלי ידיות – אחיזה בכדורי העצירה של הכבל (או ידית ליד אחת)",
+        "en": "No handles – hold the cable stop balls (or single D-handles)"
+      },
+      "note": {
+        "he": "כ־8–10 ס״מ (רוחב כף יד) מעל גובה הכתפיים, שני הצדדים באותו חור. כבלים מוצלבים: יד שמאל אוחזת בכבל הימני.",
+        "en": "About 8–10 cm (a hand's width) above shoulder height, both sides on the same hole. Cables crossed: your left hand holds the right cable."
+      }
+    },
+    "stance": {
+      "he": "רגליים ברוחב האגן, ברכיים רכות, גו זקוף ובטן מהודקת קלות.",
+      "en": "Feet hip-width, knees soft, torso tall, abs lightly braced."
+    },
+    "position": {
+      "he": "באמצע בין המגדלים, כחצי צעד (30–45 ס״מ) מאחורי הקו שבין הפולים.",
+      "en": "Centred between the towers, about half a step (30–45 cm) behind the line between the pulleys."
+    }
+  },
+  "sources": [
+    "https://exrx.net/Lists/ExList/ShouldWt",
+    "https://www.bodybuilding.com/exercises/cable-rear-delt-fly",
+    "https://doi.org/10.3390/sports9020032",
+    "https://doi.org/10.47206/ijsc.v3i1.182"
+  ]
+}
