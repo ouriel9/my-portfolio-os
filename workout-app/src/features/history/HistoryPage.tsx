@@ -10,6 +10,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
 import { useBodyweights, useFinishedSessions, useNextWorkout } from '@/app/hooks'
 import { routes } from '@/app/routes'
+import { useLiveWorkoutRoute } from '@/app/liveRoute'
 import { useSettings } from '@/app/settings'
 import { dayKey, parseDayKey } from '@/core/dates'
 import { startSession } from '@/core/repo'
@@ -37,6 +38,7 @@ export default function HistoryPage() {
   const programs = usePrograms()
   const next = useNextWorkout()
   const [, navigate] = useLocation()
+  const liveRoute = useLiveWorkoutRoute()
   const [ym, setYm] = useState(() => monthOf(Date.now()))
   const [day, setDay] = useState<string | null>(null)
   const [chunks, setChunks] = useState(1)
@@ -80,7 +82,7 @@ export default function HistoryPage() {
     try {
       if (next) {
         await startSession({ program: next.program, workout: next.workout })
-        navigate(routes.workout)
+        navigate(liveRoute)
       } else navigate(routes.train)
     } finally {
       starting.current = false

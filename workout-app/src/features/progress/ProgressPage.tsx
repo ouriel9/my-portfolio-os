@@ -9,6 +9,7 @@ import { useRef } from 'react'
 import { useLocation } from 'wouter'
 import { useBodyweights, useFinishedSessions, useNextWorkout } from '@/app/hooks'
 import { routes } from '@/app/routes'
+import { useLiveWorkoutRoute } from '@/app/liveRoute'
 import { startSession } from '@/core/repo'
 import { useStrings } from '@/i18n'
 import { PageHeader } from '@/ui/PageHeader'
@@ -28,6 +29,7 @@ export default function ProgressPage() {
   const index = useTrainingIndex(!!sessions && !!bodyweights)
   const next = useNextWorkout()
   const [, navigate] = useLocation()
+  const liveRoute = useLiveWorkoutRoute()
 
   // Guard against double taps creating a second session while the first write is pending.
   const starting = useRef(false)
@@ -37,7 +39,7 @@ export default function ProgressPage() {
     try {
       if (next) {
         await startSession({ program: next.program, workout: next.workout })
-        navigate(routes.workout)
+        navigate(liveRoute)
       } else navigate(routes.train)
     } finally {
       starting.current = false

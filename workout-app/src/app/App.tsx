@@ -23,6 +23,7 @@ import { shellStrings } from './strings'
 const TrainPage = lazy(() => import('@/features/home/TrainPage'))
 const WorkoutPage = lazy(() => import('@/features/workout/WorkoutPage'))
 const SummaryPage = lazy(() => import('@/features/workout/SummaryPage'))
+const FocusPage = lazy(() => import('@/features/focus/FocusPage'))
 const HistoryPage = lazy(() => import('@/features/history/HistoryPage'))
 const SessionDetailPage = lazy(() => import('@/features/history/SessionDetailPage'))
 const ProgressPage = lazy(() => import('@/features/progress/ProgressPage'))
@@ -67,6 +68,7 @@ function Routes() {
       <Route path="/" component={TrainPage} />
       <Route path="/workout" component={WorkoutPage} />
       <Route path="/workout/summary/:sessionId" component={SummaryPage} />
+      <Route path="/focus/:view?" component={FocusPage} />
       <Route path="/history" component={HistoryPage} />
       <Route path="/history/:sessionId" component={SessionDetailPage} />
       <Route path="/progress" component={ProgressPage} />

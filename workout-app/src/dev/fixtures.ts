@@ -22,7 +22,7 @@ function rng(seed: number) {
 
 const START_KG: Record<string, number> = {
   'barbell-bench-press': 70, 'decline-barbell-bench-press': 65, 'pec-deck': 45, 'rope-triceps-pushdown': 25,
-  'overhead-cable-triceps-extension': 20, 'cable-lateral-raise-bilateral': 7.5, 'face-pull': 20, 'ab-crunch-machine': 40,
+  'overhead-cable-triceps-extension': 20, 'cable-lateral-raise-bilateral': 7.5, 'face-pull': 20, 'cable-reverse-fly': 10, 'ab-crunch-machine': 40,
   'pull-up': 0, 'seated-cable-row': 55, 'seated-dumbbell-curl': 12, 'seated-hammer-curl': 14, 'preacher-curl-machine': 25,
   'leg-press': 140, 'leg-press-calf-raise': 100, 'leg-extension': 45, 'seated-leg-curl': 40, 'hip-abduction-machine': 50,
   'hip-adduction-machine': 50, 'back-extension-45': 0, 'side-back-extension': 0,

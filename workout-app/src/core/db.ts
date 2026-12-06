@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie'
-import type { BodyweightEntry, ExerciseDef, ExercisePrefs, Program, Session, Settings, WorkoutSet } from './types'
+import { migrateToV2, type MetaRow } from './migrations'
+import type { BodyweightEntry, ExerciseDef, ExerciseMemo, ExercisePrefs, Program, Session, Settings, WorkoutSet } from './types'
 
 /**
  * Local-first database. IndexedDB via Dexie.
@@ -15,6 +16,10 @@ export class FormaDB extends Dexie {
   customExercises!: EntityTable<ExerciseDef, 'id'>
   settings!: EntityTable<Settings, 'id'>
   exercisePrefs!: EntityTable<ExercisePrefs, 'exerciseId'>
+  /** v2: the lifter's own key/value notes per exercise ("גובה פולי: 14"). */
+  exerciseMemos!: EntityTable<ExerciseMemo, 'exerciseId'>
+  /** v2: small key/value store: migration flags, the focus-mode cursor (`focusStateKey`). */
+  meta!: EntityTable<MetaRow, 'key'>
 
   constructor(name = 'forma') {
     super(name)
@@ -27,6 +32,21 @@ export class FormaDB extends Dexie {
       settings: 'id',
       exercisePrefs: 'exerciseId',
     })
+    // v2: exercise memos + meta (key/value). Upgrade: face-pull slots → cable reverse fly,
+    // setup memory copied into memos (core/migrations.ts; flags in meta).
+    this.version(2)
+      .stores({
+        exerciseMemos: 'exerciseId',
+        meta: 'key',
+      })
+      .upgrade((tx) =>
+        migrateToV2({
+          programs: tx.table('programs'),
+          meta: tx.table('meta'),
+          exercisePrefs: tx.table('exercisePrefs'),
+          exerciseMemos: tx.table('exerciseMemos'),
+        }),
+      )
   }
 }
 

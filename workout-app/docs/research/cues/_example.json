@@ -1,0 +1,123 @@
+{
+  "id": "cable-reverse-fly",
+  "cues": [
+    {
+      "id": "pulleys-above-shoulder",
+      "text": {
+        "he": "לכוון את שתי הגלגלות מעט מעל גובה הכתפיים",
+        "en": "Set both pulleys slightly above shoulder height"
+      },
+      "detail": {
+        "he": "בעמדת הקרוסאובר מכוונים את שתי הגלגלות לאותו חור, כ־5 עד 10 ס״מ מעל קו הכתפיים. מהגובה הזה הכבל מושך את הידיים קדימה ומעט למטה, ולכן הכתף האחורית עובדת לכל אורך התנועה ולא רק בסופה. גלגלת נמוכה מדי הופכת את התרגיל להרחקה צידית, וגבוהה מדי מעבירה את העבודה לטרפזים. בדיקה: בעמידה זקופה הגלגלות נמצאות קצת מעל גובה העיניים כשמסתכלים עליהן מהצד.",
+        "en": "In the crossover station, set both pulleys to the same hole, about 5–10 cm above the line of your shoulders. From that height the cable pulls your hands forward and slightly down, so the rear delts work through the whole movement, not just at the end. A pulley that is too low turns the exercise into a lateral raise, and one that is too high shifts the work to your traps. Self-check: standing tall, the pulleys sit a little above eye level when you look at them from the side."
+      },
+      "diagram": { "kind": "pulley", "height": "above-shoulder", "towers": 2 }
+    },
+    {
+      "id": "cross-the-cables",
+      "text": {
+        "he": "להצליב כבלים: יד שמאל אוחזת בכבל הימני ויד ימין בשמאלי",
+        "en": "Cross the cables: left hand takes the right cable, right hand the left"
+      },
+      "detail": {
+        "he": "לתפוס את קצה הכבל של העמוד הימני ביד שמאל ואת קצה הכבל של העמוד השמאלי ביד ימין, כך שהכבלים מצטלבים מול החזה. ההצלבה נותנת לכל יד טווח תנועה ארוך, מלפני הגוף ועד לצד, ושומרת על מתח כבר מתחילת החזרה. בלי הצלבה הידיים מתחילות כמעט בצד והתנועה קצרה מאוד. בדיקה: בנקודת ההתחלה הידיים נמצאות מול עצם החזה, וכל כבל יוצא מהיד אל העמוד שבצד הנגדי.",
+        "en": "Take the end of the right tower's cable in your left hand and the left tower's cable in your right hand, so the cables cross in front of your chest. Crossing gives each arm a long range of motion, from in front of the body out to the side, and keeps tension from the very start of the rep. Without the cross your hands start almost at your sides and the movement becomes very short. Self-check: at the start your hands are in front of your breastbone and each cable runs from the hand to the tower on the opposite side."
+      },
+      "diagram": { "kind": "pose", "phase": 0.96, "view": "front", "highlight": ["lGrip", "rGrip"] }
+    },
+    {
+      "id": "soft-elbows-fixed",
+      "text": {
+        "he": "מרפקים כמעט ישרים, בכיפוף קל שלא משתנה לאורך כל הסט",
+        "en": "Arms almost straight, with a slight elbow bend that never changes"
+      },
+      "detail": {
+        "he": "לנעול את המרפקים בכיפוף קטן של 10 עד 15 מעלות ולהשאיר אותו קבוע מהחזרה הראשונה ועד האחרונה. הכיפוף הקל מגן על מפרק המרפק, והזווית הקבועה מבטיחה שהתנועה מגיעה מהכתף ולא מהזרועות. אם המרפקים מתכופפים יותר בזמן המשיכה, התרגיל הופך לחתירה והגב העליון לוקח את העבודה מהכתף האחורית. בדיקה: לדמיין שהידיים הן שני מוטות קשיחים שרק מסתובבים סביב הכתפיים.",
+        "en": "Lock your elbows in a small bend of 10–15 degrees and keep it fixed from the first rep to the last. The slight bend protects the elbow joint, and the fixed angle makes sure the movement comes from the shoulder, not the arms. If your elbows bend more as you pull, the exercise turns into a row and the upper back takes the work away from the rear delts. Self-check: imagine your arms are two rigid rods that only swing around your shoulders."
+      },
+      "diagram": {
+        "kind": "compare",
+        "good": { "kind": "angle", "from": 165, "to": 170, "subject": "joint", "label": { "he": "כיפוף קל וקבוע", "en": "Slight, fixed bend" } },
+        "bad": { "kind": "angle", "from": 100, "to": 100, "subject": "joint", "label": { "he": "מרפק מתכופף = חתירה", "en": "Bending elbow = a row" } },
+        "goodLabel": { "he": "נכון", "en": "Right" },
+        "badLabel": { "he": "לא נכון", "en": "Wrong" }
+      }
+    },
+    {
+      "id": "sweep-to-a-t",
+      "text": {
+        "he": "לפתוח את הידיים לצדדים בקשת רחבה עד צורת T",
+        "en": "Sweep your arms out in a wide arc until your body forms a T"
+      },
+      "detail": {
+        "he": "מהנקודה שבה הידיים מוצלבות מול החזה, למשוך אותן לצדדים ומעט לאחור בקשת רחבה, עד שהזרועות בקו אחד עם הכתפיים והגוף נראה כמו האות T. הידיים נשארות בגובה הכתפיים לאורך כל הדרך. אין צורך להביא את הידיים מאחורי קו הגוף: מעבר לשם הכתף האחורית כבר לא מתקצרת, והשכמות מתחילות לעשות את העבודה. בדיקה: בסוף התנועה רואים את שתי הידיים בקצה שדה הראייה, בגובה הכתפיים.",
+        "en": "From the crossed position in front of your chest, pull your hands out to the sides and slightly back in a wide arc, until your arms line up with your shoulders and your body looks like the letter T. Your hands stay at shoulder height the whole way. There is no need to take them behind the line of your body: past that point the rear delts no longer shorten and the shoulder blades start doing the work. Self-check: at the end you can just see both hands at the edge of your vision, at shoulder height."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.33,
+        "view": "front",
+        "highlight": ["rear-delts"],
+        "overlays": [
+          { "type": "level", "at": "shoulder" },
+          { "type": "arrow", "joint": "lGrip", "dir": "out" },
+          { "type": "arrow", "joint": "rGrip", "dir": "out" }
+        ]
+      }
+    },
+    {
+      "id": "hands-stay-level",
+      "text": {
+        "he": "הידיים נעות בקשת אופקית, בלי לעלות או לרדת",
+        "en": "Your hands travel in a flat arc, without rising or dropping"
+      },
+      "detail": {
+        "he": "המסלול של כל יד הוא חצי עיגול אופקי בגובה הכתפיים, כמו מחוגים של שעון ששוכב על שולחן. כשהידיים עולות מעל הכתפיים הטרפזים העליונים נכנסים לעבודה, וכשהן יורדות לכיוון הירכיים התרגיל נעשה דומה להרחקה צידית. מסלול שטוח שומר את העומס על הכתף האחורית. בדיקה: בצילום מהצד, קצות הכבלים נעים בקו ישר ולא בגל.",
+        "en": "Each hand follows a flat half-circle at shoulder height, like the hands of a clock lying on a table. When your hands rise above your shoulders the upper traps join in, and when they drop toward your thighs the exercise starts to look like a lateral raise. A flat path keeps the load on the rear delts. Self-check: filmed from the side, the cable ends move in a straight line, not in a wave."
+      },
+      "diagram": { "kind": "path", "shape": "arc", "label": { "he": "קשת אופקית בגובה הכתפיים", "en": "Flat arc at shoulder height" } }
+    },
+    {
+      "id": "slow-return",
+      "text": {
+        "he": "לחזור לאט, בערך שתי שניות וחצי, עד שהכבלים מוצלבים שוב",
+        "en": "Return slowly, about two and a half seconds, until the cables cross again"
+      },
+      "detail": {
+        "he": "אחרי עצירה קצרה בצורת T, להחזיר את הידיים לאט ובשליטה למרכז, בערך שתי שניות וחצי. בחזרה האיטית השריר עובד תחת עומס בזמן שהוא מתארך, וזה חלק חשוב מהגירוי. אם המשקולות נופלות והידיים נמשכות פנימה, הכתף מאבדת מתח והמשקולות מקישות בערימה. בדיקה: ערימת המשקולות לא נוגעת למטה בין החזרות.",
+        "en": "After a short pause in the T, bring your hands back to the middle slowly and under control, taking about two and a half seconds. During the slow return the muscle works under load while it lengthens, which is an important part of the stimulus. If you let the weight drop and your hands get yanked inward, the shoulder loses tension and the stack clanks. Self-check: the weight stack never touches down between reps."
+      },
+      "diagram": {
+        "kind": "tempo",
+        "phases": [
+          { "label": { "he": "פתיחה", "en": "Out" }, "sec": 1 },
+          { "label": { "he": "עצירה", "en": "Hold" }, "sec": 0.5 },
+          { "label": { "he": "חזרה", "en": "Back" }, "sec": 2.5 }
+        ]
+      }
+    },
+    {
+      "id": "chest-up-no-lean",
+      "text": {
+        "he": "לעמוד זקוף, חזה פתוח, בלי להישען לאחור כדי למשוך",
+        "en": "Stand tall with your chest up; don't lean back to pull"
+      },
+      "detail": {
+        "he": "לעמוד במרכז העמדה, רגליים ברוחב האגן, ברכיים רכות ושרירי הבטן מכווצים קלות. הגוף נשאר שקט לגמרי ורק הידיים זזות. הישענות לאחור בכל חזרה היא סימן שהמשקל כבד מדי: הגב התחתון והתנופה מרימים את המשקל במקום הכתף. בדיקה: הראש נשאר באותו מקום לאורך כל הסט, בלי תנועה קדימה ואחורה.",
+        "en": "Stand in the middle of the station, feet hip-width apart, knees soft and abs lightly braced. Your body stays completely still and only your arms move. Leaning back on each rep is a sign the weight is too heavy: your lower back and momentum lift it instead of your shoulders. Self-check: your head stays in the same place for the whole set, with no rocking forward and back."
+      },
+      "diagram": { "kind": "angle", "from": 0, "to": 0, "subject": "torso", "label": { "he": "גוף זקוף, בלי הטיה", "en": "Upright, no lean" } }
+    }
+  ],
+  "setupCard": {
+    "pulley": {
+      "height": "above-shoulder",
+      "towers": 2,
+      "attachment": { "he": "בלי ידית: אחיזה בקצה הכבל (או ידיות D בודדות)", "en": "No handle: hold the cable ends (or single D-handles)" },
+      "note": { "he": "כבלים מוצלבים: יד שמאל לכבל הימני", "en": "Cables crossed: left hand to the right cable" }
+    },
+    "stance": { "he": "רגליים ברוחב האגן, ברכיים רכות, גוף זקוף", "en": "Feet hip-width, knees soft, torso upright" },
+    "position": { "he": "במרכז העמדה, כחצי צעד מאחורי הקו שבין העמודים", "en": "In the middle of the station, about half a step behind the line between the towers" }
+  },
+  "sources": ["Example file: shows the format only. Real content lives in <exercise-id>.json."]
+}

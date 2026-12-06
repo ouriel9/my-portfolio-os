@@ -25,7 +25,7 @@ import {
   sampleLimb,
   sampleTorso,
 } from './proportions'
-import type { Side, SolvedPose } from './pose'
+import type { JointId, Side, SolvedPose } from './pose'
 
 export type SideLandmark =
   | 'Grip'
@@ -165,3 +165,100 @@ export function landmark(p: SolvedPose, name: Landmark): V3 {
   }
   throw new Error(`unknown landmark ${name}`)
 }
+
+/* ───────────────────────── Names valid in v2 cue diagrams ───────────────────────── */
+// docs/V2-CONTRACTS.md §3. A JSON copy lives in docs/research/cues/_pose-names.json for
+// scripts/build-exercises.mjs; src/data/exercises.cues.test.ts keeps the two in sync.
+
+/** Every solved joint (SolvedPose.joints). l = the lifter's left, r = right. */
+export const POSE_JOINTS = [
+  'pelvis',
+  'lumbar',
+  'thorax',
+  'neckBase',
+  'headPivot',
+  'lShoulder',
+  'rShoulder',
+  'lElbow',
+  'rElbow',
+  'lWrist',
+  'rWrist',
+  'lGrip',
+  'rGrip',
+  'lHip',
+  'rHip',
+  'lKnee',
+  'rKnee',
+  'lAnkle',
+  'rAnkle',
+  'lHeel',
+  'rHeel',
+  'lToe',
+  'rToe',
+] as const satisfies readonly JointId[]
+
+/** Every body-surface landmark (`landmark()`), minus names already in POSE_JOINTS. */
+export const POSE_LANDMARKS = [
+  'sitBones',
+  'sacrum',
+  'lowerBack',
+  'upperBack',
+  'chest',
+  'sternum',
+  'belly',
+  'hipFront',
+  'headBack',
+  'lPalm',
+  'rPalm',
+  'lSole',
+  'rSole',
+  'lBall',
+  'rBall',
+  'lShinFront',
+  'rShinFront',
+  'lCalfBack',
+  'rCalfBack',
+  'lKneeFront',
+  'rKneeFront',
+  'lThighFront',
+  'rThighFront',
+  'lUpperThigh',
+  'rUpperThigh',
+  'lThighBack',
+  'rThighBack',
+  'lUpperArmBack',
+  'rUpperArmBack',
+  'lElbowBack',
+  'rElbowBack',
+  'lForearmBack',
+  'rForearmBack',
+] as const satisfies readonly Landmark[]
+
+/** Names a pose diagram may `highlight` or point an `arrow` overlay at (muscle ids are valid highlights too). */
+export const POSE_TARGETS: readonly string[] = [...POSE_JOINTS, ...POSE_LANDMARKS]
+
+/**
+ * Joints an `angle` overlay can measure: the interior angle between the two segments that meet
+ * there (180° = straight). Shoulder: thorax axis ↔ upper arm; elbow: upper arm ↔ forearm;
+ * wrist: forearm ↔ hand; hip: thorax/pelvis axis ↔ thigh; knee: thigh ↔ shank; ankle: shank ↔ foot.
+ */
+export const ANGLE_JOINTS = [
+  'lShoulder',
+  'rShoulder',
+  'lElbow',
+  'rElbow',
+  'lWrist',
+  'rWrist',
+  'lHip',
+  'rHip',
+  'lKnee',
+  'rKnee',
+  'lAnkle',
+  'rAnkle',
+] as const satisfies readonly JointId[]
+
+// Compile-time: every JointId and every Landmark is listed.
+type _MissingJoint = Exclude<JointId, (typeof POSE_JOINTS)[number]>
+type _MissingLandmark = Exclude<Landmark, (typeof POSE_LANDMARKS)[number] | (typeof POSE_JOINTS)[number]>
+const _allListed: [_MissingJoint, _MissingLandmark] extends [never, never] ? true : never = true
+void _allListed

@@ -19,8 +19,12 @@ const ONBOARDING = {
   en: { cont: 'Continue', finish: 'Finish setup', notNow: 'Not now' },
 } as const
 
-/** First run: language → units → program (owner's A/B) → alerts, accepting the defaults. */
-export async function onboard(page: Page, opts: { locale?: 'he' | 'en'; units?: 'kg' | 'lb' } = {}) {
+/**
+ * First run: language → units → program (owner's A/B) → alerts, accepting the defaults.
+ * `startMode`: what "Start workout" opens. The v1 suite drives the classic list, so it defaults to
+ * 'classic' here (the app's own default is 'focus'); focus-mode tests pass 'focus'.
+ */
+export async function onboard(page: Page, opts: { locale?: 'he' | 'en'; units?: 'kg' | 'lb'; startMode?: 'focus' | 'classic' } = {}) {
   const locale = opts.locale ?? 'he'
   await page.goto('./#/')
   await expect(page).toHaveURL(/#\/onboarding$/)
@@ -35,6 +39,36 @@ export async function onboard(page: Page, opts: { locale?: 'he' | 'en'; units?: 
   const finish = page.getByRole('button', { name: s.finish, exact: true }).or(page.getByRole('button', { name: s.notNow, exact: true }))
   await finish.first().click()
   await expect(page).toHaveURL(/#\/$/)
+  if ((opts.startMode ?? 'classic') === 'classic') await setStartMode(page, 'classic')
+}
+
+/**
+ * Sets Settings.defaultStartMode straight in IndexedDB (no settings UI is needed for it) and
+ * reloads so the app reads it.
+ */
+export async function setStartMode(page: Page, mode: 'focus' | 'classic') {
+  await page.evaluate(
+    (m) =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open('forma')
+        open.onerror = () => reject(open.error)
+        open.onsuccess = () => {
+          const idb = open.result
+          const tx = idb.transaction('settings', 'readwrite')
+          const store = tx.objectStore('settings')
+          const get = store.get('app')
+          get.onsuccess = () => store.put({ ...(get.result ?? { id: 'app' }), defaultStartMode: m })
+          tx.oncomplete = () => {
+            idb.close()
+            resolve()
+          }
+          tx.onerror = () => reject(tx.error)
+        }
+      }),
+    mode,
+  )
+  await page.reload()
+  await expect(page.getByRole('main')).toBeVisible()
 }
 
 /* ───────────────────────── Train ───────────────────────── */

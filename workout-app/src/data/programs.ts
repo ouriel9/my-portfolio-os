@@ -79,7 +79,7 @@ const DEFS: ProgramTemplate[] = [
           ['rope-triceps-pushdown', 4, 10, 15, 90],
           ['overhead-cable-triceps-extension', 4, 10, 15, 90],
           ['cable-lateral-raise-bilateral', 4, 12, 20, 60],
-          ['face-pull', 4, 12, 20, 60],
+          ['cable-reverse-fly', 4, 12, 20, 60],
           ['ab-crunch-machine', 4, 10, 15, 60],
         ]),
         workout('B', F[l].b, [

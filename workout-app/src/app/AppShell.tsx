@@ -5,7 +5,7 @@
  * Pages render inside <main>; they start with <PageHeader> (which owns the top
  * safe area) and need no bottom padding: <main> already clears the bottom chrome
  * via `pb-shell` (the chrome height is measured into --shell-bottom).
- * The tab bar is hidden on /workout*, /onboarding and /dev/*.
+ * The tab bar is hidden on /workout*, /focus*, /onboarding and /dev/*.
  */
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Link, useLocation } from 'wouter'
@@ -20,7 +20,7 @@ import { initAndroidBack } from './backButton'
 import { isPopNavigation, trackNavigation } from './navigation'
 import { shellStrings } from './strings'
 
-const HIDE_CHROME = /^\/(workout|onboarding|dev)(\/|$)/
+const HIDE_CHROME = /^\/(workout|focus|onboarding|dev)(\/|$)/
 
 /**
  * Tap-through guard: a tap that navigated (e.g. the summary's "Done", a row that opens a screen)

@@ -14,6 +14,7 @@ import type { Program, Session } from '@/core/types'
 import { useSettings } from '@/app/settings'
 import { useLatestBodyweight } from '@/app/hooks'
 import { routes } from '@/app/routes'
+import { useLiveWorkoutRoute } from '@/app/liveRoute'
 import { useExerciseLookup } from '@/data/library'
 import { useL, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
@@ -69,6 +70,7 @@ function HeaderActions() {
 /* ───────────────────────── Next workout ───────────────────────── */
 
 function NextHero({ snap, program }: { snap: TrainSnapshot; program: Program }) {
+  const liveRoute = useLiveWorkoutRoute()
   const t = useStrings(homeStrings)
   const p = useStrings(programStrings)
   const c = useStrings(common)
@@ -133,7 +135,7 @@ function NextHero({ snap, program }: { snap: TrainSnapshot; program: Program }) 
     tap()
     try {
       await startSession({ program, workout })
-      navigate(routes.workout)
+      navigate(liveRoute)
     } catch (err) {
       console.error(err)
       toastError(t.startError)
@@ -255,6 +257,7 @@ function NextHero({ snap, program }: { snap: TrainSnapshot; program: Program }) 
 /* ───────────────────────── Session in progress ───────────────────────── */
 
 function ActiveHero({ snap, session }: { snap: TrainSnapshot; session: Session }) {
+  const liveRoute = useLiveWorkoutRoute()
   const t = useStrings(homeStrings)
   const p = useStrings(programStrings)
   const c = useStrings(common)
@@ -320,7 +323,7 @@ function ActiveHero({ snap, session }: { snap: TrainSnapshot; session: Session }
       )}
 
       <StickyAction>
-        <Button size="lg" block onClick={() => navigate(routes.workout)}>
+        <Button size="lg" block onClick={() => navigate(liveRoute)}>
           {title ? t.resume(title) : t.resumeGeneric}
         </Button>
       </StickyAction>

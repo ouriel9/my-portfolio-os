@@ -8,9 +8,12 @@ import { uid } from './id'
 import { dayKey } from './dates'
 import { DEFAULT_PLATES_KG } from './lifting'
 import { backupShapeOk, dropOrphanSets } from './backupShape'
+import type { MetaRow } from './migrations'
 import type {
   BodyweightEntry,
   ExerciseDef,
+  ExerciseMemo,
+  ExerciseMemoItem,
   ExercisePrefs,
   Program,
   ProgramWorkout,
@@ -39,6 +42,10 @@ export const DEFAULT_SETTINGS: Settings = {
   weekStartsOn: 0,
   onboarded: false,
   showRpe: false,
+  defaultStartMode: 'focus',
+  watchMediaControl: false,
+  garminEnabled: true,
+  watchLanguage: 'en',
 }
 
 export async function getSettings(d: FormaDB = db): Promise<Settings> {
@@ -386,9 +393,10 @@ export type FinishedSession = Session & {
  * all was logged.
  */
 export async function finishSession(sessionId: string, d: FormaDB = db, now = Date.now()): Promise<FinishedSession | null> {
-  return d.transaction('rw', d.sessions, d.sets, async () => {
+  return d.transaction('rw', d.sessions, d.sets, d.meta, async () => {
     const session = await d.sessions.get(sessionId)
     if (!session) return null
+    await d.meta.delete(focusStateKey(sessionId))
     const sets = await d.sets.where('sessionId').equals(sessionId).toArray()
     const undone = sets.filter((s) => !s.done)
     await d.sets.bulkDelete(undone.map((s) => s.id))
@@ -407,9 +415,10 @@ export async function finishSession(sessionId: string, d: FormaDB = db, now = Da
 }
 
 export async function discardSession(sessionId: string, d: FormaDB = db) {
-  await d.transaction('rw', d.sessions, d.sets, async () => {
+  await d.transaction('rw', d.sessions, d.sets, d.meta, async () => {
     await d.sets.where('sessionId').equals(sessionId).delete()
     await d.sessions.delete(sessionId)
+    await d.meta.delete(focusStateKey(sessionId))
   })
 }
 
@@ -522,9 +531,72 @@ export async function restoreCustomExercise(id: string, d: FormaDB = db) {
 
 /* ───────────────────────── Exercise prefs ───────────────────────── */
 
+/**
+ * Saves exercise prefs. A `setup` patch is mirrored into `exerciseMemos` (label → key), so the
+ * v1 setup editor and the v2 memo UI always show the same notes.
+ */
 export async function saveExercisePrefs(exerciseId: string, patch: Partial<Omit<ExercisePrefs, 'exerciseId' | 'updatedAt'>>, d: FormaDB = db) {
-  const current = await d.exercisePrefs.get(exerciseId)
-  await d.exercisePrefs.put({ ...current, ...patch, exerciseId, updatedAt: Date.now() })
+  await d.transaction('rw', d.exercisePrefs, d.exerciseMemos, async () => {
+    const now = Date.now()
+    const current = await d.exercisePrefs.get(exerciseId)
+    await d.exercisePrefs.put({ ...current, ...patch, exerciseId, updatedAt: now })
+    if (patch.setup) {
+      const items = cleanMemoItems(patch.setup.map((s) => ({ key: s.label, value: s.value })))
+      if (items.length) await d.exerciseMemos.put({ exerciseId, items, updatedAt: now })
+      else await d.exerciseMemos.delete(exerciseId)
+    }
+  })
+}
+
+/* ───────────────────────── Exercise memos (v2) ───────────────────────── */
+
+/** Trims keys / values and drops rows where both are empty. */
+export function cleanMemoItems(items: readonly ExerciseMemoItem[]): ExerciseMemoItem[] {
+  return items.map((i) => ({ key: i.key.trim(), value: i.value.trim() })).filter((i) => i.key || i.value)
+}
+
+/** The lifter's memo for an exercise (undefined when there is none). */
+export async function getExerciseMemo(exerciseId: string, d: FormaDB = db): Promise<ExerciseMemo | undefined> {
+  return d.exerciseMemos.get(exerciseId)
+}
+
+/**
+ * Replaces the memo items of an exercise (empty rows dropped; no rows = memo deleted). Mirrored
+ * into the legacy `ExercisePrefs.setup` so the classic workout card shows the same notes.
+ */
+export async function setExerciseMemo(exerciseId: string, items: readonly ExerciseMemoItem[], d: FormaDB = db): Promise<ExerciseMemo | null> {
+  return d.transaction('rw', d.exerciseMemos, d.exercisePrefs, async () => {
+    const now = Date.now()
+    const clean = cleanMemoItems(items)
+    const prefs = await d.exercisePrefs.get(exerciseId)
+    const setup = clean.map((i) => ({ label: i.key, value: i.value }))
+    if (prefs || setup.length) await d.exercisePrefs.put({ ...prefs, exerciseId, setup, updatedAt: now })
+    if (!clean.length) {
+      await d.exerciseMemos.delete(exerciseId)
+      return null
+    }
+    const memo: ExerciseMemo = { exerciseId, items: clean, updatedAt: now }
+    await d.exerciseMemos.put(memo)
+    return memo
+  })
+}
+
+/* ───────────────────────── Meta (v2 key/value) ───────────────────────── */
+
+/** Key of the persisted focus-mode state of a session (features/focus/machine.ts FocusState). */
+export const focusStateKey = (sessionId: string) => `focus:${sessionId}`
+
+export async function getMeta<T>(key: string, d: FormaDB = db): Promise<T | undefined> {
+  const row = (await d.meta.get(key)) as MetaRow<T> | undefined
+  return row?.value
+}
+
+export async function setMeta<T>(key: string, value: T, d: FormaDB = db): Promise<void> {
+  await d.meta.put({ key, value, updatedAt: Date.now() })
+}
+
+export async function deleteMeta(key: string, d: FormaDB = db): Promise<void> {
+  await d.meta.delete(key)
 }
 
 /* ───────────────────────── Backup ───────────────────────── */
@@ -544,13 +616,15 @@ export interface Backup {
     customExercises: ExerciseDef[]
     settings: Settings[]
     exercisePrefs?: ExercisePrefs[]
+    /** v2. Older backups lack it: import rebuilds memos from `exercisePrefs[].setup`. */
+    exerciseMemos?: ExerciseMemo[]
   }
 }
 
 export async function exportBackup(d: FormaDB = db): Promise<Backup> {
   // One read transaction: a set logged while exporting can never land without its workout.
-  const tables = [d.programs, d.sessions, d.sets, d.bodyweights, d.customExercises, d.settings, d.exercisePrefs]
-  const [programs, sessions, sets, bodyweights, customExercises, settings, exercisePrefs] = await d.transaction('r', tables, () =>
+  const tables = [d.programs, d.sessions, d.sets, d.bodyweights, d.customExercises, d.settings, d.exercisePrefs, d.exerciseMemos]
+  const [programs, sessions, sets, bodyweights, customExercises, settings, exercisePrefs, exerciseMemos] = await d.transaction('r', tables, () =>
     Promise.all([
       d.programs.toArray(),
       d.sessions.toArray(),
@@ -559,13 +633,14 @@ export async function exportBackup(d: FormaDB = db): Promise<Backup> {
       d.customExercises.toArray(),
       d.settings.toArray(),
       d.exercisePrefs.toArray(),
+      d.exerciseMemos.toArray(),
     ]),
   )
   return {
     format: BACKUP_FORMAT,
     version: BACKUP_VERSION,
     exportedAt: Date.now(),
-    data: { programs, sessions, sets, bodyweights, customExercises, settings, exercisePrefs },
+    data: { programs, sessions, sets, bodyweights, customExercises, settings, exercisePrefs, exerciseMemos },
   }
 }
 
@@ -602,9 +677,11 @@ export function validateBackup(raw: unknown): Backup {
 /** Replace ALL local data with the backup (atomic). Sets that belong to no workout are left out. */
 export async function importBackup(raw: unknown, d: FormaDB = db) {
   const b = validateBackup(raw)
-  const tables = [d.programs, d.sessions, d.sets, d.bodyweights, d.customExercises, d.settings, d.exercisePrefs]
+  const tables = [d.programs, d.sessions, d.sets, d.bodyweights, d.customExercises, d.settings, d.exercisePrefs, d.exerciseMemos, d.meta]
   await d.transaction('rw', tables, async () => {
-    await Promise.all(tables.map((t) => t.clear()))
+    await Promise.all([d.programs, d.sessions, d.sets, d.bodyweights, d.customExercises, d.settings, d.exercisePrefs, d.exerciseMemos].map((t) => t.clear()))
+    // The focus cursor belongs to the replaced live session; migration flags stay.
+    await d.meta.where('key').startsWith(focusStateKey('')).delete()
     await d.programs.bulkPut(b.data.programs)
     await d.sessions.bulkPut(b.data.sessions)
     await d.sets.bulkPut(b.data.sets)
@@ -612,5 +689,16 @@ export async function importBackup(raw: unknown, d: FormaDB = db) {
     await d.customExercises.bulkPut(b.data.customExercises)
     await d.settings.bulkPut(b.data.settings)
     await d.exercisePrefs.bulkPut(b.data.exercisePrefs ?? [])
+    await d.exerciseMemos.bulkPut(b.data.exerciseMemos ?? memosFromPrefs(b.data.exercisePrefs ?? []))
   })
+}
+
+/** Memos rebuilt from v1 setup memory (backups made before v2). */
+function memosFromPrefs(prefs: readonly ExercisePrefs[]): ExerciseMemo[] {
+  const out: ExerciseMemo[] = []
+  for (const p of prefs) {
+    const items = cleanMemoItems((p.setup ?? []).map((s) => ({ key: String(s.label ?? ''), value: String(s.value ?? '') })))
+    if (items.length) out.push({ exerciseId: p.exerciseId, items, updatedAt: p.updatedAt || Date.now() })
+  }
+  return out
 }

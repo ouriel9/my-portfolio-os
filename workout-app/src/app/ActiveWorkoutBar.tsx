@@ -28,7 +28,7 @@ import { Duration, formatClock } from '@/ui/Duration'
 import { Num } from '@/ui/Num'
 import { CaretUpIcon, TimerIcon } from '@/ui/icons'
 import { useActiveSession } from './hooks'
-import { routes } from './routes'
+import { useLiveWorkoutRoute } from './liveRoute'
 
 export function ActiveWorkoutBar() {
   const session = useActiveSession()
@@ -38,6 +38,7 @@ export function ActiveWorkoutBar() {
 
 function Bar({ session }: { session: Session }) {
   const [location] = useLocation()
+  const liveRoute = useLiveWorkoutRoute()
   const t = useStrings(workoutStrings)
   const c = useStrings(common)
   const index = useWorkoutIndex(session)
@@ -58,7 +59,7 @@ function Bar({ session }: { session: Session }) {
 
   return (
     <Link
-      href={routes.workout}
+      href={liveRoute}
       aria-label={label}
       className="flex h-14 w-full items-center gap-3 border-t border-line bg-surface px-4 outline-offset-[-2px] active:bg-press"
     >

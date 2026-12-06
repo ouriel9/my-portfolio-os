@@ -23,7 +23,7 @@ test('editor: Undo toasts stay clear of Add exercise, removal after removal', as
   await onboard(page, { locale: 'en' })
   await openWorkoutAEditor(page)
   const add = page.getByRole('button', { name: 'Add exercise' })
-  for (const name of ['Decline Barbell Bench Press', 'Pec Deck (Machine Fly)', 'Face Pull']) {
+  for (const name of ['Decline Barbell Bench Press', 'Pec Deck (Machine Fly)', 'Cable Reverse Fly']) {
     await page.getByRole('button', { name: `Edit ${name}` }).click()
     await page.getByRole('button', { name: 'Remove exercise' }).click()
     const toast = page.locator('[data-sonner-toast][data-y-position="bottom"]').filter({ hasText: `Removed ${name}` })

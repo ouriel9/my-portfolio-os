@@ -65,6 +65,7 @@ const exerciseOk = withId(
 )
 const settingsOk = (s: Rec) => s.id === 'app'
 const prefsOk = (p: Rec) => str(p.exerciseId)
+const memoOk = (m: Rec) => str(m.exerciseId) && arrOf(m.items, (i) => str(i.key) && str(i.value))
 
 /** True when every record has the fields the app reads without a fallback. */
 export function backupShapeOk(d: Backup['data']): boolean {
@@ -76,7 +77,8 @@ export function backupShapeOk(d: Backup['data']): boolean {
     arrOf(d.bodyweights, bodyweightOk) &&
     arrOf(d.customExercises, exerciseOk) &&
     arrOf(d.settings, settingsOk) &&
-    (d.exercisePrefs == null || arrOf(d.exercisePrefs, prefsOk))
+    (d.exercisePrefs == null || arrOf(d.exercisePrefs, prefsOk)) &&
+    (d.exerciseMemos == null || arrOf(d.exerciseMemos, memoOk))
   )
 }
 

@@ -17,6 +17,7 @@ import { Link, useLocation, useParams } from 'wouter'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useBodyweights, useSession, useSessionSets } from '@/app/hooks'
 import { routes } from '@/app/routes'
+import { useLiveWorkoutRoute } from '@/app/liveRoute'
 import { deleteSession, getExerciseSets, removeSet, updateSession, updateSet } from '@/core/repo'
 import { isWorkingSet } from '@/core/stats'
 import type { PRKind } from '@/core/stats'
@@ -92,6 +93,7 @@ export default function SessionDetailPage() {
   const { locale, text } = useL()
   const { sessionId } = useParams<{ sessionId: string }>()
   const [, navigate] = useLocation()
+  const liveRoute = useLiveWorkoutRoute()
   const session = useSession(sessionId)
   const sets = useSessionSets(sessionId)
   const lookup = useExerciseLookup()
@@ -164,7 +166,7 @@ export default function SessionDetailPage() {
     return (
       <>
         <PageHeader title={s.workout(session.title)} back={routes.history} compact />
-        <EmptyScreen title={s.inProgressTitle} description={s.inProgressBody} action={{ label: s.openWorkout, onClick: () => navigate(routes.workout) }} />
+        <EmptyScreen title={s.inProgressTitle} description={s.inProgressBody} action={{ label: s.openWorkout, onClick: () => navigate(liveRoute) }} />
       </>
     )
   }
