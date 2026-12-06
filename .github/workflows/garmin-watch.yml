@@ -17,6 +17,9 @@ on:
     paths:
       - 'workout-app/garmin/**'
       - '.github/workflows/garmin-watch.yml'
+      # The phone side of the app id; tools/check.mjs compares it with the manifest.
+      - 'workout-app/src/native/workoutSession.ts'
+      - 'workout-app/docs/V2-CONTRACTS.md'
   workflow_dispatch:
 
 permissions:

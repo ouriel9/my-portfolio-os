@@ -21,8 +21,10 @@
 
 - בסוף המנוחה השעון רוטט פעם אחת (וצפצוף כשצלילי השעון פעילים) ומדליק את המסך.
 - השעון סופר בעצמו בין הודעות הטלפון, כך שהשעון והספירה לאחור זזים גם כשהחיבור איטי.
-- כשהטלפון לא זמין, בראש המסך מופיע באדום „אין חיבור לטלפון“. הלחיצות נשלחות שוב פעם אחת,
-  והחיבור חוזר לבד.
+- כשהטלפון לא זמין, בראש המסך מופיע באדום „אין חיבור לטלפון“. לחיצה שהשליחה שלה נכשלה, או לא
+  הסתיימה תוך 8 שניות, נשלחת שוב פעם אחת, והחיבור חוזר לבד.
+- תיקון חזרות ב־UP / DOWN נשלח חצי שנייה אחרי הלחיצה האחרונה, ונשאר על המסך גם אם בינתיים
+  מגיע מהטלפון עדכון שעוד לא כולל אותו.
 
 ### כפתורים
 
@@ -34,7 +36,8 @@
 | **לחיצה ארוכה על BACK** | תפריט: סיום מנוחה, סיום אימון (עם אישור), יציאה מהאפליקציה |
 | **לחיצה ארוכה על UP**, או נגיעה ארוכה | אותו תפריט |
 
-בזמן אימון החלקות על המסך לא עושות כלום, כדי ששרוול או מגבת לא ישנו חזרות או יבטלו פעולה.
+בזמן אימון רק הכפתורים משנים חזרות ומבטלים פעולה. החלקות על המסך לא עושות כלום, כך ששרוול
+או מגבת לא משנים את מה שנרשם (נגיעה קצרה במסך עדיין שווה ל־START).
 
 ## צד הטלפון
 
@@ -112,7 +115,8 @@ monkeyc -d epix2pro51mm -f monkey.jungle -o forma.prg -y /path/to/developer_key.
 | אין רטט בסוף המנוחה | הרטט של השעון כבוי: **הגדרות → מערכת → צלילים ורטט**. גם מצב „נא לא להפריע“ עלול להשתיק. הרטט מגיע רק כשהאפליקציה פתוחה בשעון. |
 | רטט כפול או הודעה שמסתירה את המסך בסוף המנוחה | Garmin Connect מעביר לשעון גם את ההתראה של Forma בטלפון. אפשר לכבות את Forma בהתראות של Garmin Connect (הגדרות ההתראות של המכשיר → אפליקציות). |
 | לחיצה ארוכה על BACK לא פותחת תפריט | יש קושחות ששומרות את הלחיצה הזו לעצמן. לחיצה ארוכה על UP או נגיעה ארוכה במסך פותחות את אותו תפריט. |
-| „אין חיבור לטלפון“ באדום | Bluetooth כבוי, Garmin Connect לא פועל, או שהטלפון לא שלח עדכון יותר מדקה. השעון מבקש מצב מחדש כל 15 שניות. |
+| „אין חיבור לטלפון“ באדום | Bluetooth כבוי, Garmin Connect לא פועל, או שהטלפון לא שלח עדכון יותר מדקה. השעון מבקש מצב מחדש כל 15 שניות. גם עדכון ישן, שחיכה בשעון מלפני פתיחת האפליקציה (למשל כש־Forma נסגרה בטלפון באמצע אימון), מוצג כך עד שמגיע עדכון חדש, והשעונים בו מקודמים לפי הזמן שעבר. |
+| החלקה ימינה באמצע אימון יוצאת מהאפליקציה | בחלק מהקושחות של Garmin החלקה ימינה מהקצה השמאלי היא תמיד „חזרה“, גם כשהאפליקציה מתעלמת ממנה. האימון ממשיך בטלפון; פותחים שוב את Forma בשעון והמצב חוזר. אפשר גם לכבות את מסך המגע בהגדרות המערכת של השעון. |
 | עברית עם מספרים מוצגת בסדר מוזר | השעון מסדר עברית לבד; טקסט מעורב (מספרים בתוך עברית) לא נבדק על השעון עצמו. אפשר לבחור **שפת השעון: English** ב־Forma. |
 
 ## English summary
@@ -121,9 +125,12 @@ monkeyc -d epix2pro51mm -f monkey.jungle -o forma.prg -y /path/to/developer_key.
   built for 47 mm and 42 mm). The phone runs the workout; the watch shows it (idle, exercise
   intro, set timer, rest ring with countdown and the next set, workout complete) and sends presses
   back. One vibration (plus a tone when watch tones are on) when the rest reaches zero.
-- **Buttons:** START or a tap = start / finish the set; UP / DOWN in rest = reps ±1; BACK = undo
-  (leaves the app when no workout runs); long-press BACK, hold UP or touch-and-hold = menu (end
-  rest, end workout with confirmation, exit app).
+- **Buttons:** START or a tap = start / finish the set; UP / DOWN in rest = reps ±1 (sent half a
+  second after the last press, kept on screen until the phone shows it); BACK = undo (leaves the
+  app when no workout runs); long-press BACK, hold UP or touch-and-hold = menu (end rest, end
+  workout with confirmation, exit app). During a workout swipes do nothing: only the buttons
+  change reps or undo, so a sleeve cannot (the swipe behaviours pass through to an `onSwipe` that
+  ignores them, and BACK acts only on a press the watch saw going down).
 - **Phone:** Garmin Connect installed and the watch paired; Forma → Settings → Watch and controls
   → Garmin watch on. Watch language there picks English or Hebrew exercise names.
 - **CI:** add repository secrets `GARMIN_USERNAME` / `GARMIN_PASSWORD` (a free Garmin account with
@@ -135,7 +142,12 @@ monkeyc -d epix2pro51mm -f monkey.jungle -o forma.prg -y /path/to/developer_key.
 - **Local build:** VS Code + Monkey C extension + SDK Manager; `monkeyc -d epix2pro51mm -f
   monkey.jungle -o forma.prg -y developer_key.der -w`. `node workout-app/garmin/tools/check.mjs`
   runs the checks that need no SDK.
+- **Link:** a press whose delivery fails, or does not finish within 8 s, is sent once more; when
+  that fails too the screen says "Phone not connected". A state that waited in the watch's mailbox from before the app opened
+  is counted forward by its age and shown as not connected until a fresh one arrives.
 - **Troubleshooting:** app not found → the manifest id must equal `CONNECT_IQ_APP_ID`;
   "Update needed" → protocol mismatch, update the side it names; no vibration → watch sound and
   vibration settings / do not disturb; double buzz → turn Forma off in Garmin Connect
-  notifications.
+  notifications; a swipe right exits the app mid-workout → some Garmin firmware always treats the
+  left-edge swipe as back; the workout goes on on the phone, reopen Forma on the watch (or turn the
+  touch screen off in the watch's system settings).

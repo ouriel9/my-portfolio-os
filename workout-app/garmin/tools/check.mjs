@@ -12,9 +12,11 @@
 //      60 x 60.
 //   4. Source: every .mc file balances at bracket / string / comment level.
 //   5. Symbols: calls into this app's own modules and classes name members that
-//      exist, `new X()` names a class that exists, and every Toybox API symbol used
-//      is on the list below, which was checked against the SDK documentation
-//      (a new one must be checked and added).
+//      exist, `new X()` names a class that exists, every Toybox API symbol used
+//      is on the list below, members used on Toybox objects (a Dc, a KeyEvent, the
+//      DeviceSettings ...) are on their type's list, and any other method call is
+//      one of this app's or a known Lang method. The lists were checked against the
+//      SDK documentation (a new symbol must be checked and added).
 //
 // Usage: node workout-app/garmin/tools/check.mjs   (exit code 1 on any error)
 
@@ -53,16 +55,44 @@ const VERIFIED_API = new Set([
   'Lang.Dictionary', 'Lang.Double', 'Lang.Float', 'Lang.Long', 'Lang.Number', 'Lang.String',
   'Math.sqrt',
   'System.exit', 'System.getDeviceSettings', 'System.getTimer',
+  'Time.now',
   'Timer.Timer',
   'WatchUi.BehaviorDelegate', 'WatchUi.CONFIRM_YES', 'WatchUi.ClickEvent', 'WatchUi.Confirm',
   'WatchUi.Confirmation', 'WatchUi.ConfirmationDelegate', 'WatchUi.InputDelegates',
-  'WatchUi.KEY_ESC', 'WatchUi.KeyEvent', 'WatchUi.Menu2', 'WatchUi.Menu2InputDelegate',
+  'WatchUi.KEY_DOWN', 'WatchUi.KEY_ESC', 'WatchUi.KEY_UP', 'WatchUi.KeyEvent', 'WatchUi.Menu2',
+  'WatchUi.Menu2InputDelegate',
   'WatchUi.MenuItem', 'WatchUi.SLIDE_DOWN', 'WatchUi.SLIDE_IMMEDIATE', 'WatchUi.SLIDE_UP',
   'WatchUi.SwipeEvent', 'WatchUi.View', 'WatchUi.Views', 'WatchUi.loadResource',
   'WatchUi.popView', 'WatchUi.pushView', 'WatchUi.requestUpdate',
 ])
 const TOYBOX = ['Application', 'Attention', 'Communications', 'Graphics', 'Lang', 'Math',
-  'System', 'Timer', 'WatchUi']
+  'System', 'Time', 'Timer', 'WatchUi']
+
+// Members of Toybox objects (methods and fields), per type, as the API docs list
+// them. Only what the app uses or may plausibly use; anything else fails.
+const TOYBOX_MEMBERS = {
+  'Graphics.Dc': ['clear', 'drawArc', 'drawCircle', 'drawLine', 'drawText', 'fillCircle',
+    'fillRoundedRectangle', 'getFontHeight', 'getHeight', 'getTextWidthInPixels', 'getWidth',
+    'setAntiAlias', 'setColor', 'setPenWidth'],
+  'WatchUi.KeyEvent': ['getKey', 'getType'],
+  'WatchUi.ClickEvent': ['getCoordinates', 'getType'],
+  'WatchUi.SwipeEvent': ['getDirection'],
+  'WatchUi.MenuItem': ['getId', 'getLabel', 'getSubLabel'],
+  'WatchUi.Menu2': ['addItem'],
+  'Timer.Timer': ['start', 'stop'],
+  'System.DeviceSettings': ['phoneConnected', 'tonesOn', 'vibrateOn'],
+  'Communications.PhoneAppMessage': ['data'],
+  'Time.Moment': ['value'],
+}
+// Expressions whose Toybox type is known without a variable.
+const TOYBOX_CHAINS = [
+  [/\bSystem\.getDeviceSettings\(\s*\)\.(\w+)/g, 'System.DeviceSettings'],
+  [/\bTime\.now\(\s*\)\.(\w+)/g, 'Time.Moment'],
+]
+// Methods of Lang values (String, Number, Float, Array, Dictionary) the app calls,
+// plus the superclass `initialize`.
+const LANG_METHODS = new Set(['add', 'equals', 'find', 'format', 'initialize', 'length', 'put',
+  'size', 'slice', 'substring', 'toCharArray', 'toFloat', 'toNumber', 'toString'])
 
 // Superclass members our classes call unqualified, and Monkey C built-ins.
 const INHERITED_OR_BUILTIN = new Set(['method', 'initialize'])
@@ -276,6 +306,7 @@ for (const file of sources) {
 }
 const scopes = lexed.flatMap(({ file, code }) => declarations(code, file))
 const byName = new Map(scopes.map((s) => [s.name, s]))
+const allMembers = new Set(scopes.flatMap((s) => [...s.members]))
 const lineOf = (code, index) => code.slice(0, index).split('\n').length
 
 if (entryClass) {
@@ -338,6 +369,44 @@ for (const { file, code } of lexed) {
       if (name === 's' && m[1] === 'txt') continue // s.txt.X is checked as its own receiver
       if (!target.members.has(m[1])) err(where(m.index), `${name}.${m[1]}: ${cls} has no member ${m[1]}`)
     }
+  }
+
+  // Toybox objects: a variable's type comes from `name as Type`, `var name = new Type(`
+  // or `var name = System.getDeviceSettings()`; its members must be on the type's list.
+  const typed = new Map()
+  const declare = (name, type, index) => {
+    if (!TOYBOX_MEMBERS[type]) return
+    if (typed.has(name) && typed.get(name) !== type) {
+      err(where(index), `${name} is both ${typed.get(name)} and ${type} in this file: give them different names`)
+    }
+    typed.set(name, type)
+  }
+  for (const m of code.matchAll(/\b(\w+)\s+as\s+([\w.]+)/g)) declare(m[1], m[2], m.index)
+  for (const m of code.matchAll(/\bvar\s+(\w+)\s*=\s*new\s+([\w.]+)\s*\(/g)) declare(m[1], m[2], m.index)
+  for (const m of code.matchAll(/\bvar\s+(\w+)\s*=\s*System\.getDeviceSettings\(\s*\)\s*;/g)) {
+    declare(m[1], 'System.DeviceSettings', m.index)
+  }
+  for (const [name, type] of typed) {
+    for (const m of code.matchAll(new RegExp(`(?<![.\\w])${name}\\.(\\w+)`, 'g'))) {
+      if (!TOYBOX_MEMBERS[type].includes(m[1])) err(where(m.index), `${name}.${m[1]}: ${type} has no member ${m[1]} on the verified list`)
+    }
+  }
+  const chained = new Set() // positions of the '.' before a member checked here
+  for (const [re, type] of TOYBOX_CHAINS) {
+    for (const m of code.matchAll(re)) {
+      chained.add(m.index + m[0].lastIndexOf('.'))
+      if (!TOYBOX_MEMBERS[type].includes(m[1])) err(where(m.index), `${type} has no member ${m[1]} on the verified list`)
+    }
+  }
+
+  // Any other method call: a member of this app's classes / modules, or a Lang method.
+  for (const m of code.matchAll(/(\b[A-Za-z_]\w*|[)\]])\s*\.\s*([A-Za-z_]\w*)\s*\(/g)) {
+    const [, recv, method] = m
+    if (TOYBOX.includes(recv) || byName.has(recv) || typed.has(recv)) continue // checked above
+    if (code[m.index - 1] === '.') continue // a.b.c(): the last step is checked when a.b is known
+    if (chained.has(m.index + m[0].lastIndexOf('.'))) continue
+    if (allMembers.has(method) || LANG_METHODS.has(method)) continue
+    err(where(m.index), `.${method}() is not a method of this app or a known Lang method`)
   }
 
   // Unqualified calls inside our classes / modules must be members (or built-ins).
