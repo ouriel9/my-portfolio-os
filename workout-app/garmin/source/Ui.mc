@@ -96,58 +96,77 @@ module Ui {
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
-    // A name on one line at yOne when it fits, else on two lines at yA and yB
-    // (broken at a space; the second line shortened if it has to be).
-    function twoLines(dc as Graphics.Dc, y1 as Number, yA as Number, yB as Number, r as Number,
+    // `text` centred on y1: on one line when it fits, else on two lines one font
+    // height apart (as the firmware spaces lines), broken at a space. Each font,
+    // largest first, gets both tries before the next one: two big lines read
+    // better at a glance than one small line. In the smallest font the second
+    // line is shortened if it has to be.
+    function twoLines(dc as Graphics.Dc, y1 as Number, r as Number,
             text as String, fonts as Array<Graphics.FontDefinition>, color as Number) as Void {
         if (text.length() == 0) {
             return;
         }
         var x = dc.getWidth() / 2;
-        for (var i = 0; i < fonts.size(); i++) {
+        var just = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+        var n = fonts.size();
+        for (var i = 0; i < n; i++) {
             var f = fonts[i];
             if (dc.getTextWidthInPixels(text, f) <= roomFor(dc, f, x, y1, r)) {
                 dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-                dc.drawText(x, y1, f, text, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+                dc.drawText(x, y1, f, text, just);
                 return;
             }
-        }
-        for (var j = 0; j < fonts.size(); j++) {
-            var g = fonts[j];
-            var last = j == fonts.size() - 1;
-            var w1 = roomFor(dc, g, x, yA, r);
-            var w2 = roomFor(dc, g, x, yB, r);
-            var cut = breakAt(dc, text, g, w1);
+            var pitch = dc.getFontHeight(f);
+            var yA = y1 - pitch / 2;
+            var yB = yA + pitch;
+            var w2 = roomFor(dc, f, x, yB, r);
+            var cut = breakAt(dc, text, f, roomFor(dc, f, x, yA, r), w2, i == n - 1);
             if (cut > 0) {
                 var a = text.substring(0, cut);
                 var b = text.substring(cut + 1, text.length());
-                if (a != null && b != null && (last || dc.getTextWidthInPixels(b, g) <= w2)) {
+                if (a != null && b != null) {
                     dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-                    dc.drawText(x, yA, g, a, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-                    dc.drawText(x, yB, g, fit(dc, b, g, w2),
-                        Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+                    dc.drawText(x, yA, f, a, just);
+                    dc.drawText(x, yB, f, fit(dc, b, f, w2), just);
                     return;
                 }
             }
         }
         // One long word: a single shortened line.
-        line(dc, x, y1, r, text, [fonts[fonts.size() - 1]] as Array<Graphics.FontDefinition>, color);
+        line(dc, x, y1, r, text, [fonts[n - 1]] as Array<Graphics.FontDefinition>, color);
     }
 
-    // Index of the last space such that the text before it fits maxW, or -1.
-    function breakAt(dc as Graphics.Dc, text as String, f as Graphics.FontDefinition, maxW as Number) as Number {
+    // The space to break `text` at: the part before it fits maxA, the part after
+    // it fits maxB, and the longer of the two is as short as it can be (even
+    // lines). When no space gives that and `longTail` is set, the last space whose
+    // first part fits (the second line gets shortened). -1 when nothing works.
+    function breakAt(dc as Graphics.Dc, text as String, f as Graphics.FontDefinition,
+            maxA as Number, maxB as Number, longTail as Boolean) as Number {
         var chars = text.toCharArray();
         var cut = -1;
+        var best = 0;
+        var last = -1;
         for (var i = 1; i < chars.size(); i++) {
             if (chars[i] == ' ') {
                 var head = text.substring(0, i);
-                if (head == null || dc.getTextWidthInPixels(head, f) > maxW) {
+                var tail = text.substring(i + 1, text.length());
+                if (head == null || tail == null) {
                     break;
                 }
-                cut = i;
+                var wa = dc.getTextWidthInPixels(head, f);
+                if (wa > maxA) {
+                    break;
+                }
+                last = i;
+                var wb = dc.getTextWidthInPixels(tail, f);
+                var worst = wa > wb ? wa : wb;
+                if (wb <= maxB && (cut < 0 || worst < best)) {
+                    cut = i;
+                    best = worst;
+                }
             }
         }
-        return cut;
+        return cut < 0 && longTail ? last : cut;
     }
 
     // Seconds as m:ss, or h:mm:ss from an hour on.

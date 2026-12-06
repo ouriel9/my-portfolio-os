@@ -1,5 +1,7 @@
 <strings>
     <string id="AppName">Forma</string>
+    <!-- 1 when these strings read right to left: lines drawn in pieces put them in that order. -->
+    <string id="Rtl">0</string>
 
     <string id="Idle">Start a workout on the phone</string>
     <string id="Connecting">Connecting to the phone</string>

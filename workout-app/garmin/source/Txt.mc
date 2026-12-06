@@ -28,6 +28,7 @@ class Txt {
     var exitApp as String;
     var confirmEnd as String;
     var undoLabel as String;
+    var rtl as Boolean; // the strings read right to left (Hebrew)
 
     function initialize() {
         appName = WatchUi.loadResource(Rez.Strings.AppName) as String;
@@ -54,5 +55,6 @@ class Txt {
         exitApp = WatchUi.loadResource(Rez.Strings.ExitApp) as String;
         confirmEnd = WatchUi.loadResource(Rez.Strings.ConfirmEnd) as String;
         undoLabel = WatchUi.loadResource(Rez.Strings.Undo) as String;
+        rtl = (WatchUi.loadResource(Rez.Strings.Rtl) as String).equals("1");
     }
 }

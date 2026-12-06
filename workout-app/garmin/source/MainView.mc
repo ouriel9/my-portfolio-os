@@ -121,8 +121,8 @@ class MainView extends WatchUi.View {
                 hint = t.noPhoneHint;
             }
         }
-        Ui.twoLines(dc, y(0.53), y(0.5), y(0.585), r, msg, _fSmall, Ui.INK2);
-        Ui.twoLines(dc, y(0.71), y(0.69), y(0.76), r, hint, _fTiny, Ui.INK3);
+        Ui.twoLines(dc, y(0.54), r, msg, _fSmall, Ui.INK2);
+        Ui.twoLines(dc, y(0.755), r, hint, _fTiny, Ui.INK3);
     }
 
     // ---- The phone speaks another protocol version ---------------------------
@@ -132,7 +132,7 @@ class MainView extends WatchUi.View {
         var r = textR(false);
         Ui.line(dc, _cx, y(0.36), r, s.txt.updateTitle, _fName, Ui.ACCENT);
         var msg = s.proto == Proto.WATCH_OLD ? s.txt.updateWatch : s.txt.updatePhone;
-        Ui.twoLines(dc, y(0.53), y(0.5), y(0.585), r, msg, _fSmall, Ui.INK2);
+        Ui.twoLines(dc, y(0.54), r, msg, _fSmall, Ui.INK2);
     }
 
     // ---- READY: the exercise intro, before the first press -------------------
@@ -142,8 +142,8 @@ class MainView extends WatchUi.View {
         var t = s.txt;
         var r = textR(false);
         topLine(dc, now, r, t.exerciseLabel + " " + fraction(s.exNo, s.exCount), Ui.INK3);
-        Ui.twoLines(dc, y(0.35), y(0.305), y(0.4), r, s.exName, _fName, Ui.INK);
-        Ui.line(dc, _cx, y(0.545), r, t.setLabel + " " + fraction(s.setNo, s.setCount), _fSmall, Ui.INK2);
+        Ui.twoLines(dc, y(0.355), r, s.exName, _fName, Ui.INK);
+        Ui.line(dc, _cx, y(0.555), r, t.setLabel + " " + fraction(s.setNo, s.setCount), _fSmall, Ui.INK2);
         Ui.line(dc, _cx, y(0.695), r, s.target, _fTarget, Ui.INK);
         Ui.startCue(dc, Ui.ACCENT);
     }
@@ -208,6 +208,9 @@ class MainView extends WatchUi.View {
     }
 
     // "^v 8 reps": the chevrons sit on the left, the side of the UP / DOWN buttons.
+    // The number and the word are two draws (two fonts), so the firmware cannot
+    // order them: in Hebrew the number goes to the right of the word ("^v חזרות 8",
+    // read right to left as "8 חזרות").
     private function drawReps(dc as Graphics.Dc, yr as Number) as Void {
         var s = _s;
         var num = s.reps.toString();
@@ -229,11 +232,17 @@ class MainView extends WatchUi.View {
         Ui.chevron(dc, cxv, yr + dy, chev / 2, chev / 4, false);
         dc.setPenWidth(1);
 
+        var xn = x0 + chev + gap;
+        var xu = xn + nw + gap;
+        if (s.txt.rtl) {
+            xu = x0 + chev + gap;
+            xn = xu + uw + gap;
+        }
         var jl = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
         dc.setColor(Ui.INK, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x0 + chev + gap, yr, nf, num, jl);
+        dc.drawText(xn, yr, nf, num, jl);
         dc.setColor(Ui.INK3, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x0 + chev + gap + nw + gap, yr, uf, unit, jl);
+        dc.drawText(xu, yr, uf, unit, jl);
     }
 
     // ---- DONE: every set logged; START finishes and saves ---------------------

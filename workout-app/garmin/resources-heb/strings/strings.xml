@@ -1,5 +1,6 @@
 <strings>
     <string id="AppName">Forma</string>
+    <string id="Rtl">1</string>
 
     <string id="Idle">אפשר להתחיל אימון בטלפון</string>
     <string id="Connecting">התחברות לטלפון</string>
