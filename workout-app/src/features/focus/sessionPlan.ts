@@ -57,7 +57,14 @@ function step(plan: FocusPlan, set: PlanSet, values: FocusValues, restAfterSec: 
 }
 
 /** The remaining walk from the cursor (what the native mirror steps through on its own). */
-export function toSessionPlan(plan: FocusPlan, state: FocusState, opts: SessionPlanOptions): SessionPlan {
+/** Per exercise in plan order: sets not skipped, and sets logged (the native progress segments). */
+export type ExerciseSetCounts = Array<{ total: number; done: number }>
+
+/**
+ * `exerciseSets` is the optional field NATIVE reads for exact Android 16 progress segments
+ * (docs/v2-requests/native.md §1); typed here until the SessionPlan interface carries it.
+ */
+export function toSessionPlan(plan: FocusPlan, state: FocusState, opts: SessionPlanOptions): SessionPlan & { exerciseSets: ExerciseSetCounts } {
   const steps: SessionPlanStep[] = []
   const status = { ...state.status }
   let cur = currentSet(plan, state)
@@ -87,6 +94,10 @@ export function toSessionPlan(plan: FocusPlan, state: FocusState, opts: SessionP
     exerciseCount: p.exerciseCount,
     mediaControl: opts.mediaControl,
     garmin: opts.garmin,
+    exerciseSets: plan.exercises.map((ex) => ({
+      total: ex.sets.filter((x) => state.status[x.setId] !== 'skipped').length,
+      done: ex.sets.filter((x) => state.status[x.setId] === 'done').length,
+    })),
   }
 }
 

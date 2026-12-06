@@ -58,6 +58,21 @@ describe('toSessionPlan / toSnapshot', () => {
   })
 })
 
+describe('toSessionPlan exerciseSets (native progress segments)', () => {
+  it('counts sets per exercise, without skipped ones', () => {
+    expect(toSessionPlan(plan, initFocusState(plan, T0), opts).exerciseSets).toEqual([
+      { total: 3, done: 0 },
+      { total: 1, done: 0 },
+    ])
+    let s = tap(tap(initFocusState(plan, T0), T0), T0 + 1000) // warm-up logged
+    s = focusReducer(plan, s, { type: 'SKIP_SET', at: T0 + 2000 }).state // b1 skipped
+    expect(toSessionPlan(plan, s, opts).exerciseSets).toEqual([
+      { total: 2, done: 1 },
+      { total: 1, done: 0 },
+    ])
+  })
+})
+
 describe('watchCommandToNative', () => {
   it('maps watch buttons to native commands', () => {
     expect(watchCommandToNative({ t: 'cmd', p: 1, c: 'skip', rv: 1 })).toEqual({ c: 'endRest' })

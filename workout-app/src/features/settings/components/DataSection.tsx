@@ -31,6 +31,7 @@ import {
   type ImportErrorCode,
   type StorageStatus,
 } from '../backup'
+import { getWorkoutSession } from '@/native/workoutSession'
 import { relocalizePrograms } from '../relocalize'
 import { fill } from '../rich'
 import { LANGUAGE_NAMES, settingsStrings } from '../strings'
@@ -73,6 +74,7 @@ export function DataSection() {
    */
   const replaceWith = async (backup: Backup) => {
     skipRest() // a running rest timer belongs to a workout that is about to disappear
+    void getWorkoutSession().stop().catch(() => undefined) // and so does the live-workout notification
     const device = { ...current, locale: getLocale() }
     await importBackup(backup)
     const s = backup.data.settings.find((x) => x.id === 'app')
@@ -117,6 +119,7 @@ export function DataSection() {
 
   const deleteAll = async () => {
     skipRest()
+    void getWorkoutSession().stop().catch(() => undefined)
     await wipeAllData()
     await setSettings({ locale: getLocale(), theme: 'system', units: 'kg' })
     toast(t.deleteAllDone)
