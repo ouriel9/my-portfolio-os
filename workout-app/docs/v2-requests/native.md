@@ -30,6 +30,9 @@ that replaces the data. In those cases the native notification keeps showing the
 Native drops a session after 12 h without any start / update / press, but that is only a
 safety net.
 
+**Status.** The classic view's finish / discard is done (commit 2356d34, `WorkoutPage.tsx`).
+Still open: the Train page, a backup import, and the app-start check.
+
 **Request.** Call `void getWorkoutSession().stop().catch(() => {})` in those places. Or, once at
 app start, call it when there is no active session. It is cheap and does nothing when nothing
 is running.
