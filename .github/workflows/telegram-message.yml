@@ -1,0 +1,40 @@
+# Sends a short text message to the owner's Telegram chat (the same bot / chat the APK builds post to).
+# Manual only. Secrets: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
+name: Telegram message
+
+on:
+  workflow_dispatch:
+    inputs:
+      text:
+        description: 'Message text'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Send message
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TEXT: ${{ inputs.text }}
+        run: |
+          set -euo pipefail
+          if [ -z "${TELEGRAM_BOT_TOKEN:-}" ] || [ -z "${TELEGRAM_CHAT_ID:-}" ]; then
+            echo "::error::Add the TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID repository secrets first."
+            exit 1
+          fi
+          code=$(curl -sS -o "$RUNNER_TEMP/telegram.json" -w '%{http_code}' \
+            --form-string "chat_id=${TELEGRAM_CHAT_ID}" \
+            --form-string "text=${TEXT:0:4000}" \
+            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage")
+          if [ "$code" != "200" ]; then
+            echo "::error::Telegram sendMessage returned HTTP $code: $(head -c 300 "$RUNNER_TEMP/telegram.json")"
+            exit 1
+          fi
+          echo "Sent."
