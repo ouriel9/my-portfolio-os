@@ -1,0 +1,279 @@
+/**
+ * Pure geometry for the cue diagrams (tested in geometry.test.ts).
+ *
+ * Angles are MATH degrees at a vertex: 0 = east (screen right), 90 = north (screen up),
+ * counter-clockwise positive. SVG y grows downward, so `polar` flips the sine.
+ * Physical geometry is never mirrored in RTL (a 30° bench is the same picture in both languages);
+ * only text and timelines follow the reading direction.
+ */
+import type { AngleSubject, PathShape, PulleyHeight } from '@/core/types'
+
+export interface Pt {
+  x: number
+  y: number
+}
+
+const rad = (deg: number) => (deg * Math.PI) / 180
+const r2 = (n: number) => Math.round(n * 100) / 100 || 0
+
+/** Point at `r` from (cx, cy) in direction `deg` (math degrees). */
+export function polar(cx: number, cy: number, r: number, deg: number): Pt {
+  return { x: r2(cx + r * Math.cos(rad(deg))), y: r2(cy - r * Math.sin(rad(deg))) }
+}
+
+/**
+ * SVG arc from direction a0 to a1 around (cx, cy), the short way when |a1 − a0| ≤ 180
+ * (always counter-clockwise from the smaller to the larger angle).
+ */
+export function arcPath(cx: number, cy: number, r: number, a0: number, a1: number): string {
+  const lo = Math.min(a0, a1)
+  const hi = Math.max(a0, a1)
+  const p0 = polar(cx, cy, r, lo)
+  const p1 = polar(cx, cy, r, hi)
+  const large = hi - lo > 180 ? 1 : 0
+  // Counter-clockwise in math terms = sweep-flag 0 in SVG's y-down space.
+  return `M ${p0.x} ${p0.y} A ${r} ${r} 0 ${large} 0 ${p1.x} ${p1.y}`
+}
+
+/** Closed pie slice between a0 and a1 (a range band). */
+export function wedgePath(cx: number, cy: number, r: number, a0: number, a1: number): string {
+  return `M ${cx} ${cy} L ${arcPath(cx, cy, r, a0, a1).slice(2)} Z`
+}
+
+/**
+ * The direction (math degrees) of the measured element for a diagram value, and the direction
+ * of the reference it is measured from (see docs/V2-CONTRACTS.md §3 "angle"):
+ *  - bench: pivot at the seat end, backrest rising to the left; reference = horizontal (left).
+ *  - torso: hip pivot, the lifter faces right; 0 = upright (north), + leans forward (right).
+ *  - joint: segment A points left, B opens by the interior angle (180 = straight, pointing right).
+ *  - cable: from the hands, the cable rises (+) to the right toward the pulley; reference = horizontal.
+ */
+export function angleDirection(subject: AngleSubject, value: number): { element: number; reference: number } {
+  switch (subject) {
+    case 'bench':
+      return { element: 180 - clamp(value, 0, 90), reference: 180 }
+    case 'torso':
+      return { element: 90 - clamp(value, -90, 90), reference: 90 }
+    case 'joint':
+      return { element: 180 - clamp(value, 0, 180), reference: 180 }
+    case 'cable':
+      return { element: clamp(value, -90, 90), reference: 0 }
+  }
+}
+
+export const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
+
+/** "65°", "15–30°" (ascending magnitudes); a minus is U+2212. */
+export function formatDegrees(from: number, to: number, signed = false): string {
+  const f = (n: number) => {
+    const v = Math.round(n * 10) / 10
+    const s = String(Math.abs(v))
+    return signed && v < 0 ? `−${s}` : s
+  }
+  if (from === to) return `${f(from)}°`
+  const lo = Math.min(from, to)
+  const hi = Math.max(from, to)
+  if (!signed) {
+    // Magnitudes on one side of zero ("10–20°" for −20…−10).
+    const a = Math.min(Math.abs(lo), Math.abs(hi))
+    const b = Math.max(Math.abs(lo), Math.abs(hi))
+    return a === b ? `${f(a)}°` : `${f(a)}–${f(b)}°`
+  }
+  return `${f(lo)}–${f(hi)}°`
+}
+
+/** A range that crosses the reference (e.g. a torso rocking from 3° back to 12° forward). */
+export const crossesZero = (from: number, to: number) => Math.min(from, to) < 0 && Math.max(from, to) > 0
+
+/** Where a text label sits around a vertex at `deg`: anchor + a small baseline nudge. */
+export function labelAnchor(deg: number): { anchor: 'start' | 'middle' | 'end'; dy: number } {
+  const c = Math.cos(rad(deg))
+  const s = Math.sin(rad(deg))
+  const anchor = c > 0.35 ? 'start' : c < -0.35 ? 'end' : 'middle'
+  // Labels below the vertex hang from their top edge, above it sit on their baseline.
+  const dy = s > 0.35 ? 0 : s < -0.35 ? 0.8 : 0.35
+  return { anchor, dy }
+}
+
+/** Bounding box of points, padded; returns an SVG viewBox string and its size. */
+export function viewBoxOf(points: Pt[], pad: number | { x: number; y: number }): { viewBox: string; w: number; h: number; x: number; y: number } {
+  const px = typeof pad === 'number' ? pad : pad.x
+  const py = typeof pad === 'number' ? pad : pad.y
+  const xs = points.map((p) => p.x)
+  const ys = points.map((p) => p.y)
+  const x = Math.floor(Math.min(...xs) - px)
+  const y = Math.floor(Math.min(...ys) - py)
+  const w = Math.ceil(Math.max(...xs) + px) - x
+  const h = Math.ceil(Math.max(...ys) + py) - y
+  return { viewBox: `${x} ${y} ${w} ${h}`, w, h, x, y }
+}
+
+/** Arrowhead triangle at `tip`, pointing along (dx, dy) (SVG space). */
+export function arrowHead(tip: Pt, dx: number, dy: number, size = 10): string {
+  const len = Math.hypot(dx, dy) || 1
+  const ux = dx / len
+  const uy = dy / len
+  const bx = tip.x - ux * size
+  const by = tip.y - uy * size
+  const w = size * 0.55
+  const a = { x: r2(bx - uy * w), y: r2(by + ux * w) }
+  const b = { x: r2(bx + uy * w), y: r2(by - ux * w) }
+  return `${r2(tip.x)},${r2(tip.y)} ${a.x},${a.y} ${b.x},${b.y}`
+}
+
+/* ───────────────────────── pulley ───────────────────────── */
+
+/**
+ * Pulley height as a fraction of the lifter's standing height (floor = 0, top of the head = 1).
+ * Anthropometric averages: knee ≈ 0.285, hip crease ≈ 0.5, navel ≈ 0.6, nipple line ≈ 0.72,
+ * acromion ≈ 0.82; above-shoulder ≈ 5–12 cm over it; a crossover tower ≈ 1.2× a person.
+ */
+export const PULLEY_FRACTION: Record<PulleyHeight, number> = {
+  floor: 0.045,
+  shin: 0.16,
+  knee: 0.285,
+  hip: 0.5,
+  navel: 0.6,
+  chest: 0.72,
+  shoulder: 0.82,
+  'above-shoulder': 0.875,
+  forehead: 0.935,
+  'above-head': 1.05,
+  top: 1.17,
+}
+
+/** Tower height as a fraction of the lifter's height. */
+export const TOWER_FRACTION = 1.22
+
+/* ───────────────────────── path ───────────────────────── */
+
+export interface PathGeometry {
+  d: string
+  start: Pt
+  end: Pt
+  /** Direction of travel at the end (SVG space), for the arrowhead. */
+  endDir: { dx: number; dy: number }
+  /** Direction away from the start, for a second arrowhead on two-way paths. */
+  startDir?: { dx: number; dy: number }
+  /** Faint reference lines (plumb line, radius lines). */
+  guides: string[]
+  /** Pivot of an arc. */
+  pivot?: Pt
+  twoWay?: boolean
+}
+
+/** The hand / bar path shapes in a 200 × 200 box. */
+export function pathGeometry(shape: PathShape): PathGeometry {
+  switch (shape) {
+    case 'vertical':
+      return {
+        d: 'M 100 166 L 100 34',
+        start: { x: 100, y: 166 },
+        end: { x: 100, y: 34 },
+        endDir: { dx: 0, dy: -1 },
+        startDir: { dx: 0, dy: 1 },
+        guides: ['M 100 190 L 100 10'],
+        twoWay: true,
+      }
+    case 'j-curve': {
+      // Bench press: from the lower chest the bar drifts back toward the shoulders, then finishes
+      // straight up over them (the hook of the J at the bottom, the stem at the top).
+      return {
+        d: 'M 128 168 C 126 128, 84 112, 82 72 L 82 36',
+        start: { x: 128, y: 168 },
+        end: { x: 82, y: 36 },
+        endDir: { dx: 0, dy: -1 },
+        guides: ['M 82 190 L 82 12'],
+      }
+    }
+    case 'arc': {
+      const c = { x: 100, y: 150 }
+      const a0 = 160
+      const a1 = 20
+      const s = polar(c.x, c.y, 92, a0)
+      const e = polar(c.x, c.y, 92, a1)
+      // Tangent at the end of a clockwise (on screen) sweep from a0 to a1.
+      const t = rad(a1)
+      return {
+        d: `M ${s.x} ${s.y} A 92 92 0 0 1 ${e.x} ${e.y}`,
+        start: s,
+        end: e,
+        endDir: { dx: r2(Math.sin(t)), dy: r2(Math.cos(t)) },
+        guides: [`M ${c.x} ${c.y} L ${s.x} ${s.y}`, `M ${c.x} ${c.y} L ${e.x} ${e.y}`],
+        pivot: c,
+      }
+    }
+    case 'diagonal':
+      return {
+        d: 'M 58 162 L 142 38',
+        start: { x: 58, y: 162 },
+        end: { x: 142, y: 38 },
+        endDir: { dx: 84, dy: -124 },
+        guides: ['M 58 186 L 58 20'],
+      }
+  }
+}
+
+/* ───────────────────────── tempo ───────────────────────── */
+
+/** Total seconds of a rep, to one decimal. */
+export function tempoTotal(phases: ReadonlyArray<{ sec: number }>): number {
+  return Math.round(phases.reduce((s, p) => s + Math.max(0, p.sec), 0) * 10) / 10
+}
+
+/**
+ * Relative widths (flex-grow) of the tempo segments: proportional to seconds, but no segment
+ * narrower than `minShare` of the whole, so a 0.3 s phase still has room for its label.
+ */
+export function tempoShares(phases: ReadonlyArray<{ sec: number }>, minShare = 0.14): number[] {
+  const total = tempoTotal(phases)
+  if (!phases.length) return []
+  if (total <= 0) return phases.map(() => 1 / phases.length)
+  const raw = phases.map((p) => Math.max(0, p.sec) / total)
+  const floor = Math.min(minShare, 1 / phases.length)
+  const small = raw.map((s) => s < floor)
+  const fixed = small.filter(Boolean).length * floor
+  const restRaw = raw.reduce((s, v, i) => (small[i] ? s : s + v), 0)
+  return raw.map((s, i) => (small[i] ? floor : restRaw > 0 ? (s / restRaw) * (1 - fixed) : 0)).map((s) => Math.round(s * 1000) / 1000)
+}
+
+/* ───────────────────────── fitting text into a drawing ───────────────────────── */
+
+export interface TextBox {
+  at: Pt
+  deg: number
+  text: string
+}
+
+/**
+ * A viewBox that holds the drawing's points AND its labels drawn at `fontPx` CSS pixels, for a
+ * drawing shown `containerPx` wide and at most `maxHeightPx` tall. The text size in viewbox units
+ * depends on the scale, which depends on the box, so it settles in a few rounds.
+ * Returns the box, the label font size in units (`fontSize`) and the CSS width to give the <svg>.
+ */
+export function fitViewBox(
+  points: Pt[],
+  labels: TextBox[],
+  opts: { containerPx: number; maxHeightPx: number; fontPx: number; pad: number },
+): { x: number; y: number; w: number; h: number; fontSize: number; widthPx: number } {
+  const container = opts.containerPx > 0 ? opts.containerPx : 300
+  let box = viewBoxOf(points, opts.pad)
+  let fontSize = opts.fontPx
+  let widthPx = container
+  for (let round = 0; round < 5; round++) {
+    widthPx = Math.min(container, (opts.maxHeightPx * box.w) / box.h)
+    fontSize = (opts.fontPx * box.w) / widthPx
+    const all = [...points]
+    for (const l of labels) {
+      const { anchor, dy } = labelAnchor(l.deg)
+      const w = l.text.length * fontSize * 0.58
+      const x0 = anchor === 'start' ? l.at.x : anchor === 'end' ? l.at.x - w : l.at.x - w / 2
+      const top = l.at.y + dy * fontSize - 0.78 * fontSize
+      all.push({ x: x0, y: top }, { x: x0 + w, y: top + fontSize })
+    }
+    const next = viewBoxOf(all, opts.pad)
+    if (next.w === box.w && next.h === box.h && next.x === box.x && next.y === box.y) break
+    box = next
+  }
+  return { x: box.x, y: box.y, w: box.w, h: box.h, fontSize: r2(fontSize), widthPx: Math.round(widthPx) }
+}
