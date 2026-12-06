@@ -358,24 +358,27 @@ function ReminderGroup({ program }: { program: Program }) {
         <ListRow
           label={<label htmlFor={`reminder-time-${program.id}`}>{t.reminderTime}</label>}
           trailing={
-            <input
-              id={`reminder-time-${program.id}`}
-              type="time"
-              step={300}
-              required
-              value={time}
-              dir="ltr"
-              onChange={(e) => {
-                // The Android picker commits once ("Set"); typing on a desktop commits complete values only.
-                const v = e.target.value
-                setTime(v)
-                if (v && v !== reminder.time) void save({ time: v })
-              }}
-              className={cn(
-                fieldClass,
-                'num h-11 w-[7.5rem] shrink-0 px-3 text-center [color-scheme:dark] light:[color-scheme:light]',
-              )}
-            />
+            // fieldClass is w-full: the wrapper sets the width.
+            <span className="w-[8.5rem] shrink-0">
+              <input
+                id={`reminder-time-${program.id}`}
+                type="time"
+                step={300}
+                required
+                value={time}
+                dir="ltr"
+                onChange={(e) => {
+                  // The Android picker commits once ("Set"); typing on a desktop commits complete values only.
+                  const v = e.target.value
+                  setTime(v)
+                  if (v && v !== reminder.time) void save({ time: v })
+                }}
+                className={cn(
+                  fieldClass,
+                  'num h-11 px-3 text-center [color-scheme:dark] light:[color-scheme:light]',
+                )}
+              />
+            </span>
           }
         />
       )}
