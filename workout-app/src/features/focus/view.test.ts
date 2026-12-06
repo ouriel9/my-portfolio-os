@@ -37,7 +37,9 @@ function plan(): FocusPlan {
   })
 }
 
-function after(p: FocusPlan, events: Omit<FocusEvent, 'at'>[], start = T0): FocusState {
+type Action = FocusEvent extends infer E ? (E extends unknown ? Omit<E, 'at'> : never) : never
+
+function after(p: FocusPlan, events: Action[], start = T0): FocusState {
   let s = initFocusState(p, start)
   let at = start
   for (const e of events) s = focusReducer(p, s, { ...e, at: (at += 1000) } as FocusEvent).state
