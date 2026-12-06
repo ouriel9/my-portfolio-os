@@ -1,21 +1,27 @@
 /**
- * Seated dumbbell curl (supinated) — and the shared builder for the seated
- * hammer curl.
+ * Seated incline dumbbell curl, 65° backrest (supinated) — and the shared
+ * builder for the seated incline hammer curl.
  *
- * Setup: sitting tall at the foot end of a flat bench (sit bones ~18 cm from
- * the front edge), thighs about horizontal, feet flat about hip-width, shoulders
- * down and back. A dumbbell hangs in each hand beside the bench, upper arms
- * vertical at the sides. A little abduction (≈ 10–13°) plus ~10° of external
- * rotation (the elbow's natural carrying angle) keeps the curl plane sagittal
- * so the inner dumbbell heads clear the seat edge and pass just outside the
- * thighs (checked numerically while authoring: ≥ 0 cm against the thigh
- * capsule over the whole rep).
+ * Setup (owner's set-up, spec §0 / §1.3): an adjustable bench with the SEAT at
+ * its lowest (flat) setting and the BACKREST reclined to 65° from the floor,
+ * i.e. ~25° back from vertical — a mild recline, NOT the deep 45° incline
+ * curl. Hips all the way back in the seat crease; the back, the shoulder
+ * blades and the back of the head rest on the pad for the whole set (settled
+ * on the pad like the seated presses: sit bones on the seat, upper back and
+ * head on the back pad). Knees ≈ 90°, feet flat about hip-width.
  *
- * Movement: only the elbows flex (FK arms relative to the thorax). The
- * dumbbells trace a forward-and-up arc around the elbows, the upper arms
- * drift forward ≤ 12°, the torso / scapulae / legs never move. Full extension
- * at the bottom (elbow ≈ 6°), forearms just past vertical at the top
- * (elbow ≈ 136°), 1 s squeeze, slow ~2.6 s lowering. Both arms together.
+ * Arms: the upper arms hang VERTICALLY (world), so with the reclined trunk
+ * they sit ~25° behind the torso line (shoulder extension relative to the
+ * thorax, solved numerically). A little abduction (≈ 10°) and external
+ * rotation keep the curl plane sagittal so the dumbbells hang beside the
+ * bench frame, below the back pad, a hand's width behind the hips.
+ *
+ * Movement: only the elbows flex (FK arms relative to the thorax). The upper
+ * arms stay still until the forearms pass horizontal, then drift forward
+ * ≤ 8° (world) at the top. Full extension at the bottom (elbow ≈ 6°); the top
+ * stops with the forearms ~35–45° short of vertical (elbow ≈ 132–136°) —
+ * with a vertical upper arm that is the end of the biceps' range, not a
+ * shortened rep. 1 s squeeze, slow ~2.6 s lowering. Both arms together.
  *
  * The body drives the props: the FK fists give each dumbbell's centre and the
  * thumb direction gives its handle axis (supinated: handle left-right; hammer:
@@ -23,14 +29,15 @@
  */
 import { Bench, Dumbbell } from '../props'
 import { type ArmSpec, type PoseSpec, type Side, solvePose, thumbDir } from '../rig/pose'
-import { HIP_HALF_WIDTH, SIT_DEPTH } from '../rig/proportions'
-import { type V3, mix } from './helpers'
+import { HIP_HALF_WIDTH } from '../rig/proportions'
+import { type V3, mix, solve1d } from './helpers'
+import { settleSupine } from './b1-bench-body'
 import { rep } from './timing'
 import { type Clip, defineClip } from './types'
 import type { MuscleId } from '@/core/types'
 
-/** The bench is shifted back so the hip sits this far ahead of its seat/back hinge (seat front edge ~14 cm ahead of the hip). */
-const HIP_ON_SEAT = 0.2
+/** Backrest angle from the floor (owner: ≈ 65°, about 25° back from vertical). */
+export const CURL_BENCH_ANGLE = 65
 
 export interface SeatedCurlOptions {
   id: string
@@ -49,13 +56,15 @@ export interface SeatedCurlOptions {
   camera: { azimuthDeg: number; elevationDeg: number; zoom?: number }
 }
 
+/** World forward drift of the upper arm at the top of the curl (deg). */
+const TOP_DRIFT = 7
+
 export function makeSeatedCurl(o: SeatedCurlOptions) {
-  // bench along Z behind the lifter; the figure sits on the seat end, facing +Z
-  const bench = new Bench({ position: [0, 0, -HIP_ON_SEAT] })
+  // seat toward +Z (the lifter faces +Z), back pad reclined toward −Z
+  const bench = new Bench({ position: [0, 0, 0], angle: CURL_BENCH_ANGLE, seatAngle: 0 })
   const dbL = new Dumbbell()
   const dbR = new Dumbbell()
-  const seatTop = bench.padPoint(-0.2)[1]
-  const feetX = o.feetX ?? HIP_HALF_WIDTH + 0.02
+  const feetX = o.feetX ?? HIP_HALF_WIDTH + 0.03
   const rot = o.rotate ?? [0, 0]
 
   const timing = rep({
@@ -66,28 +75,41 @@ export function makeSeatedCurl(o: SeatedCurlOptions) {
     labels: { concentric: 'curl', eccentric: 'down', bottom: 'squeeze' },
   })
 
-  /** Torso, legs and head: fixed for the whole set. */
+  // ── trunk on the pad: sit bones on the seat, upper back + head on the back pad, no arch
+  const scap = { elevation: -0.25, protraction: -0.4 }
+  const setup = settleSupine(bench, { tilt: 0, seat: true, scap, headGap: 0.003 })
+  const hip = setup.solved.joints.pelvis
+  // knees ≈ 90°, shins about vertical, feet flat
+  const footZ = hip[2] + 0.44
   const BODY: PoseSpec = {
-    root: { pos: [0, seatTop + SIT_DEPTH, 0], pitch: 0 },
-    spine: { flex: -2 },
-    neck: { flex: 4 },
-    scapula: { l: { elevation: -0.3, protraction: -0.35 }, r: { elevation: -0.3, protraction: -0.35 } },
+    ...setup.BASE,
     legs: {
-      l: { plant: [feetX, 0, 0.47], toe: [0.15, 0, 1] },
-      r: { plant: [-feetX, 0, 0.47], toe: [-0.15, 0, 1] },
+      l: { plant: [feetX, 0, footZ], toe: [0.15, 0, 1] },
+      r: { plant: [-feetX, 0, footZ], toe: [-0.15, 0, 1] },
     },
   }
 
+  const fkArm = (flex: number, p: number): ArmSpec => ({
+    fk: { flex, abduct: mix(o.abduct[0], o.abduct[1], p), rotate: mix(rot[0], rot[1], p), elbow: mix(6, o.elbowTop, p) },
+    pronation: mix(o.pronation[0], o.pronation[1], p),
+    wristFlex: mix(0, 6, p),
+    hand: 'grip',
+  })
+  /** World angle of the left upper arm from vertical in the sagittal plane (+ = elbow ahead of the shoulder). */
+  const sagittalTilt = (flex: number, p: number) => {
+    const s = solvePose({ ...BODY, arms: { l: fkArm(flex, p) } })
+    const d = [s.joints.lElbow[0] - s.joints.lShoulder[0], s.joints.lElbow[1] - s.joints.lShoulder[1], s.joints.lElbow[2] - s.joints.lShoulder[2]]
+    return (Math.atan2(d[2], -d[1]) * 180) / Math.PI
+  }
+  // thorax-relative flexion that hangs the upper arm vertically (≈ −25°: the arm sits behind the reclined trunk)
+  const FLEX_HANG = solve1d((f) => sagittalTilt(f, 0), -60, 20)
+  const FLEX_TOP = solve1d((f) => sagittalTilt(f, 1) - TOP_DRIFT, -60, 30)
+
   /** FK arm at rep progress p (0 = arms straight, 1 = top of the curl). */
   function arm(p: number): ArmSpec {
-    // upper arm stays pinned until the forearm passes horizontal, then drifts a few degrees forward
+    // the upper arm stays pinned until the forearm passes horizontal, then drifts a few degrees forward
     const drift = Math.max(0, (p - 0.45) / 0.55)
-    return {
-      fk: { flex: mix(1, 12, drift * drift), abduct: mix(o.abduct[0], o.abduct[1], p), rotate: mix(rot[0], rot[1], p), elbow: mix(6, o.elbowTop, p) },
-      pronation: mix(o.pronation[0], o.pronation[1], p),
-      wristFlex: mix(0, 6, p),
-      hand: 'grip',
-    }
+    return fkArm(mix(FLEX_HANG, FLEX_TOP, drift * drift), p)
   }
 
   const clip: Clip<{ bench: Bench; dbL: Dumbbell; dbR: Dumbbell }> = defineClip({
@@ -100,6 +122,8 @@ export function makeSeatedCurl(o: SeatedCurlOptions) {
     props: { bench, dbL, dbR },
     contacts: [
       { landmark: 'sitBones', prop: 'bench', anchor: 'seatPad', mode: 'surface' },
+      { landmark: 'upperBack', prop: 'bench', anchor: 'backPad', mode: 'surface' },
+      { landmark: 'headBack', prop: 'bench', anchor: 'backPad', mode: 'surface', tolerance: 0.025 },
       { landmark: 'lGrip', prop: 'dbL', anchor: 'grip' },
       { landmark: 'rGrip', prop: 'dbR', anchor: 'grip' },
     ],
@@ -124,12 +148,12 @@ export function makeSeatedCurl(o: SeatedCurlOptions) {
 
 export const seatedDumbbellCurl = makeSeatedCurl({
   id: 'seated-dumbbell-curl',
-  title: 'Seated dumbbell curl',
+  title: 'Seated incline dumbbell curl (65°)',
   // palms forward at the bottom, a touch more supination (little finger up) at the top
   pronation: [-78, -84],
-  abduct: [13, 9],
-  rotate: [-12, -8],
+  abduct: [12, 9],
+  rotate: [-15, -9],
   elbowTop: 136,
   muscles: { primary: ['biceps'], secondary: ['brachialis', 'forearms'] },
-  camera: { azimuthDeg: 38, elevationDeg: 8, zoom: 1.05 },
+  camera: { azimuthDeg: 58, elevationDeg: 8, zoom: 1.02 },
 })

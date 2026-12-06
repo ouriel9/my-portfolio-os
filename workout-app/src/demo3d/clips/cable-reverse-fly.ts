@@ -1,10 +1,15 @@
 /**
- * Cable reverse fly (crossover, pulleys at shoulder height, cables crossed).
+ * Cable reverse fly (crossover, two towers, cables crossed, pulleys a hand's
+ * width above shoulder height).
  *
  * Standing centred between the towers, feet hip-width, knees soft, torso
  * tall. The LEFT hand holds the RIGHT tower's D-handle and the RIGHT hand the
- * LEFT tower's, so the cables cross in front of the chest. The pulley line is
- * a short step in front of the chest so the crossed cables clear it at the T.
+ * LEFT tower's, so the cables cross in front of the chest. Both pulleys sit
+ * ~10 cm above the shoulder joints (≈ 8–10 cm above the acromion line), so
+ * each cable drops a few degrees from its pulley to the hand. The pulley line
+ * is a short step (45 cm) in front of the chest so the crossed cables clear
+ * the face at the start and still run in front of the body at the T (that is
+ * what keeps tension at the end of the sweep).
  *
  * Start: arms straight forward at shoulder height, hands crossed (~17°
  * horizontal adduction, the right wrist just over the left), elbows ~12°.
@@ -83,10 +88,12 @@ function arm(p: number, side: Side, shoulder: V3): GripArmSpec {
 }
 
 const S_MID = solvePose(body(0.5))
+/** Pulleys ~10 cm above the shoulder joints: "slightly above shoulder height" (spec §0 / §1.4). */
+const PULLEY_ABOVE_SHOULDER = 0.1
 const crossover = new OccludingCableCrossover({
   position: [0, 0, 0.45],
   halfSpan: 1.55,
-  pulleyHeight: S_MID.joints.lShoulder[1] - 0.01,
+  pulleyHeight: S_MID.joints.lShoulder[1] + PULLEY_ABOVE_SHOULDER,
   attachment: 'd-handle',
   restCable: 1.25,
 })
