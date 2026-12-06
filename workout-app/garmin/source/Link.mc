@@ -8,10 +8,13 @@ import Toybox.System;
 // the phone.
 //
 // Listeners can be called back synchronously from inside transmit(), so a
-// callback never transmits directly: it asks for the next tick instead.
+// callback never transmits directly: it asks for the next tick instead. A
+// transmit whose listener never answers (it happens) counts as failed after
+// SEND_TIMEOUT_MS, so one lost callback cannot stall every later press.
 class Link {
     const MAX_QUEUE = 6;
     const RETRY_MS = 700;
+    const SEND_TIMEOUT_MS = 8000;
 
     var failed as Boolean = false;
 
@@ -19,6 +22,8 @@ class Link {
     private var _busy as Boolean = false;
     private var _tries as Number = 0;
     private var _wakeAt as Number or Null = null;
+    private var _seq as Number = 0;    // the transmit in flight; callbacks of older ones are ignored
+    private var _sentAt as Number = 0; // System.getTimer() when it started
 
     function initialize() {
     }
@@ -48,6 +53,11 @@ class Link {
     }
 
     function tick(now as Number) as Void {
+        if (_busy && now - _sentAt > SEND_TIMEOUT_MS) {
+            // No answer from the listener: a failed try. A late callback is ignored.
+            _seq += 1;
+            finished(false);
+        }
         var at = _wakeAt;
         if (at != null && now - at >= 0) {
             _wakeAt = null;
@@ -55,8 +65,14 @@ class Link {
         }
     }
 
-    // Called by LinkListener.
-    function onSent(ok as Boolean) as Void {
+    // Called by LinkListener with the number of the transmit it belongs to.
+    function onSent(ok as Boolean, seq as Number) as Void {
+        if (_busy && seq == _seq) {
+            finished(ok);
+        }
+    }
+
+    private function finished(ok as Boolean) as Void {
         _busy = false;
         var now = System.getTimer();
         if (ok) {
@@ -80,10 +96,13 @@ class Link {
         }
         _busy = true;
         _tries += 1;
+        _seq += 1;
+        _sentAt = System.getTimer();
+        var seq = _seq;
         try {
-            Communications.transmit(_queue[0], null, new LinkListener(self));
+            Communications.transmit(_queue[0], null, new LinkListener(self, seq));
         } catch (e) {
-            onSent(false);
+            onSent(false, seq);
         }
     }
 
@@ -96,17 +115,19 @@ class Link {
 
 class LinkListener extends Communications.ConnectionListener {
     private var _link as Link;
+    private var _seq as Number;
 
-    function initialize(link as Link) {
+    function initialize(link as Link, seq as Number) {
         Communications.ConnectionListener.initialize();
         _link = link;
+        _seq = seq;
     }
 
     function onComplete() as Void {
-        _link.onSent(true);
+        _link.onSent(true, _seq);
     }
 
     function onError() as Void {
-        _link.onSent(false);
+        _link.onSent(false, _seq);
     }
 }

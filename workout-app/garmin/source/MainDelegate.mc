@@ -7,6 +7,14 @@ import Toybox.WatchUi;
 //   BACK             undo; held: the workout menu; outside a workout: leave the app
 //   hold UP          the workout menu (the watch's own menu gesture)
 //   touch and hold   the workout menu
+//
+// The touch screen makes behaviours too (epix2pro51mm simulator.json): a swipe
+// down is the previous page, a swipe up or left the next page, a swipe right that
+// starts at the left edge is back, a tap is select. A behaviour handler that
+// returns true hides the low-level event; one that returns false passes it on
+// (onKey for a button, onSwipe for a swipe). So the page behaviours always pass,
+// the buttons act in onKey and swipes end in onSwipe, which ignores them during a
+// workout: a sleeve or a towel cannot change reps or undo a set.
 class MainDelegate extends WatchUi.BehaviorDelegate {
     private var _s as Session;
 
@@ -15,17 +23,13 @@ class MainDelegate extends WatchUi.BehaviorDelegate {
         _s = s;
     }
 
+    // START, or a tap on the screen.
     function onSelect() as Boolean {
-        _s.pressStart(false);
+        _s.pressStart();
         return true;
     }
 
-    function onTap(evt as WatchUi.ClickEvent) as Boolean {
-        _s.pressStart(true);
-        return true;
-    }
-
-    function onHold(evt as WatchUi.ClickEvent) as Boolean {
+    function onHold(click as WatchUi.ClickEvent) as Boolean {
         _s.openMenu();
         return true;
     }
@@ -36,15 +40,34 @@ class MainDelegate extends WatchUi.BehaviorDelegate {
     }
 
     function onPreviousPage() as Boolean {
-        return _s.repsDelta(1);
+        return false;
     }
 
     function onNextPage() as Boolean {
-        return _s.repsDelta(-1);
+        return false;
     }
 
-    // During a workout swipes do nothing, so a sleeve cannot change reps or undo.
-    function onSwipe(evt as WatchUi.SwipeEvent) as Boolean {
+    function onBack() as Boolean {
+        return _s.backBehavior();
+    }
+
+    // The physical buttons, after their behaviour passed.
+    function onKey(evt as WatchUi.KeyEvent) as Boolean {
+        var key = evt.getKey();
+        if (key == WatchUi.KEY_UP) {
+            return _s.repsDelta(1);
+        }
+        if (key == WatchUi.KEY_DOWN) {
+            return _s.repsDelta(-1);
+        }
+        if (key == WatchUi.KEY_ESC) {
+            return _s.escKey();
+        }
+        return false;
+    }
+
+    // During a workout swipes do nothing.
+    function onSwipe(swipe as WatchUi.SwipeEvent) as Boolean {
         return _s.isActive();
     }
 
@@ -60,9 +83,5 @@ class MainDelegate extends WatchUi.BehaviorDelegate {
             return _s.escReleased();
         }
         return false;
-    }
-
-    function onBack() as Boolean {
-        return _s.backBehavior();
     }
 }

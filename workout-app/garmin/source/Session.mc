@@ -1,6 +1,7 @@
 import Toybox.Communications;
 import Toybox.Lang;
 import Toybox.System;
+import Toybox.Time;
 import Toybox.Timer;
 import Toybox.WatchUi;
 
@@ -20,6 +21,8 @@ class Session {
     const BACK_SWALLOW_MS = 600;
     const ESC_STALE_MS = 4000;
     const TOAST_MS = 1500;
+    const BOOT_MS = 10000;         // messages this soon after start may be old ones from the mailbox
+    const AGE_SLACK_S = 10;        // a state older than this (phone clock vs watch clock) waited there
 
     var txt as Txt;
     var viewVisible as Boolean = false;
@@ -67,7 +70,10 @@ class Session {
     // Optimistic changes: states older than our last command are ignored for a while.
     private var _holdRv as Number = 0;
     private var _holdUntil as Number or Null = null;
+    // A reps edit: waiting for its debounce, then sent and waiting for a state that shows it.
     private var _repsSendAt as Number or Null = null;
+    private var _sentReps as Number or Null = null;
+    private var _sentRepsUntil as Number = 0;
 
     // Input.
     private var _lastStartAt as Number = 0;
@@ -228,8 +234,9 @@ class Session {
     private function applyState(d as Dictionary, now as Number) as Void {
         var ts = Proto.num(d["ts"], 0);
         // Older than what is shown (a replayed mailbox message): skip it, unless
-        // the phone clock clearly jumped back.
-        if (hasState && ts < _lastTs && _lastTs - ts <= 3600) {
+        // the phone clock clearly jumped back (not while the mailbox may still be
+        // emptying).
+        if (hasState && ts < _lastTs && (_lastTs - ts <= 3600 || now - _startedAt <= BOOT_MS)) {
             return;
         }
         var rv = Proto.num(d["rv"], 0);
@@ -243,32 +250,48 @@ class Session {
 
         var wasRest = hasState && phase == Proto.PH_REST;
         var predicted = rlMs(now);
+        var ph = Proto.phase(Proto.str(d["ph"], "idle"));
+        var sn = Proto.num(d["sn"], 0);
+        var en = Proto.num(d["en"], 0);
+        // The rest on screen goes on (an extension or a refresh): same logged set.
+        var sameRest = wasRest && ph == Proto.PH_REST && sn == setNo && en == exNo;
+        var r = repsFrom(Proto.num(d["r"], 0), ph, sn, en, sameRest, now);
+        var late = lateBy(ts, now);
 
-        phase = Proto.phase(Proto.str(d["ph"], "idle"));
+        phase = ph;
         exName = Proto.str(d["ex"], "");
-        setNo = Proto.num(d["sn"], 0);
+        setNo = sn;
         setCount = Proto.num(d["sc"], 0);
-        exNo = Proto.num(d["en"], 0);
+        exNo = en;
         exCount = Proto.num(d["ec"], 0);
         load = Proto.str(d["w"], "");
-        reps = Proto.num(d["r"], 0);
+        reps = r;
         nextText = Proto.str(d["nx"], "");
         setsDone = Proto.num(d["sd"], 0);
         setsTotal = Proto.num(d["st"], 0);
-        _el0 = Proto.num(d["el"], 0);
-        _rl0 = Proto.numOrNull(d["rl"]);
-        _wt0 = Proto.num(d["wt"], 0);
+        // Counted forward from the time it was sent when it waited in the mailbox.
+        var el = Proto.num(d["el"], 0);
+        var rl = Proto.numOrNull(d["rl"]);
+        _el0 = el + late;
+        _rl0 = null;
+        if (rl != null) {
+            _rl0 = rl - late;
+        }
+        _wt0 = Proto.num(d["wt"], 0) + late;
         rev = rv;
         _recvAt = now;
         _lastTs = ts;
         hasState = true;
         target = targetOf(load, reps);
-        _repsSendAt = null;
+        if (late * 1000 > STALE_MS) {
+            // Old news: show it as such ("phone not connected") until a fresh state comes.
+            _lastMsgAt = now - STALE_MS - 1;
+        }
 
-        var rl = _rl0;
         if (phase == Proto.PH_REST && rl != null) {
-            var total = _el0 + rl;
+            var total = el + rl;
             _restTotal = total > 0 ? total : 1;
+            // Keyed on the phone clock, so it does not depend on `late`.
             var key = ts + rl;
             var oldKey = _restKey;
             var same = false;
@@ -279,7 +302,7 @@ class Session {
                 // A new (or moved) rest end: watch for zero from the next tick on.
                 _restKey = key;
                 _prevRlMs = null;
-            } else if (predicted != null && Ui.absN(rl * 1000 - predicted) <= 3000) {
+            } else if (predicted != null && Ui.absN((rl - late) * 1000 - predicted) <= 3000) {
                 // Same rest, consistent with our own count: keep counting, so a zero
                 // crossed between two messages still buzzes.
                 _prevRlMs = predicted;
@@ -291,6 +314,46 @@ class Session {
             _prevRlMs = null;
         }
         _dirty = true;
+    }
+
+    // The reps to show from a new state. An edit the phone has not shown back yet
+    // wins over it: the phone bumps rv on every refresh, so a newer state can still
+    // carry the old value.
+    private function repsFrom(r as Number, ph as Number, sn as Number, en as Number,
+            sameRest as Boolean, now as Number) as Number {
+        if (_repsSendAt != null) {
+            if (sameRest) {
+                return reps; // still being edited; sent when the debounce ends
+            }
+            if (ph == Proto.PH_WORKING && sn == setNo && en == exNo) {
+                // The phone already started the next set: the value would land on it.
+                _repsSendAt = null;
+            } else {
+                flushReps(); // the logged set is still the phone's to correct
+            }
+        }
+        var sent = _sentReps;
+        if (sent != null) {
+            if (sameRest && r != sent && now - _sentRepsUntil < 0) {
+                return reps; // the phone has not caught up with it yet
+            }
+            _sentReps = null;
+        }
+        return r;
+    }
+
+    // Seconds a state spent waiting in the mailbox before the app started, or 0.
+    // Only the first messages after start can be old; later ones arrive as sent,
+    // so a watch clock that is a little off cannot shift them.
+    private function lateBy(ts as Number, now as Number) as Number {
+        if (ts <= 0 || now - _startedAt > BOOT_MS) {
+            return 0;
+        }
+        var age = Time.now().value() - ts;
+        if (age <= AGE_SLACK_S) {
+            return 0;
+        }
+        return age < 86400 ? age : 86400;
     }
 
     // ---- Timer ----------------------------------------------------------------
@@ -394,15 +457,12 @@ class Session {
     // ---- Presses --------------------------------------------------------------
 
     // START (or a tap): start / finish the set by phase.
-    function pressStart(touch as Boolean) as Void {
+    function pressStart() as Void {
         var now = System.getTimer();
         if (now - _lastStartAt < START_DEBOUNCE_MS) {
             return;
         }
         _lastStartAt = now;
-        if (touch) {
-            Feedback.tap();
-        }
         if (proto != Proto.OK) {
             return;
         }
@@ -534,8 +594,11 @@ class Session {
         return isActive();
     }
 
-    // The BACK behaviour. It can arrive before the key release, after it, or
-    // without one at all; each press acts once either way.
+    // The back behaviour comes from the BACK button and from a swipe right that
+    // starts at the left edge. Only a press seen going down acts (once, whether the
+    // behaviour comes before the release or after it). Anything else is passed on
+    // (false) to onSwipe or onKey, which ignore it during a workout, so a sleeve
+    // cannot undo a set.
     function backBehavior() as Boolean {
         if (!isActive()) {
             return false;
@@ -547,7 +610,19 @@ class Session {
         if (up != null && System.getTimer() - up < BACK_SWALLOW_MS) {
             return true;
         }
-        undo();
+        return false;
+    }
+
+    // KEY_ESC as a whole press (onKey), after an unhandled back behaviour. Some
+    // firmware sends it for the edge swipe too, so it also acts only on a press
+    // seen going down, and is swallowed otherwise during a workout.
+    function escKey() as Boolean {
+        if (!isActive()) {
+            return false;
+        }
+        if (_escDownAt != null) {
+            return escReleased();
+        }
         return true;
     }
 
@@ -569,8 +644,11 @@ class Session {
         }
         _repsSendAt = null;
         _link.send(Proto.cmd("reps", reps, rev));
+        var now = System.getTimer();
         _holdRv = rev;
-        _holdUntil = System.getTimer() + HOLD_MS;
+        _holdUntil = now + HOLD_MS;
+        _sentReps = reps;
+        _sentRepsUntil = now + HOLD_MS;
     }
 
     private function hold(now as Number) as Void {
