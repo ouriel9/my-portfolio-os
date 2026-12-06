@@ -7,12 +7,13 @@
  */
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '@/core/db'
-import { startOfWeek } from '@/core/dates'
-import { getRecentSessionsForExercise, getSettings } from '@/core/repo'
+import { addDays, startOfDay, startOfWeek } from '@/core/dates'
+import { getMeta, getRecentSessionsForExercise, getSettings } from '@/core/repo'
 import { estimateSessionEnergy } from '@/core/energy'
 import type { SessionSets } from '@/core/progression'
 import type { Program, Session, Settings, WorkoutSet } from '@/core/types'
 import { mainWorkingLoad } from '@/features/workout/suggest'
+import { scheduleSinceKey } from '@/features/schedule/data'
 import { medianKcal } from './train'
 
 export type SessionLite = Pick<Session, 'id' | 'programId' | 'workoutId' | 'startedAt' | 'endedAt' | 'title'>
@@ -25,6 +26,14 @@ export interface TrainSnapshot {
   progress: { done: number; total: number; byExercise: Record<string, { done: number; total: number }> } | null
   /** Sessions started this week (oldest order not guaranteed). */
   week: SessionLite[]
+  /**
+   * Sessions started in the fixed-days window: the schedule's display week (Sunday- or
+   * Monday-first) and the 8 days before today, whichever starts earlier (yesterday's missed
+   * workout on the first day of a week). Newest first.
+   */
+  recent: SessionLite[]
+  /** When the active program's training days last changed (schedule/data.ts), null when unknown. */
+  scheduleSince: number | null
   /** Latest finished session of the active program's rotation (for the next workout). */
   lastRotation: Session | null
   /** End of the most recent finished session of any kind (break detection). */
@@ -47,13 +56,16 @@ const lite = (s: Session): SessionLite => ({
 async function loadTrain(): Promise<TrainSnapshot> {
   const settings = await getSettings()
   const program = settings.activeProgramId ? ((await db.programs.get(settings.activeProgramId)) ?? null) : null
-  const weekStart = startOfWeek(Date.now(), settings.weekStartsOn)
+  const now = Date.now()
+  const weekStart = startOfWeek(now, settings.weekStartsOn)
+  const recentStart = Math.min(startOfWeek(now, 0), startOfWeek(now, 1), addDays(startOfDay(now), -8))
   const workoutIds = new Set(program?.workouts.map((w) => w.id) ?? [])
 
   let active: Session | null = null
   let lastRotation: Session | null = null
   let lastFinishedAt: number | null = null
   const week: SessionLite[] = []
+  const recent: SessionLite[] = []
   const byWorkout: TrainSnapshot['byWorkout'] = {}
   let stop = false
 
@@ -68,6 +80,7 @@ async function loadTrain(): Promise<TrainSnapshot> {
     .until(() => stop)
     .each((s) => {
       if (s.startedAt >= weekStart) week.push(lite(s))
+      if (s.startedAt >= recentStart) recent.push(lite(s))
       if (s.endedAt == null) {
         if (!active) active = s
       } else {
@@ -81,7 +94,7 @@ async function loadTrain(): Promise<TrainSnapshot> {
           }
         }
       }
-      if (s.startedAt < weekStart && complete()) stop = true
+      if (s.startedAt < Math.min(weekStart, recentStart) && complete()) stop = true
     })
 
   let progress: TrainSnapshot['progress'] = null
@@ -98,7 +111,8 @@ async function loadTrain(): Promise<TrainSnapshot> {
   }
 
   const starts = (await db.sessions.orderBy('startedAt').keys()) as number[]
-  return { settings, program, active: act, progress, week, lastRotation, lastFinishedAt, byWorkout, starts }
+  const scheduleSince = program ? ((await getMeta<number>(scheduleSinceKey(program.id))) ?? null) : null
+  return { settings, program, active: act, progress, week, recent, scheduleSince, lastRotation, lastFinishedAt, byWorkout, starts }
 }
 
 export function useTrainSnapshot(): TrainSnapshot | undefined {

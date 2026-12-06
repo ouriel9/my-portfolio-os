@@ -6,11 +6,11 @@
  * "Resume" with elapsed time and set progress. Below: this week (inline, no
  * tiles) and the active program.
  */
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState, type ComponentProps, type ReactNode } from 'react'
 import { useLocation } from 'wouter'
-import { weekStreak } from '@/core/dates'
+import { dayKey, weekStreak } from '@/core/dates'
 import { startSession } from '@/core/repo'
-import type { Program, Session } from '@/core/types'
+import type { Program, ProgramWorkout, Session } from '@/core/types'
 import { useSettings } from '@/app/settings'
 import { useLatestBodyweight } from '@/app/hooks'
 import { routes } from '@/app/routes'
@@ -18,9 +18,9 @@ import { useLiveWorkoutRoute } from '@/app/liveRoute'
 import { useExerciseLookup } from '@/data/library'
 import { useL, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
-import { tap } from '@/native/haptics'
-import { Button, EmptyState, ListGroup, ListRow, Num, PageHeader, Skeleton, SkeletonGroup, SkeletonRow, toastError } from '@/ui'
-import { BarbellIcon, GearIcon, SwapIcon, WrenchIcon } from '@/ui/icons'
+import { select, tap } from '@/native/haptics'
+import { Button, EmptyState, IconButton, ListGroup, ListRow, Num, PageHeader, Skeleton, SkeletonGroup, SkeletonRow, toastError } from '@/ui'
+import { BarbellIcon, CheckIcon, GearIcon, MoonIcon, SwapIcon, WrenchIcon, XIcon } from '@/ui/icons'
 import { cn } from '@/ui/cn'
 import { useUnits } from '@/ui/units'
 import { BidiText } from '@/features/exercises/components/BidiText'
@@ -31,6 +31,11 @@ import { Interp } from '@/features/programs/components/Interp'
 import { NewProgramSheet } from '@/features/programs/components/NewProgramSheet'
 import { isShortName, letterFor, plateLabel, splitLabel } from '@/features/programs/model'
 import { programStrings } from '@/features/programs/strings'
+import { ScheduleStrip } from '@/features/schedule/components/ScheduleStrip'
+import { dismissMissed, useMissedDismissed } from '@/features/schedule/dismiss'
+import { whenPhrase } from '@/features/schedule/format'
+import { isWeekdays, scheduleWeek, scheduleWeekStart, weekProgress, type ScheduledDay, type ScheduleDay } from '@/features/schedule/schedule'
+import { scheduleStrings } from '@/features/schedule/strings'
 import {
   DayPlate,
   Elapsed,
@@ -42,9 +47,18 @@ import {
   useLastDoneLabel,
   WeekStrip,
 } from './components/TrainParts'
-import { useNextOverride } from './nextOverride'
+import { setNextOverride, useNextOverride } from './nextOverride'
 import { homeStrings } from './strings'
-import { breakNote, breakRestartKg, buildWeek, previewSuggestions, resolveNext, typicalMinutes, weekSessionCount } from './train'
+import {
+  breakNote,
+  breakRestartKg,
+  buildWeek,
+  previewSuggestions,
+  resolveNext,
+  resolveScheduledToday,
+  typicalMinutes,
+  weekSessionCount,
+} from './train'
 import { useLastLoads, useTrainSnapshot, useTypicalKcal, type TrainSnapshot } from './useTrain'
 
 export default function TrainPage() {
@@ -52,8 +66,11 @@ export default function TrainPage() {
   if (!snap) return <TrainSkeleton />
   if (snap.active) return <ActiveHero snap={snap} session={snap.active} />
   if (!snap.program) return <NoProgram />
+  if (isWeekdays(snap.program)) return <ScheduledTrain snap={snap} program={snap.program} />
   return <NextHero snap={snap} program={snap.program} />
 }
+
+type PickProps = ComponentProps<typeof PickWorkoutSheet>
 
 /* ───────────────────────── Header ───────────────────────── */
 
@@ -67,69 +84,54 @@ function HeaderActions() {
   )
 }
 
-/* ───────────────────────── Next workout ───────────────────────── */
+/* ───────────────────────── Next workout (rotation) ───────────────────────── */
 
 function NextHero({ snap, program }: { snap: TrainSnapshot; program: Program }) {
-  const liveRoute = useLiveWorkoutRoute()
   const t = useStrings(homeStrings)
   const p = useStrings(programStrings)
-  const c = useStrings(common)
-  const [, navigate] = useLocation()
-  const lookup = useExerciseLookup()
   const override = useNextOverride()
-  const lastDone = useLastDoneLabel()
-  const [pickOpen, setPickOpen] = useState(false)
-  const [starting, setStarting] = useState(false)
-
   const next = useMemo(
     () => resolveNext(program, snap.lastRotation ? [snap.lastRotation] : [], override),
     [program, snap.lastRotation, override],
   )
-  const workout = next?.workout ?? null
-  const ids = useMemo(() => workout?.exercises.map((e) => e.exerciseId) ?? [], [workout])
-  const loads = useLastLoads(ids)
-  const units = useUnits()
-  const { barKg } = useSettings()
-  // What the workout will suggest for each exercise (the logger's own call), so a break
-  // shows the lighter restart weights here too, and the note's day count matches its hints.
-  const suggestions = useMemo(
-    () => (loads && workout ? previewSuggestions(workout.exercises, lookup, loads, units, Date.now(), barKg) : {}),
-    [loads, workout, lookup, units, barKg],
+  if (!next) return <NoWorkouts program={program} />
+  return (
+    <WorkoutHero
+      snap={snap}
+      program={program}
+      workout={next.workout}
+      note={next.overridden ? t.pickedInstead(p.workout(next.rotation.name)) : null}
+      pick={{ rotation: next.rotation }}
+      after={<WeekSection snap={snap} program={program} />}
+    />
   )
-  const restart = useMemo(() => {
-    const out: Record<string, number | null> = {}
-    for (const s of workout?.exercises ?? []) out[s.id] = breakRestartKg(suggestions[s.id], loads?.[s.exerciseId]?.load)
-    return out
-  }, [suggestions, workout, loads])
-  const bodyweight = useLatestBodyweight()
-  const groupOf = useCallback((id: string) => lookup(id).group, [lookup])
-  const typicalKcal = useTypicalKcal(workout ? (snap.byWorkout[workout.id]?.sessionIds ?? []) : [], groupOf, bodyweight)
+}
 
-  if (!next || !workout) {
-    return (
-      <>
-        <PageHeader title={c.nav.train} actions={<HeaderActions />} />
-        <EmptyState fill title={t.noWorkoutsTitle} description={t.noWorkoutsBody} />
-        <StickyAction>
-          <Button size="lg" block onClick={() => navigate(routes.program(program.id))}>
-            {t.editProgram}
-          </Button>
-        </StickyAction>
-        <ProgramSection program={program} />
-      </>
-    )
-  }
+function NoWorkouts({ program }: { program: Program }) {
+  const t = useStrings(homeStrings)
+  const c = useStrings(common)
+  const [, navigate] = useLocation()
+  return (
+    <>
+      <PageHeader title={c.nav.train} actions={<HeaderActions />} />
+      <EmptyState fill title={t.noWorkoutsTitle} description={t.noWorkoutsBody} />
+      <StickyAction>
+        <Button size="lg" block onClick={() => navigate(routes.program(program.id))}>
+          {t.editProgram}
+        </Button>
+      </StickyAction>
+      <ProgramSection program={program} />
+    </>
+  )
+}
 
-  const index = program.workouts.findIndex((w) => w.id === workout.id)
-  const heading = p.workout(workout.name)
-  const info = snap.byWorkout[workout.id]
-  const minutes = typicalMinutes(info?.durations ?? [])
-  const kcal = typicalKcal ?? null
-  // Waits for the suggestions (loads) so the note never flips from one count to another.
-  const welcome = loads ? breakNote(snap.lastFinishedAt, Object.values(suggestions)) : null
-  const firstTime = !info && loads !== undefined && Object.keys(loads).length === 0
-
-  const start = async () => {
+/** Start a workout of the program and open the live screen (focus or classic). */
+function useStartWorkout(program: Program) {
+  const liveRoute = useLiveWorkoutRoute()
+  const t = useStrings(homeStrings)
+  const [, navigate] = useLocation()
+  const [starting, setStarting] = useState(false)
+  const start = async (workout: ProgramWorkout) => {
     if (starting) return
     setStarting(true)
     tap()
@@ -142,6 +144,67 @@ function NextHero({ snap, program }: { snap: TrainSnapshot; program: Program }) 
       setStarting(false)
     }
   }
+  return { start, starting }
+}
+
+/**
+ * The workout to train now: title plate, one meta line, what it contains (with the weights the
+ * workout will suggest) and one primary "Start workout A" in the thumb zone. Rotation and fixed
+ * days share it; `top` (fixed days: the week strip, the missed prompt) sits above the exercises.
+ */
+function WorkoutHero({
+  snap,
+  program,
+  workout,
+  note,
+  top,
+  pick,
+  after,
+}: {
+  snap: TrainSnapshot
+  program: Program
+  workout: ProgramWorkout
+  note?: string | null
+  top?: ReactNode
+  pick: Omit<PickProps, 'open' | 'onOpenChange' | 'program' | 'current' | 'lastDoneOf'>
+  after?: ReactNode
+}) {
+  const t = useStrings(homeStrings)
+  const p = useStrings(programStrings)
+  const c = useStrings(common)
+  const [, navigate] = useLocation()
+  const lookup = useExerciseLookup()
+  const lastDone = useLastDoneLabel()
+  const [pickOpen, setPickOpen] = useState(false)
+  const { start, starting } = useStartWorkout(program)
+
+  const ids = useMemo(() => workout.exercises.map((e) => e.exerciseId), [workout])
+  const loads = useLastLoads(ids)
+  const units = useUnits()
+  const { barKg } = useSettings()
+  // What the workout will suggest for each exercise (the logger's own call), so a break
+  // shows the lighter restart weights here too, and the note's day count matches its hints.
+  const suggestions = useMemo(
+    () => (loads ? previewSuggestions(workout.exercises, lookup, loads, units, Date.now(), barKg) : {}),
+    [loads, workout, lookup, units, barKg],
+  )
+  const restart = useMemo(() => {
+    const out: Record<string, number | null> = {}
+    for (const s of workout.exercises) out[s.id] = breakRestartKg(suggestions[s.id], loads?.[s.exerciseId]?.load)
+    return out
+  }, [suggestions, workout, loads])
+  const bodyweight = useLatestBodyweight()
+  const groupOf = useCallback((id: string) => lookup(id).group, [lookup])
+  const typicalKcal = useTypicalKcal(snap.byWorkout[workout.id]?.sessionIds ?? [], groupOf, bodyweight)
+
+  const index = program.workouts.findIndex((w) => w.id === workout.id)
+  const heading = p.workout(workout.name)
+  const info = snap.byWorkout[workout.id]
+  const minutes = typicalMinutes(info?.durations ?? [])
+  const kcal = typicalKcal ?? null
+  // Waits for the suggestions (loads) so the note never flips from one count to another.
+  const welcome = loads ? breakNote(snap.lastFinishedAt, Object.values(suggestions)) : null
+  const firstTime = !info && loads !== undefined && Object.keys(loads).length === 0
 
   return (
     <>
@@ -180,8 +243,10 @@ function NextHero({ snap, program }: { snap: TrainSnapshot; program: Program }) 
             ].filter(Boolean)}
           </MetaLine>
         </p>
-        {next.overridden && <p className="text-caption text-ink-2">{t.pickedInstead(p.workout(next.rotation.name))}</p>}
+        {note && <p className="text-caption text-ink-2">{note}</p>}
       </div>
+
+      {top}
 
       {welcome && (
         <div className="mx-4 mt-4 rounded-lg bg-surface px-4 py-3 light:border light:border-line">
@@ -225,7 +290,7 @@ function NextHero({ snap, program }: { snap: TrainSnapshot; program: Program }) 
             {firstTime && <p className="px-4 pt-2 text-caption text-ink-3">{t.firstTime}</p>}
           </div>
           <StickyAction>
-            <Button size="lg" block loading={starting} onClick={() => void start()}>
+            <Button size="lg" block loading={starting} onClick={() => void start(workout)}>
               {t.start(workout.name)}
             </Button>
           </StickyAction>
@@ -239,18 +304,256 @@ function NextHero({ snap, program }: { snap: TrainSnapshot; program: Program }) 
         </div>
       )}
 
-      <WeekSection snap={snap} program={program} />
+      {after}
       <ProgramSection program={program} />
 
       <PickWorkoutSheet
+        {...pick}
         open={pickOpen}
         onOpenChange={setPickOpen}
         program={program}
         current={workout}
-        rotation={next.rotation}
         lastDoneOf={(wid) => snap.byWorkout[wid]?.lastEndedAt ?? null}
       />
     </>
+  )
+}
+
+/* ───────────────────────── Fixed training days ───────────────────────── */
+
+/**
+ * Fixed-days mode (spec §4): today's workout as the hero with the week strip above its
+ * exercises; a rest day (or today done) shows what is next and "Train anyway"; yesterday's
+ * missed workout gets a gentle prompt to do it today instead.
+ */
+function ScheduledTrain({ snap, program }: { snap: TrainSnapshot; program: Program }) {
+  const s = useStrings(scheduleStrings)
+  const p = useStrings(programStrings)
+  const { locale } = useL()
+  const override = useNextOverride()
+  const dismissed = useMissedDismissed()
+  const now = Date.now()
+  const todayKey = dayKey(now)
+  const weekStart = scheduleWeekStart(locale)
+  // `now` moves every render; the strip only changes with the data or the day.
+  const week = useMemo(
+    () => scheduleWeek(program, snap.recent, Date.now(), weekStart, { since: snap.scheduleSince }),
+    [program, snap.recent, snap.scheduleSince, weekStart, todayKey],
+  )
+  const today = resolveScheduledToday({
+    program,
+    sessions: snap.recent,
+    override,
+    lastFinished: snap.lastRotation,
+    since: snap.scheduleSince,
+    dismissed,
+    now,
+  })
+
+  if (!program.workouts.length) return <NoWorkouts program={program} />
+
+  const byId = (id: string | null | undefined) => program.workouts.find((w) => w.id === id) ?? null
+  const planned = byId(today.planned)
+  const missed = byId(today.missed?.workoutId)
+  const missedPrompt = missed && (
+    <MissedPrompt
+      missed={missed}
+      instead={planned}
+      onMakeUp={() => {
+        select()
+        setNextOverride({ programId: program.id, workoutId: missed.id, at: Date.now(), makeUp: today.missed!.day })
+      }}
+      onDismiss={() => dismissMissed(dayKey(Date.now()))}
+    />
+  )
+  const strip = <WeekStripSection days={week} program={program} />
+
+  const hero = byId(today.hero?.workoutId)
+  if (hero && today.hero) {
+    const reason = today.hero.reason
+    const note =
+      reason === 'makeUp'
+        ? planned && planned.id !== hero.id
+          ? s.makeUpInstead(p.workout(planned.name))
+          : s.makeUpNote
+        : reason === 'picked'
+          ? planned
+            ? s.pickedInstead(p.workout(planned.name))
+            : s.pickedOnRest
+          : null
+    return (
+      <WorkoutHero
+        snap={snap}
+        program={program}
+        workout={hero}
+        note={note}
+        top={
+          <>
+            {strip}
+            {missedPrompt}
+          </>
+        }
+        pick={{
+          rotation: planned,
+          defaultLabel: s.plannedToday,
+          description: s.pickDescriptionDays,
+          rest: planned ? undefined : { label: s.restDay },
+        }}
+      />
+    )
+  }
+  return <DayOffHero snap={snap} program={program} done={today.doneToday} next={today.next} strip={strip} prompt={missedPrompt} planned={planned} />
+}
+
+/** Rest day, or today's workout done: what is next, its exercises, and "Train anyway". */
+function DayOffHero({
+  snap,
+  program,
+  done,
+  next,
+  strip,
+  prompt,
+  planned,
+}: {
+  snap: TrainSnapshot
+  program: Program
+  done: boolean
+  next: ScheduledDay | null
+  strip: ReactNode
+  prompt: ReactNode
+  planned: ProgramWorkout | null
+}) {
+  const s = useStrings(scheduleStrings)
+  const p = useStrings(programStrings)
+  const t = useStrings(homeStrings)
+  const { locale } = useL()
+  const [, navigate] = useLocation()
+  const lookup = useExerciseLookup()
+  const [pickOpen, setPickOpen] = useState(false)
+  const { start, starting } = useStartWorkout(program)
+  const nextIndex = next ? program.workouts.findIndex((w) => w.id === next.workoutId) : -1
+  const workout = nextIndex >= 0 ? program.workouts[nextIndex] : null
+  const ids = useMemo(() => workout?.exercises.map((e) => e.exerciseId) ?? [], [workout])
+  const loads = useLastLoads(ids)
+  const trainedIndex = done ? program.workouts.findIndex((w) => w.id === snap.recent.find((x) => x.endedAt != null && x.programId === program.id && dayKey(x.startedAt) === dayKey(Date.now()))?.workoutId) : -1
+
+  const nextLine = workout && next ? s.next(workout.name.trim(), whenPhrase(next.daysAway, next.weekday, locale, s)) : undefined
+
+  return (
+    <>
+      <PageHeader
+        title={done ? s.doneTitle : s.restTitle}
+        leading={
+          <DayPlate
+            index={done ? trainedIndex : -1}
+            label={done ? <CheckIcon size={28} weight="bold" /> : <MoonIcon size={28} weight="bold" />}
+          />
+        }
+        subtitle={nextLine}
+        actions={<HeaderActions />}
+      />
+      {strip}
+      {prompt}
+      {workout ? (
+        <>
+          {workout.exercises.length > 0 && (
+            <section aria-labelledby="train-next" className="mt-6">
+              <h2 id="train-next" className="flex min-h-11 items-end px-4 pb-1 text-label text-ink-2">
+                <MetaLine>{[<BidiText key="w" text={p.workout(workout.name)} />, ...metaParts(workout.focus)]}</MetaLine>
+              </h2>
+              <ExercisePreview slots={workout.exercises} lookup={lookup} loads={loads} />
+            </section>
+          )}
+          <StickyAction>
+            <Button size="lg" variant="secondary" block loading={starting} onClick={() => void start(workout)}>
+              {s.trainAnyway}
+            </Button>
+          </StickyAction>
+        </>
+      ) : (
+        <>
+          <EmptyState fill title={s.noDaysTitle} description={s.noDaysBody} />
+          <StickyAction>
+            <Button size="lg" block onClick={() => navigate(routes.program(program.id))}>
+              {s.chooseDays}
+            </Button>
+          </StickyAction>
+        </>
+      )}
+      {program.workouts.length > 0 && (
+        <div className="px-4">
+          <Button variant="ghost" block icon={<SwapIcon />} onClick={() => setPickOpen(true)}>
+            {t.pickAnother}
+          </Button>
+        </div>
+      )}
+      <ProgramSection program={program} />
+      <PickWorkoutSheet
+        open={pickOpen}
+        onOpenChange={setPickOpen}
+        program={program}
+        current={null}
+        rotation={planned}
+        defaultLabel={s.plannedToday}
+        description={s.pickDescriptionDays}
+        rest={done ? undefined : { label: s.restDay }}
+        lastDoneOf={(wid) => snap.byWorkout[wid]?.lastEndedAt ?? null}
+      />
+    </>
+  )
+}
+
+/** "Yesterday's workout is still waiting" — one tap makes it today's workout. */
+function MissedPrompt({
+  missed,
+  instead,
+  onMakeUp,
+  onDismiss,
+}: {
+  missed: ProgramWorkout
+  instead: ProgramWorkout | null
+  onMakeUp: () => void
+  onDismiss: () => void
+}) {
+  const s = useStrings(scheduleStrings)
+  const p = useStrings(programStrings)
+  const heading = p.workout(missed.name)
+  return (
+    <section aria-labelledby="train-missed" className="mx-4 mt-4 rounded-lg bg-surface py-3 ps-4 pe-1 light:border light:border-line">
+      <div className="flex items-start gap-1">
+        <div className="min-w-0 flex-1 pt-0.5">
+          <h2 id="train-missed" className="text-label text-ink">
+            {s.missedTitle}
+          </h2>
+          <p className="mt-1 text-body text-ink-2">
+            {instead ? s.missedInstead(heading, p.workout(instead.name)) : s.missedRest(heading)}
+          </p>
+        </div>
+        <IconButton size="sm" label={s.dismiss} icon={<XIcon />} onClick={onDismiss} className="-mt-1.5 shrink-0" />
+      </div>
+      <div className="pe-3 pt-3">
+        <Button variant="secondary" onClick={onMakeUp}>
+          {s.makeUp(heading)}
+        </Button>
+      </div>
+    </section>
+  )
+}
+
+/** The fixed-days week strip with "2/4 workouts this week" under it. */
+function WeekStripSection({ days, program, className }: { days: ScheduleDay[]; program: Program; className?: string }) {
+  const s = useStrings(scheduleStrings)
+  const { done, planned } = weekProgress(days)
+  return (
+    <section aria-label={s.section} className={cn('mt-4 px-4', className)}>
+      <ScheduleStrip days={days} program={program} />
+      <p className="mt-2 text-caption text-ink-2">
+        <span aria-hidden>
+          <Interp text={s.weekProgress} values={{ n: <Num value={`${done}/${planned}`} /> }} />
+        </span>
+        <span className="sr-only">{s.weekProgressAria(done, planned)}</span>
+      </p>
+    </section>
   )
 }
 
@@ -338,11 +641,28 @@ function ActiveHero({ snap, session }: { snap: TrainSnapshot; session: Session }
 
 function WeekSection({ snap, program }: { snap: TrainSnapshot; program: Program | null }) {
   const t = useStrings(homeStrings)
+  const { locale } = useL()
   const now = Date.now()
+  const fixed = program && isWeekdays(program)
   // Rebuilt when the data changes (the snapshot re-runs on any session change).
   const week = useMemo(() => buildWeek(snap.week, program, Date.now(), snap.settings.weekStartsOn), [snap.week, program, snap.settings.weekStartsOn])
+  const days = useMemo(
+    () => (fixed && program ? scheduleWeek(program, snap.recent, Date.now(), scheduleWeekStart(locale), { since: snap.scheduleSince }) : null),
+    [fixed, program, snap.recent, snap.scheduleSince, locale],
+  )
   const count = weekSessionCount(week)
   const streak = weekStreak(snap.starts, now, snap.settings.weekStartsOn)
+  if (days && program) {
+    // Fixed days (a workout in progress): the planned week, as on the hero screens.
+    return (
+      <section aria-labelledby="train-week" className="mt-8">
+        <h2 id="train-week" className="mb-2 flex min-h-11 items-end px-4 pb-1 text-label text-ink-2">
+          {t.thisWeek}
+        </h2>
+        <WeekStripSection days={days} program={program} className="mt-0" />
+      </section>
+    )
+  }
   return (
     // Same heading role as the Program group below (the ListGroup label): both are quiet
     // context under the hero, so neither competes with the next workout's title.

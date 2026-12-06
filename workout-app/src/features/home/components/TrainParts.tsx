@@ -374,45 +374,52 @@ export function PickWorkoutSheet({
   current,
   rotation,
   lastDoneOf,
+  defaultLabel,
+  description,
+  rest,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   program: Program
-  current: ProgramWorkout
-  rotation: ProgramWorkout
+  /** The workout offered now (null: a rest / done day in fixed-days mode). */
+  current: ProgramWorkout | null
+  /** The default choice: next in the rotation, or today's planned workout (fixed days; null on a rest day). */
+  rotation: ProgramWorkout | null
   lastDoneOf: (wid: string) => number | null
+  /** Tag next to the default choice (default "Next in rotation"). */
+  defaultLabel?: string
+  description?: string
+  /** Fixed days, on a rest day: a "Rest day" row that drops the pick. */
+  rest?: { label: string }
 }) {
   const t = useStrings(homeStrings)
   const p = useStrings(programStrings)
   const lastDone = useLastDoneLabel()
 
-  const pick = (w: ProgramWorkout) => {
+  const pick = (w: ProgramWorkout | null) => {
     select()
-    setNextOverride(w.id === rotation.id ? null : { programId: program.id, workoutId: w.id, at: Date.now() })
+    setNextOverride(!w || w.id === rotation?.id ? null : { programId: program.id, workoutId: w.id, at: Date.now() })
     onOpenChange(false)
   }
 
+  const row =
+    "relative after:absolute after:bottom-0 after:end-0 after:start-4 after:h-px after:bg-line after:content-[''] last:after:hidden"
+  const button =
+    'flex min-h-14 w-full select-none items-center gap-3 px-4 py-2 text-start outline-offset-[-2px] transition-colors duration-fast active:bg-press'
+
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title={t.pickTitle} description={t.pickDescription}>
+    <Sheet open={open} onOpenChange={onOpenChange} title={t.pickTitle} description={description ?? t.pickDescription}>
       <ul role="list" className="-mx-4 flex flex-col border-y border-line">
         {program.workouts.map((w, i) => {
-          const selected = w.id === current.id
+          const selected = w.id === current?.id
           return (
-            <li
-              key={w.id}
-              className="relative after:absolute after:bottom-0 after:end-0 after:start-4 after:h-px after:bg-line after:content-[''] last:after:hidden"
-            >
-              <button
-                type="button"
-                aria-pressed={selected}
-                onClick={() => pick(w)}
-                className="flex min-h-14 w-full select-none items-center gap-3 px-4 py-2 text-start outline-offset-[-2px] transition-colors duration-fast active:bg-press"
-              >
+            <li key={w.id} className={row}>
+              <button type="button" aria-pressed={selected} onClick={() => pick(w)} className={button}>
                 <DayTag index={i} label={plateLabel(w.name, i)} />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="flex min-w-0 items-baseline gap-2">
                     <span className="truncate text-body font-medium text-ink">{p.workout(w.name)}</span>
-                    {w.id === rotation.id && <span className="shrink-0 text-caption text-ink-2">{t.nextInRotation}</span>}
+                    {w.id === rotation?.id && <span className="shrink-0 text-caption text-ink-2">{defaultLabel ?? t.nextInRotation}</span>}
                   </span>
                   {w.focus && <span className="truncate text-caption text-ink-2">{w.focus}</span>}
                   <span className="truncate text-caption text-ink-3">{lastDone(lastDoneOf(w.id))}</span>
@@ -422,6 +429,15 @@ export function PickWorkoutSheet({
             </li>
           )
         })}
+        {rest && (
+          <li className={row}>
+            <button type="button" aria-pressed={!current} onClick={() => pick(null)} className={button}>
+              <span aria-hidden className="block size-7 shrink-0 rounded-sm border-[1.5px] border-dashed border-control" />
+              <span className="min-w-0 flex-1 truncate text-body font-medium text-ink">{rest.label}</span>
+              <CheckIcon aria-hidden weight="bold" className={cn('size-5 shrink-0 text-ink', current && 'invisible')} />
+            </button>
+          </li>
+        )}
       </ul>
     </Sheet>
   )

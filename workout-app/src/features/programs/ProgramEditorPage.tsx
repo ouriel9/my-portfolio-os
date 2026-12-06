@@ -38,6 +38,9 @@ import { ProgramNameSheet, WorkoutNameSheet } from './components/NameSheets'
 import { SortableList } from './components/SortableList'
 import { addWorkout, duplicateWorkout, plateLabel, removeWorkout, reorderWorkouts, splitLabel } from './model'
 import { programStrings } from './strings'
+import { ScheduleSection } from '@/features/schedule/components/ScheduleSection'
+import { resolveDays, scheduleOf } from '@/features/schedule/schedule'
+import { scheduleStrings } from '@/features/schedule/strings'
 
 export default function ProgramEditorPage() {
   const t = useStrings(programStrings)
@@ -73,6 +76,10 @@ export default function ProgramEditorPage() {
 
 function Editor({ program }: { program: Program }) {
   const t = useStrings(programStrings)
+  const st = useStrings(scheduleStrings)
+  const fixedDays = scheduleOf(program).mode === 'weekdays'
+  /** Fixed days planned for this workout: deleting it turns them into rest days (flagged in the schedule). */
+  const scheduled = (wid: string) => fixedDays && resolveDays(program).some((d) => d.workoutId === wid)
   const [, navigate] = useLocation()
   const { activeProgramId } = useSettings()
   const active = program.id === activeProgramId
@@ -125,7 +132,7 @@ function Editor({ program }: { program: Program }) {
         }
       />
 
-      <ListGroupShell title={t.workouts} footer={t.rotationFooter}>
+      <ListGroupShell title={t.workouts} footer={fixedDays ? t.orderFooter : t.rotationFooter}>
         <SortableList
           items={program.workouts}
           itemName={heading}
@@ -167,6 +174,8 @@ function Editor({ program }: { program: Program }) {
           {t.addWorkout}
         </Button>
       </div>
+
+      <ScheduleSection program={program} className="mt-8" />
 
       {!active && (
         <div className="mt-auto px-4 pt-8">
@@ -270,7 +279,7 @@ function Editor({ program }: { program: Program }) {
             open={workoutDeleteOpen}
             onOpenChange={setWorkoutDeleteOpen}
             title={t.deleteWorkoutTitle(heading(workoutMenu.workout))}
-            description={t.deleteBody}
+            description={scheduled(workoutMenu.workout.id) ? `${t.deleteBody} ${st.deleteWorkoutNote}` : t.deleteBody}
             confirmLabel={t.deleteWorkout(heading(workoutMenu.workout))}
             onConfirm={() => void updateProgram(program.id, (p) => removeWorkout(p, workoutMenu.workout.id))}
           />

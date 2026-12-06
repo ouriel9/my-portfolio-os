@@ -39,6 +39,8 @@ export const programStrings = defineStrings({
       n === 0 ? '{split} · no exercises yet' : n === 1 ? '{split} · 1 exercise' : '{split} · {n} exercises',
     workouts: 'Workouts',
     rotationFooter: 'This order is the rotation. Drag a handle to change it.',
+    /** Fixed training days: the order only sets the letters and colours. */
+    orderFooter: 'Drag a handle to change the order.',
     addWorkout: 'Add workout',
     workout: (name: string) => (name.trim().length <= 3 ? `Workout ${name.trim()}` : name.trim()),
     workoutActions: (heading: string) => `Actions for ${heading}`,
@@ -135,6 +137,7 @@ export const programStrings = defineStrings({
       n === 0 ? '{split} · עוד אין תרגילים' : n === 1 ? '{split} · תרגיל אחד' : '{split} · {n} תרגילים',
     workouts: 'אימונים',
     rotationFooter: 'זה סדר הסבב. גרירה בידית משנה אותו.',
+    orderFooter: 'גרירה בידית משנה את הסדר.',
     addWorkout: 'הוספת אימון',
     workout: (name: string) => (name.trim().length <= 3 ? `אימון ${name.trim()}` : name.trim()),
     workoutActions: (heading: string) => `פעולות ל${heading}`,

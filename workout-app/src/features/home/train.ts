@@ -4,11 +4,12 @@
  * typical-duration estimate.
  * Kept free of React and Dexie so it is unit-tested (train.test.ts).
  */
-import { addDays, calendarDaysBetween, startOfDay, startOfWeek } from '@/core/dates'
+import { addDays, calendarDaysBetween, dayKey, startOfDay, startOfWeek } from '@/core/dates'
 import { suggestNext, type SessionSets, type Suggestion } from '@/core/progression'
 import { nextWorkout } from '@/core/rotation'
 import type { ExerciseDef, Program, ProgramWorkout, Session, Units } from '@/core/types'
 import { deloadFloorOf, suggestionIncrementKg } from '@/features/workout/suggest'
+import { missedWorkout, nextTrainingDay, todayPlan, type ScheduledDay } from '@/features/schedule/schedule'
 
 /** Days without any finished session before the "welcome back" note shows. */
 export const BREAK_DAYS = 14
@@ -19,6 +20,8 @@ export interface NextOverride {
   workoutId: string
   /** When it was set (ms). A session of the program finishing after this clears it. */
   at: number
+  /** Fixed days: set from the missed-workout prompt, making up that day ('YYYY-MM-DD'). */
+  makeUp?: string
 }
 
 type SessionLike = Pick<Session, 'id' | 'programId' | 'workoutId' | 'startedAt' | 'endedAt'>
@@ -81,6 +84,60 @@ export function breakDays(lastFinishedAt: number | null | undefined, now = Date.
   if (lastFinishedAt == null) return null
   const d = daysSince(lastFinishedAt, now)
   return d >= BREAK_DAYS ? d : null
+}
+
+/* ───────────────────────── Fixed training days ───────────────────────── */
+
+export interface ScheduledToday {
+  /** Today's planned workout (null = rest day). */
+  planned: string | null
+  /** A session of the program finished today. */
+  doneToday: boolean
+  /**
+   * The workout the Train tab offers as its hero, or null for the rest / done screen:
+   * planned = today's, picked = chosen in "Pick another workout", makeUp = from the missed prompt.
+   */
+  hero: { workoutId: string; reason: 'planned' | 'picked' | 'makeUp' } | null
+  /** Yesterday's planned workout, still waiting (the gentle prompt), when it should show. */
+  missed: ScheduledDay | null
+  /** The next training day after today. */
+  next: ScheduledDay | null
+}
+
+/**
+ * What the Train tab shows in fixed-days mode. A pick ("Pick another workout" / "Do B today")
+ * only counts on the day it was made and until a session of the program finishes after it.
+ */
+export function resolveScheduledToday(args: {
+  program: Program
+  /** Recent sessions (any order): this week and the days before today. */
+  sessions: readonly Pick<Session, 'programId' | 'workoutId' | 'startedAt' | 'endedAt'>[]
+  override: NextOverride | null | undefined
+  /** Latest finished session of the program's rotation (expires a pick). */
+  lastFinished: Pick<Session, 'endedAt'> | null
+  /** When the training days last changed (no "missed" before it). */
+  since?: number | null
+  /** The day the missed prompt was dismissed ('YYYY-MM-DD'). */
+  dismissed?: string | null
+  now?: number
+}): ScheduledToday {
+  const { program, sessions, override, lastFinished, since, dismissed } = args
+  const now = args.now ?? Date.now()
+  const today = todayPlan(program, now)
+  const planned = today.mode === 'weekdays' ? today.workoutId : null
+  const todayKey = dayKey(now)
+  const doneToday = sessions.some((s) => s.endedAt != null && s.programId === program.id && dayKey(s.startedAt) === todayKey)
+  const picked = isOverrideLive(override, program, lastFinished) && dayKey(override.at) === todayKey ? override : null
+
+  let hero: ScheduledToday['hero'] = null
+  if (picked) hero = { workoutId: picked.workoutId, reason: picked.makeUp ? 'makeUp' : picked.workoutId === planned ? 'planned' : 'picked' }
+  else if (planned && !doneToday) hero = { workoutId: planned, reason: 'planned' }
+
+  const lost = missedWorkout(program, sessions, now, 1, { since })
+  const missed =
+    lost && !doneToday && !picked && lost.workoutId !== planned && dismissed !== todayKey ? lost : null
+
+  return { planned, doneToday, hero, missed, next: nextTrainingDay(program, now, { includeToday: false }) }
 }
 
 /* ───────────────────────── Suggested weights ───────────────────────── */
