@@ -2,12 +2,14 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { dayKey } from '@/core/dates'
 import type { Program, ProgramSchedule, Session, WeekdayPlan } from '@/core/types'
 import {
+  changedWeekdays,
   defaultPreset,
   defaultWeekdays,
   displayOrder,
   emptyDays,
   formatTime,
   isWeekdays,
+  judgedFrom,
   missedWorkout,
   nextTrainingDay,
   parseTime,
@@ -21,6 +23,7 @@ import {
   scheduleWeekStart,
   staleWeekdays,
   todayPlan,
+  trainedOn,
   trainedWorkout,
   trainingDayCount,
   weekdayOf,
@@ -367,6 +370,85 @@ describe('scheduleWeek', () => {
 
   it('rotation: every day is rest', () => {
     expect(scheduleWeek(program(['A', 'B']), [], WED, 0).every((d) => d.state === 'rest' || d.state === 'done')).toBe(true)
+  })
+})
+
+describe('weekProgress', () => {
+  const p = ab4()
+  // Wednesday 9 Dec, Sunday-first week: Sun A · Mon B · Wed A · Thu B planned.
+  const now = at(2026, 12, 9, 20)
+  const progress = (sessions: Session[]) => weekProgress(scheduleWeek(p, sessions, now, 0))
+
+  it('counts trained days, not sessions: two sessions on one day are one', () => {
+    expect(progress([session(at(2026, 12, 7, 7), { workoutId: 'b' }), session(at(2026, 12, 7, 18), { workoutId: 'b' })])).toEqual({
+      done: 1,
+      planned: 4,
+    })
+  })
+
+  it('a make-up on a rest day counts; never above the plan', () => {
+    // Monday B missed, made up on Tuesday (rest).
+    expect(progress([session(SUN), session(at(2026, 12, 8, 18), { workoutId: 'b' })])).toEqual({ done: 2, planned: 4 })
+    // Five training days this week: 4/4, not 5/4.
+    const five = [6, 7, 8, 9].map((d) => session(at(2026, 12, d, 9)))
+    const week = scheduleWeek(p, [...five, session(at(2026, 12, 10, 9))], at(2026, 12, 10, 20), 0)
+    expect(weekProgress(week)).toEqual({ done: 4, planned: 4 })
+  })
+
+  it('a session of another program is a trained day, as the strip shows it', () => {
+    const week = scheduleWeek(p, [session(at(2026, 12, 9, 7), { programId: 'q', workoutId: 'x' })], now, 0)
+    expect(week[3].state).toBe('done')
+    expect(weekProgress(week)).toEqual({ done: 1, planned: 4 })
+  })
+
+  it('no planned days: 0 planned (the line is hidden)', () => {
+    const none = program(['A', 'B'], { mode: 'weekdays', days: days(null, null, null, null, null, null, null) })
+    expect(weekProgress(scheduleWeek(none, [session(MON)], now, 0))).toEqual({ done: 0, planned: 0 })
+  })
+
+  it('in-progress sessions do not count', () => {
+    expect(progress([session(at(2026, 12, 9, 19), { ended: false })]).done).toBe(0)
+  })
+})
+
+describe('plan history', () => {
+  const p = ab4()
+
+  it('trainedOn: any finished session started that local day', () => {
+    const list = [session(at(2026, 12, 7, 23, 30), { programId: 'q' }), session(at(2026, 12, 8, 9), { ended: false })]
+    expect(trainedOn(list, '2026-12-07')).toBe(true)
+    expect(trainedOn(list, '2026-12-08')).toBe(false)
+  })
+
+  it('changedWeekdays: only the days whose workout changed', () => {
+    const before = { mode: 'weekdays', days: days('a', 'b', null, 'a', 'b', null, null) } as const
+    expect(changedWeekdays(before, { mode: 'weekdays', days: days('a', 'b', null, 'a', 'b', null, 'a') })).toEqual([6])
+    expect(changedWeekdays(before, before)).toEqual([])
+    expect(changedWeekdays(before, { mode: 'weekdays', days: days('b', 'a', null, 'a', 'b', null, null) })).toEqual([0, 1])
+  })
+
+  it('judgedFrom: the later of since and the weekday’s own change, at local midnight', () => {
+    expect(judgedFrom(3)).toBe(-Infinity)
+    expect(judgedFrom(3, { since: at(2026, 12, 6, 9) })).toBe(at(2026, 12, 6, 0))
+    expect(judgedFrom(3, { since: at(2026, 12, 6, 9), changed: { 3: at(2026, 12, 10, 8) } })).toBe(at(2026, 12, 10, 0))
+    expect(judgedFrom(4, { since: at(2026, 12, 6, 9), changed: { 3: at(2026, 12, 10, 8) } })).toBe(at(2026, 12, 6, 0))
+  })
+
+  it('editing Saturday on Thursday keeps Wednesday missed; re-planning Wednesday makes it "past"', () => {
+    const since = at(2026, 12, 6, 8)
+    const kept = scheduleWeek(p, [], THU, 0, { since, changed: { 6: THU } })
+    expect(kept[3].state).toBe('missed')
+    expect(missedWorkout(p, [], THU, 1, { since, changed: { 6: THU } })).toMatchObject({ day: '2026-12-09' })
+    const replanned = scheduleWeek(p, [], THU, 0, { since, changed: { 3: THU } })
+    expect(replanned[3].state).toBe('past')
+    expect(replanned[1].state).toBe('missed')
+    expect(missedWorkout(p, [], THU, 1, { since, changed: { 3: THU } })).toBeNull()
+  })
+
+  it('a weekday changed today still counts from today on (today, upcoming)', () => {
+    const week = scheduleWeek(p, [], WED, 0, { changed: { 3: WED, 4: WED } })
+    expect(week[3].state).toBe('today')
+    expect(week[4].state).toBe('upcoming')
   })
 })
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Program, Session, WeekdayPlan } from '@/core/types'
+import { scheduleWeek } from '@/features/schedule/schedule'
 import { resolveScheduledToday, type NextOverride } from './train'
 
 const at = (y: number, m: number, d: number, h = 10) => new Date(y, m - 1, d, h).getTime()
@@ -41,7 +42,7 @@ describe('resolveScheduledToday', () => {
   })
 
   it('a rest day: no hero, next training day', () => {
-    expect(resolveScheduledToday({ ...base, now: at(2026, 12, 8), since: at(2026, 12, 1) })).toMatchObject({
+    expect(resolveScheduledToday({ ...base, now: at(2026, 12, 8), history: { since: at(2026, 12, 1) } })).toMatchObject({
       planned: null,
       hero: null,
       next: { day: '2026-12-09', workoutId: 'a', daysAway: 1 },
@@ -81,7 +82,7 @@ describe('resolveScheduledToday', () => {
   it('a pick counts only on the day it was made and until a session finishes after it', () => {
     const override: NextOverride = { programId: 'p', workoutId: 'b', at: at(2026, 12, 8, 9) }
     // Same day (rest day): picked.
-    expect(resolveScheduledToday({ ...base, override, now: at(2026, 12, 8, 12), since: at(2026, 12, 1) }).hero).toEqual({
+    expect(resolveScheduledToday({ ...base, override, now: at(2026, 12, 8, 12), history: { since: at(2026, 12, 1) } }).hero).toEqual({
       workoutId: 'b',
       reason: 'picked',
     })
@@ -100,5 +101,39 @@ describe('resolveScheduledToday', () => {
   it('an in-progress session today is not "done"', () => {
     const live = session(at(2026, 12, 6, 9), 'a', false)
     expect(resolveScheduledToday({ ...base, sessions: [live], now: at(2026, 12, 6, 10) }).doneToday).toBe(false)
+  })
+
+  it('one rule with the week strip: a session of another program today is "done" in both', () => {
+    // Wednesday A planned; a session of another program finished this morning.
+    const other: Session = { ...session(at(2026, 12, 9, 7)), programId: 'q', workoutId: 'x' }
+    const now = at(2026, 12, 9, 12)
+    const r = resolveScheduledToday({ ...base, sessions: [other], now })
+    const today = scheduleWeek(program, [other], now, 0).find((d) => d.isToday)!
+    expect(today.state).toBe('done')
+    expect(r).toMatchObject({ doneToday: true, hero: null })
+    // And nothing done today: the strip says "today", the hero offers the plan.
+    const none = scheduleWeek(program, [], now, 0).find((d) => d.isToday)!
+    expect(none.state).toBe('today')
+    expect(resolveScheduledToday({ ...base, now }).hero).toEqual({ workoutId: 'a', reason: 'planned' })
+  })
+
+  it('done today, today’s own workout picked again: a second session of it', () => {
+    const done = session(at(2026, 12, 6, 7))
+    const override: NextOverride = { programId: 'p', workoutId: 'a', at: at(2026, 12, 6, 11) }
+    const r = resolveScheduledToday({ ...base, sessions: [done], lastFinished: done, override, now: at(2026, 12, 6, 12) })
+    expect(r).toMatchObject({ doneToday: true, hero: { workoutId: 'a' } })
+  })
+
+  it('editing another weekday keeps yesterday’s missed workout; re-planning yesterday itself drops it', () => {
+    // Thursday: Wednesday's A was missed; the plan started the Sunday before.
+    const now = at(2026, 12, 10, 12)
+    const since = at(2026, 12, 6, 9)
+    expect(resolveScheduledToday({ ...base, now, history: { since } }).missed).toMatchObject({ day: '2026-12-09', workoutId: 'a' })
+    // Saturday changed this morning: Wednesday is still missed.
+    expect(resolveScheduledToday({ ...base, now, history: { since, changed: { 6: at(2026, 12, 10, 8) } } }).missed).toMatchObject({
+      workoutId: 'a',
+    })
+    // Wednesday itself changed today: it was not planned that way when it happened.
+    expect(resolveScheduledToday({ ...base, now, history: { since, changed: { 3: at(2026, 12, 10, 8) } } }).missed).toBeNull()
   })
 })

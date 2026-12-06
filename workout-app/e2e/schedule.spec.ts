@@ -138,4 +138,43 @@ test.describe('fixed training days', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Workout A' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'This week' })).toBeVisible()
   })
+
+  test('the Train tab moves on to the new day while the app stays open', async ({ page }) => {
+    // Tuesday 21:00 (rest) → the app stays open overnight → Wednesday 07:30 (A).
+    await page.clock.install({ time: new Date('2026-12-08T21:00:00+02:00') })
+    await onboard(page)
+    await openEditor(page, /התוכנית שלי/)
+    await page.getByRole('button', { name: 'ימים קבועים', exact: true }).click()
+    await expect(chips(page)).toHaveCount(7)
+    await backToTrain(page)
+    await expect(page.getByRole('heading', { level: 1, name: 'יום מנוחה' })).toBeVisible()
+    await expect(page.getByText('הבא: A מחר')).toBeVisible()
+
+    // Past midnight: the midnight timer alone moves the screen on.
+    await page.clock.runFor('03:30:00')
+    await expect(page.getByRole('heading', { level: 1, name: 'אימון A' })).toBeVisible()
+    await expect(page.locator('li[aria-current="date"]')).toHaveAttribute('data-state', 'today')
+    await expect(page.getByRole('group', { name: /^היום, יום רביעי/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'התחלת אימון A', exact: true })).toBeVisible()
+
+    // A phone asleep until the next morning (no timer ran): coming back to the app catches up.
+    await page.clock.setSystemTime(new Date('2026-12-10T07:30:00+02:00'))
+    await expect(page.getByRole('heading', { level: 1, name: 'אימון A' })).toBeVisible()
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+    await expect(page.getByRole('heading', { level: 1, name: 'אימון B' })).toBeVisible()
+    await expect(page.getByRole('group', { name: /^היום, יום חמישי/ })).toBeVisible()
+  })
+
+  test('a duplicated program keeps its fixed days', async ({ page }) => {
+    await page.clock.setFixedTime(TUE)
+    await onboard(page)
+    await openEditor(page, /התוכנית שלי/)
+    await page.getByRole('button', { name: 'ימים קבועים', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'יום ראשון: אימון A' })).toBeVisible()
+    await page.getByRole('button', { name: 'פעולות לתוכנית התוכנית שלי' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'שכפול התוכנית' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: /\(עותק\)/ })).toBeVisible()
+    await expect(chips(page)).toHaveText(['א׳A', 'ב׳B', 'ג׳', 'ד׳A', 'ה׳B', 'ו׳', 'ש׳'].map((x) => new RegExp(x)))
+    await expect(page.getByText(/נמחק מהתוכנית/)).toHaveCount(0)
+  })
 })

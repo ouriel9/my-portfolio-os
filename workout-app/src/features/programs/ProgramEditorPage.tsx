@@ -5,7 +5,6 @@
  */
 import { useState } from 'react'
 import { Link, useLocation, useParams } from 'wouter'
-import { duplicateProgram } from '@/core/repo'
 import type { Program, ProgramWorkout } from '@/core/types'
 import { useProgram } from '@/app/hooks'
 import { goBack } from '@/app/navigation'
@@ -30,7 +29,7 @@ import {
   toastUndo,
 } from '@/ui'
 import { CheckCircleIcon, CopyIcon, DotsThreeIcon, PencilSimpleIcon, PlusIcon, TrashIcon } from '@/ui/icons'
-import { archiveProgram, restoreProgram, setActiveProgram, updateProgram } from './data'
+import { archiveProgram, duplicateProgramKeepingDays, restoreProgram, setActiveProgram, updateProgram } from './data'
 import { ListGroupShell, rowDivider, WorkoutCounts } from './components/ListShell'
 import { metaParts } from '@/features/exercises/text'
 import { MetaLine } from '@/features/progress/components/MetaLine'
@@ -204,7 +203,7 @@ function Editor({ program }: { program: Program }) {
             label={t.duplicate}
             onClick={async () => {
               setMenuOpen(false)
-              const copy = await duplicateProgram(program.id, t.copySuffix)
+              const copy = await duplicateProgramKeepingDays(program.id, t.copySuffix)
               if (copy) {
                 toast(t.duplicated)
                 navigate(routes.program(copy.id), { replace: true })

@@ -5,7 +5,6 @@
  */
 import { useMemo, useState } from 'react'
 import { Link, useLocation } from 'wouter'
-import { duplicateProgram } from '@/core/repo'
 import type { Program } from '@/core/types'
 import { usePrograms } from '@/app/hooks'
 import { routes } from '@/app/routes'
@@ -28,7 +27,7 @@ import {
 } from '@/ui'
 import { CheckCircleIcon, CopyIcon, DotsThreeIcon, PencilSimpleIcon, PlusIcon, TrashIcon } from '@/ui/icons'
 import { cn } from '@/ui/cn'
-import { archiveProgram, restoreProgram, setActiveProgram } from './data'
+import { archiveProgram, duplicateProgramKeepingDays, restoreProgram, setActiveProgram } from './data'
 import { Interp } from './components/Interp'
 import { metaParts } from '@/features/exercises/text'
 import { MetaLine } from '@/features/progress/components/MetaLine'
@@ -63,7 +62,7 @@ export default function ProgramsPage() {
 
   const onDuplicate = async (p: Program) => {
     setMenuOpen(false)
-    const copy = await duplicateProgram(p.id, t.copySuffix)
+    const copy = await duplicateProgramKeepingDays(p.id, t.copySuffix)
     if (copy) toast(t.duplicated)
   }
 

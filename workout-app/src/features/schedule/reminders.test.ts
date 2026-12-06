@@ -13,6 +13,13 @@ import {
 } from '@/native/reminders'
 import { buildReminderSpecs, focusList, REMINDER_HORIZON_DAYS, reminderBody, reminderChannel } from './reminderPlan'
 
+/** The Android plugin sources (Vite glob, raw text): ids and request codes they hard-code. */
+const NATIVE_SOURCES = import.meta.glob<string>('../../../android/app/src/main/java/**/*.java', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+})
+
 // Local wall-clock times in a zone with DST (restored after the file).
 const env = (globalThis as unknown as { process: { env: Record<string, string | undefined> } }).process.env
 const originalTZ = env.TZ
@@ -158,13 +165,25 @@ describe('toLocalNotifications (native mapping)', () => {
     expect(toLocalNotifications(specs, { exact: false })[0].isExactNotification).toBe(false)
   })
 
-  it('the id block never touches the rest timer (7301 / 7302) and covers the horizon', () => {
+  it('the id block covers the horizon and stays clear of the native notification ids and request codes', () => {
     const ids = reminderIds()
     expect(ids).toHaveLength(REMINDER_ID_COUNT)
     expect(REMINDER_ID_COUNT).toBeGreaterThanOrEqual(REMINDER_HORIZON_DAYS)
-    for (const taken of [7301, 7302, 7310, 7316]) expect(isReminderId(taken)).toBe(false)
-    expect(Math.min(...ids)).toBe(7400)
-    expect(Math.max(...ids)).toBe(7431)
+    expect(Math.min(...ids)).toBe(7600)
+    expect(Math.max(...ids)).toBe(7631)
+    // Known constants: rest timer ids and request codes, iOS rest timer, workout session
+    // (ongoing notification 7401, request codes 7420–7430).
+    for (const taken of [7301, 7302, 7310, 7311, 7312, 7313, 7314, 7315, 7316, 7401, 7420, 7428, 7429, 7430]) {
+      expect(isReminderId(taken)).toBe(false)
+    }
+    // And whatever the Android sources use now: every 7xxx literal in the plugin's Java files
+    // (a notification id with notify(id) would replace a reminder, and a request code would
+    // share the reminder tap's PendingIntent).
+    const java = Object.entries(NATIVE_SOURCES)
+    expect(java.some(([path]) => path.endsWith('RestTimerNotifications.java'))).toBe(true)
+    const nativeNumbers = java.flatMap(([path, text]) => [...text.matchAll(/\b7\d{3}\b/g)].map((m) => [path.split('/').pop(), Number(m[0])] as const))
+    expect(nativeNumbers.length).toBeGreaterThan(0)
+    expect(nativeNumbers.filter(([, n]) => isReminderId(n))).toEqual([])
   })
 
   it('same content, same key: an unchanged schedule is not rescheduled', () => {

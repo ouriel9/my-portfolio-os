@@ -3,10 +3,13 @@
  * each training day of the ACTIVE program's fixed-days schedule, through
  * @capacitor/local-notifications. Web / tests: everything here is a no-op.
  *
- *  - Notification ids 7400–7431 (`REMINDER_ID_BASE` + day offset). The rest timer uses 7301 /
- *    7302 (RestTimerNotifications.java, iOS 7301) and PendingIntent request codes 7310–7316; the
- *    workout-session notification keeps its own range. Every sync cancels the whole 74xx block
- *    and re-adds what is due, so it is idempotent.
+ *  - Notification ids 7600–7631 (`REMINDER_ID_BASE` + day offset). The plugin also uses the
+ *    id as the request code of the reminder's tap PendingIntent (MainActivity, launcher intent),
+ *    so the block must stay clear of every native notification id AND request code: the rest
+ *    timer (RestTimerNotifications.java: ids 7301 / 7302, iOS 7301, request codes 7310–7316) and
+ *    the workout session (WorkoutNotifications / WorkoutMedia / WorkoutSession.java: 74xx).
+ *    reminders.test.ts reads those Java files and fails on an overlap. Every sync cancels the
+ *    whole block and re-adds what is due, so it is idempotent.
  *  - Own channel `forma_workout_reminders` ("תזכורות אימון" / "Workout reminders"), high
  *    importance (heads-up + default sound + vibration; Garmin mirrors it to the watch), public
  *    on the lock screen. Re-created on every sync so its name follows the app language.
@@ -28,7 +31,7 @@ import { db } from '@/core/db'
 import { getSettings } from '@/core/repo'
 import type { ReminderInput, ReminderSpec } from '@/features/schedule/reminderPlan'
 
-export const REMINDER_ID_BASE = 7400
+export const REMINDER_ID_BASE = 7600
 /** Size of the reserved id block (≥ REMINDER_HORIZON_DAYS). */
 export const REMINDER_ID_COUNT = 32
 export const REMINDER_CHANNEL_ID = 'forma_workout_reminders'
@@ -159,9 +162,8 @@ async function loadInput(): Promise<ReminderInput> {
   const now = Date.now()
   let skipToday = false
   if (program) {
-    // Done or running today: today's reminder is no longer needed.
-    const today = await db.sessions.where('startedAt').aboveOrEqual(startOfDay(now)).toArray()
-    skipToday = today.some((s) => s.programId === program.id || s.endedAt == null)
+    // Trained (any program, as the Train tab counts it) or training today: no reminder today.
+    skipToday = (await db.sessions.where('startedAt').aboveOrEqual(startOfDay(now)).count()) > 0
   }
   return { program, locale: settings.locale, now, skipToday }
 }

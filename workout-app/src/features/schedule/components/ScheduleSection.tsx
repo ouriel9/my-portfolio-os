@@ -6,6 +6,7 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import type { Program, ProgramWorkout, WeekdayPlan } from '@/core/types'
+import { useSettings } from '@/app/settings'
 import { useL, useStrings } from '@/i18n'
 import { select } from '@/native/haptics'
 import { openReminderSettings, reminderPermission, remindersSupported, requestReminderPermission, type ReminderPermission } from '@/native/reminders'
@@ -17,7 +18,7 @@ import { Interp } from '@/features/programs/components/Interp'
 import { ListGroupShell } from '@/features/programs/components/ListShell'
 import { plateLabel } from '@/features/programs/model'
 import { programStrings } from '@/features/programs/strings'
-import { updateSchedule } from '../data'
+import { restoreSchedule, snapshotSchedule, updateSchedule } from '../data'
 import { chipDayName, weekdayName } from '../format'
 import {
   defaultWeekdays,
@@ -58,39 +59,36 @@ export function ScheduleSection({ program, className }: { program: Program; clas
   const resolved = resolveDays(program)
   const stale = displayOrder(weekStart).filter((d) => resolved[d].stale)
 
+  // History (schedule/data.ts): only switching the fixed days on starts the plan afresh; a day
+  // pick or a quick fill dates just the weekdays it changed, and an undo puts everything back,
+  // so a small edit never wipes this week's done / missed days.
   const setMode = (mode: Mode) => {
     if (mode === schedule.mode) return
     if (mode === 'rotation') {
-      const prev = schedule
+      const snap = snapshotSchedule(program.id)
       void updateSchedule(program.id, () => ROTATION)
-      toastUndo(t.backToRotation, () => void updateSchedule(program.id, () => prev, { daysChanged: true }))
+      toastUndo(t.backToRotation, () => void snap.then((x) => restoreSchedule(program.id, x)))
       return
     }
     const days = lastDays.current ?? defaultWeekdays(program, weekStart).days
     const r = lastReminder.current
-    void updateSchedule(program.id, () => ({ mode: 'weekdays', days, ...(r.enabled ? { reminder: r } : {}) }), { daysChanged: true })
+    void updateSchedule(program.id, () => ({ mode: 'weekdays', days, ...(r.enabled ? { reminder: r } : {}) }), { planStarts: true })
   }
 
   const pick = (weekday: WeekdayIndex, workoutId: string | null) => {
     select()
     setPickOpen(false)
-    void updateSchedule(
-      program.id,
-      (s) => (s.mode === 'weekdays' ? { ...s, days: withDay(planDays(s), weekday, workoutId) } : s),
-      { daysChanged: true },
-    )
+    void updateSchedule(program.id, (s) => (s.mode === 'weekdays' ? { ...s, days: withDay(planDays(s), weekday, workoutId) } : s))
   }
 
   const fill = (kind: PresetKind) => {
     select()
     setFillOpen(false)
-    const prev = schedule
-    void updateSchedule(
-      program.id,
-      (s, p) => (s.mode === 'weekdays' ? { ...s, days: presetDays(kind, p.workouts.map((w) => w.id), weekStart) } : s),
-      { daysChanged: true },
+    const snap = snapshotSchedule(program.id)
+    void updateSchedule(program.id, (s, p) =>
+      s.mode === 'weekdays' ? { ...s, days: presetDays(kind, p.workouts.map((w) => w.id), weekStart) } : s,
     )
-    toastUndo(t.daysUpdated, () => void updateSchedule(program.id, () => prev, { daysChanged: true }))
+    toastUndo(t.daysUpdated, () => void snap.then((x) => restoreSchedule(program.id, x)))
   }
 
   return (
@@ -315,6 +313,8 @@ function QuickFillSheet({
 
 function ReminderGroup({ program }: { program: Program }) {
   const t = useStrings(scheduleStrings)
+  const { activeProgramId } = useSettings()
+  const active = program.id === activeProgramId
   const reminder = reminderOf(program.schedule)
   const native = remindersSupported()
   const [permission, setPermission] = useState<ReminderPermission | null>(null)
@@ -349,7 +349,11 @@ function ReminderGroup({ program }: { program: Program }) {
     await save({ enabled: on })
   }
 
-  const footer = !native ? t.reminderWeb : reminder.enabled && permission === 'denied' ? t.reminderDenied : undefined
+  // Only the active program reminds (native/reminders.ts): say so on any other program.
+  const footer =
+    [!active && t.reminderActiveOnly, !native ? t.reminderWeb : reminder.enabled && permission === 'denied' ? t.reminderDenied : null]
+      .filter(Boolean)
+      .join(' ') || undefined
 
   return (
     <ListGroup className="mt-6" footer={footer}>

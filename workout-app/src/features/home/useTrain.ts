@@ -8,12 +8,13 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '@/core/db'
 import { addDays, startOfDay, startOfWeek } from '@/core/dates'
-import { getMeta, getRecentSessionsForExercise, getSettings } from '@/core/repo'
+import { getRecentSessionsForExercise, getSettings } from '@/core/repo'
 import { estimateSessionEnergy } from '@/core/energy'
 import type { SessionSets } from '@/core/progression'
 import type { Program, Session, Settings, WorkoutSet } from '@/core/types'
 import { mainWorkingLoad } from '@/features/workout/suggest'
-import { scheduleSinceKey } from '@/features/schedule/data'
+import { loadPlanHistory } from '@/features/schedule/history'
+import type { PlanHistory } from '@/features/schedule/schedule'
 import { medianKcal } from './train'
 
 export type SessionLite = Pick<Session, 'id' | 'programId' | 'workoutId' | 'startedAt' | 'endedAt' | 'title'>
@@ -27,13 +28,13 @@ export interface TrainSnapshot {
   /** Sessions started this week (oldest order not guaranteed). */
   week: SessionLite[]
   /**
-   * Sessions started in the fixed-days window: the schedule's display week (Sunday- or
-   * Monday-first) and the 8 days before today, whichever starts earlier (yesterday's missed
-   * workout on the first day of a week). Newest first.
+   * Sessions started in the fixed-days window: the week strip's week (Sunday- or Monday-first)
+   * and the 8 days before today, whichever starts earlier (yesterday's missed workout on the
+   * first day of a week). Newest first.
    */
   recent: SessionLite[]
-  /** When the active program's training days last changed (schedule/data.ts), null when unknown. */
-  scheduleSince: number | null
+  /** The active program's plan history (schedule/history.ts): which past days its plan covers. */
+  scheduleHistory: PlanHistory
   /** Latest finished session of the active program's rotation (for the next workout). */
   lastRotation: Session | null
   /** End of the most recent finished session of any kind (break detection). */
@@ -111,12 +112,16 @@ async function loadTrain(): Promise<TrainSnapshot> {
   }
 
   const starts = (await db.sessions.orderBy('startedAt').keys()) as number[]
-  const scheduleSince = program ? ((await getMeta<number>(scheduleSinceKey(program.id))) ?? null) : null
-  return { settings, program, active: act, progress, week, recent, scheduleSince, lastRotation, lastFinishedAt, byWorkout, starts }
+  const scheduleHistory: PlanHistory = program ? await loadPlanHistory(program.id) : {}
+  return { settings, program, active: act, progress, week, recent, scheduleHistory, lastRotation, lastFinishedAt, byWorkout, starts }
 }
 
-export function useTrainSnapshot(): TrainSnapshot | undefined {
-  return useLiveQuery(loadTrain, [])
+/**
+ * `day`: today's local date (schedule/useDayKey). The query re-runs when it changes, so the
+ * week and the "recent" window move on at midnight and on resume, not only when data changes.
+ */
+export function useTrainSnapshot(day: string): TrainSnapshot | undefined {
+  return useLiveQuery(loadTrain, [day])
 }
 
 /* ───────────────────────── Last time, per exercise ───────────────────────── */

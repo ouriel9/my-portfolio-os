@@ -34,8 +34,10 @@ import { programStrings } from '@/features/programs/strings'
 import { ScheduleStrip } from '@/features/schedule/components/ScheduleStrip'
 import { dismissMissed, useMissedDismissed } from '@/features/schedule/dismiss'
 import { whenPhrase } from '@/features/schedule/format'
-import { isWeekdays, scheduleWeek, scheduleWeekStart, weekProgress, type ScheduledDay, type ScheduleDay } from '@/features/schedule/schedule'
+import { isWeekdays, scheduleWeek, weekProgress, type ScheduledDay, type ScheduleDay } from '@/features/schedule/schedule'
 import { scheduleStrings } from '@/features/schedule/strings'
+import { useDayKey } from '@/features/schedule/useDayKey'
+import { weekStartFor } from '@/features/progress/lib/weeks'
 import {
   DayPlate,
   Elapsed,
@@ -62,11 +64,13 @@ import {
 import { useLastLoads, useTrainSnapshot, useTypicalKcal, type TrainSnapshot } from './useTrain'
 
 export default function TrainPage() {
-  const snap = useTrainSnapshot()
+  // Today's date as state: the screen moves on at midnight and when the app comes back.
+  const day = useDayKey()
+  const snap = useTrainSnapshot(day)
   if (!snap) return <TrainSkeleton />
   if (snap.active) return <ActiveHero snap={snap} session={snap.active} />
   if (!snap.program) return <NoProgram />
-  if (isWeekdays(snap.program)) return <ScheduledTrain snap={snap} program={snap.program} />
+  if (isWeekdays(snap.program)) return <ScheduledTrain snap={snap} program={snap.program} day={day} />
   return <NextHero snap={snap} program={snap.program} />
 }
 
@@ -326,26 +330,26 @@ function WorkoutHero({
  * exercises; a rest day (or today done) shows what is next and "Train anyway"; yesterday's
  * missed workout gets a gentle prompt to do it today instead.
  */
-function ScheduledTrain({ snap, program }: { snap: TrainSnapshot; program: Program }) {
+function ScheduledTrain({ snap, program, day }: { snap: TrainSnapshot; program: Program; day: string }) {
   const s = useStrings(scheduleStrings)
   const p = useStrings(programStrings)
   const { locale } = useL()
   const override = useNextOverride()
   const dismissed = useMissedDismissed()
   const now = Date.now()
-  const todayKey = dayKey(now)
-  const weekStart = scheduleWeekStart(locale)
-  // `now` moves every render; the strip only changes with the data or the day.
+  // The strip is a calendar week, like History: Sunday in Hebrew, the week setting in English.
+  const weekStart = weekStartFor(locale, snap.settings.weekStartsOn)
+  // `now` moves every render; the strip only changes with the data or the day (`day`).
   const week = useMemo(
-    () => scheduleWeek(program, snap.recent, Date.now(), weekStart, { since: snap.scheduleSince }),
-    [program, snap.recent, snap.scheduleSince, weekStart, todayKey],
+    () => scheduleWeek(program, snap.recent, Date.now(), weekStart, snap.scheduleHistory),
+    [program, snap.recent, snap.scheduleHistory, weekStart, day],
   )
   const today = resolveScheduledToday({
     program,
     sessions: snap.recent,
     override,
     lastFinished: snap.lastRotation,
-    since: snap.scheduleSince,
+    history: snap.scheduleHistory,
     dismissed,
     now,
   })
@@ -488,14 +492,15 @@ function DayOffHero({
         </div>
       )}
       <ProgramSection program={program} />
+      {/* Done today: any pick (today's own workout too) becomes a second workout for today. */}
       <PickWorkoutSheet
         open={pickOpen}
         onOpenChange={setPickOpen}
         program={program}
         current={null}
-        rotation={planned}
-        defaultLabel={s.plannedToday}
-        description={s.pickDescriptionDays}
+        rotation={done ? null : planned}
+        defaultLabel={done ? undefined : s.plannedToday}
+        description={done ? s.pickDescriptionDone : s.pickDescriptionDays}
         rest={done ? undefined : { label: s.restDay }}
         lastDoneOf={(wid) => snap.byWorkout[wid]?.lastEndedAt ?? null}
       />
@@ -518,6 +523,12 @@ function MissedPrompt({
   const s = useStrings(scheduleStrings)
   const p = useStrings(programStrings)
   const heading = p.workout(missed.name)
+  // "אימון A" never breaks before its letter (as in the welcome-back note).
+  const keep = (w: ProgramWorkout) => (
+    <span className={cn(isShortName(w.name) && 'whitespace-nowrap')}>
+      <BidiText text={p.workout(w.name)} />
+    </span>
+  )
   return (
     <section aria-labelledby="train-missed" className="mx-4 mt-4 rounded-lg bg-surface py-3 ps-4 pe-1 light:border light:border-line">
       <div className="flex items-start gap-1">
@@ -526,7 +537,11 @@ function MissedPrompt({
             {s.missedTitle}
           </h2>
           <p className="mt-1 text-body text-ink-2">
-            {instead ? s.missedInstead(heading, p.workout(instead.name)) : s.missedRest(heading)}
+            {instead ? (
+              <Interp text={s.missedInstead} values={{ missed: keep(missed), today: keep(instead) }} />
+            ) : (
+              <Interp text={s.missedRest} values={{ missed: keep(missed) }} />
+            )}
           </p>
         </div>
         <IconButton size="sm" label={s.dismiss} icon={<XIcon />} onClick={onDismiss} className="-mt-1.5 shrink-0" />
@@ -547,12 +562,15 @@ function WeekStripSection({ days, program, className }: { days: ScheduleDay[]; p
   return (
     <section aria-label={s.section} className={cn('mt-4 px-4', className)}>
       <ScheduleStrip days={days} program={program} />
-      <p className="mt-2 text-caption text-ink-2">
-        <span aria-hidden>
-          <Interp text={s.weekProgress} values={{ n: <Num value={`${done}/${planned}`} /> }} />
-        </span>
-        <span className="sr-only">{s.weekProgressAria(done, planned)}</span>
-      </p>
+      {/* No training day: nothing to count ("0/0" says nothing). */}
+      {planned > 0 && (
+        <p className="mt-2 text-caption text-ink-2">
+          <span aria-hidden>
+            <Interp text={s.weekProgress} values={{ n: <Num value={`${done}/${planned}`} /> }} />
+          </span>
+          <span className="sr-only">{s.weekProgressAria(done, planned)}</span>
+        </p>
+      )}
     </section>
   )
 }
@@ -647,8 +665,11 @@ function WeekSection({ snap, program }: { snap: TrainSnapshot; program: Program 
   // Rebuilt when the data changes (the snapshot re-runs on any session change).
   const week = useMemo(() => buildWeek(snap.week, program, Date.now(), snap.settings.weekStartsOn), [snap.week, program, snap.settings.weekStartsOn])
   const days = useMemo(
-    () => (fixed && program ? scheduleWeek(program, snap.recent, Date.now(), scheduleWeekStart(locale), { since: snap.scheduleSince }) : null),
-    [fixed, program, snap.recent, snap.scheduleSince, locale],
+    () =>
+      fixed && program
+        ? scheduleWeek(program, snap.recent, Date.now(), weekStartFor(locale, snap.settings.weekStartsOn), snap.scheduleHistory)
+        : null,
+    [fixed, program, snap.recent, snap.scheduleHistory, snap.settings.weekStartsOn, locale],
   )
   const count = weekSessionCount(week)
   const streak = weekStreak(snap.starts, now, snap.settings.weekStartsOn)

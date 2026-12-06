@@ -6,11 +6,13 @@
  * Editing a program never touches sessions or sets.
  */
 import { db } from '@/core/db'
-import { createProgram, getSettings, saveProgram, updateSettings } from '@/core/repo'
-import type { Program } from '@/core/types'
+import { createProgram, duplicateProgram, getSettings, saveProgram, updateSettings } from '@/core/repo'
+import type { ID, Program } from '@/core/types'
 import { setSettings } from '@/app/settings'
 import { getLocale } from '@/i18n'
 import { toastError } from '@/ui/Toaster'
+import { copyPlanHistory } from '@/features/schedule/history'
+import { remapSchedule } from '@/features/schedule/schedule'
 import { blankWorkouts } from './model'
 import { programStrings } from './strings'
 
@@ -38,6 +40,24 @@ export function updateProgram(pid: string, fn: (p: Program) => Program | null | 
 
 export async function createBlankProgram(name: string, workoutCount: number): Promise<Program> {
   return createProgram(name.trim() || programStrings[getLocale()].defaultProgramName, blankWorkouts(workoutCount))
+}
+
+/**
+ * "Duplicate program" with its fixed days: `repo.duplicateProgram` gives every workout a new id
+ * (same order), so the copy's `schedule.days` are mapped onto them, and the copy carries the
+ * plan history of the same days (schedule/history.ts). Without it every training day of the
+ * copy would point at a workout it does not have (a "deleted workout" rest day).
+ */
+export async function duplicateProgramKeepingDays(pid: string, nameSuffix: string): Promise<Program | null> {
+  const src = await db.programs.get(pid)
+  const copy = await duplicateProgram(pid, nameSuffix)
+  if (!copy || !src) return copy
+  const idMap = new Map<ID, ID>(src.workouts.map((w, i) => [w.id, copy.workouts[i]?.id ?? w.id]))
+  await copyPlanHistory(pid, copy.id)
+  if (copy.schedule?.mode !== 'weekdays') return copy
+  // A no-op once repo.duplicateProgram remaps the days itself (docs/v2-requests/schedule.md):
+  // ids already mapped are not source ids, so they pass through unchanged.
+  return (await updateProgram(copy.id, (p) => ({ ...p, schedule: remapSchedule(p.schedule, idMap) }))) ?? copy
 }
 
 export function setActiveProgram(pid: string) {

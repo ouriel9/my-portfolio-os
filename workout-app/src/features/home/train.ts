@@ -9,7 +9,7 @@ import { suggestNext, type SessionSets, type Suggestion } from '@/core/progressi
 import { nextWorkout } from '@/core/rotation'
 import type { ExerciseDef, Program, ProgramWorkout, Session, Units } from '@/core/types'
 import { deloadFloorOf, suggestionIncrementKg } from '@/features/workout/suggest'
-import { missedWorkout, nextTrainingDay, todayPlan, type ScheduledDay } from '@/features/schedule/schedule'
+import { missedWorkout, nextTrainingDay, todayPlan, trainedOn, type PlanHistory, type ScheduledDay } from '@/features/schedule/schedule'
 
 /** Days without any finished session before the "welcome back" note shows. */
 export const BREAK_DAYS = 14
@@ -91,7 +91,10 @@ export function breakDays(lastFinishedAt: number | null | undefined, now = Date.
 export interface ScheduledToday {
   /** Today's planned workout (null = rest day). */
   planned: string | null
-  /** A session of the program finished today. */
+  /**
+   * Something was trained today: a finished session of any program started today, the same
+   * rule (`trainedOn`) that marks today's cell 'done' in the week strip.
+   */
   doneToday: boolean
   /**
    * The workout the Train tab offers as its hero, or null for the rest / done screen:
@@ -115,25 +118,25 @@ export function resolveScheduledToday(args: {
   override: NextOverride | null | undefined
   /** Latest finished session of the program's rotation (expires a pick). */
   lastFinished: Pick<Session, 'endedAt'> | null
-  /** When the training days last changed (no "missed" before it). */
-  since?: number | null
+  /** Which past days the plan covers (no "missed" before it). */
+  history?: PlanHistory
   /** The day the missed prompt was dismissed ('YYYY-MM-DD'). */
   dismissed?: string | null
   now?: number
 }): ScheduledToday {
-  const { program, sessions, override, lastFinished, since, dismissed } = args
+  const { program, sessions, override, lastFinished, history, dismissed } = args
   const now = args.now ?? Date.now()
   const today = todayPlan(program, now)
   const planned = today.mode === 'weekdays' ? today.workoutId : null
   const todayKey = dayKey(now)
-  const doneToday = sessions.some((s) => s.endedAt != null && s.programId === program.id && dayKey(s.startedAt) === todayKey)
+  const doneToday = trainedOn(sessions, todayKey)
   const picked = isOverrideLive(override, program, lastFinished) && dayKey(override.at) === todayKey ? override : null
 
   let hero: ScheduledToday['hero'] = null
   if (picked) hero = { workoutId: picked.workoutId, reason: picked.makeUp ? 'makeUp' : picked.workoutId === planned ? 'planned' : 'picked' }
   else if (planned && !doneToday) hero = { workoutId: planned, reason: 'planned' }
 
-  const lost = missedWorkout(program, sessions, now, 1, { since })
+  const lost = missedWorkout(program, sessions, now, 1, history)
   const missed =
     lost && !doneToday && !picked && lost.workoutId !== planned && dismissed !== todayKey ? lost : null
 
