@@ -2,7 +2,8 @@
  * /settings — preferences in grouped rows (no cards). Every picker is a Sheet;
  * changes apply at once (language flips the document direction immediately, and
  * template programs the user never edited follow the new language).
- * The rest-timer group is the timer module's own TimerSettingsSection.
+ * The rest-timer group is the timer module's own TimerSettingsSection; the workout-screen row
+ * and the watch group (v2) live in components/WatchSection.
  */
 import { useState } from 'react'
 import { resolveTheme, setSettings, useSettings } from '@/app/settings'
@@ -29,6 +30,7 @@ import { PageHeader } from '@/ui/PageHeader'
 import { AboutSection } from './components/AboutSection'
 import { ChoiceSheet } from './components/ChoiceSheet'
 import { DataSection } from './components/DataSection'
+import { WatchSection, WorkoutScreenRow } from './components/WatchSection'
 import { relocalizePrograms } from './relocalize'
 import { LANGUAGE_NAMES, settingsStrings } from './strings'
 
@@ -73,6 +75,7 @@ export default function SettingsPage() {
         </ListGroup>
 
         <ListGroup title={t.logging}>
+          <WorkoutScreenRow />
           <ListRow
             icon={<ChartBarIcon />}
             label={t.rpe}
@@ -82,6 +85,8 @@ export default function SettingsPage() {
         </ListGroup>
 
         <TimerSettingsSection />
+
+        <WatchSection />
 
         <BarAndPlatesGroup title={ps.title} />
 

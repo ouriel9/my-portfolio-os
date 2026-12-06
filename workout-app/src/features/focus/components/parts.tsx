@@ -8,7 +8,7 @@ import { tap as tapHaptic } from '@/native/haptics'
 import { cn } from '@/ui/cn'
 import { Duration } from '@/ui/Duration'
 import { IconButton } from '@/ui/IconButton'
-import { ArrowCounterClockwiseIcon, CaretDownIcon, CaretUpIcon, DotsThreeIcon } from '@/ui/icons'
+import { ArrowCounterClockwiseIcon, CaretDownIcon, CaretUpIcon, DirIcon, DotsThreeIcon } from '@/ui/icons'
 import { AnimatePresence, exit, m, spring, useReducedMotion } from '@/ui/motion'
 import { Num } from '@/ui/Num'
 import { tpl, tplText } from '@/features/workout/tpl'
@@ -189,7 +189,7 @@ export function UndoChip({ id, text, onUndo, onTimeout }: { id: number | null; t
           transition={spring.moderate}
           className="press inline-flex h-11 min-w-0 max-w-full items-center gap-2 rounded-full border border-line bg-raised ps-3 pe-4 text-label text-ink active:bg-press"
         >
-          <ArrowCounterClockwiseIcon size={20} weight="bold" aria-hidden className="shrink-0" />
+          <DirIcon icon={ArrowCounterClockwiseIcon} size={20} weight="bold" aria-hidden className="shrink-0" />
           <span className="shrink-0">{t.undo}</span>
           <span aria-hidden className="text-ink-3">
             ·

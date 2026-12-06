@@ -10,6 +10,7 @@ import { Sheet } from '@/ui/Sheet'
 import {
   ArrowCounterClockwiseIcon,
   ClipboardTextIcon,
+  DirIcon,
   FlagIcon,
   SkipForwardIcon,
   StackIcon,
@@ -53,7 +54,7 @@ export function FocusMenu({
           <ListRow icon={<SkipForwardIcon />} label={t.skipSet} onClick={close(onSkipSet)} disabled={!canSkip} />
           <ListRow icon={<SkipForwardIcon weight="fill" />} label={t.skipExercise} onClick={close(onSkipExercise)} disabled={!canSkip} />
           <ListRow icon={<StackIcon />} label={t.exerciseList} onClick={close(onExerciseList)} chevron />
-          <ListRow icon={<ArrowCounterClockwiseIcon />} label={t.undoLast} onClick={close(onUndo)} disabled={!canUndo} />
+          <ListRow icon={<DirIcon icon={ArrowCounterClockwiseIcon} />} label={t.undoLast} onClick={close(onUndo)} disabled={!canUndo} />
         </ListGroup>
         <ListGroup>
           <ListRow icon={<ClipboardTextIcon />} label={t.fullLog} description={t.fullLogHint} onClick={close(onFullLog)} chevron />
