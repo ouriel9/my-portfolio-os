@@ -21,7 +21,7 @@ optional music-button control, and the Garmin Connect IQ watch link. Contract:
 | `WorkoutWatch.java` | Watch protocol v1 (`toWatchState` in Java, command parser; JUnit-tested). |
 | `GarminLink.java` | Connect IQ Mobile SDK 2.4.0 (WIRELESS through Garmin Connect). |
 
-Resources: `res/layout/notif_workout_{collapsed,expanded}.xml`, `res/drawable/ws_chip_bg.xml`,
+Resources: `res/layout/notif_workout_{collapsed,expanded}.xml`, `res/drawable/ws_chip_bg{,_ink}.xml`,
 `res/values{,-iw}/workout_session.xml` (English / Hebrew strings),
 `res/values{,-night}/workout_session_colors.xml`.
 JS: `src/native/workoutSession.android.ts`. `getWorkoutSession()` installs it on first use when
@@ -40,9 +40,11 @@ JS: `src/native/workoutSession.android.ts`. `getWorkoutSession()` installs it on
   at once) and sent as `'event'` `{commands:[cmd]}` when the bridge is alive. Every press is
   queued, even one that changes nothing natively: the real reducer decides.
 - **`drainEvents()`** returns the commands this JS context has not been given yet. They stay
-  queued until a snapshot's `nativeSeq` covers them (that is the acknowledgement). When the
-  plugin loads (new JS context, app restart), delivery resets, so unacknowledged commands come
-  again. The reducer skips `seq ≤ nativeSeq`, so a double delivery is harmless. Contract
+  queued until a snapshot's `nativeSeq` covers them (that is the acknowledgement). Delivery
+  resets whenever a new JS context begins: when the plugin loads (app start) and on every page
+  start in the same bridge (`WebViewListener.onPageStarted`: `location.reload()` in the app, a
+  renderer restart). So commands an old page drained but never acknowledged come again. The
+  reducer skips `seq ≤ nativeSeq`, so a double delivery is harmless. Contract
   deviation: "clears" means "never returned twice to the same JS context". The entries stay on
   disk until acknowledged, so a crash between drain and apply loses nothing.
 - **Old snapshots.** A snapshot with a lower `rev` that is also not newer in time (`updatedAt`)
@@ -54,26 +56,34 @@ JS: `src/native/workoutSession.android.ts`. `getWorkoutSession()` installs it on
 - **Process death.** Plan, last snapshot, queue, seq, rv, flags, alert / dismissal markers and
   the last-touch time are all in SharedPreferences. Receivers, the alarm and a reboot
   (`RestTimerReceiver` `BOOT_COMPLETED` → `WorkoutSession.onBoot`) restore from them.
-- **Stale guard.** With no start / update / press for 12 h (phone clock), the session is
-  dropped. This covers a workout that ended where JS sent no `stop()` (request 2).
+- **Stale guard.** With no start / update / press for 3 h (phone clock), the session is
+  dropped. Focus mode touches it on every set and rest, so this only ends a workout that ended
+  where JS sent no `stop()` (request 2) or was left open outside focus mode.
 
 ## 3. The ongoing notification (id 7401)
 
 - Channel `forma_workout_session`: LOW importance, silent, no badge, public on the lock screen.
   Name and description are in the app language.
-- `setColor(accent)` uses the rest timer's accent (default `#F6D236`). **Not colorized**: Live
-  Updates refuse colorized notifications, and a full yellow background would hurt contrast with
-  the system text. The brand accent shows on the icon tint, the phase chip and the progress.
+- `setColor(accent)` uses the rest timer's accent (`#F6D236`).
+- **Colourised on Android 8-15** while it is the foreground service's notification (the
+  platform colours no other one): `setColorized(true)`, so the whole notification is the brand
+  yellow. The system draws its header and buttons in contrast colours; the custom views get ink
+  from `workout_session_colors.xml` (`ws_ink` 12.0:1 and `ws_ink_secondary` 7.3:1 on
+  `#F6D236`, checked again at runtime by `WorkoutNotifications.Ink`, which skips colourising
+  below 4.5:1), an ink chip with yellow letters (`ws_chip_bg_ink`) and an ink progress bar
+  (`ws_progress_ink`: a ProgressBar tint cannot be set remotely before Android 12, so the layout
+  has both bars). A plain (non-service) post is never colourised, so its theme text colours stay
+  right. **Android 16 is not colourised**: a promoted Live Update must not be.
 - Tapping it opens `MainActivity` with extra `ROUTE=/focus` (singleTask). A running app gets
   `handleOnNewIntent`. On a cold start it is applied in `onPageLoaded`. Either way JS sets
   `location.hash = '/focus'` unless already on `#/focus…`.
 
-| Phase | Title | Text | Sub text | Timer | Buttons |
+| Phase | Title | Text | Progress text | Timer | Buttons |
 | --- | --- | --- | --- | --- | --- |
 | working | exercise | `סט 2/4 · 80 ק״ג × 8` (warm-up: `חימום 1/2 …`) | `תרגיל 3/8 · 11/32` | counts up from `phaseStartedAt` | [סיום סט] |
 | rest | `מנוחה · {next exercise}` | `הבא: סט 3/4 · 80 ק״ג × 8` | progress | counts down to `restEndsAt` (system chronometer, shows overtime as −0:12) | [התחלת סט] [+30] [דילוג]; in overtime without [דילוג] |
 | ready | exercise | set line | progress | workout time since `startedAt` | [התחלת סט] |
-| done | `כל הסטים נרשמו` / `האימון הסתיים` (after `end`) | `הקשה לפתיחה וסיום האימון` / `…ושמירת האימון` | `סטים 11/32` | — | [ביטול] (undo) while native undo exists |
+| done (chip `הושלם`) | `כל הסטים נרשמו` / `האימון הסתיים` (after `end`) | `הקשה לפתיחה וסיום האימון` / `…ושמירת האימון` | `סטים 11/32` | — | [ביטול] (undo) while native undo exists |
 
 - **Android 16+ (API 36):** `Notification.ProgressStyle`. Segments are exercises sized by set
   counts (`WorkoutProgress`, merged to ≤ 10 because the platform collapses more into one bar),
@@ -81,11 +91,15 @@ JS: `src/native/workoutSession.android.ts`. `getWorkoutSession()` installs it on
   sets done. Plus the extra `android.requestPromotedOngoing = true`. That is the documented
   Live Update request (`Notification.EXTRA_REQUEST_PROMOTED_ONGOING`, API 36.1). It is set as
   a raw extra because the platform setter is not in the API 36 SDK. It is a standard template,
-  ongoing, has a title, and is not colorized, which matches the promotion rules.
+  ongoing, has a title, and is not colorized, which matches the promotion rules. The progress
+  text is the sub text and the timer is the header's system chronometer.
 - **Below 36:** `DecoratedCustomViewStyle` with a collapsed view (exercise + timer, set line) and
-  an expanded view (phase chip, exercise + timer, set line, next up, progress text + bar). Text
-  uses the platform notification text appearances, so it follows the shade's light / dark
-  theme. Accent colours have `values-night` variants.
+  an expanded view (phase chip, exercise + timer, set line, next up, progress text + bar). The
+  custom views carry the timer and the progress text, so the decorated header has no sub text,
+  no `when` and no chronometer (otherwise Android 7-11, and the expanded view on 12-15, showed a
+  second timer and a second "11/32"). Uncolourised text uses the platform notification text
+  appearances, so it follows the shade's light / dark theme; accent colours have `values-night`
+  variants.
 - **Language and direction.** Strings come from `createConfigurationContext` with the plan's
   locale (`iw-IL` / English), not the system language. The custom views get
   `setLayoutDirection` from that locale. Hebrew text needs only one bidi fix:
@@ -101,11 +115,29 @@ JS: `src/native/workoutSession.android.ts`. `getWorkoutSession()` installs it on
 
 ## 4. Rest-end alert and no duplicates
 
-- While a session is active, `start()` cancels the rest timer's countdown (7301).
-  `RestTimerNotifications.render()` does not post it while `WorkoutSession.suppressesRestTimer()`
-  is true (a lock-free prefs read). `finishLocked()` posts no "rest over" either. The rest
-  timer's state and end alarm keep running, so JS still gets `finished`. Result: exactly one
-  ongoing notification, plus the alert.
+Focus mode runs the rest timer too (`startRest` effect → features/timer, aligned to `restEndsAt`
+within 50 ms). The session takes over only the rests it actually shows:
+
+- `WorkoutSession.coversRest(ctx, timerEndsAt)` (lock-free prefs read; decision in the pure,
+  JUnit-tested `covers`): a session is open, touched in the last 3 h, and the rest timer's
+  running rest ends within 2 s of either the rest the notification shows (derived state,
+  persisted as `restEndsAt` on every render) or the rest of the last accepted JS snapshot
+  (`jsRestEndsAt`). The second one keeps the rest covered after a press JS has not applied yet
+  ([+30] or [התחלת סט] in the notification while the timer still runs to the old end).
+- For a covered rest: `RestTimerNotifications.render()` cancels its countdown (7301) and
+  `finishLocked()` posts no "rest over". The session's render also cancels 7301 once its
+  snapshot claims the rest. The timer's state and end alarm keep running, so JS still gets
+  `finished`. Result: exactly one ongoing notification, plus one alert.
+- A rest the session does not show (started or changed in the classic `/workout` view, or after
+  leaving focus mode, where nothing keeps the session in sync) keeps the rest timer's own
+  countdown and alert, as in v1. The session's alarm then posts nothing
+  (`timerOwnsCue`: a rest timer rest is running or paused that the session does not cover), so
+  there is still one alert, at the real end. Until JS syncs the session again its notification
+  shows its last state (request 5 asks focus to keep it in sync outside focus mode).
+- JS sends the timer and the session calls in either order. While a session is open, a countdown
+  that a JS `start` / `update` would post waits 1.5 s (`SESSION_CLAIM_MS`) and is posted only if
+  the session has not claimed the rest by then, so no second notification flashes up. Native
+  paths (its own buttons, boot, the permission grant) post at once.
 - `WorkoutSession` arms its own exact alarm at `restEndsAt` (`setExactAndAllowWhileIdle` when
   "Alarms & reminders" allows; same permission story as the rest timer: `USE_EXACT_ALARM` on
   13+, `SCHEDULE_EXACT_ALARM` ≤ 32; else inexact). It is re-armed whenever the rest changes,
@@ -133,7 +165,10 @@ JS: `src/native/workoutSession.android.ts`. `getWorkoutSession()` installs it on
   `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`.
 - Started only while Forma is visible (`handleOnResume` → `onAppVisible`), because Android 12+
   forbids starting one from the background. Otherwise the same notification is posted as a
-  plain one, and the service starts on the next resume. `startForeground(id, n, SPECIAL_USE)`
+  plain one, and the service starts on the next resume. When `startForeground` throws (a sticky
+  restart after process death while Forma is in the background), the service stops and
+  `WorkoutSession.onServiceStartFailed` posts the notification again as a plain one, re-arms
+  the alarm and reconnects the watch, without trying the service again. `startForeground(id, n, SPECIAL_USE)`
   on 34+, the two-argument form below. `FOREGROUND_SERVICE_IMMEDIATE` on 31+.
 - Stopping before `startForeground` crashes the app (Android 9+). So `stop()` leaves a
   not-yet-started service alone: `onStartCommand` finds no session, briefly shows a
@@ -188,13 +223,26 @@ JS: `src/native/workoutSession.android.ts`. `getWorkoutSession()` installs it on
   - `minifyEnabled` is false. ProGuard keep rules for `com.garmin.**` are in place for when
     it is turned on.
 - **Lifecycle** (`GarminLink`, main thread only, process singleton):
+  - Started when the plugin loads (app start) if the toggle is on, so a watch app opened with no
+    workout open gets `{ph:'idle'}` in reply to `hello`. Also on every session change, toggle-on
+    and status call.
   - Garmin Connect must be installed: checked with `getPackageInfo` *before* `initialize`.
     Without it the SDK would report an error after registering its receiver, and with autoUI
     it would show a dialog. Then `initialize(app, autoUI=false, listener)` in WIRELESS mode.
   - `onSdkReady`: for each known device, `registerForDeviceEvents`, `registerForAppEvents`
     (device, app `d486cfd7-…`) and `getApplicationInfo`.
-  - Any exception or `LinkageError` → status `unavailable`. The workout never depends on it.
-  - Turning the toggle off → `unregisterAllForEvents` + `shutdown`.
+  - Any exception, `LinkageError`, `onInitializeError` or a start that does not reach
+    `onSdkReady` in 60 s → status `unavailable`, retried with exponential backoff (30 s, 60 s, …
+    5 min) from the 30 s heartbeat, every session change and the Settings status poll. If
+    Garmin Connect was missing, it is retried as soon as it is installed.
+  - Every retry first tears the old attempt down (`ConnectIQ.shutdown`: its receiver and
+    binding; `initialize` registers a new receiver each time, so a bare re-initialize would
+    double message delivery). A generation counter drops callbacks of an older attempt.
+  - Garmin Connect's service going away (`onSdkShutDown` from the SDK's
+    `onServiceDisconnected`, e.g. an update) → `searching`. The SDK keeps its auto-create
+    binding, which normally reconnects (`onSdkReady` again); the 60 s start timeout covers the
+    rest.
+  - Turning the toggle off → `shutdown` (which also unregisters all events).
 - **Messages:** classic broadcast delivery (per-device `registerForAppEvents`).
   - `registerAppToUseBinderService` exists in 2.4.0 but is **not** used. It unregisters the
     broadcast receiver. With a Garmin Connect build that does not know the binder call, the
@@ -214,8 +262,11 @@ JS: `src/native/workoutSession.android.ts`. `getWorkoutSession()` installs it on
     a duplicate delivery. Commands are queued with source `'watch'`.
 - **Status** (`getGarminStatus`): `disabled` (toggle off) → `unavailable` (no or too old Garmin
   Connect, SDK error) → `searching` (starting, no connected watch, app info pending) →
-  `app-missing {device}` → `connected {device}`. `openGarminApp()` → `openStore(appId)` in
-  Garmin Connect, else Garmin Connect, else its Play listing.
+  `app-missing {device}` → `connected {device}`. `openGarminApp()` opens Garmin Connect (where
+  the watch's Connect IQ apps are managed), else its Play listing. `ConnectIQ.openStore(appId)`
+  is used only once the watch app has a store listing (`GarminLink.STORE_LISTED`, false while
+  it is sideloaded): the SDK reports success as soon as Garmin Connect opens, even on an empty
+  store page, so the fallback would never run.
 - **Limits:**
   - Connect IQ messaging needs the Forma watch app *running* on the watch. Background delivery
     to a CIQ app is limited, so the watch app should send `hello` on start.
@@ -240,15 +291,18 @@ already declared.
 
 ## 9. Verification (no Android SDK in the build environment)
 
-- **JUnit (JVM):** 40 tests in `android/app/src/test/java/app/forma/training/`:
+- **JUnit (JVM):** 46 tests in `android/app/src/test/java/app/forma/training/`:
   - `WorkoutMirrorTest`: the `machine.test.ts` scenarios plus queue, ack, replay, restore.
   - `WorkoutWatchTest`: the `toWatchState` / `watchCommandToNative` expectations.
+  - `WorkoutSessionRulesTest`: which rest timer rests the session covers (focus mode, presses
+    JS has not applied, classic-view rests, stale session), who gives the rest-over cue, and the
+    ink / accent contrast.
   - `WorkoutProgressTest`, `WorkoutBidiTest`.
 
   Run locally with:
   ```sh
   javac -d out -cp junit-4.13.2.jar:android-all-36.jar app/src/main/java/app/forma/training/*.java app/src/test/java/app/forma/training/*.java   # plus stubs for Capacitor / androidx
-  java -cp out:junit-4.13.2.jar:hamcrest-core-1.3.jar:android-all-36.jar org.junit.runner.JUnitCore app.forma.training.WorkoutMirrorTest app.forma.training.WorkoutWatchTest app.forma.training.WorkoutProgressTest app.forma.training.WorkoutBidiTest
+  java -cp out:junit-4.13.2.jar:hamcrest-core-1.3.jar:android-all-36.jar org.junit.runner.JUnitCore app.forma.training.WorkoutMirrorTest app.forma.training.WorkoutWatchTest app.forma.training.WorkoutSessionRulesTest app.forma.training.WorkoutProgressTest app.forma.training.WorkoutBidiTest
   ```
   In Gradle: `./gradlew testDebugUnitTest` (request 4 adds it to CI).
 - **Compile check:** every app Java file was compiled with `javac --release 21` against:
@@ -282,7 +336,8 @@ already declared.
 1. The first real Gradle build with the Connect IQ AAR: dependency resolution (`@aar`), the
    merged manifest, and that the Kotlin stdlib really is on the runtime classpath.
 2. RemoteViews on OEM skins (One UI, MIUI): custom-view height on Android 12+ (the decorated
-   area is about 48 dp collapsed); Chronometer `fontFeatureSettings`.
+   area is about 48 dp collapsed); Chronometer `fontFeatureSettings`; how a skin draws a
+   colourised decorated custom view (the ink text assumes the background really is the accent).
 3. Android 16 promotion: whether the system promotes the notification (it needs the user's
    Live Updates permission) and how ProgressStyle points look with the accent colour.
 4. Garmin: message delivery with the owner's Garmin Connect version (broadcast vs binder), and

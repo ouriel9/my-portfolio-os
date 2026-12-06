@@ -86,6 +86,11 @@ export interface SessionPlan {
   /** Opt-ins (Settings): MediaSession music buttons, Garmin companion. */
   mediaControl: boolean
   garmin: boolean
+  /**
+   * Optional (additive): per exercise in plan order, the sets not skipped and the sets logged.
+   * Android 16 sizes its progress segments with it; without it native derives them from `steps`.
+   */
+  exerciseSets?: Array<{ total: number; done: number }>
 }
 
 /** The live cursor (sent on every change). */

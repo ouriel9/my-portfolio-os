@@ -11,6 +11,9 @@ import activityJava from '../../android/app/src/main/java/app/forma/training/Mai
 import manifestXml from '../../android/app/src/main/AndroidManifest.xml?raw'
 import stringsEn from '../../android/app/src/main/res/values/workout_session.xml?raw'
 import stringsHe from '../../android/app/src/main/res/values-iw/workout_session.xml?raw'
+import colorsXml from '../../android/app/src/main/res/values/workout_session_colors.xml?raw'
+import expandedXml from '../../android/app/src/main/res/layout/notif_workout_expanded.xml?raw'
+import timerSyncTs from '../features/timer/sync.ts?raw'
 import type { NativeCommandName } from '@/features/focus/machine'
 import { CONNECT_IQ_APP_ID, getWorkoutSession, setWorkoutSession, webWorkoutSession, type SessionPlan, type SessionSnapshot } from './workoutSession'
 import {
@@ -200,6 +203,27 @@ describe('WorkoutSessionPlugin.java', () => {
     for (const p of ['FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_SPECIAL_USE', 'POST_NOTIFICATIONS', 'POST_PROMOTED_NOTIFICATIONS'])
       expect(manifestXml, p).toContain(`android.permission.${p}"`)
     expect(manifestXml).toContain('<package android:name="com.garmin.android.apps.connectmobile" />')
+  })
+
+  it('redelivers unacknowledged commands after a reload in the same bridge', () => {
+    expect(plugin).toMatch(/public void onPageStarted\(WebView webView\)\s*\{[^}]*WorkoutSession\.onPageStarted\(/)
+  })
+
+  it('colourises with ink that stays readable on the rest timer accent', () => {
+    const hex = (name: string) => {
+      const m = colorsXml.match(new RegExp(`<color name="${name}">#([0-9A-Fa-f]{6})</color>`))
+      if (!m) throw new Error(`no colour ${name}`)
+      return m[1]
+    }
+    const accent = timerSyncTs.match(/const ACCENT_HEX = '#([0-9a-fA-F]{6})'/)?.[1]
+    expect(accent).toBeDefined()
+    const lum = (h: string) => {
+      const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+    const contrast = (a: string, b: string) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05)
+    for (const ink of ['ws_ink', 'ws_ink_secondary']) expect(contrast(hex(ink), accent!), ink).toBeGreaterThanOrEqual(4.5)
+    expect(expandedXml).toContain('android:id="@+id/ws_progress_ink"')
   })
 
   it('has every notification string in English and Hebrew, without second-person Hebrew', () => {
