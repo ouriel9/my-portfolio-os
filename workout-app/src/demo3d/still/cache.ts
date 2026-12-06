@@ -1,0 +1,152 @@
+/**
+ * Cache keys and the image cache of the pose stills (pure, no DOM / three.js: the object-URL
+ * revoke is injected, so the LRU is unit-tested in node).
+ *
+ * An image depends on the clip, the phase, the view, the tinted muscles and their colour, and
+ * the pixel size; joint rings, arcs, levels and arrows are SVG on top, so they never cost a
+ * render. Size is bucketed (40 px steps) and the device pixel ratio rounded to 1 / 1.5 / 2, so
+ * neighbouring sizes share one image.
+ */
+import { MUSCLES } from '@/core/types'
+
+export interface ImageSpec {
+  clipId: string
+  /** Normalised clip time; wrapped into [0, 1). */
+  phase: number
+  view: string
+  /** Muscle ids to tint (sorted, de-duplicated by `imageKey`). */
+  muscles: readonly string[]
+  /** Resolved colours (#rrggbb). The accent only matters when muscles are tinted. */
+  body: string
+  accent: string
+  /** CSS px of the box and the device pixel ratio. */
+  size: number
+  dpr: number
+}
+
+/** The viewer's clay and default accent (rig/mannequin-view DEFAULT_BODY_COLOR / DEFAULT_ACCENT,
+ *  repeated here so the page chunk never imports three.js; a test keeps them equal). */
+export const STILL_BODY = '#d8cec3'
+export const STILL_ACCENT = '#FF6A2B'
+
+const MUSCLE_SET = new Set<string>(MUSCLES)
+
+/** Muscle ids among highlight names (tinted in the image); the rest are rings drawn on top. */
+export function splitHighlight(highlight: readonly string[] | undefined): { muscles: string[]; targets: string[] } {
+  const muscles: string[] = []
+  const targets: string[] = []
+  for (const h of highlight ?? []) (MUSCLE_SET.has(h) ? muscles : targets).push(h)
+  return { muscles, targets }
+}
+
+export const SIZE_STEP = 40
+export const MIN_SIZE = 80
+export const MAX_SIZE = 480
+
+/** The CSS size an image is rendered for: the next 40 px step up (80–480). */
+export const sizeBucket = (size: number) =>
+  Math.min(MAX_SIZE, Math.max(MIN_SIZE, Math.ceil((Number.isFinite(size) ? size : 240) / SIZE_STEP) * SIZE_STEP))
+
+/** Device pixel ratio, rounded to halves and capped at 2. */
+export const dprBucket = (dpr: number) => Math.min(2, Math.max(1, Math.round((Number.isFinite(dpr) ? dpr : 1) * 2) / 2))
+
+/** Pixel width (= height) of the rendered image. */
+export const imagePixels = (size: number, dpr: number) => Math.round(sizeBucket(size) * dprBucket(dpr))
+
+export const wrapPhase = (t: number) => (Number.isFinite(t) ? ((t % 1) + 1) % 1 : 0)
+
+export function imageKey(s: ImageSpec): string {
+  const muscles = [...new Set(s.muscles)].sort()
+  const tint = muscles.length ? `${muscles.join(',')}@${s.accent.toLowerCase()}` : '-'
+  return [s.clipId, wrapPhase(s.phase).toFixed(3), s.view, s.body.toLowerCase(), tint, imagePixels(s.size, s.dpr)].join('|')
+}
+
+/* ───────────────────────── LRU with reference counts ───────────────────────── */
+
+export interface CacheEntry<V> {
+  key: string
+  refs: number
+  /** Set once rendered. */
+  value?: V
+  bytes: number
+  used: number
+}
+
+/**
+ * Entries that are referenced (`refs > 0`) or still pending are never evicted. When a finished,
+ * unreferenced entry pushes the cache past `maxEntries` or `maxBytes`, the least recently used
+ * such entries are dropped and `onEvict` is called (the engine revokes the object URL there).
+ */
+export class StillCache<V> {
+  private map = new Map<string, CacheEntry<V>>()
+  private clock = 0
+
+  constructor(
+    private readonly onEvict: (value: V, key: string) => void,
+    readonly maxEntries = 32,
+    readonly maxBytes = 24 * 1024 * 1024,
+  ) {}
+
+  get size() {
+    return this.map.size
+  }
+
+  get(key: string): CacheEntry<V> | undefined {
+    return this.map.get(key)
+  }
+
+  /** Take a reference (creating a pending entry). */
+  acquire(key: string): CacheEntry<V> {
+    let e = this.map.get(key)
+    if (!e) {
+      e = { key, refs: 0, bytes: 0, used: 0 }
+      this.map.set(key, e)
+    }
+    e.refs++
+    e.used = ++this.clock
+    return e
+  }
+
+  /** Drop a reference; finished entries without references become evictable. */
+  release(key: string): void {
+    const e = this.map.get(key)
+    if (!e) return
+    e.refs = Math.max(0, e.refs - 1)
+    e.used = ++this.clock
+    this.trim()
+  }
+
+  /** Store the rendered value of a (pending) entry. */
+  fulfil(key: string, value: V, bytes: number): void {
+    const e = this.map.get(key)
+    if (!e) return
+    e.value = value
+    e.bytes = bytes
+    this.trim()
+  }
+
+  /** Forget an entry (failed or cancelled render); evicts its value if it had one. */
+  delete(key: string): void {
+    const e = this.map.get(key)
+    if (!e) return
+    this.map.delete(key)
+    if (e.value !== undefined) this.onEvict(e.value, key)
+  }
+
+  /** Drop every unreferenced finished entry (e.g. when the renderer is torn down). */
+  clearUnused(): void {
+    for (const e of [...this.map.values()]) if (e.refs === 0 && e.value !== undefined) this.delete(e.key)
+  }
+
+  private trim() {
+    let bytes = 0
+    for (const e of this.map.values()) bytes += e.bytes
+    if (this.map.size <= this.maxEntries && bytes <= this.maxBytes) return
+    const evictable = [...this.map.values()].filter((e) => e.refs === 0 && e.value !== undefined).sort((a, b) => a.used - b.used)
+    for (const e of evictable) {
+      if (this.map.size <= this.maxEntries && bytes <= this.maxBytes) break
+      bytes -= e.bytes
+      this.delete(e.key)
+    }
+  }
+}

@@ -6,12 +6,14 @@
  *   /dev-demo.html?clip=<id>&t=0.5&az=30&el=15  → frozen frame at a fixed view
  *   /dev-demo.html?sheet=<id>                → contact sheet: t ∈ {0, .25, .5, .75} × front / side / back / 45° views
  *                                              (relative to the figure, as the presets: clip.camera.facingDeg / sideView)
+ *   /dev-demo.html?stills[=<id>|content]     → pose-still gallery (dev/stills.tsx: reference set, one exercise's
+ *                                              cue diagrams, or all of them; theme=, lang=, size=, cols=)
  *
  * Extra params: w, h (canvas px), bg (CSS colour or 'transparent'), hl=0 (no
  * muscle highlight), preset=<front|side|back|top|three-quarter>, speed.
  * Sets `window.__demoReady = true` once everything has rendered.
  */
-import { StrictMode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { StrictMode, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { addAfterEffect, useThree } from '@react-three/fiber'
 import { DemoCanvas } from '../DemoCanvas'
@@ -314,7 +316,16 @@ function Sheet({ clipId }: { clipId: string }) {
   )
 }
 
+// the stills gallery brings the app CSS with it: load it only in that mode
+const StillsGallery = lazy(() => import('./stills'))
+
 function App() {
+  if (q.has('stills'))
+    return (
+      <Suspense fallback={null}>
+        <StillsGallery which={q.get('stills') ?? ''} />
+      </Suspense>
+    )
   if (q.has('sheet')) return <Sheet clipId={q.get('sheet')!} />
   if (q.has('clip')) return <Single clipId={q.get('clip')!} />
   return <List />
