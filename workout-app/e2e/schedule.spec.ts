@@ -120,7 +120,9 @@ test.describe('fixed training days', () => {
     const time = page.getByLabel('Reminder time')
     await expect(time).toHaveValue('18:00')
     await time.fill('07:30')
-    await page.reload()
+    // Saved: the editor opened again reads it back from the program (no reload while it saves).
+    await backToTrain(page)
+    await openEditor(page, /My program/)
     await expect(page.getByLabel('Reminder time')).toHaveValue('07:30')
     await expectNoHorizontalScroll(page)
 
