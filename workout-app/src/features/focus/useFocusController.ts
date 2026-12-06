@@ -1,0 +1,589 @@
+/**
+ * The focus-mode controller (docs/V2-CONTRACTS.md §5–6): live session + sets + exercise history
+ * → ghosts (exactly the classic logger's) → plan → state (restored from meta, reconciled with the
+ * classic view) → reducer → effects in order → persisted → pushed to the native session bridge.
+ *
+ *   const c = useFocusController(session)
+ *   c.tap()                       // the big button (guarded against double taps)
+ *   c.dispatch({ type: 'SKIP_SET' })
+ *
+ * Writes are optimistic: every DB effect is laid over the live sets as an override until the
+ * live query shows it, so a plan rebuilt mid-write never "unticks" a set (or re-ticks an undone
+ * one). Effects run strictly in order on one queue; the state is persisted (coalesced) after
+ * every change; native commands queued while JS was paused are drained on open, on resume and on
+ * every bridge 'event'.
+ */
+import { createElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { navigate as hashNavigate } from 'wouter/use-hash-location'
+import { useProgram, useSessionSets } from '@/app/hooks'
+import { liveWorkoutRoute, routes } from '@/app/routes'
+import { useSettings } from '@/app/settings'
+import { db } from '@/core/db'
+import type { SessionSets } from '@/core/progression'
+import {
+  discardSession,
+  finishSession,
+  focusStateKey,
+  getExerciseSets,
+  getMeta,
+  getRecentSessionsForExercise,
+  setMeta,
+  updateSet,
+} from '@/core/repo'
+import { traitsOf } from '@/core/stats'
+import type { ExerciseDef, ExercisePrefs, Session, SessionExercise, WorkoutSet } from '@/core/types'
+import { useExerciseLookup } from '@/data/library'
+import { adjustRest, skipRest, startRest, updateRestMeta, type RestMeta } from '@/features/timer/api'
+import { useTimer } from '@/features/timer/timerStore'
+import { LoadText } from '@/features/workout/components/LoadText'
+import type { PRNotice } from '@/features/workout/components/PRBanner'
+import { restoreSession } from '@/features/workout/data'
+import { prsForLiveSet } from '@/features/workout/logic'
+import { useLocale } from '@/i18n'
+import { heavy, success } from '@/native/haptics'
+import { getWorkoutSession } from '@/native/workoutSession'
+import { toastError, toastUndo } from '@/ui/Toaster'
+import {
+  addOverride,
+  applyOverrides,
+  createTapGuard,
+  exerciseGhosts,
+  followTargets,
+  overrideOf,
+  restMetaFor,
+  restoreFocusState,
+  runEffects,
+  settleOverrides,
+  slotTargets,
+  timerDrift,
+  transitionOf,
+  type SetOverride,
+  type TimerSnapshot,
+  type Transition,
+} from './controller'
+import {
+  buildPlan,
+  focusReducer,
+  restTimerAt,
+  type FocusEffect,
+  type FocusEvent,
+  type FocusPlan,
+  type FocusState,
+  type FocusValues,
+} from './machine'
+import { toSessionPlan, toSnapshot } from './sessionPlan'
+import { markLeaving } from './leaving'
+import { focusStrings } from './strings'
+
+type DistributiveOmit<T, K extends keyof never> = T extends unknown ? Omit<T, K> : never
+export type FocusAction = DistributiveOmit<FocusEvent, 'at'>
+
+/** Everything the screens need about one exercise of the plan (same index as plan.exercises). */
+export interface ExerciseInfo {
+  se: SessionExercise
+  ex: ExerciseDef
+  previous: Map<string, WorkoutSet | undefined>
+  /** Weight step for steppers, kg (the classic keypad's). */
+  stepKg: number
+  /** Last finished sessions of this exercise, newest first (up to 3). */
+  recent: SessionSets[]
+  prefs: ExercisePrefs | undefined
+}
+
+export interface UndoChipState {
+  id: number
+  transition: Transition
+}
+
+export interface FocusController {
+  ready: boolean
+  plan: FocusPlan | null
+  state: FocusState | null
+  info: ExerciseInfo[]
+  /** Live sets with in-flight writes applied. */
+  sets: WorkoutSet[]
+  dispatch: (action: FocusAction) => void
+  /** The big button: TAP, ignored while a write is in flight or within 350 ms of the last tap. */
+  tap: () => boolean
+  undoChip: UndoChipState | null
+  dismissUndo: () => void
+  prNotice: PRNotice | null
+  dismissPr: () => void
+  /** Details / quick entry: change a set's values (routes the cursor's own values through the reducer). */
+  editSet: (setId: string, values: Partial<FocusValues>) => void
+  discard: () => Promise<void>
+  /** Called before the screen navigates away for good (finish / discard): no redirect to Train. */
+  leaving: boolean
+}
+
+const noop = () => undefined
+const EMPTY_SETS: WorkoutSet[] = []
+const EMPTY_RECENT: SessionSets[] = []
+
+const timerSnap = (s: ReturnType<typeof useTimer.getState>): TimerSnapshot => ({
+  endsAt: s.endsAt,
+  pausedLeftSec: s.pausedLeftSec,
+  finishedAt: s.finishedAt,
+  meta: s.meta,
+})
+
+export function useFocusController(session: Session): FocusController {
+  const settings = useSettings()
+  const locale = useLocale()
+  const units = settings.units
+  const lookup = useExerciseLookup()
+  const program = useProgram(session.programId ?? null)
+  const liveSets = useSessionSets(session.id)
+  const bridge = getWorkoutSession()
+
+  const idsKey = useMemo(() => [...new Set(session.exercises.map((e) => e.exerciseId))].sort().join('|'), [session.exercises])
+  const recentMap = useLiveQuery(async () => {
+    const out: Record<string, SessionSets[]> = {}
+    for (const id of idsKey ? idsKey.split('|') : []) out[id] = await getRecentSessionsForExercise(id, session.id, 3)
+    return out
+  }, [idsKey, session.id])
+  const prefsRows = useLiveQuery(async () => (idsKey ? db.exercisePrefs.bulkGet(idsKey.split('|')) : []), [idsKey])
+  const prefsMap = useMemo(
+    () => new Map((prefsRows ?? []).filter((r): r is ExercisePrefs => !!r).map((r) => [r.exerciseId, r])),
+    [prefsRows],
+  )
+
+  // The persisted state, read once per session.
+  const [saved, setSaved] = useState<{ value: unknown } | undefined>(undefined)
+  useEffect(() => {
+    let alive = true
+    getMeta<FocusState>(focusStateKey(session.id))
+      .then((value) => alive && setSaved({ value }))
+      .catch(() => alive && setSaved({ value: undefined }))
+    return () => {
+      alive = false
+    }
+  }, [session.id])
+
+  /* ── optimistic overrides ── */
+  const [overrides, setOverrides] = useState<ReadonlyMap<string, SetOverride>>(() => new Map())
+  const overridesRef = useRef(overrides)
+  overridesRef.current = overrides
+  useEffect(() => {
+    if (liveSets) setOverrides((o) => settleOverrides(liveSets, o))
+  }, [liveSets])
+  const sets = useMemo(() => applyOverrides(liveSets ?? EMPTY_SETS, overrides), [liveSets, overrides])
+
+  /* ── ghosts + plan ── */
+  const loaded = liveSets !== undefined && recentMap !== undefined && prefsRows !== undefined && program !== undefined
+  const targets = useMemo(() => slotTargets(program, session), [program, session])
+
+  const derived = useMemo(() => {
+    if (!loaded) return null
+    const bySe = new Map<string, WorkoutSet[]>()
+    for (const e of session.exercises) bySe.set(e.id, [])
+    for (const s of sets) bySe.get(s.sessionExerciseId)?.push(s)
+    const ghosts = new Map<string, FocusValues>()
+    const info: ExerciseInfo[] = []
+    for (const se of session.exercises) {
+      const ex = lookup(se.exerciseId)
+      const recent = recentMap?.[se.exerciseId] ?? EMPTY_RECENT
+      const prefs = prefsMap.get(se.exerciseId)
+      const g = exerciseGhosts({
+        se,
+        ex,
+        sets: bySe.get(se.id) ?? [],
+        recent,
+        ownIncrementKg: prefs?.incrementKg,
+        targetKg: targets.get(se.id),
+        units,
+        barKg: settings.barKg,
+      })
+      for (const [id, v] of g.ghosts) ghosts.set(id, v)
+      info.push({ se, ex, previous: g.previous, stepKg: g.stepKg, recent, prefs })
+    }
+    const plan = buildPlan({
+      session,
+      sets,
+      exercise: (id) => {
+        const ex = lookup(id)
+        return { name: ex.name, logType: ex.logType, perHand: ex.perHand }
+      },
+      ghosts,
+    })
+    return { plan, info }
+  }, [loaded, session, sets, lookup, recentMap, prefsMap, targets, units, settings.barKg])
+  const plan = derived?.plan ?? null
+  const info = derived?.info ?? []
+
+  /* ── state ── */
+  const [state, setState] = useState<FocusState | null>(null)
+  const stateRef = useRef<FocusState | null>(null)
+  const planRef = useRef<FocusPlan | null>(null)
+  const prevPlanRef = useRef<FocusPlan | null>(null)
+  planRef.current = plan
+  const sessionRef = useRef(session)
+  sessionRef.current = session
+  const liveSetsRef = useRef(liveSets)
+  liveSetsRef.current = liveSets
+  const settingsRef = useRef(settings)
+  settingsRef.current = settings
+  const localeRef = useRef(locale)
+  localeRef.current = locale
+  const lookupRef = useRef(lookup)
+  lookupRef.current = lookup
+
+  const finishedRef = useRef(false)
+  const [leaving, setLeaving] = useState(false)
+
+  /* ── persistence (coalesced: only the newest state is written) ── */
+  const persistTarget = useRef<FocusState | null>(null)
+  const persistLoop = useRef<Promise<void> | null>(null)
+  const persist = useCallback((s: FocusState) => {
+    persistTarget.current = s
+    if (persistLoop.current) return
+    persistLoop.current = (async () => {
+      while (persistTarget.current) {
+        const v = persistTarget.current
+        persistTarget.current = null
+        if (finishedRef.current) break
+        await setMeta(focusStateKey(v.sessionId), v).catch(noop)
+      }
+      persistTarget.current = null
+      persistLoop.current = null
+    })()
+  }, [])
+  const persistIdle = () => persistLoop.current ?? Promise.resolve()
+
+  const commit = useCallback(
+    (s: FocusState) => {
+      stateRef.current = s
+      setState(s)
+      persist(s)
+    },
+    [persist],
+  )
+
+  /* ── rest timer (features/timer: dock, sound, vibration, native rest alarm) ── */
+  const applyingTimer = useRef(false)
+  const alignTimer = useCallback((endsAt: number, meta: RestMeta) => {
+    const s = useTimer.getState()
+    const left = (endsAt - Date.now()) / 1000
+    applyingTimer.current = true
+    try {
+      if (left <= 0.5) {
+        if (s.endsAt != null || s.pausedLeftSec != null) skipRest()
+        return
+      }
+      if (s.endsAt != null && s.meta?.sessionId === meta.sessionId && s.meta?.fromSetId === meta.fromSetId) {
+        // The same rest (±30, undo): move its end, keep its total for the ring.
+        if (Math.abs(endsAt - s.endsAt) > 50) adjustRest((endsAt - s.endsAt) / 1000)
+        updateRestMeta(meta)
+      } else {
+        startRest(Math.ceil(left), meta)
+        const t = useTimer.getState().endsAt
+        if (t != null && Math.abs(t - endsAt) > 50) adjustRest((endsAt - t) / 1000)
+      }
+    } finally {
+      applyingTimer.current = false
+    }
+  }, [])
+  const stopTimer = useCallback(() => {
+    const s = useTimer.getState()
+    if (s.endsAt == null && s.pausedLeftSec == null) return
+    applyingTimer.current = true
+    try {
+      skipRest()
+    } finally {
+      applyingTimer.current = false
+    }
+  }, [])
+
+  /* ── PRs (like the classic ✓) ── */
+  const [prNotice, setPrNotice] = useState<PRNotice | null>(null)
+  const dismissPr = useCallback(() => setPrNotice(null), [])
+  const checkPr = useCallback(async (setId: string) => {
+    const s = (liveSetsRef.current ?? []).find((x) => x.id === setId)
+    if (!s) return
+    const ex = lookupRef.current(s.exerciseId)
+    const all = await getExerciseSets(s.exerciseId)
+    const done = all.find((x) => x.id === setId)
+    if (!done) return
+    const sid = sessionRef.current.id
+    const kinds = prsForLiveSet(
+      done,
+      all.filter((x) => x.sessionId !== sid),
+      all.filter((x) => x.sessionId === sid),
+      traitsOf(ex),
+    )
+    if (!kinds.includes('weight') && !kinds.includes('e1rm')) return
+    heavy()
+    const name = ex.name[localeRef.current] || ex.name.en
+    setPrNotice({
+      id: Date.now(),
+      value: createElement(LoadText, { kg: done.weightKg, reps: done.reps, logType: ex.logType }),
+      text: `${done.weightKg ?? 0} × ${done.reps ?? 0}`,
+      exercise: name,
+    })
+  }, [])
+
+  /* ── finish / discard ── */
+  const snapshotForUndo = () => ({ session: structuredClone(sessionRef.current), sets: structuredClone(liveSetsRef.current ?? []) })
+  const restoreLater = (snap: { session: Session; sets: WorkoutSet[] }) => async () => {
+    const ok = await restoreSession(snap.session, snap.sets)
+    if (ok) hashNavigate(liveWorkoutRoute(settingsRef.current.defaultStartMode))
+    else toastError(focusStrings[localeRef.current].restoreBlocked)
+  }
+
+  const finishWorkout = useCallback(async () => {
+    if (finishedRef.current) return
+    const snap = snapshotForUndo()
+    markLeaving()
+    setLeaving(true)
+    await persistIdle()
+    finishedRef.current = true
+    const res = await finishSession(sessionRef.current.id)
+    stopTimer()
+    void bridge.stop().catch(noop)
+    if (!res) {
+      hashNavigate(routes.train, { replace: true })
+      toastUndo(focusStrings[localeRef.current].notSaved, restoreLater(snap))
+      return
+    }
+    success()
+    hashNavigate(routes.summary(sessionRef.current.id), { replace: true })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const discard = useCallback(async () => {
+    if (finishedRef.current) return
+    const snap = snapshotForUndo()
+    markLeaving()
+    setLeaving(true)
+    await persistIdle()
+    finishedRef.current = true
+    await discardSession(sessionRef.current.id)
+    stopTimer()
+    void bridge.stop().catch(noop)
+    hashNavigate(routes.train, { replace: true })
+    toastUndo(focusStrings[localeRef.current].discarded(snap.session.title), restoreLater(snap))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  /* ── effects queue ── */
+  const guard = useRef(createTapGuard(350)).current
+  const effectsChain = useRef<Promise<void>>(Promise.resolve())
+
+  const perform = useCallback(
+    (effects: FocusEffect[], planAt: FocusPlan, stateAt: FocusState) => {
+      if (!effects.length) return
+      // Optimistic: the plan shows the writes at once.
+      let o = overridesRef.current
+      for (const e of effects) {
+        const ov = overrideOf(e)
+        if (ov) o = addOverride(o, ov[0], ov[1])
+      }
+      if (o !== overridesRef.current) {
+        overridesRef.current = o
+        setOverrides(o)
+      }
+      guard.begin()
+      const logged: string[] = []
+      effectsChain.current = effectsChain.current
+        .then(() =>
+          runEffects(effects, {
+            logSet: async (setId, values, completedAt) => {
+              await updateSet(setId, { ...values, done: true, completedAt })
+              logged.push(setId)
+            },
+            updateSet: (setId, values) => updateSet(setId, values),
+            restoreSet: (setId, values) => updateSet(setId, { ...values, done: false, completedAt: 0 }),
+            startRest: (e) => {
+              if (!settingsRef.current.autoStartRest) return
+              alignTimer(e.endsAt, restMetaFor(planAt, stateAt, localeRef.current, settingsRef.current.units))
+            },
+            stopRest: stopTimer,
+            finish: finishWorkout,
+          }),
+        )
+        .catch((err) => console.error('[focus] effect failed', err))
+        .finally(() => {
+          guard.end()
+          for (const id of logged) void checkPr(id).catch(noop)
+        })
+    },
+    [alignTimer, stopTimer, finishWorkout, checkPr, guard],
+  )
+
+  /* ── undo chip ── */
+  const [undoChip, setUndoChip] = useState<UndoChipState | null>(null)
+  const dismissUndo = useCallback(() => setUndoChip(null), [])
+
+  /** Runs one event at its own time on the latest state. */
+  const run = useCallback(
+    (event: FocusEvent) => {
+      const p = planRef.current
+      const s = stateRef.current
+      if (!p || !s || finishedRef.current) return
+      const r = focusReducer(p, s, event)
+      if (r.state === s && !r.effects.length) return
+      commit(r.state)
+      if (event.type === 'UNDO') setUndoChip(null)
+      else {
+        const tr = transitionOf(p, s, r.state, event)
+        if (tr) setUndoChip({ id: event.at, transition: tr })
+      }
+      perform(r.effects, p, r.state)
+    },
+    [commit, perform],
+  )
+
+  const dispatch = useCallback((action: FocusAction) => run({ ...action, at: Date.now() } as FocusEvent), [run])
+
+  const tap = useCallback(() => {
+    if (!guard.tryTap(performance.now())) return false
+    run({ type: 'TAP', at: Date.now() })
+    return true
+  }, [guard, run])
+
+  const editSet = useCallback(
+    (setId: string, values: Partial<FocusValues>) => {
+      const s = stateRef.current
+      const c = s?.cursor
+      const own = c && ((c.phase === 'rest' && c.logged?.setId === setId) || ((c.phase === 'ready' || c.phase === 'working') && c.setId === setId))
+      if (own) {
+        if (values.reps !== undefined) run({ type: 'SET_REPS', reps: values.reps, at: Date.now() })
+        if (values.weightKg !== undefined) run({ type: 'SET_WEIGHT', weightKg: values.weightKg, at: Date.now() })
+        if (values.durationSec !== undefined && c.phase === 'rest') perform([{ type: 'updateSet', setId, values: { durationSec: values.durationSec } }], planRef.current!, s!)
+        return
+      }
+      perform([{ type: 'updateSet', setId, values }], planRef.current!, s!)
+    },
+    [run, perform],
+  )
+
+  /* ── init + reconcile whenever the plan changes ── */
+  useLayoutEffect(() => {
+    if (!plan || finishedRef.current) return
+    const now = Date.now()
+    if (!stateRef.current) {
+      if (saved === undefined) return
+      const s = restoreFocusState(plan, saved.value, now)
+      prevPlanRef.current = plan
+      commit(s)
+      // App killed / timer store lost: the countdown keeps its absolute end.
+      const timer = restTimerAt(s, now)
+      const t = useTimer.getState()
+      if (timer && settingsRef.current.autoStartRest && (t.endsAt == null || t.meta?.sessionId !== s.sessionId || Math.abs(t.endsAt - timer.endsAt) > 1000))
+        alignTimer(timer.endsAt, restMetaFor(plan, s, localeRef.current, settingsRef.current.units))
+      return
+    }
+    const prevPlan = prevPlanRef.current
+    prevPlanRef.current = plan
+    // Edits made elsewhere (classic view, details), and targets that moved (history loaded late,
+    // a corrected load carried on): re-anchor, then let untouched values follow their target.
+    let s = reconcileSafe(plan, stateRef.current, now)
+    for (const ev of followTargets(prevPlan, plan, s, now)) s = focusReducer(plan, s, ev).state
+    if (s !== stateRef.current) commit(s)
+  }, [plan, saved, commit, alignTimer])
+
+  /* ── rest timer changed outside focus (old rest notification ±15 / Skip) ── */
+  useEffect(
+    () =>
+      useTimer.subscribe((next, prev) => {
+        const s = stateRef.current
+        if (applyingTimer.current || !s) return
+        const ev = timerDrift(s, timerSnap(prev), timerSnap(next), sessionRef.current.id, Date.now())
+        if (ev) run(ev)
+      }),
+    [run],
+  )
+
+  /* ── native bridge: push ── */
+  const lastPlanKey = useRef<string | null>(null)
+  const lastPushed = useRef<FocusState | null>(null)
+  useEffect(() => {
+    if (!bridge.available || !plan || !state || finishedRef.current) return
+    const sp = toSessionPlan(plan, state, {
+      units,
+      locale,
+      watchLanguage: settings.watchLanguage,
+      mediaControl: settings.watchMediaControl,
+      garmin: settings.garminEnabled,
+    })
+    const snap = toSnapshot(plan, state)
+    const key = JSON.stringify(sp)
+    if (key !== lastPlanKey.current) {
+      lastPlanKey.current = key
+      void bridge.start(sp, snap).catch(noop)
+    } else if (lastPushed.current !== state) void bridge.update(snap).catch(noop)
+    lastPushed.current = state
+  }, [bridge, plan, state, units, locale, settings.watchLanguage, settings.watchMediaControl, settings.garminEnabled])
+
+  /* ── native bridge: drain (open, resume, every 'event') ── */
+  const draining = useRef(false)
+  const drain = useCallback(async () => {
+    if (!bridge.available || draining.current || !stateRef.current) return
+    draining.current = true
+    try {
+      const commands = await bridge.drainEvents()
+      if (commands.length) run({ type: 'NATIVE', commands, at: Date.now() })
+    } catch {
+      /* nothing queued */
+    } finally {
+      draining.current = false
+    }
+  }, [bridge, run])
+  const hasState = state !== null
+  useEffect(() => {
+    if (!bridge.available || !hasState) return
+    void drain()
+    let remove: (() => void) | null = null
+    let alive = true
+    void bridge
+      .addListener('event', () => void drain())
+      .then((h) => {
+        if (alive) remove = () => void h.remove()
+        else void h.remove()
+      })
+      .catch(noop)
+    const onVisible = () => document.visibilityState === 'visible' && void drain()
+    document.addEventListener('visibilitychange', onVisible)
+    let appHandle: { remove(): Promise<void> } | null = null
+    void import('@capacitor/app')
+      .then(({ App }) => App.addListener('resume', () => void drain()))
+      .then((h) => {
+        if (alive) appHandle = h
+        else void h.remove()
+      })
+      .catch(noop)
+    return () => {
+      alive = false
+      remove?.()
+      void appHandle?.remove()
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [bridge, hasState, drain])
+
+  return {
+    ready: !!plan && !!state,
+    plan,
+    state,
+    info,
+    sets,
+    dispatch,
+    tap,
+    undoChip,
+    dismissUndo,
+    prNotice,
+    dismissPr,
+    editSet,
+    discard,
+    leaving,
+  }
+}
+
+/** reconcile, but never throws on a malformed persisted state (fresh state instead). */
+function reconcileSafe(plan: FocusPlan, s: FocusState, at: number): FocusState {
+  try {
+    return restoreFocusState(plan, s, at)
+  } catch {
+    return restoreFocusState(plan, null, at)
+  }
+}

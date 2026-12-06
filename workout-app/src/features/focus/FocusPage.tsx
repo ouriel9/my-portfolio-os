@@ -1,37 +1,55 @@
-// V2-STUB owner: FOCUS
 /**
  * Focus mode — the default live-workout screen (spec §5, docs/V2-CONTRACTS.md §5).
  * Routes: #/focus (main) and #/focus/details (details screen: rich cues, setup card + memos,
- * sets table, last sessions, notes, swap). No active session → back to Train.
+ * sets table, last sessions, notes, swap). Both views share one controller instance, so the
+ * state, the timers and the undo chip survive switching between them. No active session → Train.
  *
- * The state machine is ./machine.ts (pure); the native mirror contract is
- * src/native/workoutSession.ts (+ ./sessionPlan.ts converters).
- * Placeholder until FOCUS lands the real screen.
+ * The state machine is ./machine.ts (pure); the controller ./useFocusController.ts; the native
+ * mirror contract src/native/workoutSession.ts (+ ./sessionPlan.ts converters).
  */
-import { Redirect, useLocation, useParams } from 'wouter'
+import { Redirect, useParams } from 'wouter'
 import { useActiveSession } from '@/app/hooks'
 import { routes } from '@/app/routes'
-import { defineStrings, useStrings } from '@/i18n'
-import { Button } from '@/ui/Button'
-
-const strings = defineStrings({
-  en: { title: (name: string) => `Workout ${name}`, fullLog: 'Full log' },
-  he: { title: (name: string) => `אימון ${name}`, fullLog: 'יומן מלא' },
-})
+import type { Session } from '@/core/types'
+import { useKeepAwake } from '@/features/timer/useKeepAwake'
+import { PRBanner } from '@/features/workout/components/PRBanner'
+import { useStrings } from '@/i18n'
+import { Skeleton } from '@/ui/Skeleton'
+import { FocusDetails } from './FocusDetails'
+import { FocusMain } from './FocusMain'
+import { isLeaving } from './leaving'
+import { focusStrings } from './strings'
+import { useFocusController } from './useFocusController'
 
 export default function FocusPage() {
   const params = useParams<{ view?: string }>()
-  const [, navigate] = useLocation()
   const session = useActiveSession()
-  const t = useStrings(strings)
-  if (session === undefined) return null
-  if (session === null) return <Redirect to={routes.train} replace />
+  if (session === undefined) return <FocusSkeleton />
+  if (session === null) return isLeaving() ? null : <Redirect to={routes.train} replace />
+  return <FocusSession key={session.id} session={session} view={params.view === 'details' ? 'details' : 'main'} />
+}
+
+function FocusSession({ session, view }: { session: Session; view: 'main' | 'details' }) {
+  const c = useFocusController(session)
+  useKeepAwake(true)
+  if (!c.ready) return <FocusSkeleton />
   return (
-    <div className="flex min-h-dvh flex-col gap-6 px-4 pt-safe" data-v2-stub="FocusPage" data-view={params.view ?? 'main'}>
-      <h1 className="pt-6 text-title text-ink">{t.title(session.title)}</h1>
-      <Button size="lg" block onClick={() => navigate(routes.workout)}>
-        {t.fullLog}
-      </Button>
+    <>
+      {view === 'details' ? <FocusDetails session={session} c={c} /> : <FocusMain session={session} c={c} />}
+      <PRBanner notice={c.prNotice} onDismiss={c.dismissPr} />
+    </>
+  )
+}
+
+function FocusSkeleton() {
+  const t = useStrings(focusStrings)
+  return (
+    <div className="fixed inset-0 flex flex-col gap-4 bg-bg px-4 pt-[calc(var(--safe-top)+4.5rem)] pb-safe" aria-busy="true" data-focus-loading="">
+      <span className="sr-only">{t.loading}</span>
+      <Skeleton className="h-8 w-3/4" />
+      <Skeleton className="h-5 w-1/3" />
+      <div className="flex-1" />
+      <Skeleton className="mb-14 h-[30dvh] w-full rounded-lg" />
     </div>
   )
 }

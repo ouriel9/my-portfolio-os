@@ -1,0 +1,128 @@
+/**
+ * Pure view model of the focus main screen (unit-tested in view.test.ts): what the screen shows
+ * for a plan + state at time `now`. The components only lay it out.
+ */
+import {
+  currentSet,
+  overtimeSec,
+  prefill,
+  progress,
+  restRemainingSec,
+  type FocusPhase,
+  type FocusPlan,
+  type FocusProgress,
+  type FocusState,
+  type FocusValues,
+  type PlanExercise,
+  type PlanSet,
+} from './machine'
+
+export type DotStatus = 'done' | 'skipped' | 'current' | 'open'
+
+export interface SetDot {
+  setId: string
+  status: DotStatus
+  warmup: boolean
+}
+
+export interface Segment {
+  done: number
+  total: number
+  current: boolean
+}
+
+export type ButtonKind =
+  | { kind: 'start'; number: number; warmup: boolean }
+  | { kind: 'finish'; hold: boolean }
+  | { kind: 'startNext'; number: number; warmup: boolean; otherExercise: boolean }
+  | { kind: 'finishWorkout' }
+
+export interface MainView {
+  phase: FocusPhase
+  /** Rest only: the countdown is over. */
+  overtime: boolean
+  /** The exercise the screen is about (in rest: the upcoming set's). */
+  exerciseIndex: number
+  exercise: PlanExercise | null
+  /** The cursor set (in rest: the upcoming one). */
+  set: PlanSet | null
+  /** Rest only: the set just logged. */
+  logged: PlanSet | null
+  /** Rest only: the upcoming set belongs to another exercise than the one just logged (exercise intro). */
+  nextExercise: boolean
+  dots: SetDot[]
+  segments: Segment[]
+  progress: FocusProgress
+  /** ready / working: what a tap logs; rest: the logged set's values. */
+  pending: FocusValues
+  /** The cursor set's start values (rest: what the next set starts with). */
+  target: FocusValues | null
+  restRemainingSec: number
+  overtimeSec: number
+  /** Remaining share of the rest, 1 → 0. */
+  restFraction: number
+  /** Seconds since the phase began (working: the set timer). */
+  phaseSec: number
+  button: ButtonKind
+}
+
+const NO_VALUES: FocusValues = { weightKg: null, reps: null, durationSec: null }
+
+export function mainView(plan: FocusPlan, state: FocusState, now: number): MainView {
+  const c = state.cursor
+  const set = currentSet(plan, state)
+  const exerciseIndex = set?.exerciseIndex ?? Math.min(c.exerciseIndex, Math.max(0, plan.exercises.length - 1))
+  const exercise = plan.exercises[exerciseIndex] ?? null
+  const logged = c.phase === 'rest' && c.logged ? (plan.exercises[c.logged.exerciseIndex]?.sets[c.logged.setIndex] ?? null) : null
+  const nextExercise = c.phase === 'rest' && !!set && !!logged && logged.exerciseIndex !== set.exerciseIndex
+
+  const dots: SetDot[] = (exercise?.sets ?? []).map((s) => {
+    const st = state.status[s.setId]
+    const status: DotStatus = st === 'done' ? 'done' : st === 'skipped' ? 'skipped' : set && s.setId === set.setId && c.phase !== 'done' ? 'current' : 'open'
+    return { setId: s.setId, status, warmup: s.kind === 'warmup' }
+  })
+
+  const segments: Segment[] = plan.exercises.map((ex, i) => {
+    let done = 0
+    let total = 0
+    for (const s of ex.sets) {
+      const st = state.status[s.setId]
+      if (st === 'skipped') continue
+      total++
+      if (st === 'done') done++
+    }
+    return { done, total, current: c.phase !== 'done' && i === exerciseIndex }
+  })
+
+  const remaining = restRemainingSec(state, now)
+  const over = overtimeSec(state, now)
+  const restSec = c.restSec ?? 0
+  const overtime = c.phase === 'rest' && c.restEndsAt != null && c.restEndsAt <= now
+  const restFraction = c.phase !== 'rest' || overtime || restSec <= 0 || c.restEndsAt == null ? 0 : Math.min(1, Math.max(0, (c.restEndsAt - now) / (restSec * 1000)))
+
+  let button: ButtonKind
+  if (c.phase === 'done' || !set) button = { kind: 'finishWorkout' }
+  else if (c.phase === 'working') button = { kind: 'finish', hold: exercise?.logType === 'duration' }
+  else if (c.phase === 'rest') button = { kind: 'startNext', number: set.number, warmup: set.kind === 'warmup', otherExercise: nextExercise }
+  else button = { kind: 'start', number: set.number, warmup: set.kind === 'warmup' }
+
+  return {
+    phase: c.phase,
+    overtime,
+    exerciseIndex,
+    exercise,
+    set,
+    logged,
+    nextExercise,
+    dots,
+    segments,
+    progress: progress(plan, state),
+    pending: c.phase === 'done' ? NO_VALUES : { weightKg: c.pendingWeight, reps: c.pendingReps, durationSec: logged ? logged.target.durationSec : null },
+    target: set ? (c.phase === 'rest' ? prefill(state, set) : set.target) : null,
+    restRemainingSec: remaining,
+    overtimeSec: over,
+    restFraction,
+    phaseSec: Math.max(0, Math.floor((now - c.phaseStartedAt) / 1000)),
+    button,
+  }
+}
