@@ -11,7 +11,7 @@
         "he": "להתקרב למוט עד שכשמסתכלים למטה הוא חוצה את כף הרגל בערך באמצע – בדרך כלל 2–3 ס״מ מהשוקיים, מעל השרוכים. זו נקודת האיזון, ומשם המוט יכול לעלות בקו ישר. רחוק מדי – והמוט מתרחק מהגוף כשהוא עוזב את הרצפה ומעמיס על הגב התחתון; קרוב מדי – והשוקיים דוחפות אותו קדימה כשמכופפים את הברכיים. בדיקה: לפני שמתכופפים, המוט לא אמור לגעת בשוקיים. הטעות הנפוצה: להתחיל כשהמוט מעל האצבעות.",
         "en": "Walk up to the bar until, looking down, it cuts your foot roughly in half – usually 2–3 cm from your shins, over the laces. That spot is your balance point, and from there the bar can travel straight up. Too far forward and the bar swings away from you as it leaves the floor, loading the lower back; too close and your shins push it forward when you bend your knees. Self-check: before you bend down, the bar shouldn't be touching your shins. The common mistake is starting with the bar out over the toes."
       },
-      "diagram": { "kind": "pose", "phase": 0.94, "view": "side", "highlight": ["lAnkle"] }
+      "diagram": { "kind": "pose", "phase": 0.94, "view": "side", "highlight": ["lHeel", "lToe"] }
     },
     {
       "id": "grip-outside-legs",
@@ -20,7 +20,7 @@
         "en": "Grip just outside your legs, arms straight and long"
       },
       "detail": {
-        "he": "להתכופף ולאחוז במוט כששתי כפות הידיים פונות לגוף, הידיים ממש מחוץ לשוקיים, כך שהזרועות תלויות ישר למטה בלי להתחכך בברכיים. אחיזה צרה שומרת על זרועות אנכיות והופכת את המשיכה לקצרה ככל האפשר. הידיים הן רק ווים: המרפקים נשארים ישרים לאורך כל החזרה, כי כיפוף שלהם כדי 'לעזור' עלול לפגוע ביד הקדמית, במיוחד באחיזה מעורבת. לעבוד באחיזה עליונה בשתי הידיים כל עוד אפשר להחזיק, ולעבור לרצועות או לאחיזה מעורבת רק בסטים הכבדים. הטעות הנפוצה: אחיזה רחבה שהופכת את המשיכה לארוכה וקשה יותר.",
+        "he": "להתכופף ולאחוז במוט כששתי כפות הידיים פונות לגוף, הידיים ממש מחוץ לשוקיים, כך שהזרועות תלויות ישר למטה בלי להתחכך בברכיים. אחיזה צרה שומרת על זרועות אנכיות והופכת את המשיכה לקצרה ככל האפשר. הידיים הן רק ווים: המרפקים נשארים ישרים לאורך כל החזרה, כי כיפוף שלהם כדי 'לעזור' עלול לפגוע ביד הקדמית (הביצפס), במיוחד באחיזה מעורבת. לעבוד באחיזה עליונה בשתי הידיים כל עוד אפשר להחזיק, ולעבור לרצועות או לאחיזה מעורבת רק בסטים הכבדים. הטעות הנפוצה: אחיזה רחבה שהופכת את המשיכה לארוכה וקשה יותר.",
         "en": "Hinge down and take the bar with both palms facing you, hands just outside your shins, so your arms hang straight down without rubbing your knees. A narrow grip keeps the arms vertical and makes the pull as short as possible. Your arms are only hooks: the elbows stay straight the whole rep, because bending them to 'help' can strain the biceps, especially with a mixed grip. Use a double overhand grip for as long as you can hold on, and switch to straps or a mixed grip only on heavy sets. The common mistake is a wide grip that makes the pull longer and harder."
       },
       "diagram": { "kind": "pose", "phase": 0.94, "view": "front", "highlight": ["lGrip", "rGrip", "lKnee", "rKnee"] }
@@ -34,7 +34,8 @@
       "detail": {
         "he": "אחרי שהאחיזה מוכנה, לכופף את הברכיים ולקרב את השוקיים קדימה עד שהן נוגעות קלות במוט – בלי לגלגל אותו קדימה. האגן מגיע גבוה יותר מהברכיים ונמוך יותר מהכתפיים, והכתפיים נמצאות מעט לפני המוט. זו עמדת הפתיחה החזקה ביותר אצל רוב האנשים: הרגליים יכולות לדחוף והגב יכול להחזיק. בדיקה: אחרי השלב הזה המוט עדיין מעל אמצע כף הרגל. הטעות הנפוצה: 'לשבת' עם אגן נמוך מדי, מה שדוחף את המוט קדימה וגורם לאגן לקפוץ למעלה ראשון בכל מקרה.",
         "en": "With your grip set, bend your knees and bring your shins forward until they lightly touch the bar – without rolling it forward. Your hips end up higher than your knees and lower than your shoulders, and your shoulders sit slightly in front of the bar. For most people this is the strongest starting position: the legs can push and the back can hold. Self-check: after this step the bar is still over the middle of your foot. The common mistake is sitting the hips down too low, which pushes the bar forward and makes the hips shoot up first anyway."
-      }
+      },
+      "diagram": { "kind": "pose", "phase": 0.94, "view": "three-quarter", "highlight": ["lKnee", "lHip", "lShoulder"] }
     },
     {
       "id": "chest-up-lats",
@@ -50,22 +51,22 @@
     {
       "id": "brace",
       "text": {
-        "he": "לשאוף ולנעול את הבטן לפני כל חזרה, כשהמוט על הרצפה",
+        "he": "לשאוף ולהדק את הבטן לפני כל חזרה, כשהמוט על הרצפה",
         "en": "Breathe in and brace before every rep, bar on the floor"
       },
       "detail": {
-        "he": "כל חזרה בדדליפט מתחילה מעצירה מלאה, אז להתייחס לכל אחת כאל חזרה בודדת: להתמקם, לקחת נשימה גדולה לבטן, לנעול חזק את שרירי הבטן – ורק אז למשוך. הלחץ בתוך הגו שומר על עמוד השדרה קשיח בזמן שהרגליים והאגן מרימים. להחזיק את האוויר לאורך המשיכה ולנשוף למעלה או אחרי שהמוט חוזר לרצפה – לא באמצע הדרך. בדיקה: לפני שהמוט זז, המותניים מרגישים רחבים וקשים. הטעות הנפוצה: להקפיץ חזרות בלי נשימה חדשה, וכך הנעילה נחלשת בכל חזרה.",
+        "he": "כל חזרה בדדליפט מתחילה מעצירה מלאה, אז להתייחס לכל אחת כאל חזרה בודדת: להתמקם, לקחת נשימה גדולה לבטן, להדק חזק את שרירי הבטן – ורק אז למשוך. הלחץ בתוך הגו שומר על עמוד השדרה קשיח בזמן שהרגליים והאגן מרימים. להחזיק את האוויר לאורך המשיכה ולנשוף למעלה או אחרי שהמוט חוזר לרצפה – לא באמצע הדרך. בדיקה: לפני שהמוט זז, המותניים מרגישים רחבים וקשים. הטעות הנפוצה: להקפיץ חזרות בלי נשימה חדשה, וכך ההידוק נחלש בכל חזרה.",
         "en": "Every deadlift rep starts from a dead stop, so treat each one as a fresh single: set up, take a big breath into your belly, brace your abs hard – and only then pull. The pressure inside your trunk keeps your spine rigid while your legs and hips do the lifting. Hold the air through the pull and breathe out at the top or once the bar is back on the floor – never halfway up. Self-check: before the bar moves, your waist feels wide and hard. The common mistake is bouncing reps without a new breath, so the brace gets weaker with every rep."
       }
     },
     {
       "id": "slack-out",
       "text": {
-        "he": "למתוח את הרפיון: קודם מתח, ואז הרמה",
+        "he": "להוציא את הרפיון מהמוט: קודם מתח, ואז הרמה",
         "en": "Pull the slack out: tension first, then lift"
       },
       "detail": {
-        "he": "לפני שהמשקולות עוזבות את הרצפה, למשוך את המוט בעדינות למעלה עד שנשמע 'קליק' של המוט מול החורים של המשקולות ומרגישים שכל הגוף נדרך מולו. תוך כדי, האגן מתיישב מעט למקום. רק אז לדחוף את הרצפה ולתת למוט לעזוב אותה בצורה חלקה. משיכה בבת אחת של מוט רפוי 'קורעת' את הגוף מהמנח – הגב מתעגל והמוט בורח קדימה. הטעות הנפוצה: לצלול למטה ולקרוע את המוט מהרצפה בתנועה אחת חטופה.",
+        "he": "לפני שהמשקולות עוזבות את הרצפה, למשוך את המוט בעדינות למעלה עד שנשמע 'קליק' – המוט נצמד לחלק העליון של החור במשקולות – ומרגישים שכל הגוף נדרך מולו. תוך כדי, האגן מתיישב מעט למקום. רק אז לדחוף את הרצפה ולתת למוט לעזוב אותה בצורה חלקה. משיכה בבת אחת של מוט רפוי 'קורעת' את הגוף מהמנח – הגב מתעגל והמוט בורח קדימה. הטעות הנפוצה: לצלול למטה ולקרוע את המוט מהרצפה בתנועה אחת חטופה.",
         "en": "Before the plates leave the floor, pull up on the bar gently until you hear it click against the top of the plate holes and feel your whole body tighten against it. As you do, your hips settle slightly into position. Only then push the floor away and let the bar leave it smoothly. Yanking a loose bar snaps you out of position – the back rounds and the bar swings forward. The common mistake is diving down and ripping the bar off the floor in one jerky motion."
       }
     },
@@ -116,13 +117,14 @@
         "en": "Lower with the hips back first; bend the knees once the bar passes them"
       },
       "detail": {
-        "he": "להוריד את המוט בדחיפה של האגן לאחור כשהברכיים כמעט ישרות; אחרי שהמוט עובר את הברכיים, לכופף אותן ולהניח את המוט מעל אמצע כף הרגל. לקחת בערך שתי שניות, להשאיר את המוט קרוב ואת הגב ישר – הורדה מבוקרת בטוחה יותר מהפלה, ועדיין מאמנת את השרירים. לתת למשקולות לנוח רגע על הרצפה, לקחת נשימה חדשה ולנעול את הבטן, ורק אז להתחיל את החזרה הבאה. הטעות הנפוצה: לכופף את הברכיים קודם, ואז המוט צריך לעקוף אותן.",
+        "he": "להוריד את המוט בדחיפה של האגן לאחור כשהברכיים כמעט ישרות; אחרי שהמוט עובר את הברכיים, לכופף אותן ולהניח את המוט מעל אמצע כף הרגל. לקחת בערך שתי שניות, להשאיר את המוט קרוב ואת הגב ישר – הורדה מבוקרת בטוחה יותר מהפלה, ועדיין מאמנת את השרירים. לתת למשקולות לנוח רגע על הרצפה, לקחת נשימה חדשה ולהדק את הבטן, ורק אז להתחיל את החזרה הבאה. הטעות הנפוצה: לכופף את הברכיים קודם, ואז המוט צריך לעקוף אותן.",
         "en": "Bring the bar down by pushing your hips back with your knees almost straight; once the bar is past your knees, bend them and set the bar down over the middle of your foot. Take about two seconds and keep the bar close and your back flat – a controlled lowering is safer than dropping it and still trains the muscles. Let the plates settle on the floor for a moment, take a new breath and brace, and only then start the next rep. The common mistake is bending the knees first, so the bar has to swing around them."
       },
       "diagram": {
         "kind": "tempo",
         "phases": [
           { "label": { "he": "משיכה", "en": "Pull" }, "sec": 1 },
+          { "label": { "he": "נעילה", "en": "Lockout" }, "sec": 0.5 },
           { "label": { "he": "הורדה", "en": "Lower" }, "sec": 2 },
           { "label": { "he": "עצירה ונשימה", "en": "Reset on the floor" }, "sec": 1 }
         ]

@@ -20,8 +20,8 @@
         "en": "Elbows slightly in front of the bar"
       },
       "detail": {
-        "he": "מהצד, בתחילת החזרה המרפקים צריכים להיות מעט לפני המוט, כך שכל אמה מצביעה ישר למעלה, אל המוט. זה נותן קו ישר לדחוף דרכו ומעמיד את הכתף הקדמית והתלת־ראשי במנח חזק. כשהמרפקים מאחורי המוט, הלחיצה דוחפת את המוט קדימה, הרחק מהפנים; כשהם מורמים גבוה כמו בסקוואט קדמי, המוט מתגלגל מכפות הידיים. התחושה: המוט נח על הכתפיים הקדמיות ועל החזה העליון, והאמות מתחתיו. הטעות הנפוצה: לתת למרפקים לצנוח אל מאחורי המוט בתחילת כל חזרה.",
-        "en": "From the side, your elbows should sit a little in front of the bar at the start, so each forearm points straight up into it. That gives you a straight line to push through and puts the front delts and triceps in a strong position. With the elbows behind the bar, the press drives the bar forward, away from your face; pushed up high as in a front squat, the bar rolls off your palms. It should feel like the bar rests on your front delts and upper chest with the forearms underneath it. The common mistake is letting the elbows drop back behind the bar at the start of each rep."
+        "he": "מהצד, בתחילת החזרה המרפקים צריכים להיות מעט לפני המוט, כך שכל אמה מצביעה ישר למעלה, אל המוט. זה נותן קו ישר לדחוף דרכו ומעמיד את הכתף הקדמית והתלת־ראשי במנח חזק. כשהמרפקים מאחורי המוט, הלחיצה דוחפת את המוט קדימה, הרחק מהפנים; כשהם מורמים גבוה כמו בסקוואט קדמי, האמות נוטות לאחור והמוט גולש לאצבעות במקום לשבת מעל האמה. התחושה: המוט נח על הכתפיים הקדמיות ועל החזה העליון, והאמות מתחתיו. הטעות הנפוצה: לתת למרפקים לצנוח אל מאחורי המוט בתחילת כל חזרה.",
+        "en": "From the side, your elbows should sit a little in front of the bar at the start, so each forearm points straight up into it. That gives you a straight line to push through and puts the front delts and triceps in a strong position. With the elbows behind the bar, the press drives the bar forward, away from your face; pushed up high as in a front squat, the forearms tilt back and the bar slides into your fingers instead of sitting over the forearms. It should feel like the bar rests on your front delts and upper chest with the forearms underneath it. The common mistake is letting the elbows drop back behind the bar at the start of each rep."
       },
       "diagram": { "kind": "pose", "phase": 0.95, "view": "side", "highlight": ["lElbow", "lWrist"] }
     },
@@ -39,7 +39,7 @@
     {
       "id": "brace",
       "text": {
-        "he": "לשאוף ולנעול את הבטן לפני כל לחיצה",
+        "he": "לשאוף ולהדק את הבטן לפני כל לחיצה",
         "en": "Breathe in and brace before each press"
       },
       "detail": {
@@ -54,8 +54,8 @@
         "en": "Pull your chin back to clear a path for the bar"
       },
       "detail": {
-        "he": "כשהמוט עוזב את הכתפיים, להכניס את הסנטר ולהזיז את הראש כמה סנטימטרים ישר לאחור, כמו כשעושים 'סנטר כפול'. זה מפנה למוט דרך אנכית ישרה מול הפנים, כך שהוא לא צריך לעקוף אותן. להזיז את הראש – לא את המוט, וגם לא את כל הגוף בהטיה לאחור. התחושה: המוט עובר ממש קרוב לאף ולסנטר. הטעות הנפוצה: לדחוף את המוט קדימה מסביב לפנים, ואז הוא נמצא לפני הגוף, שם הוא הרבה יותר כבד לכתפיים.",
-        "en": "As the bar leaves your shoulders, tuck your chin and move your head straight back a few centimetres, as if making a double chin. That clears a straight vertical path past your face, so the bar doesn't have to go around it. Move the head – not the bar, and not your whole body by leaning back. It should feel like the bar brushes just past your nose and chin. The common mistake is pushing the bar forward around the face, which leaves it out in front of you, where it's much heavier on the shoulders."
+        "he": "כשהמוט עוזב את הכתפיים, להכניס את הסנטר ולהזיז את הראש כמה סנטימטרים ישר לאחור, כמו כשעושים 'סנטר כפול'. זה מפנה למוט דרך אנכית ישרה מול הפנים, כך שהוא לא צריך לעקוף אותן. להזיז את הראש – לא את המוט, ובלי להישען הרבה לאחור כדי לפנות מקום. התחושה: המוט עובר ממש קרוב לאף ולסנטר. הטעות הנפוצה: לדחוף את המוט קדימה מסביב לפנים, ואז הוא נמצא לפני הגוף, שם הוא הרבה יותר כבד לכתפיים.",
+        "en": "As the bar leaves your shoulders, tuck your chin and move your head straight back a few centimetres, as if making a double chin. That clears a straight vertical path past your face, so the bar doesn't have to go around it. Move the head – not the bar – and don't lean far back to make room. It should feel like the bar brushes just past your nose and chin. The common mistake is pushing the bar forward around the face, which leaves it out in front of you, where it's much heavier on the shoulders."
       },
       "diagram": { "kind": "pose", "phase": 0.08, "view": "side", "highlight": ["headPivot", "neckBase"] }
     },
@@ -82,8 +82,8 @@
         "en": "Once the bar passes your forehead, push your head through"
       },
       "detail": {
-        "he": "ברגע שהמוט מעל המצח, להחזיר את הראש קדימה, דרך ה'חלון' שהזרועות יוצרות, כך שהמוט מסיים מעל העורף. בנעילה, המוט, הכתפיים, האגן ואמצע כף הרגל נמצאים בקו אנכי אחד – המנח שבו ידיים ישרות מחזיקות את המשקל הכי בקלות. מהצד, האוזניים נמצאות בערך בקו אחד עם הזרועות. בדיקה: למעלה אפשר להסתכל ישר קדימה בלי שהמוט נמצא מול הפנים. הטעות הנפוצה: להשאיר את הראש מאחור, כך שהמוט מסיים לפני הגוף ומושך מהאיזון.",
-        "en": "As soon as the bar is above your forehead, bring your head forward again, through the 'window' your arms make, so the bar finishes over the back of your head. At lockout the bar, your shoulders, hips and mid-foot are stacked in one vertical line – the position where straight arms hold the weight most easily. From the side, your ears end up roughly in line with your arms. Self-check: at the top you can look straight ahead without the bar being in front of your face. The common mistake is leaving the head back, so the bar finishes in front of you and pulls you off balance."
+        "he": "ברגע שהמוט מעל המצח, להחזיר את הראש קדימה, דרך ה'חלון' שהזרועות יוצרות, כך שהמוט מסיים מעל העורף. בנעילה, המוט, הכתפיים, האגן ואמצע כף הרגל נמצאים בקו אנכי אחד – המנח שבו ידיים ישרות מחזיקות את המשקל הכי בקלות. מהצד, האוזניים נמצאות בערך בקו אחד עם הזרועות. בדיקה: בסרטון מהצד, קו אנכי שיורד מהמוט עובר ליד העורף, דרך הכתף, האגן ואמצע כף הרגל. הטעות הנפוצה: להשאיר את הראש מאחור, כך שהמוט מסיים לפני הגוף ומושך מהאיזון.",
+        "en": "As soon as the bar is above your forehead, bring your head forward again, through the 'window' your arms make, so the bar finishes over the back of your head. At lockout the bar, your shoulders, hips and mid-foot are stacked in one vertical line – the position where straight arms hold the weight most easily. From the side, your ears end up roughly in line with your arms. Self-check: in a side video, a vertical line down from the bar passes the back of your head, your shoulder, hip and the middle of your foot. The common mistake is leaving the head back, so the bar finishes in front of you and pulls you off balance."
       },
       "diagram": { "kind": "pose", "phase": 0.34, "view": "side", "highlight": ["headPivot", "lShoulder", "lWrist"] }
     },
@@ -94,8 +94,18 @@
         "en": "Lock your elbows and shrug slightly up at the top"
       },
       "detail": {
-        "he": "לסיים כל חזרה עם מרפקים ישרים לגמרי ומשיכה קטנה של הכתפיים למעלה, כאילו מושיטים ידיים לתקרה. המשיכה הזו מאפשרת לשכמות להסתובב כלפי מעלה, מה שמפנה מקום במפרק הכתף ונותן למוט בסיס יציב מעל הטרפזים. התחושה: המשקל נח על עצמות שמסודרות אחת מעל השנייה ולא על שרירים עייפים. להחזיק את הנעילה רגע לפני ההורדה. הטעות הנפוצה: לעצור עם מרפקים רכים, מה שמקצר את החזרה ומשאיר את המוט מתנדנד.",
-        "en": "Finish every rep with fully straight elbows and a small shrug, as if reaching for the ceiling. That shrug lets your shoulder blades rotate upward, which makes room in the shoulder joint and gives the bar a solid base on top of your traps. It should feel like the weight rests on stacked bones rather than on tired muscles. Hold the lockout for a moment before lowering. The common mistake is stopping with soft elbows, which cuts the rep short and leaves the bar wobbling."
+        "he": "לסיים כל חזרה עם מרפקים ישרים לגמרי ומשיכה קטנה של הכתפיים למעלה, כאילו מושיטים ידיים לתקרה. המשיכה הזו מאפשרת לשכמות להסתובב כלפי מעלה, מה שמפנה מקום במפרק הכתף ונותן לזרועות הנעולות בסיס יציב. התחושה: המשקל נח על עצמות שמסודרות אחת מעל השנייה ולא על שרירים עייפים. להחזיק את הנעילה רגע לפני ההורדה. הטעות הנפוצה: לעצור עם מרפקים רכים, מה שמקצר את החזרה ומשאיר את המוט מתנדנד.",
+        "en": "Finish every rep with fully straight elbows and a small shrug, as if reaching for the ceiling. That shrug lets your shoulder blades rotate upward, which makes room in the shoulder joint and gives the locked arms a solid base. It should feel like the weight rests on stacked bones rather than on tired muscles. Hold the lockout for a moment before lowering. The common mistake is stopping with soft elbows, which cuts the rep short and leaves the bar wobbling."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.34,
+        "view": "front",
+        "highlight": ["traps", "lElbow", "rElbow"],
+        "overlays": [
+          { "type": "arrow", "joint": "lShoulder", "dir": "up" },
+          { "type": "arrow", "joint": "rShoulder", "dir": "up" }
+        ]
       }
     },
     {
@@ -123,15 +133,16 @@
         "en": "Lower under control back to your collarbones"
       },
       "detail": {
-        "he": "להוריד את המוט בערך בשתי שניות באותו קו ישר, ולהכניס שוב את הסנטר כשהוא עובר מול הפנים. לתת לו להתיישב על הכתפיים הקדמיות ועל החזה העליון בלי הקפצה, לסדר את האחיזה ולנעול את הבטן מחדש אם צריך, ואז ללחוץ שוב. הורדה מבוקרת שומרת על הכתפיים בעבודה לאורך כל הטווח ומרחיקה את המוט מהאף. בדיקה: המוט נוחת באותה נקודה על החזה בכל חזרה. הטעות הנפוצה: להפיל את המוט על עצמות הבריח ולהקפיץ אותו לחזרה הבאה.",
+        "he": "להוריד את המוט בערך בשתי שניות באותו קו ישר, ולהכניס שוב את הסנטר כשהוא עובר מול הפנים. לתת לו להתיישב על הכתפיים הקדמיות ועל החזה העליון בלי הקפצה, לסדר את האחיזה ולהדק את הבטן מחדש אם צריך, ואז ללחוץ שוב. הורדה מבוקרת שומרת על הכתפיים בעבודה לאורך כל הטווח ומרחיקה את המוט מהאף. בדיקה: המוט נוחת באותה נקודה על החזה בכל חזרה. הטעות הנפוצה: להפיל את המוט על עצמות הבריח ולהקפיץ אותו לחזרה הבאה.",
         "en": "Bring the bar down in about two seconds along the same straight line, tucking your chin back again as it passes your face. Let it settle on your front delts and upper chest without bouncing, reset your grip and brace if needed, then press again. A controlled lowering keeps the shoulders working through the whole range and keeps the bar away from your nose. Self-check: the bar lands on the same spot on your chest every rep. The common mistake is dropping the bar onto the collarbones and bouncing it into the next rep."
       },
       "diagram": {
         "kind": "tempo",
         "phases": [
           { "label": { "he": "לחיצה", "en": "Press" }, "sec": 1 },
-          { "label": { "he": "נעילה", "en": "Lockout" }, "sec": 1 },
-          { "label": { "he": "הורדה", "en": "Lower" }, "sec": 2 }
+          { "label": { "he": "נעילה", "en": "Lockout" }, "sec": 0.5 },
+          { "label": { "he": "הורדה", "en": "Lower" }, "sec": 2 },
+          { "label": { "he": "על הכתפיים", "en": "Rack" }, "sec": 0.5 }
         ]
       }
     }

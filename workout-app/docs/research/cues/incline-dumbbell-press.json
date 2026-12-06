@@ -8,15 +8,15 @@
         "en": "Set the backrest to about 30° – not 45°"
       },
       "detail": {
-        "he": "לכוון את משענת הספסל לכ־30 מעלות מעל המצב השטוח, ולהרים את המושב בחריץ אחד כדי לא להחליק למטה. בזווית הזו החלק העליון של החזה, ליד עצמות הבריח, עושה את רוב העבודה. מ־45 מעלות ומעלה הכתף הקדמית משתלטת, והתרגיל מתחיל להפוך ללחיצת כתפיים. בדיקה: ברוב הספסלים אין סימון, אז אפשר להניח את הטלפון על המשענת ולמדוד עם אפליקציית פלס – ולרשום פעם אחת איזה חריץ זה. הטעות הנפוצה: לבחור את החריץ הכי תלול כי 'מרגישים יותר חזה עליון' – בפועל עובדת בעיקר הכתף.",
-        "en": "Set the backrest to about 30° above flat, and tilt the seat up one notch so you don't slide down. At this angle the upper part of the chest, near the collarbones, does most of the work. From 45° and up the front delts take over and the exercise starts turning into a shoulder press. Self-check: most benches aren't marked, so lay your phone on the backrest and measure with a level app – then note once which notch it is. The common mistake is picking the steepest notch because it 'feels more like upper chest' – in practice it's mostly shoulders."
+        "he": "לכוון את משענת הספסל לכ־30 מעלות מעל המצב השטוח, ולהרים את המושב בחריץ אחד כדי לא להחליק למטה. בזווית הזו החלק העליון של החזה, ליד עצמות הבריח, עושה את רוב העבודה. מ־45 מעלות ומעלה הכתף הקדמית לוקחת חלק הולך וגדל מהעבודה, וככל שהמשענת זקופה יותר, התרגיל דומה יותר ללחיצת כתפיים. בדיקה: ברוב הספסלים אין סימון, אז אפשר להניח את הטלפון על המשענת ולמדוד עם אפליקציית פלס – ולרשום פעם אחת איזה חריץ זה. הטעות הנפוצה: לבחור את החריץ הכי תלול כי 'מרגישים יותר חזה עליון' – בפועל מה שמתווסף הוא בעיקר עבודת כתף.",
+        "en": "Set the backrest to about 30° above flat, and tilt the seat up one notch so you don't slide down. At this angle the upper part of the chest, near the collarbones, does most of the work. From 45° and up the front delts take a growing share of the work, and the steeper the backrest, the more it turns into a shoulder press. Self-check: most benches aren't marked, so lay your phone on the backrest and measure with a level app – then note once which notch it is. The common mistake is picking the steepest notch because it 'feels more like upper chest' – what it mostly adds is shoulder work."
       },
       "diagram": {
         "kind": "compare",
         "good": { "kind": "angle", "subject": "bench", "from": 30, "to": 30, "label": { "he": "30°", "en": "30°" } },
         "bad": { "kind": "angle", "subject": "bench", "from": 45, "to": 45, "label": { "he": "45° ומעלה", "en": "45° and up" } },
         "goodLabel": { "he": "חזה עליון", "en": "Upper chest" },
-        "badLabel": { "he": "הופך ללחיצת כתפיים", "en": "Becomes a shoulder press" }
+        "badLabel": { "he": "יותר כתף, פחות חזה", "en": "More shoulder, less chest" }
       }
     },
     {
@@ -33,7 +33,7 @@
     {
       "id": "glutes-feet",
       "text": {
-        "he": "ישבן צמוד למושב, כפות רגליים נועצות ברצפה",
+        "he": "ישבן צמוד למושב, כפות רגליים נטועות ברצפה",
         "en": "Glutes on the seat, feet planted into the floor"
       },
       "detail": {
@@ -44,8 +44,8 @@
     {
       "id": "blades",
       "text": {
-        "he": "לקרב את השכמות ולהוריד אותן – חזה גאה",
-        "en": "Pull your shoulder blades back and down – proud chest"
+        "he": "לקרב את השכמות ולהוריד אותן – חזה מורם",
+        "en": "Pull your shoulder blades back and down – chest up"
       },
       "detail": {
         "he": "לפני החזרה הראשונה, לקרב את השכמות זו לזו ולמשוך אותן למטה, לכיוון הכיסים האחוריים, ולהשאיר אותן צמודות לריפוד לכל הסט. נוצרת קשת טבעית קלה בגב והחזה 'עולה' לקראת המשקולות. מנח כזה נותן משטח יציב, מאפשר לחזה להימתח יותר בתחתית ושומר על החלק הקדמי של הכתף. בדיקה: בסוף כל דחיפה הכתפיים לא מתגלגלות קדימה מהספסל. הטעות הנפוצה: 'להושיט' את הידיים לתקרה למעלה ולאבד את מנח השכמות.",
@@ -76,8 +76,8 @@
         "en": "Elbows about 45–60° from your body – an arrow, not a T"
       },
       "detail": {
-        "he": "במבט מלמעלה, הזרועות והגוף יוצרים צורה של חץ: המרפקים בערך 45–60 מעלות מהצלעות, ולא פתוחים לצדדים בקו אחד עם הכתפיים. בזווית הזו החזה עדיין עושה את רוב העבודה, והכתף נמצאת במנח בטוח ונוח. כשהמרפקים נפתחים ל־90 מעלות (צורת T), החלק הקדמי של הכתף נדחס ונמתח בתחתית. בדיקה: בתחתית, בין המרפק לצלעות יש בערך רוחב של כף יד וחצי, והמרפקים מעט מתחת לגובה הספסל. הטעות הנפוצה: להצמיד את המרפקים לגוף לגמרי – אז התרגיל עובר ליד האחורית.",
-        "en": "Seen from above, your arms and body form an arrow: the elbows sit about 45–60° from your ribs, not flared out in line with your shoulders. At this angle the chest still does most of the work and the shoulder stays in a safe, comfortable position. When the elbows flare to 90° (a T shape), the front of the shoulder gets squeezed and overstretched at the bottom. Self-check: at the bottom there's about one and a half hand-widths between your elbow and your ribs, and the elbows sit slightly below the bench. The common mistake is pinning the elbows tight to the body – then the triceps take over."
+        "he": "במבט מלמעלה, הזרועות והגוף יוצרים צורה של חץ: המרפקים בערך 45–60 מעלות מהצלעות, ולא פתוחים לצדדים בקו אחד עם הכתפיים. בזווית הזו החזה עדיין עושה את רוב העבודה, והכתף נמצאת במנח בטוח ונוח. כשהמרפקים נפתחים ל־90 מעלות (צורת T), החלק הקדמי של הכתף נדחס ונמתח בתחתית. בדיקה: בתחתית המרפקים מכוונים מעט לכיוון האגן, לא ישר לצדדים, והם מעט מתחת לגובה הספסל. הטעות הנפוצה: לתת למרפקים להיפתח ל־T כשהסט נעשה קשה – או ההפך, להצמיד אותם לצלעות, ואז העבודה עוברת ליד האחורית.",
+        "en": "Seen from above, your arms and body form an arrow: the elbows sit about 45–60° from your ribs, not flared out in line with your shoulders. At this angle the chest still does most of the work and the shoulder stays in a safe, comfortable position. When the elbows flare to 90° (a T shape), the front of the shoulder gets squeezed and overstretched at the bottom. Self-check: at the bottom your elbows point slightly toward your hips rather than straight out, and they sit slightly below the bench. The common mistake is letting the elbows flare into a T as the set gets hard – or the opposite, pinning them to your ribs, which hands the work to the triceps."
       },
       "diagram": {
         "kind": "pose",
@@ -100,7 +100,7 @@
         "kind": "pose",
         "phase": 0.59,
         "view": "side",
-        "highlight": ["lWrist", "lElbow", "lShoulder", "chest"]
+        "highlight": ["upper-chest", "lWrist", "lElbow", "lShoulder"]
       }
     },
     {
@@ -110,8 +110,8 @@
         "en": "Press up and slightly in, finishing over your collarbones"
       },
       "detail": {
-        "he": "לדחוף את המשקולות למעלה בקשת קלה, כך שהן מתקרבות זו לזו רק בחלק העליון ומסיימות מעל החזה העליון ועצמות הבריח, כמה סנטימטרים זו מזו. לחשוב על לקרב את הזרועות זו לזו, כאילו מחבקים חבית גדולה – ככה מרגישים את החזה עובד ולא רק את הידיים. למעלה הידיים ישרות בלי לנעול את המרפקים בחבטה, ובלי להקיש את המשקולות זו בזו. בדיקה: הזרועות מסיימות אנכיות לרצפה, לא נוטות לכיוון הפנים או הבטן. הטעות הנפוצה: לדחוף אל מעל אמצע החזה כמו בספסל שטוח, ואז העבודה עוברת לכתף.",
-        "en": "Press the dumbbells up in a slight arc, so they come together only near the top and finish over your upper chest and collarbones, a few centimetres apart. Think of bringing your upper arms toward each other, as if hugging a big barrel – that way you feel the chest working, not just the arms. At the top your arms are straight, without slamming the elbows into lockout or clanging the dumbbells together. Self-check: your arms finish vertical to the floor, not tilted toward your face or belly. The common mistake is pressing to over the mid-chest as on a flat bench, which shifts the work to the shoulders."
+        "he": "לדחוף את המשקולות למעלה בקשת קלה, כך שהן מתקרבות זו לזו רק בחלק העליון ומסיימות מעל החזה העליון ועצמות הבריח, כמה סנטימטרים זו מזו. לחשוב על לקרב את הזרועות זו לזו, כאילו מחבקים חבית גדולה – ככה מרגישים את החזה עובד ולא רק את הידיים. למעלה הידיים ישרות בלי לנעול את המרפקים בחבטה, ובלי להקיש את המשקולות זו בזו. בדיקה: הזרועות מסיימות אנכיות לרצפה, לא נוטות לכיוון הפנים או הבטן. הטעות הנפוצה: לדחוף לכיוון אמצע החזה כמו בספסל שטוח – הזרועות מסיימות נטויות לכיוון הרגליים, והכתפיים צריכות להחזיק משקולות שלא מאוזנות מעליהן.",
+        "en": "Press the dumbbells up in a slight arc, so they come together only near the top and finish over your upper chest and collarbones, a few centimetres apart. Think of bringing your upper arms toward each other, as if hugging a big barrel – that way you feel the chest working, not just the arms. At the top your arms are straight, without slamming the elbows into lockout or clanging the dumbbells together. Self-check: your arms finish vertical to the floor, not tilted toward your face or belly. The common mistake is pressing toward the mid-chest as on a flat bench, so the arms finish tilted toward your feet and the shoulders have to hold dumbbells that aren't balanced over them."
       },
       "diagram": {
         "kind": "path",
@@ -122,18 +122,18 @@
     {
       "id": "tempo",
       "text": {
-        "he": "להוריד בשלוש שניות, לעצור רגע, ולדחוף",
-        "en": "Lower in 3 seconds, pause briefly, then press"
+        "he": "להוריד בשתיים־שלוש שניות, לעצור רגע, ולדחוף",
+        "en": "Lower in 2–3 seconds, pause briefly, then press"
       },
       "detail": {
-        "he": "להוריד את המשקולות לאט, בערך שלוש שניות, לעצור לרגע בתחתית בלי לשחרר את המתח, ולדחוף בתקיפות בערך בשנייה. הירידה האיטית שומרת על משקולות יציבות ומעמיסה על החזה דווקא כשהוא מתוח. העצירה הקצרה מבטלת את הקפיץ של התחתית, כך שהחזה – ולא התנופה – מרים את המשקל. אפשר לספור בראש: 'אחת־שתיים־שלוש' למטה, 'עצור', ולמעלה. הטעות הנפוצה: לתת למשקולות 'ליפול' ולהקפיץ אותן מהתחתית.",
-        "en": "Lower the dumbbells slowly, about three seconds, pause for a moment at the bottom without letting go of the tension, and press firmly in about a second. The slow lowering keeps the dumbbells steady and loads the chest right where it's stretched. The short pause removes the bounce from the bottom, so your chest – not momentum – lifts the weight. Count in your head: 'one-two-three' down, 'hold', and up. The common mistake is letting the dumbbells 'fall' and bouncing them out of the bottom."
+        "he": "להוריד את המשקולות לאט, בשתיים־שלוש שניות, לעצור לרגע בתחתית בלי לשחרר את המתח, ולדחוף בתקיפות בערך בשנייה. הירידה האיטית שומרת על משקולות יציבות ומעמיסה על החזה דווקא כשהוא מתוח. העצירה הקצרה מבטלת את הקפיץ של התחתית, כך שהחזה – ולא התנופה – מרים את המשקל. אפשר לספור בראש: 'אחת־שתיים' או 'אחת־שתיים־שלוש' למטה, 'עצור', ולמעלה. הטעות הנפוצה: לתת למשקולות 'ליפול' ולהקפיץ אותן מהתחתית.",
+        "en": "Lower the dumbbells slowly, over two to three seconds, pause for a moment at the bottom without letting go of the tension, and press firmly in about a second. The slow lowering keeps the dumbbells steady and loads the chest right where it's stretched. The short pause removes the bounce from the bottom, so your chest – not momentum – lifts the weight. Count in your head: 'one-two' or 'one-two-three' down, 'hold', and up. The common mistake is letting the dumbbells 'fall' and bouncing them out of the bottom."
       },
       "diagram": {
         "kind": "tempo",
         "phases": [
-          { "label": { "he": "הורדה", "en": "Lower" }, "sec": 3 },
-          { "label": { "he": "עצירה", "en": "Pause" }, "sec": 1 },
+          { "label": { "he": "הורדה", "en": "Lower" }, "sec": 2.5 },
+          { "label": { "he": "עצירה", "en": "Pause" }, "sec": 0.5 },
           { "label": { "he": "דחיפה", "en": "Press" }, "sec": 1 }
         ]
       }

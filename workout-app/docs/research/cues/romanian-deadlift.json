@@ -4,12 +4,12 @@
     {
       "id": "start-standing",
       "text": {
-        "he": "להתחיל בעמידה – להוריד את המוט מווים בגובה הירכיים",
-        "en": "Start from standing – take the bar from thigh-height hooks"
+        "he": "להתחיל בעמידה – להוריד את המוט מווים בגובה אמצע הירך",
+        "en": "Start from standing – take the bar from hooks at mid-thigh height"
       },
       "detail": {
-        "he": "דדליפט רומני מתחיל למעלה, לא מהרצפה. לכוון את הווים בערך לגובה אמצע הירך, להוציא את המוט בכיפוף ברכיים קטן ולצעוד צעד־שניים לאחור – או להרים את המוט מהרצפה פעם אחת בדדליפט ולהתחיל משם. התחלה מלמעלה אומרת שהדבר הראשון שהירך האחורית עושה הוא להתארך תחת עומס, וזה החלק שבונה אותה. בין החזרות המשקולות לא נוגעות ברצפה. הטעות הנפוצה: להניח את המוט על הרצפה בכל חזרה, מה שהופך את התרגיל לדדליפט רגיל.",
-        "en": "The Romanian deadlift starts at the top, not on the floor. Set the hooks at about mid-thigh height, unrack with a small knee bend and take one or two steps back – or deadlift the bar up from the floor once and start from there. Starting at the top means the first thing your hamstrings do is lengthen under load, which is the part that builds them. Between reps the plates never touch the floor. The common mistake is setting the bar down on every rep, which turns it into a regular deadlift."
+        "he": "דדליפט רומני מתחיל למעלה, לא מהרצפה. לכוון את הווים בערך לגובה אמצע הירך, להוציא את המוט בכיפוף ברכיים קטן ולצעוד צעד־שניים לאחור – או להרים את המוט מהרצפה פעם אחת בדדליפט ולהתחיל משם. כשמתחילים מלמעלה, כל חזרה מתחילה בירידה אל המתיחה, והירך האחורית נשארת במתח לאורך כל הסט. בין החזרות המשקולות לא נוגעות ברצפה. הטעות הנפוצה: להניח את המוט על הרצפה בכל חזרה, מה שהופך את התרגיל לדדליפט רגיל.",
+        "en": "The Romanian deadlift starts at the top, not on the floor. Set the hooks at about mid-thigh height, unrack with a small knee bend and take one or two steps back – or deadlift the bar up from the floor once and start from there. Starting at the top means every rep begins by lowering into the stretch, and the hamstrings stay under tension for the whole set. Between reps the plates never touch the floor. The common mistake is setting the bar down on every rep, which turns it into a regular deadlift."
       }
     },
     {
@@ -19,15 +19,26 @@
         "en": "Soften your knees slightly and keep that bend fixed"
       },
       "detail": {
-        "he": "לשחרר את הברכיים מעט – בערך 15–20 מעלות, כמו בעמידה של מי שמחכה לתפוס כדור – ולשמור בערך על אותו כיפוף כל הדרך למטה ולמעלה. ברכיים נעולות לגמרי מעמיסות על אחורי הברך ומונעות מהאגן לנוע לאחור בחופשיות; כיפוף שהולך וגדל הופך את התרגיל לסקוואט ומוריד את המתיחה מהירך האחורית. בדיקה: השוקיים נשארות קרוב לאנך, והברכיים לא נעות קדימה בירידה. התחושה: התנועה קורית במפרק הירך, והברכיים פשוט נשארות רכות. הטעות הנפוצה: הברכיים מתכופפות עוד עם כל סנטימטר שהמוט יורד.",
-        "en": "Unlock your knees a little – about 15–20°, like someone waiting to catch a ball – and keep roughly that same bend all the way down and up. Locked-straight knees strain the back of the knee and stop the hips from moving back freely; a bend that keeps growing turns the lift into a squat and takes the stretch off the hamstrings. Self-check: your shins stay close to vertical, and your knees don't drift forward as you lower. It should feel like the movement happens at the hips while the knees simply stay soft. The common mistake is the knees bending a little more with every centimetre the bar goes down."
+        "he": "לשחרר את הברכיים מעט – בערך 15–20 מעלות, כמו בעמידה של מי שמחכה לתפוס כדור – ולשמור בערך על אותו כיפוף כל הדרך למטה ולמעלה. ברכיים נעולות לגמרי מעמיסות על אחורי הברך, והירך האחורית מגיעה לקצה הטווח שלה מוקדם יותר – ואז הגב נוטה להתעגל; כיפוף שהולך וגדל הופך את התרגיל לסקוואט ומוריד את המתיחה מהירך האחורית. בדיקה: השוקיים נשארות קרוב לאנך, והברכיים לא נעות קדימה בירידה. התחושה: התנועה קורית במפרק הירך, והברכיים פשוט נשארות רכות. הטעות הנפוצה: הברכיים מתכופפות עוד עם כל סנטימטר שהמוט יורד.",
+        "en": "Unlock your knees a little – about 15–20°, like someone waiting to catch a ball – and keep roughly that same bend all the way down and up. Locked-straight knees load the back of the knee and make the hamstrings run out of length sooner, so the back tends to round; a bend that keeps growing turns the lift into a squat and takes the stretch off the hamstrings. Self-check: your shins stay close to vertical, and your knees don't drift forward as you lower. It should feel like the movement happens at the hips while the knees simply stay soft. The common mistake is the knees bending a little more with every centimetre the bar goes down."
       },
       "diagram": {
         "kind": "angle",
         "from": 160,
         "to": 165,
         "subject": "joint",
-        "label": { "he": "ברך רכה: בערך 160–165°", "en": "Soft knee: about 160–165°" }
+        "label": { "he": "ברך רכה: כיפוף של 15–20° (160–165°)", "en": "Soft knee: 15–20° of bend (160–165°)" }
+      }
+    },
+    {
+      "id": "brace-breathe",
+      "text": {
+        "he": "לשאוף ולהדק את הבטן בעמידה, ולנשוף בדרך חזרה למעלה",
+        "en": "Breathe in and brace at the top; exhale on the way back up"
+      },
+      "detail": {
+        "he": "לפני כל חזרה לקחת אוויר לבטן ולהדק את שרירי הבטן, ולשמור על ההידוק הזה כל הדרך למטה ובתחתית. לנשוף כשהמוט עובר את הברכיים בדרך למעלה, או למעלה, ולקחת אוויר חדש לפני החזרה הבאה. ההידוק שומר על עמוד השדרה קשיח בזמן שהאגן מתקפל, וזה מה שמגן על הגב התחתון. בדיקה: לאורך כל הירידה המותניים מרגישים קשים ורחבים. הטעות הנפוצה: לשחרר את האוויר בתחתית, בדיוק איפה שהגב הכי עמוס.",
+        "en": "Before each rep, breathe into your belly and tighten your abs, then hold that brace all the way down and through the bottom. Breathe out once the bar passes your knees on the way up, or at the top, and take a fresh breath before the next rep. The brace keeps your spine rigid while the hips hinge, and that's what protects your lower back. Self-check: your waist feels firm and wide throughout the lowering. The common mistake is letting the air out at the bottom, exactly where the back is most loaded."
       }
     },
     {
@@ -95,14 +106,14 @@
         "en": "Lower slowly – about 3 seconds – then pause briefly"
       },
       "detail": {
-        "he": "לקחת בערך שלוש שניות בירידה ולהחזיק את התחתית לרגע, בלי הקפצה. הירך האחורית מקבלת את גירוי הגדילה החזק ביותר כשהיא מתארכת תחת עומס, וההורדה האיטית היא בדיוק החלק הזה. העצירה מבטלת את ה'קפיץ' של המתיחה, כך שהשרירים – ולא התנופה – מתחילים את הדרך למעלה. לספור 'אחת, שתיים, שלוש, עצירה', ואז לעלות בערך בשנייה. הטעות הנפוצה: לצנוח מהר לתחתית ולהקפיץ ממנה.",
-        "en": "Take about three seconds on the way down and hold the bottom for a moment, without bouncing. The hamstrings get their strongest growth signal while they lengthen under load, and the slow lowering is exactly that part. The pause removes the springy rebound of the stretch, so your muscles – not momentum – start the way back up. Count 'one, two, three, hold', then stand up in about a second. The common mistake is dropping quickly into the bottom and bouncing out of it."
+        "he": "לקחת בערך שלוש שניות בירידה ולהחזיק את התחתית לרגע, בלי הקפצה. הורדה איטית משאירה את הירך האחורית במתח כל הדרך אל המתיחה, ונותנת זמן לעצור בעומק הנכון עם גב ישר. העצירה מבטלת את ה'קפיץ' של המתיחה, כך שהשרירים – ולא התנופה – מתחילים את הדרך למעלה. לספור 'אחת, שתיים, שלוש, עצירה', ואז לעלות בערך בשנייה. הטעות הנפוצה: לצנוח מהר לתחתית ולהקפיץ ממנה.",
+        "en": "Take about three seconds on the way down and hold the bottom for a moment, without bouncing. A slow lowering keeps the hamstrings loaded all the way into the stretch and gives you time to stop at the right depth with a flat back. The pause removes the springy rebound of the stretch, so your muscles – not momentum – start the way back up. Count 'one, two, three, hold', then stand up in about a second. The common mistake is dropping quickly into the bottom and bouncing out of it."
       },
       "diagram": {
         "kind": "tempo",
         "phases": [
           { "label": { "he": "הורדה", "en": "Lower" }, "sec": 3 },
-          { "label": { "he": "עצירה", "en": "Pause" }, "sec": 1 },
+          { "label": { "he": "עצירה", "en": "Pause" }, "sec": 0.5 },
           { "label": { "he": "עלייה", "en": "Up" }, "sec": 1 }
         ]
       }
@@ -116,17 +127,13 @@
       "detail": {
         "he": "לעלות בדחיפת האגן קדימה אל המוט, לא במשיכת הכתפיים לאחור בעזרת הגב התחתון. הגו עולה כתוצאה מתנועת האגן – כמו הנדנדה מהירידה, רק הפוך. לסיים בעמידה זקופה עם ישבן מכווץ וכתפיים מעל האגן – בלי הטיה לאחור ובלי למשוך את הכתפיים למעלה. התחושה: הירך האחורית והישבן עושים את העבודה בעלייה. הטעות הנפוצה: להישען לאחור בסוף, מה ש'מועך' את הגב התחתון לשווא.",
         "en": "Come up by driving your hips forward toward the bar, not by pulling your shoulders back with your lower back. Your torso rises as a result of the hips moving – the seesaw from the way down, in reverse. Finish standing tall with your glutes squeezed and your shoulders over your hips – no lean back and no shrug. You should feel your hamstrings and glutes doing the work as you rise. The common mistake is leaning back at the top, which squeezes the lower back for nothing."
-      }
-    },
-    {
-      "id": "brace-breathe",
-      "text": {
-        "he": "לשאוף ולנעול את הבטן בעמידה, ולנשוף בדרך חזרה למעלה",
-        "en": "Breathe in and brace at the top; exhale on the way back up"
       },
-      "detail": {
-        "he": "לפני כל חזרה לקחת אוויר לבטן ולהדק את שרירי הבטן, ולשמור על הנעילה הזו כל הדרך למטה ובתחתית. לנשוף כשהמוט עובר את הברכיים בדרך למעלה, או למעלה, ולקחת אוויר חדש לפני החזרה הבאה. הנעילה שומרת על עמוד השדרה קשיח בזמן שהאגן מתקפל, וזה מה שמגן על הגב התחתון. בדיקה: לאורך כל הירידה המותניים מרגישים קשים ורחבים. הטעות הנפוצה: לשחרר את האוויר בתחתית, בדיוק איפה שהגב הכי עמוס.",
-        "en": "Before each rep, breathe into your belly and tighten your abs, then hold that brace all the way down and through the bottom. Breathe out once the bar passes your knees on the way up, or at the top, and take a fresh breath before the next rep. The brace keeps your spine rigid while the hips hinge, and that's what protects your lower back. Self-check: your waist feels firm and wide throughout the lowering. The common mistake is letting the air out at the bottom, exactly where the back is most loaded."
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.75,
+        "view": "side",
+        "highlight": ["glutes", "pelvis"],
+        "overlays": [{ "type": "arrow", "joint": "pelvis", "dir": "forward" }]
       }
     }
   ],

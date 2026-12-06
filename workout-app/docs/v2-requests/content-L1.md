@@ -85,3 +85,35 @@ If any of these clips is retimed, keep these phases inside the same hold, or tel
 | dumbbell-bench-press | 0.59 (bottom) |
 | lat-pulldown | 0.08 (blades down, arms still long), 0.3 (bar at the chest) |
 | barbell-bent-over-row | 0.95 (arms long), 0.32 (bar at the belly) |
+
+## 5. Review pass (adversarial content review)
+
+The cue files were reviewed against the clips again. Items 1 and 3 still stand.
+
+**Item 2 is now "should fix".** The `dumbbell-bench-press` `elbows` cue, its detail and its compare diagram now say 45–60°. That matches `exercises-staples.json` and the incline press. The clip's bottom, at about 65–68°, now sits outside the "good" range shown next to it. The same two diagrams still depend on it: `forearms` at 0.59 front and `depth` at 0.59 side.
+
+**New pose diagrams.** If any of these clips is retimed, keep each phase inside its hold.
+
+| Clip | Cue | Phase, view | Hold it sits in |
+|---|---|---|---|
+| lying-leg-curl | `roller-above-heels` | 0.97, side, `lCalfBack` | stretch |
+| barbell-back-squat | `stance` | 0.92, front, ankles and toes | standing hold |
+| conventional-deadlift | `shins-to-bar` | 0.94, three-quarter, knee, hip and shoulder | set-up on the floor |
+| romanian-deadlift | `hips-forward` | 0.75, side, arrow forward at the pelvis | mid-ascent, inside `up` 0.628–0.872 |
+| standing-overhead-press | `lockout` | 0.34, front, traps and elbows, up arrows at both shoulders | lockout hold, 0.28–0.402 |
+| seated-dumbbell-shoulder-press | `back-on-pad` | 0.3, side, `sitBones`, `upperBack`, `headBack` | top hold, 0.262–0.345 |
+
+**Contract questions for CUE-UI and CLIPS (no content change is blocked on them).**
+1. *Arrow frame for lifters who are not upright.* An arrow is defined "in the lifter's own frame (forward = where the chest faces)". For a prone or supine body, `up` and `down` could mean toward the head and feet, or toward the ceiling and floor. Until that is pinned down, the lying-leg-curl `hips-down` diagram no longer uses an arrow; it highlights `hipFront` and `pelvis` instead. Please define `up` and `down` as world-vertical, or as the torso axis, in `types.ts`.
+2. *`chest` is both a landmark and a muscle id.* As a landmark it is the nipple-line point; as a muscle it is the pecs. `dumbbell-bench-press` `depth` highlights `chest`, and either reading works there. `incline-dumbbell-press` `depth` and `incline-barbell-bench-press` `upper-chest-touch` now use the muscle `upper-chest`. Please decide which reading wins for a name that is in both lists.
+
+**Tempo differences (minor, no clip change needed).** Each tempo diagram follows the research tempo, not the clip.
+
+| Exercise | Diagram | Clip |
+|---|---|---|
+| lying-leg-curl, lowering | 3 s | 2.6 s |
+| lat-pulldown, squeeze | 1 s | 0.5 s |
+| barbell-bent-over-row, squeeze | 1 s | 0.45 s |
+| romanian-deadlift, bottom pause | 0.5 s | 0.25 s |
+
+Both dumbbell presses now say 2–3 s lowering with a 0.5 s pause, and their clips match that.

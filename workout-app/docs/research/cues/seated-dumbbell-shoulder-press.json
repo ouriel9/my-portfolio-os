@@ -4,7 +4,7 @@
     {
       "id": "bench-upright",
       "text": {
-        "he": "לכוון את המשענת כמעט זקופה – 75 עד 90 מעלות",
+        "he": "לכוון את המשענת למצב כמעט זקוף – 75 עד 90 מעלות",
         "en": "Set the backrest almost upright – 75 to 90°"
       },
       "detail": {
@@ -26,9 +26,10 @@
         "en": "Sit deep: back and head on the pad, ribs down"
       },
       "detail": {
-        "he": "להחליק לאחור עד שהישבן נוגע בפינה שבין המושב למשענת, ולהצמיד את הגב העליון ואת העורף לריפוד. כפות הרגליים מלאות על הרצפה ורחבות מהאגן, כדי לקבל בסיס יציב. להשאיר רק את הקשת הטבעית הקטנה בגב התחתון ולהוריד מעט את הצלעות התחתונות, בלי לנפח את החזה קדימה. כשהגב מתקשת הרבה והחזה עולה מהריפוד, התרגיל הופך בעצמו ללחיצה בשיפוע והגב התחתון סופג עומס מיותר. בדיקה: לאורך כל הסט הגב העליון והישבן לא מתנתקים מהספסל.",
+        "he": "להחליק לאחור עד שהישבן נוגע בפינה שבין המושב למשענת, ולהצמיד את הגב העליון ואת העורף לריפוד. כפות הרגליים מלאות על הרצפה ורחבות מהאגן, כדי לקבל בסיס יציב. להשאיר רק את הקשת הטבעית הקטנה בגב התחתון ולהוריד מעט את הצלעות התחתונות, בלי לנפח את החזה קדימה. כשהגב מתקשת הרבה והחזה עולה מהריפוד, התרגיל הופך בלי לשים לב ללחיצת חזה בשיפוע, והגב התחתון סופג עומס מיותר. בדיקה: לאורך כל הסט הגב העליון והישבן לא מתנתקים מהספסל.",
         "en": "Slide back until your glutes touch the corner where the seat meets the backrest, and press your upper back and the back of your head into the pad. Feet flat on the floor and wider than your hips, for a stable base. Keep only the small natural arch in your lower back and draw your lower ribs down slightly, without puffing the chest forward. When the back arches hard and the chest lifts off the pad, the exercise quietly turns into an incline press and the lower back takes needless load. Self-check: your upper back and glutes stay on the bench for the whole set."
-      }
+      },
+      "diagram": { "kind": "pose", "phase": 0.3, "view": "side", "highlight": ["sitBones", "upperBack", "headBack"] }
     },
     {
       "id": "kick-up",
@@ -116,8 +117,8 @@
         "en": "Keep a long neck – don't hike your shoulders up to your ears"
       },
       "detail": {
-        "he": "להתחיל כל חזרה כשהכתפיים למטה ורגועות, גם ברגע שהמשקולות נוחתות עליהן מהברכיים. כשמושכים את הכתפיים לאוזניים, הטרפזים העליונים לוקחים חלק מהעבודה, הצוואר מתמלא במתח והכתפיים עצמן עובדות פחות. בחלק העליון של הלחיצה השכמות מסתובבות מעט למעלה באופן טבעי – זה תקין, רק לא לדחוס אותן אל האוזניים. בדיקה: בתחתית יש רווח ברור בין האוזניים לכתפיים, והעורף נשאר על הריפוד. הטעות הנפוצה: לדחוף את הראש קדימה מהריפוד בזמן הלחיצה.",
-        "en": "Start every rep with your shoulders down and relaxed, even as the dumbbells land on them from your knees. When you shrug, the upper traps steal part of the work, the neck fills with tension and the shoulders themselves work less. Near the top of the press the shoulder blades naturally rotate up a little – that's fine, just don't jam them into your ears. Self-check: at the bottom there's a clear gap between your ears and shoulders, and the back of your head stays on the pad. The common mistake is pushing the head forward off the pad as you press."
+        "he": "להתחיל כל חזרה כשהכתפיים למטה ורגועות, גם ברגע שהמשקולות נוחתות עליהן מהברכיים. כשמושכים את הכתפיים לאוזניים, הטרפזים העליונים לוקחים חלק מהעבודה, הצוואר מתמלא במתח והכתפיים עצמן עובדות פחות. בחלק העליון של הלחיצה השכמות מסתובבות מעט למעלה באופן טבעי – זה תקין, רק לא לדחוס אותן אל האוזניים. בדיקה: בתחתית יש רווח ברור בין האוזניים לכתפיים, והעורף נשאר על הריפוד. הטעות הנפוצה: למשוך את הכתפיים למעלה כשהסט נעשה קשה, ולרוב גם לדחוף את הראש קדימה מהריפוד.",
+        "en": "Start every rep with your shoulders down and relaxed, even as the dumbbells land on them from your knees. When you shrug, the upper traps steal part of the work, the neck fills with tension and the shoulders themselves work less. Near the top of the press the shoulder blades naturally rotate up a little – that's fine, just don't jam them into your ears. Self-check: at the bottom there's a clear gap between your ears and shoulders, and the back of your head stays on the pad. The common mistake is shrugging the dumbbells up as the set gets hard, often with the head poking forward off the pad."
       }
     },
     {
@@ -127,8 +128,8 @@
         "en": "Press in about 1 second, lower slowly over 2–3"
       },
       "detail": {
-        "he": "לדחוף בתקיפות, בערך בשנייה אחת, ואז להוריד את המשקולות לאט, בשתיים עד שלוש שניות. בירידה נבנית השליטה והשריר ממשיך לעבוד; כשנותנים למשקולות ליפול, מפסידים חצי מהעבודה והכתף חוטפת מכה בתחתית. אפשר לספור בראש: 'אחת' למעלה, 'אחת־שתיים־שלוש' למטה. בתחתית לעצור לרגע קצר, בלי הקפצה, ורק אז לדחוף שוב. הטעות הנפוצה: להקפיץ מהתחתית כדי לקבל תנופה.",
-        "en": "Press firmly, in about one second, then lower the dumbbells slowly over two to three seconds. The lowering is where control is built and the muscle keeps working; letting the dumbbells drop throws away half the work and jolts the shoulder at the bottom. Count in your head: 'one' up, 'one-two-three' down. Pause briefly at the bottom without bouncing, and only then press again. The common mistake is bouncing out of the bottom to get momentum."
+        "he": "לדחוף בתקיפות, בערך בשנייה אחת, ואז להוריד את המשקולות לאט, בשתיים עד שלוש שניות. השריר ממשיך לעבוד גם בירידה, והורדה מבוקרת בונה שליטה; כשנותנים למשקולות ליפול, המתח נעלם והכתף חוטפת מכה בתחתית. אפשר לספור בראש: 'אחת' למעלה, 'אחת־שתיים־שלוש' למטה. בתחתית לעצור לרגע קצר, בלי הקפצה, ורק אז לדחוף שוב. הטעות הנפוצה: להקפיץ מהתחתית כדי לקבל תנופה.",
+        "en": "Press firmly, in about one second, then lower the dumbbells slowly over two to three seconds. The muscle keeps working on the way down, and a controlled lowering builds control; letting the dumbbells drop loses that tension and jolts the shoulder at the bottom. Count in your head: 'one' up, 'one-two-three' down. Pause briefly at the bottom without bouncing, and only then press again. The common mistake is bouncing out of the bottom to get momentum."
       },
       "diagram": {
         "kind": "tempo",

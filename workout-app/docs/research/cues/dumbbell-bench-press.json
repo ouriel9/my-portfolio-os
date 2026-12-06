@@ -54,16 +54,16 @@
     {
       "id": "elbows",
       "text": {
-        "he": "מרפקים בכ־60 מעלות מהגוף – חץ, לא T",
-        "en": "Elbows about 60° from your body – an arrow, not a T"
+        "he": "מרפקים בכ־45–60 מעלות מהגוף – חץ, לא T",
+        "en": "Elbows about 45–60° from your body – an arrow, not a T"
       },
       "detail": {
-        "he": "במבט מלמעלה, הזרועות והגוף יוצרים צורה של חץ: המרפקים בערך 45–65 מעלות מהצלעות, ולא פתוחים ישר לצדדים בקו אחד עם הכתפיים. בזווית הזו החזה עושה את רוב העבודה והכתף נשארת במנח בטוח. כשהמרפקים נפתחים ל־90 מעלות (צורת T), החלק הקדמי של הכתף נמתח ונדחס בתחתית – הסיבה הנפוצה לכאבי כתף בלחיצת חזה. בדיקה: בתחתית יש בערך כף יד וחצי בין המרפק לצלעות. הטעות ההפוכה: להצמיד את המרפקים לגוף לגמרי – אז התרגיל עובר ליד האחורית.",
-        "en": "Seen from above, your arms and body form an arrow: the elbows sit roughly 45–65° from your ribs, not flared straight out in line with your shoulders. At this angle the chest does most of the work and the shoulder stays in a safe position. When the elbows flare to 90° (a T shape), the front of the shoulder gets overstretched and squeezed at the bottom – the usual cause of shoulder pain on the bench. Self-check: at the bottom there's about one and a half hand-widths between your elbow and your ribs. The opposite mistake is pinning the elbows tight to the body – then the triceps take over."
+        "he": "במבט מלמעלה, הזרועות והגוף יוצרים צורה של חץ: המרפקים בערך 45–60 מעלות מהצלעות, ולא פתוחים ישר לצדדים בקו אחד עם הכתפיים. בזווית הזו החזה עושה את רוב העבודה והכתף נשארת במנח בטוח. כשהמרפקים נפתחים ל־90 מעלות (צורת T), החלק הקדמי של הכתף נמתח ונדחס בתחתית – מקור נפוץ לכאבי כתף בלחיצת חזה. בדיקה: בתחתית המרפקים מכוונים מעט לכיוון האגן, לא ישר לצדדים. הטעות ההפוכה: להצמיד את המרפקים לגוף לגמרי – אז התרגיל עובר ליד האחורית.",
+        "en": "Seen from above, your arms and body form an arrow: the elbows sit roughly 45–60° from your ribs, not flared straight out in line with your shoulders. At this angle the chest does most of the work and the shoulder stays in a safe position. When the elbows flare to 90° (a T shape), the front of the shoulder gets overstretched and squeezed at the bottom – a common source of shoulder pain on the bench. Self-check: at the bottom your elbows point slightly toward your hips rather than straight out to the sides. The opposite mistake is pinning the elbows tight to the body – then the triceps take over."
       },
       "diagram": {
         "kind": "compare",
-        "good": { "kind": "angle", "subject": "joint", "from": 45, "to": 65, "label": { "he": "45–65° – חץ", "en": "45–65° – arrow" } },
+        "good": { "kind": "angle", "subject": "joint", "from": 45, "to": 60, "label": { "he": "45–60° – חץ", "en": "45–60° – arrow" } },
         "bad": { "kind": "angle", "subject": "joint", "from": 90, "to": 90, "label": { "he": "90° – צורת T", "en": "90° – T" } },
         "goodLabel": { "he": "חזה עובד, כתף בטוחה", "en": "Chest works, shoulder safe" },
         "badLabel": { "he": "עומס על קדמת הכתף", "en": "Strains the front of the shoulder" }
@@ -105,18 +105,18 @@
     {
       "id": "tempo",
       "text": {
-        "he": "להוריד בשלוש שניות, לעצור רגע, ולדחוף",
-        "en": "Lower in 3 seconds, pause briefly, then press"
+        "he": "להוריד בשתיים־שלוש שניות, לעצור רגע, ולדחוף",
+        "en": "Lower in 2–3 seconds, pause briefly, then press"
       },
       "detail": {
-        "he": "להוריד את המשקולות לאט, בערך שלוש שניות, לעצור לרגע בתחתית בלי לשחרר את המתח, ולדחוף בתקיפות בערך בשנייה. הירידה האיטית שומרת על המשקולות יציבות ומעמיסה על החזה דווקא כשהוא מתוח. העצירה הקצרה מבטלת את הקפיץ של התחתית, כך שהחזה – ולא התנופה – מרים את המשקל. אפשר לספור בראש: 'אחת־שתיים־שלוש' למטה, 'עצור', ולמעלה. הטעות הנפוצה: לתת למשקולות 'ליפול' ולהקפיץ אותן מהתחתית.",
-        "en": "Lower the dumbbells slowly, about three seconds, pause for a moment at the bottom without letting go of the tension, and press firmly in about a second. The slow lowering keeps the dumbbells steady and loads the chest right where it's stretched. The short pause removes the bounce from the bottom, so your chest – not momentum – lifts the weight. Count in your head: 'one-two-three' down, 'hold', and up. The common mistake is letting the dumbbells 'fall' and bouncing them out of the bottom."
+        "he": "להוריד את המשקולות לאט, בשתיים־שלוש שניות, לעצור לרגע בתחתית בלי לשחרר את המתח, ולדחוף בתקיפות בערך בשנייה. הירידה האיטית שומרת על המשקולות יציבות ומעמיסה על החזה דווקא כשהוא מתוח. העצירה הקצרה מבטלת את הקפיץ של התחתית, כך שהחזה – ולא התנופה – מרים את המשקל. אפשר לספור בראש: 'אחת־שתיים' או 'אחת־שתיים־שלוש' למטה, 'עצור', ולמעלה. הטעות הנפוצה: לתת למשקולות 'ליפול' ולהקפיץ אותן מהתחתית.",
+        "en": "Lower the dumbbells slowly, over two to three seconds, pause for a moment at the bottom without letting go of the tension, and press firmly in about a second. The slow lowering keeps the dumbbells steady and loads the chest right where it's stretched. The short pause removes the bounce from the bottom, so your chest – not momentum – lifts the weight. Count in your head: 'one-two' or 'one-two-three' down, 'hold', and up. The common mistake is letting the dumbbells 'fall' and bouncing them out of the bottom."
       },
       "diagram": {
         "kind": "tempo",
         "phases": [
-          { "label": { "he": "הורדה", "en": "Lower" }, "sec": 3 },
-          { "label": { "he": "עצירה", "en": "Pause" }, "sec": 1 },
+          { "label": { "he": "הורדה", "en": "Lower" }, "sec": 2.5 },
+          { "label": { "he": "עצירה", "en": "Pause" }, "sec": 0.5 },
           { "label": { "he": "דחיפה", "en": "Press" }, "sec": 1 }
         ]
       }
