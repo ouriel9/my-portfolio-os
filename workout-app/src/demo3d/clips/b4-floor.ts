@@ -14,7 +14,7 @@
  * fingers flat on the mat follows exactly. The second pass grips a virtual
  * handle under the palm with that wrist angle and `hand: 'flat'`.
  */
-import { type GripArmSpec, type PlantedLegSpec, type PoseSpec, type Side, solvePose } from '../rig/pose'
+import { type GripArmSpec, type PlantedLegSpec, type PoseSpec, type ReachArmSpec, type Side, solvePose } from '../rig/pose'
 import { ANKLE_HEIGHT, BALL_OF_FOOT, GRIP_OFFSET, TOE_FRONT } from '../rig/proportions'
 import { RAD } from '../rig/math'
 import { type V3, add, addScaled, cross, normalize, rejectFrom, scale, sub, thumbOnBar } from './helpers'
@@ -66,6 +66,32 @@ export function flatHands(base: PoseSpec, wrist: { l: V3; r: V3 }, aim: ElbowAim
     arms = { l: spec('l', s.joints.lElbow), r: spec('r', s.joints.rElbow) }
   }
   return arms
+}
+
+/**
+ * Flat palms with the WRIST CENTRES fixed (reach mode). Unlike `flatHands` (a grip on a virtual
+ * handle under the palm, where the wrist follows the hand angle) the arm IK is closed-form, so a
+ * nearly straight arm stays exactly on target: use it when the elbows lock out (push-up top). The
+ * palm faces down, the fingers lie along `fingers`; the wrist extension that lays them flat
+ * follows from the solved forearm.
+ */
+export function flatReachHands(base: PoseSpec, wrist: { l: V3; r: V3 }, pole: V3, fingers: V3 = [0, 0, 1]): { l: ReachArmSpec; r: ReachArmSpec } {
+  const at = (side: Side) => (side === 'l' ? wrist.l : wrist.r)
+  const s = solvePose({ ...base, arms: { l: { wrist: wrist.l, pole, poleSpace: 'body' }, r: { wrist: wrist.r, pole, poleSpace: 'body' } } })
+  const spec = (side: Side): ReachArmSpec => {
+    const w = at(side)
+    const D = normalize(sub(w, side === 'l' ? s.joints.lElbow : s.joints.rElbow))
+    // reach mode derives the thumb from the palm and the FOREARM (left T = palm × D, right T = D × palm);
+    // the hand is bent back past 90° from the forearm, so pass the palm that yields the thumb of a flat
+    // hand (pointing to the midline), i.e. the same hand frame as `flatHands`
+    const T = thumbOnBar(X, side, 'in')
+    const palm = side === 'l' ? cross(D, T) : cross(T, D)
+    const Dx = normalize(rejectFrom(D, X))
+    let wf = yzAngle(fingers) - yzAngle(Dx)
+    wf = ((((wf + 180) % 360) + 360) % 360) - 180
+    return { wrist: w, pole, poleSpace: 'body', palm, wristFlex: wf, hand: 'flat' }
+  }
+  return { l: spec('l'), r: spec('r') }
 }
 
 /** Unit body line (feet → head) rising at `beta` degrees toward +Z, and the prone belly direction. */

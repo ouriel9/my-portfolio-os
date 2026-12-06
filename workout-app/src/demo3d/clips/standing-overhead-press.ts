@@ -4,7 +4,8 @@
  *   - feet hip-width, knees and hips locked, glutes tight, ribs down,
  *   - grip just outside the shoulders, overhand; the bar starts in front of
  *     the collarbones with the elbows a little in front of the bar and the
- *     forearms near vertical (wrists bent back under the load),
+ *     forearms near vertical; the bar sits low in the palm over the forearm
+ *     bones, the wrists bent back only slightly (~25°),
  *   - the bar travels in a VERTICAL line over the mid-foot; the head pulls
  *     back (chin tuck) while the bar passes the face, then moves "through"
  *     so the bar finishes over the shoulders, the back of the head and the
@@ -59,27 +60,34 @@ function body(p: number, rootZ: number, retract: number): PoseSpec {
 const shoulderMid = (s: ReturnType<typeof solvePose>) => scale(add(s.joints.lShoulder, s.joints.rShoulder), 0.5)
 
 // ── root (hip) placement: bottom — hips slightly forward under the lean, the bar
-//    ~11.5 cm in front of the shoulder joints; top — shoulders under the bar.
-const BOTTOM_SH_TO_BAR = 0.115
+//    ~13.5 cm in front of the shoulder joints (room for the forearms to stand under it
+//    with only ~25° of wrist extension); top — shoulders under the bar.
+const BOTTOM_SH_TO_BAR = 0.135
 const ROOT_Z_BOTTOM = solve1d((z) => shoulderMid(solvePose(body(1, z, 0)))[2] + BOTTOM_SH_TO_BAR - MID_FOOT_Z, -0.1, 0.15)
 const ROOT_Z_TOP = solve1d((z) => shoulderMid(solvePose(body(0, z, 0)))[2] + 0.008 - MID_FOOT_Z, -0.1, 0.15)
 const rootZ = (p: number) => mix(ROOT_Z_TOP, ROOT_Z_BOTTOM, p)
+
+/**
+ * Wrist extension in the rack (deg, − = bent back): ~25° keeps the bar low in the palm, stacked
+ * over the forearm bones, instead of the hand folding back under the load.
+ */
+const WRIST_RACK = -25
 
 function armSpec(side: Side, c: V3, p: number): NonNullable<NonNullable<PoseSpec['arms']>['l']> {
   const sx = side === 'l' ? 1 : -1
   const grip = add(c, scale(BAR_AXIS, sx * GRIP_HW))
   // elbow direction: forward-down in the rack → out to the sides (scapular plane) mid-press
   // → out/back as the arms straighten overhead
-  const lo: V3 = [sx * 0.06, -0.6, 0.2]
+  const lo: V3 = [sx * 0.06, -0.6, 0.35] // elbows a little in front of the bar
   const mid: V3 = [sx * 0.38, -0.38, 0.52]
   const hi: V3 = [sx * 0.6, 0, -0.25]
   const off = p > 0.5 ? lerp(mid, lo, smoothstepRange(p, 0.5, 1)) : lerp(hi, mid, smoothstepRange(p, 0, 0.5))
-  return { grip, thumb: thumbOnBar(BAR_AXIS, side, 'in'), wristFlex: mix(-12, -58, p), poleTarget: add(grip, off) }
+  return { grip, thumb: thumbOnBar(BAR_AXIS, side, 'in'), wristFlex: mix(-12, WRIST_RACK, p), poleTarget: add(grip, off) }
 }
 
 // ── bar heights: bottom just above the collarbones, top = arms locked (elbows ~7°)
 const shB = shoulderMid(solvePose(body(1, ROOT_Z_BOTTOM, 0)))
-const BOTTOM_Y = shB[1] + 0.03
+const BOTTOM_Y = shB[1] + 0.04
 const TOP_Y = solve1d((y) => {
   const c: V3 = [0, y, MID_FOOT_Z]
   return solvePose({ ...body(0, ROOT_Z_TOP, 0), arms: { l: armSpec('l', c, 0), r: armSpec('r', c, 0) } }).angles.lElbow - 7

@@ -4,10 +4,10 @@
  *
  *   - glutes against the base of the backrest, upper back and head on the
  *     pad, no lumbar arch (ribs down), feet flat and wider than the hips,
- *   - bottom: upper arms ~20° below horizontal and ~25° forward of the
- *     shoulder line (scapular plane), elbows ~100°, forearms vertical,
- *     palms forward, handles in one left-right line between ear and crown
- *     height (with vertical forearms, a horizontal upper arm would leave the
+ *   - bottom: upper arms ~28° below horizontal and ~25° forward of the
+ *     shoulder line (scapular plane), elbows ~115°, forearms vertical,
+ *     palms forward, handles in one left-right line at about ear height
+ *     (with vertical forearms, a horizontal upper arm would leave the
  *     dumbbells above the head — a shortened rep),
  *   - press up and slightly in along an arc to soft lockout with the
  *     dumbbells over the shoulder joints, ~10 cm apart; slow return.
@@ -31,7 +31,7 @@ const { BASE, solved } = settleSupine(bench, { tilt: 0, seat: true, scap: SCAP }
 const TH = solved.frames.thorax
 
 // ── bottom: elbow from the scapular-plane upper arm, forearm vertical, palm forward
-const ABD = 70 * (Math.PI / 180) // from arm-down: upper arm ~20° below horizontal, dumbbells about ear-to-crown height
+const ABD = 62 * (Math.PI / 180) // from arm-down: upper arm ~28° below horizontal, dumbbells about ear height
 const FWD = 25 * (Math.PI / 180) // forward of the frontal plane
 function bottomGrip(side: Side): V3 {
   const sx = side === 'l' ? 1 : -1
