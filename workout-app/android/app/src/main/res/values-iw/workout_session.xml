@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live-workout notification, Hebrew (gender-neutral: verbal nouns, no second person). -->
+<resources>
+    <string name="ws_channel_session">אימון פעיל</string>
+    <string name="ws_channel_session_desc">הסט הנוכחי, ספירת המנוחה וכפתורי שליטה באימון</string>
+    <string name="ws_channel_quiet">סוף מנוחה (כשהאפליקציה פתוחה)</string>
+    <string name="ws_channel_quiet_desc">הודעה שקטה בסוף המנוחה כשהאפליקציה על המסך, כדי שגם שעון מחובר יקבל אותה</string>
+
+    <string name="ws_set_n">סט %1$s</string>
+    <string name="ws_warmup_n">חימום %1$s</string>
+    <string name="ws_seconds">%1$s שנ׳</string>
+    <string name="ws_load_reps">%1$s × %2$s</string>
+    <string name="ws_progress">תרגיל %1$s · %2$s</string>
+    <string name="ws_sets_done">סטים %1$s</string>
+    <string name="ws_rest_title">מנוחה · %1$s</string>
+    <string name="ws_next">הבא: %1$s</string>
+    <string name="ws_done_title">כל הסטים נרשמו</string>
+    <string name="ws_done_text">הקשה לפתיחה וסיום האימון</string>
+    <string name="ws_ended_title">האימון הסתיים</string>
+    <string name="ws_ended_text">הקשה לפתיחה ושמירת האימון</string>
+
+    <string name="ws_chip_working">סט</string>
+    <string name="ws_chip_rest">מנוחה</string>
+    <string name="ws_chip_ready">הבא</string>
+    <string name="ws_chip_done">סיום</string>
+
+    <string name="ws_action_finish">סיום סט</string>
+    <string name="ws_action_start">התחלת סט</string>
+    <string name="ws_action_plus">+%1$d</string>
+    <string name="ws_action_skip">דילוג</string>
+    <string name="ws_action_undo">ביטול</string>
+
+    <string name="ws_alert_title">המנוחה נגמרה · %1$s</string>
+    <string name="ws_alert_title_plain">המנוחה נגמרה</string>
+</resources>

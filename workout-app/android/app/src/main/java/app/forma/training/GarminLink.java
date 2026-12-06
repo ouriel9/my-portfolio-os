@@ -1,0 +1,411 @@
+package app.forma.training;
+
+import android.content.ActivityNotFoundException;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import com.garmin.android.connectiq.ConnectIQ;
+import com.garmin.android.connectiq.IQApp;
+import com.garmin.android.connectiq.IQDevice;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Phone side of the Garmin Connect IQ companion (watch protocol v1, docs/V2-CONTRACTS.md §7;
+ * notes and limits in docs/NATIVE-V2.md). Uses the Connect IQ Mobile SDK in WIRELESS mode, which
+ * talks to the watch through the Garmin Connect app:
+ * <ul>
+ *   <li>sends {t:'state'} on every session change, on the watch's 'hello' and every 30 s while a
+ *       workout is active ({t:'state', ph:'idle'} when it ends);</li>
+ *   <li>queues the watch's {t:'cmd'} presses like notification buttons (source 'watch');</li>
+ *   <li>reports a status for Settings (getGarminStatus).</li>
+ * </ul>
+ * Garmin Connect missing, too old, or the SDK failing in any way only makes the status
+ * 'unavailable': nothing here may break the workout. Every SDK call runs on the main thread
+ * (the SDK creates Handlers and registers its receiver there).
+ */
+final class GarminLink {
+
+    static final String APP_ID = "d486cfd7-3e24-43ad-9edf-33c6edf910d5"; // CONNECT_IQ_APP_ID in src/native/workoutSession.ts
+    static final String GCM_PACKAGE = "com.garmin.android.apps.connectmobile";
+
+    private static final long HEARTBEAT_MS = 30_000L;
+    private static final long DEDUPE_MS = 1_500L;
+    private static final long SEND_TIMEOUT_MS = 10_000L;
+
+    interface StatusCallback {
+        void onStatus(String state, String device);
+    }
+
+    private static GarminLink instance;
+
+    static synchronized GarminLink get(Context ctx) {
+        if (instance == null) instance = new GarminLink(ctx.getApplicationContext());
+        return instance;
+    }
+
+    private enum Sdk {
+        OFF,
+        STARTING,
+        READY,
+        UNAVAILABLE,
+    }
+
+    private final Context app;
+    private final Handler main = new Handler(Looper.getMainLooper());
+
+    // ---- main thread only --------------------------------------------------------------------
+    private ConnectIQ ciq;
+    private Sdk sdk = Sdk.OFF;
+    private final Map<Long, IQDevice> devices = new LinkedHashMap<>();
+    /** Per device: the watch app as Garmin Connect reported it (null = not known yet). */
+    private final Map<Long, IQApp> apps = new HashMap<>();
+    private final Map<Long, Boolean> installed = new HashMap<>();
+    private final Map<Long, Long> inFlightSince = new HashMap<>();
+    private final Map<Long, Boolean> pending = new HashMap<>();
+    private Map<String, Object> latest;
+    private boolean sessionActive;
+    private WorkoutWatch.Message lastCmd;
+    private long lastCmdAt;
+
+    private GarminLink(Context app) {
+        this.app = app;
+    }
+
+    // =========================================================================================
+    // Called from WorkoutSession / the plugin (any thread)
+    // =========================================================================================
+
+    /** f == null: the workout ended (the watch shows idle). */
+    void onSessionChanged(WorkoutNotifications.Frame f, long rv) {
+        final Map<String, Object> msg = f != null ? WorkoutWatch.state(f.plan, f.state, f.now, rv) : WorkoutWatch.idle(System.currentTimeMillis(), rv);
+        final boolean active = f != null;
+        main.post(() -> {
+            latest = msg;
+            boolean wasActive = sessionActive;
+            sessionActive = active;
+            if (!enabled()) return;
+            ensureStarted();
+            sendToAll();
+            if (active && !wasActive) scheduleHeartbeat();
+        });
+    }
+
+    void setEnabled(boolean on) {
+        main.post(() -> {
+            if (on) ensureStarted();
+            else shutdown();
+        });
+    }
+
+    /** Resolves on the main thread. */
+    void status(StatusCallback cb) {
+        main.post(() -> {
+            if (!enabled()) {
+                cb.onStatus("disabled", null);
+                return;
+            }
+            if (sdk == Sdk.UNAVAILABLE && gcmInstalled()) sdk = Sdk.OFF; // Garmin Connect installed meanwhile
+            ensureStarted();
+            if (sdk == Sdk.READY) refreshDevices();
+            reportStatus(cb);
+        });
+    }
+
+    /** Opens the watch app's Connect IQ store page (Garmin Connect), else Garmin Connect / its store listing. */
+    void openStore(Runnable done) {
+        main.post(() -> {
+            boolean opened = false;
+            if (sdk == Sdk.READY && ciq != null) {
+                try {
+                    opened = ciq.openStore(APP_ID);
+                } catch (Exception | LinkageError e) {
+                    opened = false;
+                }
+            }
+            if (!opened) {
+                Intent i = app.getPackageManager().getLaunchIntentForPackage(GCM_PACKAGE);
+                if (i == null) i = new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + GCM_PACKAGE));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try {
+                    app.startActivity(i);
+                } catch (ActivityNotFoundException | SecurityException e) {
+                    // no store either: nothing to open
+                }
+            }
+            done.run();
+        });
+    }
+
+    // =========================================================================================
+    // SDK lifecycle (main thread)
+    // =========================================================================================
+
+    private boolean enabled() {
+        return WorkoutSession.garminEnabled(app);
+    }
+
+    private boolean gcmInstalled() {
+        try {
+            app.getPackageManager().getPackageInfo(GCM_PACKAGE, 0);
+            return true;
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    private void ensureStarted() {
+        if (sdk != Sdk.OFF) return;
+        // Checked first: without Garmin Connect the SDK reports an error after registering its
+        // receiver, and with autoUI it would show a dialog. Neither is wanted.
+        if (!gcmInstalled()) {
+            sdk = Sdk.UNAVAILABLE;
+            return;
+        }
+        sdk = Sdk.STARTING;
+        try {
+            ciq = ConnectIQ.getInstance(app, ConnectIQ.IQConnectType.WIRELESS);
+            ciq.initialize(app, false, new ConnectIQ.ConnectIQListener() {
+                @Override
+                public void onSdkReady() {
+                    sdk = Sdk.READY;
+                    refreshDevices();
+                    sendToAll();
+                    if (sessionActive) scheduleHeartbeat();
+                }
+
+                @Override
+                public void onInitializeError(ConnectIQ.IQSdkErrorStatus status) {
+                    sdk = Sdk.UNAVAILABLE;
+                }
+
+                @Override
+                public void onSdkShutDown() {
+                    sdk = Sdk.OFF;
+                    clearDevices();
+                }
+            });
+        } catch (Exception | LinkageError e) {
+            // e.g. a missing runtime dependency or an SDK / Garmin Connect mismatch
+            sdk = Sdk.UNAVAILABLE;
+            ciq = null;
+        }
+    }
+
+    private void shutdown() {
+        main.removeCallbacks(heartbeat);
+        if (ciq != null && (sdk == Sdk.READY || sdk == Sdk.STARTING)) {
+            try {
+                ciq.unregisterAllForEvents();
+            } catch (Exception | LinkageError ignored) {
+                // not initialized
+            }
+            try {
+                ciq.shutdown(app);
+            } catch (Exception | LinkageError ignored) {
+                // not initialized
+            }
+        }
+        sdk = Sdk.OFF;
+        clearDevices();
+    }
+
+    private void clearDevices() {
+        devices.clear();
+        apps.clear();
+        installed.clear();
+        inFlightSince.clear();
+        pending.clear();
+    }
+
+    /** Known (paired) devices: listen for status changes and watch-app messages, ask whether the app is installed. */
+    private void refreshDevices() {
+        if (sdk != Sdk.READY || ciq == null) return;
+        List<IQDevice> known;
+        try {
+            known = ciq.getKnownDevices();
+        } catch (Exception | LinkageError e) {
+            return;
+        }
+        if (known == null) return;
+        for (IQDevice d : known) {
+            if (d == null) continue;
+            long id = d.getDeviceIdentifier();
+            boolean isNew = !devices.containsKey(id);
+            devices.put(id, d);
+            try {
+                d.setStatus(ciq.getDeviceStatus(d));
+            } catch (Exception | LinkageError ignored) {
+                // keep the last status
+            }
+            if (isNew) {
+                try {
+                    ciq.registerForDeviceEvents(d, deviceListener);
+                } catch (Exception | LinkageError ignored) {
+                    // status changes will be picked up on the next refresh
+                }
+                try {
+                    ciq.registerForAppEvents(d, appFor(id), appListener);
+                } catch (Exception | LinkageError ignored) {
+                    // retried on the next refresh
+                    devices.remove(id);
+                    continue;
+                }
+            }
+            if (d.getStatus() == IQDevice.IQDeviceStatus.CONNECTED && installed.get(id) == null) requestAppInfo(d);
+        }
+    }
+
+    private void requestAppInfo(IQDevice d) {
+        final long id = d.getDeviceIdentifier();
+        try {
+            ciq.getApplicationInfo(APP_ID, d, new ConnectIQ.IQApplicationInfoListener() {
+                @Override
+                public void onApplicationInfoReceived(IQApp a) {
+                    apps.put(id, a);
+                    installed.put(id, a == null || a.getStatus() != IQApp.IQAppStatus.NOT_INSTALLED);
+                    sendTo(id);
+                }
+
+                @Override
+                public void onApplicationNotInstalled(String applicationId) {
+                    installed.put(id, false);
+                }
+            });
+        } catch (Exception | LinkageError ignored) {
+            // unknown: messages are still attempted
+        }
+    }
+
+    private IQApp appFor(long id) {
+        IQApp a = apps.get(id);
+        return a != null ? a : new IQApp(APP_ID);
+    }
+
+    private final ConnectIQ.IQDeviceEventListener deviceListener = (device, status) -> {
+        IQDevice d = devices.get(device.getDeviceIdentifier());
+        if (d == null) return;
+        d.setStatus(status);
+        if (status == IQDevice.IQDeviceStatus.CONNECTED) {
+            installed.remove(d.getDeviceIdentifier()); // re-check: the app may have been installed meanwhile
+            requestAppInfo(d);
+            sendTo(d.getDeviceIdentifier());
+        } else {
+            inFlightSince.remove(d.getDeviceIdentifier());
+        }
+    };
+
+    private final ConnectIQ.IQApplicationEventListener appListener = (device, iqApp, messages, status) -> {
+        if (status != ConnectIQ.IQMessageStatus.SUCCESS || messages == null) return;
+        long id = device != null ? device.getDeviceIdentifier() : -1L;
+        if (id >= 0) installed.put(id, true); // it talks to us, so it is installed
+        for (Object raw : messages) onWatchMessage(id, raw);
+    };
+
+    private void onWatchMessage(long deviceId, Object raw) {
+        WorkoutWatch.Message m = WorkoutWatch.parse(raw);
+        if (m == null) return;
+        if (m.isHello()) {
+            latest = WorkoutSession.watchState(app);
+            if (deviceId >= 0) sendTo(deviceId);
+            else sendToAll();
+            return;
+        }
+        long now = SystemClock.elapsedRealtime();
+        if (m.sameAs(lastCmd) && now - lastCmdAt < DEDUPE_MS) return; // delivered twice
+        lastCmd = m;
+        lastCmdAt = now;
+        WorkoutSession.press(app, m.c, m.v, WorkoutMirror.SRC_WATCH, null);
+    }
+
+    // =========================================================================================
+    // Sending (main thread)
+    // =========================================================================================
+
+    private void sendToAll() {
+        if (sdk != Sdk.READY) return;
+        for (Long id : new ArrayList<>(devices.keySet())) sendTo(id);
+    }
+
+    /** At most one message in flight per device; the newest state goes next. */
+    private void sendTo(long id) {
+        if (sdk != Sdk.READY || ciq == null || latest == null) return;
+        IQDevice d = devices.get(id);
+        if (d == null || d.getStatus() != IQDevice.IQDeviceStatus.CONNECTED) return;
+        if (Boolean.FALSE.equals(installed.get(id))) return;
+        Long since = inFlightSince.get(id);
+        if (since != null && SystemClock.elapsedRealtime() - since < SEND_TIMEOUT_MS) {
+            pending.put(id, true);
+            return;
+        }
+        pending.remove(id);
+        inFlightSince.put(id, SystemClock.elapsedRealtime());
+        try {
+            ciq.sendMessage(d, appFor(id), new LinkedHashMap<>(latest), (device, a, status) -> {
+                inFlightSince.remove(id);
+                if (Boolean.TRUE.equals(pending.remove(id))) sendTo(id);
+            });
+        } catch (Exception | LinkageError e) {
+            inFlightSince.remove(id);
+        }
+    }
+
+    private final Runnable heartbeat = new Runnable() {
+        @Override
+        public void run() {
+            if (!sessionActive || !enabled()) return;
+            if (sdk == Sdk.READY) {
+                latest = WorkoutSession.watchState(app); // fresh ts / el / rl
+                refreshDevices();
+                sendToAll();
+            }
+            main.postDelayed(this, HEARTBEAT_MS);
+        }
+    };
+
+    private void scheduleHeartbeat() {
+        main.removeCallbacks(heartbeat);
+        main.postDelayed(heartbeat, HEARTBEAT_MS);
+    }
+
+    // =========================================================================================
+    // Status (main thread)
+    // =========================================================================================
+
+    private void reportStatus(StatusCallback cb) {
+        if (sdk == Sdk.UNAVAILABLE) {
+            cb.onStatus("unavailable", null);
+            return;
+        }
+        if (sdk != Sdk.READY) {
+            cb.onStatus("searching", null);
+            return;
+        }
+        IQDevice missing = null;
+        for (IQDevice d : devices.values()) {
+            if (d.getStatus() != IQDevice.IQDeviceStatus.CONNECTED) continue;
+            Boolean ok = installed.get(d.getDeviceIdentifier());
+            if (Boolean.TRUE.equals(ok)) {
+                cb.onStatus("connected", name(d));
+                return;
+            }
+            if (Boolean.FALSE.equals(ok) && missing == null) missing = d;
+        }
+        if (missing != null) cb.onStatus("app-missing", name(missing));
+        else cb.onStatus("searching", null);
+    }
+
+    private static String name(IQDevice d) {
+        String n = d.getFriendlyName();
+        return n != null && !n.trim().isEmpty() ? n.trim() : "Garmin";
+    }
+}

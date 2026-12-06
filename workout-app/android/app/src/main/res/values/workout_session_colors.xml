@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Workout notification accents (Direction A "live state" yellow). Text colours come from the
+     platform notification text appearances, so they follow the shade's light / dark theme. -->
+<resources>
+    <color name="ws_accent">#E6B816</color>
+    <color name="ws_on_accent">#1C1716</color>
+    <color name="ws_track">#40E6B816</color>
+</resources>

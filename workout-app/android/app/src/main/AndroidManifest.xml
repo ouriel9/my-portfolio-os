@@ -49,7 +49,30 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
+
+        <!-- Live workout (docs/NATIVE-V2.md): the session notification's buttons, its swipe-away and
+             the end-of-rest alarm. Not exported: only this app's PendingIntents reach it. -->
+        <receiver
+            android:name=".WorkoutSessionReceiver"
+            android:exported="false" />
+
+        <!-- Keeps the live workout running with the screen off (notification + music buttons +
+             Garmin watch). Started only while Forma is on screen. specialUse: no other type fits a
+             user-started workout tracker that does not record location or sensors itself. -->
+        <service
+            android:name=".WorkoutSessionService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Live strength-workout session started by the user: shows the current set and rest countdown in an ongoing notification and keeps its controls (notification buttons, media buttons, a paired Garmin watch app) working while the screen is off. Ends when the workout ends." />
+        </service>
     </application>
+
+    <!-- Garmin Connect IQ companion: Garmin Connect is the bridge to the watch (package visibility, Android 11+). -->
+    <queries>
+        <package android:name="com.garmin.android.apps.connectmobile" />
+    </queries>
 
     <!-- Permissions -->
 
@@ -61,6 +84,10 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Android 16 Live Updates (platform 36.1+, normal|appop); ignored by older platforms. -->
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+
+    <!-- Live workout session (WorkoutSessionService) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
     <!-- Exact end-of-rest alarm, SIDELOADED build (current GitHub Actions APK):
          USE_EXACT_ALARM is granted at install on API 33+, SCHEDULE_EXACT_ALARM (pre-granted on 12/12L)

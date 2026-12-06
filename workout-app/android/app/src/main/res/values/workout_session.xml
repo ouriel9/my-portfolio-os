@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live-workout notification (WorkoutNotifications). English default; Hebrew in values-iw.
+     The language follows the app (the session plan's locale), not the system. -->
+<resources>
+    <string name="ws_channel_session">Active workout</string>
+    <string name="ws_channel_session_desc">Current set, rest countdown and workout controls</string>
+    <string name="ws_channel_quiet">Rest over (while Forma is open)</string>
+    <string name="ws_channel_quiet_desc">A quiet notice when rest ends while Forma is on screen, so a connected watch gets it too</string>
+
+    <string name="ws_set_n">Set %1$s</string>
+    <string name="ws_warmup_n">Warm-up %1$s</string>
+    <string name="ws_seconds">%1$s s</string>
+    <string name="ws_load_reps">%1$s × %2$s</string>
+    <string name="ws_progress">Exercise %1$s · %2$s</string>
+    <string name="ws_sets_done">Sets %1$s</string>
+    <string name="ws_rest_title">Rest · %1$s</string>
+    <string name="ws_next">Next: %1$s</string>
+    <string name="ws_done_title">All sets logged</string>
+    <string name="ws_done_text">Tap to open and finish the workout</string>
+    <string name="ws_ended_title">Workout ended</string>
+    <string name="ws_ended_text">Tap to open and save the workout</string>
+
+    <string name="ws_chip_working">SET</string>
+    <string name="ws_chip_rest">REST</string>
+    <string name="ws_chip_ready">NEXT</string>
+    <string name="ws_chip_done">DONE</string>
+
+    <string name="ws_action_finish">Finish set</string>
+    <string name="ws_action_start">Start set</string>
+    <string name="ws_action_plus">+%1$ds</string>
+    <string name="ws_action_skip">Skip</string>
+    <string name="ws_action_undo">Undo</string>
+
+    <string name="ws_alert_title">Rest over · %1$s</string>
+    <string name="ws_alert_title_plain">Rest over</string>
+</resources>

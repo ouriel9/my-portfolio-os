@@ -1,0 +1,211 @@
+package app.forma.training;
+
+import java.util.ArrayList;
+import java.util.List;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+/**
+ * JSON ⇄ {@link WorkoutMirror} model (SessionPlan / SessionSnapshot / NativeCommand of
+ * src/native/workoutSession.ts). Defensive: JS numbers may arrive as Integer, Long or Double,
+ * nullable fields as JSONObject.NULL, and a missing or malformed field falls back to a default
+ * instead of failing the whole call.
+ */
+final class WorkoutSessionJson {
+
+    private WorkoutSessionJson() {}
+
+    // ---- JS → native -------------------------------------------------------------------------
+
+    /** Null when the object is not a usable plan (no session id). */
+    static WorkoutMirror.Plan plan(JSONObject o) {
+        if (o == null) return null;
+        String id = str(o, "sessionId");
+        if (id.isEmpty()) return null;
+        WorkoutMirror.Plan p = new WorkoutMirror.Plan();
+        p.sessionId = id;
+        p.title = str(o, "title");
+        p.startedAt = lng(o, "startedAt", 0L);
+        p.units = "lb".equals(str(o, "units")) ? "lb" : "kg";
+        p.locale = locale(str(o, "locale"));
+        p.watchLanguage = locale(str(o, "watchLanguage"));
+        p.mediaControl = o.optBoolean("mediaControl", false);
+        p.garmin = o.optBoolean("garmin", true);
+        JSONArray steps = o.optJSONArray("steps");
+        if (steps != null) {
+            for (int k = 0; k < steps.length(); k++) {
+                WorkoutMirror.Step s = step(steps.optJSONObject(k));
+                if (s != null) p.steps.add(s);
+            }
+        }
+        p.setsTotal = Math.max(0, intv(o, "setsTotal", p.steps.size()));
+        p.exerciseCount = Math.max(0, intv(o, "exerciseCount", 0));
+        JSONArray sets = o.optJSONArray("exerciseSets");
+        if (sets != null) {
+            List<WorkoutMirror.ExerciseSets> list = new ArrayList<>();
+            for (int k = 0; k < sets.length(); k++) {
+                JSONObject e = sets.optJSONObject(k);
+                list.add(e == null ? new WorkoutMirror.ExerciseSets(0, 0) : new WorkoutMirror.ExerciseSets(intv(e, "total", 0), intv(e, "done", 0)));
+            }
+            p.exerciseSets = list;
+        }
+        return p;
+    }
+
+    private static WorkoutMirror.Step step(JSONObject o) {
+        if (o == null) return null;
+        WorkoutMirror.Step s = new WorkoutMirror.Step();
+        s.setId = str(o, "setId");
+        s.exerciseIndex = intv(o, "exerciseIndex", 0);
+        s.setIndex = intv(o, "setIndex", 0);
+        s.exerciseId = str(o, "exerciseId");
+        s.exercise = text(o.optJSONObject("exercise"));
+        s.exerciseNo = Math.max(1, intv(o, "exerciseNo", 1));
+        s.exerciseCount = Math.max(s.exerciseNo, intv(o, "exerciseCount", s.exerciseNo));
+        s.setNo = Math.max(1, intv(o, "setNo", 1));
+        s.setCount = Math.max(s.setNo, intv(o, "setCount", s.setNo));
+        String kind = str(o, "kind");
+        s.kind = "warmup".equals(kind) || "drop".equals(kind) || "failure".equals(kind) ? kind : "normal";
+        s.weightKg = dbl(o, "weightKg");
+        s.weightLabel = text(o.optJSONObject("weightLabel"));
+        s.reps = integer(o, "reps");
+        s.durationSec = integer(o, "durationSec");
+        s.restAfterSec = Math.max(0, intv(o, "restAfterSec", 0));
+        return s;
+    }
+
+    /** Null when the object is not a snapshot. */
+    static WorkoutMirror.Snapshot snapshot(JSONObject o) {
+        if (o == null) return null;
+        String phase = str(o, "phase");
+        if (
+            !WorkoutMirror.READY.equals(phase) &&
+            !WorkoutMirror.WORKING.equals(phase) &&
+            !WorkoutMirror.REST.equals(phase) &&
+            !WorkoutMirror.DONE.equals(phase)
+        ) {
+            return null;
+        }
+        WorkoutMirror.Snapshot s = new WorkoutMirror.Snapshot();
+        s.rev = lng(o, "rev", 0L);
+        s.nativeSeq = Math.max(0L, lng(o, "nativeSeq", 0L));
+        s.phase = phase;
+        s.stepIndex = intv(o, "stepIndex", WorkoutMirror.DONE.equals(phase) ? -1 : 0);
+        s.phaseStartedAt = lng(o, "phaseStartedAt", System.currentTimeMillis());
+        Double restEndsAt = dbl(o, "restEndsAt");
+        s.restEndsAt = restEndsAt != null ? Math.round(restEndsAt) : null;
+        s.restSec = integer(o, "restSec");
+        s.pendingReps = integer(o, "pendingReps");
+        s.pendingWeightKg = dbl(o, "pendingWeightKg");
+        JSONObject lg = o.optJSONObject("logged");
+        if (lg != null) {
+            WorkoutMirror.Logged l = new WorkoutMirror.Logged();
+            l.setId = str(lg, "setId");
+            l.exercise = text(lg.optJSONObject("exercise"));
+            l.setNo = intv(lg, "setNo", 0);
+            l.setCount = intv(lg, "setCount", 0);
+            s.logged = l;
+        }
+        s.setsDone = Math.max(0, intv(o, "setsDone", 0));
+        s.setsTotal = Math.max(s.setsDone, intv(o, "setsTotal", 0));
+        s.exerciseNo = Math.max(0, intv(o, "exerciseNo", 0));
+        s.updatedAt = lng(o, "updatedAt", 0L);
+        return s;
+    }
+
+    // ---- persisted queue ---------------------------------------------------------------------
+
+    static JSONObject command(WorkoutMirror.Command c) {
+        JSONObject o = new JSONObject();
+        try {
+            o.put("c", c.c);
+            if (c.v != null && !c.v.isNaN() && !c.v.isInfinite()) o.put("v", c.v);
+            o.put("at", c.at);
+            o.put("seq", c.seq);
+            o.put("source", c.source);
+        } catch (JSONException ignored) {
+            // only for non-finite numbers, excluded above
+        }
+        return o;
+    }
+
+    static JSONArray commands(List<WorkoutMirror.Command> list) {
+        JSONArray a = new JSONArray();
+        for (WorkoutMirror.Command c : list) a.put(command(c));
+        return a;
+    }
+
+    static List<WorkoutMirror.Command> commands(JSONArray a) {
+        List<WorkoutMirror.Command> out = new ArrayList<>();
+        if (a == null) return out;
+        for (int k = 0; k < a.length(); k++) {
+            JSONObject o = a.optJSONObject(k);
+            if (o == null) continue;
+            String c = str(o, "c");
+            long seq = lng(o, "seq", -1L);
+            if (!WorkoutMirror.isCommand(c) || seq <= 0) continue;
+            String src = str(o, "source");
+            out.add(new WorkoutMirror.Command(c, dbl(o, "v"), lng(o, "at", 0L), seq, WorkoutMirror.isSource(src) ? src : WorkoutMirror.SRC_NOTIFICATION));
+        }
+        return out;
+    }
+
+    static JSONObject parse(String raw) {
+        if (raw == null || raw.isEmpty()) return null;
+        try {
+            return new JSONObject(raw);
+        } catch (JSONException e) {
+            return null;
+        }
+    }
+
+    static JSONArray parseArray(String raw) {
+        if (raw == null || raw.isEmpty()) return null;
+        try {
+            return new JSONArray(raw);
+        } catch (JSONException e) {
+            return null;
+        }
+    }
+
+    // ---- field helpers -----------------------------------------------------------------------
+
+    private static String locale(String l) {
+        return "he".equals(l) ? "he" : "en";
+    }
+
+    private static WorkoutMirror.Text text(JSONObject o) {
+        if (o == null) return WorkoutMirror.EMPTY;
+        return new WorkoutMirror.Text(str(o, "he"), str(o, "en"));
+    }
+
+    static String str(JSONObject o, String key) {
+        Object v = o.opt(key);
+        return v instanceof String ? (String) v : "";
+    }
+
+    /** A finite number, or null (missing, JSON null, NaN, not a number). */
+    static Double dbl(JSONObject o, String key) {
+        Object v = o.opt(key);
+        if (!(v instanceof Number)) return null;
+        double d = ((Number) v).doubleValue();
+        return Double.isNaN(d) || Double.isInfinite(d) ? null : d;
+    }
+
+    private static Integer integer(JSONObject o, String key) {
+        Double d = dbl(o, key);
+        if (d == null) return null;
+        return (int) Math.max(Integer.MIN_VALUE, Math.min(Integer.MAX_VALUE, Math.round(d)));
+    }
+
+    private static int intv(JSONObject o, String key, int fallback) {
+        Integer v = integer(o, key);
+        return v != null ? v : fallback;
+    }
+
+    static long lng(JSONObject o, String key, long fallback) {
+        Double d = dbl(o, key);
+        return d != null ? Math.round(d) : fallback;
+    }
+}

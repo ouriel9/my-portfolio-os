@@ -39,8 +39,10 @@ public class RestTimerReceiver extends BroadcastReceiver {
                 RestTimerNotifications.rescheduleIfRunning(app);
                 break;
             case Intent.ACTION_BOOT_COMPLETED:
-                // Alarms and notifications do not survive a reboot: re-arm a rest that is still running.
+                // Alarms and notifications do not survive a reboot: re-arm a rest that is still running,
+                // and show a workout session that is still active.
                 RestTimerNotifications.onBoot(app);
+                WorkoutSession.onBoot(app);
                 break;
             default:
                 break;

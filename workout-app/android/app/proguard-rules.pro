@@ -19,3 +19,11 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Garmin Connect IQ Mobile SDK (WorkoutSession watch link): AIDL stubs, an exported binding service
+# and Parcelables are looked up by name. Only matters if minifyEnabled is turned on.
+-keep class com.garmin.android.connectiq.** { *; }
+-keep class com.garmin.android.apps.connectmobile.connectiq.** { *; }
+-dontwarn com.garmin.android.connectiq.**
+-keep class com.garmin.monkeybrains.** { *; }
+-dontwarn com.garmin.monkeybrains.**

@@ -540,7 +540,8 @@ final class RestTimerNotifications {
         s.mark("finished", source);
         cancelAlarm(ctx);
         NotificationManagerCompat.from(ctx).cancel(ID_COUNTDOWN);
-        if (alertAllowed && !RestTimerPlugin.isAppVisible()) alert(ctx, s);
+        // While a workout session runs, its own alert (WorkoutSession) is the one "rest over" cue.
+        if (alertAllowed && !RestTimerPlugin.isAppVisible() && !WorkoutSession.suppressesRestTimer(ctx)) alert(ctx, s);
         save(ctx, s);
         return s;
     }
@@ -562,7 +563,13 @@ final class RestTimerNotifications {
         } else {
             s.exactAlarm = scheduleAlarm(ctx, s);
         }
-        if (!s.dismissed) post(ctx, ID_COUNTDOWN, buildCountdown(ctx, s));
+        if (WorkoutSession.suppressesRestTimer(ctx)) {
+            // Exactly one ongoing notification: the workout session's shows the rest. The timer state
+            // and its end alarm keep running (JS still gets "finished").
+            NotificationManagerCompat.from(ctx).cancel(ID_COUNTDOWN);
+        } else if (!s.dismissed) {
+            post(ctx, ID_COUNTDOWN, buildCountdown(ctx, s));
+        }
     }
 
     private static Notification buildCountdown(Context ctx, State s) {
@@ -644,6 +651,42 @@ final class RestTimerNotifications {
         if (direct && alarmInterruptionAllowed(ctx, channel)) {
             vibrateAsAlarm(ctx);
         }
+    }
+
+    // =========================================================================================
+    // Shared with the workout session's rest-end alert (WorkoutSession / WorkoutNotifications)
+    // =========================================================================================
+
+    /** The "rest over" channel of the current alert mode, created / renamed like the timer's own. */
+    static String alertChannel(Context ctx) {
+        synchronized (LOCK) {
+            State s = load(ctx);
+            String channel = doneChannelFor(s.alertMode);
+            ensureChannel(ctx, channel, s);
+            return channel;
+        }
+    }
+
+    /** API 24-25 (no channels): sound / vibration on the notification itself, as buildFinished() does. */
+    @SuppressWarnings("deprecation")
+    static void applyLegacyAlert(Context ctx, Notification.Builder b) {
+        State s = load(ctx);
+        if (MODE_STANDARD.equals(s.alertMode)) {
+            b.setSound(doneSound(ctx), attrs(AudioAttributes.USAGE_NOTIFICATION)).setVibrate(VIBRATION);
+        } else if (MODE_SOUND.equals(s.alertMode)) {
+            b.setSound(doneSound(ctx), attrs(AudioAttributes.USAGE_NOTIFICATION));
+        } else if (MODE_ALARM.equals(s.alertMode)) {
+            b.setSound(doneSound(ctx), attrs(AudioAttributes.USAGE_ALARM));
+        } else {
+            b.setVibrate(new long[] { 0L }); // keeps the heads-up banner (see buildFinished())
+        }
+    }
+
+    /** The opt-in modes vibrate directly with alarm usage (as alert() does for the timer's own alert). */
+    static void vibrateIfDirect(Context ctx, String channel) {
+        State s = load(ctx);
+        boolean direct = MODE_VIBRATE.equals(s.alertMode) || (MODE_ALARM.equals(s.alertMode) && s.vibrate);
+        if (direct && alarmInterruptionAllowed(ctx, channel)) vibrateAsAlarm(ctx);
     }
 
     // =========================================================================================

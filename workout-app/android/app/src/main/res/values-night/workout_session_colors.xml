@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ws_accent">#F6D236</color>
+    <color name="ws_on_accent">#1C1716</color>
+    <color name="ws_track">#4DF6D236</color>
+</resources>
