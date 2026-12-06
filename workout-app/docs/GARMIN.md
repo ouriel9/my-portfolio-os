@@ -1,0 +1,141 @@
+# Forma בשעון Garmin
+
+אפליקציית שעון ל־**Epix Pro (דור 2) 51 מ״מ** (מזהה Connect IQ: `epix2pro51mm`). אותה אפליקציה
+נבנית גם לגרסאות 47 מ״מ ו־42 מ״מ. הקוד ב־`workout-app/garmin/`, הפרוטוקול מול הטלפון
+ב־`docs/V2-CONTRACTS.md` §7.
+
+> English summary at the end.
+
+## מה האפליקציה עושה
+
+הטלפון מנהל את האימון והשעון מציג אותו ושולט בו. השעון לא שומר שום נתון: כל לחיצה נשלחת
+לטלפון, והטלפון מחזיר את המצב החדש.
+
+| מסך | מה מוצג |
+|---|---|
+| **אין אימון** | „אפשר להתחיל אימון בטלפון“, או מצב החיבור לטלפון |
+| **לפני סט** | התרגיל (מספר מתוך כמה), סט n מתוך N, משקל × חזרות |
+| **סט פעיל** | שם התרגיל, סט n/N, שעון סט גדול, היעד (משקל × חזרות) |
+| **מנוחה** | טבעת שמתרוקנת עם הזמן, ספירה לאחור גדולה (בצהוב כשהמנוחה נגמרה והזמן עובר), חזרות הסט שנרשם (אפשר לתקן), והסט הבא |
+| **האימון הושלם** | סטים שבוצעו, זמן האימון, „סיום ושמירה“ |
+
+- בסוף המנוחה השעון רוטט פעם אחת (וצפצוף כשצלילי השעון פעילים) ומדליק את המסך.
+- השעון סופר בעצמו בין הודעות הטלפון, כך שהשעון והספירה לאחור זזים גם כשהחיבור איטי.
+- כשהטלפון לא זמין, בראש המסך מופיע באדום „אין חיבור לטלפון“. הלחיצות נשלחות שוב פעם אחת,
+  והחיבור חוזר לבד.
+
+### כפתורים
+
+| כפתור | פעולה |
+|---|---|
+| **START** (ימין למעלה) או נגיעה במסך | התחלת סט / סיום סט (לפי השלב). באימון שהושלם: סיום ושמירה, אחרי אישור |
+| **UP / DOWN** (שמאל) | במנוחה: חזרות הסט שנרשם, ‎+1 / ‎−1 |
+| **BACK** (ימין למטה) | ביטול הפעולה האחרונה. כשאין אימון: יציאה מהאפליקציה |
+| **לחיצה ארוכה על BACK** | תפריט: סיום מנוחה, סיום אימון (עם אישור), יציאה מהאפליקציה |
+| **לחיצה ארוכה על UP**, או נגיעה ארוכה | אותו תפריט |
+
+בזמן אימון החלקות על המסך לא עושות כלום, כדי ששרוול או מגבת לא ישנו חזרות או יבטלו פעולה.
+
+## צד הטלפון
+
+1. **Garmin Connect** מותקן בטלפון, והשעון מחובר אליו (מוצג כ„מחובר“ באפליקציה).
+2. ב־Forma: **הגדרות → שעון ושליטה → שעון Garmin** פועל (ברירת המחדל).
+   באותו מקום, **שפת השעון** קובעת אם שמות התרגילים יגיעו לשעון באנגלית או בעברית.
+3. התחלת אימון ב־Forma ופתיחת Forma בשעון (START מתצוגת השעון → רשימת האפליקציות → Forma).
+   הסדר לא משנה: בפתיחה השעון מבקש מהטלפון את המצב, והטלפון שולח עדכון בכל שינוי וכל 30 שניות.
+
+שפת התפריטים בשעון לפי שפת השעון עצמו (עברית או אנגלית).
+
+## בנייה אוטומטית ב־GitHub
+
+הקובץ `.github/workflows/garmin-watch.yml` רץ בכל שינוי תחת `workout-app/garmin/` (וגם ידנית).
+בלי הגדרה נוספת הוא מריץ רק בדיקה עצמית (`tools/check.mjs`) ומסיים בהצלחה, ובסיכום הריצה כתוב
+איך להפעיל את הבנייה. ה־SDK של Garmin וקובצי המכשירים יורדים רק אחרי התחברות לחשבון Garmin, ולכן:
+
+1. חשבון Garmin חינמי (מומלץ חשבון נפרד, כי הסיסמה נשמרת ב־GitHub) **בלי אימות דו־שלבי**:
+   ההתחברות משורת הפקודה לא יודעת לענות על קוד אימות, ונכשלת בחשבון שהוא פעיל בו.
+2. ב־GitHub, במאגר: **Settings → Secrets and variables → Actions → New repository secret**,
+   ושני סודות: `GARMIN_USERNAME` (כתובת המייל של החשבון) ו־`GARMIN_PASSWORD`.
+3. רשות, תחת **Variables**: `GARMIN_SDK_VERSION` (ברירת מחדל `^9.3.0`) ו־`GARMIN_AGREEMENT_HASH`
+   (קיבוע הסכם הרישיון של ה־SDK; בלעדיו הבנייה מקבלת את ההסכם הנוכחי).
+4. **Actions → Forma Garmin watch app → Run workflow**.
+
+הבנייה חותמת כל פעם במפתח חד־פעמי. להתקנה ידנית (sideload) זה לא משנה, ואפשר להעתיק גרסה חדשה
+מעל הישנה.
+
+## הורדת הקובץ
+
+בריצה שהצליחה: **Actions → הריצה → Artifacts → `forma-watch-<מספר>`**. ה־zip מכיל:
+
+- `forma.prg`: ל־Epix Pro (דור 2) 51 מ״מ.
+- `forma-epix2pro47mm.prg`, `forma-epix2pro42mm.prg`: לגדלים האחרים.
+
+## התקנה בשעון (sideload)
+
+1. חיבור השעון למחשב בכבל ה־USB שלו.
+2. פתיחת השעון ככונן (ב־Windows הוא מופיע בסייר הקבצים, לפעמים כ„מכשיר נייד“).
+3. העתקת `forma.prg` לתיקייה **`GARMIN/APPS`** (בדיוק בשם הזה; אם התיקייה לא קיימת, ליצור אותה).
+4. ניתוק בטוח (Eject) והוצאת הכבל. Forma מופיעה ברשימת האפליקציות (START מתצוגת השעון).
+
+כשהשעון לא נפתח ככונן (MTP):
+- **macOS**: ‏Finder לא מציג מכשירי MTP. אפשר להשתמש ב־OpenMTP (חינמי) כדי להעתיק לאותה תיקייה.
+- **Linux**: מנהל הקבצים (gvfs) בדרך כלל מציג את השעון; אחרת `jmtpfs` או `go-mtpfs`.
+- **טלפון Android**: כבל OTG (USB-C ל־USB-C) ואפליקציית קבצים שתומכת ב־MTP. זה לא עובד עם כל טלפון.
+
+להסרה: מחיקת `forma.prg` מ־`GARMIN/APPS`.
+
+## בנייה מקומית
+
+1. התקנת **VS Code** ואת התוסף **Monkey C** (של Garmin).
+2. התקנת **Connect IQ SDK Manager** מאתר המפתחים של Garmin, התחברות, הורדת SDK עדכני ואת המכשיר
+   **Epix Pro (Gen 2) 51mm**.
+3. ב־VS Code: **Monkey C: Generate a Developer Key** (פעם אחת), ואז פתיחת התיקייה `workout-app/garmin`.
+4. **Monkey C: Build for Device** → `epix2pro51mm` נותן קובץ `.prg` להתקנה כמו למעלה.
+   **Monkey C: Run** פותח את הסימולטור. בלי טלפון הוא מציג את מסך ההתחברות.
+
+שורת פקודה, עם ה־SDK ב־PATH:
+
+```bash
+cd workout-app/garmin
+monkeyc -d epix2pro51mm -f monkey.jungle -o forma.prg -y /path/to/developer_key.der -w
+```
+
+בדיקה עצמית בלי SDK: `node workout-app/garmin/tools/check.mjs`. סמל האפליקציה נוצר מחדש עם
+`python3 workout-app/garmin/tools/make_icon.py`. מפתחות וקובצי `.prg` לא נכנסים ל־git (`garmin/.gitignore`).
+
+## פתרון בעיות
+
+| מה קורה | הסיבה והפתרון |
+|---|---|
+| ב־Forma כתוב „אפליקציית Forma לא מותקנת“, או שהשעון נשאר על „התחברות לטלפון“ | הטלפון מחפש את אפליקציית השעון לפי המזהה שלה. המזהה ב־`garmin/manifest.xml` חייב להיות זהה ל־`CONNECT_IQ_APP_ID` ב־`src/native/workoutSession.ts` (`tools/check.mjs` בודק). חוץ מזה: Forma פועלת בטלפון, המתג „שעון Garmin“ פועל, Garmin Connect פתוח והשעון מחובר. הסטטוס בטלפון מתעדכן ברגע שאפליקציית השעון פתוחה. |
+| בשעון: „נדרש עדכון“ | גרסת הפרוטוקול בטלפון ובשעון שונה. „צריך לעדכן את האפליקציה בשעון“: התקנת `.prg` חדש. „…בטלפון“: התקנת APK חדש. |
+| אין רטט בסוף המנוחה | הרטט של השעון כבוי: **הגדרות → מערכת → צלילים ורטט**. גם מצב „נא לא להפריע“ עלול להשתיק. הרטט מגיע רק כשהאפליקציה פתוחה בשעון. |
+| רטט כפול או הודעה שמסתירה את המסך בסוף המנוחה | Garmin Connect מעביר לשעון גם את ההתראה של Forma בטלפון. אפשר לכבות את Forma בהתראות של Garmin Connect (הגדרות ההתראות של המכשיר → אפליקציות). |
+| לחיצה ארוכה על BACK לא פותחת תפריט | יש קושחות ששומרות את הלחיצה הזו לעצמן. לחיצה ארוכה על UP או נגיעה ארוכה במסך פותחות את אותו תפריט. |
+| „אין חיבור לטלפון“ באדום | Bluetooth כבוי, Garmin Connect לא פועל, או שהטלפון לא שלח עדכון יותר מדקה. השעון מבקש מצב מחדש כל 15 שניות. |
+| עברית עם מספרים מוצגת בסדר מוזר | השעון מסדר עברית לבד; טקסט מעורב (מספרים בתוך עברית) לא נבדק על השעון עצמו. אפשר לבחור **שפת השעון: English** ב־Forma. |
+
+## English summary
+
+- **What it is:** a Connect IQ watch app for the Epix Pro (Gen 2) 51 mm (`epix2pro51mm`, also
+  built for 47 mm and 42 mm). The phone runs the workout; the watch shows it (idle, exercise
+  intro, set timer, rest ring with countdown and the next set, workout complete) and sends presses
+  back. One vibration (plus a tone when watch tones are on) when the rest reaches zero.
+- **Buttons:** START or a tap = start / finish the set; UP / DOWN in rest = reps ±1; BACK = undo
+  (leaves the app when no workout runs); long-press BACK, hold UP or touch-and-hold = menu (end
+  rest, end workout with confirmation, exit app).
+- **Phone:** Garmin Connect installed and the watch paired; Forma → Settings → Watch and controls
+  → Garmin watch on. Watch language there picks English or Hebrew exercise names.
+- **CI:** add repository secrets `GARMIN_USERNAME` / `GARMIN_PASSWORD` (a free Garmin account with
+  two-step verification **off**; the command-line login cannot answer a code). Optional variables
+  `GARMIN_SDK_VERSION`, `GARMIN_AGREEMENT_HASH`. Without secrets the workflow only runs the
+  self-check and explains this in its summary.
+- **Install:** download the artifact `forma-watch-<run>`, copy `forma.prg` to `GARMIN/APPS` over
+  USB, eject. On macOS use OpenMTP (Finder does not mount MTP).
+- **Local build:** VS Code + Monkey C extension + SDK Manager; `monkeyc -d epix2pro51mm -f
+  monkey.jungle -o forma.prg -y developer_key.der -w`. `node workout-app/garmin/tools/check.mjs`
+  runs the checks that need no SDK.
+- **Troubleshooting:** app not found → the manifest id must equal `CONNECT_IQ_APP_ID`;
+  "Update needed" → protocol mismatch, update the side it names; no vibration → watch sound and
+  vibration settings / do not disturb; double buzz → turn Forma off in Garmin Connect
+  notifications.
