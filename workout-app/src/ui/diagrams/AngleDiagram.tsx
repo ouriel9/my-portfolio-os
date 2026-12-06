@@ -63,6 +63,9 @@ export function AngleDiagram({
 
   const scene = buildScene(subject, dir(mid), postureFor(exerciseId), single ? null : [dir(lo), dir(hi)])
   const { r: arcR, band: bandR } = scene.arc
+  // A range's near edge, when the reference lies outside the range (not for 3° back to 12° forward).
+  const near = Math.abs(dir(lo) - ref) <= Math.abs(dir(hi) - ref) ? dir(lo) : dir(hi)
+  const measure = single || (signed && crossesZero(lo, hi)) || Math.abs(near - ref) < 6 ? null : near
 
   // Labels: a single angle inside its arc (beside the element when the angle is small); a range
   // past the element's tip, where nothing else is drawn; a range that crosses zero (a torso
@@ -108,6 +111,8 @@ export function AngleDiagram({
         {scene.back}
         {!single && (
           <>
+            {/* What the angle is measured from: a thin arc from the reference to the range. */}
+            {measure !== null && <path d={arcPath(0, 0, arcR, ref, measure)} stroke={C.accent} strokeWidth={2} strokeOpacity={0.75} />}
             <path d={wedgePath(0, 0, bandR, dir(lo), dir(hi))} fill={C.accent} fillOpacity={0.2} stroke="none" />
             <path d={`M 0 0 L ${pt(polar(0, 0, bandR, dir(lo)))}`} stroke={C.accent} strokeWidth={1.5} strokeOpacity={0.7} />
             <path d={`M 0 0 L ${pt(polar(0, 0, bandR, dir(hi)))}`} stroke={C.accent} strokeWidth={1.5} strokeOpacity={0.7} />
@@ -193,8 +198,9 @@ function buildScene(subject: AngleSpec['subject'], d: number, posture: Posture, 
           </>
         )
       return {
-        arc: { r: 46, band: 70 },
-        tip: 110,
+        // The band sits past the head, where the range stays visible beside a thick torso.
+        arc: { r: 46, band: 122 },
+        tip: 124,
         points: [head, neck, { x: 0, y: -116 }, { x: -46, y: posture === 'sit' ? 56 : 96 }, { x: posture === 'sit' ? 96 : 70, y: 0 }, polar(0, 0, 100, 90 + 35), polar(0, 0, 100, 90 - 35)],
         back: (
           <>

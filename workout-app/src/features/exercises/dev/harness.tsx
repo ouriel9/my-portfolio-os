@@ -5,6 +5,7 @@
  *   const h = await import('/src/features/exercises/dev/harness.tsx')
  *   h.mountPicker({ suggestedIds: ['incline-barbell-bench-press'], excludeIds: ['barbell-bench-press'] })
  *   h.mountTechniqueSheet('barbell-bench-press')
+ *   h.mountCompactCues('cable-reverse-fly')       // focus-mode pieces: one-line setup, chips, 5 cues
  */
 import { useState, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
@@ -17,6 +18,8 @@ import { MotionProvider } from '@/ui/motion'
 import { Sheet } from '@/ui/Sheet'
 import { ExercisePickerSheet, type ExercisePickerSheetProps } from '../components/ExercisePickerSheet'
 import { ExerciseTechnique } from '../components/ExerciseTechnique'
+import { RichCues } from '../components/RichCues'
+import { SetupCardView } from '../components/SetupCardView'
 
 let root: Root | null = null
 
@@ -71,6 +74,17 @@ function TechniqueSheetDemo({ id }: { id: string }) {
 
 export function mountTechniqueSheet(id: string) {
   mount(<TechniqueSheetDemo id={id} />)
+}
+
+/** The compact variants as focus mode places them, on a plain page. */
+export function mountCompactCues(id: string) {
+  mount(
+    <div id="ex-harness-compact" className="flex flex-col gap-6 bg-bg px-4 py-6">
+      <SetupCardView exerciseId={id} compact editableMemo={false} className="text-body text-ink-2" />
+      <SetupCardView exerciseId={id} compact />
+      <RichCues exerciseId={id} compact limit={5} className="-mx-4" />
+    </div>,
+  )
 }
 
 export function unmount() {

@@ -57,7 +57,7 @@ export function RichCues({ exerciseId, cues, limit, compact, className }: RichCu
     </span>
   )
   const rowPad = compact ? 'gap-2.5 py-2.5' : 'gap-3 py-3'
-  const textClass = cn('min-w-0 flex-1 text-body text-ink [text-wrap:pretty]', !compact && 'font-semibold')
+  const textClass = cn('min-w-0 flex-1 text-body text-ink [text-wrap:pretty]', !compact && 'font-medium')
 
   return (
     <div className={className}>
