@@ -1,7 +1,9 @@
 /**
  * CONTRACT (owned by the exercises module): technique panel for one exercise —
- * the 3D demo viewer (lazy) + setup / execution / cues / mistakes / notes.
- * `compact` is used inside the workout screen's sheet (shorter viewer, cues first).
+ * the 3D demo viewer (lazy), the setup card + "my numbers" (pulley hole, seat…), the personal
+ * note, the rich cues ("?" → explanation sheet with a diagram), then setup / execution /
+ * mistakes / notes.
+ * `compact` is used inside the workout screen's sheet (setup card and cues first, shorter viewer).
  *
  *   <ExerciseTechnique exerciseId="barbell-bench-press" />            // exercise page
  *   <ExerciseTechnique exerciseId={id} compact />                      // inside a <Sheet> (bleeds to its edges)
@@ -29,6 +31,8 @@ import { exStrings } from '../strings'
 import { exerciseCaption, noteParagraphs, notePreview, parseTempo, splitLead, sourceLabel } from '../text'
 import { BidiText } from './BidiText'
 import { PersonalSection } from './ExercisePrefs'
+import { RichCues } from './RichCues'
+import { SetupCardView } from './SetupCardView'
 import { TechniqueViewer } from './TechniqueViewer'
 
 export function ExerciseTechnique({ exerciseId, compact }: { exerciseId: string; compact?: boolean }) {
@@ -49,33 +53,30 @@ function TechniqueBody({ exercise, compact }: { exercise: ExerciseDef; compact?:
   const L = useL()
   const content = exercise.content
   const cues = L.list(content?.cues)
+  const richCount = content?.richCues?.length ?? 0
   const setup = L.list(content?.setup)
   const execution = L.list(content?.execution)
   const mistakes = L.list(content?.mistakes)
   const breathing = L.text(content?.breathing)
   const notes = L.text(content?.notes)
-  const hasText = cues.length + setup.length + execution.length + mistakes.length > 0 || !!breathing || !!notes
+  const hasText = richCount + cues.length + setup.length + execution.length + mistakes.length > 0 || !!breathing || !!notes
 
-  // Cues are short imperatives: emphasised body text, quieter than the sheet / page title above them.
-  // In the workout sheet they open the sheet, so they sit right under its title (no section gap).
-  const cuesBlock = cues.length > 0 && (
-    <TextBlock title={t.cues} tight={compact}>
-      <ul role="list">
-        {cues.map((c, i) => (
-          <Item key={i}>
-            <span className="text-body font-semibold text-ink">
-              <BidiText text={c} />
-            </span>
-          </Item>
-        ))}
-      </ul>
+  // Cues are short imperatives: numbered rows, each opening its "?" explanation sheet
+  // (flat v1 cues without "?" for an exercise that has no cue file yet).
+  const cuesBlock = richCount + cues.length > 0 && (
+    <TextBlock title={t.cues}>
+      <RichCues exerciseId={exercise.id} cues={content?.richCues} />
     </TextBlock>
   )
+  // Where someone standing at the machine looks first: pulley height, seat, their own numbers.
+  const setupBlock = <SetupCardView exerciseId={exercise.id} className={compact ? undefined : 'mt-6'} />
 
   return (
     <div className={cn('flex flex-col', compact && '-mx-4')}>
+      {compact && setupBlock}
       {compact && cuesBlock}
       <TechniqueViewer key={`${exercise.id}:${exercise.animation ?? ''}`} exercise={exercise} compact={compact} className={cn('px-4', compact && 'mt-6')} />
+      {!compact && setupBlock}
       <PersonalSection exercise={exercise} className="mt-6" />
       {!compact && cuesBlock}
       {setup.length > 0 && <Steps title={t.setup} items={setup} />}

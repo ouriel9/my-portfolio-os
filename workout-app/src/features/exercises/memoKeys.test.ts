@@ -1,0 +1,55 @@
+import { describe, expect, it } from 'vitest'
+import { getBuiltinExercise } from '@/data/library'
+import { compactSummary, isNumericValue, memoKeyId, orderMemos, suggestedMemoKeys, wantsNumericKeyboard } from './memoKeys'
+
+const t = { pulleySummary: (h: string) => `פולי: ${h}`, mineSummary: (v: string) => `שלי: ${v}` }
+
+describe('memo keys', () => {
+  it('recognises suggested keys in both languages and the v1 presets', () => {
+    expect(memoKeyId('גובה פולי')).toBe('pulley')
+    expect(memoKeyId('Pulley height')).toBe('pulley')
+    expect(memoKeyId('מושב')).toBe('seat')
+    expect(memoKeyId('כרית גב')).toBe('backrest')
+    expect(memoKeyId('רפידה')).toBe('pad')
+    expect(memoKeyId('ווים')).toBe('hooks')
+    expect(memoKeyId('ידית')).toBeNull()
+  })
+
+  it('suggests the pulley for cable towers and seat / backrest / pad for machines', () => {
+    expect(suggestedMemoKeys(getBuiltinExercise('cable-reverse-fly'))).toEqual(['pulley'])
+    expect(suggestedMemoKeys(getBuiltinExercise('rope-triceps-pushdown'))).toEqual(['pulley'])
+    expect(suggestedMemoKeys(getBuiltinExercise('pec-deck'))).toEqual(['seat', 'backrest', 'pad'])
+    expect(suggestedMemoKeys({ equipment: 'cable', content: undefined })).toEqual(['pulley'])
+    expect(suggestedMemoKeys({ equipment: 'machine', content: undefined })).toEqual(['seat', 'backrest', 'pad'])
+    expect(suggestedMemoKeys({ equipment: 'bodyweight', content: undefined })).toEqual([])
+    expect(suggestedMemoKeys(null)).toEqual([])
+  })
+
+  it('reads the setup card for benches and racks', () => {
+    const curl = getBuiltinExercise('seated-dumbbell-curl')
+    if (curl?.content?.setupCard?.machine?.length) expect(suggestedMemoKeys(curl)).toEqual(expect.arrayContaining(['seat', 'backrest']))
+    const bench = getBuiltinExercise('barbell-bench-press')
+    if (bench?.content?.setupCard?.machine?.length) expect(suggestedMemoKeys(bench)).toContain('hooks')
+  })
+
+  it('picks the numeric keyboard for numbers and known keys', () => {
+    expect(isNumericValue('14')).toBe(true)
+    expect(isNumericValue('12,5')).toBe(true)
+    expect(isNumericValue('14L')).toBe(false)
+    expect(wantsNumericKeyboard('גובה פולי', '')).toBe(true)
+    expect(wantsNumericKeyboard('ידית', '')).toBe(false)
+    expect(wantsNumericKeyboard('ידית', '3')).toBe(true)
+    expect(wantsNumericKeyboard('מושב', 'נמוך')).toBe(false)
+  })
+
+  it('puts the pulley first and builds the focus summary', () => {
+    const items = [
+      { key: 'מושב', value: '3' },
+      { key: 'גובה פולי', value: '14' },
+    ]
+    expect(orderMemos(items).map((i) => i.key)).toEqual(['גובה פולי', 'מושב'])
+    expect(compactSummary('מעט מעל הכתף', items, t)).toEqual(['פולי: מעט מעל הכתף', 'שלי: 14', 'מושב: 3'])
+    expect(compactSummary(null, items, t)).toEqual(['מושב: 3', 'גובה פולי: 14'])
+    expect(compactSummary('הכי גבוה', [], t)).toEqual(['פולי: הכי גבוה'])
+  })
+})

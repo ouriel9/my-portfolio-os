@@ -1,10 +1,13 @@
 /**
  * The user's own layer on an exercise: a sticky note + machine/cable setup
  * memory ("Seat 4 · Pin 7 · Pulley 12"), stored in `exercisePrefs`.
+ * Since v2 the setup values are "my numbers" in <SetupCardView> (exerciseMemos, mirrored into
+ * `exercisePrefs.setup`), so the exercise page's personal section shows the note only.
  *
- *   <PersonalSection exercise={ex} />                       // heading + summary + editor (exercise page, technique sheet)
+ *   <PersonalSection exercise={ex} />                       // note heading + text + editor (exercise page, technique sheet)
  *   <ExercisePrefsSummary exerciseId={id} onEdit={open} />   // just the values (e.g. the workout card)
- *   <ExercisePrefsSheet exerciseId={id} open={o} onOpenChange={setO} />
+ *   <ExercisePrefsSheet exerciseId={id} open={o} onOpenChange={setO} />            // note + setup rows
+ *   <ExercisePrefsSheet exerciseId={id} noteOnly open={o} onOpenChange={setO} />   // the note alone
  */
 import { useEffect, useRef, useState } from 'react'
 import { saveExercisePrefs } from '@/core/repo'
@@ -21,8 +24,6 @@ import { toastError } from '@/ui/Toaster'
 import { success } from '@/native/haptics'
 import { exStrings } from '../strings'
 import { Chip } from './Chip'
-
-const hasPrefs = (p: ExercisePrefs | null | undefined) => !!(p && (p.note?.trim() || p.setup?.some((s) => s.value.trim())))
 
 /* ───────────────────────── summary ───────────────────────── */
 
@@ -56,20 +57,21 @@ export function PersonalSection({ exercise, className }: { exercise: ExerciseDef
   const L = useL()
 
   if (prefs === undefined) return <div className={cn('min-h-[7.5rem]', className)} aria-hidden />
+  const note = prefs?.note?.trim()
 
   return (
-    <section aria-label={t.personal} className={className}>
+    <section aria-label={t.myNote} className={className}>
       <div className="flex min-h-11 items-end justify-between gap-3 px-4 pb-1">
-        <h2 className="text-label text-ink-2">{t.personal}</h2>
-        {hasPrefs(prefs) && (
+        <h2 className="text-label text-ink-2">{t.myNote}</h2>
+        {note && (
           <Button variant="ghost" className="-me-3 -mb-1.5" icon={<NotePencilIcon />} onClick={() => setOpen(true)}>
             {t.edit}
           </Button>
         )}
       </div>
-      {hasPrefs(prefs) ? (
+      {note ? (
         <div className="border-y border-line px-4 py-4">
-          <ExercisePrefsSummary prefs={prefs!} />
+          <p className="whitespace-pre-line text-body text-ink">{note}</p>
         </div>
       ) : (
         <button
@@ -79,8 +81,8 @@ export function PersonalSection({ exercise, className }: { exercise: ExerciseDef
         >
           <PlusIcon aria-hidden className="size-6 shrink-0 text-ink-2" />
           <span className="flex min-w-0 flex-col">
-            <span className="text-body text-ink">{t.addPersonal}</span>
-            <span className="text-caption text-ink-2">{t.addPersonalHint}</span>
+            <span className="text-body text-ink">{t.addNote}</span>
+            <span className="text-caption text-ink-2">{t.addNoteHint}</span>
           </span>
         </button>
       )}
@@ -88,6 +90,7 @@ export function PersonalSection({ exercise, className }: { exercise: ExerciseDef
         exerciseId={exercise.id}
         exerciseName={L.text(exercise.name)}
         prefs={prefs}
+        noteOnly
         open={open}
         onOpenChange={setOpen}
       />
@@ -109,6 +112,7 @@ export function ExercisePrefsSheet({
   exerciseId,
   exerciseName,
   prefs,
+  noteOnly,
   open,
   onOpenChange,
 }: {
@@ -116,6 +120,8 @@ export function ExercisePrefsSheet({
   exerciseName?: string
   /** Pass when already loaded; otherwise it is read live. */
   prefs?: ExercisePrefs | null
+  /** Edit the note alone (the setup values live in SetupCardView's "my numbers"). */
+  noteOnly?: boolean
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
@@ -157,7 +163,7 @@ export function ExercisePrefsSheet({
       const setup = rows
         .map((r) => ({ label: r.label.trim() || t.customSetting, value: r.value.trim() }))
         .filter((r) => r.value)
-      await saveExercisePrefs(exerciseId, { note: note.trim() || undefined, setup })
+      await saveExercisePrefs(exerciseId, noteOnly ? { note: note.trim() || undefined } : { note: note.trim() || undefined, setup })
       success()
       onOpenChange(false)
     } catch {
@@ -171,7 +177,7 @@ export function ExercisePrefsSheet({
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
-      title={t.personal}
+      title={noteOnly ? t.myNote : t.personal}
       description={exerciseName}
       keyboardAware
       footer={
@@ -181,7 +187,7 @@ export function ExercisePrefsSheet({
       }
     >
       <div className="flex flex-col gap-6 pb-2">
-        <section aria-label={t.machineSettings} className="flex flex-col gap-3">
+        {!noteOnly && <section aria-label={t.machineSettings} className="flex flex-col gap-3">
           <h3 className="text-label text-ink-2">{t.machineSettings}</h3>
           {rows.length > 0 && (
             <ul className="flex flex-col gap-2">
@@ -236,7 +242,7 @@ export function ExercisePrefsSheet({
               </span>
             </Chip>
           </div>
-        </section>
+        </section>}
 
         <TextArea label={t.note} value={note} onValueChange={setNote} placeholder={t.notePlaceholder} rows={3} />
       </div>

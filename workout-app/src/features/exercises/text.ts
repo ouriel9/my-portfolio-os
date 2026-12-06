@@ -72,8 +72,11 @@ export function sourceLabel(url: string): string {
 
 /* ───────────────────────── bidi ───────────────────────── */
 
-/** Number runs that must stay LTR in Hebrew text: 45°, 15–20°, 1.5×, 60%, 10–20 (with a unit glyph). */
-const NUMBER_RUN = /\d+(?:[.,]\d+)?(?:\s?[–-]\s?\d+(?:[.,]\d+)?)?\s?[°×%]/g
+/**
+ * Number runs that must stay LTR in Hebrew text: 45°, 15–20°, 1.5×, 60%, and bare ranges
+ * ("8–10 ס״מ", "25-35"), which the bidi algorithm would otherwise show as "10–8".
+ */
+const NUMBER_RUN = /\d+(?:[.,]\d+)?(?:\s?[–-]\s?\d+(?:[.,]\d+)?)?\s?[°×%]|\d+(?:[.,]\d+)?\s?[–-]\s?\d+(?:[.,]\d+)?/g
 
 export function splitNumberRuns(text: string): Array<{ text: string; num: boolean }> {
   const out: Array<{ text: string; num: boolean }> = []
@@ -145,6 +148,31 @@ export function notePreview(paragraphs: NoteParagraph[], max = 280): NoteParagra
     }
     if (body) out.push({ lead: p.lead, body })
     if (body !== p.body || chars >= max) break
+  }
+  return out
+}
+
+/* ───────────────────────── cue details ───────────────────────── */
+
+/** "בדיקה:", "הטעות הנפוצה:", "Self-check:", "The feel:": up to 3 short words, no digits. */
+function detailLead(sentence: string): { lead: string; rest: string } | null {
+  const m = /^([^\s:.,;0-9]+(?:\s[^\s:.,;0-9]+){0,2}):\s+(\S[\s\S]*)$/.exec(sentence)
+  if (!m || m[1].length > 22) return null
+  return { lead: `${m[1]}:`, rest: m[2] }
+}
+
+/**
+ * A cue's "?" explanation as reading paragraphs: the explanation first, then each sentence that
+ * opens with a short lead ("Self-check:", "הטעות הנפוצה:") starts its own paragraph with that lead
+ * (later sentences join it).
+ */
+export function detailParagraphs(text: string): NoteParagraph[] {
+  const sentences = text.split(SENTENCE_END).map((s) => s.trim()).filter(Boolean)
+  const out: NoteParagraph[] = []
+  for (const s of sentences) {
+    const l = out.length ? detailLead(s) : null
+    if (l || !out.length) out.push({ lead: l?.lead ?? null, body: l ? l.rest : s })
+    else out[out.length - 1].body += ` ${s}`
   }
   return out
 }

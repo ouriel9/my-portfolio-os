@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { getBuiltinExercise } from '@/data/library'
-import { notePreview, noteParagraphs, parseTempo, sourceLabel, splitLead, splitNumberRuns } from './text'
+import { detailParagraphs, notePreview, noteParagraphs, parseTempo, sourceLabel, splitLead, splitNumberRuns } from './text'
 
 describe('parseTempo', () => {
   it('reads the 4-digit code with any separator', () => {
@@ -40,6 +40,10 @@ describe('splitNumberRuns', () => {
     ])
     expect(splitNumberRuns('כ-15–20° שיפוע, 1.5× רוחב').filter((p) => p.num).map((p) => p.text)).toEqual(['15–20°', '1.5×'])
     expect(splitNumberRuns('no numbers')).toEqual([{ text: 'no numbers', num: false }])
+  })
+  it('isolates bare ranges but not a prefixed number', () => {
+    expect(splitNumberRuns('כ־8–10 ס״מ, 25-35 ס״מ').filter((p) => p.num).map((p) => p.text)).toEqual(['8–10', '25-35'])
+    expect(splitNumberRuns('ל-90 מעלות').some((p) => p.num)).toBe(false)
   })
 })
 
@@ -85,5 +89,23 @@ describe('notePreview', () => {
     expect(p[0].lead).toBe('Angle recommendation:')
     expect(p[0].body.startsWith('15° decline (acceptable range 10–20°).')).toBe(true)
     expect(p.reduce((n, x) => n + x.body.length, 0)).toBeLessThan(400)
+  })
+})
+
+describe('detailParagraphs', () => {
+  it('starts a paragraph at a short lead and keeps the rest together', () => {
+    const he = 'לנעול את המרפקים בכיפוף קטן. הכיפוף מגן על המפרק. בדיקה: לדמיין שהידיים הן מוטות. זה עובד.'
+    expect(detailParagraphs(he)).toEqual([
+      { lead: null, body: 'לנעול את המרפקים בכיפוף קטן. הכיפוף מגן על המפרק.' },
+      { lead: 'בדיקה:', body: 'לדמיין שהידיים הן מוטות. זה עובד.' },
+    ])
+    const en = 'Lock your elbows. It protects the joint. Self-check: imagine two rods.'
+    expect(detailParagraphs(en).map((p) => p.lead)).toEqual([null, 'Self-check:'])
+    expect(detailParagraphs('הטעות הנפוצה: א. ב. הטעות הנפוצה: ג.')[0]).toEqual({ lead: null, body: 'הטעות הנפוצה: א. ב.' })
+  })
+
+  it('ignores long or numeric leads', () => {
+    const s = 'First sentence. Set the pulley to hole number four: it works. At 45: no.'
+    expect(detailParagraphs(s)).toEqual([{ lead: null, body: s }])
   })
 })
