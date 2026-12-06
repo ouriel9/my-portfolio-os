@@ -44,11 +44,14 @@ import { RestDock } from '@/features/timer/RestDock'
 import { PlateCalculatorSheet } from '@/features/tools/components/PlateCalculatorSheet'
 import { isRTL, useL, useLocale, useStrings } from '@/i18n'
 import { heavy, success, tap } from '@/native/haptics'
+import { getWorkoutSession } from '@/native/workoutSession'
+import { focusStrings } from '@/features/focus/strings'
 import { Button } from '@/ui/Button'
 import { DayTag } from '@/ui/DayTag'
 import { Duration } from '@/ui/Duration'
 import { EmptyState } from '@/ui/EmptyState'
-import { LinkIcon, PlusIcon } from '@/ui/icons'
+import { LinkIcon, PlusIcon, TargetIcon } from '@/ui/icons'
+import { IconButton } from '@/ui/IconButton'
 import { PageHeader } from '@/ui/PageHeader'
 import { Skeleton, SkeletonGroup } from '@/ui/Skeleton'
 import { toast, toastError, toastUndo } from '@/ui/Toaster'
@@ -559,6 +562,8 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
     setPad(null)
     const res = await finishSession(session.id)
     skipRest()
+    // v2: end the live-workout notification / watch session focus mode may have started.
+    void getWorkoutSession().stop().catch(() => undefined)
     finish.hide()
     // Undo toasts of this workout ("Set 2 deleted") no longer apply once it is finished.
     dismissUndoToasts()
@@ -578,6 +583,7 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
     useStopwatch.getState().clear()
     await discardSession(session.id)
     skipRest()
+    void getWorkoutSession().stop().catch(() => undefined)
     finish.hide()
     dismissUndoToasts()
     leaveWorkout()
@@ -681,6 +687,8 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
         actions={
           <>
             {!largeText && <Elapsed since={session.startedAt} label={t.elapsed} className="px-1 text-label text-ink-2" />}
+            {/* v2: the same workout in focus mode (one set at a time). */}
+            <IconButton label={focusStrings[locale].openFocus} icon={<TargetIcon />} onClick={() => hashNavigate(routes.focus)} />
             <Button variant="ghost" onClick={openFinish}>
               {t.finish}
             </Button>

@@ -8,6 +8,7 @@ import { defineStrings } from '@/i18n'
 export const focusStrings = defineStrings({
   en: {
     screen: 'Focus mode',
+    openFocus: 'Switch to focus mode',
     minimise: 'Minimise workout',
     elapsed: 'Workout time',
     more: 'Workout options',
@@ -143,6 +144,7 @@ export const focusStrings = defineStrings({
   },
   he: {
     screen: 'מצב מיקוד',
+    openFocus: 'מעבר למצב מיקוד',
     minimise: 'מזעור האימון',
     elapsed: 'זמן אימון',
     more: 'אפשרויות אימון',
