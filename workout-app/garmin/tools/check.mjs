@@ -1,0 +1,391 @@
+#!/usr/bin/env node
+// Self-check for the Connect IQ watch app. The Monkey C compiler needs a Garmin
+// login, so this runs the checks that do not need it:
+//
+//   1. manifest.xml: the app id equals the contract (CONNECT_IQ_APP_ID in
+//      src/native/workoutSession.ts and docs/V2-CONTRACTS.md), entry class exists,
+//      products / permission / languages as expected.
+//   2. monkey.jungle: every path it names exists.
+//   3. Resources: well-formed XML; every Rez.* id used in source and every @Strings /
+//      @Drawables id in the manifest exists; the Hebrew strings cover every English
+//      one (and avoid second-person pronouns); bitmaps exist; the launcher icon is
+//      60 x 60.
+//   4. Source: every .mc file balances at bracket / string / comment level.
+//   5. Symbols: calls into this app's own modules and classes name members that
+//      exist, `new X()` names a class that exists, and every Toybox API symbol used
+//      is on the list below, which was checked against the SDK documentation
+//      (a new one must be checked and added).
+//
+// Usage: node workout-app/garmin/tools/check.mjs   (exit code 1 on any error)
+
+import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs'
+import { join, dirname, resolve, relative } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const GARMIN = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const APP = resolve(GARMIN, '..')
+const errors = []
+const notes = []
+const err = (where, msg) => errors.push(`${where}: ${msg}`)
+const rel = (p) => relative(APP, p)
+const read = (p) => readFileSync(p, 'utf8')
+
+const LAUNCHER_ICON_PX = 60 // epix2pro51mm / 47mm / 42mm (Connect IQ device reference)
+const EXPECTED_PRODUCTS = ['epix2pro51mm']
+const EXPECTED_PERMISSIONS = ['Communications']
+const EXPECTED_LANGUAGES = ['eng']
+
+// Toybox symbols used by the app, each checked against the Connect IQ API docs
+// (SDK 9.x). Adding a new API call? Check it in the docs, then add it here.
+const VERIFIED_API = new Set([
+  'Application.AppBase',
+  'Attention.TONE_INTERVAL_ALERT', 'Attention.VibeProfile', 'Attention.backlight',
+  'Attention.playTone', 'Attention.vibrate',
+  'Communications.ConnectionListener', 'Communications.PhoneAppMessage',
+  'Communications.TransmitType', 'Communications.registerForPhoneAppMessages',
+  'Communications.transmit',
+  'Graphics.ARC_CLOCKWISE', 'Graphics.ARC_COUNTER_CLOCKWISE', 'Graphics.COLOR_TRANSPARENT',
+  'Graphics.Dc', 'Graphics.FontDefinition',
+  'Graphics.FONT_XTINY', 'Graphics.FONT_TINY', 'Graphics.FONT_SMALL', 'Graphics.FONT_MEDIUM',
+  'Graphics.FONT_LARGE', 'Graphics.FONT_NUMBER_MILD', 'Graphics.FONT_NUMBER_MEDIUM',
+  'Graphics.FONT_NUMBER_HOT', 'Graphics.FONT_NUMBER_THAI_HOT',
+  'Graphics.TEXT_JUSTIFY_CENTER', 'Graphics.TEXT_JUSTIFY_LEFT', 'Graphics.TEXT_JUSTIFY_VCENTER',
+  'Lang.Dictionary', 'Lang.Double', 'Lang.Float', 'Lang.Long', 'Lang.Number', 'Lang.String',
+  'Math.sqrt',
+  'System.exit', 'System.getDeviceSettings', 'System.getTimer',
+  'Timer.Timer',
+  'WatchUi.BehaviorDelegate', 'WatchUi.CONFIRM_YES', 'WatchUi.ClickEvent', 'WatchUi.Confirm',
+  'WatchUi.Confirmation', 'WatchUi.ConfirmationDelegate', 'WatchUi.InputDelegates',
+  'WatchUi.KEY_ESC', 'WatchUi.KeyEvent', 'WatchUi.Menu2', 'WatchUi.Menu2InputDelegate',
+  'WatchUi.MenuItem', 'WatchUi.SLIDE_DOWN', 'WatchUi.SLIDE_IMMEDIATE', 'WatchUi.SLIDE_UP',
+  'WatchUi.SwipeEvent', 'WatchUi.View', 'WatchUi.Views', 'WatchUi.loadResource',
+  'WatchUi.popView', 'WatchUi.pushView', 'WatchUi.requestUpdate',
+])
+const TOYBOX = ['Application', 'Attention', 'Communications', 'Graphics', 'Lang', 'Math',
+  'System', 'Timer', 'WatchUi']
+
+// Superclass members our classes call unqualified, and Monkey C built-ins.
+const INHERITED_OR_BUILTIN = new Set(['method', 'initialize'])
+const KEYWORDS = new Set(['if', 'for', 'while', 'switch', 'catch', 'return', 'function', 'new',
+  'and', 'or', 'instanceof', 'has', 'throw', 'do', 'else', 'try'])
+
+// ---- 1. manifest -------------------------------------------------------------
+
+const contractId = (() => {
+  const ts = read(join(APP, 'src/native/workoutSession.ts'))
+  const m = ts.match(/CONNECT_IQ_APP_ID\s*=\s*'([^']+)'/)
+  if (!m) err('src/native/workoutSession.ts', 'CONNECT_IQ_APP_ID not found')
+  const doc = read(join(APP, 'docs/V2-CONTRACTS.md'))
+  const d = doc.match(/Connect IQ app id \(UUID\): `([^`]+)`/)
+  if (!d) err('docs/V2-CONTRACTS.md', 'Connect IQ app id not found')
+  if (m && d && m[1] !== d[1]) err('contract', `workoutSession.ts (${m[1]}) and V2-CONTRACTS.md (${d[1]}) disagree`)
+  return m ? m[1] : d ? d[1] : null
+})()
+
+const manifestPath = join(GARMIN, 'manifest.xml')
+const manifest = read(manifestPath)
+checkXml(manifestPath, manifest)
+const app = manifest.match(/<iq:application\b([^>]*)>/)
+const attr = (s, name) => (s.match(new RegExp(`\\b${name}="([^"]*)"`)) || [])[1]
+let entryClass = null
+if (!app) {
+  err('manifest.xml', 'no <iq:application>')
+} else {
+  const id = attr(app[1], 'id')
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id || '')) {
+    err('manifest.xml', `app id "${id}" is not a lower-case UUID`)
+  }
+  if (contractId && id !== contractId) err('manifest.xml', `app id ${id} != contract ${contractId}`)
+  if (attr(app[1], 'type') !== 'watch-app') err('manifest.xml', 'type must be watch-app')
+  entryClass = attr(app[1], 'entry')
+  const minApi = attr(app[1], 'minApiLevel') || attr(app[1], 'minSdkVersion')
+  if (!/^\d+\.\d+\.\d+$/.test(minApi || '')) err('manifest.xml', `minApiLevel "${minApi}" missing or malformed`)
+  notes.push(`app id ${id} (contract ${contractId}), minApiLevel ${minApi}`)
+}
+const listOf = (tag, re) => [...manifest.matchAll(re)].map((m) => m[1].trim())
+const products = listOf('product', /<iq:product\s+id="([^"]+)"/g)
+const permissions = listOf('permission', /<iq:uses-permission\s+id="([^"]+)"/g)
+const languages = listOf('language', /<iq:language>([^<]+)<\/iq:language>/g)
+for (const p of EXPECTED_PRODUCTS) if (!products.includes(p)) err('manifest.xml', `product ${p} missing`)
+for (const p of EXPECTED_PERMISSIONS) if (!permissions.includes(p)) err('manifest.xml', `permission ${p} missing`)
+for (const l of EXPECTED_LANGUAGES) if (!languages.includes(l)) err('manifest.xml', `language ${l} missing`)
+notes.push(`products ${products.join(', ')}; languages ${languages.join(', ')}`)
+
+// ---- 2. jungle ---------------------------------------------------------------
+
+const junglePath = join(GARMIN, 'monkey.jungle')
+const jungle = {}
+for (const [n, raw] of read(junglePath).split('\n').entries()) {
+  const line = raw.replace(/#.*/, '').trim()
+  if (!line) continue
+  const m = line.match(/^([\w.]+)\s*=\s*(.*)$/)
+  if (!m) { err(`monkey.jungle:${n + 1}`, `cannot parse "${raw}"`); continue }
+  jungle[m[1]] = m[2]
+  if (/(^|\.)(manifest|sourcePath|resourcePath|barrelPath)$|\.lang\.\w+$/.test(m[1])) {
+    for (const part of m[2].split(';').map((s) => s.trim()).filter(Boolean)) {
+      if (part.startsWith('$(')) continue // a reference to another key
+      if (!existsSync(join(GARMIN, part))) err(`monkey.jungle:${n + 1}`, `${m[1]}: path "${part}" does not exist`)
+    }
+  }
+}
+if (jungle['project.manifest'] !== 'manifest.xml') err('monkey.jungle', 'project.manifest must be manifest.xml')
+const splitPaths = (v) => (v || '').split(';').map((s) => s.trim()).filter((s) => s && !s.startsWith('$('))
+const sourceDirs = splitPaths(jungle['base.sourcePath'] || 'source').map((p) => join(GARMIN, p))
+const baseResDirs = splitPaths(jungle['base.resourcePath'] || 'resources').map((p) => join(GARMIN, p))
+const langResDirs = Object.entries(jungle)
+  .filter(([k]) => /^base\.lang\.\w+$/.test(k))
+  .map(([k, v]) => ({ lang: k.split('.').pop(), dirs: splitPaths(v).map((p) => join(GARMIN, p)) }))
+
+// ---- 3. resources ------------------------------------------------------------
+
+const walk = (dir) => (existsSync(dir) ? readdirSync(dir).flatMap((f) => {
+  const p = join(dir, f)
+  return statSync(p).isDirectory() ? walk(p) : [p]
+}) : [])
+
+function collectResources(dirs) {
+  const ids = { Strings: new Map(), Drawables: new Set(), Fonts: new Set(), Layouts: new Set(), Menus: new Set(), JsonData: new Set() }
+  for (const file of dirs.flatMap(walk).filter((f) => f.endsWith('.xml'))) {
+    const xml = read(file)
+    checkXml(file, xml)
+    for (const m of xml.matchAll(/<string\s+id="(\w+)"[^>]*>([\s\S]*?)<\/string>/g)) {
+      if (ids.Strings.has(m[1])) err(rel(file), `string id ${m[1]} defined twice`)
+      ids.Strings.set(m[1], m[2])
+    }
+    for (const m of xml.matchAll(/<(bitmap|drawable-list)\s+([^>]*)>/g)) {
+      const id = attr(m[2], 'id')
+      ids.Drawables.add(id)
+      const filename = attr(m[2], 'filename')
+      if (filename) {
+        const path = join(dirname(file), filename)
+        if (!existsSync(path)) err(rel(file), `bitmap ${id}: file ${filename} not found`)
+        else if (id === 'LauncherIcon' && path.endsWith('.png')) {
+          const png = readFileSync(path)
+          const w = png.readUInt32BE(16)
+          const h = png.readUInt32BE(20)
+          if (w !== LAUNCHER_ICON_PX || h !== LAUNCHER_ICON_PX) {
+            err(rel(path), `launcher icon is ${w}x${h}, the device wants ${LAUNCHER_ICON_PX}x${LAUNCHER_ICON_PX}`)
+          }
+        }
+      }
+    }
+    for (const m of xml.matchAll(/<font\s+([^>]*)>/g)) ids.Fonts.add(attr(m[1], 'id'))
+    for (const m of xml.matchAll(/<layout\s+([^>]*)>/g)) ids.Layouts.add(attr(m[1], 'id'))
+    for (const m of xml.matchAll(/<menu\s+([^>]*)>/g)) ids.Menus.add(attr(m[1], 'id'))
+    for (const m of xml.matchAll(/<jsonData\s+([^>]*)>/g)) ids.JsonData.add(attr(m[1], 'id'))
+  }
+  return ids
+}
+
+const res = collectResources(baseResDirs)
+const has = (kind, id) => (kind === 'Strings' ? res.Strings.has(id) : res[kind]?.has(id))
+for (const m of manifest.matchAll(/"@(Strings|Drawables)\.(\w+)"/g)) {
+  if (!has(m[1], m[2])) err('manifest.xml', `@${m[1]}.${m[2]} is not defined in the resources`)
+}
+
+const SECOND_PERSON = ['אתה', 'שלך', 'לך', 'ממך', 'אליך', 'אותך', 'עצמך', 'עליך', 'מאחוריך']
+for (const { lang, dirs } of langResDirs) {
+  const over = collectResources(dirs)
+  for (const id of over.Strings.keys()) if (!res.Strings.has(id)) err(`${lang} strings`, `${id} is not in the base strings`)
+  for (const id of res.Strings.keys()) if (!over.Strings.has(id)) err(`${lang} strings`, `${id} has no translation`)
+  if (lang === 'heb') {
+    for (const [id, text] of over.Strings) {
+      const words = text.split(/[\s,.?!:;"'()·-]+/)
+      for (const w of SECOND_PERSON) if (words.includes(w)) err('heb strings', `${id} uses "${w}" (D14: no second person)`)
+    }
+  }
+  notes.push(`${lang}: ${over.Strings.size}/${res.Strings.size} strings`)
+}
+
+// ---- 4 + 5. source -----------------------------------------------------------
+
+// Splits a Monkey C file into code (strings, chars and comments blanked out, line
+// breaks kept) and reports unbalanced brackets or unterminated literals.
+function lex(file, text) {
+  const pairs = { ')': '(', ']': '[', '}': '{' }
+  const stack = []
+  let code = ''
+  let line = 1
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]
+    const n = text[i + 1]
+    if (c === '\n') { line++; code += c; continue }
+    if (c === '/' && n === '/') {
+      while (i < text.length && text[i] !== '\n') i++
+      i--; continue
+    }
+    if (c === '/' && n === '*') {
+      const start = line
+      i += 2
+      while (i < text.length && !(text[i] === '*' && text[i + 1] === '/')) { if (text[i] === '\n') { line++; code += '\n' } i++ }
+      if (i >= text.length) { err(`${rel(file)}:${start}`, 'unterminated /* comment'); return null }
+      i++; continue
+    }
+    if (c === '"' || c === "'") {
+      const start = line
+      let j = i + 1
+      while (j < text.length && text[j] !== c) {
+        if (text[j] === '\\') j++
+        if (text[j] === '\n') { err(`${rel(file)}:${start}`, `unterminated ${c === '"' ? 'string' : 'char'} literal`); return null }
+        j++
+      }
+      if (j >= text.length) { err(`${rel(file)}:${start}`, 'unterminated literal'); return null }
+      if (c === "'" && j - i - 1 > 2) err(`${rel(file)}:${start}`, 'char literal longer than one character')
+      code += c === '"' ? '""' : "' '"
+      i = j; continue
+    }
+    if ('([{'.includes(c)) stack.push({ c, line })
+    else if (')]}'.includes(c)) {
+      const top = stack.pop()
+      if (!top || top.c !== pairs[c]) { err(`${rel(file)}:${line}`, `unexpected "${c}"${top ? ` (open "${top.c}" from line ${top.line})` : ''}`); return null }
+    }
+    code += c
+  }
+  if (stack.length) { const t = stack.pop(); err(`${rel(file)}:${t.line}`, `"${t.c}" never closed`); return null }
+  return code
+}
+
+// Classes and modules with their members, from code with literals blanked out.
+function declarations(code, file) {
+  const scopes = []
+  const re = /\b(class|module)\s+(\w+)(?:\s+extends\s+([\w.]+))?\s*\{|\b(function|var|const)\s+(\w+)|[{}]/g
+  const stack = [] // { scope | null }
+  let m
+  while ((m = re.exec(code))) {
+    if (m[1]) {
+      const scope = { kind: m[1], name: m[2], extends: m[3] || null, members: new Set(), file, depth: stack.length + 1 }
+      scopes.push(scope)
+      stack.push(scope)
+    } else if (m[4]) {
+      const owner = stack.length ? stack[stack.length - 1] : null
+      if (owner && owner.depth === stack.length) owner.members.add(m[5])
+    } else if (m[0] === '{') stack.push(null)
+    else stack.pop()
+  }
+  return scopes
+}
+
+const sources = sourceDirs.flatMap(walk).filter((f) => f.endsWith('.mc'))
+if (!sources.length) err('source', 'no .mc files')
+const lexed = []
+for (const file of sources) {
+  const text = read(file)
+  if (/\t/.test(text)) notes.push(`${rel(file)} uses tabs`)
+  const code = lex(file, text)
+  if (code != null) lexed.push({ file, code })
+}
+const scopes = lexed.flatMap(({ file, code }) => declarations(code, file))
+const byName = new Map(scopes.map((s) => [s.name, s]))
+const lineOf = (code, index) => code.slice(0, index).split('\n').length
+
+if (entryClass) {
+  const entry = byName.get(entryClass)
+  if (!entry || entry.kind !== 'class') err('manifest.xml', `entry class ${entryClass} not found in source`)
+  else if (!/AppBase$/.test(entry.extends || '')) err('manifest.xml', `entry class ${entryClass} does not extend AppBase`)
+}
+
+// Receivers whose class is known, per file (file name -> { receiver: class }).
+const RECEIVERS = {
+  'FormaApp.mc': { s: 'Session' },
+  'MainView.mc': { _s: 'Session', s: 'Session', t: 'Txt', 's.txt': 'Txt' },
+  'MainDelegate.mc': { _s: 'Session' },
+  'Menus.mc': { _s: 'Session' },
+  'Session.mc': { txt: 'Txt', _link: 'Link' },
+  'Link.mc': { _link: 'Link' },
+}
+
+for (const { file, code } of lexed) {
+  const where = (i) => `${rel(file)}:${lineOf(code, i)}`
+  const ownScopes = scopes.filter((s) => s.file === file)
+
+  // Toybox API symbols.
+  for (const m of code.matchAll(new RegExp(`\\b(${TOYBOX.join('|')})\\.([A-Za-z_]\\w*)`, 'g'))) {
+    const before = code[m.index - 1]
+    if (before === '.') continue // e.g. Toybox.WatchUi in an import line
+    const sym = `${m[1]}.${m[2]}`
+    if (!VERIFIED_API.has(sym)) err(where(m.index), `${sym} is not on the verified API list`)
+  }
+  for (const m of code.matchAll(/^\s*import\s+Toybox\.(\w+)\s*;/gm)) {
+    if (!TOYBOX.includes(m[1])) err(where(m.index), `import of Toybox.${m[1]}: add it to TOYBOX and verify its symbols`)
+  }
+
+  // Resource ids.
+  for (const m of code.matchAll(/\bRez\.(\w+)\.(\w+)/g)) {
+    if (!(m[1] in res)) err(where(m.index), `Rez.${m[1]}: unknown resource kind`)
+    else if (!has(m[1], m[2])) err(where(m.index), `Rez.${m[1]}.${m[2]} is not defined in the resources`)
+  }
+
+  // Our modules: Proto.X, Ui.X, Feedback.X.
+  for (const scope of scopes.filter((s) => s.kind === 'module')) {
+    for (const m of code.matchAll(new RegExp(`(?<![.\\w])${scope.name}\\.(\\w+)`, 'g'))) {
+      if (!scope.members.has(m[1])) err(where(m.index), `${scope.name}.${m[1]} is not defined`)
+    }
+  }
+
+  // new X(...): our classes, or Toybox-qualified ones (checked above).
+  for (const m of code.matchAll(/\bnew\s+([\w.]+)\s*\(/g)) {
+    if (m[1].includes('.')) continue
+    if (byName.get(m[1])?.kind !== 'class') err(where(m.index), `new ${m[1]}: no such class`)
+  }
+
+  // Known receivers: member must exist on the class.
+  const recv = RECEIVERS[file.split('/').pop()] || {}
+  for (const [name, cls] of Object.entries(recv).sort((a, b) => b[0].length - a[0].length)) {
+    const target = byName.get(cls)
+    if (!target) { err(rel(file), `receiver class ${cls} not found`); continue }
+    const re = new RegExp(`(?<![.\\w])${name.replace('.', '\\.')}\\.(\\w+)`, 'g')
+    for (const m of code.matchAll(re)) {
+      if (name === 's' && m[1] === 'txt') continue // s.txt.X is checked as its own receiver
+      if (!target.members.has(m[1])) err(where(m.index), `${name}.${m[1]}: ${cls} has no member ${m[1]}`)
+    }
+  }
+
+  // Unqualified calls inside our classes / modules must be members (or built-ins).
+  for (const scope of ownScopes) {
+    const start = code.indexOf(`${scope.kind} ${scope.name}`)
+    let depth = 0
+    let end = code.indexOf('{', start)
+    for (let i = end; i < code.length; i++) {
+      if (code[i] === '{') depth++
+      else if (code[i] === '}' && --depth === 0) { end = i; break }
+    }
+    const body = code.slice(start, end)
+    for (const m of body.matchAll(/(?<![.\w])([a-zA-Z_]\w*)\s*\(/g)) {
+      const name = m[1]
+      if (KEYWORDS.has(name) || INHERITED_OR_BUILTIN.has(name)) continue
+      const prev = body.slice(Math.max(0, m.index - 9), m.index)
+      if (/function\s+$/.test(prev) || /new\s+$/.test(prev)) continue
+      if (!scope.members.has(name)) err(where(start + m.index), `${name}() is not a member of ${scope.name}`)
+    }
+  }
+}
+
+// ---- report ------------------------------------------------------------------
+
+const resCount = `${res.Strings.size} strings, ${res.Drawables.size} drawables`
+console.log(`garmin check: ${sources.length} source files, ${scopes.length} classes/modules, ${resCount}`)
+for (const n of notes) console.log(`  · ${n}`)
+if (errors.length) {
+  console.error(`\n${errors.length} problem(s):`)
+  for (const e of errors) console.error(`  ✗ ${e}`)
+  process.exit(1)
+}
+console.log('  ✓ all checks passed')
+
+// ---- helpers -----------------------------------------------------------------
+
+// Minimal well-formedness: tags balance and nest; comments, the XML declaration
+// and self-closing tags are handled. Enough for resource and manifest files.
+function checkXml(file, xml) {
+  const stack = []
+  const body = xml.replace(/<!--[\s\S]*?-->/g, (c) => c.replace(/[^\n]/g, ' ')).replace(/<\?[\s\S]*?\?>/g, '')
+  for (const m of body.matchAll(/<(\/?)([\w:.-]+)([^>]*?)(\/?)>/g)) {
+    const line = body.slice(0, m.index).split('\n').length
+    if (m[1]) {
+      const top = stack.pop()
+      if (top !== m[2]) { err(`${rel(file)}:${line}`, `</${m[2]}> closes <${top}>`); return }
+    } else if (!m[4]) stack.push(m[2])
+  }
+  if (stack.length) err(rel(file), `<${stack.pop()}> never closed`)
+  if (/<[^>]*$/.test(body)) err(rel(file), 'unterminated tag')
+}

@@ -1,0 +1,31 @@
+<strings>
+    <string id="AppName">Forma</string>
+
+    <string id="Idle">Start a workout on the phone</string>
+    <string id="Connecting">Connecting to the phone</string>
+    <string id="NoPhone">Phone not connected</string>
+    <string id="NoPhoneHint">Open the app on the phone</string>
+
+    <string id="UpdateTitle">Update needed</string>
+    <string id="UpdateWatch">Update the watch app</string>
+    <string id="UpdatePhone">Update the app on the phone</string>
+
+    <string id="Exercise">Exercise</string>
+    <string id="Set">Set</string>
+    <string id="Rest">Rest</string>
+    <string id="Overtime">Overtime</string>
+    <string id="RepsUnit">reps</string>
+    <string id="Next">Next</string>
+
+    <string id="Done">Workout complete</string>
+    <string id="Sets">Sets</string>
+    <string id="Time">Time</string>
+    <string id="FinishSave">Finish and save</string>
+
+    <string id="MenuTitle">Workout</string>
+    <string id="EndRest">End rest</string>
+    <string id="EndWorkout">End workout</string>
+    <string id="ExitApp">Exit app</string>
+    <string id="ConfirmEnd">End and save the workout?</string>
+    <string id="Undo">Undo</string>
+</strings>

@@ -1,0 +1,31 @@
+<strings>
+    <string id="AppName">Forma</string>
+
+    <string id="Idle">אפשר להתחיל אימון בטלפון</string>
+    <string id="Connecting">התחברות לטלפון</string>
+    <string id="NoPhone">אין חיבור לטלפון</string>
+    <string id="NoPhoneHint">צריך לפתוח את האפליקציה בטלפון</string>
+
+    <string id="UpdateTitle">נדרש עדכון</string>
+    <string id="UpdateWatch">צריך לעדכן את האפליקציה בשעון</string>
+    <string id="UpdatePhone">צריך לעדכן את האפליקציה בטלפון</string>
+
+    <string id="Exercise">תרגיל</string>
+    <string id="Set">סט</string>
+    <string id="Rest">מנוחה</string>
+    <string id="Overtime">חריגה</string>
+    <string id="RepsUnit">חזרות</string>
+    <string id="Next">הבא</string>
+
+    <string id="Done">האימון הושלם</string>
+    <string id="Sets">סטים</string>
+    <string id="Time">זמן</string>
+    <string id="FinishSave">סיום ושמירה</string>
+
+    <string id="MenuTitle">אימון</string>
+    <string id="EndRest">סיום מנוחה</string>
+    <string id="EndWorkout">סיום אימון</string>
+    <string id="ExitApp">יציאה מהאפליקציה</string>
+    <string id="ConfirmEnd">לסיים ולשמור את האימון?</string>
+    <string id="Undo">ביטול</string>
+</strings>

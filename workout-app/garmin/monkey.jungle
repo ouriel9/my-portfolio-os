@@ -1,0 +1,7 @@
+# Forma watch app. Build: monkeyc -d epix2pro51mm -f monkey.jungle -o forma.prg -y <developer_key.der> -w
+project.manifest = manifest.xml
+
+base.sourcePath = source
+base.resourcePath = resources
+# Hebrew strings, used when the watch language is Hebrew.
+base.lang.heb = resources-heb
