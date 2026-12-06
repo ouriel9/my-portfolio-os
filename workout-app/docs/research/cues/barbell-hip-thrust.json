@@ -1,0 +1,204 @@
+{
+  "id": "barbell-hip-thrust",
+  "cues": [
+    {
+      "id": "bench-contact",
+      "text": {
+        "he": "הקצה התחתון של השכמות על שפת הספסל",
+        "en": "Lower tips of the shoulder blades on the bench edge"
+      },
+      "detail": {
+        "he": "לשבת כך ששפת הספסל נוגעת בקצה התחתון של השכמות — בערך בגובה רצועת החזייה. זה הציר: הגו מסתובב סביבו בזמן שהאגן עולה. אם הספסל מתחת לצוואר או לחלק העליון של הכתפיים — מחליקים ומעמיסים על הצוואר; אם הוא צמוד לגב התחתון — הגב סופג את העומס. לוודא שהספסל לא יכול לזוז: להצמיד אותו לקיר או למתקן כבד.",
+        "en": "Sit so the bench edge touches the bottom tips of your shoulder blades — roughly the bra-strap line. This is the pivot: the torso rotates around it while the hips rise. If the bench is under your neck or the top of your shoulders, you'll slide and strain the neck; if it's against the lower back, the back takes the load. Make sure the bench can't slide away — put it against a wall or a heavy rack."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.97,
+        "view": "side",
+        "highlight": [
+          "upperBack"
+        ]
+      }
+    },
+    {
+      "id": "bar-in-crease",
+      "text": {
+        "he": "מוט מרופד בקפל הירך; הידיים רק מייצבות אותו",
+        "en": "Padded bar in the hip crease; the hands only steady it"
+      },
+      "detail": {
+        "he": "לגלגל את המוט על הרגליים עד שהוא יושב בקפל שבין הירכיים לבטן, ממש מעל עצמות האגן. להשתמש בכרית עבה או במגבת מקופלת — המוט לוחץ על עצם ויכול להשאיר כחולים. להחזיק אותו בשתי ידיים ממש מחוץ לאגן רק כדי שלא יתגלגל; הידיים לא מרימות כלום. במשקלים כבדים, פלטות בקוטר מלא מאפשרות למוט לעבור מעל האגן בתחתית.",
+        "en": "Roll the bar over your legs until it sits in the crease between your thighs and belly, right over the hip bones. Use a thick pad or a folded towel — the bar presses on bone and can bruise. Hold it with both hands just outside the hips only to stop it rolling; the arms don't lift anything. With heavy loads, full-size plates let the bar clear your hips at the bottom."
+      }
+    },
+    {
+      "id": "feet-shins-vertical",
+      "text": {
+        "he": "למקם את כפות הרגליים כך שלמעלה השוקיים אנכיות",
+        "en": "Set the feet so the shins are vertical at the top"
+      },
+      "detail": {
+        "he": "לעשות חזרת ניסיון ולהסתכל על השוקיים למעלה: הן צריכות להיות קרובות לאנכי, והברכיים כפופות בכ־90°. רגליים רחוקות מדי מעבירות את העבודה לאחורי הירך; רגליים קרובות מדי — לארבע ראשי שבקדמת הירך. שוקיים אנכיות נותנות בדרך כלל את התחושה החזקה ביותר בישבן. לשנות כמה סנטימטרים בכל פעם ולהישאר בנקודה שבה מרגישים הכי הרבה בישבן.",
+        "en": "Do a test rep and look at your shins at the top: they should be close to vertical, with the knees bent about 90°. Feet too far away shift the work to the hamstrings at the back of the thigh; feet too close shift it to the quadriceps at the front. Vertical shins usually give the strongest glute feeling. Adjust a few centimeters at a time and keep the spot where you feel it most in your buttocks."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.37,
+        "view": "side",
+        "highlight": [
+          "lKnee",
+          "lAnkle"
+        ],
+        "overlays": [
+          {
+            "type": "angle",
+            "joint": "lKnee"
+          }
+        ]
+      }
+    },
+    {
+      "id": "chin-tuck",
+      "text": {
+        "he": "סנטר פנימה, מבט קדימה לכיוון הברכיים",
+        "en": "Chin tucked, eyes forward toward your knees"
+      },
+      "detail": {
+        "he": "להכניס מעט את הסנטר ולהסתכל קדימה, לכיוון הברכיים, לאורך כל החזרה — לא לתקרה. כשהראש נשאר קדימה, הצלעות נשארות למטה והגו נע כגוש אחד סביב הספסל. זריקת הראש לאחור מרימה את הצלעות וגורמת לגב התחתון להתקשת למעלה. למעלה, המבט על הברכיים או ממש מעליהן.",
+        "en": "Keep the chin slightly tucked and look forward, toward your knees, through the whole rep — not up at the ceiling. With the head forward, the ribs stay down and the torso moves as one block around the bench. Throwing the head back pulls the ribs up and lets the lower back arch at the top. At the top, your eyes are on your knees or just above them."
+      }
+    },
+    {
+      "id": "drive-heels",
+      "text": {
+        "he": "לדחוף דרך העקבים ואמצע כף הרגל, ברכיים החוצה",
+        "en": "Drive through the heels and midfoot, knees out"
+      },
+      "detail": {
+        "he": "ללחוץ את הרצפה בעיקר דרך העקבים ואמצע כף הרגל, כשכל כף הרגל נשארת על הרצפה. דחיפה דרך האצבעות מעבירה את העבודה לארבע ראשי ויכולה להרים את העקבים. לדחוף את הברכיים מעט החוצה כך שיישארו בקו עם האצבעות ולא יקרסו פנימה. הישבן צריך להרגיש עבודה כבר מתחילת הדחיפה.",
+        "en": "Press the floor down mainly through the heels and the middle of the foot, keeping the whole sole on the floor. Pushing through the toes shifts the work to the quads and can lift the heels. Push the knees slightly outward so they stay in line with the toes and don't cave in. You should feel the buttocks working from the very start of the push."
+      }
+    },
+    {
+      "id": "hips-full-extension",
+      "text": {
+        "he": "לעלות עד שכתפיים, אגן וברכיים בקו ישר אחד",
+        "en": "Rise until shoulders, hips and knees form one straight line"
+      },
+      "detail": {
+        "he": "לדחוף את האגן למעלה עד שהכתפיים, האגן והברכיים בקו אחד, בערך מקביל לרצפה. המצב העליון הזה — פשיטה מלאה של הירך — הוא המקום שבו ההיפ תראסט מעמיס הכי הרבה על הישבן, כך שחזרה שנעצרת לפני כן מפספסת את החלק הכי טוב. לא לעלות מעבר לקו הישר: כל מה שמעבר לו מגיע מקשת בגב התחתון, לא מהירכיים. לדמיין שהגוף הוא משטח של שולחן — ישר מהכתפיים ועד הברכיים.",
+        "en": "Push the hips up until your shoulders, hips and knees line up, about parallel to the floor. This top position — full hip extension — is where the hip thrust loads the glutes hardest, so a rep that stops short misses the best part. Don't go higher than the straight line: anything past it comes from arching the lower back, not from the hips. Picture your body as a table top, flat from the shoulders to the knees."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.37,
+        "view": "side",
+        "highlight": [
+          "lHip"
+        ],
+        "overlays": [
+          {
+            "type": "level",
+            "at": "hip"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ribs-down-tuck",
+      "text": {
+        "he": "צלעות למטה והטיית אגן קלה לאחור למעלה",
+        "en": "Ribs down and a slight pelvic tuck at the top"
+      },
+      "detail": {
+        "he": "למעלה, להשאיר את הצלעות התחתונות למטה ולהטות את האגן מעט לאחור, כאילו מקרבים את אבזם החגורה קצת לכיוון הסנטר. ההטיה הקטנה הזאת (הטיית אגן אחורית) מונעת קשת בגב התחתון ומשאירה לישבן — ולא לעמוד השדרה — לסיים את התנועה. אם מרגישים את המאמץ בגב התחתון ולא בישבן, יש קשת. השינוי קטן: סנטימטרים, לא גלגול גדול.",
+        "en": "At the top, keep the lower ribs down and tilt the pelvis slightly backward, as if bringing your belt buckle a little toward your chin. This small tilt (a posterior pelvic tilt) stops the lower back from arching and lets the glutes, not the spine, finish the movement. If you feel the effort in your lower back rather than your buttocks, you're arching. The change is small: centimeters, not a big curl."
+      }
+    },
+    {
+      "id": "squeeze-and-lower",
+      "text": {
+        "he": "לכווץ את הישבן 1–2 שניות למעלה ולהוריד בשליטה",
+        "en": "Squeeze the glutes 1–2 seconds at the top, lower under control"
+      },
+      "detail": {
+        "he": "לעלות תוך כשנייה, להחזיק למעלה 1–2 שניות תוך כיווץ חזק ככל האפשר של הישבן, ואז להוריד במשך כשתי שניות עד שהפלטות כמעט נוגעות ברצפה. ההחזקה למעלה היא המקום שבו התרגיל עושה את העבודה הטובה ביותר שלו. לשאוף ולנעול את הבטן בתחתית, להחזיק את האוויר בדחיפה ולנשוף למעלה או בדרך למטה. לא להניח את הפלטות על הרצפה בין חזרות — לשמור על המתח.",
+        "en": "Drive up in about a second, hold the top for 1–2 seconds while squeezing your buttocks as hard as you can, then lower over about two seconds until the plates almost touch the floor. The hold at the top is where this exercise does its best work. Inhale and brace at the bottom, hold the breath during the drive, and exhale at the top or on the way down. Don't rest the plates on the floor between reps — keep the tension on."
+      },
+      "diagram": {
+        "kind": "tempo",
+        "phases": [
+          {
+            "label": {
+              "he": "עלייה",
+              "en": "Drive up"
+            },
+            "sec": 1
+          },
+          {
+            "label": {
+              "he": "כיווץ",
+              "en": "Squeeze"
+            },
+            "sec": 2
+          },
+          {
+            "label": {
+              "he": "הורדה",
+              "en": "Lower"
+            },
+            "sec": 2
+          }
+        ]
+      }
+    }
+  ],
+  "setupCard": {
+    "stance": {
+      "he": "כפות הרגליים במלואן על הרצפה, בערך ברוחב הכתפיים, האצבעות מעט החוצה (כ־15°); במרחק שבו למעלה השוקיים אנכיות והברכיים כפופות בכ־90°.",
+      "en": "Feet flat, about shoulder width, toes turned out slightly (~15°); set so that at the top the shins are vertical and the knees are bent about 90°."
+    },
+    "position": {
+      "he": "לשבת על הרצפה עם הגב לצד הארוך של ספסל שטוח, כשהקצה התחתון של השכמות על השפה שלו. לגלגל את המוט המרופד על הרגליים עד קפל הירך.",
+      "en": "Sit on the floor with your back to the long side of a flat bench, the lower tips of your shoulder blades on its edge. Roll the padded bar over your legs into the hip crease."
+    },
+    "machine": [
+      {
+        "label": {
+          "he": "גובה הספסל",
+          "en": "Bench height"
+        },
+        "value": {
+          "he": "כ־40–45 ס״מ (בערך בגובה הברך); צמוד לקיר או למתקן כדי שלא יזוז",
+          "en": "~40–45 cm (about knee height); against a wall or a rack so it can't slide"
+        }
+      },
+      {
+        "label": {
+          "he": "נקודת מגע",
+          "en": "Contact point"
+        },
+        "value": {
+          "he": "הקצה התחתון של השכמות על שפת הספסל",
+          "en": "Lower tips of the shoulder blades on the bench edge"
+        }
+      },
+      {
+        "label": {
+          "he": "מוט",
+          "en": "Bar"
+        },
+        "value": {
+          "he": "כרית עבה למוט או מגבת מקופלת; פלטות בקוטר מלא (45 ס״מ) כדי שהמוט יעבור מעל האגן",
+          "en": "Thick bar pad or a folded towel; full-size plates (45 cm) so the bar clears the hips"
+        }
+      }
+    ]
+  },
+  "sources": [
+    "https://bretcontreras.com/how-to-hip-thrust/",
+    "https://bretcontreras.com/10-steps-to-the-perfect-hip-thrust",
+    "https://us.humankinetics.com/blogs/excerpt/barbell-glute-hip-thrust",
+    "https://www.lookgreatnaked.com/articles/barbell_hip_thrust.pdf"
+  ]
+}

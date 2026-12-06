@@ -1,0 +1,200 @@
+{
+  "id": "lying-ez-bar-skull-crusher",
+  "cues": [
+    {
+      "id": "grip-inner-bends",
+      "text": {
+        "he": "לאחוז בחלק המשופע הפנימי של מוט ה־EZ, אגודלים סביב המוט",
+        "en": "Grip the inner angled part of the EZ bar, thumbs wrapped around"
+      },
+      "detail": {
+        "he": "לאחוז במוט באחיזה עליונה על הכיפופים הפנימיים, כ־15–25 ס״מ בין הידיים. האחיזה המשופעת מסובבת את שורשי כף היד חצי סיבוב פנימה — מנח טבעי יותר שמפחית את העומס על שורשי כף היד ועל המרפקים לעומת מוט ישר. תמיד לסגור את האגודלים סביב המוט: הוא עובר מעל הפנים, ואחיזה בלי אגודל לא שווה את הסיכון. לשכב כשהראש נתמך קרוב לקצה הספסל וכפות הרגליים על הרצפה.",
+        "en": "Hold the bar overhand on the inner bends, hands about 15–25 cm apart. The angled grip turns the wrists halfway in — a more natural position that reduces wrist and elbow strain compared with a straight bar. Always wrap your thumbs around the bar: it travels over your face, so a thumbless grip is never worth the risk. Lie with your head supported near the end of the bench and your feet flat on the floor."
+      }
+    },
+    {
+      "id": "arms-tilted-back",
+      "text": {
+        "he": "להתחיל עם ידיים מוטות מעט לאחור, המוט מעל המצח",
+        "en": "Start with the arms tilted slightly back, bar over the forehead"
+      },
+      "detail": {
+        "he": "ללחוץ את המוט אל מעל החזה, ואז לתת לידיים לנטות מעט לאחור, כ־10–15°, כך שהמוט נמצא מעל המצח. במנח הזה היד האחורית נשארת במתח גם למעלה, במקום שהמשקל ״ינוח״ על עצמות נעולות. הוא גם מתחיל למתוח את הראש הארוך של היד האחורית — החלק שעובר גם דרך מפרק הכתף. לשמור על הזווית הזאת של הזרועות לאורך כל הסט.",
+        "en": "Press the bar up over your chest, then let the arms tilt back a little, about 10–15°, so the bar sits above your forehead. In this position the triceps stay under tension even at the top, instead of the weight resting on locked bones. It also starts to stretch the long head of the triceps — the part that crosses the shoulder joint too. Keep this upper-arm angle for the whole set."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.94,
+        "view": "side",
+        "highlight": [
+          "lShoulder",
+          "lElbow"
+        ]
+      }
+    },
+    {
+      "id": "upper-arms-still",
+      "text": {
+        "he": "הזרועות לא זזות — רק המרפקים מתכופפים",
+        "en": "Upper arms stay still — only the elbows bend"
+      },
+      "detail": {
+        "he": "לאורך כל החזרה הזרועות שומרות על אותה זווית, והאמות מסתובבות סביב המרפקים כמו ציר. אם הזרועות זזות קדימה ואחורה, הרחב הגבי והחזה נכנסים לעבודה והתרגיל הופך לפולאובר או ללחיצה. לדמיין שהמרפקים מקובעים לנקודה באוויר מעל הפנים. תיקון קטן זה בסדר, אבל המרפקים לא זזים יותר מכמה סנטימטרים.",
+        "en": "Throughout the rep, the upper arms keep the same angle while the forearms rotate around the elbows like a hinge. If the upper arms swing back and forth, the lats and chest join in and the exercise turns into a pullover or a press. Imagine your elbows fixed to a point in the air above your face. A small adjustment is fine, but the elbows shouldn't travel more than a few centimeters."
+      }
+    },
+    {
+      "id": "elbows-to-ceiling",
+      "text": {
+        "he": "מרפקים מכוונים לתקרה, לא רחבים מהכתפיים",
+        "en": "Elbows point at the ceiling, no wider than the shoulders"
+      },
+      "detail": {
+        "he": "להשאיר את המרפקים פנימה, בערך ברוחב הכתפיים ומכוונים למעלה — לא נפתחים לצדדים. מרפקים פתוחים מפתלים את מפרק המרפק ומעבירים עבודה מהיד האחורית לחזה ולכתפיים. בדיקה בתחתית: המרפקים לא רחבים יותר מהכתפיים. אם המרפקים ממשיכים להיפתח — כנראה שהמשקל כבד מדי.",
+        "en": "Keep the elbows in, roughly shoulder width apart and pointing up — not flaring out to the sides. Flared elbows twist the elbow joint and shift work from the triceps to the chest and shoulders. Check at the bottom: the elbows are no wider than your shoulders. If they keep flaring, the weight is probably too heavy."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.59,
+        "view": "top",
+        "highlight": [
+          "lElbow",
+          "rElbow"
+        ]
+      }
+    },
+    {
+      "id": "lower-to-hairline",
+      "text": {
+        "he": "להוריד את המוט עד מעט מעל קו השיער או מאחוריו",
+        "en": "Lower the bar to just above or behind your hairline"
+      },
+      "detail": {
+        "he": "לכופף את המרפקים ולתת למוט לנוע בקשת לכיוון החלק העליון של המצח, ולעצור כמה סנטימטרים מעל קו השיער או מעט מאחורי הראש. כיוון לקו השיער ולא לאף מרחיק את המוט מהפנים ונותן ליד האחורית מתיחה ארוכה יותר. לעצור כשהאמות מעט מעבר למקביל לרצפה ומרגישים מתיחה חזקה בגב הזרוע. המוט לא נוגע בראש אף פעם.",
+        "en": "Bend the elbows and let the bar travel in an arc toward the top of your forehead, stopping a few centimeters above the hairline or slightly behind the head. Aiming at the hairline rather than the nose keeps the bar away from your face and gives the triceps a longer stretch. Stop when the forearms are slightly past parallel to the floor and you feel a strong stretch in the back of the arm. The bar never touches your head."
+      },
+      "diagram": {
+        "kind": "path",
+        "shape": "arc",
+        "label": {
+          "he": "קשת סביב המרפקים, לכיוון קו השיער",
+          "en": "An arc around the elbows toward the hairline"
+        }
+      }
+    },
+    {
+      "id": "slow-near-face",
+      "text": {
+        "he": "להוריד לאט — כשלוש שניות ליד הפנים",
+        "en": "Lower slowly — about three seconds near your face"
+      },
+      "detail": {
+        "he": "להוריד את המוט במשך כשלוש שניות, ואז ליישר בצורה חלקה תוך כשנייה. תנועה איטית ליד הראש היא כלל בטיחות — מוט שנופל או קופץ כאן יכול לפגוע. ההורדה האיטית גם מעמיסה על היד האחורית במצב המתוח שלה, וזה מצוין לצמיחה. לשאוף בהורדה ולנשוף ביישור.",
+        "en": "Take about three seconds to lower the bar, then extend smoothly in about a second. Moving slowly near your head is a safety rule — a bar that drops or bounces here can hurt you. The slow lowering also loads the triceps in their stretched position, which is great for growth. Inhale as you lower and exhale as you extend."
+      },
+      "diagram": {
+        "kind": "tempo",
+        "phases": [
+          {
+            "label": {
+              "he": "הורדה",
+              "en": "Lower"
+            },
+            "sec": 3
+          },
+          {
+            "label": {
+              "he": "יישור",
+              "en": "Extend"
+            },
+            "sec": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "stretch-at-bottom",
+      "text": {
+        "he": "להרגיש מתיחה בגב הזרוע בתחתית",
+        "en": "Feel the stretch in the back of the arm at the bottom"
+      },
+      "detail": {
+        "he": "התחתית היא החלק הכי שווה בחזרה: היד האחורית, ובמיוחד הראש הארוך שלה, נמתחת כשהזרועות מורמות. מחקרים מראים שאימון יד אחורית עם ידיים מורמות מעל הראש בונה יותר שריר מאשר עם ידיים לצד הגוף, ובתרגיל הזה הזרועות נמצאות בחלק מהדרך לשם. להישאר בשליטה במצב הזה ולא למהר לצאת ממנו. אם מרגישים כאב חד במרפק במקום מתיחה בשריר — לקצר את הטווח או להוריד משקל.",
+        "en": "The bottom is the most valuable part of the rep: the triceps, and especially its long head, is stretched with the arms raised. Research shows that training the triceps with the arms overhead builds more muscle than with the arms down by your sides, and this exercise puts the arms partway there. Stay in control in this position rather than rushing out of it. If you feel sharp pain in the elbow instead of a stretch in the muscle, shorten the range or use a lighter weight."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.59,
+        "view": "side",
+        "highlight": [
+          "lElbow"
+        ],
+        "overlays": [
+          {
+            "type": "angle",
+            "joint": "lElbow"
+          }
+        ]
+      }
+    },
+    {
+      "id": "extend-no-slam",
+      "text": {
+        "he": "ליישר בצורה חלקה — בלי לחבוט בנעילה",
+        "en": "Extend smoothly — don't slam into lockout"
+      },
+      "detail": {
+        "he": "ליישר את המרפקים בכיווץ של היד האחורית, ולעצור רגע לפני נעילה חזקה, כשהמוט שוב מעל המצח. ״הצלפה״ של המרפקים לנעילה תחת עומס מעמיסה על מפרק המרפק, והיא סיבה נפוצה לכאבי מרפק בתרגיל הזה. המוט חוזר באותה קשת שבה ירד. לכווץ את גב הזרועות לרגע למעלה לפני החזרה הבאה.",
+        "en": "Straighten the elbows by squeezing the triceps, stopping just short of a hard lockout with the bar back over your forehead. Snapping the elbows straight under load stresses the elbow joint and is a common cause of elbow pain with this exercise. Bring the bar back on the same arc it came down. Squeeze the back of the arms for a moment at the top before the next rep."
+      }
+    }
+  ],
+  "setupCard": {
+    "stance": {
+      "he": "כפות הרגליים על הרצפה, ברכיים בכ־90°; הישבן והגב העליון על הספסל.",
+      "en": "Feet flat on the floor, knees about 90°; buttocks and upper back on the bench."
+    },
+    "position": {
+      "he": "לשכב על ספסל שטוח כשהראש נתמך קרוב לקצה הריפוד. אחיזה עליונה בחלקים המשופעים הפנימיים של מוט ה־EZ, כ־15–25 ס״מ בין הידיים.",
+      "en": "Lie on a flat bench with your head supported near the end of the pad. Overhand grip on the inner angled grips of the EZ bar, hands ~15–25 cm apart."
+    },
+    "machine": [
+      {
+        "label": {
+          "he": "ספסל",
+          "en": "Bench"
+        },
+        "value": {
+          "he": "שטוח (0°)",
+          "en": "Flat (0°)"
+        }
+      },
+      {
+        "label": {
+          "he": "ראש",
+          "en": "Head"
+        },
+        "value": {
+          "he": "קרוב לקצה הריפוד, אבל נתמך במלואו — לא תלוי באוויר",
+          "en": "Near the end of the pad but fully supported — not hanging off"
+        }
+      },
+      {
+        "label": {
+          "he": "הבאת המוט למקום",
+          "en": "Getting the bar into position"
+        },
+        "value": {
+          "he": "לשבת בקצה הספסל עם המוט על הירכיים, לשכב לאחור וללחוץ אותו אל מעל החזה — או לבקש ממישהו להגיש אותו",
+          "en": "Sit at the end of the bench with the bar on your thighs, lie back and press it up over your chest — or have a partner hand it to you"
+        }
+      }
+    ]
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Lying_triceps_extension",
+    "https://www.bodybuilding.com/fun/your-complete-guide-to-skullcrushers.html",
+    "https://pubmed.ncbi.nlm.nih.gov/35819335/",
+    "https://www.muscleandstrength.com/node/4066"
+  ]
+}
