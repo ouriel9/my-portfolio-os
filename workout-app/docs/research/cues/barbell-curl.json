@@ -15,7 +15,10 @@
         "kind": "pose",
         "phase": 0.98,
         "view": "front",
-        "highlight": ["lWrist", "rWrist"]
+        "highlight": [
+          "lWrist",
+          "rWrist"
+        ]
       }
     },
     {
@@ -43,7 +46,10 @@
         "kind": "pose",
         "phase": 0.32,
         "view": "side",
-        "highlight": ["lElbow", "lShoulder"]
+        "highlight": [
+          "lElbow",
+          "lShoulder"
+        ]
       }
     },
     {
@@ -53,13 +59,16 @@
         "en": "Curl the bar in an arc up to the upper chest"
       },
       "detail": {
-        "he": "המוט עובר בחצי עיגול סביב המרפקים — קדימה ולמעלה — ומסיים מול החזה העליון, ממש מתחת לסנטר. לא למשוך אותו לאחור אל הגוף ולא להרים אותו ישר למעלה — כך הכפיפה הופכת לחתירה. לעצור כשהאמות כמעט אנכיות והיד הקדמית מכווצת לגמרי; עלייה גבוהה יותר רק מורידה את העומס מהיד הקדמית.",
-        "en": "The bar travels in a half-circle around the elbows — out and up — finishing in front of the upper chest, just below the chin. Don't pull it back toward your body or lift it straight up — that turns the curl into a row. Stop when the forearms are nearly vertical and the biceps are fully squeezed; going higher only takes the load off the biceps."
+        "he": "המוט עובר בחצי עיגול סביב המרפקים — קדימה ולמעלה — ומסיים מול החזה העליון, ממש מתחת לסנטר. לא לגרור אותו צמוד לגוף ולא להרים אותו ישר למעלה עם המרפקים — כך הכפיפה הופכת לחתירה. לעצור כשהאמות כמעט אנכיות והיד הקדמית מכווצת לגמרי; עלייה גבוהה יותר, עם מרפקים שנשלחים קדימה, רק מורידה את העומס מהיד הקדמית. בדיקה מהצד: המרפקים נשארים בערך באותו מקום, והמוט מצייר קשת ולא קו ישר.",
+        "en": "The bar travels in a half-circle around the elbows — out and up — finishing in front of the upper chest, just below the chin. Don’t drag it up along your body or lift it straight up with the elbows — that turns the curl into a row. Stop when the forearms are nearly vertical and the biceps are fully squeezed; going higher by pushing the elbows forward only takes the load off the biceps. Check from the side: the elbows stay roughly in place and the bar draws an arc, not a straight line."
       },
       "diagram": {
         "kind": "path",
         "shape": "arc",
-        "label": { "he": "חצי עיגול סביב המרפקים", "en": "A half-circle around the elbows" }
+        "label": {
+          "he": "חצי עיגול סביב המרפקים",
+          "en": "A half-circle around the elbows"
+        }
       }
     },
     {
@@ -98,8 +107,15 @@
         "kind": "pose",
         "phase": 0.98,
         "view": "side",
-        "highlight": ["lElbow"],
-        "overlays": [{ "type": "angle", "joint": "lElbow" }]
+        "highlight": [
+          "lElbow"
+        ],
+        "overlays": [
+          {
+            "type": "angle",
+            "joint": "lElbow"
+          }
+        ]
       }
     },
     {
@@ -109,15 +125,33 @@
         "en": "Lower slowly — about three seconds"
       },
       "detail": {
-        "he": "להרים תוך כשנייה, ואז להוריד את המוט במשך כשלוש שניות, תוך התנגדות לאורך כל הדרך למטה. השריר חזק יותר בהורדה מאשר בהרמה, ולכן הורדה איטית נותנת ליד הקדמית יותר עבודה מועילה בכל חזרה. לנשוף בהרמה ולשאוף בהורדה. אם המוט יורד מהר יותר ממה שאפשר לספור — להוריד משקל.",
-        "en": "Curl up in about a second, then lower the bar over about three seconds, resisting it all the way down. Muscles are stronger lowering than lifting, so a slow lowering gives the biceps more useful work per rep. Exhale as you curl and inhale as you lower. If the bar drops faster than you can count, reduce the weight."
+        "he": "להרים תוך כשנייה, ואז להוריד את המוט במשך כשלוש שניות, תוך התנגדות לאורך כל הדרך למטה. ההורדה היא חצי מהחזרה: כשמתנגדים למשקל, היד הקדמית ממשיכה לעבוד גם בדרך למטה, ובמיוחד בחלק התחתון והמתוח של הטווח. כשמפילים את המוט, החצי הזה מתבזבז והמרפקים סופגים מכה בתחתית. לנשוף בהרמה ולשאוף בהורדה. אם המוט יורד מהר יותר ממה שאפשר לספור — להוריד משקל.",
+        "en": "Curl up in about a second, then lower the bar over about three seconds, resisting it all the way down. The lowering is half the rep: when you resist the weight, the biceps keep working on the way down, especially in the stretched bottom part of the range. Drop the bar and that half is wasted, and the elbows take a jolt at the bottom. Exhale as you curl and inhale as you lower. If the bar drops faster than you can count, reduce the weight."
       },
       "diagram": {
         "kind": "tempo",
         "phases": [
-          { "label": { "he": "הרמה", "en": "Curl" }, "sec": 1 },
-          { "label": { "he": "כיווץ", "en": "Squeeze" }, "sec": 1 },
-          { "label": { "he": "הורדה", "en": "Lower" }, "sec": 3 }
+          {
+            "label": {
+              "he": "הרמה",
+              "en": "Curl"
+            },
+            "sec": 1
+          },
+          {
+            "label": {
+              "he": "כיווץ",
+              "en": "Squeeze"
+            },
+            "sec": 1
+          },
+          {
+            "label": {
+              "he": "הורדה",
+              "en": "Lower"
+            },
+            "sec": 3
+          }
         ]
       }
     }
@@ -133,14 +167,20 @@
     },
     "machine": [
       {
-        "label": { "he": "מוט", "en": "Bar" },
+        "label": {
+          "he": "מוט",
+          "en": "Bar"
+        },
         "value": {
           "he": "מוט ישר (מוט כפיפה קבוע או מוט אולימפי); מוט EZ עדין יותר לשורשי כף היד",
           "en": "Straight bar (fixed curl bar or Olympic bar); an EZ bar is easier on the wrists"
         }
       },
       {
-        "label": { "he": "רוחב אחיזה", "en": "Grip width" },
+        "label": {
+          "he": "רוחב אחיזה",
+          "en": "Grip width"
+        },
         "value": {
           "he": "בערך ברוחב הכתפיים — כ־40–45 ס״מ בין הידיים",
           "en": "About shoulder width — roughly 40–45 cm between the hands"
@@ -151,7 +191,7 @@
   "sources": [
     "https://www.nasm.org/resource-center/exercise-library/barbell-bicep-curl",
     "https://pubmed.ncbi.nlm.nih.gov/36828324/",
-    "https://pubmed.ncbi.nlm.nih.gov/36810497",
+    "https://pubmed.ncbi.nlm.nih.gov/36662126/",
     "https://builtwithscience.com/fitness-tips/fix-bicep-curls-mistakes"
   ]
 }

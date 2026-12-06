@@ -56,12 +56,12 @@
     {
       "id": "ribs-down-tilt",
       "text": {
-        "he": "צלעות למטה, אגן מעט פנימה",
+        "he": "צלעות למטה, להכניס מעט את האגן",
         "en": "Ribs down, tuck the pelvis slightly"
       },
       "detail": {
-        "he": "לקרב בעדינות את הצלעות התחתונות לאגן ולהטות את האגן מעט לאחור, כאילו מושכים את אבזם החגורה לכיוון הסנטר. ההטיה הקטנה הזאת משטיחה את הגב התחתון ומכריחה את שרירי הבטן לעבוד קשה יותר — מחקרים מראים פעילות בטן גבוהה יותר מאשר בפלאנק ״רפוי״. מרגישים מיד את הבטן התחתונה מתכווצת. לא להגזים עד גב עגול; מדובר בתנועה של כמה סנטימטרים.",
-        "en": "Gently bring the lower ribs toward the hips and tilt the pelvis slightly backward, as if pulling your belt buckle toward your chin. This small tilt flattens the lower back and makes the abdominal muscles work harder — studies show more ab activity than in a relaxed plank. You should feel the lower abs tighten right away. Don't overdo it into a rounded back; it's a movement of a few centimeters."
+        "he": "לקרב בעדינות את הצלעות התחתונות לאגן ולהטות את האגן מעט לאחור, כאילו מושכים את אבזם החגורה לכיוון הסנטר. ההטיה הקטנה הזאת משטיחה את הגב התחתון ומכריחה את שרירי הבטן לעבוד קשה יותר — במחקר EMG ההטיה הזאת העלתה את הפעילות של שרירי הבטן האלכסוניים לעומת פלאנק רגיל. מרגישים מיד את הבטן התחתונה מתכווצת. לא להגזים עד גב עגול; מדובר בתנועה של כמה סנטימטרים.",
+        "en": "Gently bring the lower ribs toward the hips and tilt the pelvis slightly backward, as if pulling your belt buckle toward your chin. This small tilt flattens the lower back and makes the abdominal muscles work harder — in an EMG study the tilt raised oblique activity compared with a regular plank. You should feel the lower abs tighten right away. Don't overdo it into a rounded back; it's a movement of a few centimeters."
       }
     },
     {
@@ -71,16 +71,16 @@
         "en": "Push the floor away with your forearms"
       },
       "detail": {
-        "he": "ללחוץ את האמות למזרן כך שהשכמות מתרחקות מעט זו מזו והגב העליון ״מתמלא״. בלי זה, החזה שוקע בין השכמות והמשקל נתלה על מפרקי הכתפיים. לחשוב על הרחקת הרצפה בעוד סנטימטר אחד. האזור שבין השכמות צריך להרגיש מלא ויציב, לא שקוע.",
-        "en": "Press the forearms into the mat so the shoulder blades spread slightly and the upper back fills out. Without this, the chest sinks between the shoulder blades and your weight hangs on the shoulder joints. Think of pushing the floor one centimeter away from you. The area between the shoulder blades should feel full and firm, not hollow."
+        "he": "ללחוץ את האמות למזרן כך שהשכמות מתרחקות מעט זו מזו והגב העליון ״מתמלא״. בלי זה, הגב העליון שוקע בין השכמות והמשקל נתלה על מפרקי הכתפיים. לחשוב על הרחקת הרצפה בעוד סנטימטר אחד. האזור שבין השכמות צריך להרגיש מלא ויציב, לא שקוע.",
+        "en": "Press the forearms into the mat so the shoulder blades spread slightly and the upper back fills out. Without this, the upper back sags between the shoulder blades and your weight hangs on the shoulder joints. Think of pushing the floor one centimeter away from you. The area between the shoulder blades should feel full and firm, not hollow."
       },
       "diagram": {
         "kind": "pose",
         "phase": 0.5,
-        "view": "three-quarter",
+        "view": "side",
         "highlight": [
-          "lShoulder",
-          "rShoulder"
+          "upperBack",
+          "lShoulder"
         ]
       }
     },
@@ -98,12 +98,12 @@
     {
       "id": "keep-breathing",
       "text": {
-        "he": "להמשיך לנשום: נשימות קצרות ורגועות מאחורי בטן נעולה",
-        "en": "Keep breathing: short, calm breaths behind a tight belly"
+        "he": "להמשיך לנשום: נשימות קצרות ורגועות, והבטן נשארת נעולה",
+        "en": "Keep breathing: short, calm breaths while the belly stays tight"
       },
       "detail": {
-        "he": "לא לעצור את הנשימה אף פעם. לנשום לאט, ולתת לאוויר להיכנס לצדדים ולגב של בית החזה בזמן שהבטן נשארת נעולה. עצירת נשימה מעלה את לחץ הדם וגורמת לוותר מוקדם יותר. היכולת לנשום ובו בזמן להישאר נעול היא בדיוק המיומנות שהפלאנק מאמן, והיא עוברת לסקוואט ולדדליפט.",
-        "en": "Never hold your breath. Breathe slowly, letting the air move into the sides and back of the ribs while the belly stays tight. Holding your breath raises blood pressure and makes you quit sooner. Breathing while staying braced is exactly the skill the plank trains, and it carries over to squats and deadlifts."
+        "he": "לא לעצור את הנשימה אף פעם. לנשום לאט, ולתת לאוויר להיכנס לצדדים ולגב של בית החזה בזמן שהבטן נשארת נעולה. עצירת נשימה מעלה את לחץ הדם וגורמת לוותר מוקדם יותר. היכולת לנשום ובו בזמן להישאר נעול היא בדיוק המיומנות שהפלאנק מאמן: גו יציב שלא תלוי בעצירת נשימה.",
+        "en": "Never hold your breath. Breathe slowly, letting the air move into the sides and back of the ribs while the belly stays tight. Holding your breath raises blood pressure and makes you quit sooner. Breathing while staying braced is exactly the skill the plank trains: a stiff trunk that doesn't depend on a held breath."
       },
       "diagram": {
         "kind": "tempo",

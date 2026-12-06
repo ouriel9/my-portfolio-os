@@ -53,3 +53,13 @@ Checked and consistent with the new cues — no change needed:
   curl at the top, dead-still hang at the bottom.
 - lying-ez-bar-skull-crusher: elbows 9° → 122°, upper arms tilted ~14° back toward the head and
   fixed, elbows narrower than the shoulders, bar ends above/behind the hairline.
+
+## 5. Review pass (adversarial content review)
+Re-measured all 11 clips at the pose-diagram phases; items 1–3 above still stand. One more, optional:
+- **Lowering time vs tempo cues (optional, minor):** the cues and tempo diagrams say ~3 s lowering
+  for barbell-curl, cable-crossover and hanging-leg-raise; the clips lower in 2.6 s (and the skull
+  crusher in 2.4 s, item 3). Inside the eccentric guideline, so no change is needed unless these
+  clips are retimed anyway.
+- push-up: the new `hand-position` cue says the wrists sit under the shoulders or slightly toward
+  the feet at the top, and the hands end beside the lower chest, under the elbows, at the bottom.
+  The clip's top (wrist ~10 cm toward the feet) already matches; the bottom still needs item 2.

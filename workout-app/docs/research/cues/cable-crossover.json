@@ -8,8 +8,8 @@
         "en": "Both pulleys high, above your head, at the same height"
       },
       "detail": {
-        "he": "בגרסה מלמעלה למטה, לכוון את שתי הגלגלות מעל גובה הראש, כך שהכבלים מגיעים לידיים מלמעלה. כיוון הכבל קובע את כיוון המאמץ: משיכה מלמעלה למטה מפעילה את החלק התחתון והגדול של החזה. לספור חורים כדי ששני הצדדים יהיו זהים בדיוק — אחרת הצד החזק ישתלט. לרשום את מספר החור באפליקציה כדי לא לחפש אותו בפעם הבאה.",
-        "en": "For the high-to-low version, set both pulleys above head height so the cables reach your hands from above. The direction of the cable sets the direction of the effort: pulling from high to low works the lower, larger part of the chest. Count the holes so both sides match exactly, or the stronger side will take over. Save your hole number in the app so you don't have to search for it next time."
+        "he": "בגרסה מלמעלה למטה, לכוון את שתי הגלגלות מעל גובה הראש, כך שהכבלים מגיעים לידיים מלמעלה. כיוון הכבל קובע את כיוון המאמץ: משיכה מלמעלה למטה מדגישה את החלק התחתון והגדול של החזה. לספור חורים כדי ששני הצדדים יהיו זהים בדיוק — אחרת הצד החזק ישתלט. לרשום את מספר החור באפליקציה כדי לא לחפש אותו בפעם הבאה.",
+        "en": "For the high-to-low version, set both pulleys above head height so the cables reach your hands from above. The direction of the cable sets the direction of the effort: pulling from high to low emphasizes the lower, larger part of the chest. Count the holes so both sides match exactly, or the stronger side will take over. Save your hole number in the app so you don't have to search for it next time."
       },
       "diagram": {
         "kind": "pulley",
@@ -45,8 +45,8 @@
         "en": "Elbows softly bent — and they stay that way"
       },
       "detail": {
-        "he": "לכופף את המרפקים בכ־25° בהתחלה ולנעול את הזווית הזאת לכל הסט. כל התנועה קורית בכתפיים — וזה מה שגורם לחזה לעשות את העבודה. אם המרפקים מתכופפים ומתיישרים בכל חזרה, התרגיל הופך ללחיצה והיד האחורית לוקחת פיקוד. לדמיין שהידיים הן שני ווים קבועים, מעוקלים מעט.",
-        "en": "Bend the elbows about 25° at the start and lock that angle for the whole set. All of the movement happens at the shoulders, which is what makes the chest do the work. If the elbows bend and straighten every rep, the exercise turns into a press and the triceps take over. Picture your arms as two fixed, slightly curved hooks."
+        "he": "לכופף את המרפקים בכ־25° בהתחלה ולנעול את הזווית הזאת לכל הסט. כל התנועה קורית בכתפיים — וזה מה שגורם לחזה לעשות את העבודה. אם המרפקים מתכופפים ומתיישרים בכל חזרה, התרגיל הופך ללחיצה והיד האחורית לוקחת פיקוד. לדמיין שהידיים הן שני ווים קבועים, מעוקלים מעט. בתמונה מוצגת הזווית הפנימית של המרפק — כ־155°, כלומר כ־25° פחות מיד ישרה לגמרי.",
+        "en": "Bend the elbows about 25° at the start and lock that angle for the whole set. All of the movement happens at the shoulders, which is what makes the chest do the work. If the elbows bend and straighten every rep, the exercise turns into a press and the triceps take over. Picture your arms as two fixed, slightly curved hooks. The picture shows the inside angle of the elbow — about 155°, that is about 25° short of fully straight."
       },
       "diagram": {
         "kind": "pose",
@@ -73,6 +73,16 @@
       "detail": {
         "he": "בנקודת ההתחלה הידיים פתוחות לצדדים, מעט מעל גובה הכתפיים וממש מאחורי קו החזה. מרגישים מתיחה קלה ונוחה לרוחב החזה — לא משיכה בקדמת הכתף. ידיים שנסוגות רחוק לאחור מותחות יותר מדי את מפרק הכתף ומגלגלות את הכתפיים קדימה. אם מרגישים את קדמת הכתף יותר מהחזה — לקצר את המתיחה.",
         "en": "In the start position, the hands are out to the sides, a little above shoulder height and just behind the line of the chest. You should feel a mild, comfortable stretch across the chest — not a pull at the front of the shoulder. Letting the hands drift far behind you overstretches the shoulder joint and rolls the shoulders forward. If you feel the front of the shoulder more than the chest, shorten the stretch."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.97,
+        "view": "top",
+        "highlight": [
+          "lGrip",
+          "rGrip",
+          "chest"
+        ]
       }
     },
     {
@@ -132,7 +142,7 @@
         "en": "Return slowly into the stretch, about three seconds"
       },
       "detail": {
-        "he": "לחבר את הידיים תוך כשנייה, להחזיק את הכיווץ שנייה, ואז לפתוח את הידיים לאט, במשך כשלוש שניות, באותה קשת. החזרה האיטית משאירה את החזה במתח בזמן שהוא מתארך — גירוי חזק לצמיחה. לנשוף כשהידיים מתחברות ולשאוף כשהן נפתחות. לא לתת לערימת המשקולות ״לחטוף״ את הידיים לאחור, ולא לתת לפלטות להיטרק בין חזרות.",
+        "he": "לחבר את הידיים תוך כשנייה, להחזיק את הכיווץ שנייה, ואז לפתוח את הידיים לאט, במשך כשלוש שניות, באותה קשת. החזרה האיטית משאירה את החזה במתח בזמן שהוא מתארך — גירוי חזק לצמיחה. לנשוף כשהידיים מתחברות ולשאוף כשהן נפתחות. לא לתת למשקל ״לחטוף״ את הידיים לאחור, ולא לתת לפלטות להיטרק בין חזרות.",
         "en": "Bring the hands together in about a second, hold the squeeze for a second, then let the arms open slowly over about three seconds along the same arc. The slow return keeps the chest under tension while it lengthens — a strong growth stimulus. Exhale as the hands come together and inhale as they open. Don't let the stack yank your arms back, and don't let the plates crash between reps."
       },
       "diagram": {

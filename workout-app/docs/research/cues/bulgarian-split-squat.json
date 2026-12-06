@@ -30,7 +30,7 @@
     {
       "id": "hip-width-feet",
       "text": {
-        "he": "רוחב אגן בין הרגליים לצדדים — לא כמו על חבל",
+        "he": "רוחב אגן בין הרגליים לצדדים — לא בקו אחד כמו על חבל",
         "en": "Feet hip width apart side to side — not on a tightrope"
       },
       "detail": {
@@ -67,8 +67,8 @@
         "en": "Drop the back knee straight down toward the floor"
       },
       "detail": {
-        "he": "לרדת כמו מעלית, לא קדימה כמו בלאנג׳: הברך האחורית יורדת ישר למטה והגוף שוקע בין הרגליים. ירידה ישרה משאירה את המשקל מעל העקב הקדמי ואת העומס על הברך הקדמית סביר. לרדת עד שהירך הקדמית בערך מקבילה לרצפה והברך האחורית כמה סנטימטרים מעליה. אם נסחפים קדימה במקום למטה, העקב הקדמי מתרומם והברך סופגת את העומס.",
-        "en": "Go down like an elevator, not forward like a lunge: the rear knee travels straight down and the body sinks between the feet. Going straight down keeps the weight over the front heel and the load on the front knee reasonable. Descend until the front thigh is about parallel to the floor and the rear knee is a few centimeters above it. If you drift forward instead of down, the front heel lifts and the knee takes the strain."
+        "he": "לרדת כמו מעלית, לא קדימה כמו בלאנג׳: הברך האחורית יורדת ישר למטה והגוף שוקע בין הרגליים. ירידה ישרה משאירה את המשקל מעל אמצע כף הרגל הקדמית ואת העומס על הברך הקדמית סביר. לרדת עד שהירך הקדמית בערך מקבילה לרצפה והברך האחורית כמה סנטימטרים מעליה. אם נסחפים קדימה במקום למטה, העקב הקדמי מתרומם והברך סופגת את העומס.",
+        "en": "Go down like an elevator, not forward like a lunge: the rear knee travels straight down and the body sinks between the feet. Going straight down keeps the weight over the middle of the front foot and the load on the front knee reasonable. Descend until the front thigh is about parallel to the floor and the rear knee is a few centimeters above it. If you drift forward instead of down, the front heel lifts and the knee takes the strain."
       },
       "diagram": {
         "kind": "path",
@@ -106,17 +106,17 @@
         "en": "Lean slightly forward for glutes, stay upright for quads"
       },
       "detail": {
-        "he": "הגב ישר, ואת ההטיה בוחרים בכוונה. הטיה קדימה מהירכיים, בכ־20–30°, מותחת יותר את הישבן של הרגל הקדמית; גו זקוף יותר מעביר יותר עבודה לארבע ראשי שבקדמת הירך. שתי האפשרויות נכונות, כל עוד ההטיה מגיעה מהירכיים ולא מעיגול של הגב. באנימציה רואים הטיה קלה (כ־10°) שגדלה לכ־20° בתחתית.",
-        "en": "Keep your back straight and choose the lean on purpose. Leaning forward from the hips, about 20–30°, stretches the front leg's glute more; a more upright torso puts more of the work on the quadriceps at the front of the thigh. Both are correct, as long as the lean comes from the hips and not from rounding the back. The animation shows a light lean (about 10°) that grows to about 20° at the bottom."
+        "he": "הגב ישר, ואת ההטיה בוחרים בכוונה. הטיה קדימה מהירכיים, בכ־20–30°, מותחת יותר את הישבן של הרגל הקדמית, ובתחתית מרגישים מתיחה עמוקה בישבן; גו זקוף יותר מעביר יותר עבודה לארבע ראשי, ומרגישים שריפה בקדמת הירך. שתי האפשרויות נכונות, כל עוד ההטיה מגיעה מהירכיים ולא מעיגול של הגב. באנימציה רואים דרך אמצע: הטיה קלה של כ־10° שגדלה לכ־20° בתחתית.",
+        "en": "Keep your back straight and choose the lean on purpose. Leaning forward from the hips, about 20–30°, stretches the front leg’s glute more, and you feel a deep stretch in the buttock at the bottom; a more upright torso puts more of the work on the quadriceps, and you feel it burn at the front of the thigh. Both are correct, as long as the lean comes from the hips and not from rounding the back. The animation shows the middle ground: a light lean of about 10° that grows to about 20° at the bottom."
       },
       "diagram": {
         "kind": "angle",
         "from": 10,
-        "to": 20,
+        "to": 30,
         "subject": "torso",
         "label": {
-          "he": "כ־10–20° קדימה",
-          "en": "~10–20° forward"
+          "he": "כ־10° יותר ארבע ראשי · כ־30° יותר ישבן",
+          "en": "~10° more quads · ~30° more glutes"
         }
       }
     },

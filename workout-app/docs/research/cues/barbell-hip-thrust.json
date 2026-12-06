@@ -27,8 +27,8 @@
         "en": "Padded bar in the hip crease; the hands only steady it"
       },
       "detail": {
-        "he": "לגלגל את המוט על הרגליים עד שהוא יושב בקפל שבין הירכיים לבטן, ממש מעל עצמות האגן. להשתמש בכרית עבה או במגבת מקופלת — המוט לוחץ על עצם ויכול להשאיר כחולים. להחזיק אותו בשתי ידיים ממש מחוץ לאגן רק כדי שלא יתגלגל; הידיים לא מרימות כלום. במשקלים כבדים, פלטות בקוטר מלא מאפשרות למוט לעבור מעל האגן בתחתית.",
-        "en": "Roll the bar over your legs until it sits in the crease between your thighs and belly, right over the hip bones. Use a thick pad or a folded towel — the bar presses on bone and can bruise. Hold it with both hands just outside the hips only to stop it rolling; the arms don't lift anything. With heavy loads, full-size plates let the bar clear your hips at the bottom."
+        "he": "לגלגל את המוט על הרגליים עד שהוא יושב בקפל שבין הירכיים לבטן, ממש מתחת לעצמות האגן הבולטות שבקדמת הגוף. להשתמש בכרית עבה או במגבת מקופלת — המוט לוחץ על עצם ויכול להשאיר כחולים. להחזיק אותו בשתי ידיים ממש מחוץ לאגן רק כדי שלא יתגלגל; הידיים לא מרימות כלום. במשקלים כבדים, פלטות בקוטר מלא מאפשרות למוט לעבור מעל האגן בתחתית.",
+        "en": "Roll the bar over your legs until it sits in the crease between your thighs and belly, just below the bony points at the front of your hips. Use a thick pad or a folded towel — the bar presses on bone and can bruise. Hold it with both hands just outside the hips only to stop it rolling; the arms don't lift anything. With heavy loads, full-size plates let the bar clear your hips at the bottom."
       }
     },
     {
@@ -66,6 +66,15 @@
       "detail": {
         "he": "להכניס מעט את הסנטר ולהסתכל קדימה, לכיוון הברכיים, לאורך כל החזרה — לא לתקרה. כשהראש נשאר קדימה, הצלעות נשארות למטה והגו נע כגוש אחד סביב הספסל. זריקת הראש לאחור מרימה את הצלעות וגורמת לגב התחתון להתקשת למעלה. למעלה, המבט על הברכיים או ממש מעליהן.",
         "en": "Keep the chin slightly tucked and look forward, toward your knees, through the whole rep — not up at the ceiling. With the head forward, the ribs stay down and the torso moves as one block around the bench. Throwing the head back pulls the ribs up and lets the lower back arch at the top. At the top, your eyes are on your knees or just above them."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.37,
+        "view": "side",
+        "highlight": [
+          "headPivot",
+          "neckBase"
+        ]
       }
     },
     {
