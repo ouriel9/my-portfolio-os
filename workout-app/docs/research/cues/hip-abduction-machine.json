@@ -28,7 +28,7 @@
         "en": "Sit all the way back, pads on the outside of your knees"
       },
       "detail": {
-        "he": "להכניס את הישבן עד סוף המושב, להצמיד את הגב למשענת ולהניח את כפות הרגליים על משענות הרגליים. הכריות נשענות על הצד החיצוני של הברכיים או ממש מעליהן, על הירך. ישיבה עמוקה מקבעת את האגן, כך שהתנועה מגיעה ממפרק הירך ולא מהזזת הגוף במושב. כפות הרגליים רק מונחות – הדחיפה מגיעה מהברכיים, לא מהרגליים.",
+        "he": "להכניס את הישבן עד סוף המושב, להצמיד את הגב למשענת ולהניח את כפות הרגליים על משענות הרגליים. הכריות נשענות על הצד החיצוני של הברכיים או ממש מעליהן, על הירך. ישיבה עמוקה מקבעת את האגן, כך שהתנועה מגיעה ממפרק הירך ולא מהזזת הגוף במושב. כפות הרגליים רק מונחות – הדחיפה מגיעה מהברכיים, לא מכפות הרגליים.",
         "en": "Slide your buttocks all the way to the back of the seat, set your back against the backrest and rest your feet on the footrests. The pads sit on the outside of your knees or just above them, on the thigh. Sitting deep fixes your pelvis, so the motion comes from the hip joint rather than from shifting around on the seat. Your feet just rest there – the push comes from the knees, not the feet."
       }
     },
@@ -46,7 +46,7 @@
     {
       "id": "knees-out",
       "text": {
-        "he": "לדחוף את הברכיים החוצה נגד הכריות, עד כמה שהירכיים מאפשרות",
+        "he": "לדחוף את הברכיים החוצה נגד הכריות, ככל שהירכיים מאפשרות",
         "en": "Drive your knees out against the pads, as wide as your hips allow"
       },
       "detail": {
@@ -58,8 +58,8 @@
         "phase": 0.33,
         "view": "front",
         "highlight": [
-          "lHip",
-          "rHip"
+          "abductors",
+          "glutes"
         ],
         "overlays": [
           {
@@ -139,8 +139,8 @@
         "en": "Hips stay on the seat – no rocking the torso"
       },
       "detail": {
-        "he": "לאורך כל הסט האגן לא מתרומם והגו לא נע קדימה ואחורה. כשהמשקל כבד מדי, הגוף 'זורק' את עצמו קדימה או מרים את הישבן בסוף הטווח כדי לפתוח עוד כמה סנטימטרים – זו תנופה, לא עבודה של השריר. בדיקה: הגב נשאר צמוד למשענת בכל החזרות; אם לא – להוריד משקל.",
-        "en": "Throughout the set your hips don't lift and your torso doesn't rock back and forth. When the weight is too heavy, the body 'throws' itself forward or lifts the buttocks at the end of the range to open a few more centimetres – that's momentum, not muscle work. Self-check: your back stays on the backrest for every rep; if it doesn't, reduce the weight."
+        "he": "לאורך כל הסט האגן לא מתרומם והגו לא נע קדימה ואחורה. כשהמשקל כבד מדי, הגוף 'זורק' את עצמו קדימה או מרים את הישבן בסוף הטווח כדי לפתוח עוד כמה סנטימטרים – זו תנופה, לא עבודה של השריר. בדיקה: הגו שומר על אותה זווית בכל החזרות – צמוד למשענת, או בנטייה הקבועה אם בוחרים בגרסה הזו; אם לא – להוריד משקל.",
+        "en": "Throughout the set your hips don't lift and your torso doesn't rock back and forth. When the weight is too heavy, the body 'throws' itself forward or lifts the buttocks at the end of the range to open a few more centimetres – that's momentum, not muscle work. Self-check: your torso keeps the same angle on every rep – against the backrest, or in the fixed lean if you use that option; if it doesn't, reduce the weight."
       }
     },
     {
@@ -181,7 +181,7 @@
           "en": "Machine mode"
         },
         "value": {
-          "he": "במכונה משולבת – כריות לצד החיצוני (מרחיקים)",
+          "he": "במכונה משולבת – כריות לצד החיצוני (מצב הרחקה)",
           "en": "On a combo machine – pads on the outside (abduction)"
         }
       },

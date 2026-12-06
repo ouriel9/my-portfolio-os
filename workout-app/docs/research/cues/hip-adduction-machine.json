@@ -8,7 +8,7 @@
         "en": "Set a start width that gives a comfortable stretch – not your maximum split"
       },
       "detail": {
-        "he": "בורר הטווח קובע עד כמה הרגליים נפתחות. לבחור נקודה שבה מרגישים מתיחה ברורה אבל נוחה בירך הפנימית – בערך 35-45 מעלות לכל צד אצל רוב האנשים. התחלה רחבה מדי עם משקל כבד היא הדרך המהירה ביותר למתיחת שריר במפשעה, כי השריר נמשך בכוח במצב הכי ארוך שלו. בדיקה: בנקודת ההתחלה אפשר להחזיק שנייה בלי כאב ובלי תחושת 'משיכה' חדה.",
+        "he": "בורר הטווח קובע עד כמה הרגליים נפתחות. לבחור נקודה שבה מרגישים מתיחה ברורה אבל נוחה בירך הפנימית – בערך 35-45 מעלות לכל צד אצל רוב האנשים. התחלה רחבה מדי עם משקל כבד היא הדרך המהירה ביותר לפציעת שריר במפשעה, כי השריר נמשך בכוח במצב הכי ארוך שלו. בדיקה: בנקודת ההתחלה אפשר להחזיק שנייה בלי כאב ובלי תחושת 'משיכה' חדה.",
         "en": "The range selector sets how far your legs open. Choose a point where you feel a clear but comfortable stretch in the inner thigh – about 35–45° per side for most people. Starting too wide with a heavy weight is the fastest way to strain a groin muscle, because the muscle gets yanked at its longest length. Self-check: you can hold the start position for a second with no pain and no sharp pulling sensation."
       },
       "diagram": {
@@ -102,7 +102,7 @@
         "en": "Open slowly over 3 seconds – don't let the machine pull your legs apart"
       },
       "detail": {
-        "he": "אחרי ההחזקה לתת לרגליים להיפתח לאט ובשליטה מלאה עד נקודת המתיחה. החלק הזה הוא הכי חשוב לבטיחות: כשהמשקל פותח את הרגליים בבת אחת, השריר נמשך בכוח לתוך המתיחה – וזה בדיוק המנגנון של מתיחה במפשעה. פתיחה איטית גם בונה כוח במצב המוארך. בדיקה: לספור שלוש בפתיחה.",
+        "he": "אחרי ההחזקה לתת לרגליים להיפתח לאט ובשליטה מלאה עד נקודת המתיחה. החלק הזה הוא הכי חשוב לבטיחות: כשהמשקל פותח את הרגליים בבת אחת, השריר נמשך בכוח לתוך המתיחה – וזה בדיוק המנגנון של פציעת מפשעה. פתיחה איטית גם בונה כוח במצב המוארך. בדיקה: לספור שלוש בפתיחה.",
         "en": "After the hold, let your legs open slowly and with full control back to the stretch point. This part matters most for safety: when the weight flings your legs open, the muscle is yanked into the stretch – exactly how groin strains happen. A slow opening also builds strength at long length. Self-check: count three as you open."
       },
       "diagram": {
@@ -157,8 +157,8 @@
         "en": "Widen the start position gradually, over weeks"
       },
       "detail": {
-        "he": "עם הזמן הגמישות של הירך הפנימית משתפרת, ואפשר להזיז את בורר הטווח חור אחד רחב יותר. לעשות את זה בהדרגה – לא באותו אימון שבו מוסיפים משקל. כדאי לרשום את מספר החור של בורר הטווח בהגדרות האישיות של התרגיל (למשל 'טווח: 4'), כדי לזכור את נקודת ההתחלה. הטעות הנפוצה: לפתוח את הטווח בבת אחת 'כי זה מרגיש בסדר' באמצע הסט.",
-        "en": "Over time your inner-thigh flexibility improves, and you can move the range selector one hole wider. Do it gradually – not in the same session as a weight increase. Save the range-selector hole in this exercise's personal settings (e.g. 'Range: 4') so you remember where you start. The usual mistake is opening the range all at once mid-set 'because it feels fine'."
+        "he": "עם הזמן הגמישות של הירך הפנימית משתפרת, ואפשר להזיז את בורר הטווח חור אחד רחב יותר. לעשות את זה בהדרגה – לא באותו אימון שבו מוסיפים משקל. כדאי לרשום את מספר החור של בורר הטווח ב'ההגדרות שלי' של התרגיל (למשל 'טווח: 4'), כדי לזכור את נקודת ההתחלה. הטעות הנפוצה: לפתוח את הטווח בבת אחת 'כי זה מרגיש בסדר' באמצע הסט.",
+        "en": "Over time your inner-thigh flexibility improves, and you can move the range selector one hole wider. Do it gradually – not in the same session as a weight increase. Save the range-selector hole under 'My setup' for this exercise (e.g. 'Range: 4') so you remember where you start. The usual mistake is opening the range all at once mid-set 'because it feels fine'."
       }
     }
   ],
@@ -178,7 +178,7 @@
           "en": "Machine mode"
         },
         "value": {
-          "he": "במכונה משולבת – כריות לצד הפנימי (מקרבים)",
+          "he": "במכונה משולבת – כריות לצד הפנימי (מצב קירוב)",
           "en": "On a combo machine – pads on the inside (adduction)"
         }
       },

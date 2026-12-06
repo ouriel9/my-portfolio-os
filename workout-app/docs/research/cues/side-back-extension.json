@@ -8,8 +8,8 @@
         "en": "Pad under the side of your hip, top edge just below the waist"
       },
       "detail": {
-        "he": "לעלות על הספסל על הצד, כך שהצד של האגן והירך העליונה נשענים על הכרית, והקצה העליון שלה נמצא ממש מתחת לעצם האגן שבצד (הקצה העליון של האגן שמרגישים מתחת למותן). כך הצלעות והמותן חופשיים להתכופף לצד. כרית גבוהה מדי, על הצלעות או על המותן, חוסמת את התנועה ולוחצת בצורה לא נעימה. בדיקה: לשים יד על המותן – הכרית צריכה להיות מתחתיה, על האגן ולא על הבטן הרכה.",
-        "en": "Get on the bench sideways so the side of your hip and upper thigh rest on the pad, with its top edge just below the side of your pelvis (the top rim of the pelvis you feel under your waist). That leaves your ribs and waist free to bend sideways. A pad set too high, on the ribs or the waist, blocks the movement and digs in uncomfortably. Self-check: put a hand on your waist – the pad should be below it, on the pelvis, not on the soft belly."
+        "he": "לעלות על הספסל על הצד, כך שהצד של האגן והירך העליונה נשענים על הכרית, והקצה העליון שלה נמצא ממש מתחת לשפה העליונה של עצם האגן (העצם הבולטת שמרגישים בצד, מתחת למותן). כך הצלעות והמותן חופשיים להתכופף לצד. כרית גבוהה מדי, על הצלעות או על המותן, חוסמת את התנועה ולוחצת בצורה לא נעימה. בדיקה: לשים יד על המותן – הכרית צריכה להיות מתחתיה, על עצם האגן ולא על הרקמה הרכה של המותן.",
+        "en": "Get on the bench sideways so the side of your hip and upper thigh rest on the pad, with its top edge just below the top rim of your pelvis (the bony ridge you feel at your side, under the waist). That leaves your ribs and waist free to bend sideways. A pad set too high, on the ribs or the waist, blocks the movement and digs in uncomfortably. Self-check: put a hand on your waist – the pad should be below it, on the bony pelvis, not on the soft waist."
       },
       "diagram": {
         "kind": "pose",
@@ -28,7 +28,7 @@
         "en": "Feet locked under the roller – stacked, or top foot behind"
       },
       "detail": {
-        "he": "להכניס את שתי כפות הרגליים מתחת לרולר, הרגליים ישרות. אפשר להניח רגל על רגל, או לדרג – הרגל העליונה מאחור והתחתונה מלפנים – מה שנותן בסיס רחב ויציב יותר. רגליים יציבות הן העוגן שמאפשר לגו לזוז בלי שהאגן מסתובב. בדיקה: אפשר להחזיק את המצב ההתחלתי כמה שניות בלי להתנדנד קדימה או אחורה.",
+        "he": "להכניס את שתי כפות הרגליים מתחת לרולר, הרגליים ישרות. אפשר להניח רגל על רגל, או להציב אותן אחת לפני השנייה – הרגל העליונה מאחור והתחתונה מלפנים – מה שנותן בסיס רחב ויציב יותר. רגליים יציבות הן העוגן שמאפשר לגו לזוז בלי שהאגן מסתובב. בדיקה: אפשר להחזיק את המצב ההתחלתי כמה שניות בלי להתנדנד קדימה או אחורה.",
         "en": "Slide both feet under the roller with your legs straight. You can stack one foot on the other, or stagger them – top foot behind, bottom foot in front – which gives a wider, steadier base. Stable feet are the anchor that lets your torso move without your pelvis rotating. Self-check: you can hold the start position for a few seconds without tipping forward or back."
       },
       "diagram": {
@@ -80,8 +80,9 @@
         "phase": 0.49,
         "view": "front",
         "highlight": [
-          "thorax",
-          "lumbar"
+          "lShoulder",
+          "rShoulder",
+          "thorax"
         ]
       }
     },
@@ -196,8 +197,8 @@
           "en": "Pad height"
         },
         "value": {
-          "he": "נמוך יותר מאשר בפשיטת גב רגילה: הקצה העליון מתחת לעצם האגן שבצד, כך שהמותן חופשי",
-          "en": "Lower than for a regular back extension: top edge below the side of the pelvis, so the waist is free"
+          "he": "מעט גבוה יותר (רחוק יותר ממשטח הרגליים) מאשר בפשיטת גב רגילה: הקצה העליון ממש מתחת לשפה העליונה של עצם האגן, כך שהמותן חופשי",
+          "en": "A little higher (further from the foot plate) than for a regular back extension: top edge just below the top rim of the pelvis, so the waist is free"
         }
       },
       {

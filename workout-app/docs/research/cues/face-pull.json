@@ -4,12 +4,12 @@
     {
       "id": "pulley-forehead",
       "text": {
-        "he": "פולי בגובה המצח – מעט מעל הכתפיים",
-        "en": "Pulley at forehead height – a little above your shoulders"
+        "he": "פולי בגובה המצח או העיניים בעמידה זקופה",
+        "en": "Pulley at forehead or eye height when standing tall"
       },
       "detail": {
-        "he": "לכוון את הפולי לגובה המצח או העיניים כשעומדים זקוף, ולחבר חבל. בגובה הזה הכבל עולה מעט מהידיים אל הפולי, והמרפקים יכולים להישאר גבוהים – כך הכתף האחורית ושרירי אמצע הגב עושים את העבודה. פולי נמוך מדי (בגובה החזה) הופך את התרגיל לחתירה לגב הרחב; פולי גבוה בהרבה מעביר יותר עבודה לטרפז התחתון. כל חדר כושר ממספר את החורים אחרת – לרשום את המספר המתאים בהגדרות האישיות של התרגיל.",
-        "en": "Set the pulley so that, standing tall, the wheel is at about forehead or eye height, and clip on a rope. At this height the cable rises slightly from your hands to the pulley and your elbows can stay high – so the rear delts and mid-back muscles do the work. A pulley set too low (chest height) turns it into a lat row; a much higher one shifts more work to the lower traps. Every gym numbers its holes differently – save the number that fits you in this exercise's settings."
+        "he": "לכוון את הפולי כך שבעמידה זקופה הגלגלת נמצאת בגובה המצח או העיניים – בבירור מעל הכתפיים – ולחבר חבל. בגובה הזה הכבל עולה מעט מהידיים אל הפולי, והמרפקים יכולים להישאר גבוהים, כך שהכתף האחורית ושרירי אמצע הגב עושים את העבודה. פולי נמוך מדי (בגובה החזה) מוריד את המרפקים והופך את התרגיל לחתירה לגב הרחב; פולי הרבה מעל הראש הופך אותו למשיכה כלפי מטה. כל חדר כושר ממספר את החורים אחרת – לרשום את המספר המתאים ב'ההגדרות שלי' של התרגיל.",
+        "en": "Set the pulley so that, standing tall, the wheel is at about forehead or eye height – clearly above your shoulders – and clip on a rope. At this height the cable rises slightly from your hands to the pulley and your elbows can stay high, so the rear delts and mid-back muscles do the work. A pulley set too low (chest height) lets the elbows drop and turns it into a row for the lats; one far above your head turns it into a pull-down. Every gym numbers its holes differently – save the number that fits you under 'My setup' for this exercise."
       },
       "diagram": {
         "kind": "pulley",
@@ -120,8 +120,8 @@
         "en": "Finish with your hands above your elbows – the 'double biceps' pose"
       },
       "detail": {
-        "he": "בסוף המשיכה לסובב את הזרועות אחורה כך שהאגרופים עולים ומסיימים ליד האוזניים, מעל המרפקים – כמו מפתח גוף בתנוחת דאבל ביספס. הסיבוב הזה (סיבוב חיצוני של הכתף) מפעיל את שרירי השרוול המסובב שמאחורי הכתף, וזה מה שהופך את הפייס פול לתרגיל 'בריא לכתף' בתוכנית עם הרבה לחיצות. כשהידיים מסיימות מתחת למרפקים, מפספסים את החלק הזה. בדיקה: בסוף התנועה האמות כמעט אנכיות.",
-        "en": "At the end of the pull, rotate your arms back so your fists rise and finish beside your ears, above your elbows – like a bodybuilder hitting a double-biceps pose. This rotation (shoulder external rotation) works the rotator-cuff muscles at the back of the shoulder, which is what makes the face pull a 'shoulder-friendly' exercise in a programme full of presses. When your hands finish below your elbows, you miss this part. Self-check: at the end of the movement your forearms are close to vertical."
+        "he": "בסוף המשיכה לסובב את הזרועות אחורה כך שהאגרופים עולים ומסיימים ליד האוזניים, מעל המרפקים – כמו מפתח גוף בתנוחת דאבל ביספס. הסיבוב הזה (סיבוב חיצוני של הכתף) מפעיל את שרירי השרוול המסובב שמאחורי הכתף, וזה מה שהופך את הפייס פול לתרגיל 'בריא לכתף' בתוכנית עם הרבה לחיצות. כשהידיים מסיימות מתחת למרפקים, מפספסים את החלק הזה. בדיקה: בסוף התנועה האגרופים גבוהים מהמרפקים, בגובה הרקות.",
+        "en": "At the end of the pull, rotate your arms back so your fists rise and finish beside your ears, above your elbows – like a bodybuilder hitting a double-biceps pose. This rotation (shoulder external rotation) works the rotator-cuff muscles at the back of the shoulder, which is what makes the face pull a 'shoulder-friendly' exercise in a programme full of presses. When your hands finish below your elbows, you miss this part. Self-check: at the finish your fists are higher than your elbows, level with your temples."
       },
       "diagram": {
         "kind": "pose",
@@ -164,7 +164,7 @@
     {
       "id": "no-lean",
       "text": {
-        "he": "הגו לא זז – לא נשענים אחורה כדי להזיז משקל",
+        "he": "הגו לא זז – בלי להישען אחורה כדי להזיז משקל",
         "en": "Your torso stays still – no leaning back to move the weight"
       },
       "detail": {
@@ -250,8 +250,8 @@
         "en": "Rope"
       },
       "note": {
-        "he": "גובה המצח או העיניים כשעומדים זקוף – מעט מעל הכתפיים. גבוה יותר = יותר טרפז תחתון; נמוך מדי = חתירה.",
-        "en": "Forehead or eye height when standing tall – a little above the shoulders. Higher = more lower traps; too low = a row."
+        "he": "גובה המצח או העיניים בעמידה זקופה – בבירור מעל הכתפיים. נמוך מדי = חתירה; הרבה מעל הראש = משיכה כלפי מטה.",
+        "en": "Forehead or eye height when standing tall – clearly above the shoulders. Too low = a row; far above the head = a pull-down."
       }
     },
     "stance": {
@@ -259,12 +259,12 @@
       "en": "Feet hip-width or in a split stance, knees soft, torso upright (no more than 10° of lean back), belly braced."
     },
     "position": {
-      "he": "פנים אל המגדל, כשני צעדים אחורה (כ־90-120 ס״מ) – עד שהידיים ישרות לכיוון הפולי והמשקל מורם מהערימה.",
-      "en": "Facing the tower, about two steps back (roughly 90–120 cm) – until your arms are straight toward the pulley and the stack is lifted."
+      "he": "פנים אל המגדל, כ־1.2-1.5 מטר ממנו (בערך שני צעדים גדולים אחורה אחרי שתופסים את החבל) – עד שהידיים ישרות לכיוון הפולי והמשקל מורם מהערימה.",
+      "en": "Facing the tower, about 1.2–1.5 m from it (roughly two big steps back after taking the rope) – until your arms are straight toward the pulley and the stack is lifted."
     }
   },
   "sources": [
-    "https://dxpprod.nsca.com/education/articles/kinetic-select/face-pull-machine/",
+    "https://www.nsca.com/education/articles/kinetic-select/face-pull-machine/",
     "https://breakingmuscle.com/face-pull/",
     "https://pubmed.ncbi.nlm.nih.gov/15296366/",
     "https://www.unmc.edu/cfhl/_documents/cable_face_pulls_transcript.txt"

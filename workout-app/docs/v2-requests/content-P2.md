@@ -31,3 +31,26 @@ Checked and consistent with the new cues — no change needed:
 - hip-abduction / hip-adduction machines: 2° ↔ 40° per side, upright 12° recline.
 - back-extension-45: neutral spine, hinge to 90° hip flexion, chin tucked.
 - side-back-extension: right hip on the pad, −35° → +12° side bend, no twist.
+
+## 3. Adversarial review of P2 (follow-ups the cue files cannot fix)
+The cue files were corrected in place (see the review commit). These remain open and belong to
+other owners:
+
+- **face-pull clip (CLIPS) — confirmed, still must fix.** Probed: pulley 1.80 m, head pivot
+  1.56 m, figure 1.78 m → the wheel is at/above the top of the head, not forehead/eye level.
+  Until it is lowered (≈ 1.66–1.70 m), the `stance-tall` still's `level: pulley` line and the
+  setup card's `forehead` disagree with the animation. The knee item above is low priority:
+  NSCA's face-pull technique also coaches "flexed knees", so 20° is acceptable.
+- **face-pull exercise content (`docs/research/exercises-a.json`, setup_en/he[0], notes_en/he,
+  motion_description).** It says "slightly above shoulder height, around forehead or eye level"
+  ("מעט מעל גובה הכתפיים"). Since the owner's answers, "slightly above shoulder" is the
+  reverse-fly height (§0/§1.4, `above-shoulder`); forehead is ~20 cm higher. Suggest
+  "forehead or eye level when standing tall – clearly above the shoulders" / "בגובה המצח או
+  העיניים בעמידה זקופה", and in motion_description replace "~160–180 cm for a 175 cm person"
+  (180 cm is above the head) with "~160–168 cm".
+- **back-extension-45 exercise content (`docs/research/exercises-b.json`).**
+  (a) setup[0] "just below your hip bones (at the hip crease)" mixes two landmarks ~6–8 cm apart;
+  the clip and the cue file use "top edge just below the hip crease, the bony points of the
+  pelvis clear above it". (b) execution[0] "(torso close to vertical)" at the bottom contradicts
+  the clip and the cue file (~90° of hip flexion: torso ~45° below horizontal); on a 45° bench a
+  vertical torso needs ~135° of hip flexion. Suggest "(torso pointing diagonally down at the floor)".

@@ -4,19 +4,19 @@
     {
       "id": "pad-height",
       "text": {
-        "he": "הקצה העליון של הכרית ממש מתחת לעצמות האגן",
-        "en": "Top edge of the pad just below your hip bones"
+        "he": "הקצה העליון של הכרית ממש מתחת לקפל המפשעה",
+        "en": "Top edge of the pad just below your hip crease"
       },
       "detail": {
-        "he": "לכוונן את כרית הירכיים כך שהקצה העליון שלה נמצא ממש מתחת לבליטות הגרמיות בקדמת האגן, בקו המפשעה. כך הציר של התנועה הוא מפרק הירך, והישבן והירך האחורית עושים את העבודה. כרית גבוהה מדי (על הבטן) חוסמת את הירך, והתנועה יכולה להגיע רק מכיפוף של הגב התחתון. בדיקה: ללחוץ באצבעות על העצמות הבולטות בקדמת האגן – קצה הכרית צריך להיות סנטימטר־שניים מתחתן, וכשמתכופפים לא מרגישים שהכרית 'חוסמת' את הבטן.",
-        "en": "Set the thigh pad so its top edge sits just below the bony points at the front of your pelvis, at the hip crease. That makes the hip joint the pivot, so the glutes and hamstrings do the work. A pad set too high (on the belly) blocks the hips, and the movement can only come from bending the lower back. Self-check: press your fingers on the bony points at the front of your pelvis – the pad's edge should be a centimetre or two below them, and as you bend you shouldn't feel the pad jamming into your belly."
+        "he": "לכוונן את כרית הירכיים כך שהקצה העליון שלה נמצא ממש מתחת לקפל המפשעה – הקו שבו הירך מתחברת לגוף – והעצמות הבולטות בקדמת האגן חופשיות מעליה. כך הציר של התנועה הוא מפרק הירך, והישבן והירך האחורית עושים את העבודה. כרית גבוהה מדי (על האגן או על הבטן) חוסמת את מפרק הירך, והתנועה יכולה להגיע רק מכיפוף של הגב התחתון. בדיקה: כשמתכופפים, האגן נוטה קדימה בחופשיות מעל הכרית, ולא מרגישים אותה ננעצת בבטן או בעצמות האגן.",
+        "en": "Set the thigh pad so its top edge sits just below your hip crease – the fold where the thigh meets the body – with the bony points at the front of your pelvis clear above it. That makes the hip joint the pivot, so the glutes and hamstrings do the work. A pad set too high (on the pelvis or belly) blocks the hips, and the movement can only come from bending the lower back. Self-check: as you bend, your pelvis tips forward freely over the pad and you don't feel it jamming into your belly or hip bones."
       },
       "diagram": {
         "kind": "pose",
         "phase": 0.91,
         "view": "side",
         "highlight": [
-          "hipFront",
+          "lUpperThigh",
           "lHip"
         ]
       }
@@ -198,8 +198,8 @@
       "en": "Legs straight, feet flat on the plate hip-width apart, lower calves locked under the roller just above the heels."
     },
     "position": {
-      "he": "קדמת הירכיים על הכרית, הקצה העליון שלה ממש מתחת לעצמות האגן; ידיים משולבות על החזה. נקודת ההתחלה: גוף בקו ישר אחד בשיפוע 45°.",
-      "en": "Front of the thighs on the pad, its top edge just below the hip bones; arms crossed on the chest. Start: body in one straight line on the 45° slope."
+      "he": "קדמת הירכיים על הכרית, הקצה העליון שלה ממש מתחת לקפל המפשעה; ידיים משולבות על החזה. נקודת ההתחלה: גוף בקו ישר אחד בשיפוע 45°.",
+      "en": "Front of the thighs on the pad, its top edge just below the hip crease; arms crossed on the chest. Start: body in one straight line on the 45° slope."
     },
     "machine": [
       {
@@ -208,8 +208,8 @@
           "en": "Thigh-pad height"
         },
         "value": {
-          "he": "הקצה העליון 1-2 ס״מ מתחת לעצמות הבולטות בקדמת האגן",
-          "en": "Top edge 1–2 cm below the bony points at the front of the pelvis"
+          "he": "הקצה העליון ממש מתחת לקפל המפשעה; העצמות הבולטות בקדמת האגן מעל הכרית",
+          "en": "Top edge just below the hip crease; the bony points at the front of the pelvis clear above it"
         }
       },
       {
