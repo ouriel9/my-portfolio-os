@@ -97,8 +97,8 @@ class MainView extends WatchUi.View {
         }
     }
 
-    private function fraction(n as Number, of as Number) as String {
-        return n.toString() + "/" + of.toString();
+    private function fraction(n as Number, total as Number) as String {
+        return n.toString() + "/" + total.toString();
     }
 
     // ---- IDLE: nothing running on the phone (or not reachable) ---------------

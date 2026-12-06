@@ -58,7 +58,8 @@ class Session {
     private var _lastHelloAt as Number = 0;
     private var _connected as Boolean = true;
 
-    // Rest end: the rest is keyed by its start on the phone clock (ts - el).
+    // Rest end: a rest is keyed by when it ends on the phone clock (ts + rl), so a
+    // rest extended on the phone (+30 s) buzzes again at its new end.
     private var _restKey as Number or Null = null;
     private var _alertedKey as Number or Null = null;
     private var _prevRlMs as Number or Null = null;
@@ -268,14 +269,14 @@ class Session {
         if (phase == Proto.PH_REST && rl != null) {
             var total = _el0 + rl;
             _restTotal = total > 0 ? total : 1;
-            var key = ts - _el0;
+            var key = ts + rl;
             var oldKey = _restKey;
             var same = false;
             if (wasRest && oldKey != null) {
                 same = Ui.absN(key - oldKey) <= 2;
             }
             if (!same) {
-                // A new rest: start watching for zero from the next tick.
+                // A new (or moved) rest end: watch for zero from the next tick on.
                 _restKey = key;
                 _prevRlMs = null;
             } else if (predicted != null && Ui.absN(rl * 1000 - predicted) <= 3000) {
@@ -283,7 +284,7 @@ class Session {
                 // crossed between two messages still buzzes.
                 _prevRlMs = predicted;
             } else {
-                // The rest jumped (+30 s on the phone, a late message): no buzz for the jump.
+                // Our count was off (an old message replayed at start): no buzz for the jump.
                 _prevRlMs = null;
             }
         } else {
@@ -381,7 +382,7 @@ class Session {
                 k = restShown(now) * 2 + (overtime(now) ? 1 : 0);
             } else if (phase == Proto.PH_DONE) {
                 k = workoutSecs(now);
-            } else {
+            } else if (phase == Proto.PH_WORKING) {
                 k = elapsed(now);
             }
         } else if (waitedLong(now)) {
@@ -417,6 +418,7 @@ class Session {
                 target = nextTarget();
             }
             // Show the set as started right away; the phone confirms.
+            _wt0 = workoutSecs(now);
             phase = Proto.PH_WORKING;
             _el0 = 0;
             _rl0 = null;
