@@ -1,6 +1,8 @@
 # Builds the Forma Capacitor app (workout-app/) into an Android APK.
 # - Always: a debug APK (artifact "forma-debug-<run>"), installable by sideloading.
 # - If the four ANDROID_* secrets exist: also a signed release APK (artifact "forma-release-<run>").
+# - If TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID exist: sends the APK (the signed one when available) to that
+#   Telegram chat on a manual run (input "telegram") or on a push whose commit message contains [telegram].
 # Reference: workout-app/docs/research/android-timer.md §4.12.
 name: Forma Android APK
 
@@ -10,6 +12,11 @@ on:
       - 'workout-app/**'
       - '.github/workflows/forma-android.yml'
   workflow_dispatch:
+    inputs:
+      telegram:
+        description: 'Send the APK to the Telegram chat'
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -29,6 +36,7 @@ jobs:
     timeout-minutes: 30
     env:
       HAS_SIGNING: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+      HAS_TELEGRAM: ${{ secrets.TELEGRAM_BOT_TOKEN != '' && secrets.TELEGRAM_CHAT_ID != '' }}
     steps:
       - uses: actions/checkout@v6
 
@@ -110,3 +118,44 @@ jobs:
       - name: Remove keystore
         if: always() && env.HAS_SIGNING == 'true'
         run: rm -f "$RUNNER_TEMP/forma-release.jks"
+
+      # ---- optional: send the APK to the owner's Telegram chat ---------------------------------
+      # Secrets: TELEGRAM_BOT_TOKEN (the bot that posts into the chat), TELEGRAM_CHAT_ID (that chat's id).
+      # Caption: a commit-message line "Telegram: <text>" if there is one, else the commit subject.
+      # A failed send never fails the build.
+      - name: Send APK to Telegram
+        if: >-
+          env.HAS_TELEGRAM == 'true' && (
+            (github.event_name == 'workflow_dispatch' && inputs.telegram) ||
+            (github.event_name == 'push' && contains(github.event.head_commit.message, '[telegram]'))
+          )
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          if [ "$HAS_SIGNING" = "true" ]; then
+            apk=$(ls android/app/build/outputs/apk/release/*.apk | head -n 1); kind="חתומה"
+          else
+            apk=$(ls android/app/build/outputs/apk/debug/*.apk | head -n 1); kind="debug"
+          fi
+          out="$RUNNER_TEMP/Forma.apk"
+          cp "$apk" "$out"
+          msg="${COMMIT_MESSAGE:-$(git log -1 --format=%B)}"
+          note=$(printf '%s\n' "$msg" | sed -n 's/^Telegram:[[:space:]]*//p' | head -n 1)
+          [ -n "$note" ] || note=$(printf '%s\n' "$msg" | head -n 1 | sed 's/\[telegram\]//g; s/[[:space:]]*$//')
+          caption="Forma 2.0 · build ${RUN_NUMBER} (${kind}) · ${GITHUB_SHA::7}
+          ${note}"
+          code=$(curl -sS -o "$RUNNER_TEMP/telegram.json" -w '%{http_code}' \
+            --form-string "chat_id=${TELEGRAM_CHAT_ID}" \
+            --form-string "caption=${caption:0:1000}" \
+            -F "document=@${out};type=application/vnd.android.package-archive" \
+            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument")
+          if [ "$code" != "200" ]; then
+            echo "::warning::Telegram sendDocument returned HTTP $code: $(head -c 300 "$RUNNER_TEMP/telegram.json")"
+            exit 1
+          fi
+          echo "Sent $(basename "$apk") to Telegram."
