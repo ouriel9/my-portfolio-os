@@ -1,0 +1,534 @@
+package app.forma.training;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import org.junit.Test;
+
+/**
+ * The native mirror walks the same scenarios as src/features/focus/machine.test.ts (main loop,
+ * rest into the next exercise, done, rest-time corrections, undo, skips, supersets, drop sets,
+ * rest controls, end) plus the queue contract of docs/V2-CONTRACTS.md §6 (seq, drain, ack,
+ * replay on top of a newer JS snapshot, older snapshots ignored).
+ */
+public class WorkoutMirrorTest {
+
+    static final long T0 = 5_000_000L;
+
+    // ---- fixtures ------------------------------------------------------------------------------
+
+    static WorkoutMirror.Step step(String id, int ex, int setIndex, String name, int setNo, int setCount, String kind,
+                                   Double kg, Integer reps, int restAfter) {
+        WorkoutMirror.Step s = new WorkoutMirror.Step();
+        s.setId = id;
+        s.exerciseIndex = ex;
+        s.setIndex = setIndex;
+        s.exerciseId = name.toLowerCase();
+        s.exercise = new WorkoutMirror.Text("ה" + name, name);
+        s.exerciseNo = ex + 1;
+        s.setNo = setNo;
+        s.setCount = setCount;
+        s.kind = kind;
+        s.weightKg = kg;
+        s.weightLabel = kg == null ? WorkoutMirror.EMPTY : new WorkoutMirror.Text(fmt(kg) + " ק״ג", fmt(kg) + " kg");
+        s.reps = reps;
+        s.restAfterSec = restAfter;
+        return s;
+    }
+
+    static String fmt(double kg) {
+        return kg == Math.rint(kg) ? String.valueOf((long) kg) : String.valueOf(kg);
+    }
+
+    static WorkoutMirror.Plan plan(int exerciseCount, WorkoutMirror.Step... steps) {
+        WorkoutMirror.Plan p = new WorkoutMirror.Plan();
+        p.sessionId = "s";
+        p.title = "A";
+        p.startedAt = T0 - 600_000L;
+        p.locale = "he";
+        p.watchLanguage = "en";
+        p.steps = new ArrayList<>(Arrays.asList(steps));
+        for (WorkoutMirror.Step s : steps) s.exerciseCount = exerciseCount;
+        p.exerciseCount = exerciseCount;
+        p.setsTotal = steps.length;
+        return p;
+    }
+
+    /** Bench (warm-up + 2 sets, 120 s) then curl (1 set): the sessionPlan.test.ts walk. */
+    static WorkoutMirror.Plan benchCurl() {
+        return plan(
+            2,
+            step("w1", 0, 0, "Bench", 1, 1, "warmup", 40.0, 8, 120),
+            step("b1", 0, 1, "Bench", 1, 2, "normal", 80.0, 8, 120),
+            step("b2", 0, 2, "Bench", 2, 2, "normal", 80.0, 8, 120),
+            step("c1", 1, 0, "Curl", 1, 1, "normal", 12.5, 10, 0)
+        );
+    }
+
+    static WorkoutMirror.Snapshot ready(WorkoutMirror.Plan p, long rev, long nativeSeq, long at) {
+        WorkoutMirror.Snapshot s = new WorkoutMirror.Snapshot();
+        s.rev = rev;
+        s.nativeSeq = nativeSeq;
+        s.phase = WorkoutMirror.READY;
+        s.stepIndex = 0;
+        s.phaseStartedAt = at;
+        s.pendingReps = p.steps.get(0).reps;
+        s.pendingWeightKg = p.steps.get(0).weightKg;
+        s.setsDone = 0;
+        s.setsTotal = p.setsTotal;
+        s.exerciseNo = p.steps.get(0).exerciseNo;
+        s.updatedAt = at;
+        return s;
+    }
+
+    static WorkoutMirror started(WorkoutMirror.Plan p) {
+        WorkoutMirror m = new WorkoutMirror();
+        assertTrue(m.start(p, ready(p, 0, 0, T0)));
+        return m;
+    }
+
+    static WorkoutMirror.Command press(WorkoutMirror m, String c, long at) {
+        return m.press(c, null, at, WorkoutMirror.SRC_NOTIFICATION);
+    }
+
+    static WorkoutMirror.Command press(WorkoutMirror m, String c, double v, long at) {
+        return m.press(c, v, at, WorkoutMirror.SRC_WATCH);
+    }
+
+    // ---- the main loop -------------------------------------------------------------------------
+
+    @Test
+    public void readyWorkingRestWorking_logsEachSetWithItsValues() {
+        WorkoutMirror m = started(benchCurl());
+        press(m, WorkoutMirror.C_START, T0 + 1_000);
+        WorkoutMirror.Snapshot s = m.state();
+        assertEquals(WorkoutMirror.WORKING, s.phase);
+        assertEquals(T0 + 1_000, s.phaseStartedAt);
+        assertEquals(Integer.valueOf(8), s.pendingReps);
+        assertEquals(40.0, s.pendingWeightKg, 0);
+
+        press(m, WorkoutMirror.C_FINISH, T0 + 31_000);
+        s = m.state();
+        assertEquals(WorkoutMirror.REST, s.phase);
+        assertEquals(1, s.stepIndex); // the cursor points at the UPCOMING set
+        assertEquals(Long.valueOf(T0 + 31_000 + 120_000), s.restEndsAt);
+        assertEquals(Integer.valueOf(120), s.restSec);
+        assertEquals("w1", s.logged.setId);
+        assertEquals(1, s.logged.setNo);
+        assertEquals(1, s.setsDone);
+        assertEquals(Integer.valueOf(8), s.pendingReps); // the logged set's values
+        assertEquals(40.0, s.pendingWeightKg, 0);
+
+        press(m, WorkoutMirror.C_START, T0 + 160_000);
+        s = m.state();
+        assertEquals(WorkoutMirror.WORKING, s.phase);
+        assertEquals("b1", m.currentStep().setId);
+        assertEquals(80.0, s.pendingWeightKg, 0); // prefilled from the step's target
+        assertNull(s.restEndsAt);
+        assertNull(s.logged);
+    }
+
+    @Test
+    public void afterTheLastSetOfAnExercise_theRestLeadsIntoTheNextExercise() {
+        WorkoutMirror m = started(benchCurl());
+        long t = T0;
+        for (int k = 0; k < 3; k++) {
+            press(m, WorkoutMirror.C_START, t += 1_000);
+            press(m, WorkoutMirror.C_FINISH, t += 30_000);
+        }
+        WorkoutMirror.Snapshot s = m.state();
+        assertEquals(WorkoutMirror.REST, s.phase);
+        assertEquals("c1", m.currentStep().setId);
+        assertEquals(2, s.exerciseNo);
+        assertEquals("b2", s.logged.setId);
+        assertEquals(3, s.setsDone);
+        press(m, WorkoutMirror.C_START, t + 1_000);
+        assertEquals(WorkoutMirror.WORKING, m.state().phase);
+        assertEquals(12.5, m.state().pendingWeightKg, 0);
+    }
+
+    @Test
+    public void theLastSetEndsInDone_andStartThenDoesNothing() {
+        WorkoutMirror m = started(benchCurl());
+        long t = T0;
+        for (int k = 0; k < 4; k++) {
+            press(m, WorkoutMirror.C_START, t += 1_000);
+            press(m, WorkoutMirror.C_FINISH, t += 30_000);
+        }
+        WorkoutMirror.Snapshot s = m.state();
+        assertEquals(WorkoutMirror.DONE, s.phase);
+        assertEquals(-1, s.stepIndex);
+        assertEquals(4, s.setsDone);
+        assertEquals(2, s.exerciseNo);
+        assertNull(s.restEndsAt);
+        assertFalse(s.ended);
+        long rev = s.rev;
+        press(m, WorkoutMirror.C_START, t + 1_000);
+        assertEquals(rev, m.state().rev);
+        assertEquals(WorkoutMirror.DONE, m.state().phase);
+    }
+
+    @Test
+    public void startAndFinishAreGuardedByPhase_doublePressesAreHarmless() {
+        WorkoutMirror m = started(benchCurl());
+        press(m, WorkoutMirror.C_FINISH, T0 + 500); // ready: finish does nothing
+        assertEquals(WorkoutMirror.READY, m.state().phase);
+        press(m, WorkoutMirror.C_START, T0 + 1_000);
+        press(m, WorkoutMirror.C_START, T0 + 1_200); // working: a second start does nothing
+        assertEquals(T0 + 1_000, m.state().phaseStartedAt);
+        press(m, WorkoutMirror.C_FINISH, T0 + 30_000);
+        press(m, WorkoutMirror.C_FINISH, T0 + 30_300); // rest: a second finish does nothing
+        assertEquals(1, m.state().setsDone);
+        assertEquals(5, m.log().size()); // every press is still queued for JS
+    }
+
+    @Test
+    public void repsAndWeight_editTheLoggedSetInRestAndThePendingSetOtherwise() {
+        WorkoutMirror m = started(benchCurl());
+        press(m, WorkoutMirror.C_REPS, 10, T0 + 100);
+        assertEquals(Integer.valueOf(10), m.state().pendingReps);
+        press(m, WorkoutMirror.C_START, T0 + 1_000);
+        assertEquals(Integer.valueOf(10), m.state().pendingReps); // from ready the pending values stay
+        press(m, WorkoutMirror.C_FINISH, T0 + 30_000);
+        press(m, WorkoutMirror.C_REPS, 6.6, T0 + 40_000); // rest: corrects the logged set, rounded
+        assertEquals(Integer.valueOf(7), m.state().pendingReps);
+        press(m, WorkoutMirror.C_REPS, -3, T0 + 41_000);
+        assertEquals(Integer.valueOf(0), m.state().pendingReps);
+        long rev = m.state().rev;
+        press(m, WorkoutMirror.C_REPS, 0, T0 + 42_000); // same value: no change
+        assertEquals(rev, m.state().rev);
+        press(m, WorkoutMirror.C_WEIGHT, 42.5, T0 + 43_000);
+        assertEquals(42.5, m.state().pendingWeightKg, 0);
+        assertEquals("w1", m.state().logged.setId);
+        // Value edits are not undo steps: undo reverts the finish.
+        press(m, WorkoutMirror.C_UNDO, T0 + 44_000);
+        assertEquals(WorkoutMirror.WORKING, m.state().phase);
+        assertEquals(Integer.valueOf(10), m.state().pendingReps);
+    }
+
+    // ---- undo ---------------------------------------------------------------------------------
+
+    @Test
+    public void undo_revertsTheLastTransitionIncludingTheLoggedSetAndTheRest() {
+        WorkoutMirror m = started(benchCurl());
+        press(m, WorkoutMirror.C_START, T0 + 1_000);
+        press(m, WorkoutMirror.C_FINISH, T0 + 31_000);
+        press(m, WorkoutMirror.C_START, T0 + 60_000); // start during the rest
+        press(m, WorkoutMirror.C_UNDO, T0 + 61_000); // back into the same rest
+        WorkoutMirror.Snapshot s = m.state();
+        assertEquals(WorkoutMirror.REST, s.phase);
+        assertEquals(Long.valueOf(T0 + 151_000), s.restEndsAt);
+        assertEquals("w1", s.logged.setId);
+        press(m, WorkoutMirror.C_UNDO, T0 + 62_000); // un-log w1
+        s = m.state();
+        assertEquals(WorkoutMirror.WORKING, s.phase);
+        assertEquals(0, s.setsDone);
+        assertEquals(T0 + 1_000, s.phaseStartedAt);
+        assertFalse(s.done.contains(0));
+        press(m, WorkoutMirror.C_UNDO, T0 + 63_000);
+        assertEquals(WorkoutMirror.READY, m.state().phase);
+        long rev = m.state().rev;
+        press(m, WorkoutMirror.C_UNDO, T0 + 64_000); // nothing left to undo here
+        assertEquals(rev, m.state().rev);
+        assertFalse(m.canUndo());
+    }
+
+    @Test
+    public void undoStackIsCapped() {
+        WorkoutMirror.Step[] steps = new WorkoutMirror.Step[40];
+        for (int k = 0; k < steps.length; k++) steps[k] = step("x" + k, 0, k, "Row", k + 1, 40, "normal", 50.0, 10, 60);
+        WorkoutMirror m = started(plan(1, steps));
+        for (int k = 0; k < 35; k++) press(m, WorkoutMirror.C_SKIP_SET, T0 + k);
+        int undone = 0;
+        while (m.canUndo()) {
+            press(m, WorkoutMirror.C_UNDO, T0 + 100 + undone);
+            undone++;
+        }
+        assertEquals(WorkoutMirror.UNDO_LIMIT, undone);
+    }
+
+    // ---- skips, rest controls, end -----------------------------------------------------------
+
+    @Test
+    public void skipSetWhileWorking_goesToReadyOnTheNextSetWithoutLogging() {
+        WorkoutMirror m = started(benchCurl());
+        press(m, WorkoutMirror.C_START, T0 + 1_000);
+        press(m, WorkoutMirror.C_SKIP_SET, T0 + 5_000);
+        WorkoutMirror.Snapshot s = m.state();
+        assertEquals(WorkoutMirror.READY, s.phase);
+        assertEquals("b1", m.currentStep().setId);
+        assertEquals(T0 + 5_000, s.phaseStartedAt);
+        assertEquals(80.0, s.pendingWeightKg, 0);
+        assertEquals(0, s.setsDone);
+        assertEquals(3, s.setsTotal); // skipped sets leave the total
+    }
+
+    @Test
+    public void skipSetDuringRest_skipsTheUpcomingSetAndKeepsTheRestRunning() {
+        WorkoutMirror m = started(benchCurl());
+        press(m, WorkoutMirror.C_START, T0 + 1_000);
+        press(m, WorkoutMirror.C_FINISH, T0 + 31_000);
+        press(m, WorkoutMirror.C_SKIP_SET, T0 + 40_000);
+        WorkoutMirror.Snapshot s = m.state();
+        assertEquals(WorkoutMirror.REST, s.phase);
+        assertEquals("b2", m.currentStep().setId);
+        assertEquals(Long.valueOf(T0 + 151_000), s.restEndsAt);
+        assertEquals("w1", s.logged.setId);
+        assertEquals(Integer.valueOf(8), s.pendingReps);
+    }
+
+    @Test
+    public void skipExercise_skipsTheRestOfTheExercise_andFinishingEverythingElseEndsInDone() {
+        WorkoutMirror m = started(benchCurl());
+        press(m, WorkoutMirror.C_SKIP_EXERCISE, T0 + 1_000);
+        WorkoutMirror.Snapshot s = m.state();
+        assertEquals(WorkoutMirror.READY, s.phase);
+        assertEquals("c1", m.currentStep().setId);
+        assertEquals(2, s.exerciseNo);
+        assertEquals(1, s.setsTotal);
+        press(m, WorkoutMirror.C_START, T0 + 2_000);
+        press(m, WorkoutMirror.C_FINISH, T0 + 30_000);
+        assertEquals(WorkoutMirror.DONE, m.state().phase);
+        assertEquals(1, m.state().setsDone);
+    }
+
+    @Test
+    public void skippingTheLastOpenSetDuringRestEndsInDone() {
+        WorkoutMirror m = started(benchCurl());
+        long t = T0;
+        for (int k = 0; k < 3; k++) {
+            press(m, WorkoutMirror.C_START, t += 1_000);
+            press(m, WorkoutMirror.C_FINISH, t += 30_000);
+        }
+        press(m, WorkoutMirror.C_SKIP_SET, t + 1_000);
+        assertEquals(WorkoutMirror.DONE, m.state().phase);
+        assertNull(m.state().restEndsAt);
+    }
+
+    @Test
+    public void adjustAndEndRest_moveTheCountdown() {
+        WorkoutMirror m = started(benchCurl());
+        press(m, WorkoutMirror.C_ADJUST_REST, 30, T0); // not resting: nothing
+        assertEquals(WorkoutMirror.READY, m.state().phase);
+        press(m, WorkoutMirror.C_START, T0 + 1_000);
+        press(m, WorkoutMirror.C_FINISH, T0 + 31_000); // rest ends at T0 + 151 s
+        press(m, WorkoutMirror.C_ADJUST_REST, 30, T0 + 40_000);
+        assertEquals(Long.valueOf(T0 + 181_000), m.state().restEndsAt);
+        assertEquals(Integer.valueOf(150), m.state().restSec);
+        press(m, WorkoutMirror.C_ADJUST_REST, -600, T0 + 41_000); // never before now
+        assertEquals(Long.valueOf(T0 + 41_000), m.state().restEndsAt);
+        assertEquals(Integer.valueOf(0), m.state().restSec);
+        press(m, WorkoutMirror.C_ADJUST_REST, 30, T0 + 50_000); // in overtime: from now
+        assertEquals(Long.valueOf(T0 + 80_000), m.state().restEndsAt);
+        press(m, WorkoutMirror.C_END_REST, T0 + 60_000);
+        assertEquals(Long.valueOf(T0 + 60_000), m.state().restEndsAt);
+        assertEquals(WorkoutMirror.REST, m.state().phase); // stays in rest (overtime)
+        long rev = m.state().rev;
+        press(m, WorkoutMirror.C_END_REST, T0 + 61_000); // already over: nothing
+        assertEquals(rev, m.state().rev);
+    }
+
+    @Test
+    public void end_finishesTheWorkoutAndDropsTheNativeUndoHistory() {
+        WorkoutMirror m = started(benchCurl());
+        press(m, WorkoutMirror.C_START, T0 + 1_000);
+        press(m, WorkoutMirror.C_FINISH, T0 + 31_000);
+        press(m, WorkoutMirror.C_END, T0 + 40_000);
+        WorkoutMirror.Snapshot s = m.state();
+        assertEquals(WorkoutMirror.DONE, s.phase);
+        assertTrue(s.ended);
+        assertNull(s.restEndsAt);
+        assertFalse(m.canUndo());
+        assertEquals(1, s.setsDone);
+    }
+
+    // ---- supersets and drop sets ---------------------------------------------------------------
+
+    /** A1 B1 A2 B2 (superset, 90 s after each round) then C1. */
+    static WorkoutMirror.Plan superset() {
+        return plan(
+            3,
+            step("a1", 0, 0, "Press", 1, 2, "normal", 20.0, 10, 0),
+            step("b1", 1, 0, "Row", 1, 2, "normal", 30.0, 10, 90),
+            step("a2", 0, 1, "Press", 2, 2, "normal", 20.0, 10, 0),
+            step("b2", 1, 1, "Row", 2, 2, "normal", 30.0, 10, 90),
+            step("c1", 2, 0, "Curl", 1, 1, "normal", 10.0, 12, 0)
+        );
+    }
+
+    @Test
+    public void superset_partnersFollowWithNoRest_andTheRoundRests() {
+        WorkoutMirror m = started(superset());
+        press(m, WorkoutMirror.C_START, T0);
+        press(m, WorkoutMirror.C_FINISH, T0 + 20_000);
+        assertEquals(WorkoutMirror.REST, m.state().phase);
+        assertEquals(Long.valueOf(T0 + 20_000), m.state().restEndsAt); // 0 s: straight on
+        assertEquals("b1", m.currentStep().setId);
+        press(m, WorkoutMirror.C_START, T0 + 21_000);
+        press(m, WorkoutMirror.C_FINISH, T0 + 40_000);
+        assertEquals(Long.valueOf(T0 + 130_000), m.state().restEndsAt);
+        assertEquals("a2", m.currentStep().setId);
+    }
+
+    @Test
+    public void skippingASupersetPartner_keepsTheRoundRestForTheOther() {
+        WorkoutMirror m = started(superset());
+        press(m, WorkoutMirror.C_SKIP_EXERCISE, T0); // skip the press (a1, a2)
+        assertEquals("b1", m.currentStep().setId);
+        assertEquals(3, m.state().setsTotal);
+        press(m, WorkoutMirror.C_START, T0 + 1_000);
+        press(m, WorkoutMirror.C_FINISH, T0 + 20_000);
+        assertEquals("b2", m.currentStep().setId);
+        assertEquals(Integer.valueOf(90), m.state().restSec); // max of the skipped stretch, not b1's 0
+    }
+
+    @Test
+    public void noRestBeforeADropSet_andSkippingOneUsesTheLongestRestInBetween() {
+        WorkoutMirror m = started(plan(
+            1,
+            step("s1", 0, 0, "Curl", 1, 3, "normal", 14.0, 10, 45), // a wrong rest before the drop is ignored
+            step("d1", 0, 1, "Curl", 2, 3, "drop", 10.0, 8, 60),
+            step("s2", 0, 2, "Curl", 3, 3, "normal", 14.0, 10, 0)
+        ));
+        assertEquals(0, m.restBetween(0, 1));
+        assertEquals(60, m.restBetween(0, 2));
+        press(m, WorkoutMirror.C_START, T0);
+        press(m, WorkoutMirror.C_FINISH, T0 + 20_000);
+        assertEquals(Integer.valueOf(0), m.state().restSec);
+        assertEquals(Long.valueOf(T0 + 20_000), m.state().restEndsAt);
+        assertEquals("d1", m.currentStep().setId);
+    }
+
+    // ---- the queue -----------------------------------------------------------------------------
+
+    @Test
+    public void pressesAreQueuedWithIncreasingSeqAboveTheSnapshotsNativeSeq() {
+        WorkoutMirror.Plan p = benchCurl();
+        WorkoutMirror m = new WorkoutMirror();
+        m.start(p, ready(p, 7, 12, T0));
+        WorkoutMirror.Command a = press(m, WorkoutMirror.C_START, T0 + 1);
+        WorkoutMirror.Command b = m.press(WorkoutMirror.C_FINISH, null, T0 + 2, WorkoutMirror.SRC_MEDIA);
+        WorkoutMirror.Command c = m.press(WorkoutMirror.C_REPS, 9.0, T0 + 3, "bogus");
+        assertEquals(13, a.seq);
+        assertEquals(14, b.seq);
+        assertEquals(15, c.seq);
+        assertEquals(WorkoutMirror.SRC_MEDIA, b.source);
+        assertEquals(WorkoutMirror.SRC_NOTIFICATION, c.source); // unknown source → notification
+        assertNull(m.press("jump", null, T0, WorkoutMirror.SRC_WATCH)); // unknown command
+        assertEquals(3, m.log().size());
+    }
+
+    @Test
+    public void drainReturnsAndClears_aNewJsContextGetsTheUnacknowledgedOnesAgain() {
+        WorkoutMirror m = started(benchCurl());
+        press(m, WorkoutMirror.C_START, T0 + 1);
+        press(m, WorkoutMirror.C_FINISH, T0 + 2);
+        List<WorkoutMirror.Command> first = m.drain();
+        assertEquals(2, first.size());
+        assertEquals(1, first.get(0).seq);
+        assertTrue(m.drain().isEmpty());
+        press(m, WorkoutMirror.C_ADJUST_REST, 30, T0 + 3);
+        assertEquals(1, m.drain().size());
+        m.resetDelivery();
+        assertEquals(3, m.drain().size()); // nothing acknowledged yet: all again
+    }
+
+    @Test
+    public void aJsSnapshotAcknowledgesCommands_andUnacknowledgedOnesReplayOnTopOfIt() {
+        WorkoutMirror.Plan p = benchCurl();
+        WorkoutMirror m = started(p);
+        press(m, WorkoutMirror.C_START, T0 + 1_000); // seq 1
+        press(m, WorkoutMirror.C_FINISH, T0 + 31_000); // seq 2
+        // JS applied seq 1 only (working, rev 1) and pushes that state.
+        WorkoutMirror.Snapshot js = ready(p, 1, 1, T0 + 1_000);
+        js.phase = WorkoutMirror.WORKING;
+        js.phaseStartedAt = T0 + 1_000;
+        assertTrue(m.update(js));
+        assertEquals(1, m.log().size());
+        assertEquals(2, m.log().get(0).seq);
+        // The display still shows the finish (seq 2 replayed on top).
+        assertEquals(WorkoutMirror.REST, m.state().phase);
+        assertEquals(Long.valueOf(T0 + 151_000), m.state().restEndsAt);
+        // The next press continues the sequence.
+        assertEquals(3, press(m, WorkoutMirror.C_END_REST, T0 + 40_000).seq);
+        // JS caught up (nativeSeq 3) with its own new plan: the log empties.
+        assertTrue(m.update(restSnapshot(p, 4, 3, T0 + 40_000)));
+        assertTrue(m.log().isEmpty());
+        assertTrue(m.drain().isEmpty());
+    }
+
+    static WorkoutMirror.Snapshot restSnapshot(WorkoutMirror.Plan p, long rev, long nativeSeq, long at) {
+        WorkoutMirror.Snapshot s = ready(p, rev, nativeSeq, at);
+        s.phase = WorkoutMirror.REST;
+        s.stepIndex = 1;
+        s.restEndsAt = at;
+        s.restSec = 120;
+        s.setsDone = 1;
+        s.updatedAt = at;
+        return s;
+    }
+
+    @Test
+    public void olderSnapshotsAreIgnored_aResetStateWithANewerTimeIsNot() {
+        WorkoutMirror.Plan p = benchCurl();
+        WorkoutMirror m = new WorkoutMirror();
+        m.start(p, ready(p, 10, 0, T0 + 10_000));
+        assertFalse(m.update(ready(p, 9, 0, T0 + 9_000)));
+        assertTrue(m.update(ready(p, 10, 0, T0 + 10_000))); // same rev: accepted
+        assertTrue(m.update(ready(p, 0, 0, T0 + 20_000))); // reset on the JS side, newer time
+        WorkoutMirror.Plan other = benchCurl();
+        other.sessionId = "s2";
+        assertTrue(m.start(other, ready(other, 0, 0, T0))); // another session always starts over
+        assertEquals("s2", m.plan().sessionId);
+    }
+
+    @Test
+    public void aNewSessionStartsTheQueueOver() {
+        WorkoutMirror.Plan p = benchCurl();
+        WorkoutMirror m = started(p);
+        press(m, WorkoutMirror.C_START, T0 + 1);
+        WorkoutMirror.Plan other = benchCurl();
+        other.sessionId = "s2";
+        m.start(other, ready(other, 0, 0, T0 + 5));
+        assertTrue(m.log().isEmpty());
+        assertEquals(1, press(m, WorkoutMirror.C_START, T0 + 6).seq);
+        m.clear();
+        assertFalse(m.active());
+        assertNull(m.press(WorkoutMirror.C_START, null, T0, WorkoutMirror.SRC_WATCH));
+    }
+
+    @Test
+    public void restoreRebuildsTheDisplayedStateFromThePersistedParts() {
+        WorkoutMirror.Plan p = benchCurl();
+        WorkoutMirror a = started(p);
+        press(a, WorkoutMirror.C_START, T0 + 1_000);
+        press(a, WorkoutMirror.C_FINISH, T0 + 31_000);
+        WorkoutMirror b = new WorkoutMirror();
+        b.restore(a.plan(), a.jsSnapshot(), new ArrayList<>(a.log()), a.lastSeq());
+        assertEquals(WorkoutMirror.REST, b.state().phase);
+        assertEquals(a.state().restEndsAt, b.state().restEndsAt);
+        assertTrue(b.canUndo());
+        assertEquals(3, press(b, WorkoutMirror.C_END_REST, T0 + 40_000).seq);
+        assertEquals(3, b.drain().size()); // a new process has delivered nothing yet
+    }
+
+    @Test
+    public void outOfRangeCursorIsInert() {
+        WorkoutMirror.Plan p = benchCurl();
+        WorkoutMirror.Snapshot s = ready(p, 0, 0, T0);
+        s.stepIndex = 99;
+        WorkoutMirror m = new WorkoutMirror();
+        m.start(p, s);
+        assertNull(m.currentStep());
+        press(m, WorkoutMirror.C_START, T0 + 1);
+        press(m, WorkoutMirror.C_SKIP_SET, T0 + 2);
+        assertEquals(WorkoutMirror.READY, m.state().phase);
+        assertNotNull(m.state());
+    }
+}
