@@ -17,6 +17,8 @@ import android.media.AudioManager;
 import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.VibrationAttributes;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
@@ -309,7 +311,7 @@ final class RestTimerNotifications {
             applyPatch(s, p);
             s.mark("start", "js");
             NotificationManagerCompat.from(ctx).cancel(ID_FINISHED); // stale "rest over" from the last set
-            render(ctx, s);
+            render(ctx, s, true);
             save(ctx, s);
             return s;
         }
@@ -321,7 +323,7 @@ final class RestTimerNotifications {
             if (!s.active) return s; // e.g. Skip was tapped in the shade a moment earlier: JS adopts
             applyPatch(s, p);
             s.mark("update", "js");
-            render(ctx, s);
+            render(ctx, s, true);
             save(ctx, s);
             return s;
         }
@@ -540,8 +542,8 @@ final class RestTimerNotifications {
         s.mark("finished", source);
         cancelAlarm(ctx);
         NotificationManagerCompat.from(ctx).cancel(ID_COUNTDOWN);
-        // While a workout session runs, its own alert (WorkoutSession) is the one "rest over" cue.
-        if (alertAllowed && !RestTimerPlugin.isAppVisible() && !WorkoutSession.suppressesRestTimer(ctx)) alert(ctx, s);
+        // A rest the workout session shows gets the session's own alert (WorkoutSession): one "rest over" cue.
+        if (alertAllowed && !RestTimerPlugin.isAppVisible() && !WorkoutSession.coversRest(ctx, s.endsAt)) alert(ctx, s);
         save(ctx, s);
         return s;
     }
@@ -551,6 +553,15 @@ final class RestTimerNotifications {
     // =========================================================================================
 
     private static void render(Context ctx, State s) {
+        render(ctx, s, false);
+    }
+
+    /**
+     * @param fromJs a JS start / update: while a workout session is open, the countdown is posted a
+     *               moment later, so the session's next snapshot can claim the rest first (JS sends
+     *               the two calls in either order) and no second notification flashes up.
+     */
+    private static void render(Context ctx, State s, boolean fromJs) {
         if (!s.active) {
             cancelAlarm(ctx);
             NotificationManagerCompat.from(ctx).cancel(ID_COUNTDOWN);
@@ -563,12 +574,59 @@ final class RestTimerNotifications {
         } else {
             s.exactAlarm = scheduleAlarm(ctx, s);
         }
-        if (WorkoutSession.suppressesRestTimer(ctx)) {
-            // Exactly one ongoing notification: the workout session's shows the rest. The timer state
+        main.removeCallbacks(deferredCountdown);
+        if (WorkoutSession.coversRest(ctx, s.running() ? s.endsAt : 0L)) {
+            // Exactly one ongoing notification: the workout session's shows this rest. The timer state
             // and its end alarm keep running (JS still gets "finished").
             NotificationManagerCompat.from(ctx).cancel(ID_COUNTDOWN);
         } else if (!s.dismissed) {
+            if (fromJs && WorkoutSession.isOpen(ctx)) {
+                deferredCtx = ctx.getApplicationContext();
+                main.postDelayed(deferredCountdown, SESSION_CLAIM_MS);
+            } else {
+                post(ctx, ID_COUNTDOWN, buildCountdown(ctx, s));
+            }
+        }
+    }
+
+    /** How long a JS-started countdown waits for an open workout session to claim its rest. */
+    private static final long SESSION_CLAIM_MS = 1_500L;
+    private static final Handler main = new Handler(Looper.getMainLooper());
+    private static volatile Context deferredCtx;
+
+    /** Posts the countdown unless, meanwhile, the rest ended, was swiped away or the session claimed it. */
+    private static final Runnable deferredCountdown = () -> {
+        Context ctx = deferredCtx;
+        if (ctx == null) return;
+        synchronized (LOCK) {
+            State s = load(ctx);
+            if (!s.active || s.dismissed) return;
+            if (s.running() && System.currentTimeMillis() >= s.endsAt) return; // finishing: snapshot() / the alarm decide
+            if (WorkoutSession.coversRest(ctx, s.running() ? s.endsAt : 0L)) return;
             post(ctx, ID_COUNTDOWN, buildCountdown(ctx, s));
+        }
+    };
+
+    // =========================================================================================
+    // Read by the workout session (lock-free prefs reads; WorkoutSession's lock may be held)
+    // =========================================================================================
+
+    /** End of the running rest, epoch ms; 0 when no rest runs (none, paused or over). */
+    static long runningRestEndsAt(Context ctx) {
+        long a = activeRestEndsAt(ctx);
+        return a > 0L ? a : 0L;
+    }
+
+    /** End of the running rest, epoch ms; 0 for a paused rest; -1 when no rest is active. */
+    static long activeRestEndsAt(Context ctx) {
+        try {
+            SharedPreferences p = prefs(ctx);
+            if (!p.getBoolean("active", false)) return -1L;
+            if (p.getInt("pausedLeftSec", -1) > 0) return 0L;
+            long endsAt = p.getLong("endsAt", 0L);
+            return endsAt > 0L ? endsAt : -1L;
+        } catch (RuntimeException e) {
+            return -1L;
         }
     }
 

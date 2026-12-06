@@ -224,8 +224,13 @@ final class WorkoutNotifications {
     // The ongoing notification
     // =========================================================================================
 
+    /**
+     * @param fgs posted as the foreground service's notification: on Android 8-15 it is then
+     *            colourised with the accent (the platform colours no other notification, so a plain
+     *            one keeps the shade's own colours, and the custom views their theme text colours).
+     */
     @SuppressWarnings("deprecation") // setPriority: API 24-25 have no channels
-    static Notification ongoing(Context ctx, Frame f, int accent) {
+    static Notification ongoing(Context ctx, Frame f, int accent, boolean fgs) {
         Texts t = new Texts(ctx, f.plan.locale);
         ensureChannels(ctx, t);
         Notification.Builder b = builder(ctx, CH_SESSION)
@@ -287,19 +292,20 @@ final class WorkoutNotifications {
             actions.add(action(ctx, t.s(R.string.ws_action_start), WorkoutMirror.C_START, null, REQ_START, f));
         }
 
-        b.setContentTitle(title).setContentText(text).setSubText(sub);
-        if (chronoAt > 0) {
-            b.setWhen(chronoAt).setShowWhen(true).setUsesChronometer(true);
-            if (Build.VERSION.SDK_INT >= 24) b.setChronometerCountDown(countDown);
-        } else {
-            b.setShowWhen(false).setUsesChronometer(false);
-        }
+        b.setContentTitle(title).setContentText(text);
         for (Notification.Action a : actions) b.addAction(a);
 
         WorkoutProgress pg = WorkoutProgress.of(f.plan, s);
         if (Build.VERSION.SDK_INT >= 36) {
             // Android 16: system-rendered progress (no custom views: a Live Update must be a standard
-            // template, uncolorized, ongoing, with a title).
+            // template, uncolorized, ongoing, with a title). The header carries the progress text
+            // and the system chronometer.
+            b.setSubText(sub);
+            if (chronoAt > 0) {
+                b.setWhen(chronoAt).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(countDown);
+            } else {
+                b.setShowWhen(false).setUsesChronometer(false);
+            }
             Notification.ProgressStyle style = new Notification.ProgressStyle().setStyledByProgress(true);
             for (int len : pg.segments) style.addProgressSegment(new Notification.ProgressStyle.Segment(len).setColor(accent));
             for (int p : pg.points) style.addProgressPoint(new Notification.ProgressStyle.Point(p).setColor(accent));
@@ -310,12 +316,58 @@ final class WorkoutNotifications {
             // as an extra it compiles against API 36 and is ignored where unsupported.
             extras.putBoolean("android.requestPromotedOngoing", true);
             b.addExtras(extras);
-        } else if (Build.VERSION.SDK_INT >= 24) {
-            RemoteViews small = views(ctx, R.layout.notif_workout_collapsed, t, f, title, text, chip, null, null, chronoAt, countDown, pg);
-            RemoteViews big = views(ctx, R.layout.notif_workout_expanded, t, f, title, text, chip, next, sub, chronoAt, countDown, pg);
+        } else {
+            // Android 7-15: the custom views carry the timer and the progress text, so the decorated
+            // header shows neither (no second chronometer, no second "11/32").
+            b.setShowWhen(false).setUsesChronometer(false);
+            Ink ink = Build.VERSION.SDK_INT >= 26 && fgs ? Ink.on(ctx, accent) : null;
+            if (Build.VERSION.SDK_INT >= 26 && ink != null) b.setColorized(true);
+            RemoteViews small = views(ctx, R.layout.notif_workout_collapsed, t, f, title, text, chip, null, null, chronoAt, countDown, pg, ink);
+            RemoteViews big = views(ctx, R.layout.notif_workout_expanded, t, f, title, text, chip, next, sub, chronoAt, countDown, pg, ink);
             b.setStyle(new Notification.DecoratedCustomViewStyle()).setCustomContentView(small).setCustomBigContentView(big);
         }
         return b.build();
+    }
+
+    /**
+     * Text colours for the custom views on an accent-coloured (colourised) notification: dark ink
+     * from workout_session_colors.xml, used only when both ink colours reach 4.5:1 on the accent
+     * (else the notification is not colourised at all).
+     */
+    static final class Ink {
+        final int primary;
+        final int secondary;
+        final int accent;
+
+        private Ink(int primary, int secondary, int accent) {
+            this.primary = primary;
+            this.secondary = secondary;
+            this.accent = accent;
+        }
+
+        static Ink on(Context ctx, int accent) {
+            int bg = accent | 0xFF000000;
+            int primary = ctx.getColor(R.color.ws_ink);
+            int secondary = ctx.getColor(R.color.ws_ink_secondary);
+            if (contrast(primary, bg) < 4.5 || contrast(secondary, bg) < 4.5) return null;
+            return new Ink(primary, secondary, bg);
+        }
+    }
+
+    /** WCAG contrast ratio of two opaque colours (1..21). */
+    static double contrast(int a, int b) {
+        double la = luminance(a);
+        double lb = luminance(b);
+        return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+    }
+
+    private static double luminance(int argb) {
+        return 0.2126 * channel((argb >> 16) & 0xFF) + 0.7152 * channel((argb >> 8) & 0xFF) + 0.0722 * channel(argb & 0xFF);
+    }
+
+    private static double channel(int c8) {
+        double c = c8 / 255.0;
+        return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
     }
 
     /** A minimal notification for a service start that found no session (removed right away). */
@@ -352,13 +404,20 @@ final class WorkoutNotifications {
         String sub,
         long chronoAt,
         boolean countDown,
-        WorkoutProgress pg
+        WorkoutProgress pg,
+        Ink ink
     ) {
         RemoteViews v = new RemoteViews(ctx.getPackageName(), layout);
         // The plan's language decides the direction, also when the system language differs.
         v.setInt(R.id.ws_root, "setLayoutDirection", t.rtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
         v.setTextViewText(R.id.ws_title, title);
         v.setTextViewText(R.id.ws_line, text);
+        if (ink != null) {
+            // On the accent background the theme's text colours (white in a dark shade) would be unreadable.
+            v.setTextColor(R.id.ws_title, ink.primary);
+            v.setTextColor(R.id.ws_chrono, ink.primary);
+            v.setTextColor(R.id.ws_line, ink.secondary);
+        }
         if (chronoAt > 0) {
             long base = SystemClock.elapsedRealtime() + (chronoAt - f.now);
             v.setChronometer(R.id.ws_chrono, base, null, true);
@@ -369,6 +428,13 @@ final class WorkoutNotifications {
         }
         if (layout == R.layout.notif_workout_expanded) {
             v.setTextViewText(R.id.ws_chip, chip);
+            if (ink != null) {
+                // The accent chip would vanish on the accent background: ink chip, accent letters.
+                v.setInt(R.id.ws_chip, "setBackgroundResource", R.drawable.ws_chip_bg_ink);
+                v.setTextColor(R.id.ws_chip, ink.accent);
+                v.setTextColor(R.id.ws_next, ink.secondary);
+                v.setTextColor(R.id.ws_progress_text, ink.secondary);
+            }
             if (next != null && !next.isEmpty()) {
                 v.setTextViewText(R.id.ws_next, next);
                 v.setViewVisibility(R.id.ws_next, View.VISIBLE);
@@ -376,11 +442,16 @@ final class WorkoutNotifications {
                 v.setViewVisibility(R.id.ws_next, View.GONE);
             }
             v.setTextViewText(R.id.ws_progress_text, sub != null ? sub : "");
+            // Two bars with fixed tints (a ProgressBar tint is not settable remotely before Android 12):
+            // accent on the shade's background, ink on the accent background.
+            int shown = ink != null ? R.id.ws_progress_ink : R.id.ws_progress;
+            int hidden = ink != null ? R.id.ws_progress : R.id.ws_progress_ink;
+            v.setViewVisibility(hidden, View.GONE);
             if (pg.max > 0) {
-                v.setProgressBar(R.id.ws_progress, pg.max, pg.progress, false);
-                v.setViewVisibility(R.id.ws_progress, View.VISIBLE);
+                v.setProgressBar(shown, pg.max, pg.progress, false);
+                v.setViewVisibility(shown, View.VISIBLE);
             } else {
-                v.setViewVisibility(R.id.ws_progress, View.GONE);
+                v.setViewVisibility(shown, View.GONE);
             }
         }
         return v;

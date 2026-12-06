@@ -51,12 +51,22 @@ public class WorkoutSessionPlugin extends Plugin {
         Context ctx = getContext();
         // A new JS context: commands queued but not acknowledged are delivered again on the next drain.
         WorkoutSession.onBridgeLoaded(ctx);
+        // With the watch toggle on, the companion runs from app start, so a watch app opened with no
+        // workout open gets its idle state in reply to 'hello'.
+        if (WorkoutSession.garminEnabled(ctx)) GarminLink.get(ctx).setEnabled(true);
         Activity a = getActivity();
         pendingRoute = a != null ? routeOf(a.getIntent()) : null;
         if (pendingRoute != null && a != null) a.getIntent().removeExtra(WorkoutNotifications.EXTRA_ROUTE);
         getBridge()
             .addWebViewListener(
                 new WebViewListener() {
+                    @Override
+                    public void onPageStarted(WebView webView) {
+                        // A reload in the same bridge (location.reload(), renderer restart): commands the
+                        // old page drained but never acknowledged are delivered again.
+                        WorkoutSession.onPageStarted(getContext());
+                    }
+
                     @Override
                     public void onPageLoaded(WebView webView) {
                         String r = pendingRoute;

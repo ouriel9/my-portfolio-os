@@ -68,10 +68,12 @@ public class WorkoutSessionService extends Service {
                 startForeground(WorkoutNotifications.ID_ONGOING, n);
             }
         } catch (RuntimeException e) {
-            // e.g. a sticky restart while Forma is in the background (12+): WorkoutSession keeps
-            // posting the notification as a plain one.
+            // e.g. a sticky restart after process death while Forma is in the background (12+): the
+            // old notification died with the process, so post it again as a plain one (and re-arm
+            // the alarm, reconnect the watch); the service starts again on the next resume.
             running = false;
             stopSelf(startId);
+            if (!ended) WorkoutSession.onServiceStartFailed(this);
             return START_NOT_STICKY;
         }
         if (ended) {

@@ -22,8 +22,9 @@ import java.util.Map;
  * notes and limits in docs/NATIVE-V2.md). Uses the Connect IQ Mobile SDK in WIRELESS mode, which
  * talks to the watch through the Garmin Connect app:
  * <ul>
+ *   <li>runs from app start while the watch toggle is on, so a 'hello' always gets an answer;</li>
  *   <li>sends {t:'state'} on every session change, on the watch's 'hello' and every 30 s while a
- *       workout is active ({t:'state', ph:'idle'} when it ends);</li>
+ *       workout is active ({t:'state', ph:'idle'} when it ends or none is open);</li>
  *   <li>queues the watch's {t:'cmd'} presses like notification buttons (source 'watch');</li>
  *   <li>reports a status for Settings (getGarminStatus).</li>
  * </ul>
@@ -39,6 +40,17 @@ final class GarminLink {
     private static final long HEARTBEAT_MS = 30_000L;
     private static final long DEDUPE_MS = 1_500L;
     private static final long SEND_TIMEOUT_MS = 10_000L;
+    /** After a failed start (Garmin Connect updating, its service not answering): retry 30 s, 60 s, … up to 5 min. */
+    private static final long RETRY_MIN_MS = 30_000L;
+    private static final long RETRY_MAX_MS = 5L * 60_000L;
+    /** A start that has not reached onSdkReady after this long counts as failed. */
+    private static final long START_TIMEOUT_MS = 60_000L;
+    /**
+     * The watch app has a Connect IQ Store listing. While it is sideloaded (not published),
+     * ConnectIQ.openStore() would land on an empty store page, so "open the watch app" opens
+     * Garmin Connect instead.
+     */
+    static final boolean STORE_LISTED = false;
 
     interface StatusCallback {
         void onStatus(String state, String device);
@@ -64,6 +76,13 @@ final class GarminLink {
     // ---- main thread only --------------------------------------------------------------------
     private ConnectIQ ciq;
     private Sdk sdk = Sdk.OFF;
+    /** Bumped on every start and teardown: callbacks of an older start are ignored. */
+    private int generation;
+    private long startingSince;
+    /** UNAVAILABLE only because Garmin Connect is not installed (retried as soon as it is). */
+    private boolean gcmMissing;
+    private long retryDelayMs = RETRY_MIN_MS;
+    private long nextRetryAt;
     private final Map<Long, IQDevice> devices = new LinkedHashMap<>();
     /** Per device: the watch app as Garmin Connect reported it (null = not known yet). */
     private final Map<Long, IQApp> apps = new HashMap<>();
@@ -93,6 +112,7 @@ final class GarminLink {
             sessionActive = active;
             if (!enabled()) return;
             ensureStarted();
+            maybeRetry();
             sendToAll();
             if (active && !wasActive) scheduleHeartbeat();
         });
@@ -100,8 +120,13 @@ final class GarminLink {
 
     void setEnabled(boolean on) {
         main.post(() -> {
-            if (on) ensureStarted();
-            else shutdown();
+            if (on) {
+                ensureStarted();
+                maybeRetry();
+            } else {
+                main.removeCallbacks(heartbeat);
+                teardown();
+            }
         });
     }
 
@@ -112,18 +137,21 @@ final class GarminLink {
                 cb.onStatus("disabled", null);
                 return;
             }
-            if (sdk == Sdk.UNAVAILABLE && gcmInstalled()) sdk = Sdk.OFF; // Garmin Connect installed meanwhile
             ensureStarted();
+            maybeRetry(); // Garmin Connect installed meanwhile: at once; a failed start: on the backoff
             if (sdk == Sdk.READY) refreshDevices();
             reportStatus(cb);
         });
     }
 
-    /** Opens the watch app's Connect IQ store page (Garmin Connect), else Garmin Connect / its store listing. */
+    /**
+     * Opens Garmin Connect (where the watch's Connect IQ apps are managed), else its Play listing.
+     * The watch app's own store page only once it is published ({@link #STORE_LISTED}).
+     */
     void openStore(Runnable done) {
         main.post(() -> {
             boolean opened = false;
-            if (sdk == Sdk.READY && ciq != null) {
+            if (STORE_LISTED && sdk == Sdk.READY && ciq != null) {
                 try {
                     opened = ciq.openStore(APP_ID);
                 } catch (Exception | LinkageError e) {
@@ -169,50 +197,82 @@ final class GarminLink {
         // receiver, and with autoUI it would show a dialog. Neither is wanted.
         if (!gcmInstalled()) {
             sdk = Sdk.UNAVAILABLE;
+            gcmMissing = true;
             return;
         }
+        gcmMissing = false;
         sdk = Sdk.STARTING;
+        startingSince = SystemClock.elapsedRealtime();
+        final int gen = ++generation;
         try {
-            ciq = ConnectIQ.getInstance(app, ConnectIQ.IQConnectType.WIRELESS);
+            if (ciq == null) ciq = ConnectIQ.getInstance(app, ConnectIQ.IQConnectType.WIRELESS);
             ciq.initialize(app, false, new ConnectIQ.ConnectIQListener() {
                 @Override
                 public void onSdkReady() {
+                    if (gen != generation) return;
                     sdk = Sdk.READY;
-                    refreshDevices();
-                    sendToAll();
-                    if (sessionActive) scheduleHeartbeat();
+                    retryDelayMs = RETRY_MIN_MS;
+                    refreshDevices(); // listens for 'hello' also with no workout open (answered with ph:'idle')
+                    if (sessionActive) {
+                        sendToAll();
+                        scheduleHeartbeat();
+                    }
                 }
 
                 @Override
                 public void onInitializeError(ConnectIQ.IQSdkErrorStatus status) {
-                    sdk = Sdk.UNAVAILABLE;
+                    if (gen != generation) return;
+                    failed();
                 }
 
                 @Override
                 public void onSdkShutDown() {
-                    sdk = Sdk.OFF;
+                    if (gen != generation) return;
+                    // Garmin Connect's service went away (an update, a crash). The SDK keeps its binding,
+                    // which normally reconnects by itself (onSdkReady again); if it does not within
+                    // START_TIMEOUT_MS, maybeRetry() starts over.
+                    sdk = Sdk.STARTING;
+                    startingSince = SystemClock.elapsedRealtime();
                     clearDevices();
                 }
             });
         } catch (Exception | LinkageError e) {
             // e.g. a missing runtime dependency or an SDK / Garmin Connect mismatch
-            sdk = Sdk.UNAVAILABLE;
-            ciq = null;
+            failed();
         }
     }
 
-    private void shutdown() {
-        main.removeCallbacks(heartbeat);
-        if (ciq != null && (sdk == Sdk.READY || sdk == Sdk.STARTING)) {
+    /** A start failed: UNAVAILABLE until the next retry (exponential backoff). */
+    private void failed() {
+        sdk = Sdk.UNAVAILABLE;
+        clearDevices();
+        nextRetryAt = SystemClock.elapsedRealtime() + retryDelayMs;
+        retryDelayMs = Math.min(retryDelayMs * 2, RETRY_MAX_MS);
+    }
+
+    /**
+     * Called from every session change, the heartbeat and the status poll: a start that hangs
+     * counts as failed, and a failed one starts over once its backoff has passed (or at once when
+     * Garmin Connect was missing and is installed now).
+     */
+    private void maybeRetry() {
+        if (!enabled()) return;
+        long now = SystemClock.elapsedRealtime();
+        if (sdk == Sdk.STARTING && now - startingSince > START_TIMEOUT_MS) failed();
+        if (sdk != Sdk.UNAVAILABLE) return;
+        if (gcmMissing ? !gcmInstalled() : now < nextRetryAt) return;
+        teardown(); // the failed attempt's receiver and binding first, so they are never doubled
+        ensureStarted();
+    }
+
+    /** Ends the SDK instance (receiver, binding, listeners), whatever state it reached. */
+    private void teardown() {
+        generation++; // its onSdkShutDown (and any late callback) is ignored
+        if (ciq != null) {
             try {
-                ciq.unregisterAllForEvents();
+                ciq.shutdown(app); // also unregisterAllForEvents(); throws when never initialized
             } catch (Exception | LinkageError ignored) {
-                // not initialized
-            }
-            try {
-                ciq.shutdown(app);
-            } catch (Exception | LinkageError ignored) {
-                // not initialized
+                // not initialized: nothing registered
             }
         }
         sdk = Sdk.OFF;
@@ -367,6 +427,8 @@ final class GarminLink {
                 latest = WorkoutSession.watchState(app); // fresh ts / el / rl
                 refreshDevices();
                 sendToAll();
+            } else {
+                maybeRetry();
             }
             main.postDelayed(this, HEARTBEAT_MS);
         }

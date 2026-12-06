@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Workout notification, expanded content (DecoratedCustomViewStyle, Android 7-15): phase chip,
-     exercise and timer; the set line; what comes next; workout progress text and bar. -->
+     exercise and timer; the set line; what comes next; workout progress text and bar. Text colours
+     are set from Java when the notification is colourised (WorkoutNotifications.Ink). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/ws_root"
     android:layout_width="match_parent"
@@ -94,4 +95,17 @@
         android:max="100"
         android:progressBackgroundTint="@color/ws_track"
         android:progressTint="@color/ws_accent" />
+
+    <!-- The same bar on the accent background of a colourised notification (ink on yellow). -->
+    <ProgressBar
+        android:id="@+id/ws_progress_ink"
+        style="@android:style/Widget.Material.ProgressBar.Horizontal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:indeterminate="false"
+        android:max="100"
+        android:progressBackgroundTint="@color/ws_ink_track"
+        android:progressTint="@color/ws_ink"
+        android:visibility="gone" />
 </LinearLayout>

@@ -22,7 +22,7 @@
     <string name="ws_chip_working">סט</string>
     <string name="ws_chip_rest">מנוחה</string>
     <string name="ws_chip_ready">הבא</string>
-    <string name="ws_chip_done">סיום</string>
+    <string name="ws_chip_done">הושלם</string>
 
     <string name="ws_action_finish">סיום סט</string>
     <string name="ws_action_start">התחלת סט</string>
