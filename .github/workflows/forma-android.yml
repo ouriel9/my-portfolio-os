@@ -17,6 +17,10 @@ on:
         description: 'Send the APK to the Telegram chat'
         type: boolean
         default: true
+      note:
+        description: 'Telegram caption line (optional; default: the commit subject)'
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -121,7 +125,7 @@ jobs:
 
       # ---- optional: send the APK to the owner's Telegram chat ---------------------------------
       # Secrets: TELEGRAM_BOT_TOKEN (the bot that posts into the chat), TELEGRAM_CHAT_ID (that chat's id).
-      # Caption: a commit-message line "Telegram: <text>" if there is one, else the commit subject.
+      # Caption: the manual run's "note" input, else a commit-message line "Telegram: <text>", else the commit subject.
       # A failed send never fails the build.
       - name: Send APK to Telegram
         if: >-
@@ -134,6 +138,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          NOTE: ${{ inputs.note }}
           RUN_NUMBER: ${{ github.run_number }}
         run: |
           set -euo pipefail
@@ -145,7 +150,8 @@ jobs:
           out="$RUNNER_TEMP/Forma.apk"
           cp "$apk" "$out"
           msg="${COMMIT_MESSAGE:-$(git log -1 --format=%B)}"
-          note=$(printf '%s\n' "$msg" | sed -n 's/^Telegram:[[:space:]]*//p' | head -n 1)
+          note="${NOTE:-}"
+          [ -n "$note" ] || note=$(printf '%s\n' "$msg" | sed -n 's/^Telegram:[[:space:]]*//p' | head -n 1)
           [ -n "$note" ] || note=$(printf '%s\n' "$msg" | head -n 1 | sed 's/\[telegram\]//g; s/[[:space:]]*$//')
           caption="Forma 2.0 · build ${RUN_NUMBER} (${kind}) · ${GITHUB_SHA::7}
           ${note}"
