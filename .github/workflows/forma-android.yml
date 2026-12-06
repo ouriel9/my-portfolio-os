@@ -155,11 +155,13 @@ jobs:
           [ -n "$note" ] || note=$(printf '%s\n' "$msg" | head -n 1 | sed 's/\[telegram\]//g; s/[[:space:]]*$//')
           caption="Forma 2.0 · build ${RUN_NUMBER} (${kind}) · ${GITHUB_SHA::7}
           ${note}"
+          tok=$(printf '%s' "$TELEGRAM_BOT_TOKEN" | tr -d '[:space:]'); tok="${tok#bot}"
+          chat=$(printf '%s' "$TELEGRAM_CHAT_ID" | tr -d '[:space:]')
           code=$(curl -sS -o "$RUNNER_TEMP/telegram.json" -w '%{http_code}' \
-            --form-string "chat_id=${TELEGRAM_CHAT_ID}" \
+            --form-string "chat_id=${chat}" \
             --form-string "caption=${caption:0:1000}" \
             -F "document=@${out};type=application/vnd.android.package-archive" \
-            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument")
+            "https://api.telegram.org/bot${tok}/sendDocument")
           if [ "$code" != "200" ]; then
             echo "::warning::Telegram sendDocument returned HTTP $code: $(head -c 300 "$RUNNER_TEMP/telegram.json")"
             exit 1
