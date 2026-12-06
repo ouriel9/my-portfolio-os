@@ -1,0 +1,249 @@
+{
+  "id": "leg-press",
+  "cues": [
+    {
+      "id": "back-on-pad",
+      "text": {
+        "he": "אגן, גב וראש צמודים לכרית לאורך כל הסט",
+        "en": "Hips, back and head stay on the pad for the whole set"
+      },
+      "detail": {
+        "he": "לשבת עמוק במושב כך שעצם הזנב והגב התחתון נוגעים בכרית, והראש נשען על משענת הראש. הכרית היא נקודת המשען של התרגיל: כל עוד האגן צמוד אליה, הגב התחתון ניטרלי והעומס עובר לירכיים ולישבן. אם האגן מתרומם, הגב התחתון מתכופף תחת משקל כבד – וזה הסיכון העיקרי בלחיצת רגליים. בדיקה: לאורך כל החזרה מרגישים את הגב התחתון לוחץ על הכרית באותה עוצמה.",
+        "en": "Sit deep in the seat so your tailbone and lower back touch the pad, with your head resting on the headrest. The pad is the anchor of the exercise: as long as your pelvis stays on it, your lower back is neutral and the load goes to your thighs and glutes. If your pelvis lifts, your lower back bends under a heavy load – the main risk in the leg press. Self-check: throughout the rep you feel your lower back pressing into the pad with the same pressure."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.95,
+        "view": "side",
+        "highlight": [
+          "pelvis",
+          "lumbar",
+          "headPivot"
+        ]
+      }
+    },
+    {
+      "id": "foot-placement",
+      "text": {
+        "he": "כפות רגליים באמצע המשטח, ברוחב אגן־כתפיים, אצבעות מעט החוצה",
+        "en": "Feet mid-platform, hip- to shoulder-width, toes turned out a little"
+      },
+      "detail": {
+        "he": "להניח את כפות הרגליים במלואן באמצע המשטח, העקבים בערך 25-35 ס״מ זה מזה והאצבעות פתוחות 10-30 מעלות. המיקום האמצעי מחלק את העבודה בין הארבע־ראשי לישבן ומאפשר לרדת עמוק בלי שהעקבים יתרוממו. רגליים נמוכות מדי מרימות את העקבים ומעמיסות על הברכיים; גבוהות מדי מפחיתות את העבודה של הארבע־ראשי. בדיקה: בתחתית העקבים עדיין על המשטח והברכיים מעל האצבעות.",
+        "en": "Place your whole feet in the middle of the platform, heels about 25–35 cm apart and toes turned out 10–30°. The middle position shares the work between quads and glutes and lets you go deep without your heels lifting. Feet too low lift the heels and load the knees; too high cut down the quads' share of the work. Self-check: at the bottom your heels are still on the platform and your knees are over your toes."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.95,
+        "view": "front",
+        "highlight": [
+          "lHeel",
+          "rHeel",
+          "lToe",
+          "rToe"
+        ]
+      }
+    },
+    {
+      "id": "hands-on-handles",
+      "text": {
+        "he": "ידיים על הידיות שבצדדים – אף פעם לא על הברכיים",
+        "en": "Hands on the side handles – never pushing on your knees"
+      },
+      "detail": {
+        "he": "לאחוז בידיות שבצדי המושב ולמשוך אותן קלות – זה מצמיד את האגן למושב. דחיפה עם הידיים על הברכיים כדי 'לסיים' חזרה מורידה עומס מהרגליים ומכניסה לחץ לא מאוזן על הברכיים. אם צריך את הידיים כדי לעלות – המשקל כבד מדי או שהסט נגמר. התחושה הנכונה: הידיים רק מקבעות את הגוף, הרגליים עושות את כל העבודה.",
+        "en": "Grip the handles beside the seat and pull on them lightly – this pins your hips to the seat. Pushing on your knees with your hands to 'finish' a rep takes load off the legs and puts uneven pressure on the knees. If you need your hands to get up, the weight is too heavy or the set is over. The right feel: your hands only anchor your body, your legs do all the work."
+      }
+    },
+    {
+      "id": "slow-descent",
+      "text": {
+        "he": "להוריד את המשטח לאט, 3 שניות, ולעצור שנייה בתחתית",
+        "en": "Lower the sled slowly over 3 seconds and pause 1 second at the bottom"
+      },
+      "detail": {
+        "he": "לכופף ברכיים וירכיים יחד ולתת למשטח לרדת לאט ובשליטה, ואז לעצור שנייה בתחתית לפני הדחיפה. העצירה מבטלת את ההקפצה מהתחתית – כך השרירים הם שמתחילים את הדחיפה, ולא האלסטיות של הרקמות. עגלה כבדה שנופלת מהר קשה לעצור בבטחה, והאגן נוטה להתגלגל ולהתרומם. בדיקה: לספור שלוש בירידה ואחת בתחתית.",
+        "en": "Bend your knees and hips together and let the sled come down slowly and under control, then pause for a second at the bottom before you press. The pause removes the bounce out of the bottom, so your muscles start the press instead of the springiness of the tissues. A heavy sled that drops fast is hard to stop safely, and your pelvis tends to roll and lift. Self-check: count three on the way down and one at the bottom."
+      },
+      "diagram": {
+        "kind": "tempo",
+        "phases": [
+          {
+            "label": {
+              "he": "ירידה",
+              "en": "Lower"
+            },
+            "sec": 3
+          },
+          {
+            "label": {
+              "he": "עצירה",
+              "en": "Pause"
+            },
+            "sec": 1
+          },
+          {
+            "label": {
+              "he": "דחיפה",
+              "en": "Press"
+            },
+            "sec": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "knees-over-toes",
+      "text": {
+        "he": "ברכיים בקו האצבע השנייה־שלישית – לא קורסות פנימה",
+        "en": "Knees track over your 2nd–3rd toes – they never cave in"
+      },
+      "detail": {
+        "he": "לאורך כל התנועה הברכיים נעות בכיוון שהאצבעות מצביעות אליו, מעל האצבע השנייה והשלישית. כשהברכיים קורסות פנימה, במיוחד בדרך למעלה, נוצר על הברך עומס של פיתול, שהיא לא בנויה לו. כדי להחזיק את הקו – לחשוב 'לפתוח את הברכיים מעט החוצה' ולדחוף את המשטח באופן שווה בשתי הרגליים. בדיקה: להסתכל על הברכיים בדחיפה; אם הן נכנסות פנימה, להוריד משקל.",
+        "en": "Throughout the movement your knees travel in the direction your toes point, over the 2nd and 3rd toes. When the knees cave in, especially on the way up, the knee gets a twisting load it isn't built for. To hold the line, think 'spread the knees slightly out' and press evenly with both legs. Self-check: watch your knees as you press; if they drift inward, reduce the weight."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.6,
+        "view": "front",
+        "highlight": [
+          "lKnee",
+          "rKnee"
+        ],
+        "overlays": [
+          {
+            "type": "arrow",
+            "joint": "lKnee",
+            "dir": "out"
+          },
+          {
+            "type": "arrow",
+            "joint": "rKnee",
+            "dir": "out"
+          }
+        ]
+      }
+    },
+    {
+      "id": "depth-pelvis-down",
+      "text": {
+        "he": "לרדת עמוק – רק כל עוד עצם הזנב נשארת על הכרית",
+        "en": "Go deep – but only as long as your tailbone stays on the pad"
+      },
+      "detail": {
+        "he": "לרדת עד שהברכיים כפופות בערך ל־90 מעלות או מעט יותר – טווח עמוק בונה יותר שריר מרבע חזרה. הגבול נקבע לפי האגן: הרגע שבו עצם הזנב מתחילה להתגלגל ולהתנתק מהכרית הוא נקודת התחתית. מעבר לנקודה הזו הגב התחתון מתעגל תחת משקל מלא, ושם קורות פציעות. בדיקה: לנסות במשקל קל ולהרגיש מתי הישבן 'רוצה' להתרומם – ולעצור 3-5 ס״מ לפני כן.",
+        "en": "Lower until your knees are bent to about 90° or a bit more – a deep range builds more muscle than quarter reps. The limit is set by your pelvis: the moment your tailbone starts to roll up off the pad is your bottom. Past that point your lower back rounds under the full load, and that's where injuries happen. Self-check: try with a light weight, feel when your bottom 'wants' to lift, and stop 3–5 cm before that point."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.6,
+        "view": "side",
+        "highlight": [
+          "pelvis",
+          "lumbar",
+          "lKnee"
+        ],
+        "overlays": [
+          {
+            "type": "angle",
+            "joint": "lKnee"
+          }
+        ]
+      }
+    },
+    {
+      "id": "whole-foot-drive",
+      "text": {
+        "he": "לדחוף דרך כל כף הרגל – עקב ואמצע כף הרגל",
+        "en": "Press through your whole foot – heel and mid-foot"
+      },
+      "detail": {
+        "he": "בדחיפה הלחץ מתחלק על כל כף הרגל, עם דגש על העקב ואמצע כף הרגל. כשדוחפים רק עם קצות האצבעות העקבים מתרוממים, הברך נדחפת קדימה והעומס עליה עולה. דחיפה דרך העקבים מכניסה לעבודה גם את הישבן. בדיקה: בתחתית אפשר להזיז קצת את האצבעות בתוך הנעל – סימן שהמשקל לא נשען עליהן.",
+        "en": "As you press, spread the pressure over the whole foot, with the emphasis on the heel and mid-foot. Pushing only through the toes lifts the heels, drives the knee forward and raises the load on it. Pressing through the heels also brings the glutes into the work. Self-check: at the bottom you can wiggle your toes inside your shoes – a sign your weight isn't resting on them."
+      }
+    },
+    {
+      "id": "soft-knees-top",
+      "text": {
+        "he": "למעלה לעצור רגע לפני נעילת הברכיים",
+        "en": "At the top, stop just short of locking your knees"
+      },
+      "detail": {
+        "he": "לדחוף עד שהרגליים כמעט ישרות ולעצור רגע לפני הנעילה – הברכיים נשארות 'רכות'. נעילה מלאה מעבירה את כל המשקל מהשרירים אל מפרק הברך, ועם משקל כבד ונעילה חדה הברך עלולה להתכופף לאחור – זו אחת הפציעות הקשות בחדר הכושר. העצירה לפני הנעילה גם שומרת על מתח רציף בירכיים. בדיקה: למעלה עדיין רואים כיפוף קטן בברך.",
+        "en": "Press until your legs are almost straight and stop just before lockout – the knees stay 'soft'. A full lockout moves all the weight from the muscles onto the knee joint, and with a heavy load a hard snap into lockout can bend the knee backwards – one of the worst injuries in the gym. Stopping short also keeps constant tension on the thighs. Self-check: at the top you can still see a small bend in the knee."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.95,
+        "view": "side",
+        "highlight": [
+          "lKnee"
+        ],
+        "overlays": [
+          {
+            "type": "angle",
+            "joint": "lKnee"
+          }
+        ]
+      }
+    },
+    {
+      "id": "breathing",
+      "text": {
+        "he": "לשאוף ולנעול בטן לפני הירידה, לנשוף אחרי הנקודה הקשה",
+        "en": "Breathe in and brace before lowering, exhale past the hardest point"
+      },
+      "detail": {
+        "he": "למעלה לקחת נשימה עמוקה לבטן ולהדק אותה, להחזיק אותה בירידה ובתחתית, ולנשוף בהדרגה אחרי שעוברים את החלק הקשה של הדחיפה. בטן נעולה מייצבת את האגן והגב התחתון בדיוק כשהעומס הכי גדול. לא להחזיק את הנשימה לאורך כמה חזרות ברצף – לנשום מחדש בכל חזרה. אם יש לחץ דם גבוה, לנשוף לאט לאורך כל הדחיפה במקום לעצור נשימה.",
+        "en": "At the top, take a deep breath into your belly and brace, hold it through the lowering and the bottom, and exhale gradually once you're past the hardest part of the press. A braced belly steadies your pelvis and lower back exactly when the load is highest. Don't hold one breath across several reps – breathe again every rep. If you have high blood pressure, exhale slowly through the whole press instead of holding your breath."
+      }
+    }
+  ],
+  "setupCard": {
+    "stance": {
+      "he": "כפות רגליים במלואן באמצע המשטח, עקבים 25-35 ס״מ זה מזה (רוחב אגן עד כתפיים), אצבעות פתוחות 10-30 מעלות.",
+      "en": "Whole feet flat in the middle of the platform, heels 25–35 cm apart (hip- to shoulder-width), toes turned out 10–30°."
+    },
+    "position": {
+      "he": "לשבת עמוק: עצם הזנב והגב התחתון על הכרית, הראש על משענת הראש, ידיים על הידיות שבצדי המושב.",
+      "en": "Sit deep: tailbone and lower back on the pad, head on the headrest, hands on the handles beside the seat."
+    },
+    "machine": [
+      {
+        "label": {
+          "he": "משענת גב",
+          "en": "Backrest"
+        },
+        "value": {
+          "he": "35-45° מהרצפה. משענת שכובה יותר פותחת את הירך ומאפשרת לרדת עמוק יותר לפני שהאגן מתרומם",
+          "en": "35–45° from the floor. A more reclined backrest opens the hip and lets you go deeper before the pelvis lifts"
+        }
+      },
+      {
+        "label": {
+          "he": "ידיות בטיחות",
+          "en": "Safety handles"
+        },
+        "value": {
+          "he": "לשחרר אחרי שדוחפים את המשטח מעט למעלה; לסגור לפני שמורידים את הרגליים בסוף הסט",
+          "en": "Release after pressing the sled up slightly; lock them before taking your feet off at the end of the set"
+        }
+      },
+      {
+        "label": {
+          "he": "העמסה",
+          "en": "Loading"
+        },
+        "value": {
+          "he": "פלטות שוות בשני הצדדים; נרשמות רק הפלטות שנוספו (בלי משקל העגלה)",
+          "en": "Equal plates on both sides; log only the plates you added (not the sled's own weight)"
+        }
+      }
+    ]
+  },
+  "sources": [
+    "https://exrx.net/WeightExercises/Quadriceps/SL45LegPress",
+    "https://pubmed.ncbi.nlm.nih.gov/11528346/",
+    "https://www.strongerbyscience.com/rom/"
+  ]
+}

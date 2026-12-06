@@ -1,0 +1,230 @@
+{
+  "id": "side-back-extension",
+  "cues": [
+    {
+      "id": "pad-below-waist",
+      "text": {
+        "he": "הכרית מתחת לאגן בצד, הקצה העליון ממש מתחת למותן",
+        "en": "Pad under the side of your hip, top edge just below the waist"
+      },
+      "detail": {
+        "he": "לעלות על הספסל על הצד, כך שהצד של האגן והירך העליונה נשענים על הכרית, והקצה העליון שלה נמצא ממש מתחת לעצם האגן שבצד (הקצה העליון של האגן שמרגישים מתחת למותן). כך הצלעות והמותן חופשיים להתכופף לצד. כרית גבוהה מדי, על הצלעות או על המותן, חוסמת את התנועה ולוחצת בצורה לא נעימה. בדיקה: לשים יד על המותן – הכרית צריכה להיות מתחתיה, על האגן ולא על הבטן הרכה.",
+        "en": "Get on the bench sideways so the side of your hip and upper thigh rest on the pad, with its top edge just below the side of your pelvis (the top rim of the pelvis you feel under your waist). That leaves your ribs and waist free to bend sideways. A pad set too high, on the ribs or the waist, blocks the movement and digs in uncomfortably. Self-check: put a hand on your waist – the pad should be below it, on the pelvis, not on the soft belly."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.91,
+        "view": "front",
+        "highlight": [
+          "pelvis",
+          "rHip"
+        ]
+      }
+    },
+    {
+      "id": "feet-locked",
+      "text": {
+        "he": "כפות רגליים נעולות מתחת לרולר – אחת על השנייה או הרגל העליונה מאחור",
+        "en": "Feet locked under the roller – stacked, or top foot behind"
+      },
+      "detail": {
+        "he": "להכניס את שתי כפות הרגליים מתחת לרולר, הרגליים ישרות. אפשר להניח רגל על רגל, או לדרג – הרגל העליונה מאחור והתחתונה מלפנים – מה שנותן בסיס רחב ויציב יותר. רגליים יציבות הן העוגן שמאפשר לגו לזוז בלי שהאגן מסתובב. בדיקה: אפשר להחזיק את המצב ההתחלתי כמה שניות בלי להתנדנד קדימה או אחורה.",
+        "en": "Slide both feet under the roller with your legs straight. You can stack one foot on the other, or stagger them – top foot behind, bottom foot in front – which gives a wider, steadier base. Stable feet are the anchor that lets your torso move without your pelvis rotating. Self-check: you can hold the start position for a few seconds without tipping forward or back."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.91,
+        "view": "three-quarter",
+        "highlight": [
+          "lAnkle",
+          "rAnkle",
+          "lHeel",
+          "rHeel"
+        ]
+      }
+    },
+    {
+      "id": "start-line",
+      "text": {
+        "he": "להתחיל בקו ישר אחד, החזה פונה הצידה",
+        "en": "Start in one straight line, chest facing sideways"
+      },
+      "detail": {
+        "he": "בנקודת ההתחלה הרגליים, האגן, הכתפיים והראש בקו ישר אחד, והחזה פונה לצד – לא לרצפה ולא לתקרה. מהמצב הזה הכיפוף הצידי הוא תנועה 'נקייה' של השרירים האלכסוניים. אם החזה פונה מעט לרצפה, התרגיל הופך לשילוב של פשיטת גב וסיבוב. בדיקה: הכתפיים אחת מעל השנייה, כאילו נשענים על קיר דמיוני.",
+        "en": "At the start, legs, hips, shoulders and head form one straight line, with your chest facing to the side – not the floor and not the ceiling. From here the side bend is a 'clean' movement for the obliques. If your chest turns slightly toward the floor, the exercise becomes a mix of a back extension and a twist. Self-check: your shoulders are stacked one above the other, as if against an imaginary wall."
+      }
+    },
+    {
+      "id": "arms-load",
+      "text": {
+        "he": "ידיים משולבות על החזה; פלטה קלה רק אחרי 15 חזרות נקיות בקלות",
+        "en": "Arms crossed on your chest; add a light plate only once 15 clean reps are easy"
+      },
+      "detail": {
+        "he": "לשלב ידיים על החזה, כפות הידיים על הכתפיים הנגדיות. משקל הגוף העליון לבדו נותן כבר עומס משמעותי לשרירים האלכסוניים. כשמגיעים בקלות ל־15 חזרות נקיות בכל צד, להחזיק פלטה קלה צמודה לחזה ולרשום אותה כתוספת ק״ג. משקל כבד מדי מוביל כמעט תמיד לתנופה ולסיבוב – ושם הגב התחתון סופג. הטעות הנפוצה: לקפוץ ישר לפלטה כבדה.",
+        "en": "Cross your arms on your chest, hands on the opposite shoulders. The weight of your upper body alone already loads the obliques well. Once 15 clean reps per side come easily, hug a light plate to your chest and log it as added kg. Too much weight almost always leads to swinging and twisting – and that's where your lower back pays. The usual mistake is jumping straight to a heavy plate."
+      }
+    },
+    {
+      "id": "no-twist",
+      "text": {
+        "he": "להתכופף ישר לצד – בלי להסתובב לכיוון הרצפה",
+        "en": "Bend straight to the side – no twisting toward the floor"
+      },
+      "detail": {
+        "he": "הגו זז רק לצד, במישור אחד, כאילו הוא נע בין שני לוחות זכוכית – אחד מלפנים ואחד מאחור. סיבוב של החזה לרצפה או לתקרה מעביר את העבודה מהשרירים האלכסוניים לגב התחתון ומוסיף פיתול לעמוד השדרה תחת עומס. בדיקה: לאורך כל החזרה הכתף העליונה נשארת בדיוק מעל הכתף התחתונה. אם החזה 'נופל' לרצפה בתחתית – לקצר את הטווח.",
+        "en": "Your torso moves only sideways, in one plane, as if sliding between two panes of glass – one in front, one behind. Turning your chest toward the floor or ceiling moves the work from the obliques to the lower back and adds a twist to a loaded spine. Self-check: throughout the rep your top shoulder stays directly above the bottom one. If your chest 'falls' toward the floor at the bottom, shorten the range."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.49,
+        "view": "front",
+        "highlight": [
+          "thorax",
+          "lumbar"
+        ]
+      }
+    },
+    {
+      "id": "lower-slowly",
+      "text": {
+        "he": "לרדת לאט לצד עד מתיחה לאורך הצד העליון",
+        "en": "Lower slowly to the side until you feel a stretch along your top side"
+      },
+      "detail": {
+        "he": "להוריד את הגו לכיוון הרצפה לאט, בערך שתי שניות, עד שמרגישים מתיחה לאורך הצד שפונה לתקרה – מהצלעות ועד האגן. לעצור שם שנייה. ברוב המקרים זה בערך 30-40 מעלות של כיפוף – לא צריך יותר. הירידה האיטית שומרת על השרירים האלכסוניים תחת עומס ומונעת 'נפילה' שמושכת את הגב.",
+        "en": "Lower your torso toward the floor slowly, over about two seconds, until you feel a stretch along the side facing the ceiling – from the ribs down to the hip. Pause there for a second. In most cases that's about 30–40° of bend – no need for more. The slow lowering keeps the obliques loaded and prevents a drop that yanks on your back."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.49,
+        "view": "front",
+        "highlight": [
+          "obliques"
+        ]
+      }
+    },
+    {
+      "id": "ribs-to-hip",
+      "text": {
+        "he": "לעלות במשיכת הצלעות העליונות לכיוון האגן העליון",
+        "en": "Rise by pulling your top ribs toward your top hip"
+      },
+      "detail": {
+        "he": "כדי לעלות, לחשוב על קיצור הצד העליון: הצלעות העליונות מתקרבות לאגן העליון, כמו אקורדיון שנסגר. כך השרירים האלכסוניים ושריר המרובע המותני של הצד העליון מובילים את התנועה. התחושה: כיווץ חזק בצד הבטן והמותן שפונה לתקרה. הטעות הנפוצה: 'להצליף' את הגו למעלה בתנופה – אז מרגישים את זה בגב התחתון ולא בצד.",
+        "en": "To come up, think about shortening your top side: the top ribs move toward the top hip, like an accordion closing. That way the obliques and the quadratus lumborum on the top side lead the movement. The feel: a strong squeeze along the side of your belly and waist that faces the ceiling. The usual mistake is whipping the torso up with momentum – then you feel it in your lower back instead of your side."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.7,
+        "view": "front",
+        "highlight": [
+          "obliques",
+          "lHip"
+        ]
+      }
+    },
+    {
+      "id": "hold-top",
+      "text": {
+        "he": "למעלה לעבור מעט את הקו הישר ולהחזיק שנייה",
+        "en": "At the top, go slightly past straight and hold 1 second"
+      },
+      "detail": {
+        "he": "בסוף העלייה להמשיך עוד קצת מעבר לקו הישר, בערך 10-15 מעלות לכיוון התקרה, ולהחזיק שנייה בכיווץ. שם הצד העליון בכיווץ המלא, וההחזקה מוודאת שההגעה לשם הייתה בשליטה ולא בתנופה. לא צריך להגיע רחוק יותר – הטווח הקטן הזה מספיק. בדיקה: אם אי אפשר לעצור שנייה למעלה, להאט את העלייה או להוריד משקל.",
+        "en": "At the end of the rise, continue a little past the straight line, about 10–15° toward the ceiling, and hold the squeeze for a second. That's where your top side is fully contracted, and the hold makes sure you got there under control rather than with a swing. No need to go further – this small range is enough. Self-check: if you can't pause for a second at the top, slow the rise or reduce the weight."
+      },
+      "diagram": {
+        "kind": "tempo",
+        "phases": [
+          {
+            "label": {
+              "he": "ירידה",
+              "en": "Lower"
+            },
+            "sec": 2
+          },
+          {
+            "label": {
+              "he": "מתיחה",
+              "en": "Stretch"
+            },
+            "sec": 1
+          },
+          {
+            "label": {
+              "he": "עלייה",
+              "en": "Rise"
+            },
+            "sec": 1
+          },
+          {
+            "label": {
+              "he": "החזקה",
+              "en": "Hold"
+            },
+            "sec": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "both-sides",
+      "text": {
+        "he": "אותו מספר חזרות בשני הצדדים – להתחיל בצד החלש",
+        "en": "Same reps on both sides – start with your weaker side"
+      },
+      "detail": {
+        "he": "לסיים את כל החזרות בצד אחד, להסתובב ולעשות את אותו מספר בצד השני. מתחילים בצד החלש, ובצד החזק לא עושים יותר חזרות מאשר בחלש – כך הפער בין הצדדים לא גדל. לרשום את מספר החזרות לכל צד. במקרה של בעיות דיסק או כאבים במפרק העצה־כסל (בגב התחתון, ליד האגן), להתחיל במשקל גוף ובטווח קטן, ולעצור אם יש כאב שמקרין לרגל.",
+        "en": "Finish all the reps on one side, turn over and do the same number on the other. Start with the weaker side, and don't do more reps on the strong side than it managed – that way the gap between sides doesn't grow. Log the reps per side. If you have disc problems or sacroiliac joint pain (low back, near the pelvis), start with bodyweight and a small range, and stop if pain radiates into your leg."
+      }
+    }
+  ],
+  "setupCard": {
+    "stance": {
+      "he": "בצד על ספסל ה־45°: רגליים ישרות, כפות רגליים מתחת לרולר – אחת על השנייה או הרגל העליונה מאחור.",
+      "en": "Sideways on the 45° bench: legs straight, feet under the roller – stacked, or top foot behind."
+    },
+    "position": {
+      "he": "הצד של האגן והירך העליונה על הכרית, הקצה העליון שלה ממש מתחת למותן; החזה פונה לצד, ידיים משולבות על החזה.",
+      "en": "Side of the hip and upper thigh on the pad, its top edge just below the waist; chest facing sideways, arms crossed on the chest."
+    },
+    "machine": [
+      {
+        "label": {
+          "he": "גובה הכרית",
+          "en": "Pad height"
+        },
+        "value": {
+          "he": "נמוך יותר מאשר בפשיטת גב רגילה: הקצה העליון מתחת לעצם האגן שבצד, כך שהמותן חופשי",
+          "en": "Lower than for a regular back extension: top edge below the side of the pelvis, so the waist is free"
+        }
+      },
+      {
+        "label": {
+          "he": "רולר קרסוליים",
+          "en": "Ankle roller"
+        },
+        "value": {
+          "he": "מעל הקרסול של הרגל העליונה",
+          "en": "Over the ankle of the top leg"
+        }
+      },
+      {
+        "label": {
+          "he": "תוספת משקל",
+          "en": "Added weight"
+        },
+        "value": {
+          "he": "פלטה קלה צמודה לחזה; נרשם כפלוס ק״ג, חזרות לכל צד",
+          "en": "Light plate held to the chest; log as plus kg, reps per side"
+        }
+      }
+    ]
+  },
+  "sources": [
+    "https://fitnessvolt.com/45-side-bend-guide/",
+    "https://workoutlabs.com/exercise-guide/roman-chair-hyperextension-bench-side-bends/",
+    "https://exrx.net/WeightExercises/Hamstrings/Wt45Hyperextension"
+  ]
+}

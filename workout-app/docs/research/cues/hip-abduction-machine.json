@@ -1,0 +1,215 @@
+{
+  "id": "hip-abduction-machine",
+  "cues": [
+    {
+      "id": "start-setting",
+      "text": {
+        "he": "לקבוע את נקודת ההתחלה כך שהברכיים כמעט צמודות",
+        "en": "Set the start position so your knees begin almost together"
+      },
+      "detail": {
+        "he": "בורר הטווח של המכונה קובע מאיזו פתיחה הרגליים מתחילות. לקבוע אותו כך שבתחילת החזרה הירכיים כמעט מקבילות, הברכיים בערך 10 ס״מ זו מזו – והמשקל עדיין לא נח על הערימה. כך עובדים בטווח המלא של השריר. התחלה פתוחה מדי מקצרת את התנועה ומשאירה את החלק הקל בלבד. בדיקה: בתחילת כל חזרה מרגישים כבר מתח קל בצד הירך.",
+        "en": "The machine's range selector sets how far apart your legs start. Set it so that at the start of each rep your thighs are almost parallel, knees about 10 cm apart – with the stack still lifted off its rest. That way you work through the muscle's full range. Starting too wide cuts the movement short and leaves only the easy part. Self-check: at the start of every rep you already feel light tension on the outside of the hip."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.965,
+        "view": "front",
+        "highlight": [
+          "lKnee",
+          "rKnee"
+        ]
+      }
+    },
+    {
+      "id": "sit-deep",
+      "text": {
+        "he": "לשבת עמוק במושב, הכריות על הצד החיצוני של הברכיים",
+        "en": "Sit all the way back, pads on the outside of your knees"
+      },
+      "detail": {
+        "he": "להכניס את הישבן עד סוף המושב, להצמיד את הגב למשענת ולהניח את כפות הרגליים על משענות הרגליים. הכריות נשענות על הצד החיצוני של הברכיים או ממש מעליהן, על הירך. ישיבה עמוקה מקבעת את האגן, כך שהתנועה מגיעה ממפרק הירך ולא מהזזת הגוף במושב. כפות הרגליים רק מונחות – הדחיפה מגיעה מהברכיים, לא מהרגליים.",
+        "en": "Slide your buttocks all the way to the back of the seat, set your back against the backrest and rest your feet on the footrests. The pads sit on the outside of your knees or just above them, on the thigh. Sitting deep fixes your pelvis, so the motion comes from the hip joint rather than from shifting around on the seat. Your feet just rest there – the push comes from the knees, not the feet."
+      }
+    },
+    {
+      "id": "posture",
+      "text": {
+        "he": "חזה למעלה, גב על המשענת, בטן דרוכה",
+        "en": "Chest up, back on the backrest, belly braced"
+      },
+      "detail": {
+        "he": "לשבת זקוף עם הגב צמוד למשענת, לאחוז בידיות ולהדק קלות את הבטן. גו יציב הוא הבסיס שממנו שרירי הצד של הישבן דוחפים; כשהגו רופף, הוא מתחיל להתנדנד ולעזור בתנועה. הכתפיים רגועות ולמטה – אין סיבה למשוך בידיות בכוח. התחושה: הגוף 'נטוע' והרגליים זזות לבד.",
+        "en": "Sit tall with your back against the backrest, hold the handles and lightly brace your belly. A steady torso is the base the side-glute muscles push from; when it's loose, it starts rocking and helping the movement. Shoulders relaxed and down – there's no reason to yank on the handles. The feel: your body is 'planted' and your legs move on their own."
+      }
+    },
+    {
+      "id": "knees-out",
+      "text": {
+        "he": "לדחוף את הברכיים החוצה נגד הכריות, עד כמה שהירכיים מאפשרות",
+        "en": "Drive your knees out against the pads, as wide as your hips allow"
+      },
+      "detail": {
+        "he": "לפתוח את הברכיים לצדדים בתנועה חלקה, כשהירכיים מסתובבות סביב מפרקי הירך. השרירים שעובדים הם הגלוטאוס מדיוס ומינימוס והחלק העליון של הישבן הגדול – שרירים שמייצבים את האגן ושומרים על הברכיים בקו בסקוואט ובריצה. רוב האנשים מגיעים לכ־35-45 מעלות לכל צד. התחושה: צריבה בצד החיצוני של הישבן, מעל מפרק הירך – לא בגב התחתון.",
+        "en": "Open your knees to the sides in one smooth motion, thighs rotating around the hip joints. The muscles working are the gluteus medius and minimus and the upper part of the gluteus maximus – the muscles that steady your pelvis and keep your knees in line in squats and running. Most people reach about 35–45° per side. The feel: a burn on the outer side of the buttock, above the hip joint – not in the lower back."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.33,
+        "view": "front",
+        "highlight": [
+          "lHip",
+          "rHip"
+        ],
+        "overlays": [
+          {
+            "type": "arrow",
+            "joint": "lKnee",
+            "dir": "out"
+          },
+          {
+            "type": "arrow",
+            "joint": "rKnee",
+            "dir": "out"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hold-open",
+      "text": {
+        "he": "להחזיק שנייה שלמה בפתיחה המקסימלית",
+        "en": "Hold the widest point for a full second"
+      },
+      "detail": {
+        "he": "בנקודה הרחבה ביותר לעצור ולהחזיק שנייה, תוך כדי שממשיכים 'לדחוף' את הכריות החוצה. שם הגלוטאוס מדיוס בכיווץ החזק ביותר, וההחזקה הופכת את החלק הזה לחלק המשמעותי של החזרה במקום רגע חולף. בדיקה: אם הרגליים 'נסגרות' מיד כשמגיעים לסוף הטווח, המשקל כבד מדי.",
+        "en": "At the widest point, stop and hold for a second while still 'pushing' the pads out. That's where the gluteus medius contracts hardest, and the hold turns it into the meaningful part of the rep instead of a passing moment. Self-check: if your legs snap shut as soon as you reach the end, the weight is too heavy."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.33,
+        "view": "top",
+        "highlight": [
+          "lKnee",
+          "rKnee"
+        ]
+      }
+    },
+    {
+      "id": "slow-return",
+      "text": {
+        "he": "לחזור לאט, 2 שניות – המשקולות לא נוקשות",
+        "en": "Return slowly over 2 seconds – the plates never clank"
+      },
+      "detail": {
+        "he": "אחרי ההחזקה לתת לברכיים לחזור פנימה לאט ובשליטה, ולהתחיל את החזרה הבאה רגע לפני שהמשקולות נוגעות. החזרה המבוקרת משאירה את השרירים תחת עומס גם בדרך פנימה. כשנותנים לרגליים 'להיטרק' פנימה, חצי מהחזרה הולך לאיבוד והמכונה עושה את העבודה. בדיקה: לא שומעים נקישה של משקולות עד סוף הסט.",
+        "en": "After the hold, let your knees come back in slowly and under control, and start the next rep just before the plates touch. The controlled return keeps the muscles loaded on the way in, too. When you let your legs snap shut, half the rep is lost and the machine does the work. Self-check: you hear no clank of plates until the set is done."
+      },
+      "diagram": {
+        "kind": "tempo",
+        "phases": [
+          {
+            "label": {
+              "he": "פתיחה",
+              "en": "Out"
+            },
+            "sec": 1
+          },
+          {
+            "label": {
+              "he": "החזקה",
+              "en": "Hold"
+            },
+            "sec": 1
+          },
+          {
+            "label": {
+              "he": "חזרה",
+              "en": "Return"
+            },
+            "sec": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "hips-stay",
+      "text": {
+        "he": "האגן נשאר במושב – בלי נדנוד של הגו",
+        "en": "Hips stay on the seat – no rocking the torso"
+      },
+      "detail": {
+        "he": "לאורך כל הסט האגן לא מתרומם והגו לא נע קדימה ואחורה. כשהמשקל כבד מדי, הגוף 'זורק' את עצמו קדימה או מרים את הישבן בסוף הטווח כדי לפתוח עוד כמה סנטימטרים – זו תנופה, לא עבודה של השריר. בדיקה: הגב נשאר צמוד למשענת בכל החזרות; אם לא – להוריד משקל.",
+        "en": "Throughout the set your hips don't lift and your torso doesn't rock back and forth. When the weight is too heavy, the body 'throws' itself forward or lifts the buttocks at the end of the range to open a few more centimetres – that's momentum, not muscle work. Self-check: your back stays on the backrest for every rep; if it doesn't, reduce the weight."
+      }
+    },
+    {
+      "id": "lean-forward-option",
+      "text": {
+        "he": "אופציה: נטייה של כ־30° קדימה מהירכיים לדגש על הישבן העליון",
+        "en": "Option: hinge about 30° forward from the hips to bias the upper glutes"
+      },
+      "detail": {
+        "he": "גרסה נפוצה היא להתרחק מהמשענת ולהטות את הגו כ־30 מעלות קדימה מהירכיים, גב ישר וחזה לכיוון הברכיים. כשהירך כפופה יותר, הסיבים העליונים של הישבן הגדול נכנסים יותר לעבודה. הראיות הישירות על המכונה מוגבלות, אז זו תוספת, לא חובה – הגרסה הזקופה עובדת מצוין. בנטייה, הגב נשאר ארוך ולא מתעגל, והגו קבוע לכל הסט.",
+        "en": "A common variation is to come off the backrest and tip your torso about 30° forward from the hips, back straight and chest toward the knees. With the hip more bent, the upper fibres of the gluteus maximus join in more. Direct evidence on this machine is limited, so it's an option, not a must – the upright version works very well. When leaning, your back stays long without rounding, and your torso stays fixed for the whole set."
+      },
+      "diagram": {
+        "kind": "angle",
+        "from": 30,
+        "to": 30,
+        "subject": "torso",
+        "label": {
+          "he": "כ־30° קדימה",
+          "en": "~30° forward"
+        }
+      }
+    }
+  ],
+  "setupCard": {
+    "stance": {
+      "he": "ישיבה עמוקה וזקופה, גב על המשענת, ירכיים וברכיים בכ־90 מעלות, כפות רגליים על משענות הרגליים, ידיים על הידיות.",
+      "en": "Sit deep and tall, back on the backrest, hips and knees at about 90°, feet on the footrests, hands on the handles."
+    },
+    "position": {
+      "he": "הכריות על הצד החיצוני של הברכיים או ממש מעליהן; הברכיים מתחילות כמעט צמודות.",
+      "en": "Pads on the outside of the knees or just above them; knees start almost together."
+    },
+    "machine": [
+      {
+        "label": {
+          "he": "מצב המכונה",
+          "en": "Machine mode"
+        },
+        "value": {
+          "he": "במכונה משולבת – כריות לצד החיצוני (מרחיקים)",
+          "en": "On a combo machine – pads on the outside (abduction)"
+        }
+      },
+      {
+        "label": {
+          "he": "נקודת התחלה",
+          "en": "Start position"
+        },
+        "value": {
+          "he": "ברכיים כ־10 ס״מ זו מזו, המשקל לא נח על הערימה",
+          "en": "Knees about 10 cm apart, stack lifted off its rest"
+        }
+      },
+      {
+        "label": {
+          "he": "משענות רגליים",
+          "en": "Footrests"
+        },
+        "value": {
+          "he": "בגובה שבו השוקיים אנכיות והברכיים בכ־90°",
+          "en": "At the height where your shins are vertical and knees at about 90°"
+        }
+      }
+    ]
+  },
+  "sources": [
+    "https://exrx.net/WeightExercises/HipAbductor/LVSeatedHipAbduction",
+    "https://pubmed.ncbi.nlm.nih.gov/35500965/",
+    "https://pubmed.ncbi.nlm.nih.gov/27494053/"
+  ]
+}
