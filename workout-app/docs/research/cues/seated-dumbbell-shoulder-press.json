@@ -1,0 +1,184 @@
+{
+  "id": "seated-dumbbell-shoulder-press",
+  "cues": [
+    {
+      "id": "bench-upright",
+      "text": {
+        "he": "לכוון את המשענת כמעט זקופה – 75 עד 90 מעלות",
+        "en": "Set the backrest almost upright – 75 to 90°"
+      },
+      "detail": {
+        "he": "לכוון את משענת הספסל לחריץ הזקוף ביותר או לחריץ אחד מתחתיו – בערך 75 עד 90 מעלות מהמצב השטוח. כשהמשענת כמעט זקופה, הלחיצה עולה ישר מעל הכתפיים, והכתפיים – בעיקר הכתף הקדמית – עושות את רוב העבודה. ככל שהמשענת נוטה יותר לאחור, החזה נכנס לעבודה והתרגיל הופך בהדרגה ללחיצת חזה בשיפוע. בדיקה: בישיבה, הגב העליון והעורף נוגעים בריפוד, והמשקולות עולות ישר אל התקרה. הטעות הנפוצה: משענת נמוכה מדי (מתחת ל־70 מעלות בערך), שמעבירה את העבודה לחזה.",
+        "en": "Set the backrest to its most upright notch or one notch below – roughly 75 to 90° from flat. With an almost upright back the press goes straight up over the shoulders, and the shoulders – mainly the front delts – do most of the work. The further the backrest reclines, the more the chest joins in, until it becomes an incline chest press. Self-check: seated, your upper back and the back of your head touch the pad, and the dumbbells travel straight up toward the ceiling. The common mistake is a backrest set too low (below about 70°), which shifts the work to the chest."
+      },
+      "diagram": {
+        "kind": "angle",
+        "subject": "bench",
+        "from": 75,
+        "to": 90,
+        "label": { "he": "משענת: 75–90°", "en": "Backrest: 75–90°" }
+      }
+    },
+    {
+      "id": "back-on-pad",
+      "text": {
+        "he": "ישבן עמוק במושב, גב וראש על הריפוד, צלעות למטה",
+        "en": "Sit deep: back and head on the pad, ribs down"
+      },
+      "detail": {
+        "he": "להחליק לאחור עד שהישבן נוגע בפינה שבין המושב למשענת, ולהצמיד את הגב העליון ואת העורף לריפוד. כפות הרגליים מלאות על הרצפה ורחבות מהאגן, כדי לקבל בסיס יציב. להשאיר רק את הקשת הטבעית הקטנה בגב התחתון ולהוריד מעט את הצלעות התחתונות, בלי לנפח את החזה קדימה. כשהגב מתקשת הרבה והחזה עולה מהריפוד, התרגיל הופך בעצמו ללחיצה בשיפוע והגב התחתון סופג עומס מיותר. בדיקה: לאורך כל הסט הגב העליון והישבן לא מתנתקים מהספסל.",
+        "en": "Slide back until your glutes touch the corner where the seat meets the backrest, and press your upper back and the back of your head into the pad. Feet flat on the floor and wider than your hips, for a stable base. Keep only the small natural arch in your lower back and draw your lower ribs down slightly, without puffing the chest forward. When the back arches hard and the chest lifts off the pad, the exercise quietly turns into an incline press and the lower back takes needless load. Self-check: your upper back and glutes stay on the bench for the whole set."
+      }
+    },
+    {
+      "id": "kick-up",
+      "text": {
+        "he": "להעלות את המשקולות לכתפיים בעזרת הברכיים",
+        "en": "Use your knees to bring the dumbbells up to your shoulders"
+      },
+      "detail": {
+        "he": "לשבת כשהמשקולות עומדות על הירכיים, קרוב לברכיים. להישען לאחור אל המשענת, ובאותו רגע להרים ברך אחת בתנופה קצרה כך שהיא 'מקפיצה' את המשקולת אל הכתף – ואז את השנייה. הברך עושה את רוב ההרמה והיד רק מכוונת, כך שהכוח של הכתפיים נשמר לסט עצמו. בסוף הסט חוזרים באותה דרך: מורידים את המשקולות לכתפיים ומשם לירכיים. הטעות הנפוצה: להניף משקולות כבדות מהרצפה, או לזרוק אותן הצידה בידיים ישרות – כך נפצעות כתפיים.",
+        "en": "Sit with the dumbbells standing on your thighs, close to your knees. Lean back against the pad and at the same moment lift one knee with a short pop, so it bounces that dumbbell up to your shoulder – then do the other side. The knee does most of the lifting and the arm only guides, so your shoulder strength is saved for the set itself. At the end of the set, reverse it: bring the dumbbells down to your shoulders and from there to your thighs. The common mistake is swinging heavy dumbbells up from the floor, or dropping them out to the sides with straight arms – that's how shoulders get hurt."
+      }
+    },
+    {
+      "id": "forearms-vertical",
+      "text": {
+        "he": "אמות אנכיות: כל משקולת ישר מעל המרפק",
+        "en": "Forearms vertical: each dumbbell right above its elbow"
+      },
+      "detail": {
+        "he": "בנקודה התחתונה, כשמסתכלים מלפנים, כל משקולת נמצאת בדיוק מעל המרפק שמתחתיה. כך המשקל יורד ישר לאורך האמה, וכל הכוח של הדחיפה הולך למעלה. כשהידיים נמצאות פנימה או החוצה מהמרפקים, הכתף צריכה להחזיק גם כוח צידי והלחיצה נחלשת. כפות הידיים פונות קדימה, או מסובבות מעט פנימה אם זה נוח יותר לכתפיים; שורש כף היד כמעט ישר. בדיקה: במראה, האמות נראות כמו שני עמודים זקופים.",
+        "en": "At the bottom, seen from the front, each dumbbell sits right above the elbow below it. That way the weight travels straight down the forearm and all of your push goes upward. When the hands drift inside or outside the elbows, the shoulder also has to hold a sideways force and the press gets weaker. Palms face forward, or turn slightly in if that feels better on your shoulders; the wrist stays nearly straight. Self-check: in the mirror, your forearms look like two upright pillars."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.96,
+        "view": "front",
+        "highlight": ["lWrist", "lElbow", "rWrist", "rElbow"]
+      }
+    },
+    {
+      "id": "elbows-forward",
+      "text": {
+        "he": "מרפקים מעט לפני קו הכתפיים, לא פתוחים ישר לצדדים",
+        "en": "Elbows slightly in front of your shoulders, not straight out to the sides"
+      },
+      "detail": {
+        "he": "להביא את המרפקים כ־20–30 מעלות קדימה מהקו שעובר דרך שתי הכתפיים – בין 'ישר לצד' לבין 'לפנים'. בזווית הזו, שנקראת מישור השכמה, למפרק הכתף יש הכי הרבה מקום, והלחיצה נוחה וחזקה יותר. כשהמרפקים פתוחים ישר לצדדים, בקו אחד עם האוזניים, המרווח בחלק הקדמי של הכתף נסגר ואצל הרבה מתאמנים מופיעה צביטה. בדיקה: במראה מהצד, המרפקים מעט לפני הגוף – לא בקו איתו ולא מאחוריו. הטעות הנפוצה: למשוך את המרפקים לאחור כדי 'לפתוח את החזה'.",
+        "en": "Bring your elbows about 20–30° forward of the line running through both shoulders – between 'straight out to the side' and 'in front'. In this angle, called the scapular plane, the shoulder joint has the most room, and the press feels more comfortable and stronger. With the elbows flared straight out, in line with your ears, the space at the front of the shoulder closes and many lifters feel a pinch. Self-check: in a side mirror, your elbows are slightly in front of your torso – not in line with it and not behind it. The common mistake is pulling the elbows back to 'open the chest'."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.96,
+        "view": "top",
+        "highlight": ["lElbow", "rElbow", "lShoulder", "rShoulder"]
+      }
+    },
+    {
+      "id": "depth",
+      "text": {
+        "he": "לרדת עד גובה האוזניים – זרועות מעט מתחת לקו הכתפיים",
+        "en": "Lower to about ear height – upper arms just below shoulder level"
+      },
+      "detail": {
+        "he": "להוריד עד שהמשקולות בערך בגובה האוזניים, והמרפקים מעט נמוכים מהכתפיים – הזרועות קצת מתחת למקביל לרצפה. זה טווח מלא: הכתפיים עובדות לאורך כל הדרך, כולל החלק המתוח והקשה של התנועה. עצירה גבוהה, כשהמשקולות עוד מעל הראש, היא חצי חזרה; ירידה עמוקה הרבה מתחת לכתפיים מכניסה את המפרק למנח עמוס שמציק להרבה מתאמנים. בדיקה: בתחתית המרפק קצת נמוך מהכתף, והאמה עדיין אנכית. הטעות הנפוצה: לקצר את הטווח כשהמשקל נעשה כבד.",
+        "en": "Lower until the dumbbells are at about ear height and the elbows are a little below the shoulders – upper arms slightly below parallel to the floor. That's a full range: the shoulders work the whole way, including the stretched, hardest part of the movement. Stopping high, with the dumbbells still above your head, is a half rep; dropping far below the shoulders pushes the joint into a loaded position that bothers many lifters. Self-check: at the bottom, your elbow is slightly lower than your shoulder and the forearm is still vertical. The common mistake is cutting the range short as the weight gets heavy."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.96,
+        "view": "three-quarter",
+        "highlight": ["lElbow", "lShoulder", "lWrist"],
+        "overlays": [{ "type": "level", "at": "shoulder" }]
+      }
+    },
+    {
+      "id": "press-up-in",
+      "text": {
+        "he": "לדחוף למעלה ומעט פנימה, עד שהמשקולות מעל הכתפיים",
+        "en": "Press up and slightly in until the dumbbells are over your shoulders"
+      },
+      "detail": {
+        "he": "לדחוף קודם כמעט ישר למעלה, ורק בחלק העליון לתת למשקולות להתקרב זו לזו, כך שהן מסיימות מעל מפרקי הכתפיים, כמה סנטימטרים זו מזו. למעלה הידיים ישרות, בלי לנעול את המרפקים בחבטה. לא להקיש את המשקולות זו בזו – ההקשה מורידה את המתח מהכתפיים ומטלטלת את המשקל. התחושה הנכונה: המשקל 'עומד' על זרוע ישרה, ובמראה הזרועות נראות כמעט אנכיות. הטעות הנפוצה: המשקולות בורחות קדימה, מול הפנים – ואז הן נעשות כבדות יותר והכתף הקדמית סופגת עומס.",
+        "en": "Push almost straight up first, and only near the top let the dumbbells come together, so they finish over your shoulder joints, a few centimetres apart. At the top your arms are straight, without slamming the elbows into lockout. Don't clang the dumbbells together – it takes tension off the shoulders and rattles the weight. The right feel: the weight is 'standing' on a straight arm, and in the mirror your arms look nearly vertical. The common mistake is letting the dumbbells drift forward in front of your face – they feel heavier and the front of the shoulder gets overloaded."
+      },
+      "diagram": {
+        "kind": "path",
+        "shape": "arc",
+        "label": { "he": "למעלה ומעט פנימה – מעל הכתפיים", "en": "Up and slightly in – over the shoulders" }
+      }
+    },
+    {
+      "id": "no-shrug",
+      "text": {
+        "he": "צוואר ארוך – לא להרים את הכתפיים אל האוזניים",
+        "en": "Keep a long neck – don't hike your shoulders up to your ears"
+      },
+      "detail": {
+        "he": "להתחיל כל חזרה כשהכתפיים למטה ורגועות, גם ברגע שהמשקולות נוחתות עליהן מהברכיים. כשמושכים את הכתפיים לאוזניים, הטרפזים העליונים לוקחים חלק מהעבודה, הצוואר מתמלא במתח והכתפיים עצמן עובדות פחות. בחלק העליון של הלחיצה השכמות מסתובבות מעט למעלה באופן טבעי – זה תקין, רק לא לדחוס אותן אל האוזניים. בדיקה: בתחתית יש רווח ברור בין האוזניים לכתפיים, והעורף נשאר על הריפוד. הטעות הנפוצה: לדחוף את הראש קדימה מהריפוד בזמן הלחיצה.",
+        "en": "Start every rep with your shoulders down and relaxed, even as the dumbbells land on them from your knees. When you shrug, the upper traps steal part of the work, the neck fills with tension and the shoulders themselves work less. Near the top of the press the shoulder blades naturally rotate up a little – that's fine, just don't jam them into your ears. Self-check: at the bottom there's a clear gap between your ears and shoulders, and the back of your head stays on the pad. The common mistake is pushing the head forward off the pad as you press."
+      }
+    },
+    {
+      "id": "tempo",
+      "text": {
+        "he": "לדחוף בשנייה, להוריד לאט בשתיים־שלוש שניות",
+        "en": "Press in about 1 second, lower slowly over 2–3"
+      },
+      "detail": {
+        "he": "לדחוף בתקיפות, בערך בשנייה אחת, ואז להוריד את המשקולות לאט, בשתיים עד שלוש שניות. בירידה נבנית השליטה והשריר ממשיך לעבוד; כשנותנים למשקולות ליפול, מפסידים חצי מהעבודה והכתף חוטפת מכה בתחתית. אפשר לספור בראש: 'אחת' למעלה, 'אחת־שתיים־שלוש' למטה. בתחתית לעצור לרגע קצר, בלי הקפצה, ורק אז לדחוף שוב. הטעות הנפוצה: להקפיץ מהתחתית כדי לקבל תנופה.",
+        "en": "Press firmly, in about one second, then lower the dumbbells slowly over two to three seconds. The lowering is where control is built and the muscle keeps working; letting the dumbbells drop throws away half the work and jolts the shoulder at the bottom. Count in your head: 'one' up, 'one-two-three' down. Pause briefly at the bottom without bouncing, and only then press again. The common mistake is bouncing out of the bottom to get momentum."
+      },
+      "diagram": {
+        "kind": "tempo",
+        "phases": [
+          { "label": { "he": "דחיפה", "en": "Press" }, "sec": 1 },
+          { "label": { "he": "למעלה", "en": "Top" }, "sec": 0.5 },
+          { "label": { "he": "הורדה", "en": "Lower" }, "sec": 2.5 },
+          { "label": { "he": "עצירה", "en": "Pause" }, "sec": 0.5 }
+        ]
+      }
+    },
+    {
+      "id": "breathing",
+      "text": {
+        "he": "לשאוף בירידה, להדק בטן בתחתית ולנשוף בסוף הדחיפה",
+        "en": "Breathe in on the way down, brace at the bottom, breathe out near the top"
+      },
+      "detail": {
+        "he": "לשאוף אוויר בזמן ההורדה, ובתחתית להדק את הבטן כמו לקראת מכה קלה בבטן. לדחוף כשהבטן מהודקת, ולנשוף בהדרגה כשעוברים את הנקודה הקשה או בסוף הדחיפה. בטן מהודקת היא בסיס יציב, כך שהכוח עובר לידיים ולא 'נבלע' בגב שמתקשת. בדיקה: הצלעות לא קופצות קדימה ברגע שהלחיצה נעשית קשה. הטעות הנפוצה: לעצור את הנשימה לאורך כמה חזרות ברצף – זה עלול לגרום לסחרחורת.",
+        "en": "Breathe in as you lower, and at the bottom tighten your stomach as if bracing for a light punch. Press with the brace on, and breathe out gradually as you pass the hardest point or near the top. A braced trunk is a stable base, so the force goes into your arms instead of disappearing into an arching back. Self-check: your ribs don't pop forward the moment the press gets hard. The common mistake is holding your breath across several reps in a row, which can make you dizzy."
+      }
+    }
+  ],
+  "setupCard": {
+    "stance": {
+      "he": "כפות רגליים מלאות על הרצפה, רחבות מהאגן; ברכיים בכ־90 מעלות.",
+      "en": "Feet flat on the floor, wider than your hips; knees at about 90°."
+    },
+    "position": {
+      "he": "ישבן בפינה שבין המושב למשענת, גב עליון ועורף על הריפוד; המשקולות מתחילות על הירכיים, ליד הברכיים.",
+      "en": "Glutes in the corner of the seat and backrest, upper back and the back of your head on the pad; the dumbbells start on your thighs, near the knees."
+    },
+    "machine": [
+      {
+        "label": { "he": "משענת", "en": "Backrest" },
+        "value": { "he": "75–90 מעלות – החריץ הזקוף ביותר או אחד מתחתיו", "en": "75–90° – the most upright notch or one below it" }
+      },
+      {
+        "label": { "he": "מושב", "en": "Seat" },
+        "value": { "he": "שטוח, או מורם בחריץ אחד אם מחליקים קדימה", "en": "Flat, or tilted up one notch if you slide forward" }
+      },
+      {
+        "label": { "he": "אחיזה", "en": "Grip" },
+        "value": { "he": "כפות ידיים קדימה או מעט פנימה, אגודל סגור סביב הידית", "en": "Palms forward or turned slightly in, thumb wrapped around the handle" }
+      }
+    ]
+  },
+  "sources": [
+    "https://exrx.net/WeightExercises/DeltoidAnterior/DBShoulderPress",
+    "https://acefitness.org/education-and-resources/lifestyle/exercise-library/43/seated-shoulder-press",
+    "https://pubmed.ncbi.nlm.nih.gov/23096062/"
+  ]
+}

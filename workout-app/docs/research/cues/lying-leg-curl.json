@@ -1,0 +1,157 @@
+{
+  "id": "lying-leg-curl",
+  "cues": [
+    {
+      "id": "knees-at-pivot",
+      "text": {
+        "he": "ליישר את הברכיים מול ציר הסיבוב של המכונה",
+        "en": "Line your knees up with the machine's pivot"
+      },
+      "detail": {
+        "he": "המנוף מסתובב סביב ציר בקצה הספסל, שלרוב מסומן בנקודה צבעונית. לשכב כך שמפרקי הברכיים נמצאים בדיוק מולו, ופיקות הברך ממש מעבר לקצה הריפוד. כשהברך והציר מיושרים, הרולר נשאר באותה נקודה על הרגל וההתנגדות מתאימה לאופן שבו הברך מתכופפת; כשהם לא מיושרים, הרולר מחליק לאורך השוק ו'מושך' את הברך. בדיקה: לעקוב אחרי הרולר בחזרה קלה – הוא לא אמור לזוז לאורך הרגל. הטעות הנפוצה: לשכב גבוה מדי על הספסל, כשפיקות הברך לחוצות לתוך הריפוד.",
+        "en": "The lever swings around an axle at the end of the bench, often marked with a coloured dot. Lie so that your knee joints sit right in line with it, with the kneecaps just past the end of the pad. When knee and pivot line up, the roller stays in one spot on your leg and the resistance follows the way your knee bends; when they don't, the roller slides along your shins and drags on the knee. Self-check: watch the roller during a light rep – it shouldn't travel along your leg. The common mistake is lying too far up the bench, with the kneecaps pressed into the pad."
+      },
+      "diagram": { "kind": "pose", "phase": 0.97, "view": "side", "highlight": ["lKnee"] }
+    },
+    {
+      "id": "roller-above-heels",
+      "text": {
+        "he": "למקם את הרולר ממש מעל העקבים",
+        "en": "Set the roller just above your heels"
+      },
+      "detail": {
+        "he": "לכוון את הרולר כך שיישען על החלק התחתון של השוקיים, באזור גיד אכילס, כמה סנטימטרים מעל הנעליים. שם הוא יציב, לא לוחץ על השריר ולא מפריע לכיפוף. גבוה יותר, על שריר התאומים, הוא 'מועך' את השריר ומקצר את התנועה; על העקב או על הנעל, הוא עלול להחליק בסוף הכיפוף. התחושה: לחץ יציב ואחיד שלא זז לאורך כל החזרה. הטעות הנפוצה: להשאיר את הרולר איפה שהמתאמן הקודם כיוון אותו.",
+        "en": "Adjust the roller so it rests on the lower part of your calves, on the Achilles area a few centimetres above your shoes. There it sits securely, doesn't squash the muscle and doesn't get in the way of the curl. Higher up, on the calf muscle, it squashes the muscle and cuts the movement short; on the heel or the shoe, it can slip off at the top of the curl. It should feel like firm, even pressure that stays put through the whole rep. The common mistake is leaving the roller wherever the last person set it."
+      }
+    },
+    {
+      "id": "hips-down",
+      "text": {
+        "he": "ללחוץ את האגן לריפוד ולהשאיר אותו שם",
+        "en": "Press your hips into the pad and keep them there"
+      },
+      "detail": {
+        "he": "לאחוז בידיות ולמשוך את הגוף קלות לתוך הספסל, כך שהחלק הקדמי של האגן נשאר לחוץ לריפוד בכל חזרה. כשהירך האחורית מתעייפת, הגוף 'מרמה' – מרים את האגן ומקשת את הגב התחתון, וכך המתח עובר מהירך האחורית לגב. הספסל המשופע כבר משאיר את הירכיים כפופות מעט – זה המנח שצריך לשמור. בדיקה: בזמן הכיפוף הישבן לא אמור לעלות לכיוון התקרה; אם הוא עולה, המשקל כבד מדי. הטעות הנפוצה: סט שמסתיים כשהאגן באוויר.",
+        "en": "Hold the handles and pull yourself gently into the bench so the front of your hips stays pressed into the pad on every rep. When the hamstrings tire, the body cheats by lifting the hips and arching the lower back, which moves tension off the hamstrings and onto your back. The angled bench already keeps your hips slightly bent – that's the position to hold. Self-check: your glutes shouldn't rise toward the ceiling as you curl; if they do, the weight is too heavy. The common mistake is a set that ends with the hips up in the air."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.3,
+        "view": "side",
+        "highlight": ["pelvis"],
+        "overlays": [{ "type": "arrow", "joint": "pelvis", "dir": "down" }]
+      }
+    },
+    {
+      "id": "toes-pointed",
+      "text": {
+        "he": "לשמור על כפות רגליים מתוחות קלות",
+        "en": "Keep your feet gently pointed"
+      },
+      "detail": {
+        "he": "למתוח מעט את קצות האצבעות הרחק מהשוק, כמו באנימציה. גם שריר התאומים עוזר לכופף את הברך; כשכף הרגל מתוחה הוא כבר מקוצר ויכול לעזור פחות, אז יותר מהעבודה נופלת על הירך האחורית. כשמושכים את האצבעות לכיוון השוק בדרך כלל מרימים קצת יותר, כי התאומים מצטרפים – מחקר שהשווה בין השתיים לא מצא הבדל בגדילה, אז שתי האפשרויות בסדר כל עוד שומרים על אותו מנח בכל סט. אם יש התכווצות בשוק, להרפות קצת את המתיחה. הטעות הנפוצה: להחליף מנח באמצע הסט, ואז אי אפשר להשוות בין המספרים.",
+        "en": "Point your toes slightly away from your shins, as the animation shows. The calf muscle also helps bend the knee; with the foot pointed it is already shortened and can help less, so more of the work falls on the hamstrings. With the toes pulled toward the shins you'll usually lift a bit more because the calves join in – a study comparing the two found no difference in growth, so either is fine as long as you keep the same position every set. If your calf starts to cramp, ease off the point a little. The common mistake is switching foot position mid-set, which makes your numbers impossible to compare."
+      },
+      "diagram": { "kind": "pose", "phase": 0.3, "view": "side", "highlight": ["lAnkle", "lToe"] }
+    },
+    {
+      "id": "full-curl",
+      "text": {
+        "he": "למשוך את העקבים לכיוון הישבן, עד שהשוקיים עוברות את האנך",
+        "en": "Curl your heels toward your glutes, shins past vertical"
+      },
+      "detail": {
+        "he": "לכופף את הברכיים כמה שאפשר בלי שהאגן יתרומם – אצל רוב האנשים זה בערך 120 מעלות כיפוף, כשהשוקיים עוברות את האנך ונוטות לכיוון הישבן. בכפיפה בשכיבה החלק העליון הוא הקשה ביותר, כי הירך האחורית במצב הכי מקוצר; לקצר את החזרה שם זה לוותר בדיוק על החלק שהכי מאתגר אותה. התחושה: כיווץ חזק באחורי הירכיים, כמעט עד תחושה של עווית. בדיקה: העקבים מסיימים מעבר לקו האנכי שעובר מעל הברכיים. הטעות הנפוצה: לעצור ב־90 מעלות כי המשקל כבד מדי בשביל לסיים.",
+        "en": "Bend your knees as far as you can without the hips lifting – most people reach about 120° of knee bend, with the shins tipping past vertical toward the glutes. In the lying curl the top is the hardest part because the hamstrings are at their shortest, so cutting the rep there skips the part that challenges them most. It should feel like a strong, almost cramping squeeze in the back of the thighs. Self-check: your heels finish past the vertical line above your knees. The common mistake is stopping at 90° because the weight is too heavy to finish."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.3,
+        "view": "side",
+        "highlight": ["lKnee"],
+        "overlays": [{ "type": "angle", "joint": "lKnee" }]
+      }
+    },
+    {
+      "id": "squeeze-top",
+      "text": {
+        "he": "להחזיק את הכיווץ שנייה למעלה",
+        "en": "Hold the squeeze for a second at the top"
+      },
+      "detail": {
+        "he": "לעצור שנייה מלאה כשהעקבים משוכים פנימה והאגן עדיין למטה. העצירה מוציאה את התנופה מהחזרה: אם אי אפשר להחזיק למעלה, המשקל עלה בתנופה ולא בכוח הירך האחורית. היא גם מוסיפה זמן תחת מתח בדיוק איפה שהשריר הכי מקוצר ועובד הכי קשה. לחשוב על למשוך את הרולר עוד קצת פנימה, ולא לתת לו לנוח. הטעות הנפוצה: לתת למשקל 'לקפוץ' למעלה וליפול מיד בחזרה.",
+        "en": "Pause for a full second with the heels pulled in and the hips still down. The pause takes momentum out of the rep: if you can't hold the top, you swung the weight up instead of lifting it with your hamstrings. It also adds time under tension exactly where the muscle is shortest and working hardest. Think of pulling the roller in just a little more rather than letting it rest. The common mistake is letting the weight bounce off the top and fall straight back down."
+      }
+    },
+    {
+      "id": "slow-lower",
+      "text": {
+        "he": "להוריד לאט, בערך 3 שניות",
+        "en": "Lower slowly, in about 3 seconds"
+      },
+      "detail": {
+        "he": "לתת לרגליים להתיישר בשליטה, במשך בערך שלוש שניות. הירך האחורית עובדת גם בדרך למטה – היא מתארכת תחת עומס, וזה גירוי חזק לגדילה – אז לא לתת למשקולות פשוט ליפול. הורדה איטית גם מונעת מהאגן לקפוץ למעלה בתחילת החזרה הבאה. לספור בראש: 'אחת, שתיים, שלוש'. הטעות הנפוצה: לכופף בשנייה ואז לתת למשקל ליפול בחצי שנייה.",
+        "en": "Let your legs straighten under control, taking about three seconds. The hamstrings are still working on the way down – they lengthen under load, which is a strong signal for growth – so don't let the stack just drop. A slow lowering also keeps the hips from popping up at the start of the next rep. Count it in your head: 'one, two, three'. The common mistake is curling in one second and then letting the weight fall in half a second."
+      },
+      "diagram": {
+        "kind": "tempo",
+        "phases": [
+          { "label": { "he": "כיפוף", "en": "Curl" }, "sec": 1 },
+          { "label": { "he": "כיווץ", "en": "Squeeze" }, "sec": 1 },
+          { "label": { "he": "הורדה", "en": "Lower" }, "sec": 3 }
+        ]
+      }
+    },
+    {
+      "id": "no-full-relax",
+      "text": {
+        "he": "לעצור רגע לפני שהברכיים ישרות לגמרי ולהתחיל שוב",
+        "en": "Stop just short of straight knees, then curl again"
+      },
+      "detail": {
+        "he": "בתחתית, לסיים כשהברכיים כמעט ישרות – כיפוף קל, והמשקולות מרחפות מעט מעל הערימה. כך הירך האחורית נשארת במתח לאורך כל הסט, והברך לא 'ננעלת' בבת אחת תחת עומס. זה גם אומר שאין מנוחה בין החזרות, וכל חזרה נחשבת. בדיקה: המשקולות לא אמורות להיחבט זו בזו בין החזרות. הטעות הנפוצה: לתת לרגליים ליפול ישרות ולמשקולות להיחבט, ואז להתחיל את החזרה הבאה בתנופה.",
+        "en": "At the bottom, finish with the knees almost straight – a slight bend, with the weight plates hovering just above the stack. This keeps tension on the hamstrings for the whole set and stops the knee from snapping straight under load. It also means there's no resting between reps, so every rep counts. Self-check: the plates shouldn't clank together between reps. The common mistake is letting the legs drop straight and the stack crash, then yanking the next rep up with momentum."
+      },
+      "diagram": {
+        "kind": "angle",
+        "from": 170,
+        "to": 175,
+        "subject": "joint",
+        "label": { "he": "ברך כמעט ישרה: 170–175°", "en": "Knee almost straight: 170–175°" }
+      }
+    },
+    {
+      "id": "breathing",
+      "text": {
+        "he": "לנשוף בכיפוף, לשאוף בהורדה",
+        "en": "Exhale as you curl, inhale as you lower"
+      },
+      "detail": {
+        "he": "לנשוף בהדרגה כשהעקבים עולים, ולשאוף כשהרגליים מתארכות. במכונה כזו לא צריך את הנשימה הכלואה והגדולה של סקוואט – קצב נשימה קבוע עוזר להישאר רגועים ולא להתאמץ עם הפנים והצוואר. החזה והראש נחים בשקט על הריפוד. אם שמים לב שעוצרים את הנשימה ומאדימים, המשקל כנראה כבד מדי. הטעות הנפוצה: להחזיק את הנשימה לאורך כל הסט.",
+        "en": "Breathe out steadily as the heels come up and in, and breathe in as your legs lengthen. On a machine like this you don't need the big held breath of a squat – a steady rhythm keeps you relaxed and stops you from straining with your face and neck. Let your chest and head rest quietly on the pad. If you catch yourself holding your breath and going red, the weight is probably too heavy. The common mistake is holding your breath for the whole set."
+      }
+    }
+  ],
+  "setupCard": {
+    "stance": {
+      "he": "רגליים ישרות לאחור ברוחב אגן, קצות האצבעות מתוחים קלות; החלק הקדמי של האגן לחוץ לריפוד.",
+      "en": "Legs straight back and hip-width apart, toes gently pointed; the front of your hips pressed into the pad."
+    },
+    "position": {
+      "he": "על הבטן, הראש לכיוון הידיות; פיקות הברך ממש מעבר לקצה הריפוד, ומפרקי הברכיים מול ציר המנוף.",
+      "en": "Face down, head toward the handles; kneecaps just past the end of the pad, knee joints in line with the lever's axle."
+    },
+    "machine": [
+      { "label": { "he": "רולר רגליים", "en": "Leg roller" }, "value": { "he": "על החלק התחתון של השוקיים, ממש מעל העקבים", "en": "On the lower calves, just above the heels" } },
+      { "label": { "he": "יישור ברכיים", "en": "Knee alignment" }, "value": { "he": "מפרק הברך מול הציר (לרוב מסומן בנקודה צבעונית)", "en": "Knee joint opposite the axle (often marked with a coloured dot)" } },
+      { "label": { "he": "עמדת התחלה (אם מתכווננת)", "en": "Start position (if adjustable)" }, "value": { "he": "ברכיים כמעט ישרות, המשקולות מורמות מעט מהערימה", "en": "Knees almost straight, plates just lifted off the stack" } },
+      { "label": { "he": "ידיות", "en": "Handles" }, "value": { "he": "לאחוז חזק כדי להשאיר את האגן למטה", "en": "Hold firmly to keep your hips down" } }
+    ]
+  },
+  "sources": [
+    "https://exrx.net/WeightExercises/Hamstrings/LVLyingLegCurl",
+    "https://pubmed.ncbi.nlm.nih.gov/33009197/",
+    "https://pubmed.ncbi.nlm.nih.gov/37194431/",
+    "https://www.austincc.edu/hirsh/ExerciseGuide/legcurl.htm"
+  ]
+}

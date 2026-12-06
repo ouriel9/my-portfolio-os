@@ -1,0 +1,197 @@
+{
+  "id": "lat-pulldown",
+  "cues": [
+    {
+      "id": "thigh-pad",
+      "text": {
+        "he": "לכוון את רפידת הירכיים כך שהירכיים נעולות מתחתיה",
+        "en": "Set the thigh pad so your thighs are locked in under it"
+      },
+      "detail": {
+        "he": "לכוון את גובה רפידת הירכיים כך שבישיבה הירכיים נכנסות מתחתיה בצמוד – בלי רווח, אבל גם בלי שהיא לוחצת. כפות הרגליים מלאות על הרצפה והברכיים בכ־90 מעלות. הרפידה היא העוגן: בלעדיה, במשקלים כבדים הגוף פשוט מתרומם מהמושב במקום שהמוט יירד. בדיקה: כשמושכים חזק, הישבן נשאר על המושב. הטעות הנפוצה: רפידה גבוהה מדי, שמשאירה לגוף מקום לקפוץ למעלה בכל חזרה.",
+        "en": "Adjust the thigh pad so that when you sit, your thighs fit snugly under it – no gap, but not crushed either. Feet flat on the floor, knees at about 90°. The pad is your anchor: without it, on heavier weights your body just lifts off the seat instead of the bar coming down. Self-check: when you pull hard, your glutes stay on the seat. The common mistake is a pad set too high, which leaves room for the body to bounce up on every rep."
+      }
+    },
+    {
+      "id": "grip",
+      "text": {
+        "he": "אחיזה עליונה רחבה – בערך פי 1.5 מרוחב הכתפיים",
+        "en": "Wide overhand grip – about 1.5× shoulder width"
+      },
+      "detail": {
+        "he": "לעמוד, לאחוז במוט באחיזה עליונה (כפות הידיים פונות קדימה) עם אגודל סגור, ולהתיישב כשהמוט בידיים. רוחב טוב: כשהמוט למטה ליד החזה, האמות כמעט אנכיות כשמסתכלים מלפנים. ברוחב הזה המרפקים יכולים לרדת עד הסוף לצדי הגוף, והרחב הגבי עובד בטווח מלא. אחיזה רחבה מדי מקצרת את התנועה ומעמיסה על הכתפיים, וצרה מדי מעבירה יותר עבודה לידיים. הטעות הנפוצה: לאחוז בקצוות הכפופים של המוט רק כי 'רחב זה יותר טוב'.",
+        "en": "Stand, take the bar with an overhand grip (palms facing forward) and thumbs wrapped, and sit down holding it. A good width: with the bar down at your chest, your forearms are nearly vertical seen from the front. At this width the elbows can drop all the way to your sides, and the lats work through a full range. Too wide a grip shortens the movement and loads the shoulders; too narrow shifts more of the work to the arms. The common mistake is grabbing the bent ends of the bar just because 'wider is better'."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.3,
+        "view": "front",
+        "highlight": ["lGrip", "lElbow", "rGrip", "rElbow"]
+      }
+    },
+    {
+      "id": "lean-back",
+      "text": {
+        "he": "להישען מעט לאחור, כ־10–20 מעלות, ולהחזיק את הזווית",
+        "en": "Lean back slightly, about 10–20°, and hold that angle"
+      },
+      "detail": {
+        "he": "להטות את הגו מעט לאחור מהאגן – כ־10 עד 20 מעלות מהאנך, בערך כמו להישען לאחור בכיסא. ההטיה הקטנה מפנה מקום למוט לעבור מול הפנים, ומאפשרת למשוך לחזה העליון בקו ישר. את הזווית בוחרים לפני החזרה הראשונה ומחזיקים אותה קבועה לאורך כל הסט. כשנשכבים הרבה לאחור או מתנדנדים בכל חזרה, התרגיל הופך לחתירה עם תנופה, והגב העליון – לא הרחב הגבי – עושה את העבודה. בדיקה: במהלך החזרה הראש והכתפיים לא זזים קדימה ואחורה.",
+        "en": "Tilt your torso back slightly from the hips – about 10 to 20° from vertical, roughly like leaning back in a chair. This small lean makes room for the bar to pass in front of your face, so you can pull to the upper chest in a straight line. Pick the angle before the first rep and keep it fixed for the whole set. When you lie far back or rock on every rep, the exercise turns into a momentum row, and the upper back – not the lats – does the work. Self-check: during each rep your head and shoulders don't rock forward and back."
+      },
+      "diagram": {
+        "kind": "angle",
+        "subject": "torso",
+        "from": -20,
+        "to": -10,
+        "label": { "he": "הטיה קלה לאחור", "en": "Slight lean back" }
+      }
+    },
+    {
+      "id": "chest-up",
+      "text": {
+        "he": "חזה למעלה ובטן מהודקת – לא לקרוס קדימה",
+        "en": "Chest up and stomach braced – don't slump forward"
+      },
+      "detail": {
+        "he": "להרים את עצם החזה כאילו מראים לוגו על החולצה, ולהדק את הבטן כך שהגו יציב כמו גוש אחד. החזה ה'גאה' מכניס את השכמות למנח שבו הרחב הגבי יכול למשוך, ומאפשר למוט להגיע עד החזה העליון. כשהגב העליון מתעגל והחזה שוקע, הכתפיים מתגלגלות קדימה, המוט נעצר מול הסנטר והידיים עושות את רוב העבודה. בדיקה: בסוף המשיכה החזה 'פוגש' את המוט, והגב העליון לא מתעגל. הטעות הנפוצה: להתכופף קדימה מעל המוט בסוף המשיכה.",
+        "en": "Lift your breastbone as if showing off a logo on your shirt, and brace your stomach so your torso is stable as one block. The 'proud' chest puts the shoulder blades in a position where the lats can pull, and lets the bar reach your upper chest. When the upper back rounds and the chest caves in, the shoulders roll forward, the bar stops at your chin and the arms do most of the work. Self-check: at the end of the pull your chest 'meets' the bar and your upper back doesn't round. The common mistake is hunching forward over the bar at the end of the pull."
+      }
+    },
+    {
+      "id": "blades-down-first",
+      "text": {
+        "he": "להתחיל כל חזרה בהורדת הכתפיים, לפני שהמרפקים מתכופפים",
+        "en": "Start each rep by pulling your shoulders down, before the elbows bend"
+      },
+      "detail": {
+        "he": "למעלה, כשהידיים ישרות, הכתפיים עולות מעט לכיוון האוזניים – זה בסדר, זו המתיחה. את החזרה מתחילים בהורדת הכתפיים והשכמות למטה, הרחק מהאוזניים, כשהידיים עדיין כמעט ישרות; המוט יורד רק כמה סנטימטרים. רק אחרי זה המרפקים מתחילים להתכופף ולמשוך. הסדר הזה מפעיל את הרחב הגבי מההתחלה, ולא משאיר את כל העבודה לידיים. בדיקה: בתחילת המשיכה מרגישים את צדי הגב, מתחת לבתי השחי, עובדים לפני היד הקדמית. הטעות הנפוצה: למשוך מיד בידיים כשהכתפיים עדיין צמודות לאוזניים.",
+        "en": "At the top, with straight arms, your shoulders rise a little toward your ears – that's fine, that's the stretch. Start the rep by pulling your shoulders and shoulder blades down, away from your ears, while your arms are still almost straight; the bar comes down only a few centimetres. Only then do the elbows start to bend and pull. This order switches the lats on from the start instead of leaving all the work to the arms. Self-check: at the start of the pull you feel the sides of your back, under the armpits, working before your biceps do. The common mistake is pulling with the arms right away while the shoulders are still up by the ears."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.08,
+        "view": "side",
+        "highlight": ["lShoulder", "upperBack"],
+        "overlays": [{ "type": "arrow", "joint": "lShoulder", "dir": "down" }]
+      }
+    },
+    {
+      "id": "elbows-to-pockets",
+      "text": {
+        "he": "להוביל עם המרפקים למטה ולאחור, אל הכיסים האחוריים",
+        "en": "Drive your elbows down and back toward your back pockets"
+      },
+      "detail": {
+        "he": "לחשוב על הידיים כעל ווים שרק מחזיקים את המוט, ועל המרפקים כמי שמושכים: הם יורדים למטה ומעט לאחור אל צדי הגוף, כאילו מכניסים אותם לכיסים האחוריים של המכנסיים. כשהמרפקים מובילים, הרחב הגבי – השריר שמחבר את הזרוע לגב – עושה את העבודה, ולא היד הקדמית. בדיקה: בתחתית המרפקים קרובים לצלעות ומעט מאחוריהן, והאמות כמעט אנכיות. הטעות הנפוצה: לכופף את פרקי כף היד ולמשוך 'בכפות', ואז האמות מתעייפות לפני הגב.",
+        "en": "Think of your hands as hooks that just hold the bar, and of your elbows as the ones pulling: they travel down and slightly back to your sides, as if sliding into the back pockets of your trousers. When the elbows lead, the lats – the muscle that connects the arm to the back – do the work instead of the biceps. Self-check: at the bottom your elbows are close to your ribs and slightly behind them, and your forearms are nearly vertical. The common mistake is curling the wrists and pulling 'with the hands', so the forearms tire before the back."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.3,
+        "view": "side",
+        "highlight": ["lElbow"],
+        "overlays": [{ "type": "arrow", "joint": "lElbow", "dir": "down" }]
+      }
+    },
+    {
+      "id": "to-upper-chest",
+      "text": {
+        "he": "למשוך את המוט לחזה העליון, מול הפנים – לא מאחורי הצוואר",
+        "en": "Pull the bar to your upper chest, in front of your face – never behind the neck"
+      },
+      "detail": {
+        "he": "המוט יורד בקו כמעט ישר מול הפנים עד החזה העליון – בערך בגובה עצמות הבריח, כמה סנטימטרים לפני החזה. הראש נשאר כמעט ניטרלי, ונוטה מעט לאחור רק כדי לפנות דרך למוט. משיכה מאחורי הצוואר מכריחה את הכתף לסיבוב קיצוני ואת הצוואר להתכופף קדימה, ולא מוסיפה עבודה לגב. בדיקה: בתחתית המוט נמצא מתחת לסנטר ומעל עצם החזה. הטעות הנפוצה: למשוך עד הבטן ולהישכב לאחור כדי שזה יעבוד.",
+        "en": "The bar travels down in a near-straight line in front of your face to the upper chest – about collarbone level, a few centimetres in front of the chest. Your head stays almost neutral and tilts back only slightly to make room for the bar. Pulling behind the neck forces the shoulder into an extreme twist and the neck to bend forward, and adds nothing for the back. Self-check: at the bottom the bar is below your chin and above your breastbone. The common mistake is pulling down to the belly and lying back to make it happen."
+      },
+      "diagram": {
+        "kind": "path",
+        "shape": "vertical",
+        "label": { "he": "ישר למטה, מול הפנים, עד עצמות הבריח", "en": "Straight down in front of the face, to the collarbones" }
+      }
+    },
+    {
+      "id": "squeeze",
+      "text": {
+        "he": "לעצור רגע למטה ולהרגיש את צדי הגב מתכווצים",
+        "en": "Pause for a moment at the bottom and feel the sides of your back squeeze"
+      },
+      "detail": {
+        "he": "כשהמוט מגיע לחזה העליון, לעצור לשנייה, לקרב קלות את השכמות זו לזו ולהרגיש את צדי הגב מתכווצים, מתחת לבתי השחי. העצירה מבטלת את התנופה ומכריחה את הרחב הגבי להחזיק את המשקל בנקודה הקשה ביותר. אם אי אפשר לעצור למטה בלי שהגוף נזרק לאחור, המשקל כבד מדי. רמז לתחושה: בין סטים אפשר להניח כף יד על צד הגב, מתחת לבית השחי של היד השנייה, ולהוריד את המרפק של היד השנייה – השריר שמתקשה מתחת לכף היד הוא זה שאמור לעבוד. הטעות הנפוצה: 'להקפיץ' את המוט מהחזה ישר חזרה למעלה.",
+        "en": "When the bar reaches your upper chest, pause for a second, squeeze your shoulder blades gently together and feel the sides of your back contract, under the armpits. The pause kills momentum and forces the lats to hold the weight at the hardest point. If you can't pause at the bottom without throwing your body back, the weight is too heavy. A tip for the feel: between sets, put one hand on the side of your back under the other arm's armpit and draw that other elbow down – the muscle that firms up under your hand is the one that should be working. The common mistake is bouncing the bar off the chest straight back up."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.3,
+        "view": "back",
+        "highlight": ["lats"]
+      }
+    },
+    {
+      "id": "slow-return",
+      "text": {
+        "he": "לחזור למעלה לאט, בערך שלוש שניות, עד יישור מלא",
+        "en": "Let the bar up slowly, about 3 seconds, to fully straight arms"
+      },
+      "detail": {
+        "he": "לתת למוט לעלות בשליטה, בערך שלוש שניות, עד שהידיים ישרות לגמרי והכתפיים עולות מעט – שם מרגישים מתיחה בצדי הגב. החזרה האיטית היא חצי מהעבודה: הרחב הגבי בולם את המשקל בזמן שהוא מתארך. הפלטות בערימה לא נוחתות זו על זו בין החזרות – הכבל נשאר מתוח כל הזמן. אפשר לספור: 'משיכה', 'עצירה', ו'אחת־שתיים־שלוש' למעלה. הטעות הנפוצה: לעצור באמצע הדרך למעלה ולקצר את המתיחה.",
+        "en": "Let the bar rise under control, about three seconds, until your arms are fully straight and your shoulders lift a little – that's where you feel the stretch in the sides of your back. The slow return is half the work: the lats brake the weight as they lengthen. The plates in the stack don't touch down between reps – the cable stays taut the whole time. Count: 'pull', 'hold', and 'one-two-three' up. The common mistake is stopping halfway up and cutting the stretch short."
+      },
+      "diagram": {
+        "kind": "tempo",
+        "phases": [
+          { "label": { "he": "משיכה", "en": "Pull" }, "sec": 1 },
+          { "label": { "he": "עצירה", "en": "Squeeze" }, "sec": 1 },
+          { "label": { "he": "חזרה", "en": "Return" }, "sec": 3 },
+          { "label": { "he": "מתיחה", "en": "Stretch" }, "sec": 0.5 }
+        ]
+      }
+    },
+    {
+      "id": "breathing",
+      "text": {
+        "he": "לנשוף במשיכה למטה, לשאוף כשהמוט עולה",
+        "en": "Breathe out as you pull down, in as the bar rises"
+      },
+      "detail": {
+        "he": "לשאוף אוויר למעלה, במתיחה, ולהדק את הבטן לפני המשיכה. לנשוף בזמן שהמוט יורד לחזה, ולשאוף שוב בזמן שהוא עולה בחזרה. נשימה בקצב התנועה שומרת על גו יציב ועל ריכוז, בלי לעצור אוויר לאורך הסט. בדיקה: בכל חזרה יש נשיפה אחת ושאיפה אחת, והבטן נשארת מהודקת גם בזמן הנשיפה. הטעות הנפוצה: לעצור את הנשימה ולהתאמץ עם פנים אדומות – זה לא מוסיף כוח, רק סחרחורת.",
+        "en": "Breathe in at the top, in the stretch, and brace your stomach before the pull. Breathe out as the bar comes down to your chest, and breathe in again as it rises. Breathing in rhythm with the movement keeps your torso steady and your focus sharp, without holding your breath through the set. Self-check: each rep has one breath out and one breath in, and your stomach stays braced even while you exhale. The common mistake is holding your breath and straining red-faced – it adds no strength, just dizziness."
+      }
+    }
+  ],
+  "setupCard": {
+    "stance": {
+      "he": "כפות רגליים מלאות על הרצפה, ברוחב אגן; ברכיים בכ־90 מעלות.",
+      "en": "Feet flat on the floor, hip width; knees at about 90°."
+    },
+    "position": {
+      "he": "ישיבה מול המכונה, ירכיים נעולות מתחת לרפידה; הכבל והמוט ישר מעל הראש או מעט לפניו; גו נוטה מעט לאחור.",
+      "en": "Sitting facing the machine, thighs locked under the pad; the cable and bar straight above your head or slightly in front; torso leaning back slightly."
+    },
+    "machine": [
+      {
+        "label": { "he": "רפידת ירכיים", "en": "Thigh pad" },
+        "value": { "he": "צמודה לירכיים מלמעלה – בלי רווח ובלי לחץ", "en": "Snug on top of the thighs – no gap, no crushing" }
+      },
+      {
+        "label": { "he": "מושב", "en": "Seat" },
+        "value": { "he": "בגובה שבו הירכיים בערך מקבילות לרצפה וכפות הרגליים מלאות עליה", "en": "At a height where the thighs are about parallel to the floor and the feet are flat" }
+      },
+      {
+        "label": { "he": "ידית", "en": "Attachment" },
+        "value": { "he": "מוט ישר ארוך (כ־120 ס״מ)", "en": "Long straight bar (about 120 cm)" }
+      },
+      {
+        "label": { "he": "אחיזה", "en": "Grip" },
+        "value": { "he": "עליונה, כ־70 ס״מ בין הידיים – בערך פי 1.5 מרוחב הכתפיים", "en": "Overhand, about 70 cm between the hands – roughly 1.5× shoulder width" }
+      }
+    ]
+  },
+  "sources": [
+    "https://exrx.net/WeightExercises/LatissimusDorsi/CBFrontPulldown",
+    "https://www.acefitness.org/education-and-resources/lifestyle/exercise-library/158/seated-lat-pulldown",
+    "https://blog.nasm.org/biomechanics-of-the-lat-pulldown",
+    "https://pubmed.ncbi.nlm.nih.gov/20543740/",
+    "https://pubmed.ncbi.nlm.nih.gov/19855327/"
+  ]
+}
