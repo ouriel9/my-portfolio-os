@@ -530,17 +530,18 @@ class Session {
             }
             return true;
         }
-        return false;
+        // Already handled by the BACK behaviour; keep the release from acting too.
+        return isActive();
     }
 
-    // The BACK behaviour (key or swipe). A key press already handled by
-    // escPressed / escReleased is swallowed here.
+    // The BACK behaviour. It can arrive before the key release, after it, or
+    // without one at all; each press acts once either way.
     function backBehavior() as Boolean {
         if (!isActive()) {
             return false;
         }
         if (_escDownAt != null) {
-            return true;
+            return escReleased();
         }
         var up = _escUpAt;
         if (up != null && System.getTimer() - up < BACK_SWALLOW_MS) {
