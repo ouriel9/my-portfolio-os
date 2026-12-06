@@ -143,8 +143,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Set the safety arms 2–3 cm below where the bar touches your chest"
           },
           "detail": {
-            "he": "לשכב על הספסל עם הקשת הרגילה, לבדוק איפה המוט נוגע בחזה, ולכוון את מוטות הבטיחות של הכלוב 2–3 ס״מ מתחת לנקודה הזו. כך הם לא מפריעים לחזרה רגילה, אבל אם נתקעים, פשוט מורידים את המוט עליהם ומחליקים החוצה מתחתיו. בלי מוטות בטיחות או שומר, חזרה שנכשלה יכולה להשאיר את המוט על החזה או על הצוואר, וזו אחת התאונות המסוכנות באמת בחדר הכושר. בדיקה: להוריד מוט ריק לחזה – הוא צריך לגעת בחזה לפני שהוא נוגע במוטות הבטיחות. הטעות הנפוצה: לכוון אותם נמוך מדי, כך שהם לא יתפסו את המוט בזמן, או לוותר עליהם ב'ימים קלים'.",
-            "en": "Lie on the bench with your normal arch, note where the bar touches your chest, and set the rack's safety arms 2–3 cm below that point. That way they never get in the way of a normal rep, but if you fail, you simply lower the bar onto them and slide out from under it. Without safety arms or a spotter, a missed rep can leave the bar on your chest or neck, one of the few truly dangerous gym accidents. Self-check: lower an empty bar to your chest – it should touch you before it touches the arms. The usual mistake is setting them so low they could never catch the bar in time, or skipping them on 'light' days."
+            "he": "לשכב על הספסל עם הקשת הרגילה, לבדוק איפה המוט נוגע בחזה, ולכוון את מוטות הבטיחות של הכלוב 2–3 ס״מ מתחת לנקודה הזו. כך הם לא מפריעים לחזרה רגילה, אבל אם נתקעים, מורידים את המוט לחזה, משטחים את הקשת ונושפים – המוט נוחת על המוטות, ואז מחליקים החוצה מתחתיו. בלי מוטות בטיחות או שומר, חזרה שנכשלה יכולה להשאיר את המוט על החזה או על הצוואר, וזו אחת התאונות המסוכנות באמת בחדר הכושר. בדיקה: להוריד מוט ריק לחזה – הוא צריך לגעת בחזה לפני שהוא נוגע במוטות הבטיחות. הטעות הנפוצה: לכוון אותם נמוך מדי, כך שהמוט נלחץ על החזה לפני שהוא מגיע אליהם, או לוותר עליהם ב'ימים קלים'.",
+            "en": "Lie on the bench with your normal arch, note where the bar touches your chest, and set the rack's safety arms 2–3 cm below that point. That way they never get in the way of a normal rep, but if you fail, you lower the bar to your chest, flatten your arch and breathe out – the bar settles on the arms and you slide out from under it. Without safety arms or a spotter, a missed rep can leave the bar on your chest or neck, one of the few truly dangerous gym accidents. Self-check: lower an empty bar to your chest – it should touch you before it touches the arms. The usual mistake is setting them so low that the bar would pin you before it reached them, or skipping them on 'light' days."
           }
         },
         {
@@ -161,7 +161,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "grip-width",
           "text": {
-            "he": "לאחוז ברוחב של כ־1.5 מרוחב הכתפיים, כך שבתחתית האמות אנכיות",
+            "he": "לאחוז ברוחב של בערך פי 1.5 מרוחב הכתפיים, כך שבתחתית האמות אנכיות",
             "en": "Grip about 1.5× shoulder width so your forearms are vertical at the bottom"
           },
           "detail": {
@@ -226,7 +226,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "breathe-and-brace",
           "text": {
-            "he": "לקחת נשימה עמוקה לבטן ולנעול לפני כל חזרה",
+            "he": "לשאוף עמוק לבטן ולנעול את הגו לפני כל חזרה",
             "en": "Take a big breath into your belly and brace before every rep"
           },
           "detail": {
@@ -492,8 +492,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Raise the bench's foot end to about 15° on a flat, stable stack of plates"
           },
           "detail": {
-            "he": "לערום פלטות שטוחות ובמרכז מתחת לקצה המושב (קצה הרגליים) של ספסל שטוח, כך שהכרית משתפלת בכ־15 מעלות לכיוון הראש – בערך 30 ס״מ הגבהה בספסל רגיל באורך 120 ס״מ. לפני שנשכבים, ללחוץ על הקצה המוגבה ולוודא ששום דבר לא מתנדנד או זז. כ־15 מעלות כבר מעבירות את הדגש לחזה התחתון; שיפוע חד יותר לא מוסיף תועלת, מקצר את הטווח, מעלה יותר דם לראש וגורם להחליק לכיוון הכלוב. לבדוק את הזווית פעם אחת עם אפליקציית מד־זווית על הכרית, ולשמור את גובה הערימה באפליקציה.",
-            "en": "Stack plates flat and centred under the seat (foot) end of a flat bench so the pad slopes about 15° down toward your head – roughly 30 cm of rise on a standard 120 cm bench. Before you lie down, press on the raised end and make sure nothing rocks or shifts. About 15° already moves the emphasis to the lower chest; going steeper adds nothing useful, shortens the range, sends more blood to your head and makes you slide toward the rack. Check the angle once with a phone inclinometer app laid on the pad, then save the stack height in the app."
+            "he": "לבנות ערימה שטוחה של פלטות, ממורכזת מתחת לקצה המושב (קצה הרגליים) של ספסל שטוח, כך שהכרית משתפלת בכ־15 מעלות לכיוון הראש – הגבהה של כ־31 ס״מ בספסל רגיל באורך 120 ס״מ. לפני שנשכבים, ללחוץ על הקצה המוגבה ולוודא ששום דבר לא מתנדנד או זז. כ־15 מעלות כבר מעבירות את הדגש לחזה התחתון; שיפוע חד יותר לא מוסיף תועלת, מקצר את הטווח, מעלה יותר דם לראש וגורם להחליק לכיוון הכלוב. לבדוק את הזווית פעם אחת עם אפליקציית מד־זווית על הכרית, ולשמור את גובה הערימה באפליקציה.",
+            "en": "Stack plates flat and centred under the seat (foot) end of a flat bench so the pad slopes about 15° down toward your head – about 31 cm of rise on a standard 120 cm bench. Before you lie down, press on the raised end and make sure nothing rocks or shifts. About 15° already moves the emphasis to the lower chest; going steeper adds nothing useful, shortens the range, sends more blood to your head and makes you slide toward the rack. Check the angle once with a phone inclinometer app laid on the pad, then save the stack height in the app."
           },
           "diagram": {
             "kind": "pose",
@@ -541,7 +541,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "grip-and-blades",
           "text": {
-            "he": "לאחוז ברוחב של כ־1.5 מרוחב הכתפיים, ואז לקרב את השכמות לאחור ולמטה",
+            "he": "לאחוז ברוחב של בערך פי 1.5 מרוחב הכתפיים, ואז לקרב את השכמות לאחור ולמטה",
             "en": "Grip about 1.5× shoulder width, then pin your shoulder blades back and down"
           },
           "detail": {
@@ -591,14 +591,14 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           }
         },
         {
-          "id": "elbows-45-60",
+          "id": "elbows-tucked",
           "text": {
-            "he": "בירידה המרפקים בזווית של כ־45–60 מעלות מהגוף",
-            "en": "Keep the elbows about 45–60° from your body on the way down"
+            "he": "בירידה המרפקים בזווית של כ־45–70 מעלות מהגוף – כמו בספסל השטוח",
+            "en": "Keep the elbows about 45–70° from your body on the way down, as on the flat bench"
           },
           "detail": {
-            "he": "בירידה המרפקים נשארים קרובים לגוף, בזווית של כ־45–60 מעלות מהגו – במבט מלמעלה צורת חץ ולא האות T. בדקליין המרפקים מגיעים בתחתית בערך לגובה הספסל, וזה עומק טבעי ונוח לכתף. מרפקים שנפתחים לצדדים מעמיסים על החלק הקדמי של הכתף ומורידים כוח. לחשוב 'מרפקים מתחת למוט': כל אמה נשארת ישר מתחת למוט לאורך כל החזרה.",
-            "en": "As the bar comes down, keep your elbows tucked at roughly 45–60° from your torso – seen from above, an arrow shape, not a T. On the decline the elbows end up about level with the bench at the bottom, which is a natural, shoulder-friendly depth. Elbows flaring out to the sides load the front of the shoulder and cost you strength. Think 'elbows under the bar': each forearm stays directly beneath the bar for the whole rep."
+            "he": "בירידה המרפקים נשארים קרובים יחסית לגוף, בזווית של כ־45–70 מעלות מהגו – במבט מלמעלה צורת חץ ולא האות T. כך מפרק הכתף נמצא במצב חזק ונוח, והחזה התחתון עושה את רוב העבודה. מרפקים שנפתחים לצדדים עד 90 מעלות מעמיסים על החלק הקדמי של הכתף ומורידים כוח. לחשוב 'מרפקים מתחת למוט': כל אמה נשארת ישר מתחת למוט, אנכית לרצפה, לאורך כל החזרה. בדיקה: בתחתית המרפקים מצביעים חלקית לכיוון הרגליים, ולא ישר לצדדים.",
+            "en": "As the bar comes down, keep your elbows fairly close, at roughly 45–70° from your torso – seen from above, an arrow shape, not a T. That keeps the shoulder joint in a strong, comfortable position while the lower chest does most of the work. Elbows flaring out to 90° load the front of the shoulder and cost you strength. Think 'elbows under the bar': each forearm stays directly beneath the bar, vertical to the floor, for the whole rep. Self-check: at the bottom your elbows point partly toward your feet, not straight out to the sides."
           },
           "diagram": {
             "kind": "pose",
@@ -623,8 +623,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Two seconds down, a light touch, then drive up to lockout"
           },
           "detail": {
-            "he": "הטווח בדקליין קצר בכ־10% מבספסל השטוח, ולכן מפתה להקפיץ את המוט מהחזה. להוריד בערך שתי שניות, לגעת לרגע קצר ואז לדחוף חזק. העצירה מבטלת את ההקפצה, שומרת על המתח בחזה התחתון ומגינה על עצם החזה והצלעות. לדחוף עד שהמרפקים ישרים והמוט מאוזן מעל הכתפיים, כשהאגן והשכמות נשארים על הספסל.",
-            "en": "The decline's range is about 10% shorter than the flat bench's, which makes it tempting to bounce the bar off your chest. Lower for about two seconds, touch for a split second, then press hard. The pause removes the bounce, keeps tension on the lower chest and protects the breastbone and ribs. Press until your elbows are straight and the bar is balanced over your shoulders, with your hips and shoulder blades staying on the bench."
+            "he": "הטווח בדקליין קצר יותר מאשר בספסל השטוח, ולכן מפתה להקפיץ את המוט מהחזה. להוריד בערך שתי שניות, לגעת לרגע קצר ואז לדחוף חזק. העצירה מבטלת את ההקפצה, שומרת על המתח בחזה התחתון ומגינה על עצם החזה והצלעות. לדחוף עד שהמרפקים ישרים והמוט מאוזן מעל הכתפיים, כשהאגן והשכמות נשארים על הספסל.",
+            "en": "The decline's range is shorter than the flat bench's, which makes it tempting to bounce the bar off your chest. Lower for about two seconds, touch for a split second, then press hard. The pause removes the bounce, keeps tension on the lower chest and protects the breastbone and ribs. Press until your elbows are straight and the bar is balanced over your shoulders, with your hips and shoulder blades staying on the bench."
           },
           "diagram": {
             "kind": "tempo",
@@ -849,8 +849,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Set the bench to about 30° – not 45°"
           },
           "detail": {
-            "he": "לכוון את משענת הגב לכ־30 מעלות מעל המצב השטוח; כל זווית בין 15 ל־30 עובדת. בזווית הזו החלק העליון של החזה (ליד עצמות הבריח) עושה את רוב העבודה, ומ־45 מעלות ומעלה הכתף הקדמית משתלטת והתרגיל הופך ללחיצת כתפיים. ברוב הספסלים אין סימון: אפשר להניח את הטלפון על המשענת ולמדוד עם אפליקציית פלס, או לספור פעם אחת את החריצים ולרשום את המספר באפליקציה. כדאי להרים גם את המושב בחריץ אחד כדי לא להחליק למטה. הטעות הנפוצה: לבחור את החריץ הכי תלול כי 'מרגישים יותר חזה עליון' – בפועל עובדת בעיקר הכתף.",
-            "en": "Set the back pad roughly 30° above flat; anywhere from 15° to 30° works. At this angle the upper (collarbone) part of the chest does most of the work, while from about 45° upward the front of the shoulder takes over and it turns into a shoulder press. Most benches have no markings: lay your phone on the back pad and use a level app, or count the notches once and save the number in the app. Raise the seat one notch as well so you don't slide down. The common mistake is picking the steepest notch because it 'feels like more upper chest' – it's mostly more shoulder."
+            "he": "לכוון את משענת הגב לכ־30 מעלות מעל המצב השטוח; כל זווית בין 15 ל־30 עובדת. בזווית הזו החלק העליון של החזה (ליד עצמות הבריח) עושה את רוב העבודה, ומ־45 מעלות ומעלה הכתף הקדמית לוקחת חלק הולך וגדל מהעבודה – וככל שהמשענת זקופה יותר, התרגיל דומה יותר ללחיצת כתפיים. ברוב הספסלים אין סימון: אפשר להניח את הטלפון על המשענת ולמדוד עם אפליקציית פלס, או לספור פעם אחת את החריצים ולרשום את המספר באפליקציה. כדאי להרים גם את המושב בחריץ אחד כדי לא להחליק למטה. הטעות הנפוצה: לבחור את החריץ הכי תלול כי 'מרגישים יותר חזה עליון' – בפועל מה שמתווסף הוא בעיקר עבודת כתף.",
+            "en": "Set the back pad roughly 30° above flat; anywhere from 15° to 30° works. At this angle the upper (collarbone) part of the chest does most of the work, while from about 45° upward the front of the shoulder takes a growing share of the work – the steeper the back pad, the more it becomes a shoulder press. Most benches have no markings: lay your phone on the back pad and use a level app, or count the notches once and save the number in the app. Raise the seat one notch as well so you don't slide down. The common mistake is picking the steepest notch because it 'feels like more upper chest' – what it mostly adds is shoulder work."
           },
           "diagram": {
             "kind": "compare",
@@ -879,8 +879,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
               "en": "Upper chest"
             },
             "badLabel": {
-              "he": "הופך ללחיצת כתפיים",
-              "en": "Becomes a shoulder press"
+              "he": "יותר כתף, פחות חזה",
+              "en": "More shoulder, less chest"
             }
           }
         },
@@ -899,16 +899,17 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "phase": 0.93,
             "view": "side",
             "highlight": [
-              "pelvis",
-              "headPivot"
+              "sitBones",
+              "upperBack",
+              "headBack"
             ]
           }
         },
         {
           "id": "safeties",
           "text": {
-            "he": "לכוון את מוטות הביטחון מעט מתחת לגובה החזה בתחתית",
-            "en": "Set the safety arms just below your chest at the bottom"
+            "he": "לכוון את מוטות הביטחון כמה ס״מ מתחת לנקודה שבה המוט נוגע בחזה",
+            "en": "Set the safety arms a few cm below where the bar touches your chest"
           },
           "detail": {
             "he": "בתוך כלוב, להציב את מוטות הביטחון (או הרצועות) כמה סנטימטרים מתחת לנקודה שבה המוט נוגע בחזה. אם חזרה נכשלת, מורידים את המוט עליהם, יוצאים מתחתיו ושום דבר לא קרה; בלעדיהם, חזרה כושלת באינקליין משאירה את המוט על החזה או על הצוואר. לבדוק עם מוט ריק: בתחתית המוט צריך לגעת בחזה לפני שהוא נוגע במוטות הביטחון. בעמדת אינקליין קבועה בלי מוטות ביטחון – לעבוד עם ספוטר או לעצור כל סט חזרה־שתיים לפני כשל. הטעות הנפוצה: להציב אותם גבוה מדי כך שהם מקצרים את הטווח, או לוותר עליהם כי 'זה רק כמה חזרות'.",
@@ -922,8 +923,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Grip so your forearms are vertical at the bottom"
           },
           "detail": {
-            "he": "אצל רוב האנשים זה יוצא בערך פי 1.3–1.5 מרוחב הכתפיים, מעט צר יותר מאשר בספסל שטוח. בתחתית, לבקש ממישהו להסתכל מלפנים (או לצלם): כל שורש כף יד צריך להיות בדיוק מעל המרפק שלו. אחיזה רחבה מדי מעמיסה על החלק הקדמי של הכתף, וצרה מדי מעבירה את העבודה לתלת־ראשי ונותנת למרפקים לברוח. להניח את המוט נמוך בכף היד, מעל עצמות האמה, ולסגור את האגודל מסביבו – באחיזה בלי אגודל המוט יכול להתגלגל מהידיים. הטעות הנפוצה: להעתיק אחיזה רחבה מאוד של מרימי כוח.",
-            "en": "For most people this lands at about 1.3–1.5× shoulder width, a little narrower than on the flat bench. At the bottom, have someone look from the front (or film yourself): each wrist should sit straight above its elbow. Too wide loads the front of the shoulder; too narrow shifts the work to the triceps and lets the elbows wander. Rest the bar low in the palm, over the forearm bones, and wrap your thumbs around it – with a thumbless grip the bar can roll out of your hands. The common mistake is copying a powerlifter's very wide grip."
+            "he": "אצל רוב האנשים זה יוצא בערך פי 1.3–1.5 מרוחב הכתפיים, מעט צר יותר מאשר בספסל שטוח. בתחתית, לבקש ממישהו להסתכל מלפנים (או לצלם): כל שורש כף יד צריך להיות בדיוק מעל המרפק שלו. אחיזה רחבה מדי מעמיסה על מפרק הכתף (הסיכון עולה מעבר לפי 1.5 מרוחב הכתפיים), וצרה מדי מעבירה את העבודה לתלת־ראשי ונותנת למרפקים לברוח. להניח את המוט נמוך בכף היד, מעל עצמות האמה, ולסגור את האגודל מסביבו – באחיזה בלי אגודל המוט יכול להתגלגל מהידיים. הטעות הנפוצה: להעתיק אחיזה רחבה מאוד של מרימי כוח.",
+            "en": "For most people this lands at about 1.3–1.5× shoulder width, a little narrower than on the flat bench. At the bottom, have someone look from the front (or film yourself): each wrist should sit straight above its elbow. Too wide stresses the shoulder joint (the risk rises beyond about 1.5× shoulder width); too narrow shifts the work to the triceps and lets the elbows wander. Rest the bar low in the palm, over the forearm bones, and wrap your thumbs around it – with a thumbless grip the bar can roll out of your hands. The common mistake is copying a powerlifter's very wide grip."
           },
           "diagram": {
             "kind": "pose",
@@ -951,7 +952,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "brace-breathe",
           "text": {
-            "he": "לשאוף ולנעול את הבטן לפני כל חזרה, ולנשוף לקראת הסוף",
+            "he": "לשאוף ולהדק את הבטן לפני כל חזרה, ולנשוף לקראת הנעילה",
             "en": "Breathe in and brace before each rep; exhale near the top"
           },
           "detail": {
@@ -966,17 +967,17 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Lower the bar to your upper chest, about 3 fingers below the collarbones"
           },
           "detail": {
-            "he": "לכוון לחלק העליון של החזה, בערך 5–8 ס״מ (שלוש אצבעות) מתחת לעצמות הבריח – בספסל של 30 מעלות זו הנקודה הגבוהה ביותר של החזה. נגיעה כאן מיישרת את המוט עם סיבי החזה העליון ושומרת על אמות אנכיות. נגיעה נמוכה יותר, בקו הפטמות כמו בספסל שטוח, מטה את האמות, הופכת את המסלול לאלכסון ארוך ומאבדת את הדגש על החזה העליון. בתחתית אמורה להיות מתיחה עמוקה ממש מתחת לעצמות הבריח. בדיקה: ברגע הנגיעה המוט נמצא בדיוק מעל המרפקים, לא לפניהם. הטעות הנפוצה: להנחית את המוט באמצע החזה, או גבוה מדי, קרוב לגרון.",
-            "en": "Aim for the top of the chest, roughly 5–8 cm (three fingers) below your collarbones – on a 30° bench that's the highest point of your chest. Touching here lines the bar up with the upper-chest fibres and keeps the forearms vertical. Touching lower, at the nipple line as on a flat bench, tilts the forearms, turns the bar path into a long diagonal and loses the upper-chest emphasis. At the bottom you should feel a deep stretch just under the collarbones. Self-check: at the touch, the bar is directly above your elbows, not in front of them. The common mistake is landing the bar on the mid-chest – or too high, near the throat."
+            "he": "לכוון לחלק העליון של החזה, בערך 5–8 ס״מ (שלוש אצבעות) מתחת לעצמות הבריח. כשהמוט נוגע כאן, הוא בקו אחד עם סיבי החזה העליון, והאמות נשארות אנכיות. נגיעה נמוכה יותר, בקו הפטמות כמו בספסל שטוח, מטה את האמות, הופכת את המסלול לאלכסון ארוך ומאבדת את הדגש על החזה העליון. בתחתית אמורה להיות מתיחה עמוקה ממש מתחת לעצמות הבריח. בדיקה: ברגע הנגיעה המוט נמצא בדיוק מעל המרפקים, לא לפניהם. הטעות הנפוצה: להנחית את המוט באמצע החזה, או גבוה מדי, קרוב לגרון.",
+            "en": "Aim for the top of the chest, roughly 5–8 cm (three fingers) below your collarbones. Touching here lines the bar up with the upper-chest fibres and keeps the forearms vertical. Touching lower, at the nipple line as on a flat bench, tilts the forearms, turns the bar path into a long diagonal and loses the upper-chest emphasis. At the bottom you should feel a deep stretch just under the collarbones. Self-check: at the touch, the bar is directly above your elbows, not in front of them. The common mistake is landing the bar on the mid-chest – or too high, near the throat."
           },
           "diagram": {
             "kind": "pose",
             "phase": 0.55,
             "view": "side",
             "highlight": [
+              "upper-chest",
               "lWrist",
-              "lElbow",
-              "lShoulder"
+              "lElbow"
             ]
           }
         },
@@ -1009,8 +1010,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Lower in 2 seconds, touch lightly, then press – no bounce"
           },
           "detail": {
-            "he": "לקחת בערך שתי שניות להוריד את המוט, לתת לו לנוח על החזה לשבריר שנייה, ואז ללחוץ בכוח. הקפצת המוט מהחזה מחליפה את עבודת השריר בתנופה, עלולה לחבול בצלעות ומוציאה את השכמות מהמקום. ההורדה האיטית היא לא בזבוז זמן: השריר עובד קשה כשהוא מתארך תחת עומס, וזה חלק גדול ממה שגורם לו לגדול. בדיקה: בכל נקודה בדרך למטה אפשר לעצור את המוט ולהחזיק אותו. הטעות הנפוצה: להפיל את המוט מהר ו'לתפוס' אותו על החזה.",
-            "en": "Take about two seconds to lower the bar, let it settle on your chest for a split second, then press hard. Bouncing the bar off your chest swaps muscle work for momentum, can bruise the ribs and knocks your shoulder blades out of place. The slow lowering isn't wasted time: the muscle works hard while it lengthens under load, which is a big part of what makes it grow. Self-check: at any point on the way down you could stop the bar and hold it. The common mistake is dropping the bar fast and 'catching' it on the chest."
+            "he": "לקחת בערך שתי שניות להוריד את המוט, לתת לו לנוח על החזה לשבריר שנייה, ואז ללחוץ בכוח. הקפצת המוט מהחזה מחליפה את עבודת השריר בתנופה, עלולה לחבול בצלעות ומוציאה את השכמות מהמקום. לא צריך לזחול: שתי שניות מספיקות כדי להשאיר את החזה במתח ואת השכמות ומסלול המוט במקום, ואילו הורדה מהירה הופכת את הנגיעה להקפצה. בדיקה: בכל נקודה בדרך למטה אפשר לעצור את המוט ולהחזיק אותו. הטעות הנפוצה: להפיל את המוט מהר ו'לתפוס' אותו על החזה.",
+            "en": "Take about two seconds to lower the bar, let it settle on your chest for a split second, then press hard. Bouncing the bar off your chest swaps muscle work for momentum, can bruise the ribs and knocks your shoulder blades out of place. There's no need to crawl: two seconds is enough to keep the chest under tension and the shoulder blades and bar path in place, while a fast drop turns the touch into a bounce. Self-check: at any point on the way down you could stop the bar and hold it. The common mistake is dropping the bar fast and 'catching' it on the chest."
           },
           "diagram": {
             "kind": "tempo",
@@ -1245,8 +1246,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Set the seat so the handles are at mid-chest height"
           },
           "detail": {
-            "he": "לשבת ולאחוז בידיות: הזרועות צריכות להיות כמעט מקבילות לרצפה, והמרפקים מעט מתחת לגובה הכתפיים. בגובה הזה הזרועות נעות בדיוק בכיוון שבו סיבי החזה מושכים, ולכן החזה עושה את העבודה. מושב נמוך מדי מעלה את הזרועות מעל הכתפיים, והמפרק עלול להיצבט מלפנים; מושב גבוה מדי מוריד את הזרועות כלפי מטה, והתנועה הופכת ללחיצה מטה עם פחות חזה. ברוב המכונות יש חורים ממוספרים במושב – כשמוצאים את הגובה הנכון, לשמור את המספר באפליקציה.",
-            "en": "Sit down and take the handles: your upper arms should be nearly parallel to the floor, with the elbows a little below shoulder level. At this height the arms swing in exactly the direction the chest fibres pull, so the chest does the work. If the seat is too low, the arms end up above the shoulders and the joint can get pinched at the front; too high, and the arms point down so the movement becomes a press-down with less chest. Most machines have numbered seat holes – once it feels right, save your number in the app."
+            "he": "לשבת ולאחוז בידיות: הזרועות צריכות להיות כמעט מקבילות לרצפה, והמרפקים מעט מתחת לגובה הכתפיים. בגובה הזה הזרועות נעות בדיוק בכיוון שבו סיבי החזה מושכים, ולכן החזה עושה את העבודה. מושב נמוך מדי מעלה את הזרועות מעל הכתפיים, והמפרק עלול להיצבט מלפנים; מושב גבוה מדי מוריד את הזרועות הרבה מתחת לקו הכתפיים, והתנועה כבר לא מכוונת לאמצע החזה אלא בעיקר לחלק התחתון שלו. ברוב המכונות יש חורים ממוספרים במושב – כשמוצאים את הגובה הנכון, לשמור את המספר באפליקציה.",
+            "en": "Sit down and take the handles: your upper arms should be nearly parallel to the floor, with the elbows a little below shoulder level. At this height the arms swing in exactly the direction the chest fibres pull, so the chest does the work. If the seat is too low, the arms end up above the shoulders and the joint can get pinched at the front; too high, and the arms sit well below shoulder level, so the arc no longer runs through the middle of the chest but mostly through its lower part. Most machines have numbered seat holes – once it feels right, save your number in the app."
           },
           "diagram": {
             "kind": "pose",
@@ -1305,8 +1306,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Lock a slight elbow bend (about 15–20°) and keep it for the whole set"
           },
           "detail": {
-            "he": "לאחוז בידיות האנכיות כשכפות הידיים פונות קדימה, עם כיפוף קטן וקבוע במרפקים. בפרפר רק הכתפיים זזות, והזרועות נעות כמו כנפיים קשיחות של דלת. כשמכופפים ומיישרים את המרפקים במהלך החזרה, התרגיל הופך ללחיצה, היד האחורית נכנסת לעבודה והחזה מאבד מתח. כיפוף קל וקבוע גם מוריד עומס ממפרק המרפק במתיחה. בדיקה: המרחק בין כף היד לכתף לא משתנה מתחילת התנועה ועד הכיווץ.",
-            "en": "Hold the vertical handles with your palms facing forward and a small, fixed bend in your elbows. In a fly only the shoulders move, and the arms swing like the rigid wings of a door. If you bend and straighten the elbows during the rep, it turns into a press, the triceps join in and the chest loses tension. A fixed slight bend also keeps stress off the elbow joint in the stretch. Self-check: the distance between your hand and your shoulder doesn't change from the start to the squeeze."
+            "he": "לאחוז בידיות האנכיות כשכפות הידיים פונות קדימה והאגודלים למעלה, עם כיפוף קטן וקבוע במרפקים. בפרפר רק הכתפיים זזות, והזרועות נעות כמו כנפיים קשיחות של דלת. כשמכופפים ומיישרים את המרפקים במהלך החזרה, התרגיל הופך ללחיצה, היד האחורית נכנסת לעבודה והחזה מאבד מתח. כיפוף קל וקבוע גם מוריד עומס ממפרק המרפק במתיחה. בדיקה: המרחק בין כף היד לכתף לא משתנה מתחילת התנועה ועד הכיווץ.",
+            "en": "Hold the vertical handles with your palms facing forward, thumbs up, and a small, fixed bend in your elbows. In a fly only the shoulders move, and the arms swing like the rigid wings of a door. If you bend and straighten the elbows during the rep, it turns into a press, the triceps join in and the chest loses tension. A fixed slight bend also keeps stress off the elbow joint in the stretch. Self-check: the distance between your hand and your shoulder doesn't change from the start to the squeeze."
           },
           "diagram": {
             "kind": "pose",
@@ -1594,29 +1595,29 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Stand a short step from the tower, lean forward slightly, knees soft"
           },
           "detail": {
-            "he": "לעמוד מול המגדל כשהבהונות במרחק של כ־40–60 ס״מ ממנו, רגליים ברוחב האגן (או רגל אחת מעט קדימה) וברכיים מעט כפופות. להתכופף מהירכיים בכ־10 מעלות ולנעול בטן, גב ניטרלי ומבט קדימה־מטה אל החבל. ההטיה הקטנה מאפשרת לזרועות להיות תלויות ישר למטה לצד הגוף, כשהכבל נשאר מלפנים. הטיה גדולה מדי הופכת את החזרה לדחיפה עם משקל הגוף; עמידה זקופה לגמרי נוטה לדחוף את המרפקים קדימה.",
-            "en": "Face the tower with your toes about 40–60 cm from it, feet hip-width (or one foot slightly forward) and knees a little bent. Hinge forward at the hips by about 10° and brace your abs, with a neutral back and your eyes forward-down on the rope. That small lean lets your upper arms hang straight down beside your body while the cable stays in front of you. Too much lean turns the rep into pushing with your bodyweight; standing bolt upright tends to push the elbows forward."
+            "he": "לעמוד מול המגדל כשהבהונות במרחק של כ־40–60 ס״מ ממנו, רגליים ברוחב האגן (או רגל אחת מעט קדימה) וברכיים מעט כפופות. להתכופף מהירכיים בכ־10–15 מעלות ולנעול בטן, גב ניטרלי ומבט קדימה־מטה אל החבל. ההטיה הקטנה מאפשרת לזרועות להיות תלויות ישר למטה לצד הגוף, כשהכבל נשאר מלפנים. הטיה גדולה מדי הופכת את החזרה לדחיפה עם משקל הגוף; עמידה זקופה לגמרי נוטה לדחוף את המרפקים קדימה.",
+            "en": "Face the tower with your toes about 40–60 cm from it, feet hip-width (or one foot slightly forward) and knees a little bent. Hinge forward at the hips by about 10–15° and brace your abs, with a neutral back and your eyes forward-down on the rope. That small lean lets your upper arms hang straight down beside your body while the cable stays in front of you. Too much lean turns the rep into pushing with your bodyweight; standing bolt upright tends to push the elbows forward."
           },
           "diagram": {
             "kind": "angle",
             "from": 10,
-            "to": 10,
+            "to": 15,
             "subject": "torso",
             "label": {
-              "he": "הטיה של כ־10° קדימה",
-              "en": "≈10° forward lean"
+              "he": "הטיה של כ־10–15° קדימה",
+              "en": "≈10–15° forward lean"
             }
           }
         },
         {
           "id": "elbows-pinned",
           "text": {
-            "he": "להצמיד את המרפקים לצידי הגוף, ממש לפני הצלעות",
-            "en": "Pin your elbows to your sides, just in front of the ribs"
+            "he": "להצמיד את המרפקים לצידי הצלעות ולהשאיר אותם שם",
+            "en": "Pin your elbows to the sides of your ribs and keep them there"
           },
           "detail": {
-            "he": "הזרועות תלויות אנכית והמרפקים נוגעים בצידי הצלעות, ונשארים שם לאורך כל הסט. התפקיד של היד האחורית הוא ליישר את המרפק, והמרפק יכול לשמש ציר רק אם הוא לא זז. כשהמרפקים בורחים קדימה או למעלה בחזרה, הגב הרחב והכתפיים לוקחים חלק מהעומס והיד האחורית מאבדת מתח. בדיקה: לדמיין עיתון תחוב בין כל מרפק לצלעות – אסור לו ליפול.",
-            "en": "Your upper arms hang vertically with the elbows touching the sides of your ribs, and they stay there for the whole set. The triceps' job is to straighten the elbow, and the elbow can only act as the hinge if it doesn't move. When the elbows drift forward or up on the way back, the lats and shoulders take part of the load and the triceps lose tension. Self-check: imagine a newspaper tucked between each elbow and your ribs – it must not fall."
+            "he": "הזרועות תלויות אנכית והמרפקים נוגעים בצידי הצלעות, ונשארים שם לאורך כל הסט. התפקיד של היד האחורית הוא ליישר את המרפק, והמרפק יכול לשמש ציר רק אם הוא לא זז. כשהמרפקים בורחים קדימה או למעלה בחזרה, הגב הרחב והכתפיים לוקחים חלק מהעומס והיד האחורית מאבדת מתח. בדיקה: לדמיין מגבת קטנה תחובה בין כל מרפק לצלעות – אסור לה ליפול.",
+            "en": "Your upper arms hang vertically with the elbows touching the sides of your ribs, and they stay there for the whole set. The triceps' job is to straighten the elbow, and the elbow can only act as the hinge if it doesn't move. When the elbows drift forward or up on the way back, the lats and shoulders take part of the load and the triceps lose tension. Self-check: imagine a small towel tucked between each elbow and your ribs – it must not fall."
           },
           "diagram": {
             "kind": "pose",
@@ -1632,12 +1633,12 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "start-at-90",
           "text": {
-            "he": "להתחיל כל חזרה ממרפקים כפופים בכ־90 מעלות, אמות מעט מעל המקביל",
-            "en": "Start each rep with the elbows bent about 90°, forearms just above parallel"
+            "he": "להתחיל כל חזרה כשהאמות מעט מעל המקביל – זווית מרפק קצת פחות מ־90°",
+            "en": "Start each rep with the forearms just above parallel – elbows a bit tighter than 90°"
           },
           "detail": {
-            "he": "בנקודה העליונה של כל חזרה האמות בערך מקבילות לרצפה או מעט מעל, הידיים בגובה החזה התחתון, והמשקל עדיין מורם מהערימה. זה הטווח הארוך ביותר שהיד האחורית יכולה לעבוד בו כשהמרפקים נשארים צמודים. אם הידיים עולות גבוה יותר, עד הפנים, המרפקים נאלצים לזוז קדימה ולמעלה והמתח יורד מהיד האחורית. כבר לפני הדחיפה צריך להרגיש עומס בגב הזרוע.",
-            "en": "At the top of each rep your forearms are about parallel to the floor or a little higher, hands at lower-chest height, with the weight still lifted off the stack. That is the longest range the triceps can work through while the elbows stay pinned. If you let your hands rise higher, up to your face, the elbows are forced forward and up and the triceps lose tension. You should already feel the back of your arm loaded before you push."
+            "he": "בנקודה העליונה של כל חזרה האמות מעט מעל המקביל לרצפה, כך שהזווית במרפק קצת פחות מ־90 מעלות, הידיים בגובה החזה התחתון, והמשקל עדיין מורם מהערימה. זה הטווח הארוך ביותר שהיד האחורית יכולה לעבוד בו כשהמרפקים נשארים צמודים. אם הידיים עולות גבוה יותר, עד הפנים, המרפקים נאלצים לזוז קדימה ולמעלה והמתח יורד מהיד האחורית. כבר לפני הדחיפה צריך להרגיש עומס בגב הזרוע.",
+            "en": "At the top of each rep your forearms are just above parallel to the floor, so the elbow angle is a little under 90°, hands at lower-chest height, with the weight still lifted off the stack. That is the longest range the triceps can work through while the elbows stay pinned. If you let your hands rise higher, up to your face, the elbows are forced forward and up and the triceps lose tension. You should already feel the back of your arm loaded before you push."
           },
           "diagram": {
             "kind": "pose",
@@ -1661,8 +1662,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Push down by straightening the elbows – only the forearms move"
           },
           "detail": {
-            "he": "לדמיין כל אמה כמחוג של שעון שמסתובב סביב המרפק: הידיים נעות בקשת למטה ולאחור עד שהן מגיעות לחזית הירכיים. הכתפיים, הזרועות והגו נשארים במקום. אם הגו יורד או שהכתפיים מתגלגלות מעל החבל כדי להזיז את המשקל, המשקל כבד מדי. לנשוף בזמן הדחיפה למטה.",
-            "en": "Picture each forearm as the hand of a clock turning around the elbow: your hands travel down and back in an arc until they reach the front of your thighs. Shoulders, upper arms and torso stay where they are. If your torso dips or your shoulders roll over the rope to move the weight, it's too heavy. Breathe out as you push down."
+            "he": "לדמיין כל אמה כמחוג של שעון שמסתובב סביב המרפק: הידיים נעות בקשת למטה ולאחור עד שהן מגיעות לחזית הירכיים. הכתפיים, הזרועות והגו נשארים במקום. בדיקה: בסוף הדחיפה הידיים ליד חזית הירכיים – אם הן מסיימות רחוק לפני הגוף, המרפקים זזו קדימה. לנשוף בזמן הדחיפה למטה.",
+            "en": "Picture each forearm as the hand of a clock turning around the elbow: your hands travel down and back in an arc until they reach the front of your thighs. Shoulders, upper arms and torso stay where they are. Self-check: at the end of the push your hands are beside the front of your thighs – if they finish far in front of you, your elbows have moved forward. Breathe out as you push down."
           }
         },
         {
@@ -1672,8 +1673,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Spread the rope apart beside your thighs at the bottom"
           },
           "detail": {
-            "he": "בחלק האחרון של הדחיפה למשוך את שני קצוות החבל זה מזה ומעט החוצה, כך שהידיים מסיימות ליד חזית הירכיים, במרחק של כ־30 ס״מ זו מזו. הפתיחה מאפשרת למרפקים להתיישר עד הסוף ולהגיע לכיווץ מלא של היד האחורית, וזה היתרון של חבל על פני מוט ישר. שורשי כף היד נשארים ישרים בזמן הפתיחה – התנועה באה מסיבוב האמות, לא מכיפוף שורש כף היד. הטעות הנפוצה: לעצור כשהידיים עדיין צמודות מול הבטן.",
-            "en": "Over the last part of the push, pull the two ends of the rope apart and slightly outward so your hands finish beside the front of your thighs, about 30 cm apart. The spread lets the elbows straighten fully and the triceps reach a complete contraction, which is what a rope gives you over a straight bar. Keep your wrists straight while you spread – the movement comes from the forearms turning, not from bending the wrists. The usual mistake is stopping with the hands still together in front of the belly."
+            "he": "בחלק האחרון של הדחיפה למשוך את שני קצוות החבל זה מזה ומעט החוצה, כך שהידיים מסיימות ליד חזית הירכיים, במרחק של כ־30 ס״מ זו מזו. הפתיחה מאפשרת למרפקים להתיישר עד הסוף ולהגיע לכיווץ מלא של היד האחורית, וזה היתרון של חבל על פני מוט ישר. שורשי כף היד נשארים ישרים בזמן הפתיחה – הידיים נפתחות כי האמה כולה נוטה מעט החוצה, לא כי שורש כף היד מתכופף. הטעות הנפוצה: לעצור כשהידיים עדיין צמודות מול הבטן.",
+            "en": "Over the last part of the push, pull the two ends of the rope apart and slightly outward so your hands finish beside the front of your thighs, about 30 cm apart. The spread lets the elbows straighten fully and the triceps reach a complete contraction, which is what a rope gives you over a straight bar. Keep your wrists straight while you spread – the hands move apart because the whole forearm angles slightly outward, not because the wrists bend. The usual mistake is stopping with the hands still together in front of the belly."
           },
           "diagram": {
             "kind": "pose",
@@ -1704,8 +1705,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Lock the elbows fully and squeeze the backs of your arms for a second"
           },
           "detail": {
-            "he": "בתחתית ליישר את המרפקים לגמרי ולהחזיק בערך שנייה, תוך כיווץ חזק ככל האפשר של גב הזרועות. כשהזרוע לצד הגוף, היד האחורית הכי מקוצרת ביישור המלא, ושם התרגיל מעמיס עליה הכי חזק – מי שמדלג על זה מפספס את היתרון העיקרי של הפושדאון. התחושה היא כיווץ חזק, כמעט כמו התכווצות, ממש מעל המרפק. חצאי חזרות שעוצרים לפני היישור הם הטעות הנפוצה ביותר בתרגיל.",
-            "en": "At the bottom, straighten your elbows completely and hold for about a second while tightening the backs of your arms as hard as you can. With the arm at your side, the triceps are shortest at full lockout, and that is where this exercise loads them hardest – skip it and you lose the main benefit of the pushdown. It should feel like a hard, almost cramping contraction just above the elbow. Half reps that stop short of lockout are the most common mistake on this exercise."
+            "he": "בתחתית ליישר את המרפקים לגמרי, בשליטה ובלי 'לטרוק' אותם, ולהחזיק כשנייה תוך כיווץ חזק של גב הזרועות. ביישור מלא היד האחורית מקוצרת עד הסוף, והעצירה שם מבטיחה שכל חזרה מנצלת את כל הטווח ומלמדת את השריר להתכווץ חזק. בנקודה הזו הכבל מרגיש קל יחסית, אז אין סיבה לוותר עליה. התחושה: כיווץ קשה ומלא בגב הזרוע, ממש מעל המרפק. חצאי חזרות שעוצרים לפני היישור הם הטעות הנפוצה ביותר בתרגיל.",
+            "en": "At the bottom, straighten your elbows completely – under control, without snapping them – and hold for about a second while tightening the backs of your arms hard. At full extension the triceps are fully shortened, and pausing there makes every rep use the whole range and teaches the muscle to contract hard. The cable feels relatively light at this point, so there's no reason to skip it. It should feel like a hard, full contraction just above the elbow. Half reps that stop short of lockout are the most common mistake on this exercise."
           }
         },
         {
@@ -1733,7 +1734,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
                   "he": "כיווץ",
                   "en": "Squeeze"
                 },
-                "sec": 0.5
+                "sec": 1
               },
               {
                 "label": {
@@ -1741,13 +1742,6 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
                   "en": "Return"
                 },
                 "sec": 2
-              },
-              {
-                "label": {
-                  "he": "התחלה",
-                  "en": "Reset"
-                },
-                "sec": 0.3
               }
             ]
           }
@@ -1778,8 +1772,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           }
         },
         "stance": {
-          "he": "רגליים ברוחב האגן (או רגל אחת מעט קדימה), ברכיים רכות, גו מוטה מהירכיים כ־10 מעלות קדימה, בטן נעולה.",
-          "en": "Feet hip-width (or one foot slightly forward), knees soft, hips hinged about 10° forward, abs braced."
+          "he": "רגליים ברוחב האגן (או רגל אחת מעט קדימה), ברכיים רכות, גו מוטה מהירכיים כ־10–15 מעלות קדימה, בטן נעולה.",
+          "en": "Feet hip-width (or one foot slightly forward), knees soft, hips hinged about 10–15° forward, abs braced."
         },
         "position": {
           "he": "מול המגדל, הבהונות במרחק של כ־40–60 ס״מ ממנו (צעד קטן).",
@@ -1820,16 +1814,16 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
     "content": {
       "setup": {
         "he": [
-          "לכוון את הפולי כמה חורים מתחת לגובה העליון, בערך בגובה הראש, ולחבר חבל.",
-          "לאחוז בחבל באחיזה ניטרלית, להסתובב עם הגב למכונה ולצעוד צעד ארוך קדימה, כשהחבל עובר מעל הראש והידיים מאחוריו.",
-          "לעמוד בעמידת צעד (רגל אחת קדימה), להטות את הגו קדימה בכ־30–40 מעלות ולנעול בטן כדי שהגב התחתון לא יקמר.",
-          "להביא את הזרועות ליד האוזניים, מרפקים מצביעים קדימה ברוחב הכתפיים, כפופים עמוק, והמשקל מורם מהערימה."
+          "לכוון את הפולי כמה חורים מתחת לגובה העליון – נמוך יותר מאשר בפושדאון – כך שהוא בערך בגובה קודקוד הראש בעמידה זקופה. לחבר חבל.",
+          "לאחוז בחבל באחיזה ניטרלית, להסתובב עם הגב למגדל ולצעוד צעד ארוך הרחק ממנו (הרגל האחורית כ־60 ס״מ לפני המגדל), כשהחבל עובר מעל הראש והידיים מאחוריו.",
+          "לעמוד בעמידת צעד, רגל אחת כ־60–70 ס״מ לפני השנייה, ברך קדמית כפופה מעט והעקב האחורי יכול להתרומם. להטות את הגו קדימה בכ־30 מעלות ולנעול בטן כדי שהגב התחתון לא יקמר.",
+          "להביא את הזרועות ליד האוזניים, מרפקים מצביעים קדימה ברוחב הכתפיים, כפופים עמוק, הידיים מאחורי הראש והמשקל עדיין מורם מהערימה."
         ],
         "en": [
-          "Set the pulley a few notches below the top, around head height, and attach a rope.",
-          "Grab the rope with a neutral grip, turn your back to the stack and take one long step forward, bringing the rope over your head so your hands are behind it.",
-          "Take a staggered stance (one foot forward), lean your torso forward about 30–40° and brace your abs so your lower back doesn't arch.",
-          "Bring your upper arms beside your ears with the elbows pointing forward and about shoulder-width apart, elbows deeply bent and the weight off the stack."
+          "Set the pulley a few holes below the very top – lower than for the pushdown – so it sits about level with the top of your head when you stand tall. Attach a rope.",
+          "Grab the rope with a neutral grip, turn your back to the tower and take one long step away from it (rear foot about 60 cm in front of the tower), bringing the rope over your head so your hands are behind it.",
+          "Take a staggered stance with one foot about 60–70 cm ahead of the other, front knee slightly bent and rear heel free to lift. Lean your torso forward about 30° and brace your abs so your lower back doesn't arch.",
+          "Bring your upper arms beside your ears with the elbows pointing forward and about shoulder-width apart, elbows deeply bent, hands behind your head and the weight still lifted off the stack."
         ]
       },
       "execution": {
@@ -1848,6 +1842,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
       },
       "cues": {
         "he": [
+          "פולי כמה חורים מתחת לגובה העליון",
           "מרפקים קדימה, לא לצדדים",
           "זרועות ליד האוזניים",
           "מתיחה עמוקה ואז אגרוף קדימה",
@@ -1855,6 +1850,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "רק האמות נעות"
         ],
         "en": [
+          "Pulley a few holes below the top",
           "Elbows point forward, not out",
           "Arms by your ears",
           "Deep stretch, then punch forward",
@@ -1868,14 +1864,14 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "הזזת הזרועות כמו בפולאובר: הגב הרחב משתלט. הזרועות נשארות קבועות.",
           "קיצור המתיחה: המתיחה של הראש הארוך היא הסיבה המרכזית לעשות את התרגיל.",
           "קשת בגב התחתון וצלעות פתוחות: לנעול בטן ולשמור על עמידת צעד.",
-          "גובה פולי שגורם לכבל להתחכך בראש או בצוואר: לכוון עד שהכבל עובר ממש מעל הראש או הכתף."
+          "פולי בגובה העליון (כמו בפושדאון) או נמוך מדי: גבוה מדי, והכבל מושך את המרפקים למעלה ואחורה; נמוך מדי, והוא מתחכך בראש ומכריח להתכופף הרבה קדימה. כמה חורים מתחת לגובה העליון, בערך בגובה קודקוד הראש, והכבל עובר ממש מעל הראש."
         ],
         "en": [
           "Elbows flaring wide. It reduces triceps tension and loads the elbow and shoulder.",
           "Moving the upper arms, pulling down like a pullover, so the lats take over. Keep the upper arms fixed.",
           "Cutting the stretch short. The long-head stretch is the main reason to do this exercise.",
           "Arching the lower back and flaring the ribs. Brace and keep the staggered stance.",
-          "Setting the pulley so the cable rubs your head or neck. Adjust it until the cable runs just over your head or shoulder."
+          "Pulley at the very top (the pushdown setting) or too low. Too high and the cable pulls the elbows up and back; too low and it rubs your head and forces a deep forward lean. A few holes below the top, about the top of your head, lets the cable run just over your head."
         ]
       },
       "breathing": {
@@ -1883,8 +1879,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         "en": "Inhale as you lower into the stretch, and exhale as you extend the rope forward to lockout. Keep your abs braced throughout."
       },
       "notes": {
-        "he": "למה מעל הראש: כשהזרוע מעל הראש, הראש הארוך של היד האחורית, שחוצה גם את הכתף, נמצא במתיחה. Maeo ועמיתיו (2023) השוו פשיטה מעל הראש בפולי לפושדאון לאורך 12 שבועות. האימון מעל הראש הניב בערך פי 1.5 צמיחה בראש הארוך ובערך פי 1.4 צמיחה ביד האחורית כולה. גובה הפולי: כמה חורים מתחת לגובה העליון מיישר את הכבל עם האמות במצב המתוח, והכבל עובר מעל הראש בלי להתחכך. נמוך מדי, וצריך להתכופף הרבה קדימה; גבוה מדי, והכבל מושך את המרפקים למעלה ואחורה. אם הכתפיים לא נוחות כשהידיים מעל הראש, להתכופף יותר קדימה כך שהזרועות יפנו יותר קדימה ופחות למעלה.",
-        "en": "Why overhead: with your arm overhead, the long head of the triceps, which also crosses the shoulder, is stretched. Maeo et al. 2023 compared overhead cable extensions with pushdowns over 12 weeks. Overhead training produced about 1.5× more long-head growth and about 1.4× more total triceps growth. Pulley height: a few notches below the top lines the cable up with your forearms in the stretched position while clearing your head. Too low and you have to lean far forward; too high and the cable pulls your elbows up and back. If your shoulders feel uncomfortable in full overhead flexion, lean further forward so your upper arms point more forward than up."
+        "he": "למה מעל הראש: כשהזרוע מעל הראש, הראש הארוך של היד האחורית, שחוצה גם את הכתף, נמצא במתיחה. Maeo ועמיתיו (2023) השוו פשיטה מעל הראש בפולי לפושדאון לאורך 12 שבועות. האימון מעל הראש הניב בערך פי 1.5 צמיחה בראש הארוך ובערך פי 1.4 צמיחה ביד האחורית כולה. גובה הפולי (לפי המתאמן: גב לפולי, פולי מעט נמוך יותר מאשר בפושדאון): כמה חורים מתחת לגובה העליון, בערך בגובה קודקוד הראש, מיישר את הכבל עם האמות במצב המתוח, והכבל עובר מעל הראש בלי להתחכך. נמוך מדי, וצריך להתכופף הרבה קדימה; גבוה מדי, והכבל מושך את המרפקים למעלה ואחורה. אם הכתפיים לא נוחות כשהידיים מעל הראש, להתכופף יותר קדימה כך שהזרועות יפנו יותר קדימה ופחות למעלה.",
+        "en": "Why overhead: with your arm overhead, the long head of the triceps, which also crosses the shoulder, is stretched. Maeo et al. 2023 compared overhead cable extensions with pushdowns over 12 weeks. Overhead training produced about 1.5× more long-head growth and about 1.4× more total triceps growth. Pulley height (owner's setup: back to the pulley, pulley slightly lower than for the pushdown): a few holes below the top, about the top of your head, lines the cable up with your forearms in the stretched position while clearing your head. Too low and you have to lean far forward; too high and the cable pulls your elbows up and back. If your shoulders feel uncomfortable in full overhead flexion, lean further forward so your upper arms point more forward than up."
       },
       "tempo": {
         "he": "3-1-1-0: חזרה איטית של 3 שניות לתוך המתיחה ועצירה של שנייה שם, ואז יישור חלק. העומס על הראש הארוך במצב מוארך הוא מה שהופך את התרגיל ליעיל כל כך (Maeo 2023).",
@@ -2010,8 +2006,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Extend forward and up until your arms are straight, then squeeze"
           },
           "detail": {
-            "he": "ליישר את המרפקים עד הסוף, כך שהידיים מצביעות קדימה ולמעלה בהמשך הזרועות, ולפתוח מעט את קצוות החבל בסוף התנועה. להחזיק כיווץ קצר ולהדק את גב הזרועות. לנשוף בזמן היישור. לא 'לזרוק' את הידיים קדימה: דחיפה חלקה ויציבה משאירה את המתח ביד האחורית ולא בכתפיים.",
-            "en": "Straighten your elbows fully so your arms point forward and up, in line with your upper arms, and spread the rope ends slightly apart at the finish. Hold a short squeeze, tightening the backs of your arms. Breathe out as you extend. Don't 'throw' your hands forward: a smooth, firm push keeps the tension on the triceps rather than the shoulders."
+            "he": "ליישר את המרפקים עד הסוף, כך שהאמות ממשיכות בקו ישר את הזרועות ומצביעות קדימה ולמעלה, ולפתוח מעט את קצוות החבל בסוף התנועה. להחזיק כיווץ קצר ולהדק את גב הזרועות, ולנשוף בזמן היישור. הפתיחה הקטנה של החבל מאפשרת יישור מלא בלי שהידיים ייתקעו זו בזו. לא 'לזרוק' את הידיים קדימה: דחיפה חלקה ויציבה משאירה את המתח ביד האחורית ולא בכתפיים. בדיקה: ביישור המלא הידיים מצביעות על נקודה גבוהה בקיר שמלפנים, והמרפקים לא ירדו.",
+            "en": "Straighten your elbows fully so your forearms continue the line of your upper arms, pointing forward and up, and spread the rope ends slightly apart at the finish. Hold a short squeeze, tightening the backs of your arms, and breathe out as you extend. The small spread lets you reach full extension without your hands jamming into each other. Don't 'throw' your hands forward: a smooth, firm push keeps the tension on the triceps rather than the shoulders. Self-check: at lockout your hands point at a high spot on the wall in front of you, and your elbows haven't dropped."
           }
         },
         {
@@ -2053,7 +2049,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
                   "he": "מתיחה",
                   "en": "Stretch"
                 },
-                "sec": 0.5
+                "sec": 1
               }
             ]
           }
@@ -2198,11 +2194,11 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "both-pulleys-lowest",
           "text": {
-            "he": "לכוון את שני הפולים לחור הנמוך ביותר, עם ידית ליד אחת בכל אחד",
+            "he": "לכוון את שני הפולים לחור הנמוך ביותר, עם ידית D בודדת על כל כבל",
             "en": "Set both pulleys to the lowest hole, with a single D-handle on each"
           },
           "detail": {
-            "he": "להשתמש בשני המגדלים של הקרוסאובר, כששני הפולים למטה ליד הרצפה, ולחבר לכל אחד ידית ליד אחת (או רצועה לשורש כף היד). מהנקודה הנמוכה הזו הכבלים מושכים את הידיים למטה ולרוחב הגוף, כלומר בדיוק נגד הכיוון שבו הכתף האמצעית מרימה את הזרוע לצד. פולים גבוהים יותר משנים את קו המשיכה ומורידים את המתח מתחתית החזרה. שני הצדדים חייבים להיות באותו גובה בדיוק, כדי ששתי הכתפיים יקבלו עומס שווה.",
+            "he": "להשתמש בשני המגדלים של הקרוסאובר, כששני הפולים למטה ליד הרצפה, ולחבר לכל אחד ידית D בודדת (או רצועה לשורש כף היד). מהנקודה הנמוכה הזו הכבלים מושכים את הידיים למטה ולרוחב הגוף, כלומר בדיוק נגד הכיוון שבו הכתף האמצעית מרימה את הזרוע לצד. פולים גבוהים יותר משנים את קו המשיכה ומורידים את המתח מתחתית החזרה. שני הצדדים חייבים להיות באותו גובה בדיוק, כדי ששתי הכתפיים יקבלו עומס שווה.",
             "en": "Use both towers of the cable crossover with the pulleys all the way down near the floor, and clip a single D-handle (or a wrist cuff) to each. From that low point the cables pull your hands down and across your body, which is exactly against the direction the side delts lift the arm out to the side. Higher pulleys change the line of pull and take tension off the bottom of the rep. Both sides must be on exactly the same setting so both shoulders get the same load."
           },
           "diagram": {
@@ -2238,8 +2234,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Stand centred between the towers, in line with the pulleys, knees soft"
           },
           "detail": {
-            "he": "לעמוד באמצע, כך ששני הכבלים באותו אורך, בערך על הקו הדמיוני שבין שני הפולים, רגליים ברוחב האגן וברכיים מעט כפופות. אפשר להטות את הגו קדימה ממש מעט (עד כ־10 מעלות), לא יותר. עמידה הרבה לפני קו הפולים או מאחוריו מוסיפה משיכה לאחור או קדימה ומעבירה עבודה לכתף האחורית או הקדמית. בדיקה: בתחתית, במבט מלפנים, שני הכבלים יוצרים X סימטרי.",
-            "en": "Stand in the middle so both cables are the same length, roughly on the imaginary line between the two pulleys, feet hip-width and knees slightly bent. You can lean forward very slightly (up to about 10°), but no more. Standing well in front of or behind the pulley line adds a backward or forward pull that shifts work to the rear or front delts. Self-check: at the bottom, seen from the front, the two cables make a symmetrical X."
+            "he": "לעמוד באמצע, כך ששני הכבלים באותו אורך, בערך על הקו הדמיוני שבין שני הפולים, רגליים ברוחב האגן וברכיים מעט כפופות. אפשר להטות את הגו קדימה ממש מעט (עד כ־10 מעלות), לא יותר. עמידה הרבה לפני קו הפולים או מאחוריו מוסיפה משיכה לאחור או קדימה ומעבירה עבודה לכתף הקדמית או האחורית. בדיקה: בתחתית, במבט מלפנים, שני הכבלים יוצרים X סימטרי.",
+            "en": "Stand in the middle so both cables are the same length, roughly on the imaginary line between the two pulleys, feet hip-width and knees slightly bent. You can lean forward very slightly (up to about 10°), but no more. Standing well in front of or behind the pulley line adds a backward or forward pull that shifts work to the front or rear delts. Self-check: at the bottom, seen from the front, the two cables make a symmetrical X."
           }
         },
         {
@@ -2282,12 +2278,6 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
               "lElbow",
               "rElbow",
               "side-delts"
-            ],
-            "overlays": [
-              {
-                "type": "angle",
-                "joint": "lShoulder"
-              }
             ]
           }
         },
@@ -2313,6 +2303,10 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
               {
                 "type": "level",
                 "at": "shoulder"
+              },
+              {
+                "type": "angle",
+                "joint": "lShoulder"
               }
             ]
           }
@@ -2378,7 +2372,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "height": "floor",
           "towers": 2,
           "attachment": {
-            "he": "ידית ליד אחת על כל כבל (או רצועה לשורש כף היד)",
+            "he": "ידית D בודדת על כל כבל (או רצועה לשורש כף היד)",
             "en": "A single D-handle on each cable (or a wrist cuff)"
           },
           "note": {
@@ -2507,7 +2501,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         "https://exrx.net/Lists/ExList/ShouldWt",
         "https://doi.org/10.2519/jospt.2004.34.7.385",
         "https://doi.org/10.3390/sports9020032",
-        "https://dxpprod.nsca.com/education/articles/kinetic-select/face-pull-machine/",
+        "https://www.nsca.com/education/articles/kinetic-select/face-pull-machine/",
         "https://breakingmuscle.com/face-pull/",
         "https://pubmed.ncbi.nlm.nih.gov/15296366/",
         "https://www.unmc.edu/cfhl/_documents/cable_face_pulls_transcript.txt"
@@ -2516,12 +2510,12 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "pulley-forehead",
           "text": {
-            "he": "פולי בגובה המצח – מעט מעל הכתפיים",
-            "en": "Pulley at forehead height – a little above your shoulders"
+            "he": "פולי בגובה המצח או העיניים בעמידה זקופה",
+            "en": "Pulley at forehead or eye height when standing tall"
           },
           "detail": {
-            "he": "לכוון את הפולי לגובה המצח או העיניים כשעומדים זקוף, ולחבר חבל. בגובה הזה הכבל עולה מעט מהידיים אל הפולי, והמרפקים יכולים להישאר גבוהים – כך הכתף האחורית ושרירי אמצע הגב עושים את העבודה. פולי נמוך מדי (בגובה החזה) הופך את התרגיל לחתירה לגב הרחב; פולי גבוה בהרבה מעביר יותר עבודה לטרפז התחתון. כל חדר כושר ממספר את החורים אחרת – לרשום את המספר המתאים בהגדרות האישיות של התרגיל.",
-            "en": "Set the pulley so that, standing tall, the wheel is at about forehead or eye height, and clip on a rope. At this height the cable rises slightly from your hands to the pulley and your elbows can stay high – so the rear delts and mid-back muscles do the work. A pulley set too low (chest height) turns it into a lat row; a much higher one shifts more work to the lower traps. Every gym numbers its holes differently – save the number that fits you in this exercise's settings."
+            "he": "לכוון את הפולי כך שבעמידה זקופה הגלגלת נמצאת בגובה המצח או העיניים – בבירור מעל הכתפיים – ולחבר חבל. בגובה הזה הכבל עולה מעט מהידיים אל הפולי, והמרפקים יכולים להישאר גבוהים, כך שהכתף האחורית ושרירי אמצע הגב עושים את העבודה. פולי נמוך מדי (בגובה החזה) מוריד את המרפקים והופך את התרגיל לחתירה לגב הרחב; פולי הרבה מעל הראש הופך אותו למשיכה כלפי מטה. כל חדר כושר ממספר את החורים אחרת – לרשום את המספר המתאים ב'ההגדרות שלי' של התרגיל.",
+            "en": "Set the pulley so that, standing tall, the wheel is at about forehead or eye height – clearly above your shoulders – and clip on a rope. At this height the cable rises slightly from your hands to the pulley and your elbows can stay high, so the rear delts and mid-back muscles do the work. A pulley set too low (chest height) lets the elbows drop and turns it into a row for the lats; one far above your head turns it into a pull-down. Every gym numbers its holes differently – save the number that fits you under 'My setup' for this exercise."
           },
           "diagram": {
             "kind": "pulley",
@@ -2632,8 +2626,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Finish with your hands above your elbows – the 'double biceps' pose"
           },
           "detail": {
-            "he": "בסוף המשיכה לסובב את הזרועות אחורה כך שהאגרופים עולים ומסיימים ליד האוזניים, מעל המרפקים – כמו מפתח גוף בתנוחת דאבל ביספס. הסיבוב הזה (סיבוב חיצוני של הכתף) מפעיל את שרירי השרוול המסובב שמאחורי הכתף, וזה מה שהופך את הפייס פול לתרגיל 'בריא לכתף' בתוכנית עם הרבה לחיצות. כשהידיים מסיימות מתחת למרפקים, מפספסים את החלק הזה. בדיקה: בסוף התנועה האמות כמעט אנכיות.",
-            "en": "At the end of the pull, rotate your arms back so your fists rise and finish beside your ears, above your elbows – like a bodybuilder hitting a double-biceps pose. This rotation (shoulder external rotation) works the rotator-cuff muscles at the back of the shoulder, which is what makes the face pull a 'shoulder-friendly' exercise in a programme full of presses. When your hands finish below your elbows, you miss this part. Self-check: at the end of the movement your forearms are close to vertical."
+            "he": "בסוף המשיכה לסובב את הזרועות אחורה כך שהאגרופים עולים ומסיימים ליד האוזניים, מעל המרפקים – כמו מפתח גוף בתנוחת דאבל ביספס. הסיבוב הזה (סיבוב חיצוני של הכתף) מפעיל את שרירי השרוול המסובב שמאחורי הכתף, וזה מה שהופך את הפייס פול לתרגיל 'בריא לכתף' בתוכנית עם הרבה לחיצות. כשהידיים מסיימות מתחת למרפקים, מפספסים את החלק הזה. בדיקה: בסוף התנועה האגרופים גבוהים מהמרפקים, בגובה הרקות.",
+            "en": "At the end of the pull, rotate your arms back so your fists rise and finish beside your ears, above your elbows – like a bodybuilder hitting a double-biceps pose. This rotation (shoulder external rotation) works the rotator-cuff muscles at the back of the shoulder, which is what makes the face pull a 'shoulder-friendly' exercise in a programme full of presses. When your hands finish below your elbows, you miss this part. Self-check: at the finish your fists are higher than your elbows, level with your temples."
           },
           "diagram": {
             "kind": "pose",
@@ -2676,7 +2670,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "no-lean",
           "text": {
-            "he": "הגו לא זז – לא נשענים אחורה כדי להזיז משקל",
+            "he": "הגו לא זז – בלי להישען אחורה כדי להזיז משקל",
             "en": "Your torso stays still – no leaning back to move the weight"
           },
           "detail": {
@@ -2762,8 +2756,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Rope"
           },
           "note": {
-            "he": "גובה המצח או העיניים כשעומדים זקוף – מעט מעל הכתפיים. גבוה יותר = יותר טרפז תחתון; נמוך מדי = חתירה.",
-            "en": "Forehead or eye height when standing tall – a little above the shoulders. Higher = more lower traps; too low = a row."
+            "he": "גובה המצח או העיניים בעמידה זקופה – בבירור מעל הכתפיים. נמוך מדי = חתירה; הרבה מעל הראש = משיכה כלפי מטה.",
+            "en": "Forehead or eye height when standing tall – clearly above the shoulders. Too low = a row; far above the head = a pull-down."
           }
         },
         "stance": {
@@ -2771,8 +2765,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "en": "Feet hip-width or in a split stance, knees soft, torso upright (no more than 10° of lean back), belly braced."
         },
         "position": {
-          "he": "פנים אל המגדל, כשני צעדים אחורה (כ־90-120 ס״מ) – עד שהידיים ישרות לכיוון הפולי והמשקל מורם מהערימה.",
-          "en": "Facing the tower, about two steps back (roughly 90–120 cm) – until your arms are straight toward the pulley and the stack is lifted."
+          "he": "פנים אל המגדל, כ־1.2-1.5 מטר ממנו (בערך שני צעדים גדולים אחורה אחרי שתופסים את החבל) – עד שהידיים ישרות לכיוון הפולי והמשקל מורם מהערימה.",
+          "en": "Facing the tower, about 1.2–1.5 m from it (roughly two big steps back after taking the rope) – until your arms are straight toward the pulley and the stack is lifted."
         }
       }
     }
@@ -2787,12 +2781,14 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
       "he": [
         "פרפר אחורי בפולי",
         "כתף אחורית בהצלבת פולים",
-        "רוורס פליי בפולי"
+        "רוורס פליי בפולי",
+        "פרפר הפוך בכבלים מוצלבים"
       ],
       "en": [
         "Cable Rear Delt Fly",
         "Reverse Cable Crossover",
-        "Standing Cable Reverse Flye"
+        "Standing Cable Reverse Flye",
+        "Crossed-Cable Rear Delt Fly"
       ]
     },
     "category": "isolation",
@@ -2812,62 +2808,64 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
     "content": {
       "setup": {
         "he": [
-          "לכוון את שני הפולים בקרוסאובר בערך לגובה הכתפיים. להוריד את הידיות ולאחוז בקצוות הכבל, או להשתמש בידיות ליד אחת.",
-          "להצליב את הכבלים: יד ימין אוחזת בכבל השמאלי ויד שמאל בכבל הימני, כך שהם מוצלבים מול החזה.",
-          "לעמוד באמצע בין המגדלים, בערך בקו הפולים, רגליים ברוחב האגן, ברכיים רכות וחזה בחוץ.",
-          "להתחיל עם הידיים מושטות לפנים בגובה הכתפיים, מוצלבות, ומרפקים כפופים קלות (כ־10–15 מעלות)."
+          "לכוון את שני הפולים בקרוסאובר כרוחב כף יד (8–10 ס״מ) מעל גובה הכתפיים, שני הצדדים באותו חור. להוריד את הידיות ולאחוז בקצוות הכבל (כדורי העצירה), או להשתמש בידיות D בודדות.",
+          "להצליב את הכבלים: יד שמאל אוחזת בכבל הימני ויד ימין בכבל השמאלי, כך שהם מוצלבים מול החזה.",
+          "לעמוד באמצע בין המגדלים, כחצי צעד (30–45 ס״מ) מאחורי הקו שבין הפולים, רגליים ברוחב האגן, ברכיים רכות, גו זקוף ובטן מהודקת קלות.",
+          "להתחיל עם ידיים כמעט ישרות מול החזה בגובה הכתפיים, מוצלבות, וכיפוף קל במרפקים (כ־10–15 מעלות) שנשאר קבוע לאורך כל הסט."
         ],
         "en": [
-          "Set both pulleys of the crossover at about shoulder height. Remove the handles and hold the cable ends (ball stops), or use single D-handles.",
-          "Cross the cables: your right hand holds the left cable and your left hand holds the right cable, so they cross in front of your chest.",
-          "Stand centred between the towers, roughly in line with the pulleys, feet hip-width, knees soft and chest up.",
-          "Start with your arms extended in front of your chest at shoulder height, hands crossed and elbows slightly bent (about 10–15°)."
+          "Set both pulleys of the crossover about a hand's width (8–10 cm) above shoulder height, both on the same hole. Remove the handles and hold the cable ends (ball stops), or use single D-handles.",
+          "Cross the cables: your left hand holds the right cable and your right hand holds the left cable, so they cross in front of your chest.",
+          "Stand centred between the towers, about half a step (30–45 cm) behind the line between the pulleys, feet hip-width, knees soft, torso tall and abs lightly braced.",
+          "Start with your arms almost straight in front of your chest at shoulder height, hands crossed, with a slight elbow bend (about 10–15°) that stays fixed for the whole set."
         ]
       },
       "execution": {
         "he": [
-          "לפתוח את הידיים לצדדים ולאחור בקשת אופקית רחבה בגובה הכתפיים, כשגב כף היד מוביל.",
+          "לפתוח את הידיים לצדדים בקשת אופקית רחבה בגובה הכתפיים, כשגב כף היד מוביל – להימתח אל הקירות שבצדדים, לא לאחור.",
           "לעצור כשהידיים בקו הגוף, בצורת T, בלי לכווץ שכמות בכוח ובלי להביא את הידיים הרבה מאחורי הגו.",
-          "לעצור לרגע ולחזור לאט באותה קשת עד שהידיים מוצלבות שוב מלפנים.",
-          "כיפוף המרפקים קבוע והגו יציב לאורך כל התנועה."
+          "לעצור לשנייה ולחזור לאט (כ־2 שניות) באותה קשת עד שהידיים מוצלבות שוב מלפנים.",
+          "כיפוף המרפקים לא משתנה והגו נשאר יציב – אם המרפקים מתכופפים יותר, הפרפר הפך לחתירה."
         ],
         "en": [
-          "Sweep your arms out and back in a wide horizontal arc at shoulder height, leading with the backs of your hands.",
+          "Sweep your arms out to the sides in a wide horizontal arc at shoulder height, leading with the backs of your hands – reach for the side walls, not back.",
           "Stop when your arms are in line with your body, in a T. Don't pinch your shoulder blades hard or bring your arms far behind your torso.",
-          "Pause briefly, then return slowly along the same arc until your hands cross in front of you again.",
-          "Keep your elbow bend fixed and your torso still throughout."
+          "Pause for a second, then return slowly (about 2 s) along the same arc until your hands cross in front again.",
+          "The elbow bend never changes and the torso stays still – if the elbows bend more, the fly has turned into a row."
         ]
       },
       "cues": {
         "he": [
-          "למתוח אל הקירות",
-          "למשוך לרוחב, לא לאחור",
-          "ידיים ארוכות, מרפקים רכים",
-          "כתפיים למטה",
+          "פולים כף יד מעל הכתפיים",
+          "יד שמאל – כבל ימני",
+          "ידיים ארוכות, מרפקים רכים וקבועים",
+          "להימתח אל הקירות, לא לאחור",
+          "לעצור ב־T",
           "לאט חזרה להצלבה"
         ],
         "en": [
-          "Reach for the walls",
-          "Pull wide, not back",
-          "Long arms, soft elbows",
-          "Shoulders down",
+          "Pulleys a hand above the shoulders",
+          "Left hand, right cable",
+          "Long arms, soft fixed elbows",
+          "Reach for the walls, not back",
+          "Stop at the T",
           "Slow back to the cross"
         ]
       },
       "mistakes": {
         "he": [
-          "הפיכת התרגיל לחתירה, עם כיפוף מרפקים ומשיכה לאחור: אמצע הגב והיד הקדמית משתלטים.",
+          "הפיכת התרגיל לחתירה, עם כיפוף מרפקים ומשיכה לאחור: אמצע הגב והיד הקדמית משתלטים. זווית המרפק לא משתנה.",
+          "עמידה על הקו שבין הפולים או לפניו: הכבלים מתרופפים ליד ה־T. לעמוד חצי צעד מאחוריו.",
           "כיווץ שכמות חזק: מעביר עבודה למעוינים ולטרפז. לתת לכתף האחורית להזיז את היד.",
           "ידיים שיורדות לכיוון האגן: משנה את קו המשיכה. הידיים נשארות בגובה הכתפיים.",
-          "תנופה או הישענות אחורה.",
-          "משקל כבד מדי: הכתף האחורית קטנה, אז לעבוד במשקל קל ובהרבה חזרות."
+          "תנופה, הישענות אחורה או משקל כבד מדי: הכתף האחורית קטנה, אז לעבוד במשקל קל ובהרבה חזרות."
         ],
         "en": [
-          "Turning it into a row by bending the elbows and pulling back, which lets the mid-back and biceps take over.",
+          "Turning it into a row by bending the elbows and pulling back, which lets the mid-back and biceps take over. The elbow angle must not change.",
+          "Standing on or in front of the line between the pulleys, so the cables go slack near the T. Stand half a step behind it.",
           "Squeezing the shoulder blades together hard. It shifts work to the rhomboids and traps; let the rear delts move the arm.",
           "Letting the arms drift down toward the hips, which changes the line of pull. Keep your hands at shoulder height.",
-          "Using momentum or leaning back.",
-          "Going too heavy. The rear delts are small, so use light loads and higher reps."
+          "Using momentum, leaning back or going too heavy. The rear delts are small, so use light loads and higher reps."
         ]
       },
       "breathing": {
@@ -2875,8 +2873,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         "en": "Exhale as your arms open and inhale as they return to the cross."
       },
       "notes": {
-        "he": "הצלבת הכבלים שומרת את הכתף האחורית במתח כבר מההתחלה, כשהידיים מוצלבות מלפנים והכתף האחורית מוארכת, וקו המשיכה מנוגד בדיוק לתנועת הפתיחה. לשמור את הפולים בגובה הכתפיים או מעט מעליו, ואת הידיים על אותו קו. השכמות נשארות כמעט שקטות, עם קירוב קל בסוף, כדי שהכתף האחורית תעבוד ולא אמצע הגב. זו החלופה לפייס פול. לבחור בה כשהפייס פול מציק למרפקים, או כשרוצים עבודה נקייה לכתף האחורית בלי כיפוף מרפק וסיבוב חיצוני.",
-        "en": "Crossing the cables keeps the rear delts under tension from the very start, with the arms crossed in front and the rear delts lengthened, and it puts the line of pull directly opposite the horizontal-abduction movement. Keep the pulleys at or slightly above shoulder height and keep your hands on that line. Keep the shoulder blades fairly quiet, with only slight retraction at the end, so the rear delts rather than the mid-back do the work. This is the alternate to the face pull. Choose it when face pulls bother your elbows, or when you want pure rear-delt work without elbow flexion or external rotation."
+        "he": "הגרסה של המתאמן: ידיים כמעט ישרות, עם כיפוף מרפק קל שלא משתנה – זה פרפר, לא חתירה ולא פייס פול. הצלבת הכבלים שומרת את הכתף האחורית במתח כבר מההתחלה, כשהידיים מוצלבות מלפנים והכתף האחורית מוארכת. פולים ברוחב כף יד מעל גובה הכתפיים ועמידה חצי צעד מאחורי הקו שבין הפולים שומרים על משיכה נגד תנועת הפתיחה עד ה־T, כך שהכתף האחורית בעומס גם בסוף התנועה. השכמות נשארות כמעט שקטות, עם קירוב קל בסוף, כדי שהכתף האחורית תעבוד ולא אמצע הגב. בתוכנית של המתאמן התרגיל הזה מחליף את הפייס פול, והפייס פול נשאר בספרייה כחלופה.",
+        "en": "Owner's version: arms nearly straight, with a soft elbow bend that never changes – this is a fly, not a row or a face pull. Crossing the cables keeps the rear delts under tension from the very start, with the arms crossed in front and the rear delts lengthened. Setting the pulleys a hand's width above shoulder height and standing half a step behind the pulley line keeps the cables pulling against the sweep all the way to the T, so the rear delts stay loaded at the end of the movement too. Keep the shoulder blades fairly quiet, with only slight retraction at the end, so the rear delts rather than the mid-back do the work. In the owner's program this exercise replaces the face pull; the face pull stays in the library as an alternative."
       },
       "tempo": {
         "he": "2-0-1-1: פתיחה מבוקרת, החזקה של שנייה במצב T וחזרה של 2 שניות להצלבה. ההחזקה מונעת מהתנופה לעשות את העבודה במקום השרירים הקטנים האלה.",
@@ -2884,8 +2882,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
       },
       "sources": [
         "https://exrx.net/Lists/ExList/ShouldWt",
-        "https://doi.org/10.3390/sports9020032",
         "https://www.bodybuilding.com/exercises/cable-rear-delt-fly",
+        "https://doi.org/10.3390/sports9020032",
         "https://doi.org/10.47206/ijsc.v3i1.182"
       ],
       "richCues": [
@@ -2896,7 +2894,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Set both pulleys about a hand's width above shoulder height"
           },
           "detail": {
-            "he": "בקרוסאובר לכוון את שני הפולים לאותו חור, כ־8–10 ס״מ (רוחב כף יד) מעל קו הכתפיים. מהגובה הזה הכבלים מגיעים לידיים מעט מלמעלה ומהצד הנגדי, ולכן הם מושכים בדיוק נגד פתיחת הזרועות לצדדים, כשהידיים נשארות בגובה הכתפיים. פולים נמוכים בהרבה מושכים את הידיים למטה, והזרועות 'נופלות' לכיוון האגן; פולים גבוהים בהרבה מושכים את הידיים לכיוון האוזניים, והטרפז משתלט. אפשר לעבוד בלי ידיות, באחיזה בכדורי העצירה של הכבל, או עם ידית ליד אחת. כשמוצאים את החור הנכון, לשמור את המספר באפליקציה.",
+            "he": "בקרוסאובר לכוון את שני הפולים לאותו חור, כ־8–10 ס״מ (רוחב כף יד) מעל קו הכתפיים. מהגובה הזה הכבלים מגיעים לידיים מעט מלמעלה ומהצד הנגדי, ולכן הם מושכים בדיוק נגד פתיחת הזרועות לצדדים, כשהידיים נשארות בגובה הכתפיים. פולים נמוכים בהרבה מושכים את הידיים למטה, והזרועות 'נופלות' לכיוון האגן; פולים גבוהים בהרבה מושכים את הידיים לכיוון האוזניים, והטרפז משתלט. אפשר לעבוד בלי ידיות, באחיזה בכדורי העצירה של הכבל, או עם ידיות D בודדות. כשמוצאים את החור הנכון, לשמור את המספר באפליקציה.",
             "en": "On the crossover, set both pulleys to the same hole, about 8–10 cm (a hand's width) above the line of your shoulders. From there the cables reach your hands from slightly above and from the opposite side, so they pull straight against your arms sweeping out to the sides while your hands stay at shoulder height. Set much lower, the cables drag your hands down and the arms sag toward your hips; much higher, your hands get pulled up toward your ears and the traps take over. You can work without handles, holding the cable stop balls, or with single D-handles. When you find the right hole, save its number in the app."
           },
           "diagram": {
@@ -2912,12 +2910,12 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Cross the cables: left hand holds the right cable, right hand the left"
           },
           "detail": {
-            "he": "לקחת את הכבל של המגדל הימני ביד שמאל ואת הכבל של המגדל השמאלי ביד ימין, כך שהכבלים מוצלבים מול החזה. בנקודת ההתחלה הידיים מוצלבות לפנים והכתף האחורית כבר מתוחה ובעומס – ההצלבה היא שנותנת לתרגיל מתיחה תחת עומס כבר בתחילת החזרה. להשאיר שורש כף יד אחד מעט מעל השני בנקודת ההצלבה, כדי שלא יתנגשו. לאחוז בקצוות הכבל בקלילות: כפות הידיים הן רק ווים, והכתפיים עושות את העבודה.",
-            "en": "Take the right tower's cable in your LEFT hand and the left tower's cable in your RIGHT hand, so the cables cross in front of your chest. At the start your hands are crossed in front of you and the rear delts are already stretched and loaded – the cross is what gives this exercise a loaded stretch right at the start of the rep. Keep one wrist slightly above the other where they cross so they don't collide. Hold the cable ends lightly: your hands are just hooks, and the shoulders do the work."
+            "he": "לקחת את הכבל של המגדל הימני ביד שמאל ואת הכבל של המגדל השמאלי ביד ימין, כך שהכבלים מוצלבים מול החזה. בנקודת ההתחלה הידיים מוצלבות לפנים והכתף האחורית כבר מתוחה ובעומס – ההצלבה היא שנותנת לתרגיל מתיחה תחת עומס כבר בתחילת החזרה. להשאיר שורש כף יד אחד מעט מעל השני בנקודת ההצלבה, כדי שלא יתנגשו. לאחוז בקלילות, כשכפות הידיים פונות זו לזו (אגודלים למעלה): הידיים הן רק ווים, והכתפיים עושות את העבודה.",
+            "en": "Take the right tower's cable in your LEFT hand and the left tower's cable in your RIGHT hand, so the cables cross in front of your chest. At the start your hands are crossed in front of you and the rear delts are already stretched and loaded – the cross is what gives this exercise a loaded stretch right at the start of the rep. Keep one wrist slightly above the other where they cross so they don't collide. Hold lightly with your palms facing each other (thumbs up): your hands are just hooks, and the shoulders do the work."
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0,
+            "phase": 0.96,
             "view": "top",
             "highlight": [
               "lWrist",
@@ -2981,7 +2979,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "sweep-wide",
           "text": {
-            "he": "לפתוח את הידיים לרוחב, לא לאחור – להושיט אל הקירות שבצדדים",
+            "he": "לפתוח את הידיים לרוחב, לא לאחור – להימתח אל הקירות שבצדדים",
             "en": "Sweep your arms out wide, not back – reach for the side walls"
           },
           "detail": {
@@ -3087,7 +3085,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "height": "above-shoulder",
           "towers": 2,
           "attachment": {
-            "he": "בלי ידיות – אחיזה בכדורי העצירה של הכבל (או ידית ליד אחת)",
+            "he": "בלי ידיות – אחיזה בכדורי העצירה של הכבל (או ידיות D בודדות)",
             "en": "No handles – hold the cable stop balls (or single D-handles)"
           },
           "note": {
@@ -3240,12 +3238,22 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "lock-legs-sit-tall",
           "text": {
-            "he": "לקבע את הרגליים מול הגלילים ולשבת זקוף, צמוד למשענת",
+            "he": "להצמיד את השוקיים לגלילים ולשבת זקוף, צמוד למשענת",
             "en": "Lock your legs against the rollers and sit tall against the back pad"
           },
           "detail": {
             "he": "לשבת עד הסוף לאחור, כך שהגב התחתון והאגן נוגעים בכרית, כפות הרגליים על הרצפה והברכיים בכ־90 מעלות, והגלילים צמודים לחלק התחתון של השוקיים מלפנים. קיבוע הרגליים משאיר את האגן יציב על המושב, ולכן הכפיפה חייבת לבוא מעמוד השדרה. כל חזרה מתחילה בישיבה זקופה עם גב ניטרלי – לא כשכבר שקועים קדימה. אם האגן מחליק קדימה על המושב במהלך הסט, להתארגן מחדש לפני שממשיכים.",
             "en": "Sit all the way back so your lower back and pelvis touch the pad, feet flat on the floor, knees at about 90°, with the rollers against the lower front of your shins. Locking the legs keeps your pelvis still on the seat, so the bend has to come from your spine. Start every rep sitting tall with a neutral back – not already slumped forward. If your hips slide forward on the seat during the set, reset before you continue."
+          },
+          "diagram": {
+            "kind": "pose",
+            "phase": 0.95,
+            "view": "side",
+            "highlight": [
+              "lShinFront",
+              "sitBones",
+              "lowerBack"
+            ]
           }
         },
         {
@@ -3380,8 +3388,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Pick a weight you can curl slowly through the full range for 10–15 reps"
           },
           "detail": {
-            "he": "הבטן מגיבה לעומס כמו כל שריר אחר, אבל רק אם העומס עובר דרכה. משקל כבד מדי מכריח למשוך עם הידיים, להתקפל מהירכיים או להקפיץ – הטעויות הקלאסיות במכונה הזו. לבחור משקל שבו כל חזרה נראית אותו דבר: גלגול מלא, כיווץ של שנייה וחזרה איטית. כשמגיעים לקצה העליון של טווח החזרות בביצוע נקי, להוסיף את קפיצת המשקל הקטנה ביותר.",
-            "en": "The abs respond to load like any other muscle, but only if the load actually goes through them. A weight that's too heavy forces you to yank with the arms, fold at the hips or bounce – the classic mistakes on this machine. Choose a weight that lets every rep look the same: full curl, one-second squeeze, slow return. When you reach the top of the rep range with clean form, add the smallest weight step."
+            "he": "הבטן מגיבה לעומס כמו כל שריר אחר, אבל רק אם העומס עובר דרכה. משקל כבד מדי מכריח למשוך עם הידיים, להתקפל מהירכיים או להקפיץ – הטעויות הקלאסיות במכונה הזו. לבחור משקל שבו כל חזרה נראית אותו דבר: גלגול מלא, כיווץ של שנייה וחזרה איטית. כשמגיעים לקצה העליון של טווח החזרות בביצוע נקי, להוסיף את קפיצת המשקל הקטנה ביותר. אם מרגישים כאב בגב התחתון (ולא עייפות בבטן), להוריד משקל ולקצר את הטווח, ואם הכאב לא עובר – להפסיק את התרגיל.",
+            "en": "The abs respond to load like any other muscle, but only if the load actually goes through them. A weight that's too heavy forces you to yank with the arms, fold at the hips or bounce – the classic mistakes on this machine. Choose a weight that lets every rep look the same: full curl, one-second squeeze, slow return. When you reach the top of the rep range with clean form, add the smallest weight step. If you feel pain in your lower back (rather than ab fatigue), drop the weight and shorten the range, and stop the exercise if the pain doesn't go away."
           }
         }
       ],
@@ -3565,8 +3573,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "grip-width",
           "text": {
-            "he": "לאחוז ברוחב כתפיים וחצי בערך, אגודל סגור סביב המוט",
-            "en": "Grip about 1.5× shoulder width, thumbs wrapped around the bar"
+            "he": "לאחוז במוט קצת יותר רחב מהכתפיים, אגודל סגור סביבו",
+            "en": "Grip a little wider than your shoulders, thumbs wrapped around the bar"
           },
           "detail": {
             "he": "לאחוז במוט באחיזה עליונה (כפות הידיים קדימה), קצת יותר רחב מהכתפיים – בערך 55-65 ס״מ בין הידיים. הבדיקה הכי פשוטה: בנקודה העליונה האמות צריכות להיות כמעט אנכיות כשמסתכלים מלפנים. אחיזה רחבה מדי מקצרת את טווח התנועה ומעמיסה על מפרק הכתף, ולא בונה גב 'רחב יותר' כמו שנהוג לחשוב. לסגור את האגודל סביב המוט וללחוץ חזק – אחיזה יציבה מאפשרת לגב לעבוד, במקום שהאמות יתעייפו ראשונות.",
@@ -3591,8 +3599,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Start every rep from a full hang, elbows straight"
           },
           "detail": {
-            "he": "בתחתית לתת למרפקים להתיישר עד הסוף ולהחזיק שם שנייה. במצב הזה הגב הרחב נמצא במתיחה מלאה, וזה בדיוק הטווח שבונה אותו. חצאי חזרות 'מנפחים' את מספר החזרות אבל נותנים פחות גירוי לשריר. מרגישים מתיחה לאורך הצדדים של הגב, מתחת לבתי השחי. הטעות הנפוצה: להתחיל את החזרה הבאה עוד לפני שהמרפקים התיישרו.",
-            "en": "At the bottom, let your elbows straighten completely and stay there for a second. In this position your lats are fully stretched, which is exactly the range that builds them. Half reps inflate your rep count but give the muscle less stimulus. You should feel a stretch along the sides of your back, under the armpits. The usual mistake is bouncing into the next rep while the elbows are still bent."
+            "he": "בתחתית לתת למרפקים להתיישר עד הסוף ולהחזיק שם שנייה. במצב הזה הגב הרחב נמצא במתיחה מלאה, ועבודה דרך המתיחה הזו היא חלק גדול ממה שבונה אותו. חצאי חזרות 'מנפחים' את מספר החזרות אבל נותנים פחות גירוי לשריר. מרגישים מתיחה לאורך הצדדים של הגב, מתחת לבתי השחי. הטעות הנפוצה: להתחיל את החזרה הבאה עוד לפני שהמרפקים התיישרו.",
+            "en": "At the bottom, let your elbows straighten completely and stay there for a second. In this position your lats are fully stretched, and working through that stretch is a big part of what builds them. Half reps inflate your rep count but give the muscle less stimulus. You should feel a stretch along the sides of your back, under the armpits. The usual mistake is bouncing into the next rep while the elbows are still bent."
           },
           "diagram": {
             "kind": "pose",
@@ -3692,8 +3700,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Chest to the bar: lean back slightly until your chin clears it"
           },
           "detail": {
-            "he": "בחלק העליון של המשיכה להרים את החזה ולהטות את הגוף מעט לאחור (בערך 10 מעלות), כך שהחזה העליון – לא הפנים – מתקרב למוט. הנטייה הזו מאפשרת לשכמות להתקרב עד הסוף ולמרפקים לרדת עמוק, ולכן גם הגב העליון עובד. החזרה נחשבת כשהסנטר עובר את גובה המוט. בדיקה: בנקודה העליונה המוט נמצא בערך 5-10 ס״מ לפני הגרון. הטעות הנפוצה: לעצור כשהעיניים בגובה המוט ולמתוח את הסנטר כדי 'להגיע'.",
-            "en": "In the top part of the pull, lift your chest and lean back a little (about 10°) so your upper chest – not your face – comes toward the bar. This lean lets the shoulder blades squeeze fully and the elbows travel all the way down, so your upper back works too. A rep counts when your chin clears the bar. Self-check: at the top the bar sits about 5–10 cm in front of your throat. The usual mistake is stopping with the eyes at bar height and stretching the chin up to 'make it'."
+            "he": "בחלק העליון של המשיכה להרים את החזה ולהטות את הגוף מעט לאחור (בערך 10-15 מעלות), כך שהחזה העליון – לא הפנים – מתקרב למוט. הנטייה הזו מאפשרת לשכמות להתקרב עד הסוף ולמרפקים לרדת עמוק, ולכן גם הגב העליון עובד. החזרה נחשבת כשהסנטר עובר את גובה המוט. בדיקה: בנקודה העליונה המוט נמצא בערך 5-10 ס״מ לפני הגרון. הטעות הנפוצה: לעצור כשהעיניים בגובה המוט ולמתוח את הסנטר כדי 'להגיע'.",
+            "en": "In the top part of the pull, lift your chest and lean back a little (about 10–15°) so your upper chest – not your face – comes toward the bar. This lean lets the shoulder blades squeeze fully and the elbows travel all the way down, so your upper back works too. A rep counts when your chin clears the bar. Self-check: at the top the bar sits about 5–10 cm in front of your throat. The usual mistake is stopping with the eyes at bar height and stretching the chin up to 'make it'."
           },
           "diagram": {
             "kind": "pose",
@@ -3723,7 +3731,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Lower slowly, over 2–3 seconds, all the way to straight arms"
           },
           "detail": {
-            "he": "הירידה היא חצי מהחזרה, לא הפסקה. כשהירידה מבוקרת, הגב ממשיך לעבוד לאורך כל הדרך למטה. נפילה חופשית לתלייה יוצרת טלטלה במרפקים ובכתפיים, ובמתח עם משקל זו סיבה נפוצה לגירוי במרפק. בדיקה: לספור 'אחת ואלף, שתיים ואלף' בירידה. בסוף הירידה – שנייה בתלייה מלאה, ורק אז החזרה הבאה.",
+            "he": "הירידה היא חצי מהחזרה, לא הפסקה. כשהירידה מבוקרת, הגב ממשיך לעבוד לאורך כל הדרך למטה. נפילה חופשית לתלייה יוצרת טלטלה במרפקים ובכתפיים, ובמתח עם משקל זו סיבה נפוצה לגירוי במרפק. בדיקה: לספור לאט 'אחת... שתיים...' בירידה, שנייה לכל מספר. בסוף הירידה – שנייה בתלייה מלאה, ורק אז החזרה הבאה.",
             "en": "The lowering is half the rep, not a break. When you control it, your back keeps working all the way to the bottom. Dropping into the hang jolts the elbows and shoulders, and with added weight that is a common cause of elbow irritation. Self-check: count 'one-thousand, two-thousand' on the way down. At the bottom, one second in a full hang, then the next rep."
           },
           "diagram": {
@@ -3798,8 +3806,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
               "en": "Assisted machine"
             },
             "value": {
-              "he": "לכרוע על המשטח; המשקל הנגדי נרשם כמינוס ק״ג (20 ק״ג עזרה = 20-)",
-              "en": "Kneel on the pad; log the counterweight as negative kg (20 kg assist = −20)"
+              "he": "להניח את הברכיים על המשטח; העזרה נרשמת כמינוס ק״ג (עזרה של 20 ק״ג = מינוס 20)",
+              "en": "Rest your knees on the pad; log the assistance as negative kg (20 kg assist = −20)"
             }
           },
           {
@@ -4049,7 +4057,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "pull-with-elbows",
           "text": {
-            "he": "מושכים עם המרפקים – הידיים הן רק ווים",
+            "he": "למשוך עם המרפקים – הידיים הן רק ווים",
             "en": "Pull with your elbows – your hands are just hooks"
           },
           "detail": {
@@ -4206,8 +4214,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
               "en": "Pulley height"
             },
             "value": {
-              "he": "תחנה קבועה – הפולי בגובה משטח הרגליים. אם הוא מתכוונן: בגובה הבטן כשיושבים, כך שהכבל אופקי",
-              "en": "Fixed station – pulley at foot-plate height. If adjustable: level with your belly when seated, so the cable runs horizontal"
+              "he": "תחנה קבועה – הפולי נמוך, ממש מעל משטח הרגליים, בערך בגובה הבטן התחתונה כשיושבים, כך שהכבל כמעט אופקי. בעמדה מתכווננת: לכוון לגובה הזה",
+              "en": "Fixed station – the pulley sits low, just above the foot plate, about level with your lower belly when seated, so the cable runs almost horizontal. On an adjustable tower, set it to that height"
             }
           },
           {
@@ -4227,20 +4235,24 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
   {
     "id": "seated-dumbbell-curl",
     "name": {
-      "he": "כפיפת מרפקים בישיבה עם משקולות יד",
-      "en": "Seated Dumbbell Curl"
+      "he": "כפיפת מרפקים בישיבה בשיפוע קל",
+      "en": "Seated Incline Dumbbell Curl (65°)"
     },
     "aliases": {
       "he": [
+        "כפיפת מרפקים בישיבה עם משקולות יד",
         "כפיפת מרפקים בישיבה",
         "בייספס בישיבה",
-        "כפיפות משקולות יד בישיבה"
+        "כפיפות משקולות יד בישיבה",
+        "בייספס בשיפוע קל"
       ],
       "en": [
+        "Seated Dumbbell Curl",
         "Seated biceps curl",
         "Seated DB curl",
         "Seated supinated curl",
-        "Seated dumbbell biceps curl"
+        "Seated dumbbell biceps curl",
+        "Slight-incline dumbbell curl"
       ]
     },
     "category": "isolation",
@@ -4260,58 +4272,64 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
     "content": {
       "setup": {
         "he": [
-          "לשבת בקצה ספסל שטוח, או על ספסל עם משענת זקופה; כפות רגליים על הרצפה ברוחב האגן.",
-          "להחזיק משקולת יד בכל יד, ידיים ישרות לצד הגוף, כפות הידיים פונות קדימה.",
-          "לשבת זקוף: חזה למעלה, כתפיים לאחור ולמטה, הזרועות אנכיות וצמודות לגוף."
+          "לכוון את המשענת של ספסל מתכוונן לכ־65 מעלות מהרצפה (כ־25 מעלות אחורה מהאנך) – ברוב הספסלים חור אחד או שניים מתחת למצב זקוף לגמרי.",
+          "להוריד את המושב לדרגה הנמוכה ביותר, לשבת עמוק לאחור ולהניח את כפות הרגליים על הרצפה, ברוחב האגן או מעט יותר, ברכיים בכ־90 מעלות.",
+          "להצמיד גב, כתפיים ואת אחורי הראש למשענת, ולהשאיר אותם שם לאורך כל הסט.",
+          "להחזיק משקולת יד בכל יד, ידיים תלויות ישר למטה לצד הספסל, כפות הידיים פונות קדימה. הזרועות מצביעות לרצפה, מעט מאחורי הגו."
         ],
         "en": [
-          "Sit at the end of a flat bench, or on an upright bench with your back supported; feet flat, about hip-width.",
-          "Hold a dumbbell in each hand, arms hanging straight at your sides, palms facing forward.",
-          "Sit tall: chest up, shoulders back and down, upper arms vertical and close to your sides."
+          "Set an adjustable bench's backrest to about 65° from the floor (about 25° back from upright) – on most benches one or two holes below fully upright.",
+          "Put the seat on its lowest setting, sit all the way back and plant your feet flat on the floor, hip-width or a little wider, knees about 90°.",
+          "Rest your back, shoulders and the back of your head on the pad, and keep them there for the whole set.",
+          "Hold a dumbbell in each hand with your arms hanging straight down beside the bench, palms facing forward. Your upper arms point at the floor, slightly behind your torso."
         ]
       },
       "execution": {
         "he": [
-          "לכופף את שתי המשקולות רק ממפרק המרפק, כפות הידיים פונות למעלה (הזרת מעט גבוהה מהאגודל בנקודה העליונה).",
-          "לעצור כשהאמות בערך אנכיות והבייספס מכווץ עד הסוף – המרפקים יכולים לזוז קדימה כמה ס״מ, לא יותר.",
-          "לכווץ רגע למעלה.",
-          "להוריד לאט עד יישור מלא של המרפק, בלי לגלגל את הכתפיים קדימה."
+          "לכופף את שתי המשקולות רק ממפרק המרפק, ולסובב את הזרת מעט למעלה בזמן העלייה.",
+          "המרפקים ממשיכים להצביע לרצפה; לכופף כמה שאפשר בלי להזיז אותם – האמות עוצרות באלכסון, די רחוק מאנכי, וזה תקין.",
+          "לכווץ את הבייספס לשנייה למעלה.",
+          "להוריד לאט (2–3 שניות) עד מרפקים ישרים לגמרי ולתת לידיים להימתח למטה, בלי להרים את הגב או הראש מהמשענת."
         ],
         "en": [
-          "Curl both dumbbells up by bending only at the elbows, palms turned up (little finger slightly higher than the thumb at the top).",
-          "Stop when the forearms are about vertical and the biceps is fully shortened – the elbows may drift forward a few cm, no more.",
-          "Squeeze for a moment at the top.",
-          "Lower slowly to a full elbow extension without letting the shoulders roll forward."
+          "Curl both dumbbells up by bending only at the elbows, turning the little finger slightly up as you rise.",
+          "Keep the elbows pointing at the floor and curl as high as you can without moving them – the forearms stop well short of vertical, pointing diagonally up, which is normal.",
+          "Squeeze the biceps for a second at the top.",
+          "Lower slowly (2–3 s) all the way to straight elbows, letting the arms hang long for the stretch, without lifting your back or head off the pad."
         ]
       },
       "cues": {
         "he": [
-          "מרפקים נעולים במקום",
+          "משענת כ־65°, מושב הכי נמוך",
+          "ראש וגב על המשענת",
+          "מרפקים מצביעים לרצפה",
           "זרת למעלה, כף יד לתקרה",
-          "סחיטה למעלה",
-          "לאט עד יישור מלא",
-          "הגו לא זז"
+          "כיווץ למעלה",
+          "לאט עד ידיים ישרות"
         ],
         "en": [
-          "Elbows pinned",
+          "Backrest ≈65°, seat all the way down",
+          "Head and back on the pad",
+          "Elbows point at the floor",
           "Pinky up, palms to the ceiling",
           "Squeeze at the top",
-          "Slow to full extension",
-          "Torso stays still"
+          "Slow to straight arms"
         ]
       },
       "mistakes": {
         "he": [
-          "תנופה עם הגו או קפיצה מהספסל כדי להתחיל את התנועה.",
-          "עצירת הירידה באמצע – המרפקים לא מתיישרים עד הסוף.",
-          "מרפקים שנודדים רחוק קדימה – הכתף הקדמית מרימה את המשקל.",
-          "שורש כף היד מתכופף לאחור או שכפות הידיים מסתובבות פנימה במהלך ההרמה."
+          "משענת מוטה יותר מדי לאחור (45 מעלות ומטה): זו כפיפה בשיפוע עמוק – תרגיל אחר וקשה יותר – והיא עלולה להעמיס על קדמת הכתף.",
+          "הרמת הראש והכתפיים מהמשענת כדי להניף את המשקל.",
+          "מרפקים שנודדים קדימה למעלה: הכתף הקדמית עוזרת והבייספס נח.",
+          "עצירת הירידה באמצע: המתיחה בתחתית היא הסיבה העיקרית לשיפוע.",
+          "שורש כף יד שמתכופף לאחור או כפות ידיים שמסתובבות פנימה בזמן ההרמה."
         ],
         "en": [
-          "Swinging the torso or bouncing off the bench to start the weight.",
-          "Stopping the descent halfway – the elbows never fully straighten.",
-          "Elbows drifting far forward so the front delts lift the weight.",
-          "Wrists curling back or palms rotating inward during the lift."
+          "Reclining the backrest too far (45° or lower). That is a deep incline curl – a different, harder exercise – and it can strain the front of the shoulder.",
+          "Lifting the head and shoulders off the pad to swing the weight up.",
+          "Elbows drifting forward at the top, so the front delts help and the biceps gets a rest.",
+          "Stopping the descent halfway – the stretch at the bottom is the main reason for the recline.",
+          "Wrists curling back or palms turning inward during the lift."
         ]
       },
       "breathing": {
@@ -4319,20 +4337,18 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         "en": "Exhale as you curl up, inhale as you lower."
       },
       "notes": {
-        "he": "הישיבה מבטלת עזרה מהרגליים ומגבילה תנופה של הגו, ולכן זו כפיפה נקייה יותר מהגרסה בעמידה. אחיזה עם כפות ידיים כלפי מעלה ממקסמת את עבודת הבייספס, כי הבייספס גם מכופף את המרפק וגם מסובב את האמה – מחקר EMG משנת 2023 על מפתחי גוף מצא פעילות בייספס גבוהה בכ־12-19% באחיזה כזו לעומת אחיזה ניטרלית או עליונה. תוספת המשקל היא לכל משקולת; אם הקפיצה לזוג הבא גדולה מדי, להוסיף קודם חזרות (התקדמות כפולה) ורק אז לעלות במשקל.",
-        "en": "Sitting removes leg drive and limits torso swing, so this is a stricter curl than the standing version. The fully supinated (palms-up) grip maximises biceps involvement because the biceps both flexes the elbow and supinates the forearm – a 2023 EMG study in bodybuilders found roughly 12-19% higher biceps activity with a supinated grip than with neutral or pronated grips. The weight increment is per dumbbell; if the jump to the next pair is too big, add reps first (double progression) before moving up."
+        "he": "זווית הספסל (ההגדרה של המתאמן): מושב בדרגה הנמוכה ביותר ומשענת מוטה רק מעט לאחור, כ־65 מעלות מהרצפה. השיפוע הקל מאפשר לזרועות להיתלות מעט מאחורי הגו, כך שהבייספס – שחוצה גם את מפרק הכתף – מתחיל כל חזרה ממתיחה עדינה, והמשענת חוסמת תנופה של הגו. זה עדין יותר לקדמת הכתף מכפיפה בשיפוע עמוק של 45 מעלות. מחקר משנת 2023 על כפיפת מרפקים בספסל כומר מצא צמיחה גדולה יותר מאימון בחלק המתוח של הטווח מאשר בחלק המקוצר (Pedrosa 2023). אחיזה עם כפות ידיים כלפי מעלה ממקסמת את עבודת הבייספס, כי הבייספס גם מכופף את המרפק וגם מסובב את האמה – מחקר EMG משנת 2023 על מפתחי גוף מצא פעילות בייספס גבוהה בכ־12–19% באחיזה כזו לעומת אחיזה ניטרלית או עליונה. תוספת המשקל היא לכל משקולת; אם הקפיצה לזוג הבא גדולה מדי, להוסיף קודם חזרות (התקדמות כפולה) ורק אז לעלות במשקל.",
+        "en": "Bench angle (owner's setup): seat all the way down and the backrest only slightly reclined, about 65° from the floor. The slight recline lets the upper arms hang a little behind the torso, so the biceps – which also crosses the shoulder – starts every rep from a gentle stretch, while the pad blocks any torso swing. It is easier on the front of the shoulder than a deep 45° incline curl. A 2023 arm-curl study on the preacher bench found more growth from training the stretched part of the range than the shortened part (Pedrosa 2023). The fully supinated grip maximises biceps involvement because the biceps both flexes the elbow and supinates the forearm – a 2023 EMG study in bodybuilders found roughly 12–19% higher biceps activity with a supinated grip than with neutral or pronated grips. The weight increment is per dumbbell; if the jump to the next pair is too big, add reps first (double progression) before moving up."
       },
       "tempo": {
-        "he": "3-0-1-1 – הורדה איטית של 3 שניות שומרת על מתח בטווח המתוח, וכיווץ של שנייה בשיא; בלי מנוחה בתחתית, כדי שהבייספס יישאר בעומס.",
-        "en": "3-0-1-1 – slow 3 s lowering keeps tension through the stretched range, 1 s squeeze at peak contraction; no rest at the bottom so the biceps stays loaded."
+        "he": "3-0-1-1 – הורדה איטית של 3 שניות עד המתיחה בתחתית, בלי מנוחה שם כדי שהבייספס יישאר בעומס, שנייה של עלייה ושנייה של כיווץ למעלה.",
+        "en": "3-0-1-1 – slow 3 s lowering into the stretch at the bottom, no rest there so the biceps stays loaded, 1 s up and a 1 s squeeze at the top."
       },
       "sources": [
-        "https://www.acefitness.org/exerciselibrary/44/seated-dumbbell-bicep-curl",
-        "https://www.acefitness.org/resources/everyone/exercise-library/184/seated-biceps-curl/",
-        "https://pubmed.ncbi.nlm.nih.gov/36976950/",
-        "https://pmc.ncbi.nlm.nih.gov/articles/PMC6047503",
         "https://www.jssm.org/jssm-08-24.xml-Fulltext",
-        "https://doi.org/10.3390/sports11020039"
+        "https://doi.org/10.3390/sports11020039",
+        "https://pubmed.ncbi.nlm.nih.gov/36976950/",
+        "https://www.acefitness.org/resources/everyone/exercise-library/184/seated-biceps-curl/"
       ],
       "richCues": [
         {
@@ -4402,12 +4418,12 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "arms-hang-vertical",
           "text": {
-            "he": "לתת לזרועות להיות תלויות ישר למטה, מעט מאחורי קו הגו",
+            "he": "לתת לזרועות להיתלות ישר למטה, מעט מאחורי קו הגו",
             "en": "Let your upper arms hang straight down, slightly behind your torso"
           },
           "detail": {
-            "he": "להרפות את הידיים כך שהזרועות מצביעות ישר אל הרצפה, כפות הידיים פונות קדימה. מכיוון שהגו מוטה לאחור, זרועות אנכיות נמצאות מעט מאחורי הגוף – וזה מה שמכניס את הראש הארוך של הבייספס (החלק שחוצה את הכתף) למתיחה עדינה בתחתית. לא מושכים את המרפקים קדימה כדי להתחיל את הכפיפה; הם נשארים תלויים. בתחתית מרגישים מתיחה קלה בחזית הזרוע והכתף, אף פעם לא כאב.",
-            "en": "Relax your arms so your upper arms point straight at the floor, palms facing forward. Because your torso is reclined, vertical upper arms sit slightly behind your body – that is what puts the long head of the biceps (the part that crosses the shoulder) on a gentle stretch at the bottom. Don't pull your elbows forward to start the curl; they stay hanging. At the bottom you should feel a light stretch at the front of the upper arm and shoulder, never pain."
+            "he": "להרפות את הידיים כך שהזרועות מצביעות ישר אל הרצפה, כפות הידיים פונות קדימה. מכיוון שהגו מוטה לאחור, זרועות אנכיות נמצאות מעט מאחורי הגוף – וזה מה שמכניס את הבייספס, שעובר גם מעל מפרק הכתף (במיוחד הראש הארוך שלו), למתיחה עדינה בתחתית. לא מושכים את המרפקים קדימה כדי להתחיל את הכפיפה; הם נשארים תלויים. בתחתית מרגישים מתיחה קלה בחזית הזרוע והכתף, אף פעם לא כאב.",
+            "en": "Relax your arms so your upper arms point straight at the floor, palms facing forward. Because your torso is reclined, vertical upper arms sit slightly behind your body – that is what puts the biceps, which also crosses the shoulder joint (its long head most of all), on a gentle stretch at the bottom. Don't pull your elbows forward to start the curl; they stay hanging. At the bottom you should feel a light stretch at the front of the upper arm and shoulder, never pain."
           },
           "diagram": {
             "kind": "pose",
@@ -4429,12 +4445,12 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "pinky-up",
           "text": {
-            "he": "כפות הידיים קדימה, ותוך כדי הכפיפה לסובב את הזרת למעלה",
-            "en": "Palms forward, and keep turning your little finger up as you curl"
+            "he": "לשמור על כפות הידיים מסובבות החוצה עד הסוף – לחשוב 'זרת למעלה'",
+            "en": "Keep the palms turned fully up the whole rep – think 'little finger up'"
           },
           "detail": {
-            "he": "להתחיל כשכפות הידיים פונות קדימה, ותוך כדי העלייה להמשיך לסובב את כפות הידיים החוצה, כך שלמעלה הזרת מעט גבוהה מהאגודל. לבייספס יש שני תפקידים – לכופף את המרפק ולסובב את כף היד כלפי מעלה (סופינציה) – ולכן ביצוע של שניהם נותן את הכיווץ החזק ביותר. התחושה בנקודה העליונה: הבייספס 'מתפתל' ומתכווץ עד הסוף. הטעות הנפוצה: לתת לידיים לחזור לאחיזת פטיש (אגודל למעלה) כשהסט נהיה קשה.",
-            "en": "Start with your palms facing forward and, as the dumbbells rise, keep rotating your hands outward so that at the top your little finger is slightly higher than your thumb. The biceps has two jobs – bending the elbow and turning the palm up (supination) – so doing both gives the strongest contraction. At the top it should feel like the biceps is twisting into a full squeeze. The common mistake is letting the hands drift back into a thumbs-up (hammer) position as the set gets hard."
+            "he": "להתחיל כשכפות הידיים פונות קדימה, ולאורך כל העלייה לשמור עליהן מסובבות החוצה עד הסוף – למעלה כפות הידיים פונות אל הכתפיים, והזרת 'מחפשת' את התקרה. לבייספס יש שני תפקידים: לכופף את המרפק ולסובב את כף היד כלפי מעלה (סופינציה), ולכן כשכף היד נשארת מסובבת עד הסוף הוא עובד בשני התפקידים ומתכווץ הכי חזק. התחושה בנקודה העליונה: הבייספס 'מתפתל' ומתכווץ עד הסוף. בדיקה: למעלה כפות הידיים מול הכתפיים והאגודלים מצביעים לצדדים, לא לתקרה. הטעות הנפוצה: לתת לידיים לחזור לאחיזת פטיש (אגודל למעלה) כשהסט נהיה קשה.",
+            "en": "Start with your palms facing forward and keep them turned fully outward all the way up – at the top your palms face your shoulders and the little finger 'reaches' for the ceiling. The biceps has two jobs – bending the elbow and turning the palm up (supination) – so when the palm stays fully turned it does both jobs and contracts hardest. At the top it should feel like the biceps is twisting into a full squeeze. Self-check: at the top your palms face your shoulders and your thumbs point out to the sides, not at the ceiling. The common mistake is letting the hands drift back into a thumbs-up (hammer) position as the set gets hard."
           },
           "diagram": {
             "kind": "pose",
@@ -4469,7 +4485,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "squeeze-at-top",
           "text": {
-            "he": "לכופף עד הנקודה הגבוהה בלי להזיז מרפקים, ולכווץ לשנייה",
+            "he": "לכופף כמה שאפשר בלי להזיז את המרפקים, ולכווץ לשנייה",
             "en": "Curl as high as you can without moving the elbows, then squeeze 1 s"
           },
           "detail": {
@@ -4484,8 +4500,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Lower slowly (2–3 s) all the way to straight arms"
           },
           "detail": {
-            "he": "להוריד את המשקולות בשליטה במשך שתיים־שלוש שניות עד שהמרפקים ישרים לגמרי, ולשאוף בדרך למטה. החלק התחתון של החזרה, כשהזרוע ארוכה ומעט מאחורי הגוף, הוא המקום שבו הבייספס נמתח – מי שמדלג עליו מפספס את היתרון העיקרי של זווית הספסל הזו. עם זאת, לא מפילים את המשקל ולא נותנים למרפקים 'להינעל' בבת אחת: סיום מבוקר מגן על המרפק ועל גיד הבייספס. להתחיל את החזרה הבאה ממצב סטטי, בלי תנופה.",
-            "en": "Lower the dumbbells under control for two to three seconds until your elbows are completely straight, breathing in on the way down. The bottom of the rep, with the arm long and slightly behind you, is where the biceps is stretched – skip it and you lose the main benefit of this bench angle. Don't just drop the weight and let the elbows snap straight, though: a controlled finish protects the elbow and the biceps tendon. Start the next rep from a dead stop, without swinging."
+            "he": "להוריד את המשקולות בשליטה במשך שתיים־שלוש שניות עד שהמרפקים ישרים לגמרי, ולשאוף בדרך למטה. החלק התחתון של החזרה, כשהזרוע ארוכה ומעט מאחורי הגוף, הוא המקום שבו הבייספס נמתח – מי שמדלג עליו מפספס את היתרון העיקרי של זווית הספסל הזו. עם זאת, לא מפילים את המשקל ולא נותנים למרפקים 'להינעל' בבת אחת: סיום מבוקר מגן על המרפק ועל גיד הבייספס. להתחיל את החזרה הבאה בתנועה חלקה, בלי להקפיץ ובלי תנופה מהתחתית.",
+            "en": "Lower the dumbbells under control for two to three seconds until your elbows are completely straight, breathing in on the way down. The bottom of the rep, with the arm long and slightly behind you, is where the biceps is stretched – skip it and you lose the main benefit of this bench angle. Don't just drop the weight and let the elbows snap straight, though: a controlled finish protects the elbow and the biceps tendon. Start the next rep smoothly, without bouncing or swinging out of the bottom."
           },
           "diagram": {
             "kind": "tempo",
@@ -4552,20 +4568,24 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
   {
     "id": "seated-hammer-curl",
     "name": {
-      "he": "פטישים בישיבה",
-      "en": "Seated Hammer Curl"
+      "he": "כפיפת פטישים בישיבה בשיפוע קל",
+      "en": "Seated Incline Hammer Curl (65°)"
     },
     "aliases": {
       "he": [
+        "פטישים בישיבה",
         "פטישים",
         "כפיפת מרפקים באחיזת פטיש",
         "האמר בישיבה",
-        "כפיפת מרפקים ניטרלית"
+        "כפיפת מרפקים ניטרלית",
+        "פטישים בשיפוע קל"
       ],
       "en": [
+        "Seated Hammer Curl",
         "Seated neutral-grip curl",
         "Seated dumbbell hammer curl",
-        "Hammer curl"
+        "Hammer curl",
+        "Slight-incline hammer curl"
       ]
     },
     "category": "isolation",
@@ -4585,56 +4605,62 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
     "content": {
       "setup": {
         "he": [
-          "לשבת בקצה ספסל שטוח או על ספסל עם משענת זקופה, כפות רגליים על הרצפה ברוחב האגן.",
-          "להחזיק את המשקולות לצד הגוף, כפות הידיים פונות לירכיים (אגודלים קדימה).",
-          "לשבת זקוף, כתפיים למטה ולאחור, זרועות צמודות לגוף."
+          "אותה הגדרת ספסל כמו בכפיפה עם כפות ידיים למעלה: משענת בכ־65 מעלות מהרצפה (כ־25 מעלות אחורה מהאנך), בדרך כלל חור אחד או שניים מתחת למצב זקוף לגמרי.",
+          "להוריד את המושב לדרגה הנמוכה ביותר, לשבת עמוק לאחור ולהניח את כפות הרגליים על הרצפה, ברוחב האגן או מעט יותר, ברכיים בכ־90 מעלות.",
+          "להצמיד גב, כתפיים ואת אחורי הראש למשענת, ולהשאיר אותם שם לאורך כל הסט.",
+          "להחזיק את המשקולות כשהידיים תלויות ישר למטה לצד הספסל, כפות הידיים פונות לגוף והאגודלים קדימה. הזרועות מצביעות לרצפה, מעט מאחורי הגו."
         ],
         "en": [
-          "Sit at the end of a flat bench or on an upright bench, feet flat about hip-width.",
-          "Hold the dumbbells at your sides with palms facing your thighs (thumbs pointing forward).",
-          "Sit tall, shoulders down and back, upper arms close to the torso."
+          "Use the same bench setting as the palms-up curl: backrest about 65° from the floor (about 25° back from upright), usually one or two holes below fully upright.",
+          "Put the seat on its lowest setting, sit all the way back and plant your feet flat on the floor, hip-width or a little wider, knees about 90°.",
+          "Rest your back, shoulders and the back of your head on the pad, and keep them there for the whole set.",
+          "Hold the dumbbells with your arms hanging straight down beside the bench, palms facing your body and thumbs pointing forward. Your upper arms point at the floor, slightly behind your torso."
         ]
       },
       "execution": {
         "he": [
           "לכופף את המשקולות כשהאגודלים מובילים – האמות לא מסתובבות בכלל.",
-          "להשאיר את המרפקים צמודים לגוף ולהביא את המשקולות לגובה הכתפיים, מול הכתפיים.",
-          "לכווץ רגע למעלה.",
-          "להוריד לאט עד ידיים ישרות."
+          "המרפקים ממשיכים להצביע לרצפה; לכופף כמה שאפשר בלי להזיז אותם, והמשקולות מסיימות מול הכתפיים.",
+          "לכווץ רגע למעלה, כששורשי כף היד ישרים והמשקולות לא נוטות קדימה או אחורה.",
+          "להוריד לאט (2–3 שניות) עד מרפקים ישרים לגמרי, בלי להרים את הגב או הראש מהמשענת."
         ],
         "en": [
           "Curl the dumbbells up with the thumbs leading – the forearms never rotate.",
-          "Keep the elbows at your sides and bring the dumbbells to about shoulder height in front of the shoulders.",
-          "Squeeze briefly at the top.",
-          "Lower slowly to straight arms."
+          "Keep the elbows pointing at the floor and curl as high as you can without moving them; the dumbbells finish in front of the shoulders.",
+          "Squeeze briefly at the top with your wrists straight, so the dumbbells don't tip forward or back.",
+          "Lower slowly (2–3 s) all the way to straight elbows, without lifting your back or head off the pad."
         ]
       },
       "cues": {
         "he": [
+          "משענת כ־65°, מושב הכי נמוך",
+          "ראש וגב על המשענת",
           "אגודלים לתקרה",
-          "לאחוז כמו פטיש",
-          "מרפקים דבוקים לצלעות",
-          "שליטה בירידה",
-          "בלי תנופות"
+          "מרפקים מצביעים לרצפה",
+          "שורש כף יד ישר",
+          "שליטה בירידה"
         ],
         "en": [
+          "Backrest ≈65°, seat all the way down",
+          "Head and back on the pad",
           "Thumbs to the ceiling",
-          "Grip it like a hammer",
-          "Elbows glued to ribs",
-          "Control the lowering",
-          "No body English"
+          "Elbows point at the floor",
+          "Wrists straight",
+          "Control the lowering"
         ]
       },
       "mistakes": {
         "he": [
-          "הנפת המשקולות בעזרת האגן והגו.",
-          "שורש כף יד שמתכופף או משקולת שנוטה – לשמור על שורש כף היד ישר בקו האמה.",
-          "סיבוב כפות הידיים למעלה באמצע החזרה – זה הופך את התרגיל לכפיפה רגילה.",
+          "משענת מוטה יותר מדי לאחור (45 מעלות ומטה): זה תרגיל אחר, בשיפוע עמוק, והוא עלול להעמיס על קדמת הכתף.",
+          "הרמת הראש והכתפיים מהמשענת כדי להניף את המשקולות.",
+          "שורש כף יד שמתכופף או משקולת שנוטה: לשמור על שורש כף היד ישר, בקו האמה.",
+          "סיבוב כפות הידיים למעלה באמצע החזרה: זה הופך את התרגיל לכפיפה רגילה.",
           "חזרות קצרות וקטועות שלא מגיעות ליישור מלא של המרפק."
         ],
         "en": [
-          "Swinging the weights up with the hips and torso.",
-          "Letting the wrists bend or the dumbbells tilt – keep the wrist straight in line with the forearm.",
+          "Reclining the backrest too far (45° or lower) – that is a different, deep-incline exercise and it can strain the front of the shoulder.",
+          "Lifting the head and shoulders off the pad to swing the weights up.",
+          "Letting the wrists bend or the dumbbells tilt – keep the wrist straight, in line with the forearm.",
           "Rotating the palms up mid-rep, which turns it into a regular curl.",
           "Short, choppy reps that never reach full elbow extension."
         ]
@@ -4644,8 +4670,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         "en": "Exhale as you curl up, inhale as you lower."
       },
       "notes": {
-        "he": "האחיזה הניטרלית (אגודלים למעלה) מוציאה את הבייספס מתפקיד סיבוב האמה ונותנת מנוף טוב לשריר הזרוע־אמתי (ברכיורדיאליס), ולכן פטישים משמשים להדגשת הברכיאליס והאמה – עובי של הזרוע והאמה. ממצאי ה־EMG לא חד־משמעיים: מחקר משנת 2023 על מפתחי גוף מצא פעילות נמוכה מעט יותר גם בבייספס וגם בברכיורדיאליס לעומת אחיזה עם כפות ידיים למעלה – אז פטישים הם תוספת לכפיפה הרגילה, לא תחליף. רוב המתאמנים מרימים בפטישים משקל זהה או מעט כבד יותר מאשר בכפיפה רגילה. התוספת היא לכל משקולת.",
-        "en": "The neutral (thumbs-up) grip removes the biceps' supination role and gives the brachioradialis good leverage, so hammer curls are used to bias the brachialis and brachioradialis – more arm and forearm thickness. EMG evidence is mixed: a 2023 study in bodybuilders found biceps and brachioradialis activity both somewhat lower than with a supinated grip, so treat hammer curls as a complement to supinated curls, not a replacement. Most people can use the same or slightly heavier dumbbells than in the supinated curl. Increment is per dumbbell."
+        "he": "זווית הספסל (ההגדרה של המתאמן): כמו בכפיפה עם כפות ידיים למעלה – מושב בדרגה הנמוכה ביותר ומשענת בכ־65 מעלות מהרצפה. השיפוע הקל מאפשר לזרועות להיתלות מעט מאחורי הגו ומוסיף מתיחה עדינה בתחתית, והמשענת חוסמת את התנופה שפטישים כבדים מזמינים. האחיזה הניטרלית (אגודלים למעלה) מוציאה את הבייספס מתפקיד סיבוב האמה ונותנת מנוף טוב לשריר הזרוע־אמתי (ברכיורדיאליס), ולכן פטישים משמשים להדגשת הברכיאליס והאמה – עובי של הזרוע והאמה. ממצאי ה־EMG לא חד־משמעיים: מחקר משנת 2023 על מפתחי גוף מצא פעילות נמוכה מעט יותר גם בבייספס וגם בברכיורדיאליס לעומת אחיזה עם כפות ידיים למעלה – אז פטישים הם תוספת לכפיפה הרגילה, לא תחליף. רוב המתאמנים מרימים בפטישים משקל זהה או מעט כבד יותר מאשר בכפיפה רגילה. התוספת היא לכל משקולת.",
+        "en": "Bench angle (owner's setup): the same as the palms-up curl – seat all the way down, backrest about 65° from the floor. The slight recline lets the upper arms hang a little behind the torso, adding a gentle stretch at the bottom, and the pad blocks the torso swing that heavy hammer curls invite. The neutral (thumbs-up) grip removes the biceps' supination role and gives the brachioradialis good leverage, so hammer curls are used to bias the brachialis and brachioradialis – more arm and forearm thickness. EMG evidence is mixed: a 2023 study in bodybuilders found biceps and brachioradialis activity both somewhat lower than with a supinated grip, so treat hammer curls as a complement to supinated curls, not a replacement. Most people can use the same or slightly heavier dumbbells than in the supinated curl. Increment is per dumbbell."
       },
       "tempo": {
         "he": "3-0-1-1 – הורדה מבוקרת של 3 שניות וכיווץ של שנייה למעלה; קצב קבוע מונע את התנופה שפטישים כבדים מזמינים.",
@@ -4653,9 +4679,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
       },
       "sources": [
         "https://pubmed.ncbi.nlm.nih.gov/36976950/",
-        "https://www.muscleandstrength.com/exercises/seated-hammer-curl.html",
-        "https://fitnessvolt.com/seated-hammer-curl/",
-        "https://www.jssm.org/jssm-08-24.xml-Fulltext"
+        "https://www.jssm.org/jssm-08-24.xml-Fulltext",
+        "https://www.muscleandstrength.com/exercises/seated-hammer-curl.html"
       ],
       "richCues": [
         {
@@ -4725,7 +4750,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "arms-hang-vertical",
           "text": {
-            "he": "לתת לזרועות להיות תלויות ישר למטה, מעט מאחורי קו הגו",
+            "he": "לתת לזרועות להיתלות ישר למטה, מעט מאחורי קו הגו",
             "en": "Let your upper arms hang straight down, slightly behind your torso"
           },
           "detail": {
@@ -4755,8 +4780,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Thumbs up, palms facing your body – and keep them that way"
           },
           "detail": {
-            "he": "לאחוז במשקולות כמו בפטישים: כפות הידיים פונות לירכיים, האגודלים מצביעים קדימה בתחתית ולמעלה בנקודה העליונה. האמות לא מסתובבות בכלל במהלך החזרה. באחיזה הניטרלית הזו הבייספס לא יכול לנצל את תפקיד סיבוב כף היד, ולכן יותר עבודה עוברת לברכיאליס (השריר שמתחת לבייספס) ולברכיורדיאליס (השריר העבה בצד העליון של האמה) – וזה מה שבונה עובי לזרוע ולאמה. אם כפות הידיים מתחילות להסתובב למעלה באמצע החזרה, התרגיל הופך לכפיפה רגילה.",
-            "en": "Hold the dumbbells like hammers: palms facing your thighs, thumbs pointing forward at the bottom and up at the top. Your forearms don't rotate at all during the rep. In this neutral grip the biceps can't use its palm-turning job, so more of the work goes to the brachialis (the muscle under the biceps) and the brachioradialis (the thick muscle on top of the forearm) – that's what builds arm and forearm thickness. If your palms start turning up mid-rep, it becomes a regular curl."
+            "he": "לאחוז במשקולות כמו בפטישים: כפות הידיים פונות לגוף, האגודלים מצביעים קדימה בתחתית ולמעלה בנקודה העליונה. האמות לא מסתובבות בכלל במהלך החזרה. הבייספס עדיין עובד, אבל באחיזה הזו לברכיורדיאליס (השריר העבה בצד העליון של האמה) יש מנוף טוב במיוחד, והברכיאליס (השריר שמתחת לבייספס) עובד בכל אחיזה – ולכן חלק גדול יותר מהעבודה עובר אליהם, וזה מה שבונה עובי לזרוע ולאמה. אם כפות הידיים מתחילות להסתובב למעלה באמצע החזרה, התרגיל הופך לכפיפה רגילה.",
+            "en": "Hold the dumbbells like hammers: palms facing your body, thumbs pointing forward at the bottom and up at the top. Your forearms don't rotate at all during the rep. The biceps still works, but in this grip the brachioradialis (the thick muscle on top of the forearm) has its best leverage, and the brachialis (the muscle under the biceps) works in every grip – so a bigger share of the work goes to them, which is what builds arm and forearm thickness. If your palms start turning up mid-rep, it becomes a regular curl."
           },
           "diagram": {
             "kind": "pose",
@@ -4779,25 +4804,32 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "detail": {
             "he": "להרים את המשקולות בקשת על ידי כיפוף המרפקים בלבד, כשהאגודלים מובילים למעלה והזרועות נשארות תלויות. פטישים כבדים מפתים להניף את המרפקים קדימה או לנדנד את הגו; המשענת מונעת את הנדנוד, והריכוז במרפקים שומר עליהם במקום. תזוזה קטנה של המרפקים ממש למעלה זה בסדר. לנשוף בזמן הכפיפה.",
             "en": "Lift the dumbbells in an arc by bending only your elbows, thumbs leading the way up, while your upper arms stay hanging. Heavy hammer curls tempt you to swing the elbows forward or rock your torso; the backrest stops the rocking, and paying attention to your elbows keeps them in place. A little elbow movement at the very top is fine. Breathe out as you curl."
-          },
-          "diagram": {
-            "kind": "path",
-            "shape": "arc",
-            "label": {
-              "he": "המשקולות עולות בקשת סביב מרפקים קבועים",
-              "en": "Dumbbells arc up around fixed elbows"
-            }
           }
         },
         {
           "id": "wrists-straight",
           "text": {
-            "he": "שורשי כף יד ישרים, המשקולת בקו האמה",
-            "en": "Wrists straight, the dumbbell in line with your forearm"
+            "he": "שורשי כף יד ישרים – המשקולת לא נוטה קדימה או אחורה",
+            "en": "Wrists straight – the dumbbell doesn't tip forward or back"
           },
           "detail": {
-            "he": "לאחוז חזק באמצע הידית ולנעול את שורש כף היד ישר, כך שהמשקולת נשארת בקו האמה ולא נוטה קדימה או אחורה. שורש כף יד שמתכופף מבזבז כוח שהיה אמור לעבור לכופפי המרפק, ועלול לגרות את שורש כף היד ואת הצד החיצוני של המרפק. בדיקה: למעלה המשקולת עומדת כמעט זקופה, ראש אחד מעל השני, כמו פטיש שמוכן להכות – לא מוטה לכיוון הכתף.",
-            "en": "Grip the middle of the handle firmly and lock your wrist straight, so the dumbbell stays in line with your forearm instead of tipping forward or back. A bending wrist leaks force that should go to the elbow flexors and can irritate the wrist and the outside of the elbow. Self-check: at the top the dumbbell stands almost upright, one end above the other, like a hammer ready to strike – not tilted toward your shoulder."
+            "he": "לאחוז חזק באמצע הידית ולנעול את שורש כף היד ישר, כך שהידית נשארת בזווית ישרה לאמה לאורך כל החזרה. שורש כף יד שמתכופף מבזבז כוח שהיה אמור לעבור לכופפי המרפק, ועלול לגרות את שורש כף היד ואת הצד החיצוני של המרפק. בדיקה: הידית והאמה יוצרות כל הזמן את האות L – אם הקצה העליון של המשקולת 'נופל' לכיוון הכתף או נוטה קדימה, שורש כף היד מתכופף. הטעות הנפוצה היא 'לסחוט' את הסנטימטרים האחרונים בתנועה של שורש כף היד במקום של המרפק.",
+            "en": "Grip the middle of the handle firmly and lock your wrist straight, so the handle stays at a right angle to your forearm for the whole rep. A bending wrist leaks force that should go to the elbow flexors and can irritate the wrist and the outside of the elbow. Self-check: the handle and your forearm always form the letter L – if the top end of the dumbbell tips back toward your shoulder or forward, your wrist is bending. The common mistake is squeezing out the last few centimetres by moving the wrist instead of the elbow."
+          },
+          "diagram": {
+            "kind": "pose",
+            "phase": 0.33,
+            "view": "side",
+            "highlight": [
+              "lWrist",
+              "lGrip"
+            ],
+            "overlays": [
+              {
+                "type": "angle",
+                "joint": "lWrist"
+              }
+            ]
           }
         },
         {
@@ -4807,8 +4839,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Squeeze at the top, then lower slowly (2–3 s) to straight arms"
           },
           "detail": {
-            "he": "לכופף כמה שאפשר בלי להזיז את המרפקים ולכווץ לרגע, ואז להוריד במשך שתיים־שלוש שניות עד מרפקים ישרים לגמרי, תוך שאיפה. ההורדה האיטית מונעת את התנופה שפטישים כבדים מזמינים, והתחתית המלאה מנצלת את המתיחה שזווית הספסל הזו נותנת. לא נותנים למרפקים 'להינעל' בבת אחת בתחתית – מסיימים את הירידה בשליטה. כל חזרה מתחילה מידיים תלויות ושקטות.",
-            "en": "Curl as high as you can without moving the elbows and squeeze briefly, then lower for two to three seconds all the way to straight elbows, breathing in. The slow lowering stops the swing that heavy hammer curls invite, and the full bottom position uses the stretch this bench angle gives you. Don't let the elbows snap straight at the bottom – finish the descent under control. Every rep starts from still, hanging arms."
+            "he": "לכופף כמה שאפשר בלי להזיז את המרפקים ולכווץ לרגע, ואז להוריד במשך שתיים־שלוש שניות עד מרפקים ישרים לגמרי, תוך שאיפה. ההורדה האיטית מונעת את התנופה שפטישים כבדים מזמינים, והתחתית המלאה מנצלת את המתיחה שזווית הספסל הזו נותנת. לא נותנים למרפקים 'להינעל' בבת אחת בתחתית – מסיימים את הירידה בשליטה. את החזרה הבאה מתחילים בתנועה חלקה, בלי להקפיץ מהתחתית.",
+            "en": "Curl as high as you can without moving the elbows and squeeze briefly, then lower for two to three seconds all the way to straight elbows, breathing in. The slow lowering stops the swing that heavy hammer curls invite, and the full bottom position uses the stretch this bench angle gives you. Don't let the elbows snap straight at the bottom – finish the descent under control. Start the next rep smoothly, without bouncing out of the bottom."
           },
           "diagram": {
             "kind": "tempo",
@@ -4994,8 +5026,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Set the seat so your armpits sit snugly on the top edge of the pad"
           },
           "detail": {
-            "he": "לכוון את גובה המושב כך שבישיבה זקופה בתי השחי מונחים בדיוק על הקצה העליון של כרית הזרועות, והחלק האחורי של הזרועות שוכב לאורכה. מושב נמוך מדי מכריח להרים את הכתפיים כדי להגיע מעל הכרית, והזרועות לא שוכבות עליה; מושב גבוה מדי גורם להישען מעל הכרית, והמרפקים יוצאים מעל הציר. החזה נוגע קלות בחלק העליון של הכרית. כשהגובה מתאים, לשמור את מספר המושב באפליקציה.",
-            "en": "Adjust the seat height so that, sitting tall, your armpits rest right on the top edge of the arm pad and the backs of your upper arms lie flat along it. Too low, and you have to shrug your shoulders up to reach over the pad, so your arms don't lie flat; too high, and you lean over the pad and your elbows end up above the pivot. Your chest lightly touches the top of the pad. When the height fits, save the seat number in the app."
+            "he": "לכוון את גובה המושב כך שבישיבה זקופה בתי השחי מונחים בדיוק על הקצה העליון של כרית הזרועות, והחלק האחורי של הזרועות שוכב לאורכה. מושב נמוך מדי מכריח להרים את הכתפיים כדי להגיע מעל הכרית, והזרועות לא שוכבות עליה; מושב גבוה מדי גורם להישען מעל הכרית, והמרפקים גולשים אל מעבר לציר. החזה נוגע קלות בחלק העליון של הכרית. כשהגובה מתאים, לשמור את מספר המושב באפליקציה.",
+            "en": "Adjust the seat height so that, sitting tall, your armpits rest right on the top edge of the arm pad and the backs of your upper arms lie flat along it. Too low, and you have to shrug your shoulders up to reach over the pad, so your arms don't lie flat; too high, and you lean over the pad and your elbows slide down past the pivot. Your chest lightly touches the top of the pad. When the height fits, save the seat number in the app."
           },
           "diagram": {
             "kind": "pose",
@@ -5012,7 +5044,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "elbows-on-pivot",
           "text": {
-            "he": "ליישר את המרפקים מול ציר הסיבוב של המכונה",
+            "he": "למקם את המרפקים בקו אחד עם ציר הסיבוב של המכונה",
             "en": "Line your elbows up with the machine's pivot"
           },
           "detail": {
@@ -5084,8 +5116,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Curl by bending only your elbows, until your forearms are about vertical"
           },
           "detail": {
-            "he": "להעלות את הידית בקשת חלקה לכיוון הפנים, בתנועה של המרפקים בלבד, ולנשוף בזמן הכפיפה. לעצור כשהאמות בערך אנכיות: מעבר לנקודה הזו העומס כבר לא מושך נגד הבייספס, והשריר נח. החזה נשאר על הכרית והראש ניטרלי. לחשוב על כפיפה סביב מרפק קבוע, כמו דלת שנעה על הציר שלה.",
-            "en": "Bring the handle up toward your face in a smooth arc, moving only at the elbows, and breathe out as you curl. Stop when your forearms are about vertical: past that point the load no longer pulls against the biceps and the muscle gets a rest. Your chest stays on the pad and your head stays neutral. Think of curling around a fixed elbow, like a door swinging on its hinge."
+            "he": "להעלות את הידית בקשת חלקה לכיוון הפנים, בתנועה של המרפקים בלבד, ולנשוף בזמן הכפיפה. לעצור כשהאמות בערך אנכיות: המשך מעבר לנקודה הזו בדרך כלל מרים את המרפקים מהכרית או מגלגל את הכתפיים קדימה, ולא מוסיף עבודה לבייספס. החזה נשאר על הכרית והראש ניטרלי. לחשוב על כפיפה סביב מרפק קבוע, כמו דלת שנעה על הציר שלה.",
+            "en": "Bring the handle up toward your face in a smooth arc, moving only at the elbows, and breathe out as you curl. Stop when your forearms are about vertical: going further usually lifts the elbows off the pad or rolls the shoulders forward, and adds no biceps work. Your chest stays on the pad and your head stays neutral. Think of curling around a fixed elbow, like a door swinging on its hinge."
           },
           "diagram": {
             "kind": "path",
@@ -5154,12 +5186,12 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "never-drop-into-lockout",
           "text": {
-            "he": "לעולם לא לתת למשקל ליפול לזרוע ישרה בתחתית",
+            "he": "לא לתת למשקל למשוך את הזרוע לנעילה חדה בתחתית",
             "en": "Never let the weight drop into a straight arm at the bottom"
           },
           "detail": {
-            "he": "מכיוון שהזרועות מונחות לפני הגוף על כרית משופעת, התחתית של כפיפה בספסל כומר מעמיסה הכי הרבה על גיד הבייספס. נפילה מהירה של המשקל לנעילת מרפק היא הדרך הקלאסית להיפצע בו. להאט בחלק האחרון של הירידה ולעצור ממש לפני הנעילה. אם התחתית אי פעם מרגישה דוקרת או כואבת בקפל המרפק, להוריד משקל ועומק.",
-            "en": "Because your arms rest in front of your body on a sloped pad, the bottom of the preacher curl puts the most strain on the biceps tendon. Letting the weight drop fast into a locked elbow is the classic way to injure it. Slow down over the last part of the lowering and stop just short of lockout. If the bottom ever feels sharp or painful in the crease of the elbow, reduce the weight and the depth."
+            "he": "בתחתית של כפיפה בספסל כומר הבייספס מתוח ותחת עומס, וזה המצב שבו הגיד שלו, בקפל המרפק, הכי פגיע. נפילה מהירה של המשקל לנעילת מרפק היא הדרך הקלאסית להיפצע בו. להאט בחלק האחרון של הירידה ולעצור ממש לפני הנעילה. אם התחתית אי פעם מרגישה דוקרת או כואבת בקפל המרפק, להוריד משקל ועומק.",
+            "en": "At the bottom of the preacher curl the biceps is stretched and loaded, which is when its tendon, in the crease of the elbow, is most vulnerable. Letting the weight drop fast into a locked elbow is the classic way to injure it. Slow down over the last part of the lowering and stop just short of lockout. If the bottom ever feels sharp or painful in the crease of the elbow, reduce the weight and the depth."
           }
         }
       ],
@@ -5500,8 +5532,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "At the top, stop just short of locking your knees"
           },
           "detail": {
-            "he": "לדחוף עד שהרגליים כמעט ישרות ולעצור רגע לפני הנעילה – הברכיים נשארות 'רכות'. נעילה מלאה מעבירה את כל המשקל מהשרירים אל מפרק הברך, ועם משקל כבד ונעילה חדה הברך עלולה להתכופף לאחור – זו אחת הפציעות הקשות בחדר הכושר. העצירה לפני הנעילה גם שומרת על מתח רציף בירכיים. בדיקה: למעלה עדיין רואים כיפוף קטן בברך.",
-            "en": "Press until your legs are almost straight and stop just before lockout – the knees stay 'soft'. A full lockout moves all the weight from the muscles onto the knee joint, and with a heavy load a hard snap into lockout can bend the knee backwards – one of the worst injuries in the gym. Stopping short also keeps constant tension on the thighs. Self-check: at the top you can still see a small bend in the knee."
+            "he": "לדחוף עד שהרגליים כמעט ישרות ולעצור רגע לפני הנעילה – הברכיים נשארות 'רכות'. נעילה מלאה מעבירה את המשקל מהשרירים אל מפרק הברך, ובנעילה חדה עם משקל כבד הברך עלולה להידחף מעבר לישר (היפר־אקסטנציה) – פציעה נדירה אבל קשה מאוד. העצירה לפני הנעילה גם שומרת על מתח רציף בירכיים. בדיקה: למעלה עדיין רואים כיפוף קטן בברך.",
+            "en": "Press until your legs are almost straight and stop just before lockout – the knees stay 'soft'. A full lockout shifts the weight from the muscles onto the knee joint, and a hard snap into lockout under a heavy load can push the knee past straight (hyperextension) – rare, but a very serious injury. Stopping short also keeps constant tension on the thighs. Self-check: at the top you can still see a small bend in the knee."
           },
           "diagram": {
             "kind": "pose",
@@ -5757,8 +5789,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Let your heels sink into a deep stretch and hold 1–2 seconds"
           },
           "detail": {
-            "he": "בתחתית לתת למשטח לדחוף את האצבעות לכיוון הגוף עד שהעקבים יורדים מתחת לקצה ומרגישים מתיחה חזקה בשוק, ולהחזיק שם 1-2 שניות. המצב המתוח הוא החלק הכי חשוב בתרגיל: מחקר שנעשה בדיוק על התרגיל הזה מצא שעבודה בחצי התחתון, המתוח, בנתה שריר לפחות כמו טווח מלא, ויותר מהחצי העליון בלבד. ההחזקה מבטלת את 'הקפיץ' של גיד אכילס, שאחרת מקפיץ את המשקל במקום שהשריר ירים אותו. הטעות הנפוצה: חזרות מהירות וקצרות רק בחלק העליון.",
-            "en": "At the bottom, let the platform push your toes back toward you until your heels drop below the edge and you feel a strong stretch in the calf, then hold 1–2 seconds. The stretched position is the most important part of the exercise: a study on exactly this machine found that training the bottom, stretched half built at least as much muscle as the full range, and more than the top half alone. The pause removes the Achilles tendon's 'spring', which would otherwise bounce the weight instead of the muscle lifting it. The usual mistake: fast, short reps in the top part only."
+            "he": "בתחתית לתת למשטח לדחוף את האצבעות לכיוון הגוף עד שהעקבים יורדים מתחת לקצה ומרגישים מתיחה חזקה בשוק, ולהחזיק שם 1-2 שניות. המצב המתוח הוא החלק החשוב ביותר בתרגיל: במחקר על הרמות עקבים במכונת לחיצת רגליים, עבודה רק בחצי התחתון, המתוח, בנתה יותר שריר בשוק מאשר טווח מלא או החצי העליון בלבד. ההחזקה מבטלת את 'הקפיץ' של גיד אכילס, שאחרת מקפיץ את המשקל במקום שהשריר ירים אותו. הטעות הנפוצה: חזרות מהירות וקצרות רק בחלק העליון.",
+            "en": "At the bottom, let the platform push your toes back toward you until your heels drop below the edge and you feel a strong stretch in the calf, then hold 1–2 seconds. The stretched position is the most valuable part of the exercise: in a study of calf raises on a leg-press machine, training only the bottom, stretched half built more calf muscle than the full range or the top half alone. The pause removes the Achilles tendon's 'spring', which would otherwise bounce the weight instead of the muscle lifting it. The usual mistake: fast, short reps in the top part only."
           },
           "diagram": {
             "kind": "pose",
@@ -5885,8 +5917,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
               "en": "Backrest"
             },
             "value": {
-              "he": "זקופה יותר מאשר בלחיצת רגליים (כ־45° מהרצפה), כדי שהירך לא תיפתח יותר מדי עם רגליים ישרות",
-              "en": "More upright than for the leg press (about 45° from the floor), so the hips don't open too far with straight legs"
+              "he": "זווית שבה הגב התחתון נשאר צמוד לכרית גם עם ברכיים כמעט ישרות (באנימציה כ־45° מהרצפה). אם הירך האחורית מושכת את הגב התחתון מהכרית – להשכיב את המשענת בחור אחד",
+              "en": "An angle at which your lower back stays on the pad even with almost-straight knees (about 45° from the floor in the animation). If tight hamstrings pull your lower back off the pad, recline it one notch"
             }
           },
           {
@@ -6039,8 +6071,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Shin pad low on the shin, just above the ankle"
           },
           "detail": {
-            "he": "לכוונן את כרית השוק כך שהיא נשענת על החלק הקדמי התחתון של השוק, בערך 3-5 ס״מ מעל מפרק הקרסול. כרית גבוהה מדי (באמצע השוק) מקצרת את המנוף ומשנה את פיזור העומס; כרית על כף הרגל לוחצת על הקרסול. במקום הנכון הכרית מרגישה יציבה ולא לוחצת על העצם. אם הכרית לא נוחה, מותר להוסיף מגבת – אבל נקודת המגע נשארת מעל הקרסול.",
-            "en": "Adjust the shin pad so it rests on the lower front of your shin, about 3–5 cm above the ankle joint. A pad set too high (mid-shin) shortens the lever and changes how the load is spread; a pad on the foot presses into the ankle. In the right spot the pad feels stable and doesn't dig into the bone. If the pad is uncomfortable you can add a towel – but the contact point stays above the ankle."
+            "he": "לכוונן את כרית השוק כך שהיא נשענת על החלק הקדמי התחתון של השוק, בערך 3-5 ס״מ מעל מפרק הקרסול. כרית גבוהה (באמצע השוק) מקצרת את המנוף – אותו משקל מרגיש קל יותר, ואם הנקודה משתנה מאימון לאימון המספרים כבר לא בני השוואה. כרית על כף הרגל לוחצת על הקרסול. במקום הנכון הכרית מרגישה יציבה ולא לוחצת על העצם. אם הכרית לא נוחה, מותר להוסיף מגבת – אבל נקודת המגע נשארת מעל הקרסול.",
+            "en": "Adjust the shin pad so it rests on the lower front of your shin, about 3–5 cm above the ankle joint. A pad set high (mid-shin) shortens the lever – the same weight feels lighter, and if the spot changes between sessions your numbers stop being comparable. A pad on the foot presses into the ankle. In the right spot the pad feels stable and doesn't dig into the bone. If the pad is uncomfortable you can add a towel – but the contact point stays above the ankle."
           },
           "diagram": {
             "kind": "pose",
@@ -6059,8 +6091,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "If the backrest allows it, recline it a little"
           },
           "detail": {
-            "he": "אחד מארבעת ראשי הארבע־ראשי, הראש הישר (רקטוס פמוריס), חוצה גם את מפרק הירך. כשנשענים לאחור הירך נפתחת, הראש הזה עובד במצב מוארך יותר, ומחקר מ־2025 מצא שהוא גדל יותר במושב נוטה לאחור מאשר במושב זקוף, בלי לפגוע בשאר הראשים. גם 10-30 מעלות של נטייה עושות הבדל. התחושה: מתיחה קלה בחלק העליון של הירך, ליד המפשעה. אם אין משענת מתכווננת – לשבת זקוף עם הגב צמוד, וזה עדיין תרגיל מצוין.",
-            "en": "One of the four quad heads, the rectus femoris, also crosses the hip joint. When you lean back your hip opens, this head works at a longer length, and a 2025 study found it grew more with a reclined seat than an upright one, without costing the other heads anything. Even 10–30° of recline makes a difference. The feel: a light stretch high on the front of the thigh, near the groin. If the backrest doesn't adjust, sit upright with your back against it – it's still an excellent exercise."
+            "he": "השריר הישר הירכי (רקטוס פמוריס), אחד מארבעת ראשי הארבע־ראשי, חוצה גם את מפרק הירך. כשנשענים לאחור מפרק הירך נפתח, והראש הזה עובד במצב מוארך יותר. מחקר מ־2025 השווה ישיבה שכובה מאוד (מפרק הירך כפוף 40 מעלות בלבד) לישיבה זקופה (90 מעלות): הישר הירכי גדל יותר בישיבה השכובה, ושאר הראשים גדלו באותה מידה. ברוב המכונות אפשר להטות את המשענת רק 10-30 מעלות – זה אותו כיוון, בהשפעה קטנה יותר. התחושה: מתיחה קלה בחלק העליון של קדמת הירך, ליד המפשעה. אם המשענת לא מתכווננת – לשבת זקוף עם הגב צמוד אליה, וזה עדיין תרגיל מצוין.",
+            "en": "One of the four quad heads, the rectus femoris, also crosses the hip joint. When you lean back your hip opens, so this head works at a longer length. A 2025 study compared a strongly reclined seat (hip bent only 40°) with upright sitting (90°): the rectus femoris grew more when reclined, and the other heads grew the same. Most machines only recline 10–30°, which moves you the same way, just less. The feel: a light stretch high on the front of the thigh, near the groin. If the backrest doesn't adjust, sit upright with your back against it – it's still an excellent exercise."
           },
           "diagram": {
             "kind": "angle",
@@ -6087,12 +6119,12 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "full-extension-hold",
           "text": {
-            "he": "ליישר את הברכיים עד הסוף ולהחזיק שנייה בכיווץ",
-            "en": "Straighten your knees fully and hold the squeeze for a second"
+            "he": "ליישר את הברכיים עד הסוף בשליטה ולהחזיק שנייה בכיווץ",
+            "en": "Extend until your legs are straight and hold the squeeze for a second"
           },
           "detail": {
-            "he": "ליישר את הרגליים עד שהן כמעט ישרות לגמרי, ולהחזיק שנייה שלמה עם כיווץ חזק של הארבע־ראשי. בנקודה הזו השריר בכיווץ המקסימלי, וההחזקה מבטיחה שהמשקל עלה בשליטה ולא ב'בעיטה'. התחושה: פיקת הברך נמשכת למעלה והירך קשה כמו אבן. בדיקה: אם אי אפשר לעצור שנייה למעלה – המשקל כבד מדי.",
-            "en": "Straighten your legs until they're almost completely straight and hold a full second with a hard quad squeeze. This is where the muscle is fully contracted, and the hold ensures you controlled the weight rather than kicking it up. The feel: your kneecap is drawn up and the thigh is rock-hard. Self-check: if you can't pause for a second at the top, the weight is too heavy."
+            "he": "ליישר את הרגליים עד שהן ישרות או כמעט ישרות, ולהחזיק שנייה שלמה עם כיווץ חזק של הארבע־ראשי. בנקודה הזו השריר בכיווץ המקסימלי, וההחזקה מבטיחה שהמשקל עלה בשליטה ולא ב'בעיטה'. התחושה: פיקת הברך נמשכת למעלה והירך קשה כמו אבן. בדיקה: אם אי אפשר לעצור שנייה למעלה – המשקל כבד מדי.",
+            "en": "Straighten your legs until they're straight or within a few degrees of it, and hold a full second with a hard quad squeeze. This is where the muscle is fully contracted, and the hold ensures you controlled the weight rather than kicking it up. The feel: your kneecap is drawn up and the thigh is rock-hard. Self-check: if you can't pause for a second at the top, the weight is too heavy."
           },
           "diagram": {
             "kind": "pose",
@@ -6419,8 +6451,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Sit tall – or lean slightly forward – for a bigger hamstring stretch"
           },
           "detail": {
-            "he": "הירך האחורית חוצה גם את מפרק הירך וגם את הברך. בישיבה הירך כפופה, ולכן השריר עובד במצב מוארך יותר מאשר בשכיבה – ומחקר שבו כל משתתף אימן רגל אחת בכל גרסה מצא יותר גדילה בגרסה בישיבה (כ־14% לעומת 9%). לכן לא להישען אחורה על המשענת; לשבת זקוף או להטות את הגו מעט קדימה מהירכיים, עם גב ישר. התחושה: מתיחה ברורה מאחורי הירך כשהרגליים כמעט ישרות.",
-            "en": "The hamstrings cross both the hip and the knee. Seated, your hip is bent, so the muscle works at a longer length than when lying down – and a study in which each person trained one leg each way found more growth on the seated side (about 14% vs 9%). So don't slump back into the backrest; sit tall or tip your torso slightly forward from the hips, back straight. The feel: a clear stretch behind the thigh when your legs are nearly straight."
+            "he": "הירך האחורית חוצה גם את מפרק הירך וגם את הברך. בישיבה מפרק הירך כפוף, ולכן השריר עובד במצב מוארך יותר מאשר בשכיבה – ובמחקר שבו כל משתתף אימן רגל אחת בכל גרסה, הרגל שאומנה בישיבה גדלה יותר (כ־14% לעומת 9%). לכן המשענת זקופה, הגב צמוד אליה והאגן לא מחליק קדימה במושב. הטיה קלה של הגו קדימה מהירכיים, עם גב ישר, מוסיפה עוד מתיחה. התחושה: מתיחה ברורה מאחורי הירך כשהרגליים כמעט ישרות.",
+            "en": "The hamstrings cross both the hip and the knee. Seated, your hip is bent, so the muscle works at a longer length than when lying down – and in a study where each person trained one leg each way, the seated leg grew more (about 14% vs 9%). So keep the backrest upright, your back against it and your hips from sliding forward on the seat. Tipping your torso slightly forward from the hips, back straight, adds even more stretch. The feel: a clear stretch behind the thigh when your legs are nearly straight."
           },
           "diagram": {
             "kind": "pose",
@@ -6482,8 +6514,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Return slowly, over 3 seconds, to almost-straight legs"
           },
           "detail": {
-            "he": "אחרי ההחזקה להחזיר את הרגליים לאט ובשליטה עד שהן כמעט ישרות, ולהרגיש את המתיחה מאחורי הירך. בחלק הזה השריר עובד במצב המוארך, וזה החלק שהכי תורם לגדילה בתרגיל הזה. חזרה מהירה מטיחה את המשקולות ומבזבזת את היתרון של הישיבה. בדיקה: המשקולות לא נוגעות בערימה בין החזרות.",
-            "en": "After the hold, bring your legs back slowly and under control until they're almost straight, and feel the stretch behind the thigh. In this part the muscle works at long length, which is what contributes most to growth in this exercise. A fast return slams the plates and throws away the whole advantage of sitting. Self-check: the plates don't touch the stack between reps."
+            "he": "אחרי ההחזקה להחזיר את הרגליים לאט ובשליטה עד שהן כמעט ישרות, ולהרגיש את המתיחה מאחורי הירך. כאן השריר עובד במצב מוארך – בדיוק היתרון של הגרסה בישיבה. חזרה מהירה מטיחה את המשקולות וזורקת את היתרון הזה. בדיקה: המשקולות לא נוגעות בערימה בין החזרות.",
+            "en": "After the hold, bring your legs back slowly and under control until they're almost straight, and feel the stretch behind the thigh. Here the muscle works at long length – exactly the advantage of the seated version. A fast return slams the plates and throws that advantage away. Self-check: the plates don't touch the stack between reps."
           },
           "diagram": {
             "kind": "tempo",
@@ -6515,8 +6547,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "ankles",
           "text": {
-            "he": "קרסול ניטרלי – אצבעות מתוחות מעט מעבירות יותר עבודה לירך האחורית",
-            "en": "Ankles neutral – slightly pointed toes shift more work to the hamstrings"
+            "he": "קרסול קבוע לכל הסט – כף רגל מעט מתוחה מעבירה יותר עבודה לירך האחורית",
+            "en": "Keep the ankle fixed all set – slightly pointed toes shift more work to the hamstrings"
           },
           "detail": {
             "he": "גם שריר התאומים חוצה את הברך ועוזר לכופף אותה, במיוחד כשהאצבעות משוכות לכיוון השוק. כשמותחים מעט את כפות הרגליים (אצבעות קדימה), התאומים כבר מקוצרים ועוזרים פחות – והירך האחורית עושה יותר מהעבודה. ההבדל לא גדול, ולכן העיקר הוא לבחור מצב ולשמור עליו לאורך כל הסט. הטעות הנפוצה: להחליף תנוחת קרסול באמצע הסט כדי 'לשרוד' עוד חזרה.",
@@ -6702,7 +6734,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "knees-at-pivot",
           "text": {
-            "he": "ליישר את הברכיים מול ציר הסיבוב של המכונה",
+            "he": "למקם את הברכיים בדיוק מול ציר הסיבוב של המכונה",
             "en": "Line your knees up with the machine's pivot"
           },
           "detail": {
@@ -6725,8 +6757,16 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Set the roller just above your heels"
           },
           "detail": {
-            "he": "לכוון את הרולר כך שיישען על החלק התחתון של השוקיים, באזור גיד אכילס, כמה סנטימטרים מעל הנעליים. שם הוא יציב, לא לוחץ על השריר ולא מפריע לכיפוף. גבוה יותר, על שריר התאומים, הוא 'מועך' את השריר ומקצר את התנועה; על העקב או על הנעל, הוא עלול להחליק בסוף הכיפוף. התחושה: לחץ יציב ואחיד שלא זז לאורך כל החזרה. הטעות הנפוצה: להשאיר את הרולר איפה שהמתאמן הקודם כיוון אותו.",
-            "en": "Adjust the roller so it rests on the lower part of your calves, on the Achilles area a few centimetres above your shoes. There it sits securely, doesn't squash the muscle and doesn't get in the way of the curl. Higher up, on the calf muscle, it squashes the muscle and cuts the movement short; on the heel or the shoe, it can slip off at the top of the curl. It should feel like firm, even pressure that stays put through the whole rep. The common mistake is leaving the roller wherever the last person set it."
+            "he": "לכוון את הרולר כך שיישען על החלק התחתון של השוקיים, באזור גיד אכילס, כמה סנטימטרים מעל הנעליים. שם הוא יציב, לא לוחץ על השריר ולא מפריע לכיפוף. גבוה יותר, על בטן שריר התאומים, הוא נלחץ לתוך השריר ונוטה להחליק לאורך הרגל בזמן הכיפוף; על העקב או על הנעל, הוא עלול להחליק בסוף הכיפוף. התחושה: לחץ יציב ואחיד שלא זז לאורך כל החזרה. הטעות הנפוצה: להשאיר את הרולר איפה שהמתאמן הקודם כיוון אותו.",
+            "en": "Adjust the roller so it rests on the lower part of your calves, on the Achilles area a few centimetres above your shoes. There it sits securely, doesn't squash the muscle and doesn't get in the way of the curl. Higher up, on the bulk of the calf, it digs into the muscle and tends to slide along the leg as you curl; on the heel or the shoe, it can slip off at the top of the curl. It should feel like firm, even pressure that stays put through the whole rep. The common mistake is leaving the roller wherever the last person set it."
+          },
+          "diagram": {
+            "kind": "pose",
+            "phase": 0.97,
+            "view": "side",
+            "highlight": [
+              "lCalfBack"
+            ]
           }
         },
         {
@@ -6736,29 +6776,23 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Press your hips into the pad and keep them there"
           },
           "detail": {
-            "he": "לאחוז בידיות ולמשוך את הגוף קלות לתוך הספסל, כך שהחלק הקדמי של האגן נשאר לחוץ לריפוד בכל חזרה. כשהירך האחורית מתעייפת, הגוף 'מרמה' – מרים את האגן ומקשת את הגב התחתון, וכך המתח עובר מהירך האחורית לגב. הספסל המשופע כבר משאיר את הירכיים כפופות מעט – זה המנח שצריך לשמור. בדיקה: בזמן הכיפוף הישבן לא אמור לעלות לכיוון התקרה; אם הוא עולה, המשקל כבד מדי. הטעות הנפוצה: סט שמסתיים כשהאגן באוויר.",
-            "en": "Hold the handles and pull yourself gently into the bench so the front of your hips stays pressed into the pad on every rep. When the hamstrings tire, the body cheats by lifting the hips and arching the lower back, which moves tension off the hamstrings and onto your back. The angled bench already keeps your hips slightly bent – that's the position to hold. Self-check: your glutes shouldn't rise toward the ceiling as you curl; if they do, the weight is too heavy. The common mistake is a set that ends with the hips up in the air."
+            "he": "לאחוז בידיות ולמשוך את הגוף קלות לתוך הספסל, כך שהחלק הקדמי של האגן נשאר לחוץ לריפוד בכל חזרה. כשהירך האחורית מתעייפת, הגוף 'מרמה' – מרים את האגן ומקשת את הגב התחתון כדי להשיג מנוף ותנופה; החזרה נראית גדולה יותר, אבל הירך האחורית עושה פחות ממנה והגב התחתון סופג את העומס. הספסל המשופע כבר משאיר את הירכיים כפופות מעט – זה המנח שצריך לשמור. בדיקה: בזמן הכיפוף הישבן לא אמור לעלות לכיוון התקרה; אם הוא עולה, המשקל כבד מדי. הטעות הנפוצה: סט שמסתיים כשהאגן באוויר.",
+            "en": "Hold the handles and pull yourself gently into the bench so the front of your hips stays pressed into the pad on every rep. When the hamstrings tire, the body cheats by lifting the hips and arching the lower back for leverage and momentum – the rep looks bigger, but the hamstrings do less of it and the lower back takes the strain. The angled bench already keeps your hips slightly bent – that's the position to hold. Self-check: your glutes shouldn't rise toward the ceiling as you curl; if they do, the weight is too heavy. The common mistake is a set that ends with the hips up in the air."
           },
           "diagram": {
             "kind": "pose",
             "phase": 0.3,
             "view": "side",
             "highlight": [
+              "hipFront",
               "pelvis"
-            ],
-            "overlays": [
-              {
-                "type": "arrow",
-                "joint": "pelvis",
-                "dir": "down"
-              }
             ]
           }
         },
         {
           "id": "toes-pointed",
           "text": {
-            "he": "לשמור על כפות רגליים מתוחות קלות",
+            "he": "לשמור על כף הרגל מתוחה קלות – אצבעות הרחק מהשוק",
             "en": "Keep your feet gently pointed"
           },
           "detail": {
@@ -6782,8 +6816,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Curl your heels toward your glutes, shins past vertical"
           },
           "detail": {
-            "he": "לכופף את הברכיים כמה שאפשר בלי שהאגן יתרומם – אצל רוב האנשים זה בערך 120 מעלות כיפוף, כשהשוקיים עוברות את האנך ונוטות לכיוון הישבן. בכפיפה בשכיבה החלק העליון הוא הקשה ביותר, כי הירך האחורית במצב הכי מקוצר; לקצר את החזרה שם זה לוותר בדיוק על החלק שהכי מאתגר אותה. התחושה: כיווץ חזק, כמעט כמו התכווצות, באחורי הירכיים. בדיקה: העקבים מסיימים מעבר לקו האנכי שעובר מעל הברכיים. הטעות הנפוצה: לעצור ב־90 מעלות כי המשקל כבד מדי בשביל לסיים.",
-            "en": "Bend your knees as far as you can without the hips lifting – most people reach about 120° of knee bend, with the shins tipping past vertical toward the glutes. In the lying curl the top is the hardest part because the hamstrings are at their shortest, so cutting the rep there skips the part that challenges them most. It should feel like a strong, almost cramping squeeze in the back of the thighs. Self-check: your heels finish past the vertical line above your knees. The common mistake is stopping at 90° because the weight is too heavy to finish."
+            "he": "לכופף את הברכיים כמה שאפשר בלי שהאגן יתרומם – אצל רוב האנשים זה בערך 120 מעלות כיפוף, כשהשוקיים עוברות את האנך ונוטות לכיוון הישבן (בשרטוט מסומנת הזווית שבתוך הברך, ולכן כיפוף של 120 מעלות מופיע שם כ־60 מעלות). בכפיפה בשכיבה החלק העליון הוא הקשה ביותר, כי הירך האחורית במצב הכי מקוצר; לקצר את החזרה שם זה לוותר בדיוק על החלק שהכי מאתגר אותה. התחושה: כיווץ חזק באחורי הירכיים, כמעט עד תחושה של עווית. בדיקה: העקבים מסיימים מעבר לקו האנכי שעובר מעל הברכיים. הטעות הנפוצה: לעצור ב־90 מעלות כי המשקל כבד מדי בשביל לסיים.",
+            "en": "Bend your knees as far as you can without the hips lifting – most people reach about 120° of knee bend, with the shins tipping past vertical toward the glutes (the diagram measures the angle inside the knee, so 120° of bend shows there as about 60°). In the lying curl the top is the hardest part because the hamstrings are at their shortest, so cutting the rep there skips the part that challenges them most. It should feel like a strong, almost cramping squeeze in the back of the thighs. Self-check: your heels finish past the vertical line above your knees. The common mistake is stopping at 90° because the weight is too heavy to finish."
           },
           "diagram": {
             "kind": "pose",
@@ -6818,8 +6852,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Lower slowly, in about 3 seconds"
           },
           "detail": {
-            "he": "לתת לרגליים להתיישר בשליטה, במשך בערך שלוש שניות. הירך האחורית עובדת גם בדרך למטה – היא מתארכת תחת עומס, וזה גירוי חזק לגדילה – אז לא לתת למשקולות פשוט ליפול. הורדה איטית גם מונעת מהאגן לקפוץ למעלה בתחילת החזרה הבאה. לספור בראש: 'אחת, שתיים, שלוש'. הטעות הנפוצה: לכופף בשנייה ואז לתת למשקל ליפול בחצי שנייה.",
-            "en": "Let your legs straighten under control, taking about three seconds. The hamstrings are still working on the way down – they lengthen under load, which is a strong signal for growth – so don't let the stack just drop. A slow lowering also keeps the hips from popping up at the start of the next rep. Count it in your head: 'one, two, three'. The common mistake is curling in one second and then letting the weight fall in half a second."
+            "he": "לתת לרגליים להתיישר בשליטה, במשך בערך שלוש שניות. הירך האחורית עובדת גם בדרך למטה – היא בולמת את המשקל בזמן שהיא מתארכת, והורדה מבוקרת משאירה אותה במתח עד המנח המתוח בתחתית – אז לא לתת למשקולות פשוט ליפול. הורדה איטית גם מונעת מהאגן לקפוץ למעלה בתחילת החזרה הבאה. לספור בראש: 'אחת, שתיים, שלוש'. הטעות הנפוצה: לכופף בשנייה ואז לתת למשקל ליפול בחצי שנייה.",
+            "en": "Let your legs straighten under control, taking about three seconds. The hamstrings keep working on the way down – they brake the weight as they lengthen, and a controlled lowering keeps them loaded right into the stretched position at the bottom – so don't let the stack just drop. A slow lowering also keeps the hips from popping up at the start of the next rep. Count it in your head: 'one, two, three'. The common mistake is curling in one second and then letting the weight fall in half a second."
           },
           "diagram": {
             "kind": "tempo",
@@ -6855,7 +6889,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Stop just short of straight knees, then curl again"
           },
           "detail": {
-            "he": "בתחתית, לסיים כשהברכיים כמעט ישרות – כיפוף קל, והמשקולות מרחפות מעט מעל הערימה. כך הירך האחורית נשארת במתח לאורך כל הסט, והברך לא 'ננעלת' בבת אחת תחת עומס. זה גם אומר שאין מנוחה בין החזרות, וכל חזרה נחשבת. בדיקה: המשקולות לא אמורות להיחבט זו בזו בין החזרות. הטעות הנפוצה: לתת לרגליים ליפול ישרות ולמשקולות להיחבט, ואז לקרוע את החזרה הבאה בתנופה.",
+            "he": "בתחתית, לסיים כשהברכיים כמעט ישרות – כיפוף קל, והמשקולות מרחפות מעט מעל הערימה. כך הירך האחורית נשארת במתח לאורך כל הסט, והברך לא 'ננעלת' בבת אחת תחת עומס. זה גם אומר שאין מנוחה בין החזרות, וכל חזרה נחשבת. בדיקה: המשקולות לא אמורות להיחבט זו בזו בין החזרות. הטעות הנפוצה: לתת לרגליים ליפול ישרות ולמשקולות להיחבט, ואז להתחיל את החזרה הבאה בתנופה.",
             "en": "At the bottom, finish with the knees almost straight – a slight bend, with the weight plates hovering just above the stack. This keeps tension on the hamstrings for the whole set and stops the knee from snapping straight under load. It also means there's no resting between reps, so every rep counts. Self-check: the plates shouldn't clank together between reps. The common mistake is letting the legs drop straight and the stack crash, then yanking the next rep up with momentum."
           },
           "diagram": {
@@ -7071,7 +7105,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Sit all the way back, pads on the outside of your knees"
           },
           "detail": {
-            "he": "להכניס את הישבן עד סוף המושב, להצמיד את הגב למשענת ולהניח את כפות הרגליים על משענות הרגליים. הכריות נשענות על הצד החיצוני של הברכיים או ממש מעליהן, על הירך. ישיבה עמוקה מקבעת את האגן, כך שהתנועה מגיעה ממפרק הירך ולא מהזזת הגוף במושב. כפות הרגליים רק מונחות – הדחיפה מגיעה מהברכיים, לא מהרגליים.",
+            "he": "להכניס את הישבן עד סוף המושב, להצמיד את הגב למשענת ולהניח את כפות הרגליים על משענות הרגליים. הכריות נשענות על הצד החיצוני של הברכיים או ממש מעליהן, על הירך. ישיבה עמוקה מקבעת את האגן, כך שהתנועה מגיעה ממפרק הירך ולא מהזזת הגוף במושב. כפות הרגליים רק מונחות – הדחיפה מגיעה מהברכיים, לא מכפות הרגליים.",
             "en": "Slide your buttocks all the way to the back of the seat, set your back against the backrest and rest your feet on the footrests. The pads sit on the outside of your knees or just above them, on the thigh. Sitting deep fixes your pelvis, so the motion comes from the hip joint rather than from shifting around on the seat. Your feet just rest there – the push comes from the knees, not the feet."
           }
         },
@@ -7089,7 +7123,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "knees-out",
           "text": {
-            "he": "לדחוף את הברכיים החוצה נגד הכריות, עד כמה שהירכיים מאפשרות",
+            "he": "לדחוף את הברכיים החוצה נגד הכריות, ככל שהירכיים מאפשרות",
             "en": "Drive your knees out against the pads, as wide as your hips allow"
           },
           "detail": {
@@ -7101,8 +7135,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "phase": 0.33,
             "view": "front",
             "highlight": [
-              "lHip",
-              "rHip"
+              "abductors",
+              "glutes"
             ],
             "overlays": [
               {
@@ -7182,8 +7216,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Hips stay on the seat – no rocking the torso"
           },
           "detail": {
-            "he": "לאורך כל הסט האגן לא מתרומם והגו לא נע קדימה ואחורה. כשהמשקל כבד מדי, הגוף 'זורק' את עצמו קדימה או מרים את הישבן בסוף הטווח כדי לפתוח עוד כמה סנטימטרים – זו תנופה, לא עבודה של השריר. בדיקה: הגב נשאר צמוד למשענת בכל החזרות; אם לא – להוריד משקל.",
-            "en": "Throughout the set your hips don't lift and your torso doesn't rock back and forth. When the weight is too heavy, the body 'throws' itself forward or lifts the buttocks at the end of the range to open a few more centimetres – that's momentum, not muscle work. Self-check: your back stays on the backrest for every rep; if it doesn't, reduce the weight."
+            "he": "לאורך כל הסט האגן לא מתרומם והגו לא נע קדימה ואחורה. כשהמשקל כבד מדי, הגוף 'זורק' את עצמו קדימה או מרים את הישבן בסוף הטווח כדי לפתוח עוד כמה סנטימטרים – זו תנופה, לא עבודה של השריר. בדיקה: הגו שומר על אותה זווית בכל החזרות – צמוד למשענת, או בנטייה הקבועה אם בוחרים בגרסה הזו; אם לא – להוריד משקל.",
+            "en": "Throughout the set your hips don't lift and your torso doesn't rock back and forth. When the weight is too heavy, the body 'throws' itself forward or lifts the buttocks at the end of the range to open a few more centimetres – that's momentum, not muscle work. Self-check: your torso keeps the same angle on every rep – against the backrest, or in the fixed lean if you use that option; if it doesn't, reduce the weight."
           }
         },
         {
@@ -7224,7 +7258,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
               "en": "Machine mode"
             },
             "value": {
-              "he": "במכונה משולבת – כריות לצד החיצוני (מרחיקים)",
+              "he": "במכונה משולבת – כריות לצד החיצוני (מצב הרחקה)",
               "en": "On a combo machine – pads on the outside (abduction)"
             }
           },
@@ -7367,7 +7401,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Set a start width that gives a comfortable stretch – not your maximum split"
           },
           "detail": {
-            "he": "בורר הטווח קובע עד כמה הרגליים נפתחות. לבחור נקודה שבה מרגישים מתיחה ברורה אבל נוחה בירך הפנימית – בערך 35-45 מעלות לכל צד אצל רוב האנשים. התחלה רחבה מדי עם משקל כבד היא הדרך המהירה ביותר למתיחת שריר במפשעה, כי השריר נמשך בכוח במצב הכי ארוך שלו. בדיקה: בנקודת ההתחלה אפשר להחזיק שנייה בלי כאב ובלי תחושת 'משיכה' חדה.",
+            "he": "בורר הטווח קובע עד כמה הרגליים נפתחות. לבחור נקודה שבה מרגישים מתיחה ברורה אבל נוחה בירך הפנימית – בערך 35-45 מעלות לכל צד אצל רוב האנשים. התחלה רחבה מדי עם משקל כבד היא הדרך המהירה ביותר לפציעת שריר במפשעה, כי השריר נמשך בכוח במצב הכי ארוך שלו. בדיקה: בנקודת ההתחלה אפשר להחזיק שנייה בלי כאב ובלי תחושת 'משיכה' חדה.",
             "en": "The range selector sets how far your legs open. Choose a point where you feel a clear but comfortable stretch in the inner thigh – about 35–45° per side for most people. Starting too wide with a heavy weight is the fastest way to strain a groin muscle, because the muscle gets yanked at its longest length. Self-check: you can hold the start position for a second with no pain and no sharp pulling sensation."
           },
           "diagram": {
@@ -7461,7 +7495,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Open slowly over 3 seconds – don't let the machine pull your legs apart"
           },
           "detail": {
-            "he": "אחרי ההחזקה לתת לרגליים להיפתח לאט ובשליטה מלאה עד נקודת המתיחה. החלק הזה הוא הכי חשוב לבטיחות: כשהמשקל פותח את הרגליים בבת אחת, השריר נמשך בכוח לתוך המתיחה – וזה בדיוק המנגנון של מתיחה במפשעה. פתיחה איטית גם בונה כוח במצב המוארך. בדיקה: לספור שלוש בפתיחה.",
+            "he": "אחרי ההחזקה לתת לרגליים להיפתח לאט ובשליטה מלאה עד נקודת המתיחה. החלק הזה הוא הכי חשוב לבטיחות: כשהמשקל פותח את הרגליים בבת אחת, השריר נמשך בכוח לתוך המתיחה – וזה בדיוק המנגנון של פציעת מפשעה. פתיחה איטית גם בונה כוח במצב המוארך. בדיקה: לספור שלוש בפתיחה.",
             "en": "After the hold, let your legs open slowly and with full control back to the stretch point. This part matters most for safety: when the weight flings your legs open, the muscle is yanked into the stretch – exactly how groin strains happen. A slow opening also builds strength at long length. Self-check: count three as you open."
           },
           "diagram": {
@@ -7516,8 +7550,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Widen the start position gradually, over weeks"
           },
           "detail": {
-            "he": "עם הזמן הגמישות של הירך הפנימית משתפרת, ואפשר להזיז את בורר הטווח חור אחד רחב יותר. לעשות את זה בהדרגה – לא באותו אימון שבו מוסיפים משקל. כדאי לרשום את מספר החור של בורר הטווח בהגדרות האישיות של התרגיל (למשל 'טווח: 4'), כדי לזכור את נקודת ההתחלה. הטעות הנפוצה: לפתוח את הטווח בבת אחת 'כי זה מרגיש בסדר' באמצע הסט.",
-            "en": "Over time your inner-thigh flexibility improves, and you can move the range selector one hole wider. Do it gradually – not in the same session as a weight increase. Save the range-selector hole in this exercise's personal settings (e.g. 'Range: 4') so you remember where you start. The usual mistake is opening the range all at once mid-set 'because it feels fine'."
+            "he": "עם הזמן הגמישות של הירך הפנימית משתפרת, ואפשר להזיז את בורר הטווח חור אחד רחב יותר. לעשות את זה בהדרגה – לא באותו אימון שבו מוסיפים משקל. כדאי לרשום את מספר החור של בורר הטווח ב'ההגדרות שלי' של התרגיל (למשל 'טווח: 4'), כדי לזכור את נקודת ההתחלה. הטעות הנפוצה: לפתוח את הטווח בבת אחת 'כי זה מרגיש בסדר' באמצע הסט.",
+            "en": "Over time your inner-thigh flexibility improves, and you can move the range selector one hole wider. Do it gradually – not in the same session as a weight increase. Save the range-selector hole under 'My setup' for this exercise (e.g. 'Range: 4') so you remember where you start. The usual mistake is opening the range all at once mid-set 'because it feels fine'."
           }
         }
       ],
@@ -7537,7 +7571,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
               "en": "Machine mode"
             },
             "value": {
-              "he": "במכונה משולבת – כריות לצד הפנימי (מקרבים)",
+              "he": "במכונה משולבת – כריות לצד הפנימי (מצב קירוב)",
               "en": "On a combo machine – pads on the inside (adduction)"
             }
           },
@@ -7688,19 +7722,19 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "pad-height",
           "text": {
-            "he": "הקצה העליון של הכרית ממש מתחת לעצמות האגן",
-            "en": "Top edge of the pad just below your hip bones"
+            "he": "הקצה העליון של הכרית ממש מתחת לקפל המפשעה",
+            "en": "Top edge of the pad just below your hip crease"
           },
           "detail": {
-            "he": "לכוונן את כרית הירכיים כך שהקצה העליון שלה נמצא ממש מתחת לבליטות הגרמיות בקדמת האגן, בקו המפשעה. כך הציר של התנועה הוא מפרק הירך, והישבן והירך האחורית עושים את העבודה. כרית גבוהה מדי (על הבטן) חוסמת את הירך, והתנועה יכולה להגיע רק מכיפוף של הגב התחתון. בדיקה: ללחוץ באצבעות על העצמות הבולטות בקדמת האגן – קצה הכרית צריך להיות סנטימטר־שניים מתחתן, וכשמתכופפים לא מרגישים שהכרית 'חוסמת' את הבטן.",
-            "en": "Set the thigh pad so its top edge sits just below the bony points at the front of your pelvis, at the hip crease. That makes the hip joint the pivot, so the glutes and hamstrings do the work. A pad set too high (on the belly) blocks the hips, and the movement can only come from bending the lower back. Self-check: press your fingers on the bony points at the front of your pelvis – the pad's edge should be a centimetre or two below them, and as you bend you shouldn't feel the pad jamming into your belly."
+            "he": "לכוונן את כרית הירכיים כך שהקצה העליון שלה נמצא ממש מתחת לקפל המפשעה – הקו שבו הירך מתחברת לגוף – והעצמות הבולטות בקדמת האגן חופשיות מעליה. כך הציר של התנועה הוא מפרק הירך, והישבן והירך האחורית עושים את העבודה. כרית גבוהה מדי (על האגן או על הבטן) חוסמת את מפרק הירך, והתנועה יכולה להגיע רק מכיפוף של הגב התחתון. בדיקה: כשמתכופפים, האגן נוטה קדימה בחופשיות מעל הכרית, ולא מרגישים אותה ננעצת בבטן או בעצמות האגן.",
+            "en": "Set the thigh pad so its top edge sits just below your hip crease – the fold where the thigh meets the body – with the bony points at the front of your pelvis clear above it. That makes the hip joint the pivot, so the glutes and hamstrings do the work. A pad set too high (on the pelvis or belly) blocks the hips, and the movement can only come from bending the lower back. Self-check: as you bend, your pelvis tips forward freely over the pad and you don't feel it jamming into your belly or hip bones."
           },
           "diagram": {
             "kind": "pose",
             "phase": 0.91,
             "view": "side",
             "highlight": [
-              "hipFront",
+              "lUpperThigh",
               "lHip"
             ]
           }
@@ -7882,8 +7916,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "en": "Legs straight, feet flat on the plate hip-width apart, lower calves locked under the roller just above the heels."
         },
         "position": {
-          "he": "קדמת הירכיים על הכרית, הקצה העליון שלה ממש מתחת לעצמות האגן; ידיים משולבות על החזה. נקודת ההתחלה: גוף בקו ישר אחד בשיפוע 45°.",
-          "en": "Front of the thighs on the pad, its top edge just below the hip bones; arms crossed on the chest. Start: body in one straight line on the 45° slope."
+          "he": "קדמת הירכיים על הכרית, הקצה העליון שלה ממש מתחת לקפל המפשעה; ידיים משולבות על החזה. נקודת ההתחלה: גוף בקו ישר אחד בשיפוע 45°.",
+          "en": "Front of the thighs on the pad, its top edge just below the hip crease; arms crossed on the chest. Start: body in one straight line on the 45° slope."
         },
         "machine": [
           {
@@ -7892,8 +7926,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
               "en": "Thigh-pad height"
             },
             "value": {
-              "he": "הקצה העליון 1-2 ס״מ מתחת לעצמות הבולטות בקדמת האגן",
-              "en": "Top edge 1–2 cm below the bony points at the front of the pelvis"
+              "he": "הקצה העליון ממש מתחת לקפל המפשעה; העצמות הבולטות בקדמת האגן מעל הכרית",
+              "en": "Top edge just below the hip crease; the bony points at the front of the pelvis clear above it"
             }
           },
           {
@@ -8041,8 +8075,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Pad under the side of your hip, top edge just below the waist"
           },
           "detail": {
-            "he": "לעלות על הספסל על הצד, כך שהצד של האגן והירך העליונה נשענים על הכרית, והקצה העליון שלה נמצא ממש מתחת לעצם האגן שבצד (הקצה העליון של האגן שמרגישים מתחת למותן). כך הצלעות והמותן חופשיים להתכופף לצד. כרית גבוהה מדי, על הצלעות או על המותן, חוסמת את התנועה ולוחצת בצורה לא נעימה. בדיקה: לשים יד על המותן – הכרית צריכה להיות מתחתיה, על האגן ולא על הבטן הרכה.",
-            "en": "Get on the bench sideways so the side of your hip and upper thigh rest on the pad, with its top edge just below the side of your pelvis (the top rim of the pelvis you feel under your waist). That leaves your ribs and waist free to bend sideways. A pad set too high, on the ribs or the waist, blocks the movement and digs in uncomfortably. Self-check: put a hand on your waist – the pad should be below it, on the pelvis, not on the soft belly."
+            "he": "לעלות על הספסל על הצד, כך שהצד של האגן והירך העליונה נשענים על הכרית, והקצה העליון שלה נמצא ממש מתחת לשפה העליונה של עצם האגן (העצם הבולטת שמרגישים בצד, מתחת למותן). כך הצלעות והמותן חופשיים להתכופף לצד. כרית גבוהה מדי, על הצלעות או על המותן, חוסמת את התנועה ולוחצת בצורה לא נעימה. בדיקה: לשים יד על המותן – הכרית צריכה להיות מתחתיה, על עצם האגן ולא על הרקמה הרכה של המותן.",
+            "en": "Get on the bench sideways so the side of your hip and upper thigh rest on the pad, with its top edge just below the top rim of your pelvis (the bony ridge you feel at your side, under the waist). That leaves your ribs and waist free to bend sideways. A pad set too high, on the ribs or the waist, blocks the movement and digs in uncomfortably. Self-check: put a hand on your waist – the pad should be below it, on the bony pelvis, not on the soft waist."
           },
           "diagram": {
             "kind": "pose",
@@ -8061,7 +8095,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Feet locked under the roller – stacked, or top foot behind"
           },
           "detail": {
-            "he": "להכניס את שתי כפות הרגליים מתחת לרולר, הרגליים ישרות. אפשר להניח רגל על רגל, או לדרג – הרגל העליונה מאחור והתחתונה מלפנים – מה שנותן בסיס רחב ויציב יותר. רגליים יציבות הן העוגן שמאפשר לגו לזוז בלי שהאגן מסתובב. בדיקה: אפשר להחזיק את המצב ההתחלתי כמה שניות בלי להתנדנד קדימה או אחורה.",
+            "he": "להכניס את שתי כפות הרגליים מתחת לרולר, הרגליים ישרות. אפשר להניח רגל על רגל, או להציב אותן אחת לפני השנייה – הרגל העליונה מאחור והתחתונה מלפנים – מה שנותן בסיס רחב ויציב יותר. רגליים יציבות הן העוגן שמאפשר לגו לזוז בלי שהאגן מסתובב. בדיקה: אפשר להחזיק את המצב ההתחלתי כמה שניות בלי להתנדנד קדימה או אחורה.",
             "en": "Slide both feet under the roller with your legs straight. You can stack one foot on the other, or stagger them – top foot behind, bottom foot in front – which gives a wider, steadier base. Stable feet are the anchor that lets your torso move without your pelvis rotating. Self-check: you can hold the start position for a few seconds without tipping forward or back."
           },
           "diagram": {
@@ -8113,8 +8147,9 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "phase": 0.49,
             "view": "front",
             "highlight": [
-              "thorax",
-              "lumbar"
+              "lShoulder",
+              "rShoulder",
+              "thorax"
             ]
           }
         },
@@ -8229,8 +8264,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
               "en": "Pad height"
             },
             "value": {
-              "he": "נמוך יותר מאשר בפשיטת גב רגילה: הקצה העליון מתחת לעצם האגן שבצד, כך שהמותן חופשי",
-              "en": "Lower than for a regular back extension: top edge below the side of the pelvis, so the waist is free"
+              "he": "מעט גבוה יותר (רחוק יותר ממשטח הרגליים) מאשר בפשיטת גב רגילה: הקצה העליון ממש מתחת לשפה העליונה של עצם האגן, כך שהמותן חופשי",
+              "en": "A little higher (further from the foot plate) than for a regular back extension: top edge just below the top rim of the pelvis, so the waist is free"
             }
           },
           {
@@ -8377,7 +8412,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         "https://educ.jmu.edu/~strength/Exercise_Technique/barbell_back_squat.htm",
         "https://pubmed.ncbi.nlm.nih.gov/26605807/",
         "https://www.strongerbyscience.com/how-to-squat/",
-        "https://pubmed.ncbi.nlm.nih.gov/25506270/",
+        "https://doi.org/10.1007/s00421-019-04181-y",
         "https://www.nsca.com/education/articles/ptq/closer-look-at-squat-variations"
       ],
       "richCues": [
@@ -8399,17 +8434,16 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Rest the bar on your upper traps, not on your neck"
           },
           "detail": {
-            "he": "לקרב את השכמות כך שהשרירים בגב העליון מתכווצים ויוצרים 'מדף'; המוט יושב על המדף הזה, ממש מתחת לבליטה הגרמית בבסיס הצוואר. על שריר המוט נוח ויציב; על העצם הוא כואב ונוטה להתגלגל. למרכז את המוט: הידיים באותו מרחק מהחלק החלק שבאמצעו. התחושה: הגב נושא את המוט, והידיים רק מחזיקות אותו במקום. הטעות הנפוצה: להניח את המוט גבוה על הצוואר, ואז להטות את הראש קדימה כדי לברוח מהלחץ.",
-            "en": "Squeeze your shoulder blades together so the muscles of your upper back bunch up into a shelf; the bar sits on that shelf, just below the bony bump at the base of your neck. On muscle the bar is comfortable and stays put; on bone it hurts and tends to roll. Centre it so both hands are the same distance from the smooth middle of the bar. It should feel like your back is carrying the bar and your hands are only keeping it in place. The common mistake is setting the bar high on the neck, then pushing the head forward to escape the pressure."
+            "he": "לקרב את השכמות כך שהשרירים בגב העליון מתכווצים ויוצרים 'מדף'; המוט יושב על המדף הזה, ממש מתחת לבליטה הגרמית בבסיס הצוואר. על שריר המוט נוח ויציב; על העצם הוא כואב ונוטה להתגלגל. למרכז את המוט לפי טבעות הסימון שעליו, כך ששתי הידיים במרחק שווה מהמרכז. התחושה: הגב נושא את המוט, והידיים רק מחזיקות אותו במקום. הטעות הנפוצה: להניח את המוט גבוה על הצוואר, ואז להטות את הראש קדימה כדי לברוח מהלחץ.",
+            "en": "Squeeze your shoulder blades together so the muscles of your upper back bunch up into a shelf; the bar sits on that shelf, just below the bony bump at the base of your neck. On muscle the bar is comfortable and stays put; on bone it hurts and tends to roll. Centre it using the marking rings on the bar, so both hands are the same distance from the middle. It should feel like your back is carrying the bar and your hands are only keeping it in place. The common mistake is setting the bar high on the neck, then pushing the head forward to escape the pressure."
           },
           "diagram": {
             "kind": "pose",
             "phase": 0.92,
             "view": "back",
             "highlight": [
-              "neckBase",
-              "lShoulder",
-              "rShoulder"
+              "traps",
+              "neckBase"
             ]
           }
         },
@@ -8420,7 +8454,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Hands just outside the shoulders, wrists straight, elbows down"
           },
           "detail": {
-            "he": "לאחוז ברוחב הכי צר שהכתפיים מאפשרות בנוחות – בדרך כלל מעט מחוץ לרוחב הכתפיים. אחיזה צרה יותר מהדקת את הגב העליון ומחזקת את ה'מדף' של המוט. שורשי כף היד ישרים, והמרפקים מכוונים למטה ומעט אחורה – מתחת למוט, לא גבוה מאחוריו. אם יש כאב בשורשי כף היד או במרפקים, להרחיב מעט את האחיזה במקום לכופף את שורש כף היד לאחור. הטעות הנפוצה: להעמיס את המוט על שורשי כף יד כפופים ולהרים את המרפקים גבוה מאחור.",
+            "he": "לאחוז ברוחב הכי צר שהכתפיים מאפשרות בנוחות – בדרך כלל מעט מחוץ לרוחב הכתפיים. אחיזה צרה יותר מהדקת את הגב העליון ומחזקת את ה'מדף' של המוט. שורשי כף היד ישרים, והמרפקים מכוונים למטה ומעט אחורה – מתחת למוט, לא גבוה מאחוריו. אם יש כאב בשורשי כף היד או במרפקים, להרחיב מעט את האחיזה במקום לכופף את שורש כף היד לאחור. הטעות הנפוצה: להשעין את המוט על שורשי כף יד כפופים לאחור ולהרים את המרפקים גבוה מאחור.",
             "en": "Take the narrowest grip your shoulders allow comfortably – usually just outside shoulder width. A narrower grip pulls the upper back tighter and makes the shelf for the bar firmer. Keep your wrists straight and your elbows pointing down and slightly back – under the bar, not high behind it. If your wrists or elbows ache, widen the grip a little instead of bending the wrists back. The common mistake is loading the bar onto bent-back wrists with the elbows lifted high behind you."
           }
         },
@@ -8433,12 +8467,23 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "detail": {
             "he": "לעמוד כשהעקבים בערך ברוחב הכתפיים והאצבעות פונות מעט החוצה. כך לאגן יש מקום לרדת בין הירכיים, והברכיים יכולות לנוע החוצה מעל האצבעות. כדי למצוא את העמידה המתאימה: לעשות כמה סקוואטים איטיים בלי משקל, ולבחור את הרוחב ואת זווית כפות הרגליים שבהם יורדים הכי עמוק עם עקבים על הרצפה וגב ישר. המשקל מאוזן על אמצע כף הרגל – העקב, בסיס הבוהן ובסיס הזרת לוחצים כולם על הרצפה. הטעות הנפוצה: עמידה צרה עם אצבעות ישר קדימה, שגורמת לעקבים להתרומם או לגו ליפול קדימה.",
             "en": "Stand with your heels about shoulder width apart and your toes turned slightly out. This gives your hips room to sink between your thighs and lets the knees travel out over the toes. To find your own stance, do a few slow bodyweight squats and keep the width and toe angle at which you sink deepest with flat heels and a straight back. Keep your weight balanced over the middle of the foot – heel, big-toe base and little-toe base all pressing the floor. The common mistake is a narrow stance with the toes straight ahead, which makes the heels lift or the torso fold forward."
+          },
+          "diagram": {
+            "kind": "pose",
+            "phase": 0.92,
+            "view": "front",
+            "highlight": [
+              "lAnkle",
+              "rAnkle",
+              "lToe",
+              "rToe"
+            ]
           }
         },
         {
           "id": "brace",
           "text": {
-            "he": "לקחת אוויר עמוק לבטן ולנעול אותה לפני הירידה",
+            "he": "לשאוף עמוק לבטן ולהדק אותה לפני הירידה",
             "en": "Take a big belly breath and brace before you descend"
           },
           "detail": {
@@ -8449,12 +8494,12 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "sit-between",
           "text": {
-            "he": "לכופף ירכיים וברכיים יחד ו'לשבת' בין העקבים",
+            "he": "לרדת עם האגן והברכיים יחד, ו'לשבת' בין העקבים",
             "en": "Bend hips and knees together and sit down between your heels"
           },
           "detail": {
-            "he": "להתחיל את הירידה בכיפוף של הירכיים והברכיים באותו רגע, כאילו מתיישבים ישר למטה על שרפרף נמוך שעומד בין העקבים. הגו ייטה מעט קדימה בירידה – זה תקין ושומר על המוט מאוזן מעל כפות הרגליים; הגב נשאר ישר גם כשהוא נוטה. דחיפה של האגן הרבה אחורה קודם הופכת את הסקוואט לקידה ומעמיסה על הגב התחתון, ודחיפה של הברכיים בלבד קדימה מרימה את העקבים. התחושה: המשקל נשאר מפוזר על כל כף הרגל לאורך כל הירידה. הטעות הנפוצה: להתחיל בדחיפה גדולה של האגן לאחור, כמו בדדליפט.",
-            "en": "Start the descent by bending at the hips and knees at the same moment, as if sitting straight down onto a low stool placed between your heels. Your torso will lean forward somewhat as you go down – that's normal and keeps the bar balanced over your feet; the back stays straight while it leans. Pushing the hips far back first turns the squat into a bow and loads the lower back, while pushing only the knees forward lifts the heels. It should feel like your weight stays spread over the whole foot all the way down. The common mistake is starting with a big hip push back, as in a deadlift."
+            "he": "להתחיל את הירידה בכיפוף של הירכיים והברכיים באותו רגע, כאילו מתיישבים ישר למטה על שרפרף נמוך שעומד בין העקבים. הגו ייטה מעט קדימה בירידה – זה תקין ושומר על המוט מאוזן מעל כפות הרגליים; הגב נשאר ישר גם כשהוא נוטה. דחיפה של האגן הרבה אחורה בתחילת הירידה מקפלת את הגו קדימה ומעמיסה על הגב התחתון, ודחיפה של הברכיים בלבד קדימה מרימה את העקבים. התחושה: המשקל נשאר מפוזר על כל כף הרגל לאורך כל הירידה. הטעות הנפוצה: להתחיל בדחיפה גדולה של האגן לאחור, כמו בדדליפט.",
+            "en": "Start the descent by bending at the hips and knees at the same moment, as if sitting straight down onto a low stool placed between your heels. Your torso will lean forward somewhat as you go down – that's normal and keeps the bar balanced over your feet; the back stays straight while it leans. Pushing the hips far back first folds the torso forward and loads the lower back, while pushing only the knees forward lifts the heels. It should feel like your weight stays spread over the whole foot all the way down. The common mistake is starting with a big hip push back, as in a deadlift."
           },
           "diagram": {
             "kind": "pose",
@@ -8473,7 +8518,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Knees track out over your toes – never caving in"
           },
           "detail": {
-            "he": "בירידה, ובעיקר בעלייה, הברכיים צריכות להצביע לאותו כיוון כמו האצבעות. ברכיים שקורסות פנימה יוצרות עומס מסובב על הברך, ובדרך כלל מעידות שהמשקל כבד מדי או שהישבן לא עושה את העבודה. ברכיים שעוברות קדימה את קו האצבעות – זה תקין ובטוח; מה שחשוב הוא הכיוון, לא כמה רחוק קדימה. רמז שעוזר: 'לפתוח את הרצפה' – לדמיין שדוחפים את כפות הרגליים הצידה בלי שהן זזות. הטעות הנפוצה: ברכיים שבורחות פנימה בתחילת העלייה.",
+            "he": "בירידה, ובעיקר בעלייה, הברכיים צריכות להצביע לאותו כיוון כמו האצבעות. ברכיים שקורסות פנימה יוצרות עומס סיבובי על הברך, ובדרך כלל מעידות שהמשקל כבד מדי או שהישבן לא עושה את העבודה. ברכיים שעוברות קדימה את קו האצבעות – זה תקין ובטוח; מה שחשוב הוא הכיוון, לא כמה רחוק קדימה. רמז שעוזר: 'לפתוח את הרצפה' – לדמיין שדוחפים את כפות הרגליים הצידה בלי שהן זזות. הטעות הנפוצה: ברכיים שבורחות פנימה בתחילת העלייה.",
             "en": "On the way down, and especially on the way up, your knees should point the same way as your toes. Knees caving inward put a twisting load on the knee and usually mean the weight is too heavy or the glutes aren't doing their share. Knees moving forward past the toes is normal and safe – what matters is the direction, not how far forward. A helpful cue is 'spread the floor': imagine pushing your feet apart sideways without them actually moving. The common mistake is the knees drifting inward at the start of the way up."
           },
           "diagram": {
@@ -8501,12 +8546,12 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "depth",
           "text": {
-            "he": "לרדת עד שקפל הירך מעט מתחת לחלק העליון של הברך",
+            "he": "לרדת עד שקפל המפשעה מעט מתחת לגובה החלק העליון של הברך",
             "en": "Go down until your hip crease is just below the top of your knee"
           },
           "detail": {
-            "he": "מהצד, הקפל שבין הירך לאגן צריך להגיע לגובה החלק העליון של פיקת הברך או מעט מתחתיו – הירכיים בערך מקבילות לרצפה או מעט מתחת. סקוואט לעומק הזה מאמן את הישבן ואת המקרבים (פנים הירך) הרבה יותר טוב מחצי סקוואט, ואותו עומק בכל אימון הופך את ההתקדמות לאמיתית. לרדת רק עד העומק שבו הגב התחתון נשאר ניטרלי – אם הוא מתעגל בתחתית, לעצור קצת יותר גבוה ולעבוד על זה. בדיקה: לצלם סט אחד מהצד. הטעות הנפוצה: לקצר את העומק עוד קצת בכל פעם שהמשקל עולה.",
-            "en": "From the side, the crease where your thigh meets your hip should end up level with, or slightly below, the top of the kneecap – thighs at about parallel or a bit deeper. Squatting to this depth trains the glutes and adductors (inner thighs) far better than half squats, and the same depth every session makes your progress real. Only go as deep as you can keep your lower back neutral – if it rounds at the bottom, stop a little higher and work on it. Self-check: film one set from the side. The common mistake is cutting depth a little more every time the weight goes up."
+            "he": "מהצד, הקפל שבין הירך לאגן צריך להגיע לגובה החלק העליון של פיקת הברך או מעט מתחתיו – הירכיים בערך מקבילות לרצפה או מעט מתחת. סקוואט לעומק הזה בונה את הישבן ואת המקרבים (פנים הירך) טוב יותר באופן ברור מחצי סקוואט, ואותו עומק בכל אימון הופך את ההתקדמות לאמיתית. לרדת רק עד העומק שבו הגב התחתון נשאר ניטרלי – אם הוא מתעגל בתחתית, לעצור קצת יותר גבוה ולעבוד על זה. בדיקה: לצלם סט אחד מהצד. הטעות הנפוצה: לקצר את העומק עוד קצת בכל פעם שהמשקל עולה.",
+            "en": "From the side, the crease where your thigh meets your hip should end up level with, or slightly below, the top of the kneecap – thighs at about parallel or a bit deeper. Squatting to this depth builds the glutes and adductors (inner thighs) noticeably better than half squats, and the same depth every session makes your progress real. Only go as deep as you can keep your lower back neutral – if it rounds at the bottom, stop a little higher and work on it. Self-check: film one set from the side. The common mistake is cutting depth a little more every time the weight goes up."
           },
           "diagram": {
             "kind": "pose",
@@ -8531,8 +8576,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Keep the bar over the middle of your foot, top to bottom"
           },
           "detail": {
-            "he": "מהצד, המוט צריך לנוע בקו אנכי ישר מעל אמצע כף הרגל לאורך כל החזרה. זו נקודת האיזון: המשקל מתחלק בין העקב לקדמת כף הרגל, והרגליים והגב חולקים את העומס. אם המוט בורח קדימה, המשקל עובר לאצבעות והגב התחתון צריך להחזיק אותו; אם הוא בורח אחורה, נופלים על העקבים. בדיקה: בתחתית אפשר להזיז את האצבעות, והעקבים עדיין לוחצים חזק לרצפה. הטעות הנפוצה: החזה צונח ביציאה מהתחתית, והמוט מתנדנד קדימה מעל האצבעות.",
-            "en": "Seen from the side, the bar should travel in a straight vertical line above the middle of your foot for the whole rep. That's your balance point: the weight is shared between heel and forefoot, and the legs and back share the load. If the bar drifts forward, your weight shifts to your toes and the lower back has to hold it; if it drifts back, you tip onto your heels. Self-check: at the bottom you could wiggle your toes while your heels still press hard into the floor. The common mistake is the chest dropping out of the bottom, so the bar swings forward over the toes."
+            "he": "מהצד, המוט צריך לנוע בקו אנכי ישר מעל אמצע כף הרגל לאורך כל החזרה. זו נקודת האיזון: המשקל מתחלק בין העקב לקדמת כף הרגל, והרגליים והגב חולקים את העומס. אם המוט בורח קדימה, המשקל עובר לאצבעות והגב התחתון צריך להחזיק אותו; אם הוא בורח אחורה, נופלים על העקבים. בדיקה: בסרטון מהצד, קו אנכי שעולה מאמצע כף הרגל עובר דרך המוט בכל רגע, ולא מרגישים שהעקבים מתרוממים או שהאצבעות נאחזות ברצפה. הטעות הנפוצה: החזה צונח ביציאה מהתחתית, והמוט מתנדנד קדימה מעל האצבעות.",
+            "en": "Seen from the side, the bar should travel in a straight vertical line above the middle of your foot for the whole rep. That's your balance point: the weight is shared between heel and forefoot, and the legs and back share the load. If the bar drifts forward, your weight shifts to your toes and the lower back has to hold it; if it drifts back, you tip onto your heels. Self-check: in a side video, a vertical line up from the middle of your foot runs through the bar in every frame, and you never feel your heels go light or your toes clawing the floor. The common mistake is the chest dropping out of the bottom, so the bar swings forward over the toes."
           },
           "diagram": {
             "kind": "path",
@@ -8600,8 +8645,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
               "en": "Bar position"
             },
             "value": {
-              "he": "ממורכז: הידיים באותו מרחק מהחלק החלק שבאמצע",
-              "en": "Centred: both hands the same distance from the smooth middle"
+              "he": "ממורכז: שתי הידיים במרחק שווה ממרכז המוט",
+              "en": "Centred: both hands the same distance from the middle of the bar"
             }
           },
           {
@@ -8758,7 +8803,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "phase": 0.94,
             "view": "side",
             "highlight": [
-              "lAnkle"
+              "lHeel",
+              "lToe"
             ]
           }
         },
@@ -8769,7 +8815,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Grip just outside your legs, arms straight and long"
           },
           "detail": {
-            "he": "להתכופף ולאחוז במוט כששתי כפות הידיים פונות לגוף, הידיים ממש מחוץ לשוקיים, כך שהזרועות תלויות ישר למטה בלי להתחכך בברכיים. אחיזה צרה שומרת על זרועות אנכיות והופכת את המשיכה לקצרה ככל האפשר. הידיים הן רק ווים: המרפקים נשארים ישרים לאורך כל החזרה, כי כיפוף שלהם כדי 'לעזור' עלול לפגוע ביד הקדמית, במיוחד באחיזה מעורבת. לעבוד באחיזה עליונה בשתי הידיים כל עוד אפשר להחזיק, ולעבור לרצועות או לאחיזה מעורבת רק בסטים הכבדים. הטעות הנפוצה: אחיזה רחבה שהופכת את המשיכה לארוכה וקשה יותר.",
+            "he": "להתכופף ולאחוז במוט כששתי כפות הידיים פונות לגוף, הידיים ממש מחוץ לשוקיים, כך שהזרועות תלויות ישר למטה בלי להתחכך בברכיים. אחיזה צרה שומרת על זרועות אנכיות והופכת את המשיכה לקצרה ככל האפשר. הידיים הן רק ווים: המרפקים נשארים ישרים לאורך כל החזרה, כי כיפוף שלהם כדי 'לעזור' עלול לפגוע ביד הקדמית (הביצפס), במיוחד באחיזה מעורבת. לעבוד באחיזה עליונה בשתי הידיים כל עוד אפשר להחזיק, ולעבור לרצועות או לאחיזה מעורבת רק בסטים הכבדים. הטעות הנפוצה: אחיזה רחבה שהופכת את המשיכה לארוכה וקשה יותר.",
             "en": "Hinge down and take the bar with both palms facing you, hands just outside your shins, so your arms hang straight down without rubbing your knees. A narrow grip keeps the arms vertical and makes the pull as short as possible. Your arms are only hooks: the elbows stay straight the whole rep, because bending them to 'help' can strain the biceps, especially with a mixed grip. Use a double overhand grip for as long as you can hold on, and switch to straps or a mixed grip only on heavy sets. The common mistake is a wide grip that makes the pull longer and harder."
           },
           "diagram": {
@@ -8793,6 +8839,16 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "detail": {
             "he": "אחרי שהאחיזה מוכנה, לכופף את הברכיים ולקרב את השוקיים קדימה עד שהן נוגעות קלות במוט – בלי לגלגל אותו קדימה. האגן מגיע גבוה יותר מהברכיים ונמוך יותר מהכתפיים, והכתפיים נמצאות מעט לפני המוט. זו עמדת הפתיחה החזקה ביותר אצל רוב האנשים: הרגליים יכולות לדחוף והגב יכול להחזיק. בדיקה: אחרי השלב הזה המוט עדיין מעל אמצע כף הרגל. הטעות הנפוצה: 'לשבת' עם אגן נמוך מדי, מה שדוחף את המוט קדימה וגורם לאגן לקפוץ למעלה ראשון בכל מקרה.",
             "en": "With your grip set, bend your knees and bring your shins forward until they lightly touch the bar – without rolling it forward. Your hips end up higher than your knees and lower than your shoulders, and your shoulders sit slightly in front of the bar. For most people this is the strongest starting position: the legs can push and the back can hold. Self-check: after this step the bar is still over the middle of your foot. The common mistake is sitting the hips down too low, which pushes the bar forward and makes the hips shoot up first anyway."
+          },
+          "diagram": {
+            "kind": "pose",
+            "phase": 0.94,
+            "view": "three-quarter",
+            "highlight": [
+              "lKnee",
+              "lHip",
+              "lShoulder"
+            ]
           }
         },
         {
@@ -8809,22 +8865,22 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "brace",
           "text": {
-            "he": "לשאוף ולנעול את הבטן לפני כל חזרה, כשהמוט על הרצפה",
+            "he": "לשאוף ולהדק את הבטן לפני כל חזרה, כשהמוט על הרצפה",
             "en": "Breathe in and brace before every rep, bar on the floor"
           },
           "detail": {
-            "he": "כל חזרה בדדליפט מתחילה מעצירה מלאה, אז להתייחס לכל אחת כאל חזרה בודדת: להתמקם, לקחת נשימה גדולה לבטן, לנעול חזק את שרירי הבטן – ורק אז למשוך. הלחץ בתוך הגו שומר על עמוד השדרה קשיח בזמן שהרגליים והאגן מרימים. להחזיק את האוויר לאורך המשיכה ולנשוף למעלה או אחרי שהמוט חוזר לרצפה – לא באמצע הדרך. בדיקה: לפני שהמוט זז, המותניים מרגישים רחבים וקשים. הטעות הנפוצה: להקפיץ חזרות בלי נשימה חדשה, וכך הנעילה נחלשת בכל חזרה.",
+            "he": "כל חזרה בדדליפט מתחילה מעצירה מלאה, אז להתייחס לכל אחת כאל חזרה בודדת: להתמקם, לקחת נשימה גדולה לבטן, להדק חזק את שרירי הבטן – ורק אז למשוך. הלחץ בתוך הגו שומר על עמוד השדרה קשיח בזמן שהרגליים והאגן מרימים. להחזיק את האוויר לאורך המשיכה ולנשוף למעלה או אחרי שהמוט חוזר לרצפה – לא באמצע הדרך. בדיקה: לפני שהמוט זז, המותניים מרגישים רחבים וקשים. הטעות הנפוצה: להקפיץ חזרות בלי נשימה חדשה, וכך ההידוק נחלש בכל חזרה.",
             "en": "Every deadlift rep starts from a dead stop, so treat each one as a fresh single: set up, take a big breath into your belly, brace your abs hard – and only then pull. The pressure inside your trunk keeps your spine rigid while your legs and hips do the lifting. Hold the air through the pull and breathe out at the top or once the bar is back on the floor – never halfway up. Self-check: before the bar moves, your waist feels wide and hard. The common mistake is bouncing reps without a new breath, so the brace gets weaker with every rep."
           }
         },
         {
           "id": "slack-out",
           "text": {
-            "he": "למתוח את הרפיון: קודם מתח, ואז הרמה",
+            "he": "להוציא את הרפיון מהמוט: קודם מתח, ואז הרמה",
             "en": "Pull the slack out: tension first, then lift"
           },
           "detail": {
-            "he": "לפני שהמשקולות עוזבות את הרצפה, למשוך את המוט בעדינות למעלה עד שנשמע 'קליק' של המוט מול החורים של המשקולות ומרגישים שכל הגוף נדרך מולו. תוך כדי, האגן מתיישב מעט למקום. רק אז לדחוף את הרצפה ולתת למוט לעזוב אותה בצורה חלקה. משיכה בבת אחת של מוט רפוי 'קורעת' את הגוף מהמנח – הגב מתעגל והמוט בורח קדימה. הטעות הנפוצה: לצלול למטה ולקרוע את המוט מהרצפה בתנועה אחת חטופה.",
+            "he": "לפני שהמשקולות עוזבות את הרצפה, למשוך את המוט בעדינות למעלה עד שנשמע 'קליק' – המוט נצמד לחלק העליון של החור במשקולות – ומרגישים שכל הגוף נדרך מולו. תוך כדי, האגן מתיישב מעט למקום. רק אז לדחוף את הרצפה ולתת למוט לעזוב אותה בצורה חלקה. משיכה בבת אחת של מוט רפוי 'קורעת' את הגוף מהמנח – הגב מתעגל והמוט בורח קדימה. הטעות הנפוצה: לצלול למטה ולקרוע את המוט מהרצפה בתנועה אחת חטופה.",
             "en": "Before the plates leave the floor, pull up on the bar gently until you hear it click against the top of the plate holes and feel your whole body tighten against it. As you do, your hips settle slightly into position. Only then push the floor away and let the bar leave it smoothly. Yanking a loose bar snaps you out of position – the back rounds and the bar swings forward. The common mistake is diving down and ripping the bar off the floor in one jerky motion."
           }
         },
@@ -8894,7 +8950,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Lower with the hips back first; bend the knees once the bar passes them"
           },
           "detail": {
-            "he": "להוריד את המוט בדחיפה של האגן לאחור כשהברכיים כמעט ישרות; אחרי שהמוט עובר את הברכיים, לכופף אותן ולהניח את המוט מעל אמצע כף הרגל. לקחת בערך שתי שניות, להשאיר את המוט קרוב ואת הגב ישר – הורדה מבוקרת בטוחה יותר מהפלה, ועדיין מאמנת את השרירים. לתת למשקולות לנוח רגע על הרצפה, לקחת נשימה חדשה ולנעול את הבטן, ורק אז להתחיל את החזרה הבאה. הטעות הנפוצה: לכופף את הברכיים קודם, ואז המוט צריך לעקוף אותן.",
+            "he": "להוריד את המוט בדחיפה של האגן לאחור כשהברכיים כמעט ישרות; אחרי שהמוט עובר את הברכיים, לכופף אותן ולהניח את המוט מעל אמצע כף הרגל. לקחת בערך שתי שניות, להשאיר את המוט קרוב ואת הגב ישר – הורדה מבוקרת בטוחה יותר מהפלה, ועדיין מאמנת את השרירים. לתת למשקולות לנוח רגע על הרצפה, לקחת נשימה חדשה ולהדק את הבטן, ורק אז להתחיל את החזרה הבאה. הטעות הנפוצה: לכופף את הברכיים קודם, ואז המוט צריך לעקוף אותן.",
             "en": "Bring the bar down by pushing your hips back with your knees almost straight; once the bar is past your knees, bend them and set the bar down over the middle of your foot. Take about two seconds and keep the bar close and your back flat – a controlled lowering is safer than dropping it and still trains the muscles. Let the plates settle on the floor for a moment, take a new breath and brace, and only then start the next rep. The common mistake is bending the knees first, so the bar has to swing around them."
           },
           "diagram": {
@@ -8906,6 +8962,13 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
                   "en": "Pull"
                 },
                 "sec": 1
+              },
+              {
+                "label": {
+                  "he": "נעילה",
+                  "en": "Lockout"
+                },
+                "sec": 0.5
               },
               {
                 "label": {
@@ -9076,12 +9139,12 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "start-standing",
           "text": {
-            "he": "להתחיל בעמידה – להוריד את המוט מווים בגובה הירכיים",
-            "en": "Start from standing – take the bar from thigh-height hooks"
+            "he": "להתחיל בעמידה – להוריד את המוט מווים בגובה אמצע הירך",
+            "en": "Start from standing – take the bar from hooks at mid-thigh height"
           },
           "detail": {
-            "he": "דדליפט רומני מתחיל למעלה, לא מהרצפה. לכוון את הווים בערך לגובה אמצע הירך, להוציא את המוט בכיפוף ברכיים קטן ולצעוד צעד־שניים לאחור – או להרים את המוט מהרצפה פעם אחת בדדליפט ולהתחיל משם. התחלה מלמעלה אומרת שהדבר הראשון שהירך האחורית עושה הוא להתארך תחת עומס, וזה החלק שבונה אותה. בין החזרות המשקולות לא נוגעות ברצפה. הטעות הנפוצה: להניח את המוט על הרצפה בכל חזרה, מה שהופך את התרגיל לדדליפט רגיל.",
-            "en": "The Romanian deadlift starts at the top, not on the floor. Set the hooks at about mid-thigh height, unrack with a small knee bend and take one or two steps back – or deadlift the bar up from the floor once and start from there. Starting at the top means the first thing your hamstrings do is lengthen under load, which is the part that builds them. Between reps the plates never touch the floor. The common mistake is setting the bar down on every rep, which turns it into a regular deadlift."
+            "he": "דדליפט רומני מתחיל למעלה, לא מהרצפה. לכוון את הווים בערך לגובה אמצע הירך, להוציא את המוט בכיפוף ברכיים קטן ולצעוד צעד־שניים לאחור – או להרים את המוט מהרצפה פעם אחת בדדליפט ולהתחיל משם. כשמתחילים מלמעלה, כל חזרה מתחילה בירידה אל המתיחה, והירך האחורית נשארת במתח לאורך כל הסט. בין החזרות המשקולות לא נוגעות ברצפה. הטעות הנפוצה: להניח את המוט על הרצפה בכל חזרה, מה שהופך את התרגיל לדדליפט רגיל.",
+            "en": "The Romanian deadlift starts at the top, not on the floor. Set the hooks at about mid-thigh height, unrack with a small knee bend and take one or two steps back – or deadlift the bar up from the floor once and start from there. Starting at the top means every rep begins by lowering into the stretch, and the hamstrings stay under tension for the whole set. Between reps the plates never touch the floor. The common mistake is setting the bar down on every rep, which turns it into a regular deadlift."
           }
         },
         {
@@ -9091,8 +9154,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Soften your knees slightly and keep that bend fixed"
           },
           "detail": {
-            "he": "לשחרר את הברכיים מעט – בערך 15–20 מעלות, כמו בעמידה של מי שמחכה לתפוס כדור – ולשמור בערך על אותו כיפוף כל הדרך למטה ולמעלה. ברכיים נעולות לגמרי מעמיסות על אחורי הברך ומונעות מהאגן לנוע לאחור בחופשיות; כיפוף שהולך וגדל הופך את התרגיל לסקוואט ומוריד את המתיחה מהירך האחורית. בדיקה: השוקיים נשארות קרוב לאנך, והברכיים לא נעות קדימה בירידה. התחושה: התנועה קורית במפרק הירך, והברכיים פשוט נשארות רכות. הטעות הנפוצה: הברכיים מתכופפות עוד עם כל סנטימטר שהמוט יורד.",
-            "en": "Unlock your knees a little – about 15–20°, like someone waiting to catch a ball – and keep roughly that same bend all the way down and up. Locked-straight knees strain the back of the knee and stop the hips from moving back freely; a bend that keeps growing turns the lift into a squat and takes the stretch off the hamstrings. Self-check: your shins stay close to vertical, and your knees don't drift forward as you lower. It should feel like the movement happens at the hips while the knees simply stay soft. The common mistake is the knees bending a little more with every centimetre the bar goes down."
+            "he": "לשחרר את הברכיים מעט – בערך 15–20 מעלות, כמו בעמידה של מי שמחכה לתפוס כדור – ולשמור בערך על אותו כיפוף כל הדרך למטה ולמעלה. ברכיים נעולות לגמרי מעמיסות על אחורי הברך, והירך האחורית מגיעה לקצה הטווח שלה מוקדם יותר – ואז הגב נוטה להתעגל; כיפוף שהולך וגדל הופך את התרגיל לסקוואט ומוריד את המתיחה מהירך האחורית. בדיקה: השוקיים נשארות קרוב לאנך, והברכיים לא נעות קדימה בירידה. התחושה: התנועה קורית במפרק הירך, והברכיים פשוט נשארות רכות. הטעות הנפוצה: הברכיים מתכופפות עוד עם כל סנטימטר שהמוט יורד.",
+            "en": "Unlock your knees a little – about 15–20°, like someone waiting to catch a ball – and keep roughly that same bend all the way down and up. Locked-straight knees load the back of the knee and make the hamstrings run out of length sooner, so the back tends to round; a bend that keeps growing turns the lift into a squat and takes the stretch off the hamstrings. Self-check: your shins stay close to vertical, and your knees don't drift forward as you lower. It should feel like the movement happens at the hips while the knees simply stay soft. The common mistake is the knees bending a little more with every centimetre the bar goes down."
           },
           "diagram": {
             "kind": "angle",
@@ -9100,9 +9163,20 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "to": 165,
             "subject": "joint",
             "label": {
-              "he": "ברך רכה: בערך 160–165°",
-              "en": "Soft knee: about 160–165°"
+              "he": "ברך רכה: כיפוף של 15–20° (160–165°)",
+              "en": "Soft knee: 15–20° of bend (160–165°)"
             }
+          }
+        },
+        {
+          "id": "brace-breathe",
+          "text": {
+            "he": "לשאוף ולהדק את הבטן בעמידה, ולנשוף בדרך חזרה למעלה",
+            "en": "Breathe in and brace at the top; exhale on the way back up"
+          },
+          "detail": {
+            "he": "לפני כל חזרה לקחת אוויר לבטן ולהדק את שרירי הבטן, ולשמור על ההידוק הזה כל הדרך למטה ובתחתית. לנשוף כשהמוט עובר את הברכיים בדרך למעלה, או למעלה, ולקחת אוויר חדש לפני החזרה הבאה. ההידוק שומר על עמוד השדרה קשיח בזמן שהאגן מתקפל, וזה מה שמגן על הגב התחתון. בדיקה: לאורך כל הירידה המותניים מרגישים קשים ורחבים. הטעות הנפוצה: לשחרר את האוויר בתחתית, בדיוק איפה שהגב הכי עמוס.",
+            "en": "Before each rep, breathe into your belly and tighten your abs, then hold that brace all the way down and through the bottom. Breathe out once the bar passes your knees on the way up, or at the top, and take a fresh breath before the next rep. The brace keeps your spine rigid while the hips hinge, and that's what protects your lower back. Self-check: your waist feels firm and wide throughout the lowering. The common mistake is letting the air out at the bottom, exactly where the back is most loaded."
           }
         },
         {
@@ -9197,8 +9271,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Lower slowly – about 3 seconds – then pause briefly"
           },
           "detail": {
-            "he": "לקחת בערך שלוש שניות בירידה ולהחזיק את התחתית לרגע, בלי הקפצה. הירך האחורית מקבלת את גירוי הגדילה החזק ביותר כשהיא מתארכת תחת עומס, וההורדה האיטית היא בדיוק החלק הזה. העצירה מבטלת את ה'קפיץ' של המתיחה, כך שהשרירים – ולא התנופה – מתחילים את הדרך למעלה. לספור 'אחת, שתיים, שלוש, עצירה', ואז לעלות בערך בשנייה. הטעות הנפוצה: לצנוח מהר לתחתית ולהקפיץ ממנה.",
-            "en": "Take about three seconds on the way down and hold the bottom for a moment, without bouncing. The hamstrings get their strongest growth signal while they lengthen under load, and the slow lowering is exactly that part. The pause removes the springy rebound of the stretch, so your muscles – not momentum – start the way back up. Count 'one, two, three, hold', then stand up in about a second. The common mistake is dropping quickly into the bottom and bouncing out of it."
+            "he": "לקחת בערך שלוש שניות בירידה ולהחזיק את התחתית לרגע, בלי הקפצה. הורדה איטית משאירה את הירך האחורית במתח כל הדרך אל המתיחה, ונותנת זמן לעצור בעומק הנכון עם גב ישר. העצירה מבטלת את ה'קפיץ' של המתיחה, כך שהשרירים – ולא התנופה – מתחילים את הדרך למעלה. לספור 'אחת, שתיים, שלוש, עצירה', ואז לעלות בערך בשנייה. הטעות הנפוצה: לצנוח מהר לתחתית ולהקפיץ ממנה.",
+            "en": "Take about three seconds on the way down and hold the bottom for a moment, without bouncing. A slow lowering keeps the hamstrings loaded all the way into the stretch and gives you time to stop at the right depth with a flat back. The pause removes the springy rebound of the stretch, so your muscles – not momentum – start the way back up. Count 'one, two, three, hold', then stand up in about a second. The common mistake is dropping quickly into the bottom and bouncing out of it."
           },
           "diagram": {
             "kind": "tempo",
@@ -9215,7 +9289,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
                   "he": "עצירה",
                   "en": "Pause"
                 },
-                "sec": 1
+                "sec": 0.5
               },
               {
                 "label": {
@@ -9236,17 +9310,22 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "detail": {
             "he": "לעלות בדחיפת האגן קדימה אל המוט, לא במשיכת הכתפיים לאחור בעזרת הגב התחתון. הגו עולה כתוצאה מתנועת האגן – כמו הנדנדה מהירידה, רק הפוך. לסיים בעמידה זקופה עם ישבן מכווץ וכתפיים מעל האגן – בלי הטיה לאחור ובלי למשוך את הכתפיים למעלה. התחושה: הירך האחורית והישבן עושים את העבודה בעלייה. הטעות הנפוצה: להישען לאחור בסוף, מה ש'מועך' את הגב התחתון לשווא.",
             "en": "Come up by driving your hips forward toward the bar, not by pulling your shoulders back with your lower back. Your torso rises as a result of the hips moving – the seesaw from the way down, in reverse. Finish standing tall with your glutes squeezed and your shoulders over your hips – no lean back and no shrug. You should feel your hamstrings and glutes doing the work as you rise. The common mistake is leaning back at the top, which squeezes the lower back for nothing."
-          }
-        },
-        {
-          "id": "brace-breathe",
-          "text": {
-            "he": "לשאוף ולנעול את הבטן למעלה, ולנשוף בדרך למעלה",
-            "en": "Breathe in and brace at the top; exhale on the way back up"
           },
-          "detail": {
-            "he": "לפני כל חזרה לקחת אוויר לבטן ולהדק את שרירי הבטן, ולשמור על הנעילה הזו כל הדרך למטה ובתחתית. לנשוף כשהמוט עובר את הברכיים בדרך למעלה, או למעלה, ולקחת אוויר חדש לפני החזרה הבאה. הנעילה שומרת על עמוד השדרה קשיח בזמן שהאגן מתקפל, וזה מה שמגן על הגב התחתון. בדיקה: לאורך כל הירידה המותניים מרגישים קשים ורחבים. הטעות הנפוצה: לשחרר את האוויר בתחתית, בדיוק איפה שהגב הכי עמוס.",
-            "en": "Before each rep, breathe into your belly and tighten your abs, then hold that brace all the way down and through the bottom. Breathe out once the bar passes your knees on the way up, or at the top, and take a fresh breath before the next rep. The brace keeps your spine rigid while the hips hinge, and that's what protects your lower back. Self-check: your waist feels firm and wide throughout the lowering. The common mistake is letting the air out at the bottom, exactly where the back is most loaded."
+          "diagram": {
+            "kind": "pose",
+            "phase": 0.75,
+            "view": "side",
+            "highlight": [
+              "glutes",
+              "pelvis"
+            ],
+            "overlays": [
+              {
+                "type": "arrow",
+                "joint": "pelvis",
+                "dir": "forward"
+              }
+            ]
           }
         }
       ],
@@ -9435,8 +9514,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Elbows slightly in front of the bar"
           },
           "detail": {
-            "he": "מהצד, בתחילת החזרה המרפקים צריכים להיות מעט לפני המוט, כך שכל אמה מצביעה ישר למעלה, אל המוט. זה נותן קו ישר לדחוף דרכו ומעמיד את הכתף הקדמית והתלת־ראשי במנח חזק. כשהמרפקים מאחורי המוט, הלחיצה דוחפת את המוט קדימה, הרחק מהפנים; כשהם מורמים גבוה כמו בסקוואט קדמי, המוט מתגלגל מכפות הידיים. התחושה: המוט נח על הכתפיים הקדמיות ועל החזה העליון, והאמות מתחתיו. הטעות הנפוצה: לתת למרפקים לצנוח אל מאחורי המוט בתחילת כל חזרה.",
-            "en": "From the side, your elbows should sit a little in front of the bar at the start, so each forearm points straight up into it. That gives you a straight line to push through and puts the front delts and triceps in a strong position. With the elbows behind the bar, the press drives the bar forward, away from your face; pushed up high as in a front squat, the bar rolls off your palms. It should feel like the bar rests on your front delts and upper chest with the forearms underneath it. The common mistake is letting the elbows drop back behind the bar at the start of each rep."
+            "he": "מהצד, בתחילת החזרה המרפקים צריכים להיות מעט לפני המוט, כך שכל אמה מצביעה ישר למעלה, אל המוט. זה נותן קו ישר לדחוף דרכו ומעמיד את הכתף הקדמית והתלת־ראשי במנח חזק. כשהמרפקים מאחורי המוט, הלחיצה דוחפת את המוט קדימה, הרחק מהפנים; כשהם מורמים גבוה כמו בסקוואט קדמי, האמות נוטות לאחור והמוט גולש לאצבעות במקום לשבת מעל האמה. התחושה: המוט נח על הכתפיים הקדמיות ועל החזה העליון, והאמות מתחתיו. הטעות הנפוצה: לתת למרפקים לצנוח אל מאחורי המוט בתחילת כל חזרה.",
+            "en": "From the side, your elbows should sit a little in front of the bar at the start, so each forearm points straight up into it. That gives you a straight line to push through and puts the front delts and triceps in a strong position. With the elbows behind the bar, the press drives the bar forward, away from your face; pushed up high as in a front squat, the forearms tilt back and the bar slides into your fingers instead of sitting over the forearms. It should feel like the bar rests on your front delts and upper chest with the forearms underneath it. The common mistake is letting the elbows drop back behind the bar at the start of each rep."
           },
           "diagram": {
             "kind": "pose",
@@ -9462,7 +9541,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "brace",
           "text": {
-            "he": "לשאוף ולנעול את הבטן לפני כל לחיצה",
+            "he": "לשאוף ולהדק את הבטן לפני כל לחיצה",
             "en": "Breathe in and brace before each press"
           },
           "detail": {
@@ -9477,8 +9556,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Pull your chin back to clear a path for the bar"
           },
           "detail": {
-            "he": "כשהמוט עוזב את הכתפיים, להכניס את הסנטר ולהזיז את הראש כמה סנטימטרים ישר לאחור, כמו כשעושים 'סנטר כפול'. זה מפנה למוט דרך אנכית ישרה מול הפנים, כך שהוא לא צריך לעקוף אותן. להזיז את הראש – לא את המוט, וגם לא את כל הגוף בהטיה לאחור. התחושה: המוט עובר ממש קרוב לאף ולסנטר. הטעות הנפוצה: לדחוף את המוט קדימה מסביב לפנים, ואז הוא נמצא לפני הגוף, שם הוא הרבה יותר כבד לכתפיים.",
-            "en": "As the bar leaves your shoulders, tuck your chin and move your head straight back a few centimetres, as if making a double chin. That clears a straight vertical path past your face, so the bar doesn't have to go around it. Move the head – not the bar, and not your whole body by leaning back. It should feel like the bar brushes just past your nose and chin. The common mistake is pushing the bar forward around the face, which leaves it out in front of you, where it's much heavier on the shoulders."
+            "he": "כשהמוט עוזב את הכתפיים, להכניס את הסנטר ולהזיז את הראש כמה סנטימטרים ישר לאחור, כמו כשעושים 'סנטר כפול'. זה מפנה למוט דרך אנכית ישרה מול הפנים, כך שהוא לא צריך לעקוף אותן. להזיז את הראש – לא את המוט, ובלי להישען הרבה לאחור כדי לפנות מקום. התחושה: המוט עובר ממש קרוב לאף ולסנטר. הטעות הנפוצה: לדחוף את המוט קדימה מסביב לפנים, ואז הוא נמצא לפני הגוף, שם הוא הרבה יותר כבד לכתפיים.",
+            "en": "As the bar leaves your shoulders, tuck your chin and move your head straight back a few centimetres, as if making a double chin. That clears a straight vertical path past your face, so the bar doesn't have to go around it. Move the head – not the bar – and don't lean far back to make room. It should feel like the bar brushes just past your nose and chin. The common mistake is pushing the bar forward around the face, which leaves it out in front of you, where it's much heavier on the shoulders."
           },
           "diagram": {
             "kind": "pose",
@@ -9516,8 +9595,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Once the bar passes your forehead, push your head through"
           },
           "detail": {
-            "he": "ברגע שהמוט מעל המצח, להחזיר את הראש קדימה, דרך ה'חלון' שהזרועות יוצרות, כך שהמוט מסיים מעל העורף. בנעילה, המוט, הכתפיים, האגן ואמצע כף הרגל נמצאים בקו אנכי אחד – המנח שבו ידיים ישרות מחזיקות את המשקל הכי בקלות. מהצד, האוזניים נמצאות בערך בקו אחד עם הזרועות. בדיקה: למעלה אפשר להסתכל ישר קדימה בלי שהמוט נמצא מול הפנים. הטעות הנפוצה: להשאיר את הראש מאחור, כך שהמוט מסיים לפני הגוף ומושך מהאיזון.",
-            "en": "As soon as the bar is above your forehead, bring your head forward again, through the 'window' your arms make, so the bar finishes over the back of your head. At lockout the bar, your shoulders, hips and mid-foot are stacked in one vertical line – the position where straight arms hold the weight most easily. From the side, your ears end up roughly in line with your arms. Self-check: at the top you can look straight ahead without the bar being in front of your face. The common mistake is leaving the head back, so the bar finishes in front of you and pulls you off balance."
+            "he": "ברגע שהמוט מעל המצח, להחזיר את הראש קדימה, דרך ה'חלון' שהזרועות יוצרות, כך שהמוט מסיים מעל העורף. בנעילה, המוט, הכתפיים, האגן ואמצע כף הרגל נמצאים בקו אנכי אחד – המנח שבו ידיים ישרות מחזיקות את המשקל הכי בקלות. מהצד, האוזניים נמצאות בערך בקו אחד עם הזרועות. בדיקה: בסרטון מהצד, קו אנכי שיורד מהמוט עובר ליד העורף, דרך הכתף, האגן ואמצע כף הרגל. הטעות הנפוצה: להשאיר את הראש מאחור, כך שהמוט מסיים לפני הגוף ומושך מהאיזון.",
+            "en": "As soon as the bar is above your forehead, bring your head forward again, through the 'window' your arms make, so the bar finishes over the back of your head. At lockout the bar, your shoulders, hips and mid-foot are stacked in one vertical line – the position where straight arms hold the weight most easily. From the side, your ears end up roughly in line with your arms. Self-check: in a side video, a vertical line down from the bar passes the back of your head, your shoulder, hip and the middle of your foot. The common mistake is leaving the head back, so the bar finishes in front of you and pulls you off balance."
           },
           "diagram": {
             "kind": "pose",
@@ -9537,8 +9616,30 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Lock your elbows and shrug slightly up at the top"
           },
           "detail": {
-            "he": "לסיים כל חזרה עם מרפקים ישרים לגמרי ומשיכה קטנה של הכתפיים למעלה, כאילו מושיטים ידיים לתקרה. המשיכה הזו מאפשרת לשכמות להסתובב כלפי מעלה, מה שמפנה מקום במפרק הכתף ונותן למוט בסיס יציב מעל הטרפזים. התחושה: המשקל נח על עצמות שמסודרות אחת מעל השנייה ולא על שרירים עייפים. להחזיק את הנעילה רגע לפני ההורדה. הטעות הנפוצה: לעצור עם מרפקים רכים, מה שמקצר את החזרה ומשאיר את המוט מתנדנד.",
-            "en": "Finish every rep with fully straight elbows and a small shrug, as if reaching for the ceiling. That shrug lets your shoulder blades rotate upward, which makes room in the shoulder joint and gives the bar a solid base on top of your traps. It should feel like the weight rests on stacked bones rather than on tired muscles. Hold the lockout for a moment before lowering. The common mistake is stopping with soft elbows, which cuts the rep short and leaves the bar wobbling."
+            "he": "לסיים כל חזרה עם מרפקים ישרים לגמרי ומשיכה קטנה של הכתפיים למעלה, כאילו מושיטים ידיים לתקרה. המשיכה הזו מאפשרת לשכמות להסתובב כלפי מעלה, מה שמפנה מקום במפרק הכתף ונותן לזרועות הנעולות בסיס יציב. התחושה: המשקל נח על עצמות שמסודרות אחת מעל השנייה ולא על שרירים עייפים. להחזיק את הנעילה רגע לפני ההורדה. הטעות הנפוצה: לעצור עם מרפקים רכים, מה שמקצר את החזרה ומשאיר את המוט מתנדנד.",
+            "en": "Finish every rep with fully straight elbows and a small shrug, as if reaching for the ceiling. That shrug lets your shoulder blades rotate upward, which makes room in the shoulder joint and gives the locked arms a solid base. It should feel like the weight rests on stacked bones rather than on tired muscles. Hold the lockout for a moment before lowering. The common mistake is stopping with soft elbows, which cuts the rep short and leaves the bar wobbling."
+          },
+          "diagram": {
+            "kind": "pose",
+            "phase": 0.34,
+            "view": "front",
+            "highlight": [
+              "traps",
+              "lElbow",
+              "rElbow"
+            ],
+            "overlays": [
+              {
+                "type": "arrow",
+                "joint": "lShoulder",
+                "dir": "up"
+              },
+              {
+                "type": "arrow",
+                "joint": "rShoulder",
+                "dir": "up"
+              }
+            ]
           }
         },
         {
@@ -9590,7 +9691,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Lower under control back to your collarbones"
           },
           "detail": {
-            "he": "להוריד את המוט בערך בשתי שניות באותו קו ישר, ולהכניס שוב את הסנטר כשהוא עובר מול הפנים. לתת לו להתיישב על הכתפיים הקדמיות ועל החזה העליון בלי הקפצה, לסדר את האחיזה ולנעול את הבטן מחדש אם צריך, ואז ללחוץ שוב. הורדה מבוקרת שומרת על הכתפיים בעבודה לאורך כל הטווח ומרחיקה את המוט מהאף. בדיקה: המוט נוחת באותה נקודה על החזה בכל חזרה. הטעות הנפוצה: להפיל את המוט על עצמות הבריח ולהקפיץ אותו לחזרה הבאה.",
+            "he": "להוריד את המוט בערך בשתי שניות באותו קו ישר, ולהכניס שוב את הסנטר כשהוא עובר מול הפנים. לתת לו להתיישב על הכתפיים הקדמיות ועל החזה העליון בלי הקפצה, לסדר את האחיזה ולהדק את הבטן מחדש אם צריך, ואז ללחוץ שוב. הורדה מבוקרת שומרת על הכתפיים בעבודה לאורך כל הטווח ומרחיקה את המוט מהאף. בדיקה: המוט נוחת באותה נקודה על החזה בכל חזרה. הטעות הנפוצה: להפיל את המוט על עצמות הבריח ולהקפיץ אותו לחזרה הבאה.",
             "en": "Bring the bar down in about two seconds along the same straight line, tucking your chin back again as it passes your face. Let it settle on your front delts and upper chest without bouncing, reset your grip and brace if needed, then press again. A controlled lowering keeps the shoulders working through the whole range and keeps the bar away from your nose. Self-check: the bar lands on the same spot on your chest every rep. The common mistake is dropping the bar onto the collarbones and bouncing it into the next rep."
           },
           "diagram": {
@@ -9608,7 +9709,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
                   "he": "נעילה",
                   "en": "Lockout"
                 },
-                "sec": 1
+                "sec": 0.5
               },
               {
                 "label": {
@@ -9616,6 +9717,13 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
                   "en": "Lower"
                 },
                 "sec": 2
+              },
+              {
+                "label": {
+                  "he": "על הכתפיים",
+                  "en": "Rack"
+                },
+                "sec": 0.5
               }
             ]
           }
@@ -9769,7 +9877,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "bench-upright",
           "text": {
-            "he": "לכוון את המשענת כמעט זקופה – 75 עד 90 מעלות",
+            "he": "לכוון את המשענת למצב כמעט זקוף – 75 עד 90 מעלות",
             "en": "Set the backrest almost upright – 75 to 90°"
           },
           "detail": {
@@ -9794,8 +9902,18 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Sit deep: back and head on the pad, ribs down"
           },
           "detail": {
-            "he": "להחליק לאחור עד שהישבן נוגע בפינה שבין המושב למשענת, ולהצמיד את הגב העליון ואת העורף לריפוד. כפות הרגליים מלאות על הרצפה ורחבות מהאגן, כדי לקבל בסיס יציב. להשאיר רק את הקשת הטבעית הקטנה בגב התחתון ולהוריד מעט את הצלעות התחתונות, בלי לנפח את החזה קדימה. כשהגב מתקשת הרבה והחזה עולה מהריפוד, התרגיל הופך בעצמו ללחיצה בשיפוע והגב התחתון סופג עומס מיותר. בדיקה: לאורך כל הסט הגב העליון והישבן לא מתנתקים מהספסל.",
+            "he": "להחליק לאחור עד שהישבן נוגע בפינה שבין המושב למשענת, ולהצמיד את הגב העליון ואת העורף לריפוד. כפות הרגליים מלאות על הרצפה ורחבות מהאגן, כדי לקבל בסיס יציב. להשאיר רק את הקשת הטבעית הקטנה בגב התחתון ולהוריד מעט את הצלעות התחתונות, בלי לנפח את החזה קדימה. כשהגב מתקשת הרבה והחזה עולה מהריפוד, התרגיל הופך בלי לשים לב ללחיצת חזה בשיפוע, והגב התחתון סופג עומס מיותר. בדיקה: לאורך כל הסט הגב העליון והישבן לא מתנתקים מהספסל.",
             "en": "Slide back until your glutes touch the corner where the seat meets the backrest, and press your upper back and the back of your head into the pad. Feet flat on the floor and wider than your hips, for a stable base. Keep only the small natural arch in your lower back and draw your lower ribs down slightly, without puffing the chest forward. When the back arches hard and the chest lifts off the pad, the exercise quietly turns into an incline press and the lower back takes needless load. Self-check: your upper back and glutes stay on the bench for the whole set."
+          },
+          "diagram": {
+            "kind": "pose",
+            "phase": 0.3,
+            "view": "side",
+            "highlight": [
+              "sitBones",
+              "upperBack",
+              "headBack"
+            ]
           }
         },
         {
@@ -9906,8 +10024,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Keep a long neck – don't hike your shoulders up to your ears"
           },
           "detail": {
-            "he": "להתחיל כל חזרה כשהכתפיים למטה ורגועות, גם ברגע שהמשקולות נוחתות עליהן מהברכיים. כשמושכים את הכתפיים לאוזניים, הטרפזים העליונים לוקחים חלק מהעבודה, הצוואר מתמלא במתח והכתפיים עצמן עובדות פחות. בחלק העליון של הלחיצה השכמות מסתובבות מעט למעלה באופן טבעי – זה תקין, רק לא לדחוס אותן אל האוזניים. בדיקה: בתחתית יש רווח ברור בין האוזניים לכתפיים, והעורף נשאר על הריפוד. הטעות הנפוצה: לדחוף את הראש קדימה מהריפוד בזמן הלחיצה.",
-            "en": "Start every rep with your shoulders down and relaxed, even as the dumbbells land on them from your knees. When you shrug, the upper traps steal part of the work, the neck fills with tension and the shoulders themselves work less. Near the top of the press the shoulder blades naturally rotate up a little – that's fine, just don't jam them into your ears. Self-check: at the bottom there's a clear gap between your ears and shoulders, and the back of your head stays on the pad. The common mistake is pushing the head forward off the pad as you press."
+            "he": "להתחיל כל חזרה כשהכתפיים למטה ורגועות, גם ברגע שהמשקולות נוחתות עליהן מהברכיים. כשמושכים את הכתפיים לאוזניים, הטרפזים העליונים לוקחים חלק מהעבודה, הצוואר מתמלא במתח והכתפיים עצמן עובדות פחות. בחלק העליון של הלחיצה השכמות מסתובבות מעט למעלה באופן טבעי – זה תקין, רק לא לדחוס אותן אל האוזניים. בדיקה: בתחתית יש רווח ברור בין האוזניים לכתפיים, והעורף נשאר על הריפוד. הטעות הנפוצה: למשוך את הכתפיים למעלה כשהסט נעשה קשה, ולרוב גם לדחוף את הראש קדימה מהריפוד.",
+            "en": "Start every rep with your shoulders down and relaxed, even as the dumbbells land on them from your knees. When you shrug, the upper traps steal part of the work, the neck fills with tension and the shoulders themselves work less. Near the top of the press the shoulder blades naturally rotate up a little – that's fine, just don't jam them into your ears. Self-check: at the bottom there's a clear gap between your ears and shoulders, and the back of your head stays on the pad. The common mistake is shrugging the dumbbells up as the set gets hard, often with the head poking forward off the pad."
           }
         },
         {
@@ -9917,8 +10035,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Press in about 1 second, lower slowly over 2–3"
           },
           "detail": {
-            "he": "לדחוף בתקיפות, בערך בשנייה אחת, ואז להוריד את המשקולות לאט, בשתיים עד שלוש שניות. בירידה נבנית השליטה והשריר ממשיך לעבוד; כשנותנים למשקולות ליפול, מפסידים חצי מהעבודה והכתף חוטפת מכה בתחתית. אפשר לספור בראש: 'אחת' למעלה, 'אחת־שתיים־שלוש' למטה. בתחתית לעצור לרגע קצר, בלי הקפצה, ורק אז לדחוף שוב. הטעות הנפוצה: להקפיץ מהתחתית כדי לקבל תנופה.",
-            "en": "Press firmly, in about one second, then lower the dumbbells slowly over two to three seconds. The lowering is where control is built and the muscle keeps working; letting the dumbbells drop throws away half the work and jolts the shoulder at the bottom. Count in your head: 'one' up, 'one-two-three' down. Pause briefly at the bottom without bouncing, and only then press again. The common mistake is bouncing out of the bottom to get momentum."
+            "he": "לדחוף בתקיפות, בערך בשנייה אחת, ואז להוריד את המשקולות לאט, בשתיים עד שלוש שניות. השריר ממשיך לעבוד גם בירידה, והורדה מבוקרת בונה שליטה; כשנותנים למשקולות ליפול, המתח נעלם והכתף חוטפת מכה בתחתית. אפשר לספור בראש: 'אחת' למעלה, 'אחת־שתיים־שלוש' למטה. בתחתית לעצור לרגע קצר, בלי הקפצה, ורק אז לדחוף שוב. הטעות הנפוצה: להקפיץ מהתחתית כדי לקבל תנופה.",
+            "en": "Press firmly, in about one second, then lower the dumbbells slowly over two to three seconds. The muscle keeps working on the way down, and a controlled lowering builds control; letting the dumbbells drop loses that tension and jolts the shoulder at the bottom. Count in your head: 'one' up, 'one-two-three' down. Pause briefly at the bottom without bouncing, and only then press again. The common mistake is bouncing out of the bottom to get momentum."
           },
           "diagram": {
             "kind": "tempo",
@@ -10121,8 +10239,261 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
       "sources": [
         "https://pubmed.ncbi.nlm.nih.gov/33049982/",
         "https://pmc.ncbi.nlm.nih.gov/articles/PMC7579505",
-        "https://pubmed.ncbi.nlm.nih.gov/25799093/"
-      ]
+        "https://pubmed.ncbi.nlm.nih.gov/25799093/",
+        "https://exrx.net/WeightExercises/PectoralClavicular/DBInclineBenchPress"
+      ],
+      "richCues": [
+        {
+          "id": "bench-30",
+          "text": {
+            "he": "לכוון את המשענת לכ־30 מעלות – לא 45",
+            "en": "Set the backrest to about 30° – not 45°"
+          },
+          "detail": {
+            "he": "לכוון את משענת הספסל לכ־30 מעלות מעל המצב השטוח, ולהרים את המושב בחריץ אחד כדי לא להחליק למטה. בזווית הזו החלק העליון של החזה, ליד עצמות הבריח, עושה את רוב העבודה. מ־45 מעלות ומעלה הכתף הקדמית לוקחת חלק הולך וגדל מהעבודה, וככל שהמשענת זקופה יותר, התרגיל דומה יותר ללחיצת כתפיים. בדיקה: ברוב הספסלים אין סימון, אז אפשר להניח את הטלפון על המשענת ולמדוד עם אפליקציית פלס – ולרשום פעם אחת איזה חריץ זה. הטעות הנפוצה: לבחור את החריץ הכי תלול כי 'מרגישים יותר חזה עליון' – בפועל מה שמתווסף הוא בעיקר עבודת כתף.",
+            "en": "Set the backrest to about 30° above flat, and tilt the seat up one notch so you don't slide down. At this angle the upper part of the chest, near the collarbones, does most of the work. From 45° and up the front delts take a growing share of the work, and the steeper the backrest, the more it turns into a shoulder press. Self-check: most benches aren't marked, so lay your phone on the backrest and measure with a level app – then note once which notch it is. The common mistake is picking the steepest notch because it 'feels more like upper chest' – what it mostly adds is shoulder work."
+          },
+          "diagram": {
+            "kind": "compare",
+            "good": {
+              "kind": "angle",
+              "subject": "bench",
+              "from": 30,
+              "to": 30,
+              "label": {
+                "he": "30°",
+                "en": "30°"
+              }
+            },
+            "bad": {
+              "kind": "angle",
+              "subject": "bench",
+              "from": 45,
+              "to": 45,
+              "label": {
+                "he": "45° ומעלה",
+                "en": "45° and up"
+              }
+            },
+            "goodLabel": {
+              "he": "חזה עליון",
+              "en": "Upper chest"
+            },
+            "badLabel": {
+              "he": "יותר כתף, פחות חזה",
+              "en": "More shoulder, less chest"
+            }
+          }
+        },
+        {
+          "id": "kick-up",
+          "text": {
+            "he": "להעלות את המשקולות בעזרת הברכיים תוך כדי שכיבה לאחור",
+            "en": "Use your knees to bring the dumbbells up as you lie back"
+          },
+          "detail": {
+            "he": "לשבת כשהמשקולות עומדות על הירכיים, קרוב לברכיים. להישען לאחור אל המשענת ובאותה תנועה להרים את הברכיים, כך שהן דוחפות את המשקולות אל החזה – ומשם ללחוץ לידיים ישרות. כך משקולות כבדות מגיעות לעמדה בלי לבזבז כוח ובלי למשוך בכתף ממצב חלש. בסוף הסט עושים את אותו הדבר הפוך: מורידים את המשקולות אל החזה, מקרבים את הברכיים ומתרוממים לישיבה. הטעות הנפוצה: להפיל את המשקולות הצידה בידיים ישרות בסוף הסט – זה מסוכן לכתפיים ולמי שעומד ליד.",
+            "en": "Sit with the dumbbells standing on your thighs, close to your knees. Lean back onto the pad and, in the same movement, lift your knees so they push the dumbbells up to your chest – then press to straight arms. That way heavy dumbbells reach the start position without wasting strength or yanking on the shoulder from a weak position. At the end of the set, do the same in reverse: lower the dumbbells to your chest, bring your knees up and rock up to sitting. The common mistake is dropping the dumbbells out to the sides with straight arms at the end of a set – risky for your shoulders and for anyone nearby."
+          }
+        },
+        {
+          "id": "glutes-feet",
+          "text": {
+            "he": "ישבן צמוד למושב, כפות רגליים נטועות ברצפה",
+            "en": "Glutes on the seat, feet planted into the floor"
+          },
+          "detail": {
+            "he": "כפות הרגליים מלאות על הרצפה, בערך ברוחב הכתפיים, והברכיים בזווית של כ־90 מעלות. לדחוף קלות את הרצפה עם כל כף הרגל, כדי לקבע את הגוף על הספסל – בלי להרים את הישבן מהמושב. רגליים יציבות נותנות בסיס שממנו הלחיצה חזקה ומאוזנת יותר. כשהישבן מתרומם, השיפוע 'מתיישר' והחזה העליון מאבד את הדגש. בדיקה: לאורך כל הסט הישבן נשאר בפינה של המושב.",
+            "en": "Feet flat on the floor, about shoulder width, knees bent about 90°. Push lightly into the floor with your whole foot to lock your body onto the bench – without lifting your glutes off the seat. Stable legs give you a base that makes the press stronger and more balanced. When the glutes lift, the incline flattens out and the upper chest loses its emphasis. Self-check: your glutes stay in the corner of the seat for the whole set."
+          }
+        },
+        {
+          "id": "blades",
+          "text": {
+            "he": "לקרב את השכמות ולהוריד אותן – חזה מורם",
+            "en": "Pull your shoulder blades back and down – chest up"
+          },
+          "detail": {
+            "he": "לפני החזרה הראשונה, לקרב את השכמות זו לזו ולמשוך אותן למטה, לכיוון הכיסים האחוריים, ולהשאיר אותן צמודות לריפוד לכל הסט. נוצרת קשת טבעית קלה בגב והחזה 'עולה' לקראת המשקולות. מנח כזה נותן משטח יציב, מאפשר לחזה להימתח יותר בתחתית ושומר על החלק הקדמי של הכתף. בדיקה: בסוף כל דחיפה הכתפיים לא מתגלגלות קדימה מהספסל. הטעות הנפוצה: 'להושיט' את הידיים לתקרה למעלה ולאבד את מנח השכמות.",
+            "en": "Before the first rep, squeeze your shoulder blades together and pull them down toward your back pockets, then keep them pinned to the pad for the whole set. A slight natural arch forms in your back and your chest 'rises' to meet the dumbbells. This gives you a stable platform, lets the chest stretch more at the bottom and protects the front of the shoulder. Self-check: at the end of each press your shoulders don't roll forward off the bench. The common mistake is reaching for the ceiling at the top and losing the shoulder-blade position."
+          }
+        },
+        {
+          "id": "forearms",
+          "text": {
+            "he": "אמות אנכיות, המשקולות לצד החזה העליון",
+            "en": "Forearms vertical, dumbbells beside your upper chest"
+          },
+          "detail": {
+            "he": "בתחתית, המשקולות נמצאות לצד החלק העליון של החזה, וכל משקולת ישר מעל המרפק – כשמסתכלים מלפנים, האמות אנכיות. לסובב את הידיות מעט פנימה, בערך 20 מעלות מאחיזה של 'כפות קדימה'; הסיבוב הקטן הזה עוזר למרפקים להיכנס לזווית נוחה. כך הכוח עולה ישר דרך האמה אל המשקולת, ולא נבלע בכתף או בשורש כף היד. בדיקה: הידית מונחת בבסיס כף היד, האגודל סגור סביבה ושורש כף היד כמעט ישר. הטעות הנפוצה: ידיים רחבות מהמרפקים, ואז המשקולות 'נופלות' החוצה.",
+            "en": "At the bottom, the dumbbells sit beside the upper part of your chest, each one right above its elbow – seen from the front, your forearms are vertical. Turn the handles slightly in, about 20° from a palms-forward grip; this small turn helps the elbows settle at a comfortable angle. That way the force goes straight up through the forearm into the dumbbell, instead of leaking into the shoulder or wrist. Self-check: the handle sits in the base of your palm, thumb wrapped around it, wrist nearly straight. The common mistake is hands wider than the elbows, so the dumbbells 'fall' outward."
+          },
+          "diagram": {
+            "kind": "pose",
+            "phase": 0.59,
+            "view": "front",
+            "highlight": [
+              "lWrist",
+              "lElbow",
+              "rWrist",
+              "rElbow"
+            ]
+          }
+        },
+        {
+          "id": "elbows",
+          "text": {
+            "he": "מרפקים בכ־45–60 מעלות מהגוף – חץ, לא T",
+            "en": "Elbows about 45–60° from your body – an arrow, not a T"
+          },
+          "detail": {
+            "he": "במבט מלמעלה, הזרועות והגוף יוצרים צורה של חץ: המרפקים בערך 45–60 מעלות מהצלעות, ולא פתוחים לצדדים בקו אחד עם הכתפיים. בזווית הזו החזה עדיין עושה את רוב העבודה, והכתף נמצאת במנח בטוח ונוח. כשהמרפקים נפתחים ל־90 מעלות (צורת T), החלק הקדמי של הכתף נדחס ונמתח בתחתית. בדיקה: בתחתית המרפקים מכוונים מעט לכיוון האגן, לא ישר לצדדים, והם מעט מתחת לגובה הספסל. הטעות הנפוצה: לתת למרפקים להיפתח ל־T כשהסט נעשה קשה – או ההפך, להצמיד אותם לצלעות, ואז העבודה עוברת ליד האחורית.",
+            "en": "Seen from above, your arms and body form an arrow: the elbows sit about 45–60° from your ribs, not flared out in line with your shoulders. At this angle the chest still does most of the work and the shoulder stays in a safe, comfortable position. When the elbows flare to 90° (a T shape), the front of the shoulder gets squeezed and overstretched at the bottom. Self-check: at the bottom your elbows point slightly toward your hips rather than straight out, and they sit slightly below the bench. The common mistake is letting the elbows flare into a T as the set gets hard – or the opposite, pinning them to your ribs, which hands the work to the triceps."
+          },
+          "diagram": {
+            "kind": "pose",
+            "phase": 0.59,
+            "view": "top",
+            "highlight": [
+              "lElbow",
+              "rElbow",
+              "lShoulder",
+              "rShoulder"
+            ]
+          }
+        },
+        {
+          "id": "depth",
+          "text": {
+            "he": "לרדת עד מתיחה ברורה בחזה – המשקולות בגובה החזה",
+            "en": "Lower until you feel a clear chest stretch – dumbbells at chest level"
+          },
+          "detail": {
+            "he": "להוריד את המשקולות לאט עד שהן בערך בגובה החזה העליון, והמרפקים מעט מתחת לגובה הספסל. בנקודה הזו מרגישים מתיחה ברורה לרוחב החלק העליון של החזה – זה בדיוק החלק שהתרגיל בא לעבוד עליו. היתרון של משקולות יד הוא שאין מוט שעוצר על החזה, אז אפשר לרדת קצת יותר עמוק – אבל רק עד כמה שנוח לכתפיים. בדיקה: בתחתית האמות עדיין אנכיות, והכתפיים לא מתגלגלות קדימה. הטעות הנפוצה: חצאי חזרות שנעצרים הרבה מעל גובה החזה.",
+            "en": "Lower the dumbbells slowly until they're at about upper-chest level, with the elbows slightly below the bench. At this point you feel a clear stretch across the upper chest – exactly the part this exercise is meant to train. The advantage of dumbbells is that no bar stops on your chest, so you can go a little deeper – but only as far as your shoulders are comfortable. Self-check: at the bottom your forearms are still vertical and your shoulders don't roll forward. The common mistake is half reps that stop well above chest level."
+          },
+          "diagram": {
+            "kind": "pose",
+            "phase": 0.59,
+            "view": "side",
+            "highlight": [
+              "upper-chest",
+              "lWrist",
+              "lElbow",
+              "lShoulder"
+            ]
+          }
+        },
+        {
+          "id": "press-in",
+          "text": {
+            "he": "לדחוף למעלה ומעט פנימה, עד מעל עצמות הבריח",
+            "en": "Press up and slightly in, finishing over your collarbones"
+          },
+          "detail": {
+            "he": "לדחוף את המשקולות למעלה בקשת קלה, כך שהן מתקרבות זו לזו רק בחלק העליון ומסיימות מעל החזה העליון ועצמות הבריח, כמה סנטימטרים זו מזו. לחשוב על לקרב את הזרועות זו לזו, כאילו מחבקים חבית גדולה – ככה מרגישים את החזה עובד ולא רק את הידיים. למעלה הידיים ישרות בלי לנעול את המרפקים בחבטה, ובלי להקיש את המשקולות זו בזו. בדיקה: הזרועות מסיימות אנכיות לרצפה, לא נוטות לכיוון הפנים או הבטן. הטעות הנפוצה: לדחוף לכיוון אמצע החזה כמו בספסל שטוח – הזרועות מסיימות נטויות לכיוון הרגליים, והכתפיים צריכות להחזיק משקולות שלא מאוזנות מעליהן.",
+            "en": "Press the dumbbells up in a slight arc, so they come together only near the top and finish over your upper chest and collarbones, a few centimetres apart. Think of bringing your upper arms toward each other, as if hugging a big barrel – that way you feel the chest working, not just the arms. At the top your arms are straight, without slamming the elbows into lockout or clanging the dumbbells together. Self-check: your arms finish vertical to the floor, not tilted toward your face or belly. The common mistake is pressing toward the mid-chest as on a flat bench, so the arms finish tilted toward your feet and the shoulders have to hold dumbbells that aren't balanced over them."
+          },
+          "diagram": {
+            "kind": "path",
+            "shape": "arc",
+            "label": {
+              "he": "למעלה ומעט פנימה – מעל עצמות הבריח",
+              "en": "Up and slightly in – over the collarbones"
+            }
+          }
+        },
+        {
+          "id": "tempo",
+          "text": {
+            "he": "להוריד בשתיים־שלוש שניות, לעצור רגע, ולדחוף",
+            "en": "Lower in 2–3 seconds, pause briefly, then press"
+          },
+          "detail": {
+            "he": "להוריד את המשקולות לאט, בשתיים־שלוש שניות, לעצור לרגע בתחתית בלי לשחרר את המתח, ולדחוף בתקיפות בערך בשנייה. הירידה האיטית שומרת על משקולות יציבות ומעמיסה על החזה דווקא כשהוא מתוח. העצירה הקצרה מבטלת את הקפיץ של התחתית, כך שהחזה – ולא התנופה – מרים את המשקל. אפשר לספור בראש: 'אחת־שתיים' או 'אחת־שתיים־שלוש' למטה, 'עצור', ולמעלה. הטעות הנפוצה: לתת למשקולות 'ליפול' ולהקפיץ אותן מהתחתית.",
+            "en": "Lower the dumbbells slowly, over two to three seconds, pause for a moment at the bottom without letting go of the tension, and press firmly in about a second. The slow lowering keeps the dumbbells steady and loads the chest right where it's stretched. The short pause removes the bounce from the bottom, so your chest – not momentum – lifts the weight. Count in your head: 'one-two' or 'one-two-three' down, 'hold', and up. The common mistake is letting the dumbbells 'fall' and bouncing them out of the bottom."
+          },
+          "diagram": {
+            "kind": "tempo",
+            "phases": [
+              {
+                "label": {
+                  "he": "הורדה",
+                  "en": "Lower"
+                },
+                "sec": 2.5
+              },
+              {
+                "label": {
+                  "he": "עצירה",
+                  "en": "Pause"
+                },
+                "sec": 0.5
+              },
+              {
+                "label": {
+                  "he": "דחיפה",
+                  "en": "Press"
+                },
+                "sec": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "breathing",
+          "text": {
+            "he": "לשאוף בירידה, לנשוף כשדוחפים דרך הנקודה הקשה",
+            "en": "Breathe in on the way down, out as you push through the hard part"
+          },
+          "detail": {
+            "he": "לשאוף אוויר בזמן ההורדה ולהדק את הבטן לפני שמתחילים לדחוף. לנשוף בהדרגה כשעוברים את החלק הקשה של הדחיפה, בדרך כלל באמצע הדרך למעלה. בטן מהודקת שומרת על הגוף יציב על הספסל, כך שהכוח עובר למשקולות. בדיקה: החזה לא 'מתרוקן' ושוקע בתחתית, והישבן לא מתרומם ברגע הקשה. הטעות הנפוצה: לעצור את הנשימה לאורך כמה חזרות ברצף, עד שמסתחרר הראש.",
+            "en": "Breathe in as you lower and tighten your stomach before you start pressing. Breathe out gradually as you pass the hard part of the press, usually about halfway up. A braced trunk keeps your body steady on the bench, so the force goes into the dumbbells. Self-check: your chest doesn't 'deflate' and sink at the bottom, and your glutes don't lift at the hard moment. The common mistake is holding your breath across several reps in a row until you feel light-headed."
+          }
+        }
+      ],
+      "setupCard": {
+        "stance": {
+          "he": "כפות רגליים מלאות על הרצפה, בערך ברוחב הכתפיים, ברכיים בכ־90 מעלות; לדחוף עם כל כף הרגל בלי להרים את הישבן.",
+          "en": "Feet flat on the floor, about shoulder width, knees at about 90°; push through the whole foot without lifting your glutes."
+        },
+        "position": {
+          "he": "ישבן בפינה שבין המושב למשענת; ראש, גב עליון וישבן על הריפוד; שכמות מקורבות ולמטה; המשקולות מתחילות על הירכיים.",
+          "en": "Glutes in the corner of the seat and backrest; head, upper back and glutes on the pad; shoulder blades back and down; the dumbbells start on your thighs."
+        },
+        "machine": [
+          {
+            "label": {
+              "he": "משענת",
+              "en": "Backrest"
+            },
+            "value": {
+              "he": "כ־30 מעלות (15–30 עובד; לא 45 ומעלה)",
+              "en": "About 30° (15–30° works; avoid 45° and up)"
+            }
+          },
+          {
+            "label": {
+              "he": "מושב",
+              "en": "Seat"
+            },
+            "value": {
+              "he": "מורם בחריץ אחד כדי לא להחליק",
+              "en": "Tilted up one notch so you don't slide"
+            }
+          },
+          {
+            "label": {
+              "he": "אחיזה",
+              "en": "Grip"
+            },
+            "value": {
+              "he": "ידיות מסובבות כ־20 מעלות פנימה, אגודל סגור",
+              "en": "Handles turned about 20° in, thumbs wrapped"
+            }
+          }
+        ]
+      }
     }
   },
   {
@@ -10235,8 +10606,240 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
       },
       "sources": [
         "https://exrx.net/WeightExercises/PectoralSternal/DBBenchPress",
-        "https://www.acefitness.org/resources/everyone/exercise-library/13/dumbbell-bench-press/"
-      ]
+        "https://www.acefitness.org/resources/everyone/exercise-library/13/dumbbell-bench-press/",
+        "https://www.strongerbyscience.com/how-to-bench/"
+      ],
+      "richCues": [
+        {
+          "id": "kick-up",
+          "text": {
+            "he": "לשכב לאחור ולהעלות את המשקולות לחזה בעזרת הברכיים",
+            "en": "Lie back and use your knees to bring the dumbbells to your chest"
+          },
+          "detail": {
+            "he": "לשבת בקצה הספסל כשהמשקולות עומדות על הירכיים, קרוב לברכיים. לשכב לאחור ובאותה תנועה להרים את הברכיים, כך שהן דוחפות את המשקולות אל החזה – ומשם ללחוץ לידיים ישרות. הברכיים עושות את ההרמה והידיים רק מלוות, כך שהכוח נשמר לסט עצמו והכתף לא נמשכת ממצב חלש. אחרי שכיבה, לבדוק שהראש, הגב העליון והישבן על הספסל לפני החזרה הראשונה. הטעות הנפוצה: לשכב קודם ואז להרים משקולות כבדות מהרצפה בידיים ישרות לצדדים.",
+            "en": "Sit on the end of the bench with the dumbbells standing on your thighs, close to your knees. Lie back and, in the same movement, lift your knees so they push the dumbbells to your chest – then press to straight arms. The knees do the lifting and the arms just follow, so your strength is saved for the set and the shoulder isn't yanked from a weak position. Once you're down, check that your head, upper back and glutes are on the bench before the first rep. The common mistake is lying down first and then lifting heavy dumbbells off the floor with straight arms out to the sides."
+          }
+        },
+        {
+          "id": "blades",
+          "text": {
+            "he": "לקרב את השכמות ולהוריד אותן, קשת קלה בגב",
+            "en": "Shoulder blades back and down, a slight arch in your back"
+          },
+          "detail": {
+            "he": "לקרב את השכמות זו לזו ולמשוך אותן למטה, לכיוון הכיסים האחוריים. נוצרת קשת טבעית קלה בגב התחתון והחזה עולה מעט – הראש והישבן נשארים על הספסל. כך החזה עובד בטווח מלא והחלק הקדמי של הכתף מוגן, כי הכתף לא 'נופלת' קדימה בתחתית. בדיקה: בסוף כל דחיפה הכתפיים עדיין צמודות לספסל ולא מתרוממות לתקרה. הטעות הנפוצה: לשחרר את השכמות באמצע הסט, ואז הכתפיים מתגלגלות קדימה.",
+            "en": "Squeeze your shoulder blades together and pull them down toward your back pockets. A slight natural arch forms in your lower back and your chest lifts a little – your head and glutes stay on the bench. This lets the chest work through a full range and protects the front of the shoulder, because the shoulder doesn't 'fall' forward at the bottom. Self-check: at the end of each press your shoulders are still pinned to the bench, not lifting toward the ceiling. The common mistake is letting the shoulder blades go mid-set, so the shoulders roll forward."
+          }
+        },
+        {
+          "id": "feet",
+          "text": {
+            "he": "כפות רגליים מלאות ורחבות על הרצפה, ישבן על הספסל",
+            "en": "Feet flat and wide on the floor, glutes on the bench"
+          },
+          "detail": {
+            "he": "להציב את כפות הרגליים מלאות על הרצפה, מעט רחבות מהכתפיים, קצת מאחורי הברכיים – הברכיים בכ־90 מעלות. לדחוף קלות את הרצפה עם כל כף הרגל, כאילו מנסים להחליק לאחור על הספסל, בלי להרים את הישבן. הרגליים נותנות בסיס יציב, וכך המשקולות לא מתנדנדות והגוף לא זז על הספסל. בדיקה: אפשר להרגיש לחץ בכל כף הרגל, גם בעקב. הטעות הנפוצה: רגליים מורמות או על קצות האצבעות – הגוף מתנדנד והלחיצה נחלשת.",
+            "en": "Plant your feet flat on the floor, a little wider than your shoulders and slightly behind your knees – knees at about 90°. Push lightly into the floor with your whole foot, as if trying to slide back along the bench, without lifting your glutes. Your legs give you a stable base, so the dumbbells don't wobble and your body doesn't shift on the bench. Self-check: you can feel pressure through the whole foot, heel included. The common mistake is feet up in the air or on tiptoe – the body wobbles and the press gets weaker."
+          }
+        },
+        {
+          "id": "forearms",
+          "text": {
+            "he": "אמות אנכיות, ידיות מסובבות מעט פנימה",
+            "en": "Forearms vertical, handles turned slightly in"
+          },
+          "detail": {
+            "he": "בתחתית, כל משקולת נמצאת ישר מעל המרפק – כשמסתכלים מלפנים, האמות אנכיות. לסובב את הידיות כ־30 מעלות פנימה, באמצע הדרך בין 'כפות קדימה' לבין 'כפות זו מול זו'. הסיבוב הזה עוזר למרפקים להיכנס לזווית נוחה מעצמם ומוריד עומס מהכתף. הידית מונחת בבסיס כף היד והאגודל סגור סביבה, כך ששורש כף היד נשאר כמעט ישר. הטעות הנפוצה: ידיים רחבות מהמרפקים, ואז המשקולות 'נופלות' החוצה והכתף מחזיקה את המשקל במקום החזה.",
+            "en": "At the bottom, each dumbbell sits right above its elbow – seen from the front, your forearms are vertical. Turn the handles about 30° in, halfway between 'palms forward' and 'palms facing each other'. This turn helps the elbows settle at a comfortable angle on their own and takes load off the shoulder. The handle sits in the base of your palm with the thumb wrapped around it, so the wrist stays nearly straight. The common mistake is hands wider than the elbows, so the dumbbells 'fall' outward and the shoulder holds the weight instead of the chest."
+          },
+          "diagram": {
+            "kind": "pose",
+            "phase": 0.59,
+            "view": "front",
+            "highlight": [
+              "lWrist",
+              "lElbow",
+              "rWrist",
+              "rElbow"
+            ]
+          }
+        },
+        {
+          "id": "elbows",
+          "text": {
+            "he": "מרפקים בכ־45–60 מעלות מהגוף – חץ, לא T",
+            "en": "Elbows about 45–60° from your body – an arrow, not a T"
+          },
+          "detail": {
+            "he": "במבט מלמעלה, הזרועות והגוף יוצרים צורה של חץ: המרפקים בערך 45–60 מעלות מהצלעות, ולא פתוחים ישר לצדדים בקו אחד עם הכתפיים. בזווית הזו החזה עושה את רוב העבודה והכתף נשארת במנח בטוח. כשהמרפקים נפתחים ל־90 מעלות (צורת T), החלק הקדמי של הכתף נמתח ונדחס בתחתית – מקור נפוץ לכאבי כתף בלחיצת חזה. בדיקה: בתחתית המרפקים מכוונים מעט לכיוון האגן, לא ישר לצדדים. הטעות ההפוכה: להצמיד את המרפקים לגוף לגמרי – אז התרגיל עובר ליד האחורית.",
+            "en": "Seen from above, your arms and body form an arrow: the elbows sit roughly 45–60° from your ribs, not flared straight out in line with your shoulders. At this angle the chest does most of the work and the shoulder stays in a safe position. When the elbows flare to 90° (a T shape), the front of the shoulder gets overstretched and squeezed at the bottom – a common source of shoulder pain on the bench. Self-check: at the bottom your elbows point slightly toward your hips rather than straight out to the sides. The opposite mistake is pinning the elbows tight to the body – then the triceps take over."
+          },
+          "diagram": {
+            "kind": "compare",
+            "good": {
+              "kind": "angle",
+              "subject": "joint",
+              "from": 45,
+              "to": 60,
+              "label": {
+                "he": "45–60° – חץ",
+                "en": "45–60° – arrow"
+              }
+            },
+            "bad": {
+              "kind": "angle",
+              "subject": "joint",
+              "from": 90,
+              "to": 90,
+              "label": {
+                "he": "90° – צורת T",
+                "en": "90° – T"
+              }
+            },
+            "goodLabel": {
+              "he": "חזה עובד, כתף בטוחה",
+              "en": "Chest works, shoulder safe"
+            },
+            "badLabel": {
+              "he": "עומס על קדמת הכתף",
+              "en": "Strains the front of the shoulder"
+            }
+          }
+        },
+        {
+          "id": "depth",
+          "text": {
+            "he": "לרדת עד שהמשקולות בגובה החזה, עם מתיחה לרוחב החזה",
+            "en": "Lower until the dumbbells reach chest level and you feel a chest stretch"
+          },
+          "detail": {
+            "he": "להוריד את המשקולות לאט אל צדי החזה, מעט מתחת לקו הפטמות, עד שהן בגובה החזה והמרפקים מעט מתחת לגובה הספסל. בנקודה הזו מרגישים מתיחה ברורה לרוחב החזה – סימן שהשריר עובד בטווח מלא. עם משקולות יד אין מוט שעוצר על החזה, אז אפשר לרדת מעט עמוק יותר – רק עד כמה שנוח לכתפיים. בדיקה: בתחתית האמות עדיין אנכיות, והכתפיים לא מתגלגלות קדימה. הטעות הנפוצה: לעצור הרבה מעל החזה כדי להרים יותר משקל.",
+            "en": "Lower the dumbbells slowly to the sides of your chest, just below the nipple line, until they're at chest level and the elbows are slightly below the bench. At this point you feel a clear stretch across the chest – a sign the muscle is working through a full range. With dumbbells there's no bar stopping on your chest, so you can go a little deeper – only as far as your shoulders are comfortable. Self-check: at the bottom your forearms are still vertical and your shoulders don't roll forward. The common mistake is stopping well above the chest to lift more weight."
+          },
+          "diagram": {
+            "kind": "pose",
+            "phase": 0.59,
+            "view": "side",
+            "highlight": [
+              "lWrist",
+              "lElbow",
+              "lShoulder",
+              "chest"
+            ]
+          }
+        },
+        {
+          "id": "press-in",
+          "text": {
+            "he": "לדחוף למעלה ומעט פנימה, ולסיים מעל החזה",
+            "en": "Press up and slightly in, finishing over your chest"
+          },
+          "detail": {
+            "he": "לדחוף את המשקולות למעלה בקשת קלה: הן נשארות רחבות רוב הדרך ומתקרבות זו לזו רק לקראת הסוף, מעל קו הפטמות, כמה סנטימטרים זו מזו. לחשוב על לקרב את הזרועות זו לזו, כאילו מחבקים עץ עבה – ככה מרגישים את החזה מכווץ, ולא רק את הידיים דוחפות. למעלה הידיים ישרות בלי לנעול את המרפקים בחבטה. לא להקיש את המשקולות זו בזו – ההקשה מורידה את המתח מהחזה. הטעות הנפוצה: לחיצה לא סימטרית, שבה יד אחת מפגרת או נודדת הצידה.",
+            "en": "Press the dumbbells up in a slight arc: they stay wide most of the way and come together only near the end, over the nipple line, a few centimetres apart. Think of bringing your upper arms toward each other, as if hugging a thick tree – that way you feel the chest squeezing, not just the arms pushing. At the top your arms are straight, without slamming the elbows into lockout. Don't clang the dumbbells together – it takes the tension off the chest. The common mistake is an uneven press, with one arm lagging or drifting out to the side."
+          },
+          "diagram": {
+            "kind": "path",
+            "shape": "arc",
+            "label": {
+              "he": "למעלה ומעט פנימה – מעל החזה",
+              "en": "Up and slightly in – over the chest"
+            }
+          }
+        },
+        {
+          "id": "tempo",
+          "text": {
+            "he": "להוריד בשתיים־שלוש שניות, לעצור רגע, ולדחוף",
+            "en": "Lower in 2–3 seconds, pause briefly, then press"
+          },
+          "detail": {
+            "he": "להוריד את המשקולות לאט, בשתיים־שלוש שניות, לעצור לרגע בתחתית בלי לשחרר את המתח, ולדחוף בתקיפות בערך בשנייה. הירידה האיטית שומרת על המשקולות יציבות ומעמיסה על החזה דווקא כשהוא מתוח. העצירה הקצרה מבטלת את הקפיץ של התחתית, כך שהחזה – ולא התנופה – מרים את המשקל. אפשר לספור בראש: 'אחת־שתיים' או 'אחת־שתיים־שלוש' למטה, 'עצור', ולמעלה. הטעות הנפוצה: לתת למשקולות 'ליפול' ולהקפיץ אותן מהתחתית.",
+            "en": "Lower the dumbbells slowly, over two to three seconds, pause for a moment at the bottom without letting go of the tension, and press firmly in about a second. The slow lowering keeps the dumbbells steady and loads the chest right where it's stretched. The short pause removes the bounce from the bottom, so your chest – not momentum – lifts the weight. Count in your head: 'one-two' or 'one-two-three' down, 'hold', and up. The common mistake is letting the dumbbells 'fall' and bouncing them out of the bottom."
+          },
+          "diagram": {
+            "kind": "tempo",
+            "phases": [
+              {
+                "label": {
+                  "he": "הורדה",
+                  "en": "Lower"
+                },
+                "sec": 2.5
+              },
+              {
+                "label": {
+                  "he": "עצירה",
+                  "en": "Pause"
+                },
+                "sec": 0.5
+              },
+              {
+                "label": {
+                  "he": "דחיפה",
+                  "en": "Press"
+                },
+                "sec": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "breathing",
+          "text": {
+            "he": "לשאוף בירידה, לנשוף כשדוחפים דרך הנקודה הקשה",
+            "en": "Breathe in on the way down, out as you push through the hard part"
+          },
+          "detail": {
+            "he": "לשאוף אוויר בזמן ההורדה ולהדק את הבטן לפני שמתחילים לדחוף. לנשוף בהדרגה כשעוברים את החלק הקשה של הדחיפה, בדרך כלל באמצע הדרך למעלה. בטן מהודקת ובית חזה מלא שומרים על הגוף יציב על הספסל, כך שהכוח עובר למשקולות. בדיקה: הישבן לא מתרומם מהספסל ברגע הקשה. הטעות הנפוצה: לעצור את הנשימה לאורך כמה חזרות ברצף, עד שמסתחרר הראש.",
+            "en": "Breathe in as you lower and tighten your stomach before you start pressing. Breathe out gradually as you pass the hard part of the press, usually about halfway up. A braced stomach and a full chest keep your body steady on the bench, so the force goes into the dumbbells. Self-check: your glutes don't lift off the bench at the hard moment. The common mistake is holding your breath across several reps in a row until you feel light-headed."
+          }
+        },
+        {
+          "id": "safe-finish",
+          "text": {
+            "he": "לסיים בבטחה: משקולות לחזה, ומשם לירכיים",
+            "en": "Finish safely: dumbbells to your chest, then to your thighs"
+          },
+          "detail": {
+            "he": "בסוף הסט, להוריד את המשקולות אל החזה בידיים כפופות, להרים את הברכיים ולהניח את המשקולות עליהן. משם לגלגל את הגוף לישיבה בתנופה קלה – המשקולות נשארות צמודות לגוף כל הזמן. כך המשקל נשאר קרוב למפרק הכתף ולא מושך אותו ממנוף ארוך. אם הכוח נגמר באמצע חזרה, אפשר להוריד את המשקולות אל החזה ולגלגל אותן אל הירכיים, או להוריד אותן לרצפה בשליטה לצד הגוף. הטעות הנפוצה: לפתוח את הידיים הישרות לצדדים ולזרוק את המשקולות – זה מסוכן לכתפיים ולמי שעומד ליד.",
+            "en": "At the end of the set, lower the dumbbells to your chest with bent arms, lift your knees and set the dumbbells on them. From there, rock your body up to sitting with a little momentum – the dumbbells stay close to your body the whole time. This keeps the weight near the shoulder joint instead of pulling on it from a long lever. If you run out of strength mid-rep, bring the dumbbells to your chest and roll them to your thighs, or lower them to the floor beside you under control. The common mistake is opening straight arms out to the sides and dumping the dumbbells – risky for your shoulders and for anyone nearby."
+          }
+        }
+      ],
+      "setupCard": {
+        "stance": {
+          "he": "כפות רגליים מלאות על הרצפה, מעט רחבות מהכתפיים וקצת מאחורי הברכיים; ברכיים בכ־90 מעלות.",
+          "en": "Feet flat on the floor, a little wider than your shoulders and slightly behind your knees; knees at about 90°."
+        },
+        "position": {
+          "he": "שכיבה לאורך ספסל שטוח: ראש, גב עליון וישבן על הריפוד; שכמות מקורבות ולמטה; המשקולות מתחילות על הירכיים.",
+          "en": "Lying along a flat bench: head, upper back and glutes on the pad; shoulder blades back and down; the dumbbells start on your thighs."
+        },
+        "machine": [
+          {
+            "label": {
+              "he": "ספסל",
+              "en": "Bench"
+            },
+            "value": {
+              "he": "שטוח (0 מעלות)",
+              "en": "Flat (0°)"
+            }
+          },
+          {
+            "label": {
+              "he": "אחיזה",
+              "en": "Grip"
+            },
+            "value": {
+              "he": "ידיות מסובבות כ־30 מעלות פנימה, אגודל סגור",
+              "en": "Handles turned about 30° in, thumbs wrapped"
+            }
+          }
+        ]
+      }
     }
   },
   {
@@ -10351,8 +10954,274 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         "https://www.acefitness.org/education-and-resources/lifestyle/exercise-library/158/seated-lat-pulldown",
         "https://blog.nasm.org/biomechanics-of-the-lat-pulldown",
         "https://pubmed.ncbi.nlm.nih.gov/20543740/",
-        "https://pubmed.ncbi.nlm.nih.gov/19855327/"
-      ]
+        "https://pubmed.ncbi.nlm.nih.gov/19855327/",
+        "https://exrx.net/WeightExercises/LatissimusDorsi/CBFrontPulldown"
+      ],
+      "richCues": [
+        {
+          "id": "thigh-pad",
+          "text": {
+            "he": "לכוון את רפידת הירכיים כך שהירכיים נעולות מתחתיה",
+            "en": "Set the thigh pad so your thighs are locked in under it"
+          },
+          "detail": {
+            "he": "לכוון את גובה רפידת הירכיים כך שבישיבה הירכיים נכנסות מתחתיה בצמוד – בלי רווח, אבל גם בלי שהיא לוחצת. כפות הרגליים מלאות על הרצפה והברכיים בכ־90 מעלות. הרפידה היא העוגן: בלעדיה, במשקלים כבדים הגוף פשוט מתרומם מהמושב במקום שהמוט יירד. בדיקה: כשמושכים חזק, הישבן נשאר על המושב. הטעות הנפוצה: רפידה גבוהה מדי, שמשאירה לגוף מקום לקפוץ למעלה בכל חזרה.",
+            "en": "Adjust the thigh pad so that when you sit, your thighs fit snugly under it – no gap, but not crushed either. Feet flat on the floor, knees at about 90°. The pad is your anchor: without it, on heavier weights your body just lifts off the seat instead of the bar coming down. Self-check: when you pull hard, your glutes stay on the seat. The common mistake is a pad set too high, which leaves room for the body to bounce up on every rep."
+          }
+        },
+        {
+          "id": "grip",
+          "text": {
+            "he": "אחיזה עליונה רחבה – בערך פי 1.5 מרוחב הכתפיים",
+            "en": "Wide overhand grip – about 1.5× shoulder width"
+          },
+          "detail": {
+            "he": "לעמוד, לאחוז במוט באחיזה עליונה (כפות הידיים פונות קדימה) עם אגודל סגור, ולהתיישב כשהמוט בידיים. רוחב טוב: כשהמוט למטה ליד החזה, האמות כמעט אנכיות כשמסתכלים מלפנים. ברוחב הזה המרפקים יכולים לרדת עד הסוף לצדי הגוף, והרחב הגבי עובד בטווח מלא. אחיזה רחבה מאוד מקצרת את התנועה וקשה יותר לכתפיים; אחיזות צרות יותר עובדות טוב גם הן – מחקרים מראים שהרחב הגבי עושה את רוב העבודה בטווח רחב של רוחבי אחיזה. הטעות הנפוצה: לאחוז בקצוות הכפופים של המוט רק כי 'רחב זה יותר טוב'.",
+            "en": "Stand, take the bar with an overhand grip (palms facing forward) and thumbs wrapped, and sit down holding it. A good width: with the bar down at your chest, your forearms are nearly vertical seen from the front. At this width the elbows can drop all the way to your sides, and the lats work through a full range. A very wide grip shortens the movement and is harder on the shoulders; narrower grips work well too – studies find the lats do most of the work across a wide range of widths. The common mistake is grabbing the bent ends of the bar just because 'wider is better'."
+          },
+          "diagram": {
+            "kind": "pose",
+            "phase": 0.3,
+            "view": "front",
+            "highlight": [
+              "lGrip",
+              "lElbow",
+              "rGrip",
+              "rElbow"
+            ]
+          }
+        },
+        {
+          "id": "lean-back",
+          "text": {
+            "he": "להישען מעט לאחור, כ־10–20 מעלות, ולהחזיק את הזווית",
+            "en": "Lean back slightly, about 10–20°, and hold that angle"
+          },
+          "detail": {
+            "he": "להטות את הגו מעט לאחור מהאגן – כ־10 עד 20 מעלות מהאנך, בערך כמו להישען לאחור בכיסא. ההטיה הקטנה מפנה מקום למוט לעבור מול הפנים, ומאפשרת למשוך לחזה העליון בקו ישר. את הזווית בוחרים לפני החזרה הראשונה ומחזיקים אותה קבועה לאורך כל הסט. כשנשכבים הרבה לאחור או מתנדנדים בכל חזרה, המשיכה הופכת לחתירה עם תנופה, והרחב הגבי מקבל פחות מהעבודה. בדיקה: במהלך החזרה הראש והכתפיים לא זזים קדימה ואחורה.",
+            "en": "Tilt your torso back slightly from the hips – about 10 to 20° from vertical, roughly like leaning back in a chair. This small lean makes room for the bar to pass in front of your face, so you can pull to the upper chest in a straight line. Pick the angle before the first rep and keep it fixed for the whole set. When you lie far back or rock on every rep, the pull turns into a row driven by momentum, and the lats get less of the work. Self-check: during each rep your head and shoulders don't rock forward and back."
+          },
+          "diagram": {
+            "kind": "angle",
+            "subject": "torso",
+            "from": -20,
+            "to": -10,
+            "label": {
+              "he": "הטיה קלה לאחור",
+              "en": "Slight lean back"
+            }
+          }
+        },
+        {
+          "id": "chest-up",
+          "text": {
+            "he": "חזה למעלה ובטן מהודקת – לא לקרוס קדימה",
+            "en": "Chest up and stomach braced – don't slump forward"
+          },
+          "detail": {
+            "he": "להרים את עצם החזה כאילו מראים לוגו על החולצה, ולהדק את הבטן כך שהגו יציב כמו גוש אחד. חזה מורם מכניס את השכמות למנח שבו הרחב הגבי יכול למשוך, ומאפשר למוט להגיע עד החזה העליון. כשהגב העליון מתעגל והחזה שוקע, הכתפיים מתגלגלות קדימה, המוט נעצר מול הסנטר והידיים עושות את רוב העבודה. בדיקה: בסוף המשיכה החזה 'פוגש' את המוט, והגב העליון לא מתעגל. הטעות הנפוצה: להתכופף קדימה מעל המוט בסוף המשיכה.",
+            "en": "Lift your breastbone as if showing off a logo on your shirt, and brace your stomach so your torso is stable as one block. A lifted chest puts the shoulder blades in a position where the lats can pull, and lets the bar reach your upper chest. When the upper back rounds and the chest caves in, the shoulders roll forward, the bar stops at your chin and the arms do most of the work. Self-check: at the end of the pull your chest 'meets' the bar and your upper back doesn't round. The common mistake is hunching forward over the bar at the end of the pull."
+          }
+        },
+        {
+          "id": "blades-down-first",
+          "text": {
+            "he": "להתחיל כל חזרה בהורדת הכתפיים, לפני שהמרפקים מתכופפים",
+            "en": "Start each rep by pulling your shoulders down, before the elbows bend"
+          },
+          "detail": {
+            "he": "למעלה, כשהידיים ישרות, הכתפיים עולות מעט לכיוון האוזניים – זה בסדר, זו המתיחה. את החזרה מתחילים בהורדת הכתפיים והשכמות למטה, הרחק מהאוזניים, כשהידיים עדיין כמעט ישרות; המוט יורד רק כמה סנטימטרים. רק אחרי זה המרפקים מתחילים להתכופף ולמשוך. הסדר הזה מפעיל את הרחב הגבי מההתחלה, ולא משאיר את כל העבודה לידיים. בדיקה: בתחילת המשיכה מרגישים את צדי הגב, מתחת לבתי השחי, עובדים לפני היד הקדמית. הטעות הנפוצה: למשוך מיד בידיים כשהכתפיים עדיין צמודות לאוזניים.",
+            "en": "At the top, with straight arms, your shoulders rise a little toward your ears – that's fine, that's the stretch. Start the rep by pulling your shoulders and shoulder blades down, away from your ears, while your arms are still almost straight; the bar comes down only a few centimetres. Only then do the elbows start to bend and pull. This order switches the lats on from the start instead of leaving all the work to the arms. Self-check: at the start of the pull you feel the sides of your back, under the armpits, working before your biceps do. The common mistake is pulling with the arms right away while the shoulders are still up by the ears."
+          },
+          "diagram": {
+            "kind": "pose",
+            "phase": 0.08,
+            "view": "side",
+            "highlight": [
+              "lShoulder",
+              "upperBack"
+            ],
+            "overlays": [
+              {
+                "type": "arrow",
+                "joint": "lShoulder",
+                "dir": "down"
+              }
+            ]
+          }
+        },
+        {
+          "id": "elbows-to-pockets",
+          "text": {
+            "he": "להוביל עם המרפקים למטה ולאחור, אל הכיסים האחוריים",
+            "en": "Drive your elbows down and back toward your back pockets"
+          },
+          "detail": {
+            "he": "לחשוב על הידיים כעל ווים שרק מחזיקים את המוט, ועל המרפקים כמי שמושכים: הם יורדים למטה ומעט לאחור אל צדי הגוף, כאילו מכניסים אותם לכיסים האחוריים של המכנסיים. כשהמרפקים מובילים, הרחב הגבי – השריר שמחבר את הזרוע לגב – עושה את העבודה, ולא היד הקדמית. בדיקה: בתחתית המרפקים לצד הצלעות ומעט מאחוריהן, והאמות כמעט אנכיות. הטעות הנפוצה: לכופף את פרקי כף היד ולמשוך 'בכפות', ואז האמות מתעייפות לפני הגב.",
+            "en": "Think of your hands as hooks that just hold the bar, and of your elbows as the ones pulling: they travel down and slightly back to your sides, as if sliding into the back pockets of your trousers. When the elbows lead, the lats – the muscle that connects the arm to the back – do the work instead of the biceps. Self-check: at the bottom your elbows are beside your ribs and slightly behind them, and your forearms are nearly vertical. The common mistake is curling the wrists and pulling 'with the hands', so the forearms tire before the back."
+          },
+          "diagram": {
+            "kind": "pose",
+            "phase": 0.3,
+            "view": "side",
+            "highlight": [
+              "lElbow"
+            ],
+            "overlays": [
+              {
+                "type": "arrow",
+                "joint": "lElbow",
+                "dir": "down"
+              }
+            ]
+          }
+        },
+        {
+          "id": "to-upper-chest",
+          "text": {
+            "he": "למשוך את המוט לחזה העליון, מול הפנים – לא מאחורי הצוואר",
+            "en": "Pull the bar to your upper chest, in front of your face – never behind the neck"
+          },
+          "detail": {
+            "he": "המוט יורד בקו כמעט ישר מול הפנים עד החזה העליון – בערך בגובה עצמות הבריח, כמה סנטימטרים לפני החזה. הראש נשאר כמעט ניטרלי, ונוטה מעט לאחור רק כדי לפנות דרך למוט. משיכה מאחורי הצוואר מכריחה את הכתף לסיבוב קיצוני ואת הצוואר להתכופף קדימה, ולא מוסיפה עבודה לגב. בדיקה: בתחתית המוט נמצא מתחת לסנטר ומעל עצם החזה. הטעות הנפוצה: למשוך עד הבטן ולהישכב לאחור כדי שזה יעבוד.",
+            "en": "The bar travels down in a near-straight line in front of your face to the upper chest – about collarbone level, a few centimetres in front of the chest. Your head stays almost neutral and tilts back only slightly to make room for the bar. Pulling behind the neck forces the shoulder into an extreme twist and the neck to bend forward, and adds nothing for the back. Self-check: at the bottom the bar is below your chin and above your breastbone. The common mistake is pulling down to the belly and lying back to make it happen."
+          },
+          "diagram": {
+            "kind": "path",
+            "shape": "vertical",
+            "label": {
+              "he": "ישר למטה, מול הפנים, עד עצמות הבריח",
+              "en": "Straight down in front of the face, to the collarbones"
+            }
+          }
+        },
+        {
+          "id": "squeeze",
+          "text": {
+            "he": "לעצור רגע למטה ולהרגיש את צדי הגב מתכווצים",
+            "en": "Pause for a moment at the bottom and feel the sides of your back squeeze"
+          },
+          "detail": {
+            "he": "כשהמוט מגיע לחזה העליון, לעצור לשנייה, לקרב קלות את השכמות זו לזו ולהרגיש את צדי הגב מתכווצים, מתחת לבתי השחי. העצירה מבטלת את התנופה ומכריחה את הרחב הגבי להחזיק את המשקל כשהוא מכווץ עד הסוף. אם אי אפשר לעצור למטה בלי שהגוף נזרק לאחור, המשקל כבד מדי. רמז לתחושה: בין סטים אפשר להניח כף יד על צד הגב, מתחת לבית השחי של היד השנייה, ולהוריד את המרפק של היד השנייה – השריר שמתקשה מתחת לכף היד הוא זה שאמור לעבוד. הטעות הנפוצה: 'להקפיץ' את המוט מהחזה ישר חזרה למעלה.",
+            "en": "When the bar reaches your upper chest, pause for a second, squeeze your shoulder blades gently together and feel the sides of your back contract, under the armpits. The pause kills momentum and makes the lats hold the weight in their fully contracted position. If you can't pause at the bottom without throwing your body back, the weight is too heavy. A tip for the feel: between sets, put one hand on the side of your back under the other arm's armpit and draw that other elbow down – the muscle that firms up under your hand is the one that should be working. The common mistake is bouncing the bar off the chest straight back up."
+          },
+          "diagram": {
+            "kind": "pose",
+            "phase": 0.3,
+            "view": "back",
+            "highlight": [
+              "lats"
+            ]
+          }
+        },
+        {
+          "id": "slow-return",
+          "text": {
+            "he": "לחזור למעלה לאט, בערך שלוש שניות, עד יישור מלא",
+            "en": "Let the bar up slowly, about 3 seconds, to fully straight arms"
+          },
+          "detail": {
+            "he": "לתת למוט לעלות בשליטה, בערך שלוש שניות, עד שהידיים ישרות לגמרי והכתפיים עולות מעט – שם מרגישים מתיחה בצדי הגב. החזרה היא חלק מהעבודה: הרחב הגבי בולם את המשקל בזמן שהוא מתארך. הפלטות בערימה לא נוחתות זו על זו בין החזרות – הכבל נשאר מתוח כל הזמן. אפשר לספור: 'משיכה', 'עצירה', ו'אחת־שתיים־שלוש' למעלה. הטעות הנפוצה: לעצור באמצע הדרך למעלה ולקצר את המתיחה.",
+            "en": "Let the bar rise under control, about three seconds, until your arms are fully straight and your shoulders lift a little – that's where you feel the stretch in the sides of your back. The return is part of the work: the lats brake the weight as they lengthen. The plates in the stack don't touch down between reps – the cable stays taut the whole time. Count: 'pull', 'hold', and 'one-two-three' up. The common mistake is stopping halfway up and cutting the stretch short."
+          },
+          "diagram": {
+            "kind": "tempo",
+            "phases": [
+              {
+                "label": {
+                  "he": "משיכה",
+                  "en": "Pull"
+                },
+                "sec": 1
+              },
+              {
+                "label": {
+                  "he": "עצירה",
+                  "en": "Squeeze"
+                },
+                "sec": 1
+              },
+              {
+                "label": {
+                  "he": "חזרה",
+                  "en": "Return"
+                },
+                "sec": 3
+              },
+              {
+                "label": {
+                  "he": "מתיחה",
+                  "en": "Stretch"
+                },
+                "sec": 0.5
+              }
+            ]
+          }
+        },
+        {
+          "id": "breathing",
+          "text": {
+            "he": "לנשוף במשיכה למטה, לשאוף כשהמוט עולה",
+            "en": "Breathe out as you pull down, in as the bar rises"
+          },
+          "detail": {
+            "he": "לשאוף אוויר למעלה, במתיחה, ולהדק את הבטן לפני המשיכה. לנשוף בזמן שהמוט יורד לחזה, ולשאוף שוב בזמן שהוא עולה בחזרה. נשימה בקצב התנועה שומרת על גו יציב ועל ריכוז, בלי לעצור אוויר לאורך הסט. בדיקה: בכל חזרה יש נשיפה אחת ושאיפה אחת, והבטן נשארת מהודקת גם בזמן הנשיפה. הטעות הנפוצה: לעצור את הנשימה ולהתאמץ עם פנים אדומות – זה לא מוסיף כוח, רק סחרחורת.",
+            "en": "Breathe in at the top, in the stretch, and brace your stomach before the pull. Breathe out as the bar comes down to your chest, and breathe in again as it rises. Breathing in rhythm with the movement keeps your torso steady and your focus sharp, without holding your breath through the set. Self-check: each rep has one breath out and one breath in, and your stomach stays braced even while you exhale. The common mistake is holding your breath and straining red-faced – it adds no strength, just dizziness."
+          }
+        }
+      ],
+      "setupCard": {
+        "stance": {
+          "he": "כפות רגליים מלאות על הרצפה, ברוחב אגן; ברכיים בכ־90 מעלות.",
+          "en": "Feet flat on the floor, hip width; knees at about 90°."
+        },
+        "position": {
+          "he": "ישיבה מול המכונה, ירכיים נעולות מתחת לרפידה; הכבל והמוט ישר מעל הראש או מעט לפניו; גו נוטה מעט לאחור.",
+          "en": "Sitting facing the machine, thighs locked under the pad; the cable and bar straight above your head or slightly in front; torso leaning back slightly."
+        },
+        "machine": [
+          {
+            "label": {
+              "he": "רפידת ירכיים",
+              "en": "Thigh pad"
+            },
+            "value": {
+              "he": "צמודה לירכיים מלמעלה – בלי רווח ובלי לחץ",
+              "en": "Snug on top of the thighs – no gap, no crushing"
+            }
+          },
+          {
+            "label": {
+              "he": "מושב",
+              "en": "Seat"
+            },
+            "value": {
+              "he": "בגובה שבו הירכיים בערך מקבילות לרצפה וכפות הרגליים מלאות עליה",
+              "en": "At a height where the thighs are about parallel to the floor and the feet are flat"
+            }
+          },
+          {
+            "label": {
+              "he": "ידית",
+              "en": "Attachment"
+            },
+            "value": {
+              "he": "מוט ישר ארוך (כ־120 ס״מ)",
+              "en": "Long straight bar (about 120 cm)"
+            }
+          },
+          {
+            "label": {
+              "he": "אחיזה",
+              "en": "Grip"
+            },
+            "value": {
+              "he": "עליונה, כ־70 ס״מ בין הידיים – בערך פי 1.5 מרוחב הכתפיים",
+              "en": "Overhand, about 70 cm between the hands – roughly 1.5× shoulder width"
+            }
+          }
+        ]
+      }
     }
   },
   {
@@ -10468,8 +11337,234 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
       "sources": [
         "https://stronglifts.com/barbell-row/",
         "https://barbend.com/barbell-row/",
-        "https://us.humankinetics.com/blogs/excerpt/bent-over-row"
-      ]
+        "https://us.humankinetics.com/blogs/excerpt/bent-over-row",
+        "https://exrx.net/WeightExercises/BackGeneral/BBBentOverRow"
+      ],
+      "richCues": [
+        {
+          "id": "stance-grip",
+          "text": {
+            "he": "רגליים ברוחב אגן, אחיזה עליונה מעט רחבה מהכתפיים",
+            "en": "Feet hip width, overhand grip just wider than your shoulders"
+          },
+          "detail": {
+            "he": "להרים את המוט מהרצפה כמו בדדליפט, או להוציא אותו ממתקן בגובה אמצע הירך, ולעמוד עם רגליים ברוחב אגן, אצבעות מעט החוצה. לאחוז באחיזה עליונה (כפות הידיים פונות אל הגוף), מעט רחבה מהכתפיים, עם אגודל סגור. עמידה ברוחב אגן נותנת בסיס יציב להתקפלות, והאחיזה הזו מאפשרת למרפקים לנוע לאחור בזווית נוחה ולמוט להגיע לבטן. בדיקה: כשהמוט תלוי, הידיים מעט מחוץ לקו הכתפיים והזרועות תלויות ישר למטה. הטעות הנפוצה: אחיזה רחבה מאוד, שמושכת את המוט אל החזה ומקצרת את התנועה.",
+            "en": "Lift the bar off the floor as in a deadlift, or take it from a rack at mid-thigh height, and stand with your feet hip width, toes slightly out. Take an overhand grip (palms facing your body), a little wider than your shoulders, thumbs wrapped. A hip-width stance gives you a stable base for the hinge, and this grip lets the elbows travel back at a comfortable angle so the bar reaches your belly. Self-check: with the bar hanging, your hands are a little outside your shoulders and your arms hang straight down. The common mistake is a very wide grip, which pulls the bar toward the chest and shortens the movement."
+          }
+        },
+        {
+          "id": "hinge-angle",
+          "text": {
+            "he": "ברכיים רכות, להתקפל מהאגן עד הטיה של כ־45–60 מעלות",
+            "en": "Soft knees, hinge at the hips to a 45–60° forward lean"
+          },
+          "detail": {
+            "he": "לשחרר מעט את הברכיים, כך שהשוקיים כמעט אנכיות, ולדחוף את האגן לאחור – כאילו סוגרים דלת של רכב עם הישבן – עד שהגו נוטה קדימה כ־45 עד 60 מעלות מהעמידה. במילים אחרות: החזה בערך 30–45 מעלות מעל המקביל לרצפה, קרוב יותר לאופקי מאשר לזקוף. בזווית הזו הגב מקבל משיכה ארוכה, והגב התחתון עדיין מסוגל להחזיק את המנח לאורך כל הסט. בדיקה: במראה מהצד, המוט תלוי ממש לפני הברכיים והמשקל באמצע כף הרגל. הטעות הנפוצה: לכרוע עם הברכיים במקום להתקפל מהאגן – ואז המוט נתקע בברכיים.",
+            "en": "Unlock your knees slightly, so your shins are nearly vertical, and push your hips back – as if closing a car door with your backside – until your torso leans forward about 45 to 60° from standing. In other words, your chest is about 30–45° above parallel to the floor, closer to horizontal than upright. At this angle the back gets a long pull while the lower back can still hold the position for the whole set. Self-check: in a side mirror, the bar hangs just in front of your knees and your weight is over mid-foot. The common mistake is squatting down with the knees instead of hinging at the hips – then the bar runs into the knees."
+          },
+          "diagram": {
+            "kind": "angle",
+            "subject": "torso",
+            "from": 45,
+            "to": 60,
+            "label": {
+              "he": "הטיה קדימה מהאנך",
+              "en": "Forward lean from vertical"
+            }
+          }
+        },
+        {
+          "id": "flat-back",
+          "text": {
+            "he": "גב ישר מהאגן ועד הראש, מבט לרצפה כמטר קדימה",
+            "en": "Flat back from hips to head, eyes on the floor a metre ahead"
+          },
+          "detail": {
+            "he": "לשמור על עמוד שדרה ארוך וניטרלי, כמו קרש – לא מעוגל ולא מקושת יותר מדי. הראש ממשיך את קו הגב, והמבט על הרצפה בערך מטר לפני כפות הרגליים. בתנוחה רכונה עם משקל, גב תחתון שמתעגל הוא הסיכון העיקרי לפציעה; הרמת הראש למראה מקפלת את הצוואר לאחור. בדיקה: מקל שמונח לאורך הגב היה נוגע בעצם הזנב, בגב העליון ובעורף. הטעות הנפוצה: לעגל את הגב התחתון כשהסט נעשה קשה, או למתוח את הראש למעלה כדי לראות את המראה.",
+            "en": "Keep your spine long and neutral, like a plank – not rounded and not over-arched. Your head continues the line of your back, eyes on the floor about a metre in front of your feet. In a bent-over position under load, a rounding lower back is the main injury risk; lifting the head to the mirror folds the neck backward. Self-check: a stick laid along your back would touch your tailbone, upper back and the back of your head. The common mistake is rounding the lower back as the set gets hard, or craning the head up to see the mirror."
+          },
+          "diagram": {
+            "kind": "pose",
+            "phase": 0.95,
+            "view": "side",
+            "highlight": [
+              "lumbar",
+              "thorax",
+              "headPivot"
+            ]
+          }
+        },
+        {
+          "id": "brace-breathe",
+          "text": {
+            "he": "לשאוף ולהדק בטן לפני כל חזרה, לנשוף כשהמוט מגיע לגוף",
+            "en": "Breathe in and brace before each rep, out as the bar reaches you"
+          },
+          "detail": {
+            "he": "כשהמוט תלוי למטה, לקחת נשימה עמוקה אל הבטן ולהדק את כל הגו, כמו לקראת מכה בבטן. להחזיק את ההידוק לאורך המשיכה, לנשוף כשהמוט מגיע לגוף, ולשאוף שוב בדרך למטה או בתחתית. ההידוק הוא מה שמגן על הגב התחתון בתנוחה הרכונה: גו 'מלא' ומהודק לא מתעגל. בדיקה: זווית הגו לא משתנה ברגע שמתחילים למשוך. הטעות הנפוצה: לשחרר את כל האוויר בתחילת המשיכה, ואז הגב מאבד את המנח.",
+            "en": "With the bar hanging, take a deep breath into your belly and tighten your whole trunk, as if bracing for a punch. Hold the brace through the pull, breathe out as the bar reaches your body, and breathe in again on the way down or at the bottom. The brace is what protects the lower back in the bent-over position: a 'full', tight torso doesn't round. Self-check: your torso angle doesn't change the moment you start pulling. The common mistake is letting all the air out at the start of the pull, so the back loses its position."
+          }
+        },
+        {
+          "id": "elbows-back",
+          "text": {
+            "he": "להוביל עם המרפקים אחורה, כ־45 מעלות מהגוף",
+            "en": "Drive your elbows back, about 45° out from your body"
+          },
+          "detail": {
+            "he": "לחשוב על הידיים כעל ווים ולמשוך עם המרפקים: הם נעים לאחור ולמעלה, אל מעבר לגו, בערך 45 מעלות מצדי הגוף – בין צמודים לגמרי לבין פתוחים לצדדים. בזווית הזו עובדים גם הרחב הגבי וגם שרירי הגב העליון שבין השכמות. מרפקים צמודים לגוף מעבירים את הדגש לרחב הגבי, ומרפקים פתוחים ל־90 מעלות מושכים את המוט אל החזה ומעבירים עבודה לכתף האחורית. בדיקה: למעלה המרפקים מעל קו הגב, והאמות בערך מאונכות לרצפה. הטעות הנפוצה: למשוך 'בידיים' – פרקי כף היד מתכופפים והמרפקים נעצרים מוקדם.",
+            "en": "Think of your hands as hooks and pull with your elbows: they travel back and up past your torso, about 45° out from your sides – between tucked in and flared out. At this angle both the lats and the upper-back muscles between the shoulder blades work. Elbows pinned to the body shift the emphasis to the lats, while elbows flared to 90° pull the bar toward the chest and shift work to the rear delts. Self-check: at the top your elbows are above the line of your back and your forearms are roughly perpendicular to the floor. The common mistake is pulling 'with the hands' – the wrists curl and the elbows stop short."
+          },
+          "diagram": {
+            "kind": "pose",
+            "phase": 0.32,
+            "view": "three-quarter",
+            "highlight": [
+              "lElbow",
+              "rElbow"
+            ]
+          }
+        },
+        {
+          "id": "pull-to-belly",
+          "text": {
+            "he": "למשוך את המוט לבטן העליונה, בין הצלעות לטבור",
+            "en": "Pull the bar to your upper belly, between your ribs and navel"
+          },
+          "detail": {
+            "he": "המוט נוגע, או כמעט נוגע, בבטן העליונה – בין תחתית הצלעות לטבור. בנקודה הזו האמות נשארות כמעט אנכיות, והמרפקים יכולים לנוע לאחור עד הסוף. משיכה גבוהה יותר, אל החזה, פותחת את המרפקים לצדדים ושולחת את המוט קדימה, אל מחוץ לאמצע כף הרגל. בדיקה: המוט נוגע בחולצה באותה נקודה בכל חזרה. הטעות הנפוצה: לעצור כמה סנטימטרים לפני הגוף – חצאי חזרות.",
+            "en": "The bar touches, or almost touches, your upper belly – between the bottom of your ribs and your navel. At this point your forearms stay nearly vertical and your elbows can travel all the way back. Pulling higher, toward the chest, flares the elbows and sends the bar forward, off the mid-foot. Self-check: the bar touches your shirt at the same spot every rep. The common mistake is stopping a few centimetres short of the body – half reps."
+          },
+          "diagram": {
+            "kind": "pose",
+            "phase": 0.32,
+            "view": "side",
+            "highlight": [
+              "belly",
+              "lGrip",
+              "lElbow"
+            ]
+          }
+        },
+        {
+          "id": "squeeze-blades",
+          "text": {
+            "he": "למעלה לקרב את השכמות ולהחזיק שנייה",
+            "en": "Squeeze your shoulder blades together at the top for a second"
+          },
+          "detail": {
+            "he": "כשהמוט מגיע לבטן, לקרב את השכמות זו לזו – כאילו מחזיקים עיפרון ביניהן – ולהחזיק בערך שנייה. בתחתית, כשהידיים מתיישרות, לתת לשכמות להיפתח ולהתרחק זו מזו; התנועה המלאה הזו של השכמות היא מה שמאמן את הגב העליון. בזמן הכיווץ הכתפיים נשארות רחוקות מהאוזניים – השכמות זזות אחורה, לא למעלה. התחושה הנכונה: השרירים שבין השכמות מתקשים. הטעות הנפוצה: למשוך את המוט בכתפיים למעלה, לכיוון הצוואר.",
+            "en": "When the bar reaches your belly, squeeze your shoulder blades together – as if holding a pencil between them – and hold for about a second. At the bottom, as your arms straighten, let the shoulder blades spread apart; this full movement of the blades is what trains the upper back. During the squeeze your shoulders stay away from your ears – the blades move back, not up. The right feel: the muscles between your shoulder blades go hard. The common mistake is shrugging the bar up toward the neck."
+          },
+          "diagram": {
+            "kind": "pose",
+            "phase": 0.32,
+            "view": "top",
+            "highlight": [
+              "upper-back"
+            ]
+          }
+        },
+        {
+          "id": "bar-path",
+          "text": {
+            "he": "המוט עולה ויורד בקו ישר, קרוב לרגליים",
+            "en": "The bar moves up and down in a straight line, close to your legs"
+          },
+          "detail": {
+            "he": "המוט תלוי מתחת לכתפיים, ממש לפני הברכיים, ונע בקו כמעט אנכי עד הבטן וחזרה – נוטה מעט לכיוון הגוף ונשאר מעל אמצע כף הרגל. כשהמוט בורח קדימה, הוא מושך את הגוף איתו, המשקל עובר לבהונות והגב התחתון סופג עומס. בדיקה: המשקל נשאר באמצע כף הרגל, לא בבהונות ולא בעקבים, והמוט לא נתקל בברכיים. הטעות הנפוצה: להניף את המוט בקשת קדימה ולמעלה.",
+            "en": "The bar hangs under your shoulders, just in front of your knees, and moves in a near-vertical line up to your belly and back – slanting slightly toward your body and staying over mid-foot. When the bar drifts forward, it pulls your body with it, your weight shifts to your toes and the lower back takes the load. Self-check: your weight stays over mid-foot, not the toes or heels, and the bar doesn't hit your knees. The common mistake is swinging the bar in an arc forward and up."
+          },
+          "diagram": {
+            "kind": "path",
+            "shape": "vertical",
+            "label": {
+              "he": "קו כמעט אנכי, מעל אמצע כף הרגל",
+              "en": "Near-vertical line, over mid-foot"
+            }
+          }
+        },
+        {
+          "id": "no-heaving",
+          "text": {
+            "he": "הגו נשאר קבוע – לא להזדקף ולא לזרוק עם האגן",
+            "en": "Keep your torso still – no standing up or heaving with the hips"
+          },
+          "detail": {
+            "he": "זווית הגו נשארת זהה מהחזרה הראשונה ועד האחרונה; רק הידיים והשכמות זזות. כשמזדקפים קצת בכל חזרה וזורקים עם האגן, התנופה מרימה את המוט במקום הגב, והגב התחתון חוטף טלטלה בכל חזרה. אם אי אפשר לחתור בלי תנופה, המשקל כבד מדי – להוריד משקל או לעבור לחתירה עם תמיכת חזה. בדיקה: הראש נשאר באותו גובה לאורך כל החזרה. הטעות הנפוצה: הגו מזדקף יותר ויותר ככל שהסט מתקדם.",
+            "en": "Your torso angle stays the same from the first rep to the last; only your arms and shoulder blades move. When you stand up a little on every rep and throw your hips, momentum lifts the bar instead of your back, and the lower back gets jolted on every rep. If you can't row without heaving, the weight is too heavy – lower it or switch to a chest-supported row. Self-check: your head stays at the same height throughout the rep. The common mistake is the torso getting more and more upright as the set goes on."
+          }
+        },
+        {
+          "id": "tempo",
+          "text": {
+            "he": "משיכה חדה, שנייה למעלה, שתי שניות למטה",
+            "en": "Pull crisply, hold a second at the top, lower in 2 seconds"
+          },
+          "detail": {
+            "he": "למשוך בחדות, בערך בשנייה, להחזיק את הכיווץ שנייה, ולהוריד בשליטה בערך שתי שניות עד ידיים ישרות, שם השכמות נפתחות. ההורדה המבוקרת שומרת על גו יציב; כשנותנים למוט ליפול, הוא מושך את הגב ממקומו. אפשר לספור: 'משיכה', 'עצירה', 'אחת־שתיים' למטה. הטעות הנפוצה: להפיל את המוט ולהקפיץ אותו ישר לחזרה הבאה.",
+            "en": "Pull crisply, in about a second, hold the squeeze for a second, and lower under control over about two seconds to straight arms, where the shoulder blades spread. The controlled lowering keeps your torso steady; when you let the bar drop, it yanks your back out of position. Count: 'pull', 'hold', 'one-two' down. The common mistake is dropping the bar and bouncing it straight into the next rep."
+          },
+          "diagram": {
+            "kind": "tempo",
+            "phases": [
+              {
+                "label": {
+                  "he": "משיכה",
+                  "en": "Pull"
+                },
+                "sec": 1
+              },
+              {
+                "label": {
+                  "he": "עצירה",
+                  "en": "Squeeze"
+                },
+                "sec": 1
+              },
+              {
+                "label": {
+                  "he": "הורדה",
+                  "en": "Lower"
+                },
+                "sec": 2
+              }
+            ]
+          }
+        }
+      ],
+      "setupCard": {
+        "stance": {
+          "he": "רגליים ברוחב אגן, אצבעות מעט החוצה; ברכיים כפופות קלות, שוקיים כמעט אנכיות.",
+          "en": "Feet hip width, toes slightly out; knees softly bent, shins nearly vertical."
+        },
+        "position": {
+          "he": "גו נוטה קדימה כ־45–60 מעלות מהאנך, גב ישר; המוט תלוי בידיים ישרות מתחת לכתפיים, ממש לפני הברכיים.",
+          "en": "Torso leaning forward about 45–60° from vertical, flat back; the bar hangs at arm's length under the shoulders, just in front of the knees."
+        },
+        "machine": [
+          {
+            "label": {
+              "he": "ווים במתקן",
+              "en": "Rack hooks"
+            },
+            "value": {
+              "he": "באמצע הירך – או להרים את המוט מהרצפה כמו בדדליפט",
+              "en": "At mid-thigh – or lift the bar from the floor like a deadlift"
+            }
+          },
+          {
+            "label": {
+              "he": "אחיזה",
+              "en": "Grip"
+            },
+            "value": {
+              "he": "עליונה, מעט רחבה מהכתפיים, אגודל סגור",
+              "en": "Overhand, a little wider than the shoulders, thumbs wrapped"
+            }
+          }
+        ]
+      }
     }
   },
   {
@@ -10594,8 +11689,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Knee and hand on the bench, support hand under the shoulder"
           },
           "detail": {
-            "he": "להניח על ספסל שטוח את הברך והיד של הצד שלא עובד (ברך ויד שמאל כשחותרים ביד ימין), ואת כף הרגל השנייה על הרצפה, מעט הצידה. יד התמיכה ישרה וכף היד מתחת לכתף או מעט לפניה, כך שהיא משמשת עמוד שמחזיק את הגו. זה מוריד את העומס מהגב התחתון ומאפשר להתרכז רק ביד שמושכת. אם יד התמיכה רחוקה קדימה, מרגישים שהמשקל גולש קדימה והגב מתחיל להתעגל. מרפק תמיכה כפוף או לא יציב נגמר בדרך כלל בסיבוב של הגו.",
-            "en": "Put the knee and hand of the non-working side on a flat bench (left knee and left hand when rowing with the right arm), and the other foot on the floor, a little out to the side. The support arm is straight with the hand under the shoulder or just ahead of it, so it works like a pillar holding up your torso. This takes the load off the lower back and lets you focus only on the pulling arm. If the support hand is far forward, you'll feel your weight sliding ahead and your back starting to round. A bent or wobbly support elbow usually ends with the torso twisting."
+            "he": "להניח על ספסל שטוח את הברך והיד של הצד שלא עובד (ברך ויד שמאל כשחותרים ביד ימין), ואת כף הרגל השנייה על הרצפה, מעט הצידה ולאחור. יד התמיכה ישרה וכף היד מתחת לכתף או מעט לפניה, כך שהזרוע משמשת עמוד שמחזיק את פלג הגוף העליון. הבסיס של שלוש נקודות מוריד עומס מהגב התחתון ומאפשר להתרכז רק ביד שמושכת. התחושה היא של יציבות מלאה: אפשר להזיז את היד העובדת בלי שהגו יזוז בכלל. כשכף היד רחוקה מדי קדימה או שהמרפק שלה רפוי, הגו צונח או מתחיל להסתובב בכל חזרה.",
+            "en": "Put the knee and hand of the non-working side on a flat bench (left knee and left hand when rowing with the right arm), and the other foot on the floor, a little out to the side and back. The support arm is straight with the hand under the shoulder or just ahead of it, so it works like a pillar holding up your upper body. This three-point base takes load off the lower back and lets you focus only on the pulling arm. It should feel completely stable: you can move the working arm without the torso moving at all. When the support hand is too far forward or its elbow goes soft, the torso sags or starts to twist with every rep."
           },
           "diagram": {
             "kind": "pose",
@@ -10714,8 +11809,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "The hand is a hook: forearm vertical, wrist straight"
           },
           "detail": {
-            "he": "לאחוז במשקולת בחוזקה אבל בלי למעוך אותה, ולשמור על האמה תלויה בערך אנכית לאורך כל המשיכה. כשהאמה אנכית, היד הקדמית לא יכולה ״לכופף״ את המשקל למעלה, והגב נאלץ לעשות את המשיכה. שורש כף היד ישר — לא מקופל פנימה ולא מכופף לאחור. בדיקה למעלה: המשקולת נמצאת ממש מתחת למרפק, לא לפניו. לחיצה חזקה מדי על הידית ושורש כף יד מקופל הם בדרך כלל סימן שהיד לקחה פיקוד.",
-            "en": "Hold the dumbbell firmly but without crushing it, and keep the forearm hanging roughly vertical through the whole pull. When the forearm stays vertical, the biceps can't curl the weight up and the back has to do the pulling. Keep the wrist straight — not curled in and not bent back. Check at the top: the dumbbell is right under the elbow, not in front of it. Squeezing the handle as hard as you can and bending the wrist usually means the arm has taken over."
+            "he": "לאחוז במשקולת בחוזקה אבל בלי למעוך אותה, ולתת לאמה להישאר תלויה בערך אנכית לאורך כל המשיכה. כשהאמה אנכית, כף היד היא רק וו שמחבר את המשקולת למרפק, והגב עושה את רוב המשיכה במקום שהיד הקדמית ״תכופף״ את המשקל למעלה. שורש כף היד ישר — לא מקופל פנימה ולא מכופף לאחור. בדיקה למעלה: המשקולת נמצאת ממש מתחת למרפק, לא לפניו. אחיזה מעוכה ושורש כף יד מקופל הם בדרך כלל סימן שהיד לקחה פיקוד.",
+            "en": "Hold the dumbbell firmly without crushing it, and let the forearm hang roughly vertical through the whole pull. With the forearm vertical, the hand is just a hook connecting the dumbbell to the elbow, so the back does most of the pulling instead of the biceps curling the weight up. Keep the wrist straight — not curled in and not bent back. Check at the top: the dumbbell is right under the elbow, not in front of it. A white-knuckle grip and a curled wrist usually mean the arm has taken over."
           },
           "diagram": {
             "kind": "pose",
@@ -10982,8 +12077,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Lean the torso slightly forward to work the chest"
           },
           "detail": {
-            "he": "לתת לחזה להתקדם מעט מעל הידיים, כשהאגן והברכיים הכפופות מאחור משמשים משקל נגדי. ההטיה קדימה מכניסה את החזה התחתון לתנועה; גו זקוף מעביר יותר עבודה ליד האחורית. באנימציה ההטיה גדלה מכ־15° למעלה לכ־30° בתחתית — זה טבעי, אבל לא ״להתקפל״ פתאום קדימה כדי לברוח מהתחתית. הגב נשאר ישר: ההטיה מגיעה מכל הגוף, לא מעיגול של הגב העליון.",
-            "en": "Let the chest come slightly forward over the hands, with the hips and bent knees behind you as a counterweight. The forward lean brings the lower chest into the movement; staying upright shifts more of the work to the triceps. In the animation the lean grows from about 15° at the top to about 30° at the bottom — that's natural, but don't suddenly fold forward to escape the bottom. Keep the back straight: the lean comes from the whole body, not from rounding the upper back."
+            "he": "לתת לחזה להתקדם מעט מעל הידיים, כשהאגן והברכיים הכפופות מאחור משמשים משקל נגדי. ההטיה קדימה מכניסה את החזה התחתון לעבודה; גו זקוף מעביר יותר עבודה ליד האחורית. ההטיה גדלה באופן טבעי מכ־15° למעלה לכ־30° בתחתית, אבל בלי ״להתקפל״ פתאום קדימה כדי לברוח מהתחתית. בדיקה מהצד: הכתפיים נמצאות מעט לפני הידיים והגב ישר — ההטיה מגיעה מכל הגוף, לא מעיגול של הגב העליון.",
+            "en": "Let the chest come slightly forward over the hands, with the hips and bent knees behind you as a counterweight. The forward lean brings the lower chest into the work; an upright torso shifts more of it to the triceps. The lean naturally grows from about 15° at the top to about 30° at the bottom, but don't suddenly fold forward to escape the bottom. Check from the side: the shoulders are slightly ahead of the hands and the back is straight — the lean comes from the whole body, not from rounding the upper back."
           },
           "diagram": {
             "kind": "angle",
@@ -11003,8 +12098,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Elbows travel back, not out to the sides"
           },
           "detail": {
-            "he": "בירידה, לכוון את המרפקים לאחור, קרוב לגוף, עם פתיחה קלה בלבד. מרפקים שנפתחים לצדדים מסובבים את הזרוע בתוך מפרק הכתף ומעמיסים על קדמת הכתף — הסיבה הנפוצה ביותר לכאבים במקבילים. האמות נשארות קרובות לאנכי, כך שכפות הידיים נמצאות בערך מתחת למרפקים. בדיקה מאחור או בסרטון: המרפקים כמעט לא בולטים מעבר לקו הגוף.",
-            "en": "As you lower, point the elbows behind you, close to the body, with only a slight flare. Wide-flaring elbows twist the upper arm in the shoulder socket and load the front of the shoulder — the most common source of dip pain. Keep the forearms close to vertical so the hands stay roughly under the elbows. Check from behind or in a video: the elbows barely stick out past the line of the body."
+            "he": "בירידה, לכוון את המרפקים לאחור, קרוב לגוף, עם פתיחה קלה בלבד. מרפקים שנפתחים לצדדים מסובבים את הזרוע פנימה בתוך מפרק הכתף ומעמיסים על קדמת הכתף — אחת הסיבות הנפוצות לכאבים במקבילים. האמות נשארות קרובות לאנכי, כך שכפות הידיים נמצאות בערך מתחת למרפקים. בדיקה מאחור או בסרטון: המרפקים כמעט לא בולטים מעבר לקו הגוף.",
+            "en": "As you lower, point the elbows behind you, close to the body, with only a slight flare. Wide-flaring elbows rotate the upper arm inward in the shoulder socket and load the front of the shoulder — one of the most common reasons dips hurt. Keep the forearms close to vertical so the hands stay roughly under the elbows. Check from behind or in a video: the elbows barely stick out past the line of the body."
           },
           "diagram": {
             "kind": "pose",
@@ -11049,7 +12144,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Keep the chest proud; don't let the shoulders roll forward"
           },
           "detail": {
-            "he": "בתחתית, לשמור על עצמות הבריח רחבות ועל השכמות מוחזקות בעדינות לאחור ולמטה. כשהכתפיים מתגלגלות קדימה והגב העליון מתעגל, החלק הקדמי של מפרק הכתף נלחץ תחת העומס. לחשוב על חזה גאה, כמו בעמידת דום — גם כשהגו נוטה קדימה. אם אי אפשר להחזיק את המנח הזה בתחתית, העומק גדול מדי בינתיים.",
+            "he": "בתחתית, לשמור על עצמות הבריח רחבות ועל השכמות מוחזקות בעדינות לאחור ולמטה. כשהכתפיים מתגלגלות קדימה והגב העליון מתעגל, החלק הקדמי של מפרק הכתף נלחץ תחת העומס. לחשוב על חזה פתוח ומורם, כמו בעמידת דום — גם כשהגו נוטה קדימה. אם אי אפשר להחזיק את המנח הזה בתחתית, העומק גדול מדי בינתיים.",
             "en": "At the bottom, keep the collarbones wide and the shoulder blades gently held back and down. When the shoulders roll forward and the upper back rounds, the front of the shoulder joint gets squeezed under the load. Think of a proud chest, like standing at attention — even while leaning forward. If you can't hold this position at the bottom, the depth is too much for now."
           }
         },
@@ -11093,11 +12188,11 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "push-bars-down",
           "text": {
-            "he": "לדחוף את המקבילים למטה כדי לעלות; לסיים גבוה בלי למשוך כתפיים",
+            "he": "לדחוף את המקבילים למטה כדי לעלות; לסיים גבוה בלי להרים כתפיים",
             "en": "Push the bars down to rise; finish tall without shrugging"
           },
           "detail": {
-            "he": "לעלות בדחיפה של המקבילים לכיוון הרצפה, כאילו מנסים לכופף אותם, עד יישור המרפקים. כך הכתפיים נשארות למטה, והחזה והיד האחורית עובדים יחד. לסיים עם ידיים ישרות אבל בלי למשוך כתפיים: גם למעלה הכתפיים רחוקות מהאוזניים. העבודה מורגשת בחזה ובגב הזרוע — לא בצוואר.",
+            "he": "לעלות בדחיפה של המקבילים לכיוון הרצפה, כאילו מנסים לכופף אותם, עד יישור המרפקים. כך הכתפיים נשארות למטה, והחזה והיד האחורית עובדים יחד. לסיים עם ידיים ישרות אבל בלי להרים את הכתפיים: גם למעלה הכתפיים רחוקות מהאוזניים. העבודה מורגשת בחזה ובגב הזרוע — לא בצוואר.",
             "en": "Drive up by pushing the bars toward the floor as if you were trying to bend them, until the elbows are straight. This keeps the shoulders down and lets the chest and triceps work together. Finish with straight arms but don't shrug: the shoulders stay away from the ears at the top too. You should feel the chest and the back of the arms working — not the neck."
           }
         },
@@ -11276,8 +12371,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Hands slightly wider than the shoulders, fingers forward"
           },
           "detail": {
-            "he": "להניח את כפות הידיים מעט מחוץ לרוחב הכתפיים, בגובה כזה שבתחתית החזרה הן יהיו מתחת למרפקים, ליד החזה התחתון. לפרוש את האצבעות וללחוץ את כל כף היד לרצפה, במיוחד את בסיס האגודל והאצבע המורה. כך בתחתית הידיים נמצאות בערך מתחת למרפקים והאמות קרובות לאנכי — המנח החזק והידידותי ביותר לכתפיים. ידיים רחוקות מדי קדימה, בגובה הפנים, מעמיסות על קדמת הכתפיים.",
-            "en": "Place the hands a little wider than the shoulders, at a height that puts them under the elbows and beside the lower chest at the bottom of the rep. Spread the fingers and press the whole palm into the floor, especially the base of the thumb and index finger. That way, at the bottom the hands are roughly under the elbows and the forearms close to vertical — the strongest and most shoulder-friendly position. Hands too far forward, up by the face, overload the front of the shoulders."
+            "he": "להניח את כפות הידיים מעט מחוץ לרוחב הכתפיים, כשלמעלה שורשי כף היד נמצאים מתחת לכתפיים או מעט לכיוון הרגליים. בירידה הגוף נע מעט קדימה, ולכן בתחתית הידיים מגיעות לצד החזה התחתון, בערך מתחת למרפקים — המנח החזק והידידותי ביותר לכתפיים. לפרוש את האצבעות וללחוץ את כל כף היד לרצפה, במיוחד את בסיס האגודל והאצבע המורה. ידיים רחוקות מדי קדימה, בגובה הפנים, מעמיסות על קדמת הכתפיים; ידיים צרות בהרבה מהכתפיים הופכות את התרגיל לשכיבת סמיכה ליד אחורית.",
+            "en": "Place the hands a little wider than the shoulders, with the wrists under the shoulders or slightly toward your feet at the top. As you lower, the body moves forward a little, so at the bottom the hands end up beside the lower chest, roughly under the elbows — the strongest and most shoulder-friendly position. Spread the fingers and press the whole palm into the floor, especially the base of the thumb and index finger. Hands too far forward, up by the face, overload the front of the shoulders; hands much narrower than the shoulders turn it into a triceps push-up."
           },
           "diagram": {
             "kind": "pose",
@@ -11296,8 +12391,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Screw the hands into the floor to set the shoulders"
           },
           "detail": {
-            "he": "בלי להזיז את הידיים, לנסות ״לסובב״ אותן החוצה נגד הרצפה, כאילו מבריגים כל יד לתוך הרצפה: יד ימין עם כיוון השעון, יד שמאל נגד כיוון השעון. קפלי המרפקים יפנו מעט קדימה. הסיבוב הקטן הזה מותח את השרירים סביב הכתף ועוזר למרפקים להישאר בכ־45° במקום להיפתח לצדדים. זו תחושה של מתח, לא תנועה שרואים.",
-            "en": "Without moving the hands, try to turn them outward against the floor, as if screwing each hand into it: right hand clockwise, left hand counterclockwise. The creases of your elbows will turn slightly forward. This small outward twist tightens the muscles around the shoulder and helps the elbows stay at about 45° instead of flaring. It's a feeling of tension, not a visible movement."
+            "he": "בלי להזיז את הידיים, לנסות ״לסובב״ אותן החוצה נגד הרצפה, כאילו מבריגים כל יד לתוך הרצפה: במבט מלמעלה, יד ימין עם כיוון השעון ויד שמאל נגד כיוון השעון. פנים המרפקים יפנו מעט קדימה. הסיבוב הקטן הזה מפעיל את השרוול המסובב — השרירים הקטנים שסביב הכתף — ועוזר למרפקים להישאר בכ־45° במקום להיפתח לצדדים. זו תחושה של מתח בכתפיים ובבתי השחי, לא תנועה שרואים — כפות הידיים לא זזות ממקומן.",
+            "en": "Without moving the hands, try to turn them outward against the floor, as if screwing each hand into it: seen from above, the right hand turns clockwise and the left counterclockwise. The insides of your elbows will turn slightly forward. This small twist switches on the rotator cuff — the small muscles around the shoulder — and helps the elbows stay at about 45° instead of flaring. It's a feeling of tension in the shoulders and armpits, not a visible movement — the hands stay where they are."
           }
         },
         {
@@ -11339,8 +12434,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Elbows back at about 45° — an arrow, not a T"
           },
           "detail": {
-            "he": "בירידה המרפקים נעים לאחור, לכיוון הרגליים, בזווית של כ־45° מצדי הגוף. במבט מלמעלה, הגוף והידיים נראים כמו חץ שמצביע קדימה. מרפקים פתוחים ל־90° (צורת T) לוחצים על קדמת הכתף; מרפקים שצמודים לצלעות מעבירים את רוב העבודה ליד האחורית. משהו בין 30° ל־45° מתאים לרוב הכתפיים.",
-            "en": "As you lower, the elbows travel back toward your feet at roughly 45° from the sides of your body. Seen from above, your body and arms look like an arrow pointing forward. Elbows flared to 90° (a T shape) jam the front of the shoulder; elbows glued to the ribs shift most of the work to the triceps. Somewhere between 30° and 45° suits most shoulders."
+            "he": "בירידה המרפקים נעים לאחור, לכיוון הרגליים, בזווית של כ־45° מצדי הגוף. במבט מלמעלה, הגוף והידיים נראים כמו חץ שמצביע קדימה. מרפקים פתוחים ל־90° (צורת T) לוחצים על קדמת הכתף; מרפקים שצמודים לצלעות מעבירים יותר עבודה ליד האחורית. משהו בין 30° ל־45° מתאים לרוב הכתפיים.",
+            "en": "As you lower, the elbows travel back toward your feet at roughly 45° from the sides of your body. Seen from above, your body and arms look like an arrow pointing forward. Elbows flared to 90° (a T shape) jam the front of the shoulder; elbows glued to the ribs shift more of the work to the triceps. Somewhere between 30° and 45° suits most shoulders."
           },
           "diagram": {
             "kind": "compare",
@@ -11383,6 +12478,15 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "detail": {
             "he": "לרדת עד שהחזה בערך בגובה אגרוף מעל הרצפה, כשכל הגוף יורד יחד. החזה מגיע ראשון; אם האף או המצח מגיעים קודם — הראש צונח והחזרה מתקצרת. ירידה מלאה מותחת את החזה ומוציאה את המקסימום מכל חזרה. אם אי אפשר להגיע לעומק הזה בטכניקה טובה, להניח את הידיים על ספסל ולהנמיך אותו בהדרגה לאורך השבועות.",
             "en": "Go down until your chest is about a fist's height above the floor, with the whole body descending together. The chest arrives first; if your nose or forehead gets there first, you're dropping the head and shortening the rep. Full depth stretches the chest and gets the most out of every rep. If you can't reach this depth with good form, put your hands on a bench and lower it gradually over the weeks."
+          },
+          "diagram": {
+            "kind": "pose",
+            "phase": 0.58,
+            "view": "side",
+            "highlight": [
+              "chest",
+              "headPivot"
+            ]
           }
         },
         {
@@ -11392,8 +12496,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Push the floor away and spread the shoulder blades at the top"
           },
           "detail": {
-            "he": "לדחוף את הרצפה ולהרחיק אותה עד שהידיים ישרות. למעלה, לדחוף עוד קצת כך שהשכמות מתרחקות זו מזו סביב בית החזה. הקטע האחרון הזה מפעיל את השריר המשונן הקדמי — השריר בצד הצלעות שאחראי לתנועה בריאה של השכמות. לא לתת לחזה לשקוע בין השכמות למעלה: האזור שביניהן צריך להרגיש מלא, לא שקוע.",
-            "en": "Press up by pushing the floor away from you until the arms are straight. At the top, push a little further so the shoulder blades slide apart around the ribs. This last bit works the serratus anterior, the muscle on the side of the ribs that keeps the shoulder blades moving well. Don't let the chest sink between the shoulder blades at the top — the area between them should feel full, not hollow."
+            "he": "לדחוף את הרצפה ולהרחיק אותה עד שהידיים ישרות. למעלה, לדחוף עוד קצת כך שהשכמות מתרחקות זו מזו סביב בית החזה. הקטע האחרון הזה מפעיל את השריר המשונן הקדמי — השריר בצד הצלעות שאחראי לתנועה בריאה של השכמות. לא לתת לגב העליון לשקוע בין השכמות למעלה: האזור שביניהן צריך להרגיש מלא, לא שקוע.",
+            "en": "Press up by pushing the floor away from you until the arms are straight. At the top, push a little further so the shoulder blades slide apart around the ribs. This last bit works the serratus anterior, the muscle on the side of the ribs that keeps the shoulder blades moving well. Don't let the upper back sag down between the shoulder blades at the top — the area between them should feel full, not hollow."
           }
         },
         {
@@ -11591,7 +12695,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "hip-width-feet",
           "text": {
-            "he": "רוחב אגן בין הרגליים לצדדים — לא כמו על חבל",
+            "he": "רוחב אגן בין הרגליים לצדדים — לא בקו אחד כמו על חבל",
             "en": "Feet hip width apart side to side — not on a tightrope"
           },
           "detail": {
@@ -11628,8 +12732,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Drop the back knee straight down toward the floor"
           },
           "detail": {
-            "he": "לרדת כמו מעלית, לא קדימה כמו בלאנג׳: הברך האחורית יורדת ישר למטה והגוף שוקע בין הרגליים. ירידה ישרה משאירה את המשקל מעל העקב הקדמי ואת העומס על הברך הקדמית סביר. לרדת עד שהירך הקדמית בערך מקבילה לרצפה והברך האחורית כמה סנטימטרים מעליה. אם נסחפים קדימה במקום למטה, העקב הקדמי מתרומם והברך סופגת את העומס.",
-            "en": "Go down like an elevator, not forward like a lunge: the rear knee travels straight down and the body sinks between the feet. Going straight down keeps the weight over the front heel and the load on the front knee reasonable. Descend until the front thigh is about parallel to the floor and the rear knee is a few centimeters above it. If you drift forward instead of down, the front heel lifts and the knee takes the strain."
+            "he": "לרדת כמו מעלית, לא קדימה כמו בלאנג׳: הברך האחורית יורדת ישר למטה והגוף שוקע בין הרגליים. ירידה ישרה משאירה את המשקל מעל אמצע כף הרגל הקדמית ואת העומס על הברך הקדמית סביר. לרדת עד שהירך הקדמית בערך מקבילה לרצפה והברך האחורית כמה סנטימטרים מעליה. אם נסחפים קדימה במקום למטה, העקב הקדמי מתרומם והברך סופגת את העומס.",
+            "en": "Go down like an elevator, not forward like a lunge: the rear knee travels straight down and the body sinks between the feet. Going straight down keeps the weight over the middle of the front foot and the load on the front knee reasonable. Descend until the front thigh is about parallel to the floor and the rear knee is a few centimeters above it. If you drift forward instead of down, the front heel lifts and the knee takes the strain."
           },
           "diagram": {
             "kind": "path",
@@ -11667,17 +12771,17 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Lean slightly forward for glutes, stay upright for quads"
           },
           "detail": {
-            "he": "הגב ישר, ואת ההטיה בוחרים בכוונה. הטיה קדימה מהירכיים, בכ־20–30°, מותחת יותר את הישבן של הרגל הקדמית; גו זקוף יותר מעביר יותר עבודה לארבע ראשי שבקדמת הירך. שתי האפשרויות נכונות, כל עוד ההטיה מגיעה מהירכיים ולא מעיגול של הגב. באנימציה רואים הטיה קלה (כ־10°) שגדלה לכ־20° בתחתית.",
-            "en": "Keep your back straight and choose the lean on purpose. Leaning forward from the hips, about 20–30°, stretches the front leg's glute more; a more upright torso puts more of the work on the quadriceps at the front of the thigh. Both are correct, as long as the lean comes from the hips and not from rounding the back. The animation shows a light lean (about 10°) that grows to about 20° at the bottom."
+            "he": "הגב ישר, ואת ההטיה בוחרים בכוונה. הטיה קדימה מהירכיים, בכ־20–30°, מותחת יותר את הישבן של הרגל הקדמית, ובתחתית מרגישים מתיחה עמוקה בישבן; גו זקוף יותר מעביר יותר עבודה לארבע ראשי, ומרגישים שריפה בקדמת הירך. שתי האפשרויות נכונות, כל עוד ההטיה מגיעה מהירכיים ולא מעיגול של הגב. באנימציה רואים דרך אמצע: הטיה קלה של כ־10° שגדלה לכ־20° בתחתית.",
+            "en": "Keep your back straight and choose the lean on purpose. Leaning forward from the hips, about 20–30°, stretches the front leg’s glute more, and you feel a deep stretch in the buttock at the bottom; a more upright torso puts more of the work on the quadriceps, and you feel it burn at the front of the thigh. Both are correct, as long as the lean comes from the hips and not from rounding the back. The animation shows the middle ground: a light lean of about 10° that grows to about 20° at the bottom."
           },
           "diagram": {
             "kind": "angle",
             "from": 10,
-            "to": 20,
+            "to": 30,
             "subject": "torso",
             "label": {
-              "he": "כ־10–20° קדימה",
-              "en": "~10–20° forward"
+              "he": "כ־10° יותר ארבע ראשי · כ־30° יותר ישבן",
+              "en": "~10° more quads · ~30° more glutes"
             }
           }
         },
@@ -11904,8 +13008,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Padded bar in the hip crease; the hands only steady it"
           },
           "detail": {
-            "he": "לגלגל את המוט על הרגליים עד שהוא יושב בקפל שבין הירכיים לבטן, ממש מעל עצמות האגן. להשתמש בכרית עבה או במגבת מקופלת — המוט לוחץ על עצם ויכול להשאיר כחולים. להחזיק אותו בשתי ידיים ממש מחוץ לאגן רק כדי שלא יתגלגל; הידיים לא מרימות כלום. במשקלים כבדים, פלטות בקוטר מלא מאפשרות למוט לעבור מעל האגן בתחתית.",
-            "en": "Roll the bar over your legs until it sits in the crease between your thighs and belly, right over the hip bones. Use a thick pad or a folded towel — the bar presses on bone and can bruise. Hold it with both hands just outside the hips only to stop it rolling; the arms don't lift anything. With heavy loads, full-size plates let the bar clear your hips at the bottom."
+            "he": "לגלגל את המוט על הרגליים עד שהוא יושב בקפל שבין הירכיים לבטן, ממש מתחת לעצמות האגן הבולטות שבקדמת הגוף. להשתמש בכרית עבה או במגבת מקופלת — המוט לוחץ על עצם ויכול להשאיר כחולים. להחזיק אותו בשתי ידיים ממש מחוץ לאגן רק כדי שלא יתגלגל; הידיים לא מרימות כלום. במשקלים כבדים, פלטות בקוטר מלא מאפשרות למוט לעבור מעל האגן בתחתית.",
+            "en": "Roll the bar over your legs until it sits in the crease between your thighs and belly, just below the bony points at the front of your hips. Use a thick pad or a folded towel — the bar presses on bone and can bruise. Hold it with both hands just outside the hips only to stop it rolling; the arms don't lift anything. With heavy loads, full-size plates let the bar clear your hips at the bottom."
           }
         },
         {
@@ -11943,6 +13047,15 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "detail": {
             "he": "להכניס מעט את הסנטר ולהסתכל קדימה, לכיוון הברכיים, לאורך כל החזרה — לא לתקרה. כשהראש נשאר קדימה, הצלעות נשארות למטה והגו נע כגוש אחד סביב הספסל. זריקת הראש לאחור מרימה את הצלעות וגורמת לגב התחתון להתקשת למעלה. למעלה, המבט על הברכיים או ממש מעליהן.",
             "en": "Keep the chin slightly tucked and look forward, toward your knees, through the whole rep — not up at the ceiling. With the head forward, the ribs stay down and the torso moves as one block around the bench. Throwing the head back pulls the ribs up and lets the lower back arch at the top. At the top, your eyes are on your knees or just above them."
+          },
+          "diagram": {
+            "kind": "pose",
+            "phase": 0.37,
+            "view": "side",
+            "highlight": [
+              "headPivot",
+              "neckBase"
+            ]
           }
         },
         {
@@ -12243,12 +13356,12 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "ribs-down-tilt",
           "text": {
-            "he": "צלעות למטה, אגן מעט פנימה",
+            "he": "צלעות למטה, להכניס מעט את האגן",
             "en": "Ribs down, tuck the pelvis slightly"
           },
           "detail": {
-            "he": "לקרב בעדינות את הצלעות התחתונות לאגן ולהטות את האגן מעט לאחור, כאילו מושכים את אבזם החגורה לכיוון הסנטר. ההטיה הקטנה הזאת משטיחה את הגב התחתון ומכריחה את שרירי הבטן לעבוד קשה יותר — מחקרים מראים פעילות בטן גבוהה יותר מאשר בפלאנק ״רפוי״. מרגישים מיד את הבטן התחתונה מתכווצת. לא להגזים עד גב עגול; מדובר בתנועה של כמה סנטימטרים.",
-            "en": "Gently bring the lower ribs toward the hips and tilt the pelvis slightly backward, as if pulling your belt buckle toward your chin. This small tilt flattens the lower back and makes the abdominal muscles work harder — studies show more ab activity than in a relaxed plank. You should feel the lower abs tighten right away. Don't overdo it into a rounded back; it's a movement of a few centimeters."
+            "he": "לקרב בעדינות את הצלעות התחתונות לאגן ולהטות את האגן מעט לאחור, כאילו מושכים את אבזם החגורה לכיוון הסנטר. ההטיה הקטנה הזאת משטיחה את הגב התחתון ומכריחה את שרירי הבטן לעבוד קשה יותר — במחקר EMG ההטיה הזאת העלתה את הפעילות של שרירי הבטן האלכסוניים לעומת פלאנק רגיל. מרגישים מיד את הבטן התחתונה מתכווצת. לא להגזים עד גב עגול; מדובר בתנועה של כמה סנטימטרים.",
+            "en": "Gently bring the lower ribs toward the hips and tilt the pelvis slightly backward, as if pulling your belt buckle toward your chin. This small tilt flattens the lower back and makes the abdominal muscles work harder — in an EMG study the tilt raised oblique activity compared with a regular plank. You should feel the lower abs tighten right away. Don't overdo it into a rounded back; it's a movement of a few centimeters."
           }
         },
         {
@@ -12258,16 +13371,16 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Push the floor away with your forearms"
           },
           "detail": {
-            "he": "ללחוץ את האמות למזרן כך שהשכמות מתרחקות מעט זו מזו והגב העליון ״מתמלא״. בלי זה, החזה שוקע בין השכמות והמשקל נתלה על מפרקי הכתפיים. לחשוב על הרחקת הרצפה בעוד סנטימטר אחד. האזור שבין השכמות צריך להרגיש מלא ויציב, לא שקוע.",
-            "en": "Press the forearms into the mat so the shoulder blades spread slightly and the upper back fills out. Without this, the chest sinks between the shoulder blades and your weight hangs on the shoulder joints. Think of pushing the floor one centimeter away from you. The area between the shoulder blades should feel full and firm, not hollow."
+            "he": "ללחוץ את האמות למזרן כך שהשכמות מתרחקות מעט זו מזו והגב העליון ״מתמלא״. בלי זה, הגב העליון שוקע בין השכמות והמשקל נתלה על מפרקי הכתפיים. לחשוב על הרחקת הרצפה בעוד סנטימטר אחד. האזור שבין השכמות צריך להרגיש מלא ויציב, לא שקוע.",
+            "en": "Press the forearms into the mat so the shoulder blades spread slightly and the upper back fills out. Without this, the upper back sags between the shoulder blades and your weight hangs on the shoulder joints. Think of pushing the floor one centimeter away from you. The area between the shoulder blades should feel full and firm, not hollow."
           },
           "diagram": {
             "kind": "pose",
             "phase": 0.5,
-            "view": "three-quarter",
+            "view": "side",
             "highlight": [
-              "lShoulder",
-              "rShoulder"
+              "upperBack",
+              "lShoulder"
             ]
           }
         },
@@ -12285,12 +13398,12 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "keep-breathing",
           "text": {
-            "he": "להמשיך לנשום: נשימות קצרות ורגועות מאחורי בטן נעולה",
-            "en": "Keep breathing: short, calm breaths behind a tight belly"
+            "he": "להמשיך לנשום: נשימות קצרות ורגועות, והבטן נשארת נעולה",
+            "en": "Keep breathing: short, calm breaths while the belly stays tight"
           },
           "detail": {
-            "he": "לא לעצור את הנשימה אף פעם. לנשום לאט, ולתת לאוויר להיכנס לצדדים ולגב של בית החזה בזמן שהבטן נשארת נעולה. עצירת נשימה מעלה את לחץ הדם וגורמת לוותר מוקדם יותר. היכולת לנשום ובו בזמן להישאר נעול היא בדיוק המיומנות שהפלאנק מאמן, והיא עוברת לסקוואט ולדדליפט.",
-            "en": "Never hold your breath. Breathe slowly, letting the air move into the sides and back of the ribs while the belly stays tight. Holding your breath raises blood pressure and makes you quit sooner. Breathing while staying braced is exactly the skill the plank trains, and it carries over to squats and deadlifts."
+            "he": "לא לעצור את הנשימה אף פעם. לנשום לאט, ולתת לאוויר להיכנס לצדדים ולגב של בית החזה בזמן שהבטן נשארת נעולה. עצירת נשימה מעלה את לחץ הדם וגורמת לוותר מוקדם יותר. היכולת לנשום ובו בזמן להישאר נעול היא בדיוק המיומנות שהפלאנק מאמן: גו יציב שלא תלוי בעצירת נשימה.",
+            "en": "Never hold your breath. Breathe slowly, letting the air move into the sides and back of the ribs while the belly stays tight. Holding your breath raises blood pressure and makes you quit sooner. Breathing while staying braced is exactly the skill the plank trains: a stiff trunk that doesn't depend on a held breath."
           },
           "diagram": {
             "kind": "tempo",
@@ -12457,8 +13570,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Both pulleys high, above your head, at the same height"
           },
           "detail": {
-            "he": "בגרסה מלמעלה למטה, לכוון את שתי הגלגלות מעל גובה הראש, כך שהכבלים מגיעים לידיים מלמעלה. כיוון הכבל קובע את כיוון המאמץ: משיכה מלמעלה למטה מפעילה את החלק התחתון והגדול של החזה. לספור חורים כדי ששני הצדדים יהיו זהים בדיוק — אחרת הצד החזק ישתלט. לרשום את מספר החור באפליקציה כדי לא לחפש אותו בפעם הבאה.",
-            "en": "For the high-to-low version, set both pulleys above head height so the cables reach your hands from above. The direction of the cable sets the direction of the effort: pulling from high to low works the lower, larger part of the chest. Count the holes so both sides match exactly, or the stronger side will take over. Save your hole number in the app so you don't have to search for it next time."
+            "he": "בגרסה מלמעלה למטה, לכוון את שתי הגלגלות מעל גובה הראש, כך שהכבלים מגיעים לידיים מלמעלה. כיוון הכבל קובע את כיוון המאמץ: משיכה מלמעלה למטה מדגישה את החלק התחתון והגדול של החזה. לספור חורים כדי ששני הצדדים יהיו זהים בדיוק — אחרת הצד החזק ישתלט. לרשום את מספר החור באפליקציה כדי לא לחפש אותו בפעם הבאה.",
+            "en": "For the high-to-low version, set both pulleys above head height so the cables reach your hands from above. The direction of the cable sets the direction of the effort: pulling from high to low emphasizes the lower, larger part of the chest. Count the holes so both sides match exactly, or the stronger side will take over. Save your hole number in the app so you don't have to search for it next time."
           },
           "diagram": {
             "kind": "pulley",
@@ -12494,8 +13607,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Elbows softly bent — and they stay that way"
           },
           "detail": {
-            "he": "לכופף את המרפקים בכ־25° בהתחלה ולנעול את הזווית הזאת לכל הסט. כל התנועה קורית בכתפיים — וזה מה שגורם לחזה לעשות את העבודה. אם המרפקים מתכופפים ומתיישרים בכל חזרה, התרגיל הופך ללחיצה והיד האחורית לוקחת פיקוד. לדמיין שהידיים הן שני ווים קבועים, מעוקלים מעט.",
-            "en": "Bend the elbows about 25° at the start and lock that angle for the whole set. All of the movement happens at the shoulders, which is what makes the chest do the work. If the elbows bend and straighten every rep, the exercise turns into a press and the triceps take over. Picture your arms as two fixed, slightly curved hooks."
+            "he": "לכופף את המרפקים בכ־25° בהתחלה ולנעול את הזווית הזאת לכל הסט. כל התנועה קורית בכתפיים — וזה מה שגורם לחזה לעשות את העבודה. אם המרפקים מתכופפים ומתיישרים בכל חזרה, התרגיל הופך ללחיצה והיד האחורית לוקחת פיקוד. לדמיין שהידיים הן שני ווים קבועים, מעוקלים מעט. בתמונה מוצגת הזווית הפנימית של המרפק — כ־155°, כלומר כ־25° פחות מיד ישרה לגמרי.",
+            "en": "Bend the elbows about 25° at the start and lock that angle for the whole set. All of the movement happens at the shoulders, which is what makes the chest do the work. If the elbows bend and straighten every rep, the exercise turns into a press and the triceps take over. Picture your arms as two fixed, slightly curved hooks. The picture shows the inside angle of the elbow — about 155°, that is about 25° short of fully straight."
           },
           "diagram": {
             "kind": "pose",
@@ -12522,6 +13635,16 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "detail": {
             "he": "בנקודת ההתחלה הידיים פתוחות לצדדים, מעט מעל גובה הכתפיים וממש מאחורי קו החזה. מרגישים מתיחה קלה ונוחה לרוחב החזה — לא משיכה בקדמת הכתף. ידיים שנסוגות רחוק לאחור מותחות יותר מדי את מפרק הכתף ומגלגלות את הכתפיים קדימה. אם מרגישים את קדמת הכתף יותר מהחזה — לקצר את המתיחה.",
             "en": "In the start position, the hands are out to the sides, a little above shoulder height and just behind the line of the chest. You should feel a mild, comfortable stretch across the chest — not a pull at the front of the shoulder. Letting the hands drift far behind you overstretches the shoulder joint and rolls the shoulders forward. If you feel the front of the shoulder more than the chest, shorten the stretch."
+          },
+          "diagram": {
+            "kind": "pose",
+            "phase": 0.97,
+            "view": "top",
+            "highlight": [
+              "lGrip",
+              "rGrip",
+              "chest"
+            ]
           }
         },
         {
@@ -12581,7 +13704,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Return slowly into the stretch, about three seconds"
           },
           "detail": {
-            "he": "לחבר את הידיים תוך כשנייה, להחזיק את הכיווץ שנייה, ואז לפתוח את הידיים לאט, במשך כשלוש שניות, באותה קשת. החזרה האיטית משאירה את החזה במתח בזמן שהוא מתארך — גירוי חזק לצמיחה. לנשוף כשהידיים מתחברות ולשאוף כשהן נפתחות. לא לתת לערימת המשקולות ״לחטוף״ את הידיים לאחור, ולא לתת לפלטות להיטרק בין חזרות.",
+            "he": "לחבר את הידיים תוך כשנייה, להחזיק את הכיווץ שנייה, ואז לפתוח את הידיים לאט, במשך כשלוש שניות, באותה קשת. החזרה האיטית משאירה את החזה במתח בזמן שהוא מתארך — גירוי חזק לצמיחה. לנשוף כשהידיים מתחברות ולשאוף כשהן נפתחות. לא לתת למשקל ״לחטוף״ את הידיים לאחור, ולא לתת לפלטות להיטרק בין חזרות.",
             "en": "Bring the hands together in about a second, hold the squeeze for a second, then let the arms open slowly over about three seconds along the same arc. The slow return keeps the chest under tension while it lengthens — a strong growth stimulus. Exhale as the hands come together and inhale as they open. Don't let the stack yank your arms back, and don't let the plates crash between reps."
           },
           "diagram": {
@@ -12800,8 +13923,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Raise slightly in front of the body, not straight out to the sides"
           },
           "detail": {
-            "he": "להרים את הידיים לצדדים אבל כ־20–30° לפני קו הגוף — בערך בכיוון שאליו פונות השכמות. המסלול הזה, ״מישור השכמה״, הוא הטבעי ביותר למפרק הכתף: נוח יותר ומשאיר יותר מקום במפרק למעלה. הרמה ישר לצדדים, או מאחורי קו הגוף, עלולה ללחוץ על החלק העליון של הכתף. במבט מהצד, הידיים נמצאות למעלה מעט לפני הגוף — אף פעם לא מאחוריו.",
-            "en": "Lift the arms out to the sides but about 20–30° forward of your body line — roughly the direction your shoulder blades face. This path, called the scapular plane, is the most natural one for the shoulder joint: it's more comfortable and leaves more room in the joint at the top. Raising straight out to the sides, or behind the body line, can pinch the top of the shoulder. Seen from the side, your hands at the top are slightly in front of your body — never behind it."
+            "he": "להרים את הידיים לצדדים אבל כ־20–30° לפני קו הגוף — בערך בכיוון שאליו פונות השכמות. המסלול הזה, ״מישור השכמה״, הוא הטבעי ביותר למפרק הכתף: נוח יותר ומשאיר יותר מקום במפרק למעלה. הרמה ישר לצדדים, ובמיוחד מאחורי קו הגוף, פחות נוחה לכתף אצל רבים ועלולה ללחוץ על החלק העליון שלה. במבט מהצד, הידיים נמצאות למעלה מעט לפני הגוף — אף פעם לא מאחוריו.",
+            "en": "Lift the arms out to the sides but about 20–30° forward of your body line — roughly the direction your shoulder blades face. This path, called the scapular plane, is the most natural one for the shoulder joint: it's more comfortable and leaves more room in the joint at the top. Raising straight out to the sides, and especially behind the body line, feels tighter for many people and can pinch the top of the shoulder. Seen from the side, your hands at the top are slightly in front of your body — never behind it."
           },
           "diagram": {
             "kind": "pose",
@@ -12820,8 +13943,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Lead with the elbows; hands no higher than the elbows"
           },
           "detail": {
-            "he": "לדמיין שהמשקולות תלויות על המרפקים: המרפקים עולים ראשונים ונשארים בגובה כפות הידיים או מעט מעליהן. כך העבודה נשארת בחלק האמצעי של שריר הכתף. אין צורך ״לשפוך קנקן״ ולסובב את האגודל חזק למטה — שורש כף יד ניטרלי מספיק ועדין יותר לכתף. אם כפות הידיים עולות מעל המרפקים, הכתף הקדמית והיד הקדמית לוקחות את העבודה.",
-            "en": "Imagine the dumbbells hanging from your elbows: the elbows rise first and stay level with, or slightly above, the hands. This keeps the work on the middle part of the shoulder muscle. There's no need to tip the dumbbells like pouring a jug with the thumbs pointing hard down — a neutral wrist is enough and is kinder to the shoulder. If the hands rise above the elbows, the front of the shoulder and the biceps are taking over."
+            "he": "לדמיין שהמשקולות תלויות על המרפקים: המרפקים עולים ראשונים ונשארים בגובה כפות הידיים או מעט מעליהן. כך העבודה נשארת בחלק האמצעי של שריר הכתף. אין צורך ״לשפוך קנקן״ ולסובב את האגודל חזק למטה — שורש כף יד ניטרלי מספיק ועדין יותר לכתף. אם כפות הידיים עולות מעל המרפקים והאגודלים פונים למעלה, הכתף הקדמית לוקחת חלק גדול מהעבודה.",
+            "en": "Imagine the dumbbells hanging from your elbows: the elbows rise first and stay level with, or slightly above, the hands. This keeps the work on the middle part of the shoulder muscle. There's no need to tip the dumbbells like pouring a jug with the thumbs pointing hard down — a neutral wrist is enough and is kinder to the shoulder. If the hands rise above the elbows and the thumbs turn up, the front of the shoulder takes over much of the work."
           }
         },
         {
@@ -13040,7 +14163,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         "https://pubmed.ncbi.nlm.nih.gov/26605807/",
         "https://www.nasm.org/resource-center/exercise-library/barbell-bicep-curl",
         "https://pubmed.ncbi.nlm.nih.gov/36828324/",
-        "https://pubmed.ncbi.nlm.nih.gov/36810497",
+        "https://pubmed.ncbi.nlm.nih.gov/36662126/",
         "https://builtwithscience.com/fitness-tips/fix-bicep-curls-mistakes"
       ],
       "richCues": [
@@ -13102,8 +14225,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Curl the bar in an arc up to the upper chest"
           },
           "detail": {
-            "he": "המוט עובר בחצי עיגול סביב המרפקים — קדימה ולמעלה — ומסיים מול החזה העליון, ממש מתחת לסנטר. לא למשוך אותו לאחור אל הגוף ולא להרים אותו ישר למעלה — כך הכפיפה הופכת לחתירה. לעצור כשהאמות כמעט אנכיות והיד הקדמית מכווצת לגמרי; עלייה גבוהה יותר רק מורידה את העומס מהיד הקדמית.",
-            "en": "The bar travels in a half-circle around the elbows — out and up — finishing in front of the upper chest, just below the chin. Don't pull it back toward your body or lift it straight up — that turns the curl into a row. Stop when the forearms are nearly vertical and the biceps are fully squeezed; going higher only takes the load off the biceps."
+            "he": "המוט עובר בחצי עיגול סביב המרפקים — קדימה ולמעלה — ומסיים מול החזה העליון, ממש מתחת לסנטר. לא לגרור אותו צמוד לגוף ולא להרים אותו ישר למעלה עם המרפקים — כך הכפיפה הופכת לחתירה. לעצור כשהאמות כמעט אנכיות והיד הקדמית מכווצת לגמרי; עלייה גבוהה יותר, עם מרפקים שנשלחים קדימה, רק מורידה את העומס מהיד הקדמית. בדיקה מהצד: המרפקים נשארים בערך באותו מקום, והמוט מצייר קשת ולא קו ישר.",
+            "en": "The bar travels in a half-circle around the elbows — out and up — finishing in front of the upper chest, just below the chin. Don’t drag it up along your body or lift it straight up with the elbows — that turns the curl into a row. Stop when the forearms are nearly vertical and the biceps are fully squeezed; going higher by pushing the elbows forward only takes the load off the biceps. Check from the side: the elbows stay roughly in place and the bar draws an arc, not a straight line."
           },
           "diagram": {
             "kind": "path",
@@ -13168,8 +14291,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Lower slowly — about three seconds"
           },
           "detail": {
-            "he": "להרים תוך כשנייה, ואז להוריד את המוט במשך כשלוש שניות, תוך התנגדות לאורך כל הדרך למטה. השריר חזק יותר בהורדה מאשר בהרמה, ולכן הורדה איטית נותנת ליד הקדמית יותר עבודה מועילה בכל חזרה. לנשוף בהרמה ולשאוף בהורדה. אם המוט יורד מהר יותר ממה שאפשר לספור — להוריד משקל.",
-            "en": "Curl up in about a second, then lower the bar over about three seconds, resisting it all the way down. Muscles are stronger lowering than lifting, so a slow lowering gives the biceps more useful work per rep. Exhale as you curl and inhale as you lower. If the bar drops faster than you can count, reduce the weight."
+            "he": "להרים תוך כשנייה, ואז להוריד את המוט במשך כשלוש שניות, תוך התנגדות לאורך כל הדרך למטה. ההורדה היא חצי מהחזרה: כשמתנגדים למשקל, היד הקדמית ממשיכה לעבוד גם בדרך למטה, ובמיוחד בחלק התחתון והמתוח של הטווח. כשמפילים את המוט, החצי הזה מתבזבז והמרפקים סופגים מכה בתחתית. לנשוף בהרמה ולשאוף בהורדה. אם המוט יורד מהר יותר ממה שאפשר לספור — להוריד משקל.",
+            "en": "Curl up in about a second, then lower the bar over about three seconds, resisting it all the way down. The lowering is half the rep: when you resist the weight, the biceps keep working on the way down, especially in the stretched bottom part of the range. Drop the bar and that half is wasted, and the elbows take a jolt at the bottom. Exhale as you curl and inhale as you lower. If the bar drops faster than you can count, reduce the weight."
           },
           "diagram": {
             "kind": "tempo",
@@ -13353,8 +14476,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Active hang: arms straight, shoulders pulled slightly down"
           },
           "detail": {
-            "he": "להיתלות עם ידיים ישרות, ואז למשוך את הכתפיים מעט למטה, הרחק מהאוזניים, בלי לכופף מרפקים. התלייה האקטיבית משאירה את שרירי הכתף מחזיקים את המפרק, במקום להיתלות על הרצועות. היא גם נותנת לבטן נקודת עיגון יציבה למשוך ממנה. מרגישים את השרירים מתחת לבתי השחי עובדים קלות, והצוואר נראה ארוך.",
-            "en": "Hang with straight arms, then pull the shoulders a little down, away from the ears, without bending the elbows. This active hang keeps the shoulder muscles holding the joint instead of hanging on the ligaments. It also gives the abs a stable anchor to pull from. You should feel the muscles under the armpits lightly switched on, and the neck should look long."
+            "he": "להיתלות עם ידיים ישרות, ואז למשוך את הכתפיים מעט למטה, הרחק מהאוזניים, בלי לכופף מרפקים. בתלייה אקטיבית שרירי הכתף מחזיקים את המפרק, במקום שכל המשקל ייתלה על הרצועות. היא גם נותנת לבטן נקודת עיגון יציבה למשוך ממנה. מרגישים את השרירים מתחת לבתי השחי עובדים קלות, והצוואר נראה ארוך. הטעות הנפוצה היא תלייה ״מתה״ עם כתפיים צמודות לאוזניים.",
+            "en": "Hang with straight arms, then pull the shoulders a little down, away from the ears, without bending the elbows. In an active hang the shoulder muscles hold the joint instead of all your weight hanging on the ligaments. It also gives the abs a stable anchor to pull from. You should feel the muscles under the armpits lightly switched on, and the neck should look long. The common mistake is a dead hang with the shoulders up by the ears."
           },
           "diagram": {
             "kind": "pose",
@@ -13385,8 +14508,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Start each rep with the body still — no swing"
           },
           "detail": {
-            "he": "לפני כל חזרה הגוף חייב להיות תלוי בלי שום תנועה. אם מתחילים מנדנוד, התנופה מרימה את הרגליים והבטן כמעט לא עובדת. אם הגוף כבר מתנדנד — לגעת ברצפה עם האצבעות או לבקש ממישהו לייצב את הגוף, ואז להתחיל מחדש. לאורך כל הסט הגוף נשאר מתחת למוט, כמו מטוטלת שאסור לה לזוז.",
-            "en": "Before each rep, the body must hang completely still. If you start from a swing, momentum lifts the legs and the abs barely work. If you've started swinging, touch the floor with your toes or let a partner steady you, then begin again. Throughout the set, the body stays under the bar like a pendulum that isn't allowed to move."
+            "he": "לפני כל חזרה הגוף חייב להיות תלוי בלי שום תנועה. אם מתחילים מנדנוד, התנופה מרימה את הרגליים והבטן כמעט לא עובדת. אם הגוף כבר מתנדנד — לגעת ברצפה עם האצבעות (אם מגיעים) או לבקש ממישהו לייצב את הגוף, ואז להתחיל מחדש. לאורך כל הסט הגוף נשאר מתחת למוט, כמו מטוטלת שאסור לה לזוז.",
+            "en": "Before each rep, the body must hang completely still. If you start from a swing, momentum lifts the legs and the abs barely work. If you've started swinging, touch the floor with your toes (if you can reach it) or let a partner steady you, then begin again. Throughout the set, the body stays under the bar like a pendulum that isn't allowed to move."
           }
         },
         {
@@ -13407,8 +14530,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Curl the pelvis up — don't just lift the legs"
           },
           "detail": {
-            "he": "הרמת הרגליים לבדה היא בעיקר עבודה של כופפי הירך — השרירים בקדמת מפרק הירך. הבטן באמת עובדת רק כשהאגן מתגלגל למעלה והגב התחתון מתעגל מעט, כך שהחלק התחתון של האגן מתקרב לחזה. לחשוב על ״להראות את כפות הרגליים״ לקיר שמקדימה בשיא התנועה. מרגישים כיווץ חזק בבטן התחתונה, כמעט עד כדי עווית — לא רק בקדמת הירכיים.",
-            "en": "Lifting the legs alone is mostly the job of the hip flexors, the muscles at the front of the hip. The abs only really work when the pelvis curls up and the lower back rounds slightly, bringing the bottom of your pelvis toward your chest. Think of showing the soles of your feet to the wall in front of you at the top. You should feel a strong, almost cramp-like tightening in the lower abs — not just at the front of the hips."
+            "he": "הרמת הרגליים לבדה היא בעיקר עבודה של כופפי הירך — השרירים בקדמת מפרק הירך. שרירי הבטן מתקצרים ועובדים במלוא הכוח רק כשהאגן מתגלגל למעלה והגב התחתון מתעגל מעט, כך שעצם החיק מתקרבת לסנטר. לדמיין גלגול של שטיח מלמטה למעלה: קודם הרגליים, ואז האגן. מרגישים כיווץ חזק בבטן התחתונה, כמעט עד כדי עווית — לא רק בקדמת הירכיים. הטעות הנפוצה היא להרים רגליים עם גב מקושת, כך שהבטן כמעט לא משתתפת.",
+            "en": "Lifting the legs alone is mostly the job of the hip flexors, the muscles at the front of the hip. The abs only shorten and work at full strength when the pelvis curls up and the lower back rounds slightly, bringing the pubic bone toward your chin. Picture rolling up a carpet from the bottom: first the legs, then the pelvis. You should feel a strong, almost cramp-like tightening in the lower abs — not just at the front of the hips. The common mistake is lifting the legs with an arched back, so the abs barely take part."
           },
           "diagram": {
             "kind": "pose",
@@ -13662,8 +14785,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Grip the inner angled part of the EZ bar, thumbs wrapped around"
           },
           "detail": {
-            "he": "לאחוז במוט באחיזה עליונה על הכיפופים הפנימיים, כ־15–25 ס״מ בין הידיים. האחיזה המשופעת מסובבת את שורשי כף היד חצי סיבוב פנימה — מנח טבעי יותר שמפחית את העומס על שורשי כף היד ועל המרפקים לעומת מוט ישר. תמיד לסגור את האגודלים סביב המוט: הוא עובר מעל הפנים, ואחיזה בלי אגודל לא שווה את הסיכון. לשכב כשהראש נתמך קרוב לקצה הספסל וכפות הרגליים על הרצפה.",
-            "en": "Hold the bar overhand on the inner bends, hands about 15–25 cm apart. The angled grip turns the wrists halfway in — a more natural position that reduces wrist and elbow strain compared with a straight bar. Always wrap your thumbs around the bar: it travels over your face, so a thumbless grip is never worth the risk. Lie with your head supported near the end of the bench and your feet flat on the floor."
+            "he": "לאחוז במוט באחיזה עליונה על הכיפופים הפנימיים, כ־15–25 ס״מ בין הידיים. הכיפוף מעמיד את כפות הידיים בזווית, באמצע הדרך בין אחיזה עליונה לאחיזה ניטרלית — מנח טבעי יותר שמפחית את העומס על שורשי כף היד ועל המרפקים לעומת מוט ישר. תמיד לסגור את האגודלים סביב המוט: הוא עובר מעל הפנים, ואחיזה בלי אגודל לא שווה את הסיכון. בדיקה: שורשי כף היד ישרים, והמוט מונח נמוך בכף היד, ממש מעל עצמות האמה.",
+            "en": "Hold the bar overhand on the inner bends, hands about 15–25 cm apart. The bends set your palms at an angle, halfway between an overhand and a palms-facing grip — a more natural position that eases wrist and elbow strain compared with a straight bar. Always wrap your thumbs around the bar: it travels over your face, so a thumbless grip is never worth the risk. Check: the wrists are straight and the bar sits low in the palm, right over the forearm bones."
           }
         },
         {
@@ -13739,8 +14862,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "slow-near-face",
           "text": {
-            "he": "להוריד לאט — כשלוש שניות ליד הפנים",
-            "en": "Lower slowly — about three seconds near your face"
+            "he": "להוריד לאט, בכשלוש שניות — המוט עובר ליד הפנים",
+            "en": "Lower slowly, over about three seconds — the bar passes your face"
           },
           "detail": {
             "he": "להוריד את המוט במשך כשלוש שניות, ואז ליישר בצורה חלקה תוך כשנייה. תנועה איטית ליד הראש היא כלל בטיחות — מוט שנופל או קופץ כאן יכול לפגוע. ההורדה האיטית גם מעמיסה על היד האחורית במצב המתוח שלה, וזה מצוין לצמיחה. לשאוף בהורדה ולנשוף ביישור.",
