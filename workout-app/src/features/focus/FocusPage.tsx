@@ -7,6 +7,7 @@
  * The state machine is ./machine.ts (pure); the controller ./useFocusController.ts; the native
  * mirror contract src/native/workoutSession.ts (+ ./sessionPlan.ts converters).
  */
+import { useEffect, useReducer } from 'react'
 import { Redirect, useParams } from 'wouter'
 import { useActiveSession } from '@/app/hooks'
 import { routes } from '@/app/routes'
@@ -17,16 +18,29 @@ import { useStrings } from '@/i18n'
 import { Skeleton } from '@/ui/Skeleton'
 import { FocusDetails } from './FocusDetails'
 import { FocusMain } from './FocusMain'
-import { isLeaving } from './leaving'
+import { clearLeaving, isLeaving, leavingUntil } from './leaving'
 import { focusStrings } from './strings'
 import { useFocusController } from './useFocusController'
 
 export default function FocusPage() {
   const params = useParams<{ view?: string }>()
   const session = useActiveSession()
+  useEffect(() => clearLeaving, [])
   if (session === undefined) return <FocusSkeleton />
-  if (session === null) return isLeaving() ? null : <Redirect to={routes.train} replace />
+  if (session === null) return <NoSession />
   return <FocusSession key={session.id} session={session} view={params.view === 'details' ? 'details' : 'main'} />
+}
+
+/** No active workout: back to Train — unless this screen just finished / discarded it and is leaving. */
+function NoSession() {
+  const [, wake] = useReducer((n: number) => n + 1, 0)
+  const leaving = isLeaving()
+  useEffect(() => {
+    if (!leaving) return
+    const h = setTimeout(wake, Math.max(0, leavingUntil() - Date.now()) + 20)
+    return () => clearTimeout(h)
+  }, [leaving])
+  return leaving ? null : <Redirect to={routes.train} replace />
 }
 
 function FocusSession({ session, view }: { session: Session; view: 'main' | 'details' }) {

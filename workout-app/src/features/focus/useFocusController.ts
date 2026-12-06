@@ -106,6 +106,11 @@ export interface FocusController {
   dispatch: (action: FocusAction) => void
   /** The big button: TAP, ignored while a write is in flight or within 350 ms of the last tap. */
   tap: () => boolean
+  /**
+   * The tap guard alone (consumes the window): for a big-button press the screen handles itself
+   * (finish workout, the weight prompt) before dispatching. False = ignore this press.
+   */
+  acceptTap: () => boolean
   undoChip: UndoChipState | null
   dismissUndo: () => void
   prNotice: PRNotice | null
@@ -436,6 +441,8 @@ export function useFocusController(session: Session): FocusController {
 
   const dispatch = useCallback((action: FocusAction) => run({ ...action, at: Date.now() } as FocusEvent), [run])
 
+  const acceptTap = useCallback(() => guard.tryTap(performance.now()), [guard])
+
   const tap = useCallback(() => {
     if (!guard.tryTap(performance.now())) return false
     run({ type: 'TAP', at: Date.now() })
@@ -569,6 +576,7 @@ export function useFocusController(session: Session): FocusController {
     sets,
     dispatch,
     tap,
+    acceptTap,
     undoChip,
     dismissUndo,
     prNotice,

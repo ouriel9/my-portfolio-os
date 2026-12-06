@@ -12,3 +12,13 @@ export function markLeaving(ms = 4000) {
 export function isLeaving(now = Date.now()) {
   return now < until
 }
+
+/** When the current leaving window ends (epoch ms; 0 = none). */
+export function leavingUntil() {
+  return until
+}
+
+/** The screen is gone (navigation done): a later visit without a workout redirects at once. */
+export function clearLeaving() {
+  until = 0
+}

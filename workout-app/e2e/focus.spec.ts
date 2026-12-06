@@ -1,0 +1,137 @@
+/**
+ * Focus mode (spec §5): the default live-workout screen. One set at a time, one big button,
+ * undo, reload-safe state, skips, finish — and the classic full log shows the same sets.
+ */
+import { expect, test, type Page } from '@playwright/test'
+import { BENCH, DECLINE, exercise, expectNoHorizontalScroll, onboard, repsCell, untick, weightCell } from './support'
+
+// The 3D backdrop renders in software GL on CI machines; the reduced-motion still keeps the page
+// responsive enough for the 6 s undo chip (and covers that path).
+test.use({ reducedMotion: 'reduce' })
+
+const main = (page: Page) => page.locator('[data-focus-main]')
+const phase = (page: Page) => page.locator('[data-focus-phase]')
+const heading = (page: Page) => page.getByRole('heading', { level: 1 })
+
+async function openMenu(page: Page) {
+  await page.getByRole('button', { name: 'אפשרויות אימון' }).click()
+  const sheet = page.getByRole('dialog', { name: 'אימון' })
+  await expect(sheet).toBeVisible()
+  return sheet
+}
+
+async function startFocus(page: Page) {
+  await onboard(page, { startMode: 'focus' })
+  await page.getByRole('button', { name: 'התחלת אימון A', exact: true }).click()
+  await expect(page).toHaveURL(/#\/focus$/)
+  await expect(phase(page)).toHaveAttribute('data-focus-phase', 'ready')
+  await expect(heading(page)).toHaveText(BENCH)
+}
+
+test('focus mode: log, correct, undo, reload, skip, finish @small', async ({ page }) => {
+  await startFocus(page)
+  await expect(page.getByText('סט 1 מתוך 4')).toBeVisible()
+  // A fresh install has no load for the bench yet.
+  await expect(page.getByText('הגדרת משקל')).toBeVisible()
+  await expectNoHorizontalScroll(page)
+
+  // Tap → working (the set timer runs).
+  await main(page).click()
+  await expect(phase(page)).toHaveAttribute('data-focus-phase', 'working')
+  await expect(main(page)).toHaveAccessibleName('סיום סט')
+
+  // Tap → no weight known: the weight prompt, then the set is logged and the rest starts.
+  await page.waitForTimeout(400)
+  await main(page).click()
+  const prompt = page.getByRole('dialog', { name: 'משקל לסט הזה' })
+  await expect(prompt).toBeVisible()
+  for (const ch of '60') await prompt.getByRole('button', { name: ch, exact: true }).click()
+  await prompt.getByRole('button', { name: 'שמירה וסיום הסט', exact: true }).click()
+  await expect(prompt).toBeHidden()
+  await expect(phase(page)).toHaveAttribute('data-focus-phase', 'rest')
+  await expect(page.getByRole('timer', { name: 'זמן מנוחה שנותר' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'ביטול: סט 1 נרשם' })).toBeVisible()
+  await expect(main(page)).toHaveAccessibleName(/^התחלת סט 2/)
+  await expectNoHorizontalScroll(page)
+
+  // Rest quick entry: one rep more on the set just logged.
+  const reps = page.getByRole('spinbutton', { name: 'חזרות' })
+  const before = Number(await reps.getAttribute('aria-valuenow'))
+  await page.getByRole('button', { name: 'הוספה חזרות' }).click()
+  await expect(reps).toHaveAttribute('aria-valuenow', String(before + 1))
+  await expect(page.getByRole('spinbutton', { name: 'משקל' })).toHaveAttribute('aria-valuenow', '60')
+
+  // Tap → set 2 working; undo → back in the rest after set 1, with the corrected reps.
+  await main(page).click()
+  await expect(phase(page)).toHaveAttribute('data-focus-phase', 'working')
+  await expect(page.getByText('סט 2 מתוך 4')).toBeVisible()
+  await page.getByRole('button', { name: 'ביטול: סט 2 התחיל' }).click()
+  await expect(phase(page)).toHaveAttribute('data-focus-phase', 'rest')
+  await expect(reps).toHaveAttribute('aria-valuenow', String(before + 1))
+
+  // Reload: the same state (rest after set 1, the countdown keeps its absolute end).
+  const left = await page.getByRole('timer', { name: 'זמן מנוחה שנותר' }).innerText()
+  await page.reload()
+  await expect(phase(page)).toHaveAttribute('data-focus-phase', 'rest')
+  await expect(heading(page)).toHaveText(BENCH)
+  await expect(page.getByRole('spinbutton', { name: 'חזרות' })).toHaveAttribute('aria-valuenow', String(before + 1))
+  await expect(main(page)).toHaveAccessibleName(/^התחלת סט 2/)
+  const leftAfter = await page.getByRole('timer', { name: 'זמן מנוחה שנותר' }).innerText()
+  const sec = (s: string) => s.replace(/[^\d:]/g, '').split(':').reduce((a, p) => a * 60 + Number(p), 0)
+  expect(sec(leftAfter)).toBeLessThanOrEqual(sec(left))
+  expect(sec(leftAfter)).toBeGreaterThan(sec(left) - 30)
+
+  // The classic full log shows the same logged set.
+  let sheet = await openMenu(page)
+  await sheet.getByRole('button', { name: /יומן מלא/ }).click()
+  await expect(page).toHaveURL(/#\/workout$/)
+  const bench = exercise(page, BENCH)
+  await expect(untick(bench, 1)).toHaveAttribute('aria-pressed', 'true')
+  await expect(weightCell(bench, 1)).toHaveText('60')
+  await expect(repsCell(bench, 1)).toHaveText(String(before + 1))
+  await page.getByRole('button', { name: 'מעבר למצב מיקוד' }).click()
+  await expect(page).toHaveURL(/#\/focus$/)
+  await expect(phase(page)).toHaveAttribute('data-focus-phase', 'rest')
+
+  // Skip the rest of the bench: the next exercise is up (undoable).
+  sheet = await openMenu(page)
+  await sheet.getByRole('button', { name: 'דילוג על התרגיל' }).click()
+  await expect(heading(page)).toHaveText(DECLINE)
+  await expect(page.getByText('תרגיל 2/8', { exact: false })).toBeVisible()
+  await expect(page.getByRole('button', { name: `ביטול: דילוג על ${BENCH}` })).toBeVisible()
+
+  // End the workout from the menu: the finish sheet, then the summary.
+  sheet = await openMenu(page)
+  await sheet.getByRole('button', { name: 'סיום אימון' }).click()
+  const finish = page.getByRole('dialog', { name: 'סיום אימון A' })
+  await expect(finish).toBeVisible()
+  await finish.getByRole('button', { name: 'סיום אימון', exact: true }).click()
+  await expect(page).toHaveURL(/#\/workout\/summary\/[^/]+$/)
+})
+
+test('focus mode: details, double taps and no active workout', async ({ page }) => {
+  await startFocus(page)
+
+  // Rapid double tap: one transition only.
+  await main(page).dblclick()
+  await expect(phase(page)).toHaveAttribute('data-focus-phase', 'working')
+
+  // Details: back returns to the same set.
+  await page.getByRole('button', { name: 'פתיחת פרטי התרגיל' }).click()
+  await expect(page).toHaveURL(/#\/focus\/details$/)
+  await expect(page.getByRole('heading', { level: 1, name: BENCH })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'סטים' })).toBeVisible()
+  await page.getByRole('button', { name: 'חזרה לאימון' }).first().click()
+  await expect(page).toHaveURL(/#\/focus$/)
+  await expect(phase(page)).toHaveAttribute('data-focus-phase', 'working')
+
+  // Discard from the finish sheet → Train; /focus without a workout goes back to Train.
+  const sheet = await openMenu(page)
+  await sheet.getByRole('button', { name: 'סיום אימון' }).click()
+  const finish = page.getByRole('dialog', { name: 'סיום אימון A' })
+  // Nothing logged: discarding needs no confirmation (the undo toast covers it).
+  await finish.getByRole('button', { name: 'מחיקת האימון', exact: true }).click()
+  await expect(page).toHaveURL(/#\/$/)
+  await page.goto('./#/focus')
+  await expect(page).toHaveURL(/#\/$/)
+})

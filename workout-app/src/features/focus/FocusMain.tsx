@@ -60,10 +60,12 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
 
   const openDetails = () => navigate(routes.focusDetails)
 
+  // One guard for every big-button press (a double tap must not also open the weight prompt).
   const onMain = () => {
+    if (!c.acceptTap()) return
     if (view.phase === 'done') return c.dispatch({ type: 'FINISH' })
     if (view.phase === 'working' && exercise && needsWeight(exercise.logType, state.cursor.pendingWeight)) return setPrompt({ kind: 'finish' })
-    c.tap()
+    c.dispatch({ type: 'TAP' })
   }
 
   const logType = exercise?.logType ?? 'weight_reps'
@@ -210,7 +212,7 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
           saveLabel={prompt?.kind === 'finish' ? t.saveAndFinish : t.save}
           onSave={(v) => {
             saveValues(v)
-            if (prompt?.kind === 'finish') c.tap()
+            if (prompt?.kind === 'finish') c.dispatch({ type: 'TAP' })
           }}
         />
       )}

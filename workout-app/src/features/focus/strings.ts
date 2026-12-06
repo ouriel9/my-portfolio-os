@@ -243,7 +243,7 @@ export const focusStrings = defineStrings({
     doneVolume: 'נפח',
     backToLog: 'חזרה ליומן',
     notSaved: 'לא נרשם אף סט, ולכן האימון לא נשמר',
-    discarded: (name: string) => `אימון ${name} בוטל`,
+    discarded: (name: string) => `אימון ${name} נמחק`,
     restoreBlocked: 'אימון אחר כבר פעיל. צריך לסיים אותו קודם.',
 
     detailsTitle: 'פרטי התרגיל',
