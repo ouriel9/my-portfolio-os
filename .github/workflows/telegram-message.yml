@@ -3,6 +3,11 @@
 name: Telegram message
 
 on:
+  # The push trigger only registers the workflow with GitHub (a manual-only workflow outside the
+  # default branch cannot be dispatched); the job itself runs on manual dispatch only.
+  push:
+    paths:
+      - '.github/workflows/telegram-message.yml'
   workflow_dispatch:
     inputs:
       text:
@@ -15,6 +20,7 @@ permissions:
 
 jobs:
   send:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
