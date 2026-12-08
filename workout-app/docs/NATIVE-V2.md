@@ -58,7 +58,17 @@ JS: `src/native/workoutSession.android.ts`. `getWorkoutSession()` installs it on
   (`RestTimerReceiver` `BOOT_COMPLETED` → `WorkoutSession.onBoot`) restore from them.
 - **Stale guard.** With no start / update / press for 3 h (phone clock), the session is
   dropped. Focus mode touches it on every set and rest, so this only ends a workout that ended
-  where JS sent no `stop()` (request 2) or was left open outside focus mode.
+  where JS sent no `stop()` (request 2) or was left open outside focus mode. A press is checked
+  *before* it touches the session (`WorkoutSession.pressGate`, JUnit-tested): a button on the
+  leftover notification of a forgotten workout ends it instead of reviving it (no alarm, no
+  service, nothing queued for JS).
+- **A dropped session comes back by itself.** `update()` on a session native no longer has
+  resolves `{accepted: false, needsStart: true}`. The JS bridge then calls `start()` with the
+  plan of its last `start()` (cleared by `stop()`, so an update still in flight never brings an
+  ended workout back). So a focus page left open for more than 3 h lights the notification and
+  the watch up again at its next change, not only at the next logged set.
+- **Suspended** (§4): the session steps back while the classic view drives the workout. Plan,
+  snapshot and queue stay; the next `start()` / `update()` resumes it.
 
 ## 3. The ongoing notification (id 7401)
 
@@ -92,7 +102,10 @@ JS: `src/native/workoutSession.android.ts`. `getWorkoutSession()` installs it on
   Live Update request (`Notification.EXTRA_REQUEST_PROMOTED_ONGOING`, API 36.1). It is set as
   a raw extra because the platform setter is not in the API 36 SDK. It is a standard template,
   ongoing, has a title, and is not colorized, which matches the promotion rules. The progress
-  text is the sub text and the timer is the header's system chronometer.
+  text is the sub text and the timer is the header's system chronometer. In ready / working the
+  text also says what comes next, after the set line (`סט 2/4 · 80 ק״ג × 8 · הבא: סט 3/4 · 80 ק״ג × 8`;
+  `WorkoutNotifications.withNext`): the custom views' "next" line below 36. A narrow line cuts
+  the end, so the set always shows. In rest the text already is the next set.
 - **Below 36:** `DecoratedCustomViewStyle` with a collapsed view (exercise + timer, set line) and
   an expanded view (phase chip, exercise + timer, set line, next up, progress text + bar). The
   custom views carry the timer and the progress text, so the decorated header has no sub text,
@@ -107,6 +120,13 @@ JS: `src/native/workoutSession.android.ts`. `getWorkoutSession()` installs it on
   stays on the left. Plain numbers and fractions (`2/4`, `11/32`) already render correctly.
   Wrapping each number separately would turn `2/4` into `4/2`. Keeping control characters to a
   minimum also helps watches that mirror notification text.
+- **Only the Android notifications carry bidi controls.** The Connect IQ state (`WorkoutWatch`,
+  from the plan's plain labels) and the MediaSession metadata (`WorkoutMedia`) never pass
+  through `isolateSigned()`; `WorkoutWatchTest.watchTextCarriesNoBidiControls` keeps it so.
+  What a watch can still receive is the *mirrored* rest-end alert: its `[+30]` action label
+  and a signed load (`+5 ק״ג`, assisted / weighted bodyweight sets only) are isolated, because
+  Android itself would otherwise draw `30+`. If the owner's watch shows boxes there, the
+  fallback is a single LRM (U+200E) before the sign, which resolves the same way here.
 - **Swipe-away** (possible from Android 14): the `deleteIntent` records the phase key. The
   notification stays away until the phase or cursor set changes. The foreground service keeps
   running.
@@ -128,16 +148,32 @@ within 50 ms). The session takes over only the rests it actually shows:
   `finishLocked()` posts no "rest over". The session's render also cancels 7301 once its
   snapshot claims the rest. The timer's state and end alarm keep running, so JS still gets
   `finished`. Result: exactly one ongoing notification, plus one alert.
-- A rest the session does not show (started or changed in the classic `/workout` view, or after
-  leaving focus mode, where nothing keeps the session in sync) keeps the rest timer's own
-  countdown and alert, as in v1. The session's alarm then posts nothing
-  (`timerOwnsCue`: a rest timer rest is running or paused that the session does not cover), so
-  there is still one alert, at the real end. Until JS syncs the session again its notification
-  shows its last state (request 5 asks focus to keep it in sync outside focus mode).
-- JS sends the timer and the session calls in either order. While a session is open, a countdown
-  that a JS `start` / `update` would post waits 1.5 s (`SESSION_CLAIM_MS`) and is posted only if
-  the session has not claimed the rest by then, so no second notification flashes up. Native
-  paths (its own buttons, boot, the permission grant) post at once.
+- **While a session shows the workout, the rest timer's countdown never shows**
+  (`WorkoutSession.isOpen`: open, touched in the last 3 h, not suspended). The session's render
+  cancels 7301, and `RestTimerNotifications.render()` keeps it hidden on every path (its own
+  buttons, boot, restore, the permission grant). A rest the session does not cover still gets
+  the rest timer's own "rest over" (e.g. a classic-view rest that is still running when focus
+  mode opens again in ready), and the session's alarm then posts nothing (`timerOwnsCue`), so
+  there is one alert, at the real end.
+- **A rest set outside focus mode suspends the session.** JS sends the timer and the session
+  calls in either order, so a rest a JS `start` / `update` sets gets 1.5 s
+  (`SESSION_CLAIM_MS`) for a session snapshot to claim it. Focus mode always claims its rests.
+  A rest still unclaimed after that was set where nothing keeps the session in sync: the
+  classic `/workout` view ("full log") logging a set, `+15`, pause. Then
+  (`deferredCountdown`, main thread, outside the rest timer's lock)
+  `WorkoutSession.yieldToRestTimer()` suspends the session: its notification, alert, alarm and
+  foreground service go away, the music buttons are released, the watch gets `{ph:'idle'}`,
+  and presses are ignored. The rest timer's countdown is posted as the one ongoing
+  notification. Nothing can act on the workout through the old notification, and focus mode
+  never replays presses against a workout that moved on. `coversRest` is false while
+  suspended, so the rest timer also gives the "rest over" cue. The flag is persisted (process
+  death, reboot).
+- **Focus mode resumes it.** Its next `start()` (on every mount) or accepted `update()` clears
+  the flag and renders again, which hides the rest timer's countdown. Last writer wins: the
+  screen that set the rest last owns the one notification.
+- Still open without JS help (request 5): a change in the classic view that sets no rest
+  (editing a set, logging one with auto-rest off) leaves the session's last focus state on
+  screen until focus mode opens again. Its presses are queued and replayed by the reducer then.
 - `WorkoutSession` arms its own exact alarm at `restEndsAt` (`setExactAndAllowWhileIdle` when
   "Alarms & reminders" allows; same permission story as the rest timer: `USE_EXACT_ALARM` on
   13+, `SCHEDULE_EXACT_ALARM` ≤ 32; else inexact). It is re-armed whenever the rest changes,
@@ -260,6 +296,13 @@ within 50 ms). The session takes over only the rests it actually shows:
   - Watch → phone: `{t:'cmd'}` is mapped by `watchCommandToNative` (`skip` → `endRest`,
     `reps` needs `v`). Unknown `p` is ignored. An identical `(c, v, rv)` within 1.5 s counts as
     a duplicate delivery. Commands are queued with source `'watch'`.
+  - While the session is suspended (§4) the watch gets `{ph:'idle'}` (also in reply to
+    `hello`), and its presses are ignored.
+- **App info:** `getApplicationInfo` is asked for a connected device whose install state is
+  unknown, at most once per 15 s while unanswered (`GarminLink.appInfoDue`). Garmin Connect may
+  never answer while it is in the background, and the Settings status poll and the 30 s
+  heartbeat would otherwise pile up requests and listeners in the SDK. Both answers clear the
+  mark; a teardown clears all marks, and answers of an earlier SDK start are ignored.
 - **Status** (`getGarminStatus`): `disabled` (toggle off) → `unavailable` (no or too old Garmin
   Connect, SDK error) → `searching` (starting, no connected watch, app info pending) →
   `app-missing {device}` → `connected {device}`. `openGarminApp()` opens Garmin Connect (where
@@ -291,13 +334,16 @@ already declared.
 
 ## 9. Verification (no Android SDK in the build environment)
 
-- **JUnit (JVM):** 46 tests in `android/app/src/test/java/app/forma/training/`:
+- **JUnit (JVM):** 51 tests in `android/app/src/test/java/app/forma/training/`:
   - `WorkoutMirrorTest`: the `machine.test.ts` scenarios plus queue, ack, replay, restore.
-  - `WorkoutWatchTest`: the `toWatchState` / `watchCommandToNative` expectations.
+  - `WorkoutWatchTest`: the `toWatchState` / `watchCommandToNative` expectations, and no bidi
+    controls in what the watch gets.
   - `WorkoutSessionRulesTest`: which rest timer rests the session covers (focus mode, presses
-    JS has not applied, classic-view rests, stale session), who gives the rest-over cue, and the
-    ink / accent contrast.
-  - `WorkoutProgressTest`, `WorkoutBidiTest`.
+    JS has not applied, classic-view rests, stale session), who gives the rest-over cue, what a
+    press does (applied; ignored without a session or while suspended; a press 3 h + 1 ms after
+    the last touch ends the session), the Garmin app-info retry window, and the ink / accent
+    contrast.
+  - `WorkoutProgressTest`, `WorkoutBidiTest` (incl. the Android 16 text with the next set).
 
   Run locally with:
   ```sh
@@ -327,7 +373,8 @@ already declared.
   with a plan / snapshot in the exact `toSessionPlan` shape. Checks: integer vs fractional
   numbers, JSON nulls, queue round trip, junk entries.
 - **JS:** `src/native/workoutSession.android.test.ts`. It tests the mocked plugin: parsing,
-  failures, listeners, install on web. It also runs source checks of the Java contract: plugin
+  failures, listeners, install on web, and the restart of a dropped session (`needsStart`: once
+  started, not for an ignored snapshot, never after `stop()` even with an update in flight). It also runs source checks of the Java contract: plugin
   name and methods, command names, app id, manifest entries, string parity, no second-person
   Hebrew.
 
@@ -343,3 +390,10 @@ already declared.
 4. Garmin: message delivery with the owner's Garmin Connect version (broadcast vs binder), and
    what Garmin Connect shows for the MediaSession.
 5. The FGS start / stop race handling (Android 9+ rule), tested only by reading AOSP behaviour.
+6. The look of the notification was checked on an HTML mock of the Android 12-15 shade and the
+   Android 16 template (colourised service card, plain light / dark card with the platform's
+   default text colours), not on an emulator: no system image can be downloaded here. An
+   emulator screenshot (API 34 and 36, Hebrew, dark) is the real visual check (request 8).
+7. Suspension relies on the classic view's rests going through the rest timer (auto-rest on).
+   With auto-rest off, a set logged in the classic view leaves the session's last focus state
+   on screen until focus mode opens again (request 5).

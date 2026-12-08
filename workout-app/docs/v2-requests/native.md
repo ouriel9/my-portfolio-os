@@ -57,7 +57,7 @@ The bridge has these calls, but no screen uses them yet:
 
 ## 4. INTEGRATOR: run the JUnit tests in CI (should do)
 
-`android/app/src/test/java/app/forma/training/` has 40 JUnit 4 tests: the native reducer
+`android/app/src/test/java/app/forma/training/` has 51 JUnit 4 tests: the native reducer
 mirror, the watch protocol, the progress segments, and the Hebrew bidi helper. CI only runs
 `assembleDebug`.
 
@@ -79,13 +79,19 @@ The classic `/workout` view and focus mode edit the same workout, and the user c
 mode with the workout still open (the full log, the Train page, any tab). Then the ongoing
 notification and the watch keep showing the last focus state, and its buttons act on that.
 
-**What native does now (fix round 1).** The rest timer is no longer silenced just because a
-session is open. The session takes over only a rest it actually shows (same end within 2 s as
-its own rest or as the last JS snapshot's; `docs/NATIVE-V2.md` §4). A rest started or changed in
-the classic view keeps the rest timer's countdown and its "rest over" alert, and the stale
-session posts no alert of its own. So no alert is lost. Two things remain that only JS can fix:
-the stale notification / watch state, and presses on it that wait in the queue until focus mode
-opens again.
+**What native does now (fix round 2).** A rest set in the classic view (log a set, `+15`,
+pause) that the session does not claim within 1.5 s suspends the session
+(`WorkoutSession.yieldToRestTimer`, `docs/NATIVE-V2.md` §4). Its notification, alarm, service
+and music buttons go away, the watch shows idle, and its presses are ignored. The rest timer's
+countdown and "rest over" are then the one ongoing notification and the one alert. The next
+`start()` (every focus mount) or `update()` resumes the session. So the two-notification case
+and the replay of stale presses are covered natively.
+
+**Still open (only JS can see it):** a change in the classic view that sets no rest (editing a
+set, logging one with auto-rest off, reordering) leaves the session's last focus state on the
+notification and the watch, and presses on it wait in the queue until focus mode opens again,
+where the reducer replays them against the reconciled workout. Native cannot detect these
+edits.
 
 **Request.** Either of:
 - (preferred) FOCUS request 1's headless `<FocusNativeSync />` in `AppShell`, mounted while a
@@ -146,3 +152,17 @@ The store page comes back once the app is published (`GarminLink.STORE_LISTED`).
 - en: `openWatchApp: 'Open Garmin Connect'`, `openWatchAppHelp: 'Install Forma on the watch over USB (see the watch app guide)'`
 - he: `openWatchApp: 'פתיחת Garmin Connect'`, `openWatchAppHelp: 'התקנת Forma בשעון דרך USB (לפי המדריך לאפליקציית השעון)'`
 
+## 8. INTEGRATOR: an emulator screenshot of the notification in CI (nice to have)
+
+**Why.** There is no Android SDK or system image in the build environment
+(dl.google.com is blocked), so the notification's look was checked on an HTML mock only
+(`docs/NATIVE-V2.md` §10 item 6). OEM skins aside, a stock emulator would show the real
+RemoteViews (Android 14) and the ProgressStyle template (Android 16).
+
+**Proposal.** An optional, manually dispatched job in `.github/workflows/forma-android.yml`
+(or a new workflow) using `reactivecircus/android-emulator-runner@v2` with `api-level: 34`
+and `36`, `target: google_apis`, that installs the debug APK, opens it in Hebrew with the
+system dark theme, starts focus mode, logs one set, opens the shade
+(`adb shell cmd statusbar expand-notifications`) and uploads
+`adb exec-out screencap -p` as an artifact. It needs no secrets; it is slow (about 10 min), so
+`workflow_dispatch` only.
