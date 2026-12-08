@@ -20,6 +20,11 @@ module Proto {
     // Separator the phone puts between the name and the target in `nx`.
     const NX_SEP = " · ";
 
+    // `k` (additive, requested in docs/v2-requests/garmin.md): "time" when the set
+    // `r` is about is timed; `d` then holds its seconds (target in ready / working,
+    // held in rest). Absent from older phones: reps then decide (a timed set has 0).
+    const K_TIME = "time";
+
     function phase(name as String) as Number {
         if (name.equals("ready")) {
             return PH_READY;

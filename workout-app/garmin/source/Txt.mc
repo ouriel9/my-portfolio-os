@@ -17,6 +17,7 @@ class Txt {
     var restLabel as String;
     var overtime as String;
     var repsUnit as String;
+    var secsUnit as String;
     var nextLabel as String;
     var doneTitle as String;
     var setsLabel as String;
@@ -44,6 +45,7 @@ class Txt {
         restLabel = WatchUi.loadResource(Rez.Strings.Rest) as String;
         overtime = WatchUi.loadResource(Rez.Strings.Overtime) as String;
         repsUnit = WatchUi.loadResource(Rez.Strings.RepsUnit) as String;
+        secsUnit = WatchUi.loadResource(Rez.Strings.SecsUnit) as String;
         nextLabel = WatchUi.loadResource(Rez.Strings.Next) as String;
         doneTitle = WatchUi.loadResource(Rez.Strings.Done) as String;
         setsLabel = WatchUi.loadResource(Rez.Strings.Sets) as String;

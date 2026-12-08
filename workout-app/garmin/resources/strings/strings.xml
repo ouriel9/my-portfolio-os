@@ -17,6 +17,7 @@
     <string id="Rest">Rest</string>
     <string id="Overtime">Overtime</string>
     <string id="RepsUnit">reps</string>
+    <string id="SecsUnit">sec</string>
     <string id="Next">Next</string>
 
     <string id="Done">Workout complete</string>

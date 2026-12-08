@@ -38,11 +38,13 @@ class Session {
     var exCount as Number = 0;            // [ec]
     var load as String = "";              // [w]
     var reps as Number = 0;               // [r]
+    var timed as Boolean = false;         // [k] == "time": the set `r` is about is timed
+    var secs as Number = 0;               // [d] its seconds: target (ready / working) or held (rest)
     var nextText as String = "";          // [nx]
     var setsDone as Number = 0;           // [sd]
     var setsTotal as Number = 0;          // [st]
     var rev as Number = 0;                // [rv]
-    var target as String = "";            // "80 kg × 8" for ready / working
+    var target as String = "";            // "80 kg × 8", "8 reps" for ready / working
     private var _el0 as Number = 0;       // [el] when received
     private var _rl0 as Number or Null = null; // [rl] when received
     private var _wt0 as Number = 0;       // [wt] when received
@@ -70,6 +72,15 @@ class Session {
     // Optimistic changes: states older than our last command are ignored for a while.
     private var _holdRv as Number = 0;
     private var _holdUntil as Number or Null = null;
+    // START shows WORKING at once. Until the hold ends, a state still showing the
+    // phase and set it was pressed on is one the phone sent before it saw the press,
+    // whatever its rv (the phone bumps rv on every refresh): it is skipped.
+    private var _optPh as Number = -1;
+    private var _optSn as Number = -1;
+    private var _optEn as Number = -1;
+    // The reps row of this rest: shown when the logged set has reps (a timed set,
+    // logged with none, arrives as 0) and kept for the rest once shown or edited.
+    private var _repsRow as Boolean = false;
     // A reps edit: waiting for its debounce, then sent and waiting for a state that shows it.
     private var _repsSendAt as Number or Null = null;
     private var _sentReps as Number or Null = null;
@@ -186,15 +197,21 @@ class Session {
         return nextText;
     }
 
+    // The upcoming set's target, with the watch's units (see withUnits).
     function nextTarget() as String {
         var at = lastSep(nextText);
         if (at >= 0) {
             var s = nextText.substring(at + Proto.NX_SEP.length(), nextText.length());
             if (s != null) {
-                return s;
+                return withUnits(s);
             }
         }
         return "";
+    }
+
+    // REST: the logged set has reps to correct with UP / DOWN (not a timed set).
+    function repsEditable() as Boolean {
+        return !timed && (_repsRow || _repsSendAt != null || _sentReps != null);
     }
 
     function markDirty() as Void {
@@ -213,11 +230,11 @@ class Session {
     private function onMessage(data as Dictionary) as Void {
         var now = System.getTimer();
         _anyMsg = true;
-        _lastMsgAt = now;
         _link.failed = false;
         var p = Proto.num(data["p"], 0);
         if (p != Proto.VERSION) {
             // Unknown protocol: ignore the message, ask for an update.
+            _lastMsgAt = now;
             proto = p > Proto.VERSION ? Proto.WATCH_OLD : Proto.PHONE_OLD;
             _dirty = true;
             return;
@@ -228,6 +245,8 @@ class Session {
         }
         if (Proto.str(data["t"], "").equals("state")) {
             applyState(data, now);
+        } else {
+            _lastMsgAt = now;
         }
     }
 
@@ -239,24 +258,36 @@ class Session {
         if (hasState && ts < _lastTs && (_lastTs - ts <= 3600 || now - _startedAt <= BOOT_MS)) {
             return;
         }
-        var rv = Proto.num(d["rv"], 0);
-        var hold = _holdUntil;
-        if (hold != null) {
-            if (now - hold < 0 && rv <= _holdRv) {
-                return; // sent before the phone saw our last press
-            }
-            _holdUntil = null;
-        }
+        // The phone was last heard when it sent this: a state that waited in the
+        // mailbox counts that much older (stale after STALE_MS from its sending).
+        var late = lateBy(ts, now);
+        var ageMs = late * 1000;
+        _lastMsgAt = now - (ageMs > STALE_MS ? STALE_MS + 1 : ageMs);
 
-        var wasRest = hasState && phase == Proto.PH_REST;
-        var predicted = rlMs(now);
+        var rv = Proto.num(d["rv"], 0);
         var ph = Proto.phase(Proto.str(d["ph"], "idle"));
         var sn = Proto.num(d["sn"], 0);
         var en = Proto.num(d["en"], 0);
+        var hold = _holdUntil;
+        if (hold != null) {
+            if (now - hold < 0) {
+                if (rv <= _holdRv) {
+                    return; // sent before the phone saw our last press
+                }
+                if (ph == _optPh && sn == _optSn && en == _optEn) {
+                    return; // still the phase START was pressed on: sent before the phone saw it
+                }
+            }
+            _holdUntil = null;
+        }
+        clearOptimistic();
+
+        var wasRest = hasState && phase == Proto.PH_REST;
+        var predicted = rlMs(now);
         // The rest on screen goes on (an extension or a refresh): same logged set.
         var sameRest = wasRest && ph == Proto.PH_REST && sn == setNo && en == exNo;
         var r = repsFrom(Proto.num(d["r"], 0), ph, sn, en, sameRest, now);
-        var late = lateBy(ts, now);
+        var isTimed = Proto.str(d["k"], "").equals(Proto.K_TIME);
 
         phase = ph;
         exName = Proto.str(d["ex"], "");
@@ -266,6 +297,16 @@ class Session {
         exCount = Proto.num(d["ec"], 0);
         load = Proto.str(d["w"], "");
         reps = r;
+        timed = isTimed;
+        secs = Proto.num(d["d"], 0);
+        if (ph == Proto.PH_REST) {
+            if (!sameRest) {
+                _repsRow = false;
+            }
+            if (r > 0 && !isTimed) {
+                _repsRow = true;
+            }
+        }
         nextText = Proto.str(d["nx"], "");
         setsDone = Proto.num(d["sd"], 0);
         setsTotal = Proto.num(d["st"], 0);
@@ -282,11 +323,7 @@ class Session {
         _recvAt = now;
         _lastTs = ts;
         hasState = true;
-        target = targetOf(load, reps);
-        if (late * 1000 > STALE_MS) {
-            // Old news: show it as such ("phone not connected") until a fresh state comes.
-            _lastMsgAt = now - STALE_MS - 1;
-        }
+        target = targetOf(load, reps, timed, secs);
 
         if (phase == Proto.PH_REST && rl != null) {
             var total = el + rl;
@@ -302,6 +339,11 @@ class Session {
                 // A new (or moved) rest end: watch for zero from the next tick on.
                 _restKey = key;
                 _prevRlMs = null;
+                if (rl - late > 2) {
+                    // Still ahead, so it has not buzzed: it does at zero, even when this
+                    // end was passed over before (START, then undo brings the rest back).
+                    _alertedKey = null;
+                }
             } else if (predicted != null && Ui.absN((rl - late) * 1000 - predicted) <= 3000) {
                 // Same rest, consistent with our own count: keep counting, so a zero
                 // crossed between two messages still buzzes.
@@ -379,6 +421,7 @@ class Session {
         if (hold != null && now - hold >= 0) {
             // The phone never confirmed the last press: ask for the real state.
             _holdUntil = null;
+            clearOptimistic();
             hello(now);
         }
         var due = _repsSendAt;
@@ -474,9 +517,17 @@ class Session {
         if (phase == Proto.PH_READY || phase == Proto.PH_REST) {
             sendCmd("start", null);
             if (phase == Proto.PH_REST) {
-                _alertedKey = _restKey;
+                var left = rlMs(now);
+                if (left != null && left <= 1000) {
+                    // Practically over: a REST message still on its way must not buzz now.
+                    _alertedKey = _restKey;
+                }
                 target = nextTarget();
             }
+            hold(now);
+            _optPh = phase;
+            _optSn = setNo;
+            _optEn = exNo;
             // Show the set as started right away; the phone confirms.
             _wt0 = workoutSecs(now);
             phase = Proto.PH_WORKING;
@@ -484,7 +535,6 @@ class Session {
             _rl0 = null;
             _recvAt = now;
             _prevRlMs = null;
-            hold(now);
         } else if (phase == Proto.PH_WORKING) {
             sendCmd("finish", null);
             hold(now);
@@ -499,8 +549,8 @@ class Session {
         if (!isActive()) {
             return false;
         }
-        if (phase != Proto.PH_REST) {
-            return true;
+        if (phase != Proto.PH_REST || !repsEditable()) {
+            return true; // nothing to edit: the press is used up, not passed on
         }
         var v = reps + delta;
         if (v < 0) {
@@ -509,6 +559,7 @@ class Session {
             v = 999;
         }
         reps = v;
+        _repsRow = true;
         var now = System.getTimer();
         _repsSendAt = now + REPS_DEBOUNCE_MS;
         _holdRv = rev;
@@ -654,6 +705,13 @@ class Session {
     private function hold(now as Number) as Void {
         _holdRv = rev;
         _holdUntil = now + HOLD_MS;
+        clearOptimistic();
+    }
+
+    private function clearOptimistic() as Void {
+        _optPh = -1;
+        _optSn = -1;
+        _optEn = -1;
     }
 
     private function showToast(text as String, now as Number) as Void {
@@ -675,14 +733,63 @@ class Session {
         }
     }
 
-    private function targetOf(w as String, r as Number) as String {
-        if (r <= 0) {
+    // "80 kg × 8"; without a load "8 reps" (a lone number reads like anything);
+    // a timed set "45 sec" or "+10 kg × 45 sec"; just the load when nothing else is known.
+    private function targetOf(w as String, r as Number, isTimed as Boolean, d as Number) as String {
+        var what = "";
+        if (isTimed) {
+            if (d > 0) {
+                what = d.toString() + " " + txt.secsUnit;
+            }
+        } else if (r > 0) {
+            what = r.toString();
+            if (w.length() == 0) {
+                what = what + " " + txt.repsUnit;
+            }
+        }
+        if (what.length() == 0) {
             return w;
         }
         if (w.length() == 0) {
-            return r.toString();
+            return what;
         }
-        return w + " × " + r.toString();
+        return w + " × " + what;
+    }
+
+    // The phone writes an `nx` target as "80 kg × 8", "8" or "45s" (both languages).
+    // A bare count gets its unit ("8 reps"); seconds get the watch's word ("45 sec",
+    // "+10 kg × 45 sec").
+    private function withUnits(t as String) as String {
+        var chars = t.toCharArray();
+        var n = chars.size();
+        var from = n;
+        while (from > 0 && isDigit(chars[from - 1])) {
+            from -= 1;
+        }
+        if (n > 0 && from == 0) {
+            return t + " " + txt.repsUnit;
+        }
+        if (n < 2 || chars[n - 1] != 's') {
+            return t;
+        }
+        // The digits right before the "s", at the start or after a space.
+        from = n - 1;
+        while (from > 0 && isDigit(chars[from - 1])) {
+            from -= 1;
+        }
+        if (from == n - 1 || (from > 0 && chars[from - 1] != ' ')) {
+            return t;
+        }
+        var head = t.substring(0, n - 1);
+        if (head == null) {
+            return t;
+        }
+        return head + " " + txt.secsUnit;
+    }
+
+    private function isDigit(c as Char) as Boolean {
+        var n = c.toNumber();
+        return n >= 48 && n <= 57; // '0'..'9'
     }
 
     // Index of the last " · " in s, or -1.

@@ -7,6 +7,11 @@ import Toybox.System;
 // phone is not connected. It clears on the next delivery or on any message from
 // the phone.
 //
+// `undo` is not sent again after a timeout: the first copy may still arrive (a
+// timed-out transmit is not cancelled), and the phone drops a repeat only within
+// 1.5 s, so a second copy could undo a second set. The other commands are safe
+// to repeat (the same start / finish / skip / end / absolute reps).
+//
 // Listeners can be called back synchronously from inside transmit(), so a
 // callback never transmits directly: it asks for the next tick instead. A
 // transmit whose listener never answers (it happens) counts as failed after
@@ -56,6 +61,9 @@ class Link {
         if (_busy && now - _sentAt > SEND_TIMEOUT_MS) {
             // No answer from the listener: a failed try. A late callback is ignored.
             _seq += 1;
+            if (_queue.size() > 0 && Proto.isCmd(_queue[0], "undo")) {
+                _tries = 2; // it may still be delivered: no second copy
+            }
             finished(false);
         }
         var at = _wakeAt;

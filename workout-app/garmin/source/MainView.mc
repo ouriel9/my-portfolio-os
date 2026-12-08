@@ -13,14 +13,22 @@ class MainView extends WatchUi.View {
         [Graphics.FONT_TINY, Graphics.FONT_XTINY] as Array<Graphics.FontDefinition>;
     private var _fName as Array<Graphics.FontDefinition> =
         [Graphics.FONT_MEDIUM, Graphics.FONT_SMALL, Graphics.FONT_TINY] as Array<Graphics.FontDefinition>;
+    // WORKING: the name on one line (MEDIUM or SMALL), else on two smaller lines,
+    // which leave the set clock below and the top line above room to breathe.
+    private var _fNameOne as Array<Graphics.FontDefinition> =
+        [Graphics.FONT_MEDIUM, Graphics.FONT_SMALL] as Array<Graphics.FontDefinition>;
+    private var _fNameTwo as Array<Graphics.FontDefinition> =
+        [Graphics.FONT_TINY, Graphics.FONT_XTINY] as Array<Graphics.FontDefinition>;
     private var _fSmall as Array<Graphics.FontDefinition> =
         [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_XTINY] as Array<Graphics.FontDefinition>;
     private var _fTiny as Array<Graphics.FontDefinition> =
         [Graphics.FONT_TINY, Graphics.FONT_XTINY] as Array<Graphics.FontDefinition>;
     private var _fXtiny as Array<Graphics.FontDefinition> =
         [Graphics.FONT_XTINY] as Array<Graphics.FontDefinition>;
+    // READY's target: down to XTINY before a long load ("12.5 ק״ג לכל יד × 8") is cut.
     private var _fTarget as Array<Graphics.FontDefinition> =
-        [Graphics.FONT_LARGE, Graphics.FONT_MEDIUM, Graphics.FONT_SMALL] as Array<Graphics.FontDefinition>;
+        [Graphics.FONT_LARGE, Graphics.FONT_MEDIUM, Graphics.FONT_SMALL, Graphics.FONT_TINY,
+            Graphics.FONT_XTINY] as Array<Graphics.FontDefinition>;
     private var _fTitle as Array<Graphics.FontDefinition> =
         [Graphics.FONT_LARGE, Graphics.FONT_MEDIUM] as Array<Graphics.FontDefinition>;
     private var _fSetClock as Array<Graphics.FontDefinition> =
@@ -155,13 +163,23 @@ class MainView extends WatchUi.View {
         var t = s.txt;
         var r = textR(false);
         topLine(dc, now, r, t.setLabel + " " + fraction(s.setNo, s.setCount), Ui.INK2);
-        Ui.line(dc, _cx, y(0.295), r, s.exName, _fName, Ui.INK);
+        // The whole name, never cut: one line when SMALL fits (a taller font has
+        // less room, so MEDIUM cannot fit when SMALL does not), else two lines.
+        var yn = y(0.31);
+        var fs = Graphics.FONT_SMALL;
+        if (dc.getTextWidthInPixels(s.exName, fs) <= Ui.roomFor(dc, fs, _cx, yn, r)) {
+            Ui.line(dc, _cx, yn, r, s.exName, _fNameOne, Ui.INK);
+        } else {
+            Ui.twoLines(dc, yn, r, s.exName, _fNameTwo, Ui.INK);
+        }
         Ui.line(dc, _cx, y(0.53), r, Ui.clock(s.elapsed(now)), _fSetClock, Ui.INK);
         Ui.line(dc, _cx, y(0.775), r, s.target, _fSmall, Ui.INK2);
         Ui.startCue(dc, Ui.ACCENT);
     }
 
     // ---- REST: ring countdown, reps of the set just done, the next set -------
+    // A timed set has no reps to correct: its held time is shown instead (when the
+    // phone sends it), without the UP / DOWN chevrons.
 
     private function drawRest(dc as Graphics.Dc, now as Number) as Void {
         var s = _s;
@@ -172,7 +190,11 @@ class MainView extends WatchUi.View {
 
         topLine(dc, now, r, over ? t.overtime : t.restLabel, over ? Ui.ACCENT : Ui.INK3);
         Ui.line(dc, _cx, y(0.35), r, Ui.clock(s.restShown(now)), _fRestClock, over ? Ui.ACCENT : Ui.INK);
-        drawReps(dc, y(0.56));
+        if (s.repsEditable()) {
+            drawValue(dc, y(0.56), s.reps.toString(), t.repsUnit, true);
+        } else if (s.timed && s.secs > 0) {
+            drawValue(dc, y(0.56), s.secs.toString(), t.secsUnit, false);
+        }
 
         // The next set: its load and reps matter most, so they get the wider line.
         Ui.line(dc, _cx, y(0.695), r, t.nextLabel + " · " + t.setLabel + " " + fraction(s.setNo, s.setCount),
@@ -207,35 +229,37 @@ class MainView extends WatchUi.View {
         dc.setPenWidth(1);
     }
 
-    // "^v 8 reps": the chevrons sit on the left, the side of the UP / DOWN buttons.
-    // The number and the word are two draws (two fonts), so the firmware cannot
-    // order them: in Hebrew the number goes to the right of the word ("^v חזרות 8",
-    // read right to left as "8 חזרות").
-    private function drawReps(dc as Graphics.Dc, yr as Number) as Void {
+    // "^v 8 reps" (or "47 sec" without chevrons): the chevrons sit on the left,
+    // the side of the UP / DOWN buttons. The number and the word are two draws
+    // (two fonts), so the firmware cannot order them: in Hebrew the number goes to
+    // the right of the word ("^v חזרות 8", read right to left as "8 חזרות").
+    private function drawValue(dc as Graphics.Dc, yr as Number, num as String, unit as String,
+            chevrons as Boolean) as Void {
         var s = _s;
-        var num = s.reps.toString();
         var nf = Graphics.FONT_NUMBER_MILD;
         var uf = Graphics.FONT_TINY;
-        var unit = s.txt.repsUnit;
         var nw = dc.getTextWidthInPixels(num, nf);
         var uw = dc.getTextWidthInPixels(unit, uf);
-        var chev = _h / 22;
         var gap = _h / 32;
-        var x0 = _cx - (chev + gap + nw + gap + uw) / 2;
+        var chev = chevrons ? _h / 22 : 0;
+        var lead = chevrons ? chev + gap : 0;
+        var x0 = _cx - (lead + nw + gap + uw) / 2;
 
-        var pen = _h / 110;
-        dc.setPenWidth(pen < 3 ? 3 : pen);
-        dc.setColor(Ui.INK2, Graphics.COLOR_TRANSPARENT);
-        var cxv = x0 + chev / 2;
-        var dy = _h / 26;
-        Ui.chevron(dc, cxv, yr - dy, chev / 2, chev / 4, true);
-        Ui.chevron(dc, cxv, yr + dy, chev / 2, chev / 4, false);
-        dc.setPenWidth(1);
+        if (chevrons) {
+            var pen = _h / 110;
+            dc.setPenWidth(pen < 3 ? 3 : pen);
+            dc.setColor(Ui.INK2, Graphics.COLOR_TRANSPARENT);
+            var cxv = x0 + chev / 2;
+            var dy = _h / 26;
+            Ui.chevron(dc, cxv, yr - dy, chev / 2, chev / 4, true);
+            Ui.chevron(dc, cxv, yr + dy, chev / 2, chev / 4, false);
+            dc.setPenWidth(1);
+        }
 
-        var xn = x0 + chev + gap;
+        var xn = x0 + lead;
         var xu = xn + nw + gap;
         if (s.txt.rtl) {
-            xu = x0 + chev + gap;
+            xu = x0 + lead;
             xn = xu + uw + gap;
         }
         var jl = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
