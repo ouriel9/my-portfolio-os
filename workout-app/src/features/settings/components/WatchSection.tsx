@@ -1,6 +1,6 @@
 /**
  * v2 settings: which screen a workout opens (focus mode / full log), and the watch group:
- * the Garmin companion (toggle + live status, open the watch app in Connect IQ), music-button
+ * the Garmin companion (toggle + live status, open Garmin Connect), music-button
  * control (opt-in, explained honestly) and the watch language. The native rows only do something
  * in the Android app; elsewhere they say so and their switches are off-limits.
  */

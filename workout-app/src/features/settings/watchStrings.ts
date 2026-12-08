@@ -9,7 +9,7 @@ export const watchStrings = defineStrings({
     workoutScreen: 'Workout screen',
     workoutScreenHelp: 'What starting or resuming a workout opens. The other view is always one tap away.',
     screenFocus: 'Focus mode',
-    screenFocusHelp: 'One set at a time, with a big button',
+    screenFocusHelp: 'One set at a time, with a big button and a rest timer after every set',
     screenClassic: 'Full log',
     screenClassicHelp: 'Every exercise and set on one page',
 
@@ -22,8 +22,8 @@ export const watchStrings = defineStrings({
     garminAppMissing: (device: string) => `The Forma watch app isn't installed on ${device}`,
     garminConnected: (device: string) => `Connected · ${device}`,
     garminChecking: 'Checking…',
-    openWatchApp: 'Open the watch app in Connect IQ',
-    openWatchAppHelp: 'Install or update Forma on the watch',
+    openWatchApp: 'Open Garmin Connect',
+    openWatchAppHelp: 'Install Forma on the watch over USB (see the watch app guide)',
     media: 'Control with music buttons',
     mediaHelp:
       'Play / pause on the watch, headphones or lock screen starts and finishes sets, and Next ends the rest. During a workout these buttons stop controlling music.',
@@ -34,7 +34,7 @@ export const watchStrings = defineStrings({
     workoutScreen: 'מסך האימון',
     workoutScreenHelp: 'מה נפתח בהתחלת אימון או בחזרה אליו. התצוגה השנייה תמיד במרחק לחיצה.',
     screenFocus: 'מצב מיקוד',
-    screenFocusHelp: 'סט אחד בכל פעם, עם כפתור גדול',
+    screenFocusHelp: 'סט אחד בכל פעם, עם כפתור גדול וטיימר מנוחה אחרי כל סט',
     screenClassic: 'יומן מלא',
     screenClassicHelp: 'כל התרגילים והסטים בדף אחד',
 
@@ -47,8 +47,8 @@ export const watchStrings = defineStrings({
     garminAppMissing: (device: string) => `אפליקציית Forma לא מותקנת ב־${device}`,
     garminConnected: (device: string) => `מחובר · ${device}`,
     garminChecking: 'בדיקה…',
-    openWatchApp: 'פתיחת אפליקציית השעון ב־Connect IQ',
-    openWatchAppHelp: 'התקנה או עדכון של Forma בשעון',
+    openWatchApp: 'פתיחת Garmin Connect',
+    openWatchAppHelp: 'התקנת Forma בשעון דרך USB (לפי המדריך לאפליקציית השעון)',
     media: 'שליטה מכפתורי המוזיקה',
     mediaHelp:
       'הפעלה והשהיה בשעון, באוזניות או במסך הנעילה מתחילות ומסיימות סטים, ו״הבא״ מסיים את המנוחה. בזמן אימון הכפתורים האלה לא שולטים במוזיקה.',
