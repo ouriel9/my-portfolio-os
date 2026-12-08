@@ -12,6 +12,15 @@ test.use({ reducedMotion: 'reduce' })
 const main = (page: Page) => page.locator('[data-focus-main]')
 const phase = (page: Page) => page.locator('[data-focus-phase]')
 const heading = (page: Page) => page.getByRole('heading', { level: 1 })
+const dots = (page: Page, status: 'done' | 'current' | 'open' | 'skipped') => page.locator(`[data-dot="${status}"]`)
+
+/** One tap of the big button, then the phase it leads to (no settle wait: taps during a write queue). */
+async function tapTo(page: Page, next: 'working' | 'rest' | 'done') {
+  await main(page).click()
+  await expect(phase(page)).toHaveAttribute('data-focus-phase', next)
+  // The 350 ms double-tap window.
+  await page.waitForTimeout(360)
+}
 
 async function openMenu(page: Page) {
   await page.getByRole('button', { name: 'אפשרויות אימון' }).click()
@@ -61,7 +70,8 @@ test('focus mode: log, correct, undo, reload, skip, finish @small', async ({ pag
   await expect(reps).toHaveAttribute('aria-valuenow', String(before + 1))
   await expect(page.getByRole('spinbutton', { name: 'משקל' })).toHaveAttribute('aria-valuenow', '60')
 
-  // Tap → set 2 working; undo → back in the rest after set 1, with the corrected reps.
+  // Tap right after the correction (its write may still be in flight) → set 2 working; undo →
+  // back in the rest after set 1, with the corrected reps.
   await main(page).click()
   await expect(phase(page)).toHaveAttribute('data-focus-phase', 'working')
   await expect(page.getByText('סט 2 מתוך 4')).toBeVisible()
@@ -90,6 +100,25 @@ test('focus mode: log, correct, undo, reload, skip, finish @small', async ({ pag
   await expect(weightCell(bench, 1)).toHaveText('60')
   await expect(repsCell(bench, 1)).toHaveText(String(before + 1))
   await page.getByRole('button', { name: 'מעבר למצב מיקוד' }).click()
+  await expect(page).toHaveURL(/#\/focus$/)
+  await expect(phase(page)).toHaveAttribute('data-focus-phase', 'rest')
+
+  // Sets 2 and 3 with taps (start, finish each): the dots and the progress line follow.
+  await tapTo(page, 'working')
+  await tapTo(page, 'rest')
+  await expect(page.getByRole('button', { name: 'ביטול: סט 2 נרשם' })).toBeVisible()
+  await tapTo(page, 'working')
+  await tapTo(page, 'rest')
+  await expect(page.getByText('סט 4 מתוך 4')).toBeVisible()
+  await expect(dots(page, 'done')).toHaveCount(3)
+  await expect(dots(page, 'current')).toHaveCount(1)
+  await expect(page.getByText('תרגיל 1/8 · 3/32 סטים')).toBeVisible()
+
+  // Focus mode and the full log are one screen: after the round trip, minimise leaves the
+  // workout (Train), and the active-workout bar brings focus mode back.
+  await page.getByRole('button', { name: 'מזעור האימון' }).click()
+  await expect(page).toHaveURL(/#\/$/)
+  await page.getByRole('link', { name: /^המשך רישום/ }).click()
   await expect(page).toHaveURL(/#\/focus$/)
   await expect(phase(page)).toHaveAttribute('data-focus-phase', 'rest')
 

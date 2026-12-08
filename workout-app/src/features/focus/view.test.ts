@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Session, SessionExercise, SetKind, WorkoutSet } from '@/core/types'
 import { buildPlan, focusReducer, initFocusState, type FocusEvent, type FocusPlan, type FocusState, type FocusValues } from './machine'
-import { mainView } from './view'
+import { lastLoggedSet, mainView } from './view'
 
 const T0 = 1_000_000
 
@@ -140,5 +140,36 @@ describe('mainView', () => {
     expect(v.dots.map((d) => d.status)).toEqual(['skipped', 'current', 'open'])
     expect(v.segments[0]).toEqual({ done: 0, total: 2, current: true })
     expect(v.progress.setsTotal).toBe(3)
+  })
+})
+
+describe('lastLoggedSet (done: the set that ended the workout can still be corrected)', () => {
+  const tap = { type: 'TAP' } as const
+
+  it('is the set the final tap logged', () => {
+    const p = plan()
+    // Warm-up, both bench sets and the plank hold: start + finish each.
+    const s = after(p, [tap, tap, tap, tap, tap, tap, tap, tap])
+    expect(s.cursor.phase).toBe('done')
+    expect(lastLoggedSet(p, s)?.setId).toBe('p1')
+  })
+
+  it('is null when the workout ended with a skip, or the set was undone', () => {
+    const p = plan()
+    const skipped = after(p, [tap, tap, tap, tap, tap, tap, { type: 'SKIP_EXERCISE' }])
+    expect(skipped.cursor.phase).toBe('done')
+    expect(lastLoggedSet(p, skipped)).toBeNull()
+    const undone = after(p, [tap, tap, tap, tap, tap, tap, tap, tap, { type: 'UNDO' }])
+    expect(undone.cursor.phase).toBe('working')
+    expect(lastLoggedSet(p, undone)).toBeNull()
+    expect(lastLoggedSet(p, initFocusState(p, T0))).toBeNull()
+  })
+
+  it('is null once the set is no longer logged (unticked in the full log)', () => {
+    const p = plan()
+    const s = after(p, [tap, tap, tap, tap, tap, tap, tap, tap])
+    const { p1: _p1, ...status } = s.status
+    void _p1
+    expect(lastLoggedSet(p, { ...s, status })).toBeNull()
   })
 })

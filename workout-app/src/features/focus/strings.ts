@@ -50,6 +50,7 @@ export const focusStrings = defineStrings({
     bodyweight: 'Bodyweight',
     assisted: 'assisted',
     adjustTarget: 'Change weight and reps',
+    adjustHold: 'Change the target hold',
 
     // Big button
     startSet: 'Start set',
@@ -64,7 +65,14 @@ export const focusStrings = defineStrings({
     loggedWarmup: 'Warm-up {n} logged',
     reps: 'Reps',
     weight: 'Weight',
+    addedWeight: 'Added weight',
+    assistedLoad: 'Assistance',
+    added: 'Added',
+    assistMode: 'Assisted',
+    loadMode: 'Load type',
+    bodyweightShort: 'BW',
     hold: 'Hold',
+    targetHold: 'Target {value}',
     addRest: 'Add 30 seconds of rest',
     plus30: '+30',
     endRest: 'End rest',
@@ -84,6 +92,8 @@ export const focusStrings = defineStrings({
     undoSkippedExercise: (name: string) => `${name} skipped`,
     undoJumped: (name: string) => `Moved to ${name}`,
     undoWatch: 'Change from the watch',
+    undoNotification: 'Change from the notification',
+    undoMedia: 'Change from the media buttons',
     undoA11y: (what: string) => `Undo: ${what}`,
 
     // Menu
@@ -110,6 +120,7 @@ export const focusStrings = defineStrings({
     // Done
     doneTitle: 'All sets are logged',
     doneBody: 'Finish to save the workout, or check the full log first.',
+    doneFix: 'The last set can still be corrected here.',
     doneSets: 'Sets',
     doneDuration: 'Duration',
     doneVolume: 'Volume',
@@ -184,6 +195,7 @@ export const focusStrings = defineStrings({
     bodyweight: 'משקל גוף',
     assisted: 'סיוע',
     adjustTarget: 'שינוי משקל וחזרות',
+    adjustHold: 'שינוי זמן ההחזקה ביעד',
 
     startSet: 'התחלת סט',
     startSetN: (n: number) => `התחלת סט ${n}`,
@@ -196,7 +208,14 @@ export const focusStrings = defineStrings({
     loggedWarmup: 'חימום {n} נרשם',
     reps: 'חזרות',
     weight: 'משקל',
+    addedWeight: 'תוספת משקל',
+    assistedLoad: 'משקל סיוע',
+    added: 'תוספת',
+    assistMode: 'סיוע',
+    loadMode: 'סוג עומס',
+    bodyweightShort: 'משקל גוף',
     hold: 'החזקה',
+    targetHold: 'יעד {value}',
     addRest: 'הוספת 30 שניות מנוחה',
     plus30: '+30',
     endRest: 'סיום מנוחה',
@@ -215,6 +234,8 @@ export const focusStrings = defineStrings({
     undoSkippedExercise: (name: string) => `דילוג על ${name}`,
     undoJumped: (name: string) => `מעבר ל${name}`,
     undoWatch: 'שינוי מהשעון',
+    undoNotification: 'שינוי מההתראה',
+    undoMedia: 'שינוי מכפתורי המדיה',
     undoA11y: (what: string) => `ביטול: ${what}`,
 
     menuTitle: 'אימון',
@@ -238,6 +259,7 @@ export const focusStrings = defineStrings({
 
     doneTitle: 'כל הסטים נרשמו',
     doneBody: 'אפשר לסיים ולשמור את האימון, או לעבור קודם על היומן המלא.',
+    doneFix: 'אפשר עדיין לתקן כאן את הסט האחרון.',
     doneSets: 'סטים',
     doneDuration: 'משך',
     doneVolume: 'נפח',

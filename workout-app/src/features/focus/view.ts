@@ -126,3 +126,15 @@ export function mainView(plan: FocusPlan, state: FocusState, now: number): MainV
     button,
   }
 }
+
+/**
+ * The set the last undoable step logged, while it is still logged. In the done state this is the
+ * set that ended the workout: it had no rest to be corrected in, so the done screen offers its
+ * quick entry. Null after a skip, an undo or an untick.
+ */
+export function lastLoggedSet(plan: FocusPlan, state: FocusState): PlanSet | null {
+  const id = state.history[state.history.length - 1]?.logged[0]
+  if (!id || state.status[id] !== 'done') return null
+  for (const ex of plan.exercises) for (const s of ex.sets) if (s.setId === id) return s
+  return null
+}

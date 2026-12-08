@@ -1,8 +1,8 @@
 /**
  * Rest quick entry for the set just logged, side by side so the rest screen keeps its big button:
- * reps (big − value +) and the load by the exercise's step (added load for bodyweight work), or
- * the hold seconds for timed exercises. Long-press repeats; every change is written at once
- * (`updateSet` through the reducer).
+ * reps (big − value +) and the load by the exercise's step (added load for bodyweight work:
+ * "BW" at 0, "+5", "−10" assisted), or the hold seconds for timed exercises. Long-press repeats;
+ * every change is written at once (`updateSet` through the reducer; in the done state, directly).
  */
 import type { KeyboardEvent, ReactNode } from 'react'
 import type { LogType } from '@/core/types'
@@ -49,7 +49,7 @@ export function RestPanel({ logType, perHand, number, warmup, values, stepKg, on
   const title = warmup ? t.loggedWarmup : t.loggedSet
 
   return (
-    <section aria-label={tplText(title, { n: number })} className={cn('flex flex-col gap-1.5', className)}>
+    <section aria-label={tplText(title, { n: number })} className={cn('flex shrink-0 flex-col gap-1.5', className)}>
       <p className="truncate text-caption text-ink-2">
         {exerciseName && <>{exerciseName} · </>}
         {tpl(title, { n: <Num value={number} /> })}
@@ -74,14 +74,15 @@ export function RestPanel({ logType, perHand, number, warmup, values, stepKg, on
           <QuickStepper
             className="flex-[1.2]"
             size="md"
-            label={t.weight}
-            caption={`${t.weight} · ${perHand ? `${unit} ${c.perHand}` : unit}`}
+            label={bw ? t.addedWeight : t.weight}
+            caption={`${bw ? t.addedWeight : t.weight} · ${perHand ? `${unit} ${c.perHand}` : unit}`}
             value={displayLoad(kg ?? 0, units)}
-            onChange={(v) => onWeight(fromDisplayClean(v, units))}
+            onChange={(v) => onWeight(fromDisplayClean(v, units) || 0)}
             step={step}
             min={bw ? -200 : 0}
             max={units === 'lb' ? 2000 : 1000}
-            format={(v) => (bw && v > 0 ? `+${formatNumber(v)}` : formatNumber(v))}
+            format={(v) => (!bw ? formatNumber(v) : v > 0 ? `+${formatNumber(v)}` : v < 0 ? `−${formatNumber(-v)}` : formatNumber(v))}
+            zeroLabel={bw ? t.bodyweightShort : undefined}
           />
         )}
       </div>
@@ -111,6 +112,7 @@ function QuickStepper({
   min,
   max,
   format,
+  zeroLabel,
   size,
   className,
 }: {
@@ -122,6 +124,8 @@ function QuickStepper({
   min: number
   max: number
   format?: (v: number) => string
+  /** Shown (small) instead of "0", e.g. "BW" for no added load. */
+  zeroLabel?: string
   size: 'lg' | 'md'
   className?: string
 }) {
@@ -144,7 +148,8 @@ function QuickStepper({
     e.preventDefault()
     change(k)
   }
-  const text = format ? format(value) : formatNumber(value)
+  const word = value === 0 && zeroLabel ? zeroLabel : null
+  const text = word ?? (format ? format(value) : formatNumber(value))
   const btn = cn(
     'press grid shrink-0 place-items-center rounded-md bg-tonal text-ink active:bg-press disabled:opacity-40',
     size === 'lg' ? 'size-14 [&_svg]:size-6' : 'size-12 [&_svg]:size-5',
@@ -172,7 +177,7 @@ function QuickStepper({
             size === 'lg' ? 'h-14 text-[1.875rem]' : 'h-12 text-[1.5rem]',
           )}
         >
-          <Num value={text} condensed />
+          {word ? <span className="text-center text-label leading-tight text-ink-2">{word}</span> : <Num value={text} condensed />}
         </div>
         <button type="button" aria-label={`${u.increase} ${label}`} disabled={value >= max} className={btn} {...inc}>
           <PlusIcon weight="bold" />

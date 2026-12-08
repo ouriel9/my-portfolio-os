@@ -6,12 +6,15 @@ import {
   createTapGuard,
   displayLoad,
   exerciseGhosts,
+  followOutsideLogs,
   followTargets,
   needsWeight,
   overrideOf,
   restMetaFor,
   restoreFocusState,
+  restoreRestTimer,
   runEffects,
+  savedStateOf,
   settleOverrides,
   slotTargets,
   startingLoadKg,
@@ -19,7 +22,18 @@ import {
   transitionOf,
   type TimerSnapshot,
 } from './controller'
-import { buildPlan, focusReducer, initFocusState, type FocusEffect, type FocusEvent, type FocusPlan, type FocusState, type FocusValues } from './machine'
+import {
+  buildPlan,
+  focusReducer,
+  initFocusState,
+  reconcile,
+  type FocusEffect,
+  type FocusEvent,
+  type FocusPlan,
+  type FocusState,
+  type FocusValues,
+  type NativeCommand,
+} from './machine'
 
 /* ───────────────────────── fixtures ───────────────────────── */
 
@@ -228,6 +242,150 @@ describe('restoreFocusState', () => {
   })
 })
 
+/** The sets of `basic()` with some of them logged (the live query after the writes). */
+function loggedPlan(done: Record<string, Partial<WorkoutSet>>): { plan: FocusPlan; sets: WorkoutSet[] } {
+  const sets = baseSets().map((x) => (done[x.id] ? { ...x, done: true, ...done[x.id] } : x))
+  return { plan: makePlan(sets, baseGhosts), sets }
+}
+
+const idle: TimerSnapshot = { endsAt: null, pausedLeftSec: null, finishedAt: null, startedAt: null, meta: null }
+const timerFor = (fromSetId: string, endsAt: number, extra: Partial<TimerSnapshot> = {}): TimerSnapshot => ({
+  endsAt,
+  pausedLeftSec: null,
+  finishedAt: null,
+  startedAt: endsAt - 120_000,
+  meta: { sessionId: 's', fromSetId },
+  ...extra,
+})
+
+describe('followOutsideLogs (sets ticked in the full log)', () => {
+  // Focus mode logged b1 at T0 + 40 s and the rest ran out; then the full log ticked b2.
+  const p0 = basic()
+  let focus = initFocusState(p0, T0)
+  focus = step(p0, focus, { type: 'TAP', at: T0 + 1000 }).state
+  focus = step(p0, focus, { type: 'TAP', at: T0 + 40_000 }).state
+  focus = step(p0, focus, { type: 'END_REST', at: T0 + 50_000 }).state
+  const b1 = { weightKg: 80, reps: 8, completedAt: T0 + 40_000 }
+  const b2 = { weightKg: 82.5, reps: 7, completedAt: T0 + 200_000 }
+
+  it('adopts the newest outside log as the rest, with the rest timer it started', () => {
+    const { plan, sets } = loggedPlan({ b1, b2 })
+    const at = T0 + 230_000
+    const next = followOutsideLogs(plan, focus, reconcile(plan, focus, at), sets, timerFor('b2', T0 + 380_000), at)
+    expect(next.cursor).toMatchObject({
+      phase: 'rest',
+      setId: 'f1',
+      logged: { setId: 'b2', exerciseIndex: 0, setIndex: 1 },
+      pendingReps: 7,
+      pendingWeight: 82.5,
+      phaseStartedAt: T0 + 200_000,
+      restEndsAt: T0 + 380_000,
+    })
+    expect(next.status).toMatchObject({ b1: 'done', b2: 'done' })
+  })
+
+  it('times the rest from the tick when no timer ran for it', () => {
+    const { plan, sets } = loggedPlan({ b1, b2 })
+    const at = T0 + 230_000
+    for (const timer of [idle, timerFor('b1', T0 + 160_000)]) {
+      const next = followOutsideLogs(plan, focus, reconcile(plan, focus, at), sets, timer, at)
+      expect(next.cursor.logged?.setId).toBe('b2')
+      expect(next.cursor.restEndsAt).toBe(T0 + 200_000 + 120_000)
+    }
+  })
+
+  it('takes over from ready too (the set was started in focus, ticked in the full log)', () => {
+    const working = step(p0, initFocusState(p0, T0), { type: 'TAP', at: T0 + 1000 }).state
+    const { plan, sets } = loggedPlan({ b1 })
+    const at = T0 + 60_000
+    const reconciled = reconcile(plan, working, at)
+    expect(reconciled.cursor.phase).toBe('ready')
+    const next = followOutsideLogs(plan, working, reconciled, sets, timerFor('b1', T0 + 150_000), at)
+    expect(next.cursor).toMatchObject({ phase: 'rest', setId: 'b2', logged: { setId: 'b1' }, restEndsAt: T0 + 150_000 })
+  })
+
+  it("leaves focus mode's own logs, a set in progress and states without news alone", () => {
+    const { plan, sets } = loggedPlan({ b1 })
+    const at = T0 + 60_000
+    const same = reconcile(plan, focus, at)
+    expect(followOutsideLogs(plan, focus, same, sets, idle, at)).toBe(same)
+    // Working on b2 while the full log ticked f1: the set in progress stays.
+    const working = step(p0, focus, { type: 'TAP', at: T0 + 55_000 }).state
+    const withF1 = loggedPlan({ b1, f1: { weightKg: 20, reps: 12, completedAt: T0 + 70_000 } })
+    const w = reconcile(withF1.plan, working, T0 + 80_000)
+    expect(followOutsideLogs(withF1.plan, working, w, withF1.sets, idle, T0 + 80_000)).toBe(w)
+  })
+
+  it('on a first open takes over only a rest the timer still runs for', () => {
+    const { plan, sets } = loggedPlan({ b1 })
+    const at = T0 + 60_000
+    const fresh = initFocusState(plan, at)
+    expect(fresh.cursor).toMatchObject({ phase: 'ready', setId: 'b2' })
+    const resting = followOutsideLogs(plan, null, fresh, sets, timerFor('b1', T0 + 160_000), at)
+    expect(resting.cursor).toMatchObject({ phase: 'rest', setId: 'b2', logged: { setId: 'b1' }, restEndsAt: T0 + 160_000 })
+    expect(followOutsideLogs(plan, null, fresh, sets, idle, at)).toBe(fresh)
+    expect(followOutsideLogs(plan, null, fresh, sets, timerFor('b1', T0 + 50_000), at)).toBe(fresh)
+    expect(followOutsideLogs(plan, null, fresh, sets, { ...timerFor('b1', T0 + 160_000), meta: { sessionId: 'x', fromSetId: 'b1' } }, at)).toBe(fresh)
+  })
+
+  it('waits in ready when the set the rest followed was unticked', () => {
+    const { plan, sets } = loggedPlan({})
+    // Not in the undo history any more (e.g. after a reload with a trimmed history).
+    const noHistory = { ...focus, history: [] }
+    const at = T0 + 90_000
+    const reconciled = reconcile(plan, noHistory, at)
+    expect(reconciled.cursor).toMatchObject({ phase: 'rest', logged: null })
+    const next = followOutsideLogs(plan, noHistory, reconciled, sets, idle, at)
+    expect(next.cursor).toMatchObject({ phase: 'ready', setId: 'b2', pendingWeight: 80, pendingReps: 8, phaseStartedAt: at })
+    expect(next.cursor.restEndsAt).toBeUndefined()
+  })
+})
+
+describe('restoreRestTimer', () => {
+  const plan = loggedPlan({ b1: { weightKg: 80, reps: 8, completedAt: T0 + 40_000 } }).plan
+  let rest = initFocusState(basic(), T0)
+  rest = step(basic(), rest, { type: 'TAP', at: T0 + 1000 }).state
+  rest = step(basic(), rest, { type: 'TAP', at: T0 + 40_000 }).state // ends at T0 + 160 s
+  const at = T0 + 60_000
+
+  it('follows the same rest when it was changed from the dock meanwhile', () => {
+    expect(restoreRestTimer(rest, timerFor('b1', T0 + 160_500), at)).toEqual({ state: rest, action: { type: 'none' } })
+    const r = restoreRestTimer(rest, timerFor('b1', T0 + 175_000), at)
+    expect(r.action).toEqual({ type: 'none' })
+    expect(r.state.cursor).toMatchObject({ restEndsAt: T0 + 175_000, restSec: 135 })
+  })
+
+  it('replaces an older rest, or stops it when this one is over', () => {
+    expect(restoreRestTimer(rest, timerFor('x', T0 + 100_000), at).action).toEqual({ type: 'align', endsAt: T0 + 160_000 })
+    expect(restoreRestTimer(rest, timerFor('x', T0 + 300_000), T0 + 200_000).action).toEqual({ type: 'stop' })
+  })
+
+  it('restarts a lost timer at its absolute end, but not one skipped meanwhile', () => {
+    expect(restoreRestTimer(rest, idle, at).action).toEqual({ type: 'align', endsAt: T0 + 160_000 })
+    expect(restoreRestTimer(rest, { ...idle, startedAt: T0 - 300_000 }, at).action).toEqual({ type: 'align', endsAt: T0 + 160_000 })
+    const skipped = restoreRestTimer(rest, { ...idle, startedAt: T0 + 40_050 }, at)
+    expect(skipped.action).toEqual({ type: 'none' })
+    expect(skipped.state.cursor.restEndsAt).toBe(at)
+  })
+
+  it('leaves paused timers, rests that are over and other phases alone', () => {
+    expect(restoreRestTimer(rest, { ...idle, pausedLeftSec: 30, meta: { sessionId: 's', fromSetId: 'b1' } }, at).action).toEqual({ type: 'none' })
+    expect(restoreRestTimer(rest, idle, T0 + 170_000).action).toEqual({ type: 'none' })
+    expect(restoreRestTimer(initFocusState(plan, T0), idle, at).action).toEqual({ type: 'none' })
+  })
+})
+
+describe('savedStateOf', () => {
+  it('accepts only a valid state of the same session', () => {
+    const plan = basic()
+    const s = initFocusState(plan, T0)
+    expect(savedStateOf(plan, s)).toBe(s)
+    expect(savedStateOf(plan, { ...s, sessionId: 'x' })).toBeNull()
+    expect(savedStateOf(plan, { v: 2 })).toBeNull()
+    expect(savedStateOf(plan, undefined)).toBeNull()
+  })
+})
+
 describe('followTargets', () => {
   it('moves untouched pending values with their target', () => {
     const p1 = makePlan(baseSets(), { ...baseGhosts, b1: { weightKg: null, reps: 8 } })
@@ -278,6 +436,16 @@ describe('transitionOf', () => {
     expect(tr(s0, { type: 'JUMP_TO', exerciseIndex: 1, at: T0 + 3 }).t).toEqual({ kind: 'jumped', exerciseIndex: 1 })
   })
 
+  it('names where a native step came from (the newest command applied)', () => {
+    const cmd = (seq: number, source: NativeCommand['source'], c: NativeCommand['c'] = 'start'): NativeCommand => ({ c, at: T0 + seq, seq, source })
+    const ev = (commands: NativeCommand[]): FocusEvent => ({ type: 'NATIVE', commands, at: T0 + 10 })
+    expect(tr(s0, ev([cmd(1, 'media')])).t).toEqual({ kind: 'native', source: 'media' })
+    expect(tr(s0, ev([cmd(1, 'watch'), cmd(2, 'notification', 'finish')])).t).toEqual({ kind: 'native', source: 'notification' })
+    // Already applied commands do not count.
+    const seen = { ...s0, nativeSeq: 5 }
+    expect(tr(seen, ev([cmd(5, 'watch'), cmd(6, 'media')])).t).toEqual({ kind: 'native', source: 'media' })
+  })
+
   it('is null for edits, rest changes and undo', () => {
     const a = tr(s0, { type: 'TAP', at: T0 + 1 })
     const b = tr(a.next, { type: 'TAP', at: T0 + 2 })
@@ -323,7 +491,7 @@ describe('timerDrift', () => {
     endsAt,
     pausedLeftSec: null,
     finishedAt: null,
-    meta: { sessionId: 's' },
+    meta: { sessionId: 's', fromSetId: 'b1' },
     ...extra,
   })
 
@@ -341,6 +509,9 @@ describe('timerDrift', () => {
   it('ignores small drift, other sessions, idle timers and states not in rest', () => {
     expect(timerDrift(rest, snap(ends), snap(ends + 900), 's', T0 + 10_000)).toBeNull()
     expect(timerDrift(rest, snap(ends, { meta: { sessionId: 'x' } }), snap(null), 's', T0 + 10_000)).toBeNull()
+    // A new rest replaced this one (a set ticked in the full log): not a change of this rest.
+    expect(timerDrift(rest, snap(ends), snap(ends + 60_000, { meta: { sessionId: 's', fromSetId: 'b2' } }), 's', T0 + 10_000)).toBeNull()
+    expect(timerDrift(rest, snap(ends, { meta: { sessionId: 's', fromSetId: 'b0' } }), snap(null), 's', T0 + 10_000)).toBeNull()
     expect(timerDrift(rest, snap(null), snap(ends + 15_000), 's', T0 + 10_000)).toBeNull()
     expect(timerDrift(initFocusState(plan, T0), snap(ends), snap(null), 's', T0 + 10_000)).toBeNull()
     // The focus countdown is (almost) over: nothing to correct.
@@ -396,15 +567,11 @@ describe('createTapGuard', () => {
     expect(g.tryTap(1351)).toBe(true)
   })
 
-  it('ignores taps while a write is in flight', () => {
+  it('only measures time: a tap right after the window passes, whatever is being written', () => {
     const g = createTapGuard(350)
-    g.begin()
-    expect(g.busy).toBe(true)
-    expect(g.tryTap(5000)).toBe(false)
-    g.end()
     expect(g.tryTap(5000)).toBe(true)
-    g.end() // never below zero
-    expect(g.busy).toBe(false)
+    expect(g.tryTap(5349)).toBe(false)
+    expect(g.tryTap(5350)).toBe(true)
   })
 })
 

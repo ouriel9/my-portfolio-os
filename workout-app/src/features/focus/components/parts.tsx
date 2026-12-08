@@ -58,7 +58,7 @@ export function TopBar({
   )
 }
 
-/** One thin segment per exercise (in reading order), filled by its logged sets. */
+/** One thin segment per exercise (in reading order), filled by its logged sets; a skipped exercise is a hairline. */
 export function ProgressSegments({ segments, label }: { segments: Segment[]; label: string }) {
   const done = segments.reduce((n, s) => n + s.done, 0)
   const total = segments.reduce((n, s) => n + s.total, 0)
@@ -71,17 +71,21 @@ export function ProgressSegments({ segments, label }: { segments: Segment[]; lab
       aria-valuenow={done}
       className="flex h-1 gap-1 px-2"
     >
-      {segments.map((s, i) => (
-        <span
-          key={i}
-          className={cn('relative h-full min-w-0 flex-1 overflow-hidden rounded-full', s.current ? 'bg-ink/30' : 'bg-ink/15')}
-        >
+      {segments.map((s, i) =>
+        s.total === 0 ? (
+          <span key={i} data-skipped="" className="h-px min-w-0 flex-1 self-center bg-ink/25" />
+        ) : (
           <span
-            className="absolute inset-y-0 start-0 rounded-full bg-ink transition-[width] duration-moderate"
-            style={{ width: `${s.total ? (s.done / s.total) * 100 : 0}%` }}
-          />
-        </span>
-      ))}
+            key={i}
+            className={cn('relative h-full min-w-0 flex-1 overflow-hidden rounded-full', s.current ? 'bg-ink/30' : 'bg-ink/15')}
+          >
+            <span
+              className="absolute inset-y-0 start-0 rounded-full bg-ink transition-[width] duration-moderate"
+              style={{ width: `${(s.done / s.total) * 100}%` }}
+            />
+          </span>
+        ),
+      )}
     </div>
   )
 }
@@ -94,6 +98,7 @@ export function SetDots({ dots }: { dots: SetDot[] }) {
       {dots.map((d) => (
         <span
           key={d.setId}
+          data-dot={d.status}
           className={cn(
             'shrink-0 rounded-full transition-colors duration-moderate',
             d.warmup ? 'size-1.5' : 'size-2.5',

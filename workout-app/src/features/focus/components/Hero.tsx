@@ -30,6 +30,7 @@ export function FitLine({
   max,
   min,
   fitKey,
+  hero,
   className,
 }: {
   children: ReactNode
@@ -37,6 +38,8 @@ export function FitLine({
   max: number
   min: number
   fitKey: string
+  /** The screen's hero numeral (FocusMain sizes it to the free height: `data-hero-num`). */
+  hero?: boolean
   className?: string
 }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -62,7 +65,12 @@ export function FitLine({
     return () => ro.disconnect()
   }, [])
   return (
-    <div ref={ref} style={{ fontSize: size }} className={cn('w-full shrink-0 overflow-hidden text-center leading-none whitespace-nowrap', className)}>
+    <div
+      ref={ref}
+      style={{ fontSize: size }}
+      data-hero-num={hero ? '' : undefined}
+      className={cn('w-full shrink-0 overflow-hidden text-center leading-none whitespace-nowrap', className)}
+    >
       <span ref={inner} className="inline-block">
         {children}
       </span>
@@ -122,7 +130,7 @@ export function BigClock({ seconds, sign, className }: { seconds: number; sign?:
 
 /* ───────────────────────── Meta line ───────────────────────── */
 
-/** "טווח 8–12 · בפעם הקודמת 77.5 ק״ג × 10" (each part optional). */
+/** "טווח 8–12 · בפעם הקודמת 77.5 ק״ג × 10" (each part optional; timed exercises: "טווח 30–45 שנ׳"). */
 export function MetaLine({
   logType,
   perHand,
@@ -140,9 +148,9 @@ export function MetaLine({
 }) {
   const t = useStrings(focusStrings)
   const parts: ReactNode[] = []
-  if (logType !== 'duration' && repMax > 0) {
+  if (repMax > 0) {
     const range = repMin > 0 && repMin !== repMax ? `${repMin}–${repMax}` : String(repMax)
-    parts.push(<span key="r">{tpl(t.range, { range: <Num value={range} /> })}</span>)
+    parts.push(<span key="r">{tpl(logType === 'duration' ? t.rangeSec : t.range, { range: <Num value={range} /> })}</span>)
   }
   if (last && (last.reps != null || last.durationSec != null || last.weightKg != null))
     parts.push(

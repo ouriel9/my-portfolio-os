@@ -18,13 +18,16 @@ import { deloadFloorOf, suggestionIncrementKg } from '@/features/workout/suggest
 import {
   currentSet,
   initFocusState,
+  nextAfter,
   prefill,
   reconcile,
+  type FocusCursor,
   type FocusEffect,
   type FocusEvent,
   type FocusPlan,
   type FocusState,
   type FocusValues,
+  type NativeCommand,
   type PlanSet,
 } from './machine'
 
@@ -163,10 +166,113 @@ const isState = (v: unknown): v is FocusState => {
   return !!s && s.v === 1 && typeof s.sessionId === 'string' && !!s.cursor && typeof s.status === 'object' && Array.isArray(s.history)
 }
 
+/** The persisted state when it is a valid one of this plan's session, else null. */
+export function savedStateOf(plan: Pick<FocusPlan, 'sessionId'>, saved: unknown): FocusState | null {
+  return isState(saved) && saved.sessionId === plan.sessionId ? saved : null
+}
+
 /** The state to start from: the persisted one re-anchored on the plan, else a fresh one. */
 export function restoreFocusState(plan: FocusPlan, saved: unknown, now: number): FocusState {
-  if (isState(saved) && saved.sessionId === plan.sessionId) return reconcile(plan, saved, now)
-  return initFocusState(plan, now)
+  const s = savedStateOf(plan, saved)
+  return s ? reconcile(plan, s, now) : initFocusState(plan, now)
+}
+
+const setRef = (plan: FocusPlan, setId: string): PlanSet | null => {
+  for (const ex of plan.exercises) for (const s of ex.sets) if (s.setId === setId) return s
+  return null
+}
+
+/**
+ * Sets logged outside focus mode (ticked in the classic full log) while focus mode was closed, or
+ * a rest the classic log started before focus mode first opened. Runs after `reconcile`.
+ *
+ *  - `prev` is the state focus mode knew (the persisted one; null on a first open). A set ticked
+ *    after `prev.updatedAt` was logged elsewhere: focus mode's own logs are never newer than its
+ *    state. The newest such set becomes the rest's logged set (quick entry edits it), the cursor
+ *    moves to the set after it, and the rest follows the rest timer the classic log started for it
+ *    (else completedAt + the planned rest). Only from ready / rest: a set in progress is kept.
+ *  - First open (no `prev`): only a rest the timer is still running for a set of this session.
+ *  - A rest whose logged set was unticked meanwhile (reconcile dropped `logged`) has nothing left
+ *    to rest after: the cursor set waits in ready.
+ * Returns the same object when nothing applies.
+ */
+export function followOutsideLogs(
+  plan: FocusPlan,
+  prev: FocusState | null,
+  next: FocusState,
+  sets: readonly WorkoutSet[],
+  timer: TimerSnapshot,
+  now: number,
+): FocusState {
+  const c = next.cursor
+  if (c.phase !== 'rest' && c.phase !== 'ready') return next
+  const since = prev ? prev.updatedAt : Number.NEGATIVE_INFINITY
+  let latest: WorkoutSet | null = null
+  for (const s of sets) {
+    if (!s.done || !s.completedAt || s.completedAt <= since || next.status[s.id] !== 'done') continue
+    if (!latest || s.completedAt > latest.completedAt) latest = s
+  }
+  const running = timer.endsAt != null && timer.meta?.sessionId === plan.sessionId
+  const timerFor = (id: string) => running && timer.meta?.fromSetId === id
+  const from = latest ? setRef(plan, latest.id) : null
+  const step = from ? nextAfter(plan, next.status, from) : null
+  if (latest && from && step && (prev || (timerFor(latest.id) && timer.endsAt! > now))) {
+    const restEndsAt = timerFor(latest.id) ? timer.endsAt! : latest.completedAt + step.restSec * 1000
+    const cursor: FocusCursor = {
+      exerciseIndex: step.set.exerciseIndex,
+      setIndex: step.set.setIndex,
+      setId: step.set.setId,
+      phase: 'rest',
+      phaseStartedAt: latest.completedAt,
+      restEndsAt,
+      restSec: Math.max(step.restSec, Math.round((restEndsAt - latest.completedAt) / 1000)),
+      pendingReps: latest.reps ?? null,
+      pendingWeight: latest.weightKg ?? null,
+      logged: { exerciseIndex: from.exerciseIndex, setIndex: from.setIndex, setId: from.setId },
+    }
+    return { ...next, cursor, rev: next.rev + 1, updatedAt: now }
+  }
+  if (c.phase === 'rest' && !c.logged && prev?.cursor.phase === 'rest' && prev.cursor.logged) {
+    const set = currentSet(plan, next)
+    if (!set) return next
+    const v = prefill(next, set)
+    const cursor: FocusCursor = { exerciseIndex: set.exerciseIndex, setIndex: set.setIndex, setId: set.setId, phase: 'ready', phaseStartedAt: now, pendingReps: v.reps, pendingWeight: v.weightKg }
+    return { ...next, cursor, rev: next.rev + 1, updatedAt: now }
+  }
+  return next
+}
+
+/** What the restored rest does with the rest timer (focus mode was closed or the app killed meanwhile). */
+export type TimerAction = { type: 'none' } | { type: 'align'; endsAt: number } | { type: 'stop' }
+
+/**
+ * Restoring a rest: the rest timer (features/timer, persisted) is the truth for the alarm, so
+ *  - the same rest still running (changed from the dock / notification meanwhile): the state
+ *    follows the timer;
+ *  - another, older rest of this session running: replaced by this one (stopped if this one is over);
+ *  - a paused timer is left alone;
+ *  - idle although this rest still counts down: if the timer started this rest (or a later one)
+ *    and it was skipped meanwhile, the rest ends now; if the timer never had it (store lost), it
+ *    is started again.
+ */
+export function restoreRestTimer(state: FocusState, timer: TimerSnapshot, now: number): { state: FocusState; action: TimerAction } {
+  const none = { state, action: { type: 'none' } as TimerAction }
+  const c = state.cursor
+  if (c.phase !== 'rest' || !c.logged || c.restEndsAt == null) return none
+  const ours = timer.meta?.sessionId === state.sessionId
+  if (timer.endsAt != null) {
+    if (ours && timer.meta?.fromSetId === c.logged.setId) {
+      if (Math.abs(timer.endsAt - c.restEndsAt) <= 1000) return none
+      const restSec = Math.max(0, (c.restSec ?? 0) + Math.round((timer.endsAt - c.restEndsAt) / 1000))
+      return { state: { ...state, cursor: { ...c, restEndsAt: timer.endsAt, restSec }, rev: state.rev + 1, updatedAt: now }, action: { type: 'none' } }
+    }
+    if (c.restEndsAt > now + 500) return { state, action: { type: 'align', endsAt: c.restEndsAt } }
+    return ours ? { state, action: { type: 'stop' } } : none
+  }
+  if (timer.pausedLeftSec != null || c.restEndsAt <= now + 500) return none
+  if (timer.startedAt != null && timer.startedAt >= c.phaseStartedAt - 2000)
+    return { state: { ...state, cursor: { ...c, restEndsAt: now }, rev: state.rev + 1, updatedAt: now }, action: { type: 'none' } }
+  return { state, action: { type: 'align', endsAt: c.restEndsAt } }
 }
 
 const sameVal = (a: number | null, b: number | null) => (a == null && b == null) || (a != null && b != null && Math.abs(a - b) < 1e-6)
@@ -200,7 +306,8 @@ export type Transition =
   | { kind: 'skippedSet'; number: number; warmup: boolean }
   | { kind: 'skippedExercise'; exerciseIndex: number }
   | { kind: 'jumped'; exerciseIndex: number }
-  | { kind: 'native' }
+  /** A step made outside the app's screen: the lock-screen notification, the media buttons or the watch. */
+  | { kind: 'native'; source: NativeCommand['source'] }
 
 const setIn = (plan: FocusPlan, e: number, s: number): PlanSet | undefined => plan.exercises[e]?.sets[s]
 
@@ -222,8 +329,12 @@ export function transitionOf(plan: FocusPlan, prev: FocusState, next: FocusState
       return { kind: 'skippedExercise', exerciseIndex: c.exerciseIndex }
     case 'JUMP_TO':
       return { kind: 'jumped', exerciseIndex: event.exerciseIndex }
-    case 'NATIVE':
-      return { kind: 'native' }
+    case 'NATIVE': {
+      // The source of the newest command this drain applied.
+      const applied = event.commands.filter((x) => x.seq > prev.nativeSeq && x.seq <= next.nativeSeq)
+      const last = applied.reduce<NativeCommand | null>((a, x) => (!a || x.seq > a.seq ? x : a), null)
+      return { kind: 'native', source: last?.source ?? 'notification' }
+    }
     default:
       return null
   }
@@ -259,24 +370,29 @@ export interface TimerSnapshot {
   endsAt: number | null
   pausedLeftSec: number | null
   finishedAt: number | null
-  meta: { sessionId?: string } | null
+  /** When the current / last rest was started (kept after a skip). */
+  startedAt?: number | null
+  meta: { sessionId?: string; fromSetId?: string } | null
 }
 
 /**
  * The rest timer was changed outside focus mode (the rest notification's ±15 / Skip) while the
- * focus rest still counts down: the matching reducer event, else null. Only reacts to a timer of
- * this session that WAS running, so a rest the app never timed (auto-start off) is left alone.
+ * focus rest still counts down: the matching reducer event, else null. Only reacts to THIS rest
+ * (same session, started by the same logged set) that WAS running: a rest the app never timed is
+ * left alone, and a new rest that replaced it (a set ticked in the full log) is not a change of
+ * this one (followOutsideLogs takes that over).
  */
 export function timerDrift(state: FocusState, prev: TimerSnapshot, next: TimerSnapshot, sessionId: string, now: number): FocusEvent | null {
   const c = state.cursor
   if (c.phase !== 'rest' || c.restEndsAt == null || c.restEndsAt <= now + 1000) return null
-  if (prev.endsAt == null || prev.meta?.sessionId !== sessionId) return null
+  const ours = (t: TimerSnapshot) => t.meta?.sessionId === sessionId && (t.meta.fromSetId ?? null) === (c.logged?.setId ?? null)
+  if (prev.endsAt == null || !ours(prev)) return null
   if (next.endsAt == null) {
     // Skipped (not a natural finish, and not paused).
     if (next.pausedLeftSec != null || next.finishedAt !== prev.finishedAt) return null
     return { type: 'END_REST', at: now }
   }
-  if (next.meta?.sessionId !== sessionId) return null
+  if (!ours(next)) return null
   const diff = next.endsAt - c.restEndsAt
   if (Math.abs(diff) < 1500) return null
   return { type: 'ADJUST_REST', deltaSec: Math.round(diff / 1000), at: now }
@@ -322,26 +438,17 @@ export async function runEffects(effects: readonly FocusEffect[], deps: EffectDe
 /* ───────────────────────── Tap guard ───────────────────────── */
 
 /**
- * Rapid double taps: the main button accepts a tap only when no write is in flight and the last
- * accepted tap is at least `windowMs` old.
+ * Rapid double taps: the main button accepts a tap only when the last accepted tap is at least
+ * `windowMs` old. Taps during a write are fine: the reducer runs at once on the latest state and
+ * the effects queue in order behind the write.
  */
 export function createTapGuard(windowMs = 350) {
   let last = Number.NEGATIVE_INFINITY
-  let busy = 0
   return {
     tryTap(now: number): boolean {
-      if (busy > 0 || now - last < windowMs) return false
+      if (now - last < windowMs) return false
       last = now
       return true
-    },
-    begin() {
-      busy++
-    },
-    end() {
-      busy = Math.max(0, busy - 1)
-    },
-    get busy() {
-      return busy > 0
     },
   }
 }

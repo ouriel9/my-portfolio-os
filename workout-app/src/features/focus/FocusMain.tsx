@@ -9,7 +9,7 @@
  *
  * The 3D demo sits behind a solid scrim in the upper part and never takes a touch.
  */
-import { useEffect, useReducer, useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useLayoutEffect, useReducer, useRef, useState, type PointerEvent, type RefObject } from 'react'
 import { useLocation } from 'wouter'
 import { goBack } from '@/app/navigation'
 import { routes } from '@/app/routes'
@@ -35,7 +35,7 @@ import type { FocusPlan, FocusValues, PlanExercise, PlanSet } from './machine'
 import { focusStrings } from './strings'
 import type { Transition } from './controller'
 import type { FocusController } from './useFocusController'
-import { mainView, type MainView } from './view'
+import { lastLoggedSet, mainView, type MainView } from './view'
 
 type Prompt = { kind: 'finish' } | { kind: 'adjust' } | null
 
@@ -59,6 +59,9 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
   const [prompt, setPrompt] = useState<Prompt>(null)
 
   const openDetails = () => navigate(routes.focusDetails)
+  // Focus mode and the full log are two views of one screen: switching replaces the entry, so
+  // minimise / back leave the workout instead of bouncing between the two.
+  const openFullLog = () => navigate(routes.workout, { replace: true })
 
   // One guard for every big-button press (a double tap must not also open the weight prompt).
   const onMain = () => {
@@ -70,70 +73,112 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
 
   const logType = exercise?.logType ?? 'weight_reps'
   const perHand = !!exercise?.perHand
-  const adjustFields: AdjustField[] =
-    logType === 'weight_reps' ? ['weight', 'reps'] : logType === 'bodyweight_reps' ? ['reps', 'weight'] : ['weight']
-  const cursorValues: FocusValues = { weightKg: state.cursor.pendingWeight, reps: state.cursor.pendingReps, durationSec: null }
-  const saveValues = (v: Partial<FocusValues>) => {
-    if (v.weightKg !== undefined) c.dispatch({ type: 'SET_WEIGHT', weightKg: v.weightKg })
-    if (v.reps !== undefined) c.dispatch({ type: 'SET_REPS', reps: v.reps })
+  const hold = logType === 'duration'
+  const cursorValues: FocusValues = {
+    weightKg: state.cursor.pendingWeight,
+    reps: state.cursor.pendingReps,
+    durationSec: hold ? (view.set?.target.durationSec ?? null) : null,
   }
+  const adjustFields: AdjustField[] =
+    logType === 'weight_reps'
+      ? ['weight', 'reps']
+      : logType === 'bodyweight_reps'
+        ? ['reps', 'weight']
+        : cursorValues.weightKg != null
+          ? ['duration', 'weight']
+          : ['duration']
+  // The cursor set's own values: reps / weight through the reducer, the hold target on the row.
+  const saveValues = (v: Partial<FocusValues>) => view.set && c.editSet(view.set.setId, v)
 
   const label = buttonLabel(view, t)
   const loadText = useLoadText()
-  // Rest: the next set's start values (same exercise) or the next exercise's name.
+  // Rest: what the next set starts with (the header already names a next exercise).
   const sub =
     view.button.kind !== 'startNext' || !exercise
       ? undefined
-      : view.button.otherExercise
-        ? L.text(exercise.name)
-        : view.target
-          ? loadText(view.target, exercise.logType, exercise.perHand)
+      : view.target && loadText(view.target, exercise.logType, exercise.perHand)
+        ? loadText(view.target, exercise.logType, exercise.perHand)
+        : view.button.otherExercise
+          ? L.text(exercise.name)
           : undefined
   const restLogged = view.phase === 'rest' ? view.logged : null
   const loggedEx = restLogged ? plan.exercises[restLogged.exerciseIndex] : null
   const loggedInfo = restLogged ? c.info[restLogged.exerciseIndex] : null
+  const done = view.phase === 'done' || !exercise || !view.set
+  // Done: the set that ended the workout can still be corrected (every other set had its rest).
+  const lastLogged = done ? lastLoggedSet(plan, state) : null
+  const lastRow = lastLogged ? c.sets.find((x) => x.id === lastLogged.setId) : undefined
+  const lastEx = lastLogged ? plan.exercises[lastLogged.exerciseIndex] : null
+
+  const column = useRef<HTMLDivElement>(null)
+  const hero = useRef<HTMLDivElement>(null)
+  const heroCap = Math.min(useHeroMax(), view.nextExercise ? 72 : Number.POSITIVE_INFINITY)
+  const heroMax = useHeroFit(column, hero, heroCap, 48)
 
   return (
     <div className="fixed inset-0 flex flex-col overflow-hidden bg-bg pt-safe pb-safe" data-focus-phase={view.phase} data-overtime={view.overtime || undefined}>
       <FocusBackdrop clipId={view.phase === 'done' ? null : ex?.animation} playing={view.phase === 'ready' || view.phase === 'working'} />
       <TopBar startedAt={plan.startedAt} progress={view.progress} segments={view.segments} onMinimise={() => goBack(routes.train)} onMenu={() => setMenu(true)} />
 
-      <div className="relative z-10 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-4 pt-3">
-        {view.phase === 'done' || !exercise || !view.set ? (
-          <DoneView session={session} sets={c.sets} lookup={lookup} />
+      <div ref={column} className="relative z-10 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-4 pt-3">
+        {done ? (
+          <DoneView
+            session={session}
+            sets={c.sets}
+            lookup={lookup}
+            correction={
+              lastLogged && lastEx && lastRow ? (
+                <RestPanel
+                  logType={lastEx.logType}
+                  perHand={lastEx.perHand}
+                  number={lastLogged.number}
+                  warmup={lastLogged.kind === 'warmup'}
+                  values={{ weightKg: lastRow.weightKg, reps: lastRow.reps, durationSec: lastRow.durationSec ?? null }}
+                  stepKg={c.info[lastLogged.exerciseIndex]?.stepKg ?? 2.5}
+                  exerciseName={L.text(lastEx.name)}
+                  onReps={(reps) => c.editSet(lastLogged.setId, { reps })}
+                  onWeight={(weightKg) => c.editSet(lastLogged.setId, { weightKg })}
+                  onDuration={(durationSec) => c.editSet(lastLogged.setId, { durationSec })}
+                />
+              ) : null
+            }
+          />
         ) : (
           <>
-            <Header view={view} exercise={exercise} set={view.set} showSetup={view.phase !== 'rest' || view.nextExercise} />
-            <div className="flex flex-1 flex-col items-center justify-center gap-2">
-              {view.phase === 'ready' && (
-                <ReadyHero
-                  exercise={exercise}
-                  set={view.set}
-                  values={logType === 'duration' ? { ...cursorValues, durationSec: view.set.target.durationSec } : cursorValues}
-                  last={lastOf(c, view.exerciseIndex, view.set.setId)}
-                  onAdjust={() => setPrompt({ kind: 'adjust' })}
-                />
-              )}
-              {view.phase === 'working' && (
-                <WorkingHero
-                  exercise={exercise}
-                  set={view.set}
-                  values={cursorValues}
-                  since={state.cursor.phaseStartedAt}
-                  last={lastOf(c, view.exerciseIndex, view.set.setId)}
-                  onAdjust={() => setPrompt({ kind: 'adjust' })}
-                />
-              )}
-              {view.phase === 'rest' && (
-                <RestHero
-                  plan={plan}
-                  view={view}
-                  endsAt={state.cursor.restEndsAt ?? state.cursor.phaseStartedAt}
-                  restSec={state.cursor.restSec ?? 0}
-                  onAdd={() => c.dispatch({ type: 'ADJUST_REST', deltaSec: 30 })}
-                  onEnd={() => c.dispatch({ type: 'END_REST' })}
-                />
-              )}
+            <Header view={view} exercise={exercise} set={view.set!} showSetup={view.phase !== 'rest' || view.nextExercise} />
+            <div ref={hero} className="flex flex-1 flex-col justify-center">
+              <div className="flex w-full flex-col items-center gap-2">
+                {view.phase === 'ready' && (
+                  <ReadyHero
+                    exercise={exercise}
+                    set={view.set!}
+                    values={cursorValues}
+                    last={lastOf(c, view.exerciseIndex, view.set!.setId)}
+                    heroMax={heroMax}
+                    onAdjust={() => setPrompt({ kind: 'adjust' })}
+                  />
+                )}
+                {view.phase === 'working' && (
+                  <WorkingHero
+                    exercise={exercise}
+                    set={view.set!}
+                    values={cursorValues}
+                    since={state.cursor.phaseStartedAt}
+                    last={lastOf(c, view.exerciseIndex, view.set!.setId)}
+                    heroMax={heroMax}
+                    onAdjust={() => setPrompt({ kind: 'adjust' })}
+                  />
+                )}
+                {view.phase === 'rest' && (
+                  <RestHero
+                    endsAt={state.cursor.restEndsAt ?? state.cursor.phaseStartedAt}
+                    restSec={state.cursor.restSec ?? 0}
+                    heroMax={heroMax}
+                    onAdd={() => c.dispatch({ type: 'ADJUST_REST', deltaSec: 30 })}
+                    onEnd={() => c.dispatch({ type: 'END_REST' })}
+                  />
+                )}
+              </div>
             </div>
             {restLogged && loggedEx && loggedInfo && (
               <RestPanel
@@ -155,7 +200,7 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
 
       <div className="relative z-10 flex flex-col gap-1 px-4 pt-3">
         {view.phase === 'done' && (
-          <Button variant="secondary" size="lg" block onClick={() => navigate(routes.workout)}>
+          <Button variant="secondary" size="lg" block onClick={openFullLog}>
             {t.backToLog}
           </Button>
         )}
@@ -169,7 +214,9 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
               onTimeout={c.dismissUndo}
             />
           </div>
-          {view.phase !== 'done' && <SwipeUp onSwipe={openDetails}><DetailsHandle onOpen={openDetails} /></SwipeUp>}
+          <SwipeUp onSwipe={openDetails}>
+            <DetailsHandle onOpen={openDetails} />
+          </SwipeUp>
         </div>
       </div>
 
@@ -182,7 +229,7 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
         onSkipExercise={() => c.dispatch({ type: 'SKIP_EXERCISE' })}
         onExerciseList={() => setJump(true)}
         onUndo={() => c.dispatch({ type: 'UNDO' })}
-        onFullLog={() => navigate(routes.workout)}
+        onFullLog={openFullLog}
         onEnd={() => setFinish(true)}
       />
       <JumpSheet open={jump} onOpenChange={setJump} plan={plan} state={state} currentIndex={view.exerciseIndex} onPick={(i) => c.dispatch({ type: 'JUMP_TO', exerciseIndex: i })} />
@@ -200,7 +247,7 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
         <AdjustSheet
           open={prompt != null}
           onOpenChange={(o) => !o && setPrompt(null)}
-          title={prompt?.kind === 'finish' ? t.weightPromptTitle : t.adjustTarget}
+          title={prompt?.kind === 'finish' ? t.weightPromptTitle : hold ? t.adjustHold : t.adjustTarget}
           description={prompt?.kind === 'finish' ? t.weightPromptBody : undefined}
           logType={logType}
           perHand={perHand}
@@ -245,42 +292,44 @@ function Header({ view, exercise, set, showSetup }: { view: MainView; exercise: 
 
 const valuesKey = (v: FocusValues) => `${v.weightKg}|${v.reps}|${v.durationSec}`
 
+/** The "ready" accent on a hero numeral: yellow numerals in dark, ink on a yellow tint in light (AA either way). */
+const REACHED = 'text-day-b light:rounded-[0.14em] light:bg-day-b/45 light:px-[0.12em] light:text-ink'
+
 function ReadyHero({
   exercise,
   set,
   values,
   last,
+  heroMax,
   onAdjust,
 }: {
   exercise: PlanExercise
   set: PlanSet
   values: FocusValues
   last: FocusValues | null
+  heroMax: number
   onAdjust: () => void
 }) {
   const t = useStrings(focusStrings)
   const noWeight = needsWeight(exercise.logType, values.weightKg)
-  const canAdjust = exercise.logType !== 'duration' || values.weightKg != null
-  const heroMax = useHeroMax()
+  const hold = exercise.logType === 'duration'
   return (
     <>
-      <button
-        type="button"
-        onClick={canAdjust ? onAdjust : undefined}
-        disabled={!canAdjust}
-        className="press flex w-full flex-col items-center gap-1 rounded-lg px-2 py-2 active:bg-press disabled:opacity-100"
-      >
+      <button type="button" onClick={onAdjust} className="press flex w-full flex-col items-center gap-1 rounded-lg px-2 py-2 active:bg-press">
         <span className="text-label text-ink-2">{noWeight ? t.noWeightHint : t.target}</span>
         {noWeight ? (
           <span className="py-2 text-[2rem] leading-tight font-bold text-ink underline decoration-ink-3 decoration-2 underline-offset-8">
             {t.noWeight}
           </span>
         ) : (
-          <FitLine max={Math.min(88, heroMax)} min={40} fitKey={valuesKey(values)}>
+          <FitLine max={Math.min(88, heroMax)} min={40} fitKey={valuesKey(values)} hero>
             <BigLoad values={values} logType={exercise.logType} perHand={exercise.perHand} />
           </FitLine>
         )}
-        {canAdjust && <span className="sr-only">{t.adjustTarget}</span>}
+        {hold && values.weightKg != null && values.weightKg !== 0 && (
+          <Load values={values} logType="weight_reps" perHand={exercise.perHand} showReps={false} className="text-[1.375rem] leading-tight font-semibold text-ink" />
+        )}
+        <span className="sr-only">{hold ? t.adjustHold : t.adjustTarget}</span>
       </button>
       <MetaLine logType={exercise.logType} perHand={exercise.perHand} repMin={exercise.repMin} repMax={exercise.repMax} last={last} />
       {set.kind === 'warmup' && <span className="sr-only">{t.warmupShort(set.number)}</span>}
@@ -293,6 +342,7 @@ function WorkingHero({
   values,
   since,
   last,
+  heroMax,
   onAdjust,
 }: {
   exercise: PlanExercise
@@ -300,6 +350,7 @@ function WorkingHero({
   values: FocusValues
   since: number
   last: FocusValues | null
+  heroMax: number
   onAdjust: () => void
 }) {
   const t = useStrings(focusStrings)
@@ -307,21 +358,34 @@ function WorkingHero({
   const sec = Math.max(0, Math.floor((now - since) / 1000))
   const hold = exercise.logType === 'duration'
   const noWeight = needsWeight(exercise.logType, values.weightKg)
-  const heroMax = useHeroMax()
+  const goal = hold ? values.durationSec : null
+  const reached = goal != null && goal > 0 && sec >= goal
   return (
     <>
       <span className="text-label text-ink-2">{hold ? t.holdTimer : t.setTimer}</span>
       <div role="timer" aria-live="off" className="w-full">
-        <FitLine max={heroMax} min={56} fitKey={String(sec >= 600 ? 5 : 4)}>
-          <BigClock seconds={sec} className="text-ink" />
+        <FitLine max={heroMax} min={48} fitKey={`${sec >= 600 ? 5 : 4}${reached ? 'r' : ''}`} hero>
+          <BigClock seconds={sec} className={reached ? REACHED : 'text-ink'} />
         </FitLine>
       </div>
-      {(!hold || values.weightKg != null) && (
+      {hold ? (
+        // Timed hold: the target to reach (tap = change it), the added load when there is one.
+        <button type="button" onClick={onAdjust} className="press mt-1 rounded-md px-3 py-1.5 text-[1.375rem] leading-tight font-semibold text-ink active:bg-press">
+          {goal != null ? tpl(t.targetHold, { value: <Load values={values} logType="duration" /> }) : t.adjustHold}
+          {values.weightKg != null && values.weightKg !== 0 && (
+            <>
+              <span aria-hidden className="text-ink-3">{' · '}</span>
+              <Load values={values} logType="weight_reps" perHand={exercise.perHand} showReps={false} />
+            </>
+          )}
+          <span className="sr-only">{t.adjustHold}</span>
+        </button>
+      ) : (
         <button type="button" onClick={onAdjust} className="press mt-1 rounded-md px-3 py-1.5 text-[1.375rem] leading-tight font-semibold text-ink active:bg-press">
           {noWeight ? (
             <span className="underline decoration-ink-3 decoration-2 underline-offset-4">{t.noWeight}</span>
           ) : (
-            <Load values={values} logType={hold ? 'weight_reps' : exercise.logType} perHand={exercise.perHand} showReps={!hold} />
+            <Load values={values} logType={exercise.logType} perHand={exercise.perHand} />
           )}
           <span className="sr-only">{t.adjustTarget}</span>
         </button>
@@ -332,17 +396,15 @@ function WorkingHero({
 }
 
 function RestHero({
-  plan,
-  view,
   endsAt,
   restSec,
+  heroMax,
   onAdd,
   onEnd,
 }: {
-  plan: FocusPlan
-  view: MainView
   endsAt: number
   restSec: number
+  heroMax: number
   onAdd: () => void
   onEnd: () => void
 }) {
@@ -353,15 +415,11 @@ function RestHero({
   const left = Math.max(0, Math.ceil(leftMs / 1000))
   const over = Math.max(0, Math.floor(-leftMs / 1000))
   const fraction = overtime || restSec <= 0 ? 0 : Math.min(1, leftMs / (restSec * 1000))
-  const set = view.set!
-  const ex = plan.exercises[set.exerciseIndex]
-  const setLabel = set.kind === 'warmup' ? t.warmupShort(set.number) : t.setShort(set.number)
-  const heroMax = useHeroMax()
   return (
     <>
       <div role="timer" aria-label={overtime ? t.overtimeLabel : t.restLeft} className="w-full">
-        <FitLine max={heroMax} min={56} fitKey={overtime ? `o${String(over).length}` : `r${String(left).length}`}>
-          <BigClock seconds={overtime ? over : left} sign={overtime} className="text-ink" />
+        <FitLine max={heroMax} min={48} fitKey={overtime ? `o${String(over).length}` : `r${String(left).length}`} hero>
+          <BigClock seconds={overtime ? over : left} sign={overtime} className={overtime ? REACHED : 'text-ink'} />
         </FitLine>
       </div>
       {/* −/+ row: add 30 s · the draining bar (or, once it is over, the "ready" pill) · end rest. */}
@@ -381,14 +439,6 @@ function RestHero({
           </>
         )}
       </div>
-      {/* The next exercise's first set (same exercise: on the big button's second line). */}
-      {view.nextExercise && view.target && (
-        <p className="pt-1 text-center text-body text-ink-2">
-          {setLabel}
-          {' · '}
-          <Load values={view.target} logType={ex.logType} perHand={ex.perHand} className="font-semibold text-ink" />
-        </p>
-      )}
     </>
   )
 }
@@ -429,11 +479,11 @@ export function undoText(tr: Transition, plan: FocusPlan, t: T, text: (n: PlanEx
     case 'jumped':
       return t.undoJumped(text(plan.exercises[tr.exerciseIndex]?.name))
     case 'native':
-      return t.undoWatch
+      return tr.source === 'watch' ? t.undoWatch : tr.source === 'media' ? t.undoMedia : t.undoNotification
   }
 }
 
-/** Hero numeral size: ~10.5 % of the viewport height, 64–104 px (fits a 780 px tall phone with the rest panel). */
+/** Hero numeral cap: ~10.5 % of the viewport height, 64–104 px (useHeroFit shrinks it further when space is short). */
 function useHeroMax() {
   const [h, setH] = useState(() => (typeof window === 'undefined' ? 844 : window.innerHeight))
   useEffect(() => {
@@ -442,6 +492,50 @@ function useHeroMax() {
     return () => window.removeEventListener('resize', on)
   }, [])
   return Math.max(64, Math.min(104, Math.round(h * 0.105)))
+}
+
+/**
+ * The hero numeral's size: `cap`, shrunk so the middle column does not scroll. The header, the
+ * hero's other lines and the rest panel keep their size; only the numeral (its FitLine, marked
+ * `data-hero-num`, leading-none) gives, down to `min` (then the column scrolls as a last resort).
+ * Re-measured after every render and whenever the column or one of its blocks changes size.
+ */
+function useHeroFit(column: RefObject<HTMLDivElement | null>, hero: RefObject<HTMLDivElement | null>, cap: number, min: number): number {
+  const [size, setSize] = useState(cap)
+  const measure = useRef<() => void>(() => undefined)
+  measure.current = () => {
+    const col = column.current
+    const box = hero.current
+    const inner = box?.firstElementChild as HTMLElement | null | undefined
+    const num = box?.querySelector<HTMLElement>('[data-hero-num]')
+    if (!col || !box || !inner || !num) return
+    const fs = parseFloat(num.style.fontSize || getComputedStyle(num).fontSize) || 1
+    const ratio = num.offsetHeight / fs || 1
+    // Everything in the column but the hero box (padding, gaps, header, rest panel)…
+    const others = col.scrollHeight - box.offsetHeight
+    // …and the hero's own lines but the numeral.
+    const lines = inner.offsetHeight - num.offsetHeight
+    const fit = Math.floor((col.clientHeight - others - lines) / ratio)
+    const next = Math.max(min, Math.min(cap, fit))
+    setSize((s) => (Math.abs(s - next) >= 1 ? next : s))
+  }
+  useLayoutEffect(() => measure.current())
+  useEffect(() => {
+    const col = column.current
+    if (!col || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => measure.current())
+    ro.observe(col)
+    for (const el of Array.from(col.children)) ro.observe(el)
+    const mo = new MutationObserver(() => {
+      for (const el of Array.from(col.children)) ro.observe(el)
+    })
+    mo.observe(col, { childList: true })
+    return () => {
+      ro.disconnect()
+      mo.disconnect()
+    }
+  }, [column])
+  return size
 }
 
 /** Re-renders once at `at` (the rest's end: the button turns to the "ready" accent on time). */

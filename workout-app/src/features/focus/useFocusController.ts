@@ -49,11 +49,14 @@ import {
   applyOverrides,
   createTapGuard,
   exerciseGhosts,
+  followOutsideLogs,
   followTargets,
   overrideOf,
   restMetaFor,
   restoreFocusState,
+  restoreRestTimer,
   runEffects,
+  savedStateOf,
   settleOverrides,
   slotTargets,
   timerDrift,
@@ -65,7 +68,6 @@ import {
 import {
   buildPlan,
   focusReducer,
-  restTimerAt,
   type FocusEffect,
   type FocusEvent,
   type FocusPlan,
@@ -104,7 +106,7 @@ export interface FocusController {
   /** Live sets with in-flight writes applied. */
   sets: WorkoutSet[]
   dispatch: (action: FocusAction) => void
-  /** The big button: TAP, ignored while a write is in flight or within 350 ms of the last tap. */
+  /** The big button: TAP, ignored within 350 ms of the last accepted tap (double taps). */
   tap: () => boolean
   /**
    * The tap guard alone (consumes the window): for a big-button press the screen handles itself
@@ -130,6 +132,7 @@ const timerSnap = (s: ReturnType<typeof useTimer.getState>): TimerSnapshot => ({
   endsAt: s.endsAt,
   pausedLeftSec: s.pausedLeftSec,
   finishedAt: s.finishedAt,
+  startedAt: s.startedAt,
   meta: s.meta,
 })
 
@@ -174,6 +177,8 @@ export function useFocusController(session: Session): FocusController {
     if (liveSets) setOverrides((o) => settleOverrides(liveSets, o))
   }, [liveSets])
   const sets = useMemo(() => applyOverrides(liveSets ?? EMPTY_SETS, overrides), [liveSets, overrides])
+  const setsRef = useRef(sets)
+  setsRef.current = sets
 
   /* ── ghosts + plan ── */
   const loaded = liveSets !== undefined && recentMap !== undefined && prefsRows !== undefined && program !== undefined
@@ -248,7 +253,14 @@ export function useFocusController(session: Session): FocusController {
         const v = persistTarget.current
         persistTarget.current = null
         if (finishedRef.current) break
-        await setMeta(focusStateKey(v.sessionId), v).catch(noop)
+        // Only while the workout is still open: a finish / discard (here, in the full log or by a
+        // headless sync) deletes the row, and a late write must not bring it back.
+        await db
+          .transaction('rw', db.sessions, db.meta, async () => {
+            const live = await db.sessions.get(v.sessionId)
+            if (live && live.endedAt == null) await setMeta(focusStateKey(v.sessionId), v)
+          })
+          .catch(noop)
       }
       persistTarget.current = null
       persistLoop.current = null
@@ -388,7 +400,6 @@ export function useFocusController(session: Session): FocusController {
         overridesRef.current = o
         setOverrides(o)
       }
-      guard.begin()
       const logged: string[] = []
       effectsChain.current = effectsChain.current
         .then(() =>
@@ -399,21 +410,19 @@ export function useFocusController(session: Session): FocusController {
             },
             updateSet: (setId, values) => updateSet(setId, values),
             restoreSet: (setId, values) => updateSet(setId, { ...values, done: false, completedAt: 0 }),
-            startRest: (e) => {
-              if (!settingsRef.current.autoStartRest) return
-              alignTimer(e.endsAt, restMetaFor(planAt, stateAt, localeRef.current, settingsRef.current.units))
-            },
+            // Focus mode always times its rests (the screen counts them down; the alarm must follow),
+            // whatever "start rest after each set" says for the classic log's ticks.
+            startRest: (e) => alignTimer(e.endsAt, restMetaFor(planAt, stateAt, localeRef.current, settingsRef.current.units)),
             stopRest: stopTimer,
             finish: finishWorkout,
           }),
         )
         .catch((err) => console.error('[focus] effect failed', err))
         .finally(() => {
-          guard.end()
           for (const id of logged) void checkPr(id).catch(noop)
         })
     },
-    [alignTimer, stopTimer, finishWorkout, checkPr, guard],
+    [alignTimer, stopTimer, finishWorkout, checkPr],
   )
 
   /* ── undo chip ── */
@@ -457,7 +466,9 @@ export function useFocusController(session: Session): FocusController {
       if (own) {
         if (values.reps !== undefined) run({ type: 'SET_REPS', reps: values.reps, at: Date.now() })
         if (values.weightKg !== undefined) run({ type: 'SET_WEIGHT', weightKg: values.weightKg, at: Date.now() })
-        if (values.durationSec !== undefined && c.phase === 'rest') perform([{ type: 'updateSet', setId, values: { durationSec: values.durationSec } }], planRef.current!, s!)
+        // Hold seconds are not a pending value: in rest they correct the logged hold, in ready /
+        // working they are the typed target (the set row's draft), like any set's own values.
+        if (values.durationSec !== undefined) perform([{ type: 'updateSet', setId, values: { durationSec: values.durationSec } }], planRef.current!, stateRef.current!)
         return
       }
       perform([{ type: 'updateSet', setId, values }], planRef.current!, s!)
@@ -469,26 +480,29 @@ export function useFocusController(session: Session): FocusController {
   useLayoutEffect(() => {
     if (!plan || finishedRef.current) return
     const now = Date.now()
+    const timer = timerSnap(useTimer.getState())
     if (!stateRef.current) {
       if (saved === undefined) return
-      const s = restoreFocusState(plan, saved.value, now)
+      // The persisted state, re-anchored on the plan; sets ticked in the full log meanwhile (and
+      // the rest it started) taken over; then the rest timer: the same rest keeps the timer's
+      // end, a lost one restarts at its absolute end, one skipped meanwhile ends.
+      const prev = savedStateOf(plan, saved.value)
+      const restored = followOutsideLogs(plan, prev, restoreFocusState(plan, saved.value, now), setsRef.current, timer, now)
+      const { state: s, action } = restoreRestTimer(restored, timer, now)
       prevPlanRef.current = plan
       commit(s)
-      // App killed / timer store lost: the countdown keeps its absolute end.
-      const timer = restTimerAt(s, now)
-      const t = useTimer.getState()
-      if (timer && settingsRef.current.autoStartRest && (t.endsAt == null || t.meta?.sessionId !== s.sessionId || Math.abs(t.endsAt - timer.endsAt) > 1000))
-        alignTimer(timer.endsAt, restMetaFor(plan, s, localeRef.current, settingsRef.current.units))
+      if (action.type === 'align') alignTimer(action.endsAt, restMetaFor(plan, s, localeRef.current, settingsRef.current.units))
+      else if (action.type === 'stop') stopTimer()
       return
     }
     const prevPlan = prevPlanRef.current
     prevPlanRef.current = plan
     // Edits made elsewhere (classic view, details), and targets that moved (history loaded late,
     // a corrected load carried on): re-anchor, then let untouched values follow their target.
-    let s = reconcileSafe(plan, stateRef.current, now)
+    let s = followOutsideLogs(plan, stateRef.current, reconcileSafe(plan, stateRef.current, now), setsRef.current, timer, now)
     for (const ev of followTargets(prevPlan, plan, s, now)) s = focusReducer(plan, s, ev).state
     if (s !== stateRef.current) commit(s)
-  }, [plan, saved, commit, alignTimer])
+  }, [plan, saved, commit, alignTimer, stopTimer])
 
   /* ── rest timer changed outside focus (old rest notification ±15 / Skip) ── */
   useEffect(
@@ -524,13 +538,22 @@ export function useFocusController(session: Session): FocusController {
   }, [bridge, plan, state, units, locale, settings.watchLanguage, settings.watchMediaControl, settings.garminEnabled])
 
   /* ── native bridge: drain (open, resume, every 'event') ── */
+  // An 'event' that arrives while a drain is in flight drains again right after it.
   const draining = useRef(false)
+  const drainAgain = useRef(false)
   const drain = useCallback(async () => {
-    if (!bridge.available || draining.current || !stateRef.current) return
+    if (!bridge.available || !stateRef.current) return
+    if (draining.current) {
+      drainAgain.current = true
+      return
+    }
     draining.current = true
     try {
-      const commands = await bridge.drainEvents()
-      if (commands.length) run({ type: 'NATIVE', commands, at: Date.now() })
+      do {
+        drainAgain.current = false
+        const commands = await bridge.drainEvents()
+        if (commands.length) run({ type: 'NATIVE', commands, at: Date.now() })
+      } while (drainAgain.current)
     } catch {
       /* nothing queued */
     } finally {

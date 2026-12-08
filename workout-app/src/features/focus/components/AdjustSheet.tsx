@@ -13,6 +13,7 @@ import { useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
 import { Button } from '@/ui/Button'
 import { NumberPad, NumberPadDisplay } from '@/ui/NumberPad'
+import { SegmentedControl } from '@/ui/SegmentedControl'
 import { Sheet } from '@/ui/Sheet'
 import { useUnitLabel, useUnits } from '@/ui/units'
 import type { FocusValues } from '../machine'
@@ -63,7 +64,10 @@ function AdjustBody({ logType, perHand, stepKg, initial, placeholder, fields, fi
   const units = useUnits()
   const unit = useUnitLabel()
   const [active, setActive] = useState<AdjustField>(firstField ?? fields[0])
-  const [weight, setWeight] = useState(() => kgText(initial.weightKg, units))
+  // Bodyweight work: the pad holds the load's size; "added" / "assisted" is its sign (like the
+  // classic keypad), so pull-ups with a band read "10 kg assisted" and save as −10 kg.
+  const [assist, setAssist] = useState(() => logType === 'bodyweight_reps' && (initial.weightKg ?? placeholder?.weightKg ?? 0) < 0)
+  const [weight, setWeight] = useState(() => kgText(initial.weightKg == null ? null : Math.abs(initial.weightKg), units))
   const [reps, setReps] = useState(() => (initial.reps == null ? '' : String(initial.reps)))
   const [dur, setDur] = useState(() => (initial.durationSec == null ? '' : String(initial.durationSec)))
   const [editKey, setEditKey] = useState(0)
@@ -79,7 +83,8 @@ function AdjustBody({ logType, perHand, stepKg, initial, placeholder, fields, fi
     const out: Partial<FocusValues> = {}
     if (fields.includes('weight')) {
       const v = weight === '' ? null : parseDecimal(weight)
-      const kg = v == null ? null : fromDisplayClean(v, units)
+      // `|| 0` keeps 0 from turning −0.
+      const kg = v == null ? null : fromDisplayClean(v, units) * (bw && assist ? -1 : 1) || 0
       if (kg !== initial.weightKg && !(kg == null && initial.weightKg == null)) out.weightKg = kg
     }
     if (fields.includes('reps')) {
@@ -144,13 +149,24 @@ function AdjustBody({ logType, perHand, stepKg, initial, placeholder, fields, fi
   return (
     <div className="flex flex-col gap-4 pb-2">
       {note && <p className="text-body text-ink-2">{note}</p>}
+      {bw && fields.includes('weight') && (
+        <SegmentedControl
+          label={t.loadMode}
+          value={assist ? 'assist' : 'added'}
+          onValueChange={(v) => setAssist(v === 'assist')}
+          options={[
+            { value: 'added', label: `+ ${t.added}` },
+            { value: 'assist', label: `− ${t.assistMode}` },
+          ]}
+        />
+      )}
       <div className="flex gap-3">
         {fields.includes('weight') && (
           <NumberPadDisplay
             className="min-w-0 flex-1"
-            label={bw ? `${t.weight} (+)` : t.weight}
+            label={bw ? (assist ? t.assistedLoad : t.addedWeight) : t.weight}
             value={weight}
-            placeholder={kgText(placeholder?.weightKg, units)}
+            placeholder={kgText(placeholder?.weightKg == null ? null : Math.abs(placeholder.weightKg), units)}
             unit={weightUnit}
             active={active === 'weight'}
             onClick={() => go('weight')}

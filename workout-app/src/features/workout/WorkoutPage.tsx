@@ -687,8 +687,9 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
         actions={
           <>
             {!largeText && <Elapsed since={session.startedAt} label={t.elapsed} className="px-1 text-label text-ink-2" />}
-            {/* v2: the same workout in focus mode (one set at a time). */}
-            <IconButton label={focusStrings[locale].openFocus} icon={<TargetIcon />} onClick={() => hashNavigate(routes.focus)} />
+            {/* v2: the same workout in focus mode (one set at a time). The two are views of one
+                screen: replace, so back / minimise leave the workout instead of ping-ponging. */}
+            <IconButton label={focusStrings[locale].openFocus} icon={<TargetIcon />} onClick={() => hashNavigate(routes.focus, { replace: true })} />
             <Button variant="ghost" onClick={openFinish}>
               {t.finish}
             </Button>
