@@ -5,7 +5,7 @@
  * Saved on `Program.schedule` through the program save path (schedule/data.ts).
  */
 import { useEffect, useRef, useState } from 'react'
-import type { Program, ProgramWorkout, WeekdayPlan } from '@/core/types'
+import type { Locale, Program, ProgramWorkout, WeekdayPlan } from '@/core/types'
 import { useSettings } from '@/app/settings'
 import { useL, useStrings } from '@/i18n'
 import { select } from '@/native/haptics'
@@ -20,6 +20,7 @@ import { plateLabel } from '@/features/programs/model'
 import { programStrings } from '@/features/programs/strings'
 import { restoreSchedule, snapshotSchedule, updateSchedule } from '../data'
 import { chipDayName, weekdayName } from '../format'
+import { CELL, NARROW_MARK, NARROW_NAME, NARROW_PLATE, WIDE_NAME } from './plates'
 import {
   defaultWeekdays,
   displayOrder,
@@ -168,7 +169,7 @@ function DayChips({ program, weekStart, onOpen }: { program: Program; weekStart:
         const workout = index >= 0 ? program.workouts[index] : null
         const what = workout ? p.workout(workout.name) : day.stale ? t.deletedWorkout : t.rest
         return (
-          <li key={d} className="min-w-0">
+          <li key={d} className={cn('min-w-0', CELL)}>
             <button
               type="button"
               aria-label={t.dayChip(weekdayName(d, locale), what)}
@@ -180,15 +181,15 @@ function DayChips({ program, weekStart, onOpen }: { program: Program; weekStart:
               )}
             >
               <span aria-hidden className={cn('text-caption', workout ? 'font-semibold text-ink' : 'text-ink-2')}>
-                {chipDayName(d, locale)}
+                <ChipDayName weekday={d} locale={locale} />
               </span>
               <span aria-hidden className="grid h-7 place-items-center">
                 {workout ? (
-                  <DayTag index={index} label={plateLabel(workout.name, index)} />
+                  <DayTag index={index} label={plateLabel(workout.name, index)} className={NARROW_PLATE} />
                 ) : day.stale ? (
                   <WarningCircleIcon size={22} className="text-ink-2" />
                 ) : (
-                  <RestMark />
+                  <RestMark className={NARROW_MARK} />
                 )}
               </span>
             </button>
@@ -200,6 +201,19 @@ function DayChips({ program, weekStart, onOpen }: { program: Program; weekStart:
 }
 
 /** A rest day: an empty slot the size of a day plate. */
+/** "Mon", or "M" when the chip is too narrow for the text size (plates.ts). */
+function ChipDayName({ weekday, locale }: { weekday: WeekdayIndex; locale: Locale }) {
+  const name = chipDayName(weekday, locale)
+  const letter = weekdayName(weekday, locale, 'narrow')
+  if (letter === name) return name
+  return (
+    <>
+      <span className={WIDE_NAME}>{name}</span>
+      <span className={NARROW_NAME}>{letter}</span>
+    </>
+  )
+}
+
 export function RestMark({ className }: { className?: string }) {
   return <span aria-hidden className={cn('block size-7 rounded-sm border-[1.5px] border-dashed border-control', className)} />
 }
@@ -361,9 +375,11 @@ function ReminderGroup({ program }: { program: Program }) {
       {reminder.enabled && (
         <ListRow
           label={<label htmlFor={`reminder-time-${program.id}`}>{t.reminderTime}</label>}
-          trailing={
+          // As the row's detail, the field drops under its label when both do not fit on one
+          // line (large text) instead of squeezing the label.
+          detail={
             // fieldClass is w-full: the wrapper sets the width.
-            <span className="w-[8.5rem] shrink-0">
+            <span className="block w-[8.5rem] max-w-full">
               <input
                 id={`reminder-time-${program.id}`}
                 type="time"

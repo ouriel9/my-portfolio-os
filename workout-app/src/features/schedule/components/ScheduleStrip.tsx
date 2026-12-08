@@ -20,6 +20,7 @@ import { plateLabel } from '@/features/programs/model'
 import { programStrings } from '@/features/programs/strings'
 import { trainedWorkout, type ScheduleDay } from '../schedule'
 import { scheduleStrings } from '../strings'
+import { CELL, NARROW_PLATE } from './plates'
 
 export function ScheduleStrip({ days, program, className }: { days: ScheduleDay[]; program: Program; className?: string }) {
   const t = useStrings(scheduleStrings)
@@ -63,7 +64,7 @@ export function ScheduleStrip({ days, program, className }: { days: ScheduleDay[
         )
         const cell = cn('flex min-h-[5.5rem] flex-col items-center justify-center gap-1 rounded-md py-2', d.isToday && 'bg-tonal')
         return (
-          <li key={d.start} aria-current={d.isToday ? 'date' : undefined} data-state={d.state}>
+          <li key={d.start} aria-current={d.isToday ? 'date' : undefined} data-state={d.state} className={CELL}>
             {finished ? (
               <Link
                 href={routes.session(finished.id)}
@@ -84,7 +85,7 @@ export function ScheduleStrip({ days, program, className }: { days: ScheduleDay[
   )
 }
 
-const OUTLINE = 'inline-grid h-7 min-w-7 place-items-center rounded-sm px-1.5 font-condensed text-label font-bold leading-none'
+const OUTLINE = cn('inline-grid h-7 min-w-7 place-items-center rounded-sm px-1.5 font-condensed text-label font-bold leading-none', NARROW_PLATE)
 
 function DayPlateMark({
   state,
@@ -100,7 +101,7 @@ function DayPlateMark({
   const label = (i: number) => plateLabel(program.workouts[i].name, i)
   if (state === 'done') {
     return trained >= 0 ? (
-      <DayTag index={trained} label={label(trained)} />
+      <DayTag index={trained} label={label(trained)} className={NARROW_PLATE} />
     ) : (
       <span className={cn(OUTLINE, 'bg-tonal text-ink')}>
         <CheckIcon size={16} weight="bold" />
