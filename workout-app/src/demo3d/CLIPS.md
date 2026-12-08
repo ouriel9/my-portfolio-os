@@ -383,3 +383,66 @@ never while the document is hidden or `active` is false. The `'low'` tier uses a
 256² contact-shadow pass rendered every 2nd frame while playing; on every tier
 the shadow is reused on camera-only frames (orbiting a paused pose). All assets
 are procedural — nothing is fetched from the network.
+
+## 10. Pose stills (`still/`)
+
+`<PoseStill>` (`still/PoseStill.tsx`, props in V2-CONTRACTS §4) shows one frame
+of a clip as an image with an SVG overlay. Cue sheets use it.
+
+* **Dev gallery** (`/dev-demo.html?stills…`, `dev/stills.tsx`):
+  * `?stills`: the reference set, one still per overlay type and view, plus
+    the fallbacks.
+  * `?stills=<exercise-id>`: every pose diagram in
+    `docs/research/cues/<id>.json`.
+  * `?stills=content`: every pose diagram of every cue file.
+  * Params: `theme=dark|light`, `lang=en|he`, `size=<px>` (default 240),
+    `cols=<n>`, `view=<preset>` and `from=`/`to=` (index range).
+    `window.__demoReady` turns true once every still has rendered or fallen
+    back.
+* **Engine** (`still/engine.ts`, loaded with `import()` so three.js stays out
+  of the page chunk):
+  * ONE offscreen WebGL renderer for the app, created on the first still and
+    torn down after 15 s without work. Teardown releases the context and drops
+    the cached images nobody shows.
+  * Renders are queued one at a time. A request whose holders all released it
+    before its turn is skipped. A lost context fails the current still (it
+    shows a retry), and the next render starts on a fresh renderer.
+  * Same staging as the viewer (lights, environment, floor, contact shadow).
+    The camera uses the viewer's presets, framed on the figure's bounds over
+    the whole loop (`still/camera.ts`); `'three-quarter'` is the clip's hero
+    camera.
+* **Cache** (`still/cache.ts`): the key is clip, phase, view, body colour,
+  tinted muscles with the accent, and pixel size (a 40 px CSS size bucket ×
+  the dpr rounded to 1 / 1.5 / 2). Rings, arcs, levels and arrows are SVG, so
+  they never cost a render. Entries are reference-counted; an LRU (32 images
+  / 24 MB) evicts only unreferenced, finished ones.
+* **Equipment in front of the figure**: a still cannot be orbited, so the
+  viewer's 22% fade is not used. A GPU probe (`FrontProbe`) finds every mesh
+  that covers the near half of the figure from more than 25 cm in front of it.
+  Those meshes are drawn as a thin outline of their silhouette with a faint
+  fill (`GhostPass`), on top of the figure. Units go together: a barbell's
+  plates, a dumbbell with its handle, each mesh of a tower, rack or leg press.
+  Cables never count, and neither does anything within 5 cm of a hand (rope,
+  handle, bar) or a pad against the body.
+* **Overlay** (`still/overlay.ts`, pure, unit-tested):
+  * `highlight`: joint / landmark names get a ring, dashed when the body hides
+    the point. Muscle ids are tinted and never get a ring, even `chest` (use
+    the `sternum` landmark for a ring).
+  * `angle`: the interior angle measured in 3D at an ANGLE_JOINT, rounded to
+    5°, drawn as the projected arc with its two rays.
+  * `level`: a horizontal line at the shoulder-joint centres, the hip joints,
+    or the mean pulley anchor of the clip's cable props, at the depth of the
+    figure. A clip with no pulley draws no `pulley` line.
+  * `arrow`: a direction in the lifter's own frame. Up / down are world
+    vertical. Forward is the heading (the chest normal when lying). In / out
+    run along the body's left–right axis.
+    * An `in` arrow takes at most 40% of the room before the midline. With too
+      little room it is drawn outside the joint, pointing at it.
+    * An arrow that points almost along the view becomes a depth marker (⊙
+      toward the viewer, ⊗ away).
+* **Labels** (`still/labels.ts`): angle and level labels are placed by a small
+  collision pass, clear of rings, arrows, markers, arcs, other labels and the
+  figure's projected bones. Arrows paint above rings.
+* **Accessibility**: the still is one `role="img"`, named by the cue text and
+  described by what the overlay shows (`still/describe.ts`). Numbers are
+  bidi-isolated.

@@ -33,6 +33,7 @@ const REFERENCE: Case[] = [
   { id: 'cable-reverse-fly', phase: 0.96, view: 'side', highlight: ['rear-delts'], overlays: [{ type: 'level', at: 'pulley' }], note: 'crossed side · muscle tint · pulley level' },
   { id: 'cable-reverse-fly', phase: 0.33, view: 'back', highlight: ['rear-delts'], overlays: [{ type: 'level', at: 'shoulder' }], note: 'back · T (content)' },
   { id: 'cable-reverse-fly', phase: 0.96, view: 'top', highlight: ['lWrist', 'rWrist'], note: 'top · crossed (content)' },
+  { id: 'cable-reverse-fly', phase: 0.1, view: 'front', highlight: ['lGrip', 'rGrip'], note: 'front · cables crossed, hands apart (proposed for cross-the-cables)' },
   { id: 'seated-dumbbell-curl', phase: 0, view: 'side', highlight: ['lShoulder', 'lElbow', 'biceps'], overlays: [{ type: 'angle', joint: 'lShoulder' }], note: 'curl bottom · shoulder angle' },
   { id: 'seated-dumbbell-curl', phase: 0.33, view: 'side', highlight: ['biceps'], overlays: [{ type: 'angle', joint: 'lElbow' }, { type: 'angle', joint: 'lHip' }], note: 'curl top · elbow + hip angles' },
   { id: 'seated-hammer-curl', phase: 0.33, view: 'side', highlight: ['lWrist', 'lGrip'], overlays: [{ type: 'angle', joint: 'lWrist' }], note: 'hammer · wrist angle' },

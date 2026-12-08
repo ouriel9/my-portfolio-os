@@ -13,8 +13,8 @@
  * Equipment that hides the figure: a still cannot be orbited, so the viewer's 22% fade (a grey,
  * striped veil over the very joint a cue points at) is not used. Every mesh of the equipment that
  * covers the figure IN THIS FRAME from more than NEAR_CONTACT in front of it (`FrontProbe`, per
- * pixel on the GPU, so a bar or handle in the hand and a pad against the body stay solid; cables
- * never count) is drawn as a thin outline of its silhouette with a faint fill instead
+ * pixel on the GPU, so a pad against the body stays solid; cables and whatever a hand holds never
+ * count) is drawn as a thin outline of its silhouette with a faint fill instead
  * (`GhostPass`), on top of the figure: the plate in front of the face becomes a circle, the cable
  * tower in front of the chest a frame, the leg-press sled an outline under the feet.
  *
@@ -473,8 +473,19 @@ class FrontProbe {
 interface PropSetView {
   group: THREE.Group
   live: LiveProp[]
-  /** Every mesh of the equipment but the cables (built on first use). */
-  parts?: THREE.Mesh[]
+  /** Every mesh of the equipment but the cables, with its unit (built on first use). */
+  parts?: Part[]
+}
+
+/**
+ * A mesh and the unit it is held with: the part flagged `userData.occluder` it belongs to (a
+ * barbell's plates), else the whole prop (a dumbbell's heads go with its handle), except for a
+ * prop that is an occluder as a whole (a cable tower, a rack, a leg press), whose meshes are
+ * their own units (the rope in the hands stays solid, the tower does not).
+ */
+interface Part {
+  mesh: THREE.Mesh
+  unit: THREE.Object3D
 }
 
 interface Gl {
@@ -675,14 +686,45 @@ function propSetFor(g: Gl, clip: AnyClip): PropSetView {
   return set
 }
 
-/** The equipment meshes a still may outline: every mesh but the cables (stretched unit cylinders). */
-function equipmentMeshes(set: PropSetView): THREE.Mesh[] {
+/** A mesh this close to a hand (any vertex) is held: a dumbbell, a handle, the bar. */
+const HELD = 0.05
+const _v = new THREE.Vector3()
+const _box = new THREE.Box3()
+
+/** Is any vertex of the mesh within HELD of one of the points (world)? */
+function touches(mesh: THREE.Mesh, points: readonly THREE.Vector3[]): boolean {
+  const geo = mesh.geometry
+  if (!geo.boundingBox) geo.computeBoundingBox()
+  _box.copy(geo.boundingBox!).applyMatrix4(mesh.matrixWorld)
+  const near = points.filter((p) => _box.distanceToPoint(p) < HELD)
+  if (!near.length) return false
+  const pos = geo.getAttribute('position')
+  const r2 = HELD * HELD
+  for (let i = 0; i < pos.count; i++) {
+    _v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld)
+    for (const p of near) if (_v.distanceToSquared(p) < r2) return true
+  }
+  return false
+}
+
+/** The equipment meshes a still may outline (every mesh but the cables: stretched unit cylinders), with their units. */
+function equipmentParts(set: PropSetView): Part[] {
   if (!set.parts) {
-    const parts: THREE.Mesh[] = []
-    set.group.traverse((c) => {
-      const mesh = c as THREE.Mesh
-      if (mesh.isMesh && mesh.geometry !== UNIT_GEOMETRIES.cylinder) parts.push(mesh)
-    })
+    const parts: Part[] = []
+    for (const p of set.live) {
+      const root = p.view.object3d
+      root.traverse((c) => {
+        const mesh = c as THREE.Mesh
+        if (!mesh.isMesh || mesh.geometry === UNIT_GEOMETRIES.cylinder) return
+        let unit: THREE.Object3D = p.model.occluder ? mesh : root
+        for (let x: THREE.Object3D | null = mesh; x && x !== root; x = x.parent)
+          if (x.userData.occluder) {
+            unit = x
+            break
+          }
+        parts.push({ mesh, unit })
+      })
+    }
     set.parts = parts
   }
   return set.parts
@@ -749,8 +791,17 @@ async function renderImage(spec: ImageSpec): Promise<StillImage> {
   g.shadow.place(fr.floor, fr.radius * 2)
   scene.updateMatrixWorld(true)
   g.shadow.render(renderer, scene)
-  // what hides the figure is outlined (GhostPass), not drawn
-  const ghosts = g.probe.find(renderer, camera, m.object3d, e.solved.joints.thorax, set.group, equipmentMeshes(set))
+  // what hides the figure is outlined (GhostPass), not drawn; what the hands hold never is
+  const J = e.solved.joints
+  const parts = equipmentParts(set)
+  const found = new Set(g.probe.find(renderer, camera, m.object3d, J.thorax, set.group, parts.map((p) => p.mesh)))
+  const ghosts: THREE.Mesh[] = []
+  if (found.size) {
+    const hands = [J.lGrip, J.rGrip, J.lWrist, J.rWrist].map((p) => new THREE.Vector3(...p))
+    const units = new Set(parts.filter((p) => found.has(p.mesh)).map((p) => p.unit))
+    const held = new Set([...units].filter((u) => parts.some((p) => p.unit === u && touches(p.mesh, hands))))
+    for (const p of parts) if (found.has(p.mesh) && !held.has(p.unit)) ghosts.push(p.mesh)
+  }
 
   const px = imagePixels(spec.size, spec.dpr)
   renderer.setSize(px, px, false)
