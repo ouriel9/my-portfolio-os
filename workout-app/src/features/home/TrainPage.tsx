@@ -380,11 +380,24 @@ function ScheduledTrain({ snap, program, day }: { snap: TrainSnapshot; program: 
         ? planned && planned.id !== hero.id
           ? s.makeUpInstead(p.workout(planned.name))
           : s.makeUpNote
-        : reason === 'picked'
-          ? planned
-            ? s.pickedInstead(p.workout(planned.name))
-            : s.pickedOnRest
-          : null
+        : reason === 'extra'
+          ? s.extraToday
+          : reason === 'picked'
+            ? planned
+              ? s.pickedInstead(p.workout(planned.name))
+              : s.pickedOnRest
+            : null
+    // Picked after today's workout was done: the sheet offers another workout for today (today's
+    // own one again too), and a row back to the done screen.
+    const pick: ComponentProps<typeof WorkoutHero>['pick'] =
+      reason === 'extra'
+        ? { rotation: null, description: s.pickDescriptionDone, rest: { label: s.noExtra } }
+        : {
+            rotation: planned,
+            defaultLabel: s.plannedToday,
+            description: planned ? s.pickDescriptionDays : s.pickDescriptionRest,
+            rest: planned ? undefined : { label: s.restDay },
+          }
     return (
       <WorkoutHero
         snap={snap}
@@ -397,12 +410,7 @@ function ScheduledTrain({ snap, program, day }: { snap: TrainSnapshot; program: 
             {missedPrompt}
           </>
         }
-        pick={{
-          rotation: planned,
-          defaultLabel: s.plannedToday,
-          description: s.pickDescriptionDays,
-          rest: planned ? undefined : { label: s.restDay },
-        }}
+        pick={pick}
       />
     )
   }
@@ -500,7 +508,7 @@ function DayOffHero({
         current={null}
         rotation={done ? null : planned}
         defaultLabel={done ? undefined : s.plannedToday}
-        description={done ? s.pickDescriptionDone : s.pickDescriptionDays}
+        description={done ? s.pickDescriptionDone : planned ? s.pickDescriptionDays : s.pickDescriptionRest}
         rest={done ? undefined : { label: s.restDay }}
         lastDoneOf={(wid) => snap.byWorkout[wid]?.lastEndedAt ?? null}
       />

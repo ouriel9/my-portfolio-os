@@ -117,11 +117,29 @@ describe('resolveScheduledToday', () => {
     expect(resolveScheduledToday({ ...base, now }).hero).toEqual({ workoutId: 'a', reason: 'planned' })
   })
 
-  it('done today, today’s own workout picked again: a second session of it', () => {
+  it('done today, today’s own workout picked again: a second session of it ("extra")', () => {
     const done = session(at(2026, 12, 6, 7))
     const override: NextOverride = { programId: 'p', workoutId: 'a', at: at(2026, 12, 6, 11) }
     const r = resolveScheduledToday({ ...base, sessions: [done], lastFinished: done, override, now: at(2026, 12, 6, 12) })
-    expect(r).toMatchObject({ doneToday: true, hero: { workoutId: 'a' } })
+    expect(r).toMatchObject({ doneToday: true, hero: { workoutId: 'a', reason: 'extra' } })
+  })
+
+  it('done today, another workout picked: an extra workout, not one "instead of" today’s', () => {
+    // Sunday A done in the morning; B picked afterwards.
+    const done = session(at(2026, 12, 6, 7))
+    const override: NextOverride = { programId: 'p', workoutId: 'b', at: at(2026, 12, 6, 11) }
+    const r = resolveScheduledToday({ ...base, sessions: [done], lastFinished: done, override, now: at(2026, 12, 6, 12) })
+    expect(r).toMatchObject({ planned: 'a', doneToday: true, hero: { workoutId: 'b', reason: 'extra' }, missed: null })
+    // A pick made BEFORE the workout expires with it: the done screen.
+    const early: NextOverride = { programId: 'p', workoutId: 'b', at: at(2026, 12, 6, 6) }
+    expect(resolveScheduledToday({ ...base, sessions: [done], lastFinished: done, override: early, now: at(2026, 12, 6, 12) }).hero).toBeNull()
+    // Something of another program trained today: a pick is an extra workout too.
+    const other: Session = { ...session(at(2026, 12, 8, 7)), programId: 'q', workoutId: 'x' }
+    const onRest: NextOverride = { programId: 'p', workoutId: 'b', at: at(2026, 12, 8, 11) }
+    expect(resolveScheduledToday({ ...base, sessions: [other], override: onRest, now: at(2026, 12, 8, 12), history: { since: at(2026, 12, 1) } }).hero).toEqual({
+      workoutId: 'b',
+      reason: 'extra',
+    })
   })
 
   it('editing another weekday keeps yesterday’s missed workout; re-planning yesterday itself drops it', () => {

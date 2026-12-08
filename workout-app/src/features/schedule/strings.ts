@@ -60,7 +60,12 @@ export const scheduleStrings = defineStrings({
     pickedOnRest: 'Picked on a rest day',
     plannedToday: 'Planned for today',
     pickDescriptionDays: 'The one you pick replaces today’s workout. The fixed days stay as they are.',
+    pickDescriptionRest: 'The one you pick is offered today. The fixed days stay as they are.',
     pickDescriptionDone: 'Another workout for today. The fixed days stay as they are.',
+    /** Under the hero when a workout was picked after today's was done. */
+    extraToday: 'Another workout today',
+    /** Pick sheet row on a done day: drop the extra pick (back to "Today's workout is done"). */
+    noExtra: 'No other workout today',
     weekProgress: '{n} workouts this week',
     weekProgressAria: (done: number, planned: number) => `${done} of ${planned} planned workouts done this week`,
     nextWorkout: (heading: string) => heading,
@@ -131,7 +136,10 @@ export const scheduleStrings = defineStrings({
     pickedOnRest: 'נבחר ביום מנוחה',
     plannedToday: 'מתוכנן להיום',
     pickDescriptionDays: 'האימון שנבחר מחליף את האימון של היום. הימים הקבועים לא משתנים.',
+    pickDescriptionRest: 'האימון שנבחר יוצע היום. הימים הקבועים לא משתנים.',
     pickDescriptionDone: 'אימון נוסף להיום. הימים הקבועים לא משתנים.',
+    extraToday: 'אימון נוסף להיום',
+    noExtra: 'בלי אימון נוסף היום',
     weekProgress: '{n} אימונים השבוע',
     weekProgressAria: (done: number, planned: number) => `השבוע בוצעו ${done} מתוך ${planned} אימונים מתוכננים`,
     nextWorkout: (heading: string) => heading,

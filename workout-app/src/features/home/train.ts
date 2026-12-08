@@ -98,9 +98,11 @@ export interface ScheduledToday {
   doneToday: boolean
   /**
    * The workout the Train tab offers as its hero, or null for the rest / done screen:
-   * planned = today's, picked = chosen in "Pick another workout", makeUp = from the missed prompt.
+   * planned = today's, picked = chosen in "Pick another workout", makeUp = from the missed prompt,
+   * extra = picked after something was already trained today (another workout today, whichever
+   * it is: today's own workout again too).
    */
-  hero: { workoutId: string; reason: 'planned' | 'picked' | 'makeUp' } | null
+  hero: { workoutId: string; reason: 'planned' | 'picked' | 'makeUp' | 'extra' } | null
   /** Yesterday's planned workout, still waiting (the gentle prompt), when it should show. */
   missed: ScheduledDay | null
   /** The next training day after today. */
@@ -133,7 +135,11 @@ export function resolveScheduledToday(args: {
   const picked = isOverrideLive(override, program, lastFinished) && dayKey(override.at) === todayKey ? override : null
 
   let hero: ScheduledToday['hero'] = null
-  if (picked) hero = { workoutId: picked.workoutId, reason: picked.makeUp ? 'makeUp' : picked.workoutId === planned ? 'planned' : 'picked' }
+  if (picked)
+    hero = {
+      workoutId: picked.workoutId,
+      reason: picked.makeUp ? 'makeUp' : doneToday ? 'extra' : picked.workoutId === planned ? 'planned' : 'picked',
+    }
   else if (planned && !doneToday) hero = { workoutId: planned, reason: 'planned' }
 
   const lost = missedWorkout(program, sessions, now, 1, history)
