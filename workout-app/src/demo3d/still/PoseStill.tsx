@@ -17,10 +17,12 @@
  * three.js stays out of the page chunk): rendered once the box is near the viewport, queued,
  * cached as an image (still/cache) and shown as <img>. Until then a static tonal box holds the
  * space; an exercise without a clip, or a failed render, shows a labelled fallback (with a retry
- * for failures). The whole still is one image for assistive tech (`label`, else
- * "<exercise> — demo still"). Nothing moves, so reduced motion needs nothing special.
+ * for failures). The whole still is one image for assistive tech: named by `label` (else
+ * "<exercise> — demo still") and described by what the overlay shows (angles with their values,
+ * level lines, arrows, marked points; still/describe). Nothing moves, so reduced motion needs
+ * nothing special.
  */
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { PoseOverlay, PoseView } from '@/core/types'
 import { getBuiltinExercise } from '@/data/library'
 import { useL, useStrings } from '@/i18n'
@@ -29,6 +31,7 @@ import { cn } from '@/ui/cn'
 import { hasClip } from '../clip-ids'
 import { resolveColor } from '../scene/color'
 import { STILL_ACCENT, STILL_BODY, splitHighlight } from './cache'
+import { describeStill } from './describe'
 import type { StillHandle } from './engine'
 import type { StillShape } from './overlay'
 import { StillOverlay } from './StillOverlay'
@@ -101,6 +104,7 @@ export function PoseStill({ exerciseId, phase, view, highlight, overlays, size =
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const held = useRef<StillHandle | null>(null)
+  const descId = useId()
 
   const name = label?.trim() || `${L.text(getBuiltinExercise(exerciseId)?.name) || exerciseId} — ${t.still}`
   const spec = JSON.stringify([exerciseId, phase, view, highlight ?? [], overlays ?? [], size, dpr, accent])
@@ -175,11 +179,14 @@ export function PoseStill({ exerciseId, phase, view, highlight, overlays, size =
     )
   }
 
+  const description = shown ? describeStill(shown.shapes, t.describe) : ''
+
   return (
     <div
       ref={setEl}
       role="img"
       aria-label={name}
+      aria-describedby={description ? descId : undefined}
       aria-busy={shown ? undefined : true}
       data-pose-still={exerciseId}
       data-state={shown ? 'ready' : 'loading'}
@@ -190,6 +197,11 @@ export function PoseStill({ exerciseId, phase, view, highlight, overlays, size =
         <>
           <img src={shown.url} alt="" draggable={false} className="absolute inset-0 size-full select-none" />
           <StillOverlay shapes={shown.shapes} size={size} locale={L.locale} levelLabel={(at) => t.level[at]} />
+          {description && (
+            <span id={descId} hidden>
+              {description}
+            </span>
+          )}
         </>
       )}
     </div>

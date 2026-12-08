@@ -6,7 +6,9 @@ import { getClip } from '../clips/registry'
 import { clipBounds, evaluateClip } from '../clips/evaluate'
 import { type V3, add, dot, len, normalize, scale, sub } from '../rig/math'
 import { project, stillCamera } from './camera'
+import { stillShapes } from './engine'
 import {
+  ARROW_GAP,
   angleLabel,
   angleRays,
   arcPoints,
@@ -15,9 +17,29 @@ import {
   interiorAngle,
   isLying,
   lifterDir,
+  midlineOf,
   pointOf,
   segmentDistance,
+  type P2,
+  type StillShape,
 } from './overlay'
+
+type Kind<K extends StillShape['kind']> = Extract<StillShape, { kind: K }>
+const only = <K extends StillShape['kind']>(shapes: StillShape[], k: K) => shapes.filter((x): x is Kind<K> => x.kind === k)
+
+/** Do the 2D segments ab and cd cross or touch? */
+function segmentsMeet(a: P2, b: P2, c: P2, d: P2): boolean {
+  const o = (p: P2, q: P2, r: P2) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+  const d1 = o(c, d, a)
+  const d2 = o(c, d, b)
+  const d3 = o(a, b, c)
+  const d4 = o(a, b, d)
+  if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) return true
+  // collinear overlap
+  const near = (p: P2, q: P2, r: P2) => Math.abs(o(p, q, r)) < 1e-6 && Math.min(p[0], q[0]) - 1e-6 <= r[0] && r[0] <= Math.max(p[0], q[0]) + 1e-6 && Math.min(p[1], q[1]) - 1e-6 <= r[1] && r[1] <= Math.max(p[1], q[1]) + 1e-6
+  return near(c, d, a) || near(c, d, b) || near(a, b, c) || near(a, b, d)
+}
+const d2 = (a: P2, b: P2) => Math.hypot(a[0] - b[0], a[1] - b[1])
 
 const frame = (id: string, t: number) => {
   const clip = getClip(id)!
@@ -191,7 +213,7 @@ describe('buildOverlays', () => {
       ],
     })
     const kinds = shapes.map((x) => x.kind)
-    expect(kinds).toEqual(['level', 'angle', 'arrow', 'arrow', 'depth', 'ring', 'ring'])
+    expect(kinds).toEqual(['level', 'angle', 'arrow', 'arrow', 'depth', 'ring', 'ring', 'body'])
 
     const level = shapes[0] as Extract<(typeof shapes)[number], { kind: 'level' }>
     const mid = scale(add(s.joints.lShoulder, s.joints.rShoulder), 0.5)
@@ -228,14 +250,75 @@ describe('buildOverlays', () => {
     const sh = scale(add(e.solved.joints.lShoulder, e.solved.joints.rShoulder), 0.5)
     expect((level as { y: number }).y).toBeCloseTo(project(camera, [sh[0], 1.69, sh[2]]).y, 9)
     // no pulley in the clip → no line
-    expect(buildOverlays({ solved: e.solved, camera, overlays: [{ type: 'level', at: 'pulley' }] })).toEqual([])
+    expect(only(buildOverlays({ solved: e.solved, camera, overlays: [{ type: 'level', at: 'pulley' }] }), 'level')).toEqual([])
   })
 
   it('the side view dashes the far-side ring', () => {
     const { clip, e, bounds } = frame('seated-dumbbell-curl', 0)
     const camera = stillCamera(clip.camera, bounds, 'side')
-    const rings = buildOverlays({ solved: e.solved, camera, highlight: ['lElbow', 'rElbow'] }) as Array<{ name: string; hidden: boolean }>
+    const rings = only(buildOverlays({ solved: e.solved, camera, highlight: ['lElbow', 'rElbow'] }), 'ring')
     expect(rings.find((r) => r.name === 'lElbow')!.hidden).toBe(false)
     expect(rings.find((r) => r.name === 'rElbow')!.hidden).toBe(true)
+  })
+
+  it('a muscle id never gets a ring, even where a landmark has its name (chest); sternum does', () => {
+    const { clip, e, bounds } = frame('dumbbell-bench-press', 0.59)
+    const camera = stillCamera(clip.camera, bounds, 'side')
+    const names = (hl: string[]) => only(buildOverlays({ solved: e.solved, camera, highlight: hl }), 'ring').map((r) => r.name)
+    expect(names(['chest', 'lElbow'])).toEqual(['lElbow'])
+    expect(names(['sternum', 'biceps'])).toEqual(['sternum'])
+    // the engine's shapes follow the same rule
+    const shapes = stillShapes({ clipId: 'dumbbell-bench-press', phase: 0.59, view: 'side', highlight: ['chest', 'lElbow'] })
+    expect(only(shapes, 'ring').map((r) => r.name)).toEqual(['lElbow'])
+  })
+
+  describe('`in` arrow pairs never meet or cross the midline', () => {
+    for (const [id, t, view, joint] of [
+      ['hip-adduction-machine', 0.28, 'front', 'Knee'],
+      ['seated-cable-row', 0.32, 'back', 'Shoulder'],
+    ] as const) {
+      it(`${id} @ ${t}, ${view}: ${joint}s in`, () => {
+        const { clip, e, bounds } = frame(id, t)
+        const camera = stillCamera(clip.camera, bounds, view)
+        const s = e.solved
+        const shapes = buildOverlays({
+          solved: s,
+          camera,
+          highlight: [`l${joint}`, `r${joint}`],
+          overlays: [
+            { type: 'arrow', joint: `l${joint}`, dir: 'in' },
+            { type: 'arrow', joint: `r${joint}`, dir: 'in' },
+          ],
+        })
+        const [l, r] = only(shapes, 'arrow')
+        expect(l.joint).toBe(`l${joint}`)
+        expect(segmentsMeet(l.from, l.to, r.from, r.to)).toBe(false)
+        for (const a of [l, r]) {
+          const p = pointOf(s, a.joint)!
+          const m3 = project(camera, midlineOf(s, a.joint, p))
+          const m: P2 = [m3.x, m3.y]
+          // pointing in: the tip is closer to the midline than the tail
+          expect(d2(a.to, m)).toBeLessThan(d2(a.from, m))
+          // and the arrow stays on its own side of the midline, clear of the joint's ring
+          const j = project(camera, p)
+          const side = Math.sign(j.x - m[0])
+          for (const q of [a.from, a.to]) expect(Math.sign(q[0] - m[0])).toBe(side)
+          expect(Math.min(d2(a.from, [j.x, j.y]), d2(a.to, [j.x, j.y]))).toBeGreaterThanOrEqual(ARROW_GAP - 1e-9)
+        }
+      })
+    }
+  })
+
+  it('an `in` arrow with room before the midline starts at the joint and stops short of it', () => {
+    // hands wide at the T: plenty of room
+    const { clip, e, bounds } = frame('cable-reverse-fly', 0.33)
+    const camera = stillCamera(clip.camera, bounds, 'front')
+    const s = e.solved
+    const [a] = only(buildOverlays({ solved: s, camera, overlays: [{ type: 'arrow', joint: 'lGrip', dir: 'in' }] }), 'arrow')
+    const j = project(camera, s.joints.lGrip)
+    const m = project(camera, midlineOf(s, 'lGrip', s.joints.lGrip))
+    expect(d2(a.from, [j.x, j.y])).toBeCloseTo(ARROW_GAP, 6)
+    expect(Math.abs(a.to[0] - j.x)).toBeLessThanOrEqual(0.4 * Math.abs(m.x - j.x) + 1e-9)
+    expect(Math.abs(a.to[0] - m.x)).toBeGreaterThan(0.1)
   })
 })

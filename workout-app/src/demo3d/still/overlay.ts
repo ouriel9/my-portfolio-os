@@ -13,9 +13,17 @@
  *  - arrow  a motion arrow in the lifter's own frame: forward / back = the way the lifter
  *           faces (the chest direction when lying), in / out = toward / away from the midline,
  *           up / down = the world vertical; when the direction points (almost) at or away from
- *           the camera it becomes a `depth` marker (⊙ toward, ⊗ away) instead.
+ *           the camera it becomes a `depth` marker (⊙ toward, ⊗ away) instead. An arrow that
+ *           heads for the body's midline (`in`, or `out` from a joint that has crossed it) only
+ *           takes part of the free space before the midline, so a left / right pair never
+ *           meets or overlaps; with too little room it is drawn outside the joint, pointing at
+ *           it (→ ●  ● ←);
+ *  - body   the figure's projected bones (not drawn: label placement keeps clear of them).
+ *
+ * Muscle ids in `highlight` are tinted in the image and get no ring, even where a landmark has
+ * the same name (`chest`: use the `sternum` landmark for a ring at the nipple line).
  */
-import type { ArrowDir, LevelAt, PoseOverlay } from '@/core/types'
+import { type ArrowDir, type LevelAt, MUSCLES, type PoseOverlay } from '@/core/types'
 import { ANGLE_JOINTS, POSE_JOINTS, POSE_LANDMARKS, type Landmark, landmark } from '../rig/landmarks'
 import { type Frame, RAD, type V3, add, cross, dot, len, normalize, rejectFrom, rotateAxis, scale, sub } from '../rig/math'
 import type { JointId, Side, SolvedPose } from '../rig/pose'
@@ -29,11 +37,13 @@ export type StillShape =
   | { kind: 'arrow'; joint: string; dir: ArrowDir; from: P2; to: P2 }
   | { kind: 'depth'; joint: string; dir: ArrowDir; at: P2; toward: boolean }
   | { kind: 'ring'; name: string; at: P2; hidden: boolean }
+  /** Bones as segments with a half-thickness (image units), for label placement only. */
+  | { kind: 'body'; bones: Array<readonly [P2, P2, number]> }
 
 export interface OverlayInput {
   solved: SolvedPose
   camera: StillCamera
-  /** Joint / landmark names get a ring; anything else (muscle ids, unknown names) is skipped here. */
+  /** Joint / landmark names get a ring; anything else (muscle ids, even `chest`; unknown names) is skipped here. */
   highlight?: readonly string[]
   overlays?: readonly PoseOverlay[]
   /** World positions of the clip's cable pulleys in this frame (`pulley`, `pulleyL`, `pulleyR` anchors). */
@@ -43,6 +53,7 @@ export interface OverlayInput {
 const JOINTS = new Set<string>(POSE_JOINTS)
 const LANDMARKS = new Set<string>(POSE_LANDMARKS)
 const ANGLES = new Set<string>(ANGLE_JOINTS)
+const MUSCLE_IDS = new Set<string>(MUSCLES)
 
 /** World position of a joint or landmark name, or undefined for any other string. */
 export function pointOf(s: SolvedPose, name: string): V3 | undefined {
@@ -130,7 +141,14 @@ export function arcPoints(vertex: V3, a: V3, b: V3, r: number, viewBack: V3, n =
 const UPPER = /^(thorax|neckBase|headPivot|headBack|chest|sternum|upperBack|[lr](Shoulder|Elbow|Wrist|Grip|Palm|UpperArmBack|ElbowBack|ForearmBack))$/
 
 /** The body frame whose axes give a name's "forward" and "out": thorax for the upper body, pelvis below. */
-const frameFor = (s: SolvedPose, name: string): Frame => (UPPER.test(name) ? s.frames.thorax : s.frames.pelvis)
+export const frameFor = (s: SolvedPose, name: string): Frame => (UPPER.test(name) ? s.frames.thorax : s.frames.pelvis)
+
+/** The point on the body's midline (sagittal plane of `frameFor`) level with `p`: its mirror axis. */
+export function midlineOf(s: SolvedPose, name: string, p: V3): V3 {
+  const f = frameFor(s, name)
+  const x = normalize(f.x)
+  return sub(p, scale(x, dot(sub(p, f.o), x)))
+}
 
 const horiz = (v: V3): V3 => [v[0], 0, v[2]]
 
@@ -267,10 +285,43 @@ const P = (c: StillCamera, p: V3): P2 => {
 
 /** Arc radius on screen (image heights) and arrow geometry (image units). */
 export const ARC_SCREEN = 0.06
+/** Arrows start this far from the joint (about the ring's edge)... */
 export const ARROW_GAP = 0.035
+/** ...and end this far from it, unless the midline is closer. */
 export const ARROW_LEN = 0.15
+/** An arrow toward the midline ends at this share of the joint's on-screen distance to it. */
+export const MIDLINE_SHARE = 0.4
+/** Shortest arrow drawn from the joint; with less room it goes outside the joint, pointing in. */
+export const MIN_ARROW = 0.05
+/** Length of an arrow drawn outside its joint. */
+export const OUTSIDE_LEN = 0.085
 /** Below this share of its full on-screen length an arrow points (almost) along the view: depth marker. */
 export const FORESHORTENED = 0.3
+
+/** The figure as bones with their half-thickness in metres, for label placement. */
+const BONES: Array<readonly [JointId, JointId, number]> = [
+  ['pelvis', 'neckBase', 0.13],
+  ['neckBase', 'headPivot', 0.06],
+  ['lShoulder', 'rShoulder', 0.05],
+  ['lHip', 'rHip', 0.08],
+  // the sides of the trunk
+  ['lShoulder', 'lHip', 0.05],
+  ['rShoulder', 'rHip', 0.05],
+  ...(['l', 'r'] as const).flatMap((x) =>
+    (
+      [
+        ['Shoulder', 'Elbow', 0.05],
+        ['Elbow', 'Wrist', 0.04],
+        ['Wrist', 'Grip', 0.04],
+        ['Hip', 'Knee', 0.075],
+        ['Knee', 'Ankle', 0.055],
+        ['Heel', 'Toe', 0.04],
+        // the hand with whatever it holds (a dumbbell head, a handle)
+        ['Grip', 'Grip', 0.09],
+      ] as const
+    ).map(([a, b, r]) => [`${x}${a}` as JointId, `${x}${b}` as JointId, r] as const),
+  ),
+]
 
 export function buildOverlays(input: OverlayInput): StillShape[] {
   const { solved: s, camera: c } = input
@@ -325,26 +376,43 @@ export function buildOverlays(input: OverlayInput): StillShape[] {
       } else {
         const ux = dx / shown
         const uy = dy / shown
-        arrows.push({
-          kind: 'arrow',
-          joint: o.joint,
-          dir: o.dir,
-          from: [a.x + ux * ARROW_GAP, a.y + uy * ARROW_GAP],
-          to: [a.x + ux * ARROW_LEN, a.y + uy * ARROW_LEN],
-        })
+        // `in` heads for the midline, where the other side's arrow is: use part of the room before
+        // it. (`out` from a crossed joint must cross the midline, as the hand does: limiting it
+        // would point it back at the hand from outside, which reads as `in`.)
+        let tip = ARROW_LEN
+        if (o.dir === 'in' && sideOf(o.joint)) {
+          const m = project(c, midlineOf(s, o.joint, p))
+          const ahead = (m.x - a.x) * ux + (m.y - a.y) * uy
+          if (ahead > 0) tip = Math.min(ARROW_LEN, MIDLINE_SHARE * ahead)
+        }
+        const at = (k: number): P2 => [a.x + ux * k, a.y + uy * k]
+        arrows.push(
+          tip - ARROW_GAP >= MIN_ARROW
+            ? { kind: 'arrow', joint: o.joint, dir: o.dir, from: at(ARROW_GAP), to: at(tip) }
+            : // outside the joint, pointing at it: the tip stops at the ring's edge
+              { kind: 'arrow', joint: o.joint, dir: o.dir, from: at(-(ARROW_GAP + OUTSIDE_LEN)), to: at(-ARROW_GAP) },
+        )
       }
     }
   }
 
   const seen = new Set<string>()
   for (const name of input.highlight ?? []) {
-    if (seen.has(name)) continue
+    // a muscle id is a tint, never a ring (`chest` is both: the muscle wins)
+    if (seen.has(name) || MUSCLE_IDS.has(name)) continue
     seen.add(name)
     const p = pointOf(s, name)
     if (!p) continue
     rings.push({ kind: 'ring', name, at: P(c, p), hidden: hiddenBehindBody(s, c.eye, p) })
   }
 
-  shapes.push(...levels, ...angles, ...arrows, ...rings)
+  const J = s.joints
+  const bones = BONES.map(([a, b, r]) => {
+    const pa = project(c, J[a])
+    const pb = project(c, J[b])
+    return [[pa.x, pa.y], [pb.x, pb.y], (r * focal(c)) / Math.max((pa.depth + pb.depth) / 2, 1e-6)] as const
+  })
+
+  shapes.push(...levels, ...angles, ...arrows, ...rings, { kind: 'body', bones })
   return shapes
 }

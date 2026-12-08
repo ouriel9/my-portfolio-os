@@ -101,6 +101,27 @@ describe('PoseStill', () => {
     expect(engine.specs[0]).toMatchObject({ clipId: 'cable-reverse-fly', phase: 0.33, view: 'front', muscles: ['rear-delts'], size: 280 })
   })
 
+  it('describes what the overlay shows: angles with values, levels, arrows, marked points', async () => {
+    await act(async () => root.render(<PoseStill exerciseId="cable-reverse-fly" phase={0.33} view="front" label="Stop at a T" />))
+    await flush()
+    const box = el.querySelector('[data-pose-still]')!
+    const id = box.getAttribute('aria-describedby')!
+    expect(id).toBeTruthy()
+    const desc = document.getElementById(id)!
+    expect(box.contains(desc)).toBe(true)
+    // numbers are LTR-isolated
+    expect(desc.textContent).toBe(
+      'Left elbow angle \u2066165°\u2069. Line at shoulder height. Arrow out at the left hand. Arrow forward at the chest. Marked: left hand, right elbow.',
+    )
+    // the name stays the cue text
+    expect(box.getAttribute('aria-label')).toBe('Stop at a T')
+
+    setLocale('he')
+    await flush()
+    const he = document.getElementById(el.querySelector('[data-pose-still]')!.getAttribute('aria-describedby')!)!
+    expect(he.textContent).toBe('זווית מרפק שמאל \u2066165°\u2069. קו בגובה הכתפיים. חץ החוצה ביד שמאל. חץ קדימה בחזה. סימון: יד שמאל, מרפק ימין.')
+  })
+
   it('falls back to "<exercise> — demo still" and Hebrew strings', async () => {
     setLocale('he')
     await act(async () => root.render(<PoseStill exerciseId="cable-reverse-fly" phase={0.33} view="back" overlays={[{ type: 'level', at: 'hip' }]} />))

@@ -3,12 +3,20 @@
  * the clips never reach the page chunk).
  *
  * ONE offscreen WebGL renderer for the whole app, created on the first still and torn down
- * (context released) after IDLE_MS without work. A still is the 3D viewer's picture frozen at
- * `phase`: the same studio staging as scene/Stage (hemisphere + camera-relative key / rim / fill,
- * the Lightformer environment, the floor disc, the soft contact shadow of scene/SoftShadow), the
- * viewer's camera presets framed on the figure (still/camera), the same equipment fades (scene/occlusion, decided over the loop
- * for that view). It is encoded to an image (WebP, PNG where WebP encoding is missing), handed
+ * (context released, unused cached images dropped) after IDLE_MS without work. A still is the
+ * 3D viewer's picture frozen at `phase`: the same studio staging as scene/Stage (hemisphere +
+ * camera-relative key / rim / fill, the Lightformer environment, the floor disc, the soft
+ * contact shadow of scene/SoftShadow) and the viewer's camera presets framed on the figure
+ * (still/camera). It is encoded to an image (WebP, PNG where WebP encoding is missing), handed
  * out as an object URL, and cached by `imageKey` with reference counts (still/cache).
+ *
+ * Equipment that hides the figure: a still cannot be orbited, so the viewer's 22% fade (a grey,
+ * striped veil over the very joint a cue points at) is not used. Every mesh of the equipment that
+ * covers the figure IN THIS FRAME from more than NEAR_CONTACT in front of it (`FrontProbe`, per
+ * pixel on the GPU, so a bar or handle in the hand and a pad against the body stay solid; cables
+ * never count) is drawn as a thin outline of its silhouette with a faint fill instead
+ * (`GhostPass`), on top of the figure: the plate in front of the face becomes a circle, the cable
+ * tower in front of the chest a frame, the leg-press sled an outline under the feet.
  *
  * Renders are queued: one at a time, in request order; a request whose every holder has
  * released it before its turn is skipped. A lost context fails the render in progress (the
@@ -20,12 +28,13 @@ import type { MuscleId, PoseOverlay, PoseView } from '@/core/types'
 import { getClip } from '../clips/registry'
 import { clipBounds, evaluateClip, type EvaluatedFrame } from '../clips/evaluate'
 import type { AnyClip } from '../clips/types'
+import { UNIT_GEOMETRIES } from '../props/kit'
 import type { Bounds, PropModel } from '../props/types'
 import { MannequinView } from '../rig/mannequin-view'
 import type { V3 } from '../rig/math'
 import { boundsCenter } from '../scene/fit'
-import { type LiveProp, type Occluder, blocksView, collectOccluders, loopOcclusion, occlusionAims } from '../scene/occlusion'
-import { type ImageSpec, StillCache, imageKey, imagePixels, wrapPhase } from './cache'
+import type { LiveProp } from '../scene/occlusion'
+import { type ImageSpec, StillCache, dprBucket, imageKey, imagePixels, wrapPhase } from './cache'
 import { STILL_FAR, STILL_NEAR, stillCamera } from './camera'
 import { buildOverlays, type StillShape } from './overlay'
 
@@ -33,8 +42,25 @@ import { buildOverlays, type StillShape } from './overlay'
 export const IDLE_MS = 15_000
 /** Clips whose equipment views stay built. */
 const PROP_SETS = 2
-/** Opacity of equipment that hides the figure (as the viewer). */
-const FADED = 0.22
+/** Layer of the equipment drawn as an outline (it hides the figure in this still). */
+const GHOST_LAYER = 1
+/** Outline colour: a neutral mid tone that reads on the clay figure and on dark and light surfaces. */
+const GHOST_COLOR = '#8f877f'
+/** Outline opacity, fill opacity inside the silhouette, line half-width in device px per dpr. */
+const GHOST_LINE = 0.7
+const GHOST_FILL = 0.05
+const GHOST_WIDTH = 0.8
+/** Equipment closer to the figure than this (along the view) is in contact with it: never outlined. */
+const NEAR_CONTACT = 0.25
+/** Size of the occlusion probe image (px) and the pixels a mesh must cover there to count. */
+const PROBE_PX = 192
+const PROBE_MIN_PIXELS = 3
+/**
+ * Only the near half of the figure counts: its surface up to this far behind the thorax (along
+ * the view). The far arm behind a bench in a side view is meant to be hidden; the bench is not
+ * outlined for it.
+ */
+const FAR_SLACK = 0.06
 /** Highlight glow: a fixed effort, so the same muscle looks the same in every still. */
 const EFFORT = 0.35
 
@@ -227,24 +253,228 @@ class ContactShadow {
   }
 }
 
+/* ───────────────────────── outlined equipment ───────────────────────── */
+
+const GHOST_VERT = /* glsl */ `
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = vec4(position.xy, 0.0, 1.0);
+}`
+
+/** Edge of the silhouette mask (max − min over a ring of 8 taps) as a line, a faint fill inside. */
+const GHOST_FRAG = /* glsl */ `
+uniform sampler2D mask;
+uniform vec2 texel;
+uniform vec3 color;
+uniform float line;
+uniform float fill;
+varying vec2 vUv;
+float m(vec2 o) { return texture2D(mask, vUv + o * texel).a; }
+void main() {
+  float c = m(vec2(0.0));
+  float a0 = m(vec2(1.0, 0.0)), a1 = m(vec2(-1.0, 0.0)), a2 = m(vec2(0.0, 1.0)), a3 = m(vec2(0.0, -1.0));
+  float a4 = m(vec2(0.7, 0.7)), a5 = m(vec2(-0.7, 0.7)), a6 = m(vec2(0.7, -0.7)), a7 = m(vec2(-0.7, -0.7));
+  float hi = max(max(max(a0, a1), max(a2, a3)), max(max(a4, a5), max(a6, a7)));
+  float lo = min(min(min(a0, a1), min(a2, a3)), min(min(a4, a5), min(a6, a7)));
+  float edge = clamp(max(hi, c) - min(lo, c), 0.0, 1.0);
+  float a = max(edge * line, c * fill);
+  gl_FragColor = vec4(color * a, a);
+}`
+
+/**
+ * Draws the meshes on GHOST_LAYER as an outline over the finished image: their union
+ * silhouette is rendered flat into a multisampled mask, then a full-screen pass strokes its
+ * edge (and tints its inside very lightly) on top. One outline for the union, so a weight
+ * stack or a rack reads as one shape, not as stripes.
+ */
+class GhostPass {
+  private rt = new THREE.WebGLRenderTarget(1, 1, { samples: 4 })
+  private flat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, depthTest: false, depthWrite: false })
+  private geo = new THREE.PlaneGeometry(2, 2)
+  private mat = new THREE.ShaderMaterial({
+    uniforms: {
+      mask: { value: null },
+      texel: { value: new THREE.Vector2(1, 1) },
+      color: { value: new THREE.Color(GHOST_COLOR) },
+      line: { value: GHOST_LINE },
+      fill: { value: GHOST_FILL },
+    },
+    vertexShader: GHOST_VERT,
+    fragmentShader: GHOST_FRAG,
+    transparent: true,
+    premultipliedAlpha: true,
+    depthTest: false,
+    depthWrite: false,
+  })
+  private quad = new THREE.Mesh(this.geo, this.mat)
+  private cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)
+
+  constructor() {
+    // the colour is given in display (sRGB) values: no conversion on the way out
+    ;(this.mat.uniforms.color.value as THREE.Color).setStyle(GHOST_COLOR, THREE.LinearSRGBColorSpace)
+  }
+
+  render(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, px: number, dpr: number) {
+    this.rt.setSize(px, px)
+    const layers = camera.layers.mask
+    const om = scene.overrideMaterial
+    camera.layers.set(GHOST_LAYER)
+    scene.overrideMaterial = this.flat
+    gl.setRenderTarget(this.rt)
+    gl.clear()
+    gl.render(scene, camera)
+    camera.layers.mask = layers
+    scene.overrideMaterial = om
+    gl.setRenderTarget(null)
+    const w = Math.max(1, GHOST_WIDTH * dpr)
+    this.mat.uniforms.mask.value = this.rt.texture
+    ;(this.mat.uniforms.texel.value as THREE.Vector2).set(w / px, w / px)
+    const auto = gl.autoClear
+    gl.autoClear = false
+    gl.render(this.quad, this.cam)
+    gl.autoClear = auto
+  }
+
+  dispose() {
+    this.rt.dispose()
+    this.flat.dispose()
+    this.geo.dispose()
+    this.mat.dispose()
+  }
+}
+
+/* ───────────────────────── what hides the figure ───────────────────────── */
+
+/**
+ * Finds the equipment meshes that hide the figure, per pixel on the GPU (a 192 px image):
+ *  1. the near half of the figure (FAR_SLACK) is drawn into the stencil (1 where it is) and
+ *     into the depth buffer as if it were NEAR_CONTACT closer to the camera;
+ *  2. every candidate mesh is drawn in its own ID colour, only where the stencil is 1 and only
+ *     where it passes that depth: in front of the figure by more than NEAR_CONTACT;
+ *  3. the IDs on screen are read back. A mesh drawn later can cover an earlier one's pixels,
+ *     so the found meshes are hidden and step 2 repeats until nothing new shows.
+ */
+class FrontProbe {
+  private rt = new THREE.WebGLRenderTarget(PROBE_PX, PROBE_PX, { depthBuffer: true, stencilBuffer: true })
+  private figure = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide })
+  private maxDepth = { value: 0 }
+  private ids: THREE.MeshBasicMaterial[] = []
+  private buf = new Uint8Array(PROBE_PX * PROBE_PX * 4)
+
+  constructor() {
+    const f = this.figure
+    f.stencilWrite = true
+    f.stencilRef = 1
+    f.stencilFunc = THREE.AlwaysStencilFunc
+    f.stencilZPass = f.stencilZFail = THREE.ReplaceStencilOp
+    f.onBeforeCompile = (shader) => {
+      shader.uniforms.uMaxDepth = this.maxDepth
+      shader.vertexShader = shader.vertexShader
+        .replace('void main() {', 'varying float vViewDepth;\nvoid main() {')
+        .replace(
+          '#include <project_vertex>',
+          `#include <project_vertex>\n\tvViewDepth = -mvPosition.z;\n\tmvPosition.z += ${NEAR_CONTACT.toFixed(3)};\n\tgl_Position = projectionMatrix * mvPosition;`,
+        )
+      shader.fragmentShader = shader.fragmentShader.replace(
+        'void main() {',
+        'varying float vViewDepth;\nuniform float uMaxDepth;\nvoid main() {\n\tif (vViewDepth > uMaxDepth) discard;',
+      )
+    }
+    f.customProgramCacheKey = () => 'still-front-probe'
+  }
+
+  private idMaterial(i: number): THREE.MeshBasicMaterial {
+    let m = this.ids[i]
+    if (!m) {
+      const id = i + 1
+      m = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, toneMapped: false, depthWrite: false })
+      m.color.setRGB((id & 255) / 255, (id >> 8) / 255, 0, THREE.LinearSRGBColorSpace)
+      m.stencilWrite = true
+      m.stencilRef = 1
+      m.stencilFunc = THREE.EqualStencilFunc
+      m.stencilFail = m.stencilZFail = m.stencilZPass = THREE.KeepStencilOp
+      this.ids[i] = m
+    }
+    return m
+  }
+
+  /** The candidates that hide `figure` (its near half, behind `centre`) from `camera`, all in their current state. */
+  find(
+    gl: THREE.WebGLRenderer,
+    camera: THREE.Camera,
+    figure: THREE.Object3D,
+    centre: V3,
+    equipment: THREE.Object3D,
+    candidates: readonly THREE.Mesh[],
+  ): THREE.Mesh[] {
+    if (!candidates.length) return []
+    this.maxDepth.value = -new THREE.Vector3(...centre).applyMatrix4(camera.matrixWorldInverse).z + FAR_SLACK
+    const keep = new Set<THREE.Object3D>(candidates)
+    const restore: Array<() => void> = []
+    const swap = (m: THREE.Mesh, mat: THREE.Material) => {
+      const old = m.material
+      m.material = mat
+      restore.push(() => (m.material = old))
+    }
+    const hide = (o: THREE.Object3D) => {
+      if (!o.visible) return
+      o.visible = false
+      restore.push(() => (o.visible = true))
+    }
+    const autoClear = gl.autoClear
+    const found: THREE.Mesh[] = []
+    try {
+      gl.autoClear = false
+      gl.setRenderTarget(this.rt)
+      gl.clear(true, true, true)
+      figure.traverse((o) => {
+        if ((o as THREE.Mesh).isMesh) swap(o as THREE.Mesh, this.figure)
+      })
+      gl.render(figure, camera)
+      // equipment that is not a candidate (cables) draws nothing
+      equipment.traverse((o) => {
+        if ((o as THREE.Mesh).isMesh && !keep.has(o)) hide(o)
+      })
+      candidates.forEach((m, i) => swap(m, this.idMaterial(i)))
+      for (let round = 0; round < 4; round++) {
+        if (round) gl.clear(true, false, false)
+        gl.render(equipment, camera)
+        gl.readRenderTargetPixels(this.rt, 0, 0, PROBE_PX, PROBE_PX, this.buf)
+        const count = new Map<number, number>()
+        for (let k = 0; k < this.buf.length; k += 4) {
+          const id = this.buf[k] | (this.buf[k + 1] << 8)
+          if (id) count.set(id, (count.get(id) ?? 0) + 1)
+        }
+        const fresh = [...count].filter(([, n]) => n >= PROBE_MIN_PIXELS).map(([id]) => candidates[id - 1])
+        if (!fresh.length) break
+        for (const m of fresh) {
+          found.push(m)
+          hide(m)
+        }
+      }
+    } finally {
+      for (let i = restore.length - 1; i >= 0; i--) restore[i]()
+      gl.autoClear = autoClear
+      gl.setRenderTarget(null)
+    }
+    return found
+  }
+
+  dispose() {
+    this.rt.dispose()
+    this.figure.dispose()
+    for (const m of this.ids) m.dispose()
+  }
+}
+
 /* ───────────────────────── the renderer ───────────────────────── */
 
 interface PropSetView {
   group: THREE.Group
   live: LiveProp[]
-  occluders: Occluder[]
-  /** Occluder fades per view (decided over the loop). */
-  blocked: Map<string, boolean[]>
-  /** Every other mesh, for the still-only fades (built on first use). */
-  parts?: PartFade[]
-}
-
-/** A mesh that fades on its own (its own material copies, so the rest of the prop stays solid). */
-interface PartFade {
-  probe: Occluder
-  mesh: THREE.Mesh
-  solid: THREE.Material | THREE.Material[]
-  faded?: THREE.Material | THREE.Material[]
+  /** Every mesh of the equipment but the cables (built on first use). */
+  parts?: THREE.Mesh[]
 }
 
 interface Gl {
@@ -259,6 +489,8 @@ interface Gl {
   floor: THREE.Mesh<THREE.CircleGeometry, THREE.MeshBasicMaterial>
   alpha: THREE.DataTexture
   shadow: ContactShadow
+  ghost: GhostPass
+  probe: FrontProbe
   mannequin: MannequinView
   /** Insertion order = least recently used first. */
   sets: Map<string, PropSetView>
@@ -354,11 +586,13 @@ function createGl(): Gl {
 
   const shadow = new ContactShadow()
   scene.add(shadow.group)
+  const ghost = new GhostPass()
+  const probe = new FrontProbe()
   const mannequin = new MannequinView()
   scene.add(mannequin.object3d)
 
   const camera = new THREE.PerspectiveCamera(30, 1, STILL_NEAR, STILL_FAR)
-  const g: Gl = { canvas, renderer, scene, camera, key, rim, fill, env, floor, alpha, shadow, mannequin, sets: new Map(), current: null, lost: false }
+  const g: Gl = { canvas, renderer, scene, camera, key, rim, fill, env, floor, alpha, shadow, ghost, probe, mannequin, sets: new Map(), current: null, lost: false }
   canvas.addEventListener('webglcontextlost', () => {
     g.lost = true
   })
@@ -366,10 +600,6 @@ function createGl(): Gl {
 }
 
 function disposeSet(set: PropSetView) {
-  for (const f of set.parts ?? []) {
-    f.mesh.material = f.solid
-    if (f.faded) for (const m of Array.isArray(f.faded) ? f.faded : [f.faded]) m.dispose()
-  }
   for (const p of set.live) {
     try {
       p.view.dispose()
@@ -388,12 +618,16 @@ export function disposeStillRenderer(): void {
   g.sets.clear()
   g.mannequin.dispose()
   g.shadow.dispose()
+  g.ghost.dispose()
+  g.probe.dispose()
   g.floor.geometry.dispose()
   g.floor.material.dispose()
   g.alpha.dispose()
   g.env.dispose()
   g.renderer.dispose()
   g.renderer.forceContextLoss()
+  // images nobody shows any more go with the renderer; the ones on screen stay valid
+  cache.clearUnused()
 }
 
 function ensureGl(): Gl {
@@ -422,7 +656,7 @@ function propSetFor(g: Gl, clip: AnyClip): PropSetView {
       for (const p of live) p.view.dispose()
       throw err
     }
-    set = { group, live, occluders: collectOccluders(live), blocked: new Map() }
+    set = { group, live }
     g.sets.set(clip.id, set)
     while (g.sets.size > PROP_SETS) {
       const [oldId, old] = g.sets.entries().next().value as [string, PropSetView]
@@ -441,50 +675,17 @@ function propSetFor(g: Gl, clip: AnyClip): PropSetView {
   return set
 }
 
-function setFade(o: Occluder, goal: number) {
-  o.opacity = goal
-  for (const mat of o.materials) {
-    const base = (mat.userData.baseOpacity as number | undefined) ?? (mat.userData.baseOpacity = mat.opacity)
-    mat.opacity = base * goal
-    const tr = goal < 0.999 || base < 1
-    if (mat.transparent !== tr) {
-      mat.transparent = tr
-      mat.needsUpdate = true
-    }
-  }
-}
-
-/**
- * Still-only fades: a still cannot be orbited, so any other part of the equipment that sits
- * between the camera and the figure in THIS frame (a crossover's top beam seen from above, a
- * machine arm in front of the chest) fades too, mesh by mesh. Parts within 25 cm of a joint are
- * never faded (scene/occlusion `blocksView`), so handles, pads and seats in contact stay solid.
- */
-function fadeBlockingParts(set: PropSetView, eye: THREE.Vector3, e: EvaluatedFrame) {
+/** The equipment meshes a still may outline: every mesh but the cables (stretched unit cylinders). */
+function equipmentMeshes(set: PropSetView): THREE.Mesh[] {
   if (!set.parts) {
-    const inOccluder = new Set<THREE.Object3D>()
-    for (const o of set.occluders) o.object.traverse((c) => inOccluder.add(c))
-    set.parts = []
+    const parts: THREE.Mesh[] = []
     set.group.traverse((c) => {
       const mesh = c as THREE.Mesh
-      if (!mesh.isMesh || inOccluder.has(mesh)) return
-      set.parts!.push({ probe: { object: mesh, opacity: 1, box: new THREE.Box3(), materials: [] }, mesh, solid: mesh.material })
+      if (mesh.isMesh && mesh.geometry !== UNIT_GEOMETRIES.cylinder) parts.push(mesh)
     })
+    set.parts = parts
   }
-  const aims = occlusionAims(e.solved.joints)
-  for (const f of set.parts) {
-    const block = f.mesh.visible && blocksView(f.probe, eye, aims)
-    if (block && !f.faded) {
-      const fade = (m: THREE.Material) => {
-        const c = m.clone()
-        c.transparent = true
-        c.opacity = m.opacity * FADED
-        return c
-      }
-      f.faded = Array.isArray(f.solid) ? f.solid.map(fade) : fade(f.solid)
-    }
-    f.mesh.material = block ? f.faded! : f.solid
-  }
+  return set.parts
 }
 
 /** Camera-relative light rig of scene/Stage. */
@@ -520,19 +721,10 @@ async function renderImage(spec: ImageSpec): Promise<StillImage> {
   const g = ensureGl()
   const { renderer, scene, camera } = g
 
-  // equipment in this frame, faded where it hides the figure anywhere in the loop (this view)
+  // equipment in this frame
   const set = propSetFor(g, clip)
-  if (set.occluders.length) {
-    let blocked = set.blocked.get(view)
-    if (!blocked) {
-      blocked = loopOcclusion(clip, set.live, set.occluders, new THREE.Vector3(...cam.eye))
-      set.blocked.set(view, blocked)
-    }
-    set.occluders.forEach((o, i) => setFade(o, blocked[i] ? FADED : 1))
-  }
   for (const p of set.live) p.view.update(e.propStates[p.key])
   set.group.updateMatrixWorld(true)
-  fadeBlockingParts(set, new THREE.Vector3(...cam.eye), e)
 
   // the figure
   const m = g.mannequin
@@ -557,12 +749,21 @@ async function renderImage(spec: ImageSpec): Promise<StillImage> {
   g.shadow.place(fr.floor, fr.radius * 2)
   scene.updateMatrixWorld(true)
   g.shadow.render(renderer, scene)
+  // what hides the figure is outlined (GhostPass), not drawn
+  const ghosts = g.probe.find(renderer, camera, m.object3d, e.solved.joints.thorax, set.group, equipmentMeshes(set))
 
   const px = imagePixels(spec.size, spec.dpr)
   renderer.setSize(px, px, false)
   renderer.setRenderTarget(null)
-  renderer.clear()
-  renderer.render(scene, camera)
+  const layers = ghosts.map((m) => m.layers.mask)
+  try {
+    for (const m of ghosts) m.layers.set(GHOST_LAYER)
+    renderer.clear()
+    renderer.render(scene, camera)
+    if (ghosts.length) g.ghost.render(renderer, scene, camera, px, dprBucket(spec.dpr))
+  } finally {
+    ghosts.forEach((m, i) => (m.layers.mask = layers[i]))
+  }
   if (g.lost || renderer.getContext().isContextLost()) throw new Error('WebGL context lost while rendering a still')
   const blob = await toBlob(g.canvas)
   return { url: URL.createObjectURL(blob), pixels: px, bytes: blob.size }

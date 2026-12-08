@@ -2,10 +2,15 @@
  * The SVG drawn over a pose still (shapes from still/overlay, in image units). Theme tokens only,
  * every stroke on a halo of the surface colour so it reads on the clay figure, the equipment and
  * the background alike, in dark and light. The drawing is a physical picture: never mirrored in
- * RTL (`dir="ltr"`); only the level labels move to the reading side, and the "165°" labels are
+ * RTL (`dir="ltr"`); only the level labels prefer the reading side, and the "165°" labels are
  * bidi-isolated so the degree sign stays after the number.
+ *
+ * Paint order: level lines, angle arcs, rings, arrows and depth markers (an arrow is never
+ * hidden under another point's ring), then the labels, placed clear of all of them and of the
+ * figure by still/labels.
  */
 import type { LevelAt, Locale } from '@/core/types'
+import { arrowHead, depthRadius, placeLabels, ringRadius } from './labels'
 import type { P2, StillShape } from './overlay'
 
 const C = {
@@ -26,29 +31,16 @@ export interface StillOverlayProps {
   levelLabel: (at: LevelAt) => string
 }
 
-const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x))
-
 export function StillOverlay({ shapes, size: S, locale, levelLabel }: StillOverlayProps) {
-  if (!shapes.length) return null
+  if (!shapes.some((s) => s.kind !== 'body')) return null
   const px = (p: P2): [number, number] => [p[0] * S, p[1] * S]
   const font = S >= 200 ? 12 : 11
-  const ringR = clamp(S * 0.034, 6.5, 10)
-  const rtl = locale === 'he'
+  const ringR = ringRadius(S)
   const of = <K extends StillShape['kind']>(k: K) => shapes.filter((s): s is Shape<K> => s.kind === k)
-
   const levels = of('level')
     .map((l) => ({ ...l, y: l.y * S }))
     .filter((l) => l.y > -2 && l.y < S + 2)
-    .sort((a, b) => a.y - b.y)
-  // labels above their line, unless that collides with the previous label or the top edge
-  let lastLabel = -Infinity
-  const levelLabels = levels.map((l) => {
-    let y = l.y - 5
-    if (y - font < 2 || y - lastLabel < font + 2) y = l.y + font + 3
-    y = clamp(y, font + 2, S - 4)
-    lastLabel = y
-    return { at: l.at, y, text: levelLabel(l.at) }
-  })
+  const labels = placeLabels({ shapes, size: S, font, ringR, rtl: locale === 'he', levelText: levelLabel })
 
   const textProps = {
     fontSize: font,
@@ -94,13 +86,23 @@ export function StillOverlay({ shapes, size: S, locale, levelLabel }: StillOverl
         )
       })}
 
+      {of('ring').map((r, i) => {
+        const [x, y] = px(r.at)
+        return (
+          <g key={`ring-${r.name}-${i}`} data-overlay="ring" data-name={r.name} data-hidden={r.hidden}>
+            <circle cx={x} cy={y} r={ringR} stroke={C.halo} strokeWidth={5} />
+            <circle cx={x} cy={y} r={ringR} stroke={r.hidden ? C.ink2 : C.ink} strokeWidth={2.25} strokeDasharray={r.hidden ? '3 3' : undefined} />
+          </g>
+        )
+      })}
+
       {of('arrow').map((a, i) => {
         const [x1, y1] = px(a.from)
         const [x2, y2] = px(a.to)
         const L = Math.hypot(x2 - x1, y2 - y1) || 1
         const ux = (x2 - x1) / L
         const uy = (y2 - y1) / L
-        const head = clamp(S * 0.04, 8, 11)
+        const head = arrowHead(S)
         const w = head * 0.62
         const bx = x2 - ux * head
         const by = y2 - uy * head
@@ -118,7 +120,7 @@ export function StillOverlay({ shapes, size: S, locale, levelLabel }: StillOverl
 
       {of('depth').map((d, i) => {
         const [x, y] = px(d.at)
-        const r = clamp(S * 0.035, 7, 10)
+        const r = depthRadius(S)
         const k = r * 0.5
         return (
           <g key={`depth-${d.joint}-${d.dir}-${i}`} data-overlay="depth" data-joint={d.joint} data-dir={d.dir} data-toward={d.toward}>
@@ -133,41 +135,27 @@ export function StillOverlay({ shapes, size: S, locale, levelLabel }: StillOverl
         )
       })}
 
-      {of('ring').map((r, i) => {
-        const [x, y] = px(r.at)
-        return (
-          <g key={`ring-${r.name}-${i}`} data-overlay="ring" data-name={r.name} data-hidden={r.hidden}>
-            <circle cx={x} cy={y} r={ringR} stroke={C.halo} strokeWidth={5} />
-            <circle cx={x} cy={y} r={ringR} stroke={r.hidden ? C.ink2 : C.ink} strokeWidth={2.25} strokeDasharray={r.hidden ? '3 3' : undefined} />
-          </g>
-        )
-      })}
-
-      {levelLabels.map((l, i) => (
-        <text key={`level-label-${l.at}-${i}`} x={rtl ? S - 6 : 6} y={l.y} textAnchor={rtl ? 'end' : 'start'} {...textProps} fill={C.ink2}>
-          {l.text}
-        </text>
-      ))}
-
-      {of('angle').map((a, i) => {
-        const text = `${a.degrees}°`
-        const half = (text.length * font * 0.6) / 2 + 3
-        const [lx, ly] = px(a.label)
-        return (
+      {labels.map((l, i) =>
+        l.kind === 'level' ? (
+          <text key={`level-label-${l.of}-${i}`} data-label="level" x={l.x} y={l.y} textAnchor={l.anchor} {...textProps} fill={C.ink2}>
+            {l.text}
+          </text>
+        ) : (
           <text
-            key={`angle-label-${a.joint}-${i}`}
-            x={clamp(lx, half, S - half)}
-            y={clamp(ly, font, S - font / 2)}
+            key={`angle-label-${l.of}-${i}`}
+            data-label="angle"
+            x={l.x}
+            y={l.y}
             textAnchor="middle"
             dominantBaseline="central"
             direction="ltr"
             unicodeBidi="isolate"
             {...textProps}
           >
-            {text}
+            {l.text}
           </text>
-        )
-      })}
+        ),
+      )}
     </svg>
   )
 }
