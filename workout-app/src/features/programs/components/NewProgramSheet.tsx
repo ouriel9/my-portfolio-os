@@ -46,7 +46,11 @@ export function NewProgramSheet({ open, onOpenChange, activate, onCreated }: New
   const fromTemplate = async (id: string) => {
     if (busy) return
     setBusy(true)
-    finish(await installTemplate(id, makeActive))
+    // Made active through setActiveProgram, which records since when (the Train tab judges no
+    // earlier day against this program's fixed days).
+    const p = await installTemplate(id, false)
+    if (p && makeActive) await setActiveProgram(p.id)
+    finish(p)
   }
 
   const blank = async () => {

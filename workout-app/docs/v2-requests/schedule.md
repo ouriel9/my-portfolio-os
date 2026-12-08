@@ -138,3 +138,33 @@ notification or builds a PendingIntent picks from its own block:
   Monday there and ignored the setting.
 - If the integrator wants the English editor chips to follow the setting too, change
   `scheduleWeekStart` in `src/features/schedule/schedule.ts` (a one-line change in the schedule role).
+
+## 7. Record a program becoming active outside the programs feature (optional, round 2)
+
+**Now.** The Train tab judges no day before the active program became active (a program switched
+to on Tuesday never reports Monday's planned workout as missed). The record is one `meta` row,
+`schedule.active` = `{ programId, since }` (`ActiveRecord`, `src/features/schedule/schedule.ts`;
+read and written by `src/features/schedule/history.ts`). Every path in the schedule role's own
+code writes it: `setActiveProgram`, `archiveProgram` (the program that takes over) and its undo
+`restoreProgram` (`src/features/programs/data.ts`), and the New program sheet (template or blank).
+
+**Paths outside the role that change `activeProgramId` without writing it:**
+- `src/core/repo.ts` `deleteProgram` (the fallback to the most recently edited program),
+- `src/app/seed.ts` `installTemplate(…, makeActive = true)` and `doSeed`,
+- `src/features/onboarding/programChoice.ts` `applyProgramChoice`.
+
+They are already safe: when the record names another program than the active one, the Train tab
+treats the active program as active from that moment (no earlier day is judged) and stores a
+record for it (`withActivation`). A missing record (installs from before this round) means "active
+since before records were kept": no limit. So this item only makes the date exact.
+
+**Proposal.** Wherever one of them sets a non-null `activeProgramId` that differs from the current
+one, also write the row in the same transaction (add `d.meta` to its scope):
+
+```ts
+import { ACTIVE_PROGRAM_KEY } from '@/features/schedule/schedule'
+// …
+await setMeta(ACTIVE_PROGRAM_KEY, { programId: newId, since: Date.now() }, d)
+```
+
+`schedule/schedule.ts` is pure (no Dexie), so importing the key from `core/repo.ts` adds no cycle.

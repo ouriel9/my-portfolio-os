@@ -68,7 +68,7 @@ export default function ProgramsPage() {
 
   const onDelete = async (p: Program) => {
     const done = await archiveProgram(p.id)
-    if (done) toastUndo(t.deleted(p.name), () => void restoreProgram(p.id, done.wasActive))
+    if (done) toastUndo(t.deleted(p.name), () => void restoreProgram(p.id, done.wasActive, done.activeRecord))
   }
 
   return (

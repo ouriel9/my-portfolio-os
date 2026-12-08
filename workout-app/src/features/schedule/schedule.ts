@@ -18,7 +18,8 @@
  *    from being judged against a plan they never had: `since` = when the fixed days were
  *    switched on (setting them up on a Tuesday does not report Monday as missed); `changed[w]` =
  *    when weekday w's workout last changed (turning last Wednesday's rest into B today does not
- *    report it as missed, while editing Saturday leaves Wednesday's missed A as it was).
+ *    report it as missed, while editing Saturday leaves Wednesday's missed A as it was). The
+ *    Train tab also judges no day before the program became the active one (`withActivation`).
  */
 import { addDays, dayKey, startOfDay, startOfWeek } from '@/core/dates'
 import type { ID, Locale, Program, ProgramSchedule, Session, WeekdayPlan } from '@/core/types'
@@ -256,12 +257,47 @@ export const trainedOn = (sessions: ReadonlyArray<Pick<Session, 'startedAt' | 'e
 
 /**
  * When the plan behind each day began (epoch ms; schedule/data.ts keeps it per program).
- *  - since: the fixed days were switched on. No day before it is judged.
+ *  - since: the fixed days were switched on (on the Train tab: or the program became the
+ *    active one, if later; `withActivation`). No day before it is judged.
  *  - changed[w]: weekday w's workout last changed. No earlier day w is judged.
  */
 export interface PlanHistory {
   since?: number | null
   changed?: Readonly<Partial<Record<number, number>>> | null
+}
+
+/**
+ * Which program is the active one, and since when (`meta` row `ACTIVE_PROGRAM_KEY`,
+ * schedule/history.ts). Written wherever the app makes a program active (programs/data.ts).
+ * `since` null: it was already active before the record was kept (no limit).
+ */
+export interface ActiveRecord {
+  programId: string
+  since: number | null
+}
+
+export const ACTIVE_PROGRAM_KEY = 'schedule.active'
+
+const later = (a: number | null | undefined, b: number): number => (a != null && a > b ? a : b)
+
+/**
+ * The plan history the Train tab judges past days by: the program's own history, and no day
+ * before the program became the active one. A program made active on Tuesday never reports
+ * Monday as missed, whatever its fixed days said: it was not the plan on Monday.
+ * `store`: the record to keep (outside a live query) when
+ *  - there is none yet: the program has been active since before records were kept (no limit);
+ *  - it names another program: the active program changed through a path that did not record
+ *    it, some time up to now, so no day before today is certain to have been under this plan.
+ */
+export function withActivation(
+  history: PlanHistory,
+  record: ActiveRecord | null | undefined,
+  programId: string,
+  now: number,
+): { history: PlanHistory; store: ActiveRecord | null } {
+  if (!record) return { history, store: { programId, since: null } }
+  if (record.programId !== programId) return { history: { ...history, since: later(history.since, now) }, store: { programId, since: now } }
+  return { history: record.since == null ? history : { ...history, since: later(history.since, record.since) }, store: null }
 }
 
 /** Local midnight from which a day of `weekday` is judged against the plan (−Infinity: always). */

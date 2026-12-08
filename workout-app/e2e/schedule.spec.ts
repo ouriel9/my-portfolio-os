@@ -167,6 +167,49 @@ test.describe('fixed training days', () => {
     await expect(page.getByRole('group', { name: /^היום, יום חמישי/ })).toBeVisible()
   })
 
+  test('a program made active today judges no earlier day against its fixed days', async ({ page }) => {
+    // Sunday 22 Nov: fixed days on "My program", then a copy (not active) that keeps them; the
+    // original goes back to the rotation and stays the active program.
+    await page.clock.setFixedTime(new Date('2026-11-22T10:00:00+02:00'))
+    await onboard(page)
+    await openEditor(page, /התוכנית שלי/)
+    await page.getByRole('button', { name: 'ימים קבועים', exact: true }).click()
+    await expect(chips(page)).toHaveCount(7)
+    await page.getByRole('button', { name: 'פעולות לתוכנית התוכנית שלי' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'שכפול התוכנית' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: /\(עותק\)/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'יום שני: אימון B' })).toBeVisible()
+    await backToTrain(page)
+    await openEditor(page, /התוכנית שלי/)
+    await expect(page.getByRole('heading', { level: 1, name: 'התוכנית שלי' })).toBeVisible()
+    await page.getByRole('button', { name: 'סבב', exact: true }).click()
+    await expect(chips(page)).toHaveCount(0)
+
+    // Tuesday 8 Dec: the copy becomes the active program. Monday's B was its plan, but the copy
+    // was not the plan on Monday: no "still waiting", and Monday is not marked missed.
+    await page.clock.setFixedTime(TUE)
+    await backToTrain(page)
+    await page.reload()
+    await expect(page.getByRole('heading', { level: 1, name: 'אימון A' })).toBeVisible()
+    await page.getByRole('link', { name: /התוכנית שלי/ }).click()
+    await expect(page).toHaveURL(/#\/programs$/)
+    await page.getByRole('link', { name: /\(עותק\)/ }).click()
+    await expect(page).toHaveURL(/#\/programs\/[^/]+$/)
+    await page.getByRole('button', { name: 'הגדרה כתוכנית פעילה' }).first().click()
+    await expect(page.getByRole('button', { name: 'הגדרה כתוכנית פעילה' })).toHaveCount(0)
+    await backToTrain(page)
+    await expect(page.getByRole('heading', { level: 1, name: 'יום מנוחה' })).toBeVisible()
+    await expect(page.getByText('הבא: A מחר')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'האימון של אתמול עוד מחכה' })).toHaveCount(0)
+    await expect(page.locator('li[data-state="missed"]')).toHaveCount(0)
+    await expect(page.getByRole('group', { name: /^יום שני.*: אימון B, מתוכנן$/ })).toBeVisible()
+
+    // The next day it is judged as usual: Wednesday's A, not trained, is waiting on Thursday.
+    await page.clock.setFixedTime(THU)
+    await page.reload()
+    await expect(page.getByRole('region', { name: 'האימון של אתמול עוד מחכה' })).toContainText('אפשר להשלים את אימון A היום, במקום אימון B.')
+  })
+
   test('a duplicated program keeps its fixed days', async ({ page }) => {
     await page.clock.setFixedTime(TUE)
     await onboard(page)

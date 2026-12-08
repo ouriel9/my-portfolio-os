@@ -28,6 +28,7 @@ import {
   trainingDayCount,
   weekdayOf,
   weekProgress,
+  withActivation,
   withDay,
 } from './schedule'
 
@@ -449,6 +450,55 @@ describe('plan history', () => {
     const week = scheduleWeek(p, [], WED, 0, { changed: { 3: WED, 4: WED } })
     expect(week[3].state).toBe('today')
     expect(week[4].state).toBe('upcoming')
+  })
+})
+
+describe('program switched (withActivation)', () => {
+  const p = ab4()
+  // Sun A · Mon B · Wed A · Thu B, set up long ago; the program became active on Tuesday.
+  const since = at(2026, 11, 22, 9)
+
+  it('made active today: yesterday’s planned workout is not missed, its cell is "past"', () => {
+    const { history, store } = withActivation({ since, changed: null }, { programId: 'p', since: at(2026, 12, 8, 9) }, 'p', at(2026, 12, 8, 12))
+    expect(store).toBeNull()
+    expect(missedWorkout(p, [], at(2026, 12, 8, 12), 1, history)).toBeNull()
+    const week = scheduleWeek(p, [], at(2026, 12, 8, 12), 0, history)
+    expect(week.map((d) => d.state)).toEqual(['past', 'past', 'rest', 'upcoming', 'upcoming', 'rest', 'rest'])
+    // Without the activation the same Monday is missed.
+    expect(missedWorkout(p, [], at(2026, 12, 8, 12), 1, { since })).toMatchObject({ day: '2026-12-07' })
+  })
+
+  it('days since the activation are judged as usual; a trained day before it stays done', () => {
+    const { history } = withActivation({ since }, { programId: 'p', since: at(2026, 12, 7, 20) }, 'p', THU)
+    // Active from Monday evening: Monday counts (it could still be trained), Sunday does not.
+    const week = scheduleWeek(p, [session(at(2026, 12, 6, 8), { programId: 'q', workoutId: 'x' })], THU, 0, history)
+    expect(week.map((d) => d.state)).toEqual(['done', 'missed', 'rest', 'missed', 'today', 'rest', 'rest'])
+    expect(missedWorkout(p, [], THU, 1, history)).toMatchObject({ day: '2026-12-09', workoutId: 'a' })
+  })
+
+  it('the later of the two wins: fixed days switched on after the activation', () => {
+    const { history } = withActivation({ since: at(2026, 12, 9, 7) }, { programId: 'p', since: at(2026, 12, 1) }, 'p', THU)
+    expect(history.since).toBe(at(2026, 12, 9, 7))
+    expect(missedWorkout(p, [], THU, 1, history)).toMatchObject({ day: '2026-12-09' })
+    expect(missedWorkout(p, [], at(2026, 12, 9, 12), 1, history)).toBeNull()
+  })
+
+  it('no record yet (active since before records were kept): no limit, and one to store', () => {
+    const r = withActivation({ since }, null, 'p', TUE)
+    expect(r.history).toEqual({ since })
+    expect(r.store).toEqual({ programId: 'p', since: null })
+    expect(missedWorkout(p, [], TUE, 1, r.history)).toMatchObject({ day: '2026-12-07' })
+    // Stored as "since before records": still no limit.
+    expect(withActivation({ since }, { programId: 'p', since: null }, 'p', TUE)).toEqual({ history: { since }, store: null })
+  })
+
+  it('a record of another program (switched without one): judged from today, and one to store', () => {
+    const now = at(2026, 12, 8, 12)
+    const r = withActivation({ since, changed: { 1: since } }, { programId: 'q', since: at(2026, 12, 1) }, 'p', now)
+    expect(r.store).toEqual({ programId: 'p', since: now })
+    expect(r.history).toEqual({ since: now, changed: { 1: since } })
+    expect(missedWorkout(p, [], now, 1, r.history)).toBeNull()
+    expect(scheduleWeek(p, [], now, 0, r.history)[1].state).toBe('past')
   })
 })
 

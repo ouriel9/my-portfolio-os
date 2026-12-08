@@ -5,6 +5,7 @@
  * last session and the last 3 of every workout are found). Session start times
  * come from the startedAt index alone (no documents) for the week streak.
  */
+import { useEffect } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '@/core/db'
 import { addDays, startOfDay, startOfWeek } from '@/core/dates'
@@ -13,8 +14,8 @@ import { estimateSessionEnergy } from '@/core/energy'
 import type { SessionSets } from '@/core/progression'
 import type { Program, Session, Settings, WorkoutSet } from '@/core/types'
 import { mainWorkingLoad } from '@/features/workout/suggest'
-import { loadPlanHistory } from '@/features/schedule/history'
-import type { PlanHistory } from '@/features/schedule/schedule'
+import { keepActiveRecord, loadActiveHistory } from '@/features/schedule/history'
+import type { ActiveRecord, PlanHistory } from '@/features/schedule/schedule'
 import { medianKcal } from './train'
 
 export type SessionLite = Pick<Session, 'id' | 'programId' | 'workoutId' | 'startedAt' | 'endedAt' | 'title'>
@@ -33,8 +34,13 @@ export interface TrainSnapshot {
    * first day of a week). Newest first.
    */
   recent: SessionLite[]
-  /** The active program's plan history (schedule/history.ts): which past days its plan covers. */
+  /**
+   * The active program's plan history (schedule/history.ts): which past days its plan covers,
+   * none before it became the active program.
+   */
   scheduleHistory: PlanHistory
+  /** An active-program record to store (`withActivation`): none yet, or it named another program. */
+  storeActive: ActiveRecord | null
   /** Latest finished session of the active program's rotation (for the next workout). */
   lastRotation: Session | null
   /** End of the most recent finished session of any kind (break detection). */
@@ -112,16 +118,27 @@ async function loadTrain(): Promise<TrainSnapshot> {
   }
 
   const starts = (await db.sessions.orderBy('startedAt').keys()) as number[]
-  const scheduleHistory: PlanHistory = program ? await loadPlanHistory(program.id) : {}
-  return { settings, program, active: act, progress, week, recent, scheduleHistory, lastRotation, lastFinishedAt, byWorkout, starts }
+  const { history: scheduleHistory, store: storeActive } = program
+    ? await loadActiveHistory(program.id, now)
+    : { history: {}, store: null }
+  return { settings, program, active: act, progress, week, recent, scheduleHistory, storeActive, lastRotation, lastFinishedAt, byWorkout, starts }
 }
 
 /**
  * `day`: today's local date (schedule/useDayKey). The query re-runs when it changes, so the
  * week and the "recent" window move on at midnight and on resume, not only when data changes.
+ * A missing or out-of-date active-program record is stored here (a live query cannot write);
+ * the snapshot already judges the days as the stored record will.
  */
 export function useTrainSnapshot(day: string): TrainSnapshot | undefined {
-  return useLiveQuery(loadTrain, [day])
+  const snap = useLiveQuery(loadTrain, [day])
+  const store = snap?.storeActive
+  const storeId = store?.programId
+  const storeSince = store?.since
+  useEffect(() => {
+    if (storeId) void keepActiveRecord({ programId: storeId, since: storeSince ?? null })
+  }, [storeId, storeSince])
+  return snap
 }
 
 /* ───────────────────────── Last time, per exercise ───────────────────────── */

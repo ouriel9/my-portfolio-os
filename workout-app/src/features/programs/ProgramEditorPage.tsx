@@ -231,7 +231,7 @@ function Editor({ program }: { program: Program }) {
         onConfirm={async () => {
           const done = await archiveProgram(program.id)
           goBack(routes.programs)
-          if (done) toastUndo(t.deleted(program.name), () => void restoreProgram(program.id, done.wasActive))
+          if (done) toastUndo(t.deleted(program.name), () => void restoreProgram(program.id, done.wasActive, done.activeRecord))
         }}
       />
 
