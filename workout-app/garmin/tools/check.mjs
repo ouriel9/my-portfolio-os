@@ -14,11 +14,18 @@
 //   5. Symbols: calls into this app's own modules and classes name members that
 //      exist, `new X()` names a class that exists, every Toybox API symbol used
 //      is on the list below, members used on Toybox objects (a Dc, a KeyEvent, the
-//      DeviceSettings ...) are on their type's list, and any other method call is
-//      one of this app's or a known Lang method. The lists were checked against the
-//      SDK documentation (a new symbol must be checked and added).
+//      DeviceSettings ...) are on their type's list, and any other method call,
+//      including the last step of a chain (`a.b.c()`), is one of this app's or a
+//      known Lang / Toybox member. The lists were checked against the SDK 9.2.0
+//      documentation (a new symbol must be checked and added).
+//   6. Calls: `method(:name)` names a function of the enclosing class (taking the
+//      arguments its Toybox caller passes), and every call to one of this app's own
+//      functions (Module.f(), a known receiver, `new X()`, an unqualified call in
+//      the same class or module) passes as many arguments as it declares (Monkey C
+//      has no default or variable arguments).
 //
 // Usage: node workout-app/garmin/tools/check.mjs   (exit code 1 on any error)
+// Its own regression test: node workout-app/garmin/tools/check-mutations.mjs
 
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs'
 import { join, dirname, resolve, relative } from 'node:path'
@@ -38,7 +45,8 @@ const EXPECTED_PERMISSIONS = ['Communications']
 const EXPECTED_LANGUAGES = ['eng']
 
 // Toybox symbols used by the app, each checked against the Connect IQ API docs
-// (SDK 9.x). Adding a new API call? Check it in the docs, then add it here.
+// (SDK 9.2.0, the version CI builds with). Adding a new API call? Check it in the
+// docs, then add it here.
 const VERIFIED_API = new Set([
   'Application.AppBase',
   'Attention.TONE_INTERVAL_ALERT', 'Attention.VibeProfile', 'Attention.backlight',
@@ -93,6 +101,12 @@ const TOYBOX_CHAINS = [
 // plus the superclass `initialize`.
 const LANG_METHODS = new Set(['add', 'equals', 'find', 'format', 'initialize', 'length', 'put',
   'size', 'slice', 'substring', 'toCharArray', 'toFloat', 'toNumber', 'toString'])
+
+// Callbacks handed to Toybox: the arguments the caller passes them.
+const CALLBACKS = [
+  [/registerForPhoneAppMessages\(\s*method\(\s*:(\w+)\s*\)/g, 1, 'Communications.registerForPhoneAppMessages'],
+  [/\.start\(\s*method\(\s*:(\w+)\s*\)/g, 0, 'Timer.Timer.start'],
+]
 
 // Superclass members our classes call unqualified, and Monkey C built-ins.
 const INHERITED_OR_BUILTIN = new Set(['method', 'initialize'])
@@ -275,7 +289,8 @@ function lex(file, text) {
   return code
 }
 
-// Classes and modules with their members, from code with literals blanked out.
+// Classes and modules with their members (functions with their parameter count),
+// and where each body starts and ends, from code with literals blanked out.
 function declarations(code, file) {
   const scopes = []
   const re = /\b(class|module)\s+(\w+)(?:\s+extends\s+([\w.]+))?\s*\{|\b(function|var|const)\s+(\w+)|[{}]/g
@@ -283,16 +298,48 @@ function declarations(code, file) {
   let m
   while ((m = re.exec(code))) {
     if (m[1]) {
-      const scope = { kind: m[1], name: m[2], extends: m[3] || null, members: new Set(), file, depth: stack.length + 1 }
+      const scope = { kind: m[1], name: m[2], extends: m[3] || null, members: new Set(), funcs: new Map(),
+        file, depth: stack.length + 1, start: m.index, end: code.length }
       scopes.push(scope)
       stack.push(scope)
     } else if (m[4]) {
       const owner = stack.length ? stack[stack.length - 1] : null
-      if (owner && owner.depth === stack.length) owner.members.add(m[5])
+      if (owner && owner.depth === stack.length) {
+        owner.members.add(m[5])
+        if (m[4] === 'function') {
+          const open = code.indexOf('(', m.index + m[0].length)
+          owner.funcs.set(m[5], open < 0 ? 0 : argCount(code, open, true))
+        }
+      }
     } else if (m[0] === '{') stack.push(null)
-    else stack.pop()
+    else {
+      const top = stack.pop()
+      if (top) top.end = m.index
+    }
   }
   return scopes
+}
+
+// Arguments (or parameters) between the "(" at `open` and its ")": top-level
+// commas + 1, or 0 when empty. In a parameter list or after `as`, "<...>" is a
+// type's parameters (Dictionary<String, Number>) and nests too.
+function argCount(code, open, decl) {
+  const stack = []
+  let commas = 0
+  let empty = true
+  for (let i = open + 1; i < code.length; i++) {
+    const c = code[i]
+    const generic = c === '<' && /\w/.test(code[i - 1]) && /[A-Z]/.test(code[i + 1] || '') &&
+      (decl || /\bas\s+[\w.]+$/.test(code.slice(Math.max(0, i - 60), i)))
+    if (c === '(' || c === '[' || c === '{' || generic) stack.push(c)
+    else if (c === '>' && stack[stack.length - 1] === '<') stack.pop()
+    else if (c === ')' || c === ']' || c === '}') {
+      if (c === ')' && !stack.length) return empty ? 0 : commas + 1
+      stack.pop()
+    } else if (c === ',' && !stack.length) commas++
+    if (!/\s/.test(c)) empty = false
+  }
+  return -1
 }
 
 const sources = sourceDirs.flatMap(walk).filter((f) => f.endsWith('.mc'))
@@ -307,7 +354,14 @@ for (const file of sources) {
 const scopes = lexed.flatMap(({ file, code }) => declarations(code, file))
 const byName = new Map(scopes.map((s) => [s.name, s]))
 const allMembers = new Set(scopes.flatMap((s) => [...s.members]))
+const toyboxMemberNames = new Set(Object.values(TOYBOX_MEMBERS).flat())
 const lineOf = (code, index) => code.slice(0, index).split('\n').length
+
+// The "(" right after a match that ends in a name (or -1 when it is not a call).
+const callOpen = (code, end) => {
+  const m = /^\s*\(/.exec(code.slice(end, end + 40))
+  return m ? end + m[0].length - 1 : -1
+}
 
 if (entryClass) {
   const entry = byName.get(entryClass)
@@ -328,6 +382,13 @@ const RECEIVERS = {
 for (const { file, code } of lexed) {
   const where = (i) => `${rel(file)}:${lineOf(code, i)}`
   const ownScopes = scopes.filter((s) => s.file === file)
+  const enclosing = (i) => ownScopes.filter((s) => s.start <= i && i < s.end).sort((a, b) => b.start - a.start)[0]
+  // A call to one of this app's functions passes the declared number of arguments.
+  const arity = (index, open, label, expected) => {
+    if (open < 0 || expected == null) return
+    const got = argCount(code, open, false)
+    if (got !== expected) err(where(index), `${label}() takes ${expected} argument(s), called with ${got}`)
+  }
 
   // Toybox API symbols.
   for (const m of code.matchAll(new RegExp(`\\b(${TOYBOX.join('|')})\\.([A-Za-z_]\\w*)`, 'g'))) {
@@ -350,13 +411,30 @@ for (const { file, code } of lexed) {
   for (const scope of scopes.filter((s) => s.kind === 'module')) {
     for (const m of code.matchAll(new RegExp(`(?<![.\\w])${scope.name}\\.(\\w+)`, 'g'))) {
       if (!scope.members.has(m[1])) err(where(m.index), `${scope.name}.${m[1]} is not defined`)
+      else arity(m.index, callOpen(code, m.index + m[0].length), `${scope.name}.${m[1]}`, scope.funcs.get(m[1]))
     }
   }
 
-  // new X(...): our classes, or Toybox-qualified ones (checked above).
+  // new X(...): our classes (with as many arguments as initialize takes), or
+  // Toybox-qualified ones (checked above).
   for (const m of code.matchAll(/\bnew\s+([\w.]+)\s*\(/g)) {
     if (m[1].includes('.')) continue
-    if (byName.get(m[1])?.kind !== 'class') err(where(m.index), `new ${m[1]}: no such class`)
+    const cls = byName.get(m[1])
+    if (cls?.kind !== 'class') err(where(m.index), `new ${m[1]}: no such class`)
+    else arity(m.index, m.index + m[0].length - 1, `new ${m[1]}`, cls.funcs.get('initialize') ?? 0)
+  }
+
+  // method(:name): a function of the enclosing class; for a Toybox callback it
+  // takes the arguments the caller passes.
+  for (const m of code.matchAll(/\bmethod\(\s*:(\w+)\s*\)/g)) {
+    const scope = enclosing(m.index)
+    if (!scope || !scope.funcs.has(m[1])) err(where(m.index), `method(:${m[1]}): ${scope ? scope.name : 'this file'} has no function ${m[1]}`)
+  }
+  for (const [re, n, caller] of CALLBACKS) {
+    for (const m of code.matchAll(re)) {
+      const got = enclosing(m.index)?.funcs.get(m[1])
+      if (got != null && got !== n) err(where(m.index), `${m[1]} takes ${got} argument(s); ${caller} passes ${n}`)
+    }
   }
 
   // Known receivers: member must exist on the class.
@@ -368,6 +446,7 @@ for (const { file, code } of lexed) {
     for (const m of code.matchAll(re)) {
       if (name === 's' && m[1] === 'txt') continue // s.txt.X is checked as its own receiver
       if (!target.members.has(m[1])) err(where(m.index), `${name}.${m[1]}: ${cls} has no member ${m[1]}`)
+      else arity(m.index, callOpen(code, m.index + m[0].length), `${name}.${m[1]}`, target.funcs.get(m[1]))
     }
   }
 
@@ -399,14 +478,17 @@ for (const { file, code } of lexed) {
     }
   }
 
-  // Any other method call: a member of this app's classes / modules, or a Lang method.
+  // Any other method call: a member of this app's classes / modules, or a Lang
+  // method. The last step of a chain (s.reps.toString()) may also be a Toybox
+  // member on the verified lists.
   for (const m of code.matchAll(/(\b[A-Za-z_]\w*|[)\]])\s*\.\s*([A-Za-z_]\w*)\s*\(/g)) {
     const [, recv, method] = m
-    if (TOYBOX.includes(recv) || byName.has(recv) || typed.has(recv)) continue // checked above
-    if (code[m.index - 1] === '.') continue // a.b.c(): the last step is checked when a.b is known
+    const step = code[m.index - 1] === '.'
+    if (!step && (TOYBOX.includes(recv) || byName.has(recv) || typed.has(recv))) continue // checked above
     if (chained.has(m.index + m[0].lastIndexOf('.'))) continue
     if (allMembers.has(method) || LANG_METHODS.has(method)) continue
-    err(where(m.index), `.${method}() is not a method of this app or a known Lang method`)
+    if (step && toyboxMemberNames.has(method)) continue
+    err(where(m.index), `.${method}() is not a method of this app or a known Lang / Toybox member`)
   }
 
   // Unqualified calls inside our classes / modules must be members (or built-ins).
@@ -425,6 +507,7 @@ for (const { file, code } of lexed) {
       const prev = body.slice(Math.max(0, m.index - 9), m.index)
       if (/function\s+$/.test(prev) || /new\s+$/.test(prev)) continue
       if (!scope.members.has(name)) err(where(start + m.index), `${name}() is not a member of ${scope.name}`)
+      else arity(start + m.index, start + m.index + m[0].length - 1, name, scope.funcs.get(name))
     }
   }
 }

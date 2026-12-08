@@ -2,14 +2,17 @@
 # sideloading onto the Epix Pro (Gen 2). Guide: workout-app/docs/GARMIN.md.
 #
 # - Always: tools/check.mjs (manifest id = contract, resource ids, jungle paths,
-#   bracket-level parse). Needs no login.
+#   bracket-level parse, symbols and argument counts) and its own regression test
+#   (tools/check-mutations.mjs). Needs no login.
 # - If the repository secrets GARMIN_USERNAME and GARMIN_PASSWORD exist: downloads
 #   the Connect IQ SDK and the device files (both need a Garmin login), signs with a
 #   throwaway key and uploads the artifact "forma-watch-<run number>".
 # - Without them: the run still succeeds and its summary says how to enable the build.
 #
-# Optional repository variables: GARMIN_SDK_VERSION (default ^9.3.0) and
-# GARMIN_AGREEMENT_HASH (accept only that SDK agreement; default: the current one).
+# Optional repository variables: GARMIN_SDK_VERSION (default 9.2.0, an exact version
+# so a new SDK cannot turn the build red without a code change; set the variable to
+# move it) and GARMIN_AGREEMENT_HASH (accept only that SDK agreement; default: the
+# current one).
 name: Forma Garmin watch app
 
 on:
@@ -43,7 +46,9 @@ jobs:
           persist-credentials: false
 
       - name: Self-check
-        run: node workout-app/garmin/tools/check.mjs
+        run: |
+          node workout-app/garmin/tools/check.mjs
+          node workout-app/garmin/tools/check-mutations.mjs
 
       - name: How to enable the build
         if: env.HAS_GARMIN != 'true'
@@ -58,8 +63,9 @@ jobs:
              the command-line login cannot answer a verification code.
           2. In this repository: **Settings → Secrets and variables → Actions → New repository secret**,
              add `GARMIN_USERNAME` (the account e-mail) and `GARMIN_PASSWORD`.
-          3. Optional, under **Variables**: `GARMIN_SDK_VERSION` (default `^9.3.0`) and
-             `GARMIN_AGREEMENT_HASH` (otherwise the current SDK license agreement is accepted).
+          3. Optional, under **Variables**: `GARMIN_SDK_VERSION` (default `9.2.0`; an exact
+             version, set it to move to a newer SDK) and `GARMIN_AGREEMENT_HASH` (otherwise
+             the current SDK license agreement is accepted).
           4. **Actions → Forma Garmin watch app → Run workflow** (or push a change under `workout-app/garmin/`).
 
           The run then uploads the artifact `forma-watch-<run number>` with `forma.prg`
@@ -94,7 +100,7 @@ jobs:
           GARMIN_USERNAME: ${{ secrets.GARMIN_USERNAME }}
           GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
           AGREEMENT_HASH: ${{ vars.GARMIN_AGREEMENT_HASH }}
-          SDK_VERSION: ${{ vars.GARMIN_SDK_VERSION || '^9.3.0' }}
+          SDK_VERSION: ${{ vars.GARMIN_SDK_VERSION || '9.2.0' }}
         run: |
           set -euo pipefail
           if [ -n "$AGREEMENT_HASH" ]; then
