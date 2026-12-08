@@ -39,7 +39,8 @@ function show(s: ReturnType<typeof scene>, t: number) {
 }
 
 describe('occluder fading', () => {
-  it('barbell-back-squat, side view: the rack holds one state for the whole rep', () => {
+  // ray tests against a ~40k-triangle rack: slow under a loaded full run
+  it('barbell-back-squat, side view: the rack holds one state for the whole rep', { timeout: 20_000 }, () => {
     const s = scene('barbell-back-squat')
     const rack = s.occluders.findIndex((o) => o.object.name === 'squat-rack')
     expect(rack).toBeGreaterThanOrEqual(0)
@@ -63,7 +64,8 @@ describe('occluder fading', () => {
     expect(seen.at(-1)).toBe(true)
   })
 
-  it('the decision does not depend on where in the rep the camera stopped', () => {
+  // ray tests against a ~40k-triangle rack: slow under a loaded full run
+  it('the decision does not depend on where in the rep the camera stopped', { timeout: 20_000 }, () => {
     const s = scene('barbell-back-squat')
     const eye = eyeFor(s.clip, 'side')
     const final = [0, 0.25, 0.3, 0.5, 0.75].map((t0) => {
@@ -75,7 +77,8 @@ describe('occluder fading', () => {
     for (const b of final) expect(b).toEqual(loopOcclusion(s.clip, s.props, s.occluders, eye))
   })
 
-  it('the decision follows the camera: re-judged while it moves, re-decided once it stops', () => {
+  // ray tests against a ~40k-triangle rack: slow under a loaded full run
+  it('the decision follows the camera: re-judged while it moves, re-decided once it stops', { timeout: 20_000 }, () => {
     const s = scene('barbell-back-squat')
     const ref = scene('barbell-back-squat') // separate views for the expected values
     const side = eyeFor(s.clip, 'side')

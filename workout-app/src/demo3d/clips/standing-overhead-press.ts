@@ -5,7 +5,7 @@
  *   - grip just outside the shoulders, overhand; the bar starts in front of
  *     the collarbones with the elbows a little in front of the bar and the
  *     forearms near vertical; the bar sits low in the palm over the forearm
- *     bones, the wrists bent back only slightly (~25°),
+ *     bones, the wrists bent back only slightly (~30°),
  *   - the bar travels in a VERTICAL line over the mid-foot; the head pulls
  *     back (chin tuck) while the bar passes the face, then moves "through"
  *     so the bar finishes over the shoulders, the back of the head and the
@@ -61,15 +61,16 @@ const shoulderMid = (s: ReturnType<typeof solvePose>) => scale(add(s.joints.lSho
 
 // ── root (hip) placement: bottom — hips slightly forward under the lean, the bar
 //    ~13.5 cm in front of the shoulder joints (room for the forearms to stand under it
-//    with only ~25° of wrist extension); top — shoulders under the bar.
+//    with only ~30° of wrist extension); top — shoulders under the bar.
 const BOTTOM_SH_TO_BAR = 0.135
 const ROOT_Z_BOTTOM = solve1d((z) => shoulderMid(solvePose(body(1, z, 0)))[2] + BOTTOM_SH_TO_BAR - MID_FOOT_Z, -0.1, 0.15)
 const ROOT_Z_TOP = solve1d((z) => shoulderMid(solvePose(body(0, z, 0)))[2] + 0.008 - MID_FOOT_Z, -0.1, 0.15)
 const rootZ = (p: number) => mix(ROOT_Z_TOP, ROOT_Z_BOTTOM, p)
 
 /**
- * Wrist extension in the rack (deg, − = bent back): ~25° keeps the bar low in the palm, stacked
- * over the forearm bones, instead of the hand folding back under the load.
+ * Wrist flex setting in the rack (deg, − = bent back). The solved forearm ↔ hand angle comes out
+ * at ~30° of extension (the hand also follows the bar): enough to keep the bar low in the palm,
+ * stacked over the forearm bones, instead of the hand folding back under the load.
  */
 const WRIST_RACK = -25
 

@@ -6,12 +6,15 @@
  * slightly wider than the shoulders, fingers forward. The clip drives the
  * board angle; the arms are solved by IK from the fixed hands:
  *   top    — ~17° incline, arms straight (elbows ~7°: locked out, not
- *            hyperextended) with the hands under the front of the shoulders,
- *            then the shoulder blades spread around the ribs (serratus finish),
+ *            hyperextended), hands in line with the lower chest (~16 cm
+ *            toward the feet from under the shoulders, arms ~15° off
+ *            vertical), then the shoulder blades spread around the ribs
+ *            (serratus finish),
  *   bottom — body almost horizontal with the chest about a fist off the mat,
  *            elbows travelling back at ~40° from the torso (arrow, not T),
- *            hands beside the lower chest, wrists close to under the elbows
- *            (forearms near vertical), shoulder blades drawn together.
+ *            hands beside the lower chest, wrists under the elbows (forearms
+ *            within ~9° of vertical from the front, ~11° from the side),
+ *            shoulder blades drawn together.
  * The wrists are fixed points on the mat (reach IK, palms flat): a grip on a
  * virtual handle could not hold a straight arm on target.
  * Head stays in line with the spine, eyes on the mat just ahead of the hands.
@@ -26,16 +29,17 @@ import { boardAxes, flatReachHands, onToes } from './b4-floor'
 import { rep } from './timing'
 import { defineClip } from './types'
 
-const mat = new ExerciseMat({ position: [0, 0, 0.35] })
+// wide enough for the hands (centres 70 cm apart, outer edges ~80 cm): a 66 cm mat would leave them hanging over its edges
+const mat = new ExerciseMat({ position: [0, 0, 0.35], width: 0.9 })
 const SURF = mat.topY
 
 const FOOT_X = 0.1 // feet hip-width apart
-const HAND_X = 0.32 // hand centres ~64 cm apart: wider than the shoulders, so the wrists sit near under the elbows at the bottom
+const HAND_X = 0.35 // hand centres ~70 cm apart: as wide as the elbows at the bottom (40° flare), so the forearms stand near vertical
 const TOE_Z = -0.5 // toe tips on the mat
 const LIFT = 72 // heel lift: foot ~72° to the mat; the ankle closes as the body lowers
 const KNEE = 3 // straight legs, unlocked
 const LEG = Math.sqrt(THIGH * THIGH + SHANK * SHANK + 2 * THIGH * SHANK * Math.cos((KNEE * Math.PI) / 180))
-const ELBOW_POLE: V3 = [0.62, -0.5, -1] // elbows out ~40° from the torso, back toward the feet, and up
+const ELBOW_POLE: V3 = [0.62, -0.8, -1] // elbows out ~40° from the torso, back toward the feet, and up
 
 const timing = rep({
   first: 'eccentric',
@@ -65,9 +69,9 @@ function board(beta: number, prot: number): PoseSpec {
 const PROT_TOP = 0.55
 const PROT_BOTTOM = -0.6
 
-// ── top: arms straight (elbows ~7°), the wrists HAND_BEHIND toward the feet from the shoulder joints (hands under
-//    the front of the shoulders at the top, beside the lower chest at the bottom).
-const HAND_BEHIND = 0.13
+// ── top: arms straight (elbows ~7°), the wrists HAND_BEHIND toward the feet from the shoulder joints (in line with
+//    the lower chest at the top, so they end beside the lower chest, under the elbows, at the bottom).
+const HAND_BEHIND = 0.16
 const TOP_ELBOW = 7
 const shoulderZ = (beta: number) => {
   const s = solvePose(board(beta, PROT_TOP))

@@ -26,6 +26,8 @@ const clip = (id: string): AnyClip => {
   return c
 }
 const samples = (n: number) => Array.from({ length: n }, (_, i) => i / n)
+/** The acromion (top of the shoulder) sits ~4–5 cm above the glenohumeral joint centre the rig solves. */
+const ACROMION_ABOVE_JOINT = 0.045
 
 /** Every pulley anchor of the clip's props at t = 0 (world). */
 function pulleys(c: AnyClip): V3[] {
@@ -80,13 +82,14 @@ describe('pulley heights (spec §2, relative to the body)', () => {
 
 describe('cable reverse fly (spec §0, §1.4)', () => {
   const c = clip('cable-reverse-fly')
-  it('two pulleys 8–12 cm above the shoulder joints', () => {
+  it('two pulleys 8–10 cm above the acromion line (≈ the shoulder-joint centre + 4.5 cm)', () => {
     const ps = pulleys(c)
     const sh = evaluateClip(c, 0).solved.joints.lShoulder
+    const acromion = sh[1] + ACROMION_ABOVE_JOINT
     expect(ps).toHaveLength(2)
     for (const p of ps) {
-      expect(p[1] - sh[1]).toBeGreaterThan(0.08)
-      expect(p[1] - sh[1]).toBeLessThan(0.12)
+      expect(p[1] - acromion).toBeGreaterThanOrEqual(0.075)
+      expect(p[1] - acromion).toBeLessThanOrEqual(0.105)
     }
   })
   it('cables crossed: each hand holds the other tower', () => {
@@ -230,13 +233,24 @@ describe('content requests (docs/v2-requests/content-*.md)', () => {
     expect(a).toBeLessThan(62)
     expect(angle(sub(s.joints.lWrist, s.joints.lElbow), [0, 1, 0])).toBeLessThan(5)
   })
-  it('push-up: arms straight at the top (L2 #1), forearms nearer vertical at the bottom (L2 #2)', () => {
+  it('push-up: arms straight at the top (L2 #1); at the bottom the hands are under the elbows with a ~40° flare (L2 #2)', () => {
     const c = clip('push-up')
     for (const t of [0, 0.96]) expect(evaluateClip(c, t).solved.angles.lElbow).toBeLessThan(8)
-    const j = evaluateClip(c, 0.58).solved.joints
+    const s = evaluateClip(c, 0.58).solved
+    const j = s.joints
     const fore = sub(j.lWrist, j.lElbow)
-    expect(Math.abs(Math.atan2(fore[0], -fore[1]) * RAD)).toBeLessThan(25) // front view lean
-    expect(Math.abs(Math.atan2(fore[2], -fore[1]) * RAD)).toBeLessThan(16) // side view lean
+    expect(Math.abs(Math.atan2(fore[0], -fore[1]) * RAD)).toBeLessThan(11) // front view lean
+    expect(Math.abs(Math.atan2(fore[2], -fore[1]) * RAD)).toBeLessThan(13) // side view lean
+    expect(Math.abs(j.lElbow[0] - j.lWrist[0])).toBeLessThan(0.05) // elbow within 5 cm of over the wrist
+    const up = s.frames.thorax.y
+    const flare = angle(sub(j.lElbow, j.lShoulder), [-up[0], -up[1], -up[2]])
+    expect(flare).toBeGreaterThan(35)
+    expect(flare).toBeLessThan(45)
+    // both hands (palm ~9 cm wide) rest on the mat, not over its edges
+    const mat = c.props.mat as unknown as { width: number }
+    for (const t of samples(24))
+      for (const w of [evaluateClip(c, t).solved.joints.lWrist, evaluateClip(c, t).solved.joints.rWrist])
+        expect(Math.abs(w[0]) + 0.05).toBeLessThan(mat.width / 2)
   })
   it('face pull: the pulley level is between the eyes and the top of the head (P2 #1)', () => {
     const c = clip('face-pull')

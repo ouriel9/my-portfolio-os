@@ -5,11 +5,12 @@
  * Standing centred between the towers, feet hip-width, knees soft, torso
  * tall. The LEFT hand holds the RIGHT tower's D-handle and the RIGHT hand the
  * LEFT tower's, so the cables cross in front of the chest. Both pulleys sit
- * ~10 cm above the shoulder joints (≈ 8–10 cm above the acromion line), so
- * each cable drops a few degrees from its pulley to the hand. The pulley line
- * is a short step (45 cm) in front of the chest so the crossed cables clear
- * the face at the start and still run in front of the body at the T (that is
- * what keeps tension at the end of the sweep).
+ * 13 cm above the shoulder-joint centres, i.e. ≈ 8–9 cm above the acromion
+ * line (the top of the shoulder, ~4–5 cm above the joint centre; spec §1.4
+ * asks for 8–10 cm), so each cable drops a few degrees from its pulley to the
+ * hand. The pulley line is a short step (45 cm) in front of the chest so the
+ * crossed cables clear the face at the start and still run in front of the
+ * body at the T (that is what keeps tension at the end of the sweep).
  *
  * Start: arms straight forward at shoulder height, hands crossed (~17°
  * horizontal adduction, the right wrist just over the left), elbows ~12°.
@@ -88,8 +89,12 @@ function arm(p: number, side: Side, shoulder: V3): GripArmSpec {
 }
 
 const S_MID = solvePose(body(0.5))
-/** Pulleys ~10 cm above the shoulder joints: "slightly above shoulder height" (spec §0 / §1.4). */
-const PULLEY_ABOVE_SHOULDER = 0.1
+/**
+ * Pulley height above the shoulder-joint centres: 13 cm ≈ 8–9 cm above the acromion (which sits
+ * ~4–5 cm above the joint centre), "slightly above shoulder height", 8–10 cm above the acromion line
+ * (spec §0 / §1.4; contract above-shoulder band: 5–12 cm above the acromion).
+ */
+export const PULLEY_ABOVE_SHOULDER = 0.13
 const crossover = new OccludingCableCrossover({
   position: [0, 0, 0.45],
   halfSpan: 1.55,
