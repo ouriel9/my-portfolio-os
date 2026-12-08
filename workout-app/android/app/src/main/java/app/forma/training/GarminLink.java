@@ -46,6 +46,12 @@ final class GarminLink {
     /** A start that has not reached onSdkReady after this long counts as failed. */
     private static final long START_TIMEOUT_MS = 60_000L;
     /**
+     * An app-info request without an answer is not repeated sooner than this. Garmin Connect may
+     * never answer one (e.g. while it is in the background), and the Settings status poll and the
+     * heartbeat would otherwise pile up requests and listeners in the SDK.
+     */
+    static final long APP_INFO_RETRY_MS = 15_000L;
+    /**
      * The watch app has a Connect IQ Store listing. While it is sideloaded (not published),
      * ConnectIQ.openStore() would land on an empty store page, so "open the watch app" opens
      * Garmin Connect instead.
@@ -88,6 +94,8 @@ final class GarminLink {
     private final Map<Long, IQApp> apps = new HashMap<>();
     private final Map<Long, Boolean> installed = new HashMap<>();
     private final Map<Long, Long> inFlightSince = new HashMap<>();
+    /** Per device: when the unanswered app-info request was sent (elapsedRealtime). */
+    private final Map<Long, Long> appInfoAskedAt = new HashMap<>();
     private final Map<Long, Boolean> pending = new HashMap<>();
     private Map<String, Object> latest;
     private boolean sessionActive;
@@ -284,6 +292,7 @@ final class GarminLink {
         apps.clear();
         installed.clear();
         inFlightSince.clear();
+        appInfoAskedAt.clear();
         pending.clear();
     }
 
@@ -325,12 +334,19 @@ final class GarminLink {
         }
     }
 
+    /** Asks Garmin Connect whether the watch app is installed; at most one unanswered request per device per {@link #APP_INFO_RETRY_MS}. */
     private void requestAppInfo(IQDevice d) {
         final long id = d.getDeviceIdentifier();
+        long now = SystemClock.elapsedRealtime();
+        if (!appInfoDue(appInfoAskedAt.get(id), now)) return;
+        appInfoAskedAt.put(id, now);
+        final int gen = generation;
         try {
             ciq.getApplicationInfo(APP_ID, d, new ConnectIQ.IQApplicationInfoListener() {
                 @Override
                 public void onApplicationInfoReceived(IQApp a) {
+                    if (gen != generation) return; // an earlier SDK start: its maps are gone
+                    appInfoAskedAt.remove(id);
                     apps.put(id, a);
                     installed.put(id, a == null || a.getStatus() != IQApp.IQAppStatus.NOT_INSTALLED);
                     sendTo(id);
@@ -338,12 +354,19 @@ final class GarminLink {
 
                 @Override
                 public void onApplicationNotInstalled(String applicationId) {
+                    if (gen != generation) return;
+                    appInfoAskedAt.remove(id);
                     installed.put(id, false);
                 }
             });
         } catch (Exception | LinkageError ignored) {
-            // unknown: messages are still attempted
+            // unknown: messages are still attempted; asked again after APP_INFO_RETRY_MS
         }
+    }
+
+    /** Pure (JUnit-tested): no request yet, or the last one is {@link #APP_INFO_RETRY_MS} old without an answer. */
+    static boolean appInfoDue(Long askedAt, long now) {
+        return askedAt == null || now - askedAt >= APP_INFO_RETRY_MS;
     }
 
     private IQApp appFor(long id) {

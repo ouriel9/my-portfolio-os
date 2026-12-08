@@ -116,6 +116,40 @@ describe('createAndroidWorkoutSession', () => {
     expect(plugin.stop).toHaveBeenCalled()
   })
 
+  it('starts the session again when native has none to update (dropped after 3 h untouched)', async () => {
+    const update = vi.fn(async () => ({ accepted: false, needsStart: true }))
+    const { plugin } = mockPlugin({ update })
+    const b = createAndroidWorkoutSession(plugin)
+    const later = { ...snap, rev: 9 } as SessionSnapshot
+    await b.update(later) // nothing started in this JS context yet: nothing to start
+    expect(plugin.start).not.toHaveBeenCalled()
+    await b.start(plan, snap)
+    await b.update(later)
+    expect(plugin.start).toHaveBeenCalledTimes(2)
+    expect(plugin.start).toHaveBeenLastCalledWith({ plan, snapshot: later })
+  })
+
+  it('does not start again for an ignored (older) snapshot, an accepted one, or after stop()', async () => {
+    const answers: Array<{ accepted?: boolean; needsStart?: boolean }> = [{ accepted: false, needsStart: false }, { accepted: true }, {}]
+    const { plugin } = mockPlugin({ update: vi.fn(async () => answers.shift() ?? { accepted: false, needsStart: true }) })
+    const b = createAndroidWorkoutSession(plugin)
+    await b.start(plan, snap)
+    await b.update(snap)
+    await b.update(snap)
+    await b.update(snap)
+    expect(plugin.start).toHaveBeenCalledTimes(1)
+    // the workout ended while an update was in flight: it must not come back
+    let release!: (v: { accepted?: boolean; needsStart?: boolean }) => void
+    const slow = mockPlugin({ update: vi.fn(() => new Promise<{ accepted?: boolean; needsStart?: boolean }>((r) => (release = r))) })
+    const c = createAndroidWorkoutSession(slow.plugin)
+    await c.start(plan, snap)
+    const inFlight = c.update(snap)
+    await c.stop()
+    release({ accepted: false, needsStart: true })
+    await inFlight
+    expect(slow.plugin.start).toHaveBeenCalledTimes(1)
+  })
+
   it('lets start / update failures reach the caller (the controller swallows them)', async () => {
     const { plugin } = mockPlugin({ start: vi.fn(async () => Promise.reject(new Error('INVALID_ARGUMENT'))) })
     await expect(createAndroidWorkoutSession(plugin).start(plan, snap)).rejects.toThrow('INVALID_ARGUMENT')
@@ -181,7 +215,7 @@ describe('WorkoutSessionPlugin.java', () => {
       'addListener'
     >[]
     for (const m of methods) expect(plugin, m).toMatch(new RegExp(`@PluginMethod\\s+public void ${m}\\(PluginCall call\\)`))
-    for (const key of ['"plan"', '"snapshot"', '"enabled"', '"commands"', '"state"', '"device"', '"notifications"', '"promoted"', '"event"'])
+    for (const key of ['"plan"', '"snapshot"', '"accepted"', '"needsStart"', '"enabled"', '"commands"', '"state"', '"device"', '"notifications"', '"promoted"', '"event"'])
       expect(plugin, key).toContain(key)
   })
 

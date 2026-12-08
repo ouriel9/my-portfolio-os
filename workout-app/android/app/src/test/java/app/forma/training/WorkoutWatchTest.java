@@ -82,6 +82,26 @@ public class WorkoutWatchTest {
     }
 
     @Test
+    public void watchTextCarriesNoBidiControls() {
+        // Signed loads in Hebrew: the notification isolates them (WorkoutNotifications.isolateSigned),
+        // the watch gets the plan's plain labels (watch fonts may lack U+2066-U+2069 / U+200E).
+        WorkoutMirror.Plan p = WorkoutMirrorTest.benchCurl();
+        p.watchLanguage = "he";
+        for (WorkoutMirror.Step st : p.steps) st.weightLabel = new WorkoutMirror.Text("+5 ק״ג", "+5 kg");
+        WorkoutMirror m = WorkoutMirrorTest.started(p);
+        m.press(WorkoutMirror.C_START, null, T0, WorkoutMirror.SRC_WATCH);
+        m.press(WorkoutMirror.C_FINISH, null, T0 + 30_000, WorkoutMirror.SRC_WATCH);
+        Map<String, Object> w = WorkoutWatch.state(p, m.state(), T0 + 60_000, 3);
+        assertEquals("+5 ק״ג", w.get("w"));
+        for (Object v : w.values()) {
+            if (!(v instanceof String)) continue;
+            for (char ch : ((String) v).toCharArray()) {
+                assertFalse("bidi control in " + v, (ch >= 0x2066 && ch <= 0x2069) || ch == 0x200E || ch == 0x200F || (ch >= 0x202A && ch <= 0x202E));
+            }
+        }
+    }
+
+    @Test
     public void idleState() {
         Map<String, Object> w = WorkoutWatch.state(null, null, T0, 4);
         assertEquals("idle", w.get("ph"));

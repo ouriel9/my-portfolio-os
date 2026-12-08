@@ -23,7 +23,11 @@ import type {
 /** The Capacitor plugin as WorkoutSessionPlugin.java exposes it. */
 export interface WorkoutSessionPlugin {
   start(options: { plan: SessionPlan; snapshot: SessionSnapshot }): Promise<{ accepted?: boolean }>
-  update(options: { snapshot: SessionSnapshot }): Promise<{ accepted?: boolean }>
+  /**
+   * accepted: false = ignored. needsStart: true = there is no session to update (native dropped it
+   * after 3 h without a touch, e.g. a focus page left open): start() it again.
+   */
+  update(options: { snapshot: SessionSnapshot }): Promise<{ accepted?: boolean; needsStart?: boolean }>
   stop(): Promise<void>
   /** Commands not handed to this JS context yet; they stay queued natively until a snapshot's nativeSeq covers them. */
   drainEvents(): Promise<{ commands?: unknown }>
@@ -101,15 +105,23 @@ export function parsePermissions(raw: unknown): WorkoutSessionPermissions {
 }
 
 export function createAndroidWorkoutSession(plugin: WorkoutSessionPlugin): WorkoutSessionBridge {
+  /** The plan of the session JS started and has not stopped (focus calls start() only when it changes). */
+  let plan: SessionPlan | null = null
   return {
     available: true,
-    async start(plan, snapshot) {
-      await plugin.start({ plan, snapshot })
+    async start(p, snapshot) {
+      plan = p
+      await plugin.start({ plan: p, snapshot })
     },
     async update(snapshot) {
-      await plugin.update({ snapshot })
+      const r: unknown = await plugin.update({ snapshot })
+      // Native dropped the session (3 h without a touch, then e.g. the focus page that stayed open
+      // is used again): without this, the notification and the watch would stay dark until the
+      // plan changes at the next logged set.
+      if (plan && isRecord(r) && r.accepted === false && r.needsStart === true) await plugin.start({ plan, snapshot })
     },
     async stop() {
+      plan = null // an update() still in flight must not start the ended workout again
       await plugin.stop()
     },
     async drainEvents() {

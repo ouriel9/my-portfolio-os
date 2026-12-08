@@ -24,7 +24,14 @@ import org.json.JSONObject;
  * <p>Threads: plugin calls arrive on Capacitor's plugin thread, notification buttons / alarms /
  * MediaSession / Connect IQ callbacks on the main thread; all state goes through {@link #LOCK}.
  * Lock order: this LOCK may take RestTimerNotifications' lock (alert channel), never the
- * reverse ({@link #coversRest} and {@link #isOpen} are lock-free).
+ * reverse ({@link #coversRest} and {@link #isOpen} are lock-free; RestTimerNotifications calls
+ * {@link #yieldToRestTimer} only after releasing its own lock).
+ *
+ * <p>Suspended: a rest set outside focus mode (the classic workout view) makes the session step
+ * back ({@link #yieldToRestTimer}): no notification, alarm, service, music buttons or watch
+ * state, and presses are ignored, so the rest timer's countdown is the one ongoing notification
+ * and nothing acts on a workout that has moved on. The next start() / update() (focus mode is
+ * driving again) resumes it.
  */
 final class WorkoutSession {
 
@@ -47,6 +54,8 @@ final class WorkoutSession {
     private static final String K_REST_ENDS_AT = "restEndsAt";
     /** End of the rest in the last accepted JS snapshot, epoch ms; 0 when it had no rest. */
     private static final String K_JS_REST_ENDS_AT = "jsRestEndsAt";
+    /** The session stepped back for a rest set outside focus mode (see the class comment). */
+    private static final String K_SUSPENDED = "suspended";
 
     private static final int REQ_ALARM = 7430;
     /** An alarm this much earlier than restEndsAt is stale (the rest was extended): re-arm. */
@@ -70,6 +79,22 @@ final class WorkoutSession {
     private static long rv;
     /** Guarded by LOCK: phone time of the last start / update / press (persisted). */
     private static long touchedAt;
+    /** Guarded by LOCK: stepped back for a rest set outside focus mode (persisted). */
+    private static boolean suspended;
+
+    /** What a native press does ({@link #pressGate}). */
+    static final int PRESS_IGNORE = 0;
+    static final int PRESS_APPLY = 1;
+    static final int PRESS_END = 2;
+
+    /** Result of {@link #update}. */
+    enum UpdateResult {
+        ACCEPTED,
+        /** Ignored: an older snapshot than the one held, or not a usable snapshot. */
+        IGNORED,
+        /** No session to update (never started, stopped, or dropped as stale): JS should start() again. */
+        NO_SESSION,
+    }
 
     // =========================================================================================
     // Persistence
@@ -86,6 +111,7 @@ final class WorkoutSession {
         SharedPreferences p = prefs(ctx);
         rv = p.getLong(K_RV, 0L);
         touchedAt = p.getLong(K_TOUCHED, 0L);
+        suspended = p.getBoolean(K_SUSPENDED, false);
         if (!p.getBoolean(K_ACTIVE, false)) return;
         WorkoutMirror.Plan plan = WorkoutSessionJson.plan(WorkoutSessionJson.parse(p.getString(K_PLAN, null)));
         WorkoutMirror.Snapshot snap = WorkoutSessionJson.snapshot(WorkoutSessionJson.parse(p.getString(K_SNAP, null)));
@@ -108,17 +134,23 @@ final class WorkoutSession {
     }
 
     /**
-     * Lock-free: is a session open and recently touched? While it is, a rest timer countdown that
-     * JS just started waits a moment, so the session's next snapshot can claim it (no flash of a
-     * second notification). RestTimerNotifications asks.
+     * Lock-free: does an open session (recently touched, not suspended) show the one ongoing
+     * notification? While it does, the rest timer keeps its own countdown hidden, and a countdown
+     * that JS just started waits a moment, so the session's next snapshot can claim the rest (no
+     * flash of a second notification). RestTimerNotifications asks.
      */
     static boolean isOpen(Context ctx) {
         try {
             SharedPreferences p = prefs(ctx);
-            return p.getBoolean(K_ACTIVE, false) && !isStaleAt(p.getLong(K_TOUCHED, 0L), System.currentTimeMillis());
+            return showing(p) && !isStaleAt(p.getLong(K_TOUCHED, 0L), System.currentTimeMillis());
         } catch (RuntimeException e) {
             return false;
         }
+    }
+
+    /** Lock-free: an active session that has not stepped back for the rest timer. */
+    private static boolean showing(SharedPreferences p) {
+        return p.getBoolean(K_ACTIVE, false) && !p.getBoolean(K_SUSPENDED, false);
     }
 
     /**
@@ -130,14 +162,14 @@ final class WorkoutSession {
      * as shown, including presses made in it) or of the last JS snapshot (the rest JS started the
      * timer for, before presses JS has not applied yet). A rest started where the session is not
      * kept in sync (the classic workout view) matches neither, so it keeps its own countdown and
-     * alert.
+     * alert. A suspended session shows nothing, so it covers nothing.
      */
     static boolean coversRest(Context ctx, long timerEndsAt) {
         if (timerEndsAt <= 0L) return false;
         try {
             SharedPreferences p = prefs(ctx);
             return covers(
-                p.getBoolean(K_ACTIVE, false),
+                showing(p),
                 p.getLong(K_TOUCHED, 0L),
                 System.currentTimeMillis(),
                 p.getLong(K_REST_ENDS_AT, 0L),
@@ -163,6 +195,18 @@ final class WorkoutSession {
 
     private static boolean sameRest(long sessionEndsAt, long timerEndsAt) {
         return sessionEndsAt > 0L && Math.abs(sessionEndsAt - timerEndsAt) <= SAME_REST_MS;
+    }
+
+    /**
+     * What a notification / music / watch press does (pure, JUnit-tested): nothing without a
+     * session or while it is suspended; a session nobody touched for {@link #STALE_SESSION_MS}
+     * ends instead (a leftover notification of a forgotten workout must not revive it); otherwise
+     * the press is applied and queued.
+     */
+    static int pressGate(boolean active, boolean suspended, long touchedAt, long now) {
+        if (!active) return PRESS_IGNORE;
+        if (isStaleAt(touchedAt, now)) return PRESS_END;
+        return suspended ? PRESS_IGNORE : PRESS_APPLY;
     }
 
     /**
@@ -211,9 +255,11 @@ final class WorkoutSession {
             boolean newSession = before == null || !before.sessionId.equals(plan.sessionId);
             if (!mirror.start(plan, snap)) return false;
             touchedAt = System.currentTimeMillis();
+            suspended = false; // focus mode is driving again
             SharedPreferences.Editor e = prefs(ctx)
                 .edit()
                 .putBoolean(K_ACTIVE, true)
+                .putBoolean(K_SUSPENDED, false)
                 .putString(K_PLAN, planJson.toString())
                 .putString(K_SNAP, snapJson.toString())
                 .putLong(K_JS_REST_ENDS_AT, restEndOf(snap))
@@ -227,18 +273,26 @@ final class WorkoutSession {
         return true;
     }
 
-    static boolean update(Context ctx, JSONObject snapJson) {
+    static UpdateResult update(Context ctx, JSONObject snapJson) {
         WorkoutMirror.Snapshot snap = WorkoutSessionJson.snapshot(snapJson);
-        if (snap == null) return false;
+        if (snap == null) return UpdateResult.IGNORED;
         synchronized (LOCK) {
             ensureLoaded(ctx);
-            if (!mirror.update(snap)) return false;
+            // e.g. dropped as stale while a focus page stayed open: JS starts it again with its plan
+            if (!mirror.active()) return UpdateResult.NO_SESSION;
+            if (!mirror.update(snap)) return UpdateResult.IGNORED;
             touchedAt = System.currentTimeMillis();
-            prefs(ctx).edit().putString(K_SNAP, snapJson.toString()).putLong(K_JS_REST_ENDS_AT, restEndOf(snap)).apply();
+            suspended = false; // focus mode is driving again
+            prefs(ctx)
+                .edit()
+                .putString(K_SNAP, snapJson.toString())
+                .putLong(K_JS_REST_ENDS_AT, restEndOf(snap))
+                .putBoolean(K_SUSPENDED, false)
+                .apply();
             saveQueue(ctx);
             refreshLocked(ctx, true);
         }
-        return true;
+        return UpdateResult.ACCEPTED;
     }
 
     /** stop(): the workout finished or was discarded. */
@@ -251,9 +305,11 @@ final class WorkoutSession {
             idleRv = ++rv;
             boolean alertShown = prefs(ctx).getBoolean(K_ALERT_SHOWN, false);
             mirror.clear();
+            suspended = false;
             prefs(ctx)
                 .edit()
                 .putBoolean(K_ACTIVE, false)
+                .putBoolean(K_SUSPENDED, false)
                 .remove(K_PLAN)
                 .remove(K_SNAP)
                 .remove(K_QUEUE)
@@ -275,6 +331,40 @@ final class WorkoutSession {
         if (garminEnabled(ctx)) GarminLink.get(ctx).onSessionChanged(null, idleRv);
         // The rest timer may still be running (e.g. a discard mid-rest): show its own countdown again.
         RestTimerNotifications.refresh(ctx);
+    }
+
+    /**
+     * A rest timer countdown is about to be shown for a rest this session does not show: JS set
+     * the rest where the session is not kept in sync (the classic workout view, the "full log")
+     * and did not claim it within RestTimerNotifications' grace period. The workout has moved on
+     * without the session, so it steps back (suspended, see the class comment) and the countdown
+     * becomes the one ongoing notification. Its notification, alert, alarm and service go away,
+     * the music buttons are released and the watch shows idle; plan, snapshot and queue stay for
+     * the next start() / update().
+     *
+     * <p>Called by RestTimerNotifications on the main thread, never under its lock. Does nothing
+     * when the session has claimed the rest meanwhile or the rest timer rest is gone.
+     */
+    static void yieldToRestTimer(Context ctx) {
+        long idleRv;
+        synchronized (LOCK) {
+            ensureLoaded(ctx);
+            if (!mirror.active() || suspended) return;
+            long timer = RestTimerNotifications.activeRestEndsAt(ctx);
+            if (timer < 0L) return; // the rest timer rest ended meanwhile
+            if (timer > 0L && coversRest(ctx, timer)) return; // claimed by a snapshot meanwhile
+            suspended = true;
+            idleRv = ++rv;
+            SharedPreferences p = prefs(ctx);
+            boolean alertShown = p.getBoolean(K_ALERT_SHOWN, false);
+            p.edit().putBoolean(K_SUSPENDED, true).putBoolean(K_ALERT_SHOWN, false).putLong(K_RV, rv).apply();
+            cancelAlarm(ctx);
+            cancel(ctx, WorkoutNotifications.ID_ONGOING);
+            if (alertShown) cancel(ctx, WorkoutNotifications.ID_ALERT);
+            WorkoutSessionService.stop(ctx);
+        }
+        WorkoutMedia.release();
+        if (garminEnabled(ctx)) GarminLink.get(ctx).onSessionChanged(null, idleRv);
     }
 
     /** Commands JS has not been given yet (oldest first); they stay queued until a snapshot acknowledges them. */
@@ -342,16 +432,27 @@ final class WorkoutSession {
 
     static void press(Context ctx, String c, Double v, String source, String sessionId) {
         WorkoutMirror.Command cmd;
+        int gate;
         synchronized (LOCK) {
             ensureLoaded(ctx);
-            if (!mirror.active()) return;
-            if (sessionId != null && !sessionId.isEmpty() && !sessionId.equals(mirror.plan().sessionId)) return; // stale button
-            cmd = mirror.press(c, v, System.currentTimeMillis(), source);
-            if (cmd == null) return;
-            touchedAt = cmd.at;
-            saveQueue(ctx);
-            refreshLocked(ctx, true);
+            long now = System.currentTimeMillis();
+            // Decided before the press touches the session: a press on the leftover notification of a
+            // workout nobody touched for 3 h ends it rather than reviving it.
+            gate = pressGate(mirror.active(), suspended, touchedAt, now);
+            if (gate != PRESS_APPLY) {
+                cmd = null;
+            } else if (sessionId != null && !sessionId.isEmpty() && !sessionId.equals(mirror.plan().sessionId)) {
+                return; // a button of an earlier workout
+            } else {
+                cmd = mirror.press(c, v, now, source);
+                if (cmd == null) return;
+                touchedAt = cmd.at;
+                saveQueue(ctx);
+                refreshLocked(ctx, true);
+            }
         }
+        if (gate == PRESS_END) stop(ctx);
+        if (cmd == null) return;
         List<WorkoutMirror.Command> one = new ArrayList<>(1);
         one.add(cmd);
         WorkoutSessionPlugin.emitCommands(one);
@@ -362,7 +463,7 @@ final class WorkoutSession {
         synchronized (LOCK) {
             ensureLoaded(ctx);
             WorkoutMirror.Snapshot s = mirror.state();
-            if (!mirror.active() || s == null || !WorkoutMirror.REST.equals(s.phase) || s.restEndsAt == null) return;
+            if (!mirror.active() || suspended || s == null || !WorkoutMirror.REST.equals(s.phase) || s.restEndsAt == null) return;
             long now = System.currentTimeMillis();
             if (now < s.restEndsAt - EARLY_TOLERANCE_MS) {
                 armAlarm(ctx, s.restEndsAt); // extended (+30) after this alarm was armed
@@ -416,7 +517,7 @@ final class WorkoutSession {
         return isStaleAt(touchedAt, now);
     }
 
-    private static boolean isStaleAt(long touched, long now) {
+    static boolean isStaleAt(long touched, long now) {
         return touched > 0 && now - touched > STALE_SESSION_MS;
     }
 
@@ -438,15 +539,16 @@ final class WorkoutSession {
             stop(ctx); // re-entrant LOCK
             return;
         }
+        if (suspended) return; // the rest timer shows the workout until focus mode syncs again
         WorkoutNotifications.Frame f = frame(now);
         rv = Math.max(rv + 1, f.state.rev);
         SharedPreferences p = prefs(ctx);
         p.edit().putLong(K_RV, rv).putLong(K_REST_ENDS_AT, restEndOf(f.state)).apply();
 
-        // 0. exactly one ongoing notification: the rest timer hides its countdown for a rest shown here
-        // (a rest the session does not show, e.g. from the classic view, keeps its own countdown)
-        long timerEndsAt = RestTimerNotifications.runningRestEndsAt(ctx);
-        if (coversRest(ctx, timerEndsAt)) cancel(ctx, RestTimerNotifications.ID_COUNTDOWN);
+        // 0. exactly one ongoing notification: while the session shows the workout, the rest timer's
+        // countdown stays hidden (RestTimerNotifications.render() checks isOpen() too). A rest set
+        // outside focus mode makes the session step back instead (yieldToRestTimer).
+        cancel(ctx, RestTimerNotifications.ID_COUNTDOWN);
 
         // 1. the end-of-rest alarm
         if (WorkoutMirror.restRunning(f.state, now)) armAlarm(ctx, f.state.restEndsAt);
@@ -481,7 +583,7 @@ final class WorkoutSession {
     static Notification currentNotification(Context ctx) {
         synchronized (LOCK) {
             ensureLoaded(ctx);
-            if (!mirror.active()) return null;
+            if (!mirror.active() || suspended) return null;
             return WorkoutNotifications.ongoing(ctx, frame(System.currentTimeMillis()), accent(ctx), true);
         }
     }
@@ -491,7 +593,7 @@ final class WorkoutSession {
         synchronized (LOCK) {
             ensureLoaded(ctx);
             long now = System.currentTimeMillis();
-            if (!mirror.active()) return WorkoutWatch.idle(now, rv);
+            if (!mirror.active() || suspended) return WorkoutWatch.idle(now, rv);
             return WorkoutWatch.state(mirror.plan(), mirror.state(), now, rv);
         }
     }

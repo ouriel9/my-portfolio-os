@@ -155,8 +155,11 @@ public class WorkoutSessionPlugin extends Plugin {
             call.reject("snapshot is required", "INVALID_ARGUMENT");
             return;
         }
+        WorkoutSession.UpdateResult result = WorkoutSession.update(getContext(), snapshot);
         JSObject r = new JSObject();
-        r.put("accepted", WorkoutSession.update(getContext(), snapshot));
+        r.put("accepted", result == WorkoutSession.UpdateResult.ACCEPTED);
+        // No session (e.g. dropped after 3 h untouched while a focus page stayed open): JS calls start() again.
+        r.put("needsStart", result == WorkoutSession.UpdateResult.NO_SESSION);
         call.resolve(r);
     }
 

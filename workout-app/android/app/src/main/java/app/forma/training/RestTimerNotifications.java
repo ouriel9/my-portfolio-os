@@ -557,9 +557,16 @@ final class RestTimerNotifications {
     }
 
     /**
-     * @param fromJs a JS start / update: while a workout session is open, the countdown is posted a
-     *               moment later, so the session's next snapshot can claim the rest first (JS sends
-     *               the two calls in either order) and no second notification flashes up.
+     * Exactly one ongoing notification: while a workout session shows the workout
+     * ({@link WorkoutSession#isOpen}), the countdown stays hidden; the timer state and its end
+     * alarm keep running (JS still gets "finished", and a rest the session does not show still
+     * gets this timer's own "rest over").
+     *
+     * @param fromJs a JS start / update. While a session shows the workout, the rest is given a
+     *               moment for the session's next snapshot to claim it (JS sends the two calls in
+     *               either order). A rest still unclaimed after that was set outside focus mode
+     *               (the classic workout view): the session steps back and the countdown shows
+     *               ({@link #deferredCountdown}).
      */
     private static void render(Context ctx, State s, boolean fromJs) {
         if (!s.active) {
@@ -576,36 +583,53 @@ final class RestTimerNotifications {
         }
         main.removeCallbacks(deferredCountdown);
         if (WorkoutSession.coversRest(ctx, s.running() ? s.endsAt : 0L)) {
-            // Exactly one ongoing notification: the workout session's shows this rest. The timer state
-            // and its end alarm keep running (JS still gets "finished").
+            // The workout session's notification shows this rest.
             NotificationManagerCompat.from(ctx).cancel(ID_COUNTDOWN);
-        } else if (!s.dismissed) {
-            if (fromJs && WorkoutSession.isOpen(ctx)) {
+        } else if (WorkoutSession.isOpen(ctx)) {
+            // The session's notification is the ongoing one; a rest JS just set gets the claim window.
+            NotificationManagerCompat.from(ctx).cancel(ID_COUNTDOWN);
+            if (fromJs && !s.dismissed) {
                 deferredCtx = ctx.getApplicationContext();
                 main.postDelayed(deferredCountdown, SESSION_CLAIM_MS);
-            } else {
-                post(ctx, ID_COUNTDOWN, buildCountdown(ctx, s));
             }
+        } else if (!s.dismissed) {
+            post(ctx, ID_COUNTDOWN, buildCountdown(ctx, s));
         }
     }
 
-    /** How long a JS-started countdown waits for an open workout session to claim its rest. */
+    /** How long a JS-set rest waits for an open workout session to claim it. */
     private static final long SESSION_CLAIM_MS = 1_500L;
     private static final Handler main = new Handler(Looper.getMainLooper());
     private static volatile Context deferredCtx;
 
-    /** Posts the countdown unless, meanwhile, the rest ended, was swiped away or the session claimed it. */
+    /**
+     * The claim window of a JS-set rest is over (main thread). Unless the rest ended, was swiped
+     * away or the session claimed it meanwhile, it was set outside focus mode: the workout session
+     * steps back (its notification and buttons would show, and act on, a workout that has moved
+     * on) and this countdown becomes the one ongoing notification. WorkoutSession's lock may take
+     * this one, so the session is asked between two holds of it, never under it.
+     */
     private static final Runnable deferredCountdown = () -> {
         Context ctx = deferredCtx;
         if (ctx == null) return;
         synchronized (LOCK) {
+            if (!countdownDue(ctx, load(ctx))) return;
+        }
+        WorkoutSession.yieldToRestTimer(ctx);
+        synchronized (LOCK) {
             State s = load(ctx);
-            if (!s.active || s.dismissed) return;
-            if (s.running() && System.currentTimeMillis() >= s.endsAt) return; // finishing: snapshot() / the alarm decide
-            if (WorkoutSession.coversRest(ctx, s.running() ? s.endsAt : 0L)) return;
+            // claimed meanwhile, or a session still shows the workout: stay hidden
+            if (!countdownDue(ctx, s) || WorkoutSession.isOpen(ctx)) return;
             post(ctx, ID_COUNTDOWN, buildCountdown(ctx, s));
         }
     };
+
+    /** Under LOCK: an active, not swiped-away rest that is not finishing and no session shows. */
+    private static boolean countdownDue(Context ctx, State s) {
+        if (!s.active || s.dismissed) return false;
+        if (s.running() && System.currentTimeMillis() >= s.endsAt) return false; // finishing: snapshot() / the alarm decide
+        return !WorkoutSession.coversRest(ctx, s.running() ? s.endsAt : 0L);
+    }
 
     // =========================================================================================
     // Read by the workout session (lock-free prefs reads; WorkoutSession's lock may be held)

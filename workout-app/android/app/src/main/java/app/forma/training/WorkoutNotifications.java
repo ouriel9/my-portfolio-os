@@ -292,14 +292,16 @@ final class WorkoutNotifications {
             actions.add(action(ctx, t.s(R.string.ws_action_start), WorkoutMirror.C_START, null, REQ_START, f));
         }
 
-        b.setContentTitle(title).setContentText(text);
+        b.setContentTitle(title);
         for (Notification.Action a : actions) b.addAction(a);
 
         WorkoutProgress pg = WorkoutProgress.of(f.plan, s);
         if (Build.VERSION.SDK_INT >= 36) {
             // Android 16: system-rendered progress (no custom views: a Live Update must be a standard
             // template, uncolorized, ongoing, with a title). The header carries the progress text
-            // and the system chronometer.
+            // and the system chronometer; the text also says what comes next (the custom views'
+            // "next" line below 36), after the set line so a short line still shows the set.
+            b.setContentText(withNext(text, next));
             b.setSubText(sub);
             if (chronoAt > 0) {
                 b.setWhen(chronoAt).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(countDown);
@@ -319,6 +321,7 @@ final class WorkoutNotifications {
         } else {
             // Android 7-15: the custom views carry the timer and the progress text, so the decorated
             // header shows neither (no second chronometer, no second "11/32").
+            b.setContentText(text);
             b.setShowWhen(false).setUsesChronometer(false);
             Ink ink = Build.VERSION.SDK_INT >= 26 && fgs ? Ink.on(ctx, accent) : null;
             if (Build.VERSION.SDK_INT >= 26 && ink != null) b.setColorized(true);
@@ -383,6 +386,14 @@ final class WorkoutNotifications {
             .setContentTitle(t.lc.getString(R.string.ws_channel_session))
             .setOngoing(true)
             .build();
+    }
+
+    /**
+     * The one-line text of the Android 16 template: "Set 2/4 · 80 kg × 8 · Next: Set 3/4 · 80 kg × 8".
+     * Both parts are already bidi-safe (isolateSigned is idempotent), so joining them keeps them so.
+     */
+    static String withNext(String text, String next) {
+        return joinDot(text, next);
     }
 
     /** "Next: Set 2/2 · 80 kg × 8" (same exercise) or "Next: Curl · Set 1/3 · 12 kg × 10". */

@@ -28,6 +28,16 @@ public class WorkoutBidiTest {
     }
 
     @Test
+    public void android16TextAddsWhatComesNextAndStaysIsolatedOnce() {
+        String line = WorkoutNotifications.isolateSigned("סט 2/4 · +5 ק״ג × 8", true);
+        String next = WorkoutNotifications.isolateSigned("הבא: סט 3/4 · +5 ק״ג × 8", true);
+        String joined = WorkoutNotifications.withNext(line, next);
+        assertEquals("סט 2/4 · " + LRI + "+5" + PDI + " ק״ג × 8 · הבא: סט 3/4 · " + LRI + "+5" + PDI + " ק״ג × 8", joined);
+        assertEquals(joined, WorkoutNotifications.isolateSigned(joined, true));
+        assertEquals("Set 2/4 · 80 kg × 8", WorkoutNotifications.withNext("Set 2/4 · 80 kg × 8", null)); // rest / last set
+    }
+
+    @Test
     public void alreadyIsolatedTextIsNotWrappedTwice() {
         String once = WorkoutNotifications.isolateSigned("הבא: +5 ק״ג", true);
         assertEquals(once, WorkoutNotifications.isolateSigned(once, true));

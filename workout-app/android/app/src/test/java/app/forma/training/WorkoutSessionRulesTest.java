@@ -8,7 +8,8 @@ import org.junit.Test;
 
 /**
  * The pure decisions of the session ↔ rest timer coordination (WorkoutSession.covers /
- * timerOwnsCue) and the colour contrast check of the colourised notification.
+ * timerOwnsCue), of native presses (WorkoutSession.pressGate), of the Garmin app-info retry
+ * (GarminLink.appInfoDue), and the colour contrast check of the colourised notification.
  */
 public class WorkoutSessionRulesTest {
 
@@ -66,6 +67,34 @@ public class WorkoutSessionRulesTest {
         assertFalse(WorkoutSession.timerOwnsCue(E, true)); // the same rest: the session alerts
         assertTrue(WorkoutSession.timerOwnsCue(E + 15_000L, false)); // changed in the classic view
         assertTrue(WorkoutSession.timerOwnsCue(0L, false)); // paused in the classic view
+    }
+
+    @Test
+    public void aPressOnTheNotificationOfAForgottenWorkoutEndsItInsteadOfRevivingIt() {
+        long touched = NOW - WorkoutSession.STALE_SESSION_MS - 1L; // 3 h + 1 ms ago
+        assertEquals(WorkoutSession.PRESS_END, WorkoutSession.pressGate(true, false, touched, NOW));
+        assertEquals(WorkoutSession.PRESS_END, WorkoutSession.pressGate(true, true, touched, NOW)); // suspended too
+        // exactly 3 h is still the same workout
+        assertEquals(WorkoutSession.PRESS_APPLY, WorkoutSession.pressGate(true, false, NOW - WorkoutSession.STALE_SESSION_MS, NOW));
+        assertEquals(WorkoutSession.PRESS_APPLY, WorkoutSession.pressGate(true, false, TOUCHED, NOW));
+        assertEquals(WorkoutSession.PRESS_APPLY, WorkoutSession.pressGate(true, false, 0L, NOW)); // never touched: not stale
+    }
+
+    @Test
+    public void aSuspendedSessionOrNoneIgnoresPresses() {
+        // stepped back for a rest set in the classic view: its buttons must not act on the workout
+        assertEquals(WorkoutSession.PRESS_IGNORE, WorkoutSession.pressGate(true, true, TOUCHED, NOW));
+        assertEquals(WorkoutSession.PRESS_IGNORE, WorkoutSession.pressGate(false, false, TOUCHED, NOW));
+        long stale = NOW - WorkoutSession.STALE_SESSION_MS - 1L;
+        assertEquals(WorkoutSession.PRESS_IGNORE, WorkoutSession.pressGate(false, false, stale, NOW)); // nothing to end
+    }
+
+    @Test
+    public void anAppInfoRequestWithoutAnAnswerIsNotRepeatedForFifteenSeconds() {
+        assertTrue(GarminLink.appInfoDue(null, NOW));
+        assertFalse(GarminLink.appInfoDue(NOW - 1_000L, NOW)); // a status poll a second later
+        assertFalse(GarminLink.appInfoDue(NOW - GarminLink.APP_INFO_RETRY_MS + 1L, NOW));
+        assertTrue(GarminLink.appInfoDue(NOW - GarminLink.APP_INFO_RETRY_MS, NOW)); // never answered: ask again
     }
 
     @Test
