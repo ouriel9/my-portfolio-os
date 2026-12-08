@@ -45,3 +45,57 @@ the watch is paired):
 
 **Without it.** The button opens Garmin Connect on a missing store page; the guide still explains
 the sideload.
+
+## 3. FOCUS + NATIVE + INTEGRATOR (contract §7): say when a set is timed (should do)
+
+**What.** The `state` message cannot tell a timed set (plank) from a reps set. A timed set is
+logged with `reps: null` (`machine.ts` `logValues`), so in the rest after it the phone sends `r: 0`
+(`toWatchState`: `snap.pendingReps ?? 0`; `WorkoutWatch.state` the same), and before / during a
+timed set `r` is 0 and `w` is usually "": the watch has no target to show (the 30–60 s goal only
+appears in the previous rest's `nx`). Plank is in both built-in templates.
+
+**Watch side, done now (no protocol change).** In rest, `r <= 0` means "no reps to correct": the
+reps row and its chevrons are hidden and UP / DOWN do nothing, so a press can no longer write
+`reps` onto a timed set (SET_REPS → `updateSet {reps}`). A reps set really logged with 0 reps
+loses its row too; it is corrected on the phone. The `nx` target "45s" (sent in both languages)
+is shown as "45 sec" / "45 שניות", and a bare count "8" as "8 reps" / "8 חזרות".
+
+**Proposal (additive, protocol stays `p: 1`).** Two optional fields that describe the same set
+`r` describes (target in ready / working, the just-logged set in rest):
+
+| key | type | meaning |
+|---|---|---|
+| `k` | `"time"`? | present only when that set is timed (`logType === 'duration'`) |
+| `d` | number? | with `k`: its seconds: the target (`durationSec` of the cursor step) in ready / working, the held time of the logged set in rest |
+
+- `src/native/workoutSession.ts` `WatchStateMessage`: `k?: 'time'`, `d?: number` (INTEGRATOR /
+  NATIVE: interface).
+- `src/features/focus/sessionPlan.ts` `toWatchState` (FOCUS): ready / working with
+  `cur.durationSec != null` → `k: 'time', d: cur.durationSec`; rest when the logged set was timed →
+  `k: 'time', d: <logged durationSec>` (the snapshot needs the logged set's kind and seconds, e.g.
+  `SessionSnapshot.loggedDurationSec?: number | null`).
+- `WorkoutWatch.state` (NATIVE) field for field the same, plus its JVM test.
+- V2-CONTRACTS §7 table: the two rows above.
+
+**The watch already reads `k` / `d` under exactly these names** (`garmin/source/Session.mc`,
+`Protocol.mc` `K_TIME`): READY / WORKING then show "45 sec" (or "+10 kg × 45 sec") as the target,
+and REST shows the held time ("47 sec", no chevrons) where the reps row would be. If other names
+are chosen, tell GARMIN. Older watch apps ignore unknown keys, so nothing breaks either way.
+
+**Without it.** Timed sets show no target on READY / WORKING, and the rest after one shows no
+reps row (correct, but nothing in its place).
+
+## 4. NATIVE + INTEGRATOR (contract §7): a per-press id in `cmd` (nice to have)
+
+**What.** A `cmd` whose transmit times out on the watch may still be delivered later. The watch
+no longer re-sends `undo` after a timeout (a second copy more than 1.5 s later would pass
+`GarminLink`'s `DEDUPE_MS` window and undo a second set), so such an undo now ends with "Phone
+not connected" instead of a retry.
+
+**Proposal.** An optional `n` (number, per watch app run, +1 per press) in `cmd`. `GarminLink`
+drops a `cmd` whose `n` equals the last applied one from that device, with no time window; the
+watch can then retry every command, `undo` included. `WatchCommand` in `workoutSession.ts` and the
+§7 table get `n?: number`. The watch side is a small change in `Proto.cmd` / `Link` once agreed.
+
+**Without it.** A timed-out undo is not retried (the owner presses BACK again if the phone did
+not show it).

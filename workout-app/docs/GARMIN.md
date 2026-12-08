@@ -14,15 +14,21 @@
 | מסך | מה מוצג |
 |---|---|
 | **אין אימון** | „אפשר להתחיל אימון בטלפון“, או מצב החיבור לטלפון |
-| **לפני סט** | התרגיל (מספר מתוך כמה), סט n מתוך N, משקל × חזרות |
-| **סט פעיל** | שם התרגיל, סט n/N, שעון סט גדול, היעד (משקל × חזרות) |
+| **לפני סט** | התרגיל (מספר מתוך כמה), סט n מתוך N, משקל × חזרות (בלי משקל: „8 חזרות“) |
+| **סט פעיל** | שם התרגיל (עד שתי שורות), סט n/N, שעון סט גדול, היעד |
 | **מנוחה** | טבעת שמתרוקנת עם הזמן, ספירה לאחור גדולה (בצהוב כשהמנוחה נגמרה והזמן עובר), חזרות הסט שנרשם (אפשר לתקן), והסט הבא |
 | **האימון הושלם** | סטים שבוצעו, זמן האימון, „סיום ושמירה“ |
+
+בתרגיל בזמן (כמו פלאנק) אין חזרות לתקן: במנוחה אחריו אין שורת חזרות, ו־UP / DOWN לא עושים כלום.
+בשורת הסט הבא היעד מופיע כ„45 שניות“. במסכי „לפני סט“ ו„סט פעיל“ היעד בשניות יוצג כשהטלפון ישלח
+אותו (בקשה פתוחה ב־`docs/v2-requests/garmin.md`).
 
 - בסוף המנוחה השעון רוטט פעם אחת (וצפצוף כשצלילי השעון פעילים) ומדליק את המסך.
 - השעון סופר בעצמו בין הודעות הטלפון, כך שהשעון והספירה לאחור זזים גם כשהחיבור איטי.
 - כשהטלפון לא זמין, בראש המסך מופיע באדום „אין חיבור לטלפון“. לחיצה שהשליחה שלה נכשלה, או לא
-  הסתיימה תוך 8 שניות, נשלחת שוב פעם אחת, והחיבור חוזר לבד.
+  הסתיימה תוך 8 שניות, נשלחת שוב פעם אחת, והחיבור חוזר לבד. חריג אחד: ביטול (BACK) שלא הסתיים
+  תוך 8 שניות לא נשלח שוב, כי ייתכן שהוא עוד יגיע, ושני עותקים היו מבטלים שתי פעולות.
+- ביטול שמחזיר מנוחה (למשל אחרי START בטעות) מחזיר גם את הרטט בסוף שלה.
 - תיקון חזרות ב־UP / DOWN נשלח חצי שנייה אחרי הלחיצה האחרונה, ונשאר על המסך גם אם בינתיים
   מגיע מהטלפון עדכון שעוד לא כולל אותו.
 
@@ -31,7 +37,7 @@
 | כפתור | פעולה |
 |---|---|
 | **START** (ימין למעלה) או נגיעה במסך | התחלת סט / סיום סט (לפי השלב). באימון שהושלם: סיום ושמירה, אחרי אישור |
-| **UP / DOWN** (שמאל) | במנוחה: חזרות הסט שנרשם, ‎+1 / ‎−1 |
+| **UP / DOWN** (שמאל) | במנוחה: חזרות הסט שנרשם, ‎+1 / ‎−1 (לא אחרי תרגיל בזמן) |
 | **BACK** (ימין למטה) | ביטול הפעולה האחרונה. כשאין אימון: יציאה מהאפליקציה |
 | **לחיצה ארוכה על BACK** | תפריט: סיום מנוחה, סיום אימון (עם אישור), יציאה מהאפליקציה |
 | **לחיצה ארוכה על UP**, או נגיעה ארוכה | אותו תפריט |
@@ -51,7 +57,8 @@
 
 ## בנייה אוטומטית ב־GitHub
 
-הקובץ `.github/workflows/garmin-watch.yml` רץ בכל שינוי תחת `workout-app/garmin/` (וגם ידנית).
+הקובץ `.github/workflows/garmin-watch.yml` רץ בכל שינוי תחת `workout-app/garmin/`, וגם בשינוי מזהה
+האפליקציה בצד הטלפון (`src/native/workoutSession.ts`) או בחוזה (`docs/V2-CONTRACTS.md`), וגם ידנית.
 בלי הגדרה נוספת הוא מריץ רק בדיקה עצמית (`tools/check.mjs`) ומסיים בהצלחה, ובסיכום הריצה כתוב
 איך להפעיל את הבנייה. ה־SDK של Garmin וקובצי המכשירים יורדים רק אחרי התחברות לחשבון Garmin, ולכן:
 
@@ -59,7 +66,8 @@
    ההתחברות משורת הפקודה לא יודעת לענות על קוד אימות, ונכשלת בחשבון שהוא פעיל בו.
 2. ב־GitHub, במאגר: **Settings → Secrets and variables → Actions → New repository secret**,
    ושני סודות: `GARMIN_USERNAME` (כתובת המייל של החשבון) ו־`GARMIN_PASSWORD`.
-3. רשות, תחת **Variables**: `GARMIN_SDK_VERSION` (ברירת מחדל `^9.3.0`) ו־`GARMIN_AGREEMENT_HASH`
+3. רשות, תחת **Variables**: `GARMIN_SDK_VERSION` (ברירת מחדל `9.2.0`, גרסה מדויקת, כדי ש־SDK חדש
+   לא ישבור את הבנייה בלי שינוי בקוד; לעבור לגרסה חדשה דרך המשתנה הזה) ו־`GARMIN_AGREEMENT_HASH`
    (קיבוע הסכם הרישיון של ה־SDK; בלעדיו הבנייה מקבלת את ההסכם הנוכחי).
 4. **Actions → Forma Garmin watch app → Run workflow**.
 
@@ -103,7 +111,8 @@ cd workout-app/garmin
 monkeyc -d epix2pro51mm -f monkey.jungle -o forma.prg -y /path/to/developer_key.der -w
 ```
 
-בדיקה עצמית בלי SDK: `node workout-app/garmin/tools/check.mjs`. סמל האפליקציה נוצר מחדש עם
+בדיקה עצמית בלי SDK: `node workout-app/garmin/tools/check.mjs` (ובדיקה שהיא תופסת טעויות נפוצות:
+`node workout-app/garmin/tools/check-mutations.mjs`). סמל האפליקציה נוצר מחדש עם
 `python3 workout-app/garmin/tools/make_icon.py`. מפתחות וקובצי `.prg` לא נכנסים ל־git (`garmin/.gitignore`).
 
 ## פתרון בעיות
@@ -115,7 +124,7 @@ monkeyc -d epix2pro51mm -f monkey.jungle -o forma.prg -y /path/to/developer_key.
 | אין רטט בסוף המנוחה | הרטט של השעון כבוי: **הגדרות → מערכת → צלילים ורטט**. גם מצב „נא לא להפריע“ עלול להשתיק. הרטט מגיע רק כשהאפליקציה פתוחה בשעון. |
 | רטט כפול או הודעה שמסתירה את המסך בסוף המנוחה | Garmin Connect מעביר לשעון גם את ההתראה של Forma בטלפון. אפשר לכבות את Forma בהתראות של Garmin Connect (הגדרות ההתראות של המכשיר → אפליקציות). |
 | לחיצה ארוכה על BACK לא פותחת תפריט | יש קושחות ששומרות את הלחיצה הזו לעצמן. לחיצה ארוכה על UP או נגיעה ארוכה במסך פותחות את אותו תפריט. |
-| „אין חיבור לטלפון“ באדום | Bluetooth כבוי, Garmin Connect לא פועל, או שהטלפון לא שלח עדכון יותר מדקה. השעון מבקש מצב מחדש כל 15 שניות. גם עדכון ישן, שחיכה בשעון מלפני פתיחת האפליקציה (למשל כש־Forma נסגרה בטלפון באמצע אימון), מוצג כך עד שמגיע עדכון חדש, והשעונים בו מקודמים לפי הזמן שעבר. |
+| „אין חיבור לטלפון“ באדום | Bluetooth כבוי, Garmin Connect לא פועל, או שהטלפון לא שלח עדכון יותר מדקה. השעון מבקש מצב מחדש כל 15 שניות. גם עדכון ישן, שחיכה בשעון מלפני פתיחת האפליקציה (למשל כש־Forma נסגרה בטלפון באמצע אימון), נספר מהרגע שהטלפון שלח אותו: השעונים בו מקודמים לפי הזמן שעבר, והשורה האדומה מופיעה כשעברו יותר מ־75 שניות מאז. |
 | החלקה ימינה באמצע אימון יוצאת מהאפליקציה | בחלק מהקושחות של Garmin החלקה ימינה מהקצה השמאלי היא תמיד „חזרה“, גם כשהאפליקציה מתעלמת ממנה. האימון ממשיך בטלפון; פותחים שוב את Forma בשעון והמצב חוזר. אפשר גם לכבות את מסך המגע בהגדרות המערכת של השעון. |
 | עברית עם מספרים מוצגת בסדר מוזר | השעון מסדר עברית לבד; טקסט מעורב (מספרים בתוך עברית) לא נבדק על השעון עצמו. אפשר לבחור **שפת השעון: English** ב־Forma. |
 
@@ -124,7 +133,11 @@ monkeyc -d epix2pro51mm -f monkey.jungle -o forma.prg -y /path/to/developer_key.
 - **What it is:** a Connect IQ watch app for the Epix Pro (Gen 2) 51 mm (`epix2pro51mm`, also
   built for 47 mm and 42 mm). The phone runs the workout; the watch shows it (idle, exercise
   intro, set timer, rest ring with countdown and the next set, workout complete) and sends presses
-  back. One vibration (plus a tone when watch tones are on) when the rest reaches zero.
+  back. One vibration (plus a tone when watch tones are on) when the rest reaches zero, also for a
+  rest brought back by undo. A bodyweight target reads "8 reps"; a timed set (plank) has no reps
+  row and UP / DOWN do nothing after it. The next-set line shows its target as "45 sec"; READY /
+  WORKING need a protocol addition for it (requested in `docs/v2-requests/garmin.md`). Long
+  exercise names go on two lines on the set screen instead of being cut.
 - **Buttons:** START or a tap = start / finish the set; UP / DOWN in rest = reps ±1 (sent half a
   second after the last press, kept on screen until the phone shows it); BACK = undo (leaves the
   app when no workout runs); long-press BACK, hold UP or touch-and-hold = menu (end rest, end
@@ -133,18 +146,23 @@ monkeyc -d epix2pro51mm -f monkey.jungle -o forma.prg -y /path/to/developer_key.
   ignores them, and BACK acts only on a press the watch saw going down).
 - **Phone:** Garmin Connect installed and the watch paired; Forma → Settings → Watch and controls
   → Garmin watch on. Watch language there picks English or Hebrew exercise names.
-- **CI:** add repository secrets `GARMIN_USERNAME` / `GARMIN_PASSWORD` (a free Garmin account with
-  two-step verification **off**; the command-line login cannot answer a code). Optional variables
-  `GARMIN_SDK_VERSION`, `GARMIN_AGREEMENT_HASH`. Without secrets the workflow only runs the
-  self-check and explains this in its summary.
+- **CI:** runs on changes under `workout-app/garmin/`, to the phone-side app id
+  (`src/native/workoutSession.ts`) or the contract (`docs/V2-CONTRACTS.md`), and manually. Add
+  repository secrets `GARMIN_USERNAME` / `GARMIN_PASSWORD` (a free Garmin account with two-step
+  verification **off**; the command-line login cannot answer a code). Optional variables
+  `GARMIN_SDK_VERSION` (default `9.2.0`, exact, so a new SDK cannot break the build on its own) and
+  `GARMIN_AGREEMENT_HASH`. Without secrets the workflow only runs the self-check (and its
+  mutation test) and explains this in its summary.
 - **Install:** download the artifact `forma-watch-<run>`, copy `forma.prg` to `GARMIN/APPS` over
   USB, eject. On macOS use OpenMTP (Finder does not mount MTP).
 - **Local build:** VS Code + Monkey C extension + SDK Manager; `monkeyc -d epix2pro51mm -f
   monkey.jungle -o forma.prg -y developer_key.der -w`. `node workout-app/garmin/tools/check.mjs`
   runs the checks that need no SDK.
-- **Link:** a press whose delivery fails, or does not finish within 8 s, is sent once more; when
-  that fails too the screen says "Phone not connected". A state that waited in the watch's mailbox from before the app opened
-  is counted forward by its age and shown as not connected until a fresh one arrives.
+- **Link:** a press whose delivery fails, or does not finish within 8 s, is sent once more (except
+  an undo that timed out: it may still arrive, and two copies would undo twice); when that fails
+  too the screen says "Phone not connected". A state that waited in the watch's mailbox from before the app opened
+  is counted forward by its age, and its age counts toward the 75 s after which the screen says
+  "Phone not connected" (and the watch asks again every 15 s).
 - **Troubleshooting:** app not found → the manifest id must equal `CONNECT_IQ_APP_ID`;
   "Update needed" → protocol mismatch, update the side it names; no vibration → watch sound and
   vibration settings / do not disturb; double buzz → turn Forma off in Garmin Connect
