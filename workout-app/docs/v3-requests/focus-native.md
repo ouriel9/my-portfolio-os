@@ -1,0 +1,41 @@
+# Requests to FOCUS-NATIVE
+
+## LOG row 3b: no LOG ends a set within 2 s of its start
+- What: in `working`, a LOG with `at − phaseStartedAt < LOG_GUARD_MS` does nothing.
+- Where: `WorkoutMirror.logSet` (before `pushUndo` in the WORKING branch).
+- Why: V3-CONTRACTS §11.1. A bouncy double tap on "▶ התחלת החזקה" lands on "■ סיום החזקה" (same
+  place, same set id): the first LOG starts the hold, and without this row the second ends it at
+  0 s. JS (`machine.ts` `log()`) already has the row; without it in the mirror the card shows a
+  rest that JS then drops.
+- Proposal: `if (WORKING.equals(cur.phase) && cmd.at - cur.phaseStartedAt < LOG_GUARD_MS) return false;`
+- Status: open
+
+## SET_NEXT keeps a negative load
+- What: `next {w}` with `w < 0` keeps the value.
+- Where: `WorkoutMirror.setNext` (`Math.max(0.0, cmd.w)`).
+- Why: for a bodyweight exercise the load is the ADDED load and negative means assistance
+  (`FocusValues.weightKg`); JS `SET_NEXT` does not clamp it, so the mirror would show another GO load.
+- Proposal: `Double w = cmd.hasW ? cmd.w : null;`
+- Status: open
+
+## The watch keys of §2.8 and the idle keys of §10.6
+- What: `WorkoutWatch` sends `ot`, `mm`, `pr`, `nr`, `gn`, `sk` as `toWatchState()` does
+  (`src/features/focus/sessionPlan.ts`, tested in `sessionPlan.test.ts`), and `ls` / `le`.
+- Where: `WorkoutWatch.java`, `garmin/source/Session.mc`.
+- Why: V3-WORKOUT-UX §2.8, V3-CONTRACTS §11.4. `workoutSession.android.test.ts` checks each group
+  ("oneTap", "idleAfterSave") all or none per side; once both sides have them, please make the check
+  unconditional (move the keys into `STATE_KEYS`).
+- Status: open
+
+## The v3 plugin methods
+- What: `refreshCard`, `openPromotionSettings`, `openSettings`, `restore`, the `'card'` event.
+- Where: `WorkoutSessionPlugin.java`.
+- Why: V3-CONTRACTS §10.3. `workoutSession.android.test.ts` checks them all or none; once they are
+  in, please add them to the unconditional `methods` list of that test.
+- Status: open
+
+## WorkoutLiveView reads the shared fixture
+- What: `WorkoutLiveViewTest` runs every case of `src/features/focus/__fixtures__/liveView.json`.
+- Where: `android/app/src/test/.../WorkoutLiveViewTest.java`.
+- Why: V3-WORKOUT-UX §2.1, format in V3-CONTRACTS §11.3 (every output key is present in `expect`).
+- Status: open
