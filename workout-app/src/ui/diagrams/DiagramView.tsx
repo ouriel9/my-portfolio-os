@@ -10,7 +10,8 @@
  *  - path    → SVG bar / hand path with start marker and direction arrow.
  *  - pulley  → SVG figure between one or two towers, the wheel at the body landmark.
  *  - tempo   → the rep as a timeline of phases with seconds (runs in the reading direction).
- *  - compare → good / bad side by side (stacked when narrow), check / cross marks + labels.
+ *  - compare → good / bad side by side (stacked when narrow), check / cross marks + labels; two
+ *              angles are drawn at one scale (each side's box holds both drawings' extents).
  * Theme tokens only (CSS variables), no gradients; physical angles are never mirrored in RTL,
  * text and timelines are. Every drawing has role="img" and an accessible name.
  */
@@ -42,7 +43,12 @@ export interface DiagramViewProps {
 /** Below this width a diagram drops to its compact type sizes (compare columns, small sheets). */
 const COMPACT_BELOW = 220
 
-export function DiagramView({ spec, exerciseId, size, className, label }: DiagramViewProps) {
+export function DiagramView(props: DiagramViewProps) {
+  return <DiagramBox {...props} />
+}
+
+/** DiagramView plus `peer`: the other side of a compare, so both angles share one scale. */
+function DiagramBox({ spec, exerciseId, size, className, label, peer }: DiagramViewProps & { peer?: DiagramSpec }) {
   const [ref, width] = useElementWidth<HTMLDivElement>()
   const compact = (size ?? Infinity) < COMPACT_BELOW || (width > 0 && width < COMPACT_BELOW)
   return (
@@ -52,7 +58,7 @@ export function DiagramView({ spec, exerciseId, size, className, label }: Diagra
       className={cn('mx-auto w-full min-w-0', className)}
       style={size ? { maxWidth: size } : undefined}
     >
-      <Diagram spec={spec} exerciseId={exerciseId} compact={compact} width={width} size={size} label={label} />
+      <Diagram spec={spec} exerciseId={exerciseId} compact={compact} width={width} size={size} label={label} peer={peer} />
     </div>
   )
 }
@@ -64,6 +70,7 @@ function Diagram({
   width,
   size,
   label,
+  peer,
 }: {
   spec: DiagramSpec
   exerciseId: string
@@ -71,12 +78,21 @@ function Diagram({
   width: number
   size?: number
   label?: string
+  peer?: DiagramSpec
 }) {
   switch (spec.kind) {
     case 'pose':
       return <PoseDiagram spec={spec} exerciseId={exerciseId} width={width} size={size} label={label} />
     case 'angle':
-      return <AngleDiagram spec={spec} exerciseId={exerciseId} compact={compact} containerWidth={Math.min(width, size ?? Infinity)} />
+      return (
+        <AngleDiagram
+          spec={spec}
+          exerciseId={exerciseId}
+          compact={compact}
+          containerWidth={Math.min(width, size ?? Infinity)}
+          peer={peer?.kind === 'angle' ? peer : undefined}
+        />
+      )
     case 'path':
       return <PathDiagram spec={spec} compact={compact} />
     case 'pulley':
@@ -103,7 +119,7 @@ function CompareDiagram({ spec, exerciseId }: { spec: CompareSpec; exerciseId: s
     <div role="group" aria-label={t.compareAria} className="@container w-full">
       {/* Side by side from ~two narrow phone columns up; stacked below that. */}
       <ul role="list" className="grid grid-cols-1 gap-x-4 gap-y-6 @[19rem]:grid-cols-2">
-        {sides.map((s) => (
+        {sides.map((s, i) => (
           <li key={String(s.good)} className="flex min-w-0 flex-col gap-3">
             <p className="flex items-start gap-2 self-stretch">
               <Mark good={s.good} />
@@ -114,7 +130,13 @@ function CompareDiagram({ spec, exerciseId }: { spec: CompareSpec; exerciseId: s
             </p>
             {/* A nested compare is invalid content; draw nothing rather than recurse. */}
             {s.spec.kind !== 'compare' && (
-              <DiagramView spec={s.spec} exerciseId={exerciseId} size={260} className="flex flex-1 flex-col justify-end" />
+              <DiagramBox
+                spec={s.spec}
+                exerciseId={exerciseId}
+                size={260}
+                peer={sides[1 - i].spec}
+                className="flex flex-1 flex-col justify-end"
+              />
             )}
           </li>
         ))}

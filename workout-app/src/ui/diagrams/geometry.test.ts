@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { PULLEY_HEIGHTS } from '@/core/types'
-import { angleDirection, arcPath, arrowHead, crossesZero, formatDegrees, labelAnchor, PULLEY_FRACTION, pathGeometry, polar, tempoShares, tempoTotal, TOWER_FRACTION } from './geometry'
+import { angleBox, angleDirection, angleLayout, arcPath, arrowHead, crossesZero, formatDegrees, labelAnchor, PULLEY_FRACTION, pathGeometry, polar, tempoShares, tempoTotal, TOWER_FRACTION } from './geometry'
 
 describe('diagram geometry', () => {
   it('maps math degrees to SVG space (y down)', () => {
@@ -70,5 +70,38 @@ describe('diagram geometry', () => {
     expect(s[1]).toBeCloseTo(0.14, 2)
     expect(s[2]).toBeGreaterThan(s[0])
     expect(tempoShares([{ sec: 0 }, { sec: 0 }])).toEqual([0.5, 0.5])
+  })
+
+  it('draws both sides of a joint compare at one scale', () => {
+    // cable-reverse-fly: arms almost straight (165–170°) vs bent to 100°.
+    const good = angleLayout({ subject: 'joint', from: 165, to: 170 }, 'stand')
+    const bad = angleLayout({ subject: 'joint', from: 100, to: 100 }, 'stand')
+    for (const containerPx of [156, 182, 328]) {
+      for (const compact of [true, false]) {
+        const a = angleBox([good, bad], { containerPx, compact })
+        const b = angleBox([bad, good], { containerPx, compact })
+        expect(b).toEqual(a)
+        // The joint labels stay inside the half-circle, so each side alone has that same box too.
+        expect(angleBox([good], { containerPx, compact })).toEqual(a)
+        expect(angleBox([bad], { containerPx, compact })).toEqual(a)
+      }
+    }
+    // A range label sits inside the angle it names, not past the element's tip.
+    const [label] = good.labels
+    expect(Math.hypot(label.at.x, label.at.y)).toBeLessThan(good.frame.tip)
+  })
+
+  it('gives any compare pair one viewBox whichever side asks', () => {
+    const pairs = [
+      [{ subject: 'torso', from: 0, to: -10 }, { subject: 'torso', from: 0, to: -30 }],
+      [{ subject: 'torso', from: 12, to: -3 }, { subject: 'torso', from: 25, to: -20 }],
+      [{ subject: 'bench', from: 30, to: 30 }, { subject: 'bench', from: 45, to: 45 }],
+      [{ subject: 'joint', from: 45, to: 60 }, { subject: 'joint', from: 90, to: 90 }],
+    ] as const
+    for (const [g, b] of pairs) {
+      const lg = angleLayout(g, 'sit')
+      const lb = angleLayout(b, 'sit')
+      expect(angleBox([lg, lb], { containerPx: 160, compact: true })).toEqual(angleBox([lb, lg], { containerPx: 160, compact: true }))
+    }
   })
 })

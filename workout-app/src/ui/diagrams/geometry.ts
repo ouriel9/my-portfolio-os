@@ -121,6 +121,139 @@ export function arrowHead(tip: Pt, dx: number, dy: number, size = 10): string {
   return `${r2(tip.x)},${r2(tip.y)} ${a.x},${a.y} ${b.x},${b.y}`
 }
 
+/* ───────────────────────── angle scenes ───────────────────────── */
+
+export type Posture = 'stand' | 'sit' | 'hang'
+
+/** How a torso figure's legs are drawn, from the exercise (no seat for a standing press). */
+export function postureFor(exerciseId: string): Posture {
+  if (/(^|-)seated(-|$)|lat-pulldown|leg-extension|machine|preacher/.test(exerciseId)) return 'sit'
+  if (/dip|hanging|pull-up|chin-up/.test(exerciseId)) return 'hang'
+  return 'stand'
+}
+
+export interface AngleFrame {
+  /** Radius of a single angle's arc and of a range's band. */
+  arc: { r: number; band: number }
+  /** Distance from the vertex to the end of the measured element. */
+  tip: number
+  /** What the drawing covers (the viewBox holds these). */
+  points: Pt[]
+}
+
+/**
+ * The fixed geometry of each angle scene, vertex at (0, 0), the measured element at direction
+ * `d` (AngleDiagram draws it; this is what the viewBox must hold).
+ */
+export function angleFrame(subject: AngleSubject, d: number, posture: Posture): AngleFrame {
+  switch (subject) {
+    case 'bench':
+      return {
+        arc: { r: 48, band: 88 },
+        tip: 104,
+        points: [polar(0, 0, 104, d), { x: -112, y: 0 }, { x: 76, y: 0 }, { x: 0, y: 52 }, polar(0, 0, 100, 180), polar(0, 0, 100, 90)],
+      }
+    case 'torso':
+      return {
+        // The band sits past the head, where the range stays visible beside a thick torso.
+        arc: { r: 46, band: 122 },
+        tip: 124,
+        points: [
+          polar(0, 0, 96, d),
+          polar(0, 0, 78, d),
+          { x: 0, y: -116 },
+          { x: -46, y: posture === 'sit' ? 56 : 96 },
+          { x: posture === 'sit' ? 96 : 70, y: 0 },
+          polar(0, 0, 100, 90 + 35),
+          polar(0, 0, 100, 90 - 35),
+        ],
+      }
+    case 'joint':
+      return {
+        arc: { r: 40, band: 72 },
+        tip: 96,
+        // The whole upper half-circle, so every joint angle (and both sides of a compare) gets
+        // the same box; its labels are placed inside it.
+        points: [{ x: -96, y: 0 }, { x: 96, y: 0 }, polar(0, 0, 96, 90), polar(0, 0, 96, d), { x: 0, y: 12 }],
+      }
+    case 'cable':
+      return {
+        arc: { r: 62, band: 108 },
+        tip: 162,
+        points: [{ x: -14, y: 0 }, { x: 160, y: 0 }, polar(0, 0, 150, d), polar(0, 0, 60, d + 30), polar(0, 0, 60, d - 30)],
+      }
+  }
+}
+
+export interface AngleLayout {
+  subject: AngleSubject
+  lo: number
+  hi: number
+  single: boolean
+  /** Torso and cable angles have a side (− back / below, + forward / above). */
+  signed: boolean
+  /** The direction (math degrees) of a diagram value. */
+  dir: (value: number) => number
+  /** The reference direction (horizontal / vertical / segment A). */
+  ref: number
+  /** A range's edge nearest the reference, when a thin arc should show what it is measured from. */
+  measure: number | null
+  frame: AngleFrame
+  labels: TextBox[]
+  /** Frame points plus a range's end points. */
+  points: Pt[]
+}
+
+/**
+ * Everything about an angle diagram except the drawing: directions, the reference, where the
+ * degree labels go, and the points the viewBox must hold.
+ * Labels: a single angle inside its arc (beside the element when the angle is small); a joint
+ * range the same way, from its near edge, so it stays inside the half-circle; other ranges past
+ * the element's tip, where nothing else is drawn; a range that crosses zero (a torso rocking 3°
+ * back to 12° forward) gets a number at each end.
+ */
+export function angleLayout(spec: { subject: AngleSubject; from: number; to: number }, posture: Posture): AngleLayout {
+  const { subject } = spec
+  const lo = Math.min(spec.from, spec.to)
+  const hi = Math.max(spec.from, spec.to)
+  const single = lo === hi
+  const signed = subject === 'torso' || subject === 'cable'
+  const dir = (v: number) => angleDirection(subject, v).element
+  const ref = angleDirection(subject, (lo + hi) / 2).reference
+  const frame = angleFrame(subject, dir((lo + hi) / 2), posture)
+  const crosses = signed && crossesZero(lo, hi)
+  const near = Math.abs(dir(lo) - ref) <= Math.abs(dir(hi) - ref) ? dir(lo) : dir(hi)
+  const measure = single || crosses || Math.abs(near - ref) < 6 ? null : near
+
+  const inside = (d: number, text: string): TextBox => {
+    const gap = d - ref
+    const at = Math.abs(gap) < 30 ? d + (gap >= 0 ? 22 : -22) : (d + ref) / 2
+    return { at: polar(0, 0, frame.arc.r + 12, at), deg: at, text }
+  }
+  const past = (d: number, text: string): TextBox => ({ at: polar(0, 0, frame.tip + 14, d), deg: d, text })
+
+  const labels: TextBox[] = []
+  if (single) labels.push(inside(dir(lo), formatDegrees(lo, lo)))
+  else if (crosses) labels.push(past(dir(lo), formatDegrees(lo, lo)), past(dir(hi), formatDegrees(hi, hi)))
+  else if (subject === 'joint') labels.push(inside(near, formatDegrees(lo, hi)))
+  else labels.push(past((dir(lo) + dir(hi)) / 2, formatDegrees(lo, hi)))
+
+  const points = single ? frame.points : [...frame.points, polar(0, 0, frame.tip, dir(lo)), polar(0, 0, frame.tip, dir(hi))]
+  return { subject, lo, hi, single, signed, dir, ref, measure, frame, labels, points }
+}
+
+/**
+ * One viewBox for one or more angle layouts: the two sides of a compare pass both, so they are
+ * drawn at the same scale (each side's box also holds the other's labels).
+ */
+export function angleBox(layouts: readonly AngleLayout[], opts: { containerPx: number; compact?: boolean }) {
+  return fitViewBox(
+    layouts.flatMap((l) => l.points),
+    layouts.flatMap((l) => l.labels),
+    { containerPx: opts.containerPx, maxHeightPx: opts.compact ? 160 : 220, fontPx: opts.compact ? 14 : 16, pad: 10 },
+  )
+}
+
 /* ───────────────────────── pulley ───────────────────────── */
 
 /**
