@@ -15,10 +15,16 @@ const throwing = {
 }
 
 describe('viewer mode persistence', () => {
-  it('defaults to clay', () => {
-    expect(DEFAULT_ANATOMY_MODE).toBe('clay')
-    expect(readAnatomyMode(memory())).toBe('clay')
-    expect(readAnatomyMode(null)).toBe('clay')
+  it('defaults to the work map (phase 5: every muscle drawn)', () => {
+    expect(DEFAULT_ANATOMY_MODE).toBe('work')
+    expect(readAnatomyMode(memory())).toBe('work')
+    expect(readAnatomyMode(null)).toBe('work')
+  })
+
+  it('an explicit choice wins over the default, clay included', () => {
+    const s = memory()
+    writeAnatomyMode('clay', s)
+    expect(readAnatomyMode(s)).toBe('clay')
   })
 
   it('remembers the choice per device under forma.demo3d.mode', () => {
@@ -34,8 +40,8 @@ describe('viewer mode persistence', () => {
   it('ignores unknown values and storage that throws', () => {
     const s = memory()
     s.setItem(ANATOMY_MODE_KEY, 'rainbow')
-    expect(readAnatomyMode(s)).toBe('clay')
-    expect(readAnatomyMode(throwing)).toBe('clay')
+    expect(readAnatomyMode(s)).toBe('work')
+    expect(readAnatomyMode(throwing)).toBe('work')
     expect(() => writeAnatomyMode('work', throwing)).not.toThrow()
   })
 })

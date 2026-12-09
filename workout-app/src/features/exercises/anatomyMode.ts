@@ -1,14 +1,15 @@
 /**
- * The 3D viewer's look (V3-SPEC §8.1, §10.3 row 27): Clay (default), Muscles or Work map, remembered per
- * device in localStorage. Storage can be missing or throw (private mode, blocked site data); the viewer
- * then simply starts in clay.
+ * The 3D viewer's look (V3-SPEC §8.1, §10.3 row 27): Clay, Muscles or Work map, remembered per device in
+ * localStorage. Since phase 5 (V3-SPEC §3: every muscle of the atlas is drawn) the work map is the
+ * default; an explicit choice, Clay included, is remembered and always wins. Storage can be missing or
+ * throw (private mode, blocked site data); the viewer then simply starts on the work map.
  */
 import { useCallback, useState } from 'react'
 
 export const ANATOMY_MODE_KEY = 'forma.demo3d.mode'
 export const ANATOMY_MODES = ['clay', 'muscles', 'work'] as const
 export type ViewerMode = (typeof ANATOMY_MODES)[number]
-export const DEFAULT_ANATOMY_MODE: ViewerMode = 'clay'
+export const DEFAULT_ANATOMY_MODE: ViewerMode = 'work'
 
 export const isViewerMode = (v: unknown): v is ViewerMode => typeof v === 'string' && (ANATOMY_MODES as readonly string[]).includes(v)
 

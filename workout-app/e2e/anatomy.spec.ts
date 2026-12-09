@@ -1,7 +1,8 @@
 /**
- * Exercise page › the 3D viewer's anatomy views (V3-SPEC §8.1, §10.3 rows 27–30): Clay by default,
- * Muscles and Work map from the segmented control, remembered on the device; the work-map legend;
- * "Muscles in this exercise" as text; a row opens the region sheet with its evidence and sources.
+ * Exercise page › the 3D viewer's anatomy views (V3-SPEC §8.1, §10.3 rows 27–30): the work map by
+ * default (phase 5: every muscle is drawn), Clay and Muscles from the segmented control, an explicit
+ * choice remembered on the device; the work-map legend; "Muscles in this exercise" as text; a row
+ * opens the region sheet with its evidence and sources.
  */
 import { expect, test } from '@playwright/test'
 import { BENCH, onboard } from './support'
@@ -18,13 +19,11 @@ test('anatomy views: mode switch, legend, muscle list, region sheet, remembered 
   await expect(page.getByRole('status').filter({ hasText: 'טעינת ההדגמה בתלת־ממד' })).toHaveCount(0, { timeout: 75_000 })
 
   const modes = page.getByRole('group', { name: 'תצוגת הדמות' })
-  // the default is clay, with the v2 muscle legend
-  await expect(modes.getByRole('button', { name: 'חימר', exact: true })).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.getByText('מאמץ יחסי בתרגיל הזה, לא מדידת EMG')).toHaveCount(0)
-
-  // Work map: legend with its "not EMG" note, and the muscle list as text
-  await modes.getByRole('button', { name: 'מפת עבודה', exact: true }).click()
+  // the default is the work map (nothing chosen yet on this device): legend with its "not EMG" note,
+  // and the muscle list as text
+  expect(await page.evaluate(() => localStorage.getItem('forma.demo3d.mode'))).toBeNull()
   await expect(modes.getByRole('button', { name: 'מפת עבודה', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(modes.getByRole('button', { name: 'חימר', exact: true })).toHaveAttribute('aria-pressed', 'false')
   const legend = page.getByRole('region', { name: 'מקרא מפת העבודה' })
   await expect(legend).toBeVisible()
   for (const word of ['גבוה', 'בינוני', 'נמוך', 'מייצב', 'ראיות מוגבלות או שנויות במחלוקת']) {
@@ -57,6 +56,19 @@ test('anatomy views: mode switch, legend, muscle list, region sheet, remembered 
     'true',
   )
   expect(await page.evaluate(() => localStorage.getItem('forma.demo3d.mode'))).toBe('muscles')
+
+  // Clay: the plain figure with the v2 muscle legend (no work-map legend, no region list); an explicit
+  // Clay wins over the work-map default
+  await page.getByRole('group', { name: 'תצוגת הדמות' }).getByRole('button', { name: 'חימר', exact: true }).click()
+  await expect(legend).toHaveCount(0)
+  await expect(list).toHaveCount(0)
+  await expect(page.getByText('מאמץ יחסי בתרגיל הזה, לא מדידת EMG')).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('group', { name: 'תצוגת הדמות' }).getByRole('button', { name: 'חימר', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  expect(await page.evaluate(() => localStorage.getItem('forma.demo3d.mode'))).toBe('clay')
 
   expect(errors, 'uncaught page errors').toEqual([])
 })
@@ -116,8 +128,7 @@ test('anatomy settings: volume switch with its change sheet, reasoning-only spli
   // reasoning-only splits: the pushdown's long head drops from high (uniform) to medium (its split)
   const splits = page.getByRole('switch', { name: /הצגת פיצולים משוערים/ })
   await expect(splits).not.toBeChecked()
-  // the muscle list shows outside Clay; the view is remembered per device
-  await page.evaluate(() => localStorage.setItem('forma.demo3d.mode', 'work'))
+  // the muscle list shows outside Clay (the work map is the default view)
   const longHead = async () => {
     await page.goto('./#/exercises/rope-triceps-pushdown')
     const list = page.getByRole('region', { name: 'השרירים בתרגיל' })
