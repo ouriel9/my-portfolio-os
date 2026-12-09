@@ -17,7 +17,7 @@
 import { liveQuery } from 'dexie'
 import { db } from '@/core/db'
 import { IOS_REST_NOTIFICATION_ID } from '@/core/notificationIds'
-import { DEFAULT_SETTINGS } from '@/core/repo'
+import { DEFAULT_SETTINGS, withSettingsDefaults } from '@/core/repo'
 import type { Settings } from '@/core/types'
 import { getLocale, subscribeLocale } from '@/i18n'
 import { initRestTimerBridge, RestTimer, type RestTimerStrings } from '@/native/restTimer'
@@ -49,7 +49,7 @@ function watchSettings() {
     settingsSub = liveQuery(() => db.settings.get('app')).subscribe({
       next: (s) => {
         const prev = settings
-        settings = { ...DEFAULT_SETTINGS, ...s }
+        settings = withSettingsDefaults(s)
         if (settings.restSound !== prev.restSound || settings.restVibration !== prev.restVibration) {
           alertSettingsListeners.forEach((fn) => fn())
         }

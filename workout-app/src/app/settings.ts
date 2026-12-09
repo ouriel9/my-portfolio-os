@@ -5,7 +5,7 @@
  */
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '@/core/db'
-import { DEFAULT_SETTINGS, updateSettings } from '@/core/repo'
+import { updateSettings, withSettingsDefaults } from '@/core/repo'
 import type { Settings, ThemePref, Units } from '@/core/types'
 import { getLocale, setLocale } from '@/i18n'
 
@@ -29,16 +29,17 @@ function writeMirror(s: Settings) {
   }
 }
 
-const initial: Settings = { ...DEFAULT_SETTINGS, ...readMirror(), locale: getLocale() }
+// v3: one merge rule with getSettings (withSettingsDefaults), so distanceUnit follows the mirrored units.
+const initial: Settings = withSettingsDefaults({ ...readMirror(), locale: getLocale() })
 
 export function useSettings(): Settings {
   const s = useLiveQuery(() => db.settings.get('app'), [])
-  return s ? { ...DEFAULT_SETTINGS, ...s } : initial
+  return s ? withSettingsDefaults(s) : initial
 }
 
 export async function setSettings(patch: Partial<Omit<Settings, 'id'>>) {
   await updateSettings(patch)
-  const s = { ...DEFAULT_SETTINGS, ...(await db.settings.get('app')) }
+  const s = withSettingsDefaults(await db.settings.get('app'))
   writeMirror(s)
   if (patch.locale) setLocale(patch.locale)
   if (patch.theme) applyTheme(patch.theme)
