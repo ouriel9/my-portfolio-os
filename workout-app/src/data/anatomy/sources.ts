@@ -599,6 +599,13 @@ export const SOURCES = {
     kind: 'anatomy', peerReviewed: true, verified: 'recalled',
     supports: 'Modelling pennation of the deltoid parts and the triceps heads: the drawn fibre angles (3D only, no work level).',
   },
+  garner2000: {
+    authors: 'Garner BA, Pandy MG', year: 2000,
+    title: 'The obstacle-set method for representing muscle paths in musculoskeletal models',
+    venue: 'Comput Methods Biomech Biomed Engin 3(1):1-30',
+    kind: 'anatomy', peerReviewed: true, verified: 'recalled',
+    supports: 'Lines of action wrapped over smooth obstacles (the humeral head for the deltoid): the computed lengths only (3D, no work level).',
+  },
   pelland2026: {
     authors: 'Pelland JC, et al.', year: 2026,
     title: 'The resistance training dose response: meta-regressions exploring the effects of weekly volume and frequency on muscle hypertrophy and strength gains',

@@ -8,7 +8,9 @@ import { getClip } from '../clips/registry'
 import { evaluateClip } from '../clips/evaluate'
 import { REST_POSE } from '../rig/body'
 import { sideMuscles } from './ids'
-import { HOLD_RATE, INSET_SLOT, MAX_BULGE, MuscleMechanics, STRETCHED, bulgeOffset, classify, lengthCurve, measuredRegions, muscleLength } from './mechanics'
+import { HOLD_RATE, INSET_SLOT, MAX_BULGE, MuscleMechanics, STRETCHED, bulgeOffset, classify, lengthCurve, measuredRegions, muscleLength, regionLength, worldWraps, wrappedSegment } from './mechanics'
+import { fibreControls } from './sheet'
+import { dist, type V3 } from '../rig/math'
 
 const pecs = sideMuscles(REST_POSE.frames)
 
@@ -100,6 +102,53 @@ describe('muscle mechanics', () => {
       maxGap = Math.max(maxGap, long - medial)
     }
     expect(maxGap).toBeGreaterThan(0.05)
+  })
+
+  it('wraps a straight piece over a sphere or a cylinder only where it would pass through it', () => {
+    const sphere = { kind: 'sphere' as const, centre: [0, 0, 0] as V3, radius: 1, axis: [0, 1, 0] as V3 }
+    // misses: the straight length
+    expect(wrappedSegment([-2, 1.2, 0], [2, 1.2, 0], [sphere])).toBeCloseTo(4, 9)
+    // through the middle: two tangents of √3 and the arc between them (π − 2·π/3 … = π/3)
+    expect(wrappedSegment([-2, 0, 0], [2, 0, 0], [sphere])).toBeCloseTo(2 * Math.sqrt(3) + Math.PI / 3, 9)
+    // continuous at the graze, never shorter than the chord, no NaN with an end inside
+    const just = (y: number) => wrappedSegment([-2, y, 0], [2, y, 0], [sphere])
+    expect(Math.abs(just(0.999999) - just(1.000001))).toBeLessThan(1e-4)
+    for (const y of [0, 0.3, 0.7, 0.99]) expect(just(y)).toBeGreaterThan(4)
+    expect(wrappedSegment([0.2, 0, 0], [2, 0.1, 0], [sphere])).toBeCloseTo(dist([0.2, 0, 0], [2, 0.1, 0]), 9)
+    // a cylinder along y: the wrap across the axis, and the axial run on a helix
+    const cyl = { ...sphere, kind: 'cylinder' as const }
+    const across = 2 * Math.sqrt(3) + Math.PI / 3
+    expect(wrappedSegment([-2, 0, 0], [2, 3, 0], [cyl])).toBeCloseTo(Math.hypot(across, 3), 9)
+    expect(wrappedSegment([-2, 0, 1.5], [2, 3, 1.5], [cyl])).toBeCloseTo(dist([-2, 0, 1.5], [2, 3, 1.5]), 9)
+  })
+
+  it('wraps the deltoid over the humeral head: never shorter than its chord, longer with the arm behind the body', () => {
+    const delt = pecs.find((m) => m.def.id === 'deltoid' && m.side === 'l')!
+    expect(delt.wraps).toHaveLength(1)
+    const clip = getClip('barbell-back-squat')!
+    let longer = 0
+    for (let i = 0; i < 24; i++) {
+      const f = evaluateClip(clip, i / 24).solved.frames
+      expect(worldWraps(delt, f)[0].centre.every(Number.isFinite)).toBe(true)
+      for (const b of bandsOf(delt.def)) {
+        const ctrl = fibreControls(delt, f, (b.u[0] + b.u[1]) / 2, true)
+        let chord = 0
+        for (let k = 1; k < ctrl.length; k++) chord += dist(ctrl[k - 1], ctrl[k])
+        const L = regionLength(delt, b, f)
+        expect(L).toBeGreaterThanOrEqual(chord - 1e-12)
+        if (L > chord + 0.002) longer++
+      }
+    }
+    // the bar on the back pulls the arms behind the body: the anterior part wraps the head
+    expect(longer).toBeGreaterThan(0)
+  })
+
+  it('measures each part of the pec on its own line with the twisted insertion (the lower fibres reach higher)', () => {
+    const pec = pecs.find((m) => m.def.id === 'pectoralis-major' && m.side === 'l')!
+    const crestY = (id: string) => pec.lines.get(id as never)!.insertion.pts[0][1]
+    // y runs down the humerus: the clavicular part inserts lowest, the abdominal part highest
+    expect(crestY('pec-major.clavicular')).toBeGreaterThan(crestY('pec-major.sternocostal'))
+    expect(crestY('pec-major.sternocostal')).toBeGreaterThan(crestY('pec-major.abdominal'))
   })
 
   it('the bulge is off for the pec (§8.1 lists the muscles that bulge) and never exceeds 6 mm', () => {

@@ -14,20 +14,79 @@
  */
 import { type MuscleDef, type MuscleRegion, bandsOf, insetOf } from '@/data/anatomy/muscles'
 import type { RegionId } from '@/data/anatomy/regions'
-import { type V3, dist } from '../rig/math'
+import { type V3, dist, dot, normalize, scale, sub, toWorld } from '../rig/math'
 import type { SolvedPose } from '../rig/pose'
 import { MAX_BANDS } from './pattern'
 import { type Frames, type SideMuscle, fibreControls } from './sheet'
 
-const polyLength = (pts: readonly V3[]) => {
-  let L = 0
-  for (let i = 1; i < pts.length; i++) L += dist(pts[i - 1], pts[i])
+/** A wrap obstacle in world space for one pose. */
+export interface WorldWrap {
+  kind: 'sphere' | 'cylinder'
+  centre: V3
+  radius: number
+  axis: V3
+}
+
+/** The muscle's wrap obstacles placed by the pose's segment frames. */
+export function worldWraps(m: SideMuscle, frames: Frames): WorldWrap[] {
+  return m.wraps.map((w) => {
+    const f = frames[w.seg]
+    const c = toWorld(f, w.centre)
+    const tip = toWorld(f, [w.centre[0] + w.axis[0], w.centre[1] + w.axis[1], w.centre[2] + w.axis[2]])
+    return { kind: w.kind, centre: c, radius: w.radius, axis: normalize(sub(tip, c)) }
+  })
+}
+
+/**
+ * Shortest length from a to b around a circle or sphere of radius r at the origin (a, b relative to
+ * its centre), when the straight piece passes through it: tangent + arc + tangent in the plane of a, b
+ * and the centre. The straight length otherwise, and when either end lies inside (no wrap defined).
+ */
+function wrapAroundOrigin(a: V3, b: V3, r: number): number {
+  const straight = dist(a, b)
+  const da = Math.hypot(a[0], a[1], a[2])
+  const db = Math.hypot(b[0], b[1], b[2])
+  if (da <= r || db <= r || straight < 1e-9) return straight
+  // closest point of the segment to the centre
+  const ab = sub(b, a)
+  const t = Math.min(1, Math.max(0, -dot(a, ab) / dot(ab, ab)))
+  const q: V3 = [a[0] + ab[0] * t, a[1] + ab[1] * t, a[2] + ab[2] * t]
+  if (Math.hypot(q[0], q[1], q[2]) >= r) return straight
+  const cos = Math.min(1, Math.max(-1, dot(a, b) / (da * db)))
+  const arc = Math.acos(cos) - Math.acos(r / da) - Math.acos(r / db)
+  return Math.sqrt(da * da - r * r) + Math.sqrt(db * db - r * r) + r * Math.max(0, arc)
+}
+
+/** Length of one straight piece of a line of action, wrapped over the obstacles it passes through. */
+export function wrappedSegment(a: V3, b: V3, wraps: readonly WorldWrap[]): number {
+  let L = dist(a, b)
+  for (const w of wraps) {
+    const ra = sub(a, w.centre)
+    const rb = sub(b, w.centre)
+    if (w.kind === 'sphere') {
+      L = Math.max(L, wrapAroundOrigin(ra, rb, w.radius))
+      continue
+    }
+    // cylinder: the wrap in the plane across the axis, then the helix's length with the axial run
+    const ha = dot(ra, w.axis)
+    const hb = dot(rb, w.axis)
+    const pa = sub(ra, scale(w.axis, ha))
+    const pb = sub(rb, scale(w.axis, hb))
+    const across = wrapAroundOrigin(pa, pb, w.radius)
+    L = Math.max(L, Math.hypot(across, hb - ha))
+  }
   return L
 }
 
-/** Polyline length of the sheet's line of action at u (default: the middle fibre). */
+const polyLength = (pts: readonly V3[], wraps: readonly WorldWrap[] = []) => {
+  let L = 0
+  for (let i = 1; i < pts.length; i++) L += wraps.length ? wrappedSegment(pts[i - 1], pts[i], wraps) : dist(pts[i - 1], pts[i])
+  return L
+}
+
+/** Length of the sheet's line of action at u (default: the middle fibre), over its wrap obstacles. */
 export function muscleLength(m: SideMuscle, frames: Frames, u = 0.5): number {
-  return polyLength(fibreControls(m, frames, u, true))
+  return polyLength(fibreControls(m, frames, u, true), worldWraps(m, frames))
 }
 
 /** World points of the sheet's line of action at u (dev overlay). */
@@ -41,9 +100,9 @@ export function regionLineOfAction(m: SideMuscle, region: Pick<MuscleRegion, 'id
   return own ? fibreControls(own, frames, 0.5, true) : fibreControls(m, frames, (region.u[0] + region.u[1]) / 2, true)
 }
 
-/** Length of a region's line of action (`regionLineOfAction`). */
+/** Length of a region's line of action (`regionLineOfAction`), over the muscle's wrap obstacles. */
 export function regionLength(m: SideMuscle, region: Pick<MuscleRegion, 'id' | 'u'>, frames: Frames): number {
-  return polyLength(regionLineOfAction(m, region, frames))
+  return polyLength(regionLineOfAction(m, region, frames), worldWraps(m, frames))
 }
 
 /** A region of a muscle by id (throws when the muscle has no such region). */

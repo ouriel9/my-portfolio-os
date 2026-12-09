@@ -101,6 +101,22 @@ export interface MuscleLine {
 }
 
 /**
+ * A smooth obstacle the computed line of action wraps over wherever a straight piece of it would pass
+ * through: a sphere (the humeral head) or a cylinder with an axis (obstacle-set method, Garner & Pandy
+ * 2000 [recalled]). Lengths only: the drawn sheet is not changed. Centre and axis in the frame of `seg`
+ * (bind pose, the figure's left).
+ */
+export interface WrapSurface {
+  seg: AnatSegment
+  kind: 'sphere' | 'cylinder'
+  centre: Vec3
+  radius: number
+  /** The cylinder's axis (unit). */
+  axis?: Vec3
+  ref: string
+}
+
+/**
  * A named part of the muscle, as a box in (u, v). Missing `v` = the whole length.
  *
  * A whole-length region is also a band of the sheet for the renderer (at most three per muscle, with
@@ -188,6 +204,8 @@ export interface MuscleDef {
    * v, or all of the skin of one body part (`seg`: the mannequin's arm or leg mesh).
    */
   covered?: readonly MuscleCover[]
+  /** Obstacles the computed lines of action (the sheet's and every region's own) wrap over. */
+  wrapSurfaces?: readonly WrapSurface[]
   /** Fibre-direction references for the ±15° test ([ana §6.3] #3). */
   fibreChecks: readonly FibreCheck[]
   /** Where the placement and the fibre direction were checked. */
@@ -213,8 +231,19 @@ export interface MuscleDef {
  * Simplification (documented, V3-SPEC §8.5 "never sharper than the data"): the tendon is bilaminar
  * and twisted (the lower fibres insert higher on the crest, deep to the clavicular ones). A surface
  * sheet cannot fold under itself, so the insertion line is written top to bottom without the twist;
- * its ends lie 3 cm apart, inside the pale tendon zone.
+ * its ends lie 3 cm apart, inside the pale tendon zone. The computed lengths keep the twist: each part
+ * has its own line from the middle of its origin to its own end of the crest (clavicular lowest,
+ * abdominal highest), so the drawing's simplification does not stretch the lower fibres overhead.
  */
+/** The crest of the greater tubercle (upper-arm frame), top to bottom: the drawn insertion's ends. */
+const PEC_CREST = { high: [-0.014, 0.058, 0.049], mid: [-0.014, 0.073, 0.05], low: [-0.012, 0.088, 0.05] } as const
+
+/** A pec part's line of action: one origin point on the thorax straight to its point on the crest. */
+const pecLine = (origin: Vec3, crest: Vec3): MuscleLine => ({
+  origin: { seg: 'thorax', pts: [origin] },
+  insertion: { seg: 'UpperArm', pts: [crest] },
+})
+
 export const PEC_MAJOR: MuscleDef = {
   id: 'pectoralis-major',
   layer: 'superficial',
@@ -264,9 +293,11 @@ export const PEC_MAJOR: MuscleDef = {
   tendon: { proximal: 0.03, distal: 0.16 },
   belly: { thickness: 0.009, peakV: 0.42, peakU: 0.62 },
   regions: [
-    { id: 'pec-major.clavicular', u: [0, 0.3] },
-    { id: 'pec-major.sternocostal', u: [0.3, 0.85] },
-    { id: 'pec-major.abdominal', u: [0.85, 1] },
+    // Each part is measured on its own line, with the twisted insertion the drawn sheet leaves out:
+    // the clavicular fibres reach lowest on the crest, the abdominal ones highest (Gray 1918).
+    { id: 'pec-major.clavicular', u: [0, 0.3], line: pecLine([0.058, 0.292, 0.097], PEC_CREST.low) },
+    { id: 'pec-major.sternocostal', u: [0.3, 0.85], line: pecLine([0.012, 0.177, 0.158], PEC_CREST.mid) },
+    { id: 'pec-major.abdominal', u: [0.85, 1], line: pecLine([0.056, 0.048, 0.151], PEC_CREST.high) },
   ],
   appMuscle: ['upper-chest', 'chest'],
   crosses: ['shoulder'],
@@ -338,7 +369,10 @@ const P = (p: readonly [number, number, number]): Vec3 => r4([p[0], p[1], p[2]])
  * length follows abduction, flexion and extension. The line of action is the straight line between
  * them: a wrap point fixed on the humeral head swings behind the acromion when the arm goes overhead
  * in external rotation (the dumbbell press) and made the anterior part lengthen while it presses;
- * the vias here only shape the sheet on the skin.
+ * the vias here only shape the sheet on the skin. Where that straight line would cut through the
+ * humeral head (the arm by the side or behind the body) it wraps over a sphere about the joint centre
+ * instead (`wrapSurfaces`): a sphere has no orientation, so it cannot swing with the arm's rotation.
+ * Its radius, 3 cm, is the head's (about 2.4 cm [recalled]) plus about half the deltoid's thickness.
  *
  * Drawn on the arm's skin only: the arm mesh carries the shoulder cap, and keeping the deltoid off the
  * torso means it never stretches across the seam when the arm goes overhead (V3-SPEC §8.7 #4).
@@ -387,6 +421,9 @@ export const DELTOID: MuscleDef = {
   crosses: ['shoulder'],
   fibreLines: 30,
   bulge: 1.5,
+  wrapSurfaces: [
+    { seg: 'UpperArm', kind: 'sphere', centre: [0, 0, 0], radius: 0.03, ref: 'garner2000: obstacle-set wrapping over the humeral head [recalled]' },
+  ],
   fibreChecks: [
     // anterior part, seen from the front: down and out (obliquely backward and lateralward)
     { u: 0.08, v: 0.5, angleDeg: -62, ref: 'gray1918: the anterior fibres pass obliquely backward and lateralward' },

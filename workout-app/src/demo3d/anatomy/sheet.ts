@@ -10,7 +10,7 @@
  * (x → −x) of every bind-pose point and re-expresses it in the right segment's frame, so the right
  * attachments then follow the right limb's own pose.
  */
-import type { Attachment, AnatSegment, MuscleDef, MuscleLine, Vec3 } from '@/data/anatomy/muscles'
+import type { Attachment, AnatSegment, MuscleDef, MuscleLine, Vec3, WrapSurface } from '@/data/anatomy/muscles'
 import { AXIAL_SEGMENTS, bandsOf } from '@/data/anatomy/muscles'
 import type { RegionId } from '@/data/anatomy/regions'
 import { type Frame, type V3, add, cross, dist, dot, normalize, scale, sub, toLocal, toWorld } from '../rig/math'
@@ -74,6 +74,15 @@ export interface SideLine {
   insertion: SideAttachment
 }
 
+/** A wrap obstacle resolved for one side: centre and axis in that side's segment frame. */
+export interface SideWrap {
+  seg: SegmentId
+  kind: 'sphere' | 'cylinder'
+  centre: V3
+  radius: number
+  axis: V3
+}
+
 /** A muscle resolved for one side, with its attachments in that side's segment frames. */
 export interface SideMuscle extends SideLine {
   def: MuscleDef
@@ -82,6 +91,14 @@ export interface SideMuscle extends SideLine {
   id: number
   /** Regions with a line of action of their own (`MuscleRegion.line`). */
   lines: ReadonlyMap<RegionId, SideLine>
+  /** Obstacles every computed line of this muscle wraps over (`MuscleDef.wrapSurfaces`). */
+  wraps: readonly SideWrap[]
+}
+
+function resolveWrap(w: WrapSurface, side: Side, rest: Frames): SideWrap {
+  const a = w.axis ?? [0, 1, 0]
+  const [c, tip] = resolveAttachment({ seg: w.seg, pts: [w.centre, [w.centre[0] + a[0], w.centre[1] + a[1], w.centre[2] + a[2]]] }, side, rest).pts
+  return { seg: segmentOf(w.seg, side), kind: w.kind, centre: c, radius: w.radius, axis: normalize(sub(tip, c)) }
 }
 
 function resolveLine(l: MuscleLine, side: Side, rest: Frames): SideLine {
@@ -95,7 +112,8 @@ function resolveLine(l: MuscleLine, side: Side, rest: Frames): SideLine {
 export function resolveMuscle(def: MuscleDef, side: Side, id: number, rest: Frames): SideMuscle {
   const lines = new Map<RegionId, SideLine>()
   for (const r of def.regions) if (r.line) lines.set(r.id, resolveLine(r.line, side, rest))
-  return { def, side, id, ...resolveLine(def, side, rest), lines }
+  const wraps = (def.wrapSurfaces ?? []).map((w) => resolveWrap(w, side, rest))
+  return { def, side, id, ...resolveLine(def, side, rest), lines, wraps }
 }
 
 /** World point of a resolved attachment at u, for a set of frames (bind pose or a solved pose). */

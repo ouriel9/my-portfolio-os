@@ -7,7 +7,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import type * as THREE from 'three'
 import { MUSCLE_DEFS, coversAnother } from '@/data/anatomy/muscles'
-import { REST_POSE, anatomyBakeStats, anatomySheets, buildMannequinGeometry } from '../rig/body'
+import { REST_POSE, anatomyBakeStats, anatomySheets, buildMannequinGeometry, clearMannequinGeometryCache } from '../rig/body'
 import type { V3 } from '../rig/math'
 import { candidatesAt, closestBary, coveredAt, coveredOn, reliefAt } from './bake'
 import { anatId, sideMuscles } from './ids'
@@ -104,11 +104,13 @@ describe('anatomy bake', () => {
     const st = anatomyBakeStats()!
     expect(st.ms).toBeGreaterThan(0)
     // The first bake in this file also pays for JIT warm-up, and shared CI runners vary from run to run
-    // (425 ms once against 400), so the node bound is checked on the best of three warm bakes. The
-    // browser figure against the 200 ms budget is in the report.
+    // (425 ms once against 400), so the node bound is checked on the best of three warm bakes (the
+    // cache is dropped each time: a cached build would only report the cold bake again). The browser
+    // figure against the 200 ms budget is in the report.
     let best = st.ms
     for (let i = 0; i < 3; i++) {
-      buildMannequinGeometry().dispose()
+      clearMannequinGeometryCache()
+      buildMannequinGeometry()
       best = Math.min(best, anatomyBakeStats()!.ms)
     }
     expect(best).toBeLessThan(400)

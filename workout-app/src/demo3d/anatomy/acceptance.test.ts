@@ -84,11 +84,14 @@ describe('every clip through the mechanics of every muscle part', () => {
             const j = m.id * MECH_SLOTS + b
             const name = `${id} ${m.def.id}.${m.side} band ${b} t=${(i / SAMPLES).toFixed(2)}`
             expect(Number.isFinite(mech.ratio[j]) && Number.isFinite(mech.rate[j]), name).toBe(true)
-            // positive and bounded. The extremes are the pec's straight lines (they do not wrap the
-            // ribs, a known gap): the abdominal part about 1.8 with the arm overhead, the clavicular
-            // part about 0.4 with the arms crossed in front (the start of the reverse fly)
+            // positive and bounded. The extremes are the pec's chords: the abdominal part about 1.6
+            // with the arm overhead (its own line to the top of the crest: the twisted insertion), the
+            // clavicular part about 0.4 with the arms crossed past the midline (the start of the
+            // reverse fly), where the real muscle bunches up in front of the chest. Nothing drawn
+            // reads the size of that extreme: the glow timing reads the sign of the rate, and the pec
+            // does not bulge
             expect(mech.ratio[j], name).toBeGreaterThan(0.3)
-            expect(mech.ratio[j], name).toBeLessThan(2)
+            expect(mech.ratio[j], name).toBeLessThan(m.def.id === 'pectoralis-major' ? 1.7 : 1.5)
             expect(Math.abs(bulgeOffset(m.def, 1, mech.ratio[j])), name).toBeLessThanOrEqual(MAX_BULGE)
           })
         }

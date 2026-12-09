@@ -770,6 +770,14 @@ function headGeometry(): THREE.BufferGeometry {
 
 let cache: THREE.BufferGeometry | null = null
 
+/**
+ * Drop the cached geometry so the next `buildMannequinGeometry` bakes again (tests: warm bake timings).
+ * Views that hold the old geometry keep it; it is not disposed here.
+ */
+export function clearMannequinGeometryCache(): void {
+  cache = null
+}
+
 /** The whole mannequin as one skinned geometry (cached, shared between instances). */
 export function buildMannequinGeometry(): THREE.BufferGeometry {
   if (cache) return cache
