@@ -56,6 +56,8 @@ Files marked `// V2-STUB owner: <ROLE>` have their final signatures; the owner r
 - `setExerciseMemo(exerciseId, items): Promise<ExerciseMemo | null>` — trims, drops empty rows, `[]` deletes. Mirrored into `ExercisePrefs.setup` (label = key) so the classic workout card shows the same notes; `saveExercisePrefs({ setup })` mirrors the other way.
 - `cleanMemoItems(items)`
 - `getMeta<T>(key)`, `setMeta<T>(key, value)`, `deleteMeta(key)`
+- `activateProgram(programId | null)`: sets `settings.activeProgramId` and writes the `schedule.active` record (`{ programId, since }`) in one transaction; does nothing when the program is already active. Every path that changes the active program records it: through this helper (`deleteProgram`'s fallback, seed / `installTemplate(…, makeActive)`, onboarding's program choice) or the programs feature's equivalents in the same transaction (`setActiveProgram`, `archiveProgram`, `restoreProgram` in `src/features/programs/data.ts`, whose undo puts the old record back).
+- `duplicateProgram(pid, nameSuffix)` copies the fixed days (remapped to the copy's workout ids) and the plan history rows (`schedule.since:` / `schedule.changed:`), so the copy's week reads like the source's.
 - `focusStateKey(sessionId)` = `` `focus:${sessionId}` `` — where FOCUS persists `FocusState`. `finishSession` / `discardSession` delete it; backup import clears all `focus:*` rows.
 - Backup: `exerciseMemos` is exported / imported (older backups rebuild memos from `exercisePrefs[].setup`). `meta` is not backed up.
 - Backup format id: `BACKUP_FORMAT` stays `'forma-backup'` after the rename to Spotter, in new exports too: every backup saved before the rename carries it, and an older build can restore a new backup only while it stays. Only the offered file name changed (`spotter-backup-<day>.json`, `spotter-sets-<day>.csv`); import never looks at the name. Test: `src/features/settings/backup.test.ts` ("backups made before the rename to Spotter").
@@ -141,9 +143,9 @@ Both rules are enforced: `scripts/cue-rules.mjs` (an arrow at a muscle id; `in` 
 |---|---|---|
 | `@/demo3d/still/PoseStill` → `PoseStill` | `{ exerciseId; phase; view: PoseView; highlight?: string[]; overlays?: PoseOverlay[]; size?: number (px, default 240); label?: string; className? }` | CLIPS |
 | `@/ui/diagrams/DiagramView` → `DiagramView` | `{ spec: DiagramSpec; exerciseId; size?: number; className? }` | CUE-UI |
-| `@/features/exercises/components/RichCues` → `RichCues` | `{ exerciseId; cues?: RichCue[]; limit?: number; compact?: boolean; className? }` — each row has a 44 px "?" opening `CueSheet`; falls back to flat cues | CUE-UI |
+| `@/features/exercises/components/RichCues` → `RichCues` | `{ exerciseId; cues?: RichCue[]; limit?: number; compact?: boolean; className? }` — each row has a 44 px "?" opening `CueSheet`; falls back to flat cues. Also exports `hasCues(exerciseId)`: whether a cue file or flat cues exist (callers skip their Technique section without them) | CUE-UI |
 | `@/features/exercises/components/CueSheet` → `CueSheet` | `{ exerciseId; cue: RichCue \| null; open; onOpenChange }` | CUE-UI |
-| `@/features/exercises/components/SetupCardView` → `SetupCardView` | `{ exerciseId; compact?: boolean; editableMemo?: boolean (default true); className? }` — setup card + memos, one tap to edit | CUE-UI |
+| `@/features/exercises/components/SetupCardView` → `SetupCardView` | `{ exerciseId; compact?: boolean; editableMemo?: boolean (default true); heading?: boolean (default true: its own "Setup" heading); className? }` — setup card + memos, one tap to edit; `heading={false}` inside a caller's titled section | CUE-UI |
 | `@/features/focus/FocusPage` (default export) | route component for `/focus/:view?` (`view = 'details'` → details screen) | FOCUS |
 
 ## 5. Focus mode state machine (`@/features/focus/machine`)
@@ -270,7 +272,9 @@ Pure; weekday 0 = Sunday (local time).
 - `scheduleOf(program) → ProgramSchedule` (default rotation), `weekdayOf(t)`.
 - `todayPlan(program, now?) → { mode: 'rotation' } | { mode: 'weekdays'; day: 'YYYY-MM-DD'; weekday; workoutId: ID | null }` (null = rest day).
 - `nextTrainingDay(program, from?, { includeToday? = true }) → { day; weekday; workoutId; daysAway } | null`.
-- `missedWorkout(program, sessions, now?, lookbackDays = 1) → ScheduledDay (daysAway < 0) | null` — a scheduled day in the lookback with no finished session of the program on or after it.
+- "Trained on a day" = a finished session of **any** program that started that local day (`trainedOn`). One rule for the week strip's `done`, the Train hero's "today's workout is done" and `missedWorkout`, so the strip and the hero never disagree, and a lifter who switched programs is not told a workout "is still waiting".
+- `missedWorkout(program, sessions, now?, lookbackDays = 1, history?: PlanHistory) → ScheduledDay (daysAway < 0) | null` — a scheduled day in the lookback on which nothing was trained, with nothing trained since. The 5th parameter (`PlanHistory = { since?, changed? }`) is additive: days the plan did not cover yet never count.
+- `weekProgress(days)` ("N/M workouts this week") = days trained, one per day, capped at the planned days; the line is hidden when no day is planned.
 
 ## 9. Quality gates for every agent
 `npx tsc -b` clean for your files · `npx vitest run <your tests>` · content: `node scripts/build-exercises.mjs --check` · UI: Playwright screenshots looked at (he / en, dark / light, 360 / 412). Commit only your paths, never push, never merge PR #1.
