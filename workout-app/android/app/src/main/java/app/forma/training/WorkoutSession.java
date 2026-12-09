@@ -689,7 +689,8 @@ final class WorkoutSession {
             h.stopService(false);
             setLiveCardLocked(h, CARD_NONE);
             h.mediaRelease();
-            if (p.getBoolean(K_GARMIN, true)) h.watch(WorkoutWatch.idle(h.now(), rv), false);
+            // the workout goes on: sid keeps the watch's Garmin recording (V3-SPEC §7.1)
+            if (p.getBoolean(K_GARMIN, true)) h.watch(WorkoutWatch.idleSuspended(h.now(), rv, mirror.plan().sessionId), false);
         }
     }
 
@@ -921,6 +922,16 @@ final class WorkoutSession {
             ensureLoaded(h);
             if (userPresent) cancelAlertLocked(h);
             repostCardLocked(h);
+        }
+    }
+
+    /** The set id a v3 watch's step key names in the live plan (V3-WORKOUT-UX §2.8); null when none is live or the key is unknown. */
+    static String setIdForStepKey(Context ctx, Integer sk) {
+        Host h = host(ctx);
+        synchronized (LOCK) {
+            ensureLoaded(h);
+            if (!mirror.active() || pendingSave) return null;
+            return WorkoutWatch.setIdForStepKey(mirror.plan(), sk);
         }
     }
 
@@ -1289,6 +1300,7 @@ final class WorkoutSession {
         synchronized (LOCK) {
             ensureLoaded(h);
             long now = h.now();
+            if (mirror.active() && suspended && !pendingSave) return WorkoutWatch.idleSuspended(now, rv, mirror.plan().sessionId);
             if (!mirror.active() || suspended || pendingSave) return idleMessage(h, now);
             return WorkoutWatch.state(mirror.plan(), mirror.state(), now, rv);
         }

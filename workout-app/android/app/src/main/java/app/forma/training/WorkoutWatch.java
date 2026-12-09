@@ -1,15 +1,21 @@
 package app.forma.training;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
  * Garmin Connect IQ watch protocol v1 (docs/V2-CONTRACTS.md §7), phone side. Plain Java (unit-
  * tested on the JVM). {@link #state} mirrors {@code toWatchState()} in
  * src/features/focus/sessionPlan.ts field for field; {@link #parse} reads what the watch sends.
- * Connect IQ turns a {@code Map<String, Object>} of Integer / String values into a Monkey C
- * Dictionary, and a watch Dictionary arrives as a {@code Map} (numbers as Integer / Long / Float /
- * Double).
+ * Connect IQ turns a {@code Map<String, Object>} of Integer / String values (and the Double
+ * {@code wkg}) into a Monkey C Dictionary, and a watch Dictionary arrives as a {@code Map} (numbers
+ * as Integer / Long / Float / Double, an Array as a {@code List}).
+ *
+ * <p>v3 keys (docs/V3-CONTRACTS.md §11.4 and "Garmin 2b"): the one-tap map of V3-WORKOUT-UX §2.8
+ * ({@code ot mm pr nr gn sk}), the session keys of V3-SPEC §5.2 ({@code sid rec hs ak wkg}, and
+ * {@code hg hn} through {@link #withAck}), the idle {@code ls le}; the watch's {@code log},
+ * {@code nreps}, {@code hr} and {@code rec}.
  */
 final class WorkoutWatch {
 
@@ -18,6 +24,12 @@ final class WorkoutWatch {
     static final int PROTOCOL = 1;
     /** {@code k} of a timed set (garmin/source/Protocol.mc {@code K_TIME}). */
     static final String K_TIME = "time";
+    /** {@code mm}: the station memo on the watch, cut at a word boundary (V3-WORKOUT-UX §2.8). */
+    static final int MEMO_MAX = 24;
+    /** {@code ak} absent means this (V3-SPEC §5.2). */
+    static final String KIND_STRENGTH = "strength";
+    /** At most this many samples in one {@code hr} batch (V3-SPEC §5.3). */
+    static final int HR_MAX = 120;
 
     // ---- phone → watch -------------------------------------------------------------------------
 
@@ -60,7 +72,72 @@ final class WorkoutWatch {
             m.put("rl", snap.restEndsAt == null ? 0 : clampInt(Math.round((snap.restEndsAt - now) / 1000.0)));
             m.put("nx", nextLine(cur, l));
         }
+        // v3 (V3-WORKOUT-UX §2.8, toWatchState): the one-tap map and its keys. Still p: 1; a v2
+        // watch ignores them.
+        m.put("ot", 1);
+        if (cur != null && !WorkoutMirror.DONE.equals(snap.phase)) m.put("sk", stepKey(cur));
+        WorkoutLiveView lv = cur != null ? WorkoutLiveView.of(plan, snap, now) : null;
+        if (rest && cur != null) {
+            if (lv.go != null && lv.go.reps != null) m.put("nr", lv.go.reps);
+            if (snap.logged != null) m.put("gn", snap.logged.setNo);
+            if (snap.logged != null && snap.logged.pr) m.put("pr", 1);
+        }
+        if (cur != null && cur.memo != null && !cur.memo.isEmpty()) {
+            boolean show = (WorkoutLiveView.REST.equals(lv.state) && lv.nextExercise) || (WorkoutLiveView.GO.equals(lv.state) && lv.intro);
+            if (show) m.put("mm", cutAtWord(cur.memo, MEMO_MAX));
+        }
+        // Garmin phase 2b (V3-SPEC §5.2): sid tells the watch the phone speaks v3.
+        putSession(m, plan);
+        Double kg = loadKg(snap, cur);
+        if (kg != null) m.put("wkg", kg);
         return m;
+    }
+
+    /** sid, rec, hs, ak of a non-idle state (V3-SPEC §5.2). */
+    private static void putSession(Map<String, Object> m, WorkoutMirror.Plan plan) {
+        if (plan.sessionId == null || plan.sessionId.isEmpty()) return;
+        m.put("sid", plan.sessionId);
+        if (plan.garminRecord) m.put("rec", 1);
+        if (!plan.watchHeartRate) m.put("hs", 0);
+        if (plan.activityKind != null && !plan.activityKind.isEmpty() && !KIND_STRENGTH.equals(plan.activityKind)) m.put("ak", plan.activityKind);
+    }
+
+    /**
+     * {@code wkg}: the load in kg of the set {@code r} describes, for the watch's lap field. In a
+     * rest that is the logged set; before and during a set, the pending (else planned) load of the
+     * cursor set. Null for bodyweight, an assisted (negative) load and in DONE. A Double: Connect IQ
+     * delivers it as a Monkey C Double.
+     */
+    static Double loadKg(WorkoutMirror.Snapshot snap, WorkoutMirror.Step cur) {
+        if (snap == null) return null;
+        Double kg;
+        if (WorkoutMirror.REST.equals(snap.phase)) kg = snap.logged != null ? snap.logged.weightKg : null;
+        else if (WorkoutMirror.READY.equals(snap.phase) || WorkoutMirror.WORKING.equals(snap.phase)) kg = snap.pendingWeightKg != null ? snap.pendingWeightKg : (cur != null ? cur.weightKg : null);
+        else kg = null;
+        if (kg == null || kg.isNaN() || kg.isInfinite() || kg <= 0.0) return null;
+        return Math.round(kg * 100.0) / 100.0;
+    }
+
+    /** {@code sk}: exerciseIndex × 100 + setIndex (stepKey in src/native/workoutSession.ts). */
+    static int stepKey(WorkoutMirror.Step s) {
+        return s.exerciseIndex * 100 + s.setIndex;
+    }
+
+    /** The set id {@code sk} names in the plan the phone holds, or null (setIdForStepKey in workoutSession.ts). */
+    static String setIdForStepKey(WorkoutMirror.Plan plan, Integer sk) {
+        if (plan == null || sk == null || sk < 0) return null;
+        for (WorkoutMirror.Step s : plan.steps) if (stepKey(s) == sk) return s.setId;
+        return null;
+    }
+
+    /** cutAtWord (src/features/focus/sessionPlan.ts): at most {@code max} characters, cut at the last space, no trailing separator. */
+    static String cutAtWord(String text, int max) {
+        String t = text == null ? "" : text.trim();
+        if (t.length() <= max) return t;
+        String head = t.substring(0, max + 1);
+        int sp = head.lastIndexOf(' ');
+        String cut = sp > 0 ? head.substring(0, sp) : t.substring(0, max);
+        return cut.replaceAll("[\\s·,;:\u2013\u2014-]+$", "");
     }
 
     /** No active workout. */
@@ -99,6 +176,30 @@ final class WorkoutWatch {
         return m;
     }
 
+    /**
+     * Idle while the session steps back for the rest timer (WorkoutSession.yieldToRestTimer): the
+     * workout goes on, so {@code sid} tells the watch to keep its recording (Garmin 2b; an idle
+     * without {@code sid} or {@code ls} saves it, V3-SPEC §7.1).
+     */
+    static Map<String, Object> idleSuspended(long now, long rv, String sid) {
+        Map<String, Object> m = idle(now, rv);
+        if (sid != null && !sid.isEmpty()) m.put("sid", sid);
+        return m;
+    }
+
+    /**
+     * The heart-rate ack (V3-SPEC §7.3): segment {@code hg} of the state's session is stored up to
+     * offset {@code hn}. Rides on a state the phone sends anyway.
+     */
+    static Map<String, Object> withAck(Map<String, Object> state, int hg, int hn) {
+        Map<String, Object> m = new LinkedHashMap<>(state);
+        if (hg >= 1 && hn >= 0) {
+            m.put("hg", hg);
+            m.put("hn", hn);
+        }
+        return m;
+    }
+
     /** "Bench · 80 kg × 8" / "Plank · 45s" (same text as toWatchState's nx). */
     static String nextLine(WorkoutMirror.Step s, String l) {
         String load = s.weightLabel.get(l);
@@ -108,28 +209,44 @@ final class WorkoutWatch {
 
     // ---- watch → phone -------------------------------------------------------------------------
 
-    /** A parsed watch message: type 'cmd' (c, v), 'hello' or 'bye' (the watch app is closing). */
+    /**
+     * A parsed watch message: type 'cmd' (c, v, sk), 'hello', 'bye' (the watch app is closing),
+     * 'rec' (the recording changed) or 'hr' (a heart-rate batch).
+     */
     static final class Message {
         final String type;
         /** Native command name (after watchCommandToNative), or null for hello. */
         final String c;
         final Double v;
         final long rv;
-        /** 'rec': the session id and the recording's state (started | saved | discarded | failed). */
+        /** 'rec' and 'hr': the session id. 'rec': the recording's state (started | saved | discarded | failed). */
         final String sid;
         final String st;
+        /** v3 'log' / 'nreps': the step key of the set the press is about (null for the v2 commands). */
+        final Integer sk;
+        /** 'hello' from a v3 watch app: its protocol feature level ({@code av}); null from a v2 one. */
+        Integer av;
+        /** 'hr' only. */
+        Hr hr;
+        /** 'rec' only. */
+        Rec rec;
 
         Message(String type, String c, Double v, long rv) {
-            this(type, c, v, rv, null, null);
+            this(type, c, v, rv, null, null, null);
         }
 
         Message(String type, String c, Double v, long rv, String sid, String st) {
+            this(type, c, v, rv, sid, st, null);
+        }
+
+        Message(String type, String c, Double v, long rv, String sid, String st, Integer sk) {
             this.type = type;
             this.c = c;
             this.v = v;
             this.rv = rv;
             this.sid = sid;
             this.st = st;
+            this.sk = sk;
         }
 
         boolean isRec() {
@@ -144,15 +261,63 @@ final class WorkoutWatch {
             return "bye".equals(type);
         }
 
-        /** Same command, same value, same state revision (duplicate delivery). */
-        boolean sameAs(Message o) {
-            return o != null && type.equals(o.type) && WorkoutMirror.same(c, o.c) && WorkoutMirror.same(v, o.v) && rv == o.rv;
+        boolean isHr() {
+            return "hr".equals(type);
         }
+
+        boolean isCmd() {
+            return "cmd".equals(type);
+        }
+
+        /** Same command, same value, same set, same state revision (duplicate delivery). */
+        boolean sameAs(Message o) {
+            return o != null && type.equals(o.type) && WorkoutMirror.same(c, o.c) && WorkoutMirror.same(v, o.v) && WorkoutMirror.same(sk, o.sk) && rv == o.rv;
+        }
+    }
+
+    /** {@code {t:'hr'}} (V3-SPEC §5.3): samples at offsets o, o+1, … seconds of segment g. */
+    static final class Hr {
+        final String sid;
+        final int g;
+        final int o;
+        /** bpm, 0 = no reading. */
+        final int[] h;
+        /** ms since the segment started, when the watch sent it. */
+        final long e;
+        final Integer kc;
+        final Integer dm;
+
+        Hr(String sid, int g, int o, int[] h, long e, Integer kc, Integer dm) {
+            this.sid = sid;
+            this.g = g;
+            this.o = o;
+            this.h = h;
+            this.e = e;
+            this.kc = kc;
+            this.dm = dm;
+        }
+    }
+
+    /** {@code {t:'rec'}} (V3-SPEC §5.3). The summary fields come with 'saved'. */
+    static final class Rec {
+        String sid;
+        int g;
+        String st;
+        Integer sp;
+        Integer ss;
+        int[] z;
+        boolean partial;
+        String err;
+        Long dur;
+        Integer kc;
+        Integer ha;
+        Integer hm;
+        Integer laps;
     }
 
     /**
      * Parses one Connect IQ message (a Dictionary → Map). Returns null for anything that is not a
-     * valid v1 'cmd' / 'hello' / 'bye' / 'rec' (unknown protocol versions are ignored, per contract).
+     * valid v1 'cmd' / 'hello' / 'bye' / 'rec' / 'hr' (unknown protocol versions are ignored, per contract).
      */
     static Message parse(Object raw) {
         if (!(raw instanceof Map)) return null;
@@ -160,14 +325,14 @@ final class WorkoutWatch {
         Number p = num(m.get("p"));
         if (p == null || p.doubleValue() != PROTOCOL) return null;
         Object t = m.get("t");
-        if ("hello".equals(t)) return new Message("hello", null, null, 0);
-        if ("bye".equals(t)) return new Message("bye", null, null, 0);
-        if ("rec".equals(t)) {
-            Object sid = m.get("sid");
-            Object st = m.get("st");
-            if (!(sid instanceof String) || !(st instanceof String)) return null;
-            return new Message("rec", null, null, 0, (String) sid, (String) st);
+        if ("hello".equals(t)) {
+            Message h = new Message("hello", null, null, 0);
+            h.av = intOrNull(m.get("av"));
+            return h;
         }
+        if ("bye".equals(t)) return new Message("bye", null, null, 0);
+        if ("rec".equals(t)) return parseRec(m);
+        if ("hr".equals(t)) return parseHr(m);
         if (!"cmd".equals(t)) return null;
         Object c = m.get("c");
         Number v = num(m.get("v"));
@@ -185,9 +350,101 @@ final class WorkoutWatch {
                 return new Message("cmd", WorkoutMirror.C_END_REST, null, rev);
             case "reps":
                 return v != null ? new Message("cmd", WorkoutMirror.C_REPS, v.doubleValue(), rev) : null;
+            case "log": {
+                // v3 START (§2.8): LOG of the set sk names; the phone maps sk to the set id
+                Integer sk = stepKeyOf(m.get("sk"));
+                return sk != null ? new Message("cmd", WorkoutMirror.C_LOG, null, rev, null, null, sk) : null;
+            }
+            case "nreps": {
+                // v3 UP / DOWN in GO: the GO target's absolute reps → SET_NEXT {reps}
+                Integer sk = stepKeyOf(m.get("sk"));
+                if (sk == null || v == null || v.doubleValue() < 0) return null;
+                return new Message("cmd", WorkoutMirror.C_NEXT, (double) Math.round(v.doubleValue()), rev, null, null, sk);
+            }
             default:
                 return null;
         }
+    }
+
+    private static Message parseRec(Map<?, ?> m) {
+        Object sid = m.get("sid");
+        Object st = m.get("st");
+        if (!(sid instanceof String) || !(st instanceof String)) return null;
+        Message out = new Message("rec", null, null, 0, (String) sid, (String) st);
+        Rec r = new Rec();
+        r.sid = (String) sid;
+        r.st = (String) st;
+        Integer g = intOrNull(m.get("g"));
+        r.g = g != null && g >= 1 ? g : 1;
+        r.sp = intOrNull(m.get("sp"));
+        r.ss = intOrNull(m.get("ss"));
+        r.z = ints(m.get("z"), 6);
+        if (r.z != null && r.z.length != 6) r.z = null;
+        Object partial = m.get("partial");
+        r.partial = Boolean.TRUE.equals(partial) || (partial instanceof Number && ((Number) partial).intValue() != 0);
+        Object err = m.get("err");
+        r.err = err instanceof String ? (String) err : (err instanceof Number ? String.valueOf(((Number) err).longValue()) : null);
+        Number dur = num(m.get("dur"));
+        r.dur = dur != null && dur.doubleValue() >= 0 ? dur.longValue() : null;
+        r.kc = nonNegative(intOrNull(m.get("kc")));
+        r.ha = nonNegative(intOrNull(m.get("ha")));
+        r.hm = nonNegative(intOrNull(m.get("hm")));
+        r.laps = nonNegative(intOrNull(m.get("laps")));
+        out.rec = r;
+        return out;
+    }
+
+    private static Message parseHr(Map<?, ?> m) {
+        Object sid = m.get("sid");
+        Integer g = intOrNull(m.get("g"));
+        Integer o = intOrNull(m.get("o"));
+        Number e = num(m.get("e"));
+        int[] h = ints(m.get("h"), HR_MAX);
+        if (!(sid instanceof String) || ((String) sid).isEmpty() || g == null || g < 1 || o == null || o < 0 || e == null || e.doubleValue() < 0 || h == null) return null;
+        for (int k = 0; k < h.length; k++) if (h[k] < 0 || h[k] > 255) h[k] = 0;
+        Message out = new Message("hr", null, null, 0, (String) sid, null);
+        out.hr = new Hr((String) sid, g, o, h, e.longValue(), nonNegative(intOrNull(m.get("kc"))), nonNegative(intOrNull(m.get("dm"))));
+        return out;
+    }
+
+    /** A step key: a whole number ≥ 0 (setIdForStepKey drops anything else). */
+    private static Integer stepKeyOf(Object o) {
+        Number n = num(o);
+        if (n == null) return null;
+        double d = n.doubleValue();
+        if (d < 0 || d != Math.rint(d) || d > Integer.MAX_VALUE) return null;
+        return (int) d;
+    }
+
+    private static Integer intOrNull(Object o) {
+        Number n = num(o);
+        if (n == null) return null;
+        double d = n.doubleValue();
+        if (d > Integer.MAX_VALUE || d < Integer.MIN_VALUE) return null;
+        return (int) Math.round(d);
+    }
+
+    private static Integer nonNegative(Integer v) {
+        return v != null && v >= 0 ? v : null;
+    }
+
+    /** A Monkey C Array (a List, or an array) of numbers; at most {@code max} kept; null when not an array. Non-numbers read 0. */
+    private static int[] ints(Object o, int max) {
+        Object[] a;
+        if (o instanceof List) a = ((List<?>) o).toArray();
+        else if (o instanceof Object[]) a = (Object[]) o;
+        else if (o instanceof int[]) {
+            int[] src = (int[]) o;
+            int[] out = new int[Math.min(src.length, max)];
+            System.arraycopy(src, 0, out, 0, out.length);
+            return out;
+        } else return null;
+        int[] out = new int[Math.min(a.length, max)];
+        for (int k = 0; k < out.length; k++) {
+            Integer v = intOrNull(a[k]);
+            out[k] = v != null ? v : 0;
+        }
+        return out;
     }
 
     private static Number num(Object o) {

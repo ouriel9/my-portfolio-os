@@ -219,6 +219,12 @@ final class WorkoutMirror {
         boolean earbudChime = true;
         /** v3: this workout's number in the week (DONE text); 0 = unknown. */
         int weekNo;
+        /** Garmin 2b: Settings.watchHeartRate; false sends the watch {@code hs: 0} (V3-SPEC §5.2). */
+        boolean watchHeartRate = true;
+        /** Garmin 2b: Settings.openWatchApp, the one open request per session (V3-SPEC §7.9). */
+        boolean openWatchApp = true;
+        /** Garmin 2b: the watch's activity kind ({@code ak}): 'strength' | 'stretch'. */
+        String activityKind = "strength";
     }
 
     /** SessionSnapshot.logged. */

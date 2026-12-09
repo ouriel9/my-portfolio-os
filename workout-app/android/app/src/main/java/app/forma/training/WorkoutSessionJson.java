@@ -41,6 +41,9 @@ final class WorkoutSessionJson {
         p.garminRecord = o.optBoolean("garminRecord", false);
         p.earbudChime = o.optBoolean("earbudChime", true);
         p.weekNo = Math.max(0, intv(o, "weekNo", 0));
+        p.watchHeartRate = o.optBoolean("watchHeartRate", true);
+        p.openWatchApp = o.optBoolean("openWatchApp", true);
+        p.activityKind = "stretch".equals(str(o, "activityKind")) ? "stretch" : WorkoutWatch.KIND_STRENGTH;
         JSONArray steps = o.optJSONArray("steps");
         if (steps != null) {
             for (int k = 0; k < steps.length(); k++) {

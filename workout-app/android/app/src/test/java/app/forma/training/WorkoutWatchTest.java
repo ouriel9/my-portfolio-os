@@ -5,7 +5,10 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import org.junit.Test;
 
@@ -41,7 +44,16 @@ public class WorkoutWatchTest {
         assertEquals("Bench · 80 kg × 8", w.get("nx"));
         assertFalse(w.containsKey("k")); // a reps set: no timed-set keys
         assertFalse(w.containsKey("d"));
-        for (Object v : w.values()) assertTrue(v instanceof Integer || v instanceof String);
+        assertPlainValues(w);
+    }
+
+    /** Integer / String values only, except the Double load {@code wkg} (Connect IQ sends it as a Monkey C Double). */
+    static void assertPlainValues(Map<String, Object> w) {
+        for (Map.Entry<String, Object> e : w.entrySet()) {
+            Object v = e.getValue();
+            if ("wkg".equals(e.getKey())) assertTrue(e.getKey(), v instanceof Double);
+            else assertTrue(e.getKey(), v instanceof Integer || v instanceof String);
+        }
     }
 
     /** Plank (timed, 45 s target, 60 s rest) then bench: sessionPlan.test.ts "timed sets on the watch". */
@@ -79,7 +91,7 @@ public class WorkoutWatchTest {
         assertEquals(47, rest.get("d"));
         assertEquals(2, rest.get("sn")); // the upcoming plank set
         assertEquals("Plank · 45s", rest.get("nx"));
-        for (Object v : rest.values()) assertTrue(v instanceof Integer || v instanceof String);
+        assertPlainValues(rest);
 
         // Undo brings the set back: working on it again, its target again.
         m.press(WorkoutMirror.C_UNDO, null, T0 + 51_000, WorkoutMirror.SRC_WATCH);
@@ -240,5 +252,266 @@ public class WorkoutWatchTest {
         assertTrue(a.sameAs(b));
         assertFalse(a.sameAs(c));
         assertFalse(a.sameAs(null));
+    }
+
+    // ---- v3: the one-tap map (V3-WORKOUT-UX §2.8, AC-U9) --------------------------------------
+
+    /** Bench then curl, with a station memo on curl: the sessionPlan.test.ts "v3: watch keys" walk. */
+    static WorkoutMirror.Plan benchCurlMemo() {
+        WorkoutMirror.Plan p = WorkoutMirrorTest.benchCurl();
+        p.steps.get(3).memo = "Cable low, rope attachment"; // memoText of {Cable: low, rope attachment}
+        return p;
+    }
+
+    @Test
+    public void oneTapKeysInEveryStateWithACursorSet() {
+        WorkoutMirror.Plan p = benchCurlMemo();
+        WorkoutMirror m = WorkoutMirrorTest.started(p);
+        Map<String, Object> w0 = WorkoutWatch.state(p, m.state(), T0, 1);
+        assertEquals(1, w0.get("ot"));
+        assertEquals(0, w0.get("sk")); // w1: exercise 0, set 0
+        assertFalse(w0.containsKey("nr"));
+        assertFalse(w0.containsKey("gn"));
+        assertFalse(w0.containsKey("pr"));
+        assertFalse(w0.containsKey("mm")); // the first exercise has no memo
+
+        m.press(WorkoutMirror.C_START, null, T0, WorkoutMirror.SRC_WATCH);
+        assertEquals(0, WorkoutWatch.state(p, m.state(), T0 + 5_000, 2).get("sk")); // working on w1
+        m.press(WorkoutMirror.C_FINISH, null, T0 + 30_000, WorkoutMirror.SRC_WATCH);
+        m.press(WorkoutMirror.C_NEXT, null, "b1", 7.0, null, false, T0 + 35_000, WorkoutMirror.SRC_WATCH);
+        WorkoutMirror.Snapshot s = m.state();
+        s.logged.pr = true; // JS names the record (toSnapshot extras)
+        Map<String, Object> rest = WorkoutWatch.state(p, s, T0 + 40_000, 3);
+        assertEquals("rest", rest.get("ph"));
+        assertEquals(1, rest.get("ot"));
+        assertEquals(1, rest.get("sk")); // b1: the upcoming set
+        assertEquals(7, rest.get("nr")); // the GO target after SET_NEXT
+        assertEquals(1, rest.get("gn")); // the logged warm-up is set 1
+        assertEquals(1, rest.get("pr"));
+        assertEquals(8, rest.get("r")); // v2: the logged set's reps
+        assertFalse(rest.containsKey("mm")); // the same exercise: no station card
+        s.logged.pr = false;
+        assertFalse(WorkoutWatch.state(p, s, T0 + 40_000, 3).containsKey("pr"));
+        assertPlainValues(rest);
+    }
+
+    @Test
+    public void memoInRestBeforeTheNextExerciseAndInGoIntroCutTo24() {
+        WorkoutMirror.Plan p = benchCurlMemo();
+        WorkoutMirror m = WorkoutMirrorTest.started(p);
+        m.press(WorkoutMirror.C_START, null, T0, WorkoutMirror.SRC_WATCH);
+        m.press(WorkoutMirror.C_FINISH, null, T0 + 30_000, WorkoutMirror.SRC_WATCH);
+        m.press(WorkoutMirror.C_LOG, null, "b1", null, null, false, T0 + 200_000, WorkoutMirror.SRC_WATCH);
+        m.press(WorkoutMirror.C_LOG, null, "b2", null, null, false, T0 + 330_000, WorkoutMirror.SRC_WATCH); // rest before c1
+        Map<String, Object> rest = WorkoutWatch.state(p, m.state(), T0 + 340_000, 4);
+        assertEquals("rest", rest.get("ph"));
+        assertEquals(100, rest.get("sk"));
+        assertEquals("Cable low, rope", rest.get("mm"));
+        assertTrue(((String) rest.get("mm")).length() <= WorkoutWatch.MEMO_MAX);
+        assertEquals("Cable low, rope", WorkoutWatch.state(p, m.state(), T0 + 460_000, 5).get("mm")); // GO · intro after the rest
+
+        // A skip into the next exercise: ready on c1 is GO · intro.
+        WorkoutMirror skipped = WorkoutMirrorTest.started(benchCurlMemo());
+        skipped.press(WorkoutMirror.C_SKIP_EXERCISE, null, T0 + 1_000, WorkoutMirror.SRC_NOTIFICATION);
+        Map<String, Object> ready = WorkoutWatch.state(skipped.plan(), skipped.state(), T0 + 2_000, 6);
+        assertEquals("ready", ready.get("ph"));
+        assertEquals(100, ready.get("sk"));
+        assertEquals("Cable low, rope", ready.get("mm"));
+    }
+
+    @Test
+    public void otButNoSkOnceDone() {
+        WorkoutMirror.Plan p = WorkoutMirrorTest.benchCurl();
+        WorkoutMirror m = WorkoutMirrorTest.started(p);
+        m.press(WorkoutMirror.C_END, null, T0 + 1_000, WorkoutMirror.SRC_WATCH);
+        Map<String, Object> done = WorkoutWatch.state(p, m.state(), T0 + 2_000, 2);
+        assertEquals("done", done.get("ph"));
+        assertEquals(1, done.get("ot"));
+        assertFalse(done.containsKey("sk"));
+        assertFalse(done.containsKey("wkg"));
+        assertFalse(WorkoutWatch.idle(T0, 3).containsKey("ot")); // idle: no workout, no map
+    }
+
+    @Test
+    public void cutAtWordMatchesSessionPlan() {
+        assertEquals("מושב 3 · אחיזה רחבה", WorkoutWatch.cutAtWord("מושב 3 · אחיזה רחבה", 40));
+        assertEquals("מושב 3", WorkoutWatch.cutAtWord("מושב 3 · אחיזה רחבה", 12)); // never ends on the separator
+        assertEquals("Seat 3 · wide", WorkoutWatch.cutAtWord("Seat 3 · wide grip", 14));
+        assertEquals("Supercalif", WorkoutWatch.cutAtWord("Supercalifragilistic", 10)); // one long word: a hard cut
+        assertEquals("a", WorkoutWatch.cutAtWord("  a  ", 10));
+        assertEquals("Grip", WorkoutWatch.cutAtWord("Grip – wide and low", 7)); // no trailing dash
+    }
+
+    @Test
+    public void stepKeysMapToSetIdsThroughThePlan() {
+        WorkoutMirror.Plan p = WorkoutMirrorTest.benchCurl();
+        assertEquals(2, WorkoutWatch.stepKey(p.steps.get(2))); // b2: exercise 0, set 2
+        assertEquals("c1", WorkoutWatch.setIdForStepKey(p, 100));
+        assertNull(WorkoutWatch.setIdForStepKey(p, 5));
+        assertNull(WorkoutWatch.setIdForStepKey(p, -1));
+        assertNull(WorkoutWatch.setIdForStepKey(p, null));
+        assertNull(WorkoutWatch.setIdForStepKey(null, 1));
+    }
+
+    @Test
+    public void parsesLogAndNrepsWithTheirStepKey() {
+        WorkoutWatch.Message log = WorkoutWatch.parse(msg("t", "cmd", "p", 1, "c", "log", "rv", 3, "sk", 1));
+        assertEquals(WorkoutMirror.C_LOG, log.c);
+        assertEquals(Integer.valueOf(1), log.sk);
+        assertNull(log.v);
+        assertEquals(3, log.rv);
+        assertEquals(Integer.valueOf(100), WorkoutWatch.parse(msg("t", "cmd", "p", 1, "c", "log", "rv", 3, "sk", 100L)).sk);
+        assertEquals(Integer.valueOf(100), WorkoutWatch.parse(msg("t", "cmd", "p", 1, "c", "log", "rv", 3, "sk", 100.0)).sk);
+        assertNull(WorkoutWatch.parse(msg("t", "cmd", "p", 1, "c", "log", "rv", 3))); // no sk: dropped
+        assertNull(WorkoutWatch.parse(msg("t", "cmd", "p", 1, "c", "log", "rv", 3, "sk", "1")));
+        assertNull(WorkoutWatch.parse(msg("t", "cmd", "p", 1, "c", "log", "rv", 3, "sk", 1.5)));
+        assertNull(WorkoutWatch.parse(msg("t", "cmd", "p", 1, "c", "log", "rv", 3, "sk", -1)));
+
+        WorkoutWatch.Message next = WorkoutWatch.parse(msg("t", "cmd", "p", 1, "c", "nreps", "v", 7.4, "rv", 3, "sk", 100));
+        assertEquals(WorkoutMirror.C_NEXT, next.c);
+        assertEquals(7.0, next.v, 0); // rounded, as watchCommandToNative
+        assertEquals(Integer.valueOf(100), next.sk);
+        assertNull(WorkoutWatch.parse(msg("t", "cmd", "p", 1, "c", "nreps", "rv", 3, "sk", 1))); // no v
+        assertNull(WorkoutWatch.parse(msg("t", "cmd", "p", 1, "c", "nreps", "v", -1, "rv", 3, "sk", 1)));
+        assertNull(WorkoutWatch.parse(msg("t", "cmd", "p", 1, "c", "nreps", "v", 8, "rv", 3))); // no sk
+        assertNull(WorkoutWatch.parse(msg("t", "cmd", "p", 1, "c", "nreps", "v", Double.POSITIVE_INFINITY, "rv", 3, "sk", 1)));
+
+        // v2 commands are unchanged: a v2 watch's START is still TAP (start / finish)
+        WorkoutWatch.Message start = WorkoutWatch.parse(msg("t", "cmd", "p", 1, "c", "start", "rv", 3));
+        assertEquals(WorkoutMirror.C_START, start.c);
+        assertNull(start.sk);
+    }
+
+    @Test
+    public void aDuplicateIsTheSameCommandOnTheSameSet() {
+        WorkoutWatch.Message a = WorkoutWatch.parse(msg("t", "cmd", "p", 1, "c", "log", "rv", 5, "sk", 1));
+        WorkoutWatch.Message b = WorkoutWatch.parse(msg("t", "cmd", "p", 1, "c", "log", "rv", 5, "sk", 1));
+        WorkoutWatch.Message other = WorkoutWatch.parse(msg("t", "cmd", "p", 1, "c", "log", "rv", 5, "sk", 2));
+        assertTrue(a.sameAs(b));
+        assertFalse(a.sameAs(other));
+    }
+
+    // ---- Garmin 2b (V3-SPEC §5.2, §5.3) --------------------------------------------------------
+
+    @Test
+    public void sessionKeysTellTheWatchThePhoneSpeaksV3() {
+        WorkoutMirror.Plan p = WorkoutMirrorTest.benchCurl();
+        WorkoutMirror m = WorkoutMirrorTest.started(p);
+        Map<String, Object> ready = WorkoutWatch.state(p, m.state(), T0, 1);
+        assertEquals("s", ready.get("sid"));
+        assertFalse(ready.containsKey("rec")); // garminRecord off
+        assertFalse(ready.containsKey("hs")); // heart rate on (absent = on)
+        assertFalse(ready.containsKey("ak")); // strength (absent = strength)
+        assertEquals(40.0, (Double) ready.get("wkg"), 0); // the warm-up's planned load
+        assertFalse(ready.containsKey("hg"));
+
+        p.garminRecord = true;
+        p.watchHeartRate = false;
+        p.activityKind = "stretch";
+        Map<String, Object> w = WorkoutWatch.state(p, m.state(), T0, 2);
+        assertEquals(1, w.get("rec"));
+        assertEquals(0, w.get("hs"));
+        assertEquals("stretch", w.get("ak"));
+
+        // The pending load wins before the set; in rest the logged set's load
+        m.state().pendingWeightKg = 42.5;
+        assertEquals(42.5, (Double) WorkoutWatch.state(p, m.state(), T0, 3).get("wkg"), 0);
+        m.press(WorkoutMirror.C_START, null, T0, WorkoutMirror.SRC_WATCH);
+        m.press(WorkoutMirror.C_FINISH, null, T0 + 30_000, WorkoutMirror.SRC_WATCH);
+        assertEquals(42.5, (Double) WorkoutWatch.state(p, m.state(), T0 + 31_000, 4).get("wkg"), 0);
+        assertPlainValues(WorkoutWatch.state(p, m.state(), T0 + 31_000, 4));
+    }
+
+    @Test
+    public void noLoadForBodyweightOrAssistance() {
+        WorkoutMirror.Plan p = WorkoutMirrorTest.plan(1, WorkoutMirrorTest.step("u1", 0, 0, "Pullup", 1, 1, "normal", null, 8, 60));
+        WorkoutMirror m = WorkoutMirrorTest.started(p);
+        assertFalse(WorkoutWatch.state(p, m.state(), T0, 1).containsKey("wkg"));
+        m.state().pendingWeightKg = -10.0; // assisted
+        assertFalse(WorkoutWatch.state(p, m.state(), T0, 2).containsKey("wkg"));
+        assertNull(WorkoutWatch.loadKg(null, null));
+    }
+
+    @Test
+    public void idleKeepsOrEndsTheRecording() {
+        Map<String, Object> plain = WorkoutWatch.idle(T0, 1);
+        assertFalse(plain.containsKey("sid"));
+        assertFalse(plain.containsKey("ls"));
+        Map<String, Object> saved = WorkoutWatch.idle(T0, 2, "s", "save");
+        assertEquals("s", saved.get("ls"));
+        assertEquals("save", saved.get("le"));
+        Map<String, Object> suspended = WorkoutWatch.idleSuspended(T0, 3, "s");
+        assertEquals("idle", suspended.get("ph"));
+        assertEquals("s", suspended.get("sid")); // the workout goes on: keep recording
+        assertFalse(WorkoutWatch.idleSuspended(T0, 3, "").containsKey("sid"));
+    }
+
+    @Test
+    public void theHeartRateAckRidesOnAState() {
+        Map<String, Object> st = WorkoutWatch.idleSuspended(T0, 3, "s");
+        Map<String, Object> acked = WorkoutWatch.withAck(st, 2, 340);
+        assertEquals(2, acked.get("hg"));
+        assertEquals(340, acked.get("hn"));
+        assertFalse(st.containsKey("hg")); // a copy: the held state is not touched
+        assertFalse(WorkoutWatch.withAck(st, 0, 5).containsKey("hg"));
+        assertFalse(WorkoutWatch.withAck(st, 1, -1).containsKey("hn"));
+    }
+
+    @Test
+    public void parsesHeartRateBatches() {
+        List<Object> h = new ArrayList<>(Arrays.asList(80, 0, 300, 81L, 82.0f, "x"));
+        WorkoutWatch.Message m = WorkoutWatch.parse(msg("t", "hr", "p", 1, "sid", "abc", "g", 2, "o", 10, "h", h, "e", 16_000, "kc", 12));
+        assertTrue(m.isHr());
+        assertEquals("abc", m.hr.sid);
+        assertEquals(2, m.hr.g);
+        assertEquals(10, m.hr.o);
+        assertEquals(16_000L, m.hr.e);
+        assertEquals(Integer.valueOf(12), m.hr.kc);
+        assertNull(m.hr.dm);
+        assertEquals("[80, 0, 0, 81, 82, 0]", Arrays.toString(m.hr.h)); // out of range and non-numbers read 0
+        List<Object> many = new ArrayList<>();
+        for (int k = 0; k < 200; k++) many.add(90);
+        assertEquals(WorkoutWatch.HR_MAX, WorkoutWatch.parse(msg("t", "hr", "p", 1, "sid", "abc", "g", 1, "o", 0, "h", many, "e", 1)).hr.h.length);
+        assertNull(WorkoutWatch.parse(msg("t", "hr", "p", 1, "g", 1, "o", 0, "h", h, "e", 1))); // no sid
+        assertNull(WorkoutWatch.parse(msg("t", "hr", "p", 1, "sid", "abc", "g", 0, "o", 0, "h", h, "e", 1))); // segments start at 1
+        assertNull(WorkoutWatch.parse(msg("t", "hr", "p", 1, "sid", "abc", "g", 1, "o", -1, "h", h, "e", 1)));
+        assertNull(WorkoutWatch.parse(msg("t", "hr", "p", 1, "sid", "abc", "g", 1, "o", 0, "h", 80, "e", 1)));
+        assertNull(WorkoutWatch.parse(msg("t", "hr", "p", 1, "sid", "abc", "g", 1, "o", 0, "h", h))); // no e
+        assertNull(WorkoutWatch.parse(msg("t", "hr", "p", 2, "sid", "abc", "g", 1, "o", 0, "h", h, "e", 1))); // another protocol
+    }
+
+    @Test
+    public void parsesRecordingChanges() {
+        WorkoutWatch.Message started = WorkoutWatch.parse(msg("t", "rec", "p", 1, "sid", "abc", "g", 1, "st", "started", "sp", 10, "ss", 20,
+            "z", new ArrayList<>(Arrays.asList(95, 114, 133, 152, 171, 190))));
+        assertTrue(started.isRec());
+        assertEquals("abc", started.sid); // v2 fields kept for onWatchRec
+        assertEquals("started", started.st);
+        assertEquals(Integer.valueOf(10), started.rec.sp);
+        assertEquals(Integer.valueOf(20), started.rec.ss);
+        assertEquals(6, started.rec.z.length);
+        assertFalse(started.rec.partial);
+
+        WorkoutWatch.Message saved = WorkoutWatch.parse(msg("t", "rec", "p", 1, "sid", "abc", "g", 2, "st", "saved", "partial", true,
+            "dur", 1_800_000L, "kc", 240, "ha", 118, "hm", 161, "laps", 14));
+        assertEquals(2, saved.rec.g);
+        assertTrue(saved.rec.partial);
+        assertEquals(Long.valueOf(1_800_000L), saved.rec.dur);
+        assertEquals(Integer.valueOf(240), saved.rec.kc);
+        assertEquals(Integer.valueOf(118), saved.rec.ha);
+        assertEquals(Integer.valueOf(161), saved.rec.hm);
+        assertEquals(Integer.valueOf(14), saved.rec.laps);
+
+        WorkoutWatch.Message failed = WorkoutWatch.parse(msg("t", "rec", "p", 1, "sid", "abc", "st", "failed", "err", "create", "z", new ArrayList<>(Arrays.asList(1, 2))));
+        assertEquals(1, failed.rec.g); // no g: the first segment
+        assertEquals("create", failed.rec.err);
+        assertNull(failed.rec.z); // not six bounds
+        assertNull(WorkoutWatch.parse(msg("t", "rec", "p", 1, "st", "saved"))); // no sid
+    }
+
+    @Test
+    public void helloCarriesTheWatchAppLevel() {
+        assertEquals(Integer.valueOf(3), WorkoutWatch.parse(msg("t", "hello", "p", 1, "av", 3)).av);
+        assertNull(WorkoutWatch.parse(msg("t", "hello", "p", 1)).av); // a v2 watch app
     }
 }

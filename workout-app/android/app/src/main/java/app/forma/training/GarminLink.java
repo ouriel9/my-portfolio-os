@@ -38,7 +38,8 @@ final class GarminLink {
     static final String GCM_PACKAGE = "com.garmin.android.apps.connectmobile";
 
     private static final long HEARTBEAT_MS = 30_000L;
-    private static final long DEDUPE_MS = 1_500L;
+    /** The same command again within this long is a duplicate delivery (X16; tested in GarminLinkTest). */
+    static final long DEDUPE_MS = 1_500L;
     private static final long SEND_TIMEOUT_MS = 10_000L;
     /** After a failed start (Garmin Connect updating, its service not answering): retry 30 s, 60 s, … up to 5 min. */
     private static final long RETRY_MIN_MS = 30_000L;
@@ -445,11 +446,30 @@ final class GarminLink {
             else sendToAll();
             return;
         }
+        if (!m.isCmd()) return;
         long now = SystemClock.elapsedRealtime();
-        if (m.sameAs(lastCmd) && now - lastCmdAt < DEDUPE_MS) return; // delivered twice
+        if (isDuplicate(lastCmd, lastCmdAt, m, now)) return; // delivered twice
         lastCmd = m;
         lastCmdAt = now;
+        if (m.sk != null) {
+            // v3 log / nreps (V3-WORKOUT-UX §2.8): the set sk names in the plan this phone holds. A
+            // key the plan does not know (a stale watch) drops the press.
+            String id = WorkoutSession.setIdForStepKey(app, m.sk);
+            if (id == null) return;
+            if (WorkoutMirror.C_LOG.equals(m.c)) WorkoutSession.press(app, WorkoutMirror.C_LOG, null, id, null, null, false, WorkoutMirror.SRC_WATCH, null);
+            else WorkoutSession.press(app, WorkoutMirror.C_NEXT, null, id, m.v, null, false, WorkoutMirror.SRC_WATCH, null);
+            return;
+        }
         WorkoutSession.press(app, m.c, m.v, WorkoutMirror.SRC_WATCH, null);
+    }
+
+    /**
+     * Pure (GarminLinkTest, AC-U10): {@code m} repeats the last command (same name, value, set and
+     * state revision) within {@link #DEDUPE_MS}. Values, not deltas (V3-SPEC §5.1), so a real second
+     * press always differs.
+     */
+    static boolean isDuplicate(WorkoutWatch.Message last, long lastAt, WorkoutWatch.Message m, long now) {
+        return m != null && m.sameAs(last) && now >= lastAt && now - lastAt < DEDUPE_MS;
     }
 
     // =========================================================================================
