@@ -154,7 +154,8 @@ export function RegionSheet({
                     {row.sources.map((k) => {
                       const s = sourceOf(k)
                       const url = sourceUrl(s)
-                      const text = `${s.authors ?? ''} ${s.year}. ${s.title}`.trim()
+                      // a source with no named authors (a registry, an unsigned review) leads with its title
+                      const text = s.authors ? `${s.authors} ${s.year}. ${s.title}` : `${s.title} (${s.year})`
                       return (
                         <li key={k}>
                           {url ? (
