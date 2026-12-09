@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { PULLEY_HEIGHTS } from '@/core/types'
-import { angleBox, angleDirection, angleLayout, arcPath, arrowHead, crossesZero, formatDegrees, labelAnchor, PULLEY_FRACTION, pathGeometry, polar, tempoShares, tempoTotal, TOWER_FRACTION } from './geometry'
+import { angleBox, angleDirection, angleLayout, angleValueText, arcPath, arrowHead, crossesZero, formatDegrees, labelAnchor, labelBox, PULLEY_FRACTION, pathGeometry, polar, tempoShares, tempoTotal, TOWER_FRACTION, type Pt } from './geometry'
 
 describe('diagram geometry', () => {
   it('maps math degrees to SVG space (y down)', () => {
@@ -102,6 +102,68 @@ describe('diagram geometry', () => {
       const lg = angleLayout(g, 'sit')
       const lb = angleLayout(b, 'sit')
       expect(angleBox([lg, lb], { containerPx: 160, compact: true })).toEqual(angleBox([lb, lg], { containerPx: 160, compact: true }))
+    }
+  })
+
+  it('names the side of a signed angle', () => {
+    const en = { forward: 'forward', back: 'back', above: 'above horizontal', below: 'below horizontal' }
+    const he = { forward: 'קדימה', back: 'אחורה', above: 'מעל קו האופק', below: 'מתחת לקו האופק' }
+    // standing-overhead-press "bad": leaning back.
+    expect(angleValueText('torso', -20, -20, en)).toBe('20° back')
+    expect(angleValueText('torso', -20, -20, he)).toBe('20° אחורה')
+    // lat-pulldown, face-pull "good": a range on the back side (0 goes with it).
+    expect(angleValueText('torso', -20, -10, en)).toBe('10–20° back')
+    expect(angleValueText('torso', 0, -10, en)).toBe('0–10° back')
+    expect(angleValueText('torso', 15, 15, en)).toBe('15° forward')
+    expect(angleValueText('torso', 0, 0, en)).toBe('0°')
+    expect(angleValueText('torso', 12, -3, en)).toBe('3° back – 12° forward')
+    expect(angleValueText('cable', -15, -15, en)).toBe('15° below horizontal')
+    expect(angleValueText('cable', -15, -15, he)).toBe('15° מתחת לקו האופק')
+    expect(angleValueText('cable', 10, 25, en)).toBe('10–25° above horizontal')
+    expect(angleValueText('cable', -10, 20, he)).toBe('10° מתחת לקו האופק – 20° מעל קו האופק')
+    // No side for bench and joint angles.
+    expect(angleValueText('bench', 30, 45, en)).toBe('30–45°')
+    expect(angleValueText('joint', 90, 90, he)).toBe('90°')
+  })
+
+  it('keeps a joint label clear of the limbs when the joint is nearly closed', () => {
+    const LIMB_HALF = 5.5 // half of AngleDiagram's limb stroke
+    const hits = (a: Pt, b: Pt, box: { x0: number; y0: number; x1: number; y1: number }) => {
+      for (let i = 0; i <= 200; i++) {
+        const x = a.x + ((b.x - a.x) * i) / 200
+        const y = a.y + ((b.y - a.y) * i) / 200
+        if (x > box.x0 - LIMB_HALF && x < box.x1 + LIMB_HALF && y > box.y0 - LIMB_HALF && y < box.y1 + LIMB_HALF) return true
+      }
+      return false
+    }
+    const o = { x: 0, y: 0 }
+    // push-up 30–45° (vs 90°), dumbbell bench press 45–60° (vs 90°), a hanging leg raise 70–90°,
+    // and closed single angles.
+    const cases = [
+      [{ subject: 'joint', from: 30, to: 45 }, { subject: 'joint', from: 90, to: 90 }],
+      [{ subject: 'joint', from: 45, to: 60 }, { subject: 'joint', from: 90, to: 90 }],
+      [{ subject: 'joint', from: 90, to: 70 }, null],
+      [{ subject: 'joint', from: 10, to: 25 }, null],
+      [{ subject: 'joint', from: 35, to: 35 }, null],
+      [{ subject: 'joint', from: 20, to: 20 }, null],
+    ] as const
+    for (const [spec, peer] of cases) {
+      const l = angleLayout(spec, 'stand')
+      const layouts = peer ? [l, angleLayout(peer, 'stand')] : [l]
+      for (const containerPx of [156, 182, 328]) {
+        for (const compact of [true, false]) {
+          const { fontSize } = angleBox(layouts, { containerPx, compact })
+          const box = labelBox(l.labels[0], fontSize)
+          const where = `${spec.from}–${spec.to} at ${containerPx}px${compact ? ' compact' : ''}`
+          // Segment A, the element at the middle, and the range's edge lines.
+          expect(hits(o, { x: -96, y: 0 }, box), `segment A, ${where}`).toBe(false)
+          expect(hits(o, polar(0, 0, 96, l.dir((l.lo + l.hi) / 2)), box), `element, ${where}`).toBe(false)
+          if (!l.single) {
+            expect(hits(o, polar(0, 0, 96, l.dir(l.lo)), box), `low edge, ${where}`).toBe(false)
+            expect(hits(o, polar(0, 0, 96, l.dir(l.hi)), box), `high edge, ${where}`).toBe(false)
+          }
+        }
+      }
     }
   })
 })

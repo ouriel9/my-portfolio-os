@@ -85,6 +85,33 @@ export function formatDegrees(from: number, to: number, signed = false): string 
 /** A range that crosses the reference (e.g. a torso rocking from 3° back to 12° forward). */
 export const crossesZero = (from: number, to: number) => Math.min(from, to) < 0 && Math.max(from, to) > 0
 
+/** The words for the two sides of a signed angle (torso: back / forward; cable: below / above). */
+export interface AngleSideWords {
+  forward: string
+  back: string
+  above: string
+  below: string
+}
+
+/**
+ * An angle diagram's degrees in words, for its accessible name. Torso and cable angles say their
+ * side, so −20 reads "20° back" and never just "20°": "10–20° back", "15° below horizontal",
+ * "3° back – 12° forward". Bench and joint angles have no side ("65°", "30–45°").
+ */
+export function angleValueText(subject: AngleSubject, from: number, to: number, words: AngleSideWords): string {
+  const lo = Math.min(from, to)
+  const hi = Math.max(from, to)
+  const sides = subject === 'torso' ? [words.back, words.forward] : subject === 'cable' ? [words.below, words.above] : null
+  if (!sides) return formatDegrees(lo, hi)
+  const [neg, pos] = sides
+  if (crossesZero(lo, hi)) return `${formatDegrees(lo, lo)} ${neg} – ${formatDegrees(hi, hi)} ${pos}`
+  const deg = formatDegrees(lo, hi)
+  // One side of zero (0 itself counts with the side the range reaches into).
+  if (lo < 0) return `${deg} ${neg}`
+  if (hi > 0) return `${deg} ${pos}`
+  return deg
+}
+
 /** Where a text label sits around a vertex at `deg`: anchor + a small baseline nudge. */
 export function labelAnchor(deg: number): { anchor: 'start' | 'middle' | 'end'; dy: number } {
   const c = Math.cos(rad(deg))
@@ -185,6 +212,9 @@ export function angleFrame(subject: AngleSubject, d: number, posture: Posture): 
   }
 }
 
+/** A joint angle closer than this to segment A has no room for its label between the limbs. */
+const JOINT_TIGHT = 55
+
 export interface AngleLayout {
   subject: AngleSubject
   lo: number
@@ -211,6 +241,8 @@ export interface AngleLayout {
  * range the same way, from its near edge, so it stays inside the half-circle; other ranges past
  * the element's tip, where nothing else is drawn; a range that crosses zero (a torso rocking 3°
  * back to 12° forward) gets a number at each end.
+ * A joint closed to under 55° leaves no room between the two limbs: its label goes past the
+ * element's tip too (push-up 30–45°, dumbbell bench press 45–60°).
  */
 export function angleLayout(spec: { subject: AngleSubject; from: number; to: number }, posture: Posture): AngleLayout {
   const { subject } = spec
@@ -231,11 +263,13 @@ export function angleLayout(spec: { subject: AngleSubject; from: number; to: num
     return { at: polar(0, 0, frame.arc.r + 12, at), deg: at, text }
   }
   const past = (d: number, text: string): TextBox => ({ at: polar(0, 0, frame.tip + 14, d), deg: d, text })
+  // A nearly closed joint: no room between the two limbs.
+  const closed = subject === 'joint' && Math.abs(near - ref) < JOINT_TIGHT
 
   const labels: TextBox[] = []
-  if (single) labels.push(inside(dir(lo), formatDegrees(lo, lo)))
+  if (single) labels.push(closed ? past(dir(lo), formatDegrees(lo, lo)) : inside(dir(lo), formatDegrees(lo, lo)))
   else if (crosses) labels.push(past(dir(lo), formatDegrees(lo, lo)), past(dir(hi), formatDegrees(hi, hi)))
-  else if (subject === 'joint') labels.push(inside(near, formatDegrees(lo, hi)))
+  else if (subject === 'joint' && !closed) labels.push(inside(near, formatDegrees(lo, hi)))
   else labels.push(past((dir(lo) + dir(hi)) / 2, formatDegrees(lo, hi)))
 
   const points = single ? frame.points : [...frame.points, polar(0, 0, frame.tip, dir(lo)), polar(0, 0, frame.tip, dir(hi))]
@@ -378,6 +412,15 @@ export interface TextBox {
   text: string
 }
 
+/** The box a label's text covers at `fontSize` viewbox units (estimated glyph widths). */
+export function labelBox(l: TextBox, fontSize: number): { x0: number; y0: number; x1: number; y1: number } {
+  const { anchor, dy } = labelAnchor(l.deg)
+  const w = l.text.length * fontSize * 0.58
+  const x0 = anchor === 'start' ? l.at.x : anchor === 'end' ? l.at.x - w : l.at.x - w / 2
+  const y0 = l.at.y + dy * fontSize - 0.78 * fontSize
+  return { x0, y0, x1: x0 + w, y1: y0 + fontSize }
+}
+
 /**
  * A viewBox that holds the drawing's points AND its labels drawn at `fontPx` CSS pixels, for a
  * drawing shown `containerPx` wide and at most `maxHeightPx` tall. The text size in viewbox units
@@ -398,11 +441,8 @@ export function fitViewBox(
     fontSize = (opts.fontPx * box.w) / widthPx
     const all = [...points]
     for (const l of labels) {
-      const { anchor, dy } = labelAnchor(l.deg)
-      const w = l.text.length * fontSize * 0.58
-      const x0 = anchor === 'start' ? l.at.x : anchor === 'end' ? l.at.x - w : l.at.x - w / 2
-      const top = l.at.y + dy * fontSize - 0.78 * fontSize
-      all.push({ x: x0, y: top }, { x: x0 + w, y: top + fontSize })
+      const b = labelBox(l, fontSize)
+      all.push({ x: b.x0, y: b.y0 }, { x: b.x1, y: b.y1 })
     }
     const next = viewBoxOf(all, opts.pad)
     if (next.w === box.w && next.h === box.h && next.x === box.x && next.y === box.y) break

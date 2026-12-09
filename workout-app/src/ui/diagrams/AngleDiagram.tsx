@@ -12,7 +12,7 @@
 import type { ReactNode } from 'react'
 import type { DiagramSpec } from '@/core/types'
 import { useL, useStrings } from '@/i18n'
-import { angleBox, angleLayout, arcPath, crossesZero, formatDegrees, labelAnchor, polar, postureFor, type Posture, type Pt, wedgePath } from './geometry'
+import { angleBox, angleLayout, angleValueText, arcPath, labelAnchor, polar, postureFor, type Posture, type Pt, wedgePath } from './geometry'
 import { C, DiagramFigure, IsolatedText } from './parts'
 import { diagramStrings } from './strings'
 
@@ -48,17 +48,15 @@ export function AngleDiagram({
   const L = useL()
   const posture = postureFor(exerciseId)
   const layout = angleLayout(spec, posture)
-  const { subject, lo, hi, single, signed, dir, ref, measure, labels } = layout
+  const { subject, lo, hi, single, dir, ref, measure, labels } = layout
   const { r: arcR, band: bandR } = layout.frame.arc
   const mid = (lo + hi) / 2
-  const crosses = signed && crossesZero(lo, hi)
 
   const scene = buildScene(subject, dir(mid), posture, single ? null : [dir(lo), dir(hi)])
   const peerLayout = peer && peer.subject === subject ? angleLayout(peer, posture) : null
   const vb = angleBox(peerLayout ? [layout, peerLayout] : [layout], { containerPx: containerWidth, compact })
 
-  const degText = crosses ? `${formatDegrees(lo, lo)} ${t.back} – ${formatDegrees(hi, hi)} ${t.forward}` : formatDegrees(lo, hi)
-  const aria = `${t.subject[subject]}: ${degText}`
+  const aria = `${t.subject[subject]}: ${angleValueText(subject, lo, hi, t)}`
 
   return (
     <DiagramFigure caption={<IsolatedText text={L.text(spec.label)} />}>

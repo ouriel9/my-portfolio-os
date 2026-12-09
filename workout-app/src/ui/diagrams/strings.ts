@@ -42,6 +42,9 @@ export const diagramStrings = defineStrings({
     } satisfies Record<AngleSubject, string>,
     forward: 'forward',
     back: 'back',
+    /** A cable angle's side: the pulley is above / below the hands. */
+    above: 'above horizontal',
+    below: 'below horizontal',
     shape: {
       vertical: 'Straight up and down',
       'j-curve': 'J-curve',
@@ -94,6 +97,8 @@ export const diagramStrings = defineStrings({
     },
     forward: 'קדימה',
     back: 'אחורה',
+    above: 'מעל קו האופק',
+    below: 'מתחת לקו האופק',
     shape: {
       vertical: 'קו ישר למעלה ולמטה',
       'j-curve': 'עקומת J',
