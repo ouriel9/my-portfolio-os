@@ -22,6 +22,8 @@ Commits made in this lane:
 - `59812dd`: the regressions e2e follows the 65° curl name and waits for settled toasts.
 - `95ac571`: segmented labels wrap at large text before the row scrolls.
 - `c26d61b`: an unknown rest load has no minus beside its dash.
+- `908c1d8`: this ledger.
+- (next): the watch gets a corrected time held at once (INT-NATIVE's HANDOFF), and this ledger's update.
 
 ## schedule.md
 
@@ -64,8 +66,8 @@ Commits made in this lane:
 |---|---|
 | §1 NATIVE: no mirrored rest-end alert while the watch app is in use | **Already done** by INT-NATIVE in `d1a5c0f` (`GarminLink.java`, `WorkoutSession.java`, JUnit). Not in this lane's paths. V2-CONTRACTS §7 describes the 75 s window. |
 | §2 Settings: the watch app is sideloaded | **Done** in `cedef70`. The help text is in native.md §7. The proposal's "forma.prg" and "docs/GARMIN.md" were left out on purpose: no old brand name in new UI text, and no repo path in the app. |
-| §3 Say when a set is timed (`k` / `d`) | **Already done before** by INT-NATIVE in `8476fbe`: `WatchStateMessage` `k` / `d`, `toWatchState`, `toSnapshot` (`logged.durationSec`), `WorkoutWatch.state`, the JUnit and vitest cases, and V2-CONTRACTS §6 / §7. None of it is in this lane's paths, and the `toSnapshot` / `toWatchState` signatures did not change, so `useFocusController.ts` needs nothing. No HANDOFF to this lane was received. |
-| §4 A per-press id `n` in `cmd` | **Not acted on in this lane.** It is all in `src/native/workoutSession.ts`, Java and the watch app. This lane takes it only through a HANDOFF from INT-NATIVE, and none was received (`docs/v2-requests/_integration-native.md` did not exist when this ledger was written). |
+| §3 Say when a set is timed (`k` / `d`) | **Already done before** by INT-NATIVE in `8476fbe`: `WatchStateMessage` `k` / `d`, `toWatchState`, `toSnapshot` (`logged.durationSec`), `WorkoutWatch.state`, the JUnit and vitest cases, and V2-CONTRACTS §6 / §7. None of it is in this lane's paths, and the `toSnapshot` / `toWatchState` signatures did not change. INT-NATIVE's ledger then handed one small follow-up to this lane, **done** (see "HANDOFFs received" below). |
+| §4 A per-press id `n` in `cmd` | **Not acted on in this lane.** It is all in `src/native/workoutSession.ts`, Java and the watch app, and INT-NATIVE **declined** it (`_integration-native.md`, garmin.md row 4). No HANDOFF to this lane. |
 
 ## cue-ui.md
 
@@ -90,6 +92,13 @@ These belong to the content lane, and `_integration-content.md` records each ite
 | clips.md §4: `src/core/types.ts` overlay comment | **Done** in `f4a20fa`. The `PoseOverlay` comment now says: `up` / `down` are world vertical; `forward` is the chest normal for a lying lifter; the shoulder level is the line through the shoulder-joint centres; and `chest` in `highlight` is the muscle (use `sternum` for a ring). It agrees with V2-CONTRACTS §3 as the content lane wrote it in `5d1d647`. |
 | content-P1 / P2 / L1 / L2, clips.md §1–§3 and fix rounds | Content lane. They touch nothing in this lane's paths. |
 
+## HANDOFFs received
+
+| From | Item | Outcome |
+|---|---|---|
+| INT-NATIVE (`_integration-native.md`, "HANDOFF") | The native push in `useFocusController.ts` sent `update` only when the `FocusState` object changed, so a time held corrected in the details screen during the rest (a DB write only) reached the watch at the next state change | **Done** in the commit after `908c1d8`. The push now keeps the last plan JSON, snapshot JSON and state. It sends `start` on a new plan, and `update` on a new state **or** a changed snapshot. The decision is the pure `nativePush(last, plan, snap, state)` in `src/features/focus/controller.ts`, and the hook calls it. Tests: "nativePush (what the native session is sent)" in `controller.test.ts`. |
+| INT-NATIVE | schedule.md §5 contract table and `reminders.ts` on the reserved block | INT-NATIVE did both itself (`1271ca4`, `fea1d4a`). |
+
 ## Known gaps given to this lane
 
 | Item | Outcome |
@@ -99,9 +108,9 @@ These belong to the content lane, and `_integration-content.md` records each ite
 | e2e `regressions.spec.ts:72`: curl renamed | **Done** in `59812dd`. `CURL` is the 65° name "כפיפת מרפקים בישיבה בשיפוע קל". |
 | e2e `regressions.spec.ts:21`: flaky | **Done** in `59812dd`. The overlap checks poll (`expect.poll`). The editor helper waits for its links and "Add exercise". Each loop pass waits for the removal dialog, the hidden sheet and zero edit rows before it measures. It passed 4 / 4 on repeated runs. |
 
-## Checks run (after `c26d61b`)
+## Checks run
 
-- `npx tsc -b`: clean.
-- `npx vitest run` (full suite): 81 files, 1016 tests passed.
-- e2e against a production build on port 5195 (`--project phone-390`), 31 passed: `navigation` 3, `regressions` 4, `schedule` 6, `focus` 4, `cues` 2, `programs` 1, `onboarding` 1, `settings` 1, `workout` 4, `workout-flow` 5.
+- `npx tsc -b`: clean (after the push follow-up).
+- `npx vitest run` (full suite, after the push follow-up): 81 files, 1020 tests passed.
+- e2e against a production build of `c26d61b` on port 5195 (`--project phone-390`), 31 passed. The push follow-up only runs where the native bridge is available (Android), so the web e2e cannot see it; its unit tests cover it. Results: `navigation` 3, `regressions` 4, `schedule` 6, `focus` 4, `cues` 2, `programs` 1, `onboarding` 1, `settings` 1, `workout` 4, `workout-flow` 5.
 - Screenshots looked at (he / en, dark / light, 360 / 412): the program editor's mode control at 200 % text, Settings at 200 % text, Settings watch rows and the timer hint, focus details, and the focus rest panel with an unknown load (before and after the first +).

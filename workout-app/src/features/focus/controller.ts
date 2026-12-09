@@ -549,6 +549,24 @@ export function createDrainer(read: () => Promise<NativeCommand[]>, apply: (comm
   }
 }
 
+/** What the native push effect sent last (plan JSON, snapshot JSON, the focus state it came from). */
+export interface NativePushed {
+  plan: string | null
+  snap: string | null
+  state: unknown
+}
+
+/**
+ * What the native push sends next: `start` when the session plan changed; `update` when the focus
+ * state changed, or when the snapshot changed without it (a stored value: a time held corrected
+ * in the details screen during the rest is a DB write only, so the watch gets it at once instead
+ * of at the next state change); otherwise nothing.
+ */
+export function nativePush(last: NativePushed, plan: string, snap: string, state: unknown): 'start' | 'update' | null {
+  if (plan !== last.plan) return 'start'
+  return state !== last.state || snap !== last.snap ? 'update' : null
+}
+
 /* ───────────────────────── Loads ───────────────────────── */
 
 /** Where a weight entry starts when the set has no load yet: the empty bar on a barbell, else 10 kg / 20 lb. */

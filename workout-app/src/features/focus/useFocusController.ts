@@ -55,6 +55,7 @@ import {
   followTargets,
   inFlightLogs,
   isPartialSnapshot,
+  nativePush,
   overrideOf,
   restMetaFor,
   restoreFocusState,
@@ -65,6 +66,7 @@ import {
   slotTargets,
   timerDrift,
   transitionOf,
+  type NativePushed,
   type SetOverride,
   type TimerSnapshot,
   type Transition,
@@ -575,8 +577,7 @@ export function useFocusController(session: Session): FocusController {
   }, [plan, state, locale, units])
 
   /* ── native bridge: push ── */
-  const lastPlanKey = useRef<string | null>(null)
-  const lastPushed = useRef<FocusState | null>(null)
+  const lastPushed = useRef<NativePushed>({ plan: null, snap: null, state: null })
   useEffect(() => {
     if (!bridge.available || !plan || !state || finishedRef.current) return
     const sp = toSessionPlan(plan, state, {
@@ -588,11 +589,11 @@ export function useFocusController(session: Session): FocusController {
     })
     const snap = toSnapshot(plan, state)
     const key = JSON.stringify(sp)
-    if (key !== lastPlanKey.current) {
-      lastPlanKey.current = key
-      void bridge.start(sp, snap).catch(noop)
-    } else if (lastPushed.current !== state) void bridge.update(snap).catch(noop)
-    lastPushed.current = state
+    const snapKey = JSON.stringify(snap)
+    const kind = nativePush(lastPushed.current, key, snapKey, state)
+    lastPushed.current = { plan: key, snap: snapKey, state }
+    if (kind === 'start') void bridge.start(sp, snap).catch(noop)
+    else if (kind === 'update') void bridge.update(snap).catch(noop)
   }, [bridge, plan, state, units, locale, settings.watchLanguage, settings.watchMediaControl, settings.garminEnabled])
 
   /* ── native bridge: drain (open, resume, every 'event') ── */

@@ -6,6 +6,7 @@ import {
   createDrainer,
   createTapGuard,
   displayLoad,
+  nativePush,
   exerciseGhosts,
   followLoggedValues,
   followOutsideLogs,
@@ -760,5 +761,23 @@ describe('loads', () => {
   it('shows kg in the display unit, rounded for the stepper', () => {
     expect(displayLoad(80, 'kg')).toBe(80)
     expect(displayLoad(9.071847, 'lb')).toBe(20)
+  })
+})
+
+describe('nativePush (what the native session is sent)', () => {
+  const state = { rev: 3 }
+  const last = { plan: 'P', snap: 'S', state }
+  it('starts on a new session plan, whatever else changed', () => {
+    expect(nativePush({ plan: null, snap: null, state: null }, 'P', 'S', state)).toBe('start')
+    expect(nativePush(last, 'P2', 'S', state)).toBe('start')
+  })
+  it('updates on a new focus state', () => {
+    expect(nativePush(last, 'P', 'S', { rev: 3 })).toBe('update')
+  })
+  it('updates when only the snapshot changed (a corrected time held in the rest)', () => {
+    expect(nativePush(last, 'P', 'S2', state)).toBe('update')
+  })
+  it('sends nothing when nothing changed', () => {
+    expect(nativePush(last, 'P', 'S', state)).toBeNull()
   })
 })
