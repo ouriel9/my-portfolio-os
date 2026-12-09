@@ -9,7 +9,7 @@
  * gives a haptic tick, checks PRs, advances supersets and starts the rest.
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject } from 'react'
-import { useLocation } from 'wouter'
+import { Redirect, useLocation } from 'wouter'
 import { navigate as hashNavigate } from 'wouter/use-hash-location'
 import { useActiveSession, useProgram, useSessionSets } from '@/app/hooks'
 import { goBack, isOverlayEntry } from '@/app/navigation'
@@ -111,6 +111,8 @@ export default function WorkoutPage() {
   }, [session, navigate])
 
   if (!session) return <WorkoutSkeleton />
+  // v3 (d): a guided stretch session runs in focus mode only (its holds advance by themselves there).
+  if (session.kind === 'stretch') return <Redirect to={routes.focus} replace />
   return <ActiveWorkout key={session.id} session={session} leaving={leaving} />
 }
 
