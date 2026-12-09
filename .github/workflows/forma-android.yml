@@ -71,6 +71,23 @@ jobs:
       - name: Sync Capacitor Android project
         run: npx cap sync android
 
+      # JUnit 4 on the JVM (android/app/src/test): the native focus mirror, the watch protocol, the
+      # progress segments, the session rules and the Hebrew bidi helper (docs/NATIVE-V2.md §9).
+      - name: Native unit tests
+        working-directory: workout-app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon testDebugUnitTest
+
+      - name: Upload native test report
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: native-tests-${{ github.run_number }}
+          path: workout-app/android/app/build/reports/tests/testDebugUnitTest/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Build debug APK
         working-directory: workout-app/android
         run: |
