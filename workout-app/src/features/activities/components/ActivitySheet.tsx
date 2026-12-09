@@ -9,16 +9,18 @@
 import { useState } from 'react'
 import { useLocation } from 'wouter'
 import { routes } from '@/app/routes'
+import { useSettings } from '@/app/settings'
 import { startActivity } from '@/core/activities'
 import type { ActivityTypeId, ID } from '@/core/types'
 import { ACTIVITY_CATALOG, ACTIVITY_ORDER } from '@/data/activities'
 import { useL, useStrings } from '@/i18n'
 import { tap } from '@/native/haptics'
 import { cn } from '@/ui/cn'
-import { PlayIcon, PlusIcon, TimerIcon } from '@/ui/icons'
+import { Button } from '@/ui/Button'
+import { PlayIcon, PlusIcon, TimerIcon, WatchIcon } from '@/ui/icons'
 import { ListGroup, ListRow } from '@/ui/List'
 import { Sheet } from '@/ui/Sheet'
-import { toastError } from '@/ui/Toaster'
+import { toast, toastError } from '@/ui/Toaster'
 import { useLiveActivity, useRecentActivities } from '../hooks'
 import { activityIcon } from '../icons'
 import { lastTennisChoice, recentOtherLabels } from '../lib/recent'
@@ -48,11 +50,18 @@ export function ActivitySheet({
   const recent = useRecentActivities()
   const [step, setStep] = useState<ActivitySheetStep>(initialStep)
   const [busy, setBusy] = useState(false)
+  // v3 (V3-WORKOUT-UX §4.16): Start, for a type Health Connect imports: watch only (the default) or also the phone.
+  const { healthConnectImport: hc } = useSettings()
+  const [source, setSource] = useState<{ type: ActivityTypeId; label?: string } | null>(null)
 
-  const pick = async (type: ActivityTypeId, label?: string) => {
+  const pick = async (type: ActivityTypeId, label?: string, phone = false) => {
     tap()
     if (step === 'start') {
       if (busy) return
+      if (!phone && hc.enabled && hc.auto.includes(type)) {
+        setSource({ type, ...(label ? { label } : {}) })
+        return
+      }
       setBusy(true)
       try {
         const tennis = type === 'tennis' ? lastTennisChoice(recent ?? []) : null
@@ -85,12 +94,39 @@ export function ActivitySheet({
       open={open}
       onOpenChange={onOpenChange}
       onOpenChangeComplete={(o) => {
-        if (!o) setStep(initialStep)
+        if (!o) {
+          setStep(initialStep)
+          setSource(null)
+        }
       }}
-      title={title}
+      title={source ? ACTIVITY_CATALOG[source.type].name[locale] : title}
       description={step === 'cardio' ? t.pickCardioHelp : undefined}
     >
-      {step === 'menu' ? (
+      {source ? (
+        <div className="flex flex-col gap-4" data-start-source="">
+          <div className="flex flex-col gap-1.5">
+            <Button
+              size="lg"
+              block
+              icon={<WatchIcon weight="bold" />}
+              onClick={() => {
+                tap()
+                onOpenChange(false)
+                toast(t.watchOnlyDone)
+              }}
+            >
+              {t.watchOnly}
+            </Button>
+            <p className="text-caption text-ink-2">{t.watchOnlyHelp}</p>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Button size="lg" variant="secondary" block disabled={busy} icon={<TimerIcon weight="bold" />} onClick={() => void pick(source.type, source.label, true)}>
+              {t.alsoPhone}
+            </Button>
+            <p className="text-caption text-ink-2">{t.alsoPhoneHelp}</p>
+          </div>
+        </div>
+      ) : step === 'menu' ? (
         <ListGroup insetDividers={false}>
           <ListRow icon={<PlusIcon />} label={t.logActivity} description={t.logActivityHelp} chevron onClick={() => setStep('log')} />
           {live && liveName ? (
