@@ -17,7 +17,7 @@ import {
 describe('Health Connect mapping (§7.5 table)', () => {
   it('maps the table rows', () => {
     expect(mapHealthConnectType(56)).toEqual({ kind: 'activity', type: 'run' })
-    expect(mapHealthConnectType(57)).toEqual({ kind: 'activity', type: 'treadmill', variant: 'run' })
+    expect(mapHealthConnectType(57)).toEqual({ kind: 'activity', type: 'treadmill' })
     expect(mapHealthConnectType(76)).toEqual({ kind: 'activity', type: 'tennis' })
     expect(mapHealthConnectType(0)).toMatchObject({ kind: 'activity', type: null })
     expect(mapHealthConnectType(36)).toMatchObject({ kind: 'activity', type: null, label: IMPORT_LABELS.hiit })
@@ -39,7 +39,7 @@ describe('Health Connect mapping (§7.5 table)', () => {
 describe('FIT sport mapping (§7.1 read backwards)', () => {
   it('maps sport and sub-sport', () => {
     expect(mapFitSport(1, 0)).toEqual({ kind: 'activity', type: 'run' })
-    expect(mapFitSport(1, 1)).toEqual({ kind: 'activity', type: 'treadmill', variant: 'run' })
+    expect(mapFitSport(1, 1)).toEqual({ kind: 'activity', type: 'treadmill' })
     expect(mapFitSport(1, 45)).toMatchObject({ type: 'treadmill' })
     expect(mapFitSport(8, 0)).toEqual({ kind: 'activity', type: 'tennis' })
     expect(mapFitSport(64, 0)).toEqual({ kind: 'activity', type: 'tennis' })

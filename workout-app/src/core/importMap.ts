@@ -37,7 +37,7 @@ export interface ImportCandidate {
   type: ActivityTypeId | null
   /** The label an "other" entry gets (stretching, cycling…), in both languages. */
   label?: LocalizedText
-  /** Treadmill 'run'. */
+  /** A catalog variant, when the source states one (none do today; tennis asks, §7.5). */
   variant?: string
   startedAt: number
   /** Wall-clock end (start + elapsed, pauses included). */
@@ -189,7 +189,7 @@ export function mapHealthConnectType(exerciseType: number): MappedType {
     case HC_TYPE.RUNNING:
       return { kind: 'activity', type: 'run' }
     case HC_TYPE.RUNNING_TREADMILL:
-      return { kind: 'activity', type: 'treadmill', variant: 'run' }
+      return { kind: 'activity', type: 'treadmill' }
     case HC_TYPE.TENNIS:
       return { kind: 'activity', type: 'tennis' }
     case HC_TYPE.STRENGTH_TRAINING:
@@ -335,7 +335,7 @@ export function mapFitSport(sport: number, subSport: number): MappedType {
   switch (sport) {
     case FIT_SPORT.running:
       return subSport === FIT_SUB.treadmill || subSport === FIT_SUB.indoorRunning
-        ? { kind: 'activity', type: 'treadmill', variant: 'run' }
+        ? { kind: 'activity', type: 'treadmill' }
         : { kind: 'activity', type: 'run' }
     case FIT_SPORT.tennis:
       return { kind: 'activity', type: 'tennis' }

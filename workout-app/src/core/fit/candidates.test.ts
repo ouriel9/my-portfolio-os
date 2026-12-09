@@ -57,7 +57,7 @@ describe('FIT files as import candidates (§7.6)', () => {
     const tennis = candidatesFromFit('t.fit', buildActivityFit({ start: START, elapsedSec: 3600, sport: 8, kcal: 500 })).candidates[0]
     expect(tennis).toMatchObject({ type: 'tennis', kind: 'activity' })
     const tread = candidatesFromFit('r.fit', buildActivityFit({ start: START, elapsedSec: 1800, sport: 1, subSport: 1 })).candidates[0]
-    expect(tread).toMatchObject({ type: 'treadmill', variant: 'run' })
+    expect(tread).toMatchObject({ type: 'treadmill' })
     const generic = candidatesFromFit('g.fit', buildActivityFit({ start: START, elapsedSec: 1800, sport: 0 })).candidates[0]
     expect(generic.type).toBeNull()
   })
