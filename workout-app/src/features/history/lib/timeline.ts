@@ -13,10 +13,11 @@ import { activityTypeOf, isLifting, isStretch } from '@/core/kinds'
 import type { Activity, ActivityTypeId, Session } from '@/core/types'
 import { ACTIVITY_ORDER } from '@/data/activities'
 
-export type TimelineSession = Pick<Session, 'id' | 'kind' | 'startedAt' | 'endedAt'>
+export type TimelineSession = Pick<Session, 'id' | 'kind' | 'startedAt' | 'endedAt'> & Partial<Pick<Session, 'afterSessionId'>>
 
 export type TimelineItem<S extends TimelineSession = Session> =
-  | { kind: 'session'; id: string; t: number; session: S; warmups: Activity[] }
+  /** `coolDowns`: stretch sessions started from this session's done view, folded under it (like `warmups`). */
+  | { kind: 'session'; id: string; t: number; session: S; warmups: Activity[]; coolDowns: S[] }
   | { kind: 'activity'; id: string; t: number; activity: Activity; linkedTo: S | null }
 
 /* ───────────────────────── Filters ───────────────────────── */
@@ -113,9 +114,22 @@ export function buildTimeline<S extends TimelineSession>(
         warmups.set(a.sessionId, list)
       }
     }
+    // A cool-down (a stretch session with `afterSessionId` of a session in the list) is folded under it.
+    const coolDowns = new Map<string, S[]>()
+    for (const s of sessions) {
+      if (isStretch(s) && s.afterSessionId && byId.has(s.afterSessionId)) coolDowns.set(s.afterSessionId, [...(coolDowns.get(s.afterSessionId) ?? []), s])
+    }
     for (const s of sessions) {
       if (filter.kind === 'lifting' && !isLifting(s)) continue
-      items.push({ kind: 'session', id: s.id, t: s.startedAt, session: s, warmups: (warmups.get(s.id) ?? []).sort((a, b) => a.startedAt - b.startedAt) })
+      if (isStretch(s) && s.afterSessionId && byId.has(s.afterSessionId)) continue
+      items.push({
+        kind: 'session',
+        id: s.id,
+        t: s.startedAt,
+        session: s,
+        warmups: (warmups.get(s.id) ?? []).sort((a, b) => a.startedAt - b.startedAt),
+        coolDowns: (coolDowns.get(s.id) ?? []).sort((a, b) => a.startedAt - b.startedAt),
+      })
     }
     if (filter.kind === 'all') {
       for (const a of done) if (!(a.sessionId && byId.has(a.sessionId))) items.push({ kind: 'activity', id: a.id, t: a.startedAt, activity: a, linkedTo: null })
@@ -161,7 +175,11 @@ export function calendarMarks<S extends TimelineSession>(sessions: readonly S[],
     if (list) list.push(e)
     else perDay.set(k, [e])
   }
-  for (const s of sessions) push(dayKey(s.startedAt), isStretch(s) ? { t: s.startedAt, glyph: { kind: 'stretch', sessionId: s.id } } : isLifting(s) ? { t: s.startedAt, session: s } : { t: s.startedAt })
+  for (const s of sessions) {
+    // A folded cool-down is part of its workout and gets no glyph (like a linked warm-up).
+    if (isStretch(s) && s.afterSessionId && sessionIds.has(s.afterSessionId)) continue
+    push(dayKey(s.startedAt), isStretch(s) ? { t: s.startedAt, glyph: { kind: 'stretch', sessionId: s.id } } : isLifting(s) ? { t: s.startedAt, session: s } : { t: s.startedAt })
+  }
   for (const a of activities) {
     if (a.endedAt == null || (a.sessionId && sessionIds.has(a.sessionId))) continue
     push(dayKey(a.startedAt), { t: a.startedAt, glyph: { kind: 'activity', type: activityTypeOf(a), activityId: a.id }, activity: a })
