@@ -10,7 +10,7 @@ import { useMemo, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { curveLinear, line } from 'd3-shape'
 import { useSettings } from '@/app/settings'
-import { ownerSeries, setHeartRate, stats, zoneBounds, zoneMaxHr, zoneTime, type SeriesLike } from '@/core/heartRate'
+import { ownerSeries, setHeartRate, stats, zoneBounds, zoneProfile, zoneTime, type SeriesLike } from '@/core/heartRate'
 import { getHeartRate } from '@/core/heartRateStore'
 import type { Session, WorkoutSet } from '@/core/types'
 import { tpl, tplText } from '@/features/workout/tpl'
@@ -53,7 +53,7 @@ export function SessionHeartRate({
   const series = useMemo(() => ownerSeries(rows), [rows])
   const st = useMemo(() => stats(series), [series])
   const watchZones = session.metrics?.source === 'watch' ? session.metrics.zones : null
-  const bounds = zoneBounds({ watch: watchZones, maxHr: zoneMaxHr(profile ?? {}) })
+  const bounds = zoneBounds({ watch: watchZones, ...zoneProfile(profile ?? {}) })
   const zones = useMemo(() => {
     if (!series || !bounds) return null
     const z = zoneTime(series, bounds)

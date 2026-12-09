@@ -91,6 +91,10 @@ describe('zones', () => {
     expect(zoneBounds({ watch: [95, 114, 100, 152, 171, 190], maxHr: 180 })).toEqual([90, 108, 126, 144, 162, 180])
     expect(zoneBounds({ watch: [1, 2, 3], maxHr: null })).toBeNull()
     expect(zoneBounds({ maxHr: 60 })).toBeNull()
+    // W3-A17: with the resting heart rate too, zones are percentages of the reserve (rest 60, max 190).
+    expect(zoneBounds({ maxHr: 190, restingHr: 60 })).toEqual([125, 138, 151, 164, 177, 190])
+    expect(zoneBounds({ maxHr: 190, restingHr: null })).toEqual([95, 114, 133, 152, 171, 190])
+    expect(zoneBounds({ watch: [95, 114, 133, 152, 171, 190], maxHr: 190, restingHr: 60 })).toEqual([95, 114, 133, 152, 171, 190])
   })
   it('zoneOf: under zone 1 is 0, each bound is inclusive at the top, above the top is 5', () => {
     const b = [95, 114, 133, 152, 171, 190]

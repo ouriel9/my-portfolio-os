@@ -11,6 +11,7 @@ import {
   mapHealthConnectType,
   resampleHeartRate,
   zoneMaxHr,
+  zoneProfile,
   zoneSeconds,
 } from './importMap'
 
@@ -108,6 +109,17 @@ describe('moving time and heart rate', () => {
     expect(zoneMaxHr({ birthYear: 1996 }, now)).toBe(Math.round(208 - 0.7 * 30))
     expect(zoneMaxHr({}, now)).toBeNull()
     expect(zoneSeconds([0, 90, 100, 120, 140, 160, 180], 200)).toEqual([1, 1, 1, 1, 1])
+  })
+
+  it('W3-A17: both resting and maximum set (the lifter\'s own): reserve zones; an estimated maximum, or no rest, stays on the maximum', () => {
+    const now = Date.UTC(2026, 11, 9)
+    expect(zoneProfile({ maxHr: 190, restingHr: 60 }, now)).toEqual({ maxHr: 190, restingHr: 60 })
+    expect(zoneProfile({ maxHr: 190 }, now)).toEqual({ maxHr: 190, restingHr: null })
+    expect(zoneProfile({ birthYear: 1996, restingHr: 60 }, now)).toEqual({ maxHr: 187, restingHr: null })
+    expect(zoneProfile({}, now)).toEqual({ maxHr: null, restingHr: null })
+    // Bounds 125 / 138 / 151 / 164 / 177 for rest 60, max 190.
+    expect(zoneSeconds([100, 125, 140, 160, 170, 185], 190, 60)).toEqual([1, 1, 1, 1, 1])
+    expect(zoneSeconds([100, 125, 140, 160, 170, 185], 190)).toEqual([1, 1, 1, 2, 1])
   })
 })
 

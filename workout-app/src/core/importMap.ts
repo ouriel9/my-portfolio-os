@@ -543,14 +543,31 @@ export function zoneMaxHr(profile: { maxHr?: number; birthYear?: number }, now =
 /** Zone lower bounds as fractions of the maximum (zones 1–5: 50, 60, 70, 80, 90 %). */
 export const ZONE_FRACTIONS = [0.5, 0.6, 0.7, 0.8, 0.9] as const
 
+/**
+ * What zones are computed from (W3-A17): the profile's maximum, and its resting heart rate only when
+ * both are the lifter's own (a Tanaka estimate of the maximum has no matching resting value). With
+ * both, the bounds are percentages of the heart-rate reserve (Karvonen); with one, of the maximum.
+ */
+export function zoneProfile(profile: { maxHr?: number; birthYear?: number; restingHr?: number }, now = Date.now()): { maxHr: number | null; restingHr: number | null } {
+  const maxHr = zoneMaxHr(profile, now)
+  const own = !!profile.maxHr && maxHr === Math.round(profile.maxHr)
+  const rest = profile.restingHr
+  return { maxHr, restingHr: own && maxHr != null && rest != null && rest >= 25 && rest < maxHr - 20 ? Math.round(rest) : null }
+}
+
+/** The five zone lower bounds (bpm): % of the maximum, or of the heart-rate reserve when `restingHr` is given. */
+export function zoneLowerBounds(maxHr: number, restingHr?: number | null): number[] {
+  return ZONE_FRACTIONS.map((f) => (restingHr != null && restingHr > 0 && restingHr < maxHr ? Math.round(restingHr + f * (maxHr - restingHr)) : Math.round(f * maxHr)))
+}
+
 /** Seconds in zones 1–5 of a 1 Hz series; readings under zone 1 count nowhere. */
-export function zoneSeconds(bpm: readonly number[], maxHr: number): number[] {
+export function zoneSeconds(bpm: readonly number[], maxHr: number, restingHr?: number | null): number[] {
   const out = [0, 0, 0, 0, 0]
+  const hrr = restingHr != null && restingHr > 0 && restingHr < maxHr ? zoneLowerBounds(maxHr, restingHr) : null
   for (const x of bpm) {
     if (!(x > 0)) continue
-    const f = x / maxHr
     for (let z = 4; z >= 0; z--) {
-      if (f >= ZONE_FRACTIONS[z]) {
+      if (hrr ? x >= hrr[z] : x / maxHr >= ZONE_FRACTIONS[z]) {
         out[z]++
         break
       }

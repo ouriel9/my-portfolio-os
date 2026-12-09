@@ -14,10 +14,10 @@
  *    `kg / 3600` per recorded second off each part (segment) and adds what is left.
  */
 import { DEFAULT_BODYWEIGHT_KG, deviceActiveKcal } from './energy'
-import { combinedHeartRate, heartRateSummary, zoneMaxHr, ZONE_FRACTIONS, type ImportedHeartRate } from './importMap'
+import { combinedHeartRate, heartRateSummary, zoneLowerBounds, zoneMaxHr, zoneProfile, type ImportedHeartRate } from './importMap'
 import type { HeartRateSeries, SessionMetrics } from './types'
 
-export { combinedHeartRate, heartRateSummary, zoneMaxHr }
+export { combinedHeartRate, heartRateSummary, zoneMaxHr, zoneProfile }
 
 /** A series as the maths reads it: `bpm[i]` at `t0 + i × stepSec` seconds; 0 = no reading. */
 export interface SeriesLike {
@@ -148,12 +148,14 @@ export function sampleAt(s: SeriesLike | null | undefined, at: number, tolerance
  * Six zone bounds `[z1 low, z1 high, z2 high, z3 high, z4 high, z5 high]` (Garmin's
  * `UserProfile.getHeartRateZones` order): the watch's (`z` of `rec started`) when they are six
  * increasing numbers, else from the profile's maximum heart rate (50/60/70/80/90/100 %), else null.
+ * With the resting heart rate as well, the same percentages are of the heart-rate reserve
+ * (rest + % × (max − rest); the top bound is still the maximum), W3-A17.
  */
-export function zoneBounds(opts: { watch?: readonly number[] | null; maxHr?: number | null }): number[] | null {
+export function zoneBounds(opts: { watch?: readonly number[] | null; maxHr?: number | null; restingHr?: number | null }): number[] | null {
   const w = opts.watch
   if (w && w.length === 6 && w.every((x, i) => Number.isFinite(x) && x > 0 && (i === 0 || x >= w[i - 1])) && w[5] > w[0]) return [...w]
   const m = opts.maxHr
-  if (m && m >= 100 && m <= 240) return [...ZONE_FRACTIONS.map((f) => Math.round(f * m)), m]
+  if (m && m >= 100 && m <= 240) return [...zoneLowerBounds(m, opts.restingHr), m]
   return null
 }
 

@@ -13,7 +13,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { curveLinear, line } from 'd3-shape'
 import { useSettings } from '@/app/settings'
 import { getHeartRate } from '@/core/heartRateStore'
-import { combinedHeartRate, heartRateSummary, zoneMaxHr, zoneSeconds } from '@/core/importMap'
+import { combinedHeartRate, heartRateSummary, zoneProfile, zoneSeconds } from '@/core/importMap'
 import type { Activity } from '@/core/types'
 import { useStrings } from '@/i18n'
 import { select } from '@/native/haptics'
@@ -33,8 +33,8 @@ export function ImportedHeartRate({ activity }: { activity: Pick<Activity, 'id'>
   const series = useLiveQuery(() => getHeartRate(activity.id), [activity.id])
   const hr = useMemo(() => (series?.length ? combinedHeartRate(series) : null), [series])
   const sum = useMemo(() => (hr ? heartRateSummary(hr.bpm) : null), [hr])
-  const maxHr = zoneMaxHr(profile ?? {})
-  const zones = useMemo(() => (hr && maxHr ? zoneSeconds(hr.bpm, maxHr) : null), [hr, maxHr])
+  const { maxHr, restingHr } = zoneProfile(profile ?? {})
+  const zones = useMemo(() => (hr && maxHr ? zoneSeconds(hr.bpm, maxHr, restingHr) : null), [hr, maxHr, restingHr])
   if (!hr || !sum) return null
 
   const zoneTotal = zones ? zones.reduce((a, b) => a + b, 0) : 0

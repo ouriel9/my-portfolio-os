@@ -7,7 +7,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSettings } from '@/app/settings'
-import { ownerSeries, zoneMaxHr, FALLBACK_KG } from '@/core/heartRate'
+import { ownerSeries, zoneProfile, FALLBACK_KG } from '@/core/heartRate'
 import { getHeartRate } from '@/core/heartRateStore'
 import type { Session } from '@/core/types'
 import { getWatchMetrics, type WatchAppStatus } from '@/native/watchMetrics'
@@ -55,7 +55,7 @@ export function useFocusLive(
   const series = useMemo(() => ownerSeries(rows), [rows])
   const event = useWatchLiveValue(on ? session.id : null)
   const [app, reload] = useWatchAppStatus(expectRecording)
-  const maxHr = zoneMaxHr(settings.profile ?? {})
+  const { maxHr, restingHr } = zoneProfile(settings.profile ?? {})
   const askWatch = useCallback(async () => {
     const r = await bridge.openWatchApp()
     reload()
@@ -69,6 +69,7 @@ export function useFocusLive(
     event,
     metrics: session.metrics,
     maxHr,
+    restingHr,
     kg: opts.kg ?? FALLBACK_KG,
     restSet: opts.restSet,
     expectRecording,

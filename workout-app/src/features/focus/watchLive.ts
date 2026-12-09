@@ -99,6 +99,8 @@ export interface FocusLiveInput {
   metrics: SessionMetrics | null | undefined
   /** The profile's maximum (zones when the watch sent none). */
   maxHr: number | null
+  /** The profile's resting heart rate, when both are set: zones are of the reserve (W3-A17). */
+  restingHr?: number | null
   /** Bodyweight for the resting share of Garmin's kcal. */
   kg: number | null
   /** REST: the set just logged (its peak → now). */
@@ -144,7 +146,7 @@ export function focusLiveFrom(i: FocusLiveInput): FocusLive | null {
   let hr = fromSeries ? { bpm: fromSeries.bpm, at: fromSeries.at } : null
   if (i.event?.bpm != null && i.event.bpmAt != null && i.event.bpmAt <= i.now + 5000 && (!hr || i.event.bpmAt > hr.at)) hr = { bpm: i.event.bpm, at: i.event.bpmAt }
 
-  const bounds = zoneBounds({ watch: i.metrics?.source === 'watch' ? i.metrics.zones : null, maxHr: i.maxHr })
+  const bounds = zoneBounds({ watch: i.metrics?.source === 'watch' ? i.metrics.zones : null, maxHr: i.maxHr, restingHr: i.restingHr })
   const zone = hr && bounds ? zoneOf(hr.bpm, bounds) : null
 
   const k = i.metrics?.source === 'watch' && i.metrics.garmin?.parts?.some((p) => p.kc != null) ? metricsKcal(i.metrics, i.kg, 0) : null
