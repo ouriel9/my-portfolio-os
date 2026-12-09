@@ -110,6 +110,11 @@ export interface DemoCanvasProps {
   maxFps?: number
   /** Advanced: explicit view angles (overrides cameraPreset). */
   view?: ViewAngles
+  /**
+   * Frame this box instead of the clip's (the worked muscles in Muscles / Work map mode,
+   * `anatomy/focus.ts`); the view angles still come from `cameraPreset` / `view`.
+   */
+  focus?: Bounds | null
   /** Advanced: explicit orbit target / distance (close-ups, dev tools). */
   cameraTarget?: [number, number, number]
   cameraDistance?: number
@@ -166,6 +171,7 @@ export function DemoCanvas({
   maxDpr,
   maxFps,
   view,
+  focus,
   cameraTarget,
   cameraDistance,
   instantCamera,
@@ -286,11 +292,11 @@ export function DemoCanvas({
         onFigureTap={onFigureTap}
       />
       <CameraRig
-        bounds={bounds}
+        bounds={focus ?? bounds}
         view={viewAngles}
-        target={cameraTarget ?? clip.camera.target}
-        distance={cameraDistance ?? clip.camera.distance}
-        distanceScale={1 / (clip.camera.zoom ?? 1)}
+        target={cameraTarget ?? (focus ? undefined : clip.camera.target)}
+        distance={cameraDistance ?? (focus ? undefined : clip.camera.distance)}
+        distanceScale={focus ? 1 : 1 / (clip.camera.zoom ?? 1)}
         instant={instantCamera}
         interactive={interactive}
         frameKey={clip.id}
