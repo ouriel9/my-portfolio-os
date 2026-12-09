@@ -1,24 +1,23 @@
 /**
  * The anatomy bake on the real mannequin (V3-SPEC §8.1, §8.7 #1): every P1 muscle on both sides,
  * (u, v) in range inside the outline, left and right mirror each other, the slots never swap (no
- * conflicts: never three muscles at one spot), the attachments sit on the skin, covered and deep
- * muscles stay where they belong, and the figure is still one skinned mesh with today's vertex count.
+ * conflicts: never more muscles needed at one spot than the four slots), the attachments sit on the
+ * skin, covered and deep muscles stay where they belong, and the figure is still one skinned mesh with
+ * today's vertex count.
  */
 import { beforeAll, describe, expect, it } from 'vitest'
 import type * as THREE from 'three'
 import { MUSCLE_DEFS, coversAnother } from '@/data/anatomy/muscles'
 import { REST_POSE, anatomyBakeStats, anatomySheets, buildMannequinGeometry, clearMannequinGeometryCache } from '../rig/body'
 import type { V3 } from '../rig/math'
-import { candidatesAt, closestBary, coveredAt, coveredOn, reliefAt } from './bake'
+import { SLOTS, type SlotView, candidatesAt, closestBary, colourMuscles, coveredAt, coveredOn, geometrySlots, reliefAt } from './bake'
 import { anatId, sideMuscles } from './ids'
 import { attachmentAt } from './sheet'
 import { TEX_H, TEX_W } from './workTexture'
 
 let g: THREE.BufferGeometry
 let pos: Float32Array
-let ID: Float32Array
-let W: Float32Array
-let UV: Float32Array
+let S: SlotView
 let index: ArrayLike<number>
 const PEC_L = anatId(0, 'l')
 const ALL_IDS = MUSCLE_DEFS.flatMap((_, d) => [anatId(d, 'l'), anatId(d, 'r')])
@@ -26,16 +25,14 @@ const ALL_IDS = MUSCLE_DEFS.flatMap((_, d) => [anatId(d, 'l'), anatId(d, 'r')])
 beforeAll(() => {
   g = buildMannequinGeometry()
   pos = g.attributes.position.array as Float32Array
-  ID = g.attributes.aAnatId.array as Float32Array
-  W = g.attributes.aAnatW.array as Float32Array
-  UV = g.attributes.aAnatUV.array as Float32Array
+  S = geometrySlots(g.attributes as unknown as Record<string, { array: ArrayLike<number> }>)
   index = g.index!.array
 })
 
 /** Vertices with muscle `id` at full weight (inside the outline): [vertex, slot][]. */
 function inside(id: number): [number, number][] {
   const out: [number, number][] = []
-  for (let i = 0; i < pos.length / 3; i++) for (let s = 0; s < 2; s++) if (ID[i * 2 + s] === id && W[i * 2 + s] === 1) out.push([i, s])
+  for (let i = 0; i < pos.length / 3; i++) for (let s = 0; s < SLOTS; s++) if (S.id(i, s) === id && S.w(i, s) === 1) out.push([i, s])
   return out
 }
 
@@ -43,22 +40,30 @@ describe('anatomy bake', () => {
   it('keeps the figure as it was: 39,455 vertices, 75,864 triangles, the new attributes added', () => {
     expect(pos.length / 3).toBe(39455)
     expect(index.length / 3).toBe(75864)
-    expect(g.attributes.aAnatId.itemSize).toBe(2)
-    expect(g.attributes.aAnatW.itemSize).toBe(2)
-    expect(g.attributes.aAnatUV.itemSize).toBe(4)
+    // four slots, packed: ids and weights in bytes, (u, v) in 16-bit fractions
+    expect(g.attributes.aAnatId.itemSize).toBe(4)
+    expect(g.attributes.aAnatW.itemSize).toBe(4)
+    expect(g.attributes.aAnatUV0.itemSize).toBe(4)
+    expect(g.attributes.aAnatUV1.itemSize).toBe(4)
+    expect(g.attributes.aAnatId.array).toBeInstanceOf(Uint8Array)
+    expect(g.attributes.aAnatW.array).toBeInstanceOf(Uint8Array)
+    expect(g.attributes.aAnatUV0.array).toBeInstanceOf(Uint16Array)
+    expect((g.attributes.aAnatW as THREE.BufferAttribute).normalized).toBe(true)
+    expect((g.attributes.aAnatUV0 as THREE.BufferAttribute).normalized).toBe(true)
+    expect((g.attributes.aAnatId as THREE.BufferAttribute).normalized).toBe(false)
     // the v2 attributes stay for clay, the fallback and focus mode
     expect(g.attributes.aMusIdx.itemSize).toBe(4)
     expect(g.attributes.aMusW.itemSize).toBe(4)
   })
 
   it('writes finite values, and (u, v) in [0, 1] inside the outline, for every P1 muscle on both sides', () => {
-    for (const a of [ID, W, UV]) expect(a.every(Number.isFinite)).toBe(true)
+    for (let i = 0; i < S.count; i++) for (let s = 0; s < SLOTS; s++) expect(Number.isFinite(S.u(i, s)) && Number.isFinite(S.v(i, s))).toBe(true)
     for (const id of ALL_IDS) {
       const vs = inside(id)
       expect(vs.length, `${MUSCLE_DEFS[id >> 1].id} ${id % 2 ? 'r' : 'l'}`).toBeGreaterThan(150)
       for (const [i, s] of vs) {
-        const u = UV[i * 4 + s * 2]
-        const v = UV[i * 4 + s * 2 + 1]
+        const u = S.u(i, s)
+        const v = S.v(i, s)
         expect(u).toBeGreaterThanOrEqual(0)
         expect(u).toBeLessThanOrEqual(1)
         expect(v).toBeGreaterThanOrEqual(0)
@@ -75,14 +80,14 @@ describe('anatomy bake', () => {
       expect(Math.abs(L.length - R.length), name).toBeLessThanOrEqual(3)
       const key = (x: number, y: number, z: number) => `${Math.round(x * 500)},${Math.round(y * 500)},${Math.round(z * 500)}`
       const right = new Map<string, [number, number]>()
-      for (const [i, s] of R) right.set(key(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]), [UV[i * 4 + s * 2], UV[i * 4 + s * 2 + 1]])
+      for (const [i, s] of R) right.set(key(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]), [S.u(i, s), S.v(i, s)])
       let matched = 0
       for (const [i, s] of L) {
         const twin = right.get(key(-pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]))
         if (!twin) continue
         matched++
-        expect(Math.abs(twin[0] - UV[i * 4 + s * 2]), name).toBeLessThan(0.01)
-        expect(Math.abs(twin[1] - UV[i * 4 + s * 2 + 1]), name).toBeLessThan(0.01)
+        expect(Math.abs(twin[0] - S.u(i, s)), name).toBeLessThan(0.01)
+        expect(Math.abs(twin[1] - S.v(i, s)), name).toBeLessThan(0.01)
       }
       expect(matched / L.length, name).toBeGreaterThan(0.95)
     }
@@ -91,14 +96,27 @@ describe('anatomy bake', () => {
   it('never swaps slots: a muscle id sits in the same slot on every vertex', () => {
     const slotOf = new Map<number, number>()
     for (let i = 0; i < pos.length / 3; i++) {
-      for (let s = 0; s < 2; s++) {
-        if (W[i * 2 + s] <= 0) continue
-        const id = ID[i * 2 + s]
+      for (let s = 0; s < SLOTS; s++) {
+        if (S.w(i, s) <= 0) continue
+        const id = S.id(i, s)
         if (!slotOf.has(id)) slotOf.set(id, s)
         expect(slotOf.get(id)).toBe(s)
       }
     }
     expect(anatomyBakeStats()!.conflicts).toEqual([])
+    expect(anatomyBakeStats()!.overfull).toBe(0)
+  })
+
+  it('colours the muscles exactly: four colours where four are needed together, null where five are', () => {
+    const k4 = [0, 1, 2, 3]
+    const all = (a: number, b: number) => a !== b
+    const c = colourMuscles(k4, all)!
+    expect(new Set(k4.map((x) => c.get(x))).size).toBe(4)
+    expect(colourMuscles([0, 1, 2, 3, 4], all)).toBeNull()
+    // a ring of five needs three colours, and the exact search finds them where a greedy order may not
+    const ring = (a: number, b: number) => Math.abs(a - b) === 1 || Math.abs(a - b) === 4
+    const r = colourMuscles([0, 1, 2, 3, 4], ring, 3)!
+    for (let a = 0; a < 5; a++) for (let b = 0; b < 5; b++) if (ring(a, b)) expect(r.get(a)).not.toBe(r.get(b))
   })
 
   it('reports its time; the bake stays far below the 200 ms budget in node', () => {
@@ -116,14 +134,15 @@ describe('anatomy bake', () => {
     }
     expect(best).toBeLessThan(400)
     let half = 0
-    for (let i = 0; i < pos.length / 3; i++) for (let k = 0; k < 2; k++) if (ID[i * 2 + k] === PEC_L && W[i * 2 + k] >= 0.5) half++
+    for (let i = 0; i < pos.length / 3; i++) for (let k = 0; k < SLOTS; k++) if (S.id(i, k) === PEC_L && S.w(i, k) >= 128 / 255) half++
     expect(st.covered[PEC_L]).toBe(half)
   })
 
   it('keeps the GPU memory it adds under the §8.6 budget of 1.5 MB (attributes plus the data texture)', () => {
-    const attrs = ['aAnatId', 'aAnatW', 'aAnatUV'].reduce((sum, k) => sum + (g.attributes[k].array as Float32Array).byteLength, 0)
+    const attrs = ['aAnatId', 'aAnatW', 'aAnatUV0', 'aAnatUV1'].reduce((sum, k) => sum + (g.attributes[k].array as ArrayBufferView).byteLength, 0)
     const texture = TEX_W * TEX_H * 4
-    // 39 455 vertices × 8 floats = 1.26 MB today; a third slot or a float UV pair more would break it
+    // 39 455 vertices × 24 bytes (4 ids, 4 weights, 4 × 16-bit (u, v)) = 0.95 MB, + 12.8 kB of texture
+    expect(attrs).toBe(39455 * 24)
     expect(attrs + texture).toBeLessThan(1.5e6)
   })
 
@@ -178,14 +197,14 @@ describe('anatomy bake', () => {
     let viOutside = 0
     let vi = 0
     for (let i = 0; i < pos.length / 3; i++) {
-      const at = (ids: number[]) => [0, 1].find((s) => ids.includes(ID[i * 2 + s]) && W[i * 2 + s] > 0)
+      const at = (ids: number[]) => [0, 1, 2, 3].find((s) => ids.includes(S.id(i, s)) && S.w(i, s) > 0)
       const d = at(DELT)
       const t = at(TRI)
       if (d !== undefined && t !== undefined) {
-        const u = UV[i * 4 + d * 2]
-        const v = UV[i * 4 + d * 2 + 1]
-        const wd = W[i * 2 + d]
-        const wt = W[i * 2 + t]
+        const u = S.u(i, d)
+        const v = S.v(i, d)
+        const wd = S.w(i, d)
+        const wt = S.w(i, t)
         // inside the deltoid's outline the shader (and a tap) draws the deltoid on top
         if (wd === 1 && u > 0 && u < 1 && v > 0 && v < 1) {
           both++
@@ -199,9 +218,10 @@ describe('anatomy bake', () => {
         }
       }
       const k = at(VI)
-      if (k !== undefined && W[i * 2 + k] === 1) {
+      if (k !== undefined && S.w(i, k) === 1) {
         vi++
-        if (at(QUAD) === undefined || W[i * 2 + (1 - k)] < 0.99) viOutside++
+        const q = at(QUAD)
+        if (q === undefined || S.w(i, q) < 0.99) viOutside++
       }
     }
     expect(coversAnother(deltDef)).toBe(true)

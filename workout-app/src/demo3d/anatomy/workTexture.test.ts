@@ -174,7 +174,9 @@ describe('anatomy data texture', () => {
     const v = ANATOMY_GLSL.vertex
     expect(v).toMatch(/texelFetch\(uAnatTex, ivec2\(id, ANAT_INSET_ROW\), 0\)/)
     expect(v).toMatch(/ib\.y > ib\.x && uv\.x >= ib\.x && uv\.x <= ib\.y && uv\.y >= ib\.z && uv\.y <= ib\.w\) return vec2\(r\.w, d\.w\)/)
-    expect(v).toMatch(/anatState\(int\(aAnatId\.x \+ 0\.5\), aAnatUV\.xy\), anatState\(int\(aAnatId\.y \+ 0\.5\), aAnatUV\.zw\)/)
+    // every slot takes its state at its own (u, v)
+    expect(v).toMatch(/anatState\(int\(aAnatId\.x \+ 0\.5\), vAnatUV0\.xy\)\.y, anatState\(int\(aAnatId\.y \+ 0\.5\), vAnatUV0\.zw\)\.y/)
+    expect(v).toMatch(/anatState\(int\(aAnatId\.z \+ 0\.5\), vAnatUV1\.xy\)\.y, anatState\(int\(aAnatId\.w \+ 0\.5\), vAnatUV1\.zw\)\.y/)
   })
 
   it('stores the static parameters per id: fibre lines, tendons, deep, bands and their patterns, belly', () => {

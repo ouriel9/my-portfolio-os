@@ -11,6 +11,7 @@ import type { MuscleId } from '@/core/types'
 import { MUSCLE_DEFS, coversAnother, regionAt, type MuscleDef } from '@/data/anatomy/muscles'
 import type { RegionId } from '@/data/anatomy/regions'
 import type { Side } from '../rig/pose'
+import { SLOTS, UV_MAX, UV_MIN } from './bake'
 import { defOfId, sideOfId } from './ids'
 
 export interface AnatomyHit {
@@ -36,16 +37,24 @@ export interface AttrLike {
   itemSize: number
 }
 
+/**
+ * The packed anatomy attributes (`bake.ts` `SlotAttributes`) as three reads them: the weights and the
+ * (u, v) normalised to 0 … 1 (`getX` denormalises), the (u, v) over [UV_MIN, UV_MAX].
+ */
 export interface HitAttributes {
   aAnatId: AttrLike
   aAnatW: AttrLike
-  aAnatUV: AttrLike
+  aAnatUV0: AttrLike
+  aAnatUV1: AttrLike
   aMusIdx: AttrLike
   aMusW: AttrLike
 }
 
 const comp = (a: AttrLike, i: number, k: number): number =>
   k === 0 ? a.getX(i) : k === 1 ? a.getY(i) : k === 2 ? (a.getZ?.(i) ?? 0) : (a.getW?.(i) ?? 0)
+/** (u, v) component k of a slot at a vertex. */
+const uvComp = (attrs: HitAttributes, i: number, slot: number, k: 0 | 1): number =>
+  UV_MIN + comp(slot < 2 ? attrs.aAnatUV0 : attrs.aAnatUV1, i, (slot & 1) * 2 + k) * (UV_MAX - UV_MIN)
 
 /** Minimum interpolated weight for the tap to count as inside a muscle's outline. */
 export const HIT_MIN_WEIGHT = 0.35
@@ -64,7 +73,7 @@ export function anatomyHitAt(
   // per slot: the id of the vertex with the most weight in that slot (ids are per vertex, the weight
   // falls to 0 at the dilated border), the interpolated weight and (u, v)
   let best: { id: number; w: number; u: number; v: number; score: number } | null = null
-  for (let slot = 0; slot < 2; slot++) {
+  for (let slot = 0; slot < SLOTS; slot++) {
     let w = 0
     let topW = -1
     let id = -1
@@ -83,8 +92,8 @@ export function anatomyHitAt(
     let sw = 0
     for (let k = 0; k < 3; k++) {
       if (comp(attrs.aAnatId, face[k], slot) !== id) continue
-      u += comp(attrs.aAnatUV, face[k], slot * 2) * bary[k]
-      v += comp(attrs.aAnatUV, face[k], slot * 2 + 1) * bary[k]
+      u += uvComp(attrs, face[k], slot, 0) * bary[k]
+      v += uvComp(attrs, face[k], slot, 1) * bary[k]
       sw += bary[k]
     }
     if (sw <= 0) continue

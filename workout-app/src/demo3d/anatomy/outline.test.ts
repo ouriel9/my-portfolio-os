@@ -21,27 +21,26 @@ import { frameToMatrixArray, type V3 } from '../rig/math'
 import type { SolvedPose } from '../rig/pose'
 import { evaluateClip } from '../clips/evaluate'
 import { getClip } from '../clips/registry'
-import { projectOnSheet } from './bake'
+import { MUSCLE_DEFS } from '@/data/anatomy/muscles'
+import { SLOTS, type SlotView, geometrySlots, projectOnSheet } from './bake'
 import { defOfId } from './ids'
 import { type Sheet, sampleIndex } from './sheet'
 
 let g: THREE.BufferGeometry
 let pos: Float32Array
-let ID: Float32Array
-let W: Float32Array
-let UV: Float32Array
+let S: SlotView
 let index: ArrayLike<number>
 
 beforeAll(() => {
   g = buildMannequinGeometry()
   pos = g.attributes.position.array as Float32Array
-  ID = g.attributes.aAnatId.array as Float32Array
-  W = g.attributes.aAnatW.array as Float32Array
-  UV = g.attributes.aAnatUV.array as Float32Array
+  S = geometrySlots(g.attributes as unknown as Record<string, { array: ArrayLike<number> }>)
   index = g.index!.array
 })
 
 const nameOf = (id: number) => `${defOfId(id)?.id}.${id % 2 ? 'r' : 'l'}`
+/** Every baked muscle, both sides. */
+const SIDES_BAKED = MUSCLE_DEFS.length * 2
 
 /** Distance from p to the segment ab. */
 function segDist(p: V3, a: V3, b: V3): number {
@@ -72,9 +71,9 @@ describe('§8.7 #1: the drawn outline against the authored sheet, at the bind po
     const sheets = new Map(anatomySheets().map((s) => [s.muscle.id, s]))
     // the shader's rule for "drawn" along an edge (shader.ts: inside (u, v), cover above 0.5 at aW 0.225)
     const drawn = (a: number, b: number, s: number, t: number) => {
-      const u = UV[a * 4 + s * 2] * (1 - t) + UV[b * 4 + s * 2] * t
-      const v = UV[a * 4 + s * 2 + 1] * (1 - t) + UV[b * 4 + s * 2 + 1] * t
-      const w = W[a * 2 + s] * (1 - t) + W[b * 2 + s] * t
+      const u = S.u(a, s) * (1 - t) + S.u(b, s) * t
+      const v = S.v(a, s) * (1 - t) + S.v(b, s) * t
+      const w = S.w(a, s) * (1 - t) + S.w(b, s) * t
       return u >= 0 && u <= 1 && v >= 0 && v <= 1 && w > 0.225
     }
     const errs = new Map<string, number[]>()
@@ -89,9 +88,9 @@ describe('§8.7 #1: the drawn outline against the authored sheet, at the bind po
         const key = Math.min(a, b) * n + Math.max(a, b)
         if (seen.has(key)) continue
         seen.add(key)
-        for (let s = 0; s < 2; s++) {
-          const id = ID[a * 2 + s]
-          if (id !== ID[b * 2 + s] || (W[a * 2 + s] <= 0 && W[b * 2 + s] <= 0)) continue
+        for (let s = 0; s < SLOTS; s++) {
+          const id = S.id(a, s)
+          if (id !== S.id(b, s) || (S.w(a, s) <= 0 && S.w(b, s) <= 0)) continue
           const d0 = drawn(a, b, s, 0)
           if (d0 === drawn(a, b, s, 1)) continue
           let lo = 0
@@ -102,14 +101,14 @@ describe('§8.7 #1: the drawn outline against the authored sheet, at the bind po
             else hi = m
           }
           const t = (lo + hi) / 2
-          const v = UV[a * 4 + s * 2 + 1] * (1 - t) + UV[b * 4 + s * 2 + 1] * t
+          const v = S.v(a, s) * (1 - t) + S.v(b, s) * t
           const sheet = sheets.get(id)!
           if (sheet.muscle.def.id === 'pectoralis-major' && v > 0.8) continue // the axillary end
           const lerp = (c: number) => pos[a * 3 + c] * (1 - t) + pos[b * 3 + c] * t
           const p: V3 = [lerp(0), lerp(1), lerp(2)]
           const pr = projectOnSheet(sheet, p)!
           const e = pr.overshoot > 0 ? pr.overshoot : toOutline(sheet, pr.q)
-          const u = UV[a * 4 + s * 2] * (1 - t) + UV[b * 4 + s * 2] * t
+          const u = S.u(a, s) * (1 - t) + S.u(b, s) * t
           const border = [
             ['u0', Math.abs(u)],
             ['u1', Math.abs(1 - u)],
@@ -123,8 +122,8 @@ describe('§8.7 #1: the drawn outline against the authored sheet, at the bind po
         }
       }
     }
-    // every P1 muscle on both sides, each with its four borders measured
-    expect(new Set([...errs.keys()].map((k) => k.split(' ')[0])).size).toBe(10)
+    // every muscle on both sides, each with its borders measured
+    expect(new Set([...errs.keys()].map((k) => k.split(' ')[0])).size).toBe(SIDES_BAKED)
     for (const [name, list] of errs) {
       list.sort((x, y) => x - y)
       const p95 = list[Math.min(list.length - 1, Math.floor(0.95 * list.length))]
@@ -202,14 +201,14 @@ describe('§8.7 #3: the torso / arm seam', () => {
     const comp = components(pos.length / 3, index)
     const meshOf = new Map<number, Set<number>>()
     for (let i = 0; i < pos.length / 3; i++) {
-      for (let s = 0; s < 2; s++) {
-        if (W[i * 2 + s] <= 0) continue
-        const set = meshOf.get(ID[i * 2 + s]) ?? new Set<number>()
+      for (let s = 0; s < SLOTS; s++) {
+        if (S.w(i, s) <= 0) continue
+        const set = meshOf.get(S.id(i, s)) ?? new Set<number>()
         set.add(comp[i])
-        meshOf.set(ID[i * 2 + s], set)
+        meshOf.set(S.id(i, s), set)
       }
     }
-    expect(meshOf.size).toBe(10)
+    expect(meshOf.size).toBe(SIDES_BAKED)
     for (const [id, set] of meshOf) expect(set.size, nameOf(id)).toBe(1)
   })
 
@@ -250,11 +249,11 @@ describe('§8.7 #3: the torso / arm seam', () => {
       }
       const stats = new Map<number, { inside: number; hidden: number; reach: number }>()
       for (let i = 0; i < P.length / 3; i++) {
-        for (let s = 0; s < 2; s++) {
-          const u = UV[i * 4 + s * 2]
-          const v = UV[i * 4 + s * 2 + 1]
-          if (W[i * 2 + s] < 0.99 || u < 0.02 || u > 0.98 || v < 0.02 || v > 0.98) continue
-          const id = ID[i * 2 + s]
+        for (let s = 0; s < SLOTS; s++) {
+          const u = S.u(i, s)
+          const v = S.v(i, s)
+          if (S.w(i, s) < 0.99 || u < 0.02 || u > 0.98 || v < 0.02 || v > 0.98) continue
+          const id = S.id(i, s)
           const st = stats.get(id) ?? { inside: 0, hidden: 0, reach: 0 }
           stats.set(id, st)
           st.inside++
@@ -279,7 +278,7 @@ describe('§8.7 #3: the torso / arm seam', () => {
           }
         }
       }
-      expect(stats.size).toBe(10)
+      expect(stats.size).toBe(SIDES_BAKED)
       for (const [id, st] of stats) {
         const lim = LIMIT[defOfId(id)!.id]
         expect(st.hidden / st.inside, `${nameOf(id)} share`).toBeLessThanOrEqual(lim.share)

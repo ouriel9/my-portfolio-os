@@ -11,6 +11,7 @@ import { describe, expect, it } from 'vitest'
 import { type FibreCheck, MUSCLE_DEFS } from '@/data/anatomy/muscles'
 import { REST_POSE, anatomySheetSizes, buildMannequinGeometry } from '../rig/body'
 import type { V3 } from '../rig/math'
+import { geometrySlots } from './bake'
 import { anatId, sideMuscles } from './ids'
 import { type Band, bandsFor, patternAt } from './pattern'
 import { type Sheet, buildSheet, sheetAt, sheetSize } from './sheet'
@@ -62,9 +63,7 @@ describe('fibre direction', () => {
     const g = buildMannequinGeometry()
     const sizes = anatomySheetSizes()
     const pos = g.attributes.position.array as Float32Array
-    const ID = g.attributes.aAnatId.array as Float32Array
-    const W = g.attributes.aAnatW.array as Float32Array
-    const UV = g.attributes.aAnatUV.array as Float32Array
+    const S = geometrySlots(g.attributes as unknown as Record<string, { array: ArrayLike<number> }>)
     const index = g.index!.array
     MUSCLE_DEFS.forEach((def, di) => {
       for (const side of ['l', 'r'] as const) {
@@ -79,9 +78,9 @@ describe('fibre direction', () => {
           let n = 0
           for (let t = 0; t < index.length; t += 3) {
             const vs = [index[t], index[t + 1], index[t + 2]]
-            const slot = [0, 1].find((sl) => vs.every((i) => ID[i * 2 + sl] === id && W[i * 2 + sl] === 1))
+            const slot = [0, 1, 2, 3].find((sl) => vs.every((i) => S.id(i, sl) === id && S.w(i, sl) === 1))
             if (slot === undefined) continue
-            const uv = vs.map((i) => [UV[i * 4 + slot * 2], UV[i * 4 + slot * 2 + 1]])
+            const uv = vs.map((i) => [S.u(i, slot), S.v(i, slot)])
             const cu = (uv[0][0] + uv[1][0] + uv[2][0]) / 3
             const cv = (uv[0][1] + uv[1][1] + uv[2][1]) / 3
             if (Math.abs(cu - c.u) > 0.04 || Math.abs(cv - c.v) > 0.12) continue

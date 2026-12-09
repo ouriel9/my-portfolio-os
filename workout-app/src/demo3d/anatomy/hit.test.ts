@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
 import { MannequinView } from '../rig/mannequin-view'
 import { REST_POSE } from '../rig/body'
+import { UV_MAX, UV_MIN } from './bake'
 import { anatomyHitAt } from './hit'
 import { WORK_LIGHTNESS, lightnessOf, parseRgb, workRamp } from './palette'
 
@@ -63,11 +64,14 @@ describe('figure taps', () => {
 
   it('interpolates a triangle with the slot of the larger weight and ignores weight-0 borrowed slots', () => {
     const attr = (itemSize: number, data: number[]) => new THREE.BufferAttribute(new Float32Array(data), itemSize)
+    // the packed layout as three reads it: (u, v) normalised over [UV_MIN, UV_MAX]
+    const q = (x: number) => (x - UV_MIN) / (UV_MAX - UV_MIN)
     const hit = anatomyHitAt(
       {
-        aAnatId: attr(2, [0, 3, 0, 3, 0, 3]),
-        aAnatW: attr(2, [1, 0, 1, 0, 0.5, 0]),
-        aAnatUV: attr(4, [0.4, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0.6, 0.6, 0, 0]),
+        aAnatId: attr(4, [0, 3, 5, 7, 0, 3, 5, 7, 0, 3, 5, 7]),
+        aAnatW: attr(4, [1, 0, 0, 0, 1, 0, 0, 0, 0.5, 0, 0, 0]),
+        aAnatUV0: attr(4, [q(0.4), q(0.5), q(0), q(0), q(0.5), q(0.5), q(0), q(0), q(0.6), q(0.6), q(0), q(0)]),
+        aAnatUV1: attr(4, new Array(12).fill(q(0))),
         aMusIdx: attr(4, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
         aMusW: attr(4, [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]),
       },

@@ -9,10 +9,11 @@
  *    extrapolated (u, v) with a weight that falls to 0 over `BAND`, so the shader draws the border
  *    per pixel where the interpolated u or v crosses 0 or 1.
  * 2. `reliefAt` turns the belly profile into a displacement along the normal.
- * 3. `assignSlots` runs once over the whole geometry: each vertex keeps two muscles in two slots, and
- *    a muscle always uses the same slot (a two-colouring of the muscles that touch, in id order), so
- *    neighbouring vertices never swap muscles between slots and interpolation never blends one
- *    muscle's (u, v) with another's. Empty slots borrow the neighbour's muscle with weight 0.
+ * 3. `assignSlots` runs once over the whole geometry: each vertex keeps up to four muscles in four
+ *    slots (the ones a triangle around it can draw), and a muscle always uses the same slot (an exact
+ *    colouring of the muscles needed together), so neighbouring vertices never swap muscles between
+ *    slots and interpolation never blends one muscle's (u, v) with another's. Empty slots borrow the
+ *    neighbour's muscle with weight 0. The slots are packed into 24 bytes per vertex.
  *
  * Pure maths over plain arrays: the geometry builder (`rig/body.ts`) calls it per body part.
  */
@@ -28,8 +29,8 @@ export const HALO = 0.03
 export const BAND = 0.012
 /** Minimum cosine between the vertex normal and the sheet normal. */
 export const MIN_FACING = 0.2
-/** Candidates kept per vertex before the slots are filled. */
-export const MAX_CANDIDATES = 3
+/** Candidates kept per vertex before the slots are filled (the slots keep the ones needed there). */
+export const MAX_CANDIDATES = 6
 /** Farthest a sheet sample can be from a vertex that still gets a candidate (tolerances + grid). */
 const REACH = Math.hypot(NORMAL_TOL, HALO) + 0.015
 
@@ -402,18 +403,63 @@ export class CandidateStore {
   }
 }
 
+/** Muscle slots per vertex. */
+export const SLOTS = 4
+/** Range of the packed (u, v): the halo extrapolates past 0 … 1 (a narrow sheet by a lot). */
+export const UV_MIN = -2
+export const UV_MAX = 3
+const UV_SCALE = 65535 / (UV_MAX - UV_MIN)
+/** (u or v) → the 16-bit normalised value stored in the vertex attribute. */
+export const encodeUV = (x: number): number => Math.round((Math.min(UV_MAX, Math.max(UV_MIN, x)) - UV_MIN) * UV_SCALE)
+/** The stored 16-bit value → (u or v), as the vertex shader decodes it. */
+export const decodeUV = (q: number): number => UV_MIN + q / UV_SCALE
+/** Weight (0 … 1) → the 8-bit normalised value stored; only a full weight (inside the outline) stores 255. */
+export const encodeW = (w: number): number => (w >= 1 ? 255 : Math.min(254, Math.round(Math.max(0, w) * 255)))
+
+/**
+ * The packed anatomy attributes, four slots per vertex (24 bytes):
+ * - `aAnatId`   4 × uint8, the muscle id in each slot (read as a float in the shader);
+ * - `aAnatW`    4 × uint8 normalised, the weights;
+ * - `aAnatUV0`  4 × uint16 normalised, (u, v) of slots 0 and 1 over [UV_MIN, UV_MAX];
+ * - `aAnatUV1`  4 × uint16 normalised, (u, v) of slots 2 and 3.
+ */
 export interface SlotAttributes {
-  /** Two muscle ids per vertex (slot 0, slot 1). */
-  id: Float32Array
-  /** Their weights. */
-  w: Float32Array
-  /** (u0, v0, u1, v1). */
-  uv: Float32Array
+  id: Uint8Array
+  w: Uint8Array
+  uv0: Uint16Array
+  uv1: Uint16Array
   /** The slot each muscle id always uses. */
-  slotOf: Map<number, 0 | 1>
-  /** Muscles that touch but share a slot (more than two around one spot): the weaker is dropped there. */
+  slotOf: Map<number, number>
+  /** Muscles that are needed at one vertex but share a slot (no colouring found): the weaker is dropped there. */
   conflicts: [number, number][]
+  /** Vertices where more muscles are needed than there are slots. */
+  overfull: number
 }
+
+/** Read access to the packed slots (tests, the tap pick, the dev overlay). */
+export interface SlotView {
+  count: number
+  id(i: number, s: number): number
+  w(i: number, s: number): number
+  u(i: number, s: number): number
+  v(i: number, s: number): number
+}
+
+/** A view of packed slot arrays (the geometry's attribute arrays or `SlotAttributes`). */
+export function slotView(a: { id: ArrayLike<number>; w: ArrayLike<number>; uv0: ArrayLike<number>; uv1: ArrayLike<number> }): SlotView {
+  const uvAt = (i: number, s: number, k: number) => decodeUV((s < 2 ? a.uv0 : a.uv1)[i * 4 + (s & 1) * 2 + k])
+  return {
+    count: a.id.length / SLOTS,
+    id: (i, s) => a.id[i * SLOTS + s],
+    w: (i, s) => a.w[i * SLOTS + s] / 255,
+    u: (i, s) => uvAt(i, s, 0),
+    v: (i, s) => uvAt(i, s, 1),
+  }
+}
+
+/** The view of a geometry's anatomy attributes. */
+export const geometrySlots = (attrs: Record<string, { array: ArrayLike<number> }>): SlotView =>
+  slotView({ id: attrs.aAnatId.array, w: attrs.aAnatW.array, uv0: attrs.aAnatUV0.array, uv1: attrs.aAnatUV1.array })
 
 const NONE: readonly number[] = []
 
@@ -485,6 +531,56 @@ export function growMask(mask: Uint8Array, index: ArrayLike<number>, rings: numb
   return cur
 }
 
+/**
+ * Colour the muscles that are needed together with at most `k` colours (exact: DSATUR order with
+ * backtracking; the graph is a few dozen muscles). Returns null when no colouring exists.
+ */
+export function colourMuscles(ids: readonly number[], touch: (a: number, b: number) => boolean, k = SLOTS): Map<number, number> | null {
+  const nb = new Map<number, number[]>(ids.map((a) => [a, ids.filter((b) => b !== a && touch(a, b))]))
+  const colour = new Map<number, number>()
+  let budget = 200000
+  const pick = (): number | undefined => {
+    // the uncoloured muscle with the most differently coloured neighbours, then the most neighbours, then the lowest id
+    let best: number | undefined
+    let bs = -1
+    let bd = -1
+    for (const a of ids) {
+      if (colour.has(a)) continue
+      const sat = new Set(nb.get(a)!.filter((b) => colour.has(b)).map((b) => colour.get(b))).size
+      const deg = nb.get(a)!.length
+      if (sat > bs || (sat === bs && deg > bd)) {
+        best = a
+        bs = sat
+        bd = deg
+      }
+    }
+    return best
+  }
+  const solve = (): boolean => {
+    if (--budget < 0) return false
+    const a = pick()
+    if (a === undefined) return true
+    const used = new Set(nb.get(a)!.map((b) => colour.get(b)))
+    for (let c = 0; c < k; c++) {
+      if (used.has(c)) continue
+      colour.set(a, c)
+      if (solve()) return true
+      colour.delete(a)
+    }
+    return false
+  }
+  return solve() ? colour : null
+}
+
+/**
+ * Fill the slots. A muscle is NEEDED at a vertex when the vertex, or a vertex that shares a triangle with
+ * it, lies inside the muscle's outline with a weight (only there can a triangle around the vertex draw
+ * the muscle, so only there must the slot hold it, with its extrapolated (u, v) just outside the outline
+ * for the anti-aliased border). Muscles needed at one vertex must use different slots; each muscle
+ * always uses the same slot (an exact colouring of that graph), so neighbouring vertices never swap
+ * muscles between slots and interpolation never blends one muscle's (u, v) with another's. Empty slots
+ * borrow the neighbour's muscle with weight 0 (two rings).
+ */
 export function assignSlots(store: CandidateStore, index: ArrayLike<number>): SlotAttributes {
   const n = store.count
   const active = new Uint8Array(n)
@@ -492,61 +588,97 @@ export function assignSlots(store: CandidateStore, index: ArrayLike<number>): Sl
   // the dilation reaches two rings out: neighbours are needed up to there
   const grown = growMask(active, index, 2)
   const adj = adjacency(n, index, grown)
-  // the vertices the slots and the dilation can touch
   const near: number[] = []
   for (let i = 0; i < n; i++) if (grown[i]) near.push(i)
-  // muscles that touch: at one vertex, or across an edge (ids are small: a flat matrix)
+  // inside the outline, with a weight: the vertices where a muscle is drawn
+  const core = (c: Candidate) => c.w > 0 && c.u >= 0 && c.u <= 1 && c.v >= 0 && c.v <= 1
   let maxId = 0
   for (let i = 0; i < n; i++) for (const x of store.list[i] ?? []) maxId = Math.max(maxId, x.id)
   const M = maxId + 1
-  const touch = new Uint8Array(M * M)
-  const present = new Uint8Array(M)
+  const coreAt = new Map<number, Set<number>>()
   for (const i of near) {
     const c = store.list[i]
     if (!c) continue
+    const ids = c.filter(core).map((x) => x.id)
+    if (ids.length) coreAt.set(i, new Set(ids))
+  }
+  // the needed muscles at each vertex (candidates whose core is in the closed one-ring), strongest first
+  const needed: (Candidate[] | null)[] = new Array(n).fill(null)
+  for (const i of near) {
+    const c = store.list[i]
+    if (!c) continue
+    const ring = new Set<number>(coreAt.get(i) ?? [])
+    for (const j of adj[i]) for (const id of coreAt.get(j) ?? []) ring.add(id)
+    if (!ring.size) continue
+    const keep = c.filter((x) => ring.has(x.id))
+    if (keep.length) needed[i] = keep
+  }
+  const touch = new Uint8Array(M * M)
+  const present = new Uint8Array(M)
+  let overfull = 0
+  for (const i of near) {
+    const c = needed[i]
+    if (!c) continue
+    if (c.length > SLOTS) overfull++
     for (const x of c) {
       present[x.id] = 1
-      for (const y of c) touch[x.id * M + y.id] = 1
-      for (const j of adj[i]) {
-        const cj = store.list[j]
-        if (cj) for (const y of cj) touch[x.id * M + y.id] = touch[y.id * M + x.id] = 1
-      }
+      for (const y of c) if (y.id !== x.id) touch[x.id * M + y.id] = 1
     }
   }
-  // greedy two-colouring in id order
-  const slotOf = new Map<number, 0 | 1>()
+  const ids: number[] = []
+  for (let id = 0; id < M; id++) if (present[id]) ids.push(id)
   const conflicts: [number, number][] = []
-  for (let id = 0; id < M; id++) {
-    if (!present[id]) continue
-    const used = new Set<number>()
-    for (let o = 0; o < M; o++) if (o !== id && touch[id * M + o] && slotOf.has(o)) used.add(slotOf.get(o)!)
-    const s: 0 | 1 = !used.has(0) ? 0 : !used.has(1) ? 1 : 0
-    if (used.has(0) && used.has(1)) for (let o = 0; o < M; o++) if (o !== id && touch[id * M + o] && slotOf.get(o) === 0) conflicts.push([o, id])
-    slotOf.set(id, s)
+  let colour = colourMuscles(ids, (a, b) => touch[a * M + b] === 1)
+  if (!colour) {
+    // no exact colouring: greedy in id order, and the clashes are reported
+    colour = new Map()
+    for (const id of ids) {
+      const used = new Set<number>()
+      for (const o of ids) if (o !== id && touch[id * M + o] && colour.has(o)) used.add(colour.get(o)!)
+      let s = 0
+      while (s < SLOTS && used.has(s)) s++
+      if (s === SLOTS) {
+        s = 0
+        for (const o of ids) if (o !== id && touch[id * M + o] && colour.get(o) === 0) conflicts.push([o, id])
+      }
+      colour.set(id, s)
+    }
   }
-  const id = new Float32Array(n * 2)
-  const w = new Float32Array(n * 2)
-  const uv = new Float32Array(n * 4)
-  const filled = new Uint8Array(n * 2)
+  const slotOf = colour
+  const id = new Uint8Array(n * SLOTS)
+  const w = new Uint8Array(n * SLOTS)
+  const uv0 = new Uint16Array(n * 4)
+  const uv1 = new Uint16Array(n * 4)
+  const setUV = (i: number, s: number, u: number, v: number) => {
+    const a = s < 2 ? uv0 : uv1
+    const o = i * 4 + (s & 1) * 2
+    a[o] = encodeUV(u)
+    a[o + 1] = encodeUV(v)
+  }
+  const getUV = (i: number, s: number): [number, number] => {
+    const a = s < 2 ? uv0 : uv1
+    const o = i * 4 + (s & 1) * 2
+    return [a[o], a[o + 1]]
+  }
+  const filled = new Uint8Array(n * SLOTS)
   for (const i of near) {
-    for (const c of store.list[i] ?? []) {
+    for (const c of needed[i] ?? []) {
       const s = slotOf.get(c.id)!
-      if (filled[i * 2 + s]) continue // a stronger muscle of the same slot is already here
-      filled[i * 2 + s] = 1
-      id[i * 2 + s] = c.id
-      w[i * 2 + s] = c.w
-      uv[i * 4 + s * 2] = c.u
-      uv[i * 4 + s * 2 + 1] = c.v
+      if (filled[i * SLOTS + s]) continue // a stronger muscle of the same slot is already here
+      filled[i * SLOTS + s] = 1
+      id[i * SLOTS + s] = c.id
+      w[i * SLOTS + s] = encodeW(c.w)
+      setUV(i, s, c.u, c.v)
     }
   }
   // dilate: an empty slot next to a filled one borrows that muscle (weight 0), two rings
   for (let ring = 0; ring < 2; ring++) {
     const add: [number, number, number][] = []
     for (const i of near) {
-      for (let s = 0; s < 2; s++) {
-        if (filled[i * 2 + s]) continue
+      for (let s = 0; s < SLOTS; s++) {
+        if (filled[i * SLOTS + s]) continue
         for (const j of adj[i]) {
-          if (filled[j * 2 + s]) {
+          if (filled[j * SLOTS + s]) {
             add.push([i, s, j])
             break
           }
@@ -554,14 +686,17 @@ export function assignSlots(store: CandidateStore, index: ArrayLike<number>): Sl
       }
     }
     for (const [i, s, j] of add) {
-      filled[i * 2 + s] = 2
-      id[i * 2 + s] = id[j * 2 + s]
-      w[i * 2 + s] = 0
-      uv[i * 4 + s * 2] = uv[j * 4 + s * 2]
-      uv[i * 4 + s * 2 + 1] = uv[j * 4 + s * 2 + 1]
+      filled[i * SLOTS + s] = 2
+      id[i * SLOTS + s] = id[j * SLOTS + s]
+      w[i * SLOTS + s] = 0
+      const [qu, qv] = getUV(j, s)
+      const a = s < 2 ? uv0 : uv1
+      const o = i * 4 + (s & 1) * 2
+      a[o] = qu
+      a[o + 1] = qv
     }
   }
-  return { id, w, uv, slotOf, conflicts }
+  return { id, w, uv0, uv1, slotOf, conflicts, overfull }
 }
 
 /** Unit normal of a triangle (for tests and the fibre-direction check). */
