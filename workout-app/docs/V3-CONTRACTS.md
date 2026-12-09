@@ -253,3 +253,127 @@ Phase 2a / 2b / 4 / 5 / 6 logic: the Health Connect and FIT import and `@/core/i
 `trainedOn(…, kind)`, `startSession` with `kind` / `routine`, `MuscleGroup` `'mobility'`, the
 phase 2a / 2b / 4 settings keys (`healthConnectImport`, `garminRecord`, `watchHeartRate`,
 `openWatchApp`, `dominantHand`, `backhand`, `guidedTicks`, `guidedVoice`).
+
+## 10. Native (FOCUS-NATIVE, V3-WORKOUT-UX §6.2 open details)
+
+Decided by the FOCUS-NATIVE lane for the workout card, the rest timer and the live activity. The
+TypeScript side (`src/native/**`, owned by FOCUS-APP) mirrors these shapes; everything is additive
+and optional, so an older JS build keeps working.
+
+### 10.1 Plan, step and snapshot fields native reads
+
+| Field | Native use | Missing → |
+|---|---|---|
+| `plan.notificationStyle` | the §4.2 choice, remade on `start()` when it changes and on `refreshCard()` | `'auto'` |
+| `plan.debugForceLive` (new, optional) | the hidden developer setting of §4.2 (s25) | `false` |
+| `plan.garminRecord` | "השעון לא מקליט" (`ws_sub_norec`, `ws_c_norec`) until the watch says `hello` | `false` |
+| `plan.earbudChime` | the route-NONE chime (§4.10) | `true` |
+| `plan.weekNo` | DONE text "אימון שלישי השבוע" | no week part |
+| `step.memo` (≤ 40), `step.superset`, `step.kind`, `step.targetReps`, `step.incrementKg` | §4.6 copy and actions | no memo; `targetReps` falls back to `step.reps`; no weight steps |
+| `snapshot.lastLogAt` | both 2 s guards, the 15 s undo window | no guard, no window |
+| `snapshot.next {reps, weightKg}` | `goValues` in rest | planned values |
+| `snapshot.logged.{exerciseIndex, setNo, reps, weightKg, pr, moment, momentValue, source}` | REST copy, the reps action, `pr` | `reps` falls back to `pendingReps` in rest |
+| `snapshot.prCount` | DONE title | 0 |
+| `snapshot.pausedAt`, `snapshot.pace` (phase 4, optional) | WORKING · paused | not paused |
+
+`intro` (§2.2) is computed natively from `plan.exerciseSets[step.exerciseIndex].done` (plus the
+sets logged natively since the snapshot) when `exerciseSets` is sent, otherwise from
+`logged.exerciseIndex` and `step.setIndex == 0`. Send `exerciseSets` (indexed by `exerciseIndex`)
+for exact parity.
+
+### 10.2 Commands (queue entries, `drainEvents()` and the `'event'` listener)
+
+`{ c, v?, id?, r?, w?, at, seq, source }`. `w` is present only when the command carries a weight
+(`null` = bodyweight). New names: `log {id, r?}`, `next {id, r?, w?}`. `reps {v, id?}`,
+`adjustRest {v, id?}` and `undo {id?}` gain the optional id. The mirror applies the §2.5 / §2.6
+rules; decisions where the spec leaves room:
+
+- The undo id rules (newest undo entry logged that set; no-op within `UNDO_GUARD_MS` = 2 s of that
+  LOG) apply only when `id` is given. A v2 watch's BACK (no id) undoes the newest native entry, as
+  in v2.
+- A native undo restores the whole before-cursor, `lastLogAt` included, so the undo window closes
+  with the undo and a fresh LOG right after an undo is not blocked by the guard.
+- The undo window (§2.2 `undoWindow`): the newest native undo entry is a LOG, or, with no native
+  entry since the snapshot, the snapshot has `logged` and `lastLogAt` (JS's `UNDO {id}` rule makes
+  a stale offer harmless).
+- Every press is queued, also a no-op one (JS decides with the real reducer), except presses
+  dropped by the receiver's set-id check before they reach the mirror: none are. The mirror's
+  no-op still queues the command so JS sees what the owner pressed.
+- `logged.startedAt` (native only, not sent to JS) is `setStartAt` of §2.7; JS computes its own.
+
+### 10.3 Plugin `WorkoutSession` (Android)
+
+```ts
+start(plan, snapshot): Promise<void>                       // unchanged; remakes the §4.2 choice when
+                                                           // plan.notificationStyle / debugForceLive changed
+update(snapshot): Promise<{ accepted: boolean; needsStart: boolean }>   // unchanged
+stop(o?: { nativeSeq?: number; reason?: 'save' | 'discard' | 'end' }): Promise<void>
+refreshCard(): Promise<{ liveCard: 'promoted' | 'classic' | 'none' }>
+openPromotionSettings(): Promise<{ opened: boolean }>       // falls back to the app's notification settings
+openSettings(): Promise<{ opened: boolean }>                // the app's notification settings
+restore(): Promise<{
+  active: boolean                 // a live (not SAVED) session is held natively
+  pendingSave: boolean            // nativeSave() ran: replay `commands` onto `snapshot`, write, finish
+  sessionId?: string
+  plan?: SessionPlan              // as JS last sent it
+  snapshot?: SessionSnapshot      // the last JS snapshot (not the derived native state)
+  commands?: NativeCommand[]      // every unacknowledged command, oldest first (not marked delivered)
+  savedAt?: number                // when nativeSave() ran
+}>
+checkPermissions() / requestPermissions(): { notifications, promoted?, exactAlarm?, liveCard }
+addListener('card', (e: { liveCard: 'promoted' | 'classic' | 'none' }) => void)
+```
+
+- **Acknowledgement.** `stop()` clears the plan, snapshot and queue only when the queue is empty or
+  `o.nativeSeq` is at or past the last queued `seq`. Otherwise it ends the card and the service and
+  keeps them for `restore()` (`active: false`, `commands` non-empty). `stop({reason: 'save',
+  nativeSeq})` after a pending-save replay also cancels the SAVED card. A plain `start()` /
+  `update()` acknowledges through `snapshot.nativeSeq` as in v2.
+- **`liveCard`** is what is shown: `'promoted'` only after the `FLAG_PROMOTED_ONGOING` check;
+  `'none'` when no card can be posted (notifications off or no session).
+
+### 10.4 Live activity (same plugin; `src/native/liveActivity.ts` wraps it)
+
+```ts
+activityStart(a: { sid: string; type: 'tennis' | 'run' | 'treadmill' | 'jumprope' | string
+                 ; label: string; startedAt: number; pausedAt?: number | null; pausedMs: number
+                 ; checkAt: number; locale?: 'he' | 'en'; notificationStyle?: 'auto' | 'card' | 'live' }): Promise<void>
+activityUpdate(a: Partial<same> & { sid: string }): Promise<void>
+activityStop(o: { sid: string }): Promise<void>
+activityDrain(): Promise<{ commands: { sid: string; c: 'pause' | 'resume'; at: number }[] }>  // returns and clears
+addListener('activity', (e: { commands: { sid; c; at }[] }) => void)      // the same entries, as they happen
+```
+
+- `label` is the full title ("טניס · זוגות"); the PAUSED title appends " · בהשהיה" natively.
+- Card 7404 and "Still going?" 7405 open the route `/activity/live`; their End button opens
+  `/activity/live?end=1` (the End form). Both need an unlock.
+- `checkAt` arms an inexact alarm for 7405; `activityStop` cancels 7404, 7405 and the alarm.
+
+### 10.5 Rest timer (`RestTimer` plugin)
+
+- The start / update patch gains optional `locale: 'he' | 'en'` (the action and channel labels come
+  from the `rt_*` resources in that locale; without it, a Hebrew letter in the title picks `he`),
+  and optional `notificationStyle` / `debugForceLive` (the §4.2 choice; default CLASSIC).
+- The shade's buttons are fixed at `+30 s` / `−15 s` (§4.17), whatever `stepSec` says. A resume from
+  the PAUSED card emits the action name `'resume'` (adopted like any native change).
+- Titles and bodies are shown with every bidi control removed (B2, the E6 fix).
+
+### 10.6 Watch idle after a native save (V3-WORKOUT-UX §4.12, V3-SPEC §5.2)
+
+The idle `state` gains `ls` (the session id that just ended) and `le: 'save' | 'discard'` for 10
+minutes after `nativeSave()`. The phone parses `{t: 'rec', p: 1, sid, st: 'started' | 'saved' |
+'discarded' | 'failed'}`; `saved`, `discarded` or `failed` for that `sid` ends the save grace early.
+
+### 10.7 Constants (`WorkoutNotifications`)
+
+`AUTO_LIVE_VERIFIED`, `AUTO_LIVE_SAMSUNG`, `CLASSIC_COMPACT_ACTIONS`, `NATIVE_REST_CUE`: all
+`false` in this build. Flipped only by the checks named in V3-WORKOUT-UX §4.2–4.10.
+
+### 10.8 Card geometry (owner directive, CLASSIC)
+
+| Part | Size |
+|---|---|
+| Expanded | 16 dp padding; hero 56 dp (GO load by glyph count: ≤ 4 → 56, 5 → 48, 6 → 42, 7 → 36, 8+ → 32) beside a column of title (18 sp, ≤ 2 lines) and text (15 sp, 1 line); title and text follow the font scale up to 1.2× (sized in dp at run time) so the card stays ≤ 252 dp at 1.3 and 2.0; primary button full width × 64 dp, label 20 dp; up to two secondary buttons, 56 dp tall (two: half width each; one: full width), labels 17 dp; 8 dp gaps. About 236 dp with three buttons |
+| Collapsed | 48 dp row: hero 28 dp (GO load: ≤ 4 glyphs → 28, 5–6 → 22, 7+ → 18; max 72 dp wide); title 14 dp bold / text 12 dp; pill 48 dp tall, at least 96 dp wide, label 16 dp bold; 6 dp gaps |
+| Collapsed width budget | text column = content width − hero − 96 − 12. 411 dp: 288 → REST ≈ 124 / GO ≥ 108; 384 dp: 261 → 97 / ≥ 81 (One UI ≈ 245 → 81 / ≥ 65); 360 dp: 237 → 73 / ≥ 57. s21 asserts the title view ≥ 56 dp wide, the pill ≥ 96 × 48 dp, the primary button ≥ 64 dp tall at the full content width, secondary buttons ≥ 56 dp, and the expanded view ≤ 252 dp |
+| Heads-up 7302 | ≤ 88 dp: title / text beside one big button (56 dp tall, ≥ 112 dp wide). The `+30 s` action is carried as a wearable action (`WearableExtender`), so the phone shows only the big button |
