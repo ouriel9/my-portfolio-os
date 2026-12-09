@@ -16,6 +16,7 @@
  */
 import { liveQuery } from 'dexie'
 import { db } from '@/core/db'
+import { IOS_REST_NOTIFICATION_ID } from '@/core/notificationIds'
 import { DEFAULT_SETTINGS } from '@/core/repo'
 import type { Settings } from '@/core/types'
 import { getLocale, subscribeLocale } from '@/i18n'
@@ -32,7 +33,7 @@ import { isTimerActive, syncTimerAcrossTabs, useTimer, type RestMeta } from './t
 
 /** Direction A "live state" yellow (day-B / focus token, dark theme hex) for the notification accent. */
 const ACCENT_HEX = '#f6d236'
-const IOS_NOTIFICATION_ID = 7301
+const IOS_NOTIFICATION_ID = IOS_REST_NOTIFICATION_ID
 const WEB_NOTIFICATION_TAG = 'forma-rest'
 
 /* ───────────────────────── settings cache (sync reads for the cue) ───────────────────────── */
