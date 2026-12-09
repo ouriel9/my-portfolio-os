@@ -23,7 +23,7 @@ import { jumpRopeSummary, totalSkips } from './jumpRope'
 import { linkableSession } from './link'
 import { DEFAULT_SUGGESTED_SEC, endDraft, formatStopwatch, liveView } from './live'
 import { lastTennisChoice, median, recentDurations, recentOtherLabels } from './recent'
-import { activityDistanceM, activityPaceSecPerKm, activitySpeedKmh, familyOf, isStandalone } from './stats'
+import { activityChoiceNames, activityDistanceM, activityPaceSecPerKm, activitySpeedKmh, activityTitle, familyOf, isStandalone } from './stats'
 import { addSegment, normalizeSegments, removeSegment, segmentsAvgKmh, segmentsDistanceM, segmentsTotalSec, treadmillDistanceM } from './treadmill'
 import { checkActivity } from './validate'
 
@@ -114,6 +114,21 @@ describe('stats', () => {
     expect(isStandalone(act())).toBe(true)
     expect(isStandalone(act({ sessionId: 's1' }))).toBe(false)
     expect(isStandalone(act({ endedAt: null }))).toBe(false)
+  })
+})
+
+describe('names', () => {
+  it('catalog name, an "other" label, an unknown type by label or id', () => {
+    expect(activityTitle({ type: 'tennis' }, 'he')).toEqual({ name: 'טניס', generic: false })
+    expect(activityTitle({ type: 'other', label: ' Padel ' }, 'en')).toEqual({ name: 'Padel', generic: true })
+    expect(activityTitle({ type: 'other' }, 'en')).toEqual({ name: 'Other', generic: false })
+    expect(activityTitle({ type: 'padel' }, 'en')).toEqual({ name: 'padel', generic: true })
+    expect(activityTitle({ type: 'padel', label: 'Padel' }, 'he')).toEqual({ name: 'Padel', generic: true })
+  })
+  it('variant and mode words', () => {
+    expect(activityChoiceNames({ type: 'tennis', variant: 'doubles', mode: 'match' }, 'en')).toEqual(['Doubles', 'Match'])
+    expect(activityChoiceNames({ type: 'tennis', variant: 'singles' }, 'he')).toEqual(['יחידים'])
+    expect(activityChoiceNames({ type: 'run', variant: 'x' }, 'en')).toEqual([])
   })
 })
 

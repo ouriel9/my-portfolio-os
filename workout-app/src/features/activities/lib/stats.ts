@@ -4,7 +4,7 @@
  */
 import { speedKmhOf } from '@/core/activityEnergy'
 import { activityTypeOf } from '@/core/kinds'
-import type { Activity } from '@/core/types'
+import type { Activity, Locale } from '@/core/types'
 import { activityDefOf, type ActivityFamily } from '@/data/activities'
 import { treadmillAvgKmh, treadmillDistanceM } from './treadmill'
 
@@ -37,3 +37,27 @@ export function activityPaceSecPerKm(a: Pick<Activity, 'type' | 'distanceM' | 's
 
 /** True for a finished, stand-alone activity (not live, not a warm-up linked to a workout). */
 export const isStandalone = (a: Pick<Activity, 'endedAt' | 'sessionId'>): boolean => a.endedAt != null && !a.sessionId
+
+/**
+ * The name a row shows: the catalog name ("Tennis"), an "other" entry's label ("Padel"), or for a
+ * type this build does not know, its label or its stored id ([act §11] 15). `generic` is true when
+ * the name is not the catalog's, so the screen can prefix "Other ·".
+ */
+export function activityTitle(a: Pick<Activity, 'type' | 'label'>, locale: Locale): { name: string; generic: boolean } {
+  const def = activityDefOf(a)
+  const label = a.label?.trim()
+  if (def.id !== 'other') return { name: def.name[locale], generic: false }
+  if (label) return { name: label, generic: true }
+  return a.type === 'other' ? { name: def.name[locale], generic: false } : { name: a.type, generic: true }
+}
+
+/** The variant and mode words ("Doubles", "Match") of an entry, in catalog order; empty when it has none. */
+export function activityChoiceNames(a: Pick<Activity, 'type' | 'variant' | 'mode'>, locale: Locale): string[] {
+  const def = activityDefOf(a)
+  const out: string[] = []
+  const v = def.variants.find((x) => x.id === a.variant)
+  if (v) out.push(v.name[locale])
+  const m = def.modes.find((x) => x.id === a.mode)
+  if (m) out.push(m.name[locale])
+  return out
+}
