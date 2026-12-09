@@ -19,7 +19,8 @@ describe('worked-muscle framing', () => {
     expect(ids(workedDefs(clipWorkMap('barbell-back-squat'), []))).toContain('quadriceps-femoris')
     // Muscles mode (no map): the exercise's primaries that have a sheet
     expect(ids(workedDefs(null, ['side-delts']))).toEqual(['deltoid'])
-    expect(ids(workedDefs(null, ['calves']))).toEqual([])
+    expect(ids(workedDefs(null, ['calves']))).toEqual(['gastrocnemius', 'soleus'])
+    expect(ids(workedDefs(null, ['forearms']))).toEqual([])
   })
 
   it('frames a padded box around the worked sheets, never smaller than a chest-and-arms close-up, inside the clip\'s framing', () => {

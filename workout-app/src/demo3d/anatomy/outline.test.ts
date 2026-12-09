@@ -249,6 +249,29 @@ describe('§8.7 #3: the torso / arm seam', () => {
       'teres-major': { share: 0, reach: 0 },
       'latissimus-dorsi': { share: 0.01, reach: 0.012 },
       'serratus-anterior': { share: 0.2, reach: 0.09 },
+      // P5b: the trunk and the hip lie on the torso's own mesh and the leg's sheets stop where the leg's
+      // skin comes out of the torso, so none is hidden by the seam. At the bind pose the inner thighs
+      // touch: the other leg covers half of the adductor longus and of the gracilis below the groin, and
+      // the edge of the sartorius where it crosses to the medial side
+      'rectus-abdominis': { share: 0, reach: 0 },
+      'external-oblique': { share: 0, reach: 0 },
+      'internal-oblique': { share: 0, reach: 0 },
+      'erector-spinae': { share: 0, reach: 0 },
+      'quadratus-lumborum': { share: 0, reach: 0 },
+      'gluteus-maximus': { share: 0, reach: 0 },
+      'gluteus-medius': { share: 0, reach: 0 },
+      'gluteus-minimus': { share: 0, reach: 0 },
+      iliopsoas: { share: 0, reach: 0 },
+      'tensor-fasciae-latae': { share: 0, reach: 0 },
+      sartorius: { share: 0.02, reach: 0.01 },
+      'adductor-longus': { share: 0.55, reach: 0.035 },
+      gracilis: { share: 0.53, reach: 0.016 },
+      'adductor-magnus': { share: 0, reach: 0 },
+      hamstrings: { share: 0, reach: 0 },
+      'biceps-femoris-short': { share: 0, reach: 0 },
+      gastrocnemius: { share: 0, reach: 0 },
+      soleus: { share: 0, reach: 0 },
+      'tibialis-anterior': { share: 0, reach: 0 },
     }
     for (const pose of [REST_POSE, evaluateClip(clip, bottom).solved]) {
       const P = skinned(pose)

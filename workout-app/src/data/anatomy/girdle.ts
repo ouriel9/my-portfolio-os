@@ -28,7 +28,7 @@
  *
  * Pure data: no three.js, no rendering.
  */
-import { HIP_HEIGHT, LUMBAR_ORIGIN, NECK_LENGTH, NECK_ORIGIN, SHOULDER_SOCKET } from '@/demo3d/rig/proportions'
+import { HIP_HEIGHT, LUMBAR_LENGTH, LUMBAR_ORIGIN, NECK_LENGTH, NECK_ORIGIN, SHOULDER_SOCKET } from '@/demo3d/rig/proportions'
 import type { AnatSegment, Attachment, MuscleDef, MuscleLine, Vec3, Via, WrapSurface } from './muscles'
 import { MEDIAL_BORDER, SCAPULA, SCAPULAR_SPINE, onBack, thoracicLevel } from './scapula'
 import { BIND_ARM_ABDUCT, THORAX_R, THORAX_Z, bodyPoint, r4, torsoR, torsoToGirdle, worldToThorax } from './surface'
@@ -57,7 +57,7 @@ export function angleAtX(y: number, x: number, face: 'back' | 'front' = 'back'):
 }
 
 /** World point (bind pose) → thorax frame. */
-const thoraxOf = (w: P3): Vec3 => P(worldToThorax(w))
+export const thoraxOf = (w: P3): Vec3 => P(worldToThorax(w))
 /** World point → scapula frame (the shoulder-girdle frame at the bind pose: origin at the glenoid). */
 const scapulaOf = (w: P3): Vec3 => P(torsoToGirdle(worldToThorax(w)))
 /** Thorax-frame point → scapula frame. */
@@ -65,8 +65,8 @@ const thoraxToScapula = (p: P3): Vec3 => P(torsoToGirdle(p))
 /** World point → neck, head, lumbar and pelvis frames (bind pose: thorax axes, their own origins). */
 const NECK_O: P3 = [0, HIP_HEIGHT + THORAX_R + NECK_ORIGIN[1], THORAX_Z + NECK_ORIGIN[2]]
 const headOf = (w: P3): Vec3 => P([w[0] - NECK_O[0], w[1] - NECK_O[1] - NECK_LENGTH, w[2] - NECK_O[2]])
-const lumbarOf = (w: P3): Vec3 => P([w[0], w[1] - HIP_HEIGHT - LUMBAR_ORIGIN[1], w[2] - LUMBAR_ORIGIN[2]])
-const pelvisOf = (w: P3): Vec3 => P([w[0], w[1] - HIP_HEIGHT, w[2]])
+export const lumbarOf = (w: P3): Vec3 => P([w[0], w[1] - HIP_HEIGHT - LUMBAR_ORIGIN[1], w[2] - LUMBAR_ORIGIN[2]])
+export const pelvisOf = (w: P3): Vec3 => P([w[0], w[1] - HIP_HEIGHT, w[2]])
 /** World point → upper-arm frame (bind pose: the arm hangs `BIND_ARM_ABDUCT` out; y down the bone, z forward). */
 const ARM_S = Math.sin((BIND_ARM_ABDUCT * Math.PI) / 180)
 const ARM_C = Math.cos((BIND_ARM_ABDUCT * Math.PI) / 180)
@@ -79,14 +79,14 @@ export const armOf = (w: P3): Vec3 => {
 /* ───────────────────────── drawn sheets on the trunk ───────────────────────── */
 
 /** World height and angle around the body of a point on the trunk's skin. */
-type YA = readonly [y: number, angle: number]
+export type YA = readonly [y: number, angle: number]
 /**
  * One fibre of a drawn sheet: its u, its ends on the skin, and how much it bends (0, the default: height
  * and angle move together, a helix on the skin; toward 1: it leaves the origin round the body first and
  * rises late, a quadratic curve in (height, angle) whose control point sits `bend` of the way from the
  * straight fibre's middle to the corner below the insertion).
  */
-interface TorsoFibre {
+export interface TorsoFibre {
   u: number
   o: YA
   i: YA
@@ -94,7 +94,7 @@ interface TorsoFibre {
 }
 
 /** Thorax-frame points along every fibre at fraction t. */
-function torsoRow(fibres: readonly TorsoFibre[], t: number): P3[] {
+export function torsoRow(fibres: readonly TorsoFibre[], t: number): P3[] {
   return fibres.map(({ o, i, bend = 0 }) => {
     const dy = i[0] - o[0]
     const da = i[1] - o[1]
@@ -108,25 +108,41 @@ function torsoRow(fibres: readonly TorsoFibre[], t: number): P3[] {
   })
 }
 
-/** The drawn sheet of a muscle on the trunk: origin, shape vias and insertion, each end in its own frame. */
-function torsoSheet(
+/**
+ * A thorax-frame point re-expressed in another trunk segment's frame at the bind pose: the scapula's, the
+ * pelvis' or the lumbar segment's (all with thorax axes there, their own origins).
+ */
+export function fromThorax(seg: AnatSegment, p: P3): Vec3 {
+  if (seg === 'Scapula') return thoraxToScapula(p)
+  if (seg === 'pelvis') return P([p[0], p[1] + THORAX_R, p[2] + THORAX_Z])
+  if (seg === 'lumbar') return P([p[0], p[1] + LUMBAR_LENGTH, p[2]])
+  return P(p)
+}
+
+/**
+ * The drawn sheet of a muscle on the trunk: origin, shape vias and insertion, each end in its own frame,
+ * the shape vias in `viaSeg`'s (the thorax by default; the pelvis for a sheet on the hip, the lumbar
+ * segment for one across the waist).
+ */
+export function torsoSheet(
   fibres: readonly TorsoFibre[],
   originSeg: AnatSegment,
   insertionSeg: AnatSegment,
   vias: readonly number[] = [0.2, 0.4, 0.6, 0.8],
+  viaSeg: AnatSegment = 'thorax',
 ): Pick<MuscleDef, 'origin' | 'via' | 'insertion'> {
   const u = fibres.map((f) => f.u)
-  const inSeg = (seg: AnatSegment, pts: P3[]): Vec3[] => (seg === 'Scapula' ? pts.map(thoraxToScapula) : pts.map(P))
+  const inSeg = (seg: AnatSegment, pts: P3[]): Vec3[] => pts.map((p) => fromThorax(seg, p))
   return {
     origin: { seg: originSeg, pts: inSeg(originSeg, torsoRow(fibres, 0)), u },
-    via: vias.map((t): Via => ({ seg: 'thorax', pts: torsoRow(fibres, t).map(P), u, wrap: false })),
+    via: vias.map((t): Via => ({ seg: viaSeg, pts: inSeg(viaSeg, torsoRow(fibres, t)), u, wrap: false })),
     insertion: { seg: insertionSeg, pts: inSeg(insertionSeg, torsoRow(fibres, 1)), u },
   }
 }
 
-const line = (origin: Attachment, insertion: Attachment, via?: readonly Via[]): MuscleLine => ({ origin, via, insertion })
-const at = (seg: AnatSegment, p: Vec3): Attachment => ({ seg, pts: [p] })
-const wrapVia = (seg: AnatSegment, p: Vec3): Via => ({ seg, pts: [p], wrap: true })
+export const line = (origin: Attachment, insertion: Attachment, via?: readonly Via[]): MuscleLine => ({ origin, via, insertion })
+export const at = (seg: AnatSegment, p: Vec3): Attachment => ({ seg, pts: [p] })
+export const wrapVia = (seg: AnatSegment, p: Vec3): Via => ({ seg, pts: [p], wrap: true })
 
 /** Spinous process of thoracic vertebra n, `depth` metres under the skin of the back (world point). */
 const spinous = (n: number, depth = 0.009): P3 => {

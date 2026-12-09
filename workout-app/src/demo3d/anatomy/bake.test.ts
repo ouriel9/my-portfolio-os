@@ -60,8 +60,30 @@ describe('anatomy bake', () => {
     for (let i = 0; i < S.count; i++) for (let s = 0; s < SLOTS; s++) expect(Number.isFinite(S.u(i, s)) && Number.isFinite(S.v(i, s))).toBe(true)
     // skin vertices inside each outline: the large sheets well over 150; the small ones by their size on
     // the trunk (the rhomboids about 9 × 5 cm, the teres major about 11 × 3 cm, the posterior cuff
-    // between the medial border and the back of the shoulder)
-    const MIN_INSIDE: Record<string, number> = { rhomboids: 40, 'teres-major': 30, 'rotator-cuff': 90 }
+    // between the medial border and the back of the shoulder) and on the leg. P5b: the rectus abdominis
+    // (3 to 9 cm wide) and the erector spinae (3 to 6 cm) on the trunk's coarser front and back; the hip's
+    // deep sheets where they show between the torso and the leg meshes (the gluteus minimus under the
+    // front of the medius, the iliopsoas in the groin, the quadratus lumborum beside the erector); the
+    // strap muscles of the thigh (the tensor about 4 × 10 cm, the adductor longus about 4 × 9 cm below
+    // the groin, the gracilis 2 to 4 cm wide, the sartorius 3 to 4 cm wide) and the visible part of the
+    // adductor magnus and of the short head of the biceps
+    const MIN_INSIDE: Record<string, number> = {
+      rhomboids: 40,
+      'teres-major': 30,
+      'rotator-cuff': 90,
+      'rectus-abdominis': 120,
+      'erector-spinae': 90,
+      'quadratus-lumborum': 25,
+      'gluteus-medius': 80,
+      'gluteus-minimus': 12,
+      iliopsoas: 20,
+      'tensor-fasciae-latae': 40,
+      sartorius: 95,
+      'adductor-longus': 35,
+      gracilis: 40,
+      'adductor-magnus': 50,
+      'biceps-femoris-short': 50,
+    }
     for (const id of ALL_IDS) {
       const vs = inside(id)
       const def = MUSCLE_DEFS[id >> 1]

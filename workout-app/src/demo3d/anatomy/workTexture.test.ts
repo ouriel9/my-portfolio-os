@@ -103,8 +103,8 @@ describe('anatomy data texture', () => {
     expect(src).not.toMatch(/uPrim\[|uSec\[/)
     const arrays = [...src.matchAll(/uniform\s+\w+\s+(\w+)\[(\w+)\]/g)].map((m) => m[1])
     expect(arrays).toEqual(['uMuscleState'])
-    // 2 sides × 2 vec4 per muscle: 44 vec4 with the shoulder girdle, 160 at the 40-muscle cap (the
-    // work-map tiles), of the 256 / 224 minimums
+    // 2 sides × 2 vec4 per muscle: 44 vec4 with the shoulder girdle, 120 with the hip, the leg and the
+    // trunk (30 muscles, P5b), 160 at the 40-muscle cap (the work-map tiles), of the 256 / 224 minimums
     expect(MUSCLE_DEFS.length * 4).toBeLessThanOrEqual(MAX_MUSCLE_IDS * 2)
     expect(MAX_MUSCLE_IDS * 2).toBeLessThanOrEqual(160)
     expect(src).toMatch(/uMuscleState\[id \* 2\]/)
@@ -164,14 +164,20 @@ describe('anatomy data texture', () => {
     }
   })
 
-  it('stores the inset region\'s box in row 39 (the medial triceps), and the vertex shader takes the 4th state inside it', () => {
+  it('stores the inset region\'s box in row 39 (the medial triceps, the upper rectus abdominis, the thoracic erector spinae), and the vertex shader takes the 4th state inside it', () => {
     const data = createAnatomyData()
     packParams(data, MUSCLE_DEFS, new Map())
+    // u0, u1, v0, v1 in bytes: the medial triceps a box low on the long head's side; the upper rectus and
+    // the thoracic erector the whole width above v 0.5
+    const BOX: Record<string, number[]> = {
+      'triceps-brachii': [0, 64, 191, 255],
+      'rectus-abdominis': [0, 255, 128, 255],
+      'erector-spinae': [0, 255, 128, 255],
+    }
     MUSCLE_DEFS.forEach((def, di) => {
       const o = texel(anatId(di, 'l'), INSET_ROW)
       const box = [...data.slice(o, o + 4)]
-      if (def.id === 'triceps-brachii') expect(box).toEqual([0, 64, 191, 255])
-      else expect(box, def.id).toEqual([0, 0, 0, 0])
+      expect(box, def.id).toEqual(BOX[def.id] ?? [0, 0, 0, 0])
     })
     const v = ANATOMY_GLSL.vertex
     expect(v).toMatch(/texelFetch\(uAnatTex, ivec2\(id, ANAT_INSET_ROW\), 0\)/)

@@ -6,7 +6,10 @@
  * - the rectus femoris shortens through the leg extension (concentric ΔL / L_rest at least about twice
  *   the squat's) and stays within 5 % through the squat;
  * - every level-3 region with a sheet shortens over the clip's concentric phases or is marked
- *   isometric; the exceptions are listed with their reason (`EXPLAINED`) and must stay exactly those.
+ *   isometric; the exceptions are listed with their reason (`EXPLAINED`) and must stay exactly those;
+ * - the shoulder girdle (P2b) and the hip, the leg and the trunk (P5b) behave as their clips say: the
+ *   seated curl keeps the hamstrings longer than the lying curl, the squat stretches the gluteus
+ *   maximus more than the hamstrings, the machines shorten their own muscles, the holds hold.
  */
 import { describe, expect, it } from 'vitest'
 import { MUSCLE_DEFS } from '@/data/anatomy/muscles'
@@ -66,7 +69,12 @@ function homeOf(region: RegionId): SideMuscle | undefined {
  * Level-3 regions that do NOT shorten over the concentric phases although the map calls them dynamic,
  * with the reason. The test fails if this list is incomplete or stale.
  */
-const EXPLAINED: Record<string, string> = {}
+const EXPLAINED: Record<string, string> = {
+  // the clip lifts with the hips and the lumbar spine and keeps the chest set: the thoracic erector
+  // holds its length (ΔL / L_rest about +0.002) while the lumbar part shortens. The map's level 3 rests
+  // on contested EMG of the erectors as a whole (deadliftreview2020)
+  'conventional-deadlift erector-spinae.thoracic': 'the thoracic spine is held still: the thoracic erector works near-isometrically',
+}
 
 /**
  * Upper bound of L / L_rest, per muscle (1.5 for the rest). The pec's chords: the abdominal part about
@@ -79,6 +87,10 @@ const EXPLAINED: Record<string, string> = {}
  * reads the sign of the rate, and the bulge is capped.
  */
 const MAX_RATIO: Record<string, number> = {
+  // the lower gluteus maximus about 1.9 at the bottom of the squat and the deadlift (from the sacrum and
+  // the coccyx round the back of the hip to the gluteal tuberosity: a 5 to 6 cm moment arm through
+  // 110° or more of hip flexion, on a line about 15 cm long at the bind pose)
+  'gluteus-maximus': 1.95,
   'pectoralis-major': 1.7,
   'teres-major': 2.05,
   'latissimus-dorsi': 1.7,
@@ -112,7 +124,7 @@ describe('every clip through the mechanics of every muscle part', () => {
         expect(mech.state.every(Number.isFinite), id).toBe(true)
       })
     }
-    // 45 clips through every part of 22 muscle sides: about 3 s alone, twice that on a busy runner
+    // 45 clips through every part of 60 muscle sides: about 5 s alone, twice that on a busy runner
   }, 30_000)
 })
 
@@ -207,6 +219,94 @@ describe('§8.7 #8 the shoulder girdle: what the blade and the arm do to the bac
     ] as const) {
       const c = regionCurve(left(d), r, 'conventional-deadlift')
       expect(Math.max(...c) - Math.min(...c), r).toBeLessThan(0.2)
+    }
+  })
+})
+
+describe('§8.7 #8 the hip, the leg and the trunk (P5b)', () => {
+  const curve = (defId: string, region: RegionId, clipId: string, side: 'l' | 'r' = 'l') =>
+    regionCurve(side === 'l' ? left(defId) : muscles.find((m) => m.def.id === defId && m.side === 'r')!, region, clipId)
+  const delta = (defId: string, region: RegionId, clipId: string, side: 'l' | 'r' = 'l') => concentricDelta(curve(defId, region, clipId, side), clipId)
+  const mean = (a: number[]) => a.reduce((s, x) => s + x, 0) / a.length
+  const HAMSTRINGS = ['biceps-femoris.long', 'semitendinosus', 'semimembranosus'] as const
+
+  it('the seated leg curl keeps the two-joint hamstrings longer than the lying curl; the short head does not care (Maeo 2021)', () => {
+    for (const r of HAMSTRINGS) {
+      const seated = curve('hamstrings', r, 'seated-leg-curl')
+      const lying = curve('hamstrings', r, 'lying-leg-curl')
+      expect(mean(seated), r).toBeGreaterThan(mean(lying) + 0.15)
+      expect(Math.min(...seated), r).toBeGreaterThan(Math.max(...lying))
+      // and both curls shorten them (knee flexion)
+      expect(delta('hamstrings', r, 'seated-leg-curl'), r).toBeLessThan(-0.08)
+      expect(delta('hamstrings', r, 'lying-leg-curl'), r).toBeLessThan(-0.08)
+    }
+    const sh = (c: string) => mean(curve('biceps-femoris-short', 'biceps-femoris.short', c))
+    expect(Math.abs(sh('seated-leg-curl') - sh('lying-leg-curl'))).toBeLessThan(0.03)
+  })
+
+  it('the Romanian deadlift and the 45° back extension stretch the hamstrings and shorten them on the way up', () => {
+    for (const c of ['romanian-deadlift', 'back-extension-45'])
+      for (const r of ['biceps-femoris.long', 'semimembranosus'] as const) {
+        expect(Math.max(...curve('hamstrings', r, c)), `${c} ${r}`).toBeGreaterThan(1.25)
+        expect(delta('hamstrings', r, c), `${c} ${r}`).toBeLessThan(-0.2)
+      }
+  })
+
+  it('the squat stretches the lower gluteus maximus and the adductor magnus more than the hamstrings', () => {
+    const stretch = (d: string, r: RegionId) => Math.max(...curve(d, r, 'barbell-back-squat')) - curve(d, r, 'barbell-back-squat')[0]
+    const ham = Math.max(...HAMSTRINGS.map((r) => stretch('hamstrings', r)))
+    expect(stretch('gluteus-maximus', 'gluteus-maximus.lower')).toBeGreaterThan(2.5 * ham)
+    expect(stretch('adductor-magnus', 'adductor-magnus')).toBeGreaterThan(ham)
+    expect(delta('gluteus-maximus', 'gluteus-maximus.lower', 'barbell-back-squat')).toBeLessThan(-0.5)
+  })
+
+  it('the hip thrust shortens both bands of the gluteus maximus', () => {
+    expect(delta('gluteus-maximus', 'gluteus-maximus.lower', 'barbell-hip-thrust')).toBeLessThan(-0.4)
+    expect(delta('gluteus-maximus', 'gluteus-maximus.upper', 'barbell-hip-thrust')).toBeLessThan(-0.05)
+  })
+
+  it('the abduction machine shortens the gluteus medius and the upper gluteus maximus, the adduction machine the adductors', () => {
+    expect(delta('gluteus-medius', 'gluteus-medius', 'hip-abduction-machine')).toBeLessThan(-0.05)
+    expect(delta('gluteus-maximus', 'gluteus-maximus.upper', 'hip-abduction-machine')).toBeLessThan(-0.08)
+    expect(delta('adductor-longus', 'adductor-longus', 'hip-adduction-machine')).toBeLessThan(-0.15)
+    expect(delta('gracilis', 'gracilis', 'hip-adduction-machine')).toBeLessThan(-0.05)
+    expect(delta('adductor-magnus', 'adductor-magnus', 'hip-adduction-machine')).toBeLessThan(-0.03)
+  })
+
+  it('the calf raise shortens the gastrocnemius and the soleus', () => {
+    for (const [d, r] of [
+      ['gastrocnemius', 'gastrocnemius.medial'],
+      ['gastrocnemius', 'gastrocnemius.lateral'],
+      ['soleus', 'soleus'],
+    ] as const)
+      expect(delta(d, r, 'leg-press-calf-raise'), r).toBeLessThan(-0.06)
+  })
+
+  it('the hanging leg raise shortens the iliopsoas and the lower rectus; the crunch the whole rectus', () => {
+    expect(delta('iliopsoas', 'iliopsoas', 'hanging-leg-raise')).toBeLessThan(-0.15)
+    expect(delta('rectus-abdominis', 'rectus-abdominis.lower', 'hanging-leg-raise')).toBeLessThan(-0.05)
+    expect(delta('rectus-abdominis', 'rectus-abdominis.upper', 'ab-crunch-machine')).toBeLessThan(-0.03)
+    expect(delta('rectus-abdominis', 'rectus-abdominis.lower', 'ab-crunch-machine')).toBeLessThan(-0.2)
+    for (const d of ['external-oblique', 'internal-oblique'] as const) expect(delta(d, d, 'ab-crunch-machine'), d).toBeLessThan(-0.2)
+  })
+
+  it('the plank and the back extension hold the trunk: the rectus and the erector stay within 2 %', () => {
+    for (const [c, d, r] of [
+      ['plank', 'rectus-abdominis', 'rectus-abdominis.lower'],
+      ['plank', 'rectus-abdominis', 'rectus-abdominis.upper'],
+      ['back-extension-45', 'erector-spinae', 'erector-spinae.lumbar'],
+      ['back-extension-45', 'erector-spinae', 'erector-spinae.thoracic'],
+    ] as const) {
+      const cv = curve(d, r, c)
+      expect(Math.max(...cv) - Math.min(...cv), `${c} ${r}`).toBeLessThan(0.02)
+    }
+  })
+
+  it('the side back extension shortens the top side\'s obliques and quadratus lumborum and stretches the bottom side\'s', () => {
+    // the figure lies on its right hip: the left side is on top and lifts the trunk
+    for (const d of ['external-oblique', 'internal-oblique', 'quadratus-lumborum'] as const) {
+      expect(delta(d, d, 'side-back-extension', 'l'), `${d}.l`).toBeLessThan(-0.3)
+      expect(delta(d, d, 'side-back-extension', 'r'), `${d}.r`).toBeGreaterThan(0.3)
     }
   })
 })

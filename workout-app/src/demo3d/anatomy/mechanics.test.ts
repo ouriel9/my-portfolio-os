@@ -88,7 +88,9 @@ describe('muscle mechanics', () => {
     expect(insetOf(tri.def)?.id).toBe('triceps.medial')
     const slots = measuredRegions(tri.def)
     expect(slots.map((r) => r?.id)).toEqual(['triceps.long', 'triceps.lateral', undefined, 'triceps.medial'])
-    for (const m of pecs) if (m.def.id !== 'triceps-brachii') expect(measuredRegions(m.def)[INSET_SLOT], m.def.id).toBeUndefined()
+    // the other insets are the upper parts of the long trunk muscles (P5b), split by level
+    const INSETS: Record<string, string> = { 'triceps-brachii': 'triceps.medial', 'rectus-abdominis': 'rectus-abdominis.upper', 'erector-spinae': 'erector-spinae.thoracic' }
+    for (const m of pecs) expect(measuredRegions(m.def)[INSET_SLOT]?.id, m.def.id).toBe(INSETS[m.def.id])
     // overhead extension: the long head crosses the flexed shoulder and stays long; the medial head
     // (humerus → olecranon) follows the elbow alone
     const clip = getClip('overhead-cable-triceps-extension')!

@@ -23,8 +23,10 @@
 import type { MuscleId } from '@/core/types'
 import { THIGH, UPPER_ARM } from '@/demo3d/rig/proportions'
 import { GIRDLE_DEFS } from './girdle'
+import { LOWER_DEFS } from './lower'
 import type { RegionId } from './regions'
 import { type Limb, armToForearm, armToGirdle, limbPoint, r4, thighToShank } from './surface'
+import { TRUNK_DEFS } from './trunk'
 
 export type Vec3 = readonly [number, number, number]
 
@@ -610,6 +612,10 @@ export const QUADRICEPS: MuscleDef = {
   crosses: ['hip', 'knee'],
   fibreLines: 34,
   bulge: 1.5,
+  covered: [
+    { by: 'tensor-fasciae-latae', ref: 'gray1918: the tensor fasciae latae lies over the upper part of the vastus lateralis' },
+    { by: 'sartorius', ref: 'gray1918: the sartorius crosses over the rectus femoris and the vastus medialis' },
+  ],
   fibreChecks: [
     // seen from the front: the vastus lateralis runs down and in to the patella ...
     { u: 0.19, v: 0.55, angleDeg: -112, ref: 'gray1918: the vastus lateralis ends in the lateral border of the quadriceps tendon and patella; ward2009: 18.4 degrees' },
@@ -664,10 +670,13 @@ export const VASTUS_INTERMEDIUS: MuscleDef = {
  * P0 (phase 3) proved the pipeline on the pectoralis major; P1 adds the deltoid, triceps, the
  * quadriceps' superficial heads and the vastus intermedius (deep). P2b (`girdle.ts`) adds the
  * shoulder-girdle and back muscles: trapezius, rhomboids, posterior rotator cuff, teres major,
- * latissimus dorsi and serratus anterior. A skin vertex keeps up to four of them (`bake.ts` slots);
+ * latissimus dorsi and serratus anterior. P5b adds the trunk (`trunk.ts`: rectus abdominis, external and
+ * internal obliques, erector spinae, quadratus lumborum) and the hip and leg (`lower.ts`: the gluteals, the
+ * iliopsoas, tensor fasciae latae, sartorius, the adductors, the hamstrings, gastrocnemius, soleus and
+ * tibialis anterior). A skin vertex keeps up to four of them (`bake.ts` slots);
  * `bake.test.ts` checks that no vertex ever needs more.
  */
-export const MUSCLE_DEFS: readonly MuscleDef[] = [PEC_MAJOR, DELTOID, TRICEPS, QUADRICEPS, VASTUS_INTERMEDIUS, ...GIRDLE_DEFS]
+export const MUSCLE_DEFS: readonly MuscleDef[] = [PEC_MAJOR, DELTOID, TRICEPS, QUADRICEPS, VASTUS_INTERMEDIUS, ...GIRDLE_DEFS, ...TRUNK_DEFS, ...LOWER_DEFS]
 
 /** The whole-length regions of a muscle: the renderer's bands (glow timing, own fibre pattern). */
 export function bandsOf(def: MuscleDef): readonly MuscleRegion[] {

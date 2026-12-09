@@ -480,12 +480,15 @@ const BACK_EXT = map('back-extension-45', 'hip-hinge', 'B', [
   iso(['QL'], 1),
 ])
 
+// The clip lies on its right hip, so the LEFT side is on top: its lateral flexors lift the trunk (and
+// lower it under control) while the bottom side's are only stretched. The set is repeated on the
+// other side.
 const SIDE_BACK_EXT = map('side-back-extension', 'bench-45-side', 'C', [
-  r(['EO', 'IO'], 3, { ev: 'C', basis: ['moment-arm', 'emg'], src: ['kavcic2004'], peak: 'mid' }),
+  r(['EO', 'IO'], 3, { ev: 'C', basis: ['moment-arm', 'emg'], src: ['kavcic2004'], peak: 'mid', side: 'l' }),
   // align: quadratus lumborum 2 (not [reg §5]'s 3, reasoning only): lower back stays secondary.
-  r(['QL'], 2, { ev: 'C', basis: ['moment-arm', 'emg'], src: ['kavcic2004'] }),
-  c(['ErL'], 2),
-  c(['RA'], 1),
+  r(['QL'], 2, { ev: 'C', basis: ['moment-arm', 'emg'], src: ['kavcic2004'], side: 'l' }),
+  c(['ErL'], 2, { side: 'l' }),
+  c(['RA'], 1, { side: 'l' }),
 ])
 
 const SQUAT = map('barbell-back-squat', 'parallel', 'A', [
