@@ -38,6 +38,7 @@ import { MonthCalendar } from './components/MonthCalendar'
 import { SessionRow } from './components/SessionRow'
 import { addMonths, monthOf } from './lib/calendar'
 import { historyStrings } from './strings'
+import { ImportInbox } from '@/features/imports/components/ImportInbox'
 
 const CHUNK = 40
 
@@ -122,6 +123,7 @@ export default function HistoryPage() {
     return (
       <>
         <PageHeader title={s.title} />
+        <ImportInbox />
         <EmptyScreen title={s.emptyTitle} description={s.emptyBody} action={{ label: s.startWorkout, onClick: () => void startWorkout() }} />
       </>
     )
@@ -138,6 +140,8 @@ export default function HistoryPage() {
   return (
     <>
       <PageHeader title={s.title} />
+      {/* v3 (§10.2 rows 24, 46): Garmin imports waiting for an answer, and their effort question. */}
+      <ImportInbox />
       <MonthCalendar
         year={ym.year}
         month={ym.month}
