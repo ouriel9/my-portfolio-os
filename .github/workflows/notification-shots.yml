@@ -56,8 +56,10 @@ on:
 permissions:
   contents: read
 
+# Only runs that take screenshots share a group, so an ordinary push (its job is skipped) never
+# cancels a screenshot run that is still going.
 concurrency:
-  group: notification-shots-${{ github.ref }}
+  group: notification-shots-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[notif-shots]') }}
   cancel-in-progress: true
 
 jobs:
