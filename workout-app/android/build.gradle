@@ -1,7 +1,11 @@
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 
 buildscript {
-    
+    // Kotlin, for the Health Connect plugin only (app/src/main/java/app/forma/training/health; the rest
+    // of the app stays Java). 2.0.21: the version androidx.health.connect:connect-client 1.1.0 is
+    // compiled against, and the one @capacitor/local-notifications already builds with (it reads
+    // rootProject.ext.kotlin_version), so the build loads one Kotlin Gradle plugin.
+    ext.kotlin_version = '2.0.21'
     repositories {
         google()
         mavenCentral()
@@ -9,6 +13,7 @@ buildscript {
     dependencies {
         classpath 'com.android.tools.build:gradle:8.13.0'
         classpath 'com.google.gms:google-services:4.4.4'
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
 
         // NOTE: Do not place your application dependencies here; they belong
         // in the individual module build.gradle files
