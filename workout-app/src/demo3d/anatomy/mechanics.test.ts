@@ -3,12 +3,12 @@
  * stretched signal, kept apart from the cited activation; and the optional bulge, capped at 6 mm.
  */
 import { describe, expect, it } from 'vitest'
-import { MUSCLE_DEFS, type MuscleDef, bandsOf } from '@/data/anatomy/muscles'
+import { MUSCLE_DEFS, type MuscleDef, bandsOf, insetOf } from '@/data/anatomy/muscles'
 import { getClip } from '../clips/registry'
 import { evaluateClip } from '../clips/evaluate'
 import { REST_POSE } from '../rig/body'
 import { sideMuscles } from './ids'
-import { HOLD_RATE, MAX_BULGE, MuscleMechanics, STRETCHED, bulgeOffset, classify, lengthCurve, muscleLength } from './mechanics'
+import { HOLD_RATE, INSET_SLOT, MAX_BULGE, MuscleMechanics, STRETCHED, bulgeOffset, classify, lengthCurve, measuredRegions, muscleLength } from './mechanics'
 
 const pecs = sideMuscles(REST_POSE.frames)
 
@@ -67,18 +67,39 @@ describe('muscle mechanics', () => {
     expect(classify(1, 0).stretched).toBe(false)
   })
 
-  it('a still (dt = 0) resets the rates; the state packs two vec4 per muscle id, one component per band', () => {
+  it('a still (dt = 0) resets the rates; the state packs two vec4 per muscle id, one component per band and the inset', () => {
     const mech = new MuscleMechanics(pecs, REST_POSE.frames)
     mech.update(REST_POSE, 0)
     expect(mech.state.length).toBe(pecs.length * 8)
     for (const m of pecs) {
       const bands = bandsOf(m.def).length
-      for (let b = 0; b < 3; b++) {
-        expect(mech.state[m.id * 8 + b], `${m.def.id}.${m.side} band ${b}`).toBeCloseTo(1, 5) // L / L_rest at the bind pose
+      for (let b = 0; b < 4; b++) {
+        expect(mech.state[m.id * 8 + b], `${m.def.id}.${m.side} slot ${b}`).toBeCloseTo(1, 5) // L / L_rest at the bind pose
         expect(mech.state[m.id * 8 + 4 + b]).toBe(0) // dL/dt of a still
       }
       expect(bands).toBeLessThanOrEqual(3)
     }
+  })
+
+  it('measures the medial head of the triceps on its own line (slot 3): it does not take the long head\'s state', () => {
+    const tri = pecs.find((m) => m.def.id === 'triceps-brachii' && m.side === 'l')!
+    expect(insetOf(tri.def)?.id).toBe('triceps.medial')
+    const slots = measuredRegions(tri.def)
+    expect(slots.map((r) => r?.id)).toEqual(['triceps.long', 'triceps.lateral', undefined, 'triceps.medial'])
+    for (const m of pecs) if (m.def.id !== 'triceps-brachii') expect(measuredRegions(m.def)[INSET_SLOT], m.def.id).toBeUndefined()
+    // overhead extension: the long head crosses the flexed shoulder and stays long; the medial head
+    // (humerus → olecranon) follows the elbow alone
+    const clip = getClip('overhead-cable-triceps-extension')!
+    const mech = new MuscleMechanics(pecs, REST_POSE.frames)
+    let maxGap = 0
+    for (let i = 0; i < 24; i++) {
+      mech.update(evaluateClip(clip, i / 24).solved, i === 0 ? 0 : clip.durationSec / 24)
+      const long = mech.state[tri.id * 8 + 0]
+      const medial = mech.state[tri.id * 8 + INSET_SLOT]
+      expect(Number.isFinite(medial)).toBe(true)
+      maxGap = Math.max(maxGap, long - medial)
+    }
+    expect(maxGap).toBeGreaterThan(0.05)
   })
 
   it('the bulge is off for the pec (§8.1 lists the muscles that bulge) and never exceeds 6 mm', () => {

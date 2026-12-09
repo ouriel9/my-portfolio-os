@@ -635,6 +635,16 @@ export function bandsOf(def: MuscleDef): readonly MuscleRegion[] {
 }
 
 /**
+ * The region with its own line of action that is not a whole-length band (the medial head of the
+ * triceps, low on the arm beside the tendon): measured on its own line and shown with its own state
+ * inside its (u, v) box, so it never glows with the band it lies in.
+ */
+export function insetOf(def: MuscleDef): MuscleRegion | undefined {
+  const bands = bandsOf(def)
+  return def.regions.find((r) => !!r.line && !!r.v && !bands.includes(r))
+}
+
+/**
  * Whether another muscle runs under this one's whole outline on the same skin (a `covered` entry
  * naming it, without `v` or `seg`: the deltoid over the origin of the triceps). Inside its own
  * outline such a muscle is drawn on top, decided per pixel (`shader.ts`, `hit.ts`).

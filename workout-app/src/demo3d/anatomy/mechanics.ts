@@ -6,12 +6,13 @@
  * (shape-only via points are skipped: `Via.wrap === false`). Each band of a muscle (a whole-length
  * region: the three deltoid parts, the quadriceps heads) is measured on its own line: the region's
  * `line` when it has one (the long head of the triceps from the scapula, the rectus femoris from the
- * pelvis), else the sheet's line at the band's middle u. The length is kept as L / L_rest (rest = the
+ * pelvis), else the sheet's line at the band's middle u; an inset region with its own line (the medial
+ * head of the triceps, `insetOf`) is measured too, in slot 3. The length is kept as L / L_rest (rest = the
  * bind pose) and its rate dL/dt in rest lengths per second. Both are COMPUTED: they drive the
  * illustrative glow timing and the optional belly bulge, the dev overlay and the tests, and are never
  * shown as a number or blended with the CITED work levels (V3-SPEC §8.5).
  */
-import { type MuscleDef, type MuscleRegion, bandsOf } from '@/data/anatomy/muscles'
+import { type MuscleDef, type MuscleRegion, bandsOf, insetOf } from '@/data/anatomy/muscles'
 import type { RegionId } from '@/data/anatomy/regions'
 import { type V3, dist } from '../rig/math'
 import type { SolvedPose } from '../rig/pose'
@@ -89,9 +90,21 @@ export function bulgeOffset(def: MuscleDef, profile: number, ratio: number): num
   return Math.max(-MAX_BULGE, Math.min(MAX_BULGE, b))
 }
 
+/** Measured slots per muscle id: the bands (0 … 2) and the inset region (3). */
+export const MECH_SLOTS = 4
+export const INSET_SLOT = MAX_BANDS
+
+/** The regions measured for a muscle, by slot: its bands from 0, its inset region (if any) at 3. */
+export function measuredRegions(def: MuscleDef): (MuscleRegion | undefined)[] {
+  const out: (MuscleRegion | undefined)[] = new Array(MECH_SLOTS).fill(undefined)
+  bandsOf(def).forEach((b, k) => (out[k] = b))
+  out[INSET_SLOT] = insetOf(def)
+  return out
+}
+
 /**
- * Per-frame mechanics for all baked muscles, per band. Index `id * MAX_BANDS + band`. `state` packs two
- * vec4 per muscle id for the shader: (L/L_rest of bands 0, 1, 2, ·) and (dL/dt of bands 0, 1, 2, ·).
+ * Per-frame mechanics for all baked muscles, per measured slot. Index `id * MECH_SLOTS + slot`. `state`
+ * packs two vec4 per muscle id for the shader: (L/L_rest of bands 0, 1, 2 and the inset) and their dL/dt.
  */
 export class MuscleMechanics {
   readonly rest: Float64Array
@@ -100,20 +113,24 @@ export class MuscleMechanics {
   readonly state: Float32Array
   private prev: Float64Array
   private primed = false
-  private readonly bands: (readonly MuscleRegion[])[]
+  private readonly bands: (MuscleRegion | undefined)[][]
 
   constructor(
     readonly muscles: readonly SideMuscle[],
     restFrames: Frames,
   ) {
     const n = muscles.reduce((m, x) => Math.max(m, x.id + 1), 0)
-    this.rest = new Float64Array(n * MAX_BANDS).fill(1)
-    this.ratio = new Float64Array(n * MAX_BANDS).fill(1)
-    this.rate = new Float64Array(n * MAX_BANDS)
-    this.prev = new Float64Array(n * MAX_BANDS).fill(1)
+    this.rest = new Float64Array(n * MECH_SLOTS).fill(1)
+    this.ratio = new Float64Array(n * MECH_SLOTS).fill(1)
+    this.rate = new Float64Array(n * MECH_SLOTS)
+    this.prev = new Float64Array(n * MECH_SLOTS).fill(1)
     this.state = new Float32Array(Math.max(1, n) * 8)
-    this.bands = muscles.map((m) => bandsOf(m.def))
-    muscles.forEach((m, i) => this.bands[i].forEach((b, k) => (this.rest[m.id * MAX_BANDS + k] = regionLength(m, b, restFrames))))
+    this.bands = muscles.map((m) => measuredRegions(m.def))
+    muscles.forEach((m, i) =>
+      this.bands[i].forEach((b, k) => {
+        if (b) this.rest[m.id * MECH_SLOTS + k] = regionLength(m, b, restFrames)
+      }),
+    )
     this.pack()
   }
 
@@ -121,7 +138,8 @@ export class MuscleMechanics {
   update(pose: SolvedPose, dt: number): void {
     this.muscles.forEach((m, i) => {
       this.bands[i].forEach((b, k) => {
-        const j = m.id * MAX_BANDS + k
+        if (!b) return
+        const j = m.id * MECH_SLOTS + k
         const r = regionLength(m, b, pose.frames) / (this.rest[j] || 1)
         if (this.primed && dt > 1e-4) {
           const raw = (r - this.prev[j]) / dt
@@ -136,20 +154,19 @@ export class MuscleMechanics {
     this.pack()
   }
 
+  /** The signal of one measured slot (a band, or `INSET_SLOT`). */
   signal(id: number, band = 0): MuscleSignal {
-    const j = id * MAX_BANDS + band
+    const j = id * MECH_SLOTS + band
     return classify(this.ratio[j] ?? 1, this.rate[j] ?? 0)
   }
 
   private pack() {
     const n = this.state.length / 8
     for (let id = 0; id < n; id++) {
-      for (let b = 0; b < MAX_BANDS; b++) {
-        this.state[id * 8 + b] = this.ratio[id * MAX_BANDS + b] ?? 1
-        this.state[id * 8 + 4 + b] = this.rate[id * MAX_BANDS + b] ?? 0
+      for (let b = 0; b < MECH_SLOTS; b++) {
+        this.state[id * 8 + b] = this.ratio[id * MECH_SLOTS + b] ?? 1
+        this.state[id * 8 + 4 + b] = this.rate[id * MECH_SLOTS + b] ?? 0
       }
-      this.state[id * 8 + 3] = 1
-      this.state[id * 8 + 7] = 0
     }
   }
 }

@@ -24,7 +24,7 @@
  * - per-band L / L_rest and dL/dt arrive as packed vec4 uniforms (two per muscle id): the optional
  *   belly bulge (vertex) and the glow timing (the glow shows while THAT part shortens under load).
  */
-import { BAND_ROW, GROUP_ROW, PARAM_ROW, TEX_H, TEX_W, TILE_COLS, TILE_U, TILE_V } from './workTexture'
+import { BAND_ROW, GROUP_ROW, INSET_ROW, PARAM_ROW, TEX_H, TEX_W, TILE_COLS, TILE_U, TILE_V } from './workTexture'
 
 export const ANATOMY_DEBUG = { none: 0, uv: 1, regions: 2, fibre: 3, slots: 4 } as const
 export type AnatomyDebug = keyof typeof ANATOMY_DEBUG
@@ -38,6 +38,7 @@ function defines(nState: number): string {
 #define ANAT_GROUP_ROW ${GROUP_ROW}
 #define ANAT_PARAM_ROW ${PARAM_ROW}
 #define ANAT_BAND_ROW ${BAND_ROW}
+#define ANAT_INSET_ROW ${INSET_ROW}
 #define ANAT_TILE_COLS ${TILE_COLS}
 #define ANAT_TILE_U ${TILE_U}
 #define ANAT_TILE_V ${TILE_V}
@@ -69,11 +70,14 @@ int anatBand(int id, float u) {
   if (nb > 1 && u > p1.g) return (nb > 2 && u > p1.b) ? 2 : 1;
   return 0;
 }
-// (L / L_rest, dL/dt) of the band of muscle id at u: two vec4 per id, one component per band.
-vec2 anatState(int id, float u) {
-  int b = anatBand(id, u);
+// (L / L_rest, dL/dt) of muscle id at (u, v): two vec4 per id, one component per band and the 4th for
+// the inset region (row 39: its box; the medial head of the triceps has its own line).
+vec2 anatState(int id, vec2 uv) {
   vec4 r = uMuscleState[id * 2];
   vec4 d = uMuscleState[id * 2 + 1];
+  vec4 ib = texelFetch(uAnatTex, ivec2(id, ANAT_INSET_ROW), 0);
+  if (ib.y > ib.x && uv.x >= ib.x && uv.x <= ib.y && uv.y >= ib.z && uv.y <= ib.w) return vec2(r.w, d.w);
+  int b = anatBand(id, uv.x);
   return b == 0 ? vec2(r.x, d.x) : (b == 1 ? vec2(r.y, d.y) : vec2(r.z, d.z));
 }
 float anatBump(float x, float a, float b, float p) {
@@ -90,7 +94,7 @@ float anatBulgeAt(int id, vec2 uv, float w) {
   if (bulge <= 0.0 || w <= 0.0) return 0.0;
   float thick = p2.g * 255.0 * 0.0001;
   float prof = pow(anatBump(uv.y, p0.g, 1.0 - p0.b, p2.b) * anatBump(uv.x, 0.0, 1.0, p2.a), 0.6);
-  float ratio = max(anatState(id, uv.x).x, 1e-3);
+  float ratio = max(anatState(id, uv).x, 1e-3);
   float k = clamp(sqrt(1.0 / ratio) - 1.0, -0.1, 0.25);
   return clamp(thick * prof * bulge * k * w, -0.006, 0.006);
 }
@@ -111,7 +115,7 @@ void main() {
   vAnatId = aAnatId;
   vAnatW = aAnatW;
   vAnatUV = aAnatUV;
-  vAnatMech = vec4(anatState(int(aAnatId.x + 0.5), aAnatUV.x), anatState(int(aAnatId.y + 0.5), aAnatUV.z));
+  vAnatMech = vec4(anatState(int(aAnatId.x + 0.5), aAnatUV.xy), anatState(int(aAnatId.y + 0.5), aAnatUV.zw));
 #endif
 `
 

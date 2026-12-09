@@ -16,6 +16,7 @@ import {
   A_DEEP,
   BAND_ROW,
   GROUP_ROW,
+  INSET_ROW,
   PARAM_ROW,
   TEX_H,
   TEX_W,
@@ -37,18 +38,19 @@ const benchRegions = () => displayRegions(clipWorkMap('barbell-bench-press')!, {
 const texel = (x: number, y: number) => (y * TEX_W + x) * 4
 
 describe('anatomy data texture', () => {
-  it('lays out one 8 × 4 tile per muscle id in 80 × 32, then the group row and 6 parameter rows', () => {
+  it('lays out one 8 × 4 tile per muscle id in 80 × 32, then the group row and 7 parameter rows', () => {
     expect([TILE_U, TILE_V]).toEqual([8, 4])
     expect([TEX_W, WORK_ROWS]).toEqual([80, 32])
     expect(GROUP_ROW).toBe(32)
-    expect(TEX_H).toBe(39)
+    expect(TEX_H).toBe(40)
     expect(BAND_ROW).toBe(36)
+    expect(INSET_ROW).toBe(39)
     expect(tileOrigin(0)).toEqual([0, 0])
     expect(tileOrigin(1)).toEqual([8, 0])
     expect(tileOrigin(10)).toEqual([0, 4])
     expect(tileOrigin(MAX_MUSCLE_IDS - 1)).toEqual([72, 28])
-    // about 12.5 KB in all: a work-map switch rewrites rows 0–32 (about 10.5 KB)
-    expect(createAnatomyData().byteLength).toBe(80 * 39 * 4)
+    // about 12.8 KB in all: a work-map switch rewrites rows 0–32 (about 10.5 KB)
+    expect(createAnatomyData().byteLength).toBe(80 * 40 * 4)
     expect(MUSCLE_DEFS.length * 2).toBeLessThanOrEqual(MAX_MUSCLE_IDS)
   })
 
@@ -142,6 +144,37 @@ describe('anatomy data texture', () => {
     packWorkMap(data, next, MUSCLE_DEFS)
     expect(sampleLevel(data, anatId(0, 'l'), 0.5, 0.5)).toBe(0)
     expect(fetchCategorical(data, anatId(0, 'l'), 0.5, 0.5).painted).toBe(false)
+  })
+
+  it('paints a region inside a band over the band, whatever the order of the display regions', () => {
+    const tri = MUSCLE_DEFS.findIndex((d) => d.id === 'triceps-brachii')
+    const mk = (region: DisplayRegion['region'], level: number): DisplayRegion =>
+      ({ region, side: 'both', level: level as DisplayRegion['level'], evidence: 'B', contested: false, hatched: false, reasoningSplit: false, stabiliser: false, deep: false })
+    for (const order of [
+      [mk('triceps.medial', 1), mk('triceps.long', 3)],
+      [mk('triceps.long', 3), mk('triceps.medial', 1)],
+    ]) {
+      const data = createAnatomyData()
+      packWorkMap(data, order, MUSCLE_DEFS)
+      // the medial box (u 0 … 0.25, v 0.75 … 1) keeps its own level; the long head above it keeps 3
+      expect(sampleLevel(data, anatId(tri, 'l'), 0.1, 0.9)).toBeCloseTo(1, 1)
+      expect(sampleLevel(data, anatId(tri, 'l'), 0.1, 0.3)).toBeCloseTo(3, 1)
+    }
+  })
+
+  it('stores the inset region\'s box in row 39 (the medial triceps), and the vertex shader takes the 4th state inside it', () => {
+    const data = createAnatomyData()
+    packParams(data, MUSCLE_DEFS, new Map())
+    MUSCLE_DEFS.forEach((def, di) => {
+      const o = texel(anatId(di, 'l'), INSET_ROW)
+      const box = [...data.slice(o, o + 4)]
+      if (def.id === 'triceps-brachii') expect(box).toEqual([0, 64, 191, 255])
+      else expect(box, def.id).toEqual([0, 0, 0, 0])
+    })
+    const v = ANATOMY_GLSL.vertex
+    expect(v).toMatch(/texelFetch\(uAnatTex, ivec2\(id, ANAT_INSET_ROW\), 0\)/)
+    expect(v).toMatch(/ib\.y > ib\.x && uv\.x >= ib\.x && uv\.x <= ib\.y && uv\.y >= ib\.z && uv\.y <= ib\.w\) return vec2\(r\.w, d\.w\)/)
+    expect(v).toMatch(/anatState\(int\(aAnatId\.x \+ 0\.5\), aAnatUV\.xy\), anatState\(int\(aAnatId\.y \+ 0\.5\), aAnatUV\.zw\)/)
   })
 
   it('stores the static parameters per id: fibre lines, tendons, deep, bands and their patterns, belly', () => {

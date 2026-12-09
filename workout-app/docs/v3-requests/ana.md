@@ -68,20 +68,22 @@
   and in `src/ui/diagrams/DiagramView.tsx` (its owner) pass `anatomy={spec.mode}` to `PoseStill`.
 - Status: open
 
-## V3-SPEC §8.1: the data texture is 80 × 39, not 80 × 32
-- What: reword "an 80 × 32 RGBA8 data texture" to "80 × 39: the 80 × 32 work tiles, one row for the
-  v2 groups and six rows of static per-muscle parameters".
+## V3-SPEC §8.1: the data texture is 80 × 40, not 80 × 32
+- What: reword "an 80 × 32 RGBA8 data texture" to "80 × 40: the 80 × 32 work tiles, one row for the
+  v2 groups and seven rows of static per-muscle parameters".
 - Where: `docs/V3-SPEC.md` §8.1 "Work map" (owned by the lead).
 - Why: §8.1 also moves `uPrim[22]` / `uSec[22]` into the texture; they need a row of their own (row 32:
   the clay highlight fades, or the group-level work map for muscles without a sheet yet). The static
   parameters sit in rows 33–38 so the shader needs no per-muscle uniforms at all: row 33 fibre-line
   count, tendon fractions and the deep flag; row 34 the head (band) count, band ends and groove width;
   row 35 the belly profile; rows 36–38 one row per head (architecture, pennation factor, raphe or
-  compartment count, local or whole-muscle pattern). The P1 heads (deltoid, triceps, quadriceps) each
-  have their own architecture, so one row per muscle was not enough. Switching exercise still rewrites
-  only rows 0–32 (about 10.5 KB); the whole texture is 12.5 KB.
+  compartment count, local or whole-muscle pattern); row 39 the box of a head that is not a whole-length
+  band but has its own line of action (the medial head of the triceps), inside which the shader takes
+  that head's own computed state (the 4th component of `uMuscleState`). The P1 heads (deltoid, triceps,
+  quadriceps) each have their own architecture, so one row per muscle was not enough. Switching
+  exercise still rewrites only rows 0–32 (about 10.5 KB); the whole texture is 12.8 KB.
 - Proposal: the wording above. Code: `src/demo3d/anatomy/workTexture.ts`, `src/demo3d/anatomy/pattern.ts`.
-- Status: open (was "80 × 36" in the previous ANA part; superseded)
+- Status: open (was "80 × 36", then "80 × 39"; superseded)
 
 ## Settings → Training: mount `AnatomySettings`
 - What: the anatomy rows of Settings (V3-SPEC §10.3 row 31): "Count volume from the work map" with
@@ -102,5 +104,6 @@
   Verified on a scratch copy with exactly this mount: `e2e/anatomy.spec.ts` "anatomy settings" passes
   (it skips itself until the rows are mounted). The volume switch only stores the flag; weekly volume
   follows it once the `WeeklyMuscleSets` request above is applied.
-- Status: open
+- Status: applied in 1f8ee34 (ANA-R mounted it, `SettingsPage.tsx` committed alone); the e2e test runs
+  unskipped and finds the switch inside the Training group.
 

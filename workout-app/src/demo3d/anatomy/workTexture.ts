@@ -11,19 +11,21 @@
  *   G, B and A are categories and are only read with `texelFetch` (no filtering).
  * Row 32: the v2 muscle groups (22 texels, `MUSCLES` order): R = primary / work level, G = secondary,
  *   B = hatched. It replaces the old `uPrim[22]` / `uSec[22]` uniform arrays (uniform limits, §8.1).
- * Rows 33–38: static per-muscle parameters, one texel per muscle id:
+ * Rows 33–39: static per-muscle parameters, one texel per muscle id:
  *   33: line count, tendon fractions (proximal, distal), and the layer (A): 255 deep, 128 drawn on top of
  *       the muscle it covers (`coversAnother`), 0 otherwise;
  *   34: band count, the u where bands 0 and 1 end, the border groove width;
  *   35: bulge factor, belly thickness, peak v, peak u;
  *   36–38: per band (`pattern.ts`): architecture code, signed pennation factor (128 + 16·k), raphe
- *          position or count, and whether the band uses the muscle's pattern over the whole sheet.
+ *          position or count, and whether the band uses the muscle's pattern over the whole sheet;
+ *   39: the inset region's box (u0, u1, v0, v1; `insetOf`: the medial head of the triceps), all 0
+ *       without one: inside it the vertex shader takes the muscle's 4th state (its own line).
  *
  * Switching exercise rewrites the work-map rows only (~10 KB); nothing is rebuilt.
  * Pure data: the view wraps the bytes in a THREE.DataTexture.
  */
 import { MUSCLES, type MuscleId } from '@/core/types'
-import { type MuscleDef, coversAnother } from '@/data/anatomy/muscles'
+import { type MuscleDef, coversAnother, insetOf } from '@/data/anatomy/muscles'
 import { regionDef, regionsOfMuscle, type RegionId } from '@/data/anatomy/regions'
 import type { DisplayRegion } from '@/data/anatomy/display'
 import type { Evidence } from '@/data/anatomy/workMap'
@@ -39,11 +41,13 @@ export const TILE_ROWS = MAX_MUSCLE_IDS / TILE_COLS // 8
 export const TEX_W = TILE_U * TILE_COLS // 80
 export const WORK_ROWS = TILE_V * TILE_ROWS // 32
 export const GROUP_ROW = WORK_ROWS // 32
-export const PARAM_ROW = GROUP_ROW + 1 // 33 … 38
+export const PARAM_ROW = GROUP_ROW + 1 // 33 … 39
 /** The first of the per-band rows. */
 export const BAND_ROW = PARAM_ROW + 3 // 36, 37, 38
-export const PARAM_ROWS = 3 + MAX_BANDS
-export const TEX_H = PARAM_ROW + PARAM_ROWS // 39
+/** The inset region's box. */
+export const INSET_ROW = BAND_ROW + MAX_BANDS // 39
+export const PARAM_ROWS = 4 + MAX_BANDS
+export const TEX_H = PARAM_ROW + PARAM_ROWS // 40
 const GRADE_CODE: Record<Evidence, number> = { A: 1, B: 2, C: 3, D: 4 }
 export const G_CONTESTED = 8
 export const G_HATCHED = 16
@@ -104,7 +108,14 @@ export function packWorkMap(data: Uint8Array, regions: readonly DisplayRegion[],
   const homes = regionHomes(defs)
   const covered = sheetCoveredMuscles(defs)
   const group = new Map<number, { level: number; hatched: boolean }>()
-  for (const d of regions) {
+  // larger boxes first: a region inside a band (the medial head of the triceps, low in the long
+  // head's band) is painted over it, as `regionAt` and the tap name it there
+  const area = (d: DisplayRegion) => {
+    const b = homes.get(d.region)?.box
+    return b ? (b.u[1] - b.u[0]) * (b.v[1] - b.v[0]) : 0
+  }
+  const ordered = [...regions].sort((a, b) => area(b) - area(a))
+  for (const d of ordered) {
     const home = homes.get(d.region)
     if (!home) {
       const m = regionDef(d.region).rollUp
@@ -190,6 +201,12 @@ export function packParams(data: Uint8Array, defs: readonly MuscleDef[], sizes: 
         data[o + 2] = band.arch === 2 ? Math.round(band.raphe * 255) : band.raphe
         data[o + 3] = band.global ? 255 : 0
       }
+      o = texel(id, INSET_ROW)
+      const inset = insetOf(def)
+      if (inset) {
+        const [v0, v1] = inset.v ?? [0, 1]
+        data.set([inset.u[0], inset.u[1], v0, v1].map((x) => Math.round(x * 255)), o)
+      } else data.fill(0, o, o + 4)
     }
   })
 }

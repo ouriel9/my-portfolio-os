@@ -11,12 +11,11 @@
 import { type MutableRefObject, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
-import { MUSCLE_DEFS, bandsOf } from '@/data/anatomy/muscles'
+import { MUSCLE_DEFS } from '@/data/anatomy/muscles'
 import { REST_POSE, anatomyBakeStats, type AnatomyBakeStats } from '../rig/body'
 import type { SolvedPose } from '../rig/pose'
 import { sideMuscles } from '../anatomy/ids'
-import { MuscleMechanics, regionLineOfAction } from '../anatomy/mechanics'
-import { MAX_BANDS } from '../anatomy/pattern'
+import { MECH_SLOTS, MuscleMechanics, measuredRegions, regionLineOfAction } from '../anatomy/mechanics'
 import type { AnatomyHit } from '../anatomy/hit'
 
 declare global {
@@ -32,7 +31,7 @@ const SEGMENTS_PER_LINE = 8
 export function AnatomyLines({ pose }: { pose: MutableRefObject<SolvedPose | null> }) {
   const muscles = useMemo(() => sideMuscles(REST_POSE.frames), [])
   const { lines, attr } = useMemo(() => {
-    const count = muscles.length * MAX_BANDS * SEGMENTS_PER_LINE * 2
+    const count = muscles.length * MECH_SLOTS * SEGMENTS_PER_LINE * 2
     const geo = new THREE.BufferGeometry()
     const a = new THREE.BufferAttribute(new Float32Array(count * 3), 3)
     a.setUsage(THREE.DynamicDrawUsage)
@@ -57,7 +56,8 @@ export function AnatomyLines({ pose }: { pose: MutableRefObject<SolvedPose | nul
     let o = 0
     arr.fill(0)
     for (const m of muscles) {
-      for (const band of bandsOf(m.def)) {
+      for (const band of measuredRegions(m.def)) {
+        if (!band) continue
         const pts = regionLineOfAction(m, band, p.frames)
         // a fixed number of segments per line (the buffer never grows); unused ones collapse to a point
         for (let k = 0; k < SEGMENTS_PER_LINE; k++) {
@@ -106,9 +106,10 @@ export function AnatomyPanel({ pose, tap }: { pose: MutableRefObject<SolvedPose 
       out.current.textContent = muscles
         .filter((m) => m.side === 'l')
         .flatMap((m) =>
-          bandsOf(m.def).map((b, k) => {
+          measuredRegions(m.def).flatMap((b, k) => {
+            if (!b) return []
             const s = mech.signal(m.id, k)
-            const j = m.id * MAX_BANDS + k
+            const j = m.id * MECH_SLOTS + k
             return `${b.id}.${m.side}  L/L0 ${mech.ratio[j].toFixed(3)}  dL/dt ${mech.rate[j] >= 0 ? '+' : ''}${mech.rate[j].toFixed(2)}/s  ${s.action}${s.stretched ? ' · stretched' : ''}`
           }),
         )

@@ -9,7 +9,7 @@
  *   isometric; the exceptions are listed with their reason (`EXPLAINED`) and must stay exactly those.
  */
 import { describe, expect, it } from 'vitest'
-import { MUSCLE_DEFS, bandsOf } from '@/data/anatomy/muscles'
+import { MUSCLE_DEFS } from '@/data/anatomy/muscles'
 import { clipWorkMap, regionDef, type RegionId } from '@/data/anatomy'
 import { CLIP_IDS } from '../clip-ids'
 import { evaluateClip } from '../clips/evaluate'
@@ -17,9 +17,8 @@ import { getClip } from '../clips/registry'
 import { REST_POSE } from '../rig/body'
 import type { SolvedPose } from '../rig/pose'
 import { sideMuscles } from './ids'
-import { MAX_BULGE, MuscleMechanics, bulgeOffset, regionLength, regionOf } from './mechanics'
+import { MAX_BULGE, MECH_SLOTS, MuscleMechanics, bulgeOffset, measuredRegions, regionLength, regionOf } from './mechanics'
 import { lightnessOf, parseRgb, workRamp } from './palette'
-import { MAX_BANDS } from './pattern'
 import type { SideMuscle } from './sheet'
 
 const SAMPLES = 64
@@ -80,8 +79,9 @@ describe('every clip through the mechanics of every muscle part', () => {
       poses(id).forEach((p, i) => {
         mech.update(p, i === 0 ? 0 : dt)
         for (const m of muscles) {
-          bandsOf(m.def).forEach((_, b) => {
-            const j = m.id * MAX_BANDS + b
+          measuredRegions(m.def).forEach((r, b) => {
+            if (!r) return
+            const j = m.id * MECH_SLOTS + b
             const name = `${id} ${m.def.id}.${m.side} band ${b} t=${(i / SAMPLES).toFixed(2)}`
             expect(Number.isFinite(mech.ratio[j]) && Number.isFinite(mech.rate[j]), name).toBe(true)
             // positive and bounded. The extremes are the pec's straight lines (they do not wrap the
