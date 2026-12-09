@@ -6,21 +6,33 @@
  * safe area) and need no bottom padding: <main> already clears the bottom chrome
  * via `pb-shell` (the chrome height is measured into --shell-bottom).
  * The tab bar is hidden on /workout*, /focus*, /onboarding and /dev/*.
+ *
+ * Android: while a workout is open OUTSIDE focus mode (the full log, any tab), <FocusNativeSync>
+ * keeps the native session (ongoing notification, music buttons, watch) in step with it and
+ * applies the presses made there. On /focus* focus mode runs that controller itself, so this one
+ * is not mounted (two would drive one state).
  */
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Link, useLocation } from 'wouter'
 import { useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
 import { select } from '@/native/haptics'
+import { getWorkoutSession } from '@/native/workoutSession'
 import { cn } from '@/ui/cn'
 import { BarbellIcon, BookOpenTextIcon, ChartLineUpIcon, ClockCounterClockwiseIcon, type Icon } from '@/ui/icons'
 import { m, spring } from '@/ui/motion'
 import { ActiveWorkoutBar } from './ActiveWorkoutBar'
 import { initAndroidBack } from './backButton'
 import { isPopNavigation, trackNavigation } from './navigation'
+import { routes } from './routes'
 import { shellStrings } from './strings'
 
 const HIDE_CHROME = /^\/(workout|focus|onboarding|dev)(\/|$)/
+
+/** Native only, loaded on first use (the focus controller, not the 3D code). */
+const FocusNativeSync = lazy(() => import('@/features/focus/FocusNativeSync').then((m) => ({ default: m.FocusNativeSync })))
+
+export const isFocusRoute = (path: string) => path === routes.focus || path.startsWith(`${routes.focus}/`)
 
 /**
  * Tap-through guard: a tap that navigated (e.g. the summary's "Done", a row that opens a screen)
@@ -34,6 +46,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [location] = useLocation()
   const showChrome = !HIDE_CHROME.test(location)
   const bottomRef = useRef<HTMLDivElement>(null)
+  const nativeSync = getWorkoutSession().available && !isFocusRoute(location)
 
   useEffect(() => {
     trackNavigation()
@@ -70,6 +83,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           <ActiveWorkoutBar />
           <TabBar location={location} />
         </div>
+      )}
+      {nativeSync && (
+        <Suspense fallback={null}>
+          <FocusNativeSync />
+        </Suspense>
       )}
     </div>
   )

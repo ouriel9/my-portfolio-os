@@ -1,7 +1,8 @@
 /**
  * Bootstrap: locale + theme before paint, persistent storage, open the database (or show
- * why it can't be), first-run seed, onboarding redirect, native chrome (status bar,
- * splash), service worker, render.
+ * why it can't be), first-run seed, onboarding redirect, render, then the background syncs
+ * that need the database (training-day reminders, a stale native workout session), native
+ * chrome (status bar, splash) or the service worker.
  */
 import '@/styles/index.css'
 import { createRoot, type Root } from 'react-dom/client'
@@ -19,6 +20,7 @@ import { shellStrings } from '@/app/strings'
 import { updateHandlers } from '@/app/updatePrompt'
 import { toast, toastError, toastPinned } from '@/ui/Toaster'
 import { initRestTimerSync } from '@/features/timer/sync'
+import { initReminders } from '@/native/reminders'
 
 const native = (() => {
   try {
@@ -80,6 +82,12 @@ async function bootstrap() {
   }
 
   root.render(<App />)
+
+  // Both need the open database. Reminders (a no-op on the web): the active program's training
+  // days, kept in sync from now on. Android: a native workout session left running with no
+  // workout open (one that ended while the app was not running) is stopped.
+  initReminders()
+  if (native) void import('@/app/nativeSession').then((m) => m.stopStaleWorkoutSession()).catch(() => undefined)
 
   if (native) setupNativeChrome()
   else registerServiceWorker()
