@@ -274,7 +274,7 @@ export class MannequinView {
     const a = this.mesh.geometry.attributes as Record<string, THREE.BufferAttribute>
     const b = hit.barycoord
     return anatomyHitAt(
-      { aAnatId: a.aAnatId, aAnatW: a.aAnatW, aAnatUV: a.aAnatUV, aMusIdx: a.aMusIdx, aMusW: a.aMusW },
+      { aAnatId: a.aAnatId, aAnatW: a.aAnatW, aAnatUV0: a.aAnatUV0, aAnatUV1: a.aAnatUV1, aMusIdx: a.aMusIdx, aMusW: a.aMusW },
       [hit.face.a, hit.face.b, hit.face.c],
       [b.x, b.y, b.z],
       MUSCLES,
