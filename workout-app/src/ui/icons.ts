@@ -108,6 +108,8 @@ export {
   SpeakerHighIcon,
   SpeakerSlashIcon,
   VibrateIcon,
+  HeadphonesIcon,
+  CardsIcon,
   KeyboardIcon,
   InfoIcon,
   WarningCircleIcon,
