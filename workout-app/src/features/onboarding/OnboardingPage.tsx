@@ -6,6 +6,7 @@
  * applied once, at the end (programChoice.ts).
  */
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { useLocation } from 'wouter'
 import { useOverlay } from '@/app/overlays'
 import { ensureSeed } from '@/app/seed'
@@ -39,6 +40,7 @@ export default function OnboardingPage() {
   const [dir, setDir] = useState<1 | -1>(1)
   const [program, setProgram] = useState<ProgramChoice>(DEFAULT_TEMPLATE_ID)
   const [busy, setBusy] = useState(false)
+  const [finished, setFinished] = useState(false)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const topBar = useRef<HTMLDivElement>(null)
   useTopBarInset(topBar)
@@ -53,7 +55,8 @@ export default function OnboardingPage() {
     setStep(next)
     window.scrollTo(0, 0)
   }
-  useOverlay(step > 0, () => go(step - 1))
+  // Back steps through the questions; once finished there is no step to go back to.
+  useOverlay(step > 0 && !finished, () => go(step - 1))
   useEffect(() => {
     headingRef.current?.focus({ preventScroll: true })
   }, [step])
@@ -68,6 +71,10 @@ export default function OnboardingPage() {
     }
     await setSettings({ onboarded: true })
     success()
+    // Drop the back-step layer BEFORE leaving: otherwise, while Train's chunk loads, the layer
+    // (still mounted) gets a history entry over Train that is popped again a moment later, and
+    // a reload or deep link in that moment lands on a stale entry.
+    flushSync(() => setFinished(true))
     navigate('/', { replace: true })
   }
 

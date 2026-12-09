@@ -21,7 +21,10 @@
  *   - navigating from inside a layer replaces the entry instead of pushing past
  *     it, and a replace waits until the entry is gone, so history never keeps a
  *     dead "page with a sheet" step;
- *   - the overlay entry does not count as in-app depth (canGoBack/goBack skip it).
+ *   - the overlay entry does not count as in-app depth (canGoBack/goBack skip it);
+ *   - a fragment navigation that lands while our own back is still in flight (a deep link or
+ *     typed URL right after a reload left a stale overlay entry) is not undone: the back drops
+ *     or pops the new entry, so once it lands that URL is navigated to again.
  * On Android (Capacitor) the native back button is handled by backButton.ts and
  * no overlay entries are used.
  */
@@ -61,6 +64,8 @@ let pendingBack = false
 let pendingTimer: ReturnType<typeof setTimeout> | undefined
 /** Navigations that arrived while our back was in flight, run once it lands. */
 let queued: Array<() => void> = []
+/** A fragment navigation landed while our back was in flight: its URL, navigated to again once the back lands. */
+let redirectTo: string | null = null
 let syncQueued = false
 
 const isNative = () => {
@@ -100,7 +105,11 @@ function ownBack(then?: () => void) {
   if (pendingBack) return
   pendingBack = true
   history.back()
-  // Safety net: if the traversal never reports back, do not hold navigations forever.
+  armSafetyNet()
+}
+
+/** If the traversal never reports back, do not hold navigations forever. */
+function armSafetyNet() {
   clearTimeout(pendingTimer)
   pendingTimer = setTimeout(landed, 600)
 }
@@ -108,6 +117,7 @@ function ownBack(then?: () => void) {
 function landed() {
   clearTimeout(pendingTimer)
   pendingBack = false
+  redirectTo = null
   const run = queued
   queued = []
   for (const fn of run) fn()
@@ -186,7 +196,7 @@ export function trackNavigation(): boolean {
       replace(withDepth(history.state, knownDepth), '')
     }
     lastLength = history.length
-    onOverlayPop(e.state)
+    onOverlayPop(e.state, d === undefined)
   })
 
   // A reload while a sheet was open leaves us on a stale overlay entry.
@@ -194,8 +204,19 @@ export function trackNavigation(): boolean {
   return true
 }
 
-function onOverlayPop(state: unknown) {
-  if (pendingBack) return landed()
+/** `fresh`: the entry has no depth stamp yet, i.e. a fragment navigation just created it. */
+function onOverlayPop(state: unknown, fresh: boolean) {
+  if (pendingBack) {
+    // A fragment navigation (a deep link, a typed URL, location.hash = …) landed while our own
+    // back was in flight. The back then wins (Chrome drops the new entry; others pop it), so
+    // once it lands the user's URL is navigated to again, as a new entry. If the browser
+    // cancelled the back instead, the safety net lands and the URL is already right.
+    if (fresh) return void (redirectTo = location.href)
+    const target = redirectTo
+    landed()
+    if (target && location.href !== target) replay(() => history.pushState(null, '', target))
+    return
+  }
   if (!overlayEntriesOn()) return
   if (isOverlayEntry(state)) {
     // Forward onto an overlay entry whose layer is gone: step back off it.

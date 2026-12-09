@@ -209,6 +209,13 @@
     scrollbar-width: thin;
     scrollbar-color: var(--color-line) transparent;
     scrollbar-gutter: auto;
+    /* Keyboard focus and scrollIntoView never leave a control under the sticky top bar or the
+       fixed bottom chrome: tab bar + workout bar, rest dock, docked keypad (WCAG 2.4.11). All
+       measured at runtime (PageHeader, AppShell, RestDock, WorkoutPage). */
+    scroll-padding-block-start: calc(max(var(--top-bar-h, 0px), var(--safe-top, 0px)) + 0.5rem);
+    scroll-padding-block-end: calc(
+      max(var(--shell-bottom, 0px) + var(--rest-dock-h, 0px) + var(--pad-dock-h, 0px), var(--safe-bottom, 0px)) + 0.5rem
+    );
   }
 
   body {
