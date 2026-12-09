@@ -105,6 +105,16 @@ export function slotTargets(
   return m
 }
 
+/**
+ * True when some set is filed under a session exercise the session does not list: the session
+ * and its sets come from two live queries, so a write to both (swap, remove) shows up half-done
+ * for a moment.
+ */
+export function isPartialSnapshot(exercises: readonly Pick<SessionExercise, 'id'>[], sets: readonly Pick<WorkoutSet, 'sessionExerciseId'>[]): boolean {
+  const ids = new Set(exercises.map((e) => e.id))
+  return sets.some((s) => !ids.has(s.sessionExerciseId))
+}
+
 /* ───────────────────────── Optimistic overrides ───────────────────────── */
 
 export type SetOverride = Partial<Pick<WorkoutSet, 'done' | 'completedAt' | 'weightKg' | 'reps' | 'durationSec'>>

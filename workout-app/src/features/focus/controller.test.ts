@@ -8,6 +8,7 @@ import {
   exerciseGhosts,
   followOutsideLogs,
   followTargets,
+  isPartialSnapshot,
   needsWeight,
   overrideOf,
   restMetaFor,
@@ -211,6 +212,17 @@ describe('optimistic overrides', () => {
   it('treats undefined and null as the same value', () => {
     const live = [set('b1', 'bench', 0, 'normal', { durationSec: undefined })]
     expect(settleOverrides(live, new Map([['b1', { durationSec: null }]])).size).toBe(0)
+  })
+})
+
+describe('isPartialSnapshot', () => {
+  it('spots sets filed under an exercise the session does not list', () => {
+    const exercises = [se('bench', 'bench'), se('fly', 'fly')]
+    expect(isPartialSnapshot(exercises, baseSets())).toBe(false)
+    // A swap moved the open sets to a new session exercise before the session showed it.
+    expect(isPartialSnapshot(exercises, [...baseSets(), set('b3', 'pullup-2', 0)])).toBe(true)
+    // A removed exercise whose sets are still there.
+    expect(isPartialSnapshot([se('bench', 'bench')], baseSets())).toBe(true)
   })
 })
 

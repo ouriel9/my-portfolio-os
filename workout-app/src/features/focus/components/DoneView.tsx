@@ -32,13 +32,23 @@ export function DoneView({
   const totals = liveTotals(sets, (id) => traitsOf(lookup(id)), session.bodyweightKg ?? bw)
   return (
     <section aria-labelledby="focus-done-title" className={correction ? 'flex flex-1 flex-col justify-center gap-5' : 'flex flex-1 flex-col justify-center gap-6'}>
-      <div className="flex flex-col gap-2">
-        <CheckCircleIcon aria-hidden size={correction ? 32 : 40} weight="fill" className="text-success" />
-        <h1 id="focus-done-title" className="font-condensed text-[2rem] leading-tight font-bold text-ink">
-          {t.doneTitle}
-        </h1>
-        {!correction && <p className="text-body text-ink-2">{t.doneBody}</p>}
-      </div>
+      {correction ? (
+        // With the last set's quick entry: a one-line heading, so all of it fits a small phone.
+        <div className="flex items-center gap-2">
+          <CheckCircleIcon aria-hidden size={30} weight="fill" className="shrink-0 text-success" />
+          <h1 id="focus-done-title" className="font-condensed text-[1.75rem] leading-tight font-bold text-ink">
+            {t.doneTitle}
+          </h1>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-2">
+          <CheckCircleIcon aria-hidden size={40} weight="fill" className="text-success" />
+          <h1 id="focus-done-title" className="font-condensed text-[2rem] leading-tight font-bold text-ink">
+            {t.doneTitle}
+          </h1>
+          <p className="text-body text-ink-2">{t.doneBody}</p>
+        </div>
+      )}
       {correction}
       <dl className="grid grid-cols-3 gap-3">
         <Stat label={t.doneSets} value={<Num value={totals.done} condensed />} />

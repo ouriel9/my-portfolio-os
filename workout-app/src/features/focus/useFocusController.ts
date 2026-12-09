@@ -51,6 +51,7 @@ import {
   exerciseGhosts,
   followOutsideLogs,
   followTargets,
+  isPartialSnapshot,
   overrideOf,
   restMetaFor,
   restoreFocusState,
@@ -184,8 +185,19 @@ export function useFocusController(session: Session): FocusController {
   const loaded = liveSets !== undefined && recentMap !== undefined && prefsRows !== undefined && program !== undefined
   const targets = useMemo(() => slotTargets(program, session), [program, session])
 
+  // A write that changes the session and its sets together (swap, remove) reaches the two live
+  // queries one after the other. A set filed under an exercise the session does not list (yet, or
+  // any more) marks that in-between snapshot: the last plan stands for it (a few snapshots at
+  // most), or reconcile would move the cursor off a set that only seems gone.
+  const lastDerived = useRef<{ plan: FocusPlan; info: ExerciseInfo[] } | null>(null)
+  const held = useRef(0)
   const derived = useMemo(() => {
     if (!loaded) return null
+    if (lastDerived.current && held.current < 3 && isPartialSnapshot(session.exercises, sets)) {
+      held.current++
+      return lastDerived.current
+    }
+    held.current = 0
     const bySe = new Map<string, WorkoutSet[]>()
     for (const e of session.exercises) bySe.set(e.id, [])
     for (const s of sets) bySe.get(s.sessionExerciseId)?.push(s)
@@ -217,7 +229,8 @@ export function useFocusController(session: Session): FocusController {
       },
       ghosts,
     })
-    return { plan, info }
+    lastDerived.current = { plan, info }
+    return lastDerived.current
   }, [loaded, session, sets, lookup, recentMap, prefsMap, targets, units, settings.barKg])
   const plan = derived?.plan ?? null
   const info = derived?.info ?? []

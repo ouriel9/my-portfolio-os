@@ -164,3 +164,22 @@ test('focus mode: details, double taps and no active workout', async ({ page }) 
   await page.goto('./#/focus')
   await expect(page).toHaveURL(/#\/$/)
 })
+
+test.describe('with motion', () => {
+  // One short pass with the animated 3D backdrop (the rest of the file runs reduced motion).
+  test.use({ reducedMotion: 'no-preference' })
+
+  test('focus mode: the animated backdrop never takes the big button', async ({ page }) => {
+    const errors: string[] = []
+    page.on('pageerror', (e) => errors.push(String(e)))
+    await startFocus(page)
+    await tapTo(page, 'working')
+    await main(page).click()
+    const prompt = page.getByRole('dialog', { name: 'משקל לסט הזה' })
+    for (const ch of '40') await prompt.getByRole('button', { name: ch, exact: true }).click()
+    await prompt.getByRole('button', { name: 'שמירה וסיום הסט', exact: true }).click()
+    await expect(phase(page)).toHaveAttribute('data-focus-phase', 'rest')
+    await expect(main(page)).toHaveAccessibleName(/^התחלת סט 2/)
+    expect(errors).toEqual([])
+  })
+})
