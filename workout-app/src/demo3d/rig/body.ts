@@ -190,16 +190,17 @@ const PATCHES: Patch[] = [
   { m: 'side-delts', space: 'arm', y: 0.02, ang: 90, w: 0.046, h: 0.078, amp: 0 },
   { m: 'front-delts', space: 'arm', y: 0.015, ang: 32, w: 0.04, h: 0.07, tilt: 12, amp: 0 },
   { m: 'rear-delts', space: 'arm', y: 0.025, ang: 148, w: 0.04, h: 0.066, tilt: -12, amp: 0 },
-  // upper arm (the triceps' relief comes from its sheet)
-  { m: 'biceps', space: 'arm', y: 0.18, ang: -6, w: 0.032, h: 0.095, amp: 0.009 },
+  // upper arm (the triceps' and the biceps' relief comes from their sheets; the brachialis is a deep
+  // sheet with no relief, so its bulge low on the outside of the arm stays here)
+  { m: 'biceps', space: 'arm', y: 0.18, ang: -6, w: 0.032, h: 0.095, amp: 0 },
   { m: 'brachialis', space: 'arm', y: 0.245, ang: 72, w: 0.02, h: 0.05, amp: 0.004 },
   { m: 'triceps', space: 'arm', y: 0.15, ang: -158, w: 0.03, h: 0.1, amp: 0 },
   { m: 'triceps', space: 'arm', y: 0.12, ang: 128, w: 0.026, h: 0.07, amp: 0 },
   // elbow (bony)
   { m: null, space: 'arm', y: UA + 0.004, ang: 180, w: 0.016, h: 0.022, amp: 0.006 },
-  // forearm
-  { m: 'forearms', space: 'arm', y: UA + 0.075, ang: -32, w: 0.03, h: 0.08, amp: 0.006 },
-  { m: 'forearms', space: 'arm', y: UA + 0.06, ang: 70, w: 0.026, h: 0.08, amp: 0.007 },
+  // forearm: highlight weights only; the relief comes from the brachioradialis and the two forearm sheets
+  { m: 'forearms', space: 'arm', y: UA + 0.075, ang: -32, w: 0.03, h: 0.08, amp: 0 },
+  { m: 'forearms', space: 'arm', y: UA + 0.06, ang: 70, w: 0.026, h: 0.08, amp: 0 },
   // thigh (the quadriceps', the hamstrings' and the adductors' relief comes from their sheets)
   { m: 'quads', space: 'leg', y: 0.2, ang: 0, w: 0.036, h: 0.15, amp: 0 },
   { m: 'quads', space: 'leg', y: 0.22, ang: 68, w: 0.046, h: 0.15, amp: 0 },
