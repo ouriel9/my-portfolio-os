@@ -420,10 +420,28 @@ of a clip as an image with an SVG overlay. Cue sheets use it.
   viewer's 22% fade is not used. A GPU probe (`FrontProbe`) finds every mesh
   that covers the near half of the figure from more than 25 cm in front of it.
   Those meshes are drawn as a thin outline of their silhouette with a faint
-  fill (`GhostPass`), on top of the figure. Units go together: a barbell's
-  plates, a dumbbell with its handle, each mesh of a tower, rack or leg press.
-  Cables never count, and neither does anything within 5 cm of a hand (rope,
-  handle, bar) or a pad against the body.
+  fill (`GhostPass`). The outline is depth-tested against the figure and the
+  solid equipment, so only the part in front of them (or on open background)
+  is stroked; a part behind the body never is.
+* **What stays solid** (`still/held.ts`, pure, unit-tested with the real
+  props in node):
+  * Cables and rope strands are never outlined.
+  * Held units: a unit is held when the SURFACE of any of its meshes lies
+    within 3.5 cm (`HELD`) of a grip or palm point, or of the prop anchor a
+    hand's point contact is tied to. Surface, not vertices: a dumbbell handle
+    is a rod with vertices only at its ends. A unit is what was built as one
+    part: a dumbbell with its heads, a bar with its sleeves (its plates are a
+    separate `userData.occluder` part and can still be outlined), a machine's
+    lever with its handles, a cable attachment (`userData.attachment`: the
+    rope with its knobs, a handle). Each other mesh of a tower, rack or leg
+    press is its own unit, so the rope stays solid and the tower can be
+    outlined.
+  * Resting meshes: a mesh within 3 cm (`CONTACT_SLACK`, beyond the contact's
+    tolerance) of the landmark of one of the clip's `surface` contacts (seat,
+    back pad, arm pad, foot platform) stays solid, unless it covers at least
+    6% (`REST_COVER`) of the figure's near half on its own (the leg-press
+    platform seen from the feet). The leg-press plates are a part of their
+    own.
 * **Overlay** (`still/overlay.ts`, pure, unit-tested):
   * `highlight`: joint / landmark names get a ring, dashed when the body hides
     the point. Muscle ids are tinted and never get a ring, even `chest` (use
@@ -438,6 +456,9 @@ of a clip as an image with an SVG overlay. Cue sheets use it.
     run along the body's left–right axis.
     * An `in` arrow takes at most 40% of the room before the midline. With too
       little room it is drawn outside the joint, pointing at it.
+    * An `out` arrow from a joint that has crossed the midline (crossed hands)
+      crosses it too. When it would run into another arrow, it starts past
+      that arrow's joint, so the pair leaves the hands outward (← ●● →).
     * An arrow that points almost along the view becomes a depth marker (⊙
       toward the viewer, ⊗ away).
 * **Labels** (`still/labels.ts`): angle and level labels are placed by a small
@@ -445,4 +466,6 @@ of a clip as an image with an SVG overlay. Cue sheets use it.
   figure's projected bones. Arrows paint above rings.
 * **Accessibility**: the still is one `role="img"`, named by the cue text and
   described by what the overlay shows (`still/describe.ts`). Numbers are
-  bidi-isolated.
+  bidi-isolated. Body parts carry the lifter's own side on the limb ("back of
+  the left thigh", "גב ירך שמאל"); the Hebrew part names are construct forms,
+  so the side word follows the noun.

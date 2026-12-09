@@ -42,6 +42,7 @@ PoseStill is in `src/demo3d/still/PoseStill.tsx`; the props are those of V2-CONT
 - **A name that is both a landmark and a muscle (L1 §5, question 2).** The muscle wins. `chest` in `highlight` tints the pecs and draws no ring (`buildOverlays` skips every muscle id; pinned by `overlay.test.ts`). For a ring at the nipple-line touch point, use the `sternum` landmark (or `upper-chest` for a tint). Until fix round 1 the code still drew a ring for `chest` as well; the stills that lose that ring are listed in §4.
 - **Arrows pointing at or away from the camera.** When an arrow's on-screen length falls below 30% of its full length, it is drawn as a depth marker instead: a circle with a dot when the motion comes toward the viewer, a cross when it goes away.
 - **`in` arrows.** An `in` arrow takes at most 40% of the on-screen room between its joint and the body's midline, so a left / right pair never meets or overlaps. With too little room (knees together, shoulder blades close in a back view) it is drawn outside the joint, pointing at it (→ ● ● ←). Arrows paint above rings.
+- **`out` arrows from crossed hands.** An `out` arrow from a joint that has crossed the midline (the reverse fly's crossed start) crosses it too, as the hand will. When it would run into the other hand's arrow, it starts past that hand's ring, so the pair reads ← ●● →, never as one double-headed arrow.
 - **`level: 'pulley'`.** Draws the mean pulley height of the clip's cable props, at the figure's depth. A clip with no pulley draws nothing for that overlay. Use it only on cable clips.
 - **`level: 'shoulder'`.** Drawn at the shoulder-joint centres. The comment in `types.ts` says "acromion", which sits ~3–5 cm higher. The joint centre is the height that hands "at shoulder height" meet; the reverse fly's T lies on this line.
 - **Angle labels.** They show the 3D interior angle at the joint, rounded to the nearest 5°. A straight elbow reads ~180°, so the label shows 180 − the clip's flexion. Pick phases inside a hold, so the number matches the cue text.
@@ -49,10 +50,22 @@ PoseStill is in `src/demo3d/still/PoseStill.tsx`; the props are those of V2-CONT
 - **Framing.**
   - Every still of a clip uses the same scale: the figure's bounds over the whole loop, at the viewer's preset angles. `'three-quarter'` is the clip's hero camera.
   - Equipment near the body stays in frame. Far equipment, such as a cable tower's top beam, can be cropped.
-  - Equipment that covers the near half of the figure from more than 25 cm in front of it (a cable tower or weight stack in a front view, the leg-press sled, a barbell plate in a side view, a top beam in a top view) is drawn as a thin outline of its silhouette, not as the viewer's 22% fade. What the hands hold (a rope, a handle, a bar) and pads against the body stay solid.
+  - Equipment that covers the near half of the figure from more than 25 cm in front of it (a cable tower or weight stack in a front view, the leg-press sled, a barbell plate in a side view, a top beam in a top view) is drawn as a thin outline of its silhouette, not as the viewer's 22% fade. Only its part in front of the figure (or on open background) is stroked; nothing behind the body is drawn over it.
+  - What stays solid (`still/held.ts`, unit-tested with the real props): what a hand holds, as a whole unit. A unit is held when the surface of any of its meshes lies within 3.5 cm of a grip or palm point (a dumbbell with its heads, a bar with its sleeves, a machine's lever with its handles, a rope or handle attachment). A barbell's plates are a unit of their own, so they can still be outlined while the bar stays; the same goes for a cable tower behind the rope. Pads tied to the body by the clip's surface contacts (seat, back pad, arm pad, foot platform) also stay solid, unless on their own they hide at least 6% of the figure (the leg-press platform seen from the feet).
 - **Labels.** Angle and level labels are placed clear of rings, arrows, markers, arcs, other labels and the figure (`still/labels.ts`).
 - **Accessible name.** The still's name is the cue text (or "<exercise> — demo still") followed by what the overlay shows: angles with their values, the level lines, the arrows and the marked points, with numbers bidi-isolated.
 - **Cost.** Stills render only when they come within 300 px of the viewport, one at a time. They are cached by exercise, phase, view, colours, tinted muscles, a 40 px size bucket and the dpr. The first still of a session pays for loading three.js and the GL setup, about 2 s on software GL. Later stills take ~0.1–0.2 s each.
+
+### Fix round 2 (review of the stills)
+
+No clip timing changed; `_clip-phases.json` is unchanged.
+
+| Finding | What changed | Commit |
+|---|---|---|
+| Held dumbbells and bars were outlined (the old test looked only at vertices within 5 cm of a hand) | The held test measures each mesh's surface; whole units stay solid. Re-shot: seated-hammer-curl `neutral-grip` and `wrists-straight`, dumbbell-bench-press `depth`, incline-dumbbell-press `depth` / `elbows`, seated-dumbbell-shoulder-press `elbows-forward` / `back-on-pad`, one-arm-dumbbell-row `hand-is-hook`, barbell-bent-over-row `elbows-back`. | da9dea0 |
+| Pads the body rests on were outlined, and the outline was stroked across the lifter | Pads tied to the body by surface contacts stay solid (unless they hide a large share of the figure on their own). The outline is depth-tested, so a part behind the body is never stroked over it. Re-shot: incline-dumbbell-press and preacher-curl-machine. | da9dea0 |
+| Side words in descriptions ("left back of the thigh", "שוק אחורית שמאל") | English puts the side on the limb ("back of the left thigh"); Hebrew parts are construct forms (גב שוק, גב ירך, חלק עליון של ירך). | 0cdf81a |
+| Two `out` arrows from crossed hands merged into one ↔ | See "`out` arrows from crossed hands" above. | 15f26c3 |
 
 ## 4. Requests to other owners
 
