@@ -170,8 +170,8 @@ export function initRestTimerSync(): () => void {
     const at = pendingAgoToast
     pendingAgoToast = null
     if (at == null || isTimerActive(useTimer.getState())) return
-    // The workout screen shows "0:42 since the rest ended" itself (V3-WORKOUT-UX §3.2).
-    if (typeof location !== 'undefined' && location.hash.startsWith('#/focus')) return
+    // The workout screen and the full log's green dock show "0:42 since the rest ended" themselves (V3-WORKOUT-UX §3.2, §3.11).
+    if (typeof location !== 'undefined' && /^#\/(focus|workout)/.test(location.hash)) return
     const ago = Math.round((Date.now() - at) / 1000)
     if (ago >= 3 && ago < 30 * 60) toast(t().endedAgo(formatClock(ago)), { id: 'forma-rest-ended' })
   }

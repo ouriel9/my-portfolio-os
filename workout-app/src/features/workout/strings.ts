@@ -150,6 +150,7 @@ export const workoutStrings = defineStrings({
     emptyBody: 'Add the first exercise to start logging.',
 
     nextSet: 'Set {n} · {load}',
+    logBarAction: 'mark as done',
     nextWarmup: 'Warm-up · {load}',
     nextReps: '{reps} reps',
     nextSec: '{sec} sec',
@@ -359,6 +360,7 @@ export const workoutStrings = defineStrings({
     emptyBody: 'מוסיפים תרגיל ראשון ומתחילים לרשום.',
 
     nextSet: 'סט {n} · {load}',
+    logBarAction: 'סימון כבוצע',
     nextWarmup: 'חימום · {load}',
     nextReps: '{reps} חזרות',
     nextSec: '{sec} שניות',

@@ -1,16 +1,17 @@
 /**
  * Expanded rest timer: a full-height sheet with the scoreboard countdown (the one fluid size,
- * `text-num-timer`) and the draining bar; the controls are pinned in the footer (thumb zone,
- * always on screen, also at 200 % text): −15 · pause/resume · +15, then "skip rest".
+ * `text-num-timer`) and the rest bar; the controls are pinned in the footer (thumb zone,
+ * always on screen, also at 200 % text). v3 (V3-WORKOUT-UX §3.11): "פחות 15 שנ׳ · עוד 30 שנ׳ · ⋯",
+ * then the one action "✓ סט 3 בוצע" (`log`, from the workout screen); pause / resume and skip
+ * live behind ⋯. Without `log` the skip button takes the action's place.
  * Closes itself shortly after the rest ends (after the flash) or when it is skipped.
  */
-import { useEffect } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useStrings } from '@/i18n'
 import { tap } from '@/native/haptics'
-import { Button, Duration, IconButton, Num, Sheet } from '@/ui'
+import { Button, Duration, IconButton, Sheet } from '@/ui'
 import { cn } from '@/ui/cn'
-import { PauseIcon, PlayIcon, SkipForwardIcon } from '@/ui/icons'
-import { AnimatePresence, iconSwap, m } from '@/ui/motion'
+import { CheckIcon, DotsThreeIcon, PauseIcon, PlayIcon, SkipForwardIcon } from '@/ui/icons'
 import { adjustRest, pauseRest, resumeRest, skipRest } from './api'
 import { bidiSafe } from './bidi'
 import { DrainBar, WARN_SECONDS } from './DrainBar'
@@ -25,10 +26,13 @@ export interface RestScoreboardProps {
   clock: RestClock
   /** finishedAt of a fresh finish being shown (flash + "rest over"), else null. */
   finishedShown: number | null
+  /** The workout screen's one action: ticks the next set ("✓ סט 3 בוצע"). */
+  log?: { label: ReactNode; onLog: () => void } | null
 }
 
-export function RestScoreboard({ open, onOpenChange, clock, finishedShown }: RestScoreboardProps) {
+export function RestScoreboard({ open, onOpenChange, clock, finishedShown, log }: RestScoreboardProps) {
   const t = useStrings(timerStrings)
+  const [more, setMore] = useState(false)
   const large = useLargeText()
   const finished = !clock.active && finishedShown != null
   const meta = clock.meta
@@ -52,42 +56,85 @@ export function RestScoreboard({ open, onOpenChange, clock, finishedShown }: Res
       contentClassName="flex flex-col"
       footer={
         <div className="flex flex-col gap-3">
-          {/* −15 / +15 may shrink (to 44 px) so the row never clips at large text. */}
-          <div className={cn('flex items-center justify-center', large ? 'gap-[12px]' : 'gap-6')}>
-            <AdjustButton delta={-15} label={t.minus15} disabled={!clock.active} />
+          {/* The words wrap onto a second line instead of clipping at large text. */}
+          <div className={cn('flex flex-wrap items-center justify-center', large ? 'gap-[12px]' : 'gap-3')}>
+            {/* Time words keep their order in both languages: less on the left (D5). */}
+            <span dir="ltr" className="flex items-center gap-3">
+              <AdjustButton delta={-15} label={t.less} disabled={!clock.active} />
+              <AdjustButton delta={30} label={t.more} disabled={!clock.active} />
+            </span>
             <IconButton
               size="lg"
-              variant="primary"
-              disabled={!clock.active}
-              label={clock.paused ? t.resume : t.pause}
-              onClick={() => {
-                tap()
-                if (clock.paused) resumeRest()
-                else pauseRest()
-              }}
-              icon={
-                <AnimatePresence initial={false} mode="popLayout">
-                  <m.span key={clock.paused ? 'play' : 'pause'} {...iconSwap} className="grid place-items-center">
-                    {clock.paused ? <PlayIcon weight="fill" /> : <PauseIcon weight="fill" />}
-                  </m.span>
-                </AnimatePresence>
-              }
+              variant="secondary"
+              label={t.moreActions}
+              aria-expanded={more}
+              className="rounded-full"
+              icon={<DotsThreeIcon weight="bold" />}
+              onClick={() => setMore((v) => !v)}
             />
-            <AdjustButton delta={15} label={t.plus15} disabled={!clock.active} />
           </div>
-          <Button
-            variant="secondary"
-            size="lg"
-            block
-            disabled={!clock.active}
-            icon={<SkipForwardIcon weight="bold" />}
-            onClick={() => {
-              tap()
-              skipRest()
-            }}
-          >
-            {t.skip}
-          </Button>
+          {more && (
+            <div className="grid grid-cols-2 gap-3" data-rest-more="">
+              <Button
+                variant="secondary"
+                size="lg"
+                block
+                disabled={!clock.active}
+                icon={clock.paused ? <PlayIcon weight="fill" /> : <PauseIcon weight="fill" />}
+                onClick={() => {
+                  tap()
+                  if (clock.paused) resumeRest()
+                  else pauseRest()
+                }}
+              >
+                {clock.paused ? t.resumeShort : t.pauseShort}
+              </Button>
+              <Button
+                variant="secondary"
+                size="lg"
+                block
+                disabled={!clock.active}
+                icon={<SkipForwardIcon weight="bold" />}
+                onClick={() => {
+                  tap()
+                  skipRest()
+                }}
+              >
+                {t.skipShort}
+              </Button>
+            </div>
+          )}
+          {log ? (
+            <Button
+              size="lg"
+              block
+              icon={<CheckIcon weight="bold" />}
+              className="min-h-16 text-[20px]"
+              data-scoreboard-log=""
+              onClick={() => {
+                onOpenChange(false)
+                log.onLog()
+              }}
+            >
+              {log.label}
+            </Button>
+          ) : (
+            !more && (
+              <Button
+                variant="secondary"
+                size="lg"
+                block
+                disabled={!clock.active}
+                icon={<SkipForwardIcon weight="bold" />}
+                onClick={() => {
+                  tap()
+                  skipRest()
+                }}
+              >
+                {t.skip}
+              </Button>
+            )
+          )}
         </div>
       }
     >
@@ -112,35 +159,41 @@ export function RestScoreboard({ open, onOpenChange, clock, finishedShown }: Res
   )
 }
 
-/** −15 / +15: 56 px, tabular signed number (never mirrored: "−15" stays "−15" in Hebrew). */
+/**
+ * "פחות 15 שנ׳" / "עוד 30 שנ׳": a 48 px pill with words (v3: no signed number in Hebrew; the same
+ * words as the workout screen). `label` is the visible text and so the accessible name.
+ */
 export function AdjustButton({
   delta,
   label,
   disabled,
   className,
+  onPress,
 }: {
   delta: number
   label: string
   disabled?: boolean
   className?: string
+  /** Instead of adjusting the running rest (the dock's "rest is over" state starts a fresh one). */
+  onPress?: () => void
 }) {
   return (
     <button
       type="button"
-      aria-label={label}
-      title={label}
       disabled={disabled}
+      data-rest-adjust={delta}
       onClick={(e) => {
         e.stopPropagation()
         tap()
-        adjustRest(delta)
+        if (onPress) onPress()
+        else adjustRest(delta)
       }}
       className={cn(
-        'press grid h-14 w-14 min-w-[44px] shrink place-items-center rounded-md bg-tonal text-label text-ink active:bg-press disabled:opacity-40',
+        'press inline-flex h-12 min-w-[44px] shrink-0 items-center justify-center rounded-full border border-line bg-tonal px-4 text-[16px] font-semibold whitespace-nowrap text-ink active:bg-press disabled:opacity-40',
         className,
       )}
     >
-      <Num value={delta} sign condensed className="text-title font-bold" />
+      {label}
     </button>
   )
 }

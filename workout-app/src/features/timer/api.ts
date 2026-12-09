@@ -39,6 +39,15 @@ export function skipRest() {
   useTimer.getState().skip()
 }
 
+/**
+ * v3: the next set was ticked, so the dock's green "rest is over" state (it names that set) goes.
+ * No-op while a rest is running or paused.
+ */
+export function dismissRestOver() {
+  const s = useTimer.getState()
+  if (s.endsAt == null && s.pausedLeftSec == null && s.meta != null) s.skip()
+}
+
 export function pauseRest() {
   useTimer.getState().pause()
 }

@@ -40,7 +40,9 @@ import {
   type RestMeta,
 } from '@/features/timer/api'
 import { localizedFocus } from '@/features/history/lib/focus'
+import { dismissRestOver } from '@/features/timer/api'
 import { RestDock } from '@/features/timer/RestDock'
+import { useTimer } from '@/features/timer/timerStore'
 import { PlateCalculatorSheet } from '@/features/tools/components/PlateCalculatorSheet'
 import { isRTL, useL, useLocale, useStrings } from '@/i18n'
 import { heavy, success, tap } from '@/native/haptics'
@@ -62,6 +64,7 @@ import { useStickyActionInset } from '@/ui/useStickyActionInset'
 import { ExerciseBlock } from './components/ExerciseBlock'
 import { FinishSheet } from './components/FinishSheet'
 import { LoadText } from './components/LoadText'
+import { LogBar } from './components/LogBar'
 import { PadDock } from './components/PadDock'
 import { GRID } from './components/SetRow'
 import { PRBanner, type PRNotice } from './components/PRBanner'
@@ -95,6 +98,7 @@ import {
 import { prefersReducedMotion, useNow, usePrefsMap, useSheetState, useWorkoutIndex } from './hooks'
 import { afterTick, effective, groupBlocks, nextSetText, prsForLiveSet, warmupsFor, workoutOrder } from './logic'
 import { heldSeconds, useStopwatch } from './stopwatch'
+import { tplText } from './tpl'
 import { workoutStrings } from './strings'
 
 export default function WorkoutPage() {
@@ -186,6 +190,8 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
   const order = useMemo(() => workoutOrder(session.exercises, setsBySe), [session.exercises, setsBySe])
   const focusOpen = focusSetId && order.find((s) => s.id === focusSetId && !s.done) ? focusSetId : null
   const nextUpId = focusOpen ?? order.find((s) => !s.done)?.id ?? null
+  const nextUpRef = useRef(nextUpId)
+  nextUpRef.current = nextUpId
 
   /* ── helpers ── */
 
@@ -340,6 +346,8 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
 
     tap()
     if (latest.current.pad) setPad(null)
+    // v3: the dock's green "rest is over" names this set; the tick answers it.
+    dismissRestOver()
     const done = await toggleSetDone(setId, {
       weightKg: lt === 'bodyweight_reps' ? (eff.weightKg ?? 0) : eff.weightKg,
       reps: lt === 'duration' ? fresh.reps : eff.reps,
@@ -418,6 +426,10 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
         const before = registry.current.get(info.se.id)
         registry.current.set(info.se.id, info)
         refreshRestMeta()
+        // The log bar names the next set from the registry: re-render once its block is ready
+        // or that set's ghost (the value the bar shows) changes.
+        const up = nextUpRef.current
+        if (up && info.numbers.has(up) && (!before || before.ready !== info.ready || JSON.stringify(before.ghosts.get(up) ?? null) !== JSON.stringify(info.ghosts.get(up) ?? null))) bumpRegistry()
         // The keypad reads its step from the registry while rendering: re-render it when the open
         // exercise's step changes (blocks register after the page has rendered).
         if (before && before.incrementKg !== info.incrementKg) {
@@ -639,6 +651,18 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
   }, [pad, padSet, padInfo, order, ensureVisible])
 
   const dismissPr = useCallback(() => setPrNotice(null), [])
+
+  // v3 (§3.11): classic mode's one tap, the sticky "✓ סט 2 · 70 ק״ג × 10" bar and the scoreboard's action.
+  const resting = useTimer((x) => x.endsAt != null || x.pausedLeftSec != null)
+  const nextUp = (() => {
+    const set = nextUpId ? sets?.find((x) => x.id === nextUpId) : undefined
+    const info = set ? registry.current.get(set.sessionExerciseId) : undefined
+    if (!set || !info || !info.ready) return null
+    const number = info.numbers.get(set.id) ?? set.index + 1
+    const label = nextSetText({ locale, units, kind: set.kind, number, logType: info.ex.logType, values: effective(set, info.ghosts.get(set.id)), perHand: info.ex.perHand })
+    return { setId: set.id, number, warmup: set.kind === 'warmup', label }
+  })()
+  const logNext = nextUp ? () => void toggle(nextUp.setId) : null
   const openFinish = () => {
     setPad(null)
     finish.show(true)
@@ -776,11 +800,20 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
       {/* Keeps the last rows clear of the docked keypad / rest timer. */}
       <div
         aria-hidden
-        className="h-[calc(var(--rest-dock-h,0px)+var(--pad-dock-h,0px)+1.5rem+var(--safe-bottom))] shrink-0"
+        className="h-[calc(var(--rest-dock-h,0px)+var(--pad-dock-h,0px)+var(--log-bar-h,0px)+1.5rem+var(--safe-bottom))] shrink-0"
       />
 
+      {nextUp && logNext && !pad && <LogBar label={nextUp.label} action={t.logBarAction} resting={resting} onLog={logNext} />}
       {/* At large text the countdown folds into the keypad header while typing. */}
-      <RestDock hidden={largeText && !!pad} />
+      <RestDock
+        hidden={largeText && !!pad}
+        sessionId={session.id}
+        log={
+          nextUp && logNext
+            ? { label: tplText(focusStrings[locale][nextUp.warmup ? 'primaryLogWarmup' : 'primaryLog'], { n: String(nextUp.number) }), onLog: logNext }
+            : null
+        }
+      />
       {pad && padSet && padInfo && (
         <PadDockMeasured>
           <PadDock
