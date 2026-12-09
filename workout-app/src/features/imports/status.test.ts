@@ -9,9 +9,10 @@ describe('Health Connect state for the screens', () => {
   it('reads each state in order', () => {
     expect(hcState(null, { enabled: true })).toBe('checking')
     expect(hcState(status({}, false), { enabled: true })).toBe('web')
-    expect(hcState(status({ sdk: 'update-required' }), { enabled: true })).toBe('update')
-    expect(hcState(status({ sdk: 'unavailable', androidSdk: 31, builtIn: false, providerInstalled: false }), { enabled: true })).toBe('not-installed')
-    expect(hcState(status({ sdk: 'unavailable', androidSdk: 31, builtIn: false, providerInstalled: true }), { enabled: true })).toBe('unavailable')
+    expect(hcState(status({ sdk: 'update-required', androidSdk: 31, builtIn: false }), { enabled: true })).toBe('update')
+    expect(hcState(status({ sdk: 'update-required', androidSdk: 31, builtIn: false, providerInstalled: false }), { enabled: true })).toBe('not-installed')
+    expect(hcState(status({ sdk: 'unavailable', androidSdk: 27, builtIn: false, providerInstalled: false }), { enabled: true })).toBe('unavailable')
+    expect(hcState(status({ sdk: 'unavailable', androidSdk: 36, builtIn: true }), { enabled: true })).toBe('unavailable')
     expect(hcState(status({ granted: ['heartRate'] }), { enabled: true })).toBe('not-connected')
     expect(hcState(status(), { enabled: false })).toBe('off')
     expect(hcState(status(), { enabled: true }, { lastError: 'IO' })).toBe('error')

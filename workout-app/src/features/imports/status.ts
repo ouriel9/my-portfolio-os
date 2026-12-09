@@ -12,11 +12,11 @@ export type HcState =
   | 'checking'
   /** Not the Android app (web, iOS). */
   | 'web'
-  /** Android 13 or lower without the Health Connect app. */
+  /** Android 9–13 without the Health Connect app. */
   | 'not-installed'
   /** The Health Connect app needs an update. */
   | 'update'
-  /** Health Connect cannot run on this phone. */
+  /** Health Connect cannot run on this phone (Android 8, a work profile). */
   | 'unavailable'
   /** The workouts read is not allowed (or was taken back). */
   | 'not-connected'
@@ -30,11 +30,15 @@ export type HcState =
 export function hcState(status: HcStatus | null, cfg: Pick<HealthConnectImport, 'enabled'>, cursor?: Pick<HcImportCursor, 'lastError'>): HcState {
   if (!status) return 'checking'
   if (!status.native) return 'web'
-  if (status.sdk === 'update-required') return 'update'
-  if (status.sdk !== 'available') return status.builtIn || status.providerInstalled ? 'unavailable' : 'not-installed'
+  // connect-client 1.1.0 reports "update required" on Android 9–13 both when the Health Connect app
+  // is too old and when it is not installed at all; "unavailable" below Android 9 (or in a work
+  // profile), where installing cannot help.
+  if (status.sdk === 'update-required') return status.builtIn || status.providerInstalled ? 'update' : 'not-installed'
+  if (status.sdk !== 'available') return 'unavailable'
   if (!status.granted.includes('exercise')) return 'not-connected'
   if (!cfg.enabled) return 'off'
-  if (cursor?.lastError) return 'error'
+  // A "no permission" error from an earlier run is stale once the workouts read is granted again.
+  if (cursor?.lastError && cursor.lastError !== 'PERMISSION') return 'error'
   return 'connected'
 }
 
