@@ -156,7 +156,8 @@ monkeyc -d epix2pro51mm -f monkey.jungle -o spotter.prg -y /path/to/developer_ke
   screen instead of being cut.
 - **Buttons:** START or a tap = start / finish the set; UP / DOWN in rest = reps ±1 (sent half a
   second after the last press, kept on screen until the phone shows it); BACK = undo (leaves the
-  app when no workout runs); long-press BACK, hold UP or touch-and-hold = menu (end rest, end
+  app when no workout runs; a second BACK within 2 s, before the first undo shows on the watch, is
+  ignored with no "Undo" toast, because the phone would drop it as a copy of the first); long-press BACK, hold UP or touch-and-hold = menu (end rest, end
   workout with confirmation, exit app). During a workout swipes do nothing: only the buttons
   change reps or undo, so a sleeve cannot (the swipe behaviours pass through to an `onSwipe` that
   ignores them, and BACK acts only on a press the watch saw going down).

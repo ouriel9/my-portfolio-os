@@ -18,6 +18,8 @@ class Session {
     const REPS_DEBOUNCE_MS = 450;  // UP / DOWN presses are sent as one absolute value
     const START_DEBOUNCE_MS = 1000;
     const UNDO_DEBOUNCE_MS = 500;
+    const UNDO_SAME_RV_MS = 2000;  // the phone drops an `undo` with the same rv within 1.5 s of the
+                                   // last one as a copy (GarminLink DEDUPE_MS); 0.5 s more for delivery
     const LONG_PRESS_MS = 700;     // BACK held this long opens the menu
     const MENU_DELAY_MS = 150;     // after the release, so its own BACK cannot close the menu
     const BACK_SWALLOW_MS = 600;
@@ -92,6 +94,7 @@ class Session {
     // Input.
     private var _lastStartAt as Number = 0;
     private var _lastUndoAt as Number = 0;
+    private var _lastUndoRv as Number = -1; // the rv the last sent `undo` carried
     private var _escDownAt as Number or Null = null;
     private var _escLong as Boolean = false;
     private var _escUpAt as Number or Null = null;
@@ -593,7 +596,14 @@ class Session {
         if (now - _lastUndoAt < UNDO_DEBOUNCE_MS) {
             return;
         }
+        // The first undo's state is not on screen yet (same rv): the phone would take this one
+        // for a copy of the first and drop it, so it is not sent and shows no "Undo" either.
+        // Once that state is shown (a new rv) the next BACK goes through.
+        if (rev == _lastUndoRv && now - _lastUndoAt < UNDO_SAME_RV_MS) {
+            return;
+        }
         _lastUndoAt = now;
+        _lastUndoRv = rev;
         sendCmd("undo", null);
         hold(now);
         showToast(txt.undoLabel, now);
