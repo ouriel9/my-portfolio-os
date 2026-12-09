@@ -27,6 +27,7 @@ import { goBack } from '@/app/navigation'
 import { routes } from '@/app/routes'
 import { useSettings } from '@/app/settings'
 import { setSessionEffort } from '@/core/effort'
+import { FALLBACK_KG } from '@/core/heartRate'
 import { traitsOf } from '@/core/stats'
 import type { Session } from '@/core/types'
 import { useExerciseLookup, useSelectableExercises } from '@/data/library'
@@ -52,7 +53,9 @@ import { DoneGarmin } from './components/DoneGarmin'
 import { DoneView } from './components/DoneView'
 import { EffortSheet } from './components/EffortSheet'
 import { FocusMenu, JumpSheet, ReplaceSheet } from './components/FocusMenu'
-import { HrChip, KcalChip, useFocusLive, WatchStrip } from './components/GarminChips'
+import { HrChip, KcalChip, WatchStrip, type FocusLive } from './components/GarminChips'
+import { useFocusLive } from './useFocusLive'
+import { doneHrFrom } from './watchLive'
 import { ClockHero, LoadHero } from './components/Hero'
 import { Load } from './components/Load'
 import { LoggedCard } from './components/LoggedCard'
@@ -95,7 +98,6 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
   const state = c.state!
   const { w, h } = useViewport()
   const narrow = w < NARROW_PX
-  const live = useFocusLive()
 
   /* ── the model: the same display state the card and the watch get ── */
   const sp = useMemo(
@@ -106,6 +108,14 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
   const now = useAlignedNow(clockAnchor(state, plan))
   const lv = liveView(sp, snap, now)
   const s = focusScreen(plan, state, lv, now, snap.logged?.durationSec ?? null)
+
+  /* ── Garmin 2b: heart rate, live kcal, recovery (REST), the watch strip ── */
+  const restRow = s.kind === 'rest' && s.logged ? c.sets.find((x) => x.id === s.logged!.setId) : undefined
+  const live = useFocusLive(session, {
+    now,
+    kg: session.bodyweightKg ?? bw,
+    restSet: restRow?.completedAt ? { startedAt: restRow.startedAt ?? null, completedAt: restRow.completedAt } : null,
+  })
   const ex = s.exercise
   const info = s.set ? c.info[s.set.exerciseIndex] : undefined
 
@@ -341,7 +351,7 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
             lookup={lookup}
             weekNo={c.weekNo}
             prCount={prCount}
-            garmin={<DoneGarmin hr={null} recording={live?.watch === 'recording'} />}
+            garmin={<DoneGarmin hr={doneHrFrom(session.metrics, session.bodyweightKg ?? bw ?? FALLBACK_KG, t.kcalSourceActive)} recording={live?.watch === 'recording'} />}
             correction={
               lastLogged && lastRow ? (
                 <LoggedCard
@@ -568,7 +578,7 @@ function TopBar({
   narrow: boolean
   setsDone: number
   setsTotal: number
-  live: ReturnType<typeof useFocusLive>
+  live: FocusLive | null
   watchChip: boolean
   onMinimise: () => void
 }) {

@@ -10,7 +10,8 @@ import { focusStrings } from '../strings'
 export interface DoneHr {
   avg: number
   max: number
-  kcal: number
+  /** Garmin's kcal without the resting share (decision 17); null when the watch sent none. */
+  kcal: number | null
   /** Where the numbers come from ("Garmin"). */
   source: string
 }
@@ -22,7 +23,9 @@ export function DoneGarmin({ hr, recording }: { hr: DoneHr | null | undefined; r
     <div data-done-garmin="" className="flex flex-col gap-1">
       {hr && (
         <p className="text-[16px] leading-snug text-ink-2">
-          {tpl(t.doneHr, { avg: <Num value={hr.avg} />, max: <Num value={hr.max} />, kcal: <Num value={Math.round(hr.kcal)} />, source: <bdi>{hr.source}</bdi> })}
+          {hr.kcal != null
+            ? tpl(t.doneHr, { avg: <Num value={hr.avg} />, max: <Num value={hr.max} />, kcal: <Num value={Math.round(hr.kcal)} />, source: <bdi>{hr.source}</bdi> })
+            : tpl(t.doneHrNoKcal, { avg: <Num value={hr.avg} />, max: <Num value={hr.max} /> })}
         </p>
       )}
       {recording && (
