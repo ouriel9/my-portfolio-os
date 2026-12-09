@@ -1,32 +1,50 @@
 # Spotter
 
-אפליקציה לתיעוד אימוני כוח עם הדגמה תלת-ממדית לכל תרגיל.
-**Spotter** is a strength-training log with a rotatable 3D technique demo for every exercise.
+אפליקציה לתיעוד אימוני כוח, עם מצב מיקוד לאימון עצמו והדגמה תלת־ממדית לכל תרגיל.
+**Spotter** is a strength-training log with a focus mode for the live workout and a rotatable 3D technique demo for every exercise.
 
-השם הקודם של האפליקציה היה Forma. המזהים הפנימיים לא השתנו, ולכן העדכון מותקן מעל הגרסה הקיימת וכל הנתונים נשארים.
-Formerly called Forma. The ids an installed app and its data depend on keep the old name on purpose: the Android application id `app.forma.training`, the IndexedDB database `forma`, the `forma.*` storage keys, the notification channel ids, and the backup format id `forma-backup`; the watch app keeps its app id too. So the renamed app installs over the old one and keeps everything.
+השם הקודם של האפליקציה היה Forma. המזהים הפנימיים לא השתנו, ולכן גיבויים של Forma משוחזרים ב־Spotter כרגיל. ההתקנה הראשונה מעל Forma דורשת גיבוי, הסרה, התקנה ושחזור (פירוט בהמשך).
+Formerly called Forma. The ids an installed app and its data depend on keep the old name on purpose: the Android application id `app.forma.training`, the IndexedDB database `forma`, the `forma.*` storage keys, the notification channel ids, and the backup format id `forma-backup`; the watch app keeps its app id too. So old backups restore as they are, and an APK signed with the same key installs over the old app and keeps everything. An APK signed with a different key (each CI debug build makes its own) cannot install over it: that takes backup, uninstall, install, restore. Builds signed with the permanent release key (the signing secrets below) update in place.
 
 ---
 
 ## בעברית: התקנה ושימוש
 
 ### התקנה על אנדרואיד (APK)
-1. ב-GitHub נכנסים ל-**Actions** ← **Spotter Android APK** ← הריצה האחרונה שהסתיימה בהצלחה (וי ירוק).
-2. בתחתית הדף, תחת **Artifacts**, מורידים את `spotter-debug-…` (קובץ zip עם ה-APK בתוכו).
-3. בטלפון: פותחים את ה-zip, לוחצים על הקובץ `app-debug.apk` ומאשרים "התקנה ממקורות לא ידועים".
-4. בפעם הראשונה שהטיימר רץ, האפליקציה מבקשת הרשאת התראות. צריך לאשר אותה, כדי שהטיימר יופיע במגירת ההתראות עם ספירה לאחור חיה.
-5. מומלץ: הגדרות ← סוללה ← Spotter ← "ללא הגבלה". זה מונע ממכשירי Samsung ו-Xiaomi לעצור את הטיימר.
+**הקובץ:** `Spotter.apk` מגיע בטלגרם, עם הסימון „חתומה” או „debug”. אפשר גם להוריד מ־GitHub: **Actions** ← **Spotter Android APK** ← הריצה האחרונה עם וי ירוק ← **Artifacts** ← `spotter-release-…` (חתומה) או `spotter-debug-…`. זה קובץ zip עם ה־APK בתוכו.
+
+**התקנה ראשונה, מעל Forma.** האפליקציה הקודמת נחתמה במפתח אחר, ולכן אי אפשר להתקין את Spotter מעליה. הסרת אפליקציה מוחקת את הנתונים שלה בטלפון, ולכן הגיבוי קודם לכול:
+1. ב־Forma: הגדרות ← נתונים ← ייצוא גיבוי ← שמירת הקובץ (למשל בהורדות או בענן).
+2. הסרת Forma מהטלפון.
+3. פתיחת `Spotter.apk` ואישור „התקנה ממקורות לא ידועים”.
+4. ב־Spotter: הגדרות ← נתונים ← ייבוא גיבוי ← הקובץ משלב 1 (השם שלו `forma-backup-….json`, וזה בסדר).
+
+**עדכונים בהמשך.** אחרי שמותקנת גרסה „חתומה” (במפתח החתימה הקבוע), כל גרסה „חתומה” חדשה מותקנת מעליה בלי הסרה, וכל הנתונים נשארים. גרסת debug נחתמת בכל בנייה במפתח אחר: ההתקנה שלה מעל גרסה קיימת נכשלת („האפליקציה לא הותקנה”), וצריך לחזור על ארבעת השלבים.
+
+**אחרי ההתקנה:**
+- בפעם הראשונה שטיימר המנוחה רץ, האפליקציה מבקשת הרשאת התראות. צריך לאשר: בלי ההרשאה אין התראה במסך הנעילה ואין התראה בסוף המנוחה.
+- מומלץ: בהגדרות הטלפון, סוללה ← Spotter ← „ללא הגבלה”. זה מונע מטלפונים של Samsung ו־Xiaomi לעצור את הטיימר ברקע.
 
 ### מה יש באפליקציה
-- **התוכנית שלך טעונה מראש.** A: חזה, יד אחורית, כתפיים ובטן. B: גב, יד קדמית ורגליים. האפליקציה זוכרת איזה אימון הבא בתור, ואפשר גם לבחור ידנית אימון אחר.
-- **רישום מהיר.** ליד כל סט מופיע מה עשית בפעם הקודמת, והקשה אחת על ✓ רושמת אותו שוב. לשינוי משקל או חזרות יש מקלדת מספרים עם ‎±2.5.
-- **טיימר מנוחה.** מתחיל לבד כשמסיימים סט. ממשיך לרוץ במגירת ההתראות גם כשיוצאים מהאפליקציה, עם כפתורי ‎−15, ‎+15 ודילוג, וצליל ורטט בסיום.
-- **תלת-ממד לכל תרגיל.** אפשר לסובב לכל זווית, להאט ולבחור זוויות קבועות. השרירים העובדים מודגשים, ולצד ההדגמה יש הוראות, דגשים וטעויות נפוצות.
-- **התקדמות.** גרף לכל תרגיל (1RM משוער, משקל מקסימלי, נפח, חזרות), שיאים אישיים, היסטוריה בלוח שנה, סטים שבועיים לפי שריר ומשקל גוף.
-- **הערכת קלוריות לכל אימון.** לפי שיטת MET (עצימות × משקל גוף × זמן), עם טווח דיוק.
-- **כלים.** מחשבון פלטות עם תרשים של המוט, מחשבון 1RM, וסטים של חימום.
-- **עריכה מלאה.** אפשר לערוך תוכניות, אימונים מהעבר וסטים, וליצור תרגילים משלך. לכל תרגיל אפשר לשמור הערה וכיוון של מכונה (מושב, פין, גובה פולי).
-- **עבודה בלי אינטרנט.** כל הנתונים נשמרים רק על המכשיר. יש גיבוי ושחזור לקובץ JSON וייצוא ל-CSV (הגדרות ← נתונים).
+- **מצב מיקוד.** התחלת אימון פותחת מסך של סט אחד בכל פעם: התרגיל, „סט 2 מתוך 4”, היעד ומה בוצע בפעם הקודמת. הכפתור הגדול מתחיל סט, ולחיצה נוספת רושמת אותו ומפעילה את טיימר המנוחה. במנוחה אפשר לתקן חזרות ומשקל, והסט הבא כבר מוצג. „ביטול” מחזיר לחיצה בטעות, ו„פרטים” פותח את הדגשים, ההכנה והסטים שנרשמו. היומן המלא (כל התרגילים בדף אחד) זמין מהתפריט, ובהגדרות ← רישום ← מסך האימון בוחרים מה נפתח בהתחלה. כברירת מחדל המסך נשאר דולק במהלך האימון.
+- **ימים קבועים ותזכורות.** בעריכת תוכנית, תחת „ימי אימון”, אפשר לעבור מ„סבב” ל„ימים קבועים”: אימון או מנוחה לכל יום בשבוע, עם מילוי מהיר. לשונית האימון מציגה את השבוע ואת האימון של היום, וביום מנוחה אפשר „להתאמן בכל זאת”. „תזכורת בימי אימון” שולחת התראה בשעה שנבחרה (באנדרואיד, לתוכנית הפעילה).
+- **הכנת התרגיל.** בדף של כל תרגיל יש כרטיס הכנה: גובה הפולי ביחס לגוף, עמידה, מיקום והגדרות מכונה. ב„המספרים שלי” שומרים את המספרים של חדר הכושר (למשל „גובה פולי: 14”, „מושב: 3”), והם מוצגים גם במצב מיקוד לפני התרגיל.
+- **דגשי טכניקה.** לכל תרגיל בספרייה רשימת דגשים קצרים. סימן „?” ליד דגש פותח הסבר מלא, ולפעמים גם תרשים או תמונה מההדגמה.
+- **התראה במסך הנעילה.** בזמן אימון מוצגת התראה קבועה עם התרגיל, הסט, זמן הסט או הספירה לאחור של המנוחה, והסט הבא. הכפתורים בה משתנים לפי השלב: „סיום סט”, ובמנוחה „התחלת סט”, „‎+30” ו„דילוג”. בסוף המנוחה מגיעה התראה נפרדת עם צליל ורטט. בהגדרות ← טיימר מנוחה ← התראה בסוף המנוחה בוחרים: „לפי מצב הטלפון”, „צלצול גם במצב שקט” או „רטט בלבד”.
+- **כפתורי המוזיקה.** אפשרות שכבויה כברירת מחדל: הגדרות ← שעון ושליטה ← שליטה מכפתורי המוזיקה. הפעלה והשהיה בשעון, באוזניות או במסך הנעילה מתחילות ומסיימות סט, ו„הבא” מסיים את המנוחה. בזמן אימון הכפתורים האלה לא שולטים במוזיקה.
+- **שעון Garmin.** אפליקציית שעון ל־Epix Pro שמציגה את האימון ושולטת בו (התחלת סט, סיום סט, תיקון חזרות, רטט בסוף המנוחה). התקנה ושימוש: [docs/GARMIN.md](docs/GARMIN.md).
+- **רישום מהיר ביומן המלא.** ליד כל סט מוצג מה בוצע בפעם הקודמת, והקשה על ✓ רושמת אותו שוב. טיימר המנוחה מתחיל לבד, עם כפתורי ‎−15, ‎+15 ודילוג.
+- **תלת־ממד לכל תרגיל.** אפשר לסובב לכל זווית, להאט ולבחור זוויות קבועות. השרירים העובדים מודגשים, ולצד ההדגמה יש הוראות וטעויות נפוצות.
+- **התקדמות.** גרף לכל תרגיל (1RM משוער, משקל מקסימלי, נפח, חזרות), שיאים אישיים, היסטוריה בלוח שנה, סטים שבועיים לפי שריר ומשקל גוף. הערכת קלוריות לכל אימון לפי שיטת MET, עם טווח דיוק.
+- **כלים.** מחשבון פלטות עם תרשים של המוט, מחשבון 1RM וסטים של חימום.
+- **עריכה מלאה.** אפשר לערוך תוכניות, אימונים מהעבר וסטים, וליצור תרגילים חדשים. התוכנית האישית (A ו־B) טעונה מראש.
+
+### גיבוי
+- כל הנתונים נשמרים רק בטלפון, בלי חשבון ובלי שרת. הסרת האפליקציה מוחקת אותם, ולכן כדאי לייצא גיבוי מדי פעם ולשמור אותו מחוץ לטלפון.
+- **ייצוא:** הגדרות ← נתונים ← ייצוא גיבוי. אפשר לשמור קובץ (`spotter-backup-….json`), לשתף או להעתיק כטקסט.
+- **שחזור:** הגדרות ← נתונים ← ייבוא גיבוי (או „ייבוא מטקסט”). השחזור מחליף את כל הנתונים שבטלפון, ואפשר לבטל אותו מההודעה שמופיעה מיד אחריו.
+- הגיבוי כולל את האימונים, התוכניות והימים הקבועים, „המספרים שלי”, ההגדרות ומצב ההתראה בסוף המנוחה. גיבויים ישנים של Forma (`forma-backup-….json`) משוחזרים כרגיל.
+- ייצוא סטים ל־CSV (לגיליון אלקטרוני) נמצא באותו מקום.
 
 ---
 
@@ -53,11 +71,12 @@ APKs are built in CI by `.github/workflows/forma-android.yml` (at the repo root)
 | `src/data/` | Exercise library: bilingual coaching content (generated from `docs/research/exercises-*.json` by `scripts/build-exercises.mjs`) plus curated meta and program templates. |
 | `src/ui/` | Design system. Read `src/ui/README.md` before writing UI. |
 | `src/app/` | Shell, router, overlays and back button, settings, seeding, shared live-data hooks. |
-| `src/features/*` | Feature modules: home, workout, timer, programs, progress, history, exercises, settings, tools, onboarding. |
+| `src/features/*` | Feature modules: home, focus (focus mode: `machine.ts` reducer), workout (full log), timer, schedule (fixed days, reminders), programs, progress, history, exercises, settings, tools, onboarding. |
 | `src/demo3d/` | 3D engine: rig with two-bone IK, muscle overlays, equipment kit, 44 exercise clips, `DemoCanvas`. Read `src/demo3d/CLIPS.md`. |
-| `src/native/` | Capacitor bridges: rest-timer plugin, haptics, keep-awake. |
-| `android/` | Capacitor Android project, with the `RestTimer` plugin in `app/src/main/java/app/forma/training/`. |
-| `docs/` | `PROMPT.md`, `RESEARCH.md` + `research/`, `PLAN.md`, `DECISIONS.md`. |
+| `src/native/` | Capacitor bridges: rest-timer plugin, workout session (notification, music buttons, Garmin link), reminders, backup file saving, haptics, keep-awake. |
+| `android/` | Capacitor Android project, with the `RestTimer`, `WorkoutSession` (foreground notification, MediaSession, Garmin companion) and `BackupFile` plugins in `app/src/main/java/app/forma/training/`. |
+| `garmin/` | Connect IQ watch app (Monkey C). Owner guide: `docs/GARMIN.md`; static checks: `node garmin/tools/check.mjs`. |
+| `docs/` | `PROMPT.md`, `RESEARCH.md` + `research/`, `PLAN.md`, `DECISIONS.md`; v2: `V2-SPEC.md`, `V2-CONTRACTS.md`, `NATIVE-V2.md`, `GARMIN.md`, `V2-QA-REPORT.md`. |
 
 ### 3D tooling
 ```bash
@@ -70,4 +89,4 @@ node scripts/sheet-check.mjs http://localhost:5190 pull-up # does a contact shee
 Everything lives in IndexedDB on the device. Nothing is sent anywhere, and there are no accounts, analytics or ads. Backups are plain JSON (`Settings → Data`).
 
 ### Licences
-App code: all rights reserved by the owner. Bundled third-party assets: Noto Sans Hebrew (SIL OFL 1.1), Phosphor Icons (MIT), three.js (MIT), Base UI (MIT). The full list is in the app under Settings → About.
+App code: all rights reserved by the owner. Bundled third-party assets: Noto Sans Hebrew (SIL OFL 1.1), Phosphor Icons (MIT), three.js (MIT), Base UI (MIT). The Android APK also bundles Garmin's Connect IQ Mobile SDK (`com.garmin.connectiq:ciq-companion-app-sdk`), which is not open source: Garmin CONNECT IQ SDK License Agreement. The full list is in the app under Settings → About.
