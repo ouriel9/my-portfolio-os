@@ -25,7 +25,8 @@
 - Why: V3-WORKOUT-UX §2.8, V3-CONTRACTS §11.4. `workoutSession.android.test.ts` checks each group
   ("oneTap", "idleAfterSave") all or none per side; once both sides have them, please make the check
   unconditional (move the keys into `STATE_KEYS`).
-- Status: in part: `ls` / `le` are sent (426ddcb, the idle message after a native save); `ot`, `mm`, `pr`, `nr`, `gn`, `sk` and `Session.mc` are part 2 of FOCUS-NATIVE (the watch)
+- Status: applied: `ls` / `le` sent in 426ddcb; `ot`, `mm`, `pr`, `nr`, `gn`, `sk` sent in a763317; `Session.mc`
+  reads both groups (and the 2b keys) in dcbaa8b. Request to make the check unconditional filed in `focus-app.md`
 
 ## The v3 plugin methods
 - What: `refreshCard`, `openPromotionSettings`, `openSettings`, `restore`, the `'card'` event.
@@ -50,5 +51,7 @@
   Pro the owner found no way to end the workout from the watch: the menu exists but nothing shows it.
 - Proposal: as the directive lists it, built into FOCUS-NATIVE part 2's new watch map (§2.8), not on top of
   the v2 one.
-- Status: open
+- Status: applied in dcbaa8b (`MenuModel.mc` with `tools/menu-model.test.mjs`, every menu row and START label;
+  the menu sign and the START hint as keep-out boxes in `MainView` / `Ui`; UP by press and release;
+  V3-CONTRACTS §13.4). [device] on the Epix Pro: both signs in every state, hold UP without a reps change
 

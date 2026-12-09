@@ -17,7 +17,16 @@
 | **לפני סט** | התרגיל (מספר מתוך כמה), סט n מתוך N, משקל × חזרות (בלי משקל: „8 חזרות“) |
 | **סט פעיל** | שם התרגיל (עד שתי שורות), סט n/N, שעון סט גדול, היעד |
 | **מנוחה** | טבעת שמתרוקנת עם הזמן, ספירה לאחור גדולה (בצהוב כשהמנוחה נגמרה והזמן עובר), חזרות הסט שנרשם (אפשר לתקן), והסט הבא |
-| **האימון הושלם** | סטים שבוצעו, זמן האימון, „סיום ושמירה“ |
+| **עכשיו (GO)** | עם טלפון v3: כשהספירה מגיעה ל־0, „עכשיו“ בירוק, התרגיל, „סט 3/4 · 80×8“ (UP / DOWN משנים את החזרות), וכמה זמן עבר מסוף המנוחה |
+| **האימון הושלם** | סטים שבוצעו, זמן האימון, „START = סיום ושמירה“ |
+
+**בכל מסך רואים מה אפשר לעשות ממנו:**
+- **סימן תפריט** (שלושה קווים קצרים) בקצה השמאלי, ליד UP, בכל מסך: לחיצה ארוכה על UP פותחת את
+  התפריט, גם כשאין אימון (ואז יש בו רק „יציאה מהאפליקציה“).
+- **רמז START**: קשת צהובה על המסגרת ליד כפתור START (ימין למעלה), ולידה מה START עושה עכשיו:
+  „התחלה“ (הסט הראשון), „בוצע“ (מנוחה ועכשיו), „סיום סט“ (סט פעיל), „סיום“ (האימון הושלם),
+  „השהיה“ / „המשך“ (קצב אוטומטי). הטקסט של המסך מתרחק מהסימנים, כך שהם לא מסתירים את הספירה.
+- בפעם הראשונה עם טלפון v3 מוצג לכמה שניות הסבר בארבע שורות: START, ‏LAP, החזקת BACK, החזקת UP.
 
 בתרגיל בזמן (כמו פלאנק) אין חזרות לתקן: במנוחה אחריו מוצג הזמן שהוחזק („47 שניות“) במקום שורת
 החזרות, ו־UP / DOWN לא עושים כלום. במסכי „לפני סט“ ו„סט פעיל“ היעד מופיע בשניות („45 שניות“, או
@@ -39,16 +48,33 @@
 
 ### כפתורים
 
+עם טלפון v3 (המפה של לחיצה אחת, V3-WORKOUT-UX §2.8):
+
 | כפתור | פעולה |
 |---|---|
-| **START** (ימין למעלה) או נגיעה במסך | התחלת סט / סיום סט (לפי השלב). באימון שהושלם: סיום ושמירה, אחרי אישור |
-| **UP / DOWN** (שמאל) | במנוחה: חזרות הסט שנרשם, ‎+1 / ‎−1 (לא אחרי תרגיל בזמן) |
-| **BACK** (ימין למטה) | ביטול הפעולה האחרונה. כשאין אימון: יציאה מהאפליקציה |
-| **לחיצה ארוכה על BACK** | תפריט: סיום מנוחה, סיום אימון (עם אישור), יציאה מהאפליקציה |
-| **לחיצה ארוכה על UP**, או נגיעה ארוכה | אותו תפריט |
+| **START** (ימין למעלה) או נגיעה במסך | במנוחה ובמסך „עכשיו“: רישום הסט (לחיצה אחת, „✓ נרשם“). בסט הראשון: התחלה. בסט פעיל: סיום הסט. באימון שהושלם: סיום ושמירה, אחרי אישור |
+| **BACK / LAP** (ימין למטה), לחיצה קצרה | התחלת הסט הבא / סיום הסט (הקצב של Garmin). כשאין אימון: יציאה מהאפליקציה |
+| **UP / DOWN** (שמאל) | במנוחה: חזרות הסט שנרשם; במסך „עכשיו“: חזרות הסט הבא, ‎+1 / ‎−1 |
+| **לחיצה ארוכה על UP או על BACK**, או נגיעה ארוכה | התפריט, בכל מסך. לחיצה ארוכה על UP לא משנה חזרות |
+
+**התפריט**, רק הפריטים שרלוונטיים, בסדר הזה: „ביטול סט אחרון“ (אחרי שנרשם סט), „סיום מנוחה“
+(במנוחה), „השהיה“ / „המשך“ (בקצב אוטומטי), „סיום אימון“ (שאלה אחת: „לסיים ולשמור את האימון?“; גם
+ההקלטה בשעון נשמרת, בלי שאלה נוספת), „יציאה מהאפליקציה“ (באימון, עם השורה „האימון ממשיך בטלפון“;
+כשהשעון מקליט, קודם שאלה, וההקלטה עד אותו רגע נשמרת).
+
+עם טלפון v2 הכפתורים עובדים כמו קודם: START מתחיל ומסיים סט, BACK מבטל את הפעולה האחרונה.
 
 בזמן אימון רק הכפתורים משנים חזרות ומבטלים פעולה. החלקות על המסך לא עושות כלום, כך ששרוול
 או מגבת לא משנים את מה שנרשם (נגיעה קצרה במסך עדיין שווה ל־START).
+
+### הקלטה ל־Garmin Connect (v3, שלב 2b)
+
+עם טלפון v3 והגדרה **הקלטה ל־Garmin** פעילה (ברירת המחדל), השעון מקליט את האימון כפעילות Garmin:
+אימון כוח (או גמישות למתיחות), דופק מהחיישן, הקפה לכל סט עם שדות התרגיל, הסט, החזרות, המשקל
+והשניות, ובסיכום סטים, חזרות ונפח. נקודה אדומה בראש המסך מראה שהשעון מקליט. בזמן מנוחה הדופק מוצג
+מתחת לספירה. כשהאימון מסתיים בטלפון, השעון שומר את ההקלטה (או מוחק אותה כשהאימון נמחק). יציאה
+מהאפליקציה באמצע שומרת את מה שהוקלט עד אז; פתיחה מחדש מתחילה חלק שני. הדופק נשלח לטלפון כל
+5 שניות ונשמר באימון. ההקלטה לא נעצרת במנוחות (עצירה של כדקה סוגרת את האפליקציה בחלק מהשעונים).
 
 ## צד הטלפון
 
@@ -160,7 +186,22 @@ monkeyc -d epix2pro51mm -f monkey.jungle -o spotter.prg -y /path/to/developer_ke
   shows the time held ("47 sec") instead of the reps row, with UP / DOWN doing nothing (protocol
   keys `k` / `d`, `docs/V2-CONTRACTS.md` §7). Long exercise names go on two lines on the set
   screen instead of being cut.
-- **Buttons:** START or a tap = start / finish the set; UP / DOWN in rest = reps ±1 (sent half a
+- **v3 (one-tap map, V3-WORKOUT-UX §2.8, and owner directive 2):** START logs the set in REST and
+  GO (the first set: start; WORKING: end set; DONE: finish and save after one question); a short
+  BACK is LAP (start / end a set); UP / DOWN change the logged set's reps in REST and the next set's
+  on GO; hold UP, hold BACK or touch and hold opens the menu in every state (Undo last set / End
+  rest / Pause or Resume in auto pace / End workout / Exit app, only the items that apply; Exit says
+  "The workout goes on on the phone" and asks first while the watch records). Every screen shows a
+  menu sign beside UP (9 o'clock) and, during a workout, a START hint (an accent arc at 2 o'clock
+  with what START does now: Start, Done, End set, Finish, Pause, Resume); text keeps clear of both.
+  UP acts on its release, so a hold never also changes reps. The menu and the START labels are
+  `source/MenuModel.mc`, tested row by row by `tools/menu-model.test.mjs`.
+- **Recording (v3, phase 2b):** with a v3 phone and Record to Garmin on, the watch records a
+  Strength (or Flexibility) activity with a lap per set and developer fields (exercise, set, reps,
+  load, seconds; sets, total reps, volume), streams heart rate to the phone every 5 s, shows the
+  heart rate in rests and a red dot while recording, saves or discards when the phone ends the
+  workout, and saves the part so far when the app exits mid-workout. Details: `V3-CONTRACTS.md` §13.
+- **Buttons (v2 phone):** START or a tap = start / finish the set; UP / DOWN in rest = reps ±1 (sent half a
   second after the last press, kept on screen until the phone shows it); BACK = undo (leaves the
   app when no workout runs; a second BACK within 2 s, before the first undo shows on the watch, is
   ignored with no "Undo" toast, because the phone would drop it as a copy of the first); long-press BACK, hold UP or touch-and-hold = menu (end rest, end

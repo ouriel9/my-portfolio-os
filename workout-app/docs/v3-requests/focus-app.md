@@ -77,3 +77,21 @@ From FOCUS-NATIVE (round W2, part 1: the notification system).
 - Why: they are in `WorkoutSessionPlugin.java` since 426ddcb (request "The v3 plugin methods" in
   `focus-native.md`).
 - Status: applied in 07dd2c5 (the old check also never matched: unescaped \s in a template string)
+
+## The watch reads every v3 key: make the group check unconditional, add the 2b keys
+- What: `workoutSession.android.test.ts` checks the `oneTap` and `idleAfterSave` groups on both sides
+  unconditionally (the companion sends all of them, `Session.mc` reads all of them), and gains the groups
+  `garmin2b: ['sid', 'rec', 'hs', 'ak', 'wkg', 'hg', 'hn']` (sent by `WorkoutWatch.java`, read by `Session.mc`)
+  and `autoPace: ['au', 'pz']` (read by the watch; the phone sends them in phase 4, so all or none there).
+  For V3-SPEC §5.2 parity, `toWatchState()` and `WatchStateMessage` add `sid`, `rec`, `hs`, `ak`, `wkg`
+  as `WorkoutWatch.state()` does; `hg` / `hn` stay native-only (the store's acknowledgement).
+- Where: `src/native/workoutSession.android.test.ts` (`V3_GROUPS`, the two key tests),
+  `src/native/workoutSession.ts` (`WatchStateMessage`), `src/features/focus/sessionPlan.ts` (`toWatchState`).
+- Why: V3-SPEC §5.2 ("`WorkoutWatch.state()` (Java) and `toWatchState()` (JS) add the same keys field for
+  field"); `focus-native.md` "The watch keys of §2.8 and the idle keys of §10.6" asked for the
+  unconditional check once both sides had the keys (watch side: dcbaa8b). V3-CONTRACTS §13.1.
+- Proposal: `sid: plan.sessionId`, `rec: plan.garminRecord ? 1 : undefined` (Java: absent = off), `hs:
+  plan.watchHeartRate === false ? 0 : undefined`, `ak: plan.activityKind && plan.activityKind !== 'strength'
+  ? plan.activityKind : undefined`, `wkg`: the numeric load in kg of the set `r` describes (absent for
+  bodyweight), in every non-idle state; the Java side's conditions are in `WorkoutWatch.state()`.
+- Status: open

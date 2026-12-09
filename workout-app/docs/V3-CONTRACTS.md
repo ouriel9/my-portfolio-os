@@ -583,3 +583,103 @@ run src/features/focus/liveView.test.ts`); the JS test fails when the file and t
   the source line reads "From Garmin Connect via Health Connect" / "From a Garmin FIT file".
 - e2e: `e2e/imports.spec.ts` installs `window.__spotterHealthConnect` with `page.addInitScript`; FIT
   bytes come from `src/core/fit/testing/fitWriter.ts` (no path aliases, importable from Playwright).
+
+## 13. Garmin 2b: the watch recording, heart rate and the watch's own map (FOCUS-NATIVE, V3-SPEC §5, §7.1–7.4, §7.9; V3-WORKOUT-UX §2.7, §2.8, owner directive 2)
+
+Code: `garmin/source/` (watch), `android/.../WorkoutWatch.java`, `GarminLink.java`, `WatchMetrics.java`,
+`WorkoutSessionPlugin.java` (phone). `p` stays 1 on both sides; unknown keys are ignored.
+
+### 13.1 Messages (as built)
+
+| Direction | Message | Notes |
+|---|---|---|
+| watch → phone | `{t:'hello', p:1, av:3}` | `av`: the watch app's level (3 = this build). The phone keeps it for `getGarminStatus().watchApp` |
+| watch → phone | `{t:'cmd', c:'log', rv, sk}` | START in REST or GO (one-tap map). The phone acts only while the cursor is on the set `sk` names |
+| watch → phone | `{t:'cmd', c:'nreps', v, rv, sk}` | UP / DOWN on GO: the GO target's reps, absolute. A newer `nreps` replaces a queued one |
+| watch → phone | `{t:'cmd', c:'pause' \| 'resume', rv}` | auto pace only (`au` in the last state); the phone side is phase 4 |
+| watch → phone | `{t:'hr', p:1, sid, g, o, h[], e, kc?}` | every 5 s while nothing is in flight or queued and no button was pressed in the last 2 s; at most 120 samples (`0` = no reading); `o` = offset (s) of `h[0]` in segment `g`; `e` = ms since the segment began, at send |
+| watch → phone | `{t:'rec', p:1, sid, g, st, sp?, ss?, z?, partial?, err?, dur?, kc?, ha?, hm?, laps?}` | `st`: `started` (with `sp` / `ss` used and the 6 zone bounds `z`) / `saved` (with `dur` timer ms, `kc`, `ha`, `hm`, `laps`; `partial: true` when the app closed mid-workout) / `discarded` / `failed` (`err: 'create'`) |
+| phone → watch | `state` keys `sid`, `rec`, `hs`, `ak`, `wkg` | in every non-idle state from a v3 phone (V3-SPEC §5.2) |
+| phone → watch | `state` keys `hg`, `hn` | the store's acknowledgement for segment `hg`: offsets below `hn` are stored (exclusive end of the contiguous range) |
+| phone → watch | idle `state` keys `ls`, `le` | §10.6: the watch saves (`save`) or discards (`discard`) the recording of `ls` |
+| phone → watch | `state` keys `au`, `pz` | read by the watch (auto-pace map, Pause / Resume label); not sent by the phone yet (phase 4) |
+
+**Heart-rate resend.** The watch keeps a 2 h ring (one byte per second, segment-relative). After an
+ack it rewinds its send position to `hn` only when `hn + 10 < sent`, `hn` is still in the ring, nothing
+is in flight, and `hn` changed or 60 s passed since the last rewind. A new segment (`g + 1`, stored in
+`Application.Storage` `hrSid` / `hrG`) starts when the app reopens mid-workout.
+
+### 13.2 The recording (`Recorder.mc`)
+
+- **Start:** a non-idle state with `sid`, `rec: 1` and an active phase, received less than 60 s after
+  the phone sent it (a mailbox replay starts nothing). `Sensor.setEnabledSensors([HR])`, then
+  `ActivityRecording.createSession` with name `Spotter`: `ak: stretch` tries (10, 19) flexibility,
+  then (10, 43) yoga where the firmware has it; otherwise (10, 20) strength; then (10, 0) and (0, 0).
+  The fields are created before `start()`; a session whose `start()` fails is discarded. Every attempt
+  failing sends `rec failed err:create` and heart rate still streams from `Sensor`.
+- **Laps (§2.7):** a lap opens when the watch's own rest count reaches 0, when the watch logs in REST
+  (or a REST state arrives for a new `sk`), when a set starts (START / LAP, or a READY / WORKING state
+  on a new `sk`). At most one lap per `sk`; an undo never removes a lap. The logged set's fields are
+  written on the lap it belongs to.
+- **Never `stop()`** in rests, overtime or a phone pause (CIQQA-981); `stop()` is called in one
+  function only (`close`), straight before `save()` / `discard()` (checked by `tools/check.mjs`). A
+  session found not recording is restarted (checked every 5 s).
+- **End:** idle `ls` = this `sid`: `le: save` → write the lap and session fields, `stop()`, `save()`,
+  `rec saved`; `le: discard` → `stop()`, `discard()`, `rec discarded`. App closing while recording
+  (Exit app, edge swipe, glance, `onStop`) → saved, `rec saved partial:true` best effort.
+- **FIT developer fields (ids frozen):**
+
+  | id | name | type | message | unit |
+  |---|---|---|---|---|
+  | 1 | `exercise` (exercise number in the plan) | UINT8 | lap | |
+  | 2 | `set` | UINT8 | lap | |
+  | 3 | `reps` | UINT16 | lap | |
+  | 4 | `load` (`wkg`; 0 for bodyweight) | FLOAT | lap | kg |
+  | 5 | `seconds` (held time of a timed set) | UINT16 | lap | s |
+  | 10 | `sets` | UINT16 | session | |
+  | 11 | `total_reps` | UINT16 | session | |
+  | 12 | `volume` | UINT32 | session | kg |
+
+  Labels live in `resources/fit_contributions/fit_contributions.xml` (ASCII, never translated). The
+  session totals count the sets logged during the recording; an undo is not subtracted.
+
+### 13.3 Phone store and plugin (`WatchMetrics.java`, `WorkoutSessionPlugin`)
+
+- Files under `files/watch/`: `<sid>.jsonl`, one line per message, each with a running `n`:
+  `{n, t:'hr', g, o, e, at, a, h[], kc?, dm?}` (`at` receive time, `a = at − e`, the segment's
+  candidate anchor) or `{n, t:'rec', g, st, at, sp?, ss?, z?, partial?, err?, dur?, kc?, ha?, hm?,
+  laps?}`; `<sid>.meta.json` keeps per segment the anchor (the minimum `a`) and the received ranges,
+  and the latest bpm / kcal. At most 5000 lines per session; files untouched for 30 days are deleted.
+- `getWatchMetrics({sid}) → {sid, lines[], segments: {g, anchor?, hn}[], latest?: {at, g, bpm?, kcal?},
+  rec?, upTo}`; `ackWatchMetrics({sid, upToLine}) → {left}` drops the stored lines up to `upToLine`
+  (anchors and ranges stay); `dropWatchMetrics({keepSids}) → {dropped}` (after a backup restore);
+  `setGarminRecording({on})` (Settings.garminRecord changed mid-workout); `openWatchApp() → {status}`.
+- Event `'metrics'`: `{sid, g, at, bpm?, kcal?, rec?}` after each stored `hr` / `rec`.
+- `getGarminStatus()` gains `watchApp` (the `av` level the watch said hello with), `appOpen` (a watch
+  message within 75 s) and `openRequest` (`{status, at, auto}` of the last open request).
+- The card's subtext shows a bpm at most 15 s old.
+- **Open request (V3-SPEC §7.9, decision 21):** 20 s after a focus session starts with no message from
+  the watch app, `ConnectIQ.openApplication` once for that session (looked at again up to 3 times while
+  the SDK is not ready); `openWatchApp()` asks on demand.
+
+### 13.4 The watch's buttons, menu and START hint
+
+- **Buttons:** `ButtonMap.cmd(button, phase, countdownOver, sd, ot, au)` (pure; every cell in
+  `tools/button-map.test.mjs`). With `ot`: START logs in REST and GO, starts the first set, ends a set
+  in WORKING, confirms the end in DONE; LAP (a short BACK) starts / ends a set; UP / DOWN are `reps`
+  in REST and `nreps` on GO. Without `ot`: the v2 map. With `au` (before DONE): START pause / resume,
+  DOWN skip (`finish` in a hold, `start` in a countdown), BACK undo; UP's +10 s is phase 4.
+- **Menu (owner directive 2):** `MenuModel.items(active, phase, logged, au, paused, recording)`, in
+  order and only what applies: Undo last set (`sd > 0`), End rest (REST), Pause / Resume (`au`,
+  before DONE), End workout (one confirmation, then `end`; the recording is saved by the idle `ls` /
+  `le`), Exit app (during a workout with the sub-label "The workout goes on on the phone"; while
+  recording it asks "Exit? The recording so far is saved" first). Outside a workout: Exit app alone.
+  Hold UP, hold BACK or touch and hold opens it in every state.
+- **START hint:** `MenuModel.startLabel(...)` names `ButtonMap.cmd(START, ...)`: Start / Done / End set /
+  Finish / Pause / Resume (at most 8 characters, both languages), drawn in the accent colour inside the
+  START arc at 30°. A menu sign (three lines, ≥ 18 px, secondary text colour) sits at 9 o'clock beside
+  UP on every screen. Both are keep-out boxes: a text row that crosses one is narrowed on that side and
+  nudged off it, so neither covers the countdown.
+- **UP** is tracked by press and release: one press acts once, on the first of `onKey` and the
+  release; a hold (≥ 700 ms, or the firmware's menu behaviour during the press) opens the menu and
+  never also changes reps.
