@@ -67,6 +67,16 @@ describe('StretchStill', () => {
     expect(host.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true')
   })
 
+  it('a thumbnail shows the first frame alone, the name still says the steps', () => {
+    render(<StretchStill item="inchworm" label="Inchworm" size={72} thumb />)
+    expect(host.querySelectorAll('img')).toHaveLength(1)
+    expect(host.querySelector('img')!.getAttribute('src')).toContain('inchworm-x-1')
+    expect(host.querySelector('[data-frame]')!.textContent).toBe('')
+    expect(host.querySelector('[role="img"]')!.getAttribute('aria-label')).toBe('Inchworm, 3 steps in order')
+    render(<StretchStill item="arm-circles" thumb />)
+    expect(host.querySelector('svg')).toBeNull()
+  })
+
   it('in Hebrew', () => {
     setLocale('he')
     render(<StretchStill item="hip-90-90" label="מעבר 90/90" />)

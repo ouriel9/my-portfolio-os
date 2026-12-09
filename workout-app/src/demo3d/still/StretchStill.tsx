@@ -10,6 +10,7 @@
  *    tokens (ink on a halo of the surface colour) so a theme switch restyles them. 'strip': the
  *    2–3 frames in a row in reading order (step 1 first: on the right in Hebrew), each numbered.
  *  - size: CSS px of the whole box's width (default 240; never wider than its container).
+ *  - thumb: a list thumbnail, the first frame alone (no arrows, no numbers).
  *
  * Text-only items (the on-court drills) and unknown ids render nothing, so a host can place it
  * unconditionally. The whole picture is one image for assistive tech, named by `label` and the
@@ -44,6 +45,8 @@ export interface StretchStillProps {
   label?: string
   /** CSS px of the whole box's width. Default 240. */
   size?: number
+  /** A list thumbnail: the first frame only, without arrows or step numbers (the name still says them). */
+  thumb?: boolean
   className?: string
 }
 
@@ -88,13 +91,14 @@ function Arrows({ arrows }: { arrows: readonly StretchStillArrow[] }) {
   )
 }
 
-export function StretchStill({ item, side, label, size = 240, className }: StretchStillProps) {
+export function StretchStill({ item, side, label, size = 240, thumb = false, className }: StretchStillProps) {
   const t = useStrings(stretchStillStrings)
   const still = stretchStill(item, side)
   if (!still) return null
 
   const n = still.frames.length
   const strip = still.visual === 'strip' && n > 1
+  const shown = thumb ? still.frames.slice(0, 1) : still.frames
   const sided: StretchStillSide = still.side
   const name = [label?.trim() || t.still, sided === 'x' ? '' : t.side[sided], strip ? t.steps(n) : '', still.visual === 'arrow' ? t.arrows : '']
     .filter(Boolean)
@@ -108,9 +112,9 @@ export function StretchStill({ item, side, label, size = 240, className }: Stret
       data-side={sided}
       data-visual={still.visual}
       className={cn('grid gap-1.5', className)}
-      style={{ width: size, maxWidth: '100%', gridTemplateColumns: `repeat(${strip ? n : 1}, minmax(0, 1fr))` }}
+      style={{ width: size, maxWidth: '100%', gridTemplateColumns: `repeat(${shown.length}, minmax(0, 1fr))` }}
     >
-      {still.frames.map((f) => (
+      {shown.map((f) => (
         <div key={f.file} data-frame={f.frame + 1} className="relative aspect-square overflow-hidden rounded-lg bg-tonal">
           <img
             src={f.url}
@@ -122,8 +126,8 @@ export function StretchStill({ item, side, label, size = 240, className }: Stret
             draggable={false}
             className="absolute inset-0 size-full select-none"
           />
-          <Arrows arrows={f.arrows} />
-          {strip && (
+          {!thumb && <Arrows arrows={f.arrows} />}
+          {strip && !thumb && (
             <span
               aria-hidden="true"
               className="absolute start-1.5 top-1.5 flex size-6 items-center justify-center rounded-full bg-raised text-caption font-semibold tabular-nums text-ink"
