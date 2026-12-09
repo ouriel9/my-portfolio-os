@@ -27,7 +27,7 @@ import java.util.Locale;
  *       and a Live Update request; older: a decorated custom view (collapsed + expanded).</li>
  *   <li>the rest-end alert (id {@link #ID_ALERT}, shared with the rest timer's "rest over" so the
  *       two can never both show): auto-cancelling, loud on the rest timer's channel for the
- *       chosen alert mode, quiet while Forma is on screen (the in-app cue plays then).</li>
+ *       chosen alert mode, quiet while Spotter is on screen (the in-app cue plays then).</li>
  * </ul>
  * Text comes from res/values(-iw)/workout_session.xml in the plan's language (not the system
  * language), so the notification matches the app.
@@ -519,7 +519,7 @@ final class WorkoutNotifications {
         return Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(ctx, channel) : new Notification.Builder(ctx);
     }
 
-    /** Opens Forma in focus mode (MainActivity is singleTask: a running app gets onNewIntent). */
+    /** Opens Spotter in focus mode (MainActivity is singleTask: a running app gets onNewIntent). */
     static PendingIntent openFocus(Context ctx, int requestCode) {
         Intent i = new Intent(ctx, MainActivity.class)
             .setAction(Intent.ACTION_MAIN)

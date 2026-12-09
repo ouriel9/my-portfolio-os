@@ -2,7 +2,7 @@ import Toybox.Application;
 import Toybox.Lang;
 import Toybox.WatchUi;
 
-// Forma on the watch: shows the workout running on the phone and sends the
+// Spotter on the watch: shows the workout running on the phone and sends the
 // button presses back to it (protocol v1, docs/V2-CONTRACTS.md section 7).
 class FormaApp extends Application.AppBase {
     private var _session as Session or Null = null;

@@ -37,7 +37,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 /**
- * Native half of the Forma rest timer (docs/research/android-timer.md, sideload variant).
+ * Native half of the Spotter rest timer (docs/research/android-timer.md, sideload variant).
  *
  * <p>Owns the persisted timer state (SharedPreferences), the ongoing countdown notification
  * (system-rendered chronometer, so no per-second updates), the "rest over" alert notification
@@ -340,7 +340,7 @@ final class RestTimerNotifications {
             NotificationManagerCompat nm = NotificationManagerCompat.from(ctx);
             if (finished && s.running()) {
                 // The JS ticker reached zero before the alarm. JS keeps running for a few seconds after
-                // the app leaves the screen, so finish exactly like the alarm would: if Forma is not
+                // the app leaves the screen, so finish exactly like the alarm would: if Spotter is not
                 // visible, the system "rest over" alert is the cue.
                 long at = finishedAtJs != null && finishedAtJs > 0 ? Math.min(finishedAtJs, now) : now;
                 State out = finishLocked(ctx, s, at, "js", now - at <= STALE_FINISH_MS);

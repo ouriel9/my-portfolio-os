@@ -1,5 +1,5 @@
 <strings>
-    <string id="AppName">Forma</string>
+    <string id="AppName">Spotter</string>
     <!-- 1 when these strings read right to left: lines drawn in pieces put them in that order. -->
     <string id="Rtl">0</string>
 

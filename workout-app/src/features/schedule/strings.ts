@@ -33,7 +33,7 @@ export const scheduleStrings = defineStrings({
     reminderTime: 'Reminder time',
     reminderWeb: 'Reminders work in the Android app.',
     reminderActiveOnly: 'Only the active program sends reminders.',
-    reminderDenied: 'Notifications are off for Forma. Allow them in the phone settings to get reminders.',
+    reminderDenied: 'Notifications are off for Spotter. Allow them in the phone settings to get reminders.',
     openSettings: 'Open settings',
 
     /* ── Train tab ── */
@@ -112,7 +112,7 @@ export const scheduleStrings = defineStrings({
     reminderTime: 'שעת התזכורת',
     reminderWeb: 'התזכורות פועלות באפליקציה לאנדרואיד.',
     reminderActiveOnly: 'רק התוכנית הפעילה שולחת תזכורות.',
-    reminderDenied: 'ההתראות של Forma כבויות. כדי לקבל תזכורות צריך לאפשר אותן בהגדרות הטלפון.',
+    reminderDenied: 'ההתראות של Spotter כבויות. כדי לקבל תזכורות צריך לאפשר אותן בהגדרות הטלפון.',
     openSettings: 'פתיחת ההגדרות',
 
     restTitle: 'יום מנוחה',

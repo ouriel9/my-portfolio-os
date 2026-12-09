@@ -1,9 +1,9 @@
 {
-  "name": "forma",
+  "name": "spotter",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
-  "description": "Forma — strength training tracker with 3D exercise demos",
+  "description": "Spotter — strength training tracker with 3D exercise demos",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

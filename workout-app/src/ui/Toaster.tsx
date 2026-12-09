@@ -18,7 +18,7 @@
  *   import { toast, toastUndo } from '@/ui/Toaster'
  *   toastUndo('הסט נמחק', () => restoreSet(set))      // 6 s, "ביטול פעולה" action
  *   toast('הגיבוי נשמר')                                // one line, routine success, top
- *   toast.error('הקובץ לא נקרא. יש לבחור קובץ גיבוי של Forma.')
+ *   toast.error('הקובץ לא נקרא. יש לבחור קובץ גיבוי של Spotter.')
  *
  * Copy: one line, no exclamation marks; errors say what failed and how to fix it (W4, W7).
  */

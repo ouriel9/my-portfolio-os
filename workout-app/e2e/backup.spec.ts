@@ -20,7 +20,7 @@ test.describe('backup', () => {
       page.waitForEvent('download'),
       sheet.getByRole('button', { name: 'שמירת הקובץ' }).click(),
     ])
-    expect(download.suggestedFilename()).toMatch(/^forma-backup-.*\.json$/)
+    expect(download.suggestedFilename()).toMatch(/^spotter-backup-.*\.json$/)
     const file = testInfo.outputPath(download.suggestedFilename())
     await download.saveAs(file)
     const backup = JSON.parse(await readFile(file, 'utf8'))
@@ -71,7 +71,7 @@ test.describe('backup', () => {
     await expect(page.getByText(BENCH).first()).toBeVisible()
   })
 
-  test('a file that is not a Forma backup is rejected with a clear error', async ({ page }, testInfo) => {
+  test('a file that is not a Spotter backup is rejected with a clear error', async ({ page }, testInfo) => {
     await onboard(page)
     await page.getByRole('link', { name: 'הגדרות' }).click()
     const bogus = testInfo.outputPath('not-a-backup.json')

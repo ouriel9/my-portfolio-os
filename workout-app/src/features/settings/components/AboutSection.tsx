@@ -42,7 +42,7 @@ export function AboutSection() {
   return (
     <>
       <ListGroup title={t.about} footer={t.privacy}>
-        <ListRow icon={<InfoIcon />} label={t.version} detail={<Num value={`Forma ${APP_VERSION}`} />} />
+        <ListRow icon={<InfoIcon />} label={t.version} detail={<Num value={`Spotter ${APP_VERSION}`} />} />
         <ListRow icon={<BookOpenTextIcon />} label={t.licences} chevron onClick={() => setOpen(true)} />
       </ListGroup>
       <Sheet open={open} onOpenChange={setOpen} title={t.licences} description={t.licencesHelp}>

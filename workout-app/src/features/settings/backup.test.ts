@@ -12,6 +12,7 @@ import {
   formatBytes,
   ImportError,
   parseBackupText,
+  readFileText,
   setsCsv,
   summarizeBackup,
   wipeAllData,
@@ -42,12 +43,12 @@ const backup = (patch: Partial<Backup['data']> = {}): Backup => ({
 
 describe('backupFilename', () => {
   it('uses the local calendar day, zero padded', () => {
-    expect(backupFilename('backup', new Date(2026, 0, 5, 23, 59))).toBe('forma-backup-2026-01-05.json')
-    expect(backupFilename('csv', new Date(2026, 11, 2, 0, 1))).toBe('forma-sets-2026-12-02.csv')
+    expect(backupFilename('backup', new Date(2026, 0, 5, 23, 59))).toBe('spotter-backup-2026-01-05.json')
+    expect(backupFilename('csv', new Date(2026, 11, 2, 0, 1))).toBe('spotter-sets-2026-12-02.csv')
   })
 
   it('accepts epoch ms', () => {
-    expect(backupFilename('backup', new Date(2025, 8, 9).getTime())).toBe('forma-backup-2025-09-09.json')
+    expect(backupFilename('backup', new Date(2025, 8, 9).getTime())).toBe('spotter-backup-2025-09-09.json')
   })
 })
 
@@ -231,6 +232,49 @@ describe('export → wipe → import round trip', () => {
     expect(await d.sets.count()).toBe(2)
     expect(await d.sessions.count()).toBe(2)
     expect((await d.programs.get('p1'))?.name).toBe('A/B')
+    d.close()
+  })
+})
+
+describe('backups made before the rename to Spotter', () => {
+  // A backup file saved by the app while it was still called Forma (v1: no exerciseMemos yet),
+  // exactly as it sits on the phone: `forma-backup-2026-11-30.json`, `"format": "forma-backup"`.
+  const OLD_FORMA_BACKUP = JSON.stringify({
+    format: 'forma-backup',
+    version: 1,
+    exportedAt: Date.UTC(2026, 10, 30, 18),
+    data: {
+      programs: [{ id: 'p1', name: 'A/B', workouts: [], createdAt: 1, updatedAt: 1 }],
+      sessions: [{ id: 's1', title: 'A', startedAt: 1, endedAt: 2, exercises: [] }],
+      sets: [
+        { id: 'x1', sessionId: 's1', sessionExerciseId: 'e1', exerciseId: 'bench', index: 0, kind: 'normal', weightKg: 80, reps: 8, done: true, completedAt: 2, createdAt: 1 },
+      ],
+      bodyweights: [],
+      customExercises: [],
+      settings: [],
+      exercisePrefs: [{ exerciseId: 'face-pull', setup: [{ label: 'Pulley', value: '14' }], updatedAt: 5 }],
+    },
+  })
+
+  it('still imports an old file named forma-backup-….json', async () => {
+    // Import reads the text (readFileText → parseBackupText); the file name is never checked.
+    const file = { name: 'forma-backup-2026-11-30.json', text: async () => OLD_FORMA_BACKUP } as unknown as File
+    const parsed = parseBackupText(await readFileText(file))
+    expect(parsed.droppedSets).toBe(0)
+    const d = new FormaDB(`old-forma-backup-${Math.random()}`)
+    await importBackup(parsed.backup, d)
+    expect(await d.sets.count()).toBe(1)
+    expect((await d.programs.get('p1'))?.name).toBe('A/B')
+    expect((await d.exerciseMemos.get('face-pull'))?.items).toEqual([{ key: 'Pulley', value: '14' }])
+    d.close()
+  })
+
+  it('new exports keep the format id, so an older build can still restore them', async () => {
+    expect(BACKUP_FORMAT).toBe('forma-backup')
+    const d = new FormaDB(`new-export-${Math.random()}`)
+    await importBackup(JSON.parse(OLD_FORMA_BACKUP), d)
+    expect((await exportBackup(d)).format).toBe('forma-backup')
+    expect(backupFilename('backup', new Date(2026, 11, 9))).toBe('spotter-backup-2026-12-09.json')
     d.close()
   })
 })

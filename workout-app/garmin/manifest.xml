@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Forma watch app (Connect IQ). The application id must stay equal to
+  Spotter watch app (Connect IQ). The application id must stay equal to
   CONNECT_IQ_APP_ID in src/native/workoutSession.ts: the phone finds the watch
   app by this id. tools/check.mjs verifies both.
 -->

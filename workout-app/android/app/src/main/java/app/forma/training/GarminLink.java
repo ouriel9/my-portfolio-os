@@ -152,7 +152,7 @@ final class GarminLink {
         });
     }
 
-    /** The Forma watch app is open on a watch, so it gives the rest-end buzz itself (any thread). */
+    /** The Spotter watch app is open on a watch, so it gives the rest-end buzz itself (any thread). */
     static boolean watchAppOpen(Context ctx) {
         return WorkoutSession.garminEnabled(ctx) && watchAppOpenAt(watchHeardAt, SystemClock.elapsedRealtime());
     }

@@ -135,7 +135,7 @@ export function DataSection() {
         footer={
           error ? (
             <span role="alert" className="text-danger">
-              {fill(t.importErrors[error], { file: <bdi dir="ltr">forma-backup-….json</bdi> })}
+              {fill(t.importErrors[error], { file: <bdi dir="ltr">spotter-backup-….json</bdi> })}
             </span>
           ) : (
             t.dataFooter

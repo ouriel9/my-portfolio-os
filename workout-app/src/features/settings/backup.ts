@@ -12,9 +12,13 @@ import { getBuiltinExercise, unknownExercise } from '@/data/library'
 
 /* ───────────────────────── Names & sizes ───────────────────────── */
 
-/** `forma-backup-2026-12-02.json` / `forma-sets-2026-12-02.csv` (local calendar day). */
+/**
+ * `spotter-backup-2026-12-02.json` / `spotter-sets-2026-12-02.csv` (local calendar day).
+ * Backups saved before the rename are named `forma-backup-….json`; import reads the file's
+ * `format` field, never its name, so they restore the same way (repo.ts `BACKUP_FORMAT`).
+ */
 export function backupFilename(kind: 'backup' | 'csv', date: Date | number = new Date()): string {
-  return kind === 'backup' ? `forma-backup-${dayKey(date)}.json` : `forma-sets-${dayKey(date)}.csv`
+  return kind === 'backup' ? `spotter-backup-${dayKey(date)}.json` : `spotter-sets-${dayKey(date)}.csv`
 }
 
 /** Bytes → a short size for humans: 812 B → "1 KB", 1_234_567 → "1.2 MB". */

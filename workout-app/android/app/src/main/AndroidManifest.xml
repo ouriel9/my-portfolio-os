@@ -57,7 +57,7 @@
             android:exported="false" />
 
         <!-- Keeps the live workout running with the screen off (notification + music buttons +
-             Garmin watch). Started only while Forma is on screen. specialUse: no other type fits a
+             Garmin watch). Started only while Spotter is on screen. specialUse: no other type fits a
              user-started workout tracker that does not record location or sensors itself. -->
         <service
             android:name=".WorkoutSessionService"

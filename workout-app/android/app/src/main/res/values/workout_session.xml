@@ -4,8 +4,8 @@
 <resources>
     <string name="ws_channel_session">Active workout</string>
     <string name="ws_channel_session_desc">Current set, rest countdown and workout controls</string>
-    <string name="ws_channel_quiet">Rest over (while Forma is open)</string>
-    <string name="ws_channel_quiet_desc">A quiet notice when rest ends while Forma is on screen, so a connected watch gets it too</string>
+    <string name="ws_channel_quiet">Rest over (while Spotter is open)</string>
+    <string name="ws_channel_quiet_desc">A quiet notice when rest ends while Spotter is on screen, so a connected watch gets it too</string>
 
     <string name="ws_set_n">Set %1$s</string>
     <string name="ws_warmup_n">Warm-up %1$s</string>

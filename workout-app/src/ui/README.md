@@ -1,4 +1,4 @@
-# Forma UI — design system (Direction A "Platform")
+# Spotter UI — design system (Direction A "Platform")
 
 Rulebook: `docs/research/design-principles.md`. Live gallery: **`#/dev/ui`** (theme + language switches).
 Import components from `@/ui`, icons from `@/ui/icons`, motion from `@/ui/motion`, haptics from `@/native/haptics`.

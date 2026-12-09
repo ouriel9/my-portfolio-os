@@ -1,5 +1,5 @@
 /**
- * Forma UI library — import from '@/ui'. Rules and catalogue: src/ui/README.md.
+ * Spotter UI library — import from '@/ui'. Rules and catalogue: src/ui/README.md.
  * Icons: '@/ui/icons'. Motion: '@/ui/motion'. Haptics: '@/native/haptics'.
  */
 export { cn } from './cn'

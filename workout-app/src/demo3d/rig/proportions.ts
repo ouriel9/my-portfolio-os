@@ -1,5 +1,5 @@
 /**
- * Anthropometry of the Forma mannequin: a ~178 cm athletic male.
+ * Anthropometry of the Spotter mannequin: a ~178 cm athletic male.
  *
  * Segment lengths follow Winter's / Drillis–Contini fractions of stature H.
  * Every length is in metres. These numbers are the single source of truth for

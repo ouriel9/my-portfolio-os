@@ -133,7 +133,7 @@ export type GarminStatus =
   | { state: 'disabled' }
   /** Looking for the watch / app. */
   | { state: 'searching' }
-  /** A paired watch exists but the Forma watch app is not installed on it. */
+  /** A paired watch exists but the Spotter watch app is not installed on it. */
   | { state: 'app-missing'; device: string }
   | { state: 'connected'; device: string }
 

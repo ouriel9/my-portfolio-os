@@ -46,7 +46,7 @@ export const settingsStrings = defineStrings({
     storageUnprotected: 'Not protected: the browser may clear it when space runs low',
     storageUnknown: 'Storage details are not available here',
     protect: 'Protect data',
-    protectFailed: 'The browser did not allow it. Installing Forma to the home screen usually does.',
+    protectFailed: 'The browser did not allow it. Installing Spotter to the home screen usually does.',
     dataFooter: 'Export a backup now and then, and keep it somewhere other than this phone.',
 
     deleteAll: 'Delete all data',
@@ -92,8 +92,8 @@ export const settingsStrings = defineStrings({
     restoredSummary: (sessions: number, sets: number) =>
       `${sessions === 1 ? '{sessions} workout' : '{sessions} workouts'} · ${sets === 1 ? '{sets} set' : '{sets} sets'}`,
     importErrors: {
-      format: 'This file is not a Forma backup. Choose a file named {file}.',
-      version: 'This backup comes from a newer version of Forma. Update the app, then import it again.',
+      format: 'This file is not a Spotter backup. Choose a file named {file}.',
+      version: 'This backup comes from a newer version of Spotter. Update the app, then import it again.',
       damaged: 'This backup file is damaged and could not be read. Try another copy.',
       read: 'The file could not be opened. Try again.',
       write: 'The backup could not be restored. Your data was not changed.',
@@ -106,8 +106,8 @@ export const settingsStrings = defineStrings({
     pasteText: 'Paste from clipboard',
     importTextConfirm: 'Import backup',
     importTextErrors: {
-      format: 'This text is not a Forma backup. Copy the whole backup again and paste it here.',
-      version: 'This backup comes from a newer version of Forma. Update the app, then import it again.',
+      format: 'This text is not a Spotter backup. Copy the whole backup again and paste it here.',
+      version: 'This backup comes from a newer version of Spotter. Update the app, then import it again.',
       damaged: 'This backup text is incomplete or damaged. Copy the whole backup again.',
       read: 'The clipboard could not be read. Long-press the box and paste instead.',
       empty: 'The clipboard is empty. Copy the backup text first.',
@@ -117,8 +117,8 @@ export const settingsStrings = defineStrings({
     version: 'Version',
     privacy: 'Your data is stored only on this device. No account, no tracking, works offline.',
     licences: 'Licences and credits',
-    licencesHelp: 'Forma is built with these open-source projects.',
-    demosCredit: 'Exercise demos use Forma’s own 3D mannequin.',
+    licencesHelp: 'Spotter is built with these open-source projects.',
+    demosCredit: 'Exercise demos use Spotter’s own 3D mannequin.',
   },
   he: {
     title: 'הגדרות',
@@ -160,7 +160,7 @@ export const settingsStrings = defineStrings({
     storageUnprotected: 'לא מוגן: הדפדפן עלול למחוק כשנגמר המקום',
     storageUnknown: 'פרטי האחסון לא זמינים כאן',
     protect: 'הגנה על הנתונים',
-    protectFailed: 'הדפדפן לא אישר. התקנת Forma למסך הבית בדרך כלל פותרת את זה.',
+    protectFailed: 'הדפדפן לא אישר. התקנת Spotter למסך הבית בדרך כלל פותרת את זה.',
     dataFooter: 'כדאי לייצא גיבוי מדי פעם ולשמור אותו מחוץ לטלפון.',
 
     deleteAll: 'מחיקת כל הנתונים',
@@ -197,8 +197,8 @@ export const settingsStrings = defineStrings({
     restoredSummary: (sessions: number, sets: number) =>
       `${sessions === 1 ? 'אימון אחד' : '{sessions} אימונים'} · ${sets === 1 ? 'סט אחד' : '{sets} סטים'}`,
     importErrors: {
-      format: 'הקובץ הזה אינו גיבוי של Forma. יש לבחור קובץ בשם {file}.',
-      version: 'הגיבוי נוצר בגרסה חדשה יותר של Forma. יש לעדכן את האפליקציה ולייבא שוב.',
+      format: 'הקובץ הזה אינו גיבוי של Spotter. יש לבחור קובץ בשם {file}.',
+      version: 'הגיבוי נוצר בגרסה חדשה יותר של Spotter. יש לעדכן את האפליקציה ולייבא שוב.',
       damaged: 'קובץ הגיבוי פגום ולא נקרא. כדאי לנסות עותק אחר.',
       read: 'הקובץ לא נפתח. אפשר לנסות שוב.',
       write: 'השחזור לא הצליח. הנתונים במכשיר לא השתנו.',
@@ -210,8 +210,8 @@ export const settingsStrings = defineStrings({
     pasteText: 'הדבקה מהלוח',
     importTextConfirm: 'ייבוא הגיבוי',
     importTextErrors: {
-      format: 'הטקסט הזה אינו גיבוי של Forma. יש להעתיק שוב את כל הגיבוי ולהדביק כאן.',
-      version: 'הגיבוי נוצר בגרסה חדשה יותר של Forma. יש לעדכן את האפליקציה ולייבא שוב.',
+      format: 'הטקסט הזה אינו גיבוי של Spotter. יש להעתיק שוב את כל הגיבוי ולהדביק כאן.',
+      version: 'הגיבוי נוצר בגרסה חדשה יותר של Spotter. יש לעדכן את האפליקציה ולייבא שוב.',
       damaged: 'טקסט הגיבוי חסר או פגום. יש להעתיק שוב את כל הגיבוי.',
       read: 'לא ניתן לקרוא מהלוח. אפשר ללחוץ לחיצה ארוכה על התיבה ולהדביק.',
       empty: 'הלוח ריק. יש להעתיק קודם את טקסט הגיבוי.',
@@ -221,8 +221,8 @@ export const settingsStrings = defineStrings({
     version: 'גרסה',
     privacy: 'הנתונים נשמרים רק במכשיר. בלי חשבון, בלי מעקב, עובד גם בלי רשת.',
     licences: 'רישיונות וקרדיטים',
-    licencesHelp: 'Forma בנויה בעזרת פרויקטי הקוד הפתוח האלה.',
-    demosCredit: 'ההדגמות של התרגילים משתמשות בבובת התלת־ממד של Forma.',
+    licencesHelp: 'האפליקציה בנויה בעזרת פרויקטי הקוד הפתוח האלה.',
+    demosCredit: 'ההדגמות של התרגילים משתמשות בבובת התלת־ממד של Spotter.',
   },
 })
 

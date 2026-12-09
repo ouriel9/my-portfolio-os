@@ -34,7 +34,7 @@ describe('canSaveNatively', () => {
 })
 
 describe('saveFileNatively', () => {
-  const opts = { fileName: 'forma-backup-2026-12-03.json', mimeType: 'application/json', text: '{"a":1}' }
+  const opts = { fileName: 'spotter-backup-2026-12-03.json', mimeType: 'application/json', text: '{"a":1}' }
 
   it('passes the options through and reports the saved name', async () => {
     core.save.mockResolvedValue({ saved: true, name: 'my-backup.json' })

@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Forma</string>
-    <string name="title_activity_main">Forma</string>
+    <string name="app_name">Spotter</string>
+    <string name="title_activity_main">Spotter</string>
     <string name="package_name">app.forma.training</string>
     <string name="custom_url_scheme">app.forma.training</string>
 </resources>

@@ -1,5 +1,5 @@
 /**
- * Shared steps for the Forma e2e suite. Everything goes through the UI with
+ * Shared steps for the Spotter e2e suite. Everything goes through the UI with
  * role/label selectors (the app's own accessible names), never app internals,
  * so the suite runs against the production build.
  *

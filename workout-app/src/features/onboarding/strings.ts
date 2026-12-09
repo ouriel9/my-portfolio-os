@@ -6,7 +6,7 @@ export const onboardingStrings = defineStrings({
     continue: 'Continue',
     back: 'Back',
 
-    /** One quiet line under the Forma wordmark on the first screen. */
+    /** One quiet line under the Spotter wordmark on the first screen. */
     tagline: 'A strength training log with 3D exercise demos.',
 
     languageTitle: 'App language',

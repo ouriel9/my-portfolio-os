@@ -102,7 +102,7 @@ public class WorkoutSessionRulesTest {
         // The watch app buzzes itself; a phone alert would reach the watch again through Garmin Connect.
         assertEquals(WorkoutSession.ALERT_NONE, WorkoutSession.alertRoute(false, true));
         assertEquals(WorkoutSession.ALERT_NONE, WorkoutSession.alertRoute(true, true));
-        // Without it: loud in the background, quiet while Forma is on screen (its own cue plays).
+        // Without it: loud in the background, quiet while Spotter is on screen (its own cue plays).
         assertEquals(WorkoutSession.ALERT_LOUD, WorkoutSession.alertRoute(false, false));
         assertEquals(WorkoutSession.ALERT_QUIET, WorkoutSession.alertRoute(true, false));
     }

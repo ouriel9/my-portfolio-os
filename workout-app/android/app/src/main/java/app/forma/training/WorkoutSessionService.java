@@ -13,7 +13,7 @@ import android.os.IBinder;
  * process alive while the screen is off so the notification buttons, the music buttons and the
  * Garmin watch keep working, and owns the ongoing notification (WorkoutNotifications.ID_ONGOING).
  *
- * <p>Started only while Forma is on screen (Android 12+ forbids starting a foreground service
+ * <p>Started only while Spotter is on screen (Android 12+ forbids starting a foreground service
  * from the background); WorkoutSession posts the same notification as a plain one when it cannot.
  * It holds no state: everything comes from WorkoutSession.
  */
@@ -68,7 +68,7 @@ public class WorkoutSessionService extends Service {
                 startForeground(WorkoutNotifications.ID_ONGOING, n);
             }
         } catch (RuntimeException e) {
-            // e.g. a sticky restart after process death while Forma is in the background (12+): the
+            // e.g. a sticky restart after process death while Spotter is in the background (12+): the
             // old notification died with the process, so post it again as a plain one (and re-arm
             // the alarm, reconnect the watch); the service starts again on the next resume.
             running = false;

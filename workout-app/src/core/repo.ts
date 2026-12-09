@@ -643,6 +643,12 @@ export async function deleteMeta(key: string, d: FormaDB = db): Promise<void> {
 
 /* ───────────────────────── Backup ───────────────────────── */
 
+/**
+ * The backup file's format id. It keeps the app's former name on purpose: every backup saved
+ * before the rename to Spotter carries it, and an older build (still installed somewhere) can
+ * restore a new backup only while the id stays the same. Only the file NAME changed
+ * (`spotter-backup-….json`, settings/backup.ts). Never shown to the user.
+ */
 export const BACKUP_FORMAT = 'forma-backup'
 export const BACKUP_VERSION = 1
 

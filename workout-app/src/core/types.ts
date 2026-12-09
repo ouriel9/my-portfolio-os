@@ -1,5 +1,5 @@
 /**
- * Forma — core domain types.
+ * Spotter — core domain types.
  *
  * Canonical storage rules:
  *  - All weights are stored in KILOGRAMS (float). Display converts to the user's unit.
@@ -438,7 +438,7 @@ export interface Settings {
   defaultStartMode: StartMode
   /** v2: let the phone's / watch's music buttons control sets and rest (MediaSession). Off by default. */
   watchMediaControl: boolean
-  /** v2: talk to the Forma Connect IQ watch app when Garmin Connect is installed. On by default. */
+  /** v2: talk to the Spotter Connect IQ watch app when Garmin Connect is installed. On by default. */
   garminEnabled: boolean
   /** v2: language of exercise names sent to the watch (watch fonts may lack Hebrew). */
   watchLanguage: Locale

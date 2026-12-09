@@ -144,7 +144,7 @@ const copy = {
     toastSaved: 'הגיבוי נשמר',
     setDeleted: 'סט 3 נמחק',
     restored: 'הסט שוחזר',
-    fileError: 'הקובץ לא נקרא. יש לבחור קובץ גיבוי של Forma.',
+    fileError: 'הקובץ לא נקרא. יש לבחור קובץ גיבוי של Spotter.',
   },
   en: {
     title: 'UI components',
@@ -232,7 +232,7 @@ const copy = {
     toastSaved: 'Backup saved',
     setDeleted: 'Set 3 deleted',
     restored: 'Set restored',
-    fileError: 'That file could not be read. Pick a Forma backup file.',
+    fileError: 'That file could not be read. Pick a Spotter backup file.',
   },
 } as const
 

@@ -1,4 +1,4 @@
-# Forma 3D — clip authoring guide
+# Spotter 3D — clip authoring guide
 
 This folder is the exercise-demonstration engine: a procedural, license-free
 mannequin, procedural gym equipment, a pose solver (FK spine + analytic

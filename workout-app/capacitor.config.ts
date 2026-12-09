@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli'
 
 const config: CapacitorConfig = {
   appId: 'app.forma.training',
-  appName: 'Forma',
+  appName: 'Spotter',
   webDir: 'dist',
   android: {
     backgroundColor: '#100e0d',

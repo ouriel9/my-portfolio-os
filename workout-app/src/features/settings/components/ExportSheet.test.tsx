@@ -126,9 +126,9 @@ describe('ExportSheet save', () => {
     await click(t.saveFile)
     anchorClick.mockRestore()
     expect(createObjectURL).toHaveBeenCalledTimes(1)
-    expect(downloads).toEqual([expect.stringMatching(/^forma-backup-.*\.json$/)])
+    expect(downloads).toEqual([expect.stringMatching(/^spotter-backup-.*\.json$/)])
     expect(saveFileNatively).not.toHaveBeenCalled()
-    expect(toast).toHaveBeenCalledWith(expect.stringMatching(/^Saved forma-backup-.*\.json$/))
+    expect(toast).toHaveBeenCalledWith(expect.stringMatching(/^Saved spotter-backup-.*\.json$/))
     expect(onClose).toHaveBeenCalled()
   })
 
@@ -140,7 +140,7 @@ describe('ExportSheet save', () => {
     await click(t.saveFile)
     expect(saveFileNatively).toHaveBeenCalledTimes(1)
     const opts = vi.mocked(saveFileNatively).mock.calls[0][0]
-    expect(opts.fileName).toMatch(/^forma-backup-.*\.json$/)
+    expect(opts.fileName).toMatch(/^spotter-backup-.*\.json$/)
     expect(opts.mimeType).toBe('application/json')
     expect(repo.checkBackup(JSON.parse(opts.text)).backup.data.sets.length).toBeGreaterThan(0)
     expect(toast).toHaveBeenCalledWith('Saved my-backup.json')
@@ -176,8 +176,8 @@ describe('ExportSheet save', () => {
     await click(t.saveFile)
     const opts = vi.mocked(saveFileNatively).mock.calls[0][0]
     expect(opts.mimeType).toBe('text/csv')
-    expect(opts.fileName).toMatch(/^forma-sets-.*\.csv$/)
+    expect(opts.fileName).toMatch(/^spotter-sets-.*\.csv$/)
     expect(opts.text.startsWith('﻿date,time,workout,exercise')).toBe(true)
-    expect(toast).toHaveBeenCalledWith(expect.stringMatching(/^Saved forma-sets-.*\.csv$/))
+    expect(toast).toHaveBeenCalledWith(expect.stringMatching(/^Saved spotter-sets-.*\.csv$/))
   })
 })

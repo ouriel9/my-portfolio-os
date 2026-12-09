@@ -1,5 +1,5 @@
 /**
- * Forma 3D exercise-demonstration engine — public API.
+ * Spotter 3D exercise-demonstration engine — public API.
  *
  * In the app, load the viewer lazily so three.js stays out of the main chunk:
  *   const DemoCanvas = lazy(() => import('@/demo3d/DemoCanvas'))

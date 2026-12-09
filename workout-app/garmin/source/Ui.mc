@@ -5,7 +5,7 @@ import Toybox.Math;
 // Colours and drawing helpers for a round AMOLED screen. Every text line is fitted
 // to the width of the circle at its own height, so nothing is cut by the edge.
 module Ui {
-    // Mostly black; one accent (Forma's yellow); text in three greys.
+    // Mostly black; one accent (Spotter's yellow); text in three greys.
     const BG = 0x000000;
     const INK = 0xF0EEEA;
     const INK2 = 0xB4B0AC;

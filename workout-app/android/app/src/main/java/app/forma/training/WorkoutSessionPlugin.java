@@ -26,7 +26,7 @@ import org.json.JSONObject;
  * JS bridge of the live-workout session (contract: WorkoutSessionBridge in
  * src/native/workoutSession.ts; JS side: src/native/workoutSession.android.ts). Registered in
  * MainActivity. The work happens in WorkoutSession; this class only parses calls, reports
- * whether Forma is on screen, forwards native presses as 'event', and opens focus mode when the
+ * whether Spotter is on screen, forwards native presses as 'event', and opens focus mode when the
  * notification is tapped.
  */
 @CapacitorPlugin(
@@ -80,7 +80,7 @@ public class WorkoutSessionPlugin extends Plugin {
     @Override
     protected void handleOnResume() {
         appVisible = true;
-        // The foreground service may only start while Forma is on screen (Android 12+).
+        // The foreground service may only start while Spotter is on screen (Android 12+).
         WorkoutSession.onAppVisible(getContext());
     }
 

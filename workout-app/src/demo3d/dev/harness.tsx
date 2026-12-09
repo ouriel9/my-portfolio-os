@@ -73,7 +73,7 @@ function List() {
   }, [])
   return (
     <div style={{ padding: 24 }}>
-      <h1 style={{ font: '600 18px system-ui', margin: '0 0 12px' }}>Forma 3D clips</h1>
+      <h1 style={{ font: '600 18px system-ui', margin: '0 0 12px' }}>Spotter 3D clips</h1>
       <ul id="clip-list">
         {listClipIds().map((id) => (
           <li key={id} data-clip={id}>

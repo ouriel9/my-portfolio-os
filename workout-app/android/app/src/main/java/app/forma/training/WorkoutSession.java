@@ -229,12 +229,12 @@ final class WorkoutSession {
     /**
      * How the rest-end alert goes out (pure, JUnit-tested):
      * <ul>
-     *   <li>{@link #ALERT_NONE} while the Forma watch app is open ({@link GarminLink#watchAppOpen}):
+     *   <li>{@link #ALERT_NONE} while the Spotter watch app is open ({@link GarminLink#watchAppOpen}):
      *       it buzzes on the wrist when its own count reaches zero. A phone notification would reach
      *       the watch a second time through Garmin Connect's smart notifications (a second buzz and
      *       a popup over the watch app as the next set starts), and Garmin Connect is not known to
      *       honour {@code setLocalOnly}. The ongoing notification still turns to overtime.</li>
-     *   <li>{@link #ALERT_QUIET} while Forma is on screen: the in-app cue plays.</li>
+     *   <li>{@link #ALERT_QUIET} while Spotter is on screen: the in-app cue plays.</li>
      *   <li>{@link #ALERT_LOUD} otherwise: the rest timer's channel for the user's alert mode.</li>
      * </ul>
      */
@@ -522,7 +522,7 @@ final class WorkoutSession {
 
     /**
      * The foreground service could not go foreground (e.g. a sticky restart after process death
-     * while Forma is in the background, Android 12+). Post the notification as a plain one, re-arm
+     * while Spotter is in the background, Android 12+). Post the notification as a plain one, re-arm
      * the alarm and reconnect the watch, without starting the service again (the next resume does).
      */
     static void onServiceStartFailed(Context ctx) {

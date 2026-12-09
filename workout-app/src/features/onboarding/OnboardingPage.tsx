@@ -219,7 +219,7 @@ function Brand() {
         translate="no"
         className="w-fit font-condensed text-[min(3.5rem,56px)] font-bold leading-none tracking-tight text-ink"
       >
-        Forma
+        Spotter
       </p>
       <p className="mt-2 hidden max-w-[44ch] text-body text-ink-2 @[17rem]:block">{t.tagline}</p>
     </div>
