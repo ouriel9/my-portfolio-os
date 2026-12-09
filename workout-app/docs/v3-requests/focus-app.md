@@ -94,7 +94,8 @@ From FOCUS-NATIVE (round W2, part 1: the notification system).
   plan.watchHeartRate === false ? 0 : undefined`, `ak: plan.activityKind && plan.activityKind !== 'strength'
   ? plan.activityKind : undefined`, `wkg`: the numeric load in kg of the set `r` describes (absent for
   bodyweight), in every non-idle state; the Java side's conditions are in `WorkoutWatch.state()`.
-- Status: open
+- Status: applied in eda0b4d (the group check is unconditional; `garmin2b` and `autoPace` groups;
+  `toWatchState()` sends `sid`, `rec`, `hs`, `ak`, `wkg`)
 
 ## Stretch auto pace: the reducer, plan and watch keys match the native side (V3-CONTRACTS §14)
 - What: (1) `machine.ts` applies `PAUSE` / `RESUME` / `SET_HOLD` / `AUTO` with the §14.2 rules: only in
@@ -119,4 +120,5 @@ From FOCUS-NATIVE (round W2, part 1: the notification system).
 - Why: V3-SPEC §9.4 rule 7 ("`WorkoutMirror` mirrors all of them, with the same idempotence rule"),
   §5.2, §5.4, §9.6. The Java side is in `WorkoutMirror.java`, `WorkoutLiveView.java`, `WorkoutWatch.java`.
 - Proposal: as above; the exact field rules are V3-CONTRACTS §14.1–14.3.
-- Status: open
+- Status: applied in 510ccc3 (1, 2), eda0b4d (3, 4, 5), 68021fd (the controller's auto timeout) and
+  64a66fc (6: hidden with the watch app open, the session goes on)
