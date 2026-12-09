@@ -135,7 +135,7 @@ export function WatchSection() {
         <ListRow
           icon={<VibrateIcon />}
           label={t.media}
-          description={t.mediaHelp}
+          description={native ? t.mediaHelp : `${t.androidOnly} ${t.mediaHelp}`}
           disabled={!native}
           switch={{ checked: native && s.watchMediaControl, onCheckedChange: toggleMedia }}
         />

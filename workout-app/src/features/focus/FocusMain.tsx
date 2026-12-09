@@ -16,6 +16,7 @@ import { routes } from '@/app/routes'
 import type { Session } from '@/core/types'
 import { useExerciseLookup } from '@/data/library'
 import { SetupCardView } from '@/features/exercises/components/SetupCardView'
+import { useLargeText } from '@/features/timer/useLargeText'
 import { FinishSheet } from '@/features/workout/components/FinishSheet'
 import { useNow } from '@/features/workout/hooks'
 import { tpl } from '@/features/workout/tpl'
@@ -112,8 +113,12 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
 
   const column = useRef<HTMLDivElement>(null)
   const hero = useRef<HTMLDivElement>(null)
+  const bottom = useRef<HTMLDivElement>(null)
   const heroCap = Math.min(useHeroMax(), view.nextExercise ? 72 : Number.POSITIVE_INFINITY)
-  const heroMax = useHeroFit(column, hero, heroCap, 48)
+  const { size: heroMax, buttonPx } = useHeroFit(column, hero, bottom, heroCap, 48)
+  // Narrow in text units (large system text on a small phone): the details handle keeps its
+  // caret only, so the undo chip beside it can say what it undoes.
+  const largeText = useLargeText(19)
 
   return (
     <div className="fixed inset-0 flex flex-col overflow-hidden bg-bg pt-safe pb-safe" data-focus-phase={view.phase} data-overtime={view.overtime || undefined}>
@@ -198,13 +203,22 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
         )}
       </div>
 
-      <div className="relative z-10 flex flex-col gap-1 px-4 pt-3">
+      <div ref={bottom} className="relative z-10 flex flex-col gap-1 px-4 pt-3">
         {view.phase === 'done' && (
           <Button variant="secondary" size="lg" block onClick={openFullLog}>
             {t.backToLog}
           </Button>
         )}
-        <MainButton className="min-h-[30dvh]" label={label} sub={sub} emphasis={view.overtime} onPress={onMain} />
+        <MainButton
+          className="min-h-[30dvh]"
+          // Short screens / large text: the button gives way (down to 120 px, still a whole-width
+          // target well over three fingers tall) before the column scrolls.
+          style={buttonPx != null ? { minHeight: `max(120px, min(30dvh, ${buttonPx}px))` } : undefined}
+          label={label}
+          sub={sub}
+          emphasis={view.overtime}
+          onPress={onMain}
+        />
         <div className="flex min-h-12 items-center justify-between gap-2">
           <div className="min-w-0 flex-1">
             <UndoChip
@@ -215,7 +229,7 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
             />
           </div>
           <SwipeUp onSwipe={openDetails}>
-            <DetailsHandle onOpen={openDetails} />
+            <DetailsHandle onOpen={openDetails} compact={largeText} />
           </SwipeUp>
         </div>
       </div>
@@ -497,18 +511,33 @@ function useHeroMax() {
 /**
  * The hero numeral's size: `cap`, shrunk so the middle column does not scroll. The header, the
  * hero's other lines and the rest panel keep their size; only the numeral (its FitLine, marked
- * `data-hero-num`, leading-none) gives, down to `min` (then the column scrolls as a last resort).
- * Re-measured after every render and whenever the column or one of its blocks changes size.
+ * `data-hero-num`, leading-none) gives, down to `min`. Still too tall at `min` (a short screen,
+ * large system text): the big button gives way — `buttonPx` is the min-height that lets the
+ * column fit (the screen clamps it to 120 px–30dvh; null = the full 30dvh) — and only then does the
+ * column scroll. Re-measured after every render and whenever the column or one of its blocks
+ * changes size.
  */
-function useHeroFit(column: RefObject<HTMLDivElement | null>, hero: RefObject<HTMLDivElement | null>, cap: number, min: number): number {
+function useHeroFit(
+  column: RefObject<HTMLDivElement | null>,
+  hero: RefObject<HTMLDivElement | null>,
+  bottom: RefObject<HTMLDivElement | null>,
+  cap: number,
+  min: number,
+): { size: number; buttonPx: number | null } {
   const [size, setSize] = useState(cap)
+  const [buttonPx, setButtonPx] = useState<number | null>(null)
   const measure = useRef<() => void>(() => undefined)
   measure.current = () => {
     const col = column.current
     const box = hero.current
     const inner = box?.firstElementChild as HTMLElement | null | undefined
     const num = box?.querySelector<HTMLElement>('[data-hero-num]')
-    if (!col || !box || !inner || !num) return
+    const btn = bottom.current?.querySelector<HTMLElement>('[data-focus-main]')
+    if (!col || !box || !inner || !num) {
+      // Done (no hero): the summary scrolls; the button keeps its full size.
+      setButtonPx(null)
+      return
+    }
     const fs = parseFloat(num.style.fontSize || getComputedStyle(num).fontSize) || 1
     const ratio = num.offsetHeight / fs || 1
     // Everything in the column but the hero box (padding, gaps, header, rest panel)…
@@ -518,6 +547,13 @@ function useHeroFit(column: RefObject<HTMLDivElement | null>, hero: RefObject<HT
     const fit = Math.floor((col.clientHeight - others - lines) / ratio)
     const next = Math.max(min, Math.min(cap, fit))
     setSize((s) => (Math.abs(s - next) >= 1 ? next : s))
+    if (!btn) return
+    // The button's height that makes the column hold everything with the numeral at `min`
+    // (what the column lacks comes off the button; room to spare goes back to it).
+    const want = Math.floor(btn.offsetHeight + col.clientHeight - (others + lines + min * ratio))
+    const full = window.innerHeight * 0.3
+    const px = want >= full ? null : want
+    setButtonPx((b) => (b === px || (b != null && px != null && Math.abs(b - px) < 2) ? b : px))
   }
   useLayoutEffect(() => measure.current())
   useEffect(() => {
@@ -535,7 +571,7 @@ function useHeroFit(column: RefObject<HTMLDivElement | null>, hero: RefObject<HT
       mo.disconnect()
     }
   }, [column])
-  return size
+  return { size, buttonPx }
 }
 
 /** Re-renders once at `at` (the rest's end: the button turns to the "ready" accent on time). */

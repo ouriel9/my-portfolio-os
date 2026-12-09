@@ -150,9 +150,11 @@ function QuickStepper({
   }
   const word = value === 0 && zeroLabel ? zeroLabel : null
   const text = word ?? (format ? format(value) : formatNumber(value))
+  // The buttons give way (square, never under 44 px) before the value does: two-digit reps at
+  // 360 px, or large system text, keep the number clear of the buttons.
   const btn = cn(
-    'press grid shrink-0 place-items-center rounded-md bg-tonal text-ink active:bg-press disabled:opacity-40',
-    size === 'lg' ? 'size-14 [&_svg]:size-6' : 'size-12 [&_svg]:size-5',
+    'press grid aspect-square min-w-[44px] shrink place-items-center rounded-md bg-tonal text-ink active:bg-press disabled:opacity-40',
+    size === 'lg' ? 'w-14 [&_svg]:size-6' : 'w-12 [&_svg]:size-5',
   )
   return (
     <div role="group" aria-label={label} className={cn('flex min-w-0 flex-col gap-1', className)}>
@@ -173,7 +175,7 @@ function QuickStepper({
           aria-valuetext={text}
           onKeyDown={onKeyDown}
           className={cn(
-            'flex min-w-0 flex-1 items-center justify-center rounded-md font-bold text-ink outline-offset-[-2px] select-none',
+            'flex min-w-min flex-1 items-center justify-center rounded-md font-bold text-ink outline-offset-[-2px] select-none',
             size === 'lg' ? 'h-14 text-[1.875rem]' : 'h-12 text-[1.5rem]',
           )}
         >

@@ -194,7 +194,7 @@ export const focusStrings = defineStrings({
     bodyweight: 'משקל גוף',
     assisted: 'סיוע',
     adjustTarget: 'שינוי משקל וחזרות',
-    adjustHold: 'שינוי זמן ההחזקה ביעד',
+    adjustHold: 'שינוי יעד ההחזקה',
 
     startSet: 'התחלת סט',
     startSetN: (n: number) => `התחלת סט ${n}`,

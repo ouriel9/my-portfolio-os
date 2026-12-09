@@ -2,7 +2,7 @@
  * Small building blocks of the focus main screen: top bar, segmented progress, set dots, the
  * auto-fitting exercise name, the rest bar, the undo chip and the big tap target.
  */
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useStrings } from '@/i18n'
 import { tap as tapHaptic } from '@/native/haptics'
 import { cn } from '@/ui/cn'
@@ -126,7 +126,9 @@ export function ExerciseName({ name, className, id }: { name: string; className?
     const el = ref.current
     if (!el) return
     const lh = parseFloat(getComputedStyle(el).lineHeight) || 0
-    if (lh && el.scrollHeight > lh * 2 + 2 && step < NAME_SIZES.length - 1) setStep((s) => s + 1)
+    // Clamped to two lines: a hidden third line adds a whole line height to scrollHeight. Glyphs
+    // that only overhang the line box (2–3 px at leading 1.15) do not count.
+    if (lh && el.scrollHeight - el.clientHeight > lh * 0.5 && step < NAME_SIZES.length - 1) setStep((s) => s + 1)
   }, [step, name, width])
   useEffect(() => {
     const el = ref.current
@@ -208,17 +210,21 @@ export function UndoChip({ id, text, onUndo, onTimeout }: { id: number | null; t
 
 /* ───────────────────────── Details handle ───────────────────────── */
 
-export function DetailsHandle({ onOpen }: { onOpen: () => void }) {
+/** "^ Details" (`compact`: the caret alone, 44 px, for large text on a narrow phone). */
+export function DetailsHandle({ onOpen, compact }: { onOpen: () => void; compact?: boolean }) {
   const t = useStrings(focusStrings)
   return (
     <button
       type="button"
       onClick={onOpen}
       aria-label={t.openDetails}
-      className="press inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-label text-ink-2 active:bg-press"
+      className={cn(
+        'press inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full text-label text-ink-2 active:bg-press',
+        compact ? 'w-11 justify-center' : 'px-3',
+      )}
     >
       <CaretUpIcon size={18} weight="bold" aria-hidden />
-      {t.details}
+      {!compact && t.details}
     </button>
   )
 }
@@ -232,6 +238,7 @@ export function MainButton({
   emphasis,
   disabled,
   className,
+  style,
 }: {
   label: ReactNode
   sub?: ReactNode
@@ -240,12 +247,14 @@ export function MainButton({
   emphasis?: boolean
   disabled?: boolean
   className?: string
+  style?: CSSProperties
 }) {
   return (
     <button
       type="button"
       disabled={disabled}
       data-focus-main=""
+      style={style}
       onClick={() => {
         tapHaptic()
         onPress()

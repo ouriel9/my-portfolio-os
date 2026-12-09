@@ -3,7 +3,7 @@
  * undo, reload-safe state, skips, finish — and the classic full log shows the same sets.
  */
 import { expect, test, type Page } from '@playwright/test'
-import { BENCH, DECLINE, exercise, expectNoHorizontalScroll, onboard, repsCell, untick, weightCell } from './support'
+import { BENCH, DECLINE, exercise, expectNoHorizontalScroll, onboard, pad, repsCell, restDock, tick, typeOnPad, untick, weightCell } from './support'
 
 // The 3D backdrop renders in software GL on CI machines; the reduced-motion still keeps the page
 // responsive enough for the 6 s undo chip (and covers that path).
@@ -57,6 +57,9 @@ test('focus mode: log, correct, undo, reload, skip, finish @small', async ({ pag
   for (const ch of '60') await prompt.getByRole('button', { name: ch, exact: true }).click()
   await prompt.getByRole('button', { name: 'שמירה וסיום הסט', exact: true }).click()
   await expect(prompt).toBeHidden()
+  // The press that opened the prompt started the 350 ms double-tap window: let it pass, so the
+  // tap after the quick-entry correction below is a tap, not the second half of a double tap.
+  await page.waitForTimeout(360)
   await expect(phase(page)).toHaveAttribute('data-focus-phase', 'rest')
   await expect(page.getByRole('timer', { name: 'זמן מנוחה שנותר' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'ביטול: סט 1 נרשם' })).toBeVisible()
@@ -136,6 +139,59 @@ test('focus mode: log, correct, undo, reload, skip, finish @small', async ({ pag
   await expect(finish).toBeVisible()
   await finish.getByRole('button', { name: 'סיום אימון', exact: true }).click()
   await expect(page).toHaveURL(/#\/workout\/summary\/[^/]+$/)
+})
+
+test('focus mode follows the full log: a corrected set, a jump in the rest, an unticked set', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 })
+  await startFocus(page)
+  // A name on two lines keeps the full display size.
+  await expect(heading(page)).toHaveCSS('font-size', '32px')
+
+  // Log set 1 at 60 kg (the weight prompt), then the rest.
+  await tapTo(page, 'working')
+  await main(page).click()
+  const prompt = page.getByRole('dialog', { name: 'משקל לסט הזה' })
+  for (const ch of '60') await prompt.getByRole('button', { name: ch, exact: true }).click()
+  await prompt.getByRole('button', { name: 'שמירה וסיום הסט', exact: true }).click()
+  await expect(phase(page)).toHaveAttribute('data-focus-phase', 'rest')
+  const reps = page.getByRole('spinbutton', { name: 'חזרות' })
+  const corrected = Number(await reps.getAttribute('aria-valuenow')) === 4 ? 3 : 4
+
+  // The full log corrects the reps: the quick entry follows, and its next press starts there.
+  let sheet = await openMenu(page)
+  await sheet.getByRole('button', { name: /יומן מלא/ }).click()
+  await expect(page).toHaveURL(/#\/workout$/)
+  const bench = exercise(page, BENCH)
+  await repsCell(bench, 1).click()
+  const keypad = pad(page, BENCH, 'חזרות')
+  await typeOnPad(keypad, String(corrected))
+  await expect(repsCell(bench, 1)).toHaveText(String(corrected))
+  await keypad.getByRole('button', { name: 'סגירת המקלדת' }).click()
+  await page.getByRole('button', { name: 'מעבר למצב מיקוד' }).click()
+  await expect(phase(page)).toHaveAttribute('data-focus-phase', 'rest')
+  await expect(reps).toHaveAttribute('aria-valuenow', String(corrected))
+  await page.getByRole('button', { name: 'הוספה חזרות' }).click()
+  await expect(reps).toHaveAttribute('aria-valuenow', String(corrected + 1))
+
+  // A jump during the rest: the rest timer names the exercise that is up now.
+  sheet = await openMenu(page)
+  await sheet.getByRole('button', { name: 'רשימת התרגילים' }).click()
+  await page.getByRole('dialog', { name: 'מעבר לתרגיל' }).getByRole('button', { name: new RegExp(DECLINE) }).click()
+  await expect(heading(page)).toHaveText(DECLINE)
+  sheet = await openMenu(page)
+  await sheet.getByRole('button', { name: /יומן מלא/ }).click()
+  await expect(restDock(page)).toContainText(DECLINE)
+  await expect(repsCell(bench, 1)).toHaveText(String(corrected + 1))
+
+  // The full log unticks set 1: focus mode waits on set 1 again, with nothing logged.
+  await untick(bench, 1).click()
+  await expect(tick(bench, 1)).toBeVisible()
+  await page.getByRole('button', { name: 'מעבר למצב מיקוד' }).click()
+  await expect(phase(page)).toHaveAttribute('data-focus-phase', 'ready')
+  await expect(heading(page)).toHaveText(BENCH)
+  await expect(page.getByText('סט 1 מתוך 4')).toBeVisible()
+  await expect(page.getByText('תרגיל 1/8 · 0/32 סטים')).toBeVisible()
+  await expect(dots(page, 'done')).toHaveCount(0)
 })
 
 test('focus mode: details, double taps and no active workout', async ({ page }) => {
