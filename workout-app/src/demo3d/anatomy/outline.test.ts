@@ -105,7 +105,8 @@ describe('§8.7 #1: the drawn outline against the authored sheet, at the bind po
           const v = UV[a * 4 + s * 2 + 1] * (1 - t) + UV[b * 4 + s * 2 + 1] * t
           const sheet = sheets.get(id)!
           if (sheet.muscle.def.id === 'pectoralis-major' && v > 0.8) continue // the axillary end
-          const p: V3 = [0, 1, 2].map((c) => pos[a * 3 + c] * (1 - t) + pos[b * 3 + c] * t) as V3
+          const lerp = (c: number) => pos[a * 3 + c] * (1 - t) + pos[b * 3 + c] * t
+          const p: V3 = [lerp(0), lerp(1), lerp(2)]
           const pr = projectOnSheet(sheet, p)!
           const e = pr.overshoot > 0 ? pr.overshoot : toOutline(sheet, pr.q)
           const u = UV[a * 4 + s * 2] * (1 - t) + UV[b * 4 + s * 2] * t
