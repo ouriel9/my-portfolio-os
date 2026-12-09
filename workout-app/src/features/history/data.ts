@@ -4,9 +4,11 @@
  * carry completedAt). Simple edits use repo directly (updateSet, removeSet, updateSession,
  * deleteSession).
  */
+import { deleteActivity, linkActivity, moveSessionActivities, restoreActivity, unlinkSessionActivities, type ActivitySnapshot } from '@/core/activities'
 import { db, type FormaDB } from '@/core/db'
 import { uid } from '@/core/id'
-import type { ExerciseDef, Session, SessionExercise, SetKind, WorkoutSet } from '@/core/types'
+import { focusStateKey } from '@/core/repo'
+import type { ExerciseDef, ID, Session, SessionExercise, SetKind, WorkoutSet } from '@/core/types'
 
 /** The numbers of a set being logged after the fact. */
 export interface PastSetValues {
@@ -158,9 +160,10 @@ export async function restoreSet(snapshot: WorkoutSet, d: FormaDB = db): Promise
 /**
  * Move a session to a new start time (date and/or time), keeping its duration.
  * Every set moves by the same offset so per-exercise history stays in order.
+ * v3 ([act §11] 14): its linked warm-up activities move by the same offset, in the same transaction.
  */
 export async function moveSession(sessionId: string, startedAt: number, d: FormaDB = db) {
-  await d.transaction('rw', d.sessions, d.sets, async () => {
+  await d.transaction('rw', d.sessions, d.sets, d.activities, async () => {
     const s = await d.sessions.get(sessionId)
     if (!s) return
     const delta = startedAt - s.startedAt
@@ -168,6 +171,7 @@ export async function moveSession(sessionId: string, startedAt: number, d: Forma
     await d.sessions.update(sessionId, { startedAt, endedAt: s.endedAt == null ? null : s.endedAt + delta })
     const sets = await d.sets.where('sessionId').equals(sessionId).toArray()
     await d.sets.bulkPut(sets.map((x) => (x.completedAt > 0 ? { ...x, completedAt: x.completedAt + delta } : x)))
+    await moveSessionActivities(sessionId, delta, d)
   })
 }
 
@@ -190,4 +194,57 @@ export async function restoreSession(session: Session, sets: WorkoutSet[], d: Fo
 export async function snapshotSession(sessionId: string, d: FormaDB = db) {
   const [session, sets] = await Promise.all([d.sessions.get(sessionId), d.sets.where('sessionId').equals(sessionId).toArray()])
   return session ? { session, sets } : null
+}
+
+/* ───────────────────────── v3: deleting a session with linked activities ───────────────────────── */
+
+/** What `deleteSessionWithActivities` took out, for undo. */
+export interface DeletedSession {
+  session: Session
+  sets: WorkoutSet[]
+  /** Linked activities kept and unlinked ("Keep", the default). */
+  unlinked: ID[]
+  /** Linked activities deleted with the session ("Delete"). */
+  activities: ActivitySnapshot[]
+}
+
+/**
+ * Deletes a session with its sets (as repo.deleteSession) and decides for its linked warm-ups
+ * (§6.5, [act §11] 12): 'keep' (the default) unlinks them, 'delete' deletes them too. One
+ * transaction. Null when the session does not exist.
+ */
+export async function deleteSessionWithActivities(sessionId: ID, linked: 'keep' | 'delete' = 'keep', d: FormaDB = db, now = Date.now()): Promise<DeletedSession | null> {
+  return d.transaction('rw', [d.sessions, d.sets, d.meta, d.activities, d.heartRate], async () => {
+    const session = await d.sessions.get(sessionId)
+    if (!session) return null
+    const sets = await d.sets.where('sessionId').equals(sessionId).toArray()
+    const out: DeletedSession = { session, sets, unlinked: [], activities: [] }
+    if (linked === 'delete') {
+      const ids = (await d.activities.where('sessionId').equals(sessionId).toArray()).map((a) => a.id)
+      for (const id of ids) {
+        const snap = await deleteActivity(id, d)
+        if (snap) out.activities.push(snap)
+      }
+    } else {
+      out.unlinked = await unlinkSessionActivities(sessionId, d, now)
+    }
+    await d.sets.where('sessionId').equals(sessionId).delete()
+    await d.sessions.delete(sessionId)
+    await d.meta.delete(focusStateKey(sessionId))
+    return out
+  })
+}
+
+/**
+ * Undo for `deleteSessionWithActivities`: the session, its sets and its warm-ups (linked again)
+ * come back. Deleted warm-ups are restored after the session's own transaction, so one that cannot
+ * come back (an import took its key meanwhile) never blocks the session's undo.
+ */
+export async function restoreDeletedSession(r: DeletedSession, d: FormaDB = db, now = Date.now()): Promise<void> {
+  await d.transaction('rw', [d.sessions, d.sets, d.activities], async () => {
+    await d.sessions.put(r.session)
+    await d.sets.bulkPut(r.sets)
+    for (const id of r.unlinked) await linkActivity(id, r.session.id, d, now)
+  })
+  for (const snap of r.activities) await restoreActivity(snap, d)
 }
