@@ -523,7 +523,25 @@ export interface SessionMetrics {
   /** Derived cache: seconds in zones 1–5. */
   zoneSec?: number[]
   distanceM?: number
-  garmin?: { recorded: boolean; saved: boolean | null; segments: number; sport?: number; subSport?: number }
+  garmin?: { recorded: boolean; saved: boolean | null; segments: number; sport?: number; subSport?: number; parts?: GarminPart[] }
+}
+
+/**
+ * v3 (b, phase 2b): one recording segment of Spotter's watch app (V3-SPEC §5.3, §7.1). The watch
+ * restarts its recording as segment g + 1 when its app is reopened mid-workout; each part keeps its
+ * own calories, because Garmin's kcal restart with the recording (the resting share is taken off per
+ * part, §7.8).
+ */
+export interface GarminPart {
+  /** The watch segment (from 1). */
+  g: number
+  /** The recording's last state: started, saved, discarded or failed. */
+  st?: 'started' | 'saved' | 'discarded' | 'failed'
+  /** The watch's kcal so far (resting included), and the recorded seconds they cover. */
+  kc?: number
+  sec?: number
+  /** Saved by the watch when its app closed mid-workout (`rec saved partial`). */
+  partial?: boolean
 }
 
 /** Whose heart-rate series it is. Session and activity ids share one id space (`uid()`). */
@@ -688,6 +706,10 @@ export interface Settings {
   debugForceLive: boolean
   /** (b) Spotter's watch app records the workout as a Garmin activity (V3-SPEC §4.1, decision 16). */
   garminRecord: boolean
+  /** (b) The watch streams heart rate to the phone during a workout; off sends `hs: 0` (V3-SPEC §5.2). */
+  watchHeartRate: boolean
+  /** (b) Ask the watch to open Spotter when a workout starts and the watch app is not open within 20 s (V3-SPEC §7.9, decision 21). */
+  openWatchApp: boolean
   /** (b, phase 2a) Garmin activities through Health Connect (V3-SPEC §7.5 "Mode", decision 11). */
   healthConnectImport: HealthConnectImport
   /* ── v3 stretching (V3-SPEC §4.1, §9, §10.4 rows 34, 42) ── */
