@@ -27,6 +27,9 @@ export const AUTO_LIVE_VERIFIED = false
 const AWAKE: ScreenAwake[] = ['smart', 'always', 'off']
 const STYLES: NotificationStyle[] = ['auto', 'card', 'live']
 
+/** Below Android 16 a stored "Live Update" (a backup from a newer phone) renders as the colour card natively. */
+export const effectiveStyle = (style: NotificationStyle, live16: boolean): NotificationStyle => (style === 'live' && !live16 ? 'card' : style)
+
 export function ScreenAwakeRow() {
   const t = useStrings(timerStrings).settings
   const s = useSettings()
@@ -75,13 +78,14 @@ export function WorkoutCardRows({ perms }: { perms: ReturnType<typeof useTimerPe
   const live16 = promoted !== 'unavailable'
   const styles = STYLES.filter((x) => x !== 'live' || live16)
   const autoLive = AUTO_LIVE_VERIFIED && live16 ? true : liveCard === 'promoted'
-  const chosen = s.notificationStyle === 'auto' ? t.notifStyleAuto(autoLive ? t.notifStyles.live : t.notifStyles.card) : t.notifStyles[s.notificationStyle]
-  const showLive = live16 && (s.notificationStyle === 'live' || (s.notificationStyle === 'auto' && autoLive))
+  const effective = effectiveStyle(s.notificationStyle, live16)
+  const chosen = effective === 'auto' ? t.notifStyleAuto(autoLive ? t.notifStyles.live : t.notifStyles.card) : t.notifStyles[effective]
+  const showLive = live16 && (effective === 'live' || (effective === 'auto' && autoLive))
   const liveState = liveCard === 'promoted' ? 'on' : promoted === 'denied' ? 'off' : 'unavailable'
   const experimental = !AUTO_LIVE_VERIFIED
   return (
     <>
-      <ListRow icon={<CardsIcon />} label={t.notifStyle} detail={chosen} description={t.notifStyleHints[s.notificationStyle]} onClick={() => setOpen(true)} chevron />
+      <ListRow icon={<CardsIcon />} label={t.notifStyle} detail={chosen} description={t.notifStyleHints[effective]} onClick={() => setOpen(true)} chevron />
       {showLive && (
         <ListRow
           icon={<LightningIcon />}
@@ -122,7 +126,7 @@ export function WorkoutCardRows({ perms }: { perms: ReturnType<typeof useTimerPe
                 )
               }
               description={t.notifStyleHints[m]}
-              selected={s.notificationStyle === m}
+              selected={effective === m}
               onClick={() => {
                 void setSettings({ notificationStyle: m })
                 setOpen(false)
