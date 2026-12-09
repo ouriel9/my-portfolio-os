@@ -46,10 +46,16 @@ const PITCH_BOTTOM = 47
 const lean = (p: number) => 1 - Math.pow(1 - p, 2.2)
 const SCAP = { protraction: -0.8, elevation: 0.12 } // shoulder blades squeezed: a shelf for the bar
 
+/**
+ * Lumbar share of the lean at the bottom (deg): the pelvis tilts back this much relative to the
+ * thorax as the lordosis flattens, so the femur-on-pelvis flexion stays inside the normal hip range
+ * (about 120–125°) while the thorax keeps the same angle. The back still looks flat and braced.
+ */
+const LUMBAR_BOTTOM = 18
 function trunkAt(pitch: number, k: number, y: number, z: number): PoseSpec {
   return {
-    root: { pos: [0, y, z], pitch },
-    spine: { flex: mix(-2, -5, k), lumbar: { flex: mix(0, -2, k) } }, // braced, neutral (no rounding)
+    root: { pos: [0, y, z], pitch: pitch - LUMBAR_BOTTOM * k },
+    spine: { flex: mix(-2, -5, k), lumbar: { flex: mix(0, -2, k) + LUMBAR_BOTTOM * k } }, // braced, neutral (no rounding)
     neck: { flex: mix(2, -6, k) }, // head in line with the torso, eyes ~1.5 m ahead on the floor
     scapula: { l: SCAP, r: SCAP },
   }
@@ -102,6 +108,14 @@ function arm(side: Side, a: ReturnType<Barbell['anchors']>) {
 
 export const barbellBackSquat = defineClip({
   id: 'barbell-back-squat',
+  expect: [
+    { joint: 'kneeFlex', at: 'start', min: 0, max: 10, source: ['cues'], note: 'top: standing tall' },
+    { joint: 'thighIncline', at: 'end', min: 88, max: 100, source: ['cues', 'decision29', 'squatDepth'], note: 'parallel (decision 29): hip crease level with or slightly below the top of the knee' },
+    { joint: 'kneeFlex', at: 'end', min: 100, max: 125, source: ['squatDepth', 'escamilla2001'], note: 'knee flexion at parallel, 100–125° depending on the definition' },
+    { joint: 'trunkIncline', at: 'end', min: 30, max: 50, source: ['glassbrook2017'], note: 'high-bar trunk lean at parallel, about 35–45° from vertical' },
+    { joint: 'hipFlex', at: 'all', min: -10, max: 125, source: ['aaos1965', 'roach1991'], note: 'hip (femur on pelvis) within the 120–125° flexion norm' },
+    { path: 'midfoot', prop: 'bar', anchor: 'center', max: 0.05, source: ['cues'], note: 'the bar travels in a vertical line over the mid-foot' },
+  ],
   title: 'Barbell back squat',
   durationSec: timing.durationSec,
   camera: { azimuthDeg: 32, elevationDeg: 12, zoom: 1.05 }, // front three-quarter: depth, knees over toes, bar on the back (a pure side view hides the body behind the plates)
