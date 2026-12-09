@@ -19,7 +19,7 @@ import { updateProgram } from '@/features/programs/data'
 import { loadPlanHistory, quiet, type ChangedMap } from './history'
 import { changedWeekdays, scheduleChangedKey, scheduleOf, scheduleSinceKey } from './schedule'
 
-export { copyPlanHistory, loadPlanHistory } from './history'
+export { loadPlanHistory } from './history'
 export { scheduleChangedKey, scheduleSinceKey }
 
 // Schedule saves and their history writes run one after another (a snapshot for an undo never

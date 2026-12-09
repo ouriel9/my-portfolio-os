@@ -1,7 +1,8 @@
 /**
  * Plan history storage (schedule.ts `PlanHistory`), per program in the `meta` table
- * (device-local, not backed up). Written by schedule/data.ts; read by the Train tab and copied
- * by "Duplicate program". No program writes here, so programs/data.ts can import it.
+ * (device-local, not backed up). Written by schedule/data.ts; read by the Train tab; copied with
+ * the program by `duplicateProgram` (core/repo.ts). No program writes here, so programs/data.ts
+ * can import it.
  *
  * Also the active-program record (schedule.ts `ActiveRecord`, one `meta` row): which program is
  * the active one and since when, so the Train tab never judges a day against a program that was
@@ -33,13 +34,6 @@ export async function loadPlanHistory(programId: string): Promise<Required<PlanH
     since: typeof since === 'number' ? since : null,
     changed: changed && typeof changed === 'object' ? changed : null,
   }
-}
-
-/** A duplicated program carries the same days, so it carries their history too. */
-export async function copyPlanHistory(fromId: string, toId: string): Promise<void> {
-  const { since, changed } = await loadPlanHistory(fromId)
-  if (since != null) await quiet(setMeta(scheduleSinceKey(toId), since))
-  if (changed && Object.keys(changed).length) await quiet(setMeta(scheduleChangedKey(toId), changed))
 }
 
 /* ───────────────────────── Active program ───────────────────────── */
