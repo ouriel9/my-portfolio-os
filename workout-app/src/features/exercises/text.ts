@@ -99,8 +99,11 @@ export interface NoteParagraph {
   body: string
 }
 
-/** Sentence boundaries: ". " followed by a capital, a Hebrew letter, a digit-free quote or bracket. */
-const SENTENCE_END = /(?<=[.!?])\s+(?=[A-Zא-ת'"‘“(])/
+/**
+ * Sentence boundaries: ". " followed by a capital, a Hebrew letter, a digit-free quote or bracket.
+ * Not after an abbreviation ("(e.g. 'Range: 4')" stays one sentence).
+ */
+const SENTENCE_END = /(?<=[.!?])(?<!\b(?:[Ee]\.g|[Ii]\.e|vs|approx|cf)\.)\s+(?=[A-Zא-ת'"‘“(])/
 
 /** "ANGLE RECOMMENDATION:" / "Grip width:" / "המלצת זווית:" at the start of a sentence. */
 function leadOf(sentence: string): { lead: string; rest: string } | null {
@@ -156,7 +159,8 @@ export function notePreview(paragraphs: NoteParagraph[], max = 280): NoteParagra
 
 /** "בדיקה:", "הטעות הנפוצה:", "Self-check:", "The feel:": up to 3 short words, no digits. */
 function detailLead(sentence: string): { lead: string; rest: string } | null {
-  const m = /^([^\s:.,;0-9]+(?:\s[^\s:.,;0-9]+){0,2}):\s+(\S[\s\S]*)$/.exec(sentence)
+  // A lead never opens with a quote or bracket ("'Range: 4')" is not a lead).
+  const m = /^([^\s:.,;0-9'"‘“([][^\s:.,;0-9]*(?:\s[^\s:.,;0-9]+){0,2}):\s+(\S[\s\S]*)$/.exec(sentence)
   if (!m || m[1].length > 22) return null
   return { lead: `${m[1]}:`, rest: m[2] }
 }

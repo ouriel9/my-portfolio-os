@@ -235,7 +235,9 @@ function Tempo({ tempo }: { tempo?: string }) {
   if (!parsed) {
     return (
       <TextBlock title={t.tempo}>
-        <p className="border-y border-line px-4 py-3 text-body text-ink">{tempo}</p>
+        <p className="border-y border-line px-4 py-3 text-body text-ink">
+          <BidiText text={tempo} />
+        </p>
       </TextBlock>
     )
   }
@@ -254,7 +256,11 @@ function Tempo({ tempo }: { tempo?: string }) {
             </li>
           ))}
         </ol>
-        {parsed.explanation && <p className="text-body text-ink">{parsed.explanation}</p>}
+        {parsed.explanation && (
+          <p className="text-body text-ink">
+            <BidiText text={parsed.explanation} />
+          </p>
+        )}
       </div>
     </TextBlock>
   )
@@ -262,13 +268,15 @@ function Tempo({ tempo }: { tempo?: string }) {
 
 function Defaults({ exercise }: { exercise: ExerciseDef }) {
   const t = useStrings(exStrings)
+  const c = useStrings(common)
   const units = useUnits()
   const unit = useUnitLabel()
+  const hold = exercise.logType === 'duration'
   return (
     <ListGroup title={t.defaults} className="mt-6">
       <ListRow
-        label={t.repRange}
-        detail={<Num value={`${exercise.repRange[0]}–${exercise.repRange[1]}`} />}
+        label={hold ? t.holdRange : t.repRange}
+        detail={<Num value={`${exercise.repRange[0]}–${exercise.repRange[1]}`} unit={hold ? c.sec : undefined} />}
       />
       <ListRow label={t.rest} detail={<Duration seconds={exercise.restSec} />} />
       {exercise.logType !== 'duration' && exercise.equipment !== 'bodyweight' && (
