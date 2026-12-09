@@ -12,7 +12,7 @@
  * A program that has sessions or was edited is never touched.
  */
 import { db } from '@/core/db'
-import { deleteProgram, getSettings, saveProgram, updateSettings } from '@/core/repo'
+import { activateProgram, deleteProgram, getSettings, saveProgram, updateSettings } from '@/core/repo'
 import type { Locale, Program } from '@/core/types'
 import { ensureSeed, installTemplate } from '@/app/seed'
 import { DEFAULT_TEMPLATE_ID, TEMPLATES } from '@/data/programs'
@@ -43,8 +43,11 @@ export async function applyProgramChoice(choice: ProgramChoice, locale: Locale):
   if (choice === DEFAULT_TEMPLATE_ID) {
     if (seeded) {
       const fresh = TEMPLATES.find((t) => t.id === DEFAULT_TEMPLATE_ID)!.build(locale)
-      await saveProgram({ ...fresh, id: seeded.id, createdAt: seeded.createdAt })
-      await updateSettings({ activeProgramId: seeded.id })
+      await db.transaction('rw', db.programs, db.settings, db.meta, async () => {
+        await saveProgram({ ...fresh, id: seeded.id, createdAt: seeded.createdAt })
+        // Records when it became active (schedule.active) if it was not the active one yet.
+        await activateProgram(seeded.id)
+      })
       return
     }
     const s = await getSettings()

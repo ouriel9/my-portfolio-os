@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db } from '@/core/db'
-import { getSettings, saveProgram } from '@/core/repo'
+import { getMeta, getSettings, saveProgram, updateSettings } from '@/core/repo'
+import { ACTIVE_PROGRAM_KEY, type ActiveRecord } from '@/features/schedule/schedule'
 import { ensureSeed } from '@/app/seed'
 import { TEMPLATES } from '@/data/programs'
 import { applyProgramChoice, matchesTemplate } from './programChoice'
@@ -63,6 +64,23 @@ describe('applyProgramChoice', () => {
     expect(ids).toContain(seeded.id)
     expect(ids).toHaveLength(2)
     expect((await active())?.id).not.toBe(seeded.id)
+  })
+
+  it('records the program that becomes active (schedule.active)', async () => {
+    await ensureSeed()
+    await applyProgramChoice('ppl', 'en')
+    const ppl = (await active())!
+    expect((await getMeta<ActiveRecord>(ACTIVE_PROGRAM_KEY))?.programId).toBe(ppl.id)
+  })
+
+  it('keeping the seeded A/B records it when it was not the active one yet', async () => {
+    await ensureSeed()
+    const seeded = (await db.programs.toArray())[0]
+    await updateSettings({ activeProgramId: null })
+    await db.meta.clear()
+    await applyProgramChoice('my-ab', 'en')
+    expect((await active())?.id).toBe(seeded.id)
+    expect((await getMeta<ActiveRecord>(ACTIVE_PROGRAM_KEY))?.programId).toBe(seeded.id)
   })
 
   it('seeds first when the database was wiped', async () => {

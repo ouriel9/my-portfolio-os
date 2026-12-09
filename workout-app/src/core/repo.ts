@@ -9,6 +9,14 @@ import { dayKey } from './dates'
 import { DEFAULT_PLATES_KG } from './lifting'
 import { backupShapeOk, dropOrphanSets } from './backupShape'
 import type { MetaRow } from './migrations'
+// Pure (no Dexie, no React): the schedule's storage keys and id mapping.
+import {
+  ACTIVE_PROGRAM_KEY,
+  remapSchedule,
+  scheduleChangedKey,
+  scheduleSinceKey,
+  type ActiveRecord,
+} from '@/features/schedule/schedule'
 import type {
   BodyweightEntry,
   ExerciseDef,
@@ -71,29 +79,63 @@ export async function createProgram(name: string, workouts: ProgramWorkout[] = [
   return p
 }
 
+/**
+ * A copy with new ids for the program, its workouts and slots. Its fixed training days point at
+ * the copy's own workouts (same order), and it carries the plan history of those days
+ * (`schedule.since:` / `schedule.changed:` meta rows), so the copy's week reads like the source's.
+ */
 export async function duplicateProgram(id: string, nameSuffix: string, d: FormaDB = db): Promise<Program | null> {
-  const p = await d.programs.get(id)
-  if (!p) return null
-  const copy: Program = structuredClone(p)
-  copy.id = uid()
-  copy.name = `${p.name} ${nameSuffix}`.trim()
-  copy.createdAt = copy.updatedAt = Date.now()
-  copy.workouts = copy.workouts.map((w) => ({
-    ...w,
-    id: uid(),
-    exercises: w.exercises.map((e) => ({ ...e, id: uid() })),
-  }))
-  await d.programs.put(copy)
-  return copy
+  return d.transaction('rw', d.programs, d.meta, async () => {
+    const p = await d.programs.get(id)
+    if (!p) return null
+    const copy: Program = structuredClone(p)
+    copy.id = uid()
+    copy.name = `${p.name} ${nameSuffix}`.trim()
+    copy.createdAt = copy.updatedAt = Date.now()
+    const ids = new Map<string, string>()
+    copy.workouts = copy.workouts.map((w) => {
+      const wid = uid()
+      ids.set(w.id, wid)
+      return { ...w, id: wid, exercises: w.exercises.map((e) => ({ ...e, id: uid() })) }
+    })
+    const schedule = remapSchedule(copy.schedule, ids)
+    if (schedule) copy.schedule = schedule
+    await d.programs.put(copy)
+    for (const key of [scheduleSinceKey, scheduleChangedKey]) {
+      const row = await d.meta.get(key(id))
+      if (row) await d.meta.put({ ...row, key: key(copy.id) })
+    }
+    return copy
+  })
+}
+
+/**
+ * Makes `programId` the active program. When that changes it, it also records since when
+ * (`ACTIVE_PROGRAM_KEY`, features/schedule/history.ts) in the same transaction, so the Train tab
+ * never judges a day before it against this program's fixed days. Joins the caller's transaction
+ * (whose scope must include `settings` and `meta`). `null` (no active program) keeps the record.
+ */
+export async function activateProgram(programId: string | null, d: FormaDB = db): Promise<void> {
+  await d.transaction('rw', d.settings, d.meta, async () => {
+    if ((await getSettings(d)).activeProgramId === programId) return
+    await updateSettings({ activeProgramId: programId }, d)
+    if (programId) await setMeta<ActiveRecord>(ACTIVE_PROGRAM_KEY, { programId, since: Date.now() }, d)
+  })
 }
 
 export async function deleteProgram(id: string, d: FormaDB = db) {
-  await d.transaction('rw', d.programs, d.settings, async () => {
+  await d.transaction('rw', d.programs, d.settings, d.meta, async () => {
     await d.programs.delete(id)
+    await d.meta.bulkDelete([scheduleSinceKey(id), scheduleChangedKey(id)])
     const s = await getSettings(d)
     if (s.activeProgramId === id) {
-      const other = await d.programs.orderBy('updatedAt').reverse().first()
-      await updateSettings({ activeProgramId: other?.id ?? null }, d)
+      // An archived program is hidden everywhere: it never becomes the active one.
+      const other = await d.programs
+        .orderBy('updatedAt')
+        .reverse()
+        .filter((p) => !p.archived)
+        .first()
+      await activateProgram(other?.id ?? null, d)
     }
   })
 }

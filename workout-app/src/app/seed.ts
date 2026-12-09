@@ -3,7 +3,7 @@
  * Idempotent — only runs when there are no programs at all.
  */
 import { db } from '@/core/db'
-import { getSettings, updateSettings } from '@/core/repo'
+import { activateProgram, getSettings, updateSettings } from '@/core/repo'
 import type { Program } from '@/core/types'
 import { DEFAULT_TEMPLATE_ID, TEMPLATES } from '@/data/programs'
 import { getLocale } from '@/i18n'
@@ -18,7 +18,7 @@ export function ensureSeed(): Promise<void> {
 }
 
 async function doSeed() {
-  await db.transaction('rw', db.programs, db.settings, async () => {
+  await db.transaction('rw', db.programs, db.settings, db.meta, async () => {
     // Only on a fresh install: a user who deleted every program must not get it back on reload.
     if ((await getSettings()).onboarded) return
     if ((await db.programs.count()) > 0) return
@@ -26,19 +26,24 @@ async function doSeed() {
     const program = tpl.build(getLocale())
     await db.programs.put(program)
     const s = await getSettings()
-    if (!s.activeProgramId) await updateSettings({ activeProgramId: program.id, locale: getLocale() })
+    if (s.activeProgramId) return
+    await updateSettings({ locale: getLocale() })
+    await activateProgram(program.id)
   })
 }
 
 /**
  * Install any template as a new program (used by onboarding / program picker). The program
  * records its template (`templateId`), so a later language switch can translate its text.
+ * `makeActive`: it becomes the active program, recorded as active from now (one transaction).
  */
 export async function installTemplate(templateId: string, makeActive = true) {
   const tpl = TEMPLATES.find((t) => t.id === templateId)
   if (!tpl) return null
   const program: Program = { ...tpl.build(getLocale()), templateId: tpl.id }
-  await db.programs.put(program)
-  if (makeActive) await updateSettings({ activeProgramId: program.id })
+  await db.transaction('rw', db.programs, db.settings, db.meta, async () => {
+    await db.programs.put(program)
+    if (makeActive) await activateProgram(program.id)
+  })
   return program
 }

@@ -301,3 +301,76 @@ describe('startSession', () => {
     expect(await d.sets.count()).toBe(7)
   })
 })
+
+describe('programs: fixed days and the active-program record', () => {
+  const ACTIVE = 'schedule.active'
+  const scheduled = (): Program => ({
+    ...program(),
+    id: 'src',
+    workouts: [
+      { id: 'wa', name: 'A', exercises: [{ id: 's1', exerciseId: 'barbell-bench-press', sets: 3, repMin: 6, repMax: 10, restSec: 120 }] },
+      { id: 'wb', name: 'B', exercises: [] },
+    ],
+    schedule: { mode: 'weekdays', days: ['wa', null, 'wb', null, 'wa', null, null], reminder: { enabled: true, time: '07:30' } },
+  })
+
+  it('duplicateProgram maps the fixed days onto the copy’s new workouts and copies their plan history', async () => {
+    await d.programs.put(scheduled())
+    await repo.setMeta('schedule.since:src', 1_000, d)
+    await repo.setMeta('schedule.changed:src', { 2: 2_000 }, d)
+    const copy = (await repo.duplicateProgram('src', '(copy)', d))!
+    const stored = (await d.programs.get(copy.id))!
+    const [a, b] = stored.workouts.map((w) => w.id)
+    expect([a, b]).not.toContain('wa')
+    expect(stored.schedule).toEqual({ mode: 'weekdays', days: [a, null, b, null, a, null, null], reminder: { enabled: true, time: '07:30' } })
+    expect(await repo.getMeta('schedule.since:' + copy.id, d)).toBe(1_000)
+    expect(await repo.getMeta('schedule.changed:' + copy.id, d)).toEqual({ 2: 2_000 })
+    // The source keeps its own ids.
+    expect((await d.programs.get('src'))!.schedule).toEqual(scheduled().schedule)
+  })
+
+  it('duplicateProgram leaves a rotation program (or none) as it is', async () => {
+    await d.programs.put({ ...scheduled(), schedule: { mode: 'rotation' } })
+    const rot = (await repo.duplicateProgram('src', 'x', d))!
+    expect((await d.programs.get(rot.id))!.schedule).toEqual({ mode: 'rotation' })
+    await d.programs.put(program())
+    const none = (await repo.duplicateProgram('p', 'x', d))!
+    expect((await d.programs.get(none.id))!.schedule).toBeUndefined()
+    expect(await repo.getMeta('schedule.since:' + none.id, d)).toBeUndefined()
+    expect(await repo.duplicateProgram('gone', 'x', d)).toBeNull()
+  })
+
+  it('activateProgram records when the active program changes, and only then', async () => {
+    await repo.activateProgram('p', d)
+    const first = await repo.getMeta<{ programId: string; since: number }>(ACTIVE, d)
+    expect(first?.programId).toBe('p')
+    expect(first?.since).toBeTypeOf('number')
+    expect((await repo.getSettings(d)).activeProgramId).toBe('p')
+    await repo.setMeta(ACTIVE, { programId: 'p', since: 5 }, d)
+    await repo.activateProgram('p', d)
+    expect(await repo.getMeta(ACTIVE, d)).toEqual({ programId: 'p', since: 5 })
+    // No active program: the record stays as it was.
+    await repo.activateProgram(null, d)
+    expect((await repo.getSettings(d)).activeProgramId).toBeNull()
+    expect(await repo.getMeta(ACTIVE, d)).toEqual({ programId: 'p', since: 5 })
+  })
+
+  it('deleteProgram hands "active" to the newest program that is not archived, recorded in the same write', async () => {
+    await d.programs.bulkPut([
+      { ...program(), id: 'gone', updatedAt: 1 },
+      { ...program(), id: 'old', updatedAt: 2 },
+      { ...program(), id: 'hidden', updatedAt: 3, archived: true },
+    ])
+    await repo.setMeta('schedule.since:gone', 1, d)
+    await repo.activateProgram('gone', d)
+    await repo.deleteProgram('gone', d)
+    expect((await repo.getSettings(d)).activeProgramId).toBe('old')
+    expect((await repo.getMeta<{ programId: string }>(ACTIVE, d))?.programId).toBe('old')
+    expect(await repo.getMeta('schedule.since:gone', d)).toBeUndefined()
+    // Deleting another program leaves the active one and its record alone.
+    const before = await repo.getMeta(ACTIVE, d)
+    await repo.deleteProgram('hidden', d)
+    expect((await repo.getSettings(d)).activeProgramId).toBe('old')
+    expect(await repo.getMeta(ACTIVE, d)).toEqual(before)
+  })
+})
