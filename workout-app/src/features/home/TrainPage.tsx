@@ -41,6 +41,7 @@ import { ActivityClause } from '@/features/activities/components/ActivityMarks'
 import { ActivitySheet } from '@/features/activities/components/ActivitySheet'
 import { LiveActivityCard } from '@/features/activities/components/LiveActivity'
 import { TrainEffortPrompt } from '@/features/imports/components/EffortPrompt'
+import { WorkoutEffortPrompt } from '@/features/workout/components/EffortChip'
 import { activityTitle } from '@/features/activities/lib/stats'
 import { activityStrings } from '@/features/activities/strings'
 import type { ActivityRef } from '@/features/schedule/schedule'
@@ -113,6 +114,8 @@ function LiveSlot({ snap }: { snap: TrainSnapshot }) {
         </div>
       )}
       <TrainEffortPrompt />
+      {/* v3 (V3-WORKOUT-UX §4.12): a workout saved from the notification asks its effort here. */}
+      <WorkoutEffortPrompt />
     </>
   )
 }
