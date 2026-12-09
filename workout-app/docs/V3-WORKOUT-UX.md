@@ -5,6 +5,43 @@ the `src/native/**` bridge) and the **NATIVE lane** (Java in `android/app/src/ma
 `res/layout`, `res/values*`, `res/drawable`, and the watch app where noted). Date: 9 December 2026.
 **Revision 2**, after two independent reviews. §8 lists every review finding and what changed.
 
+**Owner directive (9 December 2026, after revision 2). Binding: it wins over §4.4, §4.7, §4.10, §4.16
+and §4.17 wherever they differ.** The owner's words: "In the notification shade, make it beautiful and big,
+with big buttons, so it is comfortable." The card in the shade is where the owner spends most of every
+workout, operated with a sweaty thumb, so:
+- **The CLASSIC expanded view carries its own big buttons, drawn inside the custom layout** (each button is
+  a view with `setOnClickPendingIntent`, using the same set-bound `PendingIntent`s and request codes as
+  §4.7, with a `contentDescription` and a pressed state). Use most of the 252 dp budget (aim for about
+  200–236 dp at font scale 1.0, never above 252 dp at 1.3 or 2.0; size button text in dp so it cannot
+  overflow):
+  - a hero of **56 dp** (the countdown, or the GO load), a title of 18 sp bold (at most 2 lines) and a
+    text line of 15 sp;
+  - a **primary button across the full content width, at least 64 dp tall**, filled, high contrast,
+    with a 20 dp bold label ("✓ סט 3 בוצע", or the state's first action of §4.6);
+  - a row of **up to two secondary buttons, each half the width and at least 56 dp tall** (tonal or
+    outlined), with 17 dp bold labels (+30 s, "רק 7 חזרות", the weight steps, and so on, in the §4.6
+    order). More than three actions in a state: the least used goes;
+  - 8 dp gaps, 16 dp padding, rounded corners, the state colour fields of §4.4 and a clear type hierarchy.
+    It must look designed and calm, not crowded.
+- **No duplicate small action row.** When the custom buttons are shown, the CLASSIC card adds no system
+  actions. System actions stay only where custom views cannot be used: LIVE (`ProgressStyle`) and the
+  `CLASSIC_COMPACT_ACTIONS` fallback.
+- **Collapsed (48 dp, the lock-screen row):** the pill uses the full 48 dp height and **at least 96 dp of
+  width**, with a 16 dp bold label. The hero is 28 dp. The width budget of §4.4 is recomputed with the
+  wider pill, and the strings still put the changing fact first.
+- **The same principle for the other workout cards:** the rest-end alert 7302 gets a custom heads-up view
+  (at most 88 dp) with one big button; the rest-timer tool 7301 and the live-activity card 7404 get
+  expanded custom views with big buttons (pause / resume, +30 s, end).
+- **LIVE** (promoted, Android 16+) cannot carry custom views, so its buttons stay system-sized. That is one
+  more reason CLASSIC stays the default. The Settings copy for the notification style says that the card
+  style has the big buttons.
+- **Ranking:** the card is ongoing, colourised, category workout and on the DEFAULT channel, so it is
+  normally the top notification, which the shade shows expanded. Whether One UI 8 expands it by default is
+  [device] (D-checks in §5.4).
+- **Acceptance:** pipeline state s21 also asserts the primary button (≥ 64 dp tall, full content width),
+  the secondary buttons (≥ 56 dp tall) and the expanded height (≤ 252 dp) at widths 360, 384 and 411 dp
+  and font scales 1.0, 1.3 and 2.0. The screenshots are reviewed for looks, not only for sizes.
+
 **Inputs.** The critique (`docs/v3-research/workout-ux-critique.md`), the emulator screenshots and
 `info_*.txt` files from `notification-shots.yml` on API 36.0 and API 34, the code at the time of writing,
 and V3-SPEC §5, §6.5, §7, §9 and §10. Where this document and the critique disagree, this document wins.
