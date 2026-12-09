@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { SessionExercise, WorkoutSet } from '@/core/types'
-import { watchCommandToNative } from '@/native/workoutSession'
+import { setIdForStepKey, stepKey, watchCommandToNative } from '@/native/workoutSession'
 import { buildPlan, focusReducer, initFocusState, type FocusState } from './machine'
-import { toSessionPlan, toSnapshot, toWatchState, weightLabel } from './sessionPlan'
+import { cutAtWord, memoText, toSessionPlan, toSnapshot, toWatchState, weekNumber, weightLabel } from './sessionPlan'
 
 const T0 = 5_000_000
 const se = (id: string, restSec: number, group: string | null = null): SessionExercise => ({ id, exerciseId: id, repMin: 8, repMax: 12, restSec, supersetGroup: group })
@@ -129,5 +129,173 @@ describe('watchCommandToNative', () => {
     expect(watchCommandToNative({ t: 'cmd', p: 1, c: 'reps', v: 9, rv: 1 })).toEqual({ c: 'reps', v: 9 })
     expect(watchCommandToNative({ t: 'cmd', p: 1, c: 'reps', rv: 1 })).toBeNull()
     expect(watchCommandToNative({ t: 'cmd', p: 1, c: 'finish', rv: 1 })).toEqual({ c: 'finish' })
+  })
+})
+
+describe('v3: memo, week number', () => {
+  it('cuts at a word boundary', () => {
+    expect(cutAtWord('מושב 3 · אחיזה רחבה', 40)).toBe('מושב 3 · אחיזה רחבה')
+    expect(cutAtWord('מושב 3 · אחיזה רחבה', 12)).toBe('מושב 3') // never ends on the separator
+    expect(cutAtWord('Seat 3 · wide grip', 14)).toBe('Seat 3 · wide')
+    expect(cutAtWord('Supercalifragilistic', 10)).toBe('Supercalif') // one long word: a hard cut
+    expect(cutAtWord('  a  ', 10)).toBe('a')
+  })
+
+  it('joins the memo items "key value" with " · "', () => {
+    expect(memoText([{ key: 'מושב', value: '3' }, { key: 'אחיזה', value: 'רחבה' }])).toBe('מושב 3 · אחיזה רחבה')
+    expect(memoText([{ key: '', value: 'V' }, { key: 'pin', value: '' }, { key: ' ', value: ' ' }])).toBe('V · pin')
+    expect(memoText(undefined)).toBe('')
+    const long = Array.from({ length: 8 }, (_, i) => ({ key: `item${i}`, value: 'value' }))
+    expect(memoText(long).length).toBeLessThanOrEqual(40)
+  })
+
+  it('counts this lifting workout in its week', () => {
+    const week = 1_000_000
+    const others = [
+      { id: 'a', startedAt: week + 10 },
+      { id: 'b', startedAt: week + 20, kind: 'stretch' }, // a stretch session does not count
+      { id: 'c', startedAt: week - 5 }, // last week
+      { id: 'd', startedAt: week + 500 }, // later than this one
+      { id: 'self', startedAt: week + 100 },
+    ]
+    expect(weekNumber(week + 100, week, others, 'self')).toBe(2)
+    expect(weekNumber(week, week, [], 'self')).toBe(1)
+  })
+})
+
+describe('v3: plan and snapshot fields', () => {
+  const v3 = {
+    ...opts,
+    notificationStyle: 'card' as const,
+    debugForceLive: true,
+    garminRecord: false,
+    earbudChime: true,
+    weekNo: 3,
+    memos: new Map([['bench', [{ key: 'מושב', value: '3' }]]]),
+    incrementKg: [2.5, 1],
+  }
+
+  it('sends the settings, the week, and per step the memo, superset, targetReps and incrementKg', () => {
+    const p = toSessionPlan(plan, initFocusState(plan, T0), v3)
+    expect(p).toMatchObject({ notificationStyle: 'card', debugForceLive: true, garminRecord: false, earbudChime: true, weekNo: 3 })
+    expect(p.steps[0]).toMatchObject({ setId: 'w1', memo: 'מושב 3', superset: false, targetReps: 12, incrementKg: 2.5 })
+    expect(p.steps[3]).toMatchObject({ setId: 'c1', superset: false, targetReps: 12, incrementKg: 1 })
+    expect(p.steps[3]).not.toHaveProperty('memo')
+    // Without the v3 options the plan is what v2 sent (plus the always-derived step fields).
+    const old = toSessionPlan(plan, initFocusState(plan, T0), opts)
+    for (const k of ['notificationStyle', 'debugForceLive', 'garminRecord', 'earbudChime', 'weekNo']) expect(old).not.toHaveProperty(k)
+    expect(old.steps[0].incrementKg).toBeNull()
+  })
+
+  it('marks the step after a 0 s superset transition, not a drop set or an exercise change', () => {
+    const ss = buildPlan({
+      session: { id: 'ss', startedAt: T0, title: 'B', exercises: [se('bench', 60, 'g'), se('curl', 60, 'g')] },
+      sets: [row('a1', 'bench', 0), row('a2', 'bench', 1), row('c1', 'curl', 0), row('c2', 'curl', 1, 'drop')],
+      exercise: (id) => ({ name: names[id], logType: 'weight_reps' }),
+      ghosts: {},
+    })
+    const ready = toSessionPlan(ss, initFocusState(ss, T0), opts)
+    expect(ready.steps.map((x) => [x.setId, x.restAfterSec, x.superset])).toEqual([
+      ['a1', 0, false],
+      ['c1', 60, true],
+      ['a2', 0, false],
+      ['c2', 0, false], // a drop set: its own 0 s
+    ])
+    // In the 0 s rest after a1, the first step (c1) is the superset partner.
+    let s = initFocusState(ss, T0)
+    s = focusReducer(ss, focusReducer(ss, s, { type: 'TAP', at: T0 }).state, { type: 'TAP', at: T0 + 20_000 }).state
+    expect(toSessionPlan(ss, s, opts).steps[0]).toMatchObject({ setId: 'c1', superset: true })
+  })
+
+  it('timed exercises have no targetReps and no weight step', () => {
+    const tp = buildPlan({
+      session: { id: 't', startedAt: T0, title: 'B', exercises: [se('plank', 60)] },
+      sets: [row('p1', 'plank', 0)],
+      exercise: () => ({ name: { he: 'פלאנק', en: 'Plank' }, logType: 'duration' }),
+      ghosts: { p1: { weightKg: null, reps: null, durationSec: 45 } },
+    })
+    expect(toSessionPlan(tp, initFocusState(tp, T0), { ...opts, incrementKg: [2.5] }).steps[0]).toMatchObject({ targetReps: null, incrementKg: null, durationSec: 45 })
+  })
+
+  it('the snapshot carries lastLogAt, the GO target in rest, and the logged set in full', () => {
+    let s = tap(tap(initFocusState(plan, T0), T0), T0 + 30_000) // w1 logged: rest before b1
+    s = focusReducer(plan, s, { type: 'SET_NEXT', at: T0 + 35_000, setId: 'b1', reps: 6 }).state
+    const snap = toSnapshot(plan, s)
+    expect(snap.lastLogAt).toBe(T0 + 30_000)
+    expect(snap.next).toEqual({ reps: 6 })
+    expect(snap.logged).toEqual({ setId: 'w1', exercise: names.bench, setNo: 1, setCount: 1, exerciseIndex: 0, reps: 8, weightKg: 40 })
+    expect(snap).not.toHaveProperty('prCount')
+    // A LOG from the card: its source; the app's moments when they are about this set.
+    s = focusReducer(plan, s, { type: 'LOG', at: T0 + 60_000, setId: 'b1', source: 'notification' }).state
+    const logged = toSnapshot(plan, s, { setId: 'b1', pr: true, moment: 'moreKg', momentValue: 2.5, prCount: 2 })
+    expect(logged.logged).toMatchObject({ setId: 'b1', reps: 6, weightKg: 80, source: 'notification', pr: true, moment: 'moreKg', momentValue: 2.5 })
+    expect(logged.prCount).toBe(2)
+    expect(logged).not.toHaveProperty('next') // a new cursor: the GO edit was logged with b1
+    expect(toSnapshot(plan, s, { setId: 'w1', pr: true }).logged).not.toHaveProperty('pr') // about another set
+    // Outside a rest: no next, no logged.
+    const ready = toSnapshot(plan, initFocusState(plan, T0))
+    expect(ready.lastLogAt).toBeNull()
+    expect(ready).not.toHaveProperty('next')
+  })
+})
+
+describe('v3: watch keys (V3-WORKOUT-UX §2.8)', () => {
+  const v3 = { ...opts, memos: new Map([['curl', [{ key: 'Cable', value: 'low, rope attachment' }]]]) }
+  const watch = (s: FocusState, now: number, extras?: Parameters<typeof toSnapshot>[2]) => toWatchState(toSessionPlan(plan, s, v3), toSnapshot(plan, s, extras), now)
+
+  it('sends ot and sk in every state with a cursor set; nr, gn and pr in rest', () => {
+    const ready = initFocusState(plan, T0)
+    const w0 = watch(ready, T0)
+    expect(w0).toMatchObject({ ot: 1, sk: 0 }) // w1: exercise 0, set 0
+    expect(w0).not.toHaveProperty('nr')
+    expect(w0).not.toHaveProperty('gn')
+    let s = tap(tap(ready, T0), T0 + 30_000)
+    s = focusReducer(plan, s, { type: 'SET_NEXT', at: T0 + 35_000, setId: 'b1', reps: 7 }).state
+    const rest = watch(s, T0 + 40_000, { setId: 'w1', pr: true })
+    expect(rest).toMatchObject({ ot: 1, sk: 1, nr: 7, gn: 1, pr: 1, r: 8 }) // r: the logged set's reps (v2)
+    expect(rest).not.toHaveProperty('mm') // the same exercise: no station card
+  })
+
+  it('sends the memo in REST · next exercise and GO · intro, cut to 24 characters', () => {
+    let s = tap(tap(initFocusState(plan, T0), T0), T0 + 30_000)
+    s = focusReducer(plan, s, { type: 'LOG', at: T0 + 200_000, setId: 'b1' }).state
+    s = focusReducer(plan, s, { type: 'LOG', at: T0 + 330_000, setId: 'b2' }).state // rest before c1
+    const rest = watch(s, T0 + 340_000)
+    expect(rest).toMatchObject({ ph: 'rest', sk: 100, mm: 'Cable low, rope' })
+    expect(rest.mm!.length).toBeLessThanOrEqual(24)
+    expect(watch(s, T0 + 460_000).mm).toBe('Cable low, rope') // GO · intro after the rest
+    const skipped = focusReducer(plan, initFocusState(plan, T0), { type: 'SKIP_EXERCISE', at: T0 + 1_000 }).state
+    expect(watch(skipped, T0 + 2_000)).toMatchObject({ ph: 'ready', sk: 100, mm: 'Cable low, rope' })
+  })
+
+  it('sends ot but no sk once done', () => {
+    let s = initFocusState(plan, T0)
+    s = focusReducer(plan, s, { type: 'FINISH', at: T0 + 1_000 }).state
+    const w = watch(s, T0 + 2_000)
+    expect(w.ot).toBe(1)
+    expect(w).not.toHaveProperty('sk')
+  })
+})
+
+describe('v3: watch commands log / nreps', () => {
+  const p = toSessionPlan(plan, initFocusState(plan, T0), opts)
+  it('maps the step key to the set id through the plan', () => {
+    expect(stepKey(p.steps[2])).toBe(2) // b2: exercise 0, set 2
+    expect(setIdForStepKey(p, 100)).toBe('c1')
+    expect(setIdForStepKey(p, 5)).toBeNull()
+    expect(setIdForStepKey(p, '1')).toBeNull()
+    expect(setIdForStepKey(null, 1)).toBeNull()
+  })
+
+  it('turns log and nreps into log / next of that set, and drops a key the plan does not know', () => {
+    expect(watchCommandToNative({ t: 'cmd', p: 1, c: 'log', rv: 3, sk: 1 }, p)).toEqual({ c: 'log', id: 'b1' })
+    expect(watchCommandToNative({ t: 'cmd', p: 1, c: 'nreps', v: 7.4, rv: 3, sk: 100 }, p)).toEqual({ c: 'next', id: 'c1', r: 7 })
+    expect(watchCommandToNative({ t: 'cmd', p: 1, c: 'log', rv: 3, sk: 999 }, p)).toBeNull() // stale watch
+    expect(watchCommandToNative({ t: 'cmd', p: 1, c: 'log', rv: 3 }, p)).toBeNull()
+    expect(watchCommandToNative({ t: 'cmd', p: 1, c: 'log', rv: 3, sk: 1 })).toBeNull() // no plan
+    expect(watchCommandToNative({ t: 'cmd', p: 1, c: 'nreps', rv: 3, sk: 1 }, p)).toBeNull()
+    expect(watchCommandToNative({ t: 'cmd', p: 1, c: 'nreps', v: -1, rv: 3, sk: 1 }, p)).toBeNull()
+    // v2 commands are unchanged
+    expect(watchCommandToNative({ t: 'cmd', p: 1, c: 'start', rv: 3 }, p)).toEqual({ c: 'start' })
   })
 })

@@ -1,0 +1,4347 @@
+{
+ "version": 1,
+ "about": "Generated from src/features/focus/__fixtures__/liveViewCases.ts (V3-CONTRACTS §11.3). Do not edit by hand.",
+ "constants": {
+  "UNDO_WINDOW_MS": 15000,
+  "LOG_GUARD_MS": 2000,
+  "LAST10_MS": 10000,
+  "LATE_MS": 1000
+ },
+ "plans": {
+  "strength-1": {
+   "v": 1,
+   "sessionId": "strength",
+   "title": "A",
+   "startedAt": 1749999400000,
+   "units": "kg",
+   "locale": "he",
+   "watchLanguage": "en",
+   "steps": [
+    {
+     "setId": "w1",
+     "exerciseIndex": 0,
+     "setIndex": 0,
+     "exerciseId": "bench",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "exerciseNo": 1,
+     "exerciseCount": 2,
+     "setNo": 1,
+     "setCount": 1,
+     "kind": "warmup",
+     "weightKg": 40,
+     "weightLabel": {
+      "he": "40 ק״ג",
+      "en": "40 kg"
+     },
+     "reps": 8,
+     "durationSec": null,
+     "restAfterSec": 120,
+     "memo": "מושב 3 · אחיזה רחבה",
+     "superset": false,
+     "targetReps": 12,
+     "incrementKg": 2.5
+    },
+    {
+     "setId": "b1",
+     "exerciseIndex": 0,
+     "setIndex": 1,
+     "exerciseId": "bench",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "exerciseNo": 1,
+     "exerciseCount": 2,
+     "setNo": 1,
+     "setCount": 2,
+     "kind": "normal",
+     "weightKg": 80,
+     "weightLabel": {
+      "he": "80 ק״ג",
+      "en": "80 kg"
+     },
+     "reps": 8,
+     "durationSec": null,
+     "restAfterSec": 120,
+     "memo": "מושב 3 · אחיזה רחבה",
+     "superset": false,
+     "targetReps": 12,
+     "incrementKg": 2.5
+    },
+    {
+     "setId": "b2",
+     "exerciseIndex": 0,
+     "setIndex": 2,
+     "exerciseId": "bench",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "exerciseNo": 1,
+     "exerciseCount": 2,
+     "setNo": 2,
+     "setCount": 2,
+     "kind": "normal",
+     "weightKg": 80,
+     "weightLabel": {
+      "he": "80 ק״ג",
+      "en": "80 kg"
+     },
+     "reps": 8,
+     "durationSec": null,
+     "restAfterSec": 120,
+     "memo": "מושב 3 · אחיזה רחבה",
+     "superset": false,
+     "targetReps": 12,
+     "incrementKg": 2.5
+    },
+    {
+     "setId": "c1",
+     "exerciseIndex": 1,
+     "setIndex": 0,
+     "exerciseId": "curl",
+     "exercise": {
+      "he": "כפיפת מרפקים",
+      "en": "Curl"
+     },
+     "exerciseNo": 2,
+     "exerciseCount": 2,
+     "setNo": 1,
+     "setCount": 2,
+     "kind": "normal",
+     "weightKg": 12.5,
+     "weightLabel": {
+      "he": "12.5 ק״ג לכל יד",
+      "en": "12.5 kg/hand"
+     },
+     "reps": 10,
+     "durationSec": null,
+     "restAfterSec": 90,
+     "memo": "כבל נמוך",
+     "superset": false,
+     "targetReps": 12,
+     "incrementKg": 1
+    },
+    {
+     "setId": "c2",
+     "exerciseIndex": 1,
+     "setIndex": 1,
+     "exerciseId": "curl",
+     "exercise": {
+      "he": "כפיפת מרפקים",
+      "en": "Curl"
+     },
+     "exerciseNo": 2,
+     "exerciseCount": 2,
+     "setNo": 2,
+     "setCount": 2,
+     "kind": "normal",
+     "weightKg": 12.5,
+     "weightLabel": {
+      "he": "12.5 ק״ג לכל יד",
+      "en": "12.5 kg/hand"
+     },
+     "reps": 10,
+     "durationSec": null,
+     "restAfterSec": 0,
+     "memo": "כבל נמוך",
+     "superset": false,
+     "targetReps": 12,
+     "incrementKg": 1
+    }
+   ],
+   "setsTotal": 5,
+   "exerciseCount": 2,
+   "mediaControl": true,
+   "garmin": true,
+   "exerciseSets": [
+    {
+     "total": 3,
+     "done": 0
+    },
+    {
+     "total": 2,
+     "done": 0
+    }
+   ],
+   "notificationStyle": "auto",
+   "garminRecord": true,
+   "earbudChime": true,
+   "weekNo": 3
+  },
+  "strength-2": {
+   "v": 1,
+   "sessionId": "strength",
+   "title": "A",
+   "startedAt": 1749999400000,
+   "units": "kg",
+   "locale": "he",
+   "watchLanguage": "en",
+   "steps": [
+    {
+     "setId": "b1",
+     "exerciseIndex": 0,
+     "setIndex": 1,
+     "exerciseId": "bench",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "exerciseNo": 1,
+     "exerciseCount": 2,
+     "setNo": 1,
+     "setCount": 2,
+     "kind": "normal",
+     "weightKg": 80,
+     "weightLabel": {
+      "he": "80 ק״ג",
+      "en": "80 kg"
+     },
+     "reps": 8,
+     "durationSec": null,
+     "restAfterSec": 120,
+     "memo": "מושב 3 · אחיזה רחבה",
+     "superset": false,
+     "targetReps": 12,
+     "incrementKg": 2.5
+    },
+    {
+     "setId": "b2",
+     "exerciseIndex": 0,
+     "setIndex": 2,
+     "exerciseId": "bench",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "exerciseNo": 1,
+     "exerciseCount": 2,
+     "setNo": 2,
+     "setCount": 2,
+     "kind": "normal",
+     "weightKg": 80,
+     "weightLabel": {
+      "he": "80 ק״ג",
+      "en": "80 kg"
+     },
+     "reps": 8,
+     "durationSec": null,
+     "restAfterSec": 120,
+     "memo": "מושב 3 · אחיזה רחבה",
+     "superset": false,
+     "targetReps": 12,
+     "incrementKg": 2.5
+    },
+    {
+     "setId": "c1",
+     "exerciseIndex": 1,
+     "setIndex": 0,
+     "exerciseId": "curl",
+     "exercise": {
+      "he": "כפיפת מרפקים",
+      "en": "Curl"
+     },
+     "exerciseNo": 2,
+     "exerciseCount": 2,
+     "setNo": 1,
+     "setCount": 2,
+     "kind": "normal",
+     "weightKg": 12.5,
+     "weightLabel": {
+      "he": "12.5 ק״ג לכל יד",
+      "en": "12.5 kg/hand"
+     },
+     "reps": 10,
+     "durationSec": null,
+     "restAfterSec": 90,
+     "memo": "כבל נמוך",
+     "superset": false,
+     "targetReps": 12,
+     "incrementKg": 1
+    },
+    {
+     "setId": "c2",
+     "exerciseIndex": 1,
+     "setIndex": 1,
+     "exerciseId": "curl",
+     "exercise": {
+      "he": "כפיפת מרפקים",
+      "en": "Curl"
+     },
+     "exerciseNo": 2,
+     "exerciseCount": 2,
+     "setNo": 2,
+     "setCount": 2,
+     "kind": "normal",
+     "weightKg": 12.5,
+     "weightLabel": {
+      "he": "12.5 ק״ג לכל יד",
+      "en": "12.5 kg/hand"
+     },
+     "reps": 10,
+     "durationSec": null,
+     "restAfterSec": 0,
+     "memo": "כבל נמוך",
+     "superset": false,
+     "targetReps": 12,
+     "incrementKg": 1
+    }
+   ],
+   "setsTotal": 5,
+   "exerciseCount": 2,
+   "mediaControl": true,
+   "garmin": true,
+   "exerciseSets": [
+    {
+     "total": 3,
+     "done": 1
+    },
+    {
+     "total": 2,
+     "done": 0
+    }
+   ],
+   "notificationStyle": "auto",
+   "garminRecord": true,
+   "earbudChime": true,
+   "weekNo": 3
+  },
+  "strength-3": {
+   "v": 1,
+   "sessionId": "strength",
+   "title": "A",
+   "startedAt": 1749999400000,
+   "units": "kg",
+   "locale": "he",
+   "watchLanguage": "en",
+   "steps": [
+    {
+     "setId": "c1",
+     "exerciseIndex": 1,
+     "setIndex": 0,
+     "exerciseId": "curl",
+     "exercise": {
+      "he": "כפיפת מרפקים",
+      "en": "Curl"
+     },
+     "exerciseNo": 2,
+     "exerciseCount": 2,
+     "setNo": 1,
+     "setCount": 2,
+     "kind": "normal",
+     "weightKg": 12.5,
+     "weightLabel": {
+      "he": "12.5 ק״ג לכל יד",
+      "en": "12.5 kg/hand"
+     },
+     "reps": 10,
+     "durationSec": null,
+     "restAfterSec": 90,
+     "memo": "כבל נמוך",
+     "superset": false,
+     "targetReps": 12,
+     "incrementKg": 1
+    },
+    {
+     "setId": "c2",
+     "exerciseIndex": 1,
+     "setIndex": 1,
+     "exerciseId": "curl",
+     "exercise": {
+      "he": "כפיפת מרפקים",
+      "en": "Curl"
+     },
+     "exerciseNo": 2,
+     "exerciseCount": 2,
+     "setNo": 2,
+     "setCount": 2,
+     "kind": "normal",
+     "weightKg": 12.5,
+     "weightLabel": {
+      "he": "12.5 ק״ג לכל יד",
+      "en": "12.5 kg/hand"
+     },
+     "reps": 10,
+     "durationSec": null,
+     "restAfterSec": 0,
+     "memo": "כבל נמוך",
+     "superset": false,
+     "targetReps": 12,
+     "incrementKg": 1
+    }
+   ],
+   "setsTotal": 2,
+   "exerciseCount": 2,
+   "mediaControl": true,
+   "garmin": true,
+   "exerciseSets": [
+    {
+     "total": 0,
+     "done": 0
+    },
+    {
+     "total": 2,
+     "done": 0
+    }
+   ],
+   "notificationStyle": "auto",
+   "garminRecord": true,
+   "earbudChime": true,
+   "weekNo": 3
+  },
+  "strength-4": {
+   "v": 1,
+   "sessionId": "strength",
+   "title": "A",
+   "startedAt": 1749999400000,
+   "units": "kg",
+   "locale": "he",
+   "watchLanguage": "en",
+   "steps": [
+    {
+     "setId": "b2",
+     "exerciseIndex": 0,
+     "setIndex": 2,
+     "exerciseId": "bench",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "exerciseNo": 1,
+     "exerciseCount": 2,
+     "setNo": 2,
+     "setCount": 2,
+     "kind": "normal",
+     "weightKg": 80,
+     "weightLabel": {
+      "he": "80 ק״ג",
+      "en": "80 kg"
+     },
+     "reps": 8,
+     "durationSec": null,
+     "restAfterSec": 120,
+     "memo": "מושב 3 · אחיזה רחבה",
+     "superset": false,
+     "targetReps": 12,
+     "incrementKg": 2.5
+    },
+    {
+     "setId": "c1",
+     "exerciseIndex": 1,
+     "setIndex": 0,
+     "exerciseId": "curl",
+     "exercise": {
+      "he": "כפיפת מרפקים",
+      "en": "Curl"
+     },
+     "exerciseNo": 2,
+     "exerciseCount": 2,
+     "setNo": 1,
+     "setCount": 2,
+     "kind": "normal",
+     "weightKg": 12.5,
+     "weightLabel": {
+      "he": "12.5 ק״ג לכל יד",
+      "en": "12.5 kg/hand"
+     },
+     "reps": 10,
+     "durationSec": null,
+     "restAfterSec": 90,
+     "memo": "כבל נמוך",
+     "superset": false,
+     "targetReps": 12,
+     "incrementKg": 1
+    },
+    {
+     "setId": "c2",
+     "exerciseIndex": 1,
+     "setIndex": 1,
+     "exerciseId": "curl",
+     "exercise": {
+      "he": "כפיפת מרפקים",
+      "en": "Curl"
+     },
+     "exerciseNo": 2,
+     "exerciseCount": 2,
+     "setNo": 2,
+     "setCount": 2,
+     "kind": "normal",
+     "weightKg": 12.5,
+     "weightLabel": {
+      "he": "12.5 ק״ג לכל יד",
+      "en": "12.5 kg/hand"
+     },
+     "reps": 10,
+     "durationSec": null,
+     "restAfterSec": 0,
+     "memo": "כבל נמוך",
+     "superset": false,
+     "targetReps": 12,
+     "incrementKg": 1
+    }
+   ],
+   "setsTotal": 5,
+   "exerciseCount": 2,
+   "mediaControl": true,
+   "garmin": true,
+   "exerciseSets": [
+    {
+     "total": 3,
+     "done": 2
+    },
+    {
+     "total": 2,
+     "done": 0
+    }
+   ],
+   "notificationStyle": "auto",
+   "garminRecord": true,
+   "earbudChime": true,
+   "weekNo": 3
+  },
+  "strength-5": {
+   "v": 1,
+   "sessionId": "strength",
+   "title": "A",
+   "startedAt": 1749999400000,
+   "units": "kg",
+   "locale": "he",
+   "watchLanguage": "en",
+   "steps": [
+    {
+     "setId": "c1",
+     "exerciseIndex": 1,
+     "setIndex": 0,
+     "exerciseId": "curl",
+     "exercise": {
+      "he": "כפיפת מרפקים",
+      "en": "Curl"
+     },
+     "exerciseNo": 2,
+     "exerciseCount": 2,
+     "setNo": 1,
+     "setCount": 2,
+     "kind": "normal",
+     "weightKg": 12.5,
+     "weightLabel": {
+      "he": "12.5 ק״ג לכל יד",
+      "en": "12.5 kg/hand"
+     },
+     "reps": 10,
+     "durationSec": null,
+     "restAfterSec": 90,
+     "memo": "כבל נמוך",
+     "superset": false,
+     "targetReps": 12,
+     "incrementKg": 1
+    },
+    {
+     "setId": "c2",
+     "exerciseIndex": 1,
+     "setIndex": 1,
+     "exerciseId": "curl",
+     "exercise": {
+      "he": "כפיפת מרפקים",
+      "en": "Curl"
+     },
+     "exerciseNo": 2,
+     "exerciseCount": 2,
+     "setNo": 2,
+     "setCount": 2,
+     "kind": "normal",
+     "weightKg": 12.5,
+     "weightLabel": {
+      "he": "12.5 ק״ג לכל יד",
+      "en": "12.5 kg/hand"
+     },
+     "reps": 10,
+     "durationSec": null,
+     "restAfterSec": 0,
+     "memo": "כבל נמוך",
+     "superset": false,
+     "targetReps": 12,
+     "incrementKg": 1
+    }
+   ],
+   "setsTotal": 5,
+   "exerciseCount": 2,
+   "mediaControl": true,
+   "garmin": true,
+   "exerciseSets": [
+    {
+     "total": 3,
+     "done": 3
+    },
+    {
+     "total": 2,
+     "done": 0
+    }
+   ],
+   "notificationStyle": "auto",
+   "garminRecord": true,
+   "earbudChime": true,
+   "weekNo": 3
+  },
+  "strength-6": {
+   "v": 1,
+   "sessionId": "strength",
+   "title": "A",
+   "startedAt": 1749999400000,
+   "units": "kg",
+   "locale": "he",
+   "watchLanguage": "en",
+   "steps": [
+    {
+     "setId": "w1",
+     "exerciseIndex": 0,
+     "setIndex": 0,
+     "exerciseId": "bench",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "exerciseNo": 1,
+     "exerciseCount": 2,
+     "setNo": 1,
+     "setCount": 1,
+     "kind": "warmup",
+     "weightKg": 40,
+     "weightLabel": {
+      "he": "40 ק״ג",
+      "en": "40 kg"
+     },
+     "reps": 8,
+     "durationSec": null,
+     "restAfterSec": 120,
+     "memo": "מושב 3 · אחיזה רחבה",
+     "superset": false,
+     "targetReps": 12,
+     "incrementKg": 2.5
+    },
+    {
+     "setId": "b1",
+     "exerciseIndex": 0,
+     "setIndex": 1,
+     "exerciseId": "bench",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "exerciseNo": 1,
+     "exerciseCount": 2,
+     "setNo": 1,
+     "setCount": 2,
+     "kind": "normal",
+     "weightKg": 80,
+     "weightLabel": {
+      "he": "80 ק״ג",
+      "en": "80 kg"
+     },
+     "reps": 8,
+     "durationSec": null,
+     "restAfterSec": 120,
+     "memo": "מושב 3 · אחיזה רחבה",
+     "superset": false,
+     "targetReps": 12,
+     "incrementKg": 2.5
+    },
+    {
+     "setId": "b2",
+     "exerciseIndex": 0,
+     "setIndex": 2,
+     "exerciseId": "bench",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "exerciseNo": 1,
+     "exerciseCount": 2,
+     "setNo": 2,
+     "setCount": 2,
+     "kind": "normal",
+     "weightKg": 80,
+     "weightLabel": {
+      "he": "80 ק״ג",
+      "en": "80 kg"
+     },
+     "reps": 8,
+     "durationSec": null,
+     "restAfterSec": 120,
+     "memo": "מושב 3 · אחיזה רחבה",
+     "superset": false,
+     "targetReps": 12,
+     "incrementKg": 2.5
+    },
+    {
+     "setId": "c1",
+     "exerciseIndex": 1,
+     "setIndex": 0,
+     "exerciseId": "curl",
+     "exercise": {
+      "he": "כפיפת מרפקים",
+      "en": "Curl"
+     },
+     "exerciseNo": 2,
+     "exerciseCount": 2,
+     "setNo": 1,
+     "setCount": 2,
+     "kind": "normal",
+     "weightKg": 12.5,
+     "weightLabel": {
+      "he": "12.5 ק״ג לכל יד",
+      "en": "12.5 kg/hand"
+     },
+     "reps": 10,
+     "durationSec": null,
+     "restAfterSec": 90,
+     "memo": "כבל נמוך",
+     "superset": false,
+     "targetReps": 12,
+     "incrementKg": 1
+    },
+    {
+     "setId": "c2",
+     "exerciseIndex": 1,
+     "setIndex": 1,
+     "exerciseId": "curl",
+     "exercise": {
+      "he": "כפיפת מרפקים",
+      "en": "Curl"
+     },
+     "exerciseNo": 2,
+     "exerciseCount": 2,
+     "setNo": 2,
+     "setCount": 2,
+     "kind": "normal",
+     "weightKg": 12.5,
+     "weightLabel": {
+      "he": "12.5 ק״ג לכל יד",
+      "en": "12.5 kg/hand"
+     },
+     "reps": 10,
+     "durationSec": null,
+     "restAfterSec": 0,
+     "memo": "כבל נמוך",
+     "superset": false,
+     "targetReps": 12,
+     "incrementKg": 1
+    }
+   ],
+   "setsTotal": 5,
+   "exerciseCount": 2,
+   "mediaControl": true,
+   "garmin": true,
+   "notificationStyle": "auto",
+   "garminRecord": true,
+   "earbudChime": true,
+   "weekNo": 3
+  },
+  "strength-7": {
+   "v": 1,
+   "sessionId": "strength",
+   "title": "A",
+   "startedAt": 1749999400000,
+   "units": "kg",
+   "locale": "he",
+   "watchLanguage": "en",
+   "steps": [
+    {
+     "setId": "b1",
+     "exerciseIndex": 0,
+     "setIndex": 1,
+     "exerciseId": "bench",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "exerciseNo": 1,
+     "exerciseCount": 2,
+     "setNo": 1,
+     "setCount": 2,
+     "kind": "normal",
+     "weightKg": 80,
+     "weightLabel": {
+      "he": "80 ק״ג",
+      "en": "80 kg"
+     },
+     "reps": 8,
+     "durationSec": null,
+     "restAfterSec": 120,
+     "memo": "מושב 3 · אחיזה רחבה",
+     "superset": false,
+     "targetReps": 12,
+     "incrementKg": 2.5
+    },
+    {
+     "setId": "b2",
+     "exerciseIndex": 0,
+     "setIndex": 2,
+     "exerciseId": "bench",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "exerciseNo": 1,
+     "exerciseCount": 2,
+     "setNo": 2,
+     "setCount": 2,
+     "kind": "normal",
+     "weightKg": 80,
+     "weightLabel": {
+      "he": "80 ק״ג",
+      "en": "80 kg"
+     },
+     "reps": 8,
+     "durationSec": null,
+     "restAfterSec": 120,
+     "memo": "מושב 3 · אחיזה רחבה",
+     "superset": false,
+     "targetReps": 12,
+     "incrementKg": 2.5
+    },
+    {
+     "setId": "c1",
+     "exerciseIndex": 1,
+     "setIndex": 0,
+     "exerciseId": "curl",
+     "exercise": {
+      "he": "כפיפת מרפקים",
+      "en": "Curl"
+     },
+     "exerciseNo": 2,
+     "exerciseCount": 2,
+     "setNo": 1,
+     "setCount": 2,
+     "kind": "normal",
+     "weightKg": 12.5,
+     "weightLabel": {
+      "he": "12.5 ק״ג לכל יד",
+      "en": "12.5 kg/hand"
+     },
+     "reps": 10,
+     "durationSec": null,
+     "restAfterSec": 90,
+     "memo": "כבל נמוך",
+     "superset": false,
+     "targetReps": 12,
+     "incrementKg": 1
+    },
+    {
+     "setId": "c2",
+     "exerciseIndex": 1,
+     "setIndex": 1,
+     "exerciseId": "curl",
+     "exercise": {
+      "he": "כפיפת מרפקים",
+      "en": "Curl"
+     },
+     "exerciseNo": 2,
+     "exerciseCount": 2,
+     "setNo": 2,
+     "setCount": 2,
+     "kind": "normal",
+     "weightKg": 12.5,
+     "weightLabel": {
+      "he": "12.5 ק״ג לכל יד",
+      "en": "12.5 kg/hand"
+     },
+     "reps": 10,
+     "durationSec": null,
+     "restAfterSec": 0,
+     "memo": "כבל נמוך",
+     "superset": false,
+     "targetReps": 12,
+     "incrementKg": 1
+    }
+   ],
+   "setsTotal": 5,
+   "exerciseCount": 2,
+   "mediaControl": true,
+   "garmin": true,
+   "notificationStyle": "auto",
+   "garminRecord": true,
+   "earbudChime": true,
+   "weekNo": 3
+  },
+  "strength-8": {
+   "v": 1,
+   "sessionId": "strength",
+   "title": "A",
+   "startedAt": 1749999400000,
+   "units": "kg",
+   "locale": "he",
+   "watchLanguage": "en",
+   "steps": [],
+   "setsTotal": 5,
+   "exerciseCount": 2,
+   "mediaControl": true,
+   "garmin": true,
+   "exerciseSets": [
+    {
+     "total": 3,
+     "done": 3
+    },
+    {
+     "total": 2,
+     "done": 2
+    }
+   ],
+   "notificationStyle": "auto",
+   "garminRecord": true,
+   "earbudChime": true,
+   "weekNo": 3
+  },
+  "superset-9": {
+   "v": 1,
+   "sessionId": "superset",
+   "title": "A",
+   "startedAt": 1749999400000,
+   "units": "kg",
+   "locale": "he",
+   "watchLanguage": "en",
+   "steps": [
+    {
+     "setId": "r1",
+     "exerciseIndex": 1,
+     "setIndex": 0,
+     "exerciseId": "row",
+     "exercise": {
+      "he": "חתירה",
+      "en": "Row"
+     },
+     "exerciseNo": 2,
+     "exerciseCount": 2,
+     "setNo": 1,
+     "setCount": 2,
+     "kind": "normal",
+     "weightKg": 30,
+     "weightLabel": {
+      "he": "30 ק״ג",
+      "en": "30 kg"
+     },
+     "reps": 10,
+     "durationSec": null,
+     "restAfterSec": 60,
+     "memo": "ידית V",
+     "superset": true,
+     "targetReps": 12,
+     "incrementKg": 1
+    },
+    {
+     "setId": "a2",
+     "exerciseIndex": 0,
+     "setIndex": 1,
+     "exerciseId": "press",
+     "exercise": {
+      "he": "לחיצת כתפיים",
+      "en": "Shoulder press"
+     },
+     "exerciseNo": 1,
+     "exerciseCount": 2,
+     "setNo": 2,
+     "setCount": 2,
+     "kind": "normal",
+     "weightKg": 20,
+     "weightLabel": {
+      "he": "20 ק״ג",
+      "en": "20 kg"
+     },
+     "reps": 10,
+     "durationSec": null,
+     "restAfterSec": 0,
+     "superset": false,
+     "targetReps": 12,
+     "incrementKg": 2.5
+    },
+    {
+     "setId": "r2",
+     "exerciseIndex": 1,
+     "setIndex": 1,
+     "exerciseId": "row",
+     "exercise": {
+      "he": "חתירה",
+      "en": "Row"
+     },
+     "exerciseNo": 2,
+     "exerciseCount": 2,
+     "setNo": 2,
+     "setCount": 2,
+     "kind": "normal",
+     "weightKg": 30,
+     "weightLabel": {
+      "he": "30 ק״ג",
+      "en": "30 kg"
+     },
+     "reps": 10,
+     "durationSec": null,
+     "restAfterSec": 0,
+     "memo": "ידית V",
+     "superset": true,
+     "targetReps": 12,
+     "incrementKg": 1
+    }
+   ],
+   "setsTotal": 4,
+   "exerciseCount": 2,
+   "mediaControl": true,
+   "garmin": true,
+   "exerciseSets": [
+    {
+     "total": 2,
+     "done": 1
+    },
+    {
+     "total": 2,
+     "done": 0
+    }
+   ],
+   "notificationStyle": "auto",
+   "garminRecord": true,
+   "earbudChime": true,
+   "weekNo": 3
+  },
+  "superset-10": {
+   "v": 1,
+   "sessionId": "superset",
+   "title": "A",
+   "startedAt": 1749999400000,
+   "units": "kg",
+   "locale": "he",
+   "watchLanguage": "en",
+   "steps": [
+    {
+     "setId": "a2",
+     "exerciseIndex": 0,
+     "setIndex": 1,
+     "exerciseId": "press",
+     "exercise": {
+      "he": "לחיצת כתפיים",
+      "en": "Shoulder press"
+     },
+     "exerciseNo": 1,
+     "exerciseCount": 2,
+     "setNo": 2,
+     "setCount": 2,
+     "kind": "normal",
+     "weightKg": 20,
+     "weightLabel": {
+      "he": "20 ק״ג",
+      "en": "20 kg"
+     },
+     "reps": 10,
+     "durationSec": null,
+     "restAfterSec": 0,
+     "superset": false,
+     "targetReps": 12,
+     "incrementKg": 2.5
+    },
+    {
+     "setId": "r2",
+     "exerciseIndex": 1,
+     "setIndex": 1,
+     "exerciseId": "row",
+     "exercise": {
+      "he": "חתירה",
+      "en": "Row"
+     },
+     "exerciseNo": 2,
+     "exerciseCount": 2,
+     "setNo": 2,
+     "setCount": 2,
+     "kind": "normal",
+     "weightKg": 30,
+     "weightLabel": {
+      "he": "30 ק״ג",
+      "en": "30 kg"
+     },
+     "reps": 10,
+     "durationSec": null,
+     "restAfterSec": 0,
+     "memo": "ידית V",
+     "superset": true,
+     "targetReps": 12,
+     "incrementKg": 1
+    }
+   ],
+   "setsTotal": 4,
+   "exerciseCount": 2,
+   "mediaControl": true,
+   "garmin": true,
+   "exerciseSets": [
+    {
+     "total": 2,
+     "done": 1
+    },
+    {
+     "total": 2,
+     "done": 1
+    }
+   ],
+   "notificationStyle": "auto",
+   "garminRecord": true,
+   "earbudChime": true,
+   "weekNo": 3
+  },
+  "drop-11": {
+   "v": 1,
+   "sessionId": "drop",
+   "title": "A",
+   "startedAt": 1749999400000,
+   "units": "kg",
+   "locale": "he",
+   "watchLanguage": "en",
+   "steps": [
+    {
+     "setId": "f2",
+     "exerciseIndex": 0,
+     "setIndex": 1,
+     "exerciseId": "fly",
+     "exercise": {
+      "he": "פרפר",
+      "en": "Fly"
+     },
+     "exerciseNo": 1,
+     "exerciseCount": 2,
+     "setNo": 2,
+     "setCount": 2,
+     "kind": "drop",
+     "weightKg": 10,
+     "weightLabel": {
+      "he": "10 ק״ג",
+      "en": "10 kg"
+     },
+     "reps": 12,
+     "durationSec": null,
+     "restAfterSec": 90,
+     "superset": false,
+     "targetReps": 12,
+     "incrementKg": 2.5
+    },
+    {
+     "setId": "d1",
+     "exerciseIndex": 1,
+     "setIndex": 0,
+     "exerciseId": "dip",
+     "exercise": {
+      "he": "מקבילים",
+      "en": "Dip"
+     },
+     "exerciseNo": 2,
+     "exerciseCount": 2,
+     "setNo": 1,
+     "setCount": 1,
+     "kind": "normal",
+     "weightKg": 0,
+     "weightLabel": {
+      "he": "",
+      "en": ""
+     },
+     "reps": 10,
+     "durationSec": null,
+     "restAfterSec": 0,
+     "superset": false,
+     "targetReps": 12,
+     "incrementKg": null
+    }
+   ],
+   "setsTotal": 3,
+   "exerciseCount": 2,
+   "mediaControl": true,
+   "garmin": true,
+   "exerciseSets": [
+    {
+     "total": 2,
+     "done": 1
+    },
+    {
+     "total": 1,
+     "done": 0
+    }
+   ],
+   "notificationStyle": "auto",
+   "garminRecord": true,
+   "earbudChime": true,
+   "weekNo": 3
+  },
+  "drop-12": {
+   "v": 1,
+   "sessionId": "drop",
+   "title": "A",
+   "startedAt": 1749999400000,
+   "units": "kg",
+   "locale": "he",
+   "watchLanguage": "en",
+   "steps": [
+    {
+     "setId": "d1",
+     "exerciseIndex": 1,
+     "setIndex": 0,
+     "exerciseId": "dip",
+     "exercise": {
+      "he": "מקבילים",
+      "en": "Dip"
+     },
+     "exerciseNo": 2,
+     "exerciseCount": 2,
+     "setNo": 1,
+     "setCount": 1,
+     "kind": "normal",
+     "weightKg": 0,
+     "weightLabel": {
+      "he": "",
+      "en": ""
+     },
+     "reps": 10,
+     "durationSec": null,
+     "restAfterSec": 0,
+     "superset": false,
+     "targetReps": 12,
+     "incrementKg": null
+    }
+   ],
+   "setsTotal": 3,
+   "exerciseCount": 2,
+   "mediaControl": true,
+   "garmin": true,
+   "exerciseSets": [
+    {
+     "total": 2,
+     "done": 2
+    },
+    {
+     "total": 1,
+     "done": 0
+    }
+   ],
+   "notificationStyle": "auto",
+   "garminRecord": true,
+   "earbudChime": true,
+   "weekNo": 3
+  },
+  "timed-13": {
+   "v": 1,
+   "sessionId": "timed",
+   "title": "A",
+   "startedAt": 1749999400000,
+   "units": "kg",
+   "locale": "he",
+   "watchLanguage": "en",
+   "steps": [
+    {
+     "setId": "p1",
+     "exerciseIndex": 0,
+     "setIndex": 0,
+     "exerciseId": "plank",
+     "exercise": {
+      "he": "פלאנק",
+      "en": "Plank"
+     },
+     "exerciseNo": 1,
+     "exerciseCount": 2,
+     "setNo": 1,
+     "setCount": 2,
+     "kind": "normal",
+     "weightKg": null,
+     "weightLabel": {
+      "he": "",
+      "en": ""
+     },
+     "reps": null,
+     "durationSec": 45,
+     "restAfterSec": 60,
+     "superset": false,
+     "targetReps": null,
+     "incrementKg": null
+    },
+    {
+     "setId": "p2",
+     "exerciseIndex": 0,
+     "setIndex": 1,
+     "exerciseId": "plank",
+     "exercise": {
+      "he": "פלאנק",
+      "en": "Plank"
+     },
+     "exerciseNo": 1,
+     "exerciseCount": 2,
+     "setNo": 2,
+     "setCount": 2,
+     "kind": "normal",
+     "weightKg": null,
+     "weightLabel": {
+      "he": "",
+      "en": ""
+     },
+     "reps": null,
+     "durationSec": 45,
+     "restAfterSec": 60,
+     "superset": false,
+     "targetReps": null,
+     "incrementKg": null
+    },
+    {
+     "setId": "b1",
+     "exerciseIndex": 1,
+     "setIndex": 0,
+     "exerciseId": "bench",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "exerciseNo": 2,
+     "exerciseCount": 2,
+     "setNo": 1,
+     "setCount": 1,
+     "kind": "normal",
+     "weightKg": 80,
+     "weightLabel": {
+      "he": "80 ק״ג",
+      "en": "80 kg"
+     },
+     "reps": 8,
+     "durationSec": null,
+     "restAfterSec": 0,
+     "memo": "מושב 3 · אחיזה רחבה",
+     "superset": false,
+     "targetReps": 12,
+     "incrementKg": 1
+    }
+   ],
+   "setsTotal": 3,
+   "exerciseCount": 2,
+   "mediaControl": true,
+   "garmin": true,
+   "exerciseSets": [
+    {
+     "total": 2,
+     "done": 0
+    },
+    {
+     "total": 1,
+     "done": 0
+    }
+   ],
+   "notificationStyle": "auto",
+   "garminRecord": true,
+   "earbudChime": true,
+   "weekNo": 3
+  },
+  "timed-14": {
+   "v": 1,
+   "sessionId": "timed",
+   "title": "A",
+   "startedAt": 1749999400000,
+   "units": "kg",
+   "locale": "he",
+   "watchLanguage": "en",
+   "steps": [
+    {
+     "setId": "p2",
+     "exerciseIndex": 0,
+     "setIndex": 1,
+     "exerciseId": "plank",
+     "exercise": {
+      "he": "פלאנק",
+      "en": "Plank"
+     },
+     "exerciseNo": 1,
+     "exerciseCount": 2,
+     "setNo": 2,
+     "setCount": 2,
+     "kind": "normal",
+     "weightKg": null,
+     "weightLabel": {
+      "he": "",
+      "en": ""
+     },
+     "reps": null,
+     "durationSec": 45,
+     "restAfterSec": 60,
+     "superset": false,
+     "targetReps": null,
+     "incrementKg": null
+    },
+    {
+     "setId": "b1",
+     "exerciseIndex": 1,
+     "setIndex": 0,
+     "exerciseId": "bench",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "exerciseNo": 2,
+     "exerciseCount": 2,
+     "setNo": 1,
+     "setCount": 1,
+     "kind": "normal",
+     "weightKg": 80,
+     "weightLabel": {
+      "he": "80 ק״ג",
+      "en": "80 kg"
+     },
+     "reps": 8,
+     "durationSec": null,
+     "restAfterSec": 0,
+     "memo": "מושב 3 · אחיזה רחבה",
+     "superset": false,
+     "targetReps": 12,
+     "incrementKg": 1
+    }
+   ],
+   "setsTotal": 3,
+   "exerciseCount": 2,
+   "mediaControl": true,
+   "garmin": true,
+   "exerciseSets": [
+    {
+     "total": 2,
+     "done": 1
+    },
+    {
+     "total": 1,
+     "done": 0
+    }
+   ],
+   "notificationStyle": "auto",
+   "garminRecord": true,
+   "earbudChime": true,
+   "weekNo": 3
+  }
+ },
+ "cases": [
+  {
+   "name": "GO · intro: ready on the first set",
+   "plan": "strength-1",
+   "snapshot": {
+    "rev": 0,
+    "nativeSeq": 0,
+    "phase": "ready",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000000000,
+    "restEndsAt": null,
+    "restSec": null,
+    "pendingReps": 8,
+    "pendingWeightKg": 40,
+    "logged": null,
+    "setsDone": 0,
+    "setsTotal": 5,
+    "exerciseNo": 1,
+    "updatedAt": 1750000000000,
+    "lastLogAt": null
+   },
+   "now": 1750000005000,
+   "expect": {
+    "state": "go",
+    "setId": "w1",
+    "loggedSetId": null,
+    "last10": false,
+    "late": false,
+    "intro": true,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": {
+     "reps": 8,
+     "weightKg": 40
+    },
+    "goAt": 1750000000000,
+    "restLeftMs": null,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "GO · started: a reps set started with LAP",
+   "plan": "strength-1",
+   "snapshot": {
+    "rev": 1,
+    "nativeSeq": 0,
+    "phase": "working",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000000000,
+    "restEndsAt": null,
+    "restSec": null,
+    "pendingReps": 8,
+    "pendingWeightKg": 40,
+    "logged": null,
+    "setsDone": 0,
+    "setsTotal": 5,
+    "exerciseNo": 1,
+    "updatedAt": 1750000000000,
+    "lastLogAt": null
+   },
+   "now": 1750000023000,
+   "expect": {
+    "state": "go",
+    "setId": "w1",
+    "loggedSetId": null,
+    "last10": false,
+    "late": false,
+    "intro": true,
+    "nextExercise": false,
+    "started": true,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": {
+     "reps": 8,
+     "weightKg": 40
+    },
+    "goAt": 1750000000000,
+    "restLeftMs": null,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "WORKING: a reps set in auto pace",
+   "plan": "strength-1",
+   "snapshot": {
+    "rev": 1,
+    "nativeSeq": 0,
+    "phase": "working",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000000000,
+    "restEndsAt": null,
+    "restSec": null,
+    "pendingReps": 8,
+    "pendingWeightKg": 40,
+    "logged": null,
+    "setsDone": 0,
+    "setsTotal": 5,
+    "exerciseNo": 1,
+    "updatedAt": 1750000000000,
+    "lastLogAt": null,
+    "pace": "auto"
+   },
+   "now": 1750000023000,
+   "expect": {
+    "state": "working",
+    "setId": "w1",
+    "loggedSetId": null,
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": null,
+    "goAt": null,
+    "restLeftMs": null,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "GO · started: justLogged right after a LAP start from the rest",
+   "plan": "strength-2",
+   "snapshot": {
+    "rev": 3,
+    "nativeSeq": 0,
+    "phase": "working",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000031000,
+    "restEndsAt": null,
+    "restSec": null,
+    "pendingReps": 8,
+    "pendingWeightKg": 80,
+    "logged": null,
+    "setsDone": 1,
+    "setsTotal": 5,
+    "exerciseNo": 1,
+    "updatedAt": 1750000031000,
+    "lastLogAt": 1750000030000
+   },
+   "now": 1750000031500,
+   "expect": {
+    "state": "go",
+    "setId": "b1",
+    "loggedSetId": null,
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": true,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": true,
+    "go": {
+     "reps": 8,
+     "weightKg": 80
+    },
+    "goAt": 1750000031000,
+    "restLeftMs": null,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "GO · intro: ready after skipping to the next exercise",
+   "plan": "strength-3",
+   "snapshot": {
+    "rev": 1,
+    "nativeSeq": 0,
+    "phase": "ready",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000001000,
+    "restEndsAt": null,
+    "restSec": null,
+    "pendingReps": 10,
+    "pendingWeightKg": 12.5,
+    "logged": null,
+    "setsDone": 0,
+    "setsTotal": 2,
+    "exerciseNo": 2,
+    "updatedAt": 1750000001000,
+    "lastLogAt": null
+   },
+   "now": 1750000002000,
+   "expect": {
+    "state": "go",
+    "setId": "c1",
+    "loggedSetId": null,
+    "last10": false,
+    "late": false,
+    "intro": true,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": {
+     "reps": 10,
+     "weightKg": 12.5
+    },
+    "goAt": 1750000001000,
+    "restLeftMs": null,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "REST: counting",
+   "plan": "strength-2",
+   "snapshot": {
+    "rev": 2,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000030000,
+    "restEndsAt": 1750000150000,
+    "restSec": 120,
+    "pendingReps": 8,
+    "pendingWeightKg": 40,
+    "logged": {
+     "setId": "w1",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "setNo": 1,
+     "setCount": 1,
+     "exerciseIndex": 0,
+     "reps": 8,
+     "weightKg": 40
+    },
+    "setsDone": 1,
+    "setsTotal": 5,
+    "exerciseNo": 1,
+    "updatedAt": 1750000030000,
+    "lastLogAt": 1750000030000
+   },
+   "now": 1750000060000,
+   "expect": {
+    "state": "rest",
+    "setId": "b1",
+    "loggedSetId": "w1",
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": {
+     "reps": 8,
+     "weightKg": 80
+    },
+    "goAt": 1750000150000,
+    "restLeftMs": 90000,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "REST: just logged (+0 ms)",
+   "plan": "strength-2",
+   "snapshot": {
+    "rev": 2,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000030000,
+    "restEndsAt": 1750000150000,
+    "restSec": 120,
+    "pendingReps": 8,
+    "pendingWeightKg": 40,
+    "logged": {
+     "setId": "w1",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "setNo": 1,
+     "setCount": 1,
+     "exerciseIndex": 0,
+     "reps": 8,
+     "weightKg": 40
+    },
+    "setsDone": 1,
+    "setsTotal": 5,
+    "exerciseNo": 1,
+    "updatedAt": 1750000030000,
+    "lastLogAt": 1750000030000
+   },
+   "now": 1750000030000,
+   "expect": {
+    "state": "rest",
+    "setId": "b1",
+    "loggedSetId": "w1",
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": true,
+    "justLogged": true,
+    "go": {
+     "reps": 8,
+     "weightKg": 80
+    },
+    "goAt": 1750000150000,
+    "restLeftMs": 120000,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "REST: 1999 ms after the log",
+   "plan": "strength-2",
+   "snapshot": {
+    "rev": 2,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000030000,
+    "restEndsAt": 1750000150000,
+    "restSec": 120,
+    "pendingReps": 8,
+    "pendingWeightKg": 40,
+    "logged": {
+     "setId": "w1",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "setNo": 1,
+     "setCount": 1,
+     "exerciseIndex": 0,
+     "reps": 8,
+     "weightKg": 40
+    },
+    "setsDone": 1,
+    "setsTotal": 5,
+    "exerciseNo": 1,
+    "updatedAt": 1750000030000,
+    "lastLogAt": 1750000030000
+   },
+   "now": 1750000031999,
+   "expect": {
+    "state": "rest",
+    "setId": "b1",
+    "loggedSetId": "w1",
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": true,
+    "justLogged": true,
+    "go": {
+     "reps": 8,
+     "weightKg": 80
+    },
+    "goAt": 1750000150000,
+    "restLeftMs": 118001,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "REST: 2000 ms after the log",
+   "plan": "strength-2",
+   "snapshot": {
+    "rev": 2,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000030000,
+    "restEndsAt": 1750000150000,
+    "restSec": 120,
+    "pendingReps": 8,
+    "pendingWeightKg": 40,
+    "logged": {
+     "setId": "w1",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "setNo": 1,
+     "setCount": 1,
+     "exerciseIndex": 0,
+     "reps": 8,
+     "weightKg": 40
+    },
+    "setsDone": 1,
+    "setsTotal": 5,
+    "exerciseNo": 1,
+    "updatedAt": 1750000030000,
+    "lastLogAt": 1750000030000
+   },
+   "now": 1750000032000,
+   "expect": {
+    "state": "rest",
+    "setId": "b1",
+    "loggedSetId": "w1",
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": true,
+    "justLogged": false,
+    "go": {
+     "reps": 8,
+     "weightKg": 80
+    },
+    "goAt": 1750000150000,
+    "restLeftMs": 118000,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "REST: undo window open at 14999 ms",
+   "plan": "strength-2",
+   "snapshot": {
+    "rev": 2,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000030000,
+    "restEndsAt": 1750000150000,
+    "restSec": 120,
+    "pendingReps": 8,
+    "pendingWeightKg": 40,
+    "logged": {
+     "setId": "w1",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "setNo": 1,
+     "setCount": 1,
+     "exerciseIndex": 0,
+     "reps": 8,
+     "weightKg": 40
+    },
+    "setsDone": 1,
+    "setsTotal": 5,
+    "exerciseNo": 1,
+    "updatedAt": 1750000030000,
+    "lastLogAt": 1750000030000
+   },
+   "now": 1750000044999,
+   "expect": {
+    "state": "rest",
+    "setId": "b1",
+    "loggedSetId": "w1",
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": true,
+    "justLogged": false,
+    "go": {
+     "reps": 8,
+     "weightKg": 80
+    },
+    "goAt": 1750000150000,
+    "restLeftMs": 105001,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "REST: undo window closed at 15000 ms",
+   "plan": "strength-2",
+   "snapshot": {
+    "rev": 2,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000030000,
+    "restEndsAt": 1750000150000,
+    "restSec": 120,
+    "pendingReps": 8,
+    "pendingWeightKg": 40,
+    "logged": {
+     "setId": "w1",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "setNo": 1,
+     "setCount": 1,
+     "exerciseIndex": 0,
+     "reps": 8,
+     "weightKg": 40
+    },
+    "setsDone": 1,
+    "setsTotal": 5,
+    "exerciseNo": 1,
+    "updatedAt": 1750000030000,
+    "lastLogAt": 1750000030000
+   },
+   "now": 1750000045000,
+   "expect": {
+    "state": "rest",
+    "setId": "b1",
+    "loggedSetId": "w1",
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": {
+     "reps": 8,
+     "weightKg": 80
+    },
+    "goAt": 1750000150000,
+    "restLeftMs": 105000,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "REST: 10001 ms left",
+   "plan": "strength-2",
+   "snapshot": {
+    "rev": 2,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000030000,
+    "restEndsAt": 1750000150000,
+    "restSec": 120,
+    "pendingReps": 8,
+    "pendingWeightKg": 40,
+    "logged": {
+     "setId": "w1",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "setNo": 1,
+     "setCount": 1,
+     "exerciseIndex": 0,
+     "reps": 8,
+     "weightKg": 40
+    },
+    "setsDone": 1,
+    "setsTotal": 5,
+    "exerciseNo": 1,
+    "updatedAt": 1750000030000,
+    "lastLogAt": 1750000030000
+   },
+   "now": 1750000139999,
+   "expect": {
+    "state": "rest",
+    "setId": "b1",
+    "loggedSetId": "w1",
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": {
+     "reps": 8,
+     "weightKg": 80
+    },
+    "goAt": 1750000150000,
+    "restLeftMs": 10001,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "REST · last 10: 10000 ms left",
+   "plan": "strength-2",
+   "snapshot": {
+    "rev": 2,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000030000,
+    "restEndsAt": 1750000150000,
+    "restSec": 120,
+    "pendingReps": 8,
+    "pendingWeightKg": 40,
+    "logged": {
+     "setId": "w1",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "setNo": 1,
+     "setCount": 1,
+     "exerciseIndex": 0,
+     "reps": 8,
+     "weightKg": 40
+    },
+    "setsDone": 1,
+    "setsTotal": 5,
+    "exerciseNo": 1,
+    "updatedAt": 1750000030000,
+    "lastLogAt": 1750000030000
+   },
+   "now": 1750000140000,
+   "expect": {
+    "state": "rest",
+    "setId": "b1",
+    "loggedSetId": "w1",
+    "last10": true,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": {
+     "reps": 8,
+     "weightKg": 80
+    },
+    "goAt": 1750000150000,
+    "restLeftMs": 10000,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "REST · last 10: 1 ms left",
+   "plan": "strength-2",
+   "snapshot": {
+    "rev": 2,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000030000,
+    "restEndsAt": 1750000150000,
+    "restSec": 120,
+    "pendingReps": 8,
+    "pendingWeightKg": 40,
+    "logged": {
+     "setId": "w1",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "setNo": 1,
+     "setCount": 1,
+     "exerciseIndex": 0,
+     "reps": 8,
+     "weightKg": 40
+    },
+    "setsDone": 1,
+    "setsTotal": 5,
+    "exerciseNo": 1,
+    "updatedAt": 1750000030000,
+    "lastLogAt": 1750000030000
+   },
+   "now": 1750000149999,
+   "expect": {
+    "state": "rest",
+    "setId": "b1",
+    "loggedSetId": "w1",
+    "last10": true,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": {
+     "reps": 8,
+     "weightKg": 80
+    },
+    "goAt": 1750000150000,
+    "restLeftMs": 1,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "REST: the lastLogAt is ahead of the clock",
+   "plan": "strength-2",
+   "snapshot": {
+    "rev": 2,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000030000,
+    "restEndsAt": 1750000150000,
+    "restSec": 120,
+    "pendingReps": 8,
+    "pendingWeightKg": 40,
+    "logged": {
+     "setId": "w1",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "setNo": 1,
+     "setCount": 1,
+     "exerciseIndex": 0,
+     "reps": 8,
+     "weightKg": 40
+    },
+    "setsDone": 1,
+    "setsTotal": 5,
+    "exerciseNo": 1,
+    "updatedAt": 1750000030000,
+    "lastLogAt": 1750000070000
+   },
+   "now": 1750000060000,
+   "expect": {
+    "state": "rest",
+    "setId": "b1",
+    "loggedSetId": "w1",
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": {
+     "reps": 8,
+     "weightKg": 80
+    },
+    "goAt": 1750000150000,
+    "restLeftMs": 90000,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "GO: the rest ends (+0 ms)",
+   "plan": "strength-2",
+   "snapshot": {
+    "rev": 2,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000030000,
+    "restEndsAt": 1750000150000,
+    "restSec": 120,
+    "pendingReps": 8,
+    "pendingWeightKg": 40,
+    "logged": {
+     "setId": "w1",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "setNo": 1,
+     "setCount": 1,
+     "exerciseIndex": 0,
+     "reps": 8,
+     "weightKg": 40
+    },
+    "setsDone": 1,
+    "setsTotal": 5,
+    "exerciseNo": 1,
+    "updatedAt": 1750000030000,
+    "lastLogAt": 1750000030000
+   },
+   "now": 1750000150000,
+   "expect": {
+    "state": "go",
+    "setId": "b1",
+    "loggedSetId": "w1",
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": {
+     "reps": 8,
+     "weightKg": 80
+    },
+    "goAt": 1750000150000,
+    "restLeftMs": null,
+    "lateMs": 0
+   }
+  },
+  {
+   "name": "GO: 999 ms after the rest",
+   "plan": "strength-2",
+   "snapshot": {
+    "rev": 2,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000030000,
+    "restEndsAt": 1750000150000,
+    "restSec": 120,
+    "pendingReps": 8,
+    "pendingWeightKg": 40,
+    "logged": {
+     "setId": "w1",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "setNo": 1,
+     "setCount": 1,
+     "exerciseIndex": 0,
+     "reps": 8,
+     "weightKg": 40
+    },
+    "setsDone": 1,
+    "setsTotal": 5,
+    "exerciseNo": 1,
+    "updatedAt": 1750000030000,
+    "lastLogAt": 1750000030000
+   },
+   "now": 1750000150999,
+   "expect": {
+    "state": "go",
+    "setId": "b1",
+    "loggedSetId": "w1",
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": {
+     "reps": 8,
+     "weightKg": 80
+    },
+    "goAt": 1750000150000,
+    "restLeftMs": null,
+    "lateMs": 999
+   }
+  },
+  {
+   "name": "GO · late: 1000 ms after the rest",
+   "plan": "strength-2",
+   "snapshot": {
+    "rev": 2,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000030000,
+    "restEndsAt": 1750000150000,
+    "restSec": 120,
+    "pendingReps": 8,
+    "pendingWeightKg": 40,
+    "logged": {
+     "setId": "w1",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "setNo": 1,
+     "setCount": 1,
+     "exerciseIndex": 0,
+     "reps": 8,
+     "weightKg": 40
+    },
+    "setsDone": 1,
+    "setsTotal": 5,
+    "exerciseNo": 1,
+    "updatedAt": 1750000030000,
+    "lastLogAt": 1750000030000
+   },
+   "now": 1750000151000,
+   "expect": {
+    "state": "go",
+    "setId": "b1",
+    "loggedSetId": "w1",
+    "last10": false,
+    "late": true,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": {
+     "reps": 8,
+     "weightKg": 80
+    },
+    "goAt": 1750000150000,
+    "restLeftMs": null,
+    "lateMs": 1000
+   }
+  },
+  {
+   "name": "GO · late: 42 s after the rest",
+   "plan": "strength-2",
+   "snapshot": {
+    "rev": 2,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000030000,
+    "restEndsAt": 1750000150000,
+    "restSec": 120,
+    "pendingReps": 8,
+    "pendingWeightKg": 40,
+    "logged": {
+     "setId": "w1",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "setNo": 1,
+     "setCount": 1,
+     "exerciseIndex": 0,
+     "reps": 8,
+     "weightKg": 40
+    },
+    "setsDone": 1,
+    "setsTotal": 5,
+    "exerciseNo": 1,
+    "updatedAt": 1750000030000,
+    "lastLogAt": 1750000030000
+   },
+   "now": 1750000192000,
+   "expect": {
+    "state": "go",
+    "setId": "b1",
+    "loggedSetId": "w1",
+    "last10": false,
+    "late": true,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": {
+     "reps": 8,
+     "weightKg": 80
+    },
+    "goAt": 1750000150000,
+    "restLeftMs": null,
+    "lateMs": 42000
+   }
+  },
+  {
+   "name": "GO: a rest without an end time is GO at once, never late",
+   "plan": "strength-2",
+   "snapshot": {
+    "rev": 2,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000030000,
+    "restEndsAt": null,
+    "restSec": 120,
+    "pendingReps": 8,
+    "pendingWeightKg": 40,
+    "logged": {
+     "setId": "w1",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "setNo": 1,
+     "setCount": 1,
+     "exerciseIndex": 0,
+     "reps": 8,
+     "weightKg": 40
+    },
+    "setsDone": 1,
+    "setsTotal": 5,
+    "exerciseNo": 1,
+    "updatedAt": 1750000030000,
+    "lastLogAt": 1750000030000
+   },
+   "now": 1750000060000,
+   "expect": {
+    "state": "go",
+    "setId": "b1",
+    "loggedSetId": "w1",
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": {
+     "reps": 8,
+     "weightKg": 80
+    },
+    "goAt": 1750000030000,
+    "restLeftMs": null,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "REST: the GO target changed (reps and load)",
+   "plan": "strength-2",
+   "snapshot": {
+    "rev": 3,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000030000,
+    "restEndsAt": 1750000150000,
+    "restSec": 120,
+    "pendingReps": 8,
+    "pendingWeightKg": 40,
+    "logged": {
+     "setId": "w1",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "setNo": 1,
+     "setCount": 1,
+     "exerciseIndex": 0,
+     "reps": 8,
+     "weightKg": 40
+    },
+    "setsDone": 1,
+    "setsTotal": 5,
+    "exerciseNo": 1,
+    "updatedAt": 1750000040000,
+    "lastLogAt": 1750000030000,
+    "next": {
+     "reps": 6,
+     "weightKg": 82.5
+    }
+   },
+   "now": 1750000060000,
+   "expect": {
+    "state": "rest",
+    "setId": "b1",
+    "loggedSetId": "w1",
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": {
+     "reps": 6,
+     "weightKg": 82.5
+    },
+    "goAt": 1750000150000,
+    "restLeftMs": 90000,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "GO · late: the GO target changed (reps only)",
+   "plan": "strength-2",
+   "snapshot": {
+    "rev": 3,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000030000,
+    "restEndsAt": 1750000150000,
+    "restSec": 120,
+    "pendingReps": 8,
+    "pendingWeightKg": 40,
+    "logged": {
+     "setId": "w1",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "setNo": 1,
+     "setCount": 1,
+     "exerciseIndex": 0,
+     "reps": 8,
+     "weightKg": 40
+    },
+    "setsDone": 1,
+    "setsTotal": 5,
+    "exerciseNo": 1,
+    "updatedAt": 1750000040000,
+    "lastLogAt": 1750000030000,
+    "next": {
+     "reps": 10
+    }
+   },
+   "now": 1750000155000,
+   "expect": {
+    "state": "go",
+    "setId": "b1",
+    "loggedSetId": "w1",
+    "last10": false,
+    "late": true,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": {
+     "reps": 10,
+     "weightKg": 80
+    },
+    "goAt": 1750000150000,
+    "restLeftMs": null,
+    "lateMs": 5000
+   }
+  },
+  {
+   "name": "REST: the GO target without a load",
+   "plan": "strength-2",
+   "snapshot": {
+    "rev": 3,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000030000,
+    "restEndsAt": 1750000150000,
+    "restSec": 120,
+    "pendingReps": 8,
+    "pendingWeightKg": 40,
+    "logged": {
+     "setId": "w1",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "setNo": 1,
+     "setCount": 1,
+     "exerciseIndex": 0,
+     "reps": 8,
+     "weightKg": 40
+    },
+    "setsDone": 1,
+    "setsTotal": 5,
+    "exerciseNo": 1,
+    "updatedAt": 1750000040000,
+    "lastLogAt": 1750000030000,
+    "next": {
+     "weightKg": null
+    }
+   },
+   "now": 1750000060000,
+   "expect": {
+    "state": "rest",
+    "setId": "b1",
+    "loggedSetId": "w1",
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": {
+     "reps": 8,
+     "weightKg": null
+    },
+    "goAt": 1750000150000,
+    "restLeftMs": 90000,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "REST: a correction of the logged set's reps leaves the GO target",
+   "plan": "strength-2",
+   "snapshot": {
+    "rev": 3,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000030000,
+    "restEndsAt": 1750000150000,
+    "restSec": 120,
+    "pendingReps": 6,
+    "pendingWeightKg": 40,
+    "logged": {
+     "setId": "w1",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "setNo": 1,
+     "setCount": 1,
+     "exerciseIndex": 0,
+     "reps": 6,
+     "weightKg": 40
+    },
+    "setsDone": 1,
+    "setsTotal": 5,
+    "exerciseNo": 1,
+    "updatedAt": 1750000035000,
+    "lastLogAt": 1750000030000
+   },
+   "now": 1750000060000,
+   "expect": {
+    "state": "rest",
+    "setId": "b1",
+    "loggedSetId": "w1",
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": {
+     "reps": 8,
+     "weightKg": 80
+    },
+    "goAt": 1750000150000,
+    "restLeftMs": 90000,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "REST: a SET_NEXT for another set changes nothing",
+   "plan": "strength-2",
+   "snapshot": {
+    "rev": 2,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000030000,
+    "restEndsAt": 1750000150000,
+    "restSec": 120,
+    "pendingReps": 8,
+    "pendingWeightKg": 40,
+    "logged": {
+     "setId": "w1",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "setNo": 1,
+     "setCount": 1,
+     "exerciseIndex": 0,
+     "reps": 8,
+     "weightKg": 40
+    },
+    "setsDone": 1,
+    "setsTotal": 5,
+    "exerciseNo": 1,
+    "updatedAt": 1750000030000,
+    "lastLogAt": 1750000030000
+   },
+   "now": 1750000060000,
+   "expect": {
+    "state": "rest",
+    "setId": "b1",
+    "loggedSetId": "w1",
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": {
+     "reps": 8,
+     "weightKg": 80
+    },
+    "goAt": 1750000150000,
+    "restLeftMs": 90000,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "REST: one-step LOG from the card, the rest cut short",
+   "plan": "strength-4",
+   "snapshot": {
+    "rev": 3,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000060000,
+    "restEndsAt": 1750000180000,
+    "restSec": 120,
+    "pendingReps": 8,
+    "pendingWeightKg": 80,
+    "logged": {
+     "setId": "b1",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "setNo": 1,
+     "setCount": 2,
+     "exerciseIndex": 0,
+     "reps": 8,
+     "weightKg": 80,
+     "source": "notification"
+    },
+    "setsDone": 2,
+    "setsTotal": 5,
+    "exerciseNo": 1,
+    "updatedAt": 1750000060000,
+    "lastLogAt": 1750000060000
+   },
+   "now": 1750000061000,
+   "expect": {
+    "state": "rest",
+    "setId": "b2",
+    "loggedSetId": "b1",
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": true,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": true,
+    "justLogged": true,
+    "go": {
+     "reps": 8,
+     "weightKg": 80
+    },
+    "goAt": 1750000180000,
+    "restLeftMs": 119000,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "REST: a LOG for another set changes nothing",
+   "plan": "strength-2",
+   "snapshot": {
+    "rev": 2,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000030000,
+    "restEndsAt": 1750000150000,
+    "restSec": 120,
+    "pendingReps": 8,
+    "pendingWeightKg": 40,
+    "logged": {
+     "setId": "w1",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "setNo": 1,
+     "setCount": 1,
+     "exerciseIndex": 0,
+     "reps": 8,
+     "weightKg": 40
+    },
+    "setsDone": 1,
+    "setsTotal": 5,
+    "exerciseNo": 1,
+    "updatedAt": 1750000030000,
+    "lastLogAt": 1750000030000
+   },
+   "now": 1750000061000,
+   "expect": {
+    "state": "rest",
+    "setId": "b1",
+    "loggedSetId": "w1",
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": {
+     "reps": 8,
+     "weightKg": 80
+    },
+    "goAt": 1750000150000,
+    "restLeftMs": 89000,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "REST: a LOG within 2 s of the last log changes nothing",
+   "plan": "strength-2",
+   "snapshot": {
+    "rev": 2,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000030000,
+    "restEndsAt": 1750000150000,
+    "restSec": 120,
+    "pendingReps": 8,
+    "pendingWeightKg": 40,
+    "logged": {
+     "setId": "w1",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "setNo": 1,
+     "setCount": 1,
+     "exerciseIndex": 0,
+     "reps": 8,
+     "weightKg": 40
+    },
+    "setsDone": 1,
+    "setsTotal": 5,
+    "exerciseNo": 1,
+    "updatedAt": 1750000030000,
+    "lastLogAt": 1750000030000
+   },
+   "now": 1750000031900,
+   "expect": {
+    "state": "rest",
+    "setId": "b1",
+    "loggedSetId": "w1",
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": true,
+    "justLogged": true,
+    "go": {
+     "reps": 8,
+     "weightKg": 80
+    },
+    "goAt": 1750000150000,
+    "restLeftMs": 118100,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "REST: an undo resumes the old rest",
+   "plan": "strength-2",
+   "snapshot": {
+    "rev": 4,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000030000,
+    "restEndsAt": 1750000150000,
+    "restSec": 120,
+    "pendingReps": 8,
+    "pendingWeightKg": 40,
+    "logged": {
+     "setId": "w1",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "setNo": 1,
+     "setCount": 1,
+     "exerciseIndex": 0,
+     "reps": 8,
+     "weightKg": 40
+    },
+    "setsDone": 1,
+    "setsTotal": 5,
+    "exerciseNo": 1,
+    "updatedAt": 1750000070000,
+    "lastLogAt": 1750000030000
+   },
+   "now": 1750000080000,
+   "expect": {
+    "state": "rest",
+    "setId": "b1",
+    "loggedSetId": "w1",
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": {
+     "reps": 8,
+     "weightKg": 80
+    },
+    "goAt": 1750000150000,
+    "restLeftMs": 70000,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "REST: an undo within 2 s of its log changes nothing",
+   "plan": "strength-4",
+   "snapshot": {
+    "rev": 3,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000060000,
+    "restEndsAt": 1750000180000,
+    "restSec": 120,
+    "pendingReps": 8,
+    "pendingWeightKg": 80,
+    "logged": {
+     "setId": "b1",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "setNo": 1,
+     "setCount": 2,
+     "exerciseIndex": 0,
+     "reps": 8,
+     "weightKg": 80
+    },
+    "setsDone": 2,
+    "setsTotal": 5,
+    "exerciseNo": 1,
+    "updatedAt": 1750000060000,
+    "lastLogAt": 1750000060000
+   },
+   "now": 1750000061500,
+   "expect": {
+    "state": "rest",
+    "setId": "b2",
+    "loggedSetId": "b1",
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": true,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": true,
+    "justLogged": true,
+    "go": {
+     "reps": 8,
+     "weightKg": 80
+    },
+    "goAt": 1750000180000,
+    "restLeftMs": 118500,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "GO · late: an undo after the old rest ended",
+   "plan": "strength-2",
+   "snapshot": {
+    "rev": 4,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000030000,
+    "restEndsAt": 1750000150000,
+    "restSec": 120,
+    "pendingReps": 8,
+    "pendingWeightKg": 40,
+    "logged": {
+     "setId": "w1",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "setNo": 1,
+     "setCount": 1,
+     "exerciseIndex": 0,
+     "reps": 8,
+     "weightKg": 40
+    },
+    "setsDone": 1,
+    "setsTotal": 5,
+    "exerciseNo": 1,
+    "updatedAt": 1750000170000,
+    "lastLogAt": 1750000030000
+   },
+   "now": 1750000175000,
+   "expect": {
+    "state": "go",
+    "setId": "b1",
+    "loggedSetId": "w1",
+    "last10": false,
+    "late": true,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": {
+     "reps": 8,
+     "weightKg": 80
+    },
+    "goAt": 1750000150000,
+    "restLeftMs": null,
+    "lateMs": 25000
+   }
+  },
+  {
+   "name": "REST: a record was logged",
+   "plan": "strength-2",
+   "snapshot": {
+    "rev": 2,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000030000,
+    "restEndsAt": 1750000150000,
+    "restSec": 120,
+    "pendingReps": 8,
+    "pendingWeightKg": 40,
+    "logged": {
+     "setId": "w1",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "setNo": 1,
+     "setCount": 1,
+     "exerciseIndex": 0,
+     "reps": 8,
+     "weightKg": 40,
+     "pr": true
+    },
+    "setsDone": 1,
+    "setsTotal": 5,
+    "exerciseNo": 1,
+    "updatedAt": 1750000030000,
+    "lastLogAt": 1750000030000
+   },
+   "now": 1750000040000,
+   "expect": {
+    "state": "rest",
+    "setId": "b1",
+    "loggedSetId": "w1",
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": true,
+    "undoWindow": true,
+    "justLogged": false,
+    "go": {
+     "reps": 8,
+     "weightKg": 80
+    },
+    "goAt": 1750000150000,
+    "restLeftMs": 110000,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "REST: the next set is the last of its exercise",
+   "plan": "strength-4",
+   "snapshot": {
+    "rev": 3,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000200000,
+    "restEndsAt": 1750000320000,
+    "restSec": 120,
+    "pendingReps": 8,
+    "pendingWeightKg": 80,
+    "logged": {
+     "setId": "b1",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "setNo": 1,
+     "setCount": 2,
+     "exerciseIndex": 0,
+     "reps": 8,
+     "weightKg": 80
+    },
+    "setsDone": 2,
+    "setsTotal": 5,
+    "exerciseNo": 1,
+    "updatedAt": 1750000200000,
+    "lastLogAt": 1750000200000
+   },
+   "now": 1750000250000,
+   "expect": {
+    "state": "rest",
+    "setId": "b2",
+    "loggedSetId": "b1",
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": true,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": {
+     "reps": 8,
+     "weightKg": 80
+    },
+    "goAt": 1750000320000,
+    "restLeftMs": 70000,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "REST · next exercise",
+   "plan": "strength-5",
+   "snapshot": {
+    "rev": 4,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000330000,
+    "restEndsAt": 1750000450000,
+    "restSec": 120,
+    "pendingReps": 8,
+    "pendingWeightKg": 80,
+    "logged": {
+     "setId": "b2",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "setNo": 2,
+     "setCount": 2,
+     "exerciseIndex": 0,
+     "reps": 8,
+     "weightKg": 80
+    },
+    "setsDone": 3,
+    "setsTotal": 5,
+    "exerciseNo": 2,
+    "updatedAt": 1750000330000,
+    "lastLogAt": 1750000330000
+   },
+   "now": 1750000360000,
+   "expect": {
+    "state": "rest",
+    "setId": "c1",
+    "loggedSetId": "b2",
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": true,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": {
+     "reps": 10,
+     "weightKg": 12.5
+    },
+    "goAt": 1750000450000,
+    "restLeftMs": 90000,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "GO · intro: the rest into the next exercise ends",
+   "plan": "strength-5",
+   "snapshot": {
+    "rev": 4,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000330000,
+    "restEndsAt": 1750000450000,
+    "restSec": 120,
+    "pendingReps": 8,
+    "pendingWeightKg": 80,
+    "logged": {
+     "setId": "b2",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "setNo": 2,
+     "setCount": 2,
+     "exerciseIndex": 0,
+     "reps": 8,
+     "weightKg": 80
+    },
+    "setsDone": 3,
+    "setsTotal": 5,
+    "exerciseNo": 2,
+    "updatedAt": 1750000330000,
+    "lastLogAt": 1750000330000
+   },
+   "now": 1750000450000,
+   "expect": {
+    "state": "go",
+    "setId": "c1",
+    "loggedSetId": "b2",
+    "last10": false,
+    "late": false,
+    "intro": true,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": {
+     "reps": 10,
+     "weightKg": 12.5
+    },
+    "goAt": 1750000450000,
+    "restLeftMs": null,
+    "lateMs": 0
+   }
+  },
+  {
+   "name": "GO · intro without exerciseSets: the first set of an exercise",
+   "plan": "strength-6",
+   "snapshot": {
+    "rev": 0,
+    "nativeSeq": 0,
+    "phase": "ready",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000000000,
+    "restEndsAt": null,
+    "restSec": null,
+    "pendingReps": 8,
+    "pendingWeightKg": 40,
+    "logged": null,
+    "setsDone": 0,
+    "setsTotal": 5,
+    "exerciseNo": 1,
+    "updatedAt": 1750000000000,
+    "lastLogAt": null
+   },
+   "now": 1750000001000,
+   "expect": {
+    "state": "go",
+    "setId": "w1",
+    "loggedSetId": null,
+    "last10": false,
+    "late": false,
+    "intro": true,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": {
+     "reps": 8,
+     "weightKg": 40
+    },
+    "goAt": 1750000000000,
+    "restLeftMs": null,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "GO without exerciseSets: a later set of the logged exercise",
+   "plan": "strength-7",
+   "snapshot": {
+    "rev": 2,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000030000,
+    "restEndsAt": 1750000150000,
+    "restSec": 120,
+    "pendingReps": 8,
+    "pendingWeightKg": 40,
+    "logged": {
+     "setId": "w1",
+     "exercise": {
+      "he": "לחיצת חזה",
+      "en": "Bench press"
+     },
+     "setNo": 1,
+     "setCount": 1,
+     "exerciseIndex": 0,
+     "reps": 8,
+     "weightKg": 40
+    },
+    "setsDone": 1,
+    "setsTotal": 5,
+    "exerciseNo": 1,
+    "updatedAt": 1750000030000,
+    "lastLogAt": 1750000030000
+   },
+   "now": 1750000151000,
+   "expect": {
+    "state": "go",
+    "setId": "b1",
+    "loggedSetId": "w1",
+    "last10": false,
+    "late": true,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": {
+     "reps": 8,
+     "weightKg": 80
+    },
+    "goAt": 1750000150000,
+    "restLeftMs": null,
+    "lateMs": 1000
+   }
+  },
+  {
+   "name": "DONE: every set logged",
+   "plan": "strength-8",
+   "snapshot": {
+    "rev": 6,
+    "nativeSeq": 0,
+    "phase": "done",
+    "stepIndex": -1,
+    "phaseStartedAt": 1750000560000,
+    "restEndsAt": null,
+    "restSec": null,
+    "pendingReps": null,
+    "pendingWeightKg": null,
+    "logged": null,
+    "setsDone": 5,
+    "setsTotal": 5,
+    "exerciseNo": 2,
+    "updatedAt": 1750000560000,
+    "lastLogAt": 1750000560000
+   },
+   "now": 1750000561000,
+   "expect": {
+    "state": "done",
+    "setId": null,
+    "loggedSetId": null,
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": null,
+    "goAt": null,
+    "restLeftMs": null,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "DONE: no step at the snapshot's index",
+   "plan": "strength-1",
+   "snapshot": {
+    "rev": 0,
+    "nativeSeq": 0,
+    "phase": "ready",
+    "stepIndex": 99,
+    "phaseStartedAt": 1750000000000,
+    "restEndsAt": null,
+    "restSec": null,
+    "pendingReps": 8,
+    "pendingWeightKg": 40,
+    "logged": null,
+    "setsDone": 0,
+    "setsTotal": 5,
+    "exerciseNo": 1,
+    "updatedAt": 1750000000000,
+    "lastLogAt": null
+   },
+   "now": 1750000001000,
+   "expect": {
+    "state": "done",
+    "setId": null,
+    "loggedSetId": null,
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": null,
+    "goAt": null,
+    "restLeftMs": null,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "GO · superset: 0 s transition (+0 s)",
+   "plan": "superset-9",
+   "snapshot": {
+    "rev": 2,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000020000,
+    "restEndsAt": 1750000020000,
+    "restSec": 0,
+    "pendingReps": 10,
+    "pendingWeightKg": 20,
+    "logged": {
+     "setId": "a1",
+     "exercise": {
+      "he": "לחיצת כתפיים",
+      "en": "Shoulder press"
+     },
+     "setNo": 1,
+     "setCount": 2,
+     "exerciseIndex": 0,
+     "reps": 10,
+     "weightKg": 20
+    },
+    "setsDone": 1,
+    "setsTotal": 4,
+    "exerciseNo": 2,
+    "updatedAt": 1750000020000,
+    "lastLogAt": 1750000020000
+   },
+   "now": 1750000020000,
+   "expect": {
+    "state": "go",
+    "setId": "r1",
+    "loggedSetId": "a1",
+    "last10": false,
+    "late": false,
+    "intro": true,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": true,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": true,
+    "justLogged": true,
+    "go": {
+     "reps": 10,
+     "weightKg": 30
+    },
+    "goAt": 1750000020000,
+    "restLeftMs": null,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "GO · superset: +1 s, never late",
+   "plan": "superset-9",
+   "snapshot": {
+    "rev": 2,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000020000,
+    "restEndsAt": 1750000020000,
+    "restSec": 0,
+    "pendingReps": 10,
+    "pendingWeightKg": 20,
+    "logged": {
+     "setId": "a1",
+     "exercise": {
+      "he": "לחיצת כתפיים",
+      "en": "Shoulder press"
+     },
+     "setNo": 1,
+     "setCount": 2,
+     "exerciseIndex": 0,
+     "reps": 10,
+     "weightKg": 20
+    },
+    "setsDone": 1,
+    "setsTotal": 4,
+    "exerciseNo": 2,
+    "updatedAt": 1750000020000,
+    "lastLogAt": 1750000020000
+   },
+   "now": 1750000021000,
+   "expect": {
+    "state": "go",
+    "setId": "r1",
+    "loggedSetId": "a1",
+    "last10": false,
+    "late": false,
+    "intro": true,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": true,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": true,
+    "justLogged": true,
+    "go": {
+     "reps": 10,
+     "weightKg": 30
+    },
+    "goAt": 1750000020000,
+    "restLeftMs": null,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "GO · superset: +60 s, never late",
+   "plan": "superset-9",
+   "snapshot": {
+    "rev": 2,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000020000,
+    "restEndsAt": 1750000020000,
+    "restSec": 0,
+    "pendingReps": 10,
+    "pendingWeightKg": 20,
+    "logged": {
+     "setId": "a1",
+     "exercise": {
+      "he": "לחיצת כתפיים",
+      "en": "Shoulder press"
+     },
+     "setNo": 1,
+     "setCount": 2,
+     "exerciseIndex": 0,
+     "reps": 10,
+     "weightKg": 20
+    },
+    "setsDone": 1,
+    "setsTotal": 4,
+    "exerciseNo": 2,
+    "updatedAt": 1750000020000,
+    "lastLogAt": 1750000020000
+   },
+   "now": 1750000080000,
+   "expect": {
+    "state": "go",
+    "setId": "r1",
+    "loggedSetId": "a1",
+    "last10": false,
+    "late": false,
+    "intro": true,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": true,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": {
+     "reps": 10,
+     "weightKg": 30
+    },
+    "goAt": 1750000020000,
+    "restLeftMs": null,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "REST · next exercise: the rest after a superset round",
+   "plan": "superset-10",
+   "snapshot": {
+    "rev": 3,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000040000,
+    "restEndsAt": 1750000100000,
+    "restSec": 60,
+    "pendingReps": 10,
+    "pendingWeightKg": 30,
+    "logged": {
+     "setId": "r1",
+     "exercise": {
+      "he": "חתירה",
+      "en": "Row"
+     },
+     "setNo": 1,
+     "setCount": 2,
+     "exerciseIndex": 1,
+     "reps": 10,
+     "weightKg": 30
+    },
+    "setsDone": 2,
+    "setsTotal": 4,
+    "exerciseNo": 1,
+    "updatedAt": 1750000040000,
+    "lastLogAt": 1750000040000
+   },
+   "now": 1750000050000,
+   "expect": {
+    "state": "rest",
+    "setId": "a2",
+    "loggedSetId": "r1",
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": true,
+    "started": false,
+    "lastSet": true,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": true,
+    "justLogged": false,
+    "go": {
+     "reps": 10,
+     "weightKg": 20
+    },
+    "goAt": 1750000100000,
+    "restLeftMs": 50000,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "GO: after a superset round's rest, not intro and not superset",
+   "plan": "superset-10",
+   "snapshot": {
+    "rev": 3,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000040000,
+    "restEndsAt": 1750000100000,
+    "restSec": 60,
+    "pendingReps": 10,
+    "pendingWeightKg": 30,
+    "logged": {
+     "setId": "r1",
+     "exercise": {
+      "he": "חתירה",
+      "en": "Row"
+     },
+     "setNo": 1,
+     "setCount": 2,
+     "exerciseIndex": 1,
+     "reps": 10,
+     "weightKg": 30
+    },
+    "setsDone": 2,
+    "setsTotal": 4,
+    "exerciseNo": 1,
+    "updatedAt": 1750000040000,
+    "lastLogAt": 1750000040000
+   },
+   "now": 1750000100000,
+   "expect": {
+    "state": "go",
+    "setId": "a2",
+    "loggedSetId": "r1",
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": true,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": {
+     "reps": 10,
+     "weightKg": 20
+    },
+    "goAt": 1750000100000,
+    "restLeftMs": null,
+    "lateMs": 0
+   }
+  },
+  {
+   "name": "GO · drop: 0 s transition (+0 s)",
+   "plan": "drop-11",
+   "snapshot": {
+    "rev": 2,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000030000,
+    "restEndsAt": 1750000030000,
+    "restSec": 0,
+    "pendingReps": 12,
+    "pendingWeightKg": 15,
+    "logged": {
+     "setId": "f1",
+     "exercise": {
+      "he": "פרפר",
+      "en": "Fly"
+     },
+     "setNo": 1,
+     "setCount": 2,
+     "exerciseIndex": 0,
+     "reps": 12,
+     "weightKg": 15
+    },
+    "setsDone": 1,
+    "setsTotal": 3,
+    "exerciseNo": 1,
+    "updatedAt": 1750000030000,
+    "lastLogAt": 1750000030000
+   },
+   "now": 1750000030000,
+   "expect": {
+    "state": "go",
+    "setId": "f2",
+    "loggedSetId": "f1",
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": true,
+    "superset": false,
+    "drop": true,
+    "paused": false,
+    "pr": false,
+    "undoWindow": true,
+    "justLogged": true,
+    "go": {
+     "reps": 12,
+     "weightKg": 10
+    },
+    "goAt": 1750000030000,
+    "restLeftMs": null,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "GO · drop: +1 s, never late",
+   "plan": "drop-11",
+   "snapshot": {
+    "rev": 2,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000030000,
+    "restEndsAt": 1750000030000,
+    "restSec": 0,
+    "pendingReps": 12,
+    "pendingWeightKg": 15,
+    "logged": {
+     "setId": "f1",
+     "exercise": {
+      "he": "פרפר",
+      "en": "Fly"
+     },
+     "setNo": 1,
+     "setCount": 2,
+     "exerciseIndex": 0,
+     "reps": 12,
+     "weightKg": 15
+    },
+    "setsDone": 1,
+    "setsTotal": 3,
+    "exerciseNo": 1,
+    "updatedAt": 1750000030000,
+    "lastLogAt": 1750000030000
+   },
+   "now": 1750000031000,
+   "expect": {
+    "state": "go",
+    "setId": "f2",
+    "loggedSetId": "f1",
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": true,
+    "superset": false,
+    "drop": true,
+    "paused": false,
+    "pr": false,
+    "undoWindow": true,
+    "justLogged": true,
+    "go": {
+     "reps": 12,
+     "weightKg": 10
+    },
+    "goAt": 1750000030000,
+    "restLeftMs": null,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "GO · drop: +60 s, never late",
+   "plan": "drop-11",
+   "snapshot": {
+    "rev": 2,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000030000,
+    "restEndsAt": 1750000030000,
+    "restSec": 0,
+    "pendingReps": 12,
+    "pendingWeightKg": 15,
+    "logged": {
+     "setId": "f1",
+     "exercise": {
+      "he": "פרפר",
+      "en": "Fly"
+     },
+     "setNo": 1,
+     "setCount": 2,
+     "exerciseIndex": 0,
+     "reps": 12,
+     "weightKg": 15
+    },
+    "setsDone": 1,
+    "setsTotal": 3,
+    "exerciseNo": 1,
+    "updatedAt": 1750000030000,
+    "lastLogAt": 1750000030000
+   },
+   "now": 1750000090000,
+   "expect": {
+    "state": "go",
+    "setId": "f2",
+    "loggedSetId": "f1",
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": true,
+    "superset": false,
+    "drop": true,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": {
+     "reps": 12,
+     "weightKg": 10
+    },
+    "goAt": 1750000030000,
+    "restLeftMs": null,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "GO · intro: a bodyweight exercise after the drop set",
+   "plan": "drop-12",
+   "snapshot": {
+    "rev": 3,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000045000,
+    "restEndsAt": 1750000135000,
+    "restSec": 90,
+    "pendingReps": 12,
+    "pendingWeightKg": 10,
+    "logged": {
+     "setId": "f2",
+     "exercise": {
+      "he": "פרפר",
+      "en": "Fly"
+     },
+     "setNo": 2,
+     "setCount": 2,
+     "exerciseIndex": 0,
+     "reps": 12,
+     "weightKg": 10
+    },
+    "setsDone": 2,
+    "setsTotal": 3,
+    "exerciseNo": 2,
+    "updatedAt": 1750000045000,
+    "lastLogAt": 1750000045000
+   },
+   "now": 1750000135000,
+   "expect": {
+    "state": "go",
+    "setId": "d1",
+    "loggedSetId": "f2",
+    "last10": false,
+    "late": false,
+    "intro": true,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": true,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": {
+     "reps": 10,
+     "weightKg": 0
+    },
+    "goAt": 1750000135000,
+    "restLeftMs": null,
+    "lateMs": 0
+   }
+  },
+  {
+   "name": "GO · intro: a timed set before its hold",
+   "plan": "timed-13",
+   "snapshot": {
+    "rev": 0,
+    "nativeSeq": 0,
+    "phase": "ready",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000000000,
+    "restEndsAt": null,
+    "restSec": null,
+    "pendingReps": null,
+    "pendingWeightKg": null,
+    "logged": null,
+    "setsDone": 0,
+    "setsTotal": 3,
+    "exerciseNo": 1,
+    "updatedAt": 1750000000000,
+    "lastLogAt": null
+   },
+   "now": 1750000001000,
+   "expect": {
+    "state": "go",
+    "setId": "p1",
+    "loggedSetId": null,
+    "last10": false,
+    "late": false,
+    "intro": true,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": {
+     "reps": null,
+     "weightKg": null
+    },
+    "goAt": 1750000000000,
+    "restLeftMs": null,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "WORKING: a hold",
+   "plan": "timed-13",
+   "snapshot": {
+    "rev": 1,
+    "nativeSeq": 0,
+    "phase": "working",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000000000,
+    "restEndsAt": null,
+    "restSec": null,
+    "pendingReps": null,
+    "pendingWeightKg": null,
+    "logged": null,
+    "setsDone": 0,
+    "setsTotal": 3,
+    "exerciseNo": 1,
+    "updatedAt": 1750000000000,
+    "lastLogAt": null
+   },
+   "now": 1750000010000,
+   "expect": {
+    "state": "working",
+    "setId": "p1",
+    "loggedSetId": null,
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": null,
+    "goAt": null,
+    "restLeftMs": null,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "WORKING · paused (auto pace)",
+   "plan": "timed-13",
+   "snapshot": {
+    "rev": 1,
+    "nativeSeq": 0,
+    "phase": "working",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000000000,
+    "restEndsAt": null,
+    "restSec": null,
+    "pendingReps": null,
+    "pendingWeightKg": null,
+    "logged": null,
+    "setsDone": 0,
+    "setsTotal": 3,
+    "exerciseNo": 1,
+    "updatedAt": 1750000000000,
+    "lastLogAt": null,
+    "pace": "auto",
+    "pausedAt": 1750000005000
+   },
+   "now": 1750000010000,
+   "expect": {
+    "state": "working",
+    "setId": "p1",
+    "loggedSetId": null,
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": true,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": null,
+    "goAt": null,
+    "restLeftMs": null,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "WORKING: a LOG within 2 s of the hold start changes nothing",
+   "plan": "timed-13",
+   "snapshot": {
+    "rev": 1,
+    "nativeSeq": 0,
+    "phase": "working",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000000000,
+    "restEndsAt": null,
+    "restSec": null,
+    "pendingReps": null,
+    "pendingWeightKg": null,
+    "logged": null,
+    "setsDone": 0,
+    "setsTotal": 3,
+    "exerciseNo": 1,
+    "updatedAt": 1750000000000,
+    "lastLogAt": null
+   },
+   "now": 1750000001500,
+   "expect": {
+    "state": "working",
+    "setId": "p1",
+    "loggedSetId": null,
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": null,
+    "goAt": null,
+    "restLeftMs": null,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "REST: after a hold",
+   "plan": "timed-14",
+   "snapshot": {
+    "rev": 2,
+    "nativeSeq": 0,
+    "phase": "rest",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000047000,
+    "restEndsAt": 1750000107000,
+    "restSec": 60,
+    "pendingReps": null,
+    "pendingWeightKg": null,
+    "logged": {
+     "setId": "p1",
+     "exercise": {
+      "he": "פלאנק",
+      "en": "Plank"
+     },
+     "setNo": 1,
+     "setCount": 2,
+     "durationSec": 47,
+     "exerciseIndex": 0,
+     "reps": null,
+     "weightKg": null
+    },
+    "setsDone": 1,
+    "setsTotal": 3,
+    "exerciseNo": 1,
+    "updatedAt": 1750000047000,
+    "lastLogAt": 1750000047000
+   },
+   "now": 1750000050000,
+   "expect": {
+    "state": "rest",
+    "setId": "p2",
+    "loggedSetId": "p1",
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": true,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": true,
+    "justLogged": false,
+    "go": {
+     "reps": null,
+     "weightKg": null
+    },
+    "goAt": 1750000107000,
+    "restLeftMs": 57000,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "WORKING: a LOG in a rest starts the next hold",
+   "plan": "timed-14",
+   "snapshot": {
+    "rev": 3,
+    "nativeSeq": 0,
+    "phase": "working",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000080000,
+    "restEndsAt": null,
+    "restSec": null,
+    "pendingReps": null,
+    "pendingWeightKg": null,
+    "logged": null,
+    "setsDone": 1,
+    "setsTotal": 3,
+    "exerciseNo": 1,
+    "updatedAt": 1750000080000,
+    "lastLogAt": 1750000047000
+   },
+   "now": 1750000081000,
+   "expect": {
+    "state": "working",
+    "setId": "p2",
+    "loggedSetId": null,
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": true,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "undoWindow": false,
+    "justLogged": false,
+    "go": null,
+    "goAt": null,
+    "restLeftMs": null,
+    "lateMs": null
+   }
+  }
+ ]
+}

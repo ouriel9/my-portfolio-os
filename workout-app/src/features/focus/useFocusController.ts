@@ -20,6 +20,7 @@ import { useProgram, useSessionSets } from '@/app/hooks'
 import { liveWorkoutRoute, routes } from '@/app/routes'
 import { useSettings } from '@/app/settings'
 import { db } from '@/core/db'
+import { startOfWeek } from '@/core/dates'
 import type { SessionSets } from '@/core/progression'
 import {
   discardSession,
@@ -32,7 +33,7 @@ import {
   updateSet,
 } from '@/core/repo'
 import { traitsOf } from '@/core/stats'
-import type { ExerciseDef, ExercisePrefs, Session, SessionExercise, WorkoutSet } from '@/core/types'
+import type { ExerciseDef, ExerciseMemo, ExerciseMemoItem, ExercisePrefs, Session, SessionExercise, WorkoutSet } from '@/core/types'
 import { useExerciseLookup } from '@/data/library'
 import { adjustRest, skipRest, startRest, updateRestMeta, type RestMeta } from '@/features/timer/api'
 import { useTimer } from '@/features/timer/timerStore'
@@ -83,7 +84,8 @@ import {
   type FocusUndoEntry,
   type FocusValues,
 } from './machine'
-import { toSessionPlan, toSnapshot } from './sessionPlan'
+import { toSessionPlan, toSnapshot, weekNumber } from './sessionPlan'
+import { weekStartFor } from '@/features/progress/lib/weeks'
 import { markLeaving } from './leaving'
 import { focusStrings } from './strings'
 
@@ -176,6 +178,29 @@ export function useFocusController(session: Session): FocusController {
     () => new Map((prefsRows ?? []).filter((r): r is ExercisePrefs => !!r).map((r) => [r.exerciseId, r])),
     [prefsRows],
   )
+  // v3 (V3-CONTRACTS §11.2): the station memos and this workout's number in its week, for the card
+  // and the watch. Both queries resolve to "none" on a failure, so the native push never waits forever.
+  const memoRows = useLiveQuery(async () => {
+    try {
+      return idsKey ? await db.exerciseMemos.bulkGet(idsKey.split('|')) : []
+    } catch {
+      return []
+    }
+  }, [idsKey])
+  const memos = useMemo(
+    () => new Map<string, ExerciseMemoItem[]>((memoRows ?? []).filter((r): r is ExerciseMemo => !!r).map((r) => [r.exerciseId, r.items])),
+    [memoRows],
+  )
+  const weekFirstDay = weekStartFor(locale, settings.weekStartsOn)
+  const weekNo = useLiveQuery(async () => {
+    try {
+      const from = startOfWeek(session.startedAt, weekFirstDay)
+      const rows = await db.sessions.where('startedAt').between(from, session.startedAt, true, true).toArray()
+      return weekNumber(session.startedAt, from, rows, session.id)
+    } catch {
+      return null
+    }
+  }, [session.id, session.startedAt, weekFirstDay])
 
   // The persisted state, read once per session.
   const [saved, setSaved] = useState<{ value: unknown } | undefined>(undefined)
@@ -609,12 +634,20 @@ export function useFocusController(session: Session): FocusController {
   const lastPushed = useRef<NativePushed>({ plan: null, snap: null, state: null })
   useEffect(() => {
     if (!bridge.available || !plan || !state || finishedRef.current) return
+    if (memoRows === undefined || weekNo === undefined) return // one start with everything, not two
     const sp = toSessionPlan(plan, state, {
       units,
       locale,
       watchLanguage: settings.watchLanguage,
       mediaControl: settings.watchMediaControl,
       garmin: settings.garminEnabled,
+      notificationStyle: settings.notificationStyle,
+      debugForceLive: settings.debugForceLive,
+      garminRecord: settings.garminRecord,
+      earbudChime: settings.earbudChime,
+      weekNo,
+      memos,
+      incrementKg: info.map((x) => x.stepKg),
     })
     const snap = toSnapshot(plan, state)
     const key = JSON.stringify(sp)
@@ -623,7 +656,24 @@ export function useFocusController(session: Session): FocusController {
     lastPushed.current = { plan: key, snap: snapKey, state }
     if (kind === 'start') void bridge.start(sp, snap).catch(noop)
     else if (kind === 'update') void bridge.update(snap).catch(noop)
-  }, [bridge, plan, state, units, locale, settings.watchLanguage, settings.watchMediaControl, settings.garminEnabled])
+  }, [
+    bridge,
+    plan,
+    state,
+    units,
+    locale,
+    settings.watchLanguage,
+    settings.watchMediaControl,
+    settings.garminEnabled,
+    settings.notificationStyle,
+    settings.debugForceLive,
+    settings.garminRecord,
+    settings.earbudChime,
+    weekNo,
+    memoRows,
+    memos,
+    info,
+  ])
 
   /* ── native bridge: drain (open, resume, every 'event') ── */
   // An 'event' that arrives while a drain is in flight drains again right after it (createDrainer).

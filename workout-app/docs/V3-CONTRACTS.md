@@ -433,6 +433,8 @@ or milliseconds, `null` when they do not apply. Decisions beyond the §2.3 pseud
 - `undoWindow`: `logged` is set and `0 ≤ now − lastLogAt < 15000`. `justLogged`: `0 ≤ now −
   lastLogAt < 2000`. Both false in `done`.
 - `lastSet`: `step.kind !== 'warmup' && step.setNo === step.setCount`.
+- `superset` / `drop` (GO after a 0 s transition, `logged` set): `drop` when the step's kind is
+  `drop`; `superset` otherwise, unless `step.superset === false` (an exercise whose own rest is 0 s).
 - `pr`: `logged.pr === true`. `nextExercise` (REST only): `logged.exerciseIndex` is known and differs.
 - `started`: phase `working` on a set that is not timed and not auto-paced (shown as GO).
   `paused`: WORKING with `pausedAt` set.
