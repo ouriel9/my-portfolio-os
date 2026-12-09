@@ -16,6 +16,9 @@ import { cn } from '@/ui/cn'
 import { fieldClass } from '@/ui/TextField'
 import { WarningCircleIcon } from '@/ui/icons'
 
+/** A device's value: no field border, the tonal fill of a read-out, still full contrast (disabled would dim it to 40 %). */
+const readOnlyClass = 'border-transparent bg-tonal text-ink focus-visible:border-transparent'
+
 /* ───────────────────────── Text that follows a value ───────────────────────── */
 
 function useSyncedText(value: number | null, format: (v: number) => string, parse: (s: string) => number | null, same = sameNumber) {
@@ -110,6 +113,7 @@ export function NumberField({
   max = 99999,
   min = 0,
   derived,
+  readOnly,
 }: {
   label: ReactNode
   /** Display units (the caller converts). */
@@ -132,6 +136,8 @@ export function NumberField({
   min?: number
   /** The value was filled in from other fields (a run's speed from its pace): a dashed border. */
   derived?: boolean
+  /** A device's value (an imported activity): shown, not editable. */
+  readOnly?: boolean
 }) {
   const id = useId()
   const fmt = (v: number) => (integer ? String(Math.round(v)) : String(Math.round(v * 10 ** decimals) / 10 ** decimals))
@@ -154,6 +160,8 @@ export function NumberField({
           enterKeyHint="next"
           aria-label={name}
           aria-invalid={error ? true : undefined}
+          readOnly={readOnly}
+          aria-readonly={readOnly || undefined}
           value={text}
           placeholder={placeholder}
           onChange={(e) => {
@@ -162,7 +170,7 @@ export function NumberField({
             setText(raw)
             onChange(parse(raw))
           }}
-          className={cn(fieldClass, 'num text-start', size === 'lg' ? 'min-h-14 px-4 text-title font-normal' : 'min-h-11 px-3', unit && 'pe-[calc(var(--unit-w,3.5rem)+1rem)]', derived && 'border-dashed')}
+          className={cn(fieldClass, 'num text-start', size === 'lg' ? 'min-h-14 px-4 text-title font-normal' : 'min-h-11 px-3', unit && 'pe-[calc(var(--unit-w,3.5rem)+1rem)]', derived && 'border-dashed', readOnly && readOnlyClass)}
         />
         {unit && (
           <span aria-hidden className="pointer-events-none absolute inset-y-0 end-0 flex items-center pe-4 text-body text-ink-2">
@@ -197,6 +205,7 @@ export function ClockField({
   suffix,
   derived,
   className,
+  readOnly,
 }: {
   label: ReactNode
   /** Seconds (a pace: seconds per display unit). */
@@ -213,6 +222,8 @@ export function ClockField({
   /** The value was filled in from the other fields (run: any two fill the third). */
   derived?: boolean
   className?: string
+  /** A device's value (an imported activity): shown, not editable. */
+  readOnly?: boolean
 }) {
   const labelId = useId()
   const empty = () => Object.fromEntries(parts.map((p) => [p, ''])) as Record<ClockPart, string>
@@ -260,6 +271,8 @@ export function ClockField({
                 enterKeyHint="next"
                 aria-label={partLabels[p]}
                 aria-invalid={error ? true : undefined}
+                readOnly={readOnly}
+                aria-readonly={readOnly || undefined}
                 placeholder={i === 0 ? '0' : '00'}
                 maxLength={p === 'h' ? 2 : p === 'm' && parts[0] === 'm' ? 3 : 2}
                 value={text[p]}
@@ -278,6 +291,7 @@ export function ClockField({
                   'num min-h-14 px-1 text-center text-title font-normal placeholder:text-ink-3/70',
                   p === 'm' && parts[0] === 'm' ? 'w-[4.25rem]!' : 'w-[3.5rem]!',
                   derived && 'border-dashed',
+                  readOnly && readOnlyClass,
                 )}
               />
             </div>

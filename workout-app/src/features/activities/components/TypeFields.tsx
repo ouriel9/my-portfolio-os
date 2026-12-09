@@ -47,6 +47,8 @@ export interface TypeFieldsProps {
   /** The speed unit of this entry (the treadmill's switch changes it for this entry only). */
   speedUnit: SpeedUnit
   onSpeedUnitChange: (u: SpeedUnit) => void
+  /** An imported activity: the device's fields (time, distance, pace, elevation, segments) are shown, not editable (§7.5 rule 3). */
+  locked?: boolean
 }
 
 /** The duration's parts per type: seconds where a pace depends on them. */
@@ -74,7 +76,7 @@ function useParts() {
   return { h: t.hours, m: t.minutes, s: t.seconds } as const
 }
 
-function DurationInput({ d, update, errors, warnings, message, label }: TypeFieldsProps & { label?: string }) {
+function DurationInput({ d, update, errors, warnings, message, label, locked }: TypeFieldsProps & { label?: string }) {
   const t = useStrings(activityStrings)
   const parts = useParts()
   const err = firstOf(errors, 'duration')
@@ -91,11 +93,12 @@ function DurationInput({ d, update, errors, warnings, message, label }: TypeFiel
       warning={warn && message(warn)}
       derived={segs}
       hint={segs ? t.segmentsHint : undefined}
+      readOnly={locked}
     />
   )
 }
 
-function DistanceInput({ d, update, warnings, message, distanceUnit, label, run }: TypeFieldsProps & { label?: string; run?: boolean }) {
+function DistanceInput({ d, update, warnings, message, distanceUnit, label, run, locked }: TypeFieldsProps & { label?: string; run?: boolean }) {
   const { locale } = useL()
   const t = useStrings(activityStrings)
   const warn = firstOf(warnings, 'distance')
@@ -110,6 +113,7 @@ function DistanceInput({ d, update, warnings, message, distanceUnit, label, run 
       max={500}
       warning={warn && message(warn)}
       trailing={derived ? <span className="text-caption text-ink-3">{t.calculated}</span> : undefined}
+      readOnly={locked}
     />
   )
 }
@@ -156,6 +160,7 @@ function RunFields(p: TypeFieldsProps) {
         error={durationErr && p.message(durationErr)}
         derived={derived === 'duration'}
         trailing={derived === 'duration' ? <span className="text-caption text-ink-3">{t.calculated}</span> : undefined}
+        readOnly={p.locked}
       />
       {/* Pace or speed: one value typed either way, the other follows (as on the treadmill). */}
       <div className="grid grid-cols-2 gap-3">
@@ -172,6 +177,7 @@ function RunFields(p: TypeFieldsProps) {
           parts={['m', 's']}
           partLabels={parts}
           derived={derived === 'pace'}
+          readOnly={p.locked}
         />
         <NumberField
           label={t.speed}
@@ -181,6 +187,7 @@ function RunFields(p: TypeFieldsProps) {
           onChange={(v) => update((x) => setRunField(x, 'pace', v ? 3600 / fromDisplaySpeed(v, speedUnit) : null))}
           unit={SPEED_UNIT_LABEL[speedUnit][locale]}
           derived={derived === 'pace'}
+          readOnly={p.locked}
         />
       </div>
       <NumberField
@@ -191,6 +198,7 @@ function RunFields(p: TypeFieldsProps) {
         value={d.elevationGainM}
         onChange={(v) => update((x) => ({ ...x, elevationGainM: v }))}
         unit={t.metres}
+        readOnly={p.locked}
       />
     </>
   )
@@ -235,6 +243,7 @@ function TreadmillFields(p: TypeFieldsProps) {
                 value={s.speedKmh != null ? toDisplaySpeed(s.speedKmh, speedUnit) : null}
                 onChange={(v) => update((x) => setSegment(x, i, { speedKmh: v != null ? fromDisplaySpeed(v, speedUnit) : null }))}
                 unit={SPEED_UNIT_LABEL[speedUnit][locale]}
+                readOnly={p.locked}
               />
               <ClockField
                 label={<PaceLabel unit={distanceUnit} />}
@@ -242,6 +251,7 @@ function TreadmillFields(p: TypeFieldsProps) {
                 onChange={(v) => update((x) => setSegment(x, i, { speedKmh: v ? 3600 / paceFromUnit(v, distanceUnit) : null }))}
                 parts={['m', 's']}
                 partLabels={parts}
+                readOnly={p.locked}
               />
               <NumberField
                 label={t.incline}
@@ -252,6 +262,7 @@ function TreadmillFields(p: TypeFieldsProps) {
                 value={s.inclinePct}
                 onChange={(v) => update((x) => setSegment(x, i, { inclinePct: v }))}
                 unit={t.inclineUnit}
+                readOnly={p.locked}
               />
               {multi && (
                 <ClockField
@@ -260,6 +271,7 @@ function TreadmillFields(p: TypeFieldsProps) {
                   onChange={(v) => update((x) => setSegment(x, i, { durationSec: v }))}
                   parts={['m', 's']}
                   partLabels={parts}
+                  readOnly={p.locked}
                 />
               )}
               {(speedWarn || inclineWarn || incomplete) && (
@@ -276,15 +288,17 @@ function TreadmillFields(p: TypeFieldsProps) {
             <section key={i} aria-label={t.segment(i + 1)} className="flex flex-col gap-3 rounded-lg bg-surface p-3 ring-1 ring-line">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-label text-ink">{t.segment(i + 1)}</h3>
-                <IconButton label={t.removeSegment(i + 1)} icon={<XIcon />} size="sm" onClick={() => update((x) => removeDraftSegment(x, i))} />
+                {!p.locked && <IconButton label={t.removeSegment(i + 1)} icon={<XIcon />} size="sm" onClick={() => update((x) => removeDraftSegment(x, i))} />}
               </div>
               {body}
             </section>
           )
         })}
-        <Button variant="secondary" icon={<PlusIcon />} aria-label={t.addSegmentLabel} onClick={() => update(addDraftSegment)} className="self-start">
-          {t.addSegment}
-        </Button>
+        {!p.locked && (
+          <Button variant="secondary" icon={<PlusIcon />} aria-label={t.addSegmentLabel} onClick={() => update(addDraftSegment)} className="self-start">
+            {t.addSegment}
+          </Button>
+        )}
       </div>
       <DistanceInput {...p} label={t.distanceDisplay} />
     </>

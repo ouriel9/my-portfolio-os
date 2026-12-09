@@ -210,6 +210,35 @@ test.describe('imports from Garmin', () => {
     await expect(page.getByRole('main').locator('a[href^="#/history/activity/"]').filter({ hasText: 'טניס' })).toContainText('זוגות')
   })
 
+  test('an imported run: its device fields are read-only with a note, while effort and notes save (§7.5 rule 3)', async ({ page }) => {
+    await installHealthConnect(page, { sessions: [garminWeek()[0]] })
+    await onboard(page)
+    await connect(page)
+    await expect(toastText(page, /נוספה פעילות אחת מ-Garmin/)).toBeVisible()
+
+    // (A toast from the import may still cover the row: open it by its link.)
+    await page.goto('./#/history')
+    const href = await page.getByRole('main').locator('a[href^="#/history/activity/"]').first().getAttribute('href')
+    await page.goto(`./${href}`)
+    await page.getByRole('link', { name: 'עריכה' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'עריכה: ריצה' })).toBeVisible()
+    await expect(page.locator('[data-imported-note]')).toHaveText('הזמן, המרחק, הדופק והקלוריות מגיעים מ-Garmin; ייבוא מאוחר יותר עשוי לעדכן אותם.')
+    await expect(page.getByLabel('מרחק', { exact: true })).toHaveAttribute('readonly', '')
+    await expect(page.getByRole('group', { name: 'משך' }).getByLabel('דקות', { exact: true })).toHaveAttribute('readonly', '')
+    await expect(page.getByLabel('קלוריות פעילות מהשעון')).toHaveAttribute('readonly', '')
+    // The summary's heart rate is not a form field here, and there is no "add heart rate" button to type one in.
+    await expect(page.getByRole('button', { name: 'הוספת דופק' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: /^התחלה/ })).toBeDisabled()
+
+    // The lifter's own fields still save.
+    await page.getByRole('radiogroup', { name: /^המאמץ באימון/ }).getByRole('radio', { name: /^7(,|$)/ }).click()
+    await page.getByLabel('הערות', { exact: true }).fill('דרך הנהר')
+    await page.getByRole('button', { name: 'שמירה', exact: true }).click()
+    await expect(page).toHaveURL(/#\/history\/activity\/[^/]+$/)
+    await expect(page.getByRole('main')).toContainText('דרך הנהר')
+    await expect(page.getByRole('main')).toContainText('7.1')
+  })
+
   test('a duplicate: the same run from a FIT file merges, a second import finds nothing, and a removal asks first', async ({ page }) => {
     const week = garminWeek()
     await installHealthConnect(page, { sessions: [week[0]] })

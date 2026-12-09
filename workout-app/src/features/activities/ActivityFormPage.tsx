@@ -17,6 +17,7 @@ import { routes } from '@/app/routes'
 import { useSettings } from '@/app/settings'
 import { addActivity, finishActivity, updateActivity, type LiveActivityState } from '@/core/activities'
 import { dayKey } from '@/core/dates'
+import { isImported } from '@/core/importDedupe'
 import { activityTypeOf, isActivityTypeId } from '@/core/kinds'
 import type { Activity, Session } from '@/core/types'
 import { formatNumber } from '@/core/units'
@@ -28,7 +29,7 @@ import { StickyAction } from '@/features/home/components/TrainParts'
 import { EmptyScreen } from '@/features/progress/components/EmptyScreen'
 import { Interp } from '@/features/programs/components/Interp'
 import { Button } from '@/ui/Button'
-import { CalendarBlankIcon, HeartbeatIcon, InfoIcon } from '@/ui/icons'
+import { CalendarBlankIcon, HeartbeatIcon, InfoIcon, WatchIcon } from '@/ui/icons'
 import { PageHeader } from '@/ui/PageHeader'
 import { SkeletonGroup, SkeletonText } from '@/ui/Skeleton'
 import { Switch } from '@/ui/Switch'
@@ -40,7 +41,7 @@ import { useActivityName } from './components/ActivityRow'
 import { TypeFields } from './components/TypeFields'
 import { Pace, Speed } from './format'
 import { useActivity, useEnergyContext, useLinkableSession, useLiveActivity, useRecentActivities } from './hooks'
-import { checkDraft, draftDurationSec, draftEnergy, draftFromActivity, draftValues, newDraft, setStart, type ActivityDraft } from './lib/draft'
+import { checkDraft, draftDurationSec, draftEnergy, draftFromActivity, draftValues, newDraft, setStart, withoutDeviceFields, type ActivityDraft } from './lib/draft'
 import { canEndAt, END_AGO_MIN, endDraft, setLiveEnd } from './lib/live'
 import type { ActivityIssue } from './lib/validate'
 import { clearPending, peekPendingEnd, peekPendingLabel } from './pending'
@@ -175,6 +176,8 @@ function ActivityForm({
   const linkedSession = useSession(d.sessionId ?? undefined)
   const session = (d.sessionId ? linkedSession : null) ?? linkable
 
+  // An imported activity: the device's fields are read-only; the lifter's own stay editable (§7.5 rule 3).
+  const locked = mode === 'edit' && !!base && isImported(base)
   const check = useMemo(() => checkDraft(d), [d])
   const energy = useMemo(() => (ctxOf ? draftEnergy(d, ctxOf(d), base) : null), [d, ctxOf, base])
   const errors = tried ? check.errors : []
@@ -215,7 +218,7 @@ function ActivityForm({
     try {
       if (mode === 'new') await addActivity({ ...v, endedAt: v.endedAt ?? undefined })
       else if (mode === 'end') await finishActivity(d.id!, v)
-      else await updateActivity(d.id!, v)
+      else await updateActivity(d.id!, locked ? withoutDeviceFields(v) : v)
       success()
       toast(t.saved)
       goBack(mode === 'edit' && d.id ? routes.activity(d.id) : routes.train)
@@ -244,7 +247,14 @@ function ActivityForm({
     <>
       <PageHeader title={title} subtitle={subtitle} back={mode === 'edit' && d.id ? routes.activity(d.id) : routes.train} />
       <div ref={root} className="flex flex-col gap-6 px-4 pt-2">
+        {locked && (
+          <p data-imported-note="" className="flex items-start gap-2 text-caption text-ink-2">
+            <WatchIcon aria-hidden size={16} className="mt-0.5 shrink-0" />
+            <span>{t.importedLocked}</span>
+          </p>
+        )}
         <TypeFields
+          locked={locked}
           d={d}
           update={update}
           errors={errors}
@@ -258,8 +268,9 @@ function ActivityForm({
         <FieldBlock label={t.when}>
           <button
             type="button"
+            disabled={locked}
             onClick={() => setSheet('when')}
-            className="press flex min-h-14 items-center gap-3 rounded-md border border-control bg-surface px-4 text-start outline-offset-2 active:bg-press"
+            className="press flex min-h-14 items-center gap-3 rounded-md border border-control bg-surface px-4 text-start outline-offset-2 active:bg-press disabled:border-transparent disabled:bg-tonal disabled:active:bg-tonal"
           >
             <CalendarBlankIcon aria-hidden size={20} className="shrink-0 text-ink-2" />
             <span className="flex min-w-0 flex-1 flex-col">
@@ -291,13 +302,13 @@ function ActivityForm({
         {hrOpen ? (
           <FieldBlock label={`${t.heartRate} · ${t.bpm}`}>
             <div className="grid grid-cols-2 gap-3">
-              <NumberField label={t.hrAvg} size="md" integer max={260} value={d.hrAvg} onChange={(v) => update((x) => ({ ...x, hrAvg: v }))} />
-              <NumberField label={t.hrMax} size="md" integer max={260} value={d.hrMax} onChange={(v) => update((x) => ({ ...x, hrMax: v }))} />
+              <NumberField label={t.hrAvg} size="md" integer max={260} value={d.hrAvg} onChange={(v) => update((x) => ({ ...x, hrAvg: v }))} readOnly={locked} />
+              <NumberField label={t.hrMax} size="md" integer max={260} value={d.hrMax} onChange={(v) => update((x) => ({ ...x, hrMax: v }))} readOnly={locked} />
             </div>
             {hrWarning('hrAvg') && <WarningLine>{hrWarning('hrAvg')}</WarningLine>}
             {!hrWarning('hrAvg') && hrWarning('hrMax') && <WarningLine>{hrWarning('hrMax')}</WarningLine>}
           </FieldBlock>
-        ) : (
+        ) : locked ? null : (
           <Button variant="secondary" icon={<HeartbeatIcon />} onClick={() => setHrOpen(true)} className="self-start">
             {t.addHeartRate}
           </Button>
@@ -330,6 +341,7 @@ function ActivityForm({
           onChange={(v) => update((x) => ({ ...x, kcal: v }))}
           unit={t.kcal}
           hint={t.kcalTypedHint}
+          readOnly={locked}
         />
 
         <FieldBlock

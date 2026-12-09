@@ -282,6 +282,17 @@ export function draftValues(d: ActivityDraft): ActivityValues | null {
   return v
 }
 
+/**
+ * An imported activity's edit: the device's fields (time, distance, elevation, segments, heart rate,
+ * calories) are not part of the patch, so the next import merge never finds them changed (§7.5 rule 3);
+ * the lifter's own fields (effort, notes, label, variant, mode, result, jumps, link) are.
+ */
+export function withoutDeviceFields(v: ActivityValues): Partial<ActivityValues> {
+  const { startedAt: _s, endedAt: _e, durationSec: _d, hrAvg: _h, hrMax: _m, kcal: _k, distanceM: _dm, elevationGainM: _el, segments: _sg, ...own } = v
+  void [_s, _e, _d, _h, _m, _k, _dm, _el, _sg]
+  return own
+}
+
 /** The form's checks (blocking errors and soft warnings) for the current draft. */
 export function checkDraft(d: ActivityDraft): ActivityCheck {
   const v = draftValues(d)
