@@ -15,4 +15,6 @@ ext {
     cordovaAndroidVersion = '14.0.1'
     // Garmin Connect IQ companion SDK (WorkoutSession watch link)
     garminCiqVersion = '2.4.0'
+    // Instrumented notification screenshots (NotificationShotsTest, .github/workflows/notification-shots.yml)
+    androidxUiAutomatorVersion = '2.3.0'
 }
