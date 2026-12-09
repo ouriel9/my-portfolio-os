@@ -509,7 +509,8 @@ export function useFocusController(session: Session): FocusController {
       // comes later as a chip, never as a blocking sheet.
       if (res) {
         if (settingsRef.current.askSessionEffort) queueEffortAsk({ sessionId: sessionRef.current.id, startedAt: sessionRef.current.startedAt, at: Date.now() })
-        const day = new Intl.DateTimeFormat(localeRef.current === 'he' ? 'he-IL' : 'en', { weekday: 'long' }).format(sessionRef.current.startedAt)
+        // Hebrew weekdays read "יום רביעי"; the copy already says "מיום".
+        const day = new Intl.DateTimeFormat(localeRef.current === 'he' ? 'he-IL' : 'en', { weekday: 'long' }).format(sessionRef.current.startedAt).replace(/^יום\s+/u, '')
         toast(focusStrings[localeRef.current].autoSaved.replace('{day}', day))
       }
       return
