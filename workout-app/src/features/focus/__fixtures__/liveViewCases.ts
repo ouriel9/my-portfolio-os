@@ -80,6 +80,30 @@ export const BASE_PLANS = {
     [row('p1', 'plank', 0), row('p2', 'plank', 1), row('b1', 'bench', 0)],
     { p1: v(null, null, 45), p2: v(null, null, 45), b1: v(80, 8) },
   ),
+  /** Stretch auto pace (V3-CONTRACTS §14): calf right / left (30 s, 3 s between sides), then pec; 5 s get-ready. */
+  stretch: buildPlan({
+    session: {
+      id: 'stretch',
+      startedAt: T0 - 60_000,
+      title: 'Cool-down',
+      exercises: [
+        { ...se('calf', 3), repMin: 30, repMax: 30, pace: 'auto', holdSec: 30, transitionSec: 5 },
+        { ...se('pecs', 3), repMin: 30, repMax: 30, pace: 'auto', holdSec: 30, transitionSec: 5 },
+      ],
+    },
+    sets: [
+      { ...row('cR', 'calf', 0), durationSec: 30, side: 'right' },
+      { ...row('cL', 'calf', 1), durationSec: 30, side: 'left' },
+      { ...row('s1', 'pecs', 0), durationSec: 30 },
+    ],
+    exercise: (x) => ({
+      name: x === 'calf' ? { he: 'מתיחת שוק', en: 'Calf stretch' } : { he: 'מתיחת חזה', en: 'Pec stretch' },
+      logType: 'duration' as const,
+      perSide: x === 'calf',
+      hold: { defaultSec: 30 },
+    }),
+    ghosts: {},
+  }),
 } satisfies Record<string, FocusPlan>
 export type BasePlanKey = keyof typeof BASE_PLANS
 
@@ -119,6 +143,10 @@ export interface LiveViewCase {
 }
 
 const TAP = (at: number): FocusEvent => ({ type: 'TAP', at })
+const AUTO = (at: number, setId: string, edge: 'end' | 'start'): FocusEvent => ({ type: 'AUTO', at, setId, edge })
+/** Stretch plan: the get-ready from T0, the right calf held T0 + 5 s → T0 + 35 s, 3 s to the left side. */
+const PREP: FocusEvent[] = [{ type: 'PREPARE', at: T0 }]
+const CALF_R = [...PREP, AUTO(T0 + 5_000, 'cR', 'start'), AUTO(T0 + 35_000, 'cR', 'end')]
 const LOG = (at: number, setId?: string, more: { reps?: number; source?: 'app' | 'notification' | 'watch' | 'media' } = {}): FocusEvent => ({ type: 'LOG', at, setId, ...more })
 /** Strength plan: the warm-up started at T0 and logged at T0 + 30 s; the rest runs to E. */
 const W1 = [TAP(T0), TAP(T0 + 30_000)]
@@ -196,6 +224,15 @@ export const LIVE_VIEW_CASES: LiveViewCase[] = [
   { name: 'WORKING: a LOG within 2 s of the hold start changes nothing', plan: 'timed', events: [TAP(T0), LOG(T0 + 1_000, 'p1')], now: T0 + 1_500, expect: { state: 'working', setId: 'p1' } },
   { name: 'REST: after a hold', plan: 'timed', events: [TAP(T0), TAP(T0 + 47_000)], now: T0 + 50_000, expect: { state: 'rest', setId: 'p2', loggedSetId: 'p1', restLeftMs: 57_000, lastSet: true } },
   { name: 'WORKING: a LOG in a rest starts the next hold', plan: 'timed', events: [TAP(T0), TAP(T0 + 47_000), LOG(T0 + 80_000, 'p2')], now: T0 + 81_000, expect: { state: 'working', setId: 'p2', loggedSetId: null } },
+
+  /* ── Stretch auto pace (V3-CONTRACTS §14) ── */
+  { name: 'REST: the get-ready countdown before the first hold (auto pace)', plan: 'stretch', events: PREP, now: T0 + 2_000, expect: { ...NONE, state: 'rest', setId: 'cR', loggedSetId: null, restLeftMs: 3_000, last10: true, goAt: T0 + 5_000 } },
+  { name: 'REST · paused: a paused countdown keeps its time left', plan: 'stretch', events: [...PREP, { type: 'PAUSE', at: T0 + 1_000 }], now: T0 + 60_000, expect: { state: 'rest', paused: true, restLeftMs: 4_000, late: false } },
+  { name: 'REST · paused: paused at its end it stays REST, never GO', plan: 'stretch', events: [...PREP, { type: 'PAUSE', at: T0 + 5_000 }], now: T0 + 9_000, expect: { state: 'rest', paused: true, restLeftMs: 0 } },
+  { name: 'WORKING: an auto-paced hold', plan: 'stretch', events: [...PREP, AUTO(T0 + 5_000, 'cR', 'start')], now: T0 + 10_000, expect: { ...NONE, state: 'working', setId: 'cR', go: null } },
+  { name: 'WORKING · paused: an auto-paced hold', plan: 'stretch', events: [...PREP, AUTO(T0 + 5_000, 'cR', 'start'), { type: 'PAUSE', at: T0 + 12_000 }], now: T0 + 40_000, expect: { state: 'working', setId: 'cR', paused: true } },
+  { name: 'REST: the side switch after an auto hold', plan: 'stretch', events: CALF_R, now: T0 + 36_000, expect: { state: 'rest', setId: 'cL', loggedSetId: 'cR', restLeftMs: 2_000, nextExercise: false, paused: false } },
+  { name: 'REST: the get-ready before the next item', plan: 'stretch', events: [...CALF_R, AUTO(T0 + 38_000, 'cL', 'start'), AUTO(T0 + 68_000, 'cL', 'end')], now: T0 + 70_000, expect: { state: 'rest', setId: 's1', loggedSetId: 'cL', restLeftMs: 3_000, nextExercise: true } },
 ]
 
 /** The machine's state, plan and snapshot of a case (exactly what the bridge would send). */

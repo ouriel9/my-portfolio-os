@@ -9,7 +9,7 @@ import { formatWeight } from '@/core/units'
 import type { ExerciseMemoItem, Locale, LocalizedText, LogType, NotificationStyle, Units } from '@/core/types'
 import { common } from '@/i18n/common'
 import { stepKey, type SessionPlan, type SessionPlanStep, type SessionSnapshot, type SnapshotLogged, type WatchStateMessage } from '@/native/workoutSession'
-import { liveView } from './liveView'
+import { isAutoStep, liveView } from './liveView'
 import { currentSet, nextAfter, prefill, progress, type FocusPlan, type FocusState, type FocusValues, type PlanSet } from './machine'
 
 export interface SessionPlanOptions {
@@ -109,6 +109,10 @@ function step(plan: FocusPlan, set: PlanSet, values: FocusValues, restAfterSec: 
     superset,
     targetReps: ex.logType !== 'duration' && ex.repMax > 0 ? ex.repMax : null,
     incrementKg: ex.logType === 'weight_reps' && inc != null && inc > 0 ? inc : null,
+    // Phase 4 (V3-CONTRACTS §14.1): only on a stretch step, so a lifting step is the v3 step key for key.
+    ...(set.side === 'left' || set.side === 'right' ? { side: set.side } : {}),
+    ...(ex.pace ? { pace: ex.pace } : {}),
+    ...(set.cueAt?.length ? { cueAt: [...set.cueAt] } : {}),
   }
 }
 
@@ -189,8 +193,9 @@ function heldSec(plan: FocusPlan, state: FocusState, lg: PlanSet): number | null
   if (lg.done && lg.draft.durationSec != null) return lg.draft.durationSec
   const last = state.history[state.history.length - 1]
   const before = last?.before.cursor
+  // A hold ended while paused (auto pace) counted up to the pause (`logValues`).
   if (last?.logged.includes(lg.setId) && before?.phase === 'working' && before.setId === lg.setId)
-    return Math.max(0, Math.round((state.cursor.phaseStartedAt - before.phaseStartedAt) / 1000))
+    return Math.max(0, Math.round((Math.min(state.cursor.phaseStartedAt, before.pausedAt ?? Infinity) - before.phaseStartedAt) / 1000))
   return lg.draft.durationSec
 }
 
@@ -250,7 +255,23 @@ export function toSnapshot(plan: FocusPlan, state: FocusState, extras?: Snapshot
     lastLogAt: state.lastLogAt ?? null,
     ...(c.phase === 'rest' && c.next ? { next: c.next } : {}),
     ...(extras?.prCount ? { prCount: extras.prCount } : {}),
+    // Phase 4 (V3-CONTRACTS §14.1): a paused hold or countdown, a hold's target with any +10 s.
+    ...(c.pausedAt != null && (c.phase === 'working' || c.phase === 'rest') ? { pausedAt: c.pausedAt } : {}),
+    ...(c.holdSec != null && c.phase === 'working' ? { holdSec: c.holdSec } : {}),
   }
+}
+
+/** The hold's target (`WorkoutMirror.holdTarget`): the snapshot's +10 s, else the step's planned hold. */
+export const holdTargetOf = (snap: Pick<SessionSnapshot, 'holdSec'>, step: Pick<SessionPlanStep, 'durationSec'>): number | null => snap.holdSec ?? step.durationSec
+
+const sideKey = (side: SessionPlanStep['side']): 'l' | 'r' | undefined => (side === 'left' ? 'l' : side === 'right' ? 'r' : undefined)
+
+/** `wkg` (WorkoutWatch.loadKg): the load of the set `r` describes, rounded to 0.01 kg; none for bodyweight, assisted and DONE. */
+function loadKg(snap: SessionSnapshot, cur: SessionPlanStep | undefined): number | undefined {
+  const kg =
+    snap.phase === 'rest' ? (snap.logged?.weightKg ?? null) : snap.phase === 'ready' || snap.phase === 'working' ? (snap.pendingWeightKg ?? cur?.weightKg ?? null) : null
+  if (kg == null || !Number.isFinite(kg) || kg <= 0) return undefined
+  return Math.round(kg * 100) / 100
 }
 
 /**
@@ -261,6 +282,9 @@ export function toWatchState(plan: SessionPlan, snap: SessionSnapshot, now: numb
   const l = plan.watchLanguage
   const cur = snap.stepIndex >= 0 ? plan.steps[snap.stepIndex] : undefined
   const ts = Math.floor(now / 1000)
+  // Auto pace: a paused hold or countdown is frozen at the pause (pz, V3-CONTRACTS §14.3).
+  const auto = !!cur && snap.phase !== 'done' && isAutoStep(snap, cur)
+  const at = auto && snap.pausedAt != null ? Math.min(now, snap.pausedAt) : now
   const base: WatchStateMessage = {
     t: 'state',
     p: 1,
@@ -273,7 +297,7 @@ export function toWatchState(plan: SessionPlan, snap: SessionSnapshot, now: numb
     ec: plan.exerciseCount,
     w: cur?.weightLabel[l] ?? '',
     r: (snap.phase === 'rest' ? snap.pendingReps : (snap.pendingReps ?? cur?.reps)) ?? 0,
-    el: Math.max(0, Math.floor((now - snap.phaseStartedAt) / 1000)),
+    el: Math.max(0, Math.floor((at - snap.phaseStartedAt) / 1000)),
     sd: snap.setsDone,
     st: snap.setsTotal,
     wt: Math.max(0, Math.floor((now - plan.startedAt) / 1000)),
@@ -287,11 +311,9 @@ export function toWatchState(plan: SessionPlan, snap: SessionSnapshot, now: numb
     base.d = Math.max(0, Math.round(timedSec))
   }
   if (snap.phase === 'rest' && cur) {
-    base.rl = snap.restEndsAt == null ? 0 : Math.round((snap.restEndsAt - now) / 1000)
-    const load = cur.weightLabel[l]
-    const what = cur.durationSec != null ? `${cur.durationSec}s` : `${cur.reps ?? ''}`
+    base.rl = snap.restEndsAt == null ? 0 : Math.round((snap.restEndsAt - at) / 1000)
     // In rest the cursor (ex / sn / w) is the UPCOMING set; `r` holds the logged set's reps.
-    base.nx = `${cur.exercise[l]} · ${load ? `${load} × ` : ''}${what}`.trim()
+    base.nx = nextLine(cur, l)
   }
   // v3 (V3-WORKOUT-UX §2.8): the one-tap map and its keys. Still `p: 1`; a v2 watch ignores them.
   base.ot = 1
@@ -306,5 +328,55 @@ export function toWatchState(plan: SessionPlan, snap: SessionSnapshot, now: numb
     const lv = liveView(plan, snap, now)
     if ((lv.state === 'rest' && lv.nextExercise) || (lv.state === 'go' && lv.intro)) base.mm = cutAtWord(cur.memo, WATCH_MEMO_MAX)
   }
+  // Garmin phase 2b (V3-SPEC §5.2, WorkoutWatch.putSession): sid tells the watch the phone speaks v3.
+  if (plan.sessionId) {
+    base.sid = plan.sessionId
+    if (plan.garminRecord) base.rec = 1
+    if (plan.watchHeartRate === false) base.hs = 0
+    if (plan.activityKind && plan.activityKind !== 'strength') base.ak = plan.activityKind
+  }
+  const kg = loadKg(snap, cur)
+  if (kg != null) base.wkg = kg
+  if (auto && cur) putAuto(base, plan, snap, cur)
   return base
+}
+
+/**
+ * Stretch auto pace (V3-CONTRACTS §14.3, WorkoutWatch.putAuto): `au`, the side `lr`, the cues `cu`,
+ * `pz` while paused, `sw` for a side switch; in a hold the target `d`, the countdown after it `nrs`,
+ * the next hold's line `nx` and side `nlr`; in a countdown the next hold's target `nd`.
+ */
+function putAuto(m: WatchStateMessage, plan: SessionPlan, snap: SessionSnapshot, cur: SessionPlanStep): void {
+  const l = plan.watchLanguage
+  m.au = 1
+  const lr = sideKey(cur.side)
+  if (lr) m.lr = lr
+  if (cur.cueAt?.length) m.cu = [...cur.cueAt]
+  if (snap.pausedAt != null) m.pz = 1
+  if (snap.phase === 'rest') {
+    if (snap.logged != null && snap.logged.exerciseIndex === cur.exerciseIndex) m.sw = 1
+    if (cur.durationSec != null) m.nd = Math.max(0, cur.durationSec)
+    return
+  }
+  const target = holdTargetOf(snap, cur)
+  if (target != null) {
+    m.k = 'time'
+    m.d = Math.max(0, target)
+  }
+  // The plan is the remaining walk from the cursor: the next open step is the one after it.
+  const i = snap.stepIndex
+  const next = plan.steps[i + 1]
+  if (!next) return
+  m.nx = nextLine(next, l)
+  const nlr = sideKey(next.side)
+  if (nlr) m.nlr = nlr
+  if (next.exerciseIndex === cur.exerciseIndex) m.sw = 1
+  m.nrs = next.kind === 'drop' ? 0 : Math.max(0, plan.steps[i].restAfterSec)
+}
+
+/** The watch's next-set line "Bench · 80 kg × 8" / "Calf · 30s" (WorkoutWatch.nextLine). */
+function nextLine(s: SessionPlanStep, l: Locale): string {
+  const load = s.weightLabel[l]
+  const what = s.durationSec != null ? `${s.durationSec}s` : `${s.reps ?? ''}`
+  return `${s.exercise[l]} · ${load ? `${load} × ` : ''}${what}`.trim()
 }

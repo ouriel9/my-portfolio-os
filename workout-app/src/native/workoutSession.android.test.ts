@@ -398,8 +398,12 @@ describe('watch protocol keys (contract §7)', () => {
   const V3_GROUPS = {
     oneTap: ['ot', 'mm', 'pr', 'nr', 'gn', 'sk'], // V3-WORKOUT-UX §2.8
     idleAfterSave: ['ls', 'le'], // contract §10.6
+    garmin2b: ['sid', 'rec', 'hs', 'ak', 'wkg', 'hg', 'hn'], // contract §13.1 (hg / hn: the store's acknowledgement, native only)
+    autoPace: ['au', 'pz'], // contract §14.3
   } as const
-  const V3_STATE_KEYS = [...V3_GROUPS.oneTap, ...V3_GROUPS.idleAfterSave] as const
+  /** Auto-pace details the companion sends; the watch reads what its screens need (contract §14.3). */
+  const AUTO_DETAIL = ['lr', 'cu', 'sw', 'nlr', 'nrs', 'nd'] as const
+  const V3_STATE_KEYS = [...V3_GROUPS.oneTap, ...V3_GROUPS.idleAfterSave, ...V3_GROUPS.garmin2b, ...V3_GROUPS.autoPace, ...AUTO_DETAIL] as const
   type Unlisted = Exclude<keyof WatchStateMessage, (typeof STATE_KEYS)[number] | (typeof V3_STATE_KEYS)[number]>
   const complete: [Unlisted] extends [never] ? true : false = true
 
@@ -411,17 +415,18 @@ describe('watch protocol keys (contract §7)', () => {
     for (const k of STATE_KEYS) expect(mc, k).toMatch(new RegExp(`\\b(?:d|data)\\["${k}"\\]`))
   })
 
-  it('each side has every key of a v3 group or none of them yet', () => {
-    // A side that sends (or reads) part of a group must handle all of it: `ot` without `sk` would
-    // make the watch send `log` commands the phone drops.
+  it('both sides handle every key of every v3 group', () => {
+    // The companion sends each group and the watch app reads it: `ot` without `sk` would make the
+    // watch send `log` commands the phone drops; `au` without `pz` would count through a pause.
     const java = code(watchJava)
     const mc = code(watchSessionMc)
     for (const [name, keys] of Object.entries(V3_GROUPS)) {
-      const sent = keys.filter((k) => java.includes(`m.put("${k}",`))
-      expect(sent.length === 0 || sent.length === keys.length, `${name}: companion sends only ${sent.join(', ')}`).toBe(true)
-      const read = keys.filter((k) => new RegExp(`\\b(?:d|data)\\["${k}"\\]`).test(mc))
-      expect(read.length === 0 || read.length === keys.length, `${name}: watch reads only ${read.join(', ')}`).toBe(true)
+      for (const k of keys) {
+        expect(java, `${name}: companion sends ${k}`).toContain(`m.put("${k}",`)
+        expect(mc, `${name}: watch reads ${k}`).toMatch(new RegExp(`\\b(?:d|data)\\["${k}"\\]`))
+      }
     }
+    for (const k of AUTO_DETAIL) expect(java, `companion sends ${k}`).toContain(`m.put("${k}",`)
   })
 
   it('counts the watch app as open across two of its keepalive hellos', () => {

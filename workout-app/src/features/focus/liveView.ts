@@ -9,7 +9,8 @@
  *
  * The machine's phases stay as they are: a rest whose end has passed is phase `rest` and shows as
  * GO; a set counted in reps that was started (LAP on the watch, a v2 watch) is phase `working`
- * and shows as GO · started. Only timed holds (and auto pace) show as WORKING.
+ * and shows as GO · started. Only timed holds (and auto pace) show as WORKING. A paused auto-paced
+ * countdown stays REST (`paused`, its time left frozen), never GO.
  */
 import type { SessionPlan, SessionPlanStep, SessionSnapshot } from '@/native/workoutSession'
 import { LOG_GUARD_MS } from './machine'
@@ -102,6 +103,10 @@ const DONE: LiveView = {
 /** A timed hold (`durationSec` set on the step: the native rule too). */
 export const isTimedStep = (step: Pick<SessionPlanStep, 'durationSec'>) => step.durationSec != null
 
+/** Stretch auto pace (`WorkoutMirror.auto`, V3-CONTRACTS §14.1): a timed step whose pace (else the snapshot's) is 'auto'. */
+export const isAutoStep = (snap: Pick<SessionSnapshot, 'pace'>, step: Pick<SessionPlanStep, 'durationSec' | 'pace'> | undefined): boolean =>
+  !!step && step.durationSec != null && (step.pace ?? snap.pace) === 'auto'
+
 /**
  * `goValues` (§2.5) from the snapshot: in ready / working the pending values; in rest the step's
  * planned values (the machine's `prefill`) with the lifter's `next` over them. Never the pending
@@ -160,11 +165,14 @@ export function liveView(plan: SessionPlan, snap: SessionSnapshot, now: number):
       drop: zero && step.kind === 'drop',
     }
   }
-  if (now < endsAt) {
-    const left = endsAt - now
+  // Auto pace: a paused countdown stays REST with its time left frozen at the pause (§14.4).
+  const pausedRest = isAutoStep(snap, step) && snap.pausedAt != null
+  if (now < endsAt || pausedRest) {
+    const left = Math.max(0, endsAt - (pausedRest ? Math.min(now, snap.pausedAt!) : now))
     return {
       ...base,
       state: 'rest',
+      paused: pausedRest,
       go,
       goAt: endsAt,
       restLeftMs: left,

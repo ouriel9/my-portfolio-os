@@ -69,6 +69,13 @@ export interface SessionPlanStep {
   targetReps?: number | null
   /** The weight step of the exercise, kg (GO · intro weight actions); null for bodyweight and timed sets. */
   incrementKg?: number | null
+  /* ── phase 4, stretch auto pace (docs/V3-CONTRACTS.md §14.1; absent on every lifting step) ── */
+  /** The side of this hold. Absent = no side. */
+  side?: 'left' | 'right' | null
+  /** The slot's pace. Absent = `snapshot.pace`. */
+  pace?: 'manual' | 'auto'
+  /** Sub-cue offsets inside the hold, seconds (PNF: [5]). Absent = none. */
+  cueAt?: number[]
 }
 
 export interface SessionPlan {
@@ -161,6 +168,8 @@ export interface SessionSnapshot {
   pausedAt?: number | null
   /** Phase 4 (V3-SPEC §9.4): 'auto' paces holds and rests by themselves (a reps set in working is then WORKING, not GO · started). Absent = manual. */
   pace?: 'manual' | 'auto'
+  /** Phase 4 (V3-CONTRACTS §14.1): the current hold's target in seconds, any +10 s included. Absent = `step.durationSec`. */
+  holdSec?: number | null
 }
 
 /** The set just logged, as the snapshot carries it (rest; and GO after a 0 s transition). */
@@ -392,6 +401,33 @@ export interface WatchStateMessage {
   gn?: number
   /** Step key of the set the screen is about: exerciseIndex × 100 + setIndex. Every state with a cursor set (not done). */
   sk?: number
+  /* ── Garmin phase 2b (V3-SPEC §5.2, docs/V3-CONTRACTS.md §13.1), every non-idle state ── */
+  /** The session id: the phone speaks v3. */
+  sid?: string
+  /** 1 = the watch records this session (absent = it does not). */
+  rec?: 1
+  /** 0 = no heart-rate stream (absent = on). */
+  hs?: 0
+  /** The activity kind when it is not strength ('stretch'). */
+  ak?: string
+  /** The load in kg of the set `r` describes (absent for bodyweight, an assisted load and DONE). */
+  wkg?: number
+  /* ── phase 4, stretch auto pace (docs/V3-CONTRACTS.md §14.3), auto-paced non-DONE states only ── */
+  au?: 1
+  /** The side of the step `sk` names. */
+  lr?: 'l' | 'r'
+  /** That step's sub-cue offsets, seconds. */
+  cu?: number[]
+  /** Paused: `el` / `rl` are frozen at the pause. */
+  pz?: 1
+  /** A side switch: the countdown between two holds of one item (or, in a hold, the next hold is the same item). */
+  sw?: 1
+  /** In a hold: the next hold's side. */
+  nlr?: 'l' | 'r'
+  /** In a hold: the countdown after it, seconds. */
+  nrs?: number
+  /** In a countdown: the next hold's target, seconds. */
+  nd?: number
   /* ── v3 idle after a session ends (docs/V3-CONTRACTS.md §10.6; sent by the companion, not by toWatchState) ── */
   /** The session id that just ended (10 minutes after it). */
   ls?: string
@@ -412,15 +448,17 @@ export function setIdForStepKey(plan: Pick<SessionPlan, 'steps'> | null | undefi
  * watch → phone: a button press. c: start | finish | skip (= end rest) | reps (v = absolute) | undo | end.
  * v3 (only after a state with `ot`): log (START: LOG of the set `sk` names) and nreps (UP / DOWN in
  * GO: v = the GO target's absolute reps for the set `sk`).
+ * Phase 4 (only after a state with `au`, V3-CONTRACTS §14.3): pause, resume, hold (v = the hold's
+ * new total seconds for the set `sk`), ae / as (the hold / countdown of the set `sk` reached 0).
  */
 export interface WatchCommandMessage {
   t: 'cmd'
   p: 1
-  c: 'start' | 'finish' | 'skip' | 'reps' | 'undo' | 'end' | 'log' | 'nreps'
+  c: 'start' | 'finish' | 'skip' | 'reps' | 'undo' | 'end' | 'log' | 'nreps' | 'pause' | 'resume' | 'hold' | 'ae' | 'as'
   v?: number
   /** The `rv` of the state the watch showed. */
   rv: number
-  /** v3 `log` / `nreps`: the step key of the set the watch showed. */
+  /** v3 `log` / `nreps` (phase 4: `hold`, `ae`, `as`): the step key of the set the watch showed. */
   sk?: number
 }
 
@@ -460,6 +498,19 @@ export function watchCommandToNative(msg: WatchCommandMessage, plan?: Pick<Sessi
     case 'nreps': {
       const id = setIdForStepKey(plan, msg.sk)
       return id && typeof msg.v === 'number' && Number.isFinite(msg.v) && msg.v >= 0 ? { c: 'next', id, r: Math.round(msg.v) } : null
+    }
+    case 'pause':
+    case 'resume':
+      return { c: msg.c }
+    case 'hold': {
+      const id = setIdForStepKey(plan, msg.sk)
+      return id && typeof msg.v === 'number' && Number.isFinite(msg.v) && msg.v >= 1 ? { c: 'setHold', id, v: Math.round(msg.v) } : null
+    }
+    case 'ae':
+    case 'as': {
+      // The step key in `sk`, or in `v` as V3-SPEC §5.4's table has it (WorkoutWatch.parse too).
+      const id = setIdForStepKey(plan, msg.sk ?? msg.v)
+      return id ? { c: msg.c === 'ae' ? 'autoEnd' : 'autoStart', id } : null
     }
     default:
       return null
