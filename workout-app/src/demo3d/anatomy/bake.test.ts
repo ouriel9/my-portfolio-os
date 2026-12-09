@@ -12,6 +12,7 @@ import type { V3 } from '../rig/math'
 import { candidatesAt, closestBary, coveredAt, coveredOn, reliefAt } from './bake'
 import { anatId, sideMuscles } from './ids'
 import { attachmentAt } from './sheet'
+import { TEX_H, TEX_W } from './workTexture'
 
 let g: THREE.BufferGeometry
 let pos: Float32Array
@@ -117,6 +118,13 @@ describe('anatomy bake', () => {
     let half = 0
     for (let i = 0; i < pos.length / 3; i++) for (let k = 0; k < 2; k++) if (ID[i * 2 + k] === PEC_L && W[i * 2 + k] >= 0.5) half++
     expect(st.covered[PEC_L]).toBe(half)
+  })
+
+  it('keeps the GPU memory it adds under the §8.6 budget of 1.5 MB (attributes plus the data texture)', () => {
+    const attrs = ['aAnatId', 'aAnatW', 'aAnatUV'].reduce((sum, k) => sum + (g.attributes[k].array as Float32Array).byteLength, 0)
+    const texture = TEX_W * TEX_H * 4
+    // 39 455 vertices × 8 floats = 1.26 MB today; a third slot or a float UV pair more would break it
+    expect(attrs + texture).toBeLessThan(1.5e6)
   })
 
   it('puts every attachment point on the skin (within 1.6 cm of the bind-pose surface)', () => {
