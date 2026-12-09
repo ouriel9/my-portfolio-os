@@ -1,4 +1,7 @@
 apply plugin: 'com.android.application'
+// Kotlin only for the Health Connect plugin (src/main/java/app/forma/training/health): the
+// androidx.health.connect client is a Kotlin API with suspend functions. The Java code is unchanged.
+apply plugin: 'kotlin-android'
 
 android {
     namespace = "app.forma.training"
@@ -42,6 +45,11 @@ android {
     }
 }
 
+kotlin {
+    // Same toolchain as the Java code (capacitor.build.gradle compiles Java 21).
+    jvmToolchain(21)
+}
+
 repositories {
     flatDir{
         dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
@@ -58,6 +66,10 @@ dependencies {
     // Garmin Connect IQ Mobile SDK (docs/NATIVE-V2.md). Its POM lists no dependencies; the Kotlin stdlib
     // two of its classes use is already on the runtime classpath (androidx.core / androidx.annotation).
     implementation "com.garmin.connectiq:ciq-companion-app-sdk:$garminCiqVersion@aar"
+    // Health Connect import (V3-SPEC §7.5, docs/V3-CONTRACTS.md "Garmin 2a"): read-only client and the
+    // coroutines the Kotlin plugin launches its reads on.
+    implementation "androidx.health.connect:connect-client:$healthConnectVersion"
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:$kotlinxCoroutinesVersion"
     testImplementation "junit:junit:$junitVersion"
     // The real org.json on the JVM (android.jar only has stubs): WorkoutLiveViewTest reads the shared
     // liveView.json fixture and WorkoutSessionTest drives start / update / restore through it.
