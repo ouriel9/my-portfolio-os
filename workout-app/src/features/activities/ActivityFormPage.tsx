@@ -15,7 +15,7 @@ import { useSession } from '@/app/hooks'
 import { goBack } from '@/app/navigation'
 import { routes } from '@/app/routes'
 import { useSettings } from '@/app/settings'
-import { addActivity, finishActivity, updateActivity } from '@/core/activities'
+import { addActivity, finishActivity, updateActivity, type LiveActivityState } from '@/core/activities'
 import { dayKey } from '@/core/dates'
 import { activityTypeOf, isActivityTypeId } from '@/core/kinds'
 import type { Activity, Session } from '@/core/types'
@@ -35,13 +35,13 @@ import { Switch } from '@/ui/Switch'
 import { TextArea } from '@/ui/TextField'
 import { toast, toastError } from '@/ui/Toaster'
 import { CalorieSheet, KcalValue, useMethodLabel } from './components/CalorieSheet'
-import { EffortScale, FieldBlock, NumberField, useFocusFirstError, WarningLine } from './components/fields'
+import { ChoiceChips, EffortScale, FieldBlock, NumberField, useFocusFirstError, WarningLine } from './components/fields'
 import { useActivityName } from './components/ActivityRow'
 import { TypeFields } from './components/TypeFields'
 import { Pace, Speed } from './format'
 import { useActivity, useEnergyContext, useLinkableSession, useLiveActivity, useRecentActivities } from './hooks'
-import { checkDraft, draftEnergy, draftFromActivity, draftValues, newDraft, setStart, type ActivityDraft } from './lib/draft'
-import { endDraft } from './lib/live'
+import { checkDraft, draftDurationSec, draftEnergy, draftFromActivity, draftValues, newDraft, setStart, type ActivityDraft } from './lib/draft'
+import { canEndAt, END_AGO_MIN, endDraft, setLiveEnd } from './lib/live'
 import type { ActivityIssue } from './lib/validate'
 import { clearPending, peekPendingEnd, peekPendingLabel } from './pending'
 import { activityStrings } from './strings'
@@ -116,14 +116,43 @@ export default function ActivityFormPage() {
       })
     }
     const a = activity!
-    if (mode === 'end') return endDraft(a, live && live.activity.id === a.id ? live.state : undefined, peekPendingEnd(a.id) ?? Date.now())
+    if (mode === 'end') return endDraft(a, liveState, pendingEnd ?? Date.now())
     return draftFromActivity(a)
   }
+  const liveState = mode === 'end' && live && activity && live.activity.id === activity.id ? live.state : undefined
+  // The stale prompt's "End at <time>" picks no chip; a plain End starts on "Now".
+  const pendingEnd = mode === 'end' && activity ? peekPendingEnd(activity.id) : null
 
-  return <ActivityForm key={`${mode}:${id ?? newType}`} mode={mode} init={init} base={activity ?? undefined} linkable={linkable ?? null} />
+  return (
+    <ActivityForm
+      key={`${mode}:${id ?? newType}`}
+      mode={mode}
+      init={init}
+      base={activity ?? undefined}
+      linkable={linkable ?? null}
+      liveState={liveState}
+      endChip={pendingEnd == null ? 0 : null}
+    />
+  )
 }
 
-function ActivityForm({ mode, init, base, linkable }: { mode: FormMode; init: () => ActivityDraft; base?: Activity; linkable: Session | null }) {
+function ActivityForm({
+  mode,
+  init,
+  base,
+  linkable,
+  liveState,
+  endChip: initialEndChip,
+}: {
+  mode: FormMode
+  init: () => ActivityDraft
+  base?: Activity
+  linkable: Session | null
+  /** End mode: the live entry's pauses (the End chips recount the moving time with them). */
+  liveState?: LiveActivityState
+  /** End mode: the chip picked when the form opens (minutes before now), null for none. */
+  endChip?: number | null
+}) {
   const t = useStrings(activityStrings)
   const hs = useStrings(historyStrings)
   const { locale } = useL()
@@ -138,6 +167,7 @@ function ActivityForm({ mode, init, base, linkable }: { mode: FormMode; init: ()
   const [hrOpen, setHrOpen] = useState(() => d.hrAvg != null || d.hrMax != null)
   // The speed unit is per entry (the treadmill switch); it starts at the setting.
   const [speedUnit, setSpeedUnit] = useState(settings.treadmillSpeedUnit)
+  const [endChip, setEndChip] = useState<number | null>(initialEndChip ?? null)
   const { root, focusError } = useFocusFirstError()
   const update = (fn: (x: ActivityDraft) => ActivityDraft) => setD((x) => fn(x))
 
@@ -207,6 +237,8 @@ function ActivityForm({ mode, init, base, linkable }: { mode: FormMode; init: ()
     startDay === today ? t.whenToday(time) : startDay === yesterday ? t.whenYesterday(time) : `${fmtDate(d.startedAt, locale, { weekday: 'short', day: 'numeric', month: 'short' })}, ${time}`
 
   const head = energy?.headline ?? null
+  // End mode: when the entry will end as the form stands (start + duration + pauses).
+  const endAt = d.startedAt + (draftDurationSec(d) ?? 0) * 1000 + d.pausedMs
 
   return (
     <>
@@ -236,6 +268,25 @@ function ActivityForm({ mode, init, base, linkable }: { mode: FormMode; init: ()
             </span>
           </button>
         </FieldBlock>
+
+        {mode === 'end' && (
+          // V3-WORKOUT-UX §4.16: the end is now unless a chip moves it back (a run stopped at the door).
+          <FieldBlock label={t.endTime} trailing={<bdi dir="ltr" className="num text-body text-ink">{fmtDate(endAt, locale, { hour: '2-digit', minute: '2-digit' })}</bdi>}>
+            <ChoiceChips
+              hideLabel
+              label={t.endTime}
+              // A typed duration moves the end away from the chip's: then no chip is picked.
+              value={endChip == null || Math.abs(endAt - d.endAnchor) >= 1000 ? null : String(endChip)}
+              options={END_AGO_MIN.filter((m) => m === 0 || canEndAt(d, Date.now() - m * 60_000)).map((m) => ({ value: String(m), label: m === 0 ? t.endNow : t.endAgo(m) }))}
+              onChange={(v) => {
+                if (v == null) return
+                const m = Number(v)
+                setEndChip(m)
+                update((x) => setLiveEnd(x, liveState, Date.now() - m * 60_000))
+              }}
+            />
+          </FieldBlock>
+        )}
 
         {hrOpen ? (
           <FieldBlock label={`${t.heartRate} · ${t.bpm}`}>

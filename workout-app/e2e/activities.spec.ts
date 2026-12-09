@@ -218,6 +218,38 @@ test.describe('activities', () => {
     await expect(page.getByRole('main')).toContainText('6:00')
   })
 
+  test('the card\'s End link opens the End form; the end can move back 10, 20 or 30 min', async ({ page }) => {
+    // A fake clock, so the run can be 35 minutes old.
+    await page.clock.install()
+    await page.reload()
+    await page.getByRole('button', { name: 'הוספת פעילות', exact: true }).click()
+    await page.getByRole('dialog', { name: 'הוספת פעילות' }).getByRole('button', { name: /^התחלת פעילות/ }).click()
+    await page.getByRole('dialog', { name: 'התחלת פעילות' }).getByRole('button', { name: 'ריצה', exact: true }).click()
+    await expect(page).toHaveURL(/#\/activity\/live$/)
+    await page.clock.fastForward('35:00')
+
+    // The notification's End button (V3-CONTRACTS §10.4): /activity/live?end=1 → the End form, query dropped.
+    await page.goto('./?end=1#/activity/live')
+    await expect(page).toHaveURL(/#\/activity\/end\/[^/]+$/)
+    expect(new URL(page.url()).search).toBe('')
+    const chips = page.getByRole('radiogroup', { name: 'שעת הסיום' })
+    await expect(chips.getByRole('radio')).toHaveCount(4)
+    await expect(chips.getByRole('radio', { name: 'עכשיו' })).toHaveAttribute('aria-checked', 'true')
+    const minutes = page.getByRole('group', { name: 'משך' }).getByLabel('דקות', { exact: true })
+    await expect(minutes).toHaveValue('35')
+    await chips.getByRole('radio', { name: 'לפני 10 דק׳' }).click()
+    await expect(minutes).toHaveValue('25')
+    await chips.getByRole('radio', { name: 'לפני 30 דק׳' }).click()
+    await expect(minutes).toHaveValue('05')
+    // A typed duration moves the end off the chip.
+    await minutes.fill('20')
+    await expect(chips.getByRole('radio', { checked: true })).toHaveCount(0)
+    await expectNoHorizontalScroll(page)
+    await save(page)
+    await nav(page).getByRole('link', { name: 'היסטוריה' }).click()
+    await expect(activityRows(page).first()).toContainText(/20\s*דק׳/)
+  })
+
   test('History merges workouts and activities and filters them', async ({ page }) => {
     await benchSession(page, '60', '8')
     await logRun(page, '5', '25')

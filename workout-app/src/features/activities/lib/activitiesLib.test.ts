@@ -21,7 +21,7 @@ import {
 } from './draft'
 import { jumpRopeSummary, totalSkips } from './jumpRope'
 import { linkableSession, linkWindowEndsAt } from './link'
-import { DEFAULT_SUGGESTED_SEC, endDraft, formatStopwatch, liveView } from './live'
+import { canEndAt, DEFAULT_SUGGESTED_SEC, endDraft, formatStopwatch, liveCheckAt, liveView, setLiveEnd } from './live'
 import { lastTennisChoice, median, recentDurations, recentOtherLabels } from './recent'
 import { activityChoiceNames, activityDistanceM, activityPaceSecPerKm, activitySpeedKmh, activityTitle, familyOf, isStandalone } from './stats'
 import { addSegment, normalizeSegments, removeSegment, segmentsAvgKmh, segmentsDistanceM, segmentsTotalSec, treadmillDistanceM } from './treadmill'
@@ -326,6 +326,44 @@ describe('the live activity', () => {
     const d = endDraft(live, pauses, NOW)
     expect(d).toMatchObject({ id: live.id, live: true, durationSec: 42 * 60, pausedMs: 8 * MIN, variant: 'doubles', startTouched: true })
     expect(draftValues(d)).toMatchObject({ startedAt: live.startedAt, endedAt: NOW, durationSec: 42 * 60 })
+  })
+  it('the End chips move the end back: the moving time up to then, the start and the rest kept', () => {
+    const d = { ...endDraft(live, pauses, NOW), notes: 'x' }
+    // 10 min ago: after the pause, so 32 moving minutes and the same 8 paused.
+    const ten = setLiveEnd(d, pauses, NOW - 10 * MIN)
+    expect(ten).toMatchObject({ durationSec: 32 * 60, pausedMs: 8 * MIN, startedAt: live.startedAt, notes: 'x', variant: 'doubles' })
+    expect(draftValues(ten)).toMatchObject({ startedAt: live.startedAt, endedAt: NOW - 10 * MIN, durationSec: 32 * 60 })
+    // 25 min ago falls inside the pause: 20 moving minutes, paused only up to then.
+    const inPause = setLiveEnd(d, pauses, NOW - 25 * MIN)
+    expect(inPause).toMatchObject({ durationSec: 20 * 60, pausedMs: 5 * MIN })
+    expect(draftValues(inPause)!.endedAt).toBe(NOW - 25 * MIN)
+    // Back to now.
+    expect(setLiveEnd(ten, pauses, NOW)).toMatchObject({ durationSec: 42 * 60, pausedMs: 8 * MIN })
+    // Never before start + 1 min (a chip that would is not offered).
+    expect(canEndAt(d, live.startedAt + 59_000)).toBe(false)
+    expect(canEndAt(d, NOW - 30 * MIN)).toBe(true)
+    expect(setLiveEnd(d, undefined, live.startedAt - MIN).durationSec).toBe(60)
+  })
+  it('a run ended earlier keeps its distance and refills the pace', () => {
+    const run = act({ type: 'run', startedAt: NOW - 40 * MIN, endedAt: null, durationSec: 0, distanceM: 6000, source: 'phone' })
+    const d = setLiveEnd(endDraft(run, undefined, NOW), undefined, NOW - 10 * MIN)
+    expect(d).toMatchObject({ durationSec: 30 * 60, distanceM: 6000, paceSecPerKm: 300 })
+  })
+  it('the card asks "Still going?" at start + min(maxMin, max(90 min, 1.5 × median)); maxMin below 3 past ones', () => {
+    const tennis = { type: 'tennis', startedAt: NOW }
+    expect(liveCheckAt(tennis)).toBe(NOW + 300 * MIN)
+    const two = [3600, 3600].map((s, i) => act({ type: 'tennis', durationSec: s, startedAt: i }))
+    expect(liveCheckAt(tennis, two)).toBe(NOW + 300 * MIN)
+    const three = [3600, 5400, 7200].map((s, i) => act({ type: 'tennis', durationSec: s, startedAt: i }))
+    expect(liveCheckAt(tennis, three)).toBe(NOW + 135 * MIN)
+    // Short sessions: never before 90 min; long ones: never past maxMin.
+    const short = [600, 900, 1200].map((s, i) => act({ type: 'tennis', durationSec: s, startedAt: i }))
+    expect(liveCheckAt(tennis, short)).toBe(NOW + 90 * MIN)
+    const rope = [5000, 5000, 5000].map((s, i) => act({ type: 'jump-rope', durationSec: s, startedAt: i }))
+    expect(liveCheckAt({ type: 'jump-rope', startedAt: NOW }, rope)).toBe(NOW + 90 * MIN)
+    // Other types and live entries do not count.
+    const mixed = [...three.map((a) => ({ ...a, type: 'run' })), act({ type: 'tennis', endedAt: null, durationSec: 9000 })]
+    expect(liveCheckAt(tennis, mixed)).toBe(NOW + 300 * MIN)
   })
 })
 

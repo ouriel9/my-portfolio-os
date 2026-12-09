@@ -47,6 +47,10 @@ export const activityStrings = defineStrings({
     formSubtitleEnd: 'Ended now. Check the details and save.',
     when: 'When',
     whenNow: 'Ends now',
+    /* End form (V3-WORKOUT-UX §4.16): when the live entry ended. */
+    endTime: 'End time',
+    endNow: 'Now',
+    endAgo: (min: number) => `${min} min ago`,
     whenToday: (time: string) => `today, ${time}`,
     whenYesterday: (time: string) => `yesterday, ${time}`,
     /** "Started today, 13:34" (whenToday / whenYesterday are lower-case to follow it). */
@@ -267,6 +271,9 @@ export const activityStrings = defineStrings({
     formSubtitleEnd: 'הסתיים עכשיו. בודקים את הפרטים ושומרים.',
     when: 'מתי',
     whenNow: 'מסתיים עכשיו',
+    endTime: 'שעת הסיום',
+    endNow: 'עכשיו',
+    endAgo: (min: number) => `לפני ${min} דק׳`,
     whenToday: (time: string) => `היום, ${time}`,
     whenYesterday: (time: string) => `אתמול, ${time}`,
     startsAt: (when: string) => `התחלה: ${when}`,
