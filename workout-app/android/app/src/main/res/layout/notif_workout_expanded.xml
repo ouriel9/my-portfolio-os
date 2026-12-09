@@ -163,7 +163,10 @@
                 android:textStyle="bold" />
         </FrameLayout>
 
-        <View
+        <!-- An empty FrameLayout, not a View: RemoteViews inflates only its own classes, and a plain
+             View makes the system drop the notification and crash the app ("Class not allowed to be
+             inflated android.view.View"). -->
+        <FrameLayout
             android:id="@+id/ws_gap2"
             android:layout_width="8dp"
             android:layout_height="match_parent" />
@@ -193,8 +196,9 @@
         </FrameLayout>
     </LinearLayout>
 
-    <!-- v2's ink progress line; unused in v3 (no bar in CLASSIC, §4.4), kept gone for the JS source check. -->
-    <View
+    <!-- v2's ink progress line; unused in v3 (no bar in CLASSIC, §4.4), kept gone for the JS source
+         check. A FrameLayout for the same reason as ws_gap2. -->
+    <FrameLayout
         android:id="@+id/ws_progress_ink"
         android:layout_width="0dp"
         android:layout_height="0dp"
