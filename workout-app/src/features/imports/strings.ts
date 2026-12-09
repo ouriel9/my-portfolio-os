@@ -207,7 +207,7 @@ export const importStrings = defineStrings({
       added + queued === 0
         ? 'אין פעילויות חדשות מ-Garmin'
         : added && queued
-          ? `נוספו ${added} מ-Garmin, ${queued} מחכות בהיסטוריה`
+          ? `${added === 1 ? 'נוספה פעילות אחת' : `נוספו ${added} פעילויות`} מ-Garmin, ${queued === 1 ? 'ועוד אחת מחכה בהיסטוריה' : `${queued} מחכות בהיסטוריה`}`
           : added
             ? added === 1
               ? 'נוספה פעילות אחת מ-Garmin'

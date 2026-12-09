@@ -13,11 +13,13 @@ import { exportBackup, importBackup, updateSettings } from '@/core/repo'
 import type { HcChanges, HcDetails, HcSession, HealthConnectApi } from '@/native/healthConnect'
 import type { Session } from '@/core/types'
 import { normalizeStatus } from '@/native/healthConnect'
-import { answerReview, applyCandidates, markRemoved, reconsiderQueue } from './apply'
+import { answerReview, applyCandidates, markRemoved, reconsiderQueue, type ApplyResult } from './apply'
+import { claimAnnouncement } from './components/announce'
 import { candidatesInFiles } from './fileImport'
 import { runHealthConnectImport } from './healthConnectRun'
 import { getInbox } from './inbox'
 import { hcState } from './status'
+import { importStrings } from './strings'
 
 let n = 0
 const fresh = async (auto: string[] = ['run', 'treadmill', 'tennis']) => {
@@ -234,5 +236,26 @@ describe('a backup round trip keeps what the imports wrote', () => {
     const again = await applyCandidates([run, strength, fit], { d: e, now: NOW })
     expect(again).toMatchObject({ added: [], skipped: 2, backfilled: ['ses1'] })
     expect(await e.activities.count()).toBe(1)
+  })
+})
+
+describe('the toast after a run', () => {
+  it('announces a shared run once: Import now while the run on open is still going gets the same result', async () => {
+    const d = await fresh()
+    const api = fakeHc({ sessions: [hcSession()] })
+    const first = runHealthConnectImport({ api, d, now: NOW })
+    const forced = runHealthConnectImport({ api, d, now: NOW, force: true })
+    const [a, b] = await Promise.all([first, forced])
+    expect(a).toBe(b)
+    const r = (a as { result: ApplyResult }).result
+    expect(claimAnnouncement(r)).toBe(true)
+    expect(claimAnnouncement(r)).toBe(false)
+    expect(claimAnnouncement({ ...r })).toBe(true)
+  })
+
+  it('says one added activity in the singular next to queued ones', () => {
+    expect(importStrings.he.doneToast(1, 3)).toBe('נוספה פעילות אחת מ-Garmin, 3 מחכות בהיסטוריה')
+    expect(importStrings.he.doneToast(2, 1)).toBe('נוספו 2 פעילויות מ-Garmin, ועוד אחת מחכה בהיסטוריה')
+    expect(importStrings.en.doneToast(1, 3)).toBe('1 added from Garmin, 3 waiting in History')
   })
 })
