@@ -51,7 +51,10 @@ export const MUSCLES = [
 ] as const
 export type MuscleId = (typeof MUSCLES)[number]
 
-/** Coarse groups used for filters, weekly volume and colour coding. */
+/**
+ * Coarse groups used for filters, weekly volume and colour coding.
+ * v3 phase 4 adds 'mobility' (bundled stretch items only; V3-SPEC §4.1, §4.5). Not yet.
+ */
 export type MuscleGroup = 'chest' | 'back' | 'shoulders' | 'arms' | 'legs' | 'core'
 
 /**
@@ -277,7 +280,23 @@ export interface ExerciseDef {
    * When true, volume counts the load twice (both hands work).
    */
   perHand?: boolean
+  /* ── v3 (d) stretching; all optional, filled from phase 4 on (V3-SPEC §4.1) ── */
+  /** Missing = 'strength' (every v2 exercise). */
+  kind?: ExerciseKind
+  /** Held or done once per side (left, then right). */
+  perSide?: boolean
+  /** What "right" means for this item, e.g. "the kneeling (back) leg". */
+  sideRef?: LocalizedText
+  /** Muscles tinted in stills. Never counted as volume. */
+  stretched?: MuscleId[]
+  /** Default hold, and the optional PNF contract (push seconds and its cue). */
+  hold?: { defaultSec: number; pnf?: { pushSec: number; cue: LocalizedText } }
+  /** e.g. "strap or towel". */
+  equipmentNote?: LocalizedText
 }
+
+/** v3: what an exercise is. Missing on an ExerciseDef = 'strength'. */
+export type ExerciseKind = 'strength' | 'stretch' | 'mobility' | 'drill'
 
 /**
  * Per-exercise user preferences that persist across sessions and programs:
@@ -311,8 +330,21 @@ export interface ProgramExercise {
   notes?: string
   /** Slots sharing the same non-empty group are performed as a superset. */
   supersetGroup?: string | null
+  /* ── v3 (d): used by stretch routines (StretchRoutine.exercises); a lifting slot leaves them unset ── */
+  /** Missing = 'manual' (the v2 behaviour). 'auto' = timed holds that advance by themselves. */
+  pace?: 'manual' | 'auto'
+  holdSec?: number
+  /** Countdown before the next item (auto pace). */
+  transitionSec?: number
+  sidePolicy?: 'both' | 'dominant-extra' | 'dominant-only'
+  extraDominantSets?: number
 }
 
+/**
+ * A lifting workout of a program. v3 leaves it UNCHANGED on purpose (V3-SPEC X10, §4.5): stretch
+ * routines live in their own table (`StretchRoutine`), so `program.workouts` holds lifting
+ * workouts only. A type-level contract test (core/contracts.test.ts) pins its keys.
+ */
 export interface ProgramWorkout {
   id: ID
   /** Short label shown in big type: "A", "B", "Push"… */
@@ -369,6 +401,13 @@ export interface SessionExercise {
   supersetGroup?: string | null
 }
 
+/**
+ * v3: what a session is. Missing (every v1 / v2 session) = lifting. Any non-empty kind is "not
+ * lifting": read it with `isLifting` (`@/core/kinds`), never by comparing with 'stretch', so a kind
+ * a newer build adds is still kept out of the lifting paths.
+ */
+export type SessionKind = 'stretch'
+
 export interface Session {
   id: ID
   programId?: ID | null
@@ -382,6 +421,19 @@ export interface Session {
   notes?: string
   bodyweightKg?: number | null
   exercises: SessionExercise[]
+  /* ── v3, all optional (V3-SPEC §4.1) ── */
+  /** (d) Missing = lifting. A stretch session has programId and workoutId null. */
+  kind?: SessionKind
+  /** (d) The StretchRoutine it was started from. */
+  routineId?: ID
+  /** (d) The bundled template, e.g. 't3-mobility' (kept if the routine is deleted). */
+  templateId?: string
+  /** (d) A cool-down started from this lifting session's done view. */
+  afterSessionId?: ID
+  /** Session effort 0–10 (modified CR-10). NOT the 6–10 set RPE; never used in e1RM or progression. */
+  effort?: number | null
+  /** (b) Device summary; may arrive after endedAt. */
+  metrics?: SessionMetrics
 }
 
 export interface WorkoutSet {
@@ -401,6 +453,159 @@ export interface WorkoutSet {
   /** When the set was ticked; used for history ordering. 0 when not done. */
   completedAt: number
   createdAt: number
+  /** v3 (b): start of the working phase, epoch ms (focus mode only). */
+  startedAt?: number
+  /** v3 (d): per-side holds and reps. */
+  side?: 'left' | 'right' | null
+}
+
+/* ───────────────────────── v3: stretch routines (d) ───────────────────────── */
+
+/** Weekday index, 0 = Sunday … 6 = Saturday (the same type as features/schedule `WeekdayIndex`). */
+export type WeekdayIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6
+
+export type StretchRole = 'warm-up' | 'cool-down' | 'mobility' | 'quick'
+
+/**
+ * A stretch routine. Table `routines`, independent of programs (V3-SPEC X10): it never enters
+ * `program.workouts`, so the rotation, presets, reminders and editors never see it. Phase 4 seeds
+ * and edits it; phase 1 only lands the table.
+ */
+export interface StretchRoutine {
+  id: ID
+  /** Bundled template (stretchTemplates.ts); name and description resolve from it in the current language. */
+  templateId?: string
+  /** Set only when the lifter renames the routine. */
+  name?: string
+  role: StretchRole
+  /** Same slot shape as a lifting workout (pace, holdSec, sidePolicy…). */
+  exercises: ProgramExercise[]
+  /** Its own weekday slot, independent of the lifting WeekdayPlan. */
+  days?: WeekdayIndex[]
+  /** Lifting ProgramWorkout ids whose done view offers this cool-down. */
+  offerAfter?: ID[]
+  /** false = guide only, no Garmin recording. */
+  record?: boolean
+  /** A bundled routine is hidden, never deleted. */
+  hidden?: boolean
+  createdAt: number
+  updatedAt: number
+}
+
+/* ───────────────────────── v3: device metrics and heart rate (b) ───────────────────────── */
+
+export type MetricsSource = 'watch' | 'health-connect' | 'fit'
+
+/** A device's summary of a session or an activity. */
+export interface SessionMetrics {
+  source: MetricsSource
+  /** As reported. Garmin activity kcal include resting energy [reported]; made active on read (X4). */
+  kcalTotal?: number
+  /** Only when a source states active kcal (Health Connect ActiveCaloriesBurned). */
+  kcalActive?: number
+  hrAvg?: number
+  hrMax?: number
+  /** The watch's zone bounds (`z`), 6 numbers. */
+  zones?: number[]
+  /** Derived cache: seconds in zones 1–5. */
+  zoneSec?: number[]
+  distanceM?: number
+  garmin?: { recorded: boolean; saved: boolean | null; segments: number; sport?: number; subSport?: number }
+}
+
+/** Whose heart-rate series it is. Session and activity ids share one id space (`uid()`). */
+export type HeartRateOwner = 'session' | 'activity'
+
+/**
+ * A 1 Hz heart-rate series (table `heartRate`, key [ownerId+segment]).
+ * Segment 0 = an imported or backfilled series (never 'watch'); watch segments start at 1 and
+ * count up when the watch app was reopened mid-workout (X17).
+ */
+export interface HeartRateSeries {
+  ownerId: ID
+  owner: HeartRateOwner
+  segment: number
+  source: MetricsSource
+  /** Epoch ms (phone clock) of sample 0. */
+  t0: number
+  /** Seconds between samples: 1 (imports are resampled to 1 s). */
+  stepSec: number
+  /** One value per step; 0 = no reading. */
+  bpm: number[]
+  updatedAt: number
+}
+
+/* ───────────────────────── v3: activities (c) ───────────────────────── */
+
+/**
+ * Catalog ids (src/data/activities.ts). `Activity.type` is stored as a plain string: an id this
+ * build does not know (a newer backup) is shown as 'other' with its label and kept, never dropped.
+ */
+export const ACTIVITY_TYPES = ['run', 'treadmill', 'tennis', 'jump-rope', 'other'] as const
+export type ActivityTypeId = (typeof ACTIVITY_TYPES)[number]
+
+export type ActivitySource = 'manual' | 'phone' | 'watch' | 'health-connect' | 'fit'
+export type ActivityIntensity = 'light' | 'moderate' | 'vigorous'
+
+/** One constant stretch of a treadmill session. Canonical units. */
+export interface TreadmillSegment {
+  durationSec: number
+  /** km/h (mph converted on input). */
+  speedKmh: number
+  /** Percent grade, 2 = 2 %. Negative = decline. */
+  inclinePct: number
+}
+
+/**
+ * A non-lifting activity (table `activities`). Canonical units: seconds, metres, km/h, %, bpm,
+ * kcal. Estimates (kcal, pace) are computed on read and never stored.
+ */
+export interface Activity {
+  id: ID
+  /** ActivityTypeId, kept as a string (forward compatible). */
+  type: string
+  /** Required for 'other' ("Padel"); any type: an optional title. */
+  label?: string
+  /** tennis 'singles' | 'doubles'; treadmill 'run' | 'walk'. */
+  variant?: string
+  /** tennis 'match' | 'practice'. */
+  mode?: string
+  startedAt: number
+  /** null while a phone-timer activity is live (at most one; found by scan, never by index). */
+  endedAt: number | null
+  /** Moving time (pauses excluded); the basis for energy and pace. */
+  durationSec: number
+  distanceM?: number | null
+  elevationGainM?: number | null
+  /** Treadmill: one or more segments. */
+  segments?: TreadmillSegment[]
+  /** Jump rope. */
+  jumps?: { count?: number | null; rounds?: number | null; workSec?: number | null; doubleUnders?: boolean }
+  /** Tennis. */
+  tennis?: { result?: 'won' | 'lost' | 'unfinished' | null; score?: string | null }
+  intensity?: ActivityIntensity | null
+  /** Typed by the lifter. A device's numbers live in `metrics`. */
+  hrAvg?: number | null
+  hrMax?: number | null
+  /** Typed ACTIVE kcal; overrides every estimate. */
+  kcal?: number | null
+  /** Session effort 0–10 (modified CR-10), not the set RPE. */
+  effort?: number | null
+  notes?: string
+  /** A warm-up linked to a lifting session ("Add cardio"). */
+  sessionId?: ID | null
+  /** Device summary. */
+  metrics?: SessionMetrics
+  /**
+   * Import dedupe key: 'hc:<metadata.id>' | 'fit:<hash>:<start>'. Unique index. OMITTED (never
+   * null, never '') for manual entries; the activity helpers strip a null or empty key.
+   */
+  externalKey?: string
+  /** Further source keys after an imported-vs-imported merge (§7.5); not indexed. */
+  importKeys?: string[]
+  source: ActivitySource
+  createdAt: number
+  updatedAt: number
 }
 
 /* ───────────────────────── Body & settings ───────────────────────── */
@@ -442,6 +647,30 @@ export interface Settings {
   garminEnabled: boolean
   /** v2: language of exercise names sent to the watch (watch fonts may lack Hebrew). */
   watchLanguage: Locale
+  /* ── v3 (defaults merged by repo.getSettings / withSettingsDefaults; nothing is migrated) ── */
+  /** Distance and pace unit. Follows `units` (kg → km, lb → mi) until the lifter picks one. */
+  distanceUnit: DistanceUnit
+  /** Treadmill speed unit, remembered from the last entry. */
+  treadmillSpeedUnit: SpeedUnit
+  /** For heart-rate calories and zones. Kept on the phone and in backup files; never sent anywhere. */
+  profile: Profile
+  /** Ask "How hard was the session?" (0–10) in the lifting finish sheet (skippable). */
+  askSessionEffort: boolean
+  /** (a) Derive primary / secondary muscles from the work maps (X7). Off until the owner approves. */
+  volumeFromWorkMap: boolean
+  /** (a) Show regional splits whose evidence is reasoning only. */
+  showReasoningSplits: boolean
+}
+
+export type DistanceUnit = 'km' | 'mi'
+export type SpeedUnit = 'kmh' | 'mph'
+
+/** The optional profile (Settings › Profile). Every field may be missing. */
+export interface Profile {
+  sex?: 'male' | 'female'
+  birthYear?: number
+  restingHr?: number
+  maxHr?: number
 }
 
 export type StartMode = 'focus' | 'classic'

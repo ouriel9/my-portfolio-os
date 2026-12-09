@@ -126,10 +126,10 @@ describe('schema v2 upgrade', () => {
     again.close()
   })
 
-  it('a fresh install starts at v2 with empty memos/meta and nothing to migrate', async () => {
+  it('a fresh install starts at the current schema (v3) with empty memos/meta and nothing to migrate', async () => {
     const d = new FormaDB('fresh-v2')
     await d.open()
-    expect(d.verno).toBe(2)
+    expect(d.verno).toBe(3)
     expect(await d.meta.count()).toBe(0)
     expect(await migrateReverseFlySlots(d)).toBe(0)
     expect(await d.meta.get(MIGRATION_FLAGS.reverseFlySlots)).toBeTruthy()

@@ -1,6 +1,18 @@
-import Dexie, { type EntityTable } from 'dexie'
+import Dexie, { type EntityTable, type Table } from 'dexie'
 import { migrateToV2, type MetaRow } from './migrations'
-import type { BodyweightEntry, ExerciseDef, ExerciseMemo, ExercisePrefs, Program, Session, Settings, WorkoutSet } from './types'
+import type {
+  Activity,
+  BodyweightEntry,
+  ExerciseDef,
+  ExerciseMemo,
+  ExercisePrefs,
+  HeartRateSeries,
+  Program,
+  Session,
+  Settings,
+  StretchRoutine,
+  WorkoutSet,
+} from './types'
 
 /**
  * Local-first database. IndexedDB via Dexie.
@@ -20,6 +32,12 @@ export class FormaDB extends Dexie {
   exerciseMemos!: EntityTable<ExerciseMemo, 'exerciseId'>
   /** v2: small key/value store: migration flags, the focus-mode cursor (`focusStateKey`). */
   meta!: EntityTable<MetaRow, 'key'>
+  /** v3 (c): non-lifting activities. Write through `@/core/activities`. */
+  activities!: EntityTable<Activity, 'id'>
+  /** v3 (b): 1 Hz heart-rate series, one row per (owner, segment). Write through `@/core/heartRateStore`. */
+  heartRate!: Table<HeartRateSeries, [string, number]>
+  /** v3 (d): stretch routines, independent of programs (phase 4 fills it). */
+  routines!: EntityTable<StretchRoutine, 'id'>
 
   constructor(name = 'forma') {
     super(name)
@@ -47,6 +65,18 @@ export class FormaDB extends Dexie {
           exerciseMemos: tx.table('exerciseMemos'),
         }),
       )
+    // v3 (V3-SPEC X1, §4.3): ONE block for areas b, c and d. No upgrade(): the new tables start
+    // empty and the old ones are untouched. Later phases add no version unless they need an index.
+    //  - `&externalKey` is unique, and IndexedDB leaves a row without the key path out of the
+    //    index, so manual entries never collide. Omit the field, never store null.
+    //  - The live activity (endedAt == null) is found by scan: IndexedDB cannot index null.
+    //  - Session.kind / metrics / effort / afterSessionId and WorkoutSet.side / startedAt need
+    //    no index (filtered in JS).
+    this.version(3).stores({
+      activities: 'id, startedAt, type, sessionId, &externalKey',
+      heartRate: '[ownerId+segment], ownerId',
+      routines: 'id',
+    })
   }
 }
 

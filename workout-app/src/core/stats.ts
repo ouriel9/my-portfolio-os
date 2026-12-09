@@ -351,20 +351,24 @@ export const isHardSet = (s: WorkoutSet) => isWorkingSet(s) && (s.rpe == null ||
 /**
  * Fractional hard sets per muscle: 1.0 for each primary muscle, 0.5 for each
  * secondary (max, not sum, when a muscle is in both lists).
+ * v3: only strength exercises count (`kind` missing or 'strength'); a stretch, mobility or drill
+ * item never adds volume, and a group without a main muscle (phase 4's 'mobility') adds nothing,
+ * never an `undefined` key (V3-SPEC §4.5).
  */
 export function setsPerMuscle(
   sets: WorkoutSet[],
-  lookup: (exerciseId: string) => (Pick<ExerciseDef, 'primary' | 'secondary' | 'missing'> & { group?: MuscleGroup }) | undefined,
+  lookup: (exerciseId: string) => (Pick<ExerciseDef, 'primary' | 'secondary' | 'missing' | 'kind'> & { group?: MuscleGroup }) | undefined,
 ): Partial<Record<MuscleId, number>> {
   const out: Partial<Record<MuscleId, number>> = {}
   for (const s of sets) {
     if (!isHardSet(s)) continue
     const ex = lookup(s.exerciseId)
-    if (!ex || ex.missing) continue
+    if (!ex || ex.missing || (ex.kind != null && ex.kind !== 'strength')) continue
     const credit = new Map<MuscleId, number>()
     for (const m of ex.secondary) credit.set(m, 0.5)
     // A custom exercise saved with a group but no primary muscle still counts toward that group.
-    const primary = ex.primary.length || !ex.group ? ex.primary : [GROUP_MAIN_MUSCLE[ex.group]]
+    const main = ex.group ? (GROUP_MAIN_MUSCLE as Partial<Record<string, MuscleId | null>>)[ex.group] : null
+    const primary = ex.primary.length ? ex.primary : main ? [main] : []
     for (const m of primary) credit.set(m, 1)
     for (const [m, c] of credit) out[m] = (out[m] ?? 0) + c
   }
