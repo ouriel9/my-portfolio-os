@@ -23,7 +23,8 @@ export const watchStrings = defineStrings({
     garminConnected: (device: string) => `Connected · ${device}`,
     garminChecking: 'Checking…',
     openWatchApp: 'Open Garmin Connect',
-    openWatchAppHelp: 'Install Forma on the watch over USB (see the watch app guide)',
+    // The watch app is sideloaded (docs/GARMIN.md); Garmin Connect only shows the watch is paired.
+    openWatchAppHelp: 'The watch app is not in the Connect IQ store: it is copied to GARMIN/APPS on the watch over USB.',
     media: 'Control with music buttons',
     mediaHelp:
       'Play / pause on the watch, headphones or lock screen starts and finishes sets, and Next ends the rest. During a workout these buttons stop controlling music.',
@@ -48,7 +49,7 @@ export const watchStrings = defineStrings({
     garminConnected: (device: string) => `מחובר · ${device}`,
     garminChecking: 'בדיקה…',
     openWatchApp: 'פתיחת Garmin Connect',
-    openWatchAppHelp: 'התקנת Forma בשעון דרך USB (לפי המדריך לאפליקציית השעון)',
+    openWatchAppHelp: 'אפליקציית השעון לא נמצאת בחנות Connect IQ: היא מועתקת בכבל USB לתיקייה GARMIN/APPS בשעון.',
     media: 'שליטה מכפתורי המוזיקה',
     mediaHelp:
       'הפעלה והשהיה בשעון, באוזניות או במסך הנעילה מתחילות ומסיימות סטים, ו״הבא״ מסיים את המנוחה. בזמן אימון הכפתורים האלה לא שולטים במוזיקה.',

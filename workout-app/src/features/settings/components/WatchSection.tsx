@@ -9,7 +9,7 @@ import { setSettings, useSettings } from '@/app/settings'
 import type { Locale, StartMode } from '@/core/types'
 import { useStrings } from '@/i18n'
 import { getWorkoutSession, type GarminStatus } from '@/native/workoutSession'
-import { ArrowSquareOutIcon, ClockIcon, PlayIcon, TranslateIcon, VibrateIcon } from '@/ui/icons'
+import { ArrowSquareOutIcon, PlayIcon, TranslateIcon, VibrateIcon, WatchIcon } from '@/ui/icons'
 import { ListGroup, ListRow } from '@/ui/List'
 import { LANGUAGE_NAMES } from '../strings'
 import { watchStrings } from '../watchStrings'
@@ -118,7 +118,7 @@ export function WatchSection() {
     <>
       <ListGroup title={t.watch}>
         <ListRow
-          icon={<ClockIcon />}
+          icon={<WatchIcon />}
           label={t.garmin}
           description={native ? statusText(status) : t.androidOnly}
           disabled={!native}

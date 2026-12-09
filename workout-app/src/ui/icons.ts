@@ -104,6 +104,7 @@ export {
   MoonIcon,
   SunIcon,
   BellIcon,
+  WatchIcon,
   SpeakerHighIcon,
   SpeakerSlashIcon,
   VibrateIcon,
