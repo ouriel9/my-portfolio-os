@@ -20,6 +20,8 @@ export const routes = {
   activityEnd: (id: string) => `/activity/end/${id}`,
   /** The live phone-timer activity's screen. */
   activityLive: '/activity/live',
+  /** The card's End button and "Still going?" End (a path, not `?end=1`: wouter keeps a hash query in the path). */
+  activityLiveEnd: '/activity/live/end',
   activity: (id: string) => `/history/activity/${id}`,
   activityProgress: (family: string) => `/progress/activity/${family}`,
   exercises: '/exercises',

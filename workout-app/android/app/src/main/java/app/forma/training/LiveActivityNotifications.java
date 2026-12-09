@@ -46,7 +46,7 @@ final class LiveActivityNotifications {
     static final String CH_CHECK = "forma_live_activity_check";
 
     static final String ROUTE_LIVE = "/activity/live";
-    static final String ROUTE_LIVE_END = "/activity/live?end=1";
+    static final String ROUTE_LIVE_END = "/activity/live/end";
 
     // Request codes 7440-7449 (§4.1)
     static final int REQ_OPEN = 7440;

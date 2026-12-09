@@ -17,7 +17,7 @@ import { useL, useStrings } from '@/i18n'
 import { tap } from '@/native/haptics'
 import { cn } from '@/ui/cn'
 import { Button } from '@/ui/Button'
-import { PlayIcon, PlusIcon, TimerIcon, WatchIcon } from '@/ui/icons'
+import { PersonSimpleTaiChiIcon, PlayIcon, PlusIcon, TimerIcon, WatchIcon } from '@/ui/icons'
 import { ListGroup, ListRow } from '@/ui/List'
 import { Sheet } from '@/ui/Sheet'
 import { toast, toastError } from '@/ui/Toaster'
@@ -143,6 +143,16 @@ export function ActivitySheet({
           ) : (
             <ListRow icon={<PlayIcon />} label={t.startActivity} description={t.startActivityHelp} chevron onClick={() => setStep('start')} />
           )}
+          <ListRow
+            icon={<PersonSimpleTaiChiIcon />}
+            label={t.stretchRow}
+            description={t.stretchRowHelp}
+            chevron
+            onClick={() => {
+              onOpenChange(false)
+              navigate(routes.stretching)
+            }}
+          />
         </ListGroup>
       ) : (
         <div className="flex flex-col gap-5">

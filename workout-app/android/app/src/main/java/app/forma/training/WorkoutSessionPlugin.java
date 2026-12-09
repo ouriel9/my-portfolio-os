@@ -111,8 +111,11 @@ public class WorkoutSessionPlugin extends Plugin {
 
     /** The routes a notification may open: focus mode, the live activity and its End form. */
     static String routeOf(Intent i) {
-        if (i == null) return null;
-        String r = i.getStringExtra(WorkoutNotifications.EXTRA_ROUTE);
+        return i == null ? null : routeOf(i.getStringExtra(WorkoutNotifications.EXTRA_ROUTE));
+    }
+
+    /** The same allow-list on the route string (a hash path: no query string, wouter keeps it in the path). */
+    static String routeOf(String r) {
         if (WorkoutNotifications.ROUTE_FOCUS.equals(r)) return r;
         if (LiveActivityNotifications.ROUTE_LIVE.equals(r) || LiveActivityNotifications.ROUTE_LIVE_END.equals(r)) return r;
         return null;

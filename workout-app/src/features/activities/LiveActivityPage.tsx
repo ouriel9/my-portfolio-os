@@ -2,11 +2,11 @@
  * The live phone-timer activity (V3-SPEC §6.5, §10.1 row 5), /activity/live: the stopwatch, Pause /
  * Resume, End (the log form, prefilled), "Still going?" past the type's maximum, and "Delete
  * activity" (with undo). No foreground service: the start and the pauses live in Dexie, so a
- * killed app opens here with the right time. `?end=1` (the card's End button, V3-CONTRACTS §10.4)
- * goes straight on to the End form.
+ * killed app opens here with the right time. /activity/live/end (the card's End button,
+ * V3-CONTRACTS §10.4; `?end=1` still works as a fallback) goes straight on to the End form.
  */
 import { useEffect } from 'react'
-import { useLocation, useSearch } from 'wouter'
+import { useLocation, useRoute, useSearch } from 'wouter'
 import { routes } from '@/app/routes'
 import { deleteActivity, restoreActivity, type LiveActivityState } from '@/core/activities'
 import type { Activity } from '@/core/types'
@@ -31,10 +31,11 @@ export default function LiveActivityPage() {
   const t = useStrings(activityStrings)
   const [, navigate] = useLocation()
   const live = useLiveActivity()
-  const wantsEnd = new URLSearchParams(useSearch()).get('end') === '1'
+  const [onEndRoute] = useRoute(routes.activityLiveEnd)
+  const wantsEnd = onEndRoute || new URLSearchParams(useSearch()).get('end') === '1'
   useEffect(() => {
     if (!wantsEnd || live === undefined) return
-    // The trailing "?" clears the query, so a later visit here does not jump to the form again.
+    // The trailing "?" clears a fallback query, so a later visit here does not jump to the form again.
     navigate(live ? `${routes.activityEnd(live.activity.id)}?` : `${routes.activityLive}?`, { replace: true })
   }, [wantsEnd, live, navigate])
   if (live === undefined || (wantsEnd && live)) {

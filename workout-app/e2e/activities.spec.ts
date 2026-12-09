@@ -228,10 +228,22 @@ test.describe('activities', () => {
     await expect(page).toHaveURL(/#\/activity\/live$/)
     await page.clock.fastForward('35:00')
 
-    // The notification's End button (V3-CONTRACTS §10.4): /activity/live?end=1 → the End form, query dropped.
-    await page.goto('./?end=1#/activity/live')
+    // The notification's End button (V3-CONTRACTS §10.4): the hash path /activity/live/end → the End form.
+    await page.goto('./#/activity/live/end')
     await expect(page).toHaveURL(/#\/activity\/end\/[^/]+$/)
     expect(new URL(page.url()).search).toBe('')
+    // The native side sets location.hash at runtime while the app runs; the same result.
+    await page.evaluate(() => {
+      location.hash = '/activity/live'
+    })
+    await expect(page).toHaveURL(/#\/activity\/live$/)
+    await page.evaluate(() => {
+      location.hash = '/activity/live/end'
+    })
+    await expect(page).toHaveURL(/#\/activity\/end\/[^/]+$/)
+    // The older query form still works as a fallback.
+    await page.goto('./?end=1#/activity/live')
+    await expect(page).toHaveURL(/#\/activity\/end\/[^/]+$/)
     const chips = page.getByRole('radiogroup', { name: 'שעת הסיום' })
     await expect(chips.getByRole('radio')).toHaveCount(4)
     await expect(chips.getByRole('radio', { name: 'עכשיו' })).toHaveAttribute('aria-checked', 'true')
@@ -248,6 +260,16 @@ test.describe('activities', () => {
     await save(page)
     await nav(page).getByRole('link', { name: 'היסטוריה' }).click()
     await expect(activityRows(page).first()).toContainText(/20\s*דק׳/)
+  })
+
+  test('Train "+" lists Stretching & mobility and opens the Stretching screen @small', async ({ page }) => {
+    await page.getByRole('button', { name: 'הוספת פעילות', exact: true }).click()
+    const menu = page.getByRole('dialog', { name: 'הוספת פעילות' })
+    const row = menu.getByRole('button', { name: /^מתיחות וניידות/ })
+    await expect(row).toBeVisible()
+    await row.click()
+    await expect(page).toHaveURL(/#\/stretching$/)
+    await expect(menu).toBeHidden()
   })
 
   test('History merges workouts and activities and filters them', async ({ page }) => {
@@ -421,4 +443,14 @@ test.describe('activities', () => {
     await nav(page).getByRole('link', { name: 'היסטוריה' }).click()
     await expect(activityRows(page)).toHaveCount(1)
   })
+})
+
+test('Train "+" lists Stretching & mobility in English and opens the Stretching screen', async ({ page }) => {
+  await onboard(page, { locale: 'en' })
+  await page.getByRole('button', { name: 'Add activity', exact: true }).click()
+  const menu = page.getByRole('dialog', { name: 'Add activity' })
+  const row = menu.getByRole('button', { name: /^Stretching & mobility/ })
+  await expect(row).toBeVisible()
+  await row.click()
+  await expect(page).toHaveURL(/#\/stretching$/)
 })

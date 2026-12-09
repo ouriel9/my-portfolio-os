@@ -346,7 +346,7 @@ addListener('activity', (e: { commands: { sid; c; at }[] }) => void)      // the
 
 - `label` is the full title ("טניס · זוגות"); the PAUSED title appends " · בהשהיה" natively.
 - Card 7404 and "Still going?" 7405 open the route `/activity/live`; their End button opens
-  `/activity/live?end=1` (the End form). Both need an unlock.
+  `/activity/live/end` (the End form; a path, because wouter keeps a hash query in the path). Both need an unlock.
 - `checkAt` arms an inexact alarm for 7405; `activityStop` cancels 7404, 7405 and the alarm.
 
 ### 10.5 Rest timer (`RestTimer` plugin)

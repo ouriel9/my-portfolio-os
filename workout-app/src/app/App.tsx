@@ -85,6 +85,7 @@ function Routes() {
       <Route path="/progress" component={ProgressPage} />
       <Route path="/progress/activity/:family" component={ActivityProgressPage} />
       <Route path="/activity/live" component={LiveActivityPage} />
+      <Route path="/activity/live/end" component={LiveActivityPage} />
       <Route path="/activity/new/:type/:sessionId?" component={ActivityFormPage} />
       <Route path="/activity/:mode/:id" component={ActivityFormPage} />
       <Route path="/exercises" component={LibraryPage} />
