@@ -287,12 +287,14 @@ export function followOutsideLogs(
 /**
  * The cursor set now belongs to another exercise (the exercise was replaced while its set was
  * being prepared or performed): the old exercise's load, typed values and running set timer do
- * not carry over. The set waits in ready, prefilled from the new exercise. Returns the same
- * object when nothing applies.
+ * not carry over. The set waits in ready, prefilled from the new exercise. In a rest (the usual
+ * time to replace) the rest and the logged set stay; only the GO edit made for the old exercise
+ * (`cursor.next`) and its carried load drop, so GO shows the new exercise's own target. Returns
+ * the same object when nothing applies.
  */
 export function followSwap(prevPlan: FocusPlan | null, plan: FocusPlan, state: FocusState, now: number): FocusState {
   const c = state.cursor
-  if (!prevPlan || !c.setId || (c.phase !== 'ready' && c.phase !== 'working')) return state
+  if (!prevPlan || !c.setId || (c.phase !== 'ready' && c.phase !== 'working' && c.phase !== 'rest')) return state
   const before = setRef(prevPlan, c.setId)
   const set = setRef(plan, c.setId)
   if (!before || !set) return state
@@ -300,6 +302,12 @@ export function followSwap(prevPlan: FocusPlan | null, plan: FocusPlan, state: F
   const is = plan.exercises[set.exerciseIndex]?.exerciseId
   if (!was || !is || was === is) return state
   const carry = state.carry && state.carry.exerciseIndex === set.exerciseIndex ? null : state.carry
+  if (c.phase === 'rest') {
+    if (c.next === undefined && carry === state.carry) return state
+    const { next: _n, ...kept } = c
+    void _n
+    return { ...state, cursor: kept, carry, rev: state.rev + 1, updatedAt: now }
+  }
   const v = prefill({ carry }, set)
   const cursor: FocusCursor = { exerciseIndex: set.exerciseIndex, setIndex: set.setIndex, setId: set.setId, phase: 'ready', phaseStartedAt: now, pendingReps: v.reps, pendingWeight: v.weightKg }
   return { ...state, cursor, carry, rev: state.rev + 1, updatedAt: now }

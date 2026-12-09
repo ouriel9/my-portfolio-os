@@ -45,6 +45,7 @@ import {
 import {
   buildPlan,
   focusReducer,
+  goValues,
   initFocusState,
   reconcile,
   type FocusEffect,
@@ -836,6 +837,24 @@ describe('followSwap (the exercise replaced mid-set)', () => {
   it('leaves the state alone when the exercise did not change', () => {
     expect(followSwap(p0, p0, working, T0 + 5000)).toBe(working)
     expect(followSwap(null, swapped, working, T0 + 5000)).toBe(working)
+  })
+
+  it("in rest: the GO edit and the carried load of the old exercise drop, the rest and the logged set stay", () => {
+    const heavier = step(p0, working, { type: 'SET_WEIGHT', weightKg: 85, at: T0 + 30_000 }).state
+    const logged = step(p0, heavier, { type: 'LOG', at: T0 + 40_000, setId: 'b1' }).state
+    const edited = step(p0, logged, { type: 'SET_NEXT', at: T0 + 50_000, setId: 'b2', weightKg: 90 }).state
+    expect(edited.cursor).toMatchObject({ phase: 'rest', setId: 'b2', next: { weightKg: 90 } })
+    expect(edited.carry).toMatchObject({ exerciseIndex: 0, weightKg: 85 })
+    const out = followSwap(p0, swapped, edited, T0 + 60_000)
+    expect(out.cursor.next).toBeUndefined()
+    expect(out.carry).toBeNull()
+    expect(out.cursor).toMatchObject({ phase: 'rest', setId: 'b2', restEndsAt: edited.cursor.restEndsAt, pendingWeight: edited.cursor.pendingWeight })
+    expect(out.cursor.logged).toEqual(edited.cursor.logged)
+    expect(goValues(out, swapped.exercises[0].sets[1]).weightKg).toBe(30)
+    // Nothing to drop: the same object.
+    const plain = step(p0, working, { type: 'TAP', at: T0 + 40_000 }).state
+    expect(plain.cursor.phase).toBe('rest')
+    expect(followSwap(p0, swapped, { ...plain, carry: null }, T0 + 60_000)).toEqual({ ...plain, carry: null })
   })
 })
 
