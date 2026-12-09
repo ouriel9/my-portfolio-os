@@ -83,7 +83,7 @@
         "kind": "pose",
         "phase": 0.59,
         "view": "side",
-        "highlight": ["lWrist", "lElbow", "lShoulder", "chest"]
+        "highlight": ["lWrist", "lElbow", "lShoulder", "chest", "sternum"]
       }
     },
     {

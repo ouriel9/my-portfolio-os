@@ -8,8 +8,8 @@
         "en": "Pulley at forehead or eye height when standing tall"
       },
       "detail": {
-        "he": "לכוון את הפולי כך שבעמידה זקופה הגלגלת נמצאת בגובה המצח או העיניים – בבירור מעל הכתפיים – ולחבר חבל. בגובה הזה הכבל עולה מעט מהידיים אל הפולי, והמרפקים יכולים להישאר גבוהים, כך שהכתף האחורית ושרירי אמצע הגב עושים את העבודה. פולי נמוך מדי (בגובה החזה) מוריד את המרפקים והופך את התרגיל לחתירה לגב הרחב; פולי הרבה מעל הראש הופך אותו למשיכה כלפי מטה. כל חדר כושר ממספר את החורים אחרת – לרשום את המספר המתאים ב'ההגדרות שלי' של התרגיל.",
-        "en": "Set the pulley so that, standing tall, the wheel is at about forehead or eye height – clearly above your shoulders – and clip on a rope. At this height the cable rises slightly from your hands to the pulley and your elbows can stay high, so the rear delts and mid-back muscles do the work. A pulley set too low (chest height) lets the elbows drop and turns it into a row for the lats; one far above your head turns it into a pull-down. Every gym numbers its holes differently – save the number that fits you under 'My setup' for this exercise."
+        "he": "לכוון את הפולי כך שבעמידה זקופה הגלגלת נמצאת בגובה המצח או העיניים – בבירור מעל הכתפיים – ולחבר חבל. בגובה הזה הכבל עולה מעט מהידיים אל הפולי, והמרפקים יכולים להישאר גבוהים, כך שהכתף האחורית ושרירי אמצע הגב עושים את העבודה. פולי נמוך מדי (בגובה החזה) מוריד את המרפקים והופך את התרגיל לחתירה לגב הרחב; פולי הרבה מעל הראש הופך אותו למשיכה כלפי מטה. כל חדר כושר ממספר את החורים אחרת – לרשום את המספר המתאים ב'המספרים שלי' של התרגיל.",
+        "en": "Set the pulley so that, standing tall, the wheel is at about forehead or eye height – clearly above your shoulders – and clip on a rope. At this height the cable rises slightly from your hands to the pulley and your elbows can stay high, so the rear delts and mid-back muscles do the work. A pulley set too low (chest height) lets the elbows drop and turns it into a row for the lats; one far above your head turns it into a pull-down. Every gym numbers its holes differently – save the number that fits you under 'My numbers' for this exercise."
       },
       "diagram": {
         "kind": "pulley",
@@ -70,8 +70,7 @@
         "view": "front",
         "highlight": [
           "lElbow",
-          "rElbow",
-          "rear-delts"
+          "rElbow"
         ],
         "overlays": [
           {

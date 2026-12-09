@@ -4,12 +4,12 @@
     {
       "id": "hand-position",
       "text": {
-        "he": "כפות ידיים מעט מחוץ לרוחב הכתפיים, אצבעות קדימה",
-        "en": "Hands slightly wider than the shoulders, fingers forward"
+        "he": "כפות ידיים מעט מחוץ לרוחב הכתפיים, בקו החזה התחתון, אצבעות קדימה",
+        "en": "Hands slightly wider than the shoulders, in line with the lower chest, fingers forward"
       },
       "detail": {
-        "he": "להניח את כפות הידיים מעט מחוץ לרוחב הכתפיים, כשלמעלה שורשי כף היד נמצאים מתחת לכתפיים או מעט לכיוון הרגליים. בירידה הגוף נע מעט קדימה, ולכן בתחתית הידיים מגיעות לצד החזה התחתון, בערך מתחת למרפקים — המנח החזק והידידותי ביותר לכתפיים. לפרוש את האצבעות וללחוץ את כל כף היד לרצפה, במיוחד את בסיס האגודל והאצבע המורה. ידיים רחוקות מדי קדימה, בגובה הפנים, מעמיסות על קדמת הכתפיים; ידיים צרות בהרבה מהכתפיים הופכות את התרגיל לשכיבת סמיכה ליד אחורית.",
-        "en": "Place the hands a little wider than the shoulders, with the wrists under the shoulders or slightly toward your feet at the top. As you lower, the body moves forward a little, so at the bottom the hands end up beside the lower chest, roughly under the elbows — the strongest and most shoulder-friendly position. Spread the fingers and press the whole palm into the floor, especially the base of the thumb and index finger. Hands too far forward, up by the face, overload the front of the shoulders; hands much narrower than the shoulders turn it into a triceps push-up."
+        "he": "להניח את כפות הידיים מעט מחוץ לרוחב הכתפיים, בקו החזה התחתון: למעלה שורשי כף היד נמצאים מעט לכיוון הרגליים ביחס לכתפיים, כך שהזרועות נוטות קצת באלכסון. בירידה הגוף נע מעט קדימה, ולכן בתחתית הידיים נמצאות לצד החזה התחתון, בערך מתחת למרפקים — המנח החזק והידידותי ביותר לכתפיים. לפרוש את האצבעות וללחוץ את כל כף היד לרצפה, במיוחד את בסיס האגודל והאצבע המורה. ידיים רחוקות מדי קדימה, בגובה הפנים, מעמיסות על קדמת הכתפיים; ידיים צרות בהרבה מהכתפיים הופכות את התרגיל לשכיבת סמיכה ליד אחורית.",
+        "en": "Place the hands a little wider than the shoulders, in line with the lower chest: at the top the wrists sit a little toward your feet from the shoulders, so the arms slant slightly. As you lower, the body moves forward a little, so at the bottom the hands are beside the lower chest, roughly under the elbows — the strongest and most shoulder-friendly position. Spread the fingers and press the whole palm into the floor, especially the base of the thumb and index finger. Hands too far forward, up by the face, overload the front of the shoulders; hands much narrower than the shoulders turn it into a triceps push-up."
       },
       "diagram": {
         "kind": "pose",
@@ -17,7 +17,8 @@
         "view": "side",
         "highlight": [
           "lWrist",
-          "chest"
+          "chest",
+          "sternum"
         ]
       }
     },
@@ -122,6 +123,7 @@
         "view": "side",
         "highlight": [
           "chest",
+          "sternum",
           "headPivot"
         ]
       }

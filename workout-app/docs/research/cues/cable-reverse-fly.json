@@ -29,11 +29,11 @@
       },
       "diagram": {
         "kind": "pose",
-        "phase": 0.96,
-        "view": "top",
+        "phase": 0.1,
+        "view": "front",
         "highlight": [
-          "lWrist",
-          "rWrist"
+          "lGrip",
+          "rGrip"
         ]
       }
     },

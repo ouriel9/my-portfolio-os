@@ -420,14 +420,14 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
       "execution": {
         "he": [
           "לנשום, לנעול בטן ולהוריד את המוט בשליטה לחלק התחתון של החזה (תחתית עצם החזה).",
-          "לשמור על מרפקים בזווית של כ־45–60 מעלות מהגוף ואמות אנכיות. מסלול המוט כמעט אנכי לרצפה.",
+          "לשמור על מרפקים בזווית של כ־45–70 מעלות מהגוף ואמות אנכיות. מסלול המוט כמעט אנכי לרצפה.",
           "לגעת בעדינות בלי להקפיץ, כשהשכמות צמודות והאגן על הספסל.",
           "לדחוף עד נעילה מעל הכתפיים, כשהרגליים נעולות כדי לא להחליק.",
           "אחרי החזרה האחרונה להחזיר את המוט למתלים בידיים ישרות ורק אז לקום. לקום לאט, כי הדם זרם לכיוון הראש."
         ],
         "en": [
           "Breathe, brace, and lower the bar under control to the bottom of your pecs (lower sternum).",
-          "Keep your elbows about 45–60° from your torso with forearms vertical. The bar path is nearly vertical to the floor.",
+          "Keep your elbows about 45–70° from your torso with forearms vertical. The bar path is nearly vertical to the floor.",
           "Touch lightly without bouncing. Keep your shoulder blades pinned and your hips on the bench.",
           "Press to lockout over your shoulders with your feet locked in so you don't slide.",
           "After the last rep, rack the bar with straight arms before you sit up, and sit up slowly because blood has pooled toward your head."
@@ -470,8 +470,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         "en": "Take a big breath and brace before each rep, hold it on the way down, and exhale as you pass the sticking point or at lockout. Because your head is below your hips, don't hold your breath across several reps: take a fresh breath at the top of every rep."
       },
       "notes": {
-        "he": "המלצת זווית: שיפוע שלילי של 15 מעלות (טווח סביר: 10–20). המחקרים שמדדו פעילות שרירים (EMG) בדקליין השתמשו בכ־15–20 מעלות: Glass ו־Armstrong ‏(1997) בדקו 15 מעלות, Barnett ועמיתיו (1995) 18 מעלות ו־Lauver ועמיתיו (2016) 15 מעלות. בזווית כזו פעילות החזה התחתון דומה לספסל שטוח וגבוהה יותר מבשיפוע חיובי, והחזה העליון והכתף הקדמית עובדים פחות (Lauver 2016;‏ Glass ו־Armstrong 1997). גם Saeterbakken ועמיתיו (2017), שבדקו וריאציות בנץ׳ אצל מתאמנים תחרותיים, מצאו ששינוי זווית בעיקר מעביר עבודה בין החזה, הכתף הקדמית והיד האחורית, ולא מבודד אזור אחד. מעבר ל־20 מעלות אין תוספת לחזה התחתון: הטווח מתקצר, הדם עולה לראש, ובספסל שטוח בלי גלילים לרגליים מחליקים לכיוון הכלוב. כמה להגביה את קצה המושב: הגבהה = L·sin θ, כש־L הוא המרחק בין נקודות המגע של רגלי הספסל ברצפה (כ־120 ס״מ בספסל שטוח רגיל). 10 מעלות = 20.8 ס״מ, 15 מעלות = 31.1 ס״מ, 20 מעלות = 41.0 ס״מ. אם רגלי הספסל קרובות יותר, למשל 100 ס״מ, ההגבהות הן 17.4,‏ 25.9 ו־34.2 ס״מ. לוודא את הזווית עם אפליקציית מד־זווית על הכרית. לערום פלטות שטוחות ובמרכז, לבדוק שהערימה לא מתנדנדת, ולעבוד בכלוב עם מוטות בטיחות ועם שומר. מינוח: כתבת 'שיפוע שלילי' ו'משקולות מתחת למושב'. שניהם אומרים אגן גבוה מהראש, כלומר דקליין, וזה מה שבתוכנית. 'הישבן נמוך מפלג הגוף העליון' אומר ראש גבוה מהאגן, כלומר אינקליין. זה תרגיל אחר שמדגיש את החזה העליון, והוא זמין כחלופה. המלצה מעשית: הספסל השטוח (תרגיל 1) כבר עובד חזק על החזה האמצעי והתחתון, ולכן אינקליין ב־30 מעלות מוסיף גירוי חדש יותר (חזה עליון) מאשר דקליין. אם המטרה היא חזה מלא ומאוזן, לשקול להחליף לאינקליין; ואם דקליין עדיף, לעבוד ב־15 מעלות.",
-        "en": "ANGLE RECOMMENDATION: 15° decline (acceptable range 10–20°). The EMG studies that tested a decline all used about 15–20° (Glass & Armstrong 1997: 15°; Barnett et al. 1995: 18°; Lauver et al. 2016: 15°). At about 15°, lower (sternocostal) chest activity is similar to the flat bench and higher than on an incline, while upper-chest and front-delt activity drops (Lauver 2016; Glass & Armstrong 1997). Saeterbakken et al. (2017), testing bench variations in competitive lifters, likewise found that bench angle mainly shifts work between the chest, front delts and triceps rather than isolating one region. Going steeper than ~20° adds no extra lower-chest emphasis. It shortens the range further, sends blood to your head, and on a flat bench with no leg rollers it makes you slide toward the rack. HOW HIGH TO RAISE THE SEAT END: rise = L·sin θ, where L is the distance between the bench's two floor-contact points (≈120 cm on a standard flat bench). 10° = 20.8 cm, 15° = 31.1 cm, 20° = 41.0 cm. If your bench's feet are closer together, for example 100 cm, the rises are 17.4, 25.9 and 34.2 cm. Confirm the angle with a phone inclinometer on the pad. Stack the plates flat and centred, check the stack doesn't rock, bench inside a rack with the safety arms set, and use a spotter. TERMINOLOGY: you wrote 'negative slope' and 'plates under the seat end'. Both mean hips higher than head, which is a DECLINE, and that is what is programmed. 'Butt lower than the upper body' means head higher than hips, which is an INCLINE. That is a different exercise that emphasises the upper chest, and it is available as the alternate incline-barbell-bench-press. PRACTICAL RECOMMENDATION: the flat bench (exercise 1) already trains the mid and lower chest hard, so a 30° incline adds more new stimulus (upper chest) than a decline does. If your goal is a complete, balanced chest, consider the incline swap; if you prefer the decline, use 15°."
+        "he": "המלצת זווית: שיפוע שלילי של 15 מעלות (טווח סביר: 10–20). המחקרים שמדדו פעילות שרירים (EMG) בדקליין השתמשו בכ־15–20 מעלות: Glass ו־Armstrong ‏(1997) בדקו 15 מעלות, Barnett ועמיתיו (1995) 18 מעלות ו־Lauver ועמיתיו (2016) 15 מעלות. בזווית כזו פעילות החזה התחתון דומה לספסל שטוח וגבוהה יותר מבשיפוע חיובי, והחזה העליון והכתף הקדמית עובדים פחות (Lauver 2016;‏ Glass ו־Armstrong 1997). גם Saeterbakken ועמיתיו (2017), שבדקו וריאציות בנץ׳ אצל מתאמנים תחרותיים, מצאו ששינוי זווית בעיקר מעביר עבודה בין החזה, הכתף הקדמית והיד האחורית, ולא מבודד אזור אחד. מעבר ל־20 מעלות אין תוספת לחזה התחתון: הטווח מתקצר, הדם עולה לראש, ובספסל שטוח בלי גלילים לרגליים מחליקים לכיוון הכלוב. כמה להגביה את קצה המושב: הגבהה = L·sin θ, כש־L הוא המרחק בין נקודות המגע של רגלי הספסל ברצפה (כ־120 ס״מ בספסל שטוח רגיל). 10 מעלות = 20.8 ס״מ, 15 מעלות = 31.1 ס״מ, 20 מעלות = 41.0 ס״מ. אם רגלי הספסל קרובות יותר, למשל 100 ס״מ, ההגבהות הן 17.4,‏ 25.9 ו־34.2 ס״מ. לוודא את הזווית עם אפליקציית מד־זווית על הכרית. לערום פלטות שטוחות ובמרכז, לבדוק שהערימה לא מתנדנדת, ולעבוד בכלוב עם מוטות בטיחות ועם שומר. מינוח: 'שיפוע שלילי' ו'משקולות מתחת למושב' אומרים שניהם אגן גבוה מהראש, כלומר דקליין, וזה מה שבתוכנית. 'הישבן נמוך מפלג הגוף העליון' אומר ראש גבוה מהאגן, כלומר אינקליין. זה תרגיל אחר שמדגיש את החזה העליון, והוא זמין כחלופה. המלצה מעשית: הספסל השטוח (תרגיל 1) כבר עובד חזק על החזה האמצעי והתחתון, ולכן אינקליין ב־30 מעלות מוסיף גירוי חדש יותר (חזה עליון) מאשר דקליין. אם המטרה היא חזה מלא ומאוזן, לשקול להחליף לאינקליין; ואם דקליין עדיף, לעבוד ב־15 מעלות.",
+        "en": "ANGLE RECOMMENDATION: 15° decline (acceptable range 10–20°). The EMG studies that tested a decline all used about 15–20° (Glass & Armstrong 1997: 15°; Barnett et al. 1995: 18°; Lauver et al. 2016: 15°). At about 15°, lower (sternocostal) chest activity is similar to the flat bench and higher than on an incline, while upper-chest and front-delt activity drops (Lauver 2016; Glass & Armstrong 1997). Saeterbakken et al. (2017), testing bench variations in competitive lifters, likewise found that bench angle mainly shifts work between the chest, front delts and triceps rather than isolating one region. Going steeper than ~20° adds no extra lower-chest emphasis. It shortens the range further, sends blood to your head, and on a flat bench with no leg rollers it makes you slide toward the rack. HOW HIGH TO RAISE THE SEAT END: rise = L·sin θ, where L is the distance between the bench's two floor-contact points (≈120 cm on a standard flat bench). 10° = 20.8 cm, 15° = 31.1 cm, 20° = 41.0 cm. If your bench's feet are closer together, for example 100 cm, the rises are 17.4, 25.9 and 34.2 cm. Confirm the angle with a phone inclinometer on the pad. Stack the plates flat and centred, check the stack doesn't rock, bench inside a rack with the safety arms set, and use a spotter. TERMINOLOGY: 'negative slope' and 'plates under the seat end' both mean hips higher than head, which is a DECLINE, and that is what is programmed. 'Butt lower than the upper body' means head higher than hips, which is an INCLINE. That is a different exercise that emphasises the upper chest, and it is available as the alternate incline-barbell-bench-press. PRACTICAL RECOMMENDATION: the flat bench (exercise 1) already trains the mid and lower chest hard, so a 30° incline adds more new stimulus (upper chest) than a decline does. If your goal is a complete, balanced chest, consider the incline swap; if you prefer the decline, use 15°."
       },
       "tempo": {
         "he": "2-1-1-0: הורדה מבוקרת של 2 שניות ועצירה קלה בנגיעה. בטווח הקצר קל להקפיץ, והעצירה שומרת על המתח בחזה התחתון.",
@@ -1284,7 +1284,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "highlight": [
               "lShoulder",
               "rShoulder",
-              "chest"
+              "chest",
+              "sternum"
             ]
           }
         },
@@ -2114,7 +2115,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
     "content": {
       "setup": {
         "he": [
-          "לכוון את שני הפולים בקרוסאובר לגובה הנמוך ביותר ולחבר לכל אחד ידית ליד אחת (או רצועת קרסול על שורש כף היד).",
+          "לכוון את שני הפולים בקרוסאובר לגובה הנמוך ביותר ולחבר לכל אחד ידית D בודדת (או רצועת קרסול על שורש כף היד).",
           "להצליב את הכבלים: יד ימין אוחזת בידית של הפולי השמאלי, ויד שמאל בידית של הפולי הימני, כך שהכבלים יוצרים X מול האגן.",
           "לעמוד באמצע בין שני המגדלים, בערך בקו הפולים, רגליים ברוחב האגן, ברכיים רכות וגו זקוף או מוטה קדימה מעט מאוד.",
           "להתחיל עם הידיים מול האגן, מעט מוצלבות, מרפקים כפופים קלות (כ־15–20 מעלות) וכתפיים רחוקות מהאוזניים."
@@ -2427,13 +2428,13 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
     "content": {
       "setup": {
         "he": [
-          "לכוון את הפולי מעט מעל גובה הכתפיים, בערך בגובה המצח או העיניים, ולחבר חבל.",
+          "לכוון את הפולי לגובה המצח או העיניים בעמידה זקופה – בבירור מעל הכתפיים – ולחבר חבל.",
           "לאחוז בחבל באחיזה עליונה (כפות ידיים למטה, פרקי אצבעות למעלה), הידיים ממש לפני הקצוות.",
           "לצעוד אחורה עד שהידיים ישרות והמשקל מורם מהערימה. לעמוד זקוף, רגליים ברוחב האגן או בעמידת צעד, צלעות למטה.",
           "לתת לידיים להימתח קדימה לכיוון הפולי כך שהשכמות נפתחות מעט בהתחלה."
         ],
         "en": [
-          "Set the pulley slightly above shoulder height, around forehead or eye level, and attach a rope.",
+          "Set the pulley at forehead or eye level when standing tall – clearly above your shoulders – and attach a rope.",
           "Grip the rope overhand (palms down, knuckles up), with your hands just inside the end knots.",
           "Step back until your arms are straight and the weight is off the stack. Stand tall with feet hip-width or in a split stance, ribs down.",
           "Let your arms reach forward toward the pulley so your shoulder blades spread slightly at the start."
@@ -2490,8 +2491,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         "en": "Exhale as you pull the rope to your face and inhale as your arms return forward."
       },
       "notes": {
-        "he": "גובה הפולי: מעט מעל גובה הכתפיים, בגובה המצח או העיניים, הוא הגובה הנכון. קו המשיכה שומר על מרפקים גבוהים, כך שהכתף האחורית והטרפז האמצעי והתחתון עושים את העבודה, ומאפשר סיבוב חיצוני מלא בסוף. פולי גבוה יותר מוסיף עבודה לטרפז התחתון; נמוך יותר הופך את התרגיל לחתירה. הסיבוב החיצוני בסוף מאמן את האינפרספינטוס ואת הטרס מינור, שרירי השרוול המסובב שפעילים מאוד בתרגילי סיבוב חיצוני (Reinold ועמיתיו 2004). לכן פייס פול הוא תרגיל בסיס לבריאות הכתף בתוכניות עם הרבה לחיצות, כמו אימון A. לעבוד במשקל בינוני: אם אי אפשר להחזיק את מצב הסיום שנייה, המשקל כבד מדי.",
-        "en": "Pulley height: slightly above shoulder height, at forehead or eye level, is the sweet spot. The line of pull keeps your elbows high, so the rear delts and mid/lower traps do the work, and it allows full external rotation at the end. Set it higher and you add lower-trap work; set it lower and the exercise turns into a row. The external rotation at the end trains the infraspinatus and teres minor, the rotator-cuff muscles that are highly active in external-rotation exercises (Reinold et al. 2004). That is why face pulls are a staple for shoulder health in pressing-heavy programs like Workout A. Use a moderate load: if you can't hold the end position for one second, it's too heavy."
+        "he": "גובה הפולי: גובה המצח או העיניים בעמידה זקופה – בבירור מעל הכתפיים – הוא הגובה הנכון. קו המשיכה שומר על מרפקים גבוהים, כך שהכתף האחורית והטרפז האמצעי והתחתון עושים את העבודה, ומאפשר סיבוב חיצוני מלא בסוף. פולי גבוה יותר מוסיף עבודה לטרפז התחתון; נמוך יותר הופך את התרגיל לחתירה. הסיבוב החיצוני בסוף מאמן את האינפרספינטוס ואת הטרס מינור, שרירי השרוול המסובב שפעילים מאוד בתרגילי סיבוב חיצוני (Reinold ועמיתיו 2004). לכן פייס פול הוא תרגיל בסיס לבריאות הכתף בתוכניות עם הרבה לחיצות. לעבוד במשקל בינוני: אם אי אפשר להחזיק את מצב הסיום שנייה, המשקל כבד מדי.",
+        "en": "Pulley height: forehead or eye level when standing tall – clearly above the shoulders – is the sweet spot. The line of pull keeps your elbows high, so the rear delts and mid/lower traps do the work, and it allows full external rotation at the end. Set it higher and you add lower-trap work; set it lower and the exercise turns into a row. The external rotation at the end trains the infraspinatus and teres minor, the rotator-cuff muscles that are highly active in external-rotation exercises (Reinold et al. 2004). That is why face pulls are a staple for shoulder health in pressing-heavy programs. Use a moderate load: if you can't hold the end position for one second, it's too heavy."
       },
       "tempo": {
         "he": "2-0-1-1: משיכה חלקה, החזקה של שנייה בקירוב מלא ובסיבוב חיצוני, וחזרה מבוקרת של 2 שניות. ההחזקה מבטיחה שהכתף האחורית והמסובבים החיצוניים מסיימים את החזרה, ולא התנופה.",
@@ -2514,8 +2515,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Pulley at forehead or eye height when standing tall"
           },
           "detail": {
-            "he": "לכוון את הפולי כך שבעמידה זקופה הגלגלת נמצאת בגובה המצח או העיניים – בבירור מעל הכתפיים – ולחבר חבל. בגובה הזה הכבל עולה מעט מהידיים אל הפולי, והמרפקים יכולים להישאר גבוהים, כך שהכתף האחורית ושרירי אמצע הגב עושים את העבודה. פולי נמוך מדי (בגובה החזה) מוריד את המרפקים והופך את התרגיל לחתירה לגב הרחב; פולי הרבה מעל הראש הופך אותו למשיכה כלפי מטה. כל חדר כושר ממספר את החורים אחרת – לרשום את המספר המתאים ב'ההגדרות שלי' של התרגיל.",
-            "en": "Set the pulley so that, standing tall, the wheel is at about forehead or eye height – clearly above your shoulders – and clip on a rope. At this height the cable rises slightly from your hands to the pulley and your elbows can stay high, so the rear delts and mid-back muscles do the work. A pulley set too low (chest height) lets the elbows drop and turns it into a row for the lats; one far above your head turns it into a pull-down. Every gym numbers its holes differently – save the number that fits you under 'My setup' for this exercise."
+            "he": "לכוון את הפולי כך שבעמידה זקופה הגלגלת נמצאת בגובה המצח או העיניים – בבירור מעל הכתפיים – ולחבר חבל. בגובה הזה הכבל עולה מעט מהידיים אל הפולי, והמרפקים יכולים להישאר גבוהים, כך שהכתף האחורית ושרירי אמצע הגב עושים את העבודה. פולי נמוך מדי (בגובה החזה) מוריד את המרפקים והופך את התרגיל לחתירה לגב הרחב; פולי הרבה מעל הראש הופך אותו למשיכה כלפי מטה. כל חדר כושר ממספר את החורים אחרת – לרשום את המספר המתאים ב'המספרים שלי' של התרגיל.",
+            "en": "Set the pulley so that, standing tall, the wheel is at about forehead or eye height – clearly above your shoulders – and clip on a rope. At this height the cable rises slightly from your hands to the pulley and your elbows can stay high, so the rear delts and mid-back muscles do the work. A pulley set too low (chest height) lets the elbows drop and turns it into a row for the lats; one far above your head turns it into a pull-down. Every gym numbers its holes differently – save the number that fits you under 'My numbers' for this exercise."
           },
           "diagram": {
             "kind": "pulley",
@@ -2576,8 +2577,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "view": "front",
             "highlight": [
               "lElbow",
-              "rElbow",
-              "rear-delts"
+              "rElbow"
             ],
             "overlays": [
               {
@@ -2915,11 +2915,11 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "diagram": {
             "kind": "pose",
-            "phase": 0.96,
-            "view": "top",
+            "phase": 0.1,
+            "view": "front",
             "highlight": [
-              "lWrist",
-              "rWrist"
+              "lGrip",
+              "rGrip"
             ]
           }
         },
@@ -7135,8 +7135,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "phase": 0.33,
             "view": "front",
             "highlight": [
-              "abductors",
-              "glutes"
+              "lKnee",
+              "rKnee"
             ],
             "overlays": [
               {
@@ -7550,8 +7550,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Widen the start position gradually, over weeks"
           },
           "detail": {
-            "he": "עם הזמן הגמישות של הירך הפנימית משתפרת, ואפשר להזיז את בורר הטווח חור אחד רחב יותר. לעשות את זה בהדרגה – לא באותו אימון שבו מוסיפים משקל. כדאי לרשום את מספר החור של בורר הטווח ב'ההגדרות שלי' של התרגיל (למשל 'טווח: 4'), כדי לזכור את נקודת ההתחלה. הטעות הנפוצה: לפתוח את הטווח בבת אחת 'כי זה מרגיש בסדר' באמצע הסט.",
-            "en": "Over time your inner-thigh flexibility improves, and you can move the range selector one hole wider. Do it gradually – not in the same session as a weight increase. Save the range-selector hole under 'My setup' for this exercise (e.g. 'Range: 4') so you remember where you start. The usual mistake is opening the range all at once mid-set 'because it feels fine'."
+            "he": "עם הזמן הגמישות של הירך הפנימית משתפרת, ואפשר להזיז את בורר הטווח חור אחד רחב יותר. לעשות את זה בהדרגה – לא באותו אימון שבו מוסיפים משקל. כדאי לרשום את מספר החור של בורר הטווח ב'המספרים שלי' של התרגיל (למשל 'טווח: 4'), כדי לזכור את נקודת ההתחלה. הטעות הנפוצה: לפתוח את הטווח בבת אחת 'כי זה מרגיש בסדר' באמצע הסט.",
+            "en": "Over time your inner-thigh flexibility improves, and you can move the range selector one hole wider. Do it gradually – not in the same session as a weight increase. Save the range-selector hole under 'My numbers' for this exercise (e.g. 'Range: 4') so you remember where you start. The usual mistake is opening the range all at once mid-set 'because it feels fine'."
           }
         }
       ],
@@ -7639,13 +7639,13 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
     "content": {
       "setup": {
         "he": [
-          "לכוונן את כרית הירכיים כך שהקצה העליון שלה נמצא ממש מתחת לעצמות האגן (בקו המפשעה) – צריך להתכופף מהירכיים בחופשיות.",
+          "לכוונן את כרית הירכיים כך שהקצה העליון שלה נמצא ממש מתחת לקפל המפשעה, והעצמות הבולטות בקדמת האגן מעליה – צריך להתכופף מהירכיים בחופשיות.",
           "להיכנס לספסל, להצמיד את קדמת הירכיים לכרית ולנעול את הקרסוליים מתחת לרולר, רגליים ישרות.",
           "לשלב ידיים על החזה, או להחזיק פלטה צמודה לחזה לתוספת משקל.",
           "להתחיל כשהגוף בקו ישר אחד מהעקבים עד הראש."
         ],
         "en": [
-          "Adjust the thigh pad so its top edge sits just below your hip bones (at the hip crease) – you must be able to bend freely at the hips.",
+          "Adjust the thigh pad so its top edge sits just below your hip crease, with the bony points at the front of your pelvis clear above it – you must be able to bend freely at the hips.",
           "Step in, press the front of your thighs against the pad and lock your ankles under the roller, legs straight.",
           "Cross your arms on your chest, or hold a plate against it for extra load.",
           "Start with your body in one straight line from heels to head."
@@ -7653,13 +7653,13 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
       },
       "execution": {
         "he": [
-          "להתכופף מהירכיים ולהוריד את הגו לכיוון הרצפה בשליטה, עם גב ניטרלי, עד שמרגישים מתיחה חזקה בירך האחורית (הגו כמעט אנכי).",
+          "להתכופף מהירכיים ולהוריד את הגו לכיוון הרצפה בשליטה, עם גב ניטרלי, עד שמרגישים מתיחה חזקה בירך האחורית (הגו מצביע באלכסון אל הרצפה).",
           "לכווץ את הישבן ולדחוף את האגן לכרית כדי להרים את הגו.",
           "לעצור כשהגוף חוזר לקו ישר – בלי לקשת את הגב מעבר לזה.",
           "להחזיק שנייה למעלה ולרדת שוב."
         ],
         "en": [
-          "Hinge at the hips and lower your torso toward the floor under control, spine neutral, until you feel a strong hamstring stretch (torso close to vertical).",
+          "Hinge at the hips and lower your torso toward the floor under control, spine neutral, until you feel a strong hamstring stretch (torso pointing diagonally down at the floor).",
           "Squeeze your glutes and drive your hips into the pad to raise the torso.",
           "Stop when your body is back in a straight line – don't arch past it.",
           "Pause for a second at the top, then lower again."
@@ -7702,8 +7702,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         "en": "Inhale at the top before lowering, exhale as you rise past the midpoint."
       },
       "notes": {
-        "he": "מיקום הכרית (בספסל הזה הרגליים נעולות מהקרסוליים עד הברכיים והירכיים): לקבוע את הקצה העליון של כרית הירכיים בקו המפשעה כך שהציר יהיה במפרק הירך. נמוך יותר על הירך = יותר טווח; על הבטן = עבודה של הגב התחתון בלבד. שני סגנונות לגיטימיים: (1) גב ניטרלי וציר רק מהירכיים – הישבן והירך האחורית מזיזים את המשקל, ושרירי הגב התחתון מחזיקים את עמוד השדרה יציב; (2) דגש ישבן – אגן מגולגל פנימה, גב עליון מעוגל מעט וכפות רגליים פתוחות החוצה – פחות גב תחתון, יותר ישבן. לא לשלב משקל כבד עם עיגול מכוון של הגב התחתון. ספסל ה־45° מפעיל את הישבן היטב – יותר ממכונות פשיטת גב בישיבה בהשוואות EMG. תוספת משקל: להחזיק פלטה או משקולת יד צמודה לחזה ולרשום כפלוס ק״ג; ידיים מאחורי הראש מקשות גם בלי משקל. שם: זה הספסל שנקרא 'ספסל רומאי' (Roman chair) – לא ספסל הכומר של כפיפות המרפקים.",
-        "en": "Pad position (this bench locks the legs from the ankles up to the knees/thighs): set the thigh pad's top edge at the hip crease so the hinge happens at the hips. Lower on the thigh = more range; on the belly = lower-back-only. Two valid styles: (1) neutral spine, hinge only at the hips – glutes and hamstrings move the load while the spinal erectors hold the spine isometrically; (2) glute-biased – tuck the pelvis, round the upper back slightly, feet turned out – less lower back, more glutes. Don't combine heavy loads with deliberate lower-back rounding. The 45° bench loads the glutes well (more than seated back-extension machines in EMG comparisons). Loading: hold a plate or dumbbell to the chest and log it as +kg; hands behind the head makes it harder without load. Name: this bench is what a 'Roman chair' is – not the preacher-curl bench."
+        "he": "מיקום הכרית (בספסל הזה הרגליים נעולות מהקרסוליים עד הברכיים והירכיים): לקבוע את הקצה העליון של כרית הירכיים ממש מתחת לקפל המפשעה כך שהציר יהיה במפרק הירך. נמוך יותר על הירך = יותר טווח; על הבטן = עבודה של הגב התחתון בלבד. שני סגנונות לגיטימיים: (1) גב ניטרלי וציר רק מהירכיים – הישבן והירך האחורית מזיזים את המשקל, ושרירי הגב התחתון מחזיקים את עמוד השדרה יציב; (2) דגש ישבן – אגן מגולגל פנימה, גב עליון מעוגל מעט וכפות רגליים פתוחות החוצה – פחות גב תחתון, יותר ישבן. לא לשלב משקל כבד עם עיגול מכוון של הגב התחתון. ספסל ה־45° מפעיל את הישבן היטב – יותר ממכונות פשיטת גב בישיבה בהשוואות EMG. תוספת משקל: להחזיק פלטה או משקולת יד צמודה לחזה ולרשום כפלוס ק״ג; ידיים מאחורי הראש מקשות גם בלי משקל. שם: זה הספסל שנקרא 'ספסל רומאי' (Roman chair) – לא ספסל הכומר של כפיפות המרפקים.",
+        "en": "Pad position (this bench locks the legs from the ankles up to the knees/thighs): set the thigh pad's top edge just below the hip crease so the hinge happens at the hips. Lower on the thigh = more range; on the belly = lower-back-only. Two valid styles: (1) neutral spine, hinge only at the hips – glutes and hamstrings move the load while the spinal erectors hold the spine isometrically; (2) glute-biased – tuck the pelvis, round the upper back slightly, feet turned out – less lower back, more glutes. Don't combine heavy loads with deliberate lower-back rounding. The 45° bench loads the glutes well (more than seated back-extension machines in EMG comparisons). Loading: hold a plate or dumbbell to the chest and log it as +kg; hands behind the head makes it harder without load. Name: this bench is what a 'Roman chair' is – not the preacher-curl bench."
       },
       "tempo": {
         "he": "2-1-1-1 – הורדה חלקה של 2 שניות, עצירה של שנייה במתיחת הירך האחורית, עלייה מבוקרת והחזקה של שנייה בקו הישר; מבטל את התנופה שמעמיסה על עמוד השדרה.",
@@ -9060,12 +9060,12 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
     "content": {
       "setup": {
         "he": [
-          "להתחיל בעמידה: להוריד את המוט מווים בגובה האגן, או להרים אותו מהרצפה בדדליפט.",
+          "להתחיל בעמידה: להוריד את המוט מווים בגובה אמצע הירך, או להרים אותו מהרצפה בדדליפט.",
           "רגליים ברוחב אגן, אצבעות קדימה או מעט החוצה; אחיזה עליונה ממש מחוץ לירכיים.",
           "לכופף קלות את הברכיים (בערך 15-20°) ולנעול את הזווית. צלעות למטה, כתפיים לאחור והמוט צמוד לירכיים."
         ],
         "en": [
-          "Start standing: take the bar off hip-height hooks, or deadlift it up from the floor.",
+          "Start standing: take the bar off hooks at mid-thigh height, or deadlift it up from the floor.",
           "Feet hip width, toes forward or slightly out; overhand grip just outside the thighs.",
           "Soften the knees (about 15-20°) and lock that angle in. Ribs down, shoulders back, bar against the thighs."
         ]
@@ -9624,7 +9624,6 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "phase": 0.34,
             "view": "front",
             "highlight": [
-              "traps",
               "lElbow",
               "rElbow"
             ],
@@ -10725,7 +10724,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
               "lWrist",
               "lElbow",
               "lShoulder",
-              "chest"
+              "chest",
+              "sternum"
             ]
           }
         },
@@ -12367,12 +12367,12 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         {
           "id": "hand-position",
           "text": {
-            "he": "כפות ידיים מעט מחוץ לרוחב הכתפיים, אצבעות קדימה",
-            "en": "Hands slightly wider than the shoulders, fingers forward"
+            "he": "כפות ידיים מעט מחוץ לרוחב הכתפיים, בקו החזה התחתון, אצבעות קדימה",
+            "en": "Hands slightly wider than the shoulders, in line with the lower chest, fingers forward"
           },
           "detail": {
-            "he": "להניח את כפות הידיים מעט מחוץ לרוחב הכתפיים, כשלמעלה שורשי כף היד נמצאים מתחת לכתפיים או מעט לכיוון הרגליים. בירידה הגוף נע מעט קדימה, ולכן בתחתית הידיים מגיעות לצד החזה התחתון, בערך מתחת למרפקים — המנח החזק והידידותי ביותר לכתפיים. לפרוש את האצבעות וללחוץ את כל כף היד לרצפה, במיוחד את בסיס האגודל והאצבע המורה. ידיים רחוקות מדי קדימה, בגובה הפנים, מעמיסות על קדמת הכתפיים; ידיים צרות בהרבה מהכתפיים הופכות את התרגיל לשכיבת סמיכה ליד אחורית.",
-            "en": "Place the hands a little wider than the shoulders, with the wrists under the shoulders or slightly toward your feet at the top. As you lower, the body moves forward a little, so at the bottom the hands end up beside the lower chest, roughly under the elbows — the strongest and most shoulder-friendly position. Spread the fingers and press the whole palm into the floor, especially the base of the thumb and index finger. Hands too far forward, up by the face, overload the front of the shoulders; hands much narrower than the shoulders turn it into a triceps push-up."
+            "he": "להניח את כפות הידיים מעט מחוץ לרוחב הכתפיים, בקו החזה התחתון: למעלה שורשי כף היד נמצאים מעט לכיוון הרגליים ביחס לכתפיים, כך שהזרועות נוטות קצת באלכסון. בירידה הגוף נע מעט קדימה, ולכן בתחתית הידיים נמצאות לצד החזה התחתון, בערך מתחת למרפקים — המנח החזק והידידותי ביותר לכתפיים. לפרוש את האצבעות וללחוץ את כל כף היד לרצפה, במיוחד את בסיס האגודל והאצבע המורה. ידיים רחוקות מדי קדימה, בגובה הפנים, מעמיסות על קדמת הכתפיים; ידיים צרות בהרבה מהכתפיים הופכות את התרגיל לשכיבת סמיכה ליד אחורית.",
+            "en": "Place the hands a little wider than the shoulders, in line with the lower chest: at the top the wrists sit a little toward your feet from the shoulders, so the arms slant slightly. As you lower, the body moves forward a little, so at the bottom the hands are beside the lower chest, roughly under the elbows — the strongest and most shoulder-friendly position. Spread the fingers and press the whole palm into the floor, especially the base of the thumb and index finger. Hands too far forward, up by the face, overload the front of the shoulders; hands much narrower than the shoulders turn it into a triceps push-up."
           },
           "diagram": {
             "kind": "pose",
@@ -12380,7 +12380,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "view": "side",
             "highlight": [
               "lWrist",
-              "chest"
+              "chest",
+              "sternum"
             ]
           }
         },
@@ -12485,6 +12486,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "view": "side",
             "highlight": [
               "chest",
+              "sternum",
               "headPivot"
             ]
           }
@@ -13643,7 +13645,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "highlight": [
               "lGrip",
               "rGrip",
-              "chest"
+              "chest",
+              "sternum"
             ]
           }
         },

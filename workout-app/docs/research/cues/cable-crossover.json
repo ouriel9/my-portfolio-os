@@ -81,7 +81,8 @@
         "highlight": [
           "lGrip",
           "rGrip",
-          "chest"
+          "chest",
+          "sternum"
         ]
       }
     },

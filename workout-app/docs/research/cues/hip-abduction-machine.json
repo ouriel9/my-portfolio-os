@@ -58,8 +58,8 @@
         "phase": 0.33,
         "view": "front",
         "highlight": [
-          "abductors",
-          "glutes"
+          "lKnee",
+          "rKnee"
         ],
         "overlays": [
           {

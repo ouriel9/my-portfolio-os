@@ -33,7 +33,7 @@
         "kind": "pose",
         "phase": 0.96,
         "view": "top",
-        "highlight": ["lShoulder", "rShoulder", "chest"]
+        "highlight": ["lShoulder", "rShoulder", "chest", "sternum"]
       }
     },
     {
