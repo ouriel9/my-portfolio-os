@@ -44,6 +44,7 @@ describe('watch metrics parsing (getWatchMetrics, the metrics event, getGarminSt
   it('the metrics event and the watch-app status', () => {
     expect(parseUpdate({ sid: 's', g: 2, at: 5, bpm: 130, kcal: 40 })).toEqual({ sid: 's', g: 2, at: 5, bpm: 130, kcal: 40, rec: null })
     expect(parseUpdate({ sid: 's', at: 5, rec: 'failed', bpm: 0 })).toEqual({ sid: 's', g: 1, at: 5, bpm: null, kcal: null, rec: 'failed' })
+    expect(parseUpdate({ sid: 's', at: 5, bpm: 121.5 })?.bpm).toBe(122)
     expect(parseUpdate({ at: 5 })).toBeNull()
     expect(parseAppStatus({ state: 'connected', device: 'Epix', appOpen: false, watchApp: 'v3', openRequest: { sid: 's', status: 'prompt-shown', at: 9, auto: true } })).toEqual({
       known: true,

@@ -176,7 +176,7 @@ export function parseRead(sid: string, raw: unknown): WatchMetricsRead {
   const lt = raw.latest
   const latest =
     isRecord(lt) && num(lt.at)
-      ? { at: lt.at, g: int(lt.g, 1) ? lt.g : 1, bpm: num(lt.bpm) && lt.bpm > 0 ? lt.bpm : null, kcal: num(lt.kcal) && lt.kcal >= 0 ? lt.kcal : null }
+      ? { at: lt.at, g: int(lt.g, 1) ? lt.g : 1, bpm: num(lt.bpm) && lt.bpm > 0 ? Math.round(lt.bpm) : null, kcal: num(lt.kcal) && lt.kcal >= 0 ? lt.kcal : null }
       : null
   const rec = isRecord(raw.rec) ? parseLine({ n: 1, ...raw.rec, t: 'rec' }) : null
   const maxN = lines.reduce((m, l) => Math.max(m, l.n), 0)
@@ -190,7 +190,7 @@ export function parseUpdate(raw: unknown): WatchMetricsUpdate | null {
     sid: raw.sid,
     g: int(raw.g, 1) ? raw.g : 1,
     at: raw.at,
-    bpm: num(raw.bpm) && raw.bpm > 0 ? raw.bpm : null,
+    bpm: num(raw.bpm) && raw.bpm > 0 ? Math.round(raw.bpm) : null,
     kcal: num(raw.kcal) && raw.kcal >= 0 ? raw.kcal : null,
     rec: typeof raw.rec === 'string' && REC.has(raw.rec) ? (raw.rec as WatchRecState) : null,
   }
