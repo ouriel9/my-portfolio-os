@@ -12,8 +12,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { DemoCanvas, type AnatomyHit, type AnatomyMode, type CameraPreset } from '@/demo3d/DemoCanvas'
 import { getClip, listClipIds } from '@/demo3d/clips/registry'
-import { framingFor, workedDefs } from '@/demo3d/anatomy/focus'
-import { presetAngles } from '@/demo3d/scene/fit'
+import { framingFor, threeQuarterFor, topRegions, workedDefs } from '@/demo3d/anatomy/focus'
+import { presetAngles, type ViewAngles } from '@/demo3d/scene/fit'
 import type { MuscleId } from '@/core/types'
 import type { RegionalWorkMap } from '@/data/anatomy/workMap'
 
@@ -85,15 +85,27 @@ export default function Viewer3D({
   // the muscle lists arrive as fresh arrays each render: their contents are the key
   const primaryKey = primary.join(',')
   const worked = useMemo(() => workedDefs(mapForClip, primaryKey ? (primaryKey.split(',') as MuscleId[]) : []), [mapForClip, primaryKey])
-  const focus = useMemo(() => {
-    if (anatomy === 'clay' || !id) return null
+  // The 45° preset in Muscles and Work map: the hero view, or its mirror from behind when that shows
+  // clearly more of the worked parts (a deadlift's erectors and glutes; anatomy/focus.ts). A mirror
+  // the body would block keeps the hero view.
+  const { focus, view } = useMemo((): { focus: ReturnType<typeof framingFor>; view?: ViewAngles } => {
+    if (anatomy === 'clay' || !id) return { focus: null }
     const clip = getClip(id)
+    if (!clip) return { focus: null }
     try {
-      return clip ? framingFor(clip, worked, presetAngles(preset, clip.camera)) : null
+      const own = presetAngles(preset, clip.camera)
+      if (preset === 'three-quarter' && own) {
+        const turned = threeQuarterFor(clip, worked, clip.camera, topRegions(mapForClip))
+        if (turned.azimuthDeg !== own.azimuthDeg) {
+          const f = framingFor(clip, worked, turned)
+          if (f) return { focus: f, view: turned }
+        }
+      }
+      return { focus: framingFor(clip, worked, own) }
     } catch {
-      return null
+      return { focus: null }
     }
-  }, [anatomy, id, worked, preset])
+  }, [anatomy, id, worked, preset, mapForClip])
 
   if (!id) return null
   return (
@@ -103,6 +115,7 @@ export default function Viewer3D({
       speed={speed}
       t={status === 'fallback' ? 0 : undefined}
       cameraPreset={preset}
+      view={view}
       focus={focus}
       resetKey={reframe}
       active={active}

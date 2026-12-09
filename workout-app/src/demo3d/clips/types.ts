@@ -52,6 +52,12 @@ export interface ClipCamera {
   fit?: 'all' | 'figure'
   /** Extra zoom on top of auto-fit (>1 = closer). Default 1. */
   zoom?: number
+  /**
+   * False: Muscles and Work map keep the hero view even when its mirror from behind would show more of
+   * the worked muscles (`anatomy/focus.ts` `threeQuarterFor`), because equipment stands between that
+   * camera and the figure (a seat back).
+   */
+  workMirror?: false
 }
 
 /** "This body landmark must touch that prop anchor" — checked by the validator. */

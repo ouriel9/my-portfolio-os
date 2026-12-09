@@ -43,7 +43,8 @@ export const hipAbductionMachine = defineClip({
   ],
   title: 'Hip abduction machine',
   durationSec: timing.durationSec,
-  camera: { azimuthDeg: 24, elevationDeg: 28, zoom: 1.05 },
+  // the seat back fills a camera behind the figure (Muscles / Work map would turn there for the glutes)
+  camera: { azimuthDeg: 24, elevationDeg: 28, zoom: 1.05, workMirror: false },
   phases: timing.phases,
   muscles: { primary: ['abductors'], secondary: ['glutes'] },
   props: { machine },
