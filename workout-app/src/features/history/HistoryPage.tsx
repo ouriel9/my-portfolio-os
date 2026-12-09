@@ -27,7 +27,7 @@ import { useAllActivities } from '@/features/progress/data'
 import { activityEnergy } from '@/core/activityEnergy'
 import type { Activity } from '@/core/types'
 import { ACTIVITY_CATALOG } from '@/data/activities'
-import { Chip, ChipGroup } from '@/features/exercises/components/Chip'
+import { Chip, ChipGroup } from '@/ui/Chip'
 import { ActivityRow } from '@/features/activities/components/ActivityRow'
 import { useEnergyContext } from '@/features/activities/hooks'
 import { buildTimeline, calendarMarks, historyFilterChips, historyFilterKey, loadHistoryFilter, saveHistoryFilter, type HistoryFilter, type TimelineItem } from './lib/timeline'
@@ -154,7 +154,7 @@ export default function HistoryPage() {
       />
 
       {chips.length > 2 && (
-        <ChipGroup label={s.filterLabel} single className="mt-5 flex-nowrap! overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+        <ChipGroup label={s.filterLabel} single scroll className="mt-5 px-4 pb-1">
           {chips.map((f) => {
             const key = historyFilterKey(f)
             return (
