@@ -50,7 +50,12 @@ export function EnergySheet({
               <ListRow size="md" label={h.kcalRaw} detail={<Num value={dev.raw} unit={p.kcal} className="text-ink" />} />
             </ListGroup>
           )}
-          {!dev.stated && <p className="mt-2 text-caption text-ink-3">{h.kcalGarminNote}</p>}
+          {!dev.stated && (
+            <p data-garmin-note="" className="mt-2 text-caption text-ink-3">
+              {h.kcalGarminNote}
+              {energy && ` ${h.kcalGarminCompare}`}
+            </p>
+          )}
           {energy && <h3 className="mt-6 text-label text-ink-2">{h.kcalEstimate}</h3>}
         </div>
       )}
