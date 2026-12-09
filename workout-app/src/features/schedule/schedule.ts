@@ -300,11 +300,18 @@ export function withActivation(
   return { history: record.since == null ? history : { ...history, since: later(history.since, record.since) }, store: null }
 }
 
+/**
+ * The local midnight after `t`. The day a plan starts or changes is never judged against it:
+ * the lifter may have trained or rested hours before switching it on (a session that day still
+ * shows it as done).
+ */
+const dayAfter = (t: number): number => startOfDay(addDays(startOfDay(t), 1))
+
 /** Local midnight from which a day of `weekday` is judged against the plan (−Infinity: always). */
 export function judgedFrom(weekday: WeekdayIndex, history: PlanHistory = {}): number {
-  const since = history.since != null ? startOfDay(history.since) : -Infinity
+  const since = history.since != null ? dayAfter(history.since) : -Infinity
   const changedAt = history.changed?.[weekday]
-  return Math.max(since, typeof changedAt === 'number' ? startOfDay(changedAt) : -Infinity)
+  return Math.max(since, typeof changedAt === 'number' ? dayAfter(changedAt) : -Infinity)
 }
 
 /**
@@ -324,7 +331,7 @@ export function missedWorkout(
   if (s.mode !== 'weekdays') return null
   const days = planDays(s)
   const trained = trainedDays(sessions)
-  const since = history.since != null ? startOfDay(history.since) : -Infinity
+  const since = history.since != null ? dayAfter(history.since) : -Infinity
   for (let k = 1; k <= lookbackDays; k++) {
     const t = addDays(now, -k)
     if (startOfDay(t) < since) return null
@@ -372,6 +379,8 @@ export interface ScheduleDay {
   state: DayState
   /** Sessions started that day, oldest first (finished and in progress). */
   sessions: WeekSessionRef[]
+  /** On or after the day the plan was switched on / the program became active (weekProgress). */
+  inPlan?: boolean
 }
 
 /** The 7 days of the week containing `now` (starting `weekStart`), each with its plan and state. */
@@ -387,6 +396,7 @@ export function scheduleWeek(
   const today = startOfDay(now)
   const trainedSet = trainedDays(sessions)
   const sorted = [...sessions].sort((a, b) => a.startedAt - b.startedAt)
+  const planStart = history.since != null ? startOfDay(history.since) : -Infinity
   return Array.from({ length: 7 }, (_, i) => {
     const start = addDays(first, i)
     const weekday = weekdayOf(start)
@@ -406,7 +416,7 @@ export function scheduleWeek(
             : start >= judgedFrom(weekday, history)
               ? 'missed'
               : 'past'
-    return { start, day, weekday, isToday: start === today, planned, stale, state, sessions: own }
+    return { start, day, weekday, isToday: start === today, planned, stale, state, sessions: own, inPlan: start >= planStart }
   })
 }
 
@@ -415,11 +425,14 @@ export function scheduleWeek(
  * planned training days, never above the plan. A make-up or "Train anyway" on a rest day counts
  * (the missed prompt invites it, and the strip shows its plate), so a missed Thursday made up on
  * Friday still ends the week at 4/4; a second workout on a day, or a fifth day, does not make 5/4.
+ * Only days from the day the plan started count: planned days it did not cover yet ('past', or
+ * before that day) are left out, so a plan set up on Wednesday reads 0/2, not an unreachable 0/4.
  * `planned` 0 = no training day (the line is hidden).
  */
 export function weekProgress(days: readonly ScheduleDay[]): { done: number; planned: number } {
-  const planned = days.filter((d) => d.planned).length
-  return { done: Math.min(planned, days.filter((d) => d.state === 'done').length), planned }
+  const own = days.filter((d) => d.inPlan !== false)
+  const planned = own.filter((d) => d.planned && d.state !== 'past').length
+  return { done: Math.min(planned, own.filter((d) => d.state === 'done').length), planned }
 }
 
 /** The workout a finished session of `program` trained that day (first one), else null. */

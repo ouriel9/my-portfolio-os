@@ -297,8 +297,8 @@ describe('missedWorkout', () => {
   it('days before the plan existed are never missed', () => {
     // Days set on Tuesday morning: Monday is not "missed".
     expect(missedWorkout(p, [], at(2026, 12, 8, 12), 1, { since: at(2026, 12, 8, 9) })).toBeNull()
-    // Set on Monday evening: Monday still counts (it could have been trained that evening).
-    expect(missedWorkout(p, [], TUE, 1, { since: at(2026, 12, 7, 20) })).toMatchObject({ day: '2026-12-07' })
+    // Set on Monday evening: Monday is not judged either (trained or rested before the switch).
+    expect(missedWorkout(p, [], TUE, 1, { since: at(2026, 12, 7, 20) })).toBeNull()
     expect(missedWorkout(p, [], THU, 1, { since: TUE })).toMatchObject({ day: '2026-12-09', workoutId: 'a' })
   })
 
@@ -347,6 +347,27 @@ describe('scheduleWeek', () => {
   it('days before the plan existed are "past", not "missed"', () => {
     const week = scheduleWeek(p, [], at(2026, 12, 9, 12), 0, { since: at(2026, 12, 8, 9) })
     expect(week.map((d) => d.state)).toEqual(['past', 'past', 'rest', 'today', 'upcoming', 'rest', 'rest'])
+  })
+
+  it('fixed days switched on Monday evening: Monday is never missed, and the count leaves it out', () => {
+    const since = at(2026, 12, 7, 21, 30)
+    const tue = at(2026, 12, 8, 8)
+    expect(missedWorkout(p, [], tue, 1, { since })).toBeNull()
+    const week = scheduleWeek(p, [], tue, 0, { since })
+    expect(week.map((d) => d.state)).toEqual(['past', 'past', 'rest', 'upcoming', 'upcoming', 'rest', 'rest'])
+    expect(weekProgress(week)).toEqual({ done: 0, planned: 2 })
+    // A session that Monday before the switch still shows it as done, and counts.
+    const trained = scheduleWeek(p, [session(at(2026, 12, 7, 18), { workoutId: 'b' })], tue, 0, { since })
+    expect(trained[1].state).toBe('done')
+    expect(weekProgress(trained)).toEqual({ done: 1, planned: 3 })
+  })
+
+  it('activated mid-week: only planned days from the activation day count', () => {
+    // Made active Wednesday morning; Sunday and Monday (planned) and a Tuesday session came before.
+    const { history } = withActivation({}, { programId: 'p', since: at(2026, 12, 9, 9) }, 'p', at(2026, 12, 9, 12))
+    const week = scheduleWeek(p, [session(at(2026, 12, 8, 18), { programId: 'q', workoutId: 'x' })], at(2026, 12, 9, 12), 0, history)
+    expect(week.map((d) => d.state)).toEqual(['past', 'past', 'done', 'today', 'upcoming', 'rest', 'rest'])
+    expect(weekProgress(week)).toEqual({ done: 0, planned: 2 })
   })
 
   it('week boundaries: Sunday-first and Monday-first weeks around a Sunday', () => {
@@ -428,11 +449,11 @@ describe('plan history', () => {
     expect(changedWeekdays(before, { mode: 'weekdays', days: days('b', 'a', null, 'a', 'b', null, null) })).toEqual([0, 1])
   })
 
-  it('judgedFrom: the later of since and the weekday’s own change, at local midnight', () => {
+  it('judgedFrom: the later of since and the weekday’s own change, from the next local midnight', () => {
     expect(judgedFrom(3)).toBe(-Infinity)
-    expect(judgedFrom(3, { since: at(2026, 12, 6, 9) })).toBe(at(2026, 12, 6, 0))
-    expect(judgedFrom(3, { since: at(2026, 12, 6, 9), changed: { 3: at(2026, 12, 10, 8) } })).toBe(at(2026, 12, 10, 0))
-    expect(judgedFrom(4, { since: at(2026, 12, 6, 9), changed: { 3: at(2026, 12, 10, 8) } })).toBe(at(2026, 12, 6, 0))
+    expect(judgedFrom(3, { since: at(2026, 12, 6, 9) })).toBe(at(2026, 12, 7, 0))
+    expect(judgedFrom(3, { since: at(2026, 12, 6, 9), changed: { 3: at(2026, 12, 10, 8) } })).toBe(at(2026, 12, 11, 0))
+    expect(judgedFrom(4, { since: at(2026, 12, 6, 9), changed: { 3: at(2026, 12, 10, 8) } })).toBe(at(2026, 12, 7, 0))
   })
 
   it('editing Saturday on Thursday keeps Wednesday missed; re-planning Wednesday makes it "past"', () => {
@@ -470,15 +491,15 @@ describe('program switched (withActivation)', () => {
 
   it('days since the activation are judged as usual; a trained day before it stays done', () => {
     const { history } = withActivation({ since }, { programId: 'p', since: at(2026, 12, 7, 20) }, 'p', THU)
-    // Active from Monday evening: Monday counts (it could still be trained), Sunday does not.
+    // Active from Monday evening: the activation day is not judged, Wednesday on is.
     const week = scheduleWeek(p, [session(at(2026, 12, 6, 8), { programId: 'q', workoutId: 'x' })], THU, 0, history)
-    expect(week.map((d) => d.state)).toEqual(['done', 'missed', 'rest', 'missed', 'today', 'rest', 'rest'])
+    expect(week.map((d) => d.state)).toEqual(['done', 'past', 'rest', 'missed', 'today', 'rest', 'rest'])
     expect(missedWorkout(p, [], THU, 1, history)).toMatchObject({ day: '2026-12-09', workoutId: 'a' })
   })
 
   it('the later of the two wins: fixed days switched on after the activation', () => {
-    const { history } = withActivation({ since: at(2026, 12, 9, 7) }, { programId: 'p', since: at(2026, 12, 1) }, 'p', THU)
-    expect(history.since).toBe(at(2026, 12, 9, 7))
+    const { history } = withActivation({ since: at(2026, 12, 8, 7) }, { programId: 'p', since: at(2026, 12, 1) }, 'p', THU)
+    expect(history.since).toBe(at(2026, 12, 8, 7))
     expect(missedWorkout(p, [], THU, 1, history)).toMatchObject({ day: '2026-12-09' })
     expect(missedWorkout(p, [], at(2026, 12, 9, 12), 1, history)).toBeNull()
   })
