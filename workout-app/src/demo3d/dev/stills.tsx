@@ -7,7 +7,7 @@
  *
  * Params: theme=dark|light (default dark), lang=en|he (default en), size=<px> (default 240),
  * cols=<n> (grid columns, default: as many as fit), view=<preset> and from=/to= (index range)
- * to narrow the content set. Sets `window.__demoReady` once every still
+ * to narrow the content set, anatomy=clay|muscles|work (the figure's look, default clay). Sets `window.__demoReady` once every still
  * has rendered (or fallen back).
  */
 import '@/styles/index.css'
@@ -86,6 +86,7 @@ export default function StillsGallery({ which }: { which: string }) {
   const onlyView = q.get('view')
   const from = Number(q.get('from') ?? 0) || 0
   const to = Number(q.get('to') ?? 0) || Infinity
+  const anatomy = (['muscles', 'work'] as const).find((m) => m === q.get('anatomy'))
   const cases = useMemo(() => {
     const all = which === '' ? REFERENCE : which === 'content' ? contentCases() : contentCases(which)
     return all.filter((c) => !onlyView || c.view === onlyView).slice(from, to)
@@ -124,7 +125,7 @@ export default function StillsGallery({ which }: { which: string }) {
       >
         {cases.map((c, i) => (
           <li key={`${c.id}-${c.note}-${i}`} className="flex min-w-0 flex-col gap-1">
-            <PoseStill exerciseId={c.id} phase={c.phase} view={c.view} highlight={c.highlight} overlays={c.overlays} size={size} label={c.note} />
+            <PoseStill exerciseId={c.id} phase={c.phase} view={c.view} highlight={c.highlight} overlays={c.overlays} size={size} label={c.note} anatomy={anatomy} />
             <div dir="ltr" className="text-start text-ink-3" style={{ font: '10px/1.3 ui-monospace, monospace', maxWidth: size }}>
               <div className="text-ink-2">{c.note}</div>
               {describe(c).map((line) => (
