@@ -1,0 +1,618 @@
+package app.forma.training;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Everything the workout card says and offers, per display state (docs/V3-WORKOUT-UX.md §4.6,
+ * §4.7, §4.10, owner directive). Plain Java: the strings come through {@link Strings} (Android
+ * resources at run time, the XML files in WorkoutBidiTest / WorkoutCopyTest), so every title,
+ * text, label and action is unit-tested in both locales, and the Android builder only lays them
+ * out.
+ */
+final class WorkoutCopy {
+
+    /** String resources by name (keys of §4.20). */
+    interface Strings {
+        String get(String key, Object... args);
+
+        String plural(String key, int quantity, Object... args);
+    }
+
+    // ---- request codes (§4.1; the block test assigns 7400–7499 to this file's owner) ----------
+
+    static final int REQ_PLUS = 7424;
+    static final int REQ_SKIP = 7425;
+    static final int REQ_UNDO = 7426;
+    static final int REQ_ALERT_PLUS = 7428;
+    static final int REQ_LOG = 7432;
+    static final int REQ_REPS = 7433;
+    static final int REQ_PILL = 7434;
+    static final int REQ_LOG_FEWER = 7435;
+    static final int REQ_HOLD_END = 7436;
+    static final int REQ_W_DOWN = 7437;
+    static final int REQ_W_UP = 7438;
+    static final int REQ_ALERT_DISMISS = 7439;
+    static final int REQ_DONE_SAVE = 7450;
+    static final int REQ_DONE_DISMISSED = 7451;
+
+    /** The receiver's own command for DONE's [Save] (the native save, §4.12): never queued for JS. */
+    static final String C_SAVE = "save";
+
+    /** +30 s (§4.7 "more"). */
+    static final int MORE_SEC = 30;
+    /** Collapsed title / text are cut by the layout; the copy keeps the changing fact first. */
+    static final int MAX_ACTIONS = 3;
+    static final double LB_PER_KG = 2.2046226218;
+
+    // ---- model ---------------------------------------------------------------------------------
+
+    /** Action kinds (icons, styles). */
+    static final String K_LOG = "log";
+    static final String K_FEWER = "fewer";
+    static final String K_MORE = "more";
+    static final String K_REPS = "reps";
+    static final String K_W_DOWN = "wdown";
+    static final String K_W_UP = "wup";
+    static final String K_UNDO = "undo";
+    static final String K_HOLD_START = "holdStart";
+    static final String K_HOLD_END = "holdEnd";
+    static final String K_SAVE = "save";
+    static final String K_UNDO_LAST = "undoLast";
+
+    /** One button: a broadcast to WorkoutSessionReceiver with the set-bound data URI (§4.1). */
+    static final class Action {
+        final String kind;
+        final String label;
+        final int req;
+        /** The command (WorkoutMirror.C_*), or WorkoutSessionReceiver's special ones (save). */
+        final String c;
+        /** The set the action belongs to ("" when none). */
+        final String id;
+        final Double v;
+        final Double r;
+        final Double w;
+        final boolean hasW;
+
+        Action(String kind, String label, int req, String c, String id, Double v, Double r, Double w, boolean hasW) {
+            this.kind = kind;
+            this.label = label;
+            this.req = req;
+            this.c = c;
+            this.id = id != null ? id : "";
+            this.v = v;
+            this.r = r;
+            this.w = w;
+            this.hasW = hasW;
+        }
+
+        /** The label for a screen reader: the glyphs ✓ ↶ ▶ ■ are decoration. */
+        String spoken() {
+            return label.replace("✓", "").replace("↶", "").replace("▶", "").replace("■", "").trim();
+        }
+    }
+
+    /** Small icon / tracker / colour of a state. */
+    static final String TONE_REST = "rest";
+    static final String TONE_GO = "go";
+    static final String TONE_HOLD = "hold";
+    static final String TONE_PAUSE = "pause";
+    static final String TONE_DONE = "done";
+
+    /** The card of one display state. */
+    static final class Card {
+        String tone = TONE_DONE;
+        /** Expanded title and text (LIVE and CLASSIC). */
+        String title = "";
+        String text = "";
+        /** CLASSIC text line: a count-up chronometer from this time, then {@link #textAfter}; null = plain {@link #text}. */
+        Long textChronoFrom;
+        String textAfter = "";
+        /** Collapsed title / text, and the collapsed text's chronometer. */
+        String cTitle = "";
+        String cText = "";
+        Long cTextChronoFrom;
+        String cTextAfter = "";
+        String sub = "";
+        /** Hero: a chronometer (REST, hold) or a text (GO load). */
+        Long heroChronoAt;
+        boolean heroCountDown;
+        String heroText = "";
+        /** The pill (collapsed) and its action. */
+        Action pill;
+        /** Up to three, in the §4.6 order; the first is the primary button. */
+        List<Action> actions = new ArrayList<>();
+        /** LIVE chip text (setShortCriticalText); null: the chronometer is the chip. */
+        String chip;
+        /** LIVE header chronometer: when, and whether it counts down; null = none. */
+        Long whenAt;
+        boolean whenCountDown;
+        /** LIVE ProgressStyle: segment length and progress, seconds; 0 / 0 = full. */
+        int progressMax;
+        int progress;
+    }
+
+    private final Strings s;
+    private final String l;
+    private final boolean rtl;
+
+    WorkoutCopy(Strings s, String locale) {
+        this.s = s;
+        this.l = "he".equals(locale) ? "he" : "en";
+        this.rtl = "he".equals(this.l);
+    }
+
+    boolean rtl() {
+        return rtl;
+    }
+
+    // ---- formatting ----------------------------------------------------------------------------
+
+    /** "80", "82.5", "1.25": up to two decimals, no trailing zeros, '.' as the separator. */
+    static String num(double v) {
+        double r = Math.round(v * 100.0) / 100.0;
+        if (r == Math.rint(r)) return String.valueOf((long) r);
+        String t = String.format(Locale.ROOT, "%.2f", r);
+        while (t.endsWith("0")) t = t.substring(0, t.length() - 1);
+        return t;
+    }
+
+    /** "0:45", "1:23", "12:00", "1:05:00". */
+    static String clock(long seconds) {
+        long sec = Math.max(0L, seconds);
+        long h = sec / 3600;
+        long m = (sec % 3600) / 60;
+        long r = sec % 60;
+        if (h > 0) return String.format(Locale.ROOT, "%d:%02d:%02d", h, m, r);
+        return String.format(Locale.ROOT, "%d:%02d", m, r);
+    }
+
+    /** "3/4". */
+    static String frac(int a, int b) {
+        return a + "/" + b;
+    }
+
+    private String exercise(WorkoutMirror.Step st) {
+        return WorkoutBidi.strip(st.exercise.get(l));
+    }
+
+    private String exercise(WorkoutMirror.Logged lg) {
+        return WorkoutBidi.strip(lg.exercise.get(l));
+    }
+
+    private boolean lb(WorkoutMirror.Plan p) {
+        return p != null && "lb".equals(p.units);
+    }
+
+    /** A weight in the plan's units, number only ("80", "176.4"). */
+    String weightNum(WorkoutMirror.Plan p, double kg) {
+        if (lb(p)) return num(Math.round(kg * LB_PER_KG * 10.0) / 10.0);
+        return num(kg);
+    }
+
+    /**
+     * The load's weight part: the step's label when the weight is its planned one (it carries
+     * "/hand" and the bodyweight sign), else the number in the plan's units. "" = bodyweight / none.
+     */
+    String weightPart(WorkoutMirror.Plan p, WorkoutMirror.Step st, Double kg) {
+        String label = WorkoutBidi.nbspUnits(WorkoutBidi.strip(st.weightLabel.get(l)));
+        boolean bodyweight = signedLabel(label);
+        boolean planned = kg == null || (st.weightKg != null && Math.abs(st.weightKg - kg) < 1e-6);
+        if (planned) return bodyweight && st.weightKg != null && st.weightKg != 0 ? signedWeight(p, st.weightKg) : label;
+        if (kg < 0 || (kg > 0 && bodyweight)) return signedWeight(p, kg);
+        if (kg == 0 && (label.isEmpty() || bodyweight)) return "";
+        return weightNum(p, kg) + WorkoutBidi.NBSP + s.get(lb(p) ? "ws_unit_lb" : "ws_unit_kg");
+    }
+
+    /**
+     * A bodyweight exercise's load: assistance below 0, added load above. Hebrew says it in words
+     * ("סיוע 10 ק״ג", "תוספת 5 ק״ג", B3); English keeps the sign ("−10 kg", "+5 kg") as JS does.
+     */
+    String signedWeight(WorkoutMirror.Plan p, double kg) {
+        String w = weightNum(p, Math.abs(kg)) + WorkoutBidi.NBSP + s.get(lb(p) ? "ws_unit_lb" : "ws_unit_kg");
+        return s.get(kg < 0 ? "ws_load_assist" : "ws_load_added", w);
+    }
+
+    /** JS signs a bodyweight exercise's load label ("+5 kg", "−10 kg"); a weight exercise's never. */
+    static boolean signedLabel(String label) {
+        if (label == null || label.length() < 2) return false;
+        char c = label.charAt(0);
+        return (c == '+' || c == '\u2212' || c == '-') && Character.isDigit(label.charAt(1));
+    }
+
+    /** The plan step a logged set belongs to (its own exercise, not the current step's). */
+    static WorkoutMirror.Step stepOf(WorkoutMirror.Plan p, String setId) {
+        if (p == null || setId == null) return null;
+        for (WorkoutMirror.Step st : p.steps) if (setId.equals(st.setId)) return st;
+        return null;
+    }
+
+    /** "80 ק״ג × 8", "משקל גוף × 12", "0:45" (timed), "80 ק״ג" (no reps). */
+    String load(WorkoutMirror.Plan p, WorkoutMirror.Step st, Integer reps, Double kg) {
+        if (st.timed()) return clock(st.durationSec);
+        String w = weightPart(p, st, kg);
+        if (w.isEmpty()) w = s.get("ws_bodyweight");
+        if (reps == null) return w;
+        return s.get("ws_load", w, String.valueOf(reps));
+    }
+
+    String load(WorkoutMirror.Plan p, WorkoutMirror.Step st, WorkoutMirror.Values g) {
+        return load(p, st, g != null ? g.reps : st.reps, g != null ? g.weightKg : st.weightKg);
+    }
+
+    /** The logged set's load ("82.5 ק״ג × 8"), from its own values. */
+    String loggedLoad(WorkoutMirror.Plan p, WorkoutMirror.Step like, WorkoutMirror.Logged lg, WorkoutMirror.Snapshot snap) {
+        Integer reps = lg.reps != null ? lg.reps : snap.pendingReps;
+        Double kg = lg.weightKg != null ? lg.weightKg : snap.pendingWeightKg;
+        WorkoutMirror.Step own = stepOf(p, lg.setId);
+        boolean bodyweight = signedLabel(WorkoutBidi.strip((own != null ? own : like).weightLabel.get(l)));
+        String w;
+        if (kg == null || kg == 0) w = "";
+        else if (kg < 0 || bodyweight) w = signedWeight(p, kg);
+        else w = weightNum(p, kg) + WorkoutBidi.NBSP + s.get(lb(p) ? "ws_unit_lb" : "ws_unit_kg");
+        if (w.isEmpty()) w = s.get("ws_bodyweight");
+        return reps == null ? w : s.get("ws_load", w, String.valueOf(reps));
+    }
+
+    /** The CLASSIC GO hero: the compact load "80×8" (no spaces, no unit), "×12" for bodyweight, "0:45" for a hold. */
+    String compactLoad(WorkoutMirror.Plan p, WorkoutMirror.Step st, WorkoutMirror.Values g) {
+        if (st.timed()) return clock(st.durationSec);
+        Integer reps = g != null ? g.reps : st.reps;
+        Double kg = g != null ? g.weightKg : st.weightKg;
+        String w = kg != null && kg > 0 ? weightNum(p, kg) : "";
+        String r = reps != null ? String.valueOf(reps) : "";
+        if (w.isEmpty()) return r.isEmpty() ? "" : "×" + r;
+        return r.isEmpty() ? w : w + "×" + r;
+    }
+
+    /** Glyphs of a hero text (every char counts, the "×" and the "." too). */
+    static int glyphs(String hero) {
+        return hero == null ? 0 : hero.codePointCount(0, hero.length());
+    }
+
+    /** AC-U7 with the owner directive's 28 dp collapsed hero: ≤ 4 glyphs → 28, 5–6 → 22, 7+ → 18. */
+    static int collapsedHeroDp(String hero) {
+        int n = glyphs(hero);
+        if (n <= 4) return 28;
+        if (n <= 6) return 22;
+        return 18;
+    }
+
+    /** The expanded hero: 56 dp, smaller for long GO loads so it never pushes the title out. */
+    static int expandedHeroDp(String hero) {
+        int n = glyphs(hero);
+        if (n <= 4) return 56;
+        if (n == 5) return 48;
+        if (n == 6) return 42;
+        if (n == 7) return 36;
+        return 32;
+    }
+
+    // ---- the card ------------------------------------------------------------------------------
+
+    /**
+     * @param live       LIVE wording (no chronometer view inside the text)
+     * @param noRecording the watch should record and has not said hello (§4.6 subtext)
+     */
+    Card card(WorkoutLiveView v, boolean live, boolean noRecording) {
+        Card c = new Card();
+        WorkoutMirror.Plan p = v.plan;
+        WorkoutMirror.Snapshot snap = v.snap;
+        if (v.done() || v.step == null) return c; // DONE has its own builder (doneTitle / doneText)
+        WorkoutMirror.Step st = v.step;
+        String ex = exercise(st);
+        String set = frac(st.setNo, st.setCount);
+        String memo = WorkoutBidi.isolate(st.memo);
+        c.sub = sub(v, noRecording);
+
+        if (v.working()) {
+            c.tone = v.paused ? TONE_PAUSE : TONE_HOLD;
+            String target = st.durationSec != null ? clock(st.durationSec) : "";
+            c.title = s.get("ws_title_hold", set, ex);
+            c.text = target.isEmpty() ? "" : s.get("ws_text_hold", target);
+            c.cTitle = c.title;
+            c.cText = c.text;
+            long start = snap.phaseStartedAt;
+            if (st.durationSec != null) {
+                c.heroChronoAt = start + st.durationSec * 1000L;
+                c.heroCountDown = true;
+            } else {
+                c.heroChronoAt = start;
+                c.heroCountDown = false;
+            }
+            c.whenAt = c.heroChronoAt;
+            c.whenCountDown = c.heroCountDown;
+            if (v.paused) {
+                long held = Math.max(0L, (snap.pausedAt != null ? snap.pausedAt : v.now) - start) / 1000L;
+                c.chip = clock(st.durationSec != null ? Math.max(0L, st.durationSec - held) : held);
+                c.whenAt = null;
+            }
+            c.progressMax = st.durationSec != null ? Math.max(1, st.durationSec) : 0;
+            c.progress = st.durationSec != null ? (int) Math.min(st.durationSec, Math.max(0L, (v.now - start) / 1000L)) : 0;
+            Action end = new Action(K_HOLD_END, s.get("ws_action_hold_end"), REQ_HOLD_END, WorkoutMirror.C_LOG, st.setId, null, null, null, false);
+            c.actions.add(end);
+            c.pill = new Action(K_HOLD_END, s.get("ws_pill_hold_end"), REQ_PILL, WorkoutMirror.C_LOG, st.setId, null, null, null, false);
+            return c;
+        }
+
+        WorkoutMirror.Values g = v.go;
+        String load = load(p, st, g);
+
+        if (v.rest()) {
+            c.tone = TONE_REST;
+            long ends = snap.restEndsAt != null ? snap.restEndsAt : v.now;
+            c.heroChronoAt = ends;
+            c.heroCountDown = true;
+            c.whenAt = ends;
+            c.whenCountDown = true;
+            int restSec = snap.restSec != null ? Math.max(1, snap.restSec) : 1;
+            c.progressMax = restSec;
+            c.progress = (int) Math.max(0L, Math.min(restSec, restSec - (v.restLeftMs != null ? (v.restLeftMs + 999L) / 1000L : 0L)));
+            if (v.nextExercise) {
+                c.title = s.get("ws_title_rest_new", ex);
+                c.text = appendMemo(s.get("ws_text_rest_new", load, set), memo);
+                c.cTitle = ex;
+                c.cText = memo.isEmpty() ? s.get("ws_text_rest_new", load, set) : memo;
+            } else {
+                c.title = st.timed() ? s.get("ws_title_hold_next", set, clock(st.durationSec)) : s.get("ws_title_rest", set, load);
+                c.text = restText(v, p, st);
+                c.cTitle = s.get("ws_c_rest_title", st.timed() ? clock(st.durationSec) : load, set);
+                c.cText = restCollapsedText(v, p, st);
+            }
+            if (noRecording && snap.setsDone <= 2) c.cText = s.get("ws_c_norec");
+        } else {
+            // GO
+            c.tone = TONE_GO;
+            c.heroText = compactLoad(p, st, g);
+            c.progressMax = 1;
+            c.progress = 1;
+            boolean fromReady = WorkoutMirror.READY.equals(snap.phase);
+            if (v.goAt != null && !(fromReady && v.intro)) {
+                c.whenAt = v.goAt;
+                c.whenCountDown = false;
+            }
+            c.chip = st.timed() ? s.get("ws_chip_hold", st.setNo) : s.get("ws_chip_go", st.setNo);
+            if (v.intro) {
+                c.title = s.get("ws_title_go_new", ex);
+                String text = s.get("ws_text_intro", load, set);
+                if (Boolean.TRUE.equals(st.superset)) text = s.get("ws_superset_prefix", text);
+                c.text = appendMemo(text, memo);
+                c.cTitle = ex;
+                c.cText = memo.isEmpty() ? s.get("ws_c_set", set) : memo;
+            } else {
+                if (st.timed()) c.title = s.get("ws_title_hold_go", set, clock(st.durationSec));
+                else c.title = s.get(v.lastSet ? "ws_title_go_last" : "ws_title_go", set, load);
+                c.cTitle = s.get("ws_c_go_title", set);
+                if (v.superset) {
+                    c.text = s.get("ws_text_go_superset", set, ex);
+                    c.cText = s.get("ws_c_superset");
+                } else if (v.drop) {
+                    c.text = s.get("ws_text_go_drop", ex);
+                    c.cText = s.get("ws_c_drop");
+                } else if (v.started) {
+                    c.text = live ? s.get("ws_text_go_started_live", ex) : "";
+                    if (!live) {
+                        c.textChronoFrom = v.goAt;
+                        c.textAfter = s.get("ws_text_go_started", ex);
+                        c.text = c.textAfter;
+                    }
+                    c.cTextChronoFrom = v.goAt;
+                    c.cTextAfter = s.get("ws_c_go_started");
+                    c.cText = c.cTextAfter;
+                } else if (v.afterRest()) {
+                    if (live) {
+                        c.text = s.get("ws_text_go_late", ex);
+                    } else {
+                        c.textChronoFrom = v.goAt;
+                        c.textAfter = s.get("ws_text_go_since", ex);
+                        c.text = c.textAfter;
+                    }
+                    c.cTextChronoFrom = v.goAt;
+                    c.cTextAfter = s.get("ws_c_go_since");
+                    c.cText = c.cTextAfter;
+                } else {
+                    // GO from ready on an exercise already under way (after an undo or a skip)
+                    c.text = ex;
+                    c.cText = load;
+                }
+            }
+        }
+        actions(c, v, p, st, g);
+        return c;
+    }
+
+    private static String appendMemo(String text, String memo) {
+        return memo.isEmpty() ? text : text + " · " + memo;
+    }
+
+    /** "תרגיל 3/8 · 11/32 סטים", prefixed "השעון לא מקליט · " while the watch should record and does not. */
+    String sub(WorkoutLiveView v, boolean noRecording) {
+        WorkoutMirror.Snapshot snap = v.snap;
+        int exNo = v.step != null ? v.step.exerciseNo : snap.exerciseNo;
+        int exCount = Math.max(v.plan.exerciseCount, exNo);
+        String sub = s.get("ws_sub_progress", frac(exNo, exCount), frac(snap.setsDone, Math.max(snap.setsTotal, snap.setsDone)));
+        return noRecording ? s.get("ws_sub_norec", sub) : sub;
+    }
+
+    /** REST text (same exercise): the logged set and how it went. */
+    private String restText(WorkoutLiveView v, WorkoutMirror.Plan p, WorkoutMirror.Step st) {
+        WorkoutMirror.Logged lg = v.logged;
+        if (lg == null) return exercise(st);
+        String ex = exercise(lg);
+        if (lg.pr) return s.get("ws_text_pr", loggedLoad(p, st, lg, v.snap), ex);
+        if ("moreReps".equals(lg.moment) && lg.momentValue != null && lg.momentValue >= 1) {
+            int n = (int) Math.round(lg.momentValue);
+            return s.plural("ws_text_more_reps", n, n, ex);
+        }
+        if ("moreKg".equals(lg.moment) && lg.momentValue != null && lg.momentValue > 0) {
+            return s.get("ws_text_more_kg", weightNum(p, lg.momentValue), ex);
+        }
+        if (lg.durationSec != null) return s.get("ws_text_logged_time", clock(lg.durationSec), ex);
+        Integer reps = loggedReps(v);
+        if (reps == null) return ex;
+        return s.plural("ws_text_logged", reps, reps, ex);
+    }
+
+    private String restCollapsedText(WorkoutLiveView v, WorkoutMirror.Plan p, WorkoutMirror.Step st) {
+        WorkoutMirror.Logged lg = v.logged;
+        if (lg == null) return s.get("ws_c_set", frac(st.setNo, st.setCount));
+        if (lg.pr) return s.get("ws_c_logged_pr", lg.setNo);
+        if ("moreReps".equals(lg.moment) && lg.momentValue != null && lg.momentValue >= 1) {
+            int n = (int) Math.round(lg.momentValue);
+            return s.plural("ws_c_logged_more", n, lg.setNo, n);
+        }
+        if ("moreKg".equals(lg.moment) && lg.momentValue != null && lg.momentValue > 0) {
+            return s.get("ws_c_logged_kg", lg.setNo, weightNum(p, lg.momentValue));
+        }
+        if (lg.durationSec != null) return s.get("ws_c_logged_time", lg.setNo, clock(lg.durationSec));
+        Integer reps = loggedReps(v);
+        if (reps == null) return s.get("ws_c_set", frac(st.setNo, st.setCount));
+        return reps == 1 ? s.get("ws_c_logged_one", lg.setNo) : s.get("ws_c_logged", lg.setNo, reps);
+    }
+
+    /** The logged set's reps: its own field, else (in rest) the pending reps, which are its values. */
+    static Integer loggedReps(WorkoutLiveView v) {
+        if (v.logged == null) return null;
+        if (v.logged.reps != null) return v.logged.reps;
+        return v.snap.pendingReps;
+    }
+
+    /** The §4.6 / §4.7 actions, at most three; the first is the primary button. Also the pill. */
+    private void actions(Card c, WorkoutLiveView v, WorkoutMirror.Plan p, WorkoutMirror.Step st, WorkoutMirror.Values g) {
+        List<Action> out = c.actions;
+        // 1. log (or hold start), or undo in the window
+        Action first;
+        Action pill;
+        if (v.undoWindow && v.undoSetId != null) {
+            int setNo = undoSetNo(v);
+            first = new Action(K_UNDO, s.get("ws_action_undo_set", setNo), REQ_UNDO, WorkoutMirror.C_UNDO, v.undoSetId, null, null, null, false);
+            pill = new Action(K_UNDO, s.get("ws_pill_undo"), REQ_PILL, WorkoutMirror.C_UNDO, v.undoSetId, null, null, null, false);
+        } else if (st.timed()) {
+            first = new Action(K_HOLD_START, s.get("ws_action_hold_start", st.setNo), REQ_LOG, WorkoutMirror.C_LOG, st.setId, null, null, null, false);
+            pill = new Action(K_HOLD_START, s.get("ws_pill_hold_start", st.setNo), REQ_PILL, WorkoutMirror.C_LOG, st.setId, null, null, null, false);
+        } else {
+            first = new Action(K_LOG, s.get("ws_action_log", st.setNo), REQ_LOG, WorkoutMirror.C_LOG, st.setId, null, null, null, false);
+            pill = new Action(K_LOG, s.get("ws_pill_log", st.setNo), REQ_PILL, WorkoutMirror.C_LOG, st.setId, null, null, null, false);
+        }
+        out.add(first);
+        c.pill = pill;
+
+        if (v.rest()) {
+            out.add(more(st));
+            // the reps correction of the logged set, never from a card about the next exercise
+            Integer reps = loggedReps(v);
+            if (!v.nextExercise && v.logged != null && WorkoutLiveView.sameExercise(v.logged, v.step) && v.logged.durationSec == null && reps != null && reps >= 2) {
+                out.add(new Action(K_REPS, s.get("ws_action_reps", v.logged.setNo, reps - 1), REQ_REPS, WorkoutMirror.C_REPS, v.logged.setId, (double) (reps - 1), null, null, false));
+            }
+        } else if (v.intro) {
+            // GO · intro: the weight steps (resulting loads), never +30 or the reps action
+            Double kg = g != null ? g.weightKg : st.weightKg;
+            Double inc = st.incrementKg;
+            if (!st.timed() && kg != null && kg > 0 && inc != null && inc > 0) {
+                double down = Math.round((kg - inc) * 1000.0) / 1000.0;
+                double up = Math.round((kg + inc) * 1000.0) / 1000.0;
+                String key = lb(p) ? "ws_action_weight_lb" : "ws_action_weight";
+                if (down > 0) out.add(new Action(K_W_DOWN, s.get(key, weightNum(p, down)), REQ_W_DOWN, WorkoutMirror.C_NEXT, st.setId, null, null, down, true));
+                out.add(new Action(K_W_UP, s.get(key, weightNum(p, up)), REQ_W_UP, WorkoutMirror.C_NEXT, st.setId, null, null, up, true));
+            }
+        } else {
+            // GO: log fewer (target ≥ 2), then +30 s when late after a counted rest
+            Integer target = g != null && g.reps != null ? g.reps : st.target();
+            if (!st.timed() && target != null && target >= 2 && !v.undoWindow) {
+                int n = target - 1;
+                out.add(new Action(K_FEWER, s.plural("ws_action_log_fewer", n, n), REQ_LOG_FEWER, WorkoutMirror.C_LOG, st.setId, null, (double) n, null, false));
+            }
+            if (v.late && v.restPhase() && !v.superset && !v.drop && !v.started) out.add(more(st));
+        }
+        while (out.size() > MAX_ACTIONS) out.remove(out.size() - 1);
+    }
+
+    private Action more(WorkoutMirror.Step st) {
+        return new Action(K_MORE, s.get("ws_action_more"), REQ_PLUS, WorkoutMirror.C_ADJUST_REST, st.setId, (double) MORE_SEC, null, null, false);
+    }
+
+    /** The set number an undo names: the logged ref when it is that set, else the plan's step. */
+    private static int undoSetNo(WorkoutLiveView v) {
+        WorkoutMirror.Snapshot snap = v.snap;
+        if (snap.logged != null && v.undoSetId.equals(snap.logged.setId)) return snap.logged.setNo;
+        for (WorkoutMirror.Step st : v.plan.steps) if (v.undoSetId.equals(st.setId)) return st.setNo;
+        return v.step != null ? Math.max(1, v.step.setNo - 1) : 1;
+    }
+
+    // ---- DONE and SAVED ------------------------------------------------------------------------
+
+    /** "האימון הושלם · 32 סטים · 2 שיאים", or "האימון נגמר · 6 מתוך 32 סטים" when sets were left. */
+    String doneTitle(WorkoutMirror.Plan p, WorkoutMirror.Snapshot snap) {
+        int done = snap.setsDone;
+        int total = Math.max(p.setsTotal, snap.setsTotal);
+        if (done < total) return s.get("ws_title_done_skips", done, total);
+        if (snap.prCount == 1) return s.get("ws_title_done_pr1", done);
+        if (snap.prCount > 1) return s.get("ws_title_done_prn", done, snap.prCount);
+        return s.get("ws_title_done", done);
+    }
+
+    /** "אימון שלישי השבוע · 58 דק׳" (no week number: the minutes alone). */
+    String doneText(WorkoutMirror.Plan p, WorkoutMirror.Snapshot snap, long now) {
+        long end = WorkoutMirror.DONE.equals(snap.phase) && snap.phaseStartedAt > 0 ? snap.phaseStartedAt : now;
+        long min = p.startedAt > 0 ? Math.max(0L, Math.round((end - p.startedAt) / 60_000.0)) : 0L;
+        String m = String.valueOf(min);
+        if (p.weekNo >= 1 && p.weekNo <= 7) return s.get("ws_text_done_week", s.get("ws_ord_" + p.weekNo), m);
+        if (p.weekNo >= 8) return s.get("ws_text_done_week_n", p.weekNo, m);
+        return s.get("ws_text_done_time", m);
+    }
+
+    String doneBig(WorkoutMirror.Plan p, WorkoutMirror.Snapshot snap, long now) {
+        return doneText(p, snap, now) + "\n" + s.get("ws_big_done");
+    }
+
+    /** DONE actions: Save, then "undo last set" while a native undo exists (§4.6). */
+    List<Action> doneActions(WorkoutMirror.Plan p, WorkoutMirror.Snapshot snap, boolean canUndo, String undoSetId) {
+        List<Action> out = new ArrayList<>();
+        out.add(new Action(K_SAVE, s.get("ws_action_save"), REQ_DONE_SAVE, C_SAVE, "done", null, null, null, false));
+        if (canUndo && !snap.ended) out.add(new Action(K_UNDO_LAST, s.get("ws_action_undo_last"), REQ_UNDO, WorkoutMirror.C_UNDO, undoSetId, null, null, null, false));
+        return out;
+    }
+
+    String savedTitle(WorkoutMirror.Snapshot snap) {
+        String sets;
+        if (snap.prCount == 1) sets = s.get("ws_saved_sets_pr1", snap.setsDone);
+        else if (snap.prCount > 1) sets = s.get("ws_saved_sets_prn", snap.setsDone, snap.prCount);
+        else sets = s.get("ws_saved_sets", snap.setsDone);
+        return s.get("ws_title_saved", sets);
+    }
+
+    String savedText() {
+        return s.get("ws_text_saved");
+    }
+
+    // ---- the rest-end alert (7302; B6: no bidi controls anywhere) -----------------------------
+
+    String alertTitle(WorkoutLiveView v) {
+        WorkoutMirror.Step st = v.step;
+        if (st == null) return "";
+        if (v.intro || v.nextExercise) return WorkoutBidi.strip(s.get("ws_title_go_new", exercise(st)));
+        if (st.timed()) return WorkoutBidi.strip(s.get("ws_title_hold_go", frac(st.setNo, st.setCount), clock(st.durationSec)));
+        return WorkoutBidi.strip(s.get(v.lastSet ? "ws_title_go_last" : "ws_title_go", frac(st.setNo, st.setCount), load(v.plan, st, v.go)));
+    }
+
+    String alertText(WorkoutLiveView v) {
+        WorkoutMirror.Step st = v.step;
+        if (st == null) return "";
+        if (v.intro || v.nextExercise) {
+            String t = load(v.plan, st, v.go);
+            String memo = WorkoutBidi.memoForAlert(st.memo);
+            return WorkoutBidi.strip(memo.isEmpty() ? t : t + " · " + memo);
+        }
+        return WorkoutBidi.strip(s.get("ws_alert_text", exercise(st)));
+    }
+
+    String alertAction() {
+        return WorkoutBidi.strip(s.get("ws_action_more"));
+    }
+
+    static List<Action> none() {
+        return Collections.emptyList();
+    }
+}

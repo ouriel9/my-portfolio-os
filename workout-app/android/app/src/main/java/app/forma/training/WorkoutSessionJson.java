@@ -16,6 +16,9 @@ final class WorkoutSessionJson {
 
     private WorkoutSessionJson() {}
 
+    /** SessionPlanStep.memo is at most 40 characters (V3-WORKOUT-UX §6.2). */
+    static final int MEMO_MAX = 40;
+
     // ---- JS → native -------------------------------------------------------------------------
 
     /** Null when the object is not a usable plan (no session id). */
@@ -32,6 +35,12 @@ final class WorkoutSessionJson {
         p.watchLanguage = locale(str(o, "watchLanguage"));
         p.mediaControl = o.optBoolean("mediaControl", false);
         p.garmin = o.optBoolean("garmin", true);
+        String style = str(o, "notificationStyle");
+        p.notificationStyle = "card".equals(style) || "live".equals(style) ? style : "auto";
+        p.debugForceLive = o.optBoolean("debugForceLive", false);
+        p.garminRecord = o.optBoolean("garminRecord", false);
+        p.earbudChime = o.optBoolean("earbudChime", true);
+        p.weekNo = Math.max(0, intv(o, "weekNo", 0));
         JSONArray steps = o.optJSONArray("steps");
         if (steps != null) {
             for (int k = 0; k < steps.length(); k++) {
@@ -72,6 +81,12 @@ final class WorkoutSessionJson {
         s.reps = integer(o, "reps");
         s.durationSec = integer(o, "durationSec");
         s.restAfterSec = Math.max(0, intv(o, "restAfterSec", 0));
+        String memo = str(o, "memo").trim();
+        s.memo = memo.length() > MEMO_MAX ? memo.substring(0, MEMO_MAX) : memo;
+        s.superset = o.has("superset") && !o.isNull("superset") ? Boolean.valueOf(o.optBoolean("superset", false)) : null;
+        s.targetReps = integer(o, "targetReps");
+        Double inc = dbl(o, "incrementKg");
+        s.incrementKg = inc != null && inc > 0 ? inc : null;
         return s;
     }
 
@@ -107,8 +122,38 @@ final class WorkoutSessionJson {
             l.setCount = intv(lg, "setCount", 0);
             Integer held = integer(lg, "durationSec"); // optional (timed sets)
             l.durationSec = held != null ? Math.max(0, held) : null;
+            // v3 (optional)
+            l.exerciseIndex = intv(lg, "exerciseIndex", -1);
+            l.reps = integer(lg, "reps");
+            l.weightKg = dbl(lg, "weightKg");
+            l.pr = lg.optBoolean("pr", false);
+            String moment = str(lg, "moment");
+            l.moment = "pr".equals(moment) || "moreReps".equals(moment) || "moreKg".equals(moment) ? moment : null;
+            l.momentValue = dbl(lg, "momentValue");
+            String src = str(lg, "source");
+            l.source = src.isEmpty() ? null : src;
             s.logged = l;
         }
+        Double lastLogAt = dbl(o, "lastLogAt");
+        s.lastLogAt = lastLogAt != null ? Math.round(lastLogAt) : null;
+        JSONObject nx = o.optJSONObject("next");
+        if (nx != null && WorkoutMirror.REST.equals(phase)) {
+            WorkoutMirror.Next n = new WorkoutMirror.Next();
+            if (nx.has("reps")) {
+                n.hasReps = true;
+                n.reps = integer(nx, "reps");
+            }
+            if (nx.has("weightKg")) {
+                n.hasWeight = true;
+                n.weightKg = dbl(nx, "weightKg");
+            }
+            if (n.hasReps || n.hasWeight) s.next = n;
+        }
+        s.prCount = Math.max(0, intv(o, "prCount", 0));
+        Double pausedAt = dbl(o, "pausedAt");
+        s.pausedAt = pausedAt != null ? Math.round(pausedAt) : null;
+        String pace = str(o, "pace");
+        s.pace = pace.isEmpty() ? null : pace;
         s.setsDone = Math.max(0, intv(o, "setsDone", 0));
         s.setsTotal = Math.max(s.setsDone, intv(o, "setsTotal", 0));
         s.exerciseNo = Math.max(0, intv(o, "exerciseNo", 0));
@@ -123,6 +168,9 @@ final class WorkoutSessionJson {
         try {
             o.put("c", c.c);
             if (c.v != null && !c.v.isNaN() && !c.v.isInfinite()) o.put("v", c.v);
+            if (c.id != null) o.put("id", c.id);
+            if (c.r != null && !c.r.isNaN() && !c.r.isInfinite()) o.put("r", c.r);
+            if (c.hasW) o.put("w", c.w != null && !c.w.isNaN() && !c.w.isInfinite() ? (Object) c.w : JSONObject.NULL);
             o.put("at", c.at);
             o.put("seq", c.seq);
             o.put("source", c.source);
@@ -148,7 +196,20 @@ final class WorkoutSessionJson {
             long seq = lng(o, "seq", -1L);
             if (!WorkoutMirror.isCommand(c) || seq <= 0) continue;
             String src = str(o, "source");
-            out.add(new WorkoutMirror.Command(c, dbl(o, "v"), lng(o, "at", 0L), seq, WorkoutMirror.isSource(src) ? src : WorkoutMirror.SRC_NOTIFICATION));
+            String id = str(o, "id");
+            out.add(
+                new WorkoutMirror.Command(
+                    c,
+                    dbl(o, "v"),
+                    id.isEmpty() ? null : id,
+                    dbl(o, "r"),
+                    dbl(o, "w"),
+                    o.has("w"),
+                    lng(o, "at", 0L),
+                    seq,
+                    WorkoutMirror.isSource(src) ? src : WorkoutMirror.SRC_NOTIFICATION
+                )
+            );
         }
         return out;
     }

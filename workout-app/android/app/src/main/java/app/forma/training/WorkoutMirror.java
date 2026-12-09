@@ -35,8 +35,12 @@ import java.util.TreeSet;
  *   <li>{@code adjustRest v} (rest): from max(restEndsAt, at); {@code endRest}: the countdown ends now.</li>
  *   <li>{@code skipSet}, {@code skipExercise}: ready / working go to ready on the next open step,
  *       rest keeps running and only the cursor moves; nothing left: done.</li>
- *   <li>{@code undo}: reverts the last transition made here (start / finish / skip).</li>
+ *   <li>{@code undo}: reverts the last transition made here (start / finish / log / skip).</li>
  *   <li>{@code end}: done (the JS controller finishes the workout when it drains it).</li>
+ *   <li>v3 (docs/V3-WORKOUT-UX.md §2.5–2.7): {@code log {id, r}} starts and logs in one step (the
+ *       LOG table), {@code next {id, r, w}} edits the upcoming set's target ({@code cursor.next} in
+ *       rest), {@code reps} / {@code adjustRest} / {@code undo} carry an optional set id, and both
+ *       2 s guards ({@link #LOG_GUARD_MS}, {@link #UNDO_GUARD_MS}) apply.</li>
  * </ul>
  * Not thread-safe: the caller (WorkoutSession) serialises access.
  */
@@ -57,6 +61,10 @@ final class WorkoutMirror {
     static final String C_SKIP_SET = "skipSet";
     static final String C_SKIP_EXERCISE = "skipExercise";
     static final String C_END = "end";
+    /** v3: start and log the cursor set in one step ({@code id}, optional {@code r}). */
+    static final String C_LOG = "log";
+    /** v3: the upcoming set's target ({@code id}, {@code r} and / or {@code w}, absolute). */
+    static final String C_NEXT = "next";
 
     static final String SRC_NOTIFICATION = "notification";
     static final String SRC_MEDIA = "media";
@@ -64,6 +72,16 @@ final class WorkoutMirror {
 
     /** Same cap as the JS reducer (UNDO_LIMIT). */
     static final int UNDO_LIMIT = 30;
+    /** A LOG this soon after the last one is the bounce of a double tap (§2.5 row 3). */
+    static final long LOG_GUARD_MS = 2_000L;
+    /** An undo {id} this soon after its LOG is the second tap of a double tap (§2.6). */
+    static final long UNDO_GUARD_MS = 2_000L;
+    /** The card offers undo for this long after a LOG (§2.2 {@code undoWindow}). */
+    static final long UNDO_WINDOW_MS = 15_000L;
+    /** setStartAt (§2.7): a LOG in GO began at most this long ago (SET_WINDOW_MAX_SEC). */
+    static final long SET_WINDOW_MAX_MS = 90_000L;
+    /** setStartAt (§2.7): a rest cut short by a LOG: a typical set (EARLY_SET_EST_SEC). */
+    static final long EARLY_SET_EST_MS = 45_000L;
 
     static boolean isCommand(String c) {
         if (c == null) return false;
@@ -78,6 +96,8 @@ final class WorkoutMirror {
             case C_SKIP_SET:
             case C_SKIP_EXERCISE:
             case C_END:
+            case C_LOG:
+            case C_NEXT:
                 return true;
             default:
                 return false;
@@ -137,9 +157,29 @@ final class WorkoutMirror {
         Integer reps;
         Integer durationSec;
         int restAfterSec;
+        /** v3 (optional): the owner's station memo, ≤ 40 chars, user text (B9). */
+        String memo = "";
+        /**
+         * v3: the transition INTO this step is 0 s inside a superset group; false: an exercise whose
+         * own rest is 0 s; null (v2 plans): unknown, a 0 s transition counts as a superset.
+         */
+        Boolean superset;
+        /** v3: target reps for "✓ רק 7 חזרות" (null: falls back to {@link #reps}). */
+        Integer targetReps;
+        /** v3: the weight step of GO · intro (null / 0: no weight actions). */
+        Double incrementKg;
 
         boolean isWarmup() {
             return "warmup".equals(kind);
+        }
+
+        boolean timed() {
+            return durationSec != null;
+        }
+
+        /** The reps "✓ רק N" counts down from. */
+        Integer target() {
+            return targetReps != null ? targetReps : reps;
         }
     }
 
@@ -169,6 +209,16 @@ final class WorkoutMirror {
         boolean garmin = true;
         /** Null when JS does not send it. */
         List<ExerciseSets> exerciseSets;
+        /** v3: 'auto' | 'card' | 'live' (§4.2). */
+        String notificationStyle = "auto";
+        /** v3: hidden developer setting (§4.2, s25). */
+        boolean debugForceLive;
+        /** v3: the watch should record (V3 §7): drives "השעון לא מקליט". */
+        boolean garminRecord;
+        /** v3: the route-NONE chime in earbuds (§4.10). */
+        boolean earbudChime = true;
+        /** v3: this workout's number in the week (DONE text); 0 = unknown. */
+        int weekNo;
     }
 
     /** SessionSnapshot.logged. */
@@ -179,6 +229,63 @@ final class WorkoutMirror {
         int setCount;
         /** A timed set: the seconds it was held (watch {@code k:'time'} / {@code d}); null for a reps set or unknown. */
         Integer durationSec;
+        /** v3 (optional fields; -1 / null when JS does not send them). */
+        int exerciseIndex = -1;
+        Integer reps;
+        Double weightKg;
+        boolean pr;
+        /** 'pr' | 'moreReps' | 'moreKg' | null. */
+        String moment;
+        Double momentValue;
+        String source;
+        /** Native only: setStartAt (§2.7) when the mirror logged it. */
+        Long startedAt;
+
+        Logged copy() {
+            Logged l = new Logged();
+            l.setId = setId;
+            l.exercise = exercise;
+            l.setNo = setNo;
+            l.setCount = setCount;
+            l.durationSec = durationSec;
+            l.exerciseIndex = exerciseIndex;
+            l.reps = reps;
+            l.weightKg = weightKg;
+            l.pr = pr;
+            l.moment = moment;
+            l.momentValue = momentValue;
+            l.source = source;
+            l.startedAt = startedAt;
+            return l;
+        }
+    }
+
+    /** v3 cursor.next (§2.5): the lifter's change to the upcoming set's target, rest only. */
+    static final class Next {
+        boolean hasReps;
+        Integer reps;
+        boolean hasWeight;
+        Double weightKg;
+
+        Next copy() {
+            Next n = new Next();
+            n.hasReps = hasReps;
+            n.reps = reps;
+            n.hasWeight = hasWeight;
+            n.weightKg = weightKg;
+            return n;
+        }
+    }
+
+    /** goValues (§2.5): what a LOG logs now and what the GO screen shows. */
+    static final class Values {
+        final Integer reps;
+        final Double weightKg;
+
+        Values(Integer reps, Double weightKg) {
+            this.reps = reps;
+            this.weightKg = weightKg;
+        }
     }
 
     /** SessionSnapshot, plus the bookkeeping the mirror adds while walking natively. */
@@ -197,6 +304,15 @@ final class WorkoutMirror {
         int setsTotal;
         int exerciseNo;
         long updatedAt;
+        /** v3: when the last LOG logged a set (both guards, the undo window). */
+        Long lastLogAt;
+        /** v3: rest only, the upcoming set's override (§2.5). */
+        Next next;
+        /** v3: records in this session (DONE title). */
+        int prCount;
+        /** v3 / phase 4 (optional): auto pace and its pause. */
+        Long pausedAt;
+        String pace;
         /** Native only: steps logged / skipped here since the JS snapshot. */
         final TreeSet<Integer> done = new TreeSet<>();
         final TreeSet<Integer> skipped = new TreeSet<>();
@@ -219,6 +335,11 @@ final class WorkoutMirror {
             s.setsTotal = setsTotal;
             s.exerciseNo = exerciseNo;
             s.updatedAt = updatedAt;
+            s.lastLogAt = lastLogAt;
+            s.next = next != null ? next.copy() : null;
+            s.prCount = prCount;
+            s.pausedAt = pausedAt;
+            s.pace = pace;
             s.done.addAll(done);
             s.skipped.addAll(skipped);
             s.ended = ended;
@@ -238,13 +359,41 @@ final class WorkoutMirror {
         final long at;
         final long seq;
         final String source;
+        /** v3: the set the press was made for (null: any). */
+        final String id;
+        /** v3: reps ({@code log}, {@code next}); null when absent. */
+        final Double r;
+        /** v3: weight ({@code next}); meaningful only when {@link #hasW} (null = bodyweight). */
+        final Double w;
+        final boolean hasW;
 
         Command(String c, Double v, long at, long seq, String source) {
+            this(c, v, null, null, null, false, at, seq, source);
+        }
+
+        Command(String c, Double v, String id, Double r, Double w, boolean hasW, long at, long seq, String source) {
             this.c = c;
             this.v = v;
+            this.id = id != null && !id.isEmpty() ? id : null;
+            this.r = r;
+            this.w = hasW ? w : null;
+            this.hasW = hasW;
             this.at = at;
             this.seq = seq;
             this.source = source;
+        }
+    }
+
+    /** One undo entry: the cursor before a transition, and the set that transition logged (if a LOG). */
+    private static final class UndoEntry {
+        final Snapshot before;
+        final String loggedSetId;
+        final long at;
+
+        UndoEntry(Snapshot before, String loggedSetId, long at) {
+            this.before = before;
+            this.loggedSetId = loggedSetId;
+            this.at = at;
         }
     }
 
@@ -257,7 +406,7 @@ final class WorkoutMirror {
     private Snapshot js;
     /** The state shown natively: js + unacknowledged commands. */
     private Snapshot cur;
-    private final Deque<Snapshot> undo = new ArrayDeque<>();
+    private final Deque<UndoEntry> undo = new ArrayDeque<>();
     /** Commands JS has not acknowledged (seq > js.nativeSeq), oldest first. */
     private final List<Command> log = new ArrayList<>();
     private long lastSeq;
@@ -293,6 +442,24 @@ final class WorkoutMirror {
 
     boolean canUndo() {
         return !undo.isEmpty();
+    }
+
+    /**
+     * The newest undo entry logged a set (§2.2 {@code topUndoIsLog}). With no native entry since
+     * the JS snapshot, a snapshot that carries a logged set and {@code lastLogAt} counts as one
+     * (docs/V3-CONTRACTS.md §10.2): JS's own {@code UNDO {id}} rule keeps a stale offer harmless.
+     */
+    boolean topUndoIsLog() {
+        UndoEntry top = undo.peekLast();
+        if (top != null) return top.loggedSetId != null;
+        return cur != null && cur.logged != null && cur.lastLogAt != null;
+    }
+
+    /** The set the undo window would undo: the newest native LOG's set, else the snapshot's logged set. */
+    String undoSetId() {
+        UndoEntry top = undo.peekLast();
+        if (top != null) return top.loggedSetId;
+        return cur != null && cur.logged != null ? cur.logged.setId : null;
     }
 
     /** The cursor step (in rest: the upcoming one), or null when done. */
@@ -412,10 +579,15 @@ final class WorkoutMirror {
      * when no session is active or the command name is unknown.
      */
     Command press(String c, Double v, long at, String source) {
+        return press(c, v, null, null, null, false, at, source);
+    }
+
+    /** v3: a press with the set id and the {@code r} / {@code w} fields of NativeCommand. */
+    Command press(String c, Double v, String id, Double r, Double w, boolean hasW, long at, String source) {
         if (!active() || !isCommand(c)) return null;
         long seq = Math.max(lastSeq, js.nativeSeq) + 1;
         lastSeq = seq;
-        Command cmd = new Command(c, v, at, seq, isSource(source) ? source : SRC_NOTIFICATION);
+        Command cmd = new Command(c, v, id, r, w, hasW, at, seq, isSource(source) ? source : SRC_NOTIFICATION);
         log.add(cmd);
         apply(cmd);
         return cmd;
@@ -430,19 +602,25 @@ final class WorkoutMirror {
                 changed = start(cmd.at);
                 break;
             case C_FINISH:
-                changed = finish(cmd.at);
+                changed = finish(cmd.at, null, null);
+                break;
+            case C_LOG:
+                changed = logSet(cmd);
+                break;
+            case C_NEXT:
+                changed = setNext(cmd);
                 break;
             case C_UNDO:
-                changed = undo();
+                changed = undo(cmd);
                 break;
             case C_REPS:
-                changed = cmd.v != null && setReps(cmd.v);
+                changed = cmd.v != null && (cmd.id == null || (cur.logged != null && cmd.id.equals(cur.logged.setId))) && setReps(cmd.v);
                 break;
             case C_WEIGHT:
                 changed = cmd.v != null && setWeight(cmd.v);
                 break;
             case C_ADJUST_REST:
-                changed = cmd.v != null && adjustRest(cmd.v, cmd.at);
+                changed = cmd.v != null && (cmd.id == null || cursorIs(cmd.id)) && adjustRest(cmd.v, cmd.at);
                 break;
             case C_END_REST:
                 changed = endRest(cmd.at);
@@ -467,8 +645,17 @@ final class WorkoutMirror {
     }
 
     private void pushUndo() {
-        undo.addLast(cur.copy());
+        pushUndo(null, 0L);
+    }
+
+    private void pushUndo(String loggedSetId, long at) {
+        undo.addLast(new UndoEntry(cur.copy(), loggedSetId, at));
         while (undo.size() > UNDO_LIMIT) undo.removeFirst();
+    }
+
+    private boolean cursorIs(String setId) {
+        Step step = currentStep();
+        return step != null && setId.equals(step.setId);
     }
 
     /** First step after i that is not closed, or -1. */
@@ -495,9 +682,12 @@ final class WorkoutMirror {
         if (step == null || !(READY.equals(cur.phase) || REST.equals(cur.phase))) return false;
         pushUndo();
         if (REST.equals(cur.phase)) {
-            cur.pendingReps = step.reps;
-            cur.pendingWeightKg = step.weightKg;
+            // TAP from rest starts with goValues (§2.5), so a GO edit survives a start from LAP.
+            Values g = goValues(cur, step);
+            cur.pendingReps = g.reps;
+            cur.pendingWeightKg = g.weightKg;
         }
+        cur.next = null;
         cur.phase = WORKING;
         cur.phaseStartedAt = at;
         cur.restEndsAt = null;
@@ -507,10 +697,22 @@ final class WorkoutMirror {
         return true;
     }
 
-    private boolean finish(long at) {
+    /**
+     * Logs the working cursor set with the pending values. {@code loggedBy}: the LOG that did it
+     * (its undo entry names the set), null for a TAP finish; {@code startedAt}: setStartAt when a
+     * LOG started and logged in one step, else the working phase's start.
+     */
+    private boolean finish(long at, Command loggedBy, Long startedAt) {
         Step step = currentStep();
         if (step == null || !WORKING.equals(cur.phase)) return false;
-        pushUndo();
+        if (loggedBy == null) pushUndo();
+        return finishLogged(step, at, loggedBy, startedAt != null ? startedAt : cur.phaseStartedAt);
+    }
+
+    /** The part of finish() after the undo entry. */
+    private boolean finishLogged(Step step, long at, Command loggedBy, long startedAt) {
+        cur.next = null;
+        if (loggedBy != null) cur.lastLogAt = at;
         int i = cur.stepIndex;
         cur.done.add(i);
         cur.setsDone++;
@@ -526,6 +728,11 @@ final class WorkoutMirror {
         lg.exercise = step.exercise;
         lg.setNo = step.setNo;
         lg.setCount = step.setCount;
+        lg.exerciseIndex = step.exerciseIndex;
+        lg.reps = cur.pendingReps;
+        lg.weightKg = cur.pendingWeightKg;
+        lg.source = loggedBy != null ? loggedBy.source : null;
+        lg.startedAt = startedAt;
         // A timed step (it has a target in seconds) logs the time held, as logValues() in machine.ts.
         if (step.durationSec != null) lg.durationSec = (int) Math.max(0L, Math.round((at - cur.phaseStartedAt) / 1000.0));
         cur.phase = REST;
@@ -548,12 +755,21 @@ final class WorkoutMirror {
         cur.logged = null;
         cur.pendingReps = null;
         cur.pendingWeightKg = null;
+        cur.next = null;
         cur.exerciseNo = plan.exerciseCount;
     }
 
-    private boolean undo() {
-        Snapshot before = undo.pollLast();
-        if (before == null) return false;
+    /**
+     * Reverts the newest native transition. The before-cursor comes back whole, so a rest resumes
+     * with its old end (§2.6; past: GO · late) and {@code lastLogAt} returns with it. With an id:
+     * a no-op unless the newest entry logged that set, and within {@link #UNDO_GUARD_MS} of it.
+     */
+    private boolean undo(Command cmd) {
+        UndoEntry top = undo.peekLast();
+        if (top == null) return false;
+        if (cmd.id != null && (!cmd.id.equals(top.loggedSetId) || cmd.at - top.at < UNDO_GUARD_MS)) return false;
+        undo.pollLast();
+        Snapshot before = top.before;
         long rev = cur.rev;
         long updatedAt = cur.updatedAt;
         cur = before;
@@ -567,6 +783,12 @@ final class WorkoutMirror {
         int reps = (int) Math.max(0L, Math.round(v));
         if (cur.pendingReps != null && cur.pendingReps == reps) return false;
         cur.pendingReps = reps;
+        if (REST.equals(cur.phase) && cur.logged != null) {
+            // In rest the pending values are the logged set's: keep the logged ref in step.
+            Logged l = cur.logged.copy();
+            l.reps = reps;
+            cur.logged = l;
+        }
         return true;
     }
 
@@ -574,6 +796,11 @@ final class WorkoutMirror {
         if (DONE.equals(cur.phase)) return false;
         if (cur.pendingWeightKg != null && cur.pendingWeightKg == v) return false;
         cur.pendingWeightKg = v;
+        if (REST.equals(cur.phase) && cur.logged != null) {
+            Logged l = cur.logged.copy();
+            l.weightKg = v;
+            cur.logged = l;
+        }
         return true;
     }
 
@@ -595,6 +822,7 @@ final class WorkoutMirror {
         Step step = currentStep();
         if (step == null || DONE.equals(cur.phase)) return false;
         pushUndo();
+        cur.next = null; // skip in rest spreads the old cursor in JS: next must go explicitly (§2.5)
         int i = cur.stepIndex;
         int closed = 0;
         if (wholeExercise) {
@@ -627,6 +855,106 @@ final class WorkoutMirror {
             cur.logged = null;
         }
         return true;
+    }
+
+    /**
+     * LOG (§2.5), the first matching row wins: done → nothing; another set's id → nothing (a stale
+     * surface); within {@link #LOG_GUARD_MS} of the last LOG → nothing; working → TAP's finish
+     * ({@code r} overrides); a timed set in ready / rest → TAP's start; a reps set in ready / rest
+     * → start and log in one step with goValues and setStartAt. One undo entry.
+     */
+    private boolean logSet(Command cmd) {
+        Step step = currentStep();
+        if (step == null || DONE.equals(cur.phase)) return false;
+        if (cmd.id != null && !cmd.id.equals(step.setId)) return false;
+        if (cur.lastLogAt != null && cmd.at - cur.lastLogAt < LOG_GUARD_MS) return false;
+        Integer r = cmd.r != null ? (Integer) (int) Math.max(0L, Math.round(cmd.r)) : null;
+        if (WORKING.equals(cur.phase)) {
+            // Row 3b (V3-CONTRACTS §11.1): no set or hold is shorter than the guard, so a bouncy
+            // second press on the same place (the hold's start, then its end) does nothing.
+            if (cmd.at - cur.phaseStartedAt < LOG_GUARD_MS) return false;
+            pushUndo(step.setId, cmd.at);
+            if (r != null && !step.timed()) cur.pendingReps = r;
+            return finishLogged(step, cmd.at, cmd, cur.phaseStartedAt);
+        }
+        if (step.timed()) return start(cmd.at);
+        long startedAt = setStartAt(cur, cmd.at);
+        Values g = goValues(cur, step);
+        pushUndo(step.setId, cmd.at);
+        cur.pendingReps = r != null ? r : g.reps;
+        cur.pendingWeightKg = g.weightKg;
+        cur.phase = WORKING;
+        cur.phaseStartedAt = startedAt;
+        cur.restEndsAt = null;
+        cur.restSec = null;
+        cur.logged = null;
+        cur.exerciseNo = step.exerciseNo;
+        return finishLogged(step, cmd.at, cmd, startedAt);
+    }
+
+    /** SET_NEXT (§2.5): an edit, no undo entry. Ready / working: the pending values; rest: cursor.next. */
+    private boolean setNext(Command cmd) {
+        Step step = currentStep();
+        if (step == null || DONE.equals(cur.phase)) return false;
+        if (cmd.id != null && !cmd.id.equals(step.setId)) return false;
+        if (cmd.r == null && !cmd.hasW) return false;
+        Integer r = cmd.r != null ? (Integer) (int) Math.max(0L, Math.round(cmd.r)) : null;
+        // Kept as sent: for a bodyweight exercise a negative load is assistance (V3-CONTRACTS §11.1).
+        Double w = cmd.hasW ? cmd.w : null;
+        if (REST.equals(cur.phase)) {
+            Next n = cur.next != null ? cur.next.copy() : new Next();
+            boolean changed = false;
+            if (cmd.r != null && (!n.hasReps || !same(n.reps, r))) {
+                n.hasReps = true;
+                n.reps = r;
+                changed = true;
+            }
+            if (cmd.hasW && (!n.hasWeight || !same(n.weightKg, w))) {
+                n.hasWeight = true;
+                n.weightKg = w;
+                changed = true;
+            }
+            if (changed) cur.next = n;
+            return changed;
+        }
+        boolean changed = false;
+        if (cmd.r != null && !same(cur.pendingReps, r)) {
+            cur.pendingReps = r;
+            changed = true;
+        }
+        if (cmd.hasW && !same(cur.pendingWeightKg, w)) {
+            cur.pendingWeightKg = w;
+            changed = true;
+        }
+        return changed;
+    }
+
+    /** goValues (§2.5): ready / working → the pending values; rest → the step's targets, then cursor.next. */
+    static Values goValues(Snapshot s, Step step) {
+        if (s == null) return new Values(null, null);
+        if (!REST.equals(s.phase)) return new Values(s.pendingReps, s.pendingWeightKg);
+        Integer reps = step != null ? step.reps : null;
+        Double kg = step != null ? step.weightKg : null;
+        if (s.next != null) {
+            if (s.next.hasReps) reps = s.next.reps;
+            if (s.next.hasWeight) kg = s.next.weightKg;
+        }
+        return new Values(reps, kg);
+    }
+
+    /**
+     * setStartAt (§2.7, machine.ts {@code setStartAt}): working → the working phase's start; a
+     * rest cut short → max(rest start, at − 45 s); GO (ready, or a rest whose end has passed or
+     * that has no end) → max(goAt, at − 90 s). Never after {@code at}.
+     */
+    static long setStartAt(Snapshot s, long at) {
+        if (s == null) return at;
+        if (WORKING.equals(s.phase)) return Math.min(at, s.phaseStartedAt);
+        if (DONE.equals(s.phase)) return at;
+        boolean rest = REST.equals(s.phase);
+        if (rest && s.restEndsAt != null && at < s.restEndsAt) return Math.min(at, Math.max(s.phaseStartedAt, at - EARLY_SET_EST_MS));
+        long goAt = rest && s.restEndsAt != null ? s.restEndsAt : s.phaseStartedAt;
+        return Math.min(at, Math.max(goAt, at - SET_WINDOW_MAX_MS));
     }
 
     private boolean end(long at) {

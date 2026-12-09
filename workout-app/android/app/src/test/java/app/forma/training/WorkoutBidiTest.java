@@ -1,45 +1,385 @@
 package app.forma.training;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
+import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.text.Bidi;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import javax.xml.parsers.DocumentBuilderFactory;
 import org.junit.Test;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.NodeList;
 
-/** Hebrew notification text: signed numbers get an LTR isolate, nothing else is touched. */
+/**
+ * AC-U8: the Hebrew bidi rules of docs/V3-WORKOUT-UX.md §4.19 over every card, alert, DONE and
+ * SAVED string the app builds ({@link WorkoutCopy} with the real res/values(-iw)/workout_session.xml),
+ * in both locales, for all 44 exercise names of src/data/exercises.generated.ts and a memo set:
+ * B2 (one isolate pair at most, never nested), B3 (no signed number in Hebrew), B5 (plain
+ * fractions), B6 (no controls in action labels or the alert), B8 (an ellipsis cut keeps the visual
+ * order), B9 (the memo in one FSI…PDI; dropped from the alert when it has a sign or Latin) and B10
+ * (no "→" in Hebrew). Plus AC-U7's collapsed hero sizes and D14 (no Hebrew second person).
+ */
 public class WorkoutBidiTest {
 
-    private static final String LRI = "⁦";
-    private static final String PDI = "⁩";
+    // ---- the real strings ----------------------------------------------------------------------
+
+    static File res(String dir) {
+        for (String base : new String[] { "src/main/res", "app/src/main/res", "android/app/src/main/res", "workout-app/android/app/src/main/res" }) {
+            File f = new File(base, dir + "/workout_session.xml");
+            if (f.isFile()) return f;
+        }
+        throw new AssertionError("workout_session.xml not found for " + dir);
+    }
+
+    /** res/values(-iw)/workout_session.xml as Android reads it (escapes, plurals by quantity). */
+    static final class XmlStrings implements WorkoutCopy.Strings {
+        final Map<String, String> strings = new LinkedHashMap<>();
+        final Map<String, Map<String, String>> plurals = new LinkedHashMap<>();
+        final boolean hebrew;
+
+        XmlStrings(File f, boolean hebrew) {
+            this.hebrew = hebrew;
+            try {
+                Document d = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(f);
+                NodeList ss = d.getElementsByTagName("string");
+                for (int i = 0; i < ss.getLength(); i++) {
+                    Element e = (Element) ss.item(i);
+                    strings.put(e.getAttribute("name"), unescape(e.getTextContent()));
+                }
+                NodeList ps = d.getElementsByTagName("plurals");
+                for (int i = 0; i < ps.getLength(); i++) {
+                    Element e = (Element) ps.item(i);
+                    Map<String, String> q = new HashMap<>();
+                    NodeList items = e.getElementsByTagName("item");
+                    for (int k = 0; k < items.getLength(); k++) {
+                        Element it = (Element) items.item(k);
+                        q.put(it.getAttribute("quantity"), unescape(it.getTextContent()));
+                    }
+                    plurals.put(e.getAttribute("name"), q);
+                }
+            } catch (Exception e) {
+                throw new AssertionError(e);
+            }
+        }
+
+        static String unescape(String raw) {
+            String s = raw.trim();
+            StringBuilder b = new StringBuilder();
+            for (int i = 0; i < s.length(); i++) {
+                char c = s.charAt(i);
+                if (c != '\\' || i + 1 >= s.length()) {
+                    b.append(c);
+                    continue;
+                }
+                char n = s.charAt(++i);
+                if (n == 'u' && i + 4 < s.length()) {
+                    b.append((char) Integer.parseInt(s.substring(i + 1, i + 5), 16));
+                    i += 4;
+                } else if (n == 'n') {
+                    b.append('\n');
+                } else {
+                    b.append(n); // \' \" \\ \@ \?
+                }
+            }
+            return b.toString();
+        }
+
+        @Override
+        public String get(String key, Object... args) {
+            String t = strings.get(key);
+            if (t == null) throw new AssertionError("missing string " + key);
+            return args.length == 0 ? t : String.format(Locale.ROOT, t, args);
+        }
+
+        @Override
+        public String plural(String key, int quantity, Object... args) {
+            Map<String, String> q = plurals.get(key);
+            if (q == null) throw new AssertionError("missing plurals " + key);
+            String which = quantity == 1 ? "one" : quantity == 2 && hebrew ? "two" : "other";
+            String t = q.containsKey(which) ? q.get(which) : q.get("other");
+            return String.format(Locale.ROOT, t, args);
+        }
+    }
+
+    static final XmlStrings EN = new XmlStrings(res("values"), false);
+    static final XmlStrings HE = new XmlStrings(res("values-iw"), true);
+
+    /** The 44 names (he, en) of src/data/exercises.generated.ts. */
+    static List<String[]> names() throws Exception {
+        File f = null;
+        for (String base : new String[] { "../..", "../../workout-app", ".", "workout-app" }) {
+            File c = new File(base, "src/data/exercises.generated.ts");
+            if (c.isFile()) f = c;
+        }
+        if (f == null) throw new AssertionError("exercises.generated.ts not found");
+        String s = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
+        Matcher m = Pattern.compile("\"name\": \\{\\s*\"he\": \"([^\"]*)\",\\s*\"en\": \"([^\"]*)\"").matcher(s);
+        List<String[]> out = new ArrayList<>();
+        while (m.find()) out.add(new String[] { m.group(1), m.group(2) });
+        return out;
+    }
+
+    static final String[] MEMOS = { "", "מושב 3 · אחיזה רחבה", "שיפוע −15°", "Seat 4 · wide grip", "גובה פולי 14 · מושב 3", "45° · EZ" };
+
+    // ---- the scenarios -------------------------------------------------------------------------
+
+    static final long T0 = WorkoutMirrorTest.T0;
+
+    static WorkoutMirror.Step named(String id, int ex, int setIndex, String[] name, int setNo, int setCount, String kind, Double kg, Integer reps, int rest, String memo) {
+        WorkoutMirror.Step s = WorkoutMirrorTest.step(id, ex, setIndex, name[1], setNo, setCount, kind, kg, reps, rest);
+        s.exercise = new WorkoutMirror.Text(name[0], name[1]);
+        s.memo = memo;
+        s.targetReps = reps != null ? reps + 2 : null;
+        s.incrementKg = kg != null ? 2.5 : null;
+        return s;
+    }
+
+    /** A plan over two names: warm-up + 2 sets (one at 82.5, one bodyweight with assistance), then a hold. */
+    static WorkoutMirror.Plan plan(String locale, String[] a, String[] b, String memo) {
+        WorkoutMirror.Step hold = named("h1", 1, 1, b, 2, 2, "normal", null, null, 60, memo);
+        hold.durationSec = 45;
+        WorkoutMirror.Plan p = WorkoutMirrorTest.plan(
+            2,
+            named("w1", 0, 0, a, 1, 1, "warmup", 40.0, 8, 90, memo),
+            named("a1", 0, 1, a, 1, 2, "normal", 82.5, 8, 120, memo),
+            named("a2", 0, 2, a, 2, 2, "normal", 82.5, 8, 120, memo),
+            named("b1", 1, 0, b, 1, 2, "normal", -10.0, 12, 0, memo),
+            hold
+        );
+        p.locale = locale;
+        p.weekNo = 3;
+        return p;
+    }
+
+    static void press(WorkoutMirror m, String c, Double v, String id, Double r, long at) {
+        m.press(c, v, id, r, null, false, at, WorkoutMirror.SRC_NOTIFICATION);
+    }
+
+    /** Every string of every surface along the walk, tagged with what it is. */
+    static List<String[]> walk(String locale, String[] a, String[] b, String memo) {
+        XmlStrings s = "he".equals(locale) ? HE : EN;
+        WorkoutCopy copy = new WorkoutCopy(s, locale);
+        WorkoutMirror.Plan p = plan(locale, a, b, memo);
+        WorkoutMirror m = WorkoutMirrorTest.started(p);
+        List<String[]> out = new ArrayList<>();
+        long t = T0;
+        collect(out, copy, m, t + 1_000L); // GO · intro (warm-up)
+        press(m, WorkoutMirror.C_LOG, null, "w1", null, t += 60_000L);
+        collect(out, copy, m, t + 1_000L); // REST, undo window
+        collect(out, copy, m, t + 30_000L); // REST
+        collect(out, copy, m, t + 200_000L); // GO · late
+        press(m, WorkoutMirror.C_LOG, null, "a1", 7.0, t += 200_000L);
+        press(m, WorkoutMirror.C_NEXT, null, "a2", 6.0, t + 5_000L);
+        collect(out, copy, m, t + 20_000L); // REST, the GO target changed
+        press(m, WorkoutMirror.C_START, null, null, null, t += 130_000L);
+        collect(out, copy, m, t + 10_000L); // GO · started
+        press(m, WorkoutMirror.C_LOG, null, "a2", null, t += 40_000L);
+        collect(out, copy, m, t + 3_000L); // REST · next exercise
+        collect(out, copy, m, t + 200_000L); // GO · intro, the next exercise
+        press(m, WorkoutMirror.C_LOG, null, "b1", null, t += 200_000L);
+        collect(out, copy, m, t + 3_000L); // GO · superset-like 0 s transition into the hold
+        press(m, WorkoutMirror.C_LOG, null, "h1", null, t += 10_000L);
+        collect(out, copy, m, t + 5_000L); // WORKING (hold)
+        press(m, WorkoutMirror.C_LOG, null, "h1", null, t += 50_000L);
+        collect(out, copy, m, t + 5_000L); // DONE
+        return out;
+    }
+
+    static void collect(List<String[]> out, WorkoutCopy copy, WorkoutMirror m, long now) {
+        WorkoutLiveView v = WorkoutLiveView.of(m, now);
+        if (v.done()) {
+            out.add(new String[] { "title", copy.doneTitle(v.plan, v.snap) });
+            out.add(new String[] { "text", copy.doneText(v.plan, v.snap, now) });
+            out.add(new String[] { "big", copy.doneBig(v.plan, v.snap, now) });
+            for (WorkoutCopy.Action a : copy.doneActions(v.plan, v.snap, true, "h1")) out.add(new String[] { "action", a.label });
+            out.add(new String[] { "title", copy.savedTitle(v.snap) });
+            out.add(new String[] { "text", copy.savedText() });
+            return;
+        }
+        for (boolean live : new boolean[] { false, true }) {
+            for (boolean norec : new boolean[] { false, true }) {
+                WorkoutCopy.Card c = copy.card(v, live, norec);
+                out.add(new String[] { "title", c.title });
+                out.add(new String[] { "text", c.text });
+                out.add(new String[] { "title", c.cTitle });
+                out.add(new String[] { "text", c.cText });
+                out.add(new String[] { "sub", c.sub });
+                out.add(new String[] { "hero", c.heroText });
+                if (c.chip != null) out.add(new String[] { "chip", c.chip });
+                if (c.pill != null) out.add(new String[] { "action", c.pill.label });
+                for (WorkoutCopy.Action a : c.actions) out.add(new String[] { "action", a.label });
+            }
+        }
+        if (v.goState() && v.restPhase()) {
+            out.add(new String[] { "alert", copy.alertTitle(v) });
+            out.add(new String[] { "alert", copy.alertText(v) });
+            out.add(new String[] { "alert", copy.alertAction() });
+        }
+    }
+
+    // ---- the rules -----------------------------------------------------------------------------
 
     @Test
-    public void signedNumbersAreIsolatedInHebrewOnly() {
-        assertEquals(LRI + "+30" + PDI, WorkoutNotifications.isolateSigned("+30", true));
-        assertEquals("+30s", WorkoutNotifications.isolateSigned("+30s", false));
-        assertEquals("סט 2/4 · " + LRI + "+5" + PDI + " ק״ג × 8", WorkoutNotifications.isolateSigned("סט 2/4 · +5 ק״ג × 8", true));
-        assertEquals(LRI + "−10" + PDI + " ק״ג", WorkoutNotifications.isolateSigned("−10 ק״ג", true));
+    public void everyStringOfEverySurfaceKeepsTheBidiRules() throws Exception {
+        List<String[]> names = names();
+        assertEquals(44, names.size());
+        List<String> failures = new ArrayList<>();
+        int checked = 0;
+        for (String locale : new String[] { "he", "en" }) {
+            boolean he = "he".equals(locale);
+            for (int i = 0; i < names.size(); i++) {
+                String memo = MEMOS[i % MEMOS.length];
+                for (String[] e : walk(locale, names.get(i), names.get((i + 7) % names.size()), memo)) {
+                    String kind = e[0];
+                    String s = e[1];
+                    if (s == null || s.isEmpty()) continue;
+                    checked++;
+                    String where = locale + " " + kind + " [" + names.get(i)[1] + " / memo '" + memo + "']: " + visible(s);
+                    int pairs = WorkoutBidi.isolatePairs(s);
+                    if (pairs < 0 || pairs > 1) failures.add("B2 " + where);
+                    if (he && WorkoutBidi.hasSignedNumber(s)) failures.add("B3 " + where);
+                    if (WorkoutBidi.hasSpacedFraction(s)) failures.add("B5 " + where);
+                    if (("action".equals(kind) || "alert".equals(kind)) && WorkoutBidi.hasControl(s)) failures.add("B6 " + where);
+                    if (he && WorkoutBidi.hasRightArrow(s)) failures.add("B10 " + where);
+                    if ("alert".equals(kind) && !memo.isEmpty() && WorkoutBidi.hasSignOrLatin(memo) && s.contains(memo)) failures.add("B9 alert " + where);
+                    if (("title".equals(kind) || "text".equals(kind)) && !ellipsisSafe(s, he)) failures.add("B8 " + where);
+                    if (he && (s.contains("אתה") || s.contains("שלך") || s.matches(".*(^|\\s)לך(\\s|$).*"))) failures.add("D14 " + where);
+                }
+            }
+        }
+        assertTrue(checked > 5_000);
+        Map<String, Integer> byRule = new java.util.TreeMap<>();
+        for (String f : failures) byRule.merge(f.substring(0, f.indexOf(' ')), 1, Integer::sum);
+        List<String> distinct = new ArrayList<>(new java.util.LinkedHashSet<>(failures));
+        assertTrue(failures.size() + " failures " + byRule + ", first:\n" + String.join("\n", distinct.subList(0, Math.min(40, distinct.size()))), failures.isEmpty());
     }
 
     @Test
-    public void plainNumbersFractionsAndDashesStayAsTheyAre() {
-        String s = "תרגיל 3/8 · 11/32";
-        assertEquals(s, WorkoutNotifications.isolateSigned(s, true));
-        assertEquals("80 ק״ג × 8", WorkoutNotifications.isolateSigned("80 ק״ג × 8", true));
-        assertEquals("A-1", WorkoutNotifications.isolateSigned("A-1", true)); // not a sign: no space before
-        assertEquals("", WorkoutNotifications.isolateSigned("", true));
+    public void theMemoSitsInOneFirstStrongIsolateInCardText() {
+        String[] bench = { "לחיצת חזה במוט על ספסל שטוח", "Barbell Bench Press" };
+        for (String locale : new String[] { "he", "en" }) {
+            for (String[] e : walk(locale, bench, bench, "שיפוע −15°")) {
+                String s = e[1];
+                if (s == null || !s.contains("שיפוע")) continue;
+                if ("alert".equals(e[0])) throw new AssertionError("a memo with a sign reached the alert: " + visible(s));
+                int at = s.indexOf("שיפוע");
+                assertTrue(visible(s), at > 0 && s.charAt(at - 1) == WorkoutBidi.FSI);
+                assertTrue(visible(s), s.indexOf(WorkoutBidi.PDI, at) > at);
+            }
+        }
+        // a plain Hebrew memo goes into the alert plainly (B9)
+        assertEquals("גובה פולי 14", WorkoutBidi.memoForAlert("גובה פולי 14"));
+        assertEquals("", WorkoutBidi.memoForAlert("Seat 4"));
+        assertEquals("", WorkoutBidi.memoForAlert("שיפוע −15°"));
+    }
+
+    /**
+     * B8: cut at every length from 8 to 40 (Android's end ellipsis keeps the logical start); the
+     * kept letters, digits and signs must appear in the same visual order as in the whole string
+     * (the E6 class: a sign or a number jumping to the other side). A cut right after a separator
+     * ("1/" of "1/4", "82." of "82.5") only moves that separator, as any cut fraction does, and is
+     * not counted.
+     */
+    static boolean ellipsisSafe(String s, boolean rtl) {
+        int[] full = visualOrder(s, rtl);
+        for (int n = 8; n <= Math.min(40, s.length() - 1); n++) {
+            if (Character.isLowSurrogate(s.charAt(n))) continue;
+            if (!Character.isLetterOrDigit(s.charAt(n - 1))) continue;
+            int[] cut = visualOrder(s.substring(0, n) + "…", rtl);
+            List<Integer> a = new ArrayList<>();
+            for (int i : full) if (i < n && shown(s.charAt(i))) a.add(i);
+            List<Integer> b = new ArrayList<>();
+            for (int i : cut) if (i < n && shown(s.charAt(i))) b.add(i);
+            if (!a.equals(b)) return false;
+        }
+        return true;
+    }
+
+    private static boolean shown(char c) {
+        return Character.isLetterOrDigit(c) || c == '+' || c == '-' || c == '\u2212';
+    }
+
+    /** Logical indices in visual (left-to-right) order. */
+    static int[] visualOrder(String s, boolean rtl) {
+        Bidi b = new Bidi(s, rtl ? Bidi.DIRECTION_RIGHT_TO_LEFT : Bidi.DIRECTION_LEFT_TO_RIGHT);
+        int n = s.length();
+        byte[] levels = new byte[n];
+        Integer[] idx = new Integer[n];
+        for (int i = 0; i < n; i++) {
+            levels[i] = (byte) b.getLevelAt(i);
+            idx[i] = i;
+        }
+        Bidi.reorderVisually(levels, 0, idx, 0, n);
+        int[] out = new int[n];
+        for (int i = 0; i < n; i++) out[i] = idx[i];
+        return out;
+    }
+
+    static String visible(String s) {
+        StringBuilder b = new StringBuilder();
+        for (char c : s.toCharArray()) {
+            if (WorkoutBidi.isControl(c)) b.append(String.format(Locale.ROOT, "<%04X>", (int) c));
+            else if (c == WorkoutBidi.NBSP) b.append('_');
+            else b.append(c);
+        }
+        return b.toString();
     }
 
     @Test
-    public void android16TextAddsWhatComesNextAndStaysIsolatedOnce() {
-        String line = WorkoutNotifications.isolateSigned("סט 2/4 · +5 ק״ג × 8", true);
-        String next = WorkoutNotifications.isolateSigned("הבא: סט 3/4 · +5 ק״ג × 8", true);
-        String joined = WorkoutNotifications.withNext(line, next);
-        assertEquals("סט 2/4 · " + LRI + "+5" + PDI + " ק״ג × 8 · הבא: סט 3/4 · " + LRI + "+5" + PDI + " ק״ג × 8", joined);
-        assertEquals(joined, WorkoutNotifications.isolateSigned(joined, true));
-        assertEquals("Set 2/4 · 80 kg × 8", WorkoutNotifications.withNext("Set 2/4 · 80 kg × 8", null)); // rest / last set
+    public void theRulesCatchTheirOwnViolations() {
+        String lri = String.valueOf(WorkoutBidi.LRI);
+        String fsi = String.valueOf(WorkoutBidi.FSI);
+        String pdi = String.valueOf(WorkoutBidi.PDI);
+        assertEquals(-1, WorkoutBidi.isolatePairs(fsi + "a" + lri + "+5" + pdi + pdi)); // E6: nested
+        assertEquals(2, WorkoutBidi.isolatePairs(lri + "1" + pdi + lri + "2" + pdi));
+        assertEquals(1, WorkoutBidi.isolatePairs("סט 2 · " + fsi + "שיפוע −15°" + pdi));
+        assertTrue(WorkoutBidi.hasSignedNumber("עוד +30 שנ׳"));
+        assertTrue(WorkoutBidi.hasSignedNumber("−10 ק״ג"));
+        assertFalse(WorkoutBidi.hasSignedNumber("סט 2 · " + fsi + "שיפוע −15°" + pdi)); // inside the memo's isolate
+        assertFalse(WorkoutBidi.hasSignedNumber("A-1"));
+        assertTrue(WorkoutBidi.hasSpacedFraction("3 / 4"));
+        assertFalse(WorkoutBidi.hasSpacedFraction("3/4"));
+        assertTrue(WorkoutBidi.hasRightArrow("142 → 118"));
+        assertFalse(WorkoutBidi.hasRightArrow("142 ← 118"));
+        assertTrue(WorkoutBidi.hasControl("עוד" + lri));
+        assertEquals("80 ק״ג", WorkoutBidi.strip(lri + "80 ק״ג" + pdi));
+        assertTrue(ellipsisSafe("הבא: סט 3 · 80 ק״ג × 8 · לחיצת חזה במוט על ספסל שטוח", true));
+        assertTrue(ellipsisSafe("Next: set 3 · 80 kg × 8 · Barbell Bench Press", false));
+    }
+
+    // ---- AC-U7 and the string sets -------------------------------------------------------------
+
+    @Test
+    public void collapsedAndExpandedHeroSizesFollowTheGlyphCount() {
+        // owner directive (9 Dec 2026): the collapsed hero is 28 dp (it wins over AC-U7's 26)
+        assertEquals(28, WorkoutCopy.collapsedHeroDp("1:23"));
+        assertEquals(22, WorkoutCopy.collapsedHeroDp("80×800"));
+        assertEquals(22, WorkoutCopy.collapsedHeroDp("12:34:"));
+        assertEquals(18, WorkoutCopy.collapsedHeroDp("102.5×12"));
+        assertEquals(56, WorkoutCopy.expandedHeroDp("1:23"));
+        assertTrue(WorkoutCopy.expandedHeroDp("102.5×12") < 56);
+        assertTrue(WorkoutCopy.expandedHeroDp("102.5×12") >= 32);
     }
 
     @Test
-    public void alreadyIsolatedTextIsNotWrappedTwice() {
-        String once = WorkoutNotifications.isolateSigned("הבא: +5 ק״ג", true);
-        assertEquals(once, WorkoutNotifications.isolateSigned(once, true));
+    public void bothLocalesHaveTheSameKeys() {
+        assertEquals(EN.strings.keySet(), HE.strings.keySet());
+        assertEquals(EN.plurals.keySet(), HE.plurals.keySet());
+        for (String k : Arrays.asList("ws_action_log_fewer", "ws_text_logged")) {
+            assertTrue(k, HE.plurals.get(k).containsKey("two"));
+        }
     }
 }

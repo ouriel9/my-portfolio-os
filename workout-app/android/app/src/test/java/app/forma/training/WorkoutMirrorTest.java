@@ -531,4 +531,159 @@ public class WorkoutMirrorTest {
         assertEquals(WorkoutMirror.READY, m.state().phase);
         assertNotNull(m.state());
     }
+
+    // ---- v3: LOG, SET_NEXT, set ids and both guards (AC-U5, V3-WORKOUT-UX §2.5-2.7) -------------
+
+    static WorkoutMirror.Command v3(WorkoutMirror m, String c, Double v, String id, Double r, Double w, boolean hasW, long at) {
+        return m.press(c, v, id, r, w, hasW, at, WorkoutMirror.SRC_NOTIFICATION);
+    }
+
+    @Test
+    public void logFromGoStartsAndLogsTheSetInOneStep() {
+        WorkoutMirror m = started(benchCurl());
+        long at = T0 + 200_000L;
+        assertNotNull(v3(m, WorkoutMirror.C_LOG, null, "w1", null, null, false, at));
+        WorkoutMirror.Snapshot s = m.state();
+        assertEquals(WorkoutMirror.REST, s.phase);
+        assertEquals(1, s.stepIndex);
+        assertEquals("w1", s.logged.setId);
+        assertEquals(Integer.valueOf(8), s.logged.reps);
+        assertEquals(Long.valueOf(at), s.lastLogAt);
+        // from GO: max(goAt, at - 90 s)
+        assertEquals(Long.valueOf(at - WorkoutMirror.SET_WINDOW_MAX_MS), s.logged.startedAt);
+        assertTrue(m.topUndoIsLog());
+        assertEquals("w1", m.undoSetId());
+    }
+
+    @Test
+    public void logWithRepsOverridesTheGoTarget() {
+        WorkoutMirror m = started(benchCurl());
+        v3(m, WorkoutMirror.C_LOG, null, "w1", 7.0, null, false, T0 + 30_000L);
+        assertEquals(Integer.valueOf(7), m.state().logged.reps);
+    }
+
+    @Test
+    public void aLogForAnotherSetOrWithin2sOfTheLastLogChangesNothingButIsQueued() {
+        WorkoutMirror m = started(benchCurl());
+        int queued = m.log().size();
+        assertNotNull(v3(m, WorkoutMirror.C_LOG, null, "b1", null, null, false, T0 + 10_000L)); // a stale surface
+        assertEquals(WorkoutMirror.READY, m.state().phase);
+        assertEquals(queued + 1, m.log().size());
+        v3(m, WorkoutMirror.C_LOG, null, "w1", null, null, false, T0 + 20_000L);
+        assertEquals(1, m.state().stepIndex);
+        // the bouncy second tap lands on the next set's ✓ 1.999 s later: nothing
+        v3(m, WorkoutMirror.C_LOG, null, "b1", null, null, false, T0 + 21_999L);
+        assertEquals(1, m.state().stepIndex);
+        assertEquals("w1", m.state().logged.setId);
+        // at 2 s it logs: the rest is cut short, so max(rest start, at - 45 s)
+        v3(m, WorkoutMirror.C_LOG, null, "b1", null, null, false, T0 + 22_000L);
+        assertEquals("b1", m.state().logged.setId);
+        assertEquals(Long.valueOf(T0 + 20_000L), m.state().logged.startedAt);
+    }
+
+    @Test
+    public void inWorkingALogEndsTheSetButNotWithin2sOfItsStart() {
+        WorkoutMirror m = started(benchCurl());
+        press(m, WorkoutMirror.C_START, T0 + 1_000L);
+        v3(m, WorkoutMirror.C_LOG, null, "w1", null, null, false, T0 + 2_999L); // row 3b
+        assertEquals(WorkoutMirror.WORKING, m.state().phase);
+        v3(m, WorkoutMirror.C_LOG, null, "w1", 6.0, null, false, T0 + 40_000L);
+        assertEquals(WorkoutMirror.REST, m.state().phase);
+        assertEquals(Integer.valueOf(6), m.state().logged.reps);
+        assertEquals(Long.valueOf(T0 + 1_000L), m.state().logged.startedAt); // the working phase's start
+    }
+
+    @Test
+    public void aLogOnATimedSetStartsItsHold() {
+        WorkoutMirror.Step plank = step("p1", 0, 0, "Plank", 1, 1, "normal", null, null, 60);
+        plank.durationSec = 45;
+        WorkoutMirror.Plan p = plan(1, plank);
+        WorkoutMirror m = started(p);
+        v3(m, WorkoutMirror.C_LOG, null, "p1", null, null, false, T0 + 5_000L);
+        assertEquals(WorkoutMirror.WORKING, m.state().phase);
+        assertNull(m.state().lastLogAt); // a start logs nothing
+        v3(m, WorkoutMirror.C_LOG, null, "p1", null, null, false, T0 + 6_000L); // the bouncy second tap: row 3b
+        assertEquals(WorkoutMirror.WORKING, m.state().phase);
+        v3(m, WorkoutMirror.C_LOG, null, "p1", 3.0, null, false, T0 + 50_000L); // r never overrides a hold
+        assertEquals(WorkoutMirror.DONE, m.state().phase);
+    }
+
+    @Test
+    public void nextSetsTheGoTargetInRestAndIsDroppedOnTheNextTransition() {
+        WorkoutMirror m = started(benchCurl());
+        v3(m, WorkoutMirror.C_LOG, null, "w1", null, null, false, T0 + 10_000L);
+        v3(m, WorkoutMirror.C_NEXT, null, "b1", 6.0, 82.5, true, T0 + 12_000L);
+        WorkoutMirror.Values g = WorkoutMirror.goValues(m.state(), m.currentStep());
+        assertEquals(Integer.valueOf(6), g.reps);
+        assertEquals(Double.valueOf(82.5), g.weightKg);
+        // a next for another set: nothing
+        v3(m, WorkoutMirror.C_NEXT, null, "b2", 3.0, null, false, T0 + 13_000L);
+        assertEquals(Integer.valueOf(6), m.state().next.reps);
+        // bodyweight assistance stays negative (V3-CONTRACTS §11.1)
+        v3(m, WorkoutMirror.C_NEXT, null, "b1", null, -10.0, true, T0 + 14_000L);
+        assertEquals(Double.valueOf(-10.0), m.state().next.weightKg);
+        v3(m, WorkoutMirror.C_LOG, null, "b1", null, null, false, T0 + 20_000L);
+        assertEquals(Integer.valueOf(6), m.state().logged.reps);
+        assertEquals(Double.valueOf(-10.0), m.state().logged.weightKg);
+        assertNull(m.state().next);
+    }
+
+    @Test
+    public void repsAndAdjustRestCheckTheSetId() {
+        WorkoutMirror m = started(benchCurl());
+        v3(m, WorkoutMirror.C_LOG, null, "w1", null, null, false, T0 + 10_000L);
+        Long ends = m.state().restEndsAt;
+        v3(m, WorkoutMirror.C_ADJUST_REST, 30.0, "b2", null, null, false, T0 + 11_000L);
+        assertEquals(ends, m.state().restEndsAt);
+        v3(m, WorkoutMirror.C_ADJUST_REST, 30.0, "b1", null, null, false, T0 + 12_000L);
+        assertEquals(Long.valueOf(ends + 30_000L), m.state().restEndsAt);
+        v3(m, WorkoutMirror.C_REPS, 7.0, "b1", null, null, false, T0 + 13_000L); // reps {id} names the LOGGED set
+        assertEquals(Integer.valueOf(8), m.state().logged.reps);
+        v3(m, WorkoutMirror.C_REPS, 7.0, "w1", null, null, false, T0 + 14_000L);
+        assertEquals(Integer.valueOf(7), m.state().logged.reps);
+    }
+
+    @Test
+    public void undoWithAnIdUndoesOnlyThatLogAndNotWithin2s() {
+        WorkoutMirror m = started(benchCurl());
+        v3(m, WorkoutMirror.C_LOG, null, "w1", null, null, false, T0 + 10_000L);
+        v3(m, WorkoutMirror.C_UNDO, null, "w1", null, null, false, T0 + 11_999L); // the bouncy tap on the undo pill
+        assertEquals(WorkoutMirror.REST, m.state().phase);
+        v3(m, WorkoutMirror.C_UNDO, null, "b1", null, null, false, T0 + 13_000L); // another set
+        assertEquals(WorkoutMirror.REST, m.state().phase);
+        v3(m, WorkoutMirror.C_UNDO, null, "w1", null, null, false, T0 + 14_000L);
+        WorkoutMirror.Snapshot s = m.state();
+        assertEquals(WorkoutMirror.READY, s.phase);
+        assertEquals(0, s.stepIndex);
+        assertNull(s.lastLogAt); // the before-cursor, lastLogAt included
+        // so a LOG right after the undo is not blocked by the guard
+        v3(m, WorkoutMirror.C_LOG, null, "w1", null, null, false, T0 + 14_500L);
+        assertEquals(WorkoutMirror.REST, m.state().phase);
+    }
+
+    @Test
+    public void anUndoWithoutAnIdUndoesTheNewestEntryAsInV2() {
+        WorkoutMirror m = started(benchCurl());
+        v3(m, WorkoutMirror.C_LOG, null, "w1", null, null, false, T0 + 10_000L);
+        press(m, WorkoutMirror.C_UNDO, T0 + 10_500L); // a v2 watch's BACK: no guard
+        assertEquals(WorkoutMirror.READY, m.state().phase);
+    }
+
+    @Test
+    public void setStartAtFollowsTheMachine() {
+        WorkoutMirror.Plan p = benchCurl();
+        WorkoutMirror.Snapshot ready = ready(p, 0, 0, T0);
+        assertEquals(T0, WorkoutMirror.setStartAt(ready, T0 + 30_000L));
+        assertEquals(T0 + 10_000L, WorkoutMirror.setStartAt(ready, T0 + 100_000L));
+        WorkoutMirror.Snapshot rest = ready.copy();
+        rest.phase = WorkoutMirror.REST;
+        rest.phaseStartedAt = T0;
+        rest.restEndsAt = T0 + 120_000L;
+        rest.restSec = 120;
+        assertEquals(T0 + 15_000L, WorkoutMirror.setStartAt(rest, T0 + 60_000L)); // cut short: at - 45 s
+        assertEquals(T0 + 120_000L, WorkoutMirror.setStartAt(rest, T0 + 150_000L)); // GO: the rest's end
+        assertEquals(T0 + 160_000L, WorkoutMirror.setStartAt(rest, T0 + 250_000L)); // at - 90 s
+        rest.restEndsAt = null; // no end: GO from the rest's start
+        assertEquals(T0 + 10_000L, WorkoutMirror.setStartAt(rest, T0 + 100_000L));
+    }
 }
