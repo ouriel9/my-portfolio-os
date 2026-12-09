@@ -63,3 +63,21 @@
   // test: const outside = found.filter(({ n, block }) => !inBlock(NOTIFICATION_ID_BLOCKS[block], n) && !SHARED_IDS[n]?.includes(block))
   ```
 - Status: open
+
+## The Progress week card counts Garmin's calories for a workout the watch recorded
+- What: when a lifting session carries device calories (`session.metrics`), the week card's lifting
+  kcal uses Garmin's active number (resting removed) instead of Spotter's MET estimate, the same number
+  History's row, the workout page and its energy sheet now show.
+- Where: `src/features/progress/components/WeeklyMuscleSets.tsx` (the `liftingKcal.set(...)` line).
+- Why: decision 17 (Garmin's kcal without resting is the headline; V3-SPEC §7.8). After FOCUS-APP part 3
+  (commits 297297a, 60c93d9) History shows Garmin's number while Progress still sums the estimate, so the
+  two screens disagree for the same workout. Found by FOCUS-APP; not a FOCUS-APP path.
+- Proposal:
+  ```ts
+  import { deviceEnergy } from '@/features/history/lib/deviceEnergy'
+  // …
+  const kg = session.bodyweightKg ?? bwAt(session.startedAt)
+  const device = deviceEnergy(session, kg)?.active
+  liftingKcal.set(session.id, device ?? sessionEnergy(session, sets, groupOf, bwAt, activities ?? [])?.kcal ?? 0)
+  ```
+- Status: open
