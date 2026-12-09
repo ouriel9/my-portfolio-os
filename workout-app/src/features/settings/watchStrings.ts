@@ -31,7 +31,7 @@ export const watchStrings = defineStrings({
     watchLanguage: 'Watch language',
     watchLanguageHelp: 'Exercise names on the watch. Some watch fonts have no Hebrew letters.',
     // v3 (Garmin 2b, V3-SPEC §10.2 row 22; decisions 16, 21)
-    recordGarmin: 'Save workouts to Garmin Connect',
+    recordGarmin: 'Save workouts to Garmin\u00a0Connect',
     recordGarminHelp:
       "The watch records heart rate and calories and saves the workout to Garmin Connect. While Spotter records, Garmin has no rep counting, Sets tab or muscle map; to keep those, turn this off and start Garmin's own Strength activity on the watch.",
     watchHr: 'Heart rate from the watch',
@@ -65,7 +65,7 @@ export const watchStrings = defineStrings({
       'הפעלה והשהיה בשעון, באוזניות או במסך הנעילה מתחילות ומסיימות סטים, ו״הבא״ מסיים את המנוחה. בזמן אימון הכפתורים האלה לא שולטים במוזיקה.',
     watchLanguage: 'שפת השעון',
     watchLanguageHelp: 'שמות התרגילים בשעון. בחלק מהשעונים אין גופן עברי.',
-    recordGarmin: 'שמירת אימונים ב-Garmin Connect',
+    recordGarmin: 'שמירת אימונים ב-Garmin\u00a0Connect',
     recordGarminHelp:
       'השעון מקליט דופק וקלוריות ושומר את האימון ב-Garmin Connect. בזמן שספוטר מקליט, אין ב-Garmin ספירת חזרות, לשונית סטים ומפת שרירים. כדי לקבל אותם, אפשר לכבות כאן ולהפעיל בשעון את ״אימון כוח״ של Garmin.',
     watchHr: 'דופק מהשעון',
