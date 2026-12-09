@@ -177,6 +177,8 @@ final class WorkoutMirror {
         Text exercise = EMPTY;
         int setNo;
         int setCount;
+        /** A timed set: the seconds it was held (watch {@code k:'time'} / {@code d}); null for a reps set or unknown. */
+        Integer durationSec;
     }
 
     /** SessionSnapshot, plus the bookkeeping the mirror adds while walking natively. */
@@ -524,6 +526,8 @@ final class WorkoutMirror {
         lg.exercise = step.exercise;
         lg.setNo = step.setNo;
         lg.setCount = step.setCount;
+        // A timed step (it has a target in seconds) logs the time held, as logValues() in machine.ts.
+        if (step.durationSec != null) lg.durationSec = (int) Math.max(0L, Math.round((at - cur.phaseStartedAt) / 1000.0));
         cur.phase = REST;
         cur.stepIndex = j;
         cur.phaseStartedAt = at;

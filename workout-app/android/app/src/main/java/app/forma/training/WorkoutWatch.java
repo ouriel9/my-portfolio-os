@@ -16,6 +16,8 @@ final class WorkoutWatch {
     private WorkoutWatch() {}
 
     static final int PROTOCOL = 1;
+    /** {@code k} of a timed set (garmin/source/Protocol.mc {@code K_TIME}). */
+    static final String K_TIME = "time";
 
     // ---- phone → watch -------------------------------------------------------------------------
 
@@ -41,6 +43,14 @@ final class WorkoutWatch {
         m.put("w", cur != null ? cur.weightLabel.get(l) : "");
         Integer r = rest ? snap.pendingReps : (snap.pendingReps != null ? snap.pendingReps : (cur != null ? cur.reps : null));
         m.put("r", r != null ? r : 0);
+        // A timed set (additive k / d): the cursor set's target before / during it, the logged set's
+        // held time in the rest after it. Sent only with its seconds.
+        boolean beforeOrDuring = WorkoutMirror.READY.equals(snap.phase) || WorkoutMirror.WORKING.equals(snap.phase);
+        Integer secs = rest ? (snap.logged != null ? snap.logged.durationSec : null) : (beforeOrDuring && cur != null ? cur.durationSec : null);
+        if (secs != null) {
+            m.put("k", K_TIME);
+            m.put("d", Math.max(0, secs));
+        }
         m.put("el", clampInt(Math.max(0L, Math.floorDiv(now - snap.phaseStartedAt, 1000L))));
         m.put("sd", snap.setsDone);
         m.put("st", snap.setsTotal);

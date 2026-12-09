@@ -291,6 +291,10 @@ within 50 ms). The session takes over only the rests it actually shows:
   - Phone → watch: `{t:'state'}` (same fields and formulas as `toWatchState`, numbers as
     Integer). Sent on every session change, on the watch's `hello`, and every 30 s while
     active (fresh `ts` / `el` / `rl` / `wt`). `{ph:'idle'}` is sent when the workout ends.
+  - Timed sets (additive `k: 'time'` + `d`): before / during a set whose step has a
+    `durationSec` target, `d` = that target; in the rest after it, `d` = the time held
+    (`logged.durationSec` of the JS snapshot, or `at − phaseStartedAt` when the set was finished
+    natively, rounded as `logValues` does). A reps set carries neither key.
   - At most one message in flight per device; the newest state is sent next, with a 10 s
     timeout.
   - Watch → phone: `{t:'cmd'}` is mapped by `watchCommandToNative` (`skip` → `endRest`,
@@ -350,7 +354,8 @@ already declared.
   javac -d out -cp junit-4.13.2.jar:android-all-36.jar app/src/main/java/app/forma/training/*.java app/src/test/java/app/forma/training/*.java   # plus stubs for Capacitor / androidx
   java -cp out:junit-4.13.2.jar:hamcrest-core-1.3.jar:android-all-36.jar org.junit.runner.JUnitCore app.forma.training.WorkoutMirrorTest app.forma.training.WorkoutWatchTest app.forma.training.WorkoutSessionRulesTest app.forma.training.WorkoutProgressTest app.forma.training.WorkoutBidiTest
   ```
-  In Gradle: `./gradlew testDebugUnitTest` (request 4 adds it to CI).
+  In Gradle: `./gradlew testDebugUnitTest`. CI runs it before the debug APK build
+  (`.github/workflows/forma-android.yml`, step "Native unit tests").
 - **Compile check:** every app Java file was compiled with `javac --release 21` against:
   - Robolectric's `android-all` 36 (the real framework classes);
   - the Connect IQ AAR's `classes.jar`;

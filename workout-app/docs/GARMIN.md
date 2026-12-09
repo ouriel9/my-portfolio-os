@@ -19,9 +19,9 @@
 | **מנוחה** | טבעת שמתרוקנת עם הזמן, ספירה לאחור גדולה (בצהוב כשהמנוחה נגמרה והזמן עובר), חזרות הסט שנרשם (אפשר לתקן), והסט הבא |
 | **האימון הושלם** | סטים שבוצעו, זמן האימון, „סיום ושמירה“ |
 
-בתרגיל בזמן (כמו פלאנק) אין חזרות לתקן: במנוחה אחריו אין שורת חזרות, ו־UP / DOWN לא עושים כלום.
-בשורת הסט הבא היעד מופיע כ„45 שניות“. במסכי „לפני סט“ ו„סט פעיל“ היעד בשניות יוצג כשהטלפון ישלח
-אותו (בקשה פתוחה ב־`docs/v2-requests/garmin.md`).
+בתרגיל בזמן (כמו פלאנק) אין חזרות לתקן: במנוחה אחריו מוצג הזמן שהוחזק („47 שניות“) במקום שורת
+החזרות, ו־UP / DOWN לא עושים כלום. במסכי „לפני סט“ ו„סט פעיל“ היעד מופיע בשניות („45 שניות“, או
+„‎+10 ק״ג × 45 שניות“), וכך גם בשורת הסט הבא.
 
 - בסוף המנוחה השעון רוטט פעם אחת (וצפצוף כשצלילי השעון פעילים) ומדליק את המסך.
 - השעון סופר בעצמו בין הודעות הטלפון, כך שהשעון והספירה לאחור זזים גם כשהחיבור איטי.
@@ -134,10 +134,11 @@ monkeyc -d epix2pro51mm -f monkey.jungle -o forma.prg -y /path/to/developer_key.
   built for 47 mm and 42 mm). The phone runs the workout; the watch shows it (idle, exercise
   intro, set timer, rest ring with countdown and the next set, workout complete) and sends presses
   back. One vibration (plus a tone when watch tones are on) when the rest reaches zero, also for a
-  rest brought back by undo. A bodyweight target reads "8 reps"; a timed set (plank) has no reps
-  row and UP / DOWN do nothing after it. The next-set line shows its target as "45 sec"; READY /
-  WORKING need a protocol addition for it (requested in `docs/v2-requests/garmin.md`). Long
-  exercise names go on two lines on the set screen instead of being cut.
+  rest brought back by undo. A bodyweight target reads "8 reps"; a timed set (plank) shows its
+  target in seconds on READY / WORKING and in the next-set line ("45 sec"), and the rest after it
+  shows the time held ("47 sec") instead of the reps row, with UP / DOWN doing nothing (protocol
+  keys `k` / `d`, `docs/V2-CONTRACTS.md` §7). Long exercise names go on two lines on the set
+  screen instead of being cut.
 - **Buttons:** START or a tap = start / finish the set; UP / DOWN in rest = reps ±1 (sent half a
   second after the last press, kept on screen until the phone shows it); BACK = undo (leaves the
   app when no workout runs); long-press BACK, hold UP or touch-and-hold = menu (end rest, end

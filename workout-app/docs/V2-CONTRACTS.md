@@ -214,9 +214,9 @@ interface WorkoutSessionBridge {
 getWorkoutSession(): WorkoutSessionBridge     // web / iOS / tests: webWorkoutSession (no-op, available = false)
 setWorkoutSession(bridge)                     // NATIVE installs the Android implementation (Capacitor plugin 'WorkoutSession')
 ```
-- `SessionPlan { v: 1; sessionId; title; startedAt; units; locale; watchLanguage; steps: SessionPlanStep[]; setsTotal; exerciseCount; mediaControl; garmin }`.
+- `SessionPlan { v: 1; sessionId; title; startedAt; units; locale; watchLanguage; steps: SessionPlanStep[]; setsTotal; exerciseCount; mediaControl; garmin; exerciseSets? }`. `exerciseSets?: Array<{ total; done }>` (additive): per exercise in plan order, the sets not skipped and the sets logged; Android 16 sizes its progress segments with it (`toSessionPlan` always fills it).
   `steps` = the remaining open sets in the order a straight run performs them, starting with the cursor set (in rest: the upcoming set). `SessionPlanStep { setId; exerciseIndex; setIndex; exerciseId; exercise: {he, en}; exerciseNo; exerciseCount; setNo; setCount; kind; weightKg; weightLabel: {he, en} ("80 ק״ג" / "80 kg", "12.5 kg/hand", "+5 kg", ""); reps; durationSec; restAfterSec }`.
-- `SessionSnapshot { rev; nativeSeq; phase; stepIndex (0, or −1 when done); phaseStartedAt; restEndsAt; restSec; pendingReps; pendingWeightKg; logged: { setId; exercise; setNo; setCount } | null; setsDone; setsTotal; exerciseNo; updatedAt }`.
+- `SessionSnapshot { rev; nativeSeq; phase; stepIndex (0, or −1 when done); phaseStartedAt; restEndsAt; restSec; pendingReps; pendingWeightKg; logged: { setId; exercise; setNo; setCount; durationSec? } | null; setsDone; setsTotal; exerciseNo; updatedAt }`. `logged.durationSec` (additive): the time held when the set just logged is timed (a `duration` exercise), absent for a reps set; the native mirror fills it the same way when it logs a step that has a `durationSec` target (`at − phaseStartedAt`, rounded).
 - Pure converters (FOCUS uses them; unit-tested): `toSessionPlan(plan, state, { units, locale, watchLanguage, mediaControl, garmin })`, `toSnapshot(plan, state)`, `toWatchState(sessionPlan, snapshot, now)`, `weightLabel(kg, logType, perHand, units)` in `@/features/focus/sessionPlan`.
 - **When JS calls what:** `start` when a focus session opens and whenever the plan changes (skip, jump, reconcile, exercise edits, settings change); `update` after every other state change; `stop` on finish / discard. On app resume and on every `'event'`: `drainEvents()` → dispatch `{ type: 'NATIVE', commands, at: Date.now() }` → perform effects → `update`.
 - **Native mirror (while JS is paused):** keep `plan` + `snapshot`; handle notification / music / watch presses exactly like the reducer, walking `steps`: `finish` (working) → logged = steps[i], i + 1, phase rest with `restEndsAt = at + steps[i].restAfterSec·1000` (or done after the last step); `start` (ready / rest) → working of steps[i], `phaseStartedAt = at`, pending = the step's targets; `reps v` (rest: the logged set; else pending); `adjustRest v`, `endRest`, `undo` (own snapshot stack), `skipSet` (i + 1), `skipExercise` (to the first step of another exercise), `end`. Append every press to a persisted queue with `at` and a per-session increasing `seq` (starting above the snapshot's `nativeSeq`), emit `'event'` when the bridge is alive. Ignore a snapshot whose `rev` is older than the one held. Load shown natively is the plan target (JS's carry may differ; JS wins on drain).
@@ -229,7 +229,7 @@ setWorkoutSession(bridge)                     // NATIVE installs the Android imp
 - Target device: `epix2pro51mm` (Epix Pro Gen 2, 51 mm; verify the id against the SDK device list). Transport: Connect IQ `Communications` dictionaries; the phone is the source of truth.
 - Every message has `t` (type) and `p: 1` (protocol version). A side receiving an unknown `p` ignores the message (the watch shows "update the app"). Time fields are seconds relative to the phone clock at send (`ts`), never absolute watch time.
 
-**phone → watch `state`** (on every snapshot change, on `hello`, and every 30 s while a workout is active; `ph: 'idle'` when none):
+**phone → watch `state`** (on every snapshot change, on `hello`, and every 30 s while a workout is active; `ph: 'idle'` when none). Keys a side does not know are ignored, and optional keys may be missing, so additive keys keep `p: 1`:
 
 | key | type | meaning |
 |---|---|---|
@@ -242,6 +242,8 @@ setWorkoutSession(bridge)                     // NATIVE installs the Android imp
 | `en`, `ec` | number | exercise n / M |
 | `w` | string | load label, "" when none ("80 kg") |
 | `r` | number | reps: target (ready / working) or the just-logged set's reps (rest; UP / DOWN edit it) |
+| `k` | `"time"`? | additive: present only when the set `r` describes is timed, always with `d` (a timed set whose seconds are unknown is sent without both, which the watch shows the same way) |
+| `d` | number? | with `k`: that set's seconds: the target (`durationSec` of the cursor step) in ready / working, the time held (`logged.durationSec`) in rest |
 | `el` | number | seconds since the phase started (set timer / time resting) |
 | `rl` | number? | rest only: seconds left, negative = overtime |
 | `nx` | string? | rest only: "Bench · 80 kg × 8" (upcoming set) |

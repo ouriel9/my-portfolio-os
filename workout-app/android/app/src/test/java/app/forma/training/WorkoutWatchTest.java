@@ -39,7 +39,93 @@ public class WorkoutWatchTest {
         assertEquals(7, w.get("rv"));
         assertEquals(90, w.get("rl"));
         assertEquals("Bench · 80 kg × 8", w.get("nx"));
+        assertFalse(w.containsKey("k")); // a reps set: no timed-set keys
+        assertFalse(w.containsKey("d"));
         for (Object v : w.values()) assertTrue(v instanceof Integer || v instanceof String);
+    }
+
+    /** Plank (timed, 45 s target, 60 s rest) then bench: sessionPlan.test.ts "timed sets on the watch". */
+    static WorkoutMirror.Plan plankBench() {
+        WorkoutMirror.Step p1 = WorkoutMirrorTest.step("p1", 0, 0, "Plank", 1, 2, "normal", null, null, 60);
+        WorkoutMirror.Step p2 = WorkoutMirrorTest.step("p2", 0, 1, "Plank", 2, 2, "normal", null, null, 60);
+        p1.durationSec = 45;
+        p2.durationSec = 45;
+        return WorkoutMirrorTest.plan(2, p1, p2, WorkoutMirrorTest.step("b1", 1, 0, "Bench", 1, 1, "normal", 80.0, 8, 0));
+    }
+
+    @Test
+    public void timedSetSendsItsTargetThenTheTimeHeld() {
+        WorkoutMirror.Plan p = plankBench();
+        WorkoutMirror m = WorkoutMirrorTest.started(p);
+        Map<String, Object> ready = WorkoutWatch.state(p, m.state(), T0, 1);
+        assertEquals("ready", ready.get("ph"));
+        assertEquals(0, ready.get("r"));
+        assertEquals("time", ready.get("k"));
+        assertEquals(45, ready.get("d"));
+
+        m.press(WorkoutMirror.C_START, null, T0, WorkoutMirror.SRC_WATCH);
+        Map<String, Object> working = WorkoutWatch.state(p, m.state(), T0 + 10_000, 2);
+        assertEquals("working", working.get("ph"));
+        assertEquals("time", working.get("k"));
+        assertEquals(45, working.get("d"));
+
+        // Finished natively after 47.4 s: the rest carries the time held (logValues rounds it), not the target.
+        m.press(WorkoutMirror.C_FINISH, null, T0 + 47_400, WorkoutMirror.SRC_WATCH);
+        assertEquals(Integer.valueOf(47), m.state().logged.durationSec);
+        Map<String, Object> rest = WorkoutWatch.state(p, m.state(), T0 + 50_000, 3);
+        assertEquals("rest", rest.get("ph"));
+        assertEquals(0, rest.get("r"));
+        assertEquals("time", rest.get("k"));
+        assertEquals(47, rest.get("d"));
+        assertEquals(2, rest.get("sn")); // the upcoming plank set
+        assertEquals("Plank · 45s", rest.get("nx"));
+        for (Object v : rest.values()) assertTrue(v instanceof Integer || v instanceof String);
+
+        // Undo brings the set back: working on it again, its target again.
+        m.press(WorkoutMirror.C_UNDO, null, T0 + 51_000, WorkoutMirror.SRC_WATCH);
+        Map<String, Object> again = WorkoutWatch.state(p, m.state(), T0 + 52_000, 4);
+        assertEquals("working", again.get("ph"));
+        assertEquals(45, again.get("d"));
+
+        // The rest after the last plank set goes on to bench: the logged set is still the timed one.
+        m.press(WorkoutMirror.C_FINISH, null, T0 + 60_000, WorkoutMirror.SRC_WATCH);
+        m.press(WorkoutMirror.C_START, null, T0 + 120_000, WorkoutMirror.SRC_WATCH);
+        m.press(WorkoutMirror.C_FINISH, null, T0 + 150_000, WorkoutMirror.SRC_WATCH);
+        Map<String, Object> toBench = WorkoutWatch.state(p, m.state(), T0 + 151_000, 5);
+        assertEquals("Bench", toBench.get("ex"));
+        assertEquals(30, toBench.get("d"));
+        m.press(WorkoutMirror.C_START, null, T0 + 200_000, WorkoutMirror.SRC_WATCH);
+        Map<String, Object> bench = WorkoutWatch.state(p, m.state(), T0 + 201_000, 6);
+        assertEquals(8, bench.get("r"));
+        assertFalse(bench.containsKey("k")); // a reps set again
+        assertFalse(bench.containsKey("d"));
+    }
+
+    @Test
+    public void timedSetKeysFollowTheJsSnapshot() {
+        WorkoutMirror.Plan p = plankBench();
+        p.steps.remove(0); // JS walks from the upcoming set in rest
+        WorkoutMirror.Snapshot s = WorkoutMirrorTest.ready(p, 4, 0, T0);
+        s.phase = WorkoutMirror.REST;
+        s.restSec = 60;
+        s.restEndsAt = T0 + 60_000L;
+        WorkoutMirror.Logged lg = new WorkoutMirror.Logged();
+        lg.setId = "p1";
+        lg.setNo = 1;
+        lg.setCount = 2;
+        lg.durationSec = 50; // corrected on the phone
+        s.logged = lg;
+        Map<String, Object> w = WorkoutWatch.state(p, s, T0 + 5_000, 9);
+        assertEquals("time", w.get("k"));
+        assertEquals(50, w.get("d"));
+        // A JS snapshot without it (an older app, or a reps set): nothing timed in the rest.
+        lg.durationSec = null;
+        assertFalse(WorkoutWatch.state(p, s, T0 + 5_000, 10).containsKey("k"));
+        // Done and idle never carry it.
+        s.phase = WorkoutMirror.DONE;
+        s.stepIndex = -1;
+        assertFalse(WorkoutWatch.state(p, s, T0 + 6_000, 11).containsKey("k"));
+        assertFalse(WorkoutWatch.idle(T0, 12).containsKey("k"));
     }
 
     @Test

@@ -105,6 +105,8 @@ final class WorkoutSessionJson {
             l.exercise = text(lg.optJSONObject("exercise"));
             l.setNo = intv(lg, "setNo", 0);
             l.setCount = intv(lg, "setCount", 0);
+            Integer held = integer(lg, "durationSec"); // optional (timed sets)
+            l.durationSec = held != null ? Math.max(0, held) : null;
             s.logged = l;
         }
         s.setsDone = Math.max(0, intv(o, "setsDone", 0));

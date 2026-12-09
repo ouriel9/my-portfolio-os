@@ -111,8 +111,12 @@ export interface SessionSnapshot {
   /** ready / working: values the next "finish" logs; rest: values of the set just logged. */
   pendingReps: number | null
   pendingWeightKg: number | null
-  /** Rest only: the set just logged (the reps the lifter can correct on the watch). */
-  logged: { setId: string; exercise: LocalizedText; setNo: number; setCount: number } | null
+  /**
+   * Rest only: the set just logged (the reps the lifter can correct on the watch). Optional
+   * (additive) `durationSec`: the time held when that set is timed (a `duration` exercise), null /
+   * absent otherwise or when unknown. The watch shows it in place of the reps row.
+   */
+  logged: { setId: string; exercise: LocalizedText; setNo: number; setCount: number; durationSec?: number | null } | null
   setsDone: number
   setsTotal: number
   /** Exercise number of the cursor (1-based). */
@@ -235,6 +239,13 @@ export interface WatchStateMessage {
   w: string
   /** Reps: working/ready = target; rest = the logged set's reps (editable with UP/DOWN). */
   r: number
+  /**
+   * Optional (additive, still `p: 1`): present only when the set `r` describes is timed, together
+   * with `d`. Older watch apps ignore both keys; a watch app reading them copes with their absence.
+   */
+  k?: 'time'
+  /** With `k`: that set's seconds: the target in ready / working, the time held in rest. */
+  d?: number
   /** Seconds since the phase started (working: set timer; rest: time resting). */
   el: number
   /** Rest only: seconds left (negative = overtime). */

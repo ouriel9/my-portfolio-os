@@ -56,15 +56,14 @@ function step(plan: FocusPlan, set: PlanSet, values: FocusValues, restAfterSec: 
   }
 }
 
-/** The remaining walk from the cursor (what the native mirror steps through on its own). */
 /** Per exercise in plan order: sets not skipped, and sets logged (the native progress segments). */
-export type ExerciseSetCounts = Array<{ total: number; done: number }>
+export type ExerciseSetCounts = NonNullable<SessionPlan['exerciseSets']>
 
 /**
- * `exerciseSets` is the optional field NATIVE reads for exact Android 16 progress segments
- * (docs/v2-requests/native.md §1); typed here until the SessionPlan interface carries it.
+ * The remaining walk from the cursor (what the native mirror steps through on its own), plus
+ * `exerciseSets` (always filled here) for exact Android 16 progress segments.
  */
-export function toSessionPlan(plan: FocusPlan, state: FocusState, opts: SessionPlanOptions): SessionPlan & { exerciseSets: ExerciseSetCounts } {
+export function toSessionPlan(plan: FocusPlan, state: FocusState, opts: SessionPlanOptions): SessionPlan {
   const steps: SessionPlanStep[] = []
   const status = { ...state.status }
   let cur = currentSet(plan, state)
@@ -94,11 +93,26 @@ export function toSessionPlan(plan: FocusPlan, state: FocusState, opts: SessionP
     exerciseCount: p.exerciseCount,
     mediaControl: opts.mediaControl,
     garmin: opts.garmin,
-    exerciseSets: plan.exercises.map((ex) => ({
+    exerciseSets: plan.exercises.map((ex): ExerciseSetCounts[number] => ({
       total: ex.sets.filter((x) => state.status[x.setId] !== 'skipped').length,
       done: ex.sets.filter((x) => state.status[x.setId] === 'done').length,
     })),
   }
+}
+
+/**
+ * Rest after a timed set: the time it was logged with. The stored value once the write has landed
+ * (`done` on the plan, which also carries a later correction); while the write is in flight, what
+ * the TAP logged (`logValues` in machine.ts: working start → rest start). Null for a reps set.
+ */
+function heldSec(plan: FocusPlan, state: FocusState, lg: PlanSet): number | null {
+  if (plan.exercises[lg.exerciseIndex]?.logType !== 'duration') return null
+  if (lg.done && lg.draft.durationSec != null) return lg.draft.durationSec
+  const last = state.history[state.history.length - 1]
+  const before = last?.before.cursor
+  if (last?.logged.includes(lg.setId) && before?.phase === 'working' && before.setId === lg.setId)
+    return Math.max(0, Math.round((state.cursor.phaseStartedAt - before.phaseStartedAt) / 1000))
+  return lg.draft.durationSec
 }
 
 /** The cursor as the native side needs it. */
@@ -106,6 +120,7 @@ export function toSnapshot(plan: FocusPlan, state: FocusState): SessionSnapshot 
   const c = state.cursor
   const p = progress(plan, state)
   const lg = c.phase === 'rest' && c.logged ? plan.exercises[c.logged.exerciseIndex]?.sets[c.logged.setIndex] : undefined
+  const held = lg ? heldSec(plan, state, lg) : null
   return {
     rev: state.rev,
     nativeSeq: state.nativeSeq,
@@ -116,7 +131,9 @@ export function toSnapshot(plan: FocusPlan, state: FocusState): SessionSnapshot 
     restSec: c.phase === 'rest' ? (c.restSec ?? null) : null,
     pendingReps: c.pendingReps,
     pendingWeightKg: c.pendingWeight,
-    logged: lg ? { setId: lg.setId, exercise: plan.exercises[lg.exerciseIndex].name, setNo: lg.number, setCount: lg.of } : null,
+    logged: lg
+      ? { setId: lg.setId, exercise: plan.exercises[lg.exerciseIndex].name, setNo: lg.number, setCount: lg.of, ...(held != null ? { durationSec: held } : {}) }
+      : null,
     setsDone: p.setsDone,
     setsTotal: p.setsTotal,
     exerciseNo: p.exerciseNo,
@@ -149,6 +166,13 @@ export function toWatchState(plan: SessionPlan, snap: SessionSnapshot, now: numb
     st: snap.setsTotal,
     wt: Math.max(0, Math.floor((now - plan.startedAt) / 1000)),
     rv: snap.rev,
+  }
+  // A timed set (k / d, additive): the cursor set's target before / during it, the logged set's
+  // held time in the rest after it. Sent only with its seconds (the watch shows nothing else for it).
+  const timedSec = snap.phase === 'rest' ? snap.logged?.durationSec : snap.phase === 'ready' || snap.phase === 'working' ? cur?.durationSec : null
+  if (timedSec != null) {
+    base.k = 'time'
+    base.d = Math.max(0, Math.round(timedSec))
   }
   if (snap.phase === 'rest' && cur) {
     base.rl = snap.restEndsAt == null ? 0 : Math.round((snap.restEndsAt - now) / 1000)

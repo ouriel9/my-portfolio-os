@@ -7,6 +7,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import mirrorJava from '../../android/app/src/main/java/app/forma/training/WorkoutMirror.java?raw'
 import pluginJava from '../../android/app/src/main/java/app/forma/training/WorkoutSessionPlugin.java?raw'
 import garminJava from '../../android/app/src/main/java/app/forma/training/GarminLink.java?raw'
+import watchJava from '../../android/app/src/main/java/app/forma/training/WorkoutWatch.java?raw'
+import sessionJsonJava from '../../android/app/src/main/java/app/forma/training/WorkoutSessionJson.java?raw'
+import watchSessionMc from '../../garmin/source/Session.mc?raw'
 import activityJava from '../../android/app/src/main/java/app/forma/training/MainActivity.java?raw'
 import manifestXml from '../../android/app/src/main/AndroidManifest.xml?raw'
 import stringsEn from '../../android/app/src/main/res/values/workout_session.xml?raw'
@@ -15,7 +18,15 @@ import colorsXml from '../../android/app/src/main/res/values/workout_session_col
 import expandedXml from '../../android/app/src/main/res/layout/notif_workout_expanded.xml?raw'
 import timerSyncTs from '../features/timer/sync.ts?raw'
 import type { NativeCommandName } from '@/features/focus/machine'
-import { CONNECT_IQ_APP_ID, getWorkoutSession, setWorkoutSession, webWorkoutSession, type SessionPlan, type SessionSnapshot } from './workoutSession'
+import {
+  CONNECT_IQ_APP_ID,
+  getWorkoutSession,
+  setWorkoutSession,
+  webWorkoutSession,
+  type SessionPlan,
+  type SessionSnapshot,
+  type WatchStateMessage,
+} from './workoutSession'
 import {
   createAndroidWorkoutSession,
   detectAndroidWorkoutSession,
@@ -264,5 +275,25 @@ describe('WorkoutSessionPlugin.java', () => {
     const names = (xml: string) => [...xml.matchAll(/<string name="(\w+)">/g)].map((m) => m[1]).sort()
     expect(names(stringsHe)).toEqual(names(stringsEn))
     expect(stringsHe).not.toMatch(/(^|[\s>])(אתה|שלך|לך)(?=[\s<.,:]|$)/m)
+  })
+})
+
+describe('watch protocol keys (contract §7)', () => {
+  /** Every key of the phone → watch 'state' message (the type check below keeps the list complete). */
+  const STATE_KEYS = ['t', 'p', 'ts', 'ph', 'ex', 'sn', 'sc', 'en', 'ec', 'w', 'r', 'k', 'd', 'el', 'rl', 'nx', 'sd', 'st', 'wt', 'rv'] as const
+  type Unlisted = Exclude<keyof WatchStateMessage, (typeof STATE_KEYS)[number]>
+  const complete: [Unlisted] extends [never] ? true : false = true
+
+  it('the Java companion sends every key and the watch app reads every key', () => {
+    expect(complete).toBe(true)
+    const java = code(watchJava)
+    for (const k of STATE_KEYS) expect(java, k).toContain(`m.put("${k}",`)
+    const mc = code(watchSessionMc)
+    for (const k of STATE_KEYS) expect(mc, k).toMatch(new RegExp(`\\b(?:d|data)\\["${k}"\\]`))
+  })
+
+  it('reads the held time of a timed set from the snapshot', () => {
+    expect(code(sessionJsonJava)).toMatch(/integer\(lg, "durationSec"\)/)
+    expect(code(watchJava)).toContain('K_TIME = "time"')
   })
 })
