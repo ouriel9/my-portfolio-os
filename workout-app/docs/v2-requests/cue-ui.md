@@ -3,7 +3,8 @@
 These come from the rich-cue work (spec: cues, diagrams, setup card, "my numbers"). They cover files
 outside the cue-UI role's paths (`src/features/exercises/**`, `src/ui/diagrams/**`,
 `e2e/cues.spec.ts`). Item 1 is an accessibility fix. Item 2 is a race worth knowing about. Item 3
-is a note. Item 4 is a wording fix for the content roles.
+is a note. Item 4 is a wording fix for the content roles. Items 5 and 6 come from review round 1:
+a one-line change for FOCUS, and a note on the tempo diagram.
 
 ## 1. Styles: keep focused controls clear of the fixed tab bar (accessibility)
 
@@ -70,3 +71,35 @@ The rest of each sentence stays the same.
 
 **Why.** On the exercise page the chips live under the heading "המספרים שלי". The old name no
 longer appears there; it survives only as the title of the full prefs sheet.
+
+## 5. FOCUS: no second heading over the setup card in the details screen (fix round 1)
+
+**What.** Pass `heading={false}` to the setup card in the focus details screen.
+
+**Where.** `src/features/focus/FocusDetails.tsx` (a FOCUS path), in the `t.setup` section:
+
+```tsx
+<Section title={t.setup} gutter={false}>
+  <SetupCardView exerciseId={exercise.exerciseId} heading={false} />
+</Section>
+```
+
+**Why.** `SetupCardView` titles itself ("כיוון והתמקמות" / "Setup and position"). Inside the
+details screen's own section, two headings stacked: "כיוון המכשיר", then "כיוון והתמקמות".
+`heading` is a new optional prop (additive to V2-CONTRACTS §4; default `true`). With `false` the
+card renders without its h2 and without a section of its own, so the caller's heading names it.
+"המספרים שלי" stays as the sub-heading over the chips. For the integrator: V2-CONTRACTS §4's
+`SetupCardView` row can list `heading?: boolean (default true)`.
+
+## 6. Note: the tempo diagram is HTML, not SVG (exception to "SVG only")
+
+The brief asks for SVG for every non-pose diagram. `src/ui/diagrams/TempoDiagram.tsx` is HTML:
+- The phase names must wrap at spaces and run in the reading direction. SVG text does neither.
+- Labels drawn under proportional segments overlapped at 360 px (review round 1). A legend in
+  its own grid fixes that, and a grid is plain HTML.
+- The diagram keeps the other rules: theme tokens only, no gradients, one `role="img"` whose name
+  reads the whole rep.
+
+Layout: a proportional bar on top, then a legend cell per phase in the same order. Each cell has a
+swatch of its segment, the seconds and the name. The legend is one row from 18rem wide and two
+columns below that, the same breakpoint as the exercise page's tempo block.
