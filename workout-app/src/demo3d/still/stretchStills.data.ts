@@ -14,7 +14,7 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 1,
   "file": "cross-body-shoulder-l-1.webp",
   "px": 640,
-  "bytes": 8492,
+  "bytes": 8734,
   "mode": "work",
   "tinted": [
    "deltoid.posterior:l"
@@ -29,7 +29,7 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 1,
   "file": "cross-body-shoulder-r-1.webp",
   "px": 640,
-  "bytes": 8368,
+  "bytes": 8778,
   "mode": "work",
   "tinted": [
    "deltoid.posterior:r"
@@ -44,7 +44,7 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 1,
   "file": "sleeper-modified-l-1.webp",
   "px": 640,
-  "bytes": 16284,
+  "bytes": 16854,
   "mode": "work",
   "tinted": [
    "deltoid.posterior:l"
@@ -59,7 +59,7 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 1,
   "file": "sleeper-modified-r-1.webp",
   "px": 640,
-  "bytes": 16306,
+  "bytes": 16912,
   "mode": "work",
   "tinted": [
    "deltoid.posterior:r"
@@ -74,7 +74,7 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 1,
   "file": "doorway-pec-low-l-1.webp",
   "px": 640,
-  "bytes": 9552,
+  "bytes": 9920,
   "mode": "work",
   "tinted": [
    "pec-major.sternocostal:l",
@@ -92,7 +92,7 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 1,
   "file": "doorway-pec-low-r-1.webp",
   "px": 640,
-  "bytes": 10004,
+  "bytes": 10504,
   "mode": "work",
   "tinted": [
    "pec-major.sternocostal:r",
@@ -110,11 +110,14 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 1,
   "file": "kneeling-lat-bench-x-1.webp",
   "px": 640,
-  "bytes": 15076,
-  "mode": "clay",
+  "bytes": 16194,
+  "mode": "work",
   "tinted": [
-   "lats:both",
-   "triceps:both"
+   "teres-major:both",
+   "lats.upper:both",
+   "lats.middle:both",
+   "lats.lower:both",
+   "triceps.long:both"
   ],
   "arrows": []
  },
@@ -126,9 +129,11 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 1,
   "file": "half-kneeling-hip-flexor-l-1.webp",
   "px": 640,
-  "bytes": 10612,
+  "bytes": 11142,
   "mode": "work",
   "tinted": [
+   "iliopsoas:l",
+   "sartorius:l",
    "rectus-femoris:l"
   ],
   "arrows": []
@@ -141,9 +146,11 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 1,
   "file": "half-kneeling-hip-flexor-r-1.webp",
   "px": 640,
-  "bytes": 10636,
+  "bytes": 11174,
   "mode": "work",
   "tinted": [
+   "iliopsoas:r",
+   "sartorius:r",
    "rectus-femoris:r"
   ],
   "arrows": []
@@ -156,10 +163,12 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 1,
   "file": "couch-stretch-l-1.webp",
   "px": 640,
-  "bytes": 13666,
+  "bytes": 14206,
   "mode": "work",
   "tinted": [
-   "rectus-femoris:l"
+   "rectus-femoris:l",
+   "iliopsoas:l",
+   "sartorius:l"
   ],
   "arrows": []
  },
@@ -171,10 +180,12 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 1,
   "file": "couch-stretch-r-1.webp",
   "px": 640,
-  "bytes": 13866,
+  "bytes": 14362,
   "mode": "work",
   "tinted": [
-   "rectus-femoris:r"
+   "rectus-femoris:r",
+   "iliopsoas:r",
+   "sartorius:r"
   ],
   "arrows": []
  },
@@ -186,10 +197,13 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 1,
   "file": "supine-hamstring-l-1.webp",
   "px": 640,
-  "bytes": 10126,
-  "mode": "clay",
+  "bytes": 10566,
+  "mode": "work",
   "tinted": [
-   "hamstrings:l"
+   "biceps-femoris.long:l",
+   "biceps-femoris.short:l",
+   "semitendinosus:l",
+   "semimembranosus:l"
   ],
   "arrows": []
  },
@@ -201,10 +215,13 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 1,
   "file": "supine-hamstring-r-1.webp",
   "px": 640,
-  "bytes": 10354,
-  "mode": "clay",
+  "bytes": 10746,
+  "mode": "work",
   "tinted": [
-   "hamstrings:r"
+   "biceps-femoris.long:r",
+   "biceps-femoris.short:r",
+   "semitendinosus:r",
+   "semimembranosus:r"
   ],
   "arrows": []
  },
@@ -216,10 +233,11 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 1,
   "file": "figure-4-l-1.webp",
   "px": 640,
-  "bytes": 10330,
-  "mode": "clay",
+  "bytes": 10872,
+  "mode": "work",
   "tinted": [
-   "glutes:l"
+   "gluteus-maximus.upper:l",
+   "gluteus-maximus.lower:l"
   ],
   "arrows": []
  },
@@ -231,10 +249,11 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 1,
   "file": "figure-4-r-1.webp",
   "px": 640,
-  "bytes": 10376,
-  "mode": "clay",
+  "bytes": 10866,
+  "mode": "work",
   "tinted": [
-   "glutes:r"
+   "gluteus-maximus.upper:r",
+   "gluteus-maximus.lower:r"
   ],
   "arrows": []
  },
@@ -246,10 +265,12 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 1,
   "file": "calf-wall-straight-l-1.webp",
   "px": 640,
-  "bytes": 12316,
-  "mode": "clay",
+  "bytes": 13184,
+  "mode": "work",
   "tinted": [
-   "calves:l"
+   "gastrocnemius.medial:l",
+   "gastrocnemius.lateral:l",
+   "soleus:l"
   ],
   "arrows": []
  },
@@ -261,10 +282,12 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 1,
   "file": "calf-wall-straight-r-1.webp",
   "px": 640,
-  "bytes": 12450,
-  "mode": "clay",
+  "bytes": 13352,
+  "mode": "work",
   "tinted": [
-   "calves:r"
+   "gastrocnemius.medial:r",
+   "gastrocnemius.lateral:r",
+   "soleus:r"
   ],
   "arrows": []
  },
@@ -276,10 +299,12 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 1,
   "file": "calf-wall-bent-l-1.webp",
   "px": 640,
-  "bytes": 10868,
-  "mode": "clay",
+  "bytes": 11506,
+  "mode": "work",
   "tinted": [
-   "calves:l"
+   "gastrocnemius.medial:l",
+   "gastrocnemius.lateral:l",
+   "soleus:l"
   ],
   "arrows": []
  },
@@ -291,10 +316,12 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 1,
   "file": "calf-wall-bent-r-1.webp",
   "px": 640,
-  "bytes": 10840,
-  "mode": "clay",
+  "bytes": 11550,
+  "mode": "work",
   "tinted": [
-   "calves:r"
+   "gastrocnemius.medial:r",
+   "gastrocnemius.lateral:r",
+   "soleus:r"
   ],
   "arrows": []
  },
@@ -306,10 +333,12 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 1,
   "file": "wrist-flexor-l-1.webp",
   "px": 640,
-  "bytes": 6908,
-  "mode": "clay",
+  "bytes": 8646,
+  "mode": "work",
   "tinted": [
-   "forearms:l"
+   "brachioradialis:l",
+   "forearm.flexors:l",
+   "forearm.extensors:l"
   ],
   "arrows": []
  },
@@ -321,10 +350,12 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 1,
   "file": "wrist-flexor-r-1.webp",
   "px": 640,
-  "bytes": 6722,
-  "mode": "clay",
+  "bytes": 8358,
+  "mode": "work",
   "tinted": [
-   "forearms:r"
+   "brachioradialis:r",
+   "forearm.flexors:r",
+   "forearm.extensors:r"
   ],
   "arrows": []
  },
@@ -336,10 +367,12 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 1,
   "file": "wrist-extensor-l-1.webp",
   "px": 640,
-  "bytes": 7094,
-  "mode": "clay",
+  "bytes": 8750,
+  "mode": "work",
   "tinted": [
-   "forearms:l"
+   "brachioradialis:l",
+   "forearm.flexors:l",
+   "forearm.extensors:l"
   ],
   "arrows": []
  },
@@ -351,10 +384,12 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 1,
   "file": "wrist-extensor-r-1.webp",
   "px": 640,
-  "bytes": 6848,
-  "mode": "clay",
+  "bytes": 8374,
+  "mode": "work",
   "tinted": [
-   "forearms:r"
+   "brachioradialis:r",
+   "forearm.flexors:r",
+   "forearm.extensors:r"
   ],
   "arrows": []
  },
@@ -366,7 +401,7 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 2,
   "file": "thread-the-needle-l-1.webp",
   "px": 640,
-  "bytes": 9988,
+  "bytes": 9990,
   "mode": "clay",
   "tinted": [],
   "arrows": []
@@ -379,7 +414,7 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 2,
   "file": "thread-the-needle-l-2.webp",
   "px": 640,
-  "bytes": 10668,
+  "bytes": 10642,
   "mode": "clay",
   "tinted": [],
   "arrows": []
@@ -392,7 +427,7 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 2,
   "file": "thread-the-needle-r-1.webp",
   "px": 640,
-  "bytes": 10050,
+  "bytes": 10094,
   "mode": "clay",
   "tinted": [],
   "arrows": []
@@ -405,7 +440,7 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 2,
   "file": "thread-the-needle-r-2.webp",
   "px": 640,
-  "bytes": 10684,
+  "bytes": 10598,
   "mode": "clay",
   "tinted": [],
   "arrows": []
@@ -418,7 +453,7 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 3,
   "file": "hip-90-90-x-1.webp",
   "px": 640,
-  "bytes": 9764,
+  "bytes": 9624,
   "mode": "clay",
   "tinted": [],
   "arrows": []
@@ -431,7 +466,7 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 3,
   "file": "hip-90-90-x-2.webp",
   "px": 640,
-  "bytes": 9346,
+  "bytes": 9428,
   "mode": "clay",
   "tinted": [],
   "arrows": []
@@ -444,7 +479,7 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 3,
   "file": "hip-90-90-x-3.webp",
   "px": 640,
-  "bytes": 12050,
+  "bytes": 12012,
   "mode": "clay",
   "tinted": [],
   "arrows": []
@@ -457,10 +492,12 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 2,
   "file": "cossack-squat-x-1.webp",
   "px": 640,
-  "bytes": 9806,
-  "mode": "clay",
+  "bytes": 10492,
+  "mode": "work",
   "tinted": [
-   "adductors:r"
+   "adductor-magnus:r",
+   "adductor-longus:r",
+   "gracilis:r"
   ],
   "arrows": []
  },
@@ -472,10 +509,12 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 2,
   "file": "cossack-squat-x-2.webp",
   "px": 640,
-  "bytes": 10948,
-  "mode": "clay",
+  "bytes": 11422,
+  "mode": "work",
   "tinted": [
-   "adductors:r"
+   "adductor-magnus:r",
+   "adductor-longus:r",
+   "gracilis:r"
   ],
   "arrows": []
  },
@@ -487,10 +526,15 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 1,
   "file": "leg-swing-sagittal-l-1.webp",
   "px": 640,
-  "bytes": 7562,
-  "mode": "clay",
+  "bytes": 8240,
+  "mode": "work",
   "tinted": [
-   "hamstrings:l"
+   "biceps-femoris.long:l",
+   "biceps-femoris.short:l",
+   "semitendinosus:l",
+   "semimembranosus:l",
+   "iliopsoas:l",
+   "sartorius:l"
   ],
   "arrows": [
    {
@@ -572,10 +616,15 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 1,
   "file": "leg-swing-sagittal-r-1.webp",
   "px": 640,
-  "bytes": 7488,
-  "mode": "clay",
+  "bytes": 8154,
+  "mode": "work",
   "tinted": [
-   "hamstrings:r"
+   "biceps-femoris.long:r",
+   "biceps-femoris.short:r",
+   "semitendinosus:r",
+   "semimembranosus:r",
+   "iliopsoas:r",
+   "sartorius:r"
   ],
   "arrows": [
    {
@@ -657,11 +706,15 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 1,
   "file": "leg-swing-frontal-l-1.webp",
   "px": 640,
-  "bytes": 9252,
-  "mode": "clay",
+  "bytes": 10250,
+  "mode": "work",
   "tinted": [
-   "adductors:l",
-   "abductors:l"
+   "adductor-magnus:l",
+   "adductor-longus:l",
+   "gracilis:l",
+   "tensor-fasciae-latae:l",
+   "gluteus-medius:l",
+   "gluteus-minimus:l"
   ],
   "arrows": [
    {
@@ -735,11 +788,15 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 1,
   "file": "leg-swing-frontal-r-1.webp",
   "px": 640,
-  "bytes": 8898,
-  "mode": "clay",
+  "bytes": 9982,
+  "mode": "work",
   "tinted": [
-   "adductors:r",
-   "abductors:r"
+   "adductor-magnus:r",
+   "adductor-longus:r",
+   "gracilis:r",
+   "tensor-fasciae-latae:r",
+   "gluteus-medius:r",
+   "gluteus-minimus:r"
   ],
   "arrows": [
    {
@@ -813,10 +870,12 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 2,
   "file": "lunge-rotation-x-1.webp",
   "px": 640,
-  "bytes": 10838,
+  "bytes": 11430,
   "mode": "work",
   "tinted": [
-   "rectus-femoris:r"
+   "rectus-femoris:r",
+   "iliopsoas:r",
+   "sartorius:r"
   ],
   "arrows": []
  },
@@ -828,10 +887,12 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 2,
   "file": "lunge-rotation-x-2.webp",
   "px": 640,
-  "bytes": 10394,
+  "bytes": 10732,
   "mode": "work",
   "tinted": [
-   "rectus-femoris:r"
+   "rectus-femoris:r",
+   "iliopsoas:r",
+   "sartorius:r"
   ],
   "arrows": []
  },
@@ -843,7 +904,7 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 1,
   "file": "arm-circles-x-1.webp",
   "px": 640,
-  "bytes": 9002,
+  "bytes": 8992,
   "mode": "clay",
   "tinted": [],
   "arrows": [
@@ -1059,10 +1120,12 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 3,
   "file": "worlds-greatest-l-1.webp",
   "px": 640,
-  "bytes": 10532,
+  "bytes": 11160,
   "mode": "work",
   "tinted": [
-   "rectus-femoris:r"
+   "rectus-femoris:r",
+   "iliopsoas:r",
+   "sartorius:r"
   ],
   "arrows": []
  },
@@ -1074,10 +1137,12 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 3,
   "file": "worlds-greatest-l-2.webp",
   "px": 640,
-  "bytes": 10992,
+  "bytes": 11242,
   "mode": "work",
   "tinted": [
-   "rectus-femoris:r"
+   "rectus-femoris:r",
+   "iliopsoas:r",
+   "sartorius:r"
   ],
   "arrows": []
  },
@@ -1089,10 +1154,12 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 3,
   "file": "worlds-greatest-l-3.webp",
   "px": 640,
-  "bytes": 12124,
+  "bytes": 12756,
   "mode": "work",
   "tinted": [
-   "rectus-femoris:r"
+   "rectus-femoris:r",
+   "iliopsoas:r",
+   "sartorius:r"
   ],
   "arrows": []
  },
@@ -1104,10 +1171,12 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 3,
   "file": "worlds-greatest-r-1.webp",
   "px": 640,
-  "bytes": 10796,
+  "bytes": 11298,
   "mode": "work",
   "tinted": [
-   "rectus-femoris:l"
+   "rectus-femoris:l",
+   "iliopsoas:l",
+   "sartorius:l"
   ],
   "arrows": []
  },
@@ -1119,10 +1188,12 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 3,
   "file": "worlds-greatest-r-2.webp",
   "px": 640,
-  "bytes": 11152,
+  "bytes": 11304,
   "mode": "work",
   "tinted": [
-   "rectus-femoris:l"
+   "rectus-femoris:l",
+   "iliopsoas:l",
+   "sartorius:l"
   ],
   "arrows": []
  },
@@ -1134,10 +1205,12 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 3,
   "file": "worlds-greatest-r-3.webp",
   "px": 640,
-  "bytes": 11960,
+  "bytes": 12582,
   "mode": "work",
   "tinted": [
-   "rectus-femoris:l"
+   "rectus-femoris:l",
+   "iliopsoas:l",
+   "sartorius:l"
   ],
   "arrows": []
  },
@@ -1149,10 +1222,13 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 3,
   "file": "inchworm-x-1.webp",
   "px": 640,
-  "bytes": 8132,
-  "mode": "clay",
+  "bytes": 8962,
+  "mode": "work",
   "tinted": [
-   "hamstrings:both"
+   "biceps-femoris.long:both",
+   "biceps-femoris.short:both",
+   "semitendinosus:both",
+   "semimembranosus:both"
   ],
   "arrows": []
  },
@@ -1164,10 +1240,13 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 3,
   "file": "inchworm-x-2.webp",
   "px": 640,
-  "bytes": 11788,
-  "mode": "clay",
+  "bytes": 12730,
+  "mode": "work",
   "tinted": [
-   "hamstrings:both"
+   "biceps-femoris.long:both",
+   "biceps-femoris.short:both",
+   "semitendinosus:both",
+   "semimembranosus:both"
   ],
   "arrows": []
  },
@@ -1179,10 +1258,13 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 3,
   "file": "inchworm-x-3.webp",
   "px": 640,
-  "bytes": 11226,
-  "mode": "clay",
+  "bytes": 11910,
+  "mode": "work",
   "tinted": [
-   "hamstrings:both"
+   "biceps-femoris.long:both",
+   "biceps-femoris.short:both",
+   "semitendinosus:both",
+   "semimembranosus:both"
   ],
   "arrows": []
  },
@@ -1194,7 +1276,7 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 1,
   "file": "band-er-0-l-1.webp",
   "px": 640,
-  "bytes": 9430,
+  "bytes": 9434,
   "mode": "clay",
   "tinted": [],
   "arrows": [
@@ -1245,7 +1327,7 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 1,
   "file": "band-er-0-r-1.webp",
   "px": 640,
-  "bytes": 9902,
+  "bytes": 9936,
   "mode": "clay",
   "tinted": [],
   "arrows": [
@@ -1296,7 +1378,7 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 1,
   "file": "band-pull-apart-x-1.webp",
   "px": 640,
-  "bytes": 10860,
+  "bytes": 10812,
   "mode": "clay",
   "tinted": [],
   "arrows": [
@@ -1400,7 +1482,7 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 1,
   "file": "single-leg-balance-l-1.webp",
   "px": 640,
-  "bytes": 9996,
+  "bytes": 10100,
   "mode": "clay",
   "tinted": [],
   "arrows": []
@@ -1413,7 +1495,7 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "frames": 1,
   "file": "single-leg-balance-r-1.webp",
   "px": 640,
-  "bytes": 9834,
+  "bytes": 9938,
   "mode": "clay",
   "tinted": [],
   "arrows": []
