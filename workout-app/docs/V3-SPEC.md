@@ -1059,7 +1059,9 @@ Recording and heart rate both depend on the Spotter watch app being open, and to
     They are anti-aliased with `fwidth` and fade to the mean tone when closer than about 3 px.
   - Tendons are pale, and borders get grooves.
   - It needs `highp` in the fragment shader [device].
-- **Work map.** It reads an **80 × 32 RGBA8 data texture**: one 8 × 4 tile per muscle and side, with
+- **Work map.** It reads an **80 × 40 RGBA8 data texture** (the 80 × 32 work tiles, one row for the
+  v2 groups and the clay fades, and seven rows of static per-muscle parameters, so the shader needs no
+  per-muscle uniforms; ana.md): one 8 × 4 tile per muscle and side, with
   R = level, G = evidence, B = stabiliser and A = deep.
   - R (level) is ordinal and may be smoothed inside a tile. G, B and A are categories and must never be
     blended, so they are read with `texelFetch` (WebGL2), which does no filtering. R is read with
@@ -1174,6 +1176,19 @@ The changes against today [reg §7]:
 - **hanging leg raise:** lats leave secondary;
 - **skull crusher:** forearms leave secondary;
 - **Romanian deadlift:** upper back leaves secondary.
+
+Eleven more changes, where the maps' A/B evidence or the X5 rule (an isometric stabiliser is level 1 and
+does not count) decides; where only C/D evidence decided, the maps keep today's list (15 alignments,
+`docs/v3-research/derived-lists.md`):
+- **flat barbell bench press, push-up:** upper chest becomes secondary (as the dumbbell bench press already has it);
+- **pec deck:** upper chest becomes secondary (both parts grew about equally in the 12-week trial);
+- **45° back extension:** upper back leaves secondary;
+- **standing overhead press, dip, push-up:** abs leave secondary (isometric, as in the pull-up);
+- **plank:** front delts, glutes and quads leave secondary (isometric stabilisers);
+- **lat pulldown:** traps become secondary (as in the pull-up).
+
+The derived lists therefore differ from today's by more than the first 21 changes; the contract test pins the full
+set (`ALL_CHANGES` = the 21 above + `ADDITIONAL_CHANGES`).
 
 A contract test pins this list. The switch's explainer sheet shows it to the owner before any number
 moves.
