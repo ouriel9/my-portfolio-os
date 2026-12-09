@@ -66,6 +66,22 @@ module Proto {
         return null;
     }
 
+    // A list of whole positive numbers, at most `max` of them (the auto-pace cues [cu]);
+    // null when absent, malformed or empty.
+    function nums(v, max as Number) as Array<Number> or Null {
+        if (!(v instanceof Lang.Array)) {
+            return null;
+        }
+        var out = [] as Array<Number>;
+        for (var i = 0; i < v.size() && out.size() < max; i += 1) {
+            var n = numOrNull(v[i]);
+            if (n != null && n > 0) {
+                out.add(n);
+            }
+        }
+        return out.size() > 0 ? out : null;
+    }
+
     function str(v, fallback as String) as String {
         if (v instanceof Lang.String) {
             return v;
@@ -131,6 +147,15 @@ module Proto {
             return v.toFloat();
         }
         return null;
+    }
+
+    // Both are `hold` commands for the same set (`sk`).
+    function isHoldFor(a, b) as Boolean {
+        if (isCmd(a, "hold") && isCmd(b, "hold")) {
+            var ka = numOrNull(a["sk"]);
+            return ka != null && ka == numOrNull(b["sk"]);
+        }
+        return false;
     }
 
     function isCmd(msg, c as String) as Boolean {

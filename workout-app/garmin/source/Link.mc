@@ -42,9 +42,11 @@ class Link {
     function send(msg as Communications.TransmitType) as Void {
         var n = _queue.size();
         var first = _busy && _aux == null ? 1 : 0; // the head is on its way
-        // A newer absolute reps value replaces one still waiting at the end.
+        // A newer absolute reps value replaces one still waiting at the end; so does a newer
+        // hold target for the same set (auto pace, V3-CONTRACTS §14.2).
         if (n > first && ((Proto.isCmd(msg, "reps") && Proto.isCmd(_queue[n - 1], "reps"))
-                || (Proto.isCmd(msg, "nreps") && Proto.isCmd(_queue[n - 1], "nreps")))) {
+                || (Proto.isCmd(msg, "nreps") && Proto.isCmd(_queue[n - 1], "nreps"))
+                || Proto.isHoldFor(msg, _queue[n - 1]))) {
             _queue[n - 1] = msg;
             return;
         }

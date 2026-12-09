@@ -35,6 +35,9 @@ class Session {
     const UNDO_HINT_MS = 2000;     // LAP in DONE: "Undo: hold BACK"
     const FRESH_STATE_S = 60;      // a state older than this (from the mailbox) starts no recording
     const MENU_GUARD_MS = 1000;    // the menu opens once per hold, whichever event comes first
+    const EDGE_WAIT_MS = 1500;     // auto pace: after a local 0, a state that moved on may come first
+    const HOLD_STEP_S = 10;        // auto pace: UP adds this much to the hold or the countdown
+    const HOLD_MAX_S = 3600;
 
     var txt as Txt;
     var viewVisible as Boolean = false;
@@ -66,10 +69,29 @@ class Session {
     var stepKey as Number or Null = null; // [sk] the set the screen is about
     var autoPace as Boolean = false;      // [au] auto pace (phase 4): the auto button map
     var paused as Boolean = false;        // [pz] auto pace is paused
+    // Stretch auto pace (V3-CONTRACTS §14.3): the side of the hold, the next one, the switch.
+    var side as String = "";              // [lr] "l" | "r" | ""
+    var nextSide as String = "";          // [nlr] the next hold's side (in a hold)
+    var switching as Boolean = false;     // [sw] the next hold is the same item, other side
+    var nextHold as Number = 0;           // [nd] a countdown: the next hold's seconds
+    var cues as Array<Number> or Null = null; // [cu] PNF cue offsets inside the hold (s)
     private var _el0 as Number = 0;       // [el] when received
     private var _rl0 as Number or Null = null; // [rl] when received
     private var _wt0 as Number = 0;       // [wt] when received
     private var _recvAt as Number = 0;    // System.getTimer() when received
+    private var _cntAt as Number = 0;     // the hold / rest counts run from here (moves on resume)
+    private var _pauseAt as Number or Null = null; // auto pace: the counts froze here (pz)
+    private var _edgeKey as Number = -1;  // auto pace: the hold or countdown (sk, phase) that hit 0
+    private var _edgeAt as Number = 0;
+    private var _edgeSent as Number = -1; // ... whose ae / as went out
+    private var _cueKey as Number = -1;
+    private var _cueNext as Number = 0;   // the next cue of this hold to buzz
+    private var _wasAuto as Boolean = false;
+    private var _nextRest as Number or Null = null; // [nrs] the countdown after this hold
+    private var _rolled as Boolean = false; // showing a countdown the phone has not sent yet
+    private var _prevPh as Number = -1;   // the phase before the state being applied
+    private var _ownPress as Boolean = false; // that state answers one of the watch's presses
+    private var _doneBuzzed as Boolean = false; // the last hold's 0 gave the session-done buzz
     private var _lastTs as Number = 0;    // [ts]
     private var _restTotal as Number = 1;
 
@@ -200,7 +222,18 @@ class Session {
 
     // Seconds into the current phase (set timer in WORKING).
     function elapsed(now as Number) as Number {
-        return _el0 + (now - _recvAt) / 1000;
+        return _el0 + (countNow(now) - _cntAt) / 1000;
+    }
+
+    // The clock the counts read: frozen while auto pace is paused.
+    private function countNow(now as Number) as Number {
+        var p = _pauseAt;
+        return p != null ? p : now;
+    }
+
+    // Milliseconds into the hold (auto pace).
+    function elapsedMs(now as Number) as Number {
+        return _el0 * 1000 + (countNow(now) - _cntAt);
     }
 
     function workoutSecs(now as Number) as Number {
@@ -211,7 +244,7 @@ class Session {
     function rlMs(now as Number) as Number or Null {
         var rl = _rl0;
         if (rl != null) {
-            return rl * 1000 - (now - _recvAt);
+            return rl * 1000 - (countNow(now) - _cntAt);
         }
         return null;
     }
@@ -423,6 +456,7 @@ class Session {
             }
             _holdUntil = null;
         }
+        _ownPress = hold != null;
         clearOptimistic();
 
         var wasRest = hasState && phase == Proto.PH_REST;
@@ -435,6 +469,7 @@ class Session {
         var prevSk = stepKey;
         var hadState = hasState;
 
+        _prevPh = hadState ? phase : -1;
         phase = ph;
         exName = Proto.str(d["ex"], "");
         setNo = sn;
@@ -467,6 +502,7 @@ class Session {
         _wt0 = Proto.num(d["wt"], 0) + late;
         rev = rv;
         _recvAt = now;
+        _cntAt = now;
         _lastTs = ts;
         hasState = true;
         target = targetOf(load, reps, timed, secs);
@@ -538,8 +574,38 @@ class Session {
         var nr = Proto.numOrNull(d["nr"]);
         keepNreps(sk, nr, now);
         oneTap = Proto.num(d["ot"], 0) == 1;
+        var wasAuto = _wasAuto;
+        var wasSwitch = switching;
         autoPace = Proto.num(d["au"], 0) == 1;
         paused = Proto.num(d["pz"], 0) == 1;
+        _pauseAt = null;
+        if (autoPace && paused) {
+            // el / rl came frozen at the pause: no time in transit to add
+            _pauseAt = now;
+            _el0 -= late;
+            var r0 = _rl0;
+            if (r0 != null) {
+                _rl0 = r0 + late;
+            }
+        }
+        side = Proto.str(d["lr"], "");
+        nextSide = Proto.str(d["nlr"], "");
+        switching = Proto.num(d["sw"], 0) == 1;
+        nextHold = Proto.num(d["nd"], 0);
+        _nextRest = Proto.numOrNull(d["nrs"]);
+        cues = Proto.nums(d["cu"], 8);
+        _rolled = false;
+        if (phase == Proto.PH_DONE && wasAuto) {
+            if (!_doneBuzzed) {
+                Feedback.buzz(3, Feedback.LONG_MS); // the guided session is done (V3-SPEC §9.5)
+            }
+        } else if (wasAuto && autoPace && !_ownPress && prevSk != null) {
+            autoBoundary(prevSk * 8 + _prevPh, sk, wasSwitch);
+        }
+        _wasAuto = autoPace;
+        if (phase != Proto.PH_DONE && (sk == null || sk * 8 + phase != _edgeKey)) {
+            _doneBuzzed = false;
+        }
         memo = Proto.str(d["mm"], "");
         isPr = Proto.num(d["pr"], 0) == 1;
         nextReps = nr;
@@ -691,6 +757,7 @@ class Session {
             openMenu();
         }
 
+        checkAuto(now);
         checkRestEnd(now);
 
         var until = _toastUntil;
@@ -712,7 +779,7 @@ class Session {
 
     // Buzz once when the local rest count crosses zero.
     private function checkRestEnd(now as Number) as Void {
-        if (!isActive() || phase != Proto.PH_REST) {
+        if (!isActive() || phase != Proto.PH_REST || autoPace) {
             _prevRlMs = null;
             return;
         }
@@ -724,6 +791,212 @@ class Session {
             _dirty = true;
         }
         _prevRlMs = cur;
+    }
+
+    // ---- Auto pace (V3-SPEC §9.6, V3-CONTRACTS §14.5) -------------------------
+    // The watch counts the hold and the countdown down from the last state. At 0 it vibrates
+    // (§9.5), waits EDGE_WAIT_MS for a state that moved on, then sends `ae` / `as` with the
+    // step key, once per (sk, phase). The phone applies it only while its cursor is still
+    // there, so whichever side advances first wins.
+
+    // Milliseconds left in the hold or the countdown; null outside them.
+    function autoLeftMs(now as Number) as Number or Null {
+        if (phase == Proto.PH_WORKING) {
+            return secs * 1000 - elapsedMs(now);
+        }
+        if (phase == Proto.PH_REST) {
+            return rlMs(now);
+        }
+        return null;
+    }
+
+    // Whole seconds left (rounded up, never below 0).
+    function autoLeft(now as Number) as Number {
+        var ms = autoLeftMs(now);
+        if (ms == null || ms <= 0) {
+            return 0;
+        }
+        return (ms + 999) / 1000;
+    }
+
+    // Share still left, 0..1 (the ring).
+    function autoFrac(now as Number) as Float {
+        var ms = autoLeftMs(now);
+        var total = phase == Proto.PH_WORKING ? secs : _restTotal;
+        if (ms == null || ms <= 0 || total <= 0) {
+            return 0.0;
+        }
+        var f = ms.toFloat() / (total * 1000).toFloat();
+        return f > 1.0 ? 1.0 : f;
+    }
+
+    private function checkAuto(now as Number) as Void {
+        var sk = stepKey;
+        if (!isActive() || !autoPace || paused || sk == null) {
+            return;
+        }
+        var left = autoLeftMs(now);
+        if (left == null) {
+            return;
+        }
+        var key = sk * 8 + phase;
+        if (phase == Proto.PH_WORKING) {
+            checkCues(key, now);
+        }
+        if (left > 0) {
+            if (left > EDGE_WAIT_MS && _edgeKey == key) {
+                // +10 s after the 0, or a resume: this hold or countdown reaches 0 again later
+                _edgeKey = -1;
+                _edgeSent = -1;
+                _doneBuzzed = false;
+            }
+            return;
+        }
+        if (_edgeKey != key) {
+            _edgeKey = key;
+            _edgeAt = now;
+            edgeBuzz();
+            _dirty = true;
+            return;
+        }
+        if (_edgeSent != key && !_rolled && now - _edgeAt >= EDGE_WAIT_MS && _holdUntil == null) {
+            _edgeSent = key;
+            _link.send(Proto.cmdSk(phase == Proto.PH_WORKING ? "ae" : "as", null, rev, sk));
+            hold(now);
+            rollOver(now);
+        }
+    }
+
+    // §9.5: a hold ends → 2 short (the last one: the session is done, 3 long); a countdown ends
+    // into the same item's next side → 1 short (the hold starts), into a new item → 1 long.
+    private function edgeBuzz() as Void {
+        if (phase == Proto.PH_WORKING && nextText.length() == 0 && _nextRest == null) {
+            Feedback.buzz(3, Feedback.LONG_MS);
+            _doneBuzzed = true;
+        } else if (phase == Proto.PH_WORKING) {
+            Feedback.buzz(2, Feedback.SHORT_MS);
+        } else if (switching) {
+            Feedback.buzz(1, Feedback.SHORT_MS);
+        } else {
+            Feedback.buzz(1, Feedback.LONG_MS);
+        }
+    }
+
+    // The phone crossed a boundary before the watch's own count did (it ran a little ahead, or
+    // a press on the phone): the same vibration as at a local 0, once.
+    private function autoBoundary(prevKey as Number, sk as Number or Null, wasSwitch as Boolean) as Void {
+        if (sk == null || _edgeKey == prevKey || sk * 8 + phase == prevKey) {
+            return;
+        }
+        if (_prevPh == Proto.PH_WORKING && phase == Proto.PH_REST) {
+            Feedback.buzz(2, Feedback.SHORT_MS);
+        } else if (phase == Proto.PH_WORKING && _prevPh == Proto.PH_REST) {
+            Feedback.buzz(1, wasSwitch ? Feedback.SHORT_MS : Feedback.LONG_MS);
+        }
+    }
+
+    // After `ae` / `as`: the next boundary shows at once (V3-CONTRACTS §14.3); the phone's state
+    // confirms it. A hold rolls into the countdown `nrs` names (none after the last hold, or
+    // with no countdown: the phone's state comes first). That countdown's step key is not known
+    // until the phone sends it, so it sends no `as` of its own.
+    private function rollOver(now as Number) as Void {
+        if (phase == Proto.PH_WORKING) {
+            var nr = _nextRest;
+            if (nr == null || nr <= 0) {
+                return;
+            }
+            _optPh = phase;
+            _optSn = setNo;
+            _optEn = exNo;
+            phase = Proto.PH_REST;
+            _el0 = 0;
+            _rl0 = nr;
+            _restTotal = nr;
+            nextHold = secs;
+            side = nextSide;
+            nextSide = "";
+            exName = nextName();
+            _rolled = true;
+        } else {
+            if (nextHold <= 0) {
+                return;
+            }
+            _optPh = phase;
+            _optSn = setNo;
+            _optEn = exNo;
+            phase = Proto.PH_WORKING;
+            _el0 = 0;
+            _rl0 = null;
+            secs = nextHold;
+            nextText = "";
+            _nextRest = null;
+        }
+        _cntAt = now;
+        _pauseAt = null;
+        _dirty = true;
+    }
+
+    // A PNF cue inside the hold (push → relax): 1 short, once each. Cues already behind the
+    // count when the hold is first seen are skipped, never buzzed late.
+    private function checkCues(key as Number, now as Number) as Void {
+        var cs = cues;
+        if (cs == null) {
+            return;
+        }
+        var e = elapsedMs(now);
+        if (_cueKey != key) {
+            _cueKey = key;
+            _cueNext = 0;
+            while (_cueNext < cs.size() && cs[_cueNext] * 1000 <= e) {
+                _cueNext += 1;
+            }
+            return;
+        }
+        if (_cueNext < cs.size() && e >= cs[_cueNext] * 1000) {
+            _cueNext += 1;
+            Feedback.buzz(1, Feedback.SHORT_MS);
+        }
+    }
+
+    // UP: 10 s more for the hold or the countdown, sent as the new total (absolute, X16) and
+    // shown at once. Quick presses send 40 then 50 (Link keeps the newest one still queued);
+    // the phone's dedupe drops only a repeat of the same total.
+    private function addHold(now as Number) as Void {
+        var sk = stepKey;
+        if (sk == null) {
+            return;
+        }
+        var total = phase == Proto.PH_WORKING ? secs : _restTotal;
+        var v = total + HOLD_STEP_S;
+        if (v > HOLD_MAX_S) {
+            v = HOLD_MAX_S;
+        }
+        if (v == total) {
+            return;
+        }
+        if (phase == Proto.PH_WORKING) {
+            secs = v;
+        } else {
+            var rl = _rl0;
+            if (rl != null) {
+                _rl0 = rl + (v - total);
+            }
+            _restTotal = v;
+        }
+        _link.send(Proto.cmdSk("hold", v, rev, sk));
+        hold(now);
+        Feedback.tap();
+    }
+
+    // "Right" / "Left" / "" (the side of [lr] or [nlr]).
+    function sideWord(code as String) as String {
+        if (code.equals("l")) {
+            return txt.left;
+        }
+        if (code.equals("r")) {
+            return txt.right;
+        }
+        return "";
     }
 
     private function restAlerted() as Boolean {
@@ -739,7 +1012,9 @@ class Session {
     private function frameKey(now as Number) as Number {
         var k = 0;
         if (isActive()) {
-            if (phase == Proto.PH_REST) {
+            if (autoPace && (phase == Proto.PH_REST || phase == Proto.PH_WORKING)) {
+                k = autoLeft(now);
+            } else if (phase == Proto.PH_REST) {
                 k = restShown(now) * 2 + (overtime(now) ? 1 : 0);
             } else if (phase == Proto.PH_DONE) {
                 k = workoutSecs(now);
@@ -805,6 +1080,8 @@ class Session {
             showToastFor(txt.undoHint, UNDO_HINT_MS, now);
         } else if (a == ButtonMap.A_PAUSE) {
             togglePause();
+        } else if (a == ButtonMap.A_HOLD) {
+            addHold(now);
         }
         _dirty = true;
         return true;
@@ -838,6 +1115,11 @@ class Session {
         _el0 = 0;
         _rl0 = null;
         _recvAt = now;
+        _cntAt = now;
+        _pauseAt = null;
+        if (autoPace && _optPh == Proto.PH_REST && nextHold > 0) {
+            secs = nextHold; // the countdown's next hold, until the phone's state shows it
+        }
         _prevRlMs = null;
     }
 
@@ -960,9 +1242,17 @@ class Session {
         if (!isActive() || !autoPace) {
             return;
         }
+        var now = System.getTimer();
         sendCmd(paused ? "resume" : "pause", null);
+        var p = _pauseAt;
+        if (paused && p != null) {
+            _cntAt += now - p; // the counts go on from where they froze
+            _pauseAt = null;
+        } else if (!paused) {
+            _pauseAt = now;
+        }
         paused = !paused;
-        hold(System.getTimer());
+        hold(now);
         _dirty = true;
     }
 

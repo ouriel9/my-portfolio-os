@@ -115,7 +115,7 @@ label(PH_IDLE, false, 0, true, false, false, L_NONE, 'outside a workout: no hint
 label(PH_IDLE, false, 0, false, true, true, L_NONE, 'outside a workout: no hint, whatever the keys')
 label(PH_WORKING, false, 3, true, true, false, L_PAUSE, 'auto pace: Pause')
 label(PH_REST, false, 3, true, true, true, L_RESUME, 'auto pace, paused: Resume')
-label(PH_READY, false, 0, false, true, false, L_PAUSE, 'auto pace overrides the first-set Start')
+label(PH_READY, false, 0, false, true, false, L_START, 'auto pace, READY: START starts the first hold')
 label(PH_DONE, false, 9, true, true, false, L_FINISH, 'auto pace, DONE: Finish')
 // A v2 phone (no ot): the v2 map's START.
 label(PH_READY, false, 3, false, false, false, L_START, 'v2 READY: Start')

@@ -55,4 +55,11 @@
     <string id="Resume">Resume</string>
     <string id="GoesOn">The workout goes on on the phone</string>
     <string id="HintUp">Hold UP = menu</string>
+
+    <!-- Stretch auto pace (V3-SPEC §9.6, V3-CONTRACTS §14.5). -->
+    <string id="Left">Left</string>
+    <string id="Right">Right</string>
+    <string id="SwitchSide">Switch</string>
+    <string id="LastHold">Last hold</string>
+    <string id="Paused">Paused</string>
 </strings>

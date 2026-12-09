@@ -50,6 +50,11 @@ class Txt {
     var resume as String;
     var goesOn as String;
     var hintUp as String;
+    var left as String;       // stretch auto pace: the side of the hold
+    var right as String;
+    var switchSide as String;
+    var lastHold as String;
+    var paused as String;
     var rtl as Boolean; // the strings read right to left (Hebrew)
 
     function initialize() {
@@ -97,6 +102,11 @@ class Txt {
         resume = WatchUi.loadResource(Rez.Strings.Resume) as String;
         goesOn = WatchUi.loadResource(Rez.Strings.GoesOn) as String;
         hintUp = WatchUi.loadResource(Rez.Strings.HintUp) as String;
+        left = WatchUi.loadResource(Rez.Strings.Left) as String;
+        right = WatchUi.loadResource(Rez.Strings.Right) as String;
+        switchSide = WatchUi.loadResource(Rez.Strings.SwitchSide) as String;
+        lastHold = WatchUi.loadResource(Rez.Strings.LastHold) as String;
+        paused = WatchUi.loadResource(Rez.Strings.Paused) as String;
         rtl = (WatchUi.loadResource(Rez.Strings.Rtl) as String).equals("1");
     }
 }

@@ -54,6 +54,7 @@ class MainView extends WatchUi.View {
     const S_WORKING = 7;
     const S_READY = 8;    // v2
     const S_DONE = 9;
+    const S_AUTO = 10;    // stretch auto pace: a hold or the countdown before one
 
     // Per-frame geometry.
     private var _h as Number = 454;
@@ -86,7 +87,7 @@ class MainView extends WatchUi.View {
         var now = System.getTimer();
         var s = _s;
         var screen = screenOf(now);
-        var ring = screen == S_REST || screen == S_REST_OT;
+        var ring = screen == S_REST || screen == S_REST_OT || screen == S_AUTO;
 
         // The menu sign and the START hint first as boxes, so no text row covers them.
         var ringPen = _h / 42;
@@ -118,6 +119,8 @@ class MainView extends WatchUi.View {
             drawWorking(dc, now);
         } else if (screen == S_READY) {
             drawReady(dc, now);
+        } else if (screen == S_AUTO) {
+            drawAuto(dc, now);
         } else {
             drawDone(dc, now);
         }
@@ -149,6 +152,9 @@ class MainView extends WatchUi.View {
         }
         if (s.justLogged()) {
             return S_LOGGED;
+        }
+        if (s.autoPace && (s.phase == Proto.PH_WORKING || s.phase == Proto.PH_REST)) {
+            return S_AUTO;
         }
         if (s.phase == Proto.PH_REST) {
             if (!s.oneTap) {
@@ -413,14 +419,86 @@ class MainView extends WatchUi.View {
         Ui.line(dc, _cx, y(0.845), r, s.nextName(), _fTiny, Ui.INK2);
     }
 
+    // ---- Stretch auto pace (V3-SPEC §9.6): the watch counts down on its own ----
+    // A hold: "Right · 1/2" (or "Paused"), the big count, the heart rate, the item, then what
+    // comes next ("Switch · Left", "Next: <item>", "Last hold"). The countdown before a hold:
+    // "Switch" or "Next", the big count, the item and "Left · 30 sec". The ring drains with
+    // the count: green in a hold, yellow in a countdown, grey while paused.
+
+    private function drawAuto(dc as Graphics.Dc, now as Number) as Void {
+        var s = _s;
+        var t = s.txt;
+        var hold = s.phase == Proto.PH_WORKING;
+        var left = s.autoLeft(now);
+        var ringColor = hold ? Ui.GO : Ui.ACCENT;
+        if (s.paused) {
+            ringColor = Ui.INK3;
+        }
+        drawRingIn(dc, s.autoFrac(now), ringColor);
+        var r = textR(true);
+
+        var top = "";
+        var topColor = Ui.INK2;
+        if (s.paused) {
+            top = t.paused;
+            topColor = Ui.ACCENT;
+        } else if (hold) {
+            top = s.sideWord(s.side);
+            if (s.setCount > 1) {
+                var n = fraction(s.setNo, s.setCount);
+                top = top.length() > 0 ? top + " · " + n : n;
+            }
+            if (top.length() == 0) {
+                top = t.exerciseLabel + " " + fraction(s.exNo, s.exCount);
+            }
+        } else {
+            top = s.switching ? t.switchSide : t.nextLabel;
+            topColor = Ui.INK3;
+        }
+        topLine(dc, now, r, top, topColor);
+
+        var clockColor = Ui.INK;
+        if (s.paused) {
+            clockColor = Ui.INK3;
+        } else if (!hold && left <= 5) {
+            clockColor = Ui.ACCENT;
+        }
+        Ui.line(dc, _cx, y(0.33), r, Ui.clock(left), _fRestClock, clockColor);
+        drawBadges(dc, y(0.475), false, s.heartRate(now));
+        Ui.twoLines(dc, y(0.6), r, s.exName, _fSmall, Ui.INK);
+
+        var after = "";
+        if (hold) {
+            if (s.nextText.length() == 0) {
+                after = t.lastHold;
+            } else if (s.switching) {
+                var ns = s.sideWord(s.nextSide);
+                after = ns.length() > 0 ? t.switchSide + " · " + ns : t.switchSide;
+            } else {
+                after = t.nextLabel + ": " + s.nextName();
+            }
+        } else {
+            after = s.sideWord(s.side);
+            if (s.nextHold > 0) {
+                var len = s.nextHold.toString() + " " + t.secsUnit;
+                after = after.length() > 0 ? after + " · " + len : len;
+            }
+        }
+        Ui.line(dc, _cx, y(0.76), r, after, _fTiny, Ui.INK2);
+    }
+
     // The ring drains clockwise from 12 o'clock as the rest runs out.
     private function drawRing(dc as Graphics.Dc, frac as Float) as Void {
+        drawRingIn(dc, frac, Ui.ACCENT);
+    }
+
+    private function drawRingIn(dc as Graphics.Dc, frac as Float, color as Number) as Void {
         var pen = _h / 42;
         var rr = _cy - 12 - pen / 2;
         dc.setPenWidth(pen);
         dc.setColor(Ui.TRACK, Graphics.COLOR_TRANSPARENT);
         dc.drawCircle(_cx, _cy, rr);
-        dc.setColor(Ui.ACCENT, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
         if (frac >= 0.999) {
             dc.drawCircle(_cx, _cy, rr);
         } else {

@@ -80,7 +80,7 @@ const VERIFIED_API = new Set([
   'Graphics.FONT_LARGE', 'Graphics.FONT_NUMBER_MILD', 'Graphics.FONT_NUMBER_MEDIUM',
   'Graphics.FONT_NUMBER_HOT', 'Graphics.FONT_NUMBER_THAI_HOT',
   'Graphics.TEXT_JUSTIFY_CENTER', 'Graphics.TEXT_JUSTIFY_LEFT', 'Graphics.TEXT_JUSTIFY_RIGHT', 'Graphics.TEXT_JUSTIFY_VCENTER',
-  'Lang.Dictionary', 'Lang.Double', 'Lang.Float', 'Lang.Long', 'Lang.Number', 'Lang.String',
+  'Lang.Array', 'Lang.Dictionary', 'Lang.Double', 'Lang.Float', 'Lang.Long', 'Lang.Number', 'Lang.String',
   'Math.sqrt',
   'Sensor.Info', 'Sensor.SENSOR_HEARTRATE', 'Sensor.SensorType', 'Sensor.getInfo',
   'Sensor.setEnabledSensors',

@@ -71,6 +71,10 @@ class Recorder {
     private var _healAt as Number = 0;
     private var _laps as Number = 0;
     private var _lapped as Dictionary<Number, Boolean> = {} as Dictionary<Number, Boolean>;
+    // A flexibility recording (ak: stretch) laps once per item, not per hold (V3-SPEC §9.6):
+    // its laps are keyed on the item (sk / 100), and a lap's seconds sum the item's holds.
+    private var _perItem as Boolean = false;
+    private var _itemSecs as Dictionary<Number, Number> = {} as Dictionary<Number, Number>;
     private var _stepSk as Number or Null = null; // [sk] of the last state
     private var _fExercise as FitContributor.Field or Null = null;
     private var _fSet as FitContributor.Field or Null = null;
@@ -168,11 +172,26 @@ class Recorder {
         if (kg != null && kg > 0.0) {
             load = kg;
         }
+        var lapSecs = secs;
+        if (_perItem) {
+            if (!_lapFresh || ex != _lapEx) {
+                _itemSecs = {} as Dictionary<Number, Number>; // the item's first hold
+            }
+            _itemSecs.put(setNo, secs); // a rest repeats its state: counted once per hold
+            lapSecs = 0;
+            var ks = _itemSecs.keys();
+            for (var i = 0; i < ks.size(); i += 1) {
+                var v = _itemSecs[ks[i]];
+                if (v != null) {
+                    lapSecs += v;
+                }
+            }
+        }
         _lapEx = ex;
         _lapSet = setNo;
         _lapReps = reps;
         _lapKg = load;
-        _lapSecs = secs;
+        _lapSecs = lapSecs;
         _lapFresh = true;
         if (_session != null) {
             var key = ex * 1000 + setNo;
@@ -182,11 +201,12 @@ class Recorder {
     }
 
     // A lap boundary (V3-WORKOUT-UX §2.7) for the set `sk` names: the lap so far closes with the
-    // set logged last and a new one opens. At most one lap per step key; undo removes none.
+    // set logged last and a new one opens. At most one lap per step key (per item in a
+    // flexibility recording); undo removes none.
     function boundary(sk as Number or Null) as Void {
         var s = _session;
-        if (s != null && sk != null && !_lapped.hasKey(sk)) {
-            _lapped.put(sk, true);
+        if (s != null && sk != null && !_lapped.hasKey(lapKey(sk))) {
+            _lapped.put(lapKey(sk), true);
             writeLap();
             try {
                 if (s.addLap()) {
@@ -195,6 +215,10 @@ class Recorder {
             } catch (e) {
             }
         }
+    }
+
+    private function lapKey(sk as Number) as Number {
+        return _perItem ? sk / 100 : sk;
     }
 
     // A button press: no heart-rate batch for HR_QUIET_MS, so the next press finds the link free.
@@ -392,6 +416,8 @@ class Recorder {
     private function startRecording(sid as String, kind as String, ph as Number, sk as Number or Null) as Void {
         _doneSid = sid; // one start per session in this run
         _recSid = sid;
+        _perItem = kind.equals("stretch");
+        _itemSecs = {} as Dictionary<Number, Number>;
         var ok = false;
         if (kind.equals("stretch")) {
             ok = tryCreate(Activity.SPORT_TRAINING, Activity.SUB_SPORT_FLEXIBILITY_TRAINING, 10, 19);
@@ -417,7 +443,7 @@ class Recorder {
         // step key is not known, so the next boundary closes it).
         _lapped = {} as Dictionary<Number, Boolean>;
         if (sk != null && ph != Proto.PH_REST) {
-            _lapped.put(sk, true);
+            _lapped.put(lapKey(sk), true);
         }
         _laps = 1;
         _lapFresh = false;

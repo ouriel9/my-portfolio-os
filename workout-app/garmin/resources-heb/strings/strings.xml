@@ -51,4 +51,10 @@
     <string id="Resume">המשך</string>
     <string id="GoesOn">האימון ממשיך בטלפון</string>
     <string id="HintUp">החזקת UP = תפריט</string>
+
+    <string id="Left">שמאל</string>
+    <string id="Right">ימין</string>
+    <string id="SwitchSide">החלפת צד</string>
+    <string id="LastHold">החזקה אחרונה</string>
+    <string id="Paused">בהשהיה</string>
 </strings>

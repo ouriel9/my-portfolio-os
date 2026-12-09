@@ -36,7 +36,7 @@ for (const prefix of ['A_', 'B_']) {
 }
 
 const { B_START, B_LAP, B_UP, B_DOWN, B_LONG_BACK } = M
-const { A_NONE, A_START, A_FINISH, A_LOG, A_UNDO, A_REPS, A_NREPS, A_CONFIRM_END, A_MENU, A_UNDO_HINT, A_PAUSE } = M
+const { A_NONE, A_START, A_FINISH, A_LOG, A_UNDO, A_REPS, A_NREPS, A_CONFIRM_END, A_MENU, A_UNDO_HINT, A_PAUSE, A_HOLD } = M
 const { PH_IDLE, PH_READY, PH_WORKING, PH_REST, PH_DONE } = P
 const BUTTONS = [B_START, B_LAP, B_UP, B_DOWN, B_LONG_BACK]
 const PHASES = [PH_IDLE, PH_READY, PH_WORKING, PH_REST, PH_DONE]
@@ -91,9 +91,10 @@ expect(B_LONG_BACK, PH_REST, false, 3, false, A_MENU, 'v2 long BACK: the menu')
 for (const ot of [true, false]) {
   for (const ph of [PH_READY, PH_WORKING, PH_REST]) {
     for (const over of [false, true]) {
-      expect(B_START, ph, over, 3, ot, A_PAUSE, 'auto pace: START pauses or resumes', true)
+      const ready = ph === PH_READY
+      expect(B_START, ph, over, 3, ot, ready ? A_START : A_PAUSE, ready ? 'auto pace: START on READY starts the first hold' : 'auto pace: START pauses or resumes', true)
       expect(B_LAP, ph, over, 3, ot, A_UNDO, 'auto pace: BACK undoes', true)
-      expect(B_UP, ph, over, 3, ot, A_NONE, 'auto pace: UP (+10 s) comes with phase 4', true)
+      expect(B_UP, ph, over, 3, ot, ready ? A_NONE : A_HOLD, ready ? 'auto pace: UP on READY: nothing to lengthen' : 'auto pace: UP adds 10 s (cmd hold)', true)
       expect(B_LONG_BACK, ph, over, 3, ot, A_MENU, 'auto pace: long BACK is the menu', true)
     }
   }
@@ -121,6 +122,8 @@ for (const au of [false, true]) {
             if (ot && button === B_LAP && a === A_LOG) failures.push(`${at}: LAP never logs (the Garmin rhythm would log two sets per set)`)
             if (!ot && !au && (a === A_LOG || a === A_NREPS || a === A_UNDO_HINT)) failures.push(`${at}: a v2 phone knows no ${actionName[a]}`)
             if (!au && a === A_PAUSE) failures.push(`${at}: only auto pace pauses`)
+            if ((!au || ph === PH_DONE) && a === A_HOLD) failures.push(`${at}: only an auto-paced hold or countdown takes +10 s`)
+            if (au && a === A_HOLD && button !== B_UP) failures.push(`${at}: +10 s is UP's alone`)
             if (au && (a === A_LOG || a === A_NREPS || a === A_REPS)) failures.push(`${at}: auto pace has no ${actionName[a]}`)
             if (button === B_LONG_BACK && ph !== PH_IDLE && a !== A_MENU) failures.push(`${at}: long BACK is the menu`)
           }

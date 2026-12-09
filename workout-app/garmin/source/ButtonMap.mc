@@ -11,9 +11,10 @@ import Toybox.Lang;
 //   long BACK   the menu (its first item undoes the last set)
 // Without `ot` (a v2 phone): START starts / finishes / confirms the end, BACK
 // undoes, UP / DOWN correct the logged reps in rest.
-// With `au` (auto pace, V3-SPEC §9.6), before DONE: START pauses or resumes, DOWN skips
-// (finish in a hold, start in a countdown), BACK undoes, long BACK is the menu. UP's
-// +10 s needs the watch's own hold count, which comes with phase 4.
+// With `au` (auto pace, V3-SPEC §9.6, V3-CONTRACTS §14.5), before DONE: START pauses or
+// resumes (READY: starts the first hold), DOWN skips (finish in a hold, start in a
+// countdown or READY), UP adds 10 s to the hold or the countdown (cmd hold with the new
+// total), BACK undoes, long BACK is the menu.
 //
 // MenuModel.startLabel names the START action of this map on the screen (owner directive 2).
 //
@@ -39,6 +40,7 @@ module ButtonMap {
     const A_MENU = 8;
     const A_UNDO_HINT = 9;   // DONE: "Undo: hold BACK" for 2 s
     const A_PAUSE = 10;      // auto pace: cmd pause, or resume when paused
+    const A_HOLD = 11;       // auto pace: cmd hold {v: the target + 10 s, sk}
 
     // phase: Proto.PH_*; countdownOver: the watch's own rest count reached 0 (GO
     // in a rest); sd: sets done ([sd]); ot: the last state had `ot`; au: it had `au`.
@@ -89,10 +91,10 @@ module ButtonMap {
         return A_NONE;
     }
 
-    // Auto pace (V3-SPEC §9.6): the phone counts the plan on, the buttons steer it.
+    // Auto pace (V3-SPEC §9.6): the watch counts the holds and countdowns, the buttons steer them.
     function auto(button as Number, phase as Number) as Number {
         if (button == B_START) {
-            return A_PAUSE;
+            return phase == Proto.PH_READY ? A_START : A_PAUSE;
         }
         if (button == B_DOWN) {
             return phase == Proto.PH_WORKING ? A_FINISH : A_START; // skip
@@ -100,7 +102,10 @@ module ButtonMap {
         if (button == B_LAP) {
             return A_UNDO;
         }
-        return A_NONE; // UP: +10 s, phase 4
+        if (button == B_UP && phase != Proto.PH_READY) {
+            return A_HOLD; // +10 s
+        }
+        return A_NONE;
     }
 
     // The v2 map: what the buttons did before `ot`.
