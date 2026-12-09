@@ -23,8 +23,9 @@ describe('weightLabel', () => {
   it('renders loads in both languages', () => {
     expect(weightLabel(80, 'weight_reps', false, 'kg')).toEqual({ he: '80 ק״ג', en: '80 kg' })
     expect(weightLabel(12.5, 'weight_reps', true, 'kg')).toEqual({ he: '12.5 ק״ג לכל יד', en: '12.5 kg/hand' })
-    expect(weightLabel(5, 'bodyweight_reps', false, 'kg')).toEqual({ he: '+5 ק״ג', en: '+5 kg' })
-    expect(weightLabel(-10, 'bodyweight_reps', false, 'kg').en).toBe('−10 kg')
+    // Rule B3: no signed number in Hebrew.
+    expect(weightLabel(5, 'bodyweight_reps', false, 'kg')).toEqual({ he: 'תוספת 5 ק״ג', en: '+5 kg' })
+    expect(weightLabel(-10, 'bodyweight_reps', false, 'kg')).toEqual({ he: 'סיוע 10 ק״ג', en: '−10 kg' })
     expect(weightLabel(0, 'bodyweight_reps', false, 'kg')).toEqual({ he: '', en: '' })
     expect(weightLabel(null, 'weight_reps', false, 'kg')).toEqual({ he: '', en: '' })
     expect(weightLabel(45.36, 'weight_reps', false, 'lb').en).toBe('100 lb')

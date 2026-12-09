@@ -336,13 +336,10 @@ describe('WorkoutSessionPlugin.java', () => {
       expect(plugin, key).toContain(key)
   })
 
-  it('has every v3 card method (contract §10.3) or none of them yet', () => {
-    // FOCUS-NATIVE lands these; until then the JS bridge falls back (never rejects). Once one is
-    // there, all must be: a half-landed plugin would answer some calls and not others.
+  it('has every v3 card method (contract §10.3)', () => {
     const v3 = ['refreshCard', 'openPromotionSettings', 'openSettings', 'restore'] as const satisfies readonly Exclude<keyof WorkoutSessionPlugin, 'addListener'>[]
-    const has = v3.map((m) => new RegExp(`@PluginMethod\s+public void ${m}\(PluginCall call\)`).test(plugin))
-    expect(has.every(Boolean) || !has.some(Boolean), `v3 methods present: ${v3.filter((_, i) => has[i]).join(', ')}`).toBe(true)
-    if (has.every(Boolean)) for (const key of ['"liveCard"', '"card"', '"pendingSave"', '"nativeSeq"', '"reason"']) expect(plugin, key).toContain(key)
+    for (const m of v3) expect(plugin, m).toMatch(new RegExp(`@PluginMethod\\s+public void ${m}\\(PluginCall call\\)`))
+    for (const key of ['"liveCard"', '"card"', '"pendingSave"', '"nativeSeq"', '"reason"']) expect(plugin, key).toContain(key)
   })
 
   it('knows every native command name and source of the reducer', () => {

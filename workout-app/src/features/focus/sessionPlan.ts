@@ -74,7 +74,8 @@ export function weightLabel(kg: number | null, logType: LogType, perHand: boolea
   for (const l of ['he', 'en'] as const) {
     const unit = units === 'kg' ? common[l].kg : common[l].lb
     const hand = perHand && logType === 'weight_reps' ? (l === 'he' ? ` ${PER_HAND.he}` : PER_HAND.en) : ''
-    out[l] = `${sign}${n} ${unit}${hand}`
+    // Rule B3 (V3-WORKOUT-UX §4.19): no signed number in Hebrew; an assisted / added load in words.
+    out[l] = l === 'he' && sign ? `${sign === '−' ? 'סיוע' : 'תוספת'} ${n} ${unit}${hand}` : `${sign}${n} ${unit}${hand}`
   }
   return out
 }

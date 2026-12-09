@@ -936,9 +936,24 @@ export function useFocusController(session: Session): FocusController {
         else void h.remove()
       })
       .catch(noop)
+    // §4.12: saved natively (the DONE card's Save, its dismissal, 10 min in DONE, the stale alarm)
+    // while this screen stayed mounted in the background: native queues nothing for a save, so ask.
+    const nativeSave = () =>
+      void drain()
+        .then(() => bridge.restore())
+        .then((r) => {
+          const s = stateRef.current
+          if (!s || autoFinishRef.current || finishedRef.current) return
+          const sessionId = planRef.current?.sessionId
+          if (!sessionId) return
+          const events = pendingSaveEvents(r, sessionId, Date.now())
+          if (!events) return
+          autoFinishRef.current = r
+          for (const ev of events) run(ev)
+        }, noop)
     const onVisible = () => {
       if (document.visibilityState !== 'visible') return
-      void drain()
+      nativeSave()
       refresh()
     }
     document.addEventListener('visibilitychange', onVisible)
@@ -946,7 +961,7 @@ export function useFocusController(session: Session): FocusController {
     void import('@capacitor/app')
       .then(({ App }) =>
         App.addListener('resume', () => {
-          void drain()
+          nativeSave()
           refresh()
         }),
       )
@@ -962,7 +977,7 @@ export function useFocusController(session: Session): FocusController {
       void cardHandle?.remove()
       document.removeEventListener('visibilitychange', onVisible)
     }
-  }, [bridge, hasState, drain])
+  }, [bridge, hasState, drain, run])
 
   return {
     ready: !!plan && !!state,
