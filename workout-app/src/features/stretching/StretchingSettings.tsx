@@ -36,6 +36,7 @@ export function StretchingSettings() {
           label={t.settingsBackhand}
           detail={s.backhand ? (s.backhand === 'one' ? t.one : t.two) : t.settingsNotAsked}
           onClick={() => setPicker('backhand')}
+          chevron
         />
         <ListRow
           icon={<WarningCircleIcon />}

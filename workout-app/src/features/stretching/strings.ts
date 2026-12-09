@@ -145,6 +145,7 @@ export const stretchStrings = defineStrings({
     historyKcal: 'Energy',
     sessionOfRoutine: 'Stretching session',
     perSideSec: '{side} {sec}',
+    historyMore: '+{n} more',
     /* ── Train ── */
     trainPlanned: 'Stretching today',
     trainStart: 'Start',
@@ -283,6 +284,7 @@ export const stretchStrings = defineStrings({
     historyKcal: 'אנרגיה',
     sessionOfRoutine: 'סשן מתיחות',
     perSideSec: '{side} {sec}',
+    historyMore: 'ועוד {n}',
     trainPlanned: 'מתיחות היום',
     trainStart: 'התחלה',
     trainDone: 'מתיחות הושלמו היום',

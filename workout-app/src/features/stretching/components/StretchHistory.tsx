@@ -31,16 +31,20 @@ export function stretchSummary(session: SessionLike, sets: readonly SetLike[], b
   return { items, durationSec, kcal: energy?.kcal ?? null }
 }
 
-/** Seconds per side of the trained areas: "Posterior shoulder 60 / 30". At most three, then "+n". */
+/**
+ * Seconds per side of the trained areas, the sides as words and the dominant side first:
+ * "Posterior shoulder: right 60 s · left 30 s". At most three, then "+n more".
+ */
 function useTargetLines(session: SessionLike, sets: readonly SetLike[]) {
   const { dominantHand } = useSettings()
   const { text } = useL()
-  const totals = weeklyTotals([session], sets, { from: 0, to: Infinity }, dominantSide(dominantHand))
+  const first = dominantSide(dominantHand)
+  const second = first === 'right' ? 'left' : 'right'
+  const totals = weeklyTotals([session], sets, { from: 0, to: Infinity }, first)
   return trainedTargets(totals).map((id) => {
     const tg = STRETCH_TARGETS.find((x) => x.id === id)!
     const row = totals[id]
-    const [a, b] = tg.dominance ? [row.dominant, row.other] : [row.left, row.right]
-    return { id, name: text(tg.name), a: Math.round(a), b: Math.round(b) }
+    return { id, name: text(tg.name), sides: [first, second] as const, a: Math.round(row[first]), b: Math.round(row[second]) }
   })
 }
 
@@ -49,6 +53,7 @@ export function StretchRow({ session, sets, bodyweightKg }: { session: SessionLi
   const locale = useLocale()
   const sum = stretchSummary(session, sets, bodyweightKg)
   const lines = useTargetLines(session, sets)
+  const sec = locale === 'he' ? 'שנ׳' : 's'
   const date = fmtDate(session.startedAt, locale, {
     weekday: 'short',
     day: 'numeric',
@@ -80,9 +85,17 @@ export function StretchRow({ session, sets, bodyweightKg }: { session: SessionLi
           <span className="flex flex-col text-caption text-ink-3">
             {lines.slice(0, 3).map((l) => (
               <span key={l.id}>
-                {l.name} <Num value={`${l.a} / ${l.b}`} unit={locale === 'he' ? 'שנ׳' : 's'} />
+                {l.name}:{' '}
+                <Interp text={t.perSideSec} values={{ side: t.side[l.sides[0]].toLowerCase(), sec: <Num value={l.a} unit={sec} /> }} />
+                {' · '}
+                <Interp text={t.perSideSec} values={{ side: t.side[l.sides[1]].toLowerCase(), sec: <Num value={l.b} unit={sec} /> }} />
               </span>
             ))}
+            {lines.length > 3 && (
+              <span>
+                <Interp text={t.historyMore} values={{ n: <Num value={lines.length - 3} /> }} />
+              </span>
+            )}
           </span>
         )}
       </span>
