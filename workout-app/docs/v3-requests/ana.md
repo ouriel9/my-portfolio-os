@@ -161,8 +161,8 @@
   strap, a wall instead of a band, the pull-apart without a band; 18 and 19 with a hand on a wall),
   so their text should name the same set-up. The stretched muscle is tinted `#0099a0`, distinct from
   the working accent; if a legend is shown, it can say "stretched". After a change to the poses
-  (`src/demo3d/clips/stretch`) or to the anatomy layer (for example the SCAP back muscles, which may
-  move items 2, 4 and 13 from the clay look to the work look), regenerate with
+  (`src/demo3d/clips/stretch`) or to the anatomy layer (for example the SCAP back muscles: item 4,
+  the lats, is drawn in the clay look with a tint until the layer draws them), regenerate with
   `node scripts/stretch-stills.mjs` (its own Vite on port 5235) and commit the images and
   `stretchStills.data.ts`.
 - Status: open
