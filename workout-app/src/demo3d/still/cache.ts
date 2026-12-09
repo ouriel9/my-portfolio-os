@@ -8,6 +8,7 @@
  * neighbouring sizes share one image.
  */
 import { MUSCLES } from '@/core/types'
+import type { DisplayRegion } from '@/data/anatomy/display'
 
 export interface ImageSpec {
   clipId: string
@@ -24,6 +25,19 @@ export interface ImageSpec {
   dpr: number
   /** The figure's look (V3-SPEC §8.1): clay (default), muscles or the clip's work map. */
   mode?: 'clay' | 'muscles' | 'work'
+  /**
+   * Work map to paint instead of the clip's own (mode 'work' only), e.g. one side's stretched
+   * muscles in a stretch still (V3-SPEC §9.7). `regionsKey` names it in the cache key.
+   */
+  regions?: readonly DisplayRegion[]
+  regionsKey?: string
+  /**
+   * Frame this box instead of the whole figure (a close still: the wrist stretches). World axes,
+   * metres. The floor disc and the lights stay those of the whole figure.
+   */
+  frameBox?: { min: readonly [number, number, number]; max: readonly [number, number, number] }
+  /** false: no floor disc, only the contact shadow (smaller images with an alpha plane). Default true. */
+  floorDisc?: boolean
 }
 
 /** The viewer's clay and default accent (rig/mannequin-view DEFAULT_BODY_COLOR / DEFAULT_ACCENT,
@@ -63,6 +77,9 @@ export function imageKey(s: ImageSpec): string {
   const parts: (string | number)[] = [s.clipId, wrapPhase(s.phase).toFixed(3), s.view, s.body.toLowerCase(), tint, imagePixels(s.size, s.dpr)]
   // clay keys stay as they were; the other looks are separate images
   if (s.mode && s.mode !== 'clay') parts.push(`m:${s.mode}`)
+  if (s.floorDisc === false) parts.push('nodisc')
+  if (s.frameBox) parts.push(`f:${[...s.frameBox.min, ...s.frameBox.max].map((v) => v.toFixed(3)).join(',')}`)
+  if (s.mode === 'work' && s.regions) parts.push(`r:${s.regionsKey ?? s.regions.map((r) => `${r.region}/${r.side}/${r.level}`).join(',')}`)
   return parts.join('|')
 }
 
