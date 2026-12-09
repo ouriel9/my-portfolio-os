@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
+import android.provider.Settings;
 import android.webkit.WebView;
 import androidx.core.app.NotificationManagerCompat;
 import com.getcapacitor.Bridge;
@@ -25,9 +26,10 @@ import org.json.JSONObject;
 /**
  * JS bridge of the live-workout session (contract: WorkoutSessionBridge in
  * src/native/workoutSession.ts; JS side: src/native/workoutSession.android.ts). Registered in
- * MainActivity. The work happens in WorkoutSession; this class only parses calls, reports
- * whether Spotter is on screen, forwards native presses as 'event', and opens focus mode when the
- * notification is tapped.
+ * MainActivity. The work happens in WorkoutSession (and LiveActivityNotifications for the live
+ * activity, docs/V3-CONTRACTS.md §10.4); this class only parses calls, reports whether Spotter is
+ * on screen, forwards native presses as 'event', the card's rendering as 'card' and the live
+ * activity's presses as 'activity', and opens the route a notification asks for.
  */
 @CapacitorPlugin(
     name = "WorkoutSession",
@@ -107,10 +109,33 @@ public class WorkoutSessionPlugin extends Plugin {
         return appVisible;
     }
 
-    private static String routeOf(Intent i) {
+    /** The routes a notification may open: focus mode, the live activity and its End form. */
+    static String routeOf(Intent i) {
         if (i == null) return null;
         String r = i.getStringExtra(WorkoutNotifications.EXTRA_ROUTE);
-        return WorkoutNotifications.ROUTE_FOCUS.equals(r) ? r : null;
+        if (WorkoutNotifications.ROUTE_FOCUS.equals(r)) return r;
+        if (LiveActivityNotifications.ROUTE_LIVE.equals(r) || LiveActivityNotifications.ROUTE_LIVE_END.equals(r)) return r;
+        return null;
+    }
+
+    /** The card's rendering changed: 'promoted' | 'classic' | 'none' (§10.3). */
+    static void emitCard(String liveCard) {
+        WeakReference<WorkoutSessionPlugin> ref = instance;
+        WorkoutSessionPlugin p = ref != null ? ref.get() : null;
+        if (p == null) return;
+        JSObject data = new JSObject();
+        data.put("liveCard", liveCard);
+        p.notifyListeners("card", data);
+    }
+
+    /** The live activity's Pause / Resume (§10.4), also kept for activityDrain(). */
+    static void emitActivity(JSONArray commands) {
+        WeakReference<WorkoutSessionPlugin> ref = instance;
+        WorkoutSessionPlugin p = ref != null ? ref.get() : null;
+        if (p == null || commands.length() == 0) return;
+        JSObject data = new JSObject();
+        data.put("commands", commands);
+        p.notifyListeners("activity", data);
     }
 
     /** Hash-router navigation (wouter); a focus sub-page (details) is kept. */
@@ -163,10 +188,93 @@ public class WorkoutSessionPlugin extends Plugin {
         call.resolve(r);
     }
 
+    /** stop(o?: {nativeSeq?, reason?: 'save' | 'discard' | 'end'}) (§10.3). */
     @PluginMethod
     public void stop(PluginCall call) {
-        WorkoutSession.stop(getContext());
+        Double seq = call.getDouble("nativeSeq");
+        String reason = call.getString("reason");
+        if (reason != null && !"save".equals(reason) && !"discard".equals(reason) && !"end".equals(reason)) reason = null;
+        WorkoutSession.stop(getContext(), seq != null && !seq.isNaN() ? (Long) Math.round(seq) : null, reason);
         call.resolve();
+    }
+
+    @PluginMethod
+    public void refreshCard(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("liveCard", WorkoutSession.refreshCard(getContext()));
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void restore(PluginCall call) {
+        try {
+            call.resolve(JSObject.fromJSONObject(WorkoutSession.restore(getContext())));
+        } catch (org.json.JSONException e) {
+            JSObject r = new JSObject();
+            r.put("active", false);
+            r.put("pendingSave", false);
+            call.resolve(r);
+        }
+    }
+
+    /** The Live Updates switch of Spotter (Android 16+), else the app's notification settings. */
+    @PluginMethod
+    public void openPromotionSettings(PluginCall call) {
+        boolean opened = Build.VERSION.SDK_INT >= 36 && open(new Intent(Settings.ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS));
+        if (!opened) opened = open(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS));
+        JSObject r = new JSObject();
+        r.put("opened", opened);
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void openSettings(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("opened", open(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)));
+        call.resolve(r);
+    }
+
+    private boolean open(Intent i) {
+        Context ctx = getContext();
+        i.putExtra(Settings.EXTRA_APP_PACKAGE, ctx.getPackageName()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            Activity a = getActivity();
+            if (a != null) a.startActivity(i);
+            else ctx.startActivity(i);
+            return true;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    // ---- live activity (7404 / 7405, §10.4) ----------------------------------------------------
+
+    @PluginMethod
+    public void activityStart(PluginCall call) {
+        if (!LiveActivityNotifications.start(getContext(), call.getData())) {
+            call.reject("sid, type, label and startedAt are required", "INVALID_ARGUMENT");
+            return;
+        }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void activityUpdate(PluginCall call) {
+        LiveActivityNotifications.update(getContext(), call.getData());
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void activityStop(PluginCall call) {
+        LiveActivityNotifications.stop(getContext(), call.getString("sid"));
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void activityDrain(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("commands", LiveActivityNotifications.drain(getContext()));
+        call.resolve(r);
     }
 
     @PluginMethod
@@ -230,7 +338,7 @@ public class WorkoutSessionPlugin extends Plugin {
         if (call != null) call.resolve(permissionStatus());
     }
 
-    /** {notifications, promoted, exactAlarm} (the last one for information: the rest timer's settings flow grants it). */
+    /** {notifications, promoted, exactAlarm, liveCard} (exactAlarm for information: the rest timer's settings flow grants it). */
     private JSObject permissionStatus() {
         Context ctx = getContext();
         NotificationManagerCompat nmc = NotificationManagerCompat.from(ctx);
@@ -255,6 +363,7 @@ public class WorkoutSessionPlugin extends Plugin {
         r.put("notifications", notifications);
         r.put("promoted", promoted);
         r.put("exactAlarm", RestTimerNotifications.canScheduleExact(ctx) ? "granted" : "denied");
+        r.put("liveCard", WorkoutSession.liveCard(ctx));
         return r;
     }
 }

@@ -1,41 +1,144 @@
 package app.forma.training;
 
-import android.app.AlarmManager;
 import android.app.Notification;
-import android.app.NotificationManager;
-import android.app.PendingIntent;
 import android.content.Context;
-import android.content.Intent;
 import android.content.SharedPreferences;
-import android.os.Build;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
+import java.util.Map;
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 /**
- * The live-workout session on the native side (contract: docs/V2-CONTRACTS.md §6, notes:
- * docs/NATIVE-V2.md). Owns the persisted session (plan + last JS snapshot + unacknowledged
- * command queue, in SharedPreferences so the notification buttons, the end-of-rest alarm and a
- * reboot work after process death), the {@link WorkoutMirror}, and every output: the ongoing
- * notification / foreground service, the rest-end alarm and alert, the MediaSession and the
- * Garmin watch link.
+ * The live-workout session on the native side (contracts: docs/V2-CONTRACTS.md §6,
+ * docs/V3-CONTRACTS.md §10; behaviour: docs/V3-WORKOUT-UX.md §4). Owns the persisted session (plan
+ * + last JS snapshot + unacknowledged command queue, in SharedPreferences so the card's buttons,
+ * the end-of-rest alarm and a reboot work after process death), the {@link WorkoutMirror}, and
+ * every output: the card (CLASSIC or LIVE, §4.2) and the foreground service, the rest-end alarm
+ * and alert, the DONE card and the native save, the MediaSession and the Garmin watch link.
  *
- * <p>Threads: plugin calls arrive on Capacitor's plugin thread, notification buttons / alarms /
- * MediaSession / Connect IQ callbacks on the main thread; all state goes through {@link #LOCK}.
- * Lock order: this LOCK may take RestTimerNotifications' lock (alert channel), never the
- * reverse ({@link #coversRest} and {@link #isOpen} are lock-free; RestTimerNotifications calls
+ * <p>Every side effect goes through a {@link Host} ({@link WorkoutSessionHost} on Android, a fake
+ * in WorkoutSessionTest), so the rules (AC-U12, AC-U13) run as plain JUnit tests.
+ *
+ * <p>Two render paths (§4.11): {@link #refreshLocked} for a state change (rv, alarms, media, the
+ * watch, the card) and {@link #repostCardLocked} for periodic re-posts (only the card 7401, at most
+ * {@link #MAX_POSTS_PER_MIN} posts a minute).
+ *
+ * <p>Threads: plugin calls arrive on Capacitor's plugin thread; card buttons, alarms, timers,
+ * MediaSession and Connect IQ callbacks on the main thread; all state goes through {@link #LOCK}.
+ * Lock order: this LOCK may take RestTimerNotifications' lock, never the reverse
+ * ({@link #coversRest} and {@link #isOpen} are lock-free; RestTimerNotifications calls
  * {@link #yieldToRestTimer} only after releasing its own lock).
  *
  * <p>Suspended: a rest set outside focus mode (the classic workout view) makes the session step
- * back ({@link #yieldToRestTimer}): no notification, alarm, service, music buttons or watch
- * state, and presses are ignored, so the rest timer's countdown is the one ongoing notification
- * and nothing acts on a workout that has moved on. The next start() / update() (focus mode is
- * driving again) resumes it.
+ * back ({@link #yieldToRestTimer}): no card, alarm, service, music buttons or watch state, and
+ * presses are ignored. The next start() / update() resumes it.
+ *
+ * <p>Pending save (§4.12): {@link #nativeSaveLocked} keeps plan, snapshot and queue, tells the
+ * watch to save its recording, then shows the SAVED card; JS replays the queue at its next start
+ * ({@code restore()}) and acknowledges with {@code stop({reason: 'save', nativeSeq})}. Native never
+ * deletes an unacknowledged queue.
  */
 final class WorkoutSession {
 
     private WorkoutSession() {}
+
+    /** Every side effect of the session (Android: {@link WorkoutSessionHost}). */
+    interface Host {
+        SharedPreferences prefs();
+
+        long now();
+
+        boolean appVisible();
+
+        boolean watchAppOpen();
+
+        /** A Garmin watch is known to Garmin Connect (the "not recording" hint needs one). */
+        boolean watchKnown();
+
+        /** PowerManager.isInteractive(). */
+        boolean interactive();
+
+        /** A Bluetooth or wired headset is an audio output. */
+        boolean headset();
+
+        boolean canPost();
+
+        /** The §4.2 pre-checks for LIVE (Android 16, the style, the constants, canPostPromoted). */
+        boolean liveEligible(String style, boolean forceLive);
+
+        /** hasPromotableCharacteristics() of a built LIVE card. */
+        boolean promotable(Notification n);
+
+        /** FLAG_PROMOTED_ONGOING of the posted notification {@code id}; null: not posted / unknown. */
+        Boolean promoted(int id);
+
+        Notification card(WorkoutLiveView v, boolean live, boolean requestPromotion, boolean fgs, boolean noRecording);
+
+        Notification done(WorkoutLiveView v, boolean fgs);
+
+        Notification saved(WorkoutMirror.Plan plan, WorkoutMirror.Snapshot snap);
+
+        /** Builds and posts 7302 (LOUD: the owner's rest-done channel and its vibration; QUIET: the silent channel). */
+        void alert(WorkoutLiveView v, boolean loud);
+
+        void post(int id, Notification n);
+
+        void cancel(int id);
+
+        boolean serviceRunning();
+
+        void startService();
+
+        /** {@code detach}: stopForeground(STOP_FOREGROUND_DETACH), the card stays. */
+        void stopService(boolean detach);
+
+        void armAlarm(long endsAt);
+
+        void cancelAlarm();
+
+        void armStale(long at);
+
+        void cancelStale();
+
+        /** Runs {@code r} on the main thread after {@code delayMs}, replacing a pending one with the same key. */
+        void schedule(String key, long delayMs, Runnable r);
+
+        void unschedule(String key);
+
+        void media(WorkoutLiveView v);
+
+        void mediaRelease();
+
+        /** The watch's newest 'state' ({@code active}: a workout is running). */
+        void watch(Map<String, Object> msg, boolean active);
+
+        void emit(List<WorkoutMirror.Command> commands);
+
+        /** The 'card' event: 'promoted' | 'classic' | 'none'. */
+        void emitCard(String liveCard);
+
+        /** RestTimerNotifications.activeRestEndsAt(): -1 none, 0 paused, else its end. */
+        long restTimerActiveEndsAt();
+
+        void restTimerRefresh();
+
+        /** The short rest_done chime through the headset (route NONE, §4.10). */
+        void chime();
+
+        void log(String msg);
+    }
+
+    /** Tests only: replaces the Android host. */
+    static Host testHost;
+
+    private static Host host(Context ctx) {
+        Host t = testHost;
+        return t != null ? t : new WorkoutSessionHost(ctx);
+    }
 
     static final String PREFS = "forma_workout_session";
     private static final String K_ACTIVE = "active";
@@ -56,25 +159,65 @@ final class WorkoutSession {
     private static final String K_JS_REST_ENDS_AT = "jsRestEndsAt";
     /** The session stepped back for a rest set outside focus mode (see the class comment). */
     private static final String K_SUSPENDED = "suspended";
+    /** "sessionId|classic" / "sessionId|live": the §4.2 choice, kept for the session. */
+    private static final String K_STYLE = "style";
+    /** The session id whose LIVE card was seen promoted (no further checks). */
+    private static final String K_PROMOTED = "promotedSession";
+    /** Re-posted after a dismissal: no promotion request until Spotter is opened (§4.13). */
+    private static final String K_NO_PROMO = "noPromotion";
+    /** nativeSave() ran (§4.12): plan, snapshot and queue wait for JS. */
+    private static final String K_PENDING_SAVE = "pendingSave";
+    private static final String K_SAVED_AT = "savedAt";
+    /** The save grace is over: the SAVED card is up. */
+    private static final String K_SAVED_SHOWN = "savedShown";
+    /** stop() without an acknowledgement kept plan, snapshot and queue for restore(). */
+    private static final String K_HELD = "held";
+    /** An earlier session's unacknowledged plan / snapshot / queue, moved aside by a new start(). */
+    private static final String K_ARCHIVE = "archive";
+    /** The watch's idle ls / le (§10.6) and until when they are sent. */
+    private static final String K_LS = "idleSession";
+    private static final String K_LE = "idleEnd";
+    private static final String K_IDLE_UNTIL = "idleUntil";
+    private static final String K_LIVE_CARD = "liveCard";
 
-    private static final int REQ_ALARM = 7430;
-    private static final int REQ_STALE = 7431;
     /** An alarm this much earlier than restEndsAt is stale (the rest was extended): re-arm. */
     private static final long EARLY_TOLERANCE_MS = 1_000L;
     /** A rest that ended longer ago than this gets no alert (e.g. the alarm ran very late). */
     private static final long STALE_ALERT_MS = 2L * 60_000L;
     /**
-     * A session nothing touched for this long is dropped (JS normally calls stop(); this covers a
-     * workout ended where no stop() was sent, or one left open outside focus mode, so the
-     * notification cannot linger). Focus mode touches it on every set and rest. The drop runs on
-     * its own: an inexact alarm ({@link #staleAlarmAt}) ends the session, its notification,
-     * service, music buttons and watch heartbeat, also when nothing else happens.
+     * A session nothing touched for this long is saved natively (§4.12: the stale path keeps the
+     * data; JS replays it at its next start).
      */
     static final long STALE_SESSION_MS = 3L * 60L * 60_000L;
     /** The stale-session alarm goes off this long after the 3 h mark (past the strict check). */
     static final long STALE_ALARM_SLACK_MS = 60_000L;
     /** A rest timer whose end is this close to the session's rest is the same rest (JS aligns them within 50 ms). */
     static final long SAME_REST_MS = 2_000L;
+    /** DONE with no press and the app not visible this long: the native save. */
+    static final long DONE_AUTOSAVE_MS = 10L * 60_000L;
+    /** The watch has this long to answer {@code rec} before the SAVED card. */
+    static final long SAVE_GRACE_MS = 2L * 60_000L;
+    /** The idle ls / le go to the watch for this long. */
+    static final long IDLE_KEYS_MS = 10L * 60_000L;
+    /** LIVE progress while the screen is on. */
+    static final long LIVE_TICK_MS = 5_000L;
+    /** The second FLAG_PROMOTED_ONGOING check after a LIVE post. */
+    static final long PROMOTION_CHECK_MS = 1_000L;
+    /** The card's undo offer ends a little after the 15 s window (the chronometer has moved on). */
+    static final long UNDO_REPOST_SLACK_MS = 250L;
+    /** §4.11: far below the platform's update rate limit. */
+    static final int MAX_POSTS_PER_MIN = 12;
+
+    static final String CARD_PROMOTED = "promoted";
+    static final String CARD_CLASSIC = "classic";
+    static final String CARD_NONE = "none";
+
+    static final String T_UNDO = "undoWindow";
+    static final String T_LIVE = "liveTick";
+    static final String T_PROMO = "promotionCheck";
+    static final String T_DONE = "doneAutosave";
+    static final String T_GRACE = "saveGrace";
+    static final String T_REPOST = "repost";
 
     private static final Object LOCK = new Object();
     private static final WorkoutMirror mirror = new WorkoutMirror();
@@ -86,8 +229,16 @@ final class WorkoutSession {
     private static long touchedAt;
     /** Guarded by LOCK: stepped back for a rest set outside focus mode (persisted). */
     private static boolean suspended;
+    /** Guarded by LOCK: nativeSave() ran (persisted). */
+    private static boolean pendingSave;
     /** Guarded by LOCK: the touchedAt the stale-session alarm is armed for in this process (0 = none). */
     private static long staleArmedFor;
+    /** Guarded by LOCK: times of the recent card posts (the rate limit). */
+    private static final Deque<Long> posts = new ArrayDeque<>();
+    /** Guarded by LOCK: the last restore() returned the archive (the next stop('save') clears it). */
+    private static boolean restoredArchive;
+    /** Guarded by LOCK: the LIVE fallback has been logged once in this process. */
+    private static boolean fallbackLogged;
 
     /** How the rest-end alert goes out ({@link #alertRoute}). */
     static final int ALERT_LOUD = 0;
@@ -97,14 +248,21 @@ final class WorkoutSession {
     /** What a native press does ({@link #pressGate}). */
     static final int PRESS_IGNORE = 0;
     static final int PRESS_APPLY = 1;
-    static final int PRESS_END = 2;
+    /** A press on the card of a session nobody touched for 3 h: the native save (§4.12). */
+    static final int PRESS_SAVE = 2;
+
+    /** When refreshLocked may start the foreground service (§4.12). */
+    static final int START_NEVER = 0;
+    static final int START_IF_VISIBLE = 1;
+    /** A notification press or the exact alarm: the background-start exemptions. */
+    static final int START_ALWAYS = 2;
 
     /** Result of {@link #update}. */
     enum UpdateResult {
         ACCEPTED,
         /** Ignored: an older snapshot than the one held, or not a usable snapshot. */
         IGNORED,
-        /** No session to update (never started, stopped, or dropped as stale): JS should start() again. */
+        /** No session to update (never started, stopped, or saved natively): JS should start() again. */
         NO_SESSION,
     }
 
@@ -117,13 +275,14 @@ final class WorkoutSession {
     }
 
     /** Restores the persisted session once per process. Under LOCK. */
-    private static void ensureLoaded(Context ctx) {
+    private static void ensureLoaded(Host h) {
         if (loaded) return;
         loaded = true;
-        SharedPreferences p = prefs(ctx);
+        SharedPreferences p = h.prefs();
         rv = p.getLong(K_RV, 0L);
         touchedAt = p.getLong(K_TOUCHED, 0L);
         suspended = p.getBoolean(K_SUSPENDED, false);
+        pendingSave = p.getBoolean(K_PENDING_SAVE, false);
         if (!p.getBoolean(K_ACTIVE, false)) return;
         WorkoutMirror.Plan plan = WorkoutSessionJson.plan(WorkoutSessionJson.parse(p.getString(K_PLAN, null)));
         WorkoutMirror.Snapshot snap = WorkoutSessionJson.snapshot(WorkoutSessionJson.parse(p.getString(K_SNAP, null)));
@@ -135,8 +294,24 @@ final class WorkoutSession {
         mirror.restore(plan, snap, queue, p.getLong(K_SEQ, 0L));
     }
 
-    private static void saveQueue(Context ctx) {
-        prefs(ctx)
+    /** Tests only: forget the in-memory session (a new process). */
+    static void resetForTest() {
+        synchronized (LOCK) {
+            loaded = false;
+            mirror.clear();
+            rv = 0L;
+            touchedAt = 0L;
+            suspended = false;
+            pendingSave = false;
+            staleArmedFor = 0L;
+            posts.clear();
+            restoredArchive = false;
+            fallbackLogged = false;
+        }
+    }
+
+    private static void saveQueue(Host h) {
+        h.prefs()
             .edit()
             .putString(K_QUEUE, WorkoutSessionJson.commands(mirror.log()).toString())
             .putLong(K_SEQ, mirror.lastSeq())
@@ -146,10 +321,8 @@ final class WorkoutSession {
     }
 
     /**
-     * Lock-free: does an open session (recently touched, not suspended) show the one ongoing
-     * notification? While it does, the rest timer keeps its own countdown hidden, and a countdown
-     * that JS just started waits a moment, so the session's next snapshot can claim the rest (no
-     * flash of a second notification). RestTimerNotifications asks.
+     * Lock-free: does an open session (recently touched, not suspended, not saved) show the one
+     * ongoing notification? RestTimerNotifications asks.
      */
     static boolean isOpen(Context ctx) {
         try {
@@ -160,43 +333,42 @@ final class WorkoutSession {
         }
     }
 
-    /** Lock-free: an active session that has not stepped back for the rest timer. */
-    private static boolean showing(SharedPreferences p) {
-        return p.getBoolean(K_ACTIVE, false) && !p.getBoolean(K_SUSPENDED, false);
-    }
-
-    /**
-     * Lock-free: does the session's notification already show the rest timer's rest ending at
-     * {@code timerEndsAt} (0 = no running rest)? Only then does the rest timer hide its own
-     * countdown and leave the "rest over" alert to the session (RestTimerNotifications asks).
-     *
-     * <p>It is the same rest when its end matches the rest of the derived state (the notification
-     * as shown, including presses made in it) or of the last JS snapshot (the rest JS started the
-     * timer for, before presses JS has not applied yet). A rest started where the session is not
-     * kept in sync (the classic workout view) matches neither, so it keeps its own countdown and
-     * alert. A suspended session shows nothing, so it covers nothing.
-     */
-    static boolean coversRest(Context ctx, long timerEndsAt) {
-        if (timerEndsAt <= 0L) return false;
+    /** Lock-free: the session was saved natively (the service and the card stay down, §4.12). */
+    static boolean isSaved(Context ctx) {
         try {
-            SharedPreferences p = prefs(ctx);
-            return covers(
-                showing(p),
-                p.getLong(K_TOUCHED, 0L),
-                System.currentTimeMillis(),
-                p.getLong(K_REST_ENDS_AT, 0L),
-                p.getLong(K_JS_REST_ENDS_AT, 0L),
-                timerEndsAt
-            );
+            return prefs(ctx).getBoolean(K_PENDING_SAVE, false);
         } catch (RuntimeException e) {
             return false;
         }
     }
 
+    /** Lock-free: an active session that has not stepped back for the rest timer nor been saved. */
+    private static boolean showing(SharedPreferences p) {
+        return p.getBoolean(K_ACTIVE, false) && !p.getBoolean(K_SUSPENDED, false) && !p.getBoolean(K_PENDING_SAVE, false);
+    }
+
+    /**
+     * Lock-free: does the session's card already show the rest timer's rest ending at
+     * {@code timerEndsAt} (0 = no running rest)? Only then does the rest timer hide its own
+     * countdown and leave the "rest over" alert to the session (RestTimerNotifications asks).
+     */
+    static boolean coversRest(Context ctx, long timerEndsAt) {
+        if (timerEndsAt <= 0L) return false;
+        try {
+            return coversRest(prefs(ctx), System.currentTimeMillis(), timerEndsAt);
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    private static boolean coversRest(SharedPreferences p, long now, long timerEndsAt) {
+        return covers(showing(p), p.getLong(K_TOUCHED, 0L), now, p.getLong(K_REST_ENDS_AT, 0L), p.getLong(K_JS_REST_ENDS_AT, 0L), timerEndsAt);
+    }
+
     /**
      * The decision of {@link #coversRest} (pure, JUnit-tested). Rest ends are epoch ms, 0 = none.
      *
-     * @param mirrorRestEndsAt the rest the notification shows (derived state)
+     * @param mirrorRestEndsAt the rest the card shows (derived state)
      * @param jsRestEndsAt     the rest of the last accepted JS snapshot
      * @param timerEndsAt      the rest timer's running rest
      */
@@ -210,44 +382,56 @@ final class WorkoutSession {
     }
 
     /**
-     * What a notification / music / watch press does (pure, JUnit-tested): nothing without a
-     * session or while it is suspended; a session nobody touched for {@link #STALE_SESSION_MS}
-     * ends instead (a leftover notification of a forgotten workout must not revive it); otherwise
-     * the press is applied and queued.
+     * What a card / music / watch press does (pure, JUnit-tested): nothing without a session, while
+     * it is suspended or already saved; a session nobody touched for {@link #STALE_SESSION_MS} is
+     * saved natively instead (§4.12: a leftover card of a forgotten workout must not revive it, and
+     * its queue is kept); otherwise the press is applied and queued.
      */
     static int pressGate(boolean active, boolean suspended, long touchedAt, long now) {
         if (!active) return PRESS_IGNORE;
-        if (isStaleAt(touchedAt, now)) return PRESS_END;
+        if (isStaleAt(touchedAt, now)) return PRESS_SAVE;
         return suspended ? PRESS_IGNORE : PRESS_APPLY;
     }
 
     /**
      * Whether the rest timer, not this session, gives the "rest over" cue when the session's rest
      * ends (pure, JUnit-tested): a rest timer rest is active that the session does not show.
-     *
-     * @param timerActiveEndsAt RestTimerNotifications.activeRestEndsAt(): -1 none, 0 paused, else its end
-     * @param timerCovered      the session shows that rest ({@link #coversRest})
      */
     static boolean timerOwnsCue(long timerActiveEndsAt, boolean timerCovered) {
-        if (timerActiveEndsAt < 0L) return false; // no rest timer rest (it ended with this rest, or none ran)
-        return timerActiveEndsAt == 0L || !timerCovered; // paused, or a different rest
+        if (timerActiveEndsAt < 0L) return false;
+        return timerActiveEndsAt == 0L || !timerCovered;
     }
 
     /**
-     * How the rest-end alert goes out (pure, JUnit-tested):
-     * <ul>
-     *   <li>{@link #ALERT_NONE} while the Spotter watch app is open ({@link GarminLink#watchAppOpen}):
-     *       it buzzes on the wrist when its own count reaches zero. A phone notification would reach
-     *       the watch a second time through Garmin Connect's smart notifications (a second buzz and
-     *       a popup over the watch app as the next set starts), and Garmin Connect is not known to
-     *       honour {@code setLocalOnly}. The ongoing notification still turns to overtime.</li>
-     *   <li>{@link #ALERT_QUIET} while Spotter is on screen: the in-app cue plays.</li>
-     *   <li>{@link #ALERT_LOUD} otherwise: the rest timer's channel for the user's alert mode.</li>
-     * </ul>
+     * How the rest-end alert goes out (pure, JUnit-tested, §4.10): NONE while the Spotter watch
+     * app is open (it buzzes itself), QUIET while Spotter is on screen, LOUD otherwise.
      */
     static int alertRoute(boolean appVisible, boolean watchAppOpen) {
         if (watchAppOpen) return ALERT_NONE;
         return appVisible ? ALERT_QUIET : ALERT_LOUD;
+    }
+
+    /** Whether the earbud chime plays at a rest end (pure, §4.10): route NONE, the setting on, a headset. */
+    static boolean chimes(int route, boolean earbudChime, boolean headset) {
+        return route == ALERT_NONE && earbudChime && headset;
+    }
+
+    /**
+     * The stored queue is acknowledged (pure, §10.3): nothing queued, or {@code nativeSeq} at or
+     * past the last queued command.
+     */
+    static boolean acknowledged(List<WorkoutMirror.Command> queue, Long nativeSeq) {
+        if (queue == null || queue.isEmpty()) return true;
+        if (nativeSeq == null) return false;
+        long last = 0L;
+        for (WorkoutMirror.Command c : queue) last = Math.max(last, c.seq);
+        return nativeSeq >= last;
+    }
+
+    /** The rate limit (pure): another post fits when fewer than {@link #MAX_POSTS_PER_MIN} were made in the last minute. */
+    static boolean mayPost(Deque<Long> recent, long now) {
+        while (!recent.isEmpty() && now - recent.peekFirst() >= 60_000L) recent.pollFirst();
+        return recent.size() < MAX_POSTS_PER_MIN;
     }
 
     private static long restEndOf(WorkoutMirror.Snapshot s) {
@@ -263,9 +447,10 @@ final class WorkoutSession {
     }
 
     static boolean isActive(Context ctx) {
+        Host h = host(ctx);
         synchronized (LOCK) {
-            ensureLoaded(ctx);
-            return mirror.active();
+            ensureLoaded(h);
+            return mirror.active() && !pendingSave;
         }
     }
 
@@ -278,288 +463,585 @@ final class WorkoutSession {
         WorkoutMirror.Plan plan = WorkoutSessionJson.plan(planJson);
         WorkoutMirror.Snapshot snap = WorkoutSessionJson.snapshot(snapJson);
         if (plan == null || snap == null) return false;
+        Host h = host(ctx);
         synchronized (LOCK) {
-            ensureLoaded(ctx);
+            ensureLoaded(h);
+            SharedPreferences p = h.prefs();
             WorkoutMirror.Plan before = mirror.plan();
             boolean newSession = before == null || !before.sessionId.equals(plan.sessionId);
+            if (newSession) archiveUnacknowledged(h);
             if (!mirror.start(plan, snap)) return false;
-            touchedAt = System.currentTimeMillis();
+            touchedAt = h.now();
             suspended = false; // focus mode is driving again
-            SharedPreferences.Editor e = prefs(ctx)
+            boolean wasSaved = pendingSave;
+            pendingSave = false; // JS drives this session again (it replays the queue itself)
+            SharedPreferences.Editor e = p
                 .edit()
                 .putBoolean(K_ACTIVE, true)
+                .putBoolean(K_HELD, false)
                 .putBoolean(K_SUSPENDED, false)
+                .putBoolean(K_PENDING_SAVE, false)
+                .putBoolean(K_SAVED_SHOWN, false)
                 .putString(K_PLAN, planJson.toString())
                 .putString(K_SNAP, snapJson.toString())
                 .putLong(K_JS_REST_ENDS_AT, restEndOf(snap))
                 .putBoolean(K_MEDIA, plan.mediaControl)
                 .putBoolean(K_GARMIN, plan.garmin);
-            if (newSession) e.remove(K_DISMISSED).remove(K_ALERTED).putBoolean(K_ALERT_SHOWN, false);
+            if (newSession) {
+                e.remove(K_DISMISSED).remove(K_ALERTED).remove(K_NO_PROMO).remove(K_LS).remove(K_LE).remove(K_IDLE_UNTIL).putBoolean(K_ALERT_SHOWN, false);
+                e.remove(K_STYLE).remove(K_PROMOTED);
+            } else if (before != null && (!before.notificationStyle.equals(plan.notificationStyle) || before.debugForceLive != plan.debugForceLive)) {
+                e.remove(K_STYLE).remove(K_PROMOTED); // §10.3: the choice is remade when the setting changed
+            }
             e.apply();
-            saveQueue(ctx);
-            refreshLocked(ctx, true);
+            if (wasSaved) h.unschedule(T_GRACE);
+            saveQueue(h);
+            refreshLocked(h, START_IF_VISIBLE);
         }
         return true;
+    }
+
+    /**
+     * A new session starts while the held one still has unacknowledged commands (JS skipped its
+     * restore()): they are moved aside, never deleted; restore() hands them out. Under LOCK.
+     */
+    private static void archiveUnacknowledged(Host h) {
+        SharedPreferences p = h.prefs();
+        String queue = p.getString(K_QUEUE, null);
+        List<WorkoutMirror.Command> q = WorkoutSessionJson.commands(WorkoutSessionJson.parseArray(queue));
+        if (q.isEmpty() || p.getString(K_PLAN, null) == null) return;
+        try {
+            JSONObject a = new JSONObject();
+            a.put("plan", new JSONObject(p.getString(K_PLAN, "{}")));
+            a.put("snapshot", new JSONObject(p.getString(K_SNAP, "{}")));
+            a.put("commands", new JSONArray(queue));
+            a.put("savedAt", p.getLong(K_SAVED_AT, h.now()));
+            p.edit().putString(K_ARCHIVE, a.toString()).apply();
+            h.log("an unacknowledged queue of " + q.size() + " commands was kept for restore()");
+        } catch (JSONException | RuntimeException ignored) {
+            // unreadable data: nothing to keep
+        }
     }
 
     static UpdateResult update(Context ctx, JSONObject snapJson) {
         WorkoutMirror.Snapshot snap = WorkoutSessionJson.snapshot(snapJson);
         if (snap == null) return UpdateResult.IGNORED;
+        Host h = host(ctx);
         synchronized (LOCK) {
-            ensureLoaded(ctx);
-            // e.g. dropped as stale while a focus page stayed open: JS starts it again with its plan
-            if (!mirror.active()) return UpdateResult.NO_SESSION;
+            ensureLoaded(h);
+            // e.g. saved natively while a focus page stayed open: JS starts it again with its plan
+            if (!mirror.active() || pendingSave) return UpdateResult.NO_SESSION;
             if (!mirror.update(snap)) return UpdateResult.IGNORED;
-            touchedAt = System.currentTimeMillis();
+            touchedAt = h.now();
             suspended = false; // focus mode is driving again
-            prefs(ctx)
-                .edit()
-                .putString(K_SNAP, snapJson.toString())
-                .putLong(K_JS_REST_ENDS_AT, restEndOf(snap))
-                .putBoolean(K_SUSPENDED, false)
-                .apply();
-            saveQueue(ctx);
-            refreshLocked(ctx, true);
+            h.prefs().edit().putString(K_SNAP, snapJson.toString()).putLong(K_JS_REST_ENDS_AT, restEndOf(snap)).putBoolean(K_SUSPENDED, false).apply();
+            saveQueue(h);
+            refreshLocked(h, START_IF_VISIBLE);
         }
         return UpdateResult.ACCEPTED;
     }
 
-    /** stop(): the workout finished or was discarded. */
+    /** {@code stop()} of v2 (no acknowledgement, no reason). */
     static void stop(Context ctx) {
-        long idleRv;
-        boolean wasActive;
+        stop(ctx, null, null);
+    }
+
+    /**
+     * stop(o?: {nativeSeq?, reason?}) (§10.3): the workout finished or was discarded. Plan,
+     * snapshot and queue are cleared only when the queue is acknowledged; otherwise the card and the
+     * service end and the data stays for restore(). {@code reason} 'save' / 'discard' sends the
+     * watch the idle ls / le for 10 minutes.
+     */
+    static void stop(Context ctx, Long nativeSeq, String reason) {
+        Host h = host(ctx);
+        boolean wasShowing;
         synchronized (LOCK) {
-            ensureLoaded(ctx);
-            wasActive = mirror.active();
-            idleRv = ++rv;
-            boolean alertShown = prefs(ctx).getBoolean(K_ALERT_SHOWN, false);
-            mirror.clear();
-            suspended = false;
-            prefs(ctx)
+            ensureLoaded(h);
+            SharedPreferences p = h.prefs();
+            if (restoredArchive && "save".equals(reason) && p.getString(K_ARCHIVE, null) != null) {
+                // the replay was of the archived session (restore() handed it out): only it goes
+                p.edit().remove(K_ARCHIVE).apply();
+                restoredArchive = false;
+                return;
+            }
+            restoredArchive = false;
+            wasShowing = mirror.active() && !suspended && !pendingSave;
+            String sid = mirror.plan() != null ? mirror.plan().sessionId : p.getString(K_LS, null);
+            List<WorkoutMirror.Command> queue = mirror.active()
+                ? new ArrayList<>(mirror.log())
+                : WorkoutSessionJson.commands(WorkoutSessionJson.parseArray(p.getString(K_QUEUE, null)));
+            boolean acked = acknowledged(queue, nativeSeq);
+            rv++;
+            boolean alertShown = p.getBoolean(K_ALERT_SHOWN, false);
+            boolean savedShown = p.getBoolean(K_SAVED_SHOWN, false) || pendingSave;
+            SharedPreferences.Editor e = p
                 .edit()
                 .putBoolean(K_ACTIVE, false)
                 .putBoolean(K_SUSPENDED, false)
-                .remove(K_PLAN)
-                .remove(K_SNAP)
-                .remove(K_QUEUE)
-                .remove(K_SEQ)
                 .remove(K_DISMISSED)
                 .remove(K_ALERTED)
                 .remove(K_REST_ENDS_AT)
                 .remove(K_JS_REST_ENDS_AT)
+                .remove(K_NO_PROMO)
+                .remove(K_STYLE)
+                .remove(K_PROMOTED)
                 .putBoolean(K_ALERT_SHOWN, false)
-                .putLong(K_RV, rv)
-                .apply();
-            cancelAlarm(ctx);
-            cancelStaleAlarm(ctx);
-            cancel(ctx, WorkoutNotifications.ID_ONGOING);
-            if (alertShown) cancel(ctx, WorkoutNotifications.ID_ALERT);
-            WorkoutSessionService.stop(ctx);
+                .putLong(K_RV, rv);
+            if (acked) {
+                e.remove(K_PLAN).remove(K_SNAP).remove(K_QUEUE).remove(K_SEQ).remove(K_HELD).remove(K_PENDING_SAVE).remove(K_SAVED_AT).remove(K_SAVED_SHOWN);
+            } else {
+                e.putBoolean(K_HELD, true);
+                h.log("stop() without an acknowledgement: " + queue.size() + " commands kept for restore()");
+            }
+            if (sid != null && ("save".equals(reason) || "discard".equals(reason))) {
+                e.putString(K_LS, sid).putString(K_LE, reason).putLong(K_IDLE_UNTIL, h.now() + IDLE_KEYS_MS);
+            } else if (reason != null) {
+                e.remove(K_LS).remove(K_LE).remove(K_IDLE_UNTIL);
+            }
+            e.apply();
+            suspended = false;
+            if (acked) pendingSave = false;
+            mirror.clear();
+            unscheduleAll(h);
+            h.cancelAlarm();
+            h.cancelStale();
+            staleArmedFor = 0L;
+            // The card goes; a SAVED card of a save JS has not acknowledged stays until it is.
+            if (acked || !savedShown) h.cancel(WorkoutNotifications.ID_ONGOING);
+            if (alertShown) h.cancel(WorkoutNotifications.ID_ALERT);
+            h.stopService(false);
+            setLiveCardLocked(h, CARD_NONE);
+            h.mediaRelease();
+            if (p.getBoolean(K_GARMIN, true)) h.watch(idleMessage(h, h.now()), false);
         }
-        if (!wasActive) return;
-        WorkoutMedia.release();
-        if (garminEnabled(ctx)) GarminLink.get(ctx).onSessionChanged(null, idleRv);
         // The rest timer may still be running (e.g. a discard mid-rest): show its own countdown again.
-        RestTimerNotifications.refresh(ctx);
+        if (wasShowing) h.restTimerRefresh();
     }
 
     /**
-     * A rest timer countdown is about to be shown for a rest this session does not show: JS set
-     * the rest where the session is not kept in sync (the classic workout view, the "full log")
-     * and did not claim it within RestTimerNotifications' grace period. The workout has moved on
-     * without the session, so it steps back (suspended, see the class comment) and the countdown
-     * becomes the one ongoing notification. Its notification, alert, alarm and service go away,
-     * the music buttons are released and the watch shows idle; plan, snapshot and queue stay for
-     * the next start() / update().
-     *
-     * <p>Called by RestTimerNotifications on the main thread, never under its lock. Does nothing
-     * when the session has claimed the rest meanwhile or the rest timer rest is gone.
+     * restore() (§10.3): what JS needs at its start to finish a workout natively saved, stopped
+     * without an acknowledgement, or still live. Does not mark commands delivered.
+     */
+    static JSONObject restore(Context ctx) {
+        Host h = host(ctx);
+        JSONObject out = new JSONObject();
+        synchronized (LOCK) {
+            ensureLoaded(h);
+            SharedPreferences p = h.prefs();
+            restoredArchive = false;
+            try {
+                boolean active = p.getBoolean(K_ACTIVE, false);
+                boolean held = p.getBoolean(K_HELD, false);
+                String archive = p.getString(K_ARCHIVE, null);
+                if (!active && !held && archive == null) {
+                    out.put("active", false).put("pendingSave", false);
+                    return out;
+                }
+                if (!active && !held) {
+                    JSONObject a = new JSONObject(archive);
+                    JSONObject plan = a.optJSONObject("plan");
+                    out.put("active", false).put("pendingSave", true);
+                    if (plan != null) out.put("sessionId", plan.optString("sessionId", "")).put("plan", plan);
+                    out.put("snapshot", a.optJSONObject("snapshot"));
+                    out.put("commands", a.optJSONArray("commands") != null ? a.optJSONArray("commands") : new JSONArray());
+                    out.put("savedAt", a.optLong("savedAt", 0L));
+                    restoredArchive = true;
+                    return out;
+                }
+                JSONObject plan = WorkoutSessionJson.parse(p.getString(K_PLAN, null));
+                JSONObject snap = WorkoutSessionJson.parse(p.getString(K_SNAP, null));
+                JSONArray commands = WorkoutSessionJson.parseArray(p.getString(K_QUEUE, null));
+                out.put("active", active && !pendingSave);
+                out.put("pendingSave", pendingSave);
+                if (plan != null) out.put("sessionId", plan.optString("sessionId", "")).put("plan", plan);
+                if (snap != null) out.put("snapshot", snap);
+                out.put("commands", commands != null ? commands : new JSONArray());
+                if (pendingSave) out.put("savedAt", p.getLong(K_SAVED_AT, 0L));
+            } catch (JSONException e) {
+                // a field could not be written: what is there goes out
+            }
+        }
+        return out;
+    }
+
+    /**
+     * A rest timer countdown is about to be shown for a rest this session does not show (the rest
+     * was set where the session is not kept in sync): the session steps back (see the class
+     * comment). Called by RestTimerNotifications on the main thread, never under its lock.
      */
     static void yieldToRestTimer(Context ctx) {
-        long idleRv;
+        Host h = host(ctx);
         synchronized (LOCK) {
-            ensureLoaded(ctx);
-            if (!mirror.active() || suspended) return;
-            long timer = RestTimerNotifications.activeRestEndsAt(ctx);
+            ensureLoaded(h);
+            if (!mirror.active() || suspended || pendingSave) return;
+            long timer = h.restTimerActiveEndsAt();
             if (timer < 0L) return; // the rest timer rest ended meanwhile
-            if (timer > 0L && coversRest(ctx, timer)) return; // claimed by a snapshot meanwhile
+            if (timer > 0L && coversRest(h.prefs(), h.now(), timer)) return; // claimed by a snapshot meanwhile
             suspended = true;
-            idleRv = ++rv;
-            SharedPreferences p = prefs(ctx);
+            rv++;
+            SharedPreferences p = h.prefs();
             boolean alertShown = p.getBoolean(K_ALERT_SHOWN, false);
             p.edit().putBoolean(K_SUSPENDED, true).putBoolean(K_ALERT_SHOWN, false).putLong(K_RV, rv).apply();
-            cancelAlarm(ctx);
-            cancel(ctx, WorkoutNotifications.ID_ONGOING);
-            if (alertShown) cancel(ctx, WorkoutNotifications.ID_ALERT);
-            WorkoutSessionService.stop(ctx);
+            unscheduleAll(h);
+            h.cancelAlarm();
+            h.cancel(WorkoutNotifications.ID_ONGOING);
+            if (alertShown) h.cancel(WorkoutNotifications.ID_ALERT);
+            h.stopService(false);
+            setLiveCardLocked(h, CARD_NONE);
+            h.mediaRelease();
+            if (p.getBoolean(K_GARMIN, true)) h.watch(WorkoutWatch.idle(h.now(), rv), false);
         }
-        WorkoutMedia.release();
-        if (garminEnabled(ctx)) GarminLink.get(ctx).onSessionChanged(null, idleRv);
     }
 
     /** Commands JS has not been given yet (oldest first); they stay queued until a snapshot acknowledges them. */
     static List<WorkoutMirror.Command> drain(Context ctx) {
+        Host h = host(ctx);
         synchronized (LOCK) {
-            ensureLoaded(ctx);
+            ensureLoaded(h);
             return mirror.drain();
         }
     }
 
     /** The plugin loaded (app start): the next drain returns every unacknowledged command again. */
     static void onBridgeLoaded(Context ctx) {
+        Host h = host(ctx);
         synchronized (LOCK) {
-            ensureLoaded(ctx);
+            ensureLoaded(h);
             mirror.resetDelivery();
-            if (mirror.active()) refreshLocked(ctx, true); // e.g. after a force-stop the notification is gone
+            if (mirror.active()) refreshLocked(h, START_IF_VISIBLE); // e.g. after a force-stop the card is gone
         }
     }
 
     /**
-     * A page (re)load started in the same bridge (location.reload(), a renderer restart): the old
-     * JS context is gone, together with any command it drained but never acknowledged, so the
-     * next drain returns every unacknowledged command again.
+     * A page (re)load started in the same bridge: the old JS context is gone, together with any
+     * command it drained but never acknowledged, so the next drain returns them all again.
      */
     static void onPageStarted(Context ctx) {
+        Host h = host(ctx);
         synchronized (LOCK) {
-            ensureLoaded(ctx);
+            ensureLoaded(h);
             mirror.resetDelivery();
         }
     }
 
     static void setMediaControl(Context ctx, boolean enabled) {
+        Host h = host(ctx);
         synchronized (LOCK) {
-            ensureLoaded(ctx);
-            prefs(ctx).edit().putBoolean(K_MEDIA, enabled).apply();
+            ensureLoaded(h);
+            h.prefs().edit().putBoolean(K_MEDIA, enabled).apply();
             if (mirror.plan() != null) mirror.plan().mediaControl = enabled;
-            if (mirror.active()) refreshLocked(ctx, true);
+            if (mirror.active()) refreshLocked(h, START_IF_VISIBLE);
         }
-        if (!enabled) WorkoutMedia.release();
+        if (!enabled) h.mediaRelease();
     }
 
     static void setGarminEnabled(Context ctx, boolean enabled) {
+        Host h = host(ctx);
         synchronized (LOCK) {
-            ensureLoaded(ctx);
-            prefs(ctx).edit().putBoolean(K_GARMIN, enabled).apply();
+            ensureLoaded(h);
+            h.prefs().edit().putBoolean(K_GARMIN, enabled).apply();
             if (mirror.plan() != null) mirror.plan().garmin = enabled;
         }
         GarminLink.get(ctx).setEnabled(enabled);
         synchronized (LOCK) {
-            if (mirror.active()) refreshLocked(ctx, true);
+            if (mirror.active()) refreshLocked(h, START_IF_VISIBLE);
         }
     }
 
-    /** The app came to the foreground: the foreground service may start now (Android 12+ rule). */
+    /** The app came to the foreground: the service may start; a dismissed LIVE card may ask for promotion again (§4.13). */
     static void onAppVisible(Context ctx) {
+        Host h = host(ctx);
         synchronized (LOCK) {
-            ensureLoaded(ctx);
-            if (mirror.active()) refreshLocked(ctx, true);
+            ensureLoaded(h);
+            h.prefs().edit().remove(K_NO_PROMO).apply();
+            if (mirror.active()) refreshLocked(h, START_IF_VISIBLE);
+        }
+    }
+
+    /** refreshCard() (§10.3): remakes the §4.2 choice (e.g. back from the promotion settings) and re-posts the card. */
+    static String refreshCard(Context ctx) {
+        Host h = host(ctx);
+        synchronized (LOCK) {
+            ensureLoaded(h);
+            if (!mirror.active() || suspended || pendingSave) {
+                setLiveCardLocked(h, CARD_NONE);
+                return CARD_NONE;
+            }
+            h.prefs().edit().remove(K_STYLE).remove(K_PROMOTED).apply();
+            posts.clear(); // asked for by the owner: not rate limited
+            repostCardLocked(h);
+            return h.prefs().getString(K_LIVE_CARD, CARD_NONE);
+        }
+    }
+
+    /** The 'card' value as last decided. */
+    static String liveCard(Context ctx) {
+        Host h = host(ctx);
+        synchronized (LOCK) {
+            ensureLoaded(h);
+            if (!h.canPost()) return CARD_NONE;
+            return h.prefs().getString(K_LIVE_CARD, CARD_NONE);
         }
     }
 
     // =========================================================================================
-    // Native presses (notification buttons, MediaSession, watch) — main thread
+    // Native presses (card buttons, MediaSession, watch): main thread
     // =========================================================================================
 
     static void press(Context ctx, String c, Double v, String source, String sessionId) {
+        press(ctx, c, v, null, null, null, false, source, sessionId);
+    }
+
+    /** The receiver's vibration for a card press ({@link #pressFromCard}). */
+    static final int FEEDBACK_NONE = 0;
+    static final int FEEDBACK_CLICK = 1;
+    static final int FEEDBACK_DOUBLE = 2;
+
+    /**
+     * A press: {@code id} the set the surface showed, {@code r} reps, {@code w} load (with
+     * {@code hasW}; null = bodyweight). Applied through the mirror, queued for JS, emitted.
+     */
+    static void press(Context ctx, String c, Double v, String id, Double r, Double w, boolean hasW, String source, String sessionId) {
+        pressInternal(host(ctx), c, v, id, r, w, hasW, source, sessionId);
+    }
+
+    /** A card button or pill (the receiver): the press, and the vibration it earned. */
+    static int pressFromCard(Context ctx, String c, Double v, String id, Double r, Double w, boolean hasW, String sessionId) {
+        return pressInternal(host(ctx), c, v, id, r, w, hasW, WorkoutMirror.SRC_NOTIFICATION, sessionId);
+    }
+
+    private static int pressInternal(Host h, String c, Double v, String id, Double r, Double w, boolean hasW, String source, String sessionId) {
+        if (c == null) return FEEDBACK_NONE;
         WorkoutMirror.Command cmd;
-        int gate;
+        int feedback;
         synchronized (LOCK) {
-            ensureLoaded(ctx);
-            long now = System.currentTimeMillis();
-            // Decided before the press touches the session: a press on the leftover notification of a
-            // workout nobody touched for 3 h ends it rather than reviving it.
-            gate = pressGate(mirror.active(), suspended, touchedAt, now);
-            if (gate != PRESS_APPLY) {
-                cmd = null;
-            } else if (sessionId != null && !sessionId.isEmpty() && !sessionId.equals(mirror.plan().sessionId)) {
-                return; // a button of an earlier workout
-            } else {
-                cmd = mirror.press(c, v, now, source);
-                if (cmd == null) return;
-                touchedAt = cmd.at;
-                saveQueue(ctx);
-                refreshLocked(ctx, true);
+            ensureLoaded(h);
+            long now = h.now();
+            // Decided before the press touches the session: a press on the leftover card of a
+            // workout nobody touched for 3 h saves it natively rather than reviving it.
+            int gate = pressGate(mirror.active() && !pendingSave, suspended, touchedAt, now);
+            if (gate == PRESS_SAVE) {
+                nativeSaveLocked(h, "stale");
+                return FEEDBACK_NONE;
             }
+            if (gate != PRESS_APPLY) return FEEDBACK_NONE;
+            if (sessionId != null && !sessionId.isEmpty() && !sessionId.equals(mirror.plan().sessionId)) return FEEDBACK_NONE; // an earlier workout's button
+            if (WorkoutCopy.C_SAVE.equals(c)) {
+                // the DONE card's [שמירה] or its dismissal (§4.12)
+                if (!WorkoutMirror.DONE.equals(mirror.state().phase)) return FEEDBACK_NONE;
+                nativeSaveLocked(h, id != null ? id : "save");
+                return "dismissed".equals(id) ? FEEDBACK_NONE : FEEDBACK_CLICK;
+            }
+            String before = fingerprint();
+            cmd = mirror.press(c, v, id, r, w, hasW, now, source);
+            if (cmd == null) return FEEDBACK_NONE;
+            boolean changed = !before.equals(fingerprint());
+            feedback = !changed ? FEEDBACK_NONE : WorkoutMirror.C_UNDO.equals(c) ? FEEDBACK_DOUBLE : FEEDBACK_CLICK;
+            touchedAt = cmd.at;
+            if (WorkoutMirror.C_LOG.equals(c) || WorkoutMirror.C_ADJUST_REST.equals(c) || WorkoutMirror.C_UNDO.equals(c)) cancelAlertLocked(h);
+            saveQueue(h);
+            refreshLocked(h, WorkoutMirror.SRC_NOTIFICATION.equals(source) ? START_ALWAYS : START_IF_VISIBLE);
         }
-        if (gate == PRESS_END) stop(ctx);
-        if (cmd == null) return;
         List<WorkoutMirror.Command> one = new ArrayList<>(1);
         one.add(cmd);
-        WorkoutSessionPlugin.emitCommands(one);
+        h.emit(one);
+        return feedback;
     }
 
-    /** The end-of-rest alarm. */
+    /** What a press can change in the derived state (the vibration says whether it did). Under LOCK. */
+    private static String fingerprint() {
+        WorkoutMirror.Snapshot s = mirror.state();
+        if (s == null) return "";
+        return s.phase + "|" + s.stepIndex + "|" + s.phaseStartedAt + "|" + s.restEndsAt + "|" + s.pendingReps + "|" + s.pendingWeightKg + "|" + s.lastLogAt
+            + "|" + (s.next != null ? s.next.reps + "/" + s.next.weightKg + "/" + s.next.hasReps + s.next.hasWeight : "") + "|" + (s.logged != null ? s.logged.setId + "/" + s.logged.reps : "");
+    }
+
+    /** The end-of-rest alarm (exact when allowed: it may start the service, §4.12). */
     static void onAlarm(Context ctx, long endsAt) {
+        Host h = host(ctx);
         synchronized (LOCK) {
-            ensureLoaded(ctx);
+            ensureLoaded(h);
             WorkoutMirror.Snapshot s = mirror.state();
-            if (!mirror.active() || suspended || s == null || !WorkoutMirror.REST.equals(s.phase) || s.restEndsAt == null) return;
-            long now = System.currentTimeMillis();
+            if (!mirror.active() || suspended || pendingSave || s == null || !WorkoutMirror.REST.equals(s.phase) || s.restEndsAt == null) return;
+            long now = h.now();
             if (now < s.restEndsAt - EARLY_TOLERANCE_MS) {
-                armAlarm(ctx, s.restEndsAt); // extended (+30) after this alarm was armed
+                h.armAlarm(s.restEndsAt); // extended (+30) after this alarm was armed
                 return;
             }
-            SharedPreferences p = prefs(ctx);
+            SharedPreferences p = h.prefs();
             boolean fresh = now - s.restEndsAt <= STALE_ALERT_MS;
-            if (fresh && p.getLong(K_ALERTED, 0L) != s.restEndsAt && !restTimerOwnsCue(ctx)) {
-                int route = alertRoute(WorkoutSessionPlugin.isAppVisible() || RestTimerPlugin.isAppVisible(), GarminLink.watchAppOpen(ctx));
+            if (fresh && p.getLong(K_ALERTED, 0L) != s.restEndsAt && !restTimerOwnsCue(h)) {
+                int route = alertRoute(h.appVisible(), h.watchAppOpen());
                 // Recorded either way: this rest end gets one decision, also when the watch app closes later.
                 p.edit().putLong(K_ALERTED, s.restEndsAt).putBoolean(K_ALERT_SHOWN, route != ALERT_NONE).apply();
-                if (route != ALERT_NONE) postAlert(ctx, frame(now), route == ALERT_LOUD);
+                if (route != ALERT_NONE) h.alert(view(h, now), route == ALERT_LOUD);
+                else if (chimes(route, mirror.plan().earbudChime, h.headset())) h.chime();
             }
-            refreshLocked(ctx, true); // overtime: the Skip button goes away
+            refreshLocked(h, START_ALWAYS); // REST → GO
         }
     }
 
-    /**
-     * The stale-session alarm: nothing touched the session for {@link #STALE_SESSION_MS}, so
-     * refreshLocked drops it (stop()). Touched meanwhile: it re-arms for the new deadline.
-     */
+    /** The stale-session alarm: nothing touched the session for 3 h, so it is saved natively. */
     static void onStaleAlarm(Context ctx) {
+        Host h = host(ctx);
         synchronized (LOCK) {
-            ensureLoaded(ctx);
+            ensureLoaded(h);
             staleArmedFor = 0L; // this alarm has gone off
-            if (mirror.active()) refreshLocked(ctx, false);
+            if (mirror.active() && !pendingSave) refreshLocked(h, START_NEVER);
         }
     }
 
-    /** The user swiped the ongoing notification away (Android 14+): stay away until the phase changes. */
+    /** The owner swiped the card away (Android 14+, REST / GO / WORKING): not re-posted within its phase (§4.13). */
     static void onDismissed(Context ctx, String phaseKey) {
+        Host h = host(ctx);
         synchronized (LOCK) {
-            ensureLoaded(ctx);
-            if (!mirror.active() || phaseKey == null) return;
-            prefs(ctx).edit().putString(K_DISMISSED, phaseKey).apply();
+            ensureLoaded(h);
+            if (!mirror.active() || pendingSave || phaseKey == null) return;
+            h.prefs().edit().putString(K_DISMISSED, phaseKey).apply();
+            setLiveCardLocked(h, CARD_NONE);
         }
     }
 
-    /** After a reboot the alarm and the notification are gone. */
-    static void onBoot(Context ctx) {
+    /** The alert's body tap: it only dismisses the alert. */
+    static void onAlertDismiss(Context ctx) {
+        Host h = host(ctx);
         synchronized (LOCK) {
-            ensureLoaded(ctx);
-            if (mirror.active()) refreshLocked(ctx, true);
+            ensureLoaded(h);
+            cancelAlertLocked(h);
         }
     }
 
     /**
-     * The foreground service could not go foreground (e.g. a sticky restart after process death
-     * while Spotter is in the background, Android 12+). Post the notification as a plain one, re-arm
-     * the alarm and reconnect the watch, without starting the service again (the next resume does).
+     * SCREEN_ON / USER_PRESENT (the service's receiver, §4.11): the card is re-posted (its undo
+     * offer and LIVE progress catch up); an unlock also clears an alert that has sounded (§4.10).
+     */
+    static void onScreen(Context ctx, boolean userPresent) {
+        Host h = host(ctx);
+        synchronized (LOCK) {
+            ensureLoaded(h);
+            if (userPresent) cancelAlertLocked(h);
+            repostCardLocked(h);
+        }
+    }
+
+    /** {@code rec} from the watch (§10.6): saved / discarded / failed for this session ends the save grace early. */
+    static void onWatchRec(Context ctx, String sid, String st) {
+        Host h = host(ctx);
+        synchronized (LOCK) {
+            ensureLoaded(h);
+            if (sid == null || !("saved".equals(st) || "discarded".equals(st) || "failed".equals(st))) return;
+            SharedPreferences p = h.prefs();
+            if (sid.equals(p.getString(K_LS, null))) p.edit().remove(K_IDLE_UNTIL).apply();
+            if (pendingSave && mirror.plan() != null && sid.equals(mirror.plan().sessionId) && !p.getBoolean(K_SAVED_SHOWN, false)) finishSaveLocked(h);
+        }
+    }
+
+    /** After a reboot the alarm and the card are gone. */
+    static void onBoot(Context ctx) {
+        Host h = host(ctx);
+        synchronized (LOCK) {
+            ensureLoaded(h);
+            if (!mirror.active()) return;
+            if (pendingSave) {
+                showSavedLocked(h);
+                return;
+            }
+            refreshLocked(h, START_NEVER);
+        }
+    }
+
+    /**
+     * The foreground service could not go foreground (e.g. the Play build's inexact alarm, §4.12):
+     * the card is posted as a plain one; the start is retried on the next user action.
      */
     static void onServiceStartFailed(Context ctx) {
+        Host h = host(ctx);
         synchronized (LOCK) {
-            ensureLoaded(ctx);
-            if (mirror.active()) refreshLocked(ctx, false);
+            ensureLoaded(h);
+            if (mirror.active() && !pendingSave) refreshLocked(h, START_NEVER);
         }
+    }
+
+    // =========================================================================================
+    // The native save (§4.12)
+    // =========================================================================================
+
+    /**
+     * nativeSave(): the card's [שמירה], its dismissal in DONE, 10 minutes in DONE, or the stale
+     * path. Keeps plan, snapshot and queue; tells the watch to save its recording; the SAVED card
+     * follows the watch's {@code rec} or {@link #SAVE_GRACE_MS}. Under LOCK.
+     */
+    private static void nativeSaveLocked(Host h, String reason) {
+        if (!mirror.active() || pendingSave) return;
+        long now = h.now();
+        WorkoutMirror.Snapshot s = mirror.state();
+        String sid = mirror.plan().sessionId;
+        boolean anyLogged = s.setsDone > 0 || !s.done.isEmpty() || s.logged != null;
+        String le = anyLogged ? "save" : "discard";
+        pendingSave = true;
+        rv++;
+        SharedPreferences p = h.prefs();
+        boolean alertShown = p.getBoolean(K_ALERT_SHOWN, false);
+        p.edit()
+            .putBoolean(K_PENDING_SAVE, true)
+            .putBoolean(K_SAVED_SHOWN, false)
+            .putLong(K_SAVED_AT, now)
+            .putString(K_LS, sid)
+            .putString(K_LE, le)
+            .putLong(K_IDLE_UNTIL, now + IDLE_KEYS_MS)
+            .putBoolean(K_ALERT_SHOWN, false)
+            .putLong(K_RV, rv)
+            .apply();
+        h.log("native save (" + reason + "), " + mirror.log().size() + " commands kept");
+        h.unschedule(T_UNDO);
+        h.unschedule(T_LIVE);
+        h.unschedule(T_PROMO);
+        h.unschedule(T_DONE);
+        h.unschedule(T_REPOST);
+        h.cancelAlarm();
+        h.cancelStale();
+        staleArmedFor = 0L;
+        if (alertShown) h.cancel(WorkoutNotifications.ID_ALERT);
+        h.mediaRelease();
+        boolean garmin = p.getBoolean(K_GARMIN, true);
+        if (garmin) h.watch(idleMessage(h, now), false);
+        if (garmin && h.watchAppOpen()) h.schedule(T_GRACE, SAVE_GRACE_MS, () -> onSaveGrace(h));
+        else finishSaveLocked(h);
+    }
+
+    private static void onSaveGrace(Host h) {
+        synchronized (LOCK) {
+            if (pendingSave && !h.prefs().getBoolean(K_SAVED_SHOWN, false)) finishSaveLocked(h);
+        }
+    }
+
+    /** The grace is over: the service lets go of the card (detached) and the SAVED card replaces it. Under LOCK. */
+    private static void finishSaveLocked(Host h) {
+        h.unschedule(T_GRACE);
+        h.prefs().edit().putBoolean(K_SAVED_SHOWN, true).apply();
+        h.stopService(true);
+        showSavedLocked(h);
+    }
+
+    private static void showSavedLocked(Host h) {
+        if (!mirror.active()) return;
+        setLiveCardLocked(h, CARD_NONE);
+        if (h.canPost()) h.post(WorkoutNotifications.ID_ONGOING, h.saved(mirror.plan(), mirror.state()));
+    }
+
+    /** The watch's idle state, with ls / le for 10 minutes after a save or a discard (§10.6). Under LOCK. */
+    private static Map<String, Object> idleMessage(Host h, long now) {
+        SharedPreferences p = h.prefs();
+        String ls = p.getString(K_LS, null);
+        String le = p.getString(K_LE, null);
+        long until = p.getLong(K_IDLE_UNTIL, 0L);
+        if (ls == null || le == null || now >= until) return WorkoutWatch.idle(now, rv);
+        return WorkoutWatch.idle(now, rv, ls, le);
     }
 
     // =========================================================================================
     // Rendering
     // =========================================================================================
-
-    /** No start / update / press for {@link #STALE_SESSION_MS} (phone clock). Under LOCK. */
-    private static boolean isStale(long now) {
-        return isStaleAt(touchedAt, now);
-    }
 
     static boolean isStaleAt(long touched, long now) {
         return touched > 0 && now - touched > STALE_SESSION_MS;
@@ -570,186 +1052,261 @@ final class WorkoutSession {
         return touched > 0 ? touched + STALE_SESSION_MS + STALE_ALARM_SLACK_MS : 0L;
     }
 
-    /** The current derived state for the renderers. Under LOCK, active session. */
-    private static WorkoutNotifications.Frame frame(long now) {
-        WorkoutMirror.Snapshot s = mirror.state().copy();
-        WorkoutMirror.Step after = WorkoutMirror.REST.equals(s.phase) ? null : mirror.upcomingAfterCurrent();
-        return new WorkoutNotifications.Frame(mirror.plan(), s, mirror.currentStep(), after, mirror.canUndo(), now);
+    /** The current display state. Under LOCK, active session. */
+    private static WorkoutLiveView view(Host h, long now) {
+        return WorkoutLiveView.of(mirror, now);
     }
 
     /**
-     * Re-renders every output for the current state. Under LOCK. {@code allowService}: false when
-     * the foreground service has just failed to start (posting stays plain, no new start).
+     * Every output for a state change (§4.11). Under LOCK. {@code start}: when the foreground
+     * service may be started ({@link #START_NEVER} / {@link #START_IF_VISIBLE} / {@link #START_ALWAYS}).
      */
-    private static void refreshLocked(Context ctx, boolean allowService) {
-        if (!mirror.active()) return;
-        long now = System.currentTimeMillis();
-        if (isStale(now)) {
-            stop(ctx); // re-entrant LOCK
+    private static void refreshLocked(Host h, int start) {
+        if (!mirror.active() || pendingSave) return;
+        long now = h.now();
+        if (isStaleAt(touchedAt, now)) {
+            nativeSaveLocked(h, "stale");
             return;
         }
-        armStaleAlarm(ctx); // also while suspended: a forgotten session ends on its own
-        if (suspended) return; // the rest timer shows the workout until focus mode syncs again
-        WorkoutNotifications.Frame f = frame(now);
-        rv = Math.max(rv + 1, f.state.rev);
-        SharedPreferences p = prefs(ctx);
-        p.edit().putLong(K_RV, rv).putLong(K_REST_ENDS_AT, restEndOf(f.state)).apply();
+        armStaleLocked(h); // also while suspended: a forgotten session ends on its own
+        if (suspended) return;
+        WorkoutLiveView v = view(h, now);
+        WorkoutMirror.Snapshot s = mirror.state();
+        rv = Math.max(rv + 1, s.rev);
+        SharedPreferences p = h.prefs();
+        p.edit().putLong(K_RV, rv).putLong(K_REST_ENDS_AT, restEndOf(s)).apply();
 
-        // 0. exactly one ongoing notification: while the session shows the workout, the rest timer's
-        // countdown stays hidden (RestTimerNotifications.render() checks isOpen() too). A rest set
-        // outside focus mode makes the session step back instead (yieldToRestTimer).
-        cancel(ctx, RestTimerNotifications.ID_COUNTDOWN);
+        // 0. exactly one ongoing notification: the rest timer's countdown stays hidden
+        h.cancel(RestTimerNotifications.ID_COUNTDOWN);
 
         // 1. the end-of-rest alarm
-        if (WorkoutMirror.restRunning(f.state, now)) armAlarm(ctx, f.state.restEndsAt);
-        else cancelAlarm(ctx);
+        if (WorkoutMirror.restRunning(s, now)) h.armAlarm(s.restEndsAt);
+        else h.cancelAlarm();
 
-        // 2. the alert disappears once the rest is over (next set started) or extended into the future
-        if (p.getBoolean(K_ALERT_SHOWN, false) && (!f.rest() || WorkoutMirror.restRunning(f.state, now))) {
-            cancel(ctx, WorkoutNotifications.ID_ALERT);
-            p.edit().putBoolean(K_ALERT_SHOWN, false).apply();
+        // 2. the alert goes once the rest is over (next set logged) or extended into the future
+        if (p.getBoolean(K_ALERT_SHOWN, false) && (!v.restPhase() || WorkoutMirror.restRunning(s, now))) cancelAlertLocked(h);
+
+        // 3. timers: the undo offer's end, DONE's autosave
+        if (v.undoSetId != null && s.lastLogAt != null) {
+            long at = s.lastLogAt + WorkoutMirror.UNDO_WINDOW_MS + UNDO_REPOST_SLACK_MS;
+            h.schedule(T_UNDO, Math.max(0L, at - now), () -> onTimerRepost(h));
+        } else {
+            h.unschedule(T_UNDO);
         }
+        if (v.done()) h.schedule(T_DONE, DONE_AUTOSAVE_MS, () -> onDoneAutosave(h));
+        else h.unschedule(T_DONE);
 
-        // 3. the ongoing notification (through the foreground service while the app is visible)
-        String dismissedKey = p.getString(K_DISMISSED, null);
-        boolean dismissed = f.phaseKey().equals(dismissedKey);
-        if (dismissedKey != null && !dismissed) p.edit().remove(K_DISMISSED).apply();
-        if (!dismissed) {
-            // Colourised only as the service's notification (the platform colours nothing else).
-            boolean fgs = WorkoutSessionService.isRunning();
-            Notification n = WorkoutNotifications.ongoing(ctx, f, accent(ctx), fgs);
-            post(ctx, WorkoutNotifications.ID_ONGOING, n); // shown at once; a starting service takes it over
-            if (!fgs && allowService && WorkoutSessionPlugin.isAppVisible()) WorkoutSessionService.start(ctx);
-        }
+        // 4. the card (through the foreground service)
+        postCardLocked(h, v, start);
 
-        // 4. music buttons and the watch (main thread)
-        boolean media = p.getBoolean(K_MEDIA, false);
-        if (media) WorkoutMedia.update(ctx, f);
-        else WorkoutMedia.release();
-        if (p.getBoolean(K_GARMIN, true)) GarminLink.get(ctx).onSessionChanged(f, rv);
+        // 5. music buttons and the watch
+        if (p.getBoolean(K_MEDIA, false)) h.media(v);
+        else h.mediaRelease();
+        if (p.getBoolean(K_GARMIN, true)) h.watch(WorkoutWatch.state(mirror.plan(), s, now, rv), true);
     }
 
-    /** Builds the current ongoing notification for the service's startForeground (null: no session). */
-    static Notification currentNotification(Context ctx) {
+    /**
+     * Only the card 7401 (§4.11): never rv, alarms, media or the watch. At most
+     * {@link #MAX_POSTS_PER_MIN} posts a minute; a re-post over the limit waits. Under LOCK.
+     */
+    private static void repostCardLocked(Host h) {
+        if (!mirror.active() || suspended || pendingSave) return;
+        long now = h.now();
+        if (isStaleAt(touchedAt, now)) return; // the stale alarm saves it
+        if (!mayPost(posts, now)) {
+            Long first = posts.peekFirst();
+            long wait = first != null ? Math.max(1_000L, first + 60_000L - now) : 1_000L;
+            h.schedule(T_REPOST, wait, () -> onTimerRepost(h));
+            return;
+        }
+        postCardLocked(h, view(h, now), START_NEVER);
+    }
+
+    private static void onTimerRepost(Host h) {
         synchronized (LOCK) {
-            ensureLoaded(ctx);
-            if (!mirror.active() || suspended) return null;
-            return WorkoutNotifications.ongoing(ctx, frame(System.currentTimeMillis()), accent(ctx), true);
+            repostCardLocked(h);
+        }
+    }
+
+    private static void onLiveTick(Host h) {
+        synchronized (LOCK) {
+            if (!h.interactive()) return; // the screen went off: SCREEN_ON starts it again
+            repostCardLocked(h);
+        }
+    }
+
+    private static void onDoneAutosave(Host h) {
+        synchronized (LOCK) {
+            if (!mirror.active() || pendingSave || !WorkoutMirror.DONE.equals(mirror.state().phase)) return;
+            if (h.appVisible()) {
+                h.schedule(T_DONE, DONE_AUTOSAVE_MS, () -> onDoneAutosave(h)); // the app's DONE screen is the surface
+                return;
+            }
+            nativeSaveLocked(h, "autosave");
+        }
+    }
+
+    /** The §4.2 rendering of this session (stored per session id). Under LOCK. */
+    private static String styleLocked(Host h) {
+        SharedPreferences p = h.prefs();
+        WorkoutMirror.Plan plan = mirror.plan();
+        String stored = p.getString(K_STYLE, null);
+        String prefix = plan.sessionId + "|";
+        if (stored != null && stored.startsWith(prefix)) return stored.substring(prefix.length());
+        String style = h.liveEligible(plan.notificationStyle, plan.debugForceLive) ? WorkoutNotifications.STYLE_LIVE : WorkoutNotifications.STYLE_CLASSIC;
+        p.edit().putString(K_STYLE, prefix + style).apply();
+        return style;
+    }
+
+    private static void fallBackToClassicLocked(Host h, String why) {
+        h.prefs().edit().putString(K_STYLE, mirror.plan().sessionId + "|" + WorkoutNotifications.STYLE_CLASSIC).apply();
+        if (!fallbackLogged) {
+            fallbackLogged = true;
+            h.log("LIVE card not promoted (" + why + "): CLASSIC for this session");
+        }
+    }
+
+    /** "Watch not recording" (§4.6): the watch should record, one is known, and its app is not open. */
+    private static boolean noRecording(Host h) {
+        WorkoutMirror.Plan plan = mirror.plan();
+        return plan.garmin && plan.garminRecord && h.prefs().getBoolean(K_GARMIN, true) && h.watchKnown() && !h.watchAppOpen();
+    }
+
+    /** Builds and posts 7401 from {@code v}, honouring a dismissal (§4.13). Under LOCK. */
+    private static void postCardLocked(Host h, WorkoutLiveView v, int start) {
+        SharedPreferences p = h.prefs();
+        String dismissedKey = p.getString(K_DISMISSED, null);
+        String key = v.phaseKey();
+        if (key.equals(dismissedKey)) return;
+        if (dismissedKey != null) {
+            // the next LOG after a dismissal: re-posted without a promotion request until Spotter is opened
+            p.edit().remove(K_DISMISSED).putBoolean(K_NO_PROMO, true).apply();
+        }
+        if (!h.canPost()) {
+            setLiveCardLocked(h, CARD_NONE);
+            return;
+        }
+        boolean fgs = h.serviceRunning();
+        long now = h.now();
+        String card;
+        Notification n;
+        boolean live = false;
+        if (v.done()) {
+            n = h.done(v, fgs);
+            card = CARD_CLASSIC;
+        } else {
+            boolean requestPromotion = !p.getBoolean(K_NO_PROMO, false);
+            live = WorkoutNotifications.STYLE_LIVE.equals(styleLocked(h));
+            boolean norec = noRecording(h);
+            n = h.card(v, live, requestPromotion, fgs, norec);
+            if (live && !mirror.plan().debugForceLive && !h.promotable(n)) {
+                fallBackToClassicLocked(h, "not promotable");
+                live = false;
+                n = h.card(v, false, false, fgs, norec);
+            }
+            card = CARD_CLASSIC;
+        }
+        posts.addLast(now);
+        while (posts.size() > MAX_POSTS_PER_MIN * 2) posts.pollFirst();
+        h.post(WorkoutNotifications.ID_ONGOING, n);
+        if (!fgs && (start == START_ALWAYS || (start == START_IF_VISIBLE && h.appVisible()))) h.startService();
+        if (live) {
+            if (h.interactive()) h.schedule(T_LIVE, LIVE_TICK_MS, () -> onLiveTick(h));
+            String sid = mirror.plan().sessionId;
+            if (sid.equals(p.getString(K_PROMOTED, null))) {
+                card = CARD_PROMOTED;
+            } else if (!p.getBoolean(K_NO_PROMO, false)) {
+                if (Boolean.TRUE.equals(h.promoted(WorkoutNotifications.ID_ONGOING))) {
+                    p.edit().putString(K_PROMOTED, sid).apply();
+                    card = CARD_PROMOTED;
+                } else {
+                    h.schedule(T_PROMO, PROMOTION_CHECK_MS, () -> onPromotionCheck(h, sid));
+                }
+            }
+        } else {
+            h.unschedule(T_LIVE);
+        }
+        setLiveCardLocked(h, card);
+    }
+
+    /** The second FLAG_PROMOTED_ONGOING check (§4.2): not promoted → CLASSIC for the session. */
+    private static void onPromotionCheck(Host h, String sid) {
+        synchronized (LOCK) {
+            if (!mirror.active() || pendingSave || suspended || !sid.equals(mirror.plan().sessionId)) return;
+            if (!WorkoutNotifications.STYLE_LIVE.equals(styleLocked(h))) return;
+            Boolean promoted = h.promoted(WorkoutNotifications.ID_ONGOING);
+            if (promoted == null) return; // not posted (dismissed, notifications off): decided at the next post
+            if (promoted) {
+                h.prefs().edit().putString(K_PROMOTED, sid).apply();
+                setLiveCardLocked(h, CARD_PROMOTED);
+                return;
+            }
+            if (mirror.plan().debugForceLive) return; // screenshots of the LIVE layout without promotion
+            fallBackToClassicLocked(h, "FLAG_PROMOTED_ONGOING missing");
+            postCardLocked(h, view(h, h.now()), START_NEVER);
+        }
+    }
+
+    private static void setLiveCardLocked(Host h, String card) {
+        SharedPreferences p = h.prefs();
+        if (card.equals(p.getString(K_LIVE_CARD, null))) return;
+        p.edit().putString(K_LIVE_CARD, card).apply();
+        h.emitCard(card);
+    }
+
+    private static void cancelAlertLocked(Host h) {
+        SharedPreferences p = h.prefs();
+        if (!p.getBoolean(K_ALERT_SHOWN, false)) return;
+        h.cancel(WorkoutNotifications.ID_ALERT);
+        p.edit().putBoolean(K_ALERT_SHOWN, false).apply();
+    }
+
+    private static void unscheduleAll(Host h) {
+        h.unschedule(T_UNDO);
+        h.unschedule(T_LIVE);
+        h.unschedule(T_PROMO);
+        h.unschedule(T_DONE);
+        h.unschedule(T_GRACE);
+        h.unschedule(T_REPOST);
+    }
+
+    /** Builds the current card for the service's startForeground (null: no session, or saved). */
+    static Notification currentNotification(Context ctx) {
+        Host h = host(ctx);
+        synchronized (LOCK) {
+            ensureLoaded(h);
+            if (!mirror.active() || suspended || pendingSave) return null;
+            WorkoutLiveView v = view(h, h.now());
+            if (v.done()) return h.done(v, true);
+            boolean live = WorkoutNotifications.STYLE_LIVE.equals(styleLocked(h));
+            return h.card(v, live, !h.prefs().getBoolean(K_NO_PROMO, false), true, noRecording(h));
         }
     }
 
     /** The current watch state message (Garmin 'hello' / heartbeat). */
-    static java.util.Map<String, Object> watchState(Context ctx) {
+    static Map<String, Object> watchState(Context ctx) {
+        Host h = host(ctx);
         synchronized (LOCK) {
-            ensureLoaded(ctx);
-            long now = System.currentTimeMillis();
-            if (!mirror.active() || suspended) return WorkoutWatch.idle(now, rv);
+            ensureLoaded(h);
+            long now = h.now();
+            if (!mirror.active() || suspended || pendingSave) return idleMessage(h, now);
             return WorkoutWatch.state(mirror.plan(), mirror.state(), now, rv);
         }
     }
 
-    /**
-     * A rest timer rest is active (running or paused) that this session does not show: the rest
-     * was started or changed where the session is not kept in sync (the classic workout view), so
-     * this session's rest is out of date and the rest timer's own alert is the one cue. Under LOCK.
-     */
-    private static boolean restTimerOwnsCue(Context ctx) {
-        long timer = RestTimerNotifications.activeRestEndsAt(ctx);
-        return timerOwnsCue(timer, timer > 0L && coversRest(ctx, timer));
+    /** A rest timer rest is active that this session does not show (its own alert is the cue). Under LOCK. */
+    private static boolean restTimerOwnsCue(Host h) {
+        long timer = h.restTimerActiveEndsAt();
+        return timerOwnsCue(timer, timer > 0L && coversRest(h.prefs(), h.now(), timer));
     }
 
-    private static void postAlert(Context ctx, WorkoutNotifications.Frame f, boolean loud) {
-        String channel = loud ? RestTimerNotifications.alertChannel(ctx) : WorkoutNotifications.CH_REST_QUIET;
-        post(ctx, WorkoutNotifications.ID_ALERT, WorkoutNotifications.alert(ctx, f, channel, loud, accent(ctx)));
-        if (loud) RestTimerNotifications.vibrateIfDirect(ctx, channel);
-    }
-
-    private static int accent(Context ctx) {
-        return RestTimerNotifications.load(ctx).accent;
-    }
-
-    private static void post(Context ctx, int id, Notification n) {
-        if (!RestTimerNotifications.canPost(ctx)) return;
-        NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (nm == null) return;
-        try {
-            nm.notify(id, n);
-        } catch (RuntimeException ignored) {
-            // permission revoked meanwhile, or a vendor notification bug: state and alarm still work
-        }
-    }
-
-    private static void cancel(Context ctx, int id) {
-        NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (nm != null) nm.cancel(id);
-    }
-
-    // =========================================================================================
-    // Alarm
-    // =========================================================================================
-
-    private static PendingIntent alarmIntent(Context ctx, long endsAt, int flags) {
-        Intent i = new Intent(ctx, WorkoutSessionReceiver.class)
-            .setAction(WorkoutSessionReceiver.ACTION_ALARM)
-            .putExtra(WorkoutSessionReceiver.EXTRA_ENDS_AT, endsAt);
-        return PendingIntent.getBroadcast(ctx, REQ_ALARM, i, PendingIntent.FLAG_IMMUTABLE | flags);
-    }
-
-    /** Exact when "Alarms & reminders" allows it (same permission story as the rest timer), else inexact. */
-    private static void armAlarm(Context ctx, long endsAt) {
-        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
-        if (am == null) return;
-        PendingIntent pi = alarmIntent(ctx, endsAt, PendingIntent.FLAG_UPDATE_CURRENT);
-        boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
-        if (exact) {
-            try {
-                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, endsAt, pi);
-                return;
-            } catch (SecurityException revoked) {
-                // fall through
-            }
-        }
-        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, endsAt, pi);
-    }
-
-    private static void cancelAlarm(Context ctx) {
-        PendingIntent pi = alarmIntent(ctx, 0L, PendingIntent.FLAG_NO_CREATE);
-        if (pi == null) return;
-        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
-        if (am != null) am.cancel(pi);
-        pi.cancel();
-    }
-
-    private static PendingIntent staleIntent(Context ctx, int flags) {
-        Intent i = new Intent(ctx, WorkoutSessionReceiver.class).setAction(WorkoutSessionReceiver.ACTION_STALE);
-        return PendingIntent.getBroadcast(ctx, REQ_STALE, i, PendingIntent.FLAG_IMMUTABLE | flags);
-    }
-
-    /**
-     * The stale-session alarm for the current touchedAt (inexact, no exact-alarm permission needed;
-     * replaces the previous one). Re-armed only when touchedAt moved. Under LOCK.
-     */
-    private static void armStaleAlarm(Context ctx) {
+    /** Under LOCK: arms the stale alarm for the current touchedAt (re-armed only when it moved). */
+    private static void armStaleLocked(Host h) {
         if (touchedAt == staleArmedFor) return;
         long at = staleAlarmAt(touchedAt);
         if (at <= 0L) return;
-        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
-        if (am == null) return;
-        try {
-            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, staleIntent(ctx, PendingIntent.FLAG_UPDATE_CURRENT));
-            staleArmedFor = touchedAt;
-        } catch (RuntimeException ignored) {
-            // e.g. the per-app alarm limit: the next trigger still drops a stale session
-        }
-    }
-
-    private static void cancelStaleAlarm(Context ctx) {
-        staleArmedFor = 0L;
-        PendingIntent pi = staleIntent(ctx, PendingIntent.FLAG_NO_CREATE);
-        if (pi == null) return;
-        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
-        if (am != null) am.cancel(pi);
-        pi.cancel();
+        h.armStale(at);
+        staleArmedFor = touchedAt;
     }
 
     // =========================================================================================

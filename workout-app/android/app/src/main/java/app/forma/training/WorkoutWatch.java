@@ -85,6 +85,20 @@ final class WorkoutWatch {
         return m;
     }
 
+    /**
+     * Idle after a native save or a JS stop with a reason (V3-CONTRACTS §10.6): {@code ls} the
+     * session that just ended, {@code le} 'save' or 'discard', so the watch saves or discards its
+     * recording.
+     */
+    static Map<String, Object> idle(long now, long rv, String ls, String le) {
+        Map<String, Object> m = idle(now, rv);
+        if (ls != null && le != null) {
+            m.put("ls", ls);
+            m.put("le", le);
+        }
+        return m;
+    }
+
     /** "Bench · 80 kg × 8" / "Plank · 45s" (same text as toWatchState's nx). */
     static String nextLine(WorkoutMirror.Step s, String l) {
         String load = s.weightLabel.get(l);
@@ -101,12 +115,25 @@ final class WorkoutWatch {
         final String c;
         final Double v;
         final long rv;
+        /** 'rec': the session id and the recording's state (started | saved | discarded | failed). */
+        final String sid;
+        final String st;
 
         Message(String type, String c, Double v, long rv) {
+            this(type, c, v, rv, null, null);
+        }
+
+        Message(String type, String c, Double v, long rv, String sid, String st) {
             this.type = type;
             this.c = c;
             this.v = v;
             this.rv = rv;
+            this.sid = sid;
+            this.st = st;
+        }
+
+        boolean isRec() {
+            return "rec".equals(type);
         }
 
         boolean isHello() {
@@ -125,7 +152,7 @@ final class WorkoutWatch {
 
     /**
      * Parses one Connect IQ message (a Dictionary → Map). Returns null for anything that is not a
-     * valid v1 'cmd' / 'hello' / 'bye' (unknown protocol versions are ignored, per contract).
+     * valid v1 'cmd' / 'hello' / 'bye' / 'rec' (unknown protocol versions are ignored, per contract).
      */
     static Message parse(Object raw) {
         if (!(raw instanceof Map)) return null;
@@ -135,6 +162,12 @@ final class WorkoutWatch {
         Object t = m.get("t");
         if ("hello".equals(t)) return new Message("hello", null, null, 0);
         if ("bye".equals(t)) return new Message("bye", null, null, 0);
+        if ("rec".equals(t)) {
+            Object sid = m.get("sid");
+            Object st = m.get("st");
+            if (!(sid instanceof String) || !(st instanceof String)) return null;
+            return new Message("rec", null, null, 0, (String) sid, (String) st);
+        }
         if (!"cmd".equals(t)) return null;
         Object c = m.get("c");
         Number v = num(m.get("v"));

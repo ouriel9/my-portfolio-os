@@ -71,10 +71,10 @@ public class WorkoutSessionRulesTest {
     }
 
     @Test
-    public void aPressOnTheNotificationOfAForgottenWorkoutEndsItInsteadOfRevivingIt() {
+    public void aPressOnTheCardOfAForgottenWorkoutSavesItNativelyInsteadOfRevivingIt() {
         long touched = NOW - WorkoutSession.STALE_SESSION_MS - 1L; // 3 h + 1 ms ago
-        assertEquals(WorkoutSession.PRESS_END, WorkoutSession.pressGate(true, false, touched, NOW));
-        assertEquals(WorkoutSession.PRESS_END, WorkoutSession.pressGate(true, true, touched, NOW)); // suspended too
+        assertEquals(WorkoutSession.PRESS_SAVE, WorkoutSession.pressGate(true, false, touched, NOW));
+        assertEquals(WorkoutSession.PRESS_SAVE, WorkoutSession.pressGate(true, true, touched, NOW)); // suspended too
         // exactly 3 h is still the same workout
         assertEquals(WorkoutSession.PRESS_APPLY, WorkoutSession.pressGate(true, false, NOW - WorkoutSession.STALE_SESSION_MS, NOW));
         assertEquals(WorkoutSession.PRESS_APPLY, WorkoutSession.pressGate(true, false, TOUCHED, NOW));
@@ -85,9 +85,9 @@ public class WorkoutSessionRulesTest {
     public void theStaleSessionAlarmGoesOffOnceTheSessionIsStale() {
         long at = WorkoutSession.staleAlarmAt(TOUCHED);
         assertEquals(TOUCHED + WorkoutSession.STALE_SESSION_MS + WorkoutSession.STALE_ALARM_SLACK_MS, at);
-        // when it goes off (inexact alarms never go off early) the session is stale, so it is dropped
+        // when it goes off (inexact alarms never go off early) the session is stale, so it is saved natively
         assertTrue(WorkoutSession.isStaleAt(TOUCHED, at));
-        assertEquals(WorkoutSession.PRESS_END, WorkoutSession.pressGate(true, false, TOUCHED, at));
+        assertEquals(WorkoutSession.PRESS_SAVE, WorkoutSession.pressGate(true, false, TOUCHED, at));
         // not a moment before the 3 h are up
         assertFalse(WorkoutSession.isStaleAt(TOUCHED, TOUCHED + WorkoutSession.STALE_SESSION_MS));
         assertEquals(0L, WorkoutSession.staleAlarmAt(0L)); // never touched: never stale, no alarm

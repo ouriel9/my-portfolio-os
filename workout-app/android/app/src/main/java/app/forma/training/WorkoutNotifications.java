@@ -7,64 +7,87 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.graphics.drawable.Icon;
+import android.net.Uri;
 import android.os.Build;
-import android.os.Bundle;
 import android.os.SystemClock;
+import android.service.notification.StatusBarNotification;
+import android.util.Log;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
-import java.util.ArrayList;
+import androidx.core.app.NotificationCompat;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.drawable.IconCompat;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
- * Builds the workout session notifications (docs/NATIVE-V2.md):
+ * Builds the workout notifications (docs/V3-WORKOUT-UX.md §4, the owner directive):
  * <ul>
- *   <li>the ONE ongoing notification (id {@link #ID_ONGOING}, also the foreground-service
- *       notification): working = exercise, "Set 2/4 · 80 kg × 8", progress, count-up timer,
- *       [Finish set]; rest = countdown to restEndsAt, the next set, [Start set] [+30] [Skip].
- *       Android 16+: Notification.ProgressStyle (segments = exercises, points = set boundaries)
- *       and a Live Update request; older: a decorated custom view (collapsed + expanded).</li>
- *   <li>the rest-end alert (id {@link #ID_ALERT}, shared with the rest timer's "rest over" so the
- *       two can never both show): auto-cancelling, loud on the rest timer's channel for the
- *       chosen alert mode, quiet while Spotter is on screen (the in-app cue plays then).</li>
+ *   <li>{@link #classic}: the v3 default on every Android version. A colour card with its own big
+ *       buttons drawn inside the custom layouts (collapsed: hero, two lines and a 96 × 48 dp pill;
+ *       expanded: a 56 dp hero, a 64 dp primary button across the full width and up to two 56 dp
+ *       secondary buttons). No system action row (except the {@link #CLASSIC_COMPACT_ACTIONS}
+ *       fallback).</li>
+ *   <li>{@link #live}: Android 16+, opt-in until verified. NotificationCompat + ProgressStyle with a
+ *       promotion request; system-sized actions (a Live Update cannot carry custom views).</li>
+ *   <li>{@link #done} / {@link #saved}: the end of the workout (§4.6, §4.12).</li>
+ *   <li>{@link #alert}: the rest-end alert 7302 (§4.10): a custom heads-up view of at most 88 dp
+ *       with one big +30 s button.</li>
  * </ul>
- * Text comes from res/values(-iw)/workout_session.xml in the plan's language (not the system
- * language), so the notification matches the app.
+ * All text comes from {@link WorkoutCopy} with the plan's language (res/values(-iw)/workout_session.xml).
  */
 final class WorkoutNotifications {
 
     private WorkoutNotifications() {}
 
+    private static final String TAG = "SpotterCard";
+
     static final int ID_ONGOING = 7401;
     /** Same id as the rest timer's "rest over" notification (RestTimerNotifications.ID_FINISHED). */
     static final int ID_ALERT = RestTimerNotifications.ID_FINISHED;
 
-    static final String CH_SESSION = "forma_workout_session";
+    /** DEFAULT importance, silent (§4.1): not filed as a silent notification, so the lock screen shows it. */
+    static final String CH_SESSION = "forma_workout_session_v2";
+    /** v2's LOW channel: deleted once no live card uses it (§4.1, LEGACY_CHANNELS). */
+    static final String CH_SESSION_LEGACY = "forma_workout_session";
     static final String CH_REST_QUIET = "forma_workout_rest_quiet";
 
     static final String EXTRA_ROUTE = "app.forma.training.ROUTE";
     static final String ROUTE_FOCUS = "/focus";
 
-    private static final int REQ_OPEN = 7420;
-    private static final int REQ_DISMISSED = 7421;
-    private static final int REQ_START = 7422;
-    private static final int REQ_FINISH = 7423;
-    private static final int REQ_PLUS = 7424;
-    private static final int REQ_SKIP = 7425;
-    private static final int REQ_UNDO = 7426;
-    private static final int REQ_ALERT_START = 7427;
-    private static final int REQ_ALERT_PLUS = 7428;
+    static final int REQ_OPEN = 7420;
+    static final int REQ_DISMISSED = 7421;
 
-    static final int ADJUST_REST_SEC = 30;
-    private static final long ALERT_TIMEOUT_MS = 5L * 60_000L;
+    /** The alert's timeout (§4.10; was 5 min). */
+    static final long ALERT_TIMEOUT_MS = 15_000L;
+    /** SAVED stays this long. */
+    static final long SAVED_TIMEOUT_MS = 12L * 60L * 60_000L;
 
-    /** Bidi isolates (LRI … PDI): only around signed numbers ("+30", "+5 kg"), see isolateSigned(). */
-    private static final char LRI = '⁦';
-    private static final char PDI = '⁩';
+    // ---- build-time switches (§4.2–4.10); flipped only when the named check passes ----------
+
+    /** AC-N3: a promoted card seen end to end. Until then 'auto' means CLASSIC. */
+    static final boolean AUTO_LIVE_VERIFIED = false;
+    /** D6: LIVE costs no more on One UI than CLASSIC. */
+    static final boolean AUTO_LIVE_SAMSUNG = false;
+    /** s13 / D2: the pill needs an unlock on the keyguard: show the system's compact actions instead. */
+    static final boolean CLASSIC_COMPACT_ACTIONS = false;
+    /** D5 / AC-N9: the alert's cue is weakened (cooldown, auto-grouping): play it natively. */
+    static final boolean NATIVE_REST_CUE = false;
+
+    /** The rendering of a session (§4.2), stored per session id. */
+    static final String STYLE_CLASSIC = "classic";
+    static final String STYLE_LIVE = "live";
+
+    /** The expanded title / text follow the font scale up to this factor, so the card stays ≤ 252 dp. */
+    static final float MAX_TEXT_SCALE = 1.15f;
 
     // =========================================================================================
-    // Language
+    // Language and strings
     // =========================================================================================
 
     /** A context whose resources (and layout direction) follow the plan's language. */
@@ -81,136 +104,78 @@ final class WorkoutNotifications {
         }
     }
 
-    /**
-     * In Hebrew a leading "+" / "−" would be mirrored to the far side of its number ("30+"), so a
-     * signed number is wrapped in an LTR isolate. Plain numbers ("2/4", "80", "11/32") are left
-     * alone: they already render left-to-right, and fewer control characters is kinder to
-     * watches that mirror the notification text.
-     */
-    static String isolateSigned(String s, boolean rtl) {
-        if (!rtl || s == null || s.isEmpty()) return s;
-        StringBuilder out = new StringBuilder(s.length() + 4);
-        int i = 0;
-        int n = s.length();
-        while (i < n) {
-            char ch = s.charAt(i);
-            boolean sign = ch == '+' || ch == '-' || ch == '−';
-            boolean startsToken = i == 0 || Character.isWhitespace(s.charAt(i - 1)) || s.charAt(i - 1) == '(';
-            if (sign && startsToken && i + 1 < n && Character.isDigit(s.charAt(i + 1))) {
-                int j = i + 1;
-                while (j < n && (Character.isDigit(s.charAt(j)) || s.charAt(j) == '.' || s.charAt(j) == ',' || s.charAt(j) == ':')) j++;
-                out.append(LRI).append(s, i, j).append(PDI);
-                i = j;
-            } else {
-                out.append(ch);
-                i++;
+    /** {@link WorkoutCopy.Strings} over the app's resources in the given language. */
+    static final class AndroidStrings implements WorkoutCopy.Strings {
+        private final Resources res;
+        private final String pkg;
+        private final Map<String, Integer> ids = new HashMap<>();
+
+        AndroidStrings(Context ctx, String locale) {
+            Context lc = localized(ctx, locale);
+            this.res = lc.getResources();
+            this.pkg = ctx.getPackageName();
+        }
+
+        private int id(String key, String type) {
+            Integer cached = ids.get(type + "/" + key);
+            if (cached != null) return cached;
+            @SuppressWarnings("DiscouragedApi") // keys are §4.20's names; WorkoutCopy is plain Java and JUnit-tested
+            int id = res.getIdentifier(key, type, pkg);
+            ids.put(type + "/" + key, id);
+            return id;
+        }
+
+        @Override
+        public String get(String key, Object... args) {
+            int id = id(key, "string");
+            if (id == 0) return key;
+            try {
+                return args.length == 0 ? res.getString(id) : res.getString(id, args);
+            } catch (RuntimeException e) {
+                return key;
             }
         }
-        return out.toString();
-    }
 
-    /** Everything the renderers need, captured under WorkoutSession's lock. */
-    static final class Frame {
-        final WorkoutMirror.Plan plan;
-        final WorkoutMirror.Snapshot state;
-        /** Cursor step (rest: the upcoming one), null when done. */
-        final WorkoutMirror.Step step;
-        /** ready / working: the open step after the cursor; rest: null (the cursor is the next set). */
-        final WorkoutMirror.Step after;
-        final boolean canUndo;
-        final long now;
-
-        Frame(WorkoutMirror.Plan plan, WorkoutMirror.Snapshot state, WorkoutMirror.Step step, WorkoutMirror.Step after, boolean canUndo, long now) {
-            this.plan = plan;
-            this.state = state;
-            this.step = step;
-            this.after = after;
-            this.canUndo = canUndo;
-            this.now = now;
-        }
-
-        boolean rest() {
-            return WorkoutMirror.REST.equals(state.phase);
-        }
-
-        boolean overtime() {
-            return rest() && (state.restEndsAt == null || state.restEndsAt <= now);
-        }
-
-        /** Changes whenever the phase or the cursor set changes (the dismissal key). */
-        String phaseKey() {
-            return plan.sessionId + "|" + state.phase + "|" + (step != null ? step.setId : "") + "|" + state.phaseStartedAt;
+        @Override
+        public String plural(String key, int quantity, Object... args) {
+            int id = id(key, "plurals");
+            if (id == 0) return key;
+            try {
+                return res.getQuantityString(id, quantity, args);
+            } catch (RuntimeException e) {
+                return key;
+            }
         }
     }
 
-    /** Text of one frame in the plan's language. */
-    static final class Texts {
-        final Context lc;
-        final String l;
-        final boolean rtl;
-
-        Texts(Context ctx, String locale) {
-            this.l = "he".equals(locale) ? "he" : "en";
-            this.rtl = "he".equals(l);
-            this.lc = localized(ctx, l);
-        }
-
-        String s(int id, Object... args) {
-            return isolateSigned(lc.getString(id, args), rtl);
-        }
-
-        /** "Set 2/4" / "Warm-up 1/2". */
-        String setLabel(WorkoutMirror.Step st) {
-            String n = st.setNo + "/" + st.setCount;
-            return lc.getString(st.isWarmup() ? R.string.ws_warmup_n : R.string.ws_set_n, n);
-        }
-
-        /** "80 kg × 8", "45 s", "8" (no load), "" — with the given reps for the cursor set. */
-        String load(WorkoutMirror.Step st, Integer reps) {
-            String w = st.weightLabel.get(l);
-            String what;
-            if (st.durationSec != null) what = lc.getString(R.string.ws_seconds, String.valueOf(st.durationSec));
-            else if (reps != null) what = String.valueOf(reps);
-            else what = "";
-            if (w.isEmpty()) return what;
-            if (what.isEmpty()) return w;
-            return lc.getString(R.string.ws_load_reps, w, what);
-        }
-
-        /** "Set 2/4 · 80 kg × 8". */
-        String setLine(WorkoutMirror.Step st, Integer reps) {
-            String load = load(st, reps);
-            return isolateSigned(load.isEmpty() ? setLabel(st) : setLabel(st) + " · " + load, rtl);
-        }
-
-        String exercise(WorkoutMirror.Step st) {
-            return st.exercise.get(l);
-        }
-
-        /** "Exercise 3/8 · 11/32". */
-        String progress(Frame f) {
-            int exNo = f.step != null ? f.step.exerciseNo : f.state.exerciseNo;
-            int exCount = Math.max(f.plan.exerciseCount, exNo);
-            return lc.getString(R.string.ws_progress, exNo + "/" + exCount, f.state.setsDone + "/" + f.state.setsTotal);
-        }
+    static WorkoutCopy copy(Context ctx, String locale) {
+        return new WorkoutCopy(new AndroidStrings(ctx, locale), locale);
     }
 
     // =========================================================================================
     // Channels
     // =========================================================================================
 
-    static void ensureChannels(Context ctx, Texts t) {
+    private static volatile boolean legacyChecked;
+
+    /** The next session start tries the legacy deletion again (it was refused or skipped). */
+    static void retryLegacyDeletion() {
+        legacyChecked = false;
+    }
+
+    static void ensureChannels(Context ctx, WorkoutCopy.Strings s) {
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager nm = ctx.getSystemService(NotificationManager.class);
         if (nm == null) return;
-        NotificationChannel session = new NotificationChannel(CH_SESSION, t.lc.getString(R.string.ws_channel_session), NotificationManager.IMPORTANCE_LOW);
-        session.setDescription(t.lc.getString(R.string.ws_channel_session_desc));
+        NotificationChannel session = new NotificationChannel(CH_SESSION, s.get("ws_ch_session"), NotificationManager.IMPORTANCE_DEFAULT);
+        session.setDescription(s.get("ws_ch_session_desc"));
         session.setShowBadge(false);
         session.setSound(null, null);
         session.enableVibration(false);
+        session.enableLights(false);
         session.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
-        NotificationChannel quiet = new NotificationChannel(CH_REST_QUIET, t.lc.getString(R.string.ws_channel_quiet), NotificationManager.IMPORTANCE_DEFAULT);
-        quiet.setDescription(t.lc.getString(R.string.ws_channel_quiet_desc));
+        NotificationChannel quiet = new NotificationChannel(CH_REST_QUIET, s.get("ws_channel_quiet"), NotificationManager.IMPORTANCE_DEFAULT);
+        quiet.setDescription(s.get("ws_channel_quiet_desc"));
         quiet.setShowBadge(false);
         quiet.setSound(null, null);
         quiet.enableVibration(false);
@@ -218,146 +183,93 @@ final class WorkoutNotifications {
         // Re-creating an existing channel only updates its name / description (language switch).
         nm.createNotificationChannel(session);
         nm.createNotificationChannel(quiet);
+        deleteLegacy(nm, CH_SESSION_LEGACY);
     }
 
-    // =========================================================================================
-    // The ongoing notification
-    // =========================================================================================
-
     /**
-     * @param fgs posted as the foreground service's notification: on Android 8-15 it is then
-     *            colourised with the accent (the platform colours no other notification, so a plain
-     *            one keeps the shade's own colours, and the custom views their theme text colours).
+     * Deletes a legacy channel (§4.1) once, guarded: AOSP refuses to delete a channel that a running
+     * foreground-service notification uses, so it is skipped while any posted notification is on
+     * it, and a refusal is retried at the next session start.
      */
-    @SuppressWarnings("deprecation") // setPriority: API 24-25 have no channels
-    static Notification ongoing(Context ctx, Frame f, int accent, boolean fgs) {
-        Texts t = new Texts(ctx, f.plan.locale);
-        ensureChannels(ctx, t);
-        Notification.Builder b = builder(ctx, CH_SESSION)
-            .setSmallIcon(R.drawable.ic_stat_forma)
-            .setColor(accent)
-            .setOngoing(true)
-            .setOnlyAlertOnce(true)
-            .setAutoCancel(false)
-            .setVisibility(Notification.VISIBILITY_PUBLIC)
-            .setContentIntent(openFocus(ctx, REQ_OPEN))
-            .setDeleteIntent(dismissed(ctx, f.phaseKey()));
-        if (Build.VERSION.SDK_INT >= 30) b.setCategory(Notification.CATEGORY_WORKOUT);
-        else b.setCategory(Notification.CATEGORY_PROGRESS);
-        if (Build.VERSION.SDK_INT >= 31) b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
-        if (Build.VERSION.SDK_INT < 26) {
-            b.setPriority(Notification.PRIORITY_LOW);
-        }
-
-        String title;
-        String text;
-        String chip;
-        String next = null;
-        // chronometer: base time (epoch ms) and direction; when 0 = none
-        long chronoAt = 0L;
-        boolean countDown = false;
-        String sub = t.progress(f);
-        List<Notification.Action> actions = new ArrayList<>();
-        WorkoutMirror.Snapshot s = f.state;
-
-        if (WorkoutMirror.DONE.equals(s.phase) || f.step == null) {
-            title = t.s(s.ended ? R.string.ws_ended_title : R.string.ws_done_title);
-            text = t.s(s.ended ? R.string.ws_ended_text : R.string.ws_done_text);
-            chip = t.s(R.string.ws_chip_done);
-            sub = t.lc.getString(R.string.ws_sets_done, s.setsDone + "/" + s.setsTotal);
-            if (!s.ended && f.canUndo) actions.add(action(ctx, t.s(R.string.ws_action_undo), WorkoutMirror.C_UNDO, null, REQ_UNDO, f));
-        } else if (f.rest()) {
-            title = t.s(R.string.ws_rest_title, t.exercise(f.step));
-            text = t.s(R.string.ws_next, t.setLine(f.step, f.step.reps));
-            chip = t.s(R.string.ws_chip_rest);
-            chronoAt = s.restEndsAt != null ? s.restEndsAt : f.now;
-            countDown = true;
-            actions.add(action(ctx, t.s(R.string.ws_action_start), WorkoutMirror.C_START, null, REQ_START, f));
-            actions.add(action(ctx, t.s(R.string.ws_action_plus, ADJUST_REST_SEC), WorkoutMirror.C_ADJUST_REST, (double) ADJUST_REST_SEC, REQ_PLUS, f));
-            if (!f.overtime()) actions.add(action(ctx, t.s(R.string.ws_action_skip), WorkoutMirror.C_END_REST, null, REQ_SKIP, f));
-        } else if (WorkoutMirror.WORKING.equals(s.phase)) {
-            title = t.exercise(f.step);
-            text = t.setLine(f.step, s.pendingReps != null ? s.pendingReps : f.step.reps);
-            chip = t.s(R.string.ws_chip_working);
-            chronoAt = s.phaseStartedAt;
-            if (f.after != null) next = nextLine(t, f.step, f.after);
-            actions.add(action(ctx, t.s(R.string.ws_action_finish), WorkoutMirror.C_FINISH, null, REQ_FINISH, f));
-        } else {
-            // ready
-            title = t.exercise(f.step);
-            text = t.setLine(f.step, s.pendingReps != null ? s.pendingReps : f.step.reps);
-            chip = t.s(R.string.ws_chip_ready);
-            chronoAt = f.plan.startedAt > 0 ? f.plan.startedAt : 0L; // workout time
-            if (f.after != null) next = nextLine(t, f.step, f.after);
-            actions.add(action(ctx, t.s(R.string.ws_action_start), WorkoutMirror.C_START, null, REQ_START, f));
-        }
-
-        b.setContentTitle(title);
-        for (Notification.Action a : actions) b.addAction(a);
-
-        WorkoutProgress pg = WorkoutProgress.of(f.plan, s);
-        if (Build.VERSION.SDK_INT >= 36) {
-            // Android 16: system-rendered progress (no custom views: a Live Update must be a standard
-            // template, uncolorized, ongoing, with a title). The header carries the progress text
-            // and the system chronometer; the text also says what comes next (the custom views'
-            // "next" line below 36), after the set line so a short line still shows the set.
-            b.setContentText(withNext(text, next));
-            b.setSubText(sub);
-            if (chronoAt > 0) {
-                b.setWhen(chronoAt).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(countDown);
-            } else {
-                b.setShowWhen(false).setUsesChronometer(false);
+    static void deleteLegacy(NotificationManager nm, String channel) {
+        if (Build.VERSION.SDK_INT < 26 || legacyChecked) return;
+        try {
+            if (nm.getNotificationChannel(channel) == null) {
+                legacyChecked = true;
+                return;
             }
-            Notification.ProgressStyle style = new Notification.ProgressStyle().setStyledByProgress(true);
-            for (int len : pg.segments) style.addProgressSegment(new Notification.ProgressStyle.Segment(len).setColor(accent));
-            for (int p : pg.points) style.addProgressPoint(new Notification.ProgressStyle.Point(p).setColor(accent));
-            if (pg.max > 0) style.setProgress(pg.progress);
-            b.setStyle(style);
-            Bundle extras = new Bundle();
-            // Notification.EXTRA_REQUEST_PROMOTED_ONGOING ("android.requestPromotedOngoing"), API 36.1;
-            // as an extra it compiles against API 36 and is ignored where unsupported.
-            extras.putBoolean("android.requestPromotedOngoing", true);
-            b.addExtras(extras);
-        } else {
-            // Android 7-15: the custom views carry the timer and the progress text, so the decorated
-            // header shows neither (no second chronometer, no second "11/32").
-            b.setContentText(text);
-            b.setShowWhen(false).setUsesChronometer(false);
-            Ink ink = Build.VERSION.SDK_INT >= 26 && fgs ? Ink.on(ctx, accent) : null;
-            if (Build.VERSION.SDK_INT >= 26 && ink != null) b.setColorized(true);
-            RemoteViews small = views(ctx, R.layout.notif_workout_collapsed, t, f, title, text, chip, null, null, chronoAt, countDown, pg, ink);
-            RemoteViews big = views(ctx, R.layout.notif_workout_expanded, t, f, title, text, chip, next, sub, chronoAt, countDown, pg, ink);
-            b.setStyle(new Notification.DecoratedCustomViewStyle()).setCustomContentView(small).setCustomBigContentView(big);
+            for (StatusBarNotification sbn : nm.getActiveNotifications()) {
+                if (channel.equals(sbn.getNotification().getChannelId())) return; // in use: next session start
+            }
+            nm.deleteNotificationChannel(channel);
+            legacyChecked = true;
+        } catch (RuntimeException e) {
+            Log.w(TAG, "legacy channel " + channel + " kept for now: " + e);
         }
-        return b.build();
+    }
+
+    // =========================================================================================
+    // The rendering choice (§4.2)
+    // =========================================================================================
+
+    static boolean isSamsung() {
+        return "samsung".equalsIgnoreCase(Build.MANUFACTURER);
+    }
+
+    /** canPostPromotedNotifications(), guarded (36.0 builds may lack it). */
+    static boolean canPostPromoted(Context ctx) {
+        if (Build.VERSION.SDK_INT < 36) return false;
+        try {
+            NotificationManager nm = ctx.getSystemService(NotificationManager.class);
+            return nm != null && nm.canPostPromotedNotifications();
+        } catch (RuntimeException | LinkageError e) {
+            return false;
+        }
+    }
+
+    static boolean promotable(Notification n) {
+        if (Build.VERSION.SDK_INT < 36 || n == null) return false;
+        try {
+            return n.hasPromotableCharacteristics();
+        } catch (RuntimeException | LinkageError e) {
+            return false;
+        }
+    }
+
+    /** The posted notification {@code id} carries FLAG_PROMOTED_ONGOING (null: not posted / unknown). */
+    static Boolean promoted(Context ctx, int id) {
+        if (Build.VERSION.SDK_INT < 36) return false;
+        try {
+            NotificationManager nm = ctx.getSystemService(NotificationManager.class);
+            if (nm == null) return null;
+            for (StatusBarNotification sbn : nm.getActiveNotifications()) {
+                if (sbn.getId() == id) return (sbn.getNotification().flags & Notification.FLAG_PROMOTED_ONGOING) != 0;
+            }
+            return null;
+        } catch (RuntimeException | LinkageError e) {
+            return null;
+        }
     }
 
     /**
-     * Text colours for the custom views on an accent-coloured (colourised) notification: dark ink
-     * from workout_session_colors.xml, used only when both ink colours reach 4.5:1 on the accent
-     * (else the notification is not colourised at all).
+     * The pre-checks of §4.2 before LIVE is even built: Android 16, the style, the two constants,
+     * and canPostPromotedNotifications (unless debugForceLive).
      */
-    static final class Ink {
-        final int primary;
-        final int secondary;
-        final int accent;
-
-        private Ink(int primary, int secondary, int accent) {
-            this.primary = primary;
-            this.secondary = secondary;
-            this.accent = accent;
+    static boolean liveEligible(Context ctx, String style, boolean forceLive) {
+        if (Build.VERSION.SDK_INT < 36) return false;
+        if ("card".equals(style)) return false;
+        if (!"live".equals(style)) {
+            if (!AUTO_LIVE_VERIFIED) return false;
+            if (isSamsung() && !AUTO_LIVE_SAMSUNG) return false;
         }
-
-        static Ink on(Context ctx, int accent) {
-            int bg = accent | 0xFF000000;
-            int primary = ctx.getColor(R.color.ws_ink);
-            int secondary = ctx.getColor(R.color.ws_ink_secondary);
-            if (contrast(primary, bg) < 4.5 || contrast(secondary, bg) < 4.5) return null;
-            return new Ink(primary, secondary, bg);
-        }
+        return canPostPromoted(ctx) || forceLive;
     }
 
-    /** WCAG contrast ratio of two opaque colours (1..21). */
+    // =========================================================================================
+    // Colours and icons
+    // =========================================================================================
+
+    /** WCAG contrast ratio of two opaque ARGB colours (pure; the card's ink on its colours). */
     static double contrast(int a, int b) {
         double la = luminance(a);
         double lb = luminance(b);
@@ -368,146 +280,411 @@ final class WorkoutNotifications {
         return 0.2126 * channel((argb >> 16) & 0xFF) + 0.7152 * channel((argb >> 8) & 0xFF) + 0.0722 * channel(argb & 0xFF);
     }
 
-    private static double channel(int c8) {
-        double c = c8 / 255.0;
-        return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    private static double channel(int c) {
+        double v = c / 255.0;
+        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
     }
 
-    /** A minimal notification for a service start that found no session (removed right away). */
-    static Notification placeholder(Context ctx) {
-        String lang = Locale.getDefault().getLanguage();
-        Texts t = new Texts(ctx, "iw".equals(lang) || "he".equals(lang) ? "he" : "en");
-        if (Build.VERSION.SDK_INT >= 26) {
-            NotificationManager nm = ctx.getSystemService(NotificationManager.class);
-            if (nm != null && nm.getNotificationChannel(CH_SESSION) == null) ensureChannels(ctx, t);
+    static int cardBackground(String tone) {
+        switch (tone) {
+            case WorkoutCopy.TONE_GO:
+                return R.drawable.bg_card_go;
+            case WorkoutCopy.TONE_HOLD:
+            case WorkoutCopy.TONE_PAUSE:
+                return R.drawable.bg_card_hold;
+            default:
+                return R.drawable.bg_card_rest;
         }
-        return builder(ctx, CH_SESSION)
-            .setSmallIcon(R.drawable.ic_stat_forma)
-            .setContentTitle(t.lc.getString(R.string.ws_channel_session))
+    }
+
+    static int cardColor(Context ctx, String tone) {
+        switch (tone) {
+            case WorkoutCopy.TONE_GO:
+                return ContextCompat.getColor(ctx, R.color.ws_card_go);
+            case WorkoutCopy.TONE_HOLD:
+            case WorkoutCopy.TONE_PAUSE:
+                return ContextCompat.getColor(ctx, R.color.ws_card_hold);
+            default:
+                return ContextCompat.getColor(ctx, R.color.ws_card_rest);
+        }
+    }
+
+    /** LIVE: the bar's and the chip's colour (§4.3). */
+    static int liveColor(Context ctx, String tone) {
+        switch (tone) {
+            case WorkoutCopy.TONE_GO:
+                return ContextCompat.getColor(ctx, R.color.ws_go_bar);
+            case WorkoutCopy.TONE_HOLD:
+            case WorkoutCopy.TONE_PAUSE:
+                return ContextCompat.getColor(ctx, R.color.ws_hold_bar);
+            default:
+                return ContextCompat.getColor(ctx, R.color.ws_accent);
+        }
+    }
+
+    static int smallIcon(String tone) {
+        switch (tone) {
+            case WorkoutCopy.TONE_REST:
+                return R.drawable.ic_stat_rest;
+            case WorkoutCopy.TONE_GO:
+                return R.drawable.ic_stat_go;
+            case WorkoutCopy.TONE_HOLD:
+                return R.drawable.ic_stat_hold;
+            case WorkoutCopy.TONE_PAUSE:
+                return R.drawable.ic_stat_pause;
+            default:
+                return R.drawable.ic_stat_done;
+        }
+    }
+
+    static int trackerIcon(String tone) {
+        switch (tone) {
+            case WorkoutCopy.TONE_GO:
+                return R.drawable.ic_track_go;
+            case WorkoutCopy.TONE_HOLD:
+            case WorkoutCopy.TONE_PAUSE:
+                return R.drawable.ic_track_hold;
+            default:
+                return R.drawable.ic_track_rest;
+        }
+    }
+
+    static int actionIcon(String kind) {
+        switch (kind) {
+            case WorkoutCopy.K_MORE:
+                return R.drawable.ic_action_more30;
+            case WorkoutCopy.K_REPS:
+                return R.drawable.ic_action_reps;
+            case WorkoutCopy.K_W_DOWN:
+                return R.drawable.ic_action_weight_down;
+            case WorkoutCopy.K_W_UP:
+                return R.drawable.ic_action_weight_up;
+            case WorkoutCopy.K_UNDO:
+            case WorkoutCopy.K_UNDO_LAST:
+                return R.drawable.ic_action_undo;
+            default:
+                return R.drawable.ic_action_log;
+        }
+    }
+
+    // =========================================================================================
+    // CLASSIC (every Android version; the v3 default)
+    // =========================================================================================
+
+    /**
+     * The colour card. {@code fgs}: posted as the foreground service's notification, then also
+     * colourised (the system header and background take the state colour).
+     */
+    @SuppressWarnings("deprecation") // setPriority: API 24-25 have no channels
+    static Notification classic(Context ctx, WorkoutLiveView v, boolean fgs, boolean noRecording) {
+        WorkoutCopy copy = copy(ctx, v.plan.locale);
+        WorkoutCopy.Strings s = new AndroidStrings(ctx, v.plan.locale);
+        ensureChannels(ctx, s);
+        WorkoutCopy.Card card = copy.card(v, false, noRecording);
+        String sid = v.plan.sessionId;
+        int color = cardColor(ctx, card.tone);
+        Notification.Builder b = builder(ctx, CH_SESSION)
+            .setSmallIcon(smallIcon(card.tone))
+            .setContentTitle(card.title)
+            .setContentText(card.text)
+            .setSubText(card.sub)
+            .setShowWhen(false) // the hero is the clock: no tiny duplicate in the header
+            .setColor(color)
             .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setLocalOnly(true)
+            .setAutoCancel(false)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setContentIntent(openFocus(ctx, REQ_OPEN))
+            .setDeleteIntent(dismissed(ctx, v.phaseKey(), REQ_DISMISSED));
+        if (Build.VERSION.SDK_INT >= 26) b.setColorized(fgs);
+        b.setCategory(Build.VERSION.SDK_INT >= 30 ? Notification.CATEGORY_WORKOUT : Notification.CATEGORY_PROGRESS);
+        if (Build.VERSION.SDK_INT >= 31) b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
+        if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_DEFAULT);
+
+        RemoteViews collapsed = collapsedView(ctx, card, copy.rtl(), v.now, sid);
+        RemoteViews expanded = expandedView(ctx, card, copy.rtl(), v.now, sid);
+        b.setCustomContentView(collapsed).setCustomBigContentView(expanded);
+        if (CLASSIC_COMPACT_ACTIONS) {
+            // Fallback (§4.4): the system's compact actions, no media session (never competes for the media slot).
+            for (WorkoutCopy.Action a : card.actions) b.addAction(systemAction(ctx, a, sid));
+            Notification.DecoratedMediaCustomViewStyle st = new Notification.DecoratedMediaCustomViewStyle();
+            st.setShowActionsInCompactView(card.actions.size() > 1 ? new int[] { 0, 1 } : new int[] { 0 });
+            b.setStyle(st);
+        } else {
+            b.setStyle(new Notification.DecoratedCustomViewStyle());
+        }
+        return b.build();
+    }
+
+    /** The 48 dp row (§4.4): hero, title / text, pill. Text in dp. */
+    static RemoteViews collapsedView(Context ctx, WorkoutCopy.Card card, boolean rtl, long now, String sid) {
+        RemoteViews r = new RemoteViews(ctx.getPackageName(), R.layout.notif_workout_collapsed);
+        r.setInt(R.id.ws_root, "setLayoutDirection", rtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+        r.setInt(R.id.ws_root, "setBackgroundResource", cardBackground(card.tone));
+        bindHero(r, card, now, WorkoutCopy.collapsedHeroDp(card.heroText));
+        r.setTextViewText(R.id.ws_title, card.cTitle);
+        bindLine(r, card.cTextChronoFrom, card.cText, now);
+        bindPill(ctx, r, card, sid);
+        return r;
+    }
+
+    /** The expanded card (owner directive): hero + title / text, primary button, up to two secondary ones. */
+    static RemoteViews expandedView(Context ctx, WorkoutCopy.Card card, boolean rtl, long now, String sid) {
+        RemoteViews r = new RemoteViews(ctx.getPackageName(), R.layout.notif_workout_expanded);
+        r.setInt(R.id.ws_root, "setLayoutDirection", rtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+        r.setInt(R.id.ws_root, "setBackgroundResource", cardBackground(card.tone));
+        bindHero(r, card, now, WorkoutCopy.expandedHeroDp(card.heroText));
+        float scale = Math.min(MAX_TEXT_SCALE, Math.max(0.85f, ctx.getResources().getConfiguration().fontScale));
+        r.setTextViewTextSize(R.id.ws_title, TypedValue.COMPLEX_UNIT_DIP, 18f * scale);
+        r.setTextViewTextSize(R.id.ws_line, TypedValue.COMPLEX_UNIT_DIP, 15f * scale);
+        r.setTextViewTextSize(R.id.ws_line_chrono, TypedValue.COMPLEX_UNIT_DIP, 15f * scale);
+        r.setTextViewText(R.id.ws_title, card.title);
+        bindLine(r, card.textChronoFrom, card.text, now);
+        bindButtons(ctx, r, card.actions, card.tone, sid);
+        return r;
+    }
+
+    private static void bindHero(RemoteViews r, WorkoutCopy.Card card, long now, int textDp) {
+        if (card.heroChronoAt != null && card.chip == null) {
+            long base = SystemClock.elapsedRealtime() + (card.heroChronoAt - now);
+            r.setChronometer(R.id.ws_hero_chrono, base, null, true);
+            r.setChronometerCountDown(R.id.ws_hero_chrono, card.heroCountDown);
+            r.setViewVisibility(R.id.ws_hero_chrono, View.VISIBLE);
+            r.setViewVisibility(R.id.ws_hero_text, View.GONE);
+        } else {
+            String hero = card.heroChronoAt != null && card.chip != null ? card.chip : card.heroText;
+            r.setChronometer(R.id.ws_hero_chrono, SystemClock.elapsedRealtime(), null, false);
+            r.setViewVisibility(R.id.ws_hero_chrono, View.GONE);
+            r.setTextViewText(R.id.ws_hero_text, hero);
+            r.setTextViewTextSize(R.id.ws_hero_text, TypedValue.COMPLEX_UNIT_DIP, card.heroChronoAt != null ? textDpForTime(textDp) : textDp);
+            r.setViewVisibility(R.id.ws_hero_text, hero.isEmpty() ? View.GONE : View.VISIBLE);
+            r.setViewVisibility(R.id.ws_hero_box, hero.isEmpty() ? View.GONE : View.VISIBLE);
+        }
+    }
+
+    /** A frozen time ("0:23", paused) keeps the chronometer's size. */
+    private static int textDpForTime(int dp) {
+        return dp;
+    }
+
+    /** The text line: an optional count-up chronometer (from {@code chronoFrom}) then the text. */
+    private static void bindLine(RemoteViews r, Long chronoFrom, String text, long now) {
+        if (chronoFrom != null) {
+            long base = SystemClock.elapsedRealtime() + (chronoFrom - now);
+            r.setChronometer(R.id.ws_line_chrono, base, null, true);
+            r.setChronometerCountDown(R.id.ws_line_chrono, false);
+            r.setViewVisibility(R.id.ws_line_chrono, View.VISIBLE);
+        } else {
+            r.setChronometer(R.id.ws_line_chrono, SystemClock.elapsedRealtime(), null, false);
+            r.setViewVisibility(R.id.ws_line_chrono, View.GONE);
+        }
+        r.setTextViewText(R.id.ws_line, text);
+        r.setViewVisibility(R.id.ws_line, text == null || text.isEmpty() ? View.INVISIBLE : View.VISIBLE);
+    }
+
+    private static void bindPill(Context ctx, RemoteViews r, WorkoutCopy.Card card, String sid) {
+        WorkoutCopy.Action a = card.pill;
+        if (a == null) {
+            r.setViewVisibility(R.id.ws_pill_box, View.GONE);
+            return;
+        }
+        boolean outline = WorkoutCopy.K_UNDO.equals(a.kind);
+        r.setViewVisibility(R.id.ws_pill_box, View.VISIBLE);
+        r.setInt(R.id.ws_pill_box, "setBackgroundResource", outline ? R.drawable.bg_pill_outline : R.drawable.bg_pill_fill);
+        r.setTextViewText(R.id.ws_pill, a.label);
+        r.setTextColor(R.id.ws_pill, outline ? ContextCompat.getColor(ctx, R.color.ws_on_card) : cardColor(ctx, card.tone));
+        r.setOnClickPendingIntent(R.id.ws_pill_box, command(ctx, a, sid));
+        r.setContentDescription(R.id.ws_pill_box, a.spoken());
+    }
+
+    /** The big buttons: actions[0] is the primary (full width, 64 dp); the rest share the 56 dp row. */
+    static void bindButtons(Context ctx, RemoteViews r, List<WorkoutCopy.Action> actions, String tone, String sid) {
+        int[] boxes = { R.id.ws_btn1, R.id.ws_btn2, R.id.ws_btn3 };
+        int[] labels = { R.id.ws_btn1_label, R.id.ws_btn2_label, R.id.ws_btn3_label };
+        int n = Math.min(actions.size(), boxes.length);
+        for (int k = 0; k < boxes.length; k++) {
+            if (k >= n) {
+                r.setViewVisibility(boxes[k], View.GONE);
+                continue;
+            }
+            WorkoutCopy.Action a = actions.get(k);
+            r.setViewVisibility(boxes[k], View.VISIBLE);
+            r.setTextViewText(labels[k], a.label);
+            r.setOnClickPendingIntent(boxes[k], command(ctx, a, sid));
+            r.setContentDescription(boxes[k], a.spoken());
+            if (k == 0) {
+                boolean undo = WorkoutCopy.K_UNDO.equals(a.kind);
+                r.setInt(boxes[k], "setBackgroundResource", undo ? R.drawable.bg_btn_outline : R.drawable.bg_btn_primary);
+                r.setTextColor(labels[k], undo ? ContextCompat.getColor(ctx, R.color.ws_on_card) : cardColor(ctx, tone));
+            }
+        }
+        r.setViewVisibility(R.id.ws_row2, n >= 2 ? View.VISIBLE : View.GONE);
+        // One secondary button spans the row; two share it.
+        r.setViewVisibility(R.id.ws_gap2, n >= 3 ? View.VISIBLE : View.GONE);
+    }
+
+    // =========================================================================================
+    // LIVE (Android 16+, promoted; opt-in until verified)
+    // =========================================================================================
+
+    /** NotificationCompat + ProgressStyle (§4.3). {@code requestPromotion}: false after a dismissal (§4.13). */
+    static Notification live(Context ctx, WorkoutLiveView v, boolean requestPromotion, boolean noRecording) {
+        WorkoutCopy copy = copy(ctx, v.plan.locale);
+        ensureChannels(ctx, new AndroidStrings(ctx, v.plan.locale));
+        WorkoutCopy.Card card = copy.card(v, true, noRecording);
+        String sid = v.plan.sessionId;
+        NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, CH_SESSION)
+            .setSmallIcon(smallIcon(card.tone))
+            .setContentTitle(card.title)
+            .setContentText(card.text)
+            .setSubText(card.sub)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setLocalOnly(true)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setCategory(Notification.CATEGORY_WORKOUT)
+            .setColor(liveColor(ctx, card.tone))
+            .setColorized(false)
+            .setContentIntent(openFocus(ctx, REQ_OPEN))
+            .setDeleteIntent(dismissed(ctx, v.phaseKey(), REQ_DISMISSED))
+            .setRequestPromotedOngoing(requestPromotion);
+        if (card.whenAt != null) {
+            b.setWhen(card.whenAt).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(card.whenCountDown);
+        } else {
+            b.setShowWhen(false);
+        }
+        if (card.chip != null) b.setShortCriticalText(card.chip);
+        NotificationCompat.ProgressStyle ps = new NotificationCompat.ProgressStyle();
+        int max = Math.max(1, card.progressMax);
+        ps.addProgressSegment(new NotificationCompat.ProgressStyle.Segment(max).setColor(liveColor(ctx, card.tone)));
+        ps.setProgress(card.progressMax <= 0 ? max : Math.max(0, Math.min(max, card.progress)));
+        ps.setProgressTrackerIcon(IconCompat.createWithResource(ctx, trackerIcon(card.tone)));
+        b.setStyle(ps);
+        for (WorkoutCopy.Action a : card.actions) {
+            b.addAction(new NotificationCompat.Action.Builder(IconCompat.createWithResource(ctx, actionIcon(a.kind)), a.label, command(ctx, a, sid)).build());
+        }
+        return b.build();
+    }
+
+    // =========================================================================================
+    // DONE and SAVED (§4.6, §4.12)
+    // =========================================================================================
+
+    /** The DONE card: the foreground-service card until the save; no timeout; dismissal = the native save. */
+    static Notification done(Context ctx, WorkoutLiveView v, boolean fgs) {
+        WorkoutCopy copy = copy(ctx, v.plan.locale);
+        ensureChannels(ctx, new AndroidStrings(ctx, v.plan.locale));
+        String title = copy.doneTitle(v.plan, v.snap);
+        String text = copy.doneText(v.plan, v.snap, v.now);
+        Notification.Builder b = builder(ctx, CH_SESSION)
+            .setSmallIcon(R.drawable.ic_stat_done)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(new Notification.BigTextStyle().bigText(copy.doneBig(v.plan, v.snap, v.now)))
+            .setColor(ContextCompat.getColor(ctx, R.color.ws_go_bar))
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setLocalOnly(true)
+            .setShowWhen(false)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setContentIntent(openFocus(ctx, REQ_OPEN))
+            .setDeleteIntent(command(ctx, new WorkoutCopy.Action(WorkoutCopy.K_SAVE, "", WorkoutCopy.REQ_DONE_DISMISSED, WorkoutCopy.C_SAVE, "dismissed", null, null, null, false), v.plan.sessionId));
+        if (Build.VERSION.SDK_INT >= 26) b.setColorized(false);
+        b.setCategory(Build.VERSION.SDK_INT >= 30 ? Notification.CATEGORY_WORKOUT : Notification.CATEGORY_PROGRESS);
+        if (Build.VERSION.SDK_INT >= 31) b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
+        for (WorkoutCopy.Action a : copy.doneActions(v.plan, v.snap, v.canUndo, v.undoSetId != null ? v.undoSetId : "")) {
+            b.addAction(systemAction(ctx, a, v.plan.sessionId));
+        }
+        return b.build();
+    }
+
+    /** After a native save: not ongoing, auto-cancelling, 12 h. */
+    static Notification saved(Context ctx, WorkoutMirror.Plan plan, WorkoutMirror.Snapshot snap) {
+        WorkoutCopy copy = copy(ctx, plan.locale);
+        ensureChannels(ctx, new AndroidStrings(ctx, plan.locale));
+        Notification.Builder b = builder(ctx, CH_SESSION)
+            .setSmallIcon(R.drawable.ic_stat_done)
+            .setContentTitle(copy.savedTitle(snap))
+            .setContentText(copy.savedText())
+            .setColor(ContextCompat.getColor(ctx, R.color.ws_go_bar))
+            .setOngoing(false)
+            .setAutoCancel(true)
+            .setOnlyAlertOnce(true)
+            .setLocalOnly(true)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setContentIntent(openFocus(ctx, REQ_OPEN));
+        if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter(SAVED_TIMEOUT_MS);
+        return b.build();
+    }
+
+    /** What the service shows for the moment a start races the end of the workout (removed at once). */
+    static Notification placeholder(Context ctx) {
+        ensureChannels(ctx, new AndroidStrings(ctx, "en"));
+        return builder(ctx, CH_SESSION)
+            .setSmallIcon(R.drawable.ic_stat_done)
+            .setContentTitle("Spotter")
+            .setOnlyAlertOnce(true)
+            .setLocalOnly(true)
             .build();
     }
 
-    /**
-     * The one-line text of the Android 16 template: "Set 2/4 · 80 kg × 8 · Next: Set 3/4 · 80 kg × 8".
-     * Both parts are already bidi-safe (isolateSigned is idempotent), so joining them keeps them so.
-     */
-    static String withNext(String text, String next) {
-        return joinDot(text, next);
-    }
-
-    /** "Next: Set 2/2 · 80 kg × 8" (same exercise) or "Next: Curl · Set 1/3 · 12 kg × 10". */
-    private static String nextLine(Texts t, WorkoutMirror.Step cur, WorkoutMirror.Step after) {
-        String line = t.setLine(after, after.reps);
-        if (after.exerciseIndex != cur.exerciseIndex) line = t.exercise(after) + " · " + line;
-        return t.s(R.string.ws_next, line);
-    }
-
-    private static RemoteViews views(
-        Context ctx,
-        int layout,
-        Texts t,
-        Frame f,
-        String title,
-        String text,
-        String chip,
-        String next,
-        String sub,
-        long chronoAt,
-        boolean countDown,
-        WorkoutProgress pg,
-        Ink ink
-    ) {
-        RemoteViews v = new RemoteViews(ctx.getPackageName(), layout);
-        // The plan's language decides the direction, also when the system language differs.
-        v.setInt(R.id.ws_root, "setLayoutDirection", t.rtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
-        v.setTextViewText(R.id.ws_title, title);
-        v.setTextViewText(R.id.ws_line, text);
-        if (ink != null) {
-            // On the accent background the theme's text colours (white in a dark shade) would be unreadable.
-            v.setTextColor(R.id.ws_title, ink.primary);
-            v.setTextColor(R.id.ws_chrono, ink.primary);
-            v.setTextColor(R.id.ws_line, ink.secondary);
-        }
-        if (chronoAt > 0) {
-            long base = SystemClock.elapsedRealtime() + (chronoAt - f.now);
-            v.setChronometer(R.id.ws_chrono, base, null, true);
-            v.setChronometerCountDown(R.id.ws_chrono, countDown);
-            v.setViewVisibility(R.id.ws_chrono, View.VISIBLE);
-        } else {
-            v.setViewVisibility(R.id.ws_chrono, View.GONE);
-        }
-        if (layout == R.layout.notif_workout_expanded) {
-            v.setTextViewText(R.id.ws_chip, chip);
-            if (ink != null) {
-                // The accent chip would vanish on the accent background: ink chip, accent letters.
-                v.setInt(R.id.ws_chip, "setBackgroundResource", R.drawable.ws_chip_bg_ink);
-                v.setTextColor(R.id.ws_chip, ink.accent);
-                v.setTextColor(R.id.ws_next, ink.secondary);
-                v.setTextColor(R.id.ws_progress_text, ink.secondary);
-            }
-            if (next != null && !next.isEmpty()) {
-                v.setTextViewText(R.id.ws_next, next);
-                v.setViewVisibility(R.id.ws_next, View.VISIBLE);
-            } else {
-                v.setViewVisibility(R.id.ws_next, View.GONE);
-            }
-            v.setTextViewText(R.id.ws_progress_text, sub != null ? sub : "");
-            // Two bars with fixed tints (a ProgressBar tint is not settable remotely before Android 12):
-            // accent on the shade's background, ink on the accent background.
-            int shown = ink != null ? R.id.ws_progress_ink : R.id.ws_progress;
-            int hidden = ink != null ? R.id.ws_progress : R.id.ws_progress_ink;
-            v.setViewVisibility(hidden, View.GONE);
-            if (pg.max > 0) {
-                v.setProgressBar(shown, pg.max, pg.progress, false);
-                v.setViewVisibility(shown, View.VISIBLE);
-            } else {
-                v.setViewVisibility(shown, View.GONE);
-            }
-        }
-        return v;
-    }
-
     // =========================================================================================
-    // The rest-end alert
+    // The rest-end alert (7302, §4.10)
     // =========================================================================================
 
     /**
-     * "Rest over · Set 3/4" / "Bench press · 80 kg × 8". {@code channel} is the rest timer's
-     * channel for the alert mode (loud) or {@link #CH_REST_QUIET}.
+     * The GO alert: heads-up on HIGH (LOUD) or silent on {@link #CH_REST_QUIET} (QUIET); 15 s; the
+     * body tap only dismisses it. The phone shows one big +30 s button in the custom heads-up view;
+     * the same action is a wearable action, so the watch mirror still offers it (B6: plain text).
      */
-    @SuppressWarnings("deprecation") // setPriority: API 24-25 have no channels
-    static Notification alert(Context ctx, Frame f, String channel, boolean loud, int accent) {
-        Texts t = new Texts(ctx, f.plan.locale);
-        ensureChannels(ctx, t);
-        WorkoutMirror.Step st = f.step;
-        String title = st != null ? t.s(R.string.ws_alert_title, t.setLabel(st)) : t.s(R.string.ws_alert_title_plain);
-        String text = st != null ? isolateSigned(joinDot(t.exercise(st), t.load(st, st.reps)), t.rtl) : "";
+    @SuppressWarnings("deprecation") // setPriority / WearableExtender: API 24-25 and the watch mirror
+    static Notification alert(Context ctx, WorkoutLiveView v, String channel, boolean loud) {
+        WorkoutCopy copy = copy(ctx, v.plan.locale);
+        ensureChannels(ctx, new AndroidStrings(ctx, v.plan.locale));
+        String title = copy.alertTitle(v);
+        String text = copy.alertText(v);
+        String sid = v.plan.sessionId;
+        String setId = v.step != null ? v.step.setId : "";
+        WorkoutCopy.Action more = new WorkoutCopy.Action(WorkoutCopy.K_MORE, copy.alertAction(), WorkoutCopy.REQ_ALERT_PLUS, WorkoutMirror.C_ADJUST_REST, setId, (double) WorkoutCopy.MORE_SEC, null, null, false);
+        PendingIntent morePi = command(ctx, more, sid);
+        RemoteViews heads = alertView(ctx, title, text, more.label, more.spoken(), morePi, copy.rtl(), cardColor(ctx, WorkoutCopy.TONE_GO), R.drawable.bg_card_go);
         Notification.Builder b = builder(ctx, channel)
-            .setSmallIcon(R.drawable.ic_stat_forma)
-            .setColor(accent)
+            .setSmallIcon(R.drawable.ic_stat_go)
+            .setColor(ContextCompat.getColor(ctx, R.color.ws_go))
             .setContentTitle(title)
             .setContentText(text)
             .setCategory(Notification.CATEGORY_ALARM)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setAutoCancel(true)
-            .setWhen(f.state.restEndsAt != null ? f.state.restEndsAt : f.now)
+            .setWhen(v.snap.restEndsAt != null ? v.snap.restEndsAt : v.now)
             .setShowWhen(true)
-            .setContentIntent(openFocus(ctx, REQ_OPEN));
+            .setContentIntent(alertDismiss(ctx))
+            .setStyle(new Notification.DecoratedCustomViewStyle())
+            .setCustomHeadsUpContentView(heads)
+            .setCustomBigContentView(alertView(ctx, title, text, more.label, more.spoken(), morePi, copy.rtl(), cardColor(ctx, WorkoutCopy.TONE_GO), R.drawable.bg_card_go))
+            .extend(new Notification.WearableExtender().addAction(new Notification.Action.Builder(Icon.createWithResource(ctx, R.drawable.ic_action_more30), more.label, morePi).build()));
         if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter(ALERT_TIMEOUT_MS);
         if (Build.VERSION.SDK_INT < 26) {
             b.setPriority(Notification.PRIORITY_HIGH);
             if (loud) RestTimerNotifications.applyLegacyAlert(ctx, b);
         }
-        b.addAction(action(ctx, t.s(R.string.ws_action_start), WorkoutMirror.C_START, null, REQ_ALERT_START, f));
-        b.addAction(action(ctx, t.s(R.string.ws_action_plus, ADJUST_REST_SEC), WorkoutMirror.C_ADJUST_REST, (double) ADJUST_REST_SEC, REQ_ALERT_PLUS, f));
         return b.build();
     }
 
-    private static String joinDot(String a, String b) {
-        if (a == null || a.isEmpty()) return b == null ? "" : b;
-        if (b == null || b.isEmpty()) return a;
-        return a + " · " + b;
+    /** The ≤ 88 dp heads-up view: title / text beside one big button. Shared with the rest timer's OVER alert. */
+    static RemoteViews alertView(Context ctx, String title, String text, String button, String spoken, PendingIntent pi, boolean rtl, int labelColor, int background) {
+        RemoteViews r = new RemoteViews(ctx.getPackageName(), R.layout.notif_alert);
+        r.setInt(R.id.ws_root, "setLayoutDirection", rtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+        r.setInt(R.id.ws_root, "setBackgroundResource", background);
+        r.setTextViewText(R.id.ws_title, title);
+        r.setTextViewText(R.id.ws_line, text);
+        r.setViewVisibility(R.id.ws_line, text == null || text.isEmpty() ? View.GONE : View.VISIBLE);
+        r.setTextViewText(R.id.ws_btn1_label, button);
+        r.setTextColor(R.id.ws_btn1_label, labelColor);
+        r.setOnClickPendingIntent(R.id.ws_btn1, pi);
+        r.setContentDescription(R.id.ws_btn1, spoken);
+        return r;
     }
 
     // =========================================================================================
@@ -515,34 +692,59 @@ final class WorkoutNotifications {
     // =========================================================================================
 
     @SuppressWarnings("deprecation")
-    private static Notification.Builder builder(Context ctx, String channel) {
+    static Notification.Builder builder(Context ctx, String channel) {
         return Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(ctx, channel) : new Notification.Builder(ctx);
     }
 
     /** Opens Spotter in focus mode (MainActivity is singleTask: a running app gets onNewIntent). */
     static PendingIntent openFocus(Context ctx, int requestCode) {
+        return openRoute(ctx, requestCode, ROUTE_FOCUS);
+    }
+
+    static PendingIntent openRoute(Context ctx, int requestCode, String route) {
         Intent i = new Intent(ctx, MainActivity.class)
             .setAction(Intent.ACTION_MAIN)
             .addCategory(Intent.CATEGORY_LAUNCHER)
-            .putExtra(EXTRA_ROUTE, ROUTE_FOCUS)
+            .putExtra(EXTRA_ROUTE, route)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         return PendingIntent.getActivity(ctx, requestCode, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
-    private static PendingIntent dismissed(Context ctx, String phaseKey) {
+    static PendingIntent dismissed(Context ctx, String phaseKey, int requestCode) {
         Intent i = new Intent(ctx, WorkoutSessionReceiver.class)
             .setAction(WorkoutSessionReceiver.ACTION_DISMISSED)
             .putExtra(WorkoutSessionReceiver.EXTRA_KEY, phaseKey);
-        return PendingIntent.getBroadcast(ctx, REQ_DISMISSED, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        return PendingIntent.getBroadcast(ctx, requestCode, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
-    private static Notification.Action action(Context ctx, String label, String command, Double value, int requestCode, Frame f) {
+    static PendingIntent alertDismiss(Context ctx) {
+        Intent i = new Intent(ctx, WorkoutSessionReceiver.class).setAction(WorkoutSessionReceiver.ACTION_ALERT_DISMISS);
+        return PendingIntent.getBroadcast(ctx, WorkoutCopy.REQ_ALERT_DISMISS, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    /** The set-bound data URI (§4.1): each set gets its own PendingIntent under the same request code. */
+    static Uri commandUri(String c, String setId) {
+        return Uri.parse("spotter-session://" + Uri.encode(c) + "/" + Uri.encode(setId != null && !setId.isEmpty() ? setId : "-"));
+    }
+
+    /** A broadcast to WorkoutSessionReceiver for one button (FLAG_IMMUTABLE; no authentication needed). */
+    static PendingIntent command(Context ctx, WorkoutCopy.Action a, String sessionId) {
         Intent i = new Intent(ctx, WorkoutSessionReceiver.class)
             .setAction(WorkoutSessionReceiver.ACTION_COMMAND)
-            .putExtra(WorkoutSessionReceiver.EXTRA_COMMAND, command)
-            .putExtra(WorkoutSessionReceiver.EXTRA_SESSION, f.plan.sessionId);
-        if (value != null) i.putExtra(WorkoutSessionReceiver.EXTRA_VALUE, value.doubleValue());
-        PendingIntent pi = PendingIntent.getBroadcast(ctx, requestCode, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        return new Notification.Action.Builder(Icon.createWithResource(ctx, R.drawable.ic_stat_forma), label, pi).build();
+            .setData(commandUri(a.c, a.id))
+            .putExtra(WorkoutSessionReceiver.EXTRA_COMMAND, a.c)
+            .putExtra(WorkoutSessionReceiver.EXTRA_SESSION, sessionId)
+            .putExtra(WorkoutSessionReceiver.EXTRA_SET, a.id);
+        if (a.v != null) i.putExtra(WorkoutSessionReceiver.EXTRA_VALUE, a.v.doubleValue());
+        if (a.r != null) i.putExtra(WorkoutSessionReceiver.EXTRA_R, a.r.doubleValue());
+        if (a.hasW) {
+            i.putExtra(WorkoutSessionReceiver.EXTRA_HAS_W, true);
+            if (a.w != null) i.putExtra(WorkoutSessionReceiver.EXTRA_W, a.w.doubleValue());
+        }
+        return PendingIntent.getBroadcast(ctx, a.req, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    static Notification.Action systemAction(Context ctx, WorkoutCopy.Action a, String sessionId) {
+        return new Notification.Action.Builder(Icon.createWithResource(ctx, actionIcon(a.kind)), WorkoutBidi.strip(a.label), command(ctx, a, sessionId)).build();
     }
 }

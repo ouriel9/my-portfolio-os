@@ -27,11 +27,13 @@ final class WorkoutMedia {
     /** Main thread only: the phase the buttons act on. */
     private static String phase = WorkoutMirror.READY;
     private static String sessionId;
+    /** Main thread only: the cursor set (play / pause logs it, §4.14). */
+    private static String cursorSetId;
 
     private static final long ACTIONS =
         PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE | PlaybackState.ACTION_SKIP_TO_NEXT;
 
-    static void update(Context ctx, WorkoutNotifications.Frame f) {
+    static void update(Context ctx, WorkoutLiveView f) {
         final Context app = ctx.getApplicationContext();
         final String l = f.plan.watchLanguage;
         final String title;
@@ -41,14 +43,15 @@ final class WorkoutMedia {
             artist = setLabel(f.step, l);
         } else {
             title = "he".equals(l) ? "כל הסטים נרשמו" : "All sets logged";
-            artist = f.state.setsDone + "/" + f.state.setsTotal;
+            artist = f.snap.setsDone + "/" + f.snap.setsTotal;
         }
         final String album = f.plan.title;
-        final String ph = f.state.phase;
+        final String ph = f.snap.phase;
         final String sid = f.plan.sessionId;
-        final long position = Math.max(0L, f.now - f.state.phaseStartedAt);
-        final long duration = WorkoutMirror.REST.equals(ph) && f.state.restSec != null ? f.state.restSec * 1000L : -1L;
-        MAIN.post(() -> apply(app, title, artist, album, ph, sid, position, duration));
+        final String setId = f.step != null ? f.step.setId : null;
+        final long position = Math.max(0L, f.now - f.snap.phaseStartedAt);
+        final long duration = WorkoutMirror.REST.equals(ph) && f.snap.restSec != null ? f.snap.restSec * 1000L : -1L;
+        MAIN.post(() -> apply(app, title, artist, album, ph, sid, setId, position, duration));
     }
 
     static void release() {
@@ -72,7 +75,7 @@ final class WorkoutMedia {
     }
 
     @SuppressWarnings("deprecation")
-    private static void apply(Context app, String title, String artist, String album, String ph, String sid, long position, long duration) {
+    private static void apply(Context app, String title, String artist, String album, String ph, String sid, String setId, long position, long duration) {
         try {
             if (session == null) {
                 session = new MediaSession(app, "FormaWorkout");
@@ -82,6 +85,7 @@ final class WorkoutMedia {
             }
             phase = ph;
             sessionId = sid;
+            cursorSetId = setId;
             MediaMetadata.Builder m = new MediaMetadata.Builder()
                 .putString(MediaMetadata.METADATA_KEY_TITLE, title)
                 .putString(MediaMetadata.METADATA_KEY_ARTIST, artist)
@@ -118,13 +122,17 @@ final class WorkoutMedia {
             this.app = app;
         }
 
+        /**
+         * §4.14: in ready or rest, play / pause logs the cursor set in one step (one press per set);
+         * in working it ends the set or the hold.
+         */
         private void toggle() {
-            if (WorkoutMirror.WORKING.equals(phase)) press(WorkoutMirror.C_FINISH);
-            else if (WorkoutMirror.READY.equals(phase) || WorkoutMirror.REST.equals(phase)) press(WorkoutMirror.C_START);
+            if (WorkoutMirror.WORKING.equals(phase)) press(WorkoutMirror.C_FINISH, null);
+            else if (WorkoutMirror.READY.equals(phase) || WorkoutMirror.REST.equals(phase)) press(WorkoutMirror.C_LOG, cursorSetId);
         }
 
-        private void press(String c) {
-            WorkoutSession.press(app, c, null, WorkoutMirror.SRC_MEDIA, sessionId);
+        private void press(String c, String id) {
+            WorkoutSession.press(app, c, null, id, null, null, false, WorkoutMirror.SRC_MEDIA, sessionId);
         }
 
         @Override
@@ -139,7 +147,7 @@ final class WorkoutMedia {
 
         @Override
         public void onSkipToNext() {
-            if (WorkoutMirror.REST.equals(phase)) press(WorkoutMirror.C_END_REST);
+            if (WorkoutMirror.REST.equals(phase)) press(WorkoutMirror.C_END_REST, null);
         }
     }
 }

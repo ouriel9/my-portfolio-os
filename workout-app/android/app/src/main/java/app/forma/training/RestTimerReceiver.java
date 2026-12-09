@@ -43,6 +43,7 @@ public class RestTimerReceiver extends BroadcastReceiver {
                 // and show a workout session that is still active.
                 RestTimerNotifications.onBoot(app);
                 WorkoutSession.onBoot(app);
+                LiveActivityNotifications.onBoot(app);
                 break;
             default:
                 break;

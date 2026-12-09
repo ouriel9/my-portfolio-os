@@ -77,6 +77,8 @@ final class GarminLink {
      * when the app is closed (it waits in the app's mailbox).
      */
     private static volatile long watchHeardAt;
+    /** Garmin Connect knows a watch (the card's "watch not recording" hint needs one). */
+    private static volatile boolean anyDevice;
 
     static synchronized GarminLink get(Context ctx) {
         if (instance == null) instance = new GarminLink(ctx.getApplicationContext());
@@ -124,10 +126,9 @@ final class GarminLink {
     // Called from WorkoutSession / the plugin (any thread)
     // =========================================================================================
 
-    /** f == null: the workout ended (the watch shows idle). */
-    void onSessionChanged(WorkoutNotifications.Frame f, long rv) {
-        final Map<String, Object> msg = f != null ? WorkoutWatch.state(f.plan, f.state, f.now, rv) : WorkoutWatch.idle(System.currentTimeMillis(), rv);
-        final boolean active = f != null;
+    /** The watch's newest 'state' (WorkoutWatch.state / idle); {@code active}: a workout is running. */
+    void onSessionChanged(Map<String, Object> state, boolean active) {
+        final Map<String, Object> msg = state;
         main.post(() -> {
             latest = msg;
             boolean wasActive = sessionActive;
@@ -156,6 +157,11 @@ final class GarminLink {
     /** The Spotter watch app is open on a watch, so it gives the rest-end buzz itself (any thread). */
     static boolean watchAppOpen(Context ctx) {
         return WorkoutSession.garminEnabled(ctx) && watchAppOpenAt(watchHeardAt, SystemClock.elapsedRealtime());
+    }
+
+    /** Garmin Connect lists at least one watch for Spotter (any thread). */
+    static boolean anyWatchKnown() {
+        return anyDevice;
     }
 
     /** Pure (JUnit-tested): a message from the watch app arrived within {@link #WATCH_APP_OPEN_MS}. */
@@ -314,6 +320,7 @@ final class GarminLink {
 
     private void clearDevices() {
         devices.clear();
+        anyDevice = false;
         apps.clear();
         installed.clear();
         inFlightSince.clear();
@@ -357,6 +364,7 @@ final class GarminLink {
             }
             if (d.getStatus() == IQDevice.IQDeviceStatus.CONNECTED && installed.get(id) == null) requestAppInfo(d);
         }
+        anyDevice = !devices.isEmpty();
     }
 
     /** Asks Garmin Connect whether the watch app is installed; at most one unanswered request per device per {@link #APP_INFO_RETRY_MS}. */
@@ -427,6 +435,10 @@ final class GarminLink {
             return;
         }
         watchHeardAt = SystemClock.elapsedRealtime(); // the app is open (see watchAppOpen)
+        if (m.isRec()) {
+            WorkoutSession.onWatchRec(app, m.sid, m.st); // §10.6: the recording's fate ends the save grace
+            return;
+        }
         if (m.isHello()) {
             latest = WorkoutSession.watchState(app);
             if (deviceId >= 0) sendTo(deviceId);
