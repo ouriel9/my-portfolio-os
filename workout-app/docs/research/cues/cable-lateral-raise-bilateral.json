@@ -113,7 +113,7 @@
         "phases": [
           { "label": { "he": "הרמה", "en": "Raise" }, "sec": 1 },
           { "label": { "he": "עצירה", "en": "Hold" }, "sec": 0.5 },
-          { "label": { "he": "הורדה", "en": "Lower" }, "sec": 2.5 },
+          { "label": { "he": "הורדה", "en": "Lower" }, "sec": 3 },
           { "label": { "he": "מתיחה", "en": "Stretch" }, "sec": 0.5 }
         ]
       }

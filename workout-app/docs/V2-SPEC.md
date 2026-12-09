@@ -25,8 +25,8 @@ reference for the v2 build. Where it conflicts with PLAN.md, this file wins. Eve
    (keep sets / reps / rest / notes). History is NOT rewritten (logged face-pull sets stay face-pull).
    An unfinished live session is not touched. Covered by a unit test.
 3. **Curls**: content (setup / execution / cues / mistakes) and the 3D clips of both seated curls switch to
-   the 65° reclined bench described above. Names: he "כפיפת מרפקים בישיבה בשיפוע קל" / "כפיפת פטישים
-   בישיבה בשיפוע קל", en "Seated Incline Dumbbell Curl (65°)" / "Seated Incline Hammer Curl (65°)"
+   the 65° reclined bench described above. Names: he "כפיפת מרפקים בישיבה בשיפוע קל (65°)" / "כפיפת פטישים
+   בישיבה בשיפוע קל (65°)", en "Seated Incline Dumbbell Curl (65°)" / "Seated Incline Hammer Curl (65°)"
    (aliases keep the old names so search still finds them).
 4. **Cable reverse fly**: clip pulleys move from shoulder height to slightly above it (~8–10 cm above the
    acromion line), cables crossed, arms nearly straight — content matches.

@@ -54,14 +54,14 @@ describe('noteParagraphs', () => {
     expect(en.map((p) => p.lead)).toEqual([
       'Angle recommendation:',
       'How high to raise the seat end:',
-      'Terminology:',
-      'Practical recommendation:',
+      'Decline or incline:',
+      'Which to choose:',
     ])
     expect(en[0].body.startsWith('15° decline')).toBe(true)
     const he = noteParagraphs(ex.content!.notes!.he)
     expect(he[0].lead).toBe('המלצת זווית:')
-    expect(he.map((p) => p.lead)).toContain('מינוח:')
-    expect(he.map((p) => p.lead)).toContain('המלצה מעשית:')
+    expect(he.map((p) => p.lead)).toContain('דקליין או אינקליין:')
+    expect(he.map((p) => p.lead)).toContain('מה לבחור:')
   })
   it('keeps plain text as one paragraph', () => {
     expect(noteParagraphs('Keep the seat low. Squeeze at the top.')).toEqual([

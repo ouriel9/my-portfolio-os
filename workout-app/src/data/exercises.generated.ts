@@ -470,8 +470,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         "en": "Take a big breath and brace before each rep, hold it on the way down, and exhale as you pass the sticking point or at lockout. Because your head is below your hips, don't hold your breath across several reps: take a fresh breath at the top of every rep."
       },
       "notes": {
-        "he": "המלצת זווית: שיפוע שלילי של 15 מעלות (טווח סביר: 10–20). המחקרים שמדדו פעילות שרירים (EMG) בדקליין השתמשו בכ־15–20 מעלות: Glass ו־Armstrong ‏(1997) בדקו 15 מעלות, Barnett ועמיתיו (1995) 18 מעלות ו־Lauver ועמיתיו (2016) 15 מעלות. בזווית כזו פעילות החזה התחתון דומה לספסל שטוח וגבוהה יותר מבשיפוע חיובי, והחזה העליון והכתף הקדמית עובדים פחות (Lauver 2016;‏ Glass ו־Armstrong 1997). גם Saeterbakken ועמיתיו (2017), שבדקו וריאציות בנץ׳ אצל מתאמנים תחרותיים, מצאו ששינוי זווית בעיקר מעביר עבודה בין החזה, הכתף הקדמית והיד האחורית, ולא מבודד אזור אחד. מעבר ל־20 מעלות אין תוספת לחזה התחתון: הטווח מתקצר, הדם עולה לראש, ובספסל שטוח בלי גלילים לרגליים מחליקים לכיוון הכלוב. כמה להגביה את קצה המושב: הגבהה = L·sin θ, כש־L הוא המרחק בין נקודות המגע של רגלי הספסל ברצפה (כ־120 ס״מ בספסל שטוח רגיל). 10 מעלות = 20.8 ס״מ, 15 מעלות = 31.1 ס״מ, 20 מעלות = 41.0 ס״מ. אם רגלי הספסל קרובות יותר, למשל 100 ס״מ, ההגבהות הן 17.4,‏ 25.9 ו־34.2 ס״מ. לוודא את הזווית עם אפליקציית מד־זווית על הכרית. לערום פלטות שטוחות ובמרכז, לבדוק שהערימה לא מתנדנדת, ולעבוד בכלוב עם מוטות בטיחות ועם שומר. מינוח: 'שיפוע שלילי' ו'משקולות מתחת למושב' אומרים שניהם אגן גבוה מהראש, כלומר דקליין, וזה מה שבתוכנית. 'הישבן נמוך מפלג הגוף העליון' אומר ראש גבוה מהאגן, כלומר אינקליין. זה תרגיל אחר שמדגיש את החזה העליון, והוא זמין כחלופה. המלצה מעשית: הספסל השטוח (תרגיל 1) כבר עובד חזק על החזה האמצעי והתחתון, ולכן אינקליין ב־30 מעלות מוסיף גירוי חדש יותר (חזה עליון) מאשר דקליין. אם המטרה היא חזה מלא ומאוזן, לשקול להחליף לאינקליין; ואם דקליין עדיף, לעבוד ב־15 מעלות.",
-        "en": "ANGLE RECOMMENDATION: 15° decline (acceptable range 10–20°). The EMG studies that tested a decline all used about 15–20° (Glass & Armstrong 1997: 15°; Barnett et al. 1995: 18°; Lauver et al. 2016: 15°). At about 15°, lower (sternocostal) chest activity is similar to the flat bench and higher than on an incline, while upper-chest and front-delt activity drops (Lauver 2016; Glass & Armstrong 1997). Saeterbakken et al. (2017), testing bench variations in competitive lifters, likewise found that bench angle mainly shifts work between the chest, front delts and triceps rather than isolating one region. Going steeper than ~20° adds no extra lower-chest emphasis. It shortens the range further, sends blood to your head, and on a flat bench with no leg rollers it makes you slide toward the rack. HOW HIGH TO RAISE THE SEAT END: rise = L·sin θ, where L is the distance between the bench's two floor-contact points (≈120 cm on a standard flat bench). 10° = 20.8 cm, 15° = 31.1 cm, 20° = 41.0 cm. If your bench's feet are closer together, for example 100 cm, the rises are 17.4, 25.9 and 34.2 cm. Confirm the angle with a phone inclinometer on the pad. Stack the plates flat and centred, check the stack doesn't rock, bench inside a rack with the safety arms set, and use a spotter. TERMINOLOGY: 'negative slope' and 'plates under the seat end' both mean hips higher than head, which is a DECLINE, and that is what is programmed. 'Butt lower than the upper body' means head higher than hips, which is an INCLINE. That is a different exercise that emphasises the upper chest, and it is available as the alternate incline-barbell-bench-press. PRACTICAL RECOMMENDATION: the flat bench (exercise 1) already trains the mid and lower chest hard, so a 30° incline adds more new stimulus (upper chest) than a decline does. If your goal is a complete, balanced chest, consider the incline swap; if you prefer the decline, use 15°."
+        "he": "המלצת זווית: שיפוע שלילי של 15 מעלות (טווח סביר: 10–20). המחקרים שמדדו פעילות שרירים (EMG) בדקליין השתמשו בכ־15–20 מעלות: Glass ו־Armstrong ‏(1997) בדקו 15 מעלות, Barnett ועמיתיו (1995) 18 מעלות ו־Lauver ועמיתיו (2016) 15 מעלות. בזווית כזו פעילות החזה התחתון דומה לספסל שטוח וגבוהה יותר מבשיפוע חיובי, והחזה העליון והכתף הקדמית עובדים פחות (Lauver 2016;‏ Glass ו־Armstrong 1997). גם Saeterbakken ועמיתיו (2017), שבדקו וריאציות בנץ׳ אצל מתאמנים תחרותיים, מצאו ששינוי זווית בעיקר מעביר עבודה בין החזה, הכתף הקדמית והיד האחורית, ולא מבודד אזור אחד. מעבר ל־20 מעלות אין תוספת לחזה התחתון: הטווח מתקצר, הדם עולה לראש, ובספסל שטוח בלי גלילים לרגליים מחליקים לכיוון הכלוב. כמה להגביה את קצה המושב: הגבהה = L·sin θ, כש־L הוא המרחק בין נקודות המגע של רגלי הספסל ברצפה (כ־120 ס״מ בספסל שטוח רגיל). 10 מעלות = 20.8 ס״מ, 15 מעלות = 31.1 ס״מ, 20 מעלות = 41.0 ס״מ. אם רגלי הספסל קרובות יותר, למשל 100 ס״מ, ההגבהות הן 17.4,‏ 25.9 ו־34.2 ס״מ. לוודא את הזווית עם אפליקציית מד־זווית על הכרית. לערום פלטות שטוחות ובמרכז, לבדוק שהערימה לא מתנדנדת, ולעבוד בכלוב עם מוטות בטיחות ועם שומר. דקליין או אינקליין: 'שיפוע שלילי' ו'משקולות מתחת למושב' אומרים שניהם אגן גבוה מהראש, כלומר דקליין, וזה מה שבתוכנית. 'הישבן נמוך מפלג הגוף העליון' אומר ראש גבוה מהאגן, כלומר אינקליין. זה תרגיל אחר שמדגיש את החזה העליון, והוא זמין כחלופה: לחיצת חזה במוט בשיפוע חיובי. מה לבחור: לחיצת החזה במוט על ספסל שטוח כבר עובדת חזק על החזה האמצעי והתחתון, ולכן אינקליין ב־30 מעלות מוסיף גירוי חדש יותר (חזה עליון) מאשר דקליין. אם המטרה היא חזה מלא ומאוזן, לשקול להחליף לאינקליין; ואם דקליין עדיף, לעבוד ב־15 מעלות.",
+        "en": "ANGLE RECOMMENDATION: 15° decline (acceptable range 10–20°). The EMG studies that tested a decline all used about 15–20° (Glass & Armstrong 1997: 15°; Barnett et al. 1995: 18°; Lauver et al. 2016: 15°). At about 15°, lower (sternocostal) chest activity is similar to the flat bench and higher than on an incline, while upper-chest and front-delt activity drops (Lauver 2016; Glass & Armstrong 1997). Saeterbakken et al. (2017), testing bench variations in competitive lifters, likewise found that bench angle mainly shifts work between the chest, front delts and triceps rather than isolating one region. Going steeper than ~20° adds no extra lower-chest emphasis. It shortens the range further, sends blood to your head, and on a flat bench with no leg rollers it makes you slide toward the rack. HOW HIGH TO RAISE THE SEAT END: rise = L·sin θ, where L is the distance between the bench's two floor-contact points (≈120 cm on a standard flat bench). 10° = 20.8 cm, 15° = 31.1 cm, 20° = 41.0 cm. If your bench's feet are closer together, for example 100 cm, the rises are 17.4, 25.9 and 34.2 cm. Confirm the angle with a phone inclinometer on the pad. Stack the plates flat and centred, check the stack doesn't rock, bench inside a rack with the safety arms set, and use a spotter. Decline or incline: 'negative slope' and 'plates under the seat end' both mean hips higher than head, which is a decline, and that is what is programmed. 'Butt lower than the upper body' means head higher than hips, which is an incline. That is a different exercise that emphasises the upper chest, and it is available as an alternative: Incline Barbell Bench Press. Which to choose: the flat barbell bench press already trains the mid and lower chest hard, so a 30° incline adds more new stimulus (upper chest) than a decline does. If your goal is a complete, balanced chest, consider the incline swap; if you prefer the decline, use 15°."
       },
       "tempo": {
         "he": "2-1-1-0: הורדה מבוקרת של 2 שניות ועצירה קלה בנגיעה. בטווח הקצר קל להקפיץ, והעצירה שומרת על המתח בחזה התחתון.",
@@ -1387,14 +1387,14 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
                   "he": "פתיחה",
                   "en": "Open"
                 },
-                "sec": 2.5
+                "sec": 3
               },
               {
                 "label": {
                   "he": "מתיחה",
                   "en": "Stretch"
                 },
-                "sec": 0.5
+                "sec": 1
               }
             ]
           }
@@ -1497,16 +1497,16 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
     "content": {
       "setup": {
         "he": [
-          "לחבר חבל לפולי העליון ולאחוז בו באחיזה ניטרלית (כפות ידיים פונות זו לזו), הידיים מעט מתחת לקצוות.",
+          "לחבר חבל לפולי העליון ולאחוז בו באחיזה ניטרלית (כפות ידיים פונות זו לזו), הידיים ממש מעל קצוות הגומי (הקצוות מתחת לזרת).",
           "לעמוד מול המכונה במרחק של כצעד, רגליים ברוחב האגן (או בעמידת צעד), ברכיים רכות.",
           "להטות את הגו קדימה מעט (כ־10–15 מעלות), לנעול בטן ולהצמיד את הזרועות לצידי הגוף, מרפקים מעט לפני הצלעות.",
-          "להתחיל ממרפקים כפופים בכ־90–100 מעלות, אמות מעט מעל המקביל לרצפה, כשהמשקל מורם מהערימה."
+          "להתחיל ממרפקים כפופים קצת פחות מ־90 מעלות (אמות מעט מעל המקביל לרצפה), כשהמשקל מורם מהערימה."
         ],
         "en": [
-          "Attach a rope to the high pulley (top setting) and grab it with a neutral grip, palms facing each other, hands just below the end knobs.",
+          "Attach a rope to the high pulley (top setting) and grab it with a neutral grip, palms facing each other, hands just above the rubber end knobs (the knobs under your little fingers).",
           "Stand facing the stack about a step away, feet hip-width apart (or staggered) and knees soft.",
           "Lean forward slightly (about 10–15°), brace your abs and pin your upper arms to your sides with the elbows just in front of your ribs.",
-          "Start with your elbows bent about 90–100°, forearms slightly above parallel and the weight lifted off the stack."
+          "Start with your elbows bent a little under 90° (forearms just above parallel) and the weight lifted off the stack."
         ]
       },
       "execution": {
@@ -1514,13 +1514,13 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           "לדחוף את החבל למטה על ידי יישור המרפקים. רק האמות זזות, והזרועות נשארות צמודות לגוף.",
           "לקראת סוף התנועה לפתוח את קצוות החבל לצדדים, מעט החוצה ליד הירכיים.",
           "ליישר מרפקים עד הסוף ולכווץ את היד האחורית לשנייה.",
-          "להחזיר את האמות בשליטה עד כיפוף של כ־90–100 מעלות, בלי שהמרפקים יברחו קדימה או למעלה."
+          "להחזיר את האמות בשליטה עד כיפוף של קצת פחות מ־90 מעלות, בלי שהמרפקים יברחו קדימה או למעלה."
         ],
         "en": [
           "Push the rope down by straightening your elbows. Only the forearms move; the upper arms stay glued to your sides.",
           "As you approach lockout, spread the rope ends apart and slightly outward beside your thighs.",
           "Lock out fully and squeeze your triceps for a one-count.",
-          "Let your forearms rise under control back to about 90–100° of elbow bend, without letting the elbows drift forward or up."
+          "Let your forearms rise under control back to a little under 90° of elbow bend, without letting the elbows drift forward or up."
         ]
       },
       "cues": {
@@ -1580,8 +1580,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Clip the rope to the pulley at its highest setting"
           },
           "detail": {
-            "he": "לכוון את הפולי לראש המגדל ולחבר חבל. מהגובה הזה הכבל יורד כמעט ישר אל הידיים, ולכן הוא מושך בדיוק נגד יישור המרפקים לאורך כל הטווח. פולי נמוך יותר מושך את הידיים לכיוון המכונה ולא כלפי מעלה, משנה את העומס ומפתה להישען קדימה. לאחוז בחבל כשהאגודלים למעלה (כפות הידיים פונות זו לזו), הידיים ממש מתחת לקצוות הגומי, כדי שיהיה מקום לפתוח את החבל למטה.",
-            "en": "Set the pulley at the very top of the tower and attach a rope. From up there the cable hangs almost straight down to your hands, so it pulls directly against your elbows straightening through the whole range. A lower pulley pulls your hands toward the machine instead of up, which changes the load and tempts you to lean in. Hold the rope with your thumbs up (palms facing each other), hands just below the rubber end knobs, so there's room to spread the rope at the bottom."
+            "he": "לכוון את הפולי לראש המגדל ולחבר חבל. מהגובה הזה הכבל יורד כמעט ישר אל הידיים, ולכן הוא מושך בדיוק נגד יישור המרפקים לאורך כל הטווח. פולי נמוך יותר מושך את הידיים לכיוון המכונה ולא כלפי מעלה, משנה את העומס ומפתה להישען קדימה. לאחוז בחבל כשהאגודלים למעלה (כפות הידיים פונות זו לזו), הידיים ממש מעל קצוות הגומי (הקצוות מתחת לזרת), כדי שיהיה מקום לפתוח את החבל למטה.",
+            "en": "Set the pulley at the very top of the tower and attach a rope. From up there the cable hangs almost straight down to your hands, so it pulls directly against your elbows straightening through the whole range. A lower pulley pulls your hands toward the machine instead of up, which changes the load and tempts you to lean in. Hold the rope with your thumbs up (palms facing each other), hands just above the rubber end knobs (the knobs under your little fingers), so there's room to spread the rope at the bottom."
           },
           "diagram": {
             "kind": "pulley",
@@ -1880,8 +1880,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         "en": "Inhale as you lower into the stretch, and exhale as you extend the rope forward to lockout. Keep your abs braced throughout."
       },
       "notes": {
-        "he": "למה מעל הראש: כשהזרוע מעל הראש, הראש הארוך של היד האחורית, שחוצה גם את הכתף, נמצא במתיחה. Maeo ועמיתיו (2023) השוו פשיטה מעל הראש בפולי לפושדאון לאורך 12 שבועות. האימון מעל הראש הניב בערך פי 1.5 צמיחה בראש הארוך ובערך פי 1.4 צמיחה ביד האחורית כולה. גובה הפולי (לפי המתאמן: גב לפולי, פולי מעט נמוך יותר מאשר בפושדאון): כמה חורים מתחת לגובה העליון, בערך בגובה קודקוד הראש, מיישר את הכבל עם האמות במצב המתוח, והכבל עובר מעל הראש בלי להתחכך. נמוך מדי, וצריך להתכופף הרבה קדימה; גבוה מדי, והכבל מושך את המרפקים למעלה ואחורה. אם הכתפיים לא נוחות כשהידיים מעל הראש, להתכופף יותר קדימה כך שהזרועות יפנו יותר קדימה ופחות למעלה.",
-        "en": "Why overhead: with your arm overhead, the long head of the triceps, which also crosses the shoulder, is stretched. Maeo et al. 2023 compared overhead cable extensions with pushdowns over 12 weeks. Overhead training produced about 1.5× more long-head growth and about 1.4× more total triceps growth. Pulley height (owner's setup: back to the pulley, pulley slightly lower than for the pushdown): a few holes below the top, about the top of your head, lines the cable up with your forearms in the stretched position while clearing your head. Too low and you have to lean far forward; too high and the cable pulls your elbows up and back. If your shoulders feel uncomfortable in full overhead flexion, lean further forward so your upper arms point more forward than up."
+        "he": "למה מעל הראש: כשהזרוע מעל הראש, הראש הארוך של היד האחורית, שחוצה גם את הכתף, נמצא במתיחה. Maeo ועמיתיו (2023) השוו פשיטה מעל הראש בפולי לפושדאון לאורך 12 שבועות. האימון מעל הראש הניב בערך פי 1.5 צמיחה בראש הארוך ובערך פי 1.4 צמיחה ביד האחורית כולה. גובה הפולי: גב לפולי, והפולי מעט נמוך יותר מאשר בפושדאון – כמה חורים מתחת לגובה העליון, בערך בגובה קודקוד הראש. כך הכבל מתיישר עם האמות במצב המתוח ועובר מעל הראש בלי להתחכך. נמוך מדי, וצריך להתכופף הרבה קדימה; גבוה מדי, והכבל מושך את המרפקים למעלה ואחורה. אם הכתפיים לא נוחות כשהידיים מעל הראש, להתכופף יותר קדימה כך שהזרועות יפנו יותר קדימה ופחות למעלה.",
+        "en": "Why overhead: with your arm overhead, the long head of the triceps, which also crosses the shoulder, is stretched. Maeo et al. 2023 compared overhead cable extensions with pushdowns over 12 weeks. Overhead training produced about 1.5× more long-head growth and about 1.4× more total triceps growth. Pulley height: back to the pulley, with the pulley slightly lower than for the pushdown – a few holes below the top, about the top of your head. That lines the cable up with your forearms in the stretched position while clearing your head. Too low and you have to lean far forward; too high and the cable pulls your elbows up and back. If your shoulders feel uncomfortable in full overhead flexion, lean further forward so your upper arms point more forward than up."
       },
       "tempo": {
         "he": "3-1-1-0: חזרה איטית של 3 שניות לתוך המתיחה ועצירה של שנייה שם, ואז יישור חלק. העומס על הראש הארוך במצב מוארך הוא מה שהופך את התרגיל ליעיל כל כך (Maeo 2023).",
@@ -2043,7 +2043,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
                   "he": "חזרה",
                   "en": "Return"
                 },
-                "sec": 2.5
+                "sec": 3
               },
               {
                 "label": {
@@ -2344,7 +2344,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
                   "he": "הורדה",
                   "en": "Lower"
                 },
-                "sec": 2.5
+                "sec": 3
               },
               {
                 "label": {
@@ -2873,8 +2873,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         "en": "Exhale as your arms open and inhale as they return to the cross."
       },
       "notes": {
-        "he": "הגרסה של המתאמן: ידיים כמעט ישרות, עם כיפוף מרפק קל שלא משתנה – זה פרפר, לא חתירה ולא פייס פול. הצלבת הכבלים שומרת את הכתף האחורית במתח כבר מההתחלה, כשהידיים מוצלבות מלפנים והכתף האחורית מוארכת. פולים ברוחב כף יד מעל גובה הכתפיים ועמידה חצי צעד מאחורי הקו שבין הפולים שומרים על משיכה נגד תנועת הפתיחה עד ה־T, כך שהכתף האחורית בעומס גם בסוף התנועה. השכמות נשארות כמעט שקטות, עם קירוב קל בסוף, כדי שהכתף האחורית תעבוד ולא אמצע הגב. בתוכנית של המתאמן התרגיל הזה מחליף את הפייס פול, והפייס פול נשאר בספרייה כחלופה.",
-        "en": "Owner's version: arms nearly straight, with a soft elbow bend that never changes – this is a fly, not a row or a face pull. Crossing the cables keeps the rear delts under tension from the very start, with the arms crossed in front and the rear delts lengthened. Setting the pulleys a hand's width above shoulder height and standing half a step behind the pulley line keeps the cables pulling against the sweep all the way to the T, so the rear delts stay loaded at the end of the movement too. Keep the shoulder blades fairly quiet, with only slight retraction at the end, so the rear delts rather than the mid-back do the work. In the owner's program this exercise replaces the face pull; the face pull stays in the library as an alternative."
+        "he": "הגרסה בתוכנית: ידיים כמעט ישרות, עם כיפוף מרפק קל שלא משתנה – זה פרפר, לא חתירה ולא פייס פול. הצלבת הכבלים שומרת את הכתף האחורית במתח כבר מההתחלה, כשהידיים מוצלבות מלפנים והכתף האחורית מוארכת. פולים ברוחב כף יד מעל גובה הכתפיים ועמידה חצי צעד מאחורי הקו שבין הפולים שומרים על משיכה נגד תנועת הפתיחה עד ה־T, כך שהכתף האחורית בעומס גם בסוף התנועה. השכמות נשארות כמעט שקטות, עם קירוב קל בסוף, כדי שהכתף האחורית תעבוד ולא אמצע הגב. בתוכנית הזו התרגיל מחליף את הפייס פול, והפייס פול נשאר בספרייה כחלופה.",
+        "en": "This version: arms nearly straight, with a soft elbow bend that never changes – this is a fly, not a row or a face pull. Crossing the cables keeps the rear delts under tension from the very start, with the arms crossed in front and the rear delts lengthened. Setting the pulleys a hand's width above shoulder height and standing half a step behind the pulley line keeps the cables pulling against the sweep all the way to the T, so the rear delts stay loaded at the end of the movement too. Keep the shoulder blades fairly quiet, with only slight retraction at the end, so the rear delts rather than the mid-back do the work. In your program this exercise replaces the face pull; the face pull stays in the library as an alternative."
       },
       "tempo": {
         "he": "2-0-1-1: פתיחה מבוקרת, החזקה של שנייה במצב T וחזרה של 2 שניות להצלבה. ההחזקה מונעת מהתנופה לעשות את העבודה במקום השרירים הקטנים האלה.",
@@ -3369,7 +3369,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
                   "he": "התיישרות",
                   "en": "Uncurl"
                 },
-                "sec": 2.5
+                "sec": 3
               },
               {
                 "label": {
@@ -4235,7 +4235,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
   {
     "id": "seated-dumbbell-curl",
     "name": {
-      "he": "כפיפת מרפקים בישיבה בשיפוע קל",
+      "he": "כפיפת מרפקים בישיבה בשיפוע קל (65°)",
       "en": "Seated Incline Dumbbell Curl (65°)"
     },
     "aliases": {
@@ -4337,8 +4337,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         "en": "Exhale as you curl up, inhale as you lower."
       },
       "notes": {
-        "he": "זווית הספסל (ההגדרה של המתאמן): מושב בדרגה הנמוכה ביותר ומשענת מוטה רק מעט לאחור, כ־65 מעלות מהרצפה. השיפוע הקל מאפשר לזרועות להיתלות מעט מאחורי הגו, כך שהבייספס – שחוצה גם את מפרק הכתף – מתחיל כל חזרה ממתיחה עדינה, והמשענת חוסמת תנופה של הגו. זה עדין יותר לקדמת הכתף מכפיפה בשיפוע עמוק של 45 מעלות. מחקר משנת 2023 על כפיפת מרפקים בספסל כומר מצא צמיחה גדולה יותר מאימון בחלק המתוח של הטווח מאשר בחלק המקוצר (Pedrosa 2023). אחיזה עם כפות ידיים כלפי מעלה ממקסמת את עבודת הבייספס, כי הבייספס גם מכופף את המרפק וגם מסובב את האמה – מחקר EMG משנת 2023 על מפתחי גוף מצא פעילות בייספס גבוהה בכ־12–19% באחיזה כזו לעומת אחיזה ניטרלית או עליונה. תוספת המשקל היא לכל משקולת; אם הקפיצה לזוג הבא גדולה מדי, להוסיף קודם חזרות (התקדמות כפולה) ורק אז לעלות במשקל.",
-        "en": "Bench angle (owner's setup): seat all the way down and the backrest only slightly reclined, about 65° from the floor. The slight recline lets the upper arms hang a little behind the torso, so the biceps – which also crosses the shoulder – starts every rep from a gentle stretch, while the pad blocks any torso swing. It is easier on the front of the shoulder than a deep 45° incline curl. A 2023 arm-curl study on the preacher bench found more growth from training the stretched part of the range than the shortened part (Pedrosa 2023). The fully supinated grip maximises biceps involvement because the biceps both flexes the elbow and supinates the forearm – a 2023 EMG study in bodybuilders found roughly 12–19% higher biceps activity with a supinated grip than with neutral or pronated grips. The weight increment is per dumbbell; if the jump to the next pair is too big, add reps first (double progression) before moving up."
+        "he": "זווית הספסל: מושב בדרגה הנמוכה ביותר ומשענת מוטה רק מעט לאחור, כ־65 מעלות מהרצפה. השיפוע הקל מאפשר לזרועות להיתלות מעט מאחורי הגו, כך שהבייספס – שחוצה גם את מפרק הכתף – מתחיל כל חזרה ממתיחה עדינה, והמשענת חוסמת תנופה של הגו. זה עדין יותר לקדמת הכתף מכפיפה בשיפוע עמוק של 45 מעלות. מחקר משנת 2023 על כפיפת מרפקים בספסל כומר מצא צמיחה גדולה יותר מאימון בחלק המתוח של הטווח מאשר בחלק המקוצר (Pedrosa 2023). אחיזה עם כפות ידיים כלפי מעלה ממקסמת את עבודת הבייספס, כי הבייספס גם מכופף את המרפק וגם מסובב את האמה – מחקר EMG משנת 2023 על מפתחי גוף מצא פעילות בייספס גבוהה בכ־12–19% באחיזה כזו לעומת אחיזה ניטרלית או עליונה. תוספת המשקל היא לכל משקולת; אם הקפיצה לזוג הבא גדולה מדי, להוסיף קודם חזרות (התקדמות כפולה) ורק אז לעלות במשקל.",
+        "en": "Bench angle: seat all the way down and the backrest only slightly reclined, about 65° from the floor. The slight recline lets the upper arms hang a little behind the torso, so the biceps – which also crosses the shoulder – starts every rep from a gentle stretch, while the pad blocks any torso swing. It is easier on the front of the shoulder than a deep 45° incline curl. A 2023 arm-curl study on the preacher bench found more growth from training the stretched part of the range than the shortened part (Pedrosa 2023). The fully supinated grip maximises biceps involvement because the biceps both flexes the elbow and supinates the forearm – a 2023 EMG study in bodybuilders found roughly 12–19% higher biceps activity with a supinated grip than with neutral or pronated grips. The weight increment is per dumbbell; if the jump to the next pair is too big, add reps first (double progression) before moving up."
       },
       "tempo": {
         "he": "3-0-1-1 – הורדה איטית של 3 שניות עד המתיחה בתחתית, בלי מנוחה שם כדי שהבייספס יישאר בעומס, שנייה של עלייה ושנייה של כיווץ למעלה.",
@@ -4525,7 +4525,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
                   "he": "הורדה",
                   "en": "Lower"
                 },
-                "sec": 2.5
+                "sec": 3
               }
             ]
           }
@@ -4568,7 +4568,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
   {
     "id": "seated-hammer-curl",
     "name": {
-      "he": "כפיפת פטישים בישיבה בשיפוע קל",
+      "he": "כפיפת פטישים בישיבה בשיפוע קל (65°)",
       "en": "Seated Incline Hammer Curl (65°)"
     },
     "aliases": {
@@ -4670,8 +4670,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
         "en": "Exhale as you curl up, inhale as you lower."
       },
       "notes": {
-        "he": "זווית הספסל (ההגדרה של המתאמן): כמו בכפיפה עם כפות ידיים למעלה – מושב בדרגה הנמוכה ביותר ומשענת בכ־65 מעלות מהרצפה. השיפוע הקל מאפשר לזרועות להיתלות מעט מאחורי הגו ומוסיף מתיחה עדינה בתחתית, והמשענת חוסמת את התנופה שפטישים כבדים מזמינים. האחיזה הניטרלית (אגודלים למעלה) מוציאה את הבייספס מתפקיד סיבוב האמה ונותנת מנוף טוב לשריר הזרוע־אמתי (ברכיורדיאליס), ולכן פטישים משמשים להדגשת הברכיאליס והאמה – עובי של הזרוע והאמה. ממצאי ה־EMG לא חד־משמעיים: מחקר משנת 2023 על מפתחי גוף מצא פעילות נמוכה מעט יותר גם בבייספס וגם בברכיורדיאליס לעומת אחיזה עם כפות ידיים למעלה – אז פטישים הם תוספת לכפיפה הרגילה, לא תחליף. רוב המתאמנים מרימים בפטישים משקל זהה או מעט כבד יותר מאשר בכפיפה רגילה. התוספת היא לכל משקולת.",
-        "en": "Bench angle (owner's setup): the same as the palms-up curl – seat all the way down, backrest about 65° from the floor. The slight recline lets the upper arms hang a little behind the torso, adding a gentle stretch at the bottom, and the pad blocks the torso swing that heavy hammer curls invite. The neutral (thumbs-up) grip removes the biceps' supination role and gives the brachioradialis good leverage, so hammer curls are used to bias the brachialis and brachioradialis – more arm and forearm thickness. EMG evidence is mixed: a 2023 study in bodybuilders found biceps and brachioradialis activity both somewhat lower than with a supinated grip, so treat hammer curls as a complement to supinated curls, not a replacement. Most people can use the same or slightly heavier dumbbells than in the supinated curl. Increment is per dumbbell."
+        "he": "זווית הספסל: כמו בכפיפה עם כפות ידיים למעלה – מושב בדרגה הנמוכה ביותר ומשענת בכ־65 מעלות מהרצפה. השיפוע הקל מאפשר לזרועות להיתלות מעט מאחורי הגו ומוסיף מתיחה עדינה בתחתית, והמשענת חוסמת את התנופה שפטישים כבדים מזמינים. האחיזה הניטרלית (אגודלים למעלה) מוציאה את הבייספס מתפקיד סיבוב האמה ונותנת מנוף טוב לשריר הזרוע־אמתי (ברכיורדיאליס), ולכן פטישים משמשים להדגשת הברכיאליס והאמה – עובי של הזרוע והאמה. ממצאי ה־EMG לא חד־משמעיים: מחקר משנת 2023 על מפתחי גוף מצא פעילות נמוכה מעט יותר גם בבייספס וגם בברכיורדיאליס לעומת אחיזה עם כפות ידיים למעלה – אז פטישים הם תוספת לכפיפה הרגילה, לא תחליף. רוב המתאמנים מרימים בפטישים משקל זהה או מעט כבד יותר מאשר בכפיפה רגילה. התוספת היא לכל משקולת.",
+        "en": "Bench angle: the same as the palms-up curl – seat all the way down, backrest about 65° from the floor. The slight recline lets the upper arms hang a little behind the torso, adding a gentle stretch at the bottom, and the pad blocks the torso swing that heavy hammer curls invite. The neutral (thumbs-up) grip removes the biceps' supination role and gives the brachioradialis good leverage, so hammer curls are used to bias the brachialis and brachioradialis – more arm and forearm thickness. EMG evidence is mixed: a 2023 study in bodybuilders found biceps and brachioradialis activity both somewhat lower than with a supinated grip, so treat hammer curls as a complement to supinated curls, not a replacement. Most people can use the same or slightly heavier dumbbells than in the supinated curl. Increment is per dumbbell."
       },
       "tempo": {
         "he": "3-0-1-1 – הורדה מבוקרת של 3 שניות וכיווץ של שנייה למעלה; קצב קבוע מונע את התנופה שפטישים כבדים מזמינים.",
@@ -4864,7 +4864,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
                   "he": "הורדה",
                   "en": "Lower"
                 },
-                "sec": 2.5
+                "sec": 3
               }
             ]
           }
@@ -6363,7 +6363,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
       },
       "notes": {
         "he": "כשאפשר, עדיף בישיבה: מאאו ועמיתיו (2021) אימנו רגל אחת בישיבה ורגל שנייה בשכיבה במשך 12 שבועות ומצאו גדילה של כ־14% לעומת כ־9% בירך האחורית לטובת הישיבה – כנראה בזכות אימון השרירים הדו־מפרקיים במצב מוארך יותר, כשהירך כפופה. גרסה בשכיבה: 'כפיפת ברכיים בשכיבה' – עדיין יעילה, טובה לגיוון או כשהמכונה בישיבה תפוסה. קרסול כפוף (אצבעות לכיוון השוק) מאפשר לתאומים לעזור; קצות אצבעות מתוחות מפחיתות את העזרה ומעמיסות יותר על הירך האחורית.",
-        "en": "Prefer the seated version when you can: Maeo et al. (2021) trained one leg seated and the other lying for 12 weeks and found ~14% vs ~9% whole-hamstring growth in favour of seated, attributed to training the two-joint hamstrings at longer lengths with the hips flexed. Lying variant: see 'lying-leg-curl' – still effective, useful for variety or when the seated machine is taken. Ankles flexed (toes toward shins) lets the calves help; pointed toes reduce calf help and make the hamstrings work harder."
+        "en": "Prefer the seated version when you can: Maeo et al. (2021) trained one leg seated and the other lying for 12 weeks and found ~14% vs ~9% whole-hamstring growth in favour of seated, attributed to training the two-joint hamstrings at longer lengths with the hips flexed. Lying variant: the Lying Leg Curl – still effective, useful for variety or when the seated machine is taken. Ankles flexed (toes toward shins) lets the calves help; pointed toes reduce calf help and make the hamstrings work harder."
       },
       "tempo": {
         "he": "3-0-1-1 – חזרה איטית של 3 שניות לתוך המתיחה, שבה הישיבה עם ירכיים כפופות מעמיסה על הירך האחורית במצב מוארך; כיווץ של שנייה בכפיפה מלאה.",
@@ -7551,7 +7551,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
           },
           "detail": {
             "he": "עם הזמן הגמישות של הירך הפנימית משתפרת, ואפשר להזיז את בורר הטווח חור אחד רחב יותר. לעשות את זה בהדרגה – לא באותו אימון שבו מוסיפים משקל. כדאי לרשום את מספר החור של בורר הטווח ב'המספרים שלי' של התרגיל (למשל 'טווח: 4'), כדי לזכור את נקודת ההתחלה. הטעות הנפוצה: לפתוח את הטווח בבת אחת 'כי זה מרגיש בסדר' באמצע הסט.",
-            "en": "Over time your inner-thigh flexibility improves, and you can move the range selector one hole wider. Do it gradually – not in the same session as a weight increase. Save the range-selector hole under 'My numbers' for this exercise (e.g. 'Range: 4') so you remember where you start. The usual mistake is opening the range all at once mid-set 'because it feels fine'."
+            "en": "Over time your inner-thigh flexibility improves, and you can move the range selector one hole wider. Do it gradually – not in the same session as a weight increase. Save the range-selector hole under 'My numbers' for this exercise (for example, 'Range: 4') so you remember where you start. The usual mistake is opening the range all at once mid-set 'because it feels fine'."
           }
         }
       ],
@@ -10059,7 +10059,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
                   "he": "הורדה",
                   "en": "Lower"
                 },
-                "sec": 2.5
+                "sec": 3
               },
               {
                 "label": {
@@ -10420,14 +10420,14 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
                   "he": "הורדה",
                   "en": "Lower"
                 },
-                "sec": 2.5
+                "sec": 3
               },
               {
                 "label": {
                   "he": "עצירה",
                   "en": "Pause"
                 },
-                "sec": 0.5
+                "sec": 1
               },
               {
                 "label": {
@@ -10766,14 +10766,14 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
                   "he": "הורדה",
                   "en": "Lower"
                 },
-                "sec": 2.5
+                "sec": 3
               },
               {
                 "label": {
                   "he": "עצירה",
                   "en": "Pause"
                 },
-                "sec": 0.5
+                "sec": 1
               },
               {
                 "label": {

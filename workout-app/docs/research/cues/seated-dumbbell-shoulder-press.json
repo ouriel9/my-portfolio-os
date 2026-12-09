@@ -136,7 +136,7 @@
         "phases": [
           { "label": { "he": "דחיפה", "en": "Press" }, "sec": 1 },
           { "label": { "he": "למעלה", "en": "Top" }, "sec": 0.5 },
-          { "label": { "he": "הורדה", "en": "Lower" }, "sec": 2.5 },
+          { "label": { "he": "הורדה", "en": "Lower" }, "sec": 3 },
           { "label": { "he": "עצירה", "en": "Pause" }, "sec": 0.5 }
         ]
       }

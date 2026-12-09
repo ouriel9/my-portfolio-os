@@ -8,8 +8,8 @@
         "en": "Clip the rope to the pulley at its highest setting"
       },
       "detail": {
-        "he": "לכוון את הפולי לראש המגדל ולחבר חבל. מהגובה הזה הכבל יורד כמעט ישר אל הידיים, ולכן הוא מושך בדיוק נגד יישור המרפקים לאורך כל הטווח. פולי נמוך יותר מושך את הידיים לכיוון המכונה ולא כלפי מעלה, משנה את העומס ומפתה להישען קדימה. לאחוז בחבל כשהאגודלים למעלה (כפות הידיים פונות זו לזו), הידיים ממש מתחת לקצוות הגומי, כדי שיהיה מקום לפתוח את החבל למטה.",
-        "en": "Set the pulley at the very top of the tower and attach a rope. From up there the cable hangs almost straight down to your hands, so it pulls directly against your elbows straightening through the whole range. A lower pulley pulls your hands toward the machine instead of up, which changes the load and tempts you to lean in. Hold the rope with your thumbs up (palms facing each other), hands just below the rubber end knobs, so there's room to spread the rope at the bottom."
+        "he": "לכוון את הפולי לראש המגדל ולחבר חבל. מהגובה הזה הכבל יורד כמעט ישר אל הידיים, ולכן הוא מושך בדיוק נגד יישור המרפקים לאורך כל הטווח. פולי נמוך יותר מושך את הידיים לכיוון המכונה ולא כלפי מעלה, משנה את העומס ומפתה להישען קדימה. לאחוז בחבל כשהאגודלים למעלה (כפות הידיים פונות זו לזו), הידיים ממש מעל קצוות הגומי (הקצוות מתחת לזרת), כדי שיהיה מקום לפתוח את החבל למטה.",
+        "en": "Set the pulley at the very top of the tower and attach a rope. From up there the cable hangs almost straight down to your hands, so it pulls directly against your elbows straightening through the whole range. A lower pulley pulls your hands toward the machine instead of up, which changes the load and tempts you to lean in. Hold the rope with your thumbs up (palms facing each other), hands just above the rubber end knobs (the knobs under your little fingers), so there's room to spread the rope at the bottom."
       },
       "diagram": { "kind": "pulley", "height": "top", "towers": 1 }
     },

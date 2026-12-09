@@ -118,7 +118,7 @@
         "phases": [
           { "label": { "he": "גלגול", "en": "Curl" }, "sec": 1 },
           { "label": { "he": "כיווץ", "en": "Squeeze" }, "sec": 1 },
-          { "label": { "he": "התיישרות", "en": "Uncurl" }, "sec": 2.5 },
+          { "label": { "he": "התיישרות", "en": "Uncurl" }, "sec": 3 },
           { "label": { "he": "מתיחה", "en": "Stretch" }, "sec": 0.5 }
         ]
       }

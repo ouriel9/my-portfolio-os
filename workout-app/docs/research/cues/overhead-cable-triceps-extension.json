@@ -114,7 +114,7 @@
         "phases": [
           { "label": { "he": "יישור", "en": "Extend" }, "sec": 1 },
           { "label": { "he": "כיווץ", "en": "Squeeze" }, "sec": 0.5 },
-          { "label": { "he": "חזרה", "en": "Return" }, "sec": 2.5 },
+          { "label": { "he": "חזרה", "en": "Return" }, "sec": 3 },
           { "label": { "he": "מתיחה", "en": "Stretch" }, "sec": 1 }
         ]
       }

@@ -107,8 +107,8 @@
         "phases": [
           { "label": { "he": "קירוב", "en": "Together" }, "sec": 1 },
           { "label": { "he": "כיווץ", "en": "Squeeze" }, "sec": 1 },
-          { "label": { "he": "פתיחה", "en": "Open" }, "sec": 2.5 },
-          { "label": { "he": "מתיחה", "en": "Stretch" }, "sec": 0.5 }
+          { "label": { "he": "פתיחה", "en": "Open" }, "sec": 3 },
+          { "label": { "he": "מתיחה", "en": "Stretch" }, "sec": 1 }
         ]
       }
     },
