@@ -8,21 +8,27 @@
  * The last index is kept in memory (stale-while-revalidate), so revisits are instant and
  * an edit refreshes in the background. Derivation itself is O(n) (~30 ms).
  * Writes never happen here: they go through core/repo (and history/data.ts).
+ *
+ * v3 (V3-SPEC §4.5): the summary, PRs, e1RM, per-exercise series and weekly sets read LIFTING
+ * sessions only (`isLifting`); activities are read separately (`useActivitiesInRange`,
+ * `useAllActivities`) and merged where a screen shows both (lib/load, lib/activitySeries).
  */
 import { useEffect, useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '@/core/db'
-import { estimateSessionEnergy, type EnergyEstimate } from '@/core/energy'
+import { activitiesInRange } from '@/core/activities'
+import { estimateSessionEnergy, linkedWarmupSec, type EnergyEstimate } from '@/core/energy'
+import { isLifting } from '@/core/kinds'
 import { summarizeSession, traitsOf, type LoadTraits, type SessionSummary } from '@/core/stats'
-import type { BodyweightEntry, ExerciseDef, Program, Session, WorkoutSet } from '@/core/types'
+import type { Activity, BodyweightEntry, ExerciseDef, Program, Session, WorkoutSet } from '@/core/types'
 import { useExerciseLookup } from '@/data/library'
 import { makeBodyweightAt } from './lib/bodyweight'
 import { buildPRFeed, type PRFeed } from './lib/prFeed'
 
 export interface TrainingData {
-  /** Finished sessions, newest first. */
+  /** Finished LIFTING sessions, newest first. */
   sessions: Session[]
-  /** Done sets of finished sessions. */
+  /** Done sets of those sessions. */
   sets: WorkoutSet[]
   bodyweights: BodyweightEntry[]
   programs: Program[]
@@ -56,7 +62,7 @@ export function useTrainingData(enabled = true): TrainingData | undefined {
       db.bodyweights.orderBy('day').toArray(),
       db.programs.toArray(),
     ])
-    const finished = sessions.filter((s) => s.endedAt != null)
+    const finished = sessions.filter((s) => s.endedAt != null && isLifting(s))
     const ids = new Set(finished.map((s) => s.id))
     return { sessions: finished, sets: sets.filter((s) => s.done && s.completedAt > 0 && ids.has(s.sessionId)), bodyweights, programs }
   }, [ready])
@@ -77,8 +83,11 @@ export interface TrainingIndex extends TrainingData {
   summary: (s: Session) => SessionSummary
 }
 
-export function buildIndex(data: TrainingData, lookup: (id: string) => ExerciseDef): TrainingIndex {
-  const sessionById = new Map(data.sessions.map((s) => [s.id, s]))
+export function buildIndex(input: TrainingData, lookup: (id: string) => ExerciseDef): TrainingIndex {
+  // Lifting only (§4.5): a stretch session's holds never reach PRs, e1RM or the summaries.
+  const lifting = input.sessions.filter(isLifting)
+  const sessionById = new Map(lifting.map((s) => [s.id, s]))
+  const data: TrainingData = lifting.length === input.sessions.length ? input : { ...input, sessions: lifting, sets: input.sets.filter((x) => sessionById.has(x.sessionId)) }
   const setsBySession = new Map<string, WorkoutSet[]>()
   const setsByExercise = new Map<string, WorkoutSet[]>()
   for (const s of data.sets) {
@@ -192,14 +201,35 @@ export function sessionSummary(
 /**
  * Estimated active kcal (core/energy, MET method). Bodyweight: the session's own, else the
  * logged bodyweight for that day (latest on or before it, else the earliest), else the default.
+ * v3: null for a session that is not lifting; `linked` (the session's warm-up activities, or any
+ * list holding them) removes their minutes inside the session (§6.5).
  */
 export function sessionEnergy(
   s: Session,
   sets: WorkoutSet[],
   groupOf: (exerciseId: string) => string | undefined,
   bwAt: (t: number) => number | null,
+  linked: ReadonlyArray<Pick<Activity, 'sessionId' | 'startedAt' | 'endedAt' | 'durationSec'>> = [],
 ): EnergyEstimate | null {
-  return estimateSessionEnergy({ startedAt: s.startedAt, endedAt: s.endedAt, sets, groupOf, bodyweightKg: s.bodyweightKg ?? bwAt(s.startedAt) })
+  return estimateSessionEnergy({
+    startedAt: s.startedAt,
+    endedAt: s.endedAt,
+    sets,
+    groupOf,
+    bodyweightKg: s.bodyweightKg ?? bwAt(s.startedAt),
+    kind: s.kind,
+    excludeSec: linked.length ? linkedWarmupSec(s, linked) : 0,
+  })
+}
+
+/** Activities that started in [start, end) (one week of the week card), oldest first; live ones included. */
+export function useActivitiesInRange(start: number, end: number): Activity[] | undefined {
+  return useLiveQuery(() => activitiesInRange(start, end), [start, end])
+}
+
+/** Every activity, oldest first (the per-family Progress page). */
+export function useAllActivities(): Activity[] | undefined {
+  return useLiveQuery(() => db.activities.orderBy('startedAt').toArray(), [])
 }
 
 /** Exercise id → muscle group (for the energy estimate's lower-body share). */

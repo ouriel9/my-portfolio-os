@@ -6,6 +6,7 @@
  * wins in every language.
  */
 import { addDays, startOfWeek } from '@/core/dates'
+import { isLifting } from '@/core/kinds'
 import { isHardSet, volumeBand, type VolumeBand } from '@/core/stats'
 import { MUSCLES, WEEK_START, type Locale, type MuscleId, type Session, type WorkoutSet, type WeekStartPref } from '@/core/types'
 
@@ -72,9 +73,9 @@ export interface WeekWorkouts {
   hardSets: number
 }
 
-/** One week's workouts, each counted once, in the week it STARTED in ([start, end)). */
+/** One week's LIFTING workouts (v3 §4.5), each counted once, in the week it STARTED in ([start, end)). */
 export function weekWorkouts(sessions: Session[], sets: WorkoutSet[], start: number, end: number): WeekWorkouts {
-  const inWeek = new Map(sessions.filter((x) => x.startedAt >= start && x.startedAt < end).map((x) => [x.id, x]))
+  const inWeek = new Map(sessions.filter((x) => isLifting(x) && x.startedAt >= start && x.startedAt < end).map((x) => [x.id, x]))
   const bySession = new Map<string, WorkoutSet[]>()
   for (const x of sets) {
     if (!x.done || !inWeek.has(x.sessionId)) continue
