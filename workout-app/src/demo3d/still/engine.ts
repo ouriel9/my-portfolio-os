@@ -782,8 +782,9 @@ function toBlob(canvas: HTMLCanvasElement): Promise<Blob> {
   )
 }
 
-/** A work-map still paints the clip's own map (§8.2 rule 3), else the tinted muscles at level 3. */
+/** A work-map still paints the regions it is given (a stretch still), else the clip's own map (§8.2 rule 3), else the tinted muscles at level 3. */
 function stillWorkRegions(spec: ImageSpec) {
+  if (spec.regions) return spec.regions
   const map = clipWorkMap(spec.clipId)
   return map ? displayRegions(map, { showReasoningSplits: false }) : fallbackDisplay(spec.muscles as MuscleId[], [])
 }
@@ -793,7 +794,7 @@ async function renderImage(spec: ImageSpec): Promise<StillImage> {
   const fr = framingFor(clip)
   const e = evaluate(clip, spec.phase)
   const view = spec.view as PoseView
-  const cam = stillCamera(clip.camera, fr.figure, view)
+  const cam = stillCamera(clip.camera, spec.frameBox ? { min: [...spec.frameBox.min], max: [...spec.frameBox.max] } : fr.figure, view)
   const g = ensureGl()
   const { renderer, scene, camera } = g
 
@@ -825,6 +826,7 @@ async function renderImage(spec: ImageSpec): Promise<StillImage> {
   placeLights(g, fr.light)
   g.floor.position.set(fr.floor[0], -0.004, fr.floor[2])
   g.floor.scale.setScalar(fr.radius)
+  g.floor.visible = spec.floorDisc !== false
   g.shadow.place(fr.floor, fr.radius * 2)
   scene.updateMatrixWorld(true)
   g.shadow.render(renderer, scene)
