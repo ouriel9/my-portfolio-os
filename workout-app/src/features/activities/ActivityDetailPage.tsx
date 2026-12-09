@@ -182,11 +182,17 @@ function Detail({ a, ctx }: { a: Activity; ctx: NonNullable<ReturnType<typeof us
               key={i}
               size="md"
               label={t.segment(i + 1)}
+              // Speed and pace side by side (owner, decision 15); grade and time underneath.
+              description={
+                <MetaLine>
+                  <Num value={`${formatNumber(s.inclinePct ?? 0, 1)}%`} />
+                  <ActivityDuration seconds={s.durationSec} />
+                </MetaLine>
+              }
               detail={
                 <MetaLine className="text-ink">
                   <Speed kmh={s.speedKmh} unit={treadmillSpeedUnit} />
-                  <Num value={formatNumber(s.inclinePct ?? 0, 1)} unit="%" />
-                  <ActivityDuration seconds={s.durationSec} />
+                  {s.speedKmh > 0 && <Pace secPerKm={3600 / s.speedKmh} unit={distanceUnit} />}
                 </MetaLine>
               }
             />

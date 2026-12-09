@@ -401,7 +401,7 @@ export function EffortScale({
               >
                 <span className="num text-label leading-none">{v}</span>
                 {w && (
-                  <span aria-hidden className={cn('w-full text-center text-caption leading-tight [overflow-wrap:anywhere]', on ? 'text-on-primary' : 'text-ink-2')}>
+                  <span aria-hidden className={cn('w-full text-center text-caption leading-tight hyphens-auto [overflow-wrap:anywhere]', on ? 'text-on-primary' : 'text-ink-2')}>
                     {w}
                   </span>
                 )}
