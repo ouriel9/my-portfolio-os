@@ -79,7 +79,7 @@ function armSpec(side: Side, c: V3, p: number): NonNullable<NonNullable<PoseSpec
   const grip = add(c, scale(BAR_AXIS, sx * GRIP_HW))
   // elbow direction: forward-down in the rack → out to the sides (scapular plane) mid-press
   // → out/back as the arms straighten overhead
-  const lo: V3 = [sx * 0.06, -0.6, 0.35] // elbows a little in front of the bar
+  const lo: V3 = [sx * 0.28, -0.6, 0.48] // elbows under the hands and a little in front of the bar: forearms vertical from the front and the side
   const mid: V3 = [sx * 0.38, -0.38, 0.52]
   const hi: V3 = [sx * 0.6, 0, -0.25]
   const off = p > 0.5 ? lerp(mid, lo, smoothstepRange(p, 0.5, 1)) : lerp(hi, mid, smoothstepRange(p, 0, 0.5))
@@ -98,6 +98,14 @@ const timing = rep({ first: 'concentric', concentric: 1.15, bottomPause: 0.5, ec
 
 export const standingOverheadPress = defineClip({
   id: 'standing-overhead-press',
+  expect: [
+    { joint: 'forearmFrontal', at: 'start', min: 0, max: 10, source: ['cues'], note: 'grip a thumb or two outside the shoulders, so from the front the forearms are vertical' },
+    { joint: 'forearmSagittal', at: 'start', min: 0, max: 10, source: ['cues'], note: 'from the side each forearm points straight up into the bar' },
+    { joint: 'trunkIncline', at: 'all', min: 0, max: 5, source: ['cues'], note: 'torso stacked: 0–5° of lean back (20° is the fault)' },
+    { joint: 'shoulderElev', at: 'end', min: 160, max: 180, source: ['cues', 'aaos1965'], note: 'lockout: bar, shoulders, hips and mid-foot in one vertical line' },
+    { joint: 'elbowFlex', at: 'end', min: 0, max: 10, source: ['cues'], note: 'lockout: arms straight' },
+    { path: 'midfoot', prop: 'bar', anchor: 'center', max: 0.05, source: ['cues'], note: 'the bar travels in an almost vertical line, finishing over the mid-foot' },
+  ],
   title: 'Standing overhead press',
   durationSec: timing.durationSec,
   camera: { azimuthDeg: 62, elevationDeg: 8, zoom: 1.0 },
