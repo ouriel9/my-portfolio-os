@@ -16,6 +16,7 @@ import { EmptyState } from '@/ui/EmptyState'
 import { IconContext } from '@/ui/icons'
 import { MotionProvider } from '@/ui/motion'
 import { Toaster } from '@/ui/Toaster'
+import { AutoImport } from '@/features/imports/components/AutoImport'
 import { AppShell } from './AppShell'
 import { shouldSkipOnboarding } from './onboardingGate'
 import { shellStrings } from './strings'
@@ -37,6 +38,7 @@ const ProgramsPage = lazy(() => import('@/features/programs/ProgramsPage'))
 const ProgramEditorPage = lazy(() => import('@/features/programs/ProgramEditorPage'))
 const WorkoutEditorPage = lazy(() => import('@/features/programs/WorkoutEditorPage'))
 const SettingsPage = lazy(() => import('@/features/settings/SettingsPage'))
+const ImportsPage = lazy(() => import('@/features/imports/ImportsPage'))
 const ToolsPage = lazy(() => import('@/features/tools/ToolsPage'))
 const OnboardingPage = lazy(() => import('@/features/onboarding/OnboardingPage'))
 const UiGallery = lazy(() => import('@/dev/UiGallery'))
@@ -51,6 +53,8 @@ export default function App() {
         <IconContext.Provider value={iconDefaults}>
           <Router hook={useHashLocation}>
             <OnboardingGuard />
+            {/* v3 (phase 2a): the Health Connect import on open and resume, when it is on. */}
+            <AutoImport />
             <AppShell>
               <RouteBoundary>
                 <Suspense fallback={null}>
@@ -87,6 +91,7 @@ function Routes() {
       <Route path="/programs/:pid" component={ProgramEditorPage} />
       <Route path="/programs/:pid/:wid" component={WorkoutEditorPage} />
       <Route path="/settings" component={SettingsPage} />
+      <Route path="/settings/imports" component={ImportsPage} />
       <Route path="/tools/:tool?" component={ToolsPage} />
       <Route path="/onboarding" component={OnboardingPage} />
       <Route path="/dev/ui" component={UiGallery} />
