@@ -50,7 +50,9 @@ import { Button } from '@/ui/Button'
 import { DayTag } from '@/ui/DayTag'
 import { Duration } from '@/ui/Duration'
 import { EmptyState } from '@/ui/EmptyState'
-import { LinkIcon, PlusIcon, TargetIcon } from '@/ui/icons'
+import { LinkIcon, PersonSimpleRunIcon, PlusIcon, TargetIcon } from '@/ui/icons'
+import { ActivitySheet } from '@/features/activities/components/ActivitySheet'
+import { activityStrings } from '@/features/activities/strings'
 import { IconButton } from '@/ui/IconButton'
 import { PageHeader } from '@/ui/PageHeader'
 import { Skeleton, SkeletonGroup } from '@/ui/Skeleton'
@@ -155,6 +157,8 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
   const bumpRegistry = useCallback(() => setRegistryTick((n) => n + 1), [])
 
   const [pad, setPad] = useState<PadTarget | null>(null)
+  const [cardio, setCardio] = useState(false)
+  const a = useStrings(activityStrings)
   const [focusSetId, setFocusSetId] = useState<string | null>(null)
   const [freshPrId, setFreshPrId] = useState<string | null>(null)
   const [prNotice, setPrNotice] = useState<PRNotice | null>(null)
@@ -754,9 +758,15 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
 
       {session.exercises.length > 0 && (
         <div ref={endActionsRef} className="mt-8 flex flex-col gap-3 px-4">
-          <Button variant="secondary" block icon={<PlusIcon weight="bold" />} onClick={openAdd}>
-            {t.addExercise}
-          </Button>
+          <div className="grid grid-cols-2 gap-3">
+            <Button variant="secondary" block icon={<PlusIcon weight="bold" />} onClick={openAdd}>
+              {t.addExercise}
+            </Button>
+            {/* v3 (§10.1 row 9): a warm-up linked to this workout. */}
+            <Button variant="secondary" block icon={<PersonSimpleRunIcon />} onClick={() => setCardio(true)}>
+              {a.pickCardio}
+            </Button>
+          </div>
           <Button size="lg" block onClick={openFinish}>
             {t.finishWorkout}
           </Button>
@@ -883,6 +893,7 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
         }}
       />
       <PlateCalculatorSheet open={plates.open} onOpenChange={plates.onOpenChange} targetKg={plates.data ?? null} />
+      <ActivitySheet open={cardio} onOpenChange={setCardio} step="cardio" sessionId={session.id} />
       <FinishSheet
         open={finish.open}
         onOpenChange={finish.onOpenChange}

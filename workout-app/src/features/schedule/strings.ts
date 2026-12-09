@@ -49,6 +49,9 @@ export const scheduleStrings = defineStrings({
     nextWeekDay: (weekday: string) => `next ${weekday}`,
     trainAnyway: 'Train anyway',
     missedTitle: 'Yesterday’s workout is still waiting',
+    /** v3 (§10.1 row 7): an activity happened on the missed day. `{day}` weekday, `{activity}` names, `{missed}` workout. */
+    /** A no-break space keeps the "·" on the activity's line when the title wraps. */
+    missedWithActivity: '{activity} on {day}\u00a0· {missed} is still waiting',
     /** `{missed}` / `{today}`: workout headings, filled through <Interp> (kept on one line). */
     missedInstead: 'You can do {missed} today instead of {today}.',
     missedRest: 'You can make up {missed} today.',
@@ -126,6 +129,7 @@ export const scheduleStrings = defineStrings({
     nextWeekDay: (weekday: string) => `ב${weekday} הבא`,
     trainAnyway: 'להתאמן בכל זאת',
     missedTitle: 'האימון של אתמול עוד מחכה',
+    missedWithActivity: 'ב{day}: {activity}\u00a0· {missed} עדיין מחכה',
     missedInstead: 'אפשר להשלים את {missed} היום, במקום {today}.',
     missedRest: 'אפשר להשלים את {missed} היום.',
     makeUp: (missed: string) => `השלמת ${missed}`,

@@ -16,11 +16,11 @@ import { useLatestBodyweight } from '@/app/hooks'
 import { routes } from '@/app/routes'
 import { useLiveWorkoutRoute } from '@/app/liveRoute'
 import { useExerciseLookup } from '@/data/library'
-import { useL, useStrings } from '@/i18n'
+import { fmtDate, useL, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
 import { select, tap } from '@/native/haptics'
 import { Button, EmptyState, IconButton, ListGroup, ListRow, Num, PageHeader, Skeleton, SkeletonGroup, SkeletonRow, toastError } from '@/ui'
-import { BarbellIcon, CheckIcon, GearIcon, MoonIcon, SwapIcon, WrenchIcon, XIcon } from '@/ui/icons'
+import { BarbellIcon, CheckIcon, GearIcon, MoonIcon, PlusIcon, SwapIcon, WrenchIcon, XIcon } from '@/ui/icons'
 import { cn } from '@/ui/cn'
 import { useUnits } from '@/ui/units'
 import { BidiText } from '@/features/exercises/components/BidiText'
@@ -34,9 +34,15 @@ import { programStrings } from '@/features/programs/strings'
 import { ScheduleStrip } from '@/features/schedule/components/ScheduleStrip'
 import { dismissMissed, useMissedDismissed } from '@/features/schedule/dismiss'
 import { whenPhrase } from '@/features/schedule/format'
-import { isWeekdays, scheduleWeek, weekProgress, type ScheduledDay, type ScheduleDay } from '@/features/schedule/schedule'
+import { activityClause, isWeekdays, scheduleWeek, weekProgress, type ScheduledDay, type ScheduleDay } from '@/features/schedule/schedule'
 import { scheduleStrings } from '@/features/schedule/strings'
 import { useDayKey } from '@/features/schedule/useDayKey'
+import { ActivityClause } from '@/features/activities/components/ActivityMarks'
+import { ActivitySheet } from '@/features/activities/components/ActivitySheet'
+import { LiveActivityCard } from '@/features/activities/components/LiveActivity'
+import { activityTitle } from '@/features/activities/lib/stats'
+import { activityStrings } from '@/features/activities/strings'
+import type { ActivityRef } from '@/features/schedule/schedule'
 import { weekStartFor } from '@/features/progress/lib/weeks'
 import {
   DayPlate,
@@ -80,11 +86,26 @@ type PickProps = ComponentProps<typeof PickWorkoutSheet>
 
 function HeaderActions() {
   const t = useStrings(homeStrings)
+  const a = useStrings(activityStrings)
+  const [open, setOpen] = useState(false)
   return (
     <>
+      {/* v3 (§10.1 row 1): log an activity or start the phone stopwatch. */}
+      <IconButton label={a.addActivity} icon={<PlusIcon />} onClick={() => setOpen(true)} className="[&_svg]:size-6" />
       <IconLink href={routes.tools()} label={t.tools} icon={<WrenchIcon />} />
       <IconLink href={routes.settings} label={t.settings} icon={<GearIcon />} />
+      <ActivitySheet open={open} onOpenChange={setOpen} />
     </>
+  )
+}
+
+/** v3 (§10.1 row 5): the live phone-timer activity, under the header of every Train screen. */
+function LiveSlot({ snap }: { snap: TrainSnapshot }) {
+  if (!snap.live) return null
+  return (
+    <div className="mx-4 mt-4">
+      <LiveActivityCard live={snap.live} />
+    </div>
   )
 }
 
@@ -250,6 +271,7 @@ function WorkoutHero({
         {note && <p className="text-caption text-ink-2">{note}</p>}
       </div>
 
+      <LiveSlot snap={snap} />
       {top}
 
       {welcome && (
@@ -341,8 +363,8 @@ function ScheduledTrain({ snap, program, day }: { snap: TrainSnapshot; program: 
   const weekStart = weekStartFor(locale, snap.settings.weekStartsOn)
   // `now` moves every render; the strip only changes with the data or the day (`day`).
   const week = useMemo(
-    () => scheduleWeek(program, snap.recent, Date.now(), weekStart, snap.scheduleHistory),
-    [program, snap.recent, snap.scheduleHistory, weekStart, day],
+    () => scheduleWeek(program, snap.recent, Date.now(), weekStart, snap.scheduleHistory, snap.activities),
+    [program, snap.recent, snap.scheduleHistory, snap.activities, weekStart, day],
   )
   const today = resolveScheduledToday({
     program,
@@ -352,6 +374,7 @@ function ScheduledTrain({ snap, program, day }: { snap: TrainSnapshot; program: 
     history: snap.scheduleHistory,
     dismissed,
     now,
+    activities: snap.activities,
   })
 
   if (!program.workouts.length) return <NoWorkouts program={program} />
@@ -363,6 +386,8 @@ function ScheduledTrain({ snap, program, day }: { snap: TrainSnapshot; program: 
     <MissedPrompt
       missed={missed}
       instead={planned}
+      activities={today.missedActivities}
+      day={today.missed!.day}
       onMakeUp={() => {
         select()
         setNextOverride({ programId: program.id, workoutId: missed.id, at: Date.now(), makeUp: today.missed!.day })
@@ -464,8 +489,10 @@ function DayOffHero({
         subtitle={nextLine}
         actions={<HeaderActions />}
       />
+      <LiveSlot snap={snap} />
       {strip}
       {prompt}
+      <LogActivityButton />
       {workout ? (
         <>
           {workout.exercises.length > 0 && (
@@ -520,16 +547,23 @@ function DayOffHero({
 function MissedPrompt({
   missed,
   instead,
+  activities = [],
+  day,
   onMakeUp,
   onDismiss,
 }: {
   missed: ProgramWorkout
   instead: ProgramWorkout | null
+  /** v3 (§10.1 row 7): stand-alone activities on the missed day; the title then names them. */
+  activities?: readonly ActivityRef[]
+  /** The missed day ('YYYY-MM-DD'). */
+  day?: string
   onMakeUp: () => void
   onDismiss: () => void
 }) {
   const s = useStrings(scheduleStrings)
   const p = useStrings(programStrings)
+  const { locale } = useL()
   const heading = p.workout(missed.name)
   // "אימון A" never breaks before its letter (as in the welcome-back note).
   const keep = (w: ProgramWorkout) => (
@@ -542,7 +576,19 @@ function MissedPrompt({
       <div className="flex items-start gap-1">
         <div className="min-w-0 flex-1 pt-0.5">
           <h2 id="train-missed" className="text-label text-ink">
-            {s.missedTitle}
+            {activities.length && day ? (
+              <Interp
+                text={s.missedWithActivity}
+                values={{
+                  day: fmtDate(new Date(`${day}T12:00`).getTime(), locale, { weekday: 'long' }),
+                  // "ריצה וטניס" / "Run and Tennis": each name once, joined as the language does.
+                  activity: new Intl.ListFormat(locale, { type: 'conjunction' }).format([...new Set(activities.map((a) => activityTitle(a, locale).name))]),
+                  missed: keep(missed),
+                }}
+              />
+            ) : (
+              s.missedTitle
+            )}
           </h2>
           <p className="mt-1 text-body text-ink-2">
             {instead ? (
@@ -573,13 +619,39 @@ function WeekStripSection({ days, program, className }: { days: ScheduleDay[]; p
       {/* No training day: nothing to count ("0/0" says nothing). */}
       {planned > 0 && (
         <p className="mt-2 text-caption text-ink-2">
-          <span aria-hidden>
-            <Interp text={s.weekProgress} values={{ n: <Num value={`${done}/${planned}`} /> }} />
-          </span>
-          <span className="sr-only">{s.weekProgressAria(done, planned)}</span>
+          <MetaLine>
+            {[
+              <span key="n">
+                <span aria-hidden>
+                  <Interp text={s.weekProgress} values={{ n: <Num value={`${done}/${planned}`} /> }} />
+                </span>
+                <span className="sr-only">{s.weekProgressAria(done, planned)}</span>
+              </span>,
+              // v3 (§6.3): activities follow the lifting count, never inside it.
+              activityClause(days).count > 0 && (
+                <span key="a">
+                  <ActivityClause days={days} />
+                </span>
+              ),
+            ].filter(Boolean)}
+          </MetaLine>
         </p>
       )}
     </section>
+  )
+}
+
+/** v3 (§10.1 row 8): "Log an activity" on a rest day (and once today's workout is done). */
+function LogActivityButton() {
+  const a = useStrings(activityStrings)
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="mt-4 px-4">
+      <Button variant="secondary" icon={<PlusIcon />} onClick={() => setOpen(true)}>
+        {a.logAnActivity}
+      </Button>
+      <ActivitySheet open={open} onOpenChange={setOpen} step="log" />
+    </div>
   )
 }
 
@@ -644,6 +716,7 @@ function ActiveHero({ snap, session }: { snap: TrainSnapshot; session: Session }
           </p>
         </div>
       </div>
+      <LiveSlot snap={snap} />
 
       {items.length > 0 && (
         <div className="mt-6">
@@ -672,10 +745,10 @@ function WeekSection({ snap, program }: { snap: TrainSnapshot; program: Program 
   const fixed = program && isWeekdays(program)
   const ws = weekStartFor(locale, snap.settings.weekStartsOn)
   // Rebuilt when the data changes (the snapshot re-runs on any session change).
-  const week = useMemo(() => buildWeek(snap.week, program, Date.now(), ws), [snap.week, program, ws])
+  const week = useMemo(() => buildWeek(snap.week, program, Date.now(), ws, snap.activities), [snap.week, program, ws, snap.activities])
   const days = useMemo(
-    () => (fixed && program ? scheduleWeek(program, snap.recent, Date.now(), ws, snap.scheduleHistory) : null),
-    [fixed, program, snap.recent, snap.scheduleHistory, ws],
+    () => (fixed && program ? scheduleWeek(program, snap.recent, Date.now(), ws, snap.scheduleHistory, snap.activities) : null),
+    [fixed, program, snap.recent, snap.scheduleHistory, snap.activities, ws],
   )
   const count = weekSessionCount(week)
   const streak = weekStreak(snap.starts, now, ws)
@@ -702,6 +775,8 @@ function WeekSection({ snap, program }: { snap: TrainSnapshot; program: Program 
         <MetaLine>
           {[
             <Interp key="n" text={t.weekCount(count)} values={{ n: <Num value={count} /> }} />,
+            // v3 (§6.3): "+ 2 activities (2 h 10 min)"; the streak stays lifting only (§17 decision 5).
+            activityClause(week).count > 0 && <ActivityClause key="a" days={week} />,
             streak >= 2 && <Interp key="s" text={t.streak(streak)} values={{ n: <Num value={streak} /> }} />,
           ].filter(Boolean)}
         </MetaLine>

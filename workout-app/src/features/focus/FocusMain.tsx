@@ -19,6 +19,7 @@ import { useExerciseLookup } from '@/data/library'
 import { SetupCardView } from '@/features/exercises/components/SetupCardView'
 import { useLargeText } from '@/features/timer/useLargeText'
 import { FinishSheet } from '@/features/workout/components/FinishSheet'
+import { ActivitySheet } from '@/features/activities/components/ActivitySheet'
 import { useNow } from '@/features/workout/hooks'
 import { tpl } from '@/features/workout/tpl'
 import { useL, useStrings } from '@/i18n'
@@ -49,6 +50,8 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
   const settings = useSettings()
   const startKg = (def: ExerciseDef | undefined) => (def ? startingLoadKg(def, settings.barKg, settings.units) : 0)
   const [, navigate] = useLocation()
+  // v3: "Add cardio" (the type picker, linked to this workout).
+  const [cardio, setCardio] = useState(false)
   const plan = c.plan!
   const state = c.state!
   const tick = useNow(1000)
@@ -263,7 +266,9 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
         onUndo={() => c.dispatch({ type: 'UNDO' })}
         onFullLog={openFullLog}
         onEnd={() => setFinish(true)}
+        onAddCardio={() => setCardio(true)}
       />
+      <ActivitySheet open={cardio} onOpenChange={setCardio} step="cardio" sessionId={session.id} />
       <JumpSheet open={jump} onOpenChange={setJump} plan={plan} state={state} currentIndex={view.exerciseIndex} onPick={(i) => c.dispatch({ type: 'JUMP_TO', exerciseIndex: i })} />
       <FinishSheet
         open={finish}

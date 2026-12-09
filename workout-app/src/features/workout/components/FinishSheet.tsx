@@ -4,10 +4,15 @@
  * that names the workout; the page offers an undo toast afterwards).
  * With nothing ticked there is nothing to finish: no table of zeros, "Keep logging" is the
  * primary and "Discard workout" goes straight to the undo toast (nothing logged is lost).
+ * v3 (§10.1 row 10, Settings › askSessionEffort): "Finish workout" first asks "How hard was the
+ * session?" on the 0–10 scale with the CR-10 words (session effort, never the set RPE). One tap
+ * saves it and finishes; "Skip" finishes without it.
  */
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useLatestBodyweight } from '@/app/hooks'
+import { useSettings } from '@/app/settings'
+import { setSessionEffort } from '@/core/effort'
 import { finishTimeFor, getExerciseSets, STALE_FINISH_PAD_MS } from '@/core/repo'
 import { traitsOf } from '@/core/stats'
 import type { ExerciseDef, Session, WorkoutSet } from '@/core/types'
@@ -17,6 +22,7 @@ import { ConfirmDialog } from '@/ui/ConfirmDialog'
 import { ListGroup, ListRow } from '@/ui/List'
 import { Num } from '@/ui/Num'
 import { Sheet } from '@/ui/Sheet'
+import { EffortScale } from '@/features/activities/components/fields'
 import { useNow } from '../hooks'
 import { EnergyValue, useSessionEnergy } from './Energy'
 import { MinutesText, VolumeText } from './LoadText'
@@ -49,6 +55,25 @@ export function FinishSheet({
   const bw = useLatestBodyweight() ?? null
   const [confirm, setConfirm] = useState(false)
   const [busy, setBusy] = useState(false)
+  const { askSessionEffort } = useSettings()
+  // The effort step (v3); back to the preview whenever the sheet opens again.
+  const [step, setStep] = useState<'preview' | 'effort'>('preview')
+  const [wasOpen, setWasOpen] = useState(open)
+  if (wasOpen !== open) {
+    setWasOpen(open)
+    if (open) setStep('preview')
+  }
+  const [effort, setEffort] = useState<number | null>(null)
+  const finish = async (rated: number | null) => {
+    if (busy) return
+    setBusy(true)
+    try {
+      if (rated != null) await setSessionEffort(session.id, rated)
+      await onFinish()
+    } finally {
+      setBusy(false)
+    }
+  }
   // What finishing will store: now, or (left open > 30 min) shortly after the last set.
   const end = finishTimeFor(sets, session.startedAt, now)
   const energy = useSessionEnergy(session, sets, end.endedAt)
@@ -81,10 +106,15 @@ export function FinishSheet({
       <Sheet
         open={open}
         onOpenChange={onOpenChange}
-        title={t.finishTitle(title)}
-        contentClassName="px-0"
+        title={step === 'effort' ? t.effortTitle : t.finishTitle(title)}
+        description={step === 'effort' ? t.effortHelp : undefined}
+        contentClassName={step === 'effort' ? undefined : 'px-0'}
         footer={
-          nothing ? (
+          step === 'effort' ? (
+            <Button size="lg" block variant="ghost" disabled={busy} onClick={() => void finish(null)}>
+              {t.effortSkip}
+            </Button>
+          ) : nothing ? (
             <div className="flex flex-col gap-1">
               <Button size="lg" block onClick={() => onOpenChange(false)}>
                 {t.keepLogging}
@@ -99,13 +129,11 @@ export function FinishSheet({
                 size="lg"
                 block
                 loading={busy}
-                onClick={async () => {
-                  setBusy(true)
-                  try {
-                    await onFinish()
-                  } finally {
-                    setBusy(false)
-                  }
+                onClick={() => {
+                  if (askSessionEffort) {
+                    setEffort(null)
+                    setStep('effort')
+                  } else void finish(null)
                 }}
               >
                 {t.finishWorkout}
@@ -117,42 +145,55 @@ export function FinishSheet({
           )
         }
       >
-        <ListGroup insetDividers={false}>
-          {/* Minutes, like the summary right after it. */}
-          <ListRow
-            label={t.duration}
-            trailing={<MinutesText seconds={(end.endedAt - session.startedAt) / 1000} className="text-body text-ink" />}
+        {step === 'effort' ? (
+          <EffortScale
+            value={effort}
+            label={t.effortTitle}
+            onChange={(v) => {
+              setEffort(v)
+              void finish(v)
+            }}
           />
-          {!nothing && (
-            <>
-              <ListRow label={t.sets} trailing={<Num value={totals.done} className="text-body text-ink" />} />
-              <ListRow label={t.volume} trailing={<VolumeText kg={totals.volumeKg} className="text-body text-ink" />} />
-              {energy && (
-                <ListRow label={t.calories} trailing={<EnergyValue kcal={energy.kcal} className="text-body text-ink" />} />
-              )}
-              <ListRow
-                label={t.prs}
-                trailing={<Num value={prCount ?? 0} className={`text-body ${prCount ? 'text-ink' : 'text-ink-2'}`} />}
-              />
-            </>
+        ) : (
+          <>
+          <ListGroup insetDividers={false}>
+            {/* Minutes, like the summary right after it. */}
+            <ListRow
+              label={t.duration}
+              trailing={<MinutesText seconds={(end.endedAt - session.startedAt) / 1000} className="text-body text-ink" />}
+            />
+            {!nothing && (
+              <>
+                <ListRow label={t.sets} trailing={<Num value={totals.done} className="text-body text-ink" />} />
+                <ListRow label={t.volume} trailing={<VolumeText kg={totals.volumeKg} className="text-body text-ink" />} />
+                {energy && (
+                  <ListRow label={t.calories} trailing={<EnergyValue kcal={energy.kcal} className="text-body text-ink" />} />
+                )}
+                <ListRow
+                  label={t.prs}
+                  trailing={<Num value={prCount ?? 0} className={`text-body ${prCount ? 'text-ink' : 'text-ink-2'}`} />}
+                />
+              </>
+            )}
+          </ListGroup>
+          {end.adjusted && (
+            <p className="px-4 pt-3 text-body text-ink-2">
+              {tpl(t.endsAtAdjusted, {
+                time: <Num value={fmtDate(end.endedAt, locale, { hour: '2-digit', minute: '2-digit' })} />,
+                min: <Num value={Math.round(STALE_FINISH_PAD_MS / 60_000)} />,
+              })}
+            </p>
           )}
-        </ListGroup>
-        {end.adjusted && (
-          <p className="px-4 pt-3 text-body text-ink-2">
-            {tpl(t.endsAtAdjusted, {
-              time: <Num value={fmtDate(end.endedAt, locale, { hour: '2-digit', minute: '2-digit' })} />,
-              min: <Num value={Math.round(STALE_FINISH_PAD_MS / 60_000)} />,
-            })}
-          </p>
-        )}
-        {(nothing || totals.undone > 0) && (
-          <p className="px-4 pt-3 text-body text-ink-2">
-            {nothing
-              ? t.nothingLogged
-              : totals.undone === 1
-                ? t.undoneOne
-                : tpl(t.undoneMany, { n: <Num value={totals.undone} /> })}
-          </p>
+          {(nothing || totals.undone > 0) && (
+            <p className="px-4 pt-3 text-body text-ink-2">
+              {nothing
+                ? t.nothingLogged
+                : totals.undone === 1
+                  ? t.undoneOne
+                  : tpl(t.undoneMany, { n: <Num value={totals.undone} /> })}
+            </p>
+          )}
+          </>
         )}
       </Sheet>
       <ConfirmDialog

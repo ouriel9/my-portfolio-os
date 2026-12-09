@@ -8,6 +8,8 @@
  *   past     — planned before the plan existed (no "missed"): quiet outline, faint letter
  *   rest     — a short dash
  * A done day opens its session, like the rotation strip.
+ * v3: a day's stand-alone activities add an icon row under the plate and their names to the day's
+ * accessible name (§10.1 row 6); they never change the plate.
  */
 import { Link } from 'wouter'
 import type { Program } from '@/core/types'
@@ -18,6 +20,7 @@ import { cn } from '@/ui/cn'
 import { CheckIcon } from '@/ui/icons'
 import { plateLabel } from '@/features/programs/model'
 import { programStrings } from '@/features/programs/strings'
+import { ActivityMarks, useActivityDayLabel } from '@/features/activities/components/ActivityMarks'
 import { trainedWorkout, type ScheduleDay } from '../schedule'
 import { scheduleStrings } from '../strings'
 import { CELL, NARROW_PLATE } from './plates'
@@ -28,6 +31,9 @@ export function ScheduleStrip({ days, program, className }: { days: ScheduleDay[
   const { locale } = useL()
   const indexOf = (id: string | null) => (id ? program.workouts.findIndex((w) => w.id === id) : -1)
   const heading = (i: number) => (i >= 0 ? p.workout(program.workouts[i].name) : '')
+  // v3: activity icons under the plate (one row for the whole week, so the plates stay aligned).
+  const activityLabel = useActivityDayLabel()
+  const marks = days.some((d) => d.activities?.length)
 
   return (
     // No gaps: each full-width cell is the target (47 px at 360); today's fill insets them.
@@ -45,7 +51,10 @@ export function ScheduleStrip({ days, program, className }: { days: ScheduleDay[
               : d.state === 'today'
                 ? heading(planned)
                 : `${heading(planned)}, ${t.state[d.state]}`
-        const label = `${d.isToday ? `${t.todayPrefix}, ` : ''}${long}: ${what}`
+        const acts = d.activities ?? []
+        const label = `${d.isToday ? `${t.todayPrefix}, ` : ''}${long}: ${what}${acts.length ? `. ${activityLabel(acts)}` : ''}`
+        // A day with only one finished activity opens it (a trained day opens its workout).
+        const onlyActivity = !finished && acts.length === 1 && !acts[0].live ? acts[0] : null
         const body = (
           <>
             <span aria-hidden className={cn('text-caption', d.isToday ? 'font-semibold text-ink' : 'text-ink-3')}>
@@ -60,14 +69,15 @@ export function ScheduleStrip({ days, program, className }: { days: ScheduleDay[
             <span aria-hidden className="grid h-7 place-items-center">
               <DayPlateMark state={d.state} planned={planned} trained={trained} program={program} />
             </span>
+            {marks && (acts.length ? <ActivityMarks items={acts} /> : <span aria-hidden className="h-3.5" />)}
           </>
         )
         const cell = cn('flex min-h-[5.5rem] flex-col items-center justify-center gap-1 rounded-md py-2', d.isToday && 'bg-tonal')
         return (
           <li key={d.start} aria-current={d.isToday ? 'date' : undefined} data-state={d.state} className={CELL}>
-            {finished ? (
+            {finished || onlyActivity ? (
               <Link
-                href={routes.session(finished.id)}
+                href={finished ? routes.session(finished.id) : routes.activity(onlyActivity!.id)}
                 aria-label={label}
                 className={cn(cell, 'press select-none outline-offset-[-2px] active:bg-press')}
               >

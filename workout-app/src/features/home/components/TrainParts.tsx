@@ -23,6 +23,7 @@ import { setNextOverride } from '../nextOverride'
 import { homeStrings } from '../strings'
 import type { WeekDay } from '../train'
 import type { LastLoad } from '../useTrain'
+import { ActivityMarks, useActivityDayLabel } from '@/features/activities/components/ActivityMarks'
 
 /* ───────────────────────── Plate ───────────────────────── */
 
@@ -309,6 +310,9 @@ export function WeekStrip({ days, program }: { days: WeekDay[]; program: Program
   const { locale } = useL()
   const titleOf = (title: string, colorIndex: number) =>
     colorIndex >= 0 && program ? p.workout(program.workouts[colorIndex].name) : title ? p.workout(title) : ''
+  // v3: activity icons under the dots (one row for the whole week, so the cells stay aligned).
+  const activityLabel = useActivityDayLabel()
+  const marks = days.some((d) => d.activities?.length)
 
   return (
     // No gaps: each full-width day cell is the tap target (47 px at 360), the today pill's inset separates them.
@@ -317,11 +321,14 @@ export function WeekStrip({ days, program }: { days: WeekDay[]; program: Program
         const weekday = fmtDate(d.start, locale, { weekday: 'narrow' })
         const long = fmtDate(d.start, locale, { weekday: 'long', day: 'numeric', month: 'short' })
         const finished = d.dots.find((x) => !x.active)
-        const label = d.dots.length
+        const acts = d.activities ?? []
+        const base = d.dots.length
           ? t.daySession(long, d.dots.map((x) => titleOf(x.title, x.colorIndex)).join(', '))
           : d.isToday
             ? `${t.today}, ${long}`
             : long
+        const label = acts.length ? (d.dots.length ? `${base}. ${activityLabel(acts)}` : `${base}: ${activityLabel(acts)}`) : base
+        const onlyActivity = !finished && acts.length === 1 && !acts[0].live ? acts[0] : null
         const body = (
           <>
             <span className={cn('text-caption', d.isToday ? 'font-semibold text-ink' : 'text-ink-3')}>{weekday}</span>
@@ -337,6 +344,7 @@ export function WeekStrip({ days, program }: { days: WeekDay[]; program: Program
                 />
               ))}
             </span>
+            {marks && (acts.length ? <ActivityMarks items={acts} /> : <span aria-hidden className="h-3.5" />)}
           </>
         )
         const cell = cn(
@@ -345,9 +353,9 @@ export function WeekStrip({ days, program }: { days: WeekDay[]; program: Program
         )
         return (
           <li key={d.start} aria-current={d.isToday ? 'date' : undefined}>
-            {finished ? (
+            {finished || onlyActivity ? (
               <Link
-                href={routes.session(finished.sessionId)}
+                href={finished ? routes.session(finished.sessionId) : routes.activity(onlyActivity!.id)}
                 aria-label={label}
                 className={cn(cell, 'press select-none outline-offset-[-2px] active:bg-press')}
               >

@@ -13,10 +13,10 @@ import {
   DirIcon,
   FlagIcon,
   SkipForwardIcon,
-  StackIcon,
-} from '@/ui/icons'
+  StackIcon, PersonSimpleRunIcon } from '@/ui/icons'
 import { tpl } from '@/features/workout/tpl'
 import type { FocusPlan, FocusState } from '../machine'
+import { activityStrings } from '@/features/activities/strings'
 import { focusStrings } from '../strings'
 
 export function FocusMenu({
@@ -30,6 +30,7 @@ export function FocusMenu({
   onUndo,
   onFullLog,
   onEnd,
+  onAddCardio,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -41,7 +42,10 @@ export function FocusMenu({
   onUndo: () => void
   onFullLog: () => void
   onEnd: () => void
+  /** v3 (§10.1 row 9): log a warm-up linked to this workout. */
+  onAddCardio?: () => void
 }) {
+  const a = useStrings(activityStrings)
   const t = useStrings(focusStrings)
   const close = (fn: () => void) => () => {
     onOpenChange(false)
@@ -57,6 +61,7 @@ export function FocusMenu({
           <ListRow icon={<DirIcon icon={ArrowCounterClockwiseIcon} />} label={t.undoLast} onClick={close(onUndo)} disabled={!canUndo} />
         </ListGroup>
         <ListGroup>
+          {onAddCardio && <ListRow icon={<PersonSimpleRunIcon />} label={a.pickCardio} onClick={close(onAddCardio)} chevron />}
           <ListRow icon={<ClipboardTextIcon />} label={t.fullLog} description={t.fullLogHint} onClick={close(onFullLog)} chevron />
           <ListRow icon={<FlagIcon />} label={t.endWorkout} onClick={close(onEnd)} />
         </ListGroup>

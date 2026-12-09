@@ -141,6 +141,10 @@ export const workoutStrings = defineStrings({
     restoreSetGone: "Couldn't put the set back: its exercise is no longer in this workout.",
     restoreEnded: "Couldn't undo: this workout has already ended.",
     keepLogging: 'Keep logging',
+    /* v3 (§10.1 row 10): session effort after "Finish workout". */
+    effortTitle: 'How hard was the session?',
+    effortHelp: 'Session effort, 0 to 10. It feeds the weekly load.',
+    effortSkip: 'Skip',
 
     emptyTitle: 'No exercises in this workout yet',
     emptyBody: 'Add the first exercise to start logging.',
@@ -347,6 +351,9 @@ export const workoutStrings = defineStrings({
     restoreSetGone: 'אי אפשר להחזיר את הסט: התרגיל שלו כבר לא באימון.',
     restoreEnded: 'אי אפשר לבטל: האימון כבר הסתיים.',
     keepLogging: 'המשך רישום',
+    effortTitle: 'כמה קשה היה האימון?',
+    effortHelp: 'המאמץ באימון, מ־0 עד 10. נכנס לעומס השבועי.',
+    effortSkip: 'דילוג',
 
     emptyTitle: 'אין עדיין תרגילים באימון',
     emptyBody: 'מוסיפים תרגיל ראשון ומתחילים לרשום.',
