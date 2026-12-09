@@ -7,6 +7,14 @@
 import { db, type FormaDB } from './db'
 import type { HeartRateSeries, ID } from './types'
 
+/**
+ * The owner id a queued import record's heart rate waits under (W3-A16): the review inbox keeps the
+ * record's numbers only, never its 1 Hz series. Not an activity or a session, so a backup leaves it out.
+ */
+export const PENDING_PREFIX = 'pending:'
+export const pendingOwner = (key: string): ID => `${PENDING_PREFIX}${key}`
+export const isPendingOwner = (ownerId: ID) => ownerId.startsWith(PENDING_PREFIX)
+
 /** Segment 0: an imported or backfilled series of a session or activity (X17). */
 export const IMPORTED_SEGMENT = 0
 

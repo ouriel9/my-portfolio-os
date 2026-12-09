@@ -11,6 +11,7 @@ import { backupShapeOk, cleanV3Data, dropOrphanSets, type V3Repairs } from './ba
 import { reverseFlyProgram, type MetaRow } from './migrations'
 import { activityLiveKey, unlinkSessionActivities } from './activities'
 import { cursorAfterRestore, IMPORT_HC_KEY, type HcImportCursor } from './importCursor'
+import { isPendingOwner } from './heartRateStore'
 // Pure (no Dexie, no React): the schedule's storage keys and id mapping.
 import {
   ACTIVE_PROGRAM_KEY,
@@ -973,7 +974,7 @@ export async function exportBackup(d: FormaDB = db): Promise<Backup> {
         d.exercisePrefs.toArray(),
         d.exerciseMemos.toArray(),
         d.activities.toArray(),
-        d.heartRate.toArray(),
+        d.heartRate.filter((h) => !isPendingOwner(h.ownerId)).toArray(),
         d.routines.toArray(),
       ]),
     )
@@ -1107,7 +1108,7 @@ export interface ImportImpact {
 /** Counts what `importBackup(b)` would remove from this phone. Read-only. */
 export async function importImpact(b: Backup, d: FormaDB = db): Promise<ImportImpact> {
   const [activities, heartRate, routines] = await d.transaction('r', [d.activities, d.heartRate, d.routines], () =>
-    Promise.all([d.activities.toArray(), d.heartRate.toArray(), d.routines.toArray()]),
+    Promise.all([d.activities.toArray(), d.heartRate.filter((h) => !isPendingOwner(h.ownerId)).toArray(), d.routines.toArray()]),
   )
   const file = b.data
   const ids = new Set((file.activities ?? []).map((a) => a.id))

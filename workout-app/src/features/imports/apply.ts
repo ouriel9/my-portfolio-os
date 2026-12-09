@@ -15,7 +15,7 @@
  */
 import { addActivity, deleteActivity, getActivity, updateActivity, type ActivitySnapshot } from '@/core/activities'
 import { db, type FormaDB } from '@/core/db'
-import { getHeartRateSegment, IMPORTED_SEGMENT, putHeartRate } from '@/core/heartRateStore'
+import { getHeartRateSegment, IMPORTED_SEGMENT, isPendingOwner, PENDING_PREFIX, pendingOwner, putHeartRate } from '@/core/heartRateStore'
 import { IMPORT_HC_KEY, readCursor, withDismissed } from '@/core/importCursor'
 import { activityFromCandidate, dedupe, hasKey, mergeImported, mergeIntoManual } from '@/core/importDedupe'
 import type { ImportCandidate } from '@/core/importMap'
@@ -140,6 +140,52 @@ async function addFromCandidate(
   }
 }
 
+/* ───────────────────────── Serial writes, parked heart rate ───────────────────────── */
+
+/**
+ * W3-A16: every write of imported records runs one at a time. Health Connect and a FIT file of the
+ * same run, picked at once (or a review answer during a background read), would otherwise both read
+ * "no such activity" and both add it. A module-level promise chain: one webview, one writer. The
+ * public entry points take their turn; the helpers they share call the `*Now` versions, so a nested
+ * call never waits for itself.
+ */
+let turn: Promise<unknown> = Promise.resolve()
+function inTurn<T>(fn: () => Promise<T>): Promise<T> {
+  const run = turn.then(fn, fn)
+  turn = run.catch(() => undefined)
+  return run
+}
+
+/**
+ * A record for the review inbox: its heart rate (a 1 Hz series, easily 10 000 numbers) waits in the
+ * `heartRate` table under the record's key instead of inside the inbox row, which every inbox read and
+ * write would parse. `unparkHeartRate` gives it back when the lifter answers.
+ */
+async function parkHeartRate(c: ImportCandidate, d: FormaDB, now: number): Promise<ImportCandidate> {
+  if (!c.hr) return c
+  const { hr, ...rest } = c
+  if (hr.bpm.some((x) => x > 0)) {
+    await putHeartRate({ ownerId: pendingOwner(c.key), owner: 'activity', segment: IMPORTED_SEGMENT, source: c.source, t0: hr.t0, stepSec: 1, bpm: hr.bpm }, d, now)
+  }
+  return rest
+}
+
+/** The record with its parked heart rate back (a record queued before this had it inline). */
+async function unparkHeartRate(c: ImportCandidate, d: FormaDB): Promise<ImportCandidate> {
+  if (c.hr) return c
+  const seg = await getHeartRateSegment(pendingOwner(c.key), IMPORTED_SEGMENT, d)
+  return seg ? { ...c, hr: { t0: seg.t0, bpm: seg.bpm } } : c
+}
+
+/** Parked series whose record left the inbox (added, merged, dismissed, dropped) go. */
+async function sweepParked(d: FormaDB): Promise<void> {
+  const parked = await d.heartRate.where('ownerId').startsWith(PENDING_PREFIX).primaryKeys()
+  if (!parked.length) return
+  const waiting = new Set((await getInbox(d)).review.map((r) => pendingOwner(r.key)))
+  const gone = parked.filter(([ownerId]) => isPendingOwner(ownerId) && !waiting.has(ownerId))
+  if (gone.length) await d.heartRate.bulkDelete(gone)
+}
+
 /* ───────────────────────── The pipeline ───────────────────────── */
 
 /** True when a record of this kind and type is added without review (decision 11). */
@@ -147,8 +193,10 @@ export function isAuto(c: ImportCandidate, auto: readonly string[]): c is Import
   return c.kind === 'activity' && c.type != null && auto.includes(c.type)
 }
 
-/** Writes a batch of records (oldest first). */
-export async function applyCandidates(candidates: readonly ImportCandidate[], opts: ApplyOptions = {}): Promise<ApplyResult> {
+/** Writes a batch of records (oldest first), one batch at a time. */
+export const applyCandidates = (candidates: readonly ImportCandidate[], opts: ApplyOptions = {}): Promise<ApplyResult> => inTurn(() => applyNow(candidates, opts))
+
+async function applyNow(candidates: readonly ImportCandidate[], opts: ApplyOptions): Promise<ApplyResult> {
   const d = opts.d ?? db
   const now = opts.now ?? Date.now()
   const settings = opts.settings ?? (await getSettings(d))
@@ -187,11 +235,11 @@ export async function applyCandidates(candidates: readonly ImportCandidate[], op
         break
       }
       case 'soft':
-        queue.push({ key: c.key, kind: 'merge', candidate: c, targetId: decision.target.id, queuedAt: now })
+        queue.push({ key: c.key, kind: 'merge', candidate: await parkHeartRate(c, d, now), targetId: decision.target.id, queuedAt: now })
         out.queued++
         break
       case 'wait':
-        queue.push({ key: c.key, kind: 'wait', candidate: c, targetId: decision.live.id, queuedAt: now })
+        queue.push({ key: c.key, kind: 'wait', candidate: await parkHeartRate(c, d, now), targetId: decision.live.id, queuedAt: now })
         out.queued++
         break
       case 'new':
@@ -201,7 +249,7 @@ export async function applyCandidates(candidates: readonly ImportCandidate[], op
           else out.skipped++
           if (queued.has(c.key)) unqueue.push(c.key)
         } else {
-          queue.push({ key: c.key, kind: 'new', candidate: c, queuedAt: now })
+          queue.push({ key: c.key, kind: 'new', candidate: await parkHeartRate(c, d, now), queuedAt: now })
           out.queued++
         }
         break
@@ -213,6 +261,7 @@ export async function applyCandidates(candidates: readonly ImportCandidate[], op
       return relinked.length ? { ...next, removed: next.removed.filter((id) => !relinked.includes(id)) } : next
     }, d)
   }
+  if (queue.length || unqueue.length || queued.size) await sweepParked(d)
   return out
 }
 
@@ -221,7 +270,9 @@ export async function applyCandidates(candidates: readonly ImportCandidate[], op
  * or got a key): each is decided again. Records still waiting for a running activity, and merge
  * offers whose target still matches, stay as they are.
  */
-export async function reconsiderQueue(opts: ApplyOptions = {}): Promise<ApplyResult> {
+export const reconsiderQueue = (opts: ApplyOptions = {}): Promise<ApplyResult> => inTurn(() => reconsiderNow(opts))
+
+async function reconsiderNow(opts: ApplyOptions): Promise<ApplyResult> {
   const d = opts.d ?? db
   const now = opts.now ?? Date.now()
   const inbox = await getInbox(d)
@@ -243,11 +294,12 @@ export async function reconsiderQueue(opts: ApplyOptions = {}): Promise<ApplyRes
     }
   }
   if (!stale.length) return emptyResult()
+  // Their heart rate is read back before the rows leave the inbox (and the parked series with them).
+  const again = await Promise.all(stale.map((r) => unparkHeartRate(r.candidate, d)))
   await updateInbox((i) => withoutReview(i, stale.map((r) => r.key)), d)
-  return applyCandidates(
-    stale.map((r) => r.candidate),
-    opts,
-  )
+  const out = await applyNow(again, opts)
+  await sweepParked(d)
+  return out
 }
 
 /* ───────────────────────── The lifter's answers ───────────────────────── */
@@ -261,12 +313,14 @@ export type ReviewAnswer =
   | { action: 'dismiss' }
 
 /** Applies the lifter's answer to a queued record. Returns the activity it added or merged into. */
-export async function answerReview(key: string, answer: ReviewAnswer, opts: ApplyOptions = {}): Promise<ID | null> {
+export const answerReview = (key: string, answer: ReviewAnswer, opts: ApplyOptions = {}): Promise<ID | null> => inTurn(() => answerNow(key, answer, opts))
+
+async function answerNow(key: string, answer: ReviewAnswer, opts: ApplyOptions): Promise<ID | null> {
   const d = opts.d ?? db
   const now = opts.now ?? Date.now()
   const item = (await getInbox(d)).review.find((r) => r.key === key)
   if (!item) return null
-  const c = item.candidate
+  const c = await unparkHeartRate(item.candidate, d)
   let id: ID | null = null
   if (answer.action === 'dismiss') {
     await d.transaction('rw', d.meta, async () => {
@@ -279,7 +333,8 @@ export async function answerReview(key: string, answer: ReviewAnswer, opts: Appl
       // The hand-logged entry was deleted or took another record meanwhile: the record is decided
       // again (added, queued or merged as any other), never dropped.
       await updateInbox((i) => withoutReview(i, [key]), d)
-      const r = await applyCandidates([c], opts)
+      const r = await applyNow([c], opts)
+      await sweepParked(d)
       return r.added[0] ?? r.merged[0] ?? null
     }
     await updateActivity(target.id, mergeIntoManual(target, c), d, now)
@@ -307,8 +362,9 @@ export async function answerReview(key: string, answer: ReviewAnswer, opts: Appl
     }
   }
   await updateInbox((i) => withoutReview(i, [key]), d)
+  await sweepParked(d)
   // Another waiting copy of this activity (Health Connect and FIT) now merges into it.
-  if (id) await reconsiderQueue({ ...opts, d, now })
+  if (id) await reconsiderNow({ ...opts, d, now })
   return id
 }
 
@@ -335,6 +391,7 @@ export async function markRemoved(recordIds: readonly string[], d: FormaDB = db,
     } else hits.push(a.id)
   }
   await updateInbox((i) => ({ ...withoutReview(i, keys), removed: [...new Set([...i.removed, ...hits])] }), d)
+  await sweepParked(d)
   return hits.length
 }
 

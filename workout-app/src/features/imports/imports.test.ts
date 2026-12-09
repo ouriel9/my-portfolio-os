@@ -167,6 +167,42 @@ describe('applyCandidates', () => {
     expect((await getHeartRate(a1.id, d))[0].bpm.filter((x) => x > 0)).toHaveLength(5)
   })
 
+  it('W3-A16: two imports of one run at once (Health Connect and its FIT copy) give one activity', async () => {
+    const d = await fresh()
+    const fit: ImportCandidate = { ...cand(), key: 'fit:abcd:1', source: 'fit', metrics: { source: 'fit', kcalTotal: 610 }, hr: { t0: T, bpm: [111, 112] } }
+    const [r1, r2] = await Promise.all([applyCandidates([cand()], { d, now: NOW }), applyCandidates([fit], { d, now: NOW })])
+    expect(await d.activities.count()).toBe(1)
+    expect(r1.added.length + r2.added.length).toBe(1)
+    expect(r1.merged.length + r2.merged.length).toBe(1)
+    const [a] = await d.activities.toArray()
+    expect(a.importKeys).toBeDefined()
+    // A failed batch does not stop the next one.
+    await expect(applyCandidates([cand({ id: 'bad', start: Number.NaN as never })], { d, now: NOW, settings: null as never })).rejects.toBeDefined()
+    expect((await applyCandidates([cand({ id: 'r9', start: T + 5 * H, end: T + 6 * H })], { d, now: NOW })).added).toHaveLength(1)
+  })
+
+  it('W3-A16: a queued record keeps no heart-rate series in the inbox; Add brings it back, and the parked series goes', async () => {
+    const d = await fresh({ auto: [] })
+    const r = await applyCandidates([cand()], { d, now: NOW })
+    expect(r.queued).toBe(1)
+    const row = await d.meta.get('import.inbox')
+    expect(JSON.stringify(row?.value)).not.toContain('bpm')
+    const [item] = (await getInbox(d)).review
+    expect(item.candidate.hr).toBeUndefined()
+    expect(item.candidate.metrics.hrAvg).toBe(125)
+    expect((await d.heartRate.toArray()).map((h) => h.ownerId)).toEqual(['pending:hc:r1'])
+    const id = await answerReview('hc:r1', { action: 'add' }, { d, now: NOW })
+    expect(id).toBeTruthy()
+    const seg = await getHeartRate(id!, d)
+    expect(seg[0].bpm.filter((x) => x > 0)).toHaveLength(3)
+    expect((await d.heartRate.toArray()).map((h) => h.ownerId)).toEqual([id])
+    // Dismissing drops the parked series too.
+    await applyCandidates([cand({ id: 'r2', start: T + 4 * H, end: T + 5 * H })], { d, now: NOW })
+    expect(await d.heartRate.where('ownerId').equals('pending:hc:r2').count()).toBe(1)
+    await answerReview('hc:r2', { action: 'dismiss' }, { d, now: NOW })
+    expect(await d.heartRate.where('ownerId').equals('pending:hc:r2').count()).toBe(0)
+  })
+
   it('a hand-logged entry is offered for a merge; accepting keeps the effort and takes the device numbers', async () => {
     const d = await fresh()
     const manual = await addActivity({ type: 'run', startedAt: T + 5 * 60_000, durationSec: 3500, effort: 6, notes: 'easy', kcal: 300 }, d)
