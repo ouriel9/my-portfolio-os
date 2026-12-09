@@ -3,4 +3,4 @@ Any change to this file, committed to the branch claude/workout-tracking-app-ls1
 .github/workflows/garmin-watch.yml runs on every push that changes workout-app/garmin/.
 See workout-app/docs/GARMIN.md, "Automatic build on GitHub".
 
-Builds requested: 1
+Builds requested: 2
