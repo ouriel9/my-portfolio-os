@@ -140,3 +140,29 @@
   30 cm brings the hip near neutral, at about 0–10° of extension (computed). The clip owner then
   re-poses the legs and props and removes the waiver.
 - Status: open
+
+## Stretch stills: show them in the stretch hold and the Stretching list
+- What: the stretch stills (V3-SPEC §9.7, decision 40 (א)) are committed: 53 WebP images (640 px,
+  541 KB in all) for stretching.md §6.1 items 1–15 and 18–26, each side its own rendered pose, with
+  `<StretchStill item side label size thumb />` (`src/demo3d/still/StretchStill.tsx`) and the lookup
+  `stretchStill(id, side)` (`src/demo3d/still/stretchStills.ts`). Nothing shows them yet: when this
+  lane finished there was no stretch catalogue, no Stretching screen and no still slot in the focus
+  hold UI in the repo.
+- Where: the focus hold UI's still slot for a stretch hold, and the Stretching screen's item list
+  (the lanes that build them).
+- Why: §9.7 puts a picture on every stretch with one (text only for items 16, 17 and 27–30).
+- Proposal: in the hold, `<StretchStill item={exercise.id} side={set.side} label={name} size={320} />`;
+  in a list row, `<StretchStill item={exercise.id} label={name} size={64} thumb />`. It renders
+  nothing for a text-only or unknown item, so it can be placed unconditionally. The ids it knows are
+  the research slugs (`cross-body-shoulder`, `half-kneeling-hip-flexor` …, list in
+  `STRETCH_STILL_ITEMS`) and the item numbers; if the catalogue uses other ids, add one row per id to
+  `STRETCH_STILL_ALIASES`. Items 3, 4, 7, 24 and 25 are drawn as the owner's no-equipment versions
+  (wall instead of the door frame, floor instead of the bench, hands behind the thigh instead of a
+  strap, a wall instead of a band, the pull-apart without a band; 18 and 19 with a hand on a wall),
+  so their text should name the same set-up. The stretched muscle is tinted `#0099a0`, distinct from
+  the working accent; if a legend is shown, it can say "stretched". After a change to the poses
+  (`src/demo3d/clips/stretch`) or to the anatomy layer (for example the SCAP back muscles, which may
+  move items 2, 4 and 13 from the clay look to the work look), regenerate with
+  `node scripts/stretch-stills.mjs` (its own Vite on port 5235) and commit the images and
+  `stretchStills.data.ts`.
+- Status: open
