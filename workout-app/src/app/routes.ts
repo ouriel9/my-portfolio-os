@@ -27,6 +27,8 @@ export const routes = {
   exercises: '/exercises',
   /** Exercise detail. Tabs are path segments (hash routing + query strings don't mix well). */
   exercise: (id: string, tab?: ExerciseTab) => `/exercises/${encodeURIComponent(id)}${tab ? `/${tab}` : ''}`,
+  /** v3 (row 45): a stretch item's page, opened from the library's Stretching chip. */
+  stretchItem: (id: string) => `/exercises/stretch/${encodeURIComponent(id)}`,
   programs: '/programs',
   program: (pid: string) => `/programs/${pid}`,
   programWorkout: (pid: string, wid: string) => `/programs/${pid}/${wid}`,

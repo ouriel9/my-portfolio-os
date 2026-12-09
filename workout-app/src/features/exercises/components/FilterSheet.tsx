@@ -21,11 +21,16 @@ export interface FilterSheetProps {
   count: number
   /** Equipment that exists in the list (hide empty options). */
   equipmentAvailable?: Equipment[]
+  /**
+   * The library's Stretching chip is on: the sheet offers only the areas the stretch items stretch
+   * (no equipment: every item is bodyweight), under its own title and count.
+   */
+  stretch?: { groups: MuscleGroup[] }
 }
 
 const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v])
 
-export function FilterSheet({ open, onOpenChange, filters, onFiltersChange, count, equipmentAvailable }: FilterSheetProps) {
+export function FilterSheet({ open, onOpenChange, filters, onFiltersChange, count, equipmentAvailable, stretch }: FilterSheetProps) {
   const t = useStrings(exStrings)
   const c = useStrings(common)
   const equipment = EQUIPMENT_ORDER.filter((e) => !equipmentAvailable || equipmentAvailable.includes(e))
@@ -34,7 +39,7 @@ export function FilterSheet({ open, onOpenChange, filters, onFiltersChange, coun
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
-      title={t.filterTitle}
+      title={stretch ? t.stretchFilterTitle : t.filterTitle}
       headerEnd={
         n > 0 ? (
           <Button variant="ghost" className="-me-3" onClick={() => onFiltersChange(NO_FILTERS)}>
@@ -44,15 +49,15 @@ export function FilterSheet({ open, onOpenChange, filters, onFiltersChange, coun
       }
       footer={
         <Button size="lg" block onClick={() => onOpenChange(false)} disabled={count === 0}>
-          {t.showResults(count)}
+          {stretch ? t.stretchShow(count) : t.showResults(count)}
         </Button>
       }
     >
       <div className="flex flex-col gap-6 pb-2">
         <section className="flex flex-col gap-3">
-          <h3 className="text-label text-ink-2">{t.muscleGroup}</h3>
-          <ChipGroup label={t.muscleGroup}>
-            {GROUP_ORDER.map((g: MuscleGroup) => (
+          <h3 className="text-label text-ink-2">{stretch ? t.stretchArea : t.muscleGroup}</h3>
+          <ChipGroup label={stretch ? t.stretchArea : t.muscleGroup}>
+            {(stretch ? stretch.groups : GROUP_ORDER).map((g: MuscleGroup) => (
               <Chip
                 key={g}
                 selected={filters.groups.includes(g)}
@@ -63,20 +68,22 @@ export function FilterSheet({ open, onOpenChange, filters, onFiltersChange, coun
             ))}
           </ChipGroup>
         </section>
-        <section className="flex flex-col gap-3">
-          <h3 className="text-label text-ink-2">{t.equipment}</h3>
-          <ChipGroup label={t.equipment}>
-            {equipment.map((e) => (
-              <Chip
-                key={e}
-                selected={filters.equipment.includes(e)}
-                onToggle={() => onFiltersChange({ ...filters, equipment: toggle(filters.equipment, e) })}
-              >
-                {c.equipment[e]}
-              </Chip>
-            ))}
-          </ChipGroup>
-        </section>
+        {!stretch && (
+          <section className="flex flex-col gap-3">
+            <h3 className="text-label text-ink-2">{t.equipment}</h3>
+            <ChipGroup label={t.equipment}>
+              {equipment.map((e) => (
+                <Chip
+                  key={e}
+                  selected={filters.equipment.includes(e)}
+                  onToggle={() => onFiltersChange({ ...filters, equipment: toggle(filters.equipment, e) })}
+                >
+                  {c.equipment[e]}
+                </Chip>
+              ))}
+            </ChipGroup>
+          </section>
+        )}
       </div>
     </Sheet>
   )

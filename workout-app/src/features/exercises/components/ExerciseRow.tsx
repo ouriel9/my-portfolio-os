@@ -27,9 +27,13 @@ export interface ExerciseRowProps {
   /** Extra trailing content (e.g. "3 days ago" in the picker). */
   trailing?: ReactNode
   chevron?: boolean
+  /** Before the text (a stretch item's thumbnail). */
+  leading?: ReactNode
+  /** Replaces the "muscles · equipment" caption (a stretch item's dose). */
+  caption?: ReactNode
 }
 
-export function ExerciseRow({ exercise, best, href, onClick, trailing, chevron }: ExerciseRowProps) {
+export function ExerciseRow({ exercise, best, href, onClick, trailing, chevron, leading, caption: captionNode }: ExerciseRowProps) {
   const L = useL()
   const c = useStrings(common)
   const t = useStrings(exStrings)
@@ -39,12 +43,17 @@ export function ExerciseRow({ exercise, best, href, onClick, trailing, chevron }
   // best set wraps under the name (end-aligned) instead of squeezing it to one word a line.
   const body = (
     <>
+      {leading}
       <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 py-2">
         <span className="flex min-w-0 flex-1 basis-[10rem] flex-col">
           <span dir="auto" className="text-body text-ink break-words [overflow-wrap:anywhere] [text-align:match-parent]">
             <BidiText text={L.text(exercise.name)} />
           </span>
-          <MetaLine className="text-caption text-ink-2">{exercise.custom ? [t.custom, ...caption] : caption}</MetaLine>
+          {captionNode ? (
+            <span className="block text-caption text-ink-2">{captionNode}</span>
+          ) : (
+            <MetaLine className="text-caption text-ink-2">{exercise.custom ? [t.custom, ...caption] : caption}</MetaLine>
+          )}
         </span>
         {best && <BestSetBadge best={best} exercise={exercise} label={t.lastBest} />}
         {trailing}

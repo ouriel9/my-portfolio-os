@@ -8,11 +8,13 @@
  */
 import { useMemo, useState } from 'react'
 import { useLocation } from 'wouter'
-import type { ExerciseDef } from '@/core/types'
+import type { ExerciseDef, MuscleGroup } from '@/core/types'
 import { useActiveProgram } from '@/app/hooks'
 import { routes } from '@/app/routes'
-import { useSelectableExercises } from '@/data/library'
-import { useLocale, useStrings } from '@/i18n'
+import { STRETCH_LIBRARY, useSelectableExercises } from '@/data/library'
+import { slotDose, newSlot } from '@/features/stretching/lib/model'
+import { DoseText, Thumb } from '@/features/stretching/components/shared'
+import { useL, useLocale, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
 import { DayTag } from '@/ui/DayTag'
 import { EmptyState } from '@/ui/EmptyState'
@@ -20,6 +22,7 @@ import { IconButton } from '@/ui/IconButton'
 import { MagnifyingGlassIcon, PlusIcon } from '@/ui/icons'
 import { ListGroup } from '@/ui/List'
 import { PageHeader } from '@/ui/PageHeader'
+import { PersonSimpleTaiChiIcon } from '@/ui/icons'
 import { SkeletonGroup, SkeletonRow } from '@/ui/Skeleton'
 import { CustomExerciseSheet } from './components/CustomExerciseSheet'
 import { ExerciseRow } from './components/ExerciseRow'
@@ -28,10 +31,19 @@ import { SearchBar } from './components/SearchBar'
 import { StickyBar } from './components/StickyBar'
 import { useLastBests } from './hooks'
 import { groupByMuscle, NO_FILTERS, useExerciseListModel, type Filters } from './model'
+import { availableStretchGroups, groupStretchByKind, stretchResults } from './StretchModel'
 import { exStrings } from './strings'
+import { Chip, ChipGroup } from './components/Chip'
 
 /** Kept across navigations (back from an exercise page restores the search). */
-const memory: { query: string; filters: Filters } = { query: '', filters: NO_FILTERS }
+const memory: { query: string; filters: Filters; stretch: boolean; stretchGroups: MuscleGroup[] } = {
+  query: '',
+  filters: NO_FILTERS,
+  stretch: false,
+  stretchGroups: [],
+}
+
+const STRETCH_GROUPS = availableStretchGroups(STRETCH_LIBRARY)
 
 export default function LibraryPage() {
   const t = useStrings(exStrings)
@@ -42,6 +54,8 @@ export default function LibraryPage() {
   const program = useActiveProgram()
   const [query, setQueryState] = useState(memory.query)
   const [filters, setFiltersState] = useState<Filters>(memory.filters)
+  const [stretchOn, setStretchOnState] = useState(memory.stretch)
+  const [stretchGroups, setStretchGroupsState] = useState<MuscleGroup[]>(memory.stretchGroups)
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [createOpen, setCreateOpen] = useState(false)
 
@@ -53,6 +67,19 @@ export default function LibraryPage() {
     memory.filters = f
     setFiltersState(f)
   }
+
+  const setStretchOn = (on: boolean) => {
+    memory.stretch = on
+    setStretchOnState(on)
+  }
+  const setStretchGroups = (groups: MuscleGroup[]) => {
+    memory.stretchGroups = groups
+    setStretchGroupsState(groups)
+  }
+  // The Stretching chip swaps the list for the stretch items; the strength filters stay as they were.
+  const stretchList = useMemo(() => stretchResults(STRETCH_LIBRARY, locale, query, stretchGroups), [locale, query, stretchGroups])
+  const barFilters: Filters = stretchOn ? { groups: stretchGroups, equipment: [] } : filters
+  const setBarFilters = (f: Filters) => (stretchOn ? setStretchGroups(f.groups) : setFilters(f))
 
   const model = useExerciseListModel({ all, locale, query, filters, program })
   const bests = useLastBests(all)
@@ -86,20 +113,34 @@ export default function LibraryPage() {
     <>
       <PageHeader
         title={t.title}
-        actions={<IconButton label={t.createExercise} icon={<PlusIcon />} onClick={() => setCreateOpen(true)} />}
+        actions={stretchOn ? undefined : <IconButton label={t.createExercise} icon={<PlusIcon />} onClick={() => setCreateOpen(true)} />}
       />
 
       <StickyBar>
         <SearchBar
           query={query}
           onQueryChange={setQuery}
-          filters={filters}
-          onFiltersChange={setFilters}
+          filters={barFilters}
+          onFiltersChange={setBarFilters}
           onOpenFilters={() => setFiltersOpen(true)}
         />
       </StickyBar>
 
-      {program === undefined ? (
+      <div className="px-4 pb-1 pt-1">
+        <ChipGroup label={t.stretchChipHint}>
+          <Chip
+            selected={stretchOn}
+            onToggle={() => setStretchOn(!stretchOn)}
+            leading={<PersonSimpleTaiChiIcon aria-hidden className="size-5 shrink-0" />}
+          >
+            {t.stretchChip}
+          </Chip>
+        </ChipGroup>
+      </div>
+
+      {stretchOn ? (
+        <StretchList items={stretchList} searching={model.searching} onClear={() => setStretchGroups([])} />
+      ) : program === undefined ? (
         <SkeletonGroup className="mt-4 flex flex-col">
           {Array.from({ length: 8 }, (_, i) => (
             <SkeletonRow key={i} leading={false} />
@@ -159,10 +200,11 @@ export default function LibraryPage() {
       <FilterSheet
         open={filtersOpen}
         onOpenChange={setFiltersOpen}
-        filters={filters}
-        onFiltersChange={setFilters}
-        count={model.results.length}
+        filters={barFilters}
+        onFiltersChange={setBarFilters}
+        count={stretchOn ? stretchList.length : model.results.length}
         equipmentAvailable={equipmentAvailable}
+        stretch={stretchOn ? { groups: STRETCH_GROUPS } : undefined}
       />
       <CustomExerciseSheet
         open={createOpen}
@@ -189,5 +231,47 @@ function CreateEntry({ label, onClick }: { label: string; onClick: () => void })
         </button>
       </li>
     </ul>
+  )
+}
+
+/** The stretch items under the Stretching chip: by kind, or one ranked list while searching. */
+function StretchList({ items, searching, onClear }: { items: ExerciseDef[]; searching: boolean; onClear: () => void }) {
+  const t = useStrings(exStrings)
+  const { text } = useL()
+  const row = (e: ExerciseDef) => {
+    const slot = newSlot(e.id)
+    return (
+      <ExerciseRow
+        key={e.id}
+        exercise={e}
+        href={routes.stretchItem(e.id)}
+        chevron
+        leading={<Thumb item={e.id} label={text(e.name)} size={44} />}
+        caption={slot ? <DoseText dose={slotDose(slot, e)} /> : undefined}
+      />
+    )
+  }
+  if (items.length === 0) {
+    return (
+      <EmptyState
+        icon={<MagnifyingGlassIcon />}
+        title={t.noResultsTitle}
+        description={t.stretchNoResultsBody}
+        action={{ label: t.clearFilters, onClick: onClear, variant: 'secondary' }}
+      />
+    )
+  }
+  return (
+    <div className="mt-2 flex flex-col gap-8" data-testid="stretch-list">
+      {searching ? (
+        <ListGroup title={t.stretchResults(items.length)}>{items.map(row)}</ListGroup>
+      ) : (
+        groupStretchByKind(items).map(({ kind, items: list }) => (
+          <ListGroup key={kind} title={t.stretchKinds[kind]}>
+            {list.map(row)}
+          </ListGroup>
+        ))
+      )}
+    </div>
   )
 }

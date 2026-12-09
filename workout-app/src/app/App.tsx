@@ -34,6 +34,7 @@ const ActivityProgressPage = lazy(() => import('@/features/activities/ActivityPr
 const ProgressPage = lazy(() => import('@/features/progress/ProgressPage'))
 const LibraryPage = lazy(() => import('@/features/exercises/LibraryPage'))
 const ExercisePage = lazy(() => import('@/features/exercises/ExercisePage'))
+const StretchItemPage = lazy(() => import('@/features/exercises/StretchItemPage'))
 const ProgramsPage = lazy(() => import('@/features/programs/ProgramsPage'))
 const ProgramEditorPage = lazy(() => import('@/features/programs/ProgramEditorPage'))
 const WorkoutEditorPage = lazy(() => import('@/features/programs/WorkoutEditorPage'))
@@ -89,6 +90,7 @@ function Routes() {
       <Route path="/activity/new/:type/:sessionId?" component={ActivityFormPage} />
       <Route path="/activity/:mode/:id" component={ActivityFormPage} />
       <Route path="/exercises" component={LibraryPage} />
+      <Route path="/exercises/stretch/:id" component={StretchItemPage} />
       <Route path="/exercises/:id/:tab?" component={ExercisePage} />
       <Route path="/programs" component={ProgramsPage} />
       <Route path="/programs/:pid" component={ProgramEditorPage} />
