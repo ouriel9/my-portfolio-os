@@ -11,7 +11,7 @@
   import { isLifting } from '@/core/kinds'
   skipToday = (await db.sessions.where('startedAt').aboveOrEqual(startOfDay(now)).filter(isLifting).count()) > 0
   ```
-- Status: open
+- Status: applied in 8b46a96 (`.filter(isLifting)` on the start-of-today count).
 
 ## V3-SPEC §6.2: two verified running rows left out of the interpolation
 - What: decide whether the running anchors include Compendium 12045 (5.5 mph, 9.6 MET) and 12060
@@ -22,7 +22,7 @@
 - Where: `docs/V3-SPEC.md` §6.2 (lead); `src/data/compendium.ts` `RUNNING_ANCHOR_CODES` (ACT) follows.
 - Why: the spec should name the anchor set; today it is implied by the fixture.
 - Proposal: keep the fixture as is (no change), or add both codes and update the fixture to 560.
-- Status: open
+- Status: declined: the spec's worked example defines the anchor set (§6.2: 8 km in 45:00 → MET 10.26, ≈ 555 kcal). `RUNNING_ANCHOR_CODES` and the fixture stay as they are; 12045 and 12060 stay in `compendium.ts` as verified rows outside the interpolation.
 
 ## Chip and ChipGroup in `src/ui`, with a one-line scrolling row
 - What: move `Chip` / `ChipGroup` (and `CHIP_UNIT`) from `src/features/exercises/components/Chip.tsx`
@@ -44,4 +44,4 @@
     )
   }
   ```
-- Status: open
+- Status: applied in 0a8bc90 (`src/ui/Chip.tsx`, exported from `@/ui`; the old path re-exports it) and 294ca36 (History uses `<ChipGroup scroll>`).
