@@ -37,6 +37,7 @@ import { whenPhrase } from '@/features/schedule/format'
 import { activityClause, isWeekdays, scheduleWeek, weekProgress, type ScheduledDay, type ScheduleDay } from '@/features/schedule/schedule'
 import { scheduleStrings } from '@/features/schedule/strings'
 import { useDayKey } from '@/features/schedule/useDayKey'
+import { StretchTrainSection } from '@/features/stretching/components/StretchTrainSection'
 import { ActivityClause } from '@/features/activities/components/ActivityMarks'
 import { ActivitySheet } from '@/features/activities/components/ActivitySheet'
 import { LiveActivityCard } from '@/features/activities/components/LiveActivity'
@@ -342,6 +343,7 @@ function WorkoutHero({
       )}
 
       {after}
+      <StretchTrainSection routines={snap.routines} sessions={snap.recent} />
       <ProgramSection program={program} />
 
       <PickWorkoutSheet
@@ -374,8 +376,8 @@ function ScheduledTrain({ snap, program, day }: { snap: TrainSnapshot; program: 
   const weekStart = weekStartFor(locale, snap.settings.weekStartsOn)
   // `now` moves every render; the strip only changes with the data or the day (`day`).
   const week = useMemo(
-    () => scheduleWeek(program, snap.recent, Date.now(), weekStart, snap.scheduleHistory, snap.activities),
-    [program, snap.recent, snap.scheduleHistory, snap.activities, weekStart, day],
+    () => scheduleWeek(program, snap.recent, Date.now(), weekStart, snap.scheduleHistory, snap.activities, snap.routines),
+    [program, snap.recent, snap.scheduleHistory, snap.activities, snap.routines, weekStart, day],
   )
   const today = resolveScheduledToday({
     program,
@@ -537,6 +539,7 @@ function DayOffHero({
           </Button>
         </div>
       )}
+      <StretchTrainSection routines={snap.routines} sessions={snap.recent} />
       <ProgramSection program={program} />
       {/* Done today: any pick (today's own workout too) becomes a second workout for today. */}
       <PickWorkoutSheet
@@ -742,6 +745,7 @@ function ActiveHero({ snap, session }: { snap: TrainSnapshot; session: Session }
       </StickyAction>
 
       <WeekSection snap={snap} program={snap.program} />
+      <StretchTrainSection routines={snap.routines} sessions={snap.recent} busy />
       {snap.program && <ProgramSection program={snap.program} />}
     </>
   )
@@ -756,10 +760,10 @@ function WeekSection({ snap, program }: { snap: TrainSnapshot; program: Program 
   const fixed = program && isWeekdays(program)
   const ws = weekStartFor(locale, snap.settings.weekStartsOn)
   // Rebuilt when the data changes (the snapshot re-runs on any session change).
-  const week = useMemo(() => buildWeek(snap.week, program, Date.now(), ws, snap.activities), [snap.week, program, ws, snap.activities])
+  const week = useMemo(() => buildWeek(snap.week, program, Date.now(), ws, snap.activities, snap.routines), [snap.week, program, ws, snap.activities, snap.routines])
   const days = useMemo(
-    () => (fixed && program ? scheduleWeek(program, snap.recent, Date.now(), ws, snap.scheduleHistory, snap.activities) : null),
-    [fixed, program, snap.recent, snap.scheduleHistory, snap.activities, ws],
+    () => (fixed && program ? scheduleWeek(program, snap.recent, Date.now(), ws, snap.scheduleHistory, snap.activities, snap.routines) : null),
+    [fixed, program, snap.recent, snap.scheduleHistory, snap.activities, snap.routines, ws],
   )
   const count = weekSessionCount(week)
   const streak = weekStreak(snap.starts, now, ws)
