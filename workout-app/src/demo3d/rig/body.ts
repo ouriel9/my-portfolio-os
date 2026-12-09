@@ -324,6 +324,8 @@ export interface AnatomyBakeStats {
   /** Skin vertices inside each muscle's outline (weight ≥ 0.5), by muscle id. */
   covered: Record<number, number>
   conflicts: [number, number][]
+  /** Vertices where more muscles are needed than there are slots (0 expected). */
+  overfull: number
   /** The whole mannequin geometry build, anatomy included (ms). */
   buildMs: number
 }
@@ -496,12 +498,13 @@ class SkinBuilder {
     return g
   }
 
-  /** The anatomy attributes (V3-SPEC §8.1): two muscles per vertex, slots fixed per muscle. */
+  /** The anatomy attributes (V3-SPEC §8.1): four muscles per vertex, slots fixed per muscle, packed. */
   bakeSlots(g: THREE.BufferGeometry): ReturnType<typeof assignSlots> {
     const slots = assignSlots(this.anat, this.idx)
-    g.setAttribute('aAnatId', new THREE.Float32BufferAttribute(slots.id, 2))
-    g.setAttribute('aAnatW', new THREE.Float32BufferAttribute(slots.w, 2))
-    g.setAttribute('aAnatUV', new THREE.Float32BufferAttribute(slots.uv, 4))
+    g.setAttribute('aAnatId', new THREE.BufferAttribute(slots.id, 4, false))
+    g.setAttribute('aAnatW', new THREE.BufferAttribute(slots.w, 4, true))
+    g.setAttribute('aAnatUV0', new THREE.BufferAttribute(slots.uv0, 4, true))
+    g.setAttribute('aAnatUV1', new THREE.BufferAttribute(slots.uv1, 4, true))
     return slots
   }
 }
@@ -861,9 +864,18 @@ export function buildMannequinGeometry(): THREE.BufferGeometry {
   const slotsMs = now() - t1
   const covered: Record<number, number> = {}
   for (let i = 0; i < slots.w.length; i++) {
-    if (slots.w[i] >= 0.5) covered[slots.id[i]] = (covered[slots.id[i]] ?? 0) + 1
+    if (slots.w[i] >= 128) covered[slots.id[i]] = (covered[slots.id[i]] ?? 0) + 1
   }
-  bakeStats = { ms: sheetsMs + projectMs + slotsMs, sheetsMs, projectMs, slotsMs, covered, conflicts: slots.conflicts, buildMs: now() - tBuild }
+  bakeStats = {
+    ms: sheetsMs + projectMs + slotsMs,
+    sheetsMs,
+    projectMs,
+    slotsMs,
+    covered,
+    conflicts: slots.conflicts,
+    overfull: slots.overfull,
+    buildMs: now() - tBuild,
+  }
   bakedSheets = sheets
   cache = g
   return cache
