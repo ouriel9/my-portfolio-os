@@ -6,8 +6,9 @@ const iso = (s: string) => `⁦${s}⁩`
 
 /**
  * Strings of the pose stills (accessible names and descriptions, fallbacks, level-line labels).
- * Body-part names are the lifter's own left / right; Hebrew names are in construct form so the
- * side word and the ב prefix attach to them ("ביד שמאל").
+ * Body-part names are the lifter's own left / right. English puts the side on the limb ("back of
+ * the left thigh"); Hebrew names are all in construct form, so the side word and the ב prefix
+ * attach to them ("ביד שמאל", "בגב ירך שמאל"): no adjective phrases ("ירך אחורית שמאל").
  */
 export const stillStrings = defineStrings({
   en: {
@@ -39,7 +40,11 @@ export const stillStrings = defineStrings({
         in: 'in',
         out: 'out',
       } satisfies Record<ArrowDir, string>,
-      sided: (side: 'l' | 'r', part: string) => `${side === 'l' ? 'left' : 'right'} ${part}`,
+      /** The side goes on the limb: "left knee", "back of the left thigh", "ball of the left foot". */
+      sided: (side: 'l' | 'r', part: string) => {
+        const word = side === 'l' ? 'left' : 'right'
+        return /\bof the /.test(part) ? part.replace(/\bof the /, `of the ${word} `) : `${word} ${part}`
+      },
       part: {
         pelvis: 'pelvis',
         lumbar: 'lower back',
@@ -136,11 +141,11 @@ export const stillStrings = defineStrings({
         Sole: 'כף רגל',
         Ball: 'כרית כף רגל',
         ShinFront: 'שוק',
-        CalfBack: 'שוק אחורית',
+        CalfBack: 'גב שוק',
         KneeFront: 'חזית ברך',
         ThighFront: 'חזית ירך',
-        UpperThigh: 'ירך עליונה',
-        ThighBack: 'ירך אחורית',
+        UpperThigh: 'חלק עליון של ירך',
+        ThighBack: 'גב ירך',
         UpperArmBack: 'גב זרוע',
         ElbowBack: 'גב מרפק',
         ForearmBack: 'גב אמה',
