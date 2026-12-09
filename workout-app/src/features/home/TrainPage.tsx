@@ -40,6 +40,7 @@ import { useDayKey } from '@/features/schedule/useDayKey'
 import { ActivityClause } from '@/features/activities/components/ActivityMarks'
 import { ActivitySheet } from '@/features/activities/components/ActivitySheet'
 import { LiveActivityCard } from '@/features/activities/components/LiveActivity'
+import { TrainEffortPrompt } from '@/features/imports/components/EffortPrompt'
 import { activityTitle } from '@/features/activities/lib/stats'
 import { activityStrings } from '@/features/activities/strings'
 import type { ActivityRef } from '@/features/schedule/schedule'
@@ -99,13 +100,20 @@ function HeaderActions() {
   )
 }
 
-/** v3 (§10.1 row 5): the live phone-timer activity, under the header of every Train screen. */
+/**
+ * v3 (§10.1 row 5): the live phone-timer activity, under the header of every Train screen; then
+ * (§10.2 row 46) the one-tap effort question of the newest Garmin import, when one is open.
+ */
 function LiveSlot({ snap }: { snap: TrainSnapshot }) {
-  if (!snap.live) return null
   return (
-    <div className="mx-4 mt-4">
-      <LiveActivityCard live={snap.live} />
-    </div>
+    <>
+      {snap.live && (
+        <div className="mx-4 mt-4">
+          <LiveActivityCard live={snap.live} />
+        </div>
+      )}
+      <TrainEffortPrompt />
+    </>
   )
 }
 
