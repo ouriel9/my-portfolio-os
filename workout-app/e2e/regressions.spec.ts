@@ -4,7 +4,7 @@ import { BENCH, exercise, onboard, pad, pickNextWorkout, startWorkout, tickSet, 
 /** QA rounds 3–4 regressions. */
 
 /** Workout B's supinated seated curl (spec §1.3: the 65° bench; src/data/exercises.generated.ts). */
-const CURL = 'כפיפת מרפקים בישיבה בשיפוע קל'
+const CURL = 'כפיפת מרפקים בישיבה בשיפוע קל (65°)'
 
 /** How the toast and the action sit vertically ("clear" when they do not overlap). */
 async function overlapOf(toast: Locator, action: Locator): Promise<string> {
