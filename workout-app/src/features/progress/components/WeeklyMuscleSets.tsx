@@ -4,6 +4,8 @@
  * alone); bars grow from the inline start; one accent (ink). Week navigation back/forward.
  * A workout belongs to the week it started in, whole: its sets, its count and its kcal
  * (lib/weeks.weekWorkouts), so a workout past midnight at the week's end is counted once.
+ * v3 (§10.1 row 13): the activities row, kcal = lifting + activities (a linked warm-up's minutes
+ * leave its workout's estimate), and the weekly load against the 4-week average (lib/load).
  */
 import { useMemo, useState } from 'react'
 import { startOfWeek } from '@/core/dates'
@@ -20,7 +22,12 @@ import { Num } from '@/ui/Num'
 import { Section } from '@/ui/Section'
 import { Skeleton, SkeletonGroup } from '@/ui/Skeleton'
 import type { BodyweightEntry } from '@/core/types'
-import { sessionEnergy, useGroupOf, useWeekSessions } from '../data'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { db } from '@/core/db'
+import { useEnergyContext } from '@/features/activities/hooks'
+import { sessionEnergy, useActivitiesInRange, useGroupOf, useWeekSessions } from '../data'
+import { compareWithAverage, weekLoad } from '../lib/load'
+import { WeekActivitiesRow, WeekLoadBar } from './WeekActivities'
 import { makeBodyweightAt } from '../lib/bodyweight'
 import { BidiText } from '@/features/exercises/components/BidiText'
 import { Kcal } from './Kcal'
@@ -43,20 +50,54 @@ export function WeeklyMuscleSets({ bodyweights }: { bodyweights: BodyweightEntry
   const weekSets = week?.sets
   const groupOf = useGroupOf()
   const bwAt = useMemo(() => makeBodyweightAt(bodyweights), [bodyweights])
-  const { rows, sessions, hardSets, kcal } = useMemo(() => {
+  // v3: this week's activities, and the 4 weeks before it for the load's average.
+  const activities = useActivitiesInRange(start, end)
+  const prevStart = shiftWeek(start, -4)
+  const prevSessions = useLiveQuery(() => db.sessions.where('startedAt').between(prevStart, start, true, false).toArray(), [prevStart, start])
+  const prevActivities = useActivitiesInRange(prevStart, start)
+  const activityCtx = useEnergyContext()
+  const { rows, sessions, hardSets, load } = useMemo(() => {
     const w = weekWorkouts(week?.sessions ?? [], week?.sets ?? [], start, end)
-    // Active kcal of this week's finished workouts (an open workout counts once it ends).
-    let kcal = 0
+    // Active kcal of this week's finished workouts (an open workout counts once it ends), minus
+    // the minutes of their linked warm-ups (counted as activities instead).
+    const liftingKcal = new Map<string, number>()
     for (const { session, sets } of w.workouts) {
-      if (session.endedAt != null) kcal += sessionEnergy(session, sets, groupOf, bwAt)?.kcal ?? 0
+      if (session.endedAt != null) liftingKcal.set(session.id, sessionEnergy(session, sets, groupOf, bwAt, activities ?? [])?.kcal ?? 0)
     }
+    const load = weekLoad({
+      sessions: week?.sessions ?? [],
+      activities: activities ?? [],
+      liftingKcal: (x) => liftingKcal.get(x.id) ?? null,
+      activityCtx,
+    })
     return {
       rows: muscleRows(setsPerMuscle(w.sets, lookup)),
       sessions: w.workouts.length,
       hardSets: w.hardSets,
-      kcal,
+      load,
     }
-  }, [week, start, end, lookup, groupOf, bwAt])
+  }, [week, start, end, lookup, groupOf, bwAt, activities, activityCtx])
+  const kcal = load.kcal.total
+  const comparison = useMemo(() => {
+    if (!prevSessions || !prevActivities) return null
+    const previous = [1, 2, 3, 4].map((k) => {
+      const ws0 = shiftWeek(start, -k)
+      const we0 = shiftWeek(ws0, 1)
+      return weekLoad({
+        sessions: prevSessions.filter((x) => x.startedAt >= ws0 && x.startedAt < we0),
+        activities: prevActivities.filter((a) => a.startedAt >= ws0 && a.startedAt < we0),
+      }).load
+    })
+    return compareWithAverage(load.load, previous)
+  }, [prevSessions, prevActivities, start, load.load])
+
+  // v3: the activities row and the weekly load, under the week's lifting line.
+  const extras = activities && (load.totalSec > 0 || activities.some((a) => a.endedAt != null)) ? (
+    <>
+      <WeekActivitiesRow activities={activities} />
+      <WeekLoadBar week={load} comparison={comparison} />
+    </>
+  ) : null
 
   const groups = groupByBand(rows)
   const max = Math.max(25, Math.ceil(Math.max(0, ...rows.map((r) => r.sets)) / 5) * 5)
@@ -92,7 +133,20 @@ export function WeeklyMuscleSets({ bodyweights }: { bodyweights: BodyweightEntry
           ))}
         </SkeletonGroup>
       ) : !rows.length ? (
-        <p className="py-6 text-body text-ink-2">{s.noSetsWeek}</p>
+        <>
+          {/* No lifting sets this week: the week's kcal, activities and load still show. */}
+          {kcal > 0 && (
+            <MetaLine className="mb-3 text-body text-ink-2">
+              <span className="inline-flex items-baseline gap-1">
+                <Kcal value={kcal} />
+                <span className="text-caption">{s.weekKcal}</span>
+              </span>
+            </MetaLine>
+          )}
+          {/* "No sets" is about lifting: it sits with the kcal line, before the activities. */}
+          <p className={cn('text-body text-ink-2', extras ? 'pb-4' : 'py-6')}>{s.noSetsWeek}</p>
+          {extras}
+        </>
       ) : (
         // Container queries in rem: the label column is 7.5rem, so the row layout depends on
         // the text size. Wide enough → name · bar · value on one line; otherwise (large text,
@@ -108,6 +162,7 @@ export function WeeklyMuscleSets({ bodyweights }: { bodyweights: BodyweightEntry
               </span>
             )}
           </MetaLine>
+          {extras}
           {/* Ruler: the productive band's edges on the bar scale. */}
           <div aria-hidden className={cn(ROW_GRID, 'mb-1')}>
             <span className="relative col-span-2 h-4 @min-[18rem]:col-span-1 @min-[18rem]:col-start-2">

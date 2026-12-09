@@ -232,6 +232,11 @@ export function useAllActivities(): Activity[] | undefined {
   return useLiveQuery(() => db.activities.orderBy('startedAt').toArray(), [])
 }
 
+/** v3: whether any activity has been finished (Progress is not empty with activities alone). */
+export function useHasFinishedActivity(): boolean | undefined {
+  return useLiveQuery(async () => (await db.activities.filter((a) => a.endedAt != null).first()) != null, [])
+}
+
 /** Exercise id → muscle group (for the energy estimate's lower-body share). */
 export function useGroupOf(): (exerciseId: string) => string | undefined {
   const lookup = useExerciseLookup()

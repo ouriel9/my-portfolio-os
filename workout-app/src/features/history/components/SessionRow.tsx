@@ -2,11 +2,15 @@
  * One finished workout in the History list: plate-colour tag, focus/title, date, then
  * duration · sets · volume · ≈ kcal · PR count. Numbers in one sentence line, not tiles (D3).
  * An untouched template focus line follows the current language (lib/focus).
+ * v3: its linked warm-ups ("Add cardio") are folded in as one more line (icon, name, minutes).
  */
 import { Link } from 'wouter'
 import { routes } from '@/app/routes'
 import type { SessionSummary } from '@/core/stats'
-import type { Session } from '@/core/types'
+import type { Activity, Session } from '@/core/types'
+import { ActivityDuration } from '@/features/activities/format'
+import { activityIcon } from '@/features/activities/icons'
+import { activityTitle } from '@/features/activities/lib/stats'
 import { fmtDate, useLocale, useStrings } from '@/i18n'
 import { DayTag } from '@/ui/DayTag'
 import { Duration } from '@/ui/Duration'
@@ -25,6 +29,7 @@ export function SessionRow({
   prs,
   dayIndex,
   kcal,
+  warmups = [],
 }: {
   session: Session
   summary: SessionSummary
@@ -32,6 +37,8 @@ export function SessionRow({
   dayIndex: number
   /** Estimated active kcal (core/energy), or null when it can't be estimated. */
   kcal?: number | null
+  /** v3: linked warm-up activities, oldest first. */
+  warmups?: readonly Activity[]
 }) {
   const s = useStrings(historyStrings)
   const locale = useLocale()
@@ -82,6 +89,22 @@ export function SessionRow({
             </span>
           )}
         </MetaLine>
+        {warmups.length > 0 && (
+          <MetaLine className="text-caption text-ink-2">
+            {warmups.map((a) => {
+              const Icon = activityIcon(a)
+              return (
+                <span key={a.id} className="inline-flex items-center gap-1">
+                  <Icon aria-hidden size={14} className="shrink-0" />
+                  <span>
+                    {s.warmup}: {activityTitle(a, locale).name}
+                  </span>
+                  <ActivityDuration seconds={a.durationSec} />
+                </span>
+              )
+            })}
+          </MetaLine>
+        )}
       </span>
       <ForwardIcon aria-hidden size={20} className="shrink-0 text-ink-3" />
     </Link>

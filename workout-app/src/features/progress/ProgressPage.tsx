@@ -19,12 +19,13 @@ import { EmptyScreen } from './components/EmptyScreen'
 import { RecentPRs } from './components/RecentPRs'
 import { TrainedExercises } from './components/TrainedExercises'
 import { WeeklyMuscleSets } from './components/WeeklyMuscleSets'
-import { useTrainingIndex } from './data'
+import { useHasFinishedActivity, useTrainingIndex } from './data'
 import { progressStrings } from './strings'
 
 export default function ProgressPage() {
   const s = useStrings(progressStrings)
   const sessions = useFinishedSessions()
+  const hasActivity = useHasFinishedActivity()
   const bodyweights = useBodyweights()
   const index = useTrainingIndex(!!sessions && !!bodyweights)
   const next = useNextWorkout()
@@ -46,7 +47,7 @@ export default function ProgressPage() {
     }
   }
 
-  if (!sessions) {
+  if (!sessions || hasActivity === undefined) {
     return (
       <>
         <PageHeader title={s.title} />
@@ -57,6 +58,17 @@ export default function ProgressPage() {
             <Skeleton key={i} className="h-3 w-full" />
           ))}
         </SkeletonGroup>
+      </>
+    )
+  }
+
+  if (!sessions.length && hasActivity) {
+    // v3: activities but no workout yet: the week card (activities, kcal, load) and bodyweight.
+    return (
+      <>
+        <PageHeader title={s.title} />
+        <WeeklyMuscleSets bodyweights={bodyweights ?? []} />
+        {bodyweights && bodyweights.length > 0 && <BodyweightSection entries={bodyweights} />}
       </>
     )
   }

@@ -3,16 +3,21 @@
  * the grid follows the reading direction (Hebrew calendars run right to left).
  * Workout days carry one dot per session in its plate colour (A blue, B yellow, C green).
  * Tapping a workout day filters the list to it; tapping it again clears the filter.
+ * v3 (§10.1 row 11): stretch sessions and stand-alone activities add a row of glyphs (each type
+ * its own icon, at most 3, then "+n"); their names join the day's accessible label.
  */
 import { useMemo } from 'react'
 import { dayKey } from '@/core/dates'
 import type { Session } from '@/core/types'
+import { activityIcon } from '@/features/activities/icons'
+import { activityTitle } from '@/features/activities/lib/stats'
+import type { DayMarks } from '../lib/timeline'
 import { fmtDate, useLocale, useStrings } from '@/i18n'
 import { select } from '@/native/haptics'
 import { cn } from '@/ui/cn'
 import { dayTone } from '@/ui/DayTag'
 import { IconButton } from '@/ui/IconButton'
-import { BackIcon, ForwardIcon } from '@/ui/icons'
+import { BackIcon, ForwardIcon, PersonSimpleTaiChiIcon } from '@/ui/icons'
 import { monthGrid, weekdayOrder } from '../lib/calendar'
 import { historyStrings } from '../strings'
 
@@ -23,20 +28,24 @@ export interface MonthCalendarProps {
   month: number
   onMonthChange: (delta: 1 | -1) => void
   canGoNext: boolean
-  byDay: Map<string, Session[]>
+  /** Per day: lifting sessions (dots) and glyphs (`calendarMarks`). */
+  marks: Map<string, DayMarks<Session>>
   dayIndex: (s: Session) => number
   selected: string | null
   onSelect: (day: string | null) => void
   weekStartsOn: 0 | 1
 }
 
-export function MonthCalendar({ year, month, onMonthChange, canGoNext, byDay, dayIndex, selected, onSelect, weekStartsOn }: MonthCalendarProps) {
+export function MonthCalendar({ year, month, onMonthChange, canGoNext, marks, dayIndex, selected, onSelect, weekStartsOn }: MonthCalendarProps) {
   const s = useStrings(historyStrings)
   const locale = useLocale()
   const weeks = useMemo(() => monthGrid(year, month, weekStartsOn), [year, month, weekStartsOn])
   const today = dayKey()
   const first = new Date(year, month, 1).getTime()
-  const count = weeks.flat().reduce((n, d) => n + (d.inMonth ? (byDay.get(d.key)?.length ?? 0) : 0), 0)
+  const count = weeks.flat().reduce((n, d) => n + (d.inMonth ? (marks.get(d.key)?.lifting.length ?? 0) : 0), 0)
+  const activityCount = weeks.flat().reduce((n, d) => n + (d.inMonth ? (marks.get(d.key)?.activities.length ?? 0) : 0), 0)
+  // A month with glyphs gets their row in every cell, so the day numbers stay on one line.
+  const glyphRow = weeks.flat().some((d) => d.inMonth && (marks.get(d.key)?.glyphs.length ?? 0) > 0)
   const wd = new Intl.DateTimeFormat(locale === 'he' ? 'he-IL' : 'en-GB', { weekday: 'narrow' })
   // 2026-11-29 is a Sunday: weekday n = that date + n days.
   const weekdayName = (n: number) => wd.format(new Date(2026, 10, 29 + n))
@@ -46,7 +55,10 @@ export function MonthCalendar({ year, month, onMonthChange, canGoNext, byDay, da
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
           <h2 className="text-title text-ink">{fmtDate(first, locale, { month: 'long', year: 'numeric' })}</h2>
-          <p className="text-caption text-ink-2">{s.monthSummary(count)}</p>
+          <p className="text-caption text-ink-2">
+            {s.monthSummary(count)}
+            {activityCount > 0 && ` · ${s.monthActivities(activityCount)}`}
+          </p>
         </div>
         <IconButton label={s.prevMonth} icon={<BackIcon />} onClick={() => onMonthChange(-1)} />
         <IconButton label={s.nextMonth} icon={<ForwardIcon />} disabled={!canGoNext} onClick={() => onMonthChange(1)} />
@@ -64,7 +76,10 @@ export function MonthCalendar({ year, month, onMonthChange, canGoNext, byDay, da
           <div key={week[0].key} role="row" className="grid grid-cols-7">
             {week.map((d) => {
               if (!d.inMonth) return <span key={d.key} role="gridcell" aria-hidden className="h-12" />
-              const sessions = byDay.get(d.key) ?? []
+              const m = marks.get(d.key)
+              const sessions = m?.lifting ?? []
+              const glyphs = m?.glyphs ?? []
+              const names = (m?.activities ?? []).map((a) => activityTitle(a, locale).name)
               const isToday = d.key === today
               const isSel = d.key === selected
               const future = d.key > today
@@ -77,19 +92,33 @@ export function MonthCalendar({ year, month, onMonthChange, canGoNext, byDay, da
                       <span key={x.id} className={cn('size-1.5 rounded-full', DOT[dayTone(dayIndex(x))])} />
                     ))}
                   </span>
+                  {glyphRow && (
+                    <span aria-hidden className="flex h-2.5 items-center gap-px text-ink-2">
+                      {glyphs.map((g) => {
+                        const Icon = g.kind === 'stretch' ? PersonSimpleTaiChiIcon : activityIcon(g.type)
+                        return <Icon key={g.kind === 'stretch' ? g.sessionId : g.activityId} size={11} weight="bold" />
+                      })}
+                      {(m?.more ?? 0) > 0 && (
+                        <span className="num text-caption leading-none" dir="ltr">
+                          +{m!.more}
+                        </span>
+                      )}
+                    </span>
+                  )}
                 </>
               )
               const cell = cn(
-                'relative mx-auto flex h-11 w-full max-w-11 flex-col items-center justify-center gap-1.5 rounded-md',
+                'relative mx-auto flex h-11 w-full max-w-11 flex-col items-center justify-center rounded-md',
+                glyphRow ? 'gap-1' : 'gap-1.5',
                 isToday && !isSel && 'ring-1 ring-inset ring-control',
               )
               return (
                 <span key={d.key} role="gridcell" className="grid h-12 place-items-center">
-                  {sessions.length ? (
+                  {sessions.length || glyphs.length ? (
                     <button
                       type="button"
                       aria-pressed={isSel}
-                      aria-label={s.dayHasWorkouts(label, sessions.length)}
+                      aria-label={[sessions.length ? s.dayHasWorkouts(label, sessions.length) : label, ...names].join(', ')}
                       onClick={() => {
                         select()
                         onSelect(isSel ? null : d.key)

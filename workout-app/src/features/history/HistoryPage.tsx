@@ -1,6 +1,9 @@
 /**
  * History tab (/history): month calendar (workout dots in plate colours, tap a day to
  * filter) and every finished workout, newest first, grouped by month.
+ * v3 (§10.1 row 11): one timeline of workouts and activities (lib/timeline), filter chips
+ * (All · Lifting · Activities · each type present · Singles / Doubles) remembered on this
+ * phone, activity rows, warm-ups folded into their workout, and calendar glyphs.
  *
  * Long-list friendly: sessions render in chunks of 40 as the list scrolls; each chunk
  * loads only its own sets for the summaries. PR counts come from the full-history index
@@ -14,12 +17,20 @@ import { useLiveWorkoutRoute } from '@/app/liveRoute'
 import { useSettings } from '@/app/settings'
 import { dayKey, parseDayKey } from '@/core/dates'
 import { startSession } from '@/core/repo'
-import type { Program, Session } from '@/core/types'
+import type { Program } from '@/core/types'
 import { fmtDate, useLocale, useStrings } from '@/i18n'
 import { dayIndexOf, sessionEnergy, sessionSummary, useGroupOf, usePrograms, useSetsOfSessions, useTraitsFor, useTrainingIndex } from '@/features/progress/data'
 import { makeBodyweightAt } from '@/features/progress/lib/bodyweight'
 import { weekStartFor } from '@/features/progress/lib/weeks'
 import { EmptyScreen } from '@/features/progress/components/EmptyScreen'
+import { useAllActivities } from '@/features/progress/data'
+import { activityEnergy } from '@/core/activityEnergy'
+import type { Activity } from '@/core/types'
+import { ACTIVITY_CATALOG } from '@/data/activities'
+import { Chip, ChipGroup } from '@/features/exercises/components/Chip'
+import { ActivityRow } from '@/features/activities/components/ActivityRow'
+import { useEnergyContext } from '@/features/activities/hooks'
+import { buildTimeline, calendarMarks, historyFilterChips, historyFilterKey, loadHistoryFilter, saveHistoryFilter, type HistoryFilter, type TimelineItem } from './lib/timeline'
 import { Button } from '@/ui/Button'
 import { PageHeader } from '@/ui/PageHeader'
 import { Skeleton, SkeletonGroup, SkeletonRow } from '@/ui/Skeleton'
@@ -35,7 +46,9 @@ export default function HistoryPage() {
   const locale = useLocale()
   const settings = useSettings()
   const sessions = useFinishedSessions()
+  const activities = useAllActivities()
   const programs = usePrograms()
+  const [filter, setFilterState] = useState<HistoryFilter>(loadHistoryFilter)
   const next = useNextWorkout()
   const [, navigate] = useLocation()
   const liveRoute = useLiveWorkoutRoute()
@@ -44,19 +57,18 @@ export default function HistoryPage() {
   const [chunks, setChunks] = useState(1)
   const sentinel = useRef<HTMLDivElement>(null)
 
-  const byDay = useMemo(() => {
-    const m = new Map<string, Session[]>()
-    for (const x of sessions ?? []) {
-      const k = dayKey(x.startedAt)
-      const arr = m.get(k)
-      if (arr) arr.push(x)
-      else m.set(k, [x])
-    }
-    for (const arr of m.values()) arr.sort((a, b) => a.startedAt - b.startedAt)
-    return m
-  }, [sessions])
+  const marks = useMemo(() => calendarMarks(sessions ?? [], activities ?? []), [sessions, activities])
+  const chips = useMemo(() => historyFilterChips(activities ?? []), [activities])
+  // A stored filter this history cannot show (its type has no entries any more) reads as "All".
+  const active = chips.some((c) => historyFilterKey(c) === historyFilterKey(filter)) ? filter : chips[0]
+  const timeline = useMemo(() => buildTimeline(sessions ?? [], activities ?? [], active), [sessions, activities, active])
+  const setFilter = (f: HistoryFilter) => {
+    setFilterState(f)
+    saveHistoryFilter(f)
+    setChunks(1)
+  }
 
-  const list = day ? (byDay.get(day) ?? []) : (sessions ?? [])
+  const list = day ? timeline.filter((x) => dayKey(x.t) === day) : timeline
   const total = list.length
   const shown = Math.min(total, chunks * CHUNK)
 
@@ -89,7 +101,7 @@ export default function HistoryPage() {
     }
   }
 
-  if (!sessions || !programs) {
+  if (!sessions || !programs || !activities) {
     return (
       <>
         <PageHeader title={s.title} />
@@ -106,7 +118,7 @@ export default function HistoryPage() {
     )
   }
 
-  if (!sessions.length) {
+  if (!sessions.length && !activities.some((a) => a.endedAt != null)) {
     return (
       <>
         <PageHeader title={s.title} />
@@ -115,7 +127,13 @@ export default function HistoryPage() {
     )
   }
 
-  const monthOfSession = (x: Session) => fmtDate(x.startedAt, locale, { month: 'long', year: 'numeric' })
+  const monthOfItem = (x: TimelineItem) => fmtDate(x.t, locale, { month: 'long', year: 'numeric' })
+  const chipLabel = (f: HistoryFilter) =>
+    f.kind === 'type'
+      ? f.variant
+        ? (ACTIVITY_CATALOG.tennis.variants.find((v) => v.id === f.variant)?.name[locale] ?? f.variant)
+        : ACTIVITY_CATALOG[f.type].name[locale]
+      : s.filters[f.kind]
 
   return (
     <>
@@ -125,7 +143,7 @@ export default function HistoryPage() {
         month={ym.month}
         canGoNext={canGoNext}
         onMonthChange={(d) => setYm((v) => addMonths(v, d))}
-        byDay={byDay}
+        marks={marks}
         dayIndex={(x) => dayIndexOf(x, programs)}
         selected={day}
         onSelect={(k) => {
@@ -134,6 +152,19 @@ export default function HistoryPage() {
         }}
         weekStartsOn={weekStartFor(locale, settings.weekStartsOn)}
       />
+
+      {chips.length > 2 && (
+        <ChipGroup label={s.filterLabel} single className="mt-5 flex-nowrap! overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+          {chips.map((f) => {
+            const key = historyFilterKey(f)
+            return (
+              <Chip key={key} role="radio" selected={key === historyFilterKey(active)} onToggle={() => setFilter(f)}>
+                {chipLabel(f)}
+              </Chip>
+            )
+          })}
+        </ChipGroup>
+      )}
 
       <div className="mt-6">
         {day && (
@@ -146,10 +177,11 @@ export default function HistoryPage() {
             </Button>
           </div>
         )}
+        {total === 0 && <p className="px-4 py-6 text-body text-ink-2">{s.filterEmpty}</p>}
         {Array.from({ length: Math.ceil(shown / CHUNK) }, (_, c) => {
           const part = list.slice(c * CHUNK, Math.min(shown, (c + 1) * CHUNK))
-          const prevMonth = c === 0 ? '' : monthOfSession(list[c * CHUNK - 1])
-          return <SessionChunk key={`${day ?? 'all'}-${c}`} sessions={part} programs={programs} prevMonth={prevMonth} showMonths={!day} />
+          const prevMonth = c === 0 ? '' : monthOfItem(list[c * CHUNK - 1])
+          return <TimelineChunk key={`${day ?? 'all'}-${historyFilterKey(active)}-${c}`} items={part} programs={programs} prevMonth={prevMonth} showMonths={!day} />
         })}
         {shown < total && (
           <div ref={sentinel} className="py-2">
@@ -163,58 +195,71 @@ export default function HistoryPage() {
   )
 }
 
-/** One chunk of the list: loads only its own sets for the row summaries. */
-function SessionChunk({
-  sessions,
+/** One chunk of the list: loads only its own sessions' sets for the row summaries. */
+function TimelineChunk({
+  items,
   programs,
   prevMonth,
   showMonths,
 }: {
-  sessions: Session[]
+  items: TimelineItem[]
   programs: Map<string, Program>
   prevMonth: string
   showMonths: boolean
 }) {
+  const s = useStrings(historyStrings)
   const locale = useLocale()
-  const sets = useSetsOfSessions(sessions.map((x) => x.id))
+  const sessionIds = items.flatMap((x) => (x.kind === 'session' ? [x.session.id] : []))
+  const sets = useSetsOfSessions(sessionIds)
   const bodyweights = useBodyweights()
   const traitsFor = useTraitsFor()
   const groupOf = useGroupOf()
   const index = useTrainingIndex(!!sets && !!bodyweights)
   const bwAt = useMemo(() => makeBodyweightAt(bodyweights ?? []), [bodyweights])
+  const ctx = useEnergyContext()
 
-  if (!sets || !bodyweights) {
+  if (!sets || !bodyweights || !ctx) {
     return (
       <SkeletonGroup>
-        {sessions.slice(0, 6).map((x) => (
+        {items.slice(0, 6).map((x) => (
           <SkeletonRow key={x.id} />
         ))}
       </SkeletonGroup>
     )
   }
 
+  const kcalOf = (a: Activity) => activityEnergy(a, ctx(a)).headline
   let last = prevMonth
   return (
     <ul role="list" className="flex flex-col">
-      {sessions.map((x) => {
-        const month = fmtDate(x.startedAt, locale, { month: 'long', year: 'numeric' })
+      {items.map((x) => {
+        const month = fmtDate(x.t, locale, { month: 'long', year: 'numeric' })
         const header = showMonths && month !== last
         last = month
         return (
-          <li key={x.id}>
+          <li key={`${x.kind}-${x.id}`}>
             {header && (
               <h2 className="sticky top-[calc(var(--safe-top)+3rem)] z-[1] border-b border-line bg-bg px-4 pb-1 pt-4 text-label text-ink-2">
                 {month}
               </h2>
             )}
             <div className="relative after:absolute after:inset-x-0 after:bottom-0 after:ms-14 after:h-px after:bg-line">
-              <SessionRow
-                session={x}
-                summary={sessionSummary(x, sets.get(x.id) ?? [], traitsFor, bwAt)}
-                prs={index?.feed.countBySession.get(x.id) ?? 0}
-                dayIndex={dayIndexOf(x, programs)}
-                kcal={sessionEnergy(x, sets.get(x.id) ?? [], groupOf, bwAt)?.kcal ?? null}
-              />
+              {x.kind === 'session' ? (
+                <SessionRow
+                  session={x.session}
+                  summary={sessionSummary(x.session, sets.get(x.session.id) ?? [], traitsFor, bwAt)}
+                  prs={index?.feed.countBySession.get(x.session.id) ?? 0}
+                  dayIndex={dayIndexOf(x.session, programs)}
+                  kcal={sessionEnergy(x.session, sets.get(x.session.id) ?? [], groupOf, bwAt, x.warmups)?.kcal ?? null}
+                  warmups={x.warmups}
+                />
+              ) : (
+                <ActivityRow
+                  activity={x.activity}
+                  kcal={kcalOf(x.activity)}
+                  note={x.linkedTo ? <span>{s.partOfWorkout(s.workout(x.linkedTo.title))}</span> : undefined}
+                />
+              )}
             </div>
           </li>
         )

@@ -27,6 +27,11 @@ export const progressStrings = defineStrings({
     setsOf: (muscle: string, sets: string) => `${muscle}: ${sets} ${Number(sets) === 1 ? 'set' : 'sets'}`,
     kcal: 'kcal',
     weekKcal: 'active',
+    /* v3 (§10.1 row 13, §6.4): the weekly load (effort × minutes). */
+    weeklyLoad: 'Weekly load',
+    vsAverage: 'vs 4-week average: {n}',
+    loadMissing: 'Some of this week has no effort rating',
+    loadHelp: 'Session effort × minutes, lifting and activities. Shown when 80% of the minutes are rated.',
 
     /* PR feed */
     prsTitle: 'Recent records',
@@ -158,6 +163,10 @@ export const progressStrings = defineStrings({
     setsOf: (muscle: string, sets: string) => (Number(sets) === 1 ? `${muscle}: סט אחד` : `${muscle}: ${sets} סטים`),
     kcal: 'קק״ל',
     weekKcal: 'בפעילות',
+    weeklyLoad: 'עומס שבועי',
+    vsAverage: 'לעומת ממוצע 4 שבועות: {n}',
+    loadMissing: 'חסר דירוג מאמץ לחלק מהשבוע',
+    loadHelp: 'מאמץ האימון × דקות, כוח ופעילויות. מוצג כש־80% מהדקות מדורגות.',
 
     prsTitle: 'שיאים אחרונים',
     prKind: {

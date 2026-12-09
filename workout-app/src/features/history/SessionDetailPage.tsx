@@ -18,7 +18,12 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useBodyweights, useSession, useSessionSets } from '@/app/hooks'
 import { routes } from '@/app/routes'
 import { useLiveWorkoutRoute } from '@/app/liveRoute'
-import { deleteSession, getExerciseSets, removeSet, updateSession, updateSet } from '@/core/repo'
+import { getExerciseSets, removeSet, updateSession, updateSet } from '@/core/repo'
+import { activitiesForSession } from '@/core/activities'
+import { activityEnergy } from '@/core/activityEnergy'
+import { ActivityRow } from '@/features/activities/components/ActivityRow'
+import { useEnergyContext } from '@/features/activities/hooks'
+import { activityTitle } from '@/features/activities/lib/stats'
 import { isWorkingSet } from '@/core/stats'
 import type { PRKind } from '@/core/stats'
 import { traitsOf } from '@/core/stats'
@@ -26,6 +31,7 @@ import type { SessionExercise, WorkoutSet } from '@/core/types'
 import { formatNumber, fromDisplay, toDisplay } from '@/core/units'
 import { useExerciseLookup } from '@/data/library'
 import { fmtDate, useL, useStrings } from '@/i18n'
+import { common } from '@/i18n/common'
 import { tap } from '@/native/haptics'
 import { ExercisePickerSheet } from '@/features/exercises/components/ExercisePickerSheet'
 import { usePrograms, dayIndexOf, sessionEnergy, sessionSummary, useGroupOf } from '@/features/progress/data'
@@ -60,10 +66,10 @@ import {
   moveSession,
   removePastExercise,
   restorePastExercise,
-  restoreSession,
+  deleteSessionWithActivities,
+  restoreDeletedSession,
   restoreSet,
   setSessionDuration,
-  snapshotSession,
   type PastSetValues,
 } from './data'
 import { EnergySheet } from './components/EnergySheet'
@@ -90,6 +96,7 @@ const valuesOf = (x: Pick<WorkoutSet, 'kind' | 'weightKg' | 'reps' | 'durationSe
 
 export default function SessionDetailPage() {
   const s = useStrings(historyStrings)
+  const c = useStrings(common)
   const { locale, text } = useL()
   const { sessionId } = useParams<{ sessionId: string }>()
   const [, navigate] = useLocation()
@@ -136,6 +143,9 @@ export default function SessionDetailPage() {
   }, [histories, lookup])
 
   const bwAt = useMemo(() => makeBodyweightAt(bodyweights ?? []), [bodyweights])
+  // v3: warm-ups linked to this workout ("Add cardio", §6.5).
+  const warmups = useLiveQuery(() => (sessionId ? activitiesForSession(sessionId) : []), [sessionId])
+  const energyCtx = useEnergyContext()
 
   if (session === undefined || sets === undefined || !programs) {
     return (
@@ -181,7 +191,8 @@ export default function SessionDetailPage() {
   const editTarget = liveTarget(editing?.target ?? null, sets)
   const editingEx = editing ? lookup(editing.exerciseId) : null
   const bwGhost = bwAt(session.startedAt)
-  const energy = sessionEnergy(session, sets, groupOf, bwAt)
+  const linked = (warmups ?? []).filter((a) => a.endedAt != null)
+  const energy = sessionEnergy(session, sets, groupOf, bwAt, linked)
 
   const openSet = (set: WorkoutSet, number: number) => {
     tap()
@@ -242,12 +253,12 @@ export default function SessionDetailPage() {
     undoIds.current.push(toastUndo(s.setDeleted, () => void restoreSet(set)))
   }
 
-  const deleteWorkout = async () => {
-    const snap = await snapshotSession(session.id)
-    await deleteSession(session.id)
+  // Linked warm-ups are kept (unlinked) unless the lifter deletes them too; undo restores both (§6.5).
+  const deleteWorkout = async (withWarmups: 'keep' | 'delete' = 'keep') => {
+    const snap = await deleteSessionWithActivities(session.id, withWarmups)
     for (const id of undoIds.current.splice(0)) toast.dismiss(id)
     navigate(routes.history, { replace: true })
-    if (snap) toastUndo(s.workoutDeleted, () => void restoreSession(snap.session, snap.sets))
+    if (snap) toastUndo(s.workoutDeleted, () => void restoreDeletedSession(snap))
   }
 
   return (
@@ -347,6 +358,14 @@ export default function SessionDetailPage() {
           {s.addExercise}
         </Button>
       </div>
+
+      {linked.length > 0 && (
+        <ListGroup title={s.warmups} className="mt-8">
+          {linked.map((a) => (
+            <ActivityRow key={a.id} activity={a} showDate={false} kcal={energyCtx ? activityEnergy(a, energyCtx(a)).headline : null} />
+          ))}
+        </ListGroup>
+      )}
 
       <div className="mt-8">
         <ListGroup title={s.details}>
@@ -491,12 +510,32 @@ export default function SessionDetailPage() {
       )}
 
       <ConfirmDialog
-        open={sheet === 'delete'}
+        open={sheet === 'delete' && !linked.length}
         onOpenChange={(o) => setSheet(o ? 'delete' : null)}
         title={s.deleteTitle(name, dateShort)}
         description={lastExercise ? s.deleteLastBody : s.deleteBody}
         confirmLabel={s.deleteWorkout(name)}
-        onConfirm={deleteWorkout}
+        onConfirm={() => deleteWorkout('keep')}
+      />
+      {/* With linked warm-ups: keep them (the default, first) or delete them too. */}
+      <Sheet
+        open={sheet === 'delete' && linked.length > 0}
+        onOpenChange={(o) => setSheet(o ? 'delete' : null)}
+        title={s.deleteTitle(name, dateShort)}
+        description={`${lastExercise ? s.deleteLastBody : s.deleteBody} ${s.deleteWarmupsBody(linked.map((a) => activityTitle(a, locale).name).join(', '))}`}
+        footer={
+          <div className="flex flex-col gap-1">
+            <Button size="lg" block variant="destructive" onClick={() => void deleteWorkout('keep')}>
+              {s.deleteKeepWarmups}
+            </Button>
+            <Button size="lg" block variant="destructive" onClick={() => void deleteWorkout('delete')}>
+              {s.deleteWithWarmups}
+            </Button>
+            <Button size="lg" block variant="ghost" onClick={() => setSheet(null)}>
+              {c.cancel}
+            </Button>
+          </div>
+        }
       />
     </>
   )
