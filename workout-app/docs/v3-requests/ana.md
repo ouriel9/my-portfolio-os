@@ -1,0 +1,54 @@
+# ANA requests
+
+## Count weekly volume from the work map when `volumeFromWorkMap` is on
+- What: when the setting is on, `WeeklyMuscleSets` counts sets with the derived primary / secondary
+  lists from the work maps instead of today's lists. Off (the default, §17 decision 27) changes nothing.
+- Where: `src/features/progress/components/WeeklyMuscleSets.tsx` (owned by ACT), the `useMemo` that
+  builds `rows`. It is the only caller of `setsPerMuscle` in the app.
+- Why: V3-SPEC X7 and §8.4. ANA must not edit `src/core/stats.ts`, and `setsPerMuscle` needs no change:
+  `withWorkMapLists` wraps the lookup, so custom exercises and exercises without a map keep their own
+  lists. Volume is computed on read, so past weeks follow the switch too, as §8.4 says.
+- Proposal:
+  ```ts
+  import { withWorkMapLists } from '@/data/anatomy'
+  // in the useMemo, replace the rows line:
+  rows: muscleRows(setsPerMuscle(w.sets, settings.volumeFromWorkMap ? withWorkMapLists(lookup) : lookup)),
+  // and add settings.volumeFromWorkMap to that useMemo's dependency list.
+  ```
+  `withWorkMapLists(lookup)` has the signature `<T extends Pick<ExerciseDef, 'primary' | 'secondary'>>(lookup:
+  (id: string) => T | undefined) => (id: string) => T | undefined`. It keeps every other field of the
+  exercise (`missing`, `kind`, `group`). The derived lists are cached per exercise id. The list of
+  changes the switch's explainer sheet must show (§8.4) is `ALL_CHANGES` (with he / en reasons), from
+  the same module. The full comparison is `docs/v3-research/derived-lists.md`.
+- Status: open
+
+## V3-SPEC §8.4: the change list is longer than the spec says
+- What: add the 11 changes below to the list in §8.4, and drop the sentence from [reg §7] that says
+  everything else derives to today's lists.
+- Where: `docs/V3-SPEC.md` §8.4 (owned by the lead).
+- Why: [reg §5]'s table does not derive to only the 21 changes [reg §7] lists. Where the two
+  disagreed and only C/D evidence decided, the maps keep today's list (15 level alignments, listed
+  in `docs/v3-research/derived-lists.md`). The 11 that remain are backed by A/B evidence or by the X5
+  rule that an isometric stabiliser is level 1 and does not count. The contract test pins the full
+  list (`ALL_CHANGES` = the 21 from §8.4 + `ADDITIONAL_CHANGES`).
+- Proposal: append to the §8.4 list:
+  - **flat barbell bench press, push-up:** upper chest becomes secondary (as the dumbbell bench press already has it);
+  - **pec deck:** upper chest becomes secondary (both parts grew about equally in the 12-week trial);
+  - **45° back extension:** upper back leaves secondary;
+  - **standing overhead press, dip, push-up:** abs leave secondary (isometric, as in the pull-up);
+  - **plank:** front delts, glutes and quads leave secondary (isometric stabilisers);
+  - **lat pulldown:** traps become secondary (as in the pull-up).
+
+  The §8.3 row-grade count (2 A, 26 B, 11 weak, 5 reasoning only) matches the maps: 2 A, 26 B and
+  16 C, of which 8 are contested.
+- Status: open
+
+## Network: PubMed and PMC answer with a bot check
+- What: from this sandbox, `pubmed.ncbi.nlm.nih.gov` and `pmc.ncbi.nlm.nih.gov` return a
+  proof-of-work bot-check page instead of the article, and `eutils.ncbi.nlm.nih.gov` returns 403.
+- Where: the source spot-check of `src/data/anatomy/sources.ts` (V3-SPEC §12.1, the anatomy rows).
+- Why: the spot-check had to rely on search-engine extracts of the abstracts. Every source read that
+  way is marked `verified: 'abstract'` or `'secondary'` with a `recheck` note. Nothing was worked around.
+- Proposal: re-run the spot-check from a machine that can open PubMed (the sources with a `recheck`
+  field first), or allow the NCBI E-utilities host for this environment. No code change.
+- Status: open
