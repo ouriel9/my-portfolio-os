@@ -16,11 +16,14 @@
  * Large text (`adaptive`, default on): while every label fits an equal share of
  * the width it is the plain control. When one does not but all of them fit side by
  * side (one long word, "Technique"), each segment gets its natural width plus an
- * equal share of the room left. When even that does not fit (200 % text, long words
- * at 320 px) segments keep their natural width and the row scrolls sideways
- * inside itself, with the selected segment kept in view; labels are never cut to
- * "ט…" and the page never scrolls horizontally. The decision uses each label's
- * natural width, so it is the same in every layout and cannot flip back and forth.
+ * equal share of the room left. When even that does not fit (200 % text) but every
+ * label's longest word fits an equal share, the segments keep equal shares and the
+ * labels wrap onto more lines ("Fixed / days"), the row growing taller. Only when a
+ * single word is too wide for that (long words at 320 px) do segments keep their
+ * natural width and the row scrolls sideways inside itself, with the selected
+ * segment kept in view. Labels are never cut to "ט…" and the page never scrolls
+ * horizontally. The decision uses each label's own one-line and longest-word widths,
+ * so it is the same in every layout and cannot flip back and forth.
  */
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Toggle } from '@base-ui/react/toggle'
@@ -70,6 +73,7 @@ export function SegmentedControl<V extends string = string>({
   const labelsKey = options.map((o) => (typeof o.label === 'string' ? o.label : o.value)).join('|')
   const fit = useFit(ref, adaptive, labelsKey, value)
   const scroll = fit === 'scroll'
+  const wrapped = fit === 'wrap'
   return (
     <div
       ref={ref}
@@ -96,7 +100,7 @@ export function SegmentedControl<V extends string = string>({
           }}
           className={cn(
             'grid grid-flow-col rounded-lg bg-sunk',
-            scroll ? 'w-max auto-cols-auto' : cn(fit === 'content' ? 'auto-cols-auto' : 'auto-cols-fr', block ? 'w-full' : 'w-fit'),
+            scroll ? 'w-max auto-cols-auto' : cn(fit === 'content' ? 'auto-cols-auto' : 'auto-cols-fr', block || wrapped ? 'w-full' : 'w-fit'),
             disabled && 'opacity-40',
           )}
         >
@@ -112,7 +116,8 @@ export function SegmentedControl<V extends string = string>({
                   'relative flex min-w-0 items-center justify-center gap-1.5 rounded-lg px-2.5 outline-offset-[-2px]',
                   'text-label transition-colors duration-fast select-none',
                   'data-disabled:opacity-40',
-                  size === 'md' ? 'h-11' : 'h-14',
+                  // Wrapped labels: at least the usual height, taller as the lines need.
+                  wrapped ? cn('py-1.5', size === 'md' ? 'min-h-11' : 'min-h-14') : size === 'md' ? 'h-11' : 'h-14',
                   selected ? 'text-ink' : 'text-ink-2 active:text-ink',
                 )}
               >
@@ -125,7 +130,14 @@ export function SegmentedControl<V extends string = string>({
                   />
                 )}
                 {o.icon && <span className="relative inline-flex [&_svg]:size-5">{o.icon}</span>}
-                {o.label != null && <span className={cn('relative', scroll ? 'whitespace-nowrap' : 'truncate')}>{o.label}</span>}
+                {o.label != null && (
+                  <span
+                    data-segment-label=""
+                    className={cn('relative', scroll ? 'whitespace-nowrap' : wrapped ? 'text-center leading-tight text-balance' : 'truncate')}
+                  >
+                    {o.label}
+                  </span>
+                )}
               </Toggle>
             )
           })}
@@ -138,9 +150,10 @@ export function SegmentedControl<V extends string = string>({
 /**
  * How the segments share the row: `equal` while the widest label × segment count fits;
  * `content` (natural widths, the rest shared out) while the labels side by side fit;
- * otherwise `scroll` (natural widths + row scroll).
+ * `wrap` (equal shares, labels on several lines) while the widest single word × segment count
+ * fits; otherwise `scroll` (natural widths + row scroll).
  */
-type Fit = 'equal' | 'content' | 'scroll'
+type Fit = 'equal' | 'content' | 'wrap' | 'scroll'
 
 function useFit(ref: RefObject<HTMLDivElement | null>, enabled: boolean, labelsKey: string, value: string): Fit {
   const [fit, setFit] = useState<Fit>('equal')
@@ -155,9 +168,12 @@ function useFit(ref: RefObject<HTMLDivElement | null>, enabled: boolean, labelsK
       raf = 0
       const buttons = [...wrap.querySelectorAll<HTMLElement>('button')]
       if (!buttons.length || !wrap.clientWidth) return
-      const widths = buttons.map(naturalWidth)
+      const widths = buttons.map((b) => segmentWidth(b, 'max-content'))
       const room = wrap.clientWidth + 0.5
-      setFit(Math.max(...widths) * widths.length <= room ? 'equal' : widths.reduce((a, b) => a + b, 0) <= room ? 'content' : 'scroll')
+      const n = widths.length
+      if (Math.max(...widths) * n <= room) return setFit('equal')
+      if (widths.reduce((a, b) => a + b, 0) <= room) return setFit('content')
+      setFit(Math.max(...buttons.map((b) => segmentWidth(b, 'min-content'))) * n <= room ? 'wrap' : 'scroll')
     }
     const schedule = () => {
       if (!raf) raf = requestAnimationFrame(measure)
@@ -166,7 +182,7 @@ function useFit(ref: RefObject<HTMLDivElement | null>, enabled: boolean, labelsK
     // The wrapper tracks width changes; the label spans track text-size changes.
     const ro = new ResizeObserver(schedule)
     ro.observe(wrap)
-    wrap.querySelectorAll('button > span:last-child').forEach((el) => ro.observe(el))
+    wrap.querySelectorAll('[data-segment-label]').forEach((el) => ro.observe(el))
     void document.fonts?.ready.then(schedule)
     return () => {
       ro.disconnect()
@@ -190,12 +206,26 @@ function useFit(ref: RefObject<HTMLDivElement | null>, enabled: boolean, labelsK
   return fit
 }
 
-/** Width a segment needs to show its whole label: padding + in-flow children + gaps. */
-function naturalWidth(btn: HTMLElement): number {
+/**
+ * Width a segment needs: padding + in-flow children + gaps, with its label on one line
+ * (`max-content`) or wrapped at every space (`min-content`, its longest word). The label is
+ * measured with that sizing forced for the moment of the read, so the answer does not depend on
+ * how the control is laid out now.
+ */
+function segmentWidth(btn: HTMLElement, sizing: 'max-content' | 'min-content'): number {
   const cs = getComputedStyle(btn)
   const kids = [...btn.children].filter((k) => getComputedStyle(k).position !== 'absolute') as HTMLElement[]
   const gap = parseFloat(cs.columnGap) || 0
   let w = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) + gap * Math.max(0, kids.length - 1)
-  for (const k of kids) w += k.scrollWidth
+  for (const k of kids) {
+    if (!('segmentLabel' in k.dataset)) {
+      w += k.scrollWidth
+      continue
+    }
+    const { width, whiteSpace, overflow, flexShrink } = k.style
+    Object.assign(k.style, { width: sizing, whiteSpace: sizing === 'max-content' ? 'nowrap' : 'normal', overflow: 'visible', flexShrink: '0' })
+    w += k.getBoundingClientRect().width
+    Object.assign(k.style, { width, whiteSpace, overflow, flexShrink })
+  }
   return Math.ceil(w)
 }

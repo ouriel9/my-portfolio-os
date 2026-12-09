@@ -222,4 +222,23 @@ test.describe('fixed training days', () => {
     await expect(chips(page)).toHaveText(['א׳A', 'ב׳B', 'ג׳', 'ד׳A', 'ה׳B', 'ו׳', 'ש׳'].map((x) => new RegExp(x)))
     await expect(page.getByText(/נמחק מהתוכנית/)).toHaveCount(0)
   })
+
+  test('at 200 % text the mode control wraps its labels instead of scrolling them', async ({ page }) => {
+    // At 360 px the two labels no longer fit side by side, but each word fits half the row.
+    await page.setViewportSize({ width: 360, height: 780 })
+    await onboard(page)
+    await openEditor(page, /התוכנית שלי/)
+    await page.addStyleTag({ content: 'html{font-size:200% !important}' })
+    const rotation = page.getByRole('button', { name: 'סבב', exact: true })
+    const fixed = page.getByRole('button', { name: 'ימים קבועים', exact: true })
+    await fixed.scrollIntoViewIfNeeded()
+    // Equal halves, the long label on two lines, nothing to scroll sideways in the row.
+    const widthGap = async () => Math.abs((await rotation.boundingBox())!.width - (await fixed.boundingBox())!.width)
+    await expect.poll(widthGap, { message: 'segments share the row equally' }).toBeLessThanOrEqual(1)
+    const label = fixed.locator('[data-segment-label]')
+    expect((await label.boundingBox())!.height).toBeGreaterThan((await rotation.locator('[data-segment-label]').boundingBox())!.height * 1.5)
+    expect(await label.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
+    await expect(page.locator('[data-scroll]')).toHaveCount(0)
+    await expectNoHorizontalScroll(page)
+  })
 })
