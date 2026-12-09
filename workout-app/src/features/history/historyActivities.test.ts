@@ -164,6 +164,20 @@ describe('moving and deleting a session with linked warm-ups', () => {
     expect(await d.sessions.get(s.id)).toEqual(s)
   })
 
+  it('Garmin 2b: the heart rate goes with the session, comes back with undo, and moves with it', async () => {
+    const row = { ownerId: s.id, owner: 'session' as const, segment: 1, source: 'watch' as const, t0: s.startedAt, stepSec: 1, bpm: [120, 121], updatedAt: 1 }
+    await d.heartRate.put(row)
+    await d.sets.update('x1', { startedAt: s.startedAt + 30_000 })
+    await moveSession(s.id, s.startedAt + 3_600_000, d)
+    expect((await d.heartRate.get([s.id, 1]))!.t0).toBe(s.startedAt + 3_600_000)
+    expect((await d.sets.get('x1'))!.startedAt).toBe(s.startedAt + 3_630_000)
+    const r = (await deleteSessionWithActivities(s.id, 'keep', d))!
+    expect(r.heartRate).toHaveLength(1)
+    expect(await d.heartRate.count()).toBe(0)
+    await restoreDeletedSession(r, d)
+    expect(await d.heartRate.get([s.id, 1])).toEqual({ ...row, t0: s.startedAt + 3_600_000 })
+  })
+
   it('a warm-up deleted on its own meanwhile does not block the undo; a missing session returns null', async () => {
     const warm = await addActivity({ type: 'treadmill', startedAt: s.startedAt, durationSec: 600, sessionId: s.id }, d)
     const r = (await deleteSessionWithActivities(s.id, 'keep', d))!
