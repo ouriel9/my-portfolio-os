@@ -110,7 +110,15 @@ function OnboardingGuard() {
     if (settings === undefined) return
     if (settings?.onboarded) return
     if (shouldSkipOnboarding(location)) return
-    navigate('/onboarding', { replace: true })
+    // The live query can lag a write that just finished (onboarding's last step saves `onboarded`
+    // and navigates at once): read the row again before sending the lifter back.
+    let alive = true
+    void db.settings.get('app').then((s) => {
+      if (alive && !s?.onboarded) navigate('/onboarding', { replace: true })
+    })
+    return () => {
+      alive = false
+    }
   }, [settings, location, navigate])
   return null
 }
