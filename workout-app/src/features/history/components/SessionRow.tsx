@@ -14,13 +14,15 @@ import { activityTitle } from '@/features/activities/lib/stats'
 import { fmtDate, useLocale, useStrings } from '@/i18n'
 import { DayTag } from '@/ui/DayTag'
 import { Duration } from '@/ui/Duration'
-import { ForwardIcon } from '@/ui/icons'
+import { ForwardIcon, HeartIcon } from '@/ui/icons'
 import { Num } from '@/ui/Num'
 import { useProgressFormat } from '@/features/progress/format'
 import { PRDiamond } from '@/features/progress/components/RecentPRs'
 import { Kcal } from '@/features/progress/components/Kcal'
 import { MetaLine } from '@/features/progress/components/MetaLine'
 import { localizedFocus } from '../lib/focus'
+import { hrStrings } from '../hrStrings'
+import { deviceEnergy } from '../lib/deviceEnergy'
 import { historyStrings } from '../strings'
 
 export function SessionRow({
@@ -41,7 +43,10 @@ export function SessionRow({
   warmups?: readonly Activity[]
 }) {
   const s = useStrings(historyStrings)
+  const h = useStrings(hrStrings)
   const locale = useLocale()
+  // v3 (§10.2 row 21): "♥ 131 · 380 קק״ל" when a device sent them (Garmin's kcal without the resting share).
+  const device = deviceEnergy(session, session.bodyweightKg ?? null)
   const fmt = useProgressFormat()
   const thisYear = new Date().getFullYear()
   const focus = localizedFocus(session.focus, locale)
@@ -81,7 +86,13 @@ export function SessionRow({
           <Duration seconds={summary.durationMs / 1000} format="minutes" />
           <span>{s.sets(summary.workingSets)}</span>
           {summary.volumeKg > 0 && <Num value={fmt.value('volume', fmt.toUnit('volume', summary.volumeKg))} unit={fmt.unitLabel} />}
-          {kcal != null && <Kcal value={kcal} />}
+          {device?.hrAvg != null && (
+            <span role="img" aria-label={h.rowHr(device.hrAvg)} className="inline-flex items-center gap-0.5">
+              <HeartIcon aria-hidden size={12} weight="fill" />
+              <Num value={device.hrAvg} />
+            </span>
+          )}
+          {device?.active != null ? <Num value={device.active} unit={h.kcal} /> : kcal != null && <Kcal value={kcal} />}
           {prs > 0 && (
             <span className="inline-flex items-center gap-1 font-semibold text-pr">
               <PRDiamond className="size-3" />
