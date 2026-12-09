@@ -21,6 +21,7 @@ import { CheckIcon } from '@/ui/icons'
 import { plateLabel } from '@/features/programs/model'
 import { programStrings } from '@/features/programs/strings'
 import { ActivityMarks, useActivityDayLabel } from '@/features/activities/components/ActivityMarks'
+import { StretchMark, useStretchDayLabel } from '@/features/stretching/components/StretchMark'
 import { trainedWorkout, type ScheduleDay } from '../schedule'
 import { scheduleStrings } from '../strings'
 import { CELL, NARROW_PLATE } from './plates'
@@ -33,7 +34,8 @@ export function ScheduleStrip({ days, program, className }: { days: ScheduleDay[
   const heading = (i: number) => (i >= 0 ? p.workout(program.workouts[i].name) : '')
   // v3: activity icons under the plate (one row for the whole week, so the plates stay aligned).
   const activityLabel = useActivityDayLabel()
-  const marks = days.some((d) => d.activities?.length)
+  const stretchLabel = useStretchDayLabel()
+  const marks = days.some((d) => d.activities?.length || d.stretch)
 
   return (
     // No gaps: each full-width cell is the target (47 px at 360); today's fill insets them.
@@ -52,7 +54,9 @@ export function ScheduleStrip({ days, program, className }: { days: ScheduleDay[
                 ? heading(planned)
                 : `${heading(planned)}, ${t.state[d.state]}`
         const acts = d.activities ?? []
-        const label = `${d.isToday ? `${t.todayPrefix}, ` : ''}${long}: ${what}${acts.length ? `. ${activityLabel(acts)}` : ''}`
+        const past = d.start < Date.now() && !d.isToday
+        const mobility = stretchLabel(d.stretch, past)
+        const label = `${d.isToday ? `${t.todayPrefix}, ` : ''}${long}: ${what}${acts.length ? `. ${activityLabel(acts)}` : ''}${mobility ? `. ${mobility}` : ''}`
         // A day with only one finished activity opens it (a trained day opens its workout).
         const onlyActivity = !finished && acts.length === 1 && !acts[0].live ? acts[0] : null
         const body = (
@@ -69,7 +73,15 @@ export function ScheduleStrip({ days, program, className }: { days: ScheduleDay[
             <span aria-hidden className="grid h-7 place-items-center">
               <DayPlateMark state={d.state} planned={planned} trained={trained} program={program} />
             </span>
-            {marks && (acts.length ? <ActivityMarks items={acts} /> : <span aria-hidden className="h-3.5" />)}
+            {marks &&
+              (acts.length || mobility ? (
+                <span aria-hidden className="flex items-center justify-center gap-1">
+                  <ActivityMarks items={acts} />
+                  <StretchMark stretch={d.stretch} isPast={past} />
+                </span>
+              ) : (
+                <span aria-hidden className="h-3.5" />
+              ))}
           </>
         )
         const cell = cn('flex min-h-[5.5rem] flex-col items-center justify-center gap-1 rounded-md py-2', d.isToday && 'bg-tonal')
