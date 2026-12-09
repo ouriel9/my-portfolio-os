@@ -67,16 +67,51 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Live strength-workout session started by the user: shows the current set and rest countdown in an ongoing notification and keeps its controls (notification buttons, media buttons, a paired Garmin watch app) working while the screen is off. Ends when the workout ends." />
         </service>
+
+        <!-- Health Connect import (V3-SPEC §7.5, app.forma.training.health): the privacy screen Health
+             Connect opens from its permission screen, and (alias below) the one Android 14+ opens from
+             its permission usage view. Static text; reads no data. -->
+        <activity
+            android:name=".health.HealthPermissionsRationaleActivity"
+            android:exported="true"
+            android:theme="@style/HealthRationaleTheme">
+            <intent-filter>
+                <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+            </intent-filter>
+        </activity>
+
+        <activity-alias
+            android:name=".ViewPermissionUsageActivity"
+            android:exported="true"
+            android:targetActivity=".health.HealthPermissionsRationaleActivity"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
     </application>
 
     <!-- Garmin Connect IQ companion: Garmin Connect is the bridge to the watch (package visibility, Android 11+). -->
     <queries>
         <package android:name="com.garmin.android.apps.connectmobile" />
+        <!-- Health Connect as a Play app (Android 13 and lower); the client library declares no query. -->
+        <package android:name="com.google.android.apps.healthdata" />
     </queries>
 
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Health Connect import (V3-SPEC §7.5): read only, Garmin Connect's data. No background read,
+         no route, nothing written. READ_HEALTH_DATA_HISTORY lifts the 30-day limit on first import. -->
+    <uses-permission android:name="android.permission.health.READ_EXERCISE" />
+    <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
+    <uses-permission android:name="android.permission.health.READ_TOTAL_CALORIES_BURNED" />
+    <uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED" />
+    <uses-permission android:name="android.permission.health.READ_DISTANCE" />
+    <uses-permission android:name="android.permission.health.READ_SPEED" />
+    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY" />
 
     <!-- Rest timer -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
