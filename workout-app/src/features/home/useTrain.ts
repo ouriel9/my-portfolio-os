@@ -18,7 +18,7 @@ import { addDays, startOfDay, startOfWeek } from '@/core/dates'
 import { activitiesInRange, getLiveActivity, getLiveState, type LiveActivityState } from '@/core/activities'
 import { isLifting } from '@/core/kinds'
 import { getRecentSessionsForExercise, getSettings } from '@/core/repo'
-import { estimateSessionEnergy } from '@/core/energy'
+import { estimateSessionEnergy, linkedWarmupSec } from '@/core/energy'
 import type { SessionSets } from '@/core/progression'
 import type { Activity, Program, Session, Settings, WorkoutSet } from '@/core/types'
 import { mainWorkingLoad } from '@/features/workout/suggest'
@@ -236,7 +236,8 @@ export function useLastLoads(exerciseIds: readonly string[]): Record<string, Las
 
 /**
  * Typical active kcal of a workout: the median of `estimateSessionEnergy` over
- * its recent finished sessions (MET method, core/energy). Null without history.
+ * its recent finished sessions (MET method, core/energy), without their linked warm-ups'
+ * minutes (v3 §6.5). Null without history.
  */
 export function useTypicalKcal(
   sessionIds: readonly string[],
@@ -246,13 +247,14 @@ export function useTypicalKcal(
   const key = sessionIds.join('|')
   const data = useLiveQuery(async () => {
     if (!sessionIds.length) return []
-    const [sessions, sets] = await Promise.all([
+    const [sessions, sets, warmups] = await Promise.all([
       db.sessions.bulkGet([...sessionIds]),
       db.sets.where('sessionId').anyOf([...sessionIds]).toArray(),
+      db.activities.where('sessionId').anyOf([...sessionIds]).toArray(),
     ])
     return sessions.flatMap((s) =>
       s && s.endedAt != null
-        ? [{ startedAt: s.startedAt, endedAt: s.endedAt, sets: sets.filter((x) => x.sessionId === s.id) }]
+        ? [{ startedAt: s.startedAt, endedAt: s.endedAt, sets: sets.filter((x) => x.sessionId === s.id), excludeSec: linkedWarmupSec(s, warmups) }]
         : [],
     )
   }, [key]) // `key` encodes sessionIds
