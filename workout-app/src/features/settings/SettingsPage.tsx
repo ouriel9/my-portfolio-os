@@ -31,6 +31,7 @@ import {
 import { ListGroup, ListRow } from '@/ui/List'
 import { PageHeader } from '@/ui/PageHeader'
 import { AboutSection } from './components/AboutSection'
+import { AnatomySettings } from './components/AnatomySettings'
 import { ChoiceSheet } from './components/ChoiceSheet'
 import { DataSection } from './components/DataSection'
 import { ProfileSection } from './components/ProfileSection'
@@ -113,6 +114,7 @@ export default function SettingsPage() {
         <ListGroup title={t.training}>
           <ListRow icon={<NoteIcon />} label={t.programs} detail={program?.name ?? (program === null ? t.noProgram : undefined)} href={routes.programs} />
           <ListRow icon={<CalculatorIcon />} label={t.tools} description={t.toolsHelp} href={routes.tools()} />
+          <AnatomySettings />
         </ListGroup>
 
         <ProfileSection />
