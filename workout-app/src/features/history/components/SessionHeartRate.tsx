@@ -23,7 +23,8 @@ import { Num } from '@/ui/Num'
 import { hrStrings } from '../hrStrings'
 
 const HEIGHT = 168
-const PAD = { top: 8, bottom: 24, start: 8, end: 36 }
+// start: a gutter for the zone digits, so the line never runs over them.
+const PAD = { top: 8, bottom: 24, start: 18, end: 36 }
 /** A pointer within this many px of a set's mark picks the set. */
 const SET_HIT_PX = 22
 
@@ -236,7 +237,7 @@ function SessionHrChart({
             onPointerUp={() => setActive((a) => (a?.kind === 'pt' ? null : a))}
             className="block touch-pan-y outline-offset-2 select-none"
           >
-            {/* Zone bands behind everything; the digit at the start names the zone. */}
+            {/* Zone bands behind everything; the digit in the start gutter names the zone. */}
             {bounds &&
               [0, 1, 2, 3, 4].map((z) => {
                 const a = Math.max(yMin, bounds[z])
@@ -247,8 +248,8 @@ function SessionHrChart({
                 return (
                   <g key={z} data-zone-band={z + 1}>
                     <rect x={PAD.start} y={y0} width={w - PAD.start - PAD.end} height={y1 - y0} className={ZONE_FILL[z]} fillOpacity={ZONE_OPACITY[z]} />
-                    {y1 - y0 >= 14 && (
-                      <text x={PAD.start + 4} y={y0 + 11} className="num fill-ink-3 text-[11px]">
+                    {y1 - y0 >= 11 && (
+                      <text x={PAD.start - 5} y={(y0 + y1) / 2} dy="0.35em" textAnchor="end" className="num fill-ink-3 text-[11px]">
                         {z + 1}
                       </text>
                     )}
@@ -273,7 +274,7 @@ function SessionHrChart({
                 fillOpacity={0.08}
               />
             )}
-            <text x={PAD.start} y={HEIGHT - 4} className="num fill-ink-3 text-caption">
+            <text x={PAD.start} y={HEIGHT - 4} textAnchor="middle" className="num fill-ink-3 text-caption">
               0:00
             </text>
             <text x={w - PAD.end} y={HEIGHT - 4} textAnchor="end" className="num fill-ink-3 text-caption">
