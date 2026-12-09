@@ -8,7 +8,8 @@
  *   │ [ מושב 3 ]   [ גובה פולי 14 ]  │  memo chips, 20 px, raised
  *
  * No memo: the name and the set line only. No memo and the exercise was never done before: the
- * "how to set up the machine? Details" link.
+ * "how to set up the machine? Details" link. GO · intro (`now`): the exercise block right above
+ * already names the exercise and the set, so the card keeps only the memo chips or the link.
  */
 import type { ExerciseMemoItem, LogType } from '@/core/types'
 import { useStrings } from '@/i18n'
@@ -30,6 +31,7 @@ export function StationCard({
   firstTime,
   showValues,
   compact,
+  now = false,
   onDetails,
 }: {
   name: string
@@ -42,26 +44,36 @@ export function StationCard({
   /** REST: the set line names the load; GO shows it in the hero instead. */
   showValues: boolean
   compact: boolean
+  /** GO · intro: no "next" header, no name and set lines. */
+  now?: boolean
   onDetails: () => void
 }) {
   const t = useStrings(focusStrings)
   const items = (memo ?? []).filter((i) => i.key.trim() || i.value.trim())
   const setText = tpl(set.kind === 'warmup' ? t.warmupOf : t.setOf, { n: <Num value={set.number} />, m: <Num value={set.of} /> })
   return (
-    <section data-station-card="" aria-label={`${t.stationNext}: ${name}`} className="flex w-full shrink-0 flex-col gap-1.5 rounded-lg border border-line bg-surface px-4 py-3">
-      <p className="text-[15px] leading-tight font-medium text-ink-3">{t.stationNext}</p>
-      <h2 className={cn('font-semibold text-ink [overflow-wrap:anywhere]', compact ? 'truncate text-[20px] leading-tight' : 'line-clamp-2 text-[24px] leading-[1.2]')}>{name}</h2>
-      <p className="text-[18px] leading-tight text-ink-2">
-        {setText}
-        {showValues && (
-          <>
-            <span aria-hidden className="text-ink-3">
-              {' · '}
-            </span>
-            <Load values={values} logType={logType} perHand={perHand} />
-          </>
-        )}
-      </p>
+    <section
+      data-station-card={now ? 'now' : 'next'}
+      aria-label={now ? t.setup : `${t.stationNext}: ${name}`}
+      className={cn('flex w-full shrink-0 flex-col gap-1.5 rounded-lg border border-line bg-surface px-4', now ? 'py-2' : 'py-3')}
+    >
+      {!now && (
+        <>
+          <p className="text-[15px] leading-tight font-medium text-ink-3">{t.stationNext}</p>
+          <h2 className={cn('font-semibold text-ink [overflow-wrap:anywhere]', compact ? 'truncate text-[20px] leading-tight' : 'line-clamp-2 text-[24px] leading-[1.2]')}>{name}</h2>
+          <p className="text-[18px] leading-tight text-ink-2">
+            {setText}
+            {showValues && (
+              <>
+                <span aria-hidden className="text-ink-3">
+                  {' · '}
+                </span>
+                <Load values={values} logType={logType} perHand={perHand} />
+              </>
+            )}
+          </p>
+        </>
+      )}
       {items.length > 0 ? (
         <ul className="mt-0.5 flex flex-wrap gap-2" aria-label={t.setup}>
           {items.map((i, k) => (

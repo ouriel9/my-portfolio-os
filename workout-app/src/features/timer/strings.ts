@@ -107,7 +107,7 @@ export const timerStrings = defineStrings({
     expand: 'פתיחת טיימר המנוחה',
     timeLeft: 'הזמן שנותר',
     scoreboardTitle: 'טיימר מנוחה',
-    endedAgo: (clock: string) => `המנוחה הסתיימה לפני ${ltr(clock)}`,
+    endedAgo: (clock: string) => `${ltr(clock)} מאז סוף המנוחה`,
     lateAlert: (sec: number) => `התראת המנוחה הגיעה באיחור של ${ltr(String(sec))} שנ׳. הגדרות הסוללה יכולות לעזור.`,
     batterySettingsShort: 'הגדרות סוללה',
 

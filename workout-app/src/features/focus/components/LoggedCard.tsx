@@ -51,9 +51,10 @@ export function LoggedCard({ logType, perHand, number, warmup, values, exerciseN
   const unknownWeight = logType === 'weight_reps' && kg == null
   const showLoad = logType !== 'duration' || (kg != null && kg !== 0)
   // 360 px: "✓ סט 2" (the wireframe drops "נרשם" so the stepper keeps its 56 px buttons).
-  const title = exerciseName
-    ? tpl(t.loggedCardOther, { name: <span className="truncate">{exerciseName}</span>, n: <Num value={number} /> })
-    : narrow
+  // REST · next exercise: the card names the OLD exercise on its own line, so the name is readable
+  // and the stepper keeps its width.
+  const other = exerciseName ? tpl(t.loggedCardOther, { name: <span className="min-w-0 truncate">{exerciseName}</span>, n: <Num value={number} /> }) : null
+  const title = narrow
       ? warmup
         ? t.warmupShort(number)
         : t.setShort(number)
@@ -64,8 +65,8 @@ export function LoggedCard({ logType, perHand, number, warmup, values, exerciseN
       data-pr={pr || undefined}
       aria-label={t.sayLogged(number)}
       className={cn(
-        'flex w-full shrink-0 flex-col justify-center gap-1 rounded-lg bg-surface px-3 py-1.5 light:border light:border-line',
-        narrow ? 'min-h-14' : 'min-h-16',
+        'flex w-full shrink-0 flex-col justify-center gap-1 rounded-lg bg-surface py-1.5 light:border light:border-line',
+        narrow ? 'min-h-14 px-2' : 'min-h-16 px-3',
         pr && 'border-2 border-pr light:border-2 light:border-pr',
       )}
     >
@@ -75,12 +76,24 @@ export function LoggedCard({ logType, perHand, number, warmup, values, exerciseN
           {pr ? tpl(t.record, { value: <Load values={values} logType={logType} perHand={perHand} /> }) : moment}
         </p>
       )}
-      <div className="flex min-w-0 items-center gap-2">
-        <CheckIcon aria-hidden size={20} weight="bold" className="shrink-0 text-success" />
-        <span className="flex min-w-0 shrink items-center gap-1 truncate text-[16px] leading-tight font-medium text-ink-2">{title}</span>
-        <span aria-hidden className="shrink-0 text-ink-3">
-          ·
-        </span>
+      {other && (
+        <p className="flex min-w-0 items-center gap-2 pt-1 text-[16px] leading-tight font-medium text-ink-2">
+          <CheckIcon aria-hidden size={20} weight="bold" className="shrink-0 text-success" />
+          <span className="flex min-w-0 items-center gap-1 whitespace-nowrap">{other}</span>
+        </p>
+      )}
+      <div className={cn('flex min-w-0 items-center', narrow ? 'gap-1.5' : 'gap-2')}>
+        {!other && (
+          <>
+            <CheckIcon aria-hidden size={20} weight="bold" className="shrink-0 text-success" />
+            <span className="flex min-w-0 shrink items-center gap-1 truncate text-[16px] leading-tight font-medium text-ink-2">{title}</span>
+            {!narrow && (
+              <span aria-hidden className="shrink-0 text-ink-3">
+                ·
+              </span>
+            )}
+          </>
+        )}
         {showLoad && (
           <>
             <button
@@ -89,7 +102,8 @@ export function LoggedCard({ logType, perHand, number, warmup, values, exerciseN
               aria-label={unknownWeight ? undefined : t.loggedWeightA11y}
               data-logged-weight=""
               className={cn(
-                'press inline-flex min-h-12 shrink-0 items-center gap-1 rounded-md px-2 text-[18px] font-semibold active:bg-press',
+                'press inline-flex min-h-12 shrink-0 items-center gap-1 rounded-md text-[18px] font-semibold active:bg-press',
+                narrow ? 'px-1' : 'px-2',
                 unknownWeight ? 'border-2 border-dashed border-ink/50 text-ink' : 'text-ink underline decoration-ink-3 decoration-1 underline-offset-4',
               )}
             >

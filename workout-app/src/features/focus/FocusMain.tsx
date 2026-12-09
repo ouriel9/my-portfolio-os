@@ -144,10 +144,11 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
 
   /* ── the shrink order (§3.1): grow the level until the column fits, never scroll ── */
   const col = useRef<HTMLDivElement>(null)
+  const heroZone = useRef<HTMLDivElement>(null)
   const topRef = useRef<HTMLDivElement>(null)
   useTopBarInset(topRef)
   const shrinkKey = `${w}x${h}|${s.kind}|${s.lv.nextExercise}|${s.lv.intro}|${s.lv.late}|${s.lv.started}|${!!s.logged}|${live?.watch ?? ''}`
-  const shrink = useShrink(col, shrinkKey)
+  const shrink = useShrink(col, heroZone, shrinkKey)
 
   /* ── actions ── */
   const openDetails = () => navigate(routes.focusDetails)
@@ -375,11 +376,12 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
                 memo={stationMemo}
                 firstTime={firstTime}
                 showValues={s.kind === 'rest'}
+                now={s.kind !== 'rest'}
                 compact={narrow || shrink >= 3}
                 onDetails={openDetails}
               />
             )}
-            <div data-hero-zone="" className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2">
+            <div ref={heroZone} data-hero-zone="" className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2">
               {s.kind === 'rest' && (
                 <ClockHero sec={s.restLeftSec} px={heroPx} scale={s.lv.nextExercise ? 0.85 : 1} tone={s.lv.last10 ? 'last10' : 'ink'} label={t.restLeft} />
               )}
@@ -784,7 +786,7 @@ function useFreshUntil(until: number): boolean {
  * the column still overflows (1 button 176 · 2 sparkline · 3 hero 120 · 4 sub-line · 5 recovery ·
  * 6 watch strip → chip). Starts over when the viewport or the state's shape changes.
  */
-function useShrink(col: React.RefObject<HTMLDivElement | null>, key: string): number {
+function useShrink(col: React.RefObject<HTMLDivElement | null>, zone: React.RefObject<HTMLDivElement | null>, key: string): number {
   const [level, setLevel] = useState(0)
   const [k, setK] = useState(key)
   if (k !== key) {
@@ -794,9 +796,18 @@ function useShrink(col: React.RefObject<HTMLDivElement | null>, key: string): nu
   useLayoutEffect(() => {
     const el = col.current
     if (!el || level >= MAX_SHRINK) return
-    if (el.scrollHeight > el.clientHeight + 1) setLevel((l) => Math.min(MAX_SHRINK, l + 1))
+    if (el.scrollHeight > el.clientHeight + 1 || crowded(zone.current)) setLevel((l) => Math.min(MAX_SHRINK, l + 1))
   })
   return level
+}
+
+/** The hero zone is squeezed: its content (centred, so it spills both ways) needs more than the zone minus an 8 px breath. */
+function crowded(zone: HTMLDivElement | null): boolean {
+  const first = zone?.firstElementChild
+  const last = zone?.lastElementChild
+  if (!zone || !first || !last) return false
+  const content = last.getBoundingClientRect().bottom - first.getBoundingClientRect().top
+  return zone.clientHeight < content + 8
 }
 
 /** The polite live region's text: one line per state change (§3.12). */

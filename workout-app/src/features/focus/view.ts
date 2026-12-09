@@ -336,14 +336,15 @@ export function repsPlausibility(r: number, repMax: number | null): Plausibility
 /* ───────────────────────── v3: copy helpers (§3.6, §3.10) ───────────────────────── */
 
 const HE_ORDINALS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שביעי'] as const
+const EN_ORDINALS = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh'] as const
 
 /**
  * The DONE line's ordinal: "אימון שלישי השבוע" agrees with "אימון" (masculine), 1 to 7. Null from
- * 8 on and in English (both use the number, `doneWeekN`).
+ * 8 on (the number, `doneWeekN`). English: "Third workout this week".
  */
 export function weekOrdinal(n: number, locale: Locale): string | null {
-  if (locale !== 'he' || !Number.isInteger(n) || n < 1) return null
-  return HE_ORDINALS[n - 1] ?? null
+  if (!Number.isInteger(n) || n < 1) return null
+  return (locale === 'he' ? HE_ORDINALS : EN_ORDINALS)[n - 1] ?? null
 }
 
 /** Where a log came from, for the undo caption ("סט 3 נרשם מההתראה"); null for the app itself. */

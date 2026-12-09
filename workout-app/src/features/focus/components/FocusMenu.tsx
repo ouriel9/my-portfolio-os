@@ -117,7 +117,7 @@ export function ReplaceSheet({
     onPick(id)
   }
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title={t.replaceTitleV3} description={L.text(current.name)} contentClassName="px-0" fullHeight>
+    <Sheet open={open} onOpenChange={onOpenChange} title={t.replaceTitleV3} description={L.text(current.name)} contentClassName="px-0">
       <div data-replace-sheet="" className="flex flex-col gap-4 pb-2">
         {original && (
           <ListGroup>
@@ -136,7 +136,7 @@ export function ReplaceSheet({
         <ListGroup>
           <ListRow
             icon={<MagnifyingGlassIcon />}
-            label={t.swap}
+            label={t.replaceSearch}
             onClick={() => {
               onOpenChange(false)
               onSearch()

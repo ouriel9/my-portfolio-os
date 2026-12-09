@@ -279,7 +279,8 @@ describe('copy helpers', () => {
     expect(weekOrdinal(8, 'he')).toBeNull()
     expect(weekOrdinal(0, 'he')).toBeNull()
     expect(weekOrdinal(2.5, 'he')).toBeNull()
-    expect(weekOrdinal(3, 'en')).toBeNull()
+    expect(weekOrdinal(3, 'en')).toBe('Third')
+    expect(weekOrdinal(8, 'en')).toBeNull()
   })
 
   it('formats clocks and names the undo source', () => {
