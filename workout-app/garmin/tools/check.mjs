@@ -32,7 +32,8 @@
 //   8. The button map (V3-WORKOUT-UX §2.8) and the menu (owner directive 2):
 //      tools/button-map.test.mjs runs every cell of source/ButtonMap.mc and
 //      tools/menu-model.test.mjs every menu row and START label of source/MenuModel.mc;
-//      UP is tracked by press and release, and every menu comes from MenuModel.
+//      UP is tracked by press and release, and every menu comes from MenuModel;
+//      tools/auto-edge.test.mjs runs the auto-pace edge resend of source/AutoEdge.mc.
 //
 // Usage: node workout-app/garmin/tools/check.mjs   (exit code 1 on any error)
 // Its own regression test: node workout-app/garmin/tools/check-mutations.mjs
@@ -663,9 +664,9 @@ const ascii = (t) => /^[\x20-\x7e]*$/.test(t)
   }
 }
 
-// ---- 8. the button map and the menu --------------------------------------------
+// ---- 8. the button map, the menu and the auto-edge resend ----------------------
 
-for (const [test, file] of [['tools/button-map.test.mjs', 'ButtonMap.mc'], ['tools/menu-model.test.mjs', 'MenuModel.mc']]) {
+for (const [test, file] of [['tools/button-map.test.mjs', 'ButtonMap.mc'], ['tools/menu-model.test.mjs', 'MenuModel.mc'], ['tools/auto-edge.test.mjs', 'AutoEdge.mc']]) {
   const r = spawnSync(process.execPath, [join(GARMIN, test)], { encoding: 'utf8' })
   if (r.status !== 0) {
     for (const line of `${r.stdout}${r.stderr}`.split('\n').filter((l) => l.includes('✗') || /Error/.test(l))) err(file, line.trim())

@@ -771,7 +771,9 @@ these rules; the requests are in `docs/v3-requests/focus-app.md`.
   (or UP) the menu.
 - **Local countdown:** the watch counts from the last state (`el`, `rl`, `d`). At zero it vibrates
   (§9.5), waits 1.5 s for a state that moves past that boundary, then sends `ae {sk}` (hold) or `as {sk}`
-  (countdown) once per `sk` and phase.
+  (countdown) once per `sk` and phase. A state after that send that still shows the same `sk` and
+  phase (the edge was lost on the way) sends it again 5 s after the last send, 3 sends in all
+  (`source/AutoEdge.mc`, run in Node by `tools/auto-edge.test.mjs`).
 - **Vibration (§9.5):** hold starts → 1 short; a PNF cue offset → 1 short; hold ends before a side switch
   → 2 short; countdown ends into a new item → 1 long; session done → 3 long (at the last hold's 0, once;
   the DONE state then adds none). A boundary the phone crosses first (its count ran ahead, or a press on

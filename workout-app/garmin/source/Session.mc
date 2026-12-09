@@ -84,6 +84,9 @@ class Session {
     private var _edgeKey as Number = -1;  // auto pace: the hold or countdown (sk, phase) that hit 0
     private var _edgeAt as Number = 0;
     private var _edgeSent as Number = -1; // ... whose ae / as went out
+    private var _edgeSends as Number = 0; // ... how many times (AutoEdge.MAX_SENDS at most)
+    private var _edgeSentAt as Number = 0; // ... the last time
+    private var _stateAt as Number = 0;   // System.getTimer() when the last state was applied
     private var _cueKey as Number = -1;
     private var _cueNext as Number = 0;   // the next cue of this hold to buzz
     private var _wasAuto as Boolean = false;
@@ -502,6 +505,7 @@ class Session {
         _wt0 = Proto.num(d["wt"], 0) + late;
         rev = rv;
         _recvAt = now;
+        _stateAt = now;
         _cntAt = now;
         _lastTs = ts;
         hasState = true;
@@ -796,7 +800,7 @@ class Session {
     // ---- Auto pace (V3-SPEC §9.6, V3-CONTRACTS §14.5) -------------------------
     // The watch counts the hold and the countdown down from the last state. At 0 it vibrates
     // (§9.5), waits EDGE_WAIT_MS for a state that moved on, then sends `ae` / `as` with the
-    // step key, once per (sk, phase). The phone applies it only while its cursor is still
+    // step key, once per (sk, phase), and again (AutoEdge) while the phone's states still show it. The phone applies it only while its cursor is still
     // there, so whichever side advances first wins.
 
     // Milliseconds left in the hold or the countdown; null outside them.
@@ -859,8 +863,12 @@ class Session {
             _dirty = true;
             return;
         }
-        if (_edgeSent != key && !_rolled && now - _edgeAt >= EDGE_WAIT_MS && _holdUntil == null) {
+        if (!_rolled && now - _edgeAt >= EDGE_WAIT_MS && _holdUntil == null
+                && AutoEdge.due(key, _edgeSent, _edgeSends, _edgeSentAt, _stateAt, now)) {
+            // the first send, or again: a state after it still shows this hold or countdown
+            _edgeSends = _edgeSent == key ? _edgeSends + 1 : 1;
             _edgeSent = key;
+            _edgeSentAt = now;
             _link.send(Proto.cmdSk(phase == Proto.PH_WORKING ? "ae" : "as", null, rev, sk));
             hold(now);
             rollOver(now);
