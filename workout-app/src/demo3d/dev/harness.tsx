@@ -11,6 +11,8 @@
  *
  * Extra params: w, h (canvas px), bg (CSS colour or 'transparent'), hl=0 (no
  * muscle highlight), preset=<front|side|back|top|three-quarter>, speed.
+ * Anatomy (dev/anatomy.tsx): anatomy=<clay|muscles|work>, debug=<uv|regions|fibre|slots>, loa=1
+ * (lines of action + length readout), splits=1 (show reasoning splits); also on `sheet`.
  * Sets `window.__demoReady = true` once everything has rendered.
  */
 import { StrictMode, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -23,6 +25,11 @@ import { formatReport, validateClip } from '../rig/validate'
 import type { EvaluatedFrame } from '../clips/evaluate'
 import { presetAngles, type CameraPreset } from '../scene/fit'
 import type { MuscleId } from '@/core/types'
+import { clipWorkMap } from '@/data/anatomy'
+import type { AnatomyDebug, AnatomyMode } from '../rig/mannequin-view'
+import type { SolvedPose } from '../rig/pose'
+import type { AnatomyHit } from '../anatomy/hit'
+import { AnatomyLines, AnatomyPanel } from './anatomy'
 
 declare global {
   interface Window {
@@ -66,6 +73,12 @@ function highlightParam() {
   const list = (x: string) => x.split(',').filter(Boolean) as MuscleId[]
   return { primary: list(p), secondary: list(s) }
 }
+
+const anatomyMode = (q.get('anatomy') as AnatomyMode | null) ?? undefined
+const anatomyDebug = (q.get('debug') as AnatomyDebug | null) ?? undefined
+const anatomyDev = !!anatomyMode || !!anatomyDebug || q.get('loa') === '1'
+
+const showSplits = q.get('splits') === '1'
 
 function List() {
   useEffect(() => {
@@ -145,7 +158,11 @@ function Single({ clipId }: { clipId: string }) {
   const [active, setActive] = useState(q.get('active') !== '0')
   const [resetKey, setResetKey] = useState(0)
   const live = useRef<HTMLPreElement>(null)
+  const pose = useRef<SolvedPose | null>(null)
+  const [tap, setTap] = useState<AnatomyHit | null>(null)
+  const workMap = useMemo(() => clipWorkMap(clipId), [clipId])
   const onEvaluate = useCallback((e: EvaluatedFrame) => {
+    pose.current = e.solved
     if (!live.current) return
     const d = e.solved.diagnostics
     const a = e.solved.angles
@@ -196,9 +213,16 @@ function Single({ clipId }: { clipId: string }) {
           ;(events as { lastView?: unknown }).lastView = v
         }}
         onClipError={(err, id) => events.clipErrors.push(`${id}: ${(err as Error).message}`)}
+        anatomy={anatomyMode}
+        anatomyDebug={anatomyDebug}
+        workMap={workMap}
+        showReasoningSplits={showSplits}
+        onFigureTap={anatomyDev ? setTap : undefined}
       >
         <InfoProbe />
+        {q.get('loa') === '1' && <AnatomyLines pose={pose} />}
       </DemoCanvas>
+      {anatomyDev && <AnatomyPanel pose={pose} tap={tap} />}
       <pre
         ref={live}
         style={{ position: 'absolute', left: 8, top: 6, margin: 0, font: '11px ui-monospace, monospace', color: '#444' }}
@@ -258,6 +282,7 @@ function Sheet({ clipId }: { clipId: string }) {
   const cell = num('cell') ?? 300
   const bg = q.get('bg') ?? '#ece8e3'
   const views = useMemo(() => sheetViews(clipId), [clipId])
+  const sheetMap = useMemo(() => clipWorkMap(clipId), [clipId])
   const cells = useMemo(() => SHEET_T.flatMap((t) => views.map((v) => ({ t, ...v, key: `${t}|${v.az}` }))), [views])
   const [idx, setIdx] = useState(0)
   const [shots, setShots] = useState<Record<string, string>>({})
@@ -307,6 +332,10 @@ function Sheet({ clipId }: { clipId: string }) {
             onReady={() => setReady(true)}
             highlight={highlightParam()}
             preserveDrawingBuffer
+            anatomy={anatomyMode}
+            anatomyDebug={anatomyDebug}
+            workMap={sheetMap}
+            showReasoningSplits={showSplits}
           >
             {ready && <Grabber want={cur.key} onShot={onShot} />}
           </DemoCanvas>
