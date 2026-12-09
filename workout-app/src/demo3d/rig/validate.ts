@@ -2,7 +2,8 @@
  * Clip validator: samples a clip over its loop and reports anything that would
  * look wrong on screen — unreachable targets, joints at their limits, hands
  * off their handles, feet through the floor, elbows/knees flipping, NaNs,
- * knees not tracking the toes, and prop-specific inconsistencies.
+ * knees not tracking the toes, and prop-specific inconsistencies; and, for
+ * clips that declare `expect`, joint ranges and bar paths (clips/rom.ts).
  *
  * Used by `validate.test.ts` (CI) and the dev harness overlay.
  */
@@ -12,8 +13,9 @@ import { landmark } from './landmarks'
 import { evaluateClip } from '../clips/evaluate'
 import type { AnyClip } from '../clips/types'
 import type { PropModel } from '../props/types'
+import { checkClipExpectations } from '../clips/rom'
 
-export type IssueKind = 'nan' | 'reach' | 'clamp' | 'warning' | 'contact' | 'floor' | 'flip' | 'knee' | 'prop'
+export type IssueKind = 'nan' | 'reach' | 'clamp' | 'warning' | 'contact' | 'floor' | 'flip' | 'knee' | 'prop' | 'rom'
 
 export interface ValidationIssue {
   t: number
@@ -160,6 +162,11 @@ export function validateClip(clip: AnyClip, opts: ValidateOptions = {}): Validat
     prev = s
   }
   if (prev && first) checkFlips(prev, first, 1, push)
+
+  // documented ranges of motion and bar paths (V3-SPEC §8.8); a waived expectation is reported elsewhere (rom.test.ts)
+  for (const r of checkClipExpectations(clip)) {
+    if (!r.ok && !r.waived) push({ t: r.t, kind: 'rom', message: r.message, value: r.value })
+  }
 
   return {
     clipId: clip.id,
