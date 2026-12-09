@@ -116,6 +116,8 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
   const lastLogged = done ? lastLoggedSet(plan, state) : null
   const lastRow = lastLogged ? c.sets.find((x) => x.id === lastLogged.setId) : undefined
   const lastEx = lastLogged ? plan.exercises[lastLogged.exerciseIndex] : null
+  // The undo chip stays while there is a step to undo (the full log can cut the history).
+  const lastStep = state.history[state.history.length - 1]
 
   const column = useRef<HTMLDivElement>(null)
   // The top bar (with the status bar above it) publishes its height: top toasts sit below it,
@@ -239,10 +241,9 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
         <div className="flex min-h-12 items-center justify-between gap-2">
           <div className="min-w-0 flex-1">
             <UndoChip
-              id={c.undoChip?.id ?? null}
-              text={c.undoChip ? undoText(c.undoChip.transition, plan, t, L.text) : ''}
+              id={lastStep ? (c.undoChip?.id ?? null) : null}
+              text={c.undoChip?.transition && c.undoChip.entry === lastStep ? undoText(c.undoChip.transition, plan, t, L.text) : ''}
               onUndo={() => c.dispatch({ type: 'UNDO' })}
-              onTimeout={c.dismissUndo}
             />
           </div>
           <SwipeUp onSwipe={openDetails}>

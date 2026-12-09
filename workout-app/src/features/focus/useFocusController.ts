@@ -80,6 +80,7 @@ import {
   type FocusEvent,
   type FocusPlan,
   type FocusState,
+  type FocusUndoEntry,
   type FocusValues,
 } from './machine'
 import { toSessionPlan, toSnapshot } from './sessionPlan'
@@ -103,7 +104,10 @@ export interface ExerciseInfo {
 
 export interface UndoChipState {
   id: number
-  transition: Transition
+  /** What the step did; null for a step from before this screen opened (a reload, back from the full log). */
+  transition: Transition | null
+  /** The undo entry it names (a later cut of the history makes the text generic). */
+  entry: FocusUndoEntry | null
 }
 
 export interface FocusController {
@@ -492,7 +496,7 @@ export function useFocusController(session: Session): FocusController {
       if (event.type === 'UNDO') setUndoChip(null)
       else {
         const tr = transitionOf(p, s, r.state, event)
-        if (tr) setUndoChip({ id: event.at, transition: tr })
+        if (tr) setUndoChip({ id: event.at, transition: tr, entry: r.state.history[r.state.history.length - 1] ?? null })
       }
       perform(r.effects, p, r.state)
     },
@@ -547,6 +551,8 @@ export function useFocusController(session: Session): FocusController {
       const { state: s, action } = restoreRestTimer(restored, timer, now)
       prevPlanRef.current = plan
       commit(s)
+      // Undo stays one tap away after a reload: the chip for the last step still in the history.
+      if (s.history.length) setUndoChip({ id: 0, transition: null, entry: null })
       if (action.type === 'align') alignTimer(action.endsAt, restMetaFor(plan, s, localeRef.current, settingsRef.current.units))
       else if (action.type === 'stop') stopTimer()
       return

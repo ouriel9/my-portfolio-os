@@ -170,15 +170,13 @@ export function RestBar({ fraction, className }: { fraction: number; className?:
 
 /* ───────────────────────── Undo chip ───────────────────────── */
 
-export const UNDO_CHIP_MS = 6000
-
-export function UndoChip({ id, text, onUndo, onTimeout }: { id: number | null; text: string; onUndo: () => void; onTimeout: () => void }) {
+/**
+ * One tap undoes the last step (spec §5: always one tap away). It stays until the next step
+ * replaces it or an undo clears it; no timeout. It sits in the bottom row, so it never covers
+ * content. `text` names the step; empty (a step from before a reload) = the plain "Undo".
+ */
+export function UndoChip({ id, text, onUndo }: { id: number | null; text: string; onUndo: () => void }) {
   const t = useStrings(focusStrings)
-  useEffect(() => {
-    if (id == null) return
-    const h = setTimeout(onTimeout, UNDO_CHIP_MS)
-    return () => clearTimeout(h)
-  }, [id, onTimeout])
   return (
     <AnimatePresence initial={false} mode="popLayout">
       {id != null && (
@@ -189,7 +187,7 @@ export function UndoChip({ id, text, onUndo, onTimeout }: { id: number | null; t
             tapHaptic()
             onUndo()
           }}
-          aria-label={t.undoA11y(text)}
+          aria-label={text ? t.undoA11y(text) : t.undoLast}
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, transition: exit.fast }}
@@ -198,10 +196,14 @@ export function UndoChip({ id, text, onUndo, onTimeout }: { id: number | null; t
         >
           <DirIcon icon={ArrowCounterClockwiseIcon} size={20} weight="bold" aria-hidden className="shrink-0" />
           <span className="shrink-0">{t.undo}</span>
-          <span aria-hidden className="text-ink-3">
-            ·
-          </span>
-          <span className="min-w-0 truncate font-normal text-ink-2">{text}</span>
+          {text && (
+            <>
+              <span aria-hidden className="text-ink-3">
+                ·
+              </span>
+              <span className="min-w-0 truncate font-normal text-ink-2">{text}</span>
+            </>
+          )}
         </m.button>
       )}
     </AnimatePresence>
