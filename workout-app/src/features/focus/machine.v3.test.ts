@@ -299,3 +299,36 @@ describe('REOPEN (W3-A13): back to the skipped sets from DONE', () => {
     expect(focusReducer(plan, done, { type: 'REOPEN', at: T0 + 30_000, setId: 'nope' }).state).toBe(done)
   })
 })
+
+describe('SKIP_EXERCISE repeated (the stretch screen\'s "finish now")', () => {
+  /** The screen counts the exercises that still have an open set and dispatches that many skips. */
+  const exercisesLeft = (s: FocusState) => plan.exercises.filter((e) => e.sets.some((x) => !s.status[x.setId])).length
+  const finishNow = (s: FocusState) => {
+    const events: FocusEvent[] = []
+    for (let i = 0; i < exercisesLeft(s); i++) events.push({ type: 'SKIP_EXERCISE', at: T0 + 10_000 + i * 1_000 })
+    return run(s, ...events).state
+  }
+
+  it('from the first set: every exercise is skipped, one history step each, and the cursor is DONE', () => {
+    const s0 = initFocusState(plan, T0)
+    expect(exercisesLeft(s0)).toBe(3)
+    const s = finishNow(s0)
+    expect(s.cursor.phase).toBe('done')
+    for (const id of ['b1', 'b2', 'b3', 'c1', 'p1']) expect(s.status[id]).toBe('skipped')
+    expect(s.history).toHaveLength(s0.history.length + 3)
+  })
+
+  it('half way: what was logged stays logged, a finished exercise is not counted, and an extra skip past DONE changes nothing', () => {
+    // bench logged in full, then finish now with curl and plank left
+    let s = initFocusState(plan, T0)
+    s = run(s, LOG(T0 + 40_000, 'b1'), LOG(T0 + 170_000, 'b2'), LOG(T0 + 300_000, 'b3')).state
+    expect(exercisesLeft(s)).toBe(2)
+    const done = finishNow(s)
+    expect(done.cursor.phase).toBe('done')
+    expect(done.status.b1).toBe('done')
+    expect(done.status.b3).toBe('done')
+    expect(done.status.c1).toBe('skipped')
+    expect(done.status.p1).toBe('skipped')
+    expect(focusReducer(plan, done, { type: 'SKIP_EXERCISE', at: T0 + 400_000 }).state).toBe(done)
+  })
+})

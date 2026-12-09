@@ -276,6 +276,30 @@ test('the done view: items done and skipped, the week against 5:00, felt tight; 
   expect(JSON.stringify(marks)).toContain('hip-flexors')
 })
 
+test('"finish now" in the menu skips every item still open, in one go, and lands on DONE with the first item kept', async ({ page }) => {
+  await page.clock.install()
+  await onboard(page, { startMode: 'focus' })
+  await startRoutine(page, 'routine-quick-5')
+  await inState(page, 'prep')
+  const first = await itemName(page).innerText()
+  // Let the first item run to its end (both rounds), so one item is done and two are still open.
+  for (let i = 0; i < 40 && (await itemName(page).innerText()) === first; i++) await waitOut(page)
+  await expect(itemName(page)).not.toHaveText(first)
+  await page.clock.runFor(4_100)
+  await page.locator('[data-utility="more"]').click()
+  await page
+    .locator('[data-stretch-menu]')
+    .getByRole('button', { name: /סיום עכשיו/ })
+    .click()
+  await inState(page, 'done')
+  const done = page.locator('[data-stretch-done]')
+  // One item done (its two rounds); the other two items are skipped as a whole: 3 holds (2 + 1).
+  await expect(done).toHaveAttribute('data-skips', '3')
+  await expect(done).toContainText('פריט אחד')
+  await expect(done).toContainText('3 דולגו')
+  await expectNoHorizontalScroll(page)
+})
+
 test('after a lifting workout, DONE offers the cool-down; Start saves the workout and opens the cool-down in focus mode', async ({ page }) => {
   await page.clock.install()
   await onboard(page, { startMode: 'focus' })

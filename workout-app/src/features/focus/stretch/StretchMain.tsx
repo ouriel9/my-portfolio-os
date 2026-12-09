@@ -105,11 +105,9 @@ export function StretchMain({ session, c }: { session: Session; c: FocusControll
   }
   const finishNow = () => {
     // Skips what is left, item by item, so DONE shows what was done and the back button can undo it.
-    for (let i = 0; i < plan.exercises.length; i++) {
-      const st = c.state
-      if (!st || st.cursor.phase === 'done') break
-      c.dispatch({ type: 'SKIP_EXERCISE' })
-    }
+    // Each dispatch runs on the controller's latest state; one past DONE changes nothing.
+    const left = plan.exercises.filter((e) => e.sets.some((x) => !state.status[x.setId])).length
+    for (let i = 0; i < left; i++) c.dispatch({ type: 'SKIP_EXERCISE' })
   }
   const backToSkipped = () => {
     let k = 0
