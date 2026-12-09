@@ -12,7 +12,7 @@
 - Proposal: `const imported = isImported(activity)` (`@/core/importDedupe`); pass `readOnly` /
   `disabled` to those fields when `imported`; he: "הזמן, המרחק, הדופק והקלוריות מגיעים מ-Garmin; ייבוא
   מאוחר יותר עשוי לעדכן אותם." en as above.
-- Status: open
+- Status: applied in 3d05605 (`locked` in `ActivityFormPage` and `TypeFields`; `withoutDeviceFields` in `lib/draft.ts`; e2e in `imports.spec.ts`)
 
 ## Fold the import rows into "Watch and controls" once that group is rebuilt
 - What: V3-SPEC §10.2 row 22 lists the Health Connect row, its status, the auto types and the FIT / ZIP
@@ -25,4 +25,4 @@
   `@/features/imports/components/shared`), `{file.input}` after the group, the old-Android line
   (`isOldAndroid(status)` → `importStrings.oldAndroid`) as part of the group footer, and drop
   `<GarminImportSection />` from `SettingsPage.tsx`.
-- Status: open
+- Status: applied in 30a0707 (`WatchSection` renders `GarminImportRows`; `GarminImportSection` removed; e2e checks the rows sit in "שעון ושליטה")

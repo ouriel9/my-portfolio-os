@@ -20,7 +20,7 @@
   exercise (`missing`, `kind`, `group`). The derived lists are cached per exercise id. The list of
   changes the switch's explainer sheet must show (§8.4) is `ALL_CHANGES` (with he / en reasons), from
   the same module. The full comparison is `docs/v3-research/derived-lists.md`.
-- Status: open
+- Status: applied in e14119e (`weekMuscleRows` in `src/features/progress/lib/weekVolume.ts`, test `weekVolume.test.ts`)
 
 ## V3-SPEC §8.4: the change list is longer than the spec says
 - What: add the 11 changes below to the list in §8.4, and drop the sentence from [reg §7] that says
@@ -41,7 +41,7 @@
 
   The §8.3 row-grade count (2 A, 26 B, 11 weak, 5 reasoning only) matches the maps: 2 A, 26 B and
   16 C, of which 8 are contested.
-- Status: open
+- Status: applied in 5f2f53e (the 11 changes are in `docs/V3-SPEC.md` §8.4)
 
 ## Network: PubMed and PMC answer with a bot check
 - What: from this sandbox, `pubmed.ncbi.nlm.nih.gov` and `pmc.ncbi.nlm.nih.gov` return a
@@ -66,7 +66,7 @@
   mode?: 'clay' | 'muscles' | 'work'
   ```
   and in `src/ui/diagrams/DiagramView.tsx` (its owner) pass `anatomy={spec.mode}` to `PoseStill`.
-- Status: open
+- Status: applied in 5455cd1 (`mode` on the pose variant, `anatomy={spec.mode}` in `DiagramView`, test `DiagramView.test.tsx`). Left for the content lane: `scripts/cue-rules.mjs` `unknownKeys` for a pose diagram does not list `mode` yet, so a cue JSON that sets it fails the cue check until it does
 
 ## V3-SPEC §8.1: the data texture is 80 × 40, not 80 × 32
 - What: reword "an 80 × 32 RGBA8 data texture" to "80 × 40: the 80 × 32 work tiles, one row for the
@@ -83,7 +83,7 @@
   quadriceps) each have their own architecture, so one row per muscle was not enough. Switching
   exercise still rewrites only rows 0–32 (about 10.5 KB); the whole texture is 12.8 KB.
 - Proposal: the wording above. Code: `src/demo3d/anatomy/workTexture.ts`, `src/demo3d/anatomy/pattern.ts`.
-- Status: open (was "80 × 36", then "80 × 39"; superseded)
+- Status: applied in 5f2f53e (`docs/V3-SPEC.md` §8.1 says 80 × 40)
 
 ## Settings → Training: mount `AnatomySettings`
 - What: the anatomy rows of Settings (V3-SPEC §10.3 row 31): "Count volume from the work map" with
@@ -121,7 +121,7 @@
   to "Stop when the forearms point clearly down past parallel, the bar a few centimetres above the
   hairline, and you feel a strong stretch in the back of the arm." Then the check becomes
   `elbowFlex end 110…130`, and the clip owner removes the waiver (`rom.test.ts` fails until then).
-- Status: open
+- Status: applied in 537c5f9 (cue text EN / HE and `src/data/exercises.generated.ts` regenerated). The anatomy lane removes the waiver in `src/demo3d/rom.test.ts` (W3-X04); that file is not in this lane's paths
 
 ## Decline bench (improvised): feet on the floor force about 45° of hip extension
 - What: the setup text has the feet "wide on the floor on either side of the plate stack, knees bent
@@ -139,7 +139,7 @@
   80–90° (or hook them under the rollers of a dedicated decline bench)". Raising the knees about
   30 cm brings the hip near neutral, at about 0–10° of extension (computed). The clip owner then
   re-poses the legs and props and removes the waiver.
-- Status: open
+- Status: applied in 537c5f9 (setup card, "lock-feet-first" cue and detail, EN / HE; `src/data/exercises.generated.ts` regenerated). The anatomy lane re-poses the legs and props and removes the waiver in `src/demo3d/rom.test.ts` (W3-X04)
 
 ## Stretch stills: show them in the stretch hold and the Stretching list
 - What: the stretch stills (V3-SPEC §9.7, decision 40 (א)) are committed: 53 WebP images (640 px,
@@ -165,7 +165,7 @@
   the lats, is drawn in the clay look with a tint until the layer draws them), regenerate with
   `node scripts/stretch-stills.mjs` (its own Vite on port 5235) and commit the images and
   `stretchStills.data.ts`.
-- Status: open
+- Status: applied in e72cb5a and a44cf55 (`StretchStill` in the Stretching list, the routine page, the item sheet and the focus hold; stills show in `e2e/stretch-screens.spec.ts`)
 
 ## Hip skinning: the torso's bottom cap swings out behind the hips in deep hip flexion
 - What: with the hip flexed past about 90° and the knees nearly straight (the Romanian deadlift's

@@ -62,7 +62,7 @@
   export const SHARED_IDS: Readonly<Record<number, readonly IdBlockName[]>> = { 7302: ['restTimer', 'workoutSession'] }
   // test: const outside = found.filter(({ n, block }) => !inBlock(NOTIFICATION_ID_BLOCKS[block], n) && !SHARED_IDS[n]?.includes(block))
   ```
-- Status: open
+- Status: declined: `WorkoutNotifications.ID_ALERT` reuses `RestTimerNotifications.ID_FINISHED` instead (one class owns 7302 at a time, V3-WORKOUT-UX §4.10), so `notificationIds.ts` and its test need no `SHARED_IDS`
 
 ## The Progress week card counts Garmin's calories for a workout the watch recorded
 - What: when a lifting session carries device calories (`session.metrics`), the week card's lifting
@@ -80,4 +80,4 @@
   const device = deviceEnergy(session, kg)?.active
   liftingKcal.set(session.id, device ?? sessionEnergy(session, sets, groupOf, bwAt, activities ?? [])?.kcal ?? 0)
   ```
-- Status: open
+- Status: applied in e14119e (`workoutKcal` in `src/features/progress/lib/weekVolume.ts`: Garmin's active kcal first, the estimate otherwise)
