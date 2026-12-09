@@ -454,3 +454,25 @@ test('Train "+" lists Stretching & mobility in English and opens the Stretching 
   await row.click()
   await expect(page).toHaveURL(/#\/stretching$/)
 })
+
+test('W3-A14: a run that ends in the future warns on the duration field and never blocks the save', async ({ page }) => {
+  await onboard(page)
+  const now = Date.now()
+  await page.evaluate(
+    (n) =>
+      new Promise<void>((resolve) => {
+        const open = indexedDB.open('forma')
+        open.onsuccess = () => {
+          const tx = open.result.transaction('activities', 'readwrite')
+          tx.objectStore('activities').put({ id: 'future-run', type: 'run', startedAt: n - 30 * 60_000, endedAt: n + 40 * 60_000, durationSec: 4200, source: 'manual', createdAt: n, updatedAt: n })
+          tx.oncomplete = () => resolve()
+        }
+      }),
+    now,
+  )
+  await page.goto('./#/activity/edit/future-run')
+  await page.reload()
+  await expect(page.getByText('סוף הפעילות בעתיד. בשמירה ההתחלה תוקדם, כך שהפעילות תסתיים עכשיו.')).toBeVisible()
+  await page.getByRole('button', { name: 'שמירה', exact: true }).click()
+  await expect(page).not.toHaveURL(/#\/activity\/edit\//)
+})

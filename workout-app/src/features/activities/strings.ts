@@ -434,7 +434,7 @@ export const activityStrings = defineStrings({
       manual: 'ידני',
       phone: 'סטופר בטלפון',
       watch: 'שעון',
-      'health-connect': 'מ-Garmin Connect דרך Health Connect',
+      'health-connect': 'מ-Garmin Connect דרך Health Connect',
       fit: 'מקובץ FIT של Garmin',
     },
     avgSpeed: 'מהירות ממוצעת',

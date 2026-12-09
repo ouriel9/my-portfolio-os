@@ -489,7 +489,7 @@ export const focusStrings = defineStrings({
     watchFailed: 'ההקלטה בשעון נכשלה',
     watchRecording: 'מקליט בשעון',
     watchHelpTitle: 'הקלטה בשעון',
-    watchHelpBody: 'צריך לפתוח את ספוטר בשעון לפני הסט הראשון. השעון מקליט דופק וקלוריות, ושומר את האימון ב-Garmin Connect כשהאימון נשמר כאן.',
+    watchHelpBody: 'צריך לפתוח את ספוטר בשעון לפני הסט הראשון. השעון מקליט דופק וקלוריות, ושומר את האימון ב-Garmin Connect כשהאימון נשמר כאן.',
     doneTitleV3: 'אימון {name} הושלם',
     doneTitlePlain: 'האימון הושלם',
     doneTitleSkips: 'האימון נגמר',

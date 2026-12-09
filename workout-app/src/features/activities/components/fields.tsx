@@ -371,7 +371,9 @@ export function ChoiceChips<V extends string>({
 
 /**
  * The 0–10 session effort with the modified CR-10 words under their anchors (§10.1 rows 3 and 10).
- * Never the 6–10 set RPE (X11). Two rows (0–5, 6–10) so every target stays ≥ 44 px wide at 360 px.
+ * Never the 6–10 set RPE (X11). Hebrew: two rows (0–5, 6–10). English: three rows of four, because
+ * "moderate" and "maximal" do not fit a sixth of 360 px and a word is never broken (W3-A20); every
+ * target stays ≥ 44 px wide.
  */
 export function EffortScale({
   value,
@@ -388,14 +390,15 @@ export function EffortScale({
 }) {
   const { locale } = useL()
   const word = (v: number) => EFFORT_ANCHORS.find((a) => a.value === v)?.name[locale] ?? null
-  const rows = [
-    [0, 1, 2, 3, 4, 5],
-    [6, 7, 8, 9, 10],
-  ]
+  const cols = locale === 'en' ? 4 : 6
+  const rows = [0, 1, 2].flatMap((r) => {
+    const row = Array.from({ length: 11 }, (_, v) => v).slice(r * cols, (r + 1) * cols)
+    return row.length ? [row] : []
+  })
   return (
     <div role="radiogroup" aria-label={labelId ? undefined : label} aria-labelledby={labelId} className="flex flex-col gap-2">
       {rows.map((row, r) => (
-        <div key={r} className="grid grid-cols-6 gap-2">
+        <div key={r} className={cn('grid gap-2', cols === 4 ? 'grid-cols-4' : 'grid-cols-6')}>
           {row.map((v) => {
             const on = value === v
             const w = word(v)
@@ -418,7 +421,7 @@ export function EffortScale({
               >
                 <span className="num text-label leading-none">{v}</span>
                 {w && (
-                  <span aria-hidden className={cn('w-full text-center text-caption leading-tight hyphens-auto [overflow-wrap:anywhere]', on ? 'text-on-primary' : 'text-ink-2')}>
+                  <span aria-hidden className={cn('w-full text-center text-caption leading-tight hyphens-manual break-normal', on ? 'text-on-primary' : 'text-ink-2')}>
                     {w}
                   </span>
                 )}

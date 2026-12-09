@@ -148,6 +148,7 @@ function RunFields(p: TypeFieldsProps) {
   const parts = useParts()
   const derived = derivedRunField(d)
   const durationErr = firstOf(p.errors, 'duration')
+  const durationWarn = firstOf(p.warnings, 'duration')
   return (
     <>
       <DistanceInput {...p} run />
@@ -158,6 +159,7 @@ function RunFields(p: TypeFieldsProps) {
         parts={['h', 'm', 's']}
         partLabels={parts}
         error={durationErr && p.message(durationErr)}
+        warning={durationWarn && p.message(durationWarn)}
         derived={derived === 'duration'}
         trailing={derived === 'duration' ? <span className="text-caption text-ink-3">{t.calculated}</span> : undefined}
         readOnly={p.locked}
