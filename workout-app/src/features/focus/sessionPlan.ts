@@ -23,6 +23,10 @@ export interface SessionPlanOptions {
   debugForceLive?: boolean
   garminRecord?: boolean
   earbudChime?: boolean
+  watchHeartRate?: boolean
+  openWatchApp?: boolean
+  /** 'stretch' for a stretching session; strength is the default and is not sent. */
+  activityKind?: 'strength' | 'stretch'
   /** This lifting workout's number in its week, from 1 (`weekNumber`). */
   weekNo?: number | null
   /** Station memo items per exerciseId (`exerciseMemos`). */
@@ -168,6 +172,9 @@ export function toSessionPlan(plan: FocusPlan, state: FocusState, opts: SessionP
     ...(opts.debugForceLive ? { debugForceLive: true } : {}),
     ...(opts.garminRecord != null ? { garminRecord: opts.garminRecord } : {}),
     ...(opts.earbudChime != null ? { earbudChime: opts.earbudChime } : {}),
+    ...(opts.watchHeartRate != null ? { watchHeartRate: opts.watchHeartRate } : {}),
+    ...(opts.openWatchApp != null ? { openWatchApp: opts.openWatchApp } : {}),
+    ...(opts.activityKind === 'stretch' ? { activityKind: 'stretch' as const } : {}),
     ...(opts.weekNo != null && opts.weekNo > 0 ? { weekNo: opts.weekNo } : {}),
   }
 }

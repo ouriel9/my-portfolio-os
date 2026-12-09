@@ -111,6 +111,12 @@ export interface SessionPlan {
   garminRecord?: boolean
   /** Settings.earbudChime: one rest-end chime in the earbuds on route NONE (§4.10). */
   earbudChime?: boolean
+  /** Settings.watchHeartRate: the watch streams heart rate and kcal (Garmin 2b, V3-SPEC §7.3). Absent = on. */
+  watchHeartRate?: boolean
+  /** Settings.openWatchApp: once per session, ask the watch to open Spotter after 20 s without it (§7.9). Absent = on. */
+  openWatchApp?: boolean
+  /** What the watch records: absent = strength training; 'stretch' = a stretching session (§7.4). */
+  activityKind?: 'strength' | 'stretch'
   /** This workout's number in the week (1 = the first lifting workout of the week), for the DONE text. */
   weekNo?: number
 }

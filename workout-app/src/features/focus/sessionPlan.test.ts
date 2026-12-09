@@ -184,8 +184,15 @@ describe('v3: plan and snapshot fields', () => {
     expect(p.steps[3]).not.toHaveProperty('memo')
     // Without the v3 options the plan is what v2 sent (plus the always-derived step fields).
     const old = toSessionPlan(plan, initFocusState(plan, T0), opts)
-    for (const k of ['notificationStyle', 'debugForceLive', 'garminRecord', 'earbudChime', 'weekNo']) expect(old).not.toHaveProperty(k)
+    for (const k of ['notificationStyle', 'debugForceLive', 'garminRecord', 'earbudChime', 'weekNo', 'watchHeartRate', 'openWatchApp', 'activityKind']) expect(old).not.toHaveProperty(k)
     expect(old.steps[0].incrementKg).toBeNull()
+  })
+
+  it('Garmin 2b: the heart-rate stream and the open request go as set; only a stretching session names its kind', () => {
+    const p = toSessionPlan(plan, initFocusState(plan, T0), { ...opts, watchHeartRate: false, openWatchApp: true, activityKind: 'strength' })
+    expect(p).toMatchObject({ watchHeartRate: false, openWatchApp: true })
+    expect(p).not.toHaveProperty('activityKind')
+    expect(toSessionPlan(plan, initFocusState(plan, T0), { ...opts, activityKind: 'stretch' })).toMatchObject({ activityKind: 'stretch' })
   })
 
   it('marks the step after a 0 s superset transition, not a drop set or an exercise change', () => {
