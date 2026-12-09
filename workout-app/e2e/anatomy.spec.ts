@@ -60,3 +60,74 @@ test('anatomy views: mode switch, legend, muscle list, region sheet, remembered 
 
   expect(errors, 'uncaught page errors').toEqual([])
 })
+
+/**
+ * Settings › Training › the anatomy rows (V3-SPEC §10.3 row 31, §8.4). The volume switch shows its
+ * change list before any number moves: switching it on opens the sheet and only "Turn on" sets it;
+ * off applies at once. The splits toggle changes the exercise page's muscle list.
+ *
+ * The rows come from `AnatomySettings`, which the integrator mounts in SettingsPage
+ * (docs/v3-requests/ana.md); until then this test skips itself.
+ */
+test('anatomy settings: volume switch with its change sheet, reasoning-only splits', async ({ page }) => {
+  test.setTimeout(150_000)
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await onboard(page)
+
+  await page.goto('./#/settings')
+  await expect(page.getByRole('heading', { level: 1, name: 'הגדרות' })).toBeVisible()
+  const volume = page.getByRole('switch', { name: /ספירת נפח לפי מפת העבודה/ })
+  test.skip((await volume.count()) === 0, 'AnatomySettings is not mounted in SettingsPage yet (docs/v3-requests/ana.md)')
+  await expect(volume).not.toBeChecked()
+  await expect(page.getByRole('button', { name: /מה משתנה/ })).toContainText('תרגילים')
+
+  // on: the change sheet first, the switch still off
+  await volume.click()
+  const sheet = page.getByRole('dialog', { name: 'ספירת נפח לפי מפת העבודה' })
+  await expect(sheet).toBeVisible()
+  await expect(sheet.getByTestId('anatomy-changes')).toContainText('שינויים')
+  await expect(sheet.getByRole('heading', { name: 'לחיצת רגליים 45°' })).toBeVisible()
+  await expect(sheet.getByText('לחיצת רגליים מגדילה את העכוז, אבל פחות מאשר את הרחבים.')).toBeVisible()
+  // closing without the button changes nothing
+  await page.keyboard.press('Escape')
+  await expect(sheet).toHaveCount(0)
+  await expect(volume).not.toBeChecked()
+
+  await volume.click()
+  await sheet.getByRole('button', { name: 'הפעלה', exact: true }).click()
+  await expect(sheet).toHaveCount(0)
+  await expect(volume).toBeChecked()
+  await page.reload()
+  await expect(volume).toBeChecked()
+
+  // off applies at once, no sheet
+  await volume.click()
+  await expect(volume).not.toBeChecked()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  // "What changes" opens the same sheet while off
+  await page.getByRole('button', { name: /מה משתנה/ }).click()
+  await expect(sheet.getByRole('button', { name: 'הפעלה', exact: true })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(sheet).toHaveCount(0)
+
+  // reasoning-only splits: the pushdown's long head drops from high (uniform) to medium (its split)
+  const splits = page.getByRole('switch', { name: /הצגת פיצולים משוערים/ })
+  await expect(splits).not.toBeChecked()
+  // the muscle list shows outside Clay; the view is remembered per device
+  await page.evaluate(() => localStorage.setItem('forma.demo3d.mode', 'work'))
+  const longHead = async () => {
+    await page.goto('./#/exercises/rope-triceps-pushdown')
+    const list = page.getByRole('region', { name: 'השרירים בתרגיל' })
+    await expect(list).toBeVisible({ timeout: 75_000 })
+    return list.getByRole('button', { name: /התלת-ראשי, הראש הארוך/ })
+  }
+  await expect(await longHead()).toContainText('גבוה')
+  await page.goto('./#/settings')
+  await splits.click()
+  await expect(splits).toBeChecked()
+  await expect(await longHead()).toContainText('בינוני')
+
+  expect(errors, 'uncaught page errors').toEqual([])
+})

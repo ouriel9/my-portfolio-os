@@ -68,23 +68,39 @@
   and in `src/ui/diagrams/DiagramView.tsx` (its owner) pass `anatomy={spec.mode}` to `PoseStill`.
 - Status: open
 
-## V3-SPEC §8.1: the data texture is 80 × 36, not 80 × 32
-- What: reword "an 80 × 32 RGBA8 data texture" to "80 × 36: the 80 × 32 work tiles, one row for the
-  v2 groups and three rows of static per-muscle parameters".
+## V3-SPEC §8.1: the data texture is 80 × 39, not 80 × 32
+- What: reword "an 80 × 32 RGBA8 data texture" to "80 × 39: the 80 × 32 work tiles, one row for the
+  v2 groups and six rows of static per-muscle parameters".
 - Where: `docs/V3-SPEC.md` §8.1 "Work map" (owned by the lead).
 - Why: §8.1 also moves `uPrim[22]` / `uSec[22]` into the texture; they need a row of their own (row 32:
   the clay highlight fades, or the group-level work map for muscles without a sheet yet). The static
-  parameters (architecture, fibre-line count, tendon fractions, pennation factor, groove width, deep
-  flag, belly profile) sit in rows 33–35 so the shader needs no per-muscle uniforms at all. Switching
-  exercise still rewrites only rows 0–32 (about 10.5 KB); the whole texture is 11.5 KB.
-- Proposal: the wording above. Code: `src/demo3d/anatomy/workTexture.ts`.
+  parameters sit in rows 33–38 so the shader needs no per-muscle uniforms at all: row 33 fibre-line
+  count, tendon fractions and the deep flag; row 34 the head (band) count, band ends and groove width;
+  row 35 the belly profile; rows 36–38 one row per head (architecture, pennation factor, raphe or
+  compartment count, local or whole-muscle pattern). The P1 heads (deltoid, triceps, quadriceps) each
+  have their own architecture, so one row per muscle was not enough. Switching exercise still rewrites
+  only rows 0–32 (about 10.5 KB); the whole texture is 12.5 KB.
+- Proposal: the wording above. Code: `src/demo3d/anatomy/workTexture.ts`, `src/demo3d/anatomy/pattern.ts`.
+- Status: open (was "80 × 36" in the previous ANA part; superseded)
+
+## Settings → Training: mount `AnatomySettings`
+- What: the anatomy rows of Settings (V3-SPEC §10.3 row 31): "Count volume from the work map" with
+  its change sheet, "What changes", and "Show reasoning-only splits".
+- Where: `src/features/settings/SettingsPage.tsx` (integrator). The component is
+  `src/features/settings/components/AnatomySettings.tsx`, strings in
+  `src/features/settings/anatomyStrings.ts`.
+- Why: nothing can turn `showReasoningSplits` or `volumeFromWorkMap` on until the rows are mounted.
+  `AnatomySettings` renders rows only (and its sheet), so it goes inside the Training group, like
+  `WorkoutScreenRow` inside Logging.
+- Proposal:
+  ```tsx
+  import { AnatomySettings } from './components/AnatomySettings'
+  // in the Training ListGroup, after the Tools row:
+  <ListRow icon={<CalculatorIcon />} label={t.tools} description={t.toolsHelp} href={routes.tools()} />
+  <AnatomySettings />
+  ```
+  Verified on a scratch copy with exactly this mount: `e2e/anatomy.spec.ts` "anatomy settings" passes
+  (it skips itself until the rows are mounted). The volume switch only stores the flag; weekly volume
+  follows it once the `WeeklyMuscleSets` request above is applied.
 - Status: open
 
-## Settings → Training: mount `AnatomySettings` (not built yet)
-- What: the volume switch with its change sheet and the reasoning-splits toggle (V3-SPEC §10.3 row 31).
-- Where: `src/features/settings/components/AnatomySettings.tsx` (ANA, still to come in the next ANA
-  part), mounted by the integrator in `SettingsPage.tsx`.
-- Why: the renderer part already reads `settings.showReasoningSplits` (default off, §17 decision 26)
-  for the work map and the muscle list; nothing can turn it on until the toggle exists.
-- Proposal: no action until ANA files the component; then one line in `SettingsPage.tsx`.
-- Status: open
