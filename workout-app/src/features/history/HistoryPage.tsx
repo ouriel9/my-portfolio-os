@@ -29,6 +29,8 @@ import type { Activity } from '@/core/types'
 import { ACTIVITY_CATALOG } from '@/data/activities'
 import { Chip, ChipGroup } from '@/ui/Chip'
 import { ActivityRow } from '@/features/activities/components/ActivityRow'
+import { CoolDownFold, StretchRow } from '@/features/stretching/components/StretchHistory'
+import { isStretch } from '@/core/kinds'
 import { useEnergyContext } from '@/features/activities/hooks'
 import { buildTimeline, calendarMarks, historyFilterChips, historyFilterKey, loadHistoryFilter, saveHistoryFilter, type HistoryFilter, type TimelineItem } from './lib/timeline'
 import { Button } from '@/ui/Button'
@@ -248,7 +250,9 @@ function TimelineChunk({
               </h2>
             )}
             <div className="relative after:absolute after:inset-x-0 after:bottom-0 after:ms-14 after:h-px after:bg-line">
-              {x.kind === 'session' ? (
+              {x.kind === 'session' && isStretch(x.session) ? (
+                <StretchRow session={x.session} sets={sets.get(x.session.id) ?? []} bodyweightKg={bwAt(x.session.startedAt)} />
+              ) : x.kind === 'session' ? (
                 <SessionRow
                   session={x.session}
                   summary={sessionSummary(x.session, sets.get(x.session.id) ?? [], traitsFor, bwAt)}
@@ -264,6 +268,7 @@ function TimelineChunk({
                   note={x.linkedTo ? <span>{s.partOfWorkout(s.workout(x.linkedTo.title))}</span> : undefined}
                 />
               )}
+              {x.kind === 'session' && x.coolDowns.length > 0 && <CoolDownFold sessions={x.coolDowns} />}
             </div>
           </li>
         )
