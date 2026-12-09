@@ -270,9 +270,10 @@ for (const { lang, dirs } of langResDirs) {
   const over = collectResources(dirs)
   for (const id of over.Strings.keys()) if (!res.Strings.has(id)) err(`${lang} strings`, `${id} is not in the base strings`)
   // FIT labels (Fit*) stay English ASCII in every language: Connect shows them, and no
-  // Hebrew goes into FIT (V3-SPEC §5.6).
-  for (const id of res.Strings.keys()) if (!over.Strings.has(id) && !/^Fit/.test(id)) err(`${lang} strings`, `${id} has no translation`)
-  for (const id of over.Strings.keys()) if (/^Fit/.test(id)) err(`${lang} strings`, `${id} is a FIT label: not translated (V3-SPEC §5.6)`)
+  // Hebrew goes into FIT (V3-SPEC §5.6). Each language still lists them, copied word for word,
+  // or the compiler warns "String id 'Fit…' undefined for language".
+  for (const id of res.Strings.keys()) if (!over.Strings.has(id)) err(`${lang} strings`, /^Fit/.test(id) ? `${id} (a FIT label) is missing: copy the base value as is` : `${id} has no translation`)
+  for (const [id, text] of over.Strings) if (/^Fit/.test(id) && text !== res.Strings.get(id)) err(`${lang} strings`, `${id} is a FIT label: the base value "${res.Strings.get(id)}" as is, never translated (V3-SPEC §5.6)`)
   if (lang === 'heb') {
     for (const [id, text] of over.Strings) {
       const words = text.split(/[\s,.?!:;"'()·-]+/)

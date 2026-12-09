@@ -149,11 +149,14 @@ module Proto {
         return null;
     }
 
-    // Both are `hold` commands for the same set (`sk`).
+    // Both are `hold` commands for the same set (`sk`). isCmd checked that both are
+    // dictionaries; the casts tell the type checker (container access on an untyped value).
     function isHoldFor(a, b) as Boolean {
         if (isCmd(a, "hold") && isCmd(b, "hold")) {
-            var ka = numOrNull(a["sk"]);
-            return ka != null && ka == numOrNull(b["sk"]);
+            var da = a as Dictionary;
+            var db = b as Dictionary;
+            var ka = numOrNull(da["sk"]);
+            return ka != null && ka == numOrNull(db["sk"]);
         }
         return false;
     }

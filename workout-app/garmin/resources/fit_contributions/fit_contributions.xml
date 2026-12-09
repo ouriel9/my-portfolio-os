@@ -4,7 +4,8 @@
   Spotter's own FIT import (src/core/fit) reads them by number. Connect reportedly takes
   the labels from the app's Connect IQ Store record, so a sideloaded build's fields stay in
   the FIT file without showing in Connect (decision 20). The labels are English ASCII in
-  every language and have no Hebrew override: no Hebrew goes into FIT (section 5.6).
+  every language: resources-heb lists them with the same English values (the compiler warns
+  about a string a language lacks), and no Hebrew goes into FIT (section 5.6).
   tools/check.mjs checks all of this.
 -->
 <resources>

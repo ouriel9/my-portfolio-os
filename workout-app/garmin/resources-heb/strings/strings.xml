@@ -57,4 +57,19 @@
     <string id="SwitchSide">החלפת צד</string>
     <string id="LastHold">החזקה אחרונה</string>
     <string id="Paused">בהשהיה</string>
+
+    <!-- FIT labels (resources/fit_contributions): the English ASCII values, never translated (V3-SPEC §5.6). -->
+    <string id="FitExercise">Exercise</string>
+    <string id="FitSet">Set</string>
+    <string id="FitReps">Reps</string>
+    <string id="FitLoad">Load</string>
+    <string id="FitSeconds">Hold</string>
+    <string id="FitSets">Sets</string>
+    <string id="FitTotalReps">Total reps</string>
+    <string id="FitVolume">Volume</string>
+    <string id="FitUnitNumber">#</string>
+    <string id="FitUnitReps">reps</string>
+    <string id="FitUnitKg">kg</string>
+    <string id="FitUnitSec">s</string>
+    <string id="FitUnitSets">sets</string>
 </strings>
