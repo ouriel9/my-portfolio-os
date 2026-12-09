@@ -116,7 +116,7 @@ export function WatchSection() {
 
   const canOpenApp = native && !!bridge.openGarminApp && s.garminEnabled && (status?.state === 'app-missing' || status?.state === 'connected')
   // v3 (Garmin 2b): the recording rows, only while the companion is on.
-  const garminOn = native && s.garminEnabled
+  const garminOn = (native || getWatchMetrics().available) && s.garminEnabled
   const [app] = useWatchAppStatus(garminOn)
   const toggleRecord = (on: boolean) => {
     void setSettings({ garminRecord: on })
