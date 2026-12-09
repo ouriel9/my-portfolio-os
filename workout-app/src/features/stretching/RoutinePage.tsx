@@ -8,7 +8,6 @@ import { useMemo, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useLocation, useParams } from 'wouter'
 import { useActiveProgram } from '@/app/hooks'
-import { useLiveWorkoutRoute } from '@/app/liveRoute'
 import { routes } from '@/app/routes'
 import { useSettings } from '@/app/settings'
 import { db } from '@/core/db'
@@ -34,11 +33,9 @@ import {
   Stepper,
   TextField,
   toast,
-  toastError,
   useStickyActionInset,
 } from '@/ui'
 import { ArrowDownIcon, ArrowUpIcon, CopyIcon, EyeIcon, PlusIcon, TrashIcon } from '@/ui/icons'
-import { HandSheet } from './components/HandSheet'
 import { ItemSheet } from './components/ItemSheet'
 import { DoseText, Thumb, useWeekdayNames } from './components/shared'
 import { dominantSide, type SidePolicy } from './lib/expand'
@@ -61,7 +58,7 @@ import {
   visibleSlots,
 } from './lib/model'
 import { routineBlurb, routineName } from './lib/seed'
-import { startStretchSession } from './startStretch'
+import { useStartStretch } from './useStartStretch'
 import { stretchStrings } from './strings'
 import { slotHoldSec } from './lib/expand'
 import type { ProgramExercise, StretchRoutine } from '@/core/types'
@@ -89,12 +86,10 @@ function Routine({ routine, edit }: { routine: StretchRoutine; edit: boolean }) 
   const settings = useSettings()
   const program = useActiveProgram()
   const [, go] = useLocation()
-  const live = useLiveWorkoutRoute()
   const dayNames = useWeekdayNames()
   const [itemId, setItemId] = useState<string | null>(null)
   const [pickerOpen, setPickerOpen] = useState(false)
-  const [handOpen, setHandOpen] = useState(false)
-  const [starting, setStarting] = useState(false)
+  const { start, starting, sheet: startSheet } = useStartStretch()
   const startRef = useRef<HTMLDivElement>(null)
   useStickyActionInset(startRef, !edit)
 
@@ -110,26 +105,6 @@ function Routine({ routine, edit }: { routine: StretchRoutine; edit: boolean }) 
     .map((w) => program?.workouts.find((x) => x.id === w)?.name)
     .filter((x): x is string => !!x)
     .join(', ')
-
-  const doStart = async () => {
-    if (starting) return
-    setStarting(true)
-    try {
-      const res = await startStretchSession(routine.id)
-      if (!res.ok) return toastError(res.reason === 'empty' ? t.emptyRoutine : t.startFailed)
-      if (res.resumed) toast(t.startedElsewhere)
-      go(live)
-    } catch {
-      toastError(t.startFailed)
-    } finally {
-      setStarting(false)
-    }
-  }
-  const start = () => {
-    tap()
-    if (settings.dominantHand === undefined) return setHandOpen(true)
-    void doStart()
-  }
 
   return (
     <>
@@ -253,7 +228,7 @@ function Routine({ routine, edit }: { routine: StretchRoutine; edit: boolean }) 
               </ListGroup>
             )}
             <div ref={startRef} className="px-4">
-              <Button size="lg" block loading={starting} disabled={slots.length === 0} onClick={start} data-testid="stretch-start">
+              <Button size="lg" block loading={starting} disabled={slots.length === 0} onClick={() => start(routine.id)} data-testid="stretch-start">
                 {t.start}
               </Button>
             </div>
@@ -263,7 +238,7 @@ function Routine({ routine, edit }: { routine: StretchRoutine; edit: boolean }) 
       </div>
 
       <ItemSheet itemId={itemId} onClose={() => setItemId(null)} />
-      <HandSheet open={handOpen} onOpenChange={setHandOpen} onDone={() => void doStart()} />
+      {startSheet}
       <PickerSheet
         open={pickerOpen}
         onOpenChange={setPickerOpen}

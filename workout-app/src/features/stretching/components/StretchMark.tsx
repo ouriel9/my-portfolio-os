@@ -23,5 +23,6 @@ export function StretchMark({ stretch, isPast, className }: { stretch: StretchDa
 /** The day's accessible phrase ("stretching done" / "planned stretching"); '' when there is no mark. */
 export function useStretchDayLabel() {
   const t = useStrings(stretchStrings)
-  return (stretch: StretchDay | undefined, isPast?: boolean) => (!stretch || (!stretch.done && isPast) ? '' : stretch.done ? t.markDone : t.markPlanned)
+  return (stretch: StretchDay | undefined, isPast?: boolean) =>
+    !stretch || (!stretch.done && isPast) ? '' : stretch.done ? t.markDone : t.markPlanned
 }
