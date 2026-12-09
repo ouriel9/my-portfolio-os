@@ -9,6 +9,7 @@ export {
   Bench,
   BenchRack,
   FloorMat,
+  PlateStack,
   PullUpBar,
   DipStation,
   PreacherBench,

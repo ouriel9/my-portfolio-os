@@ -89,7 +89,7 @@ export const lyingEzBarSkullCrusher = defineClip({
   expect: [
     { joint: 'upperArmIncline', at: 'all', min: 165, max: 170, source: ['cues'], note: 'upper arms tilted back about 10–15° from vertical and fixed' },
     { joint: 'elbowFlex', at: 'start', min: 0, max: 15, source: ['cues'], note: 'top: elbows straight, just short of a hard lockout' },
-    { joint: 'elbowFlex', at: 'end', min: 76, max: 91, source: ['cues'], note: '"stop when the forearms are slightly past parallel": with the 14° tilt, forearms parallel = 76° of elbow flexion', waive: 'The same cue asks for the bar "a few centimetres above the hairline or slightly behind the head", which needs about 120° with the arms tilted back 14°; the clip follows that sentence. The two sentences disagree; a request to reword the cue is filed (docs/v3-requests/ana.md).' },
+    { joint: 'elbowFlex', at: 'end', min: 110, max: 130, source: ['cues'], note: '"stop when the forearms point clearly down past parallel, the bar a few centimetres above the hairline": with the arms tilted back 14°, the bar by the hairline is about 120° of elbow flexion' },
     { joint: 'kneeFlex', at: 'all', min: 80, max: 100, source: ['cues'], note: 'feet flat, knees about 90°' },
   ],
   title: 'Lying EZ-bar skull crusher',

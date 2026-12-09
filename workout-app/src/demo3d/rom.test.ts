@@ -13,12 +13,8 @@ import { ROM_SOURCES, type RomSourceId } from './clips/rom-sources'
 import { solvePose, type PoseSpec } from './rig/pose'
 import { ROM_JOINTS, SIDED_JOINTS, measureJoint } from './rig/rom'
 
-/** Expectations a clip is known to miss, each with its reason in the clip file (`waive`). */
-const WAIVED = [
-  'decline-barbell-bench-press: hipFlex (l) all',
-  'lying-ez-bar-skull-crusher: elbowFlex (l) end',
-  'barbell-bent-over-row: forearmIncline (l) end',
-]
+/** Expectations a clip is known to miss, each with its cited reason in the clip file (`waive`). */
+const WAIVED = ['barbell-bent-over-row: forearmIncline (l) end']
 
 const clips = listClips().filter((c) => c.id !== 'idle-stand')
 
@@ -60,7 +56,16 @@ describe('clip ranges of motion (V3-SPEC §8.8)', () => {
   it('the waived expectations are exactly the documented ones', () => {
     const waived = clips.flatMap((c) => (c.expect ?? []).filter((e) => e.waive).map((e) => `${c.id}: ${expectLabel(e)}`))
     expect(waived.sort()).toEqual([...WAIVED].sort())
-    for (const c of clips) for (const e of c.expect ?? []) if (e.waive) expect(e.waive.length).toBeGreaterThan(80)
+    for (const c of clips) {
+      for (const e of c.expect ?? []) {
+        if (!e.waive) continue
+        expect(e.waive.length).toBeGreaterThan(80)
+        // the reason cites a source of the table, by its id in brackets
+        const cited = [...e.waive.matchAll(/\[([a-z0-9]+)\]/gi)].map((m) => m[1])
+        expect(cited.length, `${c.id} ${expectLabel(e)}: the waiver cites no source`).toBeGreaterThan(0)
+        for (const id of cited) expect(Object.keys(ROM_SOURCES), `${c.id}: [${id}]`).toContain(id)
+      }
+    }
   })
 
   it('the main lifts keep the bar within 5 cm of the mid-foot', () => {
@@ -80,7 +85,9 @@ describe('range-of-motion sources', () => {
       expect(s.url.length, id).toBeGreaterThan(5)
       expect(['repo', 'reported', 'recalled'], id).toContain(s.checked)
       expect(s.supports.length, id).toBeGreaterThan(20)
-      if (!('gapOnly' in s)) expect(used.has(id as RomSourceId), `${id} is not cited by any clip`).toBe(true)
+      const waivers = clips.flatMap((c) => (c.expect ?? []).map((e) => e.waive ?? ''))
+      if ('waiverOnly' in s) expect(waivers.some((w) => w.includes(`[${id}]`)), `${id} is not cited by any waiver`).toBe(true)
+      else if (!('gapOnly' in s)) expect(used.has(id as RomSourceId), `${id} is not cited by any clip`).toBe(true)
     }
   })
 

@@ -266,6 +266,43 @@ export class FloorMat extends Assembly<Static> {
   }
 }
 
+/* ───────────────────────── Plate stack (a step for the feet) ───────────────────────── */
+
+/**
+ * Plates stacked flat on the floor: a step for the feet (the improvised decline bench puts each foot on
+ * a stack about as high as the one under the bench's foot end). Origin at the floor under the stack's
+ * centre; `top` is the centre of the top plate's face.
+ */
+export class PlateStack extends Assembly<Static> {
+  readonly kind = 'plate-stack'
+  readonly initial = STATIC
+  readonly plates: number
+  readonly kg: number
+  /** Height of the top face above the floor (m). */
+  readonly height: number
+  constructor(cfg: Placement & { plates?: number; kg?: number } = {}) {
+    super(cfg)
+    this.plates = Math.max(1, Math.round(cfg.plates ?? 6))
+    this.kg = cfg.kg ?? 20
+    // the same spacing as `Bench` raisePlates: 2 mm between plates
+    this.height = this.plates * plateSpec(this.kg).t + (this.plates - 1) * 0.002
+  }
+  protected localAnchors(): Record<string, Anchor> {
+    return { top: { p: [0, this.height, 0], normal: Y } }
+  }
+  protected localBounds(): Bounds {
+    const r = plateSpec(this.kg).r
+    return { min: [-r, 0, -r], max: [r, this.height, r] }
+  }
+  protected buildView(root: THREE.Group, mats: Materials) {
+    const pb = new PartBuilder()
+    const ps = plateSpec(this.kg)
+    for (let i = 0; i < this.plates; i++) addPlate(pb, [0, ps.t / 2 + i * (ps.t + 0.002), 0], Y, this.kg)
+    root.add(pb.build(mats, 'plate-stack'))
+    return () => {}
+  }
+}
+
 /* ───────────────────────── Pull-up bar ───────────────────────── */
 
 export interface PullUpConfig extends Placement {

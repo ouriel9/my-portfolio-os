@@ -6,8 +6,9 @@ but `idle-stand`). Prepared 2026-12-09.
 
 ## 0. Result
 
-- **192 checks on 44 clips: 189 pass, 3 waived.** 35 clips passed as authored, **6 were fixed**,
-  **3 keep one waived check** each (the check still runs; see §5).
+- **193 checks on 44 clips: 192 pass, 1 waived.** 35 clips passed as authored, **8 were fixed**
+  (the decline bench press and the skull crusher in round W3b, after their cue texts changed), and
+  **the bent-over row keeps one waived check** with a cited reason (the check still runs; see §5).
 - Before the fixes, 8 clips left a documented range by more than the tolerance: leg extension (knee
   10° short of straight), standing overhead press (forearms 18.8° off vertical from the front in the
   rack), parallel-bar dip (forearms up to 23.9° off vertical), leg press (hip flexion 134°), back
@@ -67,9 +68,10 @@ but `idle-stand`). Prepared 2026-12-09.
 - **Enforcement.**
   - `src/demo3d/rom.test.ts` has one test per clip. It also checks:
     - source integrity: every cited id exists, and every source is cited unless it is marked
-      `gapOnly`;
+      `gapOnly` (a known gap) or `waiverOnly` (cited by a waiver's reason, by its id in brackets);
+    - that every waiver's reason cites a source of the table;
     - the angle definitions against known poses;
-    - that the waiver list is exactly the three in §5 and that each waived check still fails, so
+    - that the waiver list is exactly the one in §5 and that the waived check still fails, so
       fixing one or breaking another shows up.
   - `validateClip` reports a `rom` issue for any unwaived failure, so the contact-sheet tool flags it
     too.
@@ -112,13 +114,13 @@ but inside the 5° tolerance; it passes, and it is listed so that it can be tigh
 | `barbell-bench-press` | elbowFlex start 8.9 (0…15); shoulderAbduct end 59 (45…70); forearmFrontal end 2.7 (0…10) | cues, benchGrip | pass |
 | `rope-triceps-pushdown` | elbowFlex start 100 (90…105); elbowFlex end 0.1 (0…5); upperArmIncline all 2.5…5.4 (0…10); trunkIncline all 12…13.3 (10…15) | cues, maeo2023 | pass |
 | `leg-extension` | kneeFlex start 95 (90…100); kneeFlex end 3 (0…5); hipFlex all 75 (60…90) | cues, decision29, larsen2025 | fixed |
-| `decline-barbell-bench-press` | trunkIncline all 105.3 (100…110); elbowFlex start 10 (0…15); shoulderAbduct end 62.1 (45…70); forearmFrontal end 2 (0…10); kneeFlex all 75.6 † (80…90); **hipFlex all -53.1 (-30…125) waived** | cues, benchGrip, aaos1965, roach1991 | waived (1 check) |
+| `decline-barbell-bench-press` | trunkIncline all 105.3 (100…110); elbowFlex start 10 (0…15); shoulderAbduct end 62.1 (45…70); forearmFrontal end 2 (0…10); kneeFlex all 85 (80…90); hipFlex all -2 (-30…125) | cues, benchGrip, aaos1965, roach1991 | fixed (W3b: the feet on a second six-plate stack each, as the setup text now says) |
 | `incline-barbell-bench-press` | trunkIncline all 62.5 (60…75); elbowFlex start 10 (0…15); shoulderAbduct end 47.4 (45…60); forearmFrontal end 0.8 (0…10); kneeFlex all 88.3 (80…100) | cues, benchGrip | pass |
 | `dumbbell-bench-press` | elbowFlex start 9 (0…15); shoulderAbduct end 49.7 (45…60); forearmFrontal end 1.2 (0…10); kneeFlex all 89.8 (80…100) | cues | pass |
 | `incline-dumbbell-press` | trunkIncline all 62.5 (60…75); elbowFlex start 9 (0…15); shoulderAbduct end 56.9 (45…60); forearmFrontal end 0 (0…10); kneeFlex all 88.3 (80…100) | cues | pass |
 | `seated-dumbbell-shoulder-press` | trunkIncline all 6.7 (0…15); forearmFrontal start 1.6 (0…10); forearmSagittal start 3.9 (0…10); shoulderHoriz start 66.1 (60…70); shoulderElev end 173.2 (160…180); elbowFlex end 8 (0…15) | cues, aaos1965 | pass |
 | `standing-overhead-press` | forearmFrontal start 6.8 (0…10); forearmSagittal start 6.7 (0…10); trunkIncline all 0…6.3 † (0…5); shoulderElev end 168.2 (160…180); elbowFlex end 7 (0…10); bar over mid-foot -1.9 cm (±5) | cues, aaos1965 | fixed |
-| `lying-ez-bar-skull-crusher` | upperArmIncline all 164.7…168 † (165…170); elbowFlex start 8.6 (0…15); **elbowFlex end 122.4 (76…91) waived**; kneeFlex all 80.4 (80…100) | cues | waived (1 check) |
+| `lying-ez-bar-skull-crusher` | upperArmIncline all 164.7…168 † (165…170); elbowFlex start 8.6 (0…15); elbowFlex end 122.4 (110…130); kneeFlex all 80.4 (80…100) | cues | fixed (W3b: the cue now stops with the forearms clearly past parallel, the bar by the hairline) |
 | `barbell-hip-thrust` | trunkThigh end 3.9 (-5…5); trunkIncline end 85.3 (80…100); kneeFlex end 89.6 (80…100) | cues | pass |
 | `overhead-cable-triceps-extension` | trunkIncline all 31.3 (25…35); shoulderElev all 167 (150…180); elbowFlex start 140 (90…150); elbowFlex end 6 † (0…5) | cues, maeo2023, aaos1965 | pass |
 | `cable-lateral-raise-bilateral` | upperArmIncline end 85.7 (80…95); shoulderHoriz end 66 † (60…65); elbowFlex all 18 (15…20); trunkIncline all 5.7 (0…10) | cues | pass |
@@ -146,7 +148,7 @@ but inside the 5° tolerance; it passes, and it is listed so that it can be tigh
 | `barbell-back-squat` | kneeFlex start 4 (0…10); thighIncline end 93.3 (88…100); kneeFlex end 125 (100…125); trunkIncline end 39 (30…50); hipFlex all 3.2…122.6 (-10…125); bar over mid-foot -0.3 cm (±5) | cues, decision29, squatDepth, escamilla2001, glassbrook2017, aaos1965, roach1991 | fixed |
 | `conventional-deadlift` | thighIncline start 73.6 (60…75); trunkIncline start 57.3 (45…60); kneeFlex start 80.6 † (60…80); kneeFlex end 3 (0…10); trunkThigh end 4.7 (-5…5); elbowFlex all 0.1…8.6 (0…10); hipFlex all 6…124.3 (-10…125); bar over mid-foot -0.3 cm (±5) | escamilla2000, cues, aaos1965, roach1991 | fixed |
 | `romanian-deadlift` | kneeFlex all 12…22 † (15…20); trunkIncline end 79.8 (60…90); elbowFlex all 0.1…7.8 (0…10); bar over mid-foot -0.3 cm (±5) | cues | pass |
-| `barbell-bent-over-row` | trunkIncline all 56.4 (45…60); kneeFlex all 26 (15…30); elbowFlex start 5.5 (0…10); shoulderAbduct end 42.5 (35…55); **forearmIncline end 36.1 (0…10) waived**; bar over mid-foot -4.9…3.6 cm (±5) | cues | waived (1 check) |
+| `barbell-bent-over-row` | trunkIncline all 56.4 (45…60); kneeFlex all 26 (15…30); elbowFlex start 5.5 (0…10); shoulderAbduct end 42.5 (35…55); forearmIncline start 7.4 (0…10); **forearmIncline end 36.1 (0…10) waived**; bar over mid-foot -4.9…3.6 cm (±5) | cues, winter2009 (the waiver) | waived (1 check, cited) |
 | `bulgarian-split-squat` | trunkIncline start 7.7 (5…15); trunkIncline end 19.7 (15…25); thighIncline end 88.7 (85…100); kneeFlex start 8 (0…10) | cues | pass |
 | `seated-dumbbell-curl` | trunkIncline all 26.7 (20…30); upperArmIncline all 9…10.9 † (0…10); elbowFlex start 6 (0…10); elbowFlex end 136 (120…150) | cues, aaos1965 | pass |
 | `seated-hammer-curl` | trunkIncline all 26.7 (20…30); upperArmIncline all 7.9…10.2 † (0…10); elbowFlex start 6 (0…10); elbowFlex end 132 (120…150) | cues, aaos1965 | pass |
@@ -176,32 +178,34 @@ The anatomy acceptance test (`src/demo3d/anatomy/acceptance.test.ts`), `validate
 A waived check still runs. `rom.test.ts` asserts that it still fails, so a fix shows up and the waiver
 must then be removed.
 
-1. **`decline-barbell-bench-press`, hip flexion −53°, against a limit of −30° minus the 5° tolerance.**
-   The setup text calls for:
-   - a flat bench on a plate stack of about 31 cm;
-   - the feet on the floor beside the stack;
-   - the knees bent 80–90°.
+Round W3b closed two of the three waivers of the first audit:
+- **`decline-barbell-bench-press`** (hip extension 53° with the feet on the floor): the setup text now
+  puts each foot on a step or a second plate stack as high as the first (commit 537c5f9). The clip
+  stands each foot on its own stack of six plates (`PlateStack`), knees bent 85°: the hip is at −2°.
+- **`lying-ez-bar-skull-crusher`** (the cue gave two bottoms): the cue now stops with the forearms
+  clearly past parallel and the bar by the hairline (commit 537c5f9), so the check reads 110…130° and
+  the clip's 122° passes.
 
-   That puts the hip joint about 70 cm up with the pelvis 13° head-down, so the femur is extended at
-   least about 45° on the pelvis (computed). A harder arch trades this for spine extension past its
-   own norm: a 28° pelvic tilt gives hip −25° but spine −40°. No pose that follows the setup text is
-   inside both norms. Request filed (`docs/v3-requests/ana.md`).
-2. **`lying-ez-bar-skull-crusher`, elbow 122° at the bottom, against 76…91°.**
-   - The cue says both "stop when the forearms are slightly past parallel", which is 76–91° of elbow
-     flexion with the arms tilted 14° back, and "a few centimetres above the hairline or slightly
-     behind the head", which needs about 120°.
-   - The clip follows the second sentence.
+One waiver remains:
 
-   Request filed to reword the cue.
-3. **`barbell-bent-over-row`, forearms 36° off vertical at the top, against 0…10°.**
+1. **`barbell-bent-over-row`, forearms 36° off vertical at the top, against 0…10°.** Its reason now
+   cites the segment proportions (`winter2009`), and a new check holds the forearms near vertical
+   where the pull starts (7.4°, 0…10°).
    - The rig cannot reach this. With the bar on the upper belly, the shoulder-to-wrist distance at
      the top is 27 cm, against a 33 cm upper arm and a 26 cm forearm. Over the whole elbow circle the
      most vertical forearm is 35° (computed).
    - Touching at the navel with the torso at 60° gives 18° at best, but it moves the bar 11–14 cm
      behind the mid-foot, against the bar-path cue.
 
-   The clip keeps the touch point and the bar path. The likely cause is the rig's shallow torso
-   (chest depth), which is a rig-proportion question, not a clip question.
+   - It is not the rig's torso. With the segment lengths of Winter (2009, after Drillis and Contini:
+     upper arm 0.186 H, forearm 0.146 H), the point a forearm length straight above a bar on the upper
+     belly lies only 15–20 cm from the shoulder joint when the torso leans 45–60°, so no 33 cm upper
+     arm puts the elbow there. A real lifter's forearm tilts at the touch point too; it is vertical
+     only with the torso near horizontal (a Pendlay row).
+
+   The clip keeps the touch point and the bar path. The cue's sentence "at this point your forearms
+   stay nearly vertical" should say that the forearms are vertical through the pull and tilt as the
+   elbows pass the torso (request in `docs/v3-requests/ana.md`).
 
 ## 6. Bar paths (mid-foot ± 5 cm, every sample)
 
@@ -233,5 +237,5 @@ so they have no path check.
   - leg press hip 127.7° and knee 87°;
   - deadlift knee 80.6°;
   - hip abduction and adduction hip 78°.
-- **Bent-over row forearm** (§5.3). This needs a rig-proportion look (torso depth) before the clip
-  can follow the cue.
+- **Bent-over row forearm** (§5). The cue's top position is not reachable at its own torso angle
+  (cited in the waiver); the cue text is asked to change.

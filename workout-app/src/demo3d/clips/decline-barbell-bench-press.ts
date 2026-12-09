@@ -5,14 +5,17 @@
  *
  *   - torso settled on the sloped pad (head ≈ 25 cm below the hips), shoulder
  *     blades pinned, moderate arch; head resting on the pad,
- *   - feet planted wide on the floor either side of the plate stack, knees
- *     bent ~80°, pushing the body up the slope (anchored),
+ *   - feet planted wide on either side of the bench on a second plate stack per
+ *     foot, as high as the one under the bench, knees bent ~85°, pushing the body
+ *     up the slope (anchored). Raised feet keep the hip near neutral; feet on the
+ *     bare floor would extend the hip about 45° (docs/v3-requests/ana.md),
  *   - grip solved so the forearms are vertical (to the FLOOR) at the bottom,
  *   - bar path: a near-vertical line from the bottom of the pecs, drifting a
  *     few cm toward the head only near lockout, finishing over the shoulders.
  */
-import { Barbell, Bench, BenchRack } from '../props'
+import { Barbell, Bench, BenchRack, PlateStack } from '../props'
 import { type Side, solvePose } from '../rig/pose'
+import { measureJoint } from '../rig/rom'
 import { type V3, add, addScaled, bezier2, lerp, scale, solve1d, thumbOnBar } from './helpers'
 import { settleSupine, solveForearmVerticalGrip, torsoSurface } from './b1-bench-body'
 import { rep } from './timing'
@@ -60,12 +63,24 @@ const CTRL: V3 = [0, lerp(BOTTOM, TOP, 0.55)[1], BOTTOM[2] - 0.004]
 
 const rack = new BenchRack({ position: [0, 0, TOP[2] - 0.16], hookHeight: TOP[1] - 0.08 })
 
-// ── 4. feet: wide on the floor beside the plate stack, toes out, knees over the toes
+// ── 4. feet: wide on either side of the bench, each on a second stack of six plates (as high as the one
+//    under the bench's foot end), toes out, knees over the toes, knees bent ~85°
 const hip = baseSolved.joints.pelvis
-const FEET = {
-  l: { plant: [0.37, 0, hip[2] + 0.06] as V3, toe: [0.5, 0, 1] as V3 },
-  r: { plant: [-0.37, 0, hip[2] + 0.06] as V3, toe: [-0.5, 0, 1] as V3 },
-}
+const FOOT_X = 0.42
+const TOE_OUT: V3 = [0.45, 0, 1]
+const STEP_PLATES = 6
+const stepHeight = new PlateStack({ plates: STEP_PLATES }).height
+const feetAt = (dz: number) => ({
+  l: { plant: [FOOT_X, stepHeight, hip[2] + dz] as V3, toe: TOE_OUT },
+  r: { plant: [-FOOT_X, stepHeight, hip[2] + dz] as V3, toe: [-TOE_OUT[0], 0, TOE_OUT[2]] as V3 },
+})
+// how far toward the foot end the feet go: the distance that bends the knees 85°
+const FOOT_DZ = solve1d((dz) => measureJoint(solvePose({ ...BASE, legs: feetAt(dz) }), 'kneeFlex', 'l') - 85, 0.25, 0.5)
+const FEET = feetAt(FOOT_DZ)
+// each stack under the middle of its foot (the plant is under the ankle; the toes point out and forward)
+const stepAt = (sx: number) => new PlateStack({ plates: STEP_PLATES, position: [sx * (FOOT_X + 0.07), 0, hip[2] + FOOT_DZ + 0.07] })
+const stepL = stepAt(1)
+const stepR = stepAt(-1)
 
 const timing = rep({ first: 'eccentric', eccentric: 2.1, bottomPause: 0.3, concentric: 1.1, topPause: 0.6 })
 
@@ -76,21 +91,25 @@ export const declineBarbellBenchPress = defineClip({
     { joint: 'elbowFlex', at: 'start', min: 0, max: 15, source: ['cues'], note: 'lockout: arms straight' },
     { joint: 'shoulderAbduct', at: 'end', min: 45, max: 70, source: ['cues', 'benchGrip'], note: 'elbows 45–70° from the torso at the chest: an arrow, not a T' },
     { joint: 'forearmFrontal', at: 'end', min: 0, max: 10, source: ['cues'], note: 'bar on the chest: forearms vertical seen from the feet' },
-    { joint: 'kneeFlex', at: 'all', min: 80, max: 90, source: ['cues'], note: 'feet planted wide on the floor, knees bent about 80–90°' },
-    { joint: 'hipFlex', at: 'all', min: -30, max: 125, source: ['aaos1965', 'roach1991'], note: 'hip within its normal limits: extension ≤ 30° (AAOS; about 19° in Roach), flexion ≤ 120–125°', waive: 'The setup text (flat bench on a ~31 cm plate stack, feet on the floor beside it, knees 80–90°) puts the hip joint about 70 cm up and the pelvis 13° head-down: with the shins vertical the thigh still drops 27° below horizontal, so the femur-on-pelvis extension is at least about 45° (computed). Arching harder trades it for spine extension past its own norm (tilt 28°: hip −25°, spine −40°). No pose that follows the setup text is inside both norms; a request to change the foot position in the setup text is filed (docs/v3-requests/ana.md).' },
+    { joint: 'kneeFlex', at: 'all', min: 80, max: 90, source: ['cues'], note: 'feet planted wide on a step or a second plate stack beside the bench, knees bent about 80–90°' },
+    { joint: 'hipFlex', at: 'all', min: -30, max: 125, source: ['aaos1965', 'roach1991'], note: 'hip within its normal limits: extension ≤ 30° (AAOS; about 19° in Roach), flexion ≤ 120–125°. The raised feet keep it near neutral' },
   ],
   title: 'Decline barbell bench press (bench on plates)',
   durationSec: timing.durationSec,
   camera: { azimuthDeg: 62, elevationDeg: 14, zoom: 1.1 },
   phases: timing.phases,
   muscles: { primary: ['chest'], secondary: ['triceps', 'front-delts'] },
-  props: { bench, rack, bar },
+  props: { bench, rack, bar, stepL, stepR },
   contacts: [
     { landmark: 'lGrip', prop: 'bar', anchor: 'gripL' },
     { landmark: 'rGrip', prop: 'bar', anchor: 'gripR' },
     { landmark: 'upperBack', prop: 'bench', anchor: 'backPad', mode: 'surface' },
     { landmark: 'sacrum', prop: 'bench', anchor: 'backPad', mode: 'surface' },
     { landmark: 'headBack', prop: 'bench', anchor: 'backPad', mode: 'surface', tolerance: 0.025 },
+    { landmark: 'lHeel', prop: 'stepL', anchor: 'top', mode: 'surface' },
+    { landmark: 'lToe', prop: 'stepL', anchor: 'top', mode: 'surface' },
+    { landmark: 'rHeel', prop: 'stepR', anchor: 'top', mode: 'surface' },
+    { landmark: 'rToe', prop: 'stepR', anchor: 'top', mode: 'surface' },
   ],
   frame(t) {
     const p = timing.progress(t) // 0 = lockout, 1 = bar on the lower chest
@@ -108,4 +127,4 @@ export const declineBarbellBenchPress = defineClip({
 })
 
 /** Exposed for tests / docs. */
-export const declineSetup = { GRIP_HW, TOP, BOTTOM, tiltDeg: (bench.tilt * 180) / Math.PI }
+export const declineSetup = { GRIP_HW, TOP, BOTTOM, tiltDeg: (bench.tilt * 180) / Math.PI, stepHeight, FOOT_DZ }

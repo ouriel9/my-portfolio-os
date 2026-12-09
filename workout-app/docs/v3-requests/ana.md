@@ -213,3 +213,21 @@
   stays in the anatomy lane; (a) needs the scripts lane. Either way, re-run
   `npx vitest run src/demo3d/anatomy` and measure `window.__anatomyBake` on the phone.
 - Status: open
+
+## Bent-over row cue: "at this point your forearms stay nearly vertical" is not reachable at the cued torso angle
+- What: the `barbell-bent-over-row` cues "pull-to-belly" ("At this point your forearms stay nearly
+  vertical") and "elbows-back" ("at the top ... your forearms are roughly perpendicular to the floor")
+  describe a top position a lifter of normal proportions cannot reach with the torso at the cued
+  45–60° from vertical and the bar on the upper belly.
+- Where: `docs/research/cues/barbell-bent-over-row.json`, the two cues above (EN and HE). The clip is
+  `src/demo3d/clips/barbell-bent-over-row.ts`; its `forearmIncline end` check (0…10°) stays waived.
+- Why: with the segment lengths of Winter (2009; upper arm 0.186 H, forearm 0.146 H), the point a
+  forearm length straight above a bar on the upper belly lies only 15–20 cm from the shoulder joint at
+  a 45–60° lean, so no 33 cm upper arm puts the elbow there: at the touch point the forearm tilts
+  about 35° (the rig, computed over the whole elbow circle). It is vertical only with the torso near
+  horizontal. The forearms are near vertical where the pull starts (7.4°, now checked).
+- Proposal: "pull-to-belly": "The forearms stay close to vertical through the pull; as the bar reaches
+  your belly the elbows pass your torso and the forearms tilt a little." "elbows-back" self-check: "at
+  the top your elbows are above the line of your back." Then the clip owner replaces the waived check
+  with the pull-start check alone and removes the waiver in `src/demo3d/rom.test.ts`.
+- Status: open (the waiver cites the reason, `winter2009` in `src/demo3d/clips/rom-sources.ts`)

@@ -23,6 +23,8 @@ export interface RomSource {
   supports: string
   /** Cited only for a motion the rig cannot show (a known gap), not by a clip expectation. */
   gapOnly?: boolean
+  /** Cited by a waiver's reason (`waive`, by its id in brackets), not by an expectation's range. */
+  waiverOnly?: boolean
 }
 
 export const ROM_SOURCES = {
@@ -73,6 +75,15 @@ export const ROM_SOURCES = {
     supports:
       'Scapulothoracic upward rotation of about 50° and clavicular retraction with arm elevation; used to state the gap: the rig has no scapular upward rotation, so it is not checked.',
     gapOnly: true,
+  },
+  winter2009: {
+    cite: 'Winter DA. Biomechanics and Motor Control of Human Movement, 4th ed. Wiley 2009, ch. 4 (segment lengths as fractions of body height H, after Drillis and Contini 1966)',
+    url: 'https://doi.org/10.1002/9780470549148',
+    kind: 'anatomy',
+    checked: 'recalled',
+    supports:
+      'Upper arm 0.186 H and forearm 0.146 H (33 and 26 cm at 1.78 m; the rig has 33 and 26 cm), acromion 0.818 H and hip 0.530 H. With the bar on the upper belly and the torso 45–60° from vertical, the point a forearm length straight above the bar lies only about 15–20 cm from the shoulder joint, so no upper arm of 33 cm can put the elbow there: at the touch point the forearm tilts. It is vertical only with the torso near horizontal.',
+    waiverOnly: true,
   },
   glassbrook2017: {
     cite: 'Glassbrook DJ et al. A review of the biomechanical differences between the high-bar and low-bar back-squat. J Strength Cond Res 2017;31(9):2618-2634',
