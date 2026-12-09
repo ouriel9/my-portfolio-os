@@ -28,6 +28,7 @@ import type { LocalNotificationSchema } from '@capacitor/local-notifications'
 import { liveQuery } from 'dexie'
 import { startOfDay } from '@/core/dates'
 import { db } from '@/core/db'
+import { isLifting } from '@/core/kinds'
 import { getSettings } from '@/core/repo'
 import { NOTIFICATION_ID_BLOCKS } from '@/core/notificationIds'
 import type { ReminderInput, ReminderSpec } from '@/features/schedule/reminderPlan'
@@ -164,8 +165,9 @@ async function loadInput(): Promise<ReminderInput> {
   const now = Date.now()
   let skipToday = false
   if (program) {
-    // Trained (any program, as the Train tab counts it) or training today: no reminder today.
-    skipToday = (await db.sessions.where('startedAt').aboveOrEqual(startOfDay(now)).count()) > 0
+    // Lifted (any program, as the Train tab counts it) or lifting today: no reminder today. A
+    // stretch session never silences the lifting reminder; activities are not sessions (V3 §4.5).
+    skipToday = (await db.sessions.where('startedAt').aboveOrEqual(startOfDay(now)).filter(isLifting).count()) > 0
   }
   return { program, locale: settings.locale, now, skipToday }
 }
