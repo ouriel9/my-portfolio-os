@@ -39,6 +39,8 @@ final class WorkoutLiveView {
     final boolean pr;
     final boolean undoWindow;
     final boolean justLogged;
+    /** Native: the cursor step runs at stretch auto pace (WorkoutMirror#auto, V3-CONTRACTS §14). */
+    final boolean auto;
 
     final WorkoutMirror.Plan plan;
     /** The derived snapshot (do not mutate). */
@@ -79,6 +81,7 @@ final class WorkoutLiveView {
         pr = b.pr;
         undoWindow = b.undoWindow;
         justLogged = b.justLogged;
+        auto = b.auto;
         plan = b.plan;
         snap = b.snap;
         step = b.step;
@@ -95,7 +98,7 @@ final class WorkoutLiveView {
     private static final class Builder {
         String state = DONE;
         String setId, loggedSetId;
-        boolean last10, late, intro, nextExercise, started, lastSet, superset, drop, paused, pr, undoWindow, justLogged;
+        boolean last10, late, intro, nextExercise, started, lastSet, superset, drop, paused, pr, undoWindow, justLogged, auto;
         WorkoutMirror.Plan plan;
         WorkoutMirror.Snapshot snap;
         WorkoutMirror.Step step;
@@ -145,6 +148,7 @@ final class WorkoutLiveView {
         b.undoWindow = logged != null && since != null && since >= 0 && since < WorkoutMirror.UNDO_WINDOW_MS;
         b.justLogged = since != null && since >= 0 && since < WorkoutMirror.LOG_GUARD_MS;
         b.undoSetId = b.undoWindow && topUndoIsLog ? undoSetId : null;
+        b.auto = WorkoutMirror.auto(s, step);
 
         if (WorkoutMirror.WORKING.equals(s.phase)) {
             if (step.timed() || "auto".equals(s.pace)) {
@@ -177,8 +181,11 @@ final class WorkoutLiveView {
             b.drop = zero && "drop".equals(step.kind);
             return new WorkoutLiveView(b);
         }
-        if (now < ends) {
-            long left = ends - now;
+        // Auto pace: a paused countdown stays REST with its time left frozen (V3-CONTRACTS §14.4).
+        boolean pausedRest = b.auto && s.pausedAt != null;
+        if (now < ends || pausedRest) {
+            long left = Math.max(0L, ends - (pausedRest ? Math.min(now, s.pausedAt) : now));
+            b.paused = pausedRest;
             b.state = REST;
             b.goAt = ends;
             b.restLeftMs = left;
@@ -261,6 +268,6 @@ final class WorkoutLiveView {
 
     /** The display-state key: the card style never flips inside one; LIVE re-posts are keyed on it. */
     String displayKey() {
-        return phaseKey() + "|" + state + "|" + undoWindow;
+        return phaseKey() + "|" + state + "|" + undoWindow + "|" + paused;
     }
 }

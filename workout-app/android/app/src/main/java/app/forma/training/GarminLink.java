@@ -601,8 +601,8 @@ final class GarminLink {
             // key the plan does not know (a stale watch) drops the press.
             String id = WorkoutSession.setIdForStepKey(app, m.sk);
             if (id == null) return;
-            if (WorkoutMirror.C_LOG.equals(m.c)) WorkoutSession.press(app, WorkoutMirror.C_LOG, null, id, null, null, false, WorkoutMirror.SRC_WATCH, null);
-            else WorkoutSession.press(app, WorkoutMirror.C_NEXT, null, id, m.v, null, false, WorkoutMirror.SRC_WATCH, null);
+            Press p = pressFor(m);
+            WorkoutSession.press(app, p.c, p.v, id, p.r, null, false, WorkoutMirror.SRC_WATCH, null);
             return;
         }
         WorkoutSession.press(app, m.c, m.v, WorkoutMirror.SRC_WATCH, null);
@@ -614,6 +614,30 @@ final class GarminLink {
         WatchMetrics store = WatchMetrics.get(app);
         WatchMetrics.Update u = m.isHr() ? store.onHr(m.hr, now) : store.onRec(m.rec, now);
         if (u != null) WorkoutSessionPlugin.emitMetrics(u.toJson());
+    }
+
+    /** The mirror press a set-bound watch command makes: name, value and reps (pure, GarminLinkTest). */
+    static final class Press {
+        final String c;
+        final Double v;
+        final Double r;
+
+        Press(String c, Double v, Double r) {
+            this.c = c;
+            this.v = v;
+            this.r = r;
+        }
+    }
+
+    /**
+     * {@code log {sk}} → LOG; {@code nreps {v, sk}} → SET_NEXT {r: v}; auto pace (V3-CONTRACTS
+     * §14.3): {@code hold {v, sk}} → setHold {v}; {@code ae} / {@code as} → autoEnd / autoStart.
+     * The caller adds the set id {@code sk} names.
+     */
+    static Press pressFor(WorkoutWatch.Message m) {
+        if (WorkoutMirror.C_NEXT.equals(m.c)) return new Press(WorkoutMirror.C_NEXT, null, m.v);
+        if (WorkoutMirror.C_SET_HOLD.equals(m.c)) return new Press(WorkoutMirror.C_SET_HOLD, m.v, null);
+        return new Press(m.c, null, null);
     }
 
     /**

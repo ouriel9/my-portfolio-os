@@ -90,7 +90,27 @@ final class WorkoutSessionJson {
         s.targetReps = integer(o, "targetReps");
         Double inc = dbl(o, "incrementKg");
         s.incrementKg = inc != null && inc > 0 ? inc : null;
+        // Stretch auto pace (V3-CONTRACTS §14.1)
+        String side = str(o, "side");
+        s.side = "left".equals(side) || "right".equals(side) ? side : null;
+        String pace = str(o, "pace");
+        s.pace = "auto".equals(pace) || "manual".equals(pace) ? pace : null;
+        s.cueAt = cues(o.optJSONArray("cueAt"));
         return s;
+    }
+
+    /** Sub-cue offsets: whole seconds ≥ 1, at most 8; null when none. */
+    private static int[] cues(JSONArray a) {
+        if (a == null || a.length() == 0) return null;
+        List<Integer> out = new ArrayList<>();
+        for (int k = 0; k < a.length() && out.size() < 8; k++) {
+            double d = a.optDouble(k, Double.NaN);
+            if (!Double.isNaN(d) && !Double.isInfinite(d) && d >= 1) out.add((int) Math.round(d));
+        }
+        if (out.isEmpty()) return null;
+        int[] r = new int[out.size()];
+        for (int k = 0; k < r.length; k++) r[k] = out.get(k);
+        return r;
     }
 
     /** Null when the object is not a snapshot. */
@@ -157,6 +177,8 @@ final class WorkoutSessionJson {
         s.pausedAt = pausedAt != null ? Math.round(pausedAt) : null;
         String pace = str(o, "pace");
         s.pace = pace.isEmpty() ? null : pace;
+        Integer holdSec = integer(o, "holdSec");
+        s.holdSec = holdSec != null && holdSec > 0 ? holdSec : null;
         s.setsDone = Math.max(0, intv(o, "setsDone", 0));
         s.setsTotal = Math.max(s.setsDone, intv(o, "setsTotal", 0));
         s.exerciseNo = Math.max(0, intv(o, "exerciseNo", 0));

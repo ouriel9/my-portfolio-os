@@ -894,7 +894,8 @@ final class WorkoutSession {
         WorkoutMirror.Snapshot s = mirror.state();
         if (s == null) return "";
         return s.phase + "|" + s.stepIndex + "|" + s.phaseStartedAt + "|" + s.restEndsAt + "|" + s.pendingReps + "|" + s.pendingWeightKg + "|" + s.lastLogAt
-            + "|" + (s.next != null ? s.next.reps + "/" + s.next.weightKg + "/" + s.next.hasReps + s.next.hasWeight : "") + "|" + (s.logged != null ? s.logged.setId + "/" + s.logged.reps : "");
+            + "|" + (s.next != null ? s.next.reps + "/" + s.next.weightKg + "/" + s.next.hasReps + s.next.hasWeight : "") + "|" + (s.logged != null ? s.logged.setId + "/" + s.logged.reps : "")
+            + "|" + s.pausedAt + "|" + s.holdSec + "|" + s.restSec;
     }
 
     /** The end-of-rest alarm (exact when allowed: it may start the service, §4.12). */
@@ -911,7 +912,9 @@ final class WorkoutSession {
             }
             SharedPreferences p = h.prefs();
             boolean fresh = now - s.restEndsAt <= STALE_ALERT_MS;
-            if (fresh && p.getLong(K_ALERTED, 0L) != s.restEndsAt && !restTimerOwnsCue(h)) {
+            // Stretch auto pace: the countdowns are quiet (V3-SPEC §9.4 rule 6), no alert and no chime.
+            boolean quiet = mirror.autoNow();
+            if (fresh && !quiet && p.getLong(K_ALERTED, 0L) != s.restEndsAt && !restTimerOwnsCue(h)) {
                 int route = alertRoute(h.appVisible(), h.watchAppOpen());
                 // Recorded either way: this rest end gets one decision, also when the watch app closes later.
                 p.edit().putLong(K_ALERTED, s.restEndsAt).putBoolean(K_ALERT_SHOWN, route != ALERT_NONE).apply();

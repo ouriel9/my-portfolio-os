@@ -41,6 +41,10 @@ import java.util.TreeSet;
  *       LOG table), {@code next {id, r, w}} edits the upcoming set's target ({@code cursor.next} in
  *       rest), {@code reps} / {@code adjustRest} / {@code undo} carry an optional set id, and both
  *       2 s guards ({@link #LOG_GUARD_MS}, {@link #UNDO_GUARD_MS}) apply.</li>
+ *   <li>Stretch auto pace (docs/V3-CONTRACTS.md §14.2, only when {@link #auto} holds):
+ *       {@code pause} / {@code resume} (the phase moves by the pause), {@code setHold {v, id}}
+ *       (absolute), {@code autoEnd {id}} / {@code autoStart {id}} (idempotent edges at their due
+ *       time).</li>
  * </ul>
  * Not thread-safe: the caller (WorkoutSession) serialises access.
  */
@@ -65,6 +69,16 @@ final class WorkoutMirror {
     static final String C_LOG = "log";
     /** v3: the upcoming set's target ({@code id}, {@code r} and / or {@code w}, absolute). */
     static final String C_NEXT = "next";
+    /** Stretch auto pace (V3-CONTRACTS §14.2): freeze the hold or countdown ({@code at}). */
+    static final String C_PAUSE = "pause";
+    /** Auto pace: go on, the hold or countdown moved by the pause. */
+    static final String C_RESUME = "resume";
+    /** Auto pace: the hold's (or countdown's) new total in seconds ({@code v}, absolute), for set {@code id}. */
+    static final String C_SET_HOLD = "setHold";
+    /** Auto pace: the hold of set {@code id} reached its target (the watch's {@code ae}). */
+    static final String C_AUTO_END = "autoEnd";
+    /** Auto pace: the countdown before set {@code id} reached 0 (the watch's {@code as}). */
+    static final String C_AUTO_START = "autoStart";
 
     static final String SRC_NOTIFICATION = "notification";
     static final String SRC_MEDIA = "media";
@@ -82,6 +96,8 @@ final class WorkoutMirror {
     static final long SET_WINDOW_MAX_MS = 90_000L;
     /** setStartAt (§2.7): a rest cut short by a LOG: a typical set (EARLY_SET_EST_SEC). */
     static final long EARLY_SET_EST_MS = 45_000L;
+    /** {@code setHold}: the target stays within 1 s … 1 h. */
+    static final int HOLD_MAX_SEC = 3600;
 
     static boolean isCommand(String c) {
         if (c == null) return false;
@@ -98,6 +114,11 @@ final class WorkoutMirror {
             case C_END:
             case C_LOG:
             case C_NEXT:
+            case C_PAUSE:
+            case C_RESUME:
+            case C_SET_HOLD:
+            case C_AUTO_END:
+            case C_AUTO_START:
                 return true;
             default:
                 return false;
@@ -168,6 +189,12 @@ final class WorkoutMirror {
         Integer targetReps;
         /** v3: the weight step of GO · intro (null / 0: no weight actions). */
         Double incrementKg;
+        /** Stretch (§14.1): 'left' | 'right' | null, the side of this hold. */
+        String side;
+        /** Stretch: 'auto' | 'manual' | null (null: the snapshot's pace). */
+        String pace;
+        /** Stretch: sub-cue offsets inside the hold, seconds (PNF: [5]); null = none. */
+        int[] cueAt;
 
         boolean isWarmup() {
             return "warmup".equals(kind);
@@ -319,6 +346,8 @@ final class WorkoutMirror {
         /** v3 / phase 4 (optional): auto pace and its pause. */
         Long pausedAt;
         String pace;
+        /** Stretch auto pace: the current hold's target in seconds, +10 s included (null: the step's durationSec). */
+        Integer holdSec;
         /** Native only: steps logged / skipped here since the JS snapshot. */
         final TreeSet<Integer> done = new TreeSet<>();
         final TreeSet<Integer> skipped = new TreeSet<>();
@@ -346,6 +375,7 @@ final class WorkoutMirror {
             s.prCount = prCount;
             s.pausedAt = pausedAt;
             s.pace = pace;
+            s.holdSec = holdSec;
             s.done.addAll(done);
             s.skipped.addAll(skipped);
             s.ended = ended;
@@ -591,6 +621,9 @@ final class WorkoutMirror {
     /** v3: a press with the set id and the {@code r} / {@code w} fields of NativeCommand. */
     Command press(String c, Double v, String id, Double r, Double w, boolean hasW, long at, String source) {
         if (!active() || !isCommand(c)) return null;
+        // An auto edge counts at its due time, so JS's AUTO {at} logs exactly the target (§14.2).
+        Long due = C_AUTO_END.equals(c) || C_AUTO_START.equals(c) ? autoDue(c, id) : null;
+        if (due != null && due < at) at = due;
         long seq = Math.max(lastSeq, js.nativeSeq) + 1;
         lastSeq = seq;
         Command cmd = new Command(c, v, id, r, w, hasW, at, seq, isSource(source) ? source : SRC_NOTIFICATION);
@@ -640,6 +673,23 @@ final class WorkoutMirror {
             case C_END:
                 changed = end(cmd.at);
                 break;
+            case C_PAUSE:
+                changed = pause(cmd.at);
+                break;
+            case C_RESUME:
+                changed = resume(cmd.at);
+                break;
+            case C_SET_HOLD:
+                changed = cmd.v != null && cmd.id != null && setHold(cmd.id, cmd.v);
+                break;
+            case C_AUTO_END:
+            case C_AUTO_START: {
+                Long due = cmd.id != null ? autoDue(cmd.c, cmd.id) : null;
+                if (due == null) changed = false;
+                else if (C_AUTO_END.equals(cmd.c)) changed = finish(Math.min(cmd.at, due), null, null);
+                else changed = start(Math.min(cmd.at, due));
+                break;
+            }
             default:
                 changed = false;
         }
@@ -700,6 +750,8 @@ final class WorkoutMirror {
         cur.restSec = null;
         cur.logged = null;
         cur.exerciseNo = step.exerciseNo;
+        cur.pausedAt = null;
+        cur.holdSec = null;
         return true;
     }
 
@@ -740,7 +792,11 @@ final class WorkoutMirror {
         lg.source = loggedBy != null ? loggedBy.source : null;
         lg.startedAt = startedAt;
         // A timed step (it has a target in seconds) logs the time held, as logValues() in machine.ts.
-        if (step.durationSec != null) lg.durationSec = (int) Math.max(0L, Math.round((at - cur.phaseStartedAt) / 1000.0));
+        // A hold ended while paused counts up to the pause, never the paused time (§14.2).
+        long heldTo = cur.pausedAt != null ? Math.min(at, cur.pausedAt) : at;
+        if (step.durationSec != null) lg.durationSec = (int) Math.max(0L, Math.round((heldTo - cur.phaseStartedAt) / 1000.0));
+        cur.pausedAt = null;
+        cur.holdSec = null;
         cur.phase = REST;
         cur.stepIndex = j;
         cur.phaseStartedAt = at;
@@ -763,6 +819,8 @@ final class WorkoutMirror {
         cur.pendingWeightKg = null;
         cur.next = null;
         cur.exerciseNo = plan.exerciseCount;
+        cur.pausedAt = null;
+        cur.holdSec = null;
     }
 
     /**
@@ -851,6 +909,8 @@ final class WorkoutMirror {
         Step next = plan.steps.get(j);
         cur.stepIndex = j;
         cur.exerciseNo = next.exerciseNo;
+        cur.pausedAt = null;
+        cur.holdSec = null;
         if (!REST.equals(cur.phase)) {
             cur.phase = READY;
             cur.phaseStartedAt = at;
@@ -961,6 +1021,81 @@ final class WorkoutMirror {
         if (rest && s.restEndsAt != null && at < s.restEndsAt) return Math.min(at, Math.max(s.phaseStartedAt, at - EARLY_SET_EST_MS));
         long goAt = rest && s.restEndsAt != null ? s.restEndsAt : s.phaseStartedAt;
         return Math.min(at, Math.max(goAt, at - SET_WINDOW_MAX_MS));
+    }
+
+    // ---- stretch auto pace (V3-CONTRACTS §14.2) -------------------------------------------------
+
+    /** The step runs at auto pace: its own pace, else (no pace on the step) the snapshot's. A hold needs a target. */
+    static boolean auto(Snapshot s, Step step) {
+        if (step == null || step.durationSec == null) return false;
+        if (step.pace != null) return "auto".equals(step.pace);
+        return s != null && "auto".equals(s.pace);
+    }
+
+    /** The cursor step runs at auto pace. */
+    boolean autoNow() {
+        return cur != null && auto(cur, currentStep());
+    }
+
+    /** The current hold's target in seconds: {@code holdSec} (with any +10 s), else the step's planned hold. */
+    static Integer holdTarget(Snapshot s, Step step) {
+        if (s != null && s.holdSec != null) return s.holdSec;
+        return step != null ? step.durationSec : null;
+    }
+
+    /**
+     * When the auto edge {@code c} of set {@code setId} is due, or null when it would not apply:
+     * the cursor is on that set, at auto pace, not paused, and in the phase the edge leaves
+     * (autoEnd: working, at phaseStartedAt + target; autoStart: rest, at restEndsAt).
+     */
+    Long autoDue(String c, String setId) {
+        if (cur == null || setId == null || cur.pausedAt != null || !cursorIs(setId) || !autoNow()) return null;
+        if (C_AUTO_END.equals(c) && WORKING.equals(cur.phase)) {
+            Integer target = holdTarget(cur, currentStep());
+            return target != null ? cur.phaseStartedAt + target * 1000L : null;
+        }
+        if (C_AUTO_START.equals(c) && REST.equals(cur.phase)) return cur.restEndsAt != null ? cur.restEndsAt : cur.phaseStartedAt;
+        return null;
+    }
+
+    /** PAUSE: a hold or a countdown at auto pace freezes. An edit: no undo entry. */
+    private boolean pause(long at) {
+        if (cur.pausedAt != null || !autoNow() || !(WORKING.equals(cur.phase) || REST.equals(cur.phase))) return false;
+        cur.pausedAt = at;
+        return true;
+    }
+
+    /** RESUME: the phase's start and the countdown's end move by the time paused. */
+    private boolean resume(long at) {
+        if (cur.pausedAt == null) return false;
+        long shift = Math.max(0L, at - cur.pausedAt);
+        cur.phaseStartedAt += shift;
+        if (cur.restEndsAt != null) cur.restEndsAt += shift;
+        cur.pausedAt = null;
+        return true;
+    }
+
+    /**
+     * SET_HOLD (absolute, X16): only while the cursor is on {@code setId}. In a hold it sets the
+     * target; in a countdown it sets the countdown's length from its start. Equal value: no-op.
+     */
+    private boolean setHold(String setId, double v) {
+        if (!cursorIs(setId) || !autoNow()) return false;
+        int sec = (int) Math.max(1L, Math.min(HOLD_MAX_SEC, Math.round(v)));
+        if (WORKING.equals(cur.phase)) {
+            Integer was = holdTarget(cur, currentStep());
+            if (was != null && was == sec) return false;
+            cur.holdSec = sec;
+            return true;
+        }
+        if (REST.equals(cur.phase)) {
+            long ends = cur.phaseStartedAt + sec * 1000L;
+            if (cur.restSec != null && cur.restSec == sec && cur.restEndsAt != null && cur.restEndsAt == ends) return false;
+            cur.restSec = sec;
+            cur.restEndsAt = ends;
+            return true;
+        }
+        return false;
     }
 
     private boolean end(long at) {

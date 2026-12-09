@@ -730,8 +730,10 @@ these rules; the requests are in `docs/v3-requests/focus-app.md`.
 - **phone → watch** (auto pace, any non-idle, non-DONE state): `au: 1`, `lr: 'l' | 'r'` (the side of
   the step `sk` names), `cu` (that step's `cueAt`), `pz: 1` while paused (then `el` / `rl` are frozen at
   `pausedAt`), `sw: 1` when the countdown is a side switch (the logged hold and the next one are the
-  same item) or, in a hold, when the next hold is the same item, and `nlr` (the next hold's side; with
-  `nx`, the next hold's line, in a hold). `d` is the hold target (`holdSec ?? durationSec`).
+  same item) or, in a hold, when the next hold is the same item. In a hold also `d` (the target,
+  `holdSec ?? durationSec`), `nx` (the next hold's line), `nlr` (its side) and `nrs` (the countdown that
+  follows, seconds); in a countdown `nd` (the next hold's target). With `nrs` / `nd` the watch rolls over
+  one boundary on its own while its `ae` / `as` is on the way. No `nx` / `nrs` after the last hold.
 - **watch → phone**: `pause`, `resume` → the commands of the same name; `hold {v, sk}` → `setHold {v,
   id}`; `ae {sk}` → `autoEnd {id}`; `as {sk}` → `autoStart {id}`. `sk` maps to the set id through the
   plan the phone holds; an unknown `sk` drops the command. `rv` drops duplicates as before.

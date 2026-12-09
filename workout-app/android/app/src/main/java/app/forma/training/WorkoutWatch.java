@@ -1,5 +1,6 @@
 package app.forma.training;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -63,13 +64,16 @@ final class WorkoutWatch {
             m.put("k", K_TIME);
             m.put("d", Math.max(0, secs));
         }
-        m.put("el", clampInt(Math.max(0L, Math.floorDiv(now - snap.phaseStartedAt, 1000L))));
+        // Stretch auto pace: a paused hold or countdown is frozen at the pause (pz, V3-CONTRACTS §14.3).
+        boolean auto = cur != null && !WorkoutMirror.DONE.equals(snap.phase) && WorkoutMirror.auto(snap, cur);
+        long at = auto && snap.pausedAt != null ? Math.min(now, snap.pausedAt) : now;
+        m.put("el", clampInt(Math.max(0L, Math.floorDiv(at - snap.phaseStartedAt, 1000L))));
         m.put("sd", snap.setsDone);
         m.put("st", snap.setsTotal);
         m.put("wt", clampInt(Math.max(0L, Math.floorDiv(now - plan.startedAt, 1000L))));
         m.put("rv", clampInt(rv));
         if (rest && cur != null) {
-            m.put("rl", snap.restEndsAt == null ? 0 : clampInt(Math.round((snap.restEndsAt - now) / 1000.0)));
+            m.put("rl", snap.restEndsAt == null ? 0 : clampInt(Math.round((snap.restEndsAt - at) / 1000.0)));
             m.put("nx", nextLine(cur, l));
         }
         // v3 (V3-WORKOUT-UX §2.8, toWatchState): the one-tap map and its keys. Still p: 1; a v2
@@ -90,7 +94,71 @@ final class WorkoutWatch {
         putSession(m, plan);
         Double kg = loadKg(snap, cur);
         if (kg != null) m.put("wkg", kg);
+        if (auto) putAuto(m, plan, snap, cur, l);
         return m;
+    }
+
+    /**
+     * Stretch auto pace (V3-SPEC §5.2, V3-CONTRACTS §14.3): {@code au}, the side {@code lr}, the PNF
+     * cues {@code cu}, {@code pz} while paused, {@code sw} for a side switch, and what the watch
+     * needs to roll over one boundary on its own: in a hold the target {@code d}, the countdown
+     * after it {@code nrs}, the next hold's line {@code nx} and side {@code nlr}; in a countdown
+     * the next hold's target {@code nd}.
+     */
+    private static void putAuto(Map<String, Object> m, WorkoutMirror.Plan plan, WorkoutMirror.Snapshot snap, WorkoutMirror.Step cur, String l) {
+        m.put("au", 1);
+        String lr = sideKey(cur.side);
+        if (lr != null) m.put("lr", lr);
+        if (cur.cueAt != null && cur.cueAt.length > 0) {
+            List<Integer> cu = new ArrayList<>(cur.cueAt.length);
+            for (int c : cur.cueAt) cu.add(c);
+            m.put("cu", cu);
+        }
+        if (snap.pausedAt != null) m.put("pz", 1);
+        if (WorkoutMirror.REST.equals(snap.phase)) {
+            // the countdown before cur: a side switch when the hold just logged is the same item
+            if (snap.logged != null && snap.logged.exerciseIndex == cur.exerciseIndex) m.put("sw", 1);
+            Integer target = cur.durationSec;
+            if (target != null) m.put("nd", Math.max(0, target));
+            return;
+        }
+        if (WorkoutMirror.WORKING.equals(snap.phase) || WorkoutMirror.READY.equals(snap.phase)) {
+            Integer target = WorkoutMirror.holdTarget(snap, cur);
+            if (target != null) {
+                m.put("k", K_TIME);
+                m.put("d", Math.max(0, target));
+            }
+            int i = snap.stepIndex;
+            int j = nextOpen(plan, snap, i);
+            if (j < 0) return; // the last hold: DONE follows
+            WorkoutMirror.Step next = plan.steps.get(j);
+            m.put("nx", nextLine(next, l));
+            String nlr = sideKey(next.side);
+            if (nlr != null) m.put("nlr", nlr);
+            if (next.exerciseIndex == cur.exerciseIndex) m.put("sw", 1);
+            m.put("nrs", restAfter(plan, i, j));
+        }
+    }
+
+    /** 'l' / 'r' for a step's side, null for none. */
+    static String sideKey(String side) {
+        if ("left".equals(side)) return "l";
+        if ("right".equals(side)) return "r";
+        return null;
+    }
+
+    /** The first open step after i (not logged or skipped in this derived state), or -1. */
+    private static int nextOpen(WorkoutMirror.Plan plan, WorkoutMirror.Snapshot s, int i) {
+        for (int j = i + 1; j < plan.steps.size(); j++) if (!s.closed(j)) return j;
+        return -1;
+    }
+
+    /** The countdown between steps i and j, as WorkoutMirror#restBetween counts it. */
+    private static int restAfter(WorkoutMirror.Plan plan, int i, int j) {
+        if ("drop".equals(plan.steps.get(j).kind)) return 0;
+        int r = 0;
+        for (int k = i; k < j; k++) r = Math.max(r, plan.steps.get(k).restAfterSec);
+        return Math.max(0, r);
     }
 
     /** sid, rec, hs, ak of a non-idle state (V3-SPEC §5.2). */
@@ -354,6 +422,24 @@ final class WorkoutWatch {
                 // v3 START (§2.8): LOG of the set sk names; the phone maps sk to the set id
                 Integer sk = stepKeyOf(m.get("sk"));
                 return sk != null ? new Message("cmd", WorkoutMirror.C_LOG, null, rev, null, null, sk) : null;
+            }
+            case "pause":
+                return new Message("cmd", WorkoutMirror.C_PAUSE, null, rev);
+            case "resume":
+                return new Message("cmd", WorkoutMirror.C_RESUME, null, rev);
+            case "hold": {
+                // auto pace UP (V3-SPEC §5.4): the new total in seconds for the set sk names (absolute, X16)
+                Integer sk = stepKeyOf(m.get("sk"));
+                if (sk == null || v == null || v.doubleValue() < 1) return null;
+                return new Message("cmd", WorkoutMirror.C_SET_HOLD, (double) Math.round(v.doubleValue()), rev, null, null, sk);
+            }
+            case "ae":
+            case "as": {
+                // auto pace edges: the sk the watch counted down (in sk, or in v as §5.4's table has it)
+                Integer sk = stepKeyOf(m.get("sk"));
+                if (sk == null) sk = stepKeyOf(m.get("v"));
+                if (sk == null) return null;
+                return new Message("cmd", "ae".equals(c) ? WorkoutMirror.C_AUTO_END : WorkoutMirror.C_AUTO_START, null, rev, null, null, sk);
             }
             case "nreps": {
                 // v3 UP / DOWN in GO: the GO target's absolute reps → SET_NEXT {reps}
