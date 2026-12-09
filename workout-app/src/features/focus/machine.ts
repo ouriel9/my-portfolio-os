@@ -201,6 +201,12 @@ export interface FocusUndoEntry {
   before: Omit<FocusState, 'history'>
   /** Sets logged by the transition (undo restores them). */
   logged: string[]
+  /**
+   * Each logged set's values from before the log (its plan `draft` at TAP time), which undo writes
+   * back. Captured here because once the log lands the plan's draft holds the logged / corrected
+   * values. Missing in states saved before it existed: undo then restores empty values.
+   */
+  drafts?: Record<string, FocusValues>
 }
 
 export interface FocusState {
@@ -542,10 +548,10 @@ export function reconcile(plan: FocusPlan, state: FocusState, at: number, opts?:
 
 const NOOP = (state: FocusState): FocusResult => ({ state, effects: [] })
 
-function commit(prev: FocusState, next: Pick<FocusState, 'cursor' | 'status' | 'carry'>, effects: FocusEffect[], undo: { logged: string[] } | null, at: number): FocusResult {
+function commit(prev: FocusState, next: Pick<FocusState, 'cursor' | 'status' | 'carry'>, effects: FocusEffect[], undo: Omit<FocusUndoEntry, 'before'> | null, at: number): FocusResult {
   const { history: _h, ...before } = prev
   void _h
-  const history = undo ? [...prev.history, { before, logged: undo.logged }].slice(-UNDO_LIMIT) : prev.history
+  const history = undo ? [...prev.history, { before, ...undo }].slice(-UNDO_LIMIT) : prev.history
   return {
     state: { ...prev, ...next, rev: prev.rev + 1, history, updatedAt: at },
     effects,
@@ -585,10 +591,11 @@ function tap(plan: FocusPlan, state: FocusState, at: number): FocusResult {
   const status = { ...state.status, [set.setId]: 'done' as const }
   const carry = carryAfter(state.carry, set, values.weightKg)
   const effects: FocusEffect[] = [{ type: 'logSet', setId: set.setId, values, completedAt: at }]
+  const logged = { logged: [set.setId], drafts: { [set.setId]: set.draft } }
   const next = nextAfter(plan, status, set)
   if (!next) {
     const cursor: FocusCursor = { ...cursorAt(plan, { carry }, null, 'done', at), exerciseIndex: set.exerciseIndex, setIndex: set.setIndex }
-    return commit(state, { cursor, status, carry }, effects, { logged: [set.setId] }, at)
+    return commit(state, { cursor, status, carry }, effects, logged, at)
   }
   const restEndsAt = at + next.restSec * 1000
   const cursor: FocusCursor = {
@@ -604,17 +611,16 @@ function tap(plan: FocusPlan, state: FocusState, at: number): FocusResult {
     logged: refOf(set),
   }
   if (next.restSec > 0) effects.push({ type: 'startRest', seconds: next.restSec, endsAt: restEndsAt, setId: next.set.setId })
-  return commit(state, { cursor, status, carry }, effects, { logged: [set.setId] }, at)
+  return commit(state, { cursor, status, carry }, effects, logged, at)
 }
 
-function undo(plan: FocusPlan, state: FocusState, at: number): FocusResult {
+function undo(state: FocusState, at: number): FocusResult {
   const entry = state.history[state.history.length - 1]
   if (!entry) return NOOP(state)
   const effects: FocusEffect[] = []
-  for (const id of entry.logged) {
-    const s = findSet(plan, id)
-    effects.push({ type: 'restoreSet', setId: id, values: s?.draft ?? NO_VALUES })
-  }
+  // The values from before the log, not the plan's current draft: once the log has landed that
+  // holds the logged (or corrected) values.
+  for (const id of entry.logged) effects.push({ type: 'restoreSet', setId: id, values: entry.drafts?.[id] ?? NO_VALUES })
   const b = entry.before.cursor
   if (b.phase === 'rest' && b.restEndsAt != null && b.restEndsAt > at)
     effects.push({ type: 'startRest', seconds: Math.ceil((b.restEndsAt - at) / 1000), endsAt: b.restEndsAt, setId: b.setId })
@@ -761,7 +767,7 @@ export function focusReducer(plan: FocusPlan, state: FocusState, event: FocusEve
     case 'TAP':
       return tap(plan, state, event.at)
     case 'UNDO':
-      return undo(plan, state, event.at)
+      return undo(state, event.at)
     case 'SET_REPS':
       return setValue(plan, state, { reps: event.reps }, event.at)
     case 'SET_WEIGHT':

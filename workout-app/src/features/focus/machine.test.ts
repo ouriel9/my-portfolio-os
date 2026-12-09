@@ -214,6 +214,22 @@ describe('undo', () => {
     expect(focusReducer(plan, u2.state, { type: 'UNDO', at: T0 + 33_000 }).state).toBe(u2.state)
   })
 
+  it('undo after the log has landed restores the pre-log draft, not the logged / corrected values', () => {
+    const exercises = [se('bench', 'bench', 120)]
+    const ghosts = { b1: { weightKg: 80, reps: 8 }, b2: { weightKg: 80, reps: 8 } }
+    const plan = makePlan(exercises, [set('b1', 'bench', 0), set('b2', 'bench', 1)], ghosts)
+    const resting = run(plan, initFocusState(plan, T0), [tap(T0), tap(T0 + 10_000), { type: 'SET_REPS', reps: 6, at: T0 + 12_000 }]).state
+    // The log and the correction land: the rebuilt plan's b1 holds 80 × 6.
+    const landed = makePlan(exercises, [set('b1', 'bench', 0, 'normal', { weightKg: 80, reps: 6, done: true, completedAt: T0 + 10_000 }), set('b2', 'bench', 1)], ghosts)
+    expect(landed.exercises[0].sets[0].draft).toEqual({ weightKg: 80, reps: 6, durationSec: null })
+    const u = focusReducer(landed, reconcile(landed, resting, T0 + 13_000), { type: 'UNDO', at: T0 + 14_000 })
+    expect(u.effects[0]).toEqual({ type: 'restoreSet', setId: 'b1', values: { weightKg: null, reps: null, durationSec: null } })
+    // A value typed before the log (classic view) comes back as typed.
+    const typed = makePlan(exercises, [set('b1', 'bench', 0, 'normal', { weightKg: 85 }), set('b2', 'bench', 1)], ghosts)
+    const r = run(typed, initFocusState(typed, T0), [tap(T0), tap(T0 + 10_000), { type: 'UNDO', at: T0 + 11_000 }])
+    expect(r.effects.find((e) => e.type === 'restoreSet')).toEqual({ type: 'restoreSet', setId: 'b1', values: { weightKg: 85, reps: null, durationSec: null } })
+  })
+
   it('undoing a start from rest resumes the countdown that is left, or none in overtime', () => {
     const plan = basic()
     const resting = run(plan, initFocusState(plan, T0), [tap(T0), tap(T0 + 10_000)]).state // rest ends T0+130s
