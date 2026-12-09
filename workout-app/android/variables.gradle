@@ -1,5 +1,6 @@
 ext {
-    minSdkVersion = 24
+    // Android 8.0: androidx.health.connect:connect-client 1.1.0 needs API 26 (V3-SPEC decision 3, D29).
+    minSdkVersion = 26
     compileSdkVersion = 36
     targetSdkVersion = 36
     androidxActivityVersion = '1.11.0'
@@ -17,4 +18,10 @@ ext {
     garminCiqVersion = '2.4.0'
     // Instrumented notification screenshots (NotificationShotsTest, .github/workflows/notification-shots.yml)
     androidxUiAutomatorVersion = '2.3.0'
+    // Health Connect import (app/src/main/java/app/forma/training/health, V3-SPEC §7.5). Stable client;
+    // compiled against Kotlin 2.0.21 (the root build's kotlin_version) and needs compileSdk 36.
+    healthConnectVersion = '1.1.0'
+    // Coroutines for the plugin's reads: the version the app's runtime classpath already resolves to
+    // (connect-client asks for 1.7.3, androidx pulls 1.8.1).
+    kotlinxCoroutinesVersion = '1.8.1'
 }
