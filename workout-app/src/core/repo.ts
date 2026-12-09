@@ -7,8 +7,10 @@ import { db, type FormaDB } from './db'
 import { uid } from './id'
 import { dayKey } from './dates'
 import { DEFAULT_PLATES_KG } from './lifting'
-import { backupShapeOk, dropOrphanSets } from './backupShape'
+import { backupShapeOk, cleanV3Data, dropOrphanSets, type V3Repairs } from './backupShape'
 import { reverseFlyProgram, type MetaRow } from './migrations'
+import { activityLiveKey } from './activities'
+import { cursorAfterRestore, IMPORT_HC_KEY, type HcImportCursor } from './importCursor'
 // Pure (no Dexie, no React): the schedule's storage keys and id mapping.
 import {
   ACTIVE_PROGRAM_KEY,
@@ -21,17 +23,22 @@ import {
 import { isRestAlertMode, useTimerPrefs } from '@/features/timer/timerPrefs'
 import type { RestAlertMode } from '@/features/timer/nativeSync'
 import type {
+  Activity,
   BodyweightEntry,
+  DistanceUnit,
   ExerciseDef,
   ExerciseMemo,
   ExerciseMemoItem,
   ExercisePrefs,
+  HeartRateSeries,
   Program,
   ProgramWorkout,
   Session,
   SessionExercise,
   Settings,
   SetKind,
+  StretchRoutine,
+  Units,
   WorkoutSet,
 } from './types'
 import { WEEK_START } from './types'
@@ -59,16 +66,54 @@ export const DEFAULT_SETTINGS: Settings = {
   watchMediaControl: false,
   garminEnabled: true,
   watchLanguage: 'en',
+  // v3 (V3-SPEC §4.1). distanceUnit here is only the fallback: withSettingsDefaults derives it
+  // from `units` until the lifter picks one.
+  distanceUnit: 'km',
+  treadmillSpeedUnit: 'kmh',
+  profile: Object.freeze({}),
+  askSessionEffort: true,
+  volumeFromWorkMap: false,
+  showReasoningSplits: false,
+}
+
+/** The distance unit that goes with a weight unit: kg → km, lb → mi (§17 decision 8 recommends km). */
+export const distanceUnitFor = (units: Units): DistanceUnit => (units === 'lb' ? 'mi' : 'km')
+
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
+const bool = (v: unknown, fallback: boolean) => (typeof v === 'boolean' ? v : fallback)
+
+/**
+ * The stored settings row with every default filled in. Use it wherever a raw row is read
+ * (`useSettings`, the timer sync), so every reader agrees with `getSettings`:
+ *  - `distanceUnit` follows `units` (kg → km, lb → mi) while the row has none of its own;
+ *  - a v3 key with a value of the wrong type (a hand-edited or newer backup) reads as its default;
+ *  - `profile` is always a fresh object.
+ */
+export function withSettingsDefaults(row?: Partial<Settings> | null): Settings {
+  const s: Settings = { ...DEFAULT_SETTINGS, ...row }
+  const r: Partial<Record<keyof Settings, unknown>> = row ?? {}
+  s.distanceUnit = r.distanceUnit === 'km' || r.distanceUnit === 'mi' ? r.distanceUnit : distanceUnitFor(s.units)
+  s.treadmillSpeedUnit = r.treadmillSpeedUnit === 'kmh' || r.treadmillSpeedUnit === 'mph' ? r.treadmillSpeedUnit : DEFAULT_SETTINGS.treadmillSpeedUnit
+  s.profile = isObj(r.profile) ? { ...r.profile } : {}
+  s.askSessionEffort = bool(r.askSessionEffort, DEFAULT_SETTINGS.askSessionEffort)
+  s.volumeFromWorkMap = bool(r.volumeFromWorkMap, DEFAULT_SETTINGS.volumeFromWorkMap)
+  s.showReasoningSplits = bool(r.showReasoningSplits, DEFAULT_SETTINGS.showReasoningSplits)
+  return s
 }
 
 export async function getSettings(d: FormaDB = db): Promise<Settings> {
-  const s = await d.settings.get('app')
-  return { ...DEFAULT_SETTINGS, ...s }
+  return withSettingsDefaults(await d.settings.get('app'))
 }
 
+/**
+ * Merges `patch` into the stored settings. Defaults are written along (as in v2), except a derived
+ * `distanceUnit`: it stays unstored until the lifter picks one, so it keeps following `units`.
+ */
 export async function updateSettings(patch: Partial<Omit<Settings, 'id'>>, d: FormaDB = db) {
-  const current = await getSettings(d)
-  await d.settings.put({ ...current, ...patch, id: 'app' })
+  const stored = await d.settings.get('app')
+  const next: Partial<Settings> = { ...withSettingsDefaults(stored), ...patch, id: 'app' }
+  if (stored?.distanceUnit == null && patch.distanceUnit == null) delete next.distanceUnit
+  await d.settings.put(next as Settings)
 }
 
 /* ───────────────────────── Programs ───────────────────────── */
@@ -677,24 +722,49 @@ export interface Backup {
      * it (the device keeps its own mode) and older builds ignore it.
      */
     restAlertMode?: RestAlertMode
+    /**
+     * v3 (V3-SPEC §4.4). Optional: a file made before v3 has none of them, and an older build
+     * ignores them (BACKUP_VERSION stays 1 so it can still restore the lifting data).
+     */
+    activities?: Activity[]
+    /** v3: heart-rate series of sessions and activities (§17 decision 9: kept in backups). */
+    heartRate?: HeartRateSeries[]
+    /** v3: stretch routines (phase 4 fills the table). */
+    routines?: StretchRoutine[]
   }
 }
 
 export async function exportBackup(d: FormaDB = db): Promise<Backup> {
   // One read transaction: a set logged while exporting can never land without its workout.
-  const tables = [d.programs, d.sessions, d.sets, d.bodyweights, d.customExercises, d.settings, d.exercisePrefs, d.exerciseMemos]
-  const [programs, sessions, sets, bodyweights, customExercises, settings, exercisePrefs, exerciseMemos] = await d.transaction('r', tables, () =>
-    Promise.all([
-      d.programs.toArray(),
-      d.sessions.toArray(),
-      d.sets.toArray(),
-      d.bodyweights.toArray(),
-      d.customExercises.toArray(),
-      d.settings.toArray(),
-      d.exercisePrefs.toArray(),
-      d.exerciseMemos.toArray(),
-    ]),
-  )
+  const tables = [
+    d.programs,
+    d.sessions,
+    d.sets,
+    d.bodyweights,
+    d.customExercises,
+    d.settings,
+    d.exercisePrefs,
+    d.exerciseMemos,
+    d.activities,
+    d.heartRate,
+    d.routines,
+  ]
+  const [programs, sessions, sets, bodyweights, customExercises, settings, exercisePrefs, exerciseMemos, activities, heartRate, routines] =
+    await d.transaction('r', tables, () =>
+      Promise.all([
+        d.programs.toArray(),
+        d.sessions.toArray(),
+        d.sets.toArray(),
+        d.bodyweights.toArray(),
+        d.customExercises.toArray(),
+        d.settings.toArray(),
+        d.exercisePrefs.toArray(),
+        d.exerciseMemos.toArray(),
+        d.activities.toArray(),
+        d.heartRate.toArray(),
+        d.routines.toArray(),
+      ]),
+    )
   return {
     format: BACKUP_FORMAT,
     version: BACKUP_VERSION,
@@ -709,14 +779,21 @@ export async function exportBackup(d: FormaDB = db): Promise<Backup> {
       exercisePrefs,
       exerciseMemos,
       restAlertMode: useTimerPrefs.getState().alertMode,
+      activities,
+      heartRate,
+      routines,
     },
   }
 }
 
 export class BackupError extends Error {}
 
-/** A validated backup, ready to import, and what was left out of it. */
-export interface CheckedBackup {
+/**
+ * A validated backup, ready to import, and what was left out of it or repaired. The v3 counts
+ * (`V3Repairs`: duplicate activities, cleared links, dropped heart-rate series) are 0 for every
+ * clean file and every v2 file.
+ */
+export interface CheckedBackup extends V3Repairs {
   backup: Backup
   /** Sets whose workout (or whose exercise in that workout) is not in the file; not imported. */
   droppedSets: number
@@ -724,7 +801,8 @@ export interface CheckedBackup {
 
 /**
  * Validates a parsed backup file. Throws BackupError('format' | 'version' | 'shape') when it
- * cannot be imported; drops sets that belong to no workout in the file (see backupShape.ts).
+ * cannot be imported; drops sets that belong to no workout in the file, and makes the v3 repairs
+ * (duplicate `externalKey`s, orphan links and series; see backupShape.ts).
  */
 export function checkBackup(raw: unknown): CheckedBackup {
   const b = raw as Backup
@@ -734,8 +812,9 @@ export function checkBackup(raw: unknown): CheckedBackup {
   const arrays = ['programs', 'sessions', 'sets', 'bodyweights', 'customExercises', 'settings'] as const
   if (!d || arrays.some((k) => !Array.isArray(d[k]))) throw new BackupError('shape')
   if (!backupShapeOk(d)) throw new BackupError('shape')
-  const { data, dropped } = dropOrphanSets(d)
-  return { backup: data === d ? b : { ...b, data }, droppedSets: dropped.length }
+  const { data: withoutOrphans, dropped } = dropOrphanSets(d)
+  const { data, repairs } = cleanV3Data(withoutOrphans)
+  return { backup: data === d ? b : { ...b, data }, droppedSets: dropped.length, ...repairs }
 }
 
 /** `checkBackup` without the count: the backup exactly as it will be imported. */
@@ -743,14 +822,39 @@ export function validateBackup(raw: unknown): Backup {
   return checkBackup(raw).backup
 }
 
-/** Replace ALL local data with the backup (atomic). Sets that belong to no workout are left out. */
+/**
+ * Replace ALL local data with the backup (atomic). Sets that belong to no workout are left out.
+ * v3: activities, heart rate and routines are replaced too (a file made before v3 empties them;
+ * `importImpact` counts what that removes, for the confirmation), and the device state that must
+ * follow the restore is reset in the same transaction: the Health Connect cursor (`import.hc`,
+ * `cursorAfterRestore`) and the pauses of a live activity the file does not hold.
+ */
 export async function importBackup(raw: unknown, d: FormaDB = db) {
   const b = validateBackup(raw)
-  const tables = [d.programs, d.sessions, d.sets, d.bodyweights, d.customExercises, d.settings, d.exercisePrefs, d.exerciseMemos, d.meta]
-  await d.transaction('rw', tables, async () => {
-    await Promise.all([d.programs, d.sessions, d.sets, d.bodyweights, d.customExercises, d.settings, d.exercisePrefs, d.exerciseMemos].map((t) => t.clear()))
+  const replaced = [
+    d.programs,
+    d.sessions,
+    d.sets,
+    d.bodyweights,
+    d.customExercises,
+    d.settings,
+    d.exercisePrefs,
+    d.exerciseMemos,
+    d.activities,
+    d.heartRate,
+    d.routines,
+  ]
+  await d.transaction('rw', [...replaced, d.meta], async () => {
+    await Promise.all(replaced.map((t) => t.clear()))
     // The focus cursor belongs to the replaced live session; migration flags stay.
     await d.meta.where('key').startsWith(focusStateKey('')).delete()
+    // A live activity's pauses stay only when the file holds that same live activity.
+    const liveKeys = new Set((b.data.activities ?? []).filter((a) => a.endedAt == null).map((a) => activityLiveKey(a.id)))
+    await d.meta
+      .where('key')
+      .startsWith(activityLiveKey(''))
+      .filter((r) => !liveKeys.has(r.key))
+      .delete()
     // A backup made before v2 (no exerciseMemos key) never went through the v2 data migration
     // (db.ts upgrade), so apply it here: face-pull slots -> cable reverse fly (memos: below).
     const preV2 = b.data.exerciseMemos === undefined
@@ -762,10 +866,50 @@ export async function importBackup(raw: unknown, d: FormaDB = db) {
     await d.settings.bulkPut(b.data.settings)
     await d.exercisePrefs.bulkPut(b.data.exercisePrefs ?? [])
     await d.exerciseMemos.bulkPut(b.data.exerciseMemos ?? memosFromPrefs(b.data.exercisePrefs ?? []))
+    await d.activities.bulkPut(b.data.activities ?? [])
+    await d.heartRate.bulkPut(b.data.heartRate ?? [])
+    await d.routines.bulkPut(b.data.routines ?? [])
+    const cursor = cursorAfterRestore(await getMeta<Partial<HcImportCursor>>(IMPORT_HC_KEY, d), b.data.activities ?? [])
+    if (cursor) await setMeta<HcImportCursor>(IMPORT_HC_KEY, cursor, d)
   })
   // After the data is in. Missing (older backup) or unknown (a newer build's mode): keep the device's.
   const mode = b.data.restAlertMode
   if (isRestAlertMode(mode)) useTimerPrefs.getState().setAlertMode(mode)
+}
+
+/** What replacing this phone's data with a backup removes (V3-SPEC §10.1 row 16). */
+export interface ImportImpact {
+  /**
+   * Activities on this phone that the file does not hold (by id, or by an import key) and the
+   * restore deletes. A file made before v3 removes them all.
+   */
+  activitiesRemoved: number
+  /** True when one of them is the live (running) activity. */
+  liveActivityRemoved: boolean
+  /** Heart-rate series on this phone that the file does not hold. */
+  heartRateRemoved: number
+  /** Stretch routines on this phone that the file does not hold (bundled ones are seeded again). */
+  routinesRemoved: number
+}
+
+/** Counts what `importBackup(b)` would remove from this phone. Read-only. */
+export async function importImpact(b: Backup, d: FormaDB = db): Promise<ImportImpact> {
+  const [activities, heartRate, routines] = await d.transaction('r', [d.activities, d.heartRate, d.routines], () =>
+    Promise.all([d.activities.toArray(), d.heartRate.toArray(), d.routines.toArray()]),
+  )
+  const file = b.data
+  const ids = new Set((file.activities ?? []).map((a) => a.id))
+  const keys = new Set<string>()
+  for (const a of file.activities ?? []) for (const k of [a.externalKey, ...(a.importKeys ?? [])]) if (k) keys.add(k)
+  const gone = activities.filter((a) => !ids.has(a.id) && !(a.externalKey && keys.has(a.externalKey)))
+  const series = new Set((file.heartRate ?? []).map((h) => `${h.ownerId}|${h.segment}`))
+  const routineIds = new Set((file.routines ?? []).map((r) => r.id))
+  return {
+    activitiesRemoved: gone.length,
+    liveActivityRemoved: gone.some((a) => a.endedAt == null),
+    heartRateRemoved: heartRate.filter((h) => !series.has(`${h.ownerId}|${h.segment}`)).length,
+    routinesRemoved: routines.filter((r) => !routineIds.has(r.id)).length,
+  }
 }
 
 /** Memos rebuilt from v1 setup memory (backups made before v2). */

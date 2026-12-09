@@ -12,9 +12,15 @@
  * how many sets were left out (repo.checkBackup → droppedSets).
  * A set whose workout exists but no longer lists its exercise is kept: it still belongs
  * to a logged workout, and dropping it could destroy real data left by an older version.
+ *
+ * v3 (V3-SPEC §4.4): the optional `activities`, `heartRate` and `routines` arrays are checked the
+ * same way (`activityOk`, `heartRateOk`, `routineOk`; at most one live activity per file), and
+ * `cleanV3Data` then repairs what a hand-edited or merged file may hold instead of failing the
+ * restore: duplicate `externalKey`s (the unique index would abort the whole import), orphan links
+ * and orphan heart-rate series. Each repair is counted for the import summary.
  */
 import type { Backup } from './repo'
-import type { WorkoutSet } from './types'
+import type { Activity, HeartRateSeries, Session, WorkoutSet } from './types'
 
 type Rec = Record<string, unknown>
 const isRec = (v: unknown): v is Rec => !!v && typeof v === 'object' && !Array.isArray(v)
@@ -22,13 +28,16 @@ const str = (v: unknown) => typeof v === 'string'
 const num = (v: unknown) => typeof v === 'number' && Number.isFinite(v)
 const numOrNull = (v: unknown) => v === null || num(v)
 const optNumOrNull = (v: unknown) => v === undefined || numOrNull(v)
+const optStrOrNull = (v: unknown) => v == null || str(v)
+const optRec = (v: unknown) => v == null || isRec(v)
+const numArray = (v: unknown) => Array.isArray(v) && v.every(num)
 const arrOf = (v: unknown, ok: (r: Rec) => boolean) => Array.isArray(v) && v.every((r) => isRec(r) && ok(r))
 const withId = (ok: (r: Rec) => boolean) => (r: Rec) => str(r.id) && ok(r)
 
 const programOk = withId(
   (p) =>
     str(p.name) &&
-    arrOf(p.workouts, (w) => str(w.id) && str(w.name) && arrOf(w.exercises, (e) => str(e.id) && str(e.exerciseId) && num(e.sets))),
+    arrOf(p.workouts, (w) => str(w.id) && str(w.name) && arrOf(w.exercises, slotOk)),
 )
 const sessionOk = withId(
   (s) =>
@@ -63,9 +72,42 @@ const exerciseOk = withId(
     Array.isArray(e.secondary) &&
     Array.isArray(e.repRange),
 )
+/** The v2 program-slot check, shared by programs and stretch routines. */
+const slotOk = (e: Rec) => str(e.id) && str(e.exerciseId) && num(e.sets)
 const settingsOk = (s: Rec) => s.id === 'app'
 const prefsOk = (p: Rec) => str(p.exerciseId)
 const memoOk = (m: Rec) => str(m.exerciseId) && arrOf(m.items, (i) => str(i.key) && str(i.value))
+
+/* v3 */
+const ACTIVITY_NUMBERS = ['distanceM', 'elevationGainM', 'hrAvg', 'hrMax', 'kcal', 'effort'] as const
+const ACTIVITY_STRINGS = ['label', 'variant', 'mode', 'notes', 'source', 'externalKey', 'sessionId', 'intensity'] as const
+export const activityOk = withId(
+  (a) =>
+    str(a.type) &&
+    num(a.startedAt) &&
+    num(a.durationSec) &&
+    'endedAt' in a &&
+    numOrNull(a.endedAt) &&
+    ACTIVITY_NUMBERS.every((k) => optNumOrNull(a[k])) &&
+    ACTIVITY_STRINGS.every((k) => optStrOrNull(a[k])) &&
+    optNumOrNull(a.createdAt) &&
+    optNumOrNull(a.updatedAt) &&
+    (a.segments == null || arrOf(a.segments, (g) => num(g.durationSec) && num(g.speedKmh) && num(g.inclinePct))) &&
+    (a.jumps == null || (isRec(a.jumps) && optNumOrNull(a.jumps.count) && optNumOrNull(a.jumps.rounds) && optNumOrNull(a.jumps.workSec))) &&
+    (a.tennis == null || (isRec(a.tennis) && optStrOrNull(a.tennis.result) && optStrOrNull(a.tennis.score))) &&
+    (a.importKeys == null || (Array.isArray(a.importKeys) && a.importKeys.every(str))) &&
+    optRec(a.metrics),
+)
+export const heartRateOk = (h: Rec) =>
+  str(h.ownerId) &&
+  num(h.segment) &&
+  num(h.t0) &&
+  num(h.stepSec) &&
+  (h.stepSec as number) > 0 &&
+  numArray(h.bpm) &&
+  (h.owner == null || h.owner === 'session' || h.owner === 'activity') &&
+  optStrOrNull(h.source)
+export const routineOk = withId((r) => str(r.role) && arrOf(r.exercises, slotOk) && (r.days == null || numArray(r.days)))
 
 /** True when every record has the fields the app reads without a fallback. */
 export function backupShapeOk(d: Backup['data']): boolean {
@@ -78,7 +120,11 @@ export function backupShapeOk(d: Backup['data']): boolean {
     arrOf(d.customExercises, exerciseOk) &&
     arrOf(d.settings, settingsOk) &&
     (d.exercisePrefs == null || arrOf(d.exercisePrefs, prefsOk)) &&
-    (d.exerciseMemos == null || arrOf(d.exerciseMemos, memoOk))
+    (d.exerciseMemos == null || arrOf(d.exerciseMemos, memoOk)) &&
+    // v3: optional; a file made before v3 has none of them.
+    (d.activities == null || (arrOf(d.activities, activityOk) && d.activities.filter((a) => a.endedAt === null).length <= 1)) &&
+    (d.heartRate == null || arrOf(d.heartRate, heartRateOk)) &&
+    (d.routines == null || arrOf(d.routines, routineOk))
   )
 }
 
@@ -92,4 +138,106 @@ export function dropOrphanSets(d: Backup['data']): { data: Backup['data']; dropp
   const dropped: WorkoutSet[] = []
   for (const set of d.sets) (sessionIds.has(set.sessionId) ? kept : dropped).push(set)
   return { data: dropped.length ? { ...d, sets: kept } : d, dropped }
+}
+
+/** What `cleanV3Data` repaired (all 0 for a clean file and for every v2 file). */
+export interface V3Repairs {
+  /** Activities dropped because another row in the file has the same `externalKey` (the newest `updatedAt` is kept). */
+  duplicateActivities: number
+  /** Activities whose `sessionId` pointed to no workout in the file: the link is cleared, the activity kept. */
+  clearedActivityLinks: number
+  /** Heart-rate series whose owner (session or activity) is not in the file: dropped. */
+  droppedHeartRate: number
+  /** Sessions whose `afterSessionId` pointed to no workout in the file: the link is cleared. */
+  clearedAfterSession: number
+}
+
+/** Fills what a hand-edited file may lack, and removes a null / empty `externalKey` (omit, never null). */
+function tidyActivity(a: Activity): Activity {
+  const raw = a as unknown as Rec
+  let out: Rec | null = null
+  const edit = () => (out ??= { ...raw })
+  if ('externalKey' in raw && !(str(raw.externalKey) && raw.externalKey !== '')) delete edit().externalKey
+  for (const k of ['label', 'variant', 'mode', 'notes'] as const) if (raw[k] === null) delete edit()[k]
+  if (!str(raw.source)) edit().source = 'manual'
+  if (!num(raw.createdAt)) edit().createdAt = raw.startedAt
+  if (!num(raw.updatedAt)) edit().updatedAt = num(raw.createdAt) ? raw.createdAt : raw.startedAt
+  return (out ?? raw) as unknown as Activity
+}
+
+/**
+ * The v3 repairs of a validated file (run after `backupShapeOk` and `dropOrphanSets`):
+ *  - activities are tidied (`tidyActivity`), then de-duplicated by `externalKey`: the row with the
+ *    newest `updatedAt` stays (a tie keeps the later row in the file), because `bulkPut` on the
+ *    unique index would throw ConstraintError and abort the whole restore;
+ *  - an `Activity.sessionId` that points nowhere is cleared (null), not dropped: the activity is
+ *    real data on its own;
+ *  - a heart-rate series whose owner is missing is dropped (its `owner`, when set, says which
+ *    table; a series without one may belong to either);
+ *  - an orphan `Session.afterSessionId` is cleared.
+ * Returns the same `data` object when nothing changed.
+ */
+export function cleanV3Data(d: Backup['data']): { data: Backup['data']; repairs: V3Repairs } {
+  const repairs: V3Repairs = { duplicateActivities: 0, clearedActivityLinks: 0, droppedHeartRate: 0, clearedAfterSession: 0 }
+  const sessionIds = new Set(d.sessions.map((s) => s.id))
+  let changed = false
+
+  let activities = d.activities
+  if (activities) {
+    const tidy = activities.map(tidyActivity)
+    if (tidy.some((a, i) => a !== activities![i])) changed = true
+    // externalKey → index of the row kept.
+    const keep = new Map<string, number>()
+    tidy.forEach((a, i) => {
+      if (a.externalKey == null) return
+      const j = keep.get(a.externalKey)
+      if (j === undefined || (a.updatedAt ?? 0) >= (tidy[j].updatedAt ?? 0)) keep.set(a.externalKey, i)
+    })
+    const out: Activity[] = []
+    tidy.forEach((a, i) => {
+      if (a.externalKey != null && keep.get(a.externalKey) !== i) {
+        repairs.duplicateActivities++
+        return
+      }
+      if (a.sessionId != null && !sessionIds.has(a.sessionId)) {
+        repairs.clearedActivityLinks++
+        out.push({ ...a, sessionId: null })
+        return
+      }
+      out.push(a)
+    })
+    if (repairs.duplicateActivities || repairs.clearedActivityLinks) changed = true
+    activities = changed ? out : activities
+  }
+
+  let heartRate = d.heartRate
+  if (heartRate) {
+    const activityIds = new Set((activities ?? []).map((a) => a.id))
+    const ownerExists = (h: HeartRateSeries) =>
+      h.owner === 'session' ? sessionIds.has(h.ownerId) : h.owner === 'activity' ? activityIds.has(h.ownerId) : sessionIds.has(h.ownerId) || activityIds.has(h.ownerId)
+    const kept = heartRate.filter(ownerExists)
+    repairs.droppedHeartRate = heartRate.length - kept.length
+    if (repairs.droppedHeartRate) {
+      heartRate = kept
+      changed = true
+    }
+  }
+
+  let sessions = d.sessions
+  if (sessions.some((s) => s.afterSessionId != null && !sessionIds.has(s.afterSessionId))) {
+    sessions = sessions.map((s) => {
+      if (s.afterSessionId == null || sessionIds.has(s.afterSessionId)) return s
+      repairs.clearedAfterSession++
+      const next: Session = { ...s }
+      delete next.afterSessionId
+      return next
+    })
+    changed = true
+  }
+
+  if (!changed) return { data: d, repairs }
+  const data: Backup['data'] = { ...d, sessions }
+  if (activities) data.activities = activities
+  if (heartRate) data.heartRate = heartRate
+  return { data, repairs }
 }
