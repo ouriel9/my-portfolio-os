@@ -4,7 +4,7 @@
  * Settings › Profile and units, the lifting finish sheet's effort step, and a backup round-trip
  * that carries activities. Everything goes through the UI (Hebrew, the default locale).
  */
-import { readFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import { benchSession, onboard, startWorkout, tickSet, BENCH, expectNoHorizontalScroll, leaveSummary } from './support'
 
@@ -390,5 +390,35 @@ test.describe('activities', () => {
     await nav(page).getByRole('link', { name: 'היסטוריה' }).click()
     await expect(activityRows(page)).toHaveCount(1)
     await expect(activityRows(page).first()).toContainText('5.0')
+
+    // A hand-edited file (V3-SPEC §4.4): the same activity twice, the newer one linked to a workout
+    // the file lacks, and a heart-rate series of nothing. The confirmation counts each repair.
+    const a0 = backup.data.activities[0]
+    const edited = {
+      ...backup,
+      data: {
+        ...backup.data,
+        activities: [
+          { ...a0, externalKey: 'edited:1', updatedAt: 1 },
+          { ...a0, id: 'edited-copy', externalKey: 'edited:1', updatedAt: 2, sessionId: 'no-such-workout' },
+        ],
+        heartRate: [{ ownerId: 'nobody', owner: 'activity', segment: 0, source: 'fit', t0: a0.startedAt, stepSec: 1, bpm: [120, 121], updatedAt: 1 }],
+      },
+    }
+    const editedFile = testInfo.outputPath('edited-backup.json')
+    await writeFile(editedFile, JSON.stringify(edited))
+    await nav(page).getByRole('link', { name: 'אימון' }).click()
+    await page.getByRole('link', { name: 'הגדרות' }).click()
+    await page.getByTestId('backup-file').setInputFiles(editedFile)
+    await expect(dialog).toBeVisible()
+    await expect(dialog).toContainText('פעילות אחת מופיעה בקובץ פעמיים; רק העותק החדש ביותר שלה ייובא.')
+    await expect(dialog).toContainText('פעילות אחת הייתה חלק מאימון שאינו בקובץ; היא תיובא כפעילות נפרדת.')
+    await expect(dialog).toContainText('רשומת דופק אחת שאינה שייכת לשום דבר בקובץ לא תיובא.')
+    await expect(dialog).toContainText(/היחידות \(ק״ג, ק״מ\)/)
+    await dialog.getByRole('button', { name: 'החלפת כל הנתונים', exact: true }).click()
+    await expect(page.getByText('הגיבוי שוחזר').first()).toBeVisible()
+    await page.getByRole('button', { name: 'חזרה', exact: true }).click()
+    await nav(page).getByRole('link', { name: 'היסטוריה' }).click()
+    await expect(activityRows(page)).toHaveCount(1)
   })
 })
