@@ -597,3 +597,27 @@ for (const size of SIZES)
           await expectLayout(page, 100)
         })
       })
+
+/* The logged card with no weight yet ("משקל לסט 1?" and the reps stepper) at the narrowest width:
+   the load may wrap, but the stepper's + stays whole inside the card, in both languages. */
+for (const locale of ['he', 'en'] as const)
+  test.describe(`360 × 780 logged card without a weight (${locale})`, () => {
+    test.use({ viewport: { width: 360, height: 780 } })
+
+    test('the + of the reps stepper stays inside the card', async ({ page }) => {
+      await page.clock.install()
+      await startFocus(page, locale)
+      await primary(page).click()
+      await inState(page, 'rest')
+      await expect(loggedWeight(page)).toBeVisible()
+      const out = await loggedCard(page).evaluate((card) => {
+        const c = card.getBoundingClientRect()
+        return [...card.querySelectorAll('button')]
+          .map((b) => b.getBoundingClientRect())
+          .filter((r) => r.left < c.left - 0.5 || r.right > c.right + 0.5 || r.width < 44)
+          .map((r) => `${Math.round(r.left)}..${Math.round(r.right)} of ${Math.round(c.left)}..${Math.round(c.right)}`)
+      })
+      expect(out).toEqual([])
+      await expectNoHorizontalScroll(page)
+    })
+  })

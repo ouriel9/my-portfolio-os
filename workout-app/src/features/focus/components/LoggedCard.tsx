@@ -59,6 +59,8 @@ export function LoggedCard({ logType, perHand, number, warmup, values, exerciseN
         ? t.warmupShort(number)
         : t.setShort(number)
       : tpl(warmup ? t.loggedCardWarmup : t.loggedCard, { n: <Num value={number} /> })
+  // "משקל לסט 2?" already names the set: no title beside it, so the row keeps the stepper whole.
+  const showTitle = !other && !unknownWeight
   return (
     <section
       data-logged-card=""
@@ -83,10 +85,11 @@ export function LoggedCard({ logType, perHand, number, warmup, values, exerciseN
         </p>
       )}
       <div className={cn('flex min-w-0 items-center', narrow ? 'gap-1.5' : 'gap-2')}>
-        {!other && (
+        {!other && <CheckIcon aria-hidden size={20} weight="bold" className="shrink-0 text-success" />}
+        {showTitle && (
           <>
-            <CheckIcon aria-hidden size={20} weight="bold" className="shrink-0 text-success" />
-            <span className="flex min-w-0 shrink items-center gap-1 truncate text-[16px] leading-tight font-medium text-ink-2">{title}</span>
+            {/* One inline run (not a flex row: its gap would split "סט 2 נרשם" into spaced pieces). */}
+            <span className="min-w-0 shrink truncate text-[16px] leading-tight font-medium text-ink-2">{title}</span>
             {!narrow && (
               <span aria-hidden className="shrink-0 text-ink-3">
                 ·
@@ -96,24 +99,26 @@ export function LoggedCard({ logType, perHand, number, warmup, values, exerciseN
         )}
         {showLoad && (
           <>
+            {/* The load may wrap onto a second line ("12.5 ק״ג / לכל יד", "משקל / לסט 2?") but never
+                pushes the stepper past the card's edge (360 px, a long unit, English). */}
             <button
               type="button"
               onClick={onWeight}
               aria-label={unknownWeight ? undefined : t.loggedWeightA11y}
               data-logged-weight=""
               className={cn(
-                'press inline-flex min-h-12 shrink-0 items-center gap-1 rounded-md text-[18px] font-semibold active:bg-press',
-                narrow ? 'px-1' : 'px-2',
+                'press inline-flex min-h-12 min-w-0 shrink items-center gap-1 rounded-md py-0.5 text-start leading-tight font-semibold active:bg-press',
+                narrow ? 'px-1 text-[17px]' : 'px-2 text-[18px]',
                 unknownWeight ? 'border-2 border-dashed border-ink/50 text-ink' : 'text-ink underline decoration-ink-3 decoration-1 underline-offset-4',
               )}
             >
               {unknownWeight ? (
                 <>
-                  <PlusIcon aria-hidden size={18} weight="bold" />
-                  {tpl(t.weightUnknown, { n: <Num value={number} /> })}
+                  <PlusIcon aria-hidden size={18} weight="bold" className="shrink-0" />
+                  <span className="min-w-0">{tpl(t.weightUnknown, { n: <Num value={number} /> })}</span>
                 </>
               ) : (
-                <Load values={values} logType={logType === 'duration' ? 'weight_reps' : logType} perHand={perHand} showReps={false} />
+                <Load values={values} logType={logType === 'duration' ? 'weight_reps' : logType} perHand={perHand} showReps={false} className="min-w-0 whitespace-normal!" />
               )}
             </button>
             {!unknownWeight && (
