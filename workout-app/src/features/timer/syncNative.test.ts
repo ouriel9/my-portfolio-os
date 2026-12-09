@@ -56,7 +56,7 @@ describe('rest timer runtime on Android', () => {
     const other = locale === 'he' ? 'en' : 'he'
     setLocale(other)
     expect(changed).toHaveBeenCalledTimes(3)
-    expect(opts.strings!().skip).toBe(timerStrings[other].notif.skip)
+    expect(opts.strings!(null).skip).toBe(timerStrings[other].notif.skip)
 
     unwatch()
     setLocale(locale)

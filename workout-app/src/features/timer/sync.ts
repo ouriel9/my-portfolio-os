@@ -50,7 +50,12 @@ function watchSettings() {
       next: (s) => {
         const prev = settings
         settings = withSettingsDefaults(s)
-        if (settings.restSound !== prev.restSound || settings.restVibration !== prev.restVibration) {
+        if (
+          settings.restSound !== prev.restSound ||
+          settings.restVibration !== prev.restVibration ||
+          settings.notificationStyle !== prev.notificationStyle ||
+          settings.debugForceLive !== prev.debugForceLive
+        ) {
           alertSettingsListeners.forEach((fn) => fn())
         }
       },
@@ -86,13 +91,20 @@ const isForeground = () =>
 
 const t = () => timerStrings[getLocale()]
 
-function nativeStrings(): RestTimerStrings {
+/** Rule B2 (V3-WORKOUT-UX §4.19): the shade text carries no isolates (native strips them anyway). */
+const plain = (s: string) => s.replace(/[\u2066-\u2069]/gu, '')
+
+function nativeStrings(meta: RestMeta | null): RestTimerStrings {
   const n = t().notif
+  // The OVER row: "סט 3 · לחיצת חזה במוט על ספסל שטוח" (the next line starts "סט 3 · 80 ק״ג × 8").
+  const setPart = meta?.next ? plain(meta.next).split(' · ')[0] : ''
+  const finishedBody = [setPart, meta?.label ?? ''].filter(Boolean).join(' · ')
   return {
     minus: n.minus,
     plus: n.plus,
     skip: n.skip,
     finishedTitle: n.overTitle,
+    ...(finishedBody ? { finishedBody } : {}),
     channelCountdown: n.channelCountdown,
     channelCountdownDesc: n.channelCountdownDesc,
     channelDone: n.channelDone,
@@ -110,7 +122,7 @@ function nativeStrings(): RestTimerStrings {
 
 export const notificationTitle = (meta: RestMeta | null) => t().notif.title(meta?.label ?? '')
 const notificationBody = (meta: RestMeta | null, paused: boolean) => {
-  const next = bidiSafe(meta?.next ?? '')
+  const next = meta?.next ? t().notif.next(plain(meta.next)) : ''
   return paused ? (next ? `${t().notif.paused} · ${next}` : t().notif.paused) : next
 }
 
@@ -211,6 +223,11 @@ export function initRestTimerSync(): () => void {
         alert: () => resolveAlertMode(useTimerPrefs.getState().alertMode, settings.restSound, settings.restVibration),
         strings: nativeStrings,
         accentColor: () => ACCENT_HEX,
+        extras: () => ({
+          locale: getLocale(),
+          notificationStyle: settings.notificationStyle,
+          ...(import.meta.env.DEV || settings.debugForceLive ? { debugForceLive: settings.debugForceLive } : {}),
+        }),
         watch: watchNativeInputs,
         onLateAlert: (sec) => {
           if (useTimerPrefs.getState().batteryTipOffered) return

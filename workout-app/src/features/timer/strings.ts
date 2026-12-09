@@ -42,9 +42,11 @@ export const timerStrings = defineStrings({
     notif: {
       title: (label: string) => (label ? `Rest · ${label}` : 'Rest'),
       paused: 'Paused',
+      // v3 (§4.17): the same words as the workout card and the RestDock.
       minus: ltr('−15 s'),
-      plus: ltr('+15 s'),
-      skip: 'Skip',
+      plus: ltr('+30 s'),
+      skip: 'End rest',
+      next: (line: string) => `Next: ${line}`,
       overTitle: 'Rest over',
       channelCountdown: 'Rest timer',
       channelCountdownDesc: 'Live countdown while you rest',
@@ -133,9 +135,10 @@ export const timerStrings = defineStrings({
     notif: {
       title: (label: string) => (label ? `מנוחה · ${label}` : 'מנוחה'),
       paused: 'בהשהיה',
-      minus: `${ltr('−15')} שנ׳`,
-      plus: `${ltr('+15')} שנ׳`,
-      skip: 'דילוג',
+      minus: 'פחות 15 שנ׳',
+      plus: 'עוד 30 שנ׳',
+      skip: 'סיום מנוחה',
+      next: (line: string) => `הבא: ${line}`,
       overTitle: 'המנוחה הסתיימה',
       channelCountdown: 'טיימר מנוחה',
       channelCountdownDesc: 'ספירה לאחור חיה בזמן המנוחה',

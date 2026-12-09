@@ -66,6 +66,12 @@ interface RestTimerCommon {
   /** Notification accent, "#RRGGBB". */
   accentColor?: string
   strings?: RestTimerStrings
+  /** v3: the app's language (native picks its own words for the card by it; without it it guesses). */
+  locale?: 'he' | 'en'
+  /** v3: Settings.notificationStyle (V3-WORKOUT-UX §4.2). */
+  notificationStyle?: 'auto' | 'card' | 'live'
+  /** v3: debug builds only, Settings.debugForceLive. */
+  debugForceLive?: boolean
 }
 
 export interface RestTimerStartOptions extends RestTimerCommon {
@@ -91,7 +97,7 @@ export interface RestTimerStopOptions {
   clearFinished?: boolean
 }
 
-export type RestTimerActionName = 'start' | 'update' | 'stop' | 'minus' | 'plus' | 'skip' | 'finished' | 'dismissed'
+export type RestTimerActionName = 'start' | 'update' | 'stop' | 'minus' | 'plus' | 'skip' | 'resume' | 'finished' | 'dismissed'
 
 export interface RestTimerState extends NativeSnapshot {
   running: boolean
@@ -165,8 +171,11 @@ export interface RestTimerBridgeOptions {
   body?: (meta: RestMeta | null, paused: boolean) => string
   /** Resolved from settings at push time. */
   alert?: () => { alertMode: NativeAlertMode; vibrate: boolean }
-  strings?: () => RestTimerStrings
+  /** Localized strings; `meta` lets the OVER row name the set ("סט 3 · לחיצת חזה"). */
+  strings?: (meta: RestMeta | null) => RestTimerStrings
   accentColor?: () => string | undefined
+  /** v3: the app's language, the notification style and the debug flag, sent with every push. */
+  extras?: () => Pick<RestTimerCommon, 'locale' | 'notificationStyle' | 'debugForceLive'>
   /** The end alert came late (battery restrictions likely): offer the battery tip. */
   onLateAlert?: (lateBySec: number) => void
   /**
@@ -235,8 +244,9 @@ export function initRestTimerBridge(opts: RestTimerBridgeOptions, deps?: RestTim
     title: opts.title(meta),
     body: opts.body?.(meta, paused) ?? '',
     ...(opts.alert?.() ?? {}),
-    strings: opts.strings?.(),
+    strings: opts.strings?.(meta),
     accentColor: opts.accentColor?.(),
+    ...(opts.extras?.() ?? {}),
   })
 
   /** Push the store state to native. `prev` null = "native knows nothing about this rest". */
