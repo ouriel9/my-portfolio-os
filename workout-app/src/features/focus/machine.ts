@@ -35,6 +35,29 @@
  *  - Every log records `startedAt` (`setStartAt`) and `state.lastLogAt`; undo entries carry `at`.
  *  - UNDO {setId}, SET_REPS {setId}, ADJUST_REST {setId}: no-op when the named set is not the one
  *    they would change (and UNDO {setId} within UNDO_GUARD_MS of its log).
+ *
+ * v3 phase 4 (V3-SPEC §9.4, native side docs/V3-CONTRACTS.md §14): AUTO PACE. Every branch below sits
+ * behind `isAutoSet` (the exercise's `pace === 'auto'` on a timed set with a target), so a manual
+ * or strength session behaves exactly as before.
+ *  - PAUSE {at} / RESUME {at}: a hold or a countdown freezes (`cursor.pausedAt`); RESUME moves
+ *    `phaseStartedAt` and `restEndsAt` by the pause. Edits: no undo entry.
+ *  - SET_HOLD {setId, holdSec, at}: ABSOLUTE (+10 s twice = +20 s): the hold's target
+ *    (`cursor.holdSec`), or the countdown's length. No-op on another set or an equal value.
+ *  - AUTO {at, setId, edge}: the hold reached its target ('end': TAP's working → rest branch) or
+ *    the countdown reached 0 ('start': TAP's rest → working branch). No-op unless the cursor is
+ *    on that set, in the edge's phase and not paused: idempotent, so the controller's timeout, a
+ *    watch `ae` / `as` and a native replay can all send it. `at` is clamped to the due time, so a
+ *    logged hold equals its target (net of pauses).
+ *  - PREPARE {at}: `ready` → the get-ready countdown of the item (its `transitionSec`), so a
+ *    guided session starts by itself. No undo entry.
+ *  - `nextAfter`: after an auto-paced item the countdown before a NEW item is that item's
+ *    `transitionSec`; between sides it stays the slot's `restSec`.
+ *  - Auto-paced countdowns are QUIET: `startRest` carries `quiet: true` and the controller never
+ *    starts the global rest timer for it (no dock, rest notification or rest-end alert); leaving
+ *    one emits no `stopRest`.
+ *  - Every transition clears a pause and a +10 s; a hold ended while paused counts up to
+ *    `pausedAt`. UNDO in auto pace comes back paused at the moment it undoes (nothing fires at once).
+ *  - `autoDue(plan, state)`: the next edge and when (the controller's single timeout).
  */
 import type { ExerciseDef, LocalizedText, LogType, Session, SetKind, WorkoutSet } from '@/core/types'
 
@@ -68,6 +91,10 @@ export interface PlanSet {
   draft: FocusValues
   /** Already logged when the plan was built. */
   done: boolean
+  /** v3 (d): the side of a per-side hold (WorkoutSet.side). Absent for every lifting set. */
+  side?: 'left' | 'right' | null
+  /** v3 (d): sub-cue offsets inside the hold, seconds (a PNF cycle: [5], push → relax). Absent = none. */
+  cueAt?: number[]
 }
 
 export interface PlanExercise {
@@ -82,6 +109,15 @@ export interface PlanExercise {
   repMax: number
   supersetGroup: string | null
   sets: PlanSet[]
+  /* ── v3 (d), stretching (V3-SPEC §9.4); absent on every lifting exercise ── */
+  /** 'auto': its timed holds and the countdowns before them advance by themselves. */
+  pace?: 'manual' | 'auto'
+  /** The get-ready countdown before this item when it follows another (auto pace), seconds. */
+  transitionSec?: number
+  /** Held per side (its sets carry `side`). */
+  perSide?: boolean
+  /** PNF cycles per side (each cycle is one set). */
+  pnfCycles?: number
 }
 
 export interface FocusPlan {
@@ -100,7 +136,7 @@ export interface PlanSource {
   /** All sets of the session (any order). */
   sets: readonly WorkoutSet[]
   /** Exercise lookup (built-in or custom; `useExerciseLookup` / `unknownExercise`). */
-  exercise: (exerciseId: string) => Pick<ExerciseDef, 'name' | 'logType'> & { perHand?: boolean }
+  exercise: (exerciseId: string) => Pick<ExerciseDef, 'name' | 'logType'> & { perHand?: boolean } & Partial<Pick<ExerciseDef, 'perSide' | 'hold'>>
   /**
    * Ghost values per set id: exactly what the classic logger shows as placeholders
    * (features/workout/logic `resolveGhosts` fed by core/progression `suggestNext` + `matchPrevious`,
@@ -110,6 +146,29 @@ export interface PlanSource {
 }
 
 const NO_VALUES: FocusValues = { weightKg: null, reps: null, durationSec: null }
+
+/**
+ * Drills whose time box carries a "change the drill" cue every N seconds (their dose says so:
+ * "90 s, a cue to change drill every 30 s").
+ */
+export const SEGMENT_CUE_SEC: Readonly<Record<string, number>> = { 'raise-court': 30 }
+
+/**
+ * The sub-cue offsets of a stretch hold (seconds into it): a PNF cycle's push → relax at the
+ * item's `pushSec`; a drill's segment cues; null for a plain hold.
+ */
+export function cueOffsets(exerciseId: string, def: Partial<Pick<ExerciseDef, 'hold'>>, pnfCycles: number, holdSec: number | null): number[] | null {
+  const hold = holdSec ?? def.hold?.defaultSec ?? 0
+  const push = def.hold?.pnf?.pushSec
+  if (pnfCycles > 0 && push != null && push > 0 && push < hold) return [push]
+  const every = SEGMENT_CUE_SEC[exerciseId]
+  if (every && hold > every) {
+    const out: number[] = []
+    for (let t = every; t < hold; t += every) out.push(t)
+    return out
+  }
+  return null
+}
 const byIndex = (a: WorkoutSet, b: WorkoutSet) => a.index - b.index
 
 function ghostOf(ghosts: PlanSource['ghosts'], id: string): FocusValues {
@@ -128,6 +187,8 @@ export function buildPlan(src: PlanSource): FocusPlan {
   const exercises = src.session.exercises.map((se, exerciseIndex): PlanExercise => {
     const def = src.exercise(se.exerciseId)
     const rows = [...(bySe.get(se.id) ?? [])].sort(byIndex)
+    const stretch = se.pace != null || se.holdSec != null || se.pnfCycles != null
+    const pnf = Math.max(0, Math.round(se.pnfCycles ?? 0))
     const warm = rows.filter((r) => r.kind === 'warmup').length
     let w = 0
     let k = 0
@@ -140,6 +201,7 @@ export function buildPlan(src: PlanSource): FocusPlan {
         reps: draft.reps ?? g.reps,
         durationSec: draft.durationSec ?? g.durationSec,
       }
+      const cues = stretch ? cueOffsets(se.exerciseId, def, pnf, target.durationSec) : null
       return {
         setId: r.id,
         exerciseIndex,
@@ -150,6 +212,9 @@ export function buildPlan(src: PlanSource): FocusPlan {
         target,
         draft,
         done: r.done,
+        // v3 (d): only on sets that have them, so a lifting plan is the v2 plan, key for key.
+        ...(r.side !== undefined ? { side: r.side } : {}),
+        ...(cues ? { cueAt: cues } : {}),
       }
     })
     return {
@@ -163,6 +228,10 @@ export function buildPlan(src: PlanSource): FocusPlan {
       repMax: se.repMax,
       supersetGroup: se.supersetGroup || null,
       sets,
+      ...(se.pace ? { pace: se.pace } : {}),
+      ...(se.transitionSec != null ? { transitionSec: Math.max(0, Math.round(se.transitionSec)) } : {}),
+      ...(def.perSide ? { perSide: true } : {}),
+      ...(pnf > 0 ? { pnfCycles: pnf } : {}),
     }
   })
   return { sessionId: src.session.id, startedAt: src.session.startedAt, title: src.session.title, exercises }
@@ -221,6 +290,10 @@ export interface FocusCursor {
    * every transition (a new cursor), kept by ±rest and by edits of the logged set.
    */
   next?: NextTarget | null
+  /** v3 phase 4, auto pace only: the hold or countdown is paused since then (epoch ms). */
+  pausedAt?: number
+  /** v3 phase 4, auto pace, working only: the hold's target in seconds with any +10 s (else the set's target). */
+  holdSec?: number
 }
 
 /** A load the lifter changed from the plan, carried to the next sets that planned the same load. */
@@ -281,6 +354,9 @@ export const UNDO_LIMIT = 30
  *  - adjustRest: v = ± seconds;  endRest: stop the countdown now (stay in rest, overtime)
  *  - log (v3):  LOG of the set `id` (r = reps to log instead of the GO target)
  *  - next (v3): SET_NEXT of the set `id` (r / w = the GO target's absolute reps / load)
+ *  - pause / resume (phase 4, auto pace): PAUSE / RESUME
+ *  - setHold (phase 4): SET_HOLD of the set `id`, v = the new total seconds (absolute)
+ *  - autoEnd / autoStart (phase 4): AUTO 'end' / 'start' of the set `id` (the watch's ae / as)
  * v3: `reps`, `adjustRest` and `undo` may name their set with `id` (reps / undo: the logged set;
  * adjustRest: the cursor set); a command naming another set does nothing.
  */
@@ -297,6 +373,11 @@ export type NativeCommandName =
   | 'end'
   | 'log'
   | 'next'
+  | 'pause'
+  | 'resume'
+  | 'setHold'
+  | 'autoEnd'
+  | 'autoStart'
 
 export interface NativeCommand {
   c: NativeCommandName
@@ -334,6 +415,15 @@ export type FocusEvent =
   | { type: 'FINISH'; at: number }
   /** Replays queued native commands in order (each with its own time); `at` = drain time. */
   | { type: 'NATIVE'; commands: readonly NativeCommand[]; at: number }
+  /* ── phase 4, auto pace (V3-SPEC §9.4); no-ops anywhere else ── */
+  | { type: 'PAUSE'; at: number }
+  | { type: 'RESUME'; at: number }
+  /** Absolute: the hold's (or the countdown's) new total, seconds. No-op unless the cursor is on `setId`. */
+  | { type: 'SET_HOLD'; setId: string; holdSec: number; at: number }
+  /** The hold reached its target ('end') or the countdown reached 0 ('start'). Idempotent. */
+  | { type: 'AUTO'; at: number; setId: string; edge: 'end' | 'start' }
+  /** `ready` → the item's get-ready countdown (its transitionSec). */
+  | { type: 'PREPARE'; at: number }
 
 /**
  * Side effects for the controller, in order:
@@ -345,13 +435,14 @@ export type FocusEvent =
  *                `setId` = the upcoming set (timer's "next" line), null when none
  *  - stopRest:   stop / clear the rest timer
  *  - finish:     finish the session (repo.finishSession) and leave focus mode
- * Rests of 0 s (superset partner, drop set) start no timer.
+ * Rests of 0 s (superset partner, drop set) start no timer. v3 phase 4: an auto-paced countdown's
+ * startRest carries `quiet: true`: the controller starts no rest timer for it (V3-SPEC §9.4 rule 6).
  */
 export type FocusEffect =
   | { type: 'logSet'; setId: string; values: FocusValues; completedAt: number; startedAt?: number }
   | { type: 'updateSet'; setId: string; values: Partial<FocusValues> }
   | { type: 'restoreSet'; setId: string; values: FocusValues }
-  | { type: 'startRest'; seconds: number; endsAt: number; setId: string | null }
+  | { type: 'startRest'; seconds: number; endsAt: number; setId: string | null; quiet?: true }
   | { type: 'stopRest' }
   | { type: 'finish' }
 
@@ -401,7 +492,12 @@ export function nextAfter(plan: FocusPlan, status: FocusState['status'], from: {
   const ex = plan.exercises[from.exerciseIndex]
   if (!ex) return null
   const rest = ex.restSec
-  const withRest = (set: PlanSet | null, sec: number): NextStep | null => (set ? { set, restSec: set.kind === 'drop' ? 0 : sec } : null)
+  // Auto pace (§9.4 rule 4): the countdown before a NEW item is that item's get-ready
+  // (transitionSec); between the sides of one item it stays the slot's rest.
+  const auto = ex.pace === 'auto'
+  const gap = (set: PlanSet, sec: number) =>
+    auto && set.exerciseIndex !== from.exerciseIndex ? (plan.exercises[set.exerciseIndex]?.transitionSec ?? ex.transitionSec ?? sec) : sec
+  const withRest = (set: PlanSet | null, sec: number): NextStep | null => (set ? { set, restSec: set.kind === 'drop' ? 0 : gap(set, sec) } : null)
 
   const block = blockOf(plan, from.exerciseIndex)
   let resumeAt = from.exerciseIndex + 1
@@ -542,6 +638,56 @@ export function restTimerAt(state: FocusState, now: number): { seconds: number; 
   return { seconds: Math.ceil((c.restEndsAt - now) / 1000), endsAt: c.restEndsAt, setId: c.setId }
 }
 
+/* ───────────────────────── Auto pace (phase 4) ───────────────────────── */
+
+/** SET_HOLD keeps the target within 1 s … 1 h (the native mirror's HOLD_MAX_SEC). */
+export const HOLD_MAX_SEC = 3600
+/** PREPARE's countdown when the item names no transitionSec (the research's T2 / T3 get-ready). */
+export const AUTO_PREP_SEC = 10
+
+/**
+ * The set runs at auto pace: its exercise's `pace` is 'auto' and it is a timed hold with a target
+ * (the native rule: an auto step without a hold length is manual).
+ */
+export function isAutoSet(plan: FocusPlan, set: PlanSet | null | undefined): boolean {
+  if (!set) return false
+  const ex = plan.exercises[set.exerciseIndex]
+  return !!ex && ex.pace === 'auto' && ex.logType === 'duration' && set.target.durationSec != null
+}
+
+/** The cursor set runs at auto pace (every phase-4 branch sits behind this). */
+export const isAutoNow = (plan: FocusPlan, state: FocusState): boolean => isAutoSet(plan, currentSet(plan, state))
+
+/** The hold's target in seconds: the cursor's (with any +10 s) in working, else the set's planned hold. */
+export function holdTarget(set: PlanSet, cursor: Pick<FocusCursor, 'phase' | 'holdSec' | 'setId'>): number {
+  if (cursor.phase === 'working' && cursor.setId === set.setId && cursor.holdSec != null) return cursor.holdSec
+  return Math.max(0, set.target.durationSec ?? 0)
+}
+
+/** An auto-paced countdown: phase rest before an auto-paced set (no rest timer, no rest-end alert). */
+export const isQuietRest = (plan: FocusPlan, state: FocusState): boolean => state.cursor.phase === 'rest' && isAutoNow(plan, state)
+
+export interface AutoDue {
+  /** When the edge is due (epoch ms): the hold's end, or the countdown's end. */
+  at: number
+  edge: 'end' | 'start'
+  setId: string
+}
+
+/**
+ * The next auto edge (§9.4 rule 5): the hold ending at its target, or the countdown reaching 0.
+ * Null when nothing advances by itself: manual pace, `ready` (it waits for PREPARE or a tap),
+ * paused, or done. The controller holds ONE timeout for it and dispatches AUTO with `at = due.at`.
+ */
+export function autoDue(plan: FocusPlan, state: FocusState): AutoDue | null {
+  const c = state.cursor
+  const set = currentSet(plan, state)
+  if (!set || c.pausedAt != null || !isAutoSet(plan, set)) return null
+  if (c.phase === 'working') return { at: c.phaseStartedAt + holdTarget(set, c) * 1000, edge: 'end', setId: set.setId }
+  if (c.phase === 'rest') return { at: c.restEndsAt ?? c.phaseStartedAt, edge: 'start', setId: set.setId }
+  return null
+}
+
 /* ───────────────────────── Init / reconcile ───────────────────────── */
 
 function cursorAt(plan: FocusPlan, state: Pick<FocusState, 'carry'>, set: PlanSet | null, phase: FocusPhase, at: number): FocusCursor {
@@ -646,6 +792,19 @@ function withoutNext(c: FocusCursor): FocusCursor {
   return rest
 }
 
+/** The cursor for a user-made move inside a rest (skip, jump): no GO edit, no pause, no +10 s. */
+function moved(c: FocusCursor): FocusCursor {
+  const { pausedAt: _p, holdSec: _h, ...rest } = withoutNext(c)
+  void _p
+  void _h
+  return rest
+}
+
+/** An edit of the cursor: no undo entry, no effects. */
+function edited(state: FocusState, cursor: FocusCursor, at: number): FocusResult {
+  return { state: { ...state, cursor, rev: state.rev + 1, updatedAt: at }, effects: [] }
+}
+
 function commit(
   prev: FocusState,
   next: Pick<FocusState, 'cursor' | 'status' | 'carry'> & Partial<Pick<FocusState, 'lastLogAt'>>,
@@ -663,8 +822,11 @@ function commit(
 }
 
 function logValues(ex: PlanExercise, c: FocusCursor, at: number): FocusValues {
+  // A hold ended while paused counts its time up to the pause (auto pace; RESUME already moved
+  // phaseStartedAt by every earlier pause, so this is the time held, net of pauses).
+  const to = c.pausedAt != null ? Math.min(at, c.pausedAt) : at
   if (ex.logType === 'duration')
-    return { weightKg: c.pendingWeight, reps: null, durationSec: Math.max(0, Math.round((at - c.phaseStartedAt) / 1000)) }
+    return { weightKg: c.pendingWeight, reps: null, durationSec: Math.max(0, Math.round((to - c.phaseStartedAt) / 1000)) }
   return { weightKg: c.pendingWeight, reps: c.pendingReps, durationSec: null }
 }
 
@@ -686,7 +848,8 @@ function tap(plan: FocusPlan, state: FocusState, at: number): FocusResult {
       pendingReps: v.reps,
       pendingWeight: v.weightKg,
     }
-    return commit(state, { cursor, status: state.status, carry: state.carry }, c.phase === 'rest' ? [{ type: 'stopRest' }] : [], { logged: [] }, at)
+    const quiet = isAutoSet(plan, set)
+    return commit(state, { cursor, status: state.status, carry: state.carry }, c.phase === 'rest' && !quiet ? [{ type: 'stopRest' }] : [], { logged: [] }, at)
   }
 
   // working → log the set → rest / done
@@ -731,7 +894,8 @@ function logNow(
     pendingWeight: values.weightKg,
     logged: refOf(set),
   }
-  if (next.restSec > 0) effects.push({ type: 'startRest', seconds: next.restSec, endsAt: restEndsAt, setId: next.set.setId })
+  if (next.restSec > 0)
+    effects.push({ type: 'startRest', seconds: next.restSec, endsAt: restEndsAt, setId: next.set.setId, ...(isAutoSet(plan, next.set) ? { quiet: true as const } : {}) })
   return commit(state, { cursor, status, carry, lastLogAt: at }, effects, logged, at)
 }
 
@@ -775,7 +939,7 @@ function setNext(plan: FocusPlan, state: FocusState, ev: Extract<FocusEvent, { t
   return { state: { ...state, cursor: { ...c, next }, rev: state.rev + 1, updatedAt: ev.at }, effects: [] }
 }
 
-function undo(state: FocusState, at: number, setId?: string): FocusResult {
+function undo(plan: FocusPlan, state: FocusState, at: number, setId?: string): FocusResult {
   const entry = state.history[state.history.length - 1]
   if (!entry) return NOOP(state)
   if (setId != null) {
@@ -790,11 +954,17 @@ function undo(state: FocusState, at: number, setId?: string): FocusResult {
   // holds the logged (or corrected) values.
   for (const id of entry.logged) effects.push({ type: 'restoreSet', setId: id, values: entry.drafts?.[id] ?? NO_VALUES })
   const b = entry.before.cursor
-  if (b.phase === 'rest' && b.restEndsAt != null && b.restEndsAt > at)
+  let before = entry.before
+  if ((b.phase === 'working' || b.phase === 'rest') && isAutoSet(plan, setAt(plan, b.exerciseIndex, b.setIndex))) {
+    // Auto pace: back where it was, PAUSED at the moment the step happened, so the hold (or the
+    // countdown) does not run out at once behind the lifter's back; Resume goes on from there.
+    const when = Math.min(b.pausedAt ?? entry.at ?? at, at)
+    before = { ...before, cursor: { ...b, pausedAt: when } }
+  } else if (b.phase === 'rest' && b.restEndsAt != null && b.restEndsAt > at)
     effects.push({ type: 'startRest', seconds: Math.ceil((b.restEndsAt - at) / 1000), endsAt: b.restEndsAt, setId: b.setId })
-  else if (state.cursor.phase === 'rest') effects.push({ type: 'stopRest' })
+  else if (state.cursor.phase === 'rest' && !isQuietRest(plan, state)) effects.push({ type: 'stopRest' })
   return {
-    state: { ...entry.before, nativeSeq: state.nativeSeq, rev: state.rev + 1, history: state.history.slice(0, -1), updatedAt: at },
+    state: { ...before, nativeSeq: state.nativeSeq, rev: state.rev + 1, history: state.history.slice(0, -1), updatedAt: at },
     effects,
   }
 }
@@ -835,9 +1005,9 @@ function skip(plan: FocusPlan, state: FocusState, whole: boolean, at: number): F
   let cursor: FocusCursor
   if (!next) {
     cursor = cursorAt(plan, state, null, 'done', at)
-    if (c.phase === 'rest') effects.push({ type: 'stopRest' })
+    if (c.phase === 'rest' && !isQuietRest(plan, state)) effects.push({ type: 'stopRest' })
   } else if (c.phase === 'rest') {
-    cursor = { ...withoutNext(c), exerciseIndex: next.set.exerciseIndex, setIndex: next.set.setIndex, setId: next.set.setId }
+    cursor = { ...moved(c), exerciseIndex: next.set.exerciseIndex, setIndex: next.set.setIndex, setId: next.set.setId }
   } else cursor = cursorAt(plan, state, next.set, 'ready', at)
   return commit(state, { cursor, status, carry: state.carry }, effects, { logged: [] }, at)
 }
@@ -848,30 +1018,96 @@ function jump(plan: FocusPlan, state: FocusState, exerciseIndex: number, at: num
   if (!target || (c.phase !== 'done' && c.exerciseIndex === exerciseIndex)) return NOOP(state)
   const cursor: FocusCursor =
     c.phase === 'rest'
-      ? { ...withoutNext(c), exerciseIndex: target.exerciseIndex, setIndex: target.setIndex, setId: target.setId }
+      ? { ...moved(c), exerciseIndex: target.exerciseIndex, setIndex: target.setIndex, setId: target.setId }
       : cursorAt(plan, state, target, 'ready', at)
   return commit(state, { cursor, status: state.status, carry: state.carry }, [], { logged: [] }, at)
 }
 
-function adjustRest(state: FocusState, deltaSec: number, at: number, setId?: string): FocusResult {
+function adjustRest(plan: FocusPlan, state: FocusState, deltaSec: number, at: number, setId?: string): FocusResult {
   const c = state.cursor
   if (c.phase !== 'rest' || !deltaSec || (setId != null && setId !== c.setId)) return NOOP(state)
   const base = Math.max(c.restEndsAt ?? at, at)
   const restEndsAt = Math.max(at, base + deltaSec * 1000)
   const cursor = { ...c, restEndsAt, restSec: Math.max(0, (c.restSec ?? 0) + deltaSec) }
+  // An auto-paced countdown is quiet: it never touches the rest timer.
+  if (isQuietRest(plan, state)) return edited(state, cursor, at)
   const effects: FocusEffect[] = restEndsAt > at ? [{ type: 'startRest', seconds: Math.ceil((restEndsAt - at) / 1000), endsAt: restEndsAt, setId: c.setId }] : [{ type: 'stopRest' }]
   return { state: { ...state, cursor, rev: state.rev + 1, updatedAt: at }, effects }
 }
 
-function endRest(state: FocusState, at: number): FocusResult {
+function endRest(plan: FocusPlan, state: FocusState, at: number): FocusResult {
   const c = state.cursor
   if (c.phase !== 'rest' || (c.restEndsAt ?? 0) <= at) return NOOP(state)
-  return { state: { ...state, cursor: { ...c, restEndsAt: at }, rev: state.rev + 1, updatedAt: at }, effects: [{ type: 'stopRest' }] }
+  return { state: { ...state, cursor: { ...c, restEndsAt: at }, rev: state.rev + 1, updatedAt: at }, effects: isQuietRest(plan, state) ? [] : [{ type: 'stopRest' }] }
+}
+
+/* ── phase 4, auto pace (V3-SPEC §9.4; the native mirror applies the same rules, V3-CONTRACTS §14.2) ── */
+
+function pause(plan: FocusPlan, state: FocusState, at: number): FocusResult {
+  const c = state.cursor
+  if (c.pausedAt != null || (c.phase !== 'working' && c.phase !== 'rest') || !isAutoNow(plan, state)) return NOOP(state)
+  return edited(state, { ...c, pausedAt: at }, at)
+}
+
+function resume(state: FocusState, at: number): FocusResult {
+  const c = state.cursor
+  if (c.pausedAt == null) return NOOP(state)
+  const shift = Math.max(0, at - c.pausedAt)
+  const { pausedAt: _p, ...rest } = c
+  void _p
+  const cursor: FocusCursor = { ...rest, phaseStartedAt: c.phaseStartedAt + shift }
+  if (c.restEndsAt != null) cursor.restEndsAt = c.restEndsAt + shift
+  return edited(state, cursor, at)
+}
+
+function setHold(plan: FocusPlan, state: FocusState, ev: Extract<FocusEvent, { type: 'SET_HOLD' }>): FocusResult {
+  const c = state.cursor
+  const set = currentSet(plan, state)
+  if (!set || ev.setId !== c.setId || !Number.isFinite(ev.holdSec) || !isAutoSet(plan, set)) return NOOP(state)
+  const sec = Math.max(1, Math.min(HOLD_MAX_SEC, Math.round(ev.holdSec)))
+  if (c.phase === 'working') return sec === holdTarget(set, c) ? NOOP(state) : edited(state, { ...c, holdSec: sec }, ev.at)
+  if (c.phase === 'rest') {
+    const restEndsAt = c.phaseStartedAt + sec * 1000
+    return c.restSec === sec && c.restEndsAt === restEndsAt ? NOOP(state) : edited(state, { ...c, restSec: sec, restEndsAt }, ev.at)
+  }
+  return NOOP(state)
+}
+
+function autoEdge(plan: FocusPlan, state: FocusState, ev: Extract<FocusEvent, { type: 'AUTO' }>): FocusResult {
+  const c = state.cursor
+  const set = currentSet(plan, state)
+  if (!set || ev.setId !== c.setId || c.pausedAt != null || !isAutoSet(plan, set)) return NOOP(state)
+  // TAP's own branches, at the due time at the latest: a hold logs exactly its target.
+  if (ev.edge === 'end' && c.phase === 'working') return tap(plan, state, Math.min(ev.at, c.phaseStartedAt + holdTarget(set, c) * 1000))
+  if (ev.edge === 'start' && c.phase === 'rest') return tap(plan, state, Math.min(ev.at, c.restEndsAt ?? c.phaseStartedAt))
+  return NOOP(state)
+}
+
+function prepare(plan: FocusPlan, state: FocusState, at: number): FocusResult {
+  const c = state.cursor
+  const set = currentSet(plan, state)
+  if (c.phase !== 'ready' || !set || !isAutoSet(plan, set)) return NOOP(state)
+  const sec = Math.max(0, Math.round(plan.exercises[set.exerciseIndex].transitionSec ?? AUTO_PREP_SEC))
+  const restEndsAt = at + sec * 1000
+  const cursor: FocusCursor = {
+    exerciseIndex: set.exerciseIndex,
+    setIndex: set.setIndex,
+    setId: set.setId,
+    phase: 'rest',
+    phaseStartedAt: at,
+    restEndsAt,
+    restSec: sec,
+    pendingReps: null,
+    pendingWeight: null,
+    logged: null,
+  }
+  const effects: FocusEffect[] = sec > 0 ? [{ type: 'startRest', seconds: sec, endsAt: restEndsAt, setId: set.setId, quiet: true }] : []
+  return { state: { ...state, cursor, rev: state.rev + 1, updatedAt: at }, effects }
 }
 
 function finish(plan: FocusPlan, state: FocusState, at: number): FocusResult {
   const effects: FocusEffect[] = []
-  if (state.cursor.phase === 'rest') effects.push({ type: 'stopRest' })
+  if (state.cursor.phase === 'rest' && !isQuietRest(plan, state)) effects.push({ type: 'stopRest' })
   effects.push({ type: 'finish' })
   const cursor = { ...cursorAt(plan, state, null, 'done', at), exerciseIndex: state.cursor.exerciseIndex, setIndex: state.cursor.setIndex }
   return { state: { ...state, cursor, history: [], rev: state.rev + 1, updatedAt: at }, effects }
@@ -915,6 +1151,16 @@ export function nativeToEvent(cmd: NativeCommand, phase: FocusPhase): Exclude<Fo
       return { type: 'SKIP_EXERCISE', at }
     case 'end':
       return { type: 'FINISH', at }
+    case 'pause':
+      return { type: 'PAUSE', at }
+    case 'resume':
+      return { type: 'RESUME', at }
+    case 'setHold':
+      return cmd.v != null && cmd.id != null ? { type: 'SET_HOLD', setId: cmd.id, holdSec: cmd.v, at } : null
+    case 'autoEnd':
+      return cmd.id != null ? { type: 'AUTO', at, setId: cmd.id, edge: 'end' } : null
+    case 'autoStart':
+      return cmd.id != null ? { type: 'AUTO', at, setId: cmd.id, edge: 'start' } : null
   }
 }
 
@@ -933,11 +1179,13 @@ function native(plan: FocusPlan, state: FocusState, commands: readonly NativeCom
     applied = true
   }
   if (!applied) return NOOP(state)
-  // Timer effects collapse into one that matches the final state at drain time.
+  // Timer effects collapse into one that matches the final state at drain time. An auto-paced
+  // countdown is quiet (no rest timer), so it neither starts one nor needs one stopped.
   const out: FocusEffect[] = effects.filter((e) => !isTimer(e))
-  const timer = restTimerAt(s, at)
+  const loud = effects.filter((e) => isTimer(e) && !(e.type === 'startRest' && e.quiet))
+  const timer = isQuietRest(plan, s) ? null : restTimerAt(s, at)
   if (timer) out.splice(out[out.length - 1]?.type === 'finish' ? out.length - 1 : out.length, 0, { type: 'startRest', ...timer })
-  else if (effects.some(isTimer) || state.cursor.phase === 'rest') {
+  else if (loud.length > 0 || (state.cursor.phase === 'rest' && !isQuietRest(plan, state))) {
     const fin = out.findIndex((e) => e.type === 'finish')
     out.splice(fin < 0 ? out.length : fin, 0, { type: 'stopRest' })
   }
@@ -954,7 +1202,7 @@ export function focusReducer(plan: FocusPlan, state: FocusState, event: FocusEve
     case 'SET_NEXT':
       return setNext(plan, state, event)
     case 'UNDO':
-      return undo(state, event.at, event.setId)
+      return undo(plan, state, event.at, event.setId)
     case 'SET_REPS':
       return setValue(plan, state, { reps: event.reps }, event.at, event.setId)
     case 'SET_WEIGHT':
@@ -966,12 +1214,22 @@ export function focusReducer(plan: FocusPlan, state: FocusState, event: FocusEve
     case 'JUMP_TO':
       return jump(plan, state, event.exerciseIndex, event.at)
     case 'ADJUST_REST':
-      return adjustRest(state, event.deltaSec, event.at, event.setId)
+      return adjustRest(plan, state, event.deltaSec, event.at, event.setId)
     case 'END_REST':
-      return endRest(state, event.at)
+      return endRest(plan, state, event.at)
     case 'FINISH':
       return finish(plan, state, event.at)
     case 'NATIVE':
       return native(plan, state, event.commands, event.at)
+    case 'PAUSE':
+      return pause(plan, state, event.at)
+    case 'RESUME':
+      return resume(state, event.at)
+    case 'SET_HOLD':
+      return setHold(plan, state, event)
+    case 'AUTO':
+      return autoEdge(plan, state, event)
+    case 'PREPARE':
+      return prepare(plan, state, event.at)
   }
 }

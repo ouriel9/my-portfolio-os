@@ -64,6 +64,12 @@ const COMMANDS: ReadonlySet<string> = new Set<NativeCommandName>([
   'end',
   'log',
   'next',
+  // Phase 4, auto pace (V3-CONTRACTS §14.2).
+  'pause',
+  'resume',
+  'setHold',
+  'autoEnd',
+  'autoStart',
 ])
 const SOURCES: ReadonlySet<string> = new Set<NativeCommand['source']>(['notification', 'media', 'watch'])
 
@@ -91,8 +97,9 @@ export function parseCommands(raw: unknown): NativeCommand[] {
     if (finite(r)) cmd.r = r
     if (w === null || finite(w)) cmd.w = w
     // A v3 command without the set it names could act on whatever set is current: dropped.
-    if ((c === 'log' || c === 'next') && cmd.id == null) continue
+    if ((c === 'log' || c === 'next' || c === 'setHold' || c === 'autoEnd' || c === 'autoStart') && cmd.id == null) continue
     if (c === 'next' && cmd.r === undefined && cmd.w === undefined) continue
+    if (c === 'setHold' && cmd.v === undefined) continue
     if (!bySeq.has(seq)) bySeq.set(seq, cmd)
   }
   return [...bySeq.values()].sort((a, b) => a.seq - b.seq)

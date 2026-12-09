@@ -445,6 +445,12 @@ export function transitionOf(plan: FocusPlan, prev: FocusState, next: FocusState
       const started = setIn(plan, next.cursor.exerciseIndex, next.cursor.setIndex)
       return started ? { kind: 'started', number: started.number, warmup: started.kind === 'warmup' } : null
     }
+    case 'AUTO': {
+      // Phase 4: the hold reached its target (a log) or the countdown its end (a start).
+      if (event.edge === 'end' && c.phase === 'working' && cur) return { kind: 'logged', number: cur.number, warmup: cur.kind === 'warmup' }
+      const started = setIn(plan, next.cursor.exerciseIndex, next.cursor.setIndex)
+      return started ? { kind: 'started', number: started.number, warmup: started.kind === 'warmup' } : null
+    }
     case 'SKIP_SET':
       return cur ? { kind: 'skippedSet', number: cur.number, warmup: cur.kind === 'warmup' } : null
     case 'SKIP_EXERCISE':
