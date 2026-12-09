@@ -14,6 +14,7 @@ import { estimateSessionEnergy } from '@/core/energy'
 import type { SessionSets } from '@/core/progression'
 import type { Program, Session, Settings, WorkoutSet } from '@/core/types'
 import { mainWorkingLoad } from '@/features/workout/suggest'
+import { weekStartFor } from '@/features/progress/lib/weeks'
 import { keepActiveRecord, loadActiveHistory } from '@/features/schedule/history'
 import type { ActiveRecord, PlanHistory } from '@/features/schedule/schedule'
 import { medianKcal } from './train'
@@ -64,7 +65,7 @@ async function loadTrain(): Promise<TrainSnapshot> {
   const settings = await getSettings()
   const program = settings.activeProgramId ? ((await db.programs.get(settings.activeProgramId)) ?? null) : null
   const now = Date.now()
-  const weekStart = startOfWeek(now, settings.weekStartsOn)
+  const weekStart = startOfWeek(now, weekStartFor(settings.locale, settings.weekStartsOn))
   const recentStart = Math.min(startOfWeek(now, 0), startOfWeek(now, 1), addDays(startOfDay(now), -8))
   const workoutIds = new Set(program?.workouts.map((w) => w.id) ?? [])
 

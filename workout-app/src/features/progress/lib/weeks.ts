@@ -1,12 +1,14 @@
 /**
  * Week bucketing and the weekly hard-sets-per-muscle view model.
- * Weeks start on Sunday in Hebrew (Israeli calendar); English follows the setting.
+ * Every week view (Train strip and counters, the schedule editor's day chips, History,
+ * Progress) starts its week with `weekStartFor`: the lifter's week-start setting, in every
+ * language. Its default is Sunday, so Hebrew stays Sunday-first until the lifter picks Monday.
  */
 import { addDays, startOfWeek } from '@/core/dates'
 import { isHardSet, volumeBand, type VolumeBand } from '@/core/stats'
 import { MUSCLES, type Locale, type MuscleId, type Session, type WorkoutSet } from '@/core/types'
 
-export const weekStartFor = (locale: Locale, setting: 0 | 1): 0 | 1 => (locale === 'he' ? 0 : setting)
+export const weekStartFor = (_locale: Locale, setting: 0 | 1 | null | undefined): 0 | 1 => (setting === 1 ? 1 : 0)
 
 /** [start, end) of the week containing `t` (local midnights, DST-safe). */
 export function weekBounds(t: number, weekStartsOn: 0 | 1): { start: number; end: number } {

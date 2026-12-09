@@ -303,8 +303,9 @@ describe('shown rounding', () => {
 
 describe('week bucketing', () => {
   const day = (m: number, d: number, h = 12) => new Date(2026, m - 1, d, h).getTime()
-  it('Hebrew weeks start on Sunday regardless of the setting', () => {
-    expect(weekStartFor('he', 1)).toBe(0)
+  it('weeks follow the week-start setting in every language (default Sunday)', () => {
+    expect(weekStartFor('he', 0)).toBe(0)
+    expect(weekStartFor('he', 1)).toBe(1)
     expect(weekStartFor('en', 1)).toBe(1)
   })
   it('bounds are local midnights, 7 days apart', () => {

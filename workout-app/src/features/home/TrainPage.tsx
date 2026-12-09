@@ -337,7 +337,7 @@ function ScheduledTrain({ snap, program, day }: { snap: TrainSnapshot; program: 
   const override = useNextOverride()
   const dismissed = useMissedDismissed()
   const now = Date.now()
-  // The strip is a calendar week, like History: Sunday in Hebrew, the week setting in English.
+  // The strip is a calendar week, like History: the week-start setting (weekStartFor).
   const weekStart = weekStartFor(locale, snap.settings.weekStartsOn)
   // `now` moves every render; the strip only changes with the data or the day (`day`).
   const week = useMemo(
@@ -670,17 +670,15 @@ function WeekSection({ snap, program }: { snap: TrainSnapshot; program: Program 
   const { locale } = useL()
   const now = Date.now()
   const fixed = program && isWeekdays(program)
+  const ws = weekStartFor(locale, snap.settings.weekStartsOn)
   // Rebuilt when the data changes (the snapshot re-runs on any session change).
-  const week = useMemo(() => buildWeek(snap.week, program, Date.now(), snap.settings.weekStartsOn), [snap.week, program, snap.settings.weekStartsOn])
+  const week = useMemo(() => buildWeek(snap.week, program, Date.now(), ws), [snap.week, program, ws])
   const days = useMemo(
-    () =>
-      fixed && program
-        ? scheduleWeek(program, snap.recent, Date.now(), weekStartFor(locale, snap.settings.weekStartsOn), snap.scheduleHistory)
-        : null,
-    [fixed, program, snap.recent, snap.scheduleHistory, snap.settings.weekStartsOn, locale],
+    () => (fixed && program ? scheduleWeek(program, snap.recent, Date.now(), ws, snap.scheduleHistory) : null),
+    [fixed, program, snap.recent, snap.scheduleHistory, ws],
   )
   const count = weekSessionCount(week)
-  const streak = weekStreak(snap.starts, now, snap.settings.weekStartsOn)
+  const streak = weekStreak(snap.starts, now, ws)
   if (days && program) {
     // Fixed days (a workout in progress): the planned week, as on the hero screens.
     return (

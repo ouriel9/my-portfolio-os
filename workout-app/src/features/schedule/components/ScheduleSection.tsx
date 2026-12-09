@@ -1,6 +1,6 @@
 /**
  * Program editor: "Training days" — rotation or fixed days. Fixed days: 7 day chips in the
- * display week (Sunday first in Hebrew, Monday first in English; stored Sunday = 0), each opening
+ * display week (the week-start setting, `weekStartFor`; stored Sunday = 0), each opening
  * a picker (a workout or rest), quick presets, and the training-day reminder (switch + time).
  * Saved on `Program.schedule` through the program save path (schedule/data.ts).
  */
@@ -32,19 +32,20 @@ import {
   resolveDays,
   ROTATION,
   scheduleOf,
-  scheduleWeekStart,
   withDay,
   type PresetKind,
   type WeekdayIndex,
 } from '../schedule'
 import { scheduleStrings } from '../strings'
+import { weekStartFor } from '@/features/progress/lib/weeks'
 
 type Mode = 'rotation' | 'weekdays'
 
 export function ScheduleSection({ program, className }: { program: Program; className?: string }) {
   const t = useStrings(scheduleStrings)
   const { locale } = useL()
-  const weekStart = scheduleWeekStart(locale)
+  const settings = useSettings()
+  const weekStart = weekStartFor(locale, settings.weekStartsOn)
   const schedule = scheduleOf(program)
   const weekdays = schedule.mode === 'weekdays'
   // The last fixed days of this visit: switching to rotation and back brings them back.

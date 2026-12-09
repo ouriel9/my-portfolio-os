@@ -22,7 +22,7 @@
  *    Train tab also judges no day before the program became the active one (`withActivation`).
  */
 import { addDays, dayKey, startOfDay, startOfWeek } from '@/core/dates'
-import type { ID, Locale, Program, ProgramSchedule, Session, WeekdayPlan } from '@/core/types'
+import type { ID, Program, ProgramSchedule, Session, WeekdayPlan } from '@/core/types'
 
 export type WeekdayIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6
 
@@ -48,13 +48,11 @@ export const isWeekdays = (program: Pick<Program, 'schedule'> | null | undefined
 
 export const weekdayOf = (t: number): WeekdayIndex => new Date(t).getDay() as WeekdayIndex
 
-/**
- * First day of the week in the program editor's day chips (display only; storage is always
- * Sunday-first): Sunday in Hebrew (the Israeli week), Monday in English (spec §4), so the
- * presets read Sun · Tue · Thu / Mon · Wed · Fri. The Train tab's week strip is a calendar week
- * and follows the app's week setting instead (progress/lib/weeks `weekStartFor`), like History.
+/*
+ * The program editor's day chips (display only; storage is always Sunday-first) and its presets
+ * start the week like every other week view: `weekStartFor` (progress/lib/weeks), the lifter's
+ * week-start setting, so the chips match the Train strip they produce.
  */
-export const scheduleWeekStart = (locale: Locale): 0 | 1 => (locale === 'he' ? 0 : 1)
 
 /** `meta` keys of a program's plan history (schedule/data.ts). */
 export const scheduleSinceKey = (programId: string) => `schedule.since:${programId}`

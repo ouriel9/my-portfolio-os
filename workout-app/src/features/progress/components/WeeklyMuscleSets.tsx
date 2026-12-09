@@ -22,6 +22,7 @@ import { Skeleton, SkeletonGroup } from '@/ui/Skeleton'
 import type { BodyweightEntry } from '@/core/types'
 import { sessionEnergy, useGroupOf, useWeekSessions } from '../data'
 import { makeBodyweightAt } from '../lib/bodyweight'
+import { BidiText } from '@/features/exercises/components/BidiText'
 import { Kcal } from './Kcal'
 import { MetaLine } from './MetaLine'
 import { groupByBand, muscleRows, shiftWeek, weekStartFor, weekWorkouts, type BandGroup } from '../lib/weeks'
@@ -74,7 +75,10 @@ export function WeeklyMuscleSets({ bodyweights }: { bodyweights: BodyweightEntry
       <div className="-mt-2 mb-2 flex flex-wrap items-center gap-x-3">
         <MetaLine className="min-w-[min(100%,14rem)] flex-1 text-caption text-ink-2">
           {weekName && <span>{weekName}</span>}
-          <bdi className="whitespace-nowrap">{range}</bdi>
+          {/* "6–12 בדצמ׳": the day range stays low–high (LTR), like every range in the app. */}
+          <bdi className="whitespace-nowrap">
+            <BidiText text={range} />
+          </bdi>
         </MetaLine>
         <div className="-me-3 ms-auto flex shrink-0">
           <IconButton label={s.prevWeek} icon={<BackIcon />} onClick={() => setOffset((o) => o - 1)} />

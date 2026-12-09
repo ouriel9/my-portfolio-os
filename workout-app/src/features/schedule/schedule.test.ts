@@ -20,7 +20,6 @@ import {
   resolveDays,
   scheduleOf,
   scheduleWeek,
-  scheduleWeekStart,
   staleWeekdays,
   todayPlan,
   trainedOn,
@@ -31,6 +30,7 @@ import {
   withActivation,
   withDay,
 } from './schedule'
+import { weekStartFor } from '@/features/progress/lib/weeks'
 
 /* Local-time fixtures: every test runs in a zone with DST, so day maths that assumes 24-hour
    days would fail here. Restored afterwards (other test files assume the runner's zone). */
@@ -524,9 +524,15 @@ describe('program switched (withActivation)', () => {
 })
 
 describe('editing helpers', () => {
-  it('display order starts Sunday in Hebrew, Monday in English', () => {
-    expect(scheduleWeekStart('he')).toBe(0)
-    expect(scheduleWeekStart('en')).toBe(1)
+  it('one week-start rule: the setting in every language (default Sunday), for chips and strip alike', () => {
+    expect(weekStartFor('he', 0)).toBe(0)
+    expect(weekStartFor('he', 1)).toBe(1)
+    expect(weekStartFor('en', 0)).toBe(0)
+    expect(weekStartFor('en', 1)).toBe(1)
+    expect(weekStartFor('he', undefined)).toBe(0)
+    // The editor chips and the Train strip start on the same day.
+    const ws = weekStartFor('he', 1)
+    expect(scheduleWeek(ab4(), [], WED, ws).map((d) => d.weekday)).toEqual(displayOrder(ws))
     expect(displayOrder(0)).toEqual([0, 1, 2, 3, 4, 5, 6])
     expect(displayOrder(1)).toEqual([1, 2, 3, 4, 5, 6, 0])
   })
