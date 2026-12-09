@@ -59,6 +59,9 @@ dependencies {
     // two of its classes use is already on the runtime classpath (androidx.core / androidx.annotation).
     implementation "com.garmin.connectiq:ciq-companion-app-sdk:$garminCiqVersion@aar"
     testImplementation "junit:junit:$junitVersion"
+    // The real org.json on the JVM (android.jar only has stubs): WorkoutLiveViewTest reads the shared
+    // liveView.json fixture and WorkoutSessionTest drives start / update / restore through it.
+    testImplementation "org.json:json:20250517"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
     androidTestImplementation "androidx.test.uiautomator:uiautomator:$androidxUiAutomatorVersion" // notification screenshots (NotificationShotsTest)
