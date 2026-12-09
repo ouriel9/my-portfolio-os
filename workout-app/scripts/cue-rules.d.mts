@@ -20,6 +20,7 @@ export const RULES: {
 }
 export const PULLEY_HEIGHTS: string[]
 export const POSE_VIEWS: string[]
+export const POSE_MODES: string[]
 export const ARROW_DIRS: string[]
 export const LEVEL_AT: string[]
 export const ANGLE_SUBJECTS: string[]

@@ -15,6 +15,8 @@ export const RULES = {
 
 export const PULLEY_HEIGHTS = ['floor', 'shin', 'knee', 'hip', 'navel', 'chest', 'shoulder', 'above-shoulder', 'forehead', 'above-head', 'top']
 export const POSE_VIEWS = ['front', 'side', 'back', 'top', 'three-quarter']
+/** The figure's look in a pose diagram (DiagramSpec pose `mode`, V3-SPEC §8.1): clay is the default. */
+export const POSE_MODES = ['clay', 'muscles', 'work']
 export const ARROW_DIRS = ['up', 'down', 'forward', 'back', 'in', 'out']
 export const LEVEL_AT = ['pulley', 'shoulder', 'hip']
 export const ANGLE_SUBJECTS = ['bench', 'joint', 'torso', 'cable']
@@ -106,9 +108,10 @@ export function validateDiagram(d, ctx, where = 'diagram', nested = false) {
   const highlightable = new Set([...ctx.poseTargets, ...ctx.muscles])
   switch (d.kind) {
     case 'pose': {
-      unknownKeys(d, ['kind', 'phase', 'view', 'highlight', 'overlays'], where, out)
+      unknownKeys(d, ['kind', 'phase', 'view', 'highlight', 'overlays', 'mode'], where, out)
       if (!isNum(d.phase) || d.phase < 0 || d.phase > 1) out.push(`${where}.phase: ${d.phase} is not a number in [0, 1]`)
       oneOf(d.view, POSE_VIEWS, `${where}.view`, out)
+      if (d.mode !== undefined) oneOf(d.mode, POSE_MODES, `${where}.mode`, out)
       if (d.highlight !== undefined) {
         if (!Array.isArray(d.highlight)) out.push(`${where}.highlight: must be an array`)
         else for (const h of d.highlight) if (!highlightable.has(h)) out.push(`${where}.highlight: unknown joint/landmark/muscle "${h}"`)
