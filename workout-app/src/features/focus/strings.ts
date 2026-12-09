@@ -121,6 +121,9 @@ export const focusStrings = defineStrings({
     // Done
     doneTitle: 'All sets are logged',
     doneBody: 'Finish to save the workout, or check the full log first.',
+    doneSkippedOne: 'One set skipped',
+    doneSkippedMany: '{count} sets skipped',
+    doneSkippedBody: 'Skipped sets are left out when the workout is finished. They can still be logged in the full log.',
     doneSets: 'Sets',
     doneDuration: 'Duration',
     doneVolume: 'Volume',
@@ -261,6 +264,9 @@ export const focusStrings = defineStrings({
 
     doneTitle: 'כל הסטים נרשמו',
     doneBody: 'אפשר לסיים ולשמור את האימון, או לעבור קודם על היומן המלא.',
+    doneSkippedOne: 'סט אחד דולג',
+    doneSkippedMany: '{count} סטים דולגו',
+    doneSkippedBody: 'סטים שדולגו לא נשמרים בסיום האימון. אפשר עדיין לרשום אותם ביומן המלא.',
     doneSets: 'סטים',
     doneDuration: 'משך',
     doneVolume: 'נפח',

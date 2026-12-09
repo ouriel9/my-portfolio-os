@@ -226,6 +226,7 @@ export function followOutsideLogs(
   sets: readonly WorkoutSet[],
   timer: TimerSnapshot,
   now: number,
+  opts?: { autoStartRest?: boolean },
 ): FocusState {
   const c = next.cursor
   if (c.phase !== 'rest' && c.phase !== 'ready') return next
@@ -239,6 +240,14 @@ export function followOutsideLogs(
   const timerFor = (id: string) => running && timer.meta?.fromSetId === id
   const from = latest ? setRef(plan, latest.id) : null
   const step = from ? nextAfter(plan, next.status, from) : null
+  if (latest && from && step && prev && !timerFor(latest.id) && opts?.autoStartRest === false) {
+    // Ticked in the full log with "Start rest after each set" off: no rest was started, so none
+    // is made up (no countdown, no rest-end alert on the notification / watch). The next set waits.
+    if (c.phase === 'ready' && c.setId === step.set.setId) return next
+    const v = prefill(next, step.set)
+    const cursor: FocusCursor = { exerciseIndex: step.set.exerciseIndex, setIndex: step.set.setIndex, setId: step.set.setId, phase: 'ready', phaseStartedAt: now, pendingReps: v.reps, pendingWeight: v.weightKg }
+    return { ...next, cursor, rev: next.rev + 1, updatedAt: now }
+  }
   if (latest && from && step && (prev || (timerFor(latest.id) && timer.endsAt! > now))) {
     const restEndsAt = timerFor(latest.id) ? timer.endsAt! : latest.completedAt + step.restSec * 1000
     const cursor: FocusCursor = {
@@ -270,6 +279,38 @@ export function followOutsideLogs(
     return { ...next, cursor, history, rev: next.rev + 1, updatedAt: now }
   }
   return next
+}
+
+/**
+ * The cursor set now belongs to another exercise (the exercise was replaced while its set was
+ * being prepared or performed): the old exercise's load, typed values and running set timer do
+ * not carry over. The set waits in ready, prefilled from the new exercise. Returns the same
+ * object when nothing applies.
+ */
+export function followSwap(prevPlan: FocusPlan | null, plan: FocusPlan, state: FocusState, now: number): FocusState {
+  const c = state.cursor
+  if (!prevPlan || !c.setId || (c.phase !== 'ready' && c.phase !== 'working')) return state
+  const before = setRef(prevPlan, c.setId)
+  const set = setRef(plan, c.setId)
+  if (!before || !set) return state
+  const was = prevPlan.exercises[before.exerciseIndex]?.exerciseId
+  const is = plan.exercises[set.exerciseIndex]?.exerciseId
+  if (!was || !is || was === is) return state
+  const carry = state.carry && state.carry.exerciseIndex === set.exerciseIndex ? null : state.carry
+  const v = prefill({ carry }, set)
+  const cursor: FocusCursor = { exerciseIndex: set.exerciseIndex, setIndex: set.setIndex, setId: set.setId, phase: 'ready', phaseStartedAt: now, pendingReps: v.reps, pendingWeight: v.weightKg }
+  return { ...state, cursor, carry, rev: state.rev + 1, updatedAt: now }
+}
+
+/** The overrides without those of `ids` (a write that failed: the plan shows the database again). */
+export function dropOverrides(map: ReadonlyMap<string, SetOverride>, ids: Iterable<string>): ReadonlyMap<string, SetOverride> {
+  let out: Map<string, SetOverride> | null = null
+  for (const id of ids) {
+    if (!map.has(id)) continue
+    out ??= new Map(map)
+    out.delete(id)
+  }
+  return out ?? map
 }
 
 /**

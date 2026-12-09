@@ -24,6 +24,7 @@ import { tpl } from '@/features/workout/tpl'
 import { useL, useStrings } from '@/i18n'
 import { Button } from '@/ui/Button'
 import { Num } from '@/ui/Num'
+import { useTopBarInset } from '@/ui/useStickyActionInset'
 import { needsWeight, startingLoadKg } from './controller'
 import { AdjustSheet, type AdjustField } from './components/AdjustSheet'
 import { DoneView } from './components/DoneView'
@@ -115,6 +116,10 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
   const lastEx = lastLogged ? plan.exercises[lastLogged.exerciseIndex] : null
 
   const column = useRef<HTMLDivElement>(null)
+  // The top bar (with the status bar above it) publishes its height: top toasts sit below it,
+  // never over minimise / options.
+  const topBar = useRef<HTMLDivElement>(null)
+  useTopBarInset(topBar)
   const hero = useRef<HTMLDivElement>(null)
   const bottom = useRef<HTMLDivElement>(null)
   const heroCap = Math.min(useHeroMax(), view.nextExercise ? 72 : Number.POSITIVE_INFINITY)
@@ -124,9 +129,11 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
   const largeText = useLargeText(19)
 
   return (
-    <div className="fixed inset-0 flex flex-col overflow-hidden bg-bg pt-safe pb-safe" data-focus-phase={view.phase} data-overtime={view.overtime || undefined}>
+    <div className="fixed inset-0 flex flex-col overflow-hidden bg-bg pb-safe" data-focus-phase={view.phase} data-overtime={view.overtime || undefined}>
       <FocusBackdrop clipId={view.phase === 'done' ? null : ex?.animation} playing={view.phase === 'ready' || view.phase === 'working'} />
-      <TopBar startedAt={plan.startedAt} progress={view.progress} segments={view.segments} onMinimise={() => goBack(routes.train)} onMenu={() => setMenu(true)} />
+      <div ref={topBar} className="relative z-10 shrink-0 pt-safe">
+        <TopBar startedAt={plan.startedAt} progress={view.progress} segments={view.segments} onMinimise={() => goBack(routes.train)} onMenu={() => setMenu(true)} />
+      </div>
 
       <div ref={column} className="relative z-10 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-4 pt-3">
         {done ? (

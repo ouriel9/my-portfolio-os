@@ -52,6 +52,8 @@ import {
   exerciseGhosts,
   followLoggedValues,
   followOutsideLogs,
+  followSwap,
+  dropOverrides,
   followTargets,
   inFlightLogs,
   isPartialSnapshot,
@@ -427,6 +429,7 @@ export function useFocusController(session: Session): FocusController {
         setOverrides(o)
       }
       const logged: string[] = []
+      let failed = false
       const queuedLogs = effects.flatMap((e) => (e.type === 'logSet' ? [e.setId] : []))
       for (const id of queuedLogs) pendingLogs.set(id, (pendingLogs.get(id) ?? 0) + 1)
       effectsChain.current = effectsChain.current
@@ -445,12 +448,27 @@ export function useFocusController(session: Session): FocusController {
             finish: finishWorkout,
           }),
         )
-        .catch((err) => console.error('[focus] effect failed', err))
+        .catch((err) => {
+          failed = true
+          console.error('[focus] effect failed', err)
+          // Hand it to main.tsx's storage-error handler: the same "not saved" toast the full log shows.
+          void Promise.reject(err)
+        })
         .finally(() => {
           for (const id of queuedLogs) {
             const n = (pendingLogs.get(id) ?? 1) - 1
             if (n > 0) pendingLogs.set(id, n)
             else pendingLogs.delete(id)
+          }
+          if (failed) {
+            // The plan shows what the database holds again: a set whose log failed is open again
+            // (reconcile reopens it once it is no longer in flight).
+            const ids = effects.flatMap((e) => overrideOf(e)?.[0] ?? [])
+            const o = dropOverrides(overridesRef.current, ids)
+            if (o !== overridesRef.current) {
+              overridesRef.current = o
+              setOverrides(o)
+            }
           }
           for (const id of logged) void checkPr(id).catch(noop)
         })
@@ -522,7 +540,9 @@ export function useFocusController(session: Session): FocusController {
       // quick entry; then the rest timer: the same rest keeps the timer's end, a lost one
       // restarts at its absolute end, one skipped meanwhile ends.
       const prev = savedStateOf(plan, saved.value)
-      let restored = followOutsideLogs(plan, prev, restoreFocusState(plan, saved.value, now, { inFlight: pendingLogIds() }), setsRef.current, timer, now)
+      let restored = followOutsideLogs(plan, prev, restoreFocusState(plan, saved.value, now, { inFlight: pendingLogIds() }), setsRef.current, timer, now, {
+        autoStartRest: settingsRef.current.autoStartRest,
+      })
       restored = followLoggedValues(plan, restored, setsRef.current, overridesRef.current, now)
       const { state: s, action } = restoreRestTimer(restored, timer, now)
       prevPlanRef.current = plan
@@ -538,7 +558,9 @@ export function useFocusController(session: Session): FocusController {
     // on its way count as in flight), follow the logged set's own row in the rest, then let untouched values follow
     // their target.
     const inFlight = pendingLogIds(inFlightLogs(overridesRef.current))
-    let s = followOutsideLogs(plan, stateRef.current, reconcileSafe(plan, stateRef.current, now, inFlight), setsRef.current, timer, now)
+    // A swapped exercise starts its set afresh (followSwap): not the old exercise's load or set timer.
+    const reconciled = followSwap(prevPlan, plan, reconcileSafe(plan, stateRef.current, now, inFlight), now)
+    let s = followOutsideLogs(plan, stateRef.current, reconciled, setsRef.current, timer, now, { autoStartRest: settingsRef.current.autoStartRest })
     s = followLoggedValues(plan, s, setsRef.current, overridesRef.current, now)
     for (const ev of followTargets(prevPlan, plan, s, now)) s = focusReducer(plan, s, ev).state
     if (s !== stateRef.current) commit(s)

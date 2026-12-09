@@ -9,6 +9,7 @@ import { traitsOf } from '@/core/stats'
 import type { ExerciseDef, Session, WorkoutSet } from '@/core/types'
 import { useStrings } from '@/i18n'
 import { Num } from '@/ui/Num'
+import { tpl } from '@/features/workout/tpl'
 import { MinutesText, VolumeText } from '@/features/workout/components/LoadText'
 import { useNow } from '@/features/workout/hooks'
 import { liveTotals } from '@/features/workout/logic'
@@ -30,6 +31,9 @@ export function DoneView({
   const now = useNow(15_000)
   const bw = useLatestBodyweight() ?? null
   const totals = liveTotals(sets, (id) => traitsOf(lookup(id)), session.bodyweightKg ?? bw)
+  // Every set is logged or skipped here: the open ones were skipped (finishing leaves them out).
+  const skipped = sets.filter((s) => !s.done).length
+  const title = skipped === 0 ? t.doneTitle : skipped === 1 ? t.doneSkippedOne : tpl(t.doneSkippedMany, { count: <Num value={skipped} /> })
   return (
     <section aria-labelledby="focus-done-title" className={correction ? 'flex flex-1 flex-col justify-center gap-5' : 'flex flex-1 flex-col justify-center gap-6'}>
       {correction ? (
@@ -37,16 +41,16 @@ export function DoneView({
         <div className="flex items-center gap-2">
           <CheckCircleIcon aria-hidden size={30} weight="fill" className="shrink-0 text-success" />
           <h1 id="focus-done-title" className="font-condensed text-[1.75rem] leading-tight font-bold text-ink">
-            {t.doneTitle}
+            {title}
           </h1>
         </div>
       ) : (
         <div className="flex flex-col gap-2">
           <CheckCircleIcon aria-hidden size={40} weight="fill" className="text-success" />
           <h1 id="focus-done-title" className="font-condensed text-[2rem] leading-tight font-bold text-ink">
-            {t.doneTitle}
+            {title}
           </h1>
-          <p className="text-body text-ink-2">{t.doneBody}</p>
+          <p className="text-body text-ink-2">{skipped ? t.doneSkippedBody : t.doneBody}</p>
         </div>
       )}
       {correction}

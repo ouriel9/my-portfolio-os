@@ -10,6 +10,8 @@ import {
   exerciseGhosts,
   followLoggedValues,
   followOutsideLogs,
+  followSwap,
+  dropOverrides,
   followTargets,
   inFlightLogs,
   isPartialSnapshot,
@@ -308,6 +310,17 @@ describe('followOutsideLogs (sets ticked in the full log)', () => {
       expect(next.cursor.logged?.setId).toBe('b2')
       expect(next.cursor.restEndsAt).toBe(T0 + 200_000 + 120_000)
     }
+  })
+
+  it('makes up no rest when "Start rest after each set" is off and no timer runs for the tick', () => {
+    const { plan, sets } = loggedPlan({ b1, b2 })
+    const at = T0 + 230_000
+    const next = followOutsideLogs(plan, focus, reconcile(plan, focus, at), sets, idle, at, { autoStartRest: false })
+    expect(next.cursor).toMatchObject({ phase: 'ready', setId: 'f1', pendingWeight: 20, pendingReps: 12 })
+    expect(next.cursor.restEndsAt).toBeUndefined()
+    // A rest the timer does run for is still followed.
+    const timed = followOutsideLogs(plan, focus, reconcile(plan, focus, at), sets, timerFor('b2', T0 + 380_000), at, { autoStartRest: false })
+    expect(timed.cursor).toMatchObject({ phase: 'rest', restEndsAt: T0 + 380_000 })
   })
 
   it('takes over from ready too (the set was started in focus, ticked in the full log)', () => {
@@ -779,5 +792,34 @@ describe('nativePush (what the native session is sent)', () => {
   })
   it('sends nothing when nothing changed', () => {
     expect(nativePush(last, 'P', 'S', state)).toBeNull()
+  })
+})
+
+describe('followSwap (the exercise replaced mid-set)', () => {
+  const p0 = basic()
+  const working = step(p0, initFocusState(p0, T0), { type: 'TAP', at: T0 + 1000 }).state
+  const swapped: FocusPlan = {
+    ...p0,
+    exercises: p0.exercises.map((e, i) => (i === 0 ? { ...e, exerciseId: 'press', sets: e.sets.map((x) => ({ ...x, target: { ...x.target, weightKg: 30 } })) } : e)),
+  }
+
+  it("restarts the set in ready with the new exercise's own prefill", () => {
+    expect(working.cursor).toMatchObject({ phase: 'working', setId: 'b1', pendingWeight: 80 })
+    const next = followSwap(p0, swapped, working, T0 + 5000)
+    expect(next.cursor).toMatchObject({ phase: 'ready', setId: 'b1', pendingWeight: 30, phaseStartedAt: T0 + 5000 })
+  })
+
+  it('leaves the state alone when the exercise did not change', () => {
+    expect(followSwap(p0, p0, working, T0 + 5000)).toBe(working)
+    expect(followSwap(null, swapped, working, T0 + 5000)).toBe(working)
+  })
+})
+
+describe('dropOverrides (a failed write)', () => {
+  it('removes the failed batch and keeps the rest', () => {
+    const m = addOverride(addOverride(new Map(), 'a', { done: true }), 'b', { reps: 5 })
+    const out = dropOverrides(m, ['a'])
+    expect([...out.keys()]).toEqual(['b'])
+    expect(dropOverrides(m, ['x'])).toBe(m)
   })
 })
