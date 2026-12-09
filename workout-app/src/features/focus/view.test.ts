@@ -107,6 +107,16 @@ describe('mainView', () => {
     expect(v.restFraction).toBe(0)
   })
 
+  it('END_REST is overtime at the state\'s own time (FocusMain never renders older than updatedAt)', () => {
+    const p = plan()
+    const s = after(p, [{ type: 'TAP' }, { type: 'TAP' }, { type: 'END_REST' }])
+    expect(s.cursor.restEndsAt).toBe(s.updatedAt)
+    const v = mainView(p, s, s.updatedAt)
+    expect(v.overtime).toBe(true)
+    expect(v.overtimeSec).toBe(0)
+    expect(v.restFraction).toBe(0)
+  })
+
   it("introduces the next exercise after an exercise's last set", () => {
     const p = plan()
     const s = after(p, [{ type: 'TAP' }, { type: 'TAP' }, { type: 'TAP' }, { type: 'TAP' }, { type: 'TAP' }, { type: 'TAP' }])

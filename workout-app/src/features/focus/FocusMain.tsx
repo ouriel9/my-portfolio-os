@@ -9,7 +9,7 @@
  *
  * The 3D demo sits behind a solid scrim in the upper part and never takes a touch.
  */
-import { useEffect, useLayoutEffect, useReducer, useRef, useState, type PointerEvent, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type RefObject } from 'react'
 import { useLocation } from 'wouter'
 import { goBack } from '@/app/navigation'
 import { routes } from '@/app/routes'
@@ -51,9 +51,11 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
   const [, navigate] = useLocation()
   const plan = c.plan!
   const state = c.state!
-  const now = useNow(1000)
-  useWakeAt(state.cursor.phase === 'rest' ? state.cursor.restEndsAt : undefined)
-  const view = mainView(plan, state, now)
+  const tick = useNow(1000)
+  const woke = useWakeAt(state.cursor.phase === 'rest' ? state.cursor.restEndsAt : undefined)
+  // Never older than the state on screen or the rest's end: right after a change (end rest) the
+  // button must not wait for the next 1 s tick (the hero, on its own 250 ms clock, already shows it).
+  const view = mainView(plan, state, Math.max(tick, woke, state.updatedAt))
   const exercise = view.exercise
   const info = c.info[view.exerciseIndex]
   const ex = info?.ex
@@ -586,16 +588,21 @@ function useHeroFit(
   return { size, buttonPx }
 }
 
-/** Re-renders once at `at` (the rest's end: the button turns to the "ready" accent on time). */
-function useWakeAt(at: number | undefined) {
-  const [, force] = useReducer((n: number) => n + 1, 0)
+/**
+ * Re-renders once at `at` (the rest's end: the button turns to the "ready" accent on time) and
+ * returns the time it woke (0 before), for the view's clock: a bare re-render would still see the
+ * last 1 s tick.
+ */
+function useWakeAt(at: number | undefined): number {
+  const [woke, setWoke] = useState(0)
   useEffect(() => {
     if (at == null) return
     const ms = at - Date.now()
     if (ms <= 0) return
-    const h = setTimeout(force, ms + 20)
+    const h = setTimeout(() => setWoke(Date.now()), ms + 20)
     return () => clearTimeout(h)
   }, [at])
+  return woke
 }
 
 /** An upward swipe on the wrapped element opens the details (the handle also opens them on tap). */
