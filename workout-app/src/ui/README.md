@@ -60,6 +60,9 @@ ConfirmDialog({ open?, defaultOpen?, onOpenChange?, trigger?, title, description
 SegmentedControl<V>({ value, onValueChange, options: {value, label, icon?, ariaLabel?, disabled?}[], label,
                       size?: 'md'|'lg', block? = true, disabled? })
 Switch({ checked, onCheckedChange, label?, disabled?, id? })
+Chip({ selected, onToggle, children, leading?, disabled?, locked?, block?, role?: 'radio'|'checkbox' })   // 44 px toggle chip
+ChipGroup({ label, single?, scroll?, children })      // wraps; scroll = one sideways-scrolling line
+CHIP_UNIT                                              // unitClassName for a <Num> inside a chip
 Stepper({ value: number, onValueChange, label, step? = 1, min? = 0, max?, unit?, format?, size?: 'lg'|'md',
           onValueClick?, disabled? })
 TextField({ label, value, onValueChange?, onChange?, hint?, error?, hideLabel?, size?: 'md'|'lg', ...input })   // 44 (default) / 56 (logging path)

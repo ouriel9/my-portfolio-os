@@ -9,6 +9,7 @@ export { Sheet, SheetClose, type SheetProps, type SheetSnapPoint } from './Sheet
 export { ConfirmDialog, type ConfirmDialogProps } from './ConfirmDialog'
 export { SegmentedControl, type SegmentedControlProps, type SegmentOption } from './SegmentedControl'
 export { Switch, type SwitchProps } from './Switch'
+export { Chip, ChipGroup, CHIP_UNIT, type ChipProps } from './Chip'
 export { Stepper, type StepperProps } from './Stepper'
 export { TextField, TextArea, fieldClass, type TextFieldProps, type TextAreaProps } from './TextField'
 export { NumberPad, NumberPadDisplay, type NumberPadProps, type NumberPadDisplayProps } from './NumberPad'
