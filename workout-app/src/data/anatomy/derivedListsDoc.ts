@@ -17,6 +17,8 @@ import {
   type ExplainedChange,
   type ListRole,
 } from './derived'
+import { MUSCLE_DEFS } from './muscles'
+import { REGIONS } from './regions'
 import { SOURCES } from './sources'
 import { DEFAULT_WORK_MAPS, clipWorkMap } from './workMaps'
 import type { RegionalWorkMap } from './workMap'
@@ -215,6 +217,29 @@ export function renderDerivedListsDoc(input: DocInput): string {
   for (const [where, change] of GRADE_CHANGES) L.push(`- **${where}:** ${change}`)
   L.push('')
   L.push('Sources re-checked this pass: ' + Object.entries(SOURCES).filter(([, s]) => 'recheck' in s).map(([k]) => `\`${k}\``).join(', ') + '.')
+  L.push('')
+
+  // What is counted is what is drawn
+  L.push('## Every region is drawn')
+  L.push('')
+  L.push('The lists above count a region through its v2 muscle. Since phase 5 every region of the atlas also has')
+  L.push('its own sheet on the 3D figure (`muscles.ts`; deep regions as a dashed outline), so the regions the work')
+  L.push('map colours and the regions the volume counts are the same ones; none falls back to its whole v2 group.')
+  L.push('')
+  const sheetOf = (id: string) => MUSCLE_DEFS.find((d) => d.regions.some((r) => r.id === id))
+  const drawn = REGIONS.filter((r) => sheetOf(r.id)).length
+  L.push(`${drawn} of ${REGIONS.length} atlas regions drawn, on ${MUSCLE_DEFS.length} sheets.`)
+  L.push('')
+  L.push('| v2 muscle | Regions (sheet) |')
+  L.push('|---|---|')
+  const groups = new Map<string, string[]>()
+  for (const r of REGIONS) {
+    const key = r.rollUp ?? '(not counted)'
+    const sheet = sheetOf(r.id)
+    const cell = `${r.id} (${sheet ? `\`${sheet.id}\`${sheet.layer === 'deep' ? ', deep' : ''}` : 'not drawn'})`
+    groups.set(key, [...(groups.get(key) ?? []), cell])
+  }
+  for (const [m, cells] of groups) L.push(`| ${m === '(not counted)' ? m : both(input.muscleName(m as MuscleId))} | ${cells.join('; ')} |`)
   L.push('')
 
   // Grade counts

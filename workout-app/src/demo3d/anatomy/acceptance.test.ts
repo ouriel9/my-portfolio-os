@@ -14,7 +14,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { MUSCLE_DEFS } from '@/data/anatomy/muscles'
-import { clipWorkMap, regionDef, type RegionId } from '@/data/anatomy'
+import { REGIONS, clipWorkMap, regionDef, type RegionId } from '@/data/anatomy'
 import { CLIP_IDS } from '../clip-ids'
 import { evaluateClip } from '../clips/evaluate'
 import { getClip } from '../clips/registry'
@@ -97,6 +97,20 @@ const MAX_RATIO: Record<string, number> = {
   'latissimus-dorsi': 1.7,
   rhomboids: 1.7,
 }
+
+describe('§8.7 coverage: every region of the atlas is drawn (P5c)', () => {
+  it('each of the atlas regions has exactly one sheet, deep where the atlas says deep, and no sheet names another region', () => {
+    for (const r of REGIONS) {
+      const homes = MUSCLE_DEFS.filter((d) => d.regions.some((x) => x.id === r.id))
+      expect(homes.map((d) => d.id), r.id).toHaveLength(1)
+      expect(homes[0].layer === 'deep', `${r.id} depth`).toBe(r.depth === 'deep')
+    }
+    const atlas = new Set<string>(REGIONS.map((r) => r.id))
+    for (const d of MUSCLE_DEFS) for (const x of d.regions) expect(atlas.has(x.id), `${d.id}: ${x.id}`).toBe(true)
+    // every level the maps give lands on a drawn region (none falls back to its v2 group any more)
+    for (const id of CLIP_IDS) for (const w of clipWorkMap(id)?.regions ?? []) expect(homeOf(w.region), `${id} ${w.region}`).toBeTruthy()
+  })
+})
 
 describe('every clip through the mechanics of every muscle part', () => {
   it('stays finite and plausible: L / L_rest, rates, packed uniforms and the bulge for all 44 clips', () => {

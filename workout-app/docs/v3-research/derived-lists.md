@@ -239,6 +239,40 @@ extracts of the abstracts. Each source's own note is its `recheck` field in `sou
 
 Sources re-checked this pass: `jek2022`, `chaves2020`, `pecdeck2025`, `larsen2025lr`, `bourne2017`, `maeo2023`, `kassiano2025`, `pedrosa2023`, `maeoKeLp`, `larsen2025Le`, `zabaletaKorta2021`, `ejap2026SquatLe`, `kojic2022`, `kubo2019`, `plotkin2023`, `attarieh2026`, `maeo2021`, `morin2025`, `kinoshita2023`.
 
+## Every region is drawn
+
+The lists above count a region through its v2 muscle. Since phase 5 every region of the atlas also has
+its own sheet on the 3D figure (`muscles.ts`; deep regions as a dashed outline), so the regions the work
+map colours and the regions the volume counts are the same ones; none falls back to its whole v2 group.
+
+56 of 56 atlas regions drawn, on 35 sheets.
+
+| v2 muscle | Regions (sheet) |
+|---|---|
+| חזה עליון / Upper chest | pec-major.clavicular (`pectoralis-major`) |
+| חזה / Chest | pec-major.sternocostal (`pectoralis-major`); pec-major.abdominal (`pectoralis-major`) |
+| (not counted) | serratus-anterior (`serratus-anterior`); supraspinatus (`rotator-cuff`, deep); tibialis-anterior (`tibialis-anterior`) |
+| כתף קדמית / Front delts | deltoid.anterior (`deltoid`) |
+| כתף אמצעית / Side delts | deltoid.lateral (`deltoid`) |
+| כתף אחורית / Rear delts | deltoid.posterior (`deltoid`) |
+| גב עליון / Upper back | infraspinatus (`rotator-cuff`, deep); teres-minor (`rotator-cuff`, deep); rhomboids (`rhomboids`, deep) |
+| רחב גבי / Lats | teres-major (`teres-major`); lats.upper (`latissimus-dorsi`); lats.middle (`latissimus-dorsi`); lats.lower (`latissimus-dorsi`) |
+| טרפזים / Traps | trapezius.upper (`trapezius`); trapezius.middle (`trapezius`); trapezius.lower (`trapezius`) |
+| גב תחתון / Lower back | erector-spinae.thoracic (`erector-spinae`); erector-spinae.lumbar (`erector-spinae`); quadratus-lumborum (`quadratus-lumborum`, deep) |
+| יד קדמית / Biceps | biceps.long (`biceps-brachii`); biceps.short (`biceps-brachii`) |
+| ברכיאליס / Brachialis | brachialis (`brachialis`, deep) |
+| אמות / Forearms | brachioradialis (`brachioradialis`); forearm.flexors (`forearm-flexors`); forearm.extensors (`forearm-extensors`) |
+| יד אחורית / Triceps | triceps.long (`triceps-brachii`); triceps.lateral (`triceps-brachii`); triceps.medial (`triceps-brachii`) |
+| בטן / Abs | rectus-abdominis.upper (`rectus-abdominis`); rectus-abdominis.lower (`rectus-abdominis`) |
+| אלכסוניים / Obliques | external-oblique (`external-oblique`); internal-oblique (`internal-oblique`, deep) |
+| כופפי ירך / Hip flexors | iliopsoas (`iliopsoas`, deep); sartorius (`sartorius`) |
+| מרחיקים / Abductors | tensor-fasciae-latae (`tensor-fasciae-latae`); gluteus-medius (`gluteus-medius`); gluteus-minimus (`gluteus-minimus`, deep) |
+| ישבן / Glutes | gluteus-maximus.upper (`gluteus-maximus`); gluteus-maximus.lower (`gluteus-maximus`) |
+| מקרבים / Adductors | adductor-magnus (`adductor-magnus`); adductor-longus (`adductor-longus`); gracilis (`gracilis`) |
+| ארבע ראשי / Quads | rectus-femoris (`quadriceps-femoris`); vastus-lateralis (`quadriceps-femoris`); vastus-medialis (`quadriceps-femoris`); vastus-intermedius (`vastus-intermedius`, deep) |
+| המסטרינג / Hamstrings | biceps-femoris.long (`hamstrings`); biceps-femoris.short (`biceps-femoris-short`, deep); semitendinosus (`hamstrings`); semimembranosus (`hamstrings`) |
+| תאומים / Calves | gastrocnemius.medial (`gastrocnemius`); gastrocnemius.lateral (`gastrocnemius`); soleus (`soleus`, deep) |
+
 ## Row grades of the 44 default maps
 
 A 2 · B 26 · C 16 · D 0 · of which contested 8.
