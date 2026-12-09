@@ -160,3 +160,21 @@ describe('the live phone-timer activity', () => {
     expect(liveElapsedSec(10 * MIN, [], 5 * MIN)).toBe(0)
   })
 })
+
+describe('a workout that disappears keeps its warm-ups, unlinked (§6.5)', () => {
+  it('discardSession and an empty finishSession clear the link instead of leaving it dangling', async () => {
+    const { discardSession, finishSession, startSession } = await import('./repo')
+    const s1 = await startSession({ title: 'A' }, d)
+    const w1 = await addActivity({ type: 'treadmill', startedAt: s1.startedAt, durationSec: 600, sessionId: s1.id }, d)
+    await discardSession(s1.id, d)
+    expect(await d.sessions.get(s1.id)).toBeUndefined()
+    expect((await d.activities.get(w1.id))!.sessionId).toBeNull()
+
+    // Finishing with nothing ticked deletes the workout: the warm-up stays, unlinked.
+    const s2 = await startSession({ title: 'B' }, d)
+    const w2 = await addActivity({ type: 'run', startedAt: s2.startedAt, durationSec: 600, sessionId: s2.id }, d)
+    expect(await finishSession(s2.id, d)).toBeNull()
+    expect((await d.activities.get(w2.id))!.sessionId).toBeNull()
+    expect(await activitiesForSession(s2.id, d)).toEqual([])
+  })
+})
