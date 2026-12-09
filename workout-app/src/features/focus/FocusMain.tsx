@@ -4,7 +4,7 @@
  *   top bar      minimise · elapsed + "Exercise 3/8 · 11/32 sets" · ⋯ menu, segmented progress
  *   header       exercise name (auto-fit, 2 lines), "Set 2 of 4" + dots, compact setup line
  *   hero         ready: target · working: set timer · rest: countdown → overtime
- *   rest extras  quick entry for the set just logged, +30 / end rest, next-set preview
+ *   rest extras  +30 / end rest, the next set's range + last time, quick entry for the set just logged
  *   bottom       the big button (the lower ~55–60 % of the screen where it fits), undo chip, details handle
  *
  * The 3D demo sits behind a solid scrim in the upper part and never takes a touch.
@@ -189,8 +189,10 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
                 )}
                 {view.phase === 'rest' && (
                   <RestHero
+                    exercise={exercise}
                     endsAt={state.cursor.restEndsAt ?? state.cursor.phaseStartedAt}
                     restSec={state.cursor.restSec ?? 0}
+                    last={lastOf(c, view.exerciseIndex, view.set!.setId)}
                     heroMax={heroMax}
                     onAdd={() => c.dispatch({ type: 'ADJUST_REST', deltaSec: 30 })}
                     onEnd={() => c.dispatch({ type: 'END_REST' })}
@@ -424,15 +426,22 @@ function WorkingHero({
   )
 }
 
+/** The countdown, +30 / end rest, then the next set's range and last-time values (its target is on the button). */
 function RestHero({
+  exercise,
   endsAt,
   restSec,
+  last,
   heroMax,
   onAdd,
   onEnd,
 }: {
+  /** The next set's exercise. */
+  exercise: PlanExercise
   endsAt: number
   restSec: number
+  /** The next set's values last time. */
+  last: FocusValues | null
   heroMax: number
   onAdd: () => void
   onEnd: () => void
@@ -468,6 +477,7 @@ function RestHero({
           </>
         )}
       </div>
+      <MetaLine logType={exercise.logType} perHand={exercise.perHand} repMin={exercise.repMin} repMax={exercise.repMax} last={last} />
     </>
   )
 }

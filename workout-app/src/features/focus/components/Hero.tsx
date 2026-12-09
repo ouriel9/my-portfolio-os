@@ -2,7 +2,8 @@
  * The big number of the focus screen and the lines around it:
  *  - ready:   the target ("80 ק״ג × 8"; "הגדרת משקל" when there is no load yet), tap = change it
  *  - working: the set timer counting up (hold timer for timed exercises) + the target line
- *  - rest:    the countdown + bar, then overtime "+0:23" with the "ready" accent pill
+ *  - rest:    the countdown + bar, then overtime "+0:23" with the "ready" accent pill, and the
+ *             next set's meta line
  * Numbers are scoreboard numerals (tabular, condensed / compressed), sized to fit one line.
  */
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
