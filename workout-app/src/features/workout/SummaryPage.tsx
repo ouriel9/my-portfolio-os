@@ -38,6 +38,7 @@ import { Skeleton, SkeletonGroup, SkeletonRow } from '@/ui/Skeleton'
 import { Weight } from '@/ui/Weight'
 import { useUnitLabel, useUnits } from '@/ui/units'
 import { useStickyActionInset } from '@/ui/useStickyActionInset'
+import { RecordingOutcomeLine } from '@/features/history/components/RecordingOutcome'
 import { EnergySheet, EnergyValue, useSessionEnergy } from './components/Energy'
 import { LoadText, MinutesText, VolumeText } from './components/LoadText'
 import { guardTapThrough, useWorkoutIndex } from './hooks'
@@ -169,6 +170,7 @@ function Summary({ session, sets }: { session: Session; sets: WorkoutSet[] }) {
           />
         )}
       </ListGroup>
+      <RecordingOutcomeLine session={session} className="px-4 pt-3" />
 
       {(prRows.length > 0 || repPrNames.length > 0) && (
         <Section title={t.summaryPrs} gutter={false}>

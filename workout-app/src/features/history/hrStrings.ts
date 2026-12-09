@@ -33,6 +33,11 @@ export const hrStrings = defineStrings({
     energyDeviceTitle: 'Calories',
     energyOpenDevice: 'Calories, details',
     kcal: 'kcal',
+    // How the watch's recording ended (V3 row 19).
+    outcomeSaved: 'Saved to Garmin Connect',
+    outcomeParts: (n: number) => `Saved in ${n} parts`,
+    outcomeFailed: 'Watch recording failed',
+    outcomeNone: 'Not recorded on the watch',
   },
   he: {
     title: 'דופק',
@@ -60,5 +65,9 @@ export const hrStrings = defineStrings({
     energyDeviceTitle: 'קלוריות',
     energyOpenDevice: 'קלוריות, פרטים',
     kcal: 'קק״ל',
+    outcomeSaved: 'נשמר ב-Garmin Connect',
+    outcomeParts: (n: number) => (n === 2 ? 'נשמר בשני חלקים' : `נשמר ב-${n} חלקים`),
+    outcomeFailed: 'ההקלטה בשעון נכשלה',
+    outcomeNone: 'לא הוקלט בשעון',
   },
 })

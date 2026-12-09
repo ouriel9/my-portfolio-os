@@ -21,6 +21,7 @@ import { Duration, formatClock } from '@/ui/Duration'
 import { ListGroup, ListRow } from '@/ui/List'
 import { Num } from '@/ui/Num'
 import { hrStrings } from '../hrStrings'
+import { RecordingOutcomeLine } from './RecordingOutcome'
 
 const HEIGHT = 168
 // start: a gutter for the zone digits, so the line never runs over them.
@@ -80,7 +81,8 @@ export function SessionHeartRate({
       .sort((a, b) => a.at - b.at)
   }, [sets, exerciseName, t])
 
-  if (!series || !st) return null
+  // No heart-rate data (a failed or empty recording): the outcome line still says what happened.
+  if (!series || !st) return <RecordingOutcomeLine session={session} className="mt-8 px-4" />
   const total = zones ? zones.reduce((a, b) => a + b, 0) : 0
 
   return (
@@ -91,6 +93,7 @@ export function SessionHeartRate({
           {session.metrics?.source === 'health-connect' ? t.sourceHealthConnect : session.metrics?.source === 'fit' ? t.sourceFit : t.sourceWatch}
           {marks.length > 0 && <> · {t.hint}</>}
         </p>
+        <RecordingOutcomeLine session={session} />
       </li>
       {zones && total > 0 ? (
         [4, 3, 2, 1, 0].map((z) => (
