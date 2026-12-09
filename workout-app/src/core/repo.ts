@@ -24,6 +24,7 @@ import { isRestAlertMode, useTimerPrefs } from '@/features/timer/timerPrefs'
 import type { RestAlertMode } from '@/features/timer/nativeSync'
 import type {
   Activity,
+  ActivityTypeId,
   BodyweightEntry,
   DistanceUnit,
   ExerciseDef,
@@ -41,7 +42,7 @@ import type {
   Units,
   WorkoutSet,
 } from './types'
-import { WEEK_START } from './types'
+import { ACTIVITY_TYPES, WEEK_START } from './types'
 
 /* ───────────────────────── Settings ───────────────────────── */
 
@@ -81,6 +82,8 @@ export const DEFAULT_SETTINGS: Settings = {
   earbudChime: true,
   debugForceLive: false,
   garminRecord: true,
+  // Off until the lifter connects Health Connect; run, treadmill and tennis are added at once (decision 11).
+  healthConnectImport: Object.freeze({ enabled: false, auto: ['run', 'treadmill', 'tennis'], walks: false }) as Settings['healthConnectImport'],
 }
 
 /** The distance unit that goes with a weight unit: kg → km, lb → mi (§17 decision 8 recommends km). */
@@ -119,7 +122,20 @@ export function withSettingsDefaults(row?: Partial<Settings> | null): Settings {
   s.earbudChime = bool(r.earbudChime, DEFAULT_SETTINGS.earbudChime)
   s.debugForceLive = bool(r.debugForceLive, DEFAULT_SETTINGS.debugForceLive)
   s.garminRecord = bool(r.garminRecord, DEFAULT_SETTINGS.garminRecord)
+  s.healthConnectImport = healthConnectImportOf(r.healthConnectImport)
   return s
+}
+
+/** A stored `healthConnectImport`, every field checked (an unknown type in `auto` is dropped); always a fresh object. */
+function healthConnectImportOf(v: unknown): Settings['healthConnectImport'] {
+  const d = DEFAULT_SETTINGS.healthConnectImport
+  if (!isObj(v)) return { ...d, auto: [...d.auto] }
+  const known = ACTIVITY_TYPES as readonly unknown[]
+  return {
+    enabled: bool(v.enabled, d.enabled),
+    auto: Array.isArray(v.auto) ? [...new Set(v.auto.filter((x): x is ActivityTypeId => known.includes(x)))] : [...d.auto],
+    walks: bool(v.walks, d.walks),
+  }
 }
 
 const isScreenAwake = (v: unknown): v is Settings['screenAwake'] => v === 'smart' || v === 'always' || v === 'off'
