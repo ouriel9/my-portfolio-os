@@ -13,6 +13,8 @@ are listed at the end with their owner.
 | `8476fbe` | Watch protocol: timed sets (`k` / `d`), `SessionSnapshot.logged.durationSec`, Java + TS + tests + docs |
 | `d1a5c0f` | No phone rest-end alert while the watch app is open; watch keepalive hello; JUnit + docs |
 | `1271ca4` | Native docs follow the integrated app; notification id table in V2-CONTRACTS §6 |
+| `32199f5` | This ledger |
+| (next) | Reminder ids come from the reserved block (INT-APP's optional HANDOFF) |
 
 ## native.md
 
@@ -53,6 +55,7 @@ are listed at the end with their owner.
 |---|---|---|
 | 5 | V2-CONTRACTS §6: reserved Android notification ids and request codes | Code and test **already done before** (`fa5cd2f`: `src/core/notificationIds.ts` + test, whose comment points to V2-CONTRACTS §6). The §6 table itself was missing; **done** in `1271ca4`. The table matches every 7xxx literal in the Java sources: 7301, 7302, 7310–7316, 7401, 7420–7428, 7430. This lane's commits add no new id or request code; `notificationIds.test.ts` passes. |
 | 1–4, 6, 7 | reminders start, duplicate keeps days, plan history, §8 note, week start, active record | Not this lane (INT-APP / schedule paths). |
+| 5 (HANDOFF from INT-APP, optional) | `src/native/reminders.ts` takes its ids from `NOTIFICATION_ID_BLOCKS.reminders` | **Done** in the commit "reminder ids come from the reserved block". `REMINDER_ID_BASE` = `reminders.from` (7600), `REMINDER_ID_COUNT` = `to − from + 1` (32), so the values do not change. `notificationIds.test.ts` and `src/native` tests pass. |
 
 ## Other request files (read, nothing for this lane)
 

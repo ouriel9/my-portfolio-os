@@ -29,11 +29,13 @@ import { liveQuery } from 'dexie'
 import { startOfDay } from '@/core/dates'
 import { db } from '@/core/db'
 import { getSettings } from '@/core/repo'
+import { NOTIFICATION_ID_BLOCKS } from '@/core/notificationIds'
 import type { ReminderInput, ReminderSpec } from '@/features/schedule/reminderPlan'
 
-export const REMINDER_ID_BASE = 7600
+/** First reminder id: the start of the reserved `reminders` block (docs/V2-CONTRACTS.md §6). */
+export const REMINDER_ID_BASE = NOTIFICATION_ID_BLOCKS.reminders.from
 /** Size of the reserved id block (≥ REMINDER_HORIZON_DAYS). */
-export const REMINDER_ID_COUNT = 32
+export const REMINDER_ID_COUNT = NOTIFICATION_ID_BLOCKS.reminders.to - NOTIFICATION_ID_BLOCKS.reminders.from + 1
 export const REMINDER_CHANNEL_ID = 'forma_workout_reminders'
 /** `extra.kind` of every reminder (tap routing). */
 export const REMINDER_KIND = 'forma.reminder'
