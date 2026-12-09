@@ -100,11 +100,11 @@ export function DoneView({
       )}
       {skipped > 0 && (
         <p className="text-[18px] leading-snug font-semibold text-ink">
-          {tpl(t.doneLoggedSkipped, { logged: <Num value={logged} />, skipped: <span className="text-skip"><Num value={skipped} /></span> })}
+          {tpl(logged === 1 ? t.doneLoggedOneSkipped : t.doneLoggedSkipped, { logged: <Num value={logged} />, skipped: <span className="text-skip"><Num value={skipped} /></span> })}
         </p>
       )}
       <p className="num text-[22px] leading-tight font-semibold text-ink">
-        {tpl(t.doneSetsCount, { n: <Num value={totals.done} /> })}
+        {totals.done === 1 ? t.doneSetsOne : tpl(t.doneSetsCount, { n: <Num value={totals.done} /> })}
         <span aria-hidden className="text-ink-3">
           {'  ·  '}
         </span>
