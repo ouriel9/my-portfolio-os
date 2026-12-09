@@ -128,6 +128,14 @@ export interface FocusController {
 }
 
 const noop = () => undefined
+
+/**
+ * Sets with a logSet write queued but not landed yet, across controller instances: focus mode
+ * and the headless controller (FocusNativeSync) take over from each other on a route change,
+ * and the one that restores must not read a log still on its way as an untick.
+ */
+const pendingLogs = new Map<string, number>()
+const pendingLogIds = (also?: Iterable<string>) => new Set([...pendingLogs.keys(), ...(also ?? [])])
 const EMPTY_SETS: WorkoutSet[] = []
 const EMPTY_RECENT: SessionSets[] = []
 
@@ -416,6 +424,8 @@ export function useFocusController(session: Session): FocusController {
         setOverrides(o)
       }
       const logged: string[] = []
+      const queuedLogs = effects.flatMap((e) => (e.type === 'logSet' ? [e.setId] : []))
+      for (const id of queuedLogs) pendingLogs.set(id, (pendingLogs.get(id) ?? 0) + 1)
       effectsChain.current = effectsChain.current
         .then(() =>
           runEffects(effects, {
@@ -434,6 +444,11 @@ export function useFocusController(session: Session): FocusController {
         )
         .catch((err) => console.error('[focus] effect failed', err))
         .finally(() => {
+          for (const id of queuedLogs) {
+            const n = (pendingLogs.get(id) ?? 1) - 1
+            if (n > 0) pendingLogs.set(id, n)
+            else pendingLogs.delete(id)
+          }
           for (const id of logged) void checkPr(id).catch(noop)
         })
     },
@@ -498,13 +513,13 @@ export function useFocusController(session: Session): FocusController {
     const timer = timerSnap(useTimer.getState())
     if (!stateRef.current) {
       if (saved === undefined) return
-      // The persisted state, re-anchored on the plan (no write of this mount is in flight yet:
-      // a set unticked in the full log is open again); sets ticked there meanwhile (and the rest
-      // it started) taken over; a logged set corrected there followed by the rest's quick entry;
-      // then the rest timer: the same rest keeps the timer's end, a lost one restarts at its
-      // absolute end, one skipped meanwhile ends.
+      // The persisted state, re-anchored on the plan (only logs still on their way count as in
+      // flight: a set unticked in the full log is open again); sets ticked there meanwhile (and
+      // the rest it started) taken over; a logged set corrected there followed by the rest's
+      // quick entry; then the rest timer: the same rest keeps the timer's end, a lost one
+      // restarts at its absolute end, one skipped meanwhile ends.
       const prev = savedStateOf(plan, saved.value)
-      let restored = followOutsideLogs(plan, prev, restoreFocusState(plan, saved.value, now, { inFlight: new Set() }), setsRef.current, timer, now)
+      let restored = followOutsideLogs(plan, prev, restoreFocusState(plan, saved.value, now, { inFlight: pendingLogIds() }), setsRef.current, timer, now)
       restored = followLoggedValues(plan, restored, setsRef.current, overridesRef.current, now)
       const { state: s, action } = restoreRestTimer(restored, timer, now)
       prevPlanRef.current = plan
@@ -516,10 +531,10 @@ export function useFocusController(session: Session): FocusController {
     const prevPlan = prevPlanRef.current
     prevPlanRef.current = plan
     // Edits made elsewhere (classic view, details), and targets that moved (history loaded late,
-    // a corrected load carried on): re-anchor (only this controller's unsettled logs count as in
-    // flight), follow the logged set's own row in the rest, then let untouched values follow
+    // a corrected load carried on): re-anchor (this controller's unsettled logs and any log still
+    // on its way count as in flight), follow the logged set's own row in the rest, then let untouched values follow
     // their target.
-    const inFlight = inFlightLogs(overridesRef.current)
+    const inFlight = pendingLogIds(inFlightLogs(overridesRef.current))
     let s = followOutsideLogs(plan, stateRef.current, reconcileSafe(plan, stateRef.current, now, inFlight), setsRef.current, timer, now)
     s = followLoggedValues(plan, s, setsRef.current, overridesRef.current, now)
     for (const ev of followTargets(prevPlan, plan, s, now)) s = focusReducer(plan, s, ev).state
