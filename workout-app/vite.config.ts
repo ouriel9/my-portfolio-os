@@ -19,7 +19,7 @@ export default defineConfig({
       filename: 'sw.ts',
       includeAssets: ['icons/*.png', 'icons/*.svg'],
       injectManifest: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,webmanifest}'],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
       },
       manifest: false, // we ship our own public/manifest.webmanifest
