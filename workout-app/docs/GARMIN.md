@@ -67,6 +67,33 @@
 בזמן אימון רק הכפתורים משנים חזרות ומבטלים פעולה. החלקות על המסך לא עושות כלום, כך ששרוול
 או מגבת לא משנים את מה שנרשם (נגיעה קצרה במסך עדיין שווה ל־START).
 
+### מתיחות בקצב אוטומטי (v3, V3-CONTRACTS §14.5)
+
+באימון מתיחות בקצב אוטומטי השעון סופר בעצמו כל החזקה וכל ספירה לאחור מהמצב האחרון שהגיע מהטלפון,
+כך שהאימון ממשיך גם כשמסך הטלפון כבוי. באפס השעון רוטט; אם תוך שנייה וחצי לא הגיע מהטלפון מצב
+חדש, השעון מודיע לטלפון שההחזקה (או הספירה) הסתיימה (`ae` / `as`) ומציג מיד את השלב הבא.
+
+| כפתור | פעולה |
+|---|---|
+| **START** | השהיה / המשך (לפני ההחזקה הראשונה: התחלה) |
+| **DOWN** | דילוג: סיום ההחזקה, או התחלת ההחזקה הבאה בזמן הספירה לאחור |
+| **UP** | ‎+10 שניות להחזקה או לספירה לאחור (מוצג מיד) |
+| **BACK / LAP** | ביטול הפעולה האחרונה |
+| **לחיצה ארוכה על BACK או על UP** | התפריט |
+
+**רטט** (V3-SPEC §9.5, בלי צליל ובלי הדלקת מסך): תחילת החזקה של אותו פריט בצד השני — קצר אחד;
+נקודת PNF (דחיפה → הרפיה) — קצר אחד; סוף החזקה — שניים קצרים; סוף ספירה לאחור לפני פריט חדש —
+ארוך אחד; סוף האימון — שלושה ארוכים.
+
+**המסך:** הצד ו„1/2“ (או „בהשהיה“), ספירה גדולה בתוך טבעת שמתרוקנת (ירוקה בהחזקה, צהובה בספירה
+לאחור, אפורה בהשהיה), הדופק, שם הפריט ומה הלאה: „החלפת צד · שמאל“, „הבא: …“ או „החזקה אחרונה“.
+בספירה לאחור: „החלפת צד“ או „הבא“, שם הפריט, והצד והאורך של ההחזקה הבאה („שמאל · 30 שניות“).
+
+**הקלטה:** אימון עם `ak: stretch` נרשם כפעילות גמישות, עם הקפה אחת לכל פריט (לא לכל החזקה), והשניות
+בהקפה הן סכום ההחזקות של הפריט. שחרור (cool-down) הוא אימון נפרד (`sid` אחר), ולכן נרשם כפעילות
+גמישות קצרה משלו. אימון בלי `rec: 1` (כמו T1, שמוצג כהדרכה בלבד) לא מוקלט. את `ak` ואת `rec`
+קובע הטלפון (Mobility ו־Quick 5 נשלחים כ־`stretch`; בקשה פתוחה ב־`v3-requests/focus-app.md`).
+
 ### הקלטה ל־Garmin Connect (v3, שלב 2b)
 
 עם טלפון v3 והגדרה **הקלטה ל־Garmin** פעילה (ברירת המחדל), השעון מקליט את האימון כפעילות Garmin:
@@ -196,6 +223,17 @@ monkeyc -d epix2pro51mm -f monkey.jungle -o spotter.prg -y /path/to/developer_ke
   with what START does now: Start, Done, End set, Finish, Pause, Resume); text keeps clear of both.
   UP acts on its release, so a hold never also changes reps. The menu and the START labels are
   `source/MenuModel.mc`, tested row by row by `tools/menu-model.test.mjs`.
+- **Stretch auto pace (v3, `V3-CONTRACTS.md` §14.5):** the watch counts each hold and countdown
+  down from the last state, so the session goes on with the phone's screen off. At zero it
+  vibrates, waits 1.5 s for a newer state, then sends `ae` / `as` with the step key and shows the
+  next boundary at once (from `nrs` / `nd`). START pauses / resumes (READY: starts the first hold),
+  DOWN skips, UP adds 10 s (`hold` with the new total, shown at once), BACK undoes, long BACK or
+  long UP opens the menu. Vibration only (§9.5): the next side's hold starts 1 short, a PNF cue 1
+  short, a hold ends 2 short, a countdown into a new item ends 1 long, the session ends 3 long. The
+  screen: side and hold n/N (or Paused), a big count in a draining ring (green hold, yellow
+  countdown, grey paused), heart rate, the item, and "Switch · Left" / "Next: …" / "Last hold". A
+  flexibility recording (`ak: stretch`) laps once per item, its seconds summing the item's holds; a
+  cool-down is its own `sid`, so its own short activity; no `rec: 1` (T1) records nothing.
 - **Recording (v3, phase 2b):** with a v3 phone and Record to Garmin on, the watch records a
   Strength (or Flexibility) activity with a lap per set and developer fields (exercise, set, reps,
   load, seconds; sets, total reps, volume), streams heart rate to the phone every 5 s, shows the

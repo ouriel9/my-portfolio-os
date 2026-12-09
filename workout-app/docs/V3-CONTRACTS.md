@@ -735,7 +735,9 @@ these rules; the requests are in `docs/v3-requests/focus-app.md`.
   same item) or, in a hold, when the next hold is the same item. In a hold also `d` (the target,
   `holdSec ?? durationSec`), `nx` (the next hold's line), `nlr` (its side) and `nrs` (the countdown that
   follows, seconds); in a countdown `nd` (the next hold's target). With `nrs` / `nd` the watch rolls over
-  one boundary on its own while its `ae` / `as` is on the way. No `nx` / `nrs` after the last hold.
+  one boundary on its own while its `ae` / `as` is on the way (not into a countdown of 0 s, nor a hold
+  of unknown length). A countdown it rolled into sends no `as` of its own: its `sk` is the phone's to
+  name. No `nx` / `nrs` after the last hold.
 - **watch → phone**: `pause`, `resume` → the commands of the same name; `hold {v, sk}` → `setHold {v,
   id}`; `ae {sk}` → `autoEnd {id}`; `as {sk}` → `autoStart {id}`. `sk` maps to the set id through the
   plan the phone holds; an unknown `sk` drops the command. `rv` drops duplicates as before.
@@ -768,7 +770,10 @@ these rules; the requests are in `docs/v3-requests/focus-app.md`.
   (§9.5), waits 1.5 s for a state that moves past that boundary, then sends `ae {sk}` (hold) or `as {sk}`
   (countdown) once per `sk` and phase.
 - **Vibration (§9.5):** hold starts → 1 short; a PNF cue offset → 1 short; hold ends before a side switch
-  → 2 short; countdown ends into a new item → 1 long; session done → 3 long.
+  → 2 short; countdown ends into a new item → 1 long; session done → 3 long (at the last hold's 0, once;
+  the DONE state then adds none). A boundary the phone crosses first (its count ran ahead, or a press on
+  the phone) vibrates the same, once; the watch's own presses do not. Vibration only: no tone, no
+  backlight.
 - **Recorder (`ak: stretch`):** one lap per item (`sk / 100`), not per hold; the lap's `seconds` sums the
   item's holds. A cool-down is its own session (`sid`), so it records as its own short flexibility
   activity. Mobility and Quick 5 record as flexibility. No `rec: 1` (T1) records nothing.
