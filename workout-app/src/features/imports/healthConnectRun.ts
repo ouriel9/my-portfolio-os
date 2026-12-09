@@ -75,7 +75,9 @@ async function run(opts: HcRunOptions): Promise<HcRunOutcome> {
   }
   if (status.sdk !== 'available') return { status: 'skipped', reason: 'unavailable' }
   if (!status.granted.includes('exercise')) {
-    await writeCursor(d, { lastAttemptAt: now, lastError: 'PERMISSION' })
+    // No attempt stamp: once the read is allowed again (in Health Connect's settings), the next
+    // return to the app imports at once instead of waiting out the 15 minutes.
+    await writeCursor(d, { lastError: 'PERMISSION' })
     return { status: 'skipped', reason: 'no-permission' }
   }
 
@@ -122,7 +124,9 @@ async function run(opts: HcRunOptions): Promise<HcRunOutcome> {
     }
     const result = await applyCandidates(candidates, { d, now, settings })
     const again = await reconsiderQueue({ d, now, settings })
-    const removed = await markRemoved([...deletions], d)
+    // After the upserts: a record Garmin wrote again under a new id has merged into its row by now,
+    // so its old id's deletion only relinks that row (never "Removed in Garmin Connect").
+    const removed = await markRemoved([...deletions], d, now)
     const total: ApplyResult = {
       added: [...result.added, ...again.added],
       merged: [...result.merged, ...again.merged],

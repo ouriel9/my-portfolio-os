@@ -9,6 +9,7 @@
  * Estimates (kcal, pace) are never stored: the catalog computes them on read.
  */
 import { db, type FormaDB } from './db'
+import { IMPORT_HC_KEY, readCursor, withDismissed } from './importCursor'
 import type { MetaRow } from './migrations'
 import { uid } from './id'
 import type { Activity, ActivitySource, HeartRateSeries, ID } from './types'
@@ -156,7 +157,13 @@ export interface ActivitySnapshot {
   live?: LiveActivityState
 }
 
-/** Deletes an activity with its heart-rate series and live pauses. Returns what undo needs (null: not found). */
+/**
+ * Deletes an activity with its heart-rate series and live pauses. Returns what undo needs (null: not
+ * found). An activity imported from Health Connect leaves its record keys among the import's
+ * dismissed keys (`import.hc`), so a later time-range re-read (an expired changes token, a restore)
+ * does not bring back what the lifter deleted. A FIT key is not dismissed: picking that file again
+ * is the lifter's own choice. Undo needs nothing more: a restored row is a known key again.
+ */
 export async function deleteActivity(id: ID, d: FormaDB = db): Promise<ActivitySnapshot | null> {
   return d.transaction('rw', d.activities, d.heartRate, d.meta, async () => {
     const activity = await d.activities.get(id)
@@ -166,6 +173,11 @@ export async function deleteActivity(id: ID, d: FormaDB = db): Promise<ActivityS
     await d.activities.delete(id)
     await d.heartRate.where('ownerId').equals(id).delete()
     await d.meta.delete(activityLiveKey(id))
+    const hcKeys = [activity.externalKey, ...(activity.importKeys ?? [])].filter((k): k is string => typeof k === 'string' && k.startsWith('hc:'))
+    if (hcKeys.length) {
+      const cursor = readCursor((await d.meta.get(IMPORT_HC_KEY))?.value)
+      await d.meta.put({ key: IMPORT_HC_KEY, value: withDismissed(cursor, hcKeys), updatedAt: Date.now() })
+    }
     const snap: ActivitySnapshot = { activity, heartRate }
     if (liveRow) snap.live = liveRow.value as LiveActivityState
     return snap

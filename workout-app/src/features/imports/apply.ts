@@ -150,6 +150,8 @@ export async function applyCandidates(candidates: readonly ImportCandidate[], op
   const cursor = readCursor((await d.meta.get(IMPORT_HC_KEY))?.value)
   const queue: ReviewItem[] = []
   const unqueue: string[] = []
+  /** Rows a record merged into: if one was listed as removed in Garmin Connect, it came back. */
+  const relinked: ID[] = []
   const queued = new Set((await getInbox(d)).review.map((r) => r.key))
 
   for (const c of [...candidates].sort((a, b) => a.startedAt - b.startedAt)) {
@@ -173,6 +175,7 @@ export async function applyCandidates(candidates: readonly ImportCandidate[], op
         await updateActivity(decision.target.id, patch, d, now)
         if (takeHeartRate) await putImportedHeartRate(decision.target.id, 'activity', c, d, now)
         out.merged.push(decision.target.id)
+        relinked.push(decision.target.id)
         if (queued.has(c.key)) unqueue.push(c.key)
         break
       }
@@ -197,8 +200,11 @@ export async function applyCandidates(candidates: readonly ImportCandidate[], op
         break
     }
   }
-  if (queue.length || unqueue.length) {
-    await updateInbox((inbox) => queue.reduce(withReview, withoutReview(inbox, unqueue)), d)
+  if (queue.length || unqueue.length || relinked.length) {
+    await updateInbox((inbox) => {
+      const next = queue.reduce(withReview, withoutReview(inbox, unqueue))
+      return relinked.length ? { ...next, removed: next.removed.filter((id) => !relinked.includes(id)) } : next
+    }, d)
   }
   return out
 }
@@ -210,7 +216,9 @@ export async function applyCandidates(candidates: readonly ImportCandidate[], op
  */
 export async function reconsiderQueue(opts: ApplyOptions = {}): Promise<ApplyResult> {
   const d = opts.d ?? db
+  const now = opts.now ?? Date.now()
   const inbox = await getInbox(d)
+  const dismissed = readCursor((await d.meta.get(IMPORT_HC_KEY))?.value).dismissed
   const stale: ReviewItem[] = []
   for (const r of inbox.review) {
     if (r.kind === 'wait') {
@@ -220,6 +228,11 @@ export async function reconsiderQueue(opts: ApplyOptions = {}): Promise<ApplyRes
     } else if (r.kind === 'merge') {
       const target = r.targetId ? await getActivity(r.targetId, d) : undefined
       if (!target || target.externalKey) stale.push(r)
+    } else if (dedupe(r.candidate, await contextFor(r.candidate, d, dismissed, now)).action !== 'new') {
+      // A waiting record whose activity is in the log by now (another copy of it was added, from a
+      // FIT file or the other review row, or a restore brought it back): merged or dropped, never
+      // left to be added a second time.
+      stale.push(r)
     }
   }
   if (!stale.length) return emptyResult()
@@ -255,21 +268,40 @@ export async function answerReview(key: string, answer: ReviewAnswer, opts: Appl
     })
   } else if (answer.action === 'merge') {
     const target = item.targetId ? await getActivity(item.targetId, d) : undefined
-    if (target && !target.externalKey) {
-      await updateActivity(target.id, mergeIntoManual(target, c), d, now)
-      await putImportedHeartRate(target.id, 'activity', c, d, now)
-      id = target.id
+    if (!target || target.externalKey) {
+      // The hand-logged entry was deleted or took another record meanwhile: the record is decided
+      // again (added, queued or merged as any other), never dropped.
+      await updateInbox((i) => withoutReview(i, [key]), d)
+      const r = await applyCandidates([c], opts)
+      return r.added[0] ?? r.merged[0] ?? null
     }
+    await updateActivity(target.id, mergeIntoManual(target, c), d, now)
+    await putImportedHeartRate(target.id, 'activity', c, d, now)
+    id = target.id
   } else {
     const settings = opts.settings ?? (await getSettings(d))
     const type = answer.type ?? c.type ?? 'other'
-    const known = await d.activities.where('externalKey').equals(key).first()
-    if (!known) {
-      const a = await addFromCandidate(c, type, settings.locale, d, now, answer.variant)
-      id = a?.id ?? null
-    } else id = known.id
+    // The same Garmin activity may have reached the log since this record was queued (its FIT file,
+    // or another review row of it): merge into that row rather than add it twice.
+    const typed: ImportCandidate = { ...c, type }
+    const cursor = readCursor((await d.meta.get(IMPORT_HC_KEY))?.value)
+    const decision = dedupe(typed, await contextFor(typed, d, cursor.dismissed, now))
+    if (decision.action === 'merge') {
+      const { patch, takeHeartRate } = mergeImported(decision.target, typed)
+      await updateActivity(decision.target.id, patch, d, now)
+      if (takeHeartRate) await putImportedHeartRate(decision.target.id, 'activity', typed, d, now)
+      id = decision.target.id
+    } else {
+      const known = await d.activities.where('externalKey').equals(key).first()
+      if (!known) {
+        const a = await addFromCandidate(c, type, settings.locale, d, now, answer.variant)
+        id = a?.id ?? null
+      } else id = known.id
+    }
   }
   await updateInbox((i) => withoutReview(i, [key]), d)
+  // Another waiting copy of this activity (Health Connect and FIT) now merges into it.
+  if (id) await reconsiderQueue({ ...opts, d, now })
   return id
 }
 
@@ -280,14 +312,21 @@ export async function answerReview(key: string, answer: ReviewAnswer, opts: Appl
  * `externalKey` or `importKeys`) are listed for "Remove here too?", never deleted silently. Queued
  * records with those keys simply leave the queue. Returns how many activities were listed.
  */
-export async function markRemoved(recordIds: readonly string[], d: FormaDB = db): Promise<number> {
+export async function markRemoved(recordIds: readonly string[], d: FormaDB = db, now = Date.now()): Promise<number> {
   if (!recordIds.length) return 0
   const keys = recordIds.map((id) => `hc:${id}`)
+  const gone = new Set(keys)
+  const linked = await d.activities.filter((a) => [a.externalKey, ...(a.importKeys ?? [])].some((k) => !!k && gone.has(k))).toArray()
   const hits: ID[] = []
-  const direct = await d.activities.where('externalKey').anyOf(keys).toArray()
-  hits.push(...direct.map((a) => a.id))
-  const viaImportKeys = await d.activities.filter((a) => !!a.importKeys?.some((k) => keys.includes(k))).toArray()
-  for (const a of viaImportKeys) if (!hits.includes(a.id)) hits.push(a.id)
+  for (const a of linked) {
+    const left = [a.externalKey, ...(a.importKeys ?? [])].filter((k): k is string => !!k && !gone.has(k))
+    if (left.some((k) => k.startsWith('hc:'))) {
+      // Garmin wrote this activity again under a new record (an edit or a re-sync in Garmin
+      // Connect), and that record already merged into the row (rule 3): only the old link goes.
+      const [externalKey, ...rest] = left
+      await updateActivity(a.id, { externalKey, importKeys: rest.length ? rest : undefined }, d, now)
+    } else hits.push(a.id)
+  }
   await updateInbox((i) => ({ ...withoutReview(i, keys), removed: [...new Set([...i.removed, ...hits])] }), d)
   return hits.length
 }
