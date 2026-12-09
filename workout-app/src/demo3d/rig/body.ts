@@ -162,14 +162,14 @@ const PATCHES: Patch[] = [
   // (V3-SPEC §8.1: the belly profile replaces the hand-placed muscle patches; bony landmarks stay).
   { m: 'chest', space: 'torso', y: 0.352, ang: 27, w: 0.078, h: 0.06, tilt: -10, amp: 0 },
   { m: 'upper-chest', space: 'torso', y: 0.43, ang: 30, w: 0.07, h: 0.036, tilt: 12, amp: 0 },
-  // abs
+  // abs: the segments between the tendinous intersections (the rectus sheet gives the whole belly)
   { m: 'abs', space: 'torso', y: 0.302, ang: 9, w: 0.028, h: 0.026, amp: 0.0045 },
   { m: 'abs', space: 'torso', y: 0.247, ang: 9, w: 0.028, h: 0.026, amp: 0.0045 },
   { m: 'abs', space: 'torso', y: 0.192, ang: 9, w: 0.028, h: 0.026, amp: 0.0045 },
   { m: 'abs', space: 'torso', y: 0.118, ang: 8.5, w: 0.027, h: 0.046, amp: 0.004 },
-  // obliques / serratus line
-  { m: 'obliques', space: 'torso', y: 0.19, ang: 60, w: 0.048, h: 0.085, tilt: -14, amp: 0.005 },
-  { m: 'obliques', space: 'torso', y: 0.3, ang: 70, w: 0.034, h: 0.04, tilt: -25, amp: 0.004 },
+  // obliques / serratus line (the relief comes from the external oblique and serratus sheets)
+  { m: 'obliques', space: 'torso', y: 0.19, ang: 60, w: 0.048, h: 0.085, tilt: -14, amp: 0 },
+  { m: 'obliques', space: 'torso', y: 0.3, ang: 70, w: 0.034, h: 0.04, tilt: -25, amp: 0 },
   // back: highlight weights only for the shoulder-girdle groups; their relief comes from the trapezius,
   // rhomboid, rotator cuff, teres major and latissimus sheets' belly profiles (P2b)
   { m: 'lats', space: 'torso', y: 0.29, ang: 132, w: 0.072, h: 0.11, tilt: -22, amp: 0 },
@@ -180,11 +180,11 @@ const PATCHES: Patch[] = [
   { m: 'traps', space: 'torso', y: 0.54, ang: 132, w: 0.075, h: 0.042, amp: 0 },
   { m: 'traps', space: 'torso', y: 0.47, ang: 167, w: 0.034, h: 0.06, amp: 0 },
   { m: 'traps', space: 'torso', y: 0.39, ang: 172, w: 0.024, h: 0.06, amp: 0 },
-  { m: 'lower-back', space: 'torso', y: 0.17, ang: 165, w: 0.026, h: 0.1, amp: 0.007 },
-  // hips
-  { m: 'glutes', space: 'torso', y: -0.035, ang: 146, w: 0.08, h: 0.075, amp: 0.016 },
+  { m: 'lower-back', space: 'torso', y: 0.17, ang: 165, w: 0.026, h: 0.1, amp: 0 },
+  // hips (the gluteus maximus' and medius' relief comes from their sheets; the cleft stays)
+  { m: 'glutes', space: 'torso', y: -0.035, ang: 146, w: 0.08, h: 0.075, amp: 0 },
   { m: null, space: 'torso', y: -0.05, ang: 179, w: 0.014, h: 0.07, amp: -0.004 },
-  { m: 'abductors', space: 'torso', y: 0.045, ang: 96, w: 0.045, h: 0.05, amp: 0.006 },
+  { m: 'abductors', space: 'torso', y: 0.045, ang: 96, w: 0.045, h: 0.05, amp: 0 },
   { m: 'hip-flexors', space: 'torso', y: -0.02, ang: 36, w: 0.034, h: 0.055, tilt: 35, amp: 0.003 },
   // shoulders (arm space): highlight weights only; the relief comes from the deltoid sheet
   { m: 'side-delts', space: 'arm', y: 0.02, ang: 90, w: 0.046, h: 0.078, amp: 0 },
@@ -200,13 +200,13 @@ const PATCHES: Patch[] = [
   // forearm
   { m: 'forearms', space: 'arm', y: UA + 0.075, ang: -32, w: 0.03, h: 0.08, amp: 0.006 },
   { m: 'forearms', space: 'arm', y: UA + 0.06, ang: 70, w: 0.026, h: 0.08, amp: 0.007 },
-  // thigh (the quadriceps' relief comes from its sheet)
+  // thigh (the quadriceps', the hamstrings' and the adductors' relief comes from their sheets)
   { m: 'quads', space: 'leg', y: 0.2, ang: 0, w: 0.036, h: 0.15, amp: 0 },
   { m: 'quads', space: 'leg', y: 0.22, ang: 68, w: 0.046, h: 0.15, amp: 0 },
   { m: 'quads', space: 'leg', y: 0.34, ang: -45, w: 0.03, h: 0.06, amp: 0 },
-  { m: 'hamstrings', space: 'leg', y: 0.21, ang: 155, w: 0.035, h: 0.14, amp: 0.006 },
-  { m: 'hamstrings', space: 'leg', y: 0.21, ang: -155, w: 0.035, h: 0.14, amp: 0.006 },
-  { m: 'adductors', space: 'leg', y: 0.1, ang: -100, w: 0.045, h: 0.1, amp: 0.006 },
+  { m: 'hamstrings', space: 'leg', y: 0.21, ang: 155, w: 0.035, h: 0.14, amp: 0 },
+  { m: 'hamstrings', space: 'leg', y: 0.21, ang: -155, w: 0.035, h: 0.14, amp: 0 },
+  { m: 'adductors', space: 'leg', y: 0.1, ang: -100, w: 0.045, h: 0.1, amp: 0 },
   // knee (bony)
   { m: null, space: 'leg', y: TH - 0.004, ang: 0, w: 0.024, h: 0.03, amp: 0.011 },
   { m: null, space: 'leg', y: TH, ang: 90, w: 0.02, h: 0.03, amp: 0.003 },
@@ -223,10 +223,10 @@ const PATCHES: Patch[] = [
   { m: 'glutes', space: 'torso', y: -0.03, ang: 150, w: 0.095, h: 0.085, amp: 0 },
   { m: 'traps', space: 'torso', y: 0.5, ang: 150, w: 0.07, h: 0.07, amp: 0 },
   { m: 'lower-back', space: 'torso', y: 0.16, ang: 170, w: 0.045, h: 0.1, amp: 0 },
-  // calves
-  { m: 'calves', space: 'leg', y: TH + 0.12, ang: -148, w: 0.032, h: 0.085, amp: 0.01 },
-  { m: 'calves', space: 'leg', y: TH + 0.11, ang: 148, w: 0.028, h: 0.075, amp: 0.008 },
-  { m: 'calves', space: 'leg', y: TH + 0.23, ang: 180, w: 0.045, h: 0.08, amp: 0.004 },
+  // calves (the relief comes from the gastrocnemius sheet)
+  { m: 'calves', space: 'leg', y: TH + 0.12, ang: -148, w: 0.032, h: 0.085, amp: 0 },
+  { m: 'calves', space: 'leg', y: TH + 0.11, ang: 148, w: 0.028, h: 0.075, amp: 0 },
+  { m: 'calves', space: 'leg', y: TH + 0.23, ang: 180, w: 0.045, h: 0.08, amp: 0 },
 ]
 
 interface PatchFrame {
