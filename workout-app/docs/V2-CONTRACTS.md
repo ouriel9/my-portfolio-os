@@ -99,7 +99,8 @@ path, tempo, angle diagrams + a setup card).
 - `detail.he` / `detail.en`: **≥ 2 sentences** each (aim for 3–6: what, why, how it feels, self-check / analogy, the common mistake).
 - Every LocalizedText has both languages; Hebrew text that has letters has Hebrew letters; English has none.
 - Hebrew is the gender-neutral infinitive (D14): no masculine imperative at a clause start ("סגור את…"), no "אל ת…" (except "אל תוך"), **no 2nd-person pronouns: אתה, שלך, לך, ממך, אליך, אותך, עצמך, עליך, מאחוריך**. Write "לשמור על הגב", "הכרית נוגעת בגב", not "הגב שלך".
-- Diagram fields valid as below; pose names from the list below; phases in [0, 1].
+- Diagram fields valid as below; pose names from the list below; phases in [0, 1]; an arrow is anchored at a joint / landmark, never at a muscle id (`chest` → `sternum`), and `in` / `out` start at a left / right name.
+- Every library exercise has a cue file (`REQUIRE_ALL` in `src/data/exercises.cues.test.ts`).
 - `setupCard` valid (pulley height in `PULLEY_HEIGHTS`, towers 1 | 2, attachment in both languages), not empty.
 
 ### DiagramSpec semantics
@@ -114,14 +115,23 @@ path, tempo, angle diagrams + a setup card).
 
 **Pose `phase`** is the normalised clip time `t ∈ [0, 1]` passed to `clip.frame(t)` (`src/demo3d/clips/types.ts`); one loop = one rep. `t = 0` is the rep's START position (where the loop begins and ends: bench = lockout, curl = arms extended, reverse fly = hands crossed in front at the end of the stretch pause). Clips are built with `rep()` (`src/demo3d/clips/timing.ts`): segment 1 moves from the start to the TURNAROUND (progress 0 → 1), an optional pause holds the turnaround, segment 3 returns, an optional pause holds the start. The segment start times of every clip are in **`docs/research/cues/_clip-phases.json`** (generated from the clips; CLIPS may retime, re-check in the dev harness `#/dev/…`). For a held position pick the middle of a pause segment; for mid-range the middle of a moving segment. Example (cable-reverse-fly): `0` out · `0.282` squeeze (T position) · `0.388` in · `0.929` stretch → T position ≈ 0.33, crossed ≈ 0.96.
 
-**`overlays`**: `{ type: 'angle', joint }` (joint ∈ angle joints below; draws the interior angle + "165°"), `{ type: 'level', at: 'pulley' | 'shoulder' | 'hip' }` (horizontal reference line), `{ type: 'arrow', joint, dir }` (dir ∈ up, down, forward, back, in, out, in the lifter's own frame: forward = where the chest faces, in / out = toward / away from the midline; joint ∈ joints or landmarks).
+**`overlays`**: `{ type: 'angle', joint }` (joint ∈ angle joints below; draws the interior angle + "165°"), `{ type: 'level', at: 'pulley' | 'shoulder' | 'hip' }` (horizontal reference line: `shoulder` = through the shoulder-joint centres, a few cm below the acromion, where hands "at shoulder height" meet it; `hip` = through the hip joints; `pulley` = the clip's mean pulley height, cable clips only), `{ type: 'arrow', joint, dir }` (dir ∈ up, down, forward, back, in, out; joint ∈ joints or landmarks, never a muscle id).
 
-**`highlight`**: joint or landmark names (a ring marker) and/or muscle ids (`MUSCLES`, that muscle tinted).
+**Arrow frame (decided in integration, from content-L1 §5 Q1 and clips §3).** Arrows use a half body frame, the one `lifterDir` in `src/demo3d/still/overlay.ts` draws:
+- `up` / `down` = **world vertical** (toward the ceiling / the floor) for every pose, lying ones included. Never "toward the head / feet".
+- `forward` / `back` = the lifter's horizontal heading (where the chest faces, square to the shoulders or hips; a standing hinge such as the RDL keeps the horizontal heading). For a **lying** lifter (supine or prone, `isLying`) forward is the chest normal, which is vertical, so cue files use `up` / `down` there and **never `forward` / `back`**.
+- `in` / `out` = along the body's left–right axis, toward / away from the midline, **only from a left / right point** (`l…` / `r…`); the midline has no "in".
+
+**`highlight`**: joint or landmark names draw a ring; muscle ids (`MUSCLES`) tint that muscle and draw no ring.
+- **`chest` is both a muscle id and a rig landmark: in cue files it is always the muscle** (the pecs, a tint). A ring at the chest uses the **`sternum`** landmark (keep `chest` too when the tint should show), and so does an arrow at the chest (an arrow is never anchored at a muscle id). This is what the still code does (`splitHighlight` in `src/demo3d/still/cache.ts`, `buildOverlays`).
+- A tint shows only on the side of the body that faces the camera (no traps or rear delts from the front, no glutes on a seat): pick a view that shows the muscle, or use rings.
+
+Both rules are enforced: `scripts/cue-rules.mjs` (an arrow at a muscle id; `in` / `out` from a midline point) and `src/data/exercises.diagrams.test.ts` (every cue file against the still code: `chest` tints and gets no ring, `up` / `down` arrows are world vertical, no `forward` / `back` arrow on a lying lifter).
 
 ### Valid pose names (`src/demo3d/rig/landmarks.ts`: `POSE_JOINTS`, `POSE_LANDMARKS`, `POSE_TARGETS`, `ANGLE_JOINTS`; JSON copy `docs/research/cues/_pose-names.json`)
 `l` = the lifter's LEFT, `r` = RIGHT.
 - Joints: `pelvis`, `lumbar`, `thorax`, `neckBase`, `headPivot`, `lShoulder`, `rShoulder`, `lElbow`, `rElbow`, `lWrist`, `rWrist`, `lGrip`, `rGrip`, `lHip`, `rHip`, `lKnee`, `rKnee`, `lAnkle`, `rAnkle`, `lHeel`, `rHeel`, `lToe`, `rToe`.
-- Landmarks: `sitBones`, `sacrum`, `lowerBack`, `upperBack`, `chest`, `sternum`, `belly`, `hipFront`, `headBack`, and per side (`l…`/`r…`): `Palm`, `Sole`, `Ball`, `ShinFront`, `CalfBack`, `KneeFront`, `ThighFront`, `UpperThigh`, `ThighBack`, `UpperArmBack`, `ElbowBack`, `ForearmBack` (e.g. `lShinFront`).
+- Landmarks: `sitBones`, `sacrum`, `lowerBack`, `upperBack`, `chest` (rig only: in cue files `chest` is the muscle, see `highlight`), `sternum` (the point on the front of the chest for rings and arrows), `belly`, `hipFront`, `headBack`, and per side (`l…`/`r…`): `Palm`, `Sole`, `Ball`, `ShinFront`, `CalfBack`, `KneeFront`, `ThighFront`, `UpperThigh`, `ThighBack`, `UpperArmBack`, `ElbowBack`, `ForearmBack` (e.g. `lShinFront`).
 - Angle joints (angle overlays only): `l/rShoulder` (thorax axis ↔ upper arm), `l/rElbow` (upper arm ↔ forearm), `l/rWrist` (forearm ↔ hand), `l/rHip` (torso ↔ thigh), `l/rKnee` (thigh ↔ shank), `l/rAnkle` (shank ↔ foot).
 - Muscles (highlight only): `chest`, `upper-chest`, `front-delts`, `side-delts`, `rear-delts`, `triceps`, `biceps`, `brachialis`, `forearms`, `lats`, `upper-back`, `traps`, `lower-back`, `abs`, `obliques`, `glutes`, `abductors`, `adductors`, `quads`, `hamstrings`, `calves`, `hip-flexors`.
 

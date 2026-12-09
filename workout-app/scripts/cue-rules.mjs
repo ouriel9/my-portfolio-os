@@ -26,6 +26,8 @@ export const ANGLE_RANGES = { bench: [0, 90], torso: [-90, 90], joint: [0, 180],
 const FILE_KEYS = ['id', 'cues', 'setupCard', 'sources', 'mistakes_detail']
 const CUE_KEYS = ['id', 'text', 'detail', 'diagram']
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+/** A left / right joint or landmark name (`lKnee`, `rGrip`): the rig's side prefix. */
+const SIDED = /^[lr][A-Z]/
 const HEBREW = /[֐-׿]/
 
 // Hebrew coaching text uses the gender-neutral infinitive ("לשבת", "לתפוס"), never the masculine
@@ -100,6 +102,7 @@ export function validateDiagram(d, ctx, where = 'diagram', nested = false) {
   if (!isObj(d)) return [`${where}: must be an object`]
   if (!DIAGRAM_KINDS.includes(d.kind)) return [`${where}.kind: "${d.kind}" is not one of ${DIAGRAM_KINDS.join(', ')}`]
   const targets = new Set(ctx.poseTargets)
+  const muscles = new Set(ctx.muscles)
   const highlightable = new Set([...ctx.poseTargets, ...ctx.muscles])
   switch (d.kind) {
     case 'pose': {
@@ -125,7 +128,12 @@ export function validateDiagram(d, ctx, where = 'diagram', nested = false) {
             } else if (o.type === 'arrow') {
               unknownKeys(o, ['type', 'joint', 'dir'], w, out)
               if (!targets.has(o.joint)) out.push(`${w}.joint: unknown joint/landmark "${o.joint}"`)
+              // a name that is also a muscle id (`chest`) means the muscle in cue files: no anchor
+              else if (muscles.has(o.joint)) out.push(`${w}.joint: "${o.joint}" is a muscle id in cue files; anchor the arrow at a landmark (the chest: "sternum")`)
               oneOf(o.dir, ARROW_DIRS, `${w}.dir`, out)
+              // in / out run along the left-right axis from a left or right point; the midline has no "in"
+              if ((o.dir === 'in' || o.dir === 'out') && typeof o.joint === 'string' && !SIDED.test(o.joint))
+                out.push(`${w}: "${o.dir}" needs a left / right joint or landmark (l… / r…), not "${o.joint}"`)
             } else out.push(`${w}.type: "${o.type}" is not one of angle, level, arrow`)
           })
       }

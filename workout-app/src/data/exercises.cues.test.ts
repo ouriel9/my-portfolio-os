@@ -3,8 +3,10 @@
  * `node scripts/build-exercises.mjs --check` (shared module scripts/cue-rules.mjs), applied to
  * the generated data, plus drift checks between the script's copies and the TS sources.
  *
- * Lenient while content is being written: exercises without rich cues are listed, not failed.
- * The integrator flips REQUIRE_ALL to true once every exercise has a cue file.
+ * REQUIRE_ALL: every library exercise has a valid cue file (all 44 do since v2). Set it to false
+ * only while a new exercise's cue file is being written; then a missing file is listed, not failed.
+ * The pose-diagram rules that need the clips (`chest`, the arrow frame) are in
+ * exercises.diagrams.test.ts.
  */
 import { describe, expect, it } from 'vitest'
 import {
@@ -23,7 +25,7 @@ import { ANGLE_JOINTS, POSE_JOINTS, POSE_LANDMARKS, POSE_TARGETS } from '@/demo3
 import * as rules from '../../scripts/cue-rules.mjs'
 import { GENERATED_EXERCISES } from './exercises.generated'
 
-const REQUIRE_ALL = false
+const REQUIRE_ALL = true
 
 // Every JSON file in docs/research/cues, parsed (Vite glob: no Node APIs in app-typed tests).
 const FILES = import.meta.glob<Record<string, unknown>>('../../docs/research/cues/*.json', { eager: true, import: 'default' })
