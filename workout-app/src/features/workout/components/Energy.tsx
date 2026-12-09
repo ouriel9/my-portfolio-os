@@ -4,9 +4,11 @@
  * info sheet) and in the finish preview. Bodyweight: the session's, else the
  * latest logged one, else the model's 75 kg default (then we ask to log it).
  */
+import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo } from 'react'
 import { useLatestBodyweight } from '@/app/hooks'
-import { DEFAULT_BODYWEIGHT_KG, estimateSessionEnergy, type EnergyEstimate } from '@/core/energy'
+import { activitiesForSession } from '@/core/activities'
+import { DEFAULT_BODYWEIGHT_KG, estimateSessionEnergy, linkedWarmupSec, type EnergyEstimate } from '@/core/energy'
 import type { Session, WorkoutSet } from '@/core/types'
 import { useExerciseLookup } from '@/data/library'
 import { useStrings } from '@/i18n'
@@ -30,6 +32,9 @@ export function useSessionEnergy(session: Session, sets: WorkoutSet[], now?: num
   const lookup = useExerciseLookup()
   const latest = useLatestBodyweight()
   const bodyweightKg = session.bodyweightKg ?? latest ?? null
+  // v3 §6.5: a linked warm-up's minutes count once, as the activity, not again here.
+  const warmups = useLiveQuery(() => activitiesForSession(session.id), [session.id])
+  const excludeSec = warmups?.length ? linkedWarmupSec(session, warmups, session.endedAt ?? now) : 0
   return useMemo(() => {
     const e = estimateSessionEnergy({
       startedAt: session.startedAt,
@@ -38,9 +43,10 @@ export function useSessionEnergy(session: Session, sets: WorkoutSet[], now?: num
       groupOf: (id) => lookup(id).group,
       bodyweightKg,
       now,
+      excludeSec,
     })
     return e ? { ...e, bodyweightKg: e.assumedBodyweight ? DEFAULT_BODYWEIGHT_KG : bodyweightKg! } : null
-  }, [session.startedAt, session.endedAt, sets, lookup, bodyweightKg, now])
+  }, [session.startedAt, session.endedAt, sets, lookup, bodyweightKg, now, excludeSec])
 }
 
 /** "≈ 380 kcal" — the approximation sign is part of the value, never colour. */
