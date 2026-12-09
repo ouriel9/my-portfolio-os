@@ -36,6 +36,7 @@ import { ChoiceSheet } from './components/ChoiceSheet'
 import { DataSection } from './components/DataSection'
 import { ProfileSection } from './components/ProfileSection'
 import { WatchSection, WorkoutScreenRow } from './components/WatchSection'
+import { GarminImportSection } from '@/features/imports/components/GarminImportSection'
 import { relocalizePrograms } from './relocalize'
 import { LANGUAGE_NAMES, settingsStrings } from './strings'
 
@@ -108,6 +109,9 @@ export default function SettingsPage() {
         <TimerSettingsSection />
 
         <WatchSection />
+
+        {/* v3 (§10.2 row 22, phase 2a): Health Connect status and the FIT / ZIP file route. */}
+        <GarminImportSection />
 
         <BarAndPlatesGroup title={ps.title} />
 
