@@ -9,7 +9,7 @@ import { dayKey } from './dates'
 import { DEFAULT_PLATES_KG } from './lifting'
 import { backupShapeOk, cleanV3Data, dropOrphanSets, type V3Repairs } from './backupShape'
 import { reverseFlyProgram, type MetaRow } from './migrations'
-import { activityLiveKey } from './activities'
+import { activityLiveKey, unlinkSessionActivities } from './activities'
 import { cursorAfterRestore, IMPORT_HC_KEY, type HcImportCursor } from './importCursor'
 // Pure (no Dexie, no React): the schedule's storage keys and id mapping.
 import {
@@ -485,7 +485,7 @@ export type FinishedSession = Session & {
  * all was logged.
  */
 export async function finishSession(sessionId: string, d: FormaDB = db, now = Date.now()): Promise<FinishedSession | null> {
-  return d.transaction('rw', d.sessions, d.sets, d.meta, async () => {
+  return d.transaction('rw', [d.sessions, d.sets, d.meta, d.activities], async () => {
     const session = await d.sessions.get(sessionId)
     if (!session) return null
     await d.meta.delete(focusStateKey(sessionId))
@@ -495,6 +495,8 @@ export async function finishSession(sessionId: string, d: FormaDB = db, now = Da
     const kept = sets.filter((s) => s.done)
     if (!kept.length) {
       await d.sessions.delete(sessionId)
+      // v3 (§6.5): an "Add cardio" warm-up outlives the empty workout, unlinked ("Keep").
+      await unlinkSessionActivities(sessionId, d, now)
       return null
     }
     const withSets = new Set(kept.map((s) => s.sessionExerciseId))
@@ -507,10 +509,12 @@ export async function finishSession(sessionId: string, d: FormaDB = db, now = Da
 }
 
 export async function discardSession(sessionId: string, d: FormaDB = db) {
-  await d.transaction('rw', d.sessions, d.sets, d.meta, async () => {
+  await d.transaction('rw', [d.sessions, d.sets, d.meta, d.activities], async () => {
     await d.sets.where('sessionId').equals(sessionId).delete()
     await d.sessions.delete(sessionId)
     await d.meta.delete(focusStateKey(sessionId))
+    // v3 (§6.5): linked warm-ups are kept, unlinked, so no activity points to a missing workout.
+    await unlinkSessionActivities(sessionId, d)
   })
 }
 
