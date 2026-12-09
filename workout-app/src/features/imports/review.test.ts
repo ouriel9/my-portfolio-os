@@ -8,8 +8,10 @@ import { addActivity, deleteActivity, restoreActivity } from '@/core/activities'
 import { FormaDB } from '@/core/db'
 import { IMPORT_HC_KEY, readCursor } from '@/core/importCursor'
 import { candidateFromHealthConnect, HC_TYPE, type ImportCandidate } from '@/core/importMap'
-import { updateSettings } from '@/core/repo'
+import { getHeartRate } from '@/core/heartRateStore'
+import { exportBackup, importBackup, updateSettings } from '@/core/repo'
 import type { HcChanges, HcDetails, HcSession, HealthConnectApi } from '@/native/healthConnect'
+import type { Session } from '@/core/types'
 import { normalizeStatus } from '@/native/healthConnect'
 import { answerReview, applyCandidates, markRemoved, reconsiderQueue } from './apply'
 import { candidatesInFiles } from './fileImport'
@@ -206,5 +208,31 @@ describe('picked files', () => {
     const r = await candidatesInFiles([huge])
     expect(read).toBe(false)
     expect(r.problems).toEqual([{ name: 'export.zip', problem: 'too-large' }])
+  })
+})
+
+describe('a backup round trip keeps what the imports wrote', () => {
+  it('imported activities with their keys and heart rate, and a backfilled session, survive; the same records do not double after the restore', async () => {
+    const d = await fresh()
+    const session: Session = { id: 'ses1', title: 'A', startedAt: T + 4 * H, endedAt: T + 5 * H, exercises: [] }
+    await d.sessions.add(session)
+    const strength = cand({ id: 's1', type: HC_TYPE.STRENGTH_TRAINING, start: T + 4 * H - 60_000, end: T + 5 * H })
+    const run = cand()
+    const fit: ImportCandidate = { ...cand(), key: 'fit:abcd:1', source: 'fit', metrics: { source: 'fit', kcalTotal: 610 } }
+    await applyCandidates([run, strength], { d, now: NOW })
+    await applyCandidates([fit], { d, now: NOW })
+    const file = JSON.parse(JSON.stringify(await exportBackup(d)))
+
+    const e = await fresh()
+    await importBackup(file, e)
+    const [a] = await e.activities.toArray()
+    expect(a).toMatchObject({ externalKey: 'hc:r1', importKeys: ['fit:abcd:1'], source: 'fit' })
+    expect((await getHeartRate(a.id, e)).map((h) => [h.segment, h.source])).toEqual([[0, 'fit']])
+    expect((await e.sessions.get('ses1'))?.metrics).toMatchObject({ source: 'health-connect', kcalTotal: 600, kcalActive: 480 })
+    expect((await getHeartRate('ses1', e)).map((h) => [h.segment, h.owner])).toEqual([[0, 'session']])
+    // The import after a restore re-reads by time range: nothing doubles, the backfill is written again.
+    const again = await applyCandidates([run, strength, fit], { d: e, now: NOW })
+    expect(again).toMatchObject({ added: [], skipped: 2, backfilled: ['ses1'] })
+    expect(await e.activities.count()).toBe(1)
   })
 })
