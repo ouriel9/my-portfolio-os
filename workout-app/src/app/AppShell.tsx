@@ -12,13 +12,15 @@
  * applies the presses made there. On /focus* focus mode runs that controller itself, so this one
  * is not mounted (two would drive one state).
  * <WatchMetricsSync> (v3, Garmin 2b) drains the watch's heart rate and recording status on every
- * route: the watch's save arrives after the workout screen closed.
+ * route: the watch's save arrives after the workout screen closed. <LiveActivityCardSync> (v3) keeps
+ * the live activity's notification card in step with Dexie and applies its Pause / Resume presses.
  */
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Link, useLocation } from 'wouter'
 import { useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
 import { select } from '@/native/haptics'
+import { getLiveActivity } from '@/native/liveActivity'
 import { getWatchMetrics } from '@/native/watchMetrics'
 import { getWorkoutSession } from '@/native/workoutSession'
 import { cn } from '@/ui/cn'
@@ -36,6 +38,7 @@ const HIDE_CHROME = /^\/(workout|focus|onboarding|dev|activity)(\/|$)/
 /** Native only, loaded on first use (the focus controller, not the 3D code). */
 const FocusNativeSync = lazy(() => import('@/features/focus/FocusNativeSync').then((m) => ({ default: m.FocusNativeSync })))
 const WatchMetricsSync = lazy(() => import('@/features/focus/WatchMetricsSync').then((m) => ({ default: m.WatchMetricsSync })))
+const LiveActivityCardSync = lazy(() => import('@/features/activities/LiveActivityCardSync').then((m) => ({ default: m.LiveActivityCardSync })))
 
 export const isFocusRoute = (path: string) => path === routes.focus || path.startsWith(`${routes.focus}/`)
 
@@ -53,6 +56,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const bottomRef = useRef<HTMLDivElement>(null)
   const nativeSync = getWorkoutSession().available && !isFocusRoute(location)
   const watchSync = getWatchMetrics().available
+  const activityCard = getLiveActivity().available
 
   useEffect(() => {
     trackNavigation()
@@ -98,6 +102,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       {watchSync && (
         <Suspense fallback={null}>
           <WatchMetricsSync />
+        </Suspense>
+      )}
+      {activityCard && (
+        <Suspense fallback={null}>
+          <LiveActivityCardSync />
         </Suspense>
       )}
     </div>
