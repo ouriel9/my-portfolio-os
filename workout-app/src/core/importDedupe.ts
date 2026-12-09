@@ -193,7 +193,7 @@ export function activityFromCandidate(
   type: ActivityTypeId,
   locale: Locale,
   opts: { variant?: string } = {},
-): Omit<Activity, 'id' | 'createdAt' | 'updatedAt'> {
+): Omit<Activity, 'id' | 'createdAt' | 'updatedAt' | 'endedAt'> & { endedAt: number } {
   const variant = opts.variant ?? c.variant
   const label = type === 'other' ? (c.label?.[locale] ?? c.title) : undefined
   const source: ActivitySource = c.source
