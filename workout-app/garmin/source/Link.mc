@@ -121,6 +121,25 @@ class Link {
     }
 }
 
+// The `bye` sent by Exit app: the app exits once it is out (or failed).
+// Called from inside transmit() at times, so it only marks the exit for the next tick.
+class ByeListener extends Communications.ConnectionListener {
+    private var _s as Session;
+
+    function initialize(s as Session) {
+        Communications.ConnectionListener.initialize();
+        _s = s;
+    }
+
+    function onComplete() as Void {
+        _s.byeDone();
+    }
+
+    function onError() as Void {
+        _s.byeDone();
+    }
+}
+
 class LinkListener extends Communications.ConnectionListener {
     private var _link as Link;
     private var _seq as Number;

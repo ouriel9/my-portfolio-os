@@ -26,6 +26,9 @@
 - בסוף המנוחה השעון רוטט פעם אחת (וצפצוף כשצלילי השעון פעילים) ומדליק את המסך. כל עוד האפליקציה
   פתוחה בשעון, הטלפון לא מוסיף התראה משלו על סוף המנוחה (היא הייתה מגיעה לשעון פעם שנייה דרך
   Garmin Connect). ההתראה הקבועה של האימון בטלפון עדיין מציגה את זמן החריגה.
+- יציאה מהאפליקציה בשעון דרך התפריט („יציאה מהאפליקציה“) מודיעה קודם לטלפון, והטלפון חוזר מיד
+  להתריע בעצמו בסוף המנוחה. ביציאה בדרך אחרת (BACK, החלקה מהקצה) השעון מנסה להודיע גם כן; אם
+  ההודעה לא הגיעה, מנוחה שמסתיימת עד 75 שניות אחרי היציאה עלולה להסתיים בלי רטט ובלי התראה.
 - השעון סופר בעצמו בין הודעות הטלפון, כך שהשעון והספירה לאחור זזים גם כשהחיבור איטי.
 - כשהטלפון לא זמין, בראש המסך מופיע באדום „אין חיבור לטלפון“. לחיצה שהשליחה שלה נכשלה, או לא
   הסתיימה תוך 8 שניות, נשלחת שוב פעם אחת, והחיבור חוזר לבד. חריג אחד: ביטול (BACK) שלא הסתיים
@@ -149,6 +152,10 @@ monkeyc -d epix2pro51mm -f monkey.jungle -o spotter.prg -y /path/to/developer_ke
   workout with confirmation, exit app). During a workout swipes do nothing: only the buttons
   change reps or undo, so a sleeve cannot (the swipe behaviours pass through to an `onSwipe` that
   ignores them, and BACK acts only on a press the watch saw going down).
+- **Leaving mid-rest:** Exit app sends `{t:'bye', p:1}` first (it exits once that is out, or after
+  1 s), and the phone stops counting the watch app as open, so it posts the rest-end alert itself.
+  Other ways out (BACK, an edge swipe) send it best effort; when it does not arrive, a rest that
+  ends within 75 s of leaving can end with no buzz and no phone alert.
 - **Phone:** Garmin Connect installed and the watch paired; Spotter → Settings → Watch and controls
   → Garmin watch on. Watch language there picks English or Hebrew exercise names.
 - **CI:** runs on changes under `workout-app/garmin/`, to the phone-side app id

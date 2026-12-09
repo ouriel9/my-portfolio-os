@@ -25,6 +25,7 @@ class Session {
     const TOAST_MS = 1500;
     const BOOT_MS = 10000;         // messages this soon after start may be old ones from the mailbox
     const AGE_SLACK_S = 10;        // a state older than this (phone clock vs watch clock) waited there
+    const BYE_MS = 1000;           // Exit app waits at most this long for `bye` to go out
 
     var txt as Txt;
     var viewVisible as Boolean = false;
@@ -98,6 +99,10 @@ class Session {
 
     private var _dirty as Boolean = true;
     private var _lastKey as Number = -1;
+
+    // Leaving: `bye` sent once; Exit app exits at _exitAt (sooner when it is out).
+    private var _byeSent as Boolean = false;
+    private var _exitAt as Number or Null = null;
 
     function initialize() {
         txt = new Txt();
@@ -404,6 +409,13 @@ class Session {
 
     function onTick() as Void {
         var now = System.getTimer();
+        var exitAt = _exitAt;
+        if (exitAt != null) {
+            if (now - exitAt >= 0) {
+                System.exit();
+            }
+            return; // no hello after `bye`: it would mark the app open again
+        }
         _link.tick(now);
 
         var connected = System.getDeviceSettings().phoneConnected;
@@ -679,6 +691,35 @@ class Session {
             return escReleased();
         }
         return true;
+    }
+
+    // Exit app: `bye` first, so the phone posts the rest-end alert itself at once
+    // (it stays silent while the watch app counts as open, up to 75 s after a hello).
+    function leave() as Void {
+        if (_exitAt != null) {
+            return;
+        }
+        _exitAt = System.getTimer() + BYE_MS;
+        sendBye();
+    }
+
+    // ByeListener: `bye` is out (or failed). Exits on the next tick.
+    function byeDone() as Void {
+        if (_exitAt != null) {
+            _exitAt = System.getTimer();
+        }
+    }
+
+    function sendBye() as Void {
+        if (_byeSent) {
+            return;
+        }
+        _byeSent = true;
+        try {
+            Communications.transmit(Proto.bye(), null, new ByeListener(self));
+        } catch (e) {
+            byeDone();
+        }
     }
 
     // ---- Internals ------------------------------------------------------------

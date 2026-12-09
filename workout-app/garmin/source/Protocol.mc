@@ -77,6 +77,13 @@ module Proto {
         return { "t" => "hello", "p" => VERSION };
     }
 
+    // On leaving the app (Exit app, or best effort when it stops): the phone takes
+    // the rest-end alert back at once instead of up to 75 s later. Older phones
+    // ignore an unknown `t`.
+    function bye() {
+        return { "t" => "bye", "p" => VERSION };
+    }
+
     // `c`: start | finish | skip | reps | undo | end. `v`: absolute reps for `reps`.
     // `rv`: the revision of the state the press was made on.
     function cmd(c as String, v as Number or Null, rv as Number) {

@@ -18,6 +18,7 @@ class FormaApp extends Application.AppBase {
     function onStop(state as Dictionary?) as Void {
         var s = _session;
         if (s != null) {
+            s.sendBye(); // best effort (BACK out, an edge swipe); Exit app sent it already
             s.stop();
         }
     }

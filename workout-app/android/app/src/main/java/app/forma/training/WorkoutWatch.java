@@ -94,7 +94,7 @@ final class WorkoutWatch {
 
     // ---- watch → phone -------------------------------------------------------------------------
 
-    /** A parsed watch message: type 'cmd' (c, v) or 'hello'. */
+    /** A parsed watch message: type 'cmd' (c, v), 'hello' or 'bye' (the watch app is closing). */
     static final class Message {
         final String type;
         /** Native command name (after watchCommandToNative), or null for hello. */
@@ -113,6 +113,10 @@ final class WorkoutWatch {
             return "hello".equals(type);
         }
 
+        boolean isBye() {
+            return "bye".equals(type);
+        }
+
         /** Same command, same value, same state revision (duplicate delivery). */
         boolean sameAs(Message o) {
             return o != null && type.equals(o.type) && WorkoutMirror.same(c, o.c) && WorkoutMirror.same(v, o.v) && rv == o.rv;
@@ -121,7 +125,7 @@ final class WorkoutWatch {
 
     /**
      * Parses one Connect IQ message (a Dictionary → Map). Returns null for anything that is not a
-     * valid v1 'cmd' / 'hello' (unknown protocol versions are ignored, per contract).
+     * valid v1 'cmd' / 'hello' / 'bye' (unknown protocol versions are ignored, per contract).
      */
     static Message parse(Object raw) {
         if (!(raw instanceof Map)) return null;
@@ -130,6 +134,7 @@ final class WorkoutWatch {
         if (p == null || p.doubleValue() != PROTOCOL) return null;
         Object t = m.get("t");
         if ("hello".equals(t)) return new Message("hello", null, null, 0);
+        if ("bye".equals(t)) return new Message("bye", null, null, 0);
         if (!"cmd".equals(t)) return null;
         Object c = m.get("c");
         Number v = num(m.get("v"));

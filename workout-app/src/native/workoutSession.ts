@@ -277,6 +277,13 @@ export interface WatchHelloMessage {
   p: 1
 }
 
+/** watch → phone on leaving the app (Exit app; best effort on any other exit): the phone stops
+ *  counting the watch app as open, so it posts the rest-end alert itself again at once. */
+export interface WatchByeMessage {
+  t: 'bye'
+  p: 1
+}
+
 /** How the phone turns a watch command into a queued native command (seq / at assigned by the queue). */
 export function watchCommandToNative(msg: WatchCommandMessage): Pick<NativeCommand, 'c' | 'v'> | null {
   switch (msg.c) {

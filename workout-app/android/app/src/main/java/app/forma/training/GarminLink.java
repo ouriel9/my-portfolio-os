@@ -61,7 +61,8 @@ final class GarminLink {
     /**
      * The watch app counts as open this long after its last message. During a workout it says
      * hello at least every 30 s (garmin/source/Session.mc {@code ALIVE_MS}), so a lost message or
-     * two is covered; a watch app closed meanwhile counts as open for at most this long.
+     * two is covered. Exit app on the watch (and, best effort, any other way out) sends 'bye', which
+     * ends this at once; a watch app closed without one counts as open for at most this long.
      */
     static final long WATCH_APP_OPEN_MS = 75_000L;
 
@@ -421,6 +422,10 @@ final class GarminLink {
     private void onWatchMessage(long deviceId, Object raw) {
         WorkoutWatch.Message m = WorkoutWatch.parse(raw);
         if (m == null) return;
+        if (m.isBye()) {
+            watchHeardAt = 0L; // the watch app is closing: the phone alerts at rest end again, at once
+            return;
+        }
         watchHeardAt = SystemClock.elapsedRealtime(); // the app is open (see watchAppOpen)
         if (m.isHello()) {
             latest = WorkoutSession.watchState(app);

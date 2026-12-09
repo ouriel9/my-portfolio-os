@@ -21,7 +21,7 @@ class MenuDelegate extends WatchUi.Menu2InputDelegate {
             WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
             _s.confirmEnd();
         } else if (id == :exitApp) {
-            System.exit();
+            _s.leave(); // tells the phone first, then exits
         }
     }
 

@@ -215,6 +215,8 @@ public class WorkoutWatchTest {
         assertEquals(WorkoutMirror.C_UNDO, WorkoutWatch.parse(msg("t", "cmd", "p", 1, "c", "undo")).c);
         assertEquals(WorkoutMirror.C_END, WorkoutWatch.parse(msg("t", "cmd", "p", 1, "c", "end")).c);
         assertEquals(10.0, WorkoutWatch.parse(msg("t", "cmd", "p", 1.0f, "c", "reps", "v", 10.0)).v, 0);
+        assertTrue(WorkoutWatch.parse(msg("t", "bye", "p", 1)).isBye()); // the watch app is closing
+        assertNull(WorkoutWatch.parse(msg("t", "bye", "p", 2)));
     }
 
     @Test
