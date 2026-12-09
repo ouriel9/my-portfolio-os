@@ -27,11 +27,16 @@ const timing = rep({
 })
 
 const LEVER_START = -5 // shin a little behind vertical: knee ≈ 95° ("lower to at least 90°")
-const LEVER_END = 80 // near lockout: knee ≈ 10°
+const LEVER_END = 87 // legs straight "or within a few degrees": knee ≈ 3°
 const handles = machine.anchors({ lever: 0 })
 
 export const legExtension = defineClip({
   id: 'leg-extension',
+  expect: [
+    { joint: 'kneeFlex', at: 'start', min: 90, max: 100, source: ['cues'], note: 'the knee starts at about 90–100° of bend with the stack off its rest' },
+    { joint: 'kneeFlex', at: 'end', min: 0, max: 5, source: ['cues'], note: 'legs straight at the top, squeeze' },
+    { joint: 'hipFlex', at: 'all', min: 60, max: 90, source: ['cues', 'decision29', 'larsen2025'], note: 'upright seat (decision 29): hip about 90°; a 10–30° recline gives 60–80°' },
+  ],
   title: 'Leg extension',
   durationSec: timing.durationSec,
   camera: { azimuthDeg: 68, elevationDeg: 12, zoom: 1.1 },
