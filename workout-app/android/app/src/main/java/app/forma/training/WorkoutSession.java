@@ -58,6 +58,7 @@ final class WorkoutSession {
     private static final String K_SUSPENDED = "suspended";
 
     private static final int REQ_ALARM = 7430;
+    private static final int REQ_STALE = 7431;
     /** An alarm this much earlier than restEndsAt is stale (the rest was extended): re-arm. */
     private static final long EARLY_TOLERANCE_MS = 1_000L;
     /** A rest that ended longer ago than this gets no alert (e.g. the alarm ran very late). */
@@ -65,9 +66,13 @@ final class WorkoutSession {
     /**
      * A session nothing touched for this long is dropped (JS normally calls stop(); this covers a
      * workout ended where no stop() was sent, or one left open outside focus mode, so the
-     * notification cannot linger). Focus mode touches it on every set and rest.
+     * notification cannot linger). Focus mode touches it on every set and rest. The drop runs on
+     * its own: an inexact alarm ({@link #staleAlarmAt}) ends the session, its notification,
+     * service, music buttons and watch heartbeat, also when nothing else happens.
      */
     static final long STALE_SESSION_MS = 3L * 60L * 60_000L;
+    /** The stale-session alarm goes off this long after the 3 h mark (past the strict check). */
+    static final long STALE_ALARM_SLACK_MS = 60_000L;
     /** A rest timer whose end is this close to the session's rest is the same rest (JS aligns them within 50 ms). */
     static final long SAME_REST_MS = 2_000L;
 
@@ -81,6 +86,8 @@ final class WorkoutSession {
     private static long touchedAt;
     /** Guarded by LOCK: stepped back for a rest set outside focus mode (persisted). */
     private static boolean suspended;
+    /** Guarded by LOCK: the touchedAt the stale-session alarm is armed for in this process (0 = none). */
+    private static long staleArmedFor;
 
     /** How the rest-end alert goes out ({@link #alertRoute}). */
     static final int ALERT_LOUD = 0;
@@ -344,6 +351,7 @@ final class WorkoutSession {
                 .putLong(K_RV, rv)
                 .apply();
             cancelAlarm(ctx);
+            cancelStaleAlarm(ctx);
             cancel(ctx, WorkoutNotifications.ID_ONGOING);
             if (alertShown) cancel(ctx, WorkoutNotifications.ID_ALERT);
             WorkoutSessionService.stop(ctx);
@@ -503,6 +511,18 @@ final class WorkoutSession {
         }
     }
 
+    /**
+     * The stale-session alarm: nothing touched the session for {@link #STALE_SESSION_MS}, so
+     * refreshLocked drops it (stop()). Touched meanwhile: it re-arms for the new deadline.
+     */
+    static void onStaleAlarm(Context ctx) {
+        synchronized (LOCK) {
+            ensureLoaded(ctx);
+            staleArmedFor = 0L; // this alarm has gone off
+            if (mirror.active()) refreshLocked(ctx, false);
+        }
+    }
+
     /** The user swiped the ongoing notification away (Android 14+): stay away until the phase changes. */
     static void onDismissed(Context ctx, String phaseKey) {
         synchronized (LOCK) {
@@ -545,6 +565,11 @@ final class WorkoutSession {
         return touched > 0 && now - touched > STALE_SESSION_MS;
     }
 
+    /** When the stale-session alarm goes off for a session last touched at {@code touched} (pure; 0 = never stale, no alarm). */
+    static long staleAlarmAt(long touched) {
+        return touched > 0 ? touched + STALE_SESSION_MS + STALE_ALARM_SLACK_MS : 0L;
+    }
+
     /** The current derived state for the renderers. Under LOCK, active session. */
     private static WorkoutNotifications.Frame frame(long now) {
         WorkoutMirror.Snapshot s = mirror.state().copy();
@@ -563,6 +588,7 @@ final class WorkoutSession {
             stop(ctx); // re-entrant LOCK
             return;
         }
+        armStaleAlarm(ctx); // also while suspended: a forgotten session ends on its own
         if (suspended) return; // the rest timer shows the workout until focus mode syncs again
         WorkoutNotifications.Frame f = frame(now);
         rv = Math.max(rv + 1, f.state.rev);
@@ -688,6 +714,38 @@ final class WorkoutSession {
 
     private static void cancelAlarm(Context ctx) {
         PendingIntent pi = alarmIntent(ctx, 0L, PendingIntent.FLAG_NO_CREATE);
+        if (pi == null) return;
+        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+        if (am != null) am.cancel(pi);
+        pi.cancel();
+    }
+
+    private static PendingIntent staleIntent(Context ctx, int flags) {
+        Intent i = new Intent(ctx, WorkoutSessionReceiver.class).setAction(WorkoutSessionReceiver.ACTION_STALE);
+        return PendingIntent.getBroadcast(ctx, REQ_STALE, i, PendingIntent.FLAG_IMMUTABLE | flags);
+    }
+
+    /**
+     * The stale-session alarm for the current touchedAt (inexact, no exact-alarm permission needed;
+     * replaces the previous one). Re-armed only when touchedAt moved. Under LOCK.
+     */
+    private static void armStaleAlarm(Context ctx) {
+        if (touchedAt == staleArmedFor) return;
+        long at = staleAlarmAt(touchedAt);
+        if (at <= 0L) return;
+        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        try {
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, staleIntent(ctx, PendingIntent.FLAG_UPDATE_CURRENT));
+            staleArmedFor = touchedAt;
+        } catch (RuntimeException ignored) {
+            // e.g. the per-app alarm limit: the next trigger still drops a stale session
+        }
+    }
+
+    private static void cancelStaleAlarm(Context ctx) {
+        staleArmedFor = 0L;
+        PendingIntent pi = staleIntent(ctx, PendingIntent.FLAG_NO_CREATE);
         if (pi == null) return;
         AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
         if (am != null) am.cancel(pi);

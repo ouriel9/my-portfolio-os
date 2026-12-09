@@ -8,7 +8,8 @@ import org.junit.Test;
 
 /**
  * The pure decisions of the session ↔ rest timer coordination (WorkoutSession.covers /
- * timerOwnsCue), of native presses (WorkoutSession.pressGate), of the Garmin app-info retry
+ * timerOwnsCue), of native presses (WorkoutSession.pressGate), the stale-session alarm
+ * (WorkoutSession.staleAlarmAt), of the Garmin app-info retry
  * (GarminLink.appInfoDue), and the colour contrast check of the colourised notification.
  */
 public class WorkoutSessionRulesTest {
@@ -78,6 +79,18 @@ public class WorkoutSessionRulesTest {
         assertEquals(WorkoutSession.PRESS_APPLY, WorkoutSession.pressGate(true, false, NOW - WorkoutSession.STALE_SESSION_MS, NOW));
         assertEquals(WorkoutSession.PRESS_APPLY, WorkoutSession.pressGate(true, false, TOUCHED, NOW));
         assertEquals(WorkoutSession.PRESS_APPLY, WorkoutSession.pressGate(true, false, 0L, NOW)); // never touched: not stale
+    }
+
+    @Test
+    public void theStaleSessionAlarmGoesOffOnceTheSessionIsStale() {
+        long at = WorkoutSession.staleAlarmAt(TOUCHED);
+        assertEquals(TOUCHED + WorkoutSession.STALE_SESSION_MS + WorkoutSession.STALE_ALARM_SLACK_MS, at);
+        // when it goes off (inexact alarms never go off early) the session is stale, so it is dropped
+        assertTrue(WorkoutSession.isStaleAt(TOUCHED, at));
+        assertEquals(WorkoutSession.PRESS_END, WorkoutSession.pressGate(true, false, TOUCHED, at));
+        // not a moment before the 3 h are up
+        assertFalse(WorkoutSession.isStaleAt(TOUCHED, TOUCHED + WorkoutSession.STALE_SESSION_MS));
+        assertEquals(0L, WorkoutSession.staleAlarmAt(0L)); // never touched: never stale, no alarm
     }
 
     @Test
