@@ -23,3 +23,25 @@
 - Why: the spec should name the anchor set; today it is implied by the fixture.
 - Proposal: keep the fixture as is (no change), or add both codes and update the fixture to 560.
 - Status: open
+
+## Chip and ChipGroup in `src/ui`, with a one-line scrolling row
+- What: move `Chip` / `ChipGroup` (and `CHIP_UNIT`) from `src/features/exercises/components/Chip.tsx`
+  to `src/ui/Chip.tsx`, re-exported from the old path, and give `ChipGroup` a `scroll` prop (one
+  line, horizontal scroll, `flex-nowrap`, hidden scrollbar).
+- Where: `src/features/exercises/components/Chip.tsx` (ANA) → `src/ui/Chip.tsx`; then
+  `src/features/history/HistoryPage.tsx` (ACT) switches to `<ChipGroup scroll>`.
+- Why: History's filter chips (V3-SPEC §10.1 row 11) import a component from the exercises feature,
+  and `ChipGroup` always sets `flex-wrap`, so History overrides it with `flex-nowrap!` (cn() does
+  not merge Tailwind classes). With up to 10 chips the wrapped layout took three lines at 360 px.
+- Proposal:
+  ```tsx
+  export function ChipGroup({ label, children, single, scroll, className }: { …; scroll?: boolean }) {
+    return (
+      <div role={single ? 'radiogroup' : 'group'} aria-label={label}
+        className={cn('flex gap-2', scroll ? 'flex-nowrap overflow-x-auto [scrollbar-width:none]' : 'flex-wrap', className)}>
+        {children}
+      </div>
+    )
+  }
+  ```
+- Status: open

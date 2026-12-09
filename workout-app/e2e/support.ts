@@ -140,12 +140,23 @@ export function clockToSec(text: string): number {
   return parts.reduce((acc, p) => acc * 60 + p, 0)
 }
 
-/** Opens the finish sheet from the bottom button and confirms. Lands on the summary. */
+/**
+ * v3: "Finish workout" first asks how hard the session was (Settings › askSessionEffort, on by
+ * default). Skips it; the workout then finishes without a rating.
+ */
+export async function skipEffort(page: Page) {
+  const effort = page.getByRole('dialog', { name: 'כמה קשה היה האימון?' })
+  await expect(effort).toBeVisible()
+  await effort.getByRole('button', { name: 'דילוג', exact: true }).click()
+}
+
+/** Opens the finish sheet from the bottom button, confirms and skips the effort step. Lands on the summary. */
 export async function finishWorkout(page: Page, name = 'A') {
   await page.getByRole('button', { name: 'סיום אימון', exact: true }).click()
   const sheet = page.getByRole('dialog', { name: `סיום אימון ${name}` })
   await expect(sheet).toBeVisible()
   await sheet.getByRole('button', { name: 'סיום אימון', exact: true }).click()
+  await skipEffort(page)
   await expect(page).toHaveURL(/#\/workout\/summary\/[^/]+$/)
   return sheet
 }

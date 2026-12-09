@@ -3,7 +3,7 @@
  * undo, reload-safe state, skips, finish — and the classic full log shows the same sets.
  */
 import { expect, test, type Page } from '@playwright/test'
-import { BENCH, DECLINE, exercise, expectNoHorizontalScroll, onboard, pad, repsCell, restDock, tick, typeOnPad, untick, weightCell } from './support'
+import { BENCH, DECLINE, exercise, expectNoHorizontalScroll, onboard, pad, repsCell, restDock, skipEffort, tick, typeOnPad, untick, weightCell } from './support'
 
 // The 3D backdrop renders in software GL on CI machines; the reduced-motion still keeps the page
 // responsive enough for the undo chip (and covers that path).
@@ -138,6 +138,7 @@ test('focus mode: log, correct, undo, reload, skip, finish @small', async ({ pag
   const finish = page.getByRole('dialog', { name: 'סיום אימון A' })
   await expect(finish).toBeVisible()
   await finish.getByRole('button', { name: 'סיום אימון', exact: true }).click()
+  await skipEffort(page)
   await expect(page).toHaveURL(/#\/workout\/summary\/[^/]+$/)
 })
 

@@ -15,6 +15,7 @@ import {
   pickNextWorkout,
   repsCell,
   restDock,
+  skipEffort,
   startWorkout,
   tick,
   tickSet,
@@ -86,6 +87,7 @@ test.describe('workout logging', () => {
     await expect(listRow(sheet, 'נפח')).toContainText('1,920')
     await expect(sheet.getByText(/סטים לא סומנו ולא יישמרו/)).toBeVisible()
     await sheet.getByRole('button', { name: 'סיום אימון', exact: true }).click()
+    await skipEffort(page)
 
     await expect(page).toHaveURL(/#\/workout\/summary\/[^/]+$/)
     await expect(page.getByRole('heading', { level: 1, name: 'אימון A' })).toBeVisible()
