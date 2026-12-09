@@ -22,6 +22,7 @@
  */
 import type { MuscleId } from '@/core/types'
 import { THIGH, UPPER_ARM } from '@/demo3d/rig/proportions'
+import { ARM_DEFS } from './arm'
 import { GIRDLE_DEFS } from './girdle'
 import { LOWER_DEFS } from './lower'
 import type { RegionId } from './regions'
@@ -42,6 +43,8 @@ export type AnatSegment =
   | 'Glenoid'
   | 'UpperArm'
   | 'Forearm'
+  /** The forearm turned with pronation and supination (the distal radius; `rig/pose.ts`). */
+  | 'ForearmTwist'
   | 'Hand'
   | 'Thigh'
   | 'Shank'
@@ -694,10 +697,21 @@ export const VASTUS_INTERMEDIUS: MuscleDef = {
  * latissimus dorsi and serratus anterior. P5b adds the trunk (`trunk.ts`: rectus abdominis, external and
  * internal obliques, erector spinae, quadratus lumborum) and the hip and leg (`lower.ts`: the gluteals, the
  * iliopsoas, tensor fasciae latae, sartorius, the adductors, the hamstrings, gastrocnemius, soleus and
- * tibialis anterior). A skin vertex keeps up to four of them (`bake.ts` slots);
- * `bake.test.ts` checks that no vertex ever needs more.
+ * tibialis anterior). P5c adds the arm (`arm.ts`: the biceps brachii, the brachialis, the brachioradialis
+ * and the forearm's flexor and extensor groups): with it every atlas region has a sheet. A skin vertex
+ * keeps up to four of them (`bake.ts` slots); `bake.test.ts` checks that no vertex ever needs more.
  */
-export const MUSCLE_DEFS: readonly MuscleDef[] = [PEC_MAJOR, DELTOID, TRICEPS, QUADRICEPS, VASTUS_INTERMEDIUS, ...GIRDLE_DEFS, ...TRUNK_DEFS, ...LOWER_DEFS]
+export const MUSCLE_DEFS: readonly MuscleDef[] = [
+  PEC_MAJOR,
+  DELTOID,
+  TRICEPS,
+  QUADRICEPS,
+  VASTUS_INTERMEDIUS,
+  ...GIRDLE_DEFS,
+  ...TRUNK_DEFS,
+  ...LOWER_DEFS,
+  ...ARM_DEFS,
+]
 
 /** The whole-length regions of a muscle: the renderer's bands (glow timing, own fibre pattern). */
 export function bandsOf(def: MuscleDef): readonly MuscleRegion[] {

@@ -290,6 +290,15 @@ describe('§8.7 #3: the torso / arm seam', () => {
       gastrocnemius: { share: 0, reach: 0 },
       soleus: { share: 0, reach: 0 },
       'tibialis-anterior': { share: 0, reach: 0 },
+      // P5c: the arm's own sheets. At the bind pose the torso's anterior axillary fold lies in front of
+      // the upper inner arm, over the short head of the biceps and the inner edge of the brachialis where
+      // they run up toward the axilla (the pectoralis major's lower border covers them there in the body
+      // too); with the arm out (the bench bottom) nothing covers them
+      'biceps-brachii': { share: 0.11, reach: 0.025 },
+      brachialis: { share: 0.07, reach: 0.03 },
+      brachioradialis: { share: 0, reach: 0 },
+      'forearm-flexors': { share: 0, reach: 0 },
+      'forearm-extensors': { share: 0, reach: 0 },
     }
     for (const pose of [REST_POSE, evaluateClip(clip, bottom).solved]) {
       const P = skinned(pose)

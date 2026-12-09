@@ -20,7 +20,9 @@ describe('worked-muscle framing', () => {
     // Muscles mode (no map): the exercise's primaries that have a sheet
     expect(ids(workedDefs(null, ['side-delts']))).toEqual(['deltoid'])
     expect(ids(workedDefs(null, ['calves']))).toEqual(['gastrocnemius', 'soleus'])
-    expect(ids(workedDefs(null, ['forearms']))).toEqual([])
+    // P5c: every v2 group has a sheet now (the forearms: the brachioradialis and the two forearm groups)
+    expect(ids(workedDefs(null, ['forearms']))).toEqual(['brachioradialis', 'forearm-flexors', 'forearm-extensors'])
+    expect(ids(workedDefs(null, ['biceps']))).toEqual(['biceps-brachii'])
   })
 
   it('frames a padded box around the worked sheets, never smaller than a chest-and-arms close-up, inside the clip\'s framing', () => {

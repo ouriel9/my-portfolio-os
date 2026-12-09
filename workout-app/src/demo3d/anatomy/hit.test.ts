@@ -75,11 +75,19 @@ describe('figure taps', () => {
     expect(at(0.155, 1.355)?.region).toBe('lats.upper')
   })
 
-  it('skin outside every sheet falls back to the v2 group; empty space is null', () => {
-    // the front of the upper arm (biceps: no sheet before phase 5)
+  it('names the arm (P5c): the long head of the biceps on the front of the upper arm', () => {
     const arm = pick(view, [0.236, 1.29, 1.5], [0.236, 1.29, 0])
-    expect(arm?.muscle).toBeNull()
+    expect(arm?.muscle?.id).toBe('biceps-brachii')
+    expect(arm?.side).toBe('l')
+    expect(arm?.region).toBe('biceps.long')
     expect(arm?.group).toBe('biceps')
+  })
+
+  it('skin outside every sheet falls back to the v2 group; empty space is null', () => {
+    // the sternum between the two pectorals: no sheet there, the v2 chest group
+    const sternum = pick(view, [0, 1.34, 1.5], [0, 1.34, 0])
+    expect(sternum?.muscle).toBeNull()
+    expect(sternum?.group).toBe('chest')
     expect(pick(view, [2, 1, 1.5], [2, 1, 0])).toBeNull()
   })
 

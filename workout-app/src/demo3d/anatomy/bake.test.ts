@@ -66,7 +66,8 @@ describe('anatomy bake', () => {
     // front of the medius, the iliopsoas in the groin, the quadratus lumborum beside the erector); the
     // strap muscles of the thigh (the tensor about 4 × 10 cm, the adductor longus about 4 × 9 cm below
     // the groin, the gracilis 2 to 4 cm wide, the sartorius 3 to 4 cm wide) and the visible part of the
-    // adductor magnus and of the short head of the biceps
+    // adductor magnus and of the short head of the biceps. P5c: the brachioradialis (2 to 4 cm wide, its
+    // tendon about 1 cm) on the forearm's small lathe
     const MIN_INSIDE: Record<string, number> = {
       rhomboids: 40,
       'teres-major': 30,
@@ -83,6 +84,7 @@ describe('anatomy bake', () => {
       gracilis: 40,
       'adductor-magnus': 50,
       'biceps-femoris-short': 50,
+      brachioradialis: 110,
     }
     for (const id of ALL_IDS) {
       const vs = inside(id)

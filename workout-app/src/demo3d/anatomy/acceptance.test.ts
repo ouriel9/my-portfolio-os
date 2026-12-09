@@ -7,9 +7,10 @@
  *   the squat's) and stays within 5 % through the squat;
  * - every level-3 region with a sheet shortens over the clip's concentric phases or is marked
  *   isometric; the exceptions are listed with their reason (`EXPLAINED`) and must stay exactly those;
- * - the shoulder girdle (P2b) and the hip, the leg and the trunk (P5b) behave as their clips say: the
- *   seated curl keeps the hamstrings longer than the lying curl, the squat stretches the gluteus
- *   maximus more than the hamstrings, the machines shorten their own muscles, the holds hold.
+ * - the shoulder girdle (P2b), the hip, the leg and the trunk (P5b) and the arm (P5c) behave as their
+ *   clips say: the seated curl keeps the hamstrings longer than the lying curl, the squat stretches the
+ *   gluteus maximus more than the hamstrings, the incline curl keeps the biceps' long head longer than
+ *   the preacher curl, the machines shorten their own muscles, the holds hold.
  */
 import { describe, expect, it } from 'vitest'
 import { MUSCLE_DEFS } from '@/data/anatomy/muscles'
@@ -124,7 +125,7 @@ describe('every clip through the mechanics of every muscle part', () => {
         expect(mech.state.every(Number.isFinite), id).toBe(true)
       })
     }
-    // 45 clips through every part of 60 muscle sides: about 5 s alone, twice that on a busy runner
+    // 45 clips through every part of 70 muscle sides: about 6 s alone, twice that on a busy runner
   }, 30_000)
 })
 
@@ -308,6 +309,59 @@ describe('§8.7 #8 the hip, the leg and the trunk (P5b)', () => {
       expect(delta(d, d, 'side-back-extension', 'l'), `${d}.l`).toBeLessThan(-0.3)
       expect(delta(d, d, 'side-back-extension', 'r'), `${d}.r`).toBeGreaterThan(0.3)
     }
+  })
+})
+
+describe('§8.7 #8 the arm (P5c)', () => {
+  const curve = (defId: string, region: RegionId, clipId: string) => regionCurve(left(defId), region, clipId)
+  const delta = (defId: string, region: RegionId, clipId: string) => concentricDelta(curve(defId, region, clipId), clipId)
+  const mean = (a: number[]) => a.reduce((s, x) => s + x, 0) / a.length
+  const CURLS = ['barbell-curl', 'seated-dumbbell-curl', 'seated-hammer-curl', 'preacher-curl-machine'] as const
+
+  it('every curl shortens both heads of the biceps, the brachialis and the brachioradialis', () => {
+    for (const c of CURLS) {
+      expect(delta('biceps-brachii', 'biceps.long', c), c).toBeLessThan(-0.1)
+      expect(delta('biceps-brachii', 'biceps.short', c), c).toBeLessThan(-0.1)
+      expect(delta('brachialis', 'brachialis', c), c).toBeLessThan(-0.25)
+      expect(delta('brachioradialis', 'brachioradialis', c), c).toBeLessThan(-0.2)
+    }
+    // and pressing out of a bent elbow lengthens them (the bench press and the pushdown: concentric = extension)
+    for (const c of ['barbell-bench-press', 'rope-triceps-pushdown']) expect(delta('brachialis', 'brachialis', c), c).toBeGreaterThan(0.2)
+  })
+
+  it('the incline curl keeps the long head longer than the preacher curl and the standing curl (the arm behind the body)', () => {
+    const incline = curve('biceps-brachii', 'biceps.long', 'seated-dumbbell-curl')
+    const preacher = curve('biceps-brachii', 'biceps.long', 'preacher-curl-machine')
+    const standing = curve('biceps-brachii', 'biceps.long', 'barbell-curl')
+    expect(Math.max(...incline)).toBeGreaterThan(Math.max(...preacher) + 0.04)
+    expect(mean(incline)).toBeGreaterThan(mean(preacher) + 0.02)
+    expect(Math.max(...incline)).toBeGreaterThan(Math.max(...standing) + 0.01)
+    // the short head too is longest with the arm behind the body and shortest on the preacher pad
+    const short = (c: string) => mean(curve('biceps-brachii', 'biceps.short', c))
+    expect(short('seated-dumbbell-curl')).toBeGreaterThan(short('preacher-curl-machine') + 0.05)
+  })
+
+  it('the brachialis and the brachioradialis cross the elbow only: where the shoulder is does not change them', () => {
+    for (const [d, r] of [
+      ['brachialis', 'brachialis'],
+      ['brachioradialis', 'brachioradialis'],
+    ] as const) {
+      const incline = curve(d, r, 'seated-dumbbell-curl')
+      const preacher = curve(d, r, 'preacher-curl-machine')
+      expect(Math.abs(Math.max(...incline) - Math.max(...preacher)), r).toBeLessThan(0.04)
+      expect(Math.abs(Math.min(...incline) - Math.min(...preacher)), r).toBeLessThan(0.04)
+    }
+  })
+
+  it('the forearm groups hold their length through the curls (the grip is isometric)', () => {
+    for (const c of CURLS)
+      for (const [d, r] of [
+        ['forearm-flexors', 'forearm.flexors'],
+        ['forearm-extensors', 'forearm.extensors'],
+      ] as const) {
+        const cv = curve(d, r, c)
+        expect(Math.max(...cv) - Math.min(...cv), `${c} ${r}`).toBeLessThan(0.08)
+      }
   })
 })
 

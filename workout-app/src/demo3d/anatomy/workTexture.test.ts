@@ -104,13 +104,13 @@ describe('anatomy data texture', () => {
     const arrays = [...src.matchAll(/uniform\s+\w+\s+(\w+)\[(\w+)\]/g)].map((m) => m[1])
     expect(arrays).toEqual(['uMuscleState'])
     // 2 sides × 2 vec4 per muscle: 44 vec4 with the shoulder girdle, 120 with the hip, the leg and the
-    // trunk (30 muscles, P5b), 160 at the 40-muscle cap (the work-map tiles), of the 256 / 224 minimums
+    // trunk (30 muscles, P5b), 140 with the arm (35, P5c), 160 at the 40-muscle cap (the work-map tiles), of the 256 / 224 minimums
     expect(MUSCLE_DEFS.length * 4).toBeLessThanOrEqual(MAX_MUSCLE_IDS * 2)
     expect(MAX_MUSCLE_IDS * 2).toBeLessThanOrEqual(160)
     expect(src).toMatch(/uMuscleState\[id \* 2\]/)
   })
 
-  it('moves the v2 highlight into the group row (clay) and the group-level work map (no sheet yet)', () => {
+  it('moves the v2 highlight into the group row (clay) and the group-level work map (a region without a sheet)', () => {
     const data = createAnatomyData()
     const prim = new Float32Array(MUSCLES.length)
     const sec = new Float32Array(MUSCLES.length)
@@ -120,14 +120,21 @@ describe('anatomy data texture', () => {
     expect(data[texel(MUSCLES.indexOf('quads'), GROUP_ROW)]).toBe(255)
     expect(data[texel(MUSCLES.indexOf('glutes'), GROUP_ROW) + 1]).toBe(128)
 
-    // work mode: the biceps has no sheet before phase 5 → its v2 group carries the level
+    // work mode: a region without a sheet → its v2 group carries the level. Every atlas region has a
+    // sheet since P5c, so the path is exercised with the biceps' sheet left out of the list
     const curl = displayRegions(clipWorkMap('barbell-curl')!, { showReasoningSplits: false })
-    packWorkMap(data, curl, MUSCLE_DEFS)
+    packWorkMap(data, curl, MUSCLE_DEFS.filter((d) => d.id !== 'biceps-brachii'))
     const bi = curl.filter((d) => d.region.startsWith('biceps'))
     const k = texel(MUSCLES.indexOf('biceps'), GROUP_ROW)
     expect(Math.round((data[k] / 255) * 3)).toBe(Math.max(...bi.map((d) => d.level)))
     expect(data[k + 1]).toBe(255) // present
     expect(data[k + 2]).toBe(bi.some((d) => d.hatched) ? 255 : 0)
+    // with every sheet, the curl's regions all land in their tiles and the group row stays empty
+    packWorkMap(data, curl, MUSCLE_DEFS)
+    for (const g of ['biceps', 'brachialis', 'forearms'] as const) expect(data[texel(MUSCLES.indexOf(g), GROUP_ROW) + 1], g).toBe(0)
+    const bic = MUSCLE_DEFS.findIndex((d) => d.id === 'biceps-brachii')
+    const long = curl.find((d) => d.region === 'biceps.long')!
+    expect(Math.round(sampleLevel(data, anatId(bic, 'l'), 0.75, 0.5))).toBe(long.level)
     // the P1 groups are drawn by their sheets (bench press: the triceps heads, the anterior deltoid):
     // their tiles carry the level, and the group row stays empty under them
     packWorkMap(data, benchRegions(), MUSCLE_DEFS)

@@ -606,6 +606,20 @@ export const SOURCES = {
     kind: 'anatomy', peerReviewed: true, verified: 'recalled',
     supports: 'Lines of action wrapped over smooth obstacles (the humeral head for the deltoid): the computed lengths only (3D, no work level).',
   },
+  lieber1992: {
+    authors: 'Lieber RL, Jacobson MD, Fazeli BM, Abrams RA, Botte MJ', year: 1992,
+    title: 'Architecture of selected muscles of the arm and forearm: anatomy and implications for tendon transfer',
+    venue: 'J Hand Surg Am 17(5):787-798',
+    kind: 'anatomy', peerReviewed: true, verified: 'recalled',
+    supports: 'Cadaver pennation of the forearm flexors and extensors (a few degrees to about 12): the drawn fibre angles of the two forearm groups (3D only, no work level).',
+  },
+  murray2000: {
+    authors: 'Murray WM, Buchanan TS, Delp SL', year: 2000,
+    title: 'The isometric functional capacity of muscles that cross the elbow',
+    venue: 'J Biomech 33(8):943-952',
+    kind: 'anatomy', peerReviewed: true, verified: 'recalled',
+    supports: 'Elbow flexion moment arms of the biceps, the brachialis and the brachioradialis (the brachioradialis largest): the lines of action of the elbow flexors (3D only, no work level).',
+  },
   johnson1994: {
     authors: 'Johnson G, Bogduk N, Nowitzke A, House D', year: 1994,
     title: 'Anatomy and actions of the trapezius muscle',
