@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Health Connect privacy screen (V3-SPEC §7.5, §10.2 row 23). Shown by Health Connect from its
+     permission screen (ACTION_SHOW_PERMISSIONS_RATIONALE) and, on Android 14+, from the system's
+     permission usage view (VIEW_PERMISSION_USAGE). values-iw holds the Hebrew. -->
+<resources>
+    <string name="hc_rationale_title">Spotter and Health Connect</string>
+    <string name="hc_rationale_read">Spotter reads only workouts, heart rate, calories, distance and speed that Garmin Connect recorded. It writes nothing, and nothing leaves the phone.</string>
+    <string name="hc_rationale_use">The data adds Garmin workouts to the training log and shows heart rate and calories for workouts recorded in Spotter. It is read only while the app is open, never in the background.</string>
+    <string name="hc_rationale_revoke">Access can be removed at any time in Health Connect\'s settings. Workouts already imported stay in the log.</string>
+    <string name="hc_rationale_settings">Health Connect settings</string>
+    <string name="hc_rationale_close">Close</string>
+
+    <color name="hc_background">#FAF7F2</color>
+    <color name="hc_ink">#1C1716</color>
+    <color name="hc_ink_secondary">#4A423D</color>
+    <color name="hc_accent">#E6B816</color>
+    <color name="hc_on_accent">#1C1716</color>
+
+    <style name="HealthRationaleTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/hc_background</item>
+        <item name="colorAccent">@color/hc_accent</item>
+        <item name="colorPrimary">@color/hc_accent</item>
+    </style>
+</resources>

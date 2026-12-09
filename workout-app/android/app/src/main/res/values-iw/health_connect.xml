@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Health Connect privacy screen in Hebrew (values/health_connect.xml; D14 gender-neutral). -->
+<resources>
+    <string name="hc_rationale_title">ספוטר ו-Health Connect</string>
+    <string name="hc_rationale_read">האפליקציה קוראת מ-Health Connect רק אימונים, דופק, קלוריות, מרחק ומהירות שנרשמו ב-Garmin Connect. היא לא כותבת דבר, ושום מידע לא יוצא מהטלפון.</string>
+    <string name="hc_rationale_use">המידע משמש להוספת אימוני Garmin ליומן האימונים ולהצגת דופק וקלוריות באימונים שנרשמו בספוטר. הקריאה נעשית רק כשהאפליקציה פתוחה, אף פעם לא ברקע.</string>
+    <string name="hc_rationale_revoke">אפשר לבטל את הגישה בכל עת בהגדרות של Health Connect. אימונים שכבר יובאו נשארים ביומן.</string>
+    <string name="hc_rationale_settings">הגדרות Health Connect</string>
+    <string name="hc_rationale_close">סגירה</string>
+</resources>
