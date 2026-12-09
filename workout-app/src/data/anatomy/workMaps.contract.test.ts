@@ -202,6 +202,15 @@ describe('work maps: contract (§12.1)', () => {
       expect(n.en).not.toMatch(/\byou(r)?\b/i)
     }
   })
+
+  it("a map's own note reaches the viewer: one of its regions carries it", () => {
+    // The region sheet shows region notes only, so a row's caveat on the map alone would never be read.
+    for (const m of WORK_MAPS) {
+      if (!m.note) continue
+      const carried = m.regions.some((r) => r.note?.en === m.note!.en)
+      expect(carried, `${m.exerciseId}/${m.variant}`).toBe(true)
+    }
+  })
 })
 
 describe('§8.3: what the map shows strongly', () => {

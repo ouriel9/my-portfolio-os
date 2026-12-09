@@ -311,7 +311,7 @@ const CABLE_LATERAL = lateralRaise('cable-lateral-raise-bilateral', 'low-pulleys
 const DB_LATERAL = lateralRaise('dumbbell-lateral-raise', 'dumbbell', 'shortened')
 
 const FACE_PULL = map('face-pull', 'eye-level-external-rotation', 'C', [
-  r(['DeltP'], 3, { ev: 'C', basis: ['emg', 'moment-arm'], src: ['reinold2004', 'pullapart2022'], peak: 'shortened' }),
+  r(['DeltP'], 3, { ev: 'C', basis: ['emg', 'moment-arm'], src: ['reinold2004', 'pullapart2022'], peak: 'shortened', note: N.facePull }),
   // align: [reg §5] has the posterior cuff at 2 and the middle trapezius at 3. Both rest on C
   // evidence; the finish in external rotation makes the posterior cuff a prime mover, and this
   // keeps today's lists (upper back primary, traps secondary), as V3-SPEC §8.4 expects.
