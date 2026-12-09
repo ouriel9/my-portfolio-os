@@ -138,6 +138,21 @@ public class WorkoutSessionPlugin extends Plugin {
         p.notifyListeners("activity", data);
     }
 
+    /**
+     * Garmin 2b: an hr batch or a rec change from the watch, as stored by WatchMetrics:
+     * {@code {sid, g, at, bpm?, kcal?, rec?}}. JS drains getWatchMetrics() on it (throttled).
+     */
+    static void emitMetrics(JSONObject update) {
+        WeakReference<WorkoutSessionPlugin> ref = instance;
+        WorkoutSessionPlugin p = ref != null ? ref.get() : null;
+        if (p == null || update == null) return;
+        try {
+            p.notifyListeners("metrics", JSObject.fromJSONObject(update));
+        } catch (org.json.JSONException ignored) {
+            // a plain object: cannot fail
+        }
+    }
+
     /** Hash-router navigation (wouter); a focus sub-page (details) is kept. */
     private void navigate(String route) {
         Bridge b = getBridge();
@@ -299,10 +314,22 @@ public class WorkoutSessionPlugin extends Plugin {
 
     @PluginMethod
     public void getGarminStatus(PluginCall call) {
-        GarminLink.get(getContext()).status((state, device) -> {
+        GarminLink link = GarminLink.get(getContext());
+        link.status((state, device) -> {
             JSObject r = new JSObject();
             r.put("state", state);
             if (device != null) r.put("device", device);
+            // Garmin 2b: which watch app said hello ('v3' records and streams heart rate) and the last open request
+            String app = GarminLink.watchAppVersion();
+            if (app != null) r.put("watchApp", app);
+            String open = link.lastOpenRequest();
+            if (open != null) {
+                try {
+                    r.put("openRequest", new JSObject(open));
+                } catch (org.json.JSONException ignored) {
+                    // left out
+                }
+            }
             call.resolve(r);
         });
     }
@@ -310,6 +337,70 @@ public class WorkoutSessionPlugin extends Plugin {
     @PluginMethod
     public void openGarminApp(PluginCall call) {
         GarminLink.get(getContext()).openStore(call::resolve);
+    }
+
+    // ---- Garmin 2b (docs/V3-CONTRACTS.md "Garmin 2b") ------------------------------------------
+
+    /** getWatchMetrics({sid}): the stored lines (oldest first), segments {g, anchor, hn}, latest, rec, upTo. */
+    @PluginMethod
+    public void getWatchMetrics(PluginCall call) {
+        String sid = call.getString("sid");
+        if (sid == null || sid.isEmpty()) {
+            call.reject("sid is required", "INVALID_ARGUMENT");
+            return;
+        }
+        try {
+            call.resolve(JSObject.fromJSONObject(WatchMetrics.get(getContext()).read(sid)));
+        } catch (org.json.JSONException e) {
+            call.reject("unreadable metrics", e);
+        }
+    }
+
+    /** ackWatchMetrics({sid, upToLine}): drops the stored lines up to upToLine; {left}. */
+    @PluginMethod
+    public void ackWatchMetrics(PluginCall call) {
+        String sid = call.getString("sid");
+        Double upTo = call.getDouble("upToLine");
+        if (sid == null || sid.isEmpty() || upTo == null) {
+            call.reject("sid and upToLine are required", "INVALID_ARGUMENT");
+            return;
+        }
+        JSObject r = new JSObject();
+        r.put("left", WatchMetrics.get(getContext()).ack(sid, upTo.longValue()));
+        call.resolve(r);
+    }
+
+    /** dropWatchMetrics({keepSids}): deletes every other session's metrics (after a backup restore); {dropped} files. */
+    @PluginMethod
+    public void dropWatchMetrics(PluginCall call) {
+        List<String> keep = new java.util.ArrayList<>();
+        com.getcapacitor.JSArray arr = call.getArray("keepSids");
+        if (arr != null) {
+            for (int k = 0; k < arr.length(); k++) {
+                String sid = arr.optString(k, null);
+                if (sid != null) keep.add(sid);
+            }
+        }
+        JSObject r = new JSObject();
+        r.put("dropped", WatchMetrics.get(getContext()).drop(keep));
+        call.resolve(r);
+    }
+
+    /** setGarminRecording({on}): Settings.garminRecord changed during a workout. */
+    @PluginMethod
+    public void setGarminRecording(PluginCall call) {
+        WorkoutSession.setGarminRecording(getContext(), Boolean.TRUE.equals(call.getBoolean("on", true)));
+        call.resolve();
+    }
+
+    /** openWatchApp(): asks the watch to open Spotter (V3-SPEC §7.9); {status}. */
+    @PluginMethod
+    public void openWatchApp(PluginCall call) {
+        GarminLink.get(getContext()).openWatchApp(status -> {
+            JSObject r = new JSObject();
+            r.put("status", status);
+            call.resolve(r);
+        });
     }
 
     // ---- permissions -------------------------------------------------------------------------

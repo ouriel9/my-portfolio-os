@@ -749,6 +749,46 @@ final class WorkoutSession {
         }
     }
 
+    /**
+     * setGarminRecording({on}) (Garmin 2b): Settings.garminRecord changed during a workout. The held
+     * plan (and its stored JSON) takes it, and the watch gets {@code rec} with the next state. The
+     * watch starts recording on {@code rec: 1}; turning it off never ends a recording already made.
+     */
+    static void setGarminRecording(Context ctx, boolean on) {
+        Host h = host(ctx);
+        synchronized (LOCK) {
+            ensureLoaded(h);
+            if (mirror.plan() == null) return;
+            mirror.plan().garminRecord = on;
+            SharedPreferences p = h.prefs();
+            JSONObject plan = WorkoutSessionJson.parse(p.getString(K_PLAN, null));
+            if (plan != null) {
+                try {
+                    plan.put("garminRecord", on);
+                    p.edit().putString(K_PLAN, plan.toString()).apply();
+                } catch (JSONException ignored) {
+                    // the live plan has it; a restart reads the old value
+                }
+            }
+            if (mirror.active() && !pendingSave) refreshLocked(h, START_IF_VISIBLE);
+        }
+    }
+
+    /**
+     * The session the phone may ask the watch to open Spotter for (V3-SPEC §7.9): a live focus
+     * session with Garmin on and {@code openWatchApp} not turned off; null otherwise.
+     */
+    static String openWatchAppSession(Context ctx) {
+        Host h = host(ctx);
+        synchronized (LOCK) {
+            ensureLoaded(h);
+            if (!mirror.active() || pendingSave || suspended) return null;
+            WorkoutMirror.Plan p = mirror.plan();
+            if (p == null || !p.garmin || !p.openWatchApp || !h.prefs().getBoolean(K_GARMIN, true)) return null;
+            return p.sessionId;
+        }
+    }
+
     /** The app came to the foreground: the service may start; a dismissed LIVE card may ask for promotion again (§4.13). */
     static void onAppVisible(Context ctx) {
         Host h = host(ctx);

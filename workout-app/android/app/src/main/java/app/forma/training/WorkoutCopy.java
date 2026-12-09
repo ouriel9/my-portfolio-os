@@ -135,6 +135,11 @@ final class WorkoutCopy {
     }
 
     private final Strings s;
+    /**
+     * Garmin 2b: the watch's live bpm for the subtext ("♥ 128 · …", §4.6), set by the caller from
+     * WatchMetrics.liveBpm (a sample at most 15 s old); null = none.
+     */
+    Integer heartRate;
     private final String l;
     private final boolean rtl;
 
@@ -427,12 +432,17 @@ final class WorkoutCopy {
         return memo.isEmpty() ? text : text + " · " + memo;
     }
 
-    /** "תרגיל 3/8 · 11/32 סטים", prefixed "השעון לא מקליט · " while the watch should record and does not. */
+    /**
+     * "תרגיל 3/8 · 11/32 סטים", prefixed "♥ 128 · " with a live heart rate (phase 2b), and "השעון לא
+     * מקליט · " while the watch should record and does not.
+     */
     String sub(WorkoutLiveView v, boolean noRecording) {
         WorkoutMirror.Snapshot snap = v.snap;
         int exNo = v.step != null ? v.step.exerciseNo : snap.exerciseNo;
         int exCount = Math.max(v.plan.exerciseCount, exNo);
         String sub = s.get("ws_sub_progress", frac(exNo, exCount), frac(snap.setsDone, Math.max(snap.setsTotal, snap.setsDone)));
+        Integer bpm = heartRate;
+        if (bpm != null && bpm > 0) sub = s.get("ws_sub_hr", bpm, sub);
         return noRecording ? s.get("ws_sub_norec", sub) : sub;
     }
 

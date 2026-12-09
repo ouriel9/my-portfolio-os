@@ -378,6 +378,7 @@ final class WorkoutNotifications {
     @SuppressWarnings("deprecation") // setPriority: API 24-25 have no channels
     static Notification classic(Context ctx, WorkoutLiveView v, boolean fgs, boolean noRecording) {
         WorkoutCopy copy = copy(ctx, v.plan.locale);
+        copy.heartRate = liveBpm(ctx, v);
         WorkoutCopy.Strings s = new AndroidStrings(ctx, v.plan.locale);
         ensureChannels(ctx, s);
         WorkoutCopy.Card card = copy.card(v, false, noRecording);
@@ -528,9 +529,20 @@ final class WorkoutNotifications {
     // LIVE (Android 16+, promoted; opt-in until verified)
     // =========================================================================================
 
+    /** Garmin 2b: the watch's bpm when its sample is at most 15 s old (V3-WORKOUT-UX §4.11: CLASSIC shows it at post time only). */
+    private static Integer liveBpm(Context ctx, WorkoutLiveView v) {
+        if (v.plan == null || !v.plan.garmin || !v.plan.watchHeartRate) return null;
+        try {
+            return WatchMetrics.get(ctx).liveBpm(v.plan.sessionId, System.currentTimeMillis());
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
     /** NotificationCompat + ProgressStyle (§4.3). {@code requestPromotion}: false after a dismissal (§4.13). */
     static Notification live(Context ctx, WorkoutLiveView v, boolean requestPromotion, boolean noRecording) {
         WorkoutCopy copy = copy(ctx, v.plan.locale);
+        copy.heartRate = liveBpm(ctx, v);
         ensureChannels(ctx, new AndroidStrings(ctx, v.plan.locale));
         WorkoutCopy.Card card = copy.card(v, true, noRecording);
         String sid = v.plan.sessionId;

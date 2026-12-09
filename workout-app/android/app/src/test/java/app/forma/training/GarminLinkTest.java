@@ -1,13 +1,20 @@
 package app.forma.training;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
+
+import com.garmin.android.connectiq.ConnectIQ;
 
 import java.util.HashMap;
 import java.util.Map;
 import org.junit.Test;
 
-/** GarminLink's pure rules (AC-U10): the 1.5 s same-command dedupe of a watch press delivered twice. */
+/**
+ * GarminLink's pure rules: the 1.5 s same-command dedupe of a watch press delivered twice (AC-U10),
+ * and the once-per-session request to open the watch app (V3-SPEC §7.9).
+ */
 public class GarminLinkTest {
 
     static final long NOW = 9_000_000L;
@@ -49,5 +56,30 @@ public class GarminLinkTest {
         assertFalse(GarminLink.isDuplicate(n7, NOW, cmd("c", "nreps", "v", 7, "rv", 7, "sk", 3), NOW + 300));
         // Another command on the same revision.
         assertFalse(GarminLink.isDuplicate(cmd("c", "start", "rv", 7), NOW, cmd("c", "undo", "rv", 7), NOW + 100));
+    }
+
+    @Test
+    public void asksTheWatchToOpenSpotterOncePerSession() {
+        assertTrue(GarminLink.shouldAskToOpen("s1", null, false));
+        assertFalse(GarminLink.shouldAskToOpen("s1", "s1", false)); // asked already (also after a restart)
+        assertTrue(GarminLink.shouldAskToOpen("s2", "s1", false)); // a new session
+        assertFalse(GarminLink.shouldAskToOpen("s1", null, true)); // the app said hello within 20 s
+        assertFalse(GarminLink.shouldAskToOpen(null, null, false)); // no live session, or openWatchApp off
+        assertFalse(GarminLink.shouldAskToOpen("", null, false));
+        assertEquals(20_000L, GarminLink.OPEN_APP_AFTER_MS);
+    }
+
+    @Test
+    public void everyOpenStatusOfTheSdkHasAName() {
+        assertEquals("prompt-shown", GarminLink.openStatus("PROMPT_SHOWN_ON_DEVICE"));
+        assertEquals("prompt-not-shown", GarminLink.openStatus("PROMPT_NOT_SHOWN_ON_DEVICE"));
+        assertEquals("not-installed", GarminLink.openStatus("APP_IS_NOT_INSTALLED"));
+        assertEquals("already-running", GarminLink.openStatus("APP_IS_ALREADY_RUNNING"));
+        assertEquals("failed", GarminLink.openStatus("UNKNOWN_FAILURE"));
+        assertEquals("failed", GarminLink.openStatus(null));
+        // the SDK this build links (Connect IQ Mobile SDK): no status is left unnamed
+        for (ConnectIQ.IQOpenApplicationStatus st : ConnectIQ.IQOpenApplicationStatus.values()) {
+            if (st != ConnectIQ.IQOpenApplicationStatus.UNKNOWN_FAILURE) assertNotEquals(st.name(), "failed", GarminLink.openStatus(st.name()));
+        }
     }
 }

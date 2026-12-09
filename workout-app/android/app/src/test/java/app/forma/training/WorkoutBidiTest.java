@@ -211,6 +211,7 @@ public class WorkoutBidiTest {
         }
         for (boolean live : new boolean[] { false, true }) {
             for (boolean norec : new boolean[] { false, true }) {
+                copy.heartRate = live ? 128 : null; // Garmin 2b: "♥ 128 · " on the LIVE variants
                 WorkoutCopy.Card c = copy.card(v, live, norec);
                 out.add(new String[] { "title", c.title });
                 out.add(new String[] { "text", c.text });
@@ -227,6 +228,21 @@ public class WorkoutBidiTest {
             out.add(new String[] { "alert", copy.alertTitle(v) });
             out.add(new String[] { "alert", copy.alertText(v) });
             out.add(new String[] { "alert", copy.alertAction() });
+        }
+    }
+
+    @Test
+    public void theSubtextCarriesTheLiveHeartRate() {
+        for (String locale : new String[] { "he", "en" }) {
+            WorkoutCopy copy = new WorkoutCopy("he".equals(locale) ? HE : EN, locale);
+            WorkoutMirror m = WorkoutMirrorTest.started(WorkoutMirrorTest.benchCurl());
+            WorkoutLiveView v = WorkoutLiveView.of(m, T0 + 1_000L);
+            String plain = copy.card(v, false, false).sub;
+            copy.heartRate = 128;
+            assertEquals("♥ 128 · " + plain, copy.card(v, false, false).sub);
+            assertTrue(copy.card(v, false, true).sub.endsWith("♥ 128 · " + plain)); // after "watch not recording"
+            copy.heartRate = 0; // no reading
+            assertEquals(plain, copy.card(v, false, false).sub);
         }
     }
 

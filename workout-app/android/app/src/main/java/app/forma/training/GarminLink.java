@@ -3,6 +3,7 @@ package app.forma.training;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Handler;
@@ -26,7 +27,11 @@ import java.util.Map;
  *   <li>sends {t:'state'} on every session change, on the watch's 'hello' and every 30 s while a
  *       workout is active ({t:'state', ph:'idle'} when it ends or none is open);</li>
  *   <li>queues the watch's {t:'cmd'} presses like notification buttons (source 'watch');</li>
- *   <li>reports a status for Settings (getGarminStatus).</li>
+ *   <li>reports a status for Settings (getGarminStatus);</li>
+ *   <li>Garmin phase 2b (docs/V3-CONTRACTS.md "Garmin 2b"): hands {t:'hr'} and {t:'rec'} to
+ *       WatchMetrics (the plugin's 'metrics' event), puts the heart-rate ack ({@code hg} /
+ *       {@code hn}) on every state it sends, and asks the watch once per session to open Spotter
+ *       when no message arrived 20 s after the start (V3-SPEC §7.9).</li>
  * </ul>
  * Garmin Connect missing, too old, or the SDK failing in any way only makes the status
  * 'unavailable': nothing here may break the workout. Every SDK call runs on the main thread
@@ -67,8 +72,26 @@ final class GarminLink {
      */
     static final long WATCH_APP_OPEN_MS = 75_000L;
 
+    /** V3-SPEC §7.9: a focus session that has not heard from the watch app this long after its start asks the watch to open it. */
+    static final long OPEN_APP_AFTER_MS = 20_000L;
+    /** The SDK not ready yet at that moment: looked at again this many times, OPEN_APP_AFTER_MS apart. */
+    private static final int OPEN_APP_TRIES = 3;
+    /** openWatchApp() resolves with 'no-answer' when Garmin Connect has not answered within this long. */
+    static final long OPEN_APP_TIMEOUT_MS = 15_000L;
+    /** The watch app's feature level in its hello: 3 = one-tap map, recording and heart rate (Garmin 2b). */
+    static final int WATCH_APP_V3 = 3;
+
+    private static final String PREFS = "garmin_link";
+    private static final String K_OPEN_ASKED = "openAskedSid";
+    private static final String K_OPEN_RESULT = "openResult";
+
     interface StatusCallback {
         void onStatus(String state, String device);
+    }
+
+    interface OpenCallback {
+        /** 'prompt-shown' | 'prompt-not-shown' | 'not-installed' | 'already-running' | 'failed' | 'no-answer' | 'no-watch' | 'unavailable'. */
+        void onResult(String status);
     }
 
     private static GarminLink instance;
@@ -80,6 +103,8 @@ final class GarminLink {
     private static volatile long watchHeardAt;
     /** Garmin Connect knows a watch (the card's "watch not recording" hint needs one). */
     private static volatile boolean anyDevice;
+    /** The {@code av} of the last hello (2 when a hello had none: a v2 watch app); null before any hello. */
+    private static volatile Integer watchAppLevel;
 
     static synchronized GarminLink get(Context ctx) {
         if (instance == null) instance = new GarminLink(ctx.getApplicationContext());
@@ -118,6 +143,7 @@ final class GarminLink {
     private boolean sessionActive;
     private WorkoutWatch.Message lastCmd;
     private long lastCmdAt;
+    private int openTries;
 
     private GarminLink(Context app) {
         this.app = app;
@@ -138,7 +164,12 @@ final class GarminLink {
             ensureStarted();
             maybeRetry();
             sendToAll();
-            if (active && !wasActive) scheduleHeartbeat();
+            if (active && !wasActive) {
+                scheduleHeartbeat();
+                openTries = 0;
+                main.removeCallbacks(openCheck);
+                main.postDelayed(openCheck, OPEN_APP_AFTER_MS);
+            }
         });
     }
 
@@ -150,6 +181,7 @@ final class GarminLink {
                 maybeRetry();
             } else {
                 main.removeCallbacks(heartbeat);
+                main.removeCallbacks(openCheck);
                 teardown();
             }
         });
@@ -163,6 +195,116 @@ final class GarminLink {
     /** Garmin Connect lists at least one watch for Spotter (any thread). */
     static boolean anyWatchKnown() {
         return anyDevice;
+    }
+
+    /** 'v3' (records and streams heart rate), 'v2', or null before the watch app said hello (getGarminStatus). */
+    static String watchAppVersion() {
+        Integer av = watchAppLevel;
+        return av == null ? null : av >= WATCH_APP_V3 ? "v3" : "v2";
+    }
+
+    /** The last open request: {sid, status, at} as JSON text, or null (getGarminStatus). */
+    String lastOpenRequest() {
+        return prefs().getString(K_OPEN_RESULT, null);
+    }
+
+    /**
+     * Pure (GarminLinkTest): ask the watch to open Spotter for {@code sid} (the session that may ask,
+     * WorkoutSession.openWatchAppSession) only when the app is not open and this session has not
+     * asked before: once per session (V3-SPEC §7.9).
+     */
+    static boolean shouldAskToOpen(String sid, String askedSid, boolean appOpen) {
+        return sid != null && !sid.isEmpty() && !appOpen && !sid.equals(askedSid);
+    }
+
+    /** Pure (GarminLinkTest): the SDK's IQOpenApplicationStatus name as the plugin reports it. */
+    static String openStatus(String sdkName) {
+        if (sdkName == null) return "failed";
+        switch (sdkName) {
+            case "PROMPT_SHOWN_ON_DEVICE":
+                return "prompt-shown";
+            case "PROMPT_NOT_SHOWN_ON_DEVICE":
+                return "prompt-not-shown";
+            case "APP_IS_NOT_INSTALLED":
+                return "not-installed";
+            case "APP_IS_ALREADY_RUNNING":
+                return "already-running";
+            default:
+                return "failed";
+        }
+    }
+
+    /**
+     * openWatchApp() (V3-SPEC §7.9): asks the first connected watch that may have the app to open
+     * it (ConnectIQ.openApplication; the watch shows its own prompt). Resolves on the main thread.
+     */
+    void openWatchApp(OpenCallback cb) {
+        main.post(() -> openApplication(null, cb));
+    }
+
+    private SharedPreferences prefs() {
+        return app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    /** 20 s after a focus session started: the once-per-session open request (main thread). */
+    private final Runnable openCheck = new Runnable() {
+        @Override
+        public void run() {
+            if (!sessionActive || !enabled()) return;
+            if (sdk != Sdk.READY) {
+                if (++openTries < OPEN_APP_TRIES) main.postDelayed(this, OPEN_APP_AFTER_MS);
+                maybeRetry();
+                return;
+            }
+            String sid = WorkoutSession.openWatchAppSession(app);
+            String asked = prefs().getString(K_OPEN_ASKED, null);
+            if (!shouldAskToOpen(sid, asked, watchAppOpenAt(watchHeardAt, SystemClock.elapsedRealtime()))) return;
+            prefs().edit().putString(K_OPEN_ASKED, sid).apply(); // once, whatever the answer
+            openApplication(sid, status -> { });
+        }
+    };
+
+    /** Main thread. {@code sid}: the session an automatic request is for (null: the plugin call). */
+    private void openApplication(String sid, OpenCallback cb) {
+        final boolean[] done = {false};
+        final OpenCallback once = status -> {
+            if (done[0]) return;
+            done[0] = true;
+            recordOpen(sid, status);
+            cb.onResult(status);
+        };
+        if (!enabled() || sdk != Sdk.READY || ciq == null) {
+            once.onResult("unavailable");
+            return;
+        }
+        refreshDevices();
+        IQDevice target = null;
+        for (IQDevice d : devices.values()) {
+            if (d.getStatus() != IQDevice.IQDeviceStatus.CONNECTED) continue;
+            if (Boolean.FALSE.equals(installed.get(d.getDeviceIdentifier()))) continue;
+            target = d;
+            break;
+        }
+        if (target == null) {
+            once.onResult("no-watch");
+            return;
+        }
+        main.postDelayed(() -> once.onResult("no-answer"), OPEN_APP_TIMEOUT_MS);
+        try {
+            ciq.openApplication(target, appFor(target.getDeviceIdentifier()), (device, a, status) -> main.post(() -> once.onResult(openStatus(status != null ? status.name() : null))));
+        } catch (Exception | LinkageError e) {
+            once.onResult("failed");
+        }
+    }
+
+    private void recordOpen(String sid, String status) {
+        try {
+            org.json.JSONObject o = new org.json.JSONObject().put("status", status).put("at", System.currentTimeMillis()).put("auto", sid != null);
+            if (sid != null) o.put("sid", sid);
+            prefs().edit().putString(K_OPEN_RESULT, o.toString()).apply();
+        } catch (org.json.JSONException | RuntimeException ignored) {
+            // the status only
+        }
     }
 
     /** Pure (JUnit-tested): a message from the watch app arrived within {@link #WATCH_APP_OPEN_MS}. */
@@ -436,11 +578,14 @@ final class GarminLink {
             return;
         }
         watchHeardAt = SystemClock.elapsedRealtime(); // the app is open (see watchAppOpen)
+        if (m.isHr() || m.isRec()) onMetrics(m); // Garmin 2b: stored for JS, the 'metrics' event
         if (m.isRec()) {
             WorkoutSession.onWatchRec(app, m.sid, m.st); // §10.6: the recording's fate ends the save grace
             return;
         }
+        if (m.isHr()) return; // never answered with a state (V3-SPEC §7.3): the ack rides on the next one
         if (m.isHello()) {
+            watchAppLevel = m.av != null ? m.av : 2;
             latest = WorkoutSession.watchState(app);
             if (deviceId >= 0) sendTo(deviceId);
             else sendToAll();
@@ -461,6 +606,14 @@ final class GarminLink {
             return;
         }
         WorkoutSession.press(app, m.c, m.v, WorkoutMirror.SRC_WATCH, null);
+    }
+
+    /** An hr batch or a rec change: WatchMetrics stores it; JS hears it as 'metrics'. Main thread. */
+    private void onMetrics(WorkoutWatch.Message m) {
+        long now = System.currentTimeMillis();
+        WatchMetrics store = WatchMetrics.get(app);
+        WatchMetrics.Update u = m.isHr() ? store.onHr(m.hr, now) : store.onRec(m.rec, now);
+        if (u != null) WorkoutSessionPlugin.emitMetrics(u.toJson());
     }
 
     /**
@@ -495,13 +648,23 @@ final class GarminLink {
         pending.remove(id);
         inFlightSince.put(id, SystemClock.elapsedRealtime());
         try {
-            ciq.sendMessage(d, appFor(id), new LinkedHashMap<>(latest), (device, a, status) -> {
+            ciq.sendMessage(d, appFor(id), outgoing(), (device, a, status) -> {
                 inFlightSince.remove(id);
                 if (Boolean.TRUE.equals(pending.remove(id))) sendTo(id);
             });
         } catch (Exception | LinkageError e) {
             inFlightSince.remove(id);
         }
+    }
+
+    /** The newest state, with the heart-rate ack of its session (V3-SPEC §7.3) when one is stored. */
+    private Map<String, Object> outgoing() {
+        Object sid = latest.get("sid");
+        if (sid instanceof String) {
+            int[] ack = WatchMetrics.get(app).ackFor((String) sid);
+            if (ack != null) return WorkoutWatch.withAck(latest, ack[0], ack[1]);
+        }
+        return new LinkedHashMap<>(latest);
     }
 
     private final Runnable heartbeat = new Runnable() {
