@@ -26,6 +26,7 @@ import { useLatestBodyweight } from '@/app/hooks'
 import { goBack } from '@/app/navigation'
 import { routes } from '@/app/routes'
 import { useSettings } from '@/app/settings'
+import { setSessionEffort } from '@/core/effort'
 import { traitsOf } from '@/core/stats'
 import type { Session } from '@/core/types'
 import { useExerciseLookup, useSelectableExercises } from '@/data/library'
@@ -49,6 +50,7 @@ import { useTopBarInset } from '@/ui/useStickyActionInset'
 import { AdjustSheet, type AdjustField } from './components/AdjustSheet'
 import { DoneGarmin } from './components/DoneGarmin'
 import { DoneView } from './components/DoneView'
+import { EffortSheet } from './components/EffortSheet'
 import { FocusMenu, JumpSheet, ReplaceSheet } from './components/FocusMenu'
 import { HrChip, KcalChip, useFocusLive, WatchStrip } from './components/GarminChips'
 import { ClockHero, LoadHero } from './components/Hero'
@@ -116,7 +118,8 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
   const [search, setSearch] = useState(false)
   const [adjust, setAdjust] = useState<Adjust>(null)
   const [plaus, setPlaus] = useState<Plaus>(null)
-  const sheetOpen = menu || jump || finish || cardio || replace || search || adjust != null || plaus != null
+  const [effort, setEffort] = useState(false)
+  const sheetOpen = menu || jump || finish || cardio || replace || search || effort || adjust != null || plaus != null
 
   /* ── screen awake (§3.9): smart = holds, sheets and 10 s after a tap; always; off ── */
   const [tapAt, setTapAt] = useState(0)
@@ -288,7 +291,7 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
   const stationMemo = ex ? c.memos.get(ex.exerciseId) : undefined
   const firstTime = !!info && info.recent.length === 0
   const station =
-    !done && s.set && ex && ((s.kind === 'rest' && s.lv.nextExercise) || (s.kind === 'go' && s.lv.intro && ((stationMemo?.length ?? 0) > 0 || firstTime)))
+    !done && s.set && ex && ((s.kind === 'rest' && s.lv.nextExercise) || (s.kind === 'go' && s.lv.intro && ((stationMemo?.length ?? 0) > 0 || (firstTime && shrink < 7))))
   const tone: LabelTone = s.kind === 'go' ? 'go' : s.kind === 'hold' ? 'hold' : s.lv.last10 ? 'last10' : 'rest'
   const labelExtra = s.kind === 'go' && s.set ? (s.lv.drop ? t.dropSet : s.lv.superset ? tplText(t.superset, { pos: supersetPos(plan, s.set) }) : null) : null
 
@@ -355,13 +358,14 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
                 />
               ) : null
             }
-            onSave={() => c.dispatch({ type: 'FINISH' })}
+            // With askSessionEffort on, DONE asks the session effort first, like the finish sheet.
+            onSave={() => (settings.askSessionEffort ? setEffort(true) : c.dispatch({ type: 'FINISH' }))}
             onBack={backToSkipped}
           />
         ) : s.set && ex ? (
           <>
             {s.kind === 'rest' && s.lv.nextExercise && logged ? (
-              <ExerciseDoneLine plan={plan} state={state} exIndex={logged.set.exerciseIndex} name={L.text(logged.ex.name)} sets={c.sets} lookup={lookup} bw={session.bodyweightKg ?? bw} />
+              <ExerciseDoneLine plan={plan} state={state} exIndex={logged.set.exerciseIndex} name={L.text(logged.ex.name)} sets={c.sets} lookup={lookup} bw={session.bodyweightKg ?? bw} stats={shrink < 7} />
             ) : (
               <ExerciseBlock name={L.text(ex.name)} set={s.set} plan={plan} state={state} narrow={narrow} lastSetPill={s.kind === 'go' && s.lv.lastSet} />
             )}
@@ -378,6 +382,8 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
                 showValues={s.kind === 'rest'}
                 now={s.kind !== 'rest'}
                 compact={narrow || shrink >= 3}
+                hint={shrink < 7}
+                header={shrink < 8}
                 onDetails={openDetails}
               />
             )}
@@ -528,6 +534,14 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
           }}
         />
       )}
+      <EffortSheet
+        open={effort}
+        onOpenChange={setEffort}
+        onSave={async (v) => {
+          if (v != null) await setSessionEffort(session.id, v)
+          c.dispatch({ type: 'FINISH' })
+        }}
+      />
       <PlausibilitySheet
         ask={plaus?.ask ?? null}
         onOpenChange={(o) => !o && setPlaus(null)}
@@ -597,6 +611,7 @@ function ExerciseDoneLine({
   sets,
   lookup,
   bw,
+  stats,
 }: {
   plan: FocusPlan
   state: FocusState
@@ -605,6 +620,8 @@ function ExerciseDoneLine({
   sets: FocusController['sets']
   lookup: (id: string) => ReturnType<ReturnType<typeof useExerciseLookup>>
   bw: number | null
+  /** The "4/4 · 2,560 ק״ג נפח" line (hidden at shrink level 7). */
+  stats: boolean
 }) {
   const t = useStrings(focusStrings)
   const e = plan.exercises[exIndex]
@@ -621,9 +638,11 @@ function ExerciseDoneLine({
         <CheckCircleIcon aria-hidden size={20} weight="fill" className="shrink-0" />
         <span className="min-w-0 truncate">{tpl(t.exerciseDone, { name })}</span>
       </p>
-      <p className="text-[16px] leading-tight text-ink-2">
-        {tpl(t.exerciseDoneStats, { sets: <Num value={`${doneN}/${total}`} />, volume: <VolumeText kg={vol} /> })}
-      </p>
+      {stats && (
+        <p className="text-[16px] leading-tight text-ink-2">
+          {tpl(t.exerciseDoneStats, { sets: <Num value={`${doneN}/${total}`} />, volume: <VolumeText kg={vol} /> })}
+        </p>
+      )}
     </div>
   )
 }

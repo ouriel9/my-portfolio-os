@@ -95,8 +95,13 @@ export function volumeDelta(now: number, before: number | null | undefined): num
   return pct === 0 ? null : pct
 }
 
-/** The shrink level (§3.1) to try next when the column overflows: 0 = none, up to 6. */
-export const MAX_SHRINK = 6
+/**
+ * The shrink level to try next when the column overflows: 0 = none, 1–6 the §3.1 order. Two more
+ * steps keep REST · next exercise and GO · intro from overlapping at 360 × 780 when the station card
+ * and the logged card both take two lines: 7 hides the station card's setup hint ("פרטים ⌃" stays in
+ * the bottom row) and the exercise-done stats line; 8 hides the card's "הבא" header (its name says it).
+ */
+export const MAX_SHRINK = 8
 
 /**
  * Spoken length of a rest for the live region ("3 דקות", "1 minute 30 seconds"): whole minutes,

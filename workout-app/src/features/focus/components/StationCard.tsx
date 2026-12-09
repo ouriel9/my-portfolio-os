@@ -32,6 +32,8 @@ export function StationCard({
   showValues,
   compact,
   now = false,
+  hint = true,
+  header = true,
   onDetails,
 }: {
   name: string
@@ -46,6 +48,10 @@ export function StationCard({
   compact: boolean
   /** GO · intro: no "next" header, no name and set lines. */
   now?: boolean
+  /** The "How to set up the machine?" link of a first time (off when the screen is crowded). */
+  hint?: boolean
+  /** The "הבא" header line (off when the screen is crowded; the a11y label keeps it). */
+  header?: boolean
   onDetails: () => void
 }) {
   const t = useStrings(focusStrings)
@@ -59,7 +65,7 @@ export function StationCard({
     >
       {!now && (
         <>
-          <p className="text-[15px] leading-tight font-medium text-ink-3">{t.stationNext}</p>
+          {header && <p className="text-[15px] leading-tight font-medium text-ink-3">{t.stationNext}</p>}
           <h2 className={cn('font-semibold text-ink [overflow-wrap:anywhere]', compact ? 'truncate text-[20px] leading-tight' : 'line-clamp-2 text-[24px] leading-[1.2]')}>{name}</h2>
           <p className="text-[18px] leading-tight text-ink-2">
             {setText}
@@ -82,7 +88,7 @@ export function StationCard({
             </li>
           ))}
         </ul>
-      ) : firstTime ? (
+      ) : firstTime && hint ? (
         <button type="button" onClick={onDetails} className="press -ms-2 inline-flex min-h-12 items-center gap-1.5 self-start rounded-md px-2 text-[16px] font-medium text-ink underline decoration-ink-3 underline-offset-4 active:bg-press">
           {t.stationSetup}
           <CaretUpIcon aria-hidden size={16} weight="bold" />
