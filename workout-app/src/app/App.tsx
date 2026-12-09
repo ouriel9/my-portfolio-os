@@ -39,6 +39,8 @@ const ProgramEditorPage = lazy(() => import('@/features/programs/ProgramEditorPa
 const WorkoutEditorPage = lazy(() => import('@/features/programs/WorkoutEditorPage'))
 const SettingsPage = lazy(() => import('@/features/settings/SettingsPage'))
 const ImportsPage = lazy(() => import('@/features/imports/ImportsPage'))
+const StretchingPage = lazy(() => import('@/features/stretching/StretchingPage'))
+const RoutinePage = lazy(() => import('@/features/stretching/RoutinePage'))
 const ToolsPage = lazy(() => import('@/features/tools/ToolsPage'))
 const OnboardingPage = lazy(() => import('@/features/onboarding/OnboardingPage'))
 const UiGallery = lazy(() => import('@/dev/UiGallery'))
@@ -92,6 +94,8 @@ function Routes() {
       <Route path="/programs/:pid/:wid" component={WorkoutEditorPage} />
       <Route path="/settings" component={SettingsPage} />
       <Route path="/settings/imports" component={ImportsPage} />
+      <Route path="/stretching" component={StretchingPage} />
+      <Route path="/stretching/:id/:mode?" component={RoutinePage} />
       <Route path="/tools/:tool?" component={ToolsPage} />
       <Route path="/onboarding" component={OnboardingPage} />
       <Route path="/dev/ui" component={UiGallery} />
