@@ -322,6 +322,8 @@ public class WorkoutSessionPlugin extends Plugin {
             // Garmin 2b: which watch app said hello ('v3' records and streams heart rate) and the last open request
             String app = GarminLink.watchAppVersion();
             if (app != null) r.put("watchApp", app);
+            // The watch app sent a message within the last 75 s (focus mode's watch strip, V3-SPEC §7.9)
+            r.put("appOpen", GarminLink.watchAppOpen(getContext()));
             String open = link.lastOpenRequest();
             if (open != null) {
                 try {
