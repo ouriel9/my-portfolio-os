@@ -756,21 +756,24 @@ final class WorkoutMirror {
     }
 
     /**
-     * Logs the working cursor set with the pending values. {@code loggedBy}: the LOG that did it
-     * (its undo entry names the set), null for a TAP finish; {@code startedAt}: setStartAt when a
-     * LOG started and logged in one step, else the working phase's start.
+     * Logs the working cursor set with the pending values. {@code loggedBy}: the LOG that did it,
+     * null for a TAP finish; {@code startedAt}: setStartAt when a LOG started and logged in one
+     * step, else the working phase's start. Either way the undo entry names the set and
+     * {@code lastLogAt} is set, as machine.ts logNow() does for TAP too: the card's undo pill
+     * ({@code undo {id}}) then undoes a finish from the music buttons, the watch or an auto edge,
+     * and the 2 s LOG guard covers a bouncy second press after it.
      */
     private boolean finish(long at, Command loggedBy, Long startedAt) {
         Step step = currentStep();
         if (step == null || !WORKING.equals(cur.phase)) return false;
-        if (loggedBy == null) pushUndo(at);
+        if (loggedBy == null) pushUndo(step.setId, at);
         return finishLogged(step, at, loggedBy, startedAt != null ? startedAt : cur.phaseStartedAt);
     }
 
     /** The part of finish() after the undo entry. */
     private boolean finishLogged(Step step, long at, Command loggedBy, long startedAt) {
         cur.next = null;
-        if (loggedBy != null) cur.lastLogAt = at;
+        cur.lastLogAt = at;
         int i = cur.stepIndex;
         cur.done.add(i);
         cur.setsDone++;

@@ -102,7 +102,10 @@ public class WorkoutAutoPaceTest {
         assertEquals("the side switch countdown", Integer.valueOf(10), s.restSec);
         assertEquals(Long.valueOf(T0 + 71_000L), s.restEndsAt);
         assertEquals("a2", m.currentStep().setId);
-        assertNull("autoEnd is not a LOG", s.lastLogAt);
+        // machine.ts autoEdge -> tap -> logNow: the edge is a log at its due time, so lastLogAt and
+        // the undo entry name a1 there too (the 2 s LOG guard covers a Skip pressed right after it)
+        assertEquals(Long.valueOf(T0 + 61_000L), s.lastLogAt);
+        assertEquals("a1", m.undoSetId());
         // idempotent: the same edge again (the phone advanced first) is a no-op
         long r2 = m.state().rev;
         press(m, WorkoutMirror.C_AUTO_END, null, "a1", T0 + 63_000L);

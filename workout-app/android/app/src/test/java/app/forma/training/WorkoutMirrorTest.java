@@ -644,6 +644,30 @@ public class WorkoutMirrorTest {
     }
 
     @Test
+    public void aTapFinishIsALogForTheUndoPillAndTheLogGuard() {
+        // machine.ts tap() -> logNow(): a finish from working (music play / pause, the v2 watch's
+        // finish, an auto edge) records lastLogAt and an undo entry that names the set, as LOG does.
+        WorkoutMirror m = started(benchCurl());
+        press(m, WorkoutMirror.C_START, T0 + 1_000L);
+        m.press(WorkoutMirror.C_FINISH, null, T0 + 31_000L, WorkoutMirror.SRC_MEDIA);
+        WorkoutMirror.Snapshot s = m.state();
+        assertEquals(WorkoutMirror.REST, s.phase);
+        assertEquals(Long.valueOf(T0 + 31_000L), s.lastLogAt);
+        assertTrue(m.topUndoIsLog());
+        assertEquals("w1", m.undoSetId());
+        // a bouncy second press 1 s later (now a LOG of the next set) does nothing, as in JS
+        v3(m, WorkoutMirror.C_LOG, null, "b1", null, null, false, T0 + 32_000L);
+        assertEquals(1, m.state().setsDone);
+        assertEquals(WorkoutMirror.REST, m.state().phase);
+        // the card's undo pill names w1: it undoes the finish
+        v3(m, WorkoutMirror.C_UNDO, null, "w1", null, null, false, T0 + 34_000L);
+        s = m.state();
+        assertEquals(WorkoutMirror.WORKING, s.phase);
+        assertEquals(0, s.stepIndex);
+        assertEquals(0, s.setsDone);
+    }
+
+    @Test
     public void undoWithAnIdUndoesOnlyThatLogAndNotWithin2s() {
         WorkoutMirror m = started(benchCurl());
         v3(m, WorkoutMirror.C_LOG, null, "w1", null, null, false, T0 + 10_000L);
