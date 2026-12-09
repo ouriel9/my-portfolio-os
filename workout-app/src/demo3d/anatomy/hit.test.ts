@@ -54,6 +54,27 @@ describe('figure taps', () => {
     expect(thigh?.group).toBe('quads')
   })
 
+  it('names the back: the three parts of the trapezius, the latissimus, and the deep cuff where nothing covers it', () => {
+    // from behind (the figure faces +z): the nape, between the shoulder blades, below them
+    const at = (x: number, y: number) => pick(view, [x, y, -1.5], [x, y, 0])
+    expect(at(0.05, 1.53)?.region).toBe('trapezius.upper')
+    expect(at(0.04, 1.42)?.region).toBe('trapezius.middle')
+    expect(at(0.03, 1.32)?.region).toBe('trapezius.lower')
+    // over the rhomboids the superficial trapezius is named, never the deep muscle drawn as an outline
+    const rh = at(0.06, 1.38)
+    expect(rh?.muscle?.id).toBe('trapezius')
+    expect(rh?.side).toBe('l')
+    // the blade below its spine: the infraspinatus (deep in the atlas, nothing superficial drawn over it)
+    expect(at(0.13, 1.4)?.region).toBe('infraspinatus')
+    // the side of the back, both sides
+    const lat = at(0.12, 1.2)
+    expect(lat?.muscle?.id).toBe('latissimus-dorsi')
+    expect(lat?.region).toBe('lats.middle')
+    expect(lat?.side).toBe('l')
+    expect(at(-0.12, 1.2)?.side).toBe('r')
+    expect(at(0.155, 1.355)?.region).toBe('lats.upper')
+  })
+
   it('skin outside every sheet falls back to the v2 group; empty space is null', () => {
     // the front of the upper arm (biceps: no sheet before phase 5)
     const arm = pick(view, [0.236, 1.29, 1.5], [0.236, 1.29, 0])

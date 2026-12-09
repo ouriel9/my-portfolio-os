@@ -22,6 +22,7 @@
  */
 import type { MuscleId } from '@/core/types'
 import { THIGH, UPPER_ARM } from '@/demo3d/rig/proportions'
+import { GIRDLE_DEFS } from './girdle'
 import type { RegionId } from './regions'
 import { type Limb, armToForearm, armToGirdle, limbPoint, r4, thighToShank } from './surface'
 
@@ -35,6 +36,8 @@ export type AnatSegment =
   | 'neck'
   | 'head'
   | 'Girdle'
+  | 'Scapula'
+  | 'Glenoid'
   | 'UpperArm'
   | 'Forearm'
   | 'Hand'
@@ -659,11 +662,12 @@ export const VASTUS_INTERMEDIUS: MuscleDef = {
  * The muscles the renderer bakes, in id order: a muscle's index here (with its side) is its numeric
  * id in the vertex attributes and its tile in the work-map texture. Append only; never reorder.
  * P0 (phase 3) proved the pipeline on the pectoralis major; P1 adds the deltoid, triceps, the
- * quadriceps' superficial heads and the vastus intermedius (deep). On each body part at most two
- * sheets meet (arm: deltoid and triceps; leg: quadriceps and vastus intermedius), so the two vertex
- * slots never run out.
+ * quadriceps' superficial heads and the vastus intermedius (deep). P2b (`girdle.ts`) adds the
+ * shoulder-girdle and back muscles: trapezius, rhomboids, posterior rotator cuff, teres major,
+ * latissimus dorsi and serratus anterior. A skin vertex keeps up to four of them (`bake.ts` slots);
+ * `bake.test.ts` checks that no vertex ever needs more.
  */
-export const MUSCLE_DEFS: readonly MuscleDef[] = [PEC_MAJOR, DELTOID, TRICEPS, QUADRICEPS, VASTUS_INTERMEDIUS]
+export const MUSCLE_DEFS: readonly MuscleDef[] = [PEC_MAJOR, DELTOID, TRICEPS, QUADRICEPS, VASTUS_INTERMEDIUS, ...GIRDLE_DEFS]
 
 /** The whole-length regions of a muscle: the renderer's bands (glow timing, own fibre pattern). */
 export function bandsOf(def: MuscleDef): readonly MuscleRegion[] {

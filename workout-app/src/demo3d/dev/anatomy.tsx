@@ -141,7 +141,7 @@ export function AnatomyPanel({ pose, tap }: { pose: MutableRefObject<SolvedPose 
         ? `bake ${bake.ms.toFixed(1)} ms (sheets ${bake.sheetsMs.toFixed(1)}, projection ${bake.projectMs.toFixed(1)}, slots ${bake.slotsMs.toFixed(1)}) · whole build ${bake.buildMs.toFixed(0)} ms\n` +
           `covered ${Object.entries(bake.covered)
             .map(([id, n]) => `${MUSCLE_DEFS[Number(id) >> 1]?.id ?? id}.${Number(id) % 2 ? 'r' : 'l'}=${n}`)
-            .join(' ')}${bake.conflicts.length ? `  CONFLICTS ${JSON.stringify(bake.conflicts)}` : ''}`
+            .join(' ')}${bake.conflicts.length ? `  CONFLICTS ${JSON.stringify(bake.conflicts)}` : ''}${bake.overfull ? `  OVERFULL ${bake.overfull}` : ''}`
         : 'bake: pending'}
       {'\n'}
       {tap

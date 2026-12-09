@@ -68,6 +68,23 @@ function homeOf(region: RegionId): SideMuscle | undefined {
  */
 const EXPLAINED: Record<string, string> = {}
 
+/**
+ * Upper bound of L / L_rest, per muscle (1.5 for the rest). The pec's chords: the abdominal part about
+ * 1.6 with the arm overhead (its own line to the top of the crest: the twisted insertion). The short
+ * lines from the shoulder blade stretch most: the teres major about 1.9 in the hangs (from the inferior
+ * angle to the front of the humerus, a straight line nearly doubles when the arm turns about 120° at
+ * the shoulder joint itself: a property of the line model, the real muscle stretches less), the
+ * latissimus' upper band about 1.6 with the arms overhead, the rhomboids about 1.6 with the blade fully
+ * forward (the start of the face pull). Nothing drawn reads the size of the extreme: the glow timing
+ * reads the sign of the rate, and the bulge is capped.
+ */
+const MAX_RATIO: Record<string, number> = {
+  'pectoralis-major': 1.7,
+  'teres-major': 2.05,
+  'latissimus-dorsi': 1.7,
+  rhomboids: 1.7,
+}
+
 describe('every clip through the mechanics of every muscle part', () => {
   it('stays finite and plausible: L / L_rest, rates, packed uniforms and the bulge for all 44 clips', () => {
     // the 44 exercise clips, and the idle stand the viewer shows before a clip loads
@@ -84,21 +101,19 @@ describe('every clip through the mechanics of every muscle part', () => {
             const j = m.id * MECH_SLOTS + b
             const name = `${id} ${m.def.id}.${m.side} band ${b} t=${(i / SAMPLES).toFixed(2)}`
             expect(Number.isFinite(mech.ratio[j]) && Number.isFinite(mech.rate[j]), name).toBe(true)
-            // positive and bounded. The extremes are the pec's chords: the abdominal part about 1.6
-            // with the arm overhead (its own line to the top of the crest: the twisted insertion), the
-            // clavicular part about 0.4 with the arms crossed past the midline (the start of the
-            // reverse fly), where the real muscle bunches up in front of the chest. Nothing drawn
-            // reads the size of that extreme: the glow timing reads the sign of the rate, and the pec
-            // does not bulge
+            // positive and bounded (`MAX_RATIO`). The shortest is the pec's clavicular chord, about 0.4
+            // with the arms crossed past the midline (the start of the reverse fly), where the real
+            // muscle bunches up in front of the chest
             expect(mech.ratio[j], name).toBeGreaterThan(0.3)
-            expect(mech.ratio[j], name).toBeLessThan(m.def.id === 'pectoralis-major' ? 1.7 : 1.5)
+            expect(mech.ratio[j], name).toBeLessThan(MAX_RATIO[m.def.id] ?? 1.5)
             expect(Math.abs(bulgeOffset(m.def, 1, mech.ratio[j])), name).toBeLessThanOrEqual(MAX_BULGE)
           })
         }
         expect(mech.state.every(Number.isFinite), id).toBe(true)
       })
     }
-  })
+    // 45 clips through every part of 22 muscle sides: about 3 s alone, twice that on a busy runner
+  }, 30_000)
 })
 
 describe('§8.7 #8 mechanics checks', () => {
@@ -150,6 +165,49 @@ describe('§8.7 #8 mechanics checks', () => {
     expect(checked).toBeGreaterThan(20)
     expect(Object.keys(found).sort(), JSON.stringify(found)).toEqual(Object.keys(EXPLAINED).sort())
     for (const k of Object.keys(EXPLAINED)) expect(regionDef(k.split(' ')[1] as RegionId)).toBeTruthy()
+  })
+})
+
+describe('§8.7 #8 the shoulder girdle: what the blade and the arm do to the back', () => {
+  const delta = (defId: string, region: RegionId, clipId: string) => concentricDelta(regionCurve(left(defId), region, clipId), clipId)
+
+  it('rows and pull-downs shorten the retractors and the adductors of the arm', () => {
+    for (const c of ['seated-cable-row', 'barbell-bent-over-row']) {
+      expect(delta('rhomboids', 'rhomboids', c), c).toBeLessThan(-0.3)
+      expect(delta('trapezius', 'trapezius.middle', c), c).toBeLessThan(-0.2)
+      expect(delta('latissimus-dorsi', 'lats.upper', c), c).toBeLessThan(-0.2)
+    }
+    for (const c of ['lat-pulldown', 'pull-up']) {
+      for (const r of ['lats.upper', 'lats.middle', 'lats.lower'] as const) expect(delta('latissimus-dorsi', r, c), `${c} ${r}`).toBeLessThan(-0.3)
+      expect(delta('teres-major', 'teres-major', c), c).toBeLessThan(-0.5)
+      expect(delta('trapezius', 'trapezius.lower', c), c).toBeLessThan(-0.2)
+    }
+  })
+
+  it('the face pull shortens the external rotators, the lateral raise the supraspinatus', () => {
+    expect(delta('rotator-cuff', 'infraspinatus', 'face-pull')).toBeLessThan(-0.1)
+    expect(delta('rotator-cuff', 'teres-minor', 'face-pull')).toBeLessThan(-0.1)
+    for (const c of ['dumbbell-lateral-raise', 'cable-lateral-raise-bilateral']) expect(delta('rotator-cuff', 'supraspinatus', c), c).toBeLessThan(-0.08)
+  })
+
+  it('pressing shortens the serratus (protraction and upward rotation) and overhead stretches the latissimus', () => {
+    for (const c of ['push-up', 'standing-overhead-press', 'seated-dumbbell-shoulder-press']) expect(delta('serratus-anterior', 'serratus-anterior', c), c).toBeLessThan(-0.15)
+    const lat = regionCurve(left('latissimus-dorsi'), 'lats.upper', 'standing-overhead-press')
+    expect(Math.max(...lat)).toBeGreaterThan(1.3)
+    // and the rhomboids are longest with the blade forward, at the start of the face pull
+    const rh = regionCurve(left('rhomboids'), 'rhomboids', 'face-pull')
+    expect(rh[0]).toBeGreaterThan(Math.min(...rh) + 0.4)
+  })
+
+  it('the deadlift holds the latissimus and the middle trapezius nearly still (isometric): within a fifth of their length', () => {
+    for (const [d, r] of [
+      ['trapezius', 'trapezius.middle'],
+      ['latissimus-dorsi', 'lats.middle'],
+      ['latissimus-dorsi', 'lats.lower'],
+    ] as const) {
+      const c = regionCurve(left(d), r, 'conventional-deadlift')
+      expect(Math.max(...c) - Math.min(...c), r).toBeLessThan(0.2)
+    }
   })
 })
 

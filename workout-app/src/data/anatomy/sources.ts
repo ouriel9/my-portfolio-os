@@ -606,6 +606,27 @@ export const SOURCES = {
     kind: 'anatomy', peerReviewed: true, verified: 'recalled',
     supports: 'Lines of action wrapped over smooth obstacles (the humeral head for the deltoid): the computed lengths only (3D, no work level).',
   },
+  johnson1994: {
+    authors: 'Johnson G, Bogduk N, Nowitzke A, House D', year: 1994,
+    title: 'Anatomy and actions of the trapezius muscle',
+    venue: 'Clin Biomech 9(1):44-50',
+    kind: 'anatomy', peerReviewed: true, verified: 'recalled',
+    supports: 'The trapezius in three parts and the direction each pulls on the clavicle and the scapula: the drawn parts and their lines of action (3D only, no work level).',
+  },
+  inman1944: {
+    authors: 'Inman VT, Saunders JB, Abbott LC', year: 1944,
+    title: 'Observations on the function of the shoulder joint',
+    venue: 'J Bone Joint Surg 26(1):1-30',
+    kind: 'anatomy', peerReviewed: true, verified: 'recalled',
+    supports: 'The scapulohumeral rhythm (about two degrees at the shoulder joint for one of the blade over the arc) and the moving axis of upward rotation: the scapula frames (3D only, no work level).',
+  },
+  mcclure2001: {
+    authors: 'McClure PW, Michener LA, Sennett BJ, Karduna AR', year: 2001,
+    title: 'Direct 3-dimensional measurement of scapular kinematics during dynamic movements in vivo',
+    venue: 'J Shoulder Elbow Surg 10(3):269-277',
+    kind: 'anatomy', peerReviewed: true, verified: 'recalled',
+    supports: 'Bone-pin scapular upward rotation and posterior tilt through arm elevation: the amounts the scapula frames follow (3D only, no work level).',
+  },
   pelland2026: {
     authors: 'Pelland JC, et al.', year: 2026,
     title: 'The resistance training dose response: meta-regressions exploring the effects of weekly volume and frequency on muscle hypertrophy and strength gains',

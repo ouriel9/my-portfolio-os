@@ -17,6 +17,7 @@ import type { RegionId } from '@/data/anatomy/regions'
 import { type V3, dist, dot, normalize, scale, sub, toWorld } from '../rig/math'
 import type { SolvedPose } from '../rig/pose'
 import { MAX_BANDS } from './pattern'
+import { segFrame } from './scapula'
 import { type Frames, type SideMuscle, fibreControls } from './sheet'
 
 /** A wrap obstacle in world space for one pose. */
@@ -30,7 +31,7 @@ export interface WorldWrap {
 /** The muscle's wrap obstacles placed by the pose's segment frames. */
 export function worldWraps(m: SideMuscle, frames: Frames): WorldWrap[] {
   return m.wraps.map((w) => {
-    const f = frames[w.seg]
+    const f = segFrame(frames, w.seg)
     const c = toWorld(f, w.centre)
     const tip = toWorld(f, [w.centre[0] + w.axis[0], w.centre[1] + w.axis[1], w.centre[2] + w.axis[2]])
     return { kind: w.kind, centre: c, radius: w.radius, axis: normalize(sub(tip, c)) }

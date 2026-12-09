@@ -13,19 +13,20 @@
 import type { Attachment, AnatSegment, MuscleDef, MuscleLine, Vec3, WrapSurface } from '@/data/anatomy/muscles'
 import { AXIAL_SEGMENTS, bandsOf } from '@/data/anatomy/muscles'
 import type { RegionId } from '@/data/anatomy/regions'
-import { type Frame, type V3, add, cross, dist, dot, normalize, scale, sub, toLocal, toWorld } from '../rig/math'
-import type { SegmentId, Side } from '../rig/pose'
+import { type V3, add, cross, dist, dot, normalize, scale, sub, toLocal, toWorld } from '../rig/math'
+import type { Side } from '../rig/pose'
+import { type AnatSegmentId, type Frames, segFrame } from './scapula'
 
-export type Frames = Readonly<Record<SegmentId, Frame>>
+export type { AnatSegmentId, Frames }
 
-/** The rig segment of an attachment for one side. */
-export function segmentOf(seg: AnatSegment, side: Side): SegmentId {
-  return (AXIAL_SEGMENTS.includes(seg) ? seg : `${side}${seg}`) as SegmentId
+/** The segment of an attachment for one side (a rig segment, or a scapula of the muscle layer). */
+export function segmentOf(seg: AnatSegment, side: Side): AnatSegmentId {
+  return (AXIAL_SEGMENTS.includes(seg) ? seg : `${side}${seg}`) as AnatSegmentId
 }
 
 /** An attachment resolved for one side: points in that side's segment frame (bind pose). */
 export interface SideAttachment {
-  seg: SegmentId
+  seg: AnatSegmentId
   pts: V3[]
   /** u of each point, ascending 0 … 1. */
   u: number[]
@@ -43,9 +44,9 @@ function arcKnots(pts: readonly Vec3[]): number[] {
 export function resolveAttachment(att: Attachment, side: Side, rest: Frames): SideAttachment {
   const u = att.u ? [...att.u] : arcKnots(att.pts)
   if (side === 'l') return { seg: segmentOf(att.seg, 'l'), pts: att.pts.map((p) => [p[0], p[1], p[2]] as V3), u }
-  const fl = rest[segmentOf(att.seg, 'l')]
+  const fl = segFrame(rest, segmentOf(att.seg, 'l'))
   const segR = segmentOf(att.seg, 'r')
-  const fr = rest[segR]
+  const fr = segFrame(rest, segR)
   const pts = att.pts.map((p) => {
     const w = toWorld(fl, p)
     return toLocal(fr, [-w[0], w[1], w[2]])
@@ -76,7 +77,7 @@ export interface SideLine {
 
 /** A wrap obstacle resolved for one side: centre and axis in that side's segment frame. */
 export interface SideWrap {
-  seg: SegmentId
+  seg: AnatSegmentId
   kind: 'sphere' | 'cylinder'
   centre: V3
   radius: number
@@ -118,7 +119,7 @@ export function resolveMuscle(def: MuscleDef, side: Side, id: number, rest: Fram
 
 /** World point of a resolved attachment at u, for a set of frames (bind pose or a solved pose). */
 export function attachmentAt(a: SideAttachment, frames: Frames, u: number): V3 {
-  return toWorld(frames[a.seg], polylineAt(a.pts, a.u, u))
+  return toWorld(segFrame(frames, a.seg), polylineAt(a.pts, a.u, u))
 }
 
 /** Control points of the fibre at u: origin → via… → insertion (world, for these frames). */
@@ -232,11 +233,15 @@ export function buildSheet(m: SideMuscle, rest: Frames, nu = SHEET_NU, nv = SHEE
   let w = 0
   for (let i = 1; i < nu; i++) w += dist(samplePos(s, i - 1, jm), samplePos(s, i, jm))
   s.width = w
-  // outward normals: away from the bone line joining the two attachment segments' origins; when both
-  // start at the same joint (girdle → upper arm, thigh → thigh), along the insertion segment's bone
-  const a = rest[m.origin.seg].o
-  let ab = sub(rest[m.insertion.seg].o, a)
-  if (dot(ab, ab) < 1e-4) ab = scale(rest[m.insertion.seg].y, 0.6)
+  // outward normals. A sheet on the trunk's skin only: away from the trunk's vertical centre line (through
+  // the thorax origin), which is outward everywhere on the trunk and the neck, even where a sheet runs far
+  // from the line between its attachment segments (the trapezius on the neck, the teres major). Any other
+  // sheet: away from the bone line joining the two attachment segments' origins; when both start at the
+  // same joint (girdle → upper arm, thigh → thigh), along the insertion segment's bone
+  const trunk = m.def.skin?.length === 1 && m.def.skin[0] === 'torso' ? rest.thorax.o : null
+  const a = segFrame(rest, m.origin.seg).o
+  let ab = sub(segFrame(rest, m.insertion.seg).o, a)
+  if (dot(ab, ab) < 1e-4) ab = scale(segFrame(rest, m.insertion.seg).y, 0.6)
   const abLen2 = Math.max(dot(ab, ab), 1e-9)
   const min: [number, number, number] = [Infinity, Infinity, Infinity]
   const max: [number, number, number] = [-Infinity, -Infinity, -Infinity]
@@ -246,9 +251,13 @@ export function buildSheet(m: SideMuscle, rest: Frames, nu = SHEET_NU, nv = SHEE
       const du = sub(samplePos(s, Math.min(nu - 1, i + 1), j), samplePos(s, Math.max(0, i - 1), j))
       const dv = sub(samplePos(s, i, Math.min(nv - 1, j + 1)), samplePos(s, i, Math.max(0, j - 1)))
       let n = normalize(cross(du, dv))
-      const t = Math.min(1, Math.max(0, dot(sub(p, a), ab) / abLen2))
-      const axis = add(a, scale(ab, t))
-      if (dot(n, sub(p, axis)) < 0) n = [-n[0], -n[1], -n[2]]
+      let out: V3
+      if (trunk) out = [p[0] - trunk[0], 0, p[2] - trunk[2]]
+      else {
+        const t = Math.min(1, Math.max(0, dot(sub(p, a), ab) / abLen2))
+        out = sub(p, add(a, scale(ab, t)))
+      }
+      if (dot(n, out) < 0) n = [-n[0], -n[1], -n[2]]
       s.nrm.set(n, sampleIndex(s, i, j))
       for (let k = 0; k < 3; k++) {
         if (p[k] < min[k]) min[k] = p[k]

@@ -6,7 +6,9 @@
  * projected on the authored sheet and its distance from the sheet's own outline is measured in the
  * sheet. Per muscle, side and border, 95 % of the crossings lie within 1 cm and none beyond 1.2 cm.
  * Excluded, with the reason: the pec's lateral end (v > 0.8), where the drawn sheet stops at the
- * anterior axillary fold on purpose (the tendon runs on under the deltoid on the arm's skin).
+ * anterior axillary fold on purpose (the tendon runs on under the deltoid on the arm's skin); and the
+ * edge where a muscle passes under another over part of its length (`covered` with `v`: the serratus
+ * under the latissimus from v 0.5), which is drawn there on purpose, not at the sheet's outline.
  *
  * #3, the seam: every muscle is baked on exactly one skin mesh, so no fibre line ever crosses the
  * torso / arm or torso / leg seam (the offset there is zero by construction). What the seam can still
@@ -22,7 +24,7 @@ import type { SolvedPose } from '../rig/pose'
 import { evaluateClip } from '../clips/evaluate'
 import { getClip } from '../clips/registry'
 import { MUSCLE_DEFS } from '@/data/anatomy/muscles'
-import { SLOTS, type SlotView, geometrySlots, projectOnSheet } from './bake'
+import { COVER_FADE, SLOTS, type SlotView, geometrySlots, projectOnSheet } from './bake'
 import { defOfId } from './ids'
 import { type Sheet, sampleIndex } from './sheet'
 
@@ -104,6 +106,10 @@ describe('§8.7 #1: the drawn outline against the authored sheet, at the bind po
           const v = S.v(a, s) * (1 - t) + S.v(b, s) * t
           const sheet = sheets.get(id)!
           if (sheet.muscle.def.id === 'pectoralis-major' && v > 0.8) continue // the axillary end
+          // where the muscle goes under a covering one: the weight fades over COVER_FADE about the cover's
+          // start, and the drawn edge sits where it falls under the threshold (later where the halo has
+          // already lowered it), so within twice that
+          if (sheet.muscle.def.covered?.some((c) => c.v && Math.abs(v - c.v[0]) <= 2 * COVER_FADE)) continue
           const lerp = (c: number) => pos[a * 3 + c] * (1 - t) + pos[b * 3 + c] * t
           const p: V3 = [lerp(0), lerp(1), lerp(2)]
           const pr = projectOnSheet(sheet, p)!
@@ -227,13 +233,22 @@ describe('§8.7 #3: the torso / arm seam', () => {
     }
     // today's values (vertices inside the outline that another mesh covers by more than 1 mm, and the
     // farthest of them from the outline): the arm's dome sinks into the torso at the shoulder, over
-    // the deltoid's and the triceps' origins and the pec's axillary end
+    // the deltoid's and the triceps' origins and the pec's axillary end; the head's mesh sinks into the
+    // nape over the trapezius' origin; the arm hanging at the side lies against the chest wall over the
+    // serratus' digitations (the muscle shows once the arm is raised: 3 % at the bench bottom) and
+    // touches the latissimus at the posterior axillary fold
     const LIMIT: Record<string, { share: number; reach: number }> = {
       deltoid: { share: 0.05, reach: 0.03 },
       'pectoralis-major': { share: 0.06, reach: 0.05 },
       'triceps-brachii': { share: 0.1, reach: 0.03 },
       'quadriceps-femoris': { share: 0, reach: 0 },
       'vastus-intermedius': { share: 0, reach: 0 },
+      trapezius: { share: 0.05, reach: 0.03 },
+      rhomboids: { share: 0, reach: 0 },
+      'rotator-cuff': { share: 0, reach: 0 },
+      'teres-major': { share: 0, reach: 0 },
+      'latissimus-dorsi': { share: 0.01, reach: 0.012 },
+      'serratus-anterior': { share: 0.2, reach: 0.09 },
     }
     for (const pose of [REST_POSE, evaluateClip(clip, bottom).solved]) {
       const P = skinned(pose)

@@ -3,7 +3,8 @@
  * muscle's (u, v), and the belly profile becomes relief.
  *
  * 1. `candidatesAt` projects one vertex onto each nearby sheet: a coarse 9 × 9 search, a walk on the
- *    sample grid, then the exact closest point on the 8 triangles around the best sample. A vertex is
+ *    sample grid (checked against the whole outline when it stops where the outline converges on
+ *    itself), then the exact closest point on the triangles around the best sample. A vertex is
  *    accepted when it lies within `NORMAL_TOL` of the sheet along its normal and faces the same way
  *    (so the front muscle never paints the back). Just outside the outline (`HALO`) a vertex keeps an
  *    extrapolated (u, v) with a weight that falls to 0 over `BAND`, so the shader draws the border
@@ -19,12 +20,17 @@
  */
 import { type V3, cross, dot, sub } from '../rig/math'
 import { type AnatSegment, type MuscleDef, type SkinPart, bandsOf } from '@/data/anatomy/muscles'
-import { type Sheet, sampleIndex } from './sheet'
+import { type Sheet, sampleIndex, samplePos } from './sheet'
 
 /** Max distance between the skin and the sheet along the sheet normal (metres). */
 export const NORMAL_TOL = 0.045
-/** Vertices this far outside the outline still get (u, v), with weight 0 beyond `BAND`. */
-export const HALO = 0.03
+/**
+ * Vertices this far outside the outline still get (u, v), with weight 0 beyond `BAND`: at least the
+ * longest skin edge next to a drawn vertex (about 3.5 cm across the back's midline), so the far end of
+ * every such edge holds a real extrapolated (u, v) and the border is drawn where u or v crosses 0 or 1,
+ * not where a borrowed weight fades.
+ */
+export const HALO = 0.04
 /** Width of the soft weight falloff outside the outline (metres). */
 export const BAND = 0.012
 /** Minimum cosine between the vertex normal and the sheet normal. */
@@ -43,12 +49,19 @@ export interface Candidate {
   /** 1 inside the outline, falling to 0 within `COVER_EDGE` outside (where a covered muscle reappears). */
   inside: number
   /**
-   * 0 … 1: how far this muscle runs under its covering muscle here (`MuscleDef.covered` with `by` only).
-   * It removes the relief only: the weight stays, and the shader puts the covering muscle on top per
+   * 0 … 1: how far this muscle is pressed under its covering muscle here (`MuscleDef.covered` with `by`
+   * only): the cover's own belly profile, 0 at the cover's outline and 1 where its belly peaks. It
+   * flattens the relief only: the weight stays, and the shader puts the covering muscle on top per
    * pixel inside that muscle's own outline, so the border between them is the cover's anti-aliased
    * outline rather than a weight ramp across whole triangles (a pale, stair-stepped seam).
    */
   under: number
+  /**
+   * The covering muscle's own relief here (metres): what is left of this muscle's relief lies under it,
+   * so the skin runs on smoothly across the cover's outline instead of dropping from one belly to the
+   * other's thin border (a crease the lighting picks out as a crack).
+   */
+  onTop?: number
   /** Signed distance from the sheet along its normal (+ = outside), metres. */
   dn: number
 }
@@ -131,6 +144,37 @@ export interface Projection {
   overshoot: number
 }
 
+/** Outline samples less than this share of the outline's median spacing from a neighbour converge. */
+const CONVERGED = 0.3
+const convergedCache = new WeakMap<Sheet, Uint8Array>()
+/**
+ * The outline samples (by i · nv + j) in a stretch where the outline converges on itself: a fan's
+ * insertion gathered into a point, where a sample sits closer to the next one than `CONVERGED` × the
+ * outline's median spacing. Computed once per sheet.
+ */
+function convergedOutline(s: Sheet): Uint8Array {
+  const hit = convergedCache.get(s)
+  if (hit) return hit
+  const { nu, nv } = s
+  const ring: [number, number][] = []
+  for (let i = 0; i < nu; i++) ring.push([i, 0])
+  for (let j = 1; j < nv; j++) ring.push([nu - 1, j])
+  for (let i = nu - 2; i >= 0; i--) ring.push([i, nv - 1])
+  for (let j = nv - 2; j > 0; j--) ring.push([0, j])
+  const gap = ring.map(([i, j], k) => {
+    const [a, b] = ring[(k + 1) % ring.length]
+    return Math.sqrt(d2(s, a, b, samplePos(s, i, j)))
+  })
+  const median = [...gap].sort((x, y) => x - y)[gap.length >> 1]
+  const out = new Uint8Array(nu * nv)
+  ring.forEach(([i, j], k) => {
+    const before = gap[(k - 1 + ring.length) % ring.length]
+    if (Math.min(before, gap[k]) < CONVERGED * median) out[i * nv + j] = 1
+  })
+  convergedCache.set(s, out)
+  return out
+}
+
 /**
  * Project a point onto the sampled sheet. Extrapolates (u, v) outside the outline. With `maxDist`,
  * returns null early when the nearest sample is farther than that (no exact projection needed).
@@ -154,62 +198,110 @@ export function projectOnSheet(s: Sheet, p: V3, maxDist?: number): Projection | 
     }
   }
   // walk to the nearest sample
-  for (let guard = 0; guard < nu + nv; guard++) {
-    let ni = bi
-    let nj = bj
-    for (let di = -1; di <= 1; di++) {
-      for (let dj = -1; dj <= 1; dj++) {
-        const i = bi + di
-        const j = bj + dj
-        if ((di === 0 && dj === 0) || i < 0 || j < 0 || i >= nu || j >= nv) continue
-        const d = d2(s, i, j, p)
-        if (d < best) {
-          best = d
-          ni = i
-          nj = j
+  const walk = () => {
+    for (let guard = 0; guard < nu + nv; guard++) {
+      let ni = bi
+      let nj = bj
+      for (let di = -1; di <= 1; di++) {
+        for (let dj = -1; dj <= 1; dj++) {
+          const i = bi + di
+          const j = bj + dj
+          if ((di === 0 && dj === 0) || i < 0 || j < 0 || i >= nu || j >= nv) continue
+          const d = d2(s, i, j, p)
+          if (d < best) {
+            best = d
+            ni = i
+            nj = j
+          }
         }
       }
+      if (ni === bi && nj === bj) break
+      bi = ni
+      bj = nj
     }
-    if (ni === bi && nj === bj) break
-    bi = ni
-    bj = nj
+  }
+  walk()
+  // The walk is a greedy descent. Where a fan's fibres converge on a small insertion (the lower
+  // trapezius on the tubercle of the spine of the scapula) the outline folds back on itself, and a walk
+  // can stop in that converging end, centimetres from the nearest part of the outline: a point just
+  // outside the outline then takes the far end's extrapolated (u, v) and the drawn border steps along
+  // the skin's triangles. A walk that stops there is checked against every sample of the outline.
+  if ((maxDist === undefined || best <= maxDist * maxDist) && convergedOutline(s)[bi * nv + bj]) {
+    const b0 = best
+    const edge = (i: number, j: number) => {
+      const d = d2(s, i, j, p)
+      if (d < best) {
+        best = d
+        bi = i
+        bj = j
+      }
+    }
+    for (let i = 0; i < nu; i++) {
+      edge(i, 0)
+      edge(i, nv - 1)
+    }
+    for (let j = 1; j < nv - 1; j++) {
+      edge(0, j)
+      edge(nu - 1, j)
+    }
+    if (best < b0) walk()
   }
   if (maxDist !== undefined && best > maxDist * maxDist) return null
-  // exact closest point on the triangles of the four quads around the sample
+  // exact closest point on the triangles of the four quads around a sample, re-centred on the sample
+  // nearest that point until it settles: on a skewed grid (long thin quads where a fan's fibres converge)
+  // the nearest sample can sit a few quads away from the closest point of the sheet
   let bestD = Infinity
   let res: { tri: [number, number][]; bary: [number, number, number]; q: V3 } | null = null
-  for (let qi = bi - 1; qi <= bi; qi++) {
-    for (let qj = bj - 1; qj <= bj; qj++) {
-      if (qi < 0 || qj < 0 || qi >= nu - 1 || qj >= nv - 1) continue
-      const quads: [number, number][][] = [
-        [
-          [qi, qj],
-          [qi + 1, qj],
-          [qi + 1, qj + 1],
-        ],
-        [
-          [qi, qj],
-          [qi + 1, qj + 1],
-          [qi, qj + 1],
-        ],
-      ]
-      for (const tri of quads) {
-        const A = at(s, tri[0][0], tri[0][1])
-        const B = at(s, tri[1][0], tri[1][1])
-        const C = at(s, tri[2][0], tri[2][1])
-        const bary = closestBary(p, A, B, C)
-        const q: V3 = [
-          A[0] * bary[0] + B[0] * bary[1] + C[0] * bary[2],
-          A[1] * bary[0] + B[1] * bary[1] + C[1] * bary[2],
-          A[2] * bary[0] + B[2] * bary[1] + C[2] * bary[2],
+  const visited = new Set<number>()
+  let ci = bi
+  let cj = bj
+  for (let iter = 0; iter < 16; iter++) {
+    visited.add(ci * nv + cj)
+    for (let qi = ci - 1; qi <= ci; qi++) {
+      for (let qj = cj - 1; qj <= cj; qj++) {
+        if (qi < 0 || qj < 0 || qi >= nu - 1 || qj >= nv - 1) continue
+        const quads: [number, number][][] = [
+          [
+            [qi, qj],
+            [qi + 1, qj],
+            [qi + 1, qj + 1],
+          ],
+          [
+            [qi, qj],
+            [qi + 1, qj + 1],
+            [qi, qj + 1],
+          ],
         ]
-        const dd = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 + (q[2] - p[2]) ** 2
-        if (dd < bestD) {
-          bestD = dd
-          res = { tri, bary, q }
+        for (const tri of quads) {
+          const A = at(s, tri[0][0], tri[0][1])
+          const B = at(s, tri[1][0], tri[1][1])
+          const C = at(s, tri[2][0], tri[2][1])
+          const bary = closestBary(p, A, B, C)
+          const q: V3 = [
+            A[0] * bary[0] + B[0] * bary[1] + C[0] * bary[2],
+            A[1] * bary[0] + B[1] * bary[1] + C[1] * bary[2],
+            A[2] * bary[0] + B[2] * bary[1] + C[2] * bary[2],
+          ]
+          const dd = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 + (q[2] - p[2]) ** 2
+          if (dd < bestD) {
+            bestD = dd
+            res = { tri, bary, q }
+          }
         }
       }
     }
+    // the grid index of the closest point so far; stop once its sample has been searched around
+    let fi = 0
+    let fj = 0
+    for (let k = 0; k < 3; k++) {
+      fi += res!.bary[k] * res!.tri[k][0]
+      fj += res!.bary[k] * res!.tri[k][1]
+    }
+    const ni = Math.round(fi)
+    const nj = Math.round(fj)
+    if (visited.has(ni * nv + nj)) break
+    ci = ni
+    cj = nj
   }
   const r = res!
   const uvOf = (b: [number, number, number]) => {
@@ -322,14 +414,19 @@ export function candidatesAt(sheets: readonly Sheet[], p: V3, nrm: V3, part?: An
     out.push({ id: s.muscle.id, u: pr.u, v: pr.v, w, inside, under: 0, dn })
     defOf.set(s.muscle.id, s.muscle.def)
   }
-  // under a covering muscle (a `covered` entry without `v` or `seg`): no relief inside the cover's
-  // outline, back right outside it (not across the cover's whole halo, which would leave a bare strip).
-  // The weight stays: which of the two is drawn is decided per pixel (`under`).
+  // under a covering muscle (a `covered` entry without `v` or `seg`): the relief flattens as the cover's
+  // belly rises over it (none left where the cover peaks, all of it at the cover's outline and outside),
+  // and the cover's relief stacks on what is left. The weight stays: which of the two is drawn is
+  // decided per pixel (`under`).
   for (const c of out) {
     for (const cov of defOf.get(c.id)!.covered ?? []) {
       if (cov.v || cov.seg) continue
       const over = out.find((o) => o.id % 2 === c.id % 2 && defOf.get(o.id)!.id === cov.by)
-      if (over) c.under = Math.max(c.under, over.inside)
+      if (!over) continue
+      const odef = defOf.get(over.id)!
+      const t = over.u >= 0 && over.u <= 1 && over.v >= 0 && over.v <= 1 ? bellyThickness(odef, over.u, over.v) * over.inside : 0
+      c.under = Math.max(c.under, Math.min(1, t / peakThickness(odef)))
+      c.onTop = Math.max(c.onTop ?? 0, t)
     }
   }
   out.sort((a, b) => b.w - a.w || Math.abs(a.dn) - Math.abs(b.dn))
@@ -384,10 +481,19 @@ export function bellyThickness(def: MuscleDef, u: number, v: number): number {
   return wsum > 0 ? (sum / wsum) * Math.pow(outer, 0.45) : 0
 }
 
-/** Relief in metres along the normal for one candidate (none where it runs under a covering muscle). */
+/** Relief in metres along the normal for one candidate (under a covering muscle: flattened, the cover on top). */
 export function reliefAt(def: MuscleDef, c: Candidate): number {
   if (c.u < 0 || c.u > 1 || c.v < 0 || c.v > 1) return 0
-  return bellyThickness(def, c.u, c.v) * c.w * (1 - (c.under ?? 0))
+  const own = bellyThickness(def, c.u, c.v) * c.w * (1 - (c.under ?? 0))
+  // under a cover: what is left of this belly, with the cover lying on it
+  return own > 0 && c.onTop ? own + c.onTop : own
+}
+
+/** The thickest the muscle's relief gets (its own belly or its thickest band's), metres. */
+export function peakThickness(def: MuscleDef): number {
+  let t = def.belly.thickness
+  for (const b of bandsOf(def)) if (b.belly) t = Math.max(t, b.belly.thickness)
+  return t || 1
 }
 
 /* ───────────────────────── slots ───────────────────────── */

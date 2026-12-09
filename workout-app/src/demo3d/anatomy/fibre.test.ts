@@ -65,10 +65,27 @@ describe('fibre direction', () => {
     const pos = g.attributes.position.array as Float32Array
     const S = geometrySlots(g.attributes as unknown as Record<string, { array: ArrayLike<number> }>)
     const index = g.index!.array
+    // the full-weight triangles of each muscle side (a triangle can be full weight for two, one per slot),
+    // with the slot that carries it, gathered once
+    const trisOf = new Map<number, { t: number; slot: number }[]>()
+    for (let t = 0; t < index.length; t += 3) {
+      for (let slot = 0; slot < 4; slot++) {
+        const id = S.id(index[t], slot)
+        if (S.w(index[t], slot) !== 1) continue
+        if (![1, 2].every((k) => S.id(index[t + k], slot) === id && S.w(index[t + k], slot) === 1)) continue
+        const list = trisOf.get(id) ?? []
+        list.push({ t, slot })
+        trisOf.set(id, list)
+      }
+    }
     MUSCLE_DEFS.forEach((def, di) => {
       for (const side of ['l', 'r'] as const) {
         const id = anatId(di, side)
-        const bands = bandsFor(def, sizes.get(id)!)
+        const size = sizes.get(id)!
+        const bands = bandsFor(def, size)
+        // the window round the sample: 0.04 of the width, at least 1.5 cm (a narrow sheet such as the teres
+        // major is about 3 cm across, a few triangles), and 0.12 of the length
+        const du = Math.max(0.04, 0.015 / size.width)
         for (const c of def.fibreChecks) {
           const target = patternAt(bands, c.u, c.v)
           // average the iso-s direction over the full-weight triangles around (u, v); s is taken on the
@@ -76,14 +93,12 @@ describe('fibre direction', () => {
           // raphe still measures the baked (u, v) field itself
           const acc: [number, number, number] = [0, 0, 0]
           let n = 0
-          for (let t = 0; t < index.length; t += 3) {
+          for (const { t, slot } of trisOf.get(id) ?? []) {
             const vs = [index[t], index[t + 1], index[t + 2]]
-            const slot = [0, 1, 2, 3].find((sl) => vs.every((i) => S.id(i, sl) === id && S.w(i, sl) === 1))
-            if (slot === undefined) continue
             const uv = vs.map((i) => [S.u(i, slot), S.v(i, slot)])
             const cu = (uv[0][0] + uv[1][0] + uv[2][0]) / 3
             const cv = (uv[0][1] + uv[1][1] + uv[2][1]) / 3
-            if (Math.abs(cu - c.u) > 0.04 || Math.abs(cv - c.v) > 0.12) continue
+            if (Math.abs(cu - c.u) > du || Math.abs(cv - c.v) > 0.12) continue
             const p = vs.map((i): V3 => [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]])
             const e1: V3 = [p[1][0] - p[0][0], p[1][1] - p[0][1], p[1][2] - p[0][2]]
             const e2: V3 = [p[2][0] - p[0][0], p[2][1] - p[0][1], p[2][2] - p[0][2]]
@@ -118,7 +133,8 @@ describe('fibre direction', () => {
         }
       }
     })
-  })
+    // a mesh build and a pass over the skin: under 1 s alone, several times that on a busy runner
+  }, 20_000)
 
   it('the fan converges: the pec sheet is much narrower near the insertion than across the belly', () => {
     const s = sheets[0]

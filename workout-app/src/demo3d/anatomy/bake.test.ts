@@ -10,9 +10,9 @@ import type * as THREE from 'three'
 import { MUSCLE_DEFS, coversAnother } from '@/data/anatomy/muscles'
 import { REST_POSE, anatomyBakeStats, anatomySheets, buildMannequinGeometry, clearMannequinGeometryCache } from '../rig/body'
 import type { V3 } from '../rig/math'
-import { SLOTS, type SlotView, candidatesAt, closestBary, colourMuscles, coveredAt, coveredOn, geometrySlots, reliefAt } from './bake'
+import { SLOTS, type SlotView, candidatesAt, closestBary, colourMuscles, coveredAt, coveredOn, geometrySlots, peakThickness, projectOnSheet, reliefAt } from './bake'
 import { anatId, sideMuscles } from './ids'
-import { attachmentAt } from './sheet'
+import { attachmentAt, samplePos } from './sheet'
 import { TEX_H, TEX_W } from './workTexture'
 
 let g: THREE.BufferGeometry
@@ -56,11 +56,16 @@ describe('anatomy bake', () => {
     expect(g.attributes.aMusW.itemSize).toBe(4)
   })
 
-  it('writes finite values, and (u, v) in [0, 1] inside the outline, for every P1 muscle on both sides', () => {
+  it('writes finite values, and (u, v) in [0, 1] inside the outline, for every muscle on both sides', () => {
     for (let i = 0; i < S.count; i++) for (let s = 0; s < SLOTS; s++) expect(Number.isFinite(S.u(i, s)) && Number.isFinite(S.v(i, s))).toBe(true)
+    // skin vertices inside each outline: the large sheets well over 150; the small ones by their size on
+    // the trunk (the rhomboids about 9 × 5 cm, the teres major about 11 × 3 cm, the posterior cuff
+    // between the medial border and the back of the shoulder)
+    const MIN_INSIDE: Record<string, number> = { rhomboids: 40, 'teres-major': 30, 'rotator-cuff': 90 }
     for (const id of ALL_IDS) {
       const vs = inside(id)
-      expect(vs.length, `${MUSCLE_DEFS[id >> 1].id} ${id % 2 ? 'r' : 'l'}`).toBeGreaterThan(150)
+      const def = MUSCLE_DEFS[id >> 1]
+      expect(vs.length, `${def.id} ${id % 2 ? 'r' : 'l'}`).toBeGreaterThan(MIN_INSIDE[def.id] ?? 150)
       for (const [i, s] of vs) {
         const u = S.u(i, s)
         const v = S.v(i, s)
@@ -136,7 +141,8 @@ describe('anatomy bake', () => {
     let half = 0
     for (let i = 0; i < pos.length / 3; i++) for (let k = 0; k < SLOTS; k++) if (S.id(i, k) === PEC_L && S.w(i, k) >= 128 / 255) half++
     expect(st.covered[PEC_L]).toBe(half)
-  })
+    // four bakes and a mesh build each: about 1 s alone, several times that when the whole suite shares the runner
+  }, 20_000)
 
   it('keeps the GPU memory it adds under the §8.6 budget of 1.5 MB (attributes plus the data texture)', () => {
     const attrs = ['aAnatId', 'aAnatW', 'aAnatUV0', 'aAnatUV1'].reduce((sum, k) => sum + (g.attributes[k].array as ArrayBufferView).byteLength, 0)
@@ -234,11 +240,11 @@ describe('anatomy bake', () => {
     expect(viOutside / vi).toBeLessThan(0.02)
   })
 
-  it('takes the relief of a muscle away where it runs under its cover, and keeps its weight', () => {
+  it('flattens the relief of a muscle as its cover rises over it, keeps its weight, and never stacks two full bellies', () => {
     const sheets = anatomySheets()
     const tri = sheets.find((s) => s.muscle.id === anatId(2, 'l'))!
     const delt = sheets.find((s) => s.muscle.id === anatId(1, 'l'))!
-    // a point on the triceps sheet well inside the deltoid's outline, lifted a few mm off the sheet
+    // points on the deltoid sheet, lifted a few mm off it, where the triceps runs under it
     let checked = 0
     for (let k = 0; k < delt.nu * delt.nv; k++) {
       const p: V3 = [delt.pos[k * 3], delt.pos[k * 3 + 1], delt.pos[k * 3 + 2]]
@@ -248,9 +254,83 @@ describe('anatomy bake', () => {
       const ct = c.find((x) => x.id === tri.muscle.id)
       if (!cd || !ct || cd.inside < 1 || ct.w < 1) continue
       checked++
-      expect(ct.under).toBe(1)
-      expect(reliefAt(tri.muscle.def, ct)).toBe(0)
+      const rd = reliefAt(delt.muscle.def, cd)
+      const rt = reliefAt(tri.muscle.def, ct)
+      // the weight stays; the cover's belly profile says how flat the covered one is pressed
+      expect(ct.w).toBe(1)
+      expect(ct.under).toBeCloseTo(Math.min(1, rd / peakThickness(delt.muscle.def)), 6)
+      // the cover lies on what is left of the covered belly, which never adds up past the thicker one
+      if (rt > 0) expect(rt).toBeGreaterThanOrEqual(rd)
+      expect(Math.max(rd, rt)).toBeLessThanOrEqual(Math.max(peakThickness(delt.muscle.def), peakThickness(tri.muscle.def)) + 1e-9)
     }
     expect(checked).toBeGreaterThan(5)
+  })
+
+  it('keeps the skin free of a crease where the outline of a cover crosses the muscle it covers (the latissimus over the teres major)', () => {
+    // across the latissimus' upper border, sampled along the teres major's rows: the baked relief
+    // changes no faster than the teres major's own belly does there (the old rule dropped the teres
+    // major's relief to nothing within 4 mm of the border: a crease the lighting showed as a crack)
+    const sheets = anatomySheets()
+    const tm = sheets.find((s) => s.muscle.def.id === 'teres-major' && s.muscle.id % 2 === 0)!
+    const lat = sheets.find((s) => s.muscle.def.id === 'latissimus-dorsi' && s.muscle.id % 2 === 0)!
+    const defs = new Map([
+      [tm.muscle.id, tm.muscle.def],
+      [lat.muscle.id, lat.muscle.def],
+    ])
+    const at = (i: number, j: number) => {
+      const p = samplePos(tm, i, j)
+      const o = (i * tm.nv + j) * 3
+      const c = candidatesAt([tm, lat], p, [tm.nrm[o], tm.nrm[o + 1], tm.nrm[o + 2]], null)
+      const own = c.find((k) => k.id === tm.muscle.id)!
+      let r = 0
+      for (const k of c) r = Math.max(r, reliefAt(defs.get(k.id)!, k))
+      const latIn = c.find((k) => k.id === lat.muscle.id)?.inside ?? 0
+      return { r, alone: reliefAt(tm.muscle.def, { ...own, under: 0, onTop: 0 }), latIn }
+    }
+    let crossings = 0
+    for (let j = Math.round(tm.nv * 0.2); j <= Math.round(tm.nv * 0.7); j++) {
+      for (let i = 1; i < tm.nu; i++) {
+        const a = at(i - 1, j)
+        const b = at(i, j)
+        if ((a.latIn > 0.5) === (b.latIn > 0.5)) continue
+        crossings++
+        expect(Math.abs(b.r - a.r)).toBeLessThan(Math.abs(b.alone - a.alone) + 0.0003)
+      }
+    }
+    expect(crossings).toBeGreaterThan(10)
+  })
+
+  it('projects a point just outside a converging insertion onto the near part of the outline (no walk stuck in the converging end)', () => {
+    // the trapezius' lower fibres converge on the tubercle of the spine of the scapula: its insertion
+    // row folds back on itself there, and a greedy walk on the samples used to stop at that end, 3 cm
+    // from a point a few millimetres outside the middle fibres' insertion
+    for (const side of ['l', 'r'] as const) {
+      const trap = anatomySheets().find((s) => s.muscle.def.id === 'trapezius' && s.muscle.id % 2 === (side === 'l' ? 0 : 1))!
+      const j = trap.nv - 1
+      for (const i of [17, 18, 19]) {
+        const q = samplePos(trap, i, j)
+        const b = samplePos(trap, i, j - 1)
+        const d = [q[0] - b[0], q[1] - b[1], q[2] - b[2]]
+        const l = Math.hypot(d[0], d[1], d[2])
+        const p: V3 = [q[0] + (d[0] / l) * 0.004, q[1] + (d[1] / l) * 0.004, q[2] + (d[2] / l) * 0.004]
+        const pr = projectOnSheet(trap, p)!
+        expect(Math.abs(pr.u - i / (trap.nu - 1))).toBeLessThan(0.04)
+        expect(pr.v).toBeGreaterThan(1)
+        expect(pr.overshoot).toBeLessThan(0.006)
+      }
+    }
+  })
+
+  it('leaves no bare skin between the teres major and the latissimus that covers its lower border', () => {
+    const sheets = anatomySheets()
+    for (const side of [0, 1]) {
+      const tm = sheets.find((s) => s.muscle.def.id === 'teres-major' && s.muscle.id % 2 === side)!
+      const lat = sheets.find((s) => s.muscle.def.id === 'latissimus-dorsi' && s.muscle.id % 2 === side)!
+      // the teres major's lower border, up to where the latissimus' drawn end stops at the fold
+      for (let j = 0; j <= Math.round((tm.nv - 1) * 0.85); j++) {
+        const pr = projectOnSheet(lat, samplePos(tm, 0, j))!
+        expect(pr.overshoot).toBe(0)
+      }
+    }
   })
 })

@@ -103,8 +103,10 @@ describe('anatomy data texture', () => {
     expect(src).not.toMatch(/uPrim\[|uSec\[/)
     const arrays = [...src.matchAll(/uniform\s+\w+\s+(\w+)\[(\w+)\]/g)].map((m) => m[1])
     expect(arrays).toEqual(['uMuscleState'])
-    // 2 sides × 2 vec4 per muscle: 20 vec4 for P1, 160 at the 40-muscle cap, of the 256 / 224 minimums
-    expect(MUSCLE_DEFS.length * 4).toBeLessThanOrEqual(40)
+    // 2 sides × 2 vec4 per muscle: 44 vec4 with the shoulder girdle, 160 at the 40-muscle cap (the
+    // work-map tiles), of the 256 / 224 minimums
+    expect(MUSCLE_DEFS.length * 4).toBeLessThanOrEqual(MAX_MUSCLE_IDS * 2)
+    expect(MAX_MUSCLE_IDS * 2).toBeLessThanOrEqual(160)
     expect(src).toMatch(/uMuscleState\[id \* 2\]/)
   })
 
