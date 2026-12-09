@@ -126,6 +126,12 @@ function poseAt(p: number): PoseSpec {
 
 export const hangingLegRaise = defineClip({
   id: 'hanging-leg-raise',
+  expect: [
+    { joint: 'elbowFlex', at: 'all', min: 0, max: 10, source: ['cues'], note: 'active hang: arms straight' },
+    { joint: 'kneeFlex', at: 'all', min: 0, max: 10, source: ['cues'], note: 'knees straight, legs together' },
+    { joint: 'thighIncline', at: 'end', min: 90, max: 120, source: ['cues'], note: 'raise the legs at least to parallel with the floor' },
+    { joint: 'spineFlex', at: 'end', min: 10, max: 30, source: ['cues'], note: 'from parallel upward the pelvis curls' },
+  ],
   title: 'Hanging leg raise',
   durationSec: timing.durationSec,
   camera: { azimuthDeg: 62, elevationDeg: 6, zoom: 1.02 },

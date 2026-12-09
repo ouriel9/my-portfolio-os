@@ -10,6 +10,12 @@ import { makeSeatedCurl } from './seated-dumbbell-curl'
 
 export const seatedHammerCurl = makeSeatedCurl({
   id: 'seated-hammer-curl',
+  expect: [
+    { joint: 'trunkIncline', at: 'all', min: 20, max: 30, source: ['cues'], note: 'same bench: backrest about 25° back from vertical' },
+    { joint: 'upperArmIncline', at: 'all', min: 0, max: 10, source: ['cues'], note: 'upper arms hang straight down and stay there' },
+    { joint: 'elbowFlex', at: 'start', min: 0, max: 10, source: ['cues'], note: 'bottom: arms straight' },
+    { joint: 'elbowFlex', at: 'end', min: 120, max: 150, source: ['aaos1965'], note: 'a full curl ends near the 145–150° elbow-flexion limit' },
+  ],
   title: 'Seated incline hammer curl (65°)',
   pronation: [2, 2],
   abduct: [10, 8],

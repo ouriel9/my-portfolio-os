@@ -126,6 +126,12 @@ const timing = rep({ first: 'eccentric', eccentric: 2.5, bottomPause: 0.7, conce
 
 export const bulgarianSplitSquat = defineClip({
   id: 'bulgarian-split-squat',
+  expect: [
+    { joint: 'trunkIncline', at: 'start', min: 5, max: 15, source: ['cues'], note: 'a light lean of about 10° at the top' },
+    { joint: 'trunkIncline', at: 'end', min: 15, max: 25, source: ['cues'], note: 'the lean grows to about 20° at the bottom' },
+    { joint: 'thighIncline', at: 'end', min: 85, max: 100, source: ['cues'], note: 'front thigh about parallel to the floor at the bottom' },
+    { joint: 'kneeFlex', at: 'start', min: 0, max: 10, source: ['cues'], note: 'top: front leg straight' },
+  ],
   title: 'Bulgarian split squat (left leg)',
   durationSec: timing.durationSec,
   camera: { azimuthDeg: 58, elevationDeg: 10, zoom: 1.05 },

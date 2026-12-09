@@ -128,6 +128,14 @@ function rowArm(p: number): ArmSpec {
 
 export const oneArmDumbbellRow = defineClip({
   id: 'one-arm-dumbbell-row',
+  expect: [
+    { joint: 'trunkIncline', at: 'all', min: 75, max: 90, source: ['cues'], note: 'back close to parallel with the floor, head end slightly higher' },
+    { joint: 'elbowFlex', side: 'l', at: 'all', min: 0, max: 15, source: ['cues'], note: 'support arm straight, a pillar' },
+    { joint: 'elbowFlex', side: 'r', at: 'start', min: 0, max: 10, source: ['cues'], note: 'bottom: the working arm hangs straight' },
+    { joint: 'forearmIncline', side: 'r', at: 'all', min: 0, max: 10, source: ['cues'], note: 'forearm roughly vertical through the whole pull' },
+    { joint: 'shoulderFlex', side: 'r', at: 'end', min: -60, max: -20, source: ['cues', 'aaos1965'], note: 'top: elbow past the torso, within the 60° extension norm' },
+    { joint: 'clavicleProtraction', side: 'r', at: 'start', min: 5, max: 20, source: ['cues', 'scJoint'], note: 'bottom: the shoulder blade glides down toward the floor' },
+  ],
   title: 'One-arm dumbbell row',
   durationSec: timing.durationSec,
   // set up facing −Z (head toward −Z, left at −X); 'side' shows the working (right) side

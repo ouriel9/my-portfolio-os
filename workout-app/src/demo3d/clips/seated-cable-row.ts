@@ -94,6 +94,15 @@ function grip(a: { p: V3; axis?: V3 }, p: number): GripArmSpec {
 
 export const seatedCableRow = defineClip({
   id: 'seated-cable-row',
+  expect: [
+    { joint: 'kneeFlex', at: 'all', min: 20, max: 30, source: ['cues'], note: 'knees bent 20–30° and fixed for the set' },
+    { joint: 'trunkThigh', at: 'range', min: 10, max: 20, source: ['cues'], note: 'the torso moves about 15° at the hips, not 45°' },
+    { joint: 'trunkIncline', at: 'end', min: 0, max: 10, source: ['cues'], note: 'end of the pull: torso upright or just past vertical' },
+    { joint: 'elbowFlex', at: 'start', min: 0, max: 15, source: ['cues'], note: 'stretch: arms straight' },
+    { joint: 'shoulderFlex', at: 'end', min: -60, max: -10, source: ['cues', 'aaos1965'], note: 'end of the pull: elbows past the torso, within the 60° extension norm' },
+    { joint: 'clavicleProtraction', at: 'start', min: 5, max: 20, source: ['cues', 'scJoint'], note: 'stretch: shoulder blades glide forward' },
+    { joint: 'clavicleProtraction', at: 'end', min: -20, max: -10, source: ['cues', 'scJoint'], note: 'end of the pull: shoulder blades squeezed back' },
+  ],
   title: 'Seated cable row',
   durationSec: timing.durationSec,
   // frame the lifter, handle and cable (the tall stack tower would otherwise shrink the figure to ~45 % of the view)

@@ -38,6 +38,11 @@ const LEGS = {
 
 export const preacherCurlMachine = defineClip({
   id: 'preacher-curl-machine',
+  expect: [
+    { joint: 'elbowFlex', at: 'start', min: 15, max: 20, source: ['cues'], note: 'bottom: about 15–20° short of full lockout' },
+    { joint: 'forearmIncline', at: 'end', min: 0, max: 10, source: ['cues'], note: 'top: forearms about vertical' },
+    { joint: 'kneeFlex', at: 'all', min: 80, max: 100, source: ['cues'], note: 'feet flat, knees about 90°' },
+  ],
   title: 'Preacher curl machine',
   durationSec: timing.durationSec,
   camera: { azimuthDeg: 62, elevationDeg: 14, zoom: 1.1 },

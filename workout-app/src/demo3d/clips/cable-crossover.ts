@@ -94,6 +94,12 @@ function arm(p: number, side: Side, shoulder: V3, fore: V3 | null): GripArmSpec 
 
 export const cableCrossover = defineClip({
   id: 'cable-crossover',
+  expect: [
+    { joint: 'elbowFlex', at: 'all', min: 20, max: 30, source: ['cues'], note: 'elbows bent about 25° and locked for the set' },
+    { joint: 'trunkIncline', at: 'all', min: 10, max: 20, source: ['cues'], note: 'torso leaning about 15° forward from the hips' },
+    { joint: 'shoulderHoriz', at: 'start', min: 90, max: 120, source: ['cues', 'aaos1965'], note: 'start: hands just behind the chest line; with the elbows bent the upper arm is 0–30° behind the frontal plane, inside the 45° horizontal-abduction norm' },
+    { joint: 'shoulderHoriz', at: 'end', min: -10, max: 15, source: ['cues'], note: 'finish: hands meet in front of the hips' },
+  ],
   title: 'Cable crossover (high to low)',
   durationSec: timing.durationSec,
   camera: { azimuthDeg: 34, elevationDeg: 12, zoom: 1.0 },

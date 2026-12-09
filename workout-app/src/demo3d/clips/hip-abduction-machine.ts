@@ -35,6 +35,12 @@ const handles = machine.anchors({ spread: 0 })
 
 export const hipAbductionMachine = defineClip({
   id: 'hip-abduction-machine',
+  expect: [
+    { joint: 'hipAbduct', at: 'start', min: 0, max: 5, source: ['cues'], note: 'start: knees together' },
+    { joint: 'hipAbduct', at: 'end', min: 35, max: 45, source: ['cues', 'aaos1965'], note: 'most people reach about 35–45° per side (norm 45°)' },
+    { joint: 'hipFlex', at: 'all', min: 80, max: 95, source: ['cues'], note: 'sit deep and tall: hips at about 90°' },
+    { joint: 'kneeFlex', at: 'all', min: 80, max: 100, source: ['cues'], note: 'knees at about 90°' },
+  ],
   title: 'Hip abduction machine',
   durationSec: timing.durationSec,
   camera: { azimuthDeg: 24, elevationDeg: 28, zoom: 1.05 },

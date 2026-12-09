@@ -55,6 +55,12 @@ const LEGS = {
 
 export const pecDeck = defineClip({
   id: 'pec-deck',
+  expect: [
+    { joint: 'elbowFlex', at: 'all', min: 15, max: 20, source: ['cues'], note: 'a slight elbow bend, about 15–20°, kept for the set' },
+    { joint: 'upperArmIncline', at: 'all', min: 75, max: 90, source: ['cues'], note: 'upper arms nearly parallel to the floor, elbows a little below the shoulders' },
+    { joint: 'shoulderHoriz', at: 'start', min: 80, max: 110, source: ['cues', 'aaos1965'], note: 'stretch: arms about in line with the shoulders, inside the 45° horizontal-abduction norm' },
+    { joint: 'shoulderHoriz', at: 'end', min: -10, max: 10, source: ['cues'], note: 'handles meet in front of the chest' },
+  ],
   title: 'Pec deck',
   durationSec: timing.durationSec,
   camera: { azimuthDeg: 32, elevationDeg: 22, zoom: 1.05 },

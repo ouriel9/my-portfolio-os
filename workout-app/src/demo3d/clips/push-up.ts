@@ -94,6 +94,12 @@ const BETA_BOTTOM = solve1d((b) => landmark(solvePose(board(b, PROT_BOTTOM)), 'c
 
 export const pushUp = defineClip({
   id: 'push-up',
+  expect: [
+    { joint: 'elbowFlex', at: 'start', min: 0, max: 10, source: ['cues'], note: 'top: arms straight' },
+    { joint: 'shoulderAbduct', at: 'end', min: 30, max: 45, source: ['cues'], note: 'elbows 30–45° from the body at the bottom' },
+    { joint: 'forearmSagittal', at: 'end', min: 0, max: 15, source: ['cues'], note: 'bottom: hands beside the lower chest, roughly under the elbows' },
+    { joint: 'trunkThigh', at: 'all', min: -5, max: 5, source: ['cues'], note: 'a rigid board: ears, shoulders, hips, knees and ankles in one line' },
+  ],
   title: 'Push-up',
   durationSec: timing.durationSec,
   camera: { azimuthDeg: 66, elevationDeg: 14, zoom: 1.08 },

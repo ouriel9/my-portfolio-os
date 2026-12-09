@@ -70,6 +70,12 @@ const DURATION = 4.2 // one calm breath
 
 export const plank = defineClip({
   id: 'plank',
+  expect: [
+    { joint: 'elbowFlex', at: 'all', min: 85, max: 95, source: ['cues'], note: 'forearms on the floor, elbows bent about 90°' },
+    { joint: 'upperArmIncline', at: 'all', min: 0, max: 10, source: ['cues'], note: 'elbows under the shoulders' },
+    { joint: 'trunkThigh', at: 'all', min: -5, max: 10, source: ['cues'], note: 'a straight line from head to heels, hips neither sagging nor piked' },
+    { joint: 'kneeFlex', at: 'all', min: 0, max: 10, source: ['cues'], note: 'legs straight' },
+  ],
   title: 'Forearm plank',
   durationSec: DURATION,
   camera: { azimuthDeg: 72, elevationDeg: 14, zoom: 1.08 },

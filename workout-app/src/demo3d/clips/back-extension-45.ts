@@ -40,6 +40,13 @@ const CROSSED: ArmSpec = { fk: { flex: 34, abduct: 16, rotate: 80, elbow: 128 },
 
 export const backExtension45 = defineClip({
   id: 'back-extension-45',
+  expect: [
+    { joint: 'trunkThigh', at: 'start', min: -5, max: 5, source: ['cues'], note: 'top: heels, hips, shoulders and head in one straight line' },
+    { joint: 'trunkIncline', at: 'start', min: 40, max: 50, source: ['cues'], note: 'top: the line is on the 45° slope' },
+    { joint: 'trunkThigh', at: 'end', min: 80, max: 100, source: ['cues'], note: 'bottom: around 90° of hip bend' },
+    { joint: 'spineFlex', at: 'all', min: -5, max: 5, source: ['decision29'], note: 'a hip hinge (decision 29): the spine stays neutral' },
+    { joint: 'kneeFlex', at: 'all', min: 0, max: 10, source: ['cues'], note: 'legs straight' },
+  ],
   title: '45° back extension',
   durationSec: timing.durationSec,
   camera: { azimuthDeg: 78, elevationDeg: 10, zoom: 1.05 },

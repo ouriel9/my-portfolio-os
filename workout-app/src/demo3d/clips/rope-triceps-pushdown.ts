@@ -75,6 +75,12 @@ function fkArm(p: number): ArmSpec {
 
 export const ropeTricepsPushdown = defineClip({
   id: 'rope-triceps-pushdown',
+  expect: [
+    { joint: 'elbowFlex', at: 'start', min: 90, max: 105, source: ['cues', 'maeo2023'], note: 'start with the forearms just above parallel: elbows a bit tighter than 90°' },
+    { joint: 'elbowFlex', at: 'end', min: 0, max: 5, source: ['cues', 'maeo2023'], note: 'arms straight at the bottom' },
+    { joint: 'upperArmIncline', at: 'all', min: 0, max: 10, source: ['cues'], note: 'upper arms stay pinned at the sides' },
+    { joint: 'trunkIncline', at: 'all', min: 10, max: 15, source: ['cues'], note: 'hips hinged about 10–15° forward' },
+  ],
   title: 'Rope triceps pushdown',
   durationSec: timing.durationSec,
   camera: { azimuthDeg: 122, elevationDeg: 10, fit: 'figure', zoom: 0.92 },

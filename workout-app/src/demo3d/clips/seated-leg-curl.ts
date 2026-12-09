@@ -36,6 +36,11 @@ const handles = machine.anchors({ lever: 0 })
 
 export const seatedLegCurl = defineClip({
   id: 'seated-leg-curl',
+  expect: [
+    { joint: 'hipFlex', at: 'all', min: 80, max: 95, source: ['cues', 'maeo2021'], note: 'upright backrest: hip about 90°' },
+    { joint: 'kneeFlex', at: 'start', min: 0, max: 20, source: ['cues'], note: 'start: legs nearly straight, stretch behind the thigh' },
+    { joint: 'kneeFlex', at: 'end', min: 90, max: 135, source: ['cues', 'aaos1965'], note: 'bend past 90° until the heels are under the seat; knee norm 135°' },
+  ],
   title: 'Seated leg curl',
   durationSec: timing.durationSec,
   camera: { azimuthDeg: 64, elevationDeg: 12, zoom: 1.08 },

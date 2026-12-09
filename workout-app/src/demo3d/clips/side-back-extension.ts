@@ -40,6 +40,11 @@ const CROSSED: ArmSpec = { fk: { flex: 34, abduct: 16, rotate: 80, elbow: 128 },
 
 export const sideBackExtension = defineClip({
   id: 'side-back-extension',
+  expect: [
+    { joint: 'spineLateral', at: 'start', min: 10, max: 15, source: ['cues'], note: 'top: a little past the straight line, about 10–15° toward the ceiling' },
+    { joint: 'spineLateral', at: 'end', min: -40, max: -30, source: ['cues'], note: 'bottom: about 30–40° of side bend' },
+    { joint: 'kneeFlex', at: 'all', min: 0, max: 10, source: ['cues'], note: 'legs straight' },
+  ],
   title: 'Side back extension (45° bench)',
   durationSec: timing.durationSec,
   // the bench's side stance turns the figure: belly toward +X, left side up and toward −Z

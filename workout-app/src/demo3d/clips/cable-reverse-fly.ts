@@ -105,6 +105,12 @@ const crossover = new OccludingCableCrossover({
 
 export const cableReverseFly = defineClip({
   id: 'cable-reverse-fly',
+  expect: [
+    { joint: 'elbowFlex', at: 'all', min: 10, max: 15, source: ['cues'], note: 'a slight elbow bend, 10–15°, that never changes' },
+    { joint: 'upperArmIncline', at: 'all', min: 75, max: 95, source: ['cues'], note: 'hands stay at shoulder height while the arms sweep' },
+    { joint: 'shoulderHoriz', at: 'start', min: -30, max: 0, source: ['cues'], note: 'start: hands crossed in front of the chest' },
+    { joint: 'shoulderHoriz', at: 'end', min: 80, max: 100, source: ['cues'], note: 'finish: arms out to the sides in line with the shoulders' },
+  ],
   title: 'Cable reverse fly',
   durationSec: timing.durationSec,
   camera: { azimuthDeg: 24, elevationDeg: 24, zoom: 1.05 },

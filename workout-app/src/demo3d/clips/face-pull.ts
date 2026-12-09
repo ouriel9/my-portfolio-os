@@ -100,6 +100,15 @@ function grip(at: V3, side: Side, p: number, fore: V3 | null): GripArmSpec {
 
 export const facePull = defineClip({
   id: 'face-pull',
+  expect: [
+    { joint: 'elbowFlex', at: 'start', min: 0, max: 15, source: ['cues'], note: 'arms straight toward the pulley at the start' },
+    { joint: 'trunkIncline', at: 'all', min: 0, max: 10, source: ['cues'], note: 'torso upright, no more than 10° of lean back' },
+    { joint: 'upperArmIncline', at: 'end', min: 80, max: 95, source: ['cues'], note: 'finish: upper arms almost parallel to the floor' },
+    { joint: 'shoulderHoriz', at: 'end', min: 80, max: 100, source: ['cues'], note: 'finish: upper arms in line with the shoulders' },
+    { joint: 'shoulderRotation', at: 'end', min: 80, max: 100, source: ['cues'], note: 'finish: fists beside the ears above the elbows (double-biceps pose), forearms about vertical = about 90° of external rotation' },
+    { joint: 'clavicleProtraction', at: 'start', min: 5, max: 20, source: ['cues', 'scJoint'], note: 'stretch: arms straight and the shoulder blades open slightly (protraction, of about 15–20° available)' },
+    { joint: 'clavicleProtraction', at: 'end', min: -20, max: -10, source: ['cues', 'scJoint'], note: 'finish: shoulder blades pulled back (retraction, of about 15–20° available)' },
+  ],
   title: 'Face pull',
   durationSec: timing.durationSec,
   camera: { azimuthDeg: 48, elevationDeg: 14, fit: 'figure', zoom: 0.95 },

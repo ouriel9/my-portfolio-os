@@ -92,6 +92,11 @@ const ARMS = { l: arm('l'), r: arm('r') }
 
 export const legPressCalfRaise = defineClip({
   id: 'leg-press-calf-raise',
+  expect: [
+    { joint: 'kneeFlex', at: 'all', min: 0, max: 15, source: ['decision29'], note: 'straight knees (decision 29), not hard-locked' },
+    { joint: 'ankleDorsi', at: 'start', min: 15, max: 25, source: ['kassiano2023'], note: 'stretch: about 25° of dorsiflexion' },
+    { joint: 'ankleDorsi', at: 'end', min: -40, max: -25, source: ['kassiano2023', 'aaos1965'], note: 'top: at least 25° of plantar flexion, within the 50° norm' },
+  ],
   title: 'Leg press calf raise',
   durationSec: timing.durationSec,
   // behind-left, above the shoulder, looking down the legs: from the side the sled's bearing block,

@@ -76,6 +76,11 @@ function flexAt(p: number) {
 
 export const barbellCurl = defineClip({
   id: 'barbell-curl',
+  expect: [
+    { joint: 'elbowFlex', at: 'start', min: 0, max: 10, source: ['cues'], note: 'forearms hang straight down in line with the upper arms' },
+    { joint: 'upperArmIncline', at: 'all', min: 0, max: 20, source: ['cues'], note: 'upper arms almost still; a few centimetres forward at the top' },
+    { joint: 'elbowFlex', at: 'end', min: 120, max: 150, source: ['aaos1965'], note: 'a full curl ends near the 145–150° elbow-flexion limit' },
+  ],
   title: 'Barbell curl',
   durationSec: timing.durationSec,
   camera: { azimuthDeg: 62, elevationDeg: 8, fit: 'figure', zoom: 1.0 },

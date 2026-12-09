@@ -88,6 +88,12 @@ const E1 = solve1d((e) => {
 
 export const dumbbellLateralRaise = defineClip({
   id: 'dumbbell-lateral-raise',
+  expect: [
+    { joint: 'upperArmIncline', at: 'end', min: 80, max: 95, source: ['cues'], note: 'stop when the upper arms are parallel to the floor' },
+    { joint: 'shoulderHoriz', at: 'end', min: 60, max: 70, source: ['cues'], note: 'arms about 20–30° forward of the body line' },
+    { joint: 'elbowFlex', at: 'all', min: 10, max: 20, source: ['cues'], note: 'a fixed elbow bend of about 15°' },
+    { joint: 'trunkIncline', at: 'all', min: 5, max: 15, source: ['cues'], note: 'a slight forward hinge, about 10°' },
+  ],
   title: 'Dumbbell lateral raise',
   durationSec: timing.durationSec,
   camera: { azimuthDeg: 28, elevationDeg: 16, fit: 'figure', zoom: 1.0 },

@@ -113,6 +113,12 @@ const timing = rep({ first: 'eccentric', eccentric: 2.7, bottomPause: 0.25, conc
 
 export const romanianDeadlift = defineClip({
   id: 'romanian-deadlift',
+  expect: [
+    { joint: 'kneeFlex', at: 'all', min: 15, max: 20, source: ['cues'], note: 'soft knees, about 15–20°, kept all the way down and up' },
+    { joint: 'trunkIncline', at: 'end', min: 60, max: 90, source: ['cues'], note: 'hinge until the hamstrings stop you, torso toward horizontal' },
+    { joint: 'elbowFlex', at: 'all', min: 0, max: 10, source: ['cues'], note: 'arms hang straight' },
+    { path: 'midfoot', prop: 'bar', anchor: 'center', max: 0.05, source: ['cues'], note: 'the bar moves in a straight vertical line over the middle of the foot' },
+  ],
   title: 'Romanian deadlift',
   durationSec: timing.durationSec,
   // front-left three-quarter: the hinge still reads, and the near plate no longer hides the bar

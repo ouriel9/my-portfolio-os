@@ -77,6 +77,14 @@ const timing = rep({ first: 'concentric', concentric: 1.1, bottomPause: 0.35, ec
 
 export const seatedDumbbellShoulderPress = defineClip({
   id: 'seated-dumbbell-shoulder-press',
+  expect: [
+    { joint: 'trunkIncline', at: 'all', min: 0, max: 15, source: ['cues'], note: 'backrest almost upright, 75–90° from flat' },
+    { joint: 'forearmFrontal', at: 'start', min: 0, max: 10, source: ['cues'], note: 'bottom: forearms vertical, each dumbbell right above its elbow' },
+    { joint: 'forearmSagittal', at: 'start', min: 0, max: 10, source: ['cues'], note: 'bottom: forearms vertical, each dumbbell right above its elbow' },
+    { joint: 'shoulderHoriz', at: 'start', min: 60, max: 70, source: ['cues'], note: 'elbows about 20–30° forward of the shoulder line' },
+    { joint: 'shoulderElev', at: 'end', min: 160, max: 180, source: ['cues', 'aaos1965'], note: 'top: arms straight overhead (shoulder elevation norm 180°)' },
+    { joint: 'elbowFlex', at: 'end', min: 0, max: 15, source: ['cues'], note: 'top: arms straight' },
+  ],
   title: 'Seated dumbbell shoulder press',
   durationSec: timing.durationSec,
   camera: { azimuthDeg: 32, elevationDeg: 8, zoom: 0.97 }, // 1.05 cropped the feet in the front preset

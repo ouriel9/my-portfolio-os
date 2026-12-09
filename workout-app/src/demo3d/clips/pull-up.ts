@@ -152,6 +152,12 @@ function poseAt(p: number): PoseSpec {
 
 export const pullUp = defineClip({
   id: 'pull-up',
+  expect: [
+    { joint: 'elbowFlex', at: 'start', min: 0, max: 5, source: ['cues'], note: 'full hang, elbows straight' },
+    { joint: 'shoulderElev', at: 'start', min: 160, max: 180, source: ['cues', 'aaos1965'], note: 'hang: arms overhead' },
+    { joint: 'trunkIncline', at: 'end', min: 10, max: 15, source: ['cues'], note: 'top: chest lifted, lean back about 10–15°' },
+    { joint: 'elbowFlex', at: 'all', min: 0, max: 150, source: ['aaos1965'], note: 'within the 150° elbow-flexion norm' },
+  ],
   title: 'Pull-up',
   durationSec: timing.durationSec,
   camera: { azimuthDeg: 38, elevationDeg: 8, zoom: 1.05 },

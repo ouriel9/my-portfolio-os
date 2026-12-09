@@ -42,6 +42,12 @@ const timing = rep({ first: 'eccentric', eccentric: 2.4, bottomPause: 0.35, conc
 
 export const dumbbellBenchPress = defineClip({
   id: 'dumbbell-bench-press',
+  expect: [
+    { joint: 'elbowFlex', at: 'start', min: 0, max: 15, source: ['cues'], note: 'lockout: arms straight' },
+    { joint: 'shoulderAbduct', at: 'end', min: 45, max: 60, source: ['cues'], note: 'elbows about 45–60° from the ribs: an arrow, not a T' },
+    { joint: 'forearmFrontal', at: 'end', min: 0, max: 10, source: ['cues'], note: 'each dumbbell stacked over its elbow at the bottom' },
+    { joint: 'kneeFlex', at: 'all', min: 80, max: 100, source: ['cues'], note: 'knees at about 90°' },
+  ],
   title: 'Dumbbell bench press',
   durationSec: timing.durationSec,
   camera: { azimuthDeg: 40, elevationDeg: 18, zoom: 0.98 },

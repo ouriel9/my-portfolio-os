@@ -80,6 +80,12 @@ function travel(p: number): number {
 
 export const latPulldown = defineClip({
   id: 'lat-pulldown',
+  expect: [
+    { joint: 'elbowFlex', at: 'start', min: 0, max: 15, source: ['cues'], note: 'top: straight arms' },
+    { joint: 'trunkIncline', at: 'all', min: 10, max: 20, source: ['cues'], note: 'lean back about 10–20° and hold that angle' },
+    { joint: 'forearmFrontal', at: 'end', min: 0, max: 10, source: ['cues'], note: 'bar at the chest: forearms nearly vertical seen from the front' },
+    { joint: 'kneeFlex', at: 'all', min: 80, max: 100, source: ['cues'], note: 'feet flat, knees at about 90°' },
+  ],
   title: 'Lat pulldown',
   durationSec: timing.durationSec,
   // frame the lifter and the bar, not the whole 2.3 m tower (which would shrink the figure to ~45 % of the view)

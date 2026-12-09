@@ -65,6 +65,12 @@ function arm(p: number, side: Side): ArmSpec {
 
 export const cableLateralRaiseBilateral = defineClip({
   id: 'cable-lateral-raise-bilateral',
+  expect: [
+    { joint: 'upperArmIncline', at: 'end', min: 80, max: 95, source: ['cues'], note: 'stop when the upper arms reach shoulder height' },
+    { joint: 'shoulderHoriz', at: 'end', min: 60, max: 65, source: ['cues'], note: 'arms about 25–30° forward of the body line (scapular plane)' },
+    { joint: 'elbowFlex', at: 'all', min: 15, max: 20, source: ['cues'], note: 'a fixed slight elbow bend, about 15–20°' },
+    { joint: 'trunkIncline', at: 'all', min: 0, max: 10, source: ['cues'], note: 'upright or leaning forward up to about 10°' },
+  ],
   title: 'Bilateral cable lateral raise',
   durationSec: timing.durationSec,
   camera: { azimuthDeg: 28, elevationDeg: 12, zoom: 1.05 },

@@ -110,6 +110,11 @@ const timing = rep({
 
 export const barbellHipThrust = defineClip({
   id: 'barbell-hip-thrust',
+  expect: [
+    { joint: 'trunkThigh', at: 'end', min: -5, max: 5, source: ['cues'], note: 'top: shoulders, hips and knees in one straight line, never past it' },
+    { joint: 'trunkIncline', at: 'end', min: 80, max: 100, source: ['cues'], note: 'top: the line shoulders–hips–knees about parallel to the floor' },
+    { joint: 'kneeFlex', at: 'end', min: 80, max: 100, source: ['cues'], note: 'top: shins about vertical, knees bent about 90°' },
+  ],
   title: 'Barbell hip thrust',
   durationSec: timing.durationSec,
   camera: { azimuthDeg: 78, elevationDeg: 10, zoom: 1.05 },

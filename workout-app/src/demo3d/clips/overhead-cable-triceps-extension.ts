@@ -66,6 +66,12 @@ function arm(p: number): ArmSpec {
 
 export const overheadCableTricepsExtension = defineClip({
   id: 'overhead-cable-triceps-extension',
+  expect: [
+    { joint: 'trunkIncline', at: 'all', min: 25, max: 35, source: ['cues'], note: 'torso leaning about 30° forward, fixed' },
+    { joint: 'shoulderElev', at: 'all', min: 150, max: 180, source: ['cues', 'maeo2023'], note: 'upper arms overhead beside the head (Maeo: shoulder about 180°)' },
+    { joint: 'elbowFlex', at: 'start', min: 90, max: 150, source: ['maeo2023', 'aaos1965'], note: 'stretch: at least the 90–0° studied range, within the 150° elbow limit' },
+    { joint: 'elbowFlex', at: 'end', min: 0, max: 5, source: ['cues', 'maeo2023'], note: 'arms straight at lockout' },
+  ],
   title: 'Overhead cable triceps extension',
   durationSec: timing.durationSec,
   camera: { azimuthDeg: 72, elevationDeg: 10, fit: 'figure', zoom: 0.95 },

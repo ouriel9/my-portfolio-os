@@ -35,6 +35,11 @@ const handles = machine.anchors({ lever: 0 })
 
 export const lyingLegCurl = defineClip({
   id: 'lying-leg-curl',
+  expect: [
+    { joint: 'kneeFlex', at: 'start', min: 5, max: 10, source: ['cues'], note: 'start: knee almost straight, 170–175° inside angle' },
+    { joint: 'kneeFlex', at: 'end', min: 110, max: 130, source: ['cues', 'aaos1965'], note: 'finish: about 120° of knee bend, shins past vertical' },
+    { joint: 'hipFlex', at: 'all', min: 0, max: 20, source: ['cues'], note: 'hips pressed into the angled pad' },
+  ],
   title: 'Lying leg curl',
   durationSec: timing.durationSec,
   camera: { azimuthDeg: 72, elevationDeg: 16, zoom: 1.05 },

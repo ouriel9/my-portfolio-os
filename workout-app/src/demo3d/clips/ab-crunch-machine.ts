@@ -43,6 +43,11 @@ const LEGS = {
 
 export const abCrunchMachine = defineClip({
   id: 'ab-crunch-machine',
+  expect: [
+    { joint: 'kneeFlex', at: 'all', min: 80, max: 100, source: ['cues'], note: 'feet flat, knees about 90°' },
+    { joint: 'hipFlex', at: 'range', min: 0, max: 10, source: ['cues'], note: 'legs locked, the pelvis stays still on the seat' },
+    { joint: 'spineFlex', at: 'range', min: 25, max: 60, source: ['cues', 'aaos1965'], note: 'the bend comes from the spine: ribs curl toward the pelvis, part of the thoracolumbar flexion range (AAOS about 80°)' },
+  ],
   title: 'Ab crunch machine',
   durationSec: timing.durationSec,
   camera: { azimuthDeg: 66, elevationDeg: 12, zoom: 1.05 },

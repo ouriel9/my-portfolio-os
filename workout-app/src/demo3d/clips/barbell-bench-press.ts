@@ -102,6 +102,11 @@ const timing = rep({ first: 'eccentric', eccentric: 2.0, bottomPause: 0.35, conc
 
 export const barbellBenchPress = defineClip({
   id: 'barbell-bench-press',
+  expect: [
+    { joint: 'elbowFlex', at: 'start', min: 0, max: 15, source: ['cues'], note: 'lockout: arms straight over the shoulders' },
+    { joint: 'shoulderAbduct', at: 'end', min: 45, max: 70, source: ['cues', 'benchGrip'], note: 'elbows 45–70° from the torso at the chest: an arrow, not a T' },
+    { joint: 'forearmFrontal', at: 'end', min: 0, max: 10, source: ['cues'], note: 'bar on the chest: forearms vertical seen from the feet' },
+  ],
   title: 'Barbell bench press',
   durationSec: timing.durationSec,
   camera: { azimuthDeg: 52, elevationDeg: 16, zoom: 1.12 },

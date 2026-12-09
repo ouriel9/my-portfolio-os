@@ -34,6 +34,7 @@ import { type V3, mix, solve1d } from './helpers'
 import { settleSupine } from './b1-bench-body'
 import { rep } from './timing'
 import { type Clip, defineClip } from './types'
+import type { ClipExpect } from './rom'
 import type { MuscleId } from '@/core/types'
 
 /** Backrest angle from the floor (owner: ≈ 65°, about 25° back from vertical). */
@@ -54,6 +55,8 @@ export interface SeatedCurlOptions {
   elbowTop: number
   muscles: { primary: MuscleId[]; secondary: MuscleId[] }
   camera: { azimuthDeg: number; elevationDeg: number; zoom?: number }
+  /** Documented ranges (V3-SPEC §8.8), passed through to the clip. */
+  expect?: readonly ClipExpect[]
 }
 
 /** World forward drift of the upper arm at the top of the curl (deg). */
@@ -115,6 +118,7 @@ export function makeSeatedCurl(o: SeatedCurlOptions) {
   const clip: Clip<{ bench: Bench; dbL: Dumbbell; dbR: Dumbbell }> = defineClip({
     id: o.id,
     title: o.title,
+    expect: o.expect,
     durationSec: timing.durationSec,
     camera: { ...o.camera, fit: 'figure' as const },
     phases: timing.phases,
@@ -148,6 +152,12 @@ export function makeSeatedCurl(o: SeatedCurlOptions) {
 
 export const seatedDumbbellCurl = makeSeatedCurl({
   id: 'seated-dumbbell-curl',
+  expect: [
+    { joint: 'trunkIncline', at: 'all', min: 20, max: 30, source: ['cues'], note: 'backrest about 25° back from vertical (65° from the floor)' },
+    { joint: 'upperArmIncline', at: 'all', min: 0, max: 10, source: ['cues'], note: 'upper arms point straight at the floor and stay there' },
+    { joint: 'elbowFlex', at: 'start', min: 0, max: 10, source: ['cues'], note: 'bottom: arms straight, light stretch' },
+    { joint: 'elbowFlex', at: 'end', min: 120, max: 150, source: ['aaos1965'], note: 'a full curl ends near the 145–150° elbow-flexion limit' },
+  ],
   title: 'Seated incline dumbbell curl (65°)',
   // palms forward at the bottom, a touch more supination (little finger up) at the top
   pronation: [-78, -84],
