@@ -33,6 +33,8 @@ export interface NumberSheetProps {
   onSave: (n: number) => void
   /** Extra content under the pad (e.g. a "clear" ghost button). */
   children?: ReactNode
+  /** false: no thousands separator (a year). */
+  grouping?: boolean
 }
 
 export function NumberSheet({
@@ -51,6 +53,7 @@ export function NumberSheet({
   validate,
   onSave,
   children,
+  grouping,
 }: NumberSheetProps) {
   const c = useStrings(common)
   const [value, setValue] = useState(initial)
@@ -85,6 +88,7 @@ export function NumberSheet({
         placeholder={placeholder}
         unit={unit}
         label={label}
+        grouping={grouping}
         active
         invalid={!!error}
         error={error}

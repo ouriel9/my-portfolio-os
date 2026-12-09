@@ -25,6 +25,26 @@ export const settingsStrings = defineStrings({
     logging: 'Logging',
     rpe: 'RPE column',
     rpeHelp: 'Rate the effort of each set. Optional.',
+    /* v3 (§10.1 rows 10, 15). */
+    distance: 'Distance',
+    distanceNames: { km: 'Kilometres (km)', mi: 'Miles (mi)' },
+    distanceShort: { km: 'km', mi: 'mi' },
+    treadmillSpeed: 'Treadmill speed',
+    speedNames: { kmh: 'km/h', mph: 'mph' },
+    speedHelp: 'The log form can switch per entry. Pace shows next to it either way.',
+    sessionEffort: 'Ask how hard the workout was',
+    sessionEffortHelp: 'A 0–10 question after "Finish workout", skippable. It feeds the weekly load.',
+    profile: 'Profile',
+    sex: 'Sex',
+    sexNames: { male: 'Male', female: 'Female', unset: 'Not set' },
+    birthYear: 'Birth year',
+    restingHr: 'Resting heart rate',
+    maxHr: 'Maximum heart rate',
+    bpm: 'bpm',
+    notSetProfile: 'Not set',
+    profileFooter: 'Used only for calorie and heart-rate-zone estimates. Kept on this phone and in your backup files, and never sent anywhere.',
+    clearValue: 'Clear',
+    invalidRange: (lo: number, hi: number) => `A number from ${lo} to ${hi}.`,
 
     plates: 'Bar and plates',
 
@@ -85,6 +105,18 @@ export const settingsStrings = defineStrings({
     /** Sets of a workout that is not in the file (a trimmed or partial backup) are not imported. */
     importDropped: (n: number) =>
       n === 1 ? 'One set that belongs to no workout in the file will be left out.' : '{n} sets that belong to no workout in the file will be left out.',
+    /** v3: finished activities in the file (only when there are any). */
+    importActivities: (n: number) => (n === 1 ? 'It also holds one activity.' : 'It also holds {n} activities.'),
+    /** v3 (V3-SPEC §10.1 row 16): what replace-all removes from this phone. */
+    importRemovesActivities: (n: number) =>
+      n === 1
+        ? 'One activity on this phone is not in this backup and will be removed.'
+        : '{n} activities on this phone are not in this backup and will be removed.',
+    importRemovesLive: 'This includes the activity in progress.',
+    importRemovesHeartRate: (n: number) =>
+      n === 1 ? 'One heart-rate recording that is not in this backup will be removed too.' : '{n} heart-rate recordings that are not in this backup will be removed too.',
+    importRemovesRoutines: (n: number) =>
+      n === 1 ? 'One stretching routine that is not in this backup will be removed too.' : '{n} stretching routines that are not in this backup will be removed too.',
     /** The device's display settings survive a restore (only data is replaced). */
     importKeeps: 'This device keeps its language ({language}), units ({units}) and appearance.',
     /** Fresh install: nothing to keep yet. */
@@ -141,6 +173,25 @@ export const settingsStrings = defineStrings({
     logging: 'רישום',
     rpe: 'עמודת RPE',
     rpeHelp: 'דירוג המאמץ של כל סט. לא חובה.',
+    distance: 'מרחק',
+    distanceNames: { km: 'קילומטרים (ק״מ)', mi: 'מיילים' },
+    distanceShort: { km: 'ק״מ', mi: 'מייל' },
+    treadmillSpeed: 'מהירות בהליכון',
+    speedNames: { kmh: 'קמ״ש', mph: 'mph' },
+    speedHelp: 'בטופס הרישום אפשר להחליף לכל רישום. הקצב מוצג לצדה בכל מקרה.',
+    sessionEffort: 'שאלה על קושי האימון',
+    sessionEffortHelp: 'שאלה של 0–10 אחרי "סיום אימון", אפשר לדלג. נכנסת לעומס השבועי.',
+    profile: 'פרופיל',
+    sex: 'מין',
+    sexNames: { male: 'זכר', female: 'נקבה', unset: 'לא צוין' },
+    birthYear: 'שנת לידה',
+    restingHr: 'דופק במנוחה',
+    maxHr: 'דופק מרבי',
+    bpm: 'פעימות לדקה',
+    notSetProfile: 'לא הוגדר',
+    profileFooter: 'משמש רק להערכת קלוריות ואזורי דופק. נשמר בטלפון הזה ובקובצי הגיבוי, ולא נשלח לשום מקום.',
+    clearValue: 'ניקוי',
+    invalidRange: (lo: number, hi: number) => `מספר בין ${lo} ל־${hi}.`,
 
     plates: 'מוט ופלטות',
 
@@ -194,6 +245,14 @@ export const settingsStrings = defineStrings({
       `גיבוי מ־{date}: ${sessions === 1 ? 'אימון אחד' : '{sessions} אימונים'}, ${sets === 1 ? 'סט אחד' : '{sets} סטים'}, ${programs === 1 ? 'תוכנית אחת' : '{programs} תוכניות'}. כל מה שיש עכשיו במכשיר יוחלף.`,
     importConfirm: 'החלפת כל הנתונים',
     importDropped: (n: number) => (n === 1 ? 'סט אחד שלא שייך לאף אימון בקובץ לא ייובא.' : '{n} סטים שלא שייכים לאף אימון בקובץ לא ייובאו.'),
+    importActivities: (n: number) => (n === 1 ? 'בגיבוי יש גם פעילות אחת.' : 'בגיבוי יש גם {n} פעילויות.'),
+    importRemovesActivities: (n: number) =>
+      n === 1 ? 'בטלפון יש פעילות אחת שאינה בגיבוי הזה, והיא תימחק.' : 'בטלפון יש {n} פעילויות שאינן בגיבוי הזה, והן יימחקו.',
+    importRemovesLive: 'כולל הפעילות שמתבצעת עכשיו.',
+    importRemovesHeartRate: (n: number) =>
+      n === 1 ? 'גם רשומת דופק אחת שאינה בגיבוי תימחק.' : 'גם {n} רשומות דופק שאינן בגיבוי יימחקו.',
+    importRemovesRoutines: (n: number) =>
+      n === 1 ? 'גם שגרת מתיחות אחת שאינה בגיבוי תימחק.' : 'גם {n} שגרות מתיחות שאינן בגיבוי יימחקו.',
     importKeeps: 'השפה ({language}), יחידות המשקל ({units}) והמראה של המכשיר הזה לא ישתנו.',
     importTakesDisplay: 'השפה, יחידות המשקל והמראה יילקחו מהגיבוי.',
     importDone: 'הגיבוי שוחזר',

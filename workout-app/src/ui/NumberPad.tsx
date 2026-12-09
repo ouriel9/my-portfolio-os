@@ -374,6 +374,8 @@ export interface NumberPadDisplayProps {
   onClick?: () => void
   size?: 'num' | 'md'
   className?: string
+  /** false: no thousands separator (a year). */
+  grouping?: boolean
 }
 
 /**
@@ -391,6 +393,7 @@ export function NumberPadDisplay({
   onClick,
   size = 'num',
   className,
+  grouping,
 }: NumberPadDisplayProps) {
   const errorId = useId()
   const empty = value === ''
@@ -412,6 +415,7 @@ export function NumberPadDisplay({
         <Num
           value={empty ? placeholder || '–' : value}
           unit={unit}
+          grouping={grouping}
           condensed
           size={size === 'num' ? 'num' : 'inherit'}
           className={cn(size === 'num' ? 'font-bold' : 'text-title', empty ? 'text-ink-3' : 'text-ink')}

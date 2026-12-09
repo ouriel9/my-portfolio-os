@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
 import { setSettings, useSettings } from '@/app/settings'
-import { exportBackup, importBackup, type Backup, type CheckedBackup } from '@/core/repo'
+import { exportBackup, importBackup, type Backup, type CheckedBackup, type ImportImpact } from '@/core/repo'
 import { skipRest } from '@/features/timer/api'
 import { fmtDate, getLocale, useLocale, useStrings } from '@/i18n'
 import { success, warning } from '@/native/haptics'
@@ -25,7 +25,7 @@ import {
   readFileText,
   readStorageStatus,
   requestPersist,
-  summarizeBackup,
+  reviewImport,
   wipeAllData,
   type BackupSummary,
   type ImportErrorCode,
@@ -46,19 +46,25 @@ export function DataSection() {
   const fileRef = useRef<HTMLInputElement>(null)
   const [exportKind, setExportKind] = useState<ExportKind | null>(null)
   const [textOpen, setTextOpen] = useState(false)
-  const [pending, setPending] = useState<{ backup: Backup; summary: BackupSummary; droppedSets: number } | null>(null)
+  const [pending, setPending] = useState<{ backup: Backup; summary: BackupSummary; impact: ImportImpact; droppedSets: number } | null>(null)
   const [error, setError] = useState<ImportErrorCode | 'write' | null>(null)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const storage = useStorageStatus()
 
-  /** A checked backup (from a file or pasted text) → the confirm dialog. */
-  const review = ({ backup, droppedSets }: CheckedBackup) => setPending({ backup, summary: summarizeBackup(backup), droppedSets })
+  /**
+   * A checked backup (from a file or pasted text) → the confirm dialog, with what replace-all
+   * removes from this phone (v3: activities, heart rate, routines the file does not hold).
+   */
+  const review = async ({ backup, droppedSets }: CheckedBackup) => {
+    const { summary, impact } = await reviewImport(backup)
+    setPending({ backup, summary, impact, droppedSets })
+  }
 
   const onFile = async (file: File | undefined) => {
     if (!file) return
     setError(null)
     try {
-      review(parseBackupText(await readFileText(file)))
+      await review(parseBackupText(await readFileText(file)))
     } catch (e) {
       warning()
       setError(e instanceof ImportError ? e.code : 'damaged')
@@ -217,7 +223,10 @@ export function DataSection() {
         onOpenChange={setTextOpen}
         onBackup={(checked) => {
           setTextOpen(false)
-          review(checked)
+          review(checked).catch(() => {
+            warning()
+            setError('damaged')
+          })
         }}
       />
 
@@ -234,6 +243,27 @@ export function DataSection() {
                 sets: <Num value={pending.summary.sets} />,
                 programs: <Num value={pending.summary.programs} />,
               })}
+              {pending.summary.activities > 0 && (
+                <span className="mt-2 block">
+                  {fill(t.importActivities(pending.summary.activities), { n: <Num value={pending.summary.activities} /> })}
+                </span>
+              )}
+              {pending.impact.activitiesRemoved > 0 && (
+                <span className="mt-2 block font-medium text-ink" data-testid="import-removes">
+                  {fill(t.importRemovesActivities(pending.impact.activitiesRemoved), { n: <Num value={pending.impact.activitiesRemoved} /> })}
+                  {pending.impact.liveActivityRemoved && <> {t.importRemovesLive}</>}
+                </span>
+              )}
+              {pending.impact.heartRateRemoved > 0 && (
+                <span className="mt-2 block">
+                  {fill(t.importRemovesHeartRate(pending.impact.heartRateRemoved), { n: <Num value={pending.impact.heartRateRemoved} /> })}
+                </span>
+              )}
+              {pending.impact.routinesRemoved > 0 && (
+                <span className="mt-2 block">
+                  {fill(t.importRemovesRoutines(pending.impact.routinesRemoved), { n: <Num value={pending.impact.routinesRemoved} /> })}
+                </span>
+              )}
               {pending.droppedSets > 0 && (
                 <span className="mt-2 block">{fill(t.importDropped(pending.droppedSets), { n: <Num value={pending.droppedSets} /> })}</span>
               )}

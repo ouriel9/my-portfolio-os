@@ -9,7 +9,7 @@ import { useState } from 'react'
 import { resolveTheme, setSettings, useSettings } from '@/app/settings'
 import { useActiveProgram } from '@/app/hooks'
 import { routes } from '@/app/routes'
-import { WEEK_START, type Locale, type ThemePref, type Units, type WeekStartPref } from '@/core/types'
+import { WEEK_START, type DistanceUnit, type Locale, type SpeedUnit, type ThemePref, type Units, type WeekStartPref } from '@/core/types'
 import { BarAndPlatesGroup } from '@/features/tools/components/PlateSettings'
 import { defaultSetupKg } from '@/features/tools/plates'
 import { plateSettingsStrings } from '@/features/tools/strings'
@@ -19,7 +19,10 @@ import {
   CalculatorIcon,
   CalendarBlankIcon,
   ChartBarIcon,
+  GaugeIcon,
   MoonIcon,
+  RulerIcon,
+  SneakerMoveIcon,
   NoteIcon,
   ScalesIcon,
   SunIcon,
@@ -30,11 +33,12 @@ import { PageHeader } from '@/ui/PageHeader'
 import { AboutSection } from './components/AboutSection'
 import { ChoiceSheet } from './components/ChoiceSheet'
 import { DataSection } from './components/DataSection'
+import { ProfileSection } from './components/ProfileSection'
 import { WatchSection, WorkoutScreenRow } from './components/WatchSection'
 import { relocalizePrograms } from './relocalize'
 import { LANGUAGE_NAMES, settingsStrings } from './strings'
 
-type Picker = 'language' | 'units' | 'theme' | 'week' | null
+type Picker = 'language' | 'units' | 'theme' | 'week' | 'distance' | 'speed' | null
 
 /** The week-start picker's value: a day the lifter chose, else by language (WeekStartPref). */
 const weekPref = (v: WeekStartPref | undefined): WeekStartPref =>
@@ -64,6 +68,9 @@ export default function SettingsPage() {
         <ListGroup title={t.general}>
           <ListRow icon={<TranslateIcon />} label={t.language} detail={LANGUAGE_NAMES[s.locale]} chevron onClick={() => setPicker('language')} />
           <ListRow icon={<ScalesIcon />} label={t.units} detail={t.unitShort[s.units]} chevron onClick={() => setPicker('units')} />
+          {/* v3 (§10.1 row 15): distance and treadmill speed units. */}
+          <ListRow icon={<RulerIcon />} label={t.distance} detail={t.distanceShort[s.distanceUnit]} chevron onClick={() => setPicker('distance')} />
+          <ListRow icon={<SneakerMoveIcon />} label={t.treadmillSpeed} detail={t.speedNames[s.treadmillSpeedUnit]} chevron onClick={() => setPicker('speed')} />
           <ListRow
             icon={dark ? <MoonIcon /> : <SunIcon />}
             label={t.theme}
@@ -88,6 +95,13 @@ export default function SettingsPage() {
             description={t.rpeHelp}
             switch={{ checked: s.showRpe, onCheckedChange: (v) => void setSettings({ showRpe: v }) }}
           />
+          {/* v3 (§10.1 row 10): the 0–10 session effort after "Finish workout". */}
+          <ListRow
+            icon={<GaugeIcon />}
+            label={t.sessionEffort}
+            description={t.sessionEffortHelp}
+            switch={{ checked: s.askSessionEffort, onCheckedChange: (v) => void setSettings({ askSessionEffort: v }) }}
+          />
         </ListGroup>
 
         <TimerSettingsSection />
@@ -100,6 +114,8 @@ export default function SettingsPage() {
           <ListRow icon={<NoteIcon />} label={t.programs} detail={program?.name ?? (program === null ? t.noProgram : undefined)} href={routes.programs} />
           <ListRow icon={<CalculatorIcon />} label={t.tools} description={t.toolsHelp} href={routes.tools()} />
         </ListGroup>
+
+        <ProfileSection />
 
         <DataSection />
 
@@ -148,6 +164,23 @@ export default function SettingsPage() {
           { value: `${WEEK_START.monday}`, label: t.weekDays.mon },
         ]}
         onChoose={(v) => void setSettings({ weekStartsOn: weekPref(Number(v) as WeekStartPref) })}
+      />
+      <ChoiceSheet<DistanceUnit>
+        open={picker === 'distance'}
+        onOpenChange={close}
+        title={t.distance}
+        value={s.distanceUnit}
+        options={(['km', 'mi'] as const).map((v) => ({ value: v, label: t.distanceNames[v] }))}
+        onChoose={(distanceUnit) => void setSettings({ distanceUnit })}
+      />
+      <ChoiceSheet<SpeedUnit>
+        open={picker === 'speed'}
+        onOpenChange={close}
+        title={t.treadmillSpeed}
+        description={t.speedHelp}
+        value={s.treadmillSpeedUnit}
+        options={(['kmh', 'mph'] as const).map((v) => ({ value: v, label: t.speedNames[v] }))}
+        onChoose={(treadmillSpeedUnit) => void setSettings({ treadmillSpeedUnit })}
       />
     </>
   )

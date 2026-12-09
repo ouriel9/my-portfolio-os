@@ -33,6 +33,8 @@ export interface NumProps {
   placeholder?: string
   className?: string
   unitClassName?: string
+  /** false: no thousands separator (a year, "1990"). Default true ("4,240"). */
+  grouping?: boolean
 }
 
 const sizes: Record<NumSize, string> = {
@@ -87,10 +89,11 @@ export function Num({
   placeholder,
   className,
   unitClassName,
+  grouping = true,
 }: NumProps) {
   const hasUnit = unit != null && unit !== ''
   const rtl = useLocale() === 'he' && hasUnit
-  const text = formatNum(value, maxDecimals, sign, placeholder)
+  const text = grouping || value == null || value === '' ? formatNum(value, maxDecimals, sign, placeholder) : String(value)
   return (
     <bdi
       dir={rtl ? 'rtl' : 'ltr'}
