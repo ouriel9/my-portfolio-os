@@ -33,7 +33,7 @@ import {
 } from '../lib/draft'
 import type { ActivityIssue, ActivityIssueField } from '../lib/validate'
 import { activityStrings } from '../strings'
-import { ChoiceChips, ClockField, NumberField, type ClockPart } from './fields'
+import { ChoiceChips, ClockField, NumberField, WarningLine, type ClockPart } from './fields'
 
 export interface TypeFieldsProps {
   d: ActivityDraft
@@ -160,13 +160,18 @@ function RunFields(p: TypeFieldsProps) {
       {/* Pace or speed: one value typed either way, the other follows (as on the treadmill). */}
       <div className="grid grid-cols-2 gap-3">
         <ClockField
-          label={<PaceLabel unit={distanceUnit} />}
+          // Half a row: "calculated" sits with the label, not at the cell's end next to "Speed".
+          label={
+            <>
+              <PaceLabel unit={distanceUnit} />
+              {derived === 'pace' && <span className="ms-2 text-caption text-ink-3">{t.calculated}</span>}
+            </>
+          }
           value={d.paceSecPerKm != null ? paceInUnit(d.paceSecPerKm, distanceUnit) : null}
           onChange={(v) => update((x) => setRunField(x, 'pace', v != null ? paceFromUnit(v, distanceUnit) : null))}
           parts={['m', 's']}
           partLabels={parts}
           derived={derived === 'pace'}
-          trailing={derived === 'pace' ? <span className="text-caption text-ink-3">{t.calculated}</span> : undefined}
         />
         <NumberField
           label={t.speed}
@@ -286,8 +291,9 @@ function TreadmillFields(p: TypeFieldsProps) {
   )
 }
 
+/** A segment's soft warning: the same icon and words as every other field's (never colour alone). */
 function WarningText({ children }: { children: ReactNode }) {
-  return <p className="text-caption text-ink-2">{children}</p>
+  return <WarningLine>{children}</WarningLine>
 }
 
 /* ───────────────────────── Tennis ───────────────────────── */
