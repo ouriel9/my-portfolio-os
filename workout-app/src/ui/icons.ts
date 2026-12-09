@@ -128,6 +128,10 @@ export {
   HeartbeatIcon,
   GaugeIcon,
   UserCircleIcon,
+  // v3 workout screen (V3-WORKOUT-UX §3): heart-rate chip, end of a hold, the GO pill
+  HeartIcon,
+  StopIcon,
+  HourglassMediumIcon,
 } from '@phosphor-icons/react'
 
 export interface DirIconProps extends IconProps {
