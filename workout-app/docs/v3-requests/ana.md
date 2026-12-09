@@ -107,3 +107,36 @@
 - Status: applied in 1f8ee34 (ANA-R mounted it, `SettingsPage.tsx` committed alone); the e2e test runs
   unskipped and finds the switch inside the Training group.
 
+
+## Skull-crusher cue: "slightly past parallel" contradicts "above the hairline"
+- What: the `lying-ez-bar-skull-crusher` cue gives two different bottoms in one paragraph. "Stop when
+  the forearms are slightly past parallel to the floor" means about 76–91° of elbow flexion, because
+  the arms are tilted 14° back. "A few centimetres above the hairline or slightly behind the head"
+  needs about 120°, with the forearms about 45° past parallel.
+- Where: `docs/research/cues/lying-ez-bar-skull-crusher.json`, the "lower to the hairline" cue (EN and
+  HE). The clip is `src/demo3d/clips/lying-ez-bar-skull-crusher.ts`.
+- Why: the clip-accuracy audit (V3-SPEC §8.8, `docs/v3-research/clip-audit.md` §5). The clip follows
+  the hairline sentence, and its `elbowFlex end` check (76…91°) is waived until the text agrees.
+- Proposal: keep the hairline, which gives the longer stretch the cue argues for, and reword the stop
+  to "Stop when the forearms point clearly down past parallel, the bar a few centimetres above the
+  hairline, and you feel a strong stretch in the back of the arm." Then the check becomes
+  `elbowFlex end 110…130`, and the clip owner removes the waiver (`rom.test.ts` fails until then).
+- Status: open
+
+## Decline bench (improvised): feet on the floor force about 45° of hip extension
+- What: the setup text has the feet "wide on the floor on either side of the plate stack, knees bent
+  about 80–90°". With the bench's foot end about 31 cm up, the hip joint sits about 70 cm above the
+  floor and the pelvis is 13° head-down. Even with vertical shins, the thigh drops about 27° below
+  horizontal. The hip is then extended at least about 45° (computed), well past the normal 20–30°.
+  Arching the back only moves that extension into the spine (about −40°).
+- Where: `docs/research/cues/decline-barbell-bench-press.json`, the setup card and the
+  "lock-feet-first" cue (EN and HE). The clip is `src/demo3d/clips/decline-barbell-bench-press.ts`.
+- Why: the clip-accuracy audit (V3-SPEC §8.8, `docs/v3-research/clip-audit.md` §5). The clip's
+  `hipFlex all` check (−30…125°) is waived because no pose that follows the setup text is inside the
+  normal hip and spine ranges.
+- Proposal: raise the feet for the improvised set-up. For example: "feet flat on a stable step or a
+  second plate stack about as high as the first, on either side of the bench, knees bent about
+  80–90° (or hook them under the rollers of a dedicated decline bench)". Raising the knees about
+  30 cm brings the hip near neutral, at about 0–10° of extension (computed). The clip owner then
+  re-poses the legs and props and removes the waiver.
+- Status: open
