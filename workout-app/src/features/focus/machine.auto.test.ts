@@ -276,6 +276,22 @@ describe('SET_HOLD (absolute)', () => {
     expect(run(h, { type: 'SET_HOLD', setId: 'cR', holdSec: -4, at: T0 + 6 * S }).state.cursor.holdSec).toBe(1)
   })
 
+  it('the watch’s phase key: a countdown’s +10 s that arrives after the hold started changes nothing (and the other way round)', () => {
+    const h = holdingCR().state // the countdown before cR (5 s) ran out and cR's hold started
+    const cmd = (c: NativeCommand['c'], more: Partial<NativeCommand> = {}): NativeCommand => ({ c, at: T0, seq: 1, source: 'watch', ...more })
+    expect(focusReducer(plan, h, { type: 'SET_HOLD', setId: 'cR', holdSec: 15, at: T0 + 6 * S, phase: 'rest' }).state).toBe(h)
+    expect(run(h, { type: 'SET_HOLD', setId: 'cR', holdSec: 40, at: T0 + 6 * S, phase: 'working' }).state.cursor.holdSec).toBe(40)
+    const p = prepared().state
+    expect(focusReducer(plan, p, { type: 'SET_HOLD', setId: 'cR', holdSec: 40, at: T0 + 2 * S, phase: 'working' }).state).toBe(p)
+    // the queued native command carries it as ph (V3-CONTRACTS §14.2); without ph, today's rule
+    const replay = (ph?: 'w' | 'r') =>
+      focusReducer(plan, h, { type: 'NATIVE', at: T0 + 7 * S, commands: [cmd('setHold', { id: 'cR', v: 40, at: T0 + 6 * S, ...(ph ? { ph } : {}) })] }).state.cursor.holdSec
+    expect(replay('r')).toBeUndefined()
+    expect(replay('w')).toBe(40)
+    expect(replay()).toBe(40)
+    expect(nativeToEvent(cmd('setHold', { v: 40, id: 'cR', ph: 'r' }), 'working')).toEqual({ type: 'SET_HOLD', setId: 'cR', holdSec: 40, at: T0, phase: 'rest' })
+  })
+
   it('in a countdown it sets the countdown’s length from its start', () => {
     const s = run(prepared().state, { type: 'SET_HOLD', setId: 'cR', holdSec: 15, at: T0 + 2 * S }).state
     expect(s.cursor).toMatchObject({ phase: 'rest', restSec: 15, restEndsAt: T0 + 15 * S })

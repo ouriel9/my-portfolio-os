@@ -355,7 +355,8 @@ export const UNDO_LIMIT = 30
  *  - log (v3):  LOG of the set `id` (r = reps to log instead of the GO target)
  *  - next (v3): SET_NEXT of the set `id` (r / w = the GO target's absolute reps / load)
  *  - pause / resume (phase 4, auto pace): PAUSE / RESUME
- *  - setHold (phase 4): SET_HOLD of the set `id`, v = the new total seconds (absolute)
+ *  - setHold (phase 4): SET_HOLD of the set `id`, v = the new total seconds (absolute); `ph` (the
+ *    watch's phase key, 'w' hold / 'r' countdown) applies it only in that phase
  *  - autoEnd / autoStart (phase 4): AUTO 'end' / 'start' of the set `id` (the watch's ae / as)
  * v3: `reps`, `adjustRest` and `undo` may name their set with `id` (reps / undo: the logged set;
  * adjustRest: the cursor set); a command naming another set does nothing.
@@ -393,6 +394,8 @@ export interface NativeCommand {
   r?: number
   /** v3 `next`: the GO target's absolute load, kg (null = no load). */
   w?: number | null
+  /** `setHold` from the watch: the phase the +10 s was meant for ('w' hold, 'r' countdown; V3-CONTRACTS §14.2). */
+  ph?: 'w' | 'r'
 }
 
 export type FocusEvent =
@@ -419,7 +422,7 @@ export type FocusEvent =
   | { type: 'PAUSE'; at: number }
   | { type: 'RESUME'; at: number }
   /** Absolute: the hold's (or the countdown's) new total, seconds. No-op unless the cursor is on `setId`. */
-  | { type: 'SET_HOLD'; setId: string; holdSec: number; at: number }
+  | { type: 'SET_HOLD'; setId: string; holdSec: number; at: number; phase?: 'working' | 'rest' }
   /** The hold reached its target ('end') or the countdown reached 0 ('start'). Idempotent. */
   | { type: 'AUTO'; at: number; setId: string; edge: 'end' | 'start' }
   /** `ready` → the item's get-ready countdown (its transitionSec). */
@@ -1064,6 +1067,8 @@ function setHold(plan: FocusPlan, state: FocusState, ev: Extract<FocusEvent, { t
   const c = state.cursor
   const set = currentSet(plan, state)
   if (!set || ev.setId !== c.setId || !Number.isFinite(ev.holdSec) || !isAutoSet(plan, set)) return NOOP(state)
+  // The watch's +10 s names its phase: one meant for the countdown never lands on the hold the phone started meanwhile.
+  if (ev.phase != null && ev.phase !== c.phase) return NOOP(state)
   const sec = Math.max(1, Math.min(HOLD_MAX_SEC, Math.round(ev.holdSec)))
   if (c.phase === 'working') return sec === holdTarget(set, c) ? NOOP(state) : edited(state, { ...c, holdSec: sec }, ev.at)
   if (c.phase === 'rest') {
@@ -1156,7 +1161,8 @@ export function nativeToEvent(cmd: NativeCommand, phase: FocusPhase): Exclude<Fo
     case 'resume':
       return { type: 'RESUME', at }
     case 'setHold':
-      return cmd.v != null && cmd.id != null ? { type: 'SET_HOLD', setId: cmd.id, holdSec: cmd.v, at } : null
+      if (cmd.v == null || cmd.id == null) return null
+      return cmd.ph ? { type: 'SET_HOLD', setId: cmd.id, holdSec: cmd.v, at, phase: cmd.ph === 'w' ? 'working' : 'rest' } : { type: 'SET_HOLD', setId: cmd.id, holdSec: cmd.v, at }
     case 'autoEnd':
       return cmd.id != null ? { type: 'AUTO', at, setId: cmd.id, edge: 'end' } : null
     case 'autoStart':

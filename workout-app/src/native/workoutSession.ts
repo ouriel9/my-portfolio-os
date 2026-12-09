@@ -460,6 +460,8 @@ export interface WatchCommandMessage {
   rv: number
   /** v3 `log` / `nreps` (phase 4: `hold`, `ae`, `as`): the step key of the set the watch showed. */
   sk?: number
+  /** `hold`: the phase the +10 s was pressed in ('w' hold, 'r' countdown); absent from an older watch app. */
+  ph?: 'w' | 'r'
 }
 
 /** watch → phone on app start: asks for a 'state' message. */
@@ -480,7 +482,7 @@ export interface WatchByeMessage {
  * queue). `log` / `nreps` name their set by `sk`, mapped through the plan: a key the plan does not
  * know (a stale watch) drops the command, so it can never log another set.
  */
-export function watchCommandToNative(msg: WatchCommandMessage, plan?: Pick<SessionPlan, 'steps'> | null): Pick<NativeCommand, 'c' | 'v' | 'id' | 'r'> | null {
+export function watchCommandToNative(msg: WatchCommandMessage, plan?: Pick<SessionPlan, 'steps'> | null): Pick<NativeCommand, 'c' | 'v' | 'id' | 'r' | 'ph'> | null {
   switch (msg.c) {
     case 'start':
     case 'finish':
@@ -504,7 +506,8 @@ export function watchCommandToNative(msg: WatchCommandMessage, plan?: Pick<Sessi
       return { c: msg.c }
     case 'hold': {
       const id = setIdForStepKey(plan, msg.sk)
-      return id && typeof msg.v === 'number' && Number.isFinite(msg.v) && msg.v >= 1 ? { c: 'setHold', id, v: Math.round(msg.v) } : null
+      if (!id || typeof msg.v !== 'number' || !Number.isFinite(msg.v) || msg.v < 1) return null
+      return msg.ph === 'w' || msg.ph === 'r' ? { c: 'setHold', id, v: Math.round(msg.v), ph: msg.ph } : { c: 'setHold', id, v: Math.round(msg.v) }
     }
     case 'ae':
     case 'as': {

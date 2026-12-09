@@ -96,6 +96,7 @@ export function parseCommands(raw: unknown): NativeCommand[] {
     if (typeof id === 'string' && id) cmd.id = id
     if (finite(r)) cmd.r = r
     if (w === null || finite(w)) cmd.w = w
+    if (item.ph === 'w' || item.ph === 'r') cmd.ph = item.ph
     // A v3 command without the set it names could act on whatever set is current: dropped.
     if ((c === 'log' || c === 'next' || c === 'setHold' || c === 'autoEnd' || c === 'autoStart') && cmd.id == null) continue
     if (c === 'next' && cmd.r === undefined && cmd.w === undefined) continue

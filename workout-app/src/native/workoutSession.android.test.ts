@@ -115,6 +115,16 @@ describe('parseCommands', () => {
     ])
   })
 
+  it('keeps the watch hold’s phase key (w / r) and drops any other', () => {
+    const out = parseCommands([
+      { c: 'setHold', id: 'a2', v: 20, ph: 'r', at: 10, seq: 1, source: 'watch' },
+      { c: 'setHold', id: 'a2', v: 40, ph: 'w', at: 11, seq: 2, source: 'watch' },
+      { c: 'setHold', id: 'a2', v: 50, ph: 'working', at: 12, seq: 3, source: 'watch' },
+    ])
+    expect(out.map((c) => c.ph)).toEqual(['r', 'w', undefined])
+    expect('ph' in out[2]).toBe(false)
+  })
+
   it('anything that is not an array is no commands', () => {
     expect(parseCommands(undefined)).toEqual([])
     expect(parseCommands({ c: 'start' })).toEqual([])

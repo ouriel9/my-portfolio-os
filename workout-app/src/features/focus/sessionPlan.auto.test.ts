@@ -158,7 +158,7 @@ describe('toWatchState (auto pace, V3-CONTRACTS §14.3)', () => {
 
 describe('watchCommandToNative (auto pace)', () => {
   const sp = toSessionPlan(plan, prep(), opts)
-  const cmd = (c: 'pause' | 'resume' | 'hold' | 'ae' | 'as', more: { v?: number; sk?: number } = {}) => watchCommandToNative({ t: 'cmd', p: 1, c, rv: 3, ...more }, sp)
+  const cmd = (c: 'pause' | 'resume' | 'hold' | 'ae' | 'as', more: { v?: number; sk?: number; ph?: 'w' | 'r' } = {}) => watchCommandToNative({ t: 'cmd', p: 1, c, rv: 3, ...more }, sp)
 
   it('pause / resume; hold → setHold of the set sk names (absolute, ≥ 1 s); ae / as → the auto edges', () => {
     expect(cmd('pause')).toEqual({ c: 'pause' })
@@ -167,6 +167,8 @@ describe('watchCommandToNative (auto pace)', () => {
     expect(cmd('hold', { v: 0, sk: 0 })).toBeNull()
     expect(cmd('hold', { v: 40, sk: 999 })).toBeNull()
     expect(cmd('hold', { sk: 0 })).toBeNull()
+    expect(cmd('hold', { v: 40, sk: 0, ph: 'r' })).toEqual({ c: 'setHold', id: 'hR', v: 40, ph: 'r' }) // the phase it was pressed in
+    expect(cmd('hold', { v: 40, sk: 0, ph: 'x' as 'w' })).toEqual({ c: 'setHold', id: 'hR', v: 40 })
     expect(cmd('ae', { sk: 1 })).toEqual({ c: 'autoEnd', id: 'hL' })
     expect(cmd('as', { sk: 100 })).toEqual({ c: 'autoStart', id: 'p1' })
     expect(cmd('as', { v: 100 })).toEqual({ c: 'autoStart', id: 'p1' }) // the step key in v (§5.4's table)
