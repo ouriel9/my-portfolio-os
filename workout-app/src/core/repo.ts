@@ -82,6 +82,8 @@ export const DEFAULT_SETTINGS: Settings = {
   earbudChime: true,
   debugForceLive: false,
   garminRecord: true,
+  watchHeartRate: true,
+  openWatchApp: true,
   // Off until the lifter connects Health Connect; run, treadmill and tennis are added at once (decision 11).
   healthConnectImport: Object.freeze({ enabled: false, auto: ['run', 'treadmill', 'tennis'], walks: false }) as Settings['healthConnectImport'],
   // v3 stretching (§9, §10.4): the modified sleeper is opt-in; dominantHand / backhand stay unset until asked.
@@ -125,6 +127,8 @@ export function withSettingsDefaults(row?: Partial<Settings> | null): Settings {
   s.earbudChime = bool(r.earbudChime, DEFAULT_SETTINGS.earbudChime)
   s.debugForceLive = bool(r.debugForceLive, DEFAULT_SETTINGS.debugForceLive)
   s.garminRecord = bool(r.garminRecord, DEFAULT_SETTINGS.garminRecord)
+  s.watchHeartRate = bool(r.watchHeartRate, DEFAULT_SETTINGS.watchHeartRate)
+  s.openWatchApp = bool(r.openWatchApp, DEFAULT_SETTINGS.openWatchApp)
   s.healthConnectImport = healthConnectImportOf(r.healthConnectImport)
   s.stretchSleeper = bool(r.stretchSleeper, DEFAULT_SETTINGS.stretchSleeper)
   s.guidedTicks = bool(r.guidedTicks, DEFAULT_SETTINGS.guidedTicks)

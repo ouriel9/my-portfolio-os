@@ -67,6 +67,13 @@ describe('workout-screen settings (§6.2, §6.4 migration)', () => {
     await repo.updateSettings({ notificationStyle: 'live', earbudChime: false, debugForceLive: true, garminRecord: false }, d)
     expect(await repo.getSettings(d)).toMatchObject({ notificationStyle: 'live', earbudChime: false, debugForceLive: true, garminRecord: false })
   })
+
+  it('Garmin 2b: heart rate from the watch and the open request are on by default; a wrong type reads as on; off sticks', async () => {
+    expect(await repo.getSettings(d)).toMatchObject({ watchHeartRate: true, openWatchApp: true })
+    expect(repo.withSettingsDefaults({ id: 'app', watchHeartRate: 'no' as never, openWatchApp: 0 as never })).toMatchObject({ watchHeartRate: true, openWatchApp: true })
+    await repo.updateSettings({ watchHeartRate: false, openWatchApp: false }, d)
+    expect(await repo.getSettings(d)).toMatchObject({ watchHeartRate: false, openWatchApp: false, garminRecord: true })
+  })
 })
 
 const program = (): Program => ({
