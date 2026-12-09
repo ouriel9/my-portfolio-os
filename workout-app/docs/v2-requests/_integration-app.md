@@ -23,7 +23,7 @@ Commits made in this lane:
 - `95ac571`: segmented labels wrap at large text before the row scrolls.
 - `c26d61b`: an unknown rest load has no minus beside its dash.
 - `908c1d8`: this ledger.
-- (next): the watch gets a corrected time held at once (INT-NATIVE's HANDOFF), and this ledger's update.
+- `d1e923e`: the watch gets a corrected time held at once (INT-NATIVE's HANDOFF), and this ledger's update.
 
 ## schedule.md
 
@@ -96,7 +96,7 @@ These belong to the content lane, and `_integration-content.md` records each ite
 
 | From | Item | Outcome |
 |---|---|---|
-| INT-NATIVE (`_integration-native.md`, "HANDOFF") | The native push in `useFocusController.ts` sent `update` only when the `FocusState` object changed, so a time held corrected in the details screen during the rest (a DB write only) reached the watch at the next state change | **Done** in the commit after `908c1d8`. The push now keeps the last plan JSON, snapshot JSON and state. It sends `start` on a new plan, and `update` on a new state **or** a changed snapshot. The decision is the pure `nativePush(last, plan, snap, state)` in `src/features/focus/controller.ts`, and the hook calls it. Tests: "nativePush (what the native session is sent)" in `controller.test.ts`. |
+| INT-NATIVE (`_integration-native.md`, "HANDOFF") | The native push in `useFocusController.ts` sent `update` only when the `FocusState` object changed, so a time held corrected in the details screen during the rest (a DB write only) reached the watch at the next state change | **Done** in `d1e923e`. The push now keeps the last plan JSON, snapshot JSON and state. It sends `start` on a new plan, and `update` on a new state **or** a changed snapshot. The decision is the pure `nativePush(last, plan, snap, state)` in `src/features/focus/controller.ts`, and the hook calls it. Tests: "nativePush (what the native session is sent)" in `controller.test.ts`. |
 | INT-NATIVE | schedule.md §5 contract table and `reminders.ts` on the reserved block | INT-NATIVE did both itself (`1271ca4`, `fea1d4a`). |
 
 ## Known gaps given to this lane
