@@ -32,6 +32,7 @@ describe('reserved notification ids and request codes', () => {
     // The known anchors.
     expect(found).toContainEqual({ file: 'RestTimerNotifications.java', n: 7302, block: 'restTimer' })
     expect(found).toContainEqual({ file: 'WorkoutNotifications.java', n: 7401, block: 'workoutSession' })
+    expect(found).toContainEqual({ file: 'WorkoutNotifications.java', n: 7406, block: 'workoutSession' })
   })
 
   it('training-day reminders use exactly their block', () => {
