@@ -173,6 +173,10 @@ export interface FocusController {
   prSets: ReadonlySet<string>
   /** v3: what the snapshot carries about the logged set beyond the machine (record, more than last time). */
   extras: SnapshotExtras | undefined
+  /** v3: this workout's number in its week (DONE), null when unknown. */
+  weekNo: number | null
+  /** v3: station memo items per exerciseId (the station card). */
+  memos: ReadonlyMap<string, readonly ExerciseMemoItem[]>
   discard: () => Promise<void>
   /** Called before the screen navigates away for good (finish / discard): no redirect to Train. */
   leaving: boolean
@@ -982,6 +986,8 @@ export function useFocusController(session: Session): FocusController {
     later,
     prSets,
     extras,
+    weekNo: weekNo ?? null,
+    memos,
     discard,
     leaving,
   }

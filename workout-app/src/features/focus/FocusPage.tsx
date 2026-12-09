@@ -11,10 +11,10 @@ import { useEffect, useReducer } from 'react'
 import { Redirect, useParams } from 'wouter'
 import { useActiveSession } from '@/app/hooks'
 import { routes } from '@/app/routes'
+import { useSettings } from '@/app/settings'
 import type { Session } from '@/core/types'
-import { useKeepAwake } from '@/features/timer/useKeepAwake'
-import { PRBanner } from '@/features/workout/components/PRBanner'
 import { useStrings } from '@/i18n'
+import { acquireKeepAwake } from '@/native/keepAwake'
 import { Skeleton } from '@/ui/Skeleton'
 import { FocusDetails } from './FocusDetails'
 import { FocusMain } from './FocusMain'
@@ -45,14 +45,20 @@ function NoSession() {
 
 function FocusSession({ session, view }: { session: Session; view: 'main' | 'details' }) {
   const c = useFocusController(session)
-  useKeepAwake(true)
+  // v3 (§3.9): the screen stays on per settings.screenAwake (FocusMain: smart / always / off); the
+  // details screen is a reading screen and keeps it on while open. Records show on the logged card.
+  useDetailsAwake(view === 'details')
   if (!c.ready) return <FocusSkeleton />
-  return (
-    <>
-      {view === 'details' ? <FocusDetails session={session} c={c} /> : <FocusMain session={session} c={c} />}
-      <PRBanner notice={c.prNotice} onDismiss={c.dismissPr} />
-    </>
-  )
+  return view === 'details' ? <FocusDetails session={session} c={c} /> : <FocusMain session={session} c={c} />
+}
+
+function useDetailsAwake(on: boolean) {
+  const mode = useSettings().screenAwake ?? 'smart'
+  const active = on && mode !== 'off'
+  useEffect(() => {
+    if (!active) return
+    return acquireKeepAwake()
+  }, [active])
 }
 
 function FocusSkeleton() {

@@ -1,275 +1,498 @@
 /**
- * The focus main screen (spec §5): one exercise, one set, one big button.
+ * The v3 focus screen (V3-WORKOUT-UX §3): an owner mid-set, sweaty, one hand, glancing for under a
+ * second, always sees what to do next and logs a set with one tap.
  *
- *   top bar      minimise · elapsed + "Exercise 3/8 · 11/32 sets" · ⋯ menu, segmented progress
- *   header       exercise name (auto-fit, 2 lines), "Set 2 of 4" + dots, compact setup line
- *   hero         ready: target · working: set timer · rest: countdown → overtime
- *   rest extras  +30 / end rest, the next set's range + last time, quick entry for the set just logged
- *   bottom       the big button (the lower ~55–60 % of the screen where it fits), undo chip, details handle
+ *   top bar 48       "A · 23:41 · 11/32" · ⌄ · (2b) ♥ chip · kcal
+ *   watch strip 32   (2b) only while the recording waits for the watch app
+ *   ticks 4          one per set
+ *   exercise 54/46   name + "סט 3 מתוך 4 ●●◐○" (REST · next exercise: "✓ התרגיל הושלם · …")
+ *   state label      מנוחה / עוד רגע / ▶ עכשיו / החזקה
+ *   (station card)   REST · next exercise, GO · intro
+ *   hero             REST: the time left · GO: the target · HOLD: the hold's clock
+ *   time bar 8       REST and HOLD
+ *   sub-line         "הבא: … · בפעם הקודמת …" / late / started
+ *   (2b) recovery    REST
+ *   rest pills       [פחות 15 שנ׳] [עוד 30 שנ׳]
+ *   logged card      the set just logged, correctable
+ *   primary button   clamp(176px, 26vh, 240px): ONE action, LOG (tonal in REST, green in GO)
+ *   utility row 56   ↶ ביטול · פרטים ⌃ · ⋯ עוד
  *
- * The 3D demo sits behind a solid scrim in the upper part and never takes a touch.
+ * Every zone keeps its place; on a short screen the shrink order of §3.1 applies and nothing
+ * scrolls. The display state is the same `liveView` the card and the watch show.
  */
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
+import { useLatestBodyweight } from '@/app/hooks'
 import { goBack } from '@/app/navigation'
 import { routes } from '@/app/routes'
 import { useSettings } from '@/app/settings'
-import type { ExerciseDef, Session } from '@/core/types'
-import { useExerciseLookup } from '@/data/library'
-import { SetupCardView } from '@/features/exercises/components/SetupCardView'
-import { useLargeText } from '@/features/timer/useLargeText'
-import { FinishSheet } from '@/features/workout/components/FinishSheet'
+import { traitsOf } from '@/core/stats'
+import type { Session } from '@/core/types'
+import { useExerciseLookup, useSelectableExercises } from '@/data/library'
 import { ActivitySheet } from '@/features/activities/components/ActivitySheet'
-import { useNow } from '@/features/workout/hooks'
-import { tpl } from '@/features/workout/tpl'
-import { useL, useStrings } from '@/i18n'
-import { Button } from '@/ui/Button'
+import { ExercisePickerSheet } from '@/features/exercises/components/ExercisePickerSheet'
+import { FinishSheet } from '@/features/workout/components/FinishSheet'
+import { LoadText, VolumeText } from '@/features/workout/components/LoadText'
+import { liveTotals } from '@/features/workout/logic'
+import { tpl, tplText } from '@/features/workout/tpl'
+import { useL, useLocale, useStrings } from '@/i18n'
+import { success, tap as tapHaptic } from '@/native/haptics'
+import { acquireKeepAwake } from '@/native/keepAwake'
+import { cn } from '@/ui/cn'
+import { Duration, formatClock } from '@/ui/Duration'
+import { CaretDownIcon, CheckCircleIcon, CheckIcon, PlayIcon, StopIcon } from '@/ui/icons'
+import { IconButton } from '@/ui/IconButton'
+import { useReducedMotion } from '@/ui/motion'
 import { Num } from '@/ui/Num'
+import { useUnits } from '@/ui/units'
 import { useTopBarInset } from '@/ui/useStickyActionInset'
-import { needsWeight, startingLoadKg } from './controller'
 import { AdjustSheet, type AdjustField } from './components/AdjustSheet'
+import { DoneGarmin } from './components/DoneGarmin'
 import { DoneView } from './components/DoneView'
-import { FocusBackdrop } from './components/FocusBackdrop'
-import { FocusMenu, JumpSheet } from './components/FocusMenu'
-import { BigClock, BigLoad, FitLine, MetaLine } from './components/Hero'
-import { Load, useLoadText } from './components/Load'
-import { DetailsHandle, ExerciseName, MainButton, RestBar, SetDots, TopBar, UndoChip } from './components/parts'
-import { RestPanel } from './components/RestPanel'
-import type { FocusPlan, FocusValues, PlanExercise, PlanSet } from './machine'
-import { focusStrings } from './strings'
+import { FocusMenu, JumpSheet, ReplaceSheet } from './components/FocusMenu'
+import { HrChip, KcalChip, useFocusLive, WatchStrip } from './components/GarminChips'
+import { ClockHero, LoadHero } from './components/Hero'
+import { Load } from './components/Load'
+import { LoggedCard } from './components/LoggedCard'
+import { ExerciseBlock, LiveRegion, NARROW_PX, ProgressTicks, RestPills, StateLabel, TimeBar, useViewport, type LabelTone } from './components/parts'
+import { PlausibilitySheet, type PlausibilityAsk } from './components/PlausibilitySheet'
+import { RecoveryRow } from './components/RecoveryRow'
+import { SamsungTip } from './components/SamsungTip'
+import { StationCard } from './components/StationCard'
+import { UtilityRow } from './components/UtilityRow'
 import type { Transition } from './controller'
+import { liveView } from './liveView'
+import { progress, type FocusPlan, type FocusState, type FocusValues, type PlanExercise, type PlanSet } from './machine'
+import { focusScreen, MAX_SHRINK, spokenRest, type FocusScreen } from './screen'
+import { toSessionPlan, toSnapshot } from './sessionPlan'
+import { focusStrings } from './strings'
 import type { FocusController } from './useFocusController'
-import { lastLoggedSet, mainButtonPx, mainView, type MainView } from './view'
+import { lastLoggedSet, lastTimeMoment, plausibilityRef, repsPlausibility, undoSourceKey, weightPlausibility } from './view'
 
-type Prompt = { kind: 'finish' } | { kind: 'adjust' } | null
+type T = (typeof focusStrings)['en']
+
+/** What the keypad edits: the GO target (SET_NEXT) or the set just logged (SET_WEIGHT / SET_REPS). */
+type Adjust = { target: 'go' | 'logged'; setId: string; fields: AdjustField[]; initial: FocusValues; firstField?: AdjustField } | null
+type Plaus = { ask: PlausibilityAsk; apply: (v: number) => void; edit: () => void } | null
+
+/** The smart screen-awake window after any tap (§3.9). */
+const TAP_AWAKE_MS = 10_000
 
 export function FocusMain({ session, c }: { session: Session; c: FocusController }) {
   const t = useStrings(focusStrings)
   const L = useL()
-  const lookup = useExerciseLookup()
+  const locale = useLocale()
+  const units = useUnits()
   const settings = useSettings()
-  const startKg = (def: ExerciseDef | undefined) => (def ? startingLoadKg(def, settings.barKg, settings.units) : 0)
+  const lookup = useExerciseLookup()
+  const allExercises = useSelectableExercises()
+  const bw = useLatestBodyweight() ?? null
+  const reduced = useReducedMotion()
   const [, navigate] = useLocation()
-  // v3: "Add cardio" (the type picker, linked to this workout).
-  const [cardio, setCardio] = useState(false)
   const plan = c.plan!
   const state = c.state!
-  const tick = useNow(1000)
-  const woke = useWakeAt(state.cursor.phase === 'rest' ? state.cursor.restEndsAt : undefined)
-  // Never older than the state on screen or the rest's end: right after a change (end rest) the
-  // button must not wait for the next 1 s tick (the hero, on its own 250 ms clock, already shows it).
-  const view = mainView(plan, state, Math.max(tick, woke, state.updatedAt))
-  const exercise = view.exercise
-  const info = c.info[view.exerciseIndex]
-  const ex = info?.ex
+  const { w, h } = useViewport()
+  const narrow = w < NARROW_PX
+  const live = useFocusLive()
 
+  /* ── the model: the same display state the card and the watch get ── */
+  const sp = useMemo(
+    () => toSessionPlan(plan, state, { units, locale, watchLanguage: locale, mediaControl: false, garmin: false }),
+    [plan, state, units, locale],
+  )
+  const snap = useMemo(() => toSnapshot(plan, state, c.extras), [plan, state, c.extras])
+  const now = useAlignedNow(clockAnchor(state, plan))
+  const lv = liveView(sp, snap, now)
+  const s = focusScreen(plan, state, lv, now, snap.logged?.durationSec ?? null)
+  const ex = s.exercise
+  const info = s.set ? c.info[s.set.exerciseIndex] : undefined
+
+  /* ── sheets ── */
   const [menu, setMenu] = useState(false)
   const [jump, setJump] = useState(false)
   const [finish, setFinish] = useState(false)
-  const [prompt, setPrompt] = useState<Prompt>(null)
+  const [cardio, setCardio] = useState(false)
+  const [replace, setReplace] = useState(false)
+  const [search, setSearch] = useState(false)
+  const [adjust, setAdjust] = useState<Adjust>(null)
+  const [plaus, setPlaus] = useState<Plaus>(null)
+  const sheetOpen = menu || jump || finish || cardio || replace || search || adjust != null || plaus != null
 
+  /* ── screen awake (§3.9): smart = holds, sheets and 10 s after a tap; always; off ── */
+  const [tapAt, setTapAt] = useState(0)
+  const tapFresh = useFreshUntil(tapAt + TAP_AWAKE_MS)
+  const mode = settings.screenAwake ?? 'smart'
+  const awake = mode === 'always' || (mode === 'smart' && (s.kind === 'hold' || sheetOpen || tapFresh))
+  useEffect(() => {
+    if (!awake) return
+    return acquireKeepAwake()
+  }, [awake])
+  const onAnyTap = () => {
+    const n = Date.now()
+    if (n - tapAt > 1000) setTapAt(n)
+  }
+
+  /* ── moments: last 10 haptic, the LOG check, the live region ── */
+  const vibrate = settings.restVibration
+  const last10Key = s.kind === 'rest' && s.lv.last10 ? `${state.cursor.setId}|${state.cursor.restEndsAt}` : null
+  useEffect(() => {
+    if (last10Key && vibrate && document.visibilityState === 'visible') tapHaptic()
+  }, [last10Key, vibrate])
+  const [flashAt, setFlashAt] = useState(0)
+  const flashing = useFreshUntil(flashAt + 400)
+  const announce = useAnnouncement(s, t)
+
+  /* ── the shrink order (§3.1): grow the level until the column fits, never scroll ── */
+  const col = useRef<HTMLDivElement>(null)
+  const topRef = useRef<HTMLDivElement>(null)
+  useTopBarInset(topRef)
+  const shrinkKey = `${w}x${h}|${s.kind}|${s.lv.nextExercise}|${s.lv.intro}|${s.lv.late}|${s.lv.started}|${!!s.logged}|${live?.watch ?? ''}`
+  const shrink = useShrink(col, shrinkKey)
+
+  /* ── actions ── */
   const openDetails = () => navigate(routes.focusDetails)
-  // Focus mode and the full log are two views of one screen: switching replaces the entry, so
-  // minimise / back leave the workout instead of bouncing between the two.
   const openFullLog = () => navigate(routes.workout, { replace: true })
-
-  // One guard for every big-button press (a double tap must not also open the weight prompt).
-  const onMain = () => {
-    if (!c.acceptTap()) return
-    if (view.phase === 'done') return c.dispatch({ type: 'FINISH' })
-    if (view.phase === 'working' && exercise && needsWeight(exercise.logType, state.cursor.pendingWeight)) return setPrompt({ kind: 'finish' })
-    c.dispatch({ type: 'TAP' })
+  const onPrimary = () => {
+    const logs = !s.timed || s.kind === 'hold'
+    if (!c.log()) return
+    if (vibrate) {
+      if (logs) success()
+      else tapHaptic()
+    }
+    if (logs && !reduced) setFlashAt(Date.now())
   }
 
-  const logType = exercise?.logType ?? 'weight_reps'
-  const perHand = !!exercise?.perHand
-  const hold = logType === 'duration'
-  const cursorValues: FocusValues = {
-    weightKg: state.cursor.pendingWeight,
-    reps: state.cursor.pendingReps,
-    durationSec: hold ? (view.set?.target.durationSec ?? null) : null,
-  }
-  const adjustFields: AdjustField[] =
-    logType === 'weight_reps'
-      ? ['weight', 'reps']
-      : logType === 'bodyweight_reps'
-        ? ['reps', 'weight']
-        : cursorValues.weightKg != null
-          ? ['duration', 'weight']
-          : ['duration']
-  // The cursor set's own values: reps / weight through the reducer, the hold target on the row.
-  const saveValues = (v: Partial<FocusValues>) => view.set && c.editSet(view.set.setId, v)
+  const exerciseOf = (set: PlanSet) => plan.exercises[set.exerciseIndex]
+  const infoOf = (set: PlanSet) => c.info[set.exerciseIndex]
 
-  const label = buttonLabel(view, t)
-  const loadText = useLoadText()
-  // Rest: what the next set starts with (the header already names a next exercise).
-  const sub =
-    view.button.kind !== 'startNext' || !exercise
-      ? undefined
-      : view.target && loadText(view.target, exercise.logType, exercise.perHand)
-        ? loadText(view.target, exercise.logType, exercise.perHand)
-        : view.button.otherExercise
-          ? L.text(exercise.name)
-          : undefined
-  const restLogged = view.phase === 'rest' ? view.logged : null
-  const loggedEx = restLogged ? plan.exercises[restLogged.exerciseIndex] : null
-  const loggedInfo = restLogged ? c.info[restLogged.exerciseIndex] : null
-  const done = view.phase === 'done' || !exercise || !view.set
-  // Done: the set that ended the workout can still be corrected (every other set had its rest).
+  /** The plausibility verdict for a weight typed for `set` (§3.7), or null when it is fine. */
+  const weightAsk = (set: PlanSet, w: number, logged: boolean): PlausibilityAsk | null => {
+    const e = exerciseOf(set)
+    if (!e || e.logType !== 'weight_reps' || !(w > 0)) return null
+    const rows = new Map(c.sets.filter((x) => x.sessionExerciseId === e.sessionExerciseId).map((x) => [x.id, x]))
+    const earlier = e.sets.slice(0, set.setIndex).map((p) => {
+      const r = rows.get(p.setId)
+      return { kind: p.kind, weightKg: r?.done ? (r.weightKg ?? null) : p.target.weightKg, done: !!r?.done }
+    })
+    const firstWorking = e.sets.find((p) => p.kind !== 'warmup')
+    let lastTopKg: number | null = null
+    for (const x of infoOf(set)?.recent[0]?.sets ?? [])
+      if (x.done && (x.kind === 'normal' || x.kind === 'failure') && x.weightKg != null && (lastTopKg == null || x.weightKg > lastTopKg)) lastTopKg = x.weightKg
+    const plannedKg = logged ? null : set.target.weightKg
+    const ref = plausibilityRef({ kind: set.kind, plannedKg, earlier, firstWorkingPlannedKg: firstWorking?.target.weightKg, lastTopKg })
+    const v = weightPlausibility(w, ref, set.kind)
+    if (!v.suspect) return null
+    const fromLog = earlier.some((x) => x.done && (x.kind === 'normal' || x.kind === 'failure') && x.weightKg != null)
+    const refKind = !fromLog && ref != null && plannedKg != null && Math.abs(ref - plannedKg) < 1e-6 ? 'planned' : 'last'
+    return { kind: 'weight', value: w, suggest: v.suggest, ref, refKind }
+  }
+  const repsAsk = (set: PlanSet, r: number): PlausibilityAsk | null => {
+    const e = exerciseOf(set)
+    if (!e || e.logType === 'duration') return null
+    const v = repsPlausibility(r, e.repMax)
+    if (!v.suspect || v.suggest == null) return null
+    return { kind: 'reps', value: r, suggest: v.suggest, target: e.repMin && e.repMin !== e.repMax ? `${e.repMin}–${e.repMax}` : String(e.repMax) }
+  }
+
+  /** Commits keypad values for the GO target or the logged set, after the plausibility check. */
+  const commitAdjust = (a: NonNullable<Adjust>, values: Partial<FocusValues>) => {
+    const set = findSet(plan, a.setId)
+    if (!set) return
+    const apply = (v: Partial<FocusValues>) => {
+      if (a.target === 'go') {
+        const next: { reps?: number | null; weightKg?: number | null } = {}
+        if (v.reps !== undefined) next.reps = v.reps
+        if (v.weightKg !== undefined) next.weightKg = v.weightKg
+        if (Object.keys(next).length) c.dispatch({ type: 'SET_NEXT', setId: a.setId, ...next })
+        if (v.durationSec !== undefined) c.editSet(a.setId, { durationSec: v.durationSec })
+      } else c.editSet(a.setId, v)
+    }
+    const reopen = (v: Partial<FocusValues>) => () => setAdjust({ ...a, initial: { ...a.initial, ...v } })
+    const wAsk = values.weightKg != null ? weightAsk(set, values.weightKg, a.target === 'logged') : null
+    if (wAsk) {
+      setPlaus({
+        ask: wAsk,
+        apply: (kg) => {
+          const v = { ...values, weightKg: kg }
+          const rAsk = v.reps != null ? repsAsk(set, v.reps) : null
+          if (rAsk) setTimeout(() => setPlaus({ ask: rAsk, apply: (r) => apply({ ...v, reps: r }), edit: reopen(v) }), 0)
+          else apply(v)
+        },
+        edit: reopen(values),
+      })
+      return
+    }
+    const rAsk = values.reps != null ? repsAsk(set, values.reps) : null
+    if (rAsk) {
+      setPlaus({ ask: rAsk, apply: (r) => apply({ ...values, reps: r }), edit: reopen(values) })
+      return
+    }
+    apply(values)
+  }
+
+  // A value from the watch or the card is already applied: a suspect one opens as an edit of the
+  // logged set the next time the screen is visible (§3.7).
+  const checked = useRef(new Set<string>())
+  const topEntry = state.history[state.history.length - 1]
+  const nativeLogged = s.logged && topEntry?.source && topEntry.source !== 'app' && topEntry.logged.includes(s.logged.setId) ? s.logged : null
+  useEffect(() => {
+    if (!nativeLogged || checked.current.has(nativeLogged.setId) || sheetOpen) return
+    checked.current.add(nativeLogged.setId)
+    const kg = state.cursor.pendingWeight
+    const ask = kg != null ? weightAsk(nativeLogged, kg, true) : null
+    if (ask)
+      setPlaus({
+        ask,
+        apply: (v) => c.editSet(nativeLogged.setId, { weightKg: v }),
+        edit: () => setAdjust({ target: 'logged', setId: nativeLogged.setId, fields: ['weight'], initial: { weightKg: kg, reps: null, durationSec: null }, firstField: 'weight' }),
+      })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nativeLogged?.setId, sheetOpen])
+
+  const openGoAdjust = () => {
+    if (!s.set || !ex) return
+    const fields: AdjustField[] =
+      ex.logType === 'weight_reps' ? ['weight', 'reps'] : ex.logType === 'bodyweight_reps' ? ['reps', 'weight'] : s.go.weightKg != null && s.go.weightKg !== 0 ? ['duration', 'weight'] : ['duration']
+    setAdjust({ target: 'go', setId: s.set.setId, fields, initial: s.go })
+  }
+  const openLoggedWeight = (set: PlanSet, values: FocusValues) => {
+    const e = exerciseOf(set)
+    const start = values.weightKg ?? set.target.weightKg ?? infoOf(set)?.previous.get(set.setId)?.weightKg ?? null
+    setAdjust({
+      target: 'logged',
+      setId: set.setId,
+      fields: e?.logType === 'duration' ? ['weight'] : ['weight', 'reps'],
+      initial: { ...values, weightKg: values.weightKg ?? start },
+      firstField: 'weight',
+    })
+  }
+
+  /* ── undo (§3.8) ── */
+  const chip = c.undoChip
+  const chipLive = chip && (chip.plan || (chip.transition && chip.entry === topEntry))
+  const caption = !chipLive ? '' : chip.plan === 'replace' ? t.undoReplaceWhat : chip.plan === 'later' ? t.undoLaterWhat : chip.transition ? undoWhat(chip.transition, plan, t, L.text) : ''
+  const backToSkipped = () => {
+    let k = 0
+    for (let i = state.history.length - 1; i >= 0 && state.history[i].logged.length === 0; i--) k++
+    if (!k) return openFullLog()
+    for (let i = 0; i < k; i++) c.dispatch({ type: 'UNDO' })
+  }
+
+  /* ── pieces ── */
+  const p = progress(plan, state)
+  const done = s.kind === 'done'
   const lastLogged = done ? lastLoggedSet(plan, state) : null
   const lastRow = lastLogged ? c.sets.find((x) => x.id === lastLogged.setId) : undefined
-  const lastEx = lastLogged ? plan.exercises[lastLogged.exerciseIndex] : null
-  // The undo chip stays while there is a step to undo (the full log can cut the history).
-  const lastStep = state.history[state.history.length - 1]
+  const prCount = [...c.prSets].filter((id) => state.status[id] === 'done').length
+  const stationMemo = ex ? c.memos.get(ex.exerciseId) : undefined
+  const firstTime = !!info && info.recent.length === 0
+  const station =
+    !done && s.set && ex && ((s.kind === 'rest' && s.lv.nextExercise) || (s.kind === 'go' && s.lv.intro && ((stationMemo?.length ?? 0) > 0 || firstTime)))
+  const tone: LabelTone = s.kind === 'go' ? 'go' : s.kind === 'hold' ? 'hold' : s.lv.last10 ? 'last10' : 'rest'
+  const labelExtra = s.kind === 'go' && s.set ? (s.lv.drop ? t.dropSet : s.lv.superset ? tplText(t.superset, { pos: supersetPos(plan, s.set) }) : null) : null
 
-  const column = useRef<HTMLDivElement>(null)
-  // The top bar (with the status bar above it) publishes its height: top toasts sit below it,
-  // never over minimise / options.
-  const topBar = useRef<HTMLDivElement>(null)
-  useTopBarInset(topBar)
-  const hero = useRef<HTMLDivElement>(null)
-  const bottom = useRef<HTMLDivElement>(null)
-  const heroCap = Math.min(useHeroMax(), view.nextExercise ? 72 : Number.POSITIVE_INFINITY)
-  const { size: heroMax, buttonPx } = useHeroFit(column, hero, bottom, heroCap, 48)
-  // Narrow in text units (large system text on a small phone): the details handle keeps its
-  // caret only, so the undo chip beside it can say what it undoes.
-  const largeText = useLargeText(19)
+  const logged = s.logged && s.loggedExercise && s.loggedValues ? { set: s.logged, ex: s.loggedExercise, values: s.loggedValues } : null
+  const loggedPrev = logged ? infoOf(logged.set)?.previous.get(logged.set.setId) : undefined
+  const mo = logged && !c.prSets.has(logged.set.setId) ? lastTimeMoment(logged.values, loggedPrev ? { weightKg: loggedPrev.weightKg, reps: loggedPrev.reps } : null) : null
+  const moment = !mo ? undefined : mo.moment === 'moreReps' ? (mo.value === 1 ? t.moreRepsOne : tpl(t.moreReps, { n: <Num value={mo.value} /> })) : tpl(t.moreKg, { value: <LoadText kg={mo.value} reps={null} logType="weight_reps" /> })
+  const showLogged = !!logged && (s.kind === 'rest' || s.kind === 'go')
+
+  const prev = s.set ? info?.previous.get(s.set.setId) : undefined
+  const prevNode = prev && ex ? tpl(t.previousLine, { value: <Load values={{ weightKg: prev.weightKg, reps: prev.reps, durationSec: prev.durationSec ?? null }} logType={ex.logType} perHand={ex.perHand} /> }) : null
+  const goNode = ex ? <Load values={s.go} logType={ex.logType} perHand={ex.perHand} /> : null
+
+  const heroPx = shrink >= 3 ? 120 : null
+  const showSub = shrink < 4
+  const showRecovery = shrink < 5
+  const primaryH = shrink >= 1 ? '176px' : 'clamp(176px, 26vh, 240px)'
 
   return (
-    <div className="fixed inset-0 flex flex-col overflow-hidden bg-bg pb-safe" data-focus-phase={view.phase} data-overtime={view.overtime || undefined}>
-      <FocusBackdrop clipId={view.phase === 'done' ? null : ex?.animation} playing={view.phase === 'ready' || view.phase === 'working'} />
-      <div ref={topBar} className="relative z-10 shrink-0 pt-safe">
-        <TopBar startedAt={plan.startedAt} progress={view.progress} segments={view.segments} onMinimise={() => goBack(routes.train)} onMenu={() => setMenu(true)} />
+    <div
+      className="fixed inset-0 flex flex-col overflow-hidden bg-bg pb-safe"
+      data-focus-state={s.kind}
+      data-last10={s.lv.last10 || undefined}
+      data-late={s.lv.late || undefined}
+      data-started={s.lv.started || undefined}
+      data-intro={s.lv.intro || undefined}
+      data-next-exercise={s.lv.nextExercise || undefined}
+      data-superset={s.lv.superset || undefined}
+      data-drop={s.lv.drop || undefined}
+      data-shrink={shrink}
+      onPointerDownCapture={onAnyTap}
+    >
+      <LiveRegion text={announce} />
+      <div ref={topRef} className="shrink-0 pt-safe">
+        <TopBar plan={plan} narrow={narrow} setsDone={p.setsDone} setsTotal={p.setsTotal} live={live} watchChip={shrink >= 6} onMinimise={() => goBack(routes.train)} />
+        {shrink < 6 && <WatchStrip live={live} />}
+        <ProgressTicks plan={plan} state={state} label={`${t.progress}: ${p.setsDone}/${p.setsTotal}`} />
       </div>
 
-      <div ref={column} className="relative z-10 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-4 pt-3">
+      <div ref={col} data-focus-column="" className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden px-4 pt-3 pb-2">
         {done ? (
           <DoneView
             session={session}
+            plan={plan}
+            state={state}
             sets={c.sets}
             lookup={lookup}
+            weekNo={c.weekNo}
+            prCount={prCount}
+            garmin={<DoneGarmin hr={null} recording={live?.watch === 'recording'} />}
             correction={
-              lastLogged && lastEx && lastRow ? (
-                <RestPanel
-                  logType={lastEx.logType}
-                  perHand={lastEx.perHand}
+              lastLogged && lastRow ? (
+                <LoggedCard
+                  logType={exerciseOf(lastLogged).logType}
+                  perHand={exerciseOf(lastLogged).perHand}
                   number={lastLogged.number}
                   warmup={lastLogged.kind === 'warmup'}
                   values={{ weightKg: lastRow.weightKg, reps: lastRow.reps, durationSec: lastRow.durationSec ?? null }}
-                  stepKg={c.info[lastLogged.exerciseIndex]?.stepKg ?? 2.5}
-                  startKg={startKg(c.info[lastLogged.exerciseIndex]?.ex)}
-                  exerciseName={L.text(lastEx.name)}
+                  pr={c.prSets.has(lastLogged.setId)}
+                  narrow={narrow}
                   onReps={(reps) => c.editSet(lastLogged.setId, { reps })}
-                  onWeight={(weightKg) => c.editSet(lastLogged.setId, { weightKg })}
                   onDuration={(durationSec) => c.editSet(lastLogged.setId, { durationSec })}
+                  onWeight={() => openLoggedWeight(lastLogged, { weightKg: lastRow.weightKg, reps: lastRow.reps, durationSec: lastRow.durationSec ?? null })}
                 />
               ) : null
             }
+            onSave={() => c.dispatch({ type: 'FINISH' })}
+            onBack={backToSkipped}
           />
-        ) : (
+        ) : s.set && ex ? (
           <>
-            <Header view={view} exercise={exercise} set={view.set!} showSetup={view.phase !== 'rest' || view.nextExercise} />
-            <div ref={hero} className="flex flex-1 flex-col justify-center">
-              <div className="flex w-full flex-col items-center gap-2">
-                {view.phase === 'ready' && (
-                  <ReadyHero
-                    exercise={exercise}
-                    set={view.set!}
-                    values={cursorValues}
-                    last={lastOf(c, view.exerciseIndex, view.set!.setId)}
-                    heroMax={heroMax}
-                    onAdjust={() => setPrompt({ kind: 'adjust' })}
-                  />
-                )}
-                {view.phase === 'working' && (
-                  <WorkingHero
-                    exercise={exercise}
-                    set={view.set!}
-                    values={cursorValues}
-                    since={state.cursor.phaseStartedAt}
-                    last={lastOf(c, view.exerciseIndex, view.set!.setId)}
-                    heroMax={heroMax}
-                    onAdjust={() => setPrompt({ kind: 'adjust' })}
-                  />
-                )}
-                {view.phase === 'rest' && (
-                  <RestHero
-                    exercise={exercise}
-                    endsAt={state.cursor.restEndsAt ?? state.cursor.phaseStartedAt}
-                    restSec={state.cursor.restSec ?? 0}
-                    last={lastOf(c, view.exerciseIndex, view.set!.setId)}
-                    heroMax={heroMax}
-                    onAdd={() => c.dispatch({ type: 'ADJUST_REST', deltaSec: 30 })}
-                    onEnd={() => c.dispatch({ type: 'END_REST' })}
-                  />
-                )}
-              </div>
+            {s.kind === 'rest' && s.lv.nextExercise && logged ? (
+              <ExerciseDoneLine plan={plan} state={state} exIndex={logged.set.exerciseIndex} name={L.text(logged.ex.name)} sets={c.sets} lookup={lookup} bw={session.bodyweightKg ?? bw} />
+            ) : (
+              <ExerciseBlock name={L.text(ex.name)} set={s.set} plan={plan} state={state} narrow={narrow} lastSetPill={s.kind === 'go' && s.lv.lastSet} />
+            )}
+            <StateLabel tone={tone} extra={labelExtra} />
+            {station && (
+              <StationCard
+                name={L.text(ex.name)}
+                set={s.set}
+                values={s.go}
+                logType={ex.logType}
+                perHand={ex.perHand}
+                memo={stationMemo}
+                firstTime={firstTime}
+                showValues={s.kind === 'rest'}
+                compact={narrow || shrink >= 3}
+                onDetails={openDetails}
+              />
+            )}
+            <div data-hero-zone="" className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2">
+              {s.kind === 'rest' && (
+                <ClockHero sec={s.restLeftSec} px={heroPx} scale={s.lv.nextExercise ? 0.85 : 1} tone={s.lv.last10 ? 'last10' : 'ink'} label={t.restLeft} />
+              )}
+              {s.kind === 'hold' && <ClockHero sec={s.holdTarget != null && s.holdTarget > 0 ? Math.max(0, s.holdTarget - s.holdSec) : s.holdSec} px={heroPx} tone="ink" label={t.holdTimer} />}
+              {s.kind === 'go' && <LoadHero values={s.go} logType={ex.logType} perHand={ex.perHand} cap={shrink >= 3 ? 90 : 112} onChange={openGoAdjust} />}
+              {s.kind === 'rest' && <TimeBar fill={s.restFill} tone={s.lv.last10 ? 'last10' : 'rest'} />}
+              {s.kind === 'hold' && <TimeBar fill={s.holdFill} tone="hold" />}
+              {showSub && (
+                <SubLine>
+                  {s.kind === 'rest' && !s.lv.nextExercise && (
+                    <>
+                      {tpl(t.nextLine, { value: goNode })}
+                      {prevNode && <Dot />}
+                      {prevNode}
+                    </>
+                  )}
+                  {s.kind === 'go' && prevNode}
+                  {s.kind === 'hold' && s.holdTarget != null && tpl(t.targetLine, { value: <Num value={formatClock(s.holdTarget)} /> })}
+                </SubLine>
+              )}
+              {s.kind === 'go' && s.lv.late && <SubLine data-late-line="">{tpl(t.lateLine, { time: <Num value={formatClock(s.lateSec)} /> })}</SubLine>}
+              {s.kind === 'go' && s.lv.started && <SubLine data-started-line="">{tpl(t.startedLine, { time: <Num value={formatClock(s.startedSec)} /> })}</SubLine>}
             </div>
-            {restLogged && loggedEx && loggedInfo && (
-              <RestPanel
-                logType={loggedEx.logType}
-                perHand={loggedEx.perHand}
-                number={restLogged.number}
-                warmup={restLogged.kind === 'warmup'}
-                values={view.pending}
-                stepKg={loggedInfo.stepKg}
-                startKg={startKg(loggedInfo.ex)}
-                exerciseName={view.nextExercise ? L.text(loggedEx.name) : undefined}
-                onReps={(reps) => c.editSet(restLogged.setId, { reps })}
-                onWeight={(weightKg) => c.editSet(restLogged.setId, { weightKg })}
-                onDuration={(durationSec) => c.editSet(restLogged.setId, { durationSec })}
+            {s.kind === 'rest' && showRecovery && <RecoveryRow live={live} withKcal={narrow} showSpark={shrink < 2} />}
+            {s.kind === 'rest' && (
+              <RestPills
+                narrow={narrow}
+                onLess={() => c.dispatch({ type: 'ADJUST_REST', deltaSec: -15, setId: s.set!.setId })}
+                onMore={() => c.dispatch({ type: 'ADJUST_REST', deltaSec: 30, setId: s.set!.setId })}
+              />
+            )}
+            {s.kind === 'go' && s.lv.late && <RestPills narrow={narrow} moreOnly onMore={() => c.dispatch({ type: 'ADJUST_REST', deltaSec: 30, setId: s.set!.setId })} />}
+            {showLogged && logged && (
+              <LoggedCard
+                logType={logged.ex.logType}
+                perHand={logged.ex.perHand}
+                number={logged.set.number}
+                warmup={logged.set.kind === 'warmup'}
+                values={logged.values}
+                exerciseName={logged.set.exerciseIndex !== s.set.exerciseIndex ? L.text(logged.ex.name) : undefined}
+                pr={c.prSets.has(logged.set.setId)}
+                moment={moment}
+                narrow={narrow}
+                onReps={(reps) => c.editSet(logged.set.setId, { reps })}
+                onDuration={(durationSec) => c.editSet(logged.set.setId, { durationSec })}
+                onWeight={() => openLoggedWeight(logged.set, logged.values)}
               />
             )}
           </>
-        )}
+        ) : null}
       </div>
 
-      <div ref={bottom} className="relative z-10 flex flex-col gap-1 px-4 pt-3">
-        {view.phase === 'done' && (
-          <Button variant="secondary" size="lg" block onClick={openFullLog}>
-            {t.backToLog}
-          </Button>
-        )}
-        <MainButton
-          // Done (no hero): 30 % of the screen beside the summary. Otherwise useHeroFit sizes it:
-          // all the room below the hero, at least ~55 % of the screen where the hero still reads,
-          // giving way on short screens / large text down to 120 px before the column scrolls.
-          className="min-h-[30dvh]"
-          style={buttonPx != null ? { minHeight: `${buttonPx}px` } : undefined}
-          label={label}
-          sub={sub}
-          emphasis={view.overtime}
-          onPress={onMain}
-        />
-        <div className="flex min-h-12 items-center justify-between gap-2">
-          <div className="min-w-0 flex-1">
-            <UndoChip
-              id={lastStep ? (c.undoChip?.id ?? null) : null}
-              text={c.undoChip?.transition && c.undoChip.entry === lastStep ? undoText(c.undoChip.transition, plan, t, L.text) : ''}
-              onUndo={() => c.dispatch({ type: 'UNDO' })}
-            />
-          </div>
-          <SwipeUp onSwipe={openDetails}>
-            <DetailsHandle onOpen={openDetails} compact={largeText} />
-          </SwipeUp>
+      {!done && s.set && ex && (
+        <div className="shrink-0 px-4 pb-2">
+          <Primary
+            screen={s}
+            exercise={ex}
+            height={primaryH}
+            flashing={flashing}
+            reduced={!!reduced}
+            label={primaryLabel(s, t)}
+            sub={s.kind === 'hold' ? null : <Load values={s.go} logType={ex.logType} perHand={ex.perHand} />}
+            onPress={onPrimary}
+          />
         </div>
-      </div>
+      )}
+      <UtilityRow canUndo={c.canUndo} caption={caption} stepAt={chipLive ? chip.id || null : null} onUndo={c.undo} onDetails={openDetails} onMore={() => setMenu(true)} haptics={vibrate} />
 
+      {/* ── sheets ── */}
       <FocusMenu
         open={menu}
         onOpenChange={setMenu}
-        canSkip={view.phase !== 'done' && !!view.set}
-        canUndo={state.history.length > 0}
+        canSkip={!done && !!s.set}
+        canLater={!!s.set && s.set.exerciseIndex < plan.exercises.length - 1 && hasLaterRoom(plan, state, s.set.exerciseIndex)}
+        onReplace={() => setReplace(true)}
+        onLater={() => s.set && void c.later(s.set.exerciseIndex)}
         onSkipSet={() => c.dispatch({ type: 'SKIP_SET' })}
         onSkipExercise={() => c.dispatch({ type: 'SKIP_EXERCISE' })}
         onExerciseList={() => setJump(true)}
-        onUndo={() => c.dispatch({ type: 'UNDO' })}
         onFullLog={openFullLog}
         onEnd={() => setFinish(true)}
         onAddCardio={() => setCardio(true)}
       />
+      {s.set && info && (
+        <ReplaceSheet
+          open={replace}
+          onOpenChange={setReplace}
+          current={info.ex}
+          original={(() => {
+            const id = c.replacedFrom(s.set.exerciseIndex)
+            return id ? lookup(id) : null
+          })()}
+          all={allExercises}
+          excludeIds={new Set(session.exercises.map((e) => e.exerciseId))}
+          onPick={(id) => s.set && void c.replaceExercise(s.set.exerciseIndex, id)}
+          onSearch={() => setSearch(true)}
+        />
+      )}
+      {s.set && info && (
+        <ExercisePickerSheet
+          open={search}
+          onOpenChange={setSearch}
+          title={t.replaceTitle(L.text(info.ex.name))}
+          excludeIds={session.exercises.map((e) => e.exerciseId)}
+          suggestedIds={info.ex.alternatives}
+          onPick={(id) => {
+            setSearch(false)
+            if (s.set) void c.replaceExercise(s.set.exerciseIndex, id)
+          }}
+        />
+      )}
       <ActivitySheet open={cardio} onOpenChange={setCardio} step="cardio" sessionId={session.id} />
-      <JumpSheet open={jump} onOpenChange={setJump} plan={plan} state={state} currentIndex={view.exerciseIndex} onPick={(i) => c.dispatch({ type: 'JUMP_TO', exerciseIndex: i })} />
+      <JumpSheet open={jump} onOpenChange={setJump} plan={plan} state={state} currentIndex={s.set?.exerciseIndex ?? -1} onPick={(i) => c.dispatch({ type: 'JUMP_TO', exerciseIndex: i })} />
       <FinishSheet
         open={finish}
         onOpenChange={setFinish}
@@ -280,241 +503,237 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
         onFinish={async () => c.dispatch({ type: 'FINISH' })}
         onDiscard={() => void c.discard()}
       />
-      {exercise && (
+      {adjust && (
         <AdjustSheet
-          open={prompt != null}
-          onOpenChange={(o) => !o && setPrompt(null)}
-          title={prompt?.kind === 'finish' ? t.weightPromptTitle : hold ? t.adjustHold : t.adjustTarget}
-          description={prompt?.kind === 'finish' ? t.weightPromptBody : undefined}
-          logType={logType}
-          perHand={perHand}
-          stepKg={info?.stepKg ?? 2.5}
-          initial={cursorValues}
-          placeholder={view.set?.target}
-          fields={adjustFields}
-          firstField={prompt?.kind === 'finish' ? 'weight' : undefined}
-          saveLabel={prompt?.kind === 'finish' ? t.saveAndFinish : t.save}
+          open
+          onOpenChange={(o) => !o && setAdjust(null)}
+          title={adjust.target === 'go' ? (s.timed ? t.adjustHold : t.adjustTarget) : t.loggedWeightA11y}
+          logType={findSet(plan, adjust.setId) ? exerciseOf(findSet(plan, adjust.setId)!).logType : 'weight_reps'}
+          perHand={findSet(plan, adjust.setId) ? exerciseOf(findSet(plan, adjust.setId)!).perHand : false}
+          stepKg={(() => {
+            const set = findSet(plan, adjust.setId)
+            return (set && infoOf(set)?.stepKg) || 2.5
+          })()}
+          initial={adjust.initial}
+          placeholder={findSet(plan, adjust.setId)?.target}
+          fields={adjust.fields}
+          firstField={adjust.firstField}
+          saveLabel={t.save}
           onSave={(v) => {
-            saveValues(v)
-            if (prompt?.kind === 'finish') c.dispatch({ type: 'TAP' })
+            const a = adjust
+            // The sheet closes itself after onSave; the plausibility sheet opens on the next frame.
+            setTimeout(() => commitAdjust(a, v), 0)
           }}
         />
       )}
+      <PlausibilitySheet
+        ask={plaus?.ask ?? null}
+        onOpenChange={(o) => !o && setPlaus(null)}
+        onChoose={(v) => plaus?.apply(v)}
+        onEdit={() => plaus?.edit()}
+      />
+      <SamsungTip />
     </div>
   )
 }
 
-/* ───────────────────────── Header ───────────────────────── */
+/* ───────────────────────── Top bar ───────────────────────── */
 
-function Header({ view, exercise, set, showSetup }: { view: MainView; exercise: PlanExercise; set: PlanSet; showSetup: boolean }) {
+function TopBar({
+  plan,
+  narrow,
+  setsDone,
+  setsTotal,
+  live,
+  watchChip,
+  onMinimise,
+}: {
+  plan: FocusPlan
+  narrow: boolean
+  setsDone: number
+  setsTotal: number
+  live: ReturnType<typeof useFocusLive>
+  watchChip: boolean
+  onMinimise: () => void
+}) {
   const t = useStrings(focusStrings)
-  const L = useL()
-  const name = L.text(exercise.name)
+  const now = useAlignedNow(plan.startedAt)
   return (
-    <header className="flex flex-col gap-1.5">
-      {view.nextExercise && <p className="text-label text-ink-2">{t.nextExercise}</p>}
-      <ExerciseName name={name} />
-      <div className="flex min-h-6 items-center gap-3">
-        <span className="text-body font-medium text-ink-2">
-          {tpl(set.kind === 'warmup' ? t.warmupOf : t.setOf, { n: <Num value={set.number} />, m: <Num value={set.of} /> })}
+    <header className="flex h-12 items-center gap-2 ps-4 pe-1">
+      <p className="flex min-w-0 flex-1 items-center gap-1.5 text-[16px] leading-tight font-semibold text-ink" aria-label={t.elapsed}>
+        {!narrow && plan.title && (
+          <>
+            <bdi className="truncate">{plan.title}</bdi>
+            <span aria-hidden className="text-ink-3">
+              ·
+            </span>
+          </>
+        )}
+        <span role="timer" aria-live="off">
+          <Duration seconds={(now - plan.startedAt) / 1000} />
         </span>
-        <SetDots dots={view.dots} />
-      </div>
-      {showSetup && <SetupCardView exerciseId={exercise.exerciseId} compact editableMemo={false} className="text-body text-ink-2" />}
+        <span aria-hidden className="text-ink-3">
+          ·
+        </span>
+        <Num value={`${setsDone}/${setsTotal}`} className="text-ink-2" />
+      </p>
+      {!narrow && <KcalChip live={live} />}
+      <HrChip live={live} now={now} />
+      {watchChip && <WatchStrip live={live} asChip />}
+      <IconButton label={t.minimise} icon={<CaretDownIcon weight="bold" />} onClick={onMinimise} className="size-12" />
     </header>
   )
 }
 
-/* ───────────────────────── Heroes ───────────────────────── */
+/* ───────────────────────── Exercise done (REST · next exercise) ───────────────────────── */
 
-const valuesKey = (v: FocusValues) => `${v.weightKg}|${v.reps}|${v.durationSec}`
-
-/** The "ready" accent on a hero numeral: yellow numerals in dark, ink on a yellow tint in light (AA either way). */
-const REACHED = 'text-day-b light:rounded-[0.14em] light:bg-day-b/45 light:px-[0.12em] light:text-ink'
-
-function ReadyHero({
-  exercise,
-  set,
-  values,
-  last,
-  heroMax,
-  onAdjust,
+function ExerciseDoneLine({
+  plan,
+  state,
+  exIndex,
+  name,
+  sets,
+  lookup,
+  bw,
 }: {
-  exercise: PlanExercise
-  set: PlanSet
-  values: FocusValues
-  last: FocusValues | null
-  heroMax: number
-  onAdjust: () => void
+  plan: FocusPlan
+  state: FocusState
+  exIndex: number
+  name: string
+  sets: FocusController['sets']
+  lookup: (id: string) => ReturnType<ReturnType<typeof useExerciseLookup>>
+  bw: number | null
 }) {
   const t = useStrings(focusStrings)
-  const noWeight = needsWeight(exercise.logType, values.weightKg)
-  const hold = exercise.logType === 'duration'
+  const e = plan.exercises[exIndex]
+  const total = e.sets.filter((x) => state.status[x.setId] !== 'skipped').length
+  const doneN = e.sets.filter((x) => state.status[x.setId] === 'done').length
+  const vol = liveTotals(
+    sets.filter((x) => x.sessionExerciseId === e.sessionExerciseId),
+    (id) => traitsOf(lookup(id)),
+    bw,
+  ).volumeKg
   return (
-    <>
-      <button type="button" onClick={onAdjust} className="press flex w-full flex-col items-center gap-1 rounded-lg px-2 py-2 active:bg-press">
-        <span className="text-label text-ink-2">{noWeight ? t.noWeightHint : t.target}</span>
-        {noWeight ? (
-          <span className="py-2 text-[2rem] leading-tight font-bold text-ink underline decoration-ink-3 decoration-2 underline-offset-8">
-            {t.noWeight}
-          </span>
-        ) : (
-          <FitLine max={Math.min(88, heroMax)} min={40} fitKey={valuesKey(values)} hero>
-            <BigLoad values={values} logType={exercise.logType} perHand={exercise.perHand} />
-          </FitLine>
-        )}
-        {hold && values.weightKg != null && values.weightKg !== 0 && (
-          <Load values={values} logType="weight_reps" perHand={exercise.perHand} showReps={false} className="text-[1.375rem] leading-tight font-semibold text-ink" />
-        )}
-        <span className="sr-only">{hold ? t.adjustHold : t.adjustTarget}</span>
-      </button>
-      <MetaLine logType={exercise.logType} perHand={exercise.perHand} repMin={exercise.repMin} repMax={exercise.repMax} last={last} />
-      {set.kind === 'warmup' && <span className="sr-only">{t.warmupShort(set.number)}</span>}
-    </>
+    <div data-exercise-done="" className="flex shrink-0 flex-col gap-0.5 motion-safe:animate-[focus-slide_240ms_ease-out]">
+      <p className="flex min-w-0 items-center gap-1.5 text-[18px] leading-tight font-semibold text-success">
+        <CheckCircleIcon aria-hidden size={20} weight="fill" className="shrink-0" />
+        <span className="min-w-0 truncate">{tpl(t.exerciseDone, { name })}</span>
+      </p>
+      <p className="text-[16px] leading-tight text-ink-2">
+        {tpl(t.exerciseDoneStats, { sets: <Num value={`${doneN}/${total}`} />, volume: <VolumeText kg={vol} /> })}
+      </p>
+    </div>
   )
 }
 
-function WorkingHero({
-  exercise,
-  values,
-  since,
-  last,
-  heroMax,
-  onAdjust,
+/* ───────────────────────── The primary button ───────────────────────── */
+
+function Primary({
+  screen,
+  height,
+  flashing,
+  reduced,
+  label,
+  sub,
+  onPress,
 }: {
+  screen: FocusScreen
   exercise: PlanExercise
-  set: PlanSet
-  values: FocusValues
-  since: number
-  last: FocusValues | null
-  heroMax: number
-  onAdjust: () => void
+  height: string
+  flashing: boolean
+  reduced: boolean
+  label: string
+  sub: React.ReactNode
+  onPress: () => void
 }) {
-  const t = useStrings(focusStrings)
-  const now = useNow(250)
-  const sec = Math.max(0, Math.floor((now - since) / 1000))
-  const hold = exercise.logType === 'duration'
-  const noWeight = needsWeight(exercise.logType, values.weightKg)
-  const goal = hold ? values.durationSec : null
-  const reached = goal != null && goal > 0 && sec >= goal
+  const go = screen.kind === 'go'
+  const hold = screen.kind === 'hold'
+  const startsHold = screen.timed && !hold
+  const icon = hold ? <StopIcon weight="fill" /> : startsHold ? <PlayIcon weight="fill" /> : <CheckIcon weight="bold" />
   return (
-    <>
-      <span className="text-label text-ink-2">{hold ? t.holdTimer : t.setTimer}</span>
-      <div role="timer" aria-live="off" className="w-full">
-        <FitLine max={heroMax} min={48} fitKey={`${sec >= 600 ? 5 : 4}${reached ? 'r' : ''}`} hero>
-          <BigClock seconds={sec} className={reached ? REACHED : 'text-ink'} />
-        </FitLine>
-      </div>
-      {hold ? (
-        // Timed hold: the target to reach (tap = change it), the added load when there is one.
-        <button type="button" onClick={onAdjust} className="press mt-1 rounded-md px-3 py-1.5 text-[1.375rem] leading-tight font-semibold text-ink active:bg-press">
-          {goal != null ? tpl(t.targetHold, { value: <Load values={values} logType="duration" /> }) : t.adjustHold}
-          {values.weightKg != null && values.weightKg !== 0 && (
-            <>
-              <span aria-hidden className="text-ink-3">{' · '}</span>
-              <Load values={values} logType="weight_reps" perHand={exercise.perHand} showReps={false} />
-            </>
-          )}
-          <span className="sr-only">{t.adjustHold}</span>
-        </button>
-      ) : (
-        <button type="button" onClick={onAdjust} className="press mt-1 rounded-md px-3 py-1.5 text-[1.375rem] leading-tight font-semibold text-ink active:bg-press">
-          {noWeight ? (
-            <span className="underline decoration-ink-3 decoration-2 underline-offset-4">{t.noWeight}</span>
-          ) : (
-            <Load values={values} logType={exercise.logType} perHand={exercise.perHand} />
-          )}
-          <span className="sr-only">{t.adjustTarget}</span>
-        </button>
+    <button
+      type="button"
+      data-focus-primary={go ? 'go' : 'tonal'}
+      onClick={onPress}
+      style={{ height }}
+      className={cn(
+        'relative isolate flex w-full select-none flex-col items-center justify-center gap-1.5 overflow-hidden rounded-xl px-6 text-center outline-offset-4',
+        'transition-[transform,opacity] duration-fast ease-spring active:opacity-90 motion-safe:active:scale-[0.985]',
+        go ? 'border border-go-edge text-go-ink' : 'border border-line bg-raised text-ink light:bg-surface',
       )}
-      <MetaLine logType={exercise.logType} perHand={exercise.perHand} repMin={exercise.repMin} repMax={exercise.repMax} last={last} />
-    </>
+    >
+      {go && (
+        // REST → GO: the green sweeps in from the start side (no sweep with reduced motion).
+        <span aria-hidden className="absolute inset-0 -z-10 bg-go motion-safe:ltr:animate-[focus-sweep_240ms_ease-out] motion-safe:rtl:animate-[focus-sweep-rtl_240ms_ease-out]" />
+      )}
+      <span className="flex items-center gap-2.5 text-[28px] leading-tight font-bold [&_svg]:size-7 [&_svg]:shrink-0">
+        {icon}
+        <span className="[overflow-wrap:anywhere]">{label}</span>
+      </span>
+      {sub && <span className="line-clamp-1 max-w-full text-[18px] font-medium opacity-85">{sub}</span>}
+      {flashing && !reduced && (
+        <span aria-hidden className="absolute inset-0 grid place-items-center bg-inherit">
+          <span className="grid size-24 place-items-center rounded-full bg-success text-on-primary motion-safe:animate-[focus-pop_240ms_ease-out]">
+            <CheckIcon size={56} weight="bold" />
+          </span>
+        </span>
+      )}
+    </button>
   )
 }
 
-/** The countdown, +30 / end rest, then the next set's range and last-time values (its target is on the button). */
-function RestHero({
-  exercise,
-  endsAt,
-  restSec,
-  last,
-  heroMax,
-  onAdd,
-  onEnd,
-}: {
-  /** The next set's exercise. */
-  exercise: PlanExercise
-  endsAt: number
-  restSec: number
-  /** The next set's values last time. */
-  last: FocusValues | null
-  heroMax: number
-  onAdd: () => void
-  onEnd: () => void
-}) {
-  const t = useStrings(focusStrings)
-  const now = useNow(250)
-  const leftMs = endsAt - now
-  const overtime = leftMs <= 0
-  const left = Math.max(0, Math.ceil(leftMs / 1000))
-  const over = Math.max(0, Math.floor(-leftMs / 1000))
-  const fraction = overtime || restSec <= 0 ? 0 : Math.min(1, leftMs / (restSec * 1000))
-  return (
-    <>
-      <div role="timer" aria-label={overtime ? t.overtimeLabel : t.restLeft} className="w-full">
-        <FitLine max={heroMax} min={48} fitKey={overtime ? `o${String(over).length}` : `r${String(left).length}`} hero>
-          <BigClock seconds={overtime ? over : left} sign={overtime} className={overtime ? REACHED : 'text-ink'} />
-        </FitLine>
-      </div>
-      {/* −/+ row: add 30 s · the draining bar (or, once it is over, the "ready" pill) · end rest. */}
-      <div className="flex w-full items-center gap-3">
-        <Button variant="secondary" size="md" onClick={onAdd} aria-label={t.addRest}>
-          <Num value={t.plus30} />
-        </Button>
-        {overtime ? (
-          <span className="min-w-0 flex-1 truncate rounded-full bg-day-b px-3 py-1 text-center text-label text-on-day-b">{t.phaseOvertime}</span>
-        ) : (
-          <>
-            <span className="sr-only">{t.phaseRest}</span>
-            <RestBar fraction={fraction} className="min-w-0 flex-1" />
-            <Button variant="secondary" size="md" onClick={onEnd}>
-              {t.endRest}
-            </Button>
-          </>
-        )}
-      </div>
-      <MetaLine logType={exercise.logType} perHand={exercise.perHand} repMin={exercise.repMin} repMax={exercise.repMax} last={last} />
-    </>
-  )
+function primaryLabel(s: FocusScreen, t: T): string {
+  if (s.kind === 'hold') return t.primaryHoldEnd
+  if (s.timed) return t.primaryHoldStart
+  const set = s.set!
+  return tplText(set.kind === 'warmup' ? t.primaryLogWarmup : t.primaryLog, { n: set.number })
 }
 
 /* ───────────────────────── helpers ───────────────────────── */
 
-function lastOf(c: FocusController, exerciseIndex: number, setId: string): FocusValues | null {
-  const p = c.info[exerciseIndex]?.previous.get(setId)
-  return p ? { weightKg: p.weightKg, reps: p.reps, durationSec: p.durationSec ?? null } : null
+function SubLine({ children, ...rest }: { children: React.ReactNode } & Record<`data-${string}`, string>) {
+  return (
+    <p {...rest} className="flex min-h-6 max-w-full flex-wrap items-center justify-center gap-x-1.5 text-center text-[18px] leading-tight text-ink-2">
+      {children}
+    </p>
+  )
 }
 
-type T = (typeof focusStrings)['en']
-
-function buttonLabel(view: MainView, t: T): string {
-  const b = view.button
-  switch (b.kind) {
-    case 'start':
-      return t.startSet
-    case 'finish':
-      return b.hold ? t.finishHold : t.finishSet
-    case 'startNext':
-      return b.warmup ? t.startWarmupN(b.number) : t.startSetN(b.number)
-    case 'finishWorkout':
-      return t.finishWorkout
-  }
+function Dot() {
+  return (
+    <span aria-hidden className="text-ink-3">
+      ·
+    </span>
+  )
 }
 
-export function undoText(tr: Transition, plan: FocusPlan, t: T, text: (n: PlanExercise['name']) => string): string {
+const findSet = (plan: FocusPlan, id: string): PlanSet | null => {
+  for (const e of plan.exercises) for (const x of e.sets) if (x.setId === id) return x
+  return null
+}
+
+/** "2/2": the exercise's place in its superset group. */
+function supersetPos(plan: FocusPlan, set: PlanSet): string {
+  const g = plan.exercises[set.exerciseIndex]?.supersetGroup
+  if (!g) return ''
+  const members = plan.exercises.map((e, i) => ({ g: e.supersetGroup, i })).filter((x) => x.g === g)
+  return `${members.findIndex((x) => x.i === set.exerciseIndex) + 1}/${members.length}`
+}
+
+/** Later needs an exercise after this one that still has open sets. */
+function hasLaterRoom(plan: FocusPlan, state: FocusState, exIndex: number): boolean {
+  const g = plan.exercises[exIndex]?.supersetGroup
+  return plan.exercises.some((e, i) => i > exIndex && (!g || e.supersetGroup !== g) && e.sets.some((x) => !state.status[x.setId]))
+}
+
+/** The undo caption's "what" (§3.8): "סט 3 נרשם מההתראה". */
+export function undoWhat(tr: Transition, plan: FocusPlan, t: T, text: (n: PlanExercise['name']) => string): string {
   switch (tr.kind) {
-    case 'logged':
-      return tr.warmup ? t.undoLoggedWarmup(tr.number) : t.undoLogged(tr.number)
+    case 'logged': {
+      const base = tr.warmup ? t.undoLoggedWarmup(tr.number) : t.undoLogged(tr.number)
+      const from = undoSourceKey(tr.source)
+      return from ? `${base} ${t[from]}` : base
+    }
     case 'started':
       return tr.warmup ? t.undoStartedWarmup(tr.number) : t.undoStarted(tr.number)
     case 'skippedSet':
@@ -528,131 +747,77 @@ export function undoText(tr: Transition, plan: FocusPlan, t: T, text: (n: PlanEx
   }
 }
 
-/** Hero numeral cap: ~10.5 % of the viewport height, 64–104 px (useHeroFit shrinks it further when space is short). */
-function useHeroMax() {
-  const [h, setH] = useState(() => (typeof window === 'undefined' ? 844 : window.innerHeight))
-  useEffect(() => {
-    const on = () => setH(window.innerHeight)
-    window.addEventListener('resize', on)
-    return () => window.removeEventListener('resize', on)
-  }, [])
-  return Math.max(64, Math.min(104, Math.round(h * 0.105)))
+/** The clock's anchor: its digits change on whole seconds from the rest's end, the hold's start, or the workout's start. */
+function clockAnchor(state: FocusState, plan: FocusPlan): number {
+  const c = state.cursor
+  if (c.phase === 'rest' && c.restEndsAt != null) return c.restEndsAt
+  if (c.phase === 'working') return c.phaseStartedAt
+  return plan.startedAt
 }
 
-/**
- * The split between the middle column and the big button (spec §5: the button is the lower
- * ~60 % of the screen). `buttonPx` (view.ts mainButtonPx; null = no hero, the class default): the
- * button takes all the room below the hero, and at least BUTTON_SHARE of the screen while the
- * hero numeral can give way down to HERO_COMFORT_PX; on a short screen or with large text it gives
- * way down to 120 px. `size`: the numeral (its FitLine, marked `data-hero-num`, leading-none) in
- * what the column has left, from `cap` down to `min`; the header, the hero's other lines and the
- * rest panel keep their size. Only then does the column scroll. Re-measured after every render
- * and whenever the column or one of its blocks changes size.
- */
-function useHeroFit(
-  column: RefObject<HTMLDivElement | null>,
-  hero: RefObject<HTMLDivElement | null>,
-  bottom: RefObject<HTMLDivElement | null>,
-  cap: number,
-  min: number,
-): { size: number; buttonPx: number | null } {
-  const [size, setSize] = useState(cap)
-  const [buttonPx, setButtonPx] = useState<number | null>(null)
-  const measure = useRef<() => void>(() => undefined)
-  measure.current = () => {
-    const col = column.current
-    const box = hero.current
-    const inner = box?.firstElementChild as HTMLElement | null | undefined
-    const num = box?.querySelector<HTMLElement>('[data-hero-num]')
-    const btn = bottom.current?.querySelector<HTMLElement>('[data-focus-main]')
-    if (!col || !box || !inner || !num) {
-      // Done (no hero): the summary scrolls; the button keeps its full size.
-      setButtonPx(null)
-      return
-    }
-    const fs = parseFloat(num.style.fontSize || getComputedStyle(num).fontSize) || 1
-    const ratio = num.offsetHeight / fs || 1
-    // Everything in the column but the hero box (padding, gaps, header, rest panel)…
-    const others = col.scrollHeight - box.offsetHeight
-    // …and the hero's own lines but the numeral.
-    const lines = inner.offsetHeight - num.offsetHeight
-    const fit = Math.floor((col.clientHeight - others - lines) / ratio)
-    const next = Math.max(min, Math.min(cap, fit))
-    setSize((s) => (Math.abs(s - next) >= 1 ? next : s))
-    if (!btn) return
-    // The column and the button share their height (the rest of the screen is fixed).
-    const px = mainButtonPx({ avail: btn.offsetHeight + col.clientHeight, fixed: others + lines, ratio, cap, viewportH: window.innerHeight })
-    setButtonPx((b) => (b != null && Math.abs(b - px) < 2 ? b : px))
-  }
-  useLayoutEffect(() => measure.current())
+/** Date.now() at render, re-rendering on the next whole second counted from `anchor` (1 Hz, on the beat). */
+function useAlignedNow(anchor: number): number {
+  const [, wake] = useReducer((n: number) => n + 1, 0)
+  const now = Date.now()
   useEffect(() => {
-    const col = column.current
-    if (!col || typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(() => measure.current())
-    ro.observe(col)
-    for (const el of Array.from(col.children)) ro.observe(el)
-    const mo = new MutationObserver(() => {
-      for (const el of Array.from(col.children)) ro.observe(el)
-    })
-    mo.observe(col, { childList: true })
-    return () => {
-      ro.disconnect()
-      mo.disconnect()
-    }
-  }, [column])
-  return { size, buttonPx }
-}
-
-/**
- * Re-renders once at `at` (the rest's end: the button turns to the "ready" accent on time) and
- * returns the time it woke (0 before), for the view's clock: a bare re-render would still see the
- * last 1 s tick.
- */
-function useWakeAt(at: number | undefined): number {
-  const [woke, setWoke] = useState(0)
-  useEffect(() => {
-    if (at == null) return
-    const ms = at - Date.now()
-    if (ms <= 0) return
-    const h = setTimeout(() => setWoke(Date.now()), ms + 20)
+    const ms = (((anchor - now) % 1000) + 1000) % 1000 || 1000
+    const h = setTimeout(wake, ms + 15)
     return () => clearTimeout(h)
-  }, [at])
-  return woke
+  })
+  return now
 }
 
-/** An upward swipe on the wrapped element opens the details (the handle also opens them on tap). */
-function SwipeUp({ onSwipe, children }: { onSwipe: () => void; children: React.ReactNode }) {
-  const start = useRef<{ x: number; y: number } | null>(null)
-  const swiped = useRef(false)
-  const down = (e: PointerEvent) => {
-    start.current = { x: e.clientX, y: e.clientY }
-    swiped.current = false
+/** True until `until` (epoch ms), re-rendering once when it passes. */
+function useFreshUntil(until: number): boolean {
+  const [, wake] = useReducer((n: number) => n + 1, 0)
+  const left = until - Date.now()
+  useEffect(() => {
+    if (left <= 0) return
+    const h = setTimeout(wake, left + 10)
+    return () => clearTimeout(h)
+  }, [until]) // eslint-disable-line react-hooks/exhaustive-deps
+  return left > 0
+}
+
+/**
+ * The shrink level (§3.1): 0 = nothing shrunk; each step applies the next item of the order while
+ * the column still overflows (1 button 176 · 2 sparkline · 3 hero 120 · 4 sub-line · 5 recovery ·
+ * 6 watch strip → chip). Starts over when the viewport or the state's shape changes.
+ */
+function useShrink(col: React.RefObject<HTMLDivElement | null>, key: string): number {
+  const [level, setLevel] = useState(0)
+  const [k, setK] = useState(key)
+  if (k !== key) {
+    setK(key)
+    setLevel(0)
   }
-  const up = (e: PointerEvent) => {
-    const s = start.current
-    start.current = null
-    if (!s) return
-    const dy = e.clientY - s.y
-    if (dy < -36 && Math.abs(e.clientX - s.x) < Math.abs(dy)) {
-      swiped.current = true
-      onSwipe()
-    }
-  }
-  return (
-    <div
-      onPointerDown={down}
-      onPointerUp={up}
-      onPointerCancel={() => (start.current = null)}
-      // The swipe already opened the details: the click that may follow must not open them twice.
-      onClickCapture={(e) => {
-        if (!swiped.current) return
-        swiped.current = false
-        e.preventDefault()
-        e.stopPropagation()
-      }}
-      className="touch-none"
-    >
-      {children}
-    </div>
-  )
+  useLayoutEffect(() => {
+    const el = col.current
+    if (!el || level >= MAX_SHRINK) return
+    if (el.scrollHeight > el.clientHeight + 1) setLevel((l) => Math.min(MAX_SHRINK, l + 1))
+  })
+  return level
+}
+
+/** The polite live region's text: one line per state change (§3.12). */
+function useAnnouncement(s: FocusScreen, t: T): string {
+  const key =
+    s.kind === 'done'
+      ? 'done'
+      : `${s.kind}|${s.set?.setId}|${s.kind === 'rest' && s.lv.last10 ? 'l10' : ''}`
+  const [text, setText] = useState('')
+  const ref = useRef<string | null>(null)
+  useEffect(() => {
+    if (ref.current === key) return
+    const first = ref.current == null
+    ref.current = key
+    if (first) return
+    const set = s.set
+    if (s.kind === 'done') setText(t.sayDone)
+    else if (s.kind === 'hold') setText(t.sayHold)
+    else if (s.kind === 'rest') setText(s.lv.last10 ? t.sayLast10 : t.sayRest(spokenRest(s.restLeftSec, t)))
+    else if (set) setText(set.kind === 'warmup' ? t.sayGoWarmup(set.number) : t.sayGo(set.number))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key])
+  return text
 }
