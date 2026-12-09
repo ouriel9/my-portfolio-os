@@ -1245,31 +1245,38 @@ No promotion is requested: a custom view disqualifies the card anyway.
 **Size limits.** "Collapsed view layouts are limited to as little as 48 dp, heads-up view layouts … 88 dp,
 and expanded view layouts … 252 dp" [verified]. The collapsed layout is exactly 48 dp high.
 
-**Collapsed layout** (48 dp; `layoutDirection` follows the plan's locale; children in reading order):
+**Collapsed layout** (48 dp; `layoutDirection` follows the plan's locale; children in reading order).
+**Revised after pipeline run 48377454917 (s21):** with the owner directive's 96 dp pill, a hero column and a
+text column side by side left the title 30–33 dp at 360 dp, 54–58 dp at 384 dp and 81 dp at 411 dp (the
+floor is 84). The hero now stands **over** the title in one start column, and the row has no second text
+line (the expanded card carries it):
 
 | Part | Size | Content |
 |---|---|---|
-| 1. Hero, at the start | text size in **dp** with `setTextViewTextSize(id, COMPLEX_UNIT_DIP, …)`; bold; tabular (`fontFeatureSettings "tnum"`); `maxWidth` 72 dp | REST and holds: a `Chronometer` at 26 dp, `textDirection="ltr"` (B7); REST counts down with `setChronometer(id, base, null, true)` + `setChronometerCountDown(id, true)`, `base = elapsedRealtime() + (restEndsAt − now)`. GO: a `TextView` with the compact load "80×8" in the **paragraph direction**, so 80 sits at the start side, as in the app hero; 26 dp for ≤ 4 glyphs, 22 dp for 5–6, 18 dp for 7 or more |
-| 2. Text column (weight 1) | title 14 dp bold, 1 line; text 12 dp, 1 line; both ellipsise at the end | the collapsed strings of §4.6. In GO the text line is a horizontal `LinearLayout`: a 12 dp `Chronometer` counting up from `goAt`, then a `TextView` "מאז סוף המנוחה" |
-| 3. Pill, at the end | a `FrameLayout` **48 dp tall** (the whole row) and at least 68 dp wide carries `setOnClickPendingIntent` (`REQ_PILL`); inside it, a 40 dp tall rounded pill with 14 dp bold text | LOG: filled `ws_on_card` ink with card-colour text, "✓ סט 3". Undo (15 s after a LOG, §4.7): outlined 1.5 dp ink, transparent fill, ink text, "↶ ביטול". Hold: "▶ החזקה 2" / "■ סיום" |
-| Gaps | 6 dp between the parts | |
+| 1. Start column (weight 1), line 1: the hero | text size in **dp** with `setTextViewTextSize(id, COMPLEX_UNIT_DIP, …)`; bold; tabular (`fontFeatureSettings "tnum"`) | REST and holds: a `Chronometer` at 28 dp, `textDirection="ltr"` (B7); REST counts down with `setChronometer(id, base, null, true)` + `setChronometerCountDown(id, true)`, `base = elapsedRealtime() + (restEndsAt − now)`. GO: a `TextView` with the compact load "80×8" in the **paragraph direction**, so 80 sits at the start side, as in the app hero; 28 dp for ≤ 4 glyphs, 22 dp for 5–6, 18 dp for 7 or more. DONE: the check |
+| 1. Start column, line 2: the title | 14 dp bold, 1 line, ellipsises at the end; `marginTop` −5 dp, inside the hero digits' empty descent (28 dp × 0.244), so 32.8 + 19.1 (a Hebrew line) − 5 = 46.9 dp fits the 48 dp | the collapsed title of §4.6 (the changing fact first). While the watch should record and does not, the first two rests show "השעון לא מקליט" here |
+| 2. Pill, at the end | a `FrameLayout` **48 dp tall** (the whole row), **96 to 116 dp** wide (the label ellipsises past 116), carries `setOnClickPendingIntent` (`REQ_PILL`); 16 dp bold label | LOG: filled `ws_on_card` ink with card-colour text, "✓ סט 3". Undo (15 s after a LOG, §4.7): outlined ink, transparent fill, ink text, "↶ ביטול". Hold: "▶ החזקה 2" / "■ סיום" |
+| Gaps | 10 dp start padding; 8 dp before the pill | |
 
 The text is sized in dp on purpose. The collapsed row can be as small as 48 dp [verified], and sp text at a
 1.3× or 2× font scale would overflow it. The expanded view uses sp.
 
-**Width budget** (content width = screen width minus about 123 dp of system margins, the app icon and the
-chevron, measured in E12; Hebrew at 14 dp bold averages about 7 dp per character, measured on the a34 title):
+**Width budget** (row width measured by s21 on API 36, run 48377454917: the screen width minus about
+140 dp of system margins, the app icon and the chevron; Hebrew at 14 dp bold averages about 7 dp per
+character):
 
-| Screen width | Content width | Hero | Pill | Gaps | Text column | Title characters kept |
-|---|---|---|---|---|---|---|
-| 411 dp (pipeline) | 288 dp [pipeline] | REST 52 / GO ≤ 72 | 68 | 12 | REST 156 / GO ≥ 136 | REST 22 / GO ≥ 19 |
-| 384 dp (S23 Ultra, default display size) | 261 dp; One UI's wider margins about 245 dp [device] | 52 / ≤ 72 | 68 | 12 | REST 129 (113) / GO ≥ 109 (93) | REST 18 (16) / GO ≥ 15 (13) |
-| 360 dp | 237 dp | 52 / ≤ 72 | 68 | 12 | REST 105 / GO ≥ 85 | REST 15 / GO ≥ 12 |
-| any width, font scale 1.3 or 2.0 | same | same | same | same | same | same (dp sizes) |
+| Screen width | Row width | Start padding | Pill (96–116) + gap | Title (= the start column) | Title characters kept |
+|---|---|---|---|---|---|
+| 411 dp (pipeline default) | 271 dp | 10 | 104–124 | 137–157 dp | 19–22 |
+| 384 dp (S23 Ultra, default display size) | 244 dp; One UI's wider margins about 16 dp less [device] | 10 | 104–124 | 110–130 dp (94–114) | 15–18 (13–16) |
+| 360 dp | 220 dp | 10 | 104–124 | 86–106 dp | 12–15 |
+| any width, font scale 1.3 or 2.0 | same | same | same | same (dp sizes) | same |
 
-So the title keeps at least 12 characters in every state at every width. The collapsed strings put the
-changing fact first (§4.6), so what is cut is the stable part. Pipeline state s21 asserts the title view's
-width (≥ 84 dp) and the pill container's height (≥ 48 dp) at 360, 384 and 411 dp and font scales 1.0 and 1.3.
+The hero (at most 72 dp for "01:23" at 28 dp, 81 dp for "102.5×12" at 18 dp) fits the start column at
+every width. The collapsed strings put the changing fact first (§4.6), so what is cut is the stable part.
+Pipeline state s21 asserts the title view's width (≥ 84 dp), the pill container's height (≥ 48 dp) and width
+(≥ 96 dp) at 360, 384 and 411 dp and font scales 1.0, 1.3 and 2.0; `NotificationLayoutsTest` checks the same
+budget on the layout file.
 
 **Expanded layout** (at most 252 dp; about 120 dp used):
 
@@ -1281,6 +1288,23 @@ width (≥ 84 dp) and the pill container's height (≥ 48 dp) at 360, 384 and 41
 
 There is no progress bar in CLASSIC: CLASSIC is re-posted only on state changes (§4.11), so a bar would go
 stale. The system draws the action row below (§4.7).
+
+**CLASSIC expanded custom view, after pipeline run 48377454917** (owner directive 1 sizes; these rules only
+change what the custom view shows, the system title and text and LIVE keep the §4.6 strings):
+- **The title is two lines, broken at its first " · "** outside an isolate (`WorkoutCopy.viewTitle`):
+  "הבא: סט 3/4" / "80 ק״ג × 8". A free wrap ended the first line right after the separator, and in Hebrew the
+  dot showed at that line's left end ("· 3/4 הבא: סט").
+- **The text line drops a trailing " · {exercise}" when the card's exercise is the one just logged or under
+  way** (REST of the same exercise, GO other than intro and superset; `WorkoutCopy.viewText`): "נרשמו 8
+  חזרות". Beside the hero the line has about 120 dp, so the name was cut to one letter ("נרשמו 8 חזרות ·
+  ל…"). REST · next exercise, GO · intro and supersets keep the name, which is news there.
+- **The hero yields width only where the title's first line would not fit** (`WorkoutCopy.expandedHeroDp`):
+  content width = screen width − 132 dp (s21: 360 → 228, 384 → 252, 411 → 279); the first line needs its
+  characters × 0.48 em × the title size (at most 130 dp); the hero's glyphs take 0.52 em each. The result is
+  56 dp at 411 dp, about 54 dp at 384 dp and 45 dp at 360 dp at font scale 1.0, and never under 36 dp. At
+  360 dp the 56 dp countdown left the title 72 dp and cut it to "סט …/2".
+- **The text line's chronometer gap** is a run-time padding on the side facing the words: the chronometer is
+  LTR (B7), so a layout margin "end" fell on its outer side in Hebrew ("00:22מאז").
 
 **Colour.**
 - The layout root paints the state colour with `setInt(root, "setBackgroundResource", …)`: `bg_card_rest`
@@ -1353,7 +1377,7 @@ The same strings are used in LIVE and CLASSIC unless a row says otherwise. Keys 
 | text, beat last time | חזרה אחת יותר מהפעם הקודמת · {exercise} | One rep more than last time · {exercise} | `ws_text_more_reps`, `ws_text_more_kg` |
 | subtext | תרגיל 3/8 · 11/32 סטים | Exercise 3/8 · 11/32 sets | `ws_sub_progress`; phase 2b prefixes "♥ 128 · "; when the watch should record and does not: "השעון לא מקליט · " (`ws_sub_norec`) |
 | collapsed title | 80 ק״ג × 8 · סט 3/4 | 80 kg × 8 · set 3/4 | `ws_c_rest_title` |
-| collapsed text | סט 2 נרשם · 8 חזרות; record: סט 2 נרשם · שיא חדש; beat: סט 2 נרשם · חזרה אחת יותר | Set 2 logged · 8 reps; Set 2 logged · new record; Set 2 logged · 1 more rep | `ws_c_logged*`. While the watch should record and does not, the first two rests show "השעון לא מקליט" / "Watch not recording" here instead |
+| collapsed text | סט 2 נרשם · 8 חזרות; record: סט 2 נרשם · שיא חדש; beat: סט 2 נרשם · חזרה אחת יותר | Set 2 logged · 8 reps; Set 2 logged · new record; Set 2 logged · 1 more rep | `ws_c_logged*`. Not drawn since the collapsed row became hero over title (§4.4, s21); kept for the watch-facing strings. While the watch should record and does not, the first two rests show "השעון לא מקליט" / "Watch not recording" as the **collapsed title** instead |
 | pill | ✓ סט 3; for 15 s after the LOG: ↶ ביטול | ✓ Set 3; ↶ Undo | `ws_pill_log`, `ws_pill_undo` |
 | actions | ✓ סט 3 בוצע · עוד 30 שנ׳ · סט 2: רק 7 | ✓ Set 3 done · +30 s · Set 2: only 7 | §4.7; in the undo window the first one is "↶ ביטול סט 2" / "↶ Undo set 2" |
 | colour | yellow | yellow | LIVE `setColor(ws_accent)`; CLASSIC `bg_card_rest` |
@@ -2102,24 +2126,24 @@ light, unless noted.
 | s04_restNextExercise | REST · next exercise | title "הבא: פרפר הפוך בפולי"; text with the memo; two actions (no reps action) |
 | s05_restWithMusic | REST + media | 7401 is directly under the media player in the shade and on the lock screen |
 | s06_restOver | the alarm fires | 7302 heads-up with the single action "עוד 30 שנ׳" and `timeoutAfter` 15 s; 7401 turns GO (green, the load hero, actions ✓ / ✓ רק 7 / עוד 30); lock row for both; after 16 s 7302 is gone |
-| s07_done | DONE | 7401 has `FLAG_FOREGROUND_SERVICE`, actions "שמירה" and "↶ ביטול סט אחרון", no `timeoutAfter`, not promoted |
+| s07_done | DONE | 7401 has `FLAG_FOREGROUND_SERVICE`, actions "שמירה" and "↶ ביטול סט אחרון", no `timeoutAfter` of its own, not promoted. The card the app builds has `timeoutAfter` 0; the posted copy may read 3 days on Android 16, the platform's lifetime for every notification posted without one (`NotificationManagerService.fixNotification`, flag `allNotifsNeedTtl`; run 48377454917) |
 | s08_timer, s09_timerOver | rest-timer tool | channel `forma_rest_countdown_v2`; no "808" pattern (B8); actions עוד 30 / פחות 15 / סיום מנוחה; OVER alert with one action |
 | s10_goLate | rest ended 2 min ago | the GO text line's chronometer counts up; no second 7302 |
 | s11_pr | rest after a record | collapsed text "סט 2 נרשם · שיא חדש"; expanded text starts with "שיא חדש" |
 | s12_repsFromShadeRest | press "סט 2: רק 7" with UiAutomator in REST | the next info shows "נרשמו 7 חזרות" and the action now reads "סט 2: רק 6"; set 3's target is unchanged |
-| s13_logFromLock | `adb shell locksettings set-pin 1111`; lock; assert `KeyguardManager.isDeviceLocked()`; press the pill (CLASSIC) or the action (LIVE) on the keyguard; then, as a control, tap the card's content | after the pill: the state advanced to the next set and `isDeviceLocked()` is still true; after the content tap: the bouncer is shown. Clear the PIN afterwards (`locksettings clear --old 1111`) |
+| s13_logFromLock | `adb shell locksettings set-pin 1111`; lock; assert `KeyguardManager.isDeviceLocked()`; press the pill (CLASSIC) or the action (LIVE) on the keyguard; then, as a control, tap the card's content | the rest began 20 s before, so the pill is "✓ סט 3", not the 15 s undo; after the pill: set 3 is logged once (the derived state) and `isDeviceLocked()` is still true; after the content tap: the bouncer is shown. Clear the PIN afterwards (`locksettings clear --old 1111`) |
 | s14_liveOff (36.1+ only) | open `ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS`, turn the switch off with UiAutomator, return | `liveCard = 'classic'`; 7401 is a colourised custom card; this also tests the deep link |
 | s15_cardForced (36.1+ only) | `notificationStyle = 'card'` | CLASSIC on a phone that could promote |
 | s16_recovered | a 20 s rest; `am kill` the app's process; wait for the real `setExactAndAllowWhileIdle` alarm | the card is back with `FLAG_FOREGROUND_SERVICE`, the same style and colour, in GO |
 | s17_activity, s18_activityPaused | live activity | id 7404, channel `forma_live_activity`, chronometer or frozen text, pill "השהיה" / "המשך", two actions |
 | **s19_goFewer** | GO on set 3 (set 2 logged with 8); press "✓ רק 7 חזרות" | set 3 is logged with 7 reps; **set 2 still has 8**; the card is REST with "סט 3: רק 6" |
-| **s20_undoPill** | press the "✓ סט 3" pill; within 15 s press "↶ ביטול"; also a double tap on the pill | after the undo the state is back on set 3 with the old rest end; the double tap logs one set and undoes nothing; 16 s after a log the pill reads "✓ סט 4" again |
-| **s21_widths** | REST, GO and GO · intro with the longest name, at `wm density` 480 (360 dp), 450 (384 dp) and default (411 dp), × `font_scale` 1.0 and 1.3 | the collapsed title view is ≥ 84 dp wide; the pill container is ≥ 48 dp tall; nothing overlaps; shots of each |
-| **s22_staleLog** | post the REST card for set 3; log set 3 through a watch-style `log`; then fire the **old** card's ✓ PendingIntent (kept by the test) | no new set is logged (set 4 is still open) |
+| **s20_undoPill** | press the "✓ סט 3" pill; 3 s later (past the 2 s guard, inside the 15 s window, before the shots) press "↶ ביטול"; then a double tap on the pill (two taps 120 ms apart at one point) | after the undo the state is back on set 3 with the old rest end; the double tap logs one set and undoes nothing; 16 s after a log the pill reads "✓ סט 4" again. Counted on the derived state (the queue replayed on the snapshot, as JS does), never on queue entries: every press is queued, a dropped one too |
+| **s21_widths** | REST, GO, GO · intro with the longest name, and DONE, at `wm density` 480 (360 dp), 450 (384 dp) and default (411 dp), × `font_scale` 1.0, 1.3 and 2.0 | the collapsed title view is ≥ 84 dp wide; the pill container is ≥ 48 dp tall and ≥ 96 dp wide; expanded: the primary ≥ 64 dp tall across the content, secondaries ≥ 56 dp, the view ≤ 252 dp; nothing overlaps; shots of each |
+| **s22_staleLog** | post the REST card for set 3; log set 3 through a watch-style `log`; then fire the **old** card's ✓ PendingIntent (kept by the test) | no new set is logged (set 4 is still open), counted on the derived state: the stale press is queued like every press and dropped by its set id (machine.ts LOG row 2, `WorkoutMirror.logSet`) |
 | **s23_doneSave** | DONE; press "שמירה"; then dismiss the SAVED card | the idle state with `le: save` is sent; after the grace: no `FLAG_FOREGROUND_SERVICE`, the SAVED card is not ongoing; plan, snapshot and queue are still in prefs |
 | **s24_goIntroWeight** | GO · intro; press "17.5 ק״ג" | the GO title shows 17.5; the weight actions now read 15 and 20; the logged sets are unchanged |
 | **s25_forceLive** (36.0) | `debugForceLive` on | the info logs `canPost`, `promotable`, `promoted`; the card falls back to CLASSIC when not promoted |
-| **s26_noRecording** | `garminRecord` on and no `hello` | the subtext starts with "השעון לא מקליט"; the collapsed text shows it during the first two rests |
+| **s26_noRecording** | `garminRecord` on and no `hello` | the subtext starts with "השעון לא מקליט"; the collapsed title shows it during the first two rests |
 
 **API levels.**
 - Default `[36, 34]`.

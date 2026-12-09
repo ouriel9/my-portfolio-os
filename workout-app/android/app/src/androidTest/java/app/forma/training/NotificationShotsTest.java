@@ -93,6 +93,8 @@ public class NotificationShotsTest {
     private static final String SYSUI = "com.android.systemui";
     private static final String MUSIC_CHANNEL = "notif_shots_music";
     private static final int MUSIC_ID = 9901;
+    /** Android 16's lifetime for a notification posted without a timeout (NotificationManagerService NOTIFICATION_TTL, 3 days). */
+    private static final long PLATFORM_TTL_MS = 3L * 24L * 60L * 60L * 1000L;
 
     private static Instrumentation instr;
     private static Context ctx;
@@ -376,7 +378,15 @@ public class NotificationShotsTest {
         StatusBarNotification sbn = active(WorkoutNotifications.ID_ONGOING);
         Notification n = sbn != null ? sbn.getNotification() : null;
         check(n != null && (n.flags & Notification.FLAG_FOREGROUND_SERVICE) != 0, "DONE keeps the foreground service");
-        check(n != null && n.getTimeoutAfter() == 0L, "DONE has no timeout");
+        // The app sets no timeout on DONE (the card the app builds, below). Android 16 gives every
+        // notification posted without one a 3-day lifetime (NotificationManagerService.fixNotification,
+        // flag allNotifsNeedTtl): the posted copy then reads 259200000. That is the platform's, not a
+        // DONE timeout (run 48377454917 failed the old "== 0" check on API 36 for this reason).
+        long ttl = n != null ? n.getTimeoutAfter() : -1L;
+        note("DONE timeoutAfter as posted: " + ttl + " ms");
+        check(n != null && (ttl == 0L || (Build.VERSION.SDK_INT >= 36 && ttl >= PLATFORM_TTL_MS)), "DONE has no timeout of its own (posted " + ttl + ")");
+        Notification built = builtDone();
+        check(built != null && built.getTimeoutAfter() == 0L, "the DONE card the app builds has no timeout (" + (built != null ? built.getTimeoutAfter() : -1L) + ")");
         check(n != null && (n.flags & Notification.FLAG_ONGOING_EVENT) != 0, "DONE is ongoing");
         check(n != null && n.deleteIntent != null, "DONE's dismissal is the native save (deleteIntent)");
         check(n != null && n.contentView != null && n.bigContentView != null, "DONE is the big-button card (custom views)");
@@ -480,13 +490,16 @@ public class NotificationShotsTest {
 
     /**
      * The pill on a secure keyguard (PIN 1111): the press must work without an unlock; a tap on the
-     * card's content must raise the bouncer.
+     * card's content must raise the bouncer. The rest began 20 s ago: in the first 15 s after a LOG
+     * the pill is "↶ ביטול" (§4.4, §4.7), so a rest that began now (run 48377454917) offered the
+     * undo and the press queued an UNDO, not the LOG of set 3 this state checks.
      */
     @Test
     public void s13_logFromLock() throws Exception {
         begin("13-log-from-lock");
         long now = System.currentTimeMillis();
-        startSession(Workout.plan(plan, now, Workout.BENCH, 3), Workout.rest(now, 180, Workout.BENCH, 2, 8, now));
+        startSession(Workout.plan(plan, now, Workout.BENCH, 3), Workout.rest(now - 20_000L, 180, Workout.BENCH, 2, 8, now));
+        String pillBefore = string("ws_pill_log", 3);
         sh("locksettings set-pin 1111");
         try {
             device.sleep();
@@ -501,9 +514,14 @@ public class NotificationShotsTest {
                 if (b != null) saveLock(b, "lock-pin", ongoingTitle());
             });
             if (pill != null) {
+                UiObject2 label = pill.findObject(By.res(ctx.getPackageName(), "ws_pill"));
+                String shown = label != null ? label.getText() : null;
+                check(pillBefore.equals(shown), "the pill offers " + printable(pillBefore) + " (" + printable(shown) + ")");
+                int before = setsLogged();
                 pill.click();
                 SystemClock.sleep(1500);
                 check(hasCommand(WorkoutMirror.C_LOG, "e0s3", null), "the pill logged set 3 on the keyguard");
+                check(setsLogged() == before + 1, "set 3 is logged once (" + before + " → " + setsLogged() + ")");
                 check(km.isDeviceLocked(), "still locked after the pill");
                 UiObject2 title = device.findObject(By.res(ctx.getPackageName(), "ws_title"));
                 if (title != null) {
@@ -611,38 +629,57 @@ public class NotificationShotsTest {
         verdict();
     }
 
-    /** The pill logs, the undo within 15 s takes it back; a double tap logs once; after 16 s the pill is a log again. */
+    /**
+     * GO on set 3: the pill logs set 3; between 2 s and 15 s after the log the pill is the undo and
+     * takes it back (the set returns, GO on set 3 again); a double tap on the pill logs set 3 once and
+     * undoes nothing; 16 s after that log the pill is a log again. Counted on the derived state
+     * (the queue replayed on the snapshot, as JS and a restart do), not on queue entries: every press
+     * is queued, a dropped one too (WorkoutMirror.press, "JS decides"). Run 48377454917 pressed the
+     * undo only after the 21 s capture, when the pill had become "✓ סט 4" (it logged set 4), and
+     * counted queue entries.
+     */
     @Test
     public void s20_undoPill() throws Exception {
         begin("20-undo-pill");
         long now = System.currentTimeMillis();
         startSession(Workout.plan(plan, now, Workout.BENCH, 3), Workout.restEnding(now - 200_000L, now - 20_000L, 180, Workout.BENCH, 2, 8, now));
-        String title = ongoingTitle();
-        check(pressPill(title), "pill pressed (log set 3)");
+        int base = setsLogged();
+        check(pressPill(ongoingTitle()), "pill pressed (log set 3)");
+        long loggedAt = System.currentTimeMillis();
         SystemClock.sleep(1200);
-        check(hasCommand(WorkoutMirror.C_LOG, "e0s3", null), "set 3 logged");
-        captureAll(ongoingTitle(), false);
+        check(hasCommand(WorkoutMirror.C_LOG, "e0s3", null), "set 3 queued");
+        check(setsLogged() == base + 1, "set 3 logged (" + base + " → " + setsLogged() + ")");
+        // the undo: past the 2 s guard, well inside the 15 s window
+        long wait = loggedAt + 3_000L - System.currentTimeMillis();
+        if (wait > 0) SystemClock.sleep(wait);
+        String undo = string("ws_pill_undo");
+        String offered = pillText(ongoingTitle());
+        check(offered.equals(undo), "the pill offers the undo (" + printable(offered) + ")");
         check(pressPill(ongoingTitle()), "pill pressed again (the undo offer)");
         SystemClock.sleep(1200);
-        check(hasCommand(WorkoutMirror.C_UNDO, null, null), "undo queued");
+        check(System.currentTimeMillis() - loggedAt < WorkoutMirror.UNDO_WINDOW_MS, "the undo was pressed inside the 15 s window");
+        check(hasCommand(WorkoutMirror.C_UNDO, "e0s3", null), "undo queued");
+        check(setsLogged() == base, "the undo took set 3 back (" + setsLogged() + ")");
+        check("e0s3".equals(cursorSetId()), "GO on set 3 again (" + cursorSetId() + ")");
+        captureAll(ongoingTitle(), false);
         // a double tap: one log, no undo
-        int logsBefore = countCommands(WorkoutMirror.C_LOG);
-        int undosBefore = countCommands(WorkoutMirror.C_UNDO);
-        UiObject2 pill = findPill(ongoingTitle());
-        if (pill != null) {
-            pill.click();
-            SystemClock.sleep(120);
-            UiObject2 again = findPill(ongoingTitle());
-            if (again != null) again.click();
-        }
+        int before = setsLogged();
+        int undos = countCommands(WorkoutMirror.C_UNDO);
+        check(doubleTapPill(ongoingTitle(), 120L), "the pill double-tapped");
+        long tappedAt = System.currentTimeMillis();
         SystemClock.sleep(1500);
-        check(countCommands(WorkoutMirror.C_LOG) == logsBefore + 1, "a double tap logs once");
-        check(countCommands(WorkoutMirror.C_UNDO) == undosBefore, "a double tap undoes nothing");
+        note("double tap: queue " + countCommands(WorkoutMirror.C_LOG) + " LOG, " + countCommands(WorkoutMirror.C_UNDO) + " UNDO (every press is queued)");
+        check(setsLogged() == before + 1, "a double tap logs once (" + before + " → " + setsLogged() + ")");
+        check("e0s3".equals(loggedSetId()) && "e0s4".equals(cursorSetId()), "set 3 logged, set 4 next (" + loggedSetId() + ", " + cursorSetId() + ")");
+        note("double tap: " + (countCommands(WorkoutMirror.C_UNDO) - undos) + " UNDO queued by the second tap (inside the 2 s guard it changes nothing)");
+        check(!"e0s3".equals(cursorSetId()), "a double tap undoes nothing (set 3 stays logged)");
         closeShade();
-        SystemClock.sleep(16_500L);
+        long left = tappedAt + 16_500L - System.currentTimeMillis();
+        if (left > 0) SystemClock.sleep(left);
         String pillNow = pillText(ongoingTitle());
         note("pill 16 s after the log: " + printable(pillNow));
-        check(!pillNow.contains(string("ws_pill_undo")), "the undo offer is gone after 16 s");
+        check(pillNow.equals(string("ws_pill_log", 4)), "the undo offer is gone after 16 s: the pill logs set 4 (" + printable(pillNow) + ")");
+        check(setsLogged() == before + 1, "still one set logged");
         verdict();
     }
 
@@ -685,19 +722,30 @@ public class NotificationShotsTest {
         verdict();
     }
 
-    /** A stale surface: the REST card for set 3; the watch logs set 3; the old card's ✓ fires: nothing more is logged. */
+    /**
+     * A stale surface: the REST card for set 3; the watch logs set 3; the old card's ✓ fires:
+     * nothing more is logged. Both presses are queued (every press is, "JS decides"); the stale one
+     * is dropped by its set id when the queue is applied, natively and by JS (machine.ts LOG row 2).
+     * Run 48377454917 counted queue entries ("one log only (2)") while the card already showed set 4
+     * next: one set logged, as this now counts on the derived state.
+     */
     @Test
     public void s22_staleLog() throws Exception {
         begin("22-stale-log");
         long now = System.currentTimeMillis();
-        startSession(Workout.plan(plan, now, Workout.BENCH, 3), Workout.rest(now, 180, Workout.BENCH, 2, 8, now));
+        startSession(Workout.plan(plan, now, Workout.BENCH, 3), Workout.rest(now - 20_000L, 180, Workout.BENCH, 2, 8, now));
         String sid = sessionId();
+        int base = setsLogged();
         PendingIntent oldPill = WorkoutNotifications.command(ctx, new WorkoutCopy.Action(WorkoutCopy.K_LOG, "", WorkoutCopy.REQ_PILL, WorkoutMirror.C_LOG, "e0s3", null, null, null, false), sid);
         WorkoutSession.press(ctx, WorkoutMirror.C_LOG, null, "e0s3", null, null, false, WorkoutMirror.SRC_WATCH, sid);
+        check(setsLogged() == base + 1, "the watch logged set 3");
         SystemClock.sleep(2500); // past the 2 s double-tap guard: the set id alone must stop it
         oldPill.send();
         SystemClock.sleep(1500);
-        check(countCommands(WorkoutMirror.C_LOG) == 1, "one log only (" + countCommands(WorkoutMirror.C_LOG) + ")");
+        note("queue: " + countCommands(WorkoutMirror.C_LOG) + " LOG (the stale press is queued too; JS drops it by its set id)");
+        check(hasCommand(WorkoutMirror.C_LOG, "e0s3", null), "the watch's LOG is queued");
+        check(setsLogged() == base + 1, "one log only (" + base + " → " + setsLogged() + ")");
+        check("e0s3".equals(loggedSetId()) && "e0s4".equals(cursorSetId()), "set 3 logged, set 4 next (" + loggedSetId() + ", " + cursorSetId() + ")");
         captureAll(ongoingTitle(), false);
         verdict();
     }
@@ -995,8 +1043,41 @@ public class NotificationShotsTest {
         return true;
     }
 
+    /**
+     * Two taps on the pill {@code gapMs} apart at the same point, as a thumb does: the first press
+     * re-posts the card, so the second may land on the re-posted pill (then the undo) or still on
+     * the old one. Collapses the row first when the shade opened it expanded.
+     */
+    private boolean doubleTapPill(String title, long gapMs) {
+        UiObject2 pill = findPill(title);
+        if (pill == null) {
+            UiObject2 row = findRow(marker(title), 1000);
+            if (row != null) toggle(row);
+            SystemClock.sleep(800);
+            pill = device.findObject(By.res(ctx.getPackageName(), "ws_pill_box"));
+        }
+        Rect b = pill != null ? bounds(pill) : null;
+        if (b == null) {
+            closeShade();
+            return false;
+        }
+        device.click(b.centerX(), b.centerY());
+        SystemClock.sleep(gapMs);
+        device.click(b.centerX(), b.centerY());
+        SystemClock.sleep(600);
+        closeShade();
+        return true;
+    }
+
     private String pillText(String title) {
         UiObject2 pill = findPill(title);
+        if (pill == null) {
+            // the row opened expanded: the pill is in the collapsed view
+            UiObject2 row = findRow(marker(title), 1000);
+            if (row != null) toggle(row);
+            SystemClock.sleep(800);
+            pill = device.findObject(By.res(ctx.getPackageName(), "ws_pill_box"));
+        }
         UiObject2 t = pill != null ? pill.findObject(By.res(ctx.getPackageName(), "ws_pill")) : null;
         String s = t != null ? t.getText() : "";
         closeShade();
@@ -1046,6 +1127,45 @@ public class NotificationShotsTest {
     private static String sessionId() {
         JSONObject p = WorkoutSession.restore(ctx).optJSONObject("plan");
         return p != null ? p.optString("sessionId") : "";
+    }
+
+    /** The session as JS would rebuild it: the persisted queue replayed on the persisted snapshot. */
+    private static WorkoutMirror replayed() {
+        JSONObject r = WorkoutSession.restore(ctx);
+        WorkoutMirror.Plan p = WorkoutSessionJson.plan(r.optJSONObject("plan"));
+        WorkoutMirror.Snapshot s = WorkoutSessionJson.snapshot(r.optJSONObject("snapshot"));
+        if (p == null || s == null) return null;
+        WorkoutMirror m = new WorkoutMirror();
+        m.restore(p, s, WorkoutSessionJson.commands(r.optJSONArray("commands")), 0L);
+        return m;
+    }
+
+    /** Sets logged so far in the derived state (a dropped press counts nothing). */
+    private static int setsLogged() {
+        WorkoutMirror m = replayed();
+        return m != null && m.state() != null ? m.state().setsDone : -1;
+    }
+
+    /** The cursor's set (in REST the next one, in GO the current one). */
+    private static String cursorSetId() {
+        WorkoutMirror m = replayed();
+        WorkoutMirror.Step st = m != null ? m.currentStep() : null;
+        return st != null ? st.setId : "";
+    }
+
+    /** The set the derived state logged last (REST). */
+    private static String loggedSetId() {
+        WorkoutMirror m = replayed();
+        WorkoutMirror.Snapshot s = m != null ? m.state() : null;
+        return s != null && s.logged != null ? s.logged.setId : "";
+    }
+
+    /** The DONE card as the app builds it from the derived state (before the system adds anything). */
+    private static Notification builtDone() {
+        WorkoutMirror m = replayed();
+        if (m == null) return null;
+        WorkoutLiveView v = WorkoutLiveView.of(m, System.currentTimeMillis());
+        return v.done() ? WorkoutNotifications.done(ctx, v, true) : null;
     }
 
     /** A string of the plan's language (the card's words). */
@@ -1546,6 +1666,9 @@ public class NotificationShotsTest {
      */
     private static String marker(String title) {
         if (title == null) return "";
+        // the expanded view breaks the title at its first " · " (WorkoutCopy.viewTitle): match the first line
+        int sep = title.indexOf(WorkoutCopy.SEP);
+        if (sep > 0) title = title.substring(0, sep);
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < title.length() && sb.length() < 18; i++) {
             char c = title.charAt(i);
@@ -1577,6 +1700,7 @@ public class NotificationShotsTest {
             sb.append(" template=").append(x.getString("android.template"));
             sb.append(" colorized=").append(x.getBoolean("android.colorized"));
             sb.append(" chronometer=").append(x.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER));
+            if (Build.VERSION.SDK_INT >= 26) sb.append(" timeoutAfter=").append(n.getTimeoutAfter());
             sb.append("\n    title=").append(printable(x.getCharSequence(Notification.EXTRA_TITLE)));
             sb.append("\n    text=").append(printable(x.getCharSequence(Notification.EXTRA_TEXT)));
             CharSequence sub = x.getCharSequence(Notification.EXTRA_SUB_TEXT);

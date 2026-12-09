@@ -107,6 +107,8 @@ public class WorkoutSessionTest {
         int saved;
         int alerts;
         int emitted;
+        /** The derived state the newest card was built from (what the shade shows). */
+        WorkoutLiveView view;
 
         void forget() {
             posted.clear();
@@ -147,8 +149,8 @@ public class WorkoutSessionTest {
         @Override public boolean liveEligible(String style, boolean forceLive) { return live; }
         @Override public boolean promotable(Notification n) { return true; }
         @Override public Boolean promoted(int id) { return promoted; }
-        @Override public Notification card(WorkoutLiveView v, boolean live, boolean requestPromotion, boolean fgs, boolean noRecording) { calls.add(live ? "card:live" : "card:classic"); return null; }
-        @Override public Notification done(WorkoutLiveView v, boolean fgs) { calls.add("card:done"); return null; }
+        @Override public Notification card(WorkoutLiveView v, boolean live, boolean requestPromotion, boolean fgs, boolean noRecording) { view = v; calls.add(live ? "card:live" : "card:classic"); return null; }
+        @Override public Notification done(WorkoutLiveView v, boolean fgs) { view = v; calls.add("card:done"); return null; }
         @Override public Notification saved(WorkoutMirror.Plan plan, WorkoutMirror.Snapshot snap) { saved++; return null; }
         @Override public void alert(WorkoutLiveView v, boolean loud) { alerts++; }
         @Override public void post(int id, Notification n) { posted.add(id); }
@@ -535,5 +537,105 @@ public class WorkoutSessionTest {
         assertEquals(WorkoutSession.FEEDBACK_NONE, WorkoutSession.pressFromCard(null, WorkoutMirror.C_LOG, null, "x-1", null, null, false, "s0"));
         assertEquals(0, h.emitted);
         assertNull(h.prefs.getString("idleEnd", null));
+    }
+
+    // ---- a set is logged once (pipeline s20 and s22, run 48377454917) ----------------------------
+
+    /** Three sets of one exercise, 90 s rests: a press on a stale set 2 could otherwise log set 3. */
+    static JSONObject plan3(String sid) throws Exception {
+        JSONObject p = plan(sid);
+        p.put("steps", new JSONArray().put(step(sid + "-1", 1, 90)).put(step(sid + "-2", 2, 90)).put(step(sid + "-3", 3, 0)));
+        for (int i = 0; i < 3; i++) p.getJSONArray("steps").getJSONObject(i).put("setCount", 3);
+        p.put("setsTotal", 3).put("exerciseSets", new JSONArray().put(new JSONObject().put("total", 3).put("done", 0)));
+        return p;
+    }
+
+    /**
+     * What the persisted queue logs when replayed on the persisted snapshot: what JS's reducer
+     * does with it (the same rows, machine.ts LOG / UNDO) and what a process restart rebuilds.
+     */
+    WorkoutMirror.Snapshot replayed() throws Exception {
+        JSONObject r = restore();
+        WorkoutMirror m = new WorkoutMirror();
+        m.restore(WorkoutSessionJson.plan(r.getJSONObject("plan")), WorkoutSessionJson.snapshot(r.getJSONObject("snapshot")), WorkoutSessionJson.commands(r.getJSONArray("commands")), 0L);
+        return m.state();
+    }
+
+    int queued(String c) throws Exception {
+        JSONArray q = restore().getJSONArray("commands");
+        int n = 0;
+        for (int i = 0; i < q.length(); i++) if (c.equals(q.getJSONObject(i).optString("c"))) n++;
+        return n;
+    }
+
+    /** s22: the watch logs set 2; 2.5 s later (past the 2 s guard) the old card's pill for set 2 fires: nothing more is logged. */
+    @Test
+    public void aStaleCardsLogAfterTheWatchLoggedTheSetLogsNothing() throws Exception {
+        assertTrue(WorkoutSession.start(null, plan3("s"), ready(h.now)));
+        h.now += 60_000L;
+        pressLog("s-1"); // REST before set 2
+        h.now += 100_000L;
+        WorkoutSession.press(null, WorkoutMirror.C_LOG, null, "s-2", null, null, false, WorkoutMirror.SRC_WATCH, "s");
+        assertEquals("set 2 logged by the watch", 2, replayed().setsDone);
+        assertEquals("s-3", h.view.setId);
+        h.now += 2_500L;
+        assertEquals("the stale press changes nothing (no vibration)", WorkoutSession.FEEDBACK_NONE, pressLog("s-2"));
+        h.now += 60_000L;
+        assertEquals(WorkoutSession.FEEDBACK_NONE, pressLog("s-2")); // and a minute later
+        assertEquals("every press is queued (JS decides)", 4, queued(WorkoutMirror.C_LOG));
+        WorkoutMirror.Snapshot s = replayed();
+        assertEquals("two sets logged, not three", 2, s.setsDone);
+        assertEquals(WorkoutMirror.REST, s.phase);
+        assertEquals("s-2", s.logged.setId);
+        assertEquals("the card still offers set 3", "s-3", h.view.setId);
+        assertEquals(2, h.view.snap.setsDone);
+    }
+
+    /** s20: a double tap on the pill (120 ms apart) while the card still shows "✓ set 2" logs set 2 once. */
+    @Test
+    public void aDoubleTapOnThePillLogsOnce() throws Exception {
+        assertTrue(WorkoutSession.start(null, plan3("s"), ready(h.now)));
+        h.now += 60_000L;
+        pressLog("s-1");
+        h.now += 200_000L; // the rest is over: GO on set 2
+        assertEquals(WorkoutSession.FEEDBACK_CLICK, pressLog("s-2"));
+        h.now += 120L;
+        assertEquals("the second tap is dropped", WorkoutSession.FEEDBACK_NONE, pressLog("s-2"));
+        WorkoutMirror.Snapshot s = replayed();
+        assertEquals(2, s.setsDone);
+        assertEquals("s-2", s.logged.setId);
+        assertEquals("s-3", h.view.setId);
+        assertEquals(0, queued(WorkoutMirror.C_UNDO));
+    }
+
+    /**
+     * s20: the first tap re-posts the card with the undo pill under the finger; the second tap
+     * (120 ms later) hits "↶ undo set 2": inside the 2 s guard it undoes nothing.
+     */
+    @Test
+    public void aDoubleTapThatLandsOnTheUndoPillUndoesNothing() throws Exception {
+        assertTrue(WorkoutSession.start(null, plan3("s"), ready(h.now)));
+        h.now += 60_000L;
+        pressLog("s-1");
+        h.now += 200_000L;
+        pressLog("s-2");
+        assertEquals("the card now offers the undo of set 2", "s-2", h.view.undoSetId);
+        h.now += 120L;
+        assertEquals(WorkoutSession.FEEDBACK_NONE, WorkoutSession.pressFromCard(null, WorkoutMirror.C_UNDO, null, "s-2", null, null, false, "s"));
+        WorkoutMirror.Snapshot s = replayed();
+        assertEquals("set 2 stays logged", 2, s.setsDone);
+        assertEquals("s-2", s.logged.setId);
+        // the undo pill pressed on purpose, after the guard and inside the 15 s window, takes it back
+        h.now += 3_000L;
+        assertEquals(WorkoutSession.FEEDBACK_DOUBLE, WorkoutSession.pressFromCard(null, WorkoutMirror.C_UNDO, null, "s-2", null, null, false, "s"));
+        s = replayed();
+        assertEquals(1, s.setsDone);
+        assertEquals("GO on set 2 again", "s-2", h.view.setId);
+        // and a double tap on the restored "✓ set 2" logs it once more, once
+        h.now += 5_000L;
+        pressLog("s-2");
+        h.now += 120L;
+        pressLog("s-2");
+        assertEquals(2, replayed().setsDone);
     }
 }
