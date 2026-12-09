@@ -630,4 +630,21 @@ public class WorkoutAutoPaceTest {
     public void aManualCountdownStillAlerts() throws Exception {
         assertEquals(1, alertsAtTheCountdownsEnd("manual"));
     }
+
+    @Test
+    public void aPausedCountdownArmsNoAlarmAndResumeArmsItsShiftedEnd() throws Exception {
+        assertTrue(WorkoutSession.start(null, stretchPlan("auto"), new JSONObject().put("rev", 1).put("nativeSeq", 0).put("phase", "ready").put("stepIndex", 0).put("phaseStartedAt", h.now).put("setsTotal", 2).put("pace", "auto")));
+        h.now += 1_000L;
+        WorkoutSession.pressFromCard(null, WorkoutMirror.C_LOG, null, "a1", null, null, false, null);
+        h.now += 30_000L;
+        WorkoutSession.pressFromCard(null, WorkoutMirror.C_LOG, null, "a1", null, null, false, null);
+        long end = h.now + 10_000L;
+        assertEquals("the 10 s countdown arms its end", Long.valueOf(end), h.alarmAt);
+        h.now += 4_000L;
+        WorkoutSession.pressFromCard(null, WorkoutMirror.C_PAUSE, null, null, null, null, false, null);
+        assertNull("paused: no end-of-rest alarm", h.alarmAt);
+        h.now += 20_000L;
+        WorkoutSession.pressFromCard(null, WorkoutMirror.C_RESUME, null, null, null, null, false, null);
+        assertEquals("resumed: the end moves by the 20 s paused", Long.valueOf(end + 20_000L), h.alarmAt);
+    }
 }

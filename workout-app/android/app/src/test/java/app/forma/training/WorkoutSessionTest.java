@@ -100,6 +100,8 @@ public class WorkoutSessionTest {
         final Map<String, Runnable> timers = new HashMap<>();
         final Map<String, Long> timerDelay = new HashMap<>();
         int alarms;
+        /** The end-of-rest alarm as the AlarmManager would hold it: its time, or null when cancelled. */
+        Long alarmAt;
         int media;
         int saved;
         int alerts;
@@ -153,8 +155,8 @@ public class WorkoutSessionTest {
         @Override public boolean serviceRunning() { return serviceRunning; }
         @Override public void startService() { serviceRunning = true; calls.add("startService"); }
         @Override public void stopService(boolean detach) { serviceRunning = false; calls.add(detach ? "stopService:detach" : "stopService"); }
-        @Override public void armAlarm(long endsAt) { alarms++; }
-        @Override public void cancelAlarm() { alarms++; }
+        @Override public void armAlarm(long endsAt) { alarms++; alarmAt = endsAt; }
+        @Override public void cancelAlarm() { alarms++; alarmAt = null; }
         @Override public void armStale(long at) { calls.add("armStale"); }
         @Override public void cancelStale() { calls.add("cancelStale"); }
         @Override public void schedule(String key, long delayMs, Runnable r) { timers.put(key, r); timerDelay.put(key, delayMs); }

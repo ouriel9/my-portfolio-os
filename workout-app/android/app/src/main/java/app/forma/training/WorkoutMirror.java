@@ -1125,9 +1125,12 @@ final class WorkoutMirror {
         return (int) Math.max(0L, (long) Math.ceil((s.restEndsAt - now) / 1000.0));
     }
 
-    /** A rest whose countdown is still running at {@code now}. */
+    /**
+     * A rest whose countdown is still running at {@code now}: not paused (a paused stretch countdown
+     * arms no end-of-rest alarm; RESUME re-renders and arms the shifted end).
+     */
     static boolean restRunning(Snapshot s, long now) {
-        return s != null && REST.equals(s.phase) && s.restEndsAt != null && s.restEndsAt > now;
+        return s != null && REST.equals(s.phase) && s.pausedAt == null && s.restEndsAt != null && s.restEndsAt > now;
     }
 
     static boolean same(Object a, Object b) {
