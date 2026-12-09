@@ -106,6 +106,12 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon --stacktrace assembleDebug
 
+      - name: Show APK signing certificate
+        working-directory: workout-app/android
+        run: |
+          bt=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)
+          "$ANDROID_HOME/build-tools/$bt/apksigner" verify --print-certs app/build/outputs/apk/debug/*.apk | grep -i 'SHA-256'
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v6
         with:
@@ -175,7 +181,7 @@ jobs:
           if [ "$HAS_SIGNING" = "true" ]; then
             apk=$(ls android/app/build/outputs/apk/release/*.apk | head -n 1); kind="חתומה"
           else
-            apk=$(ls android/app/build/outputs/apk/debug/*.apk | head -n 1); kind="debug"
+            apk=$(ls android/app/build/outputs/apk/debug/*.apk | head -n 1); kind="מפתח קבוע"
           fi
           out="$RUNNER_TEMP/Spotter.apk"
           cp "$apk" "$out"

@@ -4,14 +4,14 @@
 **Spotter** is a strength-training log with a focus mode for the live workout and a rotatable 3D technique demo for every exercise.
 
 השם הקודם של האפליקציה היה Forma. המזהים הפנימיים לא השתנו, ולכן גיבויים של Forma משוחזרים ב־Spotter כרגיל. ההתקנה הראשונה מעל Forma דורשת גיבוי, הסרה, התקנה ושחזור (פירוט בהמשך).
-Formerly called Forma. The ids an installed app and its data depend on keep the old name on purpose: the Android application id `app.forma.training`, the IndexedDB database `forma`, the `forma.*` storage keys, the notification channel ids, and the backup format id `forma-backup`; the watch app keeps its app id too. So old backups restore as they are, and an APK signed with the same key installs over the old app and keeps everything. An APK signed with a different key (each CI debug build makes its own) cannot install over it: that takes backup, uninstall, install, restore. Builds signed with the permanent release key (the signing secrets below) update in place.
+Formerly called Forma. The ids an installed app and its data depend on keep the old name on purpose: the Android application id `app.forma.training`, the IndexedDB database `forma`, the `forma.*` storage keys, the notification channel ids, and the backup format id `forma-backup`; the watch app keeps its app id too. So old backups restore as they are, and an APK signed with the same key installs over the old app and keeps everything. An APK signed with a different key cannot install over it: that takes backup, uninstall, install, restore. Since D18 every build (debug and release) is signed with the permanent key in `android/signing/`, so each new build updates in place.
 
 ---
 
 ## בעברית: התקנה ושימוש
 
 ### התקנה על אנדרואיד (APK)
-**הקובץ:** `Spotter.apk` מגיע בטלגרם, עם הסימון „חתומה” או „debug”. אפשר גם להוריד מ־GitHub: **Actions** ← **Spotter Android APK** ← הריצה האחרונה עם וי ירוק ← **Artifacts** ← `spotter-release-…` (חתומה) או `spotter-debug-…`. זה קובץ zip עם ה־APK בתוכו.
+**הקובץ:** `Spotter.apk` מגיע בטלגרם. אפשר גם להוריד מ־GitHub: **Actions** ← **Spotter Android APK** ← הריצה האחרונה עם וי ירוק ← **Artifacts** ← `spotter-release-…` (חתומה) או `spotter-debug-…`. זה קובץ zip עם ה־APK בתוכו.
 
 **התקנה ראשונה, מעל Forma.** האפליקציה הקודמת נחתמה במפתח אחר, ולכן אי אפשר להתקין את Spotter מעליה. הסרת אפליקציה מוחקת את הנתונים שלה בטלפון, ולכן הגיבוי קודם לכול:
 1. ב־Forma: הגדרות ← נתונים ← ייצוא גיבוי ← שמירת הקובץ (למשל בהורדות או בענן).
@@ -19,7 +19,7 @@ Formerly called Forma. The ids an installed app and its data depend on keep the 
 3. פתיחת `Spotter.apk` ואישור „התקנה ממקורות לא ידועים”.
 4. ב־Spotter: הגדרות ← נתונים ← ייבוא גיבוי ← הקובץ משלב 1 (השם שלו `forma-backup-….json`, וזה בסדר).
 
-**עדכונים בהמשך.** אחרי שמותקנת גרסה „חתומה” (במפתח החתימה הקבוע), כל גרסה „חתומה” חדשה מותקנת מעליה בלי הסרה, וכל הנתונים נשארים. גרסת debug נחתמת בכל בנייה במפתח אחר: ההתקנה שלה מעל גרסה קיימת נכשלת („האפליקציה לא הותקנה”), וצריך לחזור על ארבעת השלבים.
+**עדכונים בהמשך.** כל הגרסאות נחתמות עכשיו במפתח קבוע אחד. אחרי שמותקנת גרסה שנחתמה בו, כל גרסה חדשה מותקנת מעליה בלי הסרה, וכל הנתונים נשארים. גרסה שנחתמה במפתח זמני (בניות לפני המפתח הקבוע) צריכה את ארבעת השלבים פעם אחת אחרונה.
 
 **אחרי ההתקנה:**
 - בפעם הראשונה שטיימר המנוחה רץ, האפליקציה מבקשת הרשאת התראות. צריך לאשר: בלי ההרשאה אין התראה במסך הנעילה ואין התראה בסוף המנוחה.
@@ -62,7 +62,7 @@ npm run e2e          # end-to-end tests (playwright: builds + previews)
 npm run build        # type-check + production build → dist/
 npx cap sync android # copy the web build into the Android project
 ```
-APKs are built in CI by `.github/workflows/forma-android.yml` (at the repo root). Every push touching `workout-app/` builds a debug APK artifact. Commits whose message contains `[skip ci]` are skipped. A signed release APK is built when the `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD` secrets exist (optional `ANDROID_KEY_ALIAS`, default `spotter`; optional `ANDROID_KEY_PASSWORD`, default the keystore password). Create a PKCS12 keystore with `keytool -genkeypair -v -storetype PKCS12 -keystore spotter-release.p12 -alias spotter -keyalg RSA -keysize 2048 -validity 10000` and store `base64 -w0 spotter-release.p12` as `ANDROID_KEYSTORE_BASE64`. Keep the file: every later APK must be signed with it to install over the previous one.
+APKs are built in CI by `.github/workflows/forma-android.yml` (at the repo root). Every push touching `workout-app/` builds a debug APK artifact, signed with the permanent key in `android/signing/` (D18). Commits whose message contains `[skip ci]` are skipped. A signed release APK is built when the `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD` secrets exist (optional `ANDROID_KEY_ALIAS`, default `spotter`; optional `ANDROID_KEY_PASSWORD`, default the keystore password). Create a PKCS12 keystore with `keytool -genkeypair -v -storetype PKCS12 -keystore spotter-release.p12 -alias spotter -keyalg RSA -keysize 2048 -validity 10000` and store `base64 -w0 spotter-release.p12` as `ANDROID_KEYSTORE_BASE64`. Keep the file: every later APK must be signed with it to install over the previous one.
 
 ### Project map
 | Path | What |

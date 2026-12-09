@@ -16,8 +16,26 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // One permanent key for every APK (debug and release), so each new build installs over the
+    // previous one. The keystore is committed on purpose (owner's choice, DECISIONS.md D18): the
+    // repository is public, so anyone could sign an APK that installs over Spotter; only install
+    // APKs from the owner's own Telegram chat. CI's optional ANDROID_KEYSTORE_* secrets override
+    // the release signing (forma-android.yml).
+    signingConfigs {
+        spotter {
+            storeFile file('../signing/spotter.p12')
+            storeType 'pkcs12'
+            storePassword 'n6ysp99FOFgy7V6k2EAOzOpV'
+            keyAlias 'spotter'
+            keyPassword 'n6ysp99FOFgy7V6k2EAOzOpV'
+        }
+    }
     buildTypes {
+        debug {
+            signingConfig signingConfigs.spotter
+        }
         release {
+            signingConfig signingConfigs.spotter
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
