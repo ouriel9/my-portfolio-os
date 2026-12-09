@@ -222,6 +222,13 @@ setWorkoutSession(bridge)                     // NATIVE installs the Android imp
 - **Native mirror (while JS is paused):** keep `plan` + `snapshot`; handle notification / music / watch presses exactly like the reducer, walking `steps`: `finish` (working) → logged = steps[i], i + 1, phase rest with `restEndsAt = at + steps[i].restAfterSec·1000` (or done after the last step); `start` (ready / rest) → working of steps[i], `phaseStartedAt = at`, pending = the step's targets; `reps v` (rest: the logged set; else pending); `adjustRest v`, `endRest`, `undo` (own snapshot stack), `skipSet` (i + 1), `skipExercise` (to the first step of another exercise), `end`. Append every press to a persisted queue with `at` and a per-session increasing `seq` (starting above the snapshot's `nativeSeq`), emit `'event'` when the bridge is alive. Ignore a snapshot whose `rev` is older than the one held. Load shown natively is the plan target (JS's carry may differ; JS wins on drain).
 - Notification (spec §6): working → [סיום סט]; rest → [התחלת סט] [+30] [דלג] where דלג = `endRest`. Rest-end alert: separate auto-cancelling high-importance notification "המנוחה נגמרה · סט 3/4" / "לחיצת חזה · 80 ק״ג × 8".
 - Music buttons (opt-in `watchMediaControl`): play / pause = `start` or `finish` by phase, next = `endRest`.
+- **Reserved Android notification ids and PendingIntent request codes** (`src/core/notificationIds.ts`; `notificationIds.test.ts` reads every Java source and fails on a number outside its owner's block). Each owner takes ids AND request codes from its own block only (a reused id replaces the notification; a reused request code with an equal intent is the same PendingIntent):
+
+  | owner | block | used for |
+  |---|---|---|
+  | rest timer (`RestTimerNotifications.java`, `features/timer/sync.ts` on iOS) | 7300–7319 | ids 7301 countdown, 7302 finished (iOS 7301); request codes 7310–7316 |
+  | workout session (`WorkoutNotifications` / `WorkoutMedia` / `WorkoutSession.java`) | 7400–7499 | id 7401 ongoing (the rest-end alert reuses 7302 on purpose); request codes 7420–7430 |
+  | training-day reminders (`src/native/reminders.ts`) | 7600–7631 | notification ids AND the plugin's tap request codes (same number) |
 
 ## 7. Garmin Connect IQ watch protocol (v1)
 

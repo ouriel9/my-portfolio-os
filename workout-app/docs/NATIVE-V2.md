@@ -57,8 +57,10 @@ JS: `src/native/workoutSession.android.ts`. `getWorkoutSession()` installs it on
   the last-touch time are all in SharedPreferences. Receivers, the alarm and a reboot
   (`RestTimerReceiver` `BOOT_COMPLETED` → `WorkoutSession.onBoot`) restore from them.
 - **Stale guard.** With no start / update / press for 3 h (phone clock), the session is
-  dropped. Focus mode touches it on every set and rest, so this only ends a workout that ended
-  where JS sent no `stop()` (request 2) or was left open outside focus mode. A press is checked
+  dropped. Focus mode (and `FocusNativeSync` outside it) touches it on every set and rest, and
+  every end of a workout calls `stop()` (focus and classic finish / discard, backup import,
+  delete-all, and the app-start check `src/app/nativeSession.ts`), so this only ends a session
+  JS could not reach. A press is checked
   *before* it touches the session (`WorkoutSession.pressGate`, JUnit-tested): a button on the
   leftover notification of a forgotten workout ends it instead of reviving it (no alarm, no
   service, nothing queued for JS).
@@ -171,9 +173,12 @@ within 50 ms). The session takes over only the rests it actually shows:
 - **Focus mode resumes it.** Its next `start()` (on every mount) or accepted `update()` clears
   the flag and renders again, which hides the rest timer's countdown. Last writer wins: the
   screen that set the rest last owns the one notification.
-- Still open without JS help (request 5): a change in the classic view that sets no rest
-  (editing a set, logging one with auto-rest off) leaves the session's last focus state on
-  screen until focus mode opens again. Its presses are queued and replayed by the reducer then.
+- Outside focus mode `FocusNativeSync` (`src/features/focus/FocusNativeSync.tsx`, mounted by
+  `AppShell` on Android while a workout is open and the route is not `#/focus*`) runs the focus
+  controller headless: sets ticked in the full log become the rest the notification shows, and
+  presses on the notification or the watch are drained and applied there too. So a change in
+  the classic view that sets no rest (editing a set, logging one with auto-rest off) also
+  reaches the notification and the watch.
 - `WorkoutSession` arms its own exact alarm at `restEndsAt` (`setExactAndAllowWhileIdle` when
   "Alarms & reminders" allows; same permission story as the rest timer: `USE_EXACT_ALARM` on
   13+, `SCHEDULE_EXACT_ALARM` ≤ 32; else inexact). It is re-armed whenever the rest changes,
@@ -409,7 +414,9 @@ already declared.
 6. The look of the notification was checked on an HTML mock of the Android 12-15 shade and the
    Android 16 template (colourised service card, plain light / dark card with the platform's
    default text colours), not on an emulator: no system image can be downloaded here. An
-   emulator screenshot (API 34 and 36, Hebrew, dark) is the real visual check (request 8).
-7. Suspension relies on the classic view's rests going through the rest timer (auto-rest on).
-   With auto-rest off, a set logged in the classic view leaves the session's last focus state
-   on screen until focus mode opens again (request 5).
+   emulator screenshot (API 34 and 36, Hebrew, dark) is the real visual check; a CI emulator
+   job for it was declined in integration (`docs/v2-requests/_integration-native.md`), so it
+   is left to the first install on the phone.
+7. The classic view and `FocusNativeSync` share one workout: a rest set in the classic view
+   that the session does not claim within 1.5 s still suspends the session (§4); the next
+   `start()` / `update()` resumes it. Tested in unit tests and by reading, not on a device.
