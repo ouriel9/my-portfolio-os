@@ -1,0 +1,257 @@
+/**
+ * v3 reducer (V3-WORKOUT-UX §2.5–2.7, AC-U1 and AC-U2): LOG, SET_NEXT, set start times, the
+ * guards, id-checked commands and undo that resumes the old rest. The v2 TAP behaviour stays
+ * covered by machine.test.ts.
+ */
+import { describe, expect, it } from 'vitest'
+import type { SessionExercise, WorkoutSet } from '@/core/types'
+import {
+  EARLY_SET_EST_SEC,
+  LOG_GUARD_MS,
+  SET_WINDOW_MAX_SEC,
+  UNDO_GUARD_MS,
+  buildPlan,
+  focusReducer,
+  goValues,
+  initFocusState,
+  nativeToEvent,
+  setStartAt,
+  type FocusEffect,
+  type FocusEvent,
+  type FocusPlan,
+  type FocusState,
+  type NativeCommand,
+} from './machine'
+
+const T0 = 2_000_000_000
+const se = (id: string, restSec: number, group: string | null = null): SessionExercise => ({ id, exerciseId: id, repMin: 8, repMax: 12, restSec, supersetGroup: group })
+const row = (id: string, seId: string, index: number): WorkoutSet => ({
+  id,
+  sessionId: 's',
+  sessionExerciseId: seId,
+  exerciseId: seId,
+  index,
+  kind: 'normal',
+  weightKg: null,
+  reps: null,
+  done: false,
+  completedAt: 0,
+  createdAt: 0,
+})
+
+/** bench: b1, b2, b3 (80 × 8, rest 120 s); curl: c1 (12 × 10, rest 90 s); plank: p1 (45 s hold). */
+const plan: FocusPlan = buildPlan({
+  session: { id: 's', startedAt: T0 - 60_000, title: 'A', exercises: [se('bench', 120), se('curl', 90), se('plank', 60)] },
+  sets: [row('b1', 'bench', 0), row('b2', 'bench', 1), row('b3', 'bench', 2), row('c1', 'curl', 0), row('p1', 'plank', 0)],
+  exercise: (id) => ({ name: { he: id, en: id }, logType: id === 'plank' ? 'duration' : 'weight_reps' }),
+  ghosts: {
+    b1: { weightKg: 80, reps: 8, durationSec: null },
+    b2: { weightKg: 80, reps: 8, durationSec: null },
+    b3: { weightKg: 80, reps: 8, durationSec: null },
+    c1: { weightKg: 12, reps: 10, durationSec: null },
+    p1: { weightKg: null, reps: null, durationSec: 45 },
+  },
+})
+
+const run = (s: FocusState, ...events: FocusEvent[]) => {
+  const effects: FocusEffect[] = []
+  for (const ev of events) {
+    const r = focusReducer(plan, s, ev)
+    s = r.state
+    effects.push(...r.effects)
+  }
+  return { state: s, effects }
+}
+const logSets = (effects: FocusEffect[]) => effects.filter((e): e is Extract<FocusEffect, { type: 'logSet' }> => e.type === 'logSet')
+const LOG = (at: number, setId?: string, more: { reps?: number; source?: 'app' | 'notification' | 'watch' | 'media' } = {}): FocusEvent => ({ type: 'LOG', at, setId, ...more })
+
+/** b1 logged by LOG from ready at T0 + 40 s: rest before b2 until T0 + 160 s. */
+const afterB1 = () => run(initFocusState(plan, T0), LOG(T0 + 40_000, 'b1')).state
+
+describe('LOG (AC-U1)', () => {
+  it('from ready: starts and logs in one step, starts the next rest, one undo entry', () => {
+    const s0 = initFocusState(plan, T0)
+    const { state, effects } = run(s0, LOG(T0 + 40_000, 'b1', { source: 'notification' }))
+    expect(effects).toEqual([
+      { type: 'logSet', setId: 'b1', values: { weightKg: 80, reps: 8, durationSec: null }, completedAt: T0 + 40_000, startedAt: T0 },
+      { type: 'startRest', seconds: 120, endsAt: T0 + 160_000, setId: 'b2' },
+    ])
+    expect(state.cursor).toMatchObject({ phase: 'rest', setId: 'b2', restEndsAt: T0 + 160_000, restSec: 120, logged: { setId: 'b1' } })
+    expect(state.status.b1).toBe('done')
+    expect(state.history).toHaveLength(1)
+    expect(state.history[0]).toMatchObject({ logged: ['b1'], at: T0 + 40_000, source: 'notification' })
+    expect(state.lastLogAt).toBe(T0 + 40_000)
+  })
+
+  it('startedAt follows §2.7: working start; GO time bounded by 90 s; a cut rest bounded by 45 s', () => {
+    // explicitly started (TAP → working), then LOG ends it: the working start, exactly
+    const w = run(initFocusState(plan, T0), { type: 'TAP', at: T0 + 5_000 }, LOG(T0 + 50_000, 'b1'))
+    expect(logSets(w.effects)[0].startedAt).toBe(T0 + 5_000)
+    // ready long ago: at − 90 s
+    const late = run(initFocusState(plan, T0), LOG(T0 + 300_000, 'b1'))
+    expect(logSets(late.effects)[0].startedAt).toBe(T0 + 300_000 - SET_WINDOW_MAX_SEC * 1000)
+    // a rest that is over: the rest end (GO) when within 90 s
+    const go = run(afterB1(), LOG(T0 + 200_000, 'b2'))
+    expect(logSets(go.effects)[0].startedAt).toBe(T0 + 160_000)
+    // the rest cut short: at − 45 s, not before the rest began
+    const cut = run(afterB1(), LOG(T0 + 100_000, 'b2'))
+    expect(logSets(cut.effects)[0].startedAt).toBe(T0 + 100_000 - EARLY_SET_EST_SEC * 1000)
+    const quick = run(afterB1(), LOG(T0 + 60_000, 'b2'))
+    expect(logSets(quick.effects)[0].startedAt).toBe(T0 + 40_000)
+    expect(quick.effects[0]).toEqual({ type: 'stopRest' }) // the rest is stopped first
+    expect(setStartAt({ cursor: { ...afterB1().cursor } }, T0 + 30_000)).toBeLessThanOrEqual(T0 + 30_000) // never after `at`
+  })
+
+  it('within 2 s of the last log does nothing; 2 s later it logs', () => {
+    const s = afterB1()
+    expect(run(s, LOG(T0 + 40_000 + LOG_GUARD_MS - 1, 'b2')).state).toBe(s)
+    expect(logSets(run(s, LOG(T0 + 40_000 + LOG_GUARD_MS, 'b2')).effects)).toHaveLength(1)
+  })
+
+  it("a LOG with the previous set's id 6 s later does nothing (a stale surface)", () => {
+    const s = afterB1()
+    const r = run(s, LOG(T0 + 46_000, 'b1'))
+    expect(r.state).toBe(s)
+    expect(r.effects).toEqual([])
+    expect(run(s, LOG(T0 + 46_000, 'c1')).state).toBe(s) // a set further on: also not this one
+  })
+
+  it('a LOG once done does nothing', () => {
+    const done = run(initFocusState(plan, T0), { type: 'FINISH', at: T0 + 1_000 }).state
+    expect(run(done, LOG(T0 + 10_000)).state).toBe(done)
+  })
+
+  it('reps override the planned reps', () => {
+    expect(logSets(run(initFocusState(plan, T0), LOG(T0 + 40_000, 'b1', { reps: 6 })).effects)[0].values).toEqual({ weightKg: 80, reps: 6, durationSec: null })
+    // in working too
+    const w = run(initFocusState(plan, T0), { type: 'TAP', at: T0 }, LOG(T0 + 30_000, 'b1', { reps: 11 }))
+    expect(logSets(w.effects)[0].values.reps).toBe(11)
+  })
+
+  it('correcting the logged reps in rest to 7, then LOG: the next set logs its planned 8', () => {
+    const r = run(afterB1(), { type: 'SET_REPS', reps: 7, at: T0 + 45_000 }, LOG(T0 + 100_000, 'b2'))
+    expect(r.effects[0]).toEqual({ type: 'updateSet', setId: 'b1', values: { reps: 7 } })
+    expect(logSets(r.effects)).toEqual([expect.objectContaining({ setId: 'b2', values: { weightKg: 80, reps: 8, durationSec: null } })])
+  })
+
+  it('a LOG on a timed set starts the hold exactly like TAP', () => {
+    const atPlank = run(initFocusState(plan, T0), { type: 'JUMP_TO', exerciseIndex: 2, at: T0 + 1_000 }).state
+    const viaLog = focusReducer(plan, atPlank, LOG(T0 + 5_000, 'p1'))
+    const viaTap = focusReducer(plan, atPlank, { type: 'TAP', at: T0 + 5_000 })
+    expect(viaLog).toEqual(viaTap)
+    expect(viaLog.state.cursor.phase).toBe('working')
+    // row 3b: the second press of a bouncy double tap does not end the hold at once
+    expect(focusReducer(plan, viaLog.state, LOG(T0 + 5_000 + LOG_GUARD_MS - 1, 'p1')).state).toBe(viaLog.state)
+    const ended = focusReducer(plan, viaLog.state, LOG(T0 + 50_000, 'p1'))
+    expect(logSets(ended.effects)[0]).toMatchObject({ setId: 'p1', values: { durationSec: 45 }, startedAt: T0 + 5_000 })
+  })
+})
+
+describe('SET_NEXT and goValues (AC-U1)', () => {
+  it('in rest: the logged set is unchanged and the next LOG logs the override', () => {
+    const s = afterB1()
+    const r = run(s, { type: 'SET_NEXT', at: T0 + 50_000, setId: 'b2', reps: 6, weightKg: 82.5 })
+    expect(r.effects).toEqual([]) // an edit, no write
+    expect(r.state.history).toHaveLength(s.history.length) // no undo entry
+    expect(r.state.cursor).toMatchObject({ pendingReps: 8, pendingWeight: 80, next: { reps: 6, weightKg: 82.5 } })
+    expect(goValues(r.state, plan.exercises[0].sets[1])).toEqual({ reps: 6, weightKg: 82.5 })
+    const logged = run(r.state, LOG(T0 + 100_000, 'b2'))
+    expect(logSets(logged.effects)[0].values).toEqual({ weightKg: 82.5, reps: 6, durationSec: null })
+    expect(logged.state.cursor.next).toBeUndefined() // a new cursor
+  })
+
+  it('in rest: another set, or no change, is a no-op', () => {
+    const s = afterB1()
+    expect(run(s, { type: 'SET_NEXT', at: T0 + 50_000, setId: 'b3', reps: 6 }).state).toBe(s)
+    const once = run(s, { type: 'SET_NEXT', at: T0 + 50_000, reps: 6 }).state
+    expect(run(once, { type: 'SET_NEXT', at: T0 + 51_000, reps: 6 }).state).toBe(once)
+  })
+
+  it('in ready it edits the pending values, like SET_REPS / SET_WEIGHT', () => {
+    const r = run(initFocusState(plan, T0), { type: 'SET_NEXT', at: T0 + 1_000, setId: 'b1', reps: 5, weightKg: 85 })
+    expect(r.state.cursor).toMatchObject({ phase: 'ready', pendingReps: 5, pendingWeight: 85 })
+    expect(r.state.cursor.next ?? null).toBeNull()
+  })
+
+  it('TAP from rest uses goValues', () => {
+    const r = run(afterB1(), { type: 'SET_NEXT', at: T0 + 50_000, reps: 9, weightKg: 77.5 }, { type: 'TAP', at: T0 + 100_000 })
+    expect(r.state.cursor).toMatchObject({ phase: 'working', setId: 'b2', pendingReps: 9, pendingWeight: 77.5 })
+  })
+
+  it('skip and jump in rest drop `next`; +30 s keeps it', () => {
+    const withNext = run(afterB1(), { type: 'SET_NEXT', at: T0 + 50_000, reps: 9 }).state
+    expect(run(withNext, { type: 'ADJUST_REST', deltaSec: 30, at: T0 + 51_000 }).state.cursor.next).toEqual({ reps: 9 })
+    expect(run(withNext, { type: 'SKIP_SET', at: T0 + 51_000 }).state.cursor.next).toBeUndefined()
+    expect(run(withNext, { type: 'SKIP_EXERCISE', at: T0 + 51_000 }).state.cursor.next).toBeUndefined()
+    expect(run(withNext, { type: 'JUMP_TO', exerciseIndex: 1, at: T0 + 51_000 }).state.cursor.next).toBeUndefined()
+  })
+})
+
+describe('id-checked edits', () => {
+  it('SET_REPS {setId} in rest edits only the logged set; ADJUST_REST {setId} only the cursor set', () => {
+    const s = afterB1()
+    expect(run(s, { type: 'SET_REPS', reps: 7, at: T0 + 45_000, setId: 'b2' }).state).toBe(s)
+    expect(run(s, { type: 'SET_REPS', reps: 7, at: T0 + 45_000, setId: 'b1' }).effects).toEqual([{ type: 'updateSet', setId: 'b1', values: { reps: 7 } }])
+    expect(run(s, { type: 'ADJUST_REST', deltaSec: 30, at: T0 + 45_000, setId: 'b1' }).state).toBe(s)
+    expect(run(s, { type: 'ADJUST_REST', deltaSec: 30, at: T0 + 45_000, setId: 'b2' }).state.cursor.restEndsAt).toBe(T0 + 190_000)
+  })
+
+  it('maps the v3 native commands', () => {
+    const cmd = (c: Omit<NativeCommand, 'at' | 'seq' | 'source'>): NativeCommand => ({ ...c, at: 5, seq: 1, source: 'notification' })
+    expect(nativeToEvent(cmd({ c: 'log', id: 'b2', r: 7 }), 'rest')).toEqual({ type: 'LOG', at: 5, setId: 'b2', reps: 7, source: 'notification' })
+    expect(nativeToEvent(cmd({ c: 'next', id: 'b2', r: 9, w: null }), 'rest')).toEqual({ type: 'SET_NEXT', at: 5, setId: 'b2', reps: 9, weightKg: null })
+    expect(nativeToEvent(cmd({ c: 'next', id: 'b2' }), 'rest')).toBeNull()
+    expect(nativeToEvent(cmd({ c: 'undo', id: 'b1' }), 'rest')).toMatchObject({ type: 'UNDO', setId: 'b1' })
+    expect(nativeToEvent(cmd({ c: 'reps', v: 6, id: 'b1' }), 'rest')).toMatchObject({ type: 'SET_REPS', reps: 6, setId: 'b1' })
+    expect(nativeToEvent(cmd({ c: 'adjustRest', v: 30, id: 'b2' }), 'rest')).toMatchObject({ type: 'ADJUST_REST', deltaSec: 30, setId: 'b2' })
+  })
+
+  it('a card LOG replayed through NATIVE logs once, with its source', () => {
+    const s = afterB1()
+    const commands: NativeCommand[] = [
+      { c: 'log', id: 'b2', at: T0 + 100_000, seq: 1, source: 'notification' },
+      { c: 'log', id: 'b2', at: T0 + 100_400, seq: 2, source: 'notification' }, // the bounce
+    ]
+    const r = run(s, { type: 'NATIVE', commands, at: T0 + 101_000 })
+    expect(logSets(r.effects).map((e) => e.setId)).toEqual(['b2'])
+    expect(r.state.history[r.state.history.length - 1]).toMatchObject({ logged: ['b2'], source: 'notification' })
+    expect(r.state.nativeSeq).toBe(2)
+  })
+})
+
+describe('undo resumes the old rest (AC-U2)', () => {
+  it('the old rest still running: REST with the same restEndsAt', () => {
+    const s = afterB1() // rest to T0 + 160 s
+    const logged = run(s, LOG(T0 + 60_000, 'b2')).state
+    const r = run(logged, { type: 'UNDO', at: T0 + 70_000, setId: 'b2' })
+    expect(r.state.cursor).toMatchObject({ phase: 'rest', setId: 'b2', restEndsAt: T0 + 160_000, logged: { setId: 'b1' } })
+    expect(r.effects).toEqual([
+      { type: 'restoreSet', setId: 'b2', values: { weightKg: null, reps: null, durationSec: null } },
+      { type: 'startRest', seconds: 90, endsAt: T0 + 160_000, setId: 'b2' },
+    ])
+    expect(r.state.lastLogAt).toBe(T0 + 40_000) // the window closes with the undo
+  })
+
+  it('the old rest over: GO · late (the past end), no startRest', () => {
+    const logged = run(afterB1(), LOG(T0 + 170_000, 'b2')).state
+    const r = run(logged, { type: 'UNDO', at: T0 + 180_000, setId: 'b2' })
+    expect(r.state.cursor).toMatchObject({ phase: 'rest', setId: 'b2', restEndsAt: T0 + 160_000 })
+    expect(r.effects.some((e) => e.type === 'startRest')).toBe(false)
+    expect(r.effects).toContainEqual({ type: 'stopRest' })
+  })
+
+  it('UNDO {id} with a wrong id, or within 2 s of its LOG, does nothing', () => {
+    const logged = run(afterB1(), LOG(T0 + 60_000, 'b2')).state
+    expect(run(logged, { type: 'UNDO', at: T0 + 70_000, setId: 'b1' }).state).toBe(logged)
+    expect(run(logged, { type: 'UNDO', at: T0 + 60_000 + UNDO_GUARD_MS - 1, setId: 'b2' }).state).toBe(logged)
+    expect(run(logged, { type: 'UNDO', at: T0 + 60_000 + UNDO_GUARD_MS, setId: 'b2' }).state.cursor.setId).toBe('b2')
+    // without an id (the app's own button, a v2 watch): undoes the newest entry at once
+    expect(run(logged, { type: 'UNDO', at: T0 + 60_500 }).state.cursor).toMatchObject({ setId: 'b2', logged: { setId: 'b1' } })
+  })
+
+  it('a fresh LOG right after an undo is not blocked by the guard', () => {
+    const logged = run(afterB1(), LOG(T0 + 60_000, 'b2')).state
+    const undone = run(logged, { type: 'UNDO', at: T0 + 63_000, setId: 'b2' }).state
+    expect(logSets(run(undone, LOG(T0 + 63_500, 'b2')).effects)).toHaveLength(1)
+  })
+})
