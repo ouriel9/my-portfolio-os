@@ -37,10 +37,30 @@ const ctx = (o: Partial<DedupeContext> = {}): DedupeContext => ({ activities: []
 
 describe('dedupe rules, in order (§7.5)', () => {
   it('1. a known key (externalKey or importKeys) or a dismissed key is skipped', () => {
-    expect(dedupe(cand(), ctx({ activities: [act({ externalKey: 'hc:r1', source: 'health-connect' })] }))).toEqual({ action: 'skip', reason: 'known' })
+    const stored = { source: 'health-connect' as const, kcalTotal: 600 }
+    expect(dedupe(cand(), ctx({ activities: [act({ externalKey: 'hc:r1', source: 'health-connect', metrics: stored })] }))).toEqual({ action: 'skip', reason: 'known' })
     expect(dedupe(cand(), ctx({ activities: [act({ externalKey: 'fit:x:1', importKeys: ['hc:r1'], source: 'fit' })] }))).toEqual({ action: 'skip', reason: 'known' })
     expect(dedupe(cand(), ctx({ dismissed: ['hc:r1'] }))).toEqual({ action: 'skip', reason: 'dismissed' })
     expect(dedupe(cand(), ctx({ dismissed: new Set(['hc:r1']) }))).toEqual({ action: 'skip', reason: 'dismissed' })
+  })
+
+  it('1. (W3-A15) a known Health Connect id that is newer or richer merges; FIT keys and rows read from FIT never do', () => {
+    const stored = { source: 'health-connect' as const, kcalTotal: 600, modifiedAt: T + H }
+    const row = act({ externalKey: 'hc:r1', source: 'health-connect', metrics: stored })
+    const withHr = (n: number) => ({ t0: T, bpm: Array.from({ length: n }, () => 130) })
+    // Newer.
+    const later = cand({ metrics: { ...stored, modifiedAt: T + 2 * H } })
+    expect(dedupe(later, ctx({ activities: [row] }))).toEqual({ action: 'merge', target: row })
+    // The same record: skipped, with or without the stored heart-rate count.
+    expect(dedupe(cand({ metrics: stored, hr: withHr(3) }), ctx({ activities: [row], hrSamples: new Map([['a1', 3]]) }))).toEqual({ action: 'skip', reason: 'known' })
+    // More readings than stored.
+    expect(dedupe(cand({ metrics: stored, hr: withHr(5) }), ctx({ activities: [row], hrSamples: new Map([['a1', 3]]) }))).toEqual({ action: 'merge', target: row })
+    // Kcal the row lacks.
+    expect(dedupe(cand({ metrics: stored }), ctx({ activities: [act({ externalKey: 'hc:r1', source: 'health-connect', metrics: { source: 'health-connect', modifiedAt: T + H } })] })).action).toBe('merge')
+    // A FIT key is a content hash; a row read from its FIT file keeps FIT's numbers.
+    const fit = act({ externalKey: 'fit:x:1', source: 'fit', metrics: { source: 'fit' } })
+    expect(dedupe(cand({ key: 'fit:x:1', source: 'fit', metrics: { source: 'fit', kcalTotal: 1 } }), ctx({ activities: [fit] }))).toEqual({ action: 'skip', reason: 'known' })
+    expect(dedupe(later, ctx({ activities: [act({ externalKey: 'fit:x:1', importKeys: ['hc:r1'], source: 'fit', metrics: { source: 'fit' } })] }))).toEqual({ action: 'skip', reason: 'known' })
   })
 
   it("2. Spotter's own recording coming back (≥ 50 % of a recorded session) only backfills it", () => {

@@ -17,7 +17,7 @@ import { addActivity, deleteActivity, getActivity, updateActivity, type Activity
 import { db, type FormaDB } from '@/core/db'
 import { getHeartRateSegment, IMPORTED_SEGMENT, putHeartRate } from '@/core/heartRateStore'
 import { IMPORT_HC_KEY, readCursor, withDismissed } from '@/core/importCursor'
-import { activityFromCandidate, dedupe, mergeImported, mergeIntoManual } from '@/core/importDedupe'
+import { activityFromCandidate, dedupe, hasKey, mergeImported, mergeIntoManual } from '@/core/importDedupe'
 import type { ImportCandidate } from '@/core/importMap'
 import { getSettings, updateSession } from '@/core/repo'
 import type { Activity, ActivityTypeId, HeartRateOwner, ID, Session, SessionMetrics, Settings } from '@/core/types'
@@ -63,7 +63,14 @@ async function contextFor(c: ImportCandidate, d: FormaDB, dismissed: readonly st
   // The live activity is found by scan (no index on a null end).
   const live = await d.activities.filter((a) => a.endedAt == null).first()
   if (live && !activities.some((a) => a.id === live.id)) activities.push(live)
-  return { activities, sessions, dismissed, now }
+  // What the known row already holds of heart rate: a re-read of its Health Connect id with more readings is richer.
+  const hrSamples = new Map<ID, number>()
+  const known = activities.find((a) => hasKey(a, c.key))
+  if (known) {
+    const seg = await getHeartRateSegment(known.id, IMPORTED_SEGMENT, d)
+    hrSamples.set(known.id, seg ? seg.bpm.reduce((n, x) => n + (x > 0 ? 1 : 0), 0) : 0)
+  }
+  return { activities, sessions, dismissed, hrSamples, now }
 }
 
 /* ───────────────────────── Writes ───────────────────────── */

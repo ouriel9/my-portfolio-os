@@ -218,6 +218,8 @@ export interface HcSessionLike {
   end: number
   type: number
   title?: string
+  /** `metadata.lastModifiedTime`. */
+  modified?: number
   segments?: ReadonlyArray<{ start: number; end: number; type: number }>
 }
 
@@ -257,6 +259,7 @@ export function candidateFromHealthConnect(s: HcSessionLike, d: HcDetailsLike = 
     metrics.hrMax = sum.max
   }
   if (distanceM != null) metrics.distanceM = distanceM
+  if (s.modified != null && s.modified > 0) metrics.modifiedAt = s.modified
   const title = s.title?.trim()
   return {
     key: `hc:${s.id}`,

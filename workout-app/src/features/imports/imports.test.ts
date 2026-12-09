@@ -130,6 +130,43 @@ describe('applyCandidates', () => {
     expect((await getHeartRate(a.id, d))[0].source).toBe('fit')
   })
 
+  it('W3-A15: a Health Connect id that changed in Garmin (late heart rate) is re-read; an identical record is still skipped', async () => {
+    const d = await fresh()
+    const first = (): ImportCandidate => {
+      const s = hcSession()
+      // The first read came before the watch synced its heart rate and kcal.
+      return candidateFromHealthConnect(s, { distanceM: 10_000 })
+    }
+    await applyCandidates([first()], { d, now: NOW })
+    const [a0] = await d.activities.toArray()
+    expect(a0.metrics?.hrAvg).toBeUndefined()
+    expect(await getHeartRate(a0.id, d)).toHaveLength(0)
+    // Identical record: skipped, nothing rewritten.
+    const same = await applyCandidates([first()], { d, now: NOW })
+    expect(same).toMatchObject({ merged: [], skipped: 1 })
+    // Same id, modified later, with its heart rate and kcal now in: merged into the same row.
+    const s2 = hcSession({ modified: T + 2 * H })
+    const r = await applyCandidates([candidateFromHealthConnect(s2, details(s2))], { d, now: NOW })
+    expect(r.merged).toEqual([a0.id])
+    expect(await d.activities.count()).toBe(1)
+    const a1 = (await d.activities.toArray())[0]
+    expect(a1.metrics).toMatchObject({ hrAvg: 125, kcalTotal: 600, modifiedAt: T + 2 * H })
+    expect(a1.externalKey).toBe('hc:r1')
+    expect(a1.importKeys ?? []).toEqual([])
+    const seg0 = (await getHeartRate(a1.id, d))[0]
+    expect(seg0).toMatchObject({ segment: 0, source: 'health-connect' })
+    expect(seg0.bpm.filter((x) => x > 0)).toHaveLength(3)
+    // The same later record again: skipped.
+    const again = await applyCandidates([candidateFromHealthConnect(s2, details(s2))], { d, now: NOW })
+    expect(again.merged).toEqual([])
+    expect(again.skipped).toBe(1)
+    // Richer without a later modified time (more readings): re-read.
+    const s3 = hcSession({ modified: T + 2 * H })
+    const more = candidateFromHealthConnect(s3, { ...details(s3), hr: { t: [0, 1, 2, 3, 4].map((i) => s3.start + i * 1000), bpm: [120, 125, 130, 135, 140] } })
+    expect((await applyCandidates([more], { d, now: NOW })).merged).toEqual([a0.id])
+    expect((await getHeartRate(a1.id, d))[0].bpm.filter((x) => x > 0)).toHaveLength(5)
+  })
+
   it('a hand-logged entry is offered for a merge; accepting keeps the effort and takes the device numbers', async () => {
     const d = await fresh()
     const manual = await addActivity({ type: 'run', startedAt: T + 5 * 60_000, durationSec: 3500, effort: 6, notes: 'easy', kcal: 300 }, d)

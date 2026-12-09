@@ -523,6 +523,8 @@ export interface SessionMetrics {
   /** Derived cache: seconds in zones 1–5. */
   zoneSec?: number[]
   distanceM?: number
+  /** Health Connect's `metadata.lastModifiedTime` of the record read: a later one on the same id is re-read (W3-A15). */
+  modifiedAt?: number
   garmin?: { recorded: boolean; saved: boolean | null; segments: number; sport?: number; subSport?: number; parts?: GarminPart[] }
 }
 

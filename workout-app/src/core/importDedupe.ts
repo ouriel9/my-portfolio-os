@@ -4,7 +4,9 @@
  *
  * The rules, in this order:
  *  1. a known key: the record's `externalKey` (`hc:<id>`, `fit:<hash>:<start>`) is already an
- *     activity's `externalKey` or one of its `importKeys`, or the lifter dismissed it → skip;
+ *     activity's `externalKey` or one of its `importKeys`, or the lifter dismissed it → skip. Except a
+ *     Health Connect record that changed in Garmin Connect under the same id (a later
+ *     `lastModifiedTime`, late heart rate or kcal): newer or richer, it merges into that row (W3-A15);
  *  2. Spotter's own recording coming back: the record overlaps ≥ 50 % of a Spotter session whose
  *     `metrics.garmin.recorded` is set (or the FIT file carries Spotter's developer data) → no
  *     activity; its heart rate only fills that session's segment 0 (X17). The same backfill path takes
@@ -23,7 +25,7 @@
 import { ACTIVITY_CATALOG, type ActivityFamily } from '@/data/activities'
 import { activityTypeOf } from './kinds'
 import { overlapMs, type ImportCandidate } from './importMap'
-import type { Activity, ActivitySource, ActivityTypeId, Locale, Session } from './types'
+import type { Activity, ActivitySource, ActivityTypeId, ID, Locale, Session } from './types'
 
 export const OWN_OVERLAP = 0.5
 export const SAME_IMPORT_OVERLAP = 0.8
@@ -49,6 +51,8 @@ export interface DedupeContext {
   sessions: readonly Session[]
   /** Keys the lifter dismissed in review (`import.hc` `dismissed`). */
   dismissed: ReadonlySet<string> | readonly string[]
+  /** Heart-rate samples (readings above 0) stored as segment 0, by activity id: tells a richer re-read from the same one. */
+  hrSamples?: ReadonlyMap<ID, number>
   now?: number
 }
 
@@ -76,13 +80,29 @@ function shorterOverlap(a0: number, a1: number, b0: number, b1: number): number 
   return shorter > 0 ? overlapMs(a0, a1, b0, b1) / shorter : 0
 }
 
+const readings = (c: ImportCandidate) => c.hr?.bpm.reduce((n, x) => n + (x > 0 ? 1 : 0), 0) ?? 0
+
+/**
+ * A known Health Connect id whose record changed in Garmin Connect: a later `lastModifiedTime`, or
+ * more heart-rate readings, or kcal the row lacks. A FIT key is a content hash (never changes), and a
+ * row already read from its FIT file keeps the FIT numbers.
+ */
+function refreshes(known: Activity, c: ImportCandidate, storedReadings: number | undefined): boolean {
+  if (c.source !== 'health-connect' || hasFit(known)) return false
+  const later = (c.metrics.modifiedAt ?? 0) > (known.metrics?.modifiedAt ?? 0)
+  const moreHr = storedReadings != null && readings(c) > storedReadings
+  const moreKcal = c.metrics.kcalTotal != null && known.metrics?.kcalTotal == null
+  return later || moreHr || moreKcal
+}
+
 /** The decision for one record (the rules above, in order). */
 export function dedupe(c: ImportCandidate, ctx: DedupeContext): DedupeDecision {
   const now = ctx.now ?? Date.now()
   const dismissed = ctx.dismissed instanceof Set ? ctx.dismissed : new Set(ctx.dismissed as readonly string[])
 
   // 1. Known key.
-  if (ctx.activities.some((a) => hasKey(a, c.key))) return { action: 'skip', reason: 'known' }
+  const known = ctx.activities.find((a) => hasKey(a, c.key))
+  if (known) return refreshes(known, c, ctx.hrSamples?.get(known.id)) ? { action: 'merge', target: known } : { action: 'skip', reason: 'known' }
   if (dismissed.has(c.key)) return { action: 'skip', reason: 'dismissed' }
 
   // 2. Spotter's own recording, and Garmin Strength / stretching over a Spotter session (X14).
