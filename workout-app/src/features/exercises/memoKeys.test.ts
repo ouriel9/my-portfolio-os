@@ -12,13 +12,27 @@ describe('memo keys', () => {
     expect(memoKeyId('כרית גב')).toBe('backrest')
     expect(memoKeyId('רפידה')).toBe('pad')
     expect(memoKeyId('ווים')).toBe('hooks')
+    expect(memoKeyId('נקודת התחלה')).toBe('start')
+    expect(memoKeyId('Start position')).toBe('start')
     expect(memoKeyId('ידית')).toBeNull()
   })
 
-  it('suggests the pulley for cable towers and seat / backrest / pad for machines', () => {
+  it('suggests the pulley for cable towers and the settings a machine card names', () => {
     expect(suggestedMemoKeys(getBuiltinExercise('cable-reverse-fly'))).toEqual(['pulley'])
     expect(suggestedMemoKeys(getBuiltinExercise('rope-triceps-pushdown'))).toEqual(['pulley'])
-    expect(suggestedMemoKeys(getBuiltinExercise('pec-deck'))).toEqual(['seat', 'backrest', 'pad'])
+    // Seat height, start position (arm range), handles, back pad.
+    expect(suggestedMemoKeys(getBuiltinExercise('pec-deck'))).toEqual(['seat', 'backrest', 'start'])
+    // Leg roller, knee alignment, start position, handles: a lying machine has no seat or backrest.
+    expect(suggestedMemoKeys(getBuiltinExercise('lying-leg-curl'))).toEqual(['pad', 'start'])
+    // Seat height, elbows on the pivot, handle, start position: the arm pad itself does not move.
+    expect(suggestedMemoKeys(getBuiltinExercise('preacher-curl-machine'))).toEqual(['seat', 'start'])
+    expect(suggestedMemoKeys(getBuiltinExercise('leg-extension'))).toEqual(['backrest', 'pad', 'start'])
+    expect(suggestedMemoKeys(getBuiltinExercise('ab-crunch-machine'))).toEqual(['seat', 'pad'])
+    expect(suggestedMemoKeys(getBuiltinExercise('hip-adduction-machine'))).toEqual(['start'])
+    for (const id of ['lying-leg-curl', 'hip-abduction-machine', 'leg-press']) {
+      expect(suggestedMemoKeys(getBuiltinExercise(id)), id).not.toContain('seat')
+    }
+    expect(suggestedMemoKeys(getBuiltinExercise('preacher-curl-machine'))).not.toContain('backrest')
     expect(suggestedMemoKeys({ equipment: 'cable', content: undefined })).toEqual(['pulley'])
     expect(suggestedMemoKeys({ equipment: 'machine', content: undefined })).toEqual(['seat', 'backrest', 'pad'])
     expect(suggestedMemoKeys({ equipment: 'bodyweight', content: undefined })).toEqual([])

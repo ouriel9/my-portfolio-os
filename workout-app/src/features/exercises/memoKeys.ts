@@ -5,7 +5,7 @@
  */
 import type { ExerciseDef, ExerciseMemoItem, LocalizedText } from '@/core/types'
 
-export const MEMO_KEY_IDS = ['pulley', 'seat', 'backrest', 'pad', 'hooks'] as const
+export const MEMO_KEY_IDS = ['pulley', 'seat', 'backrest', 'pad', 'start', 'hooks'] as const
 export type MemoKeyId = (typeof MEMO_KEY_IDS)[number]
 
 /** Every spelling a suggested key may have been saved under (both languages + v1 presets). */
@@ -14,8 +14,13 @@ const KEY_PATTERNS: Record<MemoKeyId, RegExp> = {
   seat: /מושב|seat/i,
   backrest: /משענת|כרית גב|backrest|back pad/i,
   pad: /רפיד|כרית|רולר|pad|roller/i,
+  // The range pin of a pec deck, leg extension or leg curl.
+  start: /נקודת (?:התחלה|פתיחה)|עמדת התחלה|בורר טווח|start position|range selector/i,
   hooks: /ווים|מתלים|j-?hooks?|hooks?|rack/i,
 }
+
+/** A setup-card row about a pad or roller (not the back pad, which is the backrest). */
+const PAD_ROW = /רפיד|כרית|רולר|גליל|thigh.?pad|shin pad|pad height|roller/i
 
 /** Which suggested key a saved key is (null for a custom one). */
 export function memoKeyId(key: string): MemoKeyId | null {
@@ -25,7 +30,11 @@ export function memoKeyId(key: string): MemoKeyId | null {
 
 export const isPulleyKey = (key: string) => memoKeyId(key) === 'pulley'
 
-/** Keys worth suggesting for this exercise, most useful first (at most 3). */
+/**
+ * Keys worth suggesting for this exercise, most useful first (at most 3), read from the setting
+ * rows of its setup card: a lying leg curl has a roller and a start pin, no seat. A machine whose
+ * card names none of these gets the usual seat / backrest / pad.
+ */
 export function suggestedMemoKeys(exercise: Pick<ExerciseDef, 'equipment' | 'content'> | null | undefined): MemoKeyId[] {
   if (!exercise) return []
   const card = exercise.content?.setupCard
@@ -33,15 +42,16 @@ export function suggestedMemoKeys(exercise: Pick<ExerciseDef, 'equipment' | 'con
   const has = (re: RegExp) => labels.some((l) => re.test(l))
   const out = new Set<MemoKeyId>()
   if (card?.pulley || has(KEY_PATTERNS.pulley) || (exercise.equipment === 'cable' && !card?.machine?.length)) out.add('pulley')
-  if (exercise.equipment === 'machine') {
+  if (has(KEY_PATTERNS.seat)) out.add('seat')
+  if (has(KEY_PATTERNS.backrest)) out.add('backrest')
+  if (has(PAD_ROW)) out.add('pad')
+  if (has(KEY_PATTERNS.start)) out.add('start')
+  if (has(KEY_PATTERNS.hooks)) out.add('hooks')
+  if (exercise.equipment === 'machine' && !out.size) {
     out.add('seat')
     out.add('backrest')
     out.add('pad')
   }
-  if (has(KEY_PATTERNS.seat)) out.add('seat')
-  if (has(KEY_PATTERNS.backrest)) out.add('backrest')
-  if (has(/רפיד|כרית|רולר|thigh pad|shin pad|pad height|roller/i)) out.add('pad')
-  if (has(KEY_PATTERNS.hooks)) out.add('hooks')
   return [...out].slice(0, 3)
 }
 

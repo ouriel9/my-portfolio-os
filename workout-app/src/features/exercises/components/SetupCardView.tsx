@@ -110,26 +110,30 @@ function FullSetup({
   const body = (
     <div className="border-y border-line">
       {card?.pulley && (
-        <div className={cn(ROW, 'flex items-center gap-4')}>
-          <PulleyFigure height={card.pulley.height} towers={card.pulley.towers} className="w-24 shrink-0" />
-          <div className="flex min-w-0 flex-1 flex-col">
-            <span className="text-caption text-ink-2">{t.pulleyHeight}</span>
-            <span className="text-title text-ink">{d.pulley[card.pulley.height]}</span>
-            <span className="text-body text-ink-2">{d.towers(card.pulley.towers)}</span>
-            {attachment && (
-              // What to clip onto the cable belongs with the pulley it goes on.
-              <span className="mt-2 flex flex-col">
-                <span className="text-caption text-ink-2">{t.attachment}</span>
-                <span className="text-body text-ink">
-                  <BidiText text={attachment} />
+        // The figure keeps its pixel size at any text size; when the text column beside it would
+        // get narrow (large text), the figure moves above the words instead.
+        <div className={cn(ROW, '@container')} data-setup-pulley="">
+          <div className="flex flex-col items-start gap-3 @min-[17rem]:flex-row @min-[17rem]:items-center @min-[17rem]:gap-4">
+            <PulleyFigure height={card.pulley.height} towers={card.pulley.towers} className="w-[96px] shrink-0" />
+            <div className="flex min-w-0 flex-1 flex-col">
+              <span className="text-caption text-ink-2">{t.pulleyHeight}</span>
+              <span className="text-title text-ink">{d.pulley[card.pulley.height]}</span>
+              <span className="text-body text-ink-2">{d.towers(card.pulley.towers)}</span>
+              {attachment && (
+                // What to clip onto the cable belongs with the pulley it goes on.
+                <span className="mt-2 flex flex-col">
+                  <span className="text-caption text-ink-2">{t.attachment}</span>
+                  <span className="text-body text-ink">
+                    <BidiText text={attachment} />
+                  </span>
                 </span>
-              </span>
-            )}
-            {card.pulley.note && (
-              <span className="mt-1 text-caption text-ink-2">
-                <BidiText text={L.text(card.pulley.note)} />
-              </span>
-            )}
+              )}
+              {card.pulley.note && (
+                <span className="mt-1 text-caption text-ink-2">
+                  <BidiText text={L.text(card.pulley.note)} />
+                </span>
+              )}
+            </div>
           </div>
         </div>
       )}

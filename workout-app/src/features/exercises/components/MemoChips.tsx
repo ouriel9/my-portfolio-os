@@ -270,7 +270,8 @@ interface EditorHandle {
 
 /**
  * Inline editor row: [key] [value | keyboard] [save] [remove | cancel], an error line under it
- * for a new row's name. Saves when focus leaves the row.
+ * for a new row's name. Saves when focus leaves the row. The row wraps: when the key cannot get
+ * 6 rem beside the field (large text), it takes the first line whole.
  */
 function MemoEditor({
   itemKey,
@@ -395,7 +396,8 @@ function MemoEditor({
           className={cn(fieldClass, 'min-h-11 min-w-0 flex-1 basis-20 px-3')}
         />
       ) : (
-        <label htmlFor={`${id}-v`} className="min-w-0 flex-1 truncate text-label text-ink-2">
+        // Never cut: at large text the name takes its own line and the field follows under it.
+        <label htmlFor={`${id}-v`} className="min-w-[min(100%,6rem)] flex-1 break-words text-label text-ink-2">
           {itemKey}
         </label>
       )}
@@ -429,23 +431,26 @@ function MemoEditor({
           />
         )}
       </span>
-      <IconButton
-        type="submit"
-        label={t.saveMemo}
-        icon={<CheckIcon weight="bold" />}
-        variant="secondary"
-        disabled={!!customKey && (!name || !!taken?.(name))}
-      />
-      {onRemove ? (
+      {/* Save and remove wrap together. */}
+      <span className="flex shrink-0 items-center gap-x-2">
         <IconButton
-          label={t.removeSetting(itemKey)}
-          icon={<TrashIcon />}
-          className="-ms-1 text-ink-2"
-          onClick={() => finish(onRemove)}
+          type="submit"
+          label={t.saveMemo}
+          icon={<CheckIcon weight="bold" />}
+          variant="secondary"
+          disabled={!!customKey && (!name || !!taken?.(name))}
         />
-      ) : (
-        <IconButton label={t.cancelMemo} icon={<XIcon />} className="-ms-1 text-ink-2" onClick={() => finish(onCancel)} />
-      )}
+        {onRemove ? (
+          <IconButton
+            label={t.removeSetting(itemKey)}
+            icon={<TrashIcon />}
+            className="-ms-1 text-ink-2"
+            onClick={() => finish(onRemove)}
+          />
+        ) : (
+          <IconButton label={t.cancelMemo} icon={<XIcon />} className="-ms-1 text-ink-2" onClick={() => finish(onCancel)} />
+        )}
+      </span>
       {nameError && (
         <p id={`${id}-e`} role="alert" className="basis-full text-caption text-danger">
           {nameError}
