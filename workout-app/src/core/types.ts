@@ -163,9 +163,15 @@ export type LevelAt = (typeof LEVEL_AT)[number]
  * Something drawn on top of a pose still. Joint names: `POSE_JOINTS` / `POSE_TARGETS` in
  * src/demo3d/rig/landmarks.ts (listed in docs/V2-CONTRACTS.md).
  *  - angle: the interior angle at a hinge joint (`ANGLE_JOINTS`), drawn as an arc + "165°".
- *  - level: a horizontal reference line at the pulley / shoulder (acromion) / hip height.
- *  - arrow: a motion arrow at a joint or landmark, in the lifter's own frame
- *    (forward = where the chest faces, in/out = toward/away from the midline).
+ *  - level: a horizontal reference line at the pulley (the clip's mean pulley height; cable
+ *    clips only) / shoulder (the shoulder-joint centres, ~3–5 cm below the acromion: the height
+ *    hands "at shoulder height" meet) / hip height.
+ *  - arrow: a motion arrow at a joint or landmark. up / down = WORLD vertical, for every pose,
+ *    lying ones included; forward = where the chest faces (a lying lifter: the chest's normal,
+ *    toward the ceiling when supine); in / out = toward / away from the midline along the body's
+ *    left–right axis.
+ * `highlight` names that are both a landmark and a muscle id (`chest`) mean the muscle (a tint,
+ * no ring); for a ring at the chest use the `sternum` landmark.
  */
 export type PoseOverlay =
   | { type: 'angle'; joint: string }
