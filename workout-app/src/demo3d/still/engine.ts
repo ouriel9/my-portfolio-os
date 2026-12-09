@@ -13,10 +13,11 @@
  * Equipment that hides the figure: a still cannot be orbited, so the viewer's 22% fade (a grey,
  * striped veil over the very joint a cue points at) is not used. Every mesh of the equipment that
  * covers the figure IN THIS FRAME from more than NEAR_CONTACT in front of it (`FrontProbe`, per
- * pixel on the GPU, so a pad against the body stays solid; cables and whatever a hand holds never
- * count) is drawn as a thin outline of its silhouette with a faint fill instead
- * (`GhostPass`), on top of the figure: the plate in front of the face becomes a circle, the cable
- * tower in front of the chest a frame, the leg-press sled an outline under the feet.
+ * pixel on the GPU) is drawn as a thin outline of its silhouette with a faint fill instead
+ * (`GhostPass`): the plate in front of the face becomes a circle, the cable tower in front of the
+ * chest a frame, the leg-press sled an outline under the feet. Only the part of it in front of the
+ * figure (or on open background) is outlined. Cables never count, and neither does what the hands
+ * hold or a pad the body rests on (still/held: the clip's contacts and the meshes' surfaces).
  *
  * Renders are queued: one at a time, in request order; a request whose every holder has
  * released it before its turn is skipped. A lost context fails the render in progress (the
@@ -28,7 +29,6 @@ import type { MuscleId, PoseOverlay, PoseView } from '@/core/types'
 import { getClip } from '../clips/registry'
 import { clipBounds, evaluateClip, type EvaluatedFrame } from '../clips/evaluate'
 import type { AnyClip } from '../clips/types'
-import { UNIT_GEOMETRIES } from '../props/kit'
 import type { Bounds, PropModel } from '../props/types'
 import { MannequinView } from '../rig/mannequin-view'
 import type { V3 } from '../rig/math'
@@ -36,6 +36,7 @@ import { boundsCenter } from '../scene/fit'
 import type { LiveProp } from '../scene/occlusion'
 import { type ImageSpec, StillCache, dprBucket, imageKey, imagePixels, wrapPhase } from './cache'
 import { STILL_FAR, STILL_NEAR, stillCamera } from './camera'
+import { type Part, equipmentParts, outlined, solidParts } from './held'
 import { buildOverlays, type StillShape } from './overlay'
 
 /** Tear the renderer down after this long without a request. */
@@ -262,7 +263,14 @@ void main() {
   gl_Position = vec4(position.xy, 0.0, 1.0);
 }`
 
-/** Edge of the silhouette mask (max − min over a ring of 8 taps) as a line, a faint fill inside. */
+/**
+ * The mask holds the silhouette in red (every pixel of the outlined meshes, whatever is in front)
+ * and its visible part in green (only where they are in front of the figure and the solid
+ * equipment, or on open background). The line is the silhouette's edge (max − min over a ring
+ * of 8 taps) where a visible pixel is next to it; the faint fill is the visible part. So a part
+ * behind the body is never stroked over it, and where the outlined mesh passes behind the body
+ * there is no edge to stroke at all.
+ */
 const GHOST_FRAG = /* glsl */ `
 uniform sampler2D mask;
 uniform vec2 texel;
@@ -270,15 +278,16 @@ uniform vec3 color;
 uniform float line;
 uniform float fill;
 varying vec2 vUv;
-float m(vec2 o) { return texture2D(mask, vUv + o * texel).a; }
+vec2 m(vec2 o) { return texture2D(mask, vUv + o * texel).rg; }
 void main() {
-  float c = m(vec2(0.0));
-  float a0 = m(vec2(1.0, 0.0)), a1 = m(vec2(-1.0, 0.0)), a2 = m(vec2(0.0, 1.0)), a3 = m(vec2(0.0, -1.0));
-  float a4 = m(vec2(0.7, 0.7)), a5 = m(vec2(-0.7, 0.7)), a6 = m(vec2(0.7, -0.7)), a7 = m(vec2(-0.7, -0.7));
-  float hi = max(max(max(a0, a1), max(a2, a3)), max(max(a4, a5), max(a6, a7)));
-  float lo = min(min(min(a0, a1), min(a2, a3)), min(min(a4, a5), min(a6, a7)));
-  float edge = clamp(max(hi, c) - min(lo, c), 0.0, 1.0);
-  float a = max(edge * line, c * fill);
+  vec2 c = m(vec2(0.0));
+  vec2 a0 = m(vec2(1.0, 0.0)), a1 = m(vec2(-1.0, 0.0)), a2 = m(vec2(0.0, 1.0)), a3 = m(vec2(0.0, -1.0));
+  vec2 a4 = m(vec2(0.7, 0.7)), a5 = m(vec2(-0.7, 0.7)), a6 = m(vec2(0.7, -0.7)), a7 = m(vec2(-0.7, -0.7));
+  vec2 hi = max(max(max(a0, a1), max(a2, a3)), max(max(a4, a5), max(a6, a7)));
+  vec2 lo = min(min(min(a0, a1), min(a2, a3)), min(min(a4, a5), min(a6, a7)));
+  float edge = clamp(max(hi.r, c.r) - min(lo.r, c.r), 0.0, 1.0);
+  float seen = max(hi.g, c.g);
+  float a = max(edge * seen * line, c.g * fill);
   gl_FragColor = vec4(color * a, a);
 }`
 
@@ -286,11 +295,15 @@ void main() {
  * Draws the meshes on GHOST_LAYER as an outline over the finished image: their union
  * silhouette is rendered flat into a multisampled mask, then a full-screen pass strokes its
  * edge (and tints its inside very lightly) on top. One outline for the union, so a weight
- * stack or a rack reads as one shape, not as stripes.
+ * stack or a rack reads as one shape, not as stripes. The visible part of the silhouette is
+ * depth-tested against the figure and the solid equipment (drawn first into the mask's depth
+ * buffer only), so only what is in front of them is outlined (see GHOST_FRAG).
  */
 class GhostPass {
-  private rt = new THREE.WebGLRenderTarget(1, 1, { samples: 4 })
-  private flat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, depthTest: false, depthWrite: false })
+  private rt = new THREE.WebGLRenderTarget(1, 1, { samples: 4, depthBuffer: true })
+  private depthOnly = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide })
+  private silhouette = this.flatMaterial(1, 0, false)
+  private visible = this.flatMaterial(1, 1, true)
   private geo = new THREE.PlaneGeometry(2, 2)
   private mat = new THREE.ShaderMaterial({
     uniforms: {
@@ -315,30 +328,56 @@ class GhostPass {
     ;(this.mat.uniforms.color.value as THREE.Color).setStyle(GHOST_COLOR, THREE.LinearSRGBColorSpace)
   }
 
-  render(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, px: number, dpr: number) {
+  private flatMaterial(r: number, g: number, depthTest: boolean): THREE.MeshBasicMaterial {
+    const m = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, depthTest, depthWrite: false, toneMapped: false })
+    m.color.setRGB(r, g, 0, THREE.LinearSRGBColorSpace)
+    return m
+  }
+
+  /** `hide`: what must not hide an outline (the floor disc, the contact shadow). */
+  render(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, px: number, dpr: number, hide: readonly THREE.Object3D[]) {
     this.rt.setSize(px, px)
     const layers = camera.layers.mask
     const om = scene.overrideMaterial
-    camera.layers.set(GHOST_LAYER)
-    scene.overrideMaterial = this.flat
-    gl.setRenderTarget(this.rt)
-    gl.clear()
-    gl.render(scene, camera)
-    camera.layers.mask = layers
-    scene.overrideMaterial = om
-    gl.setRenderTarget(null)
-    const w = Math.max(1, GHOST_WIDTH * dpr)
-    this.mat.uniforms.mask.value = this.rt.texture
-    ;(this.mat.uniforms.texel.value as THREE.Vector2).set(w / px, w / px)
-    const auto = gl.autoClear
-    gl.autoClear = false
-    gl.render(this.quad, this.cam)
-    gl.autoClear = auto
+    const autoClear = gl.autoClear
+    const shown = hide.map((o) => o.visible)
+    try {
+      gl.autoClear = false
+      gl.setRenderTarget(this.rt)
+      gl.clear(true, true, true)
+      // 1. depth of the figure and the solid equipment (the outlined meshes are on GHOST_LAYER only)
+      for (const o of hide) o.visible = false
+      scene.overrideMaterial = this.depthOnly
+      gl.render(scene, camera)
+      for (let i = 0; i < hide.length; i++) hide[i].visible = shown[i]
+      // 2. the whole silhouette (red), 3. its part in front of them (red + green)
+      camera.layers.set(GHOST_LAYER)
+      scene.overrideMaterial = this.silhouette
+      gl.render(scene, camera)
+      scene.overrideMaterial = this.visible
+      gl.render(scene, camera)
+      camera.layers.mask = layers
+      scene.overrideMaterial = om
+      gl.setRenderTarget(null)
+      // 4. the line and the fill over the finished image
+      const w = Math.max(1, GHOST_WIDTH * dpr)
+      this.mat.uniforms.mask.value = this.rt.texture
+      ;(this.mat.uniforms.texel.value as THREE.Vector2).set(w / px, w / px)
+      gl.render(this.quad, this.cam)
+    } finally {
+      for (let i = 0; i < hide.length; i++) hide[i].visible = shown[i]
+      camera.layers.mask = layers
+      scene.overrideMaterial = om
+      gl.autoClear = autoClear
+      gl.setRenderTarget(null)
+    }
   }
 
   dispose() {
     this.rt.dispose()
-    this.flat.dispose()
+    this.depthOnly.dispose()
+    this.silhouette.dispose()
+    this.visible.dispose()
     this.geo.dispose()
     this.mat.dispose()
   }
@@ -354,16 +393,28 @@ class GhostPass {
  *     where it passes that depth: in front of the figure by more than NEAR_CONTACT;
  *  3. the IDs on screen are read back. A mesh drawn later can cover an earlier one's pixels,
  *     so the found meshes are hidden and step 2 repeats until nothing new shows.
+ * Each found mesh comes with the figure pixels it covers (in the round it was found; for a mesh
+ * in `alone`, drawn on its own), and the figure's own pixel count, so a caller can tell a sliver
+ * from a wall.
  */
+interface ProbeResult {
+  /** Each mesh found, with the figure pixels it covers. */
+  found: Map<THREE.Mesh, number>
+  /** Pixels of the figure's near half. */
+  figure: number
+}
+
 class FrontProbe {
   private rt = new THREE.WebGLRenderTarget(PROBE_PX, PROBE_PX, { depthBuffer: true, stencilBuffer: true })
-  private figure = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide })
+  private figure = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, toneMapped: false })
   private maxDepth = { value: 0 }
   private ids: THREE.MeshBasicMaterial[] = []
   private buf = new Uint8Array(PROBE_PX * PROBE_PX * 4)
 
   constructor() {
     const f = this.figure
+    // blue: the figure's pixels (counted in the first round), never an ID colour
+    f.color.setRGB(0, 0, 1, THREE.LinearSRGBColorSpace)
     f.stencilWrite = true
     f.stencilRef = 1
     f.stencilFunc = THREE.AlwaysStencilFunc
@@ -399,7 +450,7 @@ class FrontProbe {
     return m
   }
 
-  /** The candidates that hide `figure` (its near half, behind `centre`) from `camera`, all in their current state. */
+  /** The candidates that hide `figure` (its near half, behind `centre`) from `camera`, all in their current state, with the pixels each covers. */
   find(
     gl: THREE.WebGLRenderer,
     camera: THREE.Camera,
@@ -407,8 +458,10 @@ class FrontProbe {
     centre: V3,
     equipment: THREE.Object3D,
     candidates: readonly THREE.Mesh[],
-  ): THREE.Mesh[] {
-    if (!candidates.length) return []
+    alone?: ReadonlySet<THREE.Mesh>,
+  ): ProbeResult {
+    const found = new Map<THREE.Mesh, number>()
+    if (!candidates.length) return { found, figure: 0 }
     this.maxDepth.value = -new THREE.Vector3(...centre).applyMatrix4(camera.matrixWorldInverse).z + FAR_SLACK
     const keep = new Set<THREE.Object3D>(candidates)
     const restore: Array<() => void> = []
@@ -423,7 +476,7 @@ class FrontProbe {
       restore.push(() => (o.visible = true))
     }
     const autoClear = gl.autoClear
-    const found: THREE.Mesh[] = []
+    let figurePixels = 0
     try {
       gl.autoClear = false
       gl.setRenderTarget(this.rt)
@@ -445,12 +498,34 @@ class FrontProbe {
         for (let k = 0; k < this.buf.length; k += 4) {
           const id = this.buf[k] | (this.buf[k + 1] << 8)
           if (id) count.set(id, (count.get(id) ?? 0) + 1)
+          if (!round && (id || this.buf[k + 2])) figurePixels++
         }
-        const fresh = [...count].filter(([, n]) => n >= PROBE_MIN_PIXELS).map(([id]) => candidates[id - 1])
+        const fresh = [...count].filter(([, n]) => n >= PROBE_MIN_PIXELS)
         if (!fresh.length) break
-        for (const m of fresh) {
-          found.push(m)
+        for (const [id, n] of fresh) {
+          const m = candidates[id - 1]
+          found.set(m, n)
           hide(m)
+        }
+      }
+      // the meshes to be measured on their own: each drawn alone
+      const solo = [...found.keys()].filter((m) => alone?.has(m))
+      if (solo.length) {
+        const shown = candidates.map((c) => c.visible)
+        for (const c of candidates) c.visible = false
+        try {
+          for (const m of solo) {
+            m.visible = true
+            gl.clear(true, false, false)
+            gl.render(equipment, camera)
+            m.visible = false
+            gl.readRenderTargetPixels(this.rt, 0, 0, PROBE_PX, PROBE_PX, this.buf)
+            let n = 0
+            for (let k = 0; k < this.buf.length; k += 4) if (this.buf[k] | this.buf[k + 1]) n++
+            found.set(m, n)
+          }
+        } finally {
+          candidates.forEach((c, i) => (c.visible = shown[i]))
         }
       }
     } finally {
@@ -458,7 +533,7 @@ class FrontProbe {
       gl.autoClear = autoClear
       gl.setRenderTarget(null)
     }
-    return found
+    return { found, figure: figurePixels }
   }
 
   dispose() {
@@ -473,19 +548,8 @@ class FrontProbe {
 interface PropSetView {
   group: THREE.Group
   live: LiveProp[]
-  /** Every mesh of the equipment but the cables, with its unit (built on first use). */
+  /** Every mesh of the equipment with its unit (built on first use; still/held). */
   parts?: Part[]
-}
-
-/**
- * A mesh and the unit it is held with: the part flagged `userData.occluder` it belongs to (a
- * barbell's plates), else the whole prop (a dumbbell's heads go with its handle), except for a
- * prop that is an occluder as a whole (a cable tower, a rack, a leg press), whose meshes are
- * their own units (the rope in the hands stays solid, the tower does not).
- */
-interface Part {
-  mesh: THREE.Mesh
-  unit: THREE.Object3D
 }
 
 interface Gl {
@@ -686,47 +750,9 @@ function propSetFor(g: Gl, clip: AnyClip): PropSetView {
   return set
 }
 
-/** A mesh this close to a hand (any vertex) is held: a dumbbell, a handle, the bar. */
-const HELD = 0.05
-const _v = new THREE.Vector3()
-const _box = new THREE.Box3()
-
-/** Is any vertex of the mesh within HELD of one of the points (world)? */
-function touches(mesh: THREE.Mesh, points: readonly THREE.Vector3[]): boolean {
-  const geo = mesh.geometry
-  if (!geo.boundingBox) geo.computeBoundingBox()
-  _box.copy(geo.boundingBox!).applyMatrix4(mesh.matrixWorld)
-  const near = points.filter((p) => _box.distanceToPoint(p) < HELD)
-  if (!near.length) return false
-  const pos = geo.getAttribute('position')
-  const r2 = HELD * HELD
-  for (let i = 0; i < pos.count; i++) {
-    _v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld)
-    for (const p of near) if (_v.distanceToSquared(p) < r2) return true
-  }
-  return false
-}
-
-/** The equipment meshes a still may outline (every mesh but the cables: stretched unit cylinders), with their units. */
-function equipmentParts(set: PropSetView): Part[] {
-  if (!set.parts) {
-    const parts: Part[] = []
-    for (const p of set.live) {
-      const root = p.view.object3d
-      root.traverse((c) => {
-        const mesh = c as THREE.Mesh
-        if (!mesh.isMesh || mesh.geometry === UNIT_GEOMETRIES.cylinder) return
-        let unit: THREE.Object3D = p.model.occluder ? mesh : root
-        for (let x: THREE.Object3D | null = mesh; x && x !== root; x = x.parent)
-          if (x.userData.occluder) {
-            unit = x
-            break
-          }
-        parts.push({ mesh, unit })
-      })
-    }
-    set.parts = parts
-  }
+/** The equipment meshes with their units (still/held). */
+function partsOf(set: PropSetView): Part[] {
+  if (!set.parts) set.parts = equipmentParts(set.live)
   return set.parts
 }
 
@@ -791,17 +817,13 @@ async function renderImage(spec: ImageSpec): Promise<StillImage> {
   g.shadow.place(fr.floor, fr.radius * 2)
   scene.updateMatrixWorld(true)
   g.shadow.render(renderer, scene)
-  // what hides the figure is outlined (GhostPass), not drawn; what the hands hold never is
-  const J = e.solved.joints
-  const parts = equipmentParts(set)
-  const found = new Set(g.probe.find(renderer, camera, m.object3d, J.thorax, set.group, parts.map((p) => p.mesh)))
-  const ghosts: THREE.Mesh[] = []
-  if (found.size) {
-    const hands = [J.lGrip, J.rGrip, J.lWrist, J.rWrist].map((p) => new THREE.Vector3(...p))
-    const units = new Set(parts.filter((p) => found.has(p.mesh)).map((p) => p.unit))
-    const held = new Set([...units].filter((u) => parts.some((p) => p.unit === u && touches(p.mesh, hands))))
-    for (const p of parts) if (found.has(p.mesh) && !held.has(p.unit)) ghosts.push(p.mesh)
-  }
+  // what hides the figure is outlined (GhostPass), not drawn; never what the hands hold, and a pad
+  // the body rests on only when it hides a lot of the figure (still/held)
+  const parts = partsOf(set)
+  const solid = solidParts(clip, e, parts)
+  const candidates = parts.filter((p) => !p.cable && !solid.held.has(p.mesh)).map((p) => p.mesh)
+  const probe = g.probe.find(renderer, camera, m.object3d, e.solved.joints.thorax, set.group, candidates, solid.resting)
+  const ghosts = outlined(probe.found, probe.figure, solid)
 
   const px = imagePixels(spec.size, spec.dpr)
   renderer.setSize(px, px, false)
@@ -811,7 +833,7 @@ async function renderImage(spec: ImageSpec): Promise<StillImage> {
     for (const m of ghosts) m.layers.set(GHOST_LAYER)
     renderer.clear()
     renderer.render(scene, camera)
-    if (ghosts.length) g.ghost.render(renderer, scene, camera, px, dprBucket(spec.dpr))
+    if (ghosts.length) g.ghost.render(renderer, scene, camera, px, dprBucket(spec.dpr), [g.floor, g.shadow.group])
   } finally {
     ghosts.forEach((m, i) => (m.layers.mask = layers[i]))
   }

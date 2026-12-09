@@ -629,20 +629,23 @@ export class LegPress extends Assembly<LegPressState> {
     sb.add('rubber', geo.pad(addScaled(c0, this.plateNormal, 0.003), this.plateNormal, this.plateUp, 0.56, 0.68, 0.004))
     const back0 = addScaled(c0, this.rail, 0.06)
     sb.add('frame', geo.pad(back0, this.plateNormal, this.plateUp, 0.66, 0.78, 0.07))
+    // the plates are a part of their own (their rubber is not the platform's grip the feet rest
+    // on: a pose still outlines them on their own)
+    const pb = new PartBuilder()
     for (const sx of [-1, 1]) {
       // sled bearings on the rails
       const onRail = addScaled(add(c0, [sx * 0.32, 0, 0]), this.plateUp, -0.28)
       sb.add('frameLight', geo.box(addScaled(onRail, this.rail, 0.05), [0.08, 0.1, 0.14], 0.01))
       // plate horns with plates
       const horn = addScaled(addScaled(add(c0, [sx * 0.36, 0, 0]), this.plateUp, -0.05), this.rail, 0.12)
-      sb.add('steel', geo.rod(horn, add(horn, [sx * 0.24, 0, 0]), 0.025))
+      pb.add('steel', geo.rod(horn, add(horn, [sx * 0.24, 0, 0]), 0.025))
       for (let i = 0; i < 2; i++) {
         const pc = add(horn, [sx * (0.03 + i * 0.04), 0, 0])
-        sb.add('rubber', geo.disc(pc, X, 0.225, 0.036, 48))
-        sb.add('rimBlue', geo.ring(add(pc, [sx * 0.016, 0, 0]), X, 0.205, 0.003, 48))
+        pb.add('rubber', geo.disc(pc, X, 0.225, 0.036, 48))
+        pb.add('rimBlue', geo.ring(add(pc, [sx * 0.016, 0, 0]), X, 0.205, 0.003, 48))
       }
     }
-    sled.add(sb.build(mats, 'sled'))
+    sled.add(sb.build(mats, 'sled'), pb.build(mats, 'sled-plates'))
     root.add(sled)
     return (s: LegPressState) => {
       const d = scale(this.rail, clamp(s.travel, -0.05, 1.05) * this.range)

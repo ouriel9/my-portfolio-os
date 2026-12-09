@@ -118,6 +118,9 @@ const UNIT_CYL = UNIT_GEOMETRIES.cylinder
 /** Three.js view of an attachment + the cable; everything in the owner's local space. */
 function attachmentView(cfg: AttachmentConfig, mats: Materials) {
   const g = new THREE.Group()
+  g.name = 'attachment'
+  // what the hands hold: one part for the pose stills (still/held), even inside an occluder
+  g.userData.attachment = true
   const cable = new THREE.Mesh(UNIT_CYL, mats.cable)
   g.add(cable)
   const parts: Record<string, THREE.Mesh> = {}
