@@ -517,6 +517,38 @@ export function createTapGuard(windowMs = 350) {
   }
 }
 
+/* ───────────────────────── Native drain ───────────────────────── */
+
+/**
+ * The native command drain (on open, on resume, on every bridge 'event'): one drain at a time.
+ * A call that arrives while one is in flight (a press made during the drain) is not dropped: the
+ * running drain drains once more when it is done, so the screen never waits for the next
+ * unrelated event to show that press. A failed read ends the run (native keeps its queue).
+ */
+export function createDrainer(read: () => Promise<NativeCommand[]>, apply: (commands: NativeCommand[]) => void): () => Promise<void> {
+  let running = false
+  let again = false
+  return async () => {
+    if (running) {
+      again = true
+      return
+    }
+    running = true
+    try {
+      do {
+        again = false
+        const commands = await read()
+        if (commands.length) apply(commands)
+      } while (again)
+    } catch {
+      /* nothing queued */
+    } finally {
+      running = false
+      again = false
+    }
+  }
+}
+
 /* ───────────────────────── Loads ───────────────────────── */
 
 /** Where a weight entry starts when the set has no load yet: the empty bar on a barbell, else 10 kg / 20 lb. */

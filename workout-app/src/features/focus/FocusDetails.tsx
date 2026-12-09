@@ -12,7 +12,7 @@ import { replaceSessionExercise } from '@/core/repo'
 import type { Session } from '@/core/types'
 import { useExerciseLookup } from '@/data/library'
 import { ExercisePickerSheet } from '@/features/exercises/components/ExercisePickerSheet'
-import { RichCues } from '@/features/exercises/components/RichCues'
+import { hasCues, RichCues } from '@/features/exercises/components/RichCues'
 import { SetupCardView } from '@/features/exercises/components/SetupCardView'
 import { SetupSheet } from '@/features/workout/components/Sheets'
 import { fmtDate, useL, useLocale, useStrings } from '@/i18n'
@@ -77,12 +77,16 @@ export function FocusDetails({ session, c }: { session: Session; c: FocusControl
     <div className="flex flex-col pb-[calc(var(--safe-bottom)+2rem)]" data-focus-details="">
       <PageHeader title={name} subtitle={t.detailsTitle} back={back} backLabel={t.back} />
 
-      <Section title={t.technique} gutter={false}>
-        <RichCues exerciseId={exercise.exerciseId} compact limit={5} />
-      </Section>
+      {/* A custom exercise has no cues: no bare "Technique" heading over nothing. */}
+      {hasCues(exercise.exerciseId) && (
+        <Section title={t.technique} gutter={false}>
+          <RichCues exerciseId={exercise.exerciseId} compact limit={5} />
+        </Section>
+      )}
 
+      {/* The section names the card; the card's own heading would stack a second one under it. */}
       <Section title={t.setup} gutter={false}>
-        <SetupCardView exerciseId={exercise.exerciseId} />
+        <SetupCardView exerciseId={exercise.exerciseId} heading={false} />
       </Section>
 
       <Section title={t.sets} gutter={false}>

@@ -3,6 +3,8 @@
  * reps (big − value +) and the load by the exercise's step (added load for bodyweight work:
  * "BW" at 0, "+5", "−10" assisted), or the hold seconds for timed exercises. Long-press repeats;
  * every change is written at once (`updateSet` through the reducer; in the done state, directly).
+ * A loaded set logged without a weight (a press on the notification or the watch) shows "—", not
+ * 0, and its first + puts in the exercise's starting load (`startKg`: the empty bar on a barbell).
  */
 import type { KeyboardEvent, ReactNode } from 'react'
 import type { LogType } from '@/core/types'
@@ -29,6 +31,8 @@ export interface RestPanelProps {
   warmup: boolean
   values: FocusValues
   stepKg: number
+  /** Where the load starts when the set has none (controller `startingLoadKg`). */
+  startKg: number
   onReps: (reps: number) => void
   onWeight: (kg: number) => void
   onDuration: (sec: number) => void
@@ -37,7 +41,7 @@ export interface RestPanelProps {
   className?: string
 }
 
-export function RestPanel({ logType, perHand, number, warmup, values, stepKg, onReps, onWeight, onDuration, exerciseName, className }: RestPanelProps) {
+export function RestPanel({ logType, perHand, number, warmup, values, stepKg, startKg, onReps, onWeight, onDuration, exerciseName, className }: RestPanelProps) {
   const t = useStrings(focusStrings)
   const c = useStrings(common)
   const units = useUnits()
@@ -76,7 +80,10 @@ export function RestPanel({ logType, perHand, number, warmup, values, stepKg, on
             size="md"
             label={bw ? t.addedWeight : t.weight}
             caption={`${bw ? t.addedWeight : t.weight} · ${perHand ? `${unit} ${c.perHand}` : unit}`}
-            value={displayLoad(kg ?? 0, units)}
+            // Bodyweight work without a load is "BW" (0 added); a loaded set without one is unknown.
+            value={kg == null && !bw ? null : displayLoad(kg ?? 0, units)}
+            start={displayLoad(startKg, units)}
+            emptyLabel={t.noLoad}
             onChange={(v) => onWeight(fromDisplayClean(v, units) || 0)}
             step={step}
             min={bw ? -200 : 0}
@@ -106,7 +113,9 @@ const decimalsOf = (n: number) => {
 function QuickStepper({
   label,
   caption,
-  value,
+  value: current,
+  start,
+  emptyLabel,
   onChange,
   step,
   min,
@@ -118,7 +127,11 @@ function QuickStepper({
 }: {
   label: string
   caption?: ReactNode
-  value: number
+  /** null: no value yet ("—"); + then sets `start`, − does nothing. */
+  value: number | null
+  start?: number
+  /** Spoken for a null value. */
+  emptyLabel?: string
   onChange: (v: number) => void
   step: number
   min: number
@@ -130,26 +143,30 @@ function QuickStepper({
   className?: string
 }) {
   const u = useStrings(uiStrings)
+  const empty = current == null
+  const value = current ?? start ?? min
   const dp = Math.max(decimalsOf(step), decimalsOf(value))
   const clamp = (v: number) => Math.min(max, Math.max(min, Number(v.toFixed(dp))))
-  const valueRef = { current: value }
+  const valueRef = { current: current }
   const change = (delta: number) => {
-    const next = clamp(valueRef.current + delta)
-    if (next === valueRef.current) return
+    // From "—" the first step up lands on the start value; a step down has nowhere to go.
+    const from = valueRef.current
+    const next = from == null ? (delta > 0 ? clamp(value) : null) : clamp(from + delta)
+    if (next == null || next === from) return
     select()
     valueRef.current = next
     onChange(next)
   }
-  const dec = useAutoRepeat(() => change(-step), { disabled: value <= min })
-  const inc = useAutoRepeat(() => change(step), { disabled: value >= max })
+  const dec = useAutoRepeat(() => change(-step), { disabled: empty || value <= min })
+  const inc = useAutoRepeat(() => change(step), { disabled: !empty && value >= max })
   const onKeyDown = (e: KeyboardEvent) => {
     const k = e.key === 'ArrowUp' ? step : e.key === 'ArrowDown' ? -step : e.key === 'PageUp' ? step * 5 : e.key === 'PageDown' ? -step * 5 : 0
     if (!k) return
     e.preventDefault()
     change(k)
   }
-  const word = value === 0 && zeroLabel ? zeroLabel : null
-  const text = word ?? (format ? format(value) : formatNumber(value))
+  const word = !empty && value === 0 && zeroLabel ? zeroLabel : null
+  const text = empty ? '—' : (word ?? (format ? format(value) : formatNumber(value)))
   // The buttons give way (square, never under 44 px) before the value does: two-digit reps at
   // 360 px, or large system text, keep the number clear of the buttons.
   const btn = cn(
@@ -162,26 +179,34 @@ function QuickStepper({
         {caption ?? label}
       </span>
       <div className="flex items-center gap-1.5">
-        <button type="button" aria-label={`${u.decrease} ${label}`} disabled={value <= min} className={btn} {...dec}>
+        <button type="button" aria-label={`${u.decrease} ${label}`} disabled={empty || value <= min} className={btn} {...dec}>
           <MinusIcon weight="bold" />
         </button>
         <div
           role="spinbutton"
           tabIndex={0}
           aria-label={label}
-          aria-valuenow={value}
+          aria-valuenow={empty ? undefined : value}
           aria-valuemin={min}
           aria-valuemax={max}
-          aria-valuetext={text}
+          aria-valuetext={empty ? (emptyLabel ?? text) : text}
           onKeyDown={onKeyDown}
           className={cn(
             'flex min-w-min flex-1 items-center justify-center rounded-md font-bold text-ink outline-offset-[-2px] select-none',
             size === 'lg' ? 'h-14 text-[1.875rem]' : 'h-12 text-[1.5rem]',
           )}
         >
-          {word ? <span className="text-center text-label leading-tight text-ink-2">{word}</span> : <Num value={text} condensed />}
+          {word ? (
+            <span className="text-center text-label leading-tight text-ink-2">{word}</span>
+          ) : empty ? (
+            <span aria-hidden className="text-ink-3">
+              {text}
+            </span>
+          ) : (
+            <Num value={text} condensed />
+          )}
         </div>
-        <button type="button" aria-label={`${u.increase} ${label}`} disabled={value >= max} className={btn} {...inc}>
+        <button type="button" aria-label={`${u.increase} ${label}`} disabled={!empty && value >= max} className={btn} {...inc}>
           <PlusIcon weight="bold" />
         </button>
       </div>

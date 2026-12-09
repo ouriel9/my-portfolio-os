@@ -3,6 +3,7 @@ import type { Program, Session, SessionExercise, SetKind, WorkoutSet } from '@/c
 import {
   addOverride,
   applyOverrides,
+  createDrainer,
   createTapGuard,
   displayLoad,
   exerciseGhosts,
@@ -674,6 +675,70 @@ describe('createTapGuard', () => {
     expect(g.tryTap(5000)).toBe(true)
     expect(g.tryTap(5349)).toBe(false)
     expect(g.tryTap(5350)).toBe(true)
+  })
+})
+
+describe('createDrainer (native commands)', () => {
+  const cmd = (seq: number): NativeCommand => ({ c: 'finish', at: 1000 + seq, seq, source: 'notification' })
+  /** A queue the "native side" fills; each read resolves when the test lets it. */
+  const nativeQueue = () => {
+    const queue: NativeCommand[] = []
+    const pending: Array<() => void> = []
+    let reads = 0
+    const read = () =>
+      new Promise<NativeCommand[]>((resolve) => {
+        reads++
+        pending.push(() => resolve(queue.splice(0)))
+      })
+    const release = async () => {
+      pending.shift()?.()
+      await new Promise((r) => setTimeout(r, 0))
+    }
+    return { queue, read, release, reads: () => reads }
+  }
+
+  it('a press that arrives while a drain is in flight is applied by a follow-up drain', async () => {
+    const q = nativeQueue()
+    const applied: number[][] = []
+    const drain = createDrainer(q.read, (c) => applied.push(c.map((x) => x.seq)))
+    q.queue.push(cmd(1))
+    const first = drain()
+    // The watch sends another press while the first read is still on its way: its 'event' calls drain.
+    q.queue.push(cmd(2))
+    await drain()
+    expect(q.reads()).toBe(1)
+    await q.release() // the first read returns 1 and 2…
+    expect(applied).toEqual([[1, 2]])
+    q.queue.push(cmd(3)) // …and the follow-up read (queued by the 'event') picks up 3.
+    await q.release()
+    await first
+    expect(q.reads()).toBe(2)
+    expect(applied).toEqual([[1, 2], [3]])
+  })
+
+  it('without overlap it reads once per call; empty reads apply nothing', async () => {
+    const read = vi.fn(async () => [] as NativeCommand[])
+    const apply = vi.fn()
+    const drain = createDrainer(read, apply)
+    await drain()
+    await drain()
+    expect(read).toHaveBeenCalledTimes(2)
+    expect(apply).not.toHaveBeenCalled()
+  })
+
+  it('a failed read ends the run and the next call drains again', async () => {
+    let fail = true
+    const read = vi.fn(async () => {
+      if (fail) throw new Error('bridge gone')
+      return [cmd(4)]
+    })
+    const apply = vi.fn()
+    const drain = createDrainer(read, apply)
+    await drain()
+    expect(apply).not.toHaveBeenCalled()
+    fail = false
+    await drain()
+    expect(apply).toHaveBeenCalledWith([cmd(4)])
   })
 })
 

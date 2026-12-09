@@ -13,7 +13,8 @@ import { useEffect, useLayoutEffect, useReducer, useRef, useState, type PointerE
 import { useLocation } from 'wouter'
 import { goBack } from '@/app/navigation'
 import { routes } from '@/app/routes'
-import type { Session } from '@/core/types'
+import { useSettings } from '@/app/settings'
+import type { ExerciseDef, Session } from '@/core/types'
 import { useExerciseLookup } from '@/data/library'
 import { SetupCardView } from '@/features/exercises/components/SetupCardView'
 import { useLargeText } from '@/features/timer/useLargeText'
@@ -23,7 +24,7 @@ import { tpl } from '@/features/workout/tpl'
 import { useL, useStrings } from '@/i18n'
 import { Button } from '@/ui/Button'
 import { Num } from '@/ui/Num'
-import { needsWeight } from './controller'
+import { needsWeight, startingLoadKg } from './controller'
 import { AdjustSheet, type AdjustField } from './components/AdjustSheet'
 import { DoneView } from './components/DoneView'
 import { FocusBackdrop } from './components/FocusBackdrop'
@@ -44,6 +45,8 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
   const t = useStrings(focusStrings)
   const L = useL()
   const lookup = useExerciseLookup()
+  const settings = useSettings()
+  const startKg = (def: ExerciseDef | undefined) => (def ? startingLoadKg(def, settings.barKg, settings.units) : 0)
   const [, navigate] = useLocation()
   const plan = c.plan!
   const state = c.state!
@@ -140,6 +143,7 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
                   warmup={lastLogged.kind === 'warmup'}
                   values={{ weightKg: lastRow.weightKg, reps: lastRow.reps, durationSec: lastRow.durationSec ?? null }}
                   stepKg={c.info[lastLogged.exerciseIndex]?.stepKg ?? 2.5}
+                  startKg={startKg(c.info[lastLogged.exerciseIndex]?.ex)}
                   exerciseName={L.text(lastEx.name)}
                   onReps={(reps) => c.editSet(lastLogged.setId, { reps })}
                   onWeight={(weightKg) => c.editSet(lastLogged.setId, { weightKg })}
@@ -193,6 +197,7 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
                 warmup={restLogged.kind === 'warmup'}
                 values={view.pending}
                 stepKg={loggedInfo.stepKg}
+                startKg={startKg(loggedInfo.ex)}
                 exerciseName={view.nextExercise ? L.text(loggedEx.name) : undefined}
                 onReps={(reps) => c.editSet(restLogged.setId, { reps })}
                 onWeight={(weightKg) => c.editSet(restLogged.setId, { weightKg })}

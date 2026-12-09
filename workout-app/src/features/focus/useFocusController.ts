@@ -47,6 +47,7 @@ import { toastError, toastUndo } from '@/ui/Toaster'
 import {
   addOverride,
   applyOverrides,
+  createDrainer,
   createTapGuard,
   exerciseGhosts,
   followLoggedValues,
@@ -595,28 +596,15 @@ export function useFocusController(session: Session): FocusController {
   }, [bridge, plan, state, units, locale, settings.watchLanguage, settings.watchMediaControl, settings.garminEnabled])
 
   /* ── native bridge: drain (open, resume, every 'event') ── */
-  // An 'event' that arrives while a drain is in flight drains again right after it.
-  const draining = useRef(false)
-  const drainAgain = useRef(false)
+  // An 'event' that arrives while a drain is in flight drains again right after it (createDrainer).
+  const drainer = useMemo(
+    () => createDrainer(() => bridge.drainEvents(), (commands) => run({ type: 'NATIVE', commands, at: Date.now() })),
+    [bridge, run],
+  )
   const drain = useCallback(async () => {
     if (!bridge.available || !stateRef.current) return
-    if (draining.current) {
-      drainAgain.current = true
-      return
-    }
-    draining.current = true
-    try {
-      do {
-        drainAgain.current = false
-        const commands = await bridge.drainEvents()
-        if (commands.length) run({ type: 'NATIVE', commands, at: Date.now() })
-      } while (drainAgain.current)
-    } catch {
-      /* nothing queued */
-    } finally {
-      draining.current = false
-    }
-  }, [bridge, run])
+    await drainer()
+  }, [bridge, drainer])
   const hasState = state !== null
   useEffect(() => {
     if (!bridge.available || !hasState) return
