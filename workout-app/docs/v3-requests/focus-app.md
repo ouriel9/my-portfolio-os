@@ -95,3 +95,28 @@ From FOCUS-NATIVE (round W2, part 1: the notification system).
   ? plan.activityKind : undefined`, `wkg`: the numeric load in kg of the set `r` describes (absent for
   bodyweight), in every non-idle state; the Java side's conditions are in `WorkoutWatch.state()`.
 - Status: open
+
+## Stretch auto pace: the reducer, plan and watch keys match the native side (V3-CONTRACTS §14)
+- What: (1) `machine.ts` applies `PAUSE` / `RESUME` / `SET_HOLD` / `AUTO` with the §14.2 rules: only in
+  auto pace; `PAUSE` in working or rest; `SET_HOLD` in rest sets `restSec` and `restEndsAt =
+  phaseStartedAt + v·1000`; `AUTO` is a no-op while paused; every other transition clears the pause and
+  a hold ended while paused counts up to `pausedAt`; a new phase clears `holdSec`. (2) `nativeToEvent`
+  maps `pause` → `PAUSE {at}`, `resume` → `RESUME {at}`, `setHold {v, id}` → `SET_HOLD {setId: id,
+  holdSec: v, at}`, `autoEnd {id}` → `AUTO {edge: 'end', setId: id, at}`, `autoStart {id}` → `AUTO
+  {edge: 'start', setId: id, at}` (`NativeCommandName` gains the five names). (3) `toSessionPlan` sends
+  `step.side`, `step.pace`, `step.cueAt` and, for an auto item's last hold, `restAfterSec =
+  transitionSec`; `toSnapshot` sends `holdSec`; a stretch plan sends `activityKind: 'stretch'` and
+  `garminRecord: settings.garminRecord && routine.record !== false` (T1 is guide only). (4)
+  `liveView`: an auto-paced rest with `pausedAt` stays `rest` with `paused: true` and `restLeftMs =
+  restEndsAt − pausedAt` (the Java `WorkoutLiveView` does this). (5) `WatchStateMessage` and
+  `toWatchState()` gain `au`, `lr`, `cu`, `pz`, `sw`, `nlr` as `WorkoutWatch.state()` sends them, and
+  `V3_GROUPS` gains `autoPace: ['au', 'pz']` (both sides now send / read them). (6) With the watch app
+  open (`getGarminStatus().appOpen`), hiding the app does not pause an auto-paced session (§9.6: the
+  watch counts and sends `ae` / `as`).
+- Where: `src/features/focus/machine.ts`, `src/features/focus/liveView.ts`,
+  `src/features/focus/sessionPlan.ts`, `src/native/workoutSession.ts`,
+  `src/native/workoutSession.android.test.ts`, the focus controller.
+- Why: V3-SPEC §9.4 rule 7 ("`WorkoutMirror` mirrors all of them, with the same idempotence rule"),
+  §5.2, §5.4, §9.6. The Java side is in `WorkoutMirror.java`, `WorkoutLiveView.java`, `WorkoutWatch.java`.
+- Proposal: as above; the exact field rules are V3-CONTRACTS §14.1–14.3.
+- Status: open

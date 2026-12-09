@@ -683,3 +683,88 @@ is in flight, and `hn` changed or 60 s passed since the last rewind. A new segme
 - **UP** is tracked by press and release: one press acts once, on the first of `onKey` and the
   release; a hold (≥ 700 ms, or the firmware's menu behaviour during the press) opens the menu and
   never also changes reps.
+
+## 14. Stretch auto pace, native side (FOCUS-NATIVE, V3-SPEC §5.2, §5.4, §9.4–9.6; V3-WORKOUT-UX §4.6)
+
+Built by the STRETCH part 2 native lane. Every branch below sits behind auto pace: the cursor step's
+`pace === 'auto'` (or, when the step carries no `pace`, `snapshot.pace === 'auto'`). Manual pace and
+strength sessions keep their exact v3 behaviour. The JS reducer (`machine.ts`, FOCUS-APP) matches
+these rules; the requests are in `docs/v3-requests/focus-app.md`.
+
+### 14.1 Plan, step and snapshot fields (all optional)
+
+| Field | Meaning | Missing → |
+|---|---|---|
+| `step.side` | `'left'` \| `'right'` \| null: the side of this hold (`PlanSet.side`) | no side |
+| `step.pace` | `'auto'` \| `'manual'`: the slot's pace | `snapshot.pace` |
+| `step.cueAt` | sub-cue offsets inside the hold, seconds (PNF: `[5]`) | none |
+| `step.durationSec` | the planned hold (seconds), as for any timed set | (an auto step without it is treated as manual) |
+| `step.restAfterSec` | the countdown after this hold: the slot's `restSec` between sides, `transitionSec` before a new item (§9.4 rule 4, computed by `toSessionPlan`) | 0 |
+| `snapshot.pausedAt` | epoch ms the hold or countdown was paused | not paused |
+| `snapshot.holdSec` | the current hold's target in seconds, any +10 s included | `step.durationSec` |
+| `plan.activityKind` | `'stretch'` for a stretch session: the subtext counts items and holds; the watch records flexibility | `'strength'` |
+| `plan.garminRecord` | `false` for a guide-only routine (T1: `routine.record === false`), so Garmin's own Tennis activity can start right after | `false` |
+
+### 14.2 Commands
+
+`NativeCommand` names (queued like every press; `id` = the set id; `at` = the press time):
+
+| `c` | Fields | Mirror rule (auto pace only; otherwise a no-op that is still queued) |
+|---|---|---|
+| `pause` | — | working or rest, not paused → `pausedAt = at`. No undo entry |
+| `resume` | — | paused → `phaseStartedAt` and `restEndsAt` move by `at − pausedAt`; `pausedAt` cleared. No undo entry |
+| `setHold` | `v` (total seconds, 1–3600), `id` | cursor on `id`; working → `holdSec = v`; rest → `restSec = v`, `restEndsAt = phaseStartedAt + v·1000`. Equal value → no-op. No undo entry |
+| `autoEnd` | `id` | cursor on `id`, working, not paused → TAP's finish (one undo entry, as TAP) at `min(at, phaseStartedAt + target·1000)` |
+| `autoStart` | `id` | cursor on `id`, rest, not paused → TAP's start at `min(at, restEndsAt)` |
+
+- The queued command's `at` is already clamped to that due time, so JS's `AUTO {at, setId, edge}`
+  logs exactly the target (`durationSec` = target, net of pauses).
+- Every other transition (`log`, `start`, `finish`, `skipSet`, `skipExercise`, `end`) clears a pause.
+  A hold ended while paused counts its time up to `pausedAt`, never the paused time.
+- A new phase clears `holdSec`.
+- The two quick UP presses of §9.4 rule 7 arrive as `hold 50` then `hold 60`: both apply and the target
+  ends at 60 s; a repeated `hold 60` within 1.5 s is dropped by the dedupe (same `c`, `v`, `sk`, `rv`).
+
+### 14.3 Watch messages (`WorkoutWatch`, `GarminLink`)
+
+- **phone → watch** (auto pace, any non-idle, non-DONE state): `au: 1`, `lr: 'l' | 'r'` (the side of
+  the step `sk` names), `cu` (that step's `cueAt`), `pz: 1` while paused (then `el` / `rl` are frozen at
+  `pausedAt`), `sw: 1` when the countdown is a side switch (the logged hold and the next one are the
+  same item) or, in a hold, when the next hold is the same item, and `nlr` (the next hold's side; with
+  `nx`, the next hold's line, in a hold). `d` is the hold target (`holdSec ?? durationSec`).
+- **watch → phone**: `pause`, `resume` → the commands of the same name; `hold {v, sk}` → `setHold {v,
+  id}`; `ae {sk}` → `autoEnd {id}`; `as {sk}` → `autoStart {id}`. `sk` maps to the set id through the
+  plan the phone holds; an unknown `sk` drops the command. `rv` drops duplicates as before.
+
+### 14.4 The card (WorkoutCopy, CLASSIC and LIVE)
+
+| State | Title | Text | Buttons (primary first) | Pill |
+|---|---|---|---|---|
+| Hold | "מותח כופף ירך · ימין" (item · side) | "הבא: שמאל" (same item), "הבא: {item}", "החזקה אחרונה"; paused: "בהשהיה · " first | [השהיה] [דילוג] | השהיה |
+| Countdown | "החלפת צד · שמאל" (same item) or "הבא: {item}" | "{item} · 0:30" or "{side} · 0:30"; paused: "בהשהיה · " first | [השהיה] [דילוג] | השהיה |
+| Paused (either) | as above | as above | [▶ המשך] [דילוג] | ▶ המשך |
+| GO (ready, or a countdown nobody started) | item · side | the hold's length | [▶ החזקה N] | ▶ החזקה N |
+
+- The hero counts the hold down to `phaseStartedAt + target·1000` and the countdown to `restEndsAt`;
+  paused, it shows the frozen time left. CLASSIC keeps §10.8's geometry: the primary button full width ×
+  64 dp, Skip full width × 56 dp. Labels carry no emoji (the pause and skip glyphs render as emoji on
+  some phones); the buttons' own icons are drawables.
+- Skip is `log {id}` of the cursor set: it ends the hold now (logging the time held) or starts the next
+  hold now. Pause / Resume use request code 7427 (`REQ_PAUSE`), Skip 7425 (`REQ_SKIP`).
+- Countdowns are quiet: no rest-end alert, no chime, no heads-up. The end-of-rest alarm still re-renders
+  the card. Without the watch, native does not advance on its own (phase 6).
+- Subtext for a stretch session: "פריט 3/8 · 11/32 החזקות" (`ws_sub_progress_stretch`).
+
+### 14.5 The watch (Monkey C)
+
+- **Buttons with `au`:** START pause / resume (READY: start), DOWN skip (`finish` in a hold, `start` in a
+  countdown), UP +10 s (`hold` with the local target + 10, applied locally at once), BACK undo, hold BACK
+  (or UP) the menu.
+- **Local countdown:** the watch counts from the last state (`el`, `rl`, `d`). At zero it vibrates
+  (§9.5), waits 1.5 s for a state that moves past that boundary, then sends `ae {sk}` (hold) or `as {sk}`
+  (countdown) once per `sk` and phase.
+- **Vibration (§9.5):** hold starts → 1 short; a PNF cue offset → 1 short; hold ends before a side switch
+  → 2 short; countdown ends into a new item → 1 long; session done → 3 long.
+- **Recorder (`ak: stretch`):** one lap per item (`sk / 100`), not per hold; the lap's `seconds` sums the
+  item's holds. A cool-down is its own session (`sid`), so it records as its own short flexibility
+  activity. Mobility and Quick 5 record as flexibility. No `rec: 1` (T1) records nothing.
