@@ -14,7 +14,7 @@ import { useLocation, useParams } from 'wouter'
 import { routes } from '@/app/routes'
 import { useSettings } from '@/app/settings'
 import { activityEnergy } from '@/core/activityEnergy'
-import { DISTANCE_UNIT_LABEL, formatPace, toDisplayDistance } from '@/core/distance'
+import { DISTANCE_UNIT_LABEL, formatPace, formatSpeedWithUnit, toDisplayDistance } from '@/core/distance'
 import type { Activity } from '@/core/types'
 import { formatNumber } from '@/core/units'
 import { FAMILY_NAMES, TENNIS_VARIANTS, ACTIVITY_CATALOG, type ActivityFamily, type TennisVariant } from '@/data/activities'
@@ -32,7 +32,7 @@ import { Section } from '@/ui/Section'
 import { SegmentedControl } from '@/ui/SegmentedControl'
 import { SkeletonGroup, SkeletonText } from '@/ui/Skeleton'
 import { ActivityRow } from './components/ActivityRow'
-import { Distance, Pace, paceInUnit } from './format'
+import { Distance, Pace, paceFromUnit, paceInUnit, Speed } from './format'
 import { useEnergyContext } from './hooks'
 import { familyOf } from './lib/stats'
 import { activityStrings } from './strings'
@@ -126,7 +126,7 @@ function RecentList({ list }: { list: Activity[] }) {
 function RunningCharts({ list }: { list: Activity[] }) {
   const t = useStrings(activityStrings)
   const { locale } = useL()
-  const { distanceUnit } = useSettings()
+  const { distanceUnit, treadmillSpeedUnit } = useSettings()
   const weekStartsOn = useWeekStart()
   const unit = DISTANCE_UNIT_LABEL[distanceUnit][locale]
   const points = useMemo(() => runPoints(list), [list])
@@ -175,7 +175,8 @@ function RunningCharts({ list }: { list: Activity[] }) {
           invertY
           weekStartsOn={weekStartsOn}
           formatTick={(v) => formatPace(v)}
-          formatValue={(v) => `${formatPace(v)} ${paceUnit}`}
+          // Pace and speed both (owner answer on decisions 8 and 15).
+          formatValue={(v) => `${formatPace(v)} ${paceUnit} (${formatSpeedWithUnit(3600 / paceFromUnit(v, distanceUnit), treadmillSpeedUnit, locale)})`}
           sparseNote={sparse(t)}
           minSpan={30}
           readout={(a: ActivePoint<RunPoint> | null) => {
@@ -183,6 +184,7 @@ function RunningCharts({ list }: { list: Activity[] }) {
             return (
               <Readout at={p.t}>
                 <Pace secPerKm={p.paceSecPerKm} unit={distanceUnit} />
+                <Speed kmh={3600 / p.paceSecPerKm} unit={treadmillSpeedUnit} className="ms-3 text-body font-normal text-ink-2" />
               </Readout>
             )
           }}
@@ -210,7 +212,12 @@ function RunningCharts({ list }: { list: Activity[] }) {
               key={minDistanceM}
               label={label}
               description={fmtDate(b.t, locale, { day: 'numeric', month: 'short', year: 'numeric' })}
-              detail={<Pace secPerKm={b.paceSecPerKm} unit={distanceUnit} className="text-ink" />}
+              detail={
+                <span className="inline-flex flex-col items-end">
+                  <Pace secPerKm={b.paceSecPerKm} unit={distanceUnit} className="text-ink" />
+                  <Speed kmh={3600 / b.paceSecPerKm} unit={treadmillSpeedUnit} className="text-caption" />
+                </span>
+              }
               href={routes.activity(b.id)}
               chevron
             />
@@ -268,11 +275,11 @@ function TennisCharts({ list }: { list: Activity[] }) {
           ]}
         />
         <p className="mt-4 text-title text-ink">
-          <Interp text={t.matchRecordLine} values={{ won: <Num value={record.won} />, lost: <Num value={record.lost} /> }} />
+          <Interp text={t.matchRecordLine(record.won, record.lost)} values={{ won: <Num value={record.won} />, lost: <Num value={record.lost} /> }} />
         </p>
         {(record.unfinished > 0 || record.noResult > 0) && (
           <p className="mt-1 text-caption text-ink-2">
-            {record.unfinished > 0 && <Interp text={t.unfinishedCount} values={{ n: <Num value={record.unfinished} /> }} />}
+            {record.unfinished > 0 && <Interp text={t.unfinishedCount(record.unfinished)} values={{ n: <Num value={record.unfinished} /> }} />}
             {record.unfinished > 0 && record.noResult > 0 && ' · '}
             {record.noResult > 0 && <Interp text={t.noResultCount} values={{ n: <Num value={record.noResult} /> }} />}
           </p>

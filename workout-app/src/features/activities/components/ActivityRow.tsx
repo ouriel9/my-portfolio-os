@@ -1,12 +1,14 @@
 /**
  * One activity in the History timeline (§10.1 row 11): its icon (colour is never the only cue),
  * name with the variant words ("טניס · זוגות"), date, then duration · distance · ≈ kcal in one
- * sentence line, like a workout row (D3).
+ * sentence line, like a workout row (D3). A run or treadmill entry with a distance also shows its
+ * average pace and speed (owner answer on decisions 8 and 15: both, wherever a run speed appears).
  */
 import type { ReactNode } from 'react'
 import { Link } from 'wouter'
 import { routes } from '@/app/routes'
 import type { KcalEstimate } from '@/core/activityEnergy'
+import { activityTypeOf } from '@/core/kinds'
 import type { Activity } from '@/core/types'
 import { ACTIVITY_CATALOG, TENNIS_RESULT_NAMES } from '@/data/activities'
 import { fmtDate, useLocale } from '@/i18n'
@@ -14,9 +16,9 @@ import { useSettings } from '@/app/settings'
 import { cn } from '@/ui/cn'
 import { ForwardIcon } from '@/ui/icons'
 import { MetaLine } from '@/features/progress/components/MetaLine'
-import { ActivityDuration, Distance } from '../format'
+import { ActivityDuration, Distance, Pace, Speed } from '../format'
 import { activityIcon } from '../icons'
-import { activityChoiceNames, activityDistanceM, activityTitle } from '../lib/stats'
+import { activityChoiceNames, activityDistanceM, activityPaceSecPerKm, activitySpeedKmh, activityTitle } from '../lib/stats'
 import { KcalValue } from './CalorieSheet'
 
 /** "טניס" / "Other · Padel" for an unknown type. */
@@ -54,11 +56,15 @@ export function ActivityRow({
   className?: string
 }) {
   const locale = useLocale()
-  const { distanceUnit } = useSettings()
+  const { distanceUnit, treadmillSpeedUnit } = useSettings()
   const name = useActivityName()(a)
   const choices = activityChoiceNames(a, locale)
   const result = a.tennis?.result ? TENNIS_RESULT_NAMES[a.tennis.result][locale] : null
   const distance = activityDistanceM(a)
+  const family = activityTypeOf(a)
+  const paced = distance != null && (family === 'run' || family === 'treadmill')
+  const pace = paced ? activityPaceSecPerKm(a) : null
+  const speed = paced ? activitySpeedKmh(a) : null
   const thisYear = new Date().getFullYear()
   const date = fmtDate(a.startedAt, locale, {
     weekday: 'short',
@@ -89,6 +95,8 @@ export function ActivityRow({
         <MetaLine className="text-caption text-ink-2">
           <ActivityDuration seconds={a.durationSec} />
           {distance != null && <Distance m={distance} unit={distanceUnit} />}
+          {pace != null && <Pace secPerKm={pace} unit={distanceUnit} />}
+          {speed != null && <Speed kmh={speed} unit={treadmillSpeedUnit} />}
           {result && <span>{result}</span>}
           {kcal && <KcalValue e={kcal} />}
           {note}

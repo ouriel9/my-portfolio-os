@@ -117,6 +117,42 @@ test.describe('activities', () => {
     await expect(page.getByRole('dialog', { name: 'רישום פעילות' }).getByRole('button', { name: 'פאדל', exact: true })).toBeVisible()
   })
 
+  test('run and treadmill: pace and speed both, either one typed @small', async ({ page }) => {
+    // Run: a speed is a pace typed the other way; with the time, the distance fills in.
+    await openLogForm(page, 'ריצה')
+    await setClock(page, 'משך', { דקות: '30', שניות: '00' })
+    await page.getByLabel('מהירות', { exact: true }).fill('10')
+    const pace = page.getByRole('group', { name: /^קצב/ })
+    await expect(pace.getByLabel('דקות', { exact: true })).toHaveValue('6')
+    await expect(pace.getByLabel('שניות', { exact: true })).toHaveValue('00')
+    await expect(page.getByLabel('מרחק', { exact: true })).toHaveValue('5')
+    // And a pace fills the speed in.
+    await pace.getByLabel('דקות', { exact: true }).fill('5')
+    await expect(page.getByLabel('מהירות', { exact: true })).toHaveValue('12')
+    await expectNoHorizontalScroll(page)
+    await save(page)
+
+    // Treadmill: the unit switch is for this entry; an odd speed is named with its pace too.
+    await openLogForm(page, 'הליכון')
+    await setClock(page, 'משך', { דקות: '20', שניות: '00' })
+    await page.getByLabel('מהירות', { exact: true }).fill('30')
+    await expect(page.getByText(/^מהירות של 30\.0\s*קמ״ש\s*\(2:00\s*\/ק״מ\) נראית חריגה/)).toBeVisible()
+    await page.getByRole('group', { name: 'יחידת מהירות' }).getByRole('button', { name: 'מייל לשעה', exact: true }).click()
+    await expect(page.getByLabel('מהירות', { exact: true })).toHaveValue('18.6')
+    await expect(page.getByText(/^מהירות של 18\.6\s*מייל לשעה\s*\(2:00\s*\/ק״מ\) נראית חריגה/)).toBeVisible()
+    await page.getByLabel('מהירות', { exact: true }).fill('6')
+    await expect(page.getByText(/נראית חריגה/)).toHaveCount(0)
+    await save(page)
+
+    // History shows both on each row (pace, then speed).
+    await nav(page).getByRole('link', { name: 'היסטוריה' }).click()
+    await expect(activityRows(page).filter({ hasText: 'ריצה' })).toContainText('5:00')
+    await expect(activityRows(page).filter({ hasText: 'ריצה' })).toContainText('12.0')
+    await expect(activityRows(page).filter({ hasText: 'הליכון' })).toContainText('6:13')
+    await expect(activityRows(page).filter({ hasText: 'הליכון' })).toContainText('9.7')
+    await expectNoHorizontalScroll(page)
+  })
+
   test('an activity can be edited, deleted and brought back with undo', async ({ page }) => {
     await logRun(page, '5', '25')
     await nav(page).getByRole('link', { name: 'היסטוריה' }).click()

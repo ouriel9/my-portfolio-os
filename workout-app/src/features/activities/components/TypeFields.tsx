@@ -1,7 +1,8 @@
 /**
  * The type block of the log form (§6.1, §10.1 row 3), one per catalog type, duration included so
  * each type reads in its own order:
- *  - run: distance · duration · pace (any two fill the third; the filled one has a dashed border);
+ *  - run: distance · duration · pace (any two fill the third; the filled one has a dashed border),
+ *    the pace typed as a pace or as a speed (owner answer on decisions 8 and 15: either is input);
  *  - treadmill: duration, then speed / pace (either one, per segment), incline and "+ Segment",
  *    and the distance on the display;
  *  - tennis: singles / doubles (required) · match / practice · court time · result · score;
@@ -9,7 +10,7 @@
  *  - other: label (required) · intensity · duration · distance.
  * Numbers are typed in display units (km / mi, km/h / mph) and stored canonical by the draft.
  */
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { fromDisplayDistance, fromDisplaySpeed, toDisplayDistance, toDisplaySpeed, DISTANCE_UNIT_LABEL, SPEED_UNIT_LABEL } from '@/core/distance'
 import { activityTypeOf } from '@/core/kinds'
 import type { ActivityIntensity, DistanceUnit, SpeedUnit } from '@/core/types'
@@ -21,7 +22,7 @@ import { PlusIcon, XIcon } from '@/ui/icons'
 import { SegmentedControl } from '@/ui/SegmentedControl'
 import { Switch } from '@/ui/Switch'
 import { TextField } from '@/ui/TextField'
-import { paceFromUnit, paceInUnit, Speed } from '../format'
+import { paceFromUnit, paceInUnit } from '../format'
 import {
   addDraftSegment,
   removeDraftSegment,
@@ -43,7 +44,9 @@ export interface TypeFieldsProps {
   /** The words of an issue. */
   message: (i: ActivityIssue) => ReactNode
   distanceUnit: DistanceUnit
+  /** The speed unit of this entry (the treadmill's switch changes it for this entry only). */
   speedUnit: SpeedUnit
+  onSpeedUnitChange: (u: SpeedUnit) => void
 }
 
 /** The duration's parts per type: seconds where a pace depends on them. */
@@ -118,6 +121,20 @@ function derivedRunField(d: ActivityDraft): 'distance' | 'duration' | 'pace' | n
   return (['distance', 'duration', 'pace'] as const).find((f) => !recent.includes(f)) ?? null
 }
 
+/** "קצב /ק״מ": half a row at 360 px, so the unit sits with the label, not after the boxes. */
+function PaceLabel({ unit }: { unit: DistanceUnit }) {
+  const { locale } = useL()
+  const t = useStrings(activityStrings)
+  return (
+    <>
+      {t.pace}{' '}
+      <span dir="ltr" className="text-ink-3">
+        /{DISTANCE_UNIT_LABEL[unit][locale]}
+      </span>
+    </>
+  )
+}
+
 /* ───────────────────────── Run ───────────────────────── */
 
 function RunFields(p: TypeFieldsProps) {
@@ -140,17 +157,27 @@ function RunFields(p: TypeFieldsProps) {
         derived={derived === 'duration'}
         trailing={derived === 'duration' ? <span className="text-caption text-ink-3">{t.calculated}</span> : undefined}
       />
-      <ClockField
-        label={t.pace}
-        value={d.paceSecPerKm != null ? paceInUnit(d.paceSecPerKm, distanceUnit) : null}
-        onChange={(v) => update((x) => setRunField(x, 'pace', v != null ? paceFromUnit(v, distanceUnit) : null))}
-        parts={['m', 's']}
-        partLabels={parts}
-        suffix={`/${DISTANCE_UNIT_LABEL[distanceUnit][locale]}`}
-        derived={derived === 'pace'}
-        trailing={derived === 'pace' ? <span className="text-caption text-ink-3">{t.calculated}</span> : undefined}
-        hint={d.paceSecPerKm ? <Speed kmh={3600 / d.paceSecPerKm} unit={speedUnit} /> : undefined}
-      />
+      {/* Pace or speed: one value typed either way, the other follows (as on the treadmill). */}
+      <div className="grid grid-cols-2 gap-3">
+        <ClockField
+          label={<PaceLabel unit={distanceUnit} />}
+          value={d.paceSecPerKm != null ? paceInUnit(d.paceSecPerKm, distanceUnit) : null}
+          onChange={(v) => update((x) => setRunField(x, 'pace', v != null ? paceFromUnit(v, distanceUnit) : null))}
+          parts={['m', 's']}
+          partLabels={parts}
+          derived={derived === 'pace'}
+          trailing={derived === 'pace' ? <span className="text-caption text-ink-3">{t.calculated}</span> : undefined}
+        />
+        <NumberField
+          label={t.speed}
+          decimals={1}
+          max={40}
+          value={d.paceSecPerKm ? toDisplaySpeed(3600 / d.paceSecPerKm, speedUnit) : null}
+          onChange={(v) => update((x) => setRunField(x, 'pace', v ? 3600 / fromDisplaySpeed(v, speedUnit) : null))}
+          unit={SPEED_UNIT_LABEL[speedUnit][locale]}
+          derived={derived === 'pace'}
+        />
+      </div>
       <NumberField
         label={t.elevation}
         size="md"
@@ -171,8 +198,8 @@ function TreadmillFields(p: TypeFieldsProps) {
   const { locale } = useL()
   const t = useStrings(activityStrings)
   const parts = useParts()
-  // The speed unit can change per entry; the stored value stays km/h.
-  const [speedUnit, setSpeedUnit] = useState<SpeedUnit>(p.speedUnit)
+  // The speed unit can change per entry (the form keeps it); the stored value stays km/h.
+  const { speedUnit, onSpeedUnitChange: setSpeedUnit } = p
   const multi = d.segments.length > 1
   return (
     <>
@@ -205,15 +232,7 @@ function TreadmillFields(p: TypeFieldsProps) {
                 unit={SPEED_UNIT_LABEL[speedUnit][locale]}
               />
               <ClockField
-                // Half a row at 360 px: the unit sits with the label, not after the boxes.
-                label={
-                  <>
-                    {t.pace}{' '}
-                    <span dir="ltr" className="text-ink-3">
-                      /{DISTANCE_UNIT_LABEL[distanceUnit][locale]}
-                    </span>
-                  </>
-                }
+                label={<PaceLabel unit={distanceUnit} />}
                 value={s.speedKmh ? paceInUnit(3600 / s.speedKmh, distanceUnit) : null}
                 onChange={(v) => update((x) => setSegment(x, i, { speedKmh: v ? 3600 / paceFromUnit(v, distanceUnit) : null }))}
                 parts={['m', 's']}

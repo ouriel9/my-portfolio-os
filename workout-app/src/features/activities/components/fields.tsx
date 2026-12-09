@@ -109,6 +109,7 @@ export function NumberField({
   name,
   max = 99999,
   min = 0,
+  derived,
 }: {
   label: ReactNode
   /** Display units (the caller converts). */
@@ -129,6 +130,8 @@ export function NumberField({
   max?: number
   /** Below 0 lets a leading minus in (a treadmill decline, −3 %). */
   min?: number
+  /** The value was filled in from other fields (a run's speed from its pace): a dashed border. */
+  derived?: boolean
 }) {
   const id = useId()
   const fmt = (v: number) => (integer ? String(Math.round(v)) : String(Math.round(v * 10 ** decimals) / 10 ** decimals))
@@ -159,7 +162,7 @@ export function NumberField({
             setText(raw)
             onChange(parse(raw))
           }}
-          className={cn(fieldClass, 'num text-start', size === 'lg' ? 'min-h-14 px-4 text-title font-normal' : 'min-h-11 px-3', unit && 'pe-[calc(var(--unit-w,3.5rem)+1rem)]')}
+          className={cn(fieldClass, 'num text-start', size === 'lg' ? 'min-h-14 px-4 text-title font-normal' : 'min-h-11 px-3', unit && 'pe-[calc(var(--unit-w,3.5rem)+1rem)]', derived && 'border-dashed')}
         />
         {unit && (
           <span aria-hidden className="pointer-events-none absolute inset-y-0 end-0 flex items-center pe-4 text-body text-ink-2">

@@ -38,7 +38,7 @@ import { CalorieSheet, KcalValue, useMethodLabel } from './components/CalorieShe
 import { EffortScale, FieldBlock, NumberField, useFocusFirstError, WarningLine } from './components/fields'
 import { useActivityName } from './components/ActivityRow'
 import { TypeFields } from './components/TypeFields'
-import { Speed } from './format'
+import { Pace, Speed } from './format'
 import { useActivity, useEnergyContext, useLinkableSession, useLiveActivity, useRecentActivities } from './hooks'
 import { checkDraft, draftEnergy, draftFromActivity, draftValues, newDraft, setStart, type ActivityDraft } from './lib/draft'
 import { endDraft } from './lib/live'
@@ -136,6 +136,8 @@ function ActivityForm({ mode, init, base, linkable }: { mode: FormMode; init: ()
   const [saving, setSaving] = useState(false)
   const [sheet, setSheet] = useState<'when' | 'kcal' | null>(null)
   const [hrOpen, setHrOpen] = useState(() => d.hrAvg != null || d.hrMax != null)
+  // The speed unit is per entry (the treadmill switch); it starts at the setting.
+  const [speedUnit, setSpeedUnit] = useState(settings.treadmillSpeedUnit)
   const { root, focusError } = useFocusFirstError()
   const update = (fn: (x: ActivityDraft) => ActivityDraft) => setD((x) => fn(x))
 
@@ -152,8 +154,16 @@ function ActivityForm({ mode, init, base, linkable }: { mode: FormMode; init: ()
     if (i.blocking) return t.errors[i.code as keyof typeof t.errors]
     const tpl = t.warnings[i.code as keyof typeof t.warnings]
     if (!tpl.includes('{v}') || i.value == null) return tpl
-    // A speed reads like every number with a unit ("26.0 קמ״ש", Num); a grade is one LTR run ("45%").
-    const v = i.code === 'speed-range' ? <Speed kmh={i.value} unit={settings.treadmillSpeedUnit} /> : <bdi dir="ltr">{`${formatNumber(i.value, 1)}%`}</bdi>
+    // A speed reads like every number with a unit, in this entry's unit and with its pace too
+    // ("26.0 קמ״ש (2:18 /ק״מ)", owner answer on decisions 8 and 15); a grade is one LTR run ("45%").
+    const v =
+      i.code === 'speed-range' ? (
+        <>
+          <Speed kmh={i.value} unit={speedUnit} /> (<Pace secPerKm={3600 / i.value} unit={settings.distanceUnit} />)
+        </>
+      ) : (
+        <bdi dir="ltr">{`${formatNumber(i.value, 1)}%`}</bdi>
+      )
     return <Interp text={tpl} values={{ v }} />
   }
   const hrWarning = (field: 'hrAvg' | 'hrMax') => {
@@ -209,7 +219,8 @@ function ActivityForm({ mode, init, base, linkable }: { mode: FormMode; init: ()
           warnings={check.warnings}
           message={message}
           distanceUnit={settings.distanceUnit}
-          speedUnit={settings.treadmillSpeedUnit}
+          speedUnit={speedUnit}
+          onSpeedUnitChange={setSpeedUnit}
         />
 
         <FieldBlock label={t.when}>
