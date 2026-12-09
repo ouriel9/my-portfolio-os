@@ -106,10 +106,11 @@ function matrices(pose: SolvedPose, inv: THREE.Matrix4[]): (THREE.Matrix4 | null
 }
 
 /**
- * Calls `visit` with every skinned vertex of the given bones (all bones when omitted). Vertices
- * of an inactive hand shape are skipped.
+ * Calls `visit` with every skinned vertex of the given bones (all bones when omitted), and the
+ * vertex's x in the bind pose (+ = the figure's left side, − = its right). Vertices of an inactive
+ * hand shape are skipped.
  */
-export function forEachVertex(pose: SolvedPose, bones: readonly BoneName[] | undefined, visit: (x: number, y: number, z: number, bone: BoneName) => void): void {
+export function forEachVertex(pose: SolvedPose, bones: readonly BoneName[] | undefined, visit: (x: number, y: number, z: number, bone: BoneName, restX: number) => void): void {
   const G = load()
   const mats = matrices(pose, G.inv)
   const t = new THREE.Vector3()
@@ -137,7 +138,7 @@ export function forEachVertex(pose: SolvedPose, bones: readonly BoneName[] | und
         y += t.y * w
         z += t.z * w
       }
-      if (!skip) visit(x, y, z, BONES[b])
+      if (!skip) visit(x, y, z, BONES[b], G.pos[i * 3])
     }
   }
 }
