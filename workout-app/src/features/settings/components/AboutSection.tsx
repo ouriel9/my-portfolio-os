@@ -16,11 +16,12 @@ export const APP_VERSION: string = (() => {
   }
 })()
 
-/** Open-source credits (names and licences are not translated). */
+/** Credits: open-source projects and the Garmin SDK (names and licences are not translated). */
 const CREDITS: Array<[name: string, licence: string]> = [
   ['Noto Sans Hebrew', 'SIL OFL 1.1'],
   ['Phosphor Icons', 'MIT'],
   ['three.js', 'MIT'],
+  ['three-stdlib', 'MIT'],
   ['React', 'MIT'],
   ['React Three Fiber, drei', 'MIT'],
   ['Base UI', 'MIT'],
@@ -33,7 +34,10 @@ const CREDITS: Array<[name: string, licence: string]> = [
   ['Zustand', 'MIT'],
   ['Tailwind CSS', 'MIT'],
   ['Capacitor', 'MIT'],
+  ['Capacitor Keep Awake', 'MIT'],
   ['Workbox', 'MIT'],
+  // Not open source: bundled in the Android APK under Garmin's own terms (its Maven POM's licence).
+  ['Garmin Connect IQ Mobile SDK', 'Connect IQ SDK License'],
 ]
 
 export function AboutSection() {

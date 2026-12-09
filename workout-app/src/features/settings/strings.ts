@@ -117,7 +117,7 @@ export const settingsStrings = defineStrings({
     version: 'Version',
     privacy: 'Your data is stored only on this device. No account, no tracking, works offline.',
     licences: 'Licences and credits',
-    licencesHelp: 'Spotter is built with these open-source projects.',
+    licencesHelp: 'Spotter is built with these open-source projects and Garmin’s Connect IQ SDK.',
     demosCredit: 'Exercise demos use Spotter’s own 3D mannequin.',
   },
   he: {
@@ -221,7 +221,7 @@ export const settingsStrings = defineStrings({
     version: 'גרסה',
     privacy: 'הנתונים נשמרים רק במכשיר. בלי חשבון, בלי מעקב, עובד גם בלי רשת.',
     licences: 'רישיונות וקרדיטים',
-    licencesHelp: 'האפליקציה בנויה בעזרת פרויקטי הקוד הפתוח האלה.',
+    licencesHelp: 'האפליקציה בנויה בעזרת פרויקטי הקוד הפתוח האלה וה־SDK של Garmin Connect IQ.',
     demosCredit: 'ההדגמות של התרגילים משתמשות בבובת התלת־ממד של Spotter.',
   },
 })
