@@ -8,7 +8,7 @@ import { uid } from './id'
 import { dayKey } from './dates'
 import { DEFAULT_PLATES_KG } from './lifting'
 import { backupShapeOk, dropOrphanSets } from './backupShape'
-import type { MetaRow } from './migrations'
+import { reverseFlyProgram, type MetaRow } from './migrations'
 // Pure (no Dexie, no React): the schedule's storage keys and id mapping.
 import {
   ACTIVE_PROGRAM_KEY,
@@ -730,7 +730,10 @@ export async function importBackup(raw: unknown, d: FormaDB = db) {
     await Promise.all([d.programs, d.sessions, d.sets, d.bodyweights, d.customExercises, d.settings, d.exercisePrefs, d.exerciseMemos].map((t) => t.clear()))
     // The focus cursor belongs to the replaced live session; migration flags stay.
     await d.meta.where('key').startsWith(focusStateKey('')).delete()
-    await d.programs.bulkPut(b.data.programs)
+    // A backup made before v2 (no exerciseMemos key) never went through the v2 data migration
+    // (db.ts upgrade), so apply it here: face-pull slots -> cable reverse fly (memos: below).
+    const preV2 = b.data.exerciseMemos === undefined
+    await d.programs.bulkPut(preV2 ? b.data.programs.map((p) => reverseFlyProgram(p) ?? p) : b.data.programs)
     await d.sessions.bulkPut(b.data.sessions)
     await d.sets.bulkPut(b.data.sets)
     await d.bodyweights.bulkPut(b.data.bodyweights)

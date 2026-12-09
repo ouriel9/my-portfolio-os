@@ -269,6 +269,23 @@ describe('backups made before the rename to Spotter', () => {
     d.close()
   })
 
+  it('a Forma (v1) backup gets the v2 migration on import: face pull -> cable reverse fly', async () => {
+    const v1 = JSON.parse(OLD_FORMA_BACKUP)
+    const slot = (id: string, exerciseId: string) => ({ id, exerciseId, sets: 4, repMin: 12, repMax: 20, restSec: 90 })
+    v1.data.programs = [
+      { id: 'my-ab', name: 'התוכנית שלי', createdAt: 1, updatedAt: 1, workouts: [{ id: 'A', name: 'A', exercises: [slot('a1', 'bench'), slot('a7', 'face-pull')] }] },
+    ]
+    const d = new FormaDB(`v1-reverse-fly-${Math.random()}`)
+    await importBackup(parseBackupText(JSON.stringify(v1)).backup, d)
+    const a = (await d.programs.get('my-ab'))!.workouts[0].exercises
+    expect(a.map((e) => e.exerciseId)).toEqual(['bench', 'cable-reverse-fly'])
+    expect(a[1]).toMatchObject({ id: 'a7', sets: 4, repMin: 12, repMax: 20, restSec: 90 })
+    // A v2 backup (exerciseMemos present) keeps a face pull the lifter picked on purpose.
+    await importBackup(parseBackupText(JSON.stringify({ ...v1, data: { ...v1.data, exerciseMemos: [] } })).backup, d)
+    expect((await d.programs.get('my-ab'))!.workouts[0].exercises[1].exerciseId).toBe('face-pull')
+    d.close()
+  })
+
   it('new exports keep the format id, so an older build can still restore them', async () => {
     expect(BACKUP_FORMAT).toBe('forma-backup')
     const d = new FormaDB(`new-export-${Math.random()}`)
