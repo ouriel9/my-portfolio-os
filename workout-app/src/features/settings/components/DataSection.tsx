@@ -33,6 +33,9 @@ import {
   type ImportErrorCode,
   type StorageStatus,
 } from '../backup'
+import { db } from '@/core/db'
+import { getLiveActivity } from '@/native/liveActivity'
+import { getWatchMetrics } from '@/native/watchMetrics'
 import { getWorkoutSession } from '@/native/workoutSession'
 import { relocalizePrograms } from '../relocalize'
 import { fill } from '../rich'
@@ -84,7 +87,13 @@ export function DataSection() {
     skipRest() // a running rest timer belongs to a workout that is about to disappear
     void getWorkoutSession().stop().catch(() => undefined) // and so does the live-workout notification
     const device = { ...current, locale: getLocale() }
+    const liveBefore = (await db.activities.filter((a) => a.endedAt == null).primaryKeys()) as string[]
     await importBackup(backup)
+    // v3: the live activity's card goes when the file does not hold it live; the watch's stored
+    // heart rate of workouts the file does not hold is dropped (Garmin 2b).
+    const liveAfter = new Set((backup.data.activities ?? []).filter((a) => a.endedAt == null).map((a) => a.id))
+    for (const id of liveBefore) if (!liveAfter.has(id)) void getLiveActivity().stop(id)
+    void getWatchMetrics().drop(backup.data.sessions.map((x) => x.id))
     const s = backup.data.settings.find((x) => x.id === 'app')
     const { patch } = displayAfterImport(device, s)
     await setSettings(patch)
