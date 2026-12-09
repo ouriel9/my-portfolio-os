@@ -10,6 +10,7 @@ import { healIncrementKg } from '@/core/units'
 import type { ExerciseDef, Locale } from '@/core/types'
 import { GENERATED_EXERCISES } from './exercises.generated'
 import { EXERCISE_META } from './exerciseMeta'
+import { isStretchKind, STRETCH_ITEMS } from './stretches'
 
 export const LIBRARY: ExerciseDef[] = GENERATED_EXERCISES.filter((g) => EXERCISE_META[g.id]).map((g) => {
   const m = EXERCISE_META[g.id]
@@ -33,12 +34,21 @@ export const LIBRARY: ExerciseDef[] = GENERATED_EXERCISES.filter((g) => EXERCISE
   }
 })
 
-const BY_ID = new Map(LIBRARY.map((e) => [e.id, e]))
+/**
+ * v3 stretching (V3-SPEC §4.5): the bundled stretch / mobility / drill items are NOT in LIBRARY, so
+ * no lifting picker, program editor or progress list sees them. They resolve by id everywhere a
+ * name or a cue is looked up (history, focus mode, the routine editor), and `useStretchExercises`
+ * lists them for the Stretching screen and the library's "Stretching" chip.
+ */
+const BY_ID = new Map<string, ExerciseDef>([...LIBRARY, ...STRETCH_ITEMS].map((e) => [e.id, e]))
 
 /** Built-in exercise by id (sync). Custom exercises need `useExerciseLookup`. */
 export const getBuiltinExercise = (id: string) => BY_ID.get(id)
 
 export const isBuiltin = (id: string) => BY_ID.has(id)
+
+/** The bundled stretch, mobility and drill items (V3-SPEC §9.3). */
+export const STRETCH_LIBRARY: readonly ExerciseDef[] = STRETCH_ITEMS
 
 /** Placeholder used when an id is unknown (e.g. a deleted custom exercise in old history). */
 export function unknownExercise(id: string): ExerciseDef {
@@ -77,11 +87,19 @@ export function healCustomExercise(ex: ExerciseDef): ExerciseDef {
  */
 export function useAllExercises(): ExerciseDef[] {
   const custom = useLiveQuery(() => db.customExercises.toArray(), [], [])
-  return useMemo(() => [...LIBRARY, ...(custom ?? []).map(healCustomExercise)], [custom])
+  return useMemo(() => [...LIBRARY, ...STRETCH_ITEMS, ...(custom ?? []).map(healCustomExercise)], [custom])
 }
 
-/** Exercises the user can pick or browse: everything except archived custom exercises. */
-export const selectableExercises = (all: ExerciseDef[]) => all.filter((e) => !e.archived)
+/**
+ * Exercises the user can pick or browse for lifting: everything except archived custom exercises
+ * and the stretch items (they have their own list, `useStretchExercises`).
+ */
+export const selectableExercises = (all: ExerciseDef[]) => all.filter((e) => !e.archived && !isStretchKind(e))
+
+/** The stretch items, for the Stretching screen and the routine editor's picker. */
+export function useStretchExercises(): readonly ExerciseDef[] {
+  return STRETCH_ITEMS
+}
 
 /** Live list for pickers and the library: archived custom exercises are left out. */
 export function useSelectableExercises(): ExerciseDef[] {
