@@ -78,6 +78,7 @@ test.describe('backup', () => {
     await import('node:fs/promises').then((fs) => fs.writeFile(bogus, JSON.stringify({ hello: 'world' })))
     await page.getByTestId('backup-file').setInputFiles(bogus)
     await expect(page.getByRole('alert')).toContainText('הקובץ')
+    await expect(page.getByRole('alert')).toContainText('spotter-backup-')
     await expect(page.getByRole('dialog')).toHaveCount(0)
   })
 })

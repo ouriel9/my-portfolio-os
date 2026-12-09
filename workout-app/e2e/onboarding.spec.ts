@@ -9,6 +9,13 @@ test.describe('first run', () => {
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
     await expect(page.locator('html')).toHaveAttribute('lang', 'he')
 
+    // The app is called Spotter: the tab / task title, the installed name and the first screen's wordmark.
+    await expect(page).toHaveTitle('Spotter')
+    const manifest = await (await page.request.get('./manifest.webmanifest')).json()
+    expect([manifest.name, manifest.short_name]).toEqual(['Spotter', 'Spotter'])
+    await expect(page.getByText('Spotter', { exact: true })).toBeVisible()
+    await expect(page.getByText(/Forma/)).toHaveCount(0)
+
     // Step 1: language, Hebrew preselected.
     await expect(page.getByRole('heading', { level: 1, name: 'שפת האפליקציה' })).toBeVisible()
     await expect(page.getByRole('radio', { name: 'עברית' })).toHaveAttribute('aria-checked', 'true')
