@@ -16,4 +16,4 @@ From FOCUS-APP (round W2, part 2: the workout screen and classic mode).
 - Where: `e2e/safety.spec.ts` (not a FOCUS-APP path).
 - Why: V3-WORKOUT-UX §3.11 ("they use the same פחות 15 שנ׳ / עוד 30 שנ׳ words; at 0 they turn green
   with 'עכשיו · סט 3' and the late line, instead of disappearing"), committed in e351597.
-- Status: open
+- Status: applied in b3e3864
