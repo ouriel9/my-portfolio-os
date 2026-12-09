@@ -11,6 +11,8 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(RestTimerPlugin.class);
         registerPlugin(BackupFilePlugin.class);
         registerPlugin(WorkoutSessionPlugin.class);
+        // Health Connect import, read only (Kotlin, app.forma.training.health; V3-SPEC §7.5).
+        registerPlugin(app.forma.training.health.HealthConnectPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }
