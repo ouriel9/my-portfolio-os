@@ -261,6 +261,14 @@ jobs:
             adb shell cmd uimode night no; sleep 4
             adb shell am force-stop $PKG
             adb logcat -c >/dev/null 2>&1
+            # --no-restart attaches to the RUNNING process; with none, Android 16's AMS throws an NPE
+            # (ProcessStateController.setActiveInstrumentation, run 48377454917). Start the process
+            # with the static privacy screen (no WebView, no JS), then go home.
+            adb shell am start -W -n "$PKG/.health.HealthPermissionsRationaleActivity" >/dev/null 2>&1
+            sleep 2
+            adb shell input keyevent KEYCODE_HOME
+            sleep 1
+            if [ -z "$(adb shell pidof $PKG | tr -d '\r')" ]; then log "s16: the app's process did not start before the arm phase"; fi
             norestart=--no-restart
             for _ in 1 2; do
               # shellcheck disable=SC2086
