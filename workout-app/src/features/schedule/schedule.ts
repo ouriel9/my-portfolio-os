@@ -28,8 +28,8 @@
  *    Train tab also judges no day before the program became the active one (`withActivation`).
  */
 import { addDays, dayKey, startOfDay, startOfWeek } from '@/core/dates'
-import { activityTypeOf, isLifting } from '@/core/kinds'
-import type { Activity, ActivityTypeId, ID, Program, ProgramSchedule, Session, WeekdayPlan } from '@/core/types'
+import { activityTypeOf, isLifting, isStretch } from '@/core/kinds'
+import type { Activity, ActivityTypeId, ID, Program, ProgramSchedule, Session, StretchRoutine, WeekdayPlan } from '@/core/types'
 
 export type WeekdayIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6
 
@@ -258,9 +258,42 @@ type Trainable = Pick<Session, 'startedAt' | 'endedAt'> & Partial<Pick<Session, 
 export const trainedDays = (sessions: ReadonlyArray<Trainable>): Set<string> =>
   new Set(sessions.filter((x) => x.endedAt != null && isLifting(x)).map((x) => dayKey(x.startedAt)))
 
-/** Something was trained on `day` ('YYYY-MM-DD'): a finished lifting session of any program started then. */
-export const trainedOn = (sessions: ReadonlyArray<Trainable>, day: string): boolean =>
-  sessions.some((x) => x.endedAt != null && isLifting(x) && dayKey(x.startedAt) === day)
+/**
+ * Something was trained on `day` ('YYYY-MM-DD'): a finished session of `kind` that started then.
+ * v3 (V3-SPEC §6.3): one rule per kind. 'lifting' (the default, every v2 caller) never sees a
+ * stretch session, and 'stretch' never sees a lifting one, so a mobility session never marks a
+ * lifting day and a workout never marks a stretch slot.
+ */
+export const trainedOn = (sessions: ReadonlyArray<Trainable>, day: string, kind: 'lifting' | 'stretch' = 'lifting'): boolean =>
+  sessions.some((x) => x.endedAt != null && (kind === 'stretch' ? isStretch(x) : isLifting(x)) && dayKey(x.startedAt) === day)
+
+/* ───────────────────────── Stretch slots beside the plan (v3, §6.3) ───────────────────────── */
+
+/** A day's stretch routines (their own weekday slots) and whether a stretch session was finished that day. */
+export interface StretchDay {
+  /** Visible routines whose `days` include this weekday. */
+  routineIds: ID[]
+  /** A finished stretch session started that day (by any routine, planned or not). Never "missed". */
+  done: boolean
+}
+
+type RoutineDays = Pick<StretchRoutine, 'id' | 'days' | 'hidden'>
+
+/** The routines planned on `weekday`, in table order (hidden ones are not planned). */
+export const routinesOnWeekday = (routines: ReadonlyArray<RoutineDays> | undefined, weekday: WeekdayIndex): ID[] =>
+  (routines ?? []).filter((r) => !r.hidden && (r.days ?? []).includes(weekday)).map((r) => r.id)
+
+/** The stretch mark of `day`, or undefined when nothing is planned and nothing was done. */
+export function stretchDay(
+  routines: ReadonlyArray<RoutineDays> | undefined,
+  sessions: ReadonlyArray<Trainable>,
+  day: string,
+  weekday: WeekdayIndex,
+): StretchDay | undefined {
+  const routineIds = routinesOnWeekday(routines, weekday)
+  const done = trainedOn(sessions, day, 'stretch')
+  return routineIds.length || done ? { routineIds, done } : undefined
+}
 
 /* ───────────────────────── Activities beside the plan (v3, §6.3) ───────────────────────── */
 
@@ -451,6 +484,12 @@ export interface ScheduleDay {
    * activity mark. They never change `state` (§6.3). Empty when no activities were passed.
    */
   activities: ActivityRef[]
+  /**
+   * v3 (phase 4): the stretch routines planned that weekday and whether a stretch session was done
+   * (the mobility mark). Never changes `state`: a stretch slot is never missed (§6.3). Missing when
+   * no routines were passed or nothing is planned or done.
+   */
+  stretch?: StretchDay
 }
 
 /**
@@ -465,6 +504,7 @@ export function scheduleWeek(
   weekStart: 0 | 1 = 0,
   history: PlanHistory = {},
   activities?: ReadonlyArray<ActivityLike>,
+  routines?: ReadonlyArray<RoutineDays>,
 ): ScheduleDay[] {
   const resolved = resolveDays(program)
   const first = startOfWeek(now, weekStart)
@@ -502,9 +542,12 @@ export function scheduleWeek(
       sessions: own,
       inPlan: start >= planStart,
       activities: activitiesOn(activities, day),
+      ...(routines ? withStretch(stretchDay(routines, sessions, day, weekday)) : {}),
     }
   })
 }
+
+const withStretch = (stretch: StretchDay | undefined) => (stretch ? { stretch } : {})
 
 /**
  * "2/4 workouts this week": days trained (one per day, however many sessions) against the

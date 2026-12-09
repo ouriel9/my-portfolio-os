@@ -69,8 +69,9 @@ export const timerStrings = defineStrings({
       done: 'Done',
       autoStart: 'Start rest after each set',
       autoStartHint: 'Starts when you tick a set in the full log. Never after a drop set. Focus mode always times its rests.',
-      sound: 'Sound',
-      vibration: 'Vibration',
+      // v3 (V3-SPEC §9.5): the same switches now also cover the stretch cues.
+      sound: 'Timer sounds',
+      vibration: 'Timer vibration',
       alertMode: 'Alert when rest ends',
       alertModes: {
         standard: 'Follow the phone',
@@ -187,8 +188,8 @@ export const timerStrings = defineStrings({
       done: 'סיום',
       autoStart: 'הפעלת מנוחה אחרי כל סט',
       autoStartHint: 'מתחילה כשמסמנים סט ביומן המלא. לא אחרי דרופ סט. במצב מיקוד יש תמיד טיימר מנוחה.',
-      sound: 'צליל',
-      vibration: 'רטט',
+      sound: 'צלילי טיימר',
+      vibration: 'רטט טיימר',
       alertMode: 'התראה בסוף המנוחה',
       alertModes: {
         standard: 'לפי מצב הטלפון',
