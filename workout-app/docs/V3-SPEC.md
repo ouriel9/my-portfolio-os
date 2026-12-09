@@ -14,6 +14,34 @@ data or tests were changed. The decisions only the owner can make are in the fin
 Until one is answered, the build follows the recommendation given there, unless that decision is marked
 as blocking.
 
+**Owner answers (9 December 2026). They override the §17 recommendations they touch; every other
+§17 decision still follows its recommendation.**
+- **Delivery:** no intermediate releases. One final v3 APK (and one watch `.prg`) after all of
+  phases 1, 2a, 2b, 3, 4 and 5 are built, reviewed and audited. Phase 6 stays optional.
+- **Phone (decision 2):** a Samsung Galaxy flagship on the newest Android (One UI 8 / Android 16), but
+  the owner will change phones: everything must work well on any Android from `minSdk` up, Pixel and
+  Samsung alike. Health Connect is available (Android 14+); keep the FIT / ZIP route too.
+- **Strength on the watch today (decision 16):** the owner starts Garmin's own Strength activity from
+  the watch. The v3 request asks for Spotter to record and stream live heart rate, so the default is
+  Spotter recording (option (א), `garminRecord: true`), with a clear setting that explains the trade-off
+  (Garmin's rep counting, Sets tab and muscle map are lost while Spotter records) and switches to option
+  (ד): keep Garmin Strength, Spotter backfills heart rate and calories after sync.
+- **Tennis (decision 13):** all of singles / doubles and match / practice. The form asks each time with
+  chips and preselects the last used choice.
+- **Hand (decisions 31, 38):** right-handed, one-handed backhand (extra sets for the right shoulder and
+  wrist emphasis). No shoulder injury: the sleeper stretch may be offered, still off by default.
+- **Profile (decision 7):** the owner will fill in sex and birth year in the app. Never hard-code any
+  personal data in code, tests or docs (the repository is public).
+- **Treadmill (decisions 8, 15):** running only (no incline-walk variant). Show both speed in km/h and
+  pace in min/km everywhere a treadmill or run speed appears, and accept either as input.
+- **Jump rope (decision 14):** all options (count, rounds, work time, double-unders).
+- **Stretching (decisions 32, 33, 40):** no equipment (bodyweight, floor and wall only; substitute every
+  strap / band / bench item). Sessions up to about 40 minutes are fine. No fixed stretching days for now,
+  but routines can be added to the week like everything else.
+- **Leg-extension seat (decision 29):** unknown, so the default (upright) stays.
+- **Notifications:** the owner will spend most of a workout in the notification shade and on the lock
+  screen, so those surfaces get first-class design (docs/V3-WORKOUT-UX.md, once written).
+
 **Binding for every v3 screen, as in v2:**
 - Hebrew first (RTL) and English; dark and light; 44 px targets; reduced motion; offline.
 - Verbal nouns for actions and gender-neutral Hebrew (D14). The app name never carries gender agreement
@@ -1924,6 +1952,12 @@ old 28–39 are now 31–42.
 ---
 
 ## 17. החלטות שמחכות לבעלים
+
+> **תשובות הבעלים (9 בדצמבר 2026)** מופיעות בתחילת הקובץ, תחת "Owner answers": טלפון סמסונג עם
+> האנדרואיד החדש ביותר (אבל צריך להתאים לכל אנדרואיד); Strength של Garmin מהשעון היום; טניס בכל
+> הצורות; יד ימין, בקהנד ביד אחת, בלי פציעה; הליכון לריצה בלבד, עם קמ״ש וגם דק׳ לק״מ; קפיצה בחבל עם כל
+> האפשרויות; מתיחות בלי ציוד, עד כ-40 דקות, בלי ימים קבועים בינתיים; מכונת פשיטת ברכיים לא ידועה.
+> בלי גרסאות ביניים: APK סופי אחד.
 
 אלה ההחלטות שרק הבעלים יכולים לקבל: העדפה, עובדה על הציוד או על הגוף, או הסכמה. לכל החלטה מופיעים
 אפשרויות והמלצה. עד שמגיעה תשובה, הבנייה ממשיכה לפי ההמלצה. החלטות שמסומנות **חוסמת** עוצרות את השלב שלהן
