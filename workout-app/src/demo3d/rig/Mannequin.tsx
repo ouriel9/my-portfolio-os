@@ -4,8 +4,11 @@
  */
 import { forwardRef, useEffect, useImperativeHandle, useMemo } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import { MannequinView, type MuscleHighlight, DEFAULT_ACCENT, DEFAULT_BODY_COLOR } from './mannequin-view'
+import type { DisplayRegion } from '@/data/anatomy/display'
+import { type AnatomyDebug, type AnatomyMode, MannequinView, type MuscleHighlight, DEFAULT_ACCENT, DEFAULT_BODY_COLOR } from './mannequin-view'
 import type { SolvedPose } from './pose'
+
+const NO_REGIONS: readonly DisplayRegion[] = []
 
 export interface MannequinProps {
   bodyColor?: string
@@ -17,10 +20,26 @@ export interface MannequinProps {
   active?: boolean
   /** Optional static pose (for previews); animated scenes call `ref.setPose` instead. */
   pose?: SolvedPose
+  /** Clay (default, the v2 look), Muscles or Work map (V3-SPEC §8.1). */
+  anatomy?: AnatomyMode
+  /** Work-map regions to paint in Work map mode (`displayRegions` / `fallbackDisplay`). */
+  workRegions?: readonly DisplayRegion[]
+  /** Dev overlay. */
+  anatomyDebug?: AnatomyDebug
 }
 
 export const Mannequin = forwardRef<MannequinView, MannequinProps>(function Mannequin(
-  { bodyColor = DEFAULT_BODY_COLOR, accent = DEFAULT_ACCENT, secondaryAccent, highlight, pose, active = true },
+  {
+    bodyColor = DEFAULT_BODY_COLOR,
+    accent = DEFAULT_ACCENT,
+    secondaryAccent,
+    highlight,
+    pose,
+    active = true,
+    anatomy = 'clay',
+    workRegions = NO_REGIONS,
+    anatomyDebug = 'none',
+  },
   ref,
 ) {
   const view = useMemo(() => new MannequinView({ bodyColor, accent }), [])
@@ -38,6 +57,12 @@ export const Mannequin = forwardRef<MannequinView, MannequinProps>(function Mann
     first.done = true
     invalidate()
   }, [view, hKey, invalidate])
+  useEffect(() => {
+    view.setAnatomy(anatomy)
+    view.setDebug(anatomyDebug)
+    view.setWorkMap(workRegions)
+    invalidate()
+  }, [view, anatomy, anatomyDebug, workRegions, invalidate])
   useEffect(() => {
     if (pose) {
       view.setPose(pose)

@@ -7,7 +7,7 @@
  * Everything below is for engine work / clip authoring (see CLIPS.md).
  */
 export { DemoCanvas, default } from './DemoCanvas'
-export type { DemoCanvasProps, CameraPreset, MuscleHighlight } from './DemoCanvas'
+export type { DemoCanvasProps, CameraPreset, MuscleHighlight, AnatomyMode, AnatomyDebug, AnatomyHit } from './DemoCanvas'
 export { CLIP_IDS, hasClip, type ClipId } from './clip-ids'
 
 // clips

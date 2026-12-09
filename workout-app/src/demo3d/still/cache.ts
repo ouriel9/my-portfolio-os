@@ -2,8 +2,8 @@
  * Cache keys and the image cache of the pose stills (pure, no DOM / three.js: the object-URL
  * revoke is injected, so the LRU is unit-tested in node).
  *
- * An image depends on the clip, the phase, the view, the tinted muscles and their colour, and
- * the pixel size; joint rings, arcs, levels and arrows are SVG on top, so they never cost a
+ * An image depends on the clip, the phase, the view, the tinted muscles and their colour, the
+ * anatomy mode, and the pixel size; joint rings, arcs, levels and arrows are SVG on top, so they never cost a
  * render. Size is bucketed (40 px steps) and the device pixel ratio rounded to 1 / 1.5 / 2, so
  * neighbouring sizes share one image.
  */
@@ -22,6 +22,8 @@ export interface ImageSpec {
   /** CSS px of the box and the device pixel ratio. */
   size: number
   dpr: number
+  /** The figure's look (V3-SPEC §8.1): clay (default), muscles or the clip's work map. */
+  mode?: 'clay' | 'muscles' | 'work'
 }
 
 /** The viewer's clay and default accent (rig/mannequin-view DEFAULT_BODY_COLOR / DEFAULT_ACCENT,
@@ -58,7 +60,10 @@ export const wrapPhase = (t: number) => (Number.isFinite(t) ? ((t % 1) + 1) % 1 
 export function imageKey(s: ImageSpec): string {
   const muscles = [...new Set(s.muscles)].sort()
   const tint = muscles.length ? `${muscles.join(',')}@${s.accent.toLowerCase()}` : '-'
-  return [s.clipId, wrapPhase(s.phase).toFixed(3), s.view, s.body.toLowerCase(), tint, imagePixels(s.size, s.dpr)].join('|')
+  const parts: (string | number)[] = [s.clipId, wrapPhase(s.phase).toFixed(3), s.view, s.body.toLowerCase(), tint, imagePixels(s.size, s.dpr)]
+  // clay keys stay as they were; the other looks are separate images
+  if (s.mode && s.mode !== 'clay') parts.push(`m:${s.mode}`)
+  return parts.join('|')
 }
 
 /* ───────────────────────── LRU with reference counts ───────────────────────── */

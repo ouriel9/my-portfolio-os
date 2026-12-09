@@ -17,8 +17,11 @@ import { getClip } from './clips/registry'
 import { clipBounds } from './clips/evaluate'
 import type { EvaluatedFrame } from './clips/evaluate'
 import type { Bounds } from './props/types'
-import type { MuscleHighlight } from './rig/mannequin-view'
+import { type DisplayRegion, displayRegions, fallbackDisplay } from '@/data/anatomy/display'
+import type { RegionalWorkMap } from '@/data/anatomy/workMap'
+import type { AnatomyDebug, AnatomyMode, MuscleHighlight } from './rig/mannequin-view'
 import { DEFAULT_ACCENT, DEFAULT_BODY_COLOR } from './rig/mannequin-view'
+import type { AnatomyHit } from './anatomy/hit'
 import { ClipScene } from './scene/ClipScene'
 import { CameraRig, type ViewChange } from './scene/CameraRig'
 import { ContextRestore } from './scene/ContextRestore'
@@ -30,7 +33,8 @@ import { boundsCenter, presetAngles, type CameraPreset, type ViewAngles } from '
 
 export type { CameraPreset, ViewAngles } from './scene/fit'
 export type { ViewChange } from './scene/CameraRig'
-export type { MuscleHighlight } from './rig/mannequin-view'
+export type { AnatomyDebug, AnatomyMode, MuscleHighlight } from './rig/mannequin-view'
+export type { AnatomyHit } from './anatomy/hit'
 export type { RenderQuality } from './scene/Stage'
 
 /* three ≥ r183 warns that THREE.Clock is deprecated; react-three-fiber 9 still
@@ -121,7 +125,22 @@ export interface DemoCanvasProps {
   onReady?: () => void
   /** Advanced: extra R3F children rendered inside the canvas (dev tools). */
   children?: ReactNode
+  /** Clay (default, the v2 look), Muscles or Work map (V3-SPEC §8.1). */
+  anatomy?: AnatomyMode
+  /**
+   * The cited work map painted in Work map mode: the one that matches the clip (`clipWorkMap`), or
+   * null / unset for the v2 highlight on the atlas (V3-SPEC §8.2 rules 3 and 5).
+   */
+  workMap?: RegionalWorkMap | null
+  /** Reveal the reasoning-only splits, hatched (settings; §17 decision 26). Default false. */
+  showReasoningSplits?: boolean
+  /** Dev overlay: u/v, regions, fibre lines or slots. */
+  anatomyDebug?: AnatomyDebug
+  /** A tap (not a drag) on the figure; null when it landed on empty space. */
+  onFigureTap?: (hit: AnatomyHit | null) => void
 }
+
+const NO_REGIONS: readonly DisplayRegion[] = []
 
 export function DemoCanvas({
   clipId,
@@ -155,8 +174,23 @@ export function DemoCanvas({
   onEvaluate,
   onReady,
   children,
+  anatomy,
+  workMap,
+  showReasoningSplits = false,
+  anatomyDebug,
+  onFigureTap,
 }: DemoCanvasProps) {
   const clip = getClip(clipId)
+  const hp = (highlight ?? clip?.muscles)?.primary
+  const hs = (highlight ?? clip?.muscles)?.secondary
+  const hKey = `${hp?.join(',')}|${hs?.join(',')}`
+  // what the work map paints: only computed in that mode (and for the regions debug view)
+  const workRegions = useMemo((): readonly DisplayRegion[] => {
+    if (anatomy !== 'work' && anatomyDebug !== 'regions') return NO_REGIONS
+    if (workMap) return displayRegions(workMap, { showReasoningSplits })
+    return fallbackDisplay(hp ?? [], hs ?? [])
+    // the highlight arrives as a fresh object each render: its contents are the key
+  }, [anatomy, anatomyDebug, workMap, showReasoningSplits, hKey])
   // bounds evaluate the clip: a throwing clip must not take the viewer down
   const framing = useMemo((): { bounds: Bounds; figure: Bounds; error?: unknown } | null => {
     if (!clip) return null
@@ -246,6 +280,10 @@ export function DemoCanvas({
         preflightError={framing.error}
         active={active}
         maxFps={maxFps}
+        anatomy={anatomy}
+        workRegions={workRegions}
+        anatomyDebug={anatomyDebug}
+        onFigureTap={onFigureTap}
       />
       <CameraRig
         bounds={bounds}

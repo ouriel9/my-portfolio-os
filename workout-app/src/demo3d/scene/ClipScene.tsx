@@ -11,8 +11,11 @@
  */
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
+import type { DisplayRegion } from '@/data/anatomy/display'
 import { Mannequin } from '../rig/Mannequin'
-import type { MannequinView, MuscleHighlight } from '../rig/mannequin-view'
+import type { AnatomyDebug, AnatomyMode, MannequinView, MuscleHighlight } from '../rig/mannequin-view'
+import type { AnatomyHit } from '../anatomy/hit'
+import { useFigureTap } from './tap'
 import type { AnyClip, ClipPhase } from '../clips/types'
 import { evaluateClip, wrap01, type EvaluatedFrame } from '../clips/evaluate'
 import type { PropModel } from '../props/types'
@@ -45,6 +48,11 @@ export interface ClipSceneProps {
    * frame. Fades and settle frames are not capped.
    */
   maxFps?: number
+  anatomy?: AnatomyMode
+  workRegions?: readonly DisplayRegion[]
+  anatomyDebug?: AnatomyDebug
+  /** A tap (not a drag) on the figure: what it landed on, or null on empty space. */
+  onFigureTap?: (hit: AnatomyHit | null) => void
 }
 
 /** A capped frame is requested this long before it is due, so it lands on the vsync that is. */
@@ -72,8 +80,13 @@ export function ClipScene({
   fadeOccluders = true,
   active = true,
   maxFps,
+  anatomy,
+  workRegions,
+  anatomyDebug,
+  onFigureTap,
 }: ClipSceneProps) {
   const mannequin = useRef<MannequinView>(null)
+  useFigureTap(mannequin, active ? onFigureTap : undefined)
   const invalidate = useThree((s) => s.invalidate)
   const camera = useThree((s) => s.camera)
   const clock = useRef({ t: 0, phase: -1 })
@@ -232,6 +245,9 @@ export function ClipScene({
         secondaryAccent={secondaryAccent}
         highlight={highlight ?? clip.muscles}
         active={active}
+        anatomy={anatomy}
+        workRegions={workRegions}
+        anatomyDebug={anatomyDebug}
       />
       {props.map((p) => (
         <primitive key={p.key} object={p.view.object3d} dispose={null} />

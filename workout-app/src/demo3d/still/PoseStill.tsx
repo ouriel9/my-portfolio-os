@@ -48,6 +48,8 @@ export interface PoseStillProps {
   /** Accessible description (e.g. the cue text). */
   label?: string
   className?: string
+  /** The figure's look (V3-SPEC §8.1): clay (default), muscles (fibre direction) or the work map. */
+  anatomy?: 'clay' | 'muscles' | 'work'
 }
 
 /** The theme's muscle accent as #rrggbb, re-read when the theme attribute changes. */
@@ -92,7 +94,7 @@ interface Shown {
   shapes: StillShape[]
 }
 
-export function PoseStill({ exerciseId, phase, view, highlight, overlays, size = 240, label, className }: PoseStillProps) {
+export function PoseStill({ exerciseId, phase, view, highlight, overlays, size = 240, label, className, anatomy }: PoseStillProps) {
   const t = useStrings(stillStrings)
   const L = useL()
   const [el, setEl] = useState<HTMLDivElement | null>(null)
@@ -107,7 +109,7 @@ export function PoseStill({ exerciseId, phase, view, highlight, overlays, size =
   const descId = useId()
 
   const name = label?.trim() || `${L.text(getBuiltinExercise(exerciseId)?.name) || exerciseId} — ${t.still}`
-  const spec = JSON.stringify([exerciseId, phase, view, highlight ?? [], overlays ?? [], size, dpr, accent])
+  const spec = JSON.stringify([exerciseId, phase, view, highlight ?? [], overlays ?? [], size, dpr, accent, anatomy])
 
   // the image on screen stays held until the next one is ready, or the still unmounts
   useEffect(
@@ -128,7 +130,7 @@ export function PoseStill({ exerciseId, phase, view, highlight, overlays, size =
         if (cancelled) return
         const shapes = engine.stillShapes({ clipId: exerciseId, phase, view, highlight, overlays })
         const { muscles } = splitHighlight(highlight)
-        handle = engine.acquireStill({ clipId: exerciseId, phase, view, muscles, body: STILL_BODY, accent, size, dpr })
+        handle = engine.acquireStill({ clipId: exerciseId, phase, view, muscles, body: STILL_BODY, accent, size, dpr, mode: anatomy })
         return handle.promise.then((img) => {
           if (cancelled) return
           const prev = held.current

@@ -1,0 +1,145 @@
+/**
+ * The work-map data texture (V3-SPEC §8.1): one 8 × 4 tile per muscle and side, R = level read with
+ * linear filtering at clamped texel centres, G / B / A categorical (texelFetch), the v2 groups in one
+ * row (no more uniform arrays), and switching exercise rewrites the texture only.
+ */
+import { describe, expect, it } from 'vitest'
+import { MUSCLES } from '@/core/types'
+import { MUSCLE_DEFS } from '@/data/anatomy/muscles'
+import { clipWorkMap, displayRegions, fallbackDisplay, type DisplayRegion } from '@/data/anatomy'
+import { MAX_MUSCLE_IDS, anatId } from './ids'
+import { ANATOMY_GLSL } from './shader'
+import {
+  ARCH_CODE,
+  GROUP_ROW,
+  PARAM_ROW,
+  TEX_H,
+  TEX_W,
+  TILE_U,
+  TILE_V,
+  WORK_ROWS,
+  clampedTileCoord,
+  createAnatomyData,
+  fetchCategorical,
+  packParams,
+  packWorkMap,
+  sampleLevel,
+  tileOrigin,
+  writeGroupHighlight,
+} from './workTexture'
+
+const benchRegions = () => displayRegions(clipWorkMap('barbell-bench-press')!, { showReasoningSplits: false })
+const texel = (x: number, y: number) => (y * TEX_W + x) * 4
+
+describe('anatomy data texture', () => {
+  it('lays out one 8 × 4 tile per muscle id in 80 × 32, then the group row and 3 parameter rows', () => {
+    expect([TILE_U, TILE_V]).toEqual([8, 4])
+    expect([TEX_W, WORK_ROWS]).toEqual([80, 32])
+    expect(GROUP_ROW).toBe(32)
+    expect(TEX_H).toBe(36)
+    expect(tileOrigin(0)).toEqual([0, 0])
+    expect(tileOrigin(1)).toEqual([8, 0])
+    expect(tileOrigin(10)).toEqual([0, 4])
+    expect(tileOrigin(MAX_MUSCLE_IDS - 1)).toEqual([72, 28])
+    // about 11.5 KB in all: a work-map switch rewrites rows 0–32 (about 10.5 KB)
+    expect(createAnatomyData().byteLength).toBe(80 * 36 * 4)
+    expect(MUSCLE_DEFS.length * 2).toBeLessThanOrEqual(MAX_MUSCLE_IDS)
+  })
+
+  it('paints the bench press map into the pec tiles by region (clavicular u < 0.3, sternocostal, abdominal)', () => {
+    const data = createAnatomyData()
+    const regions = benchRegions()
+    packWorkMap(data, regions, MUSCLE_DEFS)
+    const level = (r: string) => regions.find((d) => d.region === r)!.level
+    for (const side of ['l', 'r'] as const) {
+      const id = anatId(0, side)
+      expect(Math.round(sampleLevel(data, id, 0.12, 0.5))).toBe(level('pec-major.clavicular'))
+      expect(Math.round(sampleLevel(data, id, 0.56, 0.5))).toBe(level('pec-major.sternocostal'))
+      expect(Math.round(sampleLevel(data, id, 0.94, 0.5))).toBe(level('pec-major.abdominal'))
+      const cat = fetchCategorical(data, id, 0.56, 0.5)
+      const d = regions.find((r) => r.region === 'pec-major.sternocostal')!
+      expect(cat.painted).toBe(true)
+      expect(cat.grade).toBe(d.evidence)
+      expect(cat.hatched).toBe(d.hatched)
+      expect(cat.deep).toBe(false)
+    }
+  })
+
+  it('never bleeds from the neighbouring tile at u or v = 0 and 1 (R clamped to texel centres)', () => {
+    const data = createAnatomyData()
+    // fill every tile but id 11's with level 3; id 11 has neighbours on all four sides
+    for (let y = 0; y < WORK_ROWS; y++) for (let x = 0; x < TEX_W; x++) data[texel(x, y)] = 255
+    const [ox, oy] = tileOrigin(11)
+    for (let j = 0; j < TILE_V; j++) for (let i = 0; i < TILE_U; i++) data[texel(ox + i, oy + j)] = 0
+    for (const [u, v] of [[0, 0], [1, 0], [0, 1], [1, 1], [0.5, 0], [0.5, 1], [0, 0.5], [1, 0.5]]) {
+      expect(sampleLevel(data, 11, u, v), `u=${u} v=${v}`).toBe(0)
+    }
+    expect(clampedTileCoord(0, 0)).toEqual([0.5, 0.5])
+    expect(clampedTileCoord(1, 1)).toEqual([TILE_U - 0.5, TILE_V - 0.5])
+  })
+
+  it('the shader reads R with texture() at the clamped coordinate and G / B / A with texelFetch only', () => {
+    const f = ANATOMY_GLSL.fragment
+    expect(f).toMatch(/clamp\(vec2\(u \* float\(ANAT_TILE_U\), v \* float\(ANAT_TILE_V\)\), vec2\(0\.5\)/)
+    expect(f).toMatch(/texture\(uAnatTex, \(vec2\(tile\) \+ tc\) \/ vec2\(ANAT_TEX_W, ANAT_TEX_H\)\)\.r/)
+    expect(f).toMatch(/vec4 cat = texelFetch\(uAnatTex, cell, 0\)/)
+    // the categorical channels are never taken from a filtered read
+    expect(f).not.toMatch(/texture\([^)]*\)\.(g|b|a)\b/)
+    expect(f).toMatch(/precision highp|highp sampler2D/)
+  })
+
+  it('keeps the uniform budget small: no per-muscle arrays beyond one vec4 per two muscles', () => {
+    const src = ANATOMY_GLSL.vertex + ANATOMY_GLSL.fragment
+    expect(src).not.toMatch(/uPrim\[|uSec\[/)
+    const arrays = [...src.matchAll(/uniform\s+\w+\s+(\w+)\[(\w+)\]/g)].map((m) => m[1])
+    expect(arrays).toEqual(['uMuscleState'])
+    expect(Math.ceil((MUSCLE_DEFS.length * 2) / 2)).toBeLessThanOrEqual(40) // ≤ 40 vec4 of the 256 / 224 minimums
+  })
+
+  it('moves the v2 highlight into the group row (clay) and the group-level work map (no sheet yet)', () => {
+    const data = createAnatomyData()
+    const prim = new Float32Array(MUSCLES.length)
+    const sec = new Float32Array(MUSCLES.length)
+    prim[MUSCLES.indexOf('quads')] = 1
+    sec[MUSCLES.indexOf('glutes')] = 0.5
+    writeGroupHighlight(data, prim, sec)
+    expect(data[texel(MUSCLES.indexOf('quads'), GROUP_ROW)]).toBe(255)
+    expect(data[texel(MUSCLES.indexOf('glutes'), GROUP_ROW) + 1]).toBe(128)
+
+    // work mode: the deltoid and triceps have no sheet in P0 → their v2 groups carry the level
+    packWorkMap(data, benchRegions(), MUSCLE_DEFS)
+    const tri = benchRegions().find((d) => d.region.startsWith('triceps'))!
+    const k = texel(MUSCLES.indexOf('triceps'), GROUP_ROW)
+    expect(Math.round((data[k] / 255) * 3)).toBe(tri.level)
+    expect(data[k + 1]).toBe(255) // present
+    expect(data[k + 2]).toBe(tri.hatched ? 255 : 0)
+    // the chest groups are covered by the pec sheet: no group-level paint on top of it
+    expect(data[texel(MUSCLES.indexOf('chest'), GROUP_ROW) + 1]).toBe(0)
+    expect(data[texel(MUSCLES.indexOf('upper-chest'), GROUP_ROW) + 1]).toBe(0)
+  })
+
+  it('switching exercise rewrites the tiles completely (nothing left from the previous map)', () => {
+    const data = createAnatomyData()
+    packWorkMap(data, benchRegions(), MUSCLE_DEFS)
+    const squat = clipWorkMap('barbell-back-squat')
+    const next: DisplayRegion[] = squat ? displayRegions(squat, { showReasoningSplits: false }) : fallbackDisplay(['quads'], [])
+    packWorkMap(data, next, MUSCLE_DEFS)
+    expect(sampleLevel(data, anatId(0, 'l'), 0.5, 0.5)).toBe(0)
+    expect(fetchCategorical(data, anatId(0, 'l'), 0.5, 0.5).painted).toBe(false)
+  })
+
+  it('stores the static parameters per id: architecture, fibre lines, tendons, deep, belly', () => {
+    const data = createAnatomyData()
+    packParams(data, MUSCLE_DEFS, new Map([[0, { length: 0.2, width: 0.15 }]]))
+    const pec = MUSCLE_DEFS[0]
+    for (const id of [0, 1]) {
+      const o = texel(id, PARAM_ROW)
+      expect(data[o]).toBe(ARCH_CODE[pec.architecture.type])
+      expect(data[o + 1]).toBe(pec.fibreLines)
+      expect(data[o + 2]).toBe(Math.round(pec.tendon.proximal * 255))
+      expect(data[o + 3]).toBe(Math.round(pec.tendon.distal * 255))
+      expect(data[texel(id, PARAM_ROW + 1) + 3]).toBe(pec.layer === 'deep' ? 255 : 0)
+      expect(data[texel(id, PARAM_ROW + 2) + 2]).toBe(Math.round(pec.belly.peakV * 255))
+    }
+  })
+})

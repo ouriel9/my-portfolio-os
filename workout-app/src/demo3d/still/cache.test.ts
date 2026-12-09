@@ -38,6 +38,13 @@ describe('image key', () => {
     expect(imageKey({ ...base, dpr: 1 })).not.toBe(k)
   })
 
+  it('includes the anatomy mode; a clay key is unchanged from v2', () => {
+    const k = imageKey(base)
+    expect(imageKey({ ...base, mode: 'clay' })).toBe(k)
+    expect(imageKey({ ...base, mode: 'muscles' })).not.toBe(k)
+    expect(imageKey({ ...base, mode: 'work' })).not.toBe(imageKey({ ...base, mode: 'muscles' }))
+  })
+
   it('ignores what does not change the picture', () => {
     const k = imageKey(base)
     // the accent only matters when a muscle is tinted

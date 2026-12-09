@@ -31,6 +31,8 @@ import { clipBounds, evaluateClip, type EvaluatedFrame } from '../clips/evaluate
 import type { AnyClip } from '../clips/types'
 import type { Bounds, PropModel } from '../props/types'
 import { MannequinView } from '../rig/mannequin-view'
+import { displayRegions, fallbackDisplay } from '@/data/anatomy/display'
+import { clipWorkMap } from '@/data/anatomy/workMaps'
 import type { V3 } from '../rig/math'
 import { boundsCenter } from '../scene/fit'
 import type { LiveProp } from '../scene/occlusion'
@@ -780,6 +782,12 @@ function toBlob(canvas: HTMLCanvasElement): Promise<Blob> {
   )
 }
 
+/** A work-map still paints the clip's own map (§8.2 rule 3), else the tinted muscles at level 3. */
+function stillWorkRegions(spec: ImageSpec) {
+  const map = clipWorkMap(spec.clipId)
+  return map ? displayRegions(map, { showReasoningSplits: false }) : fallbackDisplay(spec.muscles as MuscleId[], [])
+}
+
 async function renderImage(spec: ImageSpec): Promise<StillImage> {
   const clip = clipOrThrow(spec.clipId)
   const fr = framingFor(clip)
@@ -800,6 +808,9 @@ async function renderImage(spec: ImageSpec): Promise<StillImage> {
   m.setColors(spec.body, spec.accent)
   m.setHighlight({ primary: spec.muscles as MuscleId[], secondary: [] }, true)
   m.setEffort(EFFORT)
+  m.setAnatomy(spec.mode ?? 'clay')
+  if (spec.mode === 'work') m.setWorkMap(stillWorkRegions(spec))
+  m.tick(0) // the muscle lengths of this pose (no fades: the highlight is already set)
 
   // camera, lights, floor, shadow
   camera.fov = cam.fovDeg
