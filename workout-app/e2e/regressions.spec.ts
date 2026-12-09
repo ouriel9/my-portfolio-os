@@ -3,19 +3,32 @@ import { BENCH, exercise, onboard, pad, pickNextWorkout, startWorkout, tickSet, 
 
 /** QA rounds 3–4 regressions. */
 
-const CURL = 'כפיפת מרפקים בישיבה עם משקולות יד'
+/** Workout B's supinated seated curl (spec §1.3: the 65° bench; src/data/exercises.generated.ts). */
+const CURL = 'כפיפת מרפקים בישיבה בשיפוע קל'
 
-/** The toast and the action never overlap vertically. */
+/** How the toast and the action sit vertically ("clear" when they do not overlap). */
+async function overlapOf(toast: Locator, action: Locator): Promise<string> {
+  const tb = await toast.boundingBox()
+  const ab = await action.boundingBox()
+  if (!tb || !ab) return 'not laid out yet'
+  const clear = tb.y + tb.height <= ab.y + 0.5 || tb.y >= ab.y + ab.height - 0.5
+  return clear ? 'clear' : `toast ${tb.y}–${tb.y + tb.height} vs action ${ab.y}–${ab.y + ab.height}`
+}
+
+/** The toast and the action never overlap vertically, once the toast has settled (it slides in and is lifted). */
 async function clearOf(toast: Locator, action: Locator) {
-  const tb = (await toast.boundingBox())!
-  const ab = (await action.boundingBox())!
-  expect(tb.y + tb.height <= ab.y + 0.5 || tb.y >= ab.y + ab.height - 0.5, `toast ${tb.y}–${tb.y + tb.height} vs action ${ab.y}–${ab.y + ab.height}`).toBe(true)
+  await expect.poll(() => overlapOf(toast, action), { timeout: 5_000 }).toBe('clear')
+  // And it stays clear (no late lift back down over the action).
+  await toast.page().waitForTimeout(300)
+  expect(await overlapOf(toast, action)).toBe('clear')
 }
 
 async function openWorkoutAEditor(page: Page) {
   await page.goto('./#/programs')
   await page.getByRole('link', { name: /My program/ }).first().click()
+  await expect(page.getByRole('link', { name: /Workout A/ }).first()).toBeVisible()
   await page.getByRole('link', { name: /Workout A/ }).first().click()
+  await expect(page.getByRole('button', { name: 'Add exercise' })).toBeVisible()
 }
 
 test('editor: Undo toasts stay clear of Add exercise, removal after removal', async ({ page }) => {
@@ -24,11 +37,16 @@ test('editor: Undo toasts stay clear of Add exercise, removal after removal', as
   await openWorkoutAEditor(page)
   const add = page.getByRole('button', { name: 'Add exercise' })
   for (const name of ['Decline Barbell Bench Press', 'Pec Deck (Machine Fly)', 'Cable Reverse Fly']) {
-    await page.getByRole('button', { name: `Edit ${name}` }).click()
-    await page.getByRole('button', { name: 'Remove exercise' }).click()
+    const edit = page.getByRole('button', { name: `Edit ${name}` })
+    await edit.click()
+    const sheet = page.getByRole('dialog')
+    await expect(sheet.getByRole('button', { name: 'Remove exercise' })).toBeVisible()
+    await sheet.getByRole('button', { name: 'Remove exercise' }).click()
+    // The sheet has closed and the row is gone before anything is measured.
+    await expect(sheet).toBeHidden()
+    await expect(edit).toHaveCount(0)
     const toast = page.locator('[data-sonner-toast][data-y-position="bottom"]').filter({ hasText: `Removed ${name}` })
     await expect(toast).toBeVisible()
-    await page.waitForTimeout(500)
     await clearOf(toast, add)
   }
   // The action still takes the tap.
