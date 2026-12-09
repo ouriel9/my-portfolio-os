@@ -474,3 +474,112 @@ run src/features/focus/liveView.test.ts`); the JS test fails when the file and t
 
 `getLiveActivity()` → `{available, start(a), update(a), stop(sid), drain(), addListener(cb)}` over the
 §10.4 plugin methods; a web no-op elsewhere. Calls never reject; `drain()` parses defensively.
+
+## 12. Garmin 2a: Health Connect and FIT / ZIP import (GARMIN-2A, V3-SPEC §7.5, §7.6, §10.2 rows 22–25, 46)
+
+### 12.1 Android plugin `HealthConnect` (Kotlin, `android/app/src/main/java/app/forma/training/health/`)
+
+- `HealthConnectPlugin.kt` (`@CapacitorPlugin(name = "HealthConnect")`, registered in `MainActivity`),
+  `HealthConnectRules.kt` (pure rules, unit tested), `HealthPermissionsRationaleActivity.kt` and
+  `res/layout/hc_rationale.xml`, `res/values{,-iw,-night}/health_connect*.xml`. Client
+  `androidx.health.connect:connect-client` 1.1.0; the app module builds Kotlin; `minSdk` 26.
+- Manifest: exactly seven reads (`READ_EXERCISE`, `READ_HEART_RATE`, `READ_TOTAL_CALORIES_BURNED`,
+  `READ_ACTIVE_CALORIES_BURNED`, `READ_DISTANCE`, `READ_SPEED`, `READ_HEALTH_DATA_HISTORY`); no
+  background read, no route, no write. `<queries>` for `com.google.android.apps.healthdata`; the
+  rationale activity on `androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE`; the Android 14+
+  `activity-alias` `.ViewPermissionUsageActivity` (`VIEW_PERMISSION_USAGE` +
+  `HEALTH_PERMISSIONS`, guarded by `START_VIEW_PERMISSION_USAGE`) pointing at the same activity.
+- Methods (all resolve JSON; errors reject with `code` `UNAVAILABLE | PERMISSION | RATE_LIMITED | IO |
+  INVALID_ARGUMENT | FAILED`):
+  - `getStatus()` → `{sdk: 'available' | 'update-required' | 'unavailable', androidSdk, builtIn,
+    providerInstalled, garminInstalled, historyAvailable, granted: HcPermission[], error?}`;
+    `HcPermission = 'exercise' | 'heartRate' | 'totalCalories' | 'activeCalories' | 'distance' | 'speed'
+    | 'history'`.
+  - `requestAccess({history})` → `{granted}`: Health Connect's own permission screen for the six reads
+    (plus history when offered and asked), then the grants are read again. (Named so because
+    Capacitor's `Plugin` already has `requestPermissions`.)
+  - `open({target: 'settings' | 'store' | 'garmin'})` → `{opened}`.
+  - `getChangesToken()` → `{token}` (exercise sessions + the record types read).
+  - `getChanges({token})` → `{upserts: HcSession[], deletions: string[], nextToken?, hasMore,
+    expired}`; an expired or unknown token resolves `expired: true` (never rejects for it). Upserts are
+    Garmin-origin `ExerciseSessionRecord`s only.
+  - `readSessions({start, end, pageToken?})` → `{sessions, pageToken?}` (data origin
+    `com.garmin.android.apps.connectmobile`, page size 100, oldest first).
+  - `readDetails({start, end})` → `{hr: {t[], bpm[]}, kcalTotal?, kcalActive?, distanceM?, speedMps?}`;
+    each metric only when its read is granted; heart rate 25–250 bpm, sorted, at most 50 pages.
+  - `HcSession = {id, start, end, type, title?, origin, modified, zoneOffsetSec?, segments: {start, end,
+    type}[], laps}` (epoch ms; `type` = `EXERCISE_TYPE_*`; segment type 39 = pause).
+- JS bridge `src/native/healthConnect.ts`: `getHealthConnect()` → the plugin (Android), else
+  `window.__spotterHealthConnect` (an e2e stand-in, web builds only), else a no-op whose status is
+  `unavailable`. Results are checked (`normalizeStatus`), errors become `HealthConnectError(code)`.
+  `HC_READS`, `HC_REQUIRED` (`exercise`), `BUILT_IN_HC_SDK` (34).
+
+### 12.2 Pipeline
+
+- Mapping `@/core/importMap`: `candidateFromHealthConnect(session, details)` and (FIT)
+  `@/core/fit/candidates.candidatesFromFit(name, bytes)` both yield `ImportCandidate {key, source,
+  kind: 'activity' | 'strength' | 'stretch' | 'walk', type | null, label?, startedAt, endedAt,
+  durationSec (moving), distanceM?, metrics (raw device summary, X4), hr? (1 Hz), own?, origin,
+  title?}`. Keys: `hc:<metadata.id>`, `fit:<fnv1a of the file>:<start s>`. The §7.5 table: run,
+  treadmill (no variant), tennis; generic workout / HIIT → `type: null` (the lifter picks); stretching,
+  yoga, other named sports → `other` with a label; walks only with `walks`; Strength → backfill only.
+- FIT: in-house decoder `@/core/fit/decode` (developer fields, compressed timestamps, chained files,
+  CRC and truncation reported, never thrown); ZIP via `fflate` 0.8.3 (`@/core/fit/zip`: 32 MB per
+  entry, 128 MB in all, 500 entries); both load as their own chunk only when a file is picked.
+  Spotter's own watch recording is recognised by its developer data (app id
+  `d486cfd73e2443ad9edf33c6edf910d5`, D17).
+- Dedupe `@/core/importDedupe.dedupe(candidate, ctx)` in §7.5 order: known key or dismissed → skip;
+  overlap ≥ 50 % with a session Spotter recorded → backfill; own recording without its session →
+  skip; imported vs imported, same family, overlap ≥ 80 % of the shorter → merge (FIT beats Health
+  Connect; the lifter's fields stay; the other key goes to `importKeys`); a hand-logged entry of the
+  same family with |Δstart| ≤ 10 min and |Δduration| ≤ 15 % → "Merge with the manual log?"; overlap
+  with the live stopwatch activity → wait; otherwise new.
+- Writes `src/features/imports/apply.ts`: `applyCandidates(cands, {d?, now?, settings?})` →
+  `{added, merged, backfilled, queued, skipped}`. Backfill (X14 / X17, decision 16 (ד) for Garmin
+  Strength): the record's heart rate becomes the session's segment 0 (a Health Connect series never
+  replaces a FIT one; watch segments are never touched) and its summary fills `metrics` (a watch
+  summary keeps its values; `metrics.garmin` always stays). New records of a type in
+  `healthConnectImport.auto` are added at once (tennis takes the last singles / doubles answer);
+  others are queued. A re-import of a backfilled record applies the backfill again (idempotent).
+  Answers: `answerReview(key, {action: 'add', type?, variant?} | {action: 'merge'} | {action:
+  'dismiss'})`; `reconsiderQueue()` (a waiting record once the stopwatch ended, a merge offer whose log
+  went); `markRemoved(recordIds)`, `removeImported(id)` → snapshot (undo with `restoreActivity`),
+  `keepImported(id)` (the `hc:` keys go; a FIT key stays as the row's key, else the row becomes
+  `manual`); `rateImported(id, effort)`, `skipEffort(id)`.
+- Run `src/features/imports/healthConnectRun.ts`: `runHealthConnectImport({force?})` → `{status:
+  'done', result, removed, sessions, fallback} | {status: 'skipped', reason: 'disabled' | 'not-due' |
+  'unavailable' | 'no-permission' | 'busy'} | {status: 'failed', code}`. One run at a time; at most
+  every 15 min unless forced ("Import now"); with a token, every page of changes; with none or an
+  expired one, a fresh token first, then a range read from `lastRunAt − 2 days` (30 days on a first
+  run); the cursor moves only when every step went through.
+- Files `src/features/imports/fileImport.ts`: `importFiles(files)` → `{found, result, problems: {name,
+  problem}[], partial: string[]}`; problems `not-fit | damaged | not-activity | empty | unsupported |
+  bad-zip | no-fit-in-zip | too-large | read-failed`.
+
+### 12.3 State and settings
+
+- `Settings.healthConnectImport = {enabled: false, auto: ['run', 'treadmill', 'tennis'], walks:
+  false}` (decision 11; checked on read by `withSettingsDefaults`). Backed up with the settings.
+- `meta` rows (device state, not backed up): `import.hc` (`HcImportCursor` + `lastAttemptAt`,
+  `lastError`, `lastCounts`; `dismissed` holds dismissed keys, at most 500) and `import.inbox`
+  (`{review: {key, kind: 'new' | 'merge' | 'wait', candidate, targetId?, queuedAt}[], removed: ID[],
+  skipped: ID[]}`).
+- The effort question is derived, not stored: an imported activity (`health-connect` / `fit` source or
+  a key), ended, `effort == null`, started within 7 days and not skipped (`effortPrompts`). Unrated
+  imports stay in the §6.4 "no rating" line.
+
+### 12.4 Screens
+
+- Settings: "Import from Garmin" group after the watch group (`GarminImportSection`; the bare rows are
+  `GarminImportRows` for a lane that folds them into "Watch and controls"). Route `/settings/imports`
+  (`ImportsPage`): the import switch (through `PermissionSheet`, the in-app rationale, then Health
+  Connect's screen), "Import now", errors, the auto types, walks, Health Connect / store / Garmin
+  links, the file route with what the last files held, and the count waiting in History.
+- `AutoImport` (in `App.tsx`, inside the router): a run on open and on every return to the front while
+  the import is on; nothing in the background.
+- History: `ImportInbox` above the calendar (review, merge offer, waiting, removed, effort questions).
+  Train: `TrainEffortPrompt` (the newest effort question) under the live-activity slot. Activity
+  detail: `ImportedHeartRate` (chart, average / maximum, time in zones with `zoneMaxHr(profile)`), and
+  the source line reads "From Garmin Connect via Health Connect" / "From a Garmin FIT file".
+- e2e: `e2e/imports.spec.ts` installs `window.__spotterHealthConnect` with `page.addInitScript`; FIT
+  bytes come from `src/core/fit/testing/fitWriter.ts` (no path aliases, importable from Playwright).
