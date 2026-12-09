@@ -1,0 +1,111 @@
+/**
+ * The live phone-timer activity (V3-SPEC §6.5, §10.1 row 5), /activity/live: the stopwatch, Pause /
+ * Resume, End (the log form, prefilled), "Still going?" past the type's maximum, and "Delete
+ * activity" (with undo). No foreground service: the start and the pauses live in Dexie, so a
+ * killed app opens here with the right time.
+ */
+import { useLocation } from 'wouter'
+import { routes } from '@/app/routes'
+import { deleteActivity, restoreActivity, type LiveActivityState } from '@/core/activities'
+import type { Activity } from '@/core/types'
+import { fmtDate, useL, useStrings } from '@/i18n'
+import { EmptyScreen } from '@/features/progress/components/EmptyScreen'
+import { MetaLine } from '@/features/progress/components/MetaLine'
+import { Interp } from '@/features/programs/components/Interp'
+import { Button } from '@/ui/Button'
+import { cn } from '@/ui/cn'
+import { TrashIcon } from '@/ui/icons'
+import { PageHeader } from '@/ui/PageHeader'
+import { SkeletonGroup, SkeletonText } from '@/ui/Skeleton'
+import { toastError, toastUndo } from '@/ui/Toaster'
+import { useActivityName } from './components/ActivityRow'
+import { LiveControls, StillGoingPrompt, Stopwatch, useLiveView } from './components/LiveActivity'
+import { useLiveActivity } from './hooks'
+import { activityIcon } from './icons'
+import { activityChoiceNames } from './lib/stats'
+import { activityStrings } from './strings'
+
+export default function LiveActivityPage() {
+  const t = useStrings(activityStrings)
+  const [, navigate] = useLocation()
+  const live = useLiveActivity()
+  if (live === undefined) {
+    return (
+      <>
+        <PageHeader title="" back={routes.train} />
+        <SkeletonGroup className="px-4">
+          <SkeletonText lines={2} />
+        </SkeletonGroup>
+      </>
+    )
+  }
+  if (!live) {
+    return (
+      <>
+        <PageHeader title={t.liveGone} back={routes.train} compact />
+        <EmptyScreen title={t.liveGone} action={{ label: t.backToHistory, onClick: () => navigate(routes.history, { replace: true }) }} />
+      </>
+    )
+  }
+  return <LiveScreen key={live.activity.id} live={live} />
+}
+
+function LiveScreen({ live }: { live: { activity: Activity; state: LiveActivityState } }) {
+  const t = useStrings(activityStrings)
+  const { locale } = useL()
+  const [, navigate] = useLocation()
+  const view = useLiveView(live)
+  const name = useActivityName()(live.activity)
+  const choices = activityChoiceNames(live.activity, locale)
+  const Icon = activityIcon(live.activity)
+  const started = fmtDate(live.activity.startedAt, locale, { hour: '2-digit', minute: '2-digit' })
+
+  const discard = async () => {
+    const snap = await deleteActivity(live.activity.id)
+    navigate(routes.train, { replace: true })
+    if (snap)
+      toastUndo(t.discarded, () => {
+        void restoreActivity(snap).then((ok) => {
+          if (!ok) toastError(t.restoreFailed)
+        })
+      })
+  }
+
+  return (
+    <>
+      <PageHeader
+        title={name}
+        back={routes.train}
+        leading={
+          <span aria-hidden className="inline-flex size-10 items-center justify-center rounded-md bg-tonal text-ink">
+            <Icon size={24} />
+          </span>
+        }
+        subtitle={
+          <MetaLine>
+            {choices.map((c) => (
+              <span key={c}>{c}</span>
+            ))}
+            <span>
+              <Interp text={t.startedAt} values={{ time: <bdi dir="ltr">{started}</bdi> }} />
+            </span>
+          </MetaLine>
+        }
+      />
+      <div className="flex flex-1 flex-col gap-6 px-4 pt-4">
+        <div className="flex flex-col items-center gap-2 py-6">
+          <span className={cn('text-label', view.paused ? 'text-ink' : 'text-ink-2')} aria-live="polite">
+            {view.paused ? t.paused : t.live}
+          </span>
+          <span className="sr-only">{t.elapsed}</span>
+          <Stopwatch seconds={view.elapsedSec} className={cn('text-num-timer num-compressed leading-none', view.paused ? 'text-ink-2' : 'text-ink')} />
+        </div>
+        <StillGoingPrompt view={view} replace />
+        <LiveControls view={view} replace />
+        <Button variant="destructive" icon={<TrashIcon />} onClick={() => void discard()} className="self-center">
+          {t.discard}
+        </Button>
+      </div>
+    </>
+  )
+}

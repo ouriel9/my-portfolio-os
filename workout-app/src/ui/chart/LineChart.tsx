@@ -92,6 +92,11 @@ export interface LineChartProps<D = unknown> {
   minSpan?: number
   /** Colour of the ring around points: the surface the chart sits on. */
   surface?: string
+  /**
+   * v3: draw larger values lower (a pace: fewer seconds per km is faster, so faster runs sit
+   * higher). The caller says so in the label or unit ("faster ↑"); time still runs left → right.
+   */
+  invertY?: boolean
   className?: string
 }
 
@@ -116,6 +121,7 @@ export function LineChart<D = unknown>({
   footnote,
   minSpan,
   surface = 'var(--color-bg)',
+  invertY = false,
   className,
 }: LineChartProps<D>) {
   const s = useStrings(chartStrings)
@@ -156,19 +162,20 @@ export function LineChart<D = unknown>({
   const x0 = n ? plotted[0].x : 0
   const x1 = n ? plotted[n - 1].x : 1
   const xScale = linearScale([x0, x1], [plotLeft, plotRight])
-  const yScale = linearScale(dom.domain, [plotBottom, plotTop])
+  const yRange: [number, number] = invertY ? [plotTop, plotBottom] : [plotBottom, plotTop]
+  const yScale = linearScale(dom.domain, yRange)
   const xs = plotted.map((p) => xScale(p.x))
 
   const [d0, d1] = dom.domain
   const path = useMemo(() => {
     if (n < 2 || !width) return null
     const xsc = linearScale([x0, x1], [plotLeft, plotRight])
-    const ysc = linearScale([d0, d1], [plotBottom, plotTop])
+    const ysc = linearScale([d0, d1], invertY ? [plotTop, plotBottom] : [plotBottom, plotTop])
     return line<LinePoint<D>>()
       .x((p) => xsc(p.x))
       .y((p) => ysc(p.y))
       .curve(curveLinear)(plotted)
-  }, [plotted, n, width, x0, x1, d0, d1, plotLeft, plotRight, plotBottom, plotTop])
+  }, [plotted, n, width, x0, x1, d0, d1, plotLeft, plotRight, plotBottom, plotTop, invertY])
 
   // Draw-in once, on the first mount that has a line.
   const drawn = useRef(false)
@@ -249,7 +256,8 @@ export function LineChart<D = unknown>({
 
   // Honesty notes (D6) add up: few points, a zoomed axis, then the caller's footnote.
   const fewNote = sparseNote === null ? null : n === 1 ? (sparseNote?.one ?? s.onePoint) : n === 2 ? (sparseNote?.two ?? s.twoPoints) : null
-  const axisNote = n >= 2 && !dom.includesZero ? s.axisFrom(formatTick(dom.domain[0])) : null
+  // An inverted axis (pace: faster is up) has no zero to start from, so it says nothing about one.
+  const axisNote = n >= 2 && !dom.includesZero && !invertY ? s.axisFrom(formatTick(dom.domain[0])) : null
   const notes = [fewNote, axisNote, footnote].filter((x) => x != null && x !== false && x !== '')
   const tablePoints = points.length <= 400 ? points : plotted
 

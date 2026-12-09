@@ -26,6 +26,10 @@ const SummaryPage = lazy(() => import('@/features/workout/SummaryPage'))
 const FocusPage = lazy(() => import('@/features/focus/FocusPage'))
 const HistoryPage = lazy(() => import('@/features/history/HistoryPage'))
 const SessionDetailPage = lazy(() => import('@/features/history/SessionDetailPage'))
+const ActivityFormPage = lazy(() => import('@/features/activities/ActivityFormPage'))
+const LiveActivityPage = lazy(() => import('@/features/activities/LiveActivityPage'))
+const ActivityDetailPage = lazy(() => import('@/features/activities/ActivityDetailPage'))
+const ActivityProgressPage = lazy(() => import('@/features/activities/ActivityProgressPage'))
 const ProgressPage = lazy(() => import('@/features/progress/ProgressPage'))
 const LibraryPage = lazy(() => import('@/features/exercises/LibraryPage'))
 const ExercisePage = lazy(() => import('@/features/exercises/ExercisePage'))
@@ -70,8 +74,13 @@ function Routes() {
       <Route path="/workout/summary/:sessionId" component={SummaryPage} />
       <Route path="/focus/:view?" component={FocusPage} />
       <Route path="/history" component={HistoryPage} />
+      <Route path="/history/activity/:id" component={ActivityDetailPage} />
       <Route path="/history/:sessionId" component={SessionDetailPage} />
       <Route path="/progress" component={ProgressPage} />
+      <Route path="/progress/activity/:family" component={ActivityProgressPage} />
+      <Route path="/activity/live" component={LiveActivityPage} />
+      <Route path="/activity/new/:type/:sessionId?" component={ActivityFormPage} />
+      <Route path="/activity/:mode/:id" component={ActivityFormPage} />
       <Route path="/exercises" component={LibraryPage} />
       <Route path="/exercises/:id/:tab?" component={ExercisePage} />
       <Route path="/programs" component={ProgramsPage} />

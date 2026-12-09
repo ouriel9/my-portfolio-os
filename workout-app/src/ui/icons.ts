@@ -124,6 +124,10 @@ export {
   TennisBallIcon,
   PersonArmsSpreadIcon,
   PersonSimpleIcon,
+  // v3 activity form and Settings › Profile
+  HeartbeatIcon,
+  GaugeIcon,
+  UserCircleIcon,
 } from '@phosphor-icons/react'
 
 export interface DirIconProps extends IconProps {

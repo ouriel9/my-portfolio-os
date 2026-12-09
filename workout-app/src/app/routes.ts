@@ -12,6 +12,16 @@ export const routes = {
   history: '/history',
   session: (sessionId: string) => `/history/${sessionId}`,
   progress: '/progress',
+  /* v3 activities (V3-SPEC §10.1 rows 3, 5, 12, 14). */
+  /** The log form of a type; `sessionId` links it to that lifting session ("Add cardio"). */
+  activityNew: (type: string, sessionId?: string) => `/activity/new/${encodeURIComponent(type)}${sessionId ? `/${sessionId}` : ''}`,
+  activityEdit: (id: string) => `/activity/edit/${id}`,
+  /** The log form that ends the live phone-timer activity (prefilled). */
+  activityEnd: (id: string) => `/activity/end/${id}`,
+  /** The live phone-timer activity's screen. */
+  activityLive: '/activity/live',
+  activity: (id: string) => `/history/activity/${id}`,
+  activityProgress: (family: string) => `/progress/activity/${family}`,
   exercises: '/exercises',
   /** Exercise detail. Tabs are path segments (hash routing + query strings don't mix well). */
   exercise: (id: string, tab?: ExerciseTab) => `/exercises/${encodeURIComponent(id)}${tab ? `/${tab}` : ''}`,

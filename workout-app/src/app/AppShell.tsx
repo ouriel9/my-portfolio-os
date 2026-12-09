@@ -5,7 +5,7 @@
  * Pages render inside <main>; they start with <PageHeader> (which owns the top
  * safe area) and need no bottom padding: <main> already clears the bottom chrome
  * via `pb-shell` (the chrome height is measured into --shell-bottom).
- * The tab bar is hidden on /workout*, /focus*, /onboarding and /dev/*.
+ * The tab bar is hidden on /workout*, /focus*, /onboarding, /dev/* and (v3) /activity/*.
  *
  * Android: while a workout is open OUTSIDE focus mode (the full log, any tab), <FocusNativeSync>
  * keeps the native session (ongoing notification, music buttons, watch) in step with it and
@@ -27,7 +27,8 @@ import { isPopNavigation, trackNavigation } from './navigation'
 import { routes } from './routes'
 import { shellStrings } from './strings'
 
-const HIDE_CHROME = /^\/(workout|focus|onboarding|dev)(\/|$)/
+// v3: the activity log form and the live stopwatch (/activity/*) have their own bottom action.
+const HIDE_CHROME = /^\/(workout|focus|onboarding|dev|activity)(\/|$)/
 
 /** Native only, loaded on first use (the focus controller, not the 3D code). */
 const FocusNativeSync = lazy(() => import('@/features/focus/FocusNativeSync').then((m) => ({ default: m.FocusNativeSync })))
