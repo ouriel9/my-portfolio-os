@@ -48,6 +48,9 @@ jobs:
     env:
       HAS_SIGNING: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
       HAS_TELEGRAM: ${{ secrets.TELEGRAM_BOT_TOKEN != '' && secrets.TELEGRAM_CHAT_ID != '' }}
+      # Each repository request is tried up to 6 times, backing off from 3 s (Gradle's default is 3
+      # tries from 125 ms), so a burst of 429s from Maven Central does not fail the build.
+      GRADLE_NET: -Dorg.gradle.internal.repository.max.tentatives=6 -Dorg.gradle.internal.repository.initial.backoff=3000
     steps:
       - uses: actions/checkout@v6
 
@@ -83,13 +86,30 @@ jobs:
       - name: Sync Capacitor Android project
         run: npx cap sync android
 
+      # Maven Central answers shared runners with 429 Too Many Requests now and then, most often when
+      # a new dependency misses the Gradle cache. Gradle retries each request with back-off
+      # (GRADLE_NET), and this step compiles the app and its unit tests up to four times, but only
+      # retries when the log shows a repository error. A compile error fails at once.
+      - name: Fetch Gradle dependencies
+        working-directory: workout-app/android
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          for i in 1 2 3 4; do
+            if ./gradlew --no-daemon $GRADLE_NET :app:compileDebugUnitTestSources 2>&1 | tee "$RUNNER_TEMP/gradle-fetch.log"; then exit 0; fi
+            grep -qE 'status code (429|5[0-9][0-9])|Could not (GET|HEAD) |Connection reset|timed out' "$RUNNER_TEMP/gradle-fetch.log" || exit 1
+            echo "::warning::A Maven repository refused or dropped a request (attempt $i of 4); retrying in $((i*45)) s"
+            sleep $((i*45))
+          done
+          exit 1
+
       # JUnit 4 on the JVM (android/app/src/test): the native focus mirror, the watch protocol, the
       # progress segments, the session rules and the Hebrew bidi helper (docs/NATIVE-V2.md §9).
       - name: Native unit tests
         working-directory: workout-app/android
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon testDebugUnitTest
+          ./gradlew --no-daemon $GRADLE_NET testDebugUnitTest
 
       - name: Upload native test report
         if: failure()
@@ -104,7 +124,7 @@ jobs:
         working-directory: workout-app/android
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace assembleDebug
+          ./gradlew --no-daemon $GRADLE_NET --stacktrace assembleDebug
 
       - name: Show APK signing certificate
         working-directory: workout-app/android
@@ -140,7 +160,7 @@ jobs:
         # android.injected.signing.* = the properties Android Studio passes for "Generate signed APK";
         # they sign assembleRelease without changing app/build.gradle.
         run: >-
-          ./gradlew --no-daemon --stacktrace assembleRelease
+          ./gradlew --no-daemon $GRADLE_NET --stacktrace assembleRelease
           -Pandroid.injected.signing.store.file="$RUNNER_TEMP/spotter-release.jks"
           -Pandroid.injected.signing.store.password="$KS_PASSWORD"
           -Pandroid.injected.signing.key.alias="$KEY_ALIAS"
