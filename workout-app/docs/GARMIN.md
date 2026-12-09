@@ -94,6 +94,8 @@
 - `spotter.prg`: ל־Epix Pro (דור 2) 51 מ״מ.
 - `spotter-epix2pro47mm.prg`, `spotter-epix2pro42mm.prg`: לגדלים האחרים.
 
+בנייה שמופעלת ידנית, או מקומיט שבהודעה שלו מופיע `[telegram-watch]`, שולחת את `spotter.prg` גם לצ׳אט הטלגרם (עם אותם סודות טלגרם של ה־APK).
+
 ## התקנה בשעון (sideload)
 
 1. חיבור השעון למחשב בכבל ה־USB שלו.

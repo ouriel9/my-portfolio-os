@@ -38,6 +38,7 @@ jobs:
     timeout-minutes: 30
     env:
       HAS_GARMIN: ${{ secrets.GARMIN_USERNAME != '' && secrets.GARMIN_PASSWORD != '' }}
+      HAS_TELEGRAM: ${{ secrets.TELEGRAM_BOT_TOKEN != '' && secrets.TELEGRAM_CHAT_ID != '' }}
       CLI_VERSION: 0.8.4
       CLI_SHA256: 5d57b8f9cfcd02d3b3f48e19d6daca0480e4c6f627926f15d8617ef8a6f57e0b
     steps:
@@ -160,3 +161,34 @@ jobs:
             workout-app/garmin/spotter-epix2pro42mm.prg
           if-no-files-found: error
           retention-days: 30
+
+      # ---- optional: send spotter.prg to the owner's Telegram chat ---------------------------------
+      # On a manual run, or on a push whose commit message contains [telegram-watch] (not [telegram],
+      # which is the APK workflow's marker). Same secrets as forma-android.yml.
+      - name: Send spotter.prg to Telegram
+        if: >-
+          env.HAS_GARMIN == 'true' && env.HAS_TELEGRAM == 'true' && (
+            github.event_name == 'workflow_dispatch' ||
+            (github.event_name == 'push' && contains(github.event.head_commit.message, '[telegram-watch]'))
+          )
+        working-directory: workout-app/garmin
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          tok=$(printf '%s' "$TELEGRAM_BOT_TOKEN" | tr -d '[:space:]'); tok="${tok#bot}"
+          chat=$(printf '%s' "$TELEGRAM_CHAT_ID" | tr -d '[:space:]')
+          caption="Spotter לשעון · build ${RUN_NUMBER} · ${GITHUB_SHA::7}
+          להעתיק את spotter.prg לתיקייה GARMIN/APPS בשעון (ולמחוק משם forma.prg אם יש)."
+          code=$(curl -sS -o "$RUNNER_TEMP/telegram.json" -w '%{http_code}' \
+            --form-string "chat_id=${chat}" \
+            --form-string "caption=${caption:0:1000}" \
+            -F "document=@spotter.prg;type=application/octet-stream" \
+            "https://api.telegram.org/bot${tok}/sendDocument")
+          if [ "$code" != "200" ]; then
+            echo "::warning::Telegram sendDocument returned HTTP $code: $(head -c 300 "$RUNNER_TEMP/telegram.json")"
+            exit 1
+          fi
+          echo "Sent spotter.prg to Telegram."
