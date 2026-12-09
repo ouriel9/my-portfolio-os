@@ -742,14 +742,50 @@ final class WorkoutNotifications {
 
     /** The set-bound data URI (§4.1): each set gets its own PendingIntent under the same request code. */
     static Uri commandUri(String c, String setId) {
-        return Uri.parse("spotter-session://" + Uri.encode(c) + "/" + Uri.encode(setId != null && !setId.isEmpty() ? setId : "-"));
+        return Uri.parse(commandKey(c, setId, null, null, false, null));
+    }
+
+    /**
+     * The data URI of one button: the command, the set and the values it sends. A PendingIntent's
+     * identity leaves out the extras and FLAG_UPDATE_CURRENT replaces them in place, so without the
+     * values here a re-render (reps 7 -> 6) would rewrite the extras of the button the shade still
+     * shows, and the second tap of a double tap would send 5: the absolute values of §4.7 ("two taps
+     * on the same rendering send 7 twice") need one PendingIntent per value. The receiver reads the
+     * set from the path (WorkoutSessionReceiver#setIdOf) and the values from the extras.
+     */
+    static String commandKey(String c, String setId, Double v, Double r, boolean hasW, Double w) {
+        StringBuilder b = new StringBuilder("spotter-session://")
+            .append(encode(c)).append('/')
+            .append(encode(setId != null && !setId.isEmpty() ? setId : "-"));
+        char sep = '?';
+        if (v != null) {
+            b.append(sep).append("v=").append(v.doubleValue());
+            sep = '&';
+        }
+        if (r != null) {
+            b.append(sep).append("r=").append(r.doubleValue());
+            sep = '&';
+        }
+        if (hasW) b.append(sep).append("w=").append(w != null ? String.valueOf(w.doubleValue()) : "-");
+        return b.toString();
+    }
+
+    /** Uri.encode(s) without android.net (so a JVM test can run it): UTF-8, %XX for all but A-Z a-z 0-9 _-!.~'()*. */
+    static String encode(String s) {
+        StringBuilder b = new StringBuilder();
+        for (byte x : (s != null ? s : "").getBytes(java.nio.charset.StandardCharsets.UTF_8)) {
+            char ch = (char) (x & 0xff);
+            if ((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || "_-!.~'()*".indexOf(ch) >= 0) b.append(ch);
+            else b.append('%').append(Character.toUpperCase(Character.forDigit((x >> 4) & 0xf, 16))).append(Character.toUpperCase(Character.forDigit(x & 0xf, 16)));
+        }
+        return b.toString();
     }
 
     /** A broadcast to WorkoutSessionReceiver for one button (FLAG_IMMUTABLE; no authentication needed). */
     static PendingIntent command(Context ctx, WorkoutCopy.Action a, String sessionId) {
         Intent i = new Intent(ctx, WorkoutSessionReceiver.class)
             .setAction(WorkoutSessionReceiver.ACTION_COMMAND)
-            .setData(commandUri(a.c, a.id))
+            .setData(Uri.parse(commandKey(a.c, a.id, a.v, a.r, a.hasW, a.w)))
             .putExtra(WorkoutSessionReceiver.EXTRA_COMMAND, a.c)
             .putExtra(WorkoutSessionReceiver.EXTRA_SESSION, sessionId)
             .putExtra(WorkoutSessionReceiver.EXTRA_SET, a.id);
