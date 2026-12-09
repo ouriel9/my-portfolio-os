@@ -31,6 +31,7 @@ import { clipBounds, evaluateClip, type EvaluatedFrame } from '../clips/evaluate
 import type { AnyClip } from '../clips/types'
 import type { Bounds, PropModel } from '../props/types'
 import { MannequinView } from '../rig/mannequin-view'
+import { anatomyReady } from '../rig/anatomyBake'
 import { displayRegions, fallbackDisplay } from '@/data/anatomy/display'
 import { clipWorkMap } from '@/data/anatomy/workMaps'
 import type { V3 } from '../rig/math'
@@ -795,6 +796,8 @@ async function renderImage(spec: ImageSpec): Promise<StillImage> {
   const e = evaluate(clip, spec.phase)
   const view = spec.view as PoseView
   const cam = stillCamera(clip.camera, spec.frameBox ? { min: [...spec.frameBox.min], max: [...spec.frameBox.max] } : fr.figure, view)
+  // a still shows the baked figure (the belly relief is part of the clay shape too): wait for the worker
+  await anatomyReady()
   const g = ensureGl()
   const { renderer, scene, camera } = g
 

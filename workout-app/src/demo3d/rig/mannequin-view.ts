@@ -12,7 +12,8 @@ import * as THREE from 'three'
 import type { MuscleId } from '@/core/types'
 import { MUSCLE_DEFS } from '@/data/anatomy/muscles'
 import type { DisplayRegion } from '@/data/anatomy/display'
-import { BONES, MUSCLES, REST_POSE, anatomySheetSizes, boneFrames, buildMannequinGeometry, restBoneInverses } from './body'
+import { BONES, MUSCLES, REST_POSE, anatomySheetSizes, boneFrames, isMannequinBaked, restBoneInverses } from './body'
+import { anatomyReveal, mannequinGeometry, onAnatomyBake } from './anatomyBake'
 import { frameToMatrixArray } from './math'
 import type { SolvedPose } from './pose'
 import { type AnatomyHit, anatomyHitAt } from '../anatomy/hit'
@@ -75,6 +76,8 @@ export class MannequinView {
     // anatomy program only
     uAnatMode: { value: 0 },
     uAnatDebug: { value: 0 },
+    /** 0 → 1 as the bake lands (`./anatomyBake.ts`): plain clay until then, no half-drawn muscles. */
+    uAnatFade: { value: 0 },
     uAnatBulge: { value: ANY_BULGE ? 1 : 0 },
     uHatchPx: { value: 7 },
     uMuscleState: { value: [] as THREE.Vector4[] },
@@ -87,8 +90,13 @@ export class MannequinView {
   }
   private tmp = new Array<number>(16)
 
+  /** The sheet sizes are in the parameter rows (false until the bake lands). */
+  private packed = false
+  private offBake: () => void
+
   constructor(opts: MannequinOptions = {}) {
-    const geo = buildMannequinGeometry()
+    // clay at once; the bake lands later from a worker (V3-SPEC §8.6)
+    const geo = mannequinGeometry()
     this.object3d.name = 'mannequin'
     this.bones = BONES.map((name) => {
       const b = new THREE.Bone()
@@ -105,8 +113,11 @@ export class MannequinView {
     this.texture.wrapS = THREE.ClampToEdgeWrapping
     this.texture.wrapT = THREE.ClampToEdgeWrapping
     this.texture.colorSpace = THREE.NoColorSpace
+    this.packed = isMannequinBaked()
     packParams(this.data, MUSCLE_DEFS, anatomySheetSizes())
     this.texture.needsUpdate = true
+    this.uniforms.uAnatFade.value = anatomyReveal()
+    this.offBake = onAnatomyBake(() => this.onBake())
 
     const muscles = sideMuscles(REST_POSE.frames)
     this.mechanics = new MuscleMechanics(muscles, REST_POSE.frames)
@@ -243,8 +254,19 @@ export class MannequinView {
     for (let i = 0; i < u.length; i++) u[i].set(st[i * 4] ?? 1, st[i * 4 + 1] ?? 0, st[i * 4 + 2] ?? 1, st[i * 4 + 3] ?? 0)
   }
 
+  /** The bake landed or its reveal moved on: the sheet sizes once, the fade every step. */
+  private onBake() {
+    if (!this.packed && isMannequinBaked()) {
+      this.packed = true
+      packParams(this.data, MUSCLE_DEFS, anatomySheetSizes())
+      this.texture.needsUpdate = true
+    }
+    this.uniforms.uAnatFade.value = anatomyReveal()
+  }
+
   /** Advance highlight fades and the computed muscle lengths. Returns true while still animating. */
   tick(dt: number): boolean {
+    this.onBake()
     if (this.mode !== 'clay' && this.poseDirty && this.pose) {
       this.mechanics.update(this.pose, dt)
       this.syncMechanics()
@@ -282,6 +304,7 @@ export class MannequinView {
   }
 
   dispose() {
+    this.offBake()
     this.material.dispose()
     this.texture.dispose()
     this.skeleton.dispose()

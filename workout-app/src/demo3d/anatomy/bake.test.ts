@@ -21,6 +21,8 @@ let S: SlotView
 let index: ArrayLike<number>
 const PEC_L = anatId(0, 'l')
 const ALL_IDS = MUSCLE_DEFS.flatMap((_, d) => [anatId(d, 'l'), anatId(d, 'r')])
+/** The node bound on the best of three warm bakes: strict here, looser on a shared CI runner. */
+const BAKE_BOUND_MS = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.CI ? 1000 : 400
 
 beforeAll(() => {
   g = buildMannequinGeometry()
@@ -163,20 +165,22 @@ describe('anatomy bake', () => {
     for (let a = 0; a < 5; a++) for (let b = 0; b < 5; b++) if (ring(a, b)) expect(r.get(a)).not.toBe(r.get(b))
   })
 
-  it('reports its time; three warm bakes in node, the best under 400 ms (the 200 ms phone budget is measured in the browser)', () => {
+  it(`reports its time; three warm bakes in node, the best under ${BAKE_BOUND_MS} ms (400 here, 1000 when CI is set: a shared runner's speed is not the phone's; the app bakes in a worker)`, () => {
     const st = anatomyBakeStats()!
     expect(st.ms).toBeGreaterThan(0)
     // The first bake in this file also pays for JIT warm-up, and shared CI runners vary from run to run
-    // (425 ms once against 400), so the node bound is checked on the best of three warm bakes (the
-    // cache is dropped each time: a cached build would only report the cold bake again). The browser
-    // figure against the 200 ms budget is in the report.
+    // (425 ms once against 400, 573 ms on GitHub's runner in W3b), so the node bound is checked on the
+    // best of three warm bakes (the cache is dropped each time: a cached build would only report the
+    // cold bake again), and CI gets the looser bound. This guards the bake's cost from growing; the main
+    // thread never runs it in the app (`../rig/anatomyBake.test.ts` guards that, with same-process
+    // ratios). The browser figures are in docs/v3-research/anatomy-acceptance.md.
     let best = st.ms
     for (let i = 0; i < 3; i++) {
       clearMannequinGeometryCache()
       buildMannequinGeometry()
       best = Math.min(best, anatomyBakeStats()!.ms)
     }
-    expect(best).toBeLessThan(400)
+    expect(best).toBeLessThan(BAKE_BOUND_MS)
     let half = 0
     for (let i = 0; i < pos.length / 3; i++) for (let k = 0; k < SLOTS; k++) if (S.id(i, k) === PEC_L && S.w(i, k) >= 128 / 255) half++
     expect(st.covered[PEC_L]).toBe(half)
@@ -217,7 +221,8 @@ describe('anatomy bake', () => {
         }
       }
     }
-  })
+    // about 1 s alone, 5.7 s once under the full suite's load (W3-X05)
+  }, 15_000)
 
   it('leaves the stretch under a covering muscle undrawn (the pec tendon under the deltoid)', () => {
     const pec = MUSCLE_DEFS[0]

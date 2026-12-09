@@ -9,7 +9,7 @@
  * few settle frames after mount (environment lighting) — never while the
  * document is hidden, and nothing at all while `active` is false.
  */
-import { type CSSProperties, type ReactNode, useCallback, useMemo, useRef, useState } from 'react'
+import { type CSSProperties, type ReactNode, useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import * as THREE from 'three'
 import { Canvas } from '@react-three/fiber'
 import type { ClipPhase } from './clips/types'
@@ -21,6 +21,7 @@ import { type DisplayRegion, displayRegions, fallbackDisplay } from '@/data/anat
 import type { RegionalWorkMap } from '@/data/anatomy/workMap'
 import type { AnatomyDebug, AnatomyMode, MuscleHighlight } from './rig/mannequin-view'
 import { DEFAULT_ACCENT, DEFAULT_BODY_COLOR } from './rig/mannequin-view'
+import { anatomyReveal, onAnatomyBake } from './rig/anatomyBake'
 import type { AnatomyHit } from './anatomy/hit'
 import { ClipScene } from './scene/ClipScene'
 import { CameraRig, type ViewChange } from './scene/CameraRig'
@@ -145,6 +146,9 @@ export interface DemoCanvasProps {
   onFigureTap?: (hit: AnatomyHit | null) => void
 }
 
+/** The anatomy bake has landed and its reveal is over. */
+const anatomyBaked = () => anatomyReveal() >= 1
+
 const NO_REGIONS: readonly DisplayRegion[] = []
 
 export function DemoCanvas({
@@ -233,6 +237,7 @@ export function DemoCanvas({
   // (a fresh canvas and context) instead of a blank frame.
   const [glLost, setGlLost] = useState(false)
   const onContextGaveUp = useCallback(() => setGlLost(true), [])
+  const baked = useSyncExternalStore(onAnatomyBake, anatomyBaked, anatomyBaked)
   if (glLost) throw new Error('[demo3d] the WebGL context was lost and not restored')
 
   if (!clip || !framing) {
@@ -250,6 +255,8 @@ export function DemoCanvas({
     <Canvas
       className={className}
       style={{ touchAction: 'none', ...style }}
+      // the anatomy bake lands from a worker after the first frame (tests and tools wait for "baked")
+      data-anatomy={baked ? 'baked' : 'clay'}
       frameloop={active ? 'demand' : 'never'}
       dpr={[1, Math.max(1, dprCap)]}
       camera={{ fov: 30, near: 0.05, far: 60, position: [3, 1.6, 4] }}

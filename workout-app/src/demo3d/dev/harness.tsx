@@ -14,7 +14,7 @@
  * Anatomy (dev/anatomy.tsx): anatomy=<clay|muscles|work>, debug=<uv|regions|fibre|slots>, loa=1, panel=0 (hide the readout),
  *   focus=1 (frame the worked muscles as the exercise viewer does in Muscles / Work map; hl= gives the primaries)
  * (lines of action + length readout), splits=1 (show reasoning splits); also on `sheet`.
- * Sets `window.__demoReady = true` once everything has rendered.
+ * Sets `window.__demoReady = true` once everything has rendered, the anatomy bake included (it lands from a worker).
  */
 import { StrictMode, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -31,6 +31,7 @@ import type { AnatomyDebug, AnatomyMode } from '../rig/mannequin-view'
 import type { SolvedPose } from '../rig/pose'
 import type { AnatomyHit } from '../anatomy/hit'
 import { AnatomyLines, AnatomyPanel } from './anatomy'
+import { anatomyReady } from '../rig/anatomyBake'
 import { framingFor, workedDefs } from '../anatomy/focus'
 
 declare global {
@@ -208,7 +209,7 @@ function Single({ clipId }: { clipId: string }) {
         highlight={highlightParam()}
         preserveDrawingBuffer
         onEvaluate={onEvaluate}
-        onReady={() => (window.__demoReady = true)}
+        onReady={() => void anatomyReady().then(() => requestAnimationFrame(() => requestAnimationFrame(() => (window.__demoReady = true))))}
         active={active}
         resetKey={resetKey}
         secondaryAccent={q.get('sec') ?? undefined}
@@ -338,7 +339,7 @@ function Sheet({ clipId }: { clipId: string }) {
             instantCamera
             interactive={false}
             background={bg}
-            onReady={() => setReady(true)}
+            onReady={() => void anatomyReady().then(() => requestAnimationFrame(() => setReady(true)))}
             highlight={highlightParam()}
             preserveDrawingBuffer
             anatomy={anatomyMode}

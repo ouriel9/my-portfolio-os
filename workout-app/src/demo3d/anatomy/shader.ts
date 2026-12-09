@@ -154,6 +154,7 @@ varying float vGrpHatch;
 uniform highp sampler2D uAnatTex;
 uniform int uAnatMode;
 uniform int uAnatDebug;
+uniform float uAnatFade;
 uniform float uHatchPx;
 uniform vec3 uMuscleTone;
 uniform vec3 uTendonTone;
@@ -200,6 +201,8 @@ const FRAGMENT_COLOR = `#include <color_fragment>
   vec3 col = mix(base, base * uRestShade, vMus);
   float glow = 0.0;
 #ifdef ANATOMY
+  // until the bake lands (a worker, V3-SPEC §8.6) the figure is plain clay; the anatomy fades in
+  vec3 anatClay = col;
   if (uAnatMode == 2) {
     // group-level work map for muscles without a sheet: R = level / 3, G = present
     float lvl = se > 0.004 ? clamp(3.0 * pr / se, 0.0, 3.0) : 0.0;
@@ -376,6 +379,8 @@ const FRAGMENT_COLOR = `#include <color_fragment>
     col = mix(col, mcol, cover);
   }
   }
+  col = mix(anatClay, col, uAnatFade);
+  glow *= uAnatFade;
 #else
   col = mix(col, uSecondary, se * 0.9);
   col = mix(col, uAccent, pr * 0.92);

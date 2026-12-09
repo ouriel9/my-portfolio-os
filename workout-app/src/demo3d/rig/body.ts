@@ -313,9 +313,11 @@ function patchesFor(space: PatchSpace, side: Side): PatchFrame[] {
 /* ───────────────────────── Anatomy bake ───────────────────────── */
 
 /**
- * The anatomy bake (V3-SPEC §8.1, `../anatomy/bake.ts`): the muscle sheets in the bind pose, built once
- * with the geometry. `anatomyBakeStats` reports how long it took (dev harness, budget 200 ms on the
- * owner's phone, §8.6).
+ * The anatomy bake (V3-SPEC §8.1, `../anatomy/bake.ts`): the muscle sheets in the bind pose, the skin
+ * projected onto them, the belly relief and the packed slots. In the app it runs in a Web Worker
+ * (`./anatomyBake.ts`, `./bake.worker.ts`) after a clay geometry has drawn the first frame, so the main
+ * thread never runs it (§8.6, budget 200 ms on the owner's phone); `buildMannequinGeometry` bakes in
+ * place (node, tests, a page without workers). `anatomyBakeStats` reports how long it took (dev harness).
  */
 export interface AnatomyBakeStats {
   /** Total bake time in ms (sheets + projection + relief + slots). */
@@ -328,20 +330,31 @@ export interface AnatomyBakeStats {
   conflicts: [number, number][]
   /** Vertices where more muscles are needed than there are slots (0 expected). */
   overfull: number
-  /** The whole mannequin geometry build, anatomy included (ms). */
+  /**
+   * The geometry build on this thread (ms): the whole mannequin with the bake when it baked in place;
+   * the clay geometry alone when the bake ran in a worker; the bake's own run inside the worker.
+   */
   buildMs: number
+  /** True when the bake ran in a Web Worker (the main thread only built the clay and landed the result). */
+  worker?: boolean
+  /** Main thread: the clay geometry build before the first frame (ms). */
+  clayMs?: number
+  /** Main thread: landing the worker's result (copying the attributes, the sheet sizes), ms. */
+  applyMs?: number
+  /** From the start of the clay build to the bake landing (ms): how long the clay shows alone. */
+  landedMs?: number
+  /** Why the worker was not used, when it was not (the bake then ran here, after the first frame). */
+  workerError?: string
 }
 let bakeStats: AnatomyBakeStats | null = null
 export const anatomyBakeStats = (): AnatomyBakeStats | null => bakeStats
 
 let bakedSheets: Sheet[] = []
-/** The bind-pose sheets of the last bake (dev overlay, tests). Empty before the first build. */
+/** The bind-pose sheets of the last bake on this thread (dev overlay, tests). Empty before it, and when the bake ran in a worker. */
 export const anatomySheets = (): readonly Sheet[] => bakedSheets
-/** Bind-pose size of each baked sheet and of its bands, by muscle id (shader parameters). */
-export function anatomySheetSizes(): Map<number, SheetSize> {
-  buildMannequinGeometry()
-  return new Map(bakedSheets.map((s) => [s.muscle.id, sheetSize(s)]))
-}
+let bakedSizes = new Map<number, SheetSize>()
+/** Bind-pose size of each baked sheet and of its bands, by muscle id (shader parameters). Empty until the bake lands. */
+export const anatomySheetSizes = (): ReadonlyMap<number, SheetSize> => bakedSizes
 
 interface AnatomyPass {
   frame: Frame | null
@@ -426,6 +439,46 @@ function sculpt(g: THREE.BufferGeometry, patches: PatchFrame[], anat?: AnatomyPa
 
 type Influence = [BoneName, number]
 
+/** A geometry's positions and normals in rest-world space (the frame applied, normals renormalised). */
+function restWorld(g: THREE.BufferGeometry, frame: Frame | null): { pos: Float32Array; nrm: Float32Array } {
+  const p = g.attributes.position as THREE.BufferAttribute
+  if (!g.attributes.normal) g.computeVertexNormals()
+  const n = g.attributes.normal as THREE.BufferAttribute
+  const pos = new Float32Array(p.count * 3)
+  const nrm = new Float32Array(p.count * 3)
+  const m = new THREE.Matrix4()
+  if (frame) m.fromArray(frameToMatrixArray(frame) as number[])
+  const nm = new THREE.Matrix3().getNormalMatrix(m)
+  const v = new THREE.Vector3()
+  const vn = new THREE.Vector3()
+  for (let i = 0; i < p.count; i++) {
+    v.set(p.getX(i), p.getY(i), p.getZ(i))
+    if (frame) v.applyMatrix4(m)
+    vn.set(n.getX(i), n.getY(i), n.getZ(i))
+    if (frame) vn.applyMatrix3(nm).normalize()
+    pos[i * 3] = v.x
+    pos[i * 3 + 1] = v.y
+    pos[i * 3 + 2] = v.z
+    nrm[i * 3] = vn.x
+    nrm[i * 3 + 1] = vn.y
+    nrm[i * 3 + 2] = vn.z
+  }
+  return { pos, nrm }
+}
+
+/** The four strongest bone influences of a vertex, normalised: bone indices and weights. */
+function skinSlots(influences: Influence[], si: { [k: number]: number }, sw: { [k: number]: number }, o: number) {
+  const inf = influences
+    .filter((x) => x[1] > 1e-4)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 4)
+  const tot = inf.reduce((s, x) => s + x[1], 0) || 1
+  for (let k = 0; k < 4; k++) {
+    si[o + k] = inf[k] ? BONE_INDEX[inf[k][0]] : 0
+    sw[o + k] = inf[k] ? inf[k][1] / tot : 0
+  }
+}
+
 class SkinBuilder {
   pos: number[] = []
   nrm: number[] = []
@@ -451,32 +504,17 @@ class SkinBuilder {
     anatomy?: (Candidate[] | null)[],
   ) {
     const p = g.attributes.position as THREE.BufferAttribute
-    if (!g.attributes.normal) g.computeVertexNormals()
-    const n = g.attributes.normal as THREE.BufferAttribute
     const base = this.pos.length / 3
-    const m = new THREE.Matrix4()
-    if (frame) m.fromArray(frameToMatrixArray(frame) as number[])
-    const nm = new THREE.Matrix3().getNormalMatrix(m)
-    const v = new THREE.Vector3()
-    const vn = new THREE.Vector3()
+    const { pos, nrm } = restWorld(g, frame)
     for (let i = 0; i < p.count; i++) {
+      // without a frame the local position is the rest-world one: the skin reads it either way
       const pl: V3 = [p.getX(i), p.getY(i), p.getZ(i)]
-      v.set(pl[0], pl[1], pl[2])
-      if (frame) v.applyMatrix4(m)
-      vn.set(n.getX(i), n.getY(i), n.getZ(i))
-      if (frame) vn.applyMatrix3(nm).normalize()
-      this.pos.push(v.x, v.y, v.z)
-      this.nrm.push(vn.x, vn.y, vn.z)
+      this.pos.push(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2])
+      this.nrm.push(nrm[i * 3], nrm[i * 3 + 1], nrm[i * 3 + 2])
       const c = color(pl)
       this.col.push(c[0], c[1], c[2])
-      const inf = skin(frame ? pl : [v.x, v.y, v.z])
-        .filter((x) => x[1] > 1e-4)
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 4)
-      const tot = inf.reduce((s, x) => s + x[1], 0) || 1
+      skinSlots(skin(pl), this.si, this.sw, (base + i) * 4)
       for (let k = 0; k < 4; k++) {
-        this.si.push(inf[k] ? BONE_INDEX[inf[k][0]] : 0)
-        this.sw.push(inf[k] ? inf[k][1] / tot : 0)
         this.mi.push(muscles ? muscles.idx[i * 4 + k] : 0)
         this.mw.push(muscles ? muscles.w[i * 4 + k] : 0)
       }
@@ -500,15 +538,24 @@ class SkinBuilder {
     return g
   }
 
+  get vertexCount(): number {
+    return this.pos.length / 3
+  }
+
   /** The anatomy attributes (V3-SPEC §8.1): four muscles per vertex, slots fixed per muscle, packed. */
   bakeSlots(g: THREE.BufferGeometry): ReturnType<typeof assignSlots> {
     const slots = assignSlots(this.anat, this.idx)
-    g.setAttribute('aAnatId', new THREE.BufferAttribute(slots.id, 4, false))
-    g.setAttribute('aAnatW', new THREE.BufferAttribute(slots.w, 4, true))
-    g.setAttribute('aAnatUV0', new THREE.BufferAttribute(slots.uv0, 4, true))
-    g.setAttribute('aAnatUV1', new THREE.BufferAttribute(slots.uv1, 4, true))
+    setSlotAttributes(g, slots)
     return slots
   }
+}
+
+/** The four packed anatomy attributes; all zero (no muscle anywhere) until the bake fills them. */
+function setSlotAttributes(g: THREE.BufferGeometry, slots: { id: Uint8Array; w: Uint8Array; uv0: Uint16Array; uv1: Uint16Array }) {
+  g.setAttribute('aAnatId', new THREE.BufferAttribute(slots.id, 4, false))
+  g.setAttribute('aAnatW', new THREE.BufferAttribute(slots.w, 4, true))
+  g.setAttribute('aAnatUV0', new THREE.BufferAttribute(slots.uv0, 4, true))
+  g.setAttribute('aAnatUV1', new THREE.BufferAttribute(slots.uv1, 4, true))
 }
 
 /* ───────────────────────── Skin weights ───────────────────────── */
@@ -773,49 +820,38 @@ function headGeometry(): THREE.BufferGeometry {
 
 /* ───────────────────────── Build ───────────────────────── */
 
-let cache: THREE.BufferGeometry | null = null
+const restFrame = (name: BoneName): Frame => REST_FRAMES[BONE_INDEX[name]]
 
-/**
- * Drop the cached geometry so the next `buildMannequinGeometry` bakes again (tests: warm bake timings).
- * Views that hold the old geometry keep it; it is not disposed here.
- */
-export function clearMannequinGeometryCache(): void {
-  cache = null
+/** The meshes the muscle sheets project onto: the torso, and each side's arm and leg. */
+export type AnatPartKey = 'torso' | `${Side}Arm` | `${Side}Leg`
+
+interface AnatPartSource {
+  g: THREE.BufferGeometry
+  patches: PatchFrame[]
+  frame: Frame | null
+  part: AnatSegment | null
+  skin: (pl: V3) => Influence[]
 }
 
-/** The whole mannequin as one skinned geometry (cached, shared between instances). */
-export function buildMannequinGeometry(): THREE.BufferGeometry {
-  if (cache) return cache
-  const tBuild = now()
-  const B = new SkinBuilder()
-  const F = (name: BoneName) => REST_FRAMES[BONE_INDEX[name]]
-
-  // anatomy: the muscle sheets in the bind pose (V3-SPEC §8.1)
-  const t0 = now()
-  const sheets = buildSheets(sideMuscles(REST_POSE.frames), REST_POSE.frames)
-  const sheetsMs = now() - t0
-  let projectMs = 0
-  const pass = (frame: Frame | null, part: AnatSegment | null = null): AnatomyPass => ({ frame, part, sheets, out: [], ms: 0 })
-
-  // torso + neck (rest-world)
-  const torso = torsoGeometry()
-  const ta = pass(null)
-  const tm = sculpt(torso, [...patchesFor('torso', 'l'), ...patchesFor('torso', 'r')], ta)
-  projectMs += ta.ms
-  B.add(torso, null, (pw) => torsoSkin(pw), undefined, tm, ta.out)
-  B.add(headGeometry(), F('head'), rigid('head'))
-
-  for (const s of SIDES) {
+/**
+ * One anatomy mesh as authored (before the relief): the same in the clay build, the in-place bake and
+ * the worker's bake, which builds it again from this.
+ */
+function anatomyPartSource(key: AnatPartKey): AnatPartSource {
+  if (key === 'torso') {
+    // torso + neck (rest-world)
+    return { g: torsoGeometry(), patches: [...patchesFor('torso', 'l'), ...patchesFor('torso', 'r')], frame: null, part: null, skin: torsoSkin }
+  }
+  const s = key[0] as Side
+  if (key === `${s}Arm`) {
     // arm: shoulder dome → wrist (upper-arm local; the rest arm is straight)
-    const arm = limbGeometry(ARM_PROFILE, 40, 0.009, 0.052, 0.012)
-    const aa = pass(F(`${s}UpperArm`), 'UpperArm')
-    const am = sculpt(arm, patchesFor('arm', s), aa)
-    projectMs += aa.ms
     const fore: BoneName[] = [`${s}Forearm`, `${s}ForearmT1`, `${s}ForearmT2`, `${s}ForearmT3`]
-    B.add(
-      arm,
-      F(`${s}UpperArm`),
-      (pl) => {
+    return {
+      g: limbGeometry(ARM_PROFILE, 40, 0.009, 0.052, 0.012),
+      patches: patchesFor('arm', s),
+      frame: restFrame(`${s}UpperArm`),
+      part: 'UpperArm',
+      skin: (pl) => {
         const y = pl[1]
         const e = smoothstep((y - (UPPER_ARM - 0.035)) / 0.07)
         const tF = clamp((y - UPPER_ARM) / FOREARM, 0, 1)
@@ -828,32 +864,69 @@ export function buildMannequinGeometry(): THREE.BufferGeometry {
           [fore[i + 1], e * f],
         ]
       },
-      undefined,
-      am,
-      aa.out,
-    )
+    }
+  }
+  // leg: hip dome → ankle (thigh local)
+  return {
+    g: limbGeometry(LEG_PROFILE, 48, 0.011, 0.075, 0.02),
+    patches: patchesFor('leg', s),
+    frame: restFrame(`${s}Thigh`),
+    part: 'Thigh',
+    skin: (pl) => {
+      const e = smoothstep((pl[1] - (THIGH - 0.045)) / 0.09)
+      return [
+        [`${s}Thigh`, 1 - e],
+        [`${s}Shank`, e],
+      ]
+    },
+  }
+}
+
+/** Where the anatomy meshes sit in the geometry: what a bake elsewhere (the worker) needs. */
+export interface BakeLayout {
+  parts: { key: AnatPartKey; base: number; count: number }[]
+  vertexCount: number
+  /** The geometry's triangles (the slot packing walks the mesh across the parts). */
+  index: Uint32Array
+}
+
+interface Built {
+  g: THREE.BufferGeometry
+  layout: BakeLayout
+}
+
+/**
+ * The whole mannequin as one skinned geometry. With `anatomy`, the bake runs here: the muscle sheets in
+ * the bind pose (V3-SPEC §8.1), the relief, the packed slots. Without it, the clay: the same mesh with
+ * the patch relief only and empty slot attributes, for `bakeAnatomy` to fill later.
+ */
+function build(anatomy: boolean): Built {
+  const tBuild = now()
+  const B = new SkinBuilder()
+  const F = restFrame
+
+  const t0 = now()
+  const sheets = anatomy ? buildSheets(sideMuscles(REST_POSE.frames), REST_POSE.frames) : []
+  const sheetsMs = now() - t0
+  let projectMs = 0
+  const parts: BakeLayout['parts'] = []
+  const addPart = (key: AnatPartKey) => {
+    const src = anatomyPartSource(key)
+    const pass: AnatomyPass | undefined = anatomy ? { frame: src.frame, part: src.part, sheets, out: [], ms: 0 } : undefined
+    const muscles = sculpt(src.g, src.patches, pass)
+    if (pass) projectMs += pass.ms
+    parts.push({ key, base: B.vertexCount, count: (src.g.attributes.position as THREE.BufferAttribute).count })
+    B.add(src.g, src.frame, src.skin, undefined, muscles, pass?.out)
+  }
+
+  addPart('torso')
+  B.add(headGeometry(), F('head'), rigid('head'))
+  for (const s of SIDES) {
+    addPart(`${s}Arm`)
     for (const shape of ['grip', 'relaxed', 'flat'] as HandShape[]) {
       for (const g of handGeometries(s, shape)) B.add(g, F(`${s}${HAND_BONE[shape]}`), rigid(`${s}${HAND_BONE[shape]}`))
     }
-    // leg: hip dome → ankle (thigh local)
-    const leg = limbGeometry(LEG_PROFILE, 48, 0.011, 0.075, 0.02)
-    const la = pass(F(`${s}Thigh`), 'Thigh')
-    const lm = sculpt(leg, patchesFor('leg', s), la)
-    projectMs += la.ms
-    B.add(
-      leg,
-      F(`${s}Thigh`),
-      (pl) => {
-        const e = smoothstep((pl[1] - (THIGH - 0.045)) / 0.09)
-        return [
-          [`${s}Thigh`, 1 - e],
-          [`${s}Shank`, e],
-        ]
-      },
-      undefined,
-      lm,
-      la.out,
-    )
+    addPart(`${s}Leg`)
     // ankle bones (malleoli) inside the shoe collar
     B.add(ellipsoid([0, SHANK - 0.006, -0.004], [0.037, 0.028, 0.032]), F(`${s}Shank`), rigid(`${s}Shank`))
     const shoeCol = (pl: V3): V3 => (pl[1] < -0.059 ? [0.045, 0.045, 0.048] : [0.115, 0.112, 0.11])
@@ -861,26 +934,235 @@ export function buildMannequinGeometry(): THREE.BufferGeometry {
   }
 
   const g = B.build()
+  const n = B.vertexCount
+  const layout: BakeLayout = { parts, vertexCount: n, index: Uint32Array.from(B.idx) }
+  if (!anatomy) {
+    setSlotAttributes(g, { id: new Uint8Array(n * 4), w: new Uint8Array(n * 4), uv0: new Uint16Array(n * 4), uv1: new Uint16Array(n * 4) })
+    clayMs = now() - tBuild
+    return { g, layout }
+  }
   const t1 = now()
   const slots = B.bakeSlots(g)
   const slotsMs = now() - t1
-  const covered: Record<number, number> = {}
-  for (let i = 0; i < slots.w.length; i++) {
-    if (slots.w[i] >= 128) covered[slots.id[i]] = (covered[slots.id[i]] ?? 0) + 1
-  }
   bakeStats = {
     ms: sheetsMs + projectMs + slotsMs,
     sheetsMs,
     projectMs,
     slotsMs,
-    covered,
+    covered: coveredBy(slots),
     conflicts: slots.conflicts,
     overfull: slots.overfull,
     buildMs: now() - tBuild,
   }
   bakedSheets = sheets
-  cache = g
-  return cache
+  bakedSizes = new Map(sheets.map((s) => [s.muscle.id, sheetSize(s)]))
+  return { g, layout }
+}
+
+function coveredBy(slots: { id: Uint8Array; w: Uint8Array }): Record<number, number> {
+  const covered: Record<number, number> = {}
+  for (let i = 0; i < slots.w.length; i++) {
+    if (slots.w[i] >= 128) covered[slots.id[i]] = (covered[slots.id[i]] ?? 0) + 1
+  }
+  return covered
+}
+
+/** What the bake hands back for one anatomy mesh: its final shape and skin, at `base` in the geometry. */
+export interface BakedPart {
+  base: number
+  position: Float32Array
+  normal: Float32Array
+  skinIndex: Uint16Array
+  skinWeight: Float32Array
+}
+
+/** The bake's result: plain typed arrays (a worker transfers them), applied by `landAnatomyBake`. */
+export interface BakeResult {
+  parts: BakedPart[]
+  id: Uint8Array
+  w: Uint8Array
+  uv0: Uint16Array
+  uv1: Uint16Array
+  sizes: [number, SheetSize][]
+  stats: AnatomyBakeStats
+}
+
+/**
+ * The anatomy bake on its own (V3-SPEC §8.1, §8.6): pure arithmetic, no DOM, so a Web Worker runs it.
+ * Rebuilds the anatomy meshes, projects them onto the muscle sheets, adds the belly relief and packs the
+ * slots of the whole geometry. Applied to the clay geometry of the same `layout` it gives exactly what
+ * the in-place build gives (`anatomyBake.test.ts`).
+ */
+export function bakeAnatomy(layout: BakeLayout): BakeResult {
+  const tAll = now()
+  const t0 = now()
+  const sheets = buildSheets(sideMuscles(REST_POSE.frames), REST_POSE.frames)
+  const sheetsMs = now() - t0
+  let projectMs = 0
+  const store = new CandidateStore()
+  const parts: BakedPart[] = []
+  for (const at of [...layout.parts].sort((a, b) => a.base - b.base)) {
+    while (store.count < at.base) store.push(null)
+    const src = anatomyPartSource(at.key)
+    const pass: AnatomyPass = { frame: src.frame, part: src.part, sheets, out: [], ms: 0 }
+    sculpt(src.g, src.patches, pass)
+    projectMs += pass.ms
+    const p = src.g.attributes.position as THREE.BufferAttribute
+    if (p.count !== at.count) throw new Error(`bake layout: ${at.key} has ${p.count} vertices, the geometry ${at.count}`)
+    for (const c of pass.out) store.push(c)
+    const { pos, nrm } = restWorld(src.g, src.frame)
+    const skinIndex = new Uint16Array(p.count * 4)
+    const skinWeight = new Float32Array(p.count * 4)
+    for (let i = 0; i < p.count; i++) skinSlots(src.skin([p.getX(i), p.getY(i), p.getZ(i)]), skinIndex, skinWeight, i * 4)
+    parts.push({ base: at.base, position: pos, normal: nrm, skinIndex, skinWeight })
+  }
+  while (store.count < layout.vertexCount) store.push(null)
+  const t1 = now()
+  const slots = assignSlots(store, layout.index)
+  const slotsMs = now() - t1
+  return {
+    parts,
+    id: slots.id,
+    w: slots.w,
+    uv0: slots.uv0,
+    uv1: slots.uv1,
+    sizes: sheets.map((s) => [s.muscle.id, sheetSize(s)]),
+    stats: {
+      ms: sheetsMs + projectMs + slotsMs,
+      sheetsMs,
+      projectMs,
+      slotsMs,
+      covered: coveredBy(slots),
+      conflicts: slots.conflicts,
+      overfull: slots.overfull,
+      buildMs: now() - tAll,
+    },
+  }
+}
+
+/** The buffers of a bake result (a worker transfers them instead of copying). */
+export function bakeTransferables(r: BakeResult): ArrayBuffer[] {
+  const views: ArrayBufferView[] = [r.id, r.w, r.uv0, r.uv1]
+  for (const p of r.parts) views.push(p.position, p.normal, p.skinIndex, p.skinWeight)
+  return views.map((v) => v.buffer as ArrayBuffer)
+}
+
+let cache: Built | null = null
+let baked = false
+let clayMs = 0
+
+/**
+ * Drop the cached geometry so the next build bakes again (tests: warm bake timings).
+ * Views that hold the old geometry keep it; it is not disposed here.
+ */
+export function clearMannequinGeometryCache(): void {
+  cache = null
+  baked = false
+}
+
+/** True once the shared geometry carries the bake (in place, or landed from the worker). */
+export const isMannequinBaked = (): boolean => baked
+
+/**
+ * The shared geometry without waiting for the bake: the cached one (baked or not), else a new clay one
+ * (empty slot attributes, no belly relief) and its layout for `bakeAnatomy`. `./anatomyBake.ts` runs the
+ * bake in a worker and lands it.
+ */
+export function clayMannequinGeometry(): { geometry: THREE.BufferGeometry; layout: BakeLayout; baked: boolean } {
+  if (!cache) {
+    cache = build(false)
+    baked = false
+  }
+  return { geometry: cache.g, layout: cache.layout, baked }
+}
+
+/** Add the main thread's timings to the stats of the bake that landed (`./anatomyBake.ts`). */
+export function amendAnatomyBakeStats(x: Partial<AnatomyBakeStats>): void {
+  if (bakeStats) bakeStats = { ...bakeStats, ...x }
+}
+
+/** Main-thread ms of the last clay build (0 when the geometry was built with the bake in place). */
+export const clayBuildMs = (): number => clayMs
+
+/**
+ * Land a bake on the shared geometry: the slot attributes, the skin of the anatomy meshes, the sheet
+ * sizes and the stats. The shape (positions, normals) is the caller's: `applyBakedShape` sets it, at once
+ * or over a short reveal.
+ */
+export function landAnatomyBake(r: BakeResult, extra: Partial<AnatomyBakeStats> = {}): void {
+  if (!cache || baked) return
+  const a = cache.g.attributes as Record<string, THREE.BufferAttribute>
+  const copy = (name: string, src: ArrayLike<number>, at = 0) => {
+    ;(a[name].array as Float32Array | Uint16Array | Uint8Array).set(src, at)
+    a[name].needsUpdate = true
+  }
+  copy('aAnatId', r.id)
+  copy('aAnatW', r.w)
+  copy('aAnatUV0', r.uv0)
+  copy('aAnatUV1', r.uv1)
+  for (const p of r.parts) {
+    copy('skinIndex', p.skinIndex, p.base * 4)
+    copy('skinWeight', p.skinWeight, p.base * 4)
+  }
+  bakedSizes = new Map(r.sizes)
+  bakeStats = { ...r.stats, ...extra }
+  baked = true
+}
+
+/**
+ * Write the baked shape of the anatomy meshes into the shared geometry: `t` = 1 is the baked shape
+ * exactly; below 1, a blend from `from` (the clay shape of the same vertices, per part) for the reveal.
+ */
+export function applyBakedShape(parts: readonly BakedPart[], t = 1, from?: readonly { position: Float32Array; normal: Float32Array }[]): void {
+  if (!cache) return
+  const a = cache.g.attributes as Record<string, THREE.BufferAttribute>
+  const pos = a.position.array as Float32Array
+  const nrm = a.normal.array as Float32Array
+  parts.forEach((p, k) => {
+    const o = p.base * 3
+    const f = from?.[k]
+    if (t >= 1 || !f) {
+      pos.set(p.position, o)
+      nrm.set(p.normal, o)
+      return
+    }
+    for (let i = 0; i < p.position.length; i++) {
+      pos[o + i] = f.position[i] + (p.position[i] - f.position[i]) * t
+      nrm[o + i] = f.normal[i] + (p.normal[i] - f.normal[i]) * t
+    }
+  })
+  a.position.needsUpdate = true
+  a.normal.needsUpdate = true
+}
+
+/** The clay shape of the anatomy meshes, copied out of the shared geometry (the reveal's start). */
+export function clayShapeOf(parts: readonly BakedPart[]): { position: Float32Array; normal: Float32Array }[] {
+  if (!cache) return []
+  const a = cache.g.attributes as Record<string, THREE.BufferAttribute>
+  return parts.map((p) => ({
+    position: (a.position.array as Float32Array).slice(p.base * 3, p.base * 3 + p.position.length),
+    normal: (a.normal.array as Float32Array).slice(p.base * 3, p.base * 3 + p.normal.length),
+  }))
+}
+
+/**
+ * The whole mannequin as one skinned geometry with the anatomy baked (cached, shared between
+ * instances). Bakes here, on this thread: node, tests, tools. The app's views take
+ * `mannequinGeometry()` from `./anatomyBake.ts`, which bakes in a worker after a clay first frame.
+ */
+export function buildMannequinGeometry(): THREE.BufferGeometry {
+  if (cache && baked) return cache.g
+  if (cache) {
+    // a clay geometry waits for its worker: bake it here instead (the worker's result is then ignored)
+    const r = bakeAnatomy(cache.layout)
+    landAnatomyBake(r, { worker: false, workerError: 'baked in place before the worker landed' })
+    applyBakedShape(r.parts)
+    return cache.g
+  }
+  cache = build(true)
+  baked = true
+  clayMs = 0
+  return cache.g
 }
 
 export { MUSCLES }

@@ -6,6 +6,7 @@ import { forwardRef, useEffect, useImperativeHandle, useMemo } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import type { DisplayRegion } from '@/data/anatomy/display'
 import { type AnatomyDebug, type AnatomyMode, MannequinView, type MuscleHighlight, DEFAULT_ACCENT, DEFAULT_BODY_COLOR } from './mannequin-view'
+import { onAnatomyBake } from './anatomyBake'
 import type { SolvedPose } from './pose'
 
 const NO_REGIONS: readonly DisplayRegion[] = []
@@ -46,6 +47,8 @@ export const Mannequin = forwardRef<MannequinView, MannequinProps>(function Mann
   const invalidate = useThree((s) => s.invalidate)
   useImperativeHandle(ref, () => view, [view])
   useEffect(() => () => view.dispose(), [view])
+  // the bake lands from a worker after the first frame: draw its reveal (`./anatomyBake.ts`)
+  useEffect(() => onAnatomyBake(() => active && invalidate()), [active, invalidate])
   useEffect(() => {
     view.setColors(bodyColor, accent, secondaryAccent)
     invalidate()
