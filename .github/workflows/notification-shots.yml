@@ -14,7 +14,23 @@
 #   system  he | en  the phone's language (he = he-IL, set with adb root + reboot)
 #   plan    he | en  the app's (plan's) language, which the notification text follows
 #   theme   light | dark
-#   states  optional comma list of state numbers (01-working ... 09-timer-over, see the test)
+#   states  optional comma list of state numbers or names (01 ... 26, see the test), e.g. 01,03,06
+#
+# The states (V3-WORKOUT-UX §5.2; each one also checks what it promises and fails the run when a
+# check fails, e.g. the channel, the icon, the queue after a press through the real shade):
+#   01 hold            02 first set (memo)      03 rest (big buttons)   04 rest, next exercise
+#   05 rest + music    06 rest over (heads-up)  07 done                 08 rest timer
+#   09 timer over      10 go, late              11 new record           12 reps from the shade
+#   13 log from the lock screen (PIN 1111, removed after)               14 Live Update switched off
+#   15 card style      16 recovered (see below) 17 live activity        18 live activity paused
+#   19 go, fewer reps  20 the pill's undo       21 sizes (owner directive: 3 widths x 3 font
+#   scales, primary >= 64 dp, secondary >= 56 dp, expanded <= 252 dp)   22 a stale press
+#   23 done -> save    24 go with the weight    25 forced Live Update   26 no watch recording
+# 16 runs once per job after the runs, outside them: the test posts a 20 s rest and leaves the
+# session (-e s16 arm, am instrument --no-restart), the script kills the app's process (kill -9,
+# not a force stop, which would drop its alarms), waits for the real alarm and the service's
+# restart, then saves s16_*.txt (dumpsys notification / activity services) and a screenshot and
+# warns when the card 7401 is not back as a foreground service.
 #
 # Output, per job:
 #   - artifact notif-shots-api<level>-<run number>: every PNG, manifest_*.tsv (file, size),
@@ -47,7 +63,7 @@ on:
       runs:
         description: 'Runs, space separated, system:plan:theme[:states], e.g. he:he:dark en:en:light:01,03'
         type: string
-        default: 'he:he:dark he:he:light en:en:light en:he:dark:01,03,06'
+        default: 'he:he:dark he:he:light:03,06,08,13,21 en:en:light:02,03,06,09,21,24 en:he:dark:01,03,06'
       log_budget_mb:
         description: 'At most this many MB of base64 PNG in each job log (the artifact has everything)'
         type: string
@@ -67,14 +83,15 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[notif-shots]')
     name: shots (API ${{ matrix.api-level }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    # One full run (26 states, s21 alone measures 27 cards) plus three short ones and s16.
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
         api-level: ${{ fromJSON(inputs.api_levels || '[36, 34]') }}
     env:
       API_LEVEL: ${{ matrix.api-level }}
-      RUNS: ${{ inputs.runs || 'he:he:dark he:he:light en:en:light en:he:dark:01,03,06' }}
+      RUNS: ${{ inputs.runs || 'he:he:dark he:he:light:03,06,08,13,21 en:en:light:02,03,06,09,21,24 en:he:dark:01,03,06' }}
       LOG_BUDGET_MB: ${{ inputs.log_budget_mb || '45' }}
       SHOTS_DIR: ${{ github.workspace }}/notif-shots-out
       # Each repository request is tried up to 6 times, backing off from 3 s, so a burst of 429s from
@@ -225,6 +242,62 @@ jobs:
             grep -q '^OK (' "$OUT/instrument_r$n.txt" || fail "run $n ($sys/$plan/$theme) did not finish OK: see instrument_r$n.txt and logcat_r$n.txt"
           }
 
+          # s16 (§4.12): a real process death in the middle of a rest. The test posts a 20 s rest and
+          # keeps the session; --no-restart keeps the process alive after the instrumentation (without
+          # it the end of the instrumentation force-stops the app, and a force stop drops its alarms
+          # and notifications, which no low-memory kill does). Then kill -9, wait for the real alarm
+          # and the sticky service's restart, and read what the system shows.
+          recovery_check() { # run number
+            n=$1
+            api=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
+            sysl=$(current_locale); sysl=${sysl%%-*}
+            log "s16: arm (run $n)"
+            adb shell cmd uimode night no; sleep 4
+            adb shell am force-stop $PKG
+            adb logcat -c >/dev/null 2>&1
+            norestart=--no-restart
+            for _ in 1 2; do
+              # shellcheck disable=SC2086
+              adb shell am instrument -w $norestart -e class "$CLASS#s16_recovered" -e run "$n" -e sys "$sysl" -e plan he -e theme light \
+                -e states 16 -e s16 arm "$TEST_PKG/$RUNNER" > "$OUT/instrument_r$n.txt" 2>&1
+              grep -qi 'unknown option' "$OUT/instrument_r$n.txt" || break
+              log "s16: this am has no --no-restart"; norestart=""
+            done
+            tail -n 20 "$OUT/instrument_r$n.txt"
+            if ! grep -q '^OK (' "$OUT/instrument_r$n.txt"; then fail "s16: the arm phase did not finish OK (instrument_r$n.txt)"; return; fi
+            pid=$(adb shell pidof $PKG | tr -d '\r')
+            if [ -z "$pid" ]; then
+              fail "s16: the app's process was gone after the arm phase (force-stopped at the end of the instrumentation?); no process-death check"
+              return
+            fi
+            adb shell run-as $PKG kill -9 "$pid" >/dev/null 2>&1 || { adb root >/dev/null 2>&1; sleep 3; adb wait-for-device; adb shell kill -9 "$pid" >/dev/null 2>&1; }
+            sleep 2
+            if [ "$(adb shell pidof $PKG | tr -d '\r')" = "$pid" ]; then fail "s16: could not kill the app's process $pid"; return; fi
+            log "s16: killed process $pid; waiting for the alarm and the service's restart"
+            back=0
+            for _ in $(seq 1 30); do
+              sleep 3
+              if adb shell dumpsys activity services $PKG | tr -d '\r' | grep -q 'foregroundId=7401'; then back=1; break; fi
+            done
+            sleep 5
+            adb shell dumpsys activity services $PKG > "$OUT/s16_services_a$api.txt" 2>&1
+            adb shell dumpsys notification --noredact > "$OUT/s16_notification_a$api.txt" 2>&1
+            adb logcat -d -v time > "$OUT/logcat_r$n.txt" 2>&1
+            base="a${api}_r${n}_sys-${sysl}_plan-he_light_16-recovered"
+            adb shell cmd statusbar expand-notifications >/dev/null 2>&1; sleep 2
+            adb exec-out screencap -p > "$OUT/${base}_shade-open.png"
+            adb shell cmd statusbar collapse >/dev/null 2>&1
+            [ -s "$OUT/${base}_shade-open.png" ] || rm -f "$OUT/${base}_shade-open.png"
+            if [ "$back" != 1 ] || ! grep -q 'isForeground=true' "$OUT/s16_services_a$api.txt"; then
+              fail "s16: after the process death the card 7401 is not back as a foreground service (s16_services_a$api.txt)"
+            elif ! grep -qE "pkg=$PKG .*id=7401|id=7401.*pkg=$PKG" "$OUT/s16_notification_a$api.txt"; then
+              fail "s16: the service is back but no notification 7401 is posted (s16_notification_a$api.txt)"
+            else
+              log "s16: the card 7401 is back as a foreground service"
+            fi
+            adb shell am force-stop $PKG
+          }
+
           if ! wait_boot; then fail "the emulator did not boot"; echo 1 > "$OUT/status"; exit 0; fi
           prep
           log "device: Android $(adb shell getprop ro.build.version.release | tr -d '\r') (API $(adb shell getprop ro.build.version.sdk | tr -d '\r')), $(adb shell wm size | tr -d '\r' | tr '\n' ' ')$(adb shell wm density | tr -d '\r' | tr '\n' ' ')"
@@ -247,6 +320,7 @@ jobs:
             if ! set_locale "$s"; then fail "run $n skipped: the system language $s could not be set"; continue; fi
             run_one "$n" "$s" "$p" "$t" "${st:-}"
           done
+          recovery_check "$(( ${#SPECS[@]} + 1 ))"
 
           for d in $DEV_DIRS; do
             if adb shell ls "$d" >/dev/null 2>&1; then adb pull "$d/." "$OUT/" >/dev/null && log "pulled $d"; fi

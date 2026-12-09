@@ -63,7 +63,9 @@ import org.junit.runners.MethodSorters;
  * RestTimerNotifications for the classic rest timer), then UiAutomator photographs the status
  * bar, the shade (collapsed and expanded), the lock screen and the heads-up "rest over" alert.
  *
- * <p>Not a regression test: nothing is asserted about the pixels. Run by
+ * <p>v3 (V3-WORKOUT-UX §5.2): states s01–s26. Each state also checks what it promises (channel,
+ * icon, actions, the queue after a press through the real shade, the s21 sizes of the owner
+ * directive) and fails when a check fails; nothing is asserted about the pixels. Run by
  * .github/workflows/notification-shots.yml on an emulator, once per (system language, plan
  * language, theme); the workflow switches the system language and the dark theme between runs.
  *
@@ -75,6 +77,9 @@ import org.junit.runners.MethodSorters;
  *   <li>{@code sys}: a label of the system language for the file names (default: the system's)</li>
  *   <li>{@code run}: a run number for the file names (orders the files)</li>
  *   <li>{@code states}: comma list of state numbers or names to capture (default all), e.g. 01,03,06</li>
+ *   <li>{@code style}: auto | card | live, the plan's notificationStyle for every state</li>
+ *   <li>{@code s16}: arm, the first half of s16 (the workflow kills the process, waits for the
+ *       real alarm and reads {@code dumpsys notification})</li>
  * </ul>
  *
  * <p>Output: PNGs + manifest_*.tsv + info_*.txt in /sdcard/Android/media/app.forma.training/notif-shots/
@@ -102,6 +107,13 @@ public class NotificationShotsTest {
     private static String[] onlyStates;
     private static float density;
     private static long rev = 1;
+    /** {@code style}: auto | card | live, the plan's notificationStyle (default: each state's own). */
+    private static String styleArg;
+    /** {@code s16}: "arm" runs the first half of s16 (the workflow kills the process and checks). */
+    private static String s16Phase;
+    /** s16: the session stays for the workflow's process kill. */
+    private static boolean keepSession;
+    private static String activitySid;
 
     private static MediaSession music;
 
@@ -132,6 +144,9 @@ public class NotificationShotsTest {
         run = runArg != null && runArg.matches("[0-9]{1,2}") ? runArg : "0";
         String statesArg = args.getString("states");
         onlyStates = statesArg != null && !statesArg.trim().isEmpty() ? statesArg.trim().split("\\s*,\\s*") : new String[0];
+        String styleIn = args.getString("style");
+        styleArg = "card".equals(styleIn) || "live".equals(styleIn) || "auto".equals(styleIn) ? styleIn : null;
+        s16Phase = args.getString("s16");
 
         outDir = outputDir();
 
@@ -207,10 +222,18 @@ public class NotificationShotsTest {
     }
 
     private static void cleanupNotifications() {
+        if (keepSession) return;
         try {
-            WorkoutSession.stop(ctx);
+            // an acknowledging stop: the test's queue and a native save are cleared for the next state
+            WorkoutSession.stop(ctx, Long.MAX_VALUE, null);
         } catch (RuntimeException e) {
             Log.w(TAG, "WorkoutSession.stop", e);
+        }
+        try {
+            if (activitySid != null) LiveActivityNotifications.stop(ctx, activitySid);
+            activitySid = null;
+        } catch (RuntimeException e) {
+            Log.w(TAG, "LiveActivityNotifications.stop", e);
         }
         try {
             RestTimerNotifications.stop(ctx, false, true, null);
@@ -223,72 +246,98 @@ public class NotificationShotsTest {
     }
 
     // =========================================================================================
-    // The states
+    // The states (V3-WORKOUT-UX §5.2). Each posts through the real code path, checks what the
+    // state promises (collected in `fails`, written to the info file, asserted at the end) and
+    // photographs it.
     // =========================================================================================
 
-    /** Working on set 2/4 of the bench press (80 kg × 8), 25 s into the set. */
+    /** WORKING: the plank hold, 10 s in (counting down to 0:45). */
     @Test
-    public void s01_working() throws Exception {
-        begin("01-working");
+    public void s01_hold() throws Exception {
+        begin("01-hold");
         long now = System.currentTimeMillis();
-        startSession(Workout.plan(plan, now, 0, 2, 1), Workout.snapshot("working", now - 25_000L, null, null, 8, 80.0, null, 1, 1, now));
+        startSession(Workout.plan(plan, now, Workout.PLANK, 1), Workout.working(now - 10_000L, Workout.PLANK, 1, now));
+        expectIcon(WorkoutNotifications.ID_ONGOING, "ic_stat_hold");
         captureAll(ongoingTitle(), true);
+        verdict();
     }
 
-    /** Ready for set 2/4 (the workout clock runs, [Start set]). */
+    /** GO · intro: the first set of the workout, with a memo and the weight steps. */
     @Test
-    public void s02_ready() throws Exception {
-        begin("02-ready");
+    public void s02_first() throws Exception {
+        begin("02-first");
         long now = System.currentTimeMillis();
-        startSession(Workout.plan(plan, now, 0, 2, 1), Workout.snapshot("ready", now, null, null, 8, 80.0, null, 1, 1, now));
-        captureAll(ongoingTitle(), false);
+        startSession(Workout.plan(plan, now, Workout.BENCH, 1), Workout.ready(now, Workout.BENCH, 1, now));
+        expectTitleStarts(WorkoutNotifications.ID_ONGOING, "he".equals(plan) ? "עכשיו: " : "Now: ");
+        expectTextContains(WorkoutNotifications.ID_ONGOING, Workout.memo(Workout.BENCH));
+        captureAll(ongoingTitle(), true);
+        verdict();
     }
 
-    /** Rest 1:30 after set 2/4, counting down; next: set 3/4. */
+    /** REST after set 2 of 4 (3:00), the GO target set 3. Channel, importance, icon, lock row. */
     @Test
     public void s03_rest() throws Exception {
         begin("03-rest");
         long now = System.currentTimeMillis();
-        startSession(Workout.plan(plan, now, 0, 3, 2), Workout.restSnapshot(now, 90, 0, 2, 2));
+        startSession(Workout.plan(plan, now, Workout.BENCH, 3), Workout.rest(now, 180, Workout.BENCH, 2, 8, now));
+        expectChannel(WorkoutNotifications.ID_ONGOING, WorkoutNotifications.CH_SESSION, NotificationManager.IMPORTANCE_DEFAULT);
+        expectIcon(WorkoutNotifications.ID_ONGOING, "ic_stat_rest");
+        expectBigButtons();
         captureAll(ongoingTitle(), true);
+        verdict();
     }
 
-    /** Rest 2:00 after the last bench set; next: the first set of the next exercise. */
+    /** REST · next exercise: the bench is done, the reverse fly (with its memo) is next. */
     @Test
     public void s04_restNextExercise() throws Exception {
         begin("04-rest-next-exercise");
         long now = System.currentTimeMillis();
-        startSession(Workout.plan(plan, now, 1, 1, 4), Workout.restSnapshot(now, 120, 0, 4, 4));
+        startSession(Workout.plan(plan, now, Workout.FLY, 1), Workout.rest(now, 120, Workout.BENCH, 4, 8, now));
+        expectTitleStarts(WorkoutNotifications.ID_ONGOING, "he".equals(plan) ? "הבא: " : "Next: ");
         captureAll(ongoingTitle(), false);
+        verdict();
     }
 
-    /** The rest of 03 while music plays (a media session + MediaStyle notification, as a player posts). */
+    /** The rest of 03 while music plays (a media session + MediaStyle notification). */
     @Test
     public void s05_restWithMusic() throws Exception {
         begin("05-rest-music");
         startMusic();
         SystemClock.sleep(1000);
         long now = System.currentTimeMillis();
-        startSession(Workout.plan(plan, now, 0, 3, 2), Workout.restSnapshot(now, 90, 0, 2, 2));
+        startSession(Workout.plan(plan, now, Workout.BENCH, 3), Workout.rest(now, 180, Workout.BENCH, 2, 8, now));
         captureAll(ongoingTitle(), true);
+        verdict();
     }
 
     /**
-     * The rest ends through the real end-of-rest alarm: (a) on the home screen, the heads-up alert,
-     * then the shade / lock screen with the overtime notification + the alert; (b) the same rest
-     * end while the phone is locked with the screen off (what is on the lock screen on waking it).
+     * The rest ends through the real alarm: 7302 heads-up with one action (+30 s) and a 15 s
+     * timeout; 7401 turns GO; 16 s later 7302 is gone. Then the same end while locked.
      */
     @Test
     public void s06_restOver() throws Exception {
         begin("06-rest-over");
         long now = System.currentTimeMillis();
         long endsAt = now + 8_000L;
-        startSession(Workout.plan(plan, now, 0, 3, 2), Workout.restSnapshotEnding(now, endsAt, 90, 0, 2, 2));
+        startSession(Workout.plan(plan, now, Workout.BENCH, 3), Workout.restEnding(now, endsAt, 180, Workout.BENCH, 2, 8, now));
         waitForAlert(WorkoutNotifications.ID_ALERT, endsAt, true);
+        StatusBarNotification alert = active(WorkoutNotifications.ID_ALERT);
+        check(alert != null, "7302 posted");
+        if (alert != null) {
+            Notification a = alert.getNotification();
+            check(a.getTimeoutAfter() == 15_000L, "7302 timeoutAfter 15 s (" + a.getTimeoutAfter() + ")");
+            Notification.WearableExtender w = new Notification.WearableExtender(a);
+            check(w.getActions().size() == 1, "7302 has one (wearable) action, got " + w.getActions().size());
+            check(a.headsUpContentView != null, "7302 has a custom heads-up view");
+        }
+        expectIcon(WorkoutNotifications.ID_ONGOING, "ic_stat_go");
         String alertTitle = titleOf(WorkoutNotifications.ID_ALERT);
         step("headsup", () -> captureHeadsUp(alertTitle));
         waitHeadsUpGone();
         captureAll(ongoingTitle(), true);
+        long since = System.currentTimeMillis() - endsAt;
+        if (since < 17_000L) SystemClock.sleep(17_000L - since);
+        check(active(WorkoutNotifications.ID_ALERT) == null, "7302 gone 16 s after the rest end");
 
         // (b) arrival while locked
         cleanupNotifications();
@@ -296,7 +345,7 @@ public class NotificationShotsTest {
         device.pressHome();
         now = System.currentTimeMillis();
         endsAt = now + 8_000L;
-        startSession(Workout.plan(plan, now, 0, 3, 2), Workout.restSnapshotEnding(now, endsAt, 90, 0, 2, 2));
+        startSession(Workout.plan(plan, now, Workout.BENCH, 3), Workout.restEnding(now, endsAt, 180, Workout.BENCH, 2, 8, now));
         device.sleep();
         waitForAlert(WorkoutNotifications.ID_ALERT, endsAt, true);
         SystemClock.sleep(1500);
@@ -307,38 +356,672 @@ public class NotificationShotsTest {
             Bitmap b = shot();
             if (b != null) saveLock(b, "lock-arrival", titleOf(WorkoutNotifications.ID_ALERT));
         });
+        verdict();
     }
 
-    /** Every set logged (all sets done, waiting for the finish in the app). */
+    /** DONE: the foreground-service card, [שמירה] [↶ ביטול סט אחרון], no timeout, not promoted. */
     @Test
     public void s07_done() throws Exception {
         begin("07-done");
         long now = System.currentTimeMillis();
-        startSession(Workout.donePlan(plan, now), Workout.doneSnapshot(now));
+        startSession(Workout.donePlan(plan, now), Workout.done(now));
+        StatusBarNotification sbn = active(WorkoutNotifications.ID_ONGOING);
+        check(sbn != null && (sbn.getNotification().flags & Notification.FLAG_FOREGROUND_SERVICE) != 0, "DONE keeps the foreground service");
+        check(sbn != null && sbn.getNotification().getTimeoutAfter() == 0L, "DONE has no timeout");
+        expectIcon(WorkoutNotifications.ID_ONGOING, "ic_stat_done");
         captureAll(ongoingTitle(), false);
+        verdict();
     }
 
-    /** The rest timer on its own (the classic workout view): 1:30 countdown with −15 / +15 / Skip. */
+    /** The rest timer on its own: channel v2, the big buttons, no "808" (B8). */
     @Test
     public void s08_timer() throws Exception {
         begin("08-timer");
         RestTimerNotifications.start(ctx, Workout.timerPatch(plan, System.currentTimeMillis() + 90_000L, 90));
         waitForNotification(RestTimerNotifications.ID_COUNTDOWN, 4000);
         note(describeActive());
+        expectChannel(RestTimerNotifications.ID_COUNTDOWN, RestTimerNotifications.CH_COUNTDOWN, NotificationManager.IMPORTANCE_DEFAULT);
+        expectIcon(RestTimerNotifications.ID_COUNTDOWN, "ic_stat_rest");
+        StatusBarNotification sbn = active(RestTimerNotifications.ID_COUNTDOWN);
+        String text = sbn != null ? String.valueOf(sbn.getNotification().extras.getCharSequence(Notification.EXTRA_TEXT)) : "";
+        check(!text.contains("808"), "no 808 in the text (" + printable(text) + ")");
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c >= '⁦' && c <= '⁩') {
+                fail("a bidi isolate in the timer text: " + printable(text));
+                break;
+            }
+        }
+        expectBigButtonLabels(RestTimerNotifications.ID_COUNTDOWN, "rt_action_more", "rt_action_less", "rt_action_end");
         captureAll(titleOf(RestTimerNotifications.ID_COUNTDOWN), true);
+        verdict();
     }
 
-    /** The rest timer's own "rest over" alert (heads-up, then shade and lock screen). */
+    /** The rest timer's OVER alert: one action, 15 s, ic_stat_go. */
     @Test
     public void s09_timerOver() throws Exception {
         begin("09-timer-over");
         long endsAt = System.currentTimeMillis() + 8_000L;
         RestTimerNotifications.start(ctx, Workout.timerPatch(plan, endsAt, 90));
         waitForAlert(RestTimerNotifications.ID_FINISHED, endsAt, false);
+        StatusBarNotification sbn = active(RestTimerNotifications.ID_FINISHED);
+        check(sbn != null, "7302 posted by the timer");
+        if (sbn != null) {
+            Notification n = sbn.getNotification();
+            check(n.getTimeoutAfter() == 15_000L, "timeoutAfter 15 s (" + n.getTimeoutAfter() + ")");
+            check(new Notification.WearableExtender(n).getActions().size() == 1, "one action");
+        }
+        expectIcon(RestTimerNotifications.ID_FINISHED, "ic_stat_go");
         String alertTitle = titleOf(RestTimerNotifications.ID_FINISHED);
         step("headsup", () -> captureHeadsUp(alertTitle));
         waitHeadsUpGone();
-        captureAll(titleOf(RestTimerNotifications.ID_FINISHED), false);
+        captureAll(alertTitle, false);
+        verdict();
+    }
+
+    /** GO · late: the rest ended 2 min ago; the text line's chronometer counts up; no second alert. */
+    @Test
+    public void s10_goLate() throws Exception {
+        begin("10-go-late");
+        long now = System.currentTimeMillis();
+        startSession(Workout.plan(plan, now, Workout.BENCH, 3), Workout.restEnding(now - 300_000L, now - 120_000L, 180, Workout.BENCH, 2, 8, now));
+        SystemClock.sleep(1500);
+        check(active(WorkoutNotifications.ID_ALERT) == null, "no 7302 for a rest that ended 2 min ago");
+        expectIcon(WorkoutNotifications.ID_ONGOING, "ic_stat_go");
+        captureAll(ongoingTitle(), true);
+        verdict();
+    }
+
+    /** REST after a record: "שיא חדש" first. */
+    @Test
+    public void s11_pr() throws Exception {
+        begin("11-pr");
+        long now = System.currentTimeMillis();
+        JSONObject snap = Workout.rest(now, 180, Workout.BENCH, 2, 8, now);
+        Workout.put(snap.optJSONObject("logged"), "pr", true);
+        Workout.put(snap.optJSONObject("logged"), "moment", "pr");
+        startSession(Workout.plan(plan, now, Workout.BENCH, 3), snap);
+        expectTextContains(WorkoutNotifications.ID_ONGOING, "he".equals(plan) ? "שיא חדש" : "New record");
+        captureAll(ongoingTitle(), false);
+        verdict();
+    }
+
+    /** REST: press "סט 2: רק 7" in the shade; the logged set gets 7 reps and the action reads "רק 6". */
+    @Test
+    public void s12_repsFromShadeRest() throws Exception {
+        begin("12-reps-from-shade");
+        long now = System.currentTimeMillis();
+        startSession(Workout.plan(plan, now, Workout.BENCH, 3), Workout.rest(now, 180, Workout.BENCH, 2, 8, now));
+        String label = string("ws_action_reps", 2, 7);
+        boolean pressed = pressInShade(ongoingTitle(), label);
+        check(pressed, "pressed " + printable(label));
+        SystemClock.sleep(1200);
+        check(hasCommand(WorkoutMirror.C_REPS, "e0s2", 7.0), "a reps command for set 2 with 7");
+        check(!hasCommand(WorkoutMirror.C_REPS, "e0s3", null), "set 3 untouched");
+        check(cardShows(string("ws_action_reps", 2, 6)), "the action now reads " + printable(string("ws_action_reps", 2, 6)));
+        captureAll(ongoingTitle(), false);
+        verdict();
+    }
+
+    /**
+     * The pill on a secure keyguard (PIN 1111): the press must work without an unlock; a tap on the
+     * card's content must raise the bouncer.
+     */
+    @Test
+    public void s13_logFromLock() throws Exception {
+        begin("13-log-from-lock");
+        long now = System.currentTimeMillis();
+        startSession(Workout.plan(plan, now, Workout.BENCH, 3), Workout.rest(now, 180, Workout.BENCH, 2, 8, now));
+        sh("locksettings set-pin 1111");
+        try {
+            device.sleep();
+            SystemClock.sleep(1500);
+            device.wakeUp();
+            SystemClock.sleep(2000);
+            check(km.isDeviceLocked(), "the device is locked (PIN) before the press");
+            UiObject2 pill = device.wait(androidx.test.uiautomator.Until.findObject(By.res(ctx.getPackageName(), "ws_pill_box")), 4000);
+            check(pill != null, "the pill is on the lock screen");
+            step("lock-pin", () -> {
+                Bitmap b = shot();
+                if (b != null) saveLock(b, "lock-pin", ongoingTitle());
+            });
+            if (pill != null) {
+                pill.click();
+                SystemClock.sleep(1500);
+                check(hasCommand(WorkoutMirror.C_LOG, "e0s3", null), "the pill logged set 3 on the keyguard");
+                check(km.isDeviceLocked(), "still locked after the pill");
+                UiObject2 title = device.findObject(By.res(ctx.getPackageName(), "ws_title"));
+                if (title != null) {
+                    title.click();
+                    SystemClock.sleep(1500);
+                    boolean bouncer = device.hasObject(By.res(SYSUI, "pinEntry")) || device.hasObject(By.res(SYSUI, "keyguard_pin_view")) || device.hasObject(By.res(SYSUI, "bouncer_root"));
+                    check(bouncer, "a content tap raises the bouncer");
+                    step("bouncer", () -> {
+                        Bitmap b = shot();
+                        if (b != null) save(Bitmap.createScaledBitmap(b, b.getWidth() / 2, b.getHeight() / 2, true), "bouncer-half");
+                    });
+                }
+            }
+        } finally {
+            sh("locksettings clear --old 1111");
+            device.pressBack();
+            unlock();
+        }
+        verdict();
+    }
+
+    /** 36.1+: the promotion switch off in the system settings → CLASSIC within one re-post. */
+    @Test
+    public void s14_liveOff() throws Exception {
+        begin("14-live-off");
+        assumeTrue("LIVE needs canPostPromotedNotifications (36.1+)", WorkoutNotifications.canPostPromoted(ctx));
+        long now = System.currentTimeMillis();
+        startSession(Workout.plan(plan, now, Workout.BENCH, 3, "live"), Workout.rest(now, 180, Workout.BENCH, 2, 8, now));
+        note("before: liveCard=" + WorkoutSession.liveCard(ctx));
+        String action = staticString(android.provider.Settings.class, "ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS");
+        if (action == null) action = android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS;
+        ctx.startActivity(new Intent(action).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, ctx.getPackageName()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        SystemClock.sleep(2500);
+        UiObject2 sw = device.findObject(By.checkable(true).checked(true));
+        check(sw != null, "the promotion switch is on the settings page");
+        if (sw != null) sw.click();
+        SystemClock.sleep(1000);
+        device.pressBack();
+        device.pressHome();
+        String card = WorkoutSession.refreshCard(ctx);
+        check(WorkoutSession.CARD_CLASSIC.equals(card), "liveCard = classic after the switch (" + card + ")");
+        captureAll(ongoingTitle(), false);
+        verdict();
+    }
+
+    /** notificationStyle 'card': CLASSIC, also where LIVE could be promoted. */
+    @Test
+    public void s15_cardForced() throws Exception {
+        begin("15-card-forced");
+        long now = System.currentTimeMillis();
+        startSession(Workout.plan(plan, now, Workout.BENCH, 3, "card"), Workout.rest(now, 180, Workout.BENCH, 2, 8, now));
+        check(WorkoutSession.CARD_CLASSIC.equals(WorkoutSession.liveCard(ctx)), "liveCard classic");
+        StatusBarNotification sbn = active(WorkoutNotifications.ID_ONGOING);
+        check(sbn != null && sbn.getNotification().bigContentView != null, "a custom (big-button) card");
+        captureAll(ongoingTitle(), false);
+        verdict();
+    }
+
+    /**
+     * Recovery after a real process death (§4.12): phase "arm" posts a 20 s rest; the workflow
+     * kills the process (kill -9 as root) and reads `dumpsys notification` after the real alarm.
+     * The check cannot run here: this test runs in the app's own process.
+     */
+    @Test
+    public void s16_recovered() throws Exception {
+        begin("16-recovered");
+        assumeTrue("s16 runs only as the workflow's arm phase (-e s16 arm)", "arm".equals(s16Phase));
+        long now = System.currentTimeMillis();
+        startSession(Workout.plan(plan, now, Workout.BENCH, 3), Workout.rest(now, 20, Workout.BENCH, 2, 8, now));
+        check(WorkoutSessionService.isRunning(), "foreground service before the kill");
+        keepSession = true; // the workflow kills the process; tearDown must not stop the session
+        SystemClock.sleep(2000); // SharedPreferences.apply() reaches the disk before the process dies
+        verdict();
+    }
+
+    /** A live activity (run) and the same paused: 7404, channel, chronometer or frozen time, two buttons. */
+    @Test
+    public void s17_activity() throws Exception {
+        begin("17-activity");
+        startActivityCard(false);
+        captureAll(titleOf(LiveActivityNotifications.ID_CARD), true);
+        verdict();
+    }
+
+    @Test
+    public void s18_activityPaused() throws Exception {
+        begin("18-activity-paused");
+        startActivityCard(true);
+        captureAll(titleOf(LiveActivityNotifications.ID_CARD), true);
+        verdict();
+    }
+
+    /** GO on set 3 (set 2 logged with 8): press "✓ רק 7 חזרות"; set 3 is logged with 7, set 2 keeps 8. */
+    @Test
+    public void s19_goFewer() throws Exception {
+        begin("19-go-fewer");
+        long now = System.currentTimeMillis();
+        startSession(Workout.plan(plan, now, Workout.BENCH, 3), Workout.restEnding(now - 200_000L, now - 20_000L, 180, Workout.BENCH, 2, 8, now));
+        String label = new WorkoutNotifications.AndroidStrings(ctx, plan).plural("ws_action_log_fewer", 7, 7);
+        check(pressInShade(ongoingTitle(), label), "pressed " + printable(label));
+        SystemClock.sleep(1200);
+        check(hasCommand(WorkoutMirror.C_LOG, "e0s3", 7.0), "set 3 logged with 7");
+        check(!hasCommand(WorkoutMirror.C_REPS, "e0s2", null), "set 2 unchanged");
+        captureAll(ongoingTitle(), false);
+        verdict();
+    }
+
+    /** The pill logs, the undo within 15 s takes it back; a double tap logs once; after 16 s the pill is a log again. */
+    @Test
+    public void s20_undoPill() throws Exception {
+        begin("20-undo-pill");
+        long now = System.currentTimeMillis();
+        startSession(Workout.plan(plan, now, Workout.BENCH, 3), Workout.restEnding(now - 200_000L, now - 20_000L, 180, Workout.BENCH, 2, 8, now));
+        String title = ongoingTitle();
+        check(pressPill(title), "pill pressed (log set 3)");
+        SystemClock.sleep(1200);
+        check(hasCommand(WorkoutMirror.C_LOG, "e0s3", null), "set 3 logged");
+        captureAll(ongoingTitle(), false);
+        check(pressPill(ongoingTitle()), "pill pressed again (the undo offer)");
+        SystemClock.sleep(1200);
+        check(hasCommand(WorkoutMirror.C_UNDO, null, null), "undo queued");
+        // a double tap: one log, no undo
+        int logsBefore = countCommands(WorkoutMirror.C_LOG);
+        int undosBefore = countCommands(WorkoutMirror.C_UNDO);
+        UiObject2 pill = findPill(ongoingTitle());
+        if (pill != null) {
+            pill.click();
+            SystemClock.sleep(120);
+            UiObject2 again = findPill(ongoingTitle());
+            if (again != null) again.click();
+        }
+        SystemClock.sleep(1500);
+        check(countCommands(WorkoutMirror.C_LOG) == logsBefore + 1, "a double tap logs once");
+        check(countCommands(WorkoutMirror.C_UNDO) == undosBefore, "a double tap undoes nothing");
+        closeShade();
+        SystemClock.sleep(16_500L);
+        String pillNow = pillText(ongoingTitle());
+        note("pill 16 s after the log: " + printable(pillNow));
+        check(!pillNow.contains(string("ws_pill_undo")), "the undo offer is gone after 16 s");
+        verdict();
+    }
+
+    /**
+     * Widths and sizes (owner directive, §4.4): REST, GO and GO · intro with the longest name, at
+     * wm density 480 / 450 / default and font_scale 1.0 / 1.3 / 2.0. Expanded: the primary button
+     * ≥ 64 dp tall and as wide as the content, secondary ≥ 56 dp, the view ≤ 252 dp. Collapsed: the
+     * title ≥ 84 dp wide, the pill ≥ 48 dp tall and ≥ 96 dp wide.
+     */
+    @Test
+    public void s21_widths() throws Exception {
+        begin("21-widths");
+        String[] densities = { "480", "450", "reset" };
+        String[] scales = { "1.0", "1.3", "2.0" };
+        try {
+            for (String d : densities) {
+                sh("wm density " + d);
+                for (String fs : scales) {
+                    sh("settings put system font_scale " + fs);
+                    SystemClock.sleep(1500);
+                    float dens = Resources.getSystem().getDisplayMetrics().density;
+                    int widthDp = Math.round(device.getDisplayWidth() / dens);
+                    for (String which : new String[] { "rest", "go", "intro" }) {
+                        String label = widthDp + "dp-fs" + fs + "-" + which;
+                        cleanupNotifications();
+                        long now = System.currentTimeMillis();
+                        if ("rest".equals(which)) startSession(Workout.plan(plan, now, Workout.LONGEST, 2), Workout.rest(now, 75, Workout.LONGEST, 1, 15, now));
+                        else if ("go".equals(which)) startSession(Workout.plan(plan, now, Workout.LONGEST, 2), Workout.restEnding(now - 200_000L, now - 20_000L, 75, Workout.LONGEST, 1, 15, now));
+                        else startSession(Workout.plan(plan, now, Workout.LONGEST, 1), Workout.ready(now, Workout.LONGEST, 1, now));
+                        measure(label, dens);
+                    }
+                }
+            }
+        } finally {
+            sh("settings put system font_scale 1.0");
+            sh("wm density reset");
+            SystemClock.sleep(1500);
+        }
+        verdict();
+    }
+
+    /** A stale surface: the REST card for set 3; the watch logs set 3; the old card's ✓ fires: nothing more is logged. */
+    @Test
+    public void s22_staleLog() throws Exception {
+        begin("22-stale-log");
+        long now = System.currentTimeMillis();
+        startSession(Workout.plan(plan, now, Workout.BENCH, 3), Workout.rest(now, 180, Workout.BENCH, 2, 8, now));
+        String sid = sessionId();
+        PendingIntent oldPill = WorkoutNotifications.command(ctx, new WorkoutCopy.Action(WorkoutCopy.K_LOG, "", WorkoutCopy.REQ_PILL, WorkoutMirror.C_LOG, "e0s3", null, null, null, false), sid);
+        WorkoutSession.press(ctx, WorkoutMirror.C_LOG, null, "e0s3", null, null, false, WorkoutMirror.SRC_WATCH, sid);
+        SystemClock.sleep(2500); // past the 2 s double-tap guard: the set id alone must stop it
+        oldPill.send();
+        SystemClock.sleep(1500);
+        check(countCommands(WorkoutMirror.C_LOG) == 1, "one log only (" + countCommands(WorkoutMirror.C_LOG) + ")");
+        captureAll(ongoingTitle(), false);
+        verdict();
+    }
+
+    /** DONE → [שמירה]: no FGS after the grace, the SAVED card is not ongoing, plan, snapshot and queue kept. */
+    @Test
+    public void s23_doneSave() throws Exception {
+        begin("23-done-save");
+        long now = System.currentTimeMillis();
+        startSession(Workout.donePlan(plan, now), Workout.done(now));
+        String save = string("ws_action_save");
+        boolean pressed = pressInShade(ongoingTitle(), save);
+        if (!pressed) {
+            note("the save button was not found in the shade: sending its PendingIntent");
+            WorkoutNotifications.command(ctx, new WorkoutCopy.Action(WorkoutCopy.K_SAVE, "", WorkoutCopy.REQ_DONE_SAVE, WorkoutCopy.C_SAVE, "save", null, null, null, false), sessionId()).send();
+        }
+        boolean stopped = waitFor(() -> !WorkoutSessionService.isRunning(), 8000);
+        check(stopped, "no foreground service after the save");
+        StatusBarNotification sbn = active(WorkoutNotifications.ID_ONGOING);
+        check(sbn != null && (sbn.getNotification().flags & Notification.FLAG_ONGOING_EVENT) == 0, "the SAVED card is not ongoing");
+        check(sbn != null && (sbn.getNotification().flags & Notification.FLAG_FOREGROUND_SERVICE) == 0, "the SAVED card is not FGS");
+        JSONObject r = WorkoutSession.restore(ctx);
+        check(r.optBoolean("pendingSave"), "pendingSave");
+        check(r.optJSONObject("plan") != null && r.optJSONObject("snapshot") != null && r.optJSONArray("commands") != null, "plan, snapshot and queue kept");
+        note("restore(): " + printable(r.toString()));
+        captureAll(ongoingTitle(), false);
+        verdict();
+    }
+
+    /** GO · intro on the reverse fly (15 kg): press "17.5 ק״ג"; the title shows 17.5, the steps 15 and 20. */
+    @Test
+    public void s24_goIntroWeight() throws Exception {
+        begin("24-go-intro-weight");
+        long now = System.currentTimeMillis();
+        startSession(Workout.plan(plan, now, Workout.FLY, 1), Workout.ready(now, Workout.FLY, 1, now));
+        String up = string("ws_action_weight", "17.5");
+        check(pressInShade(ongoingTitle(), up), "pressed " + printable(up));
+        SystemClock.sleep(1200);
+        check(hasCommand(WorkoutMirror.C_NEXT, "e1s1", null), "a next command for the fly's set 1");
+        check(cardShows(string("ws_action_weight", "15")) && cardShows(string("ws_action_weight", "20")), "the steps now read 15 and 20");
+        captureAll(ongoingTitle(), false);
+        verdict();
+    }
+
+    /** debugForceLive: the LIVE build on 36.0; the info logs canPost, promotable and promoted. */
+    @Test
+    public void s25_forceLive() throws Exception {
+        begin("25-force-live");
+        assumeTrue("ProgressStyle needs API 36", Build.VERSION.SDK_INT >= 36);
+        long now = System.currentTimeMillis();
+        JSONObject p = Workout.plan(plan, now, Workout.BENCH, 3, "live");
+        Workout.put(p, "debugForceLive", true);
+        startSession(p, Workout.rest(now, 180, Workout.BENCH, 2, 8, now));
+        SystemClock.sleep(1500);
+        StatusBarNotification sbn = active(WorkoutNotifications.ID_ONGOING);
+        note("canPostPromoted=" + WorkoutNotifications.canPostPromoted(ctx) + " promotable=" + (sbn != null ? reflect(sbn.getNotification(), "hasPromotableCharacteristics") : "n/a")
+            + " promoted=" + WorkoutNotifications.promoted(ctx, WorkoutNotifications.ID_ONGOING) + " liveCard=" + WorkoutSession.liveCard(ctx));
+        captureAll(ongoingTitle(), false);
+        verdict();
+    }
+
+    /** garminRecord on, no hello: "השעון לא מקליט" (needs a known Garmin device; none on the emulator). */
+    @Test
+    public void s26_noRecording() throws Exception {
+        begin("26-no-recording");
+        long now = System.currentTimeMillis();
+        JSONObject p = Workout.plan(plan, now, Workout.BENCH, 3);
+        Workout.put(p, "garmin", true);
+        Workout.put(p, "garminRecord", true);
+        startSession(p, Workout.rest(now, 180, Workout.BENCH, 2, 8, now));
+        note("watch known: " + GarminLink.anyWatchKnown() + " (the hint needs a known Garmin device, so the emulator shows none)");
+        captureAll(ongoingTitle(), false);
+        verdict();
+    }
+
+    // =========================================================================================
+    // Checks
+    // =========================================================================================
+
+    private final List<String> fails = new ArrayList<>();
+
+    private void check(boolean ok, String what) {
+        note((ok ? "CHECK ok: " : "CHECK FAIL: ") + what);
+        if (!ok) fails.add(what);
+    }
+
+    private void fail(String what) {
+        check(false, what);
+    }
+
+    /** Fails the state when a check failed (the shots are saved either way). */
+    private void verdict() {
+        assertTrue(state + ": " + fails, fails.isEmpty());
+    }
+
+    private void expectIcon(int id, String drawable) {
+        StatusBarNotification sbn = active(id);
+        int want = ctx.getResources().getIdentifier(drawable, "drawable", ctx.getPackageName());
+        Icon icon = sbn != null ? sbn.getNotification().getSmallIcon() : null;
+        boolean ok = Build.VERSION.SDK_INT < 28 || (icon != null && icon.getType() == Icon.TYPE_RESOURCE && icon.getResId() == want);
+        check(ok, id + " small icon " + drawable);
+    }
+
+    private void expectChannel(int id, String channel, int importance) {
+        StatusBarNotification sbn = active(id);
+        String ch = sbn != null ? sbn.getNotification().getChannelId() : null;
+        NotificationChannel c = ch != null ? nm.getNotificationChannel(ch) : null;
+        check(channel.equals(ch), id + " on channel " + channel + " (" + ch + ")");
+        check(c != null && c.getImportance() == importance, id + " importance " + importance + " (" + (c != null ? c.getImportance() : -1) + ")");
+    }
+
+    private void expectTitleStarts(int id, String prefix) {
+        String t = titleOf(id);
+        check(t.startsWith(prefix), id + " title starts with " + printable(prefix) + " (" + printable(t) + ")");
+    }
+
+    private void expectTextContains(int id, String part) {
+        StatusBarNotification sbn = active(id);
+        String t = sbn != null ? String.valueOf(sbn.getNotification().extras.getCharSequence(Notification.EXTRA_TEXT)) : "";
+        String flat = WorkoutBidi.strip(t).replace(' ', ' ');
+        check(flat.contains(part.replace(' ', ' ')), id + " text contains " + printable(part) + " (" + printable(t) + ")");
+    }
+
+    /** CLASSIC: the custom views are there and the card carries no system action row. */
+    private void expectBigButtons() {
+        StatusBarNotification sbn = active(WorkoutNotifications.ID_ONGOING);
+        if (sbn == null) {
+            fail("7401 not posted");
+            return;
+        }
+        Notification n = sbn.getNotification();
+        if (n.bigContentView == null) {
+            note("not CLASSIC (no custom view): " + WorkoutSession.liveCard(ctx));
+            return;
+        }
+        check(n.actions == null || n.actions.length == 0, "CLASSIC: no system actions (the big buttons are in the card)");
+    }
+
+    private void expectBigButtonLabels(int id, String... keys) {
+        StatusBarNotification sbn = active(id);
+        if (sbn == null || sbn.getNotification().bigContentView == null) return; // LIVE: system actions
+        if (!device.openNotification()) sh("cmd statusbar expand-notifications");
+        SystemClock.sleep(900);
+        for (String k : keys) check(device.hasObject(By.text(string(k))), "button " + printable(string(k)));
+        closeShade();
+    }
+
+    private void measure(String label, float dens) throws Exception {
+        String pkg = ctx.getPackageName();
+        if (!device.openNotification()) sh("cmd statusbar expand-notifications");
+        UiObject2 row = findRow(marker(ongoingTitle()), 5000);
+        SystemClock.sleep(800);
+        UiObject2 btn1 = device.findObject(By.res(pkg, "ws_btn1"));
+        if (btn1 == null && row != null) {
+            toggle(row);
+            SystemClock.sleep(900);
+            btn1 = device.findObject(By.res(pkg, "ws_btn1"));
+        }
+        UiObject2 root = btn1 != null ? device.findObject(By.res(pkg, "ws_root").hasDescendant(By.res(pkg, "ws_btn1"))) : null;
+        if (btn1 == null || root == null) {
+            fail(label + ": the expanded card's buttons were not found");
+        } else {
+            Rect b1 = bounds(btn1);
+            Rect rr = bounds(root);
+            float h1 = b1.height() / dens;
+            float w1 = b1.width() / dens;
+            float content = rr.width() / dens - 32f;
+            float hr = rr.height() / dens;
+            note(label + ": primary " + w1 + "x" + h1 + " dp, content " + content + " dp, expanded " + hr + " dp");
+            check(h1 >= 63.5f, label + ": primary ≥ 64 dp tall (" + h1 + ")");
+            check(w1 >= content - 2f, label + ": primary spans the content (" + w1 + " of " + content + ")");
+            check(hr <= 252.5f, label + ": expanded ≤ 252 dp (" + hr + ")");
+            for (String id : new String[] { "ws_btn2", "ws_btn3" }) {
+                UiObject2 b = device.findObject(By.res(pkg, id));
+                if (b == null) continue;
+                float h = bounds(b).height() / dens;
+                check(h >= 55.5f, label + ": " + id + " ≥ 56 dp tall (" + h + ")");
+            }
+            Bitmap s = shot();
+            if (s != null) save(crop(s, 0, Math.max(0, rr.top - dp(48)), s.getWidth(), rr.height() + dp(64)), "expanded-" + label);
+        }
+        // the collapsed row
+        if (row != null) toggle(row);
+        SystemClock.sleep(900);
+        UiObject2 title = device.findObject(By.res(pkg, "ws_title"));
+        UiObject2 pill = device.findObject(By.res(pkg, "ws_pill_box"));
+        if (title != null && pill != null && device.findObject(By.res(pkg, "ws_btn1")) == null) {
+            float tw = bounds(title).width() / dens;
+            Rect pb = bounds(pill);
+            check(tw >= 83.5f, label + ": collapsed title ≥ 84 dp wide (" + tw + ")");
+            check(pb.height() / dens >= 47.5f, label + ": pill ≥ 48 dp tall (" + pb.height() / dens + ")");
+            check(pb.width() / dens >= 95.5f, label + ": pill ≥ 96 dp wide (" + pb.width() / dens + ")");
+            Bitmap s = shot();
+            UiObject2 croot = device.findObject(By.res(pkg, "ws_root"));
+            Rect cr = croot != null ? bounds(croot) : pb;
+            if (s != null) save(crop(s, 0, Math.max(0, cr.top - dp(48)), s.getWidth(), cr.height() + dp(64)), "collapsed-" + label);
+        } else {
+            note(label + ": the collapsed row could not be shown (no toggle)");
+        }
+        closeShade();
+    }
+
+    // =========================================================================================
+    // Presses through the real shade
+    // =========================================================================================
+
+    /** Opens the shade, expands the row if needed and clicks the view showing {@code label}. */
+    private boolean pressInShade(String title, String label) {
+        if (!device.openNotification()) sh("cmd statusbar expand-notifications");
+        UiObject2 row = findRow(marker(title), 5000);
+        SystemClock.sleep(800);
+        UiObject2 b = device.findObject(By.text(label));
+        if (b == null && row != null) {
+            toggle(row);
+            SystemClock.sleep(900);
+            b = device.findObject(By.text(label));
+        }
+        if (b == null) {
+            note("not found in the shade: " + printable(label));
+            closeShade();
+            return false;
+        }
+        UiObject2 target = b;
+        UiObject2 parent = b.getParent();
+        if (parent != null && parent.isClickable()) target = parent;
+        target.click();
+        SystemClock.sleep(600);
+        closeShade();
+        return true;
+    }
+
+    private UiObject2 findPill(String title) {
+        if (!device.openNotification()) sh("cmd statusbar expand-notifications");
+        findRow(marker(title), 4000);
+        SystemClock.sleep(500);
+        return device.findObject(By.res(ctx.getPackageName(), "ws_pill_box"));
+    }
+
+    private boolean pressPill(String title) {
+        UiObject2 pill = findPill(title);
+        if (pill == null) {
+            // the row opened expanded: collapse it to reach the pill
+            UiObject2 row = findRow(marker(title), 1000);
+            if (row != null) toggle(row);
+            SystemClock.sleep(800);
+            pill = device.findObject(By.res(ctx.getPackageName(), "ws_pill_box"));
+        }
+        if (pill == null) {
+            closeShade();
+            return false;
+        }
+        pill.click();
+        SystemClock.sleep(600);
+        closeShade();
+        return true;
+    }
+
+    private String pillText(String title) {
+        UiObject2 pill = findPill(title);
+        UiObject2 t = pill != null ? pill.findObject(By.res(ctx.getPackageName(), "ws_pill")) : null;
+        String s = t != null ? t.getText() : "";
+        closeShade();
+        return s != null ? s : "";
+    }
+
+    /** The shade shows {@code text} somewhere on our card. */
+    private boolean cardShows(String text) {
+        if (!device.openNotification()) sh("cmd statusbar expand-notifications");
+        SystemClock.sleep(900);
+        boolean found = device.hasObject(By.text(text));
+        closeShade();
+        return found;
+    }
+
+    // =========================================================================================
+    // The session's queue (what JS would replay)
+    // =========================================================================================
+
+    private static JSONArray commands() {
+        JSONArray a = WorkoutSession.restore(ctx).optJSONArray("commands");
+        return a != null ? a : new JSONArray();
+    }
+
+    private static boolean hasCommand(String c, String id, Double r) {
+        JSONArray a = commands();
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject o = a.optJSONObject(i);
+            if (o == null || !c.equals(o.optString("c"))) continue;
+            if (id != null && !id.equals(o.optString("id"))) continue;
+            if (r != null && Math.abs(o.optDouble("r", Double.NaN) - r) > 1e-6) continue;
+            return true;
+        }
+        return false;
+    }
+
+    private static int countCommands(String c) {
+        JSONArray a = commands();
+        int n = 0;
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject o = a.optJSONObject(i);
+            if (o != null && c.equals(o.optString("c"))) n++;
+        }
+        return n;
+    }
+
+    private static String sessionId() {
+        JSONObject p = WorkoutSession.restore(ctx).optJSONObject("plan");
+        return p != null ? p.optString("sessionId") : "";
+    }
+
+    /** A string of the plan's language (the card's words). */
+    private static String string(String key, Object... args) {
+        return new WorkoutNotifications.AndroidStrings(ctx, plan).get(key, args);
+    }
+
+    private static String staticString(Class<?> c, String field) {
+        try {
+            Object v = c.getField(field).get(null);
+            return v instanceof String ? (String) v : null;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    private void startActivityCard(boolean paused) throws Exception {
+        long now = System.currentTimeMillis();
+        JSONObject a = new JSONObject();
+        Workout.put(a, "sid", "notif-shots-activity-" + now);
+        Workout.put(a, "type", "run");
+        Workout.put(a, "label", "he".equals(plan) ? "ריצה" : "Run");
+        Workout.put(a, "startedAt", now - 23L * 60_000L);
+        Workout.put(a, "locale", plan);
+        Workout.put(a, "notificationStyle", "auto");
+        check(LiveActivityNotifications.start(ctx, a), "activity started");
+        if (paused) LiveActivityNotifications.onCommand(ctx, a.optString("sid"), LiveActivityNotifications.C_PAUSE);
+        waitForNotification(LiveActivityNotifications.ID_CARD, 4000);
+        SystemClock.sleep(600);
+        note(describeActive());
+        expectChannel(LiveActivityNotifications.ID_CARD, LiveActivityNotifications.CH_ACTIVITY, NotificationManager.IMPORTANCE_DEFAULT);
+        activitySid = a.optString("sid");
     }
 
     // =========================================================================================
@@ -948,21 +1631,24 @@ public class NotificationShotsTest {
     }
 
     // =========================================================================================
-    // The workout (plan + snapshots as src/features/focus/sessionPlan.ts builds them)
+    // The workout (plan + snapshots as src/features/focus/sessionPlan.ts builds them, v3)
     // =========================================================================================
 
     static final class Workout {
 
         private Workout() {}
 
-        /** he, en, sets, kg (null = none), per hand, reps (null = timed), seconds (timed), rest after each set. */
+        static final int BENCH = 0;
+        static final int FLY = 1;
+        static final int LONGEST = 2;
+        static final int PLANK = 3;
+
+        /** he, en, sets, kg (null = none), reps (null = timed), seconds (timed), rest, memo, increment. Real names (§0 example data). */
         private static final Object[][] EXERCISES = {
-            { "לחיצת חזה במוט על ספסל שטוח", "Flat barbell bench press", 4, 80.0, false, 8, null, 90 },
-            { "לחיצת כתפיים עם משקולות", "Dumbbell shoulder press", 3, 22.0, true, 10, null, 75 },
-            { "חתירה בכבל בישיבה", "Seated cable row", 3, 60.0, false, 12, null, 75 },
-            { "פולי עליון באחיזה רחבה", "Wide-grip lat pulldown", 3, 55.0, false, 10, null, 75 },
-            { "כפיפת מרפקים עם מוט", "Barbell curl", 3, 30.0, false, 12, null, 60 },
-            { "פלאנק", "Plank", 3, null, false, null, 45, 45 },
+            { "לחיצת חזה במוט על ספסל שטוח", "Barbell Bench Press", 4, 80.0, 8, null, 180, "מושב 3 · אחיזה רחבה", 2.5 },
+            { "פרפר הפוך בפולי", "Cable Reverse Fly", 3, 15.0, 12, null, 90, "גובה פולי 14 · מושב 3", 2.5 },
+            { "הרחקת כתפיים לצדדים בשני פולים תחתונים", "Bilateral Cable Lateral Raise", 3, 7.5, 15, null, 75, "", 1.25 },
+            { "פלאנק", "Plank", 3, null, null, 45, 45, "", null },
         };
         /** Rest between two exercises. */
         private static final int REST_BETWEEN = 120;
@@ -974,6 +1660,17 @@ public class NotificationShotsTest {
             return n;
         }
 
+        static String memo(int ex) {
+            return (String) EXERCISES[ex][7];
+        }
+
+        /** Sets logged before set {@code setNo} of exercise {@code ex} (the walk is in order). */
+        static int setsBefore(int ex, int setNo) {
+            int n = 0;
+            for (int e = 0; e < ex; e++) n += (Integer) EXERCISES[e][2];
+            return n + setNo - 1;
+        }
+
         static JSONObject text(String he, String en) {
             JSONObject o = new JSONObject();
             put(o, "he", he);
@@ -981,18 +1678,19 @@ public class NotificationShotsTest {
             return o;
         }
 
-        /** weightLabel(): "80 ק״ג" / "80 kg", "22 ק״ג לכל יד" / "22 kg/hand", "" for none. */
-        static JSONObject weightLabel(Double kg, boolean perHand) {
+        /** weightLabel(): "80 ק״ג" / "80 kg", "" for none. */
+        static JSONObject weightLabel(Double kg) {
             if (kg == null) return text("", "");
             String n = kg == Math.floor(kg) ? String.valueOf(kg.longValue()) : String.valueOf(kg);
-            return text(n + " " + KG_HE + (perHand ? " לכל יד" : ""), n + " kg" + (perHand ? "/hand" : ""));
+            return text(n + " " + KG_HE, n + " kg");
         }
 
-        /**
-         * The remaining walk from exercise {@code fromEx} (0-based), set {@code fromSet} (1-based):
-         * the cursor set first. {@code setsDone} sets are logged (all before the cursor).
-         */
-        static JSONObject plan(String locale, long now, int fromEx, int fromSet, int setsDone) {
+        static JSONObject plan(String locale, long now, int fromEx, int fromSet) {
+            return plan(locale, now, fromEx, fromSet, "auto");
+        }
+
+        /** The remaining walk from exercise {@code fromEx}, set {@code fromSet} (the cursor set first). */
+        static JSONObject plan(String locale, long now, int fromEx, int fromSet, String style) {
             JSONArray steps = new JSONArray();
             for (int e = fromEx; e < EXERCISES.length; e++) {
                 Object[] ex = EXERCISES[e];
@@ -1012,22 +1710,26 @@ public class NotificationShotsTest {
                     put(st, "setCount", count);
                     put(st, "kind", "normal");
                     put(st, "weightKg", ex[3] != null ? ex[3] : JSONObject.NULL);
-                    put(st, "weightLabel", weightLabel((Double) ex[3], (Boolean) ex[4]));
-                    put(st, "reps", ex[5] != null ? ex[5] : JSONObject.NULL);
-                    put(st, "durationSec", ex[6] != null ? ex[6] : JSONObject.NULL);
-                    put(st, "restAfterSec", last ? 0 : lastOfExercise ? REST_BETWEEN : (Integer) ex[7]);
+                    put(st, "weightLabel", weightLabel((Double) ex[3]));
+                    put(st, "reps", ex[4] != null ? ex[4] : JSONObject.NULL);
+                    put(st, "durationSec", ex[5] != null ? ex[5] : JSONObject.NULL);
+                    put(st, "restAfterSec", last ? 0 : lastOfExercise ? REST_BETWEEN : (Integer) ex[6]);
+                    put(st, "memo", ex[7]);
+                    put(st, "superset", false);
+                    put(st, "targetReps", ex[4] != null ? (Integer) ex[4] : JSONObject.NULL);
+                    put(st, "incrementKg", ex[8] != null ? ex[8] : JSONObject.NULL);
                     steps.put(st);
                 }
             }
-            return planWith(locale, now, steps, setsDone);
+            return planWith(locale, now, steps, setsBefore(fromEx, fromSet), style);
         }
 
         /** All sets logged: no steps left. */
         static JSONObject donePlan(String locale, long now) {
-            return planWith(locale, now, new JSONArray(), setsTotal());
+            return planWith(locale, now, new JSONArray(), setsTotal(), "auto");
         }
 
-        private static JSONObject planWith(String locale, long now, JSONArray steps, int setsDone) {
+        private static JSONObject planWith(String locale, long now, JSONArray steps, int setsDone, String style) {
             JSONObject p = new JSONObject();
             put(p, "v", 1);
             put(p, "sessionId", "notif-shots-" + now);
@@ -1041,6 +1743,10 @@ public class NotificationShotsTest {
             put(p, "exerciseCount", EXERCISES.length);
             put(p, "mediaControl", false);
             put(p, "garmin", false);
+            put(p, "notificationStyle", styleArg != null ? styleArg : style);
+            put(p, "garminRecord", false);
+            put(p, "earbudChime", true);
+            put(p, "weekNo", 2);
             JSONArray sets = new JSONArray();
             int left = setsDone;
             for (Object[] ex : EXERCISES) {
@@ -1056,18 +1762,8 @@ public class NotificationShotsTest {
             return p;
         }
 
-        static JSONObject snapshot(
-            String phase,
-            long phaseStartedAt,
-            Long restEndsAt,
-            Integer restSec,
-            Integer pendingReps,
-            Double pendingWeightKg,
-            JSONObject logged,
-            int setsDone,
-            int exerciseNo,
-            long now
-        ) {
+        private static JSONObject snapshot(String phase, long phaseStartedAt, Long restEndsAt, Integer restSec, Integer pendingReps, Double pendingWeightKg,
+                                           JSONObject logged, Long lastLogAt, int setsDone, int exerciseNo, long now) {
             JSONObject s = new JSONObject();
             put(s, "rev", rev++);
             put(s, "nativeSeq", 0);
@@ -1079,19 +1775,33 @@ public class NotificationShotsTest {
             put(s, "pendingReps", pendingReps != null ? pendingReps : JSONObject.NULL);
             put(s, "pendingWeightKg", pendingWeightKg != null ? pendingWeightKg : JSONObject.NULL);
             put(s, "logged", logged != null ? logged : JSONObject.NULL);
+            put(s, "lastLogAt", lastLogAt != null ? lastLogAt : JSONObject.NULL);
             put(s, "setsDone", setsDone);
             put(s, "setsTotal", setsTotal());
             put(s, "exerciseNo", exerciseNo);
+            put(s, "prCount", 0);
             put(s, "updatedAt", now);
             return s;
         }
 
-        /** Rest of {@code restSec} starting now, after set {@code loggedSet} of exercise {@code loggedEx}. */
-        static JSONObject restSnapshot(long now, int restSec, int loggedEx, int loggedSet, int setsDone) {
-            return restSnapshotEnding(now, now + restSec * 1000L, restSec, loggedEx, loggedSet, setsDone);
+        /** READY (GO) on set {@code setNo} of {@code ex}; the walk starts there. */
+        static JSONObject ready(long at, int ex, int setNo, long now) {
+            Object[] e = EXERCISES[ex];
+            return snapshot("ready", at, null, null, (Integer) e[4], (Double) e[3], null, null, setsBefore(ex, setNo), ex + 1, now);
         }
 
-        static JSONObject restSnapshotEnding(long now, long endsAt, int restSec, int loggedEx, int loggedSet, int setsDone) {
+        /** WORKING (a timed hold) on set {@code setNo} of {@code ex}, started at {@code at}. */
+        static JSONObject working(long at, int ex, int setNo, long now) {
+            Object[] e = EXERCISES[ex];
+            return snapshot("working", at, null, null, (Integer) e[4], (Double) e[3], null, null, setsBefore(ex, setNo), ex + 1, now);
+        }
+
+        /** REST of {@code restSec} starting at {@code at}, after set {@code loggedSet} of {@code loggedEx} with {@code reps}. */
+        static JSONObject rest(long at, int restSec, int loggedEx, int loggedSet, int reps, long now) {
+            return restEnding(at, at + restSec * 1000L, restSec, loggedEx, loggedSet, reps, now);
+        }
+
+        static JSONObject restEnding(long at, long endsAt, int restSec, int loggedEx, int loggedSet, int reps, long now) {
             Object[] ex = EXERCISES[loggedEx];
             JSONObject logged = new JSONObject();
             put(logged, "setId", "e" + loggedEx + "s" + loggedSet);
@@ -1099,19 +1809,23 @@ public class NotificationShotsTest {
             put(logged, "setNo", loggedSet);
             put(logged, "setCount", (Integer) ex[2]);
             put(logged, "durationSec", JSONObject.NULL);
-            // The cursor is the upcoming set: the next one of this exercise, or the next exercise.
-            int cursorEx = loggedSet < (Integer) ex[2] ? loggedEx : loggedEx + 1;
-            return snapshot("rest", now, endsAt, restSec, (Integer) ex[5], (Double) ex[3], logged, setsDone, cursorEx + 1, now);
+            put(logged, "exerciseIndex", loggedEx);
+            put(logged, "reps", reps);
+            put(logged, "weightKg", ex[3] != null ? ex[3] : JSONObject.NULL);
+            put(logged, "source", "app");
+            boolean lastOfExercise = loggedSet >= (Integer) ex[2];
+            int cursorEx = lastOfExercise ? loggedEx + 1 : loggedEx;
+            Object[] next = EXERCISES[Math.min(cursorEx, EXERCISES.length - 1)];
+            return snapshot("rest", at, endsAt, restSec, (Integer) next[4], (Double) next[3], logged, at, setsBefore(loggedEx, loggedSet) + 1, cursorEx + 1, now);
         }
 
-        static JSONObject doneSnapshot(long now) {
-            return snapshot("done", now, null, null, null, null, null, setsTotal(), EXERCISES.length, now);
+        static JSONObject done(long now) {
+            return snapshot("done", now, null, null, null, null, null, null, setsTotal(), EXERCISES.length, now);
         }
 
         /**
-         * The rest timer as src/features/timer/sync.ts starts it from the classic workout view:
-         * title "Rest · {exercise}", body = the next set (nextSetText, bidi-wrapped in Hebrew),
-         * the localized button labels and the alert mode "standard".
+         * The rest timer as src/features/timer/sync.ts starts it from the classic workout view
+         * (v2 strings, isolates in the body: the v3 card must show them as plain text).
          */
         static RestTimerNotifications.Patch timerPatch(String locale, long endsAt, int totalSec) {
             boolean he = "he".equals(locale);
@@ -1124,37 +1838,21 @@ public class NotificationShotsTest {
             p.totalSec = totalSec;
             p.title = he ? "מנוחה · " + EXERCISES[0][0] : "Rest · " + EXERCISES[0][1];
             p.body = he
-                ? "סט 3 · " + rli + lri + "80" + pdi + nbsp + KG_HE + nbsp + "×" + nbsp + "8" + pdi
-                : "Set 3 · 80" + nbsp + "kg" + nbsp + "×" + nbsp + "8";
+                ? "הבא: סט 3 · " + rli + lri + "80" + pdi + nbsp + KG_HE + nbsp + "×" + nbsp + "8" + pdi
+                : "Next: set 3 · 80" + nbsp + "kg" + nbsp + "×" + nbsp + "8";
             p.alertMode = RestTimerNotifications.MODE_STANDARD;
             p.vibrate = true;
             p.stepSec = 15;
             p.accentColor = "#f6d236";
+            p.locale = locale;
+            p.notificationStyle = styleArg != null ? styleArg : "auto";
             JSONObject s = new JSONObject();
-            if (he) {
-                put(s, "minus", lri + "−15" + pdi + " שנ׳");
-                put(s, "plus", lri + "+15" + pdi + " שנ׳");
-                put(s, "skip", "דילוג");
-                put(s, "finishedTitle", "המנוחה הסתיימה");
-                put(s, "channelCountdown", "טיימר מנוחה");
-                put(s, "channelCountdownDesc", "ספירה לאחור חיה בזמן המנוחה");
-                put(s, "channelDone", "סוף המנוחה");
-                put(s, "channelDoneDesc", "צליל ורטט בסוף המנוחה, לפי מצב הצלצול");
-            } else {
-                put(s, "minus", lri + "−15 s" + pdi);
-                put(s, "plus", lri + "+15 s" + pdi);
-                put(s, "skip", "Skip");
-                put(s, "finishedTitle", "Rest over");
-                put(s, "channelCountdown", "Rest timer");
-                put(s, "channelCountdownDesc", "Live countdown while you rest");
-                put(s, "channelDone", "Rest over");
-                put(s, "channelDoneDesc", "Sound and vibration when rest ends; follows the ringer mode");
-            }
+            put(s, "finishedTitle", he ? "המנוחה הסתיימה" : "Rest over");
             p.strings = s;
             return p;
         }
 
-        private static void put(JSONObject o, String k, Object v) {
+        static void put(JSONObject o, String k, Object v) {
             try {
                 o.put(k, v);
             } catch (JSONException e) {
