@@ -73,6 +73,9 @@ import {
   type PastSetValues,
 } from './data'
 import { EnergySheet } from './components/EnergySheet'
+import { SessionHeartRate } from './components/SessionHeartRate'
+import { hrStrings } from './hrStrings'
+import { deviceEnergy } from './lib/deviceEnergy'
 import { DateTimeSheet, NotesSheet } from './components/SessionSheets'
 import { SetEditorSheet, type SetEditorTarget } from './components/SetEditorSheet'
 import { historyStrings } from './strings'
@@ -96,6 +99,7 @@ const valuesOf = (x: Pick<WorkoutSet, 'kind' | 'weightKg' | 'reps' | 'durationSe
 
 export default function SessionDetailPage() {
   const s = useStrings(historyStrings)
+  const h = useStrings(hrStrings)
   const c = useStrings(common)
   const { locale, text } = useL()
   const { sessionId } = useParams<{ sessionId: string }>()
@@ -193,6 +197,8 @@ export default function SessionDetailPage() {
   const bwGhost = bwAt(session.startedAt)
   const linked = (warmups ?? []).filter((a) => a.endedAt != null)
   const energy = sessionEnergy(session, sets, groupOf, bwAt, linked)
+  // v3 (decision 17): a device's calories (Garmin, resting removed) are the headline when there are any.
+  const device = deviceEnergy(session, session.bodyweightKg ?? bwAt(session.startedAt))
 
   const openSet = (set: WorkoutSet, number: number) => {
     tap()
@@ -279,14 +285,14 @@ export default function SessionDetailPage() {
         <Duration seconds={summary.durationMs / 1000} format="minutes" className="text-ink" />
         <span>{s.sets(summary.workingSets)}</span>
         {summary.volumeKg > 0 && <Num value={fmt.value('volume', fmt.toUnit('volume', summary.volumeKg))} unit={unit} />}
-        {energy && (
+        {(energy || device?.active != null) && (
           <button
             type="button"
-            aria-label={s.energyOpen}
+            aria-label={device?.active != null ? h.energyOpenDevice : s.energyOpen}
             onClick={() => setSheet('energy')}
             className="press hit-44 inline-flex items-center gap-1 rounded-sm text-ink-2 underline decoration-control decoration-dotted underline-offset-4"
           >
-            <Kcal value={energy.kcal} />
+            {device?.active != null ? <Num value={device.active} unit={h.kcal} /> : energy && <Kcal value={energy.kcal} />}
             <InfoIcon aria-hidden size={16} className="text-ink-3" />
           </button>
         )}
@@ -366,6 +372,8 @@ export default function SessionDetailPage() {
           ))}
         </ListGroup>
       )}
+
+      <SessionHeartRate session={session} sets={sets} exerciseName={(id) => text(lookup(id).name)} />
 
       <div className="mt-8">
         <ListGroup title={s.details}>
@@ -500,12 +508,13 @@ export default function SessionDetailPage() {
         onSave={(v) => void updateSession(session.id, { notes: v || undefined })}
       />
 
-      {energy && (
+      {(energy || device?.active != null) && (
         <EnergySheet
           open={sheet === 'energy'}
           onOpenChange={(o) => setSheet(o ? 'energy' : null)}
           energy={energy}
           bodyweightKg={session.bodyweightKg ?? bwAt(session.startedAt)}
+          device={device}
         />
       )}
 
