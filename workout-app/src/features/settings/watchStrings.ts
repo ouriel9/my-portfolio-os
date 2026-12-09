@@ -30,6 +30,16 @@ export const watchStrings = defineStrings({
       'Play / pause on the watch, headphones or lock screen starts and finishes sets, and Next ends the rest. During a workout these buttons stop controlling music.',
     watchLanguage: 'Watch language',
     watchLanguageHelp: 'Exercise names on the watch. Some watch fonts have no Hebrew letters.',
+    // v3 (Garmin 2b, V3-SPEC §10.2 row 22; decisions 16, 21)
+    recordGarmin: 'Save workouts to Garmin Connect',
+    recordGarminHelp:
+      "The watch records heart rate and calories and saves the workout to Garmin Connect. While Spotter records, Garmin has no rep counting, Sets tab or muscle map; to keep those, turn this off and start Garmin's own Strength activity on the watch.",
+    watchHr: 'Heart rate from the watch',
+    watchHrHelp: 'Heart rate and calories show during the workout and are saved with it.',
+    askOpen: 'Ask the watch to open Spotter',
+    askOpenHelp: "If Spotter isn't open on the watch 20 seconds into a workout, the watch shows a prompt to open it. Once per workout.",
+    watchAppOld: 'Update the watch app to record to Garmin',
+    watchAppOldHelp: 'The Spotter app on the watch is an older version: it shows the sets but cannot record. Copy the new version to GARMIN/APPS on the watch.',
   },
   he: {
     workoutScreen: 'מסך האימון',
@@ -55,5 +65,14 @@ export const watchStrings = defineStrings({
       'הפעלה והשהיה בשעון, באוזניות או במסך הנעילה מתחילות ומסיימות סטים, ו״הבא״ מסיים את המנוחה. בזמן אימון הכפתורים האלה לא שולטים במוזיקה.',
     watchLanguage: 'שפת השעון',
     watchLanguageHelp: 'שמות התרגילים בשעון. בחלק מהשעונים אין גופן עברי.',
+    recordGarmin: 'שמירת אימונים ב-Garmin Connect',
+    recordGarminHelp:
+      'השעון מקליט דופק וקלוריות ושומר את האימון ב-Garmin Connect. בזמן שספוטר מקליט, אין ב-Garmin ספירת חזרות, לשונית סטים ומפת שרירים. כדי לקבל אותם, אפשר לכבות כאן ולהפעיל בשעון את ״אימון כוח״ של Garmin.',
+    watchHr: 'דופק מהשעון',
+    watchHrHelp: 'הדופק והקלוריות מוצגים בזמן האימון ונשמרים איתו.',
+    askOpen: 'בקשה מהשעון לפתוח את ספוטר',
+    askOpenHelp: 'אם ספוטר לא פתוח בשעון 20 שניות אחרי תחילת האימון, השעון מציג בקשה לפתוח אותו. פעם אחת בכל אימון.',
+    watchAppOld: 'כדי להקליט ב-Garmin צריך לעדכן את אפליקציית השעון',
+    watchAppOldHelp: 'אפליקציית ספוטר בשעון ישנה: היא מציגה את הסטים אבל לא מקליטה. צריך להעתיק את הגרסה החדשה לתיקייה GARMIN/APPS בשעון.',
   },
 })
