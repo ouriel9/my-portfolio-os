@@ -8,17 +8,20 @@ import { addDays, calendarDaysBetween, dayKey, startOfDay, startOfWeek } from '@
 import { isLifting } from '@/core/kinds'
 import { suggestNext, type SessionSets, type Suggestion } from '@/core/progression'
 import { nextWorkout } from '@/core/rotation'
-import type { Activity, ExerciseDef, Program, ProgramWorkout, Session, Units } from '@/core/types'
+import type { Activity, ExerciseDef, Program, ProgramWorkout, Session, StretchRoutine, Units } from '@/core/types'
 import { deloadFloorOf, suggestionIncrementKg } from '@/features/workout/suggest'
 import {
   activitiesOn,
   missedWorkout,
   nextTrainingDay,
+  stretchDay,
   todayPlan,
   trainedOn,
+  weekdayOf,
   type ActivityRef,
   type PlanHistory,
   type ScheduledDay,
+  type StretchDay,
 } from '@/features/schedule/schedule'
 
 /** Days without any finished lifting session before the "welcome back" note shows (activities never reset it, §4.5). */
@@ -282,6 +285,8 @@ export interface WeekDay {
   dots: WeekDot[]
   /** v3: stand-alone activities started that day (the activity mark; §6.3). Never dots. */
   activities: ActivityRef[]
+  /** v3 (phase 4): the routines planned that weekday and whether a stretch session was done (§6.3). Never dots. */
+  stretch?: StretchDay
 }
 
 /**
@@ -294,12 +299,14 @@ export function buildWeek(
   now = Date.now(),
   weekStartsOn: 0 | 1 = 0,
   activities?: readonly Pick<Activity, 'id' | 'type' | 'startedAt' | 'endedAt' | 'durationSec' | 'label' | 'variant' | 'sessionId'>[],
+  routines?: readonly Pick<StretchRoutine, 'id' | 'days' | 'hidden'>[],
 ): WeekDay[] {
   const first = startOfWeek(now, weekStartsOn)
   const today = startOfDay(now)
   const days: WeekDay[] = Array.from({ length: 7 }, (_, i) => {
     const start = addDays(first, i)
-    return { start, isToday: start === today, isFuture: start > today, dots: [], activities: activitiesOn(activities, dayKey(start)) }
+    const stretch = stretchDay(routines, sessions, dayKey(start), weekdayOf(start))
+    return { start, isToday: start === today, isFuture: start > today, dots: [], activities: activitiesOn(activities, dayKey(start)), ...(stretch ? { stretch } : {}) }
   })
   const sorted = sessions.filter(isLifting).sort((a, b) => a.startedAt - b.startedAt)
   for (const s of sorted) {
