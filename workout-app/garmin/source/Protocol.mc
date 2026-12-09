@@ -122,6 +122,15 @@ module Proto {
         return m;
     }
 
+    // Auto pace UP: the new total `v` (s) for the set `sk`, and `ph` the phase it was pressed in
+    // ("w" the hold, "r" the countdown before it; V3-CONTRACTS §14.3), so a +10 s meant for the
+    // countdown cannot land on the hold the phone started meanwhile.
+    function holdCmd(v as Number, rv as Number, sk as Number, inHold as Boolean) {
+        var m = cmdSk("hold", v, rv, sk);
+        m.put("ph", inHold ? "w" : "r");
+        return m;
+    }
+
     // A heart-rate batch (V3-SPEC §5.3): one bpm a second from offset `o` (s) of segment `g`,
     // 0 = no reading; `e` = ms since the segment began, at sending; `kc` = kcal so far.
     function hr(sid as String, g as Number, o as Number, h as Array<Number>, e as Number,
@@ -149,14 +158,14 @@ module Proto {
         return null;
     }
 
-    // Both are `hold` commands for the same set (`sk`). isCmd checked that both are
-    // dictionaries; the casts tell the type checker (container access on an untyped value).
+    // Both are `hold` commands for the same set (`sk`) and phase (`ph`). isCmd checked that both
+    // are dictionaries; the casts tell the type checker (container access on an untyped value).
     function isHoldFor(a, b) as Boolean {
         if (isCmd(a, "hold") && isCmd(b, "hold")) {
             var da = a as Dictionary;
             var db = b as Dictionary;
             var ka = numOrNull(da["sk"]);
-            return ka != null && ka == numOrNull(db["sk"]);
+            return ka != null && ka == numOrNull(db["sk"]) && str(da["ph"], "").equals(str(db["ph"], ""));
         }
         return false;
     }

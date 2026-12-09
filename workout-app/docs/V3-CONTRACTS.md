@@ -713,7 +713,7 @@ these rules; the requests are in `docs/v3-requests/focus-app.md`.
 |---|---|---|
 | `pause` | — | working or rest, not paused → `pausedAt = at`. No undo entry |
 | `resume` | — | paused → `phaseStartedAt` and `restEndsAt` move by `at − pausedAt`; `pausedAt` cleared. No undo entry |
-| `setHold` | `v` (total seconds, 1–3600), `id` | cursor on `id`; working → `holdSec = v`; rest → `restSec = v`, `restEndsAt = phaseStartedAt + v·1000`. Equal value → no-op. No undo entry |
+| `setHold` | `v` (total seconds, 1–3600), `id`, optional `ph` (`'w'` \| `'r'`) | cursor on `id`; with `ph`, only in that phase (`'w'` working, `'r'` rest), else a no-op; working → `holdSec = v`; rest → `restSec = v`, `restEndsAt = phaseStartedAt + v·1000`. Equal value → no-op. No undo entry |
 | `autoEnd` | `id` | cursor on `id`, working, not paused → TAP's finish (one undo entry, as TAP) at `min(at, phaseStartedAt + target·1000)` |
 | `autoStart` | `id` | cursor on `id`, rest, not paused → TAP's start at `min(at, restEndsAt)` |
 
@@ -738,8 +738,11 @@ these rules; the requests are in `docs/v3-requests/focus-app.md`.
   one boundary on its own while its `ae` / `as` is on the way (not into a countdown of 0 s, nor a hold
   of unknown length). A countdown it rolled into sends no `as` of its own: its `sk` is the phone's to
   name. No `nx` / `nrs` after the last hold.
-- **watch → phone**: `pause`, `resume` → the commands of the same name; `hold {v, sk}` → `setHold {v,
-  id}`; `ae {sk}` → `autoEnd {id}`; `as {sk}` → `autoStart {id}`. `sk` maps to the set id through the
+- **watch → phone**: `pause`, `resume` → the commands of the same name; `hold {v, sk, ph}` → `setHold {v,
+  id, ph}` (`ph`: `'w'` when UP was pressed in the hold, `'r'` in the countdown before it; a +10 s
+  meant for the countdown that arrives after the phone auto-started that hold changes nothing, and
+  the other way round; a watch app without `ph` keeps the cursor-phase rule; the watch's queue
+  coalesces only a newer `hold` for the same `sk` and `ph`); `ae {sk}` → `autoEnd {id}`; `as {sk}` → `autoStart {id}`. `sk` maps to the set id through the
   plan the phone holds; an unknown `sk` drops the command. `rv` drops duplicates as before.
 
 ### 14.4 The card (WorkoutCopy, CLASSIC and LIVE)

@@ -843,15 +843,20 @@ final class WorkoutSession {
      * {@code hasW}; null = bodyweight). Applied through the mirror, queued for JS, emitted.
      */
     static void press(Context ctx, String c, Double v, String id, Double r, Double w, boolean hasW, String source, String sessionId) {
-        pressInternal(host(ctx), c, v, id, r, w, hasW, source, sessionId);
+        pressInternal(host(ctx), c, v, id, r, w, hasW, source, sessionId, null);
+    }
+
+    /** A watch press; {@code ph}: the phase a {@code setHold} was meant for (V3-CONTRACTS §14.2). */
+    static void pressWatch(Context ctx, String c, Double v, String id, Double r, String ph) {
+        pressInternal(host(ctx), c, v, id, r, null, false, WorkoutMirror.SRC_WATCH, null, ph);
     }
 
     /** A card button or pill (the receiver): the press, and the vibration it earned. */
     static int pressFromCard(Context ctx, String c, Double v, String id, Double r, Double w, boolean hasW, String sessionId) {
-        return pressInternal(host(ctx), c, v, id, r, w, hasW, WorkoutMirror.SRC_NOTIFICATION, sessionId);
+        return pressInternal(host(ctx), c, v, id, r, w, hasW, WorkoutMirror.SRC_NOTIFICATION, sessionId, null);
     }
 
-    private static int pressInternal(Host h, String c, Double v, String id, Double r, Double w, boolean hasW, String source, String sessionId) {
+    private static int pressInternal(Host h, String c, Double v, String id, Double r, Double w, boolean hasW, String source, String sessionId, String ph) {
         if (c == null) return FEEDBACK_NONE;
         WorkoutMirror.Command cmd;
         int feedback;
@@ -874,7 +879,7 @@ final class WorkoutSession {
                 return "dismissed".equals(id) ? FEEDBACK_NONE : FEEDBACK_CLICK;
             }
             String before = fingerprint();
-            cmd = mirror.press(c, v, id, r, w, hasW, now, source);
+            cmd = mirror.press(c, v, id, r, w, hasW, now, source, ph);
             if (cmd == null) return FEEDBACK_NONE;
             boolean changed = !before.equals(fingerprint());
             feedback = !changed ? FEEDBACK_NONE : WorkoutMirror.C_UNDO.equals(c) ? FEEDBACK_DOUBLE : FEEDBACK_CLICK;

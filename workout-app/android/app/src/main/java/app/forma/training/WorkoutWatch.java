@@ -294,6 +294,8 @@ final class WorkoutWatch {
         final Integer sk;
         /** 'hello' from a v3 watch app: its protocol feature level ({@code av}); null from a v2 one. */
         Integer av;
+        /** 'hold': the phase the +10 s was meant for ('w' hold, 'r' countdown); null from an older watch app. */
+        String ph;
         /** 'hr' only. */
         Hr hr;
         /** 'rec' only. */
@@ -339,7 +341,7 @@ final class WorkoutWatch {
 
         /** Same command, same value, same set, same state revision (duplicate delivery). */
         boolean sameAs(Message o) {
-            return o != null && type.equals(o.type) && WorkoutMirror.same(c, o.c) && WorkoutMirror.same(v, o.v) && WorkoutMirror.same(sk, o.sk) && rv == o.rv;
+            return o != null && type.equals(o.type) && WorkoutMirror.same(c, o.c) && WorkoutMirror.same(v, o.v) && WorkoutMirror.same(sk, o.sk) && WorkoutMirror.same(ph, o.ph) && rv == o.rv;
         }
     }
 
@@ -431,7 +433,11 @@ final class WorkoutWatch {
                 // auto pace UP (V3-SPEC §5.4): the new total in seconds for the set sk names (absolute, X16)
                 Integer sk = stepKeyOf(m.get("sk"));
                 if (sk == null || v == null || v.doubleValue() < 1) return null;
-                return new Message("cmd", WorkoutMirror.C_SET_HOLD, (double) Math.round(v.doubleValue()), rev, null, null, sk);
+                Message hold = new Message("cmd", WorkoutMirror.C_SET_HOLD, (double) Math.round(v.doubleValue()), rev, null, null, sk);
+                // the phase it was pressed in (V3-CONTRACTS §14.3); anything else reads as absent
+                Object ph = m.get("ph");
+                if (WorkoutMirror.PH_HOLD.equals(ph) || WorkoutMirror.PH_COUNTDOWN.equals(ph)) hold.ph = (String) ph;
+                return hold;
             }
             case "ae":
             case "as": {

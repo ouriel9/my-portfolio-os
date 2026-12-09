@@ -71,6 +71,9 @@ final class WorkoutMirror {
     static final String C_NEXT = "next";
     /** Stretch auto pace (V3-CONTRACTS §14.2): freeze the hold or countdown ({@code at}). */
     static final String C_PAUSE = "pause";
+    /** {@code setHold}'s phase key {@code ph} (the watch's hold command): the hold, or the countdown before it. */
+    static final String PH_HOLD = "w";
+    static final String PH_COUNTDOWN = "r";
     /** Auto pace: go on, the hold or countdown moved by the pause. */
     static final String C_RESUME = "resume";
     /** Auto pace: the hold's (or countdown's) new total in seconds ({@code v}, absolute), for set {@code id}. */
@@ -402,12 +405,22 @@ final class WorkoutMirror {
         /** v3: weight ({@code next}); meaningful only when {@link #hasW} (null = bodyweight). */
         final Double w;
         final boolean hasW;
+        /**
+         * {@code setHold} from the watch: the phase the +10 s was meant for ({@link #PH_HOLD} or
+         * {@link #PH_COUNTDOWN}); null applies it to either (V3-CONTRACTS §14.2).
+         */
+        final String ph;
 
         Command(String c, Double v, long at, long seq, String source) {
             this(c, v, null, null, null, false, at, seq, source);
         }
 
         Command(String c, Double v, String id, Double r, Double w, boolean hasW, long at, long seq, String source) {
+            this(c, v, id, r, w, hasW, at, seq, source, null);
+        }
+
+        Command(String c, Double v, String id, Double r, Double w, boolean hasW, long at, long seq, String source, String ph) {
+            this.ph = PH_HOLD.equals(ph) || PH_COUNTDOWN.equals(ph) ? ph : null;
             this.c = c;
             this.v = v;
             this.id = id != null && !id.isEmpty() ? id : null;
@@ -620,13 +633,18 @@ final class WorkoutMirror {
 
     /** v3: a press with the set id and the {@code r} / {@code w} fields of NativeCommand. */
     Command press(String c, Double v, String id, Double r, Double w, boolean hasW, long at, String source) {
+        return press(c, v, id, r, w, hasW, at, source, null);
+    }
+
+    /** {@code ph}: the phase a watch {@code setHold} was meant for (see {@link Command#ph}). */
+    Command press(String c, Double v, String id, Double r, Double w, boolean hasW, long at, String source, String ph) {
         if (!active() || !isCommand(c)) return null;
         // An auto edge counts at its due time, so JS's AUTO {at} logs exactly the target (§14.2).
         Long due = C_AUTO_END.equals(c) || C_AUTO_START.equals(c) ? autoDue(c, id) : null;
         if (due != null && due < at) at = due;
         long seq = Math.max(lastSeq, js.nativeSeq) + 1;
         lastSeq = seq;
-        Command cmd = new Command(c, v, id, r, w, hasW, at, seq, isSource(source) ? source : SRC_NOTIFICATION);
+        Command cmd = new Command(c, v, id, r, w, hasW, at, seq, isSource(source) ? source : SRC_NOTIFICATION, ph);
         log.add(cmd);
         apply(cmd);
         return cmd;
@@ -680,7 +698,7 @@ final class WorkoutMirror {
                 changed = resume(cmd.at);
                 break;
             case C_SET_HOLD:
-                changed = cmd.v != null && cmd.id != null && setHold(cmd.id, cmd.v);
+                changed = cmd.v != null && cmd.id != null && setHold(cmd.id, cmd.v, cmd.ph);
                 break;
             case C_AUTO_END:
             case C_AUTO_START: {
@@ -1087,9 +1105,13 @@ final class WorkoutMirror {
     /**
      * SET_HOLD (absolute, X16): only while the cursor is on {@code setId}. In a hold it sets the
      * target; in a countdown it sets the countdown's length from its start. Equal value: no-op.
+     * {@code ph} (the watch's phase key): only in that phase, so a +10 s pressed in the countdown
+     * cannot land on the hold the phone auto-started meanwhile (V3-CONTRACTS §14.2).
      */
-    private boolean setHold(String setId, double v) {
+    private boolean setHold(String setId, double v, String ph) {
         if (!cursorIs(setId) || !autoNow()) return false;
+        if (PH_HOLD.equals(ph) && !WORKING.equals(cur.phase)) return false;
+        if (PH_COUNTDOWN.equals(ph) && !REST.equals(cur.phase)) return false;
         int sec = (int) Math.max(1L, Math.min(HOLD_MAX_SEC, Math.round(v)));
         if (WORKING.equals(cur.phase)) {
             Integer was = holdTarget(cur, currentStep());

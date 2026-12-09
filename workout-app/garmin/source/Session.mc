@@ -958,8 +958,8 @@ class Session {
         }
     }
 
-    // UP: 10 s more for the hold or the countdown, sent as the new total (absolute, X16) and
-    // shown at once. Quick presses send 40 then 50 (Link keeps the newest one still queued);
+    // UP: 10 s more for the hold or the countdown, sent as the new total (absolute, X16) with the
+    // phase it is for (ph), and shown at once. Quick presses send 40 then 50 (Link keeps the newest one still queued);
     // the phone's dedupe drops only a repeat of the same total.
     private function addHold(now as Number) as Void {
         var sk = stepKey;
@@ -983,7 +983,7 @@ class Session {
             }
             _restTotal = v;
         }
-        _link.send(Proto.cmdSk("hold", v, rev, sk));
+        _link.send(Proto.holdCmd(v, rev, sk, phase == Proto.PH_WORKING));
         hold(now);
         Feedback.tap();
     }

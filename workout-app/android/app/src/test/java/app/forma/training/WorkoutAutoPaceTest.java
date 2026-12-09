@@ -282,8 +282,43 @@ public class WorkoutAutoPaceTest {
             String id = msg.sk != null ? WorkoutWatch.setIdForStepKey(m.plan(), msg.sk) : null;
             if (msg.sk != null && id == null) return;
             GarminLink.Press p = GarminLink.pressFor(msg);
-            m.press(p.c, p.v, id, p.r, null, false, T0 + now, WorkoutMirror.SRC_WATCH);
+            m.press(p.c, p.v, id, p.r, null, false, T0 + now, WorkoutMirror.SRC_WATCH, msg.ph);
         }
+    }
+
+    @Test
+    public void aCountdownsPlusTenThatArrivesAfterTheAutoStartLeavesTheHoldAlone() {
+        WorkoutMirror m = holding();
+        Link link = new Link();
+        link.deliver(m, cmd("c", "ae", "sk", 0, "rv", 2), 31_000L); // a1 logged: the 10 s countdown before a2
+        assertEquals(WorkoutMirror.REST, m.state().phase);
+        // the phone auto-starts a2's hold; the watch's +10 s for the countdown (10 + 10 = 20 s) was on its way
+        link.deliver(m, cmd("c", "as", "sk", 1, "rv", 3), 41_000L);
+        assertEquals(WorkoutMirror.WORKING, m.state().phase);
+        long rev = m.state().rev;
+        int queued = m.log().size();
+        link.deliver(m, cmd("c", "hold", "v", 20, "sk", 1, "rv", 3, "ph", "r"), 41_200L);
+        assertEquals("queued for JS all the same", queued + 1, m.log().size());
+        assertEquals(WorkoutMirror.PH_COUNTDOWN, m.log().get(m.log().size() - 1).ph);
+        assertEquals("the hold keeps its 30 s", rev, m.state().rev);
+        assertNull(m.state().holdSec);
+        // the same total meant for the hold applies
+        link.deliver(m, cmd("c", "hold", "v", 40, "sk", 1, "rv", 4, "ph", "w"), 42_000L);
+        assertEquals(Integer.valueOf(40), m.state().holdSec);
+        // and an older watch (no ph) keeps today's rule: the phase the cursor is in
+        link.deliver(m, cmd("c", "hold", "v", 50, "sk", 1, "rv", 5), 43_000L);
+        assertEquals(Integer.valueOf(50), m.state().holdSec);
+        // the other way round: the watch rolled into b1's hold on its own (nrs / nd) while the phone
+        // is still in the countdown before it; that hold's +10 s does not stretch the countdown
+        link.deliver(m, cmd("c", "ae", "sk", 1, "rv", 6), 92_000L);
+        assertEquals(WorkoutMirror.REST, m.state().phase);
+        assertEquals("b1", m.currentStep().setId);
+        Long ends = m.state().restEndsAt;
+        link.deliver(m, cmd("c", "hold", "v", 55, "sk", 100, "rv", 7, "ph", "w"), 92_500L);
+        assertEquals(ends, m.state().restEndsAt);
+        assertNull(m.state().holdSec);
+        link.deliver(m, cmd("c", "hold", "v", 25, "sk", 100, "rv", 8, "ph", "r"), 93_000L);
+        assertEquals(Integer.valueOf(25), m.state().restSec);
     }
 
     @Test
@@ -333,6 +368,11 @@ public class WorkoutAutoPaceTest {
         assertEquals(WorkoutMirror.C_SET_HOLD, h.c);
         assertEquals(Double.valueOf(50.0), h.v);
         assertEquals(Integer.valueOf(304), h.sk);
+        assertNull("no phase key from an older watch", h.ph);
+        assertEquals(WorkoutMirror.PH_HOLD, cmd("c", "hold", "v", 50, "sk", 304, "rv", 3, "ph", "w").ph);
+        assertEquals(WorkoutMirror.PH_COUNTDOWN, cmd("c", "hold", "v", 50, "sk", 304, "rv", 3, "ph", "r").ph);
+        assertNull("an unknown phase reads as absent", cmd("c", "hold", "v", 50, "sk", 304, "rv", 3, "ph", "x").ph);
+        assertFalse("another phase is another command", h.sameAs(cmd("c", "hold", "v", 50, "sk", 304, "rv", 3, "ph", "r")));
         assertNull("hold needs its set", cmd("c", "hold", "v", 50, "rv", 3));
         assertNull("and a total ≥ 1 s", cmd("c", "hold", "v", 0, "sk", 304, "rv", 3));
         WorkoutWatch.Message ae = cmd("c", "ae", "sk", 304, "rv", 3);
@@ -457,6 +497,10 @@ public class WorkoutAutoPaceTest {
         assertEquals(WorkoutMirror.C_SET_HOLD, back.get(0).c);
         assertEquals("a1", back.get(0).id);
         assertEquals(Double.valueOf(50.0), back.get(0).v);
+        assertNull(back.get(0).ph);
+        WorkoutMirror.Command phased = new WorkoutMirror.Command(WorkoutMirror.C_SET_HOLD, 50.0, "a1", null, null, false, T0, 5, WorkoutMirror.SRC_WATCH, "r");
+        assertEquals("r", WorkoutSessionJson.command(phased).optString("ph"));
+        assertEquals("r", WorkoutSessionJson.commands(WorkoutSessionJson.commands(Arrays.asList(phased))).get(0).ph);
     }
 
     // ---- the card (V3-CONTRACTS §14.4) ------------------------------------------------------------

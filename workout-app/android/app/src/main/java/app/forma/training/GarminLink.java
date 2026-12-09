@@ -602,7 +602,7 @@ final class GarminLink {
             String id = WorkoutSession.setIdForStepKey(app, m.sk);
             if (id == null) return;
             Press p = pressFor(m);
-            WorkoutSession.press(app, p.c, p.v, id, p.r, null, false, WorkoutMirror.SRC_WATCH, null);
+            WorkoutSession.pressWatch(app, p.c, p.v, id, p.r, m.ph);
             return;
         }
         WorkoutSession.press(app, m.c, m.v, WorkoutMirror.SRC_WATCH, null);
