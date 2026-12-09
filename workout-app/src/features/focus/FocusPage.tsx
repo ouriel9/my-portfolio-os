@@ -21,6 +21,7 @@ import { FocusMain } from './FocusMain'
 import { clearLeaving, isLeaving, leavingUntil } from './leaving'
 import { focusStrings } from './strings'
 import { useFocusController } from './useFocusController'
+import { StretchMain } from './stretch/StretchMain'
 
 export default function FocusPage() {
   const params = useParams<{ view?: string }>()
@@ -47,8 +48,11 @@ function FocusSession({ session, view }: { session: Session; view: 'main' | 'det
   const c = useFocusController(session)
   // v3 (§3.9): the screen stays on per settings.screenAwake (FocusMain: smart / always / off); the
   // details screen is a reading screen and keeps it on while open. Records show on the logged card.
-  useDetailsAwake(view === 'details')
+  const stretch = session.kind === 'stretch'
+  useDetailsAwake(view === 'details' && !stretch)
   if (!c.ready) return <FocusSkeleton />
+  // v3 (d): a guided stretch session has its own screen (V3-SPEC §9.4–9.6) and no details view.
+  if (stretch) return <StretchMain session={session} c={c} />
   return view === 'details' ? <FocusDetails session={session} c={c} /> : <FocusMain session={session} c={c} />
 }
 
