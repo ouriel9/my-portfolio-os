@@ -17,6 +17,9 @@ import {
   scheduleSinceKey,
   type ActiveRecord,
 } from '@/features/schedule/schedule'
+// Device-local timer preference (localStorage) that still travels in the backup (below).
+import { isRestAlertMode, useTimerPrefs } from '@/features/timer/timerPrefs'
+import type { RestAlertMode } from '@/features/timer/nativeSync'
 import type {
   BodyweightEntry,
   ExerciseDef,
@@ -666,6 +669,12 @@ export interface Backup {
     exercisePrefs?: ExercisePrefs[]
     /** v2. Older backups lack it: import rebuilds memos from `exercisePrefs[].setup`. */
     exerciseMemos?: ExerciseMemo[]
+    /**
+     * v2. The Android rest-alert mode (Settings > Rest timer), which lives in localStorage
+     * (timerPrefs.ts) and would otherwise reset after a reinstall. Optional: older backups lack
+     * it (the device keeps its own mode) and older builds ignore it.
+     */
+    restAlertMode?: RestAlertMode
   }
 }
 
@@ -688,7 +697,17 @@ export async function exportBackup(d: FormaDB = db): Promise<Backup> {
     format: BACKUP_FORMAT,
     version: BACKUP_VERSION,
     exportedAt: Date.now(),
-    data: { programs, sessions, sets, bodyweights, customExercises, settings, exercisePrefs, exerciseMemos },
+    data: {
+      programs,
+      sessions,
+      sets,
+      bodyweights,
+      customExercises,
+      settings,
+      exercisePrefs,
+      exerciseMemos,
+      restAlertMode: useTimerPrefs.getState().alertMode,
+    },
   }
 }
 
@@ -742,6 +761,9 @@ export async function importBackup(raw: unknown, d: FormaDB = db) {
     await d.exercisePrefs.bulkPut(b.data.exercisePrefs ?? [])
     await d.exerciseMemos.bulkPut(b.data.exerciseMemos ?? memosFromPrefs(b.data.exercisePrefs ?? []))
   })
+  // After the data is in. Missing (older backup) or unknown (a newer build's mode): keep the device's.
+  const mode = b.data.restAlertMode
+  if (isRestAlertMode(mode)) useTimerPrefs.getState().setAlertMode(mode)
 }
 
 /** Memos rebuilt from v1 setup memory (backups made before v2). */

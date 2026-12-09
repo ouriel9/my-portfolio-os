@@ -18,6 +18,7 @@ import {
   wipeAllData,
 } from './backup'
 import { fill } from './rich'
+import { useTimerPrefs } from '@/features/timer/timerPrefs'
 
 const backup = (patch: Partial<Backup['data']> = {}): Backup => ({
   format: BACKUP_FORMAT,
@@ -328,5 +329,37 @@ describe('displayAfterImport', () => {
     const r = displayAfterImport({ ...device, onboarded: false, platesKg: [] }, { ...lbBackup, platesKg: [] })
     expect(r.kept).toEqual([])
     expect(r.patch).toEqual({ locale: 'en', theme: 'light', onboarded: true })
+  })
+})
+
+describe('rest-alert mode in the backup', () => {
+  const mode = () => useTimerPrefs.getState().alertMode
+  const setMode = (m: 'standard' | 'alarm' | 'vibrate') => useTimerPrefs.getState().setAlertMode(m)
+
+  it('is exported and restored after a reinstall (localStorage wiped)', async () => {
+    const d = new FormaDB(`alert-mode-${Math.random()}`)
+    setMode('alarm') // "ring even on silent"
+    const file = JSON.stringify(await exportBackup(d))
+    expect(JSON.parse(file).data.restAlertMode).toBe('alarm')
+    expect(JSON.parse(file).format).toBe('forma-backup')
+    setMode('standard') // fresh install
+    await importBackup(parseBackupText(file).backup, d)
+    expect(mode()).toBe('alarm')
+    d.close()
+  })
+
+  it('is optional: an older backup without it still imports and keeps the device mode', async () => {
+    const d = new FormaDB(`alert-mode-old-${Math.random()}`)
+    setMode('vibrate')
+    const old = backup()
+    expect('restAlertMode' in old.data).toBe(false)
+    await importBackup(parseBackupText(JSON.stringify(old)).backup, d)
+    expect(await d.sets.count()).toBe(2)
+    expect(mode()).toBe('vibrate')
+    // A mode this build does not know (newer build) is ignored, not an error.
+    await importBackup(parseBackupText(JSON.stringify(backup({ restAlertMode: 'loud' as never }))).backup, d)
+    expect(mode()).toBe('vibrate')
+    setMode('standard')
+    d.close()
   })
 })

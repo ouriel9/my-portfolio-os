@@ -1,11 +1,15 @@
 /**
  * Timer-only preferences that are not (yet) part of `Settings` in src/core/types.ts.
- * Persisted to localStorage. If the lead moves `restAlertMode` into Settings later, read it
- * from there and keep this store as the fallback.
+ * Persisted to localStorage. `alertMode` also travels in the backup file (core/repo.ts
+ * exportBackup / importBackup, optional `data.restAlertMode`), so it survives a reinstall.
  */
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { RestAlertMode } from './nativeSync'
+
+const ALERT_MODES: readonly string[] = ['standard', 'alarm', 'vibrate'] satisfies RestAlertMode[]
+/** A value read from a file (backup) is one of the modes this build knows. */
+export const isRestAlertMode = (v: unknown): v is RestAlertMode => typeof v === 'string' && ALERT_MODES.includes(v)
 
 export interface TimerPrefs {
   /** How the end-of-rest system alert behaves on Android (silent mode handling). */
