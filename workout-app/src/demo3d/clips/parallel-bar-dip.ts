@@ -3,14 +3,18 @@
  *
  * Neutral grip on the bars (palms facing in), hands fixed; the whole body
  * moves. The rep drives the elbow bend (via the shoulder-to-bar distance) and
- * the forward lean (~15° → ~32°); the inclination of the arms is solved at
+ * the forward lean (~15° → ~34°); the inclination of the arms is solved at
  * every step so the body's centre of mass stays over the hands, and the pelvis
  * is placed under the shoulders; the arms are solved by IK from the bars:
  *   top    — arms straight (elbows ~7° soft), shoulders pushed down (no shrug),
  *            shoulders slightly ahead of the hands to balance the forward lean,
- *   bottom — elbows ~105°, travelling straight back (flare < 20°), forearms
- *            ~20° off vertical, upper arms about parallel to the floor, chest proud.
- * Knees bent ~80° with the feet together behind, legs still.
+ *   bottom — elbows ~100°, travelling straight back (flare < 20°), forearms
+ *            within ~13° of vertical (hands roughly under the elbows), upper arms
+ *            about parallel to the floor, chest proud.
+ * The lean grows early in the descent (eased) to ~34° at the bottom (the cue's
+ * "about 30°"), and the knees bend ~90° with the feet together behind: both keep
+ * the centre of mass back, so the shoulders travel forward over the hands and the
+ * forearms stay near vertical. Legs still.
  */
 import { DipStation } from '../props'
 import { type GripArmSpec, type PoseSpec, type Side, type SolvedPose, solvePose } from '../rig/pose'
@@ -36,10 +40,10 @@ const timing = rep({
 const arm = (side: Side): GripArmSpec =>
   hold(side === 'l' ? D.handleL : D.handleR, side, { thumb: [0, 0, 1], pole: [0.22, -0.15, -1], poleSpace: 'body', wristFlex: -8 })
 
-/** Knees bent ~80°, thighs a little forward, feet together behind the body, slightly pointed. */
+/** Knees bent ~90°, thighs a little forward of the trunk line, feet together behind the body, slightly pointed. */
 const LEGS = {
-  l: { fk: { flex: 27, abduct: -2.5, rotate: -6, knee: 80 }, ankleFlex: -22 },
-  r: { fk: { flex: 27, abduct: -2.5, rotate: -6, knee: 80 }, ankleFlex: -22 },
+  l: { fk: { flex: 12, abduct: -2.5, rotate: -6, knee: 90 }, ankleFlex: -22 },
+  r: { fk: { flex: 12, abduct: -2.5, rotate: -6, knee: 90 }, ankleFlex: -22 },
 }
 
 interface Trunk {
@@ -49,7 +53,7 @@ interface Trunk {
   prot: number
 }
 const TOP: Trunk = { lean: 15, elev: -0.55, prot: -0.1 }
-const BOTTOM: Trunk = { lean: 32, elev: 0.05, prot: -0.4 }
+const BOTTOM: Trunk = { lean: 35, elev: 0.05, prot: -0.4 }
 const lerpTrunk = (a: Trunk, b: Trunk, k: number): Trunk => ({ lean: mix(a.lean, b.lean, k), elev: mix(a.elev, b.elev, k), prot: mix(a.prot, b.prot, k) })
 
 function pose(b: Trunk, pos: V3): PoseSpec {
@@ -85,7 +89,7 @@ function comZ(s: SolvedPose): number {
 
 /** Shoulder-joint midpoint at sagittal distance r from the bars, inclined psi (rad) forward of vertical. */
 const shoulderAt = (r: number, psi: number): V3 => [0, HAND_Y + r * Math.cos(psi), HAND_Z + r * Math.sin(psi)]
-// lockout: elbows ~7° short of locked; bottom: elbows ~105° (upper arms ≈ parallel to the floor).
+// lockout: elbows ~7° short of locked; bottom: elbows ~100° (upper arms ≈ parallel to the floor, forearms near vertical).
 // The elbow angle for a given distance depends a little on the inclination → alternate the two solves.
 const balanceIncl = (trunk: Trunk, r: number) => solve1d((psi) => comZ(solvePose(placed(trunk, shoulderAt(r, psi)))) - HAND_Z, -0.2, 1.3, 22)
 function distanceFor(trunk: Trunk, elbow: number, r0: number, lo: number, hi: number) {
@@ -98,14 +102,14 @@ function distanceFor(trunk: Trunk, elbow: number, r0: number, lo: number, hi: nu
   return r
 }
 const R_TOP = distanceFor(TOP, 7, 0.66, 0.5, 0.75)
-const R_BOT = distanceFor(BOTTOM, 106, 0.45, 0.3, 0.6)
+const R_BOT = distanceFor(BOTTOM, 100, 0.45, 0.3, 0.6)
 const balance = balanceIncl
 
 // pre-solved path: elbow bend (via the shoulder distance) and lean follow the rep; the inclination balances the body
 const N = 40
 const TABLE = Array.from({ length: N + 1 }, (_, i) => {
   const p = i / N
-  const trunk = lerpTrunk(TOP, BOTTOM, p)
+  const trunk = lerpTrunk(TOP, BOTTOM, Math.sin((p * Math.PI) / 2)) // the lean comes early: forearms stay near vertical mid-rep
   const r = mix(R_TOP, R_BOT, p)
   return { trunk, pos: placed(trunk, shoulderAt(r, balance(trunk, r))).root.pos }
 })
@@ -118,6 +122,14 @@ function poseAt(p: number): PoseSpec {
 
 export const parallelBarDip = defineClip({
   id: 'parallel-bar-dip',
+  expect: [
+    { joint: 'elbowFlex', at: 'start', min: 0, max: 10, source: ['cues'], note: 'top: straight-arm support' },
+    { joint: 'trunkIncline', at: 'start', min: 10, max: 20, source: ['cues'], note: 'lean about 15° at the top' },
+    { joint: 'trunkIncline', at: 'end', min: 25, max: 35, source: ['cues'], note: 'lean about 30° at the bottom' },
+    { joint: 'upperArmIncline', at: 'end', min: 80, max: 95, source: ['cues'], note: 'lower until the upper arms are about parallel to the floor' },
+    { joint: 'forearmSagittal', at: 'all', min: 0, max: 10, source: ['cues'], note: 'forearms close to vertical, hands roughly under the elbows' },
+    { joint: 'shoulderFlex', at: 'end', min: -80, max: -50, source: ['mckenzie2022', 'aaos1965'], note: 'bottom shoulder extension between the clinical norm (60°) and the bar-dip mean (78 ± 10°)' },
+  ],
   title: 'Parallel-bar dip',
   durationSec: timing.durationSec,
   camera: { azimuthDeg: 62, elevationDeg: 8, zoom: 1.05 },
