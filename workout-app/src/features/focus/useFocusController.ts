@@ -29,7 +29,11 @@ import {
   getExerciseSets,
   getMeta,
   getRecentSessionsForExercise,
+  moveSessionExerciseToEnd,
+  replaceSessionExerciseAt,
+  restoreSessionExerciseOrder,
   setMeta,
+  undoReplaceSessionExercise,
   updateSet,
 } from '@/core/repo'
 import { traitsOf } from '@/core/stats'
@@ -43,8 +47,11 @@ import { restoreSession } from '@/features/workout/data'
 import { prsForLiveSet } from '@/features/workout/logic'
 import { useLocale } from '@/i18n'
 import { heavy, success } from '@/native/haptics'
-import { getWorkoutSession } from '@/native/workoutSession'
-import { toastError, toastUndo } from '@/ui/Toaster'
+import { getWorkoutSession, type RestoredSession } from '@/native/workoutSession'
+import { playRecordChime } from '@/features/timer/cue'
+import { queueEffortAsk } from '@/features/workout/effortAsk'
+import { reportLiveCard } from './liveCard'
+import { toast, toastError, toastUndo } from '@/ui/Toaster'
 import {
   addOverride,
   applyOverrides,
@@ -59,8 +66,13 @@ import {
   followTargets,
   inFlightLogs,
   isPartialSnapshot,
+  ackSeq,
   logAction,
   nativePush,
+  nextUndo,
+  pendingSaveEvents,
+  pushPlanUndo,
+  type PlanUndoEntry,
   overrideOf,
   restMetaFor,
   restoreFocusState,
@@ -86,7 +98,8 @@ import {
   type FocusUndoEntry,
   type FocusValues,
 } from './machine'
-import { toSessionPlan, toSnapshot, weekNumber } from './sessionPlan'
+import { toSessionPlan, toSnapshot, weekNumber, type SnapshotExtras } from './sessionPlan'
+import { lastTimeMoment } from './view'
 import { weekStartFor } from '@/features/progress/lib/weeks'
 import { markLeaving } from './leaving'
 import { focusStrings } from './strings'
@@ -112,6 +125,8 @@ export interface UndoChipState {
   transition: Transition | null
   /** The undo entry it names (a later cut of the history makes the text generic). */
   entry: FocusUndoEntry | null
+  /** v3: a plan change (Replace, Later) the undo button undoes (§3.8). */
+  plan?: PlanUndoEntry['kind']
 }
 
 export interface FocusController {
@@ -141,6 +156,23 @@ export interface FocusController {
   dismissPr: () => void
   /** Details / quick entry: change a set's values (routes the cursor's own values through the reducer). */
   editSet: (setId: string, values: Partial<FocusValues>) => void
+  /**
+   * v3 (§3.8): the undo button. Undoes the newest step of the machine or of the plan (Replace,
+   * Later), by time.
+   */
+  undo: () => void
+  /** What the undo button would undo: a machine step, a plan change, or nothing. */
+  canUndo: boolean
+  /** v3: replace the exercise at `exerciseIndex` for its remaining sets (undoable). False = nothing changed. */
+  replaceExercise: (exerciseIndex: number, exerciseId: string) => Promise<boolean>
+  /** The exercise the slot held before an earlier replace in this session (the "Back to …" row), if any. */
+  replacedFrom: (exerciseIndex: number) => string | null
+  /** v3: Later: the exercise (its superset block) moves to the end and the next one starts (undoable). */
+  later: (exerciseIndex: number) => Promise<boolean>
+  /** v3: sets of this session that are records (§3.6), by set id. */
+  prSets: ReadonlySet<string>
+  /** v3: what the snapshot carries about the logged set beyond the machine (record, more than last time). */
+  extras: SnapshotExtras | undefined
   discard: () => Promise<void>
   /** Called before the screen navigates away for good (finish / discard): no redirect to Train. */
   leaving: boolean
@@ -221,6 +253,23 @@ export function useFocusController(session: Session): FocusController {
       alive = false
     }
   }, [session.id])
+
+  // v3 (§4.12): what native holds after a process restart or a native save, read once before the
+  // first push (a pending save is replayed and finished instead of started again).
+  const [nativeHeld, setHeld] = useState<{ value: RestoredSession | null } | undefined>(() => (bridge.available ? undefined : { value: null }))
+  useEffect(() => {
+    if (!bridge.available) return
+    let alive = true
+    bridge
+      .restore()
+      .then((value) => alive && setHeld({ value }))
+      .catch(() => alive && setHeld({ value: null }))
+    return () => {
+      alive = false
+    }
+  }, [bridge, session.id])
+  /** Set while a pending native save is being finished: no navigation, an effort question later. */
+  const autoFinishRef = useRef<RestoredSession | null>(null)
 
   /* ── optimistic overrides ── */
   const [overrides, setOverrides] = useState<ReadonlyMap<string, SetOverride>>(() => new Map())
@@ -377,16 +426,27 @@ export function useFocusController(session: Session): FocusController {
     }
   }, [])
 
-  /* ── PRs (like the classic ✓) ── */
+  /* ── records (§3.6: the app's rules, on plausible or confirmed values only) ── */
   const [prNotice, setPrNotice] = useState<PRNotice | null>(null)
   const dismissPr = useCallback(() => setPrNotice(null), [])
+  const [prSets, setPrSets] = useState<ReadonlySet<string>>(() => new Set())
+  const prSetsRef = useRef(prSets)
+  prSetsRef.current = prSets
   const checkPr = useCallback(async (setId: string) => {
     const s = (liveSetsRef.current ?? []).find((x) => x.id === setId)
     if (!s) return
     const ex = lookupRef.current(s.exerciseId)
     const all = await getExerciseSets(s.exerciseId)
     const done = all.find((x) => x.id === setId)
-    if (!done) return
+    const had = prSetsRef.current.has(setId)
+    const drop = () => {
+      if (!had) return
+      const next = new Set(prSetsRef.current)
+      next.delete(setId)
+      prSetsRef.current = next
+      setPrSets(next)
+    }
+    if (!done?.done) return drop()
     const sid = sessionRef.current.id
     const kinds = prsForLiveSet(
       done,
@@ -394,8 +454,20 @@ export function useFocusController(session: Session): FocusController {
       all.filter((x) => x.sessionId === sid),
       traitsOf(ex),
     )
-    if (!kinds.includes('weight') && !kinds.includes('e1rm')) return
-    heavy()
+    // A correction can also take a record back (725 → 72.5).
+    if (!kinds.includes('weight') && !kinds.includes('e1rm')) return drop()
+    if (had) return
+    const next = new Set(prSetsRef.current)
+    next.add(setId)
+    prSetsRef.current = next
+    setPrSets(next)
+    // Heavy, then success 150 ms later, and the two-note chime (§3.5), per the rest settings.
+    const st = settingsRef.current
+    if (st.restVibration) {
+      heavy()
+      setTimeout(success, 150)
+    }
+    if (st.restSound) playRecordChime()
     const name = ex.name[localeRef.current] || ex.name.en
     setPrNotice({
       id: Date.now(),
@@ -415,15 +487,29 @@ export function useFocusController(session: Session): FocusController {
 
   const finishWorkout = useCallback(async () => {
     if (finishedRef.current) return
+    const auto = autoFinishRef.current
     const snap = snapshotForUndo()
-    markLeaving()
-    setLeaving(true)
+    if (!auto) {
+      markLeaving()
+      setLeaving(true)
+    }
     await persistIdle()
     finishedRef.current = true
     const res = await finishSession(sessionRef.current.id)
     stopTimer()
     // v3: acknowledges every command applied, and tells the watch the session was saved.
-    void bridge.stop({ reason: 'save', nativeSeq: stateRef.current?.nativeSeq ?? 0 }).catch(noop)
+    const seq = auto ? ackSeq(stateRef.current ?? { nativeSeq: 0 }, auto) : (stateRef.current?.nativeSeq ?? 0)
+    void bridge.stop({ reason: 'save', nativeSeq: seq }).catch(noop)
+    if (auto) {
+      // Saved from the card while Spotter was closed (§4.12): no navigation; the effort question
+      // comes later as a chip, never as a blocking sheet.
+      if (res) {
+        if (settingsRef.current.askSessionEffort) queueEffortAsk({ sessionId: sessionRef.current.id, startedAt: sessionRef.current.startedAt, at: Date.now() })
+        const day = new Intl.DateTimeFormat(localeRef.current === 'he' ? 'he-IL' : 'en', { weekday: 'long' }).format(sessionRef.current.startedAt)
+        toast(focusStrings[localeRef.current].autoSaved.replace('{day}', day))
+      }
+      return
+    }
     if (!res) {
       hashNavigate(routes.train, { replace: true })
       toastUndo(focusStrings[localeRef.current].notSaved, restoreLater(snap))
@@ -516,6 +602,10 @@ export function useFocusController(session: Session): FocusController {
             }
           }
           for (const id of logged) void checkPr(id).catch(noop)
+          // A correction of a logged set (the logged card, the details) can make or take a record.
+          for (const e of effects)
+            if (e.type === 'updateSet' && !logged.includes(e.setId) && (e.values.weightKg !== undefined || e.values.reps !== undefined) && setsRef.current.find((x) => x.id === e.setId)?.done)
+              void checkPr(e.setId).catch(noop)
         })
     },
     [alignTimer, stopTimer, finishWorkout, checkPr],
@@ -563,6 +653,77 @@ export function useFocusController(session: Session): FocusController {
     return true
   }, [guard, visibleGuard, run])
 
+  /* ── v3: plan changes and their undo (§3.8) ── */
+  const planUndoRef = useRef<PlanUndoEntry[]>([])
+  const [planUndoRev, setPlanUndoRev] = useState(0)
+  const setPlanUndo = (next: PlanUndoEntry[]) => {
+    planUndoRef.current = next
+    setPlanUndoRev((n) => n + 1)
+  }
+  /** The exercise a slot held before it was replaced in this session, by the holder's session exercise id. */
+  const replacedRef = useRef(new Map<string, string>())
+  /** Later: the jump to the next unfinished exercise waits for the plan to show the new order. */
+  const pendingJump = useRef<{ movedSeId: string; exerciseIndex: number; at: number } | null>(null)
+
+  const undo = useCallback(() => {
+    const n = nextUndo(stateRef.current, planUndoRef.current)
+    if (!n || finishedRef.current) return
+    setUndoChip(null)
+    if (n.from === 'machine') {
+      run({ type: 'UNDO', at: Date.now() })
+      return
+    }
+    setPlanUndo(planUndoRef.current.slice(0, -1))
+    if (n.alsoMachine) run({ type: 'UNDO', at: Date.now() })
+    // The plan follows the repository: the push effect restarts the native session on the new plan.
+    void n.entry.inverse().catch(noop)
+  }, [run])
+
+  const replaceExercise = useCallback(async (exerciseIndex: number, exerciseId: string) => {
+    if (finishedRef.current) return false
+    const sid = sessionRef.current.id
+    const before = new Map(replacedRef.current)
+    const r = await replaceSessionExerciseAt(sid, exerciseIndex, exerciseId).catch(() => null)
+    if (!r) return false
+    const first = before.get(r.undo.originalSeId) ?? r.undo.exercises.find((e) => e.id === r.undo.originalSeId)?.exerciseId
+    const map = new Map(before)
+    map.delete(r.undo.originalSeId)
+    if (first && first !== exerciseId) map.set(r.undo.seId, first)
+    replacedRef.current = map
+    const at = Date.now()
+    setPlanUndo(
+      pushPlanUndo(planUndoRef.current, {
+        at,
+        kind: 'replace',
+        inverse: async () => {
+          await undoReplaceSessionExercise(r.undo)
+          replacedRef.current = before
+        },
+      }),
+    )
+    setUndoChip({ id: at, transition: null, entry: null, plan: 'replace' })
+    return true
+  }, [])
+
+  const replacedFrom = useCallback((exerciseIndex: number) => {
+    const se = sessionRef.current.exercises[exerciseIndex]
+    return (se && replacedRef.current.get(se.id)) ?? null
+  }, [])
+
+  const later = useCallback(async (exerciseIndex: number) => {
+    if (finishedRef.current) return false
+    const sid = sessionRef.current.id
+    const se = sessionRef.current.exercises[exerciseIndex]
+    if (!se) return false
+    const r = await moveSessionExerciseToEnd(sid, exerciseIndex).catch(() => null)
+    if (!r) return false
+    const at = Date.now()
+    pendingJump.current = { movedSeId: se.id, exerciseIndex, at }
+    setPlanUndo(pushPlanUndo(planUndoRef.current, { at, kind: 'later', inverse: () => restoreSessionExerciseOrder(sid, r.order), machineAt: at }))
+    setUndoChip({ id: at, transition: null, entry: null, plan: 'later' })
+    return true
+  }, [])
+
   const editSet = useCallback(
     (setId: string, values: Partial<FocusValues>) => {
       const s = stateRef.current
@@ -587,7 +748,7 @@ export function useFocusController(session: Session): FocusController {
     const now = Date.now()
     const timer = timerSnap(useTimer.getState())
     if (!stateRef.current) {
-      if (saved === undefined) return
+      if (saved === undefined || nativeHeld === undefined) return
       // The persisted state, re-anchored on the plan (only logs still on their way count as in
       // flight: a set unticked in the full log is open again); sets ticked there meanwhile (and
       // the rest it started) taken over; a logged set corrected there followed by the rest's
@@ -605,6 +766,13 @@ export function useFocusController(session: Session): FocusController {
       if (s.history.length) setUndoChip({ id: 0, transition: null, entry: null })
       if (action.type === 'align') alignTimer(action.endsAt, restMetaFor(plan, s, localeRef.current, settingsRef.current.units))
       else if (action.type === 'stop') stopTimer()
+      // v3 (§4.12 step 4): saved natively while Spotter was closed: replay the presses, write the
+      // sets, finish, acknowledge. FINISH's effect runs finishWorkout in its auto mode.
+      const events = pendingSaveEvents(nativeHeld.value, plan.sessionId, now)
+      if (events) {
+        autoFinishRef.current = nativeHeld.value
+        for (const ev of events) run(ev)
+      }
       return
     }
     const prevPlan = prevPlanRef.current
@@ -620,7 +788,17 @@ export function useFocusController(session: Session): FocusController {
     s = followLoggedValues(plan, s, setsRef.current, overridesRef.current, now)
     for (const ev of followTargets(prevPlan, plan, s, now)) s = focusReducer(plan, s, ev).state
     if (s !== stateRef.current) commit(s)
-  }, [plan, saved, commit, alignTimer, stopTimer])
+    // Later (§3.8): once the plan shows the new order, start the next unfinished exercise.
+    const pj = pendingJump.current
+    if (pj && plan.exercises[pj.exerciseIndex]?.sessionExerciseId !== pj.movedSeId) {
+      pendingJump.current = null
+      const to = plan.exercises.findIndex((ex, i) => i >= pj.exerciseIndex && ex.sets.some((x) => !s.status[x.setId]))
+      if (to >= 0) {
+        run({ type: 'JUMP_TO', exerciseIndex: to, at: pj.at })
+        setUndoChip({ id: pj.at, transition: null, entry: null, plan: 'later' })
+      }
+    } else if (pj && Date.now() - pj.at > 5000) pendingJump.current = null
+  }, [plan, saved, nativeHeld, commit, alignTimer, stopTimer, run])
 
   /* ── rest timer changed outside focus (old rest notification ±15 / Skip) ── */
   useEffect(
@@ -654,11 +832,30 @@ export function useFocusController(session: Session): FocusController {
     }
   }, [plan, state, locale, units])
 
+  /* ── v3: the logged set's moments for the card and the watch (§3.6) ── */
+  const extras = useMemo<SnapshotExtras | undefined>(() => {
+    if (!state) return undefined
+    const c = state.cursor
+    let prCount = 0
+    for (const id of prSets) if (state.status[id] === 'done') prCount++
+    const lg = c.phase === 'rest' ? c.logged : null
+    if (!lg) return prCount ? { prCount } : undefined
+    const pr = prSets.has(lg.setId)
+    const prev = info[lg.exerciseIndex]?.previous.get(lg.setId)
+    const mo = pr ? null : lastTimeMoment({ weightKg: c.pendingWeight, reps: c.pendingReps }, prev ? { weightKg: prev.weightKg, reps: prev.reps } : null)
+    return {
+      setId: lg.setId,
+      ...(pr ? { pr: true, moment: 'pr' as const } : mo ? { moment: mo.moment, momentValue: mo.value } : {}),
+      ...(prCount ? { prCount } : {}),
+    }
+  }, [state, info, prSets])
+
   /* ── native bridge: push ── */
   const lastPushed = useRef<NativePushed>({ plan: null, snap: null, state: null })
   useEffect(() => {
     if (!bridge.available || !plan || !state || finishedRef.current) return
     if (memoRows === undefined || weekNo === undefined) return // one start with everything, not two
+    if (nativeHeld === undefined || autoFinishRef.current) return // a pending save is finished, never started again
     const sp = toSessionPlan(plan, state, {
       units,
       locale,
@@ -673,7 +870,7 @@ export function useFocusController(session: Session): FocusController {
       memos,
       incrementKg: info.map((x) => x.stepKg),
     })
-    const snap = toSnapshot(plan, state)
+    const snap = toSnapshot(plan, state, extras)
     const key = JSON.stringify(sp)
     const snapKey = JSON.stringify(snap)
     const kind = nativePush(lastPushed.current, key, snapKey, state)
@@ -697,6 +894,8 @@ export function useFocusController(session: Session): FocusController {
     memoRows,
     memos,
     info,
+    nativeHeld,
+    extras,
   ])
 
   /* ── native bridge: drain (open, resume, every 'event') ── */
@@ -722,11 +921,31 @@ export function useFocusController(session: Session): FocusController {
         else void h.remove()
       })
       .catch(noop)
-    const onVisible = () => document.visibilityState === 'visible' && void drain()
+    // v3 (§4.2): back in the foreground, native re-posts the card from its current frame.
+    const refresh = () => void bridge.refreshCard().then((r) => reportLiveCard(r.liveCard), noop)
+    refresh()
+    let cardHandle: { remove(): Promise<void> } | null = null
+    void bridge
+      .addCardListener((e) => reportLiveCard(e.liveCard))
+      .then((h) => {
+        if (alive) cardHandle = h
+        else void h.remove()
+      })
+      .catch(noop)
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible') return
+      void drain()
+      refresh()
+    }
     document.addEventListener('visibilitychange', onVisible)
     let appHandle: { remove(): Promise<void> } | null = null
     void import('@capacitor/app')
-      .then(({ App }) => App.addListener('resume', () => void drain()))
+      .then(({ App }) =>
+        App.addListener('resume', () => {
+          void drain()
+          refresh()
+        }),
+      )
       .then((h) => {
         if (alive) appHandle = h
         else void h.remove()
@@ -736,6 +955,7 @@ export function useFocusController(session: Session): FocusController {
       alive = false
       remove?.()
       void appHandle?.remove()
+      void cardHandle?.remove()
       document.removeEventListener('visibilitychange', onVisible)
     }
   }, [bridge, hasState, drain])
@@ -755,6 +975,13 @@ export function useFocusController(session: Session): FocusController {
     prNotice,
     dismissPr,
     editSet,
+    undo,
+    canUndo: !!nextUndo(state, planUndoRef.current) && planUndoRev >= 0,
+    replaceExercise,
+    replacedFrom,
+    later,
+    prSets,
+    extras,
     discard,
     leaving,
   }

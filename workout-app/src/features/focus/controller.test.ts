@@ -571,10 +571,20 @@ describe('transitionOf', () => {
     const cmd = (seq: number, source: NativeCommand['source'], c: NativeCommand['c'] = 'start'): NativeCommand => ({ c, at: T0 + seq, seq, source })
     const ev = (commands: NativeCommand[]): FocusEvent => ({ type: 'NATIVE', commands, at: T0 + 10 })
     expect(tr(s0, ev([cmd(1, 'media')])).t).toEqual({ kind: 'native', source: 'media' })
-    expect(tr(s0, ev([cmd(1, 'watch'), cmd(2, 'notification', 'finish')])).t).toEqual({ kind: 'native', source: 'notification' })
+    // v3: a set logged from the card or the watch is named, with where it came from.
+    expect(tr(s0, ev([cmd(1, 'watch'), cmd(2, 'notification', 'finish')])).t).toEqual({ kind: 'logged', number: 1, warmup: false, source: 'notification' })
     // Already applied commands do not count.
     const seen = { ...s0, nativeSeq: 5 }
     expect(tr(seen, ev([cmd(5, 'watch'), cmd(6, 'media')])).t).toEqual({ kind: 'native', source: 'media' })
+  })
+
+  it('names a LOG: the set it logged and, from another surface, where it came from (v3)', () => {
+    const a = tr(s0, { type: 'LOG', setId: 'b1', source: 'app', at: T0 + 1 })
+    expect(a.t).toEqual({ kind: 'logged', number: 1, warmup: false })
+    const b = tr(a.next, { type: 'LOG', setId: 'b2', source: 'watch', at: T0 + 5000 })
+    expect(b.t).toEqual({ kind: 'logged', number: 2, warmup: false, source: 'watch' })
+    // Within the 2 s guard nothing happens, so nothing is named.
+    expect(tr(b.next, { type: 'LOG', setId: 'b3', at: T0 + 5500 }).t).toBeNull()
   })
 
   it('is null for edits, rest changes and undo', () => {

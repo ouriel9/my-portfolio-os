@@ -29,6 +29,7 @@ import {
   type FocusState,
   type FocusUndoEntry,
   type FocusValues,
+  type LogSource,
   type NativeCommand,
   type PlanSet,
 } from './machine'
@@ -408,7 +409,8 @@ export function followTargets(prevPlan: FocusPlan | null, plan: FocusPlan, state
 /* ───────────────────────── Undo chip ───────────────────────── */
 
 export type Transition =
-  | { kind: 'logged'; number: number; warmup: boolean }
+  /** `source` (v3): where the LOG came from when it was not the app's own button (the undo caption names it). */
+  | { kind: 'logged'; number: number; warmup: boolean; source?: LogSource }
   | { kind: 'started'; number: number; warmup: boolean }
   | { kind: 'skippedSet'; number: number; warmup: boolean }
   | { kind: 'skippedExercise'; exerciseIndex: number }
@@ -417,6 +419,10 @@ export type Transition =
   | { kind: 'native'; source: NativeCommand['source'] }
 
 const setIn = (plan: FocusPlan, e: number, s: number): PlanSet | undefined => plan.exercises[e]?.sets[s]
+const findPlanSet = (plan: FocusPlan, id: string): PlanSet | undefined => {
+  for (const ex of plan.exercises) for (const x of ex.sets) if (x.setId === id) return x
+  return undefined
+}
 
 /** What an undoable step did (for "Undo · Set 2 logged"); null when the event pushed no undo entry. */
 export function transitionOf(plan: FocusPlan, prev: FocusState, next: FocusState, event: FocusEvent): Transition | null {
@@ -430,6 +436,15 @@ export function transitionOf(plan: FocusPlan, prev: FocusState, next: FocusState
       const started = setIn(plan, next.cursor.exerciseIndex, next.cursor.setIndex)
       return started ? { kind: 'started', number: started.number, warmup: started.kind === 'warmup' } : null
     }
+    case 'LOG': {
+      // v3: one action. A set counted in reps is logged at once (from ready, a rest or working);
+      // a timed set's LOG starts its hold.
+      const id = next.history[next.history.length - 1]?.logged[0]
+      const lg = id ? findPlanSet(plan, id) : undefined
+      if (lg) return { kind: 'logged', number: lg.number, warmup: lg.kind === 'warmup', ...(event.source && event.source !== 'app' ? { source: event.source } : {}) }
+      const started = setIn(plan, next.cursor.exerciseIndex, next.cursor.setIndex)
+      return started ? { kind: 'started', number: started.number, warmup: started.kind === 'warmup' } : null
+    }
     case 'SKIP_SET':
       return cur ? { kind: 'skippedSet', number: cur.number, warmup: cur.kind === 'warmup' } : null
     case 'SKIP_EXERCISE':
@@ -440,6 +455,10 @@ export function transitionOf(plan: FocusPlan, prev: FocusState, next: FocusState
       // The source of the newest command this drain applied.
       const applied = event.commands.filter((x) => x.seq > prev.nativeSeq && x.seq <= next.nativeSeq)
       const last = applied.reduce<NativeCommand | null>((a, x) => (!a || x.seq > a.seq ? x : a), null)
+      // v3: a set logged from the card or the watch is named ("Set 3 logged from the notification").
+      const entry = next.history[next.history.length - 1]
+      const lg = last && (last.c === 'log' || last.c === 'finish') && entry?.logged[0] ? findPlanSet(plan, entry.logged[0]) : undefined
+      if (lg && last) return { kind: 'logged', number: lg.number, warmup: lg.kind === 'warmup', source: entry?.source ?? last.source }
       return { kind: 'native', source: last?.source ?? 'notification' }
     }
     default:

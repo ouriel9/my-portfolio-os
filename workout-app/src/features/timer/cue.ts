@@ -76,6 +76,40 @@ export function playRestOverBeep(volume = 0.32) {
   }
 }
 
+const CHIME = [659.25, 987.77] // E5 → B5: two rising notes
+/**
+ * The record chime (V3-WORKOUT-UX §3.5): two rising notes, softer and shorter than the rest-end
+ * cue so the two never read as the same thing. Silent no-op when audio is unavailable.
+ */
+export function playRecordChime(volume = 0.26) {
+  const c = getCtx()
+  if (!c) return
+  if (c.state === 'suspended') void c.resume().catch(() => undefined)
+  try {
+    const out = c.createGain()
+    out.gain.value = volume
+    out.connect(c.destination)
+    let t = c.currentTime + 0.02
+    for (const f of CHIME) {
+      const g = c.createGain()
+      g.gain.setValueAtTime(0, t)
+      g.gain.linearRampToValueAtTime(1, t + 0.01)
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.32)
+      g.connect(out)
+      const o = c.createOscillator()
+      o.type = 'triangle'
+      o.frequency.value = f
+      o.connect(g)
+      o.start(t)
+      o.stop(t + 0.34)
+      t += 0.12
+    }
+    setTimeout(() => out.disconnect(), (t - c.currentTime + 0.5) * 1000)
+  } catch {
+    /* no audio: the card's colour and the haptic still mark the record */
+  }
+}
+
 /** Sound and/or haptic, per settings. The visual flash is the RestDock's job. */
 export function playRestOverCue(opts: { sound: boolean; vibration: boolean }) {
   if (opts.sound) playRestOverBeep()
