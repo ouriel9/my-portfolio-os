@@ -31,6 +31,9 @@ export const routes = {
   settings: '/settings',
   /** v3 (phase 2a): Import from Garmin (Health Connect, FIT / ZIP files). */
   imports: '/settings/imports',
+  /** v3 (d): the Stretching screen and a routine's preview / editor. */
+  stretching: '/stretching',
+  stretchRoutine: (id: string, edit?: boolean) => `/stretching/${encodeURIComponent(id)}${edit ? '/edit' : ''}`,
   tools: (tool?: ToolId) => `/tools${tool ? `/${tool}` : ''}`,
   onboarding: '/onboarding',
 } as const
