@@ -66,6 +66,11 @@
   --color-pr: oklch(0.66 0.2 27); /* PR mark (same red, separate role) */
   --color-success: oklch(0.74 0.14 155); /* #55c483 confirmations only */
   --color-muscle: oklch(0.7 0.16 50); /* #eb7c33 3D primary muscle highlight */
+  /* v3 workout screen (V3-WORKOUT-UX §3.3): GO is green, REST yellow (day-b), on every surface. */
+  --color-go: #4cc779; /* GO button fill, GO pill, GO bar; with go-ink 8.2:1 */
+  --color-go-ink: #1c1716; /* text on --color-go, both themes */
+  --color-go-edge: transparent; /* the GO button's edge (light only) */
+  --color-skip: #e0a030; /* DONE with skipped sets, "skipped" counts */
   --color-muscle-soft: oklch(0.55 0.1 50); /* 3D secondary muscles */
 
   /* Day tags = plate code. A blue · B yellow · C green. */
@@ -112,6 +117,9 @@
   --text-num-lg--line-height: 1;
   --text-num-timer: clamp(5rem, 28vw, 9rem); /* the only fluid size */
   --text-num-timer--line-height: 1;
+  /* v3 focus REST hero (V3-WORKOUT-UX §3.4): px on purpose, so 200 % text does not scale it further. */
+  --text-num-hero: clamp(120px, min(40vw, 18vh), 168px);
+  --text-num-hero--line-height: 1;
 
   /* Shape: 4 / 8 / 12, concentric (outer = inner + padding). */
   --radius-sm: 4px;
@@ -182,6 +190,8 @@
   --color-success: oklch(0.52 0.12 155);
   --color-muscle: oklch(0.62 0.17 45);
   --color-muscle-soft: oklch(0.78 0.09 50);
+  --color-go-edge: rgb(28 23 22 / 0.16);
+  --color-skip: #9a6a00;
 
   --color-day-a: oklch(0.52 0.15 255); /* #1f68bc */
   --color-day-b: oklch(0.8 0.16 90); /* #e6b816 fill only */
