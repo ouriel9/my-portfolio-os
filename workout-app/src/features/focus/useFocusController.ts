@@ -183,6 +183,11 @@ export interface FocusController {
   /** v3: station memo items per exerciseId (the station card). */
   memos: ReadonlyMap<string, readonly ExerciseMemoItem[]>
   discard: () => Promise<void>
+  /**
+   * v3 (d): FINISH, and once the session is saved run `next` instead of opening the summary (the
+   * cool-down offer starts its stretch session from the lifting done view). Not saved: as FINISH.
+   */
+  finishThen: (next: (sessionId: string) => void | Promise<void>) => void
   /** Called before the screen navigates away for good (finish / discard): no redirect to Train. */
   leaving: boolean
 }
@@ -377,6 +382,8 @@ export function useFocusController(session: Session): FocusController {
 
   const finishedRef = useRef(false)
   const [leaving, setLeaving] = useState(false)
+  /** finishThen: what runs after a successful save instead of the summary. */
+  const afterFinishRef = useRef<((sessionId: string) => void | Promise<void>) | null>(null)
 
   /* ── persistence (coalesced: only the newest state is written) ── */
   const persistTarget = useRef<FocusState | null>(null)
@@ -539,7 +546,13 @@ export function useFocusController(session: Session): FocusController {
       return
     }
     success()
-    hashNavigate(routes.summary(sessionRef.current.id), { replace: true })
+    const then = afterFinishRef.current
+    afterFinishRef.current = null
+    if (then) {
+      await then(sessionRef.current.id)
+      return
+    }
+    hashNavigate(doneRoute(sessionRef.current), { replace: true })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -661,6 +674,13 @@ export function useFocusController(session: Session): FocusController {
   )
 
   const dispatch = useCallback((action: FocusAction) => run({ ...action, at: Date.now() } as FocusEvent), [run])
+  const finishThen = useCallback(
+    (next: (sessionId: string) => void | Promise<void>) => {
+      afterFinishRef.current = next
+      run({ type: 'FINISH', at: Date.now() })
+    },
+    [run],
+  )
   const send = useCallback((event: FocusEvent) => run(event), [run])
 
   const acceptTap = useCallback(() => guard.tryTap(performance.now()), [guard])
@@ -1049,8 +1069,18 @@ export function useFocusController(session: Session): FocusController {
     weekNo: weekNo ?? null,
     memos,
     discard,
+    finishThen,
     leaving,
   }
+}
+
+/**
+ * Where a saved session goes: the summary; a stretch session (it has its own done view) goes back
+ * to the lifting summary it was a cool-down of, or to the Stretching screen.
+ */
+function doneRoute(session: Pick<Session, 'id' | 'kind' | 'afterSessionId'>): string {
+  if (session.kind !== 'stretch') return routes.summary(session.id)
+  return session.afterSessionId ? routes.summary(session.afterSessionId) : routes.stretching
 }
 
 /** reconcile, but never throws on a malformed persisted state (fresh state instead). */

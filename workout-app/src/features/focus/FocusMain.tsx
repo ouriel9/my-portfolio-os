@@ -22,6 +22,7 @@
  */
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
+import { navigate as hashNavigate } from 'wouter/use-hash-location'
 import { useLatestBodyweight } from '@/app/hooks'
 import { goBack } from '@/app/navigation'
 import { routes } from '@/app/routes'
@@ -33,6 +34,8 @@ import type { Session } from '@/core/types'
 import { useExerciseLookup, useSelectableExercises } from '@/data/library'
 import { ActivitySheet } from '@/features/activities/components/ActivitySheet'
 import { ExercisePickerSheet } from '@/features/exercises/components/ExercisePickerSheet'
+import { startStretchSession } from '@/features/stretching/startStretch'
+import { queueEffortAsk } from '@/features/workout/effortAsk'
 import { FinishSheet } from '@/features/workout/components/FinishSheet'
 import { LoadText, VolumeText } from '@/features/workout/components/LoadText'
 import { liveTotals } from '@/features/workout/logic'
@@ -47,6 +50,7 @@ import { IconButton } from '@/ui/IconButton'
 import { useReducedMotion } from '@/ui/motion'
 import { Num } from '@/ui/Num'
 import { useUnits } from '@/ui/units'
+import { toastError } from '@/ui/Toaster'
 import { useTopBarInset } from '@/ui/useStickyActionInset'
 import { AdjustSheet, type AdjustField } from './components/AdjustSheet'
 import { DoneGarmin } from './components/DoneGarmin'
@@ -56,6 +60,8 @@ import { FocusMenu, JumpSheet, ReplaceSheet } from './components/FocusMenu'
 import { HrChip, KcalChip, WatchStrip, type FocusLive } from './components/GarminChips'
 import { useFocusLive } from './useFocusLive'
 import { doneHrFrom } from './watchLive'
+import { CoolDownOffer } from './stretch/CoolDownOffer'
+import { stretchRunStrings } from './stretch/strings'
 import { ClockHero, LoadHero } from './components/Hero'
 import { Load } from './components/Load'
 import { LoggedCard } from './components/LoggedCard'
@@ -285,6 +291,15 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
   const chip = c.undoChip
   const chipLive = chip && (chip.plan || (chip.transition && chip.entry === topEntry))
   const caption = !chipLive ? '' : chip.plan === 'replace' ? t.undoReplaceWhat : chip.plan === 'later' ? t.undoLaterWhat : chip.transition ? undoWhat(chip.transition, plan, t, L.text) : ''
+  /** The cool-down offer's Start (row 39): save this workout, then open the cool-down in focus mode. */
+  const startCoolDown = (routineId: string) =>
+    c.finishThen(async (sessionId) => {
+      if (settings.askSessionEffort) queueEffortAsk({ sessionId, startedAt: session.startedAt, at: Date.now() })
+      const res = await startStretchSession(routineId, { afterSessionId: sessionId }).catch(() => null)
+      if (res?.ok) return hashNavigate(routes.focus, { replace: true })
+      hashNavigate(routes.summary(sessionId), { replace: true })
+      toastError(stretchRunStrings[locale].coolDownFailed)
+    })
   const backToSkipped = () => {
     let k = 0
     for (let i = state.history.length - 1; i >= 0 && state.history[i].logged.length === 0; i--) k++
@@ -368,6 +383,7 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
                 />
               ) : null
             }
+            coolDown={<CoolDownOffer session={session} sets={c.sets} lookup={lookup} onStart={startCoolDown} />}
             // With askSessionEffort on, DONE asks the session effort first, like the finish sheet.
             onSave={() => (settings.askSessionEffort ? setEffort(true) : c.dispatch({ type: 'FINISH' }))}
             onBack={backToSkipped}

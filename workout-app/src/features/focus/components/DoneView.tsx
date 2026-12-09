@@ -41,6 +41,7 @@ export function DoneView({
   prCount,
   garmin,
   correction,
+  coolDown,
   onSave,
   onBack,
 }: {
@@ -54,6 +55,8 @@ export function DoneView({
   /** Phase 2b rows (DoneGarmin), when there is data. */
   garmin?: ReactNode
   correction?: ReactNode
+  /** v3 (d): the cool-down offer (V3-SPEC §10.4 row 39), above Save. */
+  coolDown?: ReactNode
   onSave: () => void
   onBack: (() => void) | null
 }) {
@@ -125,6 +128,7 @@ export function DoneView({
       )}
       {garmin}
       {correction}
+      {coolDown}
       <button
         type="button"
         data-done-save=""
