@@ -261,13 +261,15 @@ jobs:
             adb shell cmd uimode night no; sleep 4
             adb shell am force-stop $PKG
             adb logcat -c >/dev/null 2>&1
-            # Android 16 cannot run this harness: am instrument --no-restart with no running process
-            # throws in the activity manager (NPE in ProcessStateController.setActiveInstrumentation,
-            # run 48377454917), and attaching to a process started any other way loads the test APK in
-            # a second class loader, so the test's package-private calls fail (IllegalAccessError, run
-            # 48392231147). The recovery code is the same Java on every version: s16 runs on API 34.
-            if [ "${api%%.*}" -ge 36 ]; then
-              echo "::notice::s16 runs on API 34 only (Android 16 has no way to attach this instrumentation to a living process)"
+            # This harness cannot run on the current emulator images: am instrument --no-restart with
+            # no running process throws in the activity manager on API 34 and API 36 alike (NPE in
+            # ProcessStateController.setActiveInstrumentation, runs 48377454917 and 48399970920), and
+            # attaching to a process started any other way loads the test APK in a second class
+            # loader, so the test's package-private calls fail (IllegalAccessError, run 48392231147).
+            # The check is kept here for an image where it works (S16=on) and is on the device
+            # checklist of docs/V3-QA-REPORT.md: kill the app in the middle of a rest, the card returns.
+            if [ "${S16:-off}" != on ]; then
+              echo "::notice::s16 skipped: no emulator image here can attach this instrumentation to a living process (device checklist instead)"
               return
             fi
             norestart=--no-restart
