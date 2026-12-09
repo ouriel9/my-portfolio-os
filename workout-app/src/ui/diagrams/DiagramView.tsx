@@ -192,6 +192,7 @@ function PoseDiagram({
           view={spec.view}
           highlight={spec.highlight}
           overlays={spec.overlays}
+          anatomy={spec.mode}
           size={px}
           label={label}
           className="mx-auto"

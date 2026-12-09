@@ -197,7 +197,8 @@ export type DiagramKind = (typeof DIAGRAM_KINDS)[number]
  * A diagram for a cue's "?" sheet. Semantics (docs/V2-CONTRACTS.md §3):
  *  - pose: a still of THIS exercise's 3D clip at `phase` (normalised clip time 0–1, the `t` of
  *    `clip.frame(t)`), seen from `view`, with `highlight` (joint / landmark names or muscle ids)
- *    and `overlays`.
+ *    and `overlays`; `mode` is the figure's look: clay (default), muscles (fibre direction) or the
+ *    work map (V3-SPEC §8.1; PoseStill `anatomy`).
  *  - angle: an angle or range in degrees. bench: 0 = flat, 90 = upright. torso: lean from
  *    vertical, 0 = upright, + = forward, − = back. joint: interior angle, 180 = straight.
  *    cable: the cable line at the hands vs horizontal, + = rising toward the pulley.
@@ -208,7 +209,7 @@ export type DiagramKind = (typeof DIAGRAM_KINDS)[number]
  *  - compare: a good / bad pair (neither side may itself be a compare).
  */
 export type DiagramSpec =
-  | { kind: 'pose'; phase: number; view: PoseView; highlight?: string[]; overlays?: PoseOverlay[] }
+  | { kind: 'pose'; phase: number; view: PoseView; highlight?: string[]; overlays?: PoseOverlay[]; mode?: 'clay' | 'muscles' | 'work' }
   | { kind: 'angle'; from: number; to: number; label: LocalizedText; subject: AngleSubject }
   | { kind: 'path'; shape: PathShape; label: LocalizedText }
   | { kind: 'pulley'; height: PulleyHeight; towers: 1 | 2 }
