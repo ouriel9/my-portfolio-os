@@ -1271,6 +1271,9 @@ If decision 28 is "no", clip motion is unchanged in v3, and §1 and §14 risk 14
 
 ## 9. Stretching (area d)
 
+> **Lane note (W2, 9 December 2026):** STRETCH part 1 is built early by a parallel lane. Read
+> `docs/v3-requests/stretch.md` before you start any stretching work.
+
 ### 9.1 Evidence rules for content and copy [str §2]
 
 - **Holds.**
