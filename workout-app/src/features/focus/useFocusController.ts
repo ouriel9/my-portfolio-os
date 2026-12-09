@@ -88,9 +88,12 @@ import {
   type TimerSnapshot,
   type Transition,
 } from './controller'
+import { getTemplate } from '@/data/stretchTemplates'
 import {
+  autoDue,
   buildPlan,
   focusReducer,
+  isQuietRest,
   type FocusEffect,
   type FocusEvent,
   type FocusPlan,
@@ -137,6 +140,8 @@ export interface FocusController {
   /** Live sets with in-flight writes applied. */
   sets: WorkoutSet[]
   dispatch: (action: FocusAction) => void
+  /** Runs one event at its own time (phase 4: RESUME at the pause for "jump to now", PAUSE at the hide). */
+  send: (event: FocusEvent) => void
   /** The big button: TAP, ignored within 350 ms of the last accepted tap (double taps). */
   tap: () => boolean
   /**
@@ -246,6 +251,18 @@ export function useFocusController(session: Session): FocusController {
     }
   }, [session.id, session.startedAt, weekFirstDay])
 
+  // Phase 4 (V3-CONTRACTS §14.1): a guide-only routine (T1: `record === false`) never records on
+  // the watch, so Garmin's own activity can start right after it.
+  const routineRecord = useLiveQuery(async () => {
+    if (session.kind !== 'stretch') return true
+    try {
+      const r = session.routineId ? await db.routines.get(session.routineId) : undefined
+      return (r?.record ?? (session.templateId ? getTemplate(session.templateId)?.record : undefined)) !== false
+    } catch {
+      return true
+    }
+  }, [session.kind, session.routineId, session.templateId])
+
   // The persisted state, read once per session.
   const [saved, setSaved] = useState<{ value: unknown } | undefined>(undefined)
   useEffect(() => {
@@ -330,7 +347,8 @@ export function useFocusController(session: Session): FocusController {
       sets,
       exercise: (id) => {
         const ex = lookup(id)
-        return { name: ex.name, logType: ex.logType, perHand: ex.perHand }
+        // v3 (d): a stretch item's per-side flag and hold (PNF push, cue offsets).
+        return { name: ex.name, logType: ex.logType, perHand: ex.perHand, perSide: ex.perSide, hold: ex.hold }
       },
       ghosts,
     })
@@ -578,8 +596,11 @@ export function useFocusController(session: Session): FocusController {
             // An undone log is not done: its start time goes with it (Dexie drops an undefined key).
             restoreSet: (setId, values) => updateSet(setId, { ...values, done: false, completedAt: 0, startedAt: undefined }),
             // Focus mode always times its rests (the screen counts them down; the alarm must follow),
-            // whatever "start rest after each set" says for the classic log's ticks.
-            startRest: (e) => alignTimer(e.endsAt, restMetaFor(planAt, stateAt, localeRef.current, settingsRef.current.units)),
+            // whatever "start rest after each set" says for the classic log's ticks. An auto-paced
+            // countdown is quiet (V3-SPEC §9.4 rule 6): no rest timer, dock or rest-end alert.
+            startRest: (e) => {
+              if (!e.quiet) alignTimer(e.endsAt, restMetaFor(planAt, stateAt, localeRef.current, settingsRef.current.units))
+            },
             stopRest: stopTimer,
             finish: finishWorkout,
           }),
@@ -640,6 +661,7 @@ export function useFocusController(session: Session): FocusController {
   )
 
   const dispatch = useCallback((action: FocusAction) => run({ ...action, at: Date.now() } as FocusEvent), [run])
+  const send = useCallback((event: FocusEvent) => run(event), [run])
 
   const acceptTap = useCallback(() => guard.tryTap(performance.now()), [guard])
 
@@ -764,7 +786,8 @@ export function useFocusController(session: Session): FocusController {
         autoStartRest: settingsRef.current.autoStartRest,
       })
       restored = followLoggedValues(plan, restored, setsRef.current, overridesRef.current, now)
-      const { state: s, action } = restoreRestTimer(restored, timer, now)
+      // An auto-paced countdown never had a rest timer: nothing to follow or start (§9.4 rule 6).
+      const { state: s, action } = isQuietRest(plan, restored) ? { state: restored, action: { type: 'none' as const } } : restoreRestTimer(restored, timer, now)
       prevPlanRef.current = plan
       commit(s)
       // Undo stays one tap away after a reload: the chip for the last step still in the history.
@@ -804,6 +827,19 @@ export function useFocusController(session: Session): FocusController {
       }
     } else if (pj && Date.now() - pj.at > 5000) pendingJump.current = null
   }, [plan, saved, nativeHeld, commit, alignTimer, stopTimer, run])
+
+  /* ── phase 4: auto pace (V3-SPEC §9.4 rule 5) ── */
+  // ONE timeout for the next auto edge. It dispatches AUTO at the due time (the reducer clamps to
+  // it), so a late timer (a throttled background, the jump to now) catches up edge by edge, each
+  // logging exactly its target. AUTO is idempotent: the watch's ae / as and the native replay may
+  // land first.
+  useEffect(() => {
+    if (!plan || !state || finishedRef.current) return
+    const due = autoDue(plan, state)
+    if (!due) return
+    const h = setTimeout(() => run({ type: 'AUTO', at: due.at, setId: due.setId, edge: due.edge }), Math.max(0, due.at - Date.now()))
+    return () => clearTimeout(h)
+  }, [plan, state, run])
 
   /* ── rest timer changed outside focus (old rest notification ±15 / Skip) ── */
   useEffect(
@@ -859,7 +895,7 @@ export function useFocusController(session: Session): FocusController {
   const lastPushed = useRef<NativePushed>({ plan: null, snap: null, state: null })
   useEffect(() => {
     if (!bridge.available || !plan || !state || finishedRef.current) return
-    if (memoRows === undefined || weekNo === undefined) return // one start with everything, not two
+    if (memoRows === undefined || weekNo === undefined || routineRecord === undefined) return // one start with everything, not two
     if (nativeHeld === undefined || autoFinishRef.current) return // a pending save is finished, never started again
     const sp = toSessionPlan(plan, state, {
       units,
@@ -869,7 +905,8 @@ export function useFocusController(session: Session): FocusController {
       garmin: settings.garminEnabled,
       notificationStyle: settings.notificationStyle,
       debugForceLive: settings.debugForceLive,
-      garminRecord: settings.garminRecord,
+      garminRecord: settings.garminRecord && routineRecord,
+      ...(session.kind === 'stretch' ? { activityKind: 'stretch' as const } : {}),
       earbudChime: settings.earbudChime,
       watchHeartRate: settings.watchHeartRate,
       openWatchApp: settings.openWatchApp,
@@ -899,6 +936,8 @@ export function useFocusController(session: Session): FocusController {
     settings.earbudChime,
     settings.watchHeartRate,
     settings.openWatchApp,
+    session.kind,
+    routineRecord,
     weekNo,
     memoRows,
     memos,
@@ -991,6 +1030,7 @@ export function useFocusController(session: Session): FocusController {
     info,
     sets,
     dispatch,
+    send,
     tap,
     log,
     acceptTap,
