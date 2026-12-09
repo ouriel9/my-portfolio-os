@@ -2,7 +2,10 @@
 # The app was called Forma before; this file's name, the concurrency group and the Android ids
 # (app.forma.training) keep the old name on purpose, so triggers and installed apps stay the same.
 # - Always: a debug APK (artifact "spotter-debug-<run>"), installable by sideloading.
-# - If the four ANDROID_* secrets exist: also a signed release APK (artifact "spotter-release-<run>").
+# - If ANDROID_KEYSTORE_BASE64 + ANDROID_KEYSTORE_PASSWORD exist: also a signed release APK (artifact
+#   "spotter-release-<run>"). ANDROID_KEY_ALIAS (default "spotter") and ANDROID_KEY_PASSWORD (default: the
+#   keystore password, as in a PKCS12 keystore) are optional. Keep that keystore: every later APK signed with
+#   it installs over the previous one; a new key (or a switch from the debug APK) needs uninstall + restore.
 # - If TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID exist: sends the APK (the signed one when available) to that
 #   Telegram chat on a manual run (input "telegram") or on a push whose commit message contains [telegram].
 # Reference: workout-app/docs/research/android-timer.md §4.12.
@@ -28,8 +31,10 @@ permissions:
   contents: read
 
 # Let a running build finish (a newer push waits; intermediate pushes are coalesced).
+# A run that sends to Telegram (a [telegram] push or a manual run with "telegram") gets a group of its own,
+# so a later push can never cancel it while it waits.
 concurrency:
-  group: forma-android-${{ github.ref }}
+  group: forma-android-${{ github.ref }}-${{ ((github.event_name == 'push' && contains(github.event.head_commit.message, '[telegram]')) || (github.event_name == 'workflow_dispatch' && inputs.telegram)) && github.run_id || 'build' }}
   cancel-in-progress: false
 
 defaults:
@@ -66,6 +71,11 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      # The web unit tests (vitest, src/**/*.test.ts[x]; jsdom, no browser). A failure stops the run
+      # before any APK is built or sent.
+      - name: Web unit tests
+        run: npm test
 
       - name: Build web app
         run: npm run build
@@ -105,8 +115,9 @@ jobs:
           retention-days: 14
 
       # ---- optional release signing ------------------------------------------------------
-      # Secrets: ANDROID_KEYSTORE_BASE64 (base64 -w0 release.jks), ANDROID_KEYSTORE_PASSWORD,
-      #          ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD. Not available to fork PRs (steps skipped).
+      # Secrets: ANDROID_KEYSTORE_BASE64 (base64 -w0 release.jks), ANDROID_KEYSTORE_PASSWORD; optional
+      #          ANDROID_KEY_ALIAS (default "spotter"), ANDROID_KEY_PASSWORD (default: the keystore password).
+      #          Not available to fork PRs (steps skipped).
       - name: Decode release keystore
         if: env.HAS_SIGNING == 'true'
         env:
@@ -118,8 +129,8 @@ jobs:
         working-directory: workout-app/android
         env:
           KS_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || 'spotter' }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.ANDROID_KEYSTORE_PASSWORD }}
         # android.injected.signing.* = the properties Android Studio passes for "Generate signed APK";
         # they sign assembleRelease without changing app/build.gradle.
         run: >-
