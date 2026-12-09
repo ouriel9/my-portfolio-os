@@ -92,7 +92,7 @@ export const settingsStrings = defineStrings({
     restoredSummary: (sessions: number, sets: number) =>
       `${sessions === 1 ? '{sessions} workout' : '{sessions} workouts'} · ${sets === 1 ? '{sets} set' : '{sets} sets'}`,
     importErrors: {
-      format: 'This file is not a Spotter backup. Choose a file named {file}.',
+      format: 'This file is not a Spotter backup. Choose a file named {file}, or {oldFile} from Forma.',
       version: 'This backup comes from a newer version of Spotter. Update the app, then import it again.',
       damaged: 'This backup file is damaged and could not be read. Try another copy.',
       read: 'The file could not be opened. Try again.',
@@ -197,7 +197,7 @@ export const settingsStrings = defineStrings({
     restoredSummary: (sessions: number, sets: number) =>
       `${sessions === 1 ? 'אימון אחד' : '{sessions} אימונים'} · ${sets === 1 ? 'סט אחד' : '{sets} סטים'}`,
     importErrors: {
-      format: 'הקובץ הזה אינו גיבוי של Spotter. יש לבחור קובץ בשם {file}.',
+      format: 'הקובץ הזה אינו גיבוי של Spotter. יש לבחור קובץ בשם {file}, או {oldFile} מ־Forma.',
       version: 'הגיבוי נוצר בגרסה חדשה יותר של Spotter. יש לעדכן את האפליקציה ולייבא שוב.',
       damaged: 'קובץ הגיבוי פגום ולא נקרא. כדאי לנסות עותק אחר.',
       read: 'הקובץ לא נפתח. אפשר לנסות שוב.',

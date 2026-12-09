@@ -90,6 +90,8 @@ describe('parseBackupText', () => {
   it('maps every failure to a user-facing code', () => {
     expect(code('not json')).toBe('format')
     expect(code('{"hello":1}')).toBe('format')
+    // A real backup cut short in transfer is damaged, not "not a backup".
+    expect(code(JSON.stringify(backup(), null, 2).slice(0, 120))).toBe('damaged')
     expect(code(JSON.stringify({ ...backup(), version: BACKUP_VERSION + 1 }))).toBe('version')
     expect(code(JSON.stringify({ ...backup(), data: { programs: [] } }))).toBe('damaged')
     expect(code(JSON.stringify(backup({ sets: [{ id: 1 } as never] })))).toBe('damaged')

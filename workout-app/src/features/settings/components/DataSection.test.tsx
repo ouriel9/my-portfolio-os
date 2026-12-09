@@ -108,12 +108,12 @@ describe('Import from text', () => {
     expect(button(t.importConfirm)).toBeTruthy()
   })
 
-  it('text that is not a backup is refused with a text-specific message, and nothing is asked', async () => {
+  it('a backup text cut short is refused as incomplete, and nothing is asked', async () => {
     await click(t.importText)
     await vi.waitFor(() => expect(field()).not.toBeNull())
     await type(JSON.stringify(backup).slice(0, 200)) // a note app cut it short
     await click(t.importTextConfirm)
-    expect(document.body.textContent).toContain(t.importTextErrors.format)
+    expect(document.body.textContent).toContain(t.importTextErrors.damaged)
     expect(field()!.getAttribute('aria-invalid')).toBe('true')
     expect(confirmShown()).toBe(false)
   })

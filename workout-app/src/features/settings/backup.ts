@@ -114,7 +114,9 @@ export function parseBackupText(text: string): CheckedBackup {
   try {
     raw = JSON.parse(text.replace(/^﻿/, ''))
   } catch {
-    throw new ImportError('format')
+    // A backup cut short in transfer still starts like one: say it is damaged, not "not a backup".
+    const head = text.replace(/^\uFEFF/, '').trimStart()
+    throw new ImportError(head.startsWith('{') && /"format"\s*:\s*"forma-backup"/.test(head.slice(0, 200)) ? 'damaged' : 'format')
   }
   try {
     // Envelope + every record's fields (core/backupShape): one check, shared with importBackup.
