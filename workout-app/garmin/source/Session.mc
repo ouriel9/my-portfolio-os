@@ -10,6 +10,8 @@ import Toybox.WatchUi;
 class Session {
     const TICK_MS = 250;
     const HELLO_RETRY_MS = 15000;  // ask again while nothing has come back
+    const ALIVE_MS = 30000;        // during a workout, hello at least this often: the phone then
+                                   // knows the app is open and leaves the rest-end buzz to it
     const STALE_MS = 75000;        // the phone resends every 30 s during a workout
     const WAIT_MS = 10000;         // then the idle screen adds "open the app on the phone"
     const HOLD_MS = 3000;          // ignore older states this long after a press
@@ -412,8 +414,10 @@ class Session {
                 hello(now);
             }
         }
-        if (connected && now - _lastHelloAt >= HELLO_RETRY_MS
-                && (!_anyMsg || (isActive() && now - _lastMsgAt > STALE_MS))) {
+        var helloAge = now - _lastHelloAt;
+        if (connected && ((helloAge >= HELLO_RETRY_MS
+                && (!_anyMsg || (isActive() && now - _lastMsgAt > STALE_MS)))
+                || (isActive() && helloAge >= ALIVE_MS))) {
             hello(now);
         }
 

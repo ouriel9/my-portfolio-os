@@ -180,7 +180,7 @@ within 50 ms). The session takes over only the rests it actually shows:
   including from the notification or the watch (+30, skip), and cancelled when the rest ends
   or the phase changes. An alarm that fires early because the rest was extended re-arms itself.
 - When the alarm fires, one alert per rest end (persisted `alertedEndsAt`, no alert more than
-  2 min late):
+  2 min late), routed by `WorkoutSession.alertRoute` (JUnit-tested):
   - id 7302, the same id as the rest timer's "rest over". So the timer's next start and JS's
     `dismissFinished` also clear it, and the two can never both show.
   - Title `המנוחה נגמרה · סט 3/4`, text `לחיצת חזה · 80 ק״ג × 8`, buttons [התחלת סט] [+30].
@@ -192,6 +192,16 @@ within 50 ms). The session takes over only the rests it actually shows:
   - **Forma visible:** quiet channel `forma_workout_rest_quiet` (DEFAULT importance, no sound,
     no vibration). The in-app cue plays, and a watch that mirrors phone notifications still
     gets a notice.
+  - **The Forma watch app is open** (`GarminLink.watchAppOpen`: a `hello` or `cmd` from it in
+    the last 75 s; during a workout it says hello at least every 30 s): **no alert**. The watch
+    app buzzes when its own count reaches zero, and a phone alert would reach the wrist a
+    second time through Garmin Connect's smart notifications (a second buzz and a popup over
+    the watch app just as the next set starts). `setLocalOnly(true)` was the first idea, but
+    Garmin Connect is reported to ignore it, so the alert is not posted at all. The ongoing
+    notification still turns to overtime, and the in-app cue still plays when Forma is on
+    screen. A `sendMessage` that succeeds proves nothing (it lands in the watch app's mailbox
+    while the app is closed), so only messages from the watch count. A watch app closed less
+    than 75 s before a rest end means that rest end gets no phone alert either.
   - The alert is cancelled when the next set starts or the rest is extended into the future.
 
 ## 5. Foreground service
@@ -316,7 +326,8 @@ within 50 ms). The session takes over only the rests it actually shows:
   store page, so the fallback would never run.
 - **Limits:**
   - Connect IQ messaging needs the Forma watch app *running* on the watch. Background delivery
-    to a CIQ app is limited, so the watch app should send `hello` on start.
+    to a CIQ app is limited, so the watch app sends `hello` on start, and during a workout at
+    least every 30 s (keepalive: the phone then leaves the rest-end buzz to it, §4).
   - BLE through Garmin Connect is slow (hundreds of ms per message) and can drop while the
     phone is in deep sleep. The 30 s heartbeat resynchronises.
   - The status cannot tell "watch app not installed" from "Garmin Connect has not answered

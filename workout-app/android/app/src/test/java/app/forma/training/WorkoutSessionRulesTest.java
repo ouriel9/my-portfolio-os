@@ -98,6 +98,29 @@ public class WorkoutSessionRulesTest {
     }
 
     @Test
+    public void noPhoneRestAlertWhileTheWatchAppIsOpen() {
+        // The watch app buzzes itself; a phone alert would reach the watch again through Garmin Connect.
+        assertEquals(WorkoutSession.ALERT_NONE, WorkoutSession.alertRoute(false, true));
+        assertEquals(WorkoutSession.ALERT_NONE, WorkoutSession.alertRoute(true, true));
+        // Without it: loud in the background, quiet while Forma is on screen (its own cue plays).
+        assertEquals(WorkoutSession.ALERT_LOUD, WorkoutSession.alertRoute(false, false));
+        assertEquals(WorkoutSession.ALERT_QUIET, WorkoutSession.alertRoute(true, false));
+    }
+
+    @Test
+    public void theWatchAppCountsAsOpenForAWhileAfterItsLastMessage() {
+        long now = 10_000_000L; // elapsedRealtime
+        assertFalse(GarminLink.watchAppOpenAt(0L, now)); // never heard from
+        assertTrue(GarminLink.watchAppOpenAt(now, now));
+        assertTrue(GarminLink.watchAppOpenAt(now - 30_000L, now)); // the last keepalive
+        assertTrue(GarminLink.watchAppOpenAt(now - GarminLink.WATCH_APP_OPEN_MS, now)); // two keepalives lost
+        assertFalse(GarminLink.watchAppOpenAt(now - GarminLink.WATCH_APP_OPEN_MS - 1L, now)); // closed
+        assertFalse(GarminLink.watchAppOpenAt(now + 1_000L, now)); // from before a reboot (clock restarted)
+        // Two keepalives (Session.mc ALIVE_MS = 30 s) fit, so one lost message never lets the phone alert too.
+        assertTrue(GarminLink.WATCH_APP_OPEN_MS >= 2 * 30_000L);
+    }
+
+    @Test
     public void inkOnTheAccentIsReadableAndWhiteIsNot() {
         int accent = 0xFFF6D236; // ACCENT_HEX (src/features/timer/sync.ts), the colourised background
         assertEquals(21.0, WorkoutNotifications.contrast(0xFF000000, 0xFFFFFFFF), 0.01);

@@ -23,7 +23,9 @@
 החזרות, ו־UP / DOWN לא עושים כלום. במסכי „לפני סט“ ו„סט פעיל“ היעד מופיע בשניות („45 שניות“, או
 „‎+10 ק״ג × 45 שניות“), וכך גם בשורת הסט הבא.
 
-- בסוף המנוחה השעון רוטט פעם אחת (וצפצוף כשצלילי השעון פעילים) ומדליק את המסך.
+- בסוף המנוחה השעון רוטט פעם אחת (וצפצוף כשצלילי השעון פעילים) ומדליק את המסך. כל עוד האפליקציה
+  פתוחה בשעון, הטלפון לא מוסיף התראה משלו על סוף המנוחה (היא הייתה מגיעה לשעון פעם שנייה דרך
+  Garmin Connect). ההתראה הקבועה של האימון בטלפון עדיין מציגה את זמן החריגה.
 - השעון סופר בעצמו בין הודעות הטלפון, כך שהשעון והספירה לאחור זזים גם כשהחיבור איטי.
 - כשהטלפון לא זמין, בראש המסך מופיע באדום „אין חיבור לטלפון“. לחיצה שהשליחה שלה נכשלה, או לא
   הסתיימה תוך 8 שניות, נשלחת שוב פעם אחת, והחיבור חוזר לבד. חריג אחד: ביטול (BACK) שלא הסתיים
@@ -122,7 +124,7 @@ monkeyc -d epix2pro51mm -f monkey.jungle -o forma.prg -y /path/to/developer_key.
 | ב־Forma כתוב „אפליקציית Forma לא מותקנת“, או שהשעון נשאר על „התחברות לטלפון“ | הטלפון מחפש את אפליקציית השעון לפי המזהה שלה. המזהה ב־`garmin/manifest.xml` חייב להיות זהה ל־`CONNECT_IQ_APP_ID` ב־`src/native/workoutSession.ts` (`tools/check.mjs` בודק). חוץ מזה: Forma פועלת בטלפון, המתג „שעון Garmin“ פועל, Garmin Connect פתוח והשעון מחובר. הסטטוס בטלפון מתעדכן ברגע שאפליקציית השעון פתוחה. |
 | בשעון: „נדרש עדכון“ | גרסת הפרוטוקול בטלפון ובשעון שונה. „צריך לעדכן את האפליקציה בשעון“: התקנת `.prg` חדש. „…בטלפון“: התקנת APK חדש. |
 | אין רטט בסוף המנוחה | הרטט של השעון כבוי: **הגדרות → מערכת → צלילים ורטט**. גם מצב „נא לא להפריע“ עלול להשתיק. הרטט מגיע רק כשהאפליקציה פתוחה בשעון. |
-| רטט כפול או הודעה שמסתירה את המסך בסוף המנוחה | Garmin Connect מעביר לשעון גם את ההתראה של Forma בטלפון. אפשר לכבות את Forma בהתראות של Garmin Connect (הגדרות ההתראות של המכשיר → אפליקציות). |
+| רטט כפול או הודעה שמסתירה את המסך בסוף המנוחה | כשאפליקציית השעון פתוחה, הטלפון לא שולח התראת „המנוחה נגמרה“, כדי ש־Garmin Connect לא יעביר אותה לשעון בנוסף לרטט של האפליקציה. אפליקציית השעון מודיעה לטלפון שהיא פתוחה לפחות כל 30 שניות. אם בכל זאת מגיעה הודעה כפולה (למשל מגרסה ישנה של אפליקציית השעון), אפשר לכבות את Forma בהתראות של Garmin Connect (הגדרות ההתראות של המכשיר → אפליקציות). |
 | לחיצה ארוכה על BACK לא פותחת תפריט | יש קושחות ששומרות את הלחיצה הזו לעצמן. לחיצה ארוכה על UP או נגיעה ארוכה במסך פותחות את אותו תפריט. |
 | „אין חיבור לטלפון“ באדום | Bluetooth כבוי, Garmin Connect לא פועל, או שהטלפון לא שלח עדכון יותר מדקה. השעון מבקש מצב מחדש כל 15 שניות. גם עדכון ישן, שחיכה בשעון מלפני פתיחת האפליקציה (למשל כש־Forma נסגרה בטלפון באמצע אימון), נספר מהרגע שהטלפון שלח אותו: השעונים בו מקודמים לפי הזמן שעבר, והשורה האדומה מופיעה כשעברו יותר מ־75 שניות מאז. |
 | החלקה ימינה באמצע אימון יוצאת מהאפליקציה | בחלק מהקושחות של Garmin החלקה ימינה מהקצה השמאלי היא תמיד „חזרה“, גם כשהאפליקציה מתעלמת ממנה. האימון ממשיך בטלפון; פותחים שוב את Forma בשעון והמצב חוזר. אפשר גם לכבות את מסך המגע בהגדרות המערכת של השעון. |
@@ -166,7 +168,9 @@ monkeyc -d epix2pro51mm -f monkey.jungle -o forma.prg -y /path/to/developer_key.
   "Phone not connected" (and the watch asks again every 15 s).
 - **Troubleshooting:** app not found → the manifest id must equal `CONNECT_IQ_APP_ID`;
   "Update needed" → protocol mismatch, update the side it names; no vibration → watch sound and
-  vibration settings / do not disturb; double buzz → turn Forma off in Garmin Connect
+  vibration settings / do not disturb; double buzz → while the watch app is open (it says hello
+  at least every 30 s during a workout) the phone posts no rest-end alert for Garmin Connect to
+  mirror; if one still comes through (an older watch app), turn Forma off in Garmin Connect
   notifications; a swipe right exits the app mid-workout → some Garmin firmware always treats the
   left-edge swipe as back; the workout goes on on the phone, reopen Forma on the watch (or turn the
   touch screen off in the watch's system settings).

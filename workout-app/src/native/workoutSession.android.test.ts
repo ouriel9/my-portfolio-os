@@ -292,6 +292,15 @@ describe('watch protocol keys (contract §7)', () => {
     for (const k of STATE_KEYS) expect(mc, k).toMatch(new RegExp(`\\b(?:d|data)\\["${k}"\\]`))
   })
 
+  it('counts the watch app as open across two of its keepalive hellos', () => {
+    // GarminLink skips the phone's rest-end alert while the watch app is open (it buzzes itself).
+    const alive = Number(code(watchSessionMc).match(/const ALIVE_MS = (\d+);/)?.[1])
+    const open = Number(code(garminJava).match(/WATCH_APP_OPEN_MS = ([\d_]+)L;/)?.[1].replace(/_/g, ''))
+    expect(alive).toBeGreaterThan(0)
+    expect(open).toBeGreaterThanOrEqual(2 * alive)
+    expect(code(garminJava)).toMatch(/WorkoutWatch\.parse\(raw\);\s*if \(m == null\) return;\s*watchHeardAt = /)
+  })
+
   it('reads the held time of a timed set from the snapshot', () => {
     expect(code(sessionJsonJava)).toMatch(/integer\(lg, "durationSec"\)/)
     expect(code(watchJava)).toContain('K_TIME = "time"')

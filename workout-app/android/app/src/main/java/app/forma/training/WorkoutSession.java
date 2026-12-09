@@ -82,6 +82,11 @@ final class WorkoutSession {
     /** Guarded by LOCK: stepped back for a rest set outside focus mode (persisted). */
     private static boolean suspended;
 
+    /** How the rest-end alert goes out ({@link #alertRoute}). */
+    static final int ALERT_LOUD = 0;
+    static final int ALERT_QUIET = 1;
+    static final int ALERT_NONE = 2;
+
     /** What a native press does ({@link #pressGate}). */
     static final int PRESS_IGNORE = 0;
     static final int PRESS_APPLY = 1;
@@ -219,6 +224,23 @@ final class WorkoutSession {
     static boolean timerOwnsCue(long timerActiveEndsAt, boolean timerCovered) {
         if (timerActiveEndsAt < 0L) return false; // no rest timer rest (it ended with this rest, or none ran)
         return timerActiveEndsAt == 0L || !timerCovered; // paused, or a different rest
+    }
+
+    /**
+     * How the rest-end alert goes out (pure, JUnit-tested):
+     * <ul>
+     *   <li>{@link #ALERT_NONE} while the Forma watch app is open ({@link GarminLink#watchAppOpen}):
+     *       it buzzes on the wrist when its own count reaches zero. A phone notification would reach
+     *       the watch a second time through Garmin Connect's smart notifications (a second buzz and
+     *       a popup over the watch app as the next set starts), and Garmin Connect is not known to
+     *       honour {@code setLocalOnly}. The ongoing notification still turns to overtime.</li>
+     *   <li>{@link #ALERT_QUIET} while Forma is on screen: the in-app cue plays.</li>
+     *   <li>{@link #ALERT_LOUD} otherwise: the rest timer's channel for the user's alert mode.</li>
+     * </ul>
+     */
+    static int alertRoute(boolean appVisible, boolean watchAppOpen) {
+        if (watchAppOpen) return ALERT_NONE;
+        return appVisible ? ALERT_QUIET : ALERT_LOUD;
     }
 
     private static long restEndOf(WorkoutMirror.Snapshot s) {
@@ -472,8 +494,10 @@ final class WorkoutSession {
             SharedPreferences p = prefs(ctx);
             boolean fresh = now - s.restEndsAt <= STALE_ALERT_MS;
             if (fresh && p.getLong(K_ALERTED, 0L) != s.restEndsAt && !restTimerOwnsCue(ctx)) {
-                p.edit().putLong(K_ALERTED, s.restEndsAt).putBoolean(K_ALERT_SHOWN, true).apply();
-                postAlert(ctx, frame(now));
+                int route = alertRoute(WorkoutSessionPlugin.isAppVisible() || RestTimerPlugin.isAppVisible(), GarminLink.watchAppOpen(ctx));
+                // Recorded either way: this rest end gets one decision, also when the watch app closes later.
+                p.edit().putLong(K_ALERTED, s.restEndsAt).putBoolean(K_ALERT_SHOWN, route != ALERT_NONE).apply();
+                if (route != ALERT_NONE) postAlert(ctx, frame(now), route == ALERT_LOUD);
             }
             refreshLocked(ctx, true); // overtime: the Skip button goes away
         }
@@ -608,8 +632,7 @@ final class WorkoutSession {
         return timerOwnsCue(timer, timer > 0L && coversRest(ctx, timer));
     }
 
-    private static void postAlert(Context ctx, WorkoutNotifications.Frame f) {
-        boolean loud = !WorkoutSessionPlugin.isAppVisible() && !RestTimerPlugin.isAppVisible();
+    private static void postAlert(Context ctx, WorkoutNotifications.Frame f, boolean loud) {
         String channel = loud ? RestTimerNotifications.alertChannel(ctx) : WorkoutNotifications.CH_REST_QUIET;
         post(ctx, WorkoutNotifications.ID_ALERT, WorkoutNotifications.alert(ctx, f, channel, loud, accent(ctx)));
         if (loud) RestTimerNotifications.vibrateIfDirect(ctx, channel);

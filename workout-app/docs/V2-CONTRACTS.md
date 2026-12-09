@@ -253,7 +253,7 @@ setWorkoutSession(bridge)                     // NATIVE installs the Android imp
 
 **watch → phone `cmd`**: `{ t: 'cmd', p: 1, c, v?, rv }` with `c` ∈ `start` (START in ready / rest), `finish` (START in working), `skip` (end the rest countdown = `endRest`), `reps` (`v` = absolute reps, UP / DOWN in rest), `undo` (BACK), `end` (long-press BACK → menu → end workout). The phone maps it with `watchCommandToNative(msg)` and queues it like a notification press (source `'watch'`).
 
-**watch → phone `hello`**: `{ t: 'hello', p: 1 }` on app start → the phone answers with `state`.
+**watch → phone `hello`**: `{ t: 'hello', p: 1 }` on app start, and at least every 30 s while a workout is shown → the phone answers with `state`. Any `hello` / `cmd` tells the phone the watch app is open: for 75 s after one it posts no rest-end alert, which Garmin Connect would mirror to the wrist next to the watch app's own buzz.
 
 Watch UX (spec §7): screens active set (big set timer), rest (ring countdown + next set), exercise intro; vibrate at rest end (when `rl` crosses 0 locally, counting down from the last `state`).
 

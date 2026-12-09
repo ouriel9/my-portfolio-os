@@ -58,11 +58,24 @@ final class GarminLink {
      */
     static final boolean STORE_LISTED = false;
 
+    /**
+     * The watch app counts as open this long after its last message. During a workout it says
+     * hello at least every 30 s (garmin/source/Session.mc {@code ALIVE_MS}), so a lost message or
+     * two is covered; a watch app closed meanwhile counts as open for at most this long.
+     */
+    static final long WATCH_APP_OPEN_MS = 75_000L;
+
     interface StatusCallback {
         void onStatus(String state, String device);
     }
 
     private static GarminLink instance;
+    /**
+     * elapsedRealtime of the last valid message (hello or cmd) from the watch app, 0 = none. Only
+     * a message proves the app is open: a sendMessage reports success once the watch has it, also
+     * when the app is closed (it waits in the app's mailbox).
+     */
+    private static volatile long watchHeardAt;
 
     static synchronized GarminLink get(Context ctx) {
         if (instance == null) instance = new GarminLink(ctx.getApplicationContext());
@@ -127,6 +140,7 @@ final class GarminLink {
     }
 
     void setEnabled(boolean on) {
+        if (!on) watchHeardAt = 0L;
         main.post(() -> {
             if (on) {
                 ensureStarted();
@@ -136,6 +150,16 @@ final class GarminLink {
                 teardown();
             }
         });
+    }
+
+    /** The Forma watch app is open on a watch, so it gives the rest-end buzz itself (any thread). */
+    static boolean watchAppOpen(Context ctx) {
+        return WorkoutSession.garminEnabled(ctx) && watchAppOpenAt(watchHeardAt, SystemClock.elapsedRealtime());
+    }
+
+    /** Pure (JUnit-tested): a message from the watch app arrived within {@link #WATCH_APP_OPEN_MS}. */
+    static boolean watchAppOpenAt(long heardAt, long now) {
+        return heardAt > 0L && now >= heardAt && now - heardAt <= WATCH_APP_OPEN_MS;
     }
 
     /** Resolves on the main thread. */
@@ -397,6 +421,7 @@ final class GarminLink {
     private void onWatchMessage(long deviceId, Object raw) {
         WorkoutWatch.Message m = WorkoutWatch.parse(raw);
         if (m == null) return;
+        watchHeardAt = SystemClock.elapsedRealtime(); // the app is open (see watchAppOpen)
         if (m.isHello()) {
             latest = WorkoutSession.watchState(app);
             if (deviceId >= 0) sendTo(deviceId);
