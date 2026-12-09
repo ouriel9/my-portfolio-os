@@ -3,7 +3,7 @@
  * stretched signal, kept apart from the cited activation; and the optional bulge, capped at 6 mm.
  */
 import { describe, expect, it } from 'vitest'
-import { MUSCLE_DEFS, type MuscleDef } from '@/data/anatomy/muscles'
+import { MUSCLE_DEFS, type MuscleDef, bandsOf } from '@/data/anatomy/muscles'
 import { getClip } from '../clips/registry'
 import { evaluateClip } from '../clips/evaluate'
 import { REST_POSE } from '../rig/body'
@@ -41,7 +41,8 @@ describe('muscle mechanics', () => {
     for (const x of c.slice(1)) {
       mech.update(x.e.solved, dt)
       const elbow = x.e.solved.angles.lElbow
-      signals.push({ elbowRate: (elbow - prevElbow) / dt, action: mech.signal(pecs[0].id).action })
+      // band 1: the sternocostal part (u 0.3 … 0.85), the middle of the fan
+      signals.push({ elbowRate: (elbow - prevElbow) / dt, action: mech.signal(pecs[0].id, 1).action })
       prevElbow = elbow
     }
     // pressing (elbows extending fast) → shortening; lowering (elbows flexing fast) → lengthening
@@ -66,13 +67,18 @@ describe('muscle mechanics', () => {
     expect(classify(1, 0).stretched).toBe(false)
   })
 
-  it('a still (dt = 0) resets the rates; the state packs two muscles per vec4', () => {
+  it('a still (dt = 0) resets the rates; the state packs two vec4 per muscle id, one component per band', () => {
     const mech = new MuscleMechanics(pecs, REST_POSE.frames)
     mech.update(REST_POSE, 0)
-    expect(mech.state.length).toBe(Math.ceil(pecs.length / 2) * 4)
-    expect(mech.state[0]).toBeCloseTo(1, 5) // ratio, left
-    expect(mech.state[1]).toBe(0) // rate, left
-    expect(mech.state[2]).toBeCloseTo(1, 5) // ratio, right
+    expect(mech.state.length).toBe(pecs.length * 8)
+    for (const m of pecs) {
+      const bands = bandsOf(m.def).length
+      for (let b = 0; b < 3; b++) {
+        expect(mech.state[m.id * 8 + b], `${m.def.id}.${m.side} band ${b}`).toBeCloseTo(1, 5) // L / L_rest at the bind pose
+        expect(mech.state[m.id * 8 + 4 + b]).toBe(0) // dL/dt of a still
+      }
+      expect(bands).toBeLessThanOrEqual(3)
+    }
   })
 
   it('the bulge is off for the pec (§8.1 lists the muscles that bulge) and never exceeds 6 mm', () => {

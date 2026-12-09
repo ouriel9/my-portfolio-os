@@ -63,7 +63,7 @@ export function anatomyHitAt(
 ): AnatomyHit {
   // per slot: the id of the vertex with the most weight in that slot (ids are per vertex, the weight
   // falls to 0 at the dilated border), the interpolated weight and (u, v)
-  let best: { id: number; w: number; u: number; v: number } | null = null
+  let best: { id: number; w: number; u: number; v: number; score: number } | null = null
   for (let slot = 0; slot < 2; slot++) {
     let w = 0
     let topW = -1
@@ -90,7 +90,11 @@ export function anatomyHitAt(
     if (sw <= 0) continue
     u /= sw
     v /= sw
-    if (!best || w > best.w) best = { id: Math.round(id), w, u, v }
+    // a deep muscle (the vastus intermedius under the rectus femoris) loses to the superficial one,
+    // as in the shader: a tap names what is drawn on top
+    const inside = u >= -0.01 && u <= 1.01 && v >= -0.01 && v <= 1.01 ? 1 : 0
+    const score = w * inside - (defOfId(Math.round(id), defs)?.layer === 'deep' ? 0.5 : 0)
+    if (!best || score > best.score) best = { id: Math.round(id), w, u, v, score }
   }
 
   // the strongest v2 group (top-4 weights per vertex)

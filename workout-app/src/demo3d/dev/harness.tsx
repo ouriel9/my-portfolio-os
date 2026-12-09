@@ -11,7 +11,7 @@
  *
  * Extra params: w, h (canvas px), bg (CSS colour or 'transparent'), hl=0 (no
  * muscle highlight), preset=<front|side|back|top|three-quarter>, speed.
- * Anatomy (dev/anatomy.tsx): anatomy=<clay|muscles|work>, debug=<uv|regions|fibre|slots>, loa=1
+ * Anatomy (dev/anatomy.tsx): anatomy=<clay|muscles|work>, debug=<uv|regions|fibre|slots>, loa=1, panel=0 (hide the readout)
  * (lines of action + length readout), splits=1 (show reasoning splits); also on `sheet`.
  * Sets `window.__demoReady = true` once everything has rendered.
  */
@@ -222,7 +222,7 @@ function Single({ clipId }: { clipId: string }) {
         <InfoProbe />
         {q.get('loa') === '1' && <AnatomyLines pose={pose} />}
       </DemoCanvas>
-      {anatomyDev && <AnatomyPanel pose={pose} tap={tap} />}
+      {anatomyDev && q.get('panel') !== '0' && <AnatomyPanel pose={pose} tap={tap} />}
       <pre
         ref={live}
         style={{ position: 'absolute', left: 8, top: 6, margin: 0, font: '11px ui-monospace, monospace', color: '#444' }}

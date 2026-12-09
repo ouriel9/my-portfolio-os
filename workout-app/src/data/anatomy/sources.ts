@@ -585,6 +585,20 @@ export const SOURCES = {
     kind: 'anatomy', peerReviewed: true, verified: 'recalled',
     supports: 'Attachments and fibre direction (public domain in the US); used where a level rests on fibre direction alone.',
   },
+  ward2009: {
+    authors: 'Ward SR, Eng CM, Smallwood LH, Lieber RL', year: 2009,
+    title: 'Are current measurements of lower extremity muscle architecture accurate?',
+    venue: 'Clin Orthop Relat Res 467(4):1074-1082', doi: '10.1007/s11999-008-0594-8',
+    kind: 'anatomy', peerReviewed: true, verified: 'recalled',
+    supports: 'Cadaver pennation angles of the four quadriceps heads: the drawn fibre angles of the quadriceps (3D only, no work level).',
+  },
+  holzbaur2005: {
+    authors: 'Holzbaur KRS, Murray WM, Delp SL', year: 2005,
+    title: 'A model of the upper extremity for simulating musculoskeletal surgery and analyzing neuromuscular control',
+    venue: 'Ann Biomed Eng 33(6):829-840', doi: '10.1007/s10439-005-3320-7',
+    kind: 'anatomy', peerReviewed: true, verified: 'recalled',
+    supports: 'Modelling pennation of the deltoid parts and the triceps heads: the drawn fibre angles (3D only, no work level).',
+  },
   pelland2026: {
     authors: 'Pelland JC, et al.', year: 2026,
     title: 'The resistance training dose response: meta-regressions exploring the effects of weekly volume and frequency on muscle hypertrophy and strength gains',

@@ -1,7 +1,8 @@
 /**
- * The anatomy bake on the real mannequin (V3-SPEC §8.1, §8.7): (u, v) in range inside the outline,
- * left and right mirror each other, the slots never swap, the attachments sit on the skin, and the
- * figure is still one skinned mesh with today's vertex count.
+ * The anatomy bake on the real mannequin (V3-SPEC §8.1, §8.7 #1): every P1 muscle on both sides,
+ * (u, v) in range inside the outline, left and right mirror each other, the slots never swap (no
+ * conflicts: never three muscles at one spot), the attachments sit on the skin, covered and deep
+ * muscles stay where they belong, and the figure is still one skinned mesh with today's vertex count.
  */
 import { beforeAll, describe, expect, it } from 'vitest'
 import type * as THREE from 'three'
@@ -19,7 +20,7 @@ let W: Float32Array
 let UV: Float32Array
 let index: ArrayLike<number>
 const PEC_L = anatId(0, 'l')
-const PEC_R = anatId(0, 'r')
+const ALL_IDS = MUSCLE_DEFS.flatMap((_, d) => [anatId(d, 'l'), anatId(d, 'r')])
 
 beforeAll(() => {
   g = buildMannequinGeometry()
@@ -49,11 +50,11 @@ describe('anatomy bake', () => {
     expect(g.attributes.aMusW.itemSize).toBe(4)
   })
 
-  it('writes finite values, and (u, v) in [0, 1] inside the outline', () => {
+  it('writes finite values, and (u, v) in [0, 1] inside the outline, for every P1 muscle on both sides', () => {
     for (const a of [ID, W, UV]) expect(a.every(Number.isFinite)).toBe(true)
-    for (const id of [PEC_L, PEC_R]) {
+    for (const id of ALL_IDS) {
       const vs = inside(id)
-      expect(vs.length).toBeGreaterThan(250)
+      expect(vs.length, `${MUSCLE_DEFS[id >> 1].id} ${id % 2 ? 'r' : 'l'}`).toBeGreaterThan(150)
       for (const [i, s] of vs) {
         const u = UV[i * 4 + s * 2]
         const v = UV[i * 4 + s * 2 + 1]
@@ -66,21 +67,24 @@ describe('anatomy bake', () => {
   })
 
   it('mirrors left and right: same coverage, and each left vertex has a right twin with the same (u, v)', () => {
-    const L = inside(PEC_L)
-    const R = inside(PEC_R)
-    expect(Math.abs(L.length - R.length)).toBeLessThanOrEqual(2)
-    const key = (x: number, y: number, z: number) => `${Math.round(x * 500)},${Math.round(y * 500)},${Math.round(z * 500)}`
-    const right = new Map<string, [number, number]>()
-    for (const [i, s] of R) right.set(key(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]), [UV[i * 4 + s * 2], UV[i * 4 + s * 2 + 1]])
-    let matched = 0
-    for (const [i, s] of L) {
-      const twin = right.get(key(-pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]))
-      if (!twin) continue
-      matched++
-      expect(Math.abs(twin[0] - UV[i * 4 + s * 2])).toBeLessThan(0.01)
-      expect(Math.abs(twin[1] - UV[i * 4 + s * 2 + 1])).toBeLessThan(0.01)
+    for (let d = 0; d < MUSCLE_DEFS.length; d++) {
+      const L = inside(anatId(d, 'l'))
+      const R = inside(anatId(d, 'r'))
+      const name = MUSCLE_DEFS[d].id
+      expect(Math.abs(L.length - R.length), name).toBeLessThanOrEqual(3)
+      const key = (x: number, y: number, z: number) => `${Math.round(x * 500)},${Math.round(y * 500)},${Math.round(z * 500)}`
+      const right = new Map<string, [number, number]>()
+      for (const [i, s] of R) right.set(key(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]), [UV[i * 4 + s * 2], UV[i * 4 + s * 2 + 1]])
+      let matched = 0
+      for (const [i, s] of L) {
+        const twin = right.get(key(-pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]))
+        if (!twin) continue
+        matched++
+        expect(Math.abs(twin[0] - UV[i * 4 + s * 2]), name).toBeLessThan(0.01)
+        expect(Math.abs(twin[1] - UV[i * 4 + s * 2 + 1]), name).toBeLessThan(0.01)
+      }
+      expect(matched / L.length, name).toBeGreaterThan(0.95)
     }
-    expect(matched / L.length).toBeGreaterThan(0.95)
   })
 
   it('never swaps slots: a muscle id sits in the same slot on every vertex', () => {
@@ -139,6 +143,35 @@ describe('anatomy bake', () => {
     expect(coveredOn(pec, null)).toBe(false)
     expect(coveredAt(pec, 0.5)).toBe(0)
     // and the sheets the bake used are the ones exposed for the dev overlay
-    expect(anatomySheets().map((s) => s.muscle.id)).toEqual([PEC_L, PEC_R])
+    expect(anatomySheets().map((s) => s.muscle.id)).toEqual(ALL_IDS)
+  })
+
+  it('draws the triceps only outside the deltoid (it arises under it), and the deep vastus intermedius only under the quadriceps', () => {
+    const TRI = [anatId(2, 'l'), anatId(2, 'r')]
+    const DELT = [anatId(1, 'l'), anatId(1, 'r')]
+    const QUAD = [anatId(3, 'l'), anatId(3, 'r')]
+    const VI = [anatId(4, 'l'), anatId(4, 'r')]
+    let underDelt = 0
+    let viOutside = 0
+    let vi = 0
+    for (let i = 0; i < pos.length / 3; i++) {
+      const at = (ids: number[]) => [0, 1].find((s) => ids.includes(ID[i * 2 + s]) && W[i * 2 + s] > 0)
+      const d = at(DELT)
+      const t = at(TRI)
+      if (d !== undefined && t !== undefined && W[i * 2 + d] === 1) {
+        const u = UV[i * 4 + d * 2]
+        const v = UV[i * 4 + d * 2 + 1]
+        // well inside the deltoid's outline the triceps has no weight left
+        if (u > 0.05 && u < 0.95 && v > 0.05 && v < 0.95 && W[i * 2 + t] > 0.05) underDelt++
+      }
+      const k = at(VI)
+      if (k !== undefined && W[i * 2 + k] === 1) {
+        vi++
+        if (at(QUAD) === undefined || W[i * 2 + (1 - k)] < 0.99) viOutside++
+      }
+    }
+    expect(underDelt).toBe(0)
+    expect(vi).toBeGreaterThan(150)
+    expect(viOutside / vi).toBeLessThan(0.02)
   })
 })

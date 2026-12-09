@@ -45,7 +45,8 @@ import {
 } from './proportions'
 import { type HandShape, type Side, type SolvedPose, SIDES, solvePose } from './pose'
 import { type Candidate, CandidateStore, assignSlots, candidatesAt, reliefAt } from '../anatomy/bake'
-import { buildSheet, type Sheet } from '../anatomy/sheet'
+import { buildSheets, type Sheet, sheetSize } from '../anatomy/sheet'
+import type { SheetSize } from '../anatomy/pattern'
 import { sideMuscles } from '../anatomy/ids'
 import type { AnatSegment } from '@/data/anatomy/muscles'
 
@@ -184,24 +185,24 @@ const PATCHES: Patch[] = [
   { m: null, space: 'torso', y: -0.05, ang: 179, w: 0.014, h: 0.07, amp: -0.004 },
   { m: 'abductors', space: 'torso', y: 0.045, ang: 96, w: 0.045, h: 0.05, amp: 0.006 },
   { m: 'hip-flexors', space: 'torso', y: -0.02, ang: 36, w: 0.034, h: 0.055, tilt: 35, amp: 0.003 },
-  // shoulders (arm space)
-  { m: 'side-delts', space: 'arm', y: 0.02, ang: 90, w: 0.046, h: 0.078, amp: 0.011 },
-  { m: 'front-delts', space: 'arm', y: 0.015, ang: 32, w: 0.04, h: 0.07, tilt: 12, amp: 0.009 },
-  { m: 'rear-delts', space: 'arm', y: 0.025, ang: 148, w: 0.04, h: 0.066, tilt: -12, amp: 0.008 },
-  // upper arm
+  // shoulders (arm space): highlight weights only; the relief comes from the deltoid sheet
+  { m: 'side-delts', space: 'arm', y: 0.02, ang: 90, w: 0.046, h: 0.078, amp: 0 },
+  { m: 'front-delts', space: 'arm', y: 0.015, ang: 32, w: 0.04, h: 0.07, tilt: 12, amp: 0 },
+  { m: 'rear-delts', space: 'arm', y: 0.025, ang: 148, w: 0.04, h: 0.066, tilt: -12, amp: 0 },
+  // upper arm (the triceps' relief comes from its sheet)
   { m: 'biceps', space: 'arm', y: 0.18, ang: -6, w: 0.032, h: 0.095, amp: 0.009 },
   { m: 'brachialis', space: 'arm', y: 0.245, ang: 72, w: 0.02, h: 0.05, amp: 0.004 },
-  { m: 'triceps', space: 'arm', y: 0.15, ang: -158, w: 0.03, h: 0.1, amp: 0.007 },
-  { m: 'triceps', space: 'arm', y: 0.12, ang: 128, w: 0.026, h: 0.07, amp: 0.007 },
+  { m: 'triceps', space: 'arm', y: 0.15, ang: -158, w: 0.03, h: 0.1, amp: 0 },
+  { m: 'triceps', space: 'arm', y: 0.12, ang: 128, w: 0.026, h: 0.07, amp: 0 },
   // elbow (bony)
   { m: null, space: 'arm', y: UA + 0.004, ang: 180, w: 0.016, h: 0.022, amp: 0.006 },
   // forearm
   { m: 'forearms', space: 'arm', y: UA + 0.075, ang: -32, w: 0.03, h: 0.08, amp: 0.006 },
   { m: 'forearms', space: 'arm', y: UA + 0.06, ang: 70, w: 0.026, h: 0.08, amp: 0.007 },
-  // thigh
-  { m: 'quads', space: 'leg', y: 0.2, ang: 0, w: 0.036, h: 0.15, amp: 0.006 },
-  { m: 'quads', space: 'leg', y: 0.22, ang: 68, w: 0.046, h: 0.15, amp: 0.008 },
-  { m: 'quads', space: 'leg', y: 0.34, ang: -45, w: 0.03, h: 0.06, amp: 0.009 },
+  // thigh (the quadriceps' relief comes from its sheet)
+  { m: 'quads', space: 'leg', y: 0.2, ang: 0, w: 0.036, h: 0.15, amp: 0 },
+  { m: 'quads', space: 'leg', y: 0.22, ang: 68, w: 0.046, h: 0.15, amp: 0 },
+  { m: 'quads', space: 'leg', y: 0.34, ang: -45, w: 0.03, h: 0.06, amp: 0 },
   { m: 'hamstrings', space: 'leg', y: 0.21, ang: 155, w: 0.035, h: 0.14, amp: 0.006 },
   { m: 'hamstrings', space: 'leg', y: 0.21, ang: -155, w: 0.035, h: 0.14, amp: 0.006 },
   { m: 'adductors', space: 'leg', y: 0.1, ang: -100, w: 0.045, h: 0.1, amp: 0.006 },
@@ -332,10 +333,10 @@ export const anatomyBakeStats = (): AnatomyBakeStats | null => bakeStats
 let bakedSheets: Sheet[] = []
 /** The bind-pose sheets of the last bake (dev overlay, tests). Empty before the first build. */
 export const anatomySheets = (): readonly Sheet[] => bakedSheets
-/** Bind-pose length and width of each baked sheet, by muscle id (shader parameters). */
-export function anatomySheetSizes(): Map<number, { length: number; width: number }> {
+/** Bind-pose size of each baked sheet and of its bands, by muscle id (shader parameters). */
+export function anatomySheetSizes(): Map<number, SheetSize> {
   buildMannequinGeometry()
-  return new Map(bakedSheets.map((s) => [s.muscle.id, { length: s.length, width: s.width }]))
+  return new Map(bakedSheets.map((s) => [s.muscle.id, sheetSize(s)]))
 }
 
 interface AnatomyPass {
@@ -778,7 +779,7 @@ export function buildMannequinGeometry(): THREE.BufferGeometry {
 
   // anatomy: the muscle sheets in the bind pose (V3-SPEC §8.1)
   const t0 = now()
-  const sheets = sideMuscles(REST_POSE.frames).map((m) => buildSheet(m, REST_POSE.frames))
+  const sheets = buildSheets(sideMuscles(REST_POSE.frames), REST_POSE.frames)
   const sheetsMs = now() - t0
   let projectMs = 0
   const pass = (frame: Frame | null, part: AnatSegment | null = null): AnatomyPass => ({ frame, part, sheets, out: [], ms: 0 })

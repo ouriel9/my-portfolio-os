@@ -8,9 +8,11 @@ import { MUSCLES } from '@/core/types'
 import { MUSCLE_DEFS } from '@/data/anatomy/muscles'
 import { clipWorkMap, displayRegions, fallbackDisplay, type DisplayRegion } from '@/data/anatomy'
 import { MAX_MUSCLE_IDS, anatId } from './ids'
+import { bandsFor } from './pattern'
 import { ANATOMY_GLSL } from './shader'
 import {
   ARCH_CODE,
+  BAND_ROW,
   GROUP_ROW,
   PARAM_ROW,
   TEX_H,
@@ -23,6 +25,7 @@ import {
   fetchCategorical,
   packParams,
   packWorkMap,
+  readBands,
   sampleLevel,
   tileOrigin,
   writeGroupHighlight,
@@ -32,17 +35,18 @@ const benchRegions = () => displayRegions(clipWorkMap('barbell-bench-press')!, {
 const texel = (x: number, y: number) => (y * TEX_W + x) * 4
 
 describe('anatomy data texture', () => {
-  it('lays out one 8 × 4 tile per muscle id in 80 × 32, then the group row and 3 parameter rows', () => {
+  it('lays out one 8 × 4 tile per muscle id in 80 × 32, then the group row and 6 parameter rows', () => {
     expect([TILE_U, TILE_V]).toEqual([8, 4])
     expect([TEX_W, WORK_ROWS]).toEqual([80, 32])
     expect(GROUP_ROW).toBe(32)
-    expect(TEX_H).toBe(36)
+    expect(TEX_H).toBe(39)
+    expect(BAND_ROW).toBe(36)
     expect(tileOrigin(0)).toEqual([0, 0])
     expect(tileOrigin(1)).toEqual([8, 0])
     expect(tileOrigin(10)).toEqual([0, 4])
     expect(tileOrigin(MAX_MUSCLE_IDS - 1)).toEqual([72, 28])
-    // about 11.5 KB in all: a work-map switch rewrites rows 0–32 (about 10.5 KB)
-    expect(createAnatomyData().byteLength).toBe(80 * 36 * 4)
+    // about 12.5 KB in all: a work-map switch rewrites rows 0–32 (about 10.5 KB)
+    expect(createAnatomyData().byteLength).toBe(80 * 39 * 4)
     expect(MUSCLE_DEFS.length * 2).toBeLessThanOrEqual(MAX_MUSCLE_IDS)
   })
 
@@ -88,12 +92,14 @@ describe('anatomy data texture', () => {
     expect(f).toMatch(/precision highp|highp sampler2D/)
   })
 
-  it('keeps the uniform budget small: no per-muscle arrays beyond one vec4 per two muscles', () => {
+  it('keeps the uniform budget small: no per-muscle arrays beyond two vec4 per muscle id (3 bands)', () => {
     const src = ANATOMY_GLSL.vertex + ANATOMY_GLSL.fragment
     expect(src).not.toMatch(/uPrim\[|uSec\[/)
     const arrays = [...src.matchAll(/uniform\s+\w+\s+(\w+)\[(\w+)\]/g)].map((m) => m[1])
     expect(arrays).toEqual(['uMuscleState'])
-    expect(Math.ceil((MUSCLE_DEFS.length * 2) / 2)).toBeLessThanOrEqual(40) // ≤ 40 vec4 of the 256 / 224 minimums
+    // 2 sides × 2 vec4 per muscle: 20 vec4 for P1, 160 at the 40-muscle cap, of the 256 / 224 minimums
+    expect(MUSCLE_DEFS.length * 4).toBeLessThanOrEqual(40)
+    expect(src).toMatch(/uMuscleState\[id \* 2\]/)
   })
 
   it('moves the v2 highlight into the group row (clay) and the group-level work map (no sheet yet)', () => {
@@ -106,16 +112,22 @@ describe('anatomy data texture', () => {
     expect(data[texel(MUSCLES.indexOf('quads'), GROUP_ROW)]).toBe(255)
     expect(data[texel(MUSCLES.indexOf('glutes'), GROUP_ROW) + 1]).toBe(128)
 
-    // work mode: the deltoid and triceps have no sheet in P0 → their v2 groups carry the level
-    packWorkMap(data, benchRegions(), MUSCLE_DEFS)
-    const tri = benchRegions().find((d) => d.region.startsWith('triceps'))!
-    const k = texel(MUSCLES.indexOf('triceps'), GROUP_ROW)
-    expect(Math.round((data[k] / 255) * 3)).toBe(tri.level)
+    // work mode: the biceps has no sheet before phase 5 → its v2 group carries the level
+    const curl = displayRegions(clipWorkMap('barbell-curl')!, { showReasoningSplits: false })
+    packWorkMap(data, curl, MUSCLE_DEFS)
+    const bi = curl.filter((d) => d.region.startsWith('biceps'))
+    const k = texel(MUSCLES.indexOf('biceps'), GROUP_ROW)
+    expect(Math.round((data[k] / 255) * 3)).toBe(Math.max(...bi.map((d) => d.level)))
     expect(data[k + 1]).toBe(255) // present
-    expect(data[k + 2]).toBe(tri.hatched ? 255 : 0)
-    // the chest groups are covered by the pec sheet: no group-level paint on top of it
-    expect(data[texel(MUSCLES.indexOf('chest'), GROUP_ROW) + 1]).toBe(0)
-    expect(data[texel(MUSCLES.indexOf('upper-chest'), GROUP_ROW) + 1]).toBe(0)
+    expect(data[k + 2]).toBe(bi.some((d) => d.hatched) ? 255 : 0)
+    // the P1 groups are drawn by their sheets (bench press: the triceps heads, the anterior deltoid):
+    // their tiles carry the level, and the group row stays empty under them
+    packWorkMap(data, benchRegions(), MUSCLE_DEFS)
+    for (const g of ['chest', 'upper-chest', 'triceps', 'front-delts', 'quads'] as const) expect(data[texel(MUSCLES.indexOf(g), GROUP_ROW) + 1], g).toBe(0)
+    const tri = benchRegions().find((d) => d.region === 'triceps.lateral')!
+    expect(Math.round(sampleLevel(data, anatId(2, 'l'), 0.75, 0.5))).toBe(tri.level)
+    const delt = benchRegions().find((d) => d.region === 'deltoid.anterior')!
+    expect(Math.round(sampleLevel(data, anatId(1, 'r'), 0.12, 0.5))).toBe(delt.level)
   })
 
   it('switching exercise rewrites the tiles completely (nothing left from the previous map)', () => {
@@ -128,18 +140,35 @@ describe('anatomy data texture', () => {
     expect(fetchCategorical(data, anatId(0, 'l'), 0.5, 0.5).painted).toBe(false)
   })
 
-  it('stores the static parameters per id: architecture, fibre lines, tendons, deep, belly', () => {
+  it('stores the static parameters per id: fibre lines, tendons, deep, bands and their patterns, belly', () => {
     const data = createAnatomyData()
-    packParams(data, MUSCLE_DEFS, new Map([[0, { length: 0.2, width: 0.15 }]]))
-    const pec = MUSCLE_DEFS[0]
-    for (const id of [0, 1]) {
-      const o = texel(id, PARAM_ROW)
-      expect(data[o]).toBe(ARCH_CODE[pec.architecture.type])
-      expect(data[o + 1]).toBe(pec.fibreLines)
-      expect(data[o + 2]).toBe(Math.round(pec.tendon.proximal * 255))
-      expect(data[o + 3]).toBe(Math.round(pec.tendon.distal * 255))
-      expect(data[texel(id, PARAM_ROW + 1) + 3]).toBe(pec.layer === 'deep' ? 255 : 0)
-      expect(data[texel(id, PARAM_ROW + 2) + 2]).toBe(Math.round(pec.belly.peakV * 255))
-    }
+    const sizes = new Map(MUSCLE_DEFS.flatMap((_, i) => [anatId(i, 'l'), anatId(i, 'r')].map((id) => [id, { length: 0.2, width: 0.15 }] as const)))
+    packParams(data, MUSCLE_DEFS, sizes)
+    MUSCLE_DEFS.forEach((def, i) => {
+      for (const id of [anatId(i, 'l'), anatId(i, 'r')]) {
+        const o = texel(id, PARAM_ROW)
+        expect(data[o]).toBe(def.fibreLines)
+        expect(data[o + 1]).toBe(Math.round(def.tendon.proximal * 255))
+        expect(data[o + 2]).toBe(Math.round(def.tendon.distal * 255))
+        expect(data[o + 3]).toBe(def.layer === 'deep' ? 255 : 0)
+        expect(data[texel(id, PARAM_ROW + 2) + 2]).toBe(Math.round(def.belly.peakV * 255))
+        // the shader reads back exactly the bands the CPU pattern uses
+        const bands = bandsFor(def, sizes.get(id)!)
+        const back = readBands(data, id)
+        expect(back.length).toBe(bands.length)
+        back.forEach((b, k) => {
+          expect(b.arch).toBe(bands[k].arch)
+          expect(b.k).toBeCloseTo(bands[k].k, 6)
+          expect(b.global).toBe(bands[k].global)
+          expect(b.u1).toBeCloseTo(bands[k].u1, 6)
+          if (b.arch === 2) expect(b.raphe).toBeCloseTo(bands[k].raphe, 6)
+        })
+      }
+    })
+    // the pec stays one fan over its three parts; the quadriceps heads each draw their own pattern
+    expect(readBands(data, 0).map((b) => [b.arch, b.global])).toEqual([[ARCH_CODE.fan, true], [ARCH_CODE.fan, true], [ARCH_CODE.fan, true]])
+    expect(readBands(data, anatId(3, 'l')).map((b) => b.arch)).toEqual([ARCH_CODE.unipennate, ARCH_CODE.bipennate, ARCH_CODE.unipennate])
+    expect(readBands(data, anatId(3, 'l'))[1].k).toBeLessThan(0) // the rectus femoris feather opens toward the knee
+    expect(readBands(data, anatId(1, 'l'))[1].arch).toBe(ARCH_CODE.multipennate)
   })
 })

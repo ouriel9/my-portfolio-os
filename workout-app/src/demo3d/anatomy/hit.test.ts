@@ -38,10 +38,26 @@ describe('figure taps', () => {
     expect(hit?.region).toBe('pec-major.clavicular')
   })
 
-  it('skin outside every sheet falls back to the v2 group; empty space is null', () => {
+  it('names the P1 parts: the lateral deltoid, the long head of the triceps, the rectus femoris over the deep vastus intermedius', () => {
+    const side = pick(view, [1.5, 1.4, 0], [0, 1.4, 0])
+    expect(side?.muscle?.id).toBe('deltoid')
+    expect(side?.side).toBe('l')
+    expect(side?.region).toBe('deltoid.lateral')
+    const back = pick(view, [0.225, 1.25, -1.5], [0.225, 1.25, 0])
+    expect(back?.muscle?.id).toBe('triceps-brachii')
+    expect(back?.region).toBe('triceps.long')
+    // the front of the thigh: the superficial head, never the deep one drawn as an outline under it
     const thigh = pick(view, [0.1, 0.65, 1.5], [0.1, 0.65, 0])
-    expect(thigh?.muscle).toBeNull()
+    expect(thigh?.muscle?.id).toBe('quadriceps-femoris')
+    expect(thigh?.region).toBe('rectus-femoris')
     expect(thigh?.group).toBe('quads')
+  })
+
+  it('skin outside every sheet falls back to the v2 group; empty space is null', () => {
+    // the front of the upper arm (biceps: no sheet before phase 5)
+    const arm = pick(view, [0.236, 1.29, 1.5], [0.236, 1.29, 0])
+    expect(arm?.muscle).toBeNull()
+    expect(arm?.group).toBe('biceps')
     expect(pick(view, [2, 1, 1.5], [2, 1, 0])).toBeNull()
   })
 

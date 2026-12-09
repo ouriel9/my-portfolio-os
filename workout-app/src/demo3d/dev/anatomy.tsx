@@ -3,18 +3,20 @@
  *
  * - `debug=uv`: u in red, v in green, the outline in white; `regions`: the named sub-regions in flat
  *   colours; `fibre`: the fibre lines alone, full contrast; `slots`: slot 0 / slot 1 coverage.
- * - `loa=1`: each muscle's line of action (u = 0, 0.5, 1) drawn over the figure, and a readout of
- *   L / L_rest, dL/dt and the computed signal (shortening / lengthening / holding / stretched).
+ * - `loa=1`: each band's line of action (its own `line`, or the sheet's at the band's middle u) drawn
+ *   over the figure, and a readout per band of L / L_rest, dL/dt and the computed signal (shortening /
+ *   lengthening / holding / stretched).
  * - The panel shows the bake timings (`window.__anatomyBake`) and the last tap (`window.__anatomyTap`).
  */
 import { type MutableRefObject, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
-import { MUSCLE_DEFS } from '@/data/anatomy/muscles'
+import { MUSCLE_DEFS, bandsOf } from '@/data/anatomy/muscles'
 import { REST_POSE, anatomyBakeStats, type AnatomyBakeStats } from '../rig/body'
 import type { SolvedPose } from '../rig/pose'
 import { sideMuscles } from '../anatomy/ids'
-import { MuscleMechanics, lineOfAction } from '../anatomy/mechanics'
+import { MuscleMechanics, regionLineOfAction } from '../anatomy/mechanics'
+import { MAX_BANDS } from '../anatomy/pattern'
 import type { AnatomyHit } from '../anatomy/hit'
 
 declare global {
@@ -24,14 +26,13 @@ declare global {
   }
 }
 
-const LINE_US = [0, 0.5, 1]
 const SEGMENTS_PER_LINE = 8
 
 /** Lines of action of every baked muscle, following the pose written into `pose`. */
 export function AnatomyLines({ pose }: { pose: MutableRefObject<SolvedPose | null> }) {
   const muscles = useMemo(() => sideMuscles(REST_POSE.frames), [])
   const { lines, attr } = useMemo(() => {
-    const count = muscles.length * LINE_US.length * SEGMENTS_PER_LINE * 2
+    const count = muscles.length * MAX_BANDS * SEGMENTS_PER_LINE * 2
     const geo = new THREE.BufferGeometry()
     const a = new THREE.BufferAttribute(new Float32Array(count * 3), 3)
     a.setUsage(THREE.DynamicDrawUsage)
@@ -54,9 +55,10 @@ export function AnatomyLines({ pose }: { pose: MutableRefObject<SolvedPose | nul
     if (!p) return
     const arr = attr.array as Float32Array
     let o = 0
+    arr.fill(0)
     for (const m of muscles) {
-      for (const u of LINE_US) {
-        const pts = lineOfAction(m, p.frames, u)
+      for (const band of bandsOf(m.def)) {
+        const pts = regionLineOfAction(m, band, p.frames)
         // a fixed number of segments per line (the buffer never grows); unused ones collapse to a point
         for (let k = 0; k < SEGMENTS_PER_LINE; k++) {
           const a = pts[Math.min(pts.length - 1, k)]
@@ -102,10 +104,14 @@ export function AnatomyPanel({ pose, tap }: { pose: MutableRefObject<SolvedPose 
       mech.update(p, (now - last) / 1000)
       last = now
       out.current.textContent = muscles
-        .map((m) => {
-          const s = mech.signal(m.id)
-          return `${m.def.id}.${m.side}  L/L0 ${mech.ratio[m.id].toFixed(3)}  dL/dt ${mech.rate[m.id] >= 0 ? '+' : ''}${mech.rate[m.id].toFixed(2)}/s  ${s.action}${s.stretched ? ' · stretched' : ''}`
-        })
+        .filter((m) => m.side === 'l')
+        .flatMap((m) =>
+          bandsOf(m.def).map((b, k) => {
+            const s = mech.signal(m.id, k)
+            const j = m.id * MAX_BANDS + k
+            return `${b.id}.${m.side}  L/L0 ${mech.ratio[j].toFixed(3)}  dL/dt ${mech.rate[j] >= 0 ? '+' : ''}${mech.rate[j].toFixed(2)}/s  ${s.action}${s.stretched ? ' · stretched' : ''}`
+          }),
+        )
         .join('\n')
     }
     loop()

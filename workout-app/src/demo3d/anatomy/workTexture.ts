@@ -11,8 +11,12 @@
  *   G, B and A are categories and are only read with `texelFetch` (no filtering).
  * Row 32: the v2 muscle groups (22 texels, `MUSCLES` order): R = primary / work level, G = secondary,
  *   B = hatched. It replaces the old `uPrim[22]` / `uSec[22]` uniform arrays (uniform limits, §8.1).
- * Rows 33–35: static per-muscle parameters, one texel per muscle id (architecture, line count, tendon
- *   fractions, pennation factor, raphes, belly and bulge).
+ * Rows 33–38: static per-muscle parameters, one texel per muscle id:
+ *   33: line count, tendon fractions (proximal, distal), deep;
+ *   34: band count, the u where bands 0 and 1 end, the border groove width;
+ *   35: bulge factor, belly thickness, peak v, peak u;
+ *   36–38: per band (`pattern.ts`): architecture code, signed pennation factor (128 + 16·k), raphe
+ *          position or count, and whether the band uses the muscle's pattern over the whole sheet.
  *
  * Switching exercise rewrites the work-map rows only (~10 KB); nothing is rebuilt.
  * Pure data: the view wraps the bytes in a THREE.DataTexture.
@@ -23,6 +27,9 @@ import { regionDef, regionsOfMuscle, type RegionId } from '@/data/anatomy/region
 import type { DisplayRegion } from '@/data/anatomy/display'
 import type { Evidence } from '@/data/anatomy/workMap'
 import { MAX_MUSCLE_IDS, anatId } from './ids'
+import { MAX_BANDS, type SheetSize, bandsFor } from './pattern'
+
+export { ARCH_CODE, type SheetSize } from './pattern'
 
 export const TILE_U = 8
 export const TILE_V = 4
@@ -31,11 +38,11 @@ export const TILE_ROWS = MAX_MUSCLE_IDS / TILE_COLS // 8
 export const TEX_W = TILE_U * TILE_COLS // 80
 export const WORK_ROWS = TILE_V * TILE_ROWS // 32
 export const GROUP_ROW = WORK_ROWS // 32
-export const PARAM_ROW = GROUP_ROW + 1 // 33, 34, 35
-export const PARAM_ROWS = 3
-export const TEX_H = PARAM_ROW + PARAM_ROWS // 36
-
-export const ARCH_CODE = { parallel: 0, fusiform: 0, fan: 0, unipennate: 1, bipennate: 2, multipennate: 3 } as const
+export const PARAM_ROW = GROUP_ROW + 1 // 33 … 38
+/** The first of the per-band rows. */
+export const BAND_ROW = PARAM_ROW + 3 // 36, 37, 38
+export const PARAM_ROWS = 3 + MAX_BANDS
+export const TEX_H = PARAM_ROW + PARAM_ROWS // 39
 const GRADE_CODE: Record<Evidence, number> = { A: 1, B: 2, C: 3, D: 4 }
 export const G_CONTESTED = 8
 export const G_HATCHED = 16
@@ -145,37 +152,59 @@ export function writeGroupHighlight(data: Uint8Array, prim: ArrayLike<number>, s
   }
 }
 
-/** Bind-pose size of each baked sheet (for the pennation factor k = tan α · L / W). */
-export interface SheetSize {
-  length: number
-  width: number
-}
-
-/** Static per-muscle parameters (rows 33–35). */
+/** Static per-muscle parameters (rows 33–38). */
 export function packParams(data: Uint8Array, defs: readonly MuscleDef[], sizes: ReadonlyMap<number, SheetSize>): void {
   defs.forEach((def, di) => {
     for (const side of ['l', 'r'] as const) {
       const id = anatId(di, side)
-      const a = def.architecture
       const size = sizes.get(id) ?? { length: 0.2, width: 0.1 }
-      const pen = 'pennationDeg' in a ? a.pennationDeg : 0
-      const k = Math.tan((pen * Math.PI) / 180) * (size.length / Math.max(size.width, 1e-3))
-      const raphe = a.type === 'bipennate' ? a.raphe : a.type === 'multipennate' ? a.raphes.length : 0
+      const bands = bandsFor(def, size)
       let o = texel(id, PARAM_ROW)
-      data[o] = ARCH_CODE[a.type]
-      data[o + 1] = Math.min(255, Math.round(def.fibreLines))
-      data[o + 2] = Math.round(def.tendon.proximal * 255)
-      data[o + 3] = Math.round(def.tendon.distal * 255)
-      o = texel(id, PARAM_ROW + 1)
-      data[o] = Math.min(255, Math.round(k * 32)) // k in 1/32 steps, 0 … ~8
-      data[o + 1] = a.type === 'bipennate' ? Math.round(raphe * 255) : raphe
-      data[o + 2] = Math.round(Math.min(1, 0.003 / Math.max(size.width, 0.01)) * 255) // border groove width in u
+      data[o] = Math.min(255, Math.round(def.fibreLines))
+      data[o + 1] = Math.round(def.tendon.proximal * 255)
+      data[o + 2] = Math.round(def.tendon.distal * 255)
       data[o + 3] = def.layer === 'deep' ? 255 : 0
+      o = texel(id, PARAM_ROW + 1)
+      data[o] = bands.length
+      data[o + 1] = Math.round((bands[0]?.u1 ?? 1) * 255)
+      data[o + 2] = Math.round((bands[1]?.u1 ?? 1) * 255)
+      data[o + 3] = Math.round(Math.min(1, 0.003 / Math.max(size.width, 0.01)) * 255) // border groove width in u
       o = texel(id, PARAM_ROW + 2)
       data[o] = Math.round(Math.max(0, Math.min(BULGE_MAX_FACTOR, def.bulge)) * (255 / BULGE_MAX_FACTOR))
       data[o + 1] = Math.round(Math.min(0.0255, def.belly.thickness) * 10000) // 0.1 mm steps
       data[o + 2] = Math.round(def.belly.peakV * 255)
       data[o + 3] = Math.round((def.belly.peakU ?? 0.5) * 255)
+      for (let b = 0; b < MAX_BANDS; b++) {
+        const band = bands[b]
+        o = texel(id, BAND_ROW + b)
+        if (!band) {
+          data.fill(0, o, o + 4)
+          continue
+        }
+        data[o] = band.arch
+        data[o + 1] = Math.round(128 + band.k * 16)
+        data[o + 2] = band.arch === 2 ? Math.round(band.raphe * 255) : band.raphe
+        data[o + 3] = band.global ? 255 : 0
+      }
+    }
+  })
+}
+
+/** The bands as the shader reads them back from the texture (tests). */
+export function readBands(data: Uint8Array, id: number) {
+  const p1 = texel(id, PARAM_ROW + 1)
+  const n = data[p1]
+  const ends = [data[p1 + 1] / 255, data[p1 + 2] / 255, 1]
+  return Array.from({ length: n }, (_, b) => {
+    const o = texel(id, BAND_ROW + b)
+    const arch = data[o]
+    return {
+      u0: b === 0 ? 0 : ends[b - 1],
+      u1: b === n - 1 ? 1 : ends[b],
+      arch,
+      k: (data[o + 1] - 128) / 16,
+      raphe: arch === 2 ? data[o + 2] / 255 : data[o + 2],
+      global: data[o + 3] > 127,
     }
   })
 }

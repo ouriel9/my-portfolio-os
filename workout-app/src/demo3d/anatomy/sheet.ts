@@ -10,8 +10,9 @@
  * (x → −x) of every bind-pose point and re-expresses it in the right segment's frame, so the right
  * attachments then follow the right limb's own pose.
  */
-import type { Attachment, AnatSegment, MuscleDef, Vec3 } from '@/data/anatomy/muscles'
-import { AXIAL_SEGMENTS } from '@/data/anatomy/muscles'
+import type { Attachment, AnatSegment, MuscleDef, MuscleLine, Vec3 } from '@/data/anatomy/muscles'
+import { AXIAL_SEGMENTS, bandsOf } from '@/data/anatomy/muscles'
+import type { RegionId } from '@/data/anatomy/regions'
 import { type Frame, type V3, add, cross, dist, dot, normalize, scale, sub, toLocal, toWorld } from '../rig/math'
 import type { SegmentId, Side } from '../rig/pose'
 
@@ -66,26 +67,35 @@ export function polylineAt(pts: readonly V3[], knots: readonly number[], u: numb
   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
 }
 
-/** A muscle resolved for one side, with its attachments in that side's segment frames. */
-export interface SideMuscle {
-  def: MuscleDef
-  side: Side
-  /** Numeric id (vertex attributes, texture tile). */
-  id: number
+/** A line of action resolved for one side. */
+export interface SideLine {
   origin: SideAttachment
   via: (SideAttachment & { wrap: boolean })[]
   insertion: SideAttachment
 }
 
-export function resolveMuscle(def: MuscleDef, side: Side, id: number, rest: Frames): SideMuscle {
+/** A muscle resolved for one side, with its attachments in that side's segment frames. */
+export interface SideMuscle extends SideLine {
+  def: MuscleDef
+  side: Side
+  /** Numeric id (vertex attributes, texture tile). */
+  id: number
+  /** Regions with a line of action of their own (`MuscleRegion.line`). */
+  lines: ReadonlyMap<RegionId, SideLine>
+}
+
+function resolveLine(l: MuscleLine, side: Side, rest: Frames): SideLine {
   return {
-    def,
-    side,
-    id,
-    origin: resolveAttachment(def.origin, side, rest),
-    via: (def.via ?? []).map((v) => ({ ...resolveAttachment(v, side, rest), wrap: v.wrap !== false })),
-    insertion: resolveAttachment(def.insertion, side, rest),
+    origin: resolveAttachment(l.origin, side, rest),
+    via: (l.via ?? []).map((v) => ({ ...resolveAttachment(v, side, rest), wrap: v.wrap !== false })),
+    insertion: resolveAttachment(l.insertion, side, rest),
   }
+}
+
+export function resolveMuscle(def: MuscleDef, side: Side, id: number, rest: Frames): SideMuscle {
+  const lines = new Map<RegionId, SideLine>()
+  for (const r of def.regions) if (r.line) lines.set(r.id, resolveLine(r.line, side, rest))
+  return { def, side, id, ...resolveLine(def, side, rest), lines }
 }
 
 /** World point of a resolved attachment at u, for a set of frames (bind pose or a solved pose). */
@@ -94,7 +104,7 @@ export function attachmentAt(a: SideAttachment, frames: Frames, u: number): V3 {
 }
 
 /** Control points of the fibre at u: origin → via… → insertion (world, for these frames). */
-export function fibreControls(m: SideMuscle, frames: Frames, u: number, wrapOnly = false): V3[] {
+export function fibreControls(m: SideLine, frames: Frames, u: number, wrapOnly = false): V3[] {
   const vias = wrapOnly ? m.via.filter((v) => v.wrap) : m.via
   return [attachmentAt(m.origin, frames, u), ...vias.map((v) => attachmentAt(v, frames, u)), attachmentAt(m.insertion, frames, u)]
 }
@@ -204,10 +214,11 @@ export function buildSheet(m: SideMuscle, rest: Frames, nu = SHEET_NU, nv = SHEE
   let w = 0
   for (let i = 1; i < nu; i++) w += dist(samplePos(s, i - 1, jm), samplePos(s, i, jm))
   s.width = w
-  // outward normals: away from the bone line joining the two attachment segments' origins
+  // outward normals: away from the bone line joining the two attachment segments' origins; when both
+  // start at the same joint (girdle → upper arm, thigh → thigh), along the insertion segment's bone
   const a = rest[m.origin.seg].o
-  const b = rest[m.insertion.seg].o
-  const ab = sub(b, a)
+  let ab = sub(rest[m.insertion.seg].o, a)
+  if (dot(ab, ab) < 1e-4) ab = scale(rest[m.insertion.seg].y, 0.6)
   const abLen2 = Math.max(dot(ab, ab), 1e-9)
   const min: [number, number, number] = [Infinity, Infinity, Infinity]
   const max: [number, number, number] = [-Infinity, -Infinity, -Infinity]
@@ -232,6 +243,39 @@ export function buildSheet(m: SideMuscle, rest: Frames, nu = SHEET_NU, nv = SHEE
   return s
 }
 
+/**
+ * The right side's sheet as the mirror image of the left one's (x → −x). The bind pose is symmetric
+ * and the right attachments are the mirror images of the left ones (`resolveAttachment`), so this is
+ * the sheet `buildSheet` would sample for the right side, in half the time.
+ */
+export function mirrorSheet(left: Sheet, right: SideMuscle): Sheet {
+  const pos = left.pos.slice()
+  const nrm = left.nrm.slice()
+  for (let k = 0; k < pos.length; k += 3) {
+    pos[k] = -pos[k]
+    nrm[k] = -nrm[k]
+  }
+  return {
+    ...left,
+    muscle: right,
+    pos,
+    nrm,
+    min: [-left.max[0], left.min[1], left.min[2]],
+    max: [-left.min[0], left.max[1], left.max[2]],
+  }
+}
+
+/** Sample every side muscle's sheet (the right side mirrored from the left where both exist). */
+export function buildSheets(muscles: readonly SideMuscle[], rest: Frames): Sheet[] {
+  const left = new Map<MuscleDef, Sheet>()
+  return muscles.map((m) => {
+    const l = m.side === 'r' ? left.get(m.def) : undefined
+    const sh = l ? mirrorSheet(l, m) : buildSheet(m, rest)
+    if (m.side === 'l') left.set(m.def, sh)
+    return sh
+  })
+}
+
 /** Bilinear position of the sampled sheet at (u, v) ∈ [0, 1]². */
 export function sheetAt(s: Sheet, u: number, v: number): V3 {
   const fu = Math.min(Math.max(u, 0), 1) * (s.nu - 1)
@@ -253,4 +297,41 @@ export function sheetAt(s: Sheet, u: number, v: number): V3 {
 export function sheetFibreDir(s: Sheet, u: number, v: number): V3 {
   const h = 0.5 / (s.nv - 1)
   return normalize(sub(sheetAt(s, u, Math.min(1, v + h)), sheetAt(s, u, Math.max(0, v - h))))
+}
+
+/** Fibre length at u and width across [u0, u1] at v (bind pose, metres), by arc length on the samples. */
+function arcAlongV(s: Sheet, u: number): number {
+  let L = 0
+  const n = 64
+  let prev = sheetAt(s, u, 0)
+  for (let k = 1; k <= n; k++) {
+    const p = sheetAt(s, u, k / n)
+    L += dist(prev, p)
+    prev = p
+  }
+  return L
+}
+function arcAcrossU(s: Sheet, u0: number, u1: number, v: number): number {
+  let W = 0
+  const n = 32
+  let prev = sheetAt(s, u0, v)
+  for (let k = 1; k <= n; k++) {
+    const p = sheetAt(s, u0 + ((u1 - u0) * k) / n, v)
+    W += dist(prev, p)
+    prev = p
+  }
+  return W
+}
+
+/**
+ * The sheet's size for the fibre pattern: the whole sheet (mid fibre, width at mid v), and each band
+ * (`bandsOf`) at its own middle, so a pennation angle is drawn at its angle where the band is (a short
+ * medial fibre of the vastus medialis would otherwise lean twice as far as the long middle ones).
+ */
+export function sheetSize(s: Sheet): { length: number; width: number; bands: { length: number; width: number }[] } {
+  return {
+    length: s.length,
+    width: s.width,
+    bands: bandsOf(s.muscle.def).map((b) => ({ length: arcAlongV(s, (b.u[0] + b.u[1]) / 2), width: arcAcrossU(s, b.u[0], b.u[1], 0.5) })),
+  }
 }

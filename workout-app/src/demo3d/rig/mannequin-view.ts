@@ -41,8 +41,8 @@ export const DEFAULT_BODY_COLOR = '#d8cec3'
 export const DEFAULT_ACCENT = '#FF6A2B'
 
 const N = MUSCLES.length
-/** Packed per-muscle state uniforms: two muscle ids per vec4. */
-const N_STATE = Math.max(1, MUSCLE_DEFS.length)
+/** vec4 uniforms for the per-band mechanics: two per muscle id (L / L_rest, dL/dt of bands 0 … 2). */
+const N_STATE = Math.max(1, MUSCLE_DEFS.length * 4)
 const ANY_BULGE = MUSCLE_DEFS.some((d) => d.bulge > 0)
 
 export class MannequinView {
@@ -110,7 +110,7 @@ export class MannequinView {
 
     const muscles = sideMuscles(REST_POSE.frames)
     this.mechanics = new MuscleMechanics(muscles, REST_POSE.frames)
-    this.uniforms.uMuscleState.value = Array.from({ length: N_STATE }, () => new THREE.Vector4(1, 0, 1, 0))
+    this.uniforms.uMuscleState.value = Array.from({ length: N_STATE }, () => new THREE.Vector4(1, 1, 1, 1))
     this.syncMechanics()
 
     const mat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.72, metalness: 0, vertexColors: true })
