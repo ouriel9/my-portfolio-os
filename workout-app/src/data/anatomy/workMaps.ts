@@ -295,7 +295,7 @@ const PEC_DECK = map('pec-deck', 'handles-mid-chest', 'B', [
 ])
 
 const PUSHDOWN = map('rope-triceps-pushdown', 'arms-at-sides', 'B', [
-  r(['TriLat', 'TriMed'], 3, { ev: 'B', basis: ['hypertrophy'], src: ['maeo2023'], peak: 'mid' }),
+  r(['TriLat', 'TriMed'], 3, { ev: 'B', basis: ['hypertrophy'], src: ['maeo2023', 'stasinaki2018'], peak: 'mid' }),
   r(['TriLong'], 2, { ev: 'C', basis: ['length'], src: ['maeo2023'], note: N.pushdownLong }),
   iso(['Lat', 'DeltP', 'FFlex'], 1),
 ])
@@ -525,7 +525,7 @@ const RDL = map('romanian-deadlift', 'barbell', 'B', [
   r(['SM'], 3, { ev: 'B', basis: ['hypertrophy'], src: ['morin2025'], peak: 'lengthened', note: N.rdlSM }),
   r(['BFlh'], 3, { ev: 'B', basis: ['hypertrophy'], src: ['bourne2017', 'morin2025'], peak: 'lengthened' }),
   r(['GMaxL'], 3, { ev: 'C', basis: ['emg', 'moment-arm'], src: ['coratella2022rdl'] }),
-  r(['ST'], 2, { ev: 'B', basis: ['hypertrophy'], src: ['morin2025'] }),
+  r(['ST'], 2, { ev: 'B', basis: ['hypertrophy', 'emg'], src: ['morin2025', 'deadliftreview2020'] }),
   c(['AddMag', 'GMaxU'], 2),
   r(['ErL', 'ErT'], 2, { ev: 'C', basis: ['emg'], src: ['coratella2022rdl'], iso: true }),
   iso(['FFlex'], 2),
