@@ -179,7 +179,8 @@ function QuickStepper({
         {caption ?? label}
       </span>
       <div className="flex items-center gap-1.5">
-        <button type="button" aria-label={`${u.decrease} ${label}`} disabled={empty || value <= min} className={btn} {...dec}>
+        {/* Empty: the − keeps its place but is not drawn, so "—" never reads as a second minus. */}
+        <button type="button" aria-label={`${u.decrease} ${label}`} disabled={empty || value <= min} className={cn(btn, empty && 'invisible')} {...dec}>
           <MinusIcon weight="bold" />
         </button>
         <div
