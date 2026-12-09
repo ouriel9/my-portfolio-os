@@ -988,7 +988,7 @@ class Session {
 
     private function menuItem(id as Number) as WatchUi.MenuItem {
         var label = txt.exitApp;
-        var sub as String or Null = null;
+        var sub = null;
         if (id == MenuModel.I_UNDO) {
             label = txt.undoLast;
         } else if (id == MenuModel.I_END_REST) {

@@ -22,6 +22,8 @@ const MUTATIONS = [
   ['source/MainView.mc', 'dc.drawArc(', 'dc.drawArcc('],
   ['source/MainDelegate.mc', 'evt.getKey()', 'evt.getKeys()'],
   ['source/Menus.mc', 'item.getId()', 'item.getIdd()'],
+  // monkeyc: "Invalid explicit typing of a local variable" (CI on e58fe8f).
+  ['source/Session.mc', '        var sub = null;', '        var sub as String or Null = null;'],
   ['source/Feedback.mc', 'ds.vibrateOn', 'ds.vibrateOnn'],
   ['source/Session.mc', 'msg.data', 'msg.dat'],
   ['source/Session.mc', 'System.getDeviceSettings().phoneConnected;', 'System.getDeviceSettings().phoneConected;'],

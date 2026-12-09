@@ -300,7 +300,7 @@ class Recorder {
 
     // From the recording while there is one, else from the sensor.
     private function readBpm() as Number {
-        var v as Number or Null = null;
+        var v = null;
         try {
             if (_session != null) {
                 var ai = Activity.getActivityInfo();
@@ -438,7 +438,7 @@ class Recorder {
     // handing this one back.
     private function tryCreate(sport as Activity.Sport, sub as Activity.SubSport, sp as Number,
             ss as Number) as Boolean {
-        var made as ActivityRecording.Session or Null = null;
+        var made = null;
         try {
             made = ActivityRecording.createSession({ :name => NAME, :sport => sport, :subSport => sub });
         } catch (e) {
@@ -566,10 +566,10 @@ class Recorder {
             s.stop();
         } catch (e) {
         }
-        var dur as Number or Null = null;
-        var kc as Number or Null = null;
-        var ha as Number or Null = null;
-        var hm as Number or Null = null;
+        var dur = null;
+        var kc = null;
+        var ha = null;
+        var hm = null;
         try {
             var ai = Activity.getActivityInfo();
             if (ai != null) {

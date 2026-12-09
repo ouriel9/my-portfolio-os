@@ -10,7 +10,8 @@
 //      @Drawables id in the manifest exists; the Hebrew strings cover every English
 //      one (and avoid second-person pronouns); bitmaps exist; the launcher icon is
 //      60 x 60.
-//   4. Source: every .mc file balances at bracket / string / comment level.
+//   4. Source: every .mc file balances at bracket / string / comment level, and no local
+//      variable carries an explicit type (monkeyc rejects it; class members may).
 //   5. Symbols: calls into this app's own modules and classes name members that
 //      exist, `new X()` names a class that exists, every Toybox API symbol used
 //      is on the list below, members used on Toybox objects (a Dc, a KeyEvent, the
@@ -131,6 +132,8 @@ const TOYBOX_RESULTS = [
   [/\bvar\s+(\w+)\s*=\s*System\.getDeviceSettings\(\s*\)\s*;/g, 'System.DeviceSettings'],
   [/\bvar\s+(\w+)\s*=\s*Activity\.getActivityInfo\(\s*\)\s*;/g, 'Activity.Info'],
   [/\bvar\s+(\w+)\s*=\s*Sensor\.getInfo\(\s*\)\s*;/g, 'Sensor.Info'],
+  // A local cannot be typed (`var made = null;` then `made = ActivityRecording.createSession(...)`).
+  [/\b(\w+)\s*=\s*ActivityRecording\.createSession\(/g, 'ActivityRecording.Session'],
 ]
 // Methods of Lang values (String, Number, Float, Array, Dictionary) the app calls,
 // plus the superclass `initialize`.
@@ -390,6 +393,23 @@ for (const file of sources) {
   if (code != null) lexed.push({ file, code })
 }
 const scopes = lexed.flatMap(({ file, code }) => declarations(code, file))
+
+// A local variable cannot carry a type ("var x as Number = 1" inside a function or block):
+// monkeyc stops with "Invalid explicit typing of a local variable. Local variable types are
+// inferred." Class and module members may (and should) be typed.
+for (const { file, code } of lexed) {
+  const re = /\b(class|module)\s+\w+(?:\s+extends\s+[\w.]+)?\s*\{|\bvar\s+(\w+)(\s+as\b)?|[{}]/g
+  const stack = [] // true for a class or module body, false for any other brace
+  let m
+  while ((m = re.exec(code))) {
+    if (m[1]) stack.push(true)
+    else if (m[0] === '{') stack.push(false)
+    else if (m[0] === '}') stack.pop()
+    else if (m[3] && stack.length && stack[stack.length - 1] === false) {
+      err(`${rel(file)}:${code.slice(0, m.index).split('\n').length}`, `local variable "${m[2]}" has an explicit type (monkeyc: local variable types are inferred; drop the "as ...")`)
+    }
+  }
+}
 const byName = new Map(scopes.map((s) => [s.name, s]))
 const allMembers = new Set(scopes.flatMap((s) => [...s.members]))
 const toyboxMemberNames = new Set(Object.values(TOYBOX_MEMBERS).flat())
