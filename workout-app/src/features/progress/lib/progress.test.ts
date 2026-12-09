@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { buildPRBook, prsForSet } from '@/core/stats'
-import type { Session, WorkoutSet } from '@/core/types'
+import { startOfWeek } from '@/core/dates'
+import { WEEK_START, type Session, type WorkoutSet } from '@/core/types'
 import { makeBodyweightAt } from './bodyweight'
 import { roundShown } from '../format'
 import { availableMetrics, defaultMetricFor, e1rmSources, inRange, metricSeries, rangeStart, withDurations } from './metrics'
@@ -303,10 +304,28 @@ describe('shown rounding', () => {
 
 describe('week bucketing', () => {
   const day = (m: number, d: number, h = 12) => new Date(2026, m - 1, d, h).getTime()
-  it('weeks follow the week-start setting in every language (default Sunday)', () => {
+  it('weeks start by language by default (Sunday in Hebrew, Monday in English)', () => {
+    expect(weekStartFor('he', WEEK_START.byLanguage)).toBe(0)
+    expect(weekStartFor('en', WEEK_START.byLanguage)).toBe(1)
+    // No setting yet (a fresh row), or a value this build does not know: by language too.
+    expect(weekStartFor('he', undefined)).toBe(0)
+    expect(weekStartFor('en', null)).toBe(1)
+    expect(weekStartFor('en', 3 as never)).toBe(1)
+  })
+  it('a day the lifter picked wins in every language', () => {
+    expect(weekStartFor('he', WEEK_START.monday)).toBe(1)
+    expect(weekStartFor('en', WEEK_START.monday)).toBe(1)
+    expect(weekStartFor('he', WEEK_START.sunday)).toBe(0)
+    expect(weekStartFor('en', WEEK_START.sunday)).toBe(0)
+  })
+  it('settings stored before "by language" existed: 0 (only ever the default) follows the language, 1 stays Monday', () => {
+    // v1 and early v2 rows (and their backups) hold 0 = the old default, or 1 = Monday picked.
+    expect(WEEK_START).toEqual({ byLanguage: 0, monday: 1, sunday: 7 })
+    expect(weekStartFor('en', 0)).toBe(1)
     expect(weekStartFor('he', 0)).toBe(0)
     expect(weekStartFor('he', 1)).toBe(1)
-    expect(weekStartFor('en', 1)).toBe(1)
+    // An explicit Sunday (7) is still Sunday in the week maths of a build that reads it raw.
+    expect(new Date(startOfWeek(day(12, 2), 7 as never)).getDay()).toBe(0)
   })
   it('bounds are local midnights, 7 days apart', () => {
     // Wed 2 Dec 2026

@@ -9,7 +9,7 @@ import { useState } from 'react'
 import { resolveTheme, setSettings, useSettings } from '@/app/settings'
 import { useActiveProgram } from '@/app/hooks'
 import { routes } from '@/app/routes'
-import type { Locale, ThemePref, Units } from '@/core/types'
+import { WEEK_START, type Locale, type ThemePref, type Units, type WeekStartPref } from '@/core/types'
 import { BarAndPlatesGroup } from '@/features/tools/components/PlateSettings'
 import { defaultSetupKg } from '@/features/tools/plates'
 import { plateSettingsStrings } from '@/features/tools/strings'
@@ -36,6 +36,10 @@ import { LANGUAGE_NAMES, settingsStrings } from './strings'
 
 type Picker = 'language' | 'units' | 'theme' | 'week' | null
 
+/** The week-start picker's value: a day the lifter chose, else by language (WeekStartPref). */
+const weekPref = (v: WeekStartPref | undefined): WeekStartPref =>
+  v === WEEK_START.monday || v === WEEK_START.sunday ? v : WEEK_START.byLanguage
+
 /** Switch the UI language and carry untouched template program text (names, focus lines) along. */
 async function changeLanguage(from: Locale, to: Locale) {
   await setSettings({ locale: to })
@@ -50,6 +54,8 @@ export default function SettingsPage() {
   const [picker, setPicker] = useState<Picker>(null)
   const close = (open: boolean) => !open && setPicker(null)
   const dark = resolveTheme(s.theme) === 'dark'
+  const week = weekPref(s.weekStartsOn)
+  const weekNames: Record<WeekStartPref, string> = { 0: t.weekAuto, 1: t.weekDays.mon, 7: t.weekDays.sun }
 
   return (
     <>
@@ -68,7 +74,7 @@ export default function SettingsPage() {
           <ListRow
             icon={<CalendarBlankIcon />}
             label={t.weekStart}
-            detail={s.weekStartsOn === 0 ? t.weekDays.sun : t.weekDays.mon}
+            detail={weekNames[week]}
             chevron
             onClick={() => setPicker('week')}
           />
@@ -131,16 +137,17 @@ export default function SettingsPage() {
         options={(['system', 'dark', 'light'] as const).map((v) => ({ value: v, label: t.themeNames[v] }))}
         onChoose={(theme) => void setSettings({ theme })}
       />
-      <ChoiceSheet<'0' | '1'>
+      <ChoiceSheet<`${WeekStartPref}`>
         open={picker === 'week'}
         onOpenChange={close}
         title={t.weekStart}
-        value={String(s.weekStartsOn) as '0' | '1'}
+        value={`${week}`}
         options={[
-          { value: '0', label: t.weekDays.sun },
-          { value: '1', label: t.weekDays.mon },
+          { value: `${WEEK_START.byLanguage}`, label: t.weekAuto, description: t.weekAutoHelp },
+          { value: `${WEEK_START.sunday}`, label: t.weekDays.sun },
+          { value: `${WEEK_START.monday}`, label: t.weekDays.mon },
         ]}
-        onChoose={(v) => void setSettings({ weekStartsOn: v === '1' ? 1 : 0 })}
+        onChoose={(v) => void setSettings({ weekStartsOn: weekPref(Number(v) as WeekStartPref) })}
       />
     </>
   )

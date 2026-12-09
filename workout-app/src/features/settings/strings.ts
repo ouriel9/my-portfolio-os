@@ -19,6 +19,8 @@ export const settingsStrings = defineStrings({
     themeNames: { system: 'Match the phone', dark: 'Dark', light: 'Light' },
     weekStart: 'Week starts on',
     weekDays: { sun: 'Sunday', mon: 'Monday' },
+    weekAuto: 'By language',
+    weekAutoHelp: 'Sunday in Hebrew, Monday in English',
 
     logging: 'Logging',
     rpe: 'RPE column',
@@ -133,6 +135,8 @@ export const settingsStrings = defineStrings({
     themeNames: { system: 'לפי הטלפון', dark: 'כהה', light: 'בהיר' },
     weekStart: 'השבוע מתחיל ביום',
     weekDays: { sun: 'ראשון', mon: 'שני' },
+    weekAuto: 'לפי השפה',
+    weekAutoHelp: 'ראשון בעברית, שני באנגלית',
 
     logging: 'רישום',
     rpe: 'עמודת RPE',

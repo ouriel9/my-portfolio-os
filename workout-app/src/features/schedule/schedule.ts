@@ -50,8 +50,9 @@ export const weekdayOf = (t: number): WeekdayIndex => new Date(t).getDay() as We
 
 /*
  * The program editor's day chips (display only; storage is always Sunday-first) and its presets
- * start the week like every other week view: `weekStartFor` (progress/lib/weeks), the lifter's
- * week-start setting, so the chips match the Train strip they produce.
+ * start the week like every other week view: `weekStartFor` (progress/lib/weeks): Sunday in
+ * Hebrew and Monday in English by default (spec §4), or the day the lifter picked in Settings,
+ * so the chips match the Train strip they produce.
  */
 
 /** `meta` keys of a program's plan history (schedule/data.ts). */

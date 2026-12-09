@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { dayKey } from '@/core/dates'
-import type { Program, ProgramSchedule, Session, WeekdayPlan } from '@/core/types'
+import { WEEK_START, type Program, type ProgramSchedule, type Session, type WeekdayPlan } from '@/core/types'
 import {
   changedWeekdays,
   defaultPreset,
@@ -524,17 +524,25 @@ describe('program switched (withActivation)', () => {
 })
 
 describe('editing helpers', () => {
-  it('one week-start rule: the setting in every language (default Sunday), for chips and strip alike', () => {
-    expect(weekStartFor('he', 0)).toBe(0)
-    expect(weekStartFor('he', 1)).toBe(1)
-    expect(weekStartFor('en', 0)).toBe(0)
-    expect(weekStartFor('en', 1)).toBe(1)
+  it('one week-start rule for chips and strip alike: Sunday in Hebrew, Monday in English, or the day picked', () => {
+    // By language (the default): spec §4, display only.
+    expect(weekStartFor('he', WEEK_START.byLanguage)).toBe(0)
+    expect(weekStartFor('en', WEEK_START.byLanguage)).toBe(1)
     expect(weekStartFor('he', undefined)).toBe(0)
+    expect(weekStartFor('en', undefined)).toBe(1)
+    // A day picked in Settings wins in every language.
+    expect(weekStartFor('he', WEEK_START.monday)).toBe(1)
+    expect(weekStartFor('en', WEEK_START.sunday)).toBe(0)
     // The editor chips and the Train strip start on the same day.
-    const ws = weekStartFor('he', 1)
-    expect(scheduleWeek(ab4(), [], WED, ws).map((d) => d.weekday)).toEqual(displayOrder(ws))
-    expect(displayOrder(0)).toEqual([0, 1, 2, 3, 4, 5, 6])
-    expect(displayOrder(1)).toEqual([1, 2, 3, 4, 5, 6, 0])
+    for (const [locale, pref] of [['he', WEEK_START.byLanguage], ['en', WEEK_START.byLanguage], ['he', WEEK_START.monday], ['en', WEEK_START.sunday]] as const) {
+      const ws = weekStartFor(locale, pref)
+      expect(scheduleWeek(ab4(), [], WED, ws).map((d) => d.weekday)).toEqual(displayOrder(ws))
+    }
+    expect(displayOrder(weekStartFor('he', WEEK_START.byLanguage))).toEqual([0, 1, 2, 3, 4, 5, 6])
+    expect(displayOrder(weekStartFor('en', WEEK_START.byLanguage))).toEqual([1, 2, 3, 4, 5, 6, 0])
+    // Presets read Sun · Tue · Thu in Hebrew and Mon · Wed · Fri in English; storage stays Sunday = 0.
+    expect(presetDays('three', ['a', 'b'], weekStartFor('he', WEEK_START.byLanguage))).toEqual(['a', null, 'b', null, 'a', null, null])
+    expect(presetDays('three', ['a', 'b'], weekStartFor('en', WEEK_START.byLanguage))).toEqual([null, 'a', null, 'b', null, 'a', null])
   })
 
   it('withDay changes one day without touching the input', () => {

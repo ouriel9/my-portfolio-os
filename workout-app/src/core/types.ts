@@ -429,8 +429,8 @@ export interface Settings {
   barKg: number
   /** Plates available (kg each, per side). */
   platesKg: number[]
-  /** 0 = Sunday (Israel), 1 = Monday. */
-  weekStartsOn: 0 | 1
+  /** Where every week view starts its week: `WeekStartPref` (by language, or the lifter's choice). */
+  weekStartsOn: WeekStartPref
   onboarded: boolean
   /** Show RPE input column while logging. */
   showRpe: boolean
@@ -445,3 +445,17 @@ export interface Settings {
 }
 
 export type StartMode = 'focus' | 'classic'
+
+/**
+ * The week-start setting (display only: weekday indexes are always stored Sunday = 0). Resolve it
+ * with `weekStartFor` (features/progress/lib/weeks.ts); it is never a week start by itself.
+ *  - 0 (`byLanguage`, the default): Sunday in Hebrew, Monday in English (v2 spec §4). Every
+ *    install and backup made before this value existed holds 0 too, and there 0 was only ever
+ *    the default, never a choice, so they read as "by language" with nothing to rewrite.
+ *  - 1 (`monday`): the lifter chose Monday (the same value as before).
+ *  - 7 (`sunday`): the lifter chose Sunday (ISO weekday 7). 7 ≡ 0 (mod 7), so an older build
+ *    that restores a newer backup still starts its weeks on Sunday.
+ */
+export type WeekStartPref = 0 | 1 | 7
+
+export const WEEK_START = { byLanguage: 0, monday: 1, sunday: 7 } as const satisfies Record<string, WeekStartPref>

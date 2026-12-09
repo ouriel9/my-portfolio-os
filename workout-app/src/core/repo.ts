@@ -34,6 +34,7 @@ import type {
   SetKind,
   WorkoutSet,
 } from './types'
+import { WEEK_START } from './types'
 
 /* ───────────────────────── Settings ───────────────────────── */
 
@@ -50,7 +51,8 @@ export const DEFAULT_SETTINGS: Settings = {
   keepScreenOn: true,
   barKg: 20,
   platesKg: DEFAULT_PLATES_KG,
-  weekStartsOn: 0,
+  // By language (Sunday in Hebrew, Monday in English) until the lifter picks a day.
+  weekStartsOn: WEEK_START.byLanguage,
   onboarded: false,
   showRpe: false,
   defaultStartMode: 'focus',

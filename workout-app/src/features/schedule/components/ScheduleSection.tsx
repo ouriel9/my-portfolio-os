@@ -1,6 +1,7 @@
 /**
  * Program editor: "Training days" — rotation or fixed days. Fixed days: 7 day chips in the
- * display week (the week-start setting, `weekStartFor`; stored Sunday = 0), each opening
+ * display week (`weekStartFor`: Sunday first in Hebrew, Monday first in English, unless the
+ * lifter picked a day in Settings; stored Sunday = 0), each opening
  * a picker (a workout or rest), quick presets, and the training-day reminder (switch + time).
  * Saved on `Program.schedule` through the program save path (schedule/data.ts).
  */

@@ -1,8 +1,9 @@
 import 'fake-indexeddb/auto'
 import { describe, expect, it } from 'vitest'
 import { FormaDB } from '@/core/db'
-import { BACKUP_FORMAT, BACKUP_VERSION, exportBackup, importBackup, type Backup } from '@/core/repo'
-import type { ExerciseDef } from '@/core/types'
+import { BACKUP_FORMAT, BACKUP_VERSION, DEFAULT_SETTINGS, exportBackup, getSettings, importBackup, updateSettings, type Backup } from '@/core/repo'
+import { WEEK_START, type ExerciseDef } from '@/core/types'
+import { weekStartFor } from '@/features/progress/lib/weeks'
 import {
   backupFilename,
   csvBlob,
@@ -295,6 +296,36 @@ describe('backups made before the rename to Spotter', () => {
     await importBackup(JSON.parse(OLD_FORMA_BACKUP), d)
     expect((await exportBackup(d)).format).toBe('forma-backup')
     expect(backupFilename('backup', new Date(2026, 11, 9))).toBe('spotter-backup-2026-12-09.json')
+    d.close()
+  })
+})
+
+describe('the week-start setting in backups', () => {
+  it('older backups follow the language unless Monday was picked; a day picked now survives a round trip', async () => {
+    const d = new FormaDB(`week-start-${Math.random()}`)
+    const weekStart = async (locale: 'he' | 'en') => weekStartFor(locale, (await getSettings(d)).weekStartsOn)
+    // A fresh install: by language.
+    expect(DEFAULT_SETTINGS.weekStartsOn).toBe(WEEK_START.byLanguage)
+    expect(await weekStart('he')).toBe(0)
+    expect(await weekStart('en')).toBe(1)
+    // Before "by language" existed a backup held 0 (only ever the default) or 1 (Monday picked).
+    await importBackup(backup({ settings: [{ ...DEFAULT_SETTINGS, locale: 'en', weekStartsOn: 0 }] }), d)
+    expect(await weekStart('en')).toBe(1)
+    expect(await weekStart('he')).toBe(0)
+    await importBackup(backup({ settings: [{ ...DEFAULT_SETTINGS, weekStartsOn: 1 }] }), d)
+    expect(await weekStart('he')).toBe(1)
+    // A settings row from before the setting existed at all.
+    await importBackup(backup({ settings: [{ id: 'app', locale: 'en' } as never] }), d)
+    expect(await weekStart('en')).toBe(1)
+    // Sunday picked: export → wipe → import keeps it, in English too.
+    await updateSettings({ weekStartsOn: WEEK_START.sunday }, d)
+    const file = JSON.stringify(await exportBackup(d))
+    await wipeAllData(d)
+    expect(await weekStart('en')).toBe(1)
+    await importBackup(parseBackupText(file).backup, d)
+    expect((await getSettings(d)).weekStartsOn).toBe(WEEK_START.sunday)
+    expect(await weekStart('en')).toBe(0)
+    expect(await weekStart('he')).toBe(0)
     d.close()
   })
 })
