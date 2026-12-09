@@ -675,6 +675,18 @@ export interface Settings {
   debugForceLive: boolean
   /** (b) Spotter's watch app records the workout as a Garmin activity (V3-SPEC §4.1, decision 16). */
   garminRecord: boolean
+  /** (b, phase 2a) Garmin activities through Health Connect (V3-SPEC §7.5 "Mode", decision 11). */
+  healthConnectImport: HealthConnectImport
+}
+
+/** The Health Connect import's settings (V3-SPEC §7.5). */
+export interface HealthConnectImport {
+  /** Read Garmin Connect's records on open and resume (at most every 15 min). Off until the lifter connects. */
+  enabled: boolean
+  /** Types added at once; any other type waits in History for Add / Dismiss. Default run, treadmill, tennis. */
+  auto: ActivityTypeId[]
+  /** Walks are imported (as "other") only when on (§7.5 mapping). */
+  walks: boolean
 }
 
 export type ScreenAwake = 'smart' | 'always' | 'off'
