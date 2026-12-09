@@ -2,7 +2,7 @@
  * Live data of the Stretching screens: the routine rows (seeded on the first open), this week's
  * seconds per target, the tight marks and the week of the practice (progression offers).
  */
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useActiveProgram } from '@/app/hooks'
 import { useSettings } from '@/app/settings'
@@ -17,22 +17,24 @@ import { getTightMarks, progressionOffers, stretchWeek, type ProgressionOffer, t
 import { seedRoutines } from './lib/seed'
 import { weeklyTotals, type WeeklyTotals } from './lib/weekly'
 
-let seeding: Promise<unknown> | null = null
-
-/** The routine rows, oldest first; adds the bundled routines that are missing the first time it runs. */
+/** The routine rows, oldest first; adds the bundled routines that are missing first, so a link straight to one works. */
 export function useRoutines(): StretchRoutine[] | undefined {
   const program = useActiveProgram()
   const { stretchSleeper } = useSettings()
+  const [ready, setReady] = useState(false)
   const rows = useLiveQuery(async () => (await db.routines.toArray()).sort((a, b) => a.createdAt - b.createdAt), [])
   useEffect(() => {
-    if (program === undefined || seeding) return
-    seeding = seedRoutines({ program, sleeper: stretchSleeper })
+    if (program === undefined) return
+    let alive = true
+    // Idempotent and transactional (lib/seed): safe when two screens mount at once.
+    void seedRoutines({ program, sleeper: stretchSleeper })
       .catch(() => undefined)
-      .finally(() => {
-        seeding = null
-      })
+      .finally(() => alive && setReady(true))
+    return () => {
+      alive = false
+    }
   }, [program, stretchSleeper])
-  return rows
+  return ready ? rows : undefined
 }
 
 export interface StretchWeek {

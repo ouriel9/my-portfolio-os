@@ -5,7 +5,6 @@
  * cycles, reorder, add and remove items; a bundled routine is hidden, never deleted.
  */
 import { useMemo, useRef, useState } from 'react'
-import { useLiveQuery } from 'dexie-react-hooks'
 import { useLocation, useParams } from 'wouter'
 import { useActiveProgram } from '@/app/hooks'
 import { routes } from '@/app/routes'
@@ -37,6 +36,7 @@ import {
 } from '@/ui'
 import { ArrowDownIcon, ArrowUpIcon, CopyIcon, EyeIcon, PlusIcon, TrashIcon } from '@/ui/icons'
 import { ItemSheet } from './components/ItemSheet'
+import { useRoutines } from './hooks'
 import { DoseText, Thumb, useWeekdayNames } from './components/shared'
 import { dominantSide, type SidePolicy } from './lib/expand'
 import {
@@ -65,7 +65,8 @@ import type { ProgramExercise, StretchRoutine } from '@/core/types'
 
 export default function RoutinePage() {
   const { id, mode } = useParams<{ id: string; mode?: string }>()
-  const routine = useLiveQuery(async () => (await db.routines.get(id)) ?? null, [id])
+  const rows = useRoutines()
+  const routine = rows === undefined ? undefined : (rows.find((r) => r.id === id) ?? null)
   const t = useStrings(stretchStrings)
   if (routine === undefined) return <PageHeader title="" back={routes.stretching} />
   if (routine === null) {
