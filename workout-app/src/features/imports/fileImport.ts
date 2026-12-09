@@ -39,12 +39,17 @@ async function bytesOf(f: PickedFile): Promise<Uint8Array> {
 
 /** Candidates in the picked files (no writes). */
 export async function candidatesInFiles(files: readonly PickedFile[]): Promise<{ candidates: ImportCandidate[]; problems: FileProblem[]; partial: string[] }> {
-  const [{ fitFilesIn }, { candidatesFromFit }] = await Promise.all([import('@/core/fit/zip'), import('@/core/fit/candidates')])
+  const [{ fitFilesIn, MAX_PICK_BYTES }, { candidatesFromFit }] = await Promise.all([import('@/core/fit/zip'), import('@/core/fit/candidates')])
   const candidates: ImportCandidate[] = []
   const problems: FileProblem[] = []
   const partial: string[] = []
   const seen = new Set<string>()
   for (const f of files) {
+    // Checked before reading: the bytes of the whole file would sit in memory at once.
+    if (!isPickedBytes(f) && f.size > MAX_PICK_BYTES) {
+      problems.push({ name: f.name, problem: 'too-large' })
+      continue
+    }
     let bytes: Uint8Array
     try {
       bytes = await bytesOf(f)

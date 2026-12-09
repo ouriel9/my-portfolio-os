@@ -11,6 +11,11 @@ import { isFit } from './decode'
 export const MAX_ENTRY_BYTES = 32 * 1024 * 1024
 export const MAX_ZIP_BYTES = 128 * 1024 * 1024
 export const MAX_ENTRIES = 500
+/**
+ * A picked file larger than this is refused before it is read (the whole file would be held in
+ * memory: a full Garmin account export or a video picked by mistake runs to gigabytes).
+ */
+export const MAX_PICK_BYTES = MAX_ZIP_BYTES
 
 export interface PickedFit {
   /** The file name, or "archive.zip › name.fit" for an entry. */
@@ -35,7 +40,7 @@ const baseName = (n: string) => n.split('/').pop() || n
 
 /** The FIT files in one picked file (by content: the name's extension is only a hint). */
 export function fitFilesIn(name: string, bytes: Uint8Array): PickResult {
-  if (isFit(bytes)) return { files: [{ name, bytes }], problems: [] }
+  if (isFit(bytes)) return bytes.length > MAX_ENTRY_BYTES ? { files: [], problems: [{ name, problem: 'too-large' }] } : { files: [{ name, bytes }], problems: [] }
   if (!isZip(bytes)) return { files: [], problems: [{ name, problem: 'unsupported' }] }
   let total = 0
   let count = 0
