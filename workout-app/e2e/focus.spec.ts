@@ -6,7 +6,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { BENCH, DECLINE, exercise, expectNoHorizontalScroll, onboard, pad, repsCell, restDock, tick, typeOnPad, untick, weightCell } from './support'
 
 // The 3D backdrop renders in software GL on CI machines; the reduced-motion still keeps the page
-// responsive enough for the 6 s undo chip (and covers that path).
+// responsive enough for the undo chip (and covers that path).
 test.use({ reducedMotion: 'reduce' })
 
 const main = (page: Page) => page.locator('[data-focus-main]')
