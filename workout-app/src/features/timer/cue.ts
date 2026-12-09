@@ -115,3 +115,51 @@ export function playRestOverCue(opts: { sound: boolean; vibration: boolean }) {
   if (opts.sound) playRestOverBeep()
   if (opts.vibration) success()
 }
+
+/** One note of `playTones`: frequency (Hz), length (s), a gap after it (s) and its own level 0..1. */
+export interface ToneNote {
+  f: number
+  len: number
+  gap?: number
+  level?: number
+  /** Glide to this frequency over the note (a rising tone). */
+  to?: number
+  type?: OscillatorType
+}
+
+/**
+ * Plays a short sequence of synthesized notes (the guided-stretching cues, V3-SPEC §9.5). WebAudio
+ * only: no media element, so it never asks for exclusive audio focus. Silent no-op when audio is
+ * unavailable or still locked.
+ */
+export function playTones(notes: readonly ToneNote[], volume = 0.28) {
+  const c = getCtx()
+  if (!c || !notes.length) return
+  if (c.state === 'suspended') void c.resume().catch(() => undefined)
+  try {
+    const out = c.createGain()
+    out.gain.value = volume
+    out.connect(c.destination)
+    let t = c.currentTime + 0.02
+    for (const n of notes) {
+      const g = c.createGain()
+      const peak = n.level ?? 1
+      g.gain.setValueAtTime(0, t)
+      g.gain.linearRampToValueAtTime(peak, t + 0.008)
+      g.gain.setValueAtTime(peak, t + Math.max(0.01, n.len - 0.02))
+      g.gain.linearRampToValueAtTime(0, t + n.len)
+      g.connect(out)
+      const o = c.createOscillator()
+      o.type = n.type ?? 'sine'
+      o.frequency.setValueAtTime(n.f, t)
+      if (n.to != null) o.frequency.linearRampToValueAtTime(n.to, t + n.len)
+      o.connect(g)
+      o.start(t)
+      o.stop(t + n.len + 0.01)
+      t += n.len + (n.gap ?? 0)
+    }
+    setTimeout(() => out.disconnect(), (t - c.currentTime + 0.3) * 1000)
+  } catch {
+    /* no audio: the haptic and the screen still mark the moment */
+  }
+}
