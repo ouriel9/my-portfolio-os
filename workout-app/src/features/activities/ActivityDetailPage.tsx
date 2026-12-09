@@ -32,6 +32,7 @@ import { useActivity, useEnergyContext } from './hooks'
 import { jumpRopeSummary } from './lib/jumpRope'
 import { activityChoiceNames, activityDistanceM, activityPaceSecPerKm, activitySpeedKmh } from './lib/stats'
 import { activityStrings } from './strings'
+import { ImportedHeartRate } from '@/features/imports/components/ImportedHeartRate'
 
 export default function ActivityDetailPage() {
   const t = useStrings(activityStrings)
@@ -199,6 +200,9 @@ function Detail({ a, ctx }: { a: Activity; ctx: NonNullable<ReturnType<typeof us
           ))}
         </ListGroup>
       )}
+
+      {/* v3 (§10.2 row 25): an imported entry's heart rate chart and zones. */}
+      <ImportedHeartRate activity={a} />
 
       <ListGroup title={t.effortTitle} className="mt-6">
         <ListRow
