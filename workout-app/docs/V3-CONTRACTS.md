@@ -722,6 +722,8 @@ these rules; the requests are in `docs/v3-requests/focus-app.md`.
 - Every other transition (`log`, `start`, `finish`, `skipSet`, `skipExercise`, `end`) clears a pause.
   A hold ended while paused counts its time up to `pausedAt`, never the paused time.
 - A new phase clears `holdSec`.
+- An undo back into an auto-paced hold or countdown comes back paused at the moment the undone step
+  happened (`min(before.pausedAt ?? entry.at, at)`), so it does not run out at once; Resume goes on.
 - The two quick UP presses of §9.4 rule 7 arrive as `hold 50` then `hold 60`: both apply and the target
   ends at 60 s; a repeated `hold 60` within 1.5 s is dropped by the dedupe (same `c`, `v`, `sk`, `rv`).
 

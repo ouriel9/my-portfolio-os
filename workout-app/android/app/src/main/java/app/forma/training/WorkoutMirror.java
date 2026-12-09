@@ -700,8 +700,8 @@ final class WorkoutMirror {
         return changed;
     }
 
-    private void pushUndo() {
-        pushUndo(null, 0L);
+    private void pushUndo(long at) {
+        pushUndo(null, at);
     }
 
     private void pushUndo(String loggedSetId, long at) {
@@ -736,7 +736,7 @@ final class WorkoutMirror {
     private boolean start(long at) {
         Step step = currentStep();
         if (step == null || !(READY.equals(cur.phase) || REST.equals(cur.phase))) return false;
-        pushUndo();
+        pushUndo(at);
         if (REST.equals(cur.phase)) {
             // TAP from rest starts with goValues (§2.5), so a GO edit survives a start from LAP.
             Values g = goValues(cur, step);
@@ -763,7 +763,7 @@ final class WorkoutMirror {
     private boolean finish(long at, Command loggedBy, Long startedAt) {
         Step step = currentStep();
         if (step == null || !WORKING.equals(cur.phase)) return false;
-        if (loggedBy == null) pushUndo();
+        if (loggedBy == null) pushUndo(at);
         return finishLogged(step, at, loggedBy, startedAt != null ? startedAt : cur.phaseStartedAt);
     }
 
@@ -834,6 +834,12 @@ final class WorkoutMirror {
         if (cmd.id != null && (!cmd.id.equals(top.loggedSetId) || cmd.at - top.at < UNDO_GUARD_MS)) return false;
         undo.pollLast();
         Snapshot before = top.before;
+        // Auto pace (machine.ts UNDO): back where it was, PAUSED at the moment the step happened,
+        // so the hold or countdown does not run out at once; Resume goes on from there.
+        if ((WORKING.equals(before.phase) || REST.equals(before.phase)) && auto(before, stepAt(before.stepIndex))) {
+            long when = before.pausedAt != null ? before.pausedAt : (top.at > 0 ? top.at : cmd.at);
+            before.pausedAt = Math.min(when, cmd.at);
+        }
         long rev = cur.rev;
         long updatedAt = cur.updatedAt;
         cur = before;
@@ -885,7 +891,7 @@ final class WorkoutMirror {
     private boolean skip(boolean wholeExercise, long at) {
         Step step = currentStep();
         if (step == null || DONE.equals(cur.phase)) return false;
-        pushUndo();
+        pushUndo(at);
         cur.next = null; // skip in rest spreads the old cursor in JS: next must go explicitly (§2.5)
         int i = cur.stepIndex;
         int closed = 0;

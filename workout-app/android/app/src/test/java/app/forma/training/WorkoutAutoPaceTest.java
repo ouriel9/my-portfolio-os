@@ -228,6 +228,11 @@ public class WorkoutAutoPaceTest {
         press(m, WorkoutMirror.C_UNDO, null, null, T0 + 33_000L);
         assertEquals(WorkoutMirror.WORKING, m.state().phase);
         assertEquals("a1", m.currentStep().setId);
+        // as machine.ts: paused at the moment the hold ended, so it does not end again at once
+        assertEquals(Long.valueOf(T0 + 31_000L), m.state().pausedAt);
+        assertNull(m.autoDue(WorkoutMirror.C_AUTO_END, "a1"));
+        press(m, WorkoutMirror.C_RESUME, null, null, T0 + 40_000L);
+        assertEquals(Long.valueOf(T0 + 40_000L), m.autoDue(WorkoutMirror.C_AUTO_END, "a1"));
     }
 
     @Test
