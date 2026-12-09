@@ -255,3 +255,47 @@ describe('undo resumes the old rest (AC-U2)', () => {
     expect(logSets(run(undone, LOG(T0 + 63_500, 'b2')).effects)).toHaveLength(1)
   })
 })
+
+describe('REOPEN (W3-A13): back to the skipped sets from DONE', () => {
+  /** skip b1, b2; skip curl and plank as whole exercises; log b3 last → DONE, newest history step is a log. */
+  const doneAfterLog = () => {
+    let s = initFocusState(plan, T0)
+    s = run(s, { type: 'SKIP_SET', at: T0 + 1_000 }, { type: 'SKIP_SET', at: T0 + 2_000 }).state
+    s = run(s, { type: 'JUMP_TO', exerciseIndex: 1, at: T0 + 3_000 }, { type: 'SKIP_EXERCISE', at: T0 + 4_000 }).state
+    s = run(s, { type: 'SKIP_EXERCISE', at: T0 + 5_000 }).state
+    return run(s, LOG(T0 + 20_000, 'b3')).state
+  }
+
+  it('skip 2, log the last → DONE; REOPEN lands on the first skipped set, ready, one undo entry', () => {
+    const done = doneAfterLog()
+    expect(done.cursor.phase).toBe('done')
+    expect(done.history[done.history.length - 1].logged).toEqual(['b3'])
+    const r = focusReducer(plan, done, { type: 'REOPEN', at: T0 + 30_000, setId: 'b1' })
+    expect(r.effects).toEqual([])
+    expect(r.state.cursor).toMatchObject({ phase: 'ready', setId: 'b1', exerciseIndex: 0, setIndex: 0 })
+    expect(r.state.status.b1).toBeUndefined()
+    expect(r.state.status.b2).toBe('skipped')
+    expect(r.state.status.b3).toBe('done')
+    expect(r.state.history).toHaveLength(done.history.length + 1)
+    // Undo goes back to DONE.
+    const back = focusReducer(plan, r.state, { type: 'UNDO', at: T0 + 31_000 }).state
+    expect(back.cursor.phase).toBe('done')
+    expect(back.status.b1).toBe('skipped')
+  })
+
+  it('after the reopened set the next skipped one is offered by DONE again (the first skipped stays the rule)', () => {
+    const done = doneAfterLog()
+    let s = focusReducer(plan, done, { type: 'REOPEN', at: T0 + 30_000, setId: 'b1' }).state
+    s = run(s, LOG(T0 + 40_000, 'b1')).state
+    expect(s.cursor.phase).toBe('done')
+    expect(s.status.b2).toBe('skipped')
+  })
+
+  it('does nothing outside DONE, for a set that is not skipped, or for an unknown set', () => {
+    const live = initFocusState(plan, T0)
+    expect(focusReducer(plan, live, { type: 'REOPEN', at: T0, setId: 'b1' }).state).toBe(live)
+    const done = doneAfterLog()
+    expect(focusReducer(plan, done, { type: 'REOPEN', at: T0 + 30_000, setId: 'b3' }).state).toBe(done)
+    expect(focusReducer(plan, done, { type: 'REOPEN', at: T0 + 30_000, setId: 'nope' }).state).toBe(done)
+  })
+})

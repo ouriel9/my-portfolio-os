@@ -389,6 +389,11 @@ Frozen by the FOCUS-APP lane. The TypeScript shapes are in `src/native/workoutSe
   `SET_REPS` and `ADJUST_REST` gain an optional `setId`. Constants `LOG_GUARD_MS = UNDO_GUARD_MS =
   2000`, `SET_WINDOW_MAX_SEC = 90`, `EARLY_SET_EST_SEC = 45`. Exported pure helpers: `goValues(state,
   set)`, `setStartAt(state, at)`.
+- `REOPEN {at, setId}` (W3-A13, DONE only): the skipped set `setId` is open again and the cursor goes to
+  it (`ready`), one undo entry. The DONE view's "Back to the skipped sets" sends it with the first
+  skipped set when the newest step was a log (when the newest steps were skips it still undoes them).
+  App-only: no notification, music button or watch sends it, so the native mirror has no command for
+  it; it takes the result from the next snapshot (cursor step and counts).
 - LOG follows the §2.5 table, plus **row 3b**: in `working`, a LOG within `LOG_GUARD_MS` of
   `phaseStartedAt` does nothing (a bouncy double tap on "start hold" cannot end the hold at once).
   The mirror applies the same row.

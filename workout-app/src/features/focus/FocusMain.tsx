@@ -303,8 +303,15 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
   const backToSkipped = () => {
     let k = 0
     for (let i = state.history.length - 1; i >= 0 && state.history[i].logged.length === 0; i--) k++
-    if (!k) return openFullLog()
-    for (let i = 0; i < k; i++) c.dispatch({ type: 'UNDO' })
+    if (k) {
+      // The newest steps were skips: undo them one by one.
+      for (let i = 0; i < k; i++) c.dispatch({ type: 'UNDO' })
+      return
+    }
+    // The newest step was a log (skip some sets, then log the last one): the first skipped set opens again.
+    const first = plan.exercises.flatMap((x) => x.sets).find((x) => state.status[x.setId] === 'skipped')
+    if (first) c.dispatch({ type: 'REOPEN', setId: first.setId })
+    else openFullLog()
   }
 
   /* ── pieces ── */

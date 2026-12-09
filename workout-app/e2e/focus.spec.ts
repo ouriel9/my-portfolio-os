@@ -268,6 +268,41 @@ test('DONE with skips: amber icon, what was logged and skipped, back to the skip
   await expect(page).toHaveURL(/#\/workout\/summary\/[^/]+$/)
 })
 
+test('DONE after skips and then a log: "back to the skipped sets" opens the first skipped set (W3-A13)', async ({ page }) => {
+  await page.clock.install()
+  await startFocus(page)
+  // Skip exercise after exercise until the last one is on screen, then log it set by set: the newest step is a log.
+  let name = await exerciseName(page).innerText()
+  for (let i = 0; i < 12; i++) {
+    const menu = await openMenu(page)
+    await menu.getByRole('button', { name: 'דילוג על התרגיל' }).click()
+    await expect(menu).toBeHidden()
+    const next = page.locator('[data-exercise-block] h1')
+    if ((await root(page).getAttribute('data-focus-state')) === 'done') break
+    await expect(next).not.toHaveText(name)
+    const now = await next.innerText()
+    // The last exercise is the one that is not followed by another: log it rather than skip it.
+    if (i >= 6) {
+      name = now
+      break
+    }
+    name = now
+  }
+  for (let i = 0; i < 12 && (await root(page).getAttribute('data-focus-state')) !== 'done'; i++) {
+    if ((await root(page).getAttribute('data-focus-state')) === 'rest') await page.clock.fastForward(130_000)
+    await primary(page).click()
+    await page.clock.fastForward(2_100)
+  }
+  await inState(page, 'done')
+  const done = page.locator('[data-done]')
+  await done.getByRole('button', { name: 'חזרה לסטים שדולגו' }).click()
+  await expect(done).toBeHidden()
+  // The first skipped set: the first exercise's first set, ready to go.
+  await expect(exerciseName(page)).toHaveText(BENCH)
+  await expect(page.locator('[data-exercise-block]')).toContainText('סט 1 מתוך')
+  await inState(page, 'go')
+})
+
 for (const locale of ['he', 'en'] as const) {
   test(`the utility row: undo on the start side, more on the end side; the 4 s caption fills the row (${locale})`, async ({ page }) => {
     await page.clock.install()

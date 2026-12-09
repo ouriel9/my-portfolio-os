@@ -412,6 +412,12 @@ export type FocusEvent =
   | { type: 'SKIP_SET'; at: number }
   | { type: 'SKIP_EXERCISE'; at: number }
   | { type: 'JUMP_TO'; exerciseIndex: number; at: number }
+  /**
+   * v3 (W3-A13): DONE only. "Back to the skipped sets": the skipped set `setId` is open again and the
+   * cursor goes to it (`ready`). One undo entry. App-only: no native surface sends it, the native
+   * mirror takes the result from the next snapshot.
+   */
+  | { type: 'REOPEN'; at: number; setId: string }
   /** `setId` (v3): the cursor set the surface showed. */
   | { type: 'ADJUST_REST'; deltaSec: number; at: number; setId?: string }
   | { type: 'END_REST'; at: number }
@@ -1026,6 +1032,15 @@ function jump(plan: FocusPlan, state: FocusState, exerciseIndex: number, at: num
   return commit(state, { cursor, status: state.status, carry: state.carry }, [], { logged: [] }, at)
 }
 
+/** REOPEN: from DONE, a skipped set becomes open again and the cursor goes to it. */
+function reopen(plan: FocusPlan, state: FocusState, setId: string, at: number): FocusResult {
+  const set = findSet(plan, setId)
+  if (state.cursor.phase !== 'done' || !set || state.status[setId] !== 'skipped') return NOOP(state)
+  const { [setId]: _s, ...status } = state.status
+  void _s
+  return commit(state, { cursor: cursorAt(plan, state, set, 'ready', at), status, carry: state.carry }, [], { logged: [] }, at)
+}
+
 function adjustRest(plan: FocusPlan, state: FocusState, deltaSec: number, at: number, setId?: string): FocusResult {
   const c = state.cursor
   if (c.phase !== 'rest' || !deltaSec || (setId != null && setId !== c.setId)) return NOOP(state)
@@ -1219,6 +1234,8 @@ export function focusReducer(plan: FocusPlan, state: FocusState, event: FocusEve
       return skip(plan, state, true, event.at)
     case 'JUMP_TO':
       return jump(plan, state, event.exerciseIndex, event.at)
+    case 'REOPEN':
+      return reopen(plan, state, event.setId, event.at)
     case 'ADJUST_REST':
       return adjustRest(plan, state, event.deltaSec, event.at, event.setId)
     case 'END_REST':
