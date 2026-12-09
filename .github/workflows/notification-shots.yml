@@ -145,7 +145,7 @@ jobs:
       # Google's mirror of Maven Central first (see .github/gradle/central-mirror.gradle): the retry
       # loops below alone did not outlast a long 429 spell from Maven Central.
       - name: Ask Google's Maven Central mirror first
-        run: mkdir -p ~/.gradle/init.d && cp .github/gradle/central-mirror.gradle ~/.gradle/init.d/
+        run: mkdir -p ~/.gradle/init.d && cp "$GITHUB_WORKSPACE/.github/gradle/central-mirror.gradle" ~/.gradle/init.d/
 
       - name: Build the debug app and its test APK
         working-directory: workout-app/android
