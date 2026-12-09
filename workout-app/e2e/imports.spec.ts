@@ -152,7 +152,7 @@ test.describe('imports from Garmin', () => {
     await connect(page)
 
     // Run and tennis are added at once (decision 11); the generic workout waits for its type.
-    await expect(toastText(page, /נוספו.*2.*מ-Garmin.*1.*מחכות בהיסטוריה/)).toBeVisible()
+    await expect(toastText(page, /נוספו.*2.*פעילויות מ-Garmin, ועוד אחת מחכה בהיסטוריה/)).toBeVisible()
     await expect(page.getByRole('switch').first()).toBeChecked()
     await expect(page.getByText(/מחובר · ייבוא אחרון/)).toBeVisible()
     await expect(page.getByRole('button', { name: /ייבוא עכשיו/ })).toBeVisible()

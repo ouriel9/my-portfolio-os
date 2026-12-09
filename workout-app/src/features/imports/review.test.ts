@@ -14,7 +14,7 @@ import type { HcChanges, HcDetails, HcSession, HealthConnectApi } from '@/native
 import type { Session } from '@/core/types'
 import { normalizeStatus } from '@/native/healthConnect'
 import { answerReview, applyCandidates, markRemoved, reconsiderQueue, type ApplyResult } from './apply'
-import { claimAnnouncement } from './components/announce'
+import { claimAnnouncement, isolateCounts } from './components/announce'
 import { candidatesInFiles } from './fileImport'
 import { runHealthConnectImport } from './healthConnectRun'
 import { getInbox } from './inbox'
@@ -257,5 +257,8 @@ describe('the toast after a run', () => {
     expect(importStrings.he.doneToast(1, 3)).toBe('נוספה פעילות אחת מ-Garmin, 3 מחכות בהיסטוריה')
     expect(importStrings.he.doneToast(2, 1)).toBe('נוספו 2 פעילויות מ-Garmin, ועוד אחת מחכה בהיסטוריה')
     expect(importStrings.en.doneToast(1, 3)).toBe('1 added from Garmin, 3 waiting in History')
+    // "Garmin, 3" would be one LTR run (the 3 shown beside "מ-"): every count is its own isolate.
+    expect(isolateCounts(importStrings.he.doneToast(1, 3))).toBe('נוספה פעילות אחת מ-Garmin, \u20663\u2069 מחכות בהיסטוריה')
+    expect(isolateCounts('עודכנו 12 פעילויות')).toBe('עודכנו \u206612\u2069 פעילויות')
   })
 })
