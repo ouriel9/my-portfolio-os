@@ -74,6 +74,13 @@ export const DEFAULT_SETTINGS: Settings = {
   askSessionEffort: true,
   volumeFromWorkMap: false,
   showReasoningSplits: false,
+  // v3 workout screen and notification (V3-WORKOUT-UX §6.2). A v2 row's keepScreenOn maps to
+  // screenAwake on read (withSettingsDefaults); new installs get 'smart'.
+  screenAwake: 'smart',
+  notificationStyle: 'auto',
+  earbudChime: true,
+  debugForceLive: false,
+  garminRecord: true,
 }
 
 /** The distance unit that goes with a weight unit: kg → km, lb → mi (§17 decision 8 recommends km). */
@@ -98,8 +105,24 @@ export function withSettingsDefaults(row?: Partial<Settings> | null): Settings {
   s.askSessionEffort = bool(r.askSessionEffort, DEFAULT_SETTINGS.askSessionEffort)
   s.volumeFromWorkMap = bool(r.volumeFromWorkMap, DEFAULT_SETTINGS.volumeFromWorkMap)
   s.showReasoningSplits = bool(r.showReasoningSplits, DEFAULT_SETTINGS.showReasoningSplits)
+  // V3-WORKOUT-UX §6.4: a row without screenAwake (Spotter 2.0, an older backup) keeps its v2
+  // behaviour: keepScreenOn true → 'always', false → 'off'; no row at all → 'smart'.
+  s.screenAwake = isScreenAwake(r.screenAwake)
+    ? r.screenAwake
+    : typeof r.keepScreenOn === 'boolean'
+      ? r.keepScreenOn
+        ? 'always'
+        : 'off'
+      : DEFAULT_SETTINGS.screenAwake
+  s.keepScreenOn = s.screenAwake !== 'off'
+  s.notificationStyle = r.notificationStyle === 'auto' || r.notificationStyle === 'card' || r.notificationStyle === 'live' ? r.notificationStyle : DEFAULT_SETTINGS.notificationStyle
+  s.earbudChime = bool(r.earbudChime, DEFAULT_SETTINGS.earbudChime)
+  s.debugForceLive = bool(r.debugForceLive, DEFAULT_SETTINGS.debugForceLive)
+  s.garminRecord = bool(r.garminRecord, DEFAULT_SETTINGS.garminRecord)
   return s
 }
+
+const isScreenAwake = (v: unknown): v is Settings['screenAwake'] => v === 'smart' || v === 'always' || v === 'off'
 
 export async function getSettings(d: FormaDB = db): Promise<Settings> {
   return withSettingsDefaults(await d.settings.get('app'))
@@ -111,8 +134,14 @@ export async function getSettings(d: FormaDB = db): Promise<Settings> {
  */
 export async function updateSettings(patch: Partial<Omit<Settings, 'id'>>, d: FormaDB = db) {
   const stored = await d.settings.get('app')
-  const next: Partial<Settings> = { ...withSettingsDefaults(stored), ...patch, id: 'app' }
+  const current = withSettingsDefaults(stored)
+  const next: Partial<Settings> = { ...current, ...patch, id: 'app' }
   if (stored?.distanceUnit == null && patch.distanceUnit == null) delete next.distanceUnit
+  // keepScreenOn is screenAwake's v2 shadow (V3-WORKOUT-UX §6.4): a v2-style switch maps onto
+  // screenAwake (on keeps a 'smart' choice), and the stored row always carries both.
+  if (patch.screenAwake === undefined && typeof patch.keepScreenOn === 'boolean')
+    next.screenAwake = patch.keepScreenOn ? (current.screenAwake === 'off' ? 'always' : current.screenAwake) : 'off'
+  next.keepScreenOn = next.screenAwake !== 'off'
   await d.settings.put(next as Settings)
 }
 
@@ -384,7 +413,7 @@ export async function addExerciseToSession(
 export async function replaceSessionExercise(
   sessionId: string,
   sessionExerciseId: string,
-  ex: ExerciseDef,
+  ex: Pick<ExerciseDef, 'id'>,
   d: FormaDB = db,
 ): Promise<SessionExercise | null> {
   return d.transaction('rw', d.sessions, d.sets, async () => {
@@ -439,6 +468,158 @@ export async function reorderSessionExercises(sessionId: string, orderedIds: str
   const byId = new Map(session.exercises.map((e) => [e.id, e]))
   const exercises = orderedIds.map((id) => byId.get(id)).filter(Boolean) as SessionExercise[]
   await d.sessions.update(sessionId, { exercises })
+}
+
+/* ───────────────────────── Focus menu: Replace and Later, with their undo (v3) ───────────────────────── */
+// V3-WORKOUT-UX §3.8 / §6.2. Each returns the updated session; the focus controller rebuilds its
+// plan from the live queries and pushes `start(plan, snapshot)` again, and keeps the inverse on its
+// own undo stack (`planUndo`).
+
+/** What `replaceSessionExerciseAt` changed, so `undoReplaceSessionExercise` can put it back. */
+export interface ReplaceUndo {
+  sessionId: string
+  /** The session exercise that was replaced (it keeps its logged sets). */
+  originalSeId: string
+  /** The session exercise that holds the new exercise now (= originalSeId when nothing was logged). */
+  seId: string
+  /** The session's exercises before the replace. */
+  exercises: SessionExercise[]
+  /** The original session exercise's set rows before the replace. */
+  sets: WorkoutSet[]
+  /** The blank set the replace added (every set was already logged); removed on undo while open. */
+  addedSetId: string | null
+}
+
+/**
+ * Replace (focus menu): the remaining sets of the exercise at `exerciseIndex` switch to
+ * `exerciseId`, with the same set count, rep range and rest; logged sets stay with the original
+ * (see `replaceSessionExercise`, which this wraps). Null when there is nothing to replace (no such
+ * exercise, or the same exercise).
+ */
+export async function replaceSessionExerciseAt(
+  sessionId: string,
+  exerciseIndex: number,
+  exerciseId: string,
+  d: FormaDB = db,
+): Promise<{ session: Session; undo: ReplaceUndo } | null> {
+  return d.transaction('rw', d.sessions, d.sets, async () => {
+    const session = await d.sessions.get(sessionId)
+    const old = session?.exercises[exerciseIndex]
+    if (!session || !old || old.exerciseId === exerciseId) return null
+    const before = await d.sets.where('sessionExerciseId').equals(old.id).toArray()
+    const se = await replaceSessionExercise(sessionId, old.id, { id: exerciseId }, d)
+    const after = await d.sessions.get(sessionId)
+    if (!se || !after) return null
+    const known = new Set(before.map((x) => x.id))
+    const added = se.id !== old.id ? (await d.sets.where('sessionExerciseId').equals(se.id).toArray()).find((x) => !known.has(x.id)) : undefined
+    return {
+      session: after,
+      undo: { sessionId, originalSeId: old.id, seId: se.id, exercises: structuredClone(session.exercises), sets: structuredClone(before), addedSetId: added?.id ?? null },
+    }
+  })
+}
+
+/**
+ * Undoes `replaceSessionExerciseAt`: every set that was moved and is still not logged goes back to
+ * the original exercise (its session exercise, index and typed values), the original session
+ * exercise gets its exercise and program slot back, and the new one is removed unless sets were
+ * logged on it since (those keep the exercise they were done with). Other changes made since
+ * (exercises added or reordered) stay. Returns the updated session (null when it is gone).
+ */
+export async function undoReplaceSessionExercise(undo: ReplaceUndo, d: FormaDB = db): Promise<Session | null> {
+  return d.transaction('rw', d.sessions, d.sets, async () => {
+    const session = await d.sessions.get(undo.sessionId)
+    const original = undo.exercises.find((e) => e.id === undo.originalSeId)
+    if (!session || !original) return null
+    const now = await d.sets.where('sessionId').equals(undo.sessionId).toArray()
+    const byId = new Map(now.map((x) => [x.id, x]))
+    const holder = session.exercises.find((e) => e.id === undo.seId)
+    // Sets logged on the new exercise since the replace keep it, under their own session exercise.
+    const loggedSince = now.filter((x) => x.sessionExerciseId === undo.seId && x.done && x.exerciseId !== original.exerciseId)
+    let keep: SessionExercise | null = null
+    if (holder && loggedSince.length) keep = undo.seId === undo.originalSeId ? { ...holder, id: uid() } : holder
+    for (const b of undo.sets) {
+      const cur = byId.get(b.id)
+      if (!cur) continue
+      if (cur.done && !b.done) continue // logged with the new exercise since: stays there
+      await d.sets.update(b.id, {
+        sessionExerciseId: b.sessionExerciseId,
+        exerciseId: b.exerciseId,
+        index: b.index,
+        weightKg: b.weightKg ?? null,
+        reps: b.reps ?? null,
+        durationSec: b.durationSec ?? null,
+        rpe: b.rpe ?? null,
+      })
+    }
+    if (undo.addedSetId) {
+      const added = byId.get(undo.addedSetId)
+      if (added && !added.done) await d.sets.delete(added.id)
+    }
+    if (keep) for (const x of loggedSince) await d.sets.update(x.id, { sessionExerciseId: keep.id })
+    const exercises: SessionExercise[] = []
+    for (const e of session.exercises) {
+      if (e.id === undo.originalSeId) {
+        exercises.push(original)
+        if (keep && keep.id !== e.id && undo.seId === undo.originalSeId) exercises.push(keep)
+      } else if (e.id === undo.seId) {
+        if (keep) exercises.push(keep)
+      } else exercises.push(e)
+    }
+    await d.sessions.update(undo.sessionId, { exercises })
+    await reindex(undo.originalSeId, d)
+    if (keep) await reindex(keep.id, d)
+    return { ...session, exercises }
+  })
+}
+
+/** The consecutive superset block (same non-empty group, at least 2) around index `i`. */
+function sessionBlock(exercises: readonly SessionExercise[], i: number): [number, number] {
+  const g = exercises[i]?.supersetGroup
+  if (!g) return [i, i]
+  let lo = i
+  let hi = i
+  while (lo > 0 && exercises[lo - 1].supersetGroup === g) lo--
+  while (hi < exercises.length - 1 && exercises[hi + 1].supersetGroup === g) hi++
+  return hi > lo ? [lo, hi] : [i, i]
+}
+
+/**
+ * Later (focus menu): the exercise at `exerciseIndex` (its whole superset block, so partners stay
+ * together) moves to the end of the session, logged sets included. Returns the updated session and
+ * the previous order for `restoreSessionExerciseOrder`; null when it already is last.
+ */
+export async function moveSessionExerciseToEnd(
+  sessionId: string,
+  exerciseIndex: number,
+  d: FormaDB = db,
+): Promise<{ session: Session; order: string[] } | null> {
+  return d.transaction('rw', d.sessions, async () => {
+    const session = await d.sessions.get(sessionId)
+    if (!session || !session.exercises[exerciseIndex]) return null
+    const [lo, hi] = sessionBlock(session.exercises, exerciseIndex)
+    if (hi === session.exercises.length - 1) return null
+    const order = session.exercises.map((e) => e.id)
+    const exercises = [...session.exercises.slice(0, lo), ...session.exercises.slice(hi + 1), ...session.exercises.slice(lo, hi + 1)]
+    await d.sessions.update(sessionId, { exercises })
+    return { session: { ...session, exercises }, order }
+  })
+}
+
+/**
+ * Puts the session's exercises back in `order` (the undo of Later). Exercises the order does not
+ * know (added since) keep their relative order after the known ones; ids that are gone are ignored.
+ */
+export async function restoreSessionExerciseOrder(sessionId: string, order: readonly string[], d: FormaDB = db): Promise<Session | null> {
+  return d.transaction('rw', d.sessions, async () => {
+    const session = await d.sessions.get(sessionId)
+    if (!session) return null
+    const rank = new Map(order.map((id, i) => [id, i]))
+    const known = session.exercises.filter((e) => rank.has(e.id)).sort((a, b) => rank.get(a.id)! - rank.get(b.id)!)
+    const exercises = [...known, ...session.exercises.filter((e) => !rank.has(e.id))]
+    await d.sessions.update(sessionId, { exercises })
+    return { ...session, exercises }
+  })
 }
 
 /** Finishing more than this long after the last ticked set counts as "left open". */

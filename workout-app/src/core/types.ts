@@ -629,6 +629,10 @@ export interface Settings {
   autoStartRest: boolean
   restSound: boolean
   restVibration: boolean
+  /**
+   * v2 switch, kept for older builds and backups: always written as `screenAwake !== 'off'`. Read
+   * `screenAwake` instead (a v2 row without it maps true → 'always', false → 'off').
+   */
   keepScreenOn: boolean
   /** Bar weight in kg used by the plate calculator. */
   barKg: number
@@ -660,7 +664,21 @@ export interface Settings {
   volumeFromWorkMap: boolean
   /** (a) Show regional splits whose evidence is reasoning only. */
   showReasoningSplits: boolean
+  /* ── v3 workout screen and notification (V3-WORKOUT-UX §4.21, §6.2, §6.4) ── */
+  /** Focus mode keeps the screen on: smart (holds, sheets, 10 s after a tap), always, or off. */
+  screenAwake: ScreenAwake
+  /** The workout card: auto (the colour card until Live Updates are verified), card, or live (Android 16+). */
+  notificationStyle: NotificationStyle
+  /** One rest-end chime in the earbuds while the watch app is open and the phone is silent. */
+  earbudChime: boolean
+  /** Hidden developer switch (Settings › About, 7 taps): post the Live Update even when the system says it cannot. */
+  debugForceLive: boolean
+  /** (b) Spotter's watch app records the workout as a Garmin activity (V3-SPEC §4.1, decision 16). */
+  garminRecord: boolean
 }
+
+export type ScreenAwake = 'smart' | 'always' | 'off'
+export type NotificationStyle = 'auto' | 'card' | 'live'
 
 export type DistanceUnit = 'km' | 'mi'
 export type SpeedUnit = 'kmh' | 'mph'
