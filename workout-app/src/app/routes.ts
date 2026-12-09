@@ -29,6 +29,8 @@ export const routes = {
   program: (pid: string) => `/programs/${pid}`,
   programWorkout: (pid: string, wid: string) => `/programs/${pid}/${wid}`,
   settings: '/settings',
+  /** v3 (phase 2a): Import from Garmin (Health Connect, FIT / ZIP files). */
+  imports: '/settings/imports',
   tools: (tool?: ToolId) => `/tools${tool ? `/${tool}` : ''}`,
   onboarding: '/onboarding',
 } as const
