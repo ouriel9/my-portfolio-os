@@ -8,7 +8,7 @@ import { deleteActivity, linkActivity, moveSessionActivities, restoreActivity, u
 import { db, type FormaDB } from '@/core/db'
 import { uid } from '@/core/id'
 import { focusStateKey } from '@/core/repo'
-import type { ExerciseDef, ID, Session, SessionExercise, SetKind, WorkoutSet } from '@/core/types'
+import type { ExerciseDef, HeartRateSeries, ID, Session, SessionExercise, SetKind, WorkoutSet } from '@/core/types'
 
 /** The numbers of a set being logged after the fact. */
 export interface PastSetValues {
@@ -163,15 +163,21 @@ export async function restoreSet(snapshot: WorkoutSet, d: FormaDB = db): Promise
  * v3 ([act §11] 14): its linked warm-up activities move by the same offset, in the same transaction.
  */
 export async function moveSession(sessionId: string, startedAt: number, d: FormaDB = db) {
-  await d.transaction('rw', d.sessions, d.sets, d.activities, async () => {
+  await d.transaction('rw', [d.sessions, d.sets, d.activities, d.heartRate], async () => {
     const s = await d.sessions.get(sessionId)
     if (!s) return
     const delta = startedAt - s.startedAt
     if (!delta) return
     await d.sessions.update(sessionId, { startedAt, endedAt: s.endedAt == null ? null : s.endedAt + delta })
     const sets = await d.sets.where('sessionId').equals(sessionId).toArray()
-    await d.sets.bulkPut(sets.map((x) => (x.completedAt > 0 ? { ...x, completedAt: x.completedAt + delta } : x)))
+    // v3: a set's start moves too (its heart-rate window, V3-SPEC §7.4).
+    await d.sets.bulkPut(
+      sets.map((x) => (x.completedAt > 0 ? { ...x, completedAt: x.completedAt + delta, ...(x.startedAt ? { startedAt: x.startedAt + delta } : {}) } : x)),
+    )
     await moveSessionActivities(sessionId, delta, d)
+    // v3 (Garmin 2b): the session's heart rate keeps its place under the sets.
+    const hr = await d.heartRate.where('ownerId').equals(sessionId).toArray()
+    if (hr.length) await d.heartRate.bulkPut(hr.map((r) => ({ ...r, t0: r.t0 + delta })))
   })
 }
 
@@ -206,6 +212,8 @@ export interface DeletedSession {
   unlinked: ID[]
   /** Linked activities deleted with the session ("Delete"). */
   activities: ActivitySnapshot[]
+  /** v3 (Garmin 2b): the session's heart-rate series. */
+  heartRate?: HeartRateSeries[]
 }
 
 /**
@@ -229,6 +237,8 @@ export async function deleteSessionWithActivities(sessionId: ID, linked: 'keep' 
       out.unlinked = await unlinkSessionActivities(sessionId, d, now)
     }
     await d.sets.where('sessionId').equals(sessionId).delete()
+    out.heartRate = await d.heartRate.where('ownerId').equals(sessionId).toArray()
+    await d.heartRate.where('ownerId').equals(sessionId).delete()
     await d.sessions.delete(sessionId)
     await d.meta.delete(focusStateKey(sessionId))
     return out
@@ -241,9 +251,10 @@ export async function deleteSessionWithActivities(sessionId: ID, linked: 'keep' 
  * come back (an import took its key meanwhile) never blocks the session's undo.
  */
 export async function restoreDeletedSession(r: DeletedSession, d: FormaDB = db, now = Date.now()): Promise<void> {
-  await d.transaction('rw', [d.sessions, d.sets, d.activities], async () => {
+  await d.transaction('rw', [d.sessions, d.sets, d.activities, d.heartRate], async () => {
     await d.sessions.put(r.session)
     await d.sets.bulkPut(r.sets)
+    if (r.heartRate?.length) await d.heartRate.bulkPut(r.heartRate)
     for (const id of r.unlinked) await linkActivity(id, r.session.id, d, now)
   })
   for (const snap of r.activities) await restoreActivity(snap, d)
