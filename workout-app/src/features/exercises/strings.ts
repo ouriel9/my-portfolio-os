@@ -85,6 +85,9 @@ export const exStrings = defineStrings({
     cueOf: (i: number, n: number) => `Cue ${i} of ${n}`,
     prevCue: 'Previous cue',
     nextCue: 'Next cue',
+    /** Visible labels of the cue sheet's buttons (prevCue / nextCue name them). */
+    prevShort: 'Previous',
+    nextShort: 'Next',
     cueNav: 'Cues',
 
     // setup card + my numbers (v2)
@@ -97,7 +100,7 @@ export const exStrings = defineStrings({
     mineSummary: (v: string) => `mine: ${v}`,
     myNumbers: 'My numbers',
     myNumbersHint: 'The hole or notch number on your gym’s machine. Shown here and in every workout.',
-    memoKeys: { pulley: 'Pulley height', seat: 'Seat', backrest: 'Backrest', pad: 'Pad', hooks: 'J-hooks' },
+    memoKeys: { pulley: 'Pulley height', seat: 'Seat', backrest: 'Backrest', pad: 'Pad', start: 'Start position', hooks: 'J-hooks' },
     addMemo: (key: string) => `Add ${key}`,
     otherMemo: 'Other',
     addOtherMemo: 'Add another setting',
@@ -254,6 +257,8 @@ export const exStrings = defineStrings({
     cueOf: (i: number, n: number) => `דגש ${i} מתוך ${n}`,
     prevCue: 'הדגש הקודם',
     nextCue: 'הדגש הבא',
+    prevShort: 'הקודם',
+    nextShort: 'הבא',
     cueNav: 'דגשים',
 
     setupCard: 'כיוון והתמקמות',
@@ -265,7 +270,7 @@ export const exStrings = defineStrings({
     mineSummary: (v: string) => `שלי: ${v}`,
     myNumbers: 'המספרים שלי',
     myNumbersHint: 'מספר החור או הדרגה במכשיר בחדר הכושר. מוצג כאן ובכל אימון.',
-    memoKeys: { pulley: 'גובה פולי', seat: 'מושב', backrest: 'משענת', pad: 'רפידה', hooks: 'ווים' },
+    memoKeys: { pulley: 'גובה פולי', seat: 'מושב', backrest: 'משענת', pad: 'רפידה', start: 'נקודת התחלה', hooks: 'ווים' },
     addMemo: (key: string) => `הוספת ${key}`,
     otherMemo: 'אחר',
     addOtherMemo: 'הוספת הגדרה אחרת',

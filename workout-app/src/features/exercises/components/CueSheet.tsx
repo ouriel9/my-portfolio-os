@@ -5,16 +5,23 @@
  * onOpenChange. Escape, the close button, a swipe down, tapping outside and Android back close it
  * (the app's Sheet); focus stays inside while it is open.
  *
+ * Large text (the screen is under 21 rem wide, features/timer useLargeText): the fixed header
+ * keeps only the close button and the cue becomes the first line of the scrolling body, and the
+ * footer is two icon buttons around "cue 3 of 7". The pinned parts then never squeeze the
+ * explanation into a strip.
+ *
  *   <CueSheet exerciseId={id} cue={cue} open={open} onOpenChange={setOpen} />
  *   <CueSheet exerciseId={id} cue={cue} cues={filtered} open={open} onOpenChange={setOpen} />  // step through a given list
  */
 import { useEffect, useRef, useState } from 'react'
 import type { RichCue } from '@/core/types'
 import { getBuiltinExercise } from '@/data/library'
+import { useLargeText } from '@/features/timer/api'
 import { useL, useStrings } from '@/i18n'
 import { select } from '@/native/haptics'
 import { Button } from '@/ui/Button'
 import { DiagramView } from '@/ui/diagrams/DiagramView'
+import { IconButton } from '@/ui/IconButton'
 import { CaretLeftIcon, CaretRightIcon, DirIcon } from '@/ui/icons'
 import { Sheet } from '@/ui/Sheet'
 import { exStrings } from '../strings'
@@ -34,6 +41,7 @@ export interface CueSheetProps {
 export function CueSheet({ exerciseId, cue, open, onOpenChange, cues }: CueSheetProps) {
   const t = useStrings(exStrings)
   const L = useL()
+  const large = useLargeText()
   const list = cues ?? getBuiltinExercise(exerciseId)?.content?.richCues ?? []
 
   // The cue on screen: follows the prop (a row was tapped), then prev / next move it.
@@ -79,37 +87,66 @@ export function CueSheet({ exerciseId, cue, open, onOpenChange, cues }: CueSheet
   const text = shown ? L.text(shown.text) : ''
   const paragraphs = shown ? detailParagraphs(L.text(shown.detail)) : []
 
+  const prevIcon = <DirIcon icon={CaretLeftIcon} size={20} weight="bold" />
+  const nextIcon = <DirIcon icon={CaretRightIcon} size={20} weight="bold" />
+
   return (
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
+      // The dialog is always named by the cue; at large text it is read from here but shown in the body.
       title={<BidiText text={text} />}
+      hideTitle={large}
       description={nav ? t.cueOf(index + 1, count) : undefined}
       footer={
-        nav ? (
+        !nav ? undefined : large ? (
+          <nav aria-label={t.cueNav} className="flex items-center gap-2">
+            <IconButton
+              ref={prevButton}
+              variant="secondary"
+              label={t.prevCue}
+              icon={prevIcon}
+              disabled={!prev}
+              onClick={() => go(prev, 'prev')}
+            />
+            {/* Caption size: two lines of it still fit beside the buttons at 200 % text. */}
+            <p className="min-w-0 flex-1 text-center text-caption text-ink-2 [text-wrap:balance]">{t.cueOf(index + 1, count)}</p>
+            <IconButton
+              ref={nextButton}
+              variant="secondary"
+              label={t.nextCue}
+              icon={nextIcon}
+              disabled={!next}
+              onClick={() => go(next, 'next')}
+            />
+          </nav>
+        ) : (
           <nav aria-label={t.cueNav} className="flex gap-3">
+            {/* Short visible words ("הקודם"); the counter above says which cue. Named in full. */}
             <Button
               ref={prevButton}
               variant="secondary"
-              className="min-w-0 flex-1"
+              aria-label={t.prevCue}
+              className="min-w-0 flex-1 whitespace-nowrap"
               disabled={!prev}
-              icon={<DirIcon icon={CaretLeftIcon} size={20} weight="bold" />}
+              icon={prevIcon}
               onClick={() => go(prev, 'prev')}
             >
-              {t.prevCue}
+              {t.prevShort}
             </Button>
             <Button
               ref={nextButton}
               variant="secondary"
-              className="min-w-0 flex-1"
+              aria-label={t.nextCue}
+              className="min-w-0 flex-1 whitespace-nowrap"
               disabled={!next}
-              iconEnd={<DirIcon icon={CaretRightIcon} size={20} weight="bold" />}
+              iconEnd={nextIcon}
               onClick={() => go(next, 'next')}
             >
-              {t.nextCue}
+              {t.nextShort}
             </Button>
           </nav>
-        ) : undefined
+        )
       }
     >
       <div ref={top} className="scroll-mt-4" />
@@ -119,6 +156,12 @@ export function CueSheet({ exerciseId, cue, open, onOpenChange, cues }: CueSheet
       </p>
       {shown && (
         <div key={shown.id} className="flex flex-col gap-5 pb-2">
+          {large && (
+            // The dialog's (screen-reader) title says the same; this is its visible copy.
+            <p aria-hidden className="text-title text-ink">
+              <BidiText text={text} />
+            </p>
+          )}
           {shown.diagram && (
             <DiagramView spec={shown.diagram} exerciseId={exerciseId} label={text} size={340} className="pt-1" />
           )}

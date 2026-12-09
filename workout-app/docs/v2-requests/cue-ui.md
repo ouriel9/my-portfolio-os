@@ -4,7 +4,8 @@ These come from the rich-cue work (spec: cues, diagrams, setup card, "my numbers
 outside the cue-UI role's paths (`src/features/exercises/**`, `src/ui/diagrams/**`,
 `e2e/cues.spec.ts`). Item 1 is an accessibility fix. Item 2 is a race worth knowing about. Item 3
 is a note. Item 4 is a wording fix for the content roles. Items 5 and 6 come from review round 1:
-a one-line change for FOCUS, and a note on the tempo diagram.
+a one-line change for FOCUS, and a note on the tempo diagram. Items 7 and 8 come from review
+round 2: a small change for FOCUS, and a note on a new suggested memo key.
 
 ## 1. Styles: keep focused controls clear of the fixed tab bar (accessibility)
 
@@ -103,3 +104,35 @@ The brief asks for SVG for every non-pose diagram. `src/ui/diagrams/TempoDiagram
 Layout: a proportional bar on top, then a legend cell per phase in the same order. Each cell has a
 swatch of its segment, the seconds and the name. The legend is one row from 18rem wide and two
 columns below that, the same breakpoint as the exercise page's tempo block.
+
+## 7. FOCUS: skip the Technique section for an exercise without cues (fix round 2)
+
+**What.** Render the "טכניקה" / "Technique" section in the focus details screen only when the
+exercise has cues.
+
+**Where.** `src/features/focus/FocusDetails.tsx` (a FOCUS path):
+
+```tsx
+import { hasCues, RichCues } from '@/features/exercises/components/RichCues'
+…
+{hasCues(exercise.exerciseId) && (
+  <Section title={t.technique} gutter={false}>
+    <RichCues exerciseId={exercise.exerciseId} compact limit={5} />
+  </Section>
+)}
+```
+
+**Why.** `RichCues` reads cues from the library. It renders nothing for an exercise without
+cues, which includes every custom exercise. Inside the section, focus mode then shows a bare
+"טכניקה" heading with nothing under it. `hasCues(exerciseId): boolean` is a new export of
+`RichCues.tsx`. It is additive to V2-CONTRACTS §4, and the component's props are unchanged.
+The exercise page already checks counts before it titles the list.
+
+## 8. Note: a new suggested memo key, "נקודת התחלה" / "Start position" (fix round 2)
+
+`suggestedMemoKeys` (`src/features/exercises/memoKeys.ts`) now reads the setting rows of the
+setup card. A lying leg curl no longer offers a seat and a backrest. The same reading added
+`'start'` to `MemoKeyId`: the range pin of a pec deck, leg extension, leg curl or preacher
+machine. Its strings are in `exStrings.memoKeys`. Nothing outside `features/exercises` uses
+`MemoKeyId`. Saved memos are untouched: a row stored as "נקודת התחלה" now counts as that key,
+so it is no longer offered again.

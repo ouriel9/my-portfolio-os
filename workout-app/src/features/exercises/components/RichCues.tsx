@@ -7,6 +7,10 @@
  *   <RichCues exerciseId="cable-reverse-fly" />                // reads the library content
  *   <RichCues exerciseId={id} cues={cues} limit={3} />         // explicit list / first n + "show all"
  *   <RichCues exerciseId={id} compact />                       // tighter rows (focus details)
+ *   {hasCues(id) && <Section title="טכניקה"><RichCues exerciseId={id} /></Section>}
+ *
+ * It renders nothing for an exercise without cues (every custom exercise): a caller that titles
+ * the list asks `hasCues` first, so no heading stands over an empty section.
  */
 import { useEffect, useRef, useState } from 'react'
 import type { RichCue } from '@/core/types'
@@ -29,6 +33,12 @@ export interface RichCuesProps {
   /** Compact rows (focus mode details). */
   compact?: boolean
   className?: string
+}
+
+/** Whether <RichCues> shows anything for the exercise (rich cues, or the flat v1 list). */
+export function hasCues(exerciseId: string): boolean {
+  const content = getBuiltinExercise(exerciseId)?.content
+  return !!(content?.richCues?.length || content?.cues?.en?.length || content?.cues?.he?.length)
 }
 
 /** Hairline under each row, inset to the text column (after the number). */
