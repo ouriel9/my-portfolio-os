@@ -10,9 +10,10 @@
  *  3. otherwise nothing ('none').
  */
 import { useEffect, useState } from 'react'
-import { DemoCanvas, type CameraPreset } from '@/demo3d/DemoCanvas'
+import { DemoCanvas, type AnatomyHit, type AnatomyMode, type CameraPreset } from '@/demo3d/DemoCanvas'
 import { getClip, listClipIds } from '@/demo3d/clips/registry'
 import type { MuscleId } from '@/core/types'
+import type { RegionalWorkMap } from '@/data/anatomy/workMap'
 
 export type ViewerStatus = 'clip' | 'fallback' | 'none'
 
@@ -32,6 +33,13 @@ export interface Viewer3DProps {
   className?: string
   onStatus: (status: ViewerStatus) => void
   onReady: () => void
+  /** Clay (default), Muscles or Work map (V3-SPEC §8.1). */
+  anatomy?: AnatomyMode
+  /** The map that matches the clip, or null (the v2 highlight on the atlas). */
+  workMap?: RegionalWorkMap | null
+  showReasoningSplits?: boolean
+  /** A tap on the figure (Muscles and Work map only). */
+  onFigureTap?: (hit: AnatomyHit | null) => void
 }
 
 export function resolveClip(clipId: string | null): { id: string | null; status: ViewerStatus } {
@@ -55,6 +63,10 @@ export default function Viewer3D({
   className,
   onStatus,
   onReady,
+  anatomy = 'clay',
+  workMap,
+  showReasoningSplits,
+  onFigureTap,
 }: Viewer3DProps) {
   const { id, status } = resolveClip(clipId)
   // A clip that throws at runtime falls back to the engine's idle stance; reflect it in the UI.
@@ -81,6 +93,11 @@ export default function Viewer3D({
       onClipError={() => setClipFailed(true)}
       className={className}
       onReady={onReady}
+      anatomy={anatomy}
+      // the fallback stance is not the exercise's clip: its map would not match (§8.2 rule 3)
+      workMap={status === 'clip' && !clipFailed ? workMap : null}
+      showReasoningSplits={showReasoningSplits}
+      onFigureTap={anatomy === 'clay' ? undefined : onFigureTap}
     />
   )
 }

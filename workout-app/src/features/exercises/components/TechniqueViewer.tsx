@@ -27,6 +27,12 @@ import { AdaptiveSegmentedControl } from './AdaptiveSegmentedControl'
 import { ExercisePickerSheet } from './ExercisePickerSheet'
 import { retryableLazy } from './retryableLazy'
 import type { ViewerStatus } from './Viewer3D'
+import { useSettings } from '@/app/settings'
+import type { AnatomyHit } from '@/demo3d/anatomy/hit'
+import { anatomyStrings } from '../anatomyStrings'
+import { ANATOMY_MODES, useAnatomyMode } from '../anatomyMode'
+import { type RegionTarget, exerciseAnatomy, targetForTap } from '../anatomyModel'
+import { ExerciseMuscleList, RegionSheet, WorkMapLegend, rampFor } from './AnatomyPanels'
 
 /** The engine chunk; after a failed load the next attempt imports it again. */
 const viewer3D = retryableLazy(() => import('./Viewer3D'))
@@ -60,7 +66,11 @@ export interface TechniqueViewerProps {
 export function TechniqueViewer({ exercise, compact, className }: TechniqueViewerProps) {
   const t = useStrings(exStrings)
   const c = useStrings(common)
+  const ta = useStrings(anatomyStrings)
   const L = useL()
+  const settings = useSettings()
+  const [mode, setMode] = useAnatomyMode()
+  const [region, setRegion] = useState<RegionTarget | null>(null)
   const reduced = useReducedMotion()
   const [frame, setFrame] = useState<HTMLDivElement | null>(null)
   const near = useInView(frame, '240px')
@@ -103,6 +113,22 @@ export function TechniqueViewer({ exercise, compact, className }: TechniqueViewe
   const onStatus = useCallback((s: ViewerStatus) => setStatus(s), [])
   const onReady = useCallback(() => setReady(true), [])
   const onError = useCallback(() => setStatus('error'), [])
+
+  const showSplits = settings.showReasoningSplits
+  const anatomy = useMemo(
+    () => exerciseAnatomy(exercise, { showReasoningSplits: showSplits }),
+    [exercise.id, exercise.custom, exercise.primary, exercise.secondary, showSplits],
+  )
+  const ramp = useMemo(() => rampFor(colors.primary), [colors.primary])
+  const rowsRef = useRef(anatomy.rows)
+  rowsRef.current = anatomy.rows
+  const onFigureTap = useCallback((hit: AnatomyHit | null) => {
+    const target = targetForTap(rowsRef.current, hit)
+    if (target) {
+      select()
+      setRegion(target)
+    }
+  }, [])
 
   const animated = status === 'clip'
   const playing = animated && userPlaying && onScreen && docVisible
@@ -153,6 +179,10 @@ export function TechniqueViewer({ exercise, compact, className }: TechniqueViewe
                   secondaryAccent={colors.secondary}
                   onStatus={onStatus}
                   onReady={onReady}
+                  anatomy={mode}
+                  workMap={anatomy.map}
+                  showReasoningSplits={showSplits}
+                  onFigureTap={onFigureTap}
                 />
               </div>
             </Suspense>
@@ -277,6 +307,22 @@ export function TechniqueViewer({ exercise, compact, className }: TechniqueViewe
       )}
 
       {status !== 'error' && status !== 'none' && (
+        <AdaptiveSegmentedControl
+          label={ta.modeLabel}
+          value={mode}
+          onValueChange={(v) => {
+            select()
+            setMode(v)
+          }}
+          options={ANATOMY_MODES.map((v) => ({ value: v, label: ta.modes[v] }))}
+        />
+      )}
+      {status !== 'error' && status !== 'none' && mode === 'work' && <WorkMapLegend ramp={ramp} />}
+      {status !== 'error' && status !== 'none' && mode !== 'clay' && (
+        <p className="-mt-1 text-caption text-ink-3">{ta.tapHint}</p>
+      )}
+
+      {status !== 'error' && status !== 'none' && (
         <AdaptiveSegmentedControl<Preset | 'free'>
           label={t.camera}
           value={free ? 'free' : preset}
@@ -290,7 +336,12 @@ export function TechniqueViewer({ exercise, compact, className }: TechniqueViewe
         />
       )}
 
-      <MuscleLegend exercise={exercise} compact={compact} labels={{ primary: t.primary, secondary: t.secondary, title: t.musclesLabel }} muscles={c.muscles} />
+      {mode === 'clay' || status === 'error' || status === 'none' ? (
+        <MuscleLegend exercise={exercise} compact={compact} labels={{ primary: t.primary, secondary: t.secondary, title: t.musclesLabel }} muscles={c.muscles} />
+      ) : (
+        <ExerciseMuscleList rows={anatomy.rows} cited={!!anatomy.map} ramp={ramp} onOpen={(row) => setRegion({ kind: 'row', row })} />
+      )}
+      <RegionSheet target={region} ramp={ramp} onClose={() => setRegion(null)} />
 
       {customNoDemo && !compact && (
         <ExercisePickerSheet

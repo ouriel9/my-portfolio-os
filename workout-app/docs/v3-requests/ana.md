@@ -52,3 +52,39 @@
 - Proposal: re-run the spot-check from a machine that can open PubMed (the sources with a `recheck`
   field first), or allow the NCBI E-utilities host for this environment. No code change.
 - Status: open
+
+## `DiagramSpec` pose gains an optional anatomy `mode` (V3-SPEC §8.1 API, §10.3 row 32)
+- What: let a cue diagram ask for the muscle layer, so a still can show fibre direction.
+- Where: `src/core/types.ts` (owned by the lead / integrator), the `pose` member of `DiagramSpec`.
+- Why: `PoseStill` now takes `anatomy?: 'clay' | 'muscles' | 'work'` and the still cache key includes
+  it (`src/demo3d/still/cache.ts`, clay keys unchanged); the diagram renderer can only pass it once
+  the spec type carries it. ANA does not edit `src/core/**`.
+- Proposal:
+  ```ts
+  // in DiagramSpec's pose variant
+  /** The figure's look (V3-SPEC §8.1). Default 'clay'. */
+  mode?: 'clay' | 'muscles' | 'work'
+  ```
+  and in `src/ui/diagrams/DiagramView.tsx` (its owner) pass `anatomy={spec.mode}` to `PoseStill`.
+- Status: open
+
+## V3-SPEC §8.1: the data texture is 80 × 36, not 80 × 32
+- What: reword "an 80 × 32 RGBA8 data texture" to "80 × 36: the 80 × 32 work tiles, one row for the
+  v2 groups and three rows of static per-muscle parameters".
+- Where: `docs/V3-SPEC.md` §8.1 "Work map" (owned by the lead).
+- Why: §8.1 also moves `uPrim[22]` / `uSec[22]` into the texture; they need a row of their own (row 32:
+  the clay highlight fades, or the group-level work map for muscles without a sheet yet). The static
+  parameters (architecture, fibre-line count, tendon fractions, pennation factor, groove width, deep
+  flag, belly profile) sit in rows 33–35 so the shader needs no per-muscle uniforms at all. Switching
+  exercise still rewrites only rows 0–32 (about 10.5 KB); the whole texture is 11.5 KB.
+- Proposal: the wording above. Code: `src/demo3d/anatomy/workTexture.ts`.
+- Status: open
+
+## Settings → Training: mount `AnatomySettings` (not built yet)
+- What: the volume switch with its change sheet and the reasoning-splits toggle (V3-SPEC §10.3 row 31).
+- Where: `src/features/settings/components/AnatomySettings.tsx` (ANA, still to come in the next ANA
+  part), mounted by the integrator in `SettingsPage.tsx`.
+- Why: the renderer part already reads `settings.showReasoningSplits` (default off, §17 decision 26)
+  for the work map and the muscle list; nothing can turn it on until the toggle exists.
+- Proposal: no action until ANA files the component; then one line in `SettingsPage.tsx`.
+- Status: open
