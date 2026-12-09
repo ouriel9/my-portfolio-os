@@ -359,17 +359,32 @@ public class NotificationShotsTest {
         verdict();
     }
 
-    /** DONE: the foreground-service card, [שמירה] [↶ ביטול סט אחרון], no timeout, not promoted. */
+    /**
+     * DONE: the foreground-service card, no timeout, not promoted, in CLASSIC's big-button views
+     * (owner directive 1): the check, [שמירה] full width and [↶ ביטול סט אחרון] beside it as views,
+     * the dismissal still the native save. The last plank hold is logged through the mirror, so a
+     * native undo exists. Then the s21 sizes of the expanded card and the collapsed row.
+     */
     @Test
     public void s07_done() throws Exception {
         begin("07-done");
         long now = System.currentTimeMillis();
-        startSession(Workout.donePlan(plan, now), Workout.done(now));
+        startSession(Workout.plan(plan, now, 3, 3), Workout.working(now - 45_000L, 3, 3, now));
+        WorkoutSession.press(ctx, WorkoutMirror.C_LOG, null, "e3s3", null, null, false, WorkoutMirror.SRC_NOTIFICATION, sessionId());
+        SystemClock.sleep(1500);
+        note(describeActive());
         StatusBarNotification sbn = active(WorkoutNotifications.ID_ONGOING);
-        check(sbn != null && (sbn.getNotification().flags & Notification.FLAG_FOREGROUND_SERVICE) != 0, "DONE keeps the foreground service");
-        check(sbn != null && sbn.getNotification().getTimeoutAfter() == 0L, "DONE has no timeout");
+        Notification n = sbn != null ? sbn.getNotification() : null;
+        check(n != null && (n.flags & Notification.FLAG_FOREGROUND_SERVICE) != 0, "DONE keeps the foreground service");
+        check(n != null && n.getTimeoutAfter() == 0L, "DONE has no timeout");
+        check(n != null && (n.flags & Notification.FLAG_ONGOING_EVENT) != 0, "DONE is ongoing");
+        check(n != null && n.deleteIntent != null, "DONE's dismissal is the native save (deleteIntent)");
+        check(n != null && n.contentView != null && n.bigContentView != null, "DONE is the big-button card (custom views)");
+        check(n != null && (n.actions == null || n.actions.length == 0), "DONE has no small system buttons");
         expectIcon(WorkoutNotifications.ID_ONGOING, "ic_stat_done");
+        expectBigButtonLabels(WorkoutNotifications.ID_ONGOING, "ws_action_save", "ws_action_undo_last");
         captureAll(ongoingTitle(), false);
+        measure("07-done", Resources.getSystem().getDisplayMetrics().density);
         verdict();
     }
 
@@ -632,7 +647,7 @@ public class NotificationShotsTest {
     }
 
     /**
-     * Widths and sizes (owner directive, §4.4): REST, GO and GO · intro with the longest name, at
+     * Widths and sizes (owner directive, §4.4): REST, GO and GO · intro with the longest name, and DONE, at
      * wm density 480 / 450 / default and font_scale 1.0 / 1.3 / 2.0. Expanded: the primary button
      * ≥ 64 dp tall and as wide as the content, secondary ≥ 56 dp, the view ≤ 252 dp. Collapsed: the
      * title ≥ 84 dp wide, the pill ≥ 48 dp tall and ≥ 96 dp wide.
@@ -650,12 +665,13 @@ public class NotificationShotsTest {
                     SystemClock.sleep(1500);
                     float dens = Resources.getSystem().getDisplayMetrics().density;
                     int widthDp = Math.round(device.getDisplayWidth() / dens);
-                    for (String which : new String[] { "rest", "go", "intro" }) {
+                    for (String which : new String[] { "rest", "go", "intro", "done" }) {
                         String label = widthDp + "dp-fs" + fs + "-" + which;
                         cleanupNotifications();
                         long now = System.currentTimeMillis();
                         if ("rest".equals(which)) startSession(Workout.plan(plan, now, Workout.LONGEST, 2), Workout.rest(now, 75, Workout.LONGEST, 1, 15, now));
                         else if ("go".equals(which)) startSession(Workout.plan(plan, now, Workout.LONGEST, 2), Workout.restEnding(now - 200_000L, now - 20_000L, 75, Workout.LONGEST, 1, 15, now));
+                        else if ("done".equals(which)) startSession(Workout.donePlan(plan, now), Workout.done(now));
                         else startSession(Workout.plan(plan, now, Workout.LONGEST, 1), Workout.ready(now, Workout.LONGEST, 1, now));
                         measure(label, dens);
                     }

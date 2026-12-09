@@ -55,6 +55,15 @@
                 android:textSize="56dp"
                 android:textStyle="bold"
                 android:visibility="gone" />
+
+            <!-- DONE: the check (WorkoutNotifications.bindHero, card.heroCheck). -->
+            <ImageView
+                android:id="@+id/ws_hero_icon"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_ws_hero_check"
+                android:visibility="gone" />
         </FrameLayout>
 
         <LinearLayout

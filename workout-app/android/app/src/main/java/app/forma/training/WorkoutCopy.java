@@ -126,6 +126,8 @@ final class WorkoutCopy {
         Long heroChronoAt;
         boolean heroCountDown;
         String heroText = "";
+        /** Hero: the check (DONE) instead of a time or a text. */
+        boolean heroCheck;
         /** The pill (collapsed) and its action. */
         Action pill;
         /** Up to three, in the §4.6 order; the first is the primary button. */
@@ -670,6 +672,23 @@ final class WorkoutCopy {
 
     String doneBig(WorkoutMirror.Plan p, WorkoutMirror.Snapshot snap, long now) {
         return doneText(p, snap, now) + "\n" + s.get("ws_big_done");
+    }
+
+    /**
+     * The DONE card in CLASSIC's big-button views (§4.6, owner directive 1): the check as the hero,
+     * the summary, [שמירה] as the primary button and the collapsed pill, "undo last set" beside it.
+     */
+    Card doneCard(WorkoutLiveView v) {
+        Card c = new Card();
+        c.tone = TONE_DONE;
+        c.heroCheck = true;
+        c.title = doneTitle(v.plan, v.snap);
+        c.cTitle = c.title;
+        c.text = doneText(v.plan, v.snap, v.now);
+        c.cText = c.text;
+        c.actions = doneActions(v.plan, v.snap, v.canUndo, v.undoSetId != null ? v.undoSetId : "");
+        c.pill = c.actions.get(0);
+        return c;
     }
 
     /** DONE actions: Save, then "undo last set" while a native undo exists (§4.6). */

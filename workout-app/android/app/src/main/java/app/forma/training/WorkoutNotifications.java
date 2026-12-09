@@ -293,6 +293,7 @@ final class WorkoutNotifications {
     static int cardBackground(String tone) {
         switch (tone) {
             case WorkoutCopy.TONE_GO:
+            case WorkoutCopy.TONE_DONE:
                 return R.drawable.bg_card_go;
             case WorkoutCopy.TONE_HOLD:
             case WorkoutCopy.TONE_PAUSE:
@@ -305,6 +306,7 @@ final class WorkoutNotifications {
     static int cardColor(Context ctx, String tone) {
         switch (tone) {
             case WorkoutCopy.TONE_GO:
+            case WorkoutCopy.TONE_DONE:
                 return ContextCompat.getColor(ctx, R.color.ws_card_go);
             case WorkoutCopy.TONE_HOLD:
             case WorkoutCopy.TONE_PAUSE:
@@ -458,6 +460,14 @@ final class WorkoutNotifications {
     }
 
     private static void bindHero(RemoteViews r, WorkoutCopy.Card card, long now, int textDp) {
+        r.setViewVisibility(R.id.ws_hero_icon, card.heroCheck ? View.VISIBLE : View.GONE);
+        if (card.heroCheck) {
+            r.setChronometer(R.id.ws_hero_chrono, SystemClock.elapsedRealtime(), null, false);
+            r.setViewVisibility(R.id.ws_hero_chrono, View.GONE);
+            r.setViewVisibility(R.id.ws_hero_text, View.GONE);
+            r.setViewVisibility(R.id.ws_hero_box, View.VISIBLE);
+            return;
+        }
         if (card.heroChronoAt != null && card.chip == null) {
             long base = SystemClock.elapsedRealtime() + (card.heroChronoAt - now);
             r.setChronometer(R.id.ws_hero_chrono, base, null, true);
@@ -594,18 +604,22 @@ final class WorkoutNotifications {
     // DONE and SAVED (§4.6, §4.12)
     // =========================================================================================
 
-    /** The DONE card: the foreground-service card until the save; no timeout; dismissal = the native save. */
+    /**
+     * The DONE card: the foreground-service card until the save; no timeout; dismissal = the native
+     * save. CLASSIC's big-button views (owner directive 1): the check, the summary, [שמירה] full
+     * width and "undo last set" beside it while a native undo exists; the pill is [שמירה].
+     */
+    @SuppressWarnings("deprecation") // setPriority: API 24-25 have no channels
     static Notification done(Context ctx, WorkoutLiveView v, boolean fgs) {
         WorkoutCopy copy = copy(ctx, v.plan.locale);
         ensureChannels(ctx, new AndroidStrings(ctx, v.plan.locale));
-        String title = copy.doneTitle(v.plan, v.snap);
-        String text = copy.doneText(v.plan, v.snap, v.now);
+        WorkoutCopy.Card card = copy.doneCard(v);
+        String sid = v.plan.sessionId;
         Notification.Builder b = builder(ctx, CH_SESSION)
             .setSmallIcon(R.drawable.ic_stat_done)
-            .setContentTitle(title)
-            .setContentText(text)
-            .setStyle(new Notification.BigTextStyle().bigText(copy.doneBig(v.plan, v.snap, v.now)))
-            .setColor(ContextCompat.getColor(ctx, R.color.ws_go_bar))
+            .setContentTitle(card.title)
+            .setContentText(card.text)
+            .setColor(cardColor(ctx, card.tone))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setLocalOnly(true)
@@ -613,12 +627,13 @@ final class WorkoutNotifications {
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setContentIntent(openFocus(ctx, REQ_OPEN))
             .setDeleteIntent(command(ctx, new WorkoutCopy.Action(WorkoutCopy.K_SAVE, "", WorkoutCopy.REQ_DONE_DISMISSED, WorkoutCopy.C_SAVE, "dismissed", null, null, null, false), v.plan.sessionId));
-        if (Build.VERSION.SDK_INT >= 26) b.setColorized(false);
+        if (Build.VERSION.SDK_INT >= 26) b.setColorized(fgs);
         b.setCategory(Build.VERSION.SDK_INT >= 30 ? Notification.CATEGORY_WORKOUT : Notification.CATEGORY_PROGRESS);
         if (Build.VERSION.SDK_INT >= 31) b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
-        for (WorkoutCopy.Action a : copy.doneActions(v.plan, v.snap, v.canUndo, v.undoSetId != null ? v.undoSetId : "")) {
-            b.addAction(systemAction(ctx, a, v.plan.sessionId));
-        }
+        if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_DEFAULT);
+        b.setCustomContentView(collapsedView(ctx, card, copy.rtl(), v.now, sid))
+            .setCustomBigContentView(expandedView(ctx, card, copy.rtl(), v.now, sid))
+            .setStyle(new Notification.DecoratedCustomViewStyle());
         return b.build();
     }
 

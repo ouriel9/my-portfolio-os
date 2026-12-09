@@ -1453,8 +1453,8 @@ after the rest that ended the previous exercise)
 
 Quiet rests show as REST with no alert.
 
-**DONE** (standard BigTextStyle, not promoted, no chronometer; **the foreground service is kept** until a save,
-§4.12)
+**DONE** (CLASSIC's big-button views `notif_workout_collapsed` / `notif_workout_expanded` on the green card,
+owner directive 1; not promoted, no chronometer; **the foreground service is kept** until a save, §4.12)
 
 | Field | he | en | Key / API |
 |---|---|---|---|
@@ -1462,8 +1462,9 @@ Quiet rests show as REST with no alert.
 | title | האימון הושלם · 32 סטים · 2 שיאים (one: · שיא חדש; none: no suffix) | Workout complete · 32 sets · 2 records (· 1 record) | `ws_title_done*` |
 | title, with skips | האימון נגמר · 6 מתוך 32 סטים | Workout over · 6 of 32 sets | `ws_title_done_skips` |
 | text | אימון שלישי השבוע · 58 דק׳ | Workout 3 this week · 58 min | `ws_text_done_week`; from 8 on `ws_text_done_week_n` |
-| big text | adds "הקשה לשמירה ולדירוג המאמץ" | adds "Tap to save and rate the effort" | `ws_big_done` |
-| actions | שמירה · ↶ ביטול סט אחרון | Save · ↶ Undo last set | `REQ_DONE_SAVE` → the native save (§4.12); `REQ_UNDO` → native undo |
+| hero | the check (`ic_ws_hero_check`, card ink; `ws_hero_icon`) | same | `WorkoutCopy.doneCard` → `heroCheck` |
+| big text | none: the [שמירה] button says it (`ws_big_done` stays for `doneBig`) | | |
+| buttons | ws_btn1 שמירה (full width, 64 dp) · ws_btn2 ↶ ביטול סט אחרון (while a native undo exists); the collapsed pill is שמירה | Save · ↶ Undo last set | `REQ_DONE_SAVE` → the native save (§4.12); `REQ_UNDO` → native undo; no system actions |
 | flags | `setOngoing(true)` as the foreground-service card (dismissible on Android 14+ while unlocked [verified]); **no** `setTimeoutAfter`; `deleteIntent` → `REQ_DONE_DISMISSED` = the native save | | |
 
 **SAVED** (after a native save: the service is stopped; the sets wait in native storage for the app)

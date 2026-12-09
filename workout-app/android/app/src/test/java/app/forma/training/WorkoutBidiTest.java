@@ -2,6 +2,7 @@ package app.forma.training;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.io.File;
@@ -228,6 +229,45 @@ public class WorkoutBidiTest {
             out.add(new String[] { "alert", copy.alertTitle(v) });
             out.add(new String[] { "alert", copy.alertText(v) });
             out.add(new String[] { "alert", copy.alertAction() });
+        }
+    }
+
+    @Test
+    public void theDoneCardIsTheBigButtonCard() throws Exception {
+        for (String locale : new String[] { "he", "en" }) {
+            XmlStrings s = "he".equals(locale) ? HE : EN;
+            WorkoutCopy copy = new WorkoutCopy(s, locale);
+            WorkoutMirror m = WorkoutMirrorTest.started(plan(locale, names().get(0), names().get(1), ""));
+            long t = T0;
+            for (String id : new String[] { "w1", "a1", "a2", "b1", "h1" }) press(m, WorkoutMirror.C_LOG, null, id, null, t += 200_000L);
+            press(m, WorkoutMirror.C_LOG, null, "h1", null, t += 50_000L); // the hold ends: DONE
+            WorkoutLiveView v = WorkoutLiveView.of(m, t + 5_000L);
+            assertTrue(v.done());
+            WorkoutCopy.Card c = copy.doneCard(v);
+            assertTrue("the check is the hero", c.heroCheck);
+            assertNull(c.heroChronoAt);
+            assertEquals("", c.heroText);
+            assertEquals(WorkoutCopy.TONE_DONE, c.tone);
+            assertEquals(copy.doneTitle(v.plan, v.snap), c.title);
+            assertEquals(c.title, c.cTitle);
+            assertEquals(copy.doneText(v.plan, v.snap, v.now), c.text);
+            assertEquals(c.text, c.cText);
+            // [שמירה] is the primary button and the pill; "undo last set" while a native undo exists
+            assertEquals(2, c.actions.size());
+            assertEquals(WorkoutCopy.K_SAVE, c.actions.get(0).kind);
+            assertEquals(WorkoutCopy.REQ_DONE_SAVE, c.actions.get(0).req);
+            assertEquals(s.get("ws_action_save"), c.actions.get(0).label);
+            assertEquals(WorkoutCopy.K_UNDO_LAST, c.actions.get(1).kind);
+            assertEquals(s.get("ws_action_undo_last"), c.actions.get(1).label);
+            assertEquals(c.actions.get(0), c.pill);
+            // no undo left: Save alone
+            WorkoutMirror.Snapshot snap = WorkoutMirrorTest.ready(v.plan, 0, 0, T0);
+            snap.phase = WorkoutMirror.DONE;
+            WorkoutMirror bare = new WorkoutMirror();
+            assertTrue(bare.start(v.plan, snap));
+            WorkoutCopy.Card one = copy.doneCard(WorkoutLiveView.of(bare, T0 + 1_000L));
+            assertEquals(1, one.actions.size());
+            assertEquals(WorkoutCopy.K_SAVE, one.pill.kind);
         }
     }
 

@@ -56,6 +56,26 @@ public class NotificationLayoutsTest {
         }
     }
 
+    /** DONE's check (WorkoutNotifications.bindHero): an ImageView in both CLASSIC views, gone unless DONE sets it. */
+    @Test
+    public void theClassicViewsHoldTheDoneCheckGoneByDefault() throws Exception {
+        DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
+        for (String name : new String[] { "notif_workout_expanded", "notif_workout_collapsed" }) {
+            Document doc = dbf.newDocumentBuilder().parse(new File(layoutDir(), name + ".xml"));
+            NodeList images = doc.getElementsByTagName("ImageView");
+            Element icon = null;
+            for (int i = 0; i < images.getLength(); i++) {
+                Element e = (Element) images.item(i);
+                if ("@+id/ws_hero_icon".equals(e.getAttribute("android:id"))) icon = e;
+            }
+            assertTrue(name + ": ws_hero_icon", icon != null);
+            assertTrue(name + ": the check is gone by default (the rest timer and the live activity never show it)", "gone".equals(icon.getAttribute("android:visibility")));
+            assertTrue(name + ": the check is drawn in card ink", "@drawable/ic_ws_hero_check".equals(icon.getAttribute("android:src")));
+            Node box = icon.getParentNode();
+            assertTrue(name + ": inside the hero box", box instanceof Element && "@+id/ws_hero_box".equals(((Element) box).getAttribute("android:id")));
+        }
+    }
+
     @Test
     public void notificationLayoutsUseOnlyRemoteViewsClasses() throws Exception {
         File dir = layoutDir();
