@@ -60,7 +60,10 @@ JS: `src/native/workoutSession.android.ts`. `getWorkoutSession()` installs it on
   dropped. Focus mode (and `FocusNativeSync` outside it) touches it on every set and rest, and
   every end of a workout calls `stop()` (focus and classic finish / discard, backup import,
   delete-all, and the app-start check `src/app/nativeSession.ts`), so this only ends a session
-  JS could not reach. A press is checked
+  JS could not reach. An inexact alarm (`WorkoutSessionReceiver` `ACTION_STALE`, request code 7431)
+  at last touch + 3 h + 1 min runs the drop on its own, so the notification, foreground service,
+  music buttons and watch heartbeat end without waiting for the next app open or press; `stop()`
+  cancels it. A press is checked
   *before* it touches the session (`WorkoutSession.pressGate`, JUnit-tested): a button on the
   leftover notification of a forgotten workout ends it instead of reviving it (no alarm, no
   service, nothing queued for JS).

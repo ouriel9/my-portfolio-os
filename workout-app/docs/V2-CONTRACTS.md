@@ -230,7 +230,7 @@ setWorkoutSession(bridge)                     // NATIVE installs the Android imp
   | owner | block | used for |
   |---|---|---|
   | rest timer (`RestTimerNotifications.java`, `features/timer/sync.ts` on iOS) | 7300–7319 | ids 7301 countdown, 7302 finished (iOS 7301); request codes 7310–7316 |
-  | workout session (`WorkoutNotifications` / `WorkoutMedia` / `WorkoutSession.java`) | 7400–7499 | id 7401 ongoing (the rest-end alert reuses 7302 on purpose); request codes 7420–7430 |
+  | workout session (`WorkoutNotifications` / `WorkoutMedia` / `WorkoutSession.java`) | 7400–7499 | id 7401 ongoing (the rest-end alert reuses 7302 on purpose); request codes 7420–7431 (7431 = the stale-session alarm, `WorkoutSession.REQ_STALE`) |
   | training-day reminders (`src/native/reminders.ts`) | 7600–7631 | notification ids AND the plugin's tap request codes (same number) |
 
 ## 7. Garmin Connect IQ watch protocol (v1)
@@ -262,6 +262,8 @@ setWorkoutSession(bridge)                     // NATIVE installs the Android imp
 | `rv` | number | state revision (echoed in commands) |
 
 **watch → phone `cmd`**: `{ t: 'cmd', p: 1, c, v?, rv }` with `c` ∈ `start` (START in ready / rest), `finish` (START in working), `skip` (end the rest countdown = `endRest`), `reps` (`v` = absolute reps, UP / DOWN in rest), `undo` (BACK), `end` (long-press BACK → menu → end workout). The phone maps it with `watchCommandToNative(msg)` and queues it like a notification press (source `'watch'`).
+
+The phone drops a `cmd` equal to the previous one (same `c`, `v`, `rv`) within 1.5 s as a copy (GarminLink `DEDUPE_MS`). So the watch does not send, or show "Undo" for, a BACK within 2 s of its last undo while its `rv` is unchanged; once the first undo's `state` is on screen (new `rv`), the next BACK is sent.
 
 **watch → phone `hello`**: `{ t: 'hello', p: 1 }` on app start, and at least every 30 s while a workout is shown → the phone answers with `state`. Any `hello` / `cmd` tells the phone the watch app is open: for 75 s after one (or until a `bye`) it posts no rest-end alert, which Garmin Connect would mirror to the wrist next to the watch app's own buzz.
 

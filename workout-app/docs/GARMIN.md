@@ -130,6 +130,8 @@ monkeyc -d epix2pro51mm -f monkey.jungle -o spotter.prg -y /path/to/developer_ke
 `node workout-app/garmin/tools/check-mutations.mjs`). סמל האפליקציה נוצר מחדש עם
 `python3 workout-app/garmin/tools/make_icon.py`. מפתחות וקובצי `.prg` לא נכנסים ל־git (`garmin/.gitignore`).
 
+רישיון: אפליקציית האנדרואיד כוללת את ה־SDK של Garmin Connect IQ לטלפון (`com.garmin.connectiq:ciq-companion-app-sdk`), שאינו קוד פתוח, לפי הסכם הרישיון של Garmin CONNECT IQ SDK.
+
 ## פתרון בעיות
 
 | מה קורה | הסיבה והפתרון |
@@ -198,3 +200,5 @@ monkeyc -d epix2pro51mm -f monkey.jungle -o spotter.prg -y /path/to/developer_ke
   notifications; a swipe right exits the app mid-workout → some Garmin firmware always treats the
   left-edge swipe as back; the workout goes on on the phone, reopen Spotter on the watch (or turn the
   touch screen off in the watch's system settings).
+
+Licence: the Android app bundles Garmin's Connect IQ Mobile SDK (`com.garmin.connectiq:ciq-companion-app-sdk` 2.4.0), which is not open source; it is used under the Garmin CONNECT IQ SDK License Agreement and CONNECT IQ Application Developer Agreement (https://developer.garmin.com/connect-iq/sdk/).

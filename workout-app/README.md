@@ -62,7 +62,7 @@ npm run e2e          # end-to-end tests (playwright: builds + previews)
 npm run build        # type-check + production build → dist/
 npx cap sync android # copy the web build into the Android project
 ```
-APKs are built in CI by `.github/workflows/forma-android.yml` (at the repo root). Every push touching `workout-app/` builds a debug APK artifact. Commits whose message contains `[skip ci]` are skipped. A signed release APK is built when the `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` secrets exist.
+APKs are built in CI by `.github/workflows/forma-android.yml` (at the repo root). Every push touching `workout-app/` builds a debug APK artifact. Commits whose message contains `[skip ci]` are skipped. A signed release APK is built when the `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD` secrets exist (optional `ANDROID_KEY_ALIAS`, default `spotter`; optional `ANDROID_KEY_PASSWORD`, default the keystore password). Create a PKCS12 keystore with `keytool -genkeypair -v -storetype PKCS12 -keystore spotter-release.p12 -alias spotter -keyalg RSA -keysize 2048 -validity 10000` and store `base64 -w0 spotter-release.p12` as `ANDROID_KEYSTORE_BASE64`. Keep the file: every later APK must be signed with it to install over the previous one.
 
 ### Project map
 | Path | What |

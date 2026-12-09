@@ -18,7 +18,7 @@ export interface IdBlock {
 export const NOTIFICATION_ID_BLOCKS = {
   /** Rest timer: RestTimerNotifications.java (ids 7301 countdown, 7302 finished; request codes 7310–7316) and the iOS fallback (features/timer/sync.ts: 7301). */
   restTimer: { from: 7300, to: 7319 },
-  /** Live workout session: WorkoutNotifications / WorkoutMedia / WorkoutSession.java (id 7401 ongoing; request codes 7420–7430). */
+  /** Live workout session: WorkoutNotifications / WorkoutMedia / WorkoutSession.java (id 7401 ongoing; request codes 7420–7431). */
   workoutSession: { from: 7400, to: 7499 },
   /** Training-day reminders (src/native/reminders.ts): notification ids and the plugin's tap request codes, one per day. */
   reminders: { from: 7600, to: 7631 },
