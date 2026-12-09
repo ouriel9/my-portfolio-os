@@ -117,6 +117,21 @@ export const settingsStrings = defineStrings({
       n === 1 ? 'One heart-rate recording that is not in this backup will be removed too.' : '{n} heart-rate recordings that are not in this backup will be removed too.',
     importRemovesRoutines: (n: number) =>
       n === 1 ? 'One stretching routine that is not in this backup will be removed too.' : '{n} stretching routines that are not in this backup will be removed too.',
+    /** v3 (V3-SPEC §4.4): what a hand-edited or merged file needed repaired. */
+    importRepairs: {
+      duplicateActivities: (n: number) =>
+        n === 1 ? 'One activity is in the file twice; only its newest copy will be imported.' : '{n} activities are in the file more than once; only the newest copy of each will be imported.',
+      clearedActivityLinks: (n: number) =>
+        n === 1
+          ? 'One activity was part of a workout that is not in the file; it will be imported on its own.'
+          : '{n} activities were part of workouts that are not in the file; they will be imported on their own.',
+      droppedHeartRate: (n: number) =>
+        n === 1 ? 'One heart-rate recording belongs to nothing in the file and will be left out.' : '{n} heart-rate recordings belong to nothing in the file and will be left out.',
+      clearedAfterSession: (n: number) =>
+        n === 1
+          ? 'One stretching session followed a workout that is not in the file; it will be imported on its own.'
+          : '{n} stretching sessions followed workouts that are not in the file; they will be imported on their own.',
+    },
     /** The device's display settings survive a restore (only data is replaced). */
     importKeeps: 'This device keeps its language ({language}), units ({units}) and appearance.',
     /** Fresh install: nothing to keep yet. */
@@ -253,7 +268,17 @@ export const settingsStrings = defineStrings({
       n === 1 ? 'גם רשומת דופק אחת שאינה בגיבוי תימחק.' : 'גם {n} רשומות דופק שאינן בגיבוי יימחקו.',
     importRemovesRoutines: (n: number) =>
       n === 1 ? 'גם שגרת מתיחות אחת שאינה בגיבוי תימחק.' : 'גם {n} שגרות מתיחות שאינן בגיבוי יימחקו.',
-    importKeeps: 'השפה ({language}), יחידות המשקל ({units}) והמראה של המכשיר הזה לא ישתנו.',
+    importRepairs: {
+      duplicateActivities: (n: number) =>
+        n === 1 ? 'פעילות אחת מופיעה בקובץ פעמיים; רק העותק החדש ביותר שלה ייובא.' : '{n} פעילויות מופיעות בקובץ יותר מפעם אחת; מכל אחת ייובא רק העותק החדש ביותר.',
+      clearedActivityLinks: (n: number) =>
+        n === 1 ? 'פעילות אחת הייתה חלק מאימון שאינו בקובץ; היא תיובא כפעילות נפרדת.' : '{n} פעילויות היו חלק מאימונים שאינם בקובץ; הן ייובאו כפעילויות נפרדות.',
+      droppedHeartRate: (n: number) =>
+        n === 1 ? 'רשומת דופק אחת שאינה שייכת לשום דבר בקובץ לא תיובא.' : '{n} רשומות דופק שאינן שייכות לשום דבר בקובץ לא ייובאו.',
+      clearedAfterSession: (n: number) =>
+        n === 1 ? 'אימון מתיחות אחד בא אחרי אימון שאינו בקובץ; הוא ייובא בפני עצמו.' : '{n} אימוני מתיחות באו אחרי אימונים שאינם בקובץ; הם ייובאו בפני עצמם.',
+    },
+    importKeeps: 'השפה ({language}), היחידות ({units}) והמראה של המכשיר הזה לא ישתנו.',
     importTakesDisplay: 'השפה, יחידות המשקל והמראה יילקחו מהגיבוי.',
     importDone: 'הגיבוי שוחזר',
     importUndone: 'הנתונים הקודמים הוחזרו',
