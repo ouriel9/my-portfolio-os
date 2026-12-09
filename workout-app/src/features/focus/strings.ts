@@ -177,7 +177,7 @@ export const focusStrings = defineStrings({
     restMoreA11y: 'Add 30 seconds to the rest',
     loggedCard: 'Set {n}',
     loggedCardWarmup: 'Warm-up {n}',
-    loggedCardOther: '{name} · set {n}',
+    loggedCardOther: '{name} · Set {n}',
     loggedWeightA11y: 'Change the weight of the logged set',
     repsUnit: 'reps',
     perHandUnit: 'per hand',

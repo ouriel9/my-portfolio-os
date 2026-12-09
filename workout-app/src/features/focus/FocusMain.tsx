@@ -666,7 +666,8 @@ function ExerciseDoneLine({
       </p>
       {stats && (
         <p className="text-[16px] leading-tight text-ink-2">
-          {tpl(t.exerciseDoneStats, { sets: <Num value={`${doneN}/${total}`} />, volume: <VolumeText kg={vol} /> })}
+          {/* No load logged (bodyweight, holds, a load never typed): the sets alone, never "0 ק״ג נפח". */}
+          {vol > 0 ? tpl(t.exerciseDoneStats, { sets: <Num value={`${doneN}/${total}`} />, volume: <VolumeText kg={vol} /> }) : <Num value={`${doneN}/${total}`} />}
         </p>
       )}
     </div>
@@ -717,7 +718,9 @@ function Primary({
         {icon}
         <span className="[overflow-wrap:anywhere]">{label}</span>
       </span>
-      {sub && <span className="line-clamp-1 max-w-full text-[18px] font-medium opacity-85">{sub}</span>}
+      {/* On the green fill every part of the load takes the button's ink: the units' own ink-2 is a
+          light grey in dark mode, unreadable on --go. */}
+      {sub && <span className={cn('line-clamp-1 max-w-full text-[18px] font-medium opacity-85', go && '[&_*]:text-inherit')}>{sub}</span>}
       {flashing && !reduced && (
         <span aria-hidden className="absolute inset-0 grid place-items-center bg-inherit">
           <span className="grid size-24 place-items-center rounded-full bg-success text-on-primary motion-safe:animate-[focus-pop_240ms_ease-out]">
