@@ -12,6 +12,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.graphics.drawable.Icon;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.RingtoneManager;
@@ -19,10 +20,14 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.os.VibrationAttributes;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.os.VibratorManager;
+import android.util.TypedValue;
+import android.view.View;
+import android.widget.RemoteViews;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.app.AlarmManagerCompat;
@@ -30,6 +35,7 @@ import androidx.core.app.NotificationChannelCompat;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.drawable.IconCompat;
 import com.getcapacitor.JSObject;
 import java.util.Iterator;
 import java.util.Locale;
@@ -43,9 +49,16 @@ import org.json.JSONObject;
  * (system-rendered chronometer, so no per-second updates), the "rest over" alert notification
  * and the AlarmManager alarm that ends the rest while the app is backgrounded or dead.
  *
- * <p>All user-visible text (title, body, button labels, "rest over", channel names) comes from JS,
- * because the in-app language can differ from the system language. English fallbacks are used
- * only until JS has pushed its strings once.
+ * <p>The title and the body come from JS (already in the in-app language); the buttons, the
+ * "rest over" title and the countdown channel's name are native strings in the rest's locale
+ * (V3-WORKOUT-UX §4.17: the same words as the session and the RestDock). The locale comes with the
+ * patch; until JS sends it, Hebrew letters in the title or body decide.
+ *
+ * <p>v3 rendering (§4.17 and the owner directive): CLASSIC is the session's card design, a
+ * custom collapsed row (countdown hero, pill "עוד 30") and an expanded view with big buttons
+ * ([עוד 30 שנ׳] full width, then [פחות 15 שנ׳] [סיום מנוחה]; paused: [המשך] [סיום מנוחה]).
+ * LIVE (Android 16, the §4.2 choice) is NotificationCompat with ProgressStyle and system actions.
+ * The OVER alert 7302 is a custom heads-up view with one big +30 s button for 15 s.
  *
  * <p>Every mutation goes through {@link #LOCK}: plugin calls arrive on Capacitor's plugin
  * thread, notification actions and the alarm arrive on the main thread.
@@ -58,7 +71,8 @@ final class RestTimerNotifications {
     static final int ID_COUNTDOWN = 7301;
     static final int ID_FINISHED = 7302;
 
-    static final String CH_COUNTDOWN = "forma_rest_countdown";
+    /** v3: DEFAULT importance, silent (§4.17); "forma_rest_countdown" (LOW) is deleted. */
+    static final String CH_COUNTDOWN = "forma_rest_countdown_v2";
     // The channels with a sound are versioned: a channel keeps its sound URI forever, and v1 froze
     // it as a numeric resource id that a later build can repoint (see doneSound()).
     static final String CH_DONE = "forma_rest_done_v2";
@@ -67,7 +81,7 @@ final class RestTimerNotifications {
     static final String CH_DONE_VIBRATE = "forma_rest_done_vibrate";
     static final String CH_DONE_SILENT = "forma_rest_done_silent";
     /** v1 ids of the versioned channels; deleted once per process if an older build created them. */
-    private static final String[] LEGACY_CHANNELS = { "forma_rest_done", "forma_rest_done_sound", "forma_rest_done_alarm" };
+    private static final String[] LEGACY_CHANNELS = { "forma_rest_done", "forma_rest_done_sound", "forma_rest_done_alarm", "forma_rest_countdown" };
 
     // ---- Explicit broadcasts handled by RestTimerReceiver -------------------------------------
     static final String ACTION_ALARM = "app.forma.training.resttimer.ALARM";
@@ -75,6 +89,10 @@ final class RestTimerNotifications {
     static final String ACTION_PLUS = "app.forma.training.resttimer.PLUS";
     static final String ACTION_SKIP = "app.forma.training.resttimer.SKIP";
     static final String ACTION_DISMISSED = "app.forma.training.resttimer.DISMISSED";
+    /** v3: [המשך] on the paused countdown. */
+    static final String ACTION_RESUME = "app.forma.training.resttimer.RESUME";
+    /** v3: [עוד 30 שנ׳] on the OVER alert: the rest that just ended gets 30 s more. */
+    static final String ACTION_EXTEND = "app.forma.training.resttimer.EXTEND";
     /** Same value as AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED (API 31). */
     static final String ACTION_EXACT_ALARM_PERMISSION_CHANGED =
         "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED";
@@ -87,6 +105,12 @@ final class RestTimerNotifications {
     private static final int REQ_DISMISSED = 7314;
     private static final int REQ_OPEN = 7315;
     private static final int REQ_OPEN_FINISHED = 7316;
+    private static final int REQ_RESUME = 7317;
+    private static final int REQ_EXTEND = 7318;
+
+    /** v3 button steps (§4.17): +30 s and −15 s, as the session and the RestDock. */
+    static final int MORE_SEC = 30;
+    static final int LESS_SEC = 15;
 
     // ---- Alert modes (resolved in JS from the in-app settings) --------------------------------
     /** Notification sound + vibration on the notification stream; follows ringer mode. */
@@ -111,7 +135,10 @@ final class RestTimerNotifications {
      * its deleteIntent, marks it dismissed). A positive timeout replaces the pending one.
      */
     private static final long PAUSED_TIMEOUT_MS = 12L * 60L * 60_000L;
-    private static final long FINISHED_TIMEOUT_MS = 5L * 60_000L;
+    /** The OVER alert's timeout (§4.17, as the session's 7302). */
+    private static final long FINISHED_TIMEOUT_MS = 15_000L;
+    /** [עוד 30 שנ׳] on an OVER alert still works this long after the end (the alert's life, plus slack). */
+    private static final long EXTEND_WINDOW_MS = 2L * 60_000L;
     /** An alarm delivered earlier than endsAt - this is treated as stale and re-armed. */
     private static final long EARLY_TOLERANCE_MS = 1_000L;
     /** A rest that ended longer ago than this is finalized silently (no "rest over" alert). */
@@ -151,6 +178,11 @@ final class RestTimerNotifications {
         long finishedAt;
         boolean dismissed;
         boolean exactAlarm;
+        /** v3: "he" / "en"; "" until JS sends it (then the text decides, {@link #localeOf}). */
+        String locale = "";
+        /** v3: the §4.2 setting ('auto' | 'card' | 'live') and the hidden developer switch. */
+        String notificationStyle = "auto";
+        boolean debugForceLive;
 
         boolean paused() {
             return active && pausedLeftSec > 0;
@@ -213,6 +245,9 @@ final class RestTimerNotifications {
         @Nullable Integer stepSec;
         @Nullable String accentColor;
         @Nullable JSONObject strings;
+        @Nullable String locale;
+        @Nullable String notificationStyle;
+        @Nullable Boolean debugForceLive;
     }
 
     private static SharedPreferences prefs(Context ctx) {
@@ -241,6 +276,9 @@ final class RestTimerNotifications {
         s.finishedAt = p.getLong("finishedAt", 0L);
         s.dismissed = p.getBoolean("dismissed", false);
         s.exactAlarm = p.getBoolean("exactAlarm", false);
+        s.locale = p.getString("locale", "");
+        s.notificationStyle = p.getString("notificationStyle", "auto");
+        s.debugForceLive = p.getBoolean("debugForceLive", false);
         return s;
     }
 
@@ -266,6 +304,9 @@ final class RestTimerNotifications {
             .putLong("finishedAt", s.finishedAt)
             .putBoolean("dismissed", s.dismissed)
             .putBoolean("exactAlarm", s.exactAlarm)
+            .putString("locale", s.locale)
+            .putString("notificationStyle", s.notificationStyle)
+            .putBoolean("debugForceLive", s.debugForceLive)
             .apply(); // in-memory immediately; flushed before a receiver/process finishes
     }
 
@@ -279,6 +320,9 @@ final class RestTimerNotifications {
         if (p.vibrate != null) s.vibrate = p.vibrate;
         if (p.stepSec != null && p.stepSec > 0) s.stepSec = p.stepSec;
         if (p.accentColor != null) s.accent = parseColor(p.accentColor, s.accent);
+        if (p.locale != null) s.locale = normalizeLocale(p.locale);
+        if (p.notificationStyle != null) s.notificationStyle = "card".equals(p.notificationStyle) || "live".equals(p.notificationStyle) ? p.notificationStyle : "auto";
+        if (p.debugForceLive != null) s.debugForceLive = p.debugForceLive;
         JSONObject str = p.strings;
         if (str != null) {
             // Merge: keys that JS leaves out keep their previous value.
@@ -461,14 +505,14 @@ final class RestTimerNotifications {
         }
     }
 
-    /** direction: -1 for "−15s", +1 for "+15s". */
+    /** direction: -1 for [פחות 15 שנ׳] (−15 s), +1 for [עוד 30 שנ׳] (+30 s), §4.17. */
     static void adjust(Context ctx, long sessionId, int direction) {
         String action = direction < 0 ? "minus" : "plus";
         State out;
         synchronized (LOCK) {
             State s = load(ctx);
             if (!s.active || s.sessionId != sessionId) return;
-            int delta = direction * (s.stepSec > 0 ? s.stepSec : 15);
+            int delta = direction < 0 ? -LESS_SEC : MORE_SEC;
             long now = System.currentTimeMillis();
             if (s.paused()) {
                 int left = Math.max(1, s.pausedLeftSec + delta);
@@ -514,6 +558,56 @@ final class RestTimerNotifications {
             out = s;
         }
         RestTimerPlugin.emitAction("skip", out, ctx);
+    }
+
+    /** [המשך] on the paused countdown (§4.17): the rest runs again from where it stopped. */
+    static void resume(Context ctx, long sessionId) {
+        State out;
+        synchronized (LOCK) {
+            State s = load(ctx);
+            if (!s.paused() || s.sessionId != sessionId) return;
+            s.endsAt = System.currentTimeMillis() + s.pausedLeftSec * 1000L;
+            s.pausedLeftSec = -1;
+            s.dismissed = false;
+            s.mark("resume", "native");
+            render(ctx, s);
+            save(ctx, s);
+            out = s;
+        }
+        RestTimerPlugin.emitAction("resume", out, ctx);
+    }
+
+    /**
+     * [עוד 30 שנ׳] on the OVER alert (§4.17): the rest that just ended runs 30 s more, under the
+     * same timer session (JS adopts it as a running rest). Too late (the alert is long gone, or
+     * another rest started meanwhile): nothing.
+     */
+    static void extendFinished(Context ctx, long sessionId) {
+        State out;
+        synchronized (LOCK) {
+            State s = load(ctx);
+            long now = System.currentTimeMillis();
+            NotificationManagerCompat.from(ctx).cancel(ID_FINISHED);
+            if (s.sessionId != sessionId) return;
+            if (s.running()) {
+                // the press raced a JS restart of the same rest: an ordinary +30
+                s.endsAt += MORE_SEC * 1000L;
+            } else if (!s.active && s.finishedAt > 0 && now - s.finishedAt <= EXTEND_WINDOW_MS) {
+                s.active = true;
+                s.pausedLeftSec = -1;
+                s.dismissed = false;
+                s.finishedAt = 0L;
+                s.endsAt = now + MORE_SEC * 1000L;
+            } else {
+                return;
+            }
+            s.totalSec = Math.max(MORE_SEC, (int) Math.ceil((s.endsAt - now) / 1000.0));
+            s.mark("plus", "native");
+            render(ctx, s);
+            save(ctx, s);
+            out = s;
+        }
+        RestTimerPlugin.emitAction("plus", out, ctx);
     }
 
     /** User swiped the countdown away (possible since Android 14). The end alarm stays armed. */
@@ -581,7 +675,7 @@ final class RestTimerNotifications {
         } else {
             s.exactAlarm = scheduleAlarm(ctx, s);
         }
-        main.removeCallbacks(deferredCountdown);
+        main().removeCallbacks(deferredCountdown);
         if (WorkoutSession.coversRest(ctx, s.running() ? s.endsAt : 0L)) {
             // The workout session's notification shows this rest.
             NotificationManagerCompat.from(ctx).cancel(ID_COUNTDOWN);
@@ -590,7 +684,7 @@ final class RestTimerNotifications {
             NotificationManagerCompat.from(ctx).cancel(ID_COUNTDOWN);
             if (fromJs && !s.dismissed) {
                 deferredCtx = ctx.getApplicationContext();
-                main.postDelayed(deferredCountdown, SESSION_CLAIM_MS);
+                main().postDelayed(deferredCountdown, SESSION_CLAIM_MS);
             }
         } else if (!s.dismissed) {
             post(ctx, ID_COUNTDOWN, buildCountdown(ctx, s));
@@ -599,7 +693,13 @@ final class RestTimerNotifications {
 
     /** How long a JS-set rest waits for an open workout session to claim it. */
     private static final long SESSION_CLAIM_MS = 1_500L;
-    private static final Handler main = new Handler(Looper.getMainLooper());
+    private static Handler main;
+
+    /** Created on first use (plain-Java tests load this class without a Looper). */
+    private static synchronized Handler main() {
+        if (main == null) main = new Handler(Looper.getMainLooper());
+        return main;
+    }
     private static volatile Context deferredCtx;
 
     /**
@@ -654,57 +754,269 @@ final class RestTimerNotifications {
         }
     }
 
+    // ---- v3 copy (pure) ------------------------------------------------------------------------
+
+    /** "he" for he / iw (any region), else "en". */
+    static String normalizeLocale(@Nullable String l) {
+        if (l == null) return "";
+        String t = l.trim().toLowerCase(Locale.ROOT);
+        if (t.isEmpty()) return "";
+        return t.startsWith("he") || t.startsWith("iw") ? "he" : "en";
+    }
+
+    /** The rest's locale: the one JS sent, else Hebrew letters in its title or body decide. */
+    static String localeOf(@Nullable String stored, @Nullable String title, @Nullable String body) {
+        if ("he".equals(stored) || "en".equals(stored)) return stored;
+        return hasHebrew(title) || hasHebrew(body) ? "he" : "en";
+    }
+
+    static boolean hasHebrew(@Nullable String s) {
+        if (s == null) return false;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c >= '\u05D0' && c <= '\u05EA') return true;
+        }
+        return false;
+    }
+
+    /** JS text without bidi controls (B2, the E6 fix of §4.17): plain "80 ק״ג × 8", units joined by NBSP. */
+    static String clean(@Nullable String s) {
+        if (s == null) return "";
+        return WorkoutBidi.nbspUnits(WorkoutBidi.strip(s)).trim();
+    }
+
+    /** The countdown's buttons (§4.17, the owner directive): string keys, the first is the primary. */
+    static String[] buttonKeys(boolean paused) {
+        return paused ? new String[] { "rt_action_resume", "rt_action_end" } : new String[] { "rt_action_more", "rt_action_less", "rt_action_end" };
+    }
+
+    /** The text line: the body; paused: "בהשהיה · …". */
+    static String countdownText(WorkoutCopy.Strings str, State s) {
+        String body = clean(s.body);
+        if (!s.paused()) return body;
+        String paused = str.get("rt_paused");
+        return body.isEmpty() ? paused : paused + " · " + body;
+    }
+
+    static String countdownTitle(WorkoutCopy.Strings str, State s) {
+        String title = clean(s.title);
+        return title.isEmpty() ? str.get("rt_title_plain") : title;
+    }
+
+    // ---- 7301: the countdown -------------------------------------------------------------------
+
     private static Notification buildCountdown(Context ctx, State s) {
+        String locale = localeOf(s.locale, s.title, s.body);
+        WorkoutCopy.Strings str = new WorkoutNotifications.AndroidStrings(ctx, locale);
         ensureChannel(ctx, CH_COUNTDOWN, s);
-        int step = s.stepSec > 0 ? s.stepSec : 15;
-        NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, CH_COUNTDOWN)
-            .setSmallIcon(R.drawable.ic_stat_forma)
-            .setColor(s.accent)
-            .setContentTitle(s.title)
-            .setCategory(NotificationCompat.CATEGORY_ALARM) // platform docs: "alarm or timer"
-            .setPriority(NotificationCompat.PRIORITY_LOW) // API 24-25; channel importance on 26+
-            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+        long now = System.currentTimeMillis();
+        String title = countdownTitle(str, s);
+        String text = countdownText(str, s);
+        String[] keys = buttonKeys(s.paused());
+        PendingIntent[] pis = new PendingIntent[keys.length];
+        for (int k = 0; k < keys.length; k++) pis[k] = buttonIntent(ctx, keys[k], s.sessionId);
+        if (WorkoutNotifications.liveEligible(ctx, s.notificationStyle, s.debugForceLive)) {
+            Notification live = buildLiveCountdown(ctx, s, str, title, text, keys, pis, now);
+            if (s.debugForceLive || WorkoutNotifications.promotable(live)) return live;
+        }
+        String tone = s.paused() ? WorkoutCopy.TONE_PAUSE : WorkoutCopy.TONE_REST;
+        boolean rtl = "he".equals(locale);
+        Notification.Builder b = WorkoutNotifications.builder(ctx, CH_COUNTDOWN)
+            .setSmallIcon(s.paused() ? R.drawable.ic_stat_pause : R.drawable.ic_stat_rest)
+            .setColor(WorkoutNotifications.cardColor(ctx, tone))
+            .setContentTitle(title)
+            .setContentText(text)
+            .setShowWhen(false) // the hero is the clock
+            .setCategory(Notification.CATEGORY_ALARM) // platform docs: "alarm or timer"
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setAutoCancel(false)
-            .setRequestPromotedOngoing(true) // Android 16 Live Update; harmless extra elsewhere
+            .setLocalOnly(true)
             .setContentIntent(openApp(ctx, REQ_OPEN))
             .setDeleteIntent(broadcast(ctx, ACTION_DISMISSED, REQ_DISMISSED, s.sessionId))
-            .addAction(0, s.str("minus", "−" + step + "s"), broadcast(ctx, ACTION_MINUS, REQ_MINUS, s.sessionId))
-            .addAction(0, s.str("plus", "+" + step + "s"), broadcast(ctx, ACTION_PLUS, REQ_PLUS, s.sessionId))
-            .addAction(0, s.str("skip", "Skip"), broadcast(ctx, ACTION_SKIP, REQ_SKIP, s.sessionId));
-        if (s.body != null && !s.body.isEmpty()) b.setContentText(s.body);
+            .setCustomContentView(countdownCollapsed(ctx, s, str, title, text, keys[0], pis[0], tone, rtl, now))
+            .setCustomBigContentView(countdownExpanded(ctx, s, str, title, text, keys, pis, tone, rtl, now))
+            .setStyle(new Notification.DecoratedCustomViewStyle());
         if (s.paused()) {
-            // No chronometer while paused; the status-bar chip shows the frozen time instead.
-            b.setShowWhen(false)
-                .setUsesChronometer(false)
-                .setTimeoutAfter(PAUSED_TIMEOUT_MS)
-                .setShortCriticalText(clock(s.pausedLeftSec));
+            b.setTimeoutAfter(PAUSED_TIMEOUT_MS);
         } else {
-            long remaining = Math.max(0L, s.endsAt - System.currentTimeMillis());
-            b.setWhen(s.endsAt)
-                .setShowWhen(true)
-                .setUsesChronometer(true)
-                .setChronometerCountDown(true) // API 24+ (= minSdk); counts below zero as "−0:05"
-                .setTimeoutAfter(remaining + COUNTDOWN_GRACE_MS);
-            // Deliberately no setShortCriticalText(): it outranks the live chronometer in the chip.
+            b.setTimeoutAfter(Math.max(0L, s.endsAt - now) + COUNTDOWN_GRACE_MS);
         }
         return b.build();
     }
 
-    private static Notification buildFinished(Context ctx, State s, String channelId) {
-        NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, channelId)
-            .setSmallIcon(R.drawable.ic_stat_forma)
-            .setColor(s.accent)
-            .setContentTitle(s.str("finishedTitle", "Rest over"))
-            .setContentText(s.str("finishedBody", s.title))
+    /** LIVE (§4.3): NotificationCompat + ProgressStyle; system-sized actions (custom views cannot be promoted). */
+    private static Notification buildLiveCountdown(Context ctx, State s, WorkoutCopy.Strings str, String title, String text, String[] keys, PendingIntent[] pis, long now) {
+        int accent = WorkoutNotifications.liveColor(ctx, s.paused() ? WorkoutCopy.TONE_PAUSE : WorkoutCopy.TONE_REST);
+        NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, CH_COUNTDOWN)
+            .setSmallIcon(s.paused() ? R.drawable.ic_stat_pause : R.drawable.ic_stat_rest)
+            .setColor(accent)
+            .setColorized(false)
+            .setContentTitle(title)
+            .setContentText(text)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setAutoCancel(false)
+            .setLocalOnly(true)
+            .setRequestPromotedOngoing(!s.dismissed)
+            .setContentIntent(openApp(ctx, REQ_OPEN))
+            .setDeleteIntent(broadcast(ctx, ACTION_DISMISSED, REQ_DISMISSED, s.sessionId));
+        int total = Math.max(1, s.totalSec);
+        int left;
+        if (s.paused()) {
+            left = s.pausedLeftSec;
+            // No chronometer while paused; the status-bar chip shows the frozen time instead.
+            b.setShowWhen(false).setUsesChronometer(false).setTimeoutAfter(PAUSED_TIMEOUT_MS).setShortCriticalText(clock(s.pausedLeftSec));
+        } else {
+            long remaining = Math.max(0L, s.endsAt - now);
+            left = (int) Math.ceil(remaining / 1000.0);
+            b.setWhen(s.endsAt)
+                .setShowWhen(true)
+                .setUsesChronometer(true)
+                .setChronometerCountDown(true)
+                .setTimeoutAfter(remaining + COUNTDOWN_GRACE_MS);
+            // Deliberately no setShortCriticalText(): it outranks the live chronometer in the chip.
+        }
+        NotificationCompat.ProgressStyle ps = new NotificationCompat.ProgressStyle();
+        ps.addProgressSegment(new NotificationCompat.ProgressStyle.Segment(total).setColor(accent));
+        ps.setProgress(Math.max(0, Math.min(total, total - left)));
+        ps.setProgressTrackerIcon(IconCompat.createWithResource(ctx, R.drawable.ic_track_rest));
+        b.setStyle(ps);
+        for (int k = 0; k < keys.length; k++) {
+            b.addAction(new NotificationCompat.Action.Builder(IconCompat.createWithResource(ctx, buttonIcon(keys[k])), str.get(keys[k]), pis[k]).build());
+        }
+        return b.build();
+    }
+
+    private static int buttonIcon(String key) {
+        switch (key) {
+            case "rt_action_more":
+                return R.drawable.ic_action_more30;
+            case "rt_action_end":
+                return R.drawable.ic_stat_go;
+            default:
+                return R.drawable.ic_stat_rest;
+        }
+    }
+
+    private static PendingIntent buttonIntent(Context ctx, String key, long sessionId) {
+        switch (key) {
+            case "rt_action_more":
+                return broadcast(ctx, ACTION_PLUS, REQ_PLUS, sessionId);
+            case "rt_action_less":
+                return broadcast(ctx, ACTION_MINUS, REQ_MINUS, sessionId);
+            case "rt_action_resume":
+                return broadcast(ctx, ACTION_RESUME, REQ_RESUME, sessionId);
+            default:
+                return broadcast(ctx, ACTION_SKIP, REQ_SKIP, sessionId);
+        }
+    }
+
+    /** The countdown hero: a chronometer counting down to the end, or the frozen time when paused. */
+    private static void bindHero(RemoteViews r, State s, long now, int pausedDp) {
+        if (s.paused()) {
+            r.setChronometer(R.id.ws_hero_chrono, SystemClock.elapsedRealtime(), null, false);
+            r.setViewVisibility(R.id.ws_hero_chrono, View.GONE);
+            r.setTextViewText(R.id.ws_hero_text, clock(s.pausedLeftSec));
+            r.setTextViewTextSize(R.id.ws_hero_text, TypedValue.COMPLEX_UNIT_DIP, pausedDp);
+            r.setViewVisibility(R.id.ws_hero_text, View.VISIBLE);
+        } else {
+            r.setChronometer(R.id.ws_hero_chrono, SystemClock.elapsedRealtime() + (s.endsAt - now), null, true);
+            r.setChronometerCountDown(R.id.ws_hero_chrono, true);
+            r.setViewVisibility(R.id.ws_hero_chrono, View.VISIBLE);
+            r.setViewVisibility(R.id.ws_hero_text, View.GONE);
+        }
+        r.setViewVisibility(R.id.ws_hero_box, View.VISIBLE);
+    }
+
+    /** The 48 dp row: countdown hero, title / text, the pill [עוד 30] (paused: [המשך]). */
+    private static RemoteViews countdownCollapsed(Context ctx, State s, WorkoutCopy.Strings str, String title, String text, String primaryKey, PendingIntent primary, String tone, boolean rtl, long now) {
+        RemoteViews r = new RemoteViews(ctx.getPackageName(), R.layout.notif_workout_collapsed);
+        r.setInt(R.id.ws_root, "setLayoutDirection", rtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+        r.setInt(R.id.ws_root, "setBackgroundResource", WorkoutNotifications.cardBackground(tone));
+        bindHero(r, s, now, WorkoutCopy.collapsedHeroDp(clock(s.paused() ? s.pausedLeftSec : (int) Math.ceil(Math.max(0L, s.endsAt - now) / 1000.0))));
+        r.setTextViewText(R.id.ws_title, title);
+        r.setViewVisibility(R.id.ws_line_chrono, View.GONE);
+        r.setTextViewText(R.id.ws_line, text);
+        r.setViewVisibility(R.id.ws_line, text.isEmpty() ? View.INVISIBLE : View.VISIBLE);
+        String pill = str.get(s.paused() ? "rt_action_resume" : "rt_pill_more");
+        r.setViewVisibility(R.id.ws_pill_box, View.VISIBLE);
+        r.setInt(R.id.ws_pill_box, "setBackgroundResource", R.drawable.bg_pill_fill);
+        r.setTextViewText(R.id.ws_pill, pill);
+        r.setTextColor(R.id.ws_pill, WorkoutNotifications.cardColor(ctx, tone));
+        r.setOnClickPendingIntent(R.id.ws_pill_box, primary);
+        r.setContentDescription(R.id.ws_pill_box, str.get(primaryKey));
+        return r;
+    }
+
+    /** The expanded card: 56 dp hero, title / text, the primary button full width, then up to two. */
+    private static RemoteViews countdownExpanded(Context ctx, State s, WorkoutCopy.Strings str, String title, String text, String[] keys, PendingIntent[] pis, String tone, boolean rtl, long now) {
+        RemoteViews r = new RemoteViews(ctx.getPackageName(), R.layout.notif_workout_expanded);
+        r.setInt(R.id.ws_root, "setLayoutDirection", rtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+        r.setInt(R.id.ws_root, "setBackgroundResource", WorkoutNotifications.cardBackground(tone));
+        bindHero(r, s, now, WorkoutCopy.expandedHeroDp(clock(Math.max(0, s.pausedLeftSec))));
+        float scale = Math.min(WorkoutNotifications.MAX_TEXT_SCALE, Math.max(0.85f, ctx.getResources().getConfiguration().fontScale));
+        r.setTextViewTextSize(R.id.ws_title, TypedValue.COMPLEX_UNIT_DIP, 18f * scale);
+        r.setTextViewTextSize(R.id.ws_line, TypedValue.COMPLEX_UNIT_DIP, 15f * scale);
+        r.setTextViewText(R.id.ws_title, title);
+        r.setViewVisibility(R.id.ws_line_chrono, View.GONE);
+        r.setTextViewText(R.id.ws_line, text);
+        r.setViewVisibility(R.id.ws_line, text.isEmpty() ? View.GONE : View.VISIBLE);
+        int[] boxes = { R.id.ws_btn1, R.id.ws_btn2, R.id.ws_btn3 };
+        int[] labels = { R.id.ws_btn1_label, R.id.ws_btn2_label, R.id.ws_btn3_label };
+        for (int k = 0; k < boxes.length; k++) {
+            if (k >= keys.length) {
+                r.setViewVisibility(boxes[k], View.GONE);
+                continue;
+            }
+            String label = str.get(keys[k]);
+            r.setViewVisibility(boxes[k], View.VISIBLE);
+            r.setTextViewText(labels[k], label);
+            r.setOnClickPendingIntent(boxes[k], pis[k]);
+            r.setContentDescription(boxes[k], label);
+        }
+        r.setTextColor(R.id.ws_btn1_label, WorkoutNotifications.cardColor(ctx, tone));
+        r.setViewVisibility(R.id.ws_row2, keys.length >= 2 ? View.VISIBLE : View.GONE);
+        r.setViewVisibility(R.id.ws_gap2, keys.length >= 3 ? View.VISIBLE : View.GONE);
+        return r;
+    }
+
+    // ---- 7302: rest over -----------------------------------------------------------------------
+
+    /**
+     * OVER (§4.17): "המנוחה נגמרה", the rest's text, one big [עוד 30 שנ׳] in a custom heads-up view
+     * (the session alert's layout), the same action for the watch, 15 s.
+     */
+    @SuppressWarnings("deprecation") // WearableExtender: the watch mirror
+    private static Notification buildFinished(Context ctx, State s, String channelId) {
+        String locale = localeOf(s.locale, s.title, s.body);
+        WorkoutCopy.Strings str = new WorkoutNotifications.AndroidStrings(ctx, locale);
+        boolean rtl = "he".equals(locale);
+        String title = str.get("rt_over_title");
+        String text = clean(s.str("finishedBody", ""));
+        if (text.isEmpty()) text = clean(s.body);
+        if (text.isEmpty()) text = clean(s.title);
+        String button = str.get("rt_action_more");
+        PendingIntent more = broadcast(ctx, ACTION_EXTEND, REQ_EXTEND, s.sessionId);
+        int ink = WorkoutNotifications.cardColor(ctx, WorkoutCopy.TONE_GO);
+        Notification.Builder b = WorkoutNotifications.builder(ctx, channelId)
+            .setSmallIcon(R.drawable.ic_stat_go)
+            .setColor(ContextCompat.getColor(ctx, R.color.ws_go))
+            .setContentTitle(title)
+            .setContentText(text)
+            .setCategory(Notification.CATEGORY_ALARM)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setAutoCancel(true)
             .setWhen(s.finishedAt > 0 ? s.finishedAt : System.currentTimeMillis())
             .setShowWhen(true)
             .setContentIntent(openApp(ctx, REQ_OPEN_FINISHED))
+            .setStyle(new Notification.DecoratedCustomViewStyle())
+            .setCustomHeadsUpContentView(WorkoutNotifications.alertView(ctx, title, text, button, button, more, rtl, ink, R.drawable.bg_card_go))
+            .setCustomBigContentView(WorkoutNotifications.alertView(ctx, title, text, button, button, more, rtl, ink, R.drawable.bg_card_go))
+            .extend(new Notification.WearableExtender().addAction(new Notification.Action.Builder(Icon.createWithResource(ctx, R.drawable.ic_action_more30), button, more).build()))
             .setTimeoutAfter(FINISHED_TIMEOUT_MS);
         if (Build.VERSION.SDK_INT < 26) { // pre-channel devices: alert settings live on the notification
             if (MODE_STANDARD.equals(s.alertMode)) {
@@ -798,14 +1110,17 @@ final class RestTimerNotifications {
         }
         NotificationChannelCompat.Builder b;
         switch (id) {
-            case CH_COUNTDOWN:
-                b = new NotificationChannelCompat.Builder(id, NotificationManagerCompat.IMPORTANCE_LOW)
-                    .setName(s.str("channelCountdown", "Rest timer"))
-                    .setDescription(s.str("channelCountdownDesc", "Live countdown while you rest"))
+            case CH_COUNTDOWN: {
+                WorkoutCopy.Strings str = new WorkoutNotifications.AndroidStrings(ctx, localeOf(s.locale, s.title, s.body));
+                b = new NotificationChannelCompat.Builder(id, NotificationManagerCompat.IMPORTANCE_DEFAULT)
+                    .setName(str.get("rt_ch_countdown"))
+                    .setDescription(str.get("rt_ch_countdown_desc"))
                     .setShowBadge(false)
                     .setSound(null, null)
-                    .setVibrationEnabled(false);
+                    .setVibrationEnabled(false)
+                    .setLightsEnabled(false);
                 break;
+            }
             case CH_DONE_SOUND:
                 b = new NotificationChannelCompat.Builder(id, NotificationManagerCompat.IMPORTANCE_HIGH)
                     .setName(s.str("channelDoneSound", "Rest finished (sound only)"))

@@ -82,7 +82,7 @@ final class WorkoutSession {
 
         Notification saved(WorkoutMirror.Plan plan, WorkoutMirror.Snapshot snap);
 
-        /** Builds and posts 7302 (LOUD: the owner's rest-done channel and its vibration; QUIET: the silent channel). */
+        /** Builds and posts the rest-end alert, ID_ALERT (LOUD: the owner's rest-done channel and its vibration; QUIET: the silent channel). */
         void alert(WorkoutLiveView v, boolean loud);
 
         void post(int id, Notification n);

@@ -36,7 +36,7 @@ import java.util.Map;
  *   <li>{@link #live}: Android 16+, opt-in until verified. NotificationCompat + ProgressStyle with a
  *       promotion request; system-sized actions (a Live Update cannot carry custom views).</li>
  *   <li>{@link #done} / {@link #saved}: the end of the workout (§4.6, §4.12).</li>
- *   <li>{@link #alert}: the rest-end alert 7302 (§4.10): a custom heads-up view of at most 88 dp
+ *   <li>{@link #alert}: the rest-end alert {@link #ID_ALERT} (§4.10): a custom heads-up view of at most 88 dp
  *       with one big +30 s button.</li>
  * </ul>
  * All text comes from {@link WorkoutCopy} with the plan's language (res/values(-iw)/workout_session.xml).
@@ -630,7 +630,7 @@ final class WorkoutNotifications {
     }
 
     // =========================================================================================
-    // The rest-end alert (7302, §4.10)
+    // The rest-end alert (ID_ALERT, §4.10)
     // =========================================================================================
 
     /**

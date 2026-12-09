@@ -5,7 +5,8 @@ import android.content.Context;
 import android.content.Intent;
 
 /**
- * Receives the end-of-rest alarm and the notification buttons (−15s / +15s / Skip / swipe-away),
+ * Receives the end-of-rest alarm and the notification buttons (+30 s / −15 s / end rest / resume,
+ * +30 s on the "rest over" alert, swipe-away),
  * plus two system broadcasts: "Alarms &amp; reminders" granted and boot completed.
  * Declared android:exported="false": only this app's PendingIntents and the system reach it.
  * Works when the app process is dead (state lives in SharedPreferences).
@@ -30,6 +31,12 @@ public class RestTimerReceiver extends BroadcastReceiver {
                 break;
             case RestTimerNotifications.ACTION_SKIP:
                 RestTimerNotifications.skip(app, session);
+                break;
+            case RestTimerNotifications.ACTION_RESUME:
+                RestTimerNotifications.resume(app, session);
+                break;
+            case RestTimerNotifications.ACTION_EXTEND:
+                RestTimerNotifications.extendFinished(app, session);
                 break;
             case RestTimerNotifications.ACTION_DISMISSED:
                 RestTimerNotifications.onDismissed(app, session);

@@ -587,7 +587,7 @@ final class WorkoutCopy {
         return s.get("ws_text_saved");
     }
 
-    // ---- the rest-end alert (7302; B6: no bidi controls anywhere) -----------------------------
+    // ---- the rest-end alert (ID_ALERT; B6: no bidi controls anywhere) -------------------------
 
     String alertTitle(WorkoutLiveView v) {
         WorkoutMirror.Step st = v.step;

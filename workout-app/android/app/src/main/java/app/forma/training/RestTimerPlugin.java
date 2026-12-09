@@ -285,6 +285,11 @@ public class RestTimerPlugin extends Plugin {
         }
         Object strings = d.opt("strings");
         p.strings = strings instanceof JSONObject ? (JSONObject) strings : null;
+        // v3 (optional, §4.17): the rest's language and the §4.2 rendering choice
+        p.locale = call.getString("locale");
+        p.notificationStyle = call.getString("notificationStyle");
+        Object force = d.opt("debugForceLive");
+        p.debugForceLive = force instanceof Boolean ? (Boolean) force : null;
         return p;
     }
 
