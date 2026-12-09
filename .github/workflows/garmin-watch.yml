@@ -66,7 +66,10 @@ jobs:
           3. Optional, under **Variables**: `GARMIN_SDK_VERSION` (default `9.2.0`; an exact
              version, set it to move to a newer SDK) and `GARMIN_AGREEMENT_HASH` (otherwise
              the current SDK license agreement is accepted).
-          4. **Actions → Spotter Garmin watch app → Run workflow** (or push a change under `workout-app/garmin/`).
+          4. Start a build: commit any change to `workout-app/garmin/rebuild.txt` on this branch (the
+             GitHub web editor works; any push that changes `workout-app/garmin/` builds), or run
+             `gh workflow run garmin-watch.yml --ref <this branch>`. The Actions page shows a
+             **Run workflow** button only once this file is on the default branch.
 
           The run then uploads the artifact `spotter-watch-<run number>` with `spotter.prg`
           (Epix Pro Gen 2, 51 mm) and the 47 mm / 42 mm builds. Sideloading:

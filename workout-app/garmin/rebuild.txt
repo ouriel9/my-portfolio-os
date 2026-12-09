@@ -1,0 +1,6 @@
+Any change to this file, committed to the branch claude/workout-tracking-app-ls1czg
+(for example in the GitHub web editor), starts a new watch build: the workflow
+.github/workflows/garmin-watch.yml runs on every push that changes workout-app/garmin/.
+See workout-app/docs/GARMIN.md, "Automatic build on GitHub".
+
+Builds requested: 1

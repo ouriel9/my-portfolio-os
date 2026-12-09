@@ -63,7 +63,7 @@
 ## בנייה אוטומטית ב־GitHub
 
 הקובץ `.github/workflows/garmin-watch.yml` רץ בכל שינוי תחת `workout-app/garmin/`, וגם בשינוי מזהה
-האפליקציה בצד הטלפון (`src/native/workoutSession.ts`) או בחוזה (`docs/V2-CONTRACTS.md`), וגם ידנית.
+האפליקציה בצד הטלפון (`src/native/workoutSession.ts`) או בחוזה (`docs/V2-CONTRACTS.md`), בכל ענף.
 בלי הגדרה נוספת הוא מריץ רק בדיקה עצמית (`tools/check.mjs`) ומסיים בהצלחה, ובסיכום הריצה כתוב
 איך להפעיל את הבנייה. ה־SDK של Garmin וקובצי המכשירים יורדים רק אחרי התחברות לחשבון Garmin, ולכן:
 
@@ -74,14 +74,22 @@
 3. רשות, תחת **Variables**: `GARMIN_SDK_VERSION` (ברירת מחדל `9.2.0`, גרסה מדויקת, כדי ש־SDK חדש
    לא ישבור את הבנייה בלי שינוי בקוד; לעבור לגרסה חדשה דרך המשתנה הזה) ו־`GARMIN_AGREEMENT_HASH`
    (קיבוע הסכם הרישיון של ה־SDK; בלעדיו הבנייה מקבלת את ההסכם הנוכחי).
-4. **Actions → Spotter Garmin watch app → Run workflow**.
+4. הפעלת בנייה: שמירת שינוי כלשהו בקובץ `workout-app/garmin/rebuild.txt` בענף
+   `claude/workout-tracking-app-ls1czg` (באתר GitHub: פתיחת הקובץ בענף הזה → סמל העיפרון →
+   **Commit changes**). כל push שמשנה קובץ תחת `workout-app/garmin/` מריץ בנייה. מהמחשב אפשר גם:
+   `gh workflow run garmin-watch.yml --ref claude/workout-tracking-app-ls1czg`.
+   כפתור **Run workflow** במסך Actions לא מופיע: GitHub מציג אותו רק כשקובץ ה־workflow נמצא בענף
+   הראשי (`main`), והוא עדיין רק בענף הזה. ברשימת Actions ה־workflow עשוי להופיע בשם הישן
+   **Forma Garmin watch app**.
 
 הבנייה חותמת כל פעם במפתח חד־פעמי. להתקנה ידנית (sideload) זה לא משנה, ואפשר להעתיק גרסה חדשה
 מעל הישנה.
 
 ## הורדת הקובץ
 
-בריצה שהצליחה: **Actions → הריצה → Artifacts → `spotter-watch-<מספר>`**. ה־zip מכיל:
+בריצה שהצליחה: **Actions → Forma (או Spotter) Garmin watch app → הריצה האחרונה → Artifacts →
+`spotter-watch-<מספר>`** (באתר GitHub, לא באפליקציית GitHub בנייד; הקובץ נשמר 30 יום). ריצה של
+בדיקה עצמית בלבד (בלי הסודות) לא מעלה קובץ. ה־zip מכיל:
 
 - `spotter.prg`: ל־Epix Pro (דור 2) 51 מ״מ.
 - `spotter-epix2pro47mm.prg`, `spotter-epix2pro42mm.prg`: לגדלים האחרים.
@@ -158,8 +166,14 @@ monkeyc -d epix2pro51mm -f monkey.jungle -o spotter.prg -y /path/to/developer_ke
   ends within 75 s of leaving can end with no buzz and no phone alert.
 - **Phone:** Garmin Connect installed and the watch paired; Spotter → Settings → Watch and controls
   → Garmin watch on. Watch language there picks English or Hebrew exercise names.
-- **CI:** runs on changes under `workout-app/garmin/`, to the phone-side app id
-  (`src/native/workoutSession.ts`) or the contract (`docs/V2-CONTRACTS.md`), and manually. Add
+- **CI:** runs on pushes (any branch) that change `workout-app/garmin/`, the phone-side app id
+  (`src/native/workoutSession.ts`) or the contract (`docs/V2-CONTRACTS.md`). To start a build,
+  commit any change to `workout-app/garmin/rebuild.txt` on `claude/workout-tracking-app-ls1czg`
+  (the GitHub web editor works), or run `gh workflow run garmin-watch.yml --ref
+  claude/workout-tracking-app-ls1czg`. The Actions page has no Run workflow button for it until
+  the file is on the default branch (`main`), and may list it under its old name "Forma Garmin
+  watch app". The `.prg` files are in the run's artifact `spotter-watch-<run>` (web UI, 30 days);
+  a self-check-only run uploads none. Add
   repository secrets `GARMIN_USERNAME` / `GARMIN_PASSWORD` (a free Garmin account with two-step
   verification **off**; the command-line login cannot answer a code). Optional variables
   `GARMIN_SDK_VERSION` (default `9.2.0`, exact, so a new SDK cannot break the build on its own) and
