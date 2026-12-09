@@ -63,7 +63,7 @@ function FocusSkeleton() {
       <Skeleton className="h-8 w-3/4" />
       <Skeleton className="h-5 w-1/3" />
       <div className="flex-1" />
-      <Skeleton className="mb-14 h-[30dvh] w-full rounded-lg" />
+      <Skeleton className="mb-14 h-[50dvh] w-full rounded-lg" />
     </div>
   )
 }

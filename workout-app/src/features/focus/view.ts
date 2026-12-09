@@ -127,6 +127,33 @@ export function mainView(plan: FocusPlan, state: FocusState, now: number): MainV
   }
 }
 
+/* ───────────────────────── Screen split ───────────────────────── */
+
+/** The big button's floor, a share of the screen height (spec §5: the lower ~60 %, with the undo row under it). */
+export const BUTTON_SHARE = 0.55
+/** The button never gets smaller (a short screen, large system text): whole-width, three fingers tall. */
+export const BUTTON_MIN_PX = 120
+/** The hero numeral gives way down to this before the button gives way under its share. */
+export const HERO_COMFORT_PX = 64
+
+/**
+ * The big button's height on the focus screen (spec §5: one big tap target, the lower ~60 % of
+ * the screen). `avail`: the height the middle column and the button share; `fixed`: the column's
+ * content without the hero numeral; `ratio`: the numeral's line box per px of font size; `cap`:
+ * the numeral's largest size; `viewportH`: the screen height.
+ *  - The numeral at its cap still leaves the button its share: the button takes all the rest.
+ *  - Otherwise the numeral gives way (down to HERO_COMFORT_PX) so the button keeps its share.
+ *  - Still short (a short screen, large text, a busy rest): the button gives way, never under
+ *    BUTTON_MIN_PX (then the numeral shrinks further, and only then does the column scroll).
+ */
+export function mainButtonPx(o: { avail: number; fixed: number; ratio: number; cap: number; viewportH: number }): number {
+  const floor = o.viewportH * BUTTON_SHARE
+  const grow = o.avail - o.fixed - o.cap * o.ratio
+  if (grow >= floor) return Math.floor(grow)
+  const squeeze = o.avail - o.fixed - Math.min(o.cap, HERO_COMFORT_PX) * o.ratio
+  return Math.floor(Math.max(BUTTON_MIN_PX, Math.min(floor, squeeze)))
+}
+
 /**
  * The set the last undoable step logged, while it is still logged. In the done state this is the
  * set that ended the workout: it had no rest to be corrected in, so the done screen offers its

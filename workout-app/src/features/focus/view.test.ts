@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Session, SessionExercise, SetKind, WorkoutSet } from '@/core/types'
 import { buildPlan, focusReducer, initFocusState, type FocusEvent, type FocusPlan, type FocusState, type FocusValues } from './machine'
-import { lastLoggedSet, mainView } from './view'
+import { BUTTON_MIN_PX, BUTTON_SHARE, HERO_COMFORT_PX, lastLoggedSet, mainButtonPx, mainView } from './view'
 
 const T0 = 1_000_000
 
@@ -181,5 +181,40 @@ describe('lastLoggedSet (done: the set that ended the workout can still be corre
     const { p1: _p1, ...status } = s.status
     void _p1
     expect(lastLoggedSet(p, { ...s, status })).toBeNull()
+  })
+})
+
+describe('mainButtonPx (spec §5: the big button, the lower ~60 % of the screen)', () => {
+  const H = 915
+  const base = { ratio: 1, cap: 96, viewportH: H }
+
+  it('takes all the room the hero leaves when that is more than its share', () => {
+    // 900 shared, 200 of column without the numeral, numeral at 96 → 604 for the button.
+    expect(mainButtonPx({ ...base, avail: 900, fixed: 200 })).toBe(604)
+    expect(604 / H).toBeGreaterThan(BUTTON_SHARE)
+  })
+
+  it('keeps its share by shrinking the hero numeral (not under the comfort size)', () => {
+    const px = mainButtonPx({ ...base, avail: 781, fixed: 204 })
+    expect(px).toBe(Math.floor(H * BUTTON_SHARE))
+    // The numeral that is left still reads: between the comfort size and the cap.
+    const num = 781 - 204 - px
+    expect(num).toBeGreaterThanOrEqual(HERO_COMFORT_PX)
+    expect(num).toBeLessThanOrEqual(96)
+  })
+
+  it('gives way under its share once the numeral is at the comfort size', () => {
+    // 360 × 740, a busy rest: the numeral keeps the comfort size, the button takes the rest.
+    expect(mainButtonPx({ avail: 606, fixed: 330, ratio: 1, cap: 78, viewportH: 740 })).toBe(606 - 330 - HERO_COMFORT_PX)
+  })
+
+  it('never goes under 120 px (short screen, large system text)', () => {
+    expect(mainButtonPx({ avail: 466, fixed: 420, ratio: 1, cap: 64, viewportH: 600 })).toBe(BUTTON_MIN_PX)
+    expect(mainButtonPx({ avail: 300, fixed: 900, ratio: 1.1, cap: 72, viewportH: 740 })).toBe(BUTTON_MIN_PX)
+  })
+
+  it('counts the numeral by its line box and a lower cap (next-exercise intro)', () => {
+    // cap 72 under the comfort fallback: the squeeze keeps the numeral at 64 × 1.2.
+    expect(mainButtonPx({ avail: 700, fixed: 300, ratio: 1.2, cap: 72, viewportH: 800 })).toBe(Math.floor(700 - 300 - 64 * 1.2))
   })
 })

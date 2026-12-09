@@ -5,7 +5,7 @@
  *   header       exercise name (auto-fit, 2 lines), "Set 2 of 4" + dots, compact setup line
  *   hero         ready: target · working: set timer · rest: countdown → overtime
  *   rest extras  quick entry for the set just logged, +30 / end rest, next-set preview
- *   bottom       the big button (≥ 30 % of the screen), undo chip, details handle
+ *   bottom       the big button (the lower ~55–60 % of the screen where it fits), undo chip, details handle
  *
  * The 3D demo sits behind a solid scrim in the upper part and never takes a touch.
  */
@@ -38,7 +38,7 @@ import type { FocusPlan, FocusValues, PlanExercise, PlanSet } from './machine'
 import { focusStrings } from './strings'
 import type { Transition } from './controller'
 import type { FocusController } from './useFocusController'
-import { lastLoggedSet, mainView, type MainView } from './view'
+import { lastLoggedSet, mainButtonPx, mainView, type MainView } from './view'
 
 type Prompt = { kind: 'finish' } | { kind: 'adjust' } | null
 
@@ -224,10 +224,11 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
           </Button>
         )}
         <MainButton
+          // Done (no hero): 30 % of the screen beside the summary. Otherwise useHeroFit sizes it:
+          // all the room below the hero, at least ~55 % of the screen where the hero still reads,
+          // giving way on short screens / large text down to 120 px before the column scrolls.
           className="min-h-[30dvh]"
-          // Short screens / large text: the button gives way (down to 120 px, still a whole-width
-          // target well over three fingers tall) before the column scrolls.
-          style={buttonPx != null ? { minHeight: `max(120px, min(30dvh, ${buttonPx}px))` } : undefined}
+          style={buttonPx != null ? { minHeight: `${buttonPx}px` } : undefined}
           label={label}
           sub={sub}
           emphasis={view.overtime}
@@ -523,13 +524,14 @@ function useHeroMax() {
 }
 
 /**
- * The hero numeral's size: `cap`, shrunk so the middle column does not scroll. The header, the
- * hero's other lines and the rest panel keep their size; only the numeral (its FitLine, marked
- * `data-hero-num`, leading-none) gives, down to `min`. Still too tall at `min` (a short screen,
- * large system text): the big button gives way — `buttonPx` is the min-height that lets the
- * column fit (the screen clamps it to 120 px–30dvh; null = the full 30dvh) — and only then does the
- * column scroll. Re-measured after every render and whenever the column or one of its blocks
- * changes size.
+ * The split between the middle column and the big button (spec §5: the button is the lower
+ * ~60 % of the screen). `buttonPx` (view.ts mainButtonPx; null = no hero, the class default): the
+ * button takes all the room below the hero, and at least BUTTON_SHARE of the screen while the
+ * hero numeral can give way down to HERO_COMFORT_PX; on a short screen or with large text it gives
+ * way down to 120 px. `size`: the numeral (its FitLine, marked `data-hero-num`, leading-none) in
+ * what the column has left, from `cap` down to `min`; the header, the hero's other lines and the
+ * rest panel keep their size. Only then does the column scroll. Re-measured after every render
+ * and whenever the column or one of its blocks changes size.
  */
 function useHeroFit(
   column: RefObject<HTMLDivElement | null>,
@@ -562,12 +564,9 @@ function useHeroFit(
     const next = Math.max(min, Math.min(cap, fit))
     setSize((s) => (Math.abs(s - next) >= 1 ? next : s))
     if (!btn) return
-    // The button's height that makes the column hold everything with the numeral at `min`
-    // (what the column lacks comes off the button; room to spare goes back to it).
-    const want = Math.floor(btn.offsetHeight + col.clientHeight - (others + lines + min * ratio))
-    const full = window.innerHeight * 0.3
-    const px = want >= full ? null : want
-    setButtonPx((b) => (b === px || (b != null && px != null && Math.abs(b - px) < 2) ? b : px))
+    // The column and the button share their height (the rest of the screen is fixed).
+    const px = mainButtonPx({ avail: btn.offsetHeight + col.clientHeight, fixed: others + lines, ratio, cap, viewportH: window.innerHeight })
+    setButtonPx((b) => (b != null && Math.abs(b - px) < 2 ? b : px))
   }
   useLayoutEffect(() => measure.current())
   useEffect(() => {
