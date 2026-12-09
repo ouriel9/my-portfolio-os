@@ -91,7 +91,7 @@ export const homeStrings = defineStrings({
     allPrograms: 'כל התוכניות',
     settings: 'הגדרות',
     tools: 'כלים',
-    breakTitle: 'טוב לראות אותך שוב',
+    breakTitle: 'חזרה לאימונים',
     breakSinceWorkout: 'עברו {n} ימים מאז הפעם הקודמת של {workout}.',
     breakSinceAny: 'עברו {n} ימים מהאימון האחרון.',
     breakLighter: 'המשקלים כאן מתחילים קל יותר ועולים בהדרגה במשך כמה אימונים.',
