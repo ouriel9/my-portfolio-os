@@ -66,7 +66,7 @@
   mode?: 'clay' | 'muscles' | 'work'
   ```
   and in `src/ui/diagrams/DiagramView.tsx` (its owner) pass `anatomy={spec.mode}` to `PoseStill`.
-- Status: applied in 5455cd1 (`mode` on the pose variant, `anatomy={spec.mode}` in `DiagramView`, test `DiagramView.test.tsx`). Left for the content lane: `scripts/cue-rules.mjs` `unknownKeys` for a pose diagram does not list `mode` yet, so a cue JSON that sets it fails the cue check until it does
+- Status: applied in 5455cd1 (`mode` on the pose variant, `anatomy={spec.mode}` in `DiagramView`, test `DiagramView.test.tsx`). The cue check accepts it since cacd0fb: `scripts/cue-rules.mjs` lists `mode` for a pose diagram and checks its value against `POSE_MODES` (clay, muscles, work; test `src/demo3d/still/poseMode.test.ts`, which also compares the list with the viewer's modes)
 
 ## V3-SPEC §8.1: the data texture is 80 × 40, not 80 × 32
 - What: reword "an 80 × 32 RGBA8 data texture" to "80 × 40: the 80 × 32 work tiles, one row for the
@@ -121,7 +121,7 @@
   to "Stop when the forearms point clearly down past parallel, the bar a few centimetres above the
   hairline, and you feel a strong stretch in the back of the arm." Then the check becomes
   `elbowFlex end 110…130`, and the clip owner removes the waiver (`rom.test.ts` fails until then).
-- Status: applied in 537c5f9 (cue text EN / HE and `src/data/exercises.generated.ts` regenerated). The anatomy lane removes the waiver in `src/demo3d/rom.test.ts` (W3-X04); that file is not in this lane's paths
+- Status: applied in 537c5f9 (cue text EN / HE and `src/data/exercises.generated.ts` regenerated). The waiver is gone since 8f9daf0 (W3-X04): the clip's bottom is checked at 110 to 130° of elbow flexion and sits at 122°
 
 ## Decline bench (improvised): feet on the floor force about 45° of hip extension
 - What: the setup text has the feet "wide on the floor on either side of the plate stack, knees bent
@@ -139,7 +139,7 @@
   80–90° (or hook them under the rollers of a dedicated decline bench)". Raising the knees about
   30 cm brings the hip near neutral, at about 0–10° of extension (computed). The clip owner then
   re-poses the legs and props and removes the waiver.
-- Status: applied in 537c5f9 (setup card, "lock-feet-first" cue and detail, EN / HE; `src/data/exercises.generated.ts` regenerated). The anatomy lane re-poses the legs and props and removes the waiver in `src/demo3d/rom.test.ts` (W3-X04)
+- Status: applied in 537c5f9 (setup card, "lock-feet-first" cue and detail, EN / HE; `src/data/exercises.generated.ts` regenerated). The clip follows since 8f9daf0 (W3-X04): each foot stands on a second six-plate stack (`PlateStack`), the hip at −2° and the knees at 85°, and the waiver is gone
 
 ## Stretch stills: show them in the stretch hold and the Stretching list
 - What: the stretch stills (V3-SPEC §9.7, decision 40 (א)) are committed: 53 WebP images (640 px,
@@ -165,7 +165,7 @@
   the lats, is drawn in the clay look with a tint until the layer draws them), regenerate with
   `node scripts/stretch-stills.mjs` (its own Vite on port 5235) and commit the images and
   `stretchStills.data.ts`.
-- Status: applied in e72cb5a and a44cf55 (`StretchStill` in the Stretching list, the routine page, the item sheet and the focus hold; stills show in `e2e/stretch-screens.spec.ts`)
+- Status: applied in e72cb5a and a44cf55 (`StretchStill` in the Stretching list, the routine page, the item sheet and the focus hold; stills show in `e2e/stretch-screens.spec.ts`). Regenerated in cb4181f after the last muscles (W3-X05): item 4 now draws the latissimus regions, the teres major and the long triceps head in the work-map look instead of clay
 
 ## Hip skinning: the torso's bottom cap swings out behind the hips in deep hip flexion
 - What: with the hip flexed past about 90° and the knees nearly straight (the Romanian deadlift's
@@ -212,7 +212,18 @@
   typed arrays) and upload the attributes when it posts back, about 0.3 to 1 s later on a phone. (b)
   stays in the anatomy lane; (a) needs the scripts lane. Either way, re-run
   `npx vitest run src/demo3d/anatomy` and measure `window.__anatomyBake` on the phone.
-- Status: open
+- Status: applied in 66f4a99 (option b; no asset). The first build is the clay geometry (no sheets,
+  no projection, empty slot attributes) and draws at once; `bakeAnatomy` runs in a Web Worker
+  (`src/demo3d/rig/bake.worker.ts`, 203 kB, 60 kB gzip, precached) and posts typed arrays back; the
+  main thread copies them in and the relief and colours come in over 450 ms (at once under reduced
+  motion). Production build, Chromium on the build container, cold, 3 runs each (before → after): the
+  main-thread task that builds the figure 580 to 778 ms → 194 to 219 ms at 1×, 2088 to 2349 ms → 699
+  to 880 ms at 4×; main-thread bake time 0 (landing 4 to 14 ms); the clay build alone 145 to 213 ms at
+  1×, 512 to 701 ms at 4× (the v2 cost, not the bake). Guarded by `src/demo3d/rig/anatomyBake.test.ts`
+  (the clay build runs no bake and costs under 0.7 of the in-place build in the same process; the
+  worker's result equals the in-place bake bit for bit; landing under a tenth of the bake). The phone
+  figure is still a device check (`window.__anatomyBake` in the dev harness: `clayMs`, `applyMs`,
+  `landedMs`)
 
 ## Bent-over row cue: "at this point your forearms stay nearly vertical" is not reachable at the cued torso angle
 - What: the `barbell-bent-over-row` cues "pull-to-belly" ("At this point your forearms stay nearly

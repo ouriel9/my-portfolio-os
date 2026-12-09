@@ -109,6 +109,33 @@ of 8 of them from four sides. Nothing was found that clay lacks, apart from note
 map reads as the data says: the incline curl lights the long head's proximal half, the preacher
 curl the distal half, the hammer curl the brachioradialis.
 
+W3b, after the worker bake (66f4a99) and the last muscles: the same sheets again for all 44 clips and
+the idle stand (Muscles from four sides and Work map from the front and back, t = 0, 0.25, 0.5 and
+0.75; 1080 cells). The harness waits for the bake (`anatomyReady`), so every cell shows the muscles
+from t = 0. Nothing new that clay lacks: no seam, tear, stray colour or jump between the four times, and the work
+map lights what the data says (the rows' latissimus and rhomboids, the deadlifts' erectors, glutes
+and hamstrings from behind, the lateral raises' lateral deltoid, the hammer curl's brachioradialis).
+Where a Work-map column shows nothing, the worked muscles face away or lie against equipment: the
+plank's abs on the floor, the seated leg curl's hamstrings and the hip abduction's glutes against the
+seat, the leg-press calf raise's calves under the sled.
+
+The exercise page itself (Playwright, pixel ratio 1): ten exercises (bench press, back squat,
+deadlift, barbell curl, rope pushdown, pull-up, bent-over row, Bulgarian split squat, leg-press calf
+raise, plank) in clay, Muscles and Work map, in Hebrew and English, light and dark, at 360 and 412 px.
+No layout defect. One framing defect, fixed in d7641ba: where the work is on the back of an upright
+figure (deadlift, Romanian deadlift, bent-over row, face pull, reverse fly), the 45° preset showed the
+figure's front, so the top-level regions were out of sight. In Muscles and Work map that preset now
+takes the hero view's mirror through the frontal plane (same side, same height) when it shows clearly
+more of the top-level regions (`focus.ts` `threeQuarterFor`; upright trunks only; the hip abduction
+machine opts out, its seat back would fill the camera). Left as they are: the plank's abs face the
+floor and the leg-press calf raise's calves lie under the raised shank, so neither side shows them
+whole; the muscle list under the figure names them.
+
+Colour vision: Machado (2009) deuteranopia and protanopia simulations of the exercise page's work
+map (squat and curl light, squat dark): the four levels on the figure and in the legend stay apart
+by lightness, and the "limited evidence" hatch stays visible. `acceptance.test.ts` checks the level
+distances under both simulations.
+
 ## §8.6 budgets
 
 | Budget | Measured | Status |
@@ -118,15 +145,26 @@ curl the distal half, the hammer curl the brachioradialis.
 | Uniforms | two vec4 per muscle id (test) | pass |
 | Runtime assets | none | pass |
 | Lazy 3D chunk | anatomy code and data in the 3D chunk about 25 to 30 kB gzip (≤ 40 kB; from the source map, the shader text counted at most); P5c's arm data 2.2 kB of it. The work-map data is its own chunk (22 kB gzip), shared with the lists | pass |
-| Bake (≤ 200 ms on the phone) | Chromium on the build container, cold load: 300 to 360 ms; at 4× CPU throttling 1.0 to 1.1 s. Node, warm: 220 to 260 ms (160 to 235 ms before the arm's five sheets) | over budget: request filed |
+| Bake (≤ 200 ms on the phone) | Off the main thread since 66f4a99 (W3b): a Web Worker bakes after a clay first frame; the main thread lands the arrays in 4 to 14 ms. Production build, Chromium on the build container, cold, before → after: the main-thread task that builds the figure 580 to 778 ms → 194 to 219 ms at 1×, 2088 to 2349 ms → 699 to 880 ms at 4× CPU throttling (what is left is the v2 clay build, 145 to 213 ms at 1×). The bake in the worker: 350 to 470 ms. Node, warm: 180 to 250 ms | pass (main thread); the phone figure [device] |
 | Frame time (≤ +1.5 ms), shader compile (≤ 150 ms) | not measurable without the phone's GPU | [device] |
 
 The bake was over the phone budget before P5c too. The request "Anatomy bake: over the 200 ms
-budget" in `docs/v3-requests/ana.md` proposes the spec's build-time binary or a bake in a Web Worker
-after a clay first frame.
+budget" in `docs/v3-requests/ana.md` took option b (no runtime asset, so "Runtime assets: none"
+holds): the first build is the clay geometry (no sheets, no projection, empty slot attributes);
+`bakeAnatomy` runs in `src/demo3d/rig/bake.worker.ts` (a 203 kB chunk, 60 kB gzip, loaded with the
+viewer and precached) and posts typed arrays back. The relief and the Muscles / Work-map colours come
+in over 450 ms (`uAnatFade`; at once under reduced motion or in a hidden tab), on the same mesh, so
+nothing moves on the page. Stills and the dev harness wait for the bake. `rig/anatomyBake.test.ts`
+guards it: the clay build runs no bake and costs under 0.7 of the in-place build in the same process
+(about 0.3 warm); the worker's result, landed, equals the in-place bake bit for bit (shape, skin,
+slots); landing takes under a tenth of the bake; a failing worker bakes here after the first frame.
+On the build container the bake lands 2.8 to 3.2 s after the clay build, because the main thread is
+busy compiling shaders in software (SwiftShader) until then; the worker itself is done in about
+0.6 s.
 
 ## Device checks left
 
 - §8.7 #6: frame time, shader compile and the bake on the owner's phone (`window.__anatomyBake` in the
-  dev harness, or a performance trace of the exercise page).
+  dev harness: `clayMs` and `applyMs` on the main thread, `landedMs` until the muscles show, `buildMs`
+  in the worker; or a performance trace of the exercise page).
 - §8.7 #10: the owner watches a screen recording on the phone and decides go / no-go on the style.
