@@ -194,10 +194,17 @@ const H_FLOOR = bar.plateRadius // plates resting on the floor
 const GAP = 0.004 // bar-to-leg clearance while it is dragged up the legs
 const ELBOW = 6 // straight arms, just short of locked (margin for the table interpolation)
 
+/**
+ * Lumbar share of the lean at the start set-up (deg), gone by lockout: the pelvis sits this much less
+ * pitched than the thorax as the lordosis flattens, so the femur-on-pelvis flexion at lift-off stays
+ * inside the normal hip range (about 120–125°) while the torso keeps its angle (`pitch` is the
+ * thorax's). The back still reads as flat and braced.
+ */
+const LUMBAR_START = 10
 function body(pitch: number, k: number, y: number, z: number): PoseSpec {
   return {
-    root: { pos: [0, y, z], pitch },
-    spine: { flex: mix(-3, -2, k) }, // braced, flat back, same shape top to bottom
+    root: { pos: [0, y, z], pitch: pitch - LUMBAR_START * (1 - k) },
+    spine: { flex: mix(-3, -2, k), lumbar: { flex: LUMBAR_START * (1 - k) } }, // braced, flat back, same shape top to bottom
     neck: { flex: mix(-10, 0, k) }, // in line with the spine, eyes a couple of metres ahead
     scapula: {
       l: { elevation: mix(-0.05, -0.2, k), protraction: mix(0.15, -0.1, k) },
@@ -314,6 +321,16 @@ const timing = rep({
 
 export const conventionalDeadlift = defineClip({
   id: 'conventional-deadlift',
+  expect: [
+    { joint: 'thighIncline', at: 'start', min: 60, max: 75, source: ['escamilla2000'], note: 'lift-off: thigh about 60–75° from vertical' },
+    { joint: 'trunkIncline', at: 'start', min: 45, max: 60, source: ['escamilla2000'], note: 'lift-off: trunk about 45–60° from vertical' },
+    { joint: 'kneeFlex', at: 'start', min: 60, max: 80, source: ['escamilla2000'], note: 'lift-off: knee flexion about 60–80°' },
+    { joint: 'kneeFlex', at: 'end', min: 0, max: 10, source: ['cues'], note: 'lockout: knees straight' },
+    { joint: 'trunkThigh', at: 'end', min: -5, max: 5, source: ['cues'], note: 'lockout: hips straight, shoulders stacked over the hips' },
+    { joint: 'elbowFlex', at: 'all', min: 0, max: 10, source: ['cues'], note: 'arms hang straight' },
+    { joint: 'hipFlex', at: 'all', min: -10, max: 125, source: ['aaos1965', 'roach1991'], note: 'hip (femur on pelvis) within the 120–125° flexion norm' },
+    { path: 'midfoot', prop: 'bar', anchor: 'center', max: 0.05, source: ['cues'], note: 'the bar travels in a straight vertical line over the middle of the foot' },
+  ],
   title: 'Conventional deadlift',
   durationSec: timing.durationSec,
   // front-left three-quarter: back angle and bar path still read, and the near plate no longer
