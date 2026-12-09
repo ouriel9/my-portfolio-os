@@ -17,7 +17,7 @@ From FOCUS-NATIVE (round W2, part 1: the notification system).
 - Proposal: in `onVisible` and the 'resume' listener, after `drain()`:
   `void bridge.restore().then((r) => { if (r.pendingSave && r.sessionId === stateRef.current?.plan.sessionId) setHeld({ value: r }) }, noop)`
   and let the existing `nativeHeld` effect finish it.
-- Status: open
+- Status: applied in 07dd2c5 (restore() after each resume drain)
 
 ## The Settings copy for the notification style names the big buttons
 - What: the notification-style row says that the card style has the big buttons and Live Update has
@@ -26,7 +26,7 @@ From FOCUS-NATIVE (round W2, part 1: the notification system).
 - Where: the Settings row for `notificationStyle` (`src/features/settings/**`).
 - Why: the owner directive at the top of V3-WORKOUT-UX.md ("The Settings copy for the notification
   style says that the card style has the big buttons").
-- Status: open
+- Status: applied in a90ee30 ("כרטיס: כפתורים גדולים בלוח ההתראות" / "כפתורים בגודל של המערכת, עם תג בשורת הסטטוס")
 
 ## The rest-timer bridge: locale, style, 'resume' and the v3 words
 - What:
@@ -45,7 +45,7 @@ From FOCUS-NATIVE (round W2, part 1: the notification system).
 - Where: `src/native/restTimer.ts` (`RestTimerOptions`, `RestTimerStrings`, `RestTimerActionName`),
   `src/features/timer/sync.ts`, the RestDock.
 - Why: V3-WORKOUT-UX §4.17 ("the same words as the session and the RestDock"), §4.19 B2 / B3.
-- Status: open
+- Status: applied in 837f052 (bridge) and e351597 (RestDock −15 / +30)
 
 ## No signed load in Hebrew (rule B3)
 - What: `weightLabel` writes an assisted or added load in words in Hebrew: "סיוע 10 ק״ג",
@@ -56,7 +56,7 @@ From FOCUS-NATIVE (round W2, part 1: the notification system).
   label (`WorkoutCopy.weightPart` / `signedWeight`, strings `ws_load_assist` "סיוע %1$s" and
   `ws_load_added` "תוספת %1$s"), so the card is right; the app and the watch still show "−10 ק״ג".
 - Proposal: ``out[l] = l === 'he' && sign ? `${sign === '−' ? 'סיוע' : 'תוספת'} ${n} ${unit}${hand}` : `${sign}${n} ${unit}${hand}` ``
-- Status: open
+- Status: applied in 07dd2c5
 
 ## The id table's comments name the v3 request codes
 - What: the comments of the two blocks list what is now in use.
@@ -68,7 +68,7 @@ From FOCUS-NATIVE (round W2, part 1: the notification system).
 - Proposal: `restTimer` comment "... request codes 7310–7318"; `workoutSession` comment "WorkoutNotifications /
   WorkoutCopy / WorkoutSession / LiveActivityNotifications.java (ids 7401 card, 7404 live activity, 7405
   its check; request codes 7420–7451)".
-- Status: open
+- Status: applied in 991d3e9
 
 ## The plugin methods are in: make the check unconditional
 - What: `workoutSession.android.test.ts` lists `refreshCard`, `openPromotionSettings`, `openSettings`,
@@ -76,4 +76,4 @@ From FOCUS-NATIVE (round W2, part 1: the notification system).
 - Where: `src/native/workoutSession.android.test.ts`.
 - Why: they are in `WorkoutSessionPlugin.java` since 426ddcb (request "The v3 plugin methods" in
   `focus-native.md`).
-- Status: open
+- Status: applied in 07dd2c5 (the old check also never matched: unescaped \s in a template string)
