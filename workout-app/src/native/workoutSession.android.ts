@@ -12,8 +12,11 @@ import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor
 import type { NativeCommand, NativeCommandName } from '@/features/focus/machine'
 import type {
   GarminStatus,
+  LiveCard,
+  RestoredSession,
   SessionPlan,
   SessionSnapshot,
+  StopReason,
   WorkoutSessionBridge,
   WorkoutSessionEventPayload,
   WorkoutSessionListener,
@@ -28,7 +31,8 @@ export interface WorkoutSessionPlugin {
    * after 3 h without a touch, e.g. a focus page left open): start() it again.
    */
   update(options: { snapshot: SessionSnapshot }): Promise<{ accepted?: boolean; needsStart?: boolean }>
-  stop(): Promise<void>
+  /** v3: `reason` → the watch's idle ls / le; `nativeSeq` acknowledges the queue (contract §10.3). */
+  stop(options?: { reason?: StopReason; nativeSeq?: number }): Promise<void>
   /** Commands not handed to this JS context yet; they stay queued natively until a snapshot's nativeSeq covers them. */
   drainEvents(): Promise<{ commands?: unknown }>
   setMediaControl(options: { enabled: boolean }): Promise<void>
@@ -38,6 +42,13 @@ export interface WorkoutSessionPlugin {
   checkPermissions(): Promise<unknown>
   requestPermissions(): Promise<unknown>
   addListener(event: 'event', cb: (data: { commands?: unknown }) => void): Promise<PluginListenerHandle>
+  /* ── v3 (V3-WORKOUT-UX §6.2) ── */
+  refreshCard(): Promise<{ liveCard?: unknown }>
+  openPromotionSettings(): Promise<{ opened?: boolean }>
+  openSettings(): Promise<{ opened?: boolean }>
+  /** { active, pendingSave, sessionId?, plan?, snapshot?, commands?, savedAt? } (contract §10.3). */
+  restore(): Promise<unknown>
+  addListener(event: 'card', cb: (data: { liveCard?: unknown }) => void): Promise<PluginListenerHandle>
 }
 
 const COMMANDS: ReadonlySet<string> = new Set<NativeCommandName>([
@@ -51,6 +62,8 @@ const COMMANDS: ReadonlySet<string> = new Set<NativeCommandName>([
   'skipSet',
   'skipExercise',
   'end',
+  'log',
+  'next',
 ])
 const SOURCES: ReadonlySet<string> = new Set<NativeCommand['source']>(['notification', 'media', 'watch'])
 
@@ -72,9 +85,40 @@ export function parseCommands(raw: unknown): NativeCommand[] {
       source: typeof source === 'string' && SOURCES.has(source) ? (source as NativeCommand['source']) : 'notification',
     }
     if (finite(v)) cmd.v = v
+    // v3: the set the surface showed, and the absolute reps / load of `log` / `next`.
+    const { id, r, w } = item
+    if (typeof id === 'string' && id) cmd.id = id
+    if (finite(r)) cmd.r = r
+    if (w === null || finite(w)) cmd.w = w
+    // A v3 command without the set it names could act on whatever set is current: dropped.
+    if ((c === 'log' || c === 'next') && cmd.id == null) continue
+    if (c === 'next' && cmd.r === undefined && cmd.w === undefined) continue
     if (!bySeq.has(seq)) bySeq.set(seq, cmd)
   }
   return [...bySeq.values()].sort((a, b) => a.seq - b.seq)
+}
+
+export function parseLiveCard(raw: unknown): LiveCard {
+  return raw === 'promoted' || raw === 'classic' ? raw : 'none'
+}
+
+const isPlan = (v: unknown): v is SessionPlan => isRecord(v) && v.v === 1 && typeof v.sessionId === 'string' && Array.isArray(v.steps)
+const isSnapshot = (v: unknown): v is SessionSnapshot => isRecord(v) && finite(v.rev) && typeof v.phase === 'string' && finite(v.stepIndex)
+
+/** What native holds, parsed defensively (anything malformed reads as nothing held). */
+export function parseRestored(raw: unknown): RestoredSession {
+  const r = isRecord(raw) ? raw : {}
+  const plan = isPlan(r.plan) ? r.plan : null
+  const sessionId = typeof r.sessionId === 'string' && r.sessionId ? r.sessionId : (plan?.sessionId ?? null)
+  return {
+    active: r.active === true && plan != null,
+    pendingSave: r.pendingSave === true && sessionId != null,
+    sessionId,
+    plan,
+    snapshot: isSnapshot(r.snapshot) ? r.snapshot : null,
+    commands: parseCommands(r.commands),
+    savedAt: finite(r.savedAt) ? r.savedAt : null,
+  }
 }
 
 export function parseGarminStatus(raw: unknown): GarminStatus {
@@ -101,7 +145,7 @@ export function parsePermissions(raw: unknown): WorkoutSessionPermissions {
     n === 'granted' ? 'granted' : n === 'prompt' || n === 'prompt-with-rationale' ? 'prompt' : 'denied'
   const p = r.promoted
   const promoted: NonNullable<WorkoutSessionPermissions['promoted']> = p === 'granted' ? 'granted' : p === 'denied' ? 'denied' : 'unsupported'
-  return { notifications, promoted }
+  return { notifications, promoted, liveCard: parseLiveCard(r.liveCard) }
 }
 
 export function createAndroidWorkoutSession(plugin: WorkoutSessionPlugin): WorkoutSessionBridge {
@@ -120,9 +164,9 @@ export function createAndroidWorkoutSession(plugin: WorkoutSessionPlugin): Worko
       // plan changes at the next logged set.
       if (plan && isRecord(r) && r.accepted === false && r.needsStart === true) await plugin.start({ plan, snapshot })
     },
-    async stop() {
+    async stop(opts) {
       plan = null // an update() still in flight must not start the ended workout again
-      await plugin.stop()
+      await plugin.stop(opts ? { ...(opts.reason ? { reason: opts.reason } : {}), ...(opts.nativeSeq != null ? { nativeSeq: opts.nativeSeq } : {}) } : undefined)
     },
     async drainEvents() {
       try {
@@ -163,7 +207,46 @@ export function createAndroidWorkoutSession(plugin: WorkoutSessionPlugin): Worko
       try {
         return parsePermissions(await plugin.requestPermissions())
       } catch {
-        return { notifications: 'denied', promoted: 'unsupported' }
+        return { notifications: 'denied', promoted: 'unsupported', liveCard: 'none' }
+      }
+    },
+    async refreshCard() {
+      try {
+        const r: unknown = await plugin.refreshCard()
+        return { liveCard: parseLiveCard(isRecord(r) ? r.liveCard : null) }
+      } catch {
+        return { liveCard: 'none' } // an older native build
+      }
+    },
+    async openPromotionSettings() {
+      try {
+        const r: unknown = await plugin.openPromotionSettings()
+        return { opened: isRecord(r) && r.opened === true }
+      } catch {
+        return { opened: false }
+      }
+    },
+    async openSettings() {
+      try {
+        const r: unknown = await plugin.openSettings()
+        return { opened: isRecord(r) && r.opened === true }
+      } catch {
+        return { opened: false }
+      }
+    },
+    async restore() {
+      try {
+        return parseRestored(await plugin.restore())
+      } catch {
+        return parseRestored(null)
+      }
+    },
+    async addCardListener(cb): Promise<WorkoutSessionListener> {
+      const handle = await plugin.addListener('card', (data) => cb({ liveCard: parseLiveCard(isRecord(data) ? data.liveCard : null) }))
+      return {
+        async remove() {
+          await handle.remove()
+        },
       }
     },
   }

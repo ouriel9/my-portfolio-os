@@ -119,7 +119,7 @@ describe('focus reducer — the main loop', () => {
 
     const r2 = focusReducer(plan, r1.state, tap(T0 + 41_000))
     expect(r2.effects).toEqual([
-      { type: 'logSet', setId: 'b1', values: { weightKg: 80, reps: 8, durationSec: null }, completedAt: T0 + 41_000 },
+      { type: 'logSet', setId: 'b1', values: { weightKg: 80, reps: 8, durationSec: null }, completedAt: T0 + 41_000, startedAt: T0 + 1000 },
       { type: 'startRest', seconds: 120, endsAt: T0 + 161_000, setId: 'b2' },
     ])
     expect(r2.state.cursor).toMatchObject({
@@ -194,7 +194,7 @@ describe('focus reducer — the main loop', () => {
   it('logs the measured hold for duration exercises', () => {
     const plan = makePlan([se('plank', 'plank', 60)], [set('p1', 'plank', 0), set('p2', 'plank', 1)], { p1: { durationSec: 45 } })
     const r = run(plan, initFocusState(plan, T0), [tap(T0), tap(T0 + 52_400)])
-    expect(r.effects[0]).toEqual({ type: 'logSet', setId: 'p1', values: { weightKg: null, reps: null, durationSec: 52 }, completedAt: T0 + 52_400 })
+    expect(r.effects[0]).toEqual({ type: 'logSet', setId: 'p1', values: { weightKg: null, reps: null, durationSec: 52 }, completedAt: T0 + 52_400, startedAt: T0 })
   })
 })
 
@@ -348,7 +348,7 @@ describe('native command replay', () => {
       commands: [cmd('start', 2, T0 + 150_000), cmd('finish', 1, T0 + 30_000), cmd('reps', 3, T0 + 160_000, 9)],
     })
     expect(r.effects).toEqual([
-      { type: 'logSet', setId: 'b1', values: { weightKg: 80, reps: 8, durationSec: null }, completedAt: T0 + 30_000 },
+      { type: 'logSet', setId: 'b1', values: { weightKg: 80, reps: 8, durationSec: null }, completedAt: T0 + 30_000, startedAt: T0 },
       { type: 'stopRest' },
     ])
     expect(r.state.cursor).toMatchObject({ phase: 'working', setId: 'b2', phaseStartedAt: T0 + 150_000, pendingReps: 9 })
@@ -371,7 +371,7 @@ describe('native command replay', () => {
     const working = run(plan, initFocusState(plan, T0), [tap(T0)]).state
     const r = focusReducer(plan, working, { type: 'NATIVE', at: T0 + 40_000, commands: [cmd('finish', 1, T0 + 30_000), cmd('adjustRest', 2, T0 + 35_000, 30)] })
     expect(r.effects).toEqual([
-      { type: 'logSet', setId: 'b1', values: { weightKg: 80, reps: 8, durationSec: null }, completedAt: T0 + 30_000 },
+      { type: 'logSet', setId: 'b1', values: { weightKg: 80, reps: 8, durationSec: null }, completedAt: T0 + 30_000, startedAt: T0 },
       { type: 'startRest', seconds: 140, endsAt: T0 + 180_000, setId: 'b2' },
     ])
   })

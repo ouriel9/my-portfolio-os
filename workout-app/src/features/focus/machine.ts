@@ -23,6 +23,18 @@
  *             are ITS values (quick-entry corrections emit `updateSet`). TAP → working of the
  *             cursor set (its values prefilled by `prefill`).
  *  - done:    every set is logged or skipped (or FINISH). TAP does nothing; FINISH ends it.
+ *
+ * v3 (docs/V3-WORKOUT-UX.md §2.5–2.7, contract in docs/V3-CONTRACTS.md §10): one action per set.
+ *  - LOG {setId?, reps?, source?}: in ready / rest a set counted in reps is started AND logged in one
+ *    step (with the GO values, `goValues`); in working it ends the set like TAP; a timed set starts
+ *    its hold like TAP. A LOG naming another set than the cursor's, or within LOG_GUARD_MS of the
+ *    last log, does nothing (a stale or bouncy surface can do nothing worse than nothing).
+ *  - SET_NEXT {setId?, reps?, weightKg?}: the GO target of the cursor set. In rest it goes to
+ *    `cursor.next` (pendingReps / pendingWeight hold the LOGGED set's values there); in ready /
+ *    working it edits the pending values. An edit, never an undo step.
+ *  - Every log records `startedAt` (`setStartAt`) and `state.lastLogAt`; undo entries carry `at`.
+ *  - UNDO {setId}, SET_REPS {setId}, ADJUST_REST {setId}: no-op when the named set is not the one
+ *    they would change (and UNDO {setId} within UNDO_GUARD_MS of its log).
  */
 import type { ExerciseDef, LocalizedText, LogType, Session, SetKind, WorkoutSet } from '@/core/types'
 
@@ -161,6 +173,24 @@ export function buildPlan(src: PlanSource): FocusPlan {
 export type FocusPhase = 'ready' | 'working' | 'rest' | 'done'
 export type SetStatus = 'done' | 'skipped'
 
+/** Where a LOG came from (the app's undo caption names it; the snapshot carries it to native). */
+export type LogSource = 'app' | 'notification' | 'watch' | 'media'
+
+/** A second LOG within this time of the last log does nothing (double-tap guard, JS and Java alike). */
+export const LOG_GUARD_MS = 2_000
+/** UNDO {setId} (the card's undo pill) does nothing within this time of the log it names. */
+export const UNDO_GUARD_MS = 2_000
+/** A set started from GO began at most this long before it was logged (§2.7). */
+export const SET_WINDOW_MAX_SEC = 90
+/** A set logged while its rest still counted is estimated to have taken this long (§2.7). */
+export const EARLY_SET_EST_SEC = 45
+
+/** Rest only: the lifter's change to the UPCOMING set's target (the GO screen), not logged yet. */
+export interface NextTarget {
+  reps?: number | null
+  weightKg?: number | null
+}
+
 /** Where a set sits in the plan. */
 export interface SetRef {
   exerciseIndex: number
@@ -186,6 +216,11 @@ export interface FocusCursor {
   pendingWeight: number | null
   /** Rest only: the set just logged, which the quick entry edits. */
   logged?: SetRef | null
+  /**
+   * v3, rest only: the GO target of the cursor set as the lifter changed it (SET_NEXT). Dropped on
+   * every transition (a new cursor), kept by ±rest and by edits of the logged set.
+   */
+  next?: NextTarget | null
 }
 
 /** A load the lifter changed from the plan, carried to the next sets that planned the same load. */
@@ -207,6 +242,10 @@ export interface FocusUndoEntry {
    * values. Missing in states saved before it existed: undo then restores empty values.
    */
   drafts?: Record<string, FocusValues>
+  /** v3: when the transition happened (the undo button picks the newest of this and the plan undo). */
+  at?: number
+  /** v3: where the LOG that made this entry came from (only on entries that logged a set). */
+  source?: LogSource
 }
 
 export interface FocusState {
@@ -223,6 +262,8 @@ export interface FocusState {
   /** Undo stack, newest last (capped at UNDO_LIMIT). Transitions only: edits are not undone. */
   history: FocusUndoEntry[]
   updatedAt: number
+  /** v3: when the newest set was logged (LOG, or TAP ending a set): the LOG_GUARD_MS guard. */
+  lastLogAt?: number
 }
 
 export const UNDO_LIMIT = 30
@@ -238,6 +279,10 @@ export const UNDO_LIMIT = 30
  *  - reps:   v = absolute reps (rest: the logged set; ready / working: the cursor set)
  *  - weight: v = absolute kg
  *  - adjustRest: v = ± seconds;  endRest: stop the countdown now (stay in rest, overtime)
+ *  - log (v3):  LOG of the set `id` (r = reps to log instead of the GO target)
+ *  - next (v3): SET_NEXT of the set `id` (r / w = the GO target's absolute reps / load)
+ * v3: `reps`, `adjustRest` and `undo` may name their set with `id` (reps / undo: the logged set;
+ * adjustRest: the cursor set); a command naming another set does nothing.
  */
 export type NativeCommandName =
   | 'start'
@@ -250,6 +295,8 @@ export type NativeCommandName =
   | 'skipSet'
   | 'skipExercise'
   | 'end'
+  | 'log'
+  | 'next'
 
 export interface NativeCommand {
   c: NativeCommandName
@@ -259,17 +306,30 @@ export interface NativeCommand {
   /** Per-session increasing sequence number assigned by the native queue. */
   seq: number
   source: 'notification' | 'media' | 'watch'
+  /** v3: the set the surface showed (PendingIntent data URI, the watch's `sk`, the media cursor). */
+  id?: string
+  /** v3 `log`: reps to log instead of the GO target. `next`: the GO target's absolute reps. */
+  r?: number
+  /** v3 `next`: the GO target's absolute load, kg (null = no load). */
+  w?: number | null
 }
 
 export type FocusEvent =
   | { type: 'TAP'; at: number }
-  | { type: 'UNDO'; at: number }
-  | { type: 'SET_REPS'; reps: number | null; at: number }
+  /** v3: one action per set (§2.5). `setId`: the set the surface showed (the app may omit it). */
+  | { type: 'LOG'; at: number; setId?: string; reps?: number; source?: LogSource }
+  /** v3: the GO target of the cursor set (absolute values; an edit, never an undo step). */
+  | { type: 'SET_NEXT'; at: number; setId?: string; reps?: number | null; weightKg?: number | null }
+  /** `setId` (v3): only if the newest undo entry logged that set, and not within UNDO_GUARD_MS. */
+  | { type: 'UNDO'; at: number; setId?: string }
+  /** `setId` (v3): the set whose values it edits (rest: the logged set; else the cursor set). */
+  | { type: 'SET_REPS'; reps: number | null; at: number; setId?: string }
   | { type: 'SET_WEIGHT'; weightKg: number | null; at: number }
   | { type: 'SKIP_SET'; at: number }
   | { type: 'SKIP_EXERCISE'; at: number }
   | { type: 'JUMP_TO'; exerciseIndex: number; at: number }
-  | { type: 'ADJUST_REST'; deltaSec: number; at: number }
+  /** `setId` (v3): the cursor set the surface showed. */
+  | { type: 'ADJUST_REST'; deltaSec: number; at: number; setId?: string }
   | { type: 'END_REST'; at: number }
   | { type: 'FINISH'; at: number }
   /** Replays queued native commands in order (each with its own time); `at` = drain time. */
@@ -277,7 +337,8 @@ export type FocusEvent =
 
 /**
  * Side effects for the controller, in order:
- *  - logSet:     mark the set done with `values` at `completedAt` (repo.updateSet / toggleSetDone)
+ *  - logSet:     mark the set done with `values` at `completedAt` (repo.updateSet / toggleSetDone);
+ *                v3 `startedAt` = when the set began (`setStartAt`), stored as WorkoutSet.startedAt
  *  - updateSet:  correct a logged set's values (rest quick entry)
  *  - restoreSet: undo a log: done = false, completedAt = 0, values = the draft from before
  *  - startRest:  (re)start the rest timer so it ends at `endsAt` (`seconds` = whole length left);
@@ -287,7 +348,7 @@ export type FocusEvent =
  * Rests of 0 s (superset partner, drop set) start no timer.
  */
 export type FocusEffect =
-  | { type: 'logSet'; setId: string; values: FocusValues; completedAt: number }
+  | { type: 'logSet'; setId: string; values: FocusValues; completedAt: number; startedAt?: number }
   | { type: 'updateSet'; setId: string; values: Partial<FocusValues> }
   | { type: 'restoreSet'; setId: string; values: FocusValues }
   | { type: 'startRest'; seconds: number; endsAt: number; setId: string | null }
@@ -386,6 +447,35 @@ export function prefill(state: Pick<FocusState, 'carry'>, set: PlanSet): FocusVa
 }
 
 const sameLoad = (a: number | null, b: number | null) => (a == null && b == null) || (a != null && b != null && Math.abs(a - b) < 0.05)
+
+/**
+ * The values a LOG logs and the GO screen shows for `set` (normative, §2.5):
+ *  - ready / working: the cursor's pending values (the cursor set's own values, as today);
+ *  - rest: the set's prefill with the lifter's GO edit (`cursor.next`) on top. Never the pending
+ *    values in rest: those are the LOGGED set's.
+ */
+export function goValues(state: Pick<FocusState, 'cursor' | 'carry'>, set: PlanSet): { reps: number | null; weightKg: number | null } {
+  const c = state.cursor
+  if (c.phase !== 'rest') return { reps: c.pendingReps, weightKg: c.pendingWeight }
+  const p = prefill(state, set)
+  const n = set.setId === c.setId ? c.next : null
+  return { reps: n && n.reps !== undefined ? n.reps : p.reps, weightKg: n && n.weightKg !== undefined ? n.weightKg : p.weightKg }
+}
+
+/**
+ * When a set logged at `at` began (WorkoutSet.startedAt, §2.7):
+ *  - explicitly started (working): the working phase's start, exactly;
+ *  - logged from GO (ready, or a rest that is over): max(GO time, at − SET_WINDOW_MAX_SEC);
+ *  - logged while the rest still counted (rest cut short): max(rest start, at − EARLY_SET_EST_SEC).
+ * Never after `at`.
+ */
+export function setStartAt(state: Pick<FocusState, 'cursor'>, at: number): number {
+  const c = state.cursor
+  if (c.phase === 'working') return Math.min(at, c.phaseStartedAt)
+  if (c.phase === 'rest' && c.restEndsAt != null && at < c.restEndsAt) return Math.min(at, Math.max(c.phaseStartedAt, at - EARLY_SET_EST_SEC * 1000))
+  const goAt = c.phase === 'rest' ? (c.restEndsAt ?? c.phaseStartedAt) : c.phaseStartedAt
+  return Math.min(at, Math.max(goAt, at - SET_WINDOW_MAX_SEC * 1000))
+}
 
 /** The carry after the lifter used `weightKg` on `set` (null = back on plan). */
 /** The carried load after `set` was logged (or corrected) at `weightKg`. */
@@ -529,7 +619,7 @@ export function reconcile(plan: FocusPlan, state: FocusState, at: number, opts?:
       const from = anchor ?? findSet(plan, c.logged?.setId)
       const next = from ? nextAfter(plan, status, from)?.set ?? null : firstOpenSet(plan, status)
       if (!next) cursor = cursorAt(plan, state, null, 'done', at)
-      else if (c.phase === 'rest') cursor = { ...c, exerciseIndex: next.exerciseIndex, setIndex: next.setIndex, setId: next.setId }
+      else if (c.phase === 'rest') cursor = { ...withoutNext(c), exerciseIndex: next.exerciseIndex, setIndex: next.setIndex, setId: next.setId }
       else cursor = cursorAt(plan, state, next, 'ready', at)
     }
   }
@@ -548,10 +638,24 @@ export function reconcile(plan: FocusPlan, state: FocusState, at: number, opts?:
 
 const NOOP = (state: FocusState): FocusResult => ({ state, effects: [] })
 
-function commit(prev: FocusState, next: Pick<FocusState, 'cursor' | 'status' | 'carry'>, effects: FocusEffect[], undo: Omit<FocusUndoEntry, 'before'> | null, at: number): FocusResult {
+/** The cursor without its GO edit (the set it named is no longer the cursor set). */
+function withoutNext(c: FocusCursor): FocusCursor {
+  if (c.next === undefined) return c
+  const { next: _n, ...rest } = c
+  void _n
+  return rest
+}
+
+function commit(
+  prev: FocusState,
+  next: Pick<FocusState, 'cursor' | 'status' | 'carry'> & Partial<Pick<FocusState, 'lastLogAt'>>,
+  effects: FocusEffect[],
+  undo: Omit<FocusUndoEntry, 'before' | 'at'> | null,
+  at: number,
+): FocusResult {
   const { history: _h, ...before } = prev
   void _h
-  const history = undo ? [...prev.history, { before, ...undo }].slice(-UNDO_LIMIT) : prev.history
+  const history = undo ? [...prev.history, { before, at, ...undo }].slice(-UNDO_LIMIT) : prev.history
   return {
     state: { ...prev, ...next, rev: prev.rev + 1, history, updatedAt: at },
     effects,
@@ -570,9 +674,9 @@ function tap(plan: FocusPlan, state: FocusState, at: number): FocusResult {
   if (c.phase === 'done' || !set) return NOOP(state)
 
   if (c.phase === 'ready' || c.phase === 'rest') {
-    // Start the cursor set. From rest its values are prefilled now (a correction made during the
-    // rest may have moved the carried load).
-    const v = c.phase === 'rest' ? prefill(state, set) : { reps: c.pendingReps, weightKg: c.pendingWeight }
+    // Start the cursor set. From rest its values are the GO values now: the prefill (a correction
+    // made during the rest may have moved the carried load) with the lifter's GO edit on top.
+    const v = goValues(state, set)
     const cursor: FocusCursor = {
       exerciseIndex: set.exerciseIndex,
       setIndex: set.setIndex,
@@ -587,15 +691,32 @@ function tap(plan: FocusPlan, state: FocusState, at: number): FocusResult {
 
   // working → log the set → rest / done
   const ex = plan.exercises[set.exerciseIndex]
-  const values = logValues(ex, c, at)
+  return logNow(plan, state, set, logValues(ex, c, at), at, c.phaseStartedAt, null, [])
+}
+
+/**
+ * Logs `set` with `values` at `at` (it began at `startedAt`), then the rest before the next open
+ * set (a 0 s transition starts no timer), or done. One undo entry. `pre`: effects before the log
+ * (stopRest when a rest is cut short).
+ */
+function logNow(
+  plan: FocusPlan,
+  state: FocusState,
+  set: PlanSet,
+  values: FocusValues,
+  at: number,
+  startedAt: number,
+  source: LogSource | null,
+  pre: FocusEffect[],
+): FocusResult {
   const status = { ...state.status, [set.setId]: 'done' as const }
   const carry = carryAfter(state.carry, set, values.weightKg)
-  const effects: FocusEffect[] = [{ type: 'logSet', setId: set.setId, values, completedAt: at }]
-  const logged = { logged: [set.setId], drafts: { [set.setId]: set.draft } }
+  const effects: FocusEffect[] = [...pre, { type: 'logSet', setId: set.setId, values, completedAt: at, startedAt: Math.min(at, startedAt) }]
+  const logged = { logged: [set.setId], drafts: { [set.setId]: set.draft }, ...(source ? { source } : {}) }
   const next = nextAfter(plan, status, set)
   if (!next) {
     const cursor: FocusCursor = { ...cursorAt(plan, { carry }, null, 'done', at), exerciseIndex: set.exerciseIndex, setIndex: set.setIndex }
-    return commit(state, { cursor, status, carry }, effects, logged, at)
+    return commit(state, { cursor, status, carry, lastLogAt: at }, effects, logged, at)
   }
   const restEndsAt = at + next.restSec * 1000
   const cursor: FocusCursor = {
@@ -611,12 +732,59 @@ function tap(plan: FocusPlan, state: FocusState, at: number): FocusResult {
     logged: refOf(set),
   }
   if (next.restSec > 0) effects.push({ type: 'startRest', seconds: next.restSec, endsAt: restEndsAt, setId: next.set.setId })
-  return commit(state, { cursor, status, carry }, effects, logged, at)
+  return commit(state, { cursor, status, carry, lastLogAt: at }, effects, logged, at)
 }
 
-function undo(state: FocusState, at: number): FocusResult {
+/** LOG (§2.5): the first matching row of the table wins. */
+function log(plan: FocusPlan, state: FocusState, ev: Extract<FocusEvent, { type: 'LOG' }>): FocusResult {
+  const c = state.cursor
+  const set = currentSet(plan, state)
+  const at = ev.at
+  if (c.phase === 'done' || !set) return NOOP(state) // 1
+  if (ev.setId != null && ev.setId !== c.setId) return NOOP(state) // 2: a stale surface
+  if (state.lastLogAt != null && at - state.lastLogAt < LOG_GUARD_MS) return NOOP(state) // 3: double tap
+  const ex = plan.exercises[set.exerciseIndex]
+  const reps = ev.reps != null && Number.isFinite(ev.reps) ? Math.max(0, Math.round(ev.reps)) : null
+  if (c.phase === 'working') {
+    // 4: ends the set like TAP. No set (or hold) is shorter than the guard: a second press on a
+    // surface that showed the same set (the hold's start, then its end) does nothing.
+    if (at - c.phaseStartedAt < LOG_GUARD_MS) return NOOP(state)
+    const values = logValues(ex, c, at)
+    if (reps != null && ex.logType !== 'duration') values.reps = reps
+    return logNow(plan, state, set, values, at, c.phaseStartedAt, ev.source ?? null, [])
+  }
+  // 5: a timed set starts its hold (the only start step left).
+  if (ex.logType === 'duration') return tap(plan, state, at)
+  // 6: a set counted in reps is started and logged in one step.
+  const go = goValues(state, set)
+  const values: FocusValues = { weightKg: go.weightKg, reps: reps ?? go.reps, durationSec: null }
+  return logNow(plan, state, set, values, at, setStartAt(state, at), ev.source ?? null, c.phase === 'rest' ? [{ type: 'stopRest' }] : [])
+}
+
+/** SET_NEXT (§2.5): the GO target of the cursor set. */
+function setNext(plan: FocusPlan, state: FocusState, ev: Extract<FocusEvent, { type: 'SET_NEXT' }>): FocusResult {
+  const c = state.cursor
+  if (c.phase === 'done' || (ev.setId != null && ev.setId !== c.setId)) return NOOP(state)
+  const patch: { reps?: number | null; weightKg?: number | null } = {}
+  if (ev.reps !== undefined) patch.reps = ev.reps == null ? null : Math.max(0, Math.round(ev.reps))
+  if (ev.weightKg !== undefined) patch.weightKg = ev.weightKg
+  if (c.phase !== 'rest') return setValue(plan, state, patch, ev.at)
+  const next: NextTarget = { ...(c.next ?? {}), ...patch }
+  const was = c.next ?? {}
+  if (next.reps === was.reps && next.weightKg === was.weightKg) return NOOP(state)
+  return { state: { ...state, cursor: { ...c, next }, rev: state.rev + 1, updatedAt: ev.at }, effects: [] }
+}
+
+function undo(state: FocusState, at: number, setId?: string): FocusResult {
   const entry = state.history[state.history.length - 1]
   if (!entry) return NOOP(state)
+  if (setId != null) {
+    // The card's undo names the set it shows as logged: only that log, and not the second tap of
+    // a bouncy double tap on ✓ that lands on the undo pill replacing it.
+    if (!entry.logged.includes(setId)) return NOOP(state)
+    const loggedAt = entry.at ?? state.lastLogAt
+    if (loggedAt != null && at - loggedAt < UNDO_GUARD_MS) return NOOP(state)
+  }
   const effects: FocusEffect[] = []
   // The values from before the log, not the plan's current draft: once the log has landed that
   // holds the logged (or corrected) values.
@@ -631,9 +799,10 @@ function undo(state: FocusState, at: number): FocusResult {
   }
 }
 
-function setValue(plan: FocusPlan, state: FocusState, patch: { reps?: number | null; weightKg?: number | null }, at: number): FocusResult {
+function setValue(plan: FocusPlan, state: FocusState, patch: { reps?: number | null; weightKg?: number | null }, at: number, setId?: string): FocusResult {
   const c = state.cursor
   if (c.phase === 'done') return NOOP(state)
+  if (setId != null && setId !== (c.phase === 'rest' ? c.logged?.setId : c.setId)) return NOOP(state)
   const reps = patch.reps !== undefined ? (patch.reps == null ? null : Math.max(0, Math.round(patch.reps))) : c.pendingReps
   const weight = patch.weightKg !== undefined ? patch.weightKg : c.pendingWeight
   if (reps === c.pendingReps && weight === c.pendingWeight) return NOOP(state)
@@ -668,7 +837,7 @@ function skip(plan: FocusPlan, state: FocusState, whole: boolean, at: number): F
     cursor = cursorAt(plan, state, null, 'done', at)
     if (c.phase === 'rest') effects.push({ type: 'stopRest' })
   } else if (c.phase === 'rest') {
-    cursor = { ...c, exerciseIndex: next.set.exerciseIndex, setIndex: next.set.setIndex, setId: next.set.setId }
+    cursor = { ...withoutNext(c), exerciseIndex: next.set.exerciseIndex, setIndex: next.set.setIndex, setId: next.set.setId }
   } else cursor = cursorAt(plan, state, next.set, 'ready', at)
   return commit(state, { cursor, status, carry: state.carry }, effects, { logged: [] }, at)
 }
@@ -679,14 +848,14 @@ function jump(plan: FocusPlan, state: FocusState, exerciseIndex: number, at: num
   if (!target || (c.phase !== 'done' && c.exerciseIndex === exerciseIndex)) return NOOP(state)
   const cursor: FocusCursor =
     c.phase === 'rest'
-      ? { ...c, exerciseIndex: target.exerciseIndex, setIndex: target.setIndex, setId: target.setId }
+      ? { ...withoutNext(c), exerciseIndex: target.exerciseIndex, setIndex: target.setIndex, setId: target.setId }
       : cursorAt(plan, state, target, 'ready', at)
   return commit(state, { cursor, status: state.status, carry: state.carry }, [], { logged: [] }, at)
 }
 
-function adjustRest(state: FocusState, deltaSec: number, at: number): FocusResult {
+function adjustRest(state: FocusState, deltaSec: number, at: number, setId?: string): FocusResult {
   const c = state.cursor
-  if (c.phase !== 'rest' || !deltaSec) return NOOP(state)
+  if (c.phase !== 'rest' || !deltaSec || (setId != null && setId !== c.setId)) return NOOP(state)
   const base = Math.max(c.restEndsAt ?? at, at)
   const restEndsAt = Math.max(at, base + deltaSec * 1000)
   const cursor = { ...c, restEndsAt, restSec: Math.max(0, (c.restSec ?? 0) + deltaSec) }
@@ -717,13 +886,27 @@ export function nativeToEvent(cmd: NativeCommand, phase: FocusPhase): Exclude<Fo
     case 'finish':
       return phase === 'working' ? { type: 'TAP', at } : null
     case 'undo':
-      return { type: 'UNDO', at }
+      return cmd.id != null ? { type: 'UNDO', at, setId: cmd.id } : { type: 'UNDO', at }
     case 'reps':
-      return cmd.v == null ? null : { type: 'SET_REPS', reps: cmd.v, at }
+      return cmd.v == null ? null : cmd.id != null ? { type: 'SET_REPS', reps: cmd.v, at, setId: cmd.id } : { type: 'SET_REPS', reps: cmd.v, at }
     case 'weight':
       return cmd.v == null ? null : { type: 'SET_WEIGHT', weightKg: cmd.v, at }
     case 'adjustRest':
-      return cmd.v ? { type: 'ADJUST_REST', deltaSec: cmd.v, at } : null
+      return !cmd.v ? null : cmd.id != null ? { type: 'ADJUST_REST', deltaSec: cmd.v, at, setId: cmd.id } : { type: 'ADJUST_REST', deltaSec: cmd.v, at }
+    case 'log': {
+      const ev: Extract<FocusEvent, { type: 'LOG' }> = { type: 'LOG', at, source: cmd.source }
+      if (cmd.id != null) ev.setId = cmd.id
+      if (cmd.r != null) ev.reps = cmd.r
+      return ev
+    }
+    case 'next': {
+      if (cmd.r === undefined && cmd.w === undefined) return null
+      const ev: Extract<FocusEvent, { type: 'SET_NEXT' }> = { type: 'SET_NEXT', at }
+      if (cmd.id != null) ev.setId = cmd.id
+      if (cmd.r !== undefined) ev.reps = cmd.r
+      if (cmd.w !== undefined) ev.weightKg = cmd.w
+      return ev
+    }
     case 'endRest':
       return { type: 'END_REST', at }
     case 'skipSet':
@@ -766,10 +949,14 @@ export function focusReducer(plan: FocusPlan, state: FocusState, event: FocusEve
   switch (event.type) {
     case 'TAP':
       return tap(plan, state, event.at)
+    case 'LOG':
+      return log(plan, state, event)
+    case 'SET_NEXT':
+      return setNext(plan, state, event)
     case 'UNDO':
-      return undo(state, event.at)
+      return undo(state, event.at, event.setId)
     case 'SET_REPS':
-      return setValue(plan, state, { reps: event.reps }, event.at)
+      return setValue(plan, state, { reps: event.reps }, event.at, event.setId)
     case 'SET_WEIGHT':
       return setValue(plan, state, { weightKg: event.weightKg }, event.at)
     case 'SKIP_SET':
@@ -779,7 +966,7 @@ export function focusReducer(plan: FocusPlan, state: FocusState, event: FocusEve
     case 'JUMP_TO':
       return jump(plan, state, event.exerciseIndex, event.at)
     case 'ADJUST_REST':
-      return adjustRest(state, event.deltaSec, event.at)
+      return adjustRest(state, event.deltaSec, event.at, event.setId)
     case 'END_REST':
       return endRest(state, event.at)
     case 'FINISH':

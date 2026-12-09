@@ -33,6 +33,7 @@ import {
   parseCommands,
   parseGarminStatus,
   parsePermissions,
+  parseRestored,
   type WorkoutSessionPlugin,
 } from './workoutSession.android'
 
@@ -41,6 +42,7 @@ const snap = { rev: 1, nativeSeq: 0, phase: 'ready' } as unknown as SessionSnaps
 
 function mockPlugin(over: Partial<WorkoutSessionPlugin> = {}) {
   const listeners: Array<(d: { commands?: unknown }) => void> = []
+  const cardListeners: Array<(d: { liveCard?: unknown }) => void> = []
   const remove = vi.fn(async () => {})
   const plugin: WorkoutSessionPlugin = {
     start: vi.fn(async () => ({ accepted: true })),
@@ -53,13 +55,18 @@ function mockPlugin(over: Partial<WorkoutSessionPlugin> = {}) {
     openGarminApp: vi.fn(async () => {}),
     checkPermissions: vi.fn(async () => ({ notifications: 'granted', promoted: 'unsupported' })),
     requestPermissions: vi.fn(async () => ({ notifications: 'granted', promoted: 'denied', exactAlarm: 'granted' })),
-    addListener: vi.fn(async (_e: 'event', cb: (d: { commands?: unknown }) => void) => {
-      listeners.push(cb)
+    addListener: vi.fn(async (e: string, cb: (d: never) => void) => {
+      if (e === 'card') cardListeners.push(cb as (d: { liveCard?: unknown }) => void)
+      else listeners.push(cb as (d: { commands?: unknown }) => void)
       return { remove }
-    }),
+    }) as unknown as WorkoutSessionPlugin['addListener'],
+    refreshCard: vi.fn(async () => ({ liveCard: 'classic' })),
+    openPromotionSettings: vi.fn(async () => ({ opened: true })),
+    openSettings: vi.fn(async () => ({ opened: true })),
+    restore: vi.fn(async () => ({ active: false, pendingSave: false })),
     ...over,
   }
-  return { plugin, listeners, remove }
+  return { plugin, listeners, cardListeners, remove }
 }
 
 describe('parseCommands', () => {
@@ -84,6 +91,30 @@ describe('parseCommands', () => {
     ])
   })
 
+  it('reads the v3 set id, reps and load, and drops a log / next that names no set', () => {
+    const out = parseCommands([
+      { c: 'log', id: 'set-3', at: 10, seq: 1, source: 'notification' },
+      { c: 'log', id: 'set-3', r: 7, at: 11, seq: 2, source: 'watch' },
+      { c: 'next', id: 'set-4', r: 9, w: 82.5, at: 12, seq: 3, source: 'notification' },
+      { c: 'next', id: 'set-4', w: null, at: 13, seq: 4, source: 'notification' }, // bodyweight
+      { c: 'undo', id: 'set-3', at: 14, seq: 5, source: 'notification' },
+      { c: 'reps', v: 8, id: 'set-3', at: 15, seq: 6, source: 'watch' },
+      { c: 'log', at: 16, seq: 7, source: 'watch' }, // no id: dropped
+      { c: 'next', id: 'set-4', at: 17, seq: 8, source: 'watch' }, // nothing to set: dropped
+      { c: 'next', r: 9, at: 18, seq: 9, source: 'watch' }, // no id: dropped
+      { c: 'log', id: '', at: 19, seq: 10, source: 'watch' }, // empty id: dropped
+      { c: 'next', id: 'set-4', r: Number.NaN, w: 'x', at: 20, seq: 11, source: 'watch' }, // bad values: dropped
+    ])
+    expect(out).toEqual([
+      { c: 'log', id: 'set-3', at: 10, seq: 1, source: 'notification' },
+      { c: 'log', id: 'set-3', r: 7, at: 11, seq: 2, source: 'watch' },
+      { c: 'next', id: 'set-4', r: 9, w: 82.5, at: 12, seq: 3, source: 'notification' },
+      { c: 'next', id: 'set-4', w: null, at: 13, seq: 4, source: 'notification' },
+      { c: 'undo', id: 'set-3', at: 14, seq: 5, source: 'notification' },
+      { c: 'reps', v: 8, id: 'set-3', at: 15, seq: 6, source: 'watch' },
+    ])
+  })
+
   it('anything that is not an array is no commands', () => {
     expect(parseCommands(undefined)).toEqual([])
     expect(parseCommands({ c: 'start' })).toEqual([])
@@ -101,10 +132,54 @@ describe('parseGarminStatus / parsePermissions', () => {
   })
 
   it('maps permissions', () => {
-    expect(parsePermissions({ notifications: 'granted', promoted: 'granted', exactAlarm: 'denied' })).toEqual({ notifications: 'granted', promoted: 'granted' })
-    expect(parsePermissions({ notifications: 'prompt-with-rationale', promoted: 'denied' })).toEqual({ notifications: 'prompt', promoted: 'denied' })
-    expect(parsePermissions({ notifications: 'denied' })).toEqual({ notifications: 'denied', promoted: 'unsupported' })
-    expect(parsePermissions(undefined)).toEqual({ notifications: 'denied', promoted: 'unsupported' })
+    expect(parsePermissions({ notifications: 'granted', promoted: 'granted', exactAlarm: 'denied', liveCard: 'promoted' })).toEqual({
+      notifications: 'granted',
+      promoted: 'granted',
+      liveCard: 'promoted',
+    })
+    expect(parsePermissions({ notifications: 'prompt-with-rationale', promoted: 'denied', liveCard: 'classic' })).toEqual({
+      notifications: 'prompt',
+      promoted: 'denied',
+      liveCard: 'classic',
+    })
+    expect(parsePermissions({ notifications: 'denied', liveCard: 'bogus' })).toEqual({ notifications: 'denied', promoted: 'unsupported', liveCard: 'none' })
+    expect(parsePermissions(undefined)).toEqual({ notifications: 'denied', promoted: 'unsupported', liveCard: 'none' })
+  })
+})
+
+describe('parseRestored', () => {
+  const held = { v: 1, sessionId: 's1', steps: [] }
+  const heldSnap = { rev: 4, nativeSeq: 2, phase: 'rest', stepIndex: 0 }
+
+  it('keeps what native holds and parses its commands', () => {
+    const r = parseRestored({
+      active: false,
+      pendingSave: true,
+      sessionId: 's1',
+      plan: held,
+      snapshot: heldSnap,
+      commands: [{ c: 'log', id: 'a', at: 5, seq: 3, source: 'notification' }, { c: 'bogus' }],
+      savedAt: 99,
+    })
+    expect(r).toEqual({
+      active: false,
+      pendingSave: true,
+      sessionId: 's1',
+      plan: held,
+      snapshot: heldSnap,
+      commands: [{ c: 'log', id: 'a', at: 5, seq: 3, source: 'notification' }],
+      savedAt: 99,
+    })
+  })
+
+  it('reads anything malformed as nothing held', () => {
+    const none = { active: false, pendingSave: false, sessionId: null, plan: null, snapshot: null, commands: [], savedAt: null }
+    expect(parseRestored(null)).toEqual(none)
+    expect(parseRestored('x')).toEqual(none)
+    // a pending save without a session id, an active flag without a plan: nothing to act on
+    expect(parseRestored({ pendingSave: true, active: true, plan: { v: 2 }, snapshot: { rev: 'x' } })).toEqual(none)
+    // the session id falls back to the plan's
+    expect(parseRestored({ active: true, plan: held }).sessionId).toBe('s1')
   })
 })
 
@@ -119,12 +194,43 @@ describe('createAndroidWorkoutSession', () => {
     await b.setGarminEnabled(false)
     await b.openGarminApp?.()
     await b.stop()
+    await b.stop({ reason: 'save', nativeSeq: 12 })
+    await b.stop({ reason: 'discard' })
     expect(plugin.start).toHaveBeenCalledWith({ plan, snapshot: snap })
     expect(plugin.update).toHaveBeenCalledWith({ snapshot: snap })
     expect(plugin.setMediaControl).toHaveBeenCalledWith({ enabled: true })
     expect(plugin.setGarminEnabled).toHaveBeenCalledWith({ enabled: false })
     expect(plugin.openGarminApp).toHaveBeenCalled()
-    expect(plugin.stop).toHaveBeenCalled()
+    expect(plugin.stop).toHaveBeenNthCalledWith(1, undefined)
+    expect(plugin.stop).toHaveBeenNthCalledWith(2, { reason: 'save', nativeSeq: 12 })
+    expect(plugin.stop).toHaveBeenNthCalledWith(3, { reason: 'discard' })
+  })
+
+  it('forwards the v3 card calls and never rejects on an older native build', async () => {
+    const { plugin, cardListeners, remove } = mockPlugin({
+      restore: vi.fn(async () => ({ active: true, pendingSave: false, sessionId: 's', plan, snapshot: { ...snap, stepIndex: 0 }, commands: [] })),
+    })
+    const b = createAndroidWorkoutSession(plugin)
+    expect(await b.refreshCard()).toEqual({ liveCard: 'classic' })
+    expect(await b.openPromotionSettings()).toEqual({ opened: true })
+    expect(await b.openSettings()).toEqual({ opened: true })
+    expect((await b.restore()).active).toBe(true)
+    const seen: unknown[] = []
+    const h = await b.addCardListener((e) => seen.push(e))
+    cardListeners[0]({ liveCard: 'promoted' })
+    cardListeners[0]({ liveCard: 7 })
+    expect(seen).toEqual([{ liveCard: 'promoted' }, { liveCard: 'none' }])
+    await h.remove()
+    expect(remove).toHaveBeenCalled()
+
+    const gone = () => vi.fn(async () => Promise.reject(new Error('UNIMPLEMENTED')))
+    const old = createAndroidWorkoutSession(
+      mockPlugin({ refreshCard: gone(), openPromotionSettings: gone(), openSettings: gone(), restore: gone() }).plugin,
+    )
+    expect(await old.refreshCard()).toEqual({ liveCard: 'none' })
+    expect(await old.openPromotionSettings()).toEqual({ opened: false })
+    expect(await old.openSettings()).toEqual({ opened: false })
+    expect(await old.restore()).toEqual({ active: false, pendingSave: false, sessionId: null, plan: null, snapshot: null, commands: [], savedAt: null })
   })
 
   it('starts the session again when native has none to update (dropped after 3 h untouched)', async () => {
@@ -190,14 +296,14 @@ describe('createAndroidWorkoutSession', () => {
     const { plugin } = mockPlugin()
     const b = createAndroidWorkoutSession(plugin)
     expect(await b.getGarminStatus()).toEqual({ state: 'searching' })
-    expect(await b.requestPermissions()).toEqual({ notifications: 'granted', promoted: 'denied' })
+    expect(await b.requestPermissions()).toEqual({ notifications: 'granted', promoted: 'denied', liveCard: 'none' })
     const failing = mockPlugin({
       getGarminStatus: vi.fn(async () => Promise.reject(new Error('x'))),
       requestPermissions: vi.fn(async () => Promise.reject(new Error('x'))),
     })
     const f = createAndroidWorkoutSession(failing.plugin)
     expect(await f.getGarminStatus()).toEqual({ state: 'unavailable' })
-    expect(await f.requestPermissions()).toEqual({ notifications: 'denied', promoted: 'unsupported' })
+    expect(await f.requestPermissions()).toEqual({ notifications: 'denied', promoted: 'unsupported', liveCard: 'none' })
   })
 })
 
@@ -230,9 +336,18 @@ describe('WorkoutSessionPlugin.java', () => {
       expect(plugin, key).toContain(key)
   })
 
+  it('has every v3 card method (contract §10.3) or none of them yet', () => {
+    // FOCUS-NATIVE lands these; until then the JS bridge falls back (never rejects). Once one is
+    // there, all must be: a half-landed plugin would answer some calls and not others.
+    const v3 = ['refreshCard', 'openPromotionSettings', 'openSettings', 'restore'] as const satisfies readonly Exclude<keyof WorkoutSessionPlugin, 'addListener'>[]
+    const has = v3.map((m) => new RegExp(`@PluginMethod\s+public void ${m}\(PluginCall call\)`).test(plugin))
+    expect(has.every(Boolean) || !has.some(Boolean), `v3 methods present: ${v3.filter((_, i) => has[i]).join(', ')}`).toBe(true)
+    if (has.every(Boolean)) for (const key of ['"liveCard"', '"card"', '"pendingSave"', '"nativeSeq"', '"reason"']) expect(plugin, key).toContain(key)
+  })
+
   it('knows every native command name and source of the reducer', () => {
     const mirror = code(mirrorJava)
-    const names: NativeCommandName[] = ['start', 'finish', 'undo', 'reps', 'weight', 'adjustRest', 'endRest', 'skipSet', 'skipExercise', 'end']
+    const names: NativeCommandName[] = ['start', 'finish', 'undo', 'reps', 'weight', 'adjustRest', 'endRest', 'skipSet', 'skipExercise', 'end', 'log', 'next']
     for (const n of names) expect(mirror, n).toContain(`= "${n}";`)
     for (const s of ['notification', 'media', 'watch']) expect(mirror, s).toContain(`= "${s}";`)
   })
@@ -281,7 +396,14 @@ describe('WorkoutSessionPlugin.java', () => {
 describe('watch protocol keys (contract §7)', () => {
   /** Every key of the phone → watch 'state' message (the type check below keeps the list complete). */
   const STATE_KEYS = ['t', 'p', 'ts', 'ph', 'ex', 'sn', 'sc', 'en', 'ec', 'w', 'r', 'k', 'd', 'el', 'rl', 'nx', 'sd', 'st', 'wt', 'rv'] as const
-  type Unlisted = Exclude<keyof WatchStateMessage, (typeof STATE_KEYS)[number]>
+
+  /** v3 keys: optional; the companion and the watch app land them in their own lanes. One group per feature. */
+  const V3_GROUPS = {
+    oneTap: ['ot', 'mm', 'pr', 'nr', 'gn', 'sk'], // V3-WORKOUT-UX §2.8
+    idleAfterSave: ['ls', 'le'], // contract §10.6
+  } as const
+  const V3_STATE_KEYS = [...V3_GROUPS.oneTap, ...V3_GROUPS.idleAfterSave] as const
+  type Unlisted = Exclude<keyof WatchStateMessage, (typeof STATE_KEYS)[number] | (typeof V3_STATE_KEYS)[number]>
   const complete: [Unlisted] extends [never] ? true : false = true
 
   it('the Java companion sends every key and the watch app reads every key', () => {
@@ -290,6 +412,19 @@ describe('watch protocol keys (contract §7)', () => {
     for (const k of STATE_KEYS) expect(java, k).toContain(`m.put("${k}",`)
     const mc = code(watchSessionMc)
     for (const k of STATE_KEYS) expect(mc, k).toMatch(new RegExp(`\\b(?:d|data)\\["${k}"\\]`))
+  })
+
+  it('each side has every key of a v3 group or none of them yet', () => {
+    // A side that sends (or reads) part of a group must handle all of it: `ot` without `sk` would
+    // make the watch send `log` commands the phone drops.
+    const java = code(watchJava)
+    const mc = code(watchSessionMc)
+    for (const [name, keys] of Object.entries(V3_GROUPS)) {
+      const sent = keys.filter((k) => java.includes(`m.put("${k}",`))
+      expect(sent.length === 0 || sent.length === keys.length, `${name}: companion sends only ${sent.join(', ')}`).toBe(true)
+      const read = keys.filter((k) => new RegExp(`\\b(?:d|data)\\["${k}"\\]`).test(mc))
+      expect(read.length === 0 || read.length === keys.length, `${name}: watch reads only ${read.join(', ')}`).toBe(true)
+    }
   })
 
   it('counts the watch app as open across two of its keepalive hellos', () => {

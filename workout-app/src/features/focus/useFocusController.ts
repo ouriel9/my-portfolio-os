@@ -439,12 +439,13 @@ export function useFocusController(session: Session): FocusController {
       effectsChain.current = effectsChain.current
         .then(() =>
           runEffects(effects, {
-            logSet: async (setId, values, completedAt) => {
-              await updateSet(setId, { ...values, done: true, completedAt })
+            logSet: async (setId, values, completedAt, startedAt) => {
+              await updateSet(setId, { ...values, done: true, completedAt, ...(startedAt != null ? { startedAt } : {}) })
               logged.push(setId)
             },
             updateSet: (setId, values) => updateSet(setId, values),
-            restoreSet: (setId, values) => updateSet(setId, { ...values, done: false, completedAt: 0 }),
+            // An undone log is not done: its start time goes with it (Dexie drops an undefined key).
+            restoreSet: (setId, values) => updateSet(setId, { ...values, done: false, completedAt: 0, startedAt: undefined }),
             // Focus mode always times its rests (the screen counts them down; the alarm must follow),
             // whatever "start rest after each set" says for the classic log's ticks.
             startRest: (e) => alignTimer(e.endsAt, restMetaFor(planAt, stateAt, localeRef.current, settingsRef.current.units)),

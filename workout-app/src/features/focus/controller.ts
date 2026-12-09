@@ -506,7 +506,8 @@ export function timerDrift(state: FocusState, prev: TimerSnapshot, next: TimerSn
 /* ───────────────────────── Effects ───────────────────────── */
 
 export interface EffectDeps {
-  logSet(setId: string, values: FocusValues, completedAt: number): Promise<void>
+  /** `startedAt` (v3): when the set began (WorkoutSet.startedAt); absent from states older than v3. */
+  logSet(setId: string, values: FocusValues, completedAt: number, startedAt?: number): Promise<void>
   updateSet(setId: string, values: Partial<FocusValues>): Promise<void>
   restoreSet(setId: string, values: FocusValues): Promise<void>
   startRest(effect: Extract<FocusEffect, { type: 'startRest' }>): void
@@ -519,7 +520,7 @@ export async function runEffects(effects: readonly FocusEffect[], deps: EffectDe
   for (const e of effects) {
     switch (e.type) {
       case 'logSet':
-        await deps.logSet(e.setId, e.values, e.completedAt)
+        await deps.logSet(e.setId, e.values, e.completedAt, e.startedAt)
         break
       case 'updateSet':
         await deps.updateSet(e.setId, e.values)

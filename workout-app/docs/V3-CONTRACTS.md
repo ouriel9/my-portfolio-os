@@ -377,3 +377,98 @@ minutes after `nativeSave()`. The phone parses `{t: 'rec', p: 1, sid, st: 'start
 | Collapsed | 48 dp row: hero 28 dp (GO load: ≤ 4 glyphs → 28, 5–6 → 22, 7+ → 18; max 72 dp wide); title 14 dp bold / text 12 dp; pill 48 dp tall, at least 96 dp wide, label 16 dp bold; 6 dp gaps |
 | Collapsed width budget | text column = content width − hero − 96 − 12. 411 dp: 288 → REST ≈ 124 / GO ≥ 108; 384 dp: 261 → 97 / ≥ 81 (One UI ≈ 245 → 81 / ≥ 65); 360 dp: 237 → 73 / ≥ 57. s21 asserts the title view ≥ 56 dp wide, the pill ≥ 96 × 48 dp, the primary button ≥ 64 dp tall at the full content width, secondary buttons ≥ 56 dp, and the expanded view ≤ 252 dp |
 | Heads-up 7302 | ≤ 88 dp: title / text beside one big button (56 dp tall, ≥ 112 dp wide). The `+30 s` action is carried as a wearable action (`WearableExtender`), so the phone shows only the big button |
+
+## 11. Workout screen (FOCUS-APP, V3-WORKOUT-UX §2, §6.2–6.4)
+
+Frozen by the FOCUS-APP lane. The TypeScript shapes are in `src/native/workoutSession.ts`,
+`src/native/liveActivity.ts` and `src/features/focus/machine.ts`; they match §10 field for field.
+
+### 11.1 Reducer (`machine.ts`)
+
+- Events: `LOG {at, setId?, reps?, source?}`, `SET_NEXT {at, setId?, reps?, weightKg?}`; `UNDO`,
+  `SET_REPS` and `ADJUST_REST` gain an optional `setId`. Constants `LOG_GUARD_MS = UNDO_GUARD_MS =
+  2000`, `SET_WINDOW_MAX_SEC = 90`, `EARLY_SET_EST_SEC = 45`. Exported pure helpers: `goValues(state,
+  set)`, `setStartAt(state, at)`.
+- LOG follows the §2.5 table, plus **row 3b**: in `working`, a LOG within `LOG_GUARD_MS` of
+  `phaseStartedAt` does nothing (a bouncy double tap on "start hold" cannot end the hold at once).
+  The mirror applies the same row.
+- `state.lastLogAt` is set by every LOG that logs a set and by a TAP that ends a set; an undo restores
+  the before-state's value. Every undo entry carries `at` and, for a log, `source`.
+- `SET_NEXT` in `ready` and `working` edits the pending values (as `SET_REPS` / `SET_WEIGHT`); in
+  `rest` it merges into `cursor.next`. `reconcile`, skip and jump in rest drop `next`.
+- `NativeCommand` gains `id?`, `r?`, `w?` (`w: null` = bodyweight); names `log` → LOG, `next` →
+  SET_NEXT (dropped when it carries neither `r` nor `w`); `reps {id}`, `adjustRest {id}`, `undo {id}`
+  pass the id on. The Android parser drops `log` / `next` without an `id`.
+- The `logSet` effect gains `startedAt` (§2.7), written to `WorkoutSet.startedAt`; `restoreSet`
+  clears it. A timed set is `logType === 'duration'` in JS and `step.durationSec != null` natively:
+  the same set unless a timed exercise has no target time at all.
+
+### 11.2 Snapshot and plan fields (all optional)
+
+| Field | Set by `toSessionPlan` / `toSnapshot` |
+|---|---|
+| `plan.notificationStyle`, `debugForceLive`, `garminRecord`, `earbudChime` | the settings of §11.5 |
+| `plan.weekNo` | this lifting workout's number in its week, from 1 |
+| `step.memo` | the station memo "key value" items joined " · ", cut to 40 characters at a word boundary |
+| `step.superset` | the step after a 0 s transition inside a superset group (not a drop set) |
+| `step.targetReps` | the slot's `repMax`; null for a timed set |
+| `step.incrementKg` | the exercise's weight step; null for bodyweight and timed sets |
+| `snapshot.lastLogAt`, `next`, `prCount`, `pausedAt`, `pace` | from the focus state |
+| `snapshot.logged.exerciseIndex`, `reps`, `weightKg`, `source`, `pr`, `moment`, `momentValue` | the logged set; `pr` / `moment*` / `prCount` come from the caller (the moments of §3.6) |
+
+`stepIndex` stays 0 (the plan's steps are the remaining walk from the cursor) and `exerciseSets` is
+always sent: `intro` reads it.
+
+### 11.3 `liveView(plan, snapshot, now)` (`src/features/focus/liveView.ts`)
+
+Output, every key always present: `{state: 'go' | 'rest' | 'working' | 'done', setId,
+loggedSetId, last10, late, intro, nextExercise, started, lastSet, superset, drop, paused, pr,
+undoWindow, justLogged, go: {reps, weightKg} | null, goAt, restLeftMs, lateMs}`; numbers are epoch
+or milliseconds, `null` when they do not apply. Decisions beyond the §2.3 pseudo-code:
+
+- `done` when the phase is `done` or the cursor step is missing; every flag false, all values null.
+- A rest is "zero" when `restSec` is null or ≤ 0, or `restEndsAt` is null: GO at once, never late.
+- `intro` (GO only): `plan.exerciseSets[step.exerciseIndex].done === 0`; without `exerciseSets`,
+  `step.setIndex === 0` and the logged set is not of the same exercise.
+- `undoWindow`: `logged` is set and `0 ≤ now − lastLogAt < 15000`. `justLogged`: `0 ≤ now −
+  lastLogAt < 2000`. Both false in `done`.
+- `lastSet`: `step.kind !== 'warmup' && step.setNo === step.setCount`.
+- `pr`: `logged.pr === true`. `nextExercise` (REST only): `logged.exerciseIndex` is known and differs.
+- `started`: phase `working` on a set that is not timed and not auto-paced (shown as GO).
+  `paused`: WORKING with `pausedAt` set.
+- `go` = `goValues` (null in WORKING and DONE); `goAt` = `restEndsAt` in a rest, `phaseStartedAt` in
+  `ready` and GO · started; `restLeftMs` in REST; `lateMs` = `now − restEndsAt` in GO after a counted
+  rest (`late` when ≥ 1000).
+
+**Fixture** `src/features/focus/__fixtures__/liveView.json`: `{version: 1, constants: {UNDO_WINDOW_MS,
+LOG_GUARD_MS, LAST10_MS, LATE_MS}, plans: {<key>: SessionPlan}, cases: [{name, plan: <key>, snapshot,
+now, expect: <the output above>}]}`. Generated from `liveViewCases.ts` (`UPDATE_FIXTURES=1 npx vitest
+run src/features/focus/liveView.test.ts`); the JS test fails when the file and the generator differ.
+
+### 11.4 Watch keys (`toWatchState`) and commands
+
+- `ot: 1` in every non-idle state. `sk` (exerciseIndex × 100 + setIndex) whenever there is a cursor
+  step (not in `done`). `nr` (the GO target's reps), `gn` (the logged set's number) and `pr: 1` (the
+  logged set is a record) in rest. `mm` (the memo, ≤ 24 characters at a word boundary) in REST · next
+  exercise and GO · intro.
+- `log {sk}` → `{c: 'log', id}`; `nreps {v, sk}` → `{c: 'next', id, r: v}`. `sk` maps to a set id
+  through the plan the phone holds; a key the plan does not know drops the command
+  (`watchCommandToNative(msg, plan)`).
+
+### 11.5 Settings (`@/core/repo`) and repository operations
+
+- `screenAwake: 'smart' | 'always' | 'off'` (default `'smart'`), `notificationStyle: 'auto' | 'card' |
+  'live'` (`'auto'`), `earbudChime` (true), `debugForceLive` (false, hidden), `garminRecord` (true).
+- Migration (§6.4): a stored `screenAwake` wins; otherwise the old `keepScreenOn` true → `'always'`,
+  false → `'off'`, absent → `'smart'`. `keepScreenOn` is always written back as `screenAwake !==
+  'off'`, so an older build and an older backup keep working.
+- `replaceSessionExerciseAt(sessionId, exerciseIndex, exerciseId)` → `{session, undo} | null`;
+  `undoReplaceSessionExercise(undo)`: the open sets come back with their values; sets logged since
+  stay under the new exercise. (The v2 `replaceSessionExercise(sessionId, seId, ex)` is unchanged.)
+- `moveSessionExerciseToEnd(sessionId, exerciseIndex)` → `{session, order} | null` (the whole
+  superset block moves); `restoreSessionExerciseOrder(sessionId, order)`.
+
+### 11.6 Live activity (`src/native/liveActivity.ts`)
+
+`getLiveActivity()` → `{available, start(a), update(a), stop(sid), drain(), addListener(cb)}` over the
+§10.4 plugin methods; a web no-op elsewhere. Calls never reject; `drain()` parses defensively.

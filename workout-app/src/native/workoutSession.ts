@@ -19,11 +19,11 @@
  * The Android implementation registers a Capacitor plugin named 'WorkoutSession' (owner: NATIVE)
  * and replaces `webWorkoutSession` via `getWorkoutSession()`; keep this interface.
  */
-import type { Locale, LocalizedText, SetKind, Units } from '@/core/types'
-import type { FocusPhase, NativeCommand } from '@/features/focus/machine'
+import type { Locale, LocalizedText, NotificationStyle, SetKind, Units } from '@/core/types'
+import type { FocusPhase, LogSource, NativeCommand, NextTarget } from '@/features/focus/machine'
 import { detectAndroidWorkoutSession } from './workoutSession.android'
 
-export type { NativeCommand, NativeCommandName } from '@/features/focus/machine'
+export type { LogSource, NativeCommand, NativeCommandName, NextTarget } from '@/features/focus/machine'
 
 /** The Connect IQ watch app id (manifest.xml `application id`, phone side `IQApp`). */
 export const CONNECT_IQ_APP_ID = 'd486cfd7-3e24-43ad-9edf-33c6edf910d5'
@@ -60,6 +60,15 @@ export interface SessionPlanStep {
    * superset partner / drop set). The last step's value is 0.
    */
   restAfterSec: number
+  /* ── v3 (V3-WORKOUT-UX §6.2, docs/V3-CONTRACTS.md §10; all optional for older prefs) ── */
+  /** The lifter's station memo of the exercise: its items "key value" joined " · ", at most 40 characters. */
+  memo?: string
+  /** The transition INTO this step is 0 s inside a superset group (not a drop set). */
+  superset?: boolean
+  /** The top of the slot's rep range: the "only n reps" fallback when the GO target has no reps. Null for timed sets. */
+  targetReps?: number | null
+  /** The weight step of the exercise, kg (GO · intro weight actions); null for bodyweight and timed sets. */
+  incrementKg?: number | null
 }
 
 export interface SessionPlan {
@@ -89,8 +98,21 @@ export interface SessionPlan {
   /**
    * Optional (additive): per exercise in plan order, the sets not skipped and the sets logged.
    * Android 16 sizes its progress segments with it; without it native derives them from `steps`.
+   * v3: `liveView` reads `done` of the cursor step's exercise for GO · intro (native adds the steps
+   * its mirror logged since).
    */
   exerciseSets?: Array<{ total: number; done: number }>
+  /* ── v3 (V3-WORKOUT-UX §6.2, docs/V3-CONTRACTS.md §10; optional for older prefs) ── */
+  /** Settings.notificationStyle: the CLASSIC / LIVE choice of §4.2. Absent = 'auto'. */
+  notificationStyle?: NotificationStyle
+  /** Hidden developer switch: post LIVE even when canPostPromotedNotifications() is false (§4.2). */
+  debugForceLive?: boolean
+  /** Settings.garminRecord: the watch should record; drives "השעון לא מקליט" (§4.6). */
+  garminRecord?: boolean
+  /** Settings.earbudChime: one rest-end chime in the earbuds on route NONE (§4.10). */
+  earbudChime?: boolean
+  /** This workout's number in the week (1 = the first lifting workout of the week), for the DONE text. */
+  weekNo?: number
 }
 
 /** The live cursor (sent on every change). */
@@ -116,12 +138,46 @@ export interface SessionSnapshot {
    * (additive) `durationSec`: the time held when that set is timed (a `duration` exercise), null /
    * absent otherwise or when unknown. The watch shows it in place of the reps row.
    */
-  logged: { setId: string; exercise: LocalizedText; setNo: number; setCount: number; durationSec?: number | null } | null
+  logged: SnapshotLogged | null
   setsDone: number
   setsTotal: number
   /** Exercise number of the cursor (1-based). */
   exerciseNo: number
   updatedAt: number
+  /* ── v3 (V3-WORKOUT-UX §2.5–2.6, §6.2, docs/V3-CONTRACTS.md §10; optional for older prefs) ── */
+  /** When the newest set was logged (LOG, or a finish), epoch ms: the 2 s LOG guard and `justLogged`. */
+  lastLogAt?: number | null
+  /** Rest only: the lifter's change to the upcoming set's target (GO), not logged yet (`goValues`). */
+  next?: NextTarget | null
+  /** Records set in this workout so far (the DONE text). */
+  prCount?: number
+  /** Phase 4 (V3-SPEC §9.4): the auto-paced hold or rest is paused since then. */
+  pausedAt?: number | null
+  /** Phase 4 (V3-SPEC §9.4): 'auto' paces holds and rests by themselves (a reps set in working is then WORKING, not GO · started). Absent = manual. */
+  pace?: 'manual' | 'auto'
+}
+
+/** The set just logged, as the snapshot carries it (rest; and GO after a 0 s transition). */
+export interface SnapshotLogged {
+  setId: string
+  exercise: LocalizedText
+  setNo: number
+  setCount: number
+  /** The time held when that set is timed; null / absent otherwise or when unknown. */
+  durationSec?: number | null
+  /* ── v3 ── */
+  /** Its exercise's index in the plan (REST · next exercise: it differs from the cursor step's). */
+  exerciseIndex?: number
+  /** Its logged reps and load (the card's "set 2: only 7" and "8 reps logged"). */
+  reps?: number | null
+  weightKg?: number | null
+  /** It is a record (the app's rules, after the plausibility check). */
+  pr?: boolean
+  /** What it beat: a record, more reps or more load than last time (§3.6), with the difference. */
+  moment?: 'pr' | 'moreReps' | 'moreKg' | null
+  momentValue?: number
+  /** Where its LOG came from. */
+  source?: LogSource
 }
 
 /* ───────────────────────── Bridge ───────────────────────── */
@@ -142,7 +198,34 @@ export interface WorkoutSessionPermissions {
   notifications: 'granted' | 'denied' | 'prompt'
   /** Promoted ongoing notification / Live Updates (Android 16+), when the system lets the app ask. */
   promoted?: 'granted' | 'denied' | 'unsupported'
+  /** v3: what the workout card is shown as right now (§4.2): a promoted Live Update, the colour card, or none. */
+  liveCard?: LiveCard
 }
+
+/** v3 (§4.2): how the workout card is rendered right now. */
+export type LiveCard = 'promoted' | 'classic' | 'none'
+
+/**
+ * v3 (§4.12, docs/V3-CONTRACTS.md §10.3): what native holds for JS after a process restart or a
+ * native save: the plan and the snapshot JS last sent, and every command JS has not acknowledged
+ * (oldest first, not marked delivered). `active`: a live (not saved) session is held.
+ * `pendingSave`: the workout was saved natively (the DONE card's Save, its dismissal, 10 min in
+ * DONE, or the stale alarm) and waits for JS to replay `commands` onto `snapshot`, write the sets
+ * and finish the session, then `stop({ reason: 'save', nativeSeq })`.
+ */
+export interface RestoredSession {
+  active: boolean
+  pendingSave: boolean
+  sessionId: string | null
+  plan: SessionPlan | null
+  snapshot: SessionSnapshot | null
+  commands: NativeCommand[]
+  /** When the native save ran (epoch ms), or null. */
+  savedAt: number | null
+}
+
+/** Why the session stops (`stop()`): the watch's idle `ls` / `le` after a save or a discard. */
+export type StopReason = 'save' | 'discard' | 'end'
 
 export interface WorkoutSessionEventPayload {
   /** The commands just queued (also kept in the queue until `drainEvents`). */
@@ -160,8 +243,13 @@ export interface WorkoutSessionBridge {
   start(plan: SessionPlan, snapshot: SessionSnapshot): Promise<void>
   /** New cursor along the current plan. */
   update(snapshot: SessionSnapshot): Promise<void>
-  /** Ends the service, removes the notifications, releases the MediaSession / watch. */
-  stop(): Promise<void>
+  /**
+   * Ends the service, removes the notifications, releases the MediaSession / watch. v3: `reason`
+   * goes to the watch as the idle `ls` / `le` (contract §10.6), and `nativeSeq` acknowledges the
+   * queue: native clears it only when `nativeSeq` covers the last queued command, otherwise it keeps
+   * the commands for `restore()` (§4.12, contract §10.3).
+   */
+  stop(opts?: { reason?: StopReason; nativeSeq?: number }): Promise<void>
   /** Returns AND clears the persisted command queue (oldest first). */
   drainEvents(): Promise<NativeCommand[]>
   /** Commands handled natively while the bridge is alive (same entries stay queued until drained). */
@@ -174,6 +262,17 @@ export interface WorkoutSessionBridge {
   /** Opens the Connect IQ store page of the watch app (or Garmin Connect) when possible. */
   openGarminApp?(): Promise<void>
   requestPermissions(): Promise<WorkoutSessionPermissions>
+  /* ── v3 (V3-WORKOUT-UX §6.2) ── */
+  /** Re-posts the card from the current frame (the app came to the foreground; a setting changed): no state change. */
+  refreshCard(): Promise<{ liveCard: LiveCard }>
+  /** Opens the system's Live Updates page for Spotter (falls back to its notification settings). */
+  openPromotionSettings(): Promise<{ opened: boolean }>
+  /** Opens the system settings (the Samsung lock-screen tip: no public intent opens the lock-screen style). */
+  openSettings(): Promise<{ opened: boolean }>
+  /** What native holds (process restart, native save). Never rejects: nothing held → empty. */
+  restore(): Promise<RestoredSession>
+  /** The card's rendering changed (`liveCard`). */
+  addCardListener(cb: (e: { liveCard: LiveCard }) => void): Promise<WorkoutSessionListener>
 }
 
 /** Default: nothing native (web, iOS, unit tests). */
@@ -194,7 +293,22 @@ export const webWorkoutSession: WorkoutSessionBridge = {
     return { state: 'unavailable' }
   },
   async requestPermissions() {
-    return { notifications: 'denied', promoted: 'unsupported' }
+    return { notifications: 'denied', promoted: 'unsupported', liveCard: 'none' }
+  },
+  async refreshCard() {
+    return { liveCard: 'none' }
+  },
+  async openPromotionSettings() {
+    return { opened: false }
+  },
+  async openSettings() {
+    return { opened: false }
+  },
+  async restore() {
+    return { active: false, pendingSave: false, sessionId: null, plan: null, snapshot: null, commands: [], savedAt: null }
+  },
+  async addCardListener() {
+    return { async remove() {} }
   },
 }
 
@@ -259,16 +373,49 @@ export interface WatchStateMessage {
   wt: number
   /** FocusState.rev (the watch echoes it in commands). */
   rv: number
+  /* ── v3 (V3-WORKOUT-UX §2.8; still `p: 1`, every key optional) ── */
+  /** One tap: the phone takes `log` and `nreps` (the v3 button map). In every non-idle state. */
+  ot?: 1
+  /** Station memo of the cursor set, in REST · next exercise and GO · intro; at most 24 characters. */
+  mm?: string
+  /** The set just logged is a record. */
+  pr?: 1
+  /** Rest states: the reps of the GO target (what START would log). */
+  nr?: number
+  /** Rest states: the set number of the logged set ("סט 2 · נרשמו 8"). */
+  gn?: number
+  /** Step key of the set the screen is about: exerciseIndex × 100 + setIndex. Every state with a cursor set (not done). */
+  sk?: number
+  /* ── v3 idle after a session ends (docs/V3-CONTRACTS.md §10.6; sent by the companion, not by toWatchState) ── */
+  /** The session id that just ended (10 minutes after it). */
+  ls?: string
+  /** How it ended. */
+  le?: 'save' | 'discard'
 }
 
-/** watch → phone: a button press. c: start | finish | skip (= end rest) | reps (v = absolute) | undo | end. */
+/** Step key of a plan step (`sk`, V3-SPEC §5.2): exerciseIndex × 100 + setIndex. */
+export const stepKey = (step: Pick<SessionPlanStep, 'exerciseIndex' | 'setIndex'>) => step.exerciseIndex * 100 + step.setIndex
+
+/** The set id a step key names in the plan, or null (a stale watch: the command is dropped). */
+export function setIdForStepKey(plan: Pick<SessionPlan, 'steps'> | null | undefined, sk: unknown): string | null {
+  if (!plan || typeof sk !== 'number' || !Number.isInteger(sk) || sk < 0) return null
+  return plan.steps.find((x) => stepKey(x) === sk)?.setId ?? null
+}
+
+/**
+ * watch → phone: a button press. c: start | finish | skip (= end rest) | reps (v = absolute) | undo | end.
+ * v3 (only after a state with `ot`): log (START: LOG of the set `sk` names) and nreps (UP / DOWN in
+ * GO: v = the GO target's absolute reps for the set `sk`).
+ */
 export interface WatchCommandMessage {
   t: 'cmd'
   p: 1
-  c: 'start' | 'finish' | 'skip' | 'reps' | 'undo' | 'end'
+  c: 'start' | 'finish' | 'skip' | 'reps' | 'undo' | 'end' | 'log' | 'nreps'
   v?: number
   /** The `rv` of the state the watch showed. */
   rv: number
+  /** v3 `log` / `nreps`: the step key of the set the watch showed. */
+  sk?: number
 }
 
 /** watch → phone on app start: asks for a 'state' message. */
@@ -284,8 +431,12 @@ export interface WatchByeMessage {
   p: 1
 }
 
-/** How the phone turns a watch command into a queued native command (seq / at assigned by the queue). */
-export function watchCommandToNative(msg: WatchCommandMessage): Pick<NativeCommand, 'c' | 'v'> | null {
+/**
+ * How the phone turns a watch command into a queued native command (seq / at assigned by the
+ * queue). `log` / `nreps` name their set by `sk`, mapped through the plan: a key the plan does not
+ * know (a stale watch) drops the command, so it can never log another set.
+ */
+export function watchCommandToNative(msg: WatchCommandMessage, plan?: Pick<SessionPlan, 'steps'> | null): Pick<NativeCommand, 'c' | 'v' | 'id' | 'r'> | null {
   switch (msg.c) {
     case 'start':
     case 'finish':
@@ -296,5 +447,15 @@ export function watchCommandToNative(msg: WatchCommandMessage): Pick<NativeComma
       return { c: 'endRest' }
     case 'reps':
       return typeof msg.v === 'number' ? { c: 'reps', v: msg.v } : null
+    case 'log': {
+      const id = setIdForStepKey(plan, msg.sk)
+      return id ? { c: 'log', id } : null
+    }
+    case 'nreps': {
+      const id = setIdForStepKey(plan, msg.sk)
+      return id && typeof msg.v === 'number' && Number.isFinite(msg.v) && msg.v >= 0 ? { c: 'next', id, r: Math.round(msg.v) } : null
+    }
+    default:
+      return null
   }
 }
