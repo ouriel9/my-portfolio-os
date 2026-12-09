@@ -50,6 +50,7 @@ import {
   applyOverrides,
   createDrainer,
   createTapGuard,
+  createVisibleGuard,
   exerciseGhosts,
   followLoggedValues,
   followOutsideLogs,
@@ -58,6 +59,7 @@ import {
   followTargets,
   inFlightLogs,
   isPartialSnapshot,
+  logAction,
   nativePush,
   overrideOf,
   restMetaFor,
@@ -122,6 +124,12 @@ export interface FocusController {
   dispatch: (action: FocusAction) => void
   /** The big button: TAP, ignored within 350 ms of the last accepted tap (double taps). */
   tap: () => boolean
+  /**
+   * v3 (V3-WORKOUT-UX §2.5, §3.9): the one-action button. LOG of the set on screen (its id, source
+   * 'app'), ignored within 500 ms of the page becoming visible and within 350 ms of the last tap.
+   * False = ignored (or nothing to log).
+   */
+  log: () => boolean
   /**
    * The tap guard alone (consumes the window): for a big-button press the screen handles itself
    * (finish workout, the weight prompt) before dispatching. False = ignore this press.
@@ -442,6 +450,12 @@ export function useFocusController(session: Session): FocusController {
 
   /* ── effects queue ── */
   const guard = useRef(createTapGuard(350)).current
+  const visibleGuard = useRef(createVisibleGuard()).current
+  useEffect(() => {
+    const onVisible = () => document.visibilityState === 'visible' && visibleGuard.visible(performance.now())
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [visibleGuard])
   const effectsChain = useRef<Promise<void>>(Promise.resolve())
 
   const perform = useCallback(
@@ -538,6 +552,15 @@ export function useFocusController(session: Session): FocusController {
     run({ type: 'TAP', at: Date.now() })
     return true
   }, [guard, run])
+
+  const log = useCallback(() => {
+    const now = performance.now()
+    if (!visibleGuard.accept(now)) return false
+    const action = logAction(stateRef.current)
+    if (!action || !guard.tryTap(now)) return false
+    run({ ...action, at: Date.now() })
+    return true
+  }, [guard, visibleGuard, run])
 
   const editSet = useCallback(
     (setId: string, values: Partial<FocusValues>) => {
@@ -724,6 +747,7 @@ export function useFocusController(session: Session): FocusController {
     sets,
     dispatch,
     tap,
+    log,
     acceptTap,
     undoChip,
     dismissUndo,

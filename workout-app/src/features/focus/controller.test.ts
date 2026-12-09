@@ -1,6 +1,19 @@
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { FormaDB } from '@/core/db'
+import * as repo from '@/core/repo'
 import type { Program, Session, SessionExercise, SetKind, WorkoutSet } from '@/core/types'
+import type { RestoredSession } from '@/native/workoutSession'
 import {
+  PLAN_UNDO_LIMIT,
+  VISIBLE_GUARD_MS,
+  ackSeq,
+  createVisibleGuard,
+  logAction,
+  nextUndo,
+  pendingSaveEvents,
+  pushPlanUndo,
+  type NextUndo,
+  type PlanUndoEntry,
   addOverride,
   applyOverrides,
   createDrainer,
@@ -38,6 +51,7 @@ import {
   type FocusEvent,
   type FocusPlan,
   type FocusState,
+  type FocusUndoEntry,
   type FocusValues,
   type NativeCommand,
 } from './machine'
@@ -821,5 +835,164 @@ describe('dropOverrides (a failed write)', () => {
     const out = dropOverrides(m, ['a'])
     expect([...out.keys()]).toEqual(['b'])
     expect(dropOverrides(m, ['x'])).toBe(m)
+  })
+})
+
+/* ───────── v3 (V3-WORKOUT-UX §2.5, §3.8, §3.9, §4.12) ───────── */
+
+describe('v3 guards and the app LOG', () => {
+  it('ignores the primary button for 500 ms after the page becomes visible', () => {
+    const g = createVisibleGuard()
+    expect(g.accept(0)).toBe(true) // never hidden: accepts
+    g.visible(1_000)
+    expect(g.accept(1_499)).toBe(false)
+    expect(g.accept(1_500)).toBe(true)
+    expect(VISIBLE_GUARD_MS).toBe(500)
+  })
+
+  it('the app LOG names the set on screen, nothing once done', () => {
+    const plan = buildPlan({
+      session: { id: 's', startedAt: 0, title: 'A', exercises: [{ id: 'e', exerciseId: 'e', repMin: 8, repMax: 12, restSec: 60, supersetGroup: null }] },
+      sets: [{ id: 'x1', sessionId: 's', sessionExerciseId: 'e', exerciseId: 'e', index: 0, kind: 'normal', weightKg: 50, reps: 8, done: false, completedAt: 0, createdAt: 0 }],
+      exercise: () => ({ name: { he: 'א', en: 'A' }, logType: 'weight_reps' }),
+      ghosts: {},
+    })
+    const s = initFocusState(plan, 1_000)
+    expect(logAction(s)).toEqual({ type: 'LOG', setId: 'x1', source: 'app' })
+    expect(logAction(null)).toBeNull()
+    expect(logAction({ ...s, cursor: { ...s.cursor, phase: 'done' } })).toBeNull()
+  })
+})
+
+describe('plan undo (AC-U14)', () => {
+  let d: FormaDB
+  let n = 0
+  beforeEach(async () => {
+    d = new FormaDB(`controller-plan-undo-${n++}`)
+    await d.open()
+  })
+  const program = (): Program => ({
+    id: 'p',
+    name: 'AB',
+    createdAt: 0,
+    updatedAt: 0,
+    workouts: [
+      {
+        id: 'A',
+        name: 'A',
+        exercises: [
+          { id: 'slot1', exerciseId: 'barbell-bench-press', sets: 3, repMin: 6, repMax: 10, restSec: 150 },
+          { id: 'slot2', exerciseId: 'pec-deck', sets: 2, repMin: 10, repMax: 15, restSec: 90 },
+          { id: 'slot3', exerciseId: 'lateral-raise', sets: 2, repMin: 12, repMax: 15, restSec: 60 },
+        ],
+      },
+    ],
+  })
+  const machineEntry = (at?: number): FocusUndoEntry => ({ before: {} as FocusUndoEntry['before'], logged: [], drafts: {}, ...(at != null ? { at } : {}) })
+
+  it('Replace then undo restores the original exercise id for the unlogged sets', async () => {
+    const p = program()
+    const s = await repo.startSession({ program: p, workout: p.workouts[0] }, d)
+    const bench = (await repo.getSessionSets(s.id, d)).filter((x) => x.exerciseId === 'barbell-bench-press')
+    await repo.toggleSetDone(bench[0].id, { weightKg: 80, reps: 8 }, d)
+    const r = await repo.replaceSessionExerciseAt(s.id, 0, 'dumbbell-bench-press', d)
+    expect((await d.sets.get(bench[1].id))!.exerciseId).toBe('dumbbell-bench-press')
+    let stack: PlanUndoEntry[] = []
+    stack = pushPlanUndo(stack, { at: 5_000, kind: 'replace', inverse: () => repo.undoReplaceSessionExercise(r!.undo, d) })
+    const next = nextUndo({ history: [machineEntry(4_000)] }, stack)
+    expect(next).toMatchObject({ from: 'plan', alsoMachine: false })
+    await (next as Extract<NextUndo, { from: 'plan' }>).entry.inverse()
+    const after = await repo.getSessionSets(s.id, d)
+    for (const x of bench) expect(after.find((y) => y.id === x.id)!.exerciseId).toBe('barbell-bench-press')
+    expect((await d.sessions.get(s.id))!.exercises).toEqual(s.exercises)
+  })
+
+  it('Later then undo restores the order', async () => {
+    const p = program()
+    const s = await repo.startSession({ program: p, workout: p.workouts[0] }, d)
+    const moved = await repo.moveSessionExerciseToEnd(s.id, 0, d)
+    expect(moved!.session.exercises.map((e) => e.exerciseId)).toEqual(['pec-deck', 'lateral-raise', 'barbell-bench-press'])
+    const stack = pushPlanUndo([], { at: 7_000, kind: 'later', inverse: () => repo.restoreSessionExerciseOrder(s.id, moved!.order, d), machineAt: 7_000 })
+    // Later's own JUMP_TO carries the same time: undone with it.
+    const next = nextUndo({ history: [machineEntry(7_000)] }, stack)
+    expect(next).toMatchObject({ from: 'plan', alsoMachine: true })
+    await (next as Extract<NextUndo, { from: 'plan' }>).entry.inverse()
+    expect((await d.sessions.get(s.id))!.exercises.map((e) => e.exerciseId)).toEqual(['barbell-bench-press', 'pec-deck', 'lateral-raise'])
+  })
+
+  it('the undo button picks the newest of the two stacks', () => {
+    const plan: PlanUndoEntry = { at: 5_000, kind: 'replace', inverse: async () => undefined }
+    expect(nextUndo({ history: [machineEntry(6_000)] }, [plan])).toMatchObject({ from: 'machine' })
+    expect(nextUndo({ history: [machineEntry(4_000)] }, [plan])).toMatchObject({ from: 'plan', alsoMachine: false })
+    expect(nextUndo({ history: [machineEntry()] }, [plan])).toMatchObject({ from: 'plan' }) // a pre-v3 entry is older
+    expect(nextUndo({ history: [] }, [plan])).toMatchObject({ from: 'plan', alsoMachine: false })
+    expect(nextUndo({ history: [machineEntry(1)] }, [])).toMatchObject({ from: 'machine' })
+    expect(nextUndo({ history: [] }, [])).toBeNull()
+    expect(nextUndo(null, [])).toBeNull()
+  })
+
+  it('keeps the newest five plan undos', () => {
+    let stack: PlanUndoEntry[] = []
+    for (let i = 0; i < 7; i++) stack = pushPlanUndo(stack, { at: i, kind: 'later', inverse: async () => undefined })
+    expect(stack.map((e) => e.at)).toEqual([2, 3, 4, 5, 6])
+    expect(PLAN_UNDO_LIMIT).toBe(5)
+  })
+})
+
+describe('pending native save (§4.12)', () => {
+  const restored = (over: Partial<RestoredSession> = {}): RestoredSession => ({
+    active: false,
+    pendingSave: true,
+    sessionId: 's',
+    plan: null,
+    snapshot: null,
+    commands: [
+      { c: 'log', id: 'b1', at: 10_000, seq: 4, source: 'notification' },
+      { c: 'log', id: 'b2', at: 80_000, seq: 5, source: 'notification' },
+    ],
+    savedAt: 90_000,
+    ...over,
+  })
+
+  it('replays the queued presses, then finishes, for this session only', () => {
+    expect(pendingSaveEvents(restored(), 's', 99)).toEqual([
+      { type: 'NATIVE', commands: restored().commands, at: 99 },
+      { type: 'FINISH', at: 99 },
+    ])
+    expect(pendingSaveEvents(restored({ commands: [] }), 's', 99)).toEqual([{ type: 'FINISH', at: 99 }])
+    expect(pendingSaveEvents(restored(), 'other', 99)).toBeNull()
+    expect(pendingSaveEvents(restored({ pendingSave: false }), 's', 99)).toBeNull()
+    expect(pendingSaveEvents(null, 's', 99)).toBeNull()
+  })
+
+  it('acknowledges up to the newest seq it saw', () => {
+    expect(ackSeq({ nativeSeq: 3 }, restored())).toBe(5)
+    expect(ackSeq({ nativeSeq: 9 }, restored())).toBe(9)
+    expect(ackSeq({ nativeSeq: 2 }, null)).toBe(2)
+  })
+
+  it('the replay through the reducer logs both sets and ends in done', () => {
+    const plan = buildPlan({
+      session: {
+        id: 's',
+        startedAt: 0,
+        title: 'A',
+        exercises: [{ id: 'e', exerciseId: 'e', repMin: 8, repMax: 12, restSec: 60, supersetGroup: null }],
+      },
+      sets: ['b1', 'b2'].map((id, index) => ({ id, sessionId: 's', sessionExerciseId: 'e', exerciseId: 'e', index, kind: 'normal' as const, weightKg: 50, reps: 8, done: false, completedAt: 0, createdAt: 0 })),
+      exercise: () => ({ name: { he: 'א', en: 'A' }, logType: 'weight_reps' }),
+      ghosts: {},
+    })
+    let s = initFocusState(plan, 1)
+    const effects: FocusEffect[] = []
+    for (const ev of pendingSaveEvents(restored(), 's', 99_000)!) {
+      const r = focusReducer(plan, s, ev)
+      s = r.state
+      effects.push(...r.effects)
+    }
+    expect(effects.filter((e) => e.type === 'logSet').map((e) => (e as Extract<FocusEffect, { type: 'logSet' }>).setId)).toEqual(['b1', 'b2'])
+    expect(effects.some((e) => e.type === 'finish')).toBe(true)
+    expect(s.cursor.phase).toBe('done')
+    expect(ackSeq(s, restored())).toBe(5)
   })
 })

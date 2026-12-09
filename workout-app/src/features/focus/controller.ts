@@ -27,10 +27,12 @@ import {
   type FocusEvent,
   type FocusPlan,
   type FocusState,
+  type FocusUndoEntry,
   type FocusValues,
   type NativeCommand,
   type PlanSet,
 } from './machine'
+import type { RestoredSession } from '@/native/workoutSession'
 
 /* ───────────────────────── Ghosts (= classic logger) ───────────────────────── */
 
@@ -557,6 +559,93 @@ export function createTapGuard(windowMs = 350) {
       return true
     },
   }
+}
+
+/* ───────────────────────── v3: one action, guards, plan undo (V3-WORKOUT-UX §3.8–3.9) ───────────────────────── */
+
+/** The primary button ignores taps this long after the page becomes visible (§3.9). */
+export const VISIBLE_GUARD_MS = 500
+
+/**
+ * The primary button's guard after the page becomes visible: a tap that woke the screen, or a
+ * pocket tap as the app comes back, does nothing for VISIBLE_GUARD_MS. Starts accepting.
+ */
+export function createVisibleGuard(windowMs = VISIBLE_GUARD_MS) {
+  let visibleAt = Number.NEGATIVE_INFINITY
+  return {
+    /** The page became visible at `now` (visibilitychange, resume). */
+    visible(now: number) {
+      visibleAt = now
+    },
+    accept(now: number): boolean {
+      return now - visibleAt >= windowMs
+    },
+  }
+}
+
+/**
+ * The app's LOG (§2.5): always with the set the screen shows, so a press that lands after a
+ * native press moved the cursor is a no-op instead of logging the next set. Null in done.
+ */
+export function logAction(state: FocusState | null): Omit<Extract<FocusEvent, { type: 'LOG' }>, 'at'> | null {
+  if (!state || state.cursor.phase === 'done' || !state.cursor.setId) return null
+  return { type: 'LOG', setId: state.cursor.setId, source: 'app' }
+}
+
+/** Replace and Later are undone by the controller, not the machine (§3.8): at most this many. */
+export const PLAN_UNDO_LIMIT = 5
+
+export interface PlanUndoEntry {
+  /** When the change was made (epoch ms); compared with the machine's undo entries. */
+  at: number
+  kind: 'replace' | 'later'
+  /** The inverse: a repository write (undoReplaceSessionExercise / restoreSessionExerciseOrder). */
+  inverse: () => Promise<unknown>
+  /** Later also jumps (`JUMP_TO`): the `at` of that machine entry, undone together with this one. */
+  machineAt?: number
+}
+
+/** Pushes an entry, keeping the newest PLAN_UNDO_LIMIT. */
+export function pushPlanUndo(stack: readonly PlanUndoEntry[], entry: PlanUndoEntry): PlanUndoEntry[] {
+  return [...stack, entry].slice(-PLAN_UNDO_LIMIT)
+}
+
+export type NextUndo = { from: 'machine'; entry: FocusUndoEntry } | { from: 'plan'; entry: PlanUndoEntry; alsoMachine: boolean } | null
+
+/**
+ * What the undo button undoes: the newest entry of the two stacks by `at` (§3.8). A machine entry
+ * from before v3 has no `at` and counts as older; on a tie the plan entry wins (Later's own jump
+ * carries the same time and goes with it: `alsoMachine`).
+ */
+export function nextUndo(state: Pick<FocusState, 'history'> | null, planUndo: readonly PlanUndoEntry[]): NextUndo {
+  const m = state?.history[state.history.length - 1]
+  const p = planUndo[planUndo.length - 1]
+  if (!p) return m ? { from: 'machine', entry: m } : null
+  const mAt = m?.at ?? Number.NEGATIVE_INFINITY
+  if (m && mAt > p.at) return { from: 'machine', entry: m }
+  return { from: 'plan', entry: p, alsoMachine: m != null && p.machineAt != null && m.at === p.machineAt }
+}
+
+/* ───────────────────────── v3: the pending native save (§4.12) ───────────────────────── */
+
+/**
+ * After a native save (the DONE card's Save, its dismissal, 10 min in DONE, the stale alarm), JS
+ * replays the queued presses onto its own state, writes the sets and finishes the session, then
+ * acknowledges with `stop({ reason: 'save', nativeSeq })`. The events to run, in order, or null
+ * when the restore is not a pending save of this session. Commands already applied (seq at or
+ * below the state's nativeSeq) are skipped by the reducer itself.
+ */
+export function pendingSaveEvents(restored: RestoredSession | null, sessionId: string, at: number): FocusEvent[] | null {
+  if (!restored?.pendingSave || restored.sessionId !== sessionId) return null
+  const events: FocusEvent[] = []
+  if (restored.commands.length) events.push({ type: 'NATIVE', commands: restored.commands, at })
+  events.push({ type: 'FINISH', at })
+  return events
+}
+
+/** The `nativeSeq` that acknowledges everything a restore handed over (the newest seq it saw). */
+export function ackSeq(state: Pick<FocusState, 'nativeSeq'>, restored: Pick<RestoredSession, 'commands'> | null): number {
+  return Math.max(state.nativeSeq, ...(restored?.commands ?? []).map((c) => c.seq))
 }
 
 /* ───────────────────────── Native drain ───────────────────────── */
