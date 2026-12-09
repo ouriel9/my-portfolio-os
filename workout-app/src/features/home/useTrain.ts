@@ -20,7 +20,7 @@ import { isLifting } from '@/core/kinds'
 import { getRecentSessionsForExercise, getSettings } from '@/core/repo'
 import { estimateSessionEnergy, linkedWarmupSec } from '@/core/energy'
 import type { SessionSets } from '@/core/progression'
-import type { Activity, Program, Session, Settings, WorkoutSet } from '@/core/types'
+import type { Activity, Program, Session, Settings, StretchRoutine, WorkoutSet } from '@/core/types'
 import { mainWorkingLoad } from '@/features/workout/suggest'
 import { weekStartFor } from '@/features/progress/lib/weeks'
 import { keepActiveRecord, loadActiveHistory } from '@/features/schedule/history'
@@ -65,6 +65,8 @@ export interface TrainSnapshot {
   activities: Activity[]
   /** v3: the live phone-timer activity and its pauses (the Train live card), or null. */
   live: { activity: Activity; state: LiveActivityState } | null
+  /** v3 (phase 4): the stretch routines (their weekday slots for the strip, today's card). Oldest first. */
+  routines: StretchRoutine[]
 }
 
 const lite = (s: Session): SessionLite => ({
@@ -149,6 +151,7 @@ async function loadTrain(): Promise<TrainSnapshot> {
   const activities = await activitiesInRange(Math.min(weekStart, recentStart), addDays(startOfDay(now), 1))
   const liveActivity = await getLiveActivity()
   const live = liveActivity ? { activity: liveActivity, state: await getLiveState(liveActivity.id) } : null
+  const routines = (await db.routines.toArray()).sort((a, b) => a.createdAt - b.createdAt)
   return {
     settings,
     program,
@@ -164,6 +167,7 @@ async function loadTrain(): Promise<TrainSnapshot> {
     starts,
     activities,
     live,
+    routines,
   }
 }
 
