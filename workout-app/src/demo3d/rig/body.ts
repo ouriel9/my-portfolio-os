@@ -19,6 +19,7 @@ import {
   type V3,
   clamp,
   cross,
+  dirToWorld,
   dot,
   frameToMatrixArray,
   normalize,
@@ -27,6 +28,7 @@ import {
   signedAngle,
   smoothstep,
   sub,
+  toWorld,
 } from './math'
 import {
   ARM_PROFILE,
@@ -42,6 +44,10 @@ import {
   sampleTorso,
 } from './proportions'
 import { type HandShape, type Side, type SolvedPose, SIDES, solvePose } from './pose'
+import { type Candidate, CandidateStore, assignSlots, candidatesAt, reliefAt } from '../anatomy/bake'
+import { buildSheet, type Sheet } from '../anatomy/sheet'
+import { sideMuscles } from '../anatomy/ids'
+import type { AnatSegment } from '@/data/anatomy/muscles'
 
 /* ───────────────────────── Bones ───────────────────────── */
 
@@ -151,9 +157,10 @@ interface Patch {
 const UA = UPPER_ARM
 const TH = THIGH
 const PATCHES: Patch[] = [
-  // chest
-  { m: 'chest', space: 'torso', y: 0.352, ang: 27, w: 0.078, h: 0.06, tilt: -10, amp: 0.009 },
-  { m: 'upper-chest', space: 'torso', y: 0.43, ang: 30, w: 0.07, h: 0.036, tilt: 12, amp: 0.006 },
+  // chest: highlight weights only. Its relief comes from the pectoralis major sheet's belly profile
+  // (V3-SPEC §8.1: the belly profile replaces the hand-placed muscle patches; bony landmarks stay).
+  { m: 'chest', space: 'torso', y: 0.352, ang: 27, w: 0.078, h: 0.06, tilt: -10, amp: 0 },
+  { m: 'upper-chest', space: 'torso', y: 0.43, ang: 30, w: 0.07, h: 0.036, tilt: 12, amp: 0 },
   // abs
   { m: 'abs', space: 'torso', y: 0.302, ang: 9, w: 0.028, h: 0.026, amp: 0.0045 },
   { m: 'abs', space: 'torso', y: 0.247, ang: 9, w: 0.028, h: 0.026, amp: 0.0045 },
@@ -300,11 +307,54 @@ function patchesFor(space: PatchSpace, side: Side): PatchFrame[] {
   return PATCH_FRAMES[key]
 }
 
+/* ───────────────────────── Anatomy bake ───────────────────────── */
+
+/**
+ * The anatomy bake (V3-SPEC §8.1, `../anatomy/bake.ts`): the muscle sheets in the bind pose, built once
+ * with the geometry. `anatomyBakeStats` reports how long it took (dev harness, budget 200 ms on the
+ * owner's phone, §8.6).
+ */
+export interface AnatomyBakeStats {
+  /** Total bake time in ms (sheets + projection + relief + slots). */
+  ms: number
+  sheetsMs: number
+  projectMs: number
+  slotsMs: number
+  /** Skin vertices inside each muscle's outline (weight ≥ 0.5), by muscle id. */
+  covered: Record<number, number>
+  conflicts: [number, number][]
+  /** The whole mannequin geometry build, anatomy included (ms). */
+  buildMs: number
+}
+let bakeStats: AnatomyBakeStats | null = null
+export const anatomyBakeStats = (): AnatomyBakeStats | null => bakeStats
+
+let bakedSheets: Sheet[] = []
+/** The bind-pose sheets of the last bake (dev overlay, tests). Empty before the first build. */
+export const anatomySheets = (): readonly Sheet[] => bakedSheets
+/** Bind-pose length and width of each baked sheet, by muscle id (shader parameters). */
+export function anatomySheetSizes(): Map<number, { length: number; width: number }> {
+  buildMannequinGeometry()
+  return new Map(bakedSheets.map((s) => [s.muscle.id, { length: s.length, width: s.width }]))
+}
+
+interface AnatomyPass {
+  frame: Frame | null
+  /** The body part this mesh is (arm, leg); null for the torso. */
+  part: AnatSegment | null
+  sheets: Sheet[]
+  out: (Candidate[] | null)[]
+  ms: number
+}
+
+const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now())
+
 /**
  * Apply muscle relief to a geometry authored in the patch space and return the
- * per-vertex muscle weights (top 4).
+ * per-vertex muscle weights (top 4). With `anat`, also projects every vertex onto the muscle sheets
+ * (bind-pose world space through `anat.frame`) and adds the belly relief.
  */
-function sculpt(g: THREE.BufferGeometry, patches: PatchFrame[]): { idx: Float32Array; w: Float32Array } {
+function sculpt(g: THREE.BufferGeometry, patches: PatchFrame[], anat?: AnatomyPass): { idx: Float32Array; w: Float32Array } {
   g.computeVertexNormals()
   const p = g.attributes.position as THREE.BufferAttribute
   const nrm = g.attributes.normal as THREE.BufferAttribute
@@ -312,11 +362,26 @@ function sculpt(g: THREE.BufferGeometry, patches: PatchFrame[]): { idx: Float32A
   const idx = new Float32Array(n * 4)
   const wts = new Float32Array(n * 4)
   const acc = new Map<number, number>()
+  const defs = anat ? new Map(anat.sheets.map((s) => [s.muscle.id, s.muscle.def])) : null
   for (let i = 0; i < n; i++) {
     const x = p.getX(i)
     const y = p.getY(i)
     const z = p.getZ(i)
     let disp = 0
+    if (anat) {
+      const t0 = now()
+      const f = anat.frame
+      const pl: V3 = [x, y, z]
+      const nl: V3 = [nrm.getX(i), nrm.getY(i), nrm.getZ(i)]
+      const pw = f ? toWorld(f, pl) : pl
+      const nw = f ? dirToWorld(f, nl) : nl
+      const c = candidatesAt(anat.sheets, pw, nw, anat.part)
+      let relief = 0
+      for (const k of c) relief = Math.max(relief, reliefAt(defs!.get(k.id)!, k))
+      disp += relief
+      anat.out.push(c.length ? c : null)
+      anat.ms += now() - t0
+    }
     acc.clear()
     for (const f of patches) {
       const dx = x - f.c[0]
@@ -365,6 +430,8 @@ class SkinBuilder {
   mi: number[] = []
   mw: number[] = []
   idx: number[] = []
+  /** Anatomy candidates per vertex (null = no muscle sheet near it). */
+  anat = new CandidateStore()
 
   /**
    * Append a geometry authored in `frame`-local coordinates (or rest-world when frame is null).
@@ -376,6 +443,7 @@ class SkinBuilder {
     skin: (pl: V3) => Influence[],
     color: (pl: V3) => V3 = () => [1, 1, 1],
     muscles?: { idx: Float32Array; w: Float32Array },
+    anatomy?: (Candidate[] | null)[],
   ) {
     const p = g.attributes.position as THREE.BufferAttribute
     if (!g.attributes.normal) g.computeVertexNormals()
@@ -407,6 +475,7 @@ class SkinBuilder {
         this.mi.push(muscles ? muscles.idx[i * 4 + k] : 0)
         this.mw.push(muscles ? muscles.w[i * 4 + k] : 0)
       }
+      this.anat.push(anatomy ? anatomy[i] : null)
     }
     const index = g.index!
     for (let i = 0; i < index.count; i++) this.idx.push(base + index.getX(i))
@@ -424,6 +493,15 @@ class SkinBuilder {
     g.setIndex(this.idx)
     g.computeBoundingSphere()
     return g
+  }
+
+  /** The anatomy attributes (V3-SPEC §8.1): two muscles per vertex, slots fixed per muscle. */
+  bakeSlots(g: THREE.BufferGeometry): ReturnType<typeof assignSlots> {
+    const slots = assignSlots(this.anat, this.idx)
+    g.setAttribute('aAnatId', new THREE.Float32BufferAttribute(slots.id, 2))
+    g.setAttribute('aAnatW', new THREE.Float32BufferAttribute(slots.w, 2))
+    g.setAttribute('aAnatUV', new THREE.Float32BufferAttribute(slots.uv, 4))
+    return slots
   }
 }
 
@@ -694,19 +772,31 @@ let cache: THREE.BufferGeometry | null = null
 /** The whole mannequin as one skinned geometry (cached, shared between instances). */
 export function buildMannequinGeometry(): THREE.BufferGeometry {
   if (cache) return cache
+  const tBuild = now()
   const B = new SkinBuilder()
   const F = (name: BoneName) => REST_FRAMES[BONE_INDEX[name]]
 
+  // anatomy: the muscle sheets in the bind pose (V3-SPEC §8.1)
+  const t0 = now()
+  const sheets = sideMuscles(REST_POSE.frames).map((m) => buildSheet(m, REST_POSE.frames))
+  const sheetsMs = now() - t0
+  let projectMs = 0
+  const pass = (frame: Frame | null, part: AnatSegment | null = null): AnatomyPass => ({ frame, part, sheets, out: [], ms: 0 })
+
   // torso + neck (rest-world)
   const torso = torsoGeometry()
-  const tm = sculpt(torso, [...patchesFor('torso', 'l'), ...patchesFor('torso', 'r')])
-  B.add(torso, null, (pw) => torsoSkin(pw), undefined, tm)
+  const ta = pass(null)
+  const tm = sculpt(torso, [...patchesFor('torso', 'l'), ...patchesFor('torso', 'r')], ta)
+  projectMs += ta.ms
+  B.add(torso, null, (pw) => torsoSkin(pw), undefined, tm, ta.out)
   B.add(headGeometry(), F('head'), rigid('head'))
 
   for (const s of SIDES) {
     // arm: shoulder dome → wrist (upper-arm local; the rest arm is straight)
     const arm = limbGeometry(ARM_PROFILE, 40, 0.009, 0.052, 0.012)
-    const am = sculpt(arm, patchesFor('arm', s))
+    const aa = pass(F(`${s}UpperArm`), 'UpperArm')
+    const am = sculpt(arm, patchesFor('arm', s), aa)
+    projectMs += aa.ms
     const fore: BoneName[] = [`${s}Forearm`, `${s}ForearmT1`, `${s}ForearmT2`, `${s}ForearmT3`]
     B.add(
       arm,
@@ -726,13 +816,16 @@ export function buildMannequinGeometry(): THREE.BufferGeometry {
       },
       undefined,
       am,
+      aa.out,
     )
     for (const shape of ['grip', 'relaxed', 'flat'] as HandShape[]) {
       for (const g of handGeometries(s, shape)) B.add(g, F(`${s}${HAND_BONE[shape]}`), rigid(`${s}${HAND_BONE[shape]}`))
     }
     // leg: hip dome → ankle (thigh local)
     const leg = limbGeometry(LEG_PROFILE, 48, 0.011, 0.075, 0.02)
-    const lm = sculpt(leg, patchesFor('leg', s))
+    const la = pass(F(`${s}Thigh`), 'Thigh')
+    const lm = sculpt(leg, patchesFor('leg', s), la)
+    projectMs += la.ms
     B.add(
       leg,
       F(`${s}Thigh`),
@@ -745,6 +838,7 @@ export function buildMannequinGeometry(): THREE.BufferGeometry {
       },
       undefined,
       lm,
+      la.out,
     )
     // ankle bones (malleoli) inside the shoe collar
     B.add(ellipsoid([0, SHANK - 0.006, -0.004], [0.037, 0.028, 0.032]), F(`${s}Shank`), rigid(`${s}Shank`))
@@ -752,7 +846,17 @@ export function buildMannequinGeometry(): THREE.BufferGeometry {
     B.add(shoeGeometry(), F(`${s}Foot`), rigid(`${s}Foot`), shoeCol)
   }
 
-  cache = B.build()
+  const g = B.build()
+  const t1 = now()
+  const slots = B.bakeSlots(g)
+  const slotsMs = now() - t1
+  const covered: Record<number, number> = {}
+  for (let i = 0; i < slots.w.length; i++) {
+    if (slots.w[i] >= 0.5) covered[slots.id[i]] = (covered[slots.id[i]] ?? 0) + 1
+  }
+  bakeStats = { ms: sheetsMs + projectMs + slotsMs, sheetsMs, projectMs, slotsMs, covered, conflicts: slots.conflicts, buildMs: now() - tBuild }
+  bakedSheets = sheets
+  cache = g
   return cache
 }
 

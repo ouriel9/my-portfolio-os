@@ -1,0 +1,256 @@
+/**
+ * Muscle sheets: a `MuscleDef` (src/data/anatomy/muscles.ts) resolved for one side and evaluated as a
+ * surface S(u, v) in bind-pose world space ([ana §4.2] steps 1–2).
+ *
+ * For a given u, the fibre path F_u(v) is a centripetal Catmull-Rom curve through
+ * origin(u) → via_k(u) → insertion(u), re-parameterised by arc length so v ∈ [0, 1]. The sheet is
+ * sampled on a regular (u, v) grid; the bake (bake.ts) projects skin vertices onto that grid.
+ *
+ * Mirroring: definitions are written for the figure's left. The right side takes the mirror image
+ * (x → −x) of every bind-pose point and re-expresses it in the right segment's frame, so the right
+ * attachments then follow the right limb's own pose.
+ */
+import type { Attachment, AnatSegment, MuscleDef, Vec3 } from '@/data/anatomy/muscles'
+import { AXIAL_SEGMENTS } from '@/data/anatomy/muscles'
+import { type Frame, type V3, add, cross, dist, dot, normalize, scale, sub, toLocal, toWorld } from '../rig/math'
+import type { SegmentId, Side } from '../rig/pose'
+
+export type Frames = Readonly<Record<SegmentId, Frame>>
+
+/** The rig segment of an attachment for one side. */
+export function segmentOf(seg: AnatSegment, side: Side): SegmentId {
+  return (AXIAL_SEGMENTS.includes(seg) ? seg : `${side}${seg}`) as SegmentId
+}
+
+/** An attachment resolved for one side: points in that side's segment frame (bind pose). */
+export interface SideAttachment {
+  seg: SegmentId
+  pts: V3[]
+  /** u of each point, ascending 0 … 1. */
+  u: number[]
+}
+
+/** Arc-length knots for a polyline. */
+function arcKnots(pts: readonly Vec3[]): number[] {
+  if (pts.length < 2) return pts.map(() => 0)
+  const d = [0]
+  for (let i = 1; i < pts.length; i++) d.push(d[i - 1] + dist(pts[i - 1], pts[i]))
+  const total = d[d.length - 1] || 1
+  return d.map((x) => x / total)
+}
+
+export function resolveAttachment(att: Attachment, side: Side, rest: Frames): SideAttachment {
+  const u = att.u ? [...att.u] : arcKnots(att.pts)
+  if (side === 'l') return { seg: segmentOf(att.seg, 'l'), pts: att.pts.map((p) => [p[0], p[1], p[2]] as V3), u }
+  const fl = rest[segmentOf(att.seg, 'l')]
+  const segR = segmentOf(att.seg, 'r')
+  const fr = rest[segR]
+  const pts = att.pts.map((p) => {
+    const w = toWorld(fl, p)
+    return toLocal(fr, [-w[0], w[1], w[2]])
+  })
+  return { seg: segR, pts, u }
+}
+
+/** Point on a polyline at parameter u (piecewise linear between the knots). */
+export function polylineAt(pts: readonly V3[], knots: readonly number[], u: number): V3 {
+  if (pts.length === 1) return pts[0]
+  if (u <= knots[0]) return pts[0]
+  const n = pts.length - 1
+  if (u >= knots[n]) return pts[n]
+  let i = 1
+  while (knots[i] < u) i++
+  const t = (u - knots[i - 1]) / (knots[i] - knots[i - 1] || 1)
+  const a = pts[i - 1]
+  const b = pts[i]
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
+}
+
+/** A muscle resolved for one side, with its attachments in that side's segment frames. */
+export interface SideMuscle {
+  def: MuscleDef
+  side: Side
+  /** Numeric id (vertex attributes, texture tile). */
+  id: number
+  origin: SideAttachment
+  via: (SideAttachment & { wrap: boolean })[]
+  insertion: SideAttachment
+}
+
+export function resolveMuscle(def: MuscleDef, side: Side, id: number, rest: Frames): SideMuscle {
+  return {
+    def,
+    side,
+    id,
+    origin: resolveAttachment(def.origin, side, rest),
+    via: (def.via ?? []).map((v) => ({ ...resolveAttachment(v, side, rest), wrap: v.wrap !== false })),
+    insertion: resolveAttachment(def.insertion, side, rest),
+  }
+}
+
+/** World point of a resolved attachment at u, for a set of frames (bind pose or a solved pose). */
+export function attachmentAt(a: SideAttachment, frames: Frames, u: number): V3 {
+  return toWorld(frames[a.seg], polylineAt(a.pts, a.u, u))
+}
+
+/** Control points of the fibre at u: origin → via… → insertion (world, for these frames). */
+export function fibreControls(m: SideMuscle, frames: Frames, u: number, wrapOnly = false): V3[] {
+  const vias = wrapOnly ? m.via.filter((v) => v.wrap) : m.via
+  return [attachmentAt(m.origin, frames, u), ...vias.map((v) => attachmentAt(v, frames, u)), attachmentAt(m.insertion, frames, u)]
+}
+
+/* ───────────────────────── centripetal Catmull-Rom ───────────────────────── */
+
+/** Dense polyline through the control points (centripetal Catmull-Rom, alpha 0.5). */
+export function catmullRom(ctrl: readonly V3[], perSpan = 24): V3[] {
+  if (ctrl.length < 2) return [...ctrl]
+  if (ctrl.length === 2) {
+    const out: V3[] = []
+    for (let i = 0; i <= perSpan; i++) {
+      const t = i / perSpan
+      out.push([
+        ctrl[0][0] + (ctrl[1][0] - ctrl[0][0]) * t,
+        ctrl[0][1] + (ctrl[1][1] - ctrl[0][1]) * t,
+        ctrl[0][2] + (ctrl[1][2] - ctrl[0][2]) * t,
+      ])
+    }
+    return out
+  }
+  const n = ctrl.length
+  // phantom end points: reflections of the second and second-to-last points
+  const p = [sub(scale(ctrl[0], 2), ctrl[1]), ...ctrl, sub(scale(ctrl[n - 1], 2), ctrl[n - 2])]
+  const out: V3[] = [ctrl[0]]
+  for (let s = 1; s < p.length - 2; s++) {
+    const [p0, p1, p2, p3] = [p[s - 1], p[s], p[s + 1], p[s + 2]]
+    const t0 = 0
+    const t1 = t0 + Math.sqrt(Math.max(dist(p0, p1), 1e-9))
+    const t2 = t1 + Math.sqrt(Math.max(dist(p1, p2), 1e-9))
+    const t3 = t2 + Math.sqrt(Math.max(dist(p2, p3), 1e-9))
+    for (let i = 1; i <= perSpan; i++) {
+      const t = t1 + ((t2 - t1) * i) / perSpan
+      const lerpT = (a: V3, b: V3, ta: number, tb: number): V3 => {
+        const k = (t - ta) / (tb - ta)
+        return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]
+      }
+      const a1 = lerpT(p0, p1, t0, t1)
+      const a2 = lerpT(p1, p2, t1, t2)
+      const a3 = lerpT(p2, p3, t2, t3)
+      const b1 = lerpT(a1, a2, t0, t2)
+      const b2 = lerpT(a2, a3, t1, t3)
+      out.push(lerpT(b1, b2, t1, t2))
+    }
+  }
+  return out
+}
+
+/** Resample a dense polyline at `count` points evenly spaced by arc length. Also returns its length. */
+export function resampleByArc(line: readonly V3[], count: number): { pts: V3[]; length: number } {
+  const cum = [0]
+  for (let i = 1; i < line.length; i++) cum.push(cum[i - 1] + dist(line[i - 1], line[i]))
+  const total = cum[cum.length - 1]
+  const pts: V3[] = []
+  let j = 1
+  for (let k = 0; k < count; k++) {
+    const s = (total * k) / (count - 1)
+    while (j < line.length - 1 && cum[j] < s) j++
+    const a = line[j - 1]
+    const b = line[j]
+    const seg = cum[j] - cum[j - 1] || 1
+    const t = Math.min(1, Math.max(0, (s - cum[j - 1]) / seg))
+    pts.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t])
+  }
+  return { pts, length: total }
+}
+
+/* ───────────────────────── the sampled sheet ───────────────────────── */
+
+export const SHEET_NU = 33
+export const SHEET_NV = 49
+
+export interface Sheet {
+  muscle: SideMuscle
+  nu: number
+  nv: number
+  /** nu × nv × 3 world positions; sample (i, j) = u i/(nu−1), v j/(nv−1). */
+  pos: Float64Array
+  /** Outward unit normals at the samples. */
+  nrm: Float64Array
+  /** Bind-pose fibre length (mid u) and width (mid v), metres. */
+  length: number
+  width: number
+  min: V3
+  max: V3
+}
+
+export const sampleIndex = (s: Sheet, i: number, j: number) => (i * s.nv + j) * 3
+export const samplePos = (s: Sheet, i: number, j: number): V3 => {
+  const k = sampleIndex(s, i, j)
+  return [s.pos[k], s.pos[k + 1], s.pos[k + 2]]
+}
+
+/** Sample the sheet in bind-pose world space. */
+export function buildSheet(m: SideMuscle, rest: Frames, nu = SHEET_NU, nv = SHEET_NV): Sheet {
+  const pos = new Float64Array(nu * nv * 3)
+  let length = 0
+  for (let i = 0; i < nu; i++) {
+    const u = i / (nu - 1)
+    const { pts, length: L } = resampleByArc(catmullRom(fibreControls(m, rest, u)), nv)
+    if (i === (nu - 1) >> 1) length = L
+    for (let j = 0; j < nv; j++) pos.set(pts[j], (i * nv + j) * 3)
+  }
+  const s: Sheet = { muscle: m, nu, nv, pos, nrm: new Float64Array(nu * nv * 3), length, width: 0, min: [0, 0, 0], max: [0, 0, 0] }
+  // width across u at mid v
+  const jm = (nv - 1) >> 1
+  let w = 0
+  for (let i = 1; i < nu; i++) w += dist(samplePos(s, i - 1, jm), samplePos(s, i, jm))
+  s.width = w
+  // outward normals: away from the bone line joining the two attachment segments' origins
+  const a = rest[m.origin.seg].o
+  const b = rest[m.insertion.seg].o
+  const ab = sub(b, a)
+  const abLen2 = Math.max(dot(ab, ab), 1e-9)
+  const min: [number, number, number] = [Infinity, Infinity, Infinity]
+  const max: [number, number, number] = [-Infinity, -Infinity, -Infinity]
+  for (let i = 0; i < nu; i++) {
+    for (let j = 0; j < nv; j++) {
+      const p = samplePos(s, i, j)
+      const du = sub(samplePos(s, Math.min(nu - 1, i + 1), j), samplePos(s, Math.max(0, i - 1), j))
+      const dv = sub(samplePos(s, i, Math.min(nv - 1, j + 1)), samplePos(s, i, Math.max(0, j - 1)))
+      let n = normalize(cross(du, dv))
+      const t = Math.min(1, Math.max(0, dot(sub(p, a), ab) / abLen2))
+      const axis = add(a, scale(ab, t))
+      if (dot(n, sub(p, axis)) < 0) n = [-n[0], -n[1], -n[2]]
+      s.nrm.set(n, sampleIndex(s, i, j))
+      for (let k = 0; k < 3; k++) {
+        if (p[k] < min[k]) min[k] = p[k]
+        if (p[k] > max[k]) max[k] = p[k]
+      }
+    }
+  }
+  s.min = min
+  s.max = max
+  return s
+}
+
+/** Bilinear position of the sampled sheet at (u, v) ∈ [0, 1]². */
+export function sheetAt(s: Sheet, u: number, v: number): V3 {
+  const fu = Math.min(Math.max(u, 0), 1) * (s.nu - 1)
+  const fv = Math.min(Math.max(v, 0), 1) * (s.nv - 1)
+  const i = Math.min(s.nu - 2, Math.floor(fu))
+  const j = Math.min(s.nv - 2, Math.floor(fv))
+  const a = fu - i
+  const b = fv - j
+  const p00 = samplePos(s, i, j)
+  const p10 = samplePos(s, i + 1, j)
+  const p01 = samplePos(s, i, j + 1)
+  const p11 = samplePos(s, i + 1, j + 1)
+  const out: [number, number, number] = [0, 0, 0]
+  for (let k = 0; k < 3; k++) out[k] = (1 - a) * (1 - b) * p00[k] + a * (1 - b) * p10[k] + (1 - a) * b * p01[k] + a * b * p11[k]
+  return out
+}
+
+/** Unit fibre direction (toward the insertion) of the sheet at (u, v). */
+export function sheetFibreDir(s: Sheet, u: number, v: number): V3 {
+  const h = 0.5 / (s.nv - 1)
+  return normalize(sub(sheetAt(s, u, Math.min(1, v + h)), sheetAt(s, u, Math.max(0, v - h))))
+}
