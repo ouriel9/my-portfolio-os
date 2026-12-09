@@ -55,8 +55,8 @@ at; the matrix was shot again, whole, after the fixes.
 |---|---|
 | Light theme: the 3D viewer's "Drag to rotate" ran over the dark machine tower, last word unreadable | **Done** in `8b241f3` |
 | Hebrew welcome-back title "טוב לראות אותך שוב" (second person; found reading the Train strings) | **Done** in `f9b874c` ("חזרה לאימונים") |
-| Hebrew Settings offers "השבוע מתחיל ביום: שני", but `weekStartFor` (progress/lib/weeks.ts) uses Sunday for Hebrew whatever the setting, since v1, so the choice does nothing | **HANDOFF** to the app owner: hide the row in Hebrew or let Hebrew follow the setting (History, Progress, the Train strip and their tests move together). Not a v2 regression; a product call. |
-| English: Train week strip starts on Sunday (the setting), the program editor's day chips on Monday | **Declined**: as designed (spec §4, schedule.md §6). |
+| Hebrew Settings offers "השבוע מתחיל ביום: שני", but `weekStartFor` (progress/lib/weeks.ts) uses Sunday for Hebrew whatever the setting, since v1, so the choice does nothing | **Done** in `1810421`: `weekStartFor` follows the setting in every language (default Sunday, so Hebrew stays Sunday-first until Monday is picked); Train strip and counters, the editor's day chips, History and Progress all use it. |
+| English: Train week strip starts on Sunday (the setting), the program editor's day chips on Monday | **Done** in `1810421`: the chips follow the same week-start setting as the strip. |
 | Focus overtime in light theme: dark digits on a yellow marker instead of yellow digits | **Declined**: deliberate (`REACHED` in FocusMain.tsx), yellow text on white fails contrast. |
 | Program editor: the reminder switch is live on the web while the watch rows are disabled | **Declined**: the reminder is stored with the program and works once the Android app has it; the footer says so. |
 | Smaller things (tagline wrap at 360 in English, rest-day spacing, the stylised pulley line at chin level, seeded 140-minute sessions, full-page capture artefacts) | **Declined**: not defects; listed in `SHOTS.md`. |
