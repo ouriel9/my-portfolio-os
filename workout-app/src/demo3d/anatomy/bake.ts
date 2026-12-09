@@ -105,6 +105,72 @@ export function closestBary(p: V3, a: V3, b: V3, c: V3): [number, number, number
   return [1 - v - w, v, w]
 }
 
+/** Scratch output of `closestBaryAt`. */
+const BARY = new Float64Array(3)
+const setBary = (a: number, b: number, c: number) => {
+  BARY[0] = a
+  BARY[1] = b
+  BARY[2] = c
+}
+/**
+ * `closestBary` on three samples of a flat position array (offsets ka, kb, kc), into `BARY`: the same
+ * arithmetic in the same order, without allocating.
+ */
+function closestBaryAt(px: number, py: number, pz: number, pos: ArrayLike<number>, ka: number, kb: number, kc: number): void {
+  const ax = pos[ka]
+  const ay = pos[ka + 1]
+  const az = pos[ka + 2]
+  const bx = pos[kb]
+  const by = pos[kb + 1]
+  const bz = pos[kb + 2]
+  const cx = pos[kc]
+  const cy = pos[kc + 1]
+  const cz = pos[kc + 2]
+  const abx = bx - ax
+  const aby = by - ay
+  const abz = bz - az
+  const acx = cx - ax
+  const acy = cy - ay
+  const acz = cz - az
+  const apx = px - ax
+  const apy = py - ay
+  const apz = pz - az
+  const d1 = abx * apx + aby * apy + abz * apz
+  const d2 = acx * apx + acy * apy + acz * apz
+  if (d1 <= 0 && d2 <= 0) return setBary(1, 0, 0)
+  const bpx = px - bx
+  const bpy = py - by
+  const bpz = pz - bz
+  const d3 = abx * bpx + aby * bpy + abz * bpz
+  const d4 = acx * bpx + acy * bpy + acz * bpz
+  if (d3 >= 0 && d4 <= d3) return setBary(0, 1, 0)
+  const vc = d1 * d4 - d3 * d2
+  if (vc <= 0 && d1 >= 0 && d3 <= 0) {
+    const v = d1 / (d1 - d3)
+    return setBary(1 - v, v, 0)
+  }
+  const cpx = px - cx
+  const cpy = py - cy
+  const cpz = pz - cz
+  const d5 = abx * cpx + aby * cpy + abz * cpz
+  const d6 = acx * cpx + acy * cpy + acz * cpz
+  if (d6 >= 0 && d5 <= d6) return setBary(0, 0, 1)
+  const vb = d5 * d2 - d1 * d6
+  if (vb <= 0 && d2 >= 0 && d6 <= 0) {
+    const w = d2 / (d2 - d6)
+    return setBary(1 - w, 0, w)
+  }
+  const va = d3 * d6 - d5 * d4
+  if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) {
+    const w = (d4 - d3) / (d4 - d3 + (d5 - d6))
+    return setBary(0, 1 - w, w)
+  }
+  const denom = 1 / (va + vb + vc)
+  const v = vb * denom
+  const w = vc * denom
+  setBary(1 - v - w, v, w)
+}
+
 /** Barycentrics of p projected onto the plane of abc (not clamped: may be negative). */
 function planeBary(p: V3, a: V3, b: V3, c: V3): [number, number, number] {
   const v0 = sub(b, a)
@@ -175,135 +241,186 @@ function convergedOutline(s: Sheet): Uint8Array {
   return out
 }
 
+/** The walk's state: the nearest sample so far and its squared distance (module scratch, no closures). */
+const W = { bi: 0, bj: 0, best: Infinity }
+/** Squared distance from (px, py, pz) to sample (i, j) of a flat position array. */
+function sampleD2(pos: ArrayLike<number>, nv: number, i: number, j: number, px: number, py: number, pz: number): number {
+  const k = (i * nv + j) * 3
+  const x = pos[k] - px
+  const y = pos[k + 1] - py
+  const z = pos[k + 2] - pz
+  return x * x + y * y + z * z
+}
+/** Take sample (i, j) when it is nearer than the best so far. */
+function edgeSample(pos: ArrayLike<number>, nv: number, i: number, j: number, px: number, py: number, pz: number): void {
+  const d = sampleD2(pos, nv, i, j, px, py, pz)
+  if (d < W.best) {
+    W.best = d
+    W.bi = i
+    W.bj = j
+  }
+}
+/** Greedy descent on the sample grid from `W` to the nearest sample around it. */
+function walkGrid(pos: ArrayLike<number>, nu: number, nv: number, px: number, py: number, pz: number): void {
+  let { bi, bj, best } = W
+  for (let guard = 0; guard < nu + nv; guard++) {
+    let ni = bi
+    let nj = bj
+    for (let di = -1; di <= 1; di++) {
+      for (let dj = -1; dj <= 1; dj++) {
+        const i = bi + di
+        const j = bj + dj
+        if ((di === 0 && dj === 0) || i < 0 || j < 0 || i >= nu || j >= nv) continue
+        const d = sampleD2(pos, nv, i, j, px, py, pz)
+        if (d < best) {
+          best = d
+          ni = i
+          nj = j
+        }
+      }
+    }
+    if (ni === bi && nj === bj) break
+    bi = ni
+    bj = nj
+  }
+  W.bi = bi
+  W.bj = bj
+  W.best = best
+}
+/** Quads tested and samples searched around in one refinement (at most 16 rounds of 4 quads). */
+const TESTED = new Int32Array(64)
+const VISITED = new Int32Array(16)
+const seen = (a: Int32Array, n: number, key: number) => {
+  for (let k = 0; k < n; k++) if (a[k] === key) return true
+  return false
+}
+
 /**
  * Project a point onto the sampled sheet. Extrapolates (u, v) outside the outline. With `maxDist`,
  * returns null early when the nearest sample is farther than that (no exact projection needed).
  */
 export function projectOnSheet(s: Sheet, p: V3, maxDist?: number): Projection | null {
   const { nu, nv } = s
+  const pos = s.pos
+  const [px, py, pz] = p
   // coarse search
-  let bi = 0
-  let bj = 0
-  let best = Infinity
+  W.bi = 0
+  W.bj = 0
+  W.best = Infinity
   const su = Math.max(1, Math.round((nu - 1) / 8))
   const sv = Math.max(1, Math.round((nv - 1) / 8))
   for (let i = 0; i < nu; i += su) {
     for (let j = 0; j < nv; j += sv) {
-      const d = d2(s, i, j, p)
-      if (d < best) {
-        best = d
-        bi = i
-        bj = j
+      const d = sampleD2(pos, nv, i, j, px, py, pz)
+      if (d < W.best) {
+        W.best = d
+        W.bi = i
+        W.bj = j
       }
     }
   }
   // walk to the nearest sample
-  const walk = () => {
-    for (let guard = 0; guard < nu + nv; guard++) {
-      let ni = bi
-      let nj = bj
-      for (let di = -1; di <= 1; di++) {
-        for (let dj = -1; dj <= 1; dj++) {
-          const i = bi + di
-          const j = bj + dj
-          if ((di === 0 && dj === 0) || i < 0 || j < 0 || i >= nu || j >= nv) continue
-          const d = d2(s, i, j, p)
-          if (d < best) {
-            best = d
-            ni = i
-            nj = j
-          }
-        }
-      }
-      if (ni === bi && nj === bj) break
-      bi = ni
-      bj = nj
-    }
-  }
-  walk()
+  walkGrid(pos, nu, nv, px, py, pz)
   // The walk is a greedy descent. Where a fan's fibres converge on a small insertion (the lower
   // trapezius on the tubercle of the spine of the scapula) the outline folds back on itself, and a walk
   // can stop in that converging end, centimetres from the nearest part of the outline: a point just
   // outside the outline then takes the far end's extrapolated (u, v) and the drawn border steps along
   // the skin's triangles. A walk that stops there is checked against every sample of the outline.
-  if ((maxDist === undefined || best <= maxDist * maxDist) && convergedOutline(s)[bi * nv + bj]) {
-    const b0 = best
-    const edge = (i: number, j: number) => {
-      const d = d2(s, i, j, p)
-      if (d < best) {
-        best = d
-        bi = i
-        bj = j
-      }
-    }
+  if ((maxDist === undefined || W.best <= maxDist * maxDist) && convergedOutline(s)[W.bi * nv + W.bj]) {
+    const b0 = W.best
     for (let i = 0; i < nu; i++) {
-      edge(i, 0)
-      edge(i, nv - 1)
+      edgeSample(pos, nv, i, 0, px, py, pz)
+      edgeSample(pos, nv, i, nv - 1, px, py, pz)
     }
     for (let j = 1; j < nv - 1; j++) {
-      edge(0, j)
-      edge(nu - 1, j)
+      edgeSample(pos, nv, 0, j, px, py, pz)
+      edgeSample(pos, nv, nu - 1, j, px, py, pz)
     }
-    if (best < b0) walk()
+    if (W.best < b0) walkGrid(pos, nu, nv, px, py, pz)
   }
+  const { bi, bj, best } = W
   if (maxDist !== undefined && best > maxDist * maxDist) return null
   // exact closest point on the triangles of the four quads around a sample, re-centred on the sample
   // nearest that point until it settles: on a skewed grid (long thin quads where a fan's fibres converge)
-  // the nearest sample can sit a few quads away from the closest point of the sheet
+  // the nearest sample can sit a few quads away from the closest point of the sheet. A quad already
+  // tested is skipped (it cannot beat the best it set), and the maths runs on scratch numbers.
   let bestD = Infinity
-  let res: { tri: [number, number][]; bary: [number, number, number]; q: V3 } | null = null
-  const visited = new Set<number>()
+  let rq = -1
+  let rt = 0
+  let b0 = 0
+  let b1 = 0
+  let b2 = 0
+  let qx = 0
+  let qy = 0
+  let qz = 0
+  let nTested = 0
+  let nVisited = 0
   let ci = bi
   let cj = bj
   for (let iter = 0; iter < 16; iter++) {
-    visited.add(ci * nv + cj)
+    VISITED[nVisited++] = ci * nv + cj
     for (let qi = ci - 1; qi <= ci; qi++) {
       for (let qj = cj - 1; qj <= cj; qj++) {
         if (qi < 0 || qj < 0 || qi >= nu - 1 || qj >= nv - 1) continue
-        const quads: [number, number][][] = [
-          [
-            [qi, qj],
-            [qi + 1, qj],
-            [qi + 1, qj + 1],
-          ],
-          [
-            [qi, qj],
-            [qi + 1, qj + 1],
-            [qi, qj + 1],
-          ],
-        ]
-        for (const tri of quads) {
-          const A = at(s, tri[0][0], tri[0][1])
-          const B = at(s, tri[1][0], tri[1][1])
-          const C = at(s, tri[2][0], tri[2][1])
-          const bary = closestBary(p, A, B, C)
-          const q: V3 = [
-            A[0] * bary[0] + B[0] * bary[1] + C[0] * bary[2],
-            A[1] * bary[0] + B[1] * bary[1] + C[1] * bary[2],
-            A[2] * bary[0] + B[2] * bary[1] + C[2] * bary[2],
-          ]
-          const dd = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 + (q[2] - p[2]) ** 2
+        const key = qi * nv + qj
+        if (seen(TESTED, nTested, key)) continue
+        TESTED[nTested++] = key
+        for (let t = 0; t < 2; t++) {
+          // [qi, qj], [qi + 1, qj], [qi + 1, qj + 1]  or  [qi, qj], [qi + 1, qj + 1], [qi, qj + 1]
+          const ka = key * 3
+          const kb = t === 0 ? (key + nv) * 3 : (key + nv + 1) * 3
+          const kc = t === 0 ? (key + nv + 1) * 3 : (key + 1) * 3
+          closestBaryAt(px, py, pz, pos, ka, kb, kc)
+          const x = pos[ka] * BARY[0] + pos[kb] * BARY[1] + pos[kc] * BARY[2]
+          const y = pos[ka + 1] * BARY[0] + pos[kb + 1] * BARY[1] + pos[kc + 1] * BARY[2]
+          const z = pos[ka + 2] * BARY[0] + pos[kb + 2] * BARY[1] + pos[kc + 2] * BARY[2]
+          const dd = (x - px) ** 2 + (y - py) ** 2 + (z - pz) ** 2
           if (dd < bestD) {
             bestD = dd
-            res = { tri, bary, q }
+            rq = key
+            rt = t
+            b0 = BARY[0]
+            b1 = BARY[1]
+            b2 = BARY[2]
+            qx = x
+            qy = y
+            qz = z
           }
         }
       }
     }
     // the grid index of the closest point so far; stop once its sample has been searched around
+    const qi = Math.floor(rq / nv)
+    const qj = rq - qi * nv
     let fi = 0
     let fj = 0
-    for (let k = 0; k < 3; k++) {
-      fi += res!.bary[k] * res!.tri[k][0]
-      fj += res!.bary[k] * res!.tri[k][1]
-    }
+    fi += b0 * qi
+    fj += b0 * qj
+    fi += b1 * (qi + 1)
+    fj += b1 * (rt === 0 ? qj : qj + 1)
+    fi += b2 * (rt === 0 ? qi + 1 : qi)
+    fj += b2 * (qj + 1)
     const ni = Math.round(fi)
     const nj = Math.round(fj)
-    if (visited.has(ni * nv + nj)) break
+    if (seen(VISITED, nVisited, ni * nv + nj)) break
     ci = ni
     cj = nj
   }
-  const r = res!
+  const qi0 = Math.floor(rq / nv)
+  const qj0 = rq - qi0 * nv
+  const tri: [number, number][] =
+    rt === 0
+      ? [
+          [qi0, qj0],
+          [qi0 + 1, qj0],
+          [qi0 + 1, qj0 + 1],
+        ]
+      : [
+          [qi0, qj0],
+          [qi0 + 1, qj0 + 1],
+          [qi0, qj0 + 1],
+        ]
+  const r = { tri, bary: [b0, b1, b2] as [number, number, number], q: [qx, qy, qz] as V3 }
   const uvOf = (b: [number, number, number]) => {
     let u = 0
     let v = 0
@@ -388,17 +505,42 @@ export function coveredAt(def: MuscleDef, v: number): number {
 }
 
 /** The muscles over one skin vertex (world position and normal, bind pose), strongest first. */
+/** The sheets one skin pass can take and their boxes grown by the tolerances (cached per pass). */
+interface PassSheets {
+  sheets: Sheet[]
+  /** Six numbers per sheet: min x, y, z then max x, y, z, grown by `NORMAL_TOL + HALO`. */
+  box: Float64Array
+}
+const passCache = new WeakMap<readonly Sheet[], Map<string, PassSheets>>()
+function passSheets(sheets: readonly Sheet[], part: AnatSegment | null | undefined): PassSheets {
+  let byPart = passCache.get(sheets)
+  if (!byPart) passCache.set(sheets, (byPart = new Map()))
+  const key = part ?? ''
+  let hit = byPart.get(key)
+  if (!hit) {
+    const m = NORMAL_TOL + HALO
+    const list = sheets.filter((s) => !coveredOn(s.muscle.def, part) && bakedOn(s.muscle.def, part))
+    const box = new Float64Array(list.length * 6)
+    list.forEach((s, k) => {
+      for (let a = 0; a < 3; a++) {
+        box[k * 6 + a] = s.min[a] - m
+        box[k * 6 + 3 + a] = s.max[a] + m
+      }
+    })
+    byPart.set(key, (hit = { sheets: list, box }))
+  }
+  return hit
+}
+
 export function candidatesAt(sheets: readonly Sheet[], p: V3, nrm: V3, part?: AnatSegment | null): Candidate[] {
   const out: Candidate[] = []
-  const m = NORMAL_TOL + HALO
-  const defOf = new Map<number, MuscleDef>()
-  for (const s of sheets) {
-    if (coveredOn(s.muscle.def, part) || !bakedOn(s.muscle.def, part)) continue
-    if (
-      p[0] < s.min[0] - m || p[0] > s.max[0] + m ||
-      p[1] < s.min[1] - m || p[1] > s.max[1] + m ||
-      p[2] < s.min[2] - m || p[2] > s.max[2] + m
-    ) continue
+  const { sheets: list, box } = passSheets(sheets, part)
+  const [px, py, pz] = p
+  let defOf: Map<number, MuscleDef> | null = null
+  for (let k = 0; k < list.length; k++) {
+    const b = k * 6
+    if (px < box[b] || px > box[b + 3] || py < box[b + 1] || py > box[b + 4] || pz < box[b + 2] || pz > box[b + 5]) continue
+    const s = list[k]
     // the nearest sample is at most half a grid diagonal (~1 cm) farther than the exact closest point
     const pr = projectOnSheet(s, p, REACH)
     if (!pr || pr.overshoot > HALO) continue
@@ -412,8 +554,9 @@ export function candidatesAt(sheets: readonly Sheet[], p: V3, nrm: V3, part?: An
     w *= 1 - coveredAt(s.muscle.def, pr.v)
     const inside = pr.overshoot > 0 ? 1 - smooth01(pr.overshoot / COVER_EDGE) : 1
     out.push({ id: s.muscle.id, u: pr.u, v: pr.v, w, inside, under: 0, dn })
-    defOf.set(s.muscle.id, s.muscle.def)
+    ;(defOf ??= new Map()).set(s.muscle.id, s.muscle.def)
   }
+  if (!defOf) return out
   // under a covering muscle (a `covered` entry without `v` or `seg`): the relief flattens as the cover's
   // belly rises over it (none left where the cover peaks, all of it at the cover's outline and outside),
   // and the cover's relief stacks on what is left. The weight stays: which of the two is drawn is
@@ -421,7 +564,7 @@ export function candidatesAt(sheets: readonly Sheet[], p: V3, nrm: V3, part?: An
   for (const c of out) {
     for (const cov of defOf.get(c.id)!.covered ?? []) {
       if (cov.v || cov.seg) continue
-      const over = out.find((o) => o.id % 2 === c.id % 2 && defOf.get(o.id)!.id === cov.by)
+      const over = out.find((o) => o.id % 2 === c.id % 2 && defOf!.get(o.id)!.id === cov.by)
       if (!over) continue
       const odef = defOf.get(over.id)!
       const t = over.u >= 0 && over.u <= 1 && over.v >= 0 && over.v <= 1 ? bellyThickness(odef, over.u, over.v) * over.inside : 0
@@ -701,22 +844,35 @@ export function assignSlots(store: CandidateStore, index: ArrayLike<number>): Sl
   let maxId = 0
   for (let i = 0; i < n; i++) for (const x of store.list[i] ?? []) maxId = Math.max(maxId, x.id)
   const M = maxId + 1
-  const coreAt = new Map<number, Set<number>>()
+  const coreAt: (number[] | null)[] = new Array(n).fill(null)
   for (const i of near) {
     const c = store.list[i]
     if (!c) continue
-    const ids = c.filter(core).map((x) => x.id)
-    if (ids.length) coreAt.set(i, new Set(ids))
+    let ids: number[] | null = null
+    for (const x of c) if (core(x)) (ids ??= []).push(x.id)
+    coreAt[i] = ids
   }
-  // the needed muscles at each vertex (candidates whose core is in the closed one-ring), strongest first
+  // the needed muscles at each vertex (candidates whose core is in the closed one-ring), strongest first;
+  // `mark[id] === i + 1` while vertex i is gathered
   const needed: (Candidate[] | null)[] = new Array(n).fill(null)
+  const mark = new Int32Array(M)
   for (const i of near) {
     const c = store.list[i]
     if (!c) continue
-    const ring = new Set<number>(coreAt.get(i) ?? [])
-    for (const j of adj[i]) for (const id of coreAt.get(j) ?? []) ring.add(id)
-    if (!ring.size) continue
-    const keep = c.filter((x) => ring.has(x.id))
+    const stamp = i + 1
+    let any = false
+    for (const id of coreAt[i] ?? []) {
+      mark[id] = stamp
+      any = true
+    }
+    for (const j of adj[i]) {
+      for (const id of coreAt[j] ?? []) {
+        mark[id] = stamp
+        any = true
+      }
+    }
+    if (!any) continue
+    const keep = c.filter((x) => mark[x.id] === stamp)
     if (keep.length) needed[i] = keep
   }
   const touch = new Uint8Array(M * M)
@@ -761,11 +917,6 @@ export function assignSlots(store: CandidateStore, index: ArrayLike<number>): Sl
     a[o] = encodeUV(u)
     a[o + 1] = encodeUV(v)
   }
-  const getUV = (i: number, s: number): [number, number] => {
-    const a = s < 2 ? uv0 : uv1
-    const o = i * 4 + (s & 1) * 2
-    return [a[o], a[o + 1]]
-  }
   const filled = new Uint8Array(n * SLOTS)
   for (const i of near) {
     for (const c of needed[i] ?? []) {
@@ -779,27 +930,31 @@ export function assignSlots(store: CandidateStore, index: ArrayLike<number>): Sl
   }
   // dilate: an empty slot next to a filled one borrows that muscle (weight 0), two rings
   for (let ring = 0; ring < 2; ring++) {
-    const add: [number, number, number][] = []
+    // (vertex, slot, neighbour) triples
+    const add: number[] = []
     for (const i of near) {
       for (let s = 0; s < SLOTS; s++) {
         if (filled[i * SLOTS + s]) continue
         for (const j of adj[i]) {
           if (filled[j * SLOTS + s]) {
-            add.push([i, s, j])
+            add.push(i, s, j)
             break
           }
         }
       }
     }
-    for (const [i, s, j] of add) {
+    for (let k = 0; k < add.length; k += 3) {
+      const i = add[k]
+      const s = add[k + 1]
+      const j = add[k + 2]
       filled[i * SLOTS + s] = 2
       id[i * SLOTS + s] = id[j * SLOTS + s]
       w[i * SLOTS + s] = 0
-      const [qu, qv] = getUV(j, s)
       const a = s < 2 ? uv0 : uv1
       const o = i * 4 + (s & 1) * 2
-      a[o] = qu
-      a[o + 1] = qv
+      const oj = j * 4 + (s & 1) * 2
+      a[o] = a[oj]
+      a[o + 1] = a[oj + 1]
     }
   }
   return { id, w, uv0, uv1, slotOf, conflicts, overfull }
