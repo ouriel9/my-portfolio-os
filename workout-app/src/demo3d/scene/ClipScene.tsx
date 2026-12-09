@@ -40,7 +40,15 @@ export interface ClipSceneProps {
   fadeOccluders?: boolean
   /** false = never request frames (off-screen / hidden viewer). */
   active?: boolean
+  /**
+   * Cap on frames per second while the clip plays (an ambient backdrop); unset = every display
+   * frame. Fades and settle frames are not capped.
+   */
+  maxFps?: number
 }
+
+/** A capped frame is requested this long before it is due, so it lands on the vsync that is. */
+const VSYNC_SLACK_MS = 8
 
 function finitePose(e: EvaluatedFrame): boolean {
   const p = e.solved.joints.pelvis
@@ -63,6 +71,7 @@ export function ClipScene({
   preflightError,
   fadeOccluders = true,
   active = true,
+  maxFps,
 }: ClipSceneProps) {
   const mannequin = useRef<MannequinView>(null)
   const invalidate = useThree((s) => s.invalidate)
@@ -71,6 +80,11 @@ export function ClipScene({
   const fault = useRef<{ failed: boolean; reported: boolean }>({ failed: false, reported: false })
   const errCb = useRef(onClipError)
   errCb.current = onClipError
+  // the next capped frame, when one is pending (maxFps)
+  const nextFrame = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const gapMs = maxFps && maxFps > 0 ? 1000 / maxFps : 0
+  // a dropped step is clamped (a long pause must not jump the clip), but never below the cap's gap
+  const maxStep = Math.max(0.05, (2 * gapMs) / 1000)
 
   const fail = (err: unknown) => {
     const f = fault.current
@@ -114,8 +128,12 @@ export function ClipScene({
       if (document.visibilityState === 'visible') invalidate()
     }
     document.addEventListener('visibilitychange', onVis)
-    return () => document.removeEventListener('visibilitychange', onVis)
-  }, [playing, invalidate, t, active])
+    return () => {
+      document.removeEventListener('visibilitychange', onVis)
+      if (nextFrame.current) clearTimeout(nextFrame.current)
+      nextFrame.current = null
+    }
+  }, [playing, invalidate, t, active, gapMs])
 
   // decided per camera view over the whole loop, not per frame (see occlusion.ts)
   const occlusion = useMemo(() => new ViewOcclusion(clip, props, occluders), [clip, props, occluders])
@@ -128,7 +146,7 @@ export function ClipScene({
       time = wrap01(t)
       clock.current.t = time
     } else {
-      if (playing && run) clock.current.t = wrap01(clock.current.t + (Math.min(dt, 0.05) * speed) / clip.durationSec)
+      if (playing && run) clock.current.t = wrap01(clock.current.t + (Math.min(dt, maxStep) * speed) / clip.durationSec)
       time = clock.current.t
     }
 
@@ -194,7 +212,15 @@ export function ClipScene({
     }
 
     if (e) onEvaluate?.(e)
-    if (run && ((playing && t === undefined) || fading || settling)) invalidate()
+    if (!run) return
+    if (fading || settling || (playing && t === undefined && !gapMs)) invalidate()
+    else if (playing && t === undefined && !nextFrame.current) {
+      // capped: one timer per frame instead of every vsync (no frames at all while hidden)
+      nextFrame.current = setTimeout(() => {
+        nextFrame.current = null
+        invalidate()
+      }, Math.max(0, gapMs - VSYNC_SLACK_MS))
+    }
   }, -1)
 
   return (

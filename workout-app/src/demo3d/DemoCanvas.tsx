@@ -99,6 +99,11 @@ export interface DemoCanvasProps {
   quality?: 'auto' | RenderQuality
   /** Device-pixel-ratio cap (default 2 on 'high', 1.6 on 'low'). */
   maxDpr?: number
+  /**
+   * Frames-per-second cap while the clip plays (ambient backdrops that stay on screen for long).
+   * Default: no cap (every display frame).
+   */
+  maxFps?: number
   /** Advanced: explicit view angles (overrides cameraPreset). */
   view?: ViewAngles
   /** Advanced: explicit orbit target / distance (close-ups, dev tools). */
@@ -140,6 +145,7 @@ export function DemoCanvas({
   onClipError,
   quality = 'auto',
   maxDpr,
+  maxFps,
   view,
   cameraTarget,
   cameraDistance,
@@ -239,6 +245,7 @@ export function DemoCanvas({
         onClipError={handleClipError}
         preflightError={framing.error}
         active={active}
+        maxFps={maxFps}
       />
       <CameraRig
         bounds={bounds}

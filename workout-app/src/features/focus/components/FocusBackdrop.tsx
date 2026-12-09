@@ -3,7 +3,9 @@
  * (no blur) so the text above it stays readable. Decoration only: aria-hidden, never takes a
  * touch, and silently absent when the exercise has no clip, the engine chunk fails or WebGL is
  * unavailable. Plays slowly while preparing / working; paused in rest; a still frame (the rep's
- * start position) with reduced motion.
+ * start position) with reduced motion. Capped at 30 fps: it stays on screen for the whole workout
+ * with the screen kept on, and a slow, dimmed figure needs no more (no frames at all while the
+ * app is hidden, none while paused).
  */
 import { Suspense, lazy } from 'react'
 import { hasClip } from '@/demo3d/clip-ids'
@@ -25,6 +27,7 @@ export function FocusBackdrop({ clipId, playing }: { clipId: string | null | und
             playing={playing && !reduced}
             t={reduced ? 0 : undefined}
             speed={0.6}
+            maxFps={30}
             cameraPreset="three-quarter"
             background="transparent"
             interactive={false}
