@@ -8,7 +8,7 @@
  *   <RichCues exerciseId={id} cues={cues} limit={3} />         // explicit list / first n + "show all"
  *   <RichCues exerciseId={id} compact />                       // tighter rows (focus details)
  */
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { RichCue } from '@/core/types'
 import { getBuiltinExercise } from '@/data/library'
 import { useL, useStrings } from '@/i18n'
@@ -45,6 +45,14 @@ export function RichCues({ exerciseId, cues, limit, compact, className }: RichCu
   const [all, setAll] = useState(false)
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState<RichCue | null>(null)
+  // "Show all" removes itself; focus moves to the first cue it revealed.
+  const rows = useRef<Array<HTMLElement | null>>([])
+  const revealFrom = useRef<number | null>(null)
+  useEffect(() => {
+    if (!all || revealFrom.current === null) return
+    rows.current[revealFrom.current]?.focus()
+    revealFrom.current = null
+  }, [all])
 
   const flat = rich?.length ? [] : L.list(content?.cues)
   const total = rich?.length ? rich.length : flat.length
@@ -68,6 +76,9 @@ export function RichCues({ exerciseId, cues, limit, compact, className }: RichCu
               return (
                 <li key={c.id} className={cn('relative', HAIRLINE, compact ? 'after:start-11' : 'after:start-13')}>
                   <button
+                    ref={(el) => {
+                      rows.current[i] = el
+                    }}
                     type="button"
                     aria-label={t.cueExplain(text)}
                     aria-haspopup="dialog"
@@ -97,7 +108,14 @@ export function RichCues({ exerciseId, cues, limit, compact, className }: RichCu
               )
             })
           : flat.slice(0, cut).map((text, i) => (
-              <li key={i} className={cn('relative flex px-4', rowPad, HAIRLINE, compact ? 'after:start-11' : 'after:start-13')}>
+              <li
+                key={i}
+                ref={(el) => {
+                  rows.current[i] = el
+                }}
+                tabIndex={-1}
+                className={cn('relative flex px-4 outline-offset-[-2px]', rowPad, HAIRLINE, compact ? 'after:start-11' : 'after:start-13')}
+              >
                 {number(i)}
                 <span className={textClass}>
                   <BidiText text={text} />
@@ -111,7 +129,10 @@ export function RichCues({ exerciseId, cues, limit, compact, className }: RichCu
           className="mt-1 ms-1"
           aria-expanded={false}
           iconEnd={<CaretDownIcon size={20} />}
-          onClick={() => setAll(true)}
+          onClick={() => {
+            revealFrom.current = cut
+            setAll(true)
+          }}
         >
           {t.showAllCues(total)}
         </Button>

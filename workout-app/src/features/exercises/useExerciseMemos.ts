@@ -28,6 +28,17 @@ export interface ExerciseMemosApi {
 
 const EMPTY: ExerciseMemoItem[] = []
 
+/**
+ * Writes run one after another: `setValue` reads the row before it writes, so two quick edits
+ * (type the pulley number, tap the seat chip, type again) must not both start from the same read.
+ */
+let queue: Promise<unknown> = Promise.resolve()
+function serial<T>(task: () => Promise<T>): Promise<T> {
+  const run = queue.then(task, task)
+  queue = run.catch(() => undefined)
+  return run
+}
+
 export function useExerciseMemos(exerciseId: string | null | undefined): ExerciseMemosApi {
   const memo = useLiveQuery(async () => (exerciseId ? ((await db.exerciseMemos.get(exerciseId)) ?? null) : null), [exerciseId])
   const items = memo?.items ?? EMPTY
@@ -35,7 +46,7 @@ export function useExerciseMemos(exerciseId: string | null | undefined): Exercis
   const save = useCallback(
     async (next: readonly ExerciseMemoItem[]) => {
       if (!exerciseId) return
-      await setExerciseMemo(exerciseId, next)
+      await serial(() => setExerciseMemo(exerciseId, next))
     },
     [exerciseId],
   )
@@ -43,14 +54,16 @@ export function useExerciseMemos(exerciseId: string | null | undefined): Exercis
   const setValue = useCallback(
     async (key: string, value: string) => {
       if (!exerciseId) return
-      const current = (await db.exerciseMemos.get(exerciseId))?.items ?? []
-      const at = current.findIndex((i) => i.key === key)
-      const next = !value.trim()
-        ? current.filter((i) => i.key !== key)
-        : at < 0
-          ? [...current, { key, value }]
-          : current.map((i, k) => (k === at ? { key, value } : i))
-      await setExerciseMemo(exerciseId, next)
+      await serial(async () => {
+        const current = (await db.exerciseMemos.get(exerciseId))?.items ?? []
+        const at = current.findIndex((i) => i.key === key)
+        const next = !value.trim()
+          ? current.filter((i) => i.key !== key)
+          : at < 0
+            ? [...current, { key, value }]
+            : current.map((i, k) => (k === at ? { key, value } : i))
+        await setExerciseMemo(exerciseId, next)
+      })
     },
     [exerciseId],
   )

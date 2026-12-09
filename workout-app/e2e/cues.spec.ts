@@ -53,6 +53,10 @@ test('cue sheet with a diagram, and a setup memo that persists', async ({ page }
   await expect(sheet.getByText(/^דגש 2 מתוך \d+$/)).toBeVisible()
   await nav.getByRole('button', { name: 'הדגש הקודם' }).click()
   await expect(sheet.getByRole('heading', { name: first })).toBeVisible()
+  // Stepping onto the last cue disables "next"; focus moves to "previous", inside the sheet.
+  const next = nav.getByRole('button', { name: 'הדגש הבא' })
+  while (await next.isEnabled()) await next.click()
+  await expect(nav.getByRole('button', { name: 'הדגש הקודם' })).toBeFocused()
 
   await page.keyboard.press('Escape')
   await expect(sheet).toBeHidden()
@@ -70,7 +74,40 @@ test('cue sheet with a diagram, and a setup memo that persists', async ({ page }
   await expect(chip).toBeFocused()
   await expect(mine.getByRole('button', { name: 'הוספת גובה פולי' })).toHaveCount(0)
 
+  // The pulley and the number also show in one line above the 3D viewer.
+  await expect(page.getByText(/פולי: .+ · שלי: 14/)).toBeVisible()
+
+  // A custom setting needs a name that is not taken.
+  await tap(mine.getByRole('button', { name: 'הוספת הגדרה אחרת' }))
+  const name = mine.getByRole('textbox', { name: 'הגדרה', exact: true })
+  await expect(name).toBeFocused()
+  await name.fill('גובה פולי')
+  await expect(mine.getByRole('alert')).toHaveText('כבר קיימת הגדרה בשם הזה')
+  await expect(mine.getByRole('button', { name: 'שמירת ההגדרה' })).toBeDisabled()
+  await name.fill('')
+  const value = mine.getByRole('textbox', { name: 'הגדרה, ערך' })
+  await value.fill('חבל')
+  await value.press('Enter')
+  await expect(mine.getByRole('alert')).toHaveText('יש לתת שם להגדרה')
+  await expect(name).toBeFocused()
+  await name.fill('ידית')
+  await mine.getByRole('textbox', { name: 'ידית, ערך' }).press('Enter')
+  await expect(mine.getByRole('button', { name: 'עריכת ידית: חבל' })).toBeVisible()
+
+  // With one chip open, tapping another saves the first and opens the second.
+  await tap(mine.getByRole('button', { name: 'עריכת גובה פולי: 14' }))
+  await mine.getByRole('textbox', { name: 'גובה פולי' }).fill('15')
+  await mine.getByRole('button', { name: 'עריכת ידית: חבל' }).click()
+  await expect(mine.getByRole('textbox', { name: 'ידית' })).toBeFocused()
+  await expect(mine.getByRole('button', { name: 'עריכת גובה פולי: 15' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(mine.getByRole('button', { name: 'עריכת ידית: חבל' })).toBeFocused()
+
+  // A saved value shows at once; the reload waits until the database has it (data-pending gone).
+  await expect(mine.locator('[data-pending]')).toHaveCount(0)
   await page.reload()
-  await expect(page.getByRole('group', { name: 'המספרים שלי' }).getByRole('button', { name: 'עריכת גובה פולי: 14' })).toBeVisible()
+  const after = page.getByRole('group', { name: 'המספרים שלי' })
+  await expect(after.getByRole('button', { name: 'עריכת גובה פולי: 15' })).toBeVisible()
+  await expect(after.getByRole('button', { name: 'עריכת ידית: חבל' })).toBeVisible()
   expect(errors).toEqual([])
 })

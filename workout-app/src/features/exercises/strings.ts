@@ -108,6 +108,9 @@ export const exStrings = defineStrings({
     cancelMemo: 'Cancel',
     memoRemoved: 'Setting removed',
     memoSaveFailed: 'The setting was not saved. Try again.',
+    memoNameRequired: 'Give the setting a name',
+    memoNameTaken: 'A setting with this name already exists',
+    letterKeyboard: 'Letter keyboard',
 
     // personal
     personal: 'My setup',
@@ -268,11 +271,14 @@ export const exStrings = defineStrings({
     addOtherMemo: 'הוספת הגדרה אחרת',
     editMemo: (key: string, value: string) => `עריכת ${key}: ${value}`,
     memoValue: (key: string) => `${key}, ערך`,
-    memoValuePlaceholder: 'לדוגמה: 14',
+    memoValuePlaceholder: 'למשל 14',
     saveMemo: 'שמירת ההגדרה',
     cancelMemo: 'ביטול',
     memoRemoved: 'ההגדרה הוסרה',
     memoSaveFailed: 'ההגדרה לא נשמרה. אפשר לנסות שוב.',
+    memoNameRequired: 'יש לתת שם להגדרה',
+    memoNameTaken: 'כבר קיימת הגדרה בשם הזה',
+    letterKeyboard: 'מקלדת אותיות',
 
     personal: 'ההגדרות שלי',
     addPersonal: 'הוספת הערה או הגדרות מכונה',

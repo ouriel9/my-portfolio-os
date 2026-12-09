@@ -57,10 +57,23 @@ export function CueSheet({ exerciseId, cue, open, onOpenChange, cues }: CueSheet
     top.current?.scrollIntoView({ block: 'nearest' })
   }, [shown?.id])
 
-  const go = (c: RichCue | null) => {
+  // Stepping onto the first / last cue disables the button that was pressed; focus moves to the
+  // other one instead of falling out of the sheet.
+  const prevButton = useRef<HTMLButtonElement>(null)
+  const nextButton = useRef<HTMLButtonElement>(null)
+  const go = (c: RichCue | null, from: 'prev' | 'next') => {
     if (!c) return
     select()
     setShown(c)
+    const at = list.findIndex((x) => x.id === c.id)
+    const edge = from === 'next' ? at >= count - 1 : at <= 0
+    if (!edge) return
+    const pressed = from === 'next' ? nextButton : prevButton
+    const other = from === 'next' ? prevButton : nextButton
+    requestAnimationFrame(() => {
+      const active = document.activeElement
+      if (!active || active === document.body || active === pressed.current) other.current?.focus()
+    })
   }
 
   const text = shown ? L.text(shown.text) : ''
@@ -76,20 +89,22 @@ export function CueSheet({ exerciseId, cue, open, onOpenChange, cues }: CueSheet
         nav ? (
           <nav aria-label={t.cueNav} className="flex gap-3">
             <Button
+              ref={prevButton}
               variant="secondary"
               className="min-w-0 flex-1"
               disabled={!prev}
               icon={<DirIcon icon={CaretLeftIcon} size={20} weight="bold" />}
-              onClick={() => go(prev)}
+              onClick={() => go(prev, 'prev')}
             >
               {t.prevCue}
             </Button>
             <Button
+              ref={nextButton}
               variant="secondary"
               className="min-w-0 flex-1"
               disabled={!next}
               iconEnd={<DirIcon icon={CaretRightIcon} size={20} weight="bold" />}
-              onClick={() => go(next)}
+              onClick={() => go(next, 'next')}
             >
               {t.nextCue}
             </Button>

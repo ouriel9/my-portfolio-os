@@ -54,6 +54,43 @@ export function wantsNumericKeyboard(key: string, value: string): boolean {
   return memoKeyId(key) !== null
 }
 
+/** Whether a name for a new setting is already used (trimmed, ignoring case). */
+export function memoKeyTaken(items: readonly ExerciseMemoItem[], key: string): boolean {
+  const k = key.trim().toLocaleLowerCase()
+  return !!k && items.some((i) => i.key.trim().toLocaleLowerCase() === k)
+}
+
+/** Writes on their way to the database: key → new value, or null for a removed row. */
+export type PendingMemos = ReadonlyMap<string, string | null>
+
+/**
+ * The saved rows with the writes still in flight laid over them, so a saved value shows at once
+ * (the live query catches up a moment later). New keys keep the order they were added in.
+ */
+export function withPending(items: readonly ExerciseMemoItem[], pending: PendingMemos): ExerciseMemoItem[] {
+  if (!pending.size) return items as ExerciseMemoItem[]
+  const out: ExerciseMemoItem[] = []
+  for (const i of items) {
+    if (!pending.has(i.key)) out.push(i)
+    else if (pending.get(i.key) !== null) out.push({ key: i.key, value: pending.get(i.key)! })
+  }
+  for (const [key, value] of pending) if (value !== null && !items.some((i) => i.key === key)) out.push({ key, value })
+  return out
+}
+
+/** The pending writes the saved rows do not show yet (the same map when none has landed). */
+export function prunePending(pending: PendingMemos, items: readonly ExerciseMemoItem[]): PendingMemos {
+  let next: Map<string, string | null> | null = null
+  for (const [key, value] of pending) {
+    const saved = items.find((i) => i.key === key)
+    const landed = value === null ? !saved : saved?.value === value
+    if (!landed) continue
+    next ??= new Map(pending)
+    next.delete(key)
+  }
+  return next ?? pending
+}
+
 /** Memo rows with the pulley row first (it is what someone at a cable tower looks for). */
 export function orderMemos(items: readonly ExerciseMemoItem[]): ExerciseMemoItem[] {
   const pulley = items.filter((i) => isPulleyKey(i.key))

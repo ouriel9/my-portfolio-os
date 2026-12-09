@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { getBuiltinExercise } from '@/data/library'
-import { compactSummary, isNumericValue, memoKeyId, orderMemos, suggestedMemoKeys, wantsNumericKeyboard } from './memoKeys'
+import { compactSummary, isNumericValue, memoKeyId, memoKeyTaken, orderMemos, prunePending, suggestedMemoKeys, wantsNumericKeyboard, withPending } from './memoKeys'
 
 const t = { pulleySummary: (h: string) => `פולי: ${h}`, mineSummary: (v: string) => `שלי: ${v}` }
 
@@ -51,5 +51,38 @@ describe('memo keys', () => {
     expect(compactSummary('מעט מעל הכתף', items, t)).toEqual(['פולי: מעט מעל הכתף', 'שלי: 14', 'מושב: 3'])
     expect(compactSummary(null, items, t)).toEqual(['מושב: 3', 'גובה פולי: 14'])
     expect(compactSummary('הכי גבוה', [], t)).toEqual(['פולי: הכי גבוה'])
+  })
+
+  it('refuses a custom name that is empty or already used', () => {
+    const items = [
+      { key: 'גובה פולי', value: '14' },
+      { key: 'Seat', value: '3' },
+    ]
+    expect(memoKeyTaken(items, 'גובה פולי')).toBe(true)
+    expect(memoKeyTaken(items, '  seat ')).toBe(true) // trimmed, any case
+    expect(memoKeyTaken(items, 'ידית')).toBe(false)
+    expect(memoKeyTaken(items, '   ')).toBe(false) // empty is "required", not "taken"
+  })
+
+  it('shows writes in flight over the saved rows until they land', () => {
+    const saved = [
+      { key: 'גובה פולי', value: '14' },
+      { key: 'מושב', value: '3' },
+    ]
+    const pending = new Map<string, string | null>([
+      ['גובה פולי', '15'],
+      ['מושב', null],
+      ['ידית', 'חבל'],
+    ])
+    expect(withPending(saved, pending)).toEqual([
+      { key: 'גובה פולי', value: '15' },
+      { key: 'ידית', value: 'חבל' },
+    ])
+    expect(withPending(saved, new Map())).toBe(saved)
+    // Nothing has landed yet: the same map.
+    expect(prunePending(pending, saved)).toBe(pending)
+    // The pulley value and the removal landed; the new row has not.
+    const landed = [{ key: 'גובה פולי', value: '15' }]
+    expect([...prunePending(pending, landed)]).toEqual([['ידית', 'חבל']])
   })
 })

@@ -1,6 +1,7 @@
 /**
  * CONTRACT (owned by the exercises module): technique panel for one exercise —
- * the 3D demo viewer (lazy), the setup card + "my numbers" (pulley hole, seat…), the personal
+ * a one-line setup summary (pulley in words + the lifter's numbers), the 3D demo viewer (lazy),
+ * the setup card + "my numbers" (pulley hole, seat…), the personal
  * note, the rich cues ("?" → explanation sheet with a diagram), then setup / execution /
  * mistakes / notes.
  * `compact` is used inside the workout screen's sheet (setup card and cues first, shorter viewer).
@@ -32,7 +33,7 @@ import { exerciseCaption, noteParagraphs, notePreview, parseTempo, splitLead, so
 import { BidiText } from './BidiText'
 import { PersonalSection } from './ExercisePrefs'
 import { RichCues } from './RichCues'
-import { SetupCardView } from './SetupCardView'
+import { SetupCardView, SetupSummary } from './SetupCardView'
 import { TechniqueViewer } from './TechniqueViewer'
 
 export function ExerciseTechnique({ exerciseId, compact }: { exerciseId: string; compact?: boolean }) {
@@ -75,6 +76,8 @@ function TechniqueBody({ exercise, compact }: { exercise: ExerciseDef; compact?:
     <div className={cn('flex flex-col', compact && '-mx-4')}>
       {compact && setupBlock}
       {compact && cuesBlock}
+      {/* The pulley and the lifter's own numbers before the viewer, so they show without scrolling. */}
+      {!compact && <SetupSummary exerciseId={exercise.id} className="mx-4 mb-3" />}
       <TechniqueViewer key={`${exercise.id}:${exercise.animation ?? ''}`} exercise={exercise} compact={compact} className={cn('px-4', compact && 'mt-6')} />
       {!compact && setupBlock}
       <PersonalSection exercise={exercise} className="mt-6" />
