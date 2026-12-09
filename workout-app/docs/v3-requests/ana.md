@@ -166,3 +166,26 @@
   `node scripts/stretch-stills.mjs` (its own Vite on port 5235) and commit the images and
   `stretchStills.data.ts`.
 - Status: open
+
+## Hip skinning: the torso's bottom cap swings out behind the hips in deep hip flexion
+- What: with the hip flexed past about 90° and the knees nearly straight (the Romanian deadlift's
+  bottom, t ≈ 0.5; the 45° back extension's bottom; the conventional deadlift's floor position), the
+  torso mesh's bottom cap stretches back behind the hips into a pale dome. The cap is the torso's
+  vertices at bind y ≈ 0.84–0.87, in all sectors, including the front and the sides. At the bind
+  pose they sit inside the legs. Linear blend skinning between the pelvis and the thighs carries them
+  out behind the buttocks, where no muscle can be drawn: the gluteus maximus sheet and its new
+  leg-skin patch end at the real buttock and the top of the thigh. Painting those sectors would put
+  the gluteus on the front and side of the cap in every other pose.
+- Where: `src/demo3d/rig/body.ts`, the skin weights of the torso's bottom cap (the hip blend). It is
+  seen in `?sheet=romanian-deadlift&anatomy=muscles` (side and back views at t = 0.5) and in
+  `?sheet=back-extension-45`.
+- Why: V3-SPEC §8.7 #1 and #3 at the bottom of the hinges: the clay between the buttock and the
+  hamstrings should read as the gluteal fold, not as a bare dome. The anatomy layer cannot fix it
+  without drawing on skin that is not there.
+- Proposal: either (a) weight the cap's lower ring (bind y < 0.87) fully to the pelvis and pull it
+  up and in, so it stays inside the thigh tops in flexion, or (b) add a corrective for hip flexion
+  past 70°: the cap's back half follows the thigh's flexion by about half and is pushed forward
+  along the pelvis' −z by the overlap. Either way, re-run `npx vitest run src/demo3d/anatomy` (the
+  seam and outline tests measure the gluteus against the torso and leg meshes) and the clip
+  consistency tests.
+- Status: open
