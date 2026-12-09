@@ -111,3 +111,49 @@ test('cue sheet with a diagram, and a setup memo that persists', async ({ page }
   await expect(after.getByRole('button', { name: 'עריכת ידית: חבל' })).toBeVisible()
   expect(errors).toEqual([])
 })
+
+test('at 200 % text the cue sheet keeps its explanation in view and the setup card stays readable', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await onboard(page)
+  await page.goto('/#/exercises/cable-reverse-fly')
+  await expect(page.getByRole('heading', { level: 1, name: NAME })).toBeVisible()
+  await page.addStyleTag({ content: 'html{font-size:200% !important}' })
+
+  // The 4th cue (right vs wrong): its title moves into the scrolling body, the footer is two
+  // icon buttons around the counter, and together they leave most of the sheet to the text.
+  const explain = page.getByRole('region', { name: 'דגשים' }).getByRole('button', { name: /^הסבר: / })
+  const cue = (await explain.nth(3).getAttribute('aria-label'))!.replace(/^הסבר: /, '')
+  await tap(explain.nth(3))
+  // Still named by the cue, though the header no longer shows it.
+  await expect(page.getByRole('dialog', { name: cue })).toBeVisible()
+  const sheet = page.getByRole('dialog')
+  const nav = sheet.getByRole('navigation', { name: 'דגשים' })
+  await expect(nav.getByRole('button', { name: 'הדגש הקודם' })).toBeVisible()
+  await expect(nav.getByRole('button', { name: 'הדגש הבא' })).toBeVisible()
+  await expect(nav.getByText('דגש 4 מתוך 9')).toBeVisible()
+  await expect(sheet.locator('[data-diagram="compare"]')).toBeAttached()
+  const dialogBox = (await sheet.boundingBox())!
+  const bodyBox = (await sheet.locator('.overflow-y-auto').first().boundingBox())!
+  expect(bodyBox.height).toBeGreaterThan(dialogBox.height * 0.55)
+  await nav.getByRole('button', { name: 'הדגש הבא' }).click()
+  await expect(nav.getByText('דגש 5 מתוך 9')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(sheet).toBeHidden()
+
+  // The pulley figure keeps its size; the words beside it are not squeezed into a ribbon.
+  const pulley = page.locator('[data-setup-pulley]')
+  const height = pulley.getByText('מעט מעל הכתף', { exact: true })
+  await height.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  expect((await pulley.locator('svg').boundingBox())!.width).toBeLessThanOrEqual(100)
+  expect((await height.boundingBox())!.width).toBeGreaterThan(200)
+
+  // The memo editor's key is never cut to a letter.
+  const mine = page.getByRole('group', { name: 'המספרים שלי' })
+  await tap(mine.getByRole('button', { name: 'הוספת גובה פולי' }))
+  const label = mine.locator('label', { hasText: 'גובה פולי' })
+  await expect(label).toBeVisible()
+  expect(await label.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
+  expect(errors).toEqual([])
+})
