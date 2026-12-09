@@ -26,6 +26,8 @@ final class WorkoutCopy {
     static final int REQ_PLUS = 7424;
     static final int REQ_SKIP = 7425;
     static final int REQ_UNDO = 7426;
+    /** Stretch auto pace: Pause / Resume (the command name in the data URI tells them apart). */
+    static final int REQ_PAUSE = 7427;
     static final int REQ_ALERT_PLUS = 7428;
     static final int REQ_LOG = 7432;
     static final int REQ_REPS = 7433;
@@ -61,6 +63,10 @@ final class WorkoutCopy {
     static final String K_HOLD_END = "holdEnd";
     static final String K_SAVE = "save";
     static final String K_UNDO_LAST = "undoLast";
+    /** Stretch auto pace (V3-CONTRACTS §14.4). */
+    static final String K_PAUSE = "pause";
+    static final String K_RESUME = "resume";
+    static final String K_SKIP = "skip";
 
     /** One button: a broadcast to WorkoutSessionReceiver with the set-bound data URI (§4.1). */
     static final class Action {
@@ -311,6 +317,7 @@ final class WorkoutCopy {
         String set = frac(st.setNo, st.setCount);
         String memo = WorkoutBidi.isolate(st.memo);
         c.sub = sub(v, noRecording);
+        if (v.auto && (v.working() || v.rest())) return autoCard(c, v, st, ex);
 
         if (v.working()) {
             c.tone = v.paused ? TONE_PAUSE : TONE_HOLD;
@@ -428,6 +435,93 @@ final class WorkoutCopy {
         return c;
     }
 
+    // ---- stretch auto pace (V3-CONTRACTS §14.4) ------------------------------------------------
+
+    /** "ימין" / "Right"; "" for a hold with no side. */
+    String sideWord(String side) {
+        if ("left".equals(side)) return s.get("ws_side_left");
+        if ("right".equals(side)) return s.get("ws_side_right");
+        return "";
+    }
+
+    /** "מותח כופף ירך · ימין"; with no side "… · 1/2" for an item of several holds, else the item. */
+    private String autoTitle(WorkoutMirror.Step st, String ex) {
+        String side = sideWord(st.side);
+        if (!side.isEmpty()) return s.get("ws_auto_title", ex, side);
+        return st.setCount > 1 ? s.get("ws_auto_title", ex, frac(st.setNo, st.setCount)) : ex;
+    }
+
+    /** The first open step after the cursor in this derived state (the hold after this one), or null. */
+    static WorkoutMirror.Step nextOpen(WorkoutLiveView v) {
+        WorkoutMirror.Plan p = v.plan;
+        for (int j = v.snap.stepIndex + 1; j < p.steps.size(); j++) if (!v.snap.closed(j)) return p.steps.get(j);
+        return null;
+    }
+
+    /**
+     * The auto-paced hold and its quiet countdown: the item, the side and the time left, with
+     * [Pause] (or [Resume]) as the big primary button and [Skip] below it. No +30 s, no reps.
+     */
+    private Card autoCard(Card c, WorkoutLiveView v, WorkoutMirror.Step st, String ex) {
+        WorkoutMirror.Snapshot snap = v.snap;
+        String text;
+        if (v.working()) {
+            c.tone = v.paused ? TONE_PAUSE : TONE_HOLD;
+            Integer t = WorkoutMirror.holdTarget(snap, st);
+            int target = t != null ? Math.max(1, t) : 1;
+            long start = snap.phaseStartedAt;
+            c.title = autoTitle(st, ex);
+            WorkoutMirror.Step next = nextOpen(v);
+            if (next == null) text = s.get("ws_auto_last");
+            else if (next.exerciseIndex != st.exerciseIndex) text = s.get("ws_title_rest_new", exercise(next));
+            else if (next.side != null) text = s.get("ws_title_rest_new", sideWord(next.side));
+            else text = s.get("ws_auto_next_hold", frac(next.setNo, next.setCount));
+            c.heroChronoAt = start + target * 1000L;
+            c.heroCountDown = true;
+            long at = v.paused && snap.pausedAt != null ? Math.min(v.now, snap.pausedAt) : v.now;
+            long held = Math.max(0L, at - start) / 1000L;
+            if (v.paused) c.chip = clock(Math.max(0L, target - held));
+            c.progressMax = target;
+            c.progress = (int) Math.min(target, held);
+        } else {
+            c.tone = v.paused ? TONE_PAUSE : TONE_REST;
+            String side = sideWord(st.side);
+            Integer t = st.durationSec;
+            String len = t != null ? clock(t) : "";
+            boolean sameItem = v.logged != null && WorkoutLiveView.sameExercise(v.logged, st);
+            if (sameItem) {
+                c.title = !side.isEmpty() ? s.get("ws_auto_switch", side) : s.get("ws_auto_next_hold", frac(st.setNo, st.setCount));
+                text = len.isEmpty() ? ex : s.get("ws_auto_title", ex, len);
+            } else {
+                c.title = s.get("ws_title_rest_new", ex);
+                text = side.isEmpty() ? s.get("ws_auto_len", len) : s.get("ws_auto_title", side, len);
+            }
+            long ends = snap.restEndsAt != null ? snap.restEndsAt : v.now;
+            c.heroChronoAt = ends;
+            c.heroCountDown = true;
+            long leftSec = v.restLeftMs != null ? (v.restLeftMs + 999L) / 1000L : 0L;
+            if (v.paused) c.chip = clock(leftSec);
+            int restSec = snap.restSec != null ? Math.max(1, snap.restSec) : 1;
+            c.progressMax = restSec;
+            c.progress = (int) Math.max(0L, Math.min(restSec, restSec - leftSec));
+        }
+        c.text = v.paused ? s.get("ws_auto_paused", text) : text;
+        // Collapsed, the title is cut at about 120 dp: in a hold the side goes first so it survives.
+        String side = sideWord(st.side);
+        c.cTitle = v.working() && !side.isEmpty() ? s.get("ws_auto_title", side, ex) : c.title;
+        c.cText = c.text;
+        c.whenAt = v.paused ? null : c.heroChronoAt;
+        c.whenCountDown = true;
+        Action primary = v.paused
+            ? new Action(K_RESUME, s.get("ws_action_resume"), REQ_PAUSE, WorkoutMirror.C_RESUME, st.setId, null, null, null, false)
+            : new Action(K_PAUSE, s.get("ws_action_pause"), REQ_PAUSE, WorkoutMirror.C_PAUSE, st.setId, null, null, null, false);
+        c.actions.add(primary);
+        // Skip = LOG of the cursor set: ends the hold now (the time held is logged) or starts the next hold now.
+        c.actions.add(new Action(K_SKIP, s.get("ws_action_skip"), REQ_SKIP, WorkoutMirror.C_LOG, st.setId, null, null, null, false));
+        c.pill = new Action(primary.kind, primary.label, REQ_PILL, primary.c, st.setId, null, null, null, false);
+        return c;
+    }
+
     private static String appendMemo(String text, String memo) {
         return memo.isEmpty() ? text : text + " · " + memo;
     }
@@ -440,7 +534,8 @@ final class WorkoutCopy {
         WorkoutMirror.Snapshot snap = v.snap;
         int exNo = v.step != null ? v.step.exerciseNo : snap.exerciseNo;
         int exCount = Math.max(v.plan.exerciseCount, exNo);
-        String sub = s.get("ws_sub_progress", frac(exNo, exCount), frac(snap.setsDone, Math.max(snap.setsTotal, snap.setsDone)));
+        String key = "stretch".equals(v.plan.activityKind) ? "ws_sub_progress_stretch" : "ws_sub_progress";
+        String sub = s.get(key, frac(exNo, exCount), frac(snap.setsDone, Math.max(snap.setsTotal, snap.setsDone)));
         Integer bpm = heartRate;
         if (bpm != null && bpm > 0) sub = s.get("ws_sub_hr", bpm, sub);
         return noRecording ? s.get("ws_sub_norec", sub) : sub;

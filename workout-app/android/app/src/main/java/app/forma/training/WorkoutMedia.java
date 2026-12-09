@@ -29,6 +29,9 @@ final class WorkoutMedia {
     private static String sessionId;
     /** Main thread only: the cursor set (play / pause logs it, §4.14). */
     private static String cursorSetId;
+    /** Main thread only: stretch auto pace (V3-CONTRACTS §14.4): play / pause pauses or resumes, next skips. */
+    private static boolean auto;
+    private static boolean paused;
 
     private static final long ACTIONS =
         PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE | PlaybackState.ACTION_SKIP_TO_NEXT;
@@ -51,7 +54,13 @@ final class WorkoutMedia {
         final String setId = f.step != null ? f.step.setId : null;
         final long position = Math.max(0L, f.now - f.snap.phaseStartedAt);
         final long duration = WorkoutMirror.REST.equals(ph) && f.snap.restSec != null ? f.snap.restSec * 1000L : -1L;
-        MAIN.post(() -> apply(app, title, artist, album, ph, sid, setId, position, duration));
+        final boolean au = f.auto && (f.working() || f.rest());
+        final boolean pz = au && f.paused;
+        MAIN.post(() -> {
+            auto = au;
+            paused = pz;
+            apply(app, title, artist, album, ph, sid, setId, position, duration);
+        });
     }
 
     static void release() {
@@ -127,7 +136,8 @@ final class WorkoutMedia {
          * in working it ends the set or the hold.
          */
         private void toggle() {
-            if (WorkoutMirror.WORKING.equals(phase)) press(WorkoutMirror.C_FINISH, null);
+            if (auto) press(paused ? WorkoutMirror.C_RESUME : WorkoutMirror.C_PAUSE, null);
+            else if (WorkoutMirror.WORKING.equals(phase)) press(WorkoutMirror.C_FINISH, null);
             else if (WorkoutMirror.READY.equals(phase) || WorkoutMirror.REST.equals(phase)) press(WorkoutMirror.C_LOG, cursorSetId);
         }
 
@@ -147,7 +157,8 @@ final class WorkoutMedia {
 
         @Override
         public void onSkipToNext() {
-            if (WorkoutMirror.REST.equals(phase)) press(WorkoutMirror.C_END_REST, null);
+            if (auto) press(WorkoutMirror.C_LOG, cursorSetId); // Skip: the hold ends now, or the next hold starts now
+            else if (WorkoutMirror.REST.equals(phase)) press(WorkoutMirror.C_END_REST, null);
         }
     }
 }

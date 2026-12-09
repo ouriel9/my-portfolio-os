@@ -362,6 +362,12 @@ final class WorkoutNotifications {
             case WorkoutCopy.K_UNDO:
             case WorkoutCopy.K_UNDO_LAST:
                 return R.drawable.ic_action_undo;
+            case WorkoutCopy.K_PAUSE:
+                return R.drawable.ic_action_pause;
+            case WorkoutCopy.K_RESUME:
+                return R.drawable.ic_action_resume;
+            case WorkoutCopy.K_SKIP:
+                return R.drawable.ic_action_skip;
             default:
                 return R.drawable.ic_action_log;
         }

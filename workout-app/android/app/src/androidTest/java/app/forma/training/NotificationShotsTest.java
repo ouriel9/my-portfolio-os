@@ -63,7 +63,7 @@ import org.junit.runners.MethodSorters;
  * RestTimerNotifications for the classic rest timer), then UiAutomator photographs the status
  * bar, the shade (collapsed and expanded), the lock screen and the heads-up "rest over" alert.
  *
- * <p>v3 (V3-WORKOUT-UX §5.2): states s01–s26. Each state also checks what it promises (channel,
+ * <p>v3 (V3-WORKOUT-UX §5.2): states s01–s26, and s27–s29 for the stretch auto pace (V3-CONTRACTS §14.4). Each state also checks what it promises (channel,
  * icon, actions, the queue after a press through the real shade, the s21 sizes of the owner
  * directive) and fails when a check fails; nothing is asserted about the pixels. Run by
  * .github/workflows/notification-shots.yml on an emulator, once per (system language, plan
@@ -753,6 +753,46 @@ public class NotificationShotsTest {
         Workout.put(p, "garminRecord", true);
         startSession(p, Workout.rest(now, 180, Workout.BENCH, 2, 8, now));
         note("watch known: " + GarminLink.anyWatchKnown() + " (the hint needs a known Garmin device, so the emulator shows none)");
+        captureAll(ongoingTitle(), false);
+        verdict();
+    }
+
+    /** Stretch auto pace (V3-CONTRACTS §14.4): the hip-flexor hold, right side, 10 s in; [Pause] big, [Skip] below. */
+    @Test
+    public void s27_stretchHold() throws Exception {
+        begin("27-stretch-hold");
+        long now = System.currentTimeMillis();
+        startSession(Stretch.plan(plan, now, 0), Stretch.working(now - 10_000L, 0, null, now));
+        expectIcon(WorkoutNotifications.ID_ONGOING, "ic_stat_hold");
+        expectBigButtons();
+        expectTitleStarts(WorkoutNotifications.ID_ONGOING, "he".equals(plan) ? Stretch.HE[0] : Stretch.EN[0]);
+        check(cardShows(string("ws_action_pause")), "the card shows " + printable(string("ws_action_pause")));
+        captureAll(ongoingTitle(), true);
+        verdict();
+    }
+
+    /** The quiet countdown between the sides (10 s, 4 s in): "Switch sides · Left", no +30 s, no alert. */
+    @Test
+    public void s28_stretchSwitch() throws Exception {
+        begin("28-stretch-switch");
+        long now = System.currentTimeMillis();
+        startSession(Stretch.plan(plan, now, 1), Stretch.rest(now - 4_000L, 10, now));
+        expectIcon(WorkoutNotifications.ID_ONGOING, "ic_stat_rest");
+        expectBigButtons();
+        expectTitleStarts(WorkoutNotifications.ID_ONGOING, string("ws_auto_switch", string("ws_side_left")));
+        check(!cardShows(string("ws_action_more")), "no +30 s in an auto-paced countdown");
+        captureAll(ongoingTitle(), false);
+        verdict();
+    }
+
+    /** The hold of 27, paused at 12 s: the frozen 0:18, [Resume] big, "Paused · …" on the text line. */
+    @Test
+    public void s29_stretchPaused() throws Exception {
+        begin("29-stretch-paused");
+        long now = System.currentTimeMillis();
+        startSession(Stretch.plan(plan, now, 0), Stretch.working(now - 20_000L, 0, now - 8_000L, now));
+        expectIcon(WorkoutNotifications.ID_ONGOING, "ic_stat_pause");
+        check(cardShows(string("ws_action_resume")), "the card shows " + printable(string("ws_action_resume")));
         captureAll(ongoingTitle(), false);
         verdict();
     }
@@ -1858,6 +1898,96 @@ public class NotificationShotsTest {
             } catch (JSONException e) {
                 throw new IllegalStateException(e);
             }
+        }
+    }
+
+    /** A stretch routine at auto pace: the hip-flexor stretch right then left (30 s, 10 s between), then the hamstring (45 s). */
+    static final class Stretch {
+
+        private Stretch() {}
+
+        static final String[] HE = { "מתיחת כופף ירך בכריעה", "מתיחת ירך אחורית בשכיבה" };
+        static final String[] EN = { "Kneeling hip flexor stretch", "Supine hamstring stretch" };
+
+        /** The walk from hold {@code from} (0: right, 1: left, 2: the hamstring). */
+        static JSONObject plan(String locale, long now, int from) {
+            JSONArray steps = new JSONArray();
+            Object[][] holds = { { 0, 0, "right", 30, 10 }, { 0, 1, "left", 30, 15 }, { 1, 0, JSONObject.NULL, 45, 0 } };
+            for (int k = from; k < holds.length; k++) {
+                Object[] h = holds[k];
+                int ex = (Integer) h[0];
+                JSONObject st = new JSONObject();
+                Workout.put(st, "setId", "st" + k);
+                Workout.put(st, "exerciseIndex", ex);
+                Workout.put(st, "setIndex", h[1]);
+                Workout.put(st, "exerciseId", "stretch" + ex);
+                Workout.put(st, "exercise", Workout.text(HE[ex], EN[ex]));
+                Workout.put(st, "exerciseNo", ex + 1);
+                Workout.put(st, "exerciseCount", 2);
+                Workout.put(st, "setNo", (Integer) h[1] + 1);
+                Workout.put(st, "setCount", ex == 0 ? 2 : 1);
+                Workout.put(st, "kind", "normal");
+                Workout.put(st, "weightKg", JSONObject.NULL);
+                Workout.put(st, "reps", JSONObject.NULL);
+                Workout.put(st, "durationSec", h[3]);
+                Workout.put(st, "restAfterSec", h[4]);
+                Workout.put(st, "side", h[2]);
+                Workout.put(st, "pace", "auto");
+                steps.put(st);
+            }
+            JSONObject p = new JSONObject();
+            Workout.put(p, "sessionId", "notif-shots-stretch-" + now);
+            Workout.put(p, "title", "he".equals(locale) ? "שחרור אחרי אימון" : "Cool-down");
+            Workout.put(p, "startedAt", now - 3L * 60_000L);
+            Workout.put(p, "units", "kg");
+            Workout.put(p, "locale", locale);
+            Workout.put(p, "watchLanguage", locale);
+            Workout.put(p, "steps", steps);
+            Workout.put(p, "setsTotal", 3);
+            Workout.put(p, "exerciseCount", 2);
+            Workout.put(p, "mediaControl", false);
+            Workout.put(p, "garmin", false);
+            Workout.put(p, "notificationStyle", styleArg != null ? styleArg : "auto");
+            Workout.put(p, "garminRecord", false);
+            Workout.put(p, "activityKind", "stretch");
+            return p;
+        }
+
+        private static JSONObject snapshot(String phase, long phaseStartedAt, Long restEndsAt, Integer restSec, JSONObject logged, Long pausedAt, int setsDone, long now) {
+            JSONObject s = new JSONObject();
+            Workout.put(s, "rev", now);
+            Workout.put(s, "nativeSeq", 0);
+            Workout.put(s, "phase", phase);
+            Workout.put(s, "stepIndex", 0);
+            Workout.put(s, "phaseStartedAt", phaseStartedAt);
+            Workout.put(s, "restEndsAt", restEndsAt != null ? restEndsAt : JSONObject.NULL);
+            Workout.put(s, "restSec", restSec != null ? restSec : JSONObject.NULL);
+            Workout.put(s, "logged", logged != null ? logged : JSONObject.NULL);
+            Workout.put(s, "setsDone", setsDone);
+            Workout.put(s, "setsTotal", 3);
+            Workout.put(s, "exerciseNo", 1);
+            Workout.put(s, "pace", "auto");
+            Workout.put(s, "pausedAt", pausedAt != null ? pausedAt : JSONObject.NULL);
+            Workout.put(s, "updatedAt", now);
+            return s;
+        }
+
+        /** The hold of step {@code from}'s walk start, started at {@code at}; paused at {@code pausedAt} when given. */
+        static JSONObject working(long at, int setsDone, Long pausedAt, long now) {
+            return snapshot("working", at, null, null, null, pausedAt, setsDone, now);
+        }
+
+        /** The countdown after the right side (the plan's walk starts at the left side). */
+        static JSONObject rest(long at, int restSec, long now) {
+            JSONObject logged = new JSONObject();
+            Workout.put(logged, "setId", "st0");
+            Workout.put(logged, "exercise", Workout.text(HE[0], EN[0]));
+            Workout.put(logged, "setNo", 1);
+            Workout.put(logged, "setCount", 2);
+            Workout.put(logged, "durationSec", 30);
+            Workout.put(logged, "exerciseIndex", 0);
+            Workout.put(logged, "source", "watch");
+            return snapshot("rest", at, at + restSec * 1000L, restSec, logged, null, 1, now);
         }
     }
 }

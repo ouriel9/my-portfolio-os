@@ -744,7 +744,7 @@ these rules; the requests are in `docs/v3-requests/focus-app.md`.
 |---|---|---|---|---|
 | Hold | "מותח כופף ירך · ימין" (item · side) | "הבא: שמאל" (same item), "הבא: {item}", "החזקה אחרונה"; paused: "בהשהיה · " first | [השהיה] [דילוג] | השהיה |
 | Countdown | "החלפת צד · שמאל" (same item) or "הבא: {item}" | "{item} · 0:30" or "{side} · 0:30"; paused: "בהשהיה · " first | [השהיה] [דילוג] | השהיה |
-| Paused (either) | as above | as above | [▶ המשך] [דילוג] | ▶ המשך |
+| Paused (either) | as above | as above | [המשך] [דילוג] | המשך |
 | GO (ready, or a countdown nobody started) | item · side | the hold's length | [▶ החזקה N] | ▶ החזקה N |
 
 - The hero counts the hold down to `phaseStartedAt + target·1000` and the countdown to `restEndsAt`;

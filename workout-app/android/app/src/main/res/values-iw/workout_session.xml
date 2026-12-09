@@ -120,6 +120,16 @@
     <string name="ws_action_undo_set">↶ ביטול סט %1$d</string>
     <string name="ws_action_hold_start">▶ החזקה %1$d</string>
     <string name="ws_action_hold_end">■ סיום החזקה</string>
+    <!-- Stretch auto pace (V3-CONTRACTS §14.4) -->
+    <string name="ws_side_left">שמאל</string>
+    <string name="ws_side_right">ימין</string>
+    <string name="ws_auto_title">%1$s · %2$s</string>
+    <string name="ws_auto_last">החזקה אחרונה</string>
+    <string name="ws_auto_next_hold">הבא: החזקה %1$s</string>
+    <string name="ws_auto_switch">החלפת צד · %1$s</string>
+    <string name="ws_auto_len">החזקה %1$s</string>
+    <string name="ws_auto_paused">בהשהיה · %1$s</string>
+    <string name="ws_sub_progress_stretch">פריט %1$s · %2$s החזקות</string>
     <string name="ws_action_pause">השהיה</string>
     <string name="ws_action_resume">המשך</string>
     <string name="ws_action_skip">דילוג</string>

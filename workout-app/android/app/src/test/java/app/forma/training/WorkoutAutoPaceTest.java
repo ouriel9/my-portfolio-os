@@ -451,6 +451,116 @@ public class WorkoutAutoPaceTest {
         assertEquals(Double.valueOf(50.0), back.get(0).v);
     }
 
+    // ---- the card (V3-CONTRACTS §14.4) ------------------------------------------------------------
+
+    static WorkoutCopy.Card card(WorkoutMirror m, long now, String locale) {
+        WorkoutCopy copy = new WorkoutCopy("he".equals(locale) ? WorkoutBidiTest.HE : WorkoutBidiTest.EN, locale);
+        return copy.card(WorkoutLiveView.of(m, now), false, false);
+    }
+
+    @Test
+    public void theHoldCardNamesTheItemTheSideAndWhatComesNext() {
+        WorkoutMirror m = holding();
+        WorkoutCopy.Card c = card(m, T0 + 11_000L, "he");
+        assertEquals(WorkoutCopy.TONE_HOLD, c.tone);
+        assertEquals("מותח כופף ירך · ימין", c.title);
+        assertEquals("הבא: שמאל", c.text);
+        assertEquals("collapsed: the side first", "ימין · מותח כופף ירך", c.cTitle);
+        assertEquals("הבא: שמאל", c.cText);
+        assertEquals("פריט 1/2 · 0/3 החזקות", c.sub);
+        assertEquals(Long.valueOf(T0 + 31_000L), c.heroChronoAt);
+        assertTrue(c.heroCountDown);
+        assertNull(c.chip);
+        assertEquals(30, c.progressMax);
+        assertEquals(10, c.progress);
+        assertEquals(2, c.actions.size());
+        WorkoutCopy.Action pause = c.actions.get(0);
+        assertEquals(WorkoutCopy.K_PAUSE, pause.kind);
+        assertEquals("השהיה", pause.label);
+        assertEquals(WorkoutMirror.C_PAUSE, pause.c);
+        assertEquals(WorkoutCopy.REQ_PAUSE, pause.req);
+        WorkoutCopy.Action skip = c.actions.get(1);
+        assertEquals("דילוג", skip.label);
+        assertEquals(WorkoutMirror.C_LOG, skip.c);
+        assertEquals("a1", skip.id);
+        assertEquals(WorkoutCopy.REQ_SKIP, skip.req);
+        assertEquals("השהיה", c.pill.label);
+        assertEquals(WorkoutCopy.REQ_PILL, c.pill.req);
+        WorkoutCopy.Card en = card(m, T0 + 11_000L, "en");
+        assertEquals("Hip flexor stretch · Right", en.title);
+        assertEquals("Next: Left", en.text);
+        assertEquals("Pause", en.actions.get(0).label);
+        assertEquals("Skip", en.actions.get(1).label);
+        assertEquals("Item 1/2 · 0/3 holds", en.sub);
+        // +10 s on the watch moves the hero's end
+        press(m, WorkoutMirror.C_SET_HOLD, 40.0, "a1", T0 + 12_000L);
+        assertEquals(Long.valueOf(T0 + 41_000L), card(m, T0 + 12_000L, "he").heroChronoAt);
+    }
+
+    @Test
+    public void aPausedHoldShowsTheFrozenTimeAndResume() {
+        WorkoutMirror m = holding();
+        press(m, WorkoutMirror.C_PAUSE, null, null, T0 + 11_000L);
+        WorkoutCopy.Card c = card(m, T0 + 50_000L, "he");
+        assertEquals(WorkoutCopy.TONE_PAUSE, c.tone);
+        assertEquals("בהשהיה · הבא: שמאל", c.text);
+        assertEquals("0:20", c.chip);
+        assertNull("no running chronometer in the header", c.whenAt);
+        assertEquals(WorkoutCopy.K_RESUME, c.actions.get(0).kind);
+        assertEquals("המשך", c.actions.get(0).label);
+        assertEquals(WorkoutMirror.C_RESUME, c.actions.get(0).c);
+        assertEquals("המשך", c.pill.label);
+        assertEquals(WorkoutMirror.C_LOG, c.actions.get(1).c);
+        assertEquals("Paused · Next: Left", card(m, T0 + 50_000L, "en").text);
+    }
+
+    @Test
+    public void theCountdownIsASideSwitchOrTheNextItemWithNoRestActions() {
+        WorkoutMirror m = holding();
+        press(m, WorkoutMirror.C_AUTO_END, null, "a1", T0 + 31_000L);
+        WorkoutCopy.Card c = card(m, T0 + 34_000L, "he");
+        assertEquals(WorkoutCopy.TONE_REST, c.tone);
+        assertEquals("החלפת צד · שמאל", c.title);
+        assertEquals("מותח כופף ירך · 0:30", c.text);
+        assertEquals(Long.valueOf(T0 + 41_000L), c.heroChronoAt);
+        assertEquals(2, c.actions.size());
+        for (WorkoutCopy.Action a : c.actions) assertFalse("no +30 s, no reps", WorkoutCopy.K_MORE.equals(a.kind) || WorkoutCopy.K_REPS.equals(a.kind));
+        assertEquals("a2", c.actions.get(1).id);
+        assertEquals("Switch sides · Left", card(m, T0 + 34_000L, "en").title);
+        // paused: the frozen seconds left
+        press(m, WorkoutMirror.C_PAUSE, null, null, T0 + 35_000L);
+        WorkoutCopy.Card p = card(m, T0 + 99_000L, "he");
+        assertEquals("0:06", p.chip);
+        assertEquals("בהשהיה · מותח כופף ירך · 0:30", p.text);
+        assertEquals(WorkoutCopy.TONE_PAUSE, p.tone);
+        // the left hold: the last of this item, the next is another item
+        press(m, WorkoutMirror.C_RESUME, null, null, T0 + 36_000L);
+        press(m, WorkoutMirror.C_AUTO_START, null, "a2", T0 + 42_000L);
+        assertEquals("הבא: מתיחת ירך אחורית", card(m, T0 + 43_000L, "he").text);
+        press(m, WorkoutMirror.C_AUTO_END, null, "a2", T0 + 72_000L);
+        WorkoutCopy.Card n = card(m, T0 + 73_000L, "he");
+        assertEquals("הבא: מתיחת ירך אחורית", n.title);
+        assertEquals("החזקה 0:45", n.text);
+        assertEquals("Hold 0:45", card(m, T0 + 73_000L, "en").text);
+        press(m, WorkoutMirror.C_AUTO_START, null, "b1", T0 + 87_000L);
+        WorkoutCopy.Card last = card(m, T0 + 88_000L, "he");
+        assertEquals("מתיחת ירך אחורית", last.title);
+        assertEquals("החזקה אחרונה", last.text);
+    }
+
+    @Test
+    public void aStrengthCardIsUnchanged() {
+        WorkoutMirror.Plan p = WorkoutMirrorTest.benchCurl();
+        WorkoutMirror m = new WorkoutMirror();
+        assertTrue(m.start(p, WorkoutMirrorTest.ready(p, 0, 0, T0)));
+        WorkoutCopy.Card c = card(m, T0, "he");
+        for (WorkoutCopy.Action a : c.actions) {
+            assertFalse(WorkoutCopy.K_PAUSE.equals(a.kind));
+            assertFalse(WorkoutCopy.K_SKIP.equals(a.kind));
+        }
+        assertTrue(c.sub.startsWith("תרגיל"));
+    }
+
     // ---- the session: countdowns are quiet ---------------------------------------------------------
 
     WorkoutSessionTest.FakeHost h;

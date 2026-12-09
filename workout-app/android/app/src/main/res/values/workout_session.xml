@@ -111,6 +111,16 @@
     <string name="ws_action_undo_set">↶ Undo set %1$d</string>
     <string name="ws_action_hold_start">▶ Hold %1$d</string>
     <string name="ws_action_hold_end">■ End hold</string>
+    <!-- Stretch auto pace (V3-CONTRACTS §14.4) -->
+    <string name="ws_side_left">Left</string>
+    <string name="ws_side_right">Right</string>
+    <string name="ws_auto_title">%1$s · %2$s</string>
+    <string name="ws_auto_last">Last hold</string>
+    <string name="ws_auto_next_hold">Next: hold %1$s</string>
+    <string name="ws_auto_switch">Switch sides · %1$s</string>
+    <string name="ws_auto_len">Hold %1$s</string>
+    <string name="ws_auto_paused">Paused · %1$s</string>
+    <string name="ws_sub_progress_stretch">Item %1$s · %2$s holds</string>
     <string name="ws_action_pause">Pause</string>
     <string name="ws_action_resume">Resume</string>
     <string name="ws_action_skip">Skip</string>
