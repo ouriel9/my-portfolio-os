@@ -85,7 +85,7 @@ function HeartRateChart({ bpm, avg, max }: { bpm: readonly number[]; avg: number
 
   const lo = Math.min(...points.map((p) => p.y))
   const hi = Math.max(...points.map((p) => p.y))
-  const ticks = niceTicks(Math.max(0, lo - 5), hi + 5, 3, { integer: true })
+  const ticks = niceTicks(Math.max(0, lo - 5), hi + 5, 4, { integer: true })
   const w = Math.max(width, 1)
   const xs = linearScale([0, Math.max(1, bpm.length - 1)], [PAD.start, w - PAD.end])
   const ys = linearScale(ticks.domain, [HEIGHT - PAD.bottom, PAD.top])

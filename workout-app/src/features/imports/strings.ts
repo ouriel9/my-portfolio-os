@@ -91,7 +91,7 @@ export const importStrings = defineStrings({
 
     /* ── File import ── */
     fileGroup: 'File from Garmin Connect',
-    fileHelp: 'On Garmin Connect on the web, open an activity › the gear menu › Export Original. The ZIP is used as it is; a .fit from the watch works too.',
+    fileHelp: 'On Garmin Connect on the web, open an activity › the gear menu › Export Original. The ZIP is used as it is; a FIT file from the watch works too.',
     choose: 'Choose a FIT or ZIP file',
     reading: 'Reading…',
     fileFound: (n: number) => (n === 1 ? '{n} activity in the file' : n === 0 ? 'No activity in the file' : '{n} activities in the files'),
@@ -229,7 +229,7 @@ export const importStrings = defineStrings({
     permSideload: 'מסך ההרשאות לא נפתח. אפשר לאשר את ספוטר בהגדרות Health Connect.',
 
     fileGroup: 'קובץ מ-Garmin Connect',
-    fileHelp: 'ב-Garmin Connect באתר: פתיחת פעילות › תפריט גלגל השיניים › ייצוא הקובץ המקורי. קובץ ה-ZIP נכנס כמו שהוא; גם קובץ ‎.fit‎ מהשעון מתאים.',
+    fileHelp: 'ב-Garmin Connect באתר: פתיחת פעילות › תפריט גלגל השיניים › ייצוא הקובץ המקורי. קובץ ה-ZIP נכנס כמו שהוא; גם קובץ FIT מהשעון מתאים.',
     choose: 'בחירת קובץ FIT או ZIP',
     reading: 'הקריאה מתבצעת…',
     fileFound: (n: number) => (n === 1 ? 'פעילות אחת בקובץ' : n === 0 ? 'אין פעילות בקובץ' : '{n} פעילויות בקבצים'),
