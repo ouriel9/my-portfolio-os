@@ -71,6 +71,14 @@ const timing = rep({ first: 'eccentric', eccentric: 2.1, bottomPause: 0.3, conce
 
 export const declineBarbellBenchPress = defineClip({
   id: 'decline-barbell-bench-press',
+  expect: [
+    { joint: 'trunkIncline', at: 'all', min: 100, max: 110, source: ['cues'], note: 'bench at about 15° (10–20°), head lower than the hips' },
+    { joint: 'elbowFlex', at: 'start', min: 0, max: 15, source: ['cues'], note: 'lockout: arms straight' },
+    { joint: 'shoulderAbduct', at: 'end', min: 45, max: 70, source: ['cues', 'benchGrip'], note: 'elbows 45–70° from the torso at the chest: an arrow, not a T' },
+    { joint: 'forearmFrontal', at: 'end', min: 0, max: 10, source: ['cues'], note: 'bar on the chest: forearms vertical seen from the feet' },
+    { joint: 'kneeFlex', at: 'all', min: 80, max: 90, source: ['cues'], note: 'feet planted wide on the floor, knees bent about 80–90°' },
+    { joint: 'hipFlex', at: 'all', min: -30, max: 125, source: ['aaos1965', 'roach1991'], note: 'hip within its normal limits: extension ≤ 30° (AAOS; about 19° in Roach), flexion ≤ 120–125°', waive: 'The setup text (flat bench on a ~31 cm plate stack, feet on the floor beside it, knees 80–90°) puts the hip joint about 70 cm up and the pelvis 13° head-down: with the shins vertical the thigh still drops 27° below horizontal, so the femur-on-pelvis extension is at least about 45° (computed). Arching harder trades it for spine extension past its own norm (tilt 28°: hip −25°, spine −40°). No pose that follows the setup text is inside both norms; a request to change the foot position in the setup text is filed (docs/v3-requests/ana.md).' },
+  ],
   title: 'Decline barbell bench press (bench on plates)',
   durationSec: timing.durationSec,
   camera: { azimuthDeg: 62, elevationDeg: 14, zoom: 1.1 },

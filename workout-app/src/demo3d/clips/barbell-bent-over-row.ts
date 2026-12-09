@@ -83,6 +83,14 @@ const timing = rep({
 
 export const barbellBentOverRow = defineClip({
   id: 'barbell-bent-over-row',
+  expect: [
+    { joint: 'trunkIncline', at: 'all', min: 45, max: 60, source: ['cues'], note: 'torso leaning forward about 45–60° from vertical' },
+    { joint: 'kneeFlex', at: 'all', min: 15, max: 30, source: ['cues'], note: 'knees slightly unlocked, shins nearly vertical' },
+    { joint: 'elbowFlex', at: 'start', min: 0, max: 10, source: ['cues'], note: 'bottom: straight arms, shoulder blades spread' },
+    { joint: 'shoulderAbduct', at: 'end', min: 35, max: 55, source: ['cues'], note: 'elbows about 45° out from the body' },
+    { joint: 'forearmIncline', at: 'end', min: 0, max: 10, source: ['cues'], note: 'bar at the upper belly: the forearms stay nearly vertical', waive: 'Not reachable with the rig: with the bar on the upper belly the shoulder-to-wrist distance at the top is 27 cm against a 33 cm upper arm and a 26 cm forearm, so over the whole elbow circle the most vertical forearm is 35° (computed). Touching at the navel with the torso at 60° gives 18° at best but moves the bar 11–14 cm behind the mid-foot, against the bar-path cue. The clip keeps the touch point and the bar path.' },
+    { path: 'midfoot', prop: 'bar', anchor: 'center', max: 0.05, source: ['cues'], note: 'near-vertical bar line over the mid-foot' },
+  ],
   title: 'Barbell bent-over row',
   durationSec: timing.durationSec,
   // a little higher and more frontal than a pure side view: the far plate no longer sits over the head and both elbows stay visible
