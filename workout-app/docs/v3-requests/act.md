@@ -45,3 +45,21 @@
   }
   ```
 - Status: applied in 0a8bc90 (`src/ui/Chip.tsx`, exported from `@/ui`; the old path re-exports it) and 294ca36 (History uses `<ChipGroup scroll>`).
+
+## Notification id 7302 is shared by the rest timer and the workout session (AC-U11)
+- What: let `WorkoutNotifications` / `WorkoutCopy` (workoutSession block) use 7302, the rest-over
+  alert, which V3-WORKOUT-UX §4.1 shares with the rest timer on purpose ("shared with the rest
+  timer, so the two can never double"; only one class owns it at a time, §4.10). Document 7404 /
+  7405 (live activity) and request codes 7432–7451 in the workoutSession block's comment.
+- Where: `src/core/notificationIds.ts` (`NOTIFICATION_ID_BLOCKS` comment, a new `SHARED_IDS`),
+  `src/core/notificationIds.test.ts` (the "outside" filter).
+- Why: the FOCUS-NATIVE work in progress posts the alert as 7302 from `WorkoutNotifications.java`;
+  the full suite then fails "every 7xxx id … sits in its owner's block" (4 hits, all 7302). Found
+  by FOCUS-APP while running the full suite; not caused by FOCUS-APP files.
+- Proposal:
+  ```ts
+  /** Ids two owners post on purpose (one at a time): the rest-over alert (V3-WORKOUT-UX §4.1, §4.10). */
+  export const SHARED_IDS: Readonly<Record<number, readonly IdBlockName[]>> = { 7302: ['restTimer', 'workoutSession'] }
+  // test: const outside = found.filter(({ n, block }) => !inBlock(NOTIFICATION_ID_BLOCKS[block], n) && !SHARED_IDS[n]?.includes(block))
+  ```
+- Status: open
