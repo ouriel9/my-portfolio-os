@@ -170,15 +170,16 @@ const PATCHES: Patch[] = [
   // obliques / serratus line
   { m: 'obliques', space: 'torso', y: 0.19, ang: 60, w: 0.048, h: 0.085, tilt: -14, amp: 0.005 },
   { m: 'obliques', space: 'torso', y: 0.3, ang: 70, w: 0.034, h: 0.04, tilt: -25, amp: 0.004 },
-  // back
-  { m: 'lats', space: 'torso', y: 0.29, ang: 132, w: 0.072, h: 0.11, tilt: -22, amp: 0.006 },
-  { m: 'lats', space: 'torso', y: 0.385, ang: 107, w: 0.045, h: 0.075, tilt: -8, amp: 0.009 },
-  { m: 'upper-back', space: 'torso', y: 0.415, ang: 150, w: 0.05, h: 0.045, amp: 0.005 },
-  { m: 'upper-back', space: 'torso', y: 0.38, ang: 122, w: 0.03, h: 0.03, amp: 0.005 },
-  { m: 'upper-back', space: 'torso', y: 0.43, ang: 170, w: 0.024, h: 0.045, amp: 0.003 },
-  { m: 'traps', space: 'torso', y: 0.54, ang: 132, w: 0.075, h: 0.042, amp: 0.009 },
-  { m: 'traps', space: 'torso', y: 0.47, ang: 167, w: 0.034, h: 0.06, amp: 0.004 },
-  { m: 'traps', space: 'torso', y: 0.39, ang: 172, w: 0.024, h: 0.06, amp: 0.003 },
+  // back: highlight weights only for the shoulder-girdle groups; their relief comes from the trapezius,
+  // rhomboid, rotator cuff, teres major and latissimus sheets' belly profiles (P2b)
+  { m: 'lats', space: 'torso', y: 0.29, ang: 132, w: 0.072, h: 0.11, tilt: -22, amp: 0 },
+  { m: 'lats', space: 'torso', y: 0.385, ang: 107, w: 0.045, h: 0.075, tilt: -8, amp: 0 },
+  { m: 'upper-back', space: 'torso', y: 0.415, ang: 150, w: 0.05, h: 0.045, amp: 0 },
+  { m: 'upper-back', space: 'torso', y: 0.38, ang: 122, w: 0.03, h: 0.03, amp: 0 },
+  { m: 'upper-back', space: 'torso', y: 0.43, ang: 170, w: 0.024, h: 0.045, amp: 0 },
+  { m: 'traps', space: 'torso', y: 0.54, ang: 132, w: 0.075, h: 0.042, amp: 0 },
+  { m: 'traps', space: 'torso', y: 0.47, ang: 167, w: 0.034, h: 0.06, amp: 0 },
+  { m: 'traps', space: 'torso', y: 0.39, ang: 172, w: 0.024, h: 0.06, amp: 0 },
   { m: 'lower-back', space: 'torso', y: 0.17, ang: 165, w: 0.026, h: 0.1, amp: 0.007 },
   // hips
   { m: 'glutes', space: 'torso', y: -0.035, ang: 146, w: 0.08, h: 0.075, amp: 0.016 },
