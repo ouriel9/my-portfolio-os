@@ -142,6 +142,11 @@ jobs:
       - name: Sync Capacitor Android project
         run: npx cap sync android
 
+      # Google's mirror of Maven Central first (see .github/gradle/central-mirror.gradle): the retry
+      # loops below alone did not outlast a long 429 spell from Maven Central.
+      - name: Ask Google's Maven Central mirror first
+        run: mkdir -p ~/.gradle/init.d && cp .github/gradle/central-mirror.gradle ~/.gradle/init.d/
+
       - name: Build the debug app and its test APK
         working-directory: workout-app/android
         # Retried (up to 4 times) only when the log shows a repository error; a compile error fails at once.
