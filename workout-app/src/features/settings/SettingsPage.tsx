@@ -13,6 +13,7 @@ import { WEEK_START, type DistanceUnit, type Locale, type SpeedUnit, type ThemeP
 import { BarAndPlatesGroup } from '@/features/tools/components/PlateSettings'
 import { defaultSetupKg } from '@/features/tools/plates'
 import { plateSettingsStrings } from '@/features/tools/strings'
+import { StretchingSettings } from '@/features/stretching/StretchingSettings'
 import { TimerSettingsSection } from '@/features/timer/TimerSettingsSection'
 import { useStrings } from '@/i18n'
 import {
@@ -120,6 +121,8 @@ export default function SettingsPage() {
           <ListRow icon={<CalculatorIcon />} label={t.tools} description={t.toolsHelp} href={routes.tools()} />
           <AnatomySettings />
         </ListGroup>
+
+        <StretchingSettings />
 
         <ProfileSection />
 
