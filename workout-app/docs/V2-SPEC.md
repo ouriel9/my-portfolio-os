@@ -1,4 +1,4 @@
-# Forma v2 — owner feedback round (spec)
+# Spotter v2 — owner feedback round (spec)
 
 Source: owner message (Hebrew) + answers to clarifying questions, 2026-12-06. This file is the single
 reference for the v2 build. Where it conflicts with PLAN.md, this file wins. Everything ships in Hebrew

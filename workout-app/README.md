@@ -1,18 +1,21 @@
-# Forma
+# Spotter
 
 אפליקציה לתיעוד אימוני כוח עם הדגמה תלת-ממדית לכל תרגיל.
-**Forma** is a strength-training log with a rotatable 3D technique demo for every exercise.
+**Spotter** is a strength-training log with a rotatable 3D technique demo for every exercise.
+
+השם הקודם של האפליקציה היה Forma. המזהים הפנימיים לא השתנו, ולכן העדכון מותקן מעל הגרסה הקיימת וכל הנתונים נשארים.
+Formerly called Forma. The ids an installed app and its data depend on keep the old name on purpose: the Android application id `app.forma.training`, the IndexedDB database `forma`, the `forma.*` storage keys, the notification channel ids, and the backup format id `forma-backup`; the watch app keeps its app id too. So the renamed app installs over the old one and keeps everything.
 
 ---
 
 ## בעברית: התקנה ושימוש
 
 ### התקנה על אנדרואיד (APK)
-1. ב-GitHub נכנסים ל-**Actions** ← **Forma Android APK** ← הריצה האחרונה שהסתיימה בהצלחה (וי ירוק).
-2. בתחתית הדף, תחת **Artifacts**, מורידים את `forma-debug-…` (קובץ zip עם ה-APK בתוכו).
+1. ב-GitHub נכנסים ל-**Actions** ← **Spotter Android APK** ← הריצה האחרונה שהסתיימה בהצלחה (וי ירוק).
+2. בתחתית הדף, תחת **Artifacts**, מורידים את `spotter-debug-…` (קובץ zip עם ה-APK בתוכו).
 3. בטלפון: פותחים את ה-zip, לוחצים על הקובץ `app-debug.apk` ומאשרים "התקנה ממקורות לא ידועים".
 4. בפעם הראשונה שהטיימר רץ, האפליקציה מבקשת הרשאת התראות. צריך לאשר אותה, כדי שהטיימר יופיע במגירת ההתראות עם ספירה לאחור חיה.
-5. מומלץ: הגדרות ← סוללה ← Forma ← "ללא הגבלה". זה מונע ממכשירי Samsung ו-Xiaomi לעצור את הטיימר.
+5. מומלץ: הגדרות ← סוללה ← Spotter ← "ללא הגבלה". זה מונע ממכשירי Samsung ו-Xiaomi לעצור את הטיימר.
 
 ### מה יש באפליקציה
 - **התוכנית שלך טעונה מראש.** A: חזה, יד אחורית, כתפיים ובטן. B: גב, יד קדמית ורגליים. האפליקציה זוכרת איזה אימון הבא בתור, ואפשר גם לבחור ידנית אימון אחר.

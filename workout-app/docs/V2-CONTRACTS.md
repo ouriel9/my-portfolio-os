@@ -1,4 +1,4 @@
-# Forma v2 — contracts
+# Spotter v2 — contracts
 
 The binding interfaces every v2 agent codes against. Spec: `docs/V2-SPEC.md` (product), this
 file (code). All paths are relative to `workout-app/`. If you need a change to something listed
@@ -58,6 +58,7 @@ Files marked `// V2-STUB owner: <ROLE>` have their final signatures; the owner r
 - `getMeta<T>(key)`, `setMeta<T>(key, value)`, `deleteMeta(key)`
 - `focusStateKey(sessionId)` = `` `focus:${sessionId}` `` — where FOCUS persists `FocusState`. `finishSession` / `discardSession` delete it; backup import clears all `focus:*` rows.
 - Backup: `exerciseMemos` is exported / imported (older backups rebuild memos from `exercisePrefs[].setup`). `meta` is not backed up.
+- Backup format id: `BACKUP_FORMAT` stays `'forma-backup'` after the rename to Spotter, in new exports too: every backup saved before the rename carries it, and an older build can restore a new backup only while it stays. Only the offered file name changed (`spotter-backup-<day>.json`, `spotter-sets-<day>.csv`); import never looks at the name. Test: `src/features/settings/backup.test.ts` ("backups made before the rename to Spotter").
 
 ### Hook (`@/features/exercises/useExerciseMemos`, owner CUE-UI from now on)
 ```ts

@@ -125,6 +125,6 @@ keystore.properties
 **/keystore.properties
 *.keystore*
 
-# Forma (workout-app) Android signing keys: never commit (the repo is public)
+# Spotter (workout-app) Android signing keys: never commit (the repo is public)
 *.jks
 *.keystore

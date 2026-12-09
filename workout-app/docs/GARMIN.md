@@ -1,4 +1,4 @@
-# Forma בשעון Garmin
+# Spotter בשעון Garmin
 
 אפליקציית שעון ל־**Epix Pro (דור 2) 51 מ״מ** (מזהה Connect IQ: `epix2pro51mm`). אותה אפליקציה
 נבנית גם לגרסאות 47 מ״מ ו־42 מ״מ. הקוד ב־`workout-app/garmin/`, הפרוטוקול מול הטלפון
@@ -50,9 +50,9 @@
 ## צד הטלפון
 
 1. **Garmin Connect** מותקן בטלפון, והשעון מחובר אליו (מוצג כ„מחובר“ באפליקציה).
-2. ב־Forma: **הגדרות → שעון ושליטה → שעון Garmin** פועל (ברירת המחדל).
+2. ב־Spotter: **הגדרות → שעון ושליטה → שעון Garmin** פועל (ברירת המחדל).
    באותו מקום, **שפת השעון** קובעת אם שמות התרגילים יגיעו לשעון באנגלית או בעברית.
-3. התחלת אימון ב־Forma ופתיחת Forma בשעון (START מתצוגת השעון → רשימת האפליקציות → Forma).
+3. התחלת אימון ב־Spotter ופתיחת Spotter בשעון (START מתצוגת השעון → רשימת האפליקציות → Spotter).
    הסדר לא משנה: בפתיחה השעון מבקש מהטלפון את המצב, והטלפון שולח עדכון בכל שינוי וכל 30 שניות.
 
 שפת התפריטים בשעון לפי שפת השעון עצמו (עברית או אנגלית).
@@ -71,31 +71,33 @@
 3. רשות, תחת **Variables**: `GARMIN_SDK_VERSION` (ברירת מחדל `9.2.0`, גרסה מדויקת, כדי ש־SDK חדש
    לא ישבור את הבנייה בלי שינוי בקוד; לעבור לגרסה חדשה דרך המשתנה הזה) ו־`GARMIN_AGREEMENT_HASH`
    (קיבוע הסכם הרישיון של ה־SDK; בלעדיו הבנייה מקבלת את ההסכם הנוכחי).
-4. **Actions → Forma Garmin watch app → Run workflow**.
+4. **Actions → Spotter Garmin watch app → Run workflow**.
 
 הבנייה חותמת כל פעם במפתח חד־פעמי. להתקנה ידנית (sideload) זה לא משנה, ואפשר להעתיק גרסה חדשה
 מעל הישנה.
 
 ## הורדת הקובץ
 
-בריצה שהצליחה: **Actions → הריצה → Artifacts → `forma-watch-<מספר>`**. ה־zip מכיל:
+בריצה שהצליחה: **Actions → הריצה → Artifacts → `spotter-watch-<מספר>`**. ה־zip מכיל:
 
-- `forma.prg`: ל־Epix Pro (דור 2) 51 מ״מ.
-- `forma-epix2pro47mm.prg`, `forma-epix2pro42mm.prg`: לגדלים האחרים.
+- `spotter.prg`: ל־Epix Pro (דור 2) 51 מ״מ.
+- `spotter-epix2pro47mm.prg`, `spotter-epix2pro42mm.prg`: לגדלים האחרים.
 
 ## התקנה בשעון (sideload)
 
 1. חיבור השעון למחשב בכבל ה־USB שלו.
 2. פתיחת השעון ככונן (ב־Windows הוא מופיע בסייר הקבצים, לפעמים כ„מכשיר נייד“).
-3. העתקת `forma.prg` לתיקייה **`GARMIN/APPS`** (בדיוק בשם הזה; אם התיקייה לא קיימת, ליצור אותה).
-4. ניתוק בטוח (Eject) והוצאת הכבל. Forma מופיעה ברשימת האפליקציות (START מתצוגת השעון).
+3. העתקת `spotter.prg` לתיקייה **`GARMIN/APPS`** (בדיוק בשם הזה; אם התיקייה לא קיימת, ליצור אותה).
+   אם יש שם `forma.prg` (השם הקודם של האפליקציה), למחוק אותו קודם: זו אותה אפליקציה עם אותו מזהה,
+   ובתיקייה צריך להיות עותק אחד שלה.
+4. ניתוק בטוח (Eject) והוצאת הכבל. האפליקציה מופיעה ברשימת האפליקציות בשם Spotter (START מתצוגת השעון).
 
 כשהשעון לא נפתח ככונן (MTP):
 - **macOS**: ‏Finder לא מציג מכשירי MTP. אפשר להשתמש ב־OpenMTP (חינמי) כדי להעתיק לאותה תיקייה.
 - **Linux**: מנהל הקבצים (gvfs) בדרך כלל מציג את השעון; אחרת `jmtpfs` או `go-mtpfs`.
 - **טלפון Android**: כבל OTG (USB-C ל־USB-C) ואפליקציית קבצים שתומכת ב־MTP. זה לא עובד עם כל טלפון.
 
-להסרה: מחיקת `forma.prg` מ־`GARMIN/APPS`.
+להסרה: מחיקת `spotter.prg` מ־`GARMIN/APPS`.
 
 ## בנייה מקומית
 
@@ -110,7 +112,7 @@
 
 ```bash
 cd workout-app/garmin
-monkeyc -d epix2pro51mm -f monkey.jungle -o forma.prg -y /path/to/developer_key.der -w
+monkeyc -d epix2pro51mm -f monkey.jungle -o spotter.prg -y /path/to/developer_key.der -w
 ```
 
 בדיקה עצמית בלי SDK: `node workout-app/garmin/tools/check.mjs` (ובדיקה שהיא תופסת טעויות נפוצות:
@@ -121,14 +123,14 @@ monkeyc -d epix2pro51mm -f monkey.jungle -o forma.prg -y /path/to/developer_key.
 
 | מה קורה | הסיבה והפתרון |
 |---|---|
-| ב־Forma כתוב „אפליקציית Forma לא מותקנת“, או שהשעון נשאר על „התחברות לטלפון“ | הטלפון מחפש את אפליקציית השעון לפי המזהה שלה. המזהה ב־`garmin/manifest.xml` חייב להיות זהה ל־`CONNECT_IQ_APP_ID` ב־`src/native/workoutSession.ts` (`tools/check.mjs` בודק). חוץ מזה: Forma פועלת בטלפון, המתג „שעון Garmin“ פועל, Garmin Connect פתוח והשעון מחובר. הסטטוס בטלפון מתעדכן ברגע שאפליקציית השעון פתוחה. |
+| ב־Spotter כתוב „אפליקציית Spotter לא מותקנת“, או שהשעון נשאר על „התחברות לטלפון“ | הטלפון מחפש את אפליקציית השעון לפי המזהה שלה. המזהה ב־`garmin/manifest.xml` חייב להיות זהה ל־`CONNECT_IQ_APP_ID` ב־`src/native/workoutSession.ts` (`tools/check.mjs` בודק). חוץ מזה: האפליקציה פועלת בטלפון, המתג „שעון Garmin“ פועל, Garmin Connect פתוח והשעון מחובר. הסטטוס בטלפון מתעדכן ברגע שאפליקציית השעון פתוחה. |
 | בשעון: „נדרש עדכון“ | גרסת הפרוטוקול בטלפון ובשעון שונה. „צריך לעדכן את האפליקציה בשעון“: התקנת `.prg` חדש. „…בטלפון“: התקנת APK חדש. |
 | אין רטט בסוף המנוחה | הרטט של השעון כבוי: **הגדרות → מערכת → צלילים ורטט**. גם מצב „נא לא להפריע“ עלול להשתיק. הרטט מגיע רק כשהאפליקציה פתוחה בשעון. |
-| רטט כפול או הודעה שמסתירה את המסך בסוף המנוחה | כשאפליקציית השעון פתוחה, הטלפון לא שולח התראת „המנוחה נגמרה“, כדי ש־Garmin Connect לא יעביר אותה לשעון בנוסף לרטט של האפליקציה. אפליקציית השעון מודיעה לטלפון שהיא פתוחה לפחות כל 30 שניות. אם בכל זאת מגיעה הודעה כפולה (למשל מגרסה ישנה של אפליקציית השעון), אפשר לכבות את Forma בהתראות של Garmin Connect (הגדרות ההתראות של המכשיר → אפליקציות). |
+| רטט כפול או הודעה שמסתירה את המסך בסוף המנוחה | כשאפליקציית השעון פתוחה, הטלפון לא שולח התראת „המנוחה נגמרה“, כדי ש־Garmin Connect לא יעביר אותה לשעון בנוסף לרטט של האפליקציה. אפליקציית השעון מודיעה לטלפון שהיא פתוחה לפחות כל 30 שניות. אם בכל זאת מגיעה הודעה כפולה (למשל מגרסה ישנה של אפליקציית השעון), אפשר לכבות את Spotter בהתראות של Garmin Connect (הגדרות ההתראות של המכשיר → אפליקציות). |
 | לחיצה ארוכה על BACK לא פותחת תפריט | יש קושחות ששומרות את הלחיצה הזו לעצמן. לחיצה ארוכה על UP או נגיעה ארוכה במסך פותחות את אותו תפריט. |
-| „אין חיבור לטלפון“ באדום | Bluetooth כבוי, Garmin Connect לא פועל, או שהטלפון לא שלח עדכון יותר מדקה. השעון מבקש מצב מחדש כל 15 שניות. גם עדכון ישן, שחיכה בשעון מלפני פתיחת האפליקציה (למשל כש־Forma נסגרה בטלפון באמצע אימון), נספר מהרגע שהטלפון שלח אותו: השעונים בו מקודמים לפי הזמן שעבר, והשורה האדומה מופיעה כשעברו יותר מ־75 שניות מאז. |
-| החלקה ימינה באמצע אימון יוצאת מהאפליקציה | בחלק מהקושחות של Garmin החלקה ימינה מהקצה השמאלי היא תמיד „חזרה“, גם כשהאפליקציה מתעלמת ממנה. האימון ממשיך בטלפון; פותחים שוב את Forma בשעון והמצב חוזר. אפשר גם לכבות את מסך המגע בהגדרות המערכת של השעון. |
-| עברית עם מספרים מוצגת בסדר מוזר | השעון מסדר עברית לבד; טקסט מעורב (מספרים בתוך עברית) לא נבדק על השעון עצמו. אפשר לבחור **שפת השעון: English** ב־Forma. |
+| „אין חיבור לטלפון“ באדום | Bluetooth כבוי, Garmin Connect לא פועל, או שהטלפון לא שלח עדכון יותר מדקה. השעון מבקש מצב מחדש כל 15 שניות. גם עדכון ישן, שחיכה בשעון מלפני פתיחת האפליקציה (למשל כשהאפליקציה נסגרה בטלפון באמצע אימון), נספר מהרגע שהטלפון שלח אותו: השעונים בו מקודמים לפי הזמן שעבר, והשורה האדומה מופיעה כשעברו יותר מ־75 שניות מאז. |
+| החלקה ימינה באמצע אימון יוצאת מהאפליקציה | בחלק מהקושחות של Garmin החלקה ימינה מהקצה השמאלי היא תמיד „חזרה“, גם כשהאפליקציה מתעלמת ממנה. האימון ממשיך בטלפון; פותחים שוב את Spotter בשעון והמצב חוזר. אפשר גם לכבות את מסך המגע בהגדרות המערכת של השעון. |
+| עברית עם מספרים מוצגת בסדר מוזר | השעון מסדר עברית לבד; טקסט מעורב (מספרים בתוך עברית) לא נבדק על השעון עצמו. אפשר לבחור **שפת השעון: English** ב־Spotter. |
 
 ## English summary
 
@@ -147,7 +149,7 @@ monkeyc -d epix2pro51mm -f monkey.jungle -o forma.prg -y /path/to/developer_key.
   workout with confirmation, exit app). During a workout swipes do nothing: only the buttons
   change reps or undo, so a sleeve cannot (the swipe behaviours pass through to an `onSwipe` that
   ignores them, and BACK acts only on a press the watch saw going down).
-- **Phone:** Garmin Connect installed and the watch paired; Forma → Settings → Watch and controls
+- **Phone:** Garmin Connect installed and the watch paired; Spotter → Settings → Watch and controls
   → Garmin watch on. Watch language there picks English or Hebrew exercise names.
 - **CI:** runs on changes under `workout-app/garmin/`, to the phone-side app id
   (`src/native/workoutSession.ts`) or the contract (`docs/V2-CONTRACTS.md`), and manually. Add
@@ -156,10 +158,10 @@ monkeyc -d epix2pro51mm -f monkey.jungle -o forma.prg -y /path/to/developer_key.
   `GARMIN_SDK_VERSION` (default `9.2.0`, exact, so a new SDK cannot break the build on its own) and
   `GARMIN_AGREEMENT_HASH`. Without secrets the workflow only runs the self-check (and its
   mutation test) and explains this in its summary.
-- **Install:** download the artifact `forma-watch-<run>`, copy `forma.prg` to `GARMIN/APPS` over
-  USB, eject. On macOS use OpenMTP (Finder does not mount MTP).
+- **Install:** download the artifact `spotter-watch-<run>`, copy `spotter.prg` to `GARMIN/APPS` over
+  USB (delete an older `forma.prg` there first: the app's former name, same app id), eject. On macOS use OpenMTP (Finder does not mount MTP).
 - **Local build:** VS Code + Monkey C extension + SDK Manager; `monkeyc -d epix2pro51mm -f
-  monkey.jungle -o forma.prg -y developer_key.der -w`. `node workout-app/garmin/tools/check.mjs`
+  monkey.jungle -o spotter.prg -y developer_key.der -w`. `node workout-app/garmin/tools/check.mjs`
   runs the checks that need no SDK.
 - **Link:** a press whose delivery fails, or does not finish within 8 s, is sent once more (except
   an undo that timed out: it may still arrive, and two copies would undo twice); when that fails
@@ -170,7 +172,7 @@ monkeyc -d epix2pro51mm -f monkey.jungle -o forma.prg -y /path/to/developer_key.
   "Update needed" → protocol mismatch, update the side it names; no vibration → watch sound and
   vibration settings / do not disturb; double buzz → while the watch app is open (it says hello
   at least every 30 s during a workout) the phone posts no rest-end alert for Garmin Connect to
-  mirror; if one still comes through (an older watch app), turn Forma off in Garmin Connect
+  mirror; if one still comes through (an older watch app), turn Spotter off in Garmin Connect
   notifications; a swipe right exits the app mid-workout → some Garmin firmware always treats the
-  left-edge swipe as back; the workout goes on on the phone, reopen Forma on the watch (or turn the
+  left-edge swipe as back; the workout goes on on the phone, reopen Spotter on the watch (or turn the
   touch screen off in the watch's system settings).

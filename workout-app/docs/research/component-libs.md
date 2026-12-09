@@ -1,4 +1,4 @@
-## UI and motion library decision for Forma (verified 2026-12-02)
+## UI and motion library decision for Spotter, then called Forma (verified 2026-12-02)
 
 **How this was checked.** These sites are blocked by this session's network, so I couldn't fetch them directly: ui.shadcn.com, motion.dev, gsap.com, magicui.design, reactbits.dev, rareui.com and bundlephobia. Facts come from four places:
 - **npm registry:** versions, dates and licenses.

@@ -1,4 +1,4 @@
-# Training science → Forma app logic
+# Training science → Spotter app logic (written when the app was called Forma)
 
 Research brief for the logic in `src/core/lifting.ts`, `src/core/progression.ts`, `src/core/stats.ts`
 and the defaults in `src/data/programs.ts`. Written 2026-12-02.

@@ -1,4 +1,4 @@
-# Forma v2 — Android live-workout session (NATIVE)
+# Spotter v2 — Android live-workout session (NATIVE)
 
 How the native side of focus mode works: one ongoing workout notification, the rest-end alert,
 optional music-button control, and the Garmin Connect IQ watch link. Contract:
@@ -190,20 +190,20 @@ within 50 ms). The session takes over only the rests it actually shows:
     `dismissFinished` also clear it, and the two can never both show.
   - Title `המנוחה נגמרה · סט 3/4`, text `לחיצת חזה · 80 ק״ג × 8`, buttons [התחלת סט] [+30].
   - Auto-cancel, 5 min timeout, CATEGORY_ALARM.
-  - **Forma not visible:** loud, on the rest timer's channel for the user's alert mode
+  - **Spotter not visible:** loud, on the rest timer's channel for the user's alert mode
     (`RestTimerNotifications.alertChannel`: standard / sound / alarm stream / vibrate /
     silent), with the same direct alarm-usage vibration for the opt-in modes and the same
     API 24-25 sound / vibration. So the in-app "rest alert" setting applies unchanged.
-  - **Forma visible:** quiet channel `forma_workout_rest_quiet` (DEFAULT importance, no sound,
+  - **Spotter visible:** quiet channel `forma_workout_rest_quiet` (DEFAULT importance, no sound,
     no vibration). The in-app cue plays, and a watch that mirrors phone notifications still
     gets a notice.
-  - **The Forma watch app is open** (`GarminLink.watchAppOpen`: a `hello` or `cmd` from it in
+  - **The Spotter watch app is open** (`GarminLink.watchAppOpen`: a `hello` or `cmd` from it in
     the last 75 s; during a workout it says hello at least every 30 s): **no alert**. The watch
     app buzzes when its own count reaches zero, and a phone alert would reach the wrist a
     second time through Garmin Connect's smart notifications (a second buzz and a popup over
     the watch app just as the next set starts). `setLocalOnly(true)` was the first idea, but
     Garmin Connect is reported to ignore it, so the alert is not posted at all. The ongoing
-    notification still turns to overtime, and the in-app cue still plays when Forma is on
+    notification still turns to overtime, and the in-app cue still plays when Spotter is on
     screen. A `sendMessage` that succeeds proves nothing (it lands in the watch app's mailbox
     while the app is closed), so only messages from the watch count. A watch app closed less
     than 75 s before a rest end means that rest end gets no phone alert either.
@@ -214,10 +214,10 @@ within 50 ms). The session takes over only the rests it actually shows:
 - `WorkoutSessionService`, `foregroundServiceType="specialUse"`, with the
   `PROPERTY_SPECIAL_USE_FGS_SUBTYPE` explanation in the manifest. Permissions:
   `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`.
-- Started only while Forma is visible (`handleOnResume` → `onAppVisible`), because Android 12+
+- Started only while Spotter is visible (`handleOnResume` → `onAppVisible`), because Android 12+
   forbids starting one from the background. Otherwise the same notification is posted as a
   plain one, and the service starts on the next resume. When `startForeground` throws (a sticky
-  restart after process death while Forma is in the background), the service stops and
+  restart after process death while Spotter is in the background), the service stops and
   `WorkoutSession.onServiceStartFailed` posts the notification again as a plain one, re-arms
   the alarm and reconnects the watch, without trying the service again. `startForeground(id, n, SPECIAL_USE)`
   on 34+, the two-argument form below. `FOREGROUND_SERVICE_IMMEDIATE` on 31+.
@@ -242,21 +242,21 @@ within 50 ms). The session takes over only the rests it actually shows:
 - **Not verified on the owner's phone and watch.** Limits from how Android routes media
   controls:
   1. **Which session gets the buttons.** Media-key events (headset, car, a watch that sends
-     key events) go to the session that most recently *played audio* (Android 8+). Forma plays
+     key events) go to the session that most recently *played audio* (Android 8+). Spotter plays
      no audio, so with Spotify or YouTube Music used recently, the keys go to the music app.
   2. **Which session a controller app shows.** Garmin Connect (with notification access)
      controls the *active session it picks*, normally the top of
      `MediaSessionManager.getActiveSessions()`. That list is ordered by recent playback
-     activity. In rest Forma is PAUSED, so a playing music app wins: the watch's music
-     controls show and control the music, not the workout. In a set Forma is PLAYING and may
+     activity. In rest Spotter is PAUSED, so a playing music app wins: the watch's music
+     controls show and control the music, not the workout. In a set Spotter is PLAYING and may
      take the controls from the music app.
   3. **So it fights with real music.** That is why it is off by default and labelled as an
      opt-in. It is most useful without music, or with music from a source with no session.
   4. Garmin's music controls offer play / pause, next / previous and volume. Previous is
-     unused. Volume changes the phone volume (Forma does not handle it).
+     unused. Volume changes the phone volume (Spotter does not handle it).
   5. The Epix Pro (Gen 2) can also put music controls on a hot key / in the controls menu.
      What it shows (title / artist) depends on Garmin Connect's reading of the metadata.
-- **Recommended route for the watch:** the Connect IQ app (§7). It talks to Forma directly and
+- **Recommended route for the watch:** the Connect IQ app (§7). It talks to Spotter directly and
   does not compete with music.
 
 ## 7. Garmin Connect IQ companion
@@ -299,7 +299,7 @@ within 50 ms). The session takes over only the rests it actually shows:
     broadcast receiver. With a Garmin Connect build that does not know the binder call, the
     call can silently succeed (AIDL ignores unknown transactions), and then no message would
     arrive. If a future Garmin Connect stops broadcasting, that is the switch to try.
-  - Messages arrive only while Forma's process is alive and the SDK is initialized. The
+  - Messages arrive only while Spotter's process is alive and the SDK is initialized. The
     foreground service covers the workout. The SDK's binding service also only dispatches to
     an initialized instance.
 - **Protocol v1** (`WorkoutWatch`):
@@ -330,7 +330,7 @@ within 50 ms). The session takes over only the rests it actually shows:
   it is sideloaded): the SDK reports success as soon as Garmin Connect opens, even on an empty
   store page, so the fallback would never run.
 - **Limits:**
-  - Connect IQ messaging needs the Forma watch app *running* on the watch. Background delivery
+  - Connect IQ messaging needs the Spotter watch app *running* on the watch. Background delivery
     to a CIQ app is limited, so the watch app sends `hello` on start, and during a workout at
     least every 30 s (keepalive: the phone then leaves the rest-end buzz to it, §4).
   - BLE through Garmin Connect is slow (hundreds of ms per message) and can drop while the

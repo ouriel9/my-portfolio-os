@@ -1,4 +1,4 @@
-# Forma — Work Plan
+# Spotter — Work Plan
 
 Built from the research in `docs/research/` (index: `docs/RESEARCH.md`). Decisions made because of ambiguity are logged in `docs/DECISIONS.md`.
 
