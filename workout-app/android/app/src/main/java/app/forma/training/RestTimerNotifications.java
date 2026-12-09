@@ -915,8 +915,12 @@ final class RestTimerNotifications {
         }
     }
 
-    /** The countdown hero: a chronometer counting down to the end, or the frozen time when paused. */
-    private static void bindHero(RemoteViews r, State s, long now, int pausedDp) {
+    /**
+     * The countdown hero: a chronometer counting down to the end, or the frozen time when paused.
+     * @param chronoDp the chronometer's size in dp; 0 = the layout's own
+     */
+    private static void bindHero(RemoteViews r, State s, long now, int pausedDp, int chronoDp) {
+        if (chronoDp > 0) r.setTextViewTextSize(R.id.ws_hero_chrono, TypedValue.COMPLEX_UNIT_DIP, chronoDp);
         if (s.paused()) {
             r.setChronometer(R.id.ws_hero_chrono, SystemClock.elapsedRealtime(), null, false);
             r.setViewVisibility(R.id.ws_hero_chrono, View.GONE);
@@ -932,16 +936,13 @@ final class RestTimerNotifications {
         r.setViewVisibility(R.id.ws_hero_box, View.VISIBLE);
     }
 
-    /** The 48 dp row: countdown hero, title / text, the pill [עוד 30] (paused: [המשך]). */
+    /** The 48 dp row: the countdown hero over the title, the pill [עוד 30] (paused: [המשך]). */
     private static RemoteViews countdownCollapsed(Context ctx, State s, WorkoutCopy.Strings str, String title, String text, String primaryKey, PendingIntent primary, String tone, boolean rtl, long now) {
         RemoteViews r = new RemoteViews(ctx.getPackageName(), R.layout.notif_workout_collapsed);
         r.setInt(R.id.ws_root, "setLayoutDirection", rtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
         r.setInt(R.id.ws_root, "setBackgroundResource", WorkoutNotifications.cardBackground(tone));
-        bindHero(r, s, now, WorkoutCopy.collapsedHeroDp(clock(s.paused() ? s.pausedLeftSec : (int) Math.ceil(Math.max(0L, s.endsAt - now) / 1000.0))));
+        bindHero(r, s, now, WorkoutCopy.collapsedHeroDp(clock(s.paused() ? s.pausedLeftSec : (int) Math.ceil(Math.max(0L, s.endsAt - now) / 1000.0))), 0);
         r.setTextViewText(R.id.ws_title, title);
-        r.setViewVisibility(R.id.ws_line_chrono, View.GONE);
-        r.setTextViewText(R.id.ws_line, text);
-        r.setViewVisibility(R.id.ws_line, text.isEmpty() ? View.INVISIBLE : View.VISIBLE);
         String pill = str.get(s.paused() ? "rt_action_resume" : "rt_pill_more");
         r.setViewVisibility(R.id.ws_pill_box, View.VISIBLE);
         r.setInt(R.id.ws_pill_box, "setBackgroundResource", R.drawable.bg_pill_fill);
@@ -957,11 +958,15 @@ final class RestTimerNotifications {
         RemoteViews r = new RemoteViews(ctx.getPackageName(), R.layout.notif_workout_expanded);
         r.setInt(R.id.ws_root, "setLayoutDirection", rtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
         r.setInt(R.id.ws_root, "setBackgroundResource", WorkoutNotifications.cardBackground(tone));
-        bindHero(r, s, now, WorkoutCopy.expandedHeroDp(clock(Math.max(0, s.pausedLeftSec))));
-        float scale = Math.min(WorkoutNotifications.MAX_TEXT_SCALE, Math.max(0.85f, ctx.getResources().getConfiguration().fontScale));
+        float scale = WorkoutNotifications.textScale(ctx);
+        int widthDp = ctx.getResources().getConfiguration().screenWidthDp;
+        String paused = clock(Math.max(0, s.pausedLeftSec));
+        int pausedDp = WorkoutCopy.expandedHeroDp(paused, WorkoutCopy.expandedHeroDp(paused), widthDp, title, 18f * scale);
+        int chronoDp = WorkoutCopy.expandedHeroDp(WorkoutNotifications.CHRONO_SAMPLE, WorkoutNotifications.EXPANDED_TIME_DP, widthDp, title, 18f * scale);
+        bindHero(r, s, now, pausedDp, chronoDp);
         r.setTextViewTextSize(R.id.ws_title, TypedValue.COMPLEX_UNIT_DIP, 18f * scale);
         r.setTextViewTextSize(R.id.ws_line, TypedValue.COMPLEX_UNIT_DIP, 15f * scale);
-        r.setTextViewText(R.id.ws_title, title);
+        r.setTextViewText(R.id.ws_title, WorkoutCopy.viewTitle(title));
         r.setViewVisibility(R.id.ws_line_chrono, View.GONE);
         r.setTextViewText(R.id.ws_line, text);
         r.setViewVisibility(R.id.ws_line, text.isEmpty() ? View.GONE : View.VISIBLE);

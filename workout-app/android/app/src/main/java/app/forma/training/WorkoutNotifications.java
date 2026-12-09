@@ -29,7 +29,7 @@ import java.util.Map;
  * Builds the workout notifications (docs/V3-WORKOUT-UX.md §4, the owner directive):
  * <ul>
  *   <li>{@link #classic}: the v3 default on every Android version. A colour card with its own big
- *       buttons drawn inside the custom layouts (collapsed: hero, two lines and a 96 × 48 dp pill;
+ *       buttons drawn inside the custom layouts (collapsed: the hero over the title and a 96 × 48 dp pill;
  *       expanded: a 56 dp hero, a 64 dp primary button across the full width and up to two 56 dp
  *       secondary buttons). No system action row (except the {@link #CLASSIC_COMPACT_ACTIONS}
  *       fallback).</li>
@@ -90,6 +90,8 @@ final class WorkoutNotifications {
 
     /** The expanded title / text follow the font scale up to this factor, so the card stays ≤ 252 dp. */
     static final float MAX_TEXT_SCALE = 1.15f;
+    /** Between the text line's chronometer and its words. */
+    static final float LINE_CHRONO_GAP_DP = 5f;
 
     // =========================================================================================
     // Language and strings
@@ -431,14 +433,16 @@ final class WorkoutNotifications {
         return b.build();
     }
 
-    /** The 48 dp row (§4.4): hero, title / text, pill. Text in dp. */
+    /**
+     * The 48 dp row (§4.4, s21): the hero over one title line at the start, the pill at the end.
+     * No text line: beside a 96 dp pill a second column left the title 30 dp at 360 dp. Text in dp.
+     */
     static RemoteViews collapsedView(Context ctx, WorkoutCopy.Card card, boolean rtl, long now, String sid) {
         RemoteViews r = new RemoteViews(ctx.getPackageName(), R.layout.notif_workout_collapsed);
         r.setInt(R.id.ws_root, "setLayoutDirection", rtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
         r.setInt(R.id.ws_root, "setBackgroundResource", cardBackground(card.tone));
-        bindHero(r, card, now, WorkoutCopy.collapsedHeroDp(card.heroText));
+        bindHero(r, card, now, WorkoutCopy.collapsedHeroDp(card.heroText), 0);
         r.setTextViewText(R.id.ws_title, card.cTitle);
-        bindLine(r, card.cTextChronoFrom, card.cText, now);
         bindPill(ctx, r, card, sid);
         return r;
     }
@@ -448,18 +452,36 @@ final class WorkoutNotifications {
         RemoteViews r = new RemoteViews(ctx.getPackageName(), R.layout.notif_workout_expanded);
         r.setInt(R.id.ws_root, "setLayoutDirection", rtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
         r.setInt(R.id.ws_root, "setBackgroundResource", cardBackground(card.tone));
-        bindHero(r, card, now, WorkoutCopy.expandedHeroDp(card.heroText));
-        float scale = Math.min(MAX_TEXT_SCALE, Math.max(0.85f, ctx.getResources().getConfiguration().fontScale));
+        float scale = textScale(ctx);
+        int widthDp = ctx.getResources().getConfiguration().screenWidthDp;
+        boolean timeHero = !card.heroCheck && card.heroChronoAt != null && card.chip == null;
+        String shown = timeHero ? CHRONO_SAMPLE : card.heroChronoAt != null && card.chip != null ? card.chip : card.heroText;
+        int base = timeHero ? EXPANDED_TIME_DP : WorkoutCopy.expandedHeroDp(card.heroText);
+        int heroDp = WorkoutCopy.expandedHeroDp(shown, base, widthDp, card.title, 18f * scale);
+        bindHero(r, card, now, heroDp, timeHero ? heroDp : 0);
         r.setTextViewTextSize(R.id.ws_title, TypedValue.COMPLEX_UNIT_DIP, 18f * scale);
         r.setTextViewTextSize(R.id.ws_line, TypedValue.COMPLEX_UNIT_DIP, 15f * scale);
         r.setTextViewTextSize(R.id.ws_line_chrono, TypedValue.COMPLEX_UNIT_DIP, 15f * scale);
-        r.setTextViewText(R.id.ws_title, card.title);
-        bindLine(r, card.textChronoFrom, card.text, now);
+        r.setTextViewText(R.id.ws_title, WorkoutCopy.viewTitle(card.title));
+        String line = WorkoutCopy.viewText(card.textChronoFrom != null ? card.textAfter : card.text, card.trailingName);
+        bindLine(ctx, r, card.textChronoFrom, line, now, rtl);
         bindButtons(ctx, r, card.actions, card.tone, sid);
         return r;
     }
 
-    private static void bindHero(RemoteViews r, WorkoutCopy.Card card, long now, int textDp) {
+    /** The expanded countdown's size in notif_workout_expanded.xml (owner directive 1). */
+    static final int EXPANDED_TIME_DP = 56;
+    /** What a chronometer shows under an hour ("MM:SS"): the width rule's sample. */
+    static final String CHRONO_SAMPLE = "00:00";
+
+    /** The text scale of the expanded views: the font scale, capped so the card stays within 252 dp. */
+    static float textScale(Context ctx) {
+        return Math.min(MAX_TEXT_SCALE, Math.max(0.85f, ctx.getResources().getConfiguration().fontScale));
+    }
+
+    /** @param chronoDp the chronometer's size in dp; 0 = the layout's own */
+    private static void bindHero(RemoteViews r, WorkoutCopy.Card card, long now, int textDp, int chronoDp) {
+        if (chronoDp > 0) r.setTextViewTextSize(R.id.ws_hero_chrono, TypedValue.COMPLEX_UNIT_DIP, chronoDp);
         r.setViewVisibility(R.id.ws_hero_icon, card.heroCheck ? View.VISIBLE : View.GONE);
         if (card.heroCheck) {
             r.setChronometer(R.id.ws_hero_chrono, SystemClock.elapsedRealtime(), null, false);
@@ -490,12 +512,19 @@ final class WorkoutNotifications {
         return dp;
     }
 
-    /** The text line: an optional count-up chronometer (from {@code chronoFrom}) then the text. */
-    private static void bindLine(RemoteViews r, Long chronoFrom, String text, long now) {
+    /**
+     * The text line: an optional count-up chronometer (from {@code chronoFrom}) then the text. The
+     * gap is the chronometer's padding on the side that faces the text: the chronometer is laid out
+     * LTR (B7), so a margin "end" in the layout fell on its outer side in Hebrew and glued the time
+     * to the words ("00:22מאז", run 48377454917).
+     */
+    static void bindLine(Context ctx, RemoteViews r, Long chronoFrom, String text, long now, boolean rtl) {
         if (chronoFrom != null) {
             long base = SystemClock.elapsedRealtime() + (chronoFrom - now);
             r.setChronometer(R.id.ws_line_chrono, base, null, true);
             r.setChronometerCountDown(R.id.ws_line_chrono, false);
+            int gap = Math.round(LINE_CHRONO_GAP_DP * ctx.getResources().getDisplayMetrics().density);
+            r.setViewPadding(R.id.ws_line_chrono, rtl ? gap : 0, 0, rtl ? 0 : gap, 0);
             r.setViewVisibility(R.id.ws_line_chrono, View.VISIBLE);
         } else {
             r.setChronometer(R.id.ws_line_chrono, SystemClock.elapsedRealtime(), null, false);

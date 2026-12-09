@@ -116,11 +116,16 @@ final class WorkoutCopy {
         /** CLASSIC text line: a count-up chronometer from this time, then {@link #textAfter}; null = plain {@link #text}. */
         Long textChronoFrom;
         String textAfter = "";
-        /** Collapsed title / text, and the collapsed text's chronometer. */
+        /** Collapsed title / text (the row draws the title only, under the hero: §4.4, s21), and the text's chronometer. */
         String cTitle = "";
         String cText = "";
         Long cTextChronoFrom;
         String cTextAfter = "";
+        /**
+         * The exercise the CLASSIC expanded text line may drop from its end ({@link #viewText}): set
+         * only where the card's exercise is the one just logged or under way, so the name is known.
+         */
+        String trailingName;
         String sub = "";
         /** Hero: a chronometer (REST, hold) or a text (GO load). */
         Long heroChronoAt;
@@ -303,6 +308,86 @@ final class WorkoutCopy {
         return 32;
     }
 
+    // ---- the CLASSIC expanded view: width rules and the view-only strings (s21, §4.4) ----------
+
+    /**
+     * The screen width minus the shade's side margins, the icon column and the card's padding: the
+     * expanded custom view's content (API 36 emulator, s21: 360 → 228 dp, 384 → 252, 411 → 279).
+     */
+    static final int EXPANDED_MARGINS_DP = 132;
+    /** Between the hero and the title column (notif_workout_expanded.xml, ws_hero_box marginEnd). */
+    static final int HERO_GAP_DP = 14;
+    /** Bold tabular digits average 0.51 em a glyph ("01:13" at 56 dp measured 142 dp wide on API 36). */
+    static final float HERO_EM = 0.52f;
+    /** Title text averages 0.48 em a character ("הבא: סט 3/4" at 18 dp measured about 95 dp). */
+    static final float TITLE_EM = 0.48f;
+    /** The hero yields to at most this much title; a longer first line wraps instead. */
+    static final int TITLE_YIELD_MAX_DP = 130;
+    /** The hero never shrinks below this for the title (still twice the title's size). */
+    static final int HERO_FLOOR_DP = 36;
+
+    /**
+     * The expanded hero's size on this screen (owner directive 1: 56 dp). It is the glyph size
+     * ({@code base}) wherever the title's first line still fits beside it, which is every phone at
+     * 384 dp and wider at font scale 1.0. On a narrower screen or with a larger font the hero gives
+     * up just enough width for that first line ("הבא: סט 3/4"), never below {@link #HERO_FLOOR_DP}:
+     * at 360 dp the 56 dp countdown left 72 dp and cut the title to "סט …/2" (run 48377454917).
+     *
+     * @param shown         what the hero shows ("01:23" for a chronometer under an hour)
+     * @param base          the size without the width rule (56, or {@link #expandedHeroDp(String)})
+     * @param screenWidthDp the configuration's screen width; 0 or less = unknown (base)
+     * @param title         the card's title (its first line counts, see {@link #viewTitle})
+     * @param titleDp       the title's text size in dp (18 × the capped font scale)
+     */
+    static int expandedHeroDp(String shown, int base, int screenWidthDp, String title, float titleDp) {
+        if (screenWidthDp <= 0) return base;
+        int n = Math.max(1, glyphs(shown));
+        String first = viewTitle(title);
+        int nl = first.indexOf('\n');
+        if (nl >= 0) first = first.substring(0, nl);
+        int titleMin = Math.min(TITLE_YIELD_MAX_DP, (int) Math.ceil(glyphs(first) * TITLE_EM * titleDp));
+        int room = screenWidthDp - EXPANDED_MARGINS_DP - HERO_GAP_DP - titleMin;
+        int fit = (int) Math.floor(room / (n * HERO_EM));
+        return Math.max(Math.min(base, HERO_FLOOR_DP), Math.min(base, fit));
+    }
+
+    /** " · ", the separator of every card string (§4.20). */
+    static final String SEP = " · ";
+
+    /**
+     * The CLASSIC expanded title as the custom view shows it: two lines, broken at the first " · "
+     * outside an isolate ("הבא: סט 3/4" / "80 ק״ג × 8"). A free wrap could end a line right after
+     * the separator, and in Hebrew that dot showed at the line's left end ("· 3/4 הבא: סט", run
+     * 48377454917). The system title (setContentTitle: the watch, LIVE, accessibility) keeps the
+     * one-line string.
+     */
+    static String viewTitle(String title) {
+        if (title == null) return "";
+        int open = 0;
+        for (int k = 0; k < title.length(); k++) {
+            char ch = title.charAt(k);
+            if (ch == WorkoutBidi.LRI || ch == WorkoutBidi.RLI || ch == WorkoutBidi.FSI) open++;
+            else if (ch == WorkoutBidi.PDI && open > 0) open--;
+            else if (open == 0 && k > 0 && title.startsWith(SEP, k) && k + SEP.length() < title.length()) {
+                return title.substring(0, k) + "\n" + title.substring(k + SEP.length());
+            }
+        }
+        return title;
+    }
+
+    /**
+     * The CLASSIC expanded text line: the card's text without its trailing " · {exercise}" when
+     * that exercise is the one just logged or under way ({@link Card#trailingName}). Beside the 56 dp
+     * hero the line has about 120 dp, so the name was cut to a letter ("נרשמו 8 חזרות · ל…", run
+     * 48377454917); the fact stays whole. LIVE and the system text keep the name (§4.6).
+     */
+    static String viewText(String text, String name) {
+        if (text == null) return "";
+        if (name == null || name.isEmpty()) return text;
+        String tail = SEP + name;
+        return text.length() > tail.length() && text.endsWith(tail) ? text.substring(0, text.length() - tail.length()) : text;
+    }
+
     // ---- the card ------------------------------------------------------------------------------
 
     /**
@@ -372,10 +457,15 @@ final class WorkoutCopy {
             } else {
                 c.title = st.timed() ? s.get("ws_title_hold_next", set, clock(st.durationSec)) : s.get("ws_title_rest", set, load);
                 c.text = restText(v, p, st);
+                c.trailingName = v.logged != null ? exercise(v.logged) : null;
                 c.cTitle = s.get("ws_c_rest_title", st.timed() ? clock(st.durationSec) : load, set);
                 c.cText = restCollapsedText(v, p, st);
             }
-            if (noRecording && snap.setsDone <= 2) c.cText = s.get("ws_c_norec");
+            // The collapsed row is the hero over one title line (no text line, s21): the hint takes the title.
+            if (noRecording && snap.setsDone <= 2) {
+                c.cTitle = s.get("ws_c_norec");
+                c.cText = c.cTitle;
+            }
         } else {
             // GO
             c.tone = TONE_GO;
@@ -399,6 +489,8 @@ final class WorkoutCopy {
                 if (st.timed()) c.title = s.get("ws_title_hold_go", set, clock(st.durationSec));
                 else c.title = s.get(v.lastSet ? "ws_title_go_last" : "ws_title_go", set, load);
                 c.cTitle = s.get("ws_c_go_title", set);
+                // the same exercise as the set before (a superset switches exercise: its name stays)
+                c.trailingName = v.superset ? null : ex;
                 if (v.superset) {
                     c.text = s.get("ws_text_go_superset", set, ex);
                     c.cText = s.get("ws_c_superset");

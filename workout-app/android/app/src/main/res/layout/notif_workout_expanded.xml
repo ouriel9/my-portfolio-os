@@ -3,8 +3,11 @@
      beside the title and text, then the big buttons drawn inside the card: one primary button
      across the full width (64 dp) and a row of up to two secondary buttons (56 dp). About 236 dp
      at font scale 1.0 and at most 252 dp at any scale (the title and text are re-sized in dp at
-     run time, up to 1.15x; button labels are dp). The rest timer (7301) and the live activity
-     (7404) use the same layout. Every text is ws_on_card on the painted state colour. -->
+     run time, up to 1.15x; button labels are dp). The hero is re-sized at run time too: 56 dp
+     wherever the title's first line fits beside it, smaller on a narrow screen or with a large font
+     (WorkoutCopy.expandedHeroDp). The title arrives as two lines, broken at its first " · "
+     (WorkoutCopy.viewTitle). The rest timer (7301) and the live activity (7404) use the same
+     layout. Every text is ws_on_card on the painted state colour. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/ws_root"
     android:layout_width="match_parent"
@@ -89,11 +92,13 @@
                 android:layout_marginTop="2dp"
                 android:orientation="horizontal">
 
+                <!-- The gap to the words is a padding set at run time on the side facing them
+                     (WorkoutNotifications.bindLine): this view is LTR (B7), so a margin "end" here
+                     fell on its outer side in Hebrew. -->
                 <Chronometer
                     android:id="@+id/ws_line_chrono"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="4dp"
                     android:fontFeatureSettings="tnum"
                     android:layoutDirection="ltr"
                     android:singleLine="true"

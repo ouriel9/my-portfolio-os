@@ -32,7 +32,7 @@ import org.json.JSONObject;
  * here at once, queued with source 'notification', emitted as 'activity' and drained by JS.
  *
  * <p>CLASSIC (the default): the session's colour card with big buttons (owner directive): the
- * collapsed row with the hero, two lines and a Pause / Resume pill; the expanded card with a 56 dp
+ * collapsed row with the hero over the title and a Pause / Resume pill; the expanded card with a 56 dp
  * hero, a full-width Pause / Resume button and End. LIVE (Android 16+, opt-in): a promoted
  * chronometer card with system actions, requested only when no lifting session is live (§2.10).
  */
@@ -397,7 +397,9 @@ final class LiveActivityNotifications {
         post(ctx, ID_CARD, n);
     }
 
-    private static void bindHero(RemoteViews r, State st, long now, int dp) {
+    /** @param chronoDp the chronometer's size in dp; 0 = the layout's own */
+    private static void bindHero(RemoteViews r, State st, long now, int dp, int chronoDp) {
+        if (chronoDp > 0) r.setTextViewTextSize(R.id.ws_hero_chrono, TypedValue.COMPLEX_UNIT_DIP, chronoDp);
         if (st.paused()) {
             r.setChronometer(R.id.ws_hero_chrono, SystemClock.elapsedRealtime(), null, false);
             r.setViewVisibility(R.id.ws_hero_chrono, View.GONE);
@@ -416,10 +418,8 @@ final class LiveActivityNotifications {
         RemoteViews r = new RemoteViews(ctx.getPackageName(), R.layout.notif_workout_collapsed);
         r.setInt(R.id.ws_root, "setLayoutDirection", rtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
         r.setInt(R.id.ws_root, "setBackgroundResource", WorkoutNotifications.cardBackground(tone));
-        bindHero(r, st, now, WorkoutCopy.collapsedHeroDp(elapsed(st.activeMs(now))));
+        bindHero(r, st, now, WorkoutCopy.collapsedHeroDp(elapsed(st.activeMs(now))), 0);
         r.setTextViewText(R.id.ws_title, title);
-        r.setViewVisibility(R.id.ws_line_chrono, View.GONE);
-        r.setTextViewText(R.id.ws_line, text);
         r.setViewVisibility(R.id.ws_pill_box, View.VISIBLE);
         r.setInt(R.id.ws_pill_box, "setBackgroundResource", R.drawable.bg_pill_fill);
         r.setTextViewText(R.id.ws_pill, primary.label);
@@ -433,11 +433,16 @@ final class LiveActivityNotifications {
         RemoteViews r = new RemoteViews(ctx.getPackageName(), R.layout.notif_workout_expanded);
         r.setInt(R.id.ws_root, "setLayoutDirection", rtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
         r.setInt(R.id.ws_root, "setBackgroundResource", WorkoutNotifications.cardBackground(tone));
-        bindHero(r, st, now, WorkoutCopy.expandedHeroDp(elapsed(st.activeMs(now))));
-        float scale = Math.min(WorkoutNotifications.MAX_TEXT_SCALE, Math.max(0.85f, ctx.getResources().getConfiguration().fontScale));
+        float scale = WorkoutNotifications.textScale(ctx);
+        int widthDp = ctx.getResources().getConfiguration().screenWidthDp;
+        String shown = elapsed(st.activeMs(now));
+        int heroDp = WorkoutCopy.expandedHeroDp(shown, WorkoutCopy.expandedHeroDp(shown), widthDp, title, 18f * scale);
+        // the running chronometer shows the same digits ("23:05", "1:02:03")
+        int chronoDp = WorkoutCopy.expandedHeroDp(shown, WorkoutNotifications.EXPANDED_TIME_DP, widthDp, title, 18f * scale);
+        bindHero(r, st, now, heroDp, chronoDp);
         r.setTextViewTextSize(R.id.ws_title, TypedValue.COMPLEX_UNIT_DIP, 18f * scale);
         r.setTextViewTextSize(R.id.ws_line, TypedValue.COMPLEX_UNIT_DIP, 15f * scale);
-        r.setTextViewText(R.id.ws_title, title);
+        r.setTextViewText(R.id.ws_title, WorkoutCopy.viewTitle(title));
         r.setViewVisibility(R.id.ws_line_chrono, View.GONE);
         r.setTextViewText(R.id.ws_line, text);
         r.setTextViewText(R.id.ws_btn1_label, primary.label);
