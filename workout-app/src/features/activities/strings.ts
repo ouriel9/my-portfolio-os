@@ -263,7 +263,7 @@ export const activityStrings = defineStrings({
     concurrentNote: 'ריצה ואימון כוח באותו יום זה בסדר; הפרש של כמה שעות עדיף מעט לכוח מתפרץ.',
     startError: 'הסטופר לא התחיל. כדאי לנסות שוב.',
     watchOnly: 'רק בשעון · ייבוא אוטומטי',
-    watchOnlyHelp: 'ההקלטה באפליקציה של Garmin בשעון. הפעילות נכנסת לכאן מ-Health Connect אחרי הסנכרון של Garmin Connect.',
+    watchOnlyHelp: 'ההקלטה באפליקציה של Garmin בשעון. הפעילות נכנסת לכאן דרך Health\u00a0Connect אחרי הסנכרון של Garmin\u00a0Connect.',
     alsoPhone: 'גם בטלפון',
     alsoPhoneHelp: 'סטופר בטלפון, עם השהיה וסיום מההתראה.',
     watchOnlyDone: 'ההקלטה ב-Garmin. הפעילות תיכנס לכאן אחרי הסנכרון.',
