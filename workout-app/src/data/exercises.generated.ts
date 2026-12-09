@@ -523,8 +523,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Lock your feet in first so you can't slide toward the rack"
           },
           "detail": {
-            "he": "בדקליין מאולתר שום דבר לא מחזיק את הרגליים, והשיפוע מושך את הגוף לכיוון הראש. להציב את כפות הרגליים רחב על הרצפה, משני צדי ערימת הפלטות (או לנעול אותן מתחת לגלילים בספסל דקליין ייעודי), ברכיים כפופות בכ־80–90 מעלות, ולדחוף קלות כאילו דוחפים את הגוף במעלה השיפוע. האגן צריך להרגיש מקובע על הקצה הגבוה של הכרית ולא לזוז במילימטר לאורך הסט. אם מרגישים החלקה באמצע הסט, להחזיר את המוט למתלים ולהתארגן מחדש – דחיפה תוך כדי החלקה מוציאה את המוט מהמסלול.",
-            "en": "On an improvised decline nothing holds your legs, and the slope pulls your body toward your head. Plant your feet wide on the floor on either side of the plate stack (or hook them under the rollers of a dedicated decline bench), knees bent about 80–90°, and push gently as if pushing your body up the slope. Your hips should feel fixed on the high end of the pad and not move a millimetre during the set. If you feel yourself sliding mid-set, rack the bar and reset – pressing while sliding drags the bar off its path."
+            "he": "בדקליין מאולתר שום דבר לא מחזיק את הרגליים, והשיפוע מושך את הגוף לכיוון הראש. להציב את כפות הרגליים רחב, משני צדי הספסל, על מדרגה יציבה או על ערימת פלטות שנייה בגובה דומה לראשונה (או לנעול אותן מתחת לגלילים בספסל דקליין ייעודי), ברכיים כפופות בכ־80–90 מעלות, ולדחוף קלות כאילו דוחפים את הגוף במעלה השיפוע. רגליים על הרצפה החשופה משאירות את הירכיים מתוחות יתר על המידה. האגן צריך להרגיש מקובע על הקצה הגבוה של הכרית ולא לזוז במילימטר לאורך הסט. אם מרגישים החלקה באמצע הסט, להחזיר את המוט למתלים ולהתארגן מחדש – דחיפה תוך כדי החלקה מוציאה את המוט מהמסלול.",
+            "en": "On an improvised decline nothing holds your legs, and the slope pulls your body toward your head. Plant your feet wide on either side of the bench, on a stable step or a second plate stack about as high as the first (or hook them under the rollers of a dedicated decline bench), knees bent about 80–90°, and push gently as if pushing your body up the slope. Feet on the bare floor would leave the hips over-extended. Your hips should feel fixed on the high end of the pad and not move a millimetre during the set. If you feel yourself sliding mid-set, rack the bar and reset – pressing while sliding drags the bar off its path."
           },
           "diagram": {
             "kind": "pose",
@@ -674,8 +674,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
       ],
       "setupCard": {
         "stance": {
-          "he": "כפות רגליים נטועות רחב על הרצפה משני צדי ערימת הפלטות (או נעולות מתחת לגלילים), ברכיים כפופות בכ־80–90 מעלות.",
-          "en": "Feet planted wide on the floor on either side of the plate stack (or hooked under the rollers), knees bent about 80–90°."
+          "he": "כפות רגליים נטועות רחב משני צדי הספסל, על מדרגה יציבה או על ערימת פלטות שנייה בגובה דומה לראשונה (או נעולות מתחת לגלילים), ברכיים כפופות בכ־80–90 מעלות.",
+          "en": "Feet planted wide on either side of the bench, on a stable step or a second plate stack about as high as the first (or hooked under the rollers), knees bent about 80–90°."
         },
         "position": {
           "he": "הראש בקצה הנמוך בתוך הכלוב, האגן בקצה הגבוה, העיניים בדיוק מתחת למוט שעל המתלים.",
@@ -14850,8 +14850,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Lower the bar to just above or behind your hairline"
           },
           "detail": {
-            "he": "לכופף את המרפקים ולתת למוט לנוע בקשת לכיוון החלק העליון של המצח, ולעצור כמה סנטימטרים מעל קו השיער או מעט מאחורי הראש. כיוון לקו השיער ולא לאף מרחיק את המוט מהפנים ונותן ליד האחורית מתיחה ארוכה יותר. לעצור כשהאמות מעט מעבר למקביל לרצפה ומרגישים מתיחה חזקה בגב הזרוע. המוט לא נוגע בראש אף פעם.",
-            "en": "Bend the elbows and let the bar travel in an arc toward the top of your forehead, stopping a few centimeters above the hairline or slightly behind the head. Aiming at the hairline rather than the nose keeps the bar away from your face and gives the triceps a longer stretch. Stop when the forearms are slightly past parallel to the floor and you feel a strong stretch in the back of the arm. The bar never touches your head."
+            "he": "לכופף את המרפקים ולתת למוט לנוע בקשת לכיוון החלק העליון של המצח, ולעצור כמה סנטימטרים מעל קו השיער או מעט מאחורי הראש. כיוון לקו השיער ולא לאף מרחיק את המוט מהפנים ונותן ליד האחורית מתיחה ארוכה יותר. לעצור כשהאמות מכוונות בבירור כלפי מטה, הרחק מעבר למקביל לרצפה, והמוט כמה סנטימטרים מעל קו השיער, ומרגישים מתיחה חזקה בגב הזרוע. המוט לא נוגע בראש אף פעם.",
+            "en": "Bend the elbows and let the bar travel in an arc toward the top of your forehead, stopping a few centimeters above the hairline or slightly behind the head. Aiming at the hairline rather than the nose keeps the bar away from your face and gives the triceps a longer stretch. Stop when the forearms point clearly down past parallel, the bar a few centimeters above the hairline, and you feel a strong stretch in the back of the arm. The bar never touches your head."
           },
           "diagram": {
             "kind": "path",

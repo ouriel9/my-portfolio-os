@@ -36,8 +36,8 @@
         "en": "Lock your feet in first so you can't slide toward the rack"
       },
       "detail": {
-        "he": "בדקליין מאולתר שום דבר לא מחזיק את הרגליים, והשיפוע מושך את הגוף לכיוון הראש. להציב את כפות הרגליים רחב על הרצפה, משני צדי ערימת הפלטות (או לנעול אותן מתחת לגלילים בספסל דקליין ייעודי), ברכיים כפופות בכ־80–90 מעלות, ולדחוף קלות כאילו דוחפים את הגוף במעלה השיפוע. האגן צריך להרגיש מקובע על הקצה הגבוה של הכרית ולא לזוז במילימטר לאורך הסט. אם מרגישים החלקה באמצע הסט, להחזיר את המוט למתלים ולהתארגן מחדש – דחיפה תוך כדי החלקה מוציאה את המוט מהמסלול.",
-        "en": "On an improvised decline nothing holds your legs, and the slope pulls your body toward your head. Plant your feet wide on the floor on either side of the plate stack (or hook them under the rollers of a dedicated decline bench), knees bent about 80–90°, and push gently as if pushing your body up the slope. Your hips should feel fixed on the high end of the pad and not move a millimetre during the set. If you feel yourself sliding mid-set, rack the bar and reset – pressing while sliding drags the bar off its path."
+        "he": "בדקליין מאולתר שום דבר לא מחזיק את הרגליים, והשיפוע מושך את הגוף לכיוון הראש. להציב את כפות הרגליים רחב, משני צדי הספסל, על מדרגה יציבה או על ערימת פלטות שנייה בגובה דומה לראשונה (או לנעול אותן מתחת לגלילים בספסל דקליין ייעודי), ברכיים כפופות בכ־80–90 מעלות, ולדחוף קלות כאילו דוחפים את הגוף במעלה השיפוע. רגליים על הרצפה החשופה משאירות את הירכיים מתוחות יתר על המידה. האגן צריך להרגיש מקובע על הקצה הגבוה של הכרית ולא לזוז במילימטר לאורך הסט. אם מרגישים החלקה באמצע הסט, להחזיר את המוט למתלים ולהתארגן מחדש – דחיפה תוך כדי החלקה מוציאה את המוט מהמסלול.",
+        "en": "On an improvised decline nothing holds your legs, and the slope pulls your body toward your head. Plant your feet wide on either side of the bench, on a stable step or a second plate stack about as high as the first (or hook them under the rollers of a dedicated decline bench), knees bent about 80–90°, and push gently as if pushing your body up the slope. Feet on the bare floor would leave the hips over-extended. Your hips should feel fixed on the high end of the pad and not move a millimetre during the set. If you feel yourself sliding mid-set, rack the bar and reset – pressing while sliding drags the bar off its path."
       },
       "diagram": {
         "kind": "pose",
@@ -142,8 +142,8 @@
   ],
   "setupCard": {
     "stance": {
-      "he": "כפות רגליים נטועות רחב על הרצפה משני צדי ערימת הפלטות (או נעולות מתחת לגלילים), ברכיים כפופות בכ־80–90 מעלות.",
-      "en": "Feet planted wide on the floor on either side of the plate stack (or hooked under the rollers), knees bent about 80–90°."
+      "he": "כפות רגליים נטועות רחב משני צדי הספסל, על מדרגה יציבה או על ערימת פלטות שנייה בגובה דומה לראשונה (או נעולות מתחת לגלילים), ברכיים כפופות בכ־80–90 מעלות.",
+      "en": "Feet planted wide on either side of the bench, on a stable step or a second plate stack about as high as the first (or hooked under the rollers), knees bent about 80–90°."
     },
     "position": {
       "he": "הראש בקצה הנמוך בתוך הכלוב, האגן בקצה הגבוה, העיניים בדיוק מתחת למוט שעל המתלים.",
