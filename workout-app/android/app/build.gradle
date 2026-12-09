@@ -62,6 +62,8 @@ dependencies {
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
     androidTestImplementation "androidx.test.uiautomator:uiautomator:$androidxUiAutomatorVersion" // notification screenshots (NotificationShotsTest)
+    // uiautomator pulls kotlin-stdlib 1.8.x while older test deps pull kotlin-stdlib-jdk7/jdk8 1.6.x: the BOM aligns them (no duplicate classes).
+    androidTestImplementation platform("org.jetbrains.kotlin:kotlin-bom:1.8.22")
     implementation project(':capacitor-cordova-android-plugins')
 }
 

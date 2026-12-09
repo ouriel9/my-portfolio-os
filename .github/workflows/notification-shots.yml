@@ -123,7 +123,7 @@ jobs:
         working-directory: workout-app/android
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace assembleDebug assembleDebugAndroidTest
+          ./gradlew --no-daemon --stacktrace :app:assembleDebug :app:assembleDebugAndroidTest
           ls -l app/build/outputs/apk/debug/ app/build/outputs/apk/androidTest/debug/
 
       - name: Enable KVM
