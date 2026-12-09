@@ -18,6 +18,7 @@ import {
   setRunField,
   setSegment,
   setStart,
+  clampEndToNow,
 } from './draft'
 import { jumpRopeSummary, totalSkips } from './jumpRope'
 import { linkableSession, linkWindowEndsAt } from './link'
@@ -383,5 +384,39 @@ describe('"Part of today\'s workout"', () => {
     expect(linkWindowEndsAt(s({ endedAt: null }))).toBeNull()
     expect(linkWindowEndsAt(null)).toBeNull()
     expect(linkWindowEndsAt(undefined)).toBeNull()
+  })
+})
+
+describe('an end in the future (W3-A14)', () => {
+  // Start 10:00, now 10:30, 60 min typed: the end is 11:00.
+  const TEN = new Date(2026, 11, 9, 10, 0).getTime()
+  const NOW_1030 = TEN + 30 * MIN
+  const future = () => setDuration(setStart(newDraft('run', { now: NOW_1030 }), TEN), 3600)
+
+  it('warns (never blocks) and the save moves the start back so the end is not after now', () => {
+    const d = future()
+    const check = checkDraft(d, NOW_1030)
+    expect(check.canSave).toBe(true)
+    expect(check.warnings).toContainEqual(expect.objectContaining({ code: 'ends-in-future', field: 'duration', blocking: false }))
+    const v = draftValues(d)!
+    expect(v.endedAt).toBe(TEN + 60 * MIN)
+    const saved = clampEndToNow(v, NOW_1030)
+    expect(saved.endedAt).toBeLessThanOrEqual(NOW_1030)
+    expect(saved.endedAt).toBe(NOW_1030)
+    expect(saved.durationSec).toBe(3600)
+    expect(saved.startedAt).toBe(TEN - 30 * MIN)
+    expect(saved.endedAt! - saved.startedAt).toBe(3600 * 1000)
+  })
+  it('an end now, or within the clock jitter, is left alone and raises no warning', () => {
+    const d = setDuration(setStart(newDraft('run', { now: NOW_1030 }), NOW_1030 - 60 * MIN), 3600)
+    expect(checkDraft(d, NOW_1030).warnings.some((w) => w.code === 'ends-in-future')).toBe(false)
+    const v = draftValues(d)!
+    expect(clampEndToNow(v, NOW_1030)).toBe(v)
+    const jitter = { ...v, endedAt: NOW_1030 + 30_000 }
+    expect(clampEndToNow(jitter, NOW_1030)).toBe(jitter)
+  })
+  it('checkActivity reads endedAt against the given clock', () => {
+    expect(checkActivity({ type: 'run', durationSec: 3600, endedAt: NOW_1030 + 5 * MIN }, NOW_1030).warnings.map((w) => w.code)).toContain('ends-in-future')
+    expect(checkActivity({ type: 'run', durationSec: 3600, endedAt: NOW_1030 + 5 * MIN }, NOW_1030 + 10 * MIN).warnings.map((w) => w.code)).not.toContain('ends-in-future')
   })
 })

@@ -5,7 +5,13 @@
  * tennis entry without singles / doubles, an "other" entry without a label.
  * Soft (shown inline, NEVER blocking): speed outside the type's bounds, incline outside −5..40 %,
  * heart rate outside 30–230, average above maximum, jump-rope cadence above 300/min (unless
- * double-unders), work time above the duration, a treadmill segment that will not be saved.
+ * double-unders), work time above the duration, a treadmill segment that will not be saved, an end
+ * in the future.
+ *
+ * An end in the future (W3-A14): the form WARNS (`ends-in-future`, never blocking) and, on save,
+ * MOVES THE START back so the entry ends now (`draft.clampEndToNow`), keeping the duration the
+ * lifter typed. It is not blocked, because a start picked a little too late is the usual cause and
+ * the typed duration is the number the lifter means.
  */
 import { MIN_ACTIVITY_SEC, speedKmhOf } from '@/core/activityEnergy'
 import { activityTypeOf } from '@/core/kinds'
@@ -14,6 +20,8 @@ import { activityDefOf } from '@/data/activities'
 import { segmentComplete, type DraftSegment } from './treadmill'
 
 export const HR_BOUNDS = [30, 230] as const
+/** An end up to this far ahead of the clock is the clock's own jitter, not a future end. */
+export const FUTURE_SLACK_MS = 60_000
 export const MAX_ROPE_CADENCE = 300
 
 export type ActivityIssueCode =
@@ -28,6 +36,7 @@ export type ActivityIssueCode =
   | 'cadence-high'
   | 'work-above-duration'
   | 'segment-incomplete'
+  | 'ends-in-future'
 
 export type ActivityIssueField = 'duration' | 'variant' | 'label' | 'distance' | 'speed' | 'incline' | 'segments' | 'hrAvg' | 'hrMax' | 'skips' | 'workTime'
 
@@ -61,7 +70,7 @@ const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinit
 const pos = (v: unknown): v is number => num(v) && v > 0
 const outside = (v: number, [lo, hi]: readonly [number, number]) => v < lo || v > hi
 
-export function checkActivity(a: ActivityCheckInput): ActivityCheck {
+export function checkActivity(a: ActivityCheckInput, now: number = Date.now()): ActivityCheck {
   const errors: ActivityIssue[] = []
   const warnings: ActivityIssue[] = []
   const def = activityDefOf(a)
@@ -74,6 +83,9 @@ export function checkActivity(a: ActivityCheckInput): ActivityCheck {
   else if (dur < MIN_ACTIVITY_SEC) errors.push({ code: 'too-short', field: 'duration', blocking: true, value: dur })
   if (known && def.variantRequired && !def.variants.some((v) => v.id === a.variant)) errors.push({ code: 'variant-required', field: 'variant', blocking: true })
   if (known && def.labelRequired && !a.label?.trim()) errors.push({ code: 'label-required', field: 'label', blocking: true })
+
+  // Soft: an end in the future.
+  if (num(a.endedAt) && a.endedAt > now + FUTURE_SLACK_MS) warnings.push({ code: 'ends-in-future', field: 'duration', blocking: false, value: a.endedAt })
 
   // Soft: speed and incline.
   const speedRange = def.bounds.speedKmh

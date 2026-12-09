@@ -41,7 +41,7 @@ import { useActivityName } from './components/ActivityRow'
 import { TypeFields } from './components/TypeFields'
 import { Pace, Speed } from './format'
 import { useActivity, useEnergyContext, useLinkableSession, useLiveActivity, useRecentActivities } from './hooks'
-import { checkDraft, draftDurationSec, draftEnergy, draftFromActivity, draftValues, newDraft, setStart, withoutDeviceFields, type ActivityDraft } from './lib/draft'
+import { checkDraft, clampEndToNow, draftDurationSec, draftEnergy, draftFromActivity, draftValues, newDraft, setStart, withoutDeviceFields, type ActivityDraft } from './lib/draft'
 import { canEndAt, END_AGO_MIN, endDraft, setLiveEnd } from './lib/live'
 import type { ActivityIssue } from './lib/validate'
 import { clearPending, peekPendingEnd, peekPendingLabel } from './pending'
@@ -212,8 +212,10 @@ function ActivityForm({
       focusError()
       return
     }
-    const v = draftValues(d)
-    if (!v) return
+    const drafted = draftValues(d)
+    if (!drafted) return
+    // An end in the future saves with the start moved back (validate.ts, W3-A14).
+    const v = clampEndToNow(drafted)
     setSaving(true)
     try {
       if (mode === 'new') await addActivity({ ...v, endedAt: v.endedAt ?? undefined })

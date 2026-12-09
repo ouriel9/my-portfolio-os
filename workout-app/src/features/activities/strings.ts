@@ -136,6 +136,7 @@ export const activityStrings = defineStrings({
       'cadence-high': 'More than 300 skips a minute looks unusual. Saving still works.',
       'work-above-duration': 'The work time is longer than the duration.',
       'segment-incomplete': 'A segment without a speed or a time is not saved.',
+      'ends-in-future': 'The end is in the future. Saving moves the start earlier, so it ends now.',
     },
 
     /* ── Calorie sheet (row 4) ── */
@@ -367,6 +368,7 @@ export const activityStrings = defineStrings({
       'cadence-high': 'יותר מ־300 קפיצות בדקה נראה חריג. אפשר לשמור בכל זאת.',
       'work-above-duration': 'זמן העבודה ארוך מהמשך.',
       'segment-incomplete': 'מקטע בלי מהירות או בלי זמן לא יישמר.',
+      'ends-in-future': 'סוף הפעילות בעתיד. בשמירה ההתחלה תוקדם, כך שהפעילות תסתיים עכשיו.',
     },
 
     calorieTitle: 'איך חושבו הקלוריות',

@@ -17,7 +17,7 @@ import type { Activity, ActivityIntensity, ActivityTypeId, ID } from '@/core/typ
 import type { TennisResult } from '@/data/activities'
 import { lastTennisChoice } from './recent'
 import { addSegment, draftSegmentsOf, emptySegment, normalizeSegments, removeSegment, segmentComplete, type DraftSegment } from './treadmill'
-import { checkActivity, type ActivityCheck } from './validate'
+import { checkActivity, FUTURE_SLACK_MS, type ActivityCheck } from './validate'
 
 export interface ActivityDraft {
   /** Stored type; an unknown type from a newer backup keeps its id (shown as "other"). */
@@ -293,10 +293,20 @@ export function withoutDeviceFields(v: ActivityValues): Partial<ActivityValues> 
   return own
 }
 
+/**
+ * The entry as it is saved when it would end in the future (more than a minute ahead of `now`): the
+ * start moves back so it ends now; the duration stays (validate.ts, `ends-in-future`).
+ */
+export function clampEndToNow<T extends Pick<ActivityValues, 'startedAt' | 'endedAt'>>(v: T, now: number = Date.now()): T {
+  if (v.endedAt == null || v.endedAt <= now + FUTURE_SLACK_MS) return v
+  const shift = v.endedAt - now
+  return { ...v, startedAt: v.startedAt - shift, endedAt: now }
+}
+
 /** The form's checks (blocking errors and soft warnings) for the current draft. */
-export function checkDraft(d: ActivityDraft): ActivityCheck {
+export function checkDraft(d: ActivityDraft, now: number = Date.now()): ActivityCheck {
   const v = draftValues(d)
-  return checkActivity({ ...(v ?? { type: d.type, label: d.label, variant: d.variant ?? undefined }), durationSec: draftDurationSec(d), segments: d.segments })
+  return checkActivity({ ...(v ?? { type: d.type, label: d.label, variant: d.variant ?? undefined }), durationSec: draftDurationSec(d), segments: d.segments }, now)
 }
 
 /**
