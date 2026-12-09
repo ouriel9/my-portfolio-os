@@ -140,6 +140,13 @@ export function createAndroidLiveActivity(plugin: LiveActivityPlugin): LiveActiv
   }
 }
 
+/** The e2e stand-in a Playwright test can install before the app loads (web builds only; never used natively). */
+declare global {
+  interface Window {
+    __spotterLiveActivity?: LiveActivityPlugin
+  }
+}
+
 let impl: LiveActivityBridge | null = null
 
 export function detectAndroidLiveActivity(): LiveActivityBridge | null {
@@ -152,7 +159,10 @@ export function detectAndroidLiveActivity(): LiveActivityBridge | null {
 }
 
 export function getLiveActivity(): LiveActivityBridge {
-  if (!impl) impl = detectAndroidLiveActivity() ?? webLiveActivity
+  if (!impl) {
+    const stand = typeof window !== 'undefined' ? window.__spotterLiveActivity : undefined
+    impl = detectAndroidLiveActivity() ?? (stand ? createAndroidLiveActivity(stand) : webLiveActivity)
+  }
   return impl
 }
 
