@@ -1,0 +1,519 @@
+package app.forma.training;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import android.app.Notification;
+import android.content.SharedPreferences;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
+/**
+ * The session's outputs through a fake host (V3-WORKOUT-UX.md AC-U12, AC-U13):
+ * <ul>
+ *   <li>AC-U12: a re-post of the card (screen on, the LIVE tick, the undo window's end) posts
+ *       only 7401: no watch message, no rv change, no alarm, no media update; at most 12 posts a
+ *       minute.</li>
+ *   <li>AC-U13: each native-save trigger (the DONE card's save, its dismissal, 10 minutes in DONE,
+ *       the stale path, a press on a stale card) keeps plan, snapshot and queue; only stop() with
+ *       an acknowledging nativeSeq clears them.</li>
+ * </ul>
+ */
+public class WorkoutSessionTest {
+
+    static final long T0 = 1_800_000_000_000L;
+
+    // ---- fakes ---------------------------------------------------------------------------------
+
+    /** SharedPreferences in a map; apply() and commit() write at once. */
+    static final class FakePrefs implements SharedPreferences {
+        final Map<String, Object> values = new HashMap<>();
+        private static final Object REMOVED = new Object();
+
+        @Override public Map<String, ?> getAll() { return new HashMap<>(values); }
+        @Override public String getString(String k, String d) { Object v = values.get(k); return v instanceof String ? (String) v : d; }
+        @SuppressWarnings("unchecked")
+        @Override public Set<String> getStringSet(String k, Set<String> d) { Object v = values.get(k); return v instanceof Set ? (Set<String>) v : d; }
+        @Override public int getInt(String k, int d) { Object v = values.get(k); return v instanceof Integer ? (Integer) v : d; }
+        @Override public long getLong(String k, long d) { Object v = values.get(k); return v instanceof Long ? (Long) v : d; }
+        @Override public float getFloat(String k, float d) { Object v = values.get(k); return v instanceof Float ? (Float) v : d; }
+        @Override public boolean getBoolean(String k, boolean d) { Object v = values.get(k); return v instanceof Boolean ? (Boolean) v : d; }
+        @Override public boolean contains(String k) { return values.containsKey(k); }
+        @Override public void registerOnSharedPreferenceChangeListener(OnSharedPreferenceChangeListener l) {}
+        @Override public void unregisterOnSharedPreferenceChangeListener(OnSharedPreferenceChangeListener l) {}
+
+        @Override
+        public Editor edit() {
+            final Map<String, Object> pending = new LinkedHashMap<>();
+            final boolean[] clear = { false };
+            return new Editor() {
+                @Override public Editor putString(String k, String v) { pending.put(k, v == null ? REMOVED : v); return this; }
+                @Override public Editor putStringSet(String k, Set<String> v) { pending.put(k, v == null ? REMOVED : new HashSet<>(v)); return this; }
+                @Override public Editor putInt(String k, int v) { pending.put(k, v); return this; }
+                @Override public Editor putLong(String k, long v) { pending.put(k, v); return this; }
+                @Override public Editor putFloat(String k, float v) { pending.put(k, v); return this; }
+                @Override public Editor putBoolean(String k, boolean v) { pending.put(k, v); return this; }
+                @Override public Editor remove(String k) { pending.put(k, REMOVED); return this; }
+                @Override public Editor clear() { clear[0] = true; return this; }
+                @Override public boolean commit() { apply(); return true; }
+                @Override
+                public void apply() {
+                    if (clear[0]) values.clear();
+                    for (Map.Entry<String, Object> e : pending.entrySet()) {
+                        if (e.getValue() == REMOVED) values.remove(e.getKey());
+                        else values.put(e.getKey(), e.getValue());
+                    }
+                }
+            };
+        }
+    }
+
+    /** Records every output; timers run when the test fires them. */
+    static final class FakeHost implements WorkoutSession.Host {
+        final FakePrefs prefs = new FakePrefs();
+        long now = T0;
+        boolean appVisible;
+        boolean watchAppOpen;
+        boolean interactive = true;
+        boolean live;
+        Boolean promoted;
+        boolean serviceRunning;
+
+        final List<Integer> posted = new ArrayList<>();
+        final List<Integer> cancelled = new ArrayList<>();
+        final List<String> calls = new ArrayList<>();
+        final List<Map<String, Object>> watch = new ArrayList<>();
+        final List<String> cards = new ArrayList<>();
+        final Map<String, Runnable> timers = new HashMap<>();
+        final Map<String, Long> timerDelay = new HashMap<>();
+        int alarms;
+        int media;
+        int saved;
+        int alerts;
+        int emitted;
+
+        void forget() {
+            posted.clear();
+            cancelled.clear();
+            calls.clear();
+            watch.clear();
+            cards.clear();
+            alarms = 0;
+            media = 0;
+            saved = 0;
+            alerts = 0;
+            emitted = 0;
+        }
+
+        /** Runs the pending timer {@code key} (as the Handler would); false when none is pending. */
+        boolean fire(String key) {
+            Runnable r = timers.remove(key);
+            timerDelay.remove(key);
+            if (r == null) return false;
+            r.run();
+            return true;
+        }
+
+        int posts(int id) {
+            int n = 0;
+            for (int p : posted) if (p == id) n++;
+            return n;
+        }
+
+        @Override public SharedPreferences prefs() { return prefs; }
+        @Override public long now() { return now; }
+        @Override public boolean appVisible() { return appVisible; }
+        @Override public boolean watchAppOpen() { return watchAppOpen; }
+        @Override public boolean watchKnown() { return true; }
+        @Override public boolean interactive() { return interactive; }
+        @Override public boolean headset() { return false; }
+        @Override public boolean canPost() { return true; }
+        @Override public boolean liveEligible(String style, boolean forceLive) { return live; }
+        @Override public boolean promotable(Notification n) { return true; }
+        @Override public Boolean promoted(int id) { return promoted; }
+        @Override public Notification card(WorkoutLiveView v, boolean live, boolean requestPromotion, boolean fgs, boolean noRecording) { calls.add(live ? "card:live" : "card:classic"); return null; }
+        @Override public Notification done(WorkoutLiveView v, boolean fgs) { calls.add("card:done"); return null; }
+        @Override public Notification saved(WorkoutMirror.Plan plan, WorkoutMirror.Snapshot snap) { saved++; return null; }
+        @Override public void alert(WorkoutLiveView v, boolean loud) { alerts++; }
+        @Override public void post(int id, Notification n) { posted.add(id); }
+        @Override public void cancel(int id) { cancelled.add(id); }
+        @Override public boolean serviceRunning() { return serviceRunning; }
+        @Override public void startService() { serviceRunning = true; calls.add("startService"); }
+        @Override public void stopService(boolean detach) { serviceRunning = false; calls.add(detach ? "stopService:detach" : "stopService"); }
+        @Override public void armAlarm(long endsAt) { alarms++; }
+        @Override public void cancelAlarm() { alarms++; }
+        @Override public void armStale(long at) { calls.add("armStale"); }
+        @Override public void cancelStale() { calls.add("cancelStale"); }
+        @Override public void schedule(String key, long delayMs, Runnable r) { timers.put(key, r); timerDelay.put(key, delayMs); }
+        @Override public void unschedule(String key) { timers.remove(key); timerDelay.remove(key); }
+        @Override public void media(WorkoutLiveView v) { media++; }
+        @Override public void mediaRelease() { media++; }
+        @Override public void watch(Map<String, Object> msg, boolean active) { watch.add(msg); }
+        @Override public void emit(List<WorkoutMirror.Command> commands) { emitted += commands.size(); }
+        @Override public void emitCard(String liveCard) { cards.add(liveCard); }
+        @Override public long restTimerActiveEndsAt() { return -1L; }
+        @Override public void restTimerRefresh() {}
+        @Override public void chime() {}
+        @Override public void log(String msg) {}
+    }
+
+    FakeHost h;
+
+    @Before
+    public void setUp() {
+        WorkoutSession.resetForTest();
+        h = new FakeHost();
+        WorkoutSession.testHost = h;
+    }
+
+    @After
+    public void tearDown() {
+        WorkoutSession.testHost = null;
+        WorkoutSession.resetForTest();
+    }
+
+    // ---- JSON as JS sends it -------------------------------------------------------------------
+
+    static JSONObject step(String id, int setNo, int rest) throws Exception {
+        return new JSONObject()
+            .put("setId", id)
+            .put("exerciseIndex", 0)
+            .put("setIndex", setNo - 1)
+            .put("exerciseId", "bench")
+            .put("exercise", new JSONObject().put("he", "לחיצת חזה").put("en", "Bench Press"))
+            .put("exerciseNo", 1)
+            .put("exerciseCount", 1)
+            .put("setNo", setNo)
+            .put("setCount", 2)
+            .put("kind", "normal")
+            .put("weightKg", 80)
+            .put("weightLabel", new JSONObject().put("he", "80 ק״ג").put("en", "80 kg"))
+            .put("reps", 8)
+            .put("restAfterSec", rest);
+    }
+
+    static JSONObject plan(String sid) throws Exception {
+        return new JSONObject()
+            .put("sessionId", sid)
+            .put("title", "A")
+            .put("startedAt", T0 - 60_000L)
+            .put("units", "kg")
+            .put("locale", "he")
+            .put("watchLanguage", "he")
+            .put("mediaControl", true)
+            .put("garmin", true)
+            .put("steps", new JSONArray().put(step(sid + "-1", 1, 90)).put(step(sid + "-2", 2, 0)))
+            .put("setsTotal", 2)
+            .put("exerciseCount", 1)
+            .put("exerciseSets", new JSONArray().put(new JSONObject().put("total", 2).put("done", 0)));
+    }
+
+    static JSONObject ready(long at) throws Exception {
+        return new JSONObject().put("rev", 1).put("nativeSeq", 0).put("phase", "ready").put("stepIndex", 0).put("phaseStartedAt", at).put("setsTotal", 2);
+    }
+
+    void start(String sid) throws Exception {
+        assertTrue(WorkoutSession.start(null, plan(sid), ready(h.now)));
+    }
+
+    int pressLog(String setId) {
+        return WorkoutSession.pressFromCard(null, WorkoutMirror.C_LOG, null, setId, null, null, false, null);
+    }
+
+    /** s1: set 1 logged (REST), then set 2 logged after the rest: DONE. Two commands in the queue. */
+    void walkToDone() throws Exception {
+        start("s1");
+        h.now += 60_000L;
+        pressLog("s1-1");
+        h.now += 100_000L;
+        pressLog("s1-2");
+        assertTrue("DONE card", h.calls.contains("card:done"));
+    }
+
+    JSONObject restore() {
+        return WorkoutSession.restore(null);
+    }
+
+    void assertKept(int commands) throws Exception {
+        assertTrue("plan kept", h.prefs.contains("plan"));
+        assertTrue("snapshot kept", h.prefs.contains("snapshot"));
+        assertEquals("queue kept", commands, new JSONArray(h.prefs.getString("queue", "[]")).length());
+        JSONObject r = restore();
+        assertTrue(r.getBoolean("pendingSave"));
+        assertFalse(r.getBoolean("active"));
+        assertEquals("s1", r.getString("sessionId"));
+        assertNotNull(r.optJSONObject("plan"));
+        assertNotNull(r.optJSONObject("snapshot"));
+        assertEquals(commands, r.getJSONArray("commands").length());
+    }
+
+    // ---- AC-U12 --------------------------------------------------------------------------------
+
+    @Test
+    public void aRepostOnlyPostsTheCard() throws Exception {
+        start("s1");
+        h.now += 60_000L;
+        pressLog("s1-1"); // REST, undo window
+        long rv = h.prefs.getLong("rv", -1L);
+        h.forget();
+        for (int k = 0; k < 10; k++) {
+            h.now += 3_000L;
+            WorkoutSession.onScreen(null, false);
+        }
+        assertEquals(10, h.posts(WorkoutNotifications.ID_ONGOING));
+        assertEquals("no watch message", 0, h.watch.size());
+        assertEquals("rv unchanged", rv, h.prefs.getLong("rv", -1L));
+        assertEquals("no alarm", 0, h.alarms);
+        assertEquals("no media update", 0, h.media);
+        assertEquals("nothing queued for JS", 0, h.emitted);
+        assertFalse(h.calls.contains("startService"));
+    }
+
+    @Test
+    public void liveTicksAndTheUndoWindowsEndOnlyRepostTheCard() throws Exception {
+        h.live = true;
+        h.promoted = Boolean.TRUE;
+        start("s1");
+        h.now += 60_000L;
+        pressLog("s1-1");
+        assertTrue("the undo window's end is timed", h.timers.containsKey(WorkoutSession.T_UNDO));
+        assertEquals(Long.valueOf(WorkoutMirror.UNDO_WINDOW_MS + WorkoutSession.UNDO_REPOST_SLACK_MS), h.timerDelay.get(WorkoutSession.T_UNDO));
+        long rv = h.prefs.getLong("rv", -1L);
+        h.forget();
+        for (int k = 0; k < 10; k++) {
+            h.now += WorkoutSession.LIVE_TICK_MS;
+            assertTrue("tick " + k, h.fire(WorkoutSession.T_LIVE));
+        }
+        h.now += 1_000L;
+        assertTrue(h.fire(WorkoutSession.T_UNDO));
+        assertEquals(11, h.posts(WorkoutNotifications.ID_ONGOING));
+        assertTrue(h.calls.contains("card:live"));
+        assertEquals(0, h.watch.size());
+        assertEquals(rv, h.prefs.getLong("rv", -1L));
+        assertEquals(0, h.alarms);
+        assertEquals(0, h.media);
+        assertEquals(0, h.emitted);
+    }
+
+    @Test
+    public void theScreenOffStopsTheLiveTick() throws Exception {
+        h.live = true;
+        h.promoted = Boolean.TRUE;
+        start("s1");
+        h.forget();
+        h.interactive = false;
+        h.now += WorkoutSession.LIVE_TICK_MS;
+        assertTrue(h.fire(WorkoutSession.T_LIVE));
+        assertEquals(0, h.posts(WorkoutNotifications.ID_ONGOING));
+        assertFalse("not re-armed with the screen off", h.timers.containsKey(WorkoutSession.T_LIVE));
+    }
+
+    @Test
+    public void repostsAreLimitedTo12AMinute() throws Exception {
+        start("s1"); // 1 post
+        h.forget();
+        for (int k = 0; k < 15; k++) {
+            h.now += 1_000L;
+            WorkoutSession.onScreen(null, false);
+        }
+        assertEquals(11, h.posts(WorkoutNotifications.ID_ONGOING));
+        assertTrue("the rest waits", h.timers.containsKey(WorkoutSession.T_REPOST));
+        h.now += 60_000L;
+        assertTrue(h.fire(WorkoutSession.T_REPOST));
+        assertEquals(12, h.posts(WorkoutNotifications.ID_ONGOING));
+    }
+
+    @Test
+    public void aPressIsNeverRateLimited() throws Exception {
+        start("s1");
+        for (int k = 0; k < 15; k++) {
+            h.now += 1_000L;
+            WorkoutSession.onScreen(null, false);
+        }
+        h.forget();
+        h.now += 1_000L;
+        pressLog("s1-1");
+        assertEquals(1, h.posts(WorkoutNotifications.ID_ONGOING));
+        assertEquals("the watch hears of a press", 1, h.watch.size());
+        assertEquals(1, h.emitted);
+    }
+
+    // ---- AC-U13 --------------------------------------------------------------------------------
+
+    @Test
+    public void theDoneCardsSaveKeepsPlanSnapshotAndQueue() throws Exception {
+        walkToDone();
+        h.forget();
+        int fb = WorkoutSession.pressFromCard(null, WorkoutCopy.C_SAVE, null, "save", null, null, false, "s1");
+        assertEquals(WorkoutSession.FEEDBACK_CLICK, fb);
+        assertKept(2);
+        assertEquals("SAVED card", 1, h.saved);
+        assertTrue("the service lets go of the card", h.calls.contains("stopService:detach"));
+        Map<String, Object> idle = h.watch.get(h.watch.size() - 1);
+        assertEquals("s1", idle.get("ls"));
+        assertEquals("save", idle.get("le"));
+        assertTrue(WorkoutSession.isSaved(null) || h.prefs.getBoolean("pendingSave", false));
+    }
+
+    @Test
+    public void theDoneCardsDismissalSaves() throws Exception {
+        walkToDone();
+        int fb = WorkoutSession.pressFromCard(null, WorkoutCopy.C_SAVE, null, "dismissed", null, null, false, "s1");
+        assertEquals("no vibration for a swipe", WorkoutSession.FEEDBACK_NONE, fb);
+        assertKept(2);
+    }
+
+    @Test
+    public void tenMinutesInDoneSaves() throws Exception {
+        walkToDone();
+        assertEquals(Long.valueOf(WorkoutSession.DONE_AUTOSAVE_MS), h.timerDelay.get(WorkoutSession.T_DONE));
+        h.appVisible = true; // the app's DONE screen is the surface: it waits
+        h.now += WorkoutSession.DONE_AUTOSAVE_MS;
+        assertTrue(h.fire(WorkoutSession.T_DONE));
+        assertFalse(h.prefs.getBoolean("pendingSave", false));
+        assertTrue(h.timers.containsKey(WorkoutSession.T_DONE));
+        h.appVisible = false;
+        h.now += WorkoutSession.DONE_AUTOSAVE_MS;
+        assertTrue(h.fire(WorkoutSession.T_DONE));
+        assertKept(2);
+    }
+
+    @Test
+    public void theStaleAlarmSavesAndKeepsEverything() throws Exception {
+        start("s1");
+        h.now += 60_000L;
+        pressLog("s1-1");
+        assertTrue(h.calls.contains("armStale"));
+        h.now += WorkoutSession.STALE_SESSION_MS + WorkoutSession.STALE_ALARM_SLACK_MS;
+        WorkoutSession.onStaleAlarm(null);
+        assertKept(1);
+        assertEquals("save", h.prefs.getString("idleEnd", null));
+    }
+
+    @Test
+    public void aStaleSessionWithNothingLoggedEndsAsADiscardForTheWatch() throws Exception {
+        start("s1");
+        h.now += WorkoutSession.STALE_SESSION_MS + WorkoutSession.STALE_ALARM_SLACK_MS;
+        WorkoutSession.onStaleAlarm(null);
+        assertKept(0);
+        assertEquals("discard", h.prefs.getString("idleEnd", null));
+    }
+
+    @Test
+    public void aPressOnAStaleCardSavesInsteadOfApplying() throws Exception {
+        start("s1");
+        h.now += 60_000L;
+        pressLog("s1-1");
+        h.now += WorkoutSession.STALE_SESSION_MS + 1L;
+        assertEquals(WorkoutSession.PRESS_SAVE, WorkoutSession.pressGate(true, false, h.now - WorkoutSession.STALE_SESSION_MS - 1L, h.now));
+        h.forget();
+        assertEquals(WorkoutSession.FEEDBACK_NONE, pressLog("s1-2"));
+        assertEquals("the press is not applied", 0, h.emitted);
+        assertKept(1);
+    }
+
+    @Test
+    public void theSavedCardWaitsForTheWatchWhileItsAppIsOpen() throws Exception {
+        walkToDone();
+        h.watchAppOpen = true;
+        h.forget();
+        WorkoutSession.pressFromCard(null, WorkoutCopy.C_SAVE, null, "save", null, null, false, "s1");
+        assertEquals("not yet", 0, h.saved);
+        assertEquals(Long.valueOf(WorkoutSession.SAVE_GRACE_MS), h.timerDelay.get(WorkoutSession.T_GRACE));
+        WorkoutSession.onWatchRec(null, "s1", "saved");
+        assertEquals(1, h.saved);
+        assertFalse("the grace is over", h.timers.containsKey(WorkoutSession.T_GRACE));
+        assertKept(2);
+    }
+
+    @Test
+    public void theSaveGraceEndsWithTheSavedCard() throws Exception {
+        walkToDone();
+        h.watchAppOpen = true;
+        WorkoutSession.pressFromCard(null, WorkoutCopy.C_SAVE, null, "save", null, null, false, "s1");
+        h.now += WorkoutSession.SAVE_GRACE_MS;
+        assertTrue(h.fire(WorkoutSession.T_GRACE));
+        assertEquals(1, h.saved);
+    }
+
+    @Test
+    public void onlyAnAcknowledgingStopClearsTheData() throws Exception {
+        walkToDone();
+        WorkoutSession.pressFromCard(null, WorkoutCopy.C_SAVE, null, "save", null, null, false, "s1");
+        // JS has seen only the first command
+        WorkoutSession.stop(null, 1L, "save");
+        assertTrue(h.prefs.getBoolean("held", false));
+        assertKept(2);
+        // a stop without a nativeSeq (v2) does not clear either
+        WorkoutSession.stop(null, null, "save");
+        assertKept(2);
+        WorkoutSession.stop(null, 2L, "save");
+        assertFalse(h.prefs.contains("plan"));
+        assertFalse(h.prefs.contains("snapshot"));
+        assertFalse(h.prefs.contains("queue"));
+        JSONObject r = restore();
+        assertFalse(r.getBoolean("active"));
+        assertFalse(r.getBoolean("pendingSave"));
+    }
+
+    @Test
+    public void aProcessRestartKeepsTheSavedWorkout() throws Exception {
+        walkToDone();
+        WorkoutSession.pressFromCard(null, WorkoutCopy.C_SAVE, null, "save", null, null, false, "s1");
+        WorkoutSession.resetForTest(); // a new process: only the prefs remain
+        h.forget();
+        WorkoutSession.onBoot(null);
+        assertEquals("the SAVED card again", 1, h.saved);
+        assertKept(2);
+    }
+
+    @Test
+    public void jsStartingTheSavedSessionAgainTakesItBack() throws Exception {
+        walkToDone();
+        WorkoutSession.pressFromCard(null, WorkoutCopy.C_SAVE, null, "save", null, null, false, "s1");
+        JSONObject r = restore();
+        JSONObject snap = new JSONObject().put("rev", 5).put("nativeSeq", 2).put("phase", "done").put("stepIndex", -1).put("phaseStartedAt", h.now).put("setsDone", 2).put("setsTotal", 2);
+        assertTrue(WorkoutSession.start(null, r.getJSONObject("plan"), snap));
+        assertFalse(h.prefs.getBoolean("pendingSave", true));
+        assertTrue(restore().getBoolean("active"));
+    }
+
+    @Test
+    public void aNewSessionArchivesAnUnacknowledgedQueue() throws Exception {
+        start("s1");
+        h.now += 60_000L;
+        pressLog("s1-1");
+        h.now += 60_000L;
+        start("s2"); // JS skipped restore()
+        assertTrue(h.prefs.contains("archive"));
+        WorkoutSession.stop(null, 0L, "save"); // s2 ends with nothing in its queue
+        JSONObject r = restore();
+        assertTrue(r.getBoolean("pendingSave"));
+        assertEquals("s1", r.getString("sessionId"));
+        assertEquals(1, r.getJSONArray("commands").length());
+        WorkoutSession.stop(null, 1L, "save"); // the replay of the archive is acknowledged
+        assertFalse(h.prefs.contains("archive"));
+    }
+
+    @Test
+    public void aPressOfAnEarlierWorkoutIsIgnored() throws Exception {
+        start("s1");
+        h.forget();
+        assertEquals(WorkoutSession.FEEDBACK_NONE, WorkoutSession.pressFromCard(null, WorkoutMirror.C_LOG, null, "x-1", null, null, false, "s0"));
+        assertEquals(0, h.emitted);
+        assertNull(h.prefs.getString("idleEnd", null));
+    }
+}
