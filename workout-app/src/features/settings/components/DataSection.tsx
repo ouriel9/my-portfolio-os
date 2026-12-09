@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
 import { setSettings, useSettings } from '@/app/settings'
+import { liveStates, putLiveStates } from '@/core/activities'
 import { DISTANCE_UNIT_LABEL } from '@/core/distance'
 import { exportBackup, importBackup, type Backup, type CheckedBackup, type ImportImpact } from '@/core/repo'
 import { skipRest } from '@/features/timer/api'
@@ -96,9 +97,12 @@ export function DataSection() {
     const { backup, summary } = pending
     setPending(null)
     let before: Backup
+    let pauses: Awaited<ReturnType<typeof liveStates>>
     try {
-      // In-memory snapshot of what is replaced, so the import can be undone.
+      // In-memory snapshot of what is replaced, so the import can be undone (v3: with the live
+      // activity's pauses, which are device state and not in a backup).
       before = await exportBackup()
+      pauses = await liveStates()
       await replaceWith(backup)
     } catch {
       warning()
@@ -109,10 +113,12 @@ export function DataSection() {
     toastUndo(
       t.importDone,
       () => {
-        replaceWith(before).then(
-          () => toast(t.importUndone),
-          () => toastError(t.importErrors.write),
-        )
+        replaceWith(before)
+          .then(() => putLiveStates(pauses))
+          .then(
+            () => toast(t.importUndone),
+            () => toastError(t.importErrors.write),
+          )
       },
       {
         duration: 10_000,
