@@ -1,7 +1,21 @@
 import { describe, expect, it } from 'vitest'
 import type { Session, SessionExercise, SetKind, WorkoutSet } from '@/core/types'
 import { buildPlan, focusReducer, initFocusState, type FocusEvent, type FocusPlan, type FocusState, type FocusValues } from './machine'
-import { BUTTON_MIN_PX, BUTTON_SHARE, HERO_COMFORT_PX, lastLoggedSet, mainButtonPx, mainView } from './view'
+import {
+  BUTTON_MIN_PX,
+  BUTTON_SHARE,
+  HERO_COMFORT_PX,
+  clockText,
+  heroEmWidth,
+  heroFontPx,
+  heroLoadParts,
+  lastLoggedSet,
+  lastTimeMoment,
+  mainButtonPx,
+  mainView,
+  undoSourceKey,
+  weekOrdinal,
+} from './view'
 
 const T0 = 1_000_000
 
@@ -216,5 +230,77 @@ describe('mainButtonPx (spec §5: the big button, the lower ~60 % of the screen)
   it('counts the numeral by its line box and a lower cap (next-exercise intro)', () => {
     // cap 72 under the comfort fallback: the squeeze keeps the numeral at 64 × 1.2.
     expect(mainButtonPx({ avail: 700, fixed: 300, ratio: 1.2, cap: 72, viewportH: 800 })).toBe(Math.floor(700 - 300 - 64 * 1.2))
+  })
+})
+
+/* ───────── v3 helpers (V3-WORKOUT-UX §3.4, §3.6, §3.10) ───────── */
+
+describe('heroFontPx (AC-U7)', () => {
+  it('fits "102.5 × 12" in 328 px and caps "8 × 80" at 112 px', () => {
+    const big = heroFontPx('102.5 × 12', 328)
+    expect(big).toBeGreaterThan(48)
+    expect(big * heroEmWidth('102.5 × 12')).toBeLessThanOrEqual(328)
+    expect(heroFontPx('8 × 80', 380)).toBe(112)
+    expect(heroFontPx('8 × 80', 380, 96)).toBe(96)
+  })
+
+  it('weighs digits, dots, the times sign and spaces as specified', () => {
+    expect(heroEmWidth('8 × 80')).toBeCloseTo(0.5 + 3 * 0.58 + 0.7)
+    expect(heroEmWidth('102.5 × 12')).toBeCloseTo(0.5 + 6 * 0.58 + 0.3 + 0.7)
+    expect(heroEmWidth('0:45')).toBeCloseTo(0.5 + 3 * 0.58 + 0.3)
+    expect(heroFontPx('8', 0)).toBe(0)
+  })
+})
+
+describe('heroLoadParts', () => {
+  it('splits a load, its unit and the reps', () => {
+    expect(heroLoadParts({ weightKg: 80, reps: 8, durationSec: null }, { logType: 'weight_reps' }, 'kg', 'he')).toEqual({ num: '80', unit: 'ק״ג', reps: '8', repsUnit: '', fit: '80 × 8' })
+    expect(heroLoadParts({ weightKg: 12.5, reps: 10, durationSec: null }, { logType: 'weight_reps', perHand: true }, 'kg', 'en')).toEqual({ num: '12.5', unit: 'kg per hand', reps: '10', repsUnit: '', fit: '12.5 × 10' })
+    expect(heroLoadParts({ weightKg: 45.359237, reps: 5, durationSec: null }, { logType: 'weight_reps' }, 'lb', 'en')).toMatchObject({ num: '100', unit: 'lb' })
+  })
+
+  it('shows a bodyweight load only when added or assisted', () => {
+    expect(heroLoadParts({ weightKg: 0, reps: 12, durationSec: null }, { logType: 'bodyweight_reps' }, 'kg', 'he')).toEqual({ num: null, unit: '', reps: '12', repsUnit: 'חזרות', fit: '12' })
+    expect(heroLoadParts({ weightKg: 5, reps: 8, durationSec: null }, { logType: 'bodyweight_reps' }, 'kg', 'he')).toMatchObject({ num: '+5', fit: '+5 × 8' })
+    expect(heroLoadParts({ weightKg: -10, reps: 8, durationSec: null }, { logType: 'bodyweight_reps' }, 'kg', 'en')).toMatchObject({ num: '−10', unit: 'kg' })
+  })
+
+  it('shows the hold of a timed set, and nothing unknown', () => {
+    expect(heroLoadParts({ weightKg: null, reps: null, durationSec: 45 }, { logType: 'duration' }, 'kg', 'he')).toEqual({ num: null, unit: '', reps: '0:45', repsUnit: '', fit: '0:45' })
+    expect(heroLoadParts({ weightKg: null, reps: null, durationSec: null }, { logType: 'weight_reps' }, 'kg', 'he')).toEqual({ num: null, unit: '', reps: null, repsUnit: '', fit: '' })
+  })
+})
+
+describe('copy helpers', () => {
+  it('names the week ordinal in Hebrew from 1 to 7 only', () => {
+    expect(weekOrdinal(1, 'he')).toBe('ראשון')
+    expect(weekOrdinal(3, 'he')).toBe('שלישי')
+    expect(weekOrdinal(7, 'he')).toBe('שביעי')
+    expect(weekOrdinal(8, 'he')).toBeNull()
+    expect(weekOrdinal(0, 'he')).toBeNull()
+    expect(weekOrdinal(2.5, 'he')).toBeNull()
+    expect(weekOrdinal(3, 'en')).toBeNull()
+  })
+
+  it('formats clocks and names the undo source', () => {
+    expect(clockText(42)).toBe('0:42')
+    expect(clockText(125.9)).toBe('2:05')
+    expect(clockText(3723)).toBe('1:02:03')
+    expect(clockText(-5)).toBe('0:00')
+    expect(undoSourceKey('watch')).toBe('fromWatch')
+    expect(undoSourceKey('notification')).toBe('fromNotification')
+    expect(undoSourceKey('media')).toBe('fromNotification')
+    expect(undoSourceKey('app')).toBeNull()
+    expect(undoSourceKey(undefined)).toBeNull()
+  })
+
+  it('says how a set beats last time', () => {
+    expect(lastTimeMoment({ weightKg: 80, reps: 9 }, { weightKg: 80, reps: 8 })).toEqual({ moment: 'moreReps', value: 1 })
+    expect(lastTimeMoment({ weightKg: 80, reps: 11 }, { weightKg: 80, reps: 8 })).toEqual({ moment: 'moreReps', value: 3 })
+    expect(lastTimeMoment({ weightKg: 82.5, reps: 8 }, { weightKg: 80, reps: 8 })).toEqual({ moment: 'moreKg', value: 2.5 })
+    expect(lastTimeMoment({ weightKg: 82.5, reps: 7 }, { weightKg: 80, reps: 8 })).toBeNull() // more load, fewer reps
+    expect(lastTimeMoment({ weightKg: 80, reps: 8 }, { weightKg: 80, reps: 8 })).toBeNull()
+    expect(lastTimeMoment({ weightKg: null, reps: 12 }, { weightKg: null, reps: 10 })).toEqual({ moment: 'moreReps', value: 2 })
+    expect(lastTimeMoment({ weightKg: 80, reps: 8 }, null)).toBeNull()
   })
 })
