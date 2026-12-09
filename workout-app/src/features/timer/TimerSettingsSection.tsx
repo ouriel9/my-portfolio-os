@@ -10,14 +10,12 @@
 import { useState, type ReactNode } from 'react'
 import { setSettings, useSettings } from '@/app/settings'
 import { useStrings } from '@/i18n'
-import { keepAwakeSupported } from '@/native/keepAwake'
 import { Button, Duration, ListGroup, ListRow, Sheet } from '@/ui'
 import {
   BellIcon,
   InfoIcon,
   RepeatIcon,
   SpeakerHighIcon,
-  SunIcon,
   TimerIcon,
   VibrateIcon,
   WarningCircleIcon,
@@ -27,6 +25,7 @@ import { REST_STEP_SEC, RestPicker } from './RestPicker'
 import { timerStrings } from './strings'
 import { useTimerPrefs } from './timerPrefs'
 import { useTimerPermissions } from './useTimerPermissions'
+import { ScreenAwakeRow, WorkoutCardRows } from './WorkoutCardSettings'
 
 const MIN_REST = 30
 const MAX_REST = 300
@@ -41,7 +40,6 @@ export function TimerSettingsSection() {
   const android = perms.platform === 'android'
   const [restOpen, setRestOpen] = useState(false)
   const [modeOpen, setModeOpen] = useState(false)
-  const wakeOk = keepAwakeSupported()
 
   return (
     <div className="flex flex-col gap-6">
@@ -78,13 +76,9 @@ export function TimerSettingsSection() {
             chevron
           />
         )}
-        <ListRow
-          icon={<SunIcon />}
-          label={t.keepScreenOn}
-          description={wakeOk ? undefined : t.keepScreenOnUnsupported}
-          disabled={!wakeOk}
-          switch={{ checked: s.keepScreenOn && wakeOk, onCheckedChange: (v) => void setSettings({ keepScreenOn: v }) }}
-        />
+        {/* v3 (§4.21): smart / always / off replaces the v2 switch. */}
+        <ScreenAwakeRow />
+        <WorkoutCardRows perms={perms} />
       </ListGroup>
 
       <NotificationsGroup perms={perms} />
