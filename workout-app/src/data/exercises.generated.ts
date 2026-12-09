@@ -849,7 +849,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "Set the bench to about 30° – not 45°"
           },
           "detail": {
-            "he": "לכוון את משענת הגב לכ־30 מעלות מעל המצב השטוח; כל זווית בין 15 ל־30 עובדת. בזווית הזו החלק העליון של החזה (ליד עצמות הבריח) עושה את רוב העבודה, ומ־45 מעלות ומעלה הכתף הקדמית לוקחת חלק הולך וגדל מהעבודה – וככל שהמשענת זקופה יותר, התרגיל דומה יותר ללחיצת כתפיים. ברוב הספסלים אין סימון: אפשר להניח את הטלפון על המשענת ולמדוד עם אפליקציית פלס, או לספור פעם אחת את החריצים ולרשום את המספר באפליקציה. כדאי להרים גם את המושב בחריץ אחד כדי לא להחליק למטה. הטעות הנפוצה: לבחור את החריץ הכי תלול כי 'מרגישים יותר חזה עליון' – בפועל מה שמתווסף הוא בעיקר עבודת כתף.",
+            "he": "לכוון את משענת הגב לכ־30 מעלות מעל המצב השטוח; כל זווית בין 15 ל־30 מעלות עובדת. בזווית הזו החלק העליון של החזה (ליד עצמות הבריח) עושה את רוב העבודה, ומ־45 מעלות ומעלה הכתף הקדמית לוקחת חלק הולך וגדל מהעבודה – וככל שהמשענת זקופה יותר, התרגיל דומה יותר ללחיצת כתפיים. ברוב הספסלים אין סימון: אפשר להניח את הטלפון על המשענת ולמדוד עם אפליקציית פלס, או לספור פעם אחת את החריצים ולרשום את המספר באפליקציה. כדאי להרים גם את המושב בחריץ אחד כדי לא להחליק למטה. הטעות הנפוצה: לבחור את החריץ הכי תלול כי 'מרגישים יותר חזה עליון' – בפועל מה שמתווסף הוא בעיקר עבודת כתף.",
             "en": "Set the back pad roughly 30° above flat; anywhere from 15° to 30° works. At this angle the upper (collarbone) part of the chest does most of the work, while from about 45° upward the front of the shoulder takes a growing share of the work – the steeper the back pad, the more it becomes a shoulder press. Most benches have no markings: lay your phone on the back pad and use a level app, or count the notches once and save the number in the app. Raise the seat one notch as well so you don't slide down. The common mistake is picking the steepest notch because it 'feels like more upper chest' – what it mostly adds is shoulder work."
           },
           "diagram": {
@@ -1076,7 +1076,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
               "en": "Back pad"
             },
             "value": {
-              "he": "30 מעלות (15–30 עובד; לא 45 ומעלה)",
+              "he": "30 מעלות (15–30° עובד; לא 45° ומעלה)",
               "en": "30° (15–30° works; avoid 45° and up)"
             }
           },
@@ -2363,8 +2363,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
             "en": "No swinging – if you need momentum, the weight is too heavy"
           },
           "detail": {
-            "he": "הכתף האמצעית היא שריר קטן, ולכן התרגיל עובד הכי טוב במשקל קל ובחזרות נקיות, בטווח של כ־12–20. נדנוד הגו או 'קפיצה' מהברכיים כדי להתחיל את החזרה זורקים לפח בדיוק את הטווח התחתון שבו הפולי עדיף על משקולות יד. להתקדם קודם בחזרות, ורק אחר כך בקפיצת המשקל הקטנה ביותר שהמכונה מאפשרת. חזרה איטית ונקייה מרגישה כמו שריפה בצד החיצוני של הכתף.",
-            "en": "The side delt is a small muscle, so this exercise works best with a light weight and strict reps, around 12–20. Rocking your torso or bouncing at the knees to start a rep throws away exactly the bottom range where cables beat dumbbells. Progress by adding reps first, and only then take the smallest weight jump the stack allows. A slow, clean rep should feel like a burn on the outside of the shoulder."
+            "he": "הכתף האמצעית היא שריר קטן, ולכן התרגיל עובד הכי טוב במשקל קל ובחזרות נקיות, בטווח של כ־12–20 חזרות. נדנוד הגו או 'קפיצה' מהברכיים כדי להתחיל את החזרה זורקים לפח בדיוק את הטווח התחתון שבו הפולי עדיף על משקולות יד. להתקדם קודם בחזרות, ורק אחר כך בקפיצת המשקל הקטנה ביותר שהמכונה מאפשרת. חזרה איטית ונקייה מרגישה כמו שריפה בצד החיצוני של הכתף.",
+            "en": "The side delt is a small muscle, so this exercise works best with a light weight and strict reps, around 12–20 per set. Rocking your torso or bouncing at the knees to start a rep throws away exactly the bottom range where cables beat dumbbells. Progress by adding reps first, and only then take the smallest weight jump the stack allows. A slow, clean rep should feel like a burn on the outside of the shoulder."
           }
         }
       ],
@@ -3439,8 +3439,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
               "en": "Weight"
             },
             "value": {
-              "he": "קל מספיק לגלגול איטי ומלא בכל חזרה בטווח 10–15",
-              "en": "Light enough for a slow, full curl on every rep in the 10–15 range"
+              "he": "קל מספיק לגלגול איטי ומלא בכל חזרה, בטווח של 10–15 חזרות",
+              "en": "Light enough for a slow, full curl on every rep in the 10–15 rep range"
             }
           }
         ]
@@ -3806,8 +3806,8 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
               "en": "Assisted machine"
             },
             "value": {
-              "he": "להניח את הברכיים על המשטח; העזרה נרשמת כמינוס ק״ג (עזרה של 20 ק״ג = מינוס 20)",
-              "en": "Rest your knees on the pad; log the assistance as negative kg (20 kg assist = −20)"
+              "he": "להניח את הברכיים על המשטח; העזרה נרשמת כמינוס ק״ג (עזרה של 20 ק״ג = מינוס 20 ק״ג)",
+              "en": "Rest your knees on the pad; log the assistance as negative kg (20 kg assist = −20 kg)"
             }
           },
           {
@@ -10467,7 +10467,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
               "en": "Backrest"
             },
             "value": {
-              "he": "כ־30 מעלות (15–30 עובד; לא 45 ומעלה)",
+              "he": "כ־30 מעלות (15–30° עובד; לא 45° ומעלה)",
               "en": "About 30° (15–30° works; avoid 45° and up)"
             }
           },
@@ -12244,7 +12244,7 @@ export const GENERATED_EXERCISES: GeneratedExercise[] = [
               "en": "Load"
             },
             "value": {
-              "he": "פחות מ־5 חזרות טובות: מכונת מקבילים עם סיוע או גומייה. יותר מ־12 קלות: להוסיף משקל עם חגורת משקולות",
+              "he": "פחות מ־5 חזרות טובות: מכונת מקבילים עם סיוע או גומייה. יותר מ־12 חזרות קלות: להוסיף משקל עם חגורת משקולות",
               "en": "Fewer than 5 good reps: assisted dip machine or a band. 12+ easy reps: add weight with a dip belt"
             }
           }

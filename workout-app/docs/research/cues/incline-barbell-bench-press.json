@@ -8,7 +8,7 @@
         "en": "Set the bench to about 30° – not 45°"
       },
       "detail": {
-        "he": "לכוון את משענת הגב לכ־30 מעלות מעל המצב השטוח; כל זווית בין 15 ל־30 עובדת. בזווית הזו החלק העליון של החזה (ליד עצמות הבריח) עושה את רוב העבודה, ומ־45 מעלות ומעלה הכתף הקדמית לוקחת חלק הולך וגדל מהעבודה – וככל שהמשענת זקופה יותר, התרגיל דומה יותר ללחיצת כתפיים. ברוב הספסלים אין סימון: אפשר להניח את הטלפון על המשענת ולמדוד עם אפליקציית פלס, או לספור פעם אחת את החריצים ולרשום את המספר באפליקציה. כדאי להרים גם את המושב בחריץ אחד כדי לא להחליק למטה. הטעות הנפוצה: לבחור את החריץ הכי תלול כי 'מרגישים יותר חזה עליון' – בפועל מה שמתווסף הוא בעיקר עבודת כתף.",
+        "he": "לכוון את משענת הגב לכ־30 מעלות מעל המצב השטוח; כל זווית בין 15 ל־30 מעלות עובדת. בזווית הזו החלק העליון של החזה (ליד עצמות הבריח) עושה את רוב העבודה, ומ־45 מעלות ומעלה הכתף הקדמית לוקחת חלק הולך וגדל מהעבודה – וככל שהמשענת זקופה יותר, התרגיל דומה יותר ללחיצת כתפיים. ברוב הספסלים אין סימון: אפשר להניח את הטלפון על המשענת ולמדוד עם אפליקציית פלס, או לספור פעם אחת את החריצים ולרשום את המספר באפליקציה. כדאי להרים גם את המושב בחריץ אחד כדי לא להחליק למטה. הטעות הנפוצה: לבחור את החריץ הכי תלול כי 'מרגישים יותר חזה עליון' – בפועל מה שמתווסף הוא בעיקר עבודת כתף.",
         "en": "Set the back pad roughly 30° above flat; anywhere from 15° to 30° works. At this angle the upper (collarbone) part of the chest does most of the work, while from about 45° upward the front of the shoulder takes a growing share of the work – the steeper the back pad, the more it becomes a shoulder press. Most benches have no markings: lay your phone on the back pad and use a level app, or count the notches once and save the number in the app. Raise the seat one notch as well so you don't slide down. The common mistake is picking the steepest notch because it 'feels like more upper chest' – what it mostly adds is shoulder work."
       },
       "diagram": {
@@ -146,7 +146,7 @@
       "en": "Glutes in the corner of the seat and back pad; head, upper back and glutes on the pad; looking straight up, the racked bar is above your eyes."
     },
     "machine": [
-      { "label": { "he": "משענת", "en": "Back pad" }, "value": { "he": "30 מעלות (15–30 עובד; לא 45 ומעלה)", "en": "30° (15–30° works; avoid 45° and up)" } },
+      { "label": { "he": "משענת", "en": "Back pad" }, "value": { "he": "30 מעלות (15–30° עובד; לא 45° ומעלה)", "en": "30° (15–30° works; avoid 45° and up)" } },
       { "label": { "he": "מושב", "en": "Seat" }, "value": { "he": "מורם בחריץ אחד כדי לא להחליק", "en": "Tilted up one notch so you don't slide" } },
       { "label": { "he": "ווים", "en": "J-hooks" }, "value": { "he": "המוט 5–8 ס״מ מתחת לידיים הנעולות – הוצאה בדחיפה קצרה, בלי להושיט ידיים לאחור", "en": "Bar 5–8 cm below your locked-out hands – a short push to unrack, no reaching back" } },
       { "label": { "he": "מוטות ביטחון", "en": "Safety arms" }, "value": { "he": "כמה ס״מ מתחת לנקודה הנמוכה של המוט (כשהוא על החזה)", "en": "A few cm below the bar's lowest point (bar on the chest)" } },

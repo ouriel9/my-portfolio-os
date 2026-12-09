@@ -162,7 +162,7 @@
     "machine": [
       {
         "label": { "he": "משענת", "en": "Backrest" },
-        "value": { "he": "כ־30 מעלות (15–30 עובד; לא 45 ומעלה)", "en": "About 30° (15–30° works; avoid 45° and up)" }
+        "value": { "he": "כ־30 מעלות (15–30° עובד; לא 45° ומעלה)", "en": "About 30° (15–30° works; avoid 45° and up)" }
       },
       {
         "label": { "he": "מושב", "en": "Seat" },

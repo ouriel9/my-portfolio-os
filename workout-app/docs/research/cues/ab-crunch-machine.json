@@ -169,8 +169,8 @@
       {
         "label": { "he": "משקל", "en": "Weight" },
         "value": {
-          "he": "קל מספיק לגלגול איטי ומלא בכל חזרה בטווח 10–15",
-          "en": "Light enough for a slow, full curl on every rep in the 10–15 range"
+          "he": "קל מספיק לגלגול איטי ומלא בכל חזרה, בטווח של 10–15 חזרות",
+          "en": "Light enough for a slow, full curl on every rep in the 10–15 rep range"
         }
       }
     ]
