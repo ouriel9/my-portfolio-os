@@ -106,6 +106,50 @@ test.describe('workout logging', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'אימון B' })).toBeVisible()
   })
 
+  test('v3 classic: the sticky bar logs the next set in one tap; the rest dock turns green at 0 @small', async ({ page }) => {
+    // AC-P13. The fake clock is installed on the next load (the beforeEach already onboarded).
+    await page.clock.install()
+    await page.reload()
+    await startWorkout(page, 'A')
+    const bench = exercise(page, BENCH)
+    await enterSet(page, BENCH, 1, '60', '8')
+
+    // The bar names the next set and its values; one tap ticks it and starts the rest.
+    const bar = page.locator('[data-log-bar]')
+    await expect(bar).toBeVisible()
+    const log = bar.getByRole('button')
+    await expect(log).toHaveAccessibleName(/^סט 1 · .*60.*×.*8.*, סימון כבוצע$/)
+    await log.click()
+    await expect(untick(bench, 1)).toHaveAttribute('aria-pressed', 'true')
+    const dock = restDock(page)
+    await expect(dock).toBeVisible()
+    await expect(dock).not.toHaveAttribute('data-rest-over', /.*/)
+    // While the rest runs the bar offers set 2, tonal; the dock's word pills adjust the rest.
+    await expect(log).toHaveAccessibleName(/^סט 2 · /)
+    await expect(dock.getByRole('button', { name: 'פחות 15 שנ׳' })).toBeVisible()
+    await expect(dock.getByRole('button', { name: 'עוד 30 שנ׳' })).toBeVisible()
+    await expectNoHorizontalScroll(page)
+
+    // At 0 the dock turns green ("עכשיו · next") and counts the time since the end.
+    const left = clockToSec(await dock.getByRole('timer').innerText())
+    await page.clock.fastForward((left + 42) * 1000)
+    await expect(dock).toHaveAttribute('data-rest-over', 'true')
+    await expect(dock).toContainText('עכשיו')
+    const late = dock.locator('[data-rest-late]')
+    await expect(late).toContainText('מאז סוף המנוחה')
+    await expect(late.getByRole('timer')).toHaveText(/0:4[23]/)
+
+    // "עוד 30 שנ׳" goes back to a 0:30 rest; the bar's next tap logs set 2.
+    await dock.getByRole('button', { name: 'עוד 30 שנ׳' }).click()
+    await expect(dock).not.toHaveAttribute('data-rest-over', /.*/)
+    const again = clockToSec(await dock.getByRole('timer').innerText())
+    expect(again).toBeGreaterThanOrEqual(29)
+    expect(again).toBeLessThanOrEqual(30)
+    await log.click()
+    await expect(untick(bench, 2)).toHaveAttribute('aria-pressed', 'true')
+    await expect(weightCell(bench, 2)).toHaveText('60')
+  })
+
   test('reload mid-workout keeps the exact state', async ({ page }) => {
     await startWorkout(page, 'A')
     const bench = exercise(page, BENCH)

@@ -1,140 +1,434 @@
 /**
- * Focus mode (spec §5): the default live-workout screen. One set at a time, one big button,
- * undo, reload-safe state, skips, finish — and the classic full log shows the same sets.
+ * The v3 workout screen (V3-WORKOUT-UX §3, acceptance list §5.3 AC-P1..P17): one press logs one
+ * set, the rest counts down in the hero, GO shows the next set's target, the logged card corrects
+ * the set just logged, undo covers logs, skips, Replace and Later, and DONE says what was skipped.
+ *
+ * Most tests run on Playwright's fake clock (`page.clock`), so a 3:00 rest takes no time. The 2 s
+ * log guard and the 4 s undo caption are fast-forwarded the same way.
+ *
+ * Not covered here: GO · started and the Garmin rows (AC-P16) need the watch, and the web build
+ * has no live source; AC-P14's gallery is captured outside the suite.
  */
 import { expect, test, type Page } from '@playwright/test'
-import { BENCH, DECLINE, exercise, expectNoHorizontalScroll, onboard, pad, repsCell, restDock, skipEffort, tick, typeOnPad, untick, weightCell } from './support'
+import { BENCH, clockToSec, DECLINE, exercise, expectNoHorizontalScroll, onboard, skipEffort, untick, weightCell } from './support'
 
-// The 3D backdrop renders in software GL on CI machines; the reduced-motion still keeps the page
-// responsive enough for the undo chip (and covers that path).
 test.use({ reducedMotion: 'reduce' })
 
-const main = (page: Page) => page.locator('[data-focus-main]')
-const phase = (page: Page) => page.locator('[data-focus-phase]')
-const heading = (page: Page) => page.getByRole('heading', { level: 1 })
-const dots = (page: Page, status: 'done' | 'current' | 'open' | 'skipped') => page.locator(`[data-dot="${status}"]`)
+type Locale = 'he' | 'en'
+const S = {
+  he: {
+    start: 'התחלת אימון A',
+    adjust: 'שינוי משקל וחזרות',
+    save: 'שמירה',
+    decimal: 'נקודה עשרונית',
+    more: 'עוד',
+    restMore: 'הוספת 30 שניות מנוחה',
+    last10: 'עוד רגע',
+    late: 'מאז סוף המנוחה',
+    caption: 'ביטול · סט 1 נרשם',
+  },
+  en: {
+    start: 'Start workout A',
+    adjust: 'Change weight and reps',
+    save: 'Save',
+    decimal: 'Decimal point',
+    more: 'More',
+    restMore: 'Add 30 seconds to the rest',
+    last10: 'Almost time',
+    late: 'since the rest ended',
+    caption: 'Undo · Set 1 logged',
+  },
+} as const
 
-/** One tap of the big button, then the phase it leads to (no settle wait: taps during a write queue). */
-async function tapTo(page: Page, next: 'working' | 'rest' | 'done') {
-  await main(page).click()
-  await expect(phase(page)).toHaveAttribute('data-focus-phase', next)
-  // The 350 ms double-tap window.
-  await page.waitForTimeout(360)
+const root = (page: Page) => page.locator('[data-focus-state]')
+const primary = (page: Page) => page.locator('[data-focus-primary]')
+const clock = (page: Page) => page.locator('[data-hero="clock"]')
+const loadHero = (page: Page) => page.locator('[data-hero="load"]')
+const stateLabel = (page: Page) => page.locator('[data-state-label]')
+const loggedCard = (page: Page) => page.locator('[data-logged-card]')
+const loggedWeight = (page: Page) => loggedCard(page).locator('[data-logged-weight]')
+const exerciseName = (page: Page) => page.locator('[data-exercise-block] h1')
+/** The progress ticks: aria-valuenow is the number of sets logged in this workout. */
+const progress = (page: Page) => page.getByRole('progressbar', { name: /^(התקדמות האימון|Workout progress)/ })
+const undoButton = (page: Page) => page.locator('[data-utility="undo"]')
+
+async function inState(page: Page, kind: 'go' | 'rest' | 'hold' | 'done') {
+  await expect(root(page)).toHaveAttribute('data-focus-state', kind)
 }
 
-async function openMenu(page: Page) {
-  await page.getByRole('button', { name: 'אפשרויות אימון' }).click()
-  const sheet = page.getByRole('dialog', { name: 'אימון' })
-  await expect(sheet).toBeVisible()
-  return sheet
+async function loggedSets(page: Page, n: number) {
+  await expect(progress(page)).toHaveAttribute('aria-valuenow', String(n))
 }
 
-async function startFocus(page: Page) {
-  await onboard(page, { startMode: 'focus' })
-  await page.getByRole('button', { name: 'התחלת אימון A', exact: true }).click()
+async function restLeft(page: Page) {
+  return clockToSec(await clock(page).innerText())
+}
+
+/** Onboards with the workout screen as the start mode and opens workout A on it (GO · intro). */
+async function startFocus(page: Page, locale: Locale = 'he') {
+  await onboard(page, { locale, startMode: 'focus' })
+  await page.getByRole('button', { name: S[locale].start, exact: true }).click()
   await expect(page).toHaveURL(/#\/focus$/)
-  await expect(phase(page)).toHaveAttribute('data-focus-phase', 'ready')
-  await expect(heading(page)).toHaveText(BENCH)
+  await inState(page, 'go')
+  if (locale === 'he') await expect(exerciseName(page)).toHaveText(BENCH)
 }
 
-test('focus mode: log, correct, undo, reload, skip, finish @small', async ({ page }) => {
+/** "✎ שינוי" → the keypad sheet → `value` → save (the GO target of the set on screen). */
+async function typeTarget(page: Page, value: string, locale: Locale = 'he') {
+  await page.locator('[data-change]').click()
+  const sheet = page.getByRole('dialog', { name: S[locale].adjust })
+  await expect(sheet).toBeVisible()
+  for (const ch of value) await sheet.getByRole('button', { name: ch === '.' ? S[locale].decimal : ch, exact: true }).click()
+  await sheet.getByRole('button', { name: S[locale].save, exact: true }).last().click()
+  await expect(sheet).toBeHidden()
+}
+
+async function setTarget(page: Page, value: string, locale: Locale = 'he') {
+  await typeTarget(page, value, locale)
+  await expect(loadHero(page)).toContainText(value)
+}
+
+/** Waits out the rest on the fake clock: GO. */
+async function waitRest(page: Page) {
+  await inState(page, 'rest')
+  await page.clock.fastForward(((await restLeft(page)) + 1) * 1000)
+  await inState(page, 'go')
+}
+
+/** The "⋯ עוד" sheet. The 4 s undo caption takes the whole row after a step, so it is waited out first. */
+async function openMenu(page: Page, locale: Locale = 'he') {
+  await page.clock.fastForward(4_100)
+  await page.getByRole('button', { name: S[locale].more, exact: true }).click()
+  const menu = page.locator('[data-focus-menu]')
+  await expect(menu).toBeVisible()
+  return menu
+}
+
+test('one press per set on a fake clock: double press, undo in the rest, last 10, late, next exercise @small', async ({ page }) => {
+  await page.clock.install()
   await startFocus(page)
-  await expect(page.getByText('סט 1 מתוך 4')).toBeVisible()
-  // A fresh install has no load for the bench yet.
-  await expect(page.getByText('הגדרת משקל')).toBeVisible()
+  await expect(root(page)).toHaveAttribute('data-intro', 'true')
+  await setTarget(page, '80')
   await expectNoHorizontalScroll(page)
 
-  // Tap → working (the set timer runs).
-  await main(page).click()
-  await expect(phase(page)).toHaveAttribute('data-focus-phase', 'working')
-  await expect(main(page)).toHaveAccessibleName('סיום סט')
+  // AC-P2: a second press within 2 s logs nothing.
+  await primary(page).click()
+  await inState(page, 'rest')
+  await loggedSets(page, 1)
+  await expect(loggedCard(page)).toHaveAccessibleName('סט 1 נרשם')
+  await expect(loggedWeight(page)).toContainText('80')
+  await page.clock.fastForward(1_500)
+  await primary(page).click()
+  await page.clock.fastForward(100)
+  await loggedSets(page, 1)
+  await expect(loggedCard(page)).toHaveAccessibleName('סט 1 נרשם')
 
-  // Tap → no weight known: the weight prompt, then the set is logged and the rest starts.
-  await page.waitForTimeout(400)
-  await main(page).click()
-  const prompt = page.getByRole('dialog', { name: 'משקל לסט הזה' })
-  await expect(prompt).toBeVisible()
-  for (const ch of '60') await prompt.getByRole('button', { name: ch, exact: true }).click()
-  await prompt.getByRole('button', { name: 'שמירה וסיום הסט', exact: true }).click()
-  await expect(prompt).toBeHidden()
-  // The press that opened the prompt started the 350 ms double-tap window: let it pass, so the
-  // tap after the quick-entry correction below is a tap, not the second half of a double tap.
-  await page.waitForTimeout(360)
-  await expect(phase(page)).toHaveAttribute('data-focus-phase', 'rest')
-  await expect(page.getByRole('timer', { name: 'זמן מנוחה שנותר' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'ביטול: סט 1 נרשם' })).toBeVisible()
-  await expect(main(page)).toHaveAccessibleName(/^התחלת סט 2/)
+  // AC-P3: a press in the rest logs set 2 at once; undo brings back set 1's rest where it was.
+  await page.clock.fastForward(1_000)
+  const before = await restLeft(page)
+  const t0 = await page.evaluate(() => Date.now())
+  await primary(page).click()
+  await loggedSets(page, 2)
+  await expect(loggedCard(page)).toHaveAccessibleName('סט 2 נרשם')
+  await page.clock.fastForward(1_000)
+  await undoButton(page).click()
+  await loggedSets(page, 1)
+  await inState(page, 'rest')
+  const after = await restLeft(page)
+  const t1 = await page.evaluate(() => Date.now())
+  // The display shows whole seconds: the restored rest is the old one minus the time gone, ±1 s.
+  expect(Math.abs(after - (before - (t1 - t0) / 1000))).toBeLessThanOrEqual(1.5)
+
+  // AC-P5: REST · last 10 switches at 10 s.
+  await page.clock.fastForward(((await restLeft(page)) - 13) * 1000)
+  await expect(stateLabel(page)).toHaveAttribute('data-state-label', 'rest')
+  await expect(root(page)).not.toHaveAttribute('data-last10', /.*/)
+  await page.clock.fastForward(4_000)
+  await expect(stateLabel(page)).toHaveAttribute('data-state-label', 'last10')
+  await expect(stateLabel(page)).toHaveText(S.he.last10)
+  await expect(root(page)).toHaveAttribute('data-last10', 'true')
+  await expect(clock(page)).toHaveClass(/text-focus/)
+
+  // AC-P6: GO · late 42 s after the rest's end; "עוד 30 שנ׳" goes back to a 0:30 rest.
+  await page.clock.fastForward(((await restLeft(page)) + 42) * 1000)
+  await inState(page, 'go')
+  await expect(root(page)).toHaveAttribute('data-late', 'true')
+  const late = page.locator('[data-late-line]')
+  await expect(late).toContainText(/0:4[23]/)
+  await expect(late).toContainText(S.he.late)
+  await expectNoHorizontalScroll(page)
+  await page.getByRole('button', { name: S.he.restMore }).click()
+  await inState(page, 'rest')
+  const rest30 = await restLeft(page)
+  expect(rest30).toBeGreaterThanOrEqual(29)
+  expect(rest30).toBeLessThanOrEqual(30)
+
+  // AC-P1: rest → wait → one press per set; each press logs exactly one set (set 3 by a double click).
+  for (const n of [2, 3, 4]) {
+    await waitRest(page)
+    if (n === 3) await primary(page).dblclick()
+    else await primary(page).click()
+    await loggedSets(page, n)
+    await page.clock.fastForward(300)
+    await loggedSets(page, n)
+  }
+
+  // AC-P8 (in part): the rest before the next exercise names the finished one and shows the next.
+  await inState(page, 'rest')
+  await expect(root(page)).toHaveAttribute('data-next-exercise', 'true')
+  await expect(page.locator('[data-exercise-done]')).toContainText(`התרגיל הושלם · ${BENCH}`)
+  await expect(page.locator('[data-station-card="next"]')).toContainText(DECLINE)
+  await expect(loggedCard(page)).toContainText(BENCH)
+  await expect(loggedCard(page)).toHaveAccessibleName('סט 4 נרשם')
+  await expectNoHorizontalScroll(page)
+})
+
+test('GO edit changes only the set on screen; a slip like 725 asks before anything is logged', async ({ page }) => {
+  await page.clock.install()
+  await startFocus(page)
+  await setTarget(page, '80')
+  await primary(page).click()
+  await waitRest(page)
+
+  // AC-P15: in GO after a rest, "✎ שינוי" → 82.5. The set just logged keeps 80; the next press logs 82.5.
+  await setTarget(page, '82.5')
+  await expect(loggedCard(page)).toHaveAccessibleName('סט 1 נרשם')
+  await expect(loggedWeight(page)).toContainText('80')
+  await expect(loggedWeight(page)).not.toContainText('82.5')
+  await primary(page).click()
+  await loggedSets(page, 2)
+  await expect(loggedCard(page)).toHaveAccessibleName('סט 2 נרשם')
+  await expect(loggedWeight(page)).toContainText('82.5')
+  await waitRest(page)
+
+  // AC-P7: typing 725 opens the check; nothing is committed (or celebrated) before the choice.
+  const records = await page.locator('[data-pr]').count()
+  await typeTarget(page, '725')
+  const check = page.locator('[data-plausibility="weight"]')
+  await expect(check).toBeVisible()
+  await expect(page.getByRole('dialog').filter({ has: check })).toContainText('725')
+  await expect(page.locator('[data-focus-column]')).not.toContainText('725')
+  await expect(page.locator('[data-pr]')).toHaveCount(records)
+  await expect(page.locator('[data-plaus-suggest]')).toContainText('72.5')
+  await page.locator('[data-plaus-suggest]').click()
+  await expect(check).toBeHidden()
+  await expect(loadHero(page)).toContainText('72.5')
+  await primary(page).click()
+  await loggedSets(page, 3)
+  await expect(loggedWeight(page)).toContainText('72.5')
+  // Later sets do not carry 725.
+  await waitRest(page)
+  await expect(loadHero(page)).toContainText('72.5')
+  await expect(page.locator('[data-focus-column]')).not.toContainText('725')
+})
+
+test('DONE with skips: amber icon, what was logged and skipped, back to the skipped sets, then save', async ({ page }) => {
+  await page.clock.install()
+  await startFocus(page)
+  await setTarget(page, '60')
+  // 4 bench sets and 2 of the next exercise, one press each (2 s apart: the log guard).
+  for (let n = 1; n <= 6; n++) {
+    await primary(page).click()
+    await loggedSets(page, n)
+    await page.clock.fastForward(2_100)
+  }
+  await expect(exerciseName(page)).toHaveText(DECLINE)
+
+  // Skip what is left: the rest of this exercise and the six after it.
+  const skipAll = async () => {
+    for (let i = 0; i < 7; i++) {
+      const menu = await openMenu(page)
+      await menu.getByRole('button', { name: 'דילוג על התרגיל' }).click()
+      await expect(menu).toBeHidden()
+    }
+    await inState(page, 'done')
+  }
+  await skipAll()
+
+  // AC-P10
+  const done = page.locator('[data-done]')
+  await expect(done).toHaveAttribute('data-skips', '26')
+  await expect(done.getByRole('heading', { level: 1 })).toHaveText('האימון נגמר')
+  await expect(done.locator('svg.text-skip')).toBeVisible()
+  await expect(done).toContainText('6 סטים נרשמו · 26 דולגו')
+  await expect(done).toContainText('סטים שדולגו לא יישמרו')
   await expectNoHorizontalScroll(page)
 
-  // Rest quick entry: one rep more on the set just logged.
-  const reps = page.getByRole('spinbutton', { name: 'חזרות' })
-  const before = Number(await reps.getAttribute('aria-valuenow'))
-  await page.getByRole('button', { name: 'הוספה חזרות' }).click()
-  await expect(reps).toHaveAttribute('aria-valuenow', String(before + 1))
-  await expect(page.getByRole('spinbutton', { name: 'משקל' })).toHaveAttribute('aria-valuenow', '60')
+  // "Back to the skipped sets" undoes the skips: set 3 of the second exercise again.
+  await done.getByRole('button', { name: 'חזרה לסטים שדולגו' }).click()
+  await expect(done).toBeHidden()
+  await expect(exerciseName(page)).toHaveText(DECLINE)
+  await expect(page.locator('[data-exercise-block]')).toContainText('סט 3 מתוך 4')
+  await loggedSets(page, 6)
 
-  // Tap right after the correction (its write may still be in flight) → set 2 working; undo →
-  // back in the rest after set 1, with the corrected reps.
-  await main(page).click()
-  await expect(phase(page)).toHaveAttribute('data-focus-phase', 'working')
-  await expect(page.getByText('סט 2 מתוך 4')).toBeVisible()
-  await page.getByRole('button', { name: 'ביטול: סט 2 התחיל' }).click()
-  await expect(phase(page)).toHaveAttribute('data-focus-phase', 'rest')
-  await expect(reps).toHaveAttribute('aria-valuenow', String(before + 1))
+  // Skip again and save from DONE: the effort question, then the summary.
+  await skipAll()
+  await page.locator('[data-done-save]').click()
+  await skipEffort(page)
+  await expect(page).toHaveURL(/#\/workout\/summary\/[^/]+$/)
+})
 
-  // Reload: the same state (rest after set 1, the countdown keeps its absolute end).
-  const left = await page.getByRole('timer', { name: 'זמן מנוחה שנותר' }).innerText()
+for (const locale of ['he', 'en'] as const) {
+  test(`the utility row: undo on the start side, more on the end side; the 4 s caption fills the row (${locale})`, async ({ page }) => {
+    await page.clock.install()
+    await startFocus(page, locale)
+
+    // AC-P11: RTL puts undo on the right and more on the left; English mirrors it.
+    const row = page.locator('[data-utility-row=""]')
+    const box = async (k: string) => (await row.locator(`[data-utility="${k}"]`).boundingBox())!
+    const [undo, details, more] = [await box('undo'), await box('details'), await box('more')]
+    if (locale === 'he') {
+      expect(undo.x).toBeGreaterThan(details.x)
+      expect(details.x).toBeGreaterThan(more.x)
+    } else {
+      expect(undo.x).toBeLessThan(details.x)
+      expect(details.x).toBeLessThan(more.x)
+    }
+    for (const b of [undo, details, more]) {
+      expect(b.height).toBeGreaterThanOrEqual(56)
+      expect(b.width).toBeGreaterThanOrEqual(88)
+    }
+
+    // After a step the whole row is one undo button with the caption, untruncated, for 4 s.
+    await setTarget(page, '80', locale)
+    await primary(page).click()
+    const caption = page.locator('[data-utility-row="undo"]')
+    await expect(caption).toBeVisible()
+    await expect(caption).toContainText(S[locale].caption)
+    const fit = await caption.evaluate((el) => {
+      const btn = el.querySelector('button')!
+      const text = btn.querySelector('span.truncate') as HTMLElement
+      const cs = getComputedStyle(el)
+      return {
+        inner: el.getBoundingClientRect().width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
+        button: btn.getBoundingClientRect().width,
+        truncated: text.scrollWidth > text.clientWidth,
+      }
+    })
+    expect(fit.button).toBeGreaterThanOrEqual(fit.inner - 1)
+    expect(fit.truncated).toBe(false)
+    await page.clock.fastForward(4_100)
+    await expect(caption).toBeHidden()
+    await expect(row.locator('[data-utility="more"]')).toBeVisible()
+  })
+}
+
+test('Replace and Later can be undone; the replace list pins the way back', async ({ page }) => {
+  await page.clock.install()
+  await startFocus(page)
+
+  // AC-P17: replace, then undo restores the exercise.
+  let menu = await openMenu(page)
+  await menu.getByRole('button', { name: /^החלפת תרגיל/ }).click()
+  const list = page.locator('[data-replace-sheet]')
+  await expect(list).toBeVisible()
+  await list.getByRole('button').first().click()
+  await expect(list).toBeHidden()
+  await expect(exerciseName(page)).not.toHaveText(BENCH)
+  const replaced = await exerciseName(page).innerText()
+  await expect(page.locator('[data-utility-row="undo"]')).toContainText('ביטול · ההחלפה')
+  await undoButton(page).click()
+  await expect(exerciseName(page)).toHaveText(BENCH)
+
+  // Replace again: the list now pins "חזרה ל…" on top, and it goes back.
+  menu = await openMenu(page)
+  await menu.getByRole('button', { name: /^החלפת תרגיל/ }).click()
+  await list.getByRole('button').first().click()
+  await expect(exerciseName(page)).toHaveText(replaced)
+  menu = await openMenu(page)
+  await menu.getByRole('button', { name: /^החלפת תרגיל/ }).click()
+  await expect(list.getByRole('button').first()).toHaveText(`חזרה ל${BENCH}`)
+  await list.getByRole('button').first().click()
+  await expect(exerciseName(page)).toHaveText(BENCH)
+
+  // Later moves the exercise to the end; undo restores the order.
+  menu = await openMenu(page)
+  await menu.getByRole('button', { name: /^אחר כך/ }).click()
+  await expect(exerciseName(page)).toHaveText(DECLINE)
+  await expect(page.locator('[data-utility-row="undo"]')).toContainText('ביטול · אחר כך')
+  await undoButton(page).click()
+  await expect(exerciseName(page)).toHaveText(BENCH)
+  menu = await openMenu(page)
+  await menu.getByRole('button', { name: 'רשימת התרגילים' }).click()
+  const jump = page.getByRole('dialog', { name: 'מעבר לתרגיל' })
+  await expect(jump.getByRole('listitem').nth(0)).toContainText(BENCH)
+  await expect(jump.getByRole('listitem').nth(1)).toContainText(DECLINE)
+})
+
+test('superset: straight to GO with the superset label, no rest, never late', async ({ page }) => {
+  await page.clock.install()
+  await startFocus(page)
+  // The superset is made in the full log (the same session).
+  const menu = await openMenu(page)
+  await menu.getByRole('button', { name: /יומן מלא/ }).click()
+  await expect(page).toHaveURL(/#\/workout$/)
+  await page.getByRole('button', { name: `עוד פעולות: ${BENCH}` }).click()
+  const actions = page.getByRole('dialog', { name: BENCH })
+  await actions.getByRole('button', { name: 'סופרסט עם התרגיל הבא' }).click()
+  await expect(actions).toBeHidden()
+  await page.getByRole('button', { name: 'מעבר למצב מיקוד' }).click()
+  await expect(page).toHaveURL(/#\/focus$/)
+  await inState(page, 'go')
+  await setTarget(page, '60')
+
+  // AC-P9: the log hands straight over to the partner: GO, no rest screen, no late line after 60 s.
+  await primary(page).click()
+  await loggedSets(page, 1)
+  await inState(page, 'go')
+  await expect(exerciseName(page)).toHaveText(DECLINE)
+  await expect(root(page)).toHaveAttribute('data-superset', 'true')
+  await expect(stateLabel(page)).toContainText('סופרסט · 2/2 · בלי מנוחה')
+  await page.clock.fastForward(61_000)
+  await inState(page, 'go')
+  await expect(page.locator('[data-late-line]')).toHaveCount(0)
+  await expect(clock(page)).toHaveCount(0)
+})
+
+test('reload, the full log, details and minimise keep the same workout; finish from the menu @small', async ({ page }) => {
+  await startFocus(page)
+  await setTarget(page, '80')
+  await primary(page).click()
+  await inState(page, 'rest')
+  const left = await restLeft(page)
+
+  // Reload: the same rest (its end is absolute) and the same logged set.
   await page.reload()
-  await expect(phase(page)).toHaveAttribute('data-focus-phase', 'rest')
-  await expect(heading(page)).toHaveText(BENCH)
-  await expect(page.getByRole('spinbutton', { name: 'חזרות' })).toHaveAttribute('aria-valuenow', String(before + 1))
-  await expect(main(page)).toHaveAccessibleName(/^התחלת סט 2/)
-  const leftAfter = await page.getByRole('timer', { name: 'זמן מנוחה שנותר' }).innerText()
-  const sec = (s: string) => s.replace(/[^\d:]/g, '').split(':').reduce((a, p) => a * 60 + Number(p), 0)
-  expect(sec(leftAfter)).toBeLessThanOrEqual(sec(left))
-  expect(sec(leftAfter)).toBeGreaterThan(sec(left) - 30)
+  await inState(page, 'rest')
+  await loggedSets(page, 1)
+  await expect(loggedWeight(page)).toContainText('80')
+  const leftAfter = await restLeft(page)
+  expect(leftAfter).toBeLessThanOrEqual(left)
+  expect(leftAfter).toBeGreaterThan(left - 30)
 
-  // The classic full log shows the same logged set.
-  let sheet = await openMenu(page)
-  await sheet.getByRole('button', { name: /יומן מלא/ }).click()
+  // The full log shows the same set; back on the workout screen in the same rest.
+  await page.getByRole('button', { name: 'עוד', exact: true }).click()
+  await page.locator('[data-focus-menu]').getByRole('button', { name: /יומן מלא/ }).click()
   await expect(page).toHaveURL(/#\/workout$/)
   const bench = exercise(page, BENCH)
   await expect(untick(bench, 1)).toHaveAttribute('aria-pressed', 'true')
-  await expect(weightCell(bench, 1)).toHaveText('60')
-  await expect(repsCell(bench, 1)).toHaveText(String(before + 1))
+  await expect(weightCell(bench, 1)).toHaveText('80')
   await page.getByRole('button', { name: 'מעבר למצב מיקוד' }).click()
   await expect(page).toHaveURL(/#\/focus$/)
-  await expect(phase(page)).toHaveAttribute('data-focus-phase', 'rest')
+  await inState(page, 'rest')
 
-  // Sets 2 and 3 with taps (start, finish each): the dots and the progress line follow.
-  await tapTo(page, 'working')
-  await tapTo(page, 'rest')
-  await expect(page.getByRole('button', { name: 'ביטול: סט 2 נרשם' })).toBeVisible()
-  await tapTo(page, 'working')
-  await tapTo(page, 'rest')
-  await expect(page.getByText('סט 4 מתוך 4')).toBeVisible()
-  await expect(dots(page, 'done')).toHaveCount(3)
-  await expect(dots(page, 'current')).toHaveCount(1)
-  await expect(page.getByText('תרגיל 1/8 · 3/32 סטים')).toBeVisible()
+  // Details and back.
+  await page.locator('[data-utility="details"]').click()
+  await expect(page).toHaveURL(/#\/focus\/details$/)
+  await expect(page.getByRole('heading', { level: 1, name: BENCH })).toBeVisible()
+  await page.getByRole('button', { name: 'חזרה לאימון' }).first().click()
+  await expect(page).toHaveURL(/#\/focus$/)
+  await inState(page, 'rest')
 
-  // Focus mode and the full log are one screen: after the round trip, minimise leaves the
-  // workout (Train), and the active-workout bar brings focus mode back.
+  // Minimise → Train; the active-workout bar brings the workout screen back.
   await page.getByRole('button', { name: 'מזעור האימון' }).click()
   await expect(page).toHaveURL(/#\/$/)
   await page.getByRole('link', { name: /^המשך רישום/ }).click()
   await expect(page).toHaveURL(/#\/focus$/)
-  await expect(phase(page)).toHaveAttribute('data-focus-phase', 'rest')
+  await inState(page, 'rest')
 
-  // Skip the rest of the bench: the next exercise is up (undoable).
-  sheet = await openMenu(page)
-  await sheet.getByRole('button', { name: 'דילוג על התרגיל' }).click()
-  await expect(heading(page)).toHaveText(DECLINE)
-  await expect(page.getByText('תרגיל 2/8', { exact: false })).toBeVisible()
-  await expect(page.getByRole('button', { name: `ביטול: דילוג על ${BENCH}` })).toBeVisible()
-
-  // End the workout from the menu: the finish sheet, then the summary.
-  sheet = await openMenu(page)
-  await sheet.getByRole('button', { name: 'סיום אימון' }).click()
+  // End the workout from the menu: the finish sheet, the effort question, the summary.
+  await page.getByRole('button', { name: 'עוד', exact: true }).click()
+  await page.locator('[data-focus-menu]').getByRole('button', { name: 'סיום אימון' }).click()
   const finish = page.getByRole('dialog', { name: 'סיום אימון A' })
   await expect(finish).toBeVisible()
   await finish.getByRole('button', { name: 'סיום אימון', exact: true }).click()
@@ -142,78 +436,10 @@ test('focus mode: log, correct, undo, reload, skip, finish @small', async ({ pag
   await expect(page).toHaveURL(/#\/workout\/summary\/[^/]+$/)
 })
 
-test('focus mode follows the full log: a corrected set, a jump in the rest, an unticked set', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 780 })
+test('nothing logged: discard from the finish sheet; /focus without a workout goes to Train', async ({ page }) => {
   await startFocus(page)
-  // A name on two lines keeps the full display size.
-  await expect(heading(page)).toHaveCSS('font-size', '32px')
-
-  // Log set 1 at 60 kg (the weight prompt), then the rest.
-  await tapTo(page, 'working')
-  await main(page).click()
-  const prompt = page.getByRole('dialog', { name: 'משקל לסט הזה' })
-  for (const ch of '60') await prompt.getByRole('button', { name: ch, exact: true }).click()
-  await prompt.getByRole('button', { name: 'שמירה וסיום הסט', exact: true }).click()
-  await expect(phase(page)).toHaveAttribute('data-focus-phase', 'rest')
-  const reps = page.getByRole('spinbutton', { name: 'חזרות' })
-  const corrected = Number(await reps.getAttribute('aria-valuenow')) === 4 ? 3 : 4
-
-  // The full log corrects the reps: the quick entry follows, and its next press starts there.
-  let sheet = await openMenu(page)
-  await sheet.getByRole('button', { name: /יומן מלא/ }).click()
-  await expect(page).toHaveURL(/#\/workout$/)
-  const bench = exercise(page, BENCH)
-  await repsCell(bench, 1).click()
-  const keypad = pad(page, BENCH, 'חזרות')
-  await typeOnPad(keypad, String(corrected))
-  await expect(repsCell(bench, 1)).toHaveText(String(corrected))
-  await keypad.getByRole('button', { name: 'סגירת המקלדת' }).click()
-  await page.getByRole('button', { name: 'מעבר למצב מיקוד' }).click()
-  await expect(phase(page)).toHaveAttribute('data-focus-phase', 'rest')
-  await expect(reps).toHaveAttribute('aria-valuenow', String(corrected))
-  await page.getByRole('button', { name: 'הוספה חזרות' }).click()
-  await expect(reps).toHaveAttribute('aria-valuenow', String(corrected + 1))
-
-  // A jump during the rest: the rest timer names the exercise that is up now.
-  sheet = await openMenu(page)
-  await sheet.getByRole('button', { name: 'רשימת התרגילים' }).click()
-  await page.getByRole('dialog', { name: 'מעבר לתרגיל' }).getByRole('button', { name: new RegExp(DECLINE) }).click()
-  await expect(heading(page)).toHaveText(DECLINE)
-  sheet = await openMenu(page)
-  await sheet.getByRole('button', { name: /יומן מלא/ }).click()
-  await expect(restDock(page)).toContainText(DECLINE)
-  await expect(repsCell(bench, 1)).toHaveText(String(corrected + 1))
-
-  // The full log unticks set 1: focus mode waits on set 1 again, with nothing logged.
-  await untick(bench, 1).click()
-  await expect(tick(bench, 1)).toBeVisible()
-  await page.getByRole('button', { name: 'מעבר למצב מיקוד' }).click()
-  await expect(phase(page)).toHaveAttribute('data-focus-phase', 'ready')
-  await expect(heading(page)).toHaveText(BENCH)
-  await expect(page.getByText('סט 1 מתוך 4')).toBeVisible()
-  await expect(page.getByText('תרגיל 1/8 · 0/32 סטים')).toBeVisible()
-  await expect(dots(page, 'done')).toHaveCount(0)
-})
-
-test('focus mode: details, double taps and no active workout', async ({ page }) => {
-  await startFocus(page)
-
-  // Rapid double tap: one transition only.
-  await main(page).dblclick()
-  await expect(phase(page)).toHaveAttribute('data-focus-phase', 'working')
-
-  // Details: back returns to the same set.
-  await page.getByRole('button', { name: 'פתיחת פרטי התרגיל' }).click()
-  await expect(page).toHaveURL(/#\/focus\/details$/)
-  await expect(page.getByRole('heading', { level: 1, name: BENCH })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'סטים' })).toBeVisible()
-  await page.getByRole('button', { name: 'חזרה לאימון' }).first().click()
-  await expect(page).toHaveURL(/#\/focus$/)
-  await expect(phase(page)).toHaveAttribute('data-focus-phase', 'working')
-
-  // Discard from the finish sheet → Train; /focus without a workout goes back to Train.
-  const sheet = await openMenu(page)
-  await sheet.getByRole('button', { name: 'סיום אימון' }).click()
+  await page.getByRole('button', { name: 'עוד', exact: true }).click()
+  await page.locator('[data-focus-menu]').getByRole('button', { name: 'סיום אימון' }).click()
   const finish = page.getByRole('dialog', { name: 'סיום אימון A' })
   // Nothing logged: discarding needs no confirmation (the undo toast covers it).
   await finish.getByRole('button', { name: 'מחיקת האימון', exact: true }).click()
@@ -222,21 +448,152 @@ test('focus mode: details, double taps and no active workout', async ({ page }) 
   await expect(page).toHaveURL(/#\/$/)
 })
 
+/* ───────────────────────── AC-P12: motion ───────────────────────── */
+
+/** Counts CSS animations from now on (animationstart bubbles from every element). */
+async function countAnimations(page: Page) {
+  await page.evaluate(() => {
+    const w = window as unknown as { __anims: string[] }
+    w.__anims = []
+    document.addEventListener('animationstart', (e) => w.__anims.push((e as AnimationEvent).animationName), true)
+  })
+  return () => page.evaluate(() => (window as unknown as { __anims: string[] }).__anims)
+}
+
+/** A log, the rest, its last 10 s, GO and the menu. */
+async function motionPass(page: Page) {
+  await setTarget(page, '80')
+  await primary(page).click()
+  await inState(page, 'rest')
+  await page.clock.fastForward(((await restLeft(page)) - 5) * 1000)
+  await expect(root(page)).toHaveAttribute('data-last10', 'true')
+  await page.clock.fastForward(8_000)
+  await inState(page, 'go')
+  const menu = await openMenu(page)
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeHidden()
+}
+
+test('reduced motion: no animation runs through a log, the rest, GO and the menu', async ({ page }) => {
+  await page.clock.install()
+  await startFocus(page)
+  const animations = await countAnimations(page)
+  await motionPass(page)
+  expect(await animations()).toEqual([])
+})
+
 test.describe('with motion', () => {
-  // One short pass with the animated 3D backdrop (the rest of the file runs reduced motion).
   test.use({ reducedMotion: 'no-preference' })
 
-  test('focus mode: the animated backdrop never takes the big button', async ({ page }) => {
+  test('the same pass animates (the counter above works) and throws nothing', async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(String(e)))
+    await page.clock.install()
     await startFocus(page)
-    await tapTo(page, 'working')
-    await main(page).click()
-    const prompt = page.getByRole('dialog', { name: 'משקל לסט הזה' })
-    for (const ch of '40') await prompt.getByRole('button', { name: ch, exact: true }).click()
-    await prompt.getByRole('button', { name: 'שמירה וסיום הסט', exact: true }).click()
-    await expect(phase(page)).toHaveAttribute('data-focus-phase', 'rest')
-    await expect(main(page)).toHaveAccessibleName(/^התחלת סט 2/)
+    const animations = await countAnimations(page)
+    await motionPass(page)
+    expect((await animations()).length).toBeGreaterThan(0)
     expect(errors).toEqual([])
   })
 })
+
+/* ───────────────────────── AC-P4: geometry ───────────────────────── */
+
+/** Every block of the screen: boxes that overlap, boxes cut off by the column or the viewport, the hero and button sizes. */
+function layout(page: Page) {
+  return page.evaluate(() => {
+    const sel = [
+      '[data-exercise-block]',
+      '[data-exercise-done]',
+      '[data-state-label]',
+      '[data-station-card]',
+      '[data-hero]',
+      '[data-change]',
+      '[data-time-bar]',
+      '[data-late-line]',
+      '[data-rest-pills]',
+      '[data-logged-card]',
+      '[data-focus-primary]',
+      '[data-utility-row]',
+    ]
+    const col = document.querySelector('[data-focus-column]')!.getBoundingClientRect()
+    const boxes: { s: string; r: DOMRect; inCol: boolean }[] = []
+    for (const s of sel)
+      for (const el of document.querySelectorAll(s)) {
+        const r = el.getBoundingClientRect()
+        if (r.width > 0 && r.height > 0) boxes.push({ s, r, inCol: !!el.closest('[data-focus-column]') })
+      }
+    const overlaps: string[] = []
+    for (let i = 0; i < boxes.length; i++)
+      for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i].r
+        const b = boxes[j].r
+        const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
+        const w = Math.min(a.right, b.right) - Math.max(a.left, b.left)
+        if (h > 1 && w > 1) overlaps.push(`${boxes[i].s} × ${boxes[j].s}`)
+      }
+    const clipped = boxes
+      .filter(({ r, inCol }) => r.bottom > innerHeight + 0.5 || r.top < -0.5 || r.left < -0.5 || r.right > innerWidth + 0.5 || (inCol && (r.bottom > col.bottom + 0.5 || r.top < col.top - 0.5)))
+      .map((b) => b.s)
+    const hero = document.querySelector('[data-hero]')
+    const prim = document.querySelector('[data-focus-primary]')
+    const d = document.documentElement
+    return {
+      overlaps,
+      clipped,
+      heroPx: hero ? parseFloat(getComputedStyle(hero).fontSize) : 0,
+      primaryH: prim ? prim.getBoundingClientRect().height : 0,
+      sideways: d.scrollWidth - d.clientWidth,
+    }
+  })
+}
+
+async function expectLayout(page: Page, heroMin: number) {
+  // The screen fits itself to the height (one shrink step per frame): wait for it to settle.
+  await expect.poll(async () => (await layout(page)).overlaps, { timeout: 3_000 }).toEqual([])
+  const g = await layout(page)
+  expect(g.clipped).toEqual([])
+  expect(g.sideways).toBeLessThanOrEqual(0)
+  expect(g.heroPx).toBeGreaterThanOrEqual(heroMin)
+  expect(g.primaryH).toBeGreaterThanOrEqual(176)
+}
+
+const SIZES = [
+  { width: 360, height: 780, rest: 136 },
+  { width: 412, height: 915, rest: 160 },
+]
+for (const size of SIZES)
+  for (const locale of ['he', 'en'] as const)
+    for (const scheme of ['dark', 'light'] as const)
+      test.describe(`${size.width} × ${size.height}, ${locale}, ${scheme}`, () => {
+        test.use({ viewport: { width: size.width, height: size.height }, colorScheme: scheme })
+
+        test('hero sizes, no overlap and no sideways scroll in GO, REST, REST · last 10, GO · late and REST · next exercise', async ({ page }) => {
+          await page.clock.install()
+          await startFocus(page, locale)
+          await setTarget(page, '80', locale)
+          await expectLayout(page, 90)
+          await primary(page).click()
+          await inState(page, 'rest')
+          await expectLayout(page, size.rest)
+          await page.clock.fastForward(((await restLeft(page)) - 5) * 1000)
+          await expect(root(page)).toHaveAttribute('data-last10', 'true')
+          await expect(stateLabel(page)).toHaveText(S[locale].last10)
+          await expectLayout(page, size.rest)
+          await page.clock.fastForward(50_000)
+          await expect(root(page)).toHaveAttribute('data-late', 'true')
+          await expect(page.locator('[data-late-line]')).toContainText(S[locale].late)
+          await expectLayout(page, 90)
+          // The last bench set: REST · next exercise with the station card and the old exercise's logged
+          // card (the crowded screen at 360 × 780: the hero runs at 0.85 and may take the 120 px step).
+          for (let n = 2; n <= 4; n++) {
+            await primary(page).click()
+            await loggedSets(page, n)
+            await page.clock.fastForward(2_100)
+          }
+          await inState(page, 'rest')
+          await expect(root(page)).toHaveAttribute('data-next-exercise', 'true')
+          await expect(page.locator('[data-station-card="next"]')).toBeVisible()
+          await expectLayout(page, 100)
+        })
+      })
