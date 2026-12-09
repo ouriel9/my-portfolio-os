@@ -14,6 +14,7 @@ import {
   ImportError,
   parseBackupText,
   readFileText,
+  reviewImport,
   setsCsv,
   summarizeBackup,
   wipeAllData,
@@ -195,7 +196,19 @@ describe('exportSetsCsv', () => {
 
 describe('summarizeBackup', () => {
   it('counts finished workouts and logged sets only', () => {
-    expect(summarizeBackup(backup())).toEqual({ exportedAt: Date.UTC(2026, 11, 2, 9), sessions: 1, sets: 1, programs: 1 })
+    expect(summarizeBackup(backup())).toEqual({ exportedAt: Date.UTC(2026, 11, 2, 9), sessions: 1, sets: 1, programs: 1, activities: 0 })
+  })
+  it('v3: counts finished activities; the review adds what replace-all removes here', async () => {
+    const act = (id: string, endedAt: number | null) => ({ id, type: 'run', startedAt: 1, endedAt, durationSec: 600, source: 'manual' as const, createdAt: 1, updatedAt: 1 })
+    const b = backup({ activities: [act('a1', 2), act('a2', 3), act('a3', null)] })
+    expect(summarizeBackup(b).activities).toBe(2)
+    const d = new FormaDB('review-import')
+    await d.open()
+    await d.activities.bulkAdd([act('a1', 2), act('here', 5)])
+    const r = await reviewImport(b, d)
+    expect(r.summary.activities).toBe(2)
+    expect(r.impact).toMatchObject({ activitiesRemoved: 1, liveActivityRemoved: false })
+    d.close()
   })
   it('counts sets of finished workouts only, as it counts the workouts', () => {
     const b = backup()
@@ -354,6 +367,13 @@ describe('displayAfterImport', () => {
     expect(r.patch.barKg).toBeUndefined()
     expect(r.patch.platesKg).toBeUndefined()
     expect(r.patch.units).toBe('kg')
+  })
+
+  it('v3: keeps the device distance and treadmill speed units (a pre-v3 device row lets the backup\'s stand)', () => {
+    const r = displayAfterImport({ ...device, platesKg: [], distanceUnit: 'km', treadmillSpeedUnit: 'kmh' }, { ...lbBackup, platesKg: [], distanceUnit: 'mi', treadmillSpeedUnit: 'mph' })
+    expect(r.kept).toEqual(['locale', 'units', 'theme', 'distanceUnit', 'treadmillSpeedUnit'])
+    expect(r.patch).toMatchObject({ distanceUnit: 'km', treadmillSpeedUnit: 'kmh' })
+    expect(displayAfterImport({ ...device, platesKg: [] }, { distanceUnit: 'mi' }).patch.distanceUnit).toBeUndefined()
   })
 
   it('takes language and theme from the backup on a fresh install', () => {

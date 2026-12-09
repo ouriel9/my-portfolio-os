@@ -6,7 +6,7 @@
  */
 import { db, type FormaDB } from '@/core/db'
 import { dayKey } from '@/core/dates'
-import { BackupError, checkBackup, type Backup, type CheckedBackup } from '@/core/repo'
+import { BackupError, checkBackup, importImpact, type Backup, type CheckedBackup, type ImportImpact } from '@/core/repo'
 import type { ExerciseDef, Session, Settings, WorkoutSet } from '@/core/types'
 import { getBuiltinExercise, unknownExercise } from '@/data/library'
 
@@ -132,6 +132,8 @@ export interface BackupSummary {
   sessions: number
   sets: number
   programs: number
+  /** v3: finished activities in the file (0 for a file made before v3). */
+  activities: number
 }
 
 /** What the confirm dialog tells the user they are about to restore. */
@@ -144,11 +146,23 @@ export function summarizeBackup(b: Backup): BackupSummary {
     sessions: finished.size,
     sets: b.data.sets.filter((s) => s.done && finished.has(s.sessionId)).length,
     programs: b.data.programs.filter((p) => !p.archived).length,
+    activities: (b.data.activities ?? []).filter((a) => a.endedAt != null).length,
   }
 }
 
-/** Settings that describe how THIS device shows things, not the training data. */
-export type DisplayKey = 'locale' | 'units' | 'theme'
+/**
+ * The restore confirmation (V3-SPEC §10.1 row 16): what the file holds, and what replace-all
+ * removes from this phone ("12 activities on this phone are not in this backup and will be
+ * removed."). Read-only.
+ */
+export async function reviewImport(b: Backup, d: FormaDB = db): Promise<{ summary: BackupSummary; impact: ImportImpact }> {
+  return { summary: summarizeBackup(b), impact: await importImpact(b, d) }
+}
+
+/** Settings that describe how THIS device shows things, not the training data (v3: distance and treadmill speed units too). */
+export type DisplayKey = 'locale' | 'units' | 'theme' | 'distanceUnit' | 'treadmillSpeedUnit'
+
+const DISPLAY_KEYS: readonly DisplayKey[] = ['locale', 'units', 'theme', 'distanceUnit', 'treadmillSpeedUnit']
 
 export interface DisplayAfterImport {
   /** Applied on top of the imported settings. */
@@ -159,13 +173,13 @@ export interface DisplayAfterImport {
 
 /**
  * A restore brings back data, not how this phone shows it: a set-up device keeps
- * its language, units and theme (a backup made in lb must not silently turn a kg
- * phone into lb). Its bar and plates stay too when the backup was in the other
+ * its language, units, theme and (v3) distance and treadmill speed units (a backup made in lb
+ * must not silently turn a kg phone into lb, nor one in miles a km phone into miles). Its bar and plates stay too when the backup was in the other
  * unit ("45 lb" stored as 20.41 kg makes no sense on a kg device). A fresh install
  * (not onboarded yet) takes everything from the backup.
  */
 export function displayAfterImport(
-  device: Pick<Settings, DisplayKey | 'onboarded' | 'barKg' | 'platesKg'>,
+  device: Pick<Settings, 'locale' | 'units' | 'theme' | 'onboarded' | 'barKg' | 'platesKg'> & Partial<Pick<Settings, 'distanceUnit' | 'treadmillSpeedUnit'>>,
   backup: Partial<Settings> | undefined,
 ): DisplayAfterImport {
   if (!device.onboarded) {
@@ -177,11 +191,21 @@ export function displayAfterImport(
     theme: device.theme,
     onboarded: true,
   }
+  const kept: DisplayKey[] = ['locale', 'units', 'theme']
+  // A device row from before v3 may lack the distance units: then the backup's (or the default) stand.
+  if (device.distanceUnit != null) {
+    patch.distanceUnit = device.distanceUnit
+    kept.push('distanceUnit')
+  }
+  if (device.treadmillSpeedUnit != null) {
+    patch.treadmillSpeedUnit = device.treadmillSpeedUnit
+    kept.push('treadmillSpeedUnit')
+  }
   if (backup?.units != null && backup.units !== device.units) {
     patch.barKg = device.barKg
     patch.platesKg = device.platesKg
   }
-  return { patch, kept: ['locale', 'units', 'theme'] }
+  return { patch, kept: DISPLAY_KEYS.filter((k) => kept.includes(k)) }
 }
 
 export async function readFileText(file: File): Promise<string> {
