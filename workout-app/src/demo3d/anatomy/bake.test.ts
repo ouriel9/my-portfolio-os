@@ -10,7 +10,7 @@ import type * as THREE from 'three'
 import { MUSCLE_DEFS, coversAnother } from '@/data/anatomy/muscles'
 import { REST_POSE, anatomyBakeStats, anatomySheets, buildMannequinGeometry, clearMannequinGeometryCache } from '../rig/body'
 import type { V3 } from '../rig/math'
-import { SLOTS, type SlotView, candidatesAt, closestBary, colourMuscles, coveredAt, coveredOn, geometrySlots, peakThickness, projectOnSheet, reliefAt } from './bake'
+import { PATCH_EDGE, SLOTS, type SlotView, candidatesAt, closestBary, colourMuscles, coveredAt, coveredOn, geometrySlots, patchCoord, peakThickness, projectOnSheet, reliefAt } from './bake'
 import { anatId, sideMuscles } from './ids'
 import { attachmentAt, samplePos } from './sheet'
 import { TEX_H, TEX_W } from './workTexture'
@@ -132,6 +132,21 @@ describe('anatomy bake', () => {
     }
     expect(anatomyBakeStats()!.conflicts).toEqual([])
     expect(anatomyBakeStats()!.overfull).toBe(0)
+  })
+
+  it('never blends two muscles in one triangle: where a slot holds two ids around a triangle, no corner has a weight there', () => {
+    // the blend of two muscles' (u, v) lands inside 0 … 1 and the shader would draw an id between the two
+    let mixed = 0
+    for (let t = 0; t < index.length; t += 3) {
+      for (let s = 0; s < SLOTS; s++) {
+        const a = S.id(index[t], s)
+        if (a === S.id(index[t + 1], s) && a === S.id(index[t + 2], s)) continue
+        mixed++
+        for (let k = 0; k < 3; k++) expect(S.w(index[t + k], s)).toBe(0)
+      }
+    }
+    // such triangles exist (the halos of two muscles of one slot touch): the check is not empty
+    expect(mixed).toBeGreaterThan(0)
   })
 
   it('colours the muscles exactly: four colours where four are needed together, null where five are', () => {
@@ -260,6 +275,46 @@ describe('anatomy bake', () => {
     expect(borderGap / border).toBeLessThan(0.05)
     expect(vi).toBeGreaterThan(150)
     expect(viOutside / vi).toBeLessThan(0.02)
+  })
+
+  it("bakes the gluteus maximus' patch on the leg's skin only, in its own part of the muscle's (u, v), with no relief", () => {
+    const gmaxIndex = MUSCLE_DEFS.findIndex((d) => d.id === 'gluteus-maximus')
+    const def = MUSCLE_DEFS[gmaxIndex]
+    const main = anatomySheets().find((s) => s.muscle.id === anatId(gmaxIndex, 'l'))!
+    const patch = main.patches![0]
+    expect(patch.uvMap).toEqual({ u: def.patch!.u, v: def.patch!.v })
+    expect(patch.muscle.id).toBe(main.muscle.id)
+    let checked = 0
+    for (let k = 0; k < patch.nu * patch.nv; k += 7) {
+      const p: V3 = [patch.pos[k * 3], patch.pos[k * 3 + 1], patch.pos[k * 3 + 2]]
+      const n: V3 = [patch.nrm[k * 3], patch.nrm[k * 3 + 1], patch.nrm[k * 3 + 2]]
+      // on the leg's skin pass: the patch, flat; on the torso's: never the patch
+      const c = candidatesAt([main], p, n, 'Thigh').find((x) => x.id === main.muscle.id)
+      if (!c || c.w < 1) continue
+      checked++
+      expect(c.flat).toBe(true)
+      expect(c.u).toBeGreaterThanOrEqual(def.patch!.u[0] - 1e-6)
+      expect(c.u).toBeLessThanOrEqual(def.patch!.u[1] + 1e-6)
+      expect(c.v).toBeGreaterThanOrEqual(def.patch!.v[0] - 1e-6)
+      expect(c.v).toBeLessThanOrEqual(def.patch!.v[1] + 1e-6)
+      expect(reliefAt(def, c)).toBe(0)
+      expect(candidatesAt([main], p, n, null).some((x) => x.flat)).toBe(false)
+    }
+    expect(checked).toBeGreaterThan(50)
+  })
+
+  it("ends a patch at its inner edges with the muscle's own outline (u or v leaves 0 … 1 right past them)", () => {
+    // inside the patch: linear into the muscle's range
+    expect(patchCoord(0, [0.3, 1])).toBeCloseTo(0.3, 9)
+    expect(patchCoord(0.5, [0.3, 1])).toBeCloseTo(0.65, 9)
+    // past an inner edge (0.3 is inside the muscle): below 0 within PATCH_EDGE
+    expect(patchCoord(-PATCH_EDGE, [0.3, 1])).toBeCloseTo(0, 9)
+    expect(patchCoord(-2 * PATCH_EDGE, [0.3, 1])).toBeLessThan(0)
+    // past an edge that is the muscle's outline (1): the plain extrapolation
+    expect(patchCoord(1.1, [0.3, 1])).toBeCloseTo(1.07, 9)
+    // a decreasing range: past the inner end the value rises above 1
+    expect(patchCoord(-PATCH_EDGE, [0.6, 0])).toBeCloseTo(1, 9)
+    expect(patchCoord(1.1, [0.6, 0])).toBeCloseTo(-0.06, 9)
   })
 
   it('flattens the relief of a muscle as its cover rises over it, keeps its weight, and never stacks two full bellies', () => {

@@ -118,9 +118,11 @@ const KNEE_WRAP: WrapSurface = {
  * gluteal tuberosity of the femur.
  *
  * u runs along the origin from the posterior iliac crest (0) down the side of the sacrum to the coccyx (1):
- * the atlas bands upper 0 … 0.5 (to the iliotibial tract) and lower 0.5 … 1 (to the tuberosity). The drawn
- * sheet ends at the back of the hip where the leg's skin comes out over the torso's; each band's line runs
- * on: the upper from the posterior ilium to the iliotibial tract below the trochanter, the lower from the
+ * the atlas bands upper 0 … 0.5 (to the iliotibial tract) and lower 0.5 … 1 (to the tuberosity). The
+ * lowest fibres (u 0.9 … 1) start on the coccyx and the sacrotuberous ligament and run along the gluteal
+ * fold. The drawn sheet ends at the back of the hip where the leg's skin comes out over the torso's, and
+ * goes on there on the leg's own skin (`patch`, below) where deep hip flexion uncovers it; each band's
+ * line runs on: the upper from the posterior ilium to the iliotibial tract below the trochanter, the lower from the
  * sacrum and coccyx to the gluteal tuberosity, both wrapping round the back of the hip (`HIP_WRAP`) as the
  * hip flexes. Hip extension shortens both bands; the squat, the hip thrust and the deadlift lengthen and
  * shorten them through a large arc.
@@ -129,14 +131,38 @@ const GMAX_FIBRES: readonly TorsoFibre[] = [
   { u: 0, o: [1.052, angleAtX(1.052, 0.078)], i: [0.978, 104] },
   { u: 0.25, o: [1.028, angleAtX(1.028, 0.058)], i: [0.952, 107] },
   { u: 0.5, o: [0.99, angleAtX(0.99, 0.039)], i: [0.92, 110] },
-  { u: 0.75, o: [0.945, angleAtX(0.945, 0.027)], i: [0.886, 114] },
-  { u: 1, o: [0.902, angleAtX(0.902, 0.016)], i: [0.862, 120] },
+  { u: 0.75, o: [0.94, angleAtX(0.94, 0.026)], i: [0.866, 118] },
+  { u: 0.9, o: [0.888, angleAtX(0.888, 0.012)], i: [0.843, 128] },
+  { u: 1, o: [0.865, angleAtX(0.865, 0.03)], i: [0.846, 140] },
+]
+
+/**
+ * The lower fibres on the top of the leg's skin (thigh frame: [y, angle], 0 front, 90 lateral, 180 back,
+ * 270 medial). At the bind pose this skin lies under the torso's buttock, all but the fold under it; as the
+ * hip flexes past about 90° with the knee straight (the Romanian deadlift's bottom, the 45° back
+ * extension) it comes out at the back of the hip, below the buttock the torso's skin draws, where the
+ * lower fibres run on over the ischial tuberosity toward the gluteal tuberosity and the iliotibial
+ * tract. The rows run from the medial side behind the hip (origin) down and lateralward to the back
+ * and side of the thigh (insertion), the fibres' own course; the patch is the muscle's u 0.3 … 1 (most
+ * of it the lower band) and v 0.35 … 1.
+ */
+const GMAX_PATCH_ROWS: readonly LY[][] = [
+  [[-0.06, 185], [-0.01, 225], [0.06, 250]],
+  [[-0.01, 140], [0.035, 178], [0.09, 205]],
+  [[0.04, 100], [0.08, 130], [0.12, 165]],
 ]
 
 export const GLUTEUS_MAXIMUS: MuscleDef = {
   id: 'gluteus-maximus',
   layer: 'superficial',
   skin: ['torso'],
+  patch: {
+    skin: 'leg',
+    ...legSheet('Thigh', [0, 0.5, 1], GMAX_PATCH_ROWS),
+    u: [0.3, 1],
+    v: [0.35, 1],
+    ref: "gray1918: the lower fibres pass over the ischial tuberosity to the gluteal tuberosity; drawn where the leg's skin comes out at the back of the flexed hip",
+  },
   ...torsoSheet(GMAX_FIBRES, 'pelvis', 'pelvis', undefined, 'pelvis'),
   architecture: { type: 'parallel' },
   tendon: { proximal: 0.04, distal: 0.08 },
@@ -164,7 +190,7 @@ export const GLUTEUS_MAXIMUS: MuscleDef = {
     // seen from behind, toward the figure's side: downward and lateralward
     { u: 0.15, v: 0.5, angleDeg: -38, ref: 'gray1918: the fibres of the gluteus maximus are directed obliquely downward and lateralward' },
     { u: 0.5, v: 0.5, angleDeg: -30, ref: 'gray1918: the fibres of the gluteus maximus are directed obliquely downward and lateralward' },
-    { u: 0.85, v: 0.5, angleDeg: -20, ref: 'gray1918: the fibres of the gluteus maximus are directed obliquely downward and lateralward' },
+    { u: 0.85, v: 0.5, angleDeg: -28, ref: 'gray1918: the fibres of the gluteus maximus are directed obliquely downward and lateralward' },
   ],
   refs: [
     'gray1918',

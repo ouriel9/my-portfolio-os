@@ -171,6 +171,25 @@ export interface MuscleCover {
 /** The mannequin's skin meshes: the torso (with the neck and hips), the arms and the legs. */
 export type SkinPart = 'torso' | Limb
 
+/**
+ * A second piece of a muscle's sheet, on another skin mesh. The mannequin's meshes overlap at the hip:
+ * as the hip flexes, the top of the leg's mesh comes out at the back of the hip, below the buttock the
+ * torso's skin draws, where the muscle runs on in the body. The patch is drawn there with the muscle's
+ * own id, its own (u, v) mapped into the muscle's (`u`, `v`: where its two ends land). It adds no
+ * relief: at the bind pose it lies under the torso's skin (or in the fold under it), so the clay figure
+ * does not change.
+ */
+export interface MusclePatch {
+  skin: SkinPart
+  origin: Attachment
+  via?: readonly Via[]
+  insertion: Attachment
+  /** The muscle's u at the patch's u = 0 and u = 1, and its v at the patch's v = 0 and v = 1. */
+  u: readonly [number, number]
+  v: readonly [number, number]
+  ref: string
+}
+
 export interface MuscleDef {
   /**
    * The sheet's id: the anatomical muscle (`regions.ts` `muscle`, e.g. 'pectoralis-major'), or the
@@ -181,6 +200,8 @@ export interface MuscleDef {
   layer: 'superficial' | 'deep'
   /** The skin meshes the sheet may be baked on (default: all). */
   skin?: readonly SkinPart[]
+  /** A second piece of the sheet on another skin mesh (`MusclePatch`). */
+  patch?: MusclePatch
   origin: Attachment
   via?: readonly Via[]
   insertion: Attachment

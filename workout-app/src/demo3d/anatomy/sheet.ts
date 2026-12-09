@@ -209,6 +209,10 @@ export interface Sheet {
   width: number
   min: V3
   max: V3
+  /** The pieces of the sheet on another skin mesh (`MuscleDef.patch`), each with its `uvMap`. */
+  patches?: readonly Sheet[]
+  /** A patch's (u, v) → the muscle's: where the patch's u = 0, 1 and v = 0, 1 land. */
+  uvMap?: { u: readonly [number, number]; v: readonly [number, number] }
 }
 
 export const sampleIndex = (s: Sheet, i: number, j: number) => (i * s.nv + j) * 3
@@ -292,12 +296,36 @@ export function mirrorSheet(left: Sheet, right: SideMuscle): Sheet {
   }
 }
 
-/** Sample every side muscle's sheet (the right side mirrored from the left where both exist). */
+/**
+ * The patch's definition (`MuscleDef.patch`) as a muscle of its own: the patch's attachments and skin,
+ * everything else the muscle's (one object per definition, so both sides share it).
+ */
+const patchDefs = new WeakMap<MuscleDef, MuscleDef>()
+export function patchDef(def: MuscleDef): MuscleDef | null {
+  const p = def.patch
+  if (!p) return null
+  let d = patchDefs.get(def)
+  if (!d) {
+    d = { ...def, skin: [p.skin], origin: p.origin, via: p.via, insertion: p.insertion, patch: undefined }
+    patchDefs.set(def, d)
+  }
+  return d
+}
+
+/** Sample every side muscle's sheet (the right side mirrored from the left where both exist), with its patch. */
 export function buildSheets(muscles: readonly SideMuscle[], rest: Frames): Sheet[] {
   const left = new Map<MuscleDef, Sheet>()
   return muscles.map((m) => {
     const l = m.side === 'r' ? left.get(m.def) : undefined
     const sh = l ? mirrorSheet(l, m) : buildSheet(m, rest)
+    const pd = patchDef(m.def)
+    if (pd) {
+      const pm = resolveMuscle(pd, m.side, m.id, rest)
+      const lp = l?.patches?.[0]
+      const ps = lp ? mirrorSheet(lp, pm) : buildSheet(pm, rest)
+      ps.uvMap = { u: m.def.patch!.u, v: m.def.patch!.v }
+      sh.patches = [ps]
+    } else sh.patches = undefined
     if (m.side === 'l') left.set(m.def, sh)
     return sh
   })

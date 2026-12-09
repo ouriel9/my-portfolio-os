@@ -11,7 +11,10 @@
  * under the latissimus from v 0.5), which is drawn there on purpose, not at the sheet's outline.
  *
  * #3, the seam: every muscle is baked on exactly one skin mesh, so no fibre line ever crosses the
- * torso / arm or torso / leg seam (the offset there is zero by construction). What the seam can still
+ * torso / arm or torso / leg seam (the offset there is zero by construction). The one exception is a
+ * muscle's patch (`MuscleDef.patch`: the gluteus maximus on the top of the leg's skin), which lies under
+ * the torso's skin at the bind pose and is drawn where the leg's skin comes out as the hip flexes; its
+ * crossings are measured on the patch, but for its two inner edges. What the seam can still
  * do is hide a muscle under the neighbouring mesh, where the arm's dome sinks into the torso. At the
  * bind pose and at the bottom of the bench press, CPU-skinned, the share of each muscle's inside that
  * another mesh covers, and how far from the muscle's outline that reaches, stay at today's values.
@@ -71,6 +74,11 @@ function toOutline(s: Sheet, q: V3): number {
 describe('§8.7 #1: the drawn outline against the authored sheet, at the bind pose', () => {
   it('lies within 1 cm for 95 % of the crossings of every muscle, side and border, and never beyond 1.2 cm', () => {
     const sheets = new Map(anatomySheets().map((s) => [s.muscle.id, s]))
+    // the skin meshes (connected components); the torso is the largest
+    const comp = components(pos.length / 3, index)
+    const count = new Map<number, number>()
+    for (const c of comp) count.set(c, (count.get(c) ?? 0) + 1)
+    const torsoComp = [...count.entries()].sort((x, y) => y[1] - x[1])[0][0]
     // the shader's rule for "drawn" along an edge (shader.ts: inside (u, v), cover above 0.5 at aW 0.225)
     const drawn = (a: number, b: number, s: number, t: number) => {
       const u = S.u(a, s) * (1 - t) + S.u(b, s) * t
@@ -112,8 +120,14 @@ describe('§8.7 #1: the drawn outline against the authored sheet, at the bind po
           if (sheet.muscle.def.covered?.some((c) => c.v && Math.abs(v - c.v[0]) <= 2 * COVER_FADE)) continue
           const lerp = (c: number) => pos[a * 3 + c] * (1 - t) + pos[b * 3 + c] * t
           const p: V3 = [lerp(0), lerp(1), lerp(2)]
-          const pr = projectOnSheet(sheet, p)!
-          const e = pr.overshoot > 0 ? pr.overshoot : toOutline(sheet, pr.q)
+          // a crossing on the muscle's patch (`MuscleDef.patch`: the other skin mesh) is measured on the
+          // patch; its two inner edges (its u = 0 and v = 0) are not the muscle's outline but where it runs
+          // on under the torso's skin, so a crossing there or past them is not measured
+          const patch = sheet.patches?.[0]
+          const on = patch && (comp[a] === torsoComp) !== (sheet.muscle.def.skin ?? ['torso']).includes('torso') ? patch : sheet
+          const pr = projectOnSheet(on, p)!
+          if (on !== sheet && (pr.u < 0 || pr.v < 0 || Math.min(pr.u, pr.v) < Math.min(Math.abs(1 - pr.u), Math.abs(1 - pr.v)))) continue
+          const e = pr.overshoot > 0 ? pr.overshoot : toOutline(on, pr.q)
           const u = S.u(a, s) * (1 - t) + S.u(b, s) * t
           const border = [
             ['u0', Math.abs(u)],
@@ -215,7 +229,9 @@ describe('§8.7 #3: the torso / arm seam', () => {
       }
     }
     expect(meshOf.size).toBe(SIDES_BAKED)
-    for (const [id, set] of meshOf) expect(set.size, nameOf(id)).toBe(1)
+    // a muscle with a patch (`MuscleDef.patch`: the gluteus maximus on the top of the leg's skin, which
+    // comes out at the back of the hip only as it flexes) is on two meshes, the patch's own and the sheet's
+    for (const [id, set] of meshOf) expect(set.size, nameOf(id)).toBe(defOfId(id)?.patch ? 2 : 1)
   })
 
   it('lets the neighbouring mesh cover only a small part of a muscle, near its outline (bind pose and bench bottom)', () => {
@@ -258,7 +274,9 @@ describe('§8.7 #3: the torso / arm seam', () => {
       'internal-oblique': { share: 0, reach: 0 },
       'erector-spinae': { share: 0, reach: 0 },
       'quadratus-lumborum': { share: 0, reach: 0 },
-      'gluteus-maximus': { share: 0, reach: 0 },
+      // the patch on the leg's skin lies under the torso's buttock at the bind pose, by design (it is
+      // there for the flexed hip); the sheet on the torso's skin is never hidden
+      'gluteus-maximus': { share: 0.16, reach: 0.2 },
       'gluteus-medius': { share: 0, reach: 0 },
       'gluteus-minimus': { share: 0, reach: 0 },
       iliopsoas: { share: 0, reach: 0 },

@@ -14,7 +14,8 @@
  *    slots (the ones a triangle around it can draw), and a muscle always uses the same slot (an exact
  *    colouring of the muscles needed together), so neighbouring vertices never swap muscles between
  *    slots and interpolation never blends one muscle's (u, v) with another's. Empty slots borrow the
- *    neighbour's muscle with weight 0. The slots are packed into 24 bytes per vertex.
+ *    neighbour's muscle with weight 0, and where the halos of two muscles of one slot still meet in a
+ *    triangle, its halo corners lose their weight. The slots are packed into 24 bytes per vertex.
  *
  * Pure maths over plain arrays: the geometry builder (`rig/body.ts`) calls it per body part.
  */
@@ -39,6 +40,27 @@ export const MIN_FACING = 0.2
 export const MAX_CANDIDATES = 6
 /** Farthest a sheet sample can be from a vertex that still gets a candidate (tolerances + grid). */
 const REACH = Math.hypot(NORMAL_TOL, HALO) + 0.015
+/** How far past a patch's inner edge (in the patch's own u or v) its value leaves the muscle's 0 … 1. */
+export const PATCH_EDGE = 0.01
+
+/**
+ * A patch's u or v (0 … 1 on the patch) in the muscle's range [a, b] (`MuscleDef.patch`). Past an edge
+ * that lies inside the muscle (a or b strictly between 0 and 1: where the patch ends under the other
+ * skin, not the muscle's outline) the value leaves 0 … 1 within `PATCH_EDGE`, so the shader's
+ * anti-aliased outline ends the patch there, instead of a weight fading across whole triangles (blocks
+ * along the edge). Past an edge that is the muscle's outline: the plain extrapolation.
+ */
+export function patchCoord(x: number, range: readonly [number, number]): number {
+  const [a, b] = range
+  const lin = a + x * (b - a)
+  if (x >= 0 && x <= 1) return lin
+  const end = x < 0 ? a : b
+  if (end <= 0 || end >= 1) return lin
+  // the way the value moves going out past this edge, and the bound of 0 … 1 it reaches
+  const bound = (x < 0 ? a - b : b - a) > 0 ? 1 : 0
+  const out = x < 0 ? -x : x - 1
+  return end + ((bound - end) * out) / PATCH_EDGE
+}
 
 export interface Candidate {
   id: number
@@ -62,6 +84,8 @@ export interface Candidate {
    * other's thin border (a crease the lighting picks out as a crack).
    */
   onTop?: number
+  /** On a patch of the sheet (`MuscleDef.patch`): drawn, with no relief. */
+  flat?: boolean
   /** Signed distance from the sheet along its normal (+ = outside), metres. */
   dn: number
 }
@@ -519,7 +543,9 @@ function passSheets(sheets: readonly Sheet[], part: AnatSegment | null | undefin
   let hit = byPart.get(key)
   if (!hit) {
     const m = NORMAL_TOL + HALO
-    const list = sheets.filter((s) => !coveredOn(s.muscle.def, part) && bakedOn(s.muscle.def, part))
+    // a sheet's patches (`MuscleDef.patch`) are baked on their own skin, with the muscle's id
+    const all = sheets.flatMap((s) => (s.patches ? [s, ...s.patches] : [s]))
+    const list = all.filter((s) => !coveredOn(s.muscle.def, part) && bakedOn(s.muscle.def, part))
     const box = new Float64Array(list.length * 6)
     list.forEach((s, k) => {
       for (let a = 0; a < 3; a++) {
@@ -550,10 +576,16 @@ export function candidatesAt(sheets: readonly Sheet[], p: V3, nrm: V3, part?: An
     const normalDist = Math.sqrt(Math.max(0, pr.dist * pr.dist - pr.overshoot * pr.overshoot))
     if (normalDist > NORMAL_TOL) continue
     let w = pr.overshoot > 0 ? 1 - smooth01(pr.overshoot / BAND) : 1
+    // a patch's (u, v) land in the muscle's
+    const map = s.uvMap
+    const u = map ? patchCoord(pr.u, map.u) : pr.u
+    const v = map ? patchCoord(pr.v, map.v) : pr.v
     // weight 0 is kept: the halo's extrapolated (u, v) is what places the anti-aliased outline
-    w *= 1 - coveredAt(s.muscle.def, pr.v)
+    w *= 1 - coveredAt(s.muscle.def, v)
     const inside = pr.overshoot > 0 ? 1 - smooth01(pr.overshoot / COVER_EDGE) : 1
-    out.push({ id: s.muscle.id, u: pr.u, v: pr.v, w, inside, under: 0, dn })
+    const c: Candidate = { id: s.muscle.id, u, v, w, inside, under: 0, dn }
+    if (map) c.flat = true
+    out.push(c)
     ;(defOf ??= new Map()).set(s.muscle.id, s.muscle.def)
   }
   if (!defOf) return out
@@ -567,7 +599,7 @@ export function candidatesAt(sheets: readonly Sheet[], p: V3, nrm: V3, part?: An
       const over = out.find((o) => o.id % 2 === c.id % 2 && defOf!.get(o.id)!.id === cov.by)
       if (!over) continue
       const odef = defOf.get(over.id)!
-      const t = over.u >= 0 && over.u <= 1 && over.v >= 0 && over.v <= 1 ? bellyThickness(odef, over.u, over.v) * over.inside : 0
+      const t = !over.flat && over.u >= 0 && over.u <= 1 && over.v >= 0 && over.v <= 1 ? bellyThickness(odef, over.u, over.v) * over.inside : 0
       c.under = Math.max(c.under, Math.min(1, t / peakThickness(odef)))
       c.onTop = Math.max(c.onTop ?? 0, t)
     }
@@ -626,7 +658,7 @@ export function bellyThickness(def: MuscleDef, u: number, v: number): number {
 
 /** Relief in metres along the normal for one candidate (under a covering muscle: flattened, the cover on top). */
 export function reliefAt(def: MuscleDef, c: Candidate): number {
-  if (c.u < 0 || c.u > 1 || c.v < 0 || c.v > 1) return 0
+  if (c.flat || c.u < 0 || c.u > 1 || c.v < 0 || c.v > 1) return 0
   const own = bellyThickness(def, c.u, c.v) * c.w * (1 - (c.under ?? 0))
   // under a cover: what is left of this belly, with the cover lying on it
   return own > 0 && c.onTop ? own + c.onTop : own
@@ -955,6 +987,32 @@ export function assignSlots(store: CandidateStore, index: ArrayLike<number>): Sl
       const oj = j * 4 + (s & 1) * 2
       a[o] = a[oj]
       a[o + 1] = a[oj + 1]
+    }
+  }
+  // Two muscles of one slot still meet in a triangle where neither is needed (their halos touch, the
+  // quadriceps' origin just under the gluteus maximus' patch): interpolation there blends one muscle's
+  // (u, v) with the other's, lands inside 0 … 1, and draws whatever id lies between the two across the
+  // triangle (pale blocks). Outside its outline a weight only shapes the anti-aliased border, and a
+  // triangle around a vertex inside the outline always holds that muscle at all three corners, so the
+  // weight is dropped at the halo corners of such triangles.
+  const outside = (i: number, s: number) => {
+    const a = s < 2 ? uv0 : uv1
+    const o = i * 4 + (s & 1) * 2
+    const u = decodeUV(a[o])
+    const v = decodeUV(a[o + 1])
+    return u < 0 || u > 1 || v < 0 || v > 1
+  }
+  for (let t = 0; t + 2 < index.length; t += 3) {
+    const a = index[t]
+    const b = index[t + 1]
+    const c = index[t + 2]
+    if (!grown[a] && !grown[b] && !grown[c]) continue
+    for (let s = 0; s < SLOTS; s++) {
+      const ia = id[a * SLOTS + s]
+      if (ia === id[b * SLOTS + s] && ia === id[c * SLOTS + s]) continue
+      if (outside(a, s)) w[a * SLOTS + s] = 0
+      if (outside(b, s)) w[b * SLOTS + s] = 0
+      if (outside(c, s)) w[c * SLOTS + s] = 0
     }
   }
   return { id, w, uv0, uv1, slotOf, conflicts, overfull }
