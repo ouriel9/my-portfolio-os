@@ -189,3 +189,27 @@
   seam and outline tests measure the gluteus against the torso and leg meshes) and the clip
   consistency tests.
 - Status: open
+
+## Anatomy bake: over the 200 ms budget; precompute it or take it off the first frame
+- What: the bake (muscle sheets, projection onto the skin, slot packing) runs on the main thread when
+  the mannequin geometry is first built, in every mode, Clay included. Measured after P5c (35
+  sheets): Chromium on the build container, cold page load, 300 to 360 ms (the whole geometry build
+  470 to 530 ms); at 4× CPU throttling (a rough mid-range phone) 1.0 to 1.1 s. Node, warm: 220 to
+  260 ms, against 160 to 235 ms before the five arm sheets (about +20 %). In Chromium the
+  projection is about two thirds of it, the slot packing a fifth, building the sheets the rest. The phone budget is 200 ms (V3-SPEC
+  §8.6), and it was already over before P5c.
+- Where: `src/demo3d/rig/body.ts` (`buildMannequinGeometry`, the bake passes and `bakeSlots`);
+  `src/demo3d/anatomy/bake.ts`; for option (a) also a generator under `scripts/` and the build.
+- Why: V3-SPEC §8.6 "Bake ≤ 200 ms, else move it to a build-time binary (~0.3–0.4 MB)"; §8.7 #6.
+  Since phase 5 the work map is the exercise page's default view, so the baked layer is what the page
+  shows first.
+- Proposal: (a) the spec's fallback: a script bakes once at build time and writes the four slot
+  attributes (39,455 vertices × 24 B = 0.95 MB raw, about 0.3 to 0.4 MB compressed) next to a hash
+  of `MUSCLE_DEFS`, the skin parameters and the vertex count; `buildMannequinGeometry` uses them when
+  the hash matches and bakes otherwise (dev, tests). This adds a runtime asset, which §8.6 lists as
+  "none", so it needs the owner's or the integrator's call. Or (b), no asset: build the geometry with
+  empty slot attributes (clay draws at once), run the bake in a Web Worker (it is pure arithmetic on
+  typed arrays) and upload the attributes when it posts back, about 0.3 to 1 s later on a phone. (b)
+  stays in the anatomy lane; (a) needs the scripts lane. Either way, re-run
+  `npx vitest run src/demo3d/anatomy` and measure `window.__anatomyBake` on the phone.
+- Status: open
