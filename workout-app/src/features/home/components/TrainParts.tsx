@@ -24,6 +24,7 @@ import { homeStrings } from '../strings'
 import type { WeekDay } from '../train'
 import type { LastLoad } from '../useTrain'
 import { ActivityMarks, useActivityDayLabel } from '@/features/activities/components/ActivityMarks'
+import { StretchMark, useStretchDayLabel } from '@/features/stretching/components/StretchMark'
 
 /* ───────────────────────── Plate ───────────────────────── */
 
@@ -312,7 +313,8 @@ export function WeekStrip({ days, program }: { days: WeekDay[]; program: Program
     colorIndex >= 0 && program ? p.workout(program.workouts[colorIndex].name) : title ? p.workout(title) : ''
   // v3: activity icons under the dots (one row for the whole week, so the cells stay aligned).
   const activityLabel = useActivityDayLabel()
-  const marks = days.some((d) => d.activities?.length)
+  const stretchLabel = useStretchDayLabel()
+  const marks = days.some((d) => d.activities?.length || d.stretch)
 
   return (
     // No gaps: each full-width day cell is the tap target (47 px at 360), the today pill's inset separates them.
@@ -327,7 +329,9 @@ export function WeekStrip({ days, program }: { days: WeekDay[]; program: Program
           : d.isToday
             ? `${t.today}, ${long}`
             : long
-        const label = acts.length ? (d.dots.length ? `${base}. ${activityLabel(acts)}` : `${base}: ${activityLabel(acts)}`) : base
+        const mobility = stretchLabel(d.stretch, !d.isToday && !d.isFuture)
+        const withActs = acts.length ? (d.dots.length ? `${base}. ${activityLabel(acts)}` : `${base}: ${activityLabel(acts)}`) : base
+        const label = mobility ? `${withActs}${acts.length || d.dots.length ? '. ' : ': '}${mobility}` : withActs
         const onlyActivity = !finished && acts.length === 1 && !acts[0].live ? acts[0] : null
         const body = (
           <>
@@ -344,7 +348,15 @@ export function WeekStrip({ days, program }: { days: WeekDay[]; program: Program
                 />
               ))}
             </span>
-            {marks && (acts.length ? <ActivityMarks items={acts} /> : <span aria-hidden className="h-3.5" />)}
+            {marks &&
+              (acts.length || mobility ? (
+                <span aria-hidden className="flex items-center justify-center gap-1">
+                  <ActivityMarks items={acts} />
+                  <StretchMark stretch={d.stretch} isPast={!d.isToday && !d.isFuture} />
+                </span>
+              ) : (
+                <span aria-hidden className="h-3.5" />
+              ))}
           </>
         )
         const cell = cn(
