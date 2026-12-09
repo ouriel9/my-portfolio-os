@@ -8,8 +8,10 @@ import { useEffect, useState } from 'react'
 import { setSettings, useSettings } from '@/app/settings'
 import type { Locale, StartMode } from '@/core/types'
 import { useStrings } from '@/i18n'
+import { useWatchAppStatus } from '@/features/focus/useFocusLive'
+import { getWatchMetrics } from '@/native/watchMetrics'
 import { getWorkoutSession, type GarminStatus } from '@/native/workoutSession'
-import { ArrowSquareOutIcon, PlayIcon, TranslateIcon, VibrateIcon, WatchIcon } from '@/ui/icons'
+import { ArrowSquareOutIcon, CloudCheckIcon, HeartbeatIcon, PlayIcon, TranslateIcon, VibrateIcon, WarningCircleIcon, WatchIcon } from '@/ui/icons'
 import { ListGroup, ListRow } from '@/ui/List'
 import { LANGUAGE_NAMES } from '../strings'
 import { watchStrings } from '../watchStrings'
@@ -113,6 +115,13 @@ export function WatchSection() {
   }
 
   const canOpenApp = native && !!bridge.openGarminApp && s.garminEnabled && (status?.state === 'app-missing' || status?.state === 'connected')
+  // v3 (Garmin 2b): the recording rows, only while the companion is on.
+  const garminOn = native && s.garminEnabled
+  const [app] = useWatchAppStatus(garminOn)
+  const toggleRecord = (on: boolean) => {
+    void setSettings({ garminRecord: on })
+    void getWatchMetrics().setRecording(on)
+  }
 
   return (
     <>
@@ -131,6 +140,26 @@ export function WatchSection() {
             description={status?.state === 'app-missing' ? t.openWatchAppHelp : undefined}
             onClick={() => void bridge.openGarminApp?.().catch(() => undefined)}
           />
+        )}
+        {garminOn && app?.watchApp === 'v2' && s.garminRecord && (
+          <ListRow icon={<WarningCircleIcon />} label={t.watchAppOld} description={t.watchAppOldHelp} />
+        )}
+        {garminOn && (
+          <>
+            <ListRow icon={<CloudCheckIcon />} label={t.recordGarmin} description={t.recordGarminHelp} switch={{ checked: s.garminRecord, onCheckedChange: toggleRecord }} />
+            <ListRow
+              icon={<HeartbeatIcon />}
+              label={t.watchHr}
+              description={t.watchHrHelp}
+              switch={{ checked: s.watchHeartRate, onCheckedChange: (watchHeartRate) => void setSettings({ watchHeartRate }) }}
+            />
+            <ListRow
+              icon={<WatchIcon />}
+              label={t.askOpen}
+              description={t.askOpenHelp}
+              switch={{ checked: s.openWatchApp, onCheckedChange: (openWatchApp) => void setSettings({ openWatchApp }) }}
+            />
+          </>
         )}
         <ListRow
           icon={<VibrateIcon />}
