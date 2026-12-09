@@ -66,8 +66,7 @@ test('anatomy views: mode switch, legend, muscle list, region sheet, remembered 
  * change list before any number moves: switching it on opens the sheet and only "Turn on" sets it;
  * off applies at once. The splits toggle changes the exercise page's muscle list.
  *
- * The rows come from `AnatomySettings`, which the integrator mounts in SettingsPage
- * (docs/v3-requests/ana.md); until then this test skips itself.
+ * The rows come from `AnatomySettings`, mounted in SettingsPage's Training group.
  */
 test('anatomy settings: volume switch with its change sheet, reasoning-only splits', async ({ page }) => {
   test.setTimeout(150_000)
@@ -78,7 +77,9 @@ test('anatomy settings: volume switch with its change sheet, reasoning-only spli
   await page.goto('./#/settings')
   await expect(page.getByRole('heading', { level: 1, name: 'הגדרות' })).toBeVisible()
   const volume = page.getByRole('switch', { name: /ספירת נפח לפי מפת העבודה/ })
-  test.skip((await volume.count()) === 0, 'AnatomySettings is not mounted in SettingsPage yet (docs/v3-requests/ana.md)')
+  // the rows sit in Settings › Training
+  const training = page.getByRole('region', { name: 'אימונים', exact: true })
+  await expect(training.getByRole('switch', { name: /ספירת נפח לפי מפת העבודה/ })).toBeVisible()
   await expect(volume).not.toBeChecked()
   await expect(page.getByRole('button', { name: /מה משתנה/ })).toContainText('תרגילים')
 
