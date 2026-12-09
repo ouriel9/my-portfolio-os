@@ -118,6 +118,12 @@ export {
   TagIcon,
   WrenchIcon,
   CircleNotchIcon,
+  // v3 activities (features/activities/icons.ts maps the catalog's icon ids to these)
+  PersonSimpleRunIcon,
+  SneakerMoveIcon,
+  TennisBallIcon,
+  PersonArmsSpreadIcon,
+  PersonSimpleIcon,
 } from '@phosphor-icons/react'
 
 export interface DirIconProps extends IconProps {
