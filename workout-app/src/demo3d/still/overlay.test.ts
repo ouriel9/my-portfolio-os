@@ -9,6 +9,7 @@ import { project, stillCamera } from './camera'
 import { stillShapes } from './engine'
 import {
   ARROW_GAP,
+  ARROW_LEN,
   angleLabel,
   angleRays,
   arcPoints,
@@ -307,6 +308,50 @@ describe('buildOverlays', () => {
         }
       })
     }
+  })
+
+  it('`out` from crossed hands: the pair leaves the hands outward (← ●● →), never one ↔ through both rings', () => {
+    // crossed hold of the reverse fly: the hands ~10 cm apart, each past the midline
+    const { clip, e, bounds } = frame('cable-reverse-fly', 0.96)
+    const camera = stillCamera(clip.camera, bounds, 'front')
+    const s = e.solved
+    const shapes = buildOverlays({
+      solved: s,
+      camera,
+      highlight: ['lGrip', 'rGrip'],
+      overlays: [
+        { type: 'arrow', joint: 'lGrip', dir: 'out' },
+        { type: 'arrow', joint: 'rGrip', dir: 'out' },
+      ],
+    })
+    const [l, r] = only(shapes, 'arrow')
+    expect([l.joint, r.joint]).toEqual(['lGrip', 'rGrip'])
+    const jl = project(camera, s.joints.lGrip)
+    const jr = project(camera, s.joints.rGrip)
+    // crossed: the left hand is on the screen's left of the right hand (front view: the lifter's left is screen right)
+    expect(jl.x).toBeLessThan(jr.x)
+    expect(segmentsMeet(l.from, l.to, r.from, r.to)).toBe(false)
+    const x0 = Math.min(jl.x, jr.x)
+    const x1 = Math.max(jl.x, jr.x)
+    // each arrow's tail lies outside the pair, clear of the far ring, and it points away from the pair
+    for (const a of [l, r]) {
+      expect(a.from[0] < x0 - ARROW_GAP + 1e-9 || a.from[0] > x1 + ARROW_GAP - 1e-9).toBe(true)
+      const outward = a.from[0] > x1 ? 1 : -1
+      expect(Math.sign(a.to[0] - a.from[0])).toBe(outward)
+    }
+    // each still points the lifter's own way: the left hand's arrow to the lifter's left (screen right)
+    expect(l.to[0]).toBeGreaterThan(l.from[0])
+    expect(r.to[0]).toBeLessThan(r.from[0])
+  })
+
+  it('`out` from hands that have not crossed starts at the joint, full length', () => {
+    const { clip, e, bounds } = frame('cable-reverse-fly', 0.33)
+    const camera = stillCamera(clip.camera, bounds, 'front')
+    const s = e.solved
+    const [a] = only(buildOverlays({ solved: s, camera, overlays: [{ type: 'arrow', joint: 'lGrip', dir: 'out' }] }), 'arrow')
+    const j = project(camera, s.joints.lGrip)
+    expect(d2(a.from, [j.x, j.y])).toBeCloseTo(ARROW_GAP, 6)
+    expect(d2(a.to, [j.x, j.y])).toBeCloseTo(ARROW_LEN, 6)
   })
 
   it('an `in` arrow with room before the midline starts at the joint and stops short of it', () => {

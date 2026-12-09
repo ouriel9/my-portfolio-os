@@ -14,10 +14,11 @@
  *           faces (the chest direction when lying), in / out = toward / away from the midline,
  *           up / down = the world vertical; when the direction points (almost) at or away from
  *           the camera it becomes a `depth` marker (⊙ toward, ⊗ away) instead. An arrow that
- *           heads for the body's midline (`in`, or `out` from a joint that has crossed it) only
- *           takes part of the free space before the midline, so a left / right pair never
- *           meets or overlaps; with too little room it is drawn outside the joint, pointing at
- *           it (→ ●  ● ←);
+ *           heads for the body's midline (`in`) only takes part of the free space before the
+ *           midline, so a left / right pair never meets or overlaps; with too little room it is
+ *           drawn outside the joint, pointing at it (→ ●  ● ←). `out` from a joint that has
+ *           crossed the midline (crossed hands) crosses it too; when it would run into another
+ *           arrow it starts past that arrow's joint, so a pair leaves the hands outward (← ●● →);
  *  - body   the figure's projected bones (not drawn: label placement keeps clear of them).
  *
  * Muscle ids in `highlight` are tinted in the image and get no ring, even where a landmark has
@@ -323,12 +324,19 @@ const BONES: Array<readonly [JointId, JointId, number]> = [
   ),
 ]
 
+type Kind<K extends StillShape['kind']> = Extract<StillShape, { kind: K }>
+
+/** Distance between the 2D segments ab and cd. */
+export const segmentDistance2 = (a: P2, b: P2, c: P2, d: P2) => segmentDistance([a[0], a[1], 0], [b[0], b[1], 0], [c[0], c[1], 0], [d[0], d[1], 0]).d
+
 export function buildOverlays(input: OverlayInput): StillShape[] {
   const { solved: s, camera: c } = input
   const shapes: StillShape[] = []
   const levels: StillShape[] = []
   const angles: StillShape[] = []
   const arrows: StillShape[] = []
+  /** Per drawn arrow: its joint on screen, its unit direction, whether its joint has crossed the midline. */
+  const drawn: Array<{ shape: Kind<'arrow'>; at: P2; u: P2; crossed: boolean }> = []
   const rings: StillShape[] = []
   const mid = (a: V3, b: V3): V3 => scale(add(a, b), 0.5)
 
@@ -378,23 +386,45 @@ export function buildOverlays(input: OverlayInput): StillShape[] {
         const uy = dy / shown
         // `in` heads for the midline, where the other side's arrow is: use part of the room before
         // it. (`out` from a crossed joint must cross the midline, as the hand does: limiting it
-        // would point it back at the hand from outside, which reads as `in`.)
+        // would point it back at the hand from outside, which reads as `in`; see the pass below.)
         let tip = ARROW_LEN
-        if (o.dir === 'in' && sideOf(o.joint)) {
+        let crossed = false
+        if ((o.dir === 'in' || o.dir === 'out') && sideOf(o.joint)) {
           const m = project(c, midlineOf(s, o.joint, p))
           const ahead = (m.x - a.x) * ux + (m.y - a.y) * uy
-          if (ahead > 0) tip = Math.min(ARROW_LEN, MIDLINE_SHARE * ahead)
+          if (o.dir === 'in' && ahead > 0) tip = Math.min(ARROW_LEN, MIDLINE_SHARE * ahead)
+          crossed = o.dir === 'out' && ahead > 0
         }
         const at = (k: number): P2 => [a.x + ux * k, a.y + uy * k]
-        arrows.push(
+        const shape: Kind<'arrow'> =
           tip - ARROW_GAP >= MIN_ARROW
             ? { kind: 'arrow', joint: o.joint, dir: o.dir, from: at(ARROW_GAP), to: at(tip) }
             : // outside the joint, pointing at it: the tip stops at the ring's edge
-              { kind: 'arrow', joint: o.joint, dir: o.dir, from: at(-(ARROW_GAP + OUTSIDE_LEN)), to: at(-ARROW_GAP) },
-        )
+              { kind: 'arrow', joint: o.joint, dir: o.dir, from: at(-(ARROW_GAP + OUTSIDE_LEN)), to: at(-ARROW_GAP) }
+        arrows.push(shape)
+        drawn.push({ shape, at: [a.x, a.y], u: [ux, uy], crossed })
       }
     }
   }
+
+  // `out` from a crossed joint (the hands crossed in front of the body) runs through the other
+  // hand. When it would run into another arrow (the other hand's `out`: ←●●→ squeezed into one
+  // ↔), it starts past the farthest such joint instead, so the pair leaves the hands outward.
+  const moved = drawn.map((d) => {
+    if (!d.crossed) return null
+    let k = 0
+    for (const o of drawn) {
+      if (o === d || segmentDistance2(d.shape.from, d.shape.to, o.shape.from, o.shape.to) >= 2 * ARROW_GAP) continue
+      k = Math.max(k, (o.at[0] - d.at[0]) * d.u[0] + (o.at[1] - d.at[1]) * d.u[1])
+    }
+    if (k <= 0) return null
+    const from: P2 = [d.at[0] + d.u[0] * (k + ARROW_GAP), d.at[1] + d.u[1] * (k + ARROW_GAP)]
+    const len = ARROW_LEN - ARROW_GAP
+    return { from, to: [from[0] + d.u[0] * len, from[1] + d.u[1] * len] as P2 }
+  })
+  moved.forEach((m, i) => {
+    if (m) Object.assign(drawn[i].shape, m)
+  })
 
   const seen = new Set<string>()
   for (const name of input.highlight ?? []) {
