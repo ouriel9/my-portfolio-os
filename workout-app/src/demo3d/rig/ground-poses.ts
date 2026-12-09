@@ -163,6 +163,20 @@ export function palmOn(base: PoseSpec, side: Side, at: V3, into: V3, fingers: V3
   return spec
 }
 
+/**
+ * `palmOn` with the fingers laid where the forearm points (no sideways bend at the wrist): the
+ * forearm direction of a first solve, projected onto the surface, nudged toward `bias` by `w`.
+ */
+export function palmOnNatural(base: PoseSpec, side: Side, at: V3, into: V3, aim: ElbowAim, bias: V3 = [0, 0, 0], w = 0): GripArmSpec {
+  const Z = normalize(into)
+  const guess = Math.abs(Z[1]) < 0.9 ? cross(Z, [0, 1, 0]) : cross(Z, [1, 0, 0])
+  const first = palmOn(base, side, at, into, guess, aim, 1)
+  const s = solvePose({ ...base, arms: { ...base.arms, [side]: first } })
+  const D = normalize(sub(s.joints[`${side}Wrist`], s.joints[`${side}Elbow`]))
+  const F = normalize(add(normalize(rejectFrom(D, Z)), scale(rejectFrom(bias, Z), w)))
+  return palmOn(base, side, at, into, F, aim)
+}
+
 /* ───────────────────────── legs by joint positions ───────────────────────── */
 
 /**
