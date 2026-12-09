@@ -39,3 +39,16 @@
 - Where: `android/app/src/test/.../WorkoutLiveViewTest.java`.
 - Why: V3-WORKOUT-UX §2.1, format in V3-CONTRACTS §11.3 (every output key is present in `expect`).
 - Status: applied in 71bf47b
+
+## The watch shows its menu and its START action (Owner directive 2)
+- What: every watch screen shows what can be done from it: a menu sign beside UP, a START hint with the
+  current action, and a complete workout menu (Undo last set, End rest, Pause / Resume in auto pace, End
+  workout, Exit with "the workout goes on on the phone"). A hold of UP never also changes reps.
+- Where: `garmin/source/MainView.mc`, `Session.mc` (`openMenu`), `Menus.mc`, a new pure menu model next to
+  `ButtonMap.mc` with a Node test in `garmin/tools/`, `resources*/strings`.
+- Why: V3-WORKOUT-UX "Owner directive 2" (top of the document). After installing the v2 build on the Epix
+  Pro the owner found no way to end the workout from the watch: the menu exists but nothing shows it.
+- Proposal: as the directive lists it, built into FOCUS-NATIVE part 2's new watch map (§2.8), not on top of
+  the v2 one.
+- Status: open
+

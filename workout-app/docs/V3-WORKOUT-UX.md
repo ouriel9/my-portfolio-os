@@ -42,6 +42,48 @@ workout, operated with a sweaty thumb, so:
   the secondary buttons (≥ 56 dp tall) and the expanded height (≤ 252 dp) at widths 360, 384 and 411 dp
   and font scales 1.0, 1.3 and 2.0. The screenshots are reviewed for looks, not only for sizes.
 
+**Owner directive 2 (9 December 2026, after installing the watch app on the Epix Pro). Binding: it wins
+over §2.8 and V3-SPEC §5.6 and §9.6 wherever they differ.** The owner installed the v2 watch build and
+reported: "In the app's screen on the watch there is no way to end the workout, or similar actions." The v2
+workout menu exists (hold UP, hold BACK, or touch and hold: End rest / End workout / Exit), but nothing on
+the screen says so, and outside a workout it holds only Exit. Every watch screen must show what can be done
+from it:
+- **A menu sign on every screen that has a menu.** A small menu glyph (three short lines, at least 18 px,
+  the secondary text colour) at the screen edge beside the UP button: the left edge at about 9 o'clock on
+  the Epix Pro (take the angle from the device's button layout where the build has it). It is how Garmin's
+  own apps show that holding UP opens a menu. The first-run hint of §2.8 gains a fourth line:
+  "החזקת UP = תפריט" / "Hold UP = menu".
+- **A START hint** at the START button (upper right, about 2 o'clock): a short accent arc on the bezel
+  with a label of at most 8 characters naming what START does now: "בוצע" / "Done" (REST and GO),
+  "התחלה" / "Start" (the first set), "סיום סט" / "End set" (WORKING), "סיום" / "Finish" (DONE),
+  "השהיה" / "Pause" or "המשך" / "Resume" (auto pace). It never covers the countdown.
+- **The workout menu (`Menu2`), in this order, with only the items that apply:**
+  1. "ביטול סט אחרון" / "Undo last set": a set was logged (§2.8).
+  2. "סיום מנוחה" / "End rest": REST.
+  3. "השהיה" / "Pause" or "המשך" / "Resume": auto pace only (V3-SPEC §9.6).
+  4. "סיום אימון" / "End workout": the existing confirmation "לסיים ולשמור את האימון?" / "End and save
+     the workout?", then `end`. When the watch records (V3-SPEC §7.1), that one confirmation ends and
+     saves both: the phone saves the workout, and the watch saves its recording when the idle `ls` / `le`
+     arrive (§10.6). No second question on the watch.
+  5. "יציאה מהאפליקציה" / "Exit app". During a workout the item has a sub-label: "האימון ממשיך בטלפון" /
+     "The workout goes on on the phone". With a recording running, exit follows V3-SPEC §7.1 and §7.7
+     (the recording so far is saved, never lost).
+  The menu is a pure function of (active, phase, a set logged, auto pace, recording), written in plain
+  Monkey C like `ButtonMap`, with a Node test of every row in `garmin/tools/`.
+- **A hold of UP never also changes reps.** If the device sends `KEY_UP` for a press that became a hold,
+  UP is tracked by press and release the way BACK is (`Session.escPressed` / `escReleased`). [device]
+- **DONE:** START still confirms the end (§2.8). The screen says so in words, "START = סיום ושמירה" /
+  "START = finish and save", next to the START hint.
+- **Idle, connecting and no phone:** the screen keeps its sentence of what to do ("אפשר להתחיל אימון
+  בטלפון", "צריך לפתוח את האפליקציה בטלפון") and shows the menu sign. The menu holds "יציאה מהאפליקציה".
+  Starting a workout from the watch is not part of v3: the phone starts it and asks the watch to open
+  Spotter (V3-SPEC §7.9).
+- **Touch:** touch and hold keeps opening the menu. During a workout, swipes stay ignored (the v2 rule).
+- **Acceptance:** the Node test covers every menu row and every START label; the garmin-watch CI build
+  compiles for every product in the manifest; [device] on the Epix Pro: the menu sign and the START hint
+  can be seen in every state, holding UP opens the menu in every state without changing reps, and End
+  workout ends and saves the workout on the phone and the recording on the watch.
+
 **Inputs.** The critique (`docs/v3-research/workout-ux-critique.md`), the emulator screenshots and
 `info_*.txt` files from `notification-shots.yml` on API 36.0 and API 34, the code at the time of writing,
 and V3-SPEC §5, §6.5, §7, §9 and §10. Where this document and the critique disagree, this document wins.
