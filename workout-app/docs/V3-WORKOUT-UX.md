@@ -3,11 +3,12 @@
 **Status.** Binding spec for the **APP lane** (React: `src/features/focus/**`, `workout/**`, `timer/**`,
 the `src/native/**` bridge) and the **NATIVE lane** (Java in `android/app/src/main/java/app/forma/training/`,
 `res/layout`, `res/values*`, `res/drawable`, and the watch app where noted). Date: 9 December 2026.
+**Revision 2**, after two independent reviews. §8 lists every review finding and what changed.
 
 **Inputs.** The critique (`docs/v3-research/workout-ux-critique.md`), the emulator screenshots and
-`info_*.txt` files from `notification-shots.yml` on API 36 and API 34, the code at the time of writing,
+`info_*.txt` files from `notification-shots.yml` on API 36.0 and API 34, the code at the time of writing,
 and V3-SPEC §5, §6.5, §7, §9 and §10. Where this document and the critique disagree, this document wins.
-§6.5 lists every place where this document changes V3-SPEC.
+§6.5 lists every place where this document changes V3-SPEC or DECISIONS.
 
 **Markers.**
 
@@ -16,65 +17,85 @@ and V3-SPEC §5, §6.5, §7, §9 and §10. Where this document and the critique 
 | [verified] | Checked on developer.android.com on 9 December 2026. The link is in §7 |
 | [pipeline] | Seen in the emulator screenshot pipeline, or asserted by it after this change (§5.2) |
 | [reported] | From secondary sources only, not official documentation |
-| [device] | Can only be settled on a real phone. The owner's Samsung is checked first (§5.4) |
+| [device] | Can only be settled on a real phone or watch. The owner's Samsung is checked first (§5.4) |
 
 **Reading the mock-ups.** Hebrew is right-to-left, so the start side is on the **right**. Hebrew lines in the
-ASCII mock-ups are typed in reading order; a Markdown viewer may lay them out slightly differently. The
-example data used everywhere: workout A, exercise 3 of 8 "לחיצת חזה" / "Bench press", set 3 of 4 at
-80 kg × 8, rest 3:00, 11 of 32 sets done; next exercise "פרפר אחורי בכבל" / "Cable reverse fly" with the
-owner's memo "גובה פולי 14 · מושב 3". The memo is the owner's own text, so it is not translated.
+ASCII mock-ups are typed in reading order; a Markdown viewer may lay them out slightly differently.
+
+**Example data** (real names from `src/data/exercises.generated.ts`: 44 exercises, 3 to 38 characters in
+Hebrew): workout A, exercise 3 of 8 "לחיצת חזה במוט על ספסל שטוח" / "Barbell Bench Press", set 3 of 4 at
+80 kg × 8, rest 3:00, 11 of 32 sets done. The next exercise is "פרפר הפוך בפולי" / "Cable Reverse Fly",
+15 kg × 12, with the owner's memo "גובה פולי 14 · מושב 3". The memo is the owner's own text, so it is not
+translated. The stress case for every width rule is the longest name, "הרחקת כתפיים לצדדים בשני פולים
+תחתונים" (38 characters).
 
 ---
 
 ## 0. The design in one screen
 
-1. **One tap per set, everywhere.** After the set, the owner taps one thing:
-   - the big button in the app, or
-   - `✓ סט 3 בוצע` in the shade or on the lock screen, or
-   - START on the watch.
-   
-   There is no "start set" step for sets counted in reps. Timed holds keep start and end (§2.5).
-2. **One state model, four surfaces.** A pure selector, `liveView` (JS), mirrored by `WorkoutLiveView`
+1. **The watch is the primary logging surface, the lock screen and shade are the backup, the app is third.**
+   One action per set on each:
+   - START on the watch: one press, and the phone stays in the pocket;
+   - the `✓ סט 3` pill on the lock screen or in the shade: wake, then one tap;
+   - the big button in the app.
+
+   Sets counted in reps have no "start set" step. Timed holds keep start and end (§2.9). The watch also
+   keeps Garmin's two-press LAP rhythm, so the owner's Garmin Strength habit logs correctly (§2.8).
+2. **Every log names its set.** A card tap, a watch press or a media button carries the id of the set that
+   surface showed. A stale surface can never log the next set (§2.5).
+3. **One state model, four surfaces.** A pure selector, `liveView` (JS), mirrored by `WorkoutLiveView`
    (Java), turns the machine state into one of a few display states. The app, the card, the status-bar
-   chip and the watch all show it with the same words. The machine phases do not change, so the watch
-   protocol stays `p: 1`.
-3. **Two colours.** Yellow means REST and green means GO, on every surface and in both themes.
-4. **The card becomes visible.** It moves to a new channel with IMPORTANCE_DEFAULT and no sound. Today
-   it is on a LOW channel, so it never shows on the lock screen and is filed under "מצב שקט" [pipeline].
-5. **Two renderings, chosen by verification.**
-   - **LIVE:** a promoted ProgressStyle Live Update on Android 16 and later. The progress bar *is* the
-     rest timer, and the chip counts down.
-   - **CLASSIC:** a colourised card with custom views, showing a 26 dp countdown when collapsed and a
-     44 dp one when expanded, plus one-tap pills.
-   
-   Promotion is checked on the posted notification and never assumed.
-6. **Three actions in the shade:** `[✓ סט 3 בוצע] [עוד 30 שנ׳] [רק 7 חזרות]`. All three are
-   broadcasts, so they work on the lock screen without unlocking.
-7. **DONE is a normal notification.** It can be dismissed, and the foreground service stops.
-8. **In the app:**
+   chip and the watch all show it with the same words. The watch protocol stays `p: 1`; its additions are
+   optional keys.
+4. **Two colours.** Yellow means REST and green means GO, on every surface and in both themes.
+5. **The card becomes visible.** It moves to a new channel with IMPORTANCE_DEFAULT and no sound. Today
+   it is on a LOW channel: it is filed under Silent on API 36 and never shows on the lock screen (E1–E3).
+6. **CLASSIC is the default rendering on every phone in v3.0.**
+   - **CLASSIC:** a colourised card with custom views. The collapsed row (which is what the lock screen
+     shows) holds the hero (the countdown in REST, the load in GO), two short text lines, and **one**
+     48 dp pill: `✓ סט 3`, or `↶ ביטול` for 15 s after a log. The expanded card adds a 44 dp hero and three
+     actions.
+   - **LIVE:** a promoted ProgressStyle Live Update on Android 16+. It is built and testable, but no
+     Spotter card has ever been seen promoted (every API 36.0 run: promoted=false), and on One UI with
+     music playing it may cost more gestures than CLASSIC [reported]. It becomes the automatic choice only
+     after AC-N3 (an API 36.1 image or a real Pixel) and, on Samsung, after D6. Until then it is an opt-in
+     setting.
+7. **Shade actions name what they change.**
+   - GO: `[✓ סט 3 בוצע] [✓ רק 7 חזרות] [עוד 30 שנ׳]`. The second one logs **this** set with 7 reps.
+   - REST: `[✓ סט 3 בוצע] [עוד 30 שנ׳] [סט 2: רק 7]`. The third one corrects the **logged** set and says so.
+   - GO on the first set of an exercise: `[✓ סט 1 בוצע] [12.5 ק״ג] [17.5 ק״ג]`.
+
+   All are broadcasts, so none needs an unlock.
+8. **DONE never loses a set.** The DONE card keeps the foreground service and has `[שמירה]`. If nobody
+   saves, it saves by itself after 10 minutes. Native never deletes a queue that JS has not acknowledged.
+9. **In the app:**
    - The REST hero is the time left, about 164 px tall at 412 px wide.
    - The GO hero is the load to lift.
    - One big button fills 26 % of the height.
    - The utility row (undo, details, more) sits at the bottom, under the thumb.
    - The 3D figure no longer sits behind any number.
-9. **Plausibility check.** An implausible value ("725 kg", last time 72.5 kg) is questioned before it is
-   logged, carried forward or celebrated as a record.
+   - Garmin heart rate, kcal and recording status have fixed places (V3 rows 17–19).
+10. **Plausibility check.** An implausible value ("725 kg", last time 72.5 kg) is questioned before it is
+    logged, carried forward or celebrated as a record. Warm-up and drop sets are judged against their own
+    kind.
 
 ### 0.1 What the owner gets today (evidence)
 
 | # | Finding | Evidence |
 |---|---|---|
 | E1 | Nothing of the workout shows on the lock screen in states working, ready, rest, rest-next-exercise and done, on API 34 and API 36. Only the rest-over alert (7302) and the music player show | `info_*`: "lock: no notification rows found" for states 01, 02, 03, 04 and 07 [pipeline] |
-| E2 | Cause of E1: card 7401 is on `forma_workout_session` with IMPORTANCE_LOW. A LOW notification "makes no sound and doesn't appear in the status bar", and the user sees it under Silent | importance=2 in `info_*` [pipeline]; importance levels [verified] |
-| E3 | API 36.0: not promoted (promoted=false, promotable=false, promoted permission false). The card sits in "מצב שקט", uncolourised, and the time is the small grey header "01:24" | a36 shots [pipeline] |
-| E4 | API 34: the yellow card is fine in the shade, but the timer is title-sized at the end of the title row and the title is cut off | a34 shots [pipeline] |
-| E5 | The status bar shows the same brand icon in every state, and there is no chip | a34 and a36 status-bar shots [pipeline] |
+| E2 | Cause of E1: card 7401 is on `forma_workout_session` with IMPORTANCE_LOW, which "Shows in the shade, and potentially in the status bar … but is not audibly intrusive" [verified, NotificationManager]. The settings UI calls this level "Medium: makes no sound" [verified, notifications overview]. A LOW notification is a *silent* notification: it is filed under the Silent section on API 36 (E3), and the Pixel lock screen hides silent notifications by default [reported]. That matches E1 on both APIs | importance=2 in every `info_*` [pipeline] |
+| E3 | API 36.0: not promoted in any run (r1–r4: promoted=false, promotable=false, promoted permission false). The card sits in "שקטות", uncolourised, and the time is the small grey header "01:24" | a36 shots and `info_a36_r1..4.txt` [pipeline] |
+| E4 | API 34: the yellow card is fine in the shade, but the timer is title-sized at the end of the title row and the title is cut: "מנוחה · לחיצת חזה במוט על ספסל ש…" | a34 `03-rest_shade-collapsed` [pipeline] |
+| E5 | The status bar shows the same brand barbell icon in every state, and there is no chip | a34 and a36 `03-rest_statusbar` [pipeline] |
 | E6 | The rest-timer tool's collapsed text renders "סט 3 · 808 ק"ג ×" because isolates are nested inside an ellipsised line | a34 `08-timer` [pipeline] |
 | E7 | DONE is still an ongoing foreground-service card: in Silent on API 36, yellow with chip "הושלם" on API 34 | `07-done` [pipeline] |
 | E8 | App: 2 taps per set in focus mode (start, then finish), and 2 trips to the shade per set | critique §1 |
 | E9 | App: a near-white slab button takes 42–55 % of the height. The 64 px countdown has the 3D figure behind it. Rest and working look alike | critique screenshots |
 | E10 | App: a typo of 725 kg was logged as a record and carried forward to later sets | critique screenshots |
 | E11 | App: DONE shows a green check above "26 סטים דולגו" | critique screenshots |
+| E12 | The collapsed custom content area is about 288 dp wide on a 411 dp screen: 755 px at density 2.625 between the app icon and the expand chevron. Every narrower screen loses the same fixed margins | a34 `03-rest_shade-collapsed`, display 1080 × 2400 @ 2.625 [pipeline] |
+| E13 | On the API 36 lock screen the rest-over alert shows collapsed, with no action row, and collapsed rows never show actions there | a36 `06-rest-over_lock-rows`, `05-rest-music_lock-rows` [pipeline] |
 
 ---
 
@@ -82,46 +103,69 @@ owner's memo "גובה פולי 14 · מושב 3". The memo is the owner's own t
 
 ### 1.1 The situation
 
-- **Distance.** The phone lies on the floor or a bench about 1 m away. It is read in a glance between
-  breaths, often in bright light.
+- **Carry.** Between sets the phone is in a pocket, or face down on a bench, and locked. The owner pulls it
+  out or picks it up, reads it at 30–40 cm, acts, and puts it back. The screen is off for most of a rest: the
+  system timeout locks it, and no app can turn it back on at the rest end (§3.9). The lock screen is
+  therefore a **pick-up surface**.
+- **The 1 m case** exists only when the owner sets "screen always on" and leaves the phone on the bench. The
+  app hero is sized for it.
 - **Thumb.** One sweaty thumb, often the left one while the right hand holds a handle. No precision taps,
   no long presses, no swipes as the only way to do something.
-- **Locked.** The phone is locked most of the time. The owner says the shade is "where I will be most of
-  the time". The lock screen and the shade are the primary screens, and the app is secondary.
+- **The shade.** The owner says the shade is "where I will be most of the time". The lock screen and the
+  shade come before the app.
 - **Music.** Spotify or YouTube Music is playing. The media player owns the top of the shade and, on One UI,
   the Now Bar.
-- **Watch.** The Garmin is on the wrist. In v3, Spotter's own watch app records by default
-  (`garminRecord: true`).
+- **Watch.** The Garmin is on the wrist.
+  - Today the owner records with Garmin's own Strength activity. There, BACK/LAP ends a set and LAP again
+    starts the next one, and START stops or pauses the activity timer [reported: the Garmin manual host
+    was not reachable from this session].
+  - In v3, Spotter's own watch app records by default (`garminRecord: true`), so the watch is where the
+    owner already has a button under a finger at the end of every set.
 
 ### 1.2 Rules
 
 | # | Rule |
 |---|---|
 | P1 | **One hero per state.** REST: the time left. GO: what to lift. HOLD: the hold time. DONE: the summary. Nothing competes with the hero |
-| P2 | **One tap per set** on the common path (rest over → set at the planned load → log), on every surface |
-| P3 | **Zero unlocks** on the common path. Log, add 30 s and fix reps all work from the lock screen |
-| P4 | **The same words and colours everywhere.** Yellow is REST and green is GO. The state shows as an icon, a colour and a title, never as motion |
-| P5 | **Calm by default.** One sound and one wrist buzz per rest, both at the rest end. Card updates make no sound. No confetti |
+| P2 | **One action per set** on the common path (rest over → set at the planned load → log), on every surface, after the wake. Two exceptions, both stated where they apply: the watch's first set of a workout (START begins it, §2.8), and the classic list view's shade card, which has no log action (§3.11) |
+| P3 | **Zero unlocks** on the common path. Logging, undoing a log, adding 30 s and fixing reps all work from the lock screen |
+| P4 | **The same words and colours everywhere.** Yellow is REST and green is GO. The state shows as an icon, a colour and a title, never as motion. Exception: the watch shows exercise names in `watchLanguage` (English by default until D15), and the watch and the collapsed hero use the compact load "80×8" without a unit |
+| P5 | **Calm by default.** Exactly one sound and one wrist buzz per rest, both at the rest end. Card updates make no sound. No confetti |
 | P6 | **Verify, never assume** a platform behaviour that differs between phones (promotion, lock-screen taps, colourising), and fall back on a rule |
 | P7 | **Never block logging.** An unknown or implausible value is questioned inline, and the set can always be logged |
-| P8 | **Undo is always one tap away in the app** and names what it undoes, including steps taken from the shade or the watch |
+| P8 | **Undo is one tap away:** in the app always, on the card for 15 s after a log, on the watch in the long-BACK menu. It names what it undoes, including steps taken on another surface |
+| P9 | **Every command that changes a set names the set it was shown.** A surface that is out of date can do nothing worse than nothing |
+| P10 | **No timeout ever deletes what the owner did.** A forgotten session is saved, not dropped (§4.12) |
 
 ### 1.3 Success metrics
 
+**Physical actions from pocket (or wrist) to a logged set.** Target: 2 or fewer on each phone's default
+surface.
+
+| Surface | Phone | Today | v3 target | How measured |
+|---|---|---|---|---|
+| Watch START, Spotter watch app (**primary**) | any | 2 presses (start, finish) | **1 press**, no phone | D13 |
+| CLASSIC pill on the lock screen | Pixel | not possible (E1) | **2**: wake, tap | s13 (with a PIN), D2 on a Pixel if available |
+| CLASSIC pill, One UI lock-screen style "Details" | S23 Ultra | not possible | **2** | D2, D14 |
+| CLASSIC, One UI lock-screen style "Icons only" | S23 Ultra | not possible | 3 (wake, pull the shade down, tap). The one-time tip (§4.5) moves the owner to "Details" | D14 |
+| LIVE in the One UI Now Bar with music playing | S23 Ultra | — | measured; reportedly 4 (wake, swipe past the music, expand, tap) [reported] | D6 |
+| App, screen on | any | 2 taps | **1** | AC-P1 |
+
+**Other metrics.**
+
 | Metric | Today | v3 target | How measured |
 |---|---|---|---|
-| Taps per set, common path, focus mode | 2 | **1** | Playwright (§5.3, AC-P1) |
-| Trips to the shade per set | 2 | **1** | pipeline action test (s13) and device check D3 |
-| Watch presses per set | 2 | **1** (v3 watch with `ot`) | device check D9 |
-| Unlocks per set on the common path | 1 or more (nothing on the lock screen, E1) | **0** | pipeline s13 (keyguard still locked after the action), device check D2 |
-| Seconds from screen wake to reading the rest left on the lock screen | not possible (E1) | **≤ 2 s** with no unlock | device check D1, timed by hand |
-| App hero cap height (legible at 1 m) | about 7 mm (64 px) | **≥ 12 mm**: REST ≈ 18 mm, GO ≈ 12 mm | Playwright bounding boxes, at 1 CSS px = 1 dp = 0.159 mm and cap height ≈ 0.7 em |
-| Sounds per rest | 1 | **1** | device check D5 |
-| Wrist buzzes per rest | 1, or 2 when two paths fire | **exactly 1** | device check D9 |
+| Seconds from pick-up to reading the rest left, locked | not possible (E1) | **≤ 2 s** at 40 cm | D1 |
+| Unlocks per set on the common path | 1 or more | **0** | s13 (PIN set, `isDeviceLocked()` before and after), D2 |
+| App hero cap height (legible at 1 m with "screen always on") | about 7 mm (64 px) | **≥ 12 mm**: REST ≈ 18 mm, GO ≈ 12 mm | Playwright bounding boxes, at 1 CSS px = 1 dp = 0.159 mm and cap height ≈ 0.7 em |
+| Sounds per rest | 1, or 0 with the watch app open | **exactly 1**: the alert (LOUD route), the app cue (QUIET) or the earbud chime (NONE with earbuds) | D5, D5b |
+| Wrist buzzes per rest | 1, or 2 when two paths fire | **exactly 1** | D9, D5b |
+| Sets undone by the Garmin LAP habit | — (BACK = undo today) | **0** | D13 |
+| Sets lost when the app is never opened after a workout | all unsynced sets after 3 h (`stop()` deletes the queue) | **0** | AC-U13, D16 |
 
-The card is a **pick-up surface**. A 26 dp digit has a cap height of about 2.9 mm, about 10 arc minutes at
-1 m, which is comfortable at about 60 cm. The app hero is the **1 m surface** (about 60 arc minutes). The
-chip and the bar are the **glance surfaces**: their colour, icon and fill can be read from 1 m without
+**Legibility.** A 26 dp collapsed digit has a cap height of about 2.9 mm: about 25 arc minutes at 40 cm,
+comfortable at pick-up distance. The 44 dp expanded hero is about 4.9 mm. The app hero is the 1 m surface
+(about 60 arc minutes). The colour, the icon and the chip are the glance surfaces: they can be read without
 reading digits.
 
 ---
@@ -132,7 +176,7 @@ reading digits.
 
 ```
 focus machine (machine.ts / WorkoutMirror.java)        phases: ready | working | rest | done   (unchanged)
-        │  + plan step, clock, flags
+        │  + plan step, clock, flags, cursor.next (new, §2.5)
         ▼
 liveView(plan, state, now)  (liveView.ts / WorkoutLiveView.java)   display state + flags   (new, pure)
         │
@@ -141,28 +185,31 @@ liveView(plan, state, now)  (liveView.ts / WorkoutLiveView.java)   display state
 
 - `liveView` is a **pure function**. JS and Java run the same table-driven fixtures:
   `src/features/focus/__fixtures__/liveView.json`, owned by APP and read by the NATIVE JUnit test.
-- The watch derives the same display state from the `state` keys it already gets (`ph`, `rl`, `el`), so the
-  protocol does not change.
+- The watch derives the same display state from the `state` keys it gets (`ph`, `rl`, `el`, plus the
+  optional keys of §2.8).
 
 ### 2.2 Display states
 
 | Display state | Condition (from the machine) | Hero | Card colour / icon |
 |---|---|---|---|
-| **GO** | phase `ready`; **or** phase `rest` with `now ≥ restEndsAt`; **or** a 0 s transition (superset, drop set) | the load to lift, "80 ק״ג × 8" | green / play |
-| GO · *intro* (flag) | GO on the first set of an exercise (`setIndex = 0`) | as GO, plus the station card | green / play |
-| GO · *late* (flag), the **OVERTIME** of the brief | GO coming from a rest whose `restEndsAt` has passed | as GO, plus "המנוחה נגמרה לפני 0:42" | green / play; the header counts up |
-| **REST** | phase `rest` and `now < restEndsAt` | the time left, "1:23" | yellow / hourglass |
-| REST · *last 10* (flag), the **REST-LAST-10** of the brief | REST and `restEndsAt − now ≤ 10 s` | as REST, in the accent colour | **app and watch only**; the card does not change |
-| REST · *next exercise* (flag), the **NEXT-EXERCISE** of the brief | REST and the next step's `exerciseIndex` differs from the logged set's | time left, plus the station card | yellow / hourglass |
-| **WORKING** | phase `working`, which in v3 happens only for timed holds and for a set started from a v2 watch | the hold time | neutral / stopwatch |
+| **REST** | phase `rest`, `restSec > 0` and `now < restEndsAt` | the time left, "1:23" | yellow / hourglass |
+| REST · *last 10* (flag) | REST and `restEndsAt − now ≤ 10 s` | as REST, in the accent colour | **app and watch only**; the card does not change |
+| REST · *next exercise* (flag) | REST and the cursor's exercise differs from the logged set's | time left, plus the station card | yellow / hourglass |
+| **GO** | phase `ready`; **or** phase `rest` with `restSec > 0` and `now ≥ restEndsAt`; **or** phase `rest` with `restSec = 0` (a 0 s transition: superset or drop set) | the load to lift, "80 ק״ג × 8" | green / play |
+| GO · *intro* (flag) | GO, and no set of the cursor's exercise has been logged in this session (from `ready` **or** from a rest) | as GO, plus the station card and memo | green / play |
+| GO · *late* (flag) | phase `rest`, `restSec > 0`, and `now − restEndsAt ≥ 1 s` | as GO, plus "0:42 מאז סוף המנוחה" | green / play |
+| GO · *superset* / *drop* (flags) | phase `rest`, `restSec = 0`, a set was just logged; *drop* when the cursor set's kind is `drop` | as GO, labelled "סופרסט · 2/2 · בלי מנוחה" or "דרופ סט · בלי מנוחה". **Never late** | green / play |
+| GO · *started* (flag) | phase `working` on a set counted in reps (started with LAP on the watch, or from a v2 watch) | as GO, plus "0:23 מתחילת הסט" | green / play |
+| **WORKING** | phase `working` on a timed hold | the hold time | neutral / stopwatch |
 | WORKING · *paused* (flag, phase 4) | `pausedAt` set (auto pace, V3 §9.4) | frozen time | neutral / pause |
 | **DONE** | phase `done` | summary | none / check |
 
-Other flags: `lastSet` (the set is the last of its exercise), `superset` (a 0 s transition inside a
-superset or drop set), `pr` (the logged set is a record) and `justLogged` (a LOG within the last 2 s).
+Other flags: `lastSet` (the cursor set is the last of its exercise), `pr` (the logged set is a record),
+`undoWindow` (a LOG in the last 15 s is the newest undo entry: the card offers undo, §2.6) and `justLogged`
+(a LOG in the last 2 s).
 
-NEXT-EXERCISE and OVERTIME are **flags, not phases**. They change copy and add a card, but never change
-which actions exist. That keeps the machine, the mirror and the watch protocol unchanged.
+Flags change copy and add a card. Only `intro`, `late` and `undoWindow` change which card actions exist
+(§4.7). None of them is a machine phase, which keeps the mirror and the watch protocol unchanged.
 
 ### 2.3 Derivation (pseudo-code, normative)
 
@@ -170,73 +217,126 @@ which actions exist. That keeps the machine, the mirror and the watch protocol u
 type LiveState = 'go' | 'rest' | 'working' | 'done'
 interface LiveView {
   state: LiveState
-  last10: boolean; late: boolean; intro: boolean; nextExercise: boolean
-  lastSet: boolean; superset: boolean; paused: boolean; pr: boolean; justLogged: boolean
-  step: SessionPlanStep            // the set the screen is about (the NEXT set in REST/GO)
-  logged?: LoggedRef               // the set just logged (REST, and GO after a 0 s transition)
-  goAt?: number                    // when GO began: restEndsAt, or phaseStartedAt for ready
+  last10: boolean; late: boolean; intro: boolean; nextExercise: boolean; started: boolean
+  lastSet: boolean; superset: boolean; drop: boolean; paused: boolean; pr: boolean
+  undoWindow: boolean; justLogged: boolean
+  step: SessionPlanStep            // the cursor set: the NEXT set in REST / GO, the set being done in WORKING
+  logged?: LoggedRef               // the set just logged (REST, and GO after a rest)
+  go?: { reps: number | null; weightKg: number | null }   // what a LOG would log now: goValues (§2.5)
+  goAt?: number                    // when GO began: restEndsAt, or phaseStartedAt for ready / working
   restLeftMs?: number; lateMs?: number
 }
+const UNDO_WINDOW_MS = 15_000, LOG_GUARD_MS = 2_000
+
 function liveView(plan, s, now): LiveView {
   if (s.phase === 'done') return { state: 'done', … }
-  if (s.phase === 'working') return { state: 'working', paused: !!s.pausedAt, … }
   const step = plan.steps[s.stepIndex]
-  if (s.phase === 'rest' && s.restEndsAt != null && now < s.restEndsAt) {
-    const left = s.restEndsAt - now
-    return { state: 'rest', restLeftMs: left, last10: left <= 10_000,
-             nextExercise: s.logged != null && step.exerciseIndex !== s.logged.exerciseIndex, … }
+  const intro = !plan.exercises[step.exerciseIndex].sets.some((x) => s.status[x.setId] === 'done')
+  const undoWindow = s.lastLogAt != null && now - s.lastLogAt < UNDO_WINDOW_MS && topUndoIsLog(s)
+  const justLogged = s.lastLogAt != null && now - s.lastLogAt < LOG_GUARD_MS
+  if (s.phase === 'working')
+    return step.logType === 'duration' || s.pace === 'auto'
+      ? { state: 'working', paused: !!s.pausedAt, … }
+      : { state: 'go', started: true, goAt: s.phaseStartedAt, intro, go: goValues(s, step), … }
+  const zero = s.phase === 'rest' && s.restSec === 0
+  if (s.phase === 'rest' && !zero && now < s.restEndsAt!) {
+    const left = s.restEndsAt! - now
+    return { state: 'rest', restLeftMs: left, last10: left <= 10_000, undoWindow, justLogged,
+             nextExercise: s.logged != null && step.exerciseIndex !== s.logged.exerciseIndex,
+             go: goValues(s, step), … }
   }
   const goAt = s.phase === 'rest' ? s.restEndsAt! : s.phaseStartedAt
-  return { state: 'go', goAt, late: s.phase === 'rest' && now - goAt >= 1_000,
-           intro: step.setIndex === 0, superset: s.phase === 'ready' && s.restSec === 0 && s.logged != null, … }
+  return { state: 'go', goAt, intro, undoWindow, justLogged, go: goValues(s, step),
+           late: s.phase === 'rest' && !zero && now - goAt >= 1_000,
+           superset: zero && s.logged != null && step.kind !== 'drop',
+           drop: zero && s.logged != null && step.kind === 'drop', … }
 }
 ```
 
-`rest` with `restEndsAt` in the past is **GO**. The machine keeps phase `rest` (so undo and `+30 s` work as
-today), but every surface shows GO.
+- `rest` with `restEndsAt` in the past is **GO**. The machine keeps phase `rest` (so undo and `+30 s` work as
+  today), but every surface shows GO.
+- A 0 s transition is phase `rest` with `restSec: 0` and `restEndsAt = at` (that is what `tap()` produces
+  today). It is GO at once and never late.
+- The watch applies the same rule from `rl` and `ph`: `ph = rest` with `rl ≤ 0` is GO, and a 0 s transition
+  arrives as `rl = 0` and is never shown as late.
 
 ### 2.4 Surface matrix
 
-| State | App (§3) | Card LIVE (§4.3) | Card CLASSIC (§4.4) | Status-bar chip (LIVE only) | Alert 7302 | Watch app |
-|---|---|---|---|---|---|---|
-| REST | countdown hero, tonal button | bar fills with time; header counts down | yellow, 26 / 44 dp countdown | countdown "1:23" | — | countdown |
-| REST · last 10 | digits in the accent colour, "מתכוננים", one light haptic | no change | no change | no change | — | digits turn yellow, no buzz |
-| REST · next exercise | station card | title "הבא: {exercise}" | same | countdown | — | "Next: {exercise}" and memo |
-| GO | load hero, green button | full green bar, play tracker | green card | "סט 3" | **one** at the rest end (§4.10) | "GO" / "עכשיו", one long buzz at the rest end |
-| GO · late | "+0:42" line, `עוד 30 שנ׳` | header counts up | count-up hero | "סט 3" | (already shown, times out after 60 s) | "+0:42" |
-| WORKING (hold) | hold hero | bar fills with the hold | neutral yellow card, hold countdown | hold countdown | — | hold countdown |
-| DONE | summary | normal notification, not promoted | normal notification | none | — | done screen |
+| State | App (§3) | Card CLASSIC (§4.4) | Card LIVE (§4.3, opt-in) | Alert 7302 | Watch app |
+|---|---|---|---|---|---|
+| REST | countdown hero, tonal button | yellow; countdown hero; pill `✓ סט 3` | bar fills with time; chip counts down | — | countdown; "סט 2 · נרשמו 8" |
+| REST · last 10 | accent digits, "עוד רגע", one light haptic | no change | no change | — | digits turn yellow, no buzz |
+| REST · next exercise | station card | title is the next exercise; text is the memo | same | — | next exercise and memo |
+| GO | load hero, green button | green; load hero; pill `✓ סט 3` | full green bar; chip "סט 3" | **one**, at the rest end, on LOUD and QUIET only (§4.10) | "עכשיו"; one long buzz at the rest end on route NONE |
+| GO · late | "0:42 מאז סוף המנוחה" line, `עוד 30 שנ׳` | text line counts up | header counts up | already shown; times out after 15 s | "עברו 0:42" |
+| GO · intro | station card | title is the exercise; text is the memo; weight actions | same | — | exercise and memo |
+| WORKING (hold) | hold hero | neutral; hold countdown; pill `■ סיום` | bar fills with the hold | — | hold countdown |
+| DONE | summary | normal template; foreground service kept until saved | not promoted | — | done screen |
 
-### 2.5 One tap: the `LOG` event
+### 2.5 One action: the `LOG` and `SET_NEXT` events
 
-**New reducer event** in `machine.ts`, additive:
+**New reducer events** in `machine.ts`, additive:
 
 ```ts
-| { type: 'LOG'; at: number; source?: 'app' | 'notification' | 'watch' | 'media' }
+| { type: 'LOG'; at: number; setId?: string; reps?: number; source?: 'app' | 'notification' | 'watch' | 'media' }
+| { type: 'SET_NEXT'; at: number; setId?: string; reps?: number | null; weightKg?: number | null }
 ```
 
-**New native command** `log` (`NativeCommandName` gains `'log'`, Java `WorkoutMirror.C_LOG = "log"`),
-mapped to `LOG {at}`.
+**New cursor field** in `FocusCursor` and in the snapshot:
 
-**Semantics.** The first matching row wins.
+```ts
+/** Rest only: the lifter's change to the UPCOMING set's target (the GO screen), not yet logged. */
+next?: { reps?: number | null; weightKg?: number | null }
+```
 
-| Current phase / set | LOG does | Undo entries |
-|---|---|---|
-| `done` | nothing | 0 |
-| any phase, `at − lastLogAt < 2000 ms` (**double-tap guard**, `LOG_GUARD_MS`) | nothing | 0 |
-| `working` | exactly what `TAP` does in working: log the set and start the rest (or finish) | 1 |
-| `ready` / `rest`, and the set is timed (`logType: 'duration'`) or auto-paced | exactly what `TAP` does there: start the hold (→ working). **This is the only start step left** | 1 |
-| `ready` / `rest`, the set is counted in reps | **start and log in one step:** `stopRest` (if rest), then `logSet {setId, values: logValues(pending), completedAt: at, startedAt: setStartAt(...)}`, then `nextAfter` → `startRest {seconds, endsAt: at + restSec·1000, setId}`, or `ready` for a 0 s transition, or `finish` | **1** |
+This field exists because, **in phase `rest`, `cursor.pendingReps` / `pendingWeight` hold the LOGGED set's
+values** (machine.ts header: "pendingReps/pendingWeight are ITS values"), and `SET_REPS` / `SET_WEIGHT` in
+rest edit the logged set. The GO screen after a rest is phase `rest`, so it needs its own slot.
+
+**`goValues(state, set)`** (normative): the values a LOG logs and the GO screen shows.
+- phase `ready` or `working`: `{ reps: cursor.pendingReps, weightKg: cursor.pendingWeight }`, the cursor
+  set's own values, as today;
+- phase `rest`: `{ ...prefill(state, set), ...cursor.next }`. **Never** `cursor.pending*` in rest.
+
+**LOG semantics.** The first matching row wins.
+
+| # | Current phase / set | LOG does | Undo entries |
+|---|---|---|---|
+| 1 | `done` | nothing | 0 |
+| 2 | `setId` is given and differs from `cursor.setId` | nothing: the surface was stale (P9) | 0 |
+| 3 | `at − lastLogAt < 2000 ms` (**double-tap guard**, `LOG_GUARD_MS`) | nothing | 0 |
+| 4 | `working` | exactly what `TAP` does in working: log the set (with `reps` overriding `pendingReps` when given) and start the rest, or finish | 1 |
+| 5 | `ready` / `rest`, and the set is timed (`logType: 'duration'`) or auto-paced | exactly what `TAP` does there: start the hold (→ working). **This is the only start step left** | 1 |
+| 6 | `ready` / `rest`, the set is counted in reps | **start and log in one step:** `stopRest` (if rest), then `logSet {setId, values: goValues(state, set) with reps overriding when given, completedAt: at, startedAt: setStartAt(...)}`, then `nextAfter` → `startRest {seconds, endsAt: at + restSec·1000, setId}`, or a 0 s rest, or `finish` | **1** |
 
 - `state.lastLogAt = at` after every LOG that logs a set.
-- `TAP` stays as it is. It serves holds, the v2 watch's `start` / `finish`, and the existing tests.
-- **Every surface sends LOG:**
-  - the app's big button;
-  - the card's `✓` action and pill;
-  - the v3 watch's START (§2.8).
+- `TAP` stays, with one change: from `rest` it starts the set with `goValues` instead of `prefill`, so a GO
+  edit survives a start from the watch's LAP. It serves holds, LAP, the v2 watch's `start` / `finish`, and
+  the existing tests.
+
+**SET_NEXT semantics.** An edit, not a transition: no effect, no undo entry.
+- If `setId` is given and differs from `cursor.setId`: nothing.
+- Phase `ready`: the same as `SET_REPS` / `SET_WEIGHT` today (it edits `pending*`).
+- Phase `rest`: merge into `cursor.next`.
+- `next` is dropped on every transition, because `commit()` builds a new cursor. `skip()` and `jump()` in rest
+  spread the old cursor, so they must delete `next` explicitly. `adjustRest()` keeps it.
+- The carry rule applies when the set is logged: `carryAfter` sees the logged weight.
+
+**Commands that carry a set id** (`NativeCommand` gains `id?: string`, `r?: number`, `w?: number | null`):
+
+| Command | Fields | Event | Rule |
+|---|---|---|---|
+| `log` **new** | `id`, optional `r` | `LOG {setId: id, reps: r}` | the LOG table |
+| `next` **new** | `id`, `r` and/or `w` (absolute) | `SET_NEXT` | no-op on another set |
+| `reps` (existing) | `v` absolute; **new** optional `id` = the logged set | `SET_REPS` in rest | no-op when `id` differs from `cursor.logged.setId` |
+| `adjustRest` (existing) | `v`; **new** optional `id` = the cursor set | `ADJUST_REST` | no-op when `id` differs from `cursor.setId` |
+| `undo` (existing) | **new** optional `id` = the logged set it undoes | `UNDO` | no-op unless the newest undo entry logged that set, and no-op within 2 s of that LOG (§2.6) |
+
+- **Every surface sends LOG with an id**: the card's actions and pill (id in the PendingIntent, §4.7), the
+  v3 watch's START (`sk`, mapped to the set id through the plan), and the music buttons (WorkoutMedia knows
+  the cursor at the moment of the press). The app's own button may omit it.
 - The phone maps a v2 watch's `start` to `TAP`, so a v2 watch keeps its two presses.
-- The guard is the same in JS and Java. No real set takes less than 2 s, and a bouncy double tap on a card
-  that re-renders under the thumb would otherwise log the next set too.
+- The 2 s guard stays as a second layer, the same in JS and Java. No real set takes less than 2 s.
 
 ### 2.6 Undo
 
@@ -249,10 +349,16 @@ mapped to `LOG {at}`.
   - If that `restEndsAt` has passed, the cursor returns to phase `rest` with the past `restEndsAt`. That
     displays as GO · late, and the undo emits `stopRest`.
   - Undo never restarts a rest from its full length.
-- `UNDO_LIMIT` stays 30. The undo label names the step and its source (§3.10): "↶ ביטול · סט 3 נרשם
-  (מההתראה)".
-- **Native undo** (watch BACK, the DONE card's `↶ ביטול סט אחרון`): `WorkoutMirror` applies the same
-  resume rule.
+- **What the machine undoes:** LOG, TAP (start and finish), skips and jumps, which is its transition history
+  today ("Transitions only: edits are not undone"). Reps and weight edits are corrected with the same
+  stepper. `+30 s` and `−15 s` are reversed with the other pill (`adjustRest` makes no undo entry). Replace
+  and Later are undone by the controller (§3.8).
+- **Undo from the card** carries the logged set's id. It does nothing if the newest undo entry did not log
+  that set, and nothing within 2 s of that LOG (`UNDO_GUARD_MS`), so the second tap of a bouncy double tap on
+  `✓`, which can land on the `↶ ביטול` pill that replaces it, cannot undo the first.
+- `UNDO_LIMIT` stays 30. The app names each undo and its source (§3.10): "↶ ביטול · סט 3 נרשם מההתראה".
+- **Native undo** (the card's `↶`, the watch menu, the DONE card) applies the same resume rule in
+  `WorkoutMirror`.
 
 ### 2.7 Set start time and Garmin laps
 
@@ -261,88 +367,120 @@ mapped to `LOG {at}`.
 
 | How the set was logged | `startedAt` | Why |
 |---|---|---|
-| explicitly started (WORKING: holds, v2 watch) | `phaseStartedAt` of the working phase | known exactly |
+| explicitly started (WORKING: holds, LAP on the watch, v2 watch START) | `phaseStartedAt` of the working phase | known exactly |
 | LOG in GO: phase `ready`, or `rest` with `at ≥ restEndsAt` | `max(goAt, at − 90 s)` | the set began after GO; 90 s (`SET_WINDOW_MAX_SEC`) bounds a late start |
 | LOG while the rest was still counting (rest cut short) | `max(restStartedAt, at − 45 s)` | unknown; 45 s (`EARLY_SET_EST_SEC`) is a typical set |
 
-`setHeartRate(series, set)` (V3 §7.4) uses the window `[startedAt, completedAt]`. These are estimates.
-Exact set times need a start tap, and v3 trades that tap away on purpose.
+`setHeartRate(series, set)` (V3 §7.4) uses the window `[startedAt, completedAt]`. The one-press rows are
+estimates; the Garmin LAP rhythm gives exact times.
 
 **Garmin laps** (watch, `Recorder.mc`; this replaces the §7.1 row "A set starts (ready / rest → working)").
 A lap is still **one set plus the rest after it**. The boundary between lap N and lap N + 1 is the first of:
 
 1. the watch's **local rest countdown reaching 0** (the GO moment; `rl` from the last `state`);
 2. a `state` that shows the next set **already logged while its rest was still counting** (rest cut short),
-   or the watch's own START press in REST (which sends `log`);
-3. an explicit start into WORKING (holds; v2 behaviour);
+   or the watch's own START in REST (which sends `log`);
+3. an explicit start into WORKING: a hold, LAP in REST (the Garmin rhythm), or a v2 START;
 4. a `state` entering `ready` on a new `sk` after a skip or jump.
 
 Rules:
 
-- **At most one lap per `sk`**, deduplicated by `sk`, which every v3 state from phase 2b carries.
+- **At most one lap per `sk`.** `sk` is in every non-idle `state` from phase 2b (§6.5 moves it from phase 4).
+  So a LAP start after the countdown reached 0 opens no second lap.
 - **Undo never removes a lap.**
 - Known inaccuracy: in case 2, the early set lands at the end of the previous lap (§6.6, R9). The lap's
   set fields are written from the set that is logged when the lap closes.
 
 ### 2.8 Watch protocol (`p` stays 1)
 
-New **optional** `state` keys, scoped to `t: 'state'`. None collides with the v2 or V3 §5.2 keys.
+**New optional `state` keys**, scoped to `t: 'state'`. None collides with the v2 keys
+(`t p ts ph ex sn sc en ec w r k d el rl nx sd st wt rv`) or with V3 §5.2.
 
 | Key | Type | Meaning |
 |---|---|---|
-| `ot` | `1`? | **One tap.** In REST and GO, START sends `log`. Absent: the v2 button map |
-| `mm` | string? | Station memo of the set the screen is about, at most 24 characters, cut at a word boundary |
-| `pr` | `1`? | The set just logged is a record. The watch shows "PR" under the countdown |
+| `ot` | `1`? | **One tap.** The v3 button map below. Absent: the v2 map |
+| `mm` | string? | Station memo of the cursor set, sent in REST · next exercise **and in GO · intro**, at most 24 characters, cut at a word boundary |
+| `pr` | `1`? | The set just logged is a record. The watch shows "שיא" / "PR" under the countdown |
+| `nr` | number? | Rest states only: the reps of the GO target (`goValues`, §2.5), so the watch can switch from REST to GO locally and show what START would log |
+| `gn` | number? | Rest states only: the set number of the logged set, for "סט 2 · נרשמו 8" |
 
-- **New watch → phone command:** `{t:'cmd', c:'log', rv, sk}`, sent only when the last `state` had `ot`.
-- **Compatibility.** A v2 watch ignores `ot`, `mm` and `pr` and sends `start` / `finish`, which the phone maps
-  to `TAP`: two presses, as today. A v2 phone never sends `ot`, so a v3 watch keeps the v2 map.
+The v2 keys keep their meaning: in rest, `r` is the logged set's reps and `w` is the cursor set's load.
+
+**New watch → phone commands**, sent only when the last `state` had `ot`:
+- `{t:'cmd', c:'log', rv, sk}`: LOG for the set that `sk` names. The phone turns `sk` into the set id through
+  the plan, so a log that waited behind a heart-rate batch (up to 8 s, V3 §5.1) is a no-op if the set was
+  logged meanwhile on the phone (§2.5 row 2).
+- `{t:'cmd', c:'nreps', v, rv, sk}`: the absolute reps of the GO target → `SET_NEXT {reps: v, setId}`.
+- `start`, `finish`, `reps` and `undo` keep their v2 meaning.
 
 **Watch button map with `ot`** (manual pace):
 
-| Button | REST / GO | WORKING (hold) | DONE |
+| Button | REST (watch countdown running) | GO (countdown at 0, or phase `ready`) | WORKING (a set or a hold) | DONE |
+|---|---|---|---|---|
+| START (the one-press path) | `log` (rest cut short) | `log`. **Except** the workout's first set (`ph = ready` and `sd = 0`): `start`, the way Garmin's START begins an activity | `finish` | confirm end (as today, `pressStart` → `confirmEnd`) |
+| BACK / LAP, short (the Garmin rhythm) | `start`: LAP in a rest means "start the next set" | `start` | `finish`: LAP in a set means "end the set" | nothing; shows "ביטול: החזקת BACK" / "Undo: hold BACK" for 2 s |
+| UP / DOWN | `reps` ±1 of the **logged** set (absolute); the screen says "סט 2 · נרשמו 7" | `nreps` ±1 of the **GO target** (absolute, with `sk`); the screen says "סט 3/4 · 80×7" | hold: `hold` per V3 §5.4 | — |
+| long BACK | menu; its first item is "ביטול סט אחרון" / "Undo last set" → `undo` | same | same | same |
+
+- **Why both buttons.** In Garmin's Strength activity, LAP ends a set and LAP again ends the rest [reported].
+  Mapping LAP to `start` / `finish` keeps that rhythm exactly: two presses per set, each set logged once,
+  and an exact set start time (§2.7). START gives the one-press path. With v2's BACK = undo, the Garmin
+  rhythm would undo two sets per set. With LAP = log it would log two sets per set. So neither short press
+  undoes anything, and undo moves to the menu.
+- **After START (`log`)** the watch shows "✓ נרשם" / "✓ Logged" over the GO screen, and ignores START and
+  LAP until a `state` with a newer `rv` arrives, or 8 s pass (then it asks for the state, as today).
+- **After LAP (`start`)** it shows WORKING at once, as v2 does for START.
+- **First-run hint**, shown once (watch storage key `otHint`), on the first `state` with `ot`:
+
+  | he | en |
+  |---|---|
+  | START = סט בוצע | START = set done |
+  | LAP = התחלה / סיום סט | LAP = start / end set |
+  | החזקת BACK = ביטול | Hold BACK = undo |
+
+- **Without `ot`** (a v3 watch with a v2 phone) the v2 map stays: START starts and finishes, BACK undoes.
+- Auto pace (V3 §9.6) keeps its own map.
+
+**Watch screens.** The UI strings follow the watch's own language (`resources-heb`); the exercise names
+follow `watchLanguage` (English by default until D15, P4). The set is always "סט 3/4" / "Set 3/4", and the
+load is the compact "80×8", the same as the card's collapsed hero.
+
+| State | he | en | Vibration |
 |---|---|---|---|
-| START | `log` | `finish` | — |
-| UP / DOWN | reps ±1 of the logged set (`reps`, absolute value; as today) | — | — |
-| BACK | `undo` | `undo` | `undo` |
-| long BACK | menu | menu | menu |
-
-Auto pace (V3 §9.6) keeps its own map.
-
-**Watch screens.** The text follows `watchLanguage`; English is the default.
-
-| State | en | he | Vibration |
-|---|---|---|---|
-| REST | big "1:23"; "Next: Set 3 · 80x8"; memo line | big "1:23"; "הבא: סט 3 · 80×8"; memo line | none |
+| REST | big "1:23"; "הבא: סט 3/4 · 80×8"; "סט 2 · נרשמו 8"; memo line | big "1:23"; "Next: Set 3/4 · 80x8"; "Set 2 · 8 logged"; memo line | none |
 | REST · last 10 | digits turn yellow | same | **none** (exactly one buzz per rest) |
-| GO | "GO"; "Set 3 · 80x8"; small "+0:42" when late | "עכשיו"; "סט 3 · 80×8"; "+0:42" | **1 long** at the rest end, only while the watch app is open (route NONE, §4.10) |
-| WORKING (hold) | "0:23"; "Hold 2/3" | "0:23"; "החזקה 2/3" | per V3 §9.5 |
-| logged, record | "PR" under the countdown for the whole rest | "שיא" | none |
-| DONE | "Done · 32 sets" | "הושלם · 32 סטים" | as today |
+| GO | "עכשיו"; "סט 3/4 · 80×8"; memo line on the first set of an exercise; small "עברו 0:42" when late | "NOW"; "Set 3/4 · 80x8"; memo; "+0:42" | **1 long** at the rest end, only while the watch app is open (route NONE, §4.10) |
+| GO, just logged | "✓ נרשם" | "✓ Logged" | none |
+| WORKING (a set, from LAP) | "0:23"; "סט 3/4 · 80×8" | "0:23"; "Set 3/4 · 80x8" | none |
+| WORKING (hold) | "0:23"; "החזקה 2/3" | "0:23"; "Hold 2/3" | per V3 §9.5 |
+| logged, record | "שיא" under the countdown for the whole rest | "PR" | none |
+| DONE | "הושלם · 32 סטים" | "Done · 32 sets" | as today |
 
 The watch never sends Hebrew into FIT (V3 §5.6). Hebrew appears only on the watch display.
 
 ### 2.9 Timed holds and auto pace (phase 4)
 
-- **Manual holds** (`logType: 'duration'`, manual pace) take two taps:
-  - GO shows `▶ התחלת החזקה`, and LOG starts the hold;
+- **Manual holds** (`logType: 'duration'`, manual pace) take two actions:
+  - GO shows `▶ התחלת החזקה`, and LOG starts the hold (LAP on the watch does the same);
   - WORKING shows `■ סיום החזקה`, and LOG ends it.
-  
+
   The WORKING hero counts down to the target if there is one, and up otherwise.
 - **Auto pace** (V3 §9.4): `AUTO`, `PAUSE`, `RESUME` and `SET_HOLD` are unchanged. LOG in auto pace is the
   same as `TAP` (DOWN on the watch in auto pace still sends `finish` / `start`, V3 §5.4). Quiet rests show
   as REST with no alert. The card shows `[השהיה] [דילוג]` (V3 §9.4 item 7); a pause is WORKING · paused.
+- `ae` / `as` (V3 §5.4) already carry `sk` and are applied only on that set, the same rule as LOG.
 
 ### 2.10 The live ACTIVITY and the standalone rest TIMER
 
-These are separate machines with their own cards (§4.16, §4.17). They share the colours and icons.
+These are separate machines with their own cards (§4.16, §4.17). They share the colours, icons and the
+CLASSIC / LIVE choice (§4.2).
 
-| Machine | States | Hero | Icon | Chip |
+| Machine | States | Hero | Icon | Chip (LIVE) |
 |---|---|---|---|---|
-| Live activity (V3 §6.5: tennis, run, treadmill, jump rope, other) | RUNNING → PAUSED ↔ RUNNING → ENDED; CHECK ("Still going?") at the type's `maxMin` | elapsed active time | activity glyph; pause | elapsed chronometer; frozen time when paused |
+| Live activity (V3 §6.5: tennis, run, treadmill, jump rope, other) | RUNNING → PAUSED ↔ RUNNING → ENDED; CHECK ("Still going?") at the time of §4.16 | elapsed active time | activity glyph; pause | elapsed chronometer; frozen time when paused |
 | Rest timer (classic view's RestDock) | COUNTING → PAUSED ↔ COUNTING → OVER (alert) | time left | hourglass; pause; play when over | countdown; frozen time when paused |
 
-When a lifting session and an activity are both live, only the session card **requests promotion**, so only
+When a lifting session and an activity are both live, only the session card may request promotion, so only
 one chip shows.
 
 ---
@@ -351,40 +489,45 @@ one chip shows.
 
 ### 3.1 Layout grid and sizes
 
-Each zone keeps its place in every state, so the thumb learns one layout.
+Each zone keeps its place in every state, so the thumb learns one layout. Heights in CSS px.
 
 | Zone (top → bottom) | 412 × 915 | 360 × 780 | Notes |
 |---|---|---|---|
-| Top bar | 48 | 48 | `⌄` minimise at the end (left in RTL); "A · 23:41 · 11/32" at the start. The `⋯` menu moves to the bottom row |
+| Top bar | 48 | 48 | Start side: "A · 23:41 · 11/32" (under 400 px wide: "23:41 · 11/32"). End side: `⌄` minimise, then in phase 2b the **HR chip** "♥ 128" (32 px tall, filled by zone colour, a11y label "דופק 128, אזור 3"; dim "♥ –" when the last sample is older than 15 s; hidden without watch data), then the **live kcal** "212 קק״ל" (hidden until a `kc` arrives; under 400 px wide it moves to the recovery line). Width at 412: 145 + 48 + 64 + 72 + 3 × 8 = 353 ≤ 380 px. At 360: 110 + 48 + 64 + 2 × 8 = 238 ≤ 328 px. The `⋯` menu is in the bottom row |
+| Watch strip (2b) | 32 | 32 | Only while recording is expected (`garminRecord`) and no `hello` has arrived: "כדי להקליט, צריך לפתוח את ספוטר בשעון" (V3 row 17). After `rec failed`: "ההקלטה בשעון נכשלה". Tap: the watch help sheet |
 | Workout progress | 4 | 4 | one tick per set, filled when done |
-| Exercise block | 54 (24 px name, at most 2 lines, + 18 px "סט 3 מתוך 4 ●●◐○") | 46 (one line) | REST · next exercise replaces it with the "exercise complete" line |
-| State label | 22 | 20 | "מנוחה" / "מתכוננים" / "עכשיו" / "החזקה"; GO uses a green pill |
+| Exercise block | 54 (24 px name, at most 2 lines, + 18 px "סט 3 מתוך 4 ●●◐○") | 46 (one line) | REST · next exercise replaces it with the "exercise done" line |
+| State label | 22 | 20 | "מנוחה" / "עוד רגע" / "עכשיו" / "החזקה"; GO uses a green pill |
 | **Hero** | **REST 164 / GO 107** | **REST 140 / GO 94** | REST: `clamp(120px, min(40vw, 18vh), 168px)`. GO: fitted to width (§3.4) |
 | Time bar | 8 | 8 | REST and WORKING only |
 | Sub-line | 26 | 24 | REST "הבא: 80 ק״ג × 8 · בפעם הקודמת 80 × 7"; GO "בפעם הקודמת 80 × 7" |
+| Recovery (2b, REST only) | 22 + 24 | 22 + 24 | "התאוששות ♥ 142 ← 118 · עד עכשיו 212 קק״ל" (B10) and a 3-minute HR sparkline (V3 row 18) |
 | Rest pills | 52 | 48 | `[פחות 15 שנ׳] [עוד 30 שנ׳]`; GO · late shows `[עוד 30 שנ׳]` only |
 | Logged card | 64 | 56 | REST only (and GO after a 0 s transition): "✓ סט 2 נרשם · 80 ק״ג × [−] 8 [+]" |
 | **Primary button** | **`clamp(176px, 26vh, 240px)` → 238** | **→ 203** | full width minus 2 × 16 px; 28 px label, 18 px sub-label |
-| Utility row | 56 | 56 | RTL: `↶ ביטול` on the right, `פרטים ⌃` in the middle, `⋯ עוד` on the left; each target ≥ 56 × 88 px |
+| Utility row | 56 | 56 | RTL: `↶ ביטול` on the right, `פרטים ⌃` in the middle, `⋯ עוד` on the left; each target ≥ 56 × 88 px. For 4 s after any step the **whole row** is one undo button with the caption (§3.8) |
 
-- **Shrinking order** when the viewport is short (large font, split screen):
+- **Shrinking order** when the viewport is short (large font, split screen, Garmin rows):
   1. the primary button shrinks to 176 px;
-  2. then the hero shrinks to 120 px;
-  3. then the sub-line hides.
-  
+  2. the sparkline hides;
+  3. the hero shrinks to 120 px;
+  4. the sub-line hides;
+  5. the recovery line hides;
+  6. the watch strip becomes a `⌚!` chip in the top bar.
+
   Nothing else shrinks, and nothing scrolls.
 - **Side gutters** are 16 px, with no horizontal scroll.
 - **The 3D figure** is no longer drawn behind any number. It lives in Details (`פרטים ⌃`).
 
 ### 3.2 Wireframes
 
-**REST, 412 × 915, dark**
+**REST, 412 × 915, dark** (phase 2b rows marked)
 
 ```
 ┌────────────────────────────────────────────┐
-│ ⌄                      A · 23:41 · 11/32   │  48  top bar
+│ ⌄ (♥ 128) 212 קק״ל     A · 23:41 · 11/32   │  48  top bar; HR chip in zone colour (2b)
 │ ▰▰▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱             │   4  sets done
-│                         לחיצת חזה במוט     │  30  24 px
+│            לחיצת חזה במוט על ספסל שטוח     │  30  24 px, at most 2 lines
 │                       סט 3 מתוך 4  ●●◐○    │  24  18 px
 │                                    מנוחה   │  22  state label, ink-2
 │                                            │
@@ -392,7 +535,8 @@ Each zone keeps its place in every state, so the thumb learns one layout.
 │                                            │
 │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━──────────────  │   8  yellow, fills from the start side
 │       הבא: 80 ק״ג × 8 · בפעם הקודמת 80 × 7  │  26  18 px
-│                         ♥ 142 → 118        │  (2b) recovery line, only with the watch
+│                    התאוששות ♥ 142 ← 118    │  22  (2b) recovery line
+│  ▁▂▃▅▇▆▅▄▃▂▂▁                              │  24  (2b) 3-minute sparkline
 │  ( פחות 15 שנ׳ )            ( עוד 30 שנ׳ )  │  52  pills, ≥ 16 px apart
 │ ┌────────────────────────────────────────┐ │
 │ │  [+]  8  [−]  × 80 ק״ג · ✓ סט 2 נרשם    │ │  64  logged card: reps inline, tap = weight
@@ -407,23 +551,24 @@ Each zone keeps its place in every state, so the thumb learns one layout.
 └────────────────────────────────────────────┘
 ```
 
-**REST, 360 × 780, dark** (the exercise name is one line, and the hero is 140 px)
+**REST, 360 × 780, dark** (the exercise name is one line, the hero is 140 px, kcal moves to the recovery line)
 
 ```
 ┌──────────────────────────────────────┐
-│ ⌄                A · 23:41 · 11/32   │
+│ ⌄ (♥ 128)            23:41 · 11/32   │
 │ ▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱           │
-│     לחיצת חזה במוט · סט 3 מתוך 4 ●●◐○ │  one line, ellipsised name
+│  לחיצת חזה במוט על ספ… · סט 3 מתוך 4 │  one line; the name is ellipsised, the set is kept
 │                              מנוחה   │
 │               1:23                   │ 140
 │ ━━━━━━━━━━━━━━━━━━━━━━━────────────   │
-│      הבא: 80 ק״ג × 8 · בפעם הקודמת 80 × 7 │
+│   הבא: 80 ק״ג × 8 · בפעם הקודמת 80 × 7 │
+│ התאוששות ♥ 142 ← 118 · עד עכשיו 212 קק״ל │  (2b)
 │ ( פחות 15 שנ׳ )        ( עוד 30 שנ׳ )  │  48
 │ ┌──────────────────────────────────┐ │
 │ │ [+]  8  [−]  × 80 ק״ג · ✓ סט 2    │ │  56
 │ └──────────────────────────────────┘ │
 │ ┌──────────────────────────────────┐ │
-│ │            ✓ סט 3 בוצע           │ │ 203
+│ │            ✓ סט 3 בוצע           │ │ 203 → 176 first when short
 │ │             80 ק״ג × 8           │ │
 │ └──────────────────────────────────┘ │
 │ ⋯ עוד        פרטים ⌃       ↶ ביטול   │  56
@@ -431,27 +576,28 @@ Each zone keeps its place in every state, so the thumb learns one layout.
 ```
 
 **REST · last 10 seconds.** The same layout with only these changes:
-- the state label reads "מתכוננים" / "Get ready";
+- the state label reads "עוד רגע" / "Almost time";
 - in **dark** mode the hero digits and the bar turn `--focus` yellow;
-- in **light** mode the digits stay ink, and the bar thickens to 12 px with a `--day-b` yellow fill and the
+- in **light** mode the digits stay ink, the bar thickens to 12 px with a `--day-b` yellow fill, and the
   label becomes a yellow pill. Yellow text on a light background would fail contrast;
 - one light haptic on entry. When motion is allowed, the bar pulses once per second.
 
-**GO, 412 × 915** (rest over, or the first set). This is the only screen with a green fill.
+**GO, 412 × 915** (rest over). This is the only screen with a green fill. The hero is drawn in visual
+order: 80 sits on the right in Hebrew.
 
 ```
 ┌────────────────────────────────────────────┐
-│ ⌄                      A · 26:03 · 11/32   │
+│ ⌄ (♥ 131) 230 קק״ל     A · 26:03 · 11/32   │
 │ ▰▰▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱             │
-│                         לחיצת חזה במוט     │
+│            לחיצת חזה במוט על ספסל שטוח     │
 │             ( סט אחרון ) סט 4 מתוך 4 ●●●◐   │  the "סט אחרון" pill only on the last set
 │                               ( ▶ עכשיו )  │  green pill, ink text
 │                                            │
 │        8        ×        80                │ 107  GO hero: the target, fitted to width
 │      חזרות               ק״ג               │  20  unit captions, 16 px, ink-2
-│                ✎ שינוי                     │  32  tap → AdjustSheet for this set
+│                ✎ שינוי                     │  32  tap → AdjustSheet for THIS set (SET_NEXT)
 │                   בפעם הקודמת 80 × 7       │  26
-│                  המנוחה נגמרה לפני 0:42    │  24  only when late (count-up, 1 Hz)
+│                   0:42 מאז סוף המנוחה      │  24  only when late (count-up, 1 Hz)
 │                             ( עוד 30 שנ׳ ) │  52  only when late
 │ ┌████████████████████████████████████████┐ │
 │ │██████████████ ✓ סט 4 בוצע ██████████████│ │ 238  --go fill, --go-ink text
@@ -461,44 +607,49 @@ Each zone keeps its place in every state, so the thumb learns one layout.
 └────────────────────────────────────────────┘
 ```
 
+**GO · started** (a reps set started with LAP on the watch): the same screen, with "0:23 מתחילת הסט" in the
+late line's place and no `עוד 30 שנ׳`.
+
 **REST · next exercise** (the "walk to the station" card)
 
 ```
 ┌────────────────────────────────────────────┐
-│ ⌄                      A · 31:10 · 16/32   │
+│ ⌄ (♥ 118)              A · 31:10 · 16/32   │
 │ ▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱             │
-│   ✓ לחיצת חזה הושלמה · 4/4 · 2,560 ק״ג נפח  │  26  success colour; replaces the exercise block
+│   ✓ התרגיל הושלם · לחיצת חזה במוט על ספ…   │  26  success colour; replaces the exercise block
+│                  4/4 · 2,560 ק״ג נפח       │
 │                                    מנוחה   │
 │                  1:58                      │ 140  hero at 0.85×
 │ ━━━━━━━━━━━━━━━━━━────────────────────────  │
 │ ┌─ הבא ──────────────────────────────────┐ │
-│ │                       פרפר אחורי בכבל   │ │  24 px semibold
+│ │                       פרפר הפוך בפולי   │ │  24 px semibold
 │ │            סט 1 מתוך 4 · 15 ק״ג × 12    │ │  18 px
 │ │        [ מושב 3 ]   [ גובה פולי 14 ]    │ │  memo chips, 20 px, raised
 │ └────────────────────────────────────────┘ │ 120
 │  ( פחות 15 שנ׳ )            ( עוד 30 שנ׳ )  │
 │ ┌────────────────────────────────────────┐ │
-│ │ [+] 8 [−] × 80 ק״ג · ✓ לחיצת חזה · סט 4 │ │  the card names the OLD exercise
+│ │ [+] 8 [−] × 80 ק״ג · ✓ לחיצת חזה · סט 4 │ │  the logged card names the OLD exercise
 │ └────────────────────────────────────────┘ │
 │ ┌────────────────────────────────────────┐ │
-│ │       ✓ סט 1 בוצע · 15 ק״ג × 12         │ │ shrinks first (to 176)
+│ │       ✓ סט 1 בוצע · 15 ק״ג × 12         │ │  shrinks first (to 176)
 │ └────────────────────────────────────────┘ │
 │ ⋯ עוד           פרטים ⌃          ↶ ביטול   │
 └────────────────────────────────────────────┘
 ```
 
-- **GO · intro** (the first set of an exercise) keeps the station card between the state pill and the hero
-  until the set is logged.
+- **GO · intro** (the first set of an exercise, from `ready` or from a rest) keeps the station card between
+  the state pill and the hero until the set is logged.
 - **No memo:** the card shows the name and the set line only.
-- **No memo and the exercise was never done before:** the card adds "הגדרה: פרטים ⌃" / "Setup: Details ⌃".
+- **No memo and the exercise was never done before:** the card adds "איך לכוון את המכשיר? פרטים ⌃" /
+  "How to set up the machine? Details ⌃".
 
 **WORKING (timed hold).** The colours are neutral: no yellow and no green.
 
 ```
-│                        פלאנק · החזקה 2/3   │
+│                        החזקה 2/3 · פלאנק   │
 │                                    החזקה   │
 │                  0:23                      │ hero: counts down to the target (up if none)
-│ ━━━━━━━━━━━━━━━━━━━━━━━━━━──────────────    │ ink-2 bar
+│ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━──────────────  │ ink-2 bar
 │                               יעד 0:45     │
 │ ┌────────────────────────────────────────┐ │
 │ │              ■ סיום החזקה              │ │ tonal
@@ -529,19 +680,27 @@ Each zone keeps its place in every state, so the thumb learns one layout.
 5. "רשימת התרגילים" / "Exercise list"
 6. "סיום אימון" / "End workout", in red
 
-**DONE**
+Replace and Later are undoable (§3.8), so a mis-tap between items 1 and 2 costs one undo.
+
+**DONE** (phase 2b rows marked)
 
 ```
 ┌────────────────────────────────────────────┐
 │                       ✓ אימון A הושלם      │ 28 px; with skips: amber icon, "האימון נגמר"
 │          אימון שלישי השבוע · 2 שיאים חדשים  │ 18 px
-│      32 סטים  ·  58 דק׳  ·  4,140 ק״ג (+3 %) │ 22 px tabular
+│          32 סטים  ·  58 דק׳  ·  4,140 ק״ג  │ 22 px tabular
+│                3 % יותר מאימון A הקודם     │ 16 px ink-2
+│    דופק ממוצע 131 · מרבי 168 · 380 קק״ל (Garmin) │ (2b) 16 px, V3 row 19
+│                          ● מקליט בשעון     │ (2b) recording status until the save
 │ ┌ [+] 14 [−] × 40 ק״ג · ✓ סט 4 נרשם ──────┐ │ last-set correction
 │ ┌████████████ שמירה וסיום ████████████████┐ │ green, 64 px
 │                    חזרה לסטים שדולגו        │ only with skips
 │          (with skips: "סטים שדולגו לא יישמרו") │
 └────────────────────────────────────────────┘
 ```
+
+After the save, the recording outcome from V3 row 19 ("נשמר ב-Garmin Connect", "נשמר בשני חלקים",
+"ההקלטה בשעון נכשלה", "לא הוקלט בשעון") shows on the session summary, which V3 owns.
 
 ### 3.3 Colour per state
 
@@ -571,7 +730,7 @@ card uses these exact pairs (§4.4), so the app and the card match.
 | GO hero | `heroFontPx(label, widthPx)`, at most 112 px | 700 | pure function in `view.ts`: `min(112, width / emWidth(label))`, where `emWidth` = 0.58 per digit + 0.30 per dot + 0.70 for "×" + 0.5 gap |
 | GO units | 16 px | 500 | "ק״ג" / "kg", "חזרות" / "reps", "לכל יד" / "per hand" from the weight mode; the hero's parts come from `heroLoadParts(step, locale)` → `{num, unit, reps}`, a sibling of the existing `weightLabel` logic |
 | Exercise name | 24 px | 600 | at most 2 lines (1 at 360 px) |
-| Sub-line, previous, late | 18 px | 400 | ink-2 |
+| Sub-line, previous, late, recovery | 18 px (recovery 16 px) | 400 | ink-2 |
 | Primary label / sub-label | 28 / 18 px | 700 / 500 | |
 | Utility row | 16 px | 500 | icons 24 px |
 
@@ -582,10 +741,10 @@ Nothing the owner needs during a set is smaller than 16 px.
 | Event | Visual | Time | Haptic (app visible) | Sound |
 |---|---|---|---|---|
 | LOG | the button morphs into a check; the set dot fills with a small pop; the bar resets | 240 ms | success (2 short) | none |
-| REST → REST · last 10 | colour and label swap; bar pulse at 1 Hz | 120 ms | light, once | none, unless `guidedTicks` (3-2-1) is on |
+| REST → REST · last 10 | colour and label swap; bar pulse at 1 Hz | 120 ms | light, once | none |
 | REST → GO | crossfade; green sweeps into the button from the start side | 240 ms | heavy, once | the existing A5-A5-E6 cue if `restSound` (QUIET route, §4.10) |
 | Record (after the plausibility check) | the logged card gets the `--pr` border and "שיא חדש · …"; the label pops | 360 ms | heavy, then success 150 ms later | two-note rising chime if `restSound` |
-| Exercise complete | the "✓ … הושלמה" line slides in | 240 ms | none extra | none |
+| Exercise done | the "✓ התרגיל הושלם · …" line slides in | 240 ms | none extra | none |
 | Undo | reverse crossfade | 120 ms | light | none |
 | Steppers, chips | — | — | selection | none |
 | DONE | crossfade | 360 ms | success | the existing finish cue |
@@ -594,39 +753,50 @@ Nothing the owner needs during a set is smaller than 16 px.
 - **Timers:** digits never roll; the countdown updates once per second.
 - **Audio focus:** cues use WebAudio and never take exclusive audio focus, so the music keeps playing.
 - **Settings:** haptics follow `restVibration`, and sounds follow `restSound`.
+- **Logs from the shade or lock screen** get their haptic from native (§4.7), since the app is not visible.
 
 ### 3.6 Moments
 
 - **Logged.** The logged card shows the set as logged for the whole rest, with the reps stepper inline. If the
-  set beats last time, it adds one line:
+  set beats last time, it adds one line, and the card's collapsed text says the same (§4.6):
   - "חזרה אחת יותר מהפעם הקודמת" / "One rep more than last time";
   - "%d חזרות יותר מהפעם הקודמת" / "%d more reps than last time";
   - "%s ק״ג יותר מהפעם הקודמת" / "%s kg more than last time".
 - **Record.** Records use the app's existing rules, and are evaluated only on plausible or confirmed values.
   - The card turns `--pr` with "שיא חדש · 82.5 ק״ג × 8" / "New record · 82.5 kg × 8".
-  - The card's text line uses the same copy (§4.6), and the watch gets `pr: 1`.
-- **Exercise complete.** It shows only in REST · next exercise: "✓ לחיצת חזה הושלמה · 4/4 · 2,560 ק״ג נפח" /
-  "✓ Bench press done · 4/4 · 2,560 kg volume".
-- **Last set.** The pill "סט אחרון" / "Last set" appears in GO, and the card title says "סט אחרון · 4/4".
-- **Superset or drop set.** A 0 s transition goes straight to GO, labelled "סופרסט · 2/2 · בלי מנוחה" /
-  "Superset · 2/2 · straight on". The logged card stays so the set can be corrected. It never shows overtime.
+  - The notification's collapsed text reads "סט 2 נרשם · שיא חדש", and the watch gets `pr: 1`.
+- **Exercise done.** It shows only in REST · next exercise: "✓ התרגיל הושלם · לחיצת חזה במוט על ספסל שטוח ·
+  4/4 · 2,560 ק״ג נפח" / "✓ Exercise done · Barbell Bench Press · 4/4 · 2,560 kg volume". "התרגיל" is
+  masculine, so the line agrees with every exercise name.
+- **Last set.** The pill "סט אחרון" / "Last set" appears in GO, and the card title says "עכשיו: סט אחרון 4/4".
+- **Superset.** A 0 s transition goes straight to GO, labelled "סופרסט · 2/2 · בלי מנוחה" / "Superset · 2/2 ·
+  straight on". The logged card stays so the set can be corrected. It never shows overtime.
+- **Drop set** (the cursor set's kind is `drop`): the same, labelled "דרופ סט · בלי מנוחה" / "Drop set ·
+  straight on".
 - **Unknown weight.** Logging is never blocked. The set is logged with "—", and the logged card highlights
   "משקל לסט 1?" / "Weight for set 1?" with a `+` that opens the keypad at the planned or last weight.
+- **The week.** DONE says which workout of the week this was ("אימון שלישי השבוע"), and the delta against the
+  last workout with the same letter ("3 % יותר מאימון A הקודם"). Both also appear on the DONE card (§4.6).
 
 ### 3.7 Plausibility check
 
-`plausibility(value, ref)` is a pure function in `view.ts` with unit tests.
+`plausibility(value, ref, kind)` is a pure function in `view.ts` with unit tests.
 
-**Reference `ref`**, the first of:
-1. this exercise's previous logged set in this session;
-2. the planned weight;
-3. last session's top set;
-4. none.
+**Reference `ref`, by the set's kind** (`SetKind` is `warmup | normal | drop | failure`, `core/types.ts`):
 
-**Weight is suspect** when any of these holds:
+| Kind of the set being checked | `ref`, the first that exists | Rules applied |
+|---|---|---|
+| `normal`, `failure` | 1. the previous `normal` or `failure` set of this exercise in this session; 2. this set's planned weight; 3. last session's top working set of this exercise; 4. none | all weight rules below |
+| `warmup` | 1. this set's planned weight; 2. the exercise's first working set's planned weight | only the "too high" rules |
+| `drop` | the set it drops from (the preceding non-drop set) | suspect only when `w ≥ ref` or `w < ref / 5` |
+
+Warm-up and drop sets are never used as a reference for another set. So a 40 kg warm-up followed by an 80 kg
+first working set (planned 80) is fine, and a drop from 80 to 35 is fine.
+
+**Weight is suspect** (normal and failure sets) when any of these holds:
 - `w > ref × 1.5`;
 - `w > ref + 30 kg`;
-- `w < ref / 2` **and** `ref − w ≥ 10 kg`;
+- `w < ref / 2` **and** `ref − w ≥ 10 kg` (not for warm-ups);
 - with no `ref`: `w > 400 kg`.
 
 **Suggested weight.** The candidates are `w / 10`, `w × 10` and `w / 100`. Take the one closest to `ref`
@@ -637,8 +807,9 @@ top of the range).
 
 **When it runs:**
 - **AdjustSheet / keypad confirm:** a sheet appears before the value is committed.
-- **A value from the watch (`w`, `reps`):** the set is already logged, so the sheet opens as an edit the next
-  time the app is visible.
+- **A value from the watch or the card** (`reps`, `nreps`, `next w`): the card's weight steps are one
+  increment and never suspect. Watch values are already applied, so the sheet opens as an edit the next time
+  the app is visible.
 - **Carrying a weight forward** to later sets waits for the answer.
 
 **Copy:**
@@ -655,13 +826,16 @@ top of the range).
 
 ### 3.8 Corrections, swap, later, skip and undo
 
-- **Reps of the logged set:** the inline `[−] n [+]` on the logged card (`SET_REPS`, as today), the shade's
-  `רק 7 חזרות` (§4.7), or the watch's UP / DOWN.
-- **Weight of the logged set:** tapping the logged card opens AdjustSheet for that set.
-- **Target of the next set:** tap the GO hero or "✎ שינוי". AdjustSheet changes the pending values only.
+- **Reps of the logged set:** the inline `[−] n [+]` on the logged card (`SET_REPS` in rest, as today), the
+  shade's `סט 2: רק 7` (§4.7), or the watch's UP / DOWN in REST.
+- **Weight of the logged set:** tapping the logged card opens AdjustSheet for that set (`SET_WEIGHT` in rest).
+- **Target of the next set:** tap the GO hero or "✎ שינוי". AdjustSheet dispatches `SET_NEXT`, which changes
+  the upcoming set only (§2.5); the set just logged is never touched. The shade's weight steps on GO · intro
+  and the watch's UP / DOWN in GO do the same.
 - **Replace exercise:**
-  - The list hides exercises done today. It ranks the same primary muscle first, then the same equipment
-    available.
+  - The list pins **"חזרה ל{original}"** / **"Back to {original}"** at the top when the current slot was
+    replaced earlier in this session. Below it, the list hides exercises done today and ranks the same
+    primary muscle first, then the same equipment available.
   - The remaining sets of the current exercise switch to the new one, with the same set count, target reps
     and rest. The weight is the new exercise's last logged weight, or unknown.
   - Logged sets stay. This needs a new repository operation, `replaceSessionExercise(sessionId,
@@ -670,21 +844,29 @@ top of the range).
   (`moveSessionExerciseToEnd`), then `JUMP_TO` the next unfinished set. It is hidden on the last exercise.
 - **Plan changes:** after a replace, later or skip, JS calls `start(plan, snapshot)` again with the same
   `sessionId` (today's contract), and native resets its mirror to the new `stepIndex`.
-- **Undo:** the utility row's `↶ ביטול` shows a caption for 4 s after any step, then just "↶ ביטול". The
-  steps it can undo are LOG, the reps and weight edits, skips, `+30 s` and `−15 s`.
+- **Undo of plan changes.** Replace and Later are undo entries in the **controller**, not the machine:
+  `planUndo: { at, label, inverse }[]` (at most 5). The inverse of a replace is
+  `replaceSessionExercise(..., originalId)` for the sets not logged since; the inverse of Later is
+  `restoreSessionExerciseOrder(sessionId, previousOrder)`. Each is followed by `start(plan, snapshot)`.
+- **The undo button** undoes the newest entry of either stack (the machine's history or `planUndo`, by `at`).
+  For 4 s after any step the whole utility row is one button with the caption "↶ ביטול · סט 3 נרשם
+  מההתראה" (28 characters at 16 px is about 240 px, which fits the 380 px row); then it shows "↶ ביטול".
+  What it can undo: LOG, starts, skips, jumps, Replace and Later (§2.6).
 
 ### 3.9 Screen awake and accidental taps
 
-- **New setting `screenAwake: 'smart' | 'always' | 'off'`** (migration in §6.4).
-- **`smart`, the new default**, holds the wake lock only:
-  - in the last 15 s of a rest;
-  - for the first 60 s of GO;
-  - for the whole of WORKING;
-  - while a sheet or the keypad is open;
-  - for 10 s after any tap.
-  
-  The rest of the time the system timeout applies and the phone locks, which is the owner's normal state,
-  with the card on the lock screen.
+- **Platform fact.** `FLAG_KEEP_SCREEN_ON` keeps the screen on only while the window is visible, and the
+  system lets the screen turn off normally once the app is in the background [verified]. Nothing in it can
+  turn the screen back on after the system timeout. Turning the screen on from the background would need a
+  full-screen intent, which Android 14+ restricts to apps that pass `canUseFullScreenIntent()` [verified]:
+  not a workout card. So **no app setting can wake the phone at the rest end**. That is the job of the alert,
+  the watch buzz and the earbud chime (§4.10).
+- **New setting `screenAwake: 'smart' | 'always' | 'off'`** (migration in §6.4):
+  - `smart` (default for new installs): the screen stays on while WORKING (holds), while a sheet or the
+    keypad is open, and for 10 s after any tap. Otherwise the system timeout applies and the phone locks,
+    which is the owner's normal state, with the card on the lock screen.
+  - `always`: on for the whole of focus mode (the 1 m bench case, §1.1).
+  - `off`: the system timeout always applies.
 - **Tap guard:** the primary button ignores taps for 500 ms after the page becomes visible, and LOG follows
   the 2 s guard (§2.5). There is no proximity sensor in v3.
 
@@ -693,12 +875,13 @@ top of the range).
 | Key (`focus/strings.ts`) | he | en |
 |---|---|---|
 | stateRest | מנוחה | Rest |
-| stateGetReady | מתכוננים | Get ready |
+| stateLast10 | עוד רגע | Almost time |
 | stateGo | עכשיו | Go |
 | stateHold | החזקה | Hold |
 | nextLine | הבא: %s | Next: %s |
 | previous | בפעם הקודמת %s | Last time %s |
-| lateLine | המנוחה נגמרה לפני %s | Rest ended %s ago |
+| lateLine | %s מאז סוף המנוחה | %s since the rest ended |
+| startedLine | %s מתחילת הסט | %s since the set began |
 | primaryLog | ✓ סט %d בוצע | ✓ Set %d done |
 | primaryHoldStart | ▶ התחלת החזקה | ▶ Start hold |
 | primaryHoldEnd | ■ סיום החזקה | ■ End hold |
@@ -709,20 +892,36 @@ top of the range).
 | change | ✎ שינוי | ✎ Change |
 | lastSet | סט אחרון | Last set |
 | superset | סופרסט · %s · בלי מנוחה | Superset · %s · straight on |
-| exerciseDone | ✓ %1$s הושלמה · %2$s · %3$s ק״ג נפח | ✓ %1$s done · %2$s · %3$s kg volume |
+| dropSet | דרופ סט · בלי מנוחה | Drop set · straight on |
+| exerciseDone | ✓ התרגיל הושלם · %1$s · %2$s · %3$s ק״ג נפח | ✓ Exercise done · %1$s · %2$s · %3$s kg volume |
 | stationNext | הבא | Next |
-| stationSetup | הגדרה: פרטים ⌃ | Setup: Details ⌃ |
+| stationSetup | איך לכוון את המכשיר? פרטים ⌃ | How to set up the machine? Details ⌃ |
 | record | שיא חדש · %s | New record · %s |
 | weightUnknown | משקל לסט %d? | Weight for set %d? |
 | undo | ↶ ביטול | ↶ Undo |
 | undoCaption | ↶ ביטול · %s | ↶ Undo · %s |
-| fromWatch | (מהשעון) | (from the watch) |
-| fromNotification | (מההתראה) | (from the notification) |
+| undoLogged | סט %d נרשם | Set %d logged |
+| fromWatch | מהשעון | from the watch |
+| fromNotification | מההתראה | from the notification |
+| undoReplace | ↶ ביטול · ההחלפה | ↶ Undo · the replace |
+| undoLater | ↶ ביטול · אחר כך | ↶ Undo · Later |
+| replaceBack | חזרה ל%s | Back to %s |
 | details | פרטים | Details |
 | more | עוד | More |
 | holdLine | החזקה %1$s · יעד %2$s | Hold %1$s · target %2$s |
+| recovery | התאוששות ♥ %1$d ← %2$d | Recovery ♥ %1$d → %2$d |
+| kcalSoFar | עד עכשיו %s קק״ל | %s kcal so far |
+| hrChipA11y | דופק %1$d, אזור %2$d | Heart rate %1$d, zone %2$d |
+| watchStrip | כדי להקליט, צריך לפתוח את ספוטר בשעון | Open Spotter on the watch to record |
+| watchFailed | ההקלטה בשעון נכשלה | Watch recording failed |
+| watchRecording | מקליט בשעון | Recording on the watch |
 | doneTitle | ✓ אימון %s הושלם | ✓ Workout %s complete |
 | doneTitleSkips | האימון נגמר | Workout over |
+| doneWeek | אימון %1$s השבוע | Workout %1$s this week |
+| doneWeekN | אימון מספר %1$d השבוע | Workout %1$d this week |
+| doneDeltaMore | %1$s %% יותר מאימון %2$s הקודם | %1$s %% more than the last workout %2$s |
+| doneDeltaLess | %1$s %% פחות מאימון %2$s הקודם | %1$s %% less than the last workout %2$s |
+| doneHr | דופק ממוצע %1$d · מרבי %2$d · %3$s קק״ל (%4$s) | Avg %1$d · max %2$d · %3$s kcal (%4$s) |
 | doneLoggedSkipped | %1$d סטים נרשמו · %2$d דולגו | %1$d sets logged · %2$d skipped |
 | doneSkippedNote | סטים שדולגו לא יישמרו | Skipped sets are not saved |
 | doneSave | שמירה וסיום | Save and finish |
@@ -734,18 +933,27 @@ top of the range).
 | menuSkipExercise | דילוג על התרגיל | Skip exercise |
 | menuList | רשימת התרגילים | Exercise list |
 | menuEnd | סיום אימון | End workout |
+| effortChip | כמה קשה היה האימון ביום %s? | How hard was %s's workout? |
+| samsungTip | כדי לראות את הכרטיס עם הכפתור במסך הנעילה, צריך לבחור בסגנון ההתראות "פרטים" בהגדרות מסך הנעילה. | To see the card and its button on the lock screen, pick the "Details" notification style in the lock-screen settings. |
+| samsungTipOpen | לפתיחת ההגדרות | Open settings |
+| samsungTipOk | הבנתי | Got it |
+
+The ordinal for `doneWeek` (he) agrees with "אימון": ראשון, שני, שלישי, רביעי, חמישי, שישי, שביעי; from 8 on,
+`doneWeekN`. English always uses the number.
 
 ### 3.11 Classic mode: minimum changes
 
 Classic mode is the list view (`WorkoutPage`).
-1. **A sticky bottom bar** "✓ סט 2 · 70 ק״ג × 10" / "✓ Set 2 · 70 kg × 10" dispatches LOG for the current
-   set, so classic is also one tap. It sits above the RestDock.
+1. **A sticky bottom bar** "✓ סט 2 · 70 ק״ג × 10" / "✓ Set 2 · 70 kg × 10" ticks the current set, so classic
+   is also one tap in the app. It sits above the RestDock.
 2. **RestDock and RestScoreboard:**
-   - they use the same `−15 s` / `+30 s` words;
+   - they use the same `פחות 15 שנ׳` / `עוד 30 שנ׳` words;
    - at 0 they turn green with "עכשיו · סט 3" and the late line, instead of disappearing;
    - the scoreboard's centre button becomes `✓ סט 3 בוצע`, and pause moves into its `⋯`.
 3. **The same plausibility sheet, record rules and strings** as focus mode (shared module).
-4. The rest-timer tool card follows §4.17.
+4. **The shade in classic mode is not one tap per set.** Classic mode has no native session mirror; its shade
+   card is the rest timer (§4.17), which can extend or end a rest but cannot log. This is the stated
+   exception to P2. The owner's default start mode is focus (`defaultStartMode: 'focus'`).
 
 Nothing else in classic changes in v3.
 
@@ -769,22 +977,28 @@ Java file to 7400–7499).
 
 | Id | What | Owner |
 |---|---|---|
-| 7401 | the workout card (ongoing while live; a normal notification at DONE) | `WorkoutNotifications` |
+| 7401 | the workout card (ongoing and the foreground-service card while live, DONE included; a normal notification after a native save) | `WorkoutNotifications` |
 | 7302 | the rest-over alert, shared with the rest timer, so the two can never double | `WorkoutNotifications` during a session, `RestTimerNotifications` otherwise |
 | 7301 | the rest-timer tool's countdown | `RestTimerNotifications` |
 | **7404** | the live-activity card (new; the critique's 7501 is outside every block) | `LiveActivityNotifications` (new) |
 | **7405** | "Still going?" (new) | `LiveActivityNotifications` |
 
 **Request codes.**
-- 7420–7428 and 7430–7431 exist today.
-- New: **7432** `REQ_LOG`, **7433** `REQ_REPS`, **7434** `REQ_PILL_LOG`, **7435** `REQ_PILL_MORE`,
-  **7436** `REQ_HOLD_END`, and **7440–7449** for the live activity.
+- 7420–7428 and 7430–7431 exist today (`REQ_PLUS` 7424, `REQ_SKIP` 7425, `REQ_UNDO` 7426, `REQ_ALARM` 7430).
+- New: **7432** `REQ_LOG`, **7433** `REQ_REPS`, **7434** `REQ_PILL`, **7435** `REQ_LOG_FEWER`,
+  **7436** `REQ_HOLD_END`, **7437** `REQ_W_DOWN`, **7438** `REQ_W_UP`, **7439** `REQ_ALERT_DISMISS`,
+  **7440–7449** the live activity, **7450** `REQ_DONE_SAVE`, **7451** `REQ_DONE_DISMISSED`.
+- **Every set-bound intent** carries `setData(Uri.parse("spotter-session://" + cmd + "/" + setId))`.
+  `Intent.filterEquals` compares the data, so each set gets its own PendingIntent under the same request
+  code. A card that is still on screen after the state moved on keeps the set id it showed, and its tap is a
+  no-op (§2.5). `FLAG_UPDATE_CURRENT` alone would rewrite the old card's extras, so it is not enough.
 
-**Channels.** A channel's importance cannot be changed after creation, which is why the v2 ids are new.
+**Channels.** A channel's importance can only be lowered after creation (`createNotificationChannel` on an
+existing channel) [verified], which is why the v2 ids are new.
 
 | Channel id | Name (he / en) | Importance | Sound / vibration | Lock screen | Notes |
 |---|---|---|---|---|---|
-| `forma_workout_session_v2` **new** | אימון פעיל / Active workout | **DEFAULT** | none / none; no badge | PUBLIC | card 7401. DEFAULT "shows everywhere, makes noise, but does not visually intrude"; without a sound it makes none [verified]. Replaces `forma_workout_session` (LOW), which is deleted |
+| `forma_workout_session_v2` **new** | אימון פעיל / Active workout | **DEFAULT** | none / none; no badge | PUBLIC | card 7401. DEFAULT ("High: makes a sound" in the UI's words) plays the channel's sound; this channel has none, so it is silent but not *silent-ranked* [verified]. Replaces `forma_workout_session` (LOW) |
 | `forma_rest_countdown_v2` **new** | טיימר מנוחה / Rest timer | DEFAULT | none / none | PUBLIC | 7301. Replaces `forma_rest_countdown` (LOW) |
 | `forma_live_activity` **new** | פעילות חיה / Live activity | DEFAULT | none / none | PUBLIC | 7404 |
 | `forma_live_activity_check` **new** | בדיקת פעילות / Activity check | DEFAULT | default sound | PUBLIC | 7405 |
@@ -795,7 +1009,13 @@ Java file to 7400–7499).
 - he: "הכרטיס של האימון: מנוחה, הסט הבא וכפתורים. בלי צליל."
 - en: "The workout card: rest, next set and buttons. No sound."
 
-### 4.2 Choosing the rendering: LIVE or CLASSIC
+**Deleting the legacy channels** (`forma_workout_session`, `forma_rest_countdown`) follows the
+`LEGACY_CHANNELS` mechanism, in `try/catch`, and only when no live card is posted on them: AOSP refuses to
+delete a channel that a running foreground-service notification uses [AOSP behaviour, not on d.a.c]. If the
+delete fails or is skipped, it is retried at the next session start. This is a recorded exception to
+DECISIONS D17 (§6.5).
+
+### 4.2 Choosing the rendering: CLASSIC or LIVE
 
 **When to decide:**
 - at session start;
@@ -806,25 +1026,38 @@ Java file to 7400–7499).
 The choice is **never** remade per update, so the card never flips style mid-rest.
 
 ```
+style = settings.notificationStyle            // 'auto' (default) | 'card' | 'live'
 if SDK_INT < 36                               → CLASSIC
-else if settings.notificationStyle == 'card'  → CLASSIC
-else if !nm.canPostPromotedNotifications()    → CLASSIC        (Live Updates off, or not supported)
-else:
-    n = buildLive(view)
-    if !n.hasPromotableCharacteristics()      → CLASSIC + log  (a builder bug; never expected)
-    post n; then check now and again after 1 s:
-        promoted = (active(7401).flags & FLAG_PROMOTED_ONGOING) != 0
-    if !promoted                              → CLASSIC for the rest of this session
+if style == 'card'                            → CLASSIC
+if style == 'auto':
+    if !AUTO_LIVE_VERIFIED                    → CLASSIC   // constant; false until AC-N3 passes (§5.2)
+    if isSamsung() && !AUTO_LIVE_SAMSUNG      → CLASSIC   // constant; false until D6 shows LIVE costs no more
+canPost = safe(() -> nm.canPostPromotedNotifications(), false)
+if !canPost && !debugForceLive                → CLASSIC   // Live Updates off, or not supported
+n = buildLive(view)
+if !safe(() -> n.hasPromotableCharacteristics(), false) && !debugForceLive
+                                              → CLASSIC + log   // a builder bug; never expected
+post n; check now and again after 1 s:
+    promoted = (active(7401).flags & Notification.FLAG_PROMOTED_ONGOING) != 0
+log once per session: canPost, promotable, promoted, SDK_INT, Build.MANUFACTURER, Build.DISPLAY
+if !promoted                                  → CLASSIC for the rest of this session
                                                 (an OEM may refuse: "OEMs can enforce additional criteria" [verified])
-    else                                      → LIVE
+else                                          → LIVE
 ```
 
-**How it is read:**
-- `FLAG_PROMOTED_ONGOING` is read by reflection from `Notification.class`, as `NotificationShotsTest` already
-  does. If the field is missing, the card counts as not promoted.
-- `hasPromotableCharacteristics()` only checks the shape of the notification, not whether the user turned
-  Live Updates off [verified]. That is why the flag check exists.
-- On 36.0 our emulator reports the promoted permission as false [pipeline], so it always takes CLASSIC there.
+- **`safe(...)`** wraps the call in `try/catch (RuntimeException | LinkageError)`, the same guard that
+  `WorkoutSessionPlugin.permissionStatus()` already uses for 36.0 builds.
+- **`FLAG_PROMOTED_ONGOING`, `hasPromotableCharacteristics()` and `canPostPromotedNotifications()`** are
+  listed for Android 16 (API 36) and higher [verified]. They are read directly behind `SDK_INT >= 36`, with
+  no reflection. `hasPromotableCharacteristics()` "doesn't check whether the user disabled Live Updates"
+  [verified], which is why the flag check exists.
+- **`isSamsung()`** is `Build.MANUFACTURER.equalsIgnoreCase("samsung")`.
+- **`debugForceLive`** is a hidden developer setting (Settings → About, tap the version 7 times → "פיתוח").
+  It posts LIVE even when `canPostPromotedNotifications()` is false, and logs what the system did. It exists
+  so D6 can tell "One UI would promote, but reports false" from "not supported" (§4.5).
+- **The two constants** are build-time switches in `WorkoutNotifications`. They are flipped only when the
+  named check passes. The final v3 APK ships with whatever has passed by then; if nothing has, auto means
+  CLASSIC on every phone.
 
 **What JS learns:**
 - `WorkoutSessionPermissions` gains `liveCard: 'promoted' | 'classic' | 'none'`, which is what is actually
@@ -833,18 +1066,23 @@ else:
 - A plugin event `'card'` fires when `liveCard` changes.
 
 **Settings rows** (§4.21):
-- "סגנון ההתראה" / "Notification style": `אוטומטי` / `Automatic` (default) or `כרטיס צבעוני` /
-  `Colour card`.
+- "סגנון ההתראה" / "Notification style": `אוטומטי` / `Automatic` (default), `כרטיס צבעוני` / `Colour card`,
+  or `עדכון חי` / `Live Update` (Android 16+ only, labelled "ניסיוני" / "Experimental" while
+  `AUTO_LIVE_VERIFIED` is false).
 - "עדכונים חיים" / "Live Updates" opens
   `Intent(Settings.ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, pkg)`
   [verified]. On `ActivityNotFoundException` it falls back to `ACTION_APP_NOTIFICATION_SETTINGS`.
 
-### 4.3 LIVE (Android 16+, promoted)
+### 4.3 LIVE (Android 16+, promoted; opt-in until verified)
+
+**Status.** Built and tested in the pipeline, but **unverified end to end**: no promoted Spotter card has been
+seen (E3). AC-N3 on an API 36.1 image, or a real Pixel on Android 16 QPR2 or later, is the gate before LIVE
+becomes any default.
 
 The Live Update requirements are met as follows [verified]:
 - the style is ProgressStyle;
 - `POST_PROMOTED_NOTIFICATIONS` is already in the manifest;
-- promotion is requested;
+- promotion is requested with `NotificationCompat.Builder#setRequestPromotedOngoing`;
 - the card is ongoing and has a title;
 - there is **no** custom content view, it is **not** colourised, it is not a group summary, and the channel
   is not IMPORTANCE_MIN.
@@ -852,29 +1090,25 @@ The Live Update requirements are met as follows [verified]:
 Promoted cards are "expanded by default" and "uncollapsible", and appear at the top of the shade, on the
 lock screen and as a status-bar chip [verified].
 
-**Builder.** The card uses the platform `Notification.Builder`, because ProgressStyle is API 36.
+**Builder.** One `NotificationCompat.Builder` with `NotificationCompat.ProgressStyle`. Both, and
+`setRequestPromotedOngoing`, shipped in androidx.core 1.17.0-alpha01 [verified], and the app pins
+`androidxCoreVersion = '1.17.0'`. No platform builder and no copied extras.
 
 ```java
-Notification.Builder b = new Notification.Builder(ctx, CH_SESSION_V2)
+NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, CH_SESSION_V2)
     .setSmallIcon(WorkoutIcons.small(view))            // §4.18
     .setContentTitle(title).setContentText(text).setSubText(sub)
     .setOngoing(true).setOnlyAlertOnce(true).setLocalOnly(true)
-    .setVisibility(Notification.VISIBILITY_PUBLIC)
-    .setCategory(Notification.CATEGORY_WORKOUT)
+    .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+    .setCategory(NotificationCompat.CATEGORY_WORKOUT)
     .setColor(color(view)).setColorized(false)
     .setContentIntent(openFocus).setDeleteIntent(dismissed(phaseKey))
     .setWhen(when).setShowWhen(showWhen).setUsesChronometer(chrono).setChronometerCountDown(countDown)
-    .setStyle(progressStyle(view));
+    .setStyle(progressStyle(view))                     // NotificationCompat.ProgressStyle
+    .setRequestPromotedOngoing(!dismissedThisSession);  // §4.13
+if (chipText != null) b.setShortCriticalText(chipText);
 addActions(b, view);                                   // §4.7
-b.addExtras(promotionExtras(ctx, chipText));           // see below
 ```
-
-**`promotionExtras`.**
-- Build a throwaway `NotificationCompat.Builder(ctx, CH_SESSION_V2)` with
-  `.setRequestPromotedOngoing(true)`, plus `.setShortCriticalText(chipText)` when the state has one.
-- Copy its `build().extras` into the platform builder.
-- No extra key is hard-coded: androidx.core 1.17 writes them, and the pipeline proves they work (s03 is
-  promoted, and s06's chip shows "סט 3").
 
 **ProgressStyle per state.**
 
@@ -889,34 +1123,31 @@ b.addExtras(promotionExtras(ctx, chipText));           // see below
 - There are no Points in v3.
 
 **Chip.** `setShortCriticalText` takes precedence, then the chronometer, which shows "as long as it is
-positive"; suggested at most 7 characters [verified].
+positive". The chip is at most 96 dp wide, and text under 7 characters always shows whole [verified].
 
 | State | Chip | How |
 |---|---|---|
 | REST | countdown "1:23" | `when = restEndsAt`, `usesChronometer`, `chronometerCountDown`, no short text |
-| GO, GO · late | "סט 3" / "Set 3" | `setShortCriticalText`; the header still counts up from `restEndsAt` |
-| GO · intro (ready) | "סט 1" / "Set 1" | short text; `showWhen(false)` |
+| GO, GO · late, GO · started | "סט 3" / "Set 3" | `setShortCriticalText`; the header counts up from `goAt` |
+| GO · intro from `ready` | "סט 1" / "Set 1" | short text; `showWhen(false)` |
 | WORKING (hold) | hold countdown "0:23" | `when = phaseStartedAt + holdSec·1000`, count-down |
 | WORKING · paused | frozen "0:23" | short text; no chronometer |
 | Timed GO | "החזקה 2" / "Hold 2" | short text |
 
-**Updates.**
-- ProgressStyle progress does not animate by itself. The card is re-posted every **5 s while the screen is
-  interactive** (`PowerManager.isInteractive()`), and once on `ACTION_SCREEN_ON` and `ACTION_USER_PRESENT`,
-  through a receiver the service registers.
-- It is also re-posted on every state change, and at `restEndsAt` from the exact alarm.
-- Nothing is re-posted while the screen is off. The chronometer in the header and the chip ticks by itself.
-- At most 12 re-posts a minute keeps well clear of the update rate limit [verified].
+**Updates** (§4.11). ProgressStyle progress does not animate by itself, so LIVE is re-posted through
+`repostCard()` every **5 s while the screen is interactive**, and once on `ACTION_SCREEN_ON` and
+`ACTION_USER_PRESENT`. Nothing is re-posted while the screen is off; the chronometer in the header and the
+chip ticks by itself.
 
 **MetricStyle** (Android 17) is **not used in v3**. It needs compileSdk 37, and the owner's phone runs
 Android 16. It is a follow-up behind `SDK_INT >= 37` (§6.6, R8).
 
-### 4.4 CLASSIC (Android 8–15, and 16+ when not promoted)
+### 4.4 CLASSIC (every Android version; the v3 default)
 
 **Builder.**
 
 ```java
-new Notification.Builder(ctx, CH_SESSION_V2)               // API 24–25: no channel; PRIORITY_DEFAULT, no sound
+Notification.Builder b = new Notification.Builder(ctx, CH_SESSION_V2)   // API 24–25: no channel; PRIORITY_DEFAULT, no sound
     .setSmallIcon(WorkoutIcons.small(view))
     .setStyle(new Notification.DecoratedCustomViewStyle())
     .setCustomContentView(collapsed(view))                 // notif_workout_collapsed.xml
@@ -932,28 +1163,44 @@ addActions(b, view);                                       // the expanded card'
 No promotion is requested: a custom view disqualifies the card anyway.
 
 **Size limits.** "Collapsed view layouts are limited to as little as 48 dp, heads-up view layouts … 88 dp,
-and expanded view layouts … 252 dp" [verified]. Both layouts are designed to those floors.
+and expanded view layouts … 252 dp" [verified]. The collapsed layout is exactly 48 dp high.
 
-**Collapsed layout** (48 dp, RTL):
+**Collapsed layout** (48 dp; `layoutDirection` follows the plan's locale; children in reading order):
 
 | Part | Size | Content |
 |---|---|---|
-| Hero, at the start | `Chronometer`, **26 dp** set with `setTextViewTextSize(COMPLEX_UNIT_DIP)` so font scale cannot overflow the 48 dp row | `android:textDirection="ltr"`, bold, tabular. REST: `setChronometer(id, base, null, true)` plus `setChronometerCountDown(id, true)`, with `base = elapsedRealtime() + (restEndsAt − now)`. GO: count-up from `restEndsAt`. Hold: countdown |
-| Middle | title 14 sp bold, 1 line; text 12 sp, 1 line; both ellipsise at the end | the short strings (§4.20) |
-| Primary pill, at the end | 36 dp tall, `setOnClickPendingIntent` → broadcast LOG | "✓ סט 3" |
-| Second pill | 36 dp tall, outlined | "עוד 30" (REST, GO · late); hidden in GO · intro and in holds |
+| 1. Hero, at the start | text size in **dp** with `setTextViewTextSize(id, COMPLEX_UNIT_DIP, …)`; bold; tabular (`fontFeatureSettings "tnum"`); `maxWidth` 72 dp | REST and holds: a `Chronometer` at 26 dp, `textDirection="ltr"` (B7); REST counts down with `setChronometer(id, base, null, true)` + `setChronometerCountDown(id, true)`, `base = elapsedRealtime() + (restEndsAt − now)`. GO: a `TextView` with the compact load "80×8" in the **paragraph direction**, so 80 sits at the start side, as in the app hero; 26 dp for ≤ 4 glyphs, 22 dp for 5–6, 18 dp for 7 or more |
+| 2. Text column (weight 1) | title 14 dp bold, 1 line; text 12 dp, 1 line; both ellipsise at the end | the collapsed strings of §4.6. In GO the text line is a horizontal `LinearLayout`: a 12 dp `Chronometer` counting up from `goAt`, then a `TextView` "מאז סוף המנוחה" |
+| 3. Pill, at the end | a `FrameLayout` **48 dp tall** (the whole row) and at least 68 dp wide carries `setOnClickPendingIntent` (`REQ_PILL`); inside it, a 40 dp tall rounded pill with 14 dp bold text | LOG: filled `ws_on_card` ink with card-colour text, "✓ סט 3". Undo (15 s after a LOG, §4.7): outlined 1.5 dp ink, transparent fill, ink text, "↶ ביטול". Hold: "▶ החזקה 2" / "■ סיום" |
+| Gaps | 6 dp between the parts | |
 
-**Expanded layout** (at most 252 dp; about 160 dp used):
+The text is sized in dp on purpose. The collapsed row can be as small as 48 dp [verified], and sp text at a
+1.3× or 2× font scale would overflow it. The expanded view uses sp.
+
+**Width budget** (content width = screen width minus about 123 dp of system margins, the app icon and the
+chevron, measured in E12; Hebrew at 14 dp bold averages about 7 dp per character, measured on the a34 title):
+
+| Screen width | Content width | Hero | Pill | Gaps | Text column | Title characters kept |
+|---|---|---|---|---|---|---|
+| 411 dp (pipeline) | 288 dp [pipeline] | REST 52 / GO ≤ 72 | 68 | 12 | REST 156 / GO ≥ 136 | REST 22 / GO ≥ 19 |
+| 384 dp (S23 Ultra, default display size) | 261 dp; One UI's wider margins about 245 dp [device] | 52 / ≤ 72 | 68 | 12 | REST 129 (113) / GO ≥ 109 (93) | REST 18 (16) / GO ≥ 15 (13) |
+| 360 dp | 237 dp | 52 / ≤ 72 | 68 | 12 | REST 105 / GO ≥ 85 | REST 15 / GO ≥ 12 |
+| any width, font scale 1.3 or 2.0 | same | same | same | same | same | same (dp sizes) |
+
+So the title keeps at least 12 characters in every state at every width. The collapsed strings put the
+changing fact first (§4.6), so what is cut is the stable part. Pipeline state s21 asserts the title view's
+width (≥ 84 dp) and the pill container's height (≥ 48 dp) at 360, 384 and 411 dp and font scales 1.0 and 1.3.
+
+**Expanded layout** (at most 252 dp; about 120 dp used):
 
 | Part | Size |
 |---|---|
-| State label | 14 sp: "מנוחה" / "עכשיו" / "החזקה" |
-| Hero chronometer | **44 dp** (dip) |
-| Title | 20 sp |
-| Text | 14 sp |
-| Bar | `ProgressBar` 8 dp (`setProgressBar`), filled with elapsed time |
+| Hero | **44 dp** (dip): the REST or hold chronometer (LTR), or the GO load (paragraph direction) |
+| Title | 16 sp bold, at most 2 lines. It starts with the state word ("הבא:", "עכשיו:", "החזקה"), so there is no separate state label |
+| Text | 14 sp, at most 2 lines |
 
-The system draws the action row below it (§4.7).
+There is no progress bar in CLASSIC: CLASSIC is re-posted only on state changes (§4.11), so a bar would go
+stale. The system draws the action row below (§4.7).
 
 **Colour.**
 - The layout root paints the state colour with `setInt(root, "setBackgroundResource", …)`: `bg_card_rest`
@@ -964,116 +1211,153 @@ The system draws the action row below it (§4.7).
 - When it is not colourised, the painted content still shows the state colour. The guide warns against
   background *images*; this is a flat colour with fixed dark text, so it reads the same in both themes.
 
+**On the lock screen** collapsed rows show no system action row (E13). Only the pill is one tap there; `+30`
+and the reps actions need the row dragged down first (§4.9).
+
 **Fallback for lock-screen taps.**
-- If device check D2 shows that the pill needs an unlock on the keyguard, switch the constant
+- If s13 or D2 shows that the pill needs an unlock on the keyguard, switch the constant
   `CLASSIC_COMPACT_ACTIONS` on.
 - The card then uses `Notification.DecoratedMediaCustomViewStyle` with **no media session** and
-  `setShowActionsInCompactView(0, 1)`, so the collapsed card shows the ✓ and +30 action icons.
-- No other change is needed [device].
+  `setShowActionsInCompactView(0, 1)`, so the collapsed card shows the system-sized icons of the first two
+  actions (`ic_action_log`, `ic_action_more30`, §4.18).
+- Whether that style without a session renders compact actions on 13+ and on One UI is [device].
 
-### 4.5 Samsung One UI 8: Now Bar and Live notifications [reported]
+### 4.5 Samsung One UI 8: Now Bar, Live notifications and the lock-screen style [reported]
 
 **What is reported:**
-- One UI 8 shows third-party Live Updates as "Live notifications" in the Now Bar and the status bar.
-- In the beta this needed the developer option "Live notifications for all apps".
-- The first third-party app in the Now Bar on stable One UI 8.0 was a delivery app (October 2025).
-- The user can turn it off per app under Settings › Notifications › Live notifications.
-- There is no official Samsung developer documentation for this; sources in §7.
+- One UI 8.0 is Android 16 (API 36.0). It shows third-party Live Updates as "Live notifications" in the Now
+  Bar and the status bar, reportedly through the Live Updates path, with a per-app toggle under Settings ›
+  Notifications › Live notifications.
+- In the beta this needed the developer option "Live notifications for all apps". The first third-party app
+  in the Now Bar on stable One UI 8.0 was a delivery app (October 2025).
+- With music playing, the Now Bar shows the player first; other items are reached by a swipe, and their
+  actions sit behind a tap to expand.
+- The lock-screen notification style can be "Details" (cards) or icons only. With icons only, a CLASSIC card
+  shows as an icon until the shade is pulled down.
+- No Samsung developer documentation was found (search on 9 December 2026); sources in §7.
 
-**What the code does.**
-- Samsung gets no special code. §4.2 handles it: if One UI promotes the card, `FLAG_PROMOTED_ONGOING` is set
-  and LIVE is used (the Now Bar shows our chip and card). Otherwise CLASSIC is used.
-- Whether a **sideloaded** app is promoted on One UI 8 is unknown [device] (§6.6, R1).
+**What the code does:**
+- **Auto means CLASSIC on Samsung** (`AUTO_LIVE_SAMSUNG = false`) until D6 shows that LIVE in the Now Bar
+  costs no more actions and seconds than CLASSIC with Spotify playing. The owner can still pick `עדכון חי`.
+- **One-time tip** (Samsung only, the first time focus mode starts): the `samsungTip` copy (§3.10) as a sheet
+  with `[לפתיחת ההגדרות]` (opens `Settings.ACTION_SETTINGS`, because no public intent opens the lock-screen
+  notification style) and `[הבנתי]`. D14 confirms the One UI 8 path and wording.
+- **`debugForceLive`** (§4.2) lets D6 see whether One UI promotes a card while
+  `canPostPromotedNotifications()` reports false. D6 records both values and the exact One UI and Android
+  version (36.0 or 36.1).
 
-**What the owner sees on the S23 Ultra:**
-- **If promoted:** the Now Bar on the lock screen shows the music and Spotter; Samsung lets the user swipe
-  between them [reported]. The chip shows in the status bar.
-- **If not promoted:** the colourised CLASSIC card shows under the media player in the shade and on the lock
-  screen, as long as the lock-screen notification style shows cards rather than icons [device].
-- **Colourising:** One UI's handling of colourised foreground-service cards is unknown [device]. The painted
-  content keeps the state colour either way.
+**What the owner sees on the S23 Ultra by default:** the colourised CLASSIC card under the media player in
+the shade, and on the lock screen as long as the lock-screen style is "Details" [device]. One UI's handling
+of colourised foreground-service cards is unknown [device]; the painted content keeps the state colour either
+way.
 
 ### 4.6 Per-state content
 
 The same strings are used in LIVE and CLASSIC unless a row says otherwise. Keys are in §4.20.
-- `{set}` is "3/4".
-- `{load}` is "80 ק״ג × 8" / "80 kg × 8"; bodyweight is "משקל גוף × 12" / "Bodyweight × 12"; a timed set is
-  "0:45".
-- `{memo}` is the step memo (§6.2).
+- `{set}` is "3/4". `{load}` is "80 ק״ג × 8" / "80 kg × 8"; bodyweight is "משקל גוף × 12" / "Bodyweight × 12";
+  a timed set is "0:45". `{hero}` is the compact load "80×8" (CLASSIC GO hero only).
+- `{exercise}` is the full name, always **last** in a line, so an ellipsis cuts the name and never the fact.
+- `{memo}` is the step memo (§6.2), inserted inside one first-strong isolate in card text (B9).
 - The plan's locale picks the resources, as today.
+- "Expanded" rows apply to LIVE and the CLASSIC expanded view; "collapsed" rows to the CLASSIC 48 dp row.
 
 **REST** (same exercise; set 2 logged with 8 reps; next set 3/4)
 
-| Field | he | en | API |
+| Field | he | en | Key / API |
 |---|---|---|---|
 | small icon | hourglass | hourglass | `ic_stat_rest` |
+| hero | countdown "1:23" | same | CLASSIC chronometer; LIVE header + chip |
 | title | הבא: סט 3/4 · 80 ק״ג × 8 | Next: set 3/4 · 80 kg × 8 | `ws_title_rest` |
-| text | לחיצת חזה · נרשמו 8 חזרות | Bench press · 8 reps logged | `ws_text_logged` (plurals; one rep: "נרשמה חזרה אחת" / "1 rep logged"); timed: `ws_text_logged_time` |
-| text, after a record | שיא חדש · 82.5 ק״ג × 8 | New record · 82.5 kg × 8 | `ws_text_pr` |
-| subtext | תרגיל 3/8 · 11/32 סטים | Exercise 3/8 · 11/32 sets | `ws_sub_progress`; phase 2b prefixes "♥ 128 · " |
-| time | countdown to `restEndsAt` | same | LIVE: header + chip; CLASSIC: hero |
+| text | נרשמו 8 חזרות · לחיצת חזה במוט על ספסל שטוח | 8 reps logged · Barbell Bench Press | `ws_text_logged` (plurals; one rep: "נרשמה חזרה אחת · …" / "1 rep logged · …"); timed: `ws_text_logged_time` |
+| text, after a record | שיא חדש · 82.5 ק״ג × 8 · לחיצת חזה במוט על ספסל שטוח | New record · 82.5 kg × 8 · Barbell Bench Press | `ws_text_pr` |
+| text, beat last time | חזרה אחת יותר מהפעם הקודמת · {exercise} | One rep more than last time · {exercise} | `ws_text_more_reps`, `ws_text_more_kg` |
+| subtext | תרגיל 3/8 · 11/32 סטים | Exercise 3/8 · 11/32 sets | `ws_sub_progress`; phase 2b prefixes "♥ 128 · "; when the watch should record and does not: "השעון לא מקליט · " (`ws_sub_norec`) |
+| collapsed title | 80 ק״ג × 8 · סט 3/4 | 80 kg × 8 · set 3/4 | `ws_c_rest_title` |
+| collapsed text | סט 2 נרשם · 8 חזרות; record: סט 2 נרשם · שיא חדש; beat: סט 2 נרשם · חזרה אחת יותר | Set 2 logged · 8 reps; Set 2 logged · new record; Set 2 logged · 1 more rep | `ws_c_logged*`. While the watch should record and does not, the first two rests show "השעון לא מקליט" / "Watch not recording" here instead |
+| pill | ✓ סט 3; for 15 s after the LOG: ↶ ביטול | ✓ Set 3; ↶ Undo | `ws_pill_log`, `ws_pill_undo` |
+| actions | ✓ סט 3 בוצע · עוד 30 שנ׳ · סט 2: רק 7 | ✓ Set 3 done · +30 s · Set 2: only 7 | §4.7; in the undo window the first one is "↶ ביטול סט 2" / "↶ Undo set 2" |
 | colour | yellow | yellow | LIVE `setColor(ws_accent)`; CLASSIC `bg_card_rest` |
-| actions | ✓ סט 3 בוצע · עוד 30 שנ׳ · רק 7 חזרות | ✓ Set 3 done · +30 s · Only 7 reps | §4.7 |
-| collapsed (CLASSIC) | "הבא: 80 ק״ג × 8" / "לחיצת חזה · סט 3/4" | "Next: 80 kg × 8" / "Bench press · set 3/4" | `ws_title_rest_short`, `ws_text_rest_short` |
 
-**REST · next exercise** (the last set of bench press is logged; the next set is the cable reverse fly)
+**REST · next exercise** (the last bench-press set is logged; the next set is the cable reverse fly)
 
 | Field | he | en |
 |---|---|---|
-| title | הבא: פרפר אחורי בכבל | Next: Cable reverse fly |
-| text | סט 1/4 · 15 ק״ג × 12 · גובה פולי 14 · מושב 3 | Set 1/4 · 15 kg × 12 · גובה פולי 14 · מושב 3 |
-| reps action | רק 7 חזרות (refers to the logged bench-press set) | Only 7 reps |
-| collapsed | "הבא: פרפר אחורי בכבל" / "15 ק״ג × 12 · גובה פולי 14" | "Next: Cable reverse fly" / "15 kg × 12 · גובה פולי 14" |
+| title | הבא: פרפר הפוך בפולי | Next: Cable Reverse Fly |
+| text | 15 ק״ג × 12 · סט 1/4 · גובה פולי 14 · מושב 3 | 15 kg × 12 · set 1/4 · גובה פולי 14 · מושב 3 |
+| collapsed title | פרפר הפוך בפולי | Cable Reverse Fly |
+| collapsed text | גובה פולי 14 · מושב 3 (no memo: 15 ק״ג × 12 · סט 1/4) | the memo (no memo: 15 kg × 12 · set 1/4) |
+| pill | ✓ סט 1 | ✓ Set 1 |
+| actions | ✓ סט 1 בוצע · עוד 30 שנ׳ | ✓ Set 1 done · +30 s |
 
-Everything else is as in REST.
+There is **no reps action** here: it would change the bench-press set from a card about the fly. The app's
+logged card, which names the old exercise, does that. Everything else is as in REST.
 
-**GO** (rest over)
+**GO** (rest over, same exercise)
 
-| Field | he | en | API |
+| Field | he | en | Key / API |
 |---|---|---|---|
 | small icon | play | play | `ic_stat_go` |
-| title | זמן לסט 3/4 · 80 ק״ג × 8 | Time for set 3/4 · 80 kg × 8 | `ws_title_go` |
-| title, last set | סט אחרון · 4/4 · 80 ק״ג × 8 | Last set · 4/4 · 80 kg × 8 | `ws_title_go_last` |
-| text | לחיצת חזה · המנוחה נגמרה | Bench press · Rest over | `ws_text_go_late` |
-| text, superset | סופרסט · 2/2 · בלי מנוחה | Superset · 2/2 · straight on | `ws_text_go_superset` |
+| hero | CLASSIC: the load "80×8"; LIVE: the header counts up from `restEndsAt` | same | |
+| title | עכשיו: סט 3/4 · 80 ק״ג × 8 | Now: set 3/4 · 80 kg × 8 | `ws_title_go` |
+| title, last set | עכשיו: סט אחרון 4/4 · 80 ק״ג × 8 | Now: last set 4/4 · 80 kg × 8 | `ws_title_go_last` |
+| text | CLASSIC: [0:42] מאז סוף המנוחה · {exercise}; LIVE: המנוחה נגמרה · {exercise} | [0:42] since the rest ended · {exercise}; Rest over · {exercise} | `ws_text_go_since` (after the chronometer view), `ws_text_go_late` |
+| text, superset / drop | סופרסט · 2/2 · בלי מנוחה · {exercise} / דרופ סט · בלי מנוחה · {exercise} | Superset · 2/2 · straight on · {exercise} / Drop set · straight on · {exercise} | `ws_text_go_superset`, `ws_text_go_drop` |
+| text, started (LAP) | CLASSIC: [0:23] מתחילת הסט · {exercise}; LIVE: הסט התחיל · {exercise} | [0:23] since the set began · {exercise}; Set started · {exercise} | `ws_text_go_started*` |
 | subtext | as REST | | |
-| time | counts **up** from `restEndsAt` | same | LIVE header; CLASSIC hero |
-| chip | סט 3 | Set 3 | `ws_chip_go` |
+| collapsed title | עכשיו: סט 3/4 | Now: set 3/4 | `ws_c_go_title` |
+| collapsed text | [0:42] מאז סוף המנוחה; superset: סופרסט · בלי מנוחה; drop: דרופ סט · בלי מנוחה; started: [0:23] מתחילת הסט | the same in English | `ws_c_go_*` |
+| chip (LIVE) | סט 3 | Set 3 | `ws_chip_go` |
+| pill | ✓ סט 3 | ✓ Set 3 | |
+| actions | ✓ סט 3 בוצע · ✓ רק 7 חזרות · עוד 30 שנ׳ | ✓ Set 3 done · ✓ Only 7 reps · +30 s | `+30 s` from GO sets `restEndsAt = now + 30 s` → back to REST. Not on superset, drop or started |
 | colour | green | green | LIVE `setColor(ws_go)`; CLASSIC `bg_card_go` |
-| actions | ✓ סט 3 בוצע · עוד 30 שנ׳ · רק 7 חזרות | ✓ Set 3 done · +30 s · Only 7 reps | `+30 s` from GO sets `restEndsAt = now + 30 s` → back to REST |
-| collapsed (CLASSIC) | "עכשיו: 80 ק״ג × 8" / "לחיצת חזה · סט 3/4" | "Now: 80 kg × 8" / "Bench press · set 3/4" | `ws_title_go_short` |
+
+`✓ רק 7 חזרות` logs **set 3** with 7 reps (`log {id: set 3, r: 7}`): the label carries the ✓ of a log, and the
+title names set 3. It is shown when the target reps are 2 or more. After the tap the card is REST, and
+`סט 3: רק 6` would correct the same set further.
 
 The card never escalates while late: no re-alert, no colour change and no sound. The alert from the rest end
-times out after 60 s (§4.10).
+times out after 15 s (§4.10).
 
-**GO · intro** (phase `ready`: the first set of the workout, or after a skip or jump)
+**GO · intro** (no set of this exercise logged yet: the first set of the workout, after a skip or jump, or
+after the rest that ended the previous exercise)
 
 | Field | he | en |
 |---|---|---|
-| title | לחיצת חזה · סט 1/4 | Bench press · Set 1/4 |
-| text | 80 ק״ג × 8 · גובה פולי 14 | 80 kg × 8 · גובה פולי 14 |
-| time | none (`setShowWhen(false)`); CLASSIC hero shows the load "80×8" in place of a clock | same |
+| title | עכשיו: פרפר הפוך בפולי | Now: Cable Reverse Fly |
+| text | 15 ק״ג × 12 · סט 1/4 · גובה פולי 14 · מושב 3 | 15 kg × 12 · set 1/4 · גובה פולי 14 · מושב 3 |
+| hero | "15×12" | same |
+| collapsed title | פרפר הפוך בפולי | Cable Reverse Fly |
+| collapsed text | גובה פולי 14 · מושב 3 (no memo: סט 1/4) | the memo (no memo: Set 1/4) |
+| time | from `ready`: none (`setShowWhen(false)`); from a rest: the header (LIVE) counts up from `restEndsAt` | same |
 | chip | סט 1 | Set 1 |
-| actions | ✓ סט 1 בוצע | ✓ Set 1 done |
+| actions | ✓ סט 1 בוצע · 12.5 ק״ג · 17.5 ק״ג | ✓ Set 1 done · 12.5 kg · 17.5 kg |
 
-There is no `+30 s` and no reps action, because no rest is running and no set is logged.
+- The weight actions show the **resulting** load, one `incrementKg` down and up from the current GO target
+  (planned 15, increment 2.5). A tap sends `next {id, w}` with that absolute value (idempotent), and the card
+  re-renders with new steps (15 and 20 after an up). They are shown only when the target weight is a
+  number above 0 and the exercise has an increment; never for bodyweight. They are never plausibility-suspect.
+- No `+30 s` and no reps action: the reps action would refer to the previous exercise, and the weight is the
+  common decision at a new station.
+- With a superset partner's first set, the text starts with "סופרסט · ".
 
 **Timed set in REST or GO** (the next set is a hold)
 
 | Field | he | en |
 |---|---|---|
-| title | זמן להחזקה 2/3 · 0:45 (GO) / הבא: החזקה 2/3 · 0:45 (REST) | Time for hold 2/3 · 0:45 / Next: hold 2/3 · 0:45 |
-| primary action | ▶ החזקה 2 | ▶ Hold 2 |
+| title | עכשיו: החזקה 2/3 · 0:45 (GO) / הבא: החזקה 2/3 · 0:45 (REST) | Now: hold 2/3 · 0:45 / Next: hold 2/3 · 0:45 |
+| primary action and pill | ▶ החזקה 2 | ▶ Hold 2 |
 | chip (GO) | החזקה 2 | Hold 2 |
 
 **WORKING (manual hold)**
 
-| Field | he | en | API |
+| Field | he | en | Key / API |
 |---|---|---|---|
 | small icon | stopwatch | stopwatch | `ic_stat_hold` |
-| title | פלאנק · החזקה 2/3 | Plank · Hold 2/3 | `ws_title_hold` |
+| title | החזקה 2/3 · פלאנק | Hold 2/3 · Plank | `ws_title_hold` |
 | text | יעד 0:45 | Target 0:45 | `ws_text_hold` |
-| time | countdown to the target end (count-up when there is no target) | same | |
+| hero / time | countdown to the target end (count-up when there is no target) | same | |
+| collapsed title / text | החזקה 2/3 · פלאנק / יעד 0:45 | Hold 2/3 · Plank / Target 0:45 | |
+| pill | ■ סיום | ■ End | |
 | colour | neutral (`ws_hold_bar`; CLASSIC `bg_card_hold`) | | |
 | actions | ■ סיום החזקה | ■ End hold | LOG |
 
@@ -1089,64 +1373,153 @@ There is no `+30 s` and no reps action, because no rest is running and no set is
 
 Quiet rests show as REST with no alert.
 
-**DONE** (a normal notification: not ongoing, not promoted, foreground service stopped)
+**DONE** (standard BigTextStyle, not promoted, no chronometer; **the foreground service is kept** until a save,
+§4.12)
 
-| Field | he | en | API |
+| Field | he | en | Key / API |
 |---|---|---|---|
 | small icon | check | check | `ic_stat_done` |
-| title | האימון הושלם · 32 סטים | Workout complete · 32 sets | `ws_title_done` |
+| title | האימון הושלם · 32 סטים · 2 שיאים (one: · שיא חדש; none: no suffix) | Workout complete · 32 sets · 2 records (· 1 record) | `ws_title_done*` |
 | title, with skips | האימון נגמר · 6 מתוך 32 סטים | Workout over · 6 of 32 sets | `ws_title_done_skips` |
-| text | 58 דק׳ · הקשה לשמירה | 58 min · Tap to save | `ws_text_done` |
-| actions | ↶ ביטול סט אחרון | ↶ Undo last set | broadcast → native undo; the service restarts (§4.12) |
-| flags | `setOngoing(false)`, `setAutoCancel(true)`, no promotion request, no chronometer, BigTextStyle, `setTimeoutAfter(3 h)` | | posted after `stopForeground(STOP_FOREGROUND_DETACH)` |
+| text | אימון שלישי השבוע · 58 דק׳ | Workout 3 this week · 58 min | `ws_text_done_week`; from 8 on `ws_text_done_week_n` |
+| big text | adds "הקשה לשמירה ולדירוג המאמץ" | adds "Tap to save and rate the effort" | `ws_big_done` |
+| actions | שמירה · ↶ ביטול סט אחרון | Save · ↶ Undo last set | `REQ_DONE_SAVE` → the native save (§4.12); `REQ_UNDO` → native undo |
+| flags | `setOngoing(true)` as the foreground-service card (dismissible on Android 14+ while unlocked [verified]); **no** `setTimeoutAfter`; `deleteIntent` → `REQ_DONE_DISMISSED` = the native save | | |
+
+**SAVED** (after a native save: the service is stopped; the sets wait in native storage for the app)
+
+| Field | he | en |
+|---|---|---|
+| small icon | check | check |
+| title | האימון נשמר · 32 סטים · 2 שיאים | Workout saved · 32 sets · 2 records |
+| text | דירוג המאמץ בפתיחה הבאה | Rate the effort next time Spotter opens |
+| flags | `setOngoing(false)`, `setAutoCancel(true)`, `setTimeoutAfter(12 h)`, posted after `stopForeground(STOP_FOREGROUND_DETACH)` | |
 
 ### 4.7 Actions and receivers
 
-| Action | Label he / en | Shown in | Intent | Command |
-|---|---|---|---|---|
-| log | ✓ סט %d בוצע / ✓ Set %d done | REST, GO, GO · intro | broadcast `REQ_LOG` 7432 | `log` |
-| hold start | ▶ החזקה %d / ▶ Hold %d | REST / GO before a hold | broadcast `REQ_LOG` | `log` (= TAP start) |
-| hold end | ■ סיום החזקה / ■ End hold | WORKING (manual) | broadcast `REQ_HOLD_END` 7436 | `log` |
-| more | עוד 30 שנ׳ / +30 s | REST, GO · late | broadcast `REQ_PLUS` 7424 | `adjustRest v=30` |
-| reps | רק %d חזרות / Only %d reps (plurals: "רק חזרה אחת" / "Only 1 rep") | REST, GO after a reps set, when the logged reps are at least 2 | broadcast `REQ_REPS` 7433 | `reps v = logged − 1` (absolute, so a duplicate within 1.5 s is dropped) |
-| pause / resume | השהיה / המשך · Pause / Resume | auto pace | broadcast | `pause` / `resume` |
-| skip | דילוג / Skip | auto pace | broadcast `REQ_SKIP` 7425 | as today |
-| undo | ↶ ביטול סט אחרון / ↶ Undo last set | DONE | broadcast `REQ_UNDO` 7426 | `undo` |
-| pill log / pill more | ✓ סט %d / ✓ Set %d · עוד 30 / +30 | CLASSIC collapsed | `setOnClickPendingIntent`, `REQ_PILL_LOG` 7434 / `REQ_PILL_MORE` 7435 | `log` / `adjustRest v=30` |
+Every action and pill is a **broadcast** `PendingIntent` (`FLAG_IMMUTABLE`) to `WorkoutSessionReceiver`, with
+the set-bound data URI of §4.1. None sets `setAuthenticationRequired`. Only actions that "launch an activity or
+send a direct reply" need an unlock [verified], so all of them work on the lock screen.
 
-- **Order.** Actions are added in this order: primary, then more, then reps. In RTL the primary sits
-  rightmost, next to the title.
-- **No unlock needed.** Every action is a **broadcast** `PendingIntent` (`FLAG_IMMUTABLE`), and none sets
-  `setAuthenticationRequired`. Only actions that "launch an activity or send a direct reply" need an unlock
-  [verified], so all of them work on the lock screen.
+| Action | Label he / en | Shown in | Request code | Command |
+|---|---|---|---|---|
+| log | ✓ סט %d בוצע / ✓ Set %d done | REST, GO (all variants) | `REQ_LOG` 7432 | `log {id}` |
+| log fewer | ✓ רק %d חזרות / ✓ Only %d reps (one: ✓ רק חזרה אחת / ✓ Only 1 rep) | GO and GO · started, not intro; target reps ≥ 2 | `REQ_LOG_FEWER` 7435 | `log {id, r: target − 1}` |
+| more | עוד 30 שנ׳ / +30 s | REST (both), GO · late (not intro, superset, drop or started) | `REQ_PLUS` 7424 | `adjustRest {v: 30, id}` |
+| reps | סט %1$d: רק %2$d / Set %1$d: only %2$d | REST on the same exercise, logged reps ≥ 2 | `REQ_REPS` 7433 | `reps {v: logged − 1, id: loggedSetId}` (absolute) |
+| weight down / up | %s ק״ג / %s kg (the resulting load) | GO · intro with a numeric target and an increment | `REQ_W_DOWN` 7437 / `REQ_W_UP` 7438 | `next {id, w}` (absolute) |
+| undo (window) | ↶ ביטול סט %d / ↶ Undo set %d | replaces **log** for 15 s after a LOG | `REQ_UNDO` 7426 | `undo {id: loggedSetId}` |
+| hold start | ▶ החזקה %d / ▶ Hold %d | REST / GO before a hold | `REQ_LOG` | `log {id}` (= TAP start) |
+| hold end | ■ סיום החזקה / ■ End hold | WORKING (manual) | `REQ_HOLD_END` 7436 | `log {id}` |
+| pause / resume | השהיה / המשך · Pause / Resume | auto pace | broadcast | `pause` / `resume` |
+| skip | דילוג / Skip | auto pace | `REQ_SKIP` 7425 | as today |
+| save | שמירה / Save | DONE | `REQ_DONE_SAVE` 7450 | native save (§4.12) |
+| undo last | ↶ ביטול סט אחרון / ↶ Undo last set | DONE | `REQ_UNDO` | `undo {id}` |
+| pill | ✓ סט %d / ↶ ביטול / ▶ החזקה %d / ■ סיום | CLASSIC collapsed | `REQ_PILL` 7434 | the state's first action |
+| alert body | — | 7302 | `REQ_ALERT_DISMISS` 7439 | cancels 7302 |
+
+- **Order.** Actions are added in the order of §4.6. In RTL the first sits rightmost, next to the title.
+- **The undo window.** For 15 s after a LOG (`UNDO_WINDOW_MS`, the `undoWindow` flag), the pill and the first
+  action become undo for that LOG. `repostCard()` runs at the end of the window (a main-thread `Handler`,
+  alive while the foreground service is; a recovered process simply shows the log pill). A set cannot be
+  done in 15 s, so the window never hides a log the owner needs. The 2 s undo guard (§2.6) stops a bouncy
+  double tap on `✓` from undoing itself.
+- **Feedback without the app.** On every LOG it applies, the receiver plays a short vibration, following
+  `restVibration`: `VibrationEffect.createPredefined(EFFECT_CLICK)` (API 29+, else a 20 ms one-shot), and
+  `EFFECT_DOUBLE_CLICK` for a record or an undo. The receiver runs with the foreground service up (it starts
+  it if needed, §4.12). D2 confirms it can be felt through a pocket [device].
 - **Content tap.** It opens focus mode, which is an activity, so it needs an unlock. That is correct.
-- **Repeated reps taps.** Each processed tap re-renders the label (7 → 6). Values are absolute, so a quick
-  double tap sends 7 twice and the second is dropped.
-- **Undo in the shade.** Only the DONE card has it. A mistaken `✓` during a set is covered by the 2 s guard
-  (§2.5). Otherwise it is one tap in the app, or BACK on the watch.
+- **Repeated reps taps.** Each processed tap re-renders the label (7 → 6). Values are absolute, so two taps
+  on the same rendering send 7 twice; the second changes nothing.
 
 ### 4.8 Mock-ups
 
-**Status bar** (left: clock and chip; right: system icons)
+**Status bar** (Hebrew system: the clock is on the right; notification icons sit next to it)
 
 ```
-LIVE  REST        12:04 ( ⧗ 1:23 )                          ▾ ✦ 87%
-LIVE  GO          12:06 ( ▶ סט 3 )                          ▾ ✦ 87%
-LIVE  HOLD        12:10 ( ⏱ 0:23 )                          ▾ ✦ 87%
-CLASSIC REST      12:04 ⧗ ♫                                 ▾ ✦ 87%     (icon only; DEFAULT shows icons)
-CLASSIC GO        12:06 ▶ ♫                                 ▾ ✦ 87%
-today (LOW)       12:04 ♫                                    ▾ ✦ 87%     (no Spotter icon: E2)
+LIVE    REST    ( ⧗ 1:23 ) 12:04            87% ✦ ▾
+LIVE    GO      ( ▶ סט 3 ) 12:06            87% ✦ ▾
+CLASSIC REST        ♫ ⧗ 12:04               87% ✦ ▾     hourglass icon; DEFAULT shows icons
+CLASSIC GO          ♫ ▶ 12:06               87% ✦ ▾     play icon
+today (LOW)         ♫ ▮ 12:04               87% ✦ ▾     the brand barbell icon in every state (E5)
 ```
 
-**LIVE, REST, shade and lock screen** (expanded and uncollapsible [verified])
+**CLASSIC collapsed, 411 dp** (app icon `◉` at the start edge, chevron `⌄` at the end edge)
+
+```
+REST (yellow)
+┌──────────────────────────────────────────────────┐
+│ ⌄  ( ✓ סט 3 )   80 ק״ג × 8 · סט 3/4     1:23   ◉ │
+│                 סט 2 נרשם · 8 חזרות              │
+└──────────────────────────────────────────────────┘
+REST, first 15 s after the log (outlined pill)
+┌──────────────────────────────────────────────────┐
+│ ⌄  ( ↶ ביטול )  80 ק״ג × 8 · סט 3/4     2:51   ◉ │
+│                 סט 2 נרשם · שיא חדש              │
+└──────────────────────────────────────────────────┘
+GO (green; the hero is the load, 80 at the start side)
+┌▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓┐
+│ ⌄  ( ✓ סט 3 )   עכשיו: סט 3/4           80×8   ◉ │
+│                 0:42 מאז סוף המנוחה              │  0:42 is a ticking chronometer
+└▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓┘
+REST · next exercise
+┌──────────────────────────────────────────────────┐
+│ ⌄  ( ✓ סט 1 )   פרפר הפוך בפולי         1:58   ◉ │
+│                 גובה פולי 14 · מושב 3            │
+└──────────────────────────────────────────────────┘
+GO · intro, the longest name
+┌▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓┐
+│ ⌄  ( ✓ סט 1 )   הרחקת כתפיים לצדדים בשנ…  5×12 ◉ │
+│                 סט 1/4                           │
+└▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓┘
+```
+
+**CLASSIC collapsed, 360 dp**
+
+```
+┌──────────────────────────────────────────┐
+│ ⌄ ( ✓ סט 3 )  80 ק״ג × 8 · סט…  1:23   ◉ │
+│               סט 2 נרשם · 8 חז…          │
+└──────────────────────────────────────────┘
+┌▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓┐
+│ ⌄ ( ✓ סט 3 )  עכשיו: סט 3/4   22.5×12  ◉ │  7-glyph load at 18 dp
+│               0:42 מאז סוף ה…            │
+└▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓┘
+```
+
+**CLASSIC expanded, REST**
+
+```
+┌─────────────────────────────────────────────────┐
+│ ⧗ Spotter · תרגיל 3/8 · 11/32 סטים           ⌃  │  system header (no time)
+│                                         1:23    │  44 dp
+│                        הבא: סט 3/4 · 80 ק״ג × 8 │  16 sp bold
+│     נרשמו 8 חזרות · לחיצת חזה במוט על ספסל שטוח │  14 sp
+│  [סט 2: רק 7]      [עוד 30 שנ׳]     [✓ סט 3 בוצע] │  system action row
+└─────────────────────────────────────────────────┘
+```
+
+**CLASSIC expanded, GO** (green)
+
+```
+┌─────────────────────────────────────────────────┐
+│ ▶ Spotter · תרגיל 3/8 · 11/32 סטים           ⌃  │
+│                                         80×8    │  44 dp, the load
+│                      עכשיו: סט 3/4 · 80 ק״ג × 8 │
+│   0:42 מאז סוף המנוחה · לחיצת חזה במוט על ספ…   │
+│  [עוד 30 שנ׳]    [✓ רק 7 חזרות]   [✓ סט 3 בוצע] │
+└─────────────────────────────────────────────────┘
+```
+
+**LIVE, REST** (expanded and uncollapsible [verified]; opt-in)
 
 ```
 ┌─────────────────────────────────────────────────┐
 │ ⧗ Spotter · תרגיל 3/8 · 11/32 סטים · 1:23       │  header: icon, subtext, countdown
 │                       הבא: סט 3/4 · 80 ק״ג × 8   │  title
-│                      לחיצת חזה · נרשמו 8 חזרות   │  text
+│   נרשמו 8 חזרות · לחיצת חזה במוט על ספסל ש…     │  text
 │ ──────────────────⧗━━━━━━━━━━━━━━━━━━━━━━━━━━━━ │  bar fills from the start (right) with time
-│  [רק 7 חזרות]      [עוד 30 שנ׳]     [✓ סט 3 בוצע] │
+│  [סט 2: רק 7]      [עוד 30 שנ׳]     [✓ סט 3 בוצע] │
 └─────────────────────────────────────────────────┘
 ```
 
@@ -1155,80 +1528,58 @@ today (LOW)       12:04 ♫                                    ▾ ✦ 87%     (
 ```
 ┌─────────────────────────────────────────────────┐
 │ ▶ Spotter · תרגיל 3/8 · 11/32 סטים · 0:42       │  header counts up since the rest ended
-│                     זמן לסט 3/4 · 80 ק״ג × 8     │
-│                       לחיצת חזה · המנוחה נגמרה   │
+│                     עכשיו: סט 3/4 · 80 ק״ג × 8   │
+│    המנוחה נגמרה · לחיצת חזה במוט על ספסל שטוח   │
 │ ▶━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ │  full, green
-│  [רק 7 חזרות]      [עוד 30 שנ׳]     [✓ סט 3 בוצע] │
+│  [עוד 30 שנ׳]    [✓ רק 7 חזרות]   [✓ סט 3 בוצע] │
 └─────────────────────────────────────────────────┘
 ```
 
-**CLASSIC, collapsed** (yellow REST and green GO)
-
-```
-┌─────────────────────────────────────────────────┐
-│ [עוד 30] [✓ סט 3]   הבא: 80 ק״ג × 8        1:23  │  26 dp hero at the start
-│                     לחיצת חזה · סט 3/4           │
-└─────────────────────────────────────────────────┘
-┌▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓┐
-│ [עוד 30] [✓ סט 3]   עכשיו: 80 ק״ג × 8      0:42  │  green card, count-up
-│                     לחיצת חזה · סט 3/4           │
-└▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓┘
-```
-
-**CLASSIC, expanded, REST**
-
-```
-┌─────────────────────────────────────────────────┐
-│ ⧗ Spotter · תרגיל 3/8 · 11/32 סטים           ⌃  │  system header (no time)
-│                                        מנוחה    │  14 sp
-│                                         1:23    │  44 dp
-│                        הבא: סט 3/4 · 80 ק״ג × 8 │  20 sp
-│                       לחיצת חזה · נרשמו 8 חזרות │  14 sp
-│ ────────────────────────━━━━━━━━━━━━━━━━━━━━━━━ │  8 dp, elapsed from the start
-│  [רק 7 חזרות]      [עוד 30 שנ׳]     [✓ סט 3 בוצע] │  system action row
-└─────────────────────────────────────────────────┘
-```
-
-**Lock screen, CLASSIC, with music** (Android 12–15 Pixel layout; the media player always sits on top)
+**Lock screen, CLASSIC, with music** (the media player always sits on top)
 
 ```
             12:04
-      יום שלישי, 9 בדצמבר
+      יום רביעי, 9 בדצמבר
 ┌─────────────────────────────────────────────────┐
 │ ♫ Spotify · Song name                  ⏮  ⏸  ⏭  │
 └─────────────────────────────────────────────────┘
 ┌─────────────────────────────────────────────────┐
-│ [עוד 30] [✓ סט 3]   הבא: 80 ק״ג × 8        1:23  │  yellow, collapsed; one tap on a pill
-│                     לחיצת חזה · סט 3/4           │  (fallback: compact actions, §4.4)
+│ ⌄  ( ✓ סט 3 )   80 ק״ג × 8 · סט 3/4    1:23   ◉ │  yellow, collapsed: the pill is one tap
+│                 סט 2 נרשם · 8 חזרות             │  +30 and reps: drag the row down first
 └─────────────────────────────────────────────────┘
 ```
 
-**Rest-over alert** (heads-up when unlocked; on the lock screen when locked)
+**Rest-over alert** (heads-up when unlocked; a collapsed row on the lock screen; 15 s)
 
 ```
 ┌─────────────────────────────────────────────────┐
 │ ▶ Spotter · עכשיו                               │
-│                     זמן לסט 3/4 · 80 ק״ג × 8     │
-│                                    לחיצת חזה    │
+│                     עכשיו: סט 3/4 · 80 ק״ג × 8   │
+│    המנוחה נגמרה · לחיצת חזה במוט על ספסל שטוח   │
 │                                  [עוד 30 שנ׳]   │
 └─────────────────────────────────────────────────┘
 ```
 
-**DONE**
+**DONE** and **SAVED**
 
 ```
 ┌─────────────────────────────────────────────────┐
 │ ✓ Spotter                                       │
-│                       האימון הושלם · 32 סטים     │
-│                          58 דק׳ · הקשה לשמירה    │
-│                              [↶ ביטול סט אחרון] │
+│            האימון הושלם · 32 סטים · 2 שיאים      │
+│                    אימון שלישי השבוע · 58 דק׳    │
+│                 [↶ ביטול סט אחרון]    [שמירה]   │
+└─────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────┐
+│ ✓ Spotter                                       │
+│             האימון נשמר · 32 סטים · 2 שיאים      │
+│                       דירוג המאמץ בפתיחה הבאה    │
 └─────────────────────────────────────────────────┘
 ```
 
-**Samsung Now Bar, if promoted** (layout [reported]; checked on the device, D6)
+**Samsung Now Bar, if LIVE is chosen and promoted** (layout [reported]; checked in D6)
 
 ```
-lock screen bottom:   ( ♫ Song name  ⏸ )  ( ⧗ Spotter 1:23 )     ← swipe between
+lock screen bottom:   ( ♫ Song name  ⏸ )  ( ⧗ Spotter 1:23 )     ← swipe between; tap to expand
 ```
 
 ### 4.9 Lock screen, public version and always-on display
@@ -1236,10 +1587,17 @@ lock screen bottom:   ( ♫ Song name  ⏸ )  ( ⧗ Spotter 1:23 )     ← swipe
 - **Visibility.** `VISIBILITY_PUBLIC` on the notification and on the channel makes the full card, with its
   actions, the public version. There is no separate `setPublicVersion`: workout content is not sensitive.
   The owner can still hide the channel from the lock screen per channel [verified].
-- **Why it shows now.** It is on the lock screen because the channel is DEFAULT; today, at LOW, it is not
-  [pipeline]. The pipeline asserts a lock-screen row for 7401 in every live state (AC-N2).
-- **One tap without unlock.** Broadcast actions and pills (§4.7) handle it. Whether a collapsed-view pill
-  fires on the keyguard is checked in D2, with the compact-actions fallback ready.
+- **Why it shows now.** The channel is DEFAULT, so the card is not a silent notification. Today, at LOW, it
+  is filed as silent and the lock screen hides it (E1, E2). The pipeline asserts a lock-screen row for 7401
+  in every live state (AC-N2).
+- **What is one tap on the lock screen.**
+  - CLASSIC: the collapsed row has no action row (E13), so only the pill is one tap. `+30`, the reps
+    correction and the weight steps need the row dragged down to expand it, then a tap.
+  - LIVE: promoted cards are expanded, so all actions show.
+  - Whether a collapsed-view pill fires on a secure keyguard without an unlock is checked in s13 (with a PIN)
+    and D2, with the compact-actions fallback ready (§4.4).
+- **One UI lock-screen style.** With "icons only", the card is an icon until the shade is pulled down (D14,
+  the tip in §4.5).
 - **Always-on display.** No special work. The per-state small icon is the signal (hourglass or play), and
   nothing animates. Whether Pixel or One UI always-on displays show the chip or a Live Update is [device]
   (D7).
@@ -1252,23 +1610,33 @@ lock screen bottom:   ( ♫ Song name  ⏸ )  ( ⧗ Spotter 1:23 )     ← swipe
 |---|---|---|---|
 | LOUD | Spotter hidden and the watch app not open | 7302 on the rest-done channel for the owner's mode (sound / alarm / vibrate / silent); heads-up on HIGH | the Garmin mirrors 7302: 1 buzz [device] |
 | QUIET | Spotter on screen | 7302 on `forma_workout_rest_quiet` (silent); the app plays the cue | none |
-| NONE | the watch app is open | no 7302 | the watch app buzzes once, from its own countdown |
+| NONE | the watch app is open (**the v3 default**) | **no 7302 and no sound from the speaker.** With `earbudChime` on (default) and a Bluetooth or wired headset as an output, native plays the short `rest_done` chime: `AudioAttributes.USAGE_ASSISTANCE_SONIFICATION`, focus `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK`, no notification. The music ducks for a moment | the watch app buzzes once, from its own countdown |
+
+So on route NONE the owner gets one wrist buzz and, with earbuds in, one chime: P5's "one sound and one
+buzz". Without earbuds the phone is silent on purpose: a speaker chime in a gym is noise for everyone else.
 
 **Content:**
 
 | Field | he | en |
 |---|---|---|
 | small icon | play (`ic_stat_go`) | |
-| title | זמן לסט 3/4 · 80 ק״ג × 8 | Time for set 3/4 · 80 kg × 8 |
-| text | לחיצת חזה (next exercise: "פרפר אחורי בכבל · גובה פולי 14") | Bench press |
+| title | עכשיו: סט 3/4 · 80 ק״ג × 8 | Now: set 3/4 · 80 kg × 8 |
+| text | המנוחה נגמרה · לחיצת חזה במוט על ספסל שטוח | Rest over · Barbell Bench Press |
+| next exercise | title "עכשיו: פרפר הפוך בפולי"; text "15 ק״ג × 12 · גובה פולי 14 · מושב 3" | "Now: Cable Reverse Fly"; "15 kg × 12 · …" |
 | action | עוד 30 שנ׳ | +30 s |
-| flags | `CATEGORY_ALARM`, `VISIBILITY_PUBLIC`, colour `ws_go`, `setTimeoutAfter(60 s)` (`ALERT_TIMEOUT_MS`, was 5 min), not local-only (it should reach the watch), **no bidi control characters** in any label | |
+| flags | `CATEGORY_ALARM`, `VISIBILITY_PUBLIC`, colour `ws_go`, `setTimeoutAfter(15 s)` (`ALERT_TIMEOUT_MS`, was 5 min), `setAutoCancel(true)`, content intent = `REQ_ALERT_DISMISS` broadcast, not local-only (it should reach the watch), **no bidi control characters** in any field (B6); the memo is dropped from the alert if it holds a sign or a Latin letter | |
 
 **Behaviour:**
-- **Actions.** The alert carries only `+30 s`. At the rest end the set has not happened yet, so a `✓` here
-  would invite logging a set before doing it. The GO card carries `✓` from the same moment.
-- **Cancelling.** The alert is cancelled on any LOG, on `+30 s` (which re-arms the exact alarm), on undo, and
-  at session end.
+- **Why it is short.** At GO the alert sits above the card on the lock screen, repeats its title and shows no
+  button (E13). It exists to make the sound, the vibration and the Garmin mirror. 15 s covers all three, and
+  then the GO card, with `✓`, is the first row. It is also cancelled on `ACTION_USER_PRESENT` once it has
+  sounded (the owner unlocked: the card is in view).
+- **Its body tap** is a broadcast that only dismisses it. Whether a lock screen still asks for an unlock
+  before a content tap is [device] (D5); swiping it away never does.
+- **Actions.** Only `+30 s`. At the moment the alert fires, the only decision is "more rest". The log comes
+  30–90 s later, when the alert has timed out and the card is the surface.
+- **Cancelling.** The alert is cancelled on any LOG, on `+30 s` (which re-arms the exact alarm), on undo, on
+  USER_PRESENT, and at session end.
 - **No doubling.**
   - The card never alerts: its channel has no sound, and it uses `setOnlyAlertOnce(true)`.
   - Only one class owns 7302 at a time.
@@ -1281,48 +1649,102 @@ lock screen bottom:   ( ♫ Song name  ⏸ )  ( ⧗ Spotter 1:23 )     ← swipe
   - If the second alert is weaker, switch `NATIVE_REST_CUE` on. `WorkoutSession.onAlarm` then plays the cue
     and the vibration itself (USAGE_ALARM through the alarm stream, the same 350-150-350-150-600 ms pattern),
     and posts 7302 on the quiet channel.
-- **Android 16 auto-grouping.** Android 16 auto-groups "notifications without a summary" [verified]. Spotter
-  sets **no** group key. AC-N9 asserts that 7401 and 7302 are not folded under a system group summary on
-  API 36. If they are, give each its own group key (`spotter.session`, `spotter.alert`).
+- **Android 16 auto-grouping.** Android 16 auto-groups notifications without a summary, without children,
+  or with few children [verified]; the system also groups 4 or more ungrouped notifications from one app
+  [verified]. Spotter sets **no** group key and adds no summary-less groups (they are exactly what gets
+  auto-grouped). AC-N9 asserts on API 36 that the alert still heads up and that 7302 and 7401 each still have
+  a lock-screen row, grouped or not. If either fails, `NATIVE_REST_CUE` is switched on, which makes the
+  signal independent of how the alert is grouped.
 
-### 4.11 Update cadence and rate limits
+### 4.11 Update cadence: `repostCard()` and the rate limit
 
-| Trigger | Re-post | Notes |
+**Two render paths in `WorkoutSession`:**
+- `refreshLocked()` (exists): every output for a **state change**. It bumps `rv`, arms alarms, updates the
+  MediaSession and sends a `state` to the watch.
+- `repostCard()` **new**: builds and posts **only 7401** from the current frame, honouring `K_DISMISSED`. It
+  never touches `rv`, alarms, media or `GarminLink`. Every periodic re-post goes through it, so the watch
+  link keeps V3 §5.1's "one message in flight" and the watch's rv-based duplicate handling (`Session.mc`
+  `UNDO_SAME_RV_MS`, `GarminLink` `DEDUPE_MS`).
+
+| Trigger | Path | Notes |
 |---|---|---|
-| state change (LOG, undo, reps, ±rest, skip, jump, hold edges) | immediate | at most 1 per user action |
-| `restEndsAt` (exact alarm, `REQ_ALARM` 7430) | REST → GO | plus the 7302 route |
-| LIVE progress | every 5 s while interactive; on SCREEN_ON / USER_PRESENT | stops when the screen is off |
-| CLASSIC bar | same as LIVE | the chronometer ticks by itself |
-| HR (phase 2b) | at most every 15 s, only while interactive | "♥ 128" in the subtext |
+| state change (LOG, undo, reps, ±rest, skip, jump, hold edges, `next`) | `refreshLocked` | at most 1 per user action |
+| `restEndsAt` (exact alarm, `REQ_ALARM` 7430) | `refreshLocked` | REST → GO, plus the 7302 route |
+| end of the 15 s undo window | `repostCard` | the pill and first action return to log |
+| `ACTION_SCREEN_ON`, `ACTION_USER_PRESENT` | `repostCard` | a receiver the service registers |
+| LIVE progress | `repostCard` every 5 s while `PowerManager.isInteractive()` | stops when the screen is off |
+| HR (phase 2b) | LIVE: with the 5 s tick; CLASSIC: only with the triggers above | "♥ 128" in the subtext |
+| CLASSIC | nothing periodic | re-inflating RemoteViews under the thumb while the shade is open risks missed taps; the chronometers tick by themselves |
 
 - Updates are posted with `setOnlyAlertOnce(true)`, so none of them sounds.
-- The platform may drop updates sent many times a second [verified], and this schedule stays far below that.
+- At most 12 posts a minute, far below the platform's update rate limit [verified].
 
-### 4.12 Process death and foreground-service starts
+### 4.12 Process death, the foreground service and DONE
 
-- **State.** The session state lives in `SharedPreferences` (today's `WorkoutSession` store). The chosen
-  rendering (LIVE or CLASSIC) is stored per `sessionId`, so a recovered card looks the same as before.
-- **Starting from a notification press.** A press on any card action or pill reaches `WorkoutSessionReceiver`.
-  If the service is not running, it is started with `startForegroundService`. This is allowed because the
-  user interacted with a notification, an exemption from background-start restrictions [verified].
-- **Starting from the exact alarm.** The alarm at `restEndsAt` starts the service the same way. Exact alarms
-  that complete a user-requested action are exempt [verified].
-- **If the start is refused** (`ForegroundServiceStartNotAllowedException`):
-  - the card is posted as a plain notification on the same channel. It is not colourised, but the painted
-    content keeps the state colour;
-  - the service start is retried on the next user action.
-- **Pipeline check.** AC-N7 simulates the death: stop the service, reset the in-memory singleton, then fire
-  the alarm broadcast. The re-posted card must carry `FLAG_FOREGROUND_SERVICE` and the same style. Today it
-  comes back grey and Silent (critique part A).
+**FGS facts** (so nobody "fixes" the service type later):
+
+| Fact | Source |
+|---|---|
+| The service type is `specialUse` (manifest). Only `dataSync` and `mediaProcessing` have the 6 h per 24 h timeout on Android 15+, and `shortService` has its own limit; `specialUse` has none. Do not change the type to `dataSync` or `health` | [verified] fgs/timeout |
+| Android 16's behaviour changes for all apps add no foreground-service restriction (the only FGS-related change is the job quota for jobs running alongside a service) | [verified] 16/behavior-changes-all |
+| From Android 14 users can dismiss foreground-service notifications, except while the phone is locked and under "Clear all" | [verified] 14/behavior-changes-all |
+| A foreground service may start from the background after a notification press, or from an exact alarm that completes a user-requested action; not from an inexact alarm, a watch message or a media button | [verified] fgs/restrictions-bg-start |
+
+**Starts.**
+- **From a notification press.** A press on any action or pill reaches `WorkoutSessionReceiver`. If the
+  service is not running, it is started with `startForegroundService`. This is the user-interaction
+  exemption.
+- **From the exact alarm** at `restEndsAt` (`setExactAndAllowWhileIdle`). Exact alarms that complete a
+  user-requested action are exempt.
+- **Never** from a watch or media command. Those arrive only while the process is alive, which the running
+  service already guarantees.
+- **The Play build** falls back to the inexact `setAndAllowWhileIdle` when exact alarms are not allowed. That
+  loses the exemption, so `startForegroundService` is expected to throw
+  `ForegroundServiceStartNotAllowedException` there. Then the card is posted as a plain notification on the
+  same channel (not colourised; the painted content keeps the state colour), and the start is retried on the
+  next user action.
+- **The rendering** (LIVE or CLASSIC) is stored per `sessionId`, so a recovered card looks the same as before.
+- **Gates.** `WorkoutSessionService.start` and `WorkoutSession.currentNotification()` return early when the
+  session is SAVED (below). Otherwise `refreshLocked()` (app visible) or `onStartCommand()` would bring the
+  service back with the old card.
+
+**DONE keeps the service.** At DONE:
+- the card is the DONE card of §4.6, still the foreground-service notification, so the process stays alive
+  for the watch's BACK undo, the watch's recording handshake, and the owner's undo;
+- the card has no timeout.
+
+**The native save** (`WorkoutSession.nativeSave()`), triggered by any of: the card's `[שמירה]`; the card
+being dismissed (`REQ_DONE_DISMISSED`); 10 minutes in DONE with no press and the app not visible
+(`DONE_AUTOSAVE_MS`); or the stale alarm (`STALE_SESSION_MS`, 3 h untouched, any phase).
+1. Mark `K_PENDING_SAVE`. Keep `K_PLAN`, `K_SNAP` and `K_QUEUE`.
+2. Send the watch the idle `state` with `ls` = the session and `le: 'save'` (V3 §5.2), so the watch saves its
+   recording (V3 §7.1). With no set logged at all, `le: 'discard'` instead.
+3. Wait for `rec saved` (or `failed` / `discarded`) or 2 minutes, then `stopForeground(STOP_FOREGROUND_DETACH)`
+   and post the SAVED card.
+4. The next time the app starts, JS reads the pending session, replays the queue through the reducer, writes
+   the sets, finishes the session, and shows the effort chip "כמה קשה היה האימון ביום רביעי?" later (like V3
+   row 46). Then it calls `stop('save')`, which clears the prefs and the SAVED card.
+
+**Rule: native never deletes an unacknowledged queue.** `stop()` and the stale path clear `K_PLAN`, `K_SNAP`
+and `K_QUEUE` only after JS has acknowledged them (a `start`, `update` or `stop` carrying a `nativeSeq` at or
+past the queue's last command). `pressGate`'s stale branch becomes `PRESS_SAVE` (the native save) instead of
+`PRESS_END`.
+
+**Pipeline check.** AC-N7 kills the process (`am kill`) during a short rest and lets the real exact alarm
+fire. The card must come back with `FLAG_FOREGROUND_SERVICE` and the same style. Today it comes back grey and
+Silent (critique part A).
 
 ### 4.13 Dismissal
 
-- **Users can dismiss the card.** On Android 14+, users can dismiss foreground-service notifications. They
-  stay non-dismissible while the phone is locked and under "Clear all" [verified].
-- **No re-post within a phase.** The existing `deleteIntent` with `phaseKey` stays. A dismissed card is not
-  re-posted until the phase key changes: the next LOG, undo, skip or rest change from any source, or
-  opening Spotter. That honours "Don't repost dismissed Live Updates" [verified] within a rest, and still
-  brings the card back at the owner's next action.
+- **Users can dismiss the card** on Android 14+ while unlocked [verified].
+- **In REST, GO or WORKING:** the existing `deleteIntent` with `phaseKey` stays. A dismissed card is not
+  re-posted within its phase.
+- **At the next LOG** (from any surface) it is re-posted, **without a promotion request** even on the LIVE
+  path, until Spotter is opened again. This is a deliberate, recorded deviation from "Don't repost Live
+  Updates that the user dismissed" [verified]: the owner dismisses a card mid-rest by accident far more often
+  than the owner wants no card for the rest of the workout, and a non-promoted card cannot cost Spotter its Live
+  Updates permission.
+- **In DONE:** a dismissal is the native save (§4.12).
 - **The alert still fires** after a dismissal.
 
 ### 4.14 Music
@@ -1331,59 +1753,79 @@ lock screen bottom:   ( ♫ Song name  ⏸ )  ( ⧗ Spotter 1:23 )     ← swipe
 - Spotter never attaches a MediaSession token or a MediaStyle to the card, so it never competes for the
   media slot.
   - The compact-actions fallback (§4.4) uses `DecoratedMediaCustomViewStyle` **without** a session.
-  - `WorkoutMedia`, the opt-in music-button control, keeps its session without a notification.
+  - `WorkoutMedia`, the opt-in music-button control (`watchMediaControl`), keeps its session without a
+    notification.
 - In-app cues use WebAudio without exclusive focus. The 7302 sound is a normal notification sound. Whether
   it ducks Spotify is [device] (D5).
+- **Music buttons** (opt-in): play/pause in `ready` or `rest` sends `log` with the cursor's set id (one press
+  per set, P2); in `working` it sends `finish`. Other buttons are unchanged.
 
 ### 4.15 The watch and notifications
 
-- **The card is local-only** (`setLocalOnly(true)`) and alerts once, so card updates are not meant to
-  reach the Garmin. Whether Garmin Connect honours `localOnly` is [device] (D9). The rule is that card
-  updates never buzz the wrist.
+- **The card is local-only** (`setLocalOnly(true)`) and alerts once, so card updates are not meant to reach
+  the Garmin. Moving 7401 from LOW to DEFAULT may make Garmin Connect forward it; whether Garmin Connect
+  honours `localOnly` is [device] (D9). Fallback: turn Spotter off in Garmin Connect's app notification list
+  (reportedly per app, not per channel [reported]); the watch app's own buzz then covers the rest end
+  (route NONE).
 - **7302 is the only Spotter notification meant to reach the watch**, and only on the LOUD route. Its single
   action is plain text ("עוד 30 שנ׳" / "+30 s"), with no ✓ or bidi controls, so the Garmin renders it
   cleanly.
 - **With the watch app open**, the watch shows §2.8's screens and the phone sends no 7302.
 
-### 4.16 The live-activity card (7404)
+### 4.16 The live activity (7404)
 
-This card has no foreground service, as V3 §6.5 decided: the chronometer ticks by itself.
-- `CATEGORY_WORKOUT`, ongoing, `setLocalOnly(true)`, `VISIBILITY_PUBLIC`, channel `forma_live_activity`.
-- Standard template; LIVE and CLASSIC do not differ.
-- Promotion is requested only when no lifting session is live (§2.10).
+**Start sheet.** When Health Connect import is on for the activity's type (V3 §6), the Start-activity sheet
+defaults to **"רק בשעון · ייבוא אוטומטי"** / **"Watch only · imported automatically"**: Spotter's watch app
+records only strength and stretching, so the owner records tennis and runs in Garmin's own apps, and a phone
+stopwatch would duplicate them and later raise a merge prompt. "גם בטלפון" / "Also on the phone" starts the
+card below.
 
-| State | Icon | Title he / en | Text he / en | Time / chip | Actions he / en |
-|---|---|---|---|---|---|
-| RUNNING | activity glyph (`ic_stat_act_tennis` / `_run` / `_treadmill` / `_jumprope` / `_other`) | טניס · זוגות / Tennis · Doubles; ריצה / Run; הליכון · ריצה / Treadmill · Run | התחלה 18:05 / Started 18:05; phase 2b adds " · ♥ 138" | `setWhen(now − activeMs)`, count-up chronometer; the chip shows it | השהיה · סיום / Pause · End |
-| PAUSED | `ic_stat_pause` | טניס · בהשהיה / Tennis · Paused | זמן פעיל 42:10 / Active 42:10 | no chronometer; short text "42:10" | המשך · סיום / Resume · End |
+**Source of truth.** Dexie holds the live activity (`startedAt`, pauses), as V3 §6.5 says. The native prefs
+(`{sid, type, label, startedAt, pausedAt, pausedMs, checkAt}`) are a cache that JS overwrites on every change
+through `src/native/liveActivity.ts`. A pause or resume pressed on the card is applied to the cache at once,
+queued with `source: 'notification'`, and reconciled into Dexie by JS on resume. On a backup restore that
+removes the live activity (`DataSection` `importRemovesLive`), and when the activity is deleted, JS calls
+`stop(sid)`, which cancels 7404 and the 7405 alarm.
 
-- **Actions.** `[סיום]` / `[End]` opens the prefilled log form, which is an activity, so an unlock is required,
-  as is right for a form. Pause and Resume are broadcasts (request codes 7440–7449).
-- **Pause and resume taps** are queued in prefs as commands with `source: 'notification'`. JS drains and
-  reconciles them on resume.
-- **State** is kept in prefs: `{sid, type, label, startedAt, pausedAt, pausedMs}`.
+**Card.** No foreground service, as V3 §6.5 decided: the chronometer ticks by itself. `CATEGORY_WORKOUT`,
+ongoing, `setLocalOnly(true)`, `VISIBILITY_PUBLIC`, channel `forma_live_activity`. It uses the same CLASSIC
+collapsed layout as the session (hero, two lines, one pill), so pausing at a traffic light is wake + one tap.
+Promotion is requested only on the LIVE path and only when no lifting session is live (§2.10).
+
+| State | Icon | Hero | Title he / en | Text he / en | Pill | Actions he / en |
+|---|---|---|---|---|---|---|
+| RUNNING | activity glyph (`ic_stat_act_tennis` / `_run` / `_treadmill` / `_jumprope` / `_other`) | elapsed active time, count-up chronometer (`base` = now − activeMs) | טניס · זוגות / Tennis · Doubles; ריצה / Run; הליכון · ריצה / Treadmill · Run | התחלה 18:05 / Started 18:05; phase 2b adds " · ♥ 138" | השהיה / Pause | השהיה · סיום / Pause · End |
+| PAUSED | `ic_stat_pause` | frozen "42:10" | טניס · בהשהיה / Tennis · Paused | זמן פעיל 42:10 / Active 42:10 | המשך / Resume | המשך · סיום / Resume · End |
+
+- **End** opens the End form, which is an activity, so it needs an unlock. The form is prefilled: end time
+  = now, with chips "עכשיו" / "Now", "לפני 10 דק׳" / "10 min ago", "לפני 20 דק׳" / "20 min ago", "לפני 30 דק׳"
+  / "30 min ago" (APP lane: the activities form). Pause and Resume are broadcasts (request codes 7440–7449).
 
 **"Still going?"** (7405, channel `forma_live_activity_check`, auto-cancel, `setTimeoutAfter(30 min)`):
-- It is triggered by an inexact alarm at `startedAt + maxMin` (V3 §6.5: run 360, treadmill 180, tennis 300,
-  jump rope 90, other 360).
-- Title: "הפעילות עדיין נמשכת?" / "Still going?". Text: "טניס · 5:00 שע׳" / "Tennis · 5:00 h".
+- It fires from an inexact alarm at `checkAt = startedAt + min(maxMin, max(90 min, 1.5 × the owner's median
+  for that type))`. JS computes the median from history (at least 3 past activities of the type; otherwise
+  `maxMin` from V3 §6.5: run 360, treadmill 180, tennis 300, jump rope 90, other 360).
+- Title: "הפעילות עדיין נמשכת?" / "Still going?". Text: "טניס · כבר 5 שעות" / "Tennis · 5 h so far" (durations:
+  under 2 h in minutes, "95 דק׳"; 2 h "שעתיים"; then "%d שעות").
 - Actions: `[המשך] [סיום]` / `[Resume] [End]`.
 
 ### 4.17 The rest-timer tool (7301 / 7302)
 
-`RestTimerNotifications` keeps its machine and NotificationCompat builder. It changes as follows:
+`RestTimerNotifications` keeps its machine. It joins the session's visual system:
 
 | Item | v3 |
 |---|---|
-| channel | `forma_rest_countdown_v2` (DEFAULT, silent); the LOW channel is deleted with the existing `LEGACY_CHANNELS` mechanism |
-| COUNTING | icon `ic_stat_rest`; title "מנוחה · לחיצת חזה" / "Rest · Bench press" (just "מנוחה" / "Rest" without an exercise); text "הבא: סט 3 · 80 ק״ג × 8" / "Next: set 3 · 80 kg × 8"; countdown chronometer; on 36+ a ProgressStyle bar as in §4.3; actions `[פחות 15 שנ׳] [עוד 15 שנ׳] [דילוג]` / `[−15 s] [+15 s] [Skip]`, with the step taken from the timer settings |
-| PAUSED | icon `ic_stat_pause`; frozen short critical text (as today); actions `[המשך] [דילוג]` / `[Resume] [Skip]` |
-| OVER | 7302 alert: title "המנוחה נגמרה" / "Rest over"; text "לחיצת חזה · סט 3" / "Bench press · set 3"; action `[עוד 30 שנ׳]` / `[+30 s]`; icon `ic_stat_go`; timeout 60 s |
+| channel | `forma_rest_countdown_v2` (DEFAULT, silent); the LOW channel is deleted with the `LEGACY_CHANNELS` mechanism (§4.1) |
+| rendering | the §4.2 choice. CLASSIC: the collapsed layout of §4.4 (yellow, countdown hero, pill "עוד 30" / "+30"). LIVE: `NotificationCompat.Builder` with `NotificationCompat.ProgressStyle`, as §4.3 |
+| COUNTING | icon `ic_stat_rest`; title "מנוחה · לחיצת חזה במוט על ספסל שטוח" / "Rest · Barbell Bench Press" (just "מנוחה" / "Rest" without an exercise); text "הבא: סט 3 · 80 ק״ג × 8" / "Next: set 3 · 80 kg × 8"; actions `[עוד 30 שנ׳] [פחות 15 שנ׳] [סיום מנוחה]` / `[+30 s] [−15 s] [End rest]`, the same words as the session and the RestDock |
+| PAUSED | icon `ic_stat_pause`; frozen short critical text (as today); actions `[המשך] [סיום מנוחה]` / `[Resume] [End rest]` |
+| OVER | 7302 alert: title "המנוחה נגמרה" / "Rest over"; text "סט 3 · לחיצת חזה במוט על ספסל שטוח" / "Set 3 · Barbell Bench Press"; action `[עוד 30 שנ׳]` / `[+30 s]`; icon `ic_stat_go`; timeout 15 s |
+| no log action | the classic view has no native mirror, so this card cannot log a set (§3.11) |
 | bidi | the E6 bug is fixed by rule B2 (§4.19): no nested isolates; plain "80 ק״ג × 8" |
 
-### 4.18 Small icons
+### 4.18 Small icons and action icons
 
-All icons are 24 dp vectors, white on transparent, with no text. Tracker icons are 16 dp.
+All status icons are 24 dp vectors, white on transparent, with no text. Tracker icons are 16 dp.
 
 | Resource | Shape | Used for |
 |---|---|---|
@@ -1391,95 +1833,145 @@ All icons are 24 dp vectors, white on transparent, with no text. Tracker icons a
 | `ic_stat_go` | play triangle | GO (all variants), alerts |
 | `ic_stat_hold` | stopwatch | WORKING (hold) |
 | `ic_stat_pause` | two bars | auto-pace pause, timer PAUSED, activity PAUSED |
-| `ic_stat_done` | check | DONE |
+| `ic_stat_done` | check | DONE, SAVED |
 | `ic_stat_act_tennis`, `_run`, `_treadmill`, `_jumprope`, `_other` | sport glyphs | activity RUNNING |
 | `ic_track_rest`, `ic_track_go`, `ic_track_hold` | small hourglass, play, stopwatch | ProgressStyle tracker |
-| `ic_stat_forma` (existing) | brand | DONE fallback, reminders |
+| `ic_action_log` | check | log, log fewer, pill (compact actions) |
+| `ic_action_more30` | "+30" glyph drawn as a clock with a plus | more |
+| `ic_action_undo` | curved arrow | undo |
+| `ic_action_reps` | "−1" drawn as a minus over a bar | reps |
+| `ic_action_weight_down`, `_up` | plate with a down / up chevron | weight steps |
+| `ic_stat_forma` (existing) | brand | reminders and fallbacks only |
 
-The Live Update guidance recommends a tracker icon to visualise state [verified]. Every promoted chip shows
-the small icon [verified], so the chip itself tells REST, GO and HOLD apart.
+Every action is built with its own icon. Standard templates show text actions, but the compact-actions
+fallback and some watches show only the icons. The Live Update guidance recommends a tracker icon to
+visualise state [verified]. The chip always includes the small icon [verified], so the chip itself tells
+REST, GO and HOLD apart.
 
 ### 4.19 Hebrew bidi rules (binding; tested in `WorkoutBidiTest` and `bidi.test.ts`)
 
 | # | Rule |
 |---|---|
 | B1 | Paragraph direction follows the plan's locale. Hebrew strings are written in logical order |
-| B2 | **No nested isolates**, ever. At most one `LRI … PDI` pair per string, and only around a run that would otherwise reorder: a signed number, or a Latin-script fragment inside Hebrew |
-| B3 | **No signed numbers in Hebrew copy.** Use words: "עוד 30 שנ׳", "פחות 15 שנ׳", "המנוחה נגמרה לפני 0:42". English may use "+30 s" and "−15 s" |
+| B2 | **No nested isolates**, ever. At most one isolate pair per string (`LRI … PDI` or `FSI … PDI`), and only around a run that would otherwise reorder: a Latin-script fragment inside Hebrew, or user text (B9) |
+| B3 | **No signed numbers in Hebrew copy.** Use words: "עוד 30 שנ׳", "פחות 15 שנ׳", "0:42 מאז סוף המנוחה", "3 % יותר". English may use "+30 s", "−15 s" and "+0:42" |
 | B4 | Number + unit uses a no-break space: "80 ק״ג", "58 דק׳". "80 ק״ג × 8" needs no isolate |
-| B5 | Fractions and times are plain: "3/4", "1:23". Never "3 / 4" |
+| B5 | Fractions and times are plain: "3/4", "1:23". Never "3 / 4". A time never follows "לפני" in Hebrew ("לפני 0:42" reads like a clock); use "0:42 מאז …" or "עברו 0:42" |
 | B6 | **Action labels and the alert's title, text and action carry no bidi control characters at all.** They reach the Garmin, which reportedly draws them as boxes |
-| B7 | The chronometer views in custom layouts set `android:textDirection="ltr"` and `layoutDirection="ltr"`, so "1:23" never flips. In the app the hero has `direction: ltr; unicode-bidi: isolate` |
-| B8 | Ellipsis safety: a unit test cuts every title and text at each length from 8 to 40 characters and checks that the visual order of the kept part matches its logical order. This catches the E6 class of bug |
-| B9 | Memo text is user data. Insert it unchanged, without isolates. If it starts with a Latin letter, it goes last in the line |
+| B7 | **Times** in custom layouts set `android:textDirection="ltr"` and `layoutDirection="ltr"`, so "1:23" never flips. The GO **load** hero ("80×8") uses the paragraph direction, so in Hebrew 80 sits at the start side, matching the app hero. In the app the time hero has `direction: ltr; unicode-bidi: isolate` |
+| B8 | Ellipsis safety: a unit test cuts every title and text at each length from 8 to 40 characters and checks that the visual order of the kept part matches its logical order. It runs over **all 44 exercise names** in both locales (including "(65°)", "45°", "EZ", "(משולש)") and a memo set including "שיפוע −15°" and a Latin memo. This catches the E6 class of bug |
+| B9 | Memo text is user data. In card text it goes inside one `FSI … PDI` (the one isolate B2 allows), so "שיפוע −15°" keeps its sign before the number. In the alert (B6) the memo is dropped if it contains a sign or a Latin letter, and inserted plain otherwise |
+| B10 | **Arrows between numbers.** Hebrew writes a from → to pair as "142 ← 118" (U+2190, in logical order "from ← to"), which displays right to left with the arrow pointing the reading way, and needs no isolate. English writes "142 → 118". Never "→" in Hebrew |
 
 ### 4.20 Notification strings
 
-`values/workout_session.xml` (en) and `values-iw/workout_session.xml` (he).
+`values/workout_session.xml` (en) and `values-iw/workout_session.xml` (he). Expanded strings first, then the
+collapsed (`ws_c_*`) strings.
 
 | Key | he | en |
 |---|---|---|
 | ws_title_rest | הבא: סט %1$s · %2$s | Next: set %1$s · %2$s |
 | ws_title_rest_new | הבא: %1$s | Next: %1$s |
-| ws_text_rest_new | סט %1$s · %2$s | Set %1$s · %2$s |
-| ws_text_logged (other) | %1$s · נרשמו %2$d חזרות | %1$s · %2$d reps logged |
-| ws_text_logged (one) | %1$s · נרשמה חזרה אחת | %1$s · 1 rep logged |
-| ws_text_logged_time | %1$s · נרשם %2$s | %1$s · %2$s logged |
-| ws_text_pr | שיא חדש · %1$s | New record · %1$s |
-| ws_title_go | זמן לסט %1$s · %2$s | Time for set %1$s · %2$s |
-| ws_title_go_last | סט אחרון · %1$s · %2$s | Last set · %1$s · %2$s |
-| ws_text_go_late | %1$s · המנוחה נגמרה | %1$s · Rest over |
-| ws_text_go_superset | סופרסט · %1$s · בלי מנוחה | Superset · %1$s · straight on |
-| ws_title_intro | %1$s · סט %2$s | %1$s · Set %2$s |
-| ws_title_hold_go | זמן להחזקה %1$s · %2$s | Time for hold %1$s · %2$s |
+| ws_text_rest_new | %1$s · סט %2$s | %1$s · set %2$s |
+| ws_text_logged (other) | נרשמו %1$d חזרות · %2$s | %1$d reps logged · %2$s |
+| ws_text_logged (one) | נרשמה חזרה אחת · %2$s | 1 rep logged · %2$s |
+| ws_text_logged_time | נרשם %1$s · %2$s | %1$s logged · %2$s |
+| ws_text_pr | שיא חדש · %1$s · %2$s | New record · %1$s · %2$s |
+| ws_text_more_reps (one) | חזרה אחת יותר מהפעם הקודמת · %2$s | One rep more than last time · %2$s |
+| ws_text_more_reps (other) | %1$d חזרות יותר מהפעם הקודמת · %2$s | %1$d more reps than last time · %2$s |
+| ws_text_more_kg | %1$s ק״ג יותר מהפעם הקודמת · %2$s | %1$s kg more than last time · %2$s |
+| ws_title_go | עכשיו: סט %1$s · %2$s | Now: set %1$s · %2$s |
+| ws_title_go_last | עכשיו: סט אחרון %1$s · %2$s | Now: last set %1$s · %2$s |
+| ws_title_go_new | עכשיו: %1$s | Now: %1$s |
+| ws_text_go_late | המנוחה נגמרה · %1$s | Rest over · %1$s |
+| ws_text_go_since | מאז סוף המנוחה · %1$s | since the rest ended · %1$s |
+| ws_text_go_started | מתחילת הסט · %1$s | since the set began · %1$s |
+| ws_text_go_started_live | הסט התחיל · %1$s | Set started · %1$s |
+| ws_text_go_superset | סופרסט · %1$s · בלי מנוחה · %2$s | Superset · %1$s · straight on · %2$s |
+| ws_text_go_drop | דרופ סט · בלי מנוחה · %1$s | Drop set · straight on · %1$s |
+| ws_text_intro | %1$s · סט %2$s | %1$s · set %2$s |
+| ws_title_hold_go | עכשיו: החזקה %1$s · %2$s | Now: hold %1$s · %2$s |
 | ws_title_hold_next | הבא: החזקה %1$s · %2$s | Next: hold %1$s · %2$s |
-| ws_title_hold | %1$s · החזקה %2$s | %1$s · Hold %2$s |
+| ws_title_hold | החזקה %1$s · %2$s | Hold %1$s · %2$s |
 | ws_text_hold | יעד %1$s | Target %1$s |
 | ws_text_next_side | הבא: %1$s | Next: %1$s |
 | ws_title_done | האימון הושלם · %1$d סטים | Workout complete · %1$d sets |
+| ws_title_done_pr1 | האימון הושלם · %1$d סטים · שיא חדש | Workout complete · %1$d sets · 1 record |
+| ws_title_done_prn | האימון הושלם · %1$d סטים · %2$d שיאים | Workout complete · %1$d sets · %2$d records |
 | ws_title_done_skips | האימון נגמר · %1$d מתוך %2$d סטים | Workout over · %1$d of %2$d sets |
-| ws_text_done | %1$s דק׳ · הקשה לשמירה | %1$s min · Tap to save |
+| ws_text_done_week | אימון %1$s השבוע · %2$s דק׳ | Workout %1$s this week · %2$s min |
+| ws_text_done_week_n | אימון מספר %1$d השבוע · %2$s דק׳ | Workout %1$d this week · %2$s min |
+| ws_big_done | הקשה לשמירה ולדירוג המאמץ | Tap to save and rate the effort |
+| ws_title_saved | האימון נשמר · %1$s | Workout saved · %1$s |
+| ws_text_saved | דירוג המאמץ בפתיחה הבאה | Rate the effort next time Spotter opens |
 | ws_sub_progress | תרגיל %1$s · %2$s סטים | Exercise %1$s · %2$s sets |
 | ws_sub_hr | ♥ %1$d · %2$s | ♥ %1$d · %2$s |
-| ws_title_rest_short | הבא: %1$s | Next: %1$s |
-| ws_text_rest_short | %1$s · סט %2$s | %1$s · set %2$s |
-| ws_title_go_short | עכשיו: %1$s | Now: %1$s |
-| ws_label_rest | מנוחה | Rest |
-| ws_label_go | עכשיו | Go |
+| ws_sub_norec | השעון לא מקליט · %1$s | Watch not recording · %1$s |
+| ws_c_rest_title | %1$s · סט %2$s | %1$s · set %2$s |
+| ws_c_logged | סט %1$d נרשם · %2$d חזרות | Set %1$d logged · %2$d reps |
+| ws_c_logged_pr | סט %1$d נרשם · שיא חדש | Set %1$d logged · new record |
+| ws_c_logged_more (one) | סט %1$d נרשם · חזרה אחת יותר | Set %1$d logged · 1 more rep |
+| ws_c_logged_more (other) | סט %1$d נרשם · %2$d חזרות יותר | Set %1$d logged · %2$d more reps |
+| ws_c_logged_kg | סט %1$d נרשם · %2$s ק״ג יותר | Set %1$d logged · %2$s kg more |
+| ws_c_norec | השעון לא מקליט | Watch not recording |
+| ws_c_go_title | עכשיו: סט %1$s | Now: set %1$s |
+| ws_c_go_since | מאז סוף המנוחה | since the rest ended |
+| ws_c_go_started | מתחילת הסט | since the set began |
+| ws_c_superset | סופרסט · בלי מנוחה | Superset · straight on |
+| ws_c_drop | דרופ סט · בלי מנוחה | Drop set · straight on |
+| ws_c_set | סט %1$s | Set %1$s |
+| ws_pill_log | ✓ סט %1$d | ✓ Set %1$d |
+| ws_pill_undo | ↶ ביטול | ↶ Undo |
+| ws_pill_hold_start | ▶ החזקה %1$d | ▶ Hold %1$d |
+| ws_pill_hold_end | ■ סיום | ■ End |
 | ws_label_hold | החזקה | Hold |
 | ws_chip_go | סט %1$d | Set %1$d |
 | ws_chip_hold | החזקה %1$d | Hold %1$d |
 | ws_action_log | ✓ סט %1$d בוצע | ✓ Set %1$d done |
+| ws_action_log_fewer (other) | ✓ רק %1$d חזרות | ✓ Only %1$d reps |
+| ws_action_log_fewer (one) | ✓ רק חזרה אחת | ✓ Only 1 rep |
+| ws_action_reps | סט %1$d: רק %2$d | Set %1$d: only %2$d |
+| ws_action_weight | %1$s ק״ג | %1$s kg |
+| ws_action_more | עוד 30 שנ׳ | +30 s |
+| ws_action_undo_set | ↶ ביטול סט %1$d | ↶ Undo set %1$d |
 | ws_action_hold_start | ▶ החזקה %1$d | ▶ Hold %1$d |
 | ws_action_hold_end | ■ סיום החזקה | ■ End hold |
-| ws_action_more | עוד 30 שנ׳ | +30 s |
-| ws_action_reps (other) | רק %1$d חזרות | Only %1$d reps |
-| ws_action_reps (one) | רק חזרה אחת | Only 1 rep |
 | ws_action_pause | השהיה | Pause |
 | ws_action_resume | המשך | Resume |
 | ws_action_skip | דילוג | Skip |
+| ws_action_save | שמירה | Save |
 | ws_action_undo_last | ↶ ביטול סט אחרון | ↶ Undo last set |
-| ws_pill_log | ✓ סט %1$d | ✓ Set %1$d |
-| ws_pill_more | עוד 30 | +30 |
-| ws_alert_title | זמן לסט %1$s · %2$s | Time for set %1$s · %2$s |
+| ws_alert_title | (= ws_title_go / ws_title_go_new) | |
+| ws_alert_text | המנוחה נגמרה · %1$s | Rest over · %1$s |
 | ws_ch_session | אימון פעיל | Active workout |
 | ws_ch_session_desc | הכרטיס של האימון: מנוחה, הסט הבא וכפתורים. בלי צליל. | The workout card: rest, next set and buttons. No sound. |
 | rt_title | מנוחה · %1$s | Rest · %1$s |
 | rt_title_plain | מנוחה | Rest |
+| rt_text | הבא: סט %1$s · %2$s | Next: set %1$s · %2$s |
 | rt_over_title | המנוחה נגמרה | Rest over |
-| rt_action_less | פחות %1$d שנ׳ | −%1$d s |
-| rt_action_more | עוד %1$d שנ׳ | +%1$d s |
+| rt_over_text | סט %1$s · %2$s | Set %1$s · %2$s |
+| rt_action_more | עוד 30 שנ׳ | +30 s |
+| rt_action_less | פחות 15 שנ׳ | −15 s |
+| rt_action_end | סיום מנוחה | End rest |
+| rt_pill_more | עוד 30 | +30 |
 | rt_ch_countdown | טיימר מנוחה | Rest timer |
 | la_title_paused | %1$s · בהשהיה | %1$s · Paused |
 | la_text_started | התחלה %1$s | Started %1$s |
 | la_text_active | זמן פעיל %1$s | Active %1$s |
+| la_pill_pause | השהיה | Pause |
+| la_pill_resume | המשך | Resume |
 | la_action_end | סיום | End |
 | la_check_title | הפעילות עדיין נמשכת? | Still going? |
-| la_check_text | %1$s · %2$s שע׳ | %1$s · %2$s h |
+| la_check_text | %1$s · כבר %2$s | %1$s · %2$s so far |
+| la_dur_min | %1$d דק׳ | %1$d min |
+| la_dur_2h | שעתיים | 2 h |
+| la_dur_h | %1$d שעות | %1$d h |
 | la_ch | פעילות חיה | Live activity |
 | la_ch_check | בדיקת פעילות | Activity check |
 
-The ws_text_rest_new and alert texts for the next exercise append ` · {memo}` when a memo exists.
+Strings that name an exercise end with it (`%…$s` last), except the hold title, whose fact ("החזקה 2/3")
+still comes first. Where a memo exists, `ws_text_rest_new`, `ws_text_intro` and the alert text append
+` · {memo}` per B9.
 
 ### 4.21 Settings rows
 
@@ -1487,9 +1979,10 @@ These go in the Settings page (owner: Settings / APP). The keys are in `core/typ
 
 | Row he / en | Values he / en | Notes |
 |---|---|---|
-| סגנון ההתראה / Notification style | אוטומטי / Automatic · כרטיס צבעוני / Colour card | `notificationStyle: 'auto' \| 'card'` |
-| עדכונים חיים / Live Updates | פועל / On · כבוי · הקשה להפעלה / Off · Tap to turn on · לא זמין בטלפון הזה / Not available on this phone | Android only. "On" when `liveCard === 'promoted'`; "Off" when `promoted === 'denied'` (deep link, §4.2); "Not available" when `promoted === 'unsupported'` or the flag check failed. In that last case the subtitle "הטלפון מציג כרטיס צבעוני במקום" / "This phone shows the colour card instead" |
-| מסך דולק בזמן אימון / Screen on during a workout | חכם / Smart ("דולק לקראת הסט הבא ובזמן החזקות" / "On near the next set and during holds") · תמיד / Always · כבוי / Off | `screenAwake` |
+| סגנון ההתראה / Notification style | אוטומטי / Automatic · כרטיס צבעוני / Colour card · עדכון חי / Live Update | `notificationStyle: 'auto' \| 'card' \| 'live'`. The subtitle says what auto chose: "כרטיס צבעוני" / "Colour card" or "עדכון חי". "עדכון חי" shows only on Android 16+, with the badge "ניסיוני" / "Experimental" while `AUTO_LIVE_VERIFIED` is false |
+| עדכונים חיים / Live Updates | פועל / On · כבוי · הקשה להפעלה / Off · Tap to turn on · לא זמין בטלפון הזה / Not available on this phone | Android 16+, shown when the style is `live` or auto has chosen LIVE. "On" when `liveCard === 'promoted'`; "Off" when `promoted === 'denied'` (deep link, §4.2); "Not available" when `promoted === 'unsupported'` or the flag check failed, with the subtitle "הטלפון מציג כרטיס צבעוני במקום" / "This phone shows the colour card instead" |
+| מסך דולק בזמן אימון / Screen on during a workout | חכם / Smart ("דולק בזמן החזקות ועריכה" / "On during holds and edits") · תמיד / Always · כבוי / Off | `screenAwake` |
+| צליל בסוף מנוחה באוזניות / Rest-end chime in earbuds | פועל / On · כבוי / Off | `earbudChime`, default on. Subtitle: "כשהשעון פתוח והטלפון שקט" / "When the watch app is open and the phone is silent" |
 
 ---
 
@@ -1499,62 +1992,78 @@ These go in the Settings page (owner: Settings / APP). The keys are in `core/typ
 
 | Id | Test | Lane |
 |---|---|---|
-| AC-U1 | `machine.test.ts`: LOG in rest logs the set with `startedAt` per the §2.7 table, starts the next rest, and makes exactly one undo entry. LOG within 2 s is a no-op. LOG in ready works the same. LOG on a timed set equals TAP. `TAP` behaviour is unchanged (the existing snapshots still pass) | APP |
-| AC-U2 | Undo after LOG with the old rest still running restores REST with the **same** `restEndsAt`. With the old rest over, it restores GO · late with no `startRest` effect | APP |
-| AC-U3 | `liveView.test.ts`: every row of §2.2 from `__fixtures__/liveView.json` (at least 30 cases: boundaries at `restEndsAt ± 1 ms`, last 10 at 10 000 / 10 001 ms, superset, intro, next exercise, paused, done) | APP |
+| AC-U1 | `machine.test.ts`, LOG: logs with `startedAt` per §2.7, starts the next rest, makes exactly one undo entry; LOG within 2 s is a no-op; LOG in ready works the same; LOG on a timed set equals TAP; **a LOG with the previous set's id 6 s later is a no-op**; `reps` overrides; **correct the logged reps in rest to 7, then LOG: the next set logs its planned 8**; **SET_NEXT in rest: the logged set is unchanged and the next LOG logs the override**; skip and jump in rest drop `next`; TAP from rest uses `goValues`; the existing TAP snapshots still pass | APP |
+| AC-U2 | Undo after LOG with the old rest still running restores REST with the **same** `restEndsAt`; with the old rest over, GO · late with no `startRest`. `UNDO {id}` with a wrong id, or within 2 s of its LOG, is a no-op | APP |
+| AC-U3 | `liveView.test.ts`: every row of §2.2 from `__fixtures__/liveView.json`, at least 40 cases: `restEndsAt ± 1 ms`; last 10 at 10 000 / 10 001 ms; **a 0 s rest at +0 ms, +1 s and +60 s (GO · superset, never late; GO · drop for a drop set)**; intro from ready and from a rest; next exercise; WORKING on a reps set (GO · started); undo window at 14 999 / 15 000 ms; paused; done | APP |
 | AC-U4 | `WorkoutLiveViewTest.java` reads the same JSON and gets the same results | NATIVE |
-| AC-U5 | `WorkoutMirrorTest`: C_LOG parity with AC-U1/U2 on shared cases, the 2 s guard, `reps` with an absolute value, and the 1.5 s dedupe | NATIVE |
-| AC-U6 | `plausibility.test.ts`: 725 vs 70 → suggest 72.5; 7.5 vs 70 → suggest 75; 100 vs 70 → suspect (more than 1.5×); 90 vs 70 → fine; 52 reps vs 8–12 → suspect; 15 vs 8–12 → fine | APP |
-| AC-U7 | `heroFontPx`: "102.5 × 12" fits 328 px; "8 × 80" hits the cap of 112 px | APP |
-| AC-U8 | `WorkoutBidiTest` and `bidi.test.ts`: rules B2, B3, B6 and B8 for every string in §4.20 in both locales | NATIVE + APP |
-| AC-U9 | `WorkoutWatchTest`: `ot`, `mm` (cut at 24 characters on a word boundary) and `pr` are in `state` when expected; `log` is parsed; a v2 `start` still maps to `TAP` | NATIVE |
-| AC-U10 | `notificationIds.test.ts` passes with 7404, 7405 and 7432–7449 | APP |
+| AC-U5 | `WorkoutMirrorTest`: parity with AC-U1/U2 on shared cases: `log {id, r}`, `next`, `reps {id}`, `adjustRest {id}`, `undo {id}`, both guards | NATIVE |
+| AC-U6 | `plausibility.test.ts`: 725 vs 70 → suggest 72.5; 7.5 vs 70 → 75; 100 vs 70 → suspect; 90 vs 70 → fine; **a 40 kg warm-up, then 80 on the first working set (planned 80) → fine; warm-up 400 planned 40 → suspect; drop 80 → 35 fine; drop 80 → 350 suspect; drop 80 → 3.5 suspect; the reference skips warm-up and drop sets**; 52 reps vs 8–12 → suspect; 15 vs 8–12 → fine | APP |
+| AC-U7 | `heroFontPx`: "102.5 × 12" fits 328 px; "8 × 80" hits the 112 px cap. Java `collapsedHeroDp`: 4 glyphs → 26, 6 → 22, 7 → 18 | APP + NATIVE |
+| AC-U8 | `WorkoutBidiTest` and `bidi.test.ts`: B2, B3, B5, B6, B8, B9 and B10 for every string in §4.20 and §3.10, in both locales, over all 44 names and the memo set | NATIVE + APP |
+| AC-U9 | `WorkoutWatchTest`: `ot`, `mm` (REST · next exercise and GO · intro; cut at 24 characters on a word boundary), `pr`, `nr`, `gn` and `sk` in every non-idle state; `log` and `nreps` parsed with `sk` → set id; a v2 `start` still maps to `TAP` | NATIVE |
+| AC-U10 | `GarminLinkTest`: the 1.5 s same-command dedupe (`DEDUPE_MS`), moved here from the mirror test | NATIVE |
+| AC-U11 | `notificationIds.test.ts` passes with 7404, 7405 and 7432–7451 | APP |
+| AC-U12 | `WorkoutSessionTest`: ten `repostCard()` ticks send no Garmin message, leave `rv` unchanged, arm no alarm and touch no media | NATIVE |
+| AC-U13 | `WorkoutSessionTest`: the stale path and every native-save trigger keep plan, snapshot and queue; only a JS acknowledgement clears them; `pressGate` stale → `PRESS_SAVE` | NATIVE |
+| AC-U14 | `controller.test.ts`: Replace then undo restores the original exercise id for the unlogged sets; Later then undo restores the order; the undo button picks the newest of the two stacks | APP |
+| AC-U15 | Watch `ButtonMap.cmd(button, phase, countdownOver, sd, ot)` as a pure Monkey C function with `(:test)` cases for every cell of §2.8, including the first-set START and the LAP rhythm. If the CI SDK cannot run Monkey C tests, D13 covers it | NATIVE (watch) |
 
 ### 5.2 Emulator pipeline (`notification-shots.yml` + `NotificationShotsTest.java`)
 
-**States.** Existing ones are renamed where their meaning changed.
+**States.** Existing ones are renamed where their meaning changed. Every state runs in he and en, dark and
+light, unless noted.
 
 | State | Setup | Asserted in `info_*.txt` and the shots |
 |---|---|---|
-| s01_hold (was working) | timed hold, WORKING | icon `ic_stat_hold`; `■ סיום החזקה`; chronometer counting down |
-| s02_first (was ready) | first set, memo | title "לחיצת חזה · סט 1/4"; text contains the memo; one action |
-| s03_rest | REST | **channel `forma_workout_session_v2`, importance 3, in the alerting section (not Silent), status-bar icon present, lock row for 7401 present**; three actions with the §4.20 labels; 36.1+: `promoted=true`, chip shows a countdown |
-| s04_restNextExercise | REST · next exercise | title "הבא: פרפר אחורי בכבל"; text with the memo |
+| s01_hold (was working) | timed hold, WORKING | icon `ic_stat_hold`; `■ סיום החזקה`; chronometer counting down; pill "■ סיום" |
+| s02_first (was ready) | first set, memo | GO · intro: title "עכשיו: לחיצת חזה במוט על ספסל שטוח"; text contains the memo; actions ✓ and two weight steps |
+| s03_rest | REST | **channel `forma_workout_session_v2`, importance 3, not in the Silent section, status-bar icon `ic_stat_rest`, lock row for 7401 present**; the three §4.20 action labels; collapsed hero is a chronometer; pill "✓ סט 3" |
+| s04_restNextExercise | REST · next exercise | title "הבא: פרפר הפוך בפולי"; text with the memo; two actions (no reps action) |
 | s05_restWithMusic | REST + media | 7401 is directly under the media player in the shade and on the lock screen |
-| s06_restOver | the alarm fires | 7302 heads-up with the single action "עוד 30 שנ׳"; 7401 turns GO (green on CLASSIC; on 36.1+ the chip is "סט 3"); lock row for both |
-| s07_done | DONE | 7401 **not** ongoing, **no** `FLAG_FOREGROUND_SERVICE`, not promoted, dismissible; action "↶ ביטול סט אחרון" |
-| s08_timer, s09_timerOver | rest-timer tool | channel `forma_rest_countdown_v2`; no "808" pattern (B8); OVER alert with one action |
-| **s10_goLate** | rest ended 2 min ago | header or hero counts up; no second 7302 |
-| **s11_pr** | rest after a record | text "שיא חדש · …" |
-| **s12_repsFromShade** | press "רק 7 חזרות" with UiAutomator | the next info shows "נרשמו 7 חזרות" and the action now reads "רק 6 חזרות" |
-| **s13_logFromLock** | lock the device; press the pill (CLASSIC) or the action (LIVE) on the keyguard | the state advanced to the next set, **and `KeyguardManager.isKeyguardLocked()` is still true** |
-| **s14_liveOff** (36.1+ only) | open `ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS`, turn the switch off with UiAutomator, return | `liveCard = 'classic'`; 7401 is a colourised custom card; this also tests the deep link |
-| **s15_cardForced** (36.1+ only) | `notificationStyle = 'card'` | CLASSIC on a phone that could promote |
-| **s16_recovered** | stop the service, reset the singleton, fire the alarm broadcast | the card is back with `FLAG_FOREGROUND_SERVICE`, the same style and colour |
-| **s17_activity**, **s18_activityPaused** | live activity | id 7404, channel `forma_live_activity`, chronometer or frozen short text, two actions |
+| s06_restOver | the alarm fires | 7302 heads-up with the single action "עוד 30 שנ׳" and `timeoutAfter` 15 s; 7401 turns GO (green, the load hero, actions ✓ / ✓ רק 7 / עוד 30); lock row for both; after 16 s 7302 is gone |
+| s07_done | DONE | 7401 has `FLAG_FOREGROUND_SERVICE`, actions "שמירה" and "↶ ביטול סט אחרון", no `timeoutAfter`, not promoted |
+| s08_timer, s09_timerOver | rest-timer tool | channel `forma_rest_countdown_v2`; no "808" pattern (B8); actions עוד 30 / פחות 15 / סיום מנוחה; OVER alert with one action |
+| s10_goLate | rest ended 2 min ago | the GO text line's chronometer counts up; no second 7302 |
+| s11_pr | rest after a record | collapsed text "סט 2 נרשם · שיא חדש"; expanded text starts with "שיא חדש" |
+| s12_repsFromShadeRest | press "סט 2: רק 7" with UiAutomator in REST | the next info shows "נרשמו 7 חזרות" and the action now reads "סט 2: רק 6"; set 3's target is unchanged |
+| s13_logFromLock | `adb shell locksettings set-pin 1111`; lock; assert `KeyguardManager.isDeviceLocked()`; press the pill (CLASSIC) or the action (LIVE) on the keyguard; then, as a control, tap the card's content | after the pill: the state advanced to the next set and `isDeviceLocked()` is still true; after the content tap: the bouncer is shown. Clear the PIN afterwards (`locksettings clear --old 1111`) |
+| s14_liveOff (36.1+ only) | open `ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS`, turn the switch off with UiAutomator, return | `liveCard = 'classic'`; 7401 is a colourised custom card; this also tests the deep link |
+| s15_cardForced (36.1+ only) | `notificationStyle = 'card'` | CLASSIC on a phone that could promote |
+| s16_recovered | a 20 s rest; `am kill` the app's process; wait for the real `setExactAndAllowWhileIdle` alarm | the card is back with `FLAG_FOREGROUND_SERVICE`, the same style and colour, in GO |
+| s17_activity, s18_activityPaused | live activity | id 7404, channel `forma_live_activity`, chronometer or frozen text, pill "השהיה" / "המשך", two actions |
+| **s19_goFewer** | GO on set 3 (set 2 logged with 8); press "✓ רק 7 חזרות" | set 3 is logged with 7 reps; **set 2 still has 8**; the card is REST with "סט 3: רק 6" |
+| **s20_undoPill** | press the "✓ סט 3" pill; within 15 s press "↶ ביטול"; also a double tap on the pill | after the undo the state is back on set 3 with the old rest end; the double tap logs one set and undoes nothing; 16 s after a log the pill reads "✓ סט 4" again |
+| **s21_widths** | REST, GO and GO · intro with the longest name, at `wm density` 480 (360 dp), 450 (384 dp) and default (411 dp), × `font_scale` 1.0 and 1.3 | the collapsed title view is ≥ 84 dp wide; the pill container is ≥ 48 dp tall; nothing overlaps; shots of each |
+| **s22_staleLog** | post the REST card for set 3; log set 3 through a watch-style `log`; then fire the **old** card's ✓ PendingIntent (kept by the test) | no new set is logged (set 4 is still open) |
+| **s23_doneSave** | DONE; press "שמירה"; then dismiss the SAVED card | the idle state with `le: save` is sent; after the grace: no `FLAG_FOREGROUND_SERVICE`, the SAVED card is not ongoing; plan, snapshot and queue are still in prefs |
+| **s24_goIntroWeight** | GO · intro; press "17.5 ק״ג" | the GO title shows 17.5; the weight actions now read 15 and 20; the logged sets are unchanged |
+| **s25_forceLive** (36.0) | `debugForceLive` on | the info logs `canPost`, `promotable`, `promoted`; the card falls back to CLASSIC when not promoted |
+| **s26_noRecording** | `garminRecord` on and no `hello` | the subtext starts with "השעון לא מקליט"; the collapsed text shows it during the first two rests |
 
 **API levels.**
 - Default `[36, 34]`.
-- A manual run adds **36.1** ("shows the Live Update chip, if that system image exists"). s14, s15 and the
+- A manual run adds **36.1** (an Android 16 QPR2 or later system image, if it exists). s14, s15 and the
   promoted assertions run only where `canPostPromotedNotifications()` is true; elsewhere they log "skipped:
   not supported".
 - **31** is optional, as the lower bound of the 48 dp collapsed custom views.
 
 **Every info file logs:** channel, importance, section, promoted, promotable, ongoing, FGS, small icon name,
-action labels, group key and whether the notification sits under a system group summary (AC-N9), and the
-lock-screen rows.
+action labels, `timeoutAfter`, group key and whether the notification sits under a system group summary
+(AC-N9), the collapsed title view's width in dp, and the lock-screen rows.
 
 | Id | Criterion |
 |---|---|
-| AC-N1 | s03 on API 34 and 36: importance 3, alerting section, status-bar icon |
-| AC-N2 | 7401 has a lock-screen row in s01–s06, s10 and s11 on both APIs (today: none, E1) |
-| AC-N3 | 36.1: s03 promoted with the countdown chip; s06 chip "סט 3" (or "Set 3" in the en run) |
-| AC-N4 | s13 passes on API 34 and 36 for CLASSIC, and on 36.1 for LIVE. A failure on CLASSIC turns on `CLASSIC_COMPACT_ACTIONS`, and the state is re-run |
-| AC-N5 | s07: not ongoing, no FGS |
+| AC-N1 | s03 on API 34 and 36: importance 3, alerting section, status-bar icon `ic_stat_rest` |
+| AC-N2 | 7401 has a lock-screen row in s01–s06, s10, s11, s19 and s20 on both APIs (today: none, E1) |
+| AC-N3 | **The LIVE gate.** 36.1 (or a real Pixel on Android 16 QPR2+): s03 promoted with the countdown chip; s06 chip "סט 3" (or "Set 3" in the en run). Until it passes, `AUTO_LIVE_VERIFIED` stays false |
+| AC-N4 | s13 passes with a PIN on API 34 and 36 for CLASSIC, and on 36.1 for LIVE. A failure on CLASSIC turns on `CLASSIC_COMPACT_ACTIONS`, and the state is re-run |
+| AC-N5 | s07: FGS kept, no timeout. s23: after the save, no FGS and the queue kept |
 | AC-N6 | s14 / s15: CLASSIC within one re-post, and `liveCard` reported |
-| AC-N7 | s16: FGS flag and the same style |
+| AC-N7 | s16: FGS flag and the same style after a real process kill and a real exact alarm |
 | AC-N8 | No `808`-type reordering in any collapsed shot, in both locales and themes |
-| AC-N9 | API 36: 7401 and 7302 are not under a system group summary |
+| AC-N9 | API 36: the alert still heads up, and 7302 and 7401 each still have a lock-screen row, grouped or not |
+| AC-N10 | s19, s20, s22, s24: the set referents of §2.5 hold on the real notification path |
+| AC-N11 | s21: the width and height floors hold at every density and font scale |
 
 ### 5.3 Playwright (`e2e/focus.spec.ts`, 360 × 780 and 412 × 915, he and en, dark and light)
 
@@ -1563,36 +2072,44 @@ lock-screen rows.
 | AC-P1 | A 3-set exercise run with `page.clock`: rest → wait → one click per set. The set count goes up by exactly one per click, and **3 clicks log 3 sets** |
 | AC-P2 | A double click within 2 s logs one set |
 | AC-P3 | Undo during a running rest restores the remaining time (±1 s) |
-| AC-P4 | Hero bounding boxes: REST font size ≥ 160 px at 412 and ≥ 136 px at 360; GO hero ≥ 90 px; primary button ≥ 176 px; no overlap; no horizontal scroll (`scrollWidth ≤ clientWidth`) |
-| AC-P5 | REST · last 10: the class switches at 10 s, and the label reads "מתכוננים" / "Get ready" |
-| AC-P6 | GO · late: "המנוחה נגמרה לפני 0:42" at +42 s; `עוד 30 שנ׳` returns to REST with 0:30 |
-| AC-P7 | Plausibility: typing 725 opens the sheet; choosing 72.5 logs 72.5; no record is shown before the choice; later sets do not carry 725 |
-| AC-P8 | Next exercise: the station card shows the memo chips; the logged card names the old exercise |
-| AC-P9 | Superset 0 s: straight to GO with the superset label, with no rest screen |
+| AC-P4 | Hero bounding boxes: REST font size ≥ 160 px at 412 and ≥ 136 px at 360; GO hero ≥ 90 px; primary button ≥ 176 px; no overlap; no horizontal scroll (`scrollWidth ≤ clientWidth`), with and without the phase 2b rows |
+| AC-P5 | REST · last 10: the class switches at 10 s, and the label reads "עוד רגע" / "Almost time" |
+| AC-P6 | GO · late: "0:42 מאז סוף המנוחה" at +42 s; `עוד 30 שנ׳` returns to REST with 0:30 |
+| AC-P7 | Plausibility: typing 725 opens the sheet; choosing 72.5 logs 72.5; no record is shown before the choice; later sets do not carry 725. A 40 kg warm-up followed by 80 kg does **not** open the sheet |
+| AC-P8 | Next exercise: the station card shows the memo chips; the logged card names the old exercise; "✓ התרגיל הושלם · …" shows |
+| AC-P9 | Superset 0 s: straight to GO with the superset label, with no rest screen and no late line after 60 s; a drop set shows "דרופ סט · בלי מנוחה" |
 | AC-P10 | DONE with skips: amber icon, "האימון נגמר", "6 סטים נרשמו · 26 דולגו", and "חזרה לסטים שדולגו" |
-| AC-P11 | The utility row order in RTL (undo on the right, more on the left) and its mirror in en |
+| AC-P11 | The utility row order in RTL (undo on the right, more on the left) and its mirror in en; the 4 s caption fills the whole row and is not truncated |
 | AC-P12 | Reduced motion: no transform animations run (the `animationstart` count is 0) |
 | AC-P13 | Classic: the sticky bar logs with one click; the RestDock turns green at 0 |
-| AC-P14 | Visual snapshots of REST, REST · last 10, GO, GO · late, next exercise, hold, DONE and the plausibility sheet × 2 sizes × 2 themes × 2 locales go to the review gallery, and the old 3D-behind-numbers is absent |
+| AC-P14 | Visual snapshots of REST, REST · last 10, GO, GO · late, GO · started, next exercise, hold, DONE and the plausibility sheet × 2 sizes × 2 themes × 2 locales go to the review gallery, and the old 3D-behind-numbers is absent |
+| AC-P15 | **GO edit:** in GO after a rest, change the target with "✎ שינוי" to 82.5; the previous set still shows 80; the next LOG logs 82.5 |
+| AC-P16 | **Garmin rows (mocked plugin events):** the HR chip in zone colour and its a11y label; kcal in the top bar at 412 and on the recovery line at 360; the watch strip while no `hello`; the recovery line with "←" in Hebrew; the DONE HR block |
+| AC-P17 | **Replace / Later undo:** replace, then undo restores the exercise; the replace list pins "חזרה ל…"; Later, then undo restores the order |
 
-### 5.4 Device checks on the owner's Samsung (One UI 8 / Android 16) [device]
+### 5.4 Device checks on the owner's Samsung (One UI 8 / Android 16) and Garmin [device]
 
-Each check is about 1 minute; the whole run takes about 20 minutes.
+Each check is about 1–2 minutes; the whole run takes about 40 minutes.
 
 | Id | Check | Pass |
 |---|---|---|
-| D1 | Lock the phone in a 3:00 rest, put it on the floor, and press power from standing | the rest left is readable in ≤ 2 s without unlocking |
-| D2 | On the lock screen, press `✓ סט 3` (pill or action) | the set logs without an unlock prompt. If an unlock prompt appears: turn on the compact-actions fallback and repeat |
-| D3 | Log 3 sets from the shade only | 1 shade trip per set |
-| D4 | Press "רק 7 חזרות", then open the app | the set shows 7 |
-| D5 | Two 60 s rests in a row with Spotify playing | the second alert is as loud as the first; the music ducks and resumes. If it fails: `NATIVE_REST_CUE` |
-| D6 | Read the "Live Updates" row in Settings | it reads "פועל" or not. If "פועל": the Now Bar shows Spotter next to the music, and the chip counts down. If not: the colour card shows in the shade and on the lock screen |
+| D1 | Lock the phone in a 3:00 rest and put it in a pocket. Pull it out, wake it, and read it at about 40 cm | the rest left is readable in ≤ 2 s without unlocking |
+| D2 | With the phone's real PIN: on the lock screen press `✓ סט 3`; then mis-tap a log and press `↶ ביטול` within 15 s; then double-tap the pill | the set logs without an unlock prompt and the click vibration is felt through the hand; the undo restores the set and the rest; the double tap logs one set. If an unlock prompt appears: turn on the compact-actions fallback and repeat |
+| D3 | Log 3 sets from the lock screen only, Spotify playing | count physical actions per set; target 2 |
+| D4 | In REST press "סט 2: רק 7"; in GO press "✓ רק 7 חזרות"; open the app | set 2 shows 7 after the first; set 3 shows 7 after the second, and set 2 is unchanged |
+| D5 | Two 60 s rests in a row with the watch app closed (LOUD), Spotify playing | the second alert is as strong as the first; the music ducks and resumes; the alert is gone within 15 s; note whether a body tap asks for an unlock. If the second is weaker: `NATIVE_REST_CUE` |
+| D5b | Two rests with Spotter's watch app open (route NONE), earbuds in, then without earbuds | with earbuds: one chime in the earbuds and one wrist buzz per rest; without: one wrist buzz and no phone sound |
+| D6 | **LIVE vs CLASSIC, timed**, with Spotify playing: for each style, 3 sets from the pocket. Turn on `debugForceLive` for the LIVE run if "Live Updates" reads "לא זמין" | record actions and seconds from pocket to a logged set, and seconds to read the rest left, for each; record `canPost`, `promotable`, `promoted`, the One UI version and the Android version (36.0 or 36.1). `AUTO_LIVE_SAMSUNG` becomes true only if LIVE is no worse on both measures |
 | D7 | Always-on display during a rest | the hourglass icon (and the chip, if shown) is visible; note what One UI shows |
-| D8 | Swipe Spotter from recents during a rest, then wait for the rest end | the card stays coloured and in place; the alert fires |
-| D9 | With the watch app closed: 3 sets | exactly 3 wrist buzzes, none on card updates. With the watch app open: START logs a set with one press |
-| D10 | Turn Live Updates off in system settings, return to Spotter | the colour card appears within one re-post |
+| D8 | Swipe Spotter from recents during a rest, then wait for the rest end | the card stays coloured and in place; the alert or watch buzz fires |
+| D9 | With the watch app closed: 3 sets | exactly 3 wrist buzzes, none on card updates (the DEFAULT channel is not forwarded) |
+| D10 | Turn Live Updates off in system settings (LIVE chosen), return to Spotter | the colour card appears within one re-post |
 | D11 | Notification style: Colour card | the colour card even when promotion is possible |
-| D12 | The app at arm's length on a bench in daylight | REST and GO can be told apart by colour from 1 m |
+| D12 | "Screen always on", the app at arm's length on a bench in daylight | REST and GO can be told apart by colour from 1 m |
+| D13 | **Garmin habit.** On Spotter's watch app: 3 sets pressing LAP at the end of each set and LAP again to start the next; then 3 sets with START only; START at the very start of the workout | 6 sets logged, 0 undos, no set logged before it was done; the first-run hint showed once |
+| D14 | One UI lock-screen notification style: "Details" vs icons only; open the tip's settings button | with Details the card and pill show on the lock screen; with icons only, note the actions needed; note the exact One UI 8 menu path for §4.5 |
+| D15 | `watchLanguage` Hebrew on the Garmin: names, "עכשיו", "סט 3/4", the memo | the Hebrew renders in the right order with no boxes. If it passes, the default follows the plan language (§6.4) |
+| D16 | Finish a workout and never open Spotter: lock the phone after the last set; next day open Spotter | after 10 min the card reads "האימון נשמר"; the watch saved its activity; next day every set is in history and the effort chip appears |
 
 ---
 
@@ -1604,97 +2121,138 @@ Each check is about 1 minute; the whole run takes about 20 minutes.
 
 | File | Change |
 |---|---|
-| `src/features/focus/machine.ts` (+ `machine.test.ts`) | `LOG` event, `lastLogAt`, `LOG_GUARD_MS`, `setStartAt`, `logSet.startedAt`, undo resume, `NativeCommandName` `'log'`, `TAP` unchanged |
+| `src/features/focus/machine.ts` (+ `machine.test.ts`) | `LOG {setId, reps}`, `SET_NEXT`, `cursor.next`, `goValues`, `lastLogAt`, `LOG_GUARD_MS`, `UNDO_GUARD_MS`, `UNDO {id}`, `setStartAt`, `logSet.startedAt`, undo resume, `NativeCommandName` `'log' \| 'next'`, `id` checks on `reps` and `adjustRest`, `next` dropped on skip and jump; `TAP` from rest uses `goValues` |
 | `src/features/focus/liveView.ts` **new** (+ test, `__fixtures__/liveView.json`) | the §2.3 selector |
-| `src/features/focus/view.ts` (+ `view.test.ts`) | `heroFontPx`, `heroLoadParts`, `plausibility`, copy helpers |
-| `src/features/focus/FocusMain.tsx`, `components/Hero.tsx`, `RestPanel.tsx`, `parts.tsx`, `DoneView.tsx`, `FocusMenu.tsx`, `AdjustSheet.tsx`, `FocusBackdrop.tsx` (3D removed from behind numbers) | layout §3.1–3.2 |
-| `components/LoggedCard.tsx`, `StationCard.tsx`, `PlausibilitySheet.tsx`, `UtilityRow.tsx` **new** | |
+| `src/features/focus/view.ts` (+ `view.test.ts`) | `heroFontPx`, `heroLoadParts`, `plausibility` by kind, copy helpers, the ordinal helper |
+| `src/features/focus/FocusMain.tsx`, `components/Hero.tsx`, `RestPanel.tsx`, `parts.tsx`, `DoneView.tsx`, `FocusMenu.tsx`, `AdjustSheet.tsx` (dispatches `SET_NEXT` for the GO target), `FocusBackdrop.tsx` (3D removed from behind numbers) | layout §3.1–3.2 |
+| `components/LoggedCard.tsx`, `StationCard.tsx`, `PlausibilitySheet.tsx`, `UtilityRow.tsx`, `GarminChips.tsx` (HR chip, kcal, watch strip), `RecoveryRow.tsx`, `DoneGarmin.tsx`, `SamsungTip.tsx` **new** | |
 | `src/features/focus/strings.ts` | §3.10 |
-| `src/features/focus/controller.ts`, `useFocusController.ts`, `FocusNativeSync.tsx` | LOG dispatch, the tap guard, `refreshCard()` on resume, the `'card'` event |
-| `src/features/focus/sessionPlan.ts` (+ test) | `memo`, the new snapshot fields (§6.2) |
-| `src/features/timer/useKeepAwake.ts`, `RestDock.tsx`, `RestScoreboard.tsx`, `DrainBar.tsx` (fill from the start), `strings.ts`, `bidi.ts` | screen-awake `smart`; classic §3.11; B-rules |
+| `src/features/focus/controller.ts`, `useFocusController.ts`, `FocusNativeSync.tsx` | LOG dispatch with ids, the tap guard, `planUndo`, `refreshCard()` on resume, the `'card'` event, the pending-save replay and auto-finish, the effort chip |
+| `src/features/focus/sessionPlan.ts` (+ test) | `memo`, `kind`, `targetReps`, `incrementKg`, `weekNo`, `garminRecord`, the snapshot fields (§6.2) |
+| `src/features/timer/useKeepAwake.ts`, `RestDock.tsx`, `RestScoreboard.tsx`, `DrainBar.tsx` (fill from the start), `strings.ts`, `bidi.ts` | `screenAwake`; classic §3.11; B-rules |
 | `src/features/workout/WorkoutPage.tsx` + components | the classic sticky "✓ סט" bar |
 | `src/native/workoutSession.ts`, `workoutSession.android.ts` (+ tests) | types and plugin methods (§6.2) |
+| `src/native/liveActivity.ts` **new** (+ test) | `start / update / stop(sid)` and the command drain (§4.16) |
 | `e2e/focus.spec.ts`, `e2e/workout.spec.ts` | §5.3 |
 
-**Shared files, outside the APP lane's paths.** These need their owners: `src/styles/index.css` (tokens),
-`src/core/types.ts` and `src/core/repo.ts` (settings, migration, the two repository operations), and the
-Settings page (§4.21).
+**Shared files, outside the two lanes' paths.** These need their owners:
+- `src/styles/index.css` (tokens);
+- `src/core/types.ts` and `src/core/repo.ts` (settings, migration, `replaceSessionExercise`,
+  `moveSessionExerciseToEnd`, `restoreSessionExerciseOrder`);
+- the Settings page (§4.21) and the hidden developer row (`debugForceLive`);
+- the activities feature (`src/features/activities/**`, `core/activities.ts`, `LiveActivity.tsx` pause /
+  resume dispatch, the Start sheet default, the End form chips, the "Still going?" median) and
+  `DataSection` (`stop(sid)` on restore).
 
 **NATIVE lane**
 
 | File | Change |
 |---|---|
-| `WorkoutNotifications.java` | split into `buildLive`, `buildClassic`, `buildDone`, `buildAlert`; channel v2 and the deletion of the legacy channel; icons; strings; `ALERT_TIMEOUT_MS` 60 s; constants `CLASSIC_COMPACT_ACTIONS` and `NATIVE_REST_CUE` (both false) |
+| `WorkoutNotifications.java` | split into `buildLive` (NotificationCompat + ProgressStyle), `buildClassic` (new collapsed and expanded layouts), `buildDone`, `buildSaved`, `buildAlert`; set-bound PendingIntents (§4.1); channel v2 and the guarded legacy deletion; icons; strings; `ALERT_TIMEOUT_MS` 15 s; constants `AUTO_LIVE_VERIFIED`, `AUTO_LIVE_SAMSUNG`, `CLASSIC_COMPACT_ACTIONS`, `NATIVE_REST_CUE` (all false) |
 | `WorkoutLiveView.java` **new** | the §2.3 mirror |
-| `WorkoutSession.java` | path choice and the flag check (§4.2); the 5 s ticker with a SCREEN_ON/OFF receiver; FGS from notification presses and the alarm; DONE `STOP_FOREGROUND_DETACH`; the `liveCard` report |
-| `WorkoutMirror.java` | `C_LOG`, the 2 s guard, undo resume, `startedAt` |
-| `WorkoutSessionReceiver.java` | `log`, `reps`, and pill intents |
-| `WorkoutSessionPlugin.java` | `refreshCard()`, `openPromotionSettings()`, the `'card'` event, `liveCard` in permissions, live-activity methods |
-| `WorkoutSessionService.java` | detach at DONE; restart on presses |
-| `WorkoutWatch.java` | `ot`, `mm`, `pr`; parse `log` |
+| `WorkoutSession.java` | the path choice (§4.2) with `safe()`; `repostCard()`; the SCREEN_ON / USER_PRESENT receiver; the 5 s LIVE ticker; the undo-window timer; FGS starts only from presses and the exact alarm; DONE keeps the service; `nativeSave()` and its four triggers; `STALE` → save; never deleting an unacknowledged queue; `pressGate` `PRESS_SAVE`; alert cancel on USER_PRESENT; the earbud chime; the `liveCard` report; the one-time promotion log |
+| `WorkoutMirror.java` | `C_LOG {id, r}`, `C_NEXT`, `next` fields, `goValues`, both guards, `id` checks, undo resume, `startedAt` |
+| `WorkoutSessionReceiver.java` | the new intents; set id from the data URI; the click vibration |
+| `WorkoutSessionPlugin.java` | `refreshCard()`, `openPromotionSettings()`, `openSettings()`, the `'card'` event, `liveCard` in permissions, the pending-save payload in `restore()`, live-activity methods |
+| `WorkoutSessionService.java` | gate `start` and `onStartCommand` on SAVED; detach only in `nativeSave()` |
+| `WorkoutWatch.java` | `ot`, `mm`, `pr`, `nr`, `gn`, `sk` in every non-idle state; parse `log` and `nreps` |
+| `GarminLink.java` | the idle `ls` / `le` send from `nativeSave()`; the dedupe test (AC-U10) |
+| `WorkoutMedia.java` | play/pause in ready / rest → `log` with the cursor's id |
 | `RestTimerNotifications.java` | §4.17 |
 | `LiveActivityNotifications.java` **new** (+ receiver actions) | §4.16 |
-| `res/layout/notif_workout_collapsed.xml`, `notif_workout_expanded.xml` (rewrite) | §4.4 |
-| `res/drawable/ic_stat_*`, `ic_track_*`, `bg_card_rest/go/hold.xml`, `bg_pill*.xml` | §4.18 |
+| `res/layout/notif_workout_collapsed.xml`, `notif_workout_expanded.xml` (rewrite), `notif_activity_collapsed.xml` **new** | §4.4, §4.16 |
+| `res/drawable/ic_stat_*`, `ic_track_*`, `ic_action_*`, `bg_card_rest/go/hold.xml`, `bg_pill_fill.xml`, `bg_pill_outline.xml` | §4.18 |
+| `res/raw/rest_done_chime.ogg` | §4.10 (the existing cue's tones) |
 | `res/values/workout_session.xml`, `values-iw/workout_session.xml`, `workout_session_colors.xml` (+ night) | §4.20; colours `ws_go` #4CC779, `ws_go_bar` (#2E9E5B light / #4CC779 night), `ws_hold_bar`, `ws_on_card` #1C1716 |
-| tests: `WorkoutLiveViewTest`, `WorkoutMirrorTest`, `WorkoutBidiTest`, `WorkoutWatchTest`, `NotificationShotsTest` | §5.1–5.2 |
-| `.github/workflows/notification-shots.yml` | the state list (01–18) and the API notes |
-| watch app (`garmin/`) | `ot` → START sends `log`; the GO screen; `mm`, `pr`; the lap rule (§2.7) in `Recorder.mc` |
+| tests: `WorkoutLiveViewTest`, `WorkoutMirrorTest`, `WorkoutBidiTest`, `WorkoutWatchTest`, `GarminLinkTest`, `WorkoutSessionTest`, `NotificationShotsTest` | §5.1–5.2 |
+| `.github/workflows/notification-shots.yml` | the state list (s01–s26), the PIN steps, `am kill`, `wm density` and `font_scale` loops, the API notes |
+| watch app (`garmin/`) | `MainDelegate.mc` (the §2.8 map through `ButtonMap.cmd`), `Menus.mc` (first item "ביטול סט אחרון"), `Session.mc` (optimistic "✓ נרשם", the first-run hint, `nr` / `gn` / `mm` / `pr` screens, Hebrew "עברו 0:42"), `Recorder.mc` (the lap rule, §2.7), `resources*/strings.xml` |
 
 ### 6.2 Contracts between the lanes (frozen before either lane starts)
 
 **Plan and snapshot** (additive; `SessionPlan.v` stays 1):
 
 ```ts
-interface SessionPlan { …; notificationStyle: 'auto' | 'card' }
-interface SessionPlanStep { …; memo?: string /* ≤ 40 chars: exerciseMemos items "key value" joined " · " */
-                                ; superset?: boolean /* the transition INTO this step is 0 s inside a group */ }
-interface SessionSnapshot { …; lastLogAt?: number
-  logged?: { …existing; exerciseIndex: number; reps?: number; weightKg?: number | null; pr?: boolean
-             ; source?: 'app' | 'notification' | 'watch' | 'media' } }
-type NativeCommandName = … | 'log'
+interface SessionPlan { …
+  notificationStyle: 'auto' | 'card' | 'live'
+  garminRecord: boolean           // the watch should record (V3 §7); drives "השעון לא מקליט"
+  earbudChime: boolean
+  weekNo: number                  // this workout's number in the week, for the DONE text
+}
+interface SessionPlanStep { …
+  memo?: string                   // ≤ 40 chars: exerciseMemos items "key value" joined " · "
+  superset?: boolean              // the transition INTO this step is 0 s inside a group
+  kind: SetKind                   // 'warmup' | 'normal' | 'drop' | 'failure'
+  targetReps?: number | null      // for "✓ רק 7 חזרות"
+  incrementKg?: number | null     // for the GO · intro weight steps
+}
+interface SessionSnapshot { …
+  lastLogAt?: number
+  next?: { reps?: number | null; weightKg?: number | null }        // §2.5, phase rest only
+  logged?: { …existing; exerciseIndex: number; setNo: number; reps?: number; weightKg?: number | null
+             ; pr?: boolean; moment?: 'pr' | 'moreReps' | 'moreKg' | null; momentValue?: number
+             ; source?: 'app' | 'notification' | 'watch' | 'media' }
+  prCount?: number
+}
+type NativeCommandName = … | 'log' | 'next'
+interface NativeCommand { …; id?: string; r?: number; w?: number | null }
 interface WorkoutSessionPermissions { …; liveCard?: 'promoted' | 'classic' | 'none' }
 // plugin
 refreshCard(): Promise<void>
 openPromotionSettings(): Promise<{ opened: boolean }>
+openSettings(): Promise<{ opened: boolean }>
+restore(): Promise<{ …existing; pendingSave?: boolean }>
 addListener('card', (e: { liveCard: 'promoted' | 'classic' | 'none' }) => void)
+// src/native/liveActivity.ts
+start(a: { sid: string; type: string; label: string; startedAt: number; pausedAt?: number | null
+           ; pausedMs: number; checkAt: number }): Promise<void>
+update(a: Partial<…> & { sid: string }): Promise<void>
+stop(sid: string): Promise<void>
+drain(): Promise<{ sid: string; c: 'pause' | 'resume'; at: number }[]>
 ```
 
 - **Memo source.** `memo` comes from the `exerciseMemos` table (`ExerciseMemoItem {key, value}`) through
   `sessionPlan.ts`. No new data field is needed.
-- **Watch keys.** `ot`, `mm` and `pr` go in `state`; `log` goes in `cmd` (§2.8). `toWatchState()` (JS) and
-  `WorkoutWatch.state()` (Java) add them field for field, and the mirror test covers them.
+- **Watch keys.** `ot`, `mm`, `pr`, `nr` and `gn` go in `state`, and `sk` is in every non-idle state; `log`
+  and `nreps` go in `cmd` (§2.8). `toWatchState()` (JS) and `WorkoutWatch.state()` (Java) add them field for
+  field, and the mirror test covers them.
 - **Settings** (`core/types.ts`, defaults in `repo.ts`):
   - `screenAwake: 'smart' | 'always' | 'off'`, default `'smart'`;
-  - `notificationStyle: 'auto' | 'card'`, default `'auto'`.
-- **Repository operations** (workout lane): `replaceSessionExercise(sessionId, exerciseIndex, exerciseId)` and
-  `moveSessionExerciseToEnd(sessionId, exerciseIndex)`. Both return the updated session, and the controller
-  then calls `start(plan, snapshot)`.
+  - `notificationStyle: 'auto' | 'card' | 'live'`, default `'auto'`;
+  - `earbudChime: boolean`, default `true`;
+  - `debugForceLive: boolean`, default `false`, hidden.
+- **Repository operations** (workout lane): `replaceSessionExercise(sessionId, exerciseIndex, exerciseId)`,
+  `moveSessionExerciseToEnd(sessionId, exerciseIndex)` and `restoreSessionExerciseOrder(sessionId, order)`.
+  Each returns the updated session, and the controller then calls `start(plan, snapshot)`.
 - **Fixtures.** `src/features/focus/__fixtures__/liveView.json` is owned by APP. NATIVE reads it from
   `../../src/features/focus/__fixtures__/` relative to `android/app` in the unit test.
 
 ### 6.3 Order of work
 
 1. **Freeze §6.2** (both lanes).
-2. **APP:** machine LOG and undo, `liveView` and the fixtures, the tests (AC-U1–U3, U6, U7).
-   **NATIVE, in parallel:** the mirror LOG, `WorkoutLiveView` and AC-U4/U5; channel v2; the CLASSIC layouts;
-   the LIVE builder; the path choice; alert copy; DONE detach; FGS restarts; icons; strings.
-3. **APP:** the focus UI (§3), the moments, plausibility, the menu, screen-awake, the classic bar, the
-   Settings rows.
-4. **NATIVE and the watch:** `ot`, `log`, `mm`, `pr`, and the lap rule.
+2. **APP:** machine LOG / SET_NEXT / `next` / guards and undo, `liveView` and the fixtures, the tests
+   (AC-U1–U3, U6, U7, U14).
+   **NATIVE, in parallel:** the mirror and AC-U4/U5; channel v2; the CLASSIC layouts and the width budget;
+   `repostCard`; the DONE and save path (AC-U12, U13); the LIVE builder; the path choice; alert copy and
+   timeout; FGS starts; icons; strings.
+3. **APP:** the focus UI (§3), the Garmin rows, the moments, plausibility, the menu and plan undo,
+   `screenAwake`, the classic bar, the Settings rows, the Samsung tip.
+4. **NATIVE and the watch:** `ot`, `log`, `nreps`, `mm`, `pr`, `nr`, `gn`, the button map, the hint, and the
+   lap rule.
 5. **Verification:** the pipeline (36, 34, then 36.1 if the image exists), Playwright, then the device run
-   (§5.4), which decides the two fallback constants.
+   (§5.4), which decides the four constants and the `watchLanguage` default.
 
 ### 6.4 Migration
 
 | What | Rule |
 |---|---|
-| `keepScreenOn` (v2) | `true` → `screenAwake: 'smart'`; `false` → `'off'`. `keepScreenOn` is still written as `screenAwake !== 'off'` so older backups round-trip |
+| `keepScreenOn` (v2) | `true` → `screenAwake: 'always'` (keeps v2's behaviour); `false` → `'off'`. New installs get `'smart'`. `keepScreenOn` is still written as `screenAwake !== 'off'` so older backups round-trip |
 | `notificationStyle` | absent → `'auto'` |
-| Channels | on first v3 start: create the `_v2` channels, then `deleteNotificationChannel("forma_workout_session")` and `("forma_rest_countdown")`, following the `LEGACY_CHANNELS` precedent. Any per-channel customisation of the old LOW channel is lost on purpose, because the LOW setting was the bug |
-| Live session during the update | on restart, `WorkoutSession` restores from prefs. Missing new snapshot fields fall back to defaults (no `logged.reps` → no reps action; no `lastLogAt` → no guard). The card re-renders under v3 rules |
-| Watch | a v2 watch keeps working (two presses). The v3 watch app uses one press only when `ot` arrives |
+| `earbudChime` | absent → `true` |
+| `watchLanguage` | unchanged (`'en'` by default). If D15 passes, a later build makes the default follow the plan language for owners who never changed it |
+| Channels | on first v3 start: create the `_v2` channels, then delete `forma_workout_session` and `forma_rest_countdown` as in §4.1 (guarded, retried). Any per-channel customisation of the old LOW channel is lost on purpose, because the LOW setting was the bug. Recorded as an exception to D17 (§6.5) |
+| Live session during the update | on restart, `WorkoutSession` restores from prefs. Missing new snapshot fields fall back to defaults (no `logged.reps` → no reps action; no `lastLogAt` → no guard and no undo window; no `next` → planned values). The card re-renders under v3 rules |
+| Watch | a v2 watch keeps working (two presses, BACK = undo). The v3 watch app uses the new map only when `ot` arrives |
 | Existing tests | `TAP` snapshots stay. Notification-shot states 01 and 02 are renamed (§5.2), and the workflow's state help text is updated |
 
 ### 6.5 Changes to other documents (for their owners)
@@ -1702,11 +2260,16 @@ addListener('card', (e: { liveCard: 'promoted' | 'classic' | 'none' }) => void)
 | Document | Change |
 |---|---|
 | V3-SPEC §7.1 | The lap row "A set starts (ready / rest → working)" becomes the boundary rule in §2.7 here |
+| V3-SPEC §7.1, §7.4 | `nativeSave()` (§4.12) also sends the idle `ls` / `le` state, so a recording is saved when the app is never opened |
 | V3-SPEC §7.4 | "logSet gains startedAt = phaseStartedAt" becomes the `setStartAt` table in §2.7 here |
-| V3-SPEC §5.2 / §5.4 | New state keys `ot`, `mm`, `pr` and the cmd `log` (§2.8) |
-| V3-SPEC §12.2 | New ids 7404 / 7405 and request codes 7432–7449 |
+| V3-SPEC §5.2 | **`sk` moves from phase 4 to phase 2b and is in every non-idle `state`**. New state keys `ot`, `mm`, `pr`, `nr`, `gn` |
+| V3-SPEC §5.4 | New cmds `log {sk}` and `nreps {v, sk}`; existing `reps`, `adjustRest`, `undo` gain an optional set id on the phone side |
+| V3-SPEC §10.2 rows 17–19 | Placement fixed here: §3.1 (top bar, watch strip, recovery row) and §3.2 (DONE) |
+| V3-SPEC §12.2 | New ids 7404 / 7405 and request codes 7432–7451 |
 | V3-SPEC §9.4 item 7 | Unchanged: "[Pause] [Skip]" matches §4.6 |
-| Critique B1 / B5 | The alert drops `[התחלת סט]` and has one action; the timeout is 60 s, not 90 s. "SET (working)" exists only for holds |
+| DECISIONS D17 | **Exception:** the notification channel ids `forma_workout_session` and `forma_rest_countdown` are replaced by `_v2` ids, because a channel's importance cannot be raised after creation [verified] and LOW was the bug. Their user settings do not survive, on purpose |
+| DECISIONS (new entry) | The Garmin watch button map with `ot` (§2.8): START = log, LAP = start / end, undo in the menu |
+| Critique B1 / B5 | The alert drops `[התחלת סט]`, has one action and a 15 s timeout. "SET (working)" exists only for holds and LAP-started sets |
 | Critique B2 | MetricStyle is deferred (R8). The critique's 7501 is replaced by 7404 |
 | Critique B8 | The live-activity channel is DEFAULT, not LOW, for the same lock-screen reason as E2 |
 
@@ -1714,49 +2277,63 @@ addListener('card', (e: { liveCard: 'promoted' | 'classic' | 'none' }) => void)
 
 | # | Risk | Effect | Mitigation | Settles at |
 |---|---|---|---|---|
-| R1 | One UI 8 may not promote a sideloaded app, so there is no Now Bar card | the owner sees CLASSIC | CLASSIC is designed as a first-class card; the flag check makes the choice automatic | D6 |
-| R2 | A tap on a collapsed-view pill may need an unlock on the keyguard | the common path needs an unlock on CLASSIC | `CLASSIC_COMPACT_ACTIONS` fallback (§4.4) | s13, D2 |
+| R1 | One UI 8 may not promote a sideloaded app, or may promote while reporting `canPost = false` | LIVE unusable or untestable on the owner's phone | CLASSIC is the default; `debugForceLive` separates the two cases | D6 |
+| R2 | A tap on a collapsed-view pill may need an unlock on a secure keyguard | the common path needs an unlock on CLASSIC | `CLASSIC_COMPACT_ACTIONS` fallback (§4.4) | s13 (PIN), D2 |
 | R3 | Android 15+ cooldown softens back-to-back rest alerts | a missed rest end | `NATIVE_REST_CUE` fallback (§4.10) | D5 |
 | R4 | One UI ignores `setColorized` on foreground-service custom cards | the header is not coloured | painted content background with fixed ink text | D6 |
-| R5 | Re-posting every 5 s flickers or re-orders the card on some skins | visual noise | updates only while interactive; if flicker shows, re-post only the chronometer card every 15 s | D1, D7 |
-| R6 | Android 16 auto-grouping folds 7401 and 7302 together | the alert is hidden in a group | AC-N9; distinct group keys if it fails | pipeline API 36 |
-| R7 | Deleting the old LOW channel loses the owner's channel settings, and an old build re-creates it | duplicate channels | delete only after the v2 channels exist; old builds are not reinstalled | first v3 start |
+| R5 | One UI's wider card margins leave less than the budgeted text width | the title keeps fewer than 12 characters on the S23 Ultra | strings put the fact first; the hero steps down to 18 dp; if needed, the pill drops to "✓ 3" on screens under 380 dp | s21, D14 |
+| R6 | Android 16 auto-grouping folds 7401 and 7302 together | the alert is hidden in a group | AC-N9; `NATIVE_REST_CUE` if the heads-up or a lock row is lost; no summary-less group keys | pipeline API 36 |
+| R7 | Deleting the old LOW channel fails while its foreground-service card is up, or an old build re-creates it | duplicate channels | guarded delete with retry; old builds are not reinstalled | first v3 start |
 | R8 | MetricStyle (three big metrics, semantic colours) is deferred, so Android 17 phones get ProgressStyle | less rich on future phones | a follow-up behind `SDK_INT >= 37` once compileSdk moves to 37 | after v3 |
-| R9 | A rest cut short puts that set at the end of the previous Garmin lap; `startedAt` is an estimate | lap HR slightly off | documented; exact times need a start tap, which v3 removes on purpose | D9 + the Connect view |
-| R10 | `memo`, the settings, the repository operations and the CSS tokens touch files outside the two lanes | merge conflicts | §6.2 is frozen first; shared files have named owners | step 1 |
-| R11 | Garmin Connect may mirror the local-only card | extra wrist buzzes | onlyAlertOnce + silent channel; if D9 fails, exclude Spotter's session channel in Garmin Connect's notification settings | D9 |
-| R12 | `FLAG_PROMOTED_ONGOING` is read by reflection (the field is not in compileSdk 36's public surface) | a wrong reading turns into CLASSIC | the safe direction: a missing field means CLASSIC | s03 on 36.1 |
-| R13 | The 2 s LOG guard drops a real set logged within 2 s of the previous one (two-device race) | a missing set | only one LOG per 2 s is possible for a human; the dropped LOG shows no state change, so the owner taps again | AC-P2 |
+| R9 | A rest cut short puts that set at the end of the previous Garmin lap; one-press `startedAt` is an estimate | lap HR slightly off | documented; the LAP rhythm gives exact times | D13 + the Connect view |
+| R10 | `memo`, the settings, the repository operations, the CSS tokens and the activities files touch code outside the two lanes | merge conflicts | §6.2 is frozen first; shared files have named owners | step 1 |
+| R11 | Garmin Connect forwards the DEFAULT card | extra wrist buzzes | `onlyAlertOnce` + silent channel; if D9 fails, turn Spotter off in Garmin Connect (per app [reported]); the watch app covers the rest end | D9 |
+| R12 | The owner's Garmin habit is not what §1.1 reports (the manual was not reachable) | the LAP rhythm mapping is wrong | the map is a pure function with tests; D13 checks the real habit; START = log works either way | D13 |
+| R13 | A LOG from a stale surface | the wrong set logged | the set id on every command (P9), plus the 2 s guard | AC-U1, s22 |
+| R14 | `nativeSave()` runs while the owner still meant to undo or add a set | a saved session with a wrong last set | the 10 min DONE grace; sets stay editable in History; the saved queue replays through the normal reducer | D16 |
+| R15 | The earbud chime is unwelcome, or routes to the speaker on some phones | noise | only when a headset output exists; one setting turns it off | D5b |
+| R16 | The undo pill replacing the log pill confuses at first | hesitation for 15 s after a log | outlined shape and "↶" glyph; it can only appear right after the owner's own log | D2 |
 
 ---
 
 ## 7. Sources
 
 **developer.android.com** (checked 9 December 2026):
-- Live Updates (requirements, chip rules, `setShortCriticalText`, `canPostPromotedNotifications`,
-  `hasPromotableCharacteristics`, `ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS`, "OEMs can enforce
-  additional criteria", "Don't repost dismissed Live Updates", tracker icon):
-  https://developer.android.com/develop/ui/views/notifications/live-update
+- Live Updates (requirements, "Promotion characteristics" on API 36: `FLAG_PROMOTED_ONGOING`,
+  `hasPromotableCharacteristics`, `canPostPromotedNotifications`, `ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS`;
+  "OEMs can enforce additional criteria"; chip rules, 96 dp and 7 characters; "Don't repost Live Updates that
+  the user dismissed"; tracker icon): https://developer.android.com/develop/ui/views/notifications/live-update
+- androidx.core release notes (1.17.0-alpha01 added `NotificationCompat.ProgressStyle` and
+  `setRequestPromotedOngoing`; 1.17.0 stable): https://developer.android.com/jetpack/androidx/releases/core
 - Progress-centric notifications (ProgressStyle anatomy):
   https://developer.android.com/about/versions/16/features/progress-centric-notifications and
   https://developer.android.com/reference/android/app/Notification.ProgressStyle
+- `Notification` and `Notification.Builder` reference (`FLAG_PROMOTED_ONGOING`, `EXTRA_REQUEST_PROMOTED_ONGOING`):
+  https://developer.android.com/reference/android/app/Notification and
+  https://developer.android.com/reference/android/app/Notification.Builder
 - MetricStyle: https://developer.android.com/reference/android/app/Notification.MetricStyle; Android 17
   features: https://developer.android.com/about/versions/17/features
-- Importance levels (`IMPORTANCE_DEFAULT`, `IMPORTANCE_LOW`, `shouldHideSilentStatusBarIcons`):
-  https://developer.android.com/reference/android/app/NotificationManager
-- Notification overview: actions on the lock screen ("Require an unlocked device"), the cooldown (Android 15),
-  auto-grouping (Android 16), the update rate limit: https://developer.android.com/develop/ui/compose/notifications
-  and https://developer.android.com/develop/ui/views/notifications
+- `NotificationManager` (IMPORTANCE_LOW "Shows in the shade, and potentially in the status bar …";
+  IMPORTANCE_MIN "only shows in the shade, below the fold"; `canPostPromotedNotifications`;
+  `canUseFullScreenIntent`; `createNotificationChannel`): https://developer.android.com/reference/android/app/NotificationManager
+- Notifications overview (importance levels as the UI names them; "Require an unlocked device"; Android 15
+  cooldown; Android 16 auto-grouping; 4+ notifications auto-grouped; update rate limit):
+  https://developer.android.com/develop/ui/compose/notifications and
+  https://developer.android.com/develop/ui/views/notifications
 - `setAuthenticationRequired`:
   https://developer.android.com/reference/android/app/Notification.Action.Builder#setAuthenticationRequired(boolean)
 - Custom notification layouts (48 / 88 / 252 dp, `DecoratedCustomViewStyle`, text styles):
   https://developer.android.com/develop/ui/views/notifications/custom-notification
-- Android 14 behaviour changes (dismissible foreground-service notifications):
-  https://developer.android.com/about/versions/14/behavior-changes-all
-- Android 16 behaviour changes (accessibility announcements deprecated):
-  https://developer.android.com/about/versions/16/behavior-changes-all
+- Keep the screen on (`FLAG_KEEP_SCREEN_ON` only while the window is visible):
+  https://developer.android.com/develop/background-work/background-tasks/awake/screen-on
+- Foreground-service timeouts (only `dataSync` and `mediaProcessing`; `shortService`):
+  https://developer.android.com/develop/background-work/services/fgs/timeout
 - Background foreground-service start exemptions:
   https://developer.android.com/develop/background-work/services/fgs/restrictions-bg-start
+- Android 14 behaviour changes (dismissible foreground-service notifications):
+  https://developer.android.com/about/versions/14/behavior-changes-all
+- Android 16 behaviour changes (accessibility announcements deprecated; no foreground-service restriction):
+  https://developer.android.com/about/versions/16/behavior-changes-all
 
 **Samsung One UI 8 Now Bar / Live notifications** [reported]. No official Samsung developer documentation
 was found:
@@ -1766,9 +2343,77 @@ was found:
 - https://forum.developer.samsung.com/t/now-bar/38681
 - https://r2.community.samsung.com/t5/Galaxy-S/Ui8-android-16-features/m-p/20674715
 
+**Garmin Strength activity buttons** [reported]: the Garmin manual host (www8.garmin.com) was not reachable
+from this session; D13 checks the real habit.
+
 **Project evidence:**
-- the pipeline shots and `info_*.txt` (API 36 and 34, he and en);
+- the pipeline shots and `info_*.txt` (API 36.0 runs 1–4 and API 34, he and en, dark and light);
 - `docs/v3-research/workout-ux-critique.md`;
-- `docs/V3-SPEC.md` §5, §6.5, §7, §9, §10 and §12;
-- the code: `machine.ts`, `workoutSession.ts`, `WorkoutNotifications.java`, `WorkoutSession.java`,
-  `RestTimerNotifications.java`, `NotificationShotsTest.java`, `notificationIds.ts`.
+- `docs/V3-SPEC.md` §5, §6.5, §7, §9, §10 and §12; `docs/DECISIONS.md` D14, D17;
+- the code: `machine.ts` (the `pending*` meaning in rest; `history` is transitions only; `adjustRest`
+  makes no undo entry; 0 s transitions are phase `rest`), `core/types.ts` (`SetKind`), `core/repo.ts`
+  (`watchLanguage: 'en'`), `exercises.generated.ts` (44 names), `WorkoutSession.java` (`STALE_SESSION_MS`,
+  `stop()`, `refreshLocked()`), `WorkoutSessionService.java`, `WorkoutSessionPlugin.java` (the
+  `LinkageError` guard), `WorkoutWatch.java`, `GarminLink.java` (`DEDUPE_MS`), `RestTimerNotifications.java`,
+  `NotificationShotsTest.java`, `notificationIds.ts`, `garmin/source/MainDelegate.mc` and `Session.mc`.
+
+---
+
+## 8. Review log (revision 2)
+
+Two reviewers, A (30 findings) and B (20 findings). Every finding was checked against the code, the
+screenshots and `info_*.txt`, and the cited pages. Verdicts: **fixed**, **fixed (variant)** where the fix
+differs from the one proposed, **partly** where part was rejected, with the reason.
+
+| # | Sev. | Finding (short) | Verdict | What changed |
+|---|---|---|---|---|
+| A1 | blocker | In GO, "רק 7 חזרות" edits the previous set; the watch's UP/DOWN in GO too | fixed | GO: `✓ רק 7 חזרות` logs the current set with 7 (§4.6, §4.7). REST: `סט 2: רק 7` names its set. Hidden in REST · next exercise. Watch: UP/DOWN in GO send `nreps` for the GO target, in REST `reps` for the logged set with "סט 2 · נרשמו 7" (§2.8). Pipeline s19 asserts set 2 unchanged |
+| A2 | blocker | Garmin habit (LAP twice per set, START to stop) vs BACK = undo, START = log | fixed (variant) | Mapping LAP to `log` would log two sets per set under the two-LAP rhythm, so LAP keeps Garmin's meaning: `start` in a rest, `finish` in a set. START = `log` (one press), except the workout's first set. Undo moves to the long-BACK menu; DONE BACK does nothing. First-run hint; D13; v2 map without `ot` (§2.8) |
+| A3 | blocker | The collapsed row does not fit (two pills, long names) | fixed | One 48 dp pill; dp text sizes; width table for 360 / 384 / 411 dp at font scales 1.0 and 1.3; ≥ 12 title characters; s21 asserts it; mock-ups use real names (§4.4, §4.8) |
+| A4 | major | LOG not tied to a set; watch log 4–8 s late double-logs | fixed | Every LOG carries the set id: PendingIntent data URI per set, watch `sk`; no-op on mismatch; optimistic watch display; AC-U1 "previous id 6 s later"; s22 (§2.5, §4.1) |
+| A5 | major | Auto picks LIVE on Samsung where it may cost more | fixed | Auto = CLASSIC on Samsung until D6, which is now a timed comparison with Spotify playing; D14 lock-screen style check; one-time tip with a settings button (§4.2, §4.5) |
+| A6 | major | The station memo disappears at GO | fixed | GO · intro now covers the first set of an exercise after a rest too, with the memo in the text and `mm` sent in GO (§2.2, §2.8, §4.6) |
+| A7 | major | Exercise name first, fact ellipsised | fixed | Every string puts the fact first and the name last (§4.6, §4.20); B8 runs over all 44 names (§4.19) |
+| A8 | major | The 1 m hero is never seen: `smart` cannot turn the screen on | fixed | §1.1 rewritten for the pocket; the lock screen is a pick-up surface; D1 is "pick up, ≤ 2 s at 40 cm"; `smart` described honestly (§3.9). The opt-in lock-screen activity was rejected: turning the screen on from the background needs a full-screen intent, which Android 14+ restricts [verified] |
+| A9 | major | No undo or feedback for lock-screen logs | fixed (variant) | With one pill there is no adjacent opposite pill; instead the pill itself becomes outlined "↶ ביטול" for 15 s, with a 2 s guard against a double tap; the receiver vibrates on each log; D2 tests mis-tap and undo (§4.4, §4.7, §2.6) |
+| A10 | major | The alert covers the GO card for 60 s; route NONE silent; chime dropped | fixed | 15 s timeout, cancel on USER_PRESENT, body tap = dismiss broadcast; route NONE stated silent with the default-on earbud chime; the "+30 only" reason replaced by the timing reason; D5b (§4.10) |
+| A11 | major | DONE timeout and stale drop delete unsynced sets | fixed | DONE keeps the service and has no timeout; `nativeSave()` (button, dismiss, 10 min, stale) keeps the queue until JS acknowledges it; auto-finish and a later effort chip (§4.12) |
+| A12 | major | E2 misquoted; the status-bar icon exists; "s03 is promoted" unsupported | fixed | E2 rewritten with the IMPORTANCE_LOW quote; the §4.8 "today" row shows the barbell icon; §4.3 marks LIVE unverified, with AC-N3 as the gate (§0.1, §4.3, §4.8) |
+| A13 | major | s13 passes without a PIN | fixed | `locksettings set-pin`, `isDeviceLocked()` before and after, a control content tap that must raise the bouncer (§5.2) |
+| A14 | major | Plausibility reference ignores warm-up and drop sets | fixed | Reference by kind; warm-ups and drops never a reference; drop rule; AC-U6 and AC-P7 cases (§3.7) |
+| A15 | major | Watch in English, phone in Hebrew; set and load formats differ | partly | The English default stays until D15 shows Hebrew renders on the watch; P4 states the exception. Formats aligned: "סט 3/4" and the compact "80×8" on the watch and the collapsed hero (§1.2, §2.8, §6.4) |
+| A16 | major | CLASSIC GO hero is a count-up that reads like a countdown; mirrored by B7 | fixed | The GO hero is the load in every GO variant, in the paragraph direction (80 at the start side); the time since rest end moves to the text line; B7 limited to times (§4.4, §4.19) |
+| A17 | major | Replace and Later cannot be undone | fixed | Controller `planUndo` with inverse operations; "חזרה ל{original}" pinned in the replace list; AC-U14, AC-P17 (§3.8) |
+| A18 | major | Live activity: no pause pill, End needs unlock, duplicates Garmin | fixed | Watch-only default when Health Connect import is on; CLASSIC collapsed layout with a pause pill; End form chips; "Still going?" at min(maxMin, max(90 min, 1.5 × median)) (§4.16) |
+| A19 | major | "✓ %1$s הושלמה" is feminine | fixed | "✓ התרגיל הושלם · %1$s · …" (§3.6, §3.10) |
+| A20 | minor | GO · intro could change the weight | fixed | Two weight actions with the resulting absolute loads, `next {id, w}` (§4.6, §4.7) |
+| A21 | minor | Four names for GO | fixed | "עכשיו: סט 3/4 · 80 ק״ג × 8" / "Now: set 3/4 · 80 kg × 8" on the card, the alert, the app and the watch (§4.6, §4.10, §2.8) |
+| A22 | minor | "לפני 0:42" reads as a clock; signed numbers; arrows; memo isolates | fixed (variant) | "0:42 מאז סוף המנוחה"; the watch uses "עברו 0:42" (the proposed "לפני 0:42" has the same clock problem); DONE "3 % יותר מאימון A הקודם"; B10 uses "←" in Hebrew; B9 allows one FSI around a memo and drops signed memos from the alert (§4.19) |
+| A23 | minor | Drop sets get the superset label | fixed | "דרופ סט · בלי מנוחה" by set kind (§2.2, §3.6, §4.6) |
+| A24 | minor | The undo caption truncates | fixed | The caption takes the whole utility row for 4 s (§3.1, §3.8) |
+| A25 | minor | Classic shade card: no ✓, Skip, ±15 | partly | Wording aligned ("עוד 30 שנ׳", "סיום מנוחה" instead of "דילוג"). No ✓: classic mode has no native mirror, so the spec states plainly that classic is not one tap from the shade (§3.11, §4.17) |
+| A26 | minor | Rewards only in the app | fixed | Collapsed REST text "סט 2 נרשם · שיא חדש" / "· חזרה אחת יותר"; DONE title with records and text with the week; the receiver haptic (§4.6, §4.7) |
+| A27 | minor | REST pill "✓ סט 3" reads like a badge | partly | The pill keeps "✓ סט 3": "סט 3 בוצע" costs about 24 dp and breaks the 12-character floor at 360 dp. Instead, ✓ is reserved for log buttons on the card (the collapsed status line reads "סט 2 נרשם", without ✓), and for 15 s after a log the pill is the undo pill anyway |
+| A28 | minor | "מתכוננים", "5:00 שע׳", "הגדרה: פרטים" | fixed (variant) | "עוד רגע"; "טניס · כבר 5 שעות"; "איך לכוון את המכשיר? פרטים ⌃" (an infinitive, which D14 prefers over the plural participle "מכוונים") |
+| A29 | minor | CLASSIC re-posts every 5 s for a secondary bar | fixed | CLASSIC re-posts only on state changes, SCREEN_ON, USER_PRESENT and the undo-window end; the CLASSIC bar is removed (§4.4, §4.11) |
+| A30 | minor | Taps per set ignores wake and swipes; the watch is primary | fixed | §1.3 measures physical actions per surface and phone, target ≤ 2; §0 states watch first, shade second |
+| B1 | blocker | No slot for the next set's values during rest | fixed | `cursor.next`, `SET_NEXT`, normative `goValues` (never `pending*` in rest), TAP from rest uses it; snapshot and mirror fields; AC-U1 and AC-P15 cases (§2.5, §6.2) |
+| B2 | major | `liveView` superset and late conditions are wrong | fixed | `superset` / `drop` from phase rest with `restSec = 0`; `late` requires `restSec > 0`; the watch rule matches; fixtures at +0 ms, +1 s, +60 s (§2.2, §2.3, AC-U3) |
+| B3 | major | Stale surface logs the wrong set | fixed | Same as A4: set ids on `log`, `reps`, `adjustRest`, `undo`, the pill and the watch (§2.5) |
+| B4 | major | Collapsed row does not fit; 36 dp pills; no action row on the lock screen | fixed | Same as A3, plus a 48 dp pill container and §4.4 / §4.9 stating that +30 and reps need the row expanded on the lock screen |
+| B5 | major | Stopping the FGS at DONE breaks the watch recording and is undone by `refreshLocked` | fixed | DONE keeps the service; `nativeSave()` sends the idle `ls` / `le` and waits for `rec saved` or 2 min; `WorkoutSessionService.start` and `currentNotification()` gated on SAVED (§4.12, §6.1) |
+| B6 | major | Periodic re-posts through `refreshLocked` flood the watch | fixed | `repostCard()` posts 7401 only, with no `rv`, alarm, media or Garmin change; AC-U12 (§4.11) |
+| B7 | major | No room for V3 rows 17–19; the card never says the watch is not recording | fixed | Top-bar HR chip and kcal with a width budget, the watch strip, the recovery row with a sparkline, the DONE HR block; "השעון לא מקליט" in the subtext and early collapsed text; AC-P16, s26 (§3.1, §3.2, §4.6) |
+| B8 | major | Undo claims edits and ±rest, which the machine does not undo | fixed | §2.6 and §3.8 list what is undoable (transitions, plus Replace / Later through the controller); edits and ±rest are reversed by their own controls; the watch's BACK no longer undoes at all with `ot` |
+| B9 | major | `smart` cannot turn the screen back on | fixed | Same as A8; settings copy "דולק בזמן החזקות ועריכה"; v2 `keepScreenOn: true` maps to `always` so the owner's current behaviour is kept (§3.9, §6.4) |
+| B10 | major | Live activity has two sources of truth | fixed | Dexie authoritative, native prefs a cache, `src/native/liveActivity.ts`, `stop(sid)` on restore and delete; shared-file owners listed (§4.16, §6.1, §6.2) |
+| B11 | minor | Summary-less group keys would be auto-grouped | fixed | Mitigation replaced: no group keys; AC-N9 checks heads-up and lock rows; `NATIVE_REST_CUE` as the fallback (§4.10, R6) |
+| B12 | minor | E2 / E5 misquoted | fixed | Same as A12 |
+| B13 | minor | Platform builder plus copied extras; reflection; bare `canPost` | fixed | One `NotificationCompat.Builder` with `NotificationCompat.ProgressStyle`; `FLAG_PROMOTED_ONGOING` read directly behind API 36; `safe()` around both checks; old R12 removed (§4.2, §4.3) |
+| B14 | minor | One UI may promote while `canPost` is false | fixed | `debugForceLive`; D6 records both values and the exact versions (§4.2, §4.5) |
+| B15 | minor | s13 without a PIN; s16 not a real process death or alarm | fixed | PIN and `isDeviceLocked()`; s16 uses `am kill` and a real exact alarm; §4.12 lists which starts are allowed and the inexact-alarm failure |
+| B16 | minor | FGS type and timeout facts missing | fixed | The FGS facts table in §4.12 |
+| B17 | minor | Re-posting a dismissed card deviates from the guidance | fixed | Re-posted at the next LOG without a promotion request until Spotter is opened; the deviation is recorded with its reason (§4.13) |
+| B18 | minor | `_v2` channels break D17 without an exception; delete may throw | fixed | D17 exception row in §6.5; guarded, retried delete (§4.1) |
+| B19 | minor | `sk` is phase 4 in V3; START in DONE dropped; media buttons two presses | fixed | §6.5 moves `sk` to 2b; START in DONE keeps confirm-end; media play/pause → `log` in ready / rest, `WorkoutMedia.java` in §6.1 (§2.8, §4.14) |
+| B20 | minor | No action icons; dedupe test misplaced; R11 wording | fixed | `ic_action_*` vectors used on every action (§4.18); the dedupe case moves to `GarminLinkTest` (AC-U10); R11 rephrased as [device] with the per-app fallback |
