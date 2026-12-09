@@ -21,6 +21,8 @@ export interface RomSource {
   checked: 'repo' | 'reported' | 'recalled'
   /** What the clips use it for, with the numbers taken from it. */
   supports: string
+  /** Cited only for a motion the rig cannot show (a known gap), not by a clip expectation. */
+  gapOnly?: boolean
 }
 
 export const ROM_SOURCES = {
@@ -56,14 +58,6 @@ export const ROM_SOURCES = {
     supports:
       'Population means (NHANES I, 25–74 y): hip flexion about 121°, hip extension about 19°, knee flexion about 132° [recalled]. Reported in the abstract [reported]: textbook values differ from these by up to 18°.',
   },
-  soucie2011: {
-    cite: 'Soucie JM et al. Range of motion measurements: reference values and a database for comparison studies. Haemophilia 2011;17(3):500-507 (CDC Joint ROM study)',
-    url: 'https://pubmed.ncbi.nlm.nih.gov/21070485/',
-    kind: 'norms',
-    checked: 'reported',
-    supports:
-      'Normal goniometric ranges by age and sex for the shoulder, elbow, hip, knee and ankle (index page and abstract found; table values not read). Used only together with the AAOS norms, as the second norm set.',
-  },
   scJoint: {
     cite: 'Sternoclavicular joint range of motion (Kenhub; GPnotebook; Physio-pedia summaries)',
     url: 'https://www.kenhub.com/en/library/anatomy/sternoclavicular-joint',
@@ -78,6 +72,7 @@ export const ROM_SOURCES = {
     checked: 'recalled',
     supports:
       'Scapulothoracic upward rotation of about 50° and clavicular retraction with arm elevation; used to state the gap: the rig has no scapular upward rotation, so it is not checked.',
+    gapOnly: true,
   },
   glassbrook2017: {
     cite: 'Glassbrook DJ et al. A review of the biomechanical differences between the high-bar and low-bar back-squat. J Strength Cond Res 2017;31(9):2618-2634',
