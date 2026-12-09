@@ -49,8 +49,10 @@ import {
   applyOverrides,
   createTapGuard,
   exerciseGhosts,
+  followLoggedValues,
   followOutsideLogs,
   followTargets,
+  inFlightLogs,
   isPartialSnapshot,
   overrideOf,
   restMetaFor,
@@ -496,11 +498,14 @@ export function useFocusController(session: Session): FocusController {
     const timer = timerSnap(useTimer.getState())
     if (!stateRef.current) {
       if (saved === undefined) return
-      // The persisted state, re-anchored on the plan; sets ticked in the full log meanwhile (and
-      // the rest it started) taken over; then the rest timer: the same rest keeps the timer's
-      // end, a lost one restarts at its absolute end, one skipped meanwhile ends.
+      // The persisted state, re-anchored on the plan (no write of this mount is in flight yet:
+      // a set unticked in the full log is open again); sets ticked there meanwhile (and the rest
+      // it started) taken over; a logged set corrected there followed by the rest's quick entry;
+      // then the rest timer: the same rest keeps the timer's end, a lost one restarts at its
+      // absolute end, one skipped meanwhile ends.
       const prev = savedStateOf(plan, saved.value)
-      const restored = followOutsideLogs(plan, prev, restoreFocusState(plan, saved.value, now), setsRef.current, timer, now)
+      let restored = followOutsideLogs(plan, prev, restoreFocusState(plan, saved.value, now, { inFlight: new Set() }), setsRef.current, timer, now)
+      restored = followLoggedValues(plan, restored, setsRef.current, overridesRef.current, now)
       const { state: s, action } = restoreRestTimer(restored, timer, now)
       prevPlanRef.current = plan
       commit(s)
@@ -511,8 +516,12 @@ export function useFocusController(session: Session): FocusController {
     const prevPlan = prevPlanRef.current
     prevPlanRef.current = plan
     // Edits made elsewhere (classic view, details), and targets that moved (history loaded late,
-    // a corrected load carried on): re-anchor, then let untouched values follow their target.
-    let s = followOutsideLogs(plan, stateRef.current, reconcileSafe(plan, stateRef.current, now), setsRef.current, timer, now)
+    // a corrected load carried on): re-anchor (only this controller's unsettled logs count as in
+    // flight), follow the logged set's own row in the rest, then let untouched values follow
+    // their target.
+    const inFlight = inFlightLogs(overridesRef.current)
+    let s = followOutsideLogs(plan, stateRef.current, reconcileSafe(plan, stateRef.current, now, inFlight), setsRef.current, timer, now)
+    s = followLoggedValues(plan, s, setsRef.current, overridesRef.current, now)
     for (const ev of followTargets(prevPlan, plan, s, now)) s = focusReducer(plan, s, ev).state
     if (s !== stateRef.current) commit(s)
   }, [plan, saved, commit, alignTimer, stopTimer])
@@ -528,6 +537,26 @@ export function useFocusController(session: Session): FocusController {
       }),
     [run],
   )
+
+  /* ── the running rest's text follows the upcoming set ── */
+  // Skip / jump in a rest, a correction that moved the carried load, a set edited in the details:
+  // the dock, the rest notification and the full log's next-set highlight name the set that is
+  // really up next (startRest effects set it only when a rest starts or moves).
+  useEffect(() => {
+    if (!plan || !state || finishedRef.current) return
+    const c = state.cursor
+    const t = useTimer.getState()
+    if (c.phase !== 'rest' || !c.logged || t.endsAt == null) return
+    if (t.meta?.sessionId !== plan.sessionId || t.meta?.fromSetId !== c.logged.setId) return
+    const m = restMetaFor(plan, state, locale, units)
+    if (m.label === t.meta.label && m.next === t.meta.next && m.nextSetId === t.meta.nextSetId && m.sessionExerciseId === t.meta.sessionExerciseId) return
+    applyingTimer.current = true
+    try {
+      updateRestMeta(m)
+    } finally {
+      applyingTimer.current = false
+    }
+  }, [plan, state, locale, units])
 
   /* ── native bridge: push ── */
   const lastPlanKey = useRef<string | null>(null)
@@ -624,9 +653,9 @@ export function useFocusController(session: Session): FocusController {
 }
 
 /** reconcile, but never throws on a malformed persisted state (fresh state instead). */
-function reconcileSafe(plan: FocusPlan, s: FocusState, at: number): FocusState {
+function reconcileSafe(plan: FocusPlan, s: FocusState, at: number, inFlight: ReadonlySet<string>): FocusState {
   try {
-    return restoreFocusState(plan, s, at)
+    return restoreFocusState(plan, s, at, { inFlight })
   } catch {
     return restoreFocusState(plan, null, at)
   }

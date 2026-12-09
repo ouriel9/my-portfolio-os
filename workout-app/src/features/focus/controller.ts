@@ -16,6 +16,7 @@ import type { RestMeta } from '@/features/timer/api'
 import { matchPrevious, nextSetText, resolveGhosts, type Values } from '@/features/workout/logic'
 import { deloadFloorOf, suggestionIncrementKg } from '@/features/workout/suggest'
 import {
+  carryAfter,
   currentSet,
   initFocusState,
   nextAfter,
@@ -149,6 +150,7 @@ export function applyOverrides(sets: readonly WorkoutSet[], overrides: ReadonlyM
 }
 
 const same = (a: unknown, b: unknown) => (a ?? null) === (b ?? null)
+const sameVal = (a: number | null, b: number | null) => (a == null && b == null) || (a != null && b != null && Math.abs(a - b) < 1e-6)
 
 /**
  * Drops the overrides the live sets already show (or whose set is gone). Returns the same map
@@ -181,10 +183,20 @@ export function savedStateOf(plan: Pick<FocusPlan, 'sessionId'>, saved: unknown)
   return isState(saved) && saved.sessionId === plan.sessionId ? saved : null
 }
 
-/** The state to start from: the persisted one re-anchored on the plan, else a fresh one. */
-export function restoreFocusState(plan: FocusPlan, saved: unknown, now: number): FocusState {
+/**
+ * The state to start from: the persisted one re-anchored on the plan, else a fresh one.
+ * `opts.inFlight` goes to reconcile: the sets whose log has not landed yet (none on a restore).
+ */
+export function restoreFocusState(plan: FocusPlan, saved: unknown, now: number, opts?: { inFlight?: ReadonlySet<string> }): FocusState {
   const s = savedStateOf(plan, saved)
-  return s ? reconcile(plan, s, now) : initFocusState(plan, now)
+  return s ? reconcile(plan, s, now, opts) : initFocusState(plan, now)
+}
+
+/** The sets with a logSet write still in flight: unsettled overrides that tick them. */
+export function inFlightLogs(overrides: ReadonlyMap<string, SetOverride>): Set<string> {
+  const out = new Set<string>()
+  for (const [id, o] of overrides) if (o.done === true) out.add(id)
+  return out
 }
 
 const setRef = (plan: FocusPlan, setId: string): PlanSet | null => {
@@ -203,7 +215,8 @@ const setRef = (plan: FocusPlan, setId: string): PlanSet | null => {
  *    (else completedAt + the planned rest). Only from ready / rest: a set in progress is kept.
  *  - First open (no `prev`): only a rest the timer is still running for a set of this session.
  *  - A rest whose logged set was unticked meanwhile (reconcile dropped `logged`) has nothing left
- *    to rest after: the cursor set waits in ready.
+ *    to rest after: the unticked set itself waits in ready (prefilled), so it is done next and not
+ *    left for the end; the undo steps from its log on are dropped (that log is gone).
  * Returns the same object when nothing applies.
  */
 export function followOutsideLogs(
@@ -243,13 +256,56 @@ export function followOutsideLogs(
     return { ...next, cursor, rev: next.rev + 1, updatedAt: now }
   }
   if (c.phase === 'rest' && !c.logged && prev?.cursor.phase === 'rest' && prev.cursor.logged) {
-    const set = currentSet(plan, next)
+    const unticked = setRef(plan, prev.cursor.logged.setId)
+    const set = unticked && !next.status[unticked.setId] ? unticked : currentSet(plan, next)
     if (!set) return next
     const v = prefill(next, set)
     const cursor: FocusCursor = { exerciseIndex: set.exerciseIndex, setIndex: set.setIndex, setId: set.setId, phase: 'ready', phaseStartedAt: now, pendingReps: v.reps, pendingWeight: v.weightKg }
-    return { ...next, cursor, rev: next.rev + 1, updatedAt: now }
+    const id = prev.cursor.logged.setId
+    let cut = -1
+    next.history.forEach((h, i) => {
+      if (h.logged.includes(id)) cut = i
+    })
+    const history = cut >= 0 ? next.history.slice(0, cut) : next.history
+    return { ...next, cursor, history, rev: next.rev + 1, updatedAt: now }
   }
   return next
+}
+
+/**
+ * The rest's quick entry shows the set just logged (`cursor.pendingReps / pendingWeight`). When
+ * that set's row changed elsewhere (corrected in the full log) and focus mode has no write of its
+ * own in flight for it, the pending values follow the row, so the next quick-entry press starts
+ * from the correction instead of overwriting it. A changed load is carried on like a correction
+ * made in the rest. State only (no effects, no undo step). Returns the same object when nothing
+ * applies.
+ */
+export function followLoggedValues(
+  plan: FocusPlan,
+  state: FocusState,
+  sets: readonly WorkoutSet[],
+  overrides: ReadonlyMap<string, SetOverride>,
+  now: number,
+): FocusState {
+  const c = state.cursor
+  if (c.phase !== 'rest' || !c.logged || overrides.has(c.logged.setId)) return state
+  const row = sets.find((s) => s.id === c.logged!.setId)
+  if (!row || !row.done) return state
+  const reps = row.reps ?? null
+  const weight = row.weightKg ?? null
+  const repsMoved = !sameVal(c.pendingReps, reps)
+  const weightMoved = !sameVal(c.pendingWeight, weight)
+  if (!repsMoved && !weightMoved) return state
+  const lg = setRef(plan, c.logged.setId)
+  let carry = state.carry
+  if (weightMoved && lg) {
+    // The plan now shows the corrected row as the set's own load: carry from the load it was
+    // planned at instead — the one a carry of this exercise replaced, else the load it was
+    // logged at (equal to the plan's when nothing was carried).
+    const plannedKg = state.carry && state.carry.exerciseIndex === lg.exerciseIndex ? state.carry.fromKg : c.pendingWeight
+    carry = carryAfter(state.carry, { ...lg, target: { ...lg.target, weightKg: plannedKg } }, weight)
+  }
+  return { ...state, cursor: { ...c, pendingReps: reps, pendingWeight: weight }, carry, rev: state.rev + 1, updatedAt: now }
 }
 
 /** What the restored rest does with the rest timer (focus mode was closed or the app killed meanwhile). */
@@ -284,8 +340,6 @@ export function restoreRestTimer(state: FocusState, timer: TimerSnapshot, now: n
     return { state: { ...state, cursor: { ...c, restEndsAt: now }, rev: state.rev + 1, updatedAt: now }, action: { type: 'none' } }
   return { state, action: { type: 'align', endsAt: c.restEndsAt } }
 }
-
-const sameVal = (a: number | null, b: number | null) => (a == null && b == null) || (a != null && b != null && Math.abs(a - b) < 1e-6)
 
 /**
  * Keeps the cursor's values on target while the lifter has not changed them: in ready / working

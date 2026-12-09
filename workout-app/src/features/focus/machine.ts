@@ -382,7 +382,8 @@ export function prefill(state: Pick<FocusState, 'carry'>, set: PlanSet): FocusVa
 const sameLoad = (a: number | null, b: number | null) => (a == null && b == null) || (a != null && b != null && Math.abs(a - b) < 0.05)
 
 /** The carry after the lifter used `weightKg` on `set` (null = back on plan). */
-function carryAfter(prev: Carry | null, set: PlanSet, weightKg: number | null): Carry | null {
+/** The carried load after `set` was logged (or corrected) at `weightKg`. */
+export function carryAfter(prev: Carry | null, set: PlanSet, weightKg: number | null): Carry | null {
   if (set.kind === 'warmup' || set.kind === 'drop') return prev
   if (!sameLoad(weightKg, set.target.weightKg)) return { exerciseIndex: set.exerciseIndex, fromKg: set.target.weightKg, weightKg }
   return prev && prev.exerciseIndex === set.exerciseIndex && sameLoad(prev.fromKg, set.target.weightKg) ? null : prev?.exerciseIndex === set.exerciseIndex ? prev : null
@@ -486,20 +487,25 @@ const findSet = (plan: FocusPlan, setId: string | null | undefined): PlanSet | n
  * Re-anchors a persisted / older state onto a rebuilt plan (app restart, sets ticked or edited in
  * the classic view, exercises added / removed / reordered):
  *  - status: a set logged in the plan is `done`; one unticked there is open again (except a set
- *    focus logged that is still in the undo history: its write may not have landed yet); unknown
- *    ids drop;
+ *    whose logSet write may not have landed yet: `opts.inFlight`, by default every set the undo
+ *    history logged); unknown ids drop;
  *  - cursor: follows its setId; if that set is gone or closed, moves to the next open set
  *    (working / ready → ready; rest stays rest); nothing open → done;
  *  - the undo history is dropped when a set it refers to no longer exists.
  * Returns the same object when nothing changed.
+ *
+ * `opts.inFlight`: the sets whose logSet write has not landed yet. A caller that knows them (the
+ * controller lays its unsettled writes over the plan) passes them, so a set unticked elsewhere
+ * after its write landed opens again even while its log is still undoable; an empty set on a
+ * restore. Without it, every set the undo history logged counts as in flight.
  */
-export function reconcile(plan: FocusPlan, state: FocusState, at: number): FocusState {
+export function reconcile(plan: FocusPlan, state: FocusState, at: number, opts?: { inFlight?: ReadonlySet<string> }): FocusState {
   if (state.sessionId !== plan.sessionId) return initFocusState(plan, at)
   const ids = new Set<string>()
   const status: FocusState['status'] = {}
-  // Sets focus mode logged (still undoable) stay done even if this plan does not show it yet: the
-  // logSet write may not have landed when the plan was rebuilt.
-  const inFlight = new Set(state.history.flatMap((h) => h.logged))
+  // Sets focus mode logged stay done even if this plan does not show it yet: the logSet write may
+  // not have landed when the plan was rebuilt.
+  const inFlight = opts?.inFlight ?? new Set(state.history.flatMap((h) => h.logged))
   for (const ex of plan.exercises)
     for (const s of ex.sets) {
       ids.add(s.setId)

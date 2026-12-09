@@ -417,6 +417,18 @@ describe('reconcile', () => {
     expect(r.cursor.logged).toMatchObject({ setId: 'b1' })
   })
 
+  it('takes the sets in flight from the caller when it knows them', () => {
+    const plan = basic()
+    const resting = run(plan, initFocusState(plan, T0), [tap(1), tap(2)]).state
+    // The controller still has b1's write pending: kept, like the history-derived default.
+    expect(reconcile(plan, resting, 3, { inFlight: new Set(['b1']) })).toBe(resting)
+    // b1's write landed and the full log unticked it since: open again, although still undoable.
+    const r = reconcile(plan, resting, 3, { inFlight: new Set() })
+    expect(r.status.b1).toBeUndefined()
+    expect(r.cursor).toMatchObject({ phase: 'rest', setId: 'b2', logged: null })
+    expect(r.history.length).toBe(2)
+  })
+
   it('a state from another session starts over', () => {
     const plan = basic()
     const other = { ...initFocusState(plan, T0), sessionId: 'x' }

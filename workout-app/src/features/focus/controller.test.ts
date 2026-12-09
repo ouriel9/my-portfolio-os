@@ -6,8 +6,10 @@ import {
   createTapGuard,
   displayLoad,
   exerciseGhosts,
+  followLoggedValues,
   followOutsideLogs,
   followTargets,
+  inFlightLogs,
   isPartialSnapshot,
   needsWeight,
   overrideOf,
@@ -340,7 +342,7 @@ describe('followOutsideLogs (sets ticked in the full log)', () => {
     expect(followOutsideLogs(plan, null, fresh, sets, { ...timerFor('b1', T0 + 160_000), meta: { sessionId: 'x', fromSetId: 'b1' } }, at)).toBe(fresh)
   })
 
-  it('waits in ready when the set the rest followed was unticked', () => {
+  it('waits in ready on the set the rest followed when it was unticked', () => {
     const { plan, sets } = loggedPlan({})
     // Not in the undo history any more (e.g. after a reload with a trimmed history).
     const noHistory = { ...focus, history: [] }
@@ -348,8 +350,96 @@ describe('followOutsideLogs (sets ticked in the full log)', () => {
     const reconciled = reconcile(plan, noHistory, at)
     expect(reconciled.cursor).toMatchObject({ phase: 'rest', logged: null })
     const next = followOutsideLogs(plan, noHistory, reconciled, sets, idle, at)
-    expect(next.cursor).toMatchObject({ phase: 'ready', setId: 'b2', pendingWeight: 80, pendingReps: 8, phaseStartedAt: at })
+    // The unticked set itself is next (not left for the end).
+    expect(next.cursor).toMatchObject({ phase: 'ready', setId: 'b1', pendingWeight: 80, pendingReps: 8, phaseStartedAt: at })
     expect(next.cursor.restEndsAt).toBeUndefined()
+    // Skipped meanwhile (not open): the set the rest was leading to.
+    const skipped = { ...reconciled, status: { b1: 'skipped' as const } }
+    expect(followOutsideLogs(plan, noHistory, skipped, sets, idle, at).cursor).toMatchObject({ phase: 'ready', setId: 'b2' })
+  })
+})
+
+describe('a set focus logged, unticked in the full log', () => {
+  // Focus mode logged b1 (undoable: the history is not empty); its write landed, then the full log
+  // unticked it. The controller has no write of its own pending for b1.
+  const p0 = basic()
+  let focus = initFocusState(p0, T0)
+  focus = step(p0, focus, { type: 'TAP', at: T0 + 1000 }).state
+  focus = step(p0, focus, { type: 'TAP', at: T0 + 40_000 }).state
+
+  it('counts only unsettled ticks as in flight', () => {
+    const o = addOverride(addOverride(new Map(), 'b1', { done: true, completedAt: 1 }), 'b2', { reps: 9 })
+    expect([...inFlightLogs(o)]).toEqual(['b1'])
+    expect(inFlightLogs(addOverride(o, 'b1', { done: false })).size).toBe(0)
+  })
+
+  it('waits in ready on the unticked set itself, and its log is no longer undoable', () => {
+    expect(focus.history.length).toBe(2)
+    const { plan, sets } = loggedPlan({})
+    const at = T0 + 90_000
+    const reconciled = reconcile(plan, focus, at, { inFlight: inFlightLogs(new Map()) })
+    expect(reconciled.status.b1).toBeUndefined()
+    const next = followOutsideLogs(plan, focus, reconciled, sets, idle, at)
+    expect(next.cursor).toMatchObject({ phase: 'ready', setId: 'b1', pendingWeight: 80, pendingReps: 8, phaseStartedAt: at })
+    expect(next.cursor.restEndsAt).toBeUndefined()
+    expect(next.status.b1).toBeUndefined()
+    // The steps from b1's log on are gone; starting b1 is still undoable (back to ready on it).
+    expect(next.history.length).toBe(1)
+    expect(next.history[0].logged).toEqual([])
+    // Restore after a reload: the same.
+    const restored = followOutsideLogs(plan, focus, restoreFocusState(plan, focus, at, { inFlight: new Set() }), sets, idle, at)
+    expect(restored.cursor).toMatchObject({ phase: 'ready', setId: 'b1' })
+  })
+
+  it('keeps the set done while its own write is still in flight', () => {
+    const { plan, sets } = loggedPlan({})
+    const o = addOverride(new Map(), 'b1', { done: true, completedAt: T0 + 40_000, weightKg: 80, reps: 8 })
+    const r = reconcile(plan, focus, T0 + 41_000, { inFlight: inFlightLogs(o) })
+    expect(r).toBe(focus)
+    expect(followOutsideLogs(plan, focus, r, applyOverrides(sets, o), idle, T0 + 41_000)).toBe(focus)
+  })
+})
+
+describe('followLoggedValues (the rest follows a correction made in the full log)', () => {
+  const p0 = basic()
+  let rest = initFocusState(p0, T0)
+  rest = step(p0, rest, { type: 'TAP', at: T0 + 1000 }).state
+  rest = step(p0, rest, { type: 'TAP', at: T0 + 40_000 }).state // logged b1 at 80 × 8
+  const at = T0 + 60_000
+
+  it('takes the corrected reps and load of the logged set, carrying the load on', () => {
+    const { plan, sets } = loggedPlan({ b1: { weightKg: 82.5, reps: 6, completedAt: T0 + 40_000 } })
+    const next = followLoggedValues(plan, rest, sets, new Map(), at)
+    expect(next.cursor).toMatchObject({ phase: 'rest', setId: 'b2', pendingReps: 6, pendingWeight: 82.5, logged: { setId: 'b1' } })
+    expect(next.rev).toBe(rest.rev + 1)
+    expect(next.history).toBe(rest.history)
+    // b2 planned 80 kg like b1: it now starts at the corrected load.
+    expect(next.carry).toMatchObject({ exerciseIndex: 0, fromKg: 80, weightKg: 82.5 })
+    // The next quick-entry press starts from the correction.
+    const r = focusReducer(plan, next, { type: 'SET_REPS', reps: 7, at: at + 1 })
+    expect(r.effects).toEqual([{ type: 'updateSet', setId: 'b1', values: { reps: 7 } }])
+    // Reps only: the carry stays as it was.
+    const repsOnly = loggedPlan({ b1: { weightKg: 80, reps: 6, completedAt: T0 + 40_000 } })
+    const n2 = followLoggedValues(repsOnly.plan, rest, repsOnly.sets, new Map(), at)
+    expect(n2.cursor.pendingReps).toBe(6)
+    expect(n2.carry).toBe(rest.carry)
+  })
+
+  it("does not revert focus mode's own correction while its write is in flight", () => {
+    const corrected = step(p0, rest, { type: 'SET_REPS', reps: 9, at: T0 + 50_000 }).state
+    // The live row still shows 8: the write has not landed.
+    const { plan, sets } = loggedPlan({ b1: { weightKg: 80, reps: 8, completedAt: T0 + 40_000 } })
+    const o = addOverride(new Map(), 'b1', { reps: 9 })
+    expect(followLoggedValues(plan, corrected, applyOverrides(sets, o), o, at)).toBe(corrected)
+  })
+
+  it('leaves states that match the row, other phases and unlogged rows alone', () => {
+    const { plan, sets } = loggedPlan({ b1: { weightKg: 80, reps: 8, completedAt: T0 + 40_000 } })
+    expect(followLoggedValues(plan, rest, sets, new Map(), at)).toBe(rest)
+    const ready = initFocusState(p0, T0)
+    expect(followLoggedValues(plan, ready, sets, new Map(), at)).toBe(ready)
+    const open = loggedPlan({})
+    expect(followLoggedValues(open.plan, rest, open.sets, new Map(), at)).toBe(rest)
   })
 })
 

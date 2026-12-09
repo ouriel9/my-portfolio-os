@@ -251,8 +251,10 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
       // The named set was deleted or ticked meanwhile: describe the next open set instead.
       if (!ns && nextSetId) ns = ordered.find((x) => !x.done && x.sessionExerciseId === fallbackSeId) ?? ordered.find((x) => !x.done)
       const ni = ns ? registry.current.get(ns.sessionExerciseId) : undefined
-      // Its block is still loading history: the ghosts (and so the text) are not final yet.
-      if (ni && !ni.ready) return null
+      // Its block has not registered yet (the page just opened on a rest focus mode or a reload
+      // left running, blocks register one by one) or is still loading history: the text is not
+      // final yet, and the set it names must not be dropped.
+      if (ns && (!ni || !ni.ready)) return null
       if (!ns || !ni) {
         return { label: from?.name ?? '', next: undefined, sessionExerciseId: fromSeId, nextSetId: undefined } satisfies Partial<RestMeta>
       }
