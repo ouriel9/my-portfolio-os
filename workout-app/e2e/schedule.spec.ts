@@ -52,7 +52,8 @@ test.describe('fixed training days', () => {
     // Days before the plan existed are not "missed", and nothing nags about Monday.
     await expect(page.getByRole('group', { name: /^יום שני.*: אימון B, מתוכנן$/ })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'האימון של אתמול עוד מחכה' })).toBeHidden()
-    await expect(page.getByText('השבוע בוצעו 0 מתוך 4 אימונים מתוכננים')).toHaveCount(1)
+    // The week's count starts on the day the plan began (today): Wednesday A and Thursday B.
+    await expect(page.getByText('השבוע בוצעו 0 מתוך 2 אימונים מתוכננים')).toHaveCount(1)
     await expect(page.getByRole('button', { name: 'להתאמן בכל זאת' })).toBeVisible()
     await expectNoHorizontalScroll(page)
 
@@ -67,7 +68,8 @@ test.describe('fixed training days', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'אימון B' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'התחלת אימון B', exact: true })).toBeVisible()
     await expect(page.locator('li[aria-current="date"]')).toHaveAttribute('data-state', 'today')
-    await expect(page.getByText('השבוע בוצעו 0 מתוך 5 אימונים מתוכננים')).toHaveCount(1)
+    // Tuesday B joins the count (Sunday and Monday, before the plan began, still do not).
+    await expect(page.getByText('השבוע בוצעו 0 מתוך 3 אימונים מתוכננים')).toHaveCount(1)
 
     // Thursday: Wednesday's A was missed → a gentle prompt to do it today instead of B.
     await page.clock.setFixedTime(THU)
@@ -100,7 +102,7 @@ test.describe('fixed training days', () => {
     await onboard(page, { locale: 'en' })
     await openEditor(page, /My program/)
     await page.getByRole('button', { name: 'Fixed days', exact: true }).click()
-    // Monday first in English: Mon A · Tue B · Thu A · Fri B.
+    // Monday first in English (the week starts by language until a day is picked): Mon A · Tue B · Thu A · Fri B.
     await expect(chips(page).first()).toHaveAccessibleName('Monday: Workout A')
     await expect(chips(page).last()).toHaveAccessibleName('Sunday: Rest')
     await expect(page.getByRole('button', { name: 'Tuesday: Workout B' })).toBeVisible()
@@ -139,6 +141,64 @@ test.describe('fixed training days', () => {
     await backToTrain(page)
     await expect(page.getByRole('heading', { level: 1, name: 'Workout A' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'This week' })).toBeVisible()
+  })
+
+  test('the week starts by language until a day is picked in Settings; the picked day wins in every language', async ({ page }) => {
+    await page.clock.setFixedTime(TUE)
+    await onboard(page)
+    // Stored Sunday-first: Sun A · Mon B · Wed A · Thu B. Hebrew shows Sunday first.
+    await openEditor(page, /התוכנית שלי/)
+    await page.getByRole('button', { name: 'ימים קבועים', exact: true }).click()
+    await expect(chips(page).first()).toHaveAccessibleName('יום ראשון: אימון A')
+    const stripFirst = () => page.getByRole('main').locator('li[data-state]').first().getByRole('group')
+
+    // Settings: "by language" (Sunday in Hebrew, Monday in English) until a day is picked.
+    await page.goto('./#/settings')
+    const row = page.getByRole('button', { name: /^השבוע מתחיל ביום/ })
+    await expect(row).toContainText('לפי השפה')
+    await row.click()
+    const sheet = page.getByRole('dialog', { name: 'השבוע מתחיל ביום' })
+    await expect(sheet.getByRole('button', { name: /^לפי השפה/ })).toHaveAttribute('aria-pressed', 'true')
+    await expect(sheet.getByRole('button', { name: /^לפי השפה/ })).toContainText('ראשון בעברית, שני באנגלית')
+    await expectNoHorizontalScroll(page)
+    await sheet.getByRole('button', { name: 'שני', exact: true }).click()
+    await expect(sheet).toBeHidden()
+    await expect(row).toContainText('שני')
+
+    // Monday picked: the Train strip and the editor chips start on Monday, in Hebrew too.
+    await backToTrain(page)
+    await expect(stripFirst()).toHaveAccessibleName(/^יום שני/)
+    await openEditor(page, /התוכנית שלי/)
+    await expect(chips(page).first()).toHaveAccessibleName('יום שני: אימון B')
+
+    // English keeps the picked day; Sunday picked there wins over the English default.
+    await page.goto('./#/settings')
+    await page.getByRole('button', { name: /^שפה/ }).click()
+    const lang = page.getByRole('dialog', { name: 'שפה' })
+    await lang.getByRole('button', { name: 'English' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible()
+    if (await lang.isVisible()) await page.keyboard.press('Escape')
+    const enRow = page.getByRole('button', { name: /^Week starts on/ })
+    await expect(enRow).toContainText('Monday')
+    await enRow.click()
+    const enSheet = page.getByRole('dialog', { name: 'Week starts on' })
+    await enSheet.getByRole('button', { name: 'Sunday', exact: true }).click()
+    await expect(enSheet).toBeHidden()
+    await expect(enRow).toContainText('Sunday')
+    await backToTrain(page)
+    await expect(stripFirst()).toHaveAccessibleName(/^Sunday/)
+    await openEditor(page, /My program|התוכנית שלי/)
+    await expect(chips(page).first()).toHaveAccessibleName('Sunday: Workout A')
+
+    // Back to "By language": Monday first in English.
+    await page.goto('./#/settings')
+    await enRow.click()
+    await enSheet.getByRole('button', { name: /^By language/ }).click()
+    await expect(enRow).toContainText('By language')
+    await backToTrain(page)
+    await expect(stripFirst()).toHaveAccessibleName(/^Monday/)
+    await openEditor(page, /My program|התוכנית שלי/)
+    await expect(chips(page).first()).toHaveAccessibleName('Monday: Workout B')
   })
 
   test('the Train tab moves on to the new day while the app stays open', async ({ page }) => {
