@@ -9,7 +9,6 @@
  */
 import { useMemo, useState } from 'react'
 import { startOfWeek } from '@/core/dates'
-import { setsPerMuscle } from '@/core/stats'
 import { useSettings } from '@/app/settings'
 import { useExerciseLookup } from '@/data/library'
 import { useLocale, useStrings } from '@/i18n'
@@ -25,14 +24,15 @@ import type { BodyweightEntry } from '@/core/types'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '@/core/db'
 import { useEnergyContext } from '@/features/activities/hooks'
-import { sessionEnergy, useActivitiesInRange, useGroupOf, useWeekSessions } from '../data'
+import { useActivitiesInRange, useGroupOf, useWeekSessions } from '../data'
 import { compareWithAverage, weekLoad } from '../lib/load'
 import { WeekActivitiesRow, WeekLoadBar } from './WeekActivities'
 import { makeBodyweightAt } from '../lib/bodyweight'
 import { BidiText } from '@/features/exercises/components/BidiText'
 import { Kcal } from './Kcal'
 import { MetaLine } from './MetaLine'
-import { groupByBand, muscleRows, shiftWeek, weekStartFor, weekWorkouts, type BandGroup } from '../lib/weeks'
+import { weekMuscleRows, workoutKcal } from '../lib/weekVolume'
+import { groupByBand, shiftWeek, weekStartFor, weekWorkouts, type BandGroup } from '../lib/weeks'
 import { progressStrings } from '../strings'
 
 export function WeeklyMuscleSets({ bodyweights }: { bodyweights: BodyweightEntry[] }) {
@@ -62,7 +62,7 @@ export function WeeklyMuscleSets({ bodyweights }: { bodyweights: BodyweightEntry
     // the minutes of their linked warm-ups (counted as activities instead).
     const liftingKcal = new Map<string, number>()
     for (const { session, sets } of w.workouts) {
-      if (session.endedAt != null) liftingKcal.set(session.id, sessionEnergy(session, sets, groupOf, bwAt, activities ?? [])?.kcal ?? 0)
+      if (session.endedAt != null) liftingKcal.set(session.id, workoutKcal(session, sets, groupOf, bwAt, activities ?? []))
     }
     const load = weekLoad({
       sessions: week?.sessions ?? [],
@@ -71,12 +71,12 @@ export function WeeklyMuscleSets({ bodyweights }: { bodyweights: BodyweightEntry
       activityCtx,
     })
     return {
-      rows: muscleRows(setsPerMuscle(w.sets, lookup)),
+      rows: weekMuscleRows(w.sets, lookup, settings.volumeFromWorkMap),
       sessions: w.workouts.length,
       hardSets: w.hardSets,
       load,
     }
-  }, [week, start, end, lookup, groupOf, bwAt, activities, activityCtx])
+  }, [week, start, end, lookup, groupOf, bwAt, activities, activityCtx, settings.volumeFromWorkMap])
   const kcal = load.kcal.total
   const comparison = useMemo(() => {
     if (!prevSessions || !prevActivities) return null
