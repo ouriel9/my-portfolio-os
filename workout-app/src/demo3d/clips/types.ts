@@ -8,6 +8,7 @@ import type { V3 } from '../rig/math'
 import type { PoseSpec } from '../rig/pose'
 import type { Landmark } from '../rig/landmarks'
 import type { PropSet, StateOf } from '../props/types'
+import type { ClipExpect } from './rom'
 
 export type PhaseKey =
   | 'down'
@@ -87,6 +88,8 @@ export interface Clip<P extends PropSet = PropSet> {
   contacts?: Contact[]
   /** Default highlight when the host does not pass one. */
   muscles?: { primary: MuscleId[]; secondary: MuscleId[] }
+  /** Documented joint ranges and bar paths, checked by the validator (V3-SPEC §8.8; see rom.ts). */
+  expect?: readonly ClipExpect[]
   frame(t: number): ClipFrame<P>
 }
 
