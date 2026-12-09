@@ -3,8 +3,13 @@ import Toybox.Lang;
 import Toybox.System;
 import Toybox.WatchUi;
 
-// The one screen of the app; what it draws depends on the phase. Positions are
-// fractions of the screen height, so the 47 mm and 42 mm sizes work as well.
+// The one screen of the app; what it draws depends on the phase and, from a v3 phone
+// (`ot`), on the one-tap map's GO (V3-WORKOUT-UX §2.8). Positions are fractions of the
+// screen height, so the 47 mm and 42 mm sizes work as well.
+//
+// Every screen shows what can be done from it (V3-WORKOUT-UX, owner directive 2): the
+// menu sign beside UP (9 o'clock) and, during a workout, the START hint (an accent arc at
+// 2 o'clock with what START does now). Text rows keep clear of both (Ui.setKeepOut).
 class MainView extends WatchUi.View {
     private var _s as Session;
 
@@ -38,6 +43,18 @@ class MainView extends WatchUi.View {
         [Graphics.FONT_NUMBER_HOT, Graphics.FONT_NUMBER_MEDIUM, Graphics.FONT_NUMBER_MILD]
         as Array<Graphics.FontDefinition>;
 
+    // What onUpdate draws.
+    const S_UPDATE = 0;
+    const S_HINT = 1;
+    const S_IDLE = 2;
+    const S_LOGGED = 3;
+    const S_REST = 4;     // v2
+    const S_GO = 5;
+    const S_REST_OT = 6;
+    const S_WORKING = 7;
+    const S_READY = 8;    // v2
+    const S_DONE = 9;
+
     // Per-frame geometry.
     private var _h as Number = 454;
     private var _cx as Number = 227;
@@ -68,19 +85,84 @@ class MainView extends WatchUi.View {
         }
         var now = System.getTimer();
         var s = _s;
-        if (s.proto != Proto.OK) {
+        var screen = screenOf(now);
+        var ring = screen == S_REST || screen == S_REST_OT;
+
+        // The menu sign and the START hint first as boxes, so no text row covers them.
+        var ringPen = _h / 42;
+        var sign = Ui.menuSignBox(dc, ring ? _h / 40 + 12 + ringPen : _h / 28);
+        var label = screen == S_HINT ? "" : s.startHint(now);
+        var inner = (ring ? _cy - 12 - ringPen : Ui.startCueInner(dc)) - _h / 40;
+        var boxes = [sign] as Array<Array<Number> >;
+        var lbox = Ui.startLabelBox(dc, label, inner);
+        if (label.length() > 0) {
+            boxes.add(lbox);
+        }
+        Ui.setKeepOut(boxes);
+
+        if (screen == S_UPDATE) {
             drawUpdate(dc);
-        } else if (!s.isActive()) {
+        } else if (screen == S_HINT) {
+            drawHint(dc);
+        } else if (screen == S_IDLE) {
             drawIdle(dc, now);
-        } else if (s.phase == Proto.PH_REST) {
+        } else if (screen == S_LOGGED) {
+            drawLogged(dc);
+        } else if (screen == S_REST) {
             drawRest(dc, now);
-        } else if (s.phase == Proto.PH_WORKING) {
+        } else if (screen == S_GO) {
+            drawGo(dc, now);
+        } else if (screen == S_REST_OT) {
+            drawRestOt(dc, now);
+        } else if (screen == S_WORKING) {
             drawWorking(dc, now);
-        } else if (s.phase == Proto.PH_READY) {
+        } else if (screen == S_READY) {
             drawReady(dc, now);
         } else {
             drawDone(dc, now);
         }
+
+        Ui.menuSign(dc, sign, Ui.INK2);
+        if (screen == S_HINT || label.length() > 0) {
+            Ui.startCue(dc, Ui.ACCENT);
+        }
+        if (label.length() > 0) {
+            Ui.startLabel(dc, label, lbox, Ui.ACCENT);
+        }
+        if (s.recording()) {
+            drawRecDot(dc);
+        }
+        Ui.setKeepOut([] as Array<Array<Number> >);
+    }
+
+    // Which screen this frame shows.
+    private function screenOf(now as Number) as Number {
+        var s = _s;
+        if (s.proto != Proto.OK) {
+            return S_UPDATE;
+        }
+        if (s.hintShown()) {
+            return S_HINT;
+        }
+        if (!s.isActive()) {
+            return S_IDLE;
+        }
+        if (s.justLogged()) {
+            return S_LOGGED;
+        }
+        if (s.phase == Proto.PH_REST) {
+            if (!s.oneTap) {
+                return S_REST;
+            }
+            return s.overtime(now) ? S_GO : S_REST_OT; // the count reached 0: GO, locally
+        }
+        if (s.phase == Proto.PH_WORKING) {
+            return S_WORKING;
+        }
+        if (s.phase == Proto.PH_READY) {
+            return s.oneTap ? S_GO : S_READY;
+        }
+        return S_DONE;
     }
 
     private function y(f as Float) as Number {
@@ -153,7 +235,6 @@ class MainView extends WatchUi.View {
         Ui.twoLines(dc, y(0.355), r, s.exName, _fName, Ui.INK);
         Ui.line(dc, _cx, y(0.555), r, t.setLabel + " " + fraction(s.setNo, s.setCount), _fSmall, Ui.INK2);
         Ui.line(dc, _cx, y(0.695), r, s.target, _fTarget, Ui.INK);
-        Ui.startCue(dc, Ui.ACCENT);
     }
 
     // ---- WORKING: the set is running -----------------------------------------
@@ -173,8 +254,137 @@ class MainView extends WatchUi.View {
             Ui.twoLines(dc, yn, r, s.exName, _fNameTwo, Ui.INK);
         }
         Ui.line(dc, _cx, y(0.53), r, Ui.clock(s.elapsed(now)), _fSetClock, Ui.INK);
-        Ui.line(dc, _cx, y(0.775), r, s.target, _fSmall, Ui.INK2);
-        Ui.startCue(dc, Ui.ACCENT);
+        Ui.line(dc, _cx, y(0.775), r, s.oneTap ? s.workText() : s.target, _fSmall, Ui.INK2);
+    }
+
+    // ---- GO (one-tap map): the next set is due, START logs it ----------------
+    // A rest whose count reached 0, or READY: "NOW", the exercise, "Set 3/4 · 80×8" (UP / DOWN
+    // change its reps), how long ago the rest ended, the station memo.
+
+    private function drawGo(dc as Graphics.Dc, now as Number) as Void {
+        var s = _s;
+        var t = s.txt;
+        var r = textR(false);
+        topLine(dc, now, r, t.nowLabel, Ui.GO);
+        Ui.twoLines(dc, y(0.33), r, s.exName, _fName, Ui.INK);
+        var line = t.setLabel + " " + fraction(s.setNo, s.setCount);
+        var what = s.goText();
+        if (what.length() > 0) {
+            line = line + " · " + what;
+        }
+        editLine(dc, y(0.52), r, line, _fTarget, s.goEditable());
+        var late = s.phase == Proto.PH_REST ? s.restShown(now) : 0;
+        if (late > 0) {
+            Ui.line(dc, _cx, y(0.655), r, Ui.fill(t.lateFmt, Ui.clock(late)), _fTiny, Ui.INK3);
+        }
+        Ui.line(dc, _cx, y(0.755), r, s.memo, _fTiny, Ui.INK2);
+    }
+
+    // ---- REST (one-tap map): the count, the set just logged, the next set ----
+
+    private function drawRestOt(dc as Graphics.Dc, now as Number) as Void {
+        var s = _s;
+        var t = s.txt;
+        drawRing(dc, s.restFrac(now));
+        var r = textR(true);
+        topLine(dc, now, r, t.restLabel, Ui.INK3);
+        // The last 10 s turn yellow; no buzz (one per rest, at 0).
+        var left = s.restShown(now);
+        Ui.line(dc, _cx, y(0.33), r, Ui.clock(left), _fRestClock, left <= 10 ? Ui.ACCENT : Ui.INK);
+        drawBadges(dc, y(0.475), s.isPr, s.heartRate(now));
+        editLine(dc, y(0.57), r, s.loggedLine(), _fTiny, s.repsEditable());
+        Ui.line(dc, _cx, y(0.665), r, s.nextLine(), _fTiny, Ui.INK);
+        Ui.line(dc, _cx, y(0.75), r, s.nextName(), _fXtiny, Ui.INK2);
+        Ui.line(dc, _cx, y(0.83), r, s.memo, _fXtiny, Ui.INK3);
+    }
+
+    // "PR" and the heart rate side by side under the count. In Hebrew the record reads
+    // first, so it sits on the right.
+    private function drawBadges(dc as Graphics.Dc, yy as Number, pr as Boolean, bpm as Number) as Void {
+        var t = _s.txt;
+        var f = Graphics.FONT_TINY;
+        var hw = _h / 34; // the heart's half-width
+        var bpmText = bpm.toString();
+        var prW = pr ? dc.getTextWidthInPixels(t.prLabel, f) : 0;
+        var hrW = bpm > 0 ? 2 * hw + _h / 60 + dc.getTextWidthInPixels(bpmText, f) : 0;
+        var gap = pr && bpm > 0 ? _h / 16 : 0;
+        var total = prW + gap + hrW;
+        if (total == 0) {
+            return;
+        }
+        var x0 = _cx - total / 2;
+        var xPr = x0;
+        var xHr = x0 + prW + gap;
+        if (t.rtl) {
+            xHr = x0;
+            xPr = x0 + hrW + gap;
+        }
+        var jl = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
+        if (pr) {
+            dc.setColor(Ui.ACCENT, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(xPr, yy, f, t.prLabel, jl);
+        }
+        if (bpm > 0) {
+            Ui.heart(dc, xHr + hw, yy, hw, Ui.DANGER);
+            dc.setColor(Ui.INK2, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(xHr + 2 * hw + _h / 60, yy, f, bpmText, jl);
+        }
+    }
+
+    // A line UP / DOWN can change: chevrons on its left, the side of those buttons.
+    private function editLine(dc as Graphics.Dc, yy as Number, r as Number, text as String,
+            fonts as Array<Graphics.FontDefinition>, chevrons as Boolean) as Void {
+        if (!chevrons || text.length() == 0) {
+            Ui.line(dc, _cx, yy, r, text, fonts, Ui.INK);
+            return;
+        }
+        var chev = _h / 22;
+        var lead = chev + _h / 40;
+        var font = fonts[fonts.size() - 1];
+        var maxW = 0;
+        for (var i = 0; i < fonts.size(); i++) {
+            font = fonts[i];
+            maxW = Ui.roomFor(dc, font, _cx, yy, r) - lead;
+            if (dc.getTextWidthInPixels(text, font) <= maxW) {
+                break;
+            }
+        }
+        var shown = Ui.fit(dc, text, font, maxW);
+        var w = dc.getTextWidthInPixels(shown, font);
+        var x0 = Ui.placeX(dc, Ui.span(dc, font, yy, r), lead + w) - (lead + w) / 2;
+        var pen = _h / 110;
+        dc.setPenWidth(pen < 3 ? 3 : pen);
+        dc.setColor(Ui.INK2, Graphics.COLOR_TRANSPARENT);
+        var dy = _h / 36;
+        Ui.chevron(dc, x0 + chev / 2, yy - dy, chev / 2, chev / 4, true);
+        Ui.chevron(dc, x0 + chev / 2, yy + dy, chev / 2, chev / 4, false);
+        dc.setPenWidth(1);
+        dc.setColor(Ui.INK, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(x0 + lead + w / 2, yy, font, shown,
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+    }
+
+    // START logged the set; shown until the phone's state does.
+    private function drawLogged(dc as Graphics.Dc) as Void {
+        drawCheck(dc, y(0.38));
+        Ui.line(dc, _cx, y(0.56), textR(false), _s.txt.loggedLabel, _fTitle, Ui.ACCENT);
+    }
+
+    // The one-tap map's first-run hint: shown once, about 6 s; a press acts and dismisses it.
+    // Four lines: START, LAP, hold BACK, hold UP (owner directive 2).
+    private function drawHint(dc as Graphics.Dc) as Void {
+        var t = _s.txt;
+        var r = textR(false);
+        Ui.line(dc, _cx, y(0.29), r, t.hintStart, _fSmall, Ui.INK);
+        Ui.line(dc, _cx, y(0.43), r, t.hintLap, _fSmall, Ui.INK);
+        Ui.line(dc, _cx, y(0.57), r, t.hintBack, _fSmall, Ui.INK2);
+        Ui.line(dc, _cx, y(0.71), r, t.hintUp, _fSmall, Ui.INK2);
+    }
+
+    // The watch records the workout (V3-SPEC §5.6): a red dot at the top.
+    private function drawRecDot(dc as Graphics.Dc) as Void {
+        dc.setColor(Ui.DANGER, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(_cx, y(0.085), _h / 64 + 1);
     }
 
     // ---- REST: ring countdown, reps of the set just done, the next set -------
@@ -201,9 +411,6 @@ class MainView extends WatchUi.View {
             _fXtiny, Ui.INK3);
         Ui.line(dc, _cx, y(0.77), r, s.nextTarget(), _fTiny, Ui.INK);
         Ui.line(dc, _cx, y(0.845), r, s.nextName(), _fTiny, Ui.INK2);
-        if (over) {
-            Ui.startCue(dc, Ui.ACCENT);
-        }
     }
 
     // The ring drains clockwise from 12 o'clock as the rest runs out.
@@ -283,8 +490,8 @@ class MainView extends WatchUi.View {
         Ui.line(dc, _cx, y(0.43), r, t.doneTitle, _fName, Ui.INK);
         Ui.line(dc, _cx, y(0.555), r, t.setsLabel + " " + fraction(s.setsDone, s.setsTotal), _fSmall, Ui.INK2);
         Ui.line(dc, _cx, y(0.655), r, t.timeLabel + " " + Ui.clock(s.workoutSecs(now)), _fSmall, Ui.INK2);
+        // "START = finish and save": the START hint's "Finish" in words (owner directive 2).
         Ui.line(dc, _cx, y(0.79), r, t.finishSave, _fTiny, Ui.ACCENT);
-        Ui.startCue(dc, Ui.ACCENT);
     }
 
     private function drawCheck(dc as Graphics.Dc, yc as Number) as Void {

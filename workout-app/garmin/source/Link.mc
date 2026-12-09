@@ -16,6 +16,11 @@ import Toybox.System;
 // callback never transmits directly: it asks for the next tick instead. A
 // transmit whose listener never answers (it happens) counts as failed after
 // SEND_TIMEOUT_MS, so one lost callback cannot stall every later press.
+//
+// Heart-rate batches (V3-SPEC §5.1, §7.3) take a side path, sendAux: one goes out only
+// when nothing else is in flight or waiting, it never enters the queue and is never
+// retried (the recorder resends from its ring). A press made while one is in flight
+// waits for that one transmit.
 class Link {
     const MAX_QUEUE = 6;
     const RETRY_MS = 700;
@@ -29,15 +34,17 @@ class Link {
     private var _wakeAt as Number or Null = null;
     private var _seq as Number = 0;    // the transmit in flight; callbacks of older ones are ignored
     private var _sentAt as Number = 0; // System.getTimer() when it started
+    private var _aux as Recorder or Null = null; // the transmit in flight is this recorder's batch
 
     function initialize() {
     }
 
     function send(msg as Communications.TransmitType) as Void {
         var n = _queue.size();
-        var first = _busy ? 1 : 0;
+        var first = _busy && _aux == null ? 1 : 0; // the head is on its way
         // A newer absolute reps value replaces one still waiting at the end.
-        if (n > first && Proto.isCmd(msg, "reps") && Proto.isCmd(_queue[n - 1], "reps")) {
+        if (n > first && ((Proto.isCmd(msg, "reps") && Proto.isCmd(_queue[n - 1], "reps"))
+                || (Proto.isCmd(msg, "nreps") && Proto.isCmd(_queue[n - 1], "nreps")))) {
             _queue[n - 1] = msg;
             return;
         }
@@ -57,11 +64,31 @@ class Link {
         }
     }
 
+    // A heart-rate batch: sent only when the link is idle (nothing in flight, queued or waiting
+    // for a retry). True when it went out; the recorder hears how it went through onHrSent,
+    // possibly before this returns.
+    function sendAux(msg as Communications.TransmitType, rec as Recorder) as Boolean {
+        if (_busy || _queue.size() > 0 || _wakeAt != null) {
+            return false;
+        }
+        _busy = true;
+        _aux = rec;
+        _seq += 1;
+        _sentAt = System.getTimer();
+        var seq = _seq;
+        try {
+            Communications.transmit(msg, null, new LinkListener(self, seq));
+        } catch (e) {
+            onSent(false, seq);
+        }
+        return true;
+    }
+
     function tick(now as Number) as Void {
         if (_busy && now - _sentAt > SEND_TIMEOUT_MS) {
             // No answer from the listener: a failed try. A late callback is ignored.
             _seq += 1;
-            if (_queue.size() > 0 && Proto.isCmd(_queue[0], "undo")) {
+            if (_aux == null && _queue.size() > 0 && Proto.isCmd(_queue[0], "undo")) {
                 _tries = 2; // it may still be delivered: no second copy
             }
             finished(false);
@@ -83,6 +110,19 @@ class Link {
     private function finished(ok as Boolean) as Void {
         _busy = false;
         var now = System.getTimer();
+        var rec = _aux;
+        if (rec != null) {
+            // A heart-rate batch: no retry, the queue is untouched; commands that came meanwhile go next.
+            _aux = null;
+            if (ok) {
+                failed = false;
+            }
+            if (_queue.size() > 0) {
+                _wakeAt = now;
+            }
+            rec.onHrSent(ok);
+            return;
+        }
         if (ok) {
             failed = false;
             _tries = 0;

@@ -1,12 +1,18 @@
 import Toybox.Lang;
 import Toybox.WatchUi;
 
-// Buttons (Epix Pro: START, BACK on the right; LIGHT, UP, DOWN on the left).
-//   START / tap      start or finish the set (by phase)
-//   UP / DOWN        reps +1 / -1 during rest
-//   BACK             undo; held: the workout menu; outside a workout: leave the app
-//   hold UP          the workout menu (the watch's own menu gesture)
-//   touch and hold   the workout menu
+// Buttons (Epix Pro: START, BACK on the right; LIGHT, UP, DOWN on the left). What each
+// press does is ButtonMap.cmd (V3-WORKOUT-UX §2.8), by phase and by phone:
+//   START / tap      a v3 phone: log the set (the first set: start); a v2 phone: start or
+//                    finish the set
+//   BACK (LAP)       a v3 phone: start or end a set; a v2 phone: undo
+//   UP / DOWN        reps +1 / -1 of the set just logged, or (v3, GO) of the next one
+//   BACK held        the menu (MenuModel; its first item undoes the last set);
+//                    outside a workout BACK leaves the app
+//   hold UP          the menu, in every state (the watch's own menu gesture). UP is
+//                    tracked by press and release, as BACK is, so a hold never also
+//                    changes reps (owner directive 2)
+//   touch and hold   the menu
 //
 // The touch screen makes behaviours too (epix2pro51mm simulator.json): a swipe
 // down is the previous page, a swipe up or left the next page, a swipe right that
@@ -25,7 +31,7 @@ class MainDelegate extends WatchUi.BehaviorDelegate {
 
     // START, or a tap on the screen.
     function onSelect() as Boolean {
-        _s.pressStart();
+        _s.press(ButtonMap.B_START);
         return true;
     }
 
@@ -55,10 +61,10 @@ class MainDelegate extends WatchUi.BehaviorDelegate {
     function onKey(evt as WatchUi.KeyEvent) as Boolean {
         var key = evt.getKey();
         if (key == WatchUi.KEY_UP) {
-            return _s.repsDelta(1);
+            return _s.upKey();
         }
         if (key == WatchUi.KEY_DOWN) {
-            return _s.repsDelta(-1);
+            return _s.press(ButtonMap.B_DOWN);
         }
         if (key == WatchUi.KEY_ESC) {
             return _s.escKey();
@@ -72,15 +78,23 @@ class MainDelegate extends WatchUi.BehaviorDelegate {
     }
 
     function onKeyPressed(evt as WatchUi.KeyEvent) as Boolean {
-        if (evt.getKey() == WatchUi.KEY_ESC) {
+        var key = evt.getKey();
+        if (key == WatchUi.KEY_ESC) {
             return _s.escPressed();
+        }
+        if (key == WatchUi.KEY_UP) {
+            return _s.upPressed();
         }
         return false;
     }
 
     function onKeyReleased(evt as WatchUi.KeyEvent) as Boolean {
-        if (evt.getKey() == WatchUi.KEY_ESC) {
+        var key = evt.getKey();
+        if (key == WatchUi.KEY_ESC) {
             return _s.escReleased();
+        }
+        if (key == WatchUi.KEY_UP) {
+            return _s.upReleased();
         }
         return false;
     }

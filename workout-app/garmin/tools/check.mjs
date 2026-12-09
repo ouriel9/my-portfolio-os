@@ -23,6 +23,15 @@
 //      functions (Module.f(), a known receiver, `new X()`, an unqualified call in
 //      the same class or module) passes as many arguments as it declares (Monkey C
 //      has no default or variable arguments).
+//   7. Garmin recording (V3-SPEC §5.6, §7.1, §7.2): the recording's stop() is called
+//      in one function only, which saves or discards right after it; the recorder's
+//      string literals and the FIT labels are ASCII (no Hebrew into FIT); the FIT field
+//      ids are the frozen ones, in the recorder and in fit_contributions alike, with
+//      unique ids and sort orders and labels that exist; the labels are not translated.
+//   8. The button map (V3-WORKOUT-UX §2.8) and the menu (owner directive 2):
+//      tools/button-map.test.mjs runs every cell of source/ButtonMap.mc and
+//      tools/menu-model.test.mjs every menu row and START label of source/MenuModel.mc;
+//      UP is tracked by press and release, and every menu comes from MenuModel.
 //
 // Usage: node workout-app/garmin/tools/check.mjs   (exit code 1 on any error)
 // Its own regression test: node workout-app/garmin/tools/check-mutations.mjs
@@ -30,6 +39,7 @@
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs'
 import { join, dirname, resolve, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { spawnSync } from 'node:child_process'
 
 const GARMIN = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const APP = resolve(GARMIN, '..')
@@ -41,30 +51,42 @@ const read = (p) => readFileSync(p, 'utf8')
 
 const LAUNCHER_ICON_PX = 60 // epix2pro51mm / 47mm / 42mm (Connect IQ device reference)
 const EXPECTED_PRODUCTS = ['epix2pro51mm']
-const EXPECTED_PERMISSIONS = ['Communications']
+// Communications for the phone; Fit, FitContributor, Sensor and UserProfile for the
+// recording, its fields, the heart rate and the zones (V3-SPEC §5.6).
+const EXPECTED_PERMISSIONS = ['Communications', 'Fit', 'FitContributor', 'Sensor', 'UserProfile']
 const EXPECTED_LANGUAGES = ['eng']
 
 // Toybox symbols used by the app, each checked against the Connect IQ API docs
 // (SDK 9.2.0, the version CI builds with). Adding a new API call? Check it in the
 // docs, then add it here.
 const VERIFIED_API = new Set([
-  'Application.AppBase',
+  'Activity.Info', 'Activity.Sport', 'Activity.SubSport', 'Activity.SPORT_GENERIC',
+  'Activity.SPORT_TRAINING', 'Activity.SUB_SPORT_FLEXIBILITY_TRAINING', 'Activity.SUB_SPORT_GENERIC',
+  'Activity.SUB_SPORT_STRENGTH_TRAINING', 'Activity.SUB_SPORT_YOGA', 'Activity.getActivityInfo',
+  'ActivityRecording.Session', 'ActivityRecording.createSession',
+  'Application.AppBase', 'Application.Storage',
   'Attention.TONE_INTERVAL_ALERT', 'Attention.VibeProfile', 'Attention.backlight',
   'Attention.playTone', 'Attention.vibrate',
   'Communications.ConnectionListener', 'Communications.PhoneAppMessage',
   'Communications.TransmitType', 'Communications.registerForPhoneAppMessages',
   'Communications.transmit',
+  'FitContributor.DataType', 'FitContributor.DATA_TYPE_FLOAT', 'FitContributor.DATA_TYPE_UINT16',
+  'FitContributor.DATA_TYPE_UINT32', 'FitContributor.DATA_TYPE_UINT8', 'FitContributor.Field',
+  'FitContributor.MESG_TYPE_LAP', 'FitContributor.MESG_TYPE_SESSION',
   'Graphics.ARC_CLOCKWISE', 'Graphics.ARC_COUNTER_CLOCKWISE', 'Graphics.COLOR_TRANSPARENT',
   'Graphics.Dc', 'Graphics.FontDefinition',
   'Graphics.FONT_XTINY', 'Graphics.FONT_TINY', 'Graphics.FONT_SMALL', 'Graphics.FONT_MEDIUM',
   'Graphics.FONT_LARGE', 'Graphics.FONT_NUMBER_MILD', 'Graphics.FONT_NUMBER_MEDIUM',
   'Graphics.FONT_NUMBER_HOT', 'Graphics.FONT_NUMBER_THAI_HOT',
-  'Graphics.TEXT_JUSTIFY_CENTER', 'Graphics.TEXT_JUSTIFY_LEFT', 'Graphics.TEXT_JUSTIFY_VCENTER',
+  'Graphics.TEXT_JUSTIFY_CENTER', 'Graphics.TEXT_JUSTIFY_LEFT', 'Graphics.TEXT_JUSTIFY_RIGHT', 'Graphics.TEXT_JUSTIFY_VCENTER',
   'Lang.Dictionary', 'Lang.Double', 'Lang.Float', 'Lang.Long', 'Lang.Number', 'Lang.String',
   'Math.sqrt',
+  'Sensor.Info', 'Sensor.SENSOR_HEARTRATE', 'Sensor.SensorType', 'Sensor.getInfo',
+  'Sensor.setEnabledSensors',
   'System.exit', 'System.getDeviceSettings', 'System.getTimer',
   'Time.now',
   'Timer.Timer',
+  'UserProfile.HR_ZONE_SPORT_GENERIC', 'UserProfile.getHeartRateZones',
   'WatchUi.BehaviorDelegate', 'WatchUi.CONFIRM_YES', 'WatchUi.ClickEvent', 'WatchUi.Confirm',
   'WatchUi.Confirmation', 'WatchUi.ConfirmationDelegate', 'WatchUi.InputDelegates',
   'WatchUi.KEY_DOWN', 'WatchUi.KEY_ESC', 'WatchUi.KEY_UP', 'WatchUi.KeyEvent', 'WatchUi.Menu2',
@@ -73,8 +95,9 @@ const VERIFIED_API = new Set([
   'WatchUi.SwipeEvent', 'WatchUi.View', 'WatchUi.Views', 'WatchUi.loadResource',
   'WatchUi.popView', 'WatchUi.pushView', 'WatchUi.requestUpdate',
 ])
-const TOYBOX = ['Application', 'Attention', 'Communications', 'Graphics', 'Lang', 'Math',
-  'System', 'Time', 'Timer', 'WatchUi']
+const TOYBOX = ['Activity', 'ActivityRecording', 'Application', 'Attention', 'Communications',
+  'FitContributor', 'Graphics', 'Lang', 'Math', 'Sensor', 'System', 'Time', 'Timer', 'UserProfile',
+  'WatchUi']
 
 // Members of Toybox objects (methods and fields), per type, as the API docs list
 // them. Only what the app uses or may plausibly use; anything else fails.
@@ -91,16 +114,28 @@ const TOYBOX_MEMBERS = {
   'System.DeviceSettings': ['phoneConnected', 'tonesOn', 'vibrateOn'],
   'Communications.PhoneAppMessage': ['data'],
   'Time.Moment': ['value'],
+  'ActivityRecording.Session': ['addLap', 'createField', 'discard', 'isRecording', 'save', 'start', 'stop'],
+  'FitContributor.Field': ['setData'],
+  'Activity.Info': ['averageHeartRate', 'calories', 'currentHeartRate', 'maxHeartRate', 'timerTime'],
+  'Sensor.Info': ['heartRate'],
+  'Application.Storage': ['deleteValue', 'getValue', 'setValue'],
 }
 // Expressions whose Toybox type is known without a variable.
 const TOYBOX_CHAINS = [
   [/\bSystem\.getDeviceSettings\(\s*\)\.(\w+)/g, 'System.DeviceSettings'],
   [/\bTime\.now\(\s*\)\.(\w+)/g, 'Time.Moment'],
+  [/\bApplication\.Storage\.(\w+)/g, 'Application.Storage'],
+]
+// Locals whose Toybox type comes from the call that makes them.
+const TOYBOX_RESULTS = [
+  [/\bvar\s+(\w+)\s*=\s*System\.getDeviceSettings\(\s*\)\s*;/g, 'System.DeviceSettings'],
+  [/\bvar\s+(\w+)\s*=\s*Activity\.getActivityInfo\(\s*\)\s*;/g, 'Activity.Info'],
+  [/\bvar\s+(\w+)\s*=\s*Sensor\.getInfo\(\s*\)\s*;/g, 'Sensor.Info'],
 ]
 // Methods of Lang values (String, Number, Float, Array, Dictionary) the app calls,
 // plus the superclass `initialize`.
-const LANG_METHODS = new Set(['add', 'equals', 'find', 'format', 'initialize', 'length', 'put',
-  'size', 'slice', 'substring', 'toCharArray', 'toFloat', 'toNumber', 'toString'])
+const LANG_METHODS = new Set(['add', 'equals', 'find', 'format', 'hasKey', 'initialize', 'keys',
+  'length', 'put', 'size', 'slice', 'substring', 'toCharArray', 'toFloat', 'toNumber', 'toString'])
 
 // Callbacks handed to Toybox: the arguments the caller passes them.
 const CALLBACKS = [
@@ -231,7 +266,10 @@ const SECOND_PERSON = ['אתה', 'שלך', 'לך', 'ממך', 'אליך', 'אות
 for (const { lang, dirs } of langResDirs) {
   const over = collectResources(dirs)
   for (const id of over.Strings.keys()) if (!res.Strings.has(id)) err(`${lang} strings`, `${id} is not in the base strings`)
-  for (const id of res.Strings.keys()) if (!over.Strings.has(id)) err(`${lang} strings`, `${id} has no translation`)
+  // FIT labels (Fit*) stay English ASCII in every language: Connect shows them, and no
+  // Hebrew goes into FIT (V3-SPEC §5.6).
+  for (const id of res.Strings.keys()) if (!over.Strings.has(id) && !/^Fit/.test(id)) err(`${lang} strings`, `${id} has no translation`)
+  for (const id of over.Strings.keys()) if (/^Fit/.test(id)) err(`${lang} strings`, `${id} is a FIT label: not translated (V3-SPEC §5.6)`)
   if (lang === 'heb') {
     for (const [id, text] of over.Strings) {
       const words = text.split(/[\s,.?!:;"'()·-]+/)
@@ -375,8 +413,9 @@ const RECEIVERS = {
   'MainView.mc': { _s: 'Session', s: 'Session', t: 'Txt', 's.txt': 'Txt' },
   'MainDelegate.mc': { _s: 'Session' },
   'Menus.mc': { _s: 'Session' },
-  'Session.mc': { txt: 'Txt', _link: 'Link' },
-  'Link.mc': { _link: 'Link' },
+  'Session.mc': { txt: 'Txt', _link: 'Link', _rec: 'Recorder' },
+  'Link.mc': { _link: 'Link', rec: 'Recorder' },
+  'Recorder.mc': { _link: 'Link' },
 }
 
 for (const { file, code } of lexed) {
@@ -462,8 +501,8 @@ for (const { file, code } of lexed) {
   }
   for (const m of code.matchAll(/\b(\w+)\s+as\s+([\w.]+)/g)) declare(m[1], m[2], m.index)
   for (const m of code.matchAll(/\bvar\s+(\w+)\s*=\s*new\s+([\w.]+)\s*\(/g)) declare(m[1], m[2], m.index)
-  for (const m of code.matchAll(/\bvar\s+(\w+)\s*=\s*System\.getDeviceSettings\(\s*\)\s*;/g)) {
-    declare(m[1], 'System.DeviceSettings', m.index)
+  for (const [re, type] of TOYBOX_RESULTS) {
+    for (const m of code.matchAll(re)) declare(m[1], type, m.index)
   }
   for (const [name, type] of typed) {
     for (const m of code.matchAll(new RegExp(`(?<![.\\w])${name}\\.(\\w+)`, 'g'))) {
@@ -509,6 +548,120 @@ for (const { file, code } of lexed) {
       if (!scope.members.has(name)) err(where(start + m.index), `${name}() is not a member of ${scope.name}`)
       else arity(start + m.index, start + m.index + m[0].length - 1, name, scope.funcs.get(name))
     }
+  }
+}
+
+// ---- 7. Garmin recording -----------------------------------------------------
+
+// Ids frozen once shipped (V3-SPEC §7.2): Spotter's FIT import reads them by number.
+const FROZEN_FIT_FIELDS = { 1: 'lap', 2: 'lap', 3: 'lap', 4: 'lap', 5: 'lap', 10: 'session', 11: 'session', 12: 'session' }
+const ascii = (t) => /^[\x20-\x7e]*$/.test(t)
+{
+  const recFile = sources.find((f) => f.endsWith('/Recorder.mc'))
+  if (!recFile) err('source', 'Recorder.mc missing (V3-SPEC §5.6)')
+  for (const { file, code } of lexed) {
+    const where = (i) => `${rel(file)}:${lineOf(code, i)}`
+    const fnAt = (i) => {
+      // the innermost function around i: the last `function name(` before i at a depth that encloses i
+      let name = null
+      for (const m of code.matchAll(/\bfunction\s+(\w+)\s*\(/g)) {
+        if (m.index > i) break
+        const open = code.indexOf('{', m.index)
+        let depth = 0
+        let end = open
+        for (let k = open; k < code.length; k++) {
+          if (code[k] === '{') depth++
+          else if (code[k] === '}' && --depth === 0) { end = k; break }
+        }
+        if (open < i && i < end) name = m[1]
+      }
+      return name
+    }
+    if (file !== recFile) {
+      // The recording lives in Recorder.mc only, so nothing else can stop it.
+      for (const m of code.matchAll(/\bActivityRecording\b/g)) err(where(m.index), 'ActivityRecording is used in Recorder.mc only (V3-SPEC §7.1)')
+      continue
+    }
+    const stops = [...code.matchAll(/\.\s*stop\s*\(/g)]
+    const fns = new Set(stops.map((m) => fnAt(m.index)))
+    if (stops.length !== 1 || fns.size !== 1) {
+      err(rel(file), `the recording's stop() must be called once, in one function (found ${stops.length}, in ${[...fns].join(', ') || 'none'}): about a minute stopped closes the app (CIQQA-981)`)
+    } else {
+      const fn = [...fns][0]
+      const decl = code.search(new RegExp(`\\bfunction\\s+${fn}\\s*\\(`))
+      const body = code.slice(decl, code.indexOf('\n    }', decl))
+      const at = body.search(/\.\s*stop\s*\(/)
+      if (!/\.\s*save\s*\(/.test(body.slice(at)) || !/\.\s*discard\s*\(/.test(body.slice(at))) {
+        err(where(stops[0].index), `${fn}(): stop() must be followed by save() or discard() in the same function`)
+      }
+    }
+    // Every string literal of the recorder: ASCII (no Hebrew into FIT, V3-SPEC §5.6).
+    const text = read(file).replace(/\/\/.*$/gm, '')
+    for (const m of text.matchAll(/"((?:[^"\\\n]|\\.)*)"/g)) {
+      if (!ascii(m[1])) err(`${rel(file)}:${text.slice(0, m.index).split('\n').length}`, `"${m[1]}": the recorder's strings must be ASCII (they can reach FIT)`)
+    }
+    const name = text.match(/const NAME = "([^"]*)";/)
+    if (!name || name[1] !== 'Spotter') err(rel(file), 'the FIT session name (const NAME) must be "Spotter"')
+    const ids = Object.fromEntries([...code.matchAll(/\bconst\s+(F_\w+)\s*=\s*(\d+)\s*;/g)].map((m) => [m[1], Number(m[2])]))
+    const used = Object.values(ids).sort((a, b) => a - b)
+    const frozen = Object.keys(FROZEN_FIT_FIELDS).map(Number)
+    if (JSON.stringify(used) !== JSON.stringify(frozen)) err(rel(file), `FIT field ids ${used.join(', ')} != the frozen ${frozen.join(', ')} (V3-SPEC §7.2)`)
+  }
+
+  // fit_contributions: unique ids and sort orders, labels that exist, the frozen ids.
+  const fitFiles = baseResDirs.flatMap(walk).filter((f) => f.endsWith('.xml') && /<fitContributions\b/.test(read(f)))
+  if (fitFiles.length !== 1) err('resources', `expected one <fitContributions> file, found ${fitFiles.length}`)
+  for (const file of fitFiles) {
+    const seen = new Set()
+    const orders = new Set()
+    for (const m of read(file).matchAll(/<fitField\b([^>]*)\/?>/g)) {
+      const id = Number(attr(m[1], 'id'))
+      const order = attr(m[1], 'sortOrder')
+      if (!(id >= 0 && id <= 255)) err(rel(file), `fitField id ${attr(m[1], 'id')} is not 0-255`)
+      if (seen.has(id)) err(rel(file), `fitField id ${id} is defined twice`)
+      seen.add(id)
+      if (order == null) err(rel(file), `fitField ${id}: no sortOrder`)
+      else if (orders.has(order)) err(rel(file), `fitField ${id}: sortOrder ${order} is used twice`)
+      orders.add(order)
+      if (!(id in FROZEN_FIT_FIELDS)) err(rel(file), `fitField ${id} is not one of the frozen ids (V3-SPEC §7.2)`)
+      const kind = FROZEN_FIT_FIELDS[id]
+      const lap = attr(m[1], 'displayInActivityLaps') === 'true'
+      const sum = attr(m[1], 'displayInActivitySummary') === 'true'
+      if (kind && ((kind === 'lap') !== lap || (kind === 'session') !== sum)) err(rel(file), `fitField ${id} is a ${kind} field: show it in the ${kind === 'lap' ? 'laps' : 'summary'} only`)
+      for (const key of ['dataLabel', 'unitLabel']) {
+        const ref = (attr(m[1], key) || '').match(/^@Strings\.(\w+)$/)
+        if (!ref) err(rel(file), `fitField ${id}: ${key} must be a @Strings reference`)
+        else if (!res.Strings.has(ref[1])) err(rel(file), `fitField ${id}: @Strings.${ref[1]} is not defined`)
+        else if (!/^Fit/.test(ref[1])) err(rel(file), `fitField ${id}: label ${ref[1]} must be a Fit* string (kept out of translation)`)
+      }
+    }
+    for (const id of Object.keys(FROZEN_FIT_FIELDS).map(Number)) if (!seen.has(id)) err(rel(file), `fitField ${id} missing`)
+  }
+  for (const [id, text] of res.Strings) {
+    if (/^Fit/.test(id) && !ascii(text)) err('strings', `${id} "${text}": FIT labels must be ASCII`)
+  }
+}
+
+// ---- 8. the button map and the menu --------------------------------------------
+
+for (const [test, file] of [['tools/button-map.test.mjs', 'ButtonMap.mc'], ['tools/menu-model.test.mjs', 'MenuModel.mc']]) {
+  const r = spawnSync(process.execPath, [join(GARMIN, test)], { encoding: 'utf8' })
+  if (r.status !== 0) {
+    for (const line of `${r.stdout}${r.stderr}`.split('\n').filter((l) => l.includes('✗') || /Error/.test(l))) err(file, line.trim())
+    if (!errors.some((e) => e.startsWith(file))) err(file, `${test} failed`)
+  } else notes.push(r.stdout.trim().split('\n').pop())
+}
+
+// Owner directive 2: every way into the menu goes through Session.openMenu (MenuModel),
+// and UP acts on its release, so a hold never also changes reps.
+{
+  const delegate = read(join(GARMIN, 'source/MainDelegate.mc'))
+  if (!/function onKeyPressed[\s\S]*?KEY_UP[\s\S]*?upPressed\(\)/.test(delegate)) err('MainDelegate.mc', 'UP pressed down must be tracked (Session.upPressed)')
+  if (!/function onKeyReleased[\s\S]*?KEY_UP[\s\S]*?upReleased\(\)/.test(delegate)) err('MainDelegate.mc', 'UP released must act (Session.upReleased)')
+  if (/press\(ButtonMap\.B_UP\)/.test(delegate)) err('MainDelegate.mc', 'UP must not act on onKey directly: a hold would also change reps')
+  for (const file of sources) {
+    const text = read(file)
+    if (/new\s+WatchUi\.Menu2\b/.test(text) && !/MenuModel\.items\(/.test(text)) err(rel(file), 'a Menu2 built without MenuModel.items')
   }
 }
 

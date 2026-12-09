@@ -13,6 +13,12 @@
         </iq:products>
         <iq:permissions>
             <iq:uses-permission id="Communications"/>
+            <!-- Garmin phase 2b (docs/V3-SPEC.md section 5.6): the recording, its FIT
+                 fields, the heart rate and the zones. Sideloaded: no prompt. -->
+            <iq:uses-permission id="Fit"/>
+            <iq:uses-permission id="FitContributor"/>
+            <iq:uses-permission id="Sensor"/>
+            <iq:uses-permission id="UserProfile"/>
         </iq:permissions>
         <iq:languages>
             <iq:language>eng</iq:language>

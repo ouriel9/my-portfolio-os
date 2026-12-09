@@ -1,0 +1,46 @@
+<!--
+  The FIT developer fields the watch writes (docs/V3-SPEC.md section 7.2) and their Garmin
+  Connect labels. The ids are frozen once shipped: source/Recorder.mc writes them and
+  Spotter's own FIT import (src/core/fit) reads them by number. Connect reportedly takes
+  the labels from the app's Connect IQ Store record, so a sideloaded build's fields stay in
+  the FIT file without showing in Connect (decision 20). The labels are English ASCII in
+  every language and have no Hebrew override: no Hebrew goes into FIT (section 5.6).
+  tools/check.mjs checks all of this.
+-->
+<resources>
+    <strings>
+        <string id="FitExercise">Exercise</string>
+        <string id="FitSet">Set</string>
+        <string id="FitReps">Reps</string>
+        <string id="FitLoad">Load</string>
+        <string id="FitSeconds">Hold</string>
+        <string id="FitSets">Sets</string>
+        <string id="FitTotalReps">Total reps</string>
+        <string id="FitVolume">Volume</string>
+        <string id="FitUnitNumber">#</string>
+        <string id="FitUnitReps">reps</string>
+        <string id="FitUnitKg">kg</string>
+        <string id="FitUnitSec">s</string>
+        <string id="FitUnitSets">sets</string>
+    </strings>
+    <fitContributions>
+        <!-- Laps: one set and the rest after it (docs/V3-WORKOUT-UX.md section 2.7). -->
+        <fitField id="1" displayInChart="false" displayInActivityLaps="true" displayInActivitySummary="false"
+            sortOrder="1" precision="0" dataLabel="@Strings.FitExercise" unitLabel="@Strings.FitUnitNumber"/>
+        <fitField id="2" displayInChart="false" displayInActivityLaps="true" displayInActivitySummary="false"
+            sortOrder="2" precision="0" dataLabel="@Strings.FitSet" unitLabel="@Strings.FitUnitNumber"/>
+        <fitField id="3" displayInChart="false" displayInActivityLaps="true" displayInActivitySummary="false"
+            sortOrder="3" precision="0" dataLabel="@Strings.FitReps" unitLabel="@Strings.FitUnitReps"/>
+        <fitField id="4" displayInChart="false" displayInActivityLaps="true" displayInActivitySummary="false"
+            sortOrder="4" precision="1" dataLabel="@Strings.FitLoad" unitLabel="@Strings.FitUnitKg"/>
+        <fitField id="5" displayInChart="false" displayInActivityLaps="true" displayInActivitySummary="false"
+            sortOrder="5" precision="0" dataLabel="@Strings.FitSeconds" unitLabel="@Strings.FitUnitSec"/>
+        <!-- The session. -->
+        <fitField id="10" displayInChart="false" displayInActivityLaps="false" displayInActivitySummary="true"
+            sortOrder="10" precision="0" dataLabel="@Strings.FitSets" unitLabel="@Strings.FitUnitSets"/>
+        <fitField id="11" displayInChart="false" displayInActivityLaps="false" displayInActivitySummary="true"
+            sortOrder="11" precision="0" dataLabel="@Strings.FitTotalReps" unitLabel="@Strings.FitUnitReps"/>
+        <fitField id="12" displayInChart="false" displayInActivityLaps="false" displayInActivitySummary="true"
+            sortOrder="12" precision="0" dataLabel="@Strings.FitVolume" unitLabel="@Strings.FitUnitKg"/>
+    </fitContributions>
+</resources>

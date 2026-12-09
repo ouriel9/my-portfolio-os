@@ -18,8 +18,8 @@ class FormaApp extends Application.AppBase {
     function onStop(state as Dictionary?) as Void {
         var s = _session;
         if (s != null) {
+            s.stop();    // saves the watch's recording so far first (V3-SPEC §7.1)
             s.sendBye(); // best effort (BACK out, an edge swipe); Exit app sent it already
-            s.stop();
         }
     }
 

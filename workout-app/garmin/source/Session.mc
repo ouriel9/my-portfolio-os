@@ -1,3 +1,4 @@
+import Toybox.Application;
 import Toybox.Communications;
 import Toybox.Lang;
 import Toybox.System;
@@ -6,7 +7,8 @@ import Toybox.Timer;
 import Toybox.WatchUi;
 
 // The workout as the phone last described it, counted forward locally between
-// messages, plus everything the buttons do. One timer drives it all.
+// messages, plus everything the buttons do (mapped by ButtonMap). One timer drives it
+// all, the recorder's heart-rate sampling included.
 class Session {
     const TICK_MS = 250;
     const HELLO_RETRY_MS = 15000;  // ask again while nothing has come back
@@ -28,6 +30,11 @@ class Session {
     const BOOT_MS = 10000;         // messages this soon after start may be old ones from the mailbox
     const AGE_SLACK_S = 10;        // a state older than this (phone clock vs watch clock) waited there
     const BYE_MS = 1000;           // Exit app waits at most this long for `bye` to go out
+    const LOG_WAIT_MS = 8000;      // after START logs: "Logged" until a newer state, else ask again
+    const HINT_MS = 6000;          // the first-run hint of the one-tap map
+    const UNDO_HINT_MS = 2000;     // LAP in DONE: "Undo: hold BACK"
+    const FRESH_STATE_S = 60;      // a state older than this (from the mailbox) starts no recording
+    const MENU_GUARD_MS = 1000;    // the menu opens once per hold, whichever event comes first
 
     var txt as Txt;
     var viewVisible as Boolean = false;
@@ -50,6 +57,15 @@ class Session {
     var setsTotal as Number = 0;          // [st]
     var rev as Number = 0;                // [rv]
     var target as String = "";            // "80 kg × 8", "8 reps" for ready / working
+    // v3 (V3-WORKOUT-UX §2.8). Absent from a v2 phone: the v2 map and screens stay.
+    var oneTap as Boolean = false;        // [ot] the one-tap button map
+    var memo as String = "";              // [mm] the station memo
+    var isPr as Boolean = false;          // [pr] the set just logged is a record
+    var nextReps as Number or Null = null; // [nr] rest: the reps of the GO target
+    var loggedNo as Number = 0;           // [gn] rest: the number of the set just logged
+    var stepKey as Number or Null = null; // [sk] the set the screen is about
+    var autoPace as Boolean = false;      // [au] auto pace (phase 4): the auto button map
+    var paused as Boolean = false;        // [pz] auto pace is paused
     private var _el0 as Number = 0;       // [el] when received
     private var _rl0 as Number or Null = null; // [rl] when received
     private var _wt0 as Number = 0;       // [wt] when received
@@ -61,6 +77,7 @@ class Session {
     private var _toastUntil as Number or Null = null;
 
     private var _link as Link;
+    private var _rec as Recorder;
     private var _timer as Timer.Timer;
     private var _startedAt as Number = 0;
     private var _anyMsg as Boolean = false;
@@ -91,6 +108,20 @@ class Session {
     private var _sentReps as Number or Null = null;
     private var _sentRepsUntil as Number = 0;
 
+    // START logged a set: "Logged" shows, and START / LAP wait, until a state newer than
+    // _loggedRv arrives or LOG_WAIT_MS pass.
+    private var _loggedUntil as Number or Null = null;
+    private var _loggedRv as Number = 0;
+    // An nreps edit of the GO target (V3-WORKOUT-UX §2.8), like the reps edit above.
+    private var _nrLocal as Number or Null = null;
+    private var _nrSk as Number = -1;
+    private var _nrSendAt as Number or Null = null;
+    private var _nrUntil as Number = 0;
+    private var _loggedEx as Number = 0;     // [en] of the set just logged (the cursor's before the rest)
+    private var _hintSeen as Boolean = false;
+    private var _hintUntil as Number or Null = null;
+    private var _shownBpm as Number = 0;
+
     // Input.
     private var _lastStartAt as Number = 0;
     private var _lastUndoAt as Number = 0;
@@ -99,6 +130,13 @@ class Session {
     private var _escLong as Boolean = false;
     private var _escUpAt as Number or Null = null;
     private var _menuAt as Number or Null = null;
+    // UP is tracked by press and release, as BACK is (owner directive 2): holding UP opens
+    // the menu and never also changes reps.
+    private var _upDownAt as Number or Null = null;
+    private var _upUpAt as Number or Null = null;
+    private var _upPending as Boolean = false;       // this UP press has not acted yet
+    private var _upMenu as Boolean = false;          // the menu opened during this UP press
+    private var _menuShownAt as Number or Null = null;
 
     private var _dirty as Boolean = true;
     private var _lastKey as Number = -1;
@@ -110,12 +148,17 @@ class Session {
     function initialize() {
         txt = new Txt();
         _link = new Link();
+        _rec = new Recorder(_link);
         _timer = new Timer.Timer();
         var now = System.getTimer();
         _startedAt = now;
         _lastStartAt = now - 10000;
         _lastUndoAt = now - 10000;
         _lastHelloAt = now - HELLO_RETRY_MS;
+        try {
+            _hintSeen = Application.Storage.getValue("otHint") == true;
+        } catch (e) {
+        }
     }
 
     function start() as Void {
@@ -125,7 +168,9 @@ class Session {
         hello(System.getTimer());
     }
 
+    // The app is closing: the recording so far is saved first (V3-SPEC §7.1).
     function stop() as Void {
+        _rec.appStopping();
         _timer.stop();
         Communications.registerForPhoneAppMessages(null);
     }
@@ -228,6 +273,94 @@ class Session {
         _dirty = true;
     }
 
+    // ---- v3 screens (V3-WORKOUT-UX §2.8, V3-SPEC §5.6) -------------------------
+
+    // The watch is recording the workout: the red dot.
+    function recording() as Boolean {
+        return _rec.isRecording();
+    }
+
+    // The latest heart rate, 0 when there is none (the rest screen).
+    function heartRate(now as Number) as Number {
+        return _rec.liveBpm(now);
+    }
+
+    // START logged a set and the phone has not shown it yet: "Logged".
+    function justLogged() as Boolean {
+        return _loggedUntil != null;
+    }
+
+    // The first-run hint of the one-tap map.
+    function hintShown() as Boolean {
+        return _hintUntil != null;
+    }
+
+    // The reps of the GO target, what START logs: an edit not shown back yet, else READY's
+    // [r] or a rest's [nr]. Null for a timed set.
+    function goReps() as Number or Null {
+        var v = _nrLocal;
+        if (v != null) {
+            return v;
+        }
+        if (phase == Proto.PH_READY) {
+            return timed ? null : reps;
+        }
+        return nextReps;
+    }
+
+    // UP / DOWN change the GO target (the chevrons on GO).
+    function goEditable() as Boolean {
+        return oneTap && stepKey != null && goReps() != null;
+    }
+
+    // GO's target, "80×8"; a timed set "45 sec".
+    function goText() as String {
+        var g = goReps();
+        if (g != null) {
+            return compactOf(g);
+        }
+        return phase == Proto.PH_READY ? target : nextTarget();
+    }
+
+    // WORKING's target, "80×8".
+    function workText() as String {
+        return timed ? target : compactOf(reps);
+    }
+
+    // REST: the set just logged, "Set 2 · 8 logged" ("Set 2 · 45 sec" for a timed set).
+    function loggedLine() as String {
+        var what = "";
+        if (timed) {
+            if (secs > 0) {
+                what = secs.toString() + " " + txt.secsUnit;
+            }
+        } else if (repsEditable()) {
+            what = Ui.fill(txt.loggedFmt, reps.toString());
+        }
+        if (loggedNo <= 0) {
+            return what;
+        }
+        var head = txt.setLabel + " " + loggedNo.toString();
+        return what.length() > 0 ? head + " · " + what : head;
+    }
+
+    // REST: "Next: Set 3/4 · 80×8".
+    function nextLine() as String {
+        var line = txt.nextLabel + ": " + txt.setLabel + " " + setNo.toString() + "/" + setCount.toString();
+        var what = goText();
+        return what.length() > 0 ? line + " · " + what : line;
+    }
+
+    // The compact load (V3-WORKOUT-UX §2.8), "80×8": the number that starts [w], × the reps.
+    // Without one (bodyweight, a band) the long form: "8 reps", "Band × 8".
+    function compactOf(r as Number) as String {
+        var n = leadNumber(load);
+        if (n.length() == 0) {
+            return targetOf(load, r, false, 0);
+        }
+        return r > 0 ? n + "×" + r.toString() : load;
+    }
+
     // ---- Phone messages -------------------------------------------------------
 
     function onPhone(msg as Communications.PhoneAppMessage) as Void {
@@ -298,6 +431,9 @@ class Session {
         var sameRest = wasRest && ph == Proto.PH_REST && sn == setNo && en == exNo;
         var r = repsFrom(Proto.num(d["r"], 0), ph, sn, en, sameRest, now);
         var isTimed = Proto.str(d["k"], "").equals(Proto.K_TIME);
+        var prevEn = exNo;
+        var prevSk = stepKey;
+        var hadState = hasState;
 
         phase = ph;
         exName = Proto.str(d["ex"], "");
@@ -334,6 +470,7 @@ class Session {
         _lastTs = ts;
         hasState = true;
         target = targetOf(load, reps, timed, secs);
+        applyV3(d, prevEn, prevSk, hadState, late, now);
 
         if (phase == Proto.PH_REST && rl != null) {
             var total = el + rl;
@@ -394,6 +531,76 @@ class Session {
         return r;
     }
 
+    // The v3 keys of a state (V3-WORKOUT-UX §2.8, V3-SPEC §5.2), after the v2 ones.
+    private function applyV3(d as Dictionary, prevEn as Number, prevSk as Number or Null,
+            hadState as Boolean, late as Number, now as Number) as Void {
+        var sk = Proto.numOrNull(d["sk"]);
+        var nr = Proto.numOrNull(d["nr"]);
+        keepNreps(sk, nr, now);
+        oneTap = Proto.num(d["ot"], 0) == 1;
+        autoPace = Proto.num(d["au"], 0) == 1;
+        paused = Proto.num(d["pz"], 0) == 1;
+        memo = Proto.str(d["mm"], "");
+        isPr = Proto.num(d["pr"], 0) == 1;
+        nextReps = nr;
+        loggedNo = Proto.num(d["gn"], 0);
+        stepKey = sk;
+        if (_loggedUntil != null && rev > _loggedRv) {
+            _loggedUntil = null; // the phone shows what START did
+        }
+        if (oneTap && !_hintSeen) {
+            _hintSeen = true;
+            _hintUntil = now + HINT_MS;
+            try {
+                Application.Storage.setValue("otHint", true);
+            } catch (e) {
+            }
+        }
+        // A rest is about the set the cursor was on before it moved (a refresh keeps it).
+        if (phase == Proto.PH_REST) {
+            if (!hadState || prevSk == null) {
+                _loggedEx = exNo;
+            } else if (sk == null || sk != prevSk) {
+                _loggedEx = prevEn;
+            }
+        }
+
+        // Garmin phase 2b: the recording and the heart-rate stream.
+        var sid = Proto.str(d["sid"], "");
+        if (phase == Proto.PH_IDLE) {
+            _rec.onIdle(sid, Proto.str(d["ls"], ""), Proto.str(d["le"], ""));
+        } else if (late < FRESH_STATE_S) {
+            // A state that waited in the mailbox (the app opened long after) starts nothing.
+            _rec.onState(sid, Proto.num(d["rec"], 0) == 1, Proto.num(d["hs"], 1) != 0,
+                Proto.str(d["ak"], "strength"), phase, sk, now);
+            if (phase == Proto.PH_REST && loggedNo > 0) {
+                _rec.onLogged(_loggedEx, loggedNo, reps, Proto.floatOrNull(d["wkg"]), timed ? secs : 0);
+            }
+        }
+        var hg = Proto.numOrNull(d["hg"]);
+        var hn = Proto.numOrNull(d["hn"]);
+        if (hg != null && hn != null) {
+            _rec.onAck(sid, hg, hn, now);
+        }
+    }
+
+    // An nreps edit outlives states until one shows it (or HOLD_MS after it went out), unless
+    // the GO target moved to another set: then it is dropped, never sent to the wrong one.
+    private function keepNreps(sk as Number or Null, nr as Number or Null, now as Number) as Void {
+        var v = _nrLocal;
+        if (v != null) {
+            if (sk == null || sk != _nrSk || (phase != Proto.PH_READY && phase != Proto.PH_REST)) {
+                _nrLocal = null;
+                _nrSendAt = null;
+            } else if (_nrSendAt == null) {
+                var shown = phase == Proto.PH_READY ? reps : nr;
+                if ((shown != null && shown == v) || now - _nrUntil >= 0) {
+                    _nrLocal = null;
+                }
+            }
+        }
+    }
+
     // Seconds a state spent waiting in the mailbox before the app started, or 0.
     // Only the first messages after start can be old; later ones arrive as sent,
     // so a watch clock that is a little off cannot shift them.
@@ -447,8 +654,37 @@ class Session {
         if (due != null && now - due >= 0) {
             flushReps();
         }
+        var nrDue = _nrSendAt;
+        if (nrDue != null && now - nrDue >= 0) {
+            flushNreps();
+        }
+        var logged = _loggedUntil;
+        if (logged != null && now - logged >= 0) {
+            // START's log was never shown back: ask for the real state.
+            _loggedUntil = null;
+            _dirty = true;
+            hello(now);
+        }
+        var hint = _hintUntil;
+        if (hint != null && now - hint >= 0) {
+            _hintUntil = null;
+            _dirty = true;
+        }
+
+        _rec.tick(now);
+        if (isActive() && phase == Proto.PH_REST) {
+            if (overtime(now)) {
+                _rec.boundary(stepKey); // the rest reached 0: the GO moment opens the next lap
+            }
+            var bpm = _rec.liveBpm(now);
+            if (bpm != _shownBpm) {
+                _shownBpm = bpm;
+                _dirty = true;
+            }
+        }
 
         trackEsc(now);
+        trackUp(now);
         var menuAt = _menuAt;
         if (menuAt != null && now - menuAt >= 0) {
             _menuAt = null;
@@ -518,53 +754,134 @@ class Session {
 
     // ---- Presses --------------------------------------------------------------
 
-    // START (or a tap): start / finish the set by phase.
-    function pressStart() as Void {
+    // A button (MainDelegate), mapped by ButtonMap.cmd (V3-WORKOUT-UX §2.8). True when the
+    // press is used up; false passes it on (outside a workout BACK leaves the app).
+    function press(button as Number) as Boolean {
         var now = System.getTimer();
-        if (now - _lastStartAt < START_DEBOUNCE_MS) {
-            return;
-        }
-        _lastStartAt = now;
-        if (proto != Proto.OK) {
-            return;
+        // START (and LAP in the one-tap map, where it starts and ends sets) is debounced.
+        if (button == ButtonMap.B_START || (button == ButtonMap.B_LAP && oneTap)) {
+            if (now - _lastStartAt < START_DEBOUNCE_MS) {
+                return true;
+            }
+            _lastStartAt = now;
         }
         if (!isActive()) {
-            hello(now);
-            _dirty = true;
-            return;
-        }
-        if (phase == Proto.PH_READY || phase == Proto.PH_REST) {
-            sendCmd("start", null);
-            if (phase == Proto.PH_REST) {
-                var left = rlMs(now);
-                if (left != null && left <= 1000) {
-                    // Practically over: a REST message still on its way must not buzz now.
-                    _alertedKey = _restKey;
+            if (button == ButtonMap.B_START) {
+                if (proto == Proto.OK) {
+                    hello(now);
                 }
-                target = nextTarget();
+                _dirty = true;
+                return true;
             }
-            hold(now);
-            _optPh = phase;
-            _optSn = setNo;
-            _optEn = exNo;
-            // Show the set as started right away; the phone confirms.
-            _wt0 = workoutSecs(now);
-            phase = Proto.PH_WORKING;
-            _el0 = 0;
-            _rl0 = null;
-            _recvAt = now;
-            _prevRlMs = null;
-        } else if (phase == Proto.PH_WORKING) {
+            return false;
+        }
+        _rec.pressed(now);
+        if (_hintUntil != null) {
+            _hintUntil = null; // the press still acts
+            _dirty = true;
+        }
+        var a = ButtonMap.cmd(button, phase, overtime(now), setsDone, oneTap, autoPace);
+        if (_loggedUntil != null && a != ButtonMap.A_MENU) {
+            return true; // START logged: wait for the phone to show it
+        }
+        if (a == ButtonMap.A_START) {
+            startSet(now);
+        } else if (a == ButtonMap.A_FINISH) {
             sendCmd("finish", null);
             hold(now);
-        } else if (phase == Proto.PH_DONE) {
+        } else if (a == ButtonMap.A_LOG) {
+            logSet(now);
+        } else if (a == ButtonMap.A_UNDO) {
+            undo();
+        } else if (a == ButtonMap.A_REPS) {
+            return repsDelta(button == ButtonMap.B_UP ? 1 : -1);
+        } else if (a == ButtonMap.A_NREPS) {
+            nrepsDelta(button == ButtonMap.B_UP ? 1 : -1, now);
+        } else if (a == ButtonMap.A_CONFIRM_END) {
             confirmEnd();
+        } else if (a == ButtonMap.A_MENU) {
+            _menuAt = now + MENU_DELAY_MS;
+        } else if (a == ButtonMap.A_UNDO_HINT) {
+            showToastFor(txt.undoHint, UNDO_HINT_MS, now);
+        } else if (a == ButtonMap.A_PAUSE) {
+            togglePause();
         }
         _dirty = true;
+        return true;
+    }
+
+    // The set starts: WORKING at once, the phone confirms. A start opens the set's lap now
+    // (V3-WORKOUT-UX §2.7 case 3).
+    private function startSet(now as Number) as Void {
+        sendCmd("start", null);
+        _rec.boundary(stepKey);
+        if (phase == Proto.PH_REST) {
+            var left = rlMs(now);
+            if (left != null && left <= 1000) {
+                // Practically over: a REST message still on its way must not buzz now.
+                _alertedKey = _restKey;
+            }
+            target = nextTarget();
+            var g = goReps();
+            timed = g == null;
+            if (g != null) {
+                reps = g;
+            }
+        }
+        hold(now);
+        _optPh = phase;
+        _optSn = setNo;
+        _optEn = exNo;
+        // Show the set as started right away; the phone confirms.
+        _wt0 = workoutSecs(now);
+        phase = Proto.PH_WORKING;
+        _el0 = 0;
+        _rl0 = null;
+        _recvAt = now;
+        _prevRlMs = null;
+    }
+
+    // START in the one-tap map: the set `sk` names is done (V3-WORKOUT-UX §2.8). "Logged"
+    // shows until the phone's state does; START and LAP wait meanwhile.
+    private function logSet(now as Number) as Void {
+        var sk = stepKey;
+        if (sk == null) {
+            return;
+        }
+        if (phase == Proto.PH_REST) {
+            _alertedKey = _restKey; // this rest is over: no buzz for it from here on
+        }
+        flushReps();
+        flushNreps();
+        _link.send(Proto.cmdSk("log", null, rev, sk));
+        _rec.boundary(sk); // the watch's own START in a rest (§2.7 case 2); in GO the lap is open
+        hold(now);
+        _loggedRv = rev;
+        _loggedUntil = now + LOG_WAIT_MS;
+    }
+
+    // UP / DOWN on GO: the reps of the GO target, sent as an absolute value with its `sk`.
+    private function nrepsDelta(delta as Number, now as Number) as Void {
+        var sk = stepKey;
+        var cur = goReps();
+        if (sk == null || cur == null) {
+            return;
+        }
+        var v = cur + delta;
+        if (v < 0) {
+            v = 0;
+        } else if (v > 999) {
+            v = 999;
+        }
+        _nrLocal = v;
+        _nrSk = sk;
+        _nrSendAt = now + REPS_DEBOUNCE_MS;
+        _holdRv = rev;
+        _holdUntil = now + REPS_DEBOUNCE_MS + HOLD_MS;
     }
 
     // UP / DOWN during rest: reps of the set just logged, sent as an absolute value.
-    function repsDelta(delta as Number) as Boolean {
+    private function repsDelta(delta as Number) as Boolean {
         if (!isActive()) {
             return false;
         }
@@ -587,7 +904,7 @@ class Session {
         return true;
     }
 
-    // BACK: undo the last action on the phone.
+    // Undo the last action on the phone: BACK on a v2 phone, the menu's first item on v3.
     function undo() as Void {
         if (!isActive()) {
             return;
@@ -623,6 +940,12 @@ class Session {
             WatchUi.SLIDE_IMMEDIATE);
     }
 
+    // Exit app while the watch records (V3-SPEC §5.6): the recording so far is saved.
+    function confirmExit() as Void {
+        WatchUi.pushView(new WatchUi.Confirmation(txt.confirmExit), new ExitConfirmDelegate(self),
+            WatchUi.SLIDE_IMMEDIATE);
+    }
+
     function endWorkout() as Void {
         if (!isActive()) {
             return;
@@ -631,16 +954,142 @@ class Session {
         hold(System.getTimer());
     }
 
+    // Auto pace: START, or the menu's Pause / Resume (V3-SPEC §5.4). Shown at once; the
+    // phone confirms with `pz`.
+    function togglePause() as Void {
+        if (!isActive() || !autoPace) {
+            return;
+        }
+        sendCmd(paused ? "resume" : "pause", null);
+        paused = !paused;
+        hold(System.getTimer());
+        _dirty = true;
+    }
+
+    // The menu (MenuModel): hold UP, hold BACK, or touch and hold, in every state. Outside a
+    // workout it holds Exit app alone.
     function openMenu() as Void {
+        var now = System.getTimer();
+        var shown = _menuShownAt;
+        if (shown != null && now - shown < MENU_GUARD_MS) {
+            return; // the same hold, seen twice (the release and the menu behaviour)
+        }
+        _menuShownAt = now;
+        if (_upDownAt != null) {
+            _upMenu = true; // its release must not change reps
+        }
         var menu = new WatchUi.Menu2({ :title => txt.menuTitle });
-        if (isActive() && phase == Proto.PH_REST) {
-            menu.addItem(new WatchUi.MenuItem(txt.endRest, null, :endRest, null));
+        var ids = MenuModel.items(isActive(), phase, setsDone > 0, autoPace, paused, recording());
+        for (var i = 0; i < ids.size(); i++) {
+            menu.addItem(menuItem(ids[i]));
         }
-        if (isActive()) {
-            menu.addItem(new WatchUi.MenuItem(txt.endWorkout, null, :endWorkout, null));
-        }
-        menu.addItem(new WatchUi.MenuItem(txt.exitApp, null, :exitApp, null));
         WatchUi.pushView(menu, new MenuDelegate(self), WatchUi.SLIDE_UP);
+    }
+
+    private function menuItem(id as Number) as WatchUi.MenuItem {
+        var label = txt.exitApp;
+        var sub as String or Null = null;
+        if (id == MenuModel.I_UNDO) {
+            label = txt.undoLast;
+        } else if (id == MenuModel.I_END_REST) {
+            label = txt.endRest;
+        } else if (id == MenuModel.I_PAUSE) {
+            label = txt.pause;
+        } else if (id == MenuModel.I_RESUME) {
+            label = txt.resume;
+        } else if (id == MenuModel.I_END) {
+            label = txt.endWorkout;
+        } else if (id == MenuModel.I_EXIT_ON || id == MenuModel.I_EXIT_REC) {
+            sub = txt.goesOn;
+        }
+        return new WatchUi.MenuItem(label, sub, id, null);
+    }
+
+    // What START does now, for its hint beside the START button: "" outside a workout,
+    // while "Logged" waits for the phone, and under the first-run hint (which names START).
+    function startHint(now as Number) as String {
+        if (!isActive() || justLogged() || hintShown()) {
+            return "";
+        }
+        var l = MenuModel.startLabel(phase, overtime(now), setsDone, oneTap, autoPace, paused);
+        if (l == MenuModel.L_START) {
+            return txt.startStart;
+        }
+        if (l == MenuModel.L_DONE) {
+            return txt.startDone;
+        }
+        if (l == MenuModel.L_END_SET) {
+            return txt.startEndSet;
+        }
+        if (l == MenuModel.L_FINISH) {
+            return txt.startFinish;
+        }
+        if (l == MenuModel.L_PAUSE) {
+            return txt.pause;
+        }
+        if (l == MenuModel.L_RESUME) {
+            return txt.resume;
+        }
+        return "";
+    }
+
+    // UP pressed down: remembered, and passed on, so that holding it still makes the
+    // watch's menu behaviour (onMenu).
+    function upPressed() as Boolean {
+        _upDownAt = System.getTimer();
+        _upPending = true;
+        _upMenu = false;
+        return false;
+    }
+
+    // UP released (Garmin sends onKey around the release too; the first of the two acts).
+    function upReleased() as Boolean {
+        var down = _upDownAt;
+        if (down == null) {
+            return false;
+        }
+        var now = System.getTimer();
+        _upDownAt = null;
+        _upUpAt = now;
+        return upAct(now - down);
+    }
+
+    // KEY_UP as a whole press (onKey). With the press seen going down, it acts unless the
+    // release already did; a firmware that sends no press events gets the plain press,
+    // unless that press just opened the menu.
+    function upKey() as Boolean {
+        var now = System.getTimer();
+        var down = _upDownAt;
+        if (down != null) {
+            return upAct(now - down);
+        }
+        var up = _upUpAt;
+        if (up != null && now - up < BACK_SWALLOW_MS) {
+            return true;
+        }
+        var shown = _menuShownAt;
+        if (shown != null && now - shown < MENU_GUARD_MS) {
+            return true;
+        }
+        return press(ButtonMap.B_UP);
+    }
+
+    // One UP press acts once: a short press is UP (reps); a hold is the menu, opened here
+    // when the firmware made no menu behaviour for it, and never also reps.
+    private function upAct(held as Number) as Boolean {
+        if (!_upPending) {
+            return true;
+        }
+        _upPending = false;
+        if (_upMenu) {
+            return true;
+        }
+        if (held >= LONG_PRESS_MS) {
+            openMenu();
+            return true;
+        }
+        press(ButtonMap.B_UP);
+        return true;
     }
 
     // BACK is tracked by press and release so a long press can open the menu.
@@ -660,11 +1109,9 @@ class Session {
             var now = System.getTimer();
             _escDownAt = null;
             _escUpAt = now;
-            if (now - down >= LONG_PRESS_MS) {
-                _menuAt = now + MENU_DELAY_MS;
-            } else {
-                undo();
-            }
+            // Held: the menu. Short: LAP, which undoes on a v2 phone and starts or ends a set
+            // in the one-tap map (ButtonMap).
+            press(now - down >= LONG_PRESS_MS ? ButtonMap.B_LONG_BACK : ButtonMap.B_LAP);
             return true;
         }
         // Already handled by the BACK behaviour; keep the release from acting too.
@@ -710,6 +1157,7 @@ class Session {
             return;
         }
         _exitAt = System.getTimer() + BYE_MS;
+        _rec.appStopping(); // the recording so far is saved, before the phone hears `bye`
         sendBye();
     }
 
@@ -741,6 +1189,7 @@ class Session {
 
     private function sendCmd(c as String, v as Number or Null) as Void {
         flushReps();
+        flushNreps();
         _link.send(Proto.cmd(c, v, rev));
     }
 
@@ -757,6 +1206,19 @@ class Session {
         _sentRepsUntil = now + HOLD_MS;
     }
 
+    private function flushNreps() as Void {
+        var v = _nrLocal;
+        if (_nrSendAt == null || v == null) {
+            return;
+        }
+        _nrSendAt = null;
+        _link.send(Proto.cmdSk("nreps", v, rev, _nrSk));
+        var now = System.getTimer();
+        _holdRv = rev;
+        _holdUntil = now + HOLD_MS;
+        _nrUntil = now + HOLD_MS;
+    }
+
     private function hold(now as Number) as Void {
         _holdRv = rev;
         _holdUntil = now + HOLD_MS;
@@ -770,9 +1232,22 @@ class Session {
     }
 
     private function showToast(text as String, now as Number) as Void {
+        showToastFor(text, TOAST_MS, now);
+    }
+
+    private function showToastFor(text as String, ms as Number, now as Number) as Void {
         toast = text;
-        _toastUntil = now + TOAST_MS;
+        _toastUntil = now + ms;
         _dirty = true;
+    }
+
+    // An UP press whose release never came (the menu took it) is forgotten.
+    private function trackUp(now as Number) as Void {
+        var down = _upDownAt;
+        if (down != null && now - down > ESC_STALE_MS) {
+            _upDownAt = null;
+            _upPending = false;
+        }
     }
 
     private function trackEsc(now as Number) as Void {
@@ -840,6 +1315,25 @@ class Session {
             return t;
         }
         return head + " " + txt.secsUnit;
+    }
+
+    // The number that starts a load ("80" of "80 kg", "+10" of "+10 kg", "12.5"), or "".
+    private function leadNumber(w as String) as String {
+        var chars = w.toCharArray();
+        var n = chars.size();
+        var i = 0;
+        if (n > 0 && (chars[0] == '+' || chars[0] == '-')) {
+            i = 1;
+        }
+        var from = i;
+        while (i < n && (isDigit(chars[i]) || chars[i] == '.' || chars[i] == ',')) {
+            i += 1;
+        }
+        if (i == from || (i < n && chars[i] != ' ')) {
+            return "";
+        }
+        var head = w.substring(0, i);
+        return head != null ? head : "";
     }
 
     private function isDigit(c as Char) as Boolean {

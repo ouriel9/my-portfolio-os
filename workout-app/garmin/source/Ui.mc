@@ -13,9 +13,19 @@ module Ui {
     const ACCENT = 0xF6D236;
     const TRACK = 0x2E2A27;
     const DANGER = 0xF45249;
+    const GO = 0x4CC779;     // GO: the next set is due (V3-WORKOUT-UX §2.8)
 
     // Kept clear on both sides of every text line.
     const PAD = 6;
+
+    // Boxes no text may cover, each [left, top, right, bottom]: the menu sign beside UP and
+    // the START hint's label (V3-WORKOUT-UX, owner directive 2). The view sets them before
+    // it draws a frame; a text row they cross is narrowed on their side and nudged off them.
+    var _keepOut as Array<Array<Number> > = [] as Array<Array<Number> >;
+
+    function setKeepOut(boxes as Array<Array<Number> >) as Void {
+        _keepOut = boxes;
+    }
 
     function absN(n as Number) as Number {
         return n < 0 ? -n : n;
@@ -48,10 +58,48 @@ module Ui {
         return w > 0 ? w : 0;
     }
 
+    // The free stretch [lo, hi] of a text row in font f at y: the circle of radius r across
+    // the font's band, PAD in from both ends, and clear of every keep-out box the band crosses.
+    function span(dc as Graphics.Dc, f as Graphics.FontDefinition, y as Number, r as Number) as Array<Number> {
+        var cx = dc.getWidth() / 2;
+        var half = band(dc, f) / 2;
+        var top = y - half;
+        var bottom = y + half;
+        var w = room(dc.getHeight() / 2, r, top, bottom);
+        var lo = cx - w / 2;
+        var hi = cx + w / 2;
+        for (var i = 0; i < _keepOut.size(); i++) {
+            var b = _keepOut[i];
+            if (b[1] < bottom && b[3] > top) {
+                if (b[0] + b[2] < 2 * cx) {
+                    if (b[2] + PAD > lo) {
+                        lo = b[2] + PAD;
+                    }
+                } else if (b[0] - PAD < hi) {
+                    hi = b[0] - PAD;
+                }
+            }
+        }
+        return [lo, hi > lo ? hi : lo] as Array<Number>;
+    }
+
+    // Where a line w pixels wide is centred in the stretch sp: the screen's centre, moved
+    // just enough to keep it off a keep-out box.
+    function placeX(dc as Graphics.Dc, sp as Array<Number>, w as Number) as Number {
+        var x = dc.getWidth() / 2;
+        if (x + w / 2 > sp[1]) {
+            x = sp[1] - w / 2;
+        }
+        if (x - w / 2 < sp[0]) {
+            x = sp[0] + w / 2;
+        }
+        return x;
+    }
+
     // Room for a line of font f centred at (x, y); x off-centre loses width on both sides.
     function roomFor(dc as Graphics.Dc, f as Graphics.FontDefinition, x as Number, y as Number, r as Number) as Number {
-        var half = band(dc, f) / 2;
-        return room(dc.getHeight() / 2, r, y - half, y + half) - 2 * absN(x - dc.getWidth() / 2);
+        var sp = span(dc, f, y, r);
+        return sp[1] - sp[0] - 2 * absN(x - dc.getWidth() / 2);
     }
 
     // `text`, shortened with an ellipsis until it is at most maxW pixels wide.
@@ -91,9 +139,13 @@ module Ui {
                 break;
             }
         }
+        var shown = fit(dc, text, font, maxW);
+        var at = x;
+        if (x == dc.getWidth() / 2) {
+            at = placeX(dc, span(dc, font, y, r), dc.getTextWidthInPixels(shown, font));
+        }
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x, y, font, fit(dc, text, font, maxW),
-            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(at, y, font, shown, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     // `text` centred on y1: on one line when it fits, else on two lines one font
@@ -111,9 +163,10 @@ module Ui {
         var n = fonts.size();
         for (var i = 0; i < n; i++) {
             var f = fonts[i];
-            if (dc.getTextWidthInPixels(text, f) <= roomFor(dc, f, x, y1, r)) {
+            var tw = dc.getTextWidthInPixels(text, f);
+            if (tw <= roomFor(dc, f, x, y1, r)) {
                 dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-                dc.drawText(x, y1, f, text, just);
+                dc.drawText(placeX(dc, span(dc, f, y1, r), tw), y1, f, text, just);
                 return;
             }
             var pitch = dc.getFontHeight(f);
@@ -125,9 +178,10 @@ module Ui {
                 var a = text.substring(0, cut);
                 var b = text.substring(cut + 1, text.length());
                 if (a != null && b != null) {
+                    var bShown = fit(dc, b, f, w2);
                     dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-                    dc.drawText(x, yA, f, a, just);
-                    dc.drawText(x, yB, f, fit(dc, b, f, w2), just);
+                    dc.drawText(placeX(dc, span(dc, f, yA, r), dc.getTextWidthInPixels(a, f)), yA, f, a, just);
+                    dc.drawText(placeX(dc, span(dc, f, yB, r), dc.getTextWidthInPixels(bShown, f)), yB, f, bShown, just);
                     return;
                 }
             }
@@ -169,6 +223,31 @@ module Ui {
         return cut < 0 && longTail ? last : cut;
     }
 
+    // `fmt` with its "#" replaced by `v` ("# logged" -> "8 logged"); the order of the words
+    // around the number belongs to each language's string.
+    function fill(fmt as String, v as String) as String {
+        var at = fmt.find("#");
+        if (at == null) {
+            return fmt + " " + v;
+        }
+        var a = fmt.substring(0, at);
+        var b = fmt.substring(at + 1, fmt.length());
+        return (a != null ? a : "") + v + (b != null ? b : "");
+    }
+
+    // A heart of half-width w centred at (x, y): two lobes and a point, drawn with lines.
+    function heart(dc as Graphics.Dc, x as Number, y as Number, w as Number, color as Number) as Void {
+        var r = w / 2;
+        var top = y - r / 2;
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(x - r, top, r);
+        dc.fillCircle(x + r, top, r);
+        dc.setPenWidth(1);
+        for (var i = 0; i <= w; i++) {
+            dc.drawLine(x - (w - i), top + i, x + (w - i) + 1, top + i);
+        }
+    }
+
     // Seconds as m:ss, or h:mm:ss from an hour on.
     function clock(secs as Number) as String {
         var t = absN(secs);
@@ -187,6 +266,51 @@ module Ui {
         var base = up ? y + b : y - b;
         dc.drawLine(x - a, base, x, tip);
         dc.drawLine(x, tip, x + a, base);
+    }
+
+    // The menu sign beside UP (owner directive 2): three short lines at the left edge, at
+    // 9 o'clock, at least 18 px each way, `inset` px in from the edge. Its box.
+    function menuSignBox(dc as Graphics.Dc, inset as Number) as Array<Number> {
+        var h = dc.getHeight();
+        var w = h / 20 < 18 ? 18 : h / 20;
+        var step = h / 50 < 8 ? 8 : h / 50;
+        var cy = h / 2;
+        return [inset, cy - step - 2, inset + w, cy + step + 2] as Array<Number>;
+    }
+
+    function menuSign(dc as Graphics.Dc, box as Array<Number>, color as Number) as Void {
+        var cy = (box[1] + box[3]) / 2;
+        var step = (box[3] - box[1] - 4) / 2;
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        for (var k = -1; k <= 1; k++) {
+            dc.fillRoundedRectangle(box[0], cy + k * step - 1, box[2] - box[0], 3, 1);
+        }
+    }
+
+    // The START hint's label (owner directive 2): what START does now, in the accent colour,
+    // inside the START arc at 30 degrees, its far corner `inner` px from the centre (inside
+    // the arc, or inside the rest ring). Its box.
+    function startLabelBox(dc as Graphics.Dc, label as String, inner as Number) as Array<Number> {
+        var cx = dc.getWidth() / 2;
+        var cy = dc.getHeight() / 2;
+        var half = band(dc, Graphics.FONT_XTINY) / 2;
+        var yl = cy - inner / 2;
+        var dy = inner / 2 + half;
+        var xr = cx + Math.sqrt((inner * inner - dy * dy).toFloat()).toNumber();
+        var w = dc.getTextWidthInPixels(label, Graphics.FONT_XTINY);
+        return [xr - w, yl - half, xr, yl + half] as Array<Number>;
+    }
+
+    function startLabel(dc as Graphics.Dc, label as String, box as Array<Number>, color as Number) as Void {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(box[2], (box[1] + box[3]) / 2, Graphics.FONT_XTINY, label,
+            Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER);
+    }
+
+    // The START arc's inner edge: what sits inside it stays this far from the centre.
+    function startCueInner(dc as Graphics.Dc) as Number {
+        var pen = dc.getHeight() / 70;
+        return dc.getHeight() / 2 - 2 - (pen < 4 ? 4 : pen);
     }
 
     // The START button sits at about 30 degrees (2 o'clock) on the bezel.

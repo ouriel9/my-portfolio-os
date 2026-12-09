@@ -4,6 +4,9 @@ import Toybox.Lang;
 // of truth: it sends `state`, the watch shows it and sends back `hello` and `cmd`.
 module Proto {
     const VERSION = 1;
+    // The watch app's level, sent in `hello` (V3-SPEC §5.5): 3 reads `ot` and `sid`, and sends
+    // `log`, `nreps`, `hr` and `rec`. A v2 watch app sends none (the phone reads 2).
+    const APP_LEVEL = 3;
 
     // Protocol health, from the `p` of the last message.
     const OK = 0;
@@ -74,7 +77,7 @@ module Proto {
     // Left untyped on purpose: the dictionary literal's inferred type is not the
     // one Communications.TransmitType names, and untyped values pass the checker.
     function hello() {
-        return { "t" => "hello", "p" => VERSION };
+        return { "t" => "hello", "p" => VERSION, "av" => APP_LEVEL };
     }
 
     // On leaving the app (Exit app, or best effort when it stops): the phone takes
@@ -84,7 +87,8 @@ module Proto {
         return { "t" => "bye", "p" => VERSION };
     }
 
-    // `c`: start | finish | skip | reps | undo | end. `v`: absolute reps for `reps`.
+    // `c`: start | finish | skip | reps | undo | end (and log | nreps, see cmdSk). `v`: absolute
+    // reps for `reps` and `nreps`.
     // `rv`: the revision of the state the press was made on.
     function cmd(c as String, v as Number or Null, rv as Number) {
         var m = { "t" => "cmd", "p" => VERSION, "c" => c, "rv" => rv };
@@ -92,6 +96,41 @@ module Proto {
             m.put("v", v);
         }
         return m;
+    }
+
+    // `log` and `nreps` (V3-WORKOUT-UX §2.8, only after a state with `ot`): `sk` names the set,
+    // so a copy that waited behind a heart-rate batch cannot land on another one.
+    function cmdSk(c as String, v as Number or Null, rv as Number, sk as Number) {
+        var m = cmd(c, v, rv);
+        m.put("sk", sk);
+        return m;
+    }
+
+    // A heart-rate batch (V3-SPEC §5.3): one bpm a second from offset `o` (s) of segment `g`,
+    // 0 = no reading; `e` = ms since the segment began, at sending; `kc` = kcal so far.
+    function hr(sid as String, g as Number, o as Number, h as Array<Number>, e as Number,
+            kc as Number or Null) {
+        var m = { "t" => "hr", "p" => VERSION, "sid" => sid, "g" => g, "o" => o, "h" => h, "e" => e };
+        if (kc != null) {
+            m.put("kc", kc);
+        }
+        return m;
+    }
+
+    // A recording change (V3-SPEC §5.3), `st`: started | saved | discarded | failed. The
+    // recorder adds the other keys.
+    function rec(sid as String, g as Number, st as String) {
+        return { "t" => "rec", "p" => VERSION, "sid" => sid, "g" => g, "st" => st };
+    }
+
+    function floatOrNull(v) as Float or Null {
+        if (v instanceof Lang.Float) {
+            return v;
+        }
+        if (v instanceof Lang.Number || v instanceof Lang.Long || v instanceof Lang.Double) {
+            return v.toFloat();
+        }
+        return null;
     }
 
     function isCmd(msg, c as String) as Boolean {

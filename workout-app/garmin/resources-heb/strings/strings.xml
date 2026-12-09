@@ -22,7 +22,7 @@
     <string id="Done">האימון הושלם</string>
     <string id="Sets">סטים</string>
     <string id="Time">זמן</string>
-    <string id="FinishSave">סיום ושמירה</string>
+    <string id="FinishSave">START = סיום ושמירה</string>
 
     <string id="MenuTitle">אימון</string>
     <string id="EndRest">סיום מנוחה</string>
@@ -30,4 +30,25 @@
     <string id="ExitApp">יציאה מהאפליקציה</string>
     <string id="ConfirmEnd">לסיים ולשמור את האימון?</string>
     <string id="Undo">ביטול</string>
+
+    <string id="Now">עכשיו</string>
+    <string id="Logged">נרשם</string>
+    <string id="LoggedFmt">נרשמו #</string>
+    <string id="LateFmt">עברו #</string>
+    <string id="Pr">שיא</string>
+    <string id="UndoLast">ביטול סט אחרון</string>
+    <string id="UndoHint">ביטול: החזקת BACK</string>
+    <string id="HintStart">START = סט בוצע</string>
+    <string id="HintLap">LAP = התחלה / סיום סט</string>
+    <string id="HintBack">החזקת BACK = ביטול</string>
+    <string id="ConfirmExit">לצאת? ההקלטה עד עכשיו נשמרת</string>
+
+    <string id="StartStart">התחלה</string>
+    <string id="StartDone">בוצע</string>
+    <string id="StartEndSet">סיום סט</string>
+    <string id="StartFinish">סיום</string>
+    <string id="Pause">השהיה</string>
+    <string id="Resume">המשך</string>
+    <string id="GoesOn">האימון ממשיך בטלפון</string>
+    <string id="HintUp">החזקת UP = תפריט</string>
 </strings>

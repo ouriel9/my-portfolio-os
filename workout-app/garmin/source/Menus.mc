@@ -2,8 +2,9 @@ import Toybox.Lang;
 import Toybox.System;
 import Toybox.WatchUi;
 
-// The workout menu (long-press BACK, hold UP, or touch and hold):
-// End rest (in rest) / End workout (asks first) / Exit app.
+// The menu (hold UP, hold BACK, or touch and hold); its items are MenuModel.items, in
+// that order: Undo last set / End rest / Pause or Resume / End workout (asks first) / Exit
+// app (asks first while the watch records).
 class MenuDelegate extends WatchUi.Menu2InputDelegate {
     private var _s as Session;
 
@@ -13,14 +14,27 @@ class MenuDelegate extends WatchUi.Menu2InputDelegate {
     }
 
     function onSelect(item as WatchUi.MenuItem) as Void {
-        var id = item.getId();
-        if (id == :endRest) {
+        var raw = item.getId();
+        if (!(raw instanceof Number)) {
+            return;
+        }
+        var id = raw as Number;
+        if (id == MenuModel.I_UNDO) {
+            WatchUi.popView(WatchUi.SLIDE_DOWN);
+            _s.undo();
+        } else if (id == MenuModel.I_END_REST) {
             WatchUi.popView(WatchUi.SLIDE_DOWN);
             _s.endRest();
-        } else if (id == :endWorkout) {
+        } else if (id == MenuModel.I_PAUSE || id == MenuModel.I_RESUME) {
+            WatchUi.popView(WatchUi.SLIDE_DOWN);
+            _s.togglePause();
+        } else if (id == MenuModel.I_END) {
             WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
             _s.confirmEnd();
-        } else if (id == :exitApp) {
+        } else if (id == MenuModel.I_EXIT_REC) {
+            WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
+            _s.confirmExit();
+        } else if (id == MenuModel.I_EXIT || id == MenuModel.I_EXIT_ON) {
             _s.leave(); // tells the phone first, then exits
         }
     }
@@ -42,6 +56,23 @@ class EndConfirmDelegate extends WatchUi.ConfirmationDelegate {
     function onResponse(response as WatchUi.Confirm) as Boolean {
         if (response == WatchUi.CONFIRM_YES) {
             _s.endWorkout();
+        }
+        return true;
+    }
+}
+
+// "Exit? The recording so far is saved" -> leave on yes (the recording is saved first).
+class ExitConfirmDelegate extends WatchUi.ConfirmationDelegate {
+    private var _s as Session;
+
+    function initialize(s as Session) {
+        ConfirmationDelegate.initialize();
+        _s = s;
+    }
+
+    function onResponse(response as WatchUi.Confirm) as Boolean {
+        if (response == WatchUi.CONFIRM_YES) {
+            _s.leave();
         }
         return true;
     }

@@ -23,7 +23,7 @@
     <string id="Done">Workout complete</string>
     <string id="Sets">Sets</string>
     <string id="Time">Time</string>
-    <string id="FinishSave">Finish and save</string>
+    <string id="FinishSave">START = finish and save</string>
 
     <string id="MenuTitle">Workout</string>
     <string id="EndRest">End rest</string>
@@ -31,4 +31,28 @@
     <string id="ExitApp">Exit app</string>
     <string id="ConfirmEnd">End and save the workout?</string>
     <string id="Undo">Undo</string>
+
+    <!-- The one-tap map (docs/V3-WORKOUT-UX.md section 2.8). "#" stands for a number. -->
+    <string id="Now">NOW</string>
+    <string id="Logged">Logged</string>
+    <string id="LoggedFmt"># logged</string>
+    <string id="LateFmt">+#</string>
+    <string id="Pr">PR</string>
+    <string id="UndoLast">Undo last set</string>
+    <string id="UndoHint">Undo: hold BACK</string>
+    <string id="HintStart">START = set done</string>
+    <string id="HintLap">LAP = start / end set</string>
+    <string id="HintBack">Hold BACK = undo</string>
+    <string id="ConfirmExit">Exit? The recording so far is saved</string>
+
+    <!-- What START does now, beside the START button (at most 8 characters), and the menu
+         (docs/V3-WORKOUT-UX.md, owner directive 2). -->
+    <string id="StartStart">Start</string>
+    <string id="StartDone">Done</string>
+    <string id="StartEndSet">End set</string>
+    <string id="StartFinish">Finish</string>
+    <string id="Pause">Pause</string>
+    <string id="Resume">Resume</string>
+    <string id="GoesOn">The workout goes on on the phone</string>
+    <string id="HintUp">Hold UP = menu</string>
 </strings>

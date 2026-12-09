@@ -29,6 +29,27 @@ class Txt {
     var exitApp as String;
     var confirmEnd as String;
     var undoLabel as String;
+    // v3: the one-tap map (V3-WORKOUT-UX §2.8) and the recording (V3-SPEC §5.6).
+    var nowLabel as String;
+    var loggedLabel as String;
+    var loggedFmt as String; // "#" stands for the reps
+    var lateFmt as String;   // "#" stands for the time past the rest end
+    var prLabel as String;
+    var undoLast as String;
+    var undoHint as String;
+    var hintStart as String;
+    var hintLap as String;
+    var hintBack as String;
+    var confirmExit as String;
+    // What START does now, and the menu (owner directive 2).
+    var startStart as String;
+    var startDone as String;
+    var startEndSet as String;
+    var startFinish as String;
+    var pause as String;
+    var resume as String;
+    var goesOn as String;
+    var hintUp as String;
     var rtl as Boolean; // the strings read right to left (Hebrew)
 
     function initialize() {
@@ -57,6 +78,25 @@ class Txt {
         exitApp = WatchUi.loadResource(Rez.Strings.ExitApp) as String;
         confirmEnd = WatchUi.loadResource(Rez.Strings.ConfirmEnd) as String;
         undoLabel = WatchUi.loadResource(Rez.Strings.Undo) as String;
+        nowLabel = WatchUi.loadResource(Rez.Strings.Now) as String;
+        loggedLabel = WatchUi.loadResource(Rez.Strings.Logged) as String;
+        loggedFmt = WatchUi.loadResource(Rez.Strings.LoggedFmt) as String;
+        lateFmt = WatchUi.loadResource(Rez.Strings.LateFmt) as String;
+        prLabel = WatchUi.loadResource(Rez.Strings.Pr) as String;
+        undoLast = WatchUi.loadResource(Rez.Strings.UndoLast) as String;
+        undoHint = WatchUi.loadResource(Rez.Strings.UndoHint) as String;
+        hintStart = WatchUi.loadResource(Rez.Strings.HintStart) as String;
+        hintLap = WatchUi.loadResource(Rez.Strings.HintLap) as String;
+        hintBack = WatchUi.loadResource(Rez.Strings.HintBack) as String;
+        confirmExit = WatchUi.loadResource(Rez.Strings.ConfirmExit) as String;
+        startStart = WatchUi.loadResource(Rez.Strings.StartStart) as String;
+        startDone = WatchUi.loadResource(Rez.Strings.StartDone) as String;
+        startEndSet = WatchUi.loadResource(Rez.Strings.StartEndSet) as String;
+        startFinish = WatchUi.loadResource(Rez.Strings.StartFinish) as String;
+        pause = WatchUi.loadResource(Rez.Strings.Pause) as String;
+        resume = WatchUi.loadResource(Rez.Strings.Resume) as String;
+        goesOn = WatchUi.loadResource(Rez.Strings.GoesOn) as String;
+        hintUp = WatchUi.loadResource(Rez.Strings.HintUp) as String;
         rtl = (WatchUi.loadResource(Rez.Strings.Rtl) as String).equals("1");
     }
 }
