@@ -93,6 +93,8 @@ const RELATED: Record<MuscleGroup, MuscleId[]> = {
   arms: ['biceps', 'brachialis', 'forearms', 'triceps', 'front-delts'],
   legs: ['quads', 'hamstrings', 'glutes', 'adductors', 'abductors', 'calves', 'lower-back'],
   core: ['abs', 'obliques', 'hip-flexors', 'lower-back'],
+  // v3: reserved for the bundled stretch items, never offered for a custom exercise (V3-SPEC §4.5).
+  mobility: [],
 }
 
 const REP_RANGES: Array<[number, number]> = [
@@ -137,7 +139,7 @@ function draftFrom(
     equipment: 'machine',
     logType: 'weight_reps',
     // Preselected (and shown) so the sets count toward a muscle; the lifter edits it.
-    primary: [GROUP_MAIN_MUSCLE[initialGroup ?? 'chest']],
+    primary: [GROUP_MAIN_MUSCLE[initialGroup ?? 'chest'] ?? 'chest'],
     secondary: [],
     repMin: 8,
     repMax: 12,
@@ -196,7 +198,7 @@ export function CustomExerciseSheet({
    * muscles; an empty choice is filled too (it can't be saved). Chosen and saved muscles stay.
    */
   const setGroup = (g: MuscleGroup) => {
-    const main = GROUP_MAIN_MUSCLE[g]
+    const main = GROUP_MAIN_MUSCLE[g] ?? 'chest'
     const swap = !musclesChosen || !d.primary.length
     if (swap) setMuscleError(null)
     setD((x) =>

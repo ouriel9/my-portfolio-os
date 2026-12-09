@@ -36,7 +36,7 @@ export const common = defineStrings({
     min: 'min',
     sec: 'sec',
     nav: { train: 'Train', history: 'History', progress: 'Progress', exercises: 'Exercises' },
-    groups: { chest: 'Chest', back: 'Back', shoulders: 'Shoulders', arms: 'Arms', legs: 'Legs', core: 'Core' },
+    groups: { chest: 'Chest', back: 'Back', shoulders: 'Shoulders', arms: 'Arms', legs: 'Legs', core: 'Core', mobility: 'Mobility' },
     muscles: {
       chest: 'Chest', 'upper-chest': 'Upper chest', 'front-delts': 'Front delts', 'side-delts': 'Side delts',
       'rear-delts': 'Rear delts', triceps: 'Triceps', biceps: 'Biceps', brachialis: 'Brachialis', forearms: 'Forearms',
@@ -77,7 +77,7 @@ export const common = defineStrings({
     min: 'דק׳',
     sec: 'שנ׳',
     nav: { train: 'אימון', history: 'היסטוריה', progress: 'התקדמות', exercises: 'תרגילים' },
-    groups: { chest: 'חזה', back: 'גב', shoulders: 'כתפיים', arms: 'ידיים', legs: 'רגליים', core: 'בטן' },
+    groups: { chest: 'חזה', back: 'גב', shoulders: 'כתפיים', arms: 'ידיים', legs: 'רגליים', core: 'בטן', mobility: 'ניידות' },
     muscles: {
       chest: 'חזה', 'upper-chest': 'חזה עליון', 'front-delts': 'כתף קדמית', 'side-delts': 'כתף אמצעית',
       'rear-delts': 'כתף אחורית', triceps: 'יד אחורית', biceps: 'יד קדמית', brachialis: 'ברכיאליס', forearms: 'אמות',

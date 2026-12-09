@@ -84,6 +84,9 @@ export const DEFAULT_SETTINGS: Settings = {
   garminRecord: true,
   // Off until the lifter connects Health Connect; run, treadmill and tennis are added at once (decision 11).
   healthConnectImport: Object.freeze({ enabled: false, auto: ['run', 'treadmill', 'tennis'], walks: false }) as Settings['healthConnectImport'],
+  // v3 stretching (§9, §10.4): the modified sleeper is opt-in; dominantHand / backhand stay unset until asked.
+  stretchSleeper: false,
+  guidedTicks: false,
 }
 
 /** The distance unit that goes with a weight unit: kg → km, lb → mi (§17 decision 8 recommends km). */
@@ -123,6 +126,10 @@ export function withSettingsDefaults(row?: Partial<Settings> | null): Settings {
   s.debugForceLive = bool(r.debugForceLive, DEFAULT_SETTINGS.debugForceLive)
   s.garminRecord = bool(r.garminRecord, DEFAULT_SETTINGS.garminRecord)
   s.healthConnectImport = healthConnectImportOf(r.healthConnectImport)
+  s.stretchSleeper = bool(r.stretchSleeper, DEFAULT_SETTINGS.stretchSleeper)
+  s.guidedTicks = bool(r.guidedTicks, DEFAULT_SETTINGS.guidedTicks)
+  if (r.dominantHand !== 'right' && r.dominantHand !== 'left') delete s.dominantHand
+  if (r.backhand !== 'one' && r.backhand !== 'two') delete s.backhand
   return s
 }
 

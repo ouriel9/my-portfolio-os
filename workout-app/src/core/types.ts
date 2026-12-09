@@ -53,21 +53,24 @@ export type MuscleId = (typeof MUSCLES)[number]
 
 /**
  * Coarse groups used for filters, weekly volume and colour coding.
- * v3 phase 4 adds 'mobility' (bundled stretch items only; V3-SPEC §4.1, §4.5). Not yet.
+ * v3 adds 'mobility': the group of the bundled stretch / mobility / drill items only (V3-SPEC §4.1,
+ * §4.5). It stands for no muscle, so it adds nothing to weekly volume.
  */
-export type MuscleGroup = 'chest' | 'back' | 'shoulders' | 'arms' | 'legs' | 'core'
+export type MuscleGroup = 'chest' | 'back' | 'shoulders' | 'arms' | 'legs' | 'core' | 'mobility'
 
 /**
  * The muscle a group stands for: the preselected primary muscle of a new custom exercise, and
  * the muscle its sets count toward if it was saved without one (older custom exercises).
  */
-export const GROUP_MAIN_MUSCLE: Record<MuscleGroup, MuscleId> = {
+export const GROUP_MAIN_MUSCLE: Record<MuscleGroup, MuscleId | null> = {
   chest: 'chest',
   back: 'lats',
   shoulders: 'side-delts',
   arms: 'biceps',
   legs: 'quads',
   core: 'abs',
+  // v3: a mobility item counts toward no muscle (null counts as nothing, stats.setsPerMuscle).
+  mobility: null,
 }
 
 export type Equipment =
@@ -338,6 +341,8 @@ export interface ProgramExercise {
   transitionSec?: number
   sidePolicy?: 'both' | 'dominant-extra' | 'dominant-only'
   extraDominantSets?: number
+  /** PNF cycles per side (5 s gentle push, then a deeper stretch; V3-SPEC §9.1). Missing or 0 = a plain hold. */
+  pnfCycles?: number
 }
 
 /**
@@ -399,6 +404,14 @@ export interface SessionExercise {
   restSec: number
   notes?: string
   supersetGroup?: string | null
+  /* ── v3 (d): a stretch session snapshots its routine slot, so editing or deleting the routine later changes nothing ── */
+  pace?: 'manual' | 'auto'
+  /** Planned hold per set, seconds (the same number is each set row's planned `durationSec`). */
+  holdSec?: number
+  /** Countdown before the next item (auto pace); `restSec` is the gap between sides. */
+  transitionSec?: number
+  /** PNF cycles per side; every cycle is one set (D, D, N, N). Missing or 0 = a plain hold. */
+  pnfCycles?: number
 }
 
 /**
@@ -677,6 +690,15 @@ export interface Settings {
   garminRecord: boolean
   /** (b, phase 2a) Garmin activities through Health Connect (V3-SPEC §7.5 "Mode", decision 11). */
   healthConnectImport: HealthConnectImport
+  /* ── v3 stretching (V3-SPEC §4.1, §9, §10.4 rows 34, 42) ── */
+  /** The dominant hand: first side and the extra sets of the shoulder items. Missing until the lifter answers (the first stretch start asks); stretching then assumes right. */
+  dominantHand?: 'right' | 'left'
+  /** One- or two-handed backhand: a one-handed backhand puts extra work on the wrist items. Missing until answered. */
+  backhand?: 'one' | 'two'
+  /** The modified sleeper stretch is offered (opt-in, off by default, §9.1). */
+  stretchSleeper: boolean
+  /** 3-2-1 ticks before a hold starts. */
+  guidedTicks: boolean
 }
 
 /** The Health Connect import's settings (V3-SPEC §7.5). */
