@@ -78,7 +78,7 @@ export const importStrings = defineStrings({
     viewHistory: 'View',
 
     /* ── Permission sheet (row 23, before the system screen) ── */
-    permTitle: 'Connect Health Connect',
+    permTitle: 'Connect to Health Connect',
     permRead: 'Spotter reads only workouts, heart rate, calories, distance and speed that Garmin Connect recorded. It writes nothing, and nothing leaves the phone.',
     permUse: 'Garmin runs, matches and other activities join the training log, and workouts recorded in Spotter get their heart rate and calories.',
     permHistory: 'Activities older than 30 days are read only if the extra “past data” permission is allowed.',

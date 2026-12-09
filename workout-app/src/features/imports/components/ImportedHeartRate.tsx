@@ -155,7 +155,8 @@ function HeartRateChart({ bpm, avg, max }: { bpm: readonly number[]; avg: number
               0:00
             </text>
             <text x={w - PAD.end} y={HEIGHT - 4} textAnchor="end" className="num fill-ink-3 text-caption">
-              {formatClock(bpm.length - 1)}
+              {/* The series holds one slot per second of the activity: its length is the duration (1:15:00, not 1:14:59). */}
+              {formatClock(bpm.length)}
             </text>
             {d && <path d={d} fill="none" className="stroke-ink" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />}
             {cur && (
