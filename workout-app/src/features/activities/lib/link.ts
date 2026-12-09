@@ -26,6 +26,15 @@ export function linkableSession<T extends Pick<Session, 'id' | 'kind' | 'started
   return recent[0] ?? null
 }
 
+/**
+ * When the answer of `linkableSession` next changes by the clock alone: the end of a finished
+ * session's 2-hour window. Null for a live session (its end is a database change, which the live
+ * query sees) or for none (a new session is a database change too).
+ */
+export function linkWindowEndsAt(s: Pick<Session, 'endedAt'> | null | undefined): number | null {
+  return s && s.endedAt != null ? s.endedAt + LINK_WINDOW_MS : null
+}
+
 /** How far back `findLinkableSession` reads finished sessions by start time. */
 export const LINK_LOOKBACK_MS = 24 * 60 * 60_000
 

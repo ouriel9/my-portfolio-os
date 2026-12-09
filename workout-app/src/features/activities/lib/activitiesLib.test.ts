@@ -20,7 +20,7 @@ import {
   setStart,
 } from './draft'
 import { jumpRopeSummary, totalSkips } from './jumpRope'
-import { linkableSession } from './link'
+import { linkableSession, linkWindowEndsAt } from './link'
 import { DEFAULT_SUGGESTED_SEC, endDraft, formatStopwatch, liveView } from './live'
 import { lastTennisChoice, median, recentDurations, recentOtherLabels } from './recent'
 import { activityChoiceNames, activityDistanceM, activityPaceSecPerKm, activitySpeedKmh, activityTitle, familyOf, isStandalone } from './stats'
@@ -339,5 +339,11 @@ describe('"Part of today\'s workout"', () => {
     expect(linkableSession([ended, liveS, stretch], NOW)?.id).toBe(liveS.id)
     expect(linkableSession([ended, tooOld, stretch], NOW)?.id).toBe(ended.id)
     expect(linkableSession([tooOld, stretch], NOW)).toBeNull()
+  })
+  it('the offer expires 2 h after the workout ended; a live workout has no end yet', () => {
+    expect(linkWindowEndsAt(s({ endedAt: NOW - 30 * MIN }))).toBe(NOW - 30 * MIN + 120 * MIN)
+    expect(linkWindowEndsAt(s({ endedAt: null }))).toBeNull()
+    expect(linkWindowEndsAt(null)).toBeNull()
+    expect(linkWindowEndsAt(undefined)).toBeNull()
   })
 })
