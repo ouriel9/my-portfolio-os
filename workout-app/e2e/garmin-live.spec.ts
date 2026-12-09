@@ -257,7 +257,9 @@ test('the workout screen with the watch: strip, open request, heart rate, kcal, 
   const sheet = page.getByRole('dialog', { name: 'קלוריות' })
   await expect(sheet).toContainText('Garmin (בלי מנוחה)')
   await expect(sheet).toContainText('Garmin, כולל מנוחה')
-  await expect(sheet).toContainText('הערכה')
+  // W3-A11: the note says "compares with the estimate" only when the sheet has an estimate (this session logged none).
+  await expect(sheet.locator('[data-garmin-note]')).toContainText('האפליקציה מורידה אותה')
+  await expect(sheet).not.toContainText('להשוות')
 })
 
 test('Garmin recording off (Garmin Strength instead): no strip, no nagging', async ({ page }) => {
