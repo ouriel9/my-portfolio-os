@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
 import { setSettings, useSettings } from '@/app/settings'
+import { DISTANCE_UNIT_LABEL } from '@/core/distance'
 import { exportBackup, importBackup, type Backup, type CheckedBackup, type ImportImpact } from '@/core/repo'
 import { skipRest } from '@/features/timer/api'
 import { fmtDate, getLocale, useLocale, useStrings } from '@/i18n'
@@ -46,7 +47,7 @@ export function DataSection() {
   const fileRef = useRef<HTMLInputElement>(null)
   const [exportKind, setExportKind] = useState<ExportKind | null>(null)
   const [textOpen, setTextOpen] = useState(false)
-  const [pending, setPending] = useState<{ backup: Backup; summary: BackupSummary; impact: ImportImpact; droppedSets: number } | null>(null)
+  const [pending, setPending] = useState<{ backup: Backup; summary: BackupSummary; impact: ImportImpact; checked: CheckedBackup } | null>(null)
   const [error, setError] = useState<ImportErrorCode | 'write' | null>(null)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const storage = useStorageStatus()
@@ -55,9 +56,9 @@ export function DataSection() {
    * A checked backup (from a file or pasted text) → the confirm dialog, with what replace-all
    * removes from this phone (v3: activities, heart rate, routines the file does not hold).
    */
-  const review = async ({ backup, droppedSets }: CheckedBackup) => {
-    const { summary, impact } = await reviewImport(backup)
-    setPending({ backup, summary, impact, droppedSets })
+  const review = async (checked: CheckedBackup) => {
+    const { summary, impact } = await reviewImport(checked.backup)
+    setPending({ backup: checked.backup, summary, impact, checked })
   }
 
   const onFile = async (file: File | undefined) => {
@@ -264,14 +265,23 @@ export function DataSection() {
                   {fill(t.importRemovesRoutines(pending.impact.routinesRemoved), { n: <Num value={pending.impact.routinesRemoved} /> })}
                 </span>
               )}
-              {pending.droppedSets > 0 && (
-                <span className="mt-2 block">{fill(t.importDropped(pending.droppedSets), { n: <Num value={pending.droppedSets} /> })}</span>
+              {pending.checked.droppedSets > 0 && (
+                <span className="mt-2 block">{fill(t.importDropped(pending.checked.droppedSets), { n: <Num value={pending.checked.droppedSets} /> })}</span>
+              )}
+              {/* v3 (V3-SPEC §4.4): what the file's own repairs change, next to the dropped sets. */}
+              {(['duplicateActivities', 'clearedActivityLinks', 'droppedHeartRate', 'clearedAfterSession'] as const).map((k) =>
+                pending.checked[k] > 0 ? (
+                  <span key={k} className="mt-2 block">
+                    {fill(t.importRepairs[k](pending.checked[k]), { n: <Num value={pending.checked[k]} /> })}
+                  </span>
+                ) : null,
               )}
               <span className="mt-2 block">
                 {current.onboarded
                   ? fill(t.importKeeps, {
                       language: <bdi lang={current.locale}>{LANGUAGE_NAMES[current.locale]}</bdi>,
-                      units: t.unitShort[current.units],
+                      // v3: the distance unit is kept too (settings/backup DISPLAY_KEYS).
+                      units: `${t.unitShort[current.units]}, ${DISTANCE_UNIT_LABEL[current.distanceUnit][locale]}`,
                     })
                   : t.importTakesDisplay}
               </span>
