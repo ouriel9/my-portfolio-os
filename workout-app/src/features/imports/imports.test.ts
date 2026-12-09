@@ -150,6 +150,9 @@ describe('applyCandidates', () => {
     await d.activities.update(live.id, { endedAt: null })
     await applyCandidates([cand()], { d, now: T + H })
     expect((await getInbox(d)).review[0]).toMatchObject({ kind: 'wait', targetId: live.id })
+    // Still running: the record keeps waiting and nothing counts as newly queued.
+    expect(await reconsiderQueue({ d, now: NOW })).toMatchObject({ queued: 0 })
+    expect((await getInbox(d)).review[0]).toMatchObject({ kind: 'wait', targetId: live.id })
     await d.activities.update(live.id, { endedAt: T + H, durationSec: 3540 })
     await reconsiderQueue({ d, now: NOW })
     expect((await getInbox(d)).review[0]).toMatchObject({ kind: 'merge', targetId: live.id })

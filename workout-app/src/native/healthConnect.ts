@@ -25,6 +25,9 @@ export const HC_READS: readonly HcPermission[] = ['exercise', 'heartRate', 'tota
 
 export type HcSdkStatus = 'available' | 'update-required' | 'unavailable'
 
+/** Android 14 (API 34): Health Connect is part of the system, and Garmin Connect shares with it (§7.5). */
+export const BUILT_IN_HC_SDK = 34
+
 export interface HcStatus {
   /** Health Connect's SDK status on this phone. */
   sdk: HcSdkStatus

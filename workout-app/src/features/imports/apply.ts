@@ -204,17 +204,20 @@ export async function applyCandidates(candidates: readonly ImportCandidate[], op
 }
 
 /**
- * Queued records whose situation may have changed (the live activity ended, the hand-logged entry
- * was deleted, an identical record arrived): each is decided again. Merge offers whose target still
- * matches stay as they are.
+ * Queued records whose situation changed (the live activity ended, the hand-logged entry was deleted
+ * or got a key): each is decided again. Records still waiting for a running activity, and merge
+ * offers whose target still matches, stay as they are.
  */
 export async function reconsiderQueue(opts: ApplyOptions = {}): Promise<ApplyResult> {
   const d = opts.d ?? db
   const inbox = await getInbox(d)
   const stale: ReviewItem[] = []
   for (const r of inbox.review) {
-    if (r.kind === 'wait') stale.push(r)
-    else if (r.kind === 'merge') {
+    if (r.kind === 'wait') {
+      // Still waiting while the live activity runs; decided again once it ended (or is gone).
+      const live = r.targetId ? await getActivity(r.targetId, d) : undefined
+      if (!live || live.endedAt != null) stale.push(r)
+    } else if (r.kind === 'merge') {
       const target = r.targetId ? await getActivity(r.targetId, d) : undefined
       if (!target || target.externalKey) stale.push(r)
     }
