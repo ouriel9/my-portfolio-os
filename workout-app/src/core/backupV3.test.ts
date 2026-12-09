@@ -241,12 +241,23 @@ describe('repairs (counted, never failing the restore)', () => {
     const data = checked.backup.data
     expect(data.activities!.find((a) => a.id === 'dangling')!.sessionId).toBeNull()
     expect(data.activities!.find((a) => a.id === 'linked')!.sessionId).toBe('s1')
-    expect(data.heartRate!.map((h) => `${h.ownerId}/${h.segment}`)).toEqual(['s1/1', 'linked/0', 'dangling/2'])
+    expect(data.heartRate!.map((h) => `${h.ownerId}/${h.segment}/${h.owner}`)).toEqual(['s1/1/session', 'linked/0/activity', 'dangling/2/activity'])
     expect(data.sessions.find((s) => s.id === 'cool')).not.toHaveProperty('afterSessionId')
     expect(data.sessions.find((s) => s.id === 'cool2')!.afterSessionId).toBe('s1')
     await repo.importBackup(f, d)
     expect(await d.activities.count()).toBe(2)
     expect(await d.heartRate.count()).toBe(3)
+  })
+
+  it('a series without owner or updatedAt gets them from the file', () => {
+    const { updatedAt, ...noStamp } = series('s1', undefined)
+    void updatedAt
+    const checked = repo.checkBackup(file({ activities: [activity('a1')], heartRate: [noStamp as HeartRateSeries, series('a1', undefined, 0)] }))
+    expect(checked.droppedHeartRate).toBe(0)
+    expect(checked.backup.data.heartRate!.map((h) => [h.owner, h.updatedAt])).toEqual([
+      ['session', 0],
+      ['activity', 1],
+    ])
   })
 
   it('a null or empty externalKey and missing bookkeeping fields are tidied, not rejected', () => {

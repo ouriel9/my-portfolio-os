@@ -217,8 +217,15 @@ export function cleanV3Data(d: Backup['data']): { data: Backup['data']; repairs:
       h.owner === 'session' ? sessionIds.has(h.ownerId) : h.owner === 'activity' ? activityIds.has(h.ownerId) : sessionIds.has(h.ownerId) || activityIds.has(h.ownerId)
     const kept = heartRate.filter(ownerExists)
     repairs.droppedHeartRate = heartRate.length - kept.length
-    if (repairs.droppedHeartRate) {
-      heartRate = kept
+    // A series without `owner` or `updatedAt` (a hand-edited file) gets them: the owner from the
+    // table that holds its id (sessions first), updatedAt from t0.
+    const tidy = kept.map((h) => {
+      if (h.owner != null && num(h.updatedAt)) return h
+      const owner = h.owner ?? (sessionIds.has(h.ownerId) ? 'session' : 'activity')
+      return { ...h, owner, updatedAt: num(h.updatedAt) ? h.updatedAt : h.t0 }
+    })
+    if (repairs.droppedHeartRate || tidy.some((h, i) => h !== kept[i])) {
+      heartRate = tidy
       changed = true
     }
   }
