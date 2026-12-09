@@ -422,7 +422,8 @@ export function useFocusController(session: Session): FocusController {
     finishedRef.current = true
     const res = await finishSession(sessionRef.current.id)
     stopTimer()
-    void bridge.stop().catch(noop)
+    // v3: acknowledges every command applied, and tells the watch the session was saved.
+    void bridge.stop({ reason: 'save', nativeSeq: stateRef.current?.nativeSeq ?? 0 }).catch(noop)
     if (!res) {
       hashNavigate(routes.train, { replace: true })
       toastUndo(focusStrings[localeRef.current].notSaved, restoreLater(snap))
@@ -442,7 +443,7 @@ export function useFocusController(session: Session): FocusController {
     finishedRef.current = true
     await discardSession(sessionRef.current.id)
     stopTimer()
-    void bridge.stop().catch(noop)
+    void bridge.stop({ reason: 'discard', nativeSeq: stateRef.current?.nativeSeq ?? 0 }).catch(noop)
     hashNavigate(routes.train, { replace: true })
     toastUndo(focusStrings[localeRef.current].discarded(snap.session.title), restoreLater(snap))
     // eslint-disable-next-line react-hooks/exhaustive-deps
