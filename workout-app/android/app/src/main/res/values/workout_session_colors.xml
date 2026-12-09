@@ -1,15 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Workout notification accents (Direction A "live state" yellow). Text colours come from the
-     platform notification text appearances, so they follow the shade's light / dark theme. -->
+<!-- Workout card colours (docs/V3-WORKOUT-UX.md §4.4). The card paints its own state colour and
+     sets every text to ws_on_card, so it reads the same in light and dark shades. -->
 <resources>
     <color name="ws_accent">#E6B816</color>
     <color name="ws_on_accent">#1C1716</color>
     <color name="ws_track">#40E6B816</color>
-    <!-- Ink on the accent background of the colourised notification (Android 8-15, foreground
-         service): the background is the accent #F6D236 in light and dark shades alike, so these
-         have no night variant. Contrast on #F6D236: ws_ink 12.0:1, ws_ink_secondary 7.3:1
-         (checked again at runtime, WorkoutNotifications.Ink). -->
+    <!-- Ink on the painted card (contrast on #F6D236: ws_ink 12.0:1, ws_ink_secondary 7.3:1). -->
     <color name="ws_ink">#1C1716</color>
     <color name="ws_ink_secondary">#483C1C</color>
     <color name="ws_ink_track">#331C1716</color>
+
+    <!-- v3 state colours -->
+    <color name="ws_go">#4CC779</color>
+    <color name="ws_go_bar">#2E9E5B</color>
+    <color name="ws_hold_bar">#7A7066</color>
+    <color name="ws_on_card">#1C1716</color>
+    <color name="ws_card_rest">#F6D236</color>
+    <color name="ws_card_go">#4CC779</color>
+    <color name="ws_card_hold">#EDE6D6</color>
+    <!-- Buttons on the card: the primary is ink with card-coloured text; the tonal ones ink at 12 %. -->
+    <color name="ws_btn_ink">#1C1716</color>
+    <color name="ws_btn_ink_pressed">#3D3431</color>
+    <color name="ws_btn_tonal">#1F1C1716</color>
+    <color name="ws_btn_tonal_pressed">#3D1C1716</color>
+    <color name="ws_ripple_on_ink">#40FFFFFF</color>
+    <color name="ws_ripple_on_card">#331C1716</color>
 </resources>

@@ -1,35 +1,161 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Live-workout notification, Hebrew (gender-neutral: verbal nouns, no second person). -->
+<!-- The workout card, the rest-end alert, the rest timer and the live activity, Hebrew
+     (docs/V3-WORKOUT-UX.md §4.20). Gender-neutral: verbal nouns, no second person. Rules B1-B10
+     (§4.19): no bidi controls in these strings, no signed numbers, a no-break space between a
+     number and its unit, plain fractions and times; the exercise name is always last. -->
 <resources>
-    <string name="ws_channel_session">אימון פעיל</string>
-    <string name="ws_channel_session_desc">הסט הנוכחי, ספירת המנוחה וכפתורי שליטה באימון</string>
+    <!-- Channels -->
+    <string name="ws_ch_session">אימון פעיל</string>
+    <string name="ws_ch_session_desc">הכרטיס של האימון: מנוחה, הסט הבא וכפתורים. בלי צליל.</string>
     <string name="ws_channel_quiet">סוף מנוחה (כשהאפליקציה פתוחה)</string>
     <string name="ws_channel_quiet_desc">הודעה שקטה בסוף המנוחה כשהאפליקציה על המסך, כדי שגם שעון מחובר יקבל אותה</string>
 
-    <string name="ws_set_n">סט %1$s</string>
-    <string name="ws_warmup_n">חימום %1$s</string>
-    <string name="ws_seconds">%1$s שנ׳</string>
-    <string name="ws_load_reps">%1$s × %2$s</string>
-    <string name="ws_progress">תרגיל %1$s · %2$s</string>
-    <string name="ws_sets_done">סטים %1$s</string>
-    <string name="ws_rest_title">מנוחה · %1$s</string>
-    <string name="ws_next">הבא: %1$s</string>
-    <string name="ws_done_title">כל הסטים נרשמו</string>
-    <string name="ws_done_text">הקשה לפתיחה וסיום האימון</string>
-    <string name="ws_ended_title">האימון הסתיים</string>
-    <string name="ws_ended_text">הקשה לפתיחה ושמירת האימון</string>
+    <!-- Expanded (LIVE and the CLASSIC expanded view) -->
+    <string name="ws_title_rest">הבא: סט %1$s · %2$s</string>
+    <string name="ws_title_rest_new">הבא: %1$s</string>
+    <string name="ws_text_rest_new">%1$s · סט %2$s</string>
+    <plurals name="ws_text_logged">
+        <item quantity="one">נרשמה חזרה אחת · %2$s</item>
+        <item quantity="two">נרשמו %1$d חזרות · %2$s</item>
+        <item quantity="many">נרשמו %1$d חזרות · %2$s</item>
+        <item quantity="other">נרשמו %1$d חזרות · %2$s</item>
+    </plurals>
+    <string name="ws_text_logged_time">נרשם %1$s · %2$s</string>
+    <string name="ws_text_pr">שיא חדש · %1$s · %2$s</string>
+    <plurals name="ws_text_more_reps">
+        <item quantity="one">חזרה אחת יותר מהפעם הקודמת · %2$s</item>
+        <item quantity="two">%1$d חזרות יותר מהפעם הקודמת · %2$s</item>
+        <item quantity="many">%1$d חזרות יותר מהפעם הקודמת · %2$s</item>
+        <item quantity="other">%1$d חזרות יותר מהפעם הקודמת · %2$s</item>
+    </plurals>
+    <string name="ws_text_more_kg">%1$s ק״ג יותר מהפעם הקודמת · %2$s</string>
+    <string name="ws_title_go">עכשיו: סט %1$s · %2$s</string>
+    <string name="ws_title_go_last">עכשיו: סט אחרון %1$s · %2$s</string>
+    <string name="ws_title_go_new">עכשיו: %1$s</string>
+    <string name="ws_text_go_late">המנוחה נגמרה · %1$s</string>
+    <string name="ws_text_go_since">מאז סוף המנוחה · %1$s</string>
+    <string name="ws_text_go_started">מתחילת הסט · %1$s</string>
+    <string name="ws_text_go_started_live">הסט התחיל · %1$s</string>
+    <string name="ws_text_go_superset">סופרסט · %1$s · בלי מנוחה · %2$s</string>
+    <string name="ws_text_go_drop">דרופ סט · בלי מנוחה · %1$s</string>
+    <string name="ws_text_intro">%1$s · סט %2$s</string>
+    <string name="ws_superset_prefix">סופרסט · %1$s</string>
+    <string name="ws_title_hold_go">עכשיו: החזקה %1$s · %2$s</string>
+    <string name="ws_title_hold_next">הבא: החזקה %1$s · %2$s</string>
+    <string name="ws_title_hold">החזקה %1$s · %2$s</string>
+    <string name="ws_text_hold">יעד %1$s</string>
+    <string name="ws_text_next_side">הבא: %1$s</string>
+    <string name="ws_title_done">האימון הושלם · %1$d סטים</string>
+    <string name="ws_title_done_pr1">האימון הושלם · %1$d סטים · שיא חדש</string>
+    <string name="ws_title_done_prn">האימון הושלם · %1$d סטים · %2$d שיאים</string>
+    <string name="ws_title_done_skips">האימון נגמר · %1$d מתוך %2$d סטים</string>
+    <string name="ws_text_done_week">אימון %1$s השבוע · %2$s דק׳</string>
+    <string name="ws_text_done_week_n">אימון מספר %1$d השבוע · %2$s דק׳</string>
+    <string name="ws_text_done_time">%1$s דק׳</string>
+    <string name="ws_big_done">הקשה לשמירה ולדירוג המאמץ</string>
+    <string name="ws_title_saved">האימון נשמר · %1$s</string>
+    <string name="ws_saved_sets">%1$d סטים</string>
+    <string name="ws_saved_sets_pr1">%1$d סטים · שיא חדש</string>
+    <string name="ws_saved_sets_prn">%1$d סטים · %2$d שיאים</string>
+    <string name="ws_text_saved">דירוג המאמץ בפתיחה הבאה</string>
+    <string name="ws_sub_progress">תרגיל %1$s · %2$s סטים</string>
+    <string name="ws_sub_hr">♥ %1$d · %2$s</string>
+    <string name="ws_sub_norec">השעון לא מקליט · %1$s</string>
+    <string name="ws_ord_1">ראשון</string>
+    <string name="ws_ord_2">שני</string>
+    <string name="ws_ord_3">שלישי</string>
+    <string name="ws_ord_4">רביעי</string>
+    <string name="ws_ord_5">חמישי</string>
+    <string name="ws_ord_6">שישי</string>
+    <string name="ws_ord_7">שביעי</string>
 
-    <string name="ws_chip_working">סט</string>
-    <string name="ws_chip_rest">מנוחה</string>
-    <string name="ws_chip_ready">הבא</string>
-    <string name="ws_chip_done">הושלם</string>
+    <!-- Loads -->
+    <string name="ws_load">%1$s × %2$s</string>
+    <string name="ws_bodyweight">משקל גוף</string>
+    <string name="ws_load_assist">סיוע %1$s</string>
+    <string name="ws_load_added">תוספת %1$s</string>
+    <string name="ws_unit_kg">ק״ג</string>
+    <string name="ws_unit_lb">ליב׳</string>
 
-    <string name="ws_action_finish">סיום סט</string>
-    <string name="ws_action_start">התחלת סט</string>
-    <string name="ws_action_plus">+%1$d</string>
+    <!-- Collapsed (the CLASSIC 48 dp row): the changing fact first -->
+    <string name="ws_c_rest_title">%1$s · סט %2$s</string>
+    <string name="ws_c_logged">סט %1$d נרשם · %2$d חזרות</string>
+    <string name="ws_c_logged_one">סט %1$d נרשם · חזרה אחת</string>
+    <string name="ws_c_logged_time">סט %1$d נרשם · %2$s</string>
+    <string name="ws_c_logged_pr">סט %1$d נרשם · שיא חדש</string>
+    <plurals name="ws_c_logged_more">
+        <item quantity="one">סט %1$d נרשם · חזרה אחת יותר</item>
+        <item quantity="two">סט %1$d נרשם · %2$d חזרות יותר</item>
+        <item quantity="many">סט %1$d נרשם · %2$d חזרות יותר</item>
+        <item quantity="other">סט %1$d נרשם · %2$d חזרות יותר</item>
+    </plurals>
+    <string name="ws_c_logged_kg">סט %1$d נרשם · %2$s ק״ג יותר</string>
+    <string name="ws_c_norec">השעון לא מקליט</string>
+    <string name="ws_c_go_title">עכשיו: סט %1$s</string>
+    <string name="ws_c_go_since">מאז סוף המנוחה</string>
+    <string name="ws_c_go_started">מתחילת הסט</string>
+    <string name="ws_c_superset">סופרסט · בלי מנוחה</string>
+    <string name="ws_c_drop">דרופ סט · בלי מנוחה</string>
+    <string name="ws_c_set">סט %1$s</string>
+
+    <!-- Pill, chip and actions (B6: no bidi controls) -->
+    <string name="ws_pill_log">✓ סט %1$d</string>
+    <string name="ws_pill_undo">↶ ביטול</string>
+    <string name="ws_pill_hold_start">▶ החזקה %1$d</string>
+    <string name="ws_pill_hold_end">■ סיום</string>
+    <string name="ws_label_hold">החזקה</string>
+    <string name="ws_chip_go">סט %1$d</string>
+    <string name="ws_chip_hold">החזקה %1$d</string>
+    <string name="ws_action_log">✓ סט %1$d בוצע</string>
+    <plurals name="ws_action_log_fewer">
+        <item quantity="one">✓ רק חזרה אחת</item>
+        <item quantity="two">✓ רק %1$d חזרות</item>
+        <item quantity="many">✓ רק %1$d חזרות</item>
+        <item quantity="other">✓ רק %1$d חזרות</item>
+    </plurals>
+    <string name="ws_action_reps">סט %1$d: רק %2$d</string>
+    <string name="ws_action_weight">%1$s ק״ג</string>
+    <string name="ws_action_weight_lb">%1$s ליב׳</string>
+    <string name="ws_action_more">עוד 30 שנ׳</string>
+    <string name="ws_action_undo_set">↶ ביטול סט %1$d</string>
+    <string name="ws_action_hold_start">▶ החזקה %1$d</string>
+    <string name="ws_action_hold_end">■ סיום החזקה</string>
+    <string name="ws_action_pause">השהיה</string>
+    <string name="ws_action_resume">המשך</string>
     <string name="ws_action_skip">דילוג</string>
-    <string name="ws_action_undo">ביטול</string>
+    <string name="ws_action_save">שמירה</string>
+    <string name="ws_action_undo_last">↶ ביטול סט אחרון</string>
+    <string name="ws_alert_text">המנוחה נגמרה · %1$s</string>
 
-    <string name="ws_alert_title">המנוחה נגמרה · %1$s</string>
-    <string name="ws_alert_title_plain">המנוחה נגמרה</string>
+    <!-- Rest-timer tool (7301 / 7302) -->
+    <string name="rt_title">מנוחה · %1$s</string>
+    <string name="rt_title_plain">מנוחה</string>
+    <string name="rt_text">הבא: סט %1$s · %2$s</string>
+    <string name="rt_over_title">המנוחה נגמרה</string>
+    <string name="rt_over_text">סט %1$s · %2$s</string>
+    <string name="rt_action_more">עוד 30 שנ׳</string>
+    <string name="rt_action_less">פחות 15 שנ׳</string>
+    <string name="rt_action_end">סיום מנוחה</string>
+    <string name="rt_action_resume">המשך</string>
+    <string name="rt_pill_more">עוד 30</string>
+    <string name="rt_paused">בהשהיה</string>
+    <string name="rt_ch_countdown">טיימר מנוחה</string>
+    <string name="rt_ch_countdown_desc">ספירת המנוחה וכפתורים. בלי צליל.</string>
+
+    <!-- Live activity (7404 / 7405) -->
+    <string name="la_title_paused">%1$s · בהשהיה</string>
+    <string name="la_text_started">התחלה %1$s</string>
+    <string name="la_text_active">זמן פעיל %1$s</string>
+    <string name="la_pill_pause">השהיה</string>
+    <string name="la_pill_resume">המשך</string>
+    <string name="la_action_end">סיום</string>
+    <string name="la_check_title">הפעילות עדיין נמשכת?</string>
+    <string name="la_check_text">%1$s · כבר %2$s</string>
+    <string name="la_dur_min">%1$d דק׳</string>
+    <string name="la_dur_2h">שעתיים</string>
+    <string name="la_dur_h">%1$d שעות</string>
+    <string name="la_ch">פעילות חיה</string>
+    <string name="la_ch_desc">הכרטיס של פעילות שרצה עכשיו: זמן פעיל, השהיה וסיום. בלי צליל.</string>
+    <string name="la_ch_check">בדיקת פעילות</string>
+    <string name="la_ch_check_desc">שאלה אחת כשפעילות נמשכת הרבה יותר מהרגיל</string>
 </resources>

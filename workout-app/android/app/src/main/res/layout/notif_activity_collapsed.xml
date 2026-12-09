@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The live activity's collapsed row (docs/V3-WORKOUT-UX.md §4.16): the same 48 dp layout as the
+     workout card (hero, two lines, one pill), so pausing at a traffic light is wake + one tap. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="48dp">
+
+    <include layout="@layout/notif_workout_collapsed" />
+</FrameLayout>

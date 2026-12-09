@@ -1,48 +1,126 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Workout notification, collapsed content (DecoratedCustomViewStyle, Android 7-15).
-     Direction is set at runtime from the app language (setLayoutDirection on ws_root). -->
+<!-- The CLASSIC collapsed row, 48 dp (docs/V3-WORKOUT-UX.md §4.4, owner directive): the hero at
+     the start, two lines, and a 48 dp tall pill of at least 96 dp at the end. Text is sized in dp,
+     so a 1.3x or 2x font scale cannot overflow the row. The direction is set at run time from the
+     plan's language (setLayoutDirection on ws_root); times stay LTR (B7). Also the live activity's
+     and the rest timer's collapsed row. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/ws_root"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="48dp"
+    android:background="@drawable/bg_card_rest"
+    android:gravity="center_vertical"
     android:layoutDirection="locale"
-    android:orientation="vertical">
+    android:orientation="horizontal"
+    android:paddingStart="10dp">
+
+    <FrameLayout
+        android:id="@+id/ws_hero_box"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+
+        <Chronometer
+            android:id="@+id/ws_hero_chrono"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFeatureSettings="tnum"
+            android:includeFontPadding="false"
+            android:layoutDirection="ltr"
+            android:singleLine="true"
+            android:textColor="@color/ws_on_card"
+            android:textDirection="ltr"
+            android:textSize="28dp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/ws_hero_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="none"
+            android:fontFeatureSettings="tnum"
+            android:includeFontPadding="false"
+            android:maxWidth="72dp"
+            android:singleLine="true"
+            android:textColor="@color/ws_on_card"
+            android:textDirection="firstStrong"
+            android:textSize="28dp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+    </FrameLayout>
 
     <LinearLayout
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:layout_marginStart="6dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
 
         <TextView
             android:id="@+id/ws_title"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:ellipsize="end"
-            android:gravity="start"
+            android:includeFontPadding="false"
             android:singleLine="true"
             android:textAlignment="viewStart"
-            android:textAppearance="@android:style/TextAppearance.Material.Notification.Title" />
+            android:textColor="@color/ws_on_card"
+            android:textSize="14dp"
+            android:textStyle="bold" />
 
-        <Chronometer
-            android:id="@+id/ws_chrono"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:fontFeatureSettings="tnum"
-            android:singleLine="true"
-            android:textAppearance="@android:style/TextAppearance.Material.Notification.Title"
-            android:textDirection="ltr" />
+            android:layout_marginTop="2dp"
+            android:orientation="horizontal">
+
+            <Chronometer
+                android:id="@+id/ws_line_chrono"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:fontFeatureSettings="tnum"
+                android:includeFontPadding="false"
+                android:layoutDirection="ltr"
+                android:singleLine="true"
+                android:textColor="@color/ws_on_card"
+                android:textDirection="ltr"
+                android:textSize="12dp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/ws_line"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:textAlignment="viewStart"
+                android:textColor="@color/ws_on_card"
+                android:textSize="12dp" />
+        </LinearLayout>
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/ws_line"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:ellipsize="end"
-        android:gravity="start"
-        android:singleLine="true"
-        android:textAlignment="viewStart"
-        android:textAppearance="@android:style/TextAppearance.Material.Notification" />
+    <FrameLayout
+        android:id="@+id/ws_pill_box"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:layout_marginStart="6dp"
+        android:background="@drawable/bg_pill_fill"
+        android:minWidth="96dp">
+
+        <TextView
+            android:id="@+id/ws_pill"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:singleLine="true"
+            android:textColor="@color/ws_card_rest"
+            android:textSize="16dp"
+            android:textStyle="bold" />
+    </FrameLayout>
 </LinearLayout>

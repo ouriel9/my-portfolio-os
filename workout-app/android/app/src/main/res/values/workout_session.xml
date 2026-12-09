@@ -1,36 +1,152 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Live-workout notification (WorkoutNotifications). English default; Hebrew in values-iw.
-     The language follows the app (the session plan's locale), not the system. -->
+<!-- The workout card, the rest-end alert, the rest timer and the live activity, English
+     (docs/V3-WORKOUT-UX.md §4.20). Rules B1-B10 (§4.19): no bidi controls in these strings, a
+     no-break space between a number and its unit; the exercise name is always last. -->
 <resources>
-    <string name="ws_channel_session">Active workout</string>
-    <string name="ws_channel_session_desc">Current set, rest countdown and workout controls</string>
-    <string name="ws_channel_quiet">Rest over (while Spotter is open)</string>
-    <string name="ws_channel_quiet_desc">A quiet notice when rest ends while Spotter is on screen, so a connected watch gets it too</string>
+    <!-- Channels -->
+    <string name="ws_ch_session">Active workout</string>
+    <string name="ws_ch_session_desc">The workout card: rest, next set and buttons. No sound.</string>
+    <string name="ws_channel_quiet">Rest finished (while the app is open)</string>
+    <string name="ws_channel_quiet_desc">A silent notice when rest ends while the app is on screen, so a connected watch gets it too</string>
 
-    <string name="ws_set_n">Set %1$s</string>
-    <string name="ws_warmup_n">Warm-up %1$s</string>
-    <string name="ws_seconds">%1$s s</string>
-    <string name="ws_load_reps">%1$s × %2$s</string>
-    <string name="ws_progress">Exercise %1$s · %2$s</string>
-    <string name="ws_sets_done">Sets %1$s</string>
-    <string name="ws_rest_title">Rest · %1$s</string>
-    <string name="ws_next">Next: %1$s</string>
-    <string name="ws_done_title">All sets logged</string>
-    <string name="ws_done_text">Tap to open and finish the workout</string>
-    <string name="ws_ended_title">Workout ended</string>
-    <string name="ws_ended_text">Tap to open and save the workout</string>
+    <!-- Expanded (LIVE and the CLASSIC expanded view) -->
+    <string name="ws_title_rest">Next: set %1$s · %2$s</string>
+    <string name="ws_title_rest_new">Next: %1$s</string>
+    <string name="ws_text_rest_new">%1$s · set %2$s</string>
+    <plurals name="ws_text_logged">
+        <item quantity="one">1 rep logged · %2$s</item>
+        <item quantity="other">%1$d reps logged · %2$s</item>
+    </plurals>
+    <string name="ws_text_logged_time">%1$s logged · %2$s</string>
+    <string name="ws_text_pr">New record · %1$s · %2$s</string>
+    <plurals name="ws_text_more_reps">
+        <item quantity="one">One rep more than last time · %2$s</item>
+        <item quantity="other">%1$d more reps than last time · %2$s</item>
+    </plurals>
+    <string name="ws_text_more_kg">%1$s kg more than last time · %2$s</string>
+    <string name="ws_title_go">Now: set %1$s · %2$s</string>
+    <string name="ws_title_go_last">Now: last set %1$s · %2$s</string>
+    <string name="ws_title_go_new">Now: %1$s</string>
+    <string name="ws_text_go_late">Rest over · %1$s</string>
+    <string name="ws_text_go_since">since the rest ended · %1$s</string>
+    <string name="ws_text_go_started">since the set began · %1$s</string>
+    <string name="ws_text_go_started_live">Set started · %1$s</string>
+    <string name="ws_text_go_superset">Superset · %1$s · straight on · %2$s</string>
+    <string name="ws_text_go_drop">Drop set · straight on · %1$s</string>
+    <string name="ws_text_intro">%1$s · set %2$s</string>
+    <string name="ws_superset_prefix">Superset · %1$s</string>
+    <string name="ws_title_hold_go">Now: hold %1$s · %2$s</string>
+    <string name="ws_title_hold_next">Next: hold %1$s · %2$s</string>
+    <string name="ws_title_hold">Hold %1$s · %2$s</string>
+    <string name="ws_text_hold">Target %1$s</string>
+    <string name="ws_text_next_side">Next: %1$s</string>
+    <string name="ws_title_done">Workout complete · %1$d sets</string>
+    <string name="ws_title_done_pr1">Workout complete · %1$d sets · 1 record</string>
+    <string name="ws_title_done_prn">Workout complete · %1$d sets · %2$d records</string>
+    <string name="ws_title_done_skips">Workout over · %1$d of %2$d sets</string>
+    <string name="ws_text_done_week">Workout %1$s this week · %2$s min</string>
+    <string name="ws_text_done_week_n">Workout %1$d this week · %2$s min</string>
+    <string name="ws_text_done_time">%1$s min</string>
+    <string name="ws_big_done">Tap to save and rate the effort</string>
+    <string name="ws_title_saved">Workout saved · %1$s</string>
+    <string name="ws_saved_sets">%1$d sets</string>
+    <string name="ws_saved_sets_pr1">%1$d sets · 1 record</string>
+    <string name="ws_saved_sets_prn">%1$d sets · %2$d records</string>
+    <string name="ws_text_saved">Rate the effort next time Spotter opens</string>
+    <string name="ws_sub_progress">Exercise %1$s · %2$s sets</string>
+    <string name="ws_sub_hr">♥ %1$d · %2$s</string>
+    <string name="ws_sub_norec">Watch not recording · %1$s</string>
+    <string name="ws_ord_1">1</string>
+    <string name="ws_ord_2">2</string>
+    <string name="ws_ord_3">3</string>
+    <string name="ws_ord_4">4</string>
+    <string name="ws_ord_5">5</string>
+    <string name="ws_ord_6">6</string>
+    <string name="ws_ord_7">7</string>
 
-    <string name="ws_chip_working">SET</string>
-    <string name="ws_chip_rest">REST</string>
-    <string name="ws_chip_ready">NEXT</string>
-    <string name="ws_chip_done">DONE</string>
+    <!-- Loads -->
+    <string name="ws_load">%1$s × %2$s</string>
+    <string name="ws_bodyweight">Bodyweight</string>
+    <string name="ws_load_assist">\u2212%1$s</string>
+    <string name="ws_load_added">+%1$s</string>
+    <string name="ws_unit_kg">kg</string>
+    <string name="ws_unit_lb">lb</string>
 
-    <string name="ws_action_finish">Finish set</string>
-    <string name="ws_action_start">Start set</string>
-    <string name="ws_action_plus">+%1$ds</string>
+    <!-- Collapsed (the CLASSIC 48 dp row): the changing fact first -->
+    <string name="ws_c_rest_title">%1$s · set %2$s</string>
+    <string name="ws_c_logged">Set %1$d logged · %2$d reps</string>
+    <string name="ws_c_logged_one">Set %1$d logged · 1 rep</string>
+    <string name="ws_c_logged_time">Set %1$d logged · %2$s</string>
+    <string name="ws_c_logged_pr">Set %1$d logged · new record</string>
+    <plurals name="ws_c_logged_more">
+        <item quantity="one">Set %1$d logged · 1 more rep</item>
+        <item quantity="other">Set %1$d logged · %2$d more reps</item>
+    </plurals>
+    <string name="ws_c_logged_kg">Set %1$d logged · %2$s kg more</string>
+    <string name="ws_c_norec">Watch not recording</string>
+    <string name="ws_c_go_title">Now: set %1$s</string>
+    <string name="ws_c_go_since">since the rest ended</string>
+    <string name="ws_c_go_started">since the set began</string>
+    <string name="ws_c_superset">Superset · straight on</string>
+    <string name="ws_c_drop">Drop set · straight on</string>
+    <string name="ws_c_set">Set %1$s</string>
+
+    <!-- Pill, chip and actions (B6: no bidi controls) -->
+    <string name="ws_pill_log">✓ Set %1$d</string>
+    <string name="ws_pill_undo">↶ Undo</string>
+    <string name="ws_pill_hold_start">▶ Hold %1$d</string>
+    <string name="ws_pill_hold_end">■ End</string>
+    <string name="ws_label_hold">Hold</string>
+    <string name="ws_chip_go">Set %1$d</string>
+    <string name="ws_chip_hold">Hold %1$d</string>
+    <string name="ws_action_log">✓ Set %1$d done</string>
+    <plurals name="ws_action_log_fewer">
+        <item quantity="one">✓ Only 1 rep</item>
+        <item quantity="other">✓ Only %1$d reps</item>
+    </plurals>
+    <string name="ws_action_reps">Set %1$d: only %2$d</string>
+    <string name="ws_action_weight">%1$s kg</string>
+    <string name="ws_action_weight_lb">%1$s lb</string>
+    <string name="ws_action_more">+30 s</string>
+    <string name="ws_action_undo_set">↶ Undo set %1$d</string>
+    <string name="ws_action_hold_start">▶ Hold %1$d</string>
+    <string name="ws_action_hold_end">■ End hold</string>
+    <string name="ws_action_pause">Pause</string>
+    <string name="ws_action_resume">Resume</string>
     <string name="ws_action_skip">Skip</string>
-    <string name="ws_action_undo">Undo</string>
+    <string name="ws_action_save">Save</string>
+    <string name="ws_action_undo_last">↶ Undo last set</string>
+    <string name="ws_alert_text">Rest over · %1$s</string>
 
-    <string name="ws_alert_title">Rest over · %1$s</string>
-    <string name="ws_alert_title_plain">Rest over</string>
+    <!-- Rest-timer tool (7301 / 7302) -->
+    <string name="rt_title">Rest · %1$s</string>
+    <string name="rt_title_plain">Rest</string>
+    <string name="rt_text">Next: set %1$s · %2$s</string>
+    <string name="rt_over_title">Rest over</string>
+    <string name="rt_over_text">Set %1$s · %2$s</string>
+    <string name="rt_action_more">+30 s</string>
+    <string name="rt_action_less">−15 s</string>
+    <string name="rt_action_end">End rest</string>
+    <string name="rt_action_resume">Resume</string>
+    <string name="rt_pill_more">+30</string>
+    <string name="rt_paused">Paused</string>
+    <string name="rt_ch_countdown">Rest timer</string>
+    <string name="rt_ch_countdown_desc">The rest countdown and buttons. No sound.</string>
+
+    <!-- Live activity (7404 / 7405) -->
+    <string name="la_title_paused">%1$s · Paused</string>
+    <string name="la_text_started">Started %1$s</string>
+    <string name="la_text_active">Active %1$s</string>
+    <string name="la_pill_pause">Pause</string>
+    <string name="la_pill_resume">Resume</string>
+    <string name="la_action_end">End</string>
+    <string name="la_check_title">Still going?</string>
+    <string name="la_check_text">%1$s · %2$s so far</string>
+    <string name="la_dur_min">%1$d min</string>
+    <string name="la_dur_2h">2 h</string>
+    <string name="la_dur_h">%1$d h</string>
+    <string name="la_ch">Live activity</string>
+    <string name="la_ch_desc">The card of an activity in progress: active time, pause and end. No sound.</string>
+    <string name="la_ch_check">Activity check</string>
+    <string name="la_ch_check_desc">One question when an activity runs much longer than usual</string>
 </resources>

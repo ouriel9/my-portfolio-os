@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Expanded primary button: filled ink, card-coloured label (12:1 on yellow, 8:1 on green). The ripple is the pressed state (RemoteViews inflate it like any drawable). -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/ws_ripple_on_ink">
+    <item android:id="@android:id/mask">
+        <shape android:shape="rectangle">
+            <solid android:color="#FFFFFFFF" />
+            <corners android:radius="18dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/ws_btn_ink" />
+            <corners android:radius="18dp" />
+        </shape>
+    </item>
+</ripple>
