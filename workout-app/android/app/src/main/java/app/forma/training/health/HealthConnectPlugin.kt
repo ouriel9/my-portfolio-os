@@ -163,6 +163,8 @@ class HealthConnectPlugin : Plugin() {
     @ActivityCallback
     private fun onPermissionsResult(call: PluginCall?, result: ActivityResult) {
         if (call == null) return
+        // startActivityForResult saved the call on the bridge; this is its only answer.
+        bridge.releaseCall(call)
         run(call) {
             // Read the grants back rather than trusting the result intent: a partial grant, or one the
             // lifter changed earlier, is reported the same way.
@@ -328,7 +330,7 @@ class HealthConnectPlugin : Plugin() {
                 var token: String? = null
                 var pages = 0
                 do {
-                    val res = client.readRecords(ReadRecordsRequest(HeartRateRecord::class, range, garmin, true, PAGE_SIZE, token))
+                    val res = client.readRecords(ReadRecordsRequest(HeartRateRecord::class, range, garmin, true, HR_PAGE_SIZE, token))
                     for (rec in res.records) records.add(rec.samples.map { HealthConnectRules.Sample(it.time.toEpochMilli(), it.beatsPerMinute) })
                     token = res.pageToken?.takeIf { it.isNotEmpty() }
                     pages++
@@ -381,9 +383,15 @@ class HealthConnectPlugin : Plugin() {
     }
 
     private companion object {
-        /** Records per page (the client's default is 1000; smaller pages keep each bridge message small). */
+        /** Sessions per page (the client's default is 1000; smaller pages keep each bridge message small). */
         const val PAGE_SIZE = 100
-        /** Heart-rate pages per session: Garmin writes one record per few minutes, so this is hours. */
+        /**
+         * Heart-rate records per page: the client's default. How Garmin splits a session's heart rate
+         * into records is not known [device]; at one reading per record a 100-record page would end a
+         * 1 Hz series after 83 minutes (50 pages). The readings go back to JS in one message either way.
+         */
+        const val HR_PAGE_SIZE = 1000
+        /** Heart-rate pages per session: 50 000 records, over 13 hours even at one reading each. */
         const val MAX_HR_PAGES = 50
     }
 }

@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Button
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -20,10 +21,14 @@ import app.forma.training.R
 class HealthPermissionsRationaleActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Transparent system bars with icons that follow the light / dark theme. Without it, Android
+        // 15+ (edge to edge for targetSdk 35+) keeps light status bar icons on the light background,
+        // where the clock and battery disappear.
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContentView(R.layout.hc_rationale)
 
-        // Edge to edge (targetSdk 35+): keep the text and buttons clear of the system bars.
+        // Keep the text and buttons clear of the system bars.
         val root = findViewById<android.view.View>(R.id.hc_rationale_root)
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
