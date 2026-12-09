@@ -1061,6 +1061,7 @@ Java file to 7400–7499).
 | 7301 | the rest-timer tool's countdown | `RestTimerNotifications` |
 | **7404** | the live-activity card (new; the critique's 7501 is outside every block) | `LiveActivityNotifications` (new) |
 | **7405** | "Still going?" (new) | `LiveActivityNotifications` |
+| 7406 | the service's placeholder when a start raced the save (shown and removed at once under its own id, so the SAVED card on 7401 stays) | `WorkoutSessionService` / `WorkoutNotifications` |
 
 **Request codes.**
 - 7420–7428 and 7430–7431 exist today (`REQ_PLUS` 7424, `REQ_SKIP` 7425, `REQ_UNDO` 7426, `REQ_ALARM` 7430).

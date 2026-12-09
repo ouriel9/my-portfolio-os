@@ -48,6 +48,11 @@ final class WorkoutNotifications {
     private static final String TAG = "SpotterCard";
 
     static final int ID_ONGOING = 7401;
+    /**
+     * The service's placeholder for a start that raced the end of the workout: its own id, so its
+     * removal (STOP_FOREGROUND_REMOVE) never takes the SAVED card on {@link #ID_ONGOING} with it.
+     */
+    static final int ID_PLACEHOLDER = 7406;
     /** Same id as the rest timer's "rest over" notification (RestTimerNotifications.ID_FINISHED). */
     static final int ID_ALERT = RestTimerNotifications.ID_FINISHED;
 

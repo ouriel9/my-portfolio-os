@@ -2,6 +2,7 @@ package app.forma.training;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -368,6 +369,23 @@ public class WorkoutSessionTest {
         assertEquals("s1", idle.get("ls"));
         assertEquals("save", idle.get("le"));
         assertTrue(WorkoutSession.isSaved(null) || h.prefs.getBoolean("pendingSave", false));
+    }
+
+    @Test
+    public void aServiceStartThatRacesTheSaveRemovesOnlyItsPlaceholder() throws Exception {
+        // startForegroundService() ran (a press on DONE), then the save came before onStartCommand
+        walkToDone();
+        h.forget();
+        WorkoutSession.pressFromCard(null, WorkoutCopy.C_SAVE, null, "save", null, null, false, "s1");
+        assertEquals("SAVED card", 1, h.saved);
+        int savedId = h.posted.get(h.posted.size() - 1);
+        assertEquals(WorkoutNotifications.ID_ONGOING, savedId);
+        assertFalse("the service gets nothing to show", h.serviceRunning);
+        // onStartCommand: the placeholder goes up and is removed (STOP_FOREGROUND_REMOVE) under its own id
+        int fgs = WorkoutSessionService.foregroundId(true);
+        assertEquals(WorkoutNotifications.ID_PLACEHOLDER, fgs);
+        assertNotEquals("removing the placeholder leaves the SAVED card", savedId, fgs);
+        assertEquals("a live card stays the service's own", WorkoutNotifications.ID_ONGOING, WorkoutSessionService.foregroundId(false));
     }
 
     @Test

@@ -111,11 +111,12 @@ public class WorkoutSessionService extends Service {
         // shown for a moment and removed right away.
         boolean ended = n == null;
         if (ended) n = WorkoutNotifications.placeholder(this);
+        int id = foregroundId(ended);
         try {
             if (Build.VERSION.SDK_INT >= 34) {
-                startForeground(WorkoutNotifications.ID_ONGOING, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+                startForeground(id, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
             } else {
-                startForeground(WorkoutNotifications.ID_ONGOING, n);
+                startForeground(id, n);
             }
         } catch (RuntimeException e) {
             // e.g. a sticky restart after process death while Spotter is in the background (12+): the
@@ -134,6 +135,15 @@ public class WorkoutSessionService extends Service {
         }
         running = true;
         return START_STICKY;
+    }
+
+    /**
+     * The id the service starts in the foreground with: the card's, or the placeholder's own when the
+     * workout ended (was saved) before onStartCommand, so removing the placeholder leaves the SAVED
+     * card on {@link WorkoutNotifications#ID_ONGOING} in place.
+     */
+    static int foregroundId(boolean ended) {
+        return ended ? WorkoutNotifications.ID_PLACEHOLDER : WorkoutNotifications.ID_ONGOING;
     }
 
     @Override
