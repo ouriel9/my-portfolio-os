@@ -322,9 +322,10 @@ function SlotEditor({
         <IconButton label={t.moveDown} icon={<ArrowDownIcon />} size="sm" disabled={last} onClick={() => onChange(moveSlot(routine, slot.id, 1))} />
         <IconButton label={t.remove} icon={<TrashIcon />} size="sm" onClick={() => onChange(removeSlot(routine, slot.id))} />
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col gap-2">
         <span className="text-label text-ink-2">{t.holdSec}</span>
         <Stepper
+          className="w-full"
           size="md"
           label={t.holdSec}
           value={slotHoldSec(slot, item)}
@@ -350,9 +351,10 @@ function SlotEditor({
         </div>
       )}
       {hasPnf(slot.exerciseId) && (
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-col gap-2">
           <span className="text-label text-ink-2">{t.pnfCycles}</span>
           <Stepper
+            className="w-full"
             size="md"
             label={t.pnfCycles}
             value={slot.pnfCycles ?? 0}

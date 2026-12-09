@@ -31,7 +31,7 @@ export function StretchingSettings() {
     <>
       <ListGroup title={t.settingsGroup} footer={t.settingsFooter}>
         <ListRow icon={<PersonSimpleTaiChiIcon />} label={t.openScreen} href={routes.stretching} />
-        <ListRow label={t.settingsHand} detail={s.dominantHand ? t[s.dominantHand] : t.settingsNotAsked} onClick={() => setPicker('hand')} />
+        <ListRow label={t.settingsHand} detail={s.dominantHand ? t[s.dominantHand] : t.settingsNotAsked} onClick={() => setPicker('hand')} chevron />
         <ListRow
           label={t.settingsBackhand}
           detail={s.backhand ? (s.backhand === 'one' ? t.one : t.two) : t.settingsNotAsked}

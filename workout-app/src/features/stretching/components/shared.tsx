@@ -22,11 +22,11 @@ export function DoseText({ dose }: { dose: Dose }) {
     case 'extra':
       return <Interp text={t.doseExtra} values={{ n, r: <Num value={dose.r} /> }} />
     case 'only':
-      return <Interp text={t.doseOnly} values={{ n, side: t.side.dominant }} />
+      return <Interp text={t.doseOnly} values={{ n, side: t.side.dominant.toLowerCase() }} />
     case 'pnf':
       return <Interp text={t.dosePnf} values={{ n, c: <Num value={dose.c} /> }} />
     case 'pnfOnly':
-      return <Interp text={t.dosePnfOnly} values={{ c: <Num value={dose.c} />, side: t.side.dominant }} />
+      return <Interp text={t.dosePnfOnly} values={{ c: <Num value={dose.c} />, side: t.side.dominant.toLowerCase() }} />
   }
 }
 

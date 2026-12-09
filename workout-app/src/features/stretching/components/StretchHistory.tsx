@@ -105,7 +105,8 @@ export function CoolDownFold({ sessions }: { sessions: readonly SessionLike[] })
           >
             <PersonSimpleTaiChiIcon aria-hidden size={14} className="shrink-0" />
             <span className="min-w-0 break-words">
-              {t.historyAfter}: {s.title || t.sessionOfRoutine}
+              <span className="sr-only">{t.historyAfter}: </span>
+              {s.title || t.sessionOfRoutine}
             </span>
             {s.endedAt != null && <Duration seconds={Math.max(0, (s.endedAt - s.startedAt) / 1000)} format="minutes" />}
           </Link>
