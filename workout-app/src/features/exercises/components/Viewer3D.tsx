@@ -9,9 +9,11 @@
  *     registered clip frozen at t = 0, always with the exercise's muscles lit;
  *  3. otherwise nothing ('none').
  */
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { DemoCanvas, type AnatomyHit, type AnatomyMode, type CameraPreset } from '@/demo3d/DemoCanvas'
 import { getClip, listClipIds } from '@/demo3d/clips/registry'
+import { framingFor, workedDefs } from '@/demo3d/anatomy/focus'
+import { presetAngles } from '@/demo3d/scene/fit'
 import type { MuscleId } from '@/core/types'
 import type { RegionalWorkMap } from '@/data/anatomy/workMap'
 
@@ -77,6 +79,22 @@ export default function Viewer3D({
     onStatus(clipFailed && status === 'clip' ? 'fallback' : status)
   }, [status, clipFailed, onStatus])
 
+  // Muscles and Work map frame the worked muscles (a fibre or a level must read on a 360 px phone);
+  // clay keeps the clip's own framing. A clip that throws keeps its framing too.
+  const mapForClip = status === 'clip' && !clipFailed ? workMap : null
+  // the muscle lists arrive as fresh arrays each render: their contents are the key
+  const primaryKey = primary.join(',')
+  const worked = useMemo(() => workedDefs(mapForClip, primaryKey ? (primaryKey.split(',') as MuscleId[]) : []), [mapForClip, primaryKey])
+  const focus = useMemo(() => {
+    if (anatomy === 'clay' || !id) return null
+    const clip = getClip(id)
+    try {
+      return clip ? framingFor(clip, worked, presetAngles(preset, clip.camera)) : null
+    } catch {
+      return null
+    }
+  }, [anatomy, id, worked, preset])
+
   if (!id) return null
   return (
     <DemoCanvas
@@ -85,6 +103,7 @@ export default function Viewer3D({
       speed={speed}
       t={status === 'fallback' ? 0 : undefined}
       cameraPreset={preset}
+      focus={focus}
       resetKey={reframe}
       active={active}
       highlight={{ primary, secondary }}
@@ -95,7 +114,7 @@ export default function Viewer3D({
       onReady={onReady}
       anatomy={anatomy}
       // the fallback stance is not the exercise's clip: its map would not match (§8.2 rule 3)
-      workMap={status === 'clip' && !clipFailed ? workMap : null}
+      workMap={mapForClip}
       showReasoningSplits={showReasoningSplits}
       onFigureTap={anatomy === 'clay' ? undefined : onFigureTap}
     />

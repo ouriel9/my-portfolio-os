@@ -11,7 +11,8 @@
  *
  * Extra params: w, h (canvas px), bg (CSS colour or 'transparent'), hl=0 (no
  * muscle highlight), preset=<front|side|back|top|three-quarter>, speed.
- * Anatomy (dev/anatomy.tsx): anatomy=<clay|muscles|work>, debug=<uv|regions|fibre|slots>, loa=1, panel=0 (hide the readout)
+ * Anatomy (dev/anatomy.tsx): anatomy=<clay|muscles|work>, debug=<uv|regions|fibre|slots>, loa=1, panel=0 (hide the readout),
+ *   focus=1 (frame the worked muscles as the exercise viewer does in Muscles / Work map; hl= gives the primaries)
  * (lines of action + length readout), splits=1 (show reasoning splits); also on `sheet`.
  * Sets `window.__demoReady = true` once everything has rendered.
  */
@@ -30,6 +31,7 @@ import type { AnatomyDebug, AnatomyMode } from '../rig/mannequin-view'
 import type { SolvedPose } from '../rig/pose'
 import type { AnatomyHit } from '../anatomy/hit'
 import { AnatomyLines, AnatomyPanel } from './anatomy'
+import { framingFor, workedDefs } from '../anatomy/focus'
 
 declare global {
   interface Window {
@@ -161,6 +163,12 @@ function Single({ clipId }: { clipId: string }) {
   const pose = useRef<SolvedPose | null>(null)
   const [tap, setTap] = useState<AnatomyHit | null>(null)
   const workMap = useMemo(() => clipWorkMap(clipId), [clipId])
+  const focus = useMemo(() => {
+    const clip = getClip(clipId)
+    if (q.get('focus') !== '1' || !clip || !anatomyMode || anatomyMode === 'clay') return null
+    const angles = az !== undefined ? { azimuthDeg: az, elevationDeg: el ?? 10 } : presetAngles(preset, clip.camera)
+    return framingFor(clip, workedDefs(anatomyMode === 'work' ? workMap : null, highlightParam()?.primary ?? []), angles)
+  }, [clipId, workMap, az, el, preset])
   const onEvaluate = useCallback((e: EvaluatedFrame) => {
     pose.current = e.solved
     if (!live.current) return
@@ -191,6 +199,7 @@ function Single({ clipId }: { clipId: string }) {
         speed={num('speed') ?? 1}
         t={t}
         cameraPreset={preset}
+        focus={focus}
         view={az !== undefined ? { azimuthDeg: az, elevationDeg: el ?? 10 } : undefined}
         instantCamera={t !== undefined}
         cameraTarget={q.has('tx') ? [num('tx')!, num('ty')!, num('tz')!] : undefined}
