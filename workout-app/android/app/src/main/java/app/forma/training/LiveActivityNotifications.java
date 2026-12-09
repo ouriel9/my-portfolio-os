@@ -68,6 +68,8 @@ final class LiveActivityNotifications {
     private static final String PREFS = "spotter_live_activity";
     private static final String K_STATE = "state";
     private static final String K_QUEUE = "queue";
+    /** {@link #askedKey}: the question already asked; JS's start / update overwrite K_STATE, not this. */
+    private static final String K_ASKED = "asked";
     private static final Object LOCK = new Object();
 
     /** The cached activity (JS's {@code activityStart} / {@code activityUpdate} fields). */
@@ -173,7 +175,7 @@ final class LiveActivityNotifications {
         synchronized (LOCK) {
             State s = load(ctx);
             if (s != null && sid != null && !sid.isEmpty() && !s.sid.equals(sid)) return;
-            prefs(ctx).edit().remove(K_STATE).apply();
+            prefs(ctx).edit().remove(K_STATE).remove(K_ASKED).apply();
             cancel(ctx, ID_CARD);
             cancel(ctx, ID_CHECK);
             cancelCheck(ctx);
@@ -231,8 +233,25 @@ final class LiveActivityNotifications {
         synchronized (LOCK) {
             State s = load(ctx);
             if (s == null || sid == null || !s.sid.equals(sid)) return;
+            if (!shouldAsk(s.sid, s.checkAt, prefs(ctx).getString(K_ASKED, null))) return;
+            prefs(ctx).edit().putString(K_ASKED, askedKey(s.sid, s.checkAt)).apply();
             postCheck(ctx, s);
         }
+    }
+
+    /** The question asked for one activity at one checkAt. */
+    static String askedKey(String sid, long checkAt) {
+        return sid + "@" + checkAt;
+    }
+
+    /**
+     * "Still going?" is asked once per checkAt (§4.16). JS re-sends the same checkAt with every
+     * start (each app launch) and update (each pause or resume), and the boot path re-arms it; once
+     * that time has passed, re-arming fired the alarm at once and asked again after every pause,
+     * resume and app launch. A later checkAt (a new median) asks again.
+     */
+    static boolean shouldAsk(String sid, long checkAt, String asked) {
+        return checkAt > 0L && !askedKey(sid, checkAt).equals(asked);
     }
 
     /** After a reboot: the card and the check alarm come back. */
@@ -472,9 +491,9 @@ final class LiveActivityNotifications {
         return PendingIntent.getBroadcast(ctx, REQ_CHECK_ALARM, i, PendingIntent.FLAG_IMMUTABLE | flags);
     }
 
-    /** Inexact (no permission needed): "Still going?" at checkAt. */
+    /** Inexact (no permission needed): "Still going?" at checkAt, unless it was asked already. */
     private static void armCheck(Context ctx, State st) {
-        if (st.checkAt <= 0L) {
+        if (!shouldAsk(st.sid, st.checkAt, prefs(ctx).getString(K_ASKED, null))) {
             cancelCheck(ctx);
             return;
         }
