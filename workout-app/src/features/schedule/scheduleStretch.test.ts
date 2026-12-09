@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest'
 import { dayKey } from '@/core/dates'
 import type { Program, Session, StretchRoutine, WeekdayPlan } from '@/core/types'
-import { missedWorkout, routinesOnWeekday, scheduleWeek, stretchDay, trainedOn, weekProgress } from './schedule'
+import { activityClause, missedWorkout, routinesOnWeekday, scheduleWeek, stretchDay, trainedOn, weekProgress } from './schedule'
 
 const at = (y: number, m: number, d: number, h = 10) => new Date(y, m - 1, d, h).getTime()
 // 2026-12-06 is a Sunday.
@@ -103,6 +103,21 @@ describe('stretch slots in the week', () => {
   it('stretchDay is undefined with nothing planned and nothing done', () => {
     expect(stretchDay([routine('r', [3])], [], dayKey(MON), 1)).toBeUndefined()
     expect(stretchDay([routine('r', [1])], [], dayKey(MON), 1)).toEqual({ routineIds: ['r'], done: false })
-    expect(stretchDay([], [stretchSession(SUN)], dayKey(SUN), 0)).toEqual({ routineIds: [], done: true })
+    expect(stretchDay([], [stretchSession(SUN)], dayKey(SUN), 0)).toEqual({ routineIds: [], done: true, doneSec: [3600] })
+  })
+})
+
+describe('stretch sessions in the week\'s "+ n" clause (§6.3 phase 4)', () => {
+  const stretchFor = (startedAt: number, minutes: number) => ({ ...stretchSession(startedAt), endedAt: startedAt + minutes * 60_000 })
+  const tennis = [{ id: 't', type: 'tennis' as const, startedAt: MON, endedAt: MON + 90 * 60_000, durationSec: 90 * 60 }]
+
+  it('1 tennis (90 min) + 1 stretch session (19 min) = 2 activities, 109 min', () => {
+    const week = scheduleWeek(program, [stretchFor(TUE, 19)], WED, 0, {}, tennis, [routine('r', [2])])
+    expect(activityClause(week)).toEqual({ count: 2, totalSec: 109 * 60 })
+  })
+  it('counts each finished stretch session; an unfinished one and a week without any add nothing', () => {
+    const week = scheduleWeek(program, [stretchFor(TUE, 10), stretchFor(TUE + 3_600_000, 5), { ...stretchSession(WED), endedAt: null }], WED, 0, {}, undefined, [])
+    expect(activityClause(week)).toEqual({ count: 2, totalSec: 15 * 60 })
+    expect(activityClause(scheduleWeek(program, [], WED, 0, {}, undefined, []))).toEqual({ count: 0, totalSec: 0 })
   })
 })

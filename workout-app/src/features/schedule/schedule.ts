@@ -275,6 +275,8 @@ export interface StretchDay {
   routineIds: ID[]
   /** A finished stretch session started that day (by any routine, planned or not). Never "missed". */
   done: boolean
+  /** Present when `done`: each finished stretch session's length in seconds (endedAt − startedAt), for the week's "+ n" clause. */
+  doneSec?: number[]
 }
 
 type RoutineDays = Pick<StretchRoutine, 'id' | 'days' | 'hidden'>
@@ -291,8 +293,11 @@ export function stretchDay(
   weekday: WeekdayIndex,
 ): StretchDay | undefined {
   const routineIds = routinesOnWeekday(routines, weekday)
-  const done = trainedOn(sessions, day, 'stretch')
-  return routineIds.length || done ? { routineIds, done } : undefined
+  const doneSec = sessions
+    .filter((x) => x.endedAt != null && isStretch(x) && dayKey(x.startedAt) === day)
+    .map((x) => Math.max(0, Math.round(((x.endedAt as number) - x.startedAt) / 1000)))
+  const done = doneSec.length > 0
+  return routineIds.length || done ? { routineIds, done, ...(done ? { doneSec } : {}) } : undefined
 }
 
 /* ───────────────────────── Activities beside the plan (v3, §6.3) ───────────────────────── */
@@ -339,17 +344,25 @@ export function activitiesOn(activities: ReadonlyArray<ActivityLike> | undefined
 
 /**
  * The "+ n" clause after "N/M workouts this week" (§6.3, §10.1 row 6): finished stand-alone
- * activities of the given days and their total moving time. `count` 0 = no clause.
+ * activities of the given days and their total moving time, plus each finished stretch session
+ * ("a stretch session adds to the '+ n' clause", §6.3 phase 4) with its length. `count` 0 = no clause.
  */
-export function activityClause(days: ReadonlyArray<{ activities?: readonly ActivityRef[] }>): { count: number; totalSec: number } {
+export function activityClause(
+  days: ReadonlyArray<{ activities?: readonly ActivityRef[]; stretch?: Pick<StretchDay, 'doneSec'> }>,
+): { count: number; totalSec: number } {
   let count = 0
   let totalSec = 0
-  for (const d of days)
+  for (const d of days) {
     for (const a of d.activities ?? [])
       if (!a.live) {
         count++
         totalSec += Math.max(0, a.durationSec)
       }
+    for (const sec of d.stretch?.doneSec ?? []) {
+      count++
+      totalSec += Math.max(0, sec)
+    }
+  }
   return { count, totalSec }
 }
 

@@ -52,7 +52,7 @@ export function useActivityDayLabel() {
 }
 
 /** "ועוד 2 פעילויות (2 שע׳ 10 דק׳)"; null without finished activities. */
-export function ActivityClause({ days }: { days: ReadonlyArray<{ activities?: readonly ActivityRef[] }> }) {
+export function ActivityClause({ days }: { days: Parameters<typeof activityClause>[0] }) {
   const t = useStrings(activityStrings)
   const { locale } = useL()
   const { count, totalSec } = activityClause(days)
