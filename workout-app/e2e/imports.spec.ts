@@ -163,6 +163,11 @@ test.describe('imports from Garmin', () => {
     const row = page.getByRole('link', { name: /ייבוא מ-Garmin דרך Health Connect/ })
     await expect(row).toContainText('מחובר · ייבוא אחרון ממש עכשיו')
     await expect(row).toContainText('נכנסים אוטומטית: ריצה, הליכון, טניס')
+    // W3-A10 (row 22): the Health Connect row, the auto types and the file row live in "שעון ושליטה".
+    const watchGroup = page.getByRole('region', { name: 'שעון ושליטה' })
+    await expect(watchGroup.getByRole('link', { name: /ייבוא מ-Garmin דרך Health Connect/ })).toContainText('נכנסים אוטומטית')
+    await expect(watchGroup.getByRole('button', { name: /ייבוא קובץ FIT או ZIP/ })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'ייבוא מ-Garmin', exact: true })).toHaveCount(0)
 
     // History: the generic workout asks for its type, then is added.
     await page.goto('./#/history')
@@ -278,7 +283,7 @@ test.describe('imports from Garmin', () => {
     // Settings' file row opens the picker at once.
     await page.goto('./#/settings')
     const chooser = page.waitForEvent('filechooser')
-    await page.getByRole('button', { name: /ייבוא קובץ FIT או ZIP/ }).click()
+    await page.getByRole('region', { name: 'שעון ושליטה' }).getByRole('button', { name: /ייבוא קובץ FIT או ZIP/ }).click()
     await (await chooser).setFiles({ name: 'morning-run.fit', mimeType: 'application/octet-stream', buffer: Buffer.from(fitRun(start, 35, 6200)) })
     await expect(toastText(page, 'נוספה פעילות אחת מ-Garmin')).toBeVisible()
 

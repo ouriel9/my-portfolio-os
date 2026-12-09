@@ -9,6 +9,11 @@ import { setSettings, useSettings } from '@/app/settings'
 import type { Locale, StartMode } from '@/core/types'
 import { useStrings } from '@/i18n'
 import { useWatchAppStatus } from '@/features/focus/useFocusLive'
+import { GarminImportRows } from '@/features/imports/components/GarminImportSection'
+import { useFileImport } from '@/features/imports/components/shared'
+import { useHcStatus } from '@/features/imports/hooks'
+import { isOldAndroid } from '@/features/imports/status'
+import { importStrings } from '@/features/imports/strings'
 import { getWatchMetrics } from '@/native/watchMetrics'
 import { getWorkoutSession, type GarminStatus } from '@/native/workoutSession'
 import { ArrowSquareOutIcon, CloudCheckIcon, HeartbeatIcon, PlayIcon, TranslateIcon, VibrateIcon, WarningCircleIcon, WatchIcon } from '@/ui/icons'
@@ -80,10 +85,14 @@ export function WorkoutScreenRow() {
 
 export function WatchSection() {
   const t = useStrings(watchStrings)
+  const it = useStrings(importStrings)
   const s = useSettings()
   const bridge = getWorkoutSession()
   const native = bridge.available
   const status = useGarminStatus(s.garminEnabled)
+  // v3 (§10.2 row 22): the Garmin import rows belong to this group ("Watch and controls").
+  const file = useFileImport()
+  const { status: hc } = useHcStatus()
   const [langOpen, setLangOpen] = useState(false)
 
   const statusText = (st: GarminStatus | null): string => {
@@ -125,7 +134,7 @@ export function WatchSection() {
 
   return (
     <>
-      <ListGroup title={t.watch}>
+      <ListGroup title={t.watch} footer={isOldAndroid(hc) ? it.oldAndroid : undefined}>
         <ListRow
           icon={<WatchIcon />}
           label={t.garmin}
@@ -176,7 +185,9 @@ export function WatchSection() {
           chevron
           onClick={() => setLangOpen(true)}
         />
+        <GarminImportRows input={file} />
       </ListGroup>
+      {file.input}
       <ChoiceSheet<Locale>
         open={langOpen}
         onOpenChange={setLangOpen}

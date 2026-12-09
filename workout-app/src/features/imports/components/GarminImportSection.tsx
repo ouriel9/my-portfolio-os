@@ -4,15 +4,14 @@
  * the file row opens the FIT / ZIP picker at once. On Android 13 or lower a line says Garmin's sharing
  * needs Android 14 and points to the file route.
  *
- * `GarminImportRows` are the bare rows, for a group that holds the watch rows as well (row 22 puts
- * them under "Watch and controls"); `GarminImportSection` is the rows in their own group.
+ * `GarminImportRows` are the bare rows: row 22 puts them in the Settings group "Watch and controls"
+ * (`WatchSection`), after the watch rows.
  */
 import { routes } from '@/app/routes'
 import { useStrings } from '@/i18n'
 import { HeartbeatIcon, UploadSimpleIcon } from '@/ui/icons'
-import { ListGroup, ListRow } from '@/ui/List'
+import { ListRow } from '@/ui/List'
 import { useHcStatus, useImportCursor } from '../hooks'
-import { isOldAndroid } from '../status'
 import { importStrings } from '../strings'
 import { HcStatusText, useAutoLine, useFileImport, useHcState } from './shared'
 
@@ -45,20 +44,6 @@ export function GarminImportRows({ input }: { input: ReturnType<typeof useFileIm
         disabled={input.busy}
         onClick={input.pick}
       />
-    </>
-  )
-}
-
-export function GarminImportSection() {
-  const t = useStrings(importStrings)
-  const file = useFileImport()
-  const { status } = useHcStatus()
-  return (
-    <>
-      <ListGroup title={t.group} footer={isOldAndroid(status) ? t.oldAndroid : undefined}>
-        <GarminImportRows input={file} />
-      </ListGroup>
-      {file.input}
     </>
   )
 }
