@@ -9,6 +9,7 @@
  * Estimates (kcal, pace) are never stored: the catalog computes them on read.
  */
 import { db, type FormaDB } from './db'
+import type { MetaRow } from './migrations'
 import { uid } from './id'
 import type { Activity, ActivitySource, HeartRateSeries, ID } from './types'
 
@@ -213,6 +214,25 @@ export function liveElapsedSec(startedAt: number, pauses: LiveActivityState['pau
     if (to > from) paused += to - from
   }
   return Math.max(0, Math.floor((at - startedAt - paused) / 1000))
+}
+
+/**
+ * The live pauses on this device (meta `activity.live:*`). Meta is not in a backup, so the undo of
+ * a restore takes them before and puts them back after (`putLiveStates`), or a live activity would
+ * come back with its pauses counted as moving time.
+ */
+export async function liveStates(d: FormaDB = db): Promise<MetaRow[]> {
+  return d.meta.where('key').startsWith(activityLiveKey('')).toArray()
+}
+
+/** Puts back what `liveStates` took (only for activities that exist again). */
+export async function putLiveStates(rows: readonly MetaRow[], d: FormaDB = db): Promise<void> {
+  if (!rows.length) return
+  await d.transaction('rw', d.activities, d.meta, async () => {
+    const ids = new Set((await d.activities.filter((a) => a.endedAt == null).primaryKeys()) as ID[])
+    const keep = rows.filter((r) => ids.has(r.key.slice(activityLiveKey('').length)))
+    if (keep.length) await d.meta.bulkPut(keep)
+  })
 }
 
 /** True while the live activity is paused (its last pause is open). */

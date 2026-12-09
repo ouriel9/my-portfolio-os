@@ -13,7 +13,9 @@ import {
   isPaused,
   linkActivity,
   liveElapsedSec,
+  liveStates,
   moveSessionActivities,
+  putLiveStates,
   pauseActivity,
   restoreActivity,
   resumeActivity,
@@ -176,5 +178,26 @@ describe('a workout that disappears keeps its warm-ups, unlinked (§6.5)', () =>
     expect(await finishSession(s2.id, d)).toBeNull()
     expect((await d.activities.get(w2.id))!.sessionId).toBeNull()
     expect(await activitiesForSession(s2.id, d)).toEqual([])
+  })
+})
+
+describe("a restore's undo keeps the live pauses (meta is not in a backup)", () => {
+  it('takes the live rows and puts back only those whose activity is live again', async () => {
+    const a = await startActivity({ type: 'tennis' }, d, 0)
+    await pauseActivity(a.id, d, 10 * MIN)
+    await resumeActivity(a.id, d, 15 * MIN)
+    const rows = await liveStates(d)
+    expect(rows.map((r) => r.key)).toEqual([activityLiveKey(a.id)])
+    // What a restore does: the activity and its pauses go; the undo puts the activity back.
+    const snap = await deleteActivity(a.id, d)
+    await d.activities.put(snap!.activity)
+    expect(await d.meta.get(activityLiveKey(a.id))).toBeUndefined()
+    await putLiveStates(rows, d)
+    expect((await getLiveState(a.id, d)).pauses).toEqual([{ from: 10 * MIN, to: 15 * MIN }])
+    // An activity that is not live (or gone) gets no pauses row.
+    await d.meta.delete(activityLiveKey(a.id))
+    await d.activities.update(a.id, { endedAt: 20 * MIN })
+    await putLiveStates(rows, d)
+    expect(await d.meta.get(activityLiveKey(a.id))).toBeUndefined()
   })
 })
