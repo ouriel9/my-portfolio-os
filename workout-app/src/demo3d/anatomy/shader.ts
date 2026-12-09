@@ -18,7 +18,7 @@
  * - a deep muscle is never drawn as the surface: where it lies under a superficial one (the vastus
  *   intermedius under the rectus femoris) it shows as a dashed outline, with a faint fill of its level
  *   in the work map;
- * - the work map reads R (level) with `texture()` at a tile coordinate clamped to texel centres, and
+ * - the work map reads R (level) with `textureLod()` at a tile coordinate clamped to texel centres, and
  *   G / B / A (evidence, stabiliser, deep) with `texelFetch`, which never filters;
  * - contested or limited evidence gets a screen-space diagonal hatch, distinct from the fibre lines;
  * - per-band L / L_rest and dL/dt arrive as packed vec4 uniforms (two per muscle id): the optional
@@ -161,9 +161,10 @@ float anatHatch() {
   return 1.0 - smoothstep(0.25 - aa, 0.25 + aa, d);
 }
 // Anti-aliased iso-lines of x (1 on a line), at least one pixel wide; fade to the mean when the
-// lines come closer than ~3 px. lw = line width as a share of the spacing.
-float anatLines(float x, float lw) {
-  float fw = max(fwidth(x), 1e-5);
+// lines come closer than ~3 px. lw = line width as a share of the spacing; fwx = fwidth(x), taken by
+// the caller in uniform control flow.
+float anatLines(float x, float fwx, float lw) {
+  float fw = max(fwx, 1e-5);
   float drawn = max(lw, fw);
   float d = abs(fract(x - 0.5) - 0.5);
   float l = (1.0 - smoothstep(drawn * 0.5 - fw * 0.5, drawn * 0.5 + fw * 0.5, d)) * (lw / drawn);
@@ -189,50 +190,75 @@ const FRAGMENT_COLOR = `#include <color_fragment>
     col = mix(mix(col, uWorkBase, 0.6 * vMus), wc, clamp(se, 0.0, 1.0) * 0.92);
     glow = pr * (0.02 + 0.16 * uEffort);
   }
-  // the base slot: the larger weight inside its own outline (a halo never hides the muscle next to
-  // it), and a deep muscle only where no superficial one is drawn
+  {
+  // The base slot: the larger weight inside its own outline (a halo never hides the muscle next to
+  // it). A muscle that covers another (row 33 A = 128: the deltoid over the triceps' origin) wins
+  // inside its own outline, decided per pixel, so the border between them is the cover's own
+  // anti-aliased outline; a deep muscle (A = 255) shows only where no superficial one is drawn.
   vec4 q0 = texelFetch(uAnatTex, ivec2(int(vAnatId.x + 0.5), ANAT_PARAM_ROW), 0);
   vec4 q1 = texelFetch(uAnatTex, ivec2(int(vAnatId.y + 0.5), ANAT_PARAM_ROW), 0);
   vec4 fw = max(fwidth(vAnatUV), vec4(1e-5));
   vec4 inUV = smoothstep(-fw * 0.75, fw * 0.75, vAnatUV) * smoothstep(-fw * 0.75, fw * 0.75, 1.0 - vAnatUV);
-  float sw0 = vAnatW.x * inUV.x * inUV.y - (q0.a > 0.5 ? 0.5 : 0.0);
-  float sw1 = vAnatW.y * inUV.z * inUV.w - (q1.a > 0.5 ? 0.5 : 0.0);
+  float deep0 = step(0.75, q0.a);
+  float deep1 = step(0.75, q1.a);
+  float in0 = vAnatW.x * inUV.x * inUV.y;
+  float in1 = vAnatW.y * inUV.z * inUV.w;
+  float sw0 = in0 * (1.0 + step(0.25, q0.a) * (1.0 - deep0)) - 0.5 * deep0;
+  float sw1 = in1 * (1.0 + step(0.25, q1.a) * (1.0 - deep1)) - 0.5 * deep1;
   int aSlot = sw1 > sw0 ? 1 : 0;
   float aW = aSlot == 1 ? vAnatW.y : vAnatW.x;
+  // a superficial muscle in the other slot, right here (the covered one along a cover's border)
+  float oIn = aSlot == 1 ? in0 * (1.0 - deep0) : in1 * (1.0 - deep1);
   vec2 auv = aSlot == 1 ? vAnatUV.zw : vAnatUV.xy;
+  vec2 ouv = aSlot == 1 ? vAnatUV.xy : vAnatUV.zw;
   int aId = int((aSlot == 1 ? vAnatId.y : vAnatId.x) + 0.5);
   vec2 aMech = aSlot == 1 ? vAnatMech.zw : vAnatMech.xy;
+  vec4 p0 = aSlot == 1 ? q1 : q0;
+  vec4 p1 = texelFetch(uAnatTex, ivec2(aId, ANAT_PARAM_ROW + 1), 0);
+  // The only derivative is fwidth(vAnatUV) above, in uniform control flow: inside a branch that some
+  // pixels of a 2 × 2 quad skip, derivatives are undefined (GLSL ES 3.00 §8.9), and some mobile GPUs
+  // then return garbage along the muscle's edge. Every other screen-space width is that one, taken per
+  // slot and chained by hand: the fwidth of a value picked per pixel (auv, s) would jump wherever the
+  // two pixels of a quad pick different slots, and blur the outline and fibres there into a pale seam.
+  vec2 fuv = aSlot == 1 ? fw.zw : fw.xy;
+  vec2 ofw = aSlot == 1 ? fw.xy : fw.zw;
+  float lines = max(p0.r * 255.0, 1.0);
+  float u = clamp(auv.x, 0.0, 1.0);
+  float v = clamp(auv.y, 0.0, 1.0);
+  // the band at u and its pattern (pattern.ts)
+  int nb = int(p1.r * 255.0 + 0.5);
+  int band = (nb > 1 && u > p1.g) ? ((nb > 2 && u > p1.b) ? 2 : 1) : 0;
+  float b0 = band == 0 ? 0.0 : (band == 1 ? p1.g : p1.b);
+  float b1 = band == nb - 1 ? 1.0 : (band == 0 ? p1.g : p1.b);
+  vec4 pb = texelFetch(uAnatTex, ivec2(aId, ANAT_BAND_ROW + band), 0);
+  int arch = int(pb.r * 255.0 + 0.5);
+  float k = (pb.g * 255.0 - 128.0) / 16.0;
+  bool glob = pb.a > 0.5;
+  float bw = glob ? 1.0 : max(b1 - b0, 1e-3);
+  float ul = glob ? u : (u - b0) / bw;
+  float f = ul;
+  if (arch == 2) f = abs(ul - pb.b);
+  else if (arch == 3) { float n = max(pb.b * 255.0, 1.0); f = abs(fract(ul * n) - 0.5) / n; }
+  float kv = arch == 0 ? 0.0 : k;
+  float s = bw * (f + kv * v);
+  // |ds/du| = 1 for every pattern (f moves at 1 / bw along u), |ds/dv| = bw · |k|
+  float sFw1 = fuv.x + bw * abs(kv) * fuv.y;
+  float fv = fuv.y;
+  // the tendon edge blends over ~a third of the tendon's own length (a short origin stays short)
+  float twp = max(0.006, 0.35 * p0.g) + fv;
+  float twd = max(0.006, 0.35 * p0.b) + fv;
+  float tendon = max(1.0 - smoothstep(p0.g - twp, p0.g + twp, v), smoothstep(1.0 - p0.b - twd, 1.0 - p0.b + twd, v));
+  float fibX = s * lines * mix(1.0, 2.0, tendon);
+  float fibFw = sFw1 * lines * mix(1.0, 2.0, tendon);
+  float sFw = sFw1 * lines;
+  float uFw = 10.0 * fuv.x;
+  float vFw = 10.0 * fuv.y;
   if (anatSkin && aW > 0.002) {
-    vec2 fuv = max(fwidth(auv), vec2(1e-5));
     vec2 lo = smoothstep(-fuv * 0.75, fuv * 0.75, auv);
     vec2 hi = smoothstep(-fuv * 0.75, fuv * 0.75, 1.0 - auv);
-    float cover = lo.x * lo.y * hi.x * hi.y * smoothstep(0.0, 0.45, aW);
-    vec4 p0 = aSlot == 1 ? q1 : q0;
-    vec4 p1 = texelFetch(uAnatTex, ivec2(aId, ANAT_PARAM_ROW + 1), 0);
-    float lines = max(p0.r * 255.0, 1.0);
-    float u = clamp(auv.x, 0.0, 1.0);
-    float v = clamp(auv.y, 0.0, 1.0);
-    // the band at u and its pattern (pattern.ts)
-    int nb = int(p1.r * 255.0 + 0.5);
-    int band = (nb > 1 && u > p1.g) ? ((nb > 2 && u > p1.b) ? 2 : 1) : 0;
-    float b0 = band == 0 ? 0.0 : (band == 1 ? p1.g : p1.b);
-    float b1 = band == nb - 1 ? 1.0 : (band == 0 ? p1.g : p1.b);
-    vec4 pb = texelFetch(uAnatTex, ivec2(aId, ANAT_BAND_ROW + band), 0);
-    int arch = int(pb.r * 255.0 + 0.5);
-    float k = (pb.g * 255.0 - 128.0) / 16.0;
-    bool glob = pb.a > 0.5;
-    float bw = glob ? 1.0 : max(b1 - b0, 1e-3);
-    float ul = glob ? u : (u - b0) / bw;
-    float f = ul;
-    if (arch == 2) f = abs(ul - pb.b);
-    else if (arch == 3) { float n = max(pb.b * 255.0, 1.0); f = abs(fract(ul * n) - 0.5) / n; }
-    float s = bw * (f + (arch == 0 ? 0.0 : k) * v);
-    float fv = fwidth(v);
-    // the tendon edge blends over ~a third of the tendon's own length (a short origin stays short)
-    float twp = max(0.006, 0.35 * p0.g) + fv;
-    float twd = max(0.006, 0.35 * p0.b) + fv;
-    float tendon = max(1.0 - smoothstep(p0.g - twp, p0.g + twp, v), smoothstep(1.0 - p0.b - twd, 1.0 - p0.b + twd, v));
-    float fib = anatLines(s * lines * mix(1.0, 2.0, tendon), mix(0.2, 0.12, tendon));
+    // along a cover's border the covered muscle continues right under it: no pale gap between the two
+    float cover = max(lo.x * lo.y * hi.x * hi.y * smoothstep(0.0, 0.45, aW), smoothstep(0.0, 0.45, oIn));
+    float fib = anatLines(fibX, fibFw, mix(0.2, 0.12, tendon));
     float gw = max(p1.a, 0.004);
     float edge = min(min(auv.x, 1.0 - auv.x) / gw, min(auv.y, 1.0 - auv.y) / (gw * 0.6));
     float groove = 1.0 - smoothstep(0.0, 1.0, edge);
@@ -241,7 +267,7 @@ const FRAGMENT_COLOR = `#include <color_fragment>
       float be = min(band > 0 ? u - b0 : 1.0, band < nb - 1 ? b1 - u : 1.0) / (gw * 0.8);
       groove = max(groove, 0.7 * (1.0 - smoothstep(0.0, 1.0, be)) * (1.0 - tendon));
     }
-    bool deep = p0.a > 0.5;
+    bool deep = p0.a > 0.75;
     vec3 mcol = mix(uMuscleTone, uTendonTone, tendon);
     mcol = mix(mcol, mcol * 0.62, fib * mix(0.7, 0.35, tendon));
     mcol *= 1.0 - 0.32 * groove;
@@ -249,7 +275,8 @@ const FRAGMENT_COLOR = `#include <color_fragment>
       // the anatomy desaturated under a single-hue heat ramp
       ivec2 tile = ivec2((aId - (aId / ANAT_TILE_COLS) * ANAT_TILE_COLS) * ANAT_TILE_U, (aId / ANAT_TILE_COLS) * ANAT_TILE_V);
       vec2 tc = clamp(vec2(u * float(ANAT_TILE_U), v * float(ANAT_TILE_V)), vec2(0.5), vec2(float(ANAT_TILE_U) - 0.5, float(ANAT_TILE_V) - 0.5));
-      float level = texture(uAnatTex, (vec2(tile) + tc) / vec2(ANAT_TEX_W, ANAT_TEX_H)).r * 3.0;
+      // explicit LOD 0: an implicit-LOD read takes derivatives, and this runs inside a branch
+      float level = textureLod(uAnatTex, (vec2(tile) + tc) / vec2(ANAT_TEX_W, ANAT_TEX_H), 0.0).r * 3.0;
       ivec2 cell = tile + ivec2(clamp(int(u * float(ANAT_TILE_U)), 0, ANAT_TILE_U - 1), clamp(int(v * float(ANAT_TILE_V)), 0, ANAT_TILE_V - 1));
       vec4 cat = texelFetch(uAnatTex, cell, 0);
       int g = int(cat.g * 255.0 + 0.5);
@@ -283,10 +310,8 @@ const FRAGMENT_COLOR = `#include <color_fragment>
       int oSlot = 1 - aSlot;
       float oW = oSlot == 1 ? vAnatW.y : vAnatW.x;
       vec4 o0 = oSlot == 1 ? q1 : q0;
-      if (o0.a > 0.5 && oW > 0.02) {
+      if (o0.a > 0.75 && oW > 0.02) {
         int oId = int((oSlot == 1 ? vAnatId.y : vAnatId.x) + 0.5);
-        vec2 ouv = oSlot == 1 ? vAnatUV.zw : vAnatUV.xy;
-        vec2 ofw = max(fwidth(ouv), vec2(1e-5));
         vec2 inPx = min(ouv, 1.0 - ouv) / ofw;
         float px = min(inPx.x, inPx.y);
         float inside = smoothstep(-0.5, 0.5, px) * smoothstep(0.0, 0.45, oW);
@@ -295,7 +320,7 @@ const FRAGMENT_COLOR = `#include <color_fragment>
         if (uAnatMode == 2) {
           ivec2 otile = ivec2((oId - (oId / ANAT_TILE_COLS) * ANAT_TILE_COLS) * ANAT_TILE_U, (oId / ANAT_TILE_COLS) * ANAT_TILE_V);
           vec2 otc = clamp(vec2(clamp(ouv.x, 0.0, 1.0) * float(ANAT_TILE_U), clamp(ouv.y, 0.0, 1.0) * float(ANAT_TILE_V)), vec2(0.5), vec2(float(ANAT_TILE_U) - 0.5, float(ANAT_TILE_V) - 0.5));
-          float olevel = texture(uAnatTex, (vec2(otile) + otc) / vec2(ANAT_TEX_W, ANAT_TEX_H)).r * 3.0;
+          float olevel = textureLod(uAnatTex, (vec2(otile) + otc) / vec2(ANAT_TEX_W, ANAT_TEX_H), 0.0).r * 3.0;
           mcol = mix(mcol, anatRamp(olevel), 0.22 * inside * step(0.5, olevel));
           // the outline takes the deep muscle's own level; unworked, it stays a neutral ink
           vec3 oink = olevel < 0.5 ? mcol * 0.55 : anatRamp(olevel) * 0.55;
@@ -306,7 +331,7 @@ const FRAGMENT_COLOR = `#include <color_fragment>
       }
     }
     if (uAnatDebug == 1) {
-      mcol = vec3(u, v, 0.15) * (1.0 - 0.6 * anatLines(u * 10.0, 0.08)) * (1.0 - 0.6 * anatLines(v * 10.0, 0.08));
+      mcol = vec3(u, v, 0.15) * (1.0 - 0.6 * anatLines(u * 10.0, uFw, 0.08)) * (1.0 - 0.6 * anatLines(v * 10.0, vFw, 0.08));
     } else if (uAnatDebug == 2) {
       ivec2 tile = ivec2((aId - (aId / ANAT_TILE_COLS) * ANAT_TILE_COLS) * ANAT_TILE_U, (aId / ANAT_TILE_COLS) * ANAT_TILE_V);
       ivec2 cell = tile + ivec2(clamp(int(u * float(ANAT_TILE_U)), 0, ANAT_TILE_U - 1), clamp(int(v * float(ANAT_TILE_V)), 0, ANAT_TILE_V - 1));
@@ -314,11 +339,12 @@ const FRAGMENT_COLOR = `#include <color_fragment>
       mcol = r == 1 ? vec3(0.85, 0.3, 0.25) : r == 2 ? vec3(0.25, 0.6, 0.85) : r == 3 ? vec3(0.95, 0.8, 0.2) : vec3(0.6);
       mcol = mix(mcol, vec3(0.1), groove);
     } else if (uAnatDebug == 3) {
-      mcol = mix(vec3(0.97), vec3(0.08), anatLines(s * lines, 0.18));
+      mcol = mix(vec3(0.97), vec3(0.08), anatLines(s * lines, sFw, 0.18));
     } else if (uAnatDebug == 4) {
       mcol = mix(vec3(0.9), aSlot == 0 ? vec3(0.9, 0.15, 0.1) : vec3(0.1, 0.3, 0.95), aW);
     }
     col = mix(col, mcol, cover);
+  }
   }
 #else
   col = mix(col, uSecondary, se * 0.9);

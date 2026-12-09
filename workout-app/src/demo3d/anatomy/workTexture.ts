@@ -12,7 +12,8 @@
  * Row 32: the v2 muscle groups (22 texels, `MUSCLES` order): R = primary / work level, G = secondary,
  *   B = hatched. It replaces the old `uPrim[22]` / `uSec[22]` uniform arrays (uniform limits, §8.1).
  * Rows 33–38: static per-muscle parameters, one texel per muscle id:
- *   33: line count, tendon fractions (proximal, distal), deep;
+ *   33: line count, tendon fractions (proximal, distal), and the layer (A): 255 deep, 128 drawn on top of
+ *       the muscle it covers (`coversAnother`), 0 otherwise;
  *   34: band count, the u where bands 0 and 1 end, the border groove width;
  *   35: bulge factor, belly thickness, peak v, peak u;
  *   36–38: per band (`pattern.ts`): architecture code, signed pennation factor (128 + 16·k), raphe
@@ -22,7 +23,7 @@
  * Pure data: the view wraps the bytes in a THREE.DataTexture.
  */
 import { MUSCLES, type MuscleId } from '@/core/types'
-import type { MuscleDef } from '@/data/anatomy/muscles'
+import { type MuscleDef, coversAnother } from '@/data/anatomy/muscles'
 import { regionDef, regionsOfMuscle, type RegionId } from '@/data/anatomy/regions'
 import type { DisplayRegion } from '@/data/anatomy/display'
 import type { Evidence } from '@/data/anatomy/workMap'
@@ -48,6 +49,9 @@ export const G_CONTESTED = 8
 export const G_HATCHED = 16
 export const B_STABILISER = 1
 export const B_PAINTED = 2
+/** Row 33, A: a deep muscle (dashed outline), and a muscle drawn on top of the one it covers. */
+export const A_DEEP = 255
+export const A_COVERS = 128
 
 /** `MuscleDef.bulge` is stored in 1/63.75 steps up to this factor. */
 export const BULGE_MAX_FACTOR = 4
@@ -163,7 +167,7 @@ export function packParams(data: Uint8Array, defs: readonly MuscleDef[], sizes: 
       data[o] = Math.min(255, Math.round(def.fibreLines))
       data[o + 1] = Math.round(def.tendon.proximal * 255)
       data[o + 2] = Math.round(def.tendon.distal * 255)
-      data[o + 3] = def.layer === 'deep' ? 255 : 0
+      data[o + 3] = def.layer === 'deep' ? A_DEEP : coversAnother(def, defs) ? A_COVERS : 0
       o = texel(id, PARAM_ROW + 1)
       data[o] = bands.length
       data[o + 1] = Math.round((bands[0]?.u1 ?? 1) * 255)

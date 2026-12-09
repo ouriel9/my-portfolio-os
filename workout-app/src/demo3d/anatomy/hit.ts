@@ -8,7 +8,7 @@
  * skin outside every muscle sheet.
  */
 import type { MuscleId } from '@/core/types'
-import { MUSCLE_DEFS, regionAt, type MuscleDef } from '@/data/anatomy/muscles'
+import { MUSCLE_DEFS, coversAnother, regionAt, type MuscleDef } from '@/data/anatomy/muscles'
 import type { RegionId } from '@/data/anatomy/regions'
 import type { Side } from '../rig/pose'
 import { defOfId, sideOfId } from './ids'
@@ -90,10 +90,13 @@ export function anatomyHitAt(
     if (sw <= 0) continue
     u /= sw
     v /= sw
-    // a deep muscle (the vastus intermedius under the rectus femoris) loses to the superficial one,
-    // as in the shader: a tap names what is drawn on top
+    // as in the shader, a tap names what is drawn on top: a deep muscle (the vastus intermedius under
+    // the rectus femoris) loses to the superficial one, and a covering muscle (the deltoid over the
+    // triceps' origin) wins inside its own outline
     const inside = u >= -0.01 && u <= 1.01 && v >= -0.01 && v <= 1.01 ? 1 : 0
-    const score = w * inside - (defOfId(Math.round(id), defs)?.layer === 'deep' ? 0.5 : 0)
+    const def = defOfId(Math.round(id), defs)
+    const top = def && def.layer !== 'deep' && coversAnother(def, defs) ? 2 : 1
+    const score = w * inside * top - (def?.layer === 'deep' ? 0.5 : 0)
     if (!best || score > best.score) best = { id: Math.round(id), w, u, v, score }
   }
 

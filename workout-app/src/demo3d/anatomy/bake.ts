@@ -41,6 +41,13 @@ export interface Candidate {
   w: number
   /** 1 inside the outline, falling to 0 within `COVER_EDGE` outside (where a covered muscle reappears). */
   inside: number
+  /**
+   * 0 … 1: how far this muscle runs under its covering muscle here (`MuscleDef.covered` with `by` only).
+   * It removes the relief only: the weight stays, and the shader puts the covering muscle on top per
+   * pixel inside that muscle's own outline, so the border between them is the cover's anti-aliased
+   * outline rather than a weight ramp across whole triangles (a pale, stair-stepped seam).
+   */
+  under: number
   /** Signed distance from the sheet along its normal (+ = outside), metres. */
   dn: number
 }
@@ -311,16 +318,17 @@ export function candidatesAt(sheets: readonly Sheet[], p: V3, nrm: V3, part?: An
     // weight 0 is kept: the halo's extrapolated (u, v) is what places the anti-aliased outline
     w *= 1 - coveredAt(s.muscle.def, pr.v)
     const inside = pr.overshoot > 0 ? 1 - smooth01(pr.overshoot / COVER_EDGE) : 1
-    out.push({ id: s.muscle.id, u: pr.u, v: pr.v, w, inside, dn })
+    out.push({ id: s.muscle.id, u: pr.u, v: pr.v, w, inside, under: 0, dn })
     defOf.set(s.muscle.id, s.muscle.def)
   }
-  // under a covering muscle (a `covered` entry without `v` or `seg`): gone inside the cover's outline,
-  // back right outside it (not across the cover's whole halo, which would leave a bare strip)
+  // under a covering muscle (a `covered` entry without `v` or `seg`): no relief inside the cover's
+  // outline, back right outside it (not across the cover's whole halo, which would leave a bare strip).
+  // The weight stays: which of the two is drawn is decided per pixel (`under`).
   for (const c of out) {
     for (const cov of defOf.get(c.id)!.covered ?? []) {
       if (cov.v || cov.seg) continue
       const over = out.find((o) => o.id % 2 === c.id % 2 && defOf.get(o.id)!.id === cov.by)
-      if (over) c.w *= 1 - over.inside
+      if (over) c.under = Math.max(c.under, over.inside)
     }
   }
   out.sort((a, b) => b.w - a.w || Math.abs(a.dn) - Math.abs(b.dn))
@@ -375,10 +383,10 @@ export function bellyThickness(def: MuscleDef, u: number, v: number): number {
   return wsum > 0 ? (sum / wsum) * Math.pow(outer, 0.45) : 0
 }
 
-/** Relief in metres along the normal for one candidate. */
+/** Relief in metres along the normal for one candidate (none where it runs under a covering muscle). */
 export function reliefAt(def: MuscleDef, c: Candidate): number {
   if (c.u < 0 || c.u > 1 || c.v < 0 || c.v > 1) return 0
-  return bellyThickness(def, c.u, c.v) * c.w
+  return bellyThickness(def, c.u, c.v) * c.w * (1 - (c.under ?? 0))
 }
 
 /* ───────────────────────── slots ───────────────────────── */

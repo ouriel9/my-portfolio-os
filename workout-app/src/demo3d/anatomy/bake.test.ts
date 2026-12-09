@@ -6,10 +6,10 @@
  */
 import { beforeAll, describe, expect, it } from 'vitest'
 import type * as THREE from 'three'
-import { MUSCLE_DEFS } from '@/data/anatomy/muscles'
+import { MUSCLE_DEFS, coversAnother } from '@/data/anatomy/muscles'
 import { REST_POSE, anatomyBakeStats, anatomySheets, buildMannequinGeometry } from '../rig/body'
 import type { V3 } from '../rig/math'
-import { closestBary, coveredAt, coveredOn } from './bake'
+import { candidatesAt, closestBary, coveredAt, coveredOn, reliefAt } from './bake'
 import { anatId, sideMuscles } from './ids'
 import { attachmentAt } from './sheet'
 
@@ -154,23 +154,39 @@ describe('anatomy bake', () => {
     expect(anatomySheets().map((s) => s.muscle.id)).toEqual(ALL_IDS)
   })
 
-  it('draws the triceps only outside the deltoid (it arises under it), and the deep vastus intermedius only under the quadriceps', () => {
+  it('runs the triceps on under the deltoid (no seam), drawn under it, and the deep vastus intermedius only under the quadriceps', () => {
     const TRI = [anatId(2, 'l'), anatId(2, 'r')]
     const DELT = [anatId(1, 'l'), anatId(1, 'r')]
     const QUAD = [anatId(3, 'l'), anatId(3, 'r')]
     const VI = [anatId(4, 'l'), anatId(4, 'r')]
-    let underDelt = 0
+    const deltDef = MUSCLE_DEFS[1]
+    const triDef = MUSCLE_DEFS[2]
+    let both = 0
+    let deltLoses = 0
+    let border = 0
+    let borderGap = 0
     let viOutside = 0
     let vi = 0
     for (let i = 0; i < pos.length / 3; i++) {
       const at = (ids: number[]) => [0, 1].find((s) => ids.includes(ID[i * 2 + s]) && W[i * 2 + s] > 0)
       const d = at(DELT)
       const t = at(TRI)
-      if (d !== undefined && t !== undefined && W[i * 2 + d] === 1) {
+      if (d !== undefined && t !== undefined) {
         const u = UV[i * 4 + d * 2]
         const v = UV[i * 4 + d * 2 + 1]
-        // well inside the deltoid's outline the triceps has no weight left
-        if (u > 0.05 && u < 0.95 && v > 0.05 && v < 0.95 && W[i * 2 + t] > 0.05) underDelt++
+        const wd = W[i * 2 + d]
+        const wt = W[i * 2 + t]
+        // inside the deltoid's outline the shader (and a tap) draws the deltoid on top
+        if (wd === 1 && u > 0 && u < 1 && v > 0 && v < 1) {
+          both++
+          if (wd * 2 <= wt) deltLoses++
+        }
+        // along the deltoid's posterior border, on both sides of it, the triceps is at full weight:
+        // whichever pixel the deltoid's outline leaves, the triceps is drawn there (no pale seam)
+        if (u > 0.92 && u < 1.06 && v > 0.35 && v < 0.85) {
+          border++
+          if (wt < 0.99) borderGap++
+        }
       }
       const k = at(VI)
       if (k !== undefined && W[i * 2 + k] === 1) {
@@ -178,8 +194,33 @@ describe('anatomy bake', () => {
         if (at(QUAD) === undefined || W[i * 2 + (1 - k)] < 0.99) viOutside++
       }
     }
-    expect(underDelt).toBe(0)
+    expect(coversAnother(deltDef)).toBe(true)
+    expect(coversAnother(triDef)).toBe(false)
+    expect(both).toBeGreaterThan(20)
+    expect(deltLoses).toBe(0)
+    expect(border).toBeGreaterThan(20)
+    expect(borderGap / border).toBeLessThan(0.05)
     expect(vi).toBeGreaterThan(150)
     expect(viOutside / vi).toBeLessThan(0.02)
+  })
+
+  it('takes the relief of a muscle away where it runs under its cover, and keeps its weight', () => {
+    const sheets = anatomySheets()
+    const tri = sheets.find((s) => s.muscle.id === anatId(2, 'l'))!
+    const delt = sheets.find((s) => s.muscle.id === anatId(1, 'l'))!
+    // a point on the triceps sheet well inside the deltoid's outline, lifted a few mm off the sheet
+    let checked = 0
+    for (let k = 0; k < delt.nu * delt.nv; k++) {
+      const p: V3 = [delt.pos[k * 3], delt.pos[k * 3 + 1], delt.pos[k * 3 + 2]]
+      const n: V3 = [delt.nrm[k * 3], delt.nrm[k * 3 + 1], delt.nrm[k * 3 + 2]]
+      const c = candidatesAt([delt, tri], p, n, 'UpperArm')
+      const cd = c.find((x) => x.id === delt.muscle.id)
+      const ct = c.find((x) => x.id === tri.muscle.id)
+      if (!cd || !ct || cd.inside < 1 || ct.w < 1) continue
+      checked++
+      expect(ct.under).toBe(1)
+      expect(reliefAt(tri.muscle.def, ct)).toBe(0)
+    }
+    expect(checked).toBeGreaterThan(5)
   })
 })

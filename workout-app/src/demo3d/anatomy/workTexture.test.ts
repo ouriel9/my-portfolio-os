@@ -5,13 +5,15 @@
  */
 import { describe, expect, it } from 'vitest'
 import { MUSCLES } from '@/core/types'
-import { MUSCLE_DEFS } from '@/data/anatomy/muscles'
+import { MUSCLE_DEFS, coversAnother } from '@/data/anatomy/muscles'
 import { clipWorkMap, displayRegions, fallbackDisplay, type DisplayRegion } from '@/data/anatomy'
 import { MAX_MUSCLE_IDS, anatId } from './ids'
 import { bandsFor } from './pattern'
 import { ANATOMY_GLSL } from './shader'
 import {
   ARCH_CODE,
+  A_COVERS,
+  A_DEEP,
   BAND_ROW,
   GROUP_ROW,
   PARAM_ROW,
@@ -82,13 +84,15 @@ describe('anatomy data texture', () => {
     expect(clampedTileCoord(1, 1)).toEqual([TILE_U - 0.5, TILE_V - 0.5])
   })
 
-  it('the shader reads R with texture() at the clamped coordinate and G / B / A with texelFetch only', () => {
+  it('the shader reads R with textureLod() at the clamped coordinate and G / B / A with texelFetch only', () => {
     const f = ANATOMY_GLSL.fragment
     expect(f).toMatch(/clamp\(vec2\(u \* float\(ANAT_TILE_U\), v \* float\(ANAT_TILE_V\)\), vec2\(0\.5\)/)
-    expect(f).toMatch(/texture\(uAnatTex, \(vec2\(tile\) \+ tc\) \/ vec2\(ANAT_TEX_W, ANAT_TEX_H\)\)\.r/)
+    // explicit LOD: the read sits inside a branch, where an implicit-LOD read's derivatives are undefined
+    expect(f).toMatch(/textureLod\(uAnatTex, \(vec2\(tile\) \+ tc\) \/ vec2\(ANAT_TEX_W, ANAT_TEX_H\), 0\.0\)\.r/)
+    expect(f).not.toMatch(/\btexture\(uAnatTex/)
     expect(f).toMatch(/vec4 cat = texelFetch\(uAnatTex, cell, 0\)/)
     // the categorical channels are never taken from a filtered read
-    expect(f).not.toMatch(/texture\([^)]*\)\.(g|b|a)\b/)
+    expect(f).not.toMatch(/texture(Lod)?\([^)]*\)\.(g|b|a)\b/)
     expect(f).toMatch(/precision highp|highp sampler2D/)
   })
 
@@ -150,7 +154,7 @@ describe('anatomy data texture', () => {
         expect(data[o]).toBe(def.fibreLines)
         expect(data[o + 1]).toBe(Math.round(def.tendon.proximal * 255))
         expect(data[o + 2]).toBe(Math.round(def.tendon.distal * 255))
-        expect(data[o + 3]).toBe(def.layer === 'deep' ? 255 : 0)
+        expect(data[o + 3]).toBe(def.layer === 'deep' ? A_DEEP : coversAnother(def) ? A_COVERS : 0)
         expect(data[texel(id, PARAM_ROW + 2) + 2]).toBe(Math.round(def.belly.peakV * 255))
         // the shader reads back exactly the bands the CPU pattern uses
         const bands = bandsFor(def, sizes.get(id)!)

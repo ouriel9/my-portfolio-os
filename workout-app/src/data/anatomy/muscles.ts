@@ -371,7 +371,7 @@ export const DELTOID: MuscleDef = {
   via: limbVias('arm', 'UpperArm', DELTOID_FIBRES, [0.18, 0.4, 0.6, 0.8]),
   insertion: { seg: 'UpperArm', pts: fibreRow('arm', DELTOID_FIBRES, 1), u: DELTOID_FIBRES.map((f) => f.u) },
   architecture: { type: 'parallel' },
-  tendon: { proximal: 0.05, distal: 0.12 },
+  tendon: { proximal: 0.05, distal: 0.07 },
   belly: { thickness: 0.01, peakV: 0.38, peakU: 0.5 },
   regions: [
     { id: 'deltoid.anterior', u: [0, 0.375], architecture: { type: 'parallel' }, belly: { thickness: 0.009, peakV: 0.36 } },
@@ -420,12 +420,15 @@ export const DELTOID: MuscleDef = {
  * converging on it (12°, Holzbaur 2005 [recalled]). The medial head shows only low on the arm beside
  * the tendon: its region is the distal quarter of the medial side. Each head has its own line of action:
  * the long head from the scapula (it crosses the shoulder), the other two from the humerus.
- * The upper end runs under the posterior deltoid (covered there).
+ * The upper end runs under the posterior deltoid (covered there): the origin row lies about 1.5 cm above
+ * the deltoid's posterior border wherever the two overlap, so the border between them is the deltoid's
+ * own outline (no strip of bare skin or pale origin tendon below it); medially, past the deltoid's
+ * posterior edge, the long head runs on up toward the axilla.
  */
 const TRICEPS_FIBRES: readonly LimbFibre[] = [
-  { u: 0, o: [0.03, 246], i: [UPPER_ARM - 0.004, 202] },
-  { u: 0.25, o: [0.03, 214], i: [UPPER_ARM + 0.002, 191] },
-  { u: 0.5, o: [0.04, 180], i: [UPPER_ARM + 0.006, 180] },
+  { u: 0, o: [0.012, 246], i: [UPPER_ARM - 0.004, 202] },
+  { u: 0.25, o: [-0.006, 214], i: [UPPER_ARM + 0.002, 191] },
+  { u: 0.5, o: [0.03, 180], i: [UPPER_ARM + 0.006, 180] },
   { u: 0.75, o: [0.06, 148], i: [UPPER_ARM + 0.002, 169] },
   { u: 1, o: [0.09, 118], i: [UPPER_ARM - 0.004, 158] },
 ]
@@ -629,6 +632,15 @@ export const MUSCLE_DEFS: readonly MuscleDef[] = [PEC_MAJOR, DELTOID, TRICEPS, Q
 export function bandsOf(def: MuscleDef): readonly MuscleRegion[] {
   const full = def.regions.filter((r) => !r.v || (r.v[0] <= 0 && r.v[1] >= 1))
   return full.length ? [...full].sort((a, b) => a.u[0] - b.u[0]) : [{ id: def.regions[0]?.id ?? (def.id as RegionId), u: [0, 1] }]
+}
+
+/**
+ * Whether another muscle runs under this one's whole outline on the same skin (a `covered` entry
+ * naming it, without `v` or `seg`: the deltoid over the origin of the triceps). Inside its own
+ * outline such a muscle is drawn on top, decided per pixel (`shader.ts`, `hit.ts`).
+ */
+export function coversAnother(def: MuscleDef, defs: readonly MuscleDef[] = MUSCLE_DEFS): boolean {
+  return defs.some((d) => d !== def && !!d.covered?.some((c) => c.by === def.id && !c.v && !c.seg))
 }
 
 export function muscleDef(id: string): MuscleDef | undefined {
