@@ -9,11 +9,17 @@
  * Rules worth knowing:
  *  - A day whose stored workout id is no longer in the program is a REST day, and `stale`
  *    (the editor flags it so the lifter can pick another workout).
- *  - "Trained on a day" (`trainedOn`) = any finished session that started that local day, of
- *    any program. ONE rule for the week strip ('done'), today's hero (done today) and the missed
+ *  - "Trained on a day" (`trainedOn`) = any finished LIFTING session that started that local day,
+ *    of any program. ONE rule for the week strip ('done'), today's hero (done today) and the missed
  *    prompt: a lifter who switched programs is never told a workout "is still waiting", and the
  *    strip never shows today as done while the hero still offers today's workout. In-progress
  *    sessions do not count yet.
+ *  - v3 (V3-SPEC §6.3, phase 1): activities never mark a day, move the rotation or count as a
+ *    workout. They are not sessions, so `trainedOn` never sees them; `scheduleWeek` only lists them
+ *    per day (`ScheduleDay.activities`) for the strip's activity mark and the "+ n" clause. A
+ *    session of another kind (a stretch session from a newer backup) is filtered out with
+ *    `isLifting` before any of these rules (the per-kind `trainedOn(sessions, day, kind)` is
+ *    phase 4).
  *  - Plan history (`PlanHistory`, stored per program in `meta`, schedule/data.ts) keeps days
  *    from being judged against a plan they never had: `since` = when the fixed days were
  *    switched on (setting them up on a Tuesday does not report Monday as missed); `changed[w]` =
@@ -22,7 +28,8 @@
  *    Train tab also judges no day before the program became the active one (`withActivation`).
  */
 import { addDays, dayKey, startOfDay, startOfWeek } from '@/core/dates'
-import type { ID, Program, ProgramSchedule, Session, WeekdayPlan } from '@/core/types'
+import { activityTypeOf, isLifting } from '@/core/kinds'
+import type { Activity, ActivityTypeId, ID, Program, ProgramSchedule, Session, WeekdayPlan } from '@/core/types'
 
 export type WeekdayIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6
 
@@ -244,15 +251,74 @@ export function nextTrainingDay(
   return null
 }
 
-type SessionLike = Pick<Session, 'programId' | 'workoutId' | 'startedAt' | 'endedAt'>
+type SessionLike = Pick<Session, 'programId' | 'workoutId' | 'startedAt' | 'endedAt'> & Partial<Pick<Session, 'kind'>>
+type Trainable = Pick<Session, 'startedAt' | 'endedAt'> & Partial<Pick<Session, 'kind'>>
 
-/** Local day keys with at least one finished session (any program). */
-export const trainedDays = (sessions: ReadonlyArray<Pick<Session, 'startedAt' | 'endedAt'>>): Set<string> =>
-  new Set(sessions.filter((x) => x.endedAt != null).map((x) => dayKey(x.startedAt)))
+/** Local day keys with at least one finished lifting session (any program). */
+export const trainedDays = (sessions: ReadonlyArray<Trainable>): Set<string> =>
+  new Set(sessions.filter((x) => x.endedAt != null && isLifting(x)).map((x) => dayKey(x.startedAt)))
 
-/** Something was trained on `day` ('YYYY-MM-DD'): a finished session of any program started then. */
-export const trainedOn = (sessions: ReadonlyArray<Pick<Session, 'startedAt' | 'endedAt'>>, day: string): boolean =>
-  sessions.some((x) => x.endedAt != null && dayKey(x.startedAt) === day)
+/** Something was trained on `day` ('YYYY-MM-DD'): a finished lifting session of any program started then. */
+export const trainedOn = (sessions: ReadonlyArray<Trainable>, day: string): boolean =>
+  sessions.some((x) => x.endedAt != null && isLifting(x) && dayKey(x.startedAt) === day)
+
+/* ───────────────────────── Activities beside the plan (v3, §6.3) ───────────────────────── */
+
+/** An activity as the week strip, the Train tab and the missed prompt see it. */
+export interface ActivityRef {
+  id: ID
+  /** The catalog id it is shown as (an unknown stored type reads 'other'). */
+  type: ActivityTypeId
+  label?: string
+  variant?: string
+  startedAt: number
+  /** Moving time; 0 while live. */
+  durationSec: number
+  /** A phone-timer activity still running. */
+  live: boolean
+}
+
+type ActivityLike = Pick<Activity, 'id' | 'type' | 'startedAt' | 'endedAt' | 'durationSec'> &
+  Partial<Pick<Activity, 'label' | 'variant' | 'sessionId'>>
+
+export const activityRef = (a: ActivityLike): ActivityRef => ({
+  id: a.id,
+  type: activityTypeOf(a),
+  ...(a.label ? { label: a.label } : {}),
+  ...(a.variant ? { variant: a.variant } : {}),
+  startedAt: a.startedAt,
+  durationSec: a.durationSec,
+  live: a.endedAt == null,
+})
+
+/**
+ * The activities that stand on their own on `day` ('YYYY-MM-DD'), oldest first. A warm-up linked
+ * to a lifting session (`sessionId`) is part of that workout ("Add cardio", §6.5), so it gets no
+ * mark of its own. An activity belongs to the day it started (midnight belongs to the start day).
+ */
+export function activitiesOn(activities: ReadonlyArray<ActivityLike> | undefined, day: string): ActivityRef[] {
+  if (!activities?.length) return []
+  return activities
+    .filter((a) => !a.sessionId && dayKey(a.startedAt) === day)
+    .sort((a, b) => a.startedAt - b.startedAt)
+    .map(activityRef)
+}
+
+/**
+ * The "+ n" clause after "N/M workouts this week" (§6.3, §10.1 row 6): finished stand-alone
+ * activities of the given days and their total moving time. `count` 0 = no clause.
+ */
+export function activityClause(days: ReadonlyArray<{ activities?: readonly ActivityRef[] }>): { count: number; totalSec: number } {
+  let count = 0
+  let totalSec = 0
+  for (const d of days)
+    for (const a of d.activities ?? [])
+      if (!a.live) {
+        count++
+        totalSec += Math.max(0, a.durationSec)
+      }
+  return { count, totalSec }
+}
 
 /**
  * When the plan behind each day began (epoch ms; schedule/data.ts keeps it per program).
@@ -376,25 +442,35 @@ export interface ScheduleDay {
   /** A deleted workout was planned (shown as rest). */
   stale: boolean
   state: DayState
-  /** Sessions started that day, oldest first (finished and in progress). */
+  /** Lifting sessions started that day, oldest first (finished and in progress). */
   sessions: WeekSessionRef[]
   /** On or after the day the plan was switched on / the program became active (weekProgress). */
   inPlan?: boolean
+  /**
+   * v3: stand-alone activities started that day, oldest first (`activitiesOn`): the strip's
+   * activity mark. They never change `state` (§6.3). Empty when no activities were passed.
+   */
+  activities: ActivityRef[]
 }
 
-/** The 7 days of the week containing `now` (starting `weekStart`), each with its plan and state. */
+/**
+ * The 7 days of the week containing `now` (starting `weekStart`), each with its plan and state.
+ * v3: `activities` (optional) adds each day's stand-alone activities; they never change a state.
+ * Only lifting sessions are listed and judged.
+ */
 export function scheduleWeek(
   program: ScheduleSource,
   sessions: ReadonlyArray<SessionLike & { id: ID; title: string }>,
   now: number = Date.now(),
   weekStart: 0 | 1 = 0,
   history: PlanHistory = {},
+  activities?: ReadonlyArray<ActivityLike>,
 ): ScheduleDay[] {
   const resolved = resolveDays(program)
   const first = startOfWeek(now, weekStart)
   const today = startOfDay(now)
   const trainedSet = trainedDays(sessions)
-  const sorted = [...sessions].sort((a, b) => a.startedAt - b.startedAt)
+  const sorted = sessions.filter(isLifting).sort((a, b) => a.startedAt - b.startedAt)
   const planStart = history.since != null ? startOfDay(history.since) : -Infinity
   return Array.from({ length: 7 }, (_, i) => {
     const start = addDays(first, i)
@@ -415,7 +491,18 @@ export function scheduleWeek(
             : start >= judgedFrom(weekday, history)
               ? 'missed'
               : 'past'
-    return { start, day, weekday, isToday: start === today, planned, stale, state, sessions: own, inPlan: start >= planStart }
+    return {
+      start,
+      day,
+      weekday,
+      isToday: start === today,
+      planned,
+      stale,
+      state,
+      sessions: own,
+      inPlan: start >= planStart,
+      activities: activitiesOn(activities, day),
+    }
   })
 }
 

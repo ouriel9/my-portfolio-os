@@ -5,13 +5,23 @@
  * Kept free of React and Dexie so it is unit-tested (train.test.ts).
  */
 import { addDays, calendarDaysBetween, dayKey, startOfDay, startOfWeek } from '@/core/dates'
+import { isLifting } from '@/core/kinds'
 import { suggestNext, type SessionSets, type Suggestion } from '@/core/progression'
 import { nextWorkout } from '@/core/rotation'
-import type { ExerciseDef, Program, ProgramWorkout, Session, Units } from '@/core/types'
+import type { Activity, ExerciseDef, Program, ProgramWorkout, Session, Units } from '@/core/types'
 import { deloadFloorOf, suggestionIncrementKg } from '@/features/workout/suggest'
-import { missedWorkout, nextTrainingDay, todayPlan, trainedOn, type PlanHistory, type ScheduledDay } from '@/features/schedule/schedule'
+import {
+  activitiesOn,
+  missedWorkout,
+  nextTrainingDay,
+  todayPlan,
+  trainedOn,
+  type ActivityRef,
+  type PlanHistory,
+  type ScheduledDay,
+} from '@/features/schedule/schedule'
 
-/** Days without any finished session before the "welcome back" note shows. */
+/** Days without any finished lifting session before the "welcome back" note shows (activities never reset it, §4.5). */
 export const BREAK_DAYS = 14
 
 /** "Do B instead of A": stored per device until a session of that program finishes. */
@@ -24,13 +34,13 @@ export interface NextOverride {
   makeUp?: string
 }
 
-type SessionLike = Pick<Session, 'id' | 'programId' | 'workoutId' | 'startedAt' | 'endedAt'>
+type SessionLike = Pick<Session, 'id' | 'programId' | 'workoutId' | 'startedAt' | 'endedAt'> & Partial<Pick<Session, 'kind'>>
 
-/** Most recent finished session that belongs to the program's rotation. Newest-first input. */
+/** Most recent finished LIFTING session that belongs to the program's rotation. Newest-first input. */
 export function lastRotationSession<S extends SessionLike>(program: Program, newestFirst: readonly S[]): S | null {
   return (
     newestFirst.find(
-      (s) => s.endedAt != null && s.programId === program.id && program.workouts.some((w) => w.id === s.workoutId),
+      (s) => s.endedAt != null && isLifting(s) && s.programId === program.id && program.workouts.some((w) => w.id === s.workoutId),
     ) ?? null
   )
 }
@@ -105,6 +115,11 @@ export interface ScheduledToday {
   hero: { workoutId: string; reason: 'planned' | 'picked' | 'makeUp' | 'extra' } | null
   /** Yesterday's planned workout, still waiting (the gentle prompt), when it should show. */
   missed: ScheduledDay | null
+  /**
+   * v3: stand-alone activities on the missed day, oldest first. Non-empty → the prompt's copy
+   * variant "Tennis on Tuesday · A is still waiting" (§6.3, §10.1 row 7); the logic is unchanged.
+   */
+  missedActivities: ActivityRef[]
   /** The next training day after today. */
   next: ScheduledDay | null
 }
@@ -115,8 +130,10 @@ export interface ScheduledToday {
  */
 export function resolveScheduledToday(args: {
   program: Program
-  /** Recent sessions (any order): this week and the days before today. */
-  sessions: readonly Pick<Session, 'programId' | 'workoutId' | 'startedAt' | 'endedAt'>[]
+  /** Recent sessions (any order): this week and the days before today. Only lifting sessions count. */
+  sessions: readonly (Pick<Session, 'programId' | 'workoutId' | 'startedAt' | 'endedAt'> & Partial<Pick<Session, 'kind'>>)[]
+  /** v3: recent activities (any order), for the missed prompt's copy variant. They never count as training. */
+  activities?: readonly Pick<Activity, 'id' | 'type' | 'startedAt' | 'endedAt' | 'durationSec' | 'label' | 'variant' | 'sessionId'>[]
   override: NextOverride | null | undefined
   /** Latest finished session of the program's rotation (expires a pick). */
   lastFinished: Pick<Session, 'endedAt'> | null
@@ -146,7 +163,14 @@ export function resolveScheduledToday(args: {
   const missed =
     lost && !doneToday && !picked && lost.workoutId !== planned && dismissed !== todayKey ? lost : null
 
-  return { planned, doneToday, hero, missed, next: nextTrainingDay(program, now, { includeToday: false }) }
+  return {
+    planned,
+    doneToday,
+    hero,
+    missed,
+    missedActivities: missed ? activitiesOn(args.activities, missed.day).filter((a) => !a.live) : [],
+    next: nextTrainingDay(program, now, { includeToday: false }),
+  }
 }
 
 /* ───────────────────────── Suggested weights ───────────────────────── */
@@ -254,23 +278,30 @@ export interface WeekDay {
   start: number
   isToday: boolean
   isFuture: boolean
+  /** Lifting sessions started that day (workout dots). */
   dots: WeekDot[]
+  /** v3: stand-alone activities started that day (the activity mark; §6.3). Never dots. */
+  activities: ActivityRef[]
 }
 
-/** The 7 days of the week containing `now`, each with the sessions started that day (oldest first). */
+/**
+ * The 7 days of the week containing `now`, each with the LIFTING sessions started that day (oldest
+ * first) and, v3, the stand-alone activities (`activities`, optional), which never become dots.
+ */
 export function buildWeek(
-  sessions: readonly Pick<Session, 'id' | 'programId' | 'workoutId' | 'startedAt' | 'endedAt' | 'title'>[],
+  sessions: readonly (Pick<Session, 'id' | 'programId' | 'workoutId' | 'startedAt' | 'endedAt' | 'title'> & Partial<Pick<Session, 'kind'>>)[],
   program: Pick<Program, 'id' | 'workouts'> | null,
   now = Date.now(),
   weekStartsOn: 0 | 1 = 0,
+  activities?: readonly Pick<Activity, 'id' | 'type' | 'startedAt' | 'endedAt' | 'durationSec' | 'label' | 'variant' | 'sessionId'>[],
 ): WeekDay[] {
   const first = startOfWeek(now, weekStartsOn)
   const today = startOfDay(now)
   const days: WeekDay[] = Array.from({ length: 7 }, (_, i) => {
     const start = addDays(first, i)
-    return { start, isToday: start === today, isFuture: start > today, dots: [] }
+    return { start, isToday: start === today, isFuture: start > today, dots: [], activities: activitiesOn(activities, dayKey(start)) }
   })
-  const sorted = [...sessions].sort((a, b) => a.startedAt - b.startedAt)
+  const sorted = sessions.filter(isLifting).sort((a, b) => a.startedAt - b.startedAt)
   for (const s of sorted) {
     const day = startOfDay(s.startedAt)
     const slot = days.find((d) => d.start === day)
@@ -282,7 +313,41 @@ export function buildWeek(
   return days
 }
 
+/** Lifting workouts this week ("N workouts this week"); activities are the "+ n" clause (`activityClause`). */
 export const weekSessionCount = (week: readonly WeekDay[]) => week.reduce((n, d) => n + d.dots.length, 0)
+
+/* ───────────────────────── Week streak (lifting only) ───────────────────────── */
+
+/**
+ * The start times the week streak needs, lifting only (§17 decision 5: only lifting keeps the
+ * streak). `starts` are every session start (the cheap startedAt index); `hasLifting(weekStart)`
+ * says whether that week holds a finished-or-live lifting session (one small read per week). The
+ * chain is walked as `weekStreak` walks it (this week, else last week, then back until a gap), so
+ * only the weeks of the current streak are read. Returns one start per lifting week of the chain,
+ * which `weekStreak` turns into the same number as the full list would.
+ */
+export async function liftingStreakStarts(
+  starts: readonly number[],
+  hasLifting: (weekStart: number) => Promise<number | null>,
+  now = Date.now(),
+  weekStartsOn: 0 | 1 = 0,
+): Promise<number[]> {
+  const weeks = new Set(starts.map((t) => startOfWeek(t, weekStartsOn)))
+  const out: number[] = []
+  let cursor = startOfWeek(now, weekStartsOn)
+  const check = async (w: number) => (weeks.has(w) ? hasLifting(w) : null)
+  const first = await check(cursor)
+  if (first != null) out.push(first)
+  cursor = addDays(cursor, -7)
+  // A streak is alive when this week has no lifting yet but last week did (weekStreak's rule).
+  for (;;) {
+    const hit = await check(cursor)
+    if (hit == null) break
+    out.push(hit)
+    cursor = addDays(cursor, -7)
+  }
+  return out
+}
 
 /* ───────────────────────── Duration ───────────────────────── */
 

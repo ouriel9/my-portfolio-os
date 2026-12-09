@@ -3,23 +3,31 @@
  * an in-progress session (with set progress), and only as much session history
  * as the screen needs (newest first, stopping once this week, the rotation's
  * last session and the last 3 of every workout are found). Session start times
- * come from the startedAt index alone (no documents) for the week streak.
+ * come from the startedAt index (no documents) for the week streak; only the weeks of
+ * the current streak are read to keep it lifting-only.
+ *
+ * v3 (V3-SPEC §4.5, §6.3, §6.5): the break note, "last finished", the rotation, durations per
+ * workout and the week streak are lifting only (`isLifting`). The snapshot also carries this
+ * window's activities (strip marks, the "+ n" clause, the missed prompt's copy variant) and the
+ * live phone-timer activity with its pauses (the live card).
  */
 import { useEffect } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '@/core/db'
 import { addDays, startOfDay, startOfWeek } from '@/core/dates'
+import { activitiesInRange, getLiveActivity, getLiveState, type LiveActivityState } from '@/core/activities'
+import { isLifting } from '@/core/kinds'
 import { getRecentSessionsForExercise, getSettings } from '@/core/repo'
 import { estimateSessionEnergy } from '@/core/energy'
 import type { SessionSets } from '@/core/progression'
-import type { Program, Session, Settings, WorkoutSet } from '@/core/types'
+import type { Activity, Program, Session, Settings, WorkoutSet } from '@/core/types'
 import { mainWorkingLoad } from '@/features/workout/suggest'
 import { weekStartFor } from '@/features/progress/lib/weeks'
 import { keepActiveRecord, loadActiveHistory } from '@/features/schedule/history'
 import type { ActiveRecord, PlanHistory } from '@/features/schedule/schedule'
-import { medianKcal } from './train'
+import { liftingStreakStarts, medianKcal } from './train'
 
-export type SessionLite = Pick<Session, 'id' | 'programId' | 'workoutId' | 'startedAt' | 'endedAt' | 'title'>
+export type SessionLite = Pick<Session, 'id' | 'programId' | 'workoutId' | 'startedAt' | 'endedAt' | 'title' | 'kind'>
 
 export interface TrainSnapshot {
   settings: Settings
@@ -42,14 +50,21 @@ export interface TrainSnapshot {
   scheduleHistory: PlanHistory
   /** An active-program record to store (`withActivation`): none yet, or it named another program. */
   storeActive: ActiveRecord | null
-  /** Latest finished session of the active program's rotation (for the next workout). */
+  /** Latest finished lifting session of the active program's rotation (for the next workout). */
   lastRotation: Session | null
-  /** End of the most recent finished session of any kind (break detection). */
+  /** End of the most recent finished LIFTING session (break detection; activities never reset it). */
   lastFinishedAt: number | null
   /** Per workout id: last end time and the 3 most recent sessions (ids + durations in ms), newest first. */
   byWorkout: Record<string, { lastEndedAt: number; durations: number[]; sessionIds: string[] }>
-  /** All session start times (from the index), for the week streak. */
+  /**
+   * Lifting session start times for the week streak (`weekStreak(starts, …)`): one per lifting
+   * week of the current streak (`liftingStreakStarts`), which gives the same count as every start.
+   */
   starts: number[]
+  /** v3: activities started in the `recent` window (oldest first): strip marks, "+ n", the missed prompt's variant. */
+  activities: Activity[]
+  /** v3: the live phone-timer activity and its pauses (the Train live card), or null. */
+  live: { activity: Activity; state: LiveActivityState } | null
 }
 
 const lite = (s: Session): SessionLite => ({
@@ -59,6 +74,7 @@ const lite = (s: Session): SessionLite => ({
   startedAt: s.startedAt,
   endedAt: s.endedAt,
   title: s.title,
+  ...(s.kind ? { kind: s.kind } : {}),
 })
 
 async function loadTrain(): Promise<TrainSnapshot> {
@@ -91,7 +107,7 @@ async function loadTrain(): Promise<TrainSnapshot> {
       if (s.startedAt >= recentStart) recent.push(lite(s))
       if (s.endedAt == null) {
         if (!active) active = s
-      } else {
+      } else if (isLifting(s)) {
         if (lastFinishedAt == null || s.endedAt > lastFinishedAt) lastFinishedAt = s.endedAt
         if (s.workoutId && workoutIds.has(s.workoutId)) {
           if (!lastRotation && s.programId === program?.id) lastRotation = s
@@ -118,11 +134,37 @@ async function loadTrain(): Promise<TrainSnapshot> {
     progress = { done: sets.filter((x) => x.done).length, total: sets.length, byExercise }
   }
 
-  const starts = (await db.sessions.orderBy('startedAt').keys()) as number[]
+  const allStarts = (await db.sessions.orderBy('startedAt').keys()) as number[]
+  const ws = weekStartFor(settings.locale, settings.weekStartsOn)
+  const starts = await liftingStreakStarts(
+    allStarts,
+    async (w) =>
+      (await db.sessions.where('startedAt').between(w, addDays(w, 7), true, false).filter(isLifting).first())?.startedAt ?? null,
+    now,
+    ws,
+  )
   const { history: scheduleHistory, store: storeActive } = program
     ? await loadActiveHistory(program.id, now)
     : { history: {}, store: null }
-  return { settings, program, active: act, progress, week, recent, scheduleHistory, storeActive, lastRotation, lastFinishedAt, byWorkout, starts }
+  const activities = await activitiesInRange(Math.min(weekStart, recentStart), addDays(startOfDay(now), 1))
+  const liveActivity = await getLiveActivity()
+  const live = liveActivity ? { activity: liveActivity, state: await getLiveState(liveActivity.id) } : null
+  return {
+    settings,
+    program,
+    active: act,
+    progress,
+    week,
+    recent,
+    scheduleHistory,
+    storeActive,
+    lastRotation,
+    lastFinishedAt,
+    byWorkout,
+    starts,
+    activities,
+    live,
+  }
 }
 
 /**
