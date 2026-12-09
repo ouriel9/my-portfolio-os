@@ -125,7 +125,7 @@ test.describe('safety nets', () => {
     await expect(page.getByRole('main').locator('a[href^="#/history/"]')).toHaveCount(0)
   })
 
-  test('rest timer: −15 / +15 / skip', async ({ page }) => {
+  test('rest timer: −15 / +30 / skip', async ({ page }) => {
     await enterSet(page, BENCH, 1, '60', '8')
     await tickSet(page, BENCH, 1)
     const dock = restDock(page)
@@ -133,11 +133,12 @@ test.describe('safety nets', () => {
     await expect(dock).toBeVisible()
     const start = clockToSec(await timer.innerText())
 
-    await dock.getByRole('button', { name: 'הפחתת 15 שניות' }).click()
+    // v3 dock (V3-WORKOUT-UX §3.11): the pills are named by their words; "+" adds 30 s.
+    await dock.getByRole('button', { name: 'פחות 15 שנ׳' }).click()
     await expect.poll(async () => clockToSec(await timer.innerText())).toBeLessThanOrEqual(start - 15)
     const lowered = clockToSec(await timer.innerText())
-    await dock.getByRole('button', { name: 'הוספת 15 שניות' }).click()
-    await expect.poll(async () => clockToSec(await timer.innerText())).toBeGreaterThanOrEqual(lowered + 13)
+    await dock.getByRole('button', { name: 'עוד 30 שנ׳' }).click()
+    await expect.poll(async () => clockToSec(await timer.innerText())).toBeGreaterThanOrEqual(lowered + 28)
 
     await dock.getByRole('button', { name: 'דילוג על המנוחה' }).click()
     await expect(dock).toBeHidden({ timeout: 5_000 })
@@ -167,15 +168,15 @@ test.describe('safety nets', () => {
     await expect(dock).toBeVisible()
 
     // Bring the rest down to its last seconds with −15 (−15 at zero would count as a skip),
-    // then let it run out: "המנוחה הסתיימה" is announced and the dock leaves.
+    // then let it run out: v3 (§3.11) the dock stays, turns green and counts the time since the end.
     const timer = dock.getByRole('timer')
-    const minus = dock.getByRole('button', { name: 'הפחתת 15 שניות' })
+    const minus = dock.getByRole('button', { name: 'פחות 15 שנ׳' })
     while (clockToSec(await timer.innerText()) > 20) {
       const before = clockToSec(await timer.innerText())
       await minus.click()
       await expect.poll(async () => clockToSec(await timer.innerText())).toBeLessThanOrEqual(before - 14)
     }
-    await expect(dock.getByText('המנוחה הסתיימה')).toBeVisible({ timeout: 25_000 })
-    await expect(dock).toBeHidden({ timeout: 6_000 })
+    await expect(dock).toHaveAttribute('data-rest-over', 'true', { timeout: 25_000 })
+    await expect(dock.locator('[data-rest-late]')).toContainText('מאז סוף המנוחה')
   })
 })
