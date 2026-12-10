@@ -288,23 +288,21 @@ public class WorkoutSessionTest {
     }
 
     @Test
-    public void liveTicksAndTheUndoWindowsEndOnlyRepostTheCard() throws Exception {
+    public void liveTicksOnlyRepostTheCardAndNoUndoWindowIsTimed() throws Exception {
         h.live = true;
         h.promoted = Boolean.TRUE;
         start("s1");
         h.now += 60_000L;
         pressLog("s1-1");
-        assertTrue("the undo window's end is timed", h.timers.containsKey(WorkoutSession.T_UNDO));
-        assertEquals(Long.valueOf(WorkoutMirror.UNDO_WINDOW_MS + WorkoutSession.UNDO_REPOST_SLACK_MS), h.timerDelay.get(WorkoutSession.T_UNDO));
+        // 3.0.1 (§4.7): the card offers no undo after a log, so nothing re-posts it when a window would end
+        assertFalse("no undo window to end", h.timers.containsKey("undoWindow"));
         long rv = h.prefs.getLong("rv", -1L);
         h.forget();
         for (int k = 0; k < 10; k++) {
             h.now += WorkoutSession.LIVE_TICK_MS;
             assertTrue("tick " + k, h.fire(WorkoutSession.T_LIVE));
         }
-        h.now += 1_000L;
-        assertTrue(h.fire(WorkoutSession.T_UNDO));
-        assertEquals(11, h.posts(WorkoutNotifications.ID_ONGOING));
+        assertEquals(10, h.posts(WorkoutNotifications.ID_ONGOING));
         assertTrue(h.calls.contains("card:live"));
         assertEquals(0, h.watch.size());
         assertEquals(rv, h.prefs.getLong("rv", -1L));
@@ -591,17 +589,39 @@ public class WorkoutSessionTest {
         assertEquals(2, h.view.snap.setsDone);
     }
 
-    /** s20: a double tap on the pill (120 ms apart) while the card still shows "✓ set 2" logs set 2 once. */
+    int pressStart(String setId) {
+        return WorkoutSession.pressFromCard(null, WorkoutMirror.C_START, null, setId, null, null, false, null);
+    }
+
+    /**
+     * s20, 3.0.1 (§2.6): the first tap on "▶ set 2" starts it and re-posts the card with "✓ set 2"
+     * under the finger; the second tap (120 ms later) lands on it inside SET_GUARD_MS: nothing is
+     * logged and the phone does not vibrate. A tap after 3 s logs set 2, once.
+     */
     @Test
-    public void aDoubleTapOnThePillLogsOnce() throws Exception {
+    public void aDoubleTapOnTheStartPillStartsTheSetAndLogsNothing() throws Exception {
         assertTrue(WorkoutSession.start(null, plan3("s"), ready(h.now)));
         h.now += 60_000L;
+        pressStart("s-1");
+        h.now += 30_000L;
         pressLog("s-1");
         h.now += 200_000L; // the rest is over: GO on set 2
-        assertEquals(WorkoutSession.FEEDBACK_CLICK, pressLog("s-2"));
+        assertFalse(h.view.started);
+        assertEquals(WorkoutSession.FEEDBACK_CLICK, pressStart("s-2"));
+        assertTrue("in set 2", h.view.started);
         h.now += 120L;
         assertEquals("the second tap is dropped", WorkoutSession.FEEDBACK_NONE, pressLog("s-2"));
         WorkoutMirror.Snapshot s = replayed();
+        assertEquals(1, s.setsDone);
+        assertEquals(WorkoutMirror.WORKING, s.phase);
+        assertEquals("s-2", h.view.setId);
+        assertTrue(h.view.started);
+        // a deliberate "✓ set 2 done" after the guard logs it, once
+        h.now += WorkoutMirror.SET_GUARD_MS;
+        assertEquals(WorkoutSession.FEEDBACK_CLICK, pressLog("s-2"));
+        h.now += 120L;
+        assertEquals(WorkoutSession.FEEDBACK_NONE, pressLog("s-2"));
+        s = replayed();
         assertEquals(2, s.setsDone);
         assertEquals("s-2", s.logged.setId);
         assertEquals("s-3", h.view.setId);
@@ -609,33 +629,37 @@ public class WorkoutSessionTest {
     }
 
     /**
-     * s20: the first tap re-posts the card with the undo pill under the finger; the second tap
-     * (120 ms later) hits "↶ undo set 2": inside the 2 s guard it undoes nothing.
+     * s20, 3.0.1: the "✓ set 2 done" tap re-posts the card with "▶ set 3" under the finger (the rest
+     * before it); the bouncy second tap 120 ms later lands on it inside START_GUARD_MS: the rest
+     * keeps running and set 3 does not start. The card offers no undo (§4.7); a deliberate start
+     * 2 s after the log starts set 3.
      */
     @Test
-    public void aDoubleTapThatLandsOnTheUndoPillUndoesNothing() throws Exception {
+    public void aDoubleTapOnDoneThatLandsOnTheNextStartStartsNothing() throws Exception {
         assertTrue(WorkoutSession.start(null, plan3("s"), ready(h.now)));
         h.now += 60_000L;
-        pressLog("s-1");
+        pressLog("s-1"); // the watch-like one-step LOG is still accepted from the card
         h.now += 200_000L;
-        pressLog("s-2");
-        assertEquals("the card now offers the undo of set 2", "s-2", h.view.undoSetId);
+        pressStart("s-2");
+        h.now += 40_000L;
+        assertEquals(WorkoutSession.FEEDBACK_CLICK, pressLog("s-2"));
+        assertEquals("REST before set 3", WorkoutLiveView.REST, h.view.state);
+        assertEquals("s-3", h.view.setId);
         h.now += 120L;
-        assertEquals(WorkoutSession.FEEDBACK_NONE, WorkoutSession.pressFromCard(null, WorkoutMirror.C_UNDO, null, "s-2", null, null, false, "s"));
+        assertEquals(WorkoutSession.FEEDBACK_NONE, pressStart("s-3"));
         WorkoutMirror.Snapshot s = replayed();
         assertEquals("set 2 stays logged", 2, s.setsDone);
+        assertEquals(WorkoutMirror.REST, s.phase);
         assertEquals("s-2", s.logged.setId);
-        // the undo pill pressed on purpose, after the guard and inside the 15 s window, takes it back
-        h.now += 3_000L;
-        assertEquals(WorkoutSession.FEEDBACK_DOUBLE, WorkoutSession.pressFromCard(null, WorkoutMirror.C_UNDO, null, "s-2", null, null, false, "s"));
+        assertFalse(h.view.started);
+        // the start pressed on purpose, after the guard, cuts the rest short and starts set 3
+        h.now += WorkoutMirror.START_GUARD_MS;
+        assertEquals(WorkoutSession.FEEDBACK_CLICK, pressStart("s-3"));
         s = replayed();
-        assertEquals(1, s.setsDone);
-        assertEquals("GO on set 2 again", "s-2", h.view.setId);
-        // and a double tap on the restored "✓ set 2" logs it once more, once
-        h.now += 5_000L;
-        pressLog("s-2");
-        h.now += 120L;
-        pressLog("s-2");
-        assertEquals(2, replayed().setsDone);
+        assertEquals(WorkoutMirror.WORKING, s.phase);
+        assertTrue(h.view.started);
+        assertEquals("s-3", h.view.setId);
+        // the undo with an id keeps its own 2 s guard (DONE's "undo last set", the app, the watch)
+        assertEquals(0, queued(WorkoutMirror.C_UNDO));
     }
 }

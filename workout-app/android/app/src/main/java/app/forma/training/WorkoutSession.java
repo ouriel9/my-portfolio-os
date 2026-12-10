@@ -203,8 +203,6 @@ final class WorkoutSession {
     static final long LIVE_TICK_MS = 5_000L;
     /** The second FLAG_PROMOTED_ONGOING check after a LIVE post. */
     static final long PROMOTION_CHECK_MS = 1_000L;
-    /** The card's undo offer ends a little after the 15 s window (the chronometer has moved on). */
-    static final long UNDO_REPOST_SLACK_MS = 250L;
     /** §4.11: far below the platform's update rate limit. */
     static final int MAX_POSTS_PER_MIN = 12;
 
@@ -212,7 +210,6 @@ final class WorkoutSession {
     static final String CARD_CLASSIC = "classic";
     static final String CARD_NONE = "none";
 
-    static final String T_UNDO = "undoWindow";
     static final String T_LIVE = "liveTick";
     static final String T_PROMO = "promotionCheck";
     static final String T_DONE = "doneAutosave";
@@ -884,7 +881,7 @@ final class WorkoutSession {
             boolean changed = !before.equals(fingerprint());
             feedback = !changed ? FEEDBACK_NONE : WorkoutMirror.C_UNDO.equals(c) ? FEEDBACK_DOUBLE : FEEDBACK_CLICK;
             touchedAt = cmd.at;
-            if (WorkoutMirror.C_LOG.equals(c) || WorkoutMirror.C_ADJUST_REST.equals(c) || WorkoutMirror.C_UNDO.equals(c)) cancelAlertLocked(h);
+            if (WorkoutMirror.C_LOG.equals(c) || WorkoutMirror.C_START.equals(c) || WorkoutMirror.C_ADJUST_REST.equals(c) || WorkoutMirror.C_UNDO.equals(c)) cancelAlertLocked(h);
             saveQueue(h);
             refreshLocked(h, WorkoutMirror.SRC_NOTIFICATION.equals(source) ? START_ALWAYS : START_IF_VISIBLE);
         }
@@ -1052,7 +1049,6 @@ final class WorkoutSession {
             .putLong(K_RV, rv)
             .apply();
         h.log("native save (" + reason + "), " + mirror.log().size() + " commands kept");
-        h.unschedule(T_UNDO);
         h.unschedule(T_LIVE);
         h.unschedule(T_PROMO);
         h.unschedule(T_DONE);
@@ -1145,13 +1141,7 @@ final class WorkoutSession {
         // 2. the alert goes once the rest is over (next set logged) or extended into the future
         if (p.getBoolean(K_ALERT_SHOWN, false) && (!v.restPhase() || WorkoutMirror.restRunning(s, now))) cancelAlertLocked(h);
 
-        // 3. timers: the undo offer's end, DONE's autosave
-        if (v.undoSetId != null && s.lastLogAt != null) {
-            long at = s.lastLogAt + WorkoutMirror.UNDO_WINDOW_MS + UNDO_REPOST_SLACK_MS;
-            h.schedule(T_UNDO, Math.max(0L, at - now), () -> onTimerRepost(h));
-        } else {
-            h.unschedule(T_UNDO);
-        }
+        // 3. timers: DONE's autosave (3.0.1: no undo offer to end, §4.7)
         if (v.done()) h.schedule(T_DONE, DONE_AUTOSAVE_MS, () -> onDoneAutosave(h));
         else h.unschedule(T_DONE);
 
@@ -1321,7 +1311,6 @@ final class WorkoutSession {
     }
 
     private static void unscheduleAll(Host h) {
-        h.unschedule(T_UNDO);
         h.unschedule(T_LIVE);
         h.unschedule(T_PROMO);
         h.unschedule(T_DONE);

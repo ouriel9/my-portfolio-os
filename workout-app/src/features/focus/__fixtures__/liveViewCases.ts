@@ -10,8 +10,21 @@
  */
 import type { ExerciseMemoItem, SessionExercise, WorkoutSet } from '@/core/types'
 import type { SessionPlan, SessionSnapshot } from '@/native/workoutSession'
-import { LAST10_MS, LATE_MS, LIVE_VIEW_KEYS, UNDO_WINDOW_MS, liveView, type LiveView } from '../liveView'
-import { LOG_GUARD_MS, buildPlan, focusReducer, initFocusState, type FocusEvent, type FocusPlan, type FocusValues } from '../machine'
+import { LAST10_MS, LATE_MS, LIVE_VIEW_KEYS, liveView, type LiveView } from '../liveView'
+import {
+  LOG_GUARD_MS,
+  SET_GUARD_MS,
+  START_GUARD_MS,
+  buildPlan,
+  focusReducer,
+  initFocusState,
+  type FocusEvent,
+  type FocusPlan,
+  type FocusState,
+  type FocusValues,
+  type LogSource,
+  type NativeCommand,
+} from '../machine'
 import { toSessionPlan, toSnapshot, type SessionPlanOptions, type SnapshotExtras } from '../sessionPlan'
 
 export const T0 = 1_750_000_000_000
@@ -143,6 +156,8 @@ export interface LiveViewCase {
 }
 
 const TAP = (at: number): FocusEvent => ({ type: 'TAP', at })
+/** 3.0.1: the start-then-done cycle's TAP from a surface (the card, the app, the watch's LAP). */
+const TAPS = (at: number, setId: string, source: LogSource): FocusEvent => ({ type: 'TAP', at, setId, source })
 const AUTO = (at: number, setId: string, edge: 'end' | 'start'): FocusEvent => ({ type: 'AUTO', at, setId, edge })
 /** Stretch plan: the get-ready from T0, the right calf held T0 + 5 s → T0 + 35 s, 3 s to the left side. */
 const PREP: FocusEvent[] = [{ type: 'PREPARE', at: T0 }]
@@ -156,23 +171,21 @@ const NONE = { last10: false, late: false, intro: false, nextExercise: false, st
 
 export const LIVE_VIEW_CASES: LiveViewCase[] = [
   /* ── GO from ready, GO · started ── */
-  { name: 'GO · intro: ready on the first set', plan: 'strength', events: [], now: T0 + 5_000, expect: { ...NONE, state: 'go', setId: 'w1', loggedSetId: null, intro: true, lastSet: false, go: { reps: 8, weightKg: 40 }, goAt: T0, justLogged: false, undoWindow: false, restLeftMs: null, lateMs: null } },
+  { name: 'GO · intro: ready on the first set', plan: 'strength', events: [], now: T0 + 5_000, expect: { ...NONE, state: 'go', setId: 'w1', loggedSetId: null, intro: true, lastSet: false, go: { reps: 8, weightKg: 40 }, goAt: T0, justLogged: false, restLeftMs: null, lateMs: null } },
   { name: 'GO · started: a reps set started with LAP', plan: 'strength', events: [TAP(T0)], now: T0 + 23_000, expect: { ...NONE, state: 'go', started: true, intro: true, setId: 'w1', go: { reps: 8, weightKg: 40 }, goAt: T0 } },
   { name: 'WORKING: a reps set in auto pace', plan: 'strength', events: [TAP(T0)], now: T0 + 23_000, snapshot: { pace: 'auto' }, expect: { ...NONE, state: 'working', setId: 'w1', go: null, goAt: null } },
-  { name: 'GO · started: justLogged right after a LAP start from the rest', plan: 'strength', events: [...W1, TAP(T0 + 31_000)], now: T0 + 31_500, expect: { ...NONE, state: 'go', started: true, setId: 'b1', loggedSetId: null, justLogged: true, undoWindow: false, go: { reps: 8, weightKg: 80 }, goAt: T0 + 31_000 } },
+  { name: 'GO · started: justLogged right after a LAP start from the rest', plan: 'strength', events: [...W1, TAP(T0 + 31_000)], now: T0 + 31_500, expect: { ...NONE, state: 'go', started: true, setId: 'b1', loggedSetId: null, justLogged: true, go: { reps: 8, weightKg: 80 }, goAt: T0 + 31_000 } },
   { name: 'GO · intro: ready after skipping to the next exercise', plan: 'strength', events: [{ type: 'SKIP_EXERCISE', at: T0 + 1_000 }], now: T0 + 2_000, expect: { state: 'go', setId: 'c1', intro: true, late: false, go: { reps: 10, weightKg: 12.5 } } },
 
   /* ── REST and its clock edges ── */
-  { name: 'REST: counting', plan: 'strength', events: W1, now: T0 + 60_000, expect: { ...NONE, state: 'rest', setId: 'b1', loggedSetId: 'w1', restLeftMs: 90_000, go: { reps: 8, weightKg: 80 }, goAt: E, lastSet: false, justLogged: false, undoWindow: false, lateMs: null } },
-  { name: 'REST: just logged (+0 ms)', plan: 'strength', events: W1, now: T0 + 30_000, expect: { state: 'rest', restLeftMs: 120_000, justLogged: true, undoWindow: true } },
-  { name: 'REST: 1999 ms after the log', plan: 'strength', events: W1, now: T0 + 30_000 + LOG_GUARD_MS - 1, expect: { state: 'rest', justLogged: true, undoWindow: true } },
-  { name: 'REST: 2000 ms after the log', plan: 'strength', events: W1, now: T0 + 30_000 + LOG_GUARD_MS, expect: { state: 'rest', justLogged: false, undoWindow: true } },
-  { name: 'REST: undo window open at 14999 ms', plan: 'strength', events: W1, now: T0 + 30_000 + UNDO_WINDOW_MS - 1, expect: { state: 'rest', undoWindow: true } },
-  { name: 'REST: undo window closed at 15000 ms', plan: 'strength', events: W1, now: T0 + 30_000 + UNDO_WINDOW_MS, expect: { state: 'rest', undoWindow: false } },
+  { name: 'REST: counting', plan: 'strength', events: W1, now: T0 + 60_000, expect: { ...NONE, state: 'rest', setId: 'b1', loggedSetId: 'w1', restLeftMs: 90_000, go: { reps: 8, weightKg: 80 }, goAt: E, lastSet: false, justLogged: false, lateMs: null } },
+  { name: 'REST: just logged (+0 ms)', plan: 'strength', events: W1, now: T0 + 30_000, expect: { state: 'rest', restLeftMs: 120_000, justLogged: true } },
+  { name: 'REST: 1999 ms after the log', plan: 'strength', events: W1, now: T0 + 30_000 + LOG_GUARD_MS - 1, expect: { state: 'rest', justLogged: true } },
+  { name: 'REST: 2000 ms after the log', plan: 'strength', events: W1, now: T0 + 30_000 + LOG_GUARD_MS, expect: { state: 'rest', justLogged: false } },
   { name: 'REST: 10001 ms left', plan: 'strength', events: W1, now: E - LAST10_MS - 1, expect: { state: 'rest', last10: false, restLeftMs: 10_001 } },
   { name: 'REST · last 10: 10000 ms left', plan: 'strength', events: W1, now: E - LAST10_MS, expect: { state: 'rest', last10: true, restLeftMs: 10_000 } },
   { name: 'REST · last 10: 1 ms left', plan: 'strength', events: W1, now: E - 1, expect: { state: 'rest', last10: true, restLeftMs: 1 } },
-  { name: 'REST: the lastLogAt is ahead of the clock', plan: 'strength', events: W1, now: T0 + 60_000, snapshot: { lastLogAt: T0 + 70_000 }, expect: { state: 'rest', justLogged: false, undoWindow: false } },
+  { name: 'REST: the lastLogAt is ahead of the clock', plan: 'strength', events: W1, now: T0 + 60_000, snapshot: { lastLogAt: T0 + 70_000 }, expect: { state: 'rest', justLogged: false } },
 
   /* ── GO after a rest, late ── */
   { name: 'GO: the rest ends (+0 ms)', plan: 'strength', events: W1, now: E, expect: { ...NONE, state: 'go', setId: 'b1', loggedSetId: 'w1', goAt: E, lateMs: 0, late: false, intro: false, restLeftMs: null, go: { reps: 8, weightKg: 80 } } },
@@ -189,12 +202,26 @@ export const LIVE_VIEW_CASES: LiveViewCase[] = [
   { name: 'REST: a SET_NEXT for another set changes nothing', plan: 'strength', events: [...W1, { type: 'SET_NEXT', at: T0 + 40_000, setId: 'b2', reps: 3 }], now: T0 + 60_000, expect: { state: 'rest', go: { reps: 8, weightKg: 80 } } },
 
   /* ── LOG and undo ── */
-  { name: 'REST: one-step LOG from the card, the rest cut short', plan: 'strength', events: [...W1, LOG(T0 + 60_000, 'b1', { source: 'notification' })], now: T0 + 61_000, expect: { state: 'rest', setId: 'b2', loggedSetId: 'b1', restLeftMs: 119_000, justLogged: true, undoWindow: true, lastSet: true } },
+  { name: 'REST: one-step LOG from the card, the rest cut short', plan: 'strength', events: [...W1, LOG(T0 + 60_000, 'b1', { source: 'notification' })], now: T0 + 61_000, expect: { state: 'rest', setId: 'b2', loggedSetId: 'b1', restLeftMs: 119_000, justLogged: true, lastSet: true } },
   { name: 'REST: a LOG for another set changes nothing', plan: 'strength', events: [...W1, LOG(T0 + 60_000, 'b2')], now: T0 + 61_000, expect: { state: 'rest', setId: 'b1', loggedSetId: 'w1', restLeftMs: 89_000, justLogged: false } },
-  { name: 'REST: a LOG within 2 s of the last log changes nothing', plan: 'strength', events: [...W1, LOG(T0 + 31_500, 'b1')], now: T0 + 31_900, expect: { state: 'rest', setId: 'b1', loggedSetId: 'w1', justLogged: true, undoWindow: true } },
-  { name: 'REST: an undo resumes the old rest', plan: 'strength', events: [...W1, LOG(T0 + 60_000, 'b1'), { type: 'UNDO', at: T0 + 70_000, setId: 'b1' }], now: T0 + 80_000, expect: { state: 'rest', setId: 'b1', loggedSetId: 'w1', restLeftMs: 70_000, justLogged: false, undoWindow: false } },
+  { name: 'REST: a LOG within 2 s of the last log changes nothing', plan: 'strength', events: [...W1, LOG(T0 + 31_500, 'b1')], now: T0 + 31_900, expect: { state: 'rest', setId: 'b1', loggedSetId: 'w1', justLogged: true } },
+  { name: 'REST: an undo resumes the old rest', plan: 'strength', events: [...W1, LOG(T0 + 60_000, 'b1'), { type: 'UNDO', at: T0 + 70_000, setId: 'b1' }], now: T0 + 80_000, expect: { state: 'rest', setId: 'b1', loggedSetId: 'w1', restLeftMs: 70_000, justLogged: false } },
   { name: 'REST: an undo within 2 s of its log changes nothing', plan: 'strength', events: [...W1, LOG(T0 + 60_000, 'b1'), { type: 'UNDO', at: T0 + 61_000, setId: 'b1' }], now: T0 + 61_500, expect: { state: 'rest', setId: 'b2', loggedSetId: 'b1' } },
   { name: 'GO · late: an undo after the old rest ended', plan: 'strength', events: [...W1, LOG(T0 + 160_000, 'b1'), { type: 'UNDO', at: T0 + 170_000, setId: 'b1' }], now: T0 + 175_000, expect: { state: 'go', setId: 'b1', loggedSetId: 'w1', late: true, lateMs: 25_000, goAt: E } },
+  /* ── 3.0.1: start, then done (§2.6 guards; the press cases below replay them natively too) ── */
+  { name: "REST: the card's start within 2 s of the log changes nothing", plan: 'strength', events: [...W1, TAPS(T0 + 30_000 + START_GUARD_MS - 1, 'b1', 'notification')], now: T0 + 32_500, expect: { state: 'rest', setId: 'b1', loggedSetId: 'w1', started: false } },
+  { name: "GO · started: the card's start 2000 ms after the log", plan: 'strength', events: [...W1, TAPS(T0 + 30_000 + START_GUARD_MS, 'b1', 'notification')], now: T0 + 33_000, expect: { state: 'go', started: true, setId: 'b1', loggedSetId: null, goAt: T0 + 32_000, justLogged: false } },
+  { name: "REST: the app's start within 2 s of the log changes nothing", plan: 'strength', events: [...W1, TAPS(T0 + 30_300, 'b1', 'app')], now: T0 + 31_000, expect: { state: 'rest', setId: 'b1', justLogged: true } },
+  { name: "GO · started: the watch's LAP start is exempt from the start guard", plan: 'strength', events: [...W1, TAPS(T0 + 30_300, 'b1', 'watch')], now: T0 + 31_000, expect: { state: 'go', started: true, setId: 'b1', goAt: T0 + 30_300, justLogged: true } },
+  { name: 'REST: a start naming another set changes nothing', plan: 'strength', events: [...W1, TAPS(T0 + 60_000, 'b2', 'notification')], now: T0 + 61_000, expect: { state: 'rest', setId: 'b1', loggedSetId: 'w1' } },
+  { name: "GO · started: the card's done 2999 ms after its start changes nothing", plan: 'strength', events: [...W1, TAPS(T0 + 60_000, 'b1', 'notification'), LOG(T0 + 60_000 + SET_GUARD_MS - 1, 'b1', { source: 'notification' })], now: T0 + 63_500, expect: { state: 'go', started: true, setId: 'b1', goAt: T0 + 60_000 } },
+  { name: "REST: the card's done 3000 ms after its start logs the set", plan: 'strength', events: [...W1, TAPS(T0 + 60_000, 'b1', 'notification'), LOG(T0 + 60_000 + SET_GUARD_MS, 'b1', { source: 'notification' })], now: T0 + 63_500, expect: { state: 'rest', setId: 'b2', loggedSetId: 'b1', justLogged: true, restLeftMs: 119_500 } },
+  { name: "GO · started: the app's done 2999 ms after its start changes nothing", plan: 'strength', events: [...W1, TAPS(T0 + 60_000, 'b1', 'app'), LOG(T0 + 62_999, 'b1', { source: 'app' })], now: T0 + 63_500, expect: { state: 'go', started: true, setId: 'b1' } },
+  { name: "REST: the watch's START logs 2 s after the card's start", plan: 'strength', events: [...W1, TAPS(T0 + 60_000, 'b1', 'notification'), LOG(T0 + 62_000, 'b1', { source: 'watch' })], now: T0 + 63_000, expect: { state: 'rest', setId: 'b2', loggedSetId: 'b1' } },
+  { name: "REST: the watch's one-press START from REST", plan: 'strength', events: [...W1, LOG(T0 + 60_000, 'b1', { source: 'watch' })], now: T0 + 61_000, expect: { state: 'rest', setId: 'b2', loggedSetId: 'b1', restLeftMs: 119_000 } },
+  { name: "GO · superset: the card's start within 2 s of the 0 s transition changes nothing", plan: 'superset', events: [TAP(T0), TAP(T0 + 20_000), TAPS(T0 + 20_300, 'r1', 'notification')], now: T0 + 20_500, expect: { state: 'go', superset: true, started: false, setId: 'r1' } },
+  { name: "GO · started: the card's start after a superset's 0 s transition", plan: 'superset', events: [TAP(T0), TAP(T0 + 20_000), TAPS(T0 + 22_000, 'r1', 'notification')], now: T0 + 25_000, expect: { state: 'go', superset: false, started: true, setId: 'r1', goAt: T0 + 22_000 } },
+  { name: "WORKING: the card's hold end 2999 ms after its start changes nothing", plan: 'timed', events: [LOG(T0 + 1_000, 'p1', { source: 'notification' }), LOG(T0 + 3_999, 'p1', { source: 'notification' })], now: T0 + 4_500, expect: { state: 'working', setId: 'p1' } },
   { name: 'REST: a record was logged', plan: 'strength', events: W1, now: T0 + 40_000, extras: { setId: 'w1', pr: true }, expect: { state: 'rest', pr: true } },
 
   /* ── Exercises ── */
@@ -203,13 +230,13 @@ export const LIVE_VIEW_CASES: LiveViewCase[] = [
   { name: 'GO · intro: the rest into the next exercise ends', plan: 'strength', events: BENCH_DONE, now: T0 + 450_000, expect: { state: 'go', setId: 'c1', intro: true, late: false, lateMs: 0, nextExercise: false } },
   { name: 'GO · intro without exerciseSets: the first set of an exercise', plan: 'strength', events: [], now: T0 + 1_000, noExerciseSets: true, expect: { state: 'go', intro: true } },
   { name: 'GO without exerciseSets: a later set of the logged exercise', plan: 'strength', events: W1, now: E + 1_000, noExerciseSets: true, expect: { state: 'go', setId: 'b1', intro: false } },
-  { name: 'DONE: every set logged', plan: 'strength', events: [...BENCH_DONE, LOG(T0 + 460_000, 'c1'), LOG(T0 + 560_000, 'c2')], now: T0 + 561_000, expect: { ...NONE, state: 'done', setId: null, loggedSetId: null, lastSet: false, undoWindow: false, justLogged: false, go: null, goAt: null, restLeftMs: null, lateMs: null } },
+  { name: 'DONE: every set logged', plan: 'strength', events: [...BENCH_DONE, LOG(T0 + 460_000, 'c1'), LOG(T0 + 560_000, 'c2')], now: T0 + 561_000, expect: { ...NONE, state: 'done', setId: null, loggedSetId: null, lastSet: false, justLogged: false, go: null, goAt: null, restLeftMs: null, lateMs: null } },
   { name: "DONE: no step at the snapshot's index", plan: 'strength', events: [], now: T0 + 1_000, snapshot: { stepIndex: 99 }, expect: { state: 'done', setId: null } },
 
   /* ── 0 s transitions: superset and drop set ── */
-  { name: 'GO · superset: 0 s transition (+0 s)', plan: 'superset', events: [TAP(T0), TAP(T0 + 20_000)], now: T0 + 20_000, expect: { ...NONE, state: 'go', setId: 'r1', loggedSetId: 'a1', superset: true, intro: true, goAt: T0 + 20_000, lateMs: null, justLogged: true, undoWindow: true, go: { reps: 10, weightKg: 30 } } },
+  { name: 'GO · superset: 0 s transition (+0 s)', plan: 'superset', events: [TAP(T0), TAP(T0 + 20_000)], now: T0 + 20_000, expect: { ...NONE, state: 'go', setId: 'r1', loggedSetId: 'a1', superset: true, intro: true, goAt: T0 + 20_000, lateMs: null, justLogged: true, go: { reps: 10, weightKg: 30 } } },
   { name: 'GO · superset: +1 s, never late', plan: 'superset', events: [TAP(T0), TAP(T0 + 20_000)], now: T0 + 21_000, expect: { state: 'go', superset: true, late: false, lateMs: null, justLogged: true } },
-  { name: 'GO · superset: +60 s, never late', plan: 'superset', events: [TAP(T0), TAP(T0 + 20_000)], now: T0 + 80_000, expect: { state: 'go', superset: true, late: false, lateMs: null, justLogged: false, undoWindow: false } },
+  { name: 'GO · superset: +60 s, never late', plan: 'superset', events: [TAP(T0), TAP(T0 + 20_000)], now: T0 + 80_000, expect: { state: 'go', superset: true, late: false, lateMs: null, justLogged: false } },
   { name: 'REST · next exercise: the rest after a superset round', plan: 'superset', events: [TAP(T0), TAP(T0 + 20_000), LOG(T0 + 40_000, 'r1')], now: T0 + 50_000, expect: { state: 'rest', setId: 'a2', loggedSetId: 'r1', nextExercise: true, restLeftMs: 50_000 } },
   { name: "GO: after a superset round's rest, not intro and not superset", plan: 'superset', events: [TAP(T0), TAP(T0 + 20_000), LOG(T0 + 40_000, 'r1')], now: T0 + 100_000, expect: { state: 'go', setId: 'a2', intro: false, superset: false, late: false, lateMs: 0 } },
   { name: 'GO · drop: 0 s transition (+0 s)', plan: 'drop', events: [TAP(T0), TAP(T0 + 30_000)], now: T0 + 30_000, expect: { ...NONE, state: 'go', setId: 'f2', loggedSetId: 'f1', drop: true, superset: false, lastSet: true, intro: false, lateMs: null, go: { reps: 12, weightKg: 10 } } },
@@ -234,6 +261,58 @@ export const LIVE_VIEW_CASES: LiveViewCase[] = [
   { name: 'REST: the side switch after an auto hold', plan: 'stretch', events: CALF_R, now: T0 + 36_000, expect: { state: 'rest', setId: 'cL', loggedSetId: 'cR', restLeftMs: 2_000, nextExercise: false, paused: false } },
   { name: 'REST: the get-ready before the next item', plan: 'stretch', events: [...CALF_R, AUTO(T0 + 38_000, 'cL', 'start'), AUTO(T0 + 68_000, 'cL', 'end')], now: T0 + 70_000, expect: { state: 'rest', setId: 's1', loggedSetId: 'cL', restLeftMs: 3_000, nextExercise: true } },
 ]
+
+/** A native command as the card, the watch or the music buttons send it (`seq` is assigned in order). */
+export type Press = Pick<NativeCommand, 'c' | 'at' | 'source'> & Partial<Pick<NativeCommand, 'id' | 'r'>>
+
+/**
+ * 3.0.1 (§2.6): the start-then-done guards, replayed on BOTH sides. JS replays `presses` through the
+ * reducer (`NATIVE`), Java through `WorkoutMirror.press` from the same plan and snapshot; both must
+ * reach the view in `expect` (WorkoutLiveViewTest `everyPressCase…`).
+ */
+export interface PressCase {
+  name: string
+  plan: BasePlanKey
+  /** Applied in order to `initFocusState(plan, T0)`: the state the presses start from. */
+  events: FocusEvent[]
+  presses: Press[]
+  now: number
+  expect: Partial<LiveView>
+}
+
+const P = (c: Press['c'], at: number, id: string, source: Press['source'], more: { r?: number } = {}): Press => ({ c, at, id, source, ...more })
+
+export const PRESS_CASES: PressCase[] = [
+  { name: 'card: start, then a bounce 300 ms later on "done" logs nothing', plan: 'strength', events: W1, presses: [P('start', T0 + 60_000, 'b1', 'notification'), P('log', T0 + 60_300, 'b1', 'notification')], now: T0 + 61_000, expect: { state: 'go', started: true, setId: 'b1', goAt: T0 + 60_000 } },
+  { name: 'card: done, then a bounce 300 ms later on "start" starts nothing', plan: 'strength', events: W1, presses: [P('start', T0 + 60_000, 'b1', 'notification'), P('log', T0 + 100_000, 'b1', 'notification'), P('start', T0 + 100_300, 'b2', 'notification')], now: T0 + 101_000, expect: { state: 'rest', setId: 'b2', loggedSetId: 'b1', restLeftMs: 119_000 } },
+  { name: 'card: start, then done after more than 3 s logs exactly one set', plan: 'strength', events: W1, presses: [P('start', T0 + 60_000, 'b1', 'notification'), P('log', T0 + 63_500, 'b1', 'notification')], now: T0 + 64_000, expect: { state: 'rest', setId: 'b2', loggedSetId: 'b1', justLogged: true } },
+  { name: 'card: done 2999 ms after the start does nothing', plan: 'strength', events: W1, presses: [P('start', T0 + 60_000, 'b1', 'notification'), P('log', T0 + 60_000 + SET_GUARD_MS - 1, 'b1', 'notification')], now: T0 + 63_500, expect: { state: 'go', started: true, setId: 'b1' } },
+  { name: 'card: "only 7 reps" 3000 ms after the start logs', plan: 'strength', events: W1, presses: [P('start', T0 + 60_000, 'b1', 'notification'), P('log', T0 + 60_000 + SET_GUARD_MS, 'b1', 'notification', { r: 7 })], now: T0 + 63_500, expect: { state: 'rest', setId: 'b2', loggedSetId: 'b1' } },
+  { name: 'card: start 1999 ms after the log does nothing', plan: 'strength', events: W1, presses: [P('start', T0 + 30_000 + START_GUARD_MS - 1, 'b1', 'notification')], now: T0 + 32_500, expect: { state: 'rest', setId: 'b1', loggedSetId: 'w1' } },
+  { name: 'card: start 2000 ms after the log starts the set', plan: 'strength', events: W1, presses: [P('start', T0 + 30_000 + START_GUARD_MS, 'b1', 'notification')], now: T0 + 32_500, expect: { state: 'go', started: true, setId: 'b1', goAt: T0 + 32_000 } },
+  { name: 'card: a start naming another set does nothing', plan: 'strength', events: W1, presses: [P('start', T0 + 60_000, 'b2', 'notification')], now: T0 + 61_000, expect: { state: 'rest', setId: 'b1' } },
+  { name: "watch: START logs a set in one press from REST", plan: 'strength', events: W1, presses: [P('log', T0 + 60_000, 'b1', 'watch')], now: T0 + 61_000, expect: { state: 'rest', setId: 'b2', loggedSetId: 'b1', restLeftMs: 119_000 } },
+  { name: "watch: START logs a set in one press from GO", plan: 'strength', events: W1, presses: [P('log', T0 + 200_000, 'b1', 'watch')], now: T0 + 201_000, expect: { state: 'rest', setId: 'b2', loggedSetId: 'b1' } },
+  { name: "watch: LAP starts 300 ms after a log (exempt)", plan: 'strength', events: W1, presses: [P('start', T0 + 30_300, 'b1', 'watch')], now: T0 + 31_000, expect: { state: 'go', started: true, setId: 'b1', goAt: T0 + 30_300 } },
+  { name: "watch: START logs 2 s after the card's start (exempt)", plan: 'strength', events: W1, presses: [P('start', T0 + 60_000, 'b1', 'notification'), P('log', T0 + 62_000, 'b1', 'watch')], now: T0 + 63_000, expect: { state: 'rest', setId: 'b2', loggedSetId: 'b1' } },
+  { name: "music buttons: a log 2 s after the card's start (exempt)", plan: 'strength', events: W1, presses: [P('start', T0 + 60_000, 'b1', 'notification'), P('log', T0 + 62_000, 'b1', 'media')], now: T0 + 63_000, expect: { state: 'rest', setId: 'b2', loggedSetId: 'b1' } },
+  { name: 'card: a superset with a 0 s rest goes from done to start, bounce-safe', plan: 'superset', events: [TAP(T0)], presses: [P('log', T0 + 20_000, 'a1', 'notification'), P('start', T0 + 20_300, 'r1', 'notification'), P('start', T0 + 22_000, 'r1', 'notification'), P('log', T0 + 24_999, 'r1', 'notification')], now: T0 + 25_500, expect: { state: 'go', started: true, setId: 'r1', goAt: T0 + 22_000 } },
+  { name: 'card: a hold starts and ends on the same place, 3 s apart at least', plan: 'timed', events: [], presses: [P('log', T0 + 1_000, 'p1', 'notification'), P('log', T0 + 3_999, 'p1', 'notification')], now: T0 + 4_500, expect: { state: 'working', setId: 'p1' } },
+  { name: 'card: a hold ended 3000 ms after its start is logged', plan: 'timed', events: [], presses: [P('log', T0 + 1_000, 'p1', 'notification'), P('log', T0 + 4_000, 'p1', 'notification')], now: T0 + 4_500, expect: { state: 'rest', setId: 'p2', loggedSetId: 'p1' } },
+]
+
+/** The state after a press case's events and presses (JS: the presses as `NATIVE` replays). */
+export function pressState(c: PressCase): { before: FocusState; after: FocusState } {
+  const base = BASE_PLANS[c.plan]
+  let state = initFocusState(base, T0)
+  for (const ev of c.events) state = focusReducer(base, state, ev).state
+  const before = state
+  for (const p of c.presses) {
+    const cmd: NativeCommand = { ...p, seq: state.nativeSeq + 1 }
+    state = focusReducer(base, state, { type: 'NATIVE', commands: [cmd], at: p.at }).state
+  }
+  return { before, after: state }
+}
 
 /** The machine's state, plan and snapshot of a case (exactly what the bridge would send). */
 export function caseInput(c: LiveViewCase): { plan: SessionPlan; snapshot: SessionSnapshot } {
@@ -268,11 +347,26 @@ export function buildLiveViewFixture() {
     }
     return { name: c.name, plan: key, snapshot, now: c.now, expect: fixtureView(liveView(plan, snapshot, c.now)) }
   })
+  const presses = PRESS_CASES.map((c) => {
+    const base = BASE_PLANS[c.plan]
+    const { before, after } = pressState(c)
+    const plan = toSessionPlan(base, before, PLAN_OPTIONS)
+    const json = JSON.stringify(plan)
+    let key = keyOf.get(json)
+    if (!key) {
+      key = `${c.plan}-${keyOf.size + 1}`
+      keyOf.set(json, key)
+      plans[key] = plan
+    }
+    const view = liveView(toSessionPlan(base, after, PLAN_OPTIONS), toSnapshot(base, after), c.now)
+    return { name: c.name, plan: key, snapshot: toSnapshot(base, before), commands: c.presses, now: c.now, expect: fixtureView(view) }
+  })
   return {
     version: 1,
     about: 'Generated from src/features/focus/__fixtures__/liveViewCases.ts (V3-CONTRACTS §11.3). Do not edit by hand.',
-    constants: { UNDO_WINDOW_MS, LOG_GUARD_MS, LAST10_MS, LATE_MS },
+    constants: { LOG_GUARD_MS, START_GUARD_MS, SET_GUARD_MS, LAST10_MS, LATE_MS },
     plans,
     cases,
+    presses,
   }
 }

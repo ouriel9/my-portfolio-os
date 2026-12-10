@@ -31,10 +31,12 @@
     <string name="ws_text_more_kg">%1$s ק״ג יותר מהפעם הקודמת · %2$s</string>
     <string name="ws_title_go">עכשיו: סט %1$s · %2$s</string>
     <string name="ws_title_go_last">עכשיו: סט אחרון %1$s · %2$s</string>
+    <!-- 3.0.1: a set under way (GO · started), from "▶ התחלת סט" to "✓ סט בוצע" -->
+    <string name="ws_title_in_set">בסט %1$s · %2$s</string>
+    <string name="ws_title_in_set_last">בסט האחרון %1$s · %2$s</string>
     <string name="ws_title_go_new">עכשיו: %1$s</string>
     <string name="ws_text_go_late">המנוחה נגמרה · %1$s</string>
     <string name="ws_text_go_since">מאז סוף המנוחה · %1$s</string>
-    <string name="ws_text_go_started">מתחילת הסט · %1$s</string>
     <string name="ws_text_go_started_live">הסט התחיל · %1$s</string>
     <string name="ws_text_go_superset">סופרסט · %1$s · בלי מנוחה · %2$s</string>
     <string name="ws_text_go_drop">דרופ סט · בלי מנוחה · %1$s</string>
@@ -93,19 +95,20 @@
     <string name="ws_c_norec">השעון לא מקליט</string>
     <string name="ws_c_go_title">עכשיו: סט %1$s</string>
     <string name="ws_c_go_since">מאז סוף המנוחה</string>
-    <string name="ws_c_go_started">מתחילת הסט</string>
     <string name="ws_c_superset">סופרסט · בלי מנוחה</string>
     <string name="ws_c_drop">דרופ סט · בלי מנוחה</string>
     <string name="ws_c_set">סט %1$s</string>
+    <string name="ws_c_in_set">בסט %1$s</string>
 
     <!-- Pill, chip and actions (B6: no bidi controls) -->
     <string name="ws_pill_log">✓ סט %1$d</string>
-    <string name="ws_pill_undo">↶ ביטול</string>
+    <string name="ws_pill_start">▶ סט %1$d</string>
     <string name="ws_pill_hold_start">▶ החזקה %1$d</string>
     <string name="ws_pill_hold_end">■ סיום</string>
     <string name="ws_label_hold">החזקה</string>
     <string name="ws_chip_go">סט %1$d</string>
     <string name="ws_chip_hold">החזקה %1$d</string>
+    <string name="ws_action_start_set">▶ התחלת סט %1$d</string>
     <string name="ws_action_log">✓ סט %1$d בוצע</string>
     <plurals name="ws_action_log_fewer">
         <item quantity="one">✓ רק חזרה אחת</item>
@@ -117,7 +120,6 @@
     <string name="ws_action_weight">%1$s ק״ג</string>
     <string name="ws_action_weight_lb">%1$s ליב׳</string>
     <string name="ws_action_more">עוד 30 שנ׳</string>
-    <string name="ws_action_undo_set">↶ ביטול סט %1$d</string>
     <string name="ws_action_hold_start">▶ החזקה %1$d</string>
     <string name="ws_action_hold_end">■ סיום החזקה</string>
     <!-- Stretch auto pace (V3-CONTRACTS §14.4) -->

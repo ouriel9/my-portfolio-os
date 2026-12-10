@@ -26,10 +26,12 @@
     <string name="ws_text_more_kg">%1$s kg more than last time · %2$s</string>
     <string name="ws_title_go">Now: set %1$s · %2$s</string>
     <string name="ws_title_go_last">Now: last set %1$s · %2$s</string>
+    <!-- 3.0.1: a set under way (GO · started), from "▶ Start set" to "✓ Set done" -->
+    <string name="ws_title_in_set">In set %1$s · %2$s</string>
+    <string name="ws_title_in_set_last">In the last set %1$s · %2$s</string>
     <string name="ws_title_go_new">Now: %1$s</string>
     <string name="ws_text_go_late">Rest over · %1$s</string>
     <string name="ws_text_go_since">since the rest ended · %1$s</string>
-    <string name="ws_text_go_started">since the set began · %1$s</string>
     <string name="ws_text_go_started_live">Set started · %1$s</string>
     <string name="ws_text_go_superset">Superset · %1$s · straight on · %2$s</string>
     <string name="ws_text_go_drop">Drop set · straight on · %1$s</string>
@@ -86,19 +88,20 @@
     <string name="ws_c_norec">Watch not recording</string>
     <string name="ws_c_go_title">Now: set %1$s</string>
     <string name="ws_c_go_since">since the rest ended</string>
-    <string name="ws_c_go_started">since the set began</string>
     <string name="ws_c_superset">Superset · straight on</string>
     <string name="ws_c_drop">Drop set · straight on</string>
     <string name="ws_c_set">Set %1$s</string>
+    <string name="ws_c_in_set">In set %1$s</string>
 
     <!-- Pill, chip and actions (B6: no bidi controls) -->
     <string name="ws_pill_log">✓ Set %1$d</string>
-    <string name="ws_pill_undo">↶ Undo</string>
+    <string name="ws_pill_start">▶ Set %1$d</string>
     <string name="ws_pill_hold_start">▶ Hold %1$d</string>
     <string name="ws_pill_hold_end">■ End</string>
     <string name="ws_label_hold">Hold</string>
     <string name="ws_chip_go">Set %1$d</string>
     <string name="ws_chip_hold">Hold %1$d</string>
+    <string name="ws_action_start_set">▶ Start set %1$d</string>
     <string name="ws_action_log">✓ Set %1$d done</string>
     <plurals name="ws_action_log_fewer">
         <item quantity="one">✓ Only 1 rep</item>
@@ -108,7 +111,6 @@
     <string name="ws_action_weight">%1$s kg</string>
     <string name="ws_action_weight_lb">%1$s lb</string>
     <string name="ws_action_more">+30 s</string>
-    <string name="ws_action_undo_set">↶ Undo set %1$d</string>
     <string name="ws_action_hold_start">▶ Hold %1$d</string>
     <string name="ws_action_hold_end">■ End hold</string>
     <!-- Stretch auto pace (V3-CONTRACTS §14.4) -->

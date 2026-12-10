@@ -7,7 +7,9 @@
      wherever the title's first line fits beside it, smaller on a narrow screen or with a large font
      (WorkoutCopy.expandedHeroDp). The title arrives as two lines, broken at its first " · "
      (WorkoutCopy.viewTitle). The rest timer (7301) and the live activity (7404) use the same
-     layout. Every text is ws_on_card on the painted state colour. -->
+     layout. Every text is ws_on_card on the painted state colour. A secondary label shrinks from
+     17 dp to 12 dp before it is cut (3.0.1: "עוד 30 שנ׳" beside "סט 2: רק 5" lost its geresh at
+     360 dp; NotificationLayoutsTest checks the fit). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/ws_root"
     android:layout_width="match_parent"
@@ -165,13 +167,17 @@
                 android:id="@+id/ws_btn2_label"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:autoSizeMaxTextSize="17dp"
+                android:autoSizeMinTextSize="12dp"
+                android:autoSizeStepGranularity="1dp"
+                android:autoSizeTextType="uniform"
                 android:ellipsize="end"
                 android:gravity="center"
                 android:importantForAccessibility="no"
                 android:includeFontPadding="false"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
-                android:singleLine="true"
+                android:maxLines="1"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
                 android:textColor="@color/ws_on_card"
                 android:textSize="17dp"
                 android:textStyle="bold" />
@@ -197,13 +203,17 @@
                 android:id="@+id/ws_btn3_label"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:autoSizeMaxTextSize="17dp"
+                android:autoSizeMinTextSize="12dp"
+                android:autoSizeStepGranularity="1dp"
+                android:autoSizeTextType="uniform"
                 android:ellipsize="end"
                 android:gravity="center"
                 android:importantForAccessibility="no"
                 android:includeFontPadding="false"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
-                android:singleLine="true"
+                android:maxLines="1"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
                 android:textColor="@color/ws_on_card"
                 android:textSize="17dp"
                 android:textStyle="bold" />

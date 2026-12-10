@@ -37,7 +37,6 @@ final class WorkoutLiveView {
     final boolean drop;
     final boolean paused;
     final boolean pr;
-    final boolean undoWindow;
     final boolean justLogged;
     /** Native: the cursor step runs at stretch auto pace (WorkoutMirror#auto, V3-CONTRACTS §14). */
     final boolean auto;
@@ -56,9 +55,9 @@ final class WorkoutLiveView {
     final Long restLeftMs;
     final Long lateMs;
     /**
-     * Native only: the set the card's undo names. Set when {@link #undoWindow} holds AND the
-     * newest native undo entry is that LOG (WorkoutMirror#topUndoIsLog); otherwise null, and the
-     * card offers no undo (an undo there would undo something else).
+     * Native only: the set the newest native undo entry logged, when that entry is a LOG
+     * (WorkoutMirror#topUndoIsLog); otherwise null. 3.0.1: the card no longer offers undo as its
+     * first action (§4.7); only DONE's "undo last set" undoes from the card.
      */
     final String undoSetId;
     /** Native only: the undo stack has an entry (DONE's "undo last set"). */
@@ -79,7 +78,6 @@ final class WorkoutLiveView {
         drop = b.drop;
         paused = b.paused;
         pr = b.pr;
-        undoWindow = b.undoWindow;
         justLogged = b.justLogged;
         auto = b.auto;
         plan = b.plan;
@@ -98,7 +96,7 @@ final class WorkoutLiveView {
     private static final class Builder {
         String state = DONE;
         String setId, loggedSetId;
-        boolean last10, late, intro, nextExercise, started, lastSet, superset, drop, paused, pr, undoWindow, justLogged, auto;
+        boolean last10, late, intro, nextExercise, started, lastSet, superset, drop, paused, pr, justLogged, auto;
         WorkoutMirror.Plan plan;
         WorkoutMirror.Snapshot snap;
         WorkoutMirror.Step step;
@@ -145,9 +143,8 @@ final class WorkoutLiveView {
         b.loggedSetId = logged != null ? logged.setId : null;
         b.lastSet = !step.isWarmup() && step.setNo == step.setCount;
         b.pr = logged != null && logged.pr;
-        b.undoWindow = logged != null && since != null && since >= 0 && since < WorkoutMirror.UNDO_WINDOW_MS;
         b.justLogged = since != null && since >= 0 && since < WorkoutMirror.LOG_GUARD_MS;
-        b.undoSetId = b.undoWindow && topUndoIsLog ? undoSetId : null;
+        b.undoSetId = logged != null && topUndoIsLog ? undoSetId : null;
         b.auto = WorkoutMirror.auto(s, step);
 
         if (WorkoutMirror.WORKING.equals(s.phase)) {
@@ -268,6 +265,6 @@ final class WorkoutLiveView {
 
     /** The display-state key: the card style never flips inside one; LIVE re-posts are keyed on it. */
     String displayKey() {
-        return phaseKey() + "|" + state + "|" + undoWindow + "|" + paused;
+        return phaseKey() + "|" + state + "|" + paused;
     }
 }

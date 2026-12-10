@@ -43,6 +43,7 @@ import {
   type TimerSnapshot,
 } from './controller'
 import {
+  SET_GUARD_MS,
   buildPlan,
   focusReducer,
   goValues,
@@ -573,7 +574,10 @@ describe('transitionOf', () => {
     const ev = (commands: NativeCommand[]): FocusEvent => ({ type: 'NATIVE', commands, at: T0 + 10 })
     expect(tr(s0, ev([cmd(1, 'media')])).t).toEqual({ kind: 'native', source: 'media' })
     // v3: a set logged from the card or the watch is named, with where it came from.
-    expect(tr(s0, ev([cmd(1, 'watch'), cmd(2, 'notification', 'finish')])).t).toEqual({ kind: 'logged', number: 1, warmup: false, source: 'notification' })
+    // (3.0.1: the card's finish counts only SET_GUARD_MS after the start)
+    expect(tr(s0, ev([cmd(1, 'watch'), { ...cmd(2, 'notification', 'finish'), at: T0 + 1 + SET_GUARD_MS }])).t).toEqual({ kind: 'logged', number: 1, warmup: false, source: 'notification' })
+    // A bounce inside the guard logs nothing, so it is named as a plain native step.
+    expect(tr(s0, ev([cmd(1, 'watch'), cmd(2, 'notification', 'finish')])).t).toEqual({ kind: 'native', source: 'notification' })
     // Already applied commands do not count.
     const seen = { ...s0, nativeSeq: 5 }
     expect(tr(seen, ev([cmd(5, 'watch'), cmd(6, 'media')])).t).toEqual({ kind: 'native', source: 'media' })

@@ -29,6 +29,12 @@
  *    step (with the GO values, `goValues`); in working it ends the set like TAP; a timed set starts
  *    its hold like TAP. A LOG naming another set than the cursor's, or within LOG_GUARD_MS of the
  *    last log, does nothing (a stale or bouncy surface can do nothing worse than nothing).
+ *  - 3.0.1 (§2.6): the phone's card and the app's focus screen work in two taps, start then done
+ *    (TAP {setId, source} then LOG {setId, source}); the watch's START stays the one-press LOG. Two
+ *    guards keep a bouncy double tap on the big button from doing two steps, both for the card and
+ *    the app only (`isTapSource`; the watch, the media button and the auto edges are exempt):
+ *    a start within START_GUARD_MS of the last log does nothing, and a set that started less than
+ *    SET_GUARD_MS ago is not ended (LOG or TAP in working).
  *  - SET_NEXT {setId?, reps?, weightKg?}: the GO target of the cursor set. In rest it goes to
  *    `cursor.next` (pendingReps / pendingWeight hold the LOGGED set's values there); in ready /
  *    working it edits the pending values. An edit, never an undo step.
@@ -247,6 +253,10 @@ export type LogSource = 'app' | 'notification' | 'watch' | 'media'
 
 /** A second LOG within this time of the last log does nothing (double-tap guard, JS and Java alike). */
 export const LOG_GUARD_MS = 2_000
+/** 3.0.1: a start (TAP from ready / rest) from the card or the app within this time of the last log does nothing. */
+export const START_GUARD_MS = 2_000
+/** 3.0.1: a set (or hold) that started less than this long ago is not ended by the card or the app. */
+export const SET_GUARD_MS = 3_000
 /** UNDO {setId} (the card's undo pill) does nothing within this time of the log it names. */
 export const UNDO_GUARD_MS = 2_000
 /** A set started from GO began at most this long before it was logged (§2.7). */
@@ -398,8 +408,15 @@ export interface NativeCommand {
   ph?: 'w' | 'r'
 }
 
+/** 3.0.1: the surfaces the two-tap guards apply to (the phone's card and the app; never the watch). */
+export const isTapSource = (source: LogSource | undefined): boolean => source === 'app' || source === 'notification'
+
 export type FocusEvent =
-  | { type: 'TAP'; at: number }
+  /**
+   * `setId` / `source` (3.0.1): the set the surface showed (another set: no-op) and where the press
+   * came from (the card or the app: START_GUARD_MS and SET_GUARD_MS apply). Both optional.
+   */
+  | { type: 'TAP'; at: number; setId?: string; source?: LogSource }
   /** v3: one action per set (§2.5). `setId`: the set the surface showed (the app may omit it). */
   | { type: 'LOG'; at: number; setId?: string; reps?: number; source?: LogSource }
   /** v3: the GO target of the cursor set (absolute values; an edit, never an undo step). */
@@ -867,6 +884,22 @@ function tap(plan: FocusPlan, state: FocusState, at: number): FocusResult {
 }
 
 /**
+ * TAP as an event (3.0.1, §2.6): the start-then-done cycle of the card and the app. A TAP naming
+ * another set than the cursor's does nothing; from the card or the app, a start within
+ * START_GUARD_MS of the last log and an end within SET_GUARD_MS of the set's start do nothing.
+ * The auto edges call `tap` directly and never pass through here.
+ */
+function tapEvent(plan: FocusPlan, state: FocusState, ev: Extract<FocusEvent, { type: 'TAP' }>): FocusResult {
+  const c = state.cursor
+  if (ev.setId != null && ev.setId !== c.setId) return NOOP(state)
+  if (isTapSource(ev.source)) {
+    if ((c.phase === 'ready' || c.phase === 'rest') && state.lastLogAt != null && ev.at - state.lastLogAt < START_GUARD_MS) return NOOP(state)
+    if (c.phase === 'working' && ev.at - c.phaseStartedAt < SET_GUARD_MS) return NOOP(state)
+  }
+  return tap(plan, state, ev.at)
+}
+
+/**
  * Logs `set` with `values` at `at` (it began at `startedAt`), then the rest before the next open
  * set (a 0 s transition starts no timer), or done. One undo entry. `pre`: effects before the log
  * (stopRest when a rest is cut short).
@@ -920,8 +953,9 @@ function log(plan: FocusPlan, state: FocusState, ev: Extract<FocusEvent, { type:
   const reps = ev.reps != null && Number.isFinite(ev.reps) ? Math.max(0, Math.round(ev.reps)) : null
   if (c.phase === 'working') {
     // 4: ends the set like TAP. No set (or hold) is shorter than the guard: a second press on a
-    // surface that showed the same set (the hold's start, then its end) does nothing.
-    if (at - c.phaseStartedAt < LOG_GUARD_MS) return NOOP(state)
+    // surface that showed the same set (the hold's start, then its end) does nothing. The card and
+    // the app put "done" where "start" was, so their guard is longer (SET_GUARD_MS).
+    if (at - c.phaseStartedAt < (isTapSource(ev.source) ? SET_GUARD_MS : LOG_GUARD_MS)) return NOOP(state)
     const values = logValues(ex, c, at)
     if (reps != null && ex.logType !== 'duration') values.reps = reps
     return logNow(plan, state, set, values, at, c.phaseStartedAt, ev.source ?? null, [])
@@ -1138,9 +1172,12 @@ export function nativeToEvent(cmd: NativeCommand, phase: FocusPhase): Exclude<Fo
   const at = cmd.at
   switch (cmd.c) {
     case 'start':
-      return phase === 'ready' || phase === 'rest' ? { type: 'TAP', at } : null
-    case 'finish':
-      return phase === 'working' ? { type: 'TAP', at } : null
+    case 'finish': {
+      if (cmd.c === 'start' ? phase !== 'ready' && phase !== 'rest' : phase !== 'working') return null
+      const ev: Extract<FocusEvent, { type: 'TAP' }> = { type: 'TAP', at, source: cmd.source }
+      if (cmd.id != null) ev.setId = cmd.id
+      return ev
+    }
     case 'undo':
       return cmd.id != null ? { type: 'UNDO', at, setId: cmd.id } : { type: 'UNDO', at }
     case 'reps':
@@ -1217,7 +1254,7 @@ function native(plan: FocusPlan, state: FocusState, commands: readonly NativeCom
 export function focusReducer(plan: FocusPlan, state: FocusState, event: FocusEvent): FocusResult {
   switch (event.type) {
     case 'TAP':
-      return tap(plan, state, event.at)
+      return tapEvent(plan, state, event)
     case 'LOG':
       return log(plan, state, event)
     case 'SET_NEXT':

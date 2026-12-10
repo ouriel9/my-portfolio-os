@@ -39,6 +39,8 @@ final class WorkoutCopy {
     static final int REQ_ALERT_DISMISS = 7439;
     static final int REQ_DONE_SAVE = 7450;
     static final int REQ_DONE_DISMISSED = 7451;
+    /** 3.0.1: "▶ Start set 3" ({@code start {id}}; the pill shares {@link #REQ_PILL}, its data URI tells them apart). */
+    static final int REQ_START = 7452;
 
     /** The receiver's own command for DONE's [Save] (the native save, §4.12): never queued for JS. */
     static final String C_SAVE = "save";
@@ -52,13 +54,14 @@ final class WorkoutCopy {
     // ---- model ---------------------------------------------------------------------------------
 
     /** Action kinds (icons, styles). */
+    /** 3.0.1: "▶ Start set 3" outside a set (REST, every GO); the card's second tap is {@link #K_LOG}. */
+    static final String K_START = "start";
     static final String K_LOG = "log";
     static final String K_FEWER = "fewer";
     static final String K_MORE = "more";
     static final String K_REPS = "reps";
     static final String K_W_DOWN = "wdown";
     static final String K_W_UP = "wup";
-    static final String K_UNDO = "undo";
     static final String K_HOLD_START = "holdStart";
     static final String K_HOLD_END = "holdEnd";
     static final String K_SAVE = "save";
@@ -439,6 +442,25 @@ final class WorkoutCopy {
         WorkoutMirror.Values g = v.go;
         String load = load(p, st, g);
 
+        if (v.started) {
+            // In set (3.0.1, §4.6 GO · started): a reps set under way since the card's (or the app's)
+            // "▶ Start set", or the watch's LAP. The set clock counts up; "✓ Set 3 done" ends it.
+            c.tone = TONE_HOLD;
+            c.heroChronoAt = v.goAt != null ? v.goAt : snap.phaseStartedAt;
+            c.heroCountDown = false;
+            c.whenAt = c.heroChronoAt;
+            c.whenCountDown = false;
+            c.progressMax = 1;
+            c.progress = 1;
+            c.title = s.get(v.lastSet ? "ws_title_in_set_last" : "ws_title_in_set", set, load);
+            c.text = s.get("ws_text_go_started_live", ex);
+            c.trailingName = ex;
+            c.cTitle = s.get("ws_c_in_set", set);
+            c.cText = load;
+            actions(c, v, p, st, g);
+            return c;
+        }
+
         if (v.rest()) {
             c.tone = TONE_REST;
             long ends = snap.restEndsAt != null ? snap.restEndsAt : v.now;
@@ -497,16 +519,6 @@ final class WorkoutCopy {
                 } else if (v.drop) {
                     c.text = s.get("ws_text_go_drop", ex);
                     c.cText = s.get("ws_c_drop");
-                } else if (v.started) {
-                    c.text = live ? s.get("ws_text_go_started_live", ex) : "";
-                    if (!live) {
-                        c.textChronoFrom = v.goAt;
-                        c.textAfter = s.get("ws_text_go_started", ex);
-                        c.text = c.textAfter;
-                    }
-                    c.cTextChronoFrom = v.goAt;
-                    c.cTextAfter = s.get("ws_c_go_started");
-                    c.cText = c.cTextAfter;
                 } else if (v.afterRest()) {
                     if (live) {
                         c.text = s.get("ws_text_go_late", ex);
@@ -678,27 +690,38 @@ final class WorkoutCopy {
         return v.snap.pendingReps;
     }
 
-    /** The §4.6 / §4.7 actions, at most three; the first is the primary button. Also the pill. */
+    /**
+     * The §4.6 / §4.7 actions, at most three; the first is the primary button. Also the pill.
+     * 3.0.1: two taps per set, start then done. Outside a set the first action starts it
+     * ({@code start {id}}); in a set it logs it ({@code log {id}}). Undo is never the first action
+     * (the app's utility row, DONE's "undo last set" and the watch keep it).
+     */
     private void actions(Card c, WorkoutLiveView v, WorkoutMirror.Plan p, WorkoutMirror.Step st, WorkoutMirror.Values g) {
         List<Action> out = c.actions;
-        // 1. log (or hold start), or undo in the window
+        // 1. start, done (in a set) or the hold's start
         Action first;
         Action pill;
-        if (v.undoWindow && v.undoSetId != null) {
-            int setNo = undoSetNo(v);
-            first = new Action(K_UNDO, s.get("ws_action_undo_set", setNo), REQ_UNDO, WorkoutMirror.C_UNDO, v.undoSetId, null, null, null, false);
-            pill = new Action(K_UNDO, s.get("ws_pill_undo"), REQ_PILL, WorkoutMirror.C_UNDO, v.undoSetId, null, null, null, false);
-        } else if (st.timed()) {
+        if (st.timed()) {
             first = new Action(K_HOLD_START, s.get("ws_action_hold_start", st.setNo), REQ_LOG, WorkoutMirror.C_LOG, st.setId, null, null, null, false);
             pill = new Action(K_HOLD_START, s.get("ws_pill_hold_start", st.setNo), REQ_PILL, WorkoutMirror.C_LOG, st.setId, null, null, null, false);
-        } else {
+        } else if (v.started) {
             first = new Action(K_LOG, s.get("ws_action_log", st.setNo), REQ_LOG, WorkoutMirror.C_LOG, st.setId, null, null, null, false);
             pill = new Action(K_LOG, s.get("ws_pill_log", st.setNo), REQ_PILL, WorkoutMirror.C_LOG, st.setId, null, null, null, false);
+        } else {
+            first = new Action(K_START, s.get("ws_action_start_set", st.setNo), REQ_START, WorkoutMirror.C_START, st.setId, null, null, null, false);
+            pill = new Action(K_START, s.get("ws_pill_start", st.setNo), REQ_PILL, WorkoutMirror.C_START, st.setId, null, null, null, false);
         }
         out.add(first);
         c.pill = pill;
 
-        if (v.rest()) {
+        if (v.started) {
+            // In set: log fewer (target ≥ 2), also on the exercise's first set
+            Integer target = g != null && g.reps != null ? g.reps : st.target();
+            if (target != null && target >= 2) {
+                int n = target - 1;
+                out.add(new Action(K_FEWER, s.plural("ws_action_log_fewer", n, n), REQ_LOG_FEWER, WorkoutMirror.C_LOG, st.setId, null, (double) n, null, false));
+            }
+        } else if (v.rest()) {
             out.add(more(st));
             // the reps correction of the logged set, never from a card about the next exercise
             Integer reps = loggedReps(v);
@@ -717,27 +740,14 @@ final class WorkoutCopy {
                 out.add(new Action(K_W_UP, s.get(key, weightNum(p, up)), REQ_W_UP, WorkoutMirror.C_NEXT, st.setId, null, null, up, true));
             }
         } else {
-            // GO: log fewer (target ≥ 2), then +30 s when late after a counted rest
-            Integer target = g != null && g.reps != null ? g.reps : st.target();
-            if (!st.timed() && target != null && target >= 2 && !v.undoWindow) {
-                int n = target - 1;
-                out.add(new Action(K_FEWER, s.plural("ws_action_log_fewer", n, n), REQ_LOG_FEWER, WorkoutMirror.C_LOG, st.setId, null, (double) n, null, false));
-            }
-            if (v.late && v.restPhase() && !v.superset && !v.drop && !v.started) out.add(more(st));
+            // GO: +30 s when late after a counted rest (log fewer is in the set, 3.0.1)
+            if (v.late && v.restPhase() && !v.superset && !v.drop) out.add(more(st));
         }
         while (out.size() > MAX_ACTIONS) out.remove(out.size() - 1);
     }
 
     private Action more(WorkoutMirror.Step st) {
         return new Action(K_MORE, s.get("ws_action_more"), REQ_PLUS, WorkoutMirror.C_ADJUST_REST, st.setId, (double) MORE_SEC, null, null, false);
-    }
-
-    /** The set number an undo names: the logged ref when it is that set, else the plan's step. */
-    private static int undoSetNo(WorkoutLiveView v) {
-        WorkoutMirror.Snapshot snap = v.snap;
-        if (snap.logged != null && v.undoSetId.equals(snap.logged.setId)) return snap.logged.setNo;
-        for (WorkoutMirror.Step st : v.plan.steps) if (v.undoSetId.equals(st.setId)) return st.setNo;
-        return v.step != null ? Math.max(1, v.step.setNo - 1) : 1;
     }
 
     // ---- DONE and SAVED ------------------------------------------------------------------------
