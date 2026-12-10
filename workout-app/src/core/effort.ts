@@ -26,6 +26,18 @@ export function effortWord(v: number | null | undefined, locale: Locale): string
   return a ? a.name[locale] : null
 }
 
+/**
+ * The CR-10 word that covers a whole value (3.1.0, the heart-rate effort): each anchor's word holds
+ * until the next anchor (1–2 easy, 3–4 moderate, 5–6 hard, 7–9 very hard). Null off the scale.
+ */
+export function effortWordNear(v: number | null | undefined, locale: Locale): string | null {
+  if (typeof v !== 'number' || !Number.isFinite(v)) return null
+  const r = Math.round(v)
+  if (r < EFFORT_MIN || r > EFFORT_MAX) return null
+  const a = r === 1 ? EFFORT_ANCHORS[1] : [...EFFORT_ANCHORS].reverse().find((x) => x.value <= r)
+  return a ? a.name[locale] : null
+}
+
 /** Session-RPE load (Foster): effort × minutes; null without a rating or a duration. */
 export function sessionLoad(effort: number | null | undefined, durationSec: number): number | null {
   if (!isEffort(effort) || !(durationSec > 0)) return null
