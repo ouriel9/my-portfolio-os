@@ -463,6 +463,7 @@ class Session {
         var now = System.getTimer();
         _anyMsg = true;
         _link.failed = false;
+        _link.heard(); // a retry waiting for the phone goes now
         var p = Proto.num(data["p"], 0);
         if (p != Proto.VERSION) {
             // Unknown protocol: ignore the message, ask for an update.
@@ -1253,6 +1254,10 @@ class Session {
 
     // A v2 phone's START in a set, or auto pace's skip of a hold (DOWN): `finish`.
     private function finishSet(now as Number) as Void {
+        if (!_link.hasRoom()) {
+            refuse(txt.noPhone, now); // the presses waiting for the phone fill the queue
+            return;
+        }
         if (!autoPace && elapsedMs(now) < SET_GUARD_MS) {
             refuse(null, now); // the set on screen began less than 3 s ago: a bounce of its start
             return;
@@ -1265,6 +1270,10 @@ class Session {
     // The set starts: WORKING at once, the phone confirms. A start opens the set's lap now
     // (V3-WORKOUT-UX §2.7 case 3).
     private function startSet(now as Number) as Void {
+        if (!_link.hasRoom()) {
+            refuse(txt.noPhone, now); // the presses waiting for the phone fill the queue
+            return;
+        }
         if (!autoPace && phase == Proto.PH_REST && elapsedMs(now) < START_GUARD_MS) {
             refuse(null, now); // the rest on screen began less than 2 s ago: a bounce of the done
             return;
@@ -1334,6 +1343,10 @@ class Session {
         var working = phase == Proto.PH_WORKING;
         if (sk == null && !working) {
             refuse(txt.notNow, now);
+            return;
+        }
+        if (!_link.hasRoom()) {
+            refuse(txt.noPhone, now); // the presses waiting for the phone fill the queue
             return;
         }
         var early = working ? SET_GUARD_MS : (phase == Proto.PH_REST ? START_GUARD_MS : 0);

@@ -2,36 +2,57 @@ import Toybox.Communications;
 import Toybox.Lang;
 import Toybox.System;
 
-// Sends messages to the phone one at a time, in order. Each message gets one
-// retry; when the retry fails too, `failed` is set so the screens can say the
-// phone is not connected. It clears on the next delivery or on any message from
-// the phone.
+// Sends messages to the phone one at a time, in order.
 //
-// `undo` is not sent again after a timeout: the first copy may still arrive (a
-// timed-out transmit is not cancelled), and the phone drops a repeat only within
-// 1.5 s, so a second copy could undo a second set. The other commands are safe
-// to repeat (the same start / finish / skip / end / absolute reps).
+// The next message goes out the moment the last one completes (design §6.6): a completion
+// that comes back asynchronously pumps at once. Listeners can also be called back
+// synchronously from inside transmit(), so a callback never transmits from there: the pump
+// loop that made the transmit goes on when it returns.
 //
-// Listeners can be called back synchronously from inside transmit(), so a
-// callback never transmits directly: it asks for the next tick instead. A
-// transmit whose listener never answers (it happens) counts as failed after
+// A press the phone must see (start, log, finish, skip, end) is never dropped by a retry or
+// to make room: it is tried again after 0.7, 1.4, 2.8, then every 5 s until delivered, for
+// CYCLE_MAX_MS at most (a phone before sync v4 applies a command when it lands, however
+// late). When the queue is full of them, hasRoom() is false and Session refuses the press.
+// Other messages get one retry. `failed` (the screens say the phone is not connected) is set
+// after two failed tries, and clears on the next delivery or on any message from the phone.
+//
+// `undo` is not sent again after a timeout: the first copy may still arrive (a timed-out
+// transmit is not cancelled), and a plain undo has no guard on the phone, so a second copy
+// could undo a second set.
+//
+// A hello is not queued while a command is queued or in flight (the phone answers that with
+// its state anyway); a newer hello replaces a queued one. A `log` or `finish` goes out at
+// least LOG_GAP_MS after the last start or log was delivered, so the phone's own 2 s guards
+// cannot take it for a bounce when the two were bunched up on the way.
+//
+// A transmit whose listener never answers (it happens) counts as failed after
 // SEND_TIMEOUT_MS, so one lost callback cannot stall every later press.
 //
 // Heart-rate batches (V3-SPEC §5.1, §7.3) take a side path, sendAux: one goes out only
 // when nothing else is in flight or waiting, it never enters the queue and is never
 // retried (the recorder resends from its ring). A press made while one is in flight
 // waits for that one transmit.
+//
+// Every transmit happens in send, sendAux, tick or the pump they start (GalleryLink overrides
+// the three, so the gallery never transmits).
 class Link {
     const MAX_QUEUE = 6;
     const RETRY_MS = 700;
+    const BACKOFF_MAX_MS = 5000;
+    const CYCLE_MAX_MS = 30000;
+    const LOG_GAP_MS = 2200;
     const SEND_TIMEOUT_MS = 8000;
 
     var failed as Boolean = false;
 
     private var _queue as Array<Communications.TransmitType> = [];
     private var _busy as Boolean = false;
+    private var _inTx as Boolean = false;  // inside Communications.transmit
     private var _tries as Number = 0;
-    private var _wakeAt as Number or Null = null;
+    private var _wakeAt as Number or Null = null;  // pump then: a log's gap, a batch that ended
+    private var _retryAt as Number or Null = null; // the head failed: its next try
+    private var _headAt as Number = 0;     // the head's first try
+    private var _cycleAt as Number or Null = null; // the last start or log delivered
     private var _seq as Number = 0;    // the transmit in flight; callbacks of older ones are ignored
     private var _sentAt as Number = 0; // System.getTimer() when it started
     private var _aux as Recorder or Null = null; // the transmit in flight is this recorder's batch
@@ -41,7 +62,18 @@ class Link {
 
     function send(msg as Communications.TransmitType) as Void {
         var n = _queue.size();
-        var first = _busy && _aux == null ? 1 : 0; // the head is on its way
+        var first = tried();
+        if (isType(msg, "hello")) {
+            for (var i = 0; i < n; i++) {
+                if (isType(_queue[i], "cmd")) {
+                    return; // the phone answers that command with its state
+                }
+                if (i >= first && isType(_queue[i], "hello")) {
+                    _queue[i] = msg;
+                    return;
+                }
+            }
+        }
         // A newer absolute reps value replaces one still waiting at the end; so does a newer
         // hold target for the same set (auto pace, V3-CONTRACTS §14.2).
         if (n > first && ((Proto.isCmd(msg, "reps") && Proto.isCmd(_queue[n - 1], "reps"))
@@ -50,19 +82,44 @@ class Link {
             _queue[n - 1] = msg;
             return;
         }
-        if (n >= MAX_QUEUE && n > first) {
-            // Drop the oldest message that is not on its way.
+        if (n >= MAX_QUEUE) {
+            // Make room: the oldest hello or reps value waiting, else the oldest message that is
+            // not a press the phone must see; with none, the new message is not sent.
+            var drop = oldest(first, true);
+            if (drop < 0) {
+                drop = oldest(first, false);
+            }
+            if (drop < 0) {
+                return;
+            }
             var keep = [] as Array<Communications.TransmitType>;
             for (var i = 0; i < n; i++) {
-                if (i != first) {
+                if (i != drop) {
                     keep.add(_queue[i]);
                 }
             }
             _queue = keep;
         }
         _queue.add(msg);
-        if (_wakeAt == null) {
-            pump();
+        pump();
+    }
+
+    // Room for one more press the phone must see (Session refuses the press otherwise).
+    function hasRoom() as Boolean {
+        return _queue.size() < MAX_QUEUE || oldest(tried(), false) >= 0;
+    }
+
+    // 1 when the head is on its way (in flight, or waiting for its retry): it stays as it is.
+    private function tried() as Number {
+        return _queue.size() > 0 && ((_busy && _aux == null) || _tries > 0) ? 1 : 0;
+    }
+
+    // A message from the phone: it is back, so a waiting retry goes now.
+    function heard() as Void {
+        if (_retryAt != null) {
+            var now = System.getTimer();
+            _retryAt = now;
+            tick(now);
         }
     }
 
@@ -70,7 +127,7 @@ class Link {
     // for a retry). True when it went out; the recorder hears how it went through onHrSent,
     // possibly before this returns.
     function sendAux(msg as Communications.TransmitType, rec as Recorder) as Boolean {
-        if (_busy || _queue.size() > 0 || _wakeAt != null) {
+        if (_busy || _inTx || _queue.size() > 0 || _wakeAt != null || _retryAt != null) {
             return false;
         }
         _busy = true;
@@ -78,11 +135,14 @@ class Link {
         _seq += 1;
         _sentAt = System.getTimer();
         var seq = _seq;
+        _inTx = true;
         try {
             Communications.transmit(msg, null, new LinkListener(self, seq));
         } catch (e) {
             onSent(false, seq);
         }
+        _inTx = false;
+        pump(); // commands that came while it was in transmit, if it already completed
         return true;
     }
 
@@ -95,11 +155,15 @@ class Link {
             }
             finished(false);
         }
+        var r = _retryAt;
+        if (r != null && now - r >= 0) {
+            _retryAt = null;
+        }
         var at = _wakeAt;
         if (at != null && now - at >= 0) {
             _wakeAt = null;
-            pump();
         }
+        pump();
     }
 
     // Called by LinkListener with the number of the transmit it belongs to.
@@ -119,41 +183,98 @@ class Link {
             if (ok) {
                 failed = false;
             }
-            if (_queue.size() > 0) {
-                _wakeAt = now;
-            }
             rec.onHrSent(ok);
+            pump();
             return;
         }
+        if (_queue.size() == 0) {
+            return;
+        }
+        var head = _queue[0];
+        var cycle = isCycle(head);
         if (ok) {
             failed = false;
             _tries = 0;
+            if (Proto.isCmd(head, "start") || Proto.isCmd(head, "log")) {
+                _cycleAt = now;
+            }
             dropHead();
-            _wakeAt = now;
-        } else if (_tries < 2) {
-            _wakeAt = now + RETRY_MS;
+        } else if (cycle && now - _headAt < CYCLE_MAX_MS) {
+            if (_tries >= 2) {
+                failed = true;
+            }
+            var wait = RETRY_MS;
+            for (var i = 1; i < _tries && wait < BACKOFF_MAX_MS; i++) {
+                wait *= 2;
+            }
+            _retryAt = now + (wait < BACKOFF_MAX_MS ? wait : BACKOFF_MAX_MS);
+        } else if (!cycle && _tries < 2) {
+            _retryAt = now + RETRY_MS;
         } else {
             failed = true;
             _tries = 0;
             dropHead();
-            _wakeAt = now;
+        }
+        pump();
+    }
+
+    // The next message, unless one is in flight, a retry or a log's gap waits, or this is a
+    // callback from inside transmit (the loop below goes on when transmit returns).
+    private function pump() as Void {
+        while (!_busy && !_inTx && _queue.size() > 0 && _retryAt == null) {
+            var now = System.getTimer();
+            var head = _queue[0];
+            var last = _cycleAt;
+            if (last != null && now - last < LOG_GAP_MS
+                    && (Proto.isCmd(head, "log") || Proto.isCmd(head, "finish"))) {
+                _wakeAt = last + LOG_GAP_MS;
+                return;
+            }
+            _wakeAt = null;
+            if (_tries == 0) {
+                _headAt = now;
+            }
+            _busy = true;
+            _tries += 1;
+            _seq += 1;
+            _sentAt = now;
+            var seq = _seq;
+            _inTx = true;
+            try {
+                Communications.transmit(head, null, new LinkListener(self, seq));
+            } catch (e) {
+                onSent(false, seq);
+            }
+            _inTx = false;
         }
     }
 
-    private function pump() as Void {
-        if (_busy || _queue.size() == 0) {
-            return;
+    // The oldest message waiting (not in flight) that may be dropped to make room: with `soft`
+    // a hello or a reps / nreps value, else anything but a press the phone must see or an undo.
+    // -1 when there is none.
+    private function oldest(first as Number, soft as Boolean) as Number {
+        for (var i = first; i < _queue.size(); i++) {
+            var m = _queue[i];
+            if (soft ? (isType(m, "hello") || Proto.isCmd(m, "reps") || Proto.isCmd(m, "nreps"))
+                    : (!isCycle(m) && !Proto.isCmd(m, "undo"))) {
+                return i;
+            }
         }
-        _busy = true;
-        _tries += 1;
-        _seq += 1;
-        _sentAt = System.getTimer();
-        var seq = _seq;
-        try {
-            Communications.transmit(_queue[0], null, new LinkListener(self, seq));
-        } catch (e) {
-            onSent(false, seq);
+        return -1;
+    }
+
+    // start, log, finish, skip, end: retried until delivered and never dropped to make room.
+    private function isCycle(m) as Boolean {
+        return Proto.isCmd(m, "start") || Proto.isCmd(m, "log") || Proto.isCmd(m, "finish")
+            || Proto.isCmd(m, "skip") || Proto.isCmd(m, "end");
+    }
+
+    // A message of type `t` ("hello", "cmd", ...).
+    private function isType(m, t as String) as Boolean {
+        if (m instanceof Lang.Dictionary) {
+            return t.equals(m["t"]);
         }
+        return false;
     }
 
     private function dropHead() as Void {
