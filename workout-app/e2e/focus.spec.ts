@@ -147,7 +147,7 @@ test('one press per set on a fake clock: double press, undo in the rest, last 10
   await expect(stateLabel(page)).toHaveAttribute('data-state-label', 'last10')
   await expect(stateLabel(page)).toHaveText(S.he.last10)
   await expect(root(page)).toHaveAttribute('data-last10', 'true')
-  await expect(clock(page)).toHaveClass(/text-focus/)
+  await expect(clock(page)).toHaveClass(/text-rest/)
 
   // AC-P6: GO · late 42 s after the rest's end; "עוד 30 שנ׳" goes back to a 0:30 rest.
   await page.clock.fastForward(((await restLeft(page)) + 42) * 1000)
