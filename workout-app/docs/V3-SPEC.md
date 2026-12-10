@@ -1460,8 +1460,9 @@ T2 and T3. Items are ordered by body position.
   - frequency was not a moderator in the meta-analyses (Ingram 2025, Konrad 2024), but their studies
     ran a median of 5 sessions a week; the one volume-matched trial found 3 short sessions better
     than 1 long one (Nakamura 2020), and the expert consensus recommends daily stretching;
-  - so once a week very likely gives less than the same time spread over the week, and still more
-    than nothing (Kaczorowski 2026: once a week, 2 × 60 s, +3.9 cm);
+  - so once a week probably gives less than the same time spread over the week (the evidence is
+    mixed, hence "probably"), and still more than nothing (Kaczorowski 2026: once a week, 2 × 60 s,
+    +3.9 cm);
   - total time per muscle is what counts, so one long hold per side is as good as several short
     ones and saves the switches (Johnson 2014); static and PNF give similar chronic gains, both
     above dynamic stretching (Konrad 2024); PNF is used on one item, the hamstrings.
@@ -1476,28 +1477,32 @@ T2 and T3. Items are ordered by body position.
   - 60 s per side for every region, 75 s for the priority targets (forearms, calves, hip flexors,
     hip rotators), the butterfly 2 × 60 s with both sides at once;
   - 10 s to get ready before an item, 5 s between holds: **2 385 s = 39.75 min**, shown as "40 דק׳";
-    with the opt-in modified sleeper (after the cross-body item) 2 460 s = 41 min;
+    with the opt-in modified sleeper 2 460 s = 41 min. The sleeper is side-lying, so in this routine
+    it comes after the supine twist, at the end of the floor part (`SLEEPER_AFTER` per template; T3
+    keeps it after the cross-body stretch);
   - no warm-up item and no dynamic drill: 89 % of the session is spent holding a stretch.
 - **Four new library items (31–34)** for the regions no existing static item covered, each with the
   full data row (D14 Hebrew, "when to stop"), a rig pose and committed stills: `neck-side`,
   `overhead-triceps`, `butterfly` (no side) and `supine-twist`.
 - **The honest line:** the Stretching list row and the routine page carry one line under the
-  length: "פעם בשבוע עדיף על כלום, אבל משפר את טווח התנועה פחות מאותו זמן שמחולק על כמה ימים." /
-  "Once a week beats nothing, but gains less range than the same time spread over several days."
-  No claim of injury prevention or faster recovery.
+  length: "פעם בשבוע עדיף על כלום, אבל כנראה משפר את טווח התנועה פחות מאותו זמן שמחולק על כמה ימים." /
+  "Once a week beats nothing, but probably gains less range than the same time spread over several
+  days." No claim of injury prevention or faster recovery.
 - **Dose line:** an item with no side held more than once reads "2 × 60 שנ׳" / "2 × 60 s".
 - **Existing installs:** the next start seeds the routine once, listed after the other bundled
   routines and before the lifter's own. Seeding adds only a missing id, and a bundled routine is
-  hidden, never deleted, so a hidden copy stays hidden.
+  hidden, never deleted, so a hidden copy stays hidden. Seeding reads the stored sleeper setting
+  itself (the screen's settings hook answers with the defaults until IndexedDB has loaded), so a
+  lifter with the sleeper on gets it in the new routine too.
 
 | # | Acceptance | Checked by |
 |---|---|---|
 | S1 | The session runs 38–42 min as the runtime counts it, with or without the sleeper, for either hand (2 385 s; 2 460 s) | `src/data/stretches.test.ts` "T4" |
 | S2 | Every region of the brief is stretched by at least one item; every weekly priority target gets time | `src/data/stretches.test.ts` "T4" |
 | S3 | Static holds of at least 60 s; PNF only on the hamstrings; 75 s on the priority targets; the dominant shoulder 60 + 60 s; no drill, raise or Cossack squat | `src/data/stretches.test.ts` "T4" |
-| S4 | Order standing → wall → kneeling → floor, each once | `src/data/stretches.test.ts` "T4" |
+| S4 | Order standing → wall → kneeling → floor, each once, also with the opt-in sleeper (after the supine twist) | `src/data/stretches.test.ts` "T4" |
 | S5 | Items 31–34 have complete rows and valid stills on both sides (the butterfly one), within the image budget | `src/data/stretches.test.ts`, `src/demo3d/clips/stretch/stretch.test.ts` |
-| S6 | Seeded once; listed after the bundled routines and before the lifter's own on an update; the sleeper joins it when on | `src/features/stretching/lib/model.test.ts` |
+| S6 | Seeded once; listed after the bundled routines and before the lifter's own on an update; the sleeper joins it when on, read from the stored setting, also when it was turned on before the Stretching screen was first opened | `src/features/stretching/lib/model.test.ts`, `e2e/stretch-full40.spec.ts` |
 | S7 | The list row shows 40 min, 16 items and the honest line; the routine page shows the blurb and the line; he and en | `e2e/stretch-full40.spec.ts` |
 | S8 | A weekday can be set; the Train card shows the routine that day | `e2e/stretch-full40.spec.ts` |
 | S9 | Start opens the guided runtime: 60 s holds, the side switch, the dominant shoulder's extra round; "finish now" keeps the 3 items held, skips 13, and saves a stretch session of this routine | `e2e/stretch-full40.spec.ts` |

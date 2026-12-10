@@ -38,19 +38,25 @@ resolve from here. The Ingram 2025 full text was read from a PDF copy that a sea
 
 1. **Stretching does raise ROM, and the effect is large** when it is repeated for weeks: Hedges'
    g = 0.96 over 189 studies (Ingram 2025) and ES ≈ 1.0 over 77 studies (Konrad 2024) [V-full, A].
-2. **Weekly time per muscle drives the gain, with clear diminishing returns.** Ingram 2025 found no
-   further gain beyond **4 min per muscle per session** (acute) and **10 min per muscle per week**
-   (chronic) [V-full, A−]. Thomas 2018 found larger gains with ≥ 5 min per muscle per week than below
-   it [V, A−].
+2. **Weekly time per muscle drives the gain, with diminishing returns.** Ingram 2025 found no
+   further gain beyond **10 min per muscle per week** (chronic; the spline was significant, p = 0.02)
+   and, for the acute effect, beyond **4 min per muscle per session** (that spline was not
+   significant, p = 0.22) [V-full, A−]. Thomas 2018 found larger gains with ≥ 5 min per muscle per
+   week than below it [V, A−].
 3. **Once a week is the weakest-supported part of the request. Plainly: the same 40 minutes spread over
    2–3 days a week would very likely give more.**
-   - The one volume-matched trial: 6 min once a week vs 2 min three times a week, 6 weeks. Only the
-     three-times group improved ankle ROM and stiffness (Nakamura 2020) [V2, B].
+   - The one volume-matched trial: 6 min once a week vs 2 min three times a week, 6 weeks, 24 men.
+     Only the three-times group improved ankle ROM and stiffness; the once-a-week group did not
+     change (ROM p = 0.25, stiffness p = 0.32) (Nakamura 2020) [design V-full via its companion
+     paper; result V2, B].
    - A 2026 RCT where people stretched once a week (2 × 60 s, 6 weeks) still improved (+3.9 cm on a
      reach test vs −0.3 cm in controls; Kaczorowski 2026) [V-full, B].
    - The meta-analyses found frequency was **not** a moderator (Ingram 2025: p = 0.95; Konrad 2024:
      p = 0.42), but their studies ran a median of **5 sessions a week** (IQR 3–7), so once a week sits
-     at the edge of the data [V-full].
+     at the edge of the data [V-full]. Ingram adds that Thomas's frequency effect did not account for
+     total volume [V-full].
+   - So the evidence that spreading beats one sitting is suggestive, not settled: the app says
+     "probably" (§6).
    - The expert consensus recommends **daily** stretching, 2–3 sets of 30–120 s per muscle (Delphi
      2025) [V-full, C].
 
@@ -68,8 +74,10 @@ resolve from here. The Ingram 2025 full text was read from a PDF copy that a sea
    - **Holds that cover several muscles or both sides at once**: the wall quad and hip-flexor stretch,
      overhead triceps (triceps + lat), the kneeling lat stretch (lats + low back), the seated
      butterfly (both adductors in one hold), the supine twist (low back + trunk + glute).
-   - **No separate warm-up.** Warming up first did not add to the gain from stretching (de Weijer
-     2003) [V2, B], so its minute goes into holds.
+   - **No separate warm-up.** In the one trial, 10 min of stair climbing before a single session of
+     hamstring stretching did not significantly add to the length gained over 24 h (de Weijer 2003;
+     56 adults; not a multi-week study) [V, B]. No study shows a warm-up adding to the chronic gain,
+     so its minute goes into holds.
    - **Intensity: to a clear stretch, mild discomfort, never pain.** Intensity did not moderate the
      gain in the meta-analyses [V-full, A−]. Direct comparisons favour "mild discomfort" over
      "comfortable", and pain adds nothing (Melo, via Ingram 2025) [V2, B].
@@ -110,7 +118,7 @@ resolve from here. The Ingram 2025 full text was read from a PDF copy that a sea
     length;
   - people with poor baseline flexibility gained more (g difference −0.34 for average flexibility,
     p = 0.01);
-  - certainty of evidence (GRADE): moderate for the main effects;
+  - certainty of evidence (GRADE): low for the acute effect, moderate for the chronic effect;
   - the studies are mostly hamstrings (47 %) and plantar flexors (32 %); the shoulder (6 %), hip (4 %),
     quadriceps (4 %) and spine (4 %) are thin;
   - typical study dose: 1 stretch, 30 s (IQR 30–60) per hold, 3 sets (1–4), 2.5 min per session,
@@ -139,13 +147,16 @@ resolve from here. The Ingram 2025 full text was read from a PDF copy that a sea
 ### 2.2 Weekly time per muscle, and diminishing returns
 
 - **Ingram 2025** fitted a cubic spline (knots at 3, 8, 16 and 173 min a week) [V-full, A−]:
-  - "no notable increases in flexibility beyond 10 min of static stretching per week" per muscle group;
-  - acute: no further gain beyond **4 min per muscle within one session**;
+  - "no notable increases in flexibility beyond 10 min of static stretching per week" per muscle group
+    (test of the spline terms p = 0.02);
+  - acute: no further gain beyond **4 min per muscle within one session** (spline terms p = 0.22,
+    so this acute threshold is a weak estimate);
   - the authors say plainly that the plateau may partly reflect the literature, whose median dose is
     2.5 min per session and 12.5 min a week.
 - **Cipriani et al. 2012** (*JSCR* 26(8):2119–2129; 53 adults, hamstrings): as reported by Ingram,
-  7 min a week was as good as 14, and both beat 3.5 [V-full via Ingram; abstract V2]. A citing summary
-  reports a gain with ≥ 6 sessions a week over 3, so this study's details stay uncertain.
+  7 min a week was as good as 14, and both beat 3.5; stretching daily or three times a week was
+  equally effective, provided people stretched at least twice a day [V-full via Ingram; abstract
+  V2].
 - **Thomas 2018**: 5–10 and 10+ min per muscle per week both gave larger gains than < 5 min, and were
   similar to each other (as summarised by Ingram) [V-full via Ingram].
 - **Much larger doses work, but only as daily practice.** 60 min a day for 6 weeks beat 30 and 10 min
@@ -154,11 +165,14 @@ resolve from here. The Ingram 2025 full text was read from a PDF copy that a sea
 
 **What this means for 40 minutes [inferred]:**
 
-- 16 regions × 2 sides × the 4-minute session plateau would be about 128 minutes. 40 minutes cannot
-  reach it for every region.
-- Every region therefore sits on the steep, early part of the curve, where each extra minute helps
-  most. So time is **spread over every region** (the owner's "everything"), and the priorities get a
-  little more, rather than piling minutes onto two or three muscles.
+- Even Thomas's 5 min a week for 16 regions, per side, would be about 160 minutes, and Ingram's
+  10-minute plateau twice that. 40 minutes cannot reach either for every region.
+- The owner asked for everything, so every region gets time. Every region then sits below the
+  plateau, on the part of the curve where more time still pays (Cipriani 2012: 7 min a week beat
+  3.5; Thomas: ≥ 5 beat < 5). Whether the first minute pays more than the fifth is not known: the
+  curve below about 3 min a week is barely sampled. Spreading the time is therefore the owner's
+  choice made efficient (no region wasted past a plateau), not a tested optimum, and the priorities
+  get a little more.
 - With one session a week, the weekly dose per muscle **is** the session dose: about 1–2 min per side.
   That is below Thomas's 5-minute mark and Ingram's 10-minute plateau. The design cannot fix this inside
   one 40-minute sitting; §6 says what would.
@@ -167,10 +181,10 @@ resolve from here. The Ingram 2025 full text was read from a PDF copy that a sea
 
 | Study | Design | What it found | Label |
 |---|---|---|---|
-| **Nakamura et al. 2020**, *J Biomech* 103:109670 | 24 men, 6 weeks, calf; **volume matched**: 6 min once a week vs 2 min three times a week | Dorsiflexion ROM and muscle stiffness changed **only** in the three-times group; the authors conclude that at least three times a week is needed | [V2, B]: the design and the result were seen in two search summaries of the abstract; the abstract itself could not be opened |
+| **Nakamura et al. 2020**, *J Biomech* 103:109670 | 24 men, 6 weeks, calf; **volume matched**: 360 s once a week vs 120 s three times a week | Dorsiflexion ROM and muscle stiffness changed **only** in the three-times group; in the once-a-week group neither changed (p = 0.25 and p = 0.32); the authors conclude that a higher frequency is needed | [B] design V-full (the companion paper's methods); result V2 (search summaries of the abstract; the abstract itself could not be opened) |
 | Nakamura et al. 2020, *PLoS One* (companion) | Same groups: 360 s a week either way | Strength, thickness and pennation did not change in either group (ROM is reported in the companion paper above) | [V-full] |
-| **Kaczorowski et al. 2026**, *J Clin Med* 15(15):5783 | RCT, 48 active adults 18–25, **one supervised session a week for 6 weeks**: 2 × 60 s forward bend (120 s a week), vs full-range Romanian deadlifts, vs control | Reach +3.9 cm (95 % CI 2.1–5.8) vs −0.3 cm in controls (between-group d = 1.65); the deadlift group +1.8 cm. Limits: 16 per group, no allocation concealment, a warm-up only in the trained groups, a compound reach test | [V-full, B] |
-| Marques et al. 2009, *Braz J Med Biol Res* | Hamstrings, 1, 3 or 5 times a week | Three times a week was more effective than once or five times (as cited by Nakamura 2020 *PLoS One*) | [V2, B] |
+| **Kaczorowski et al. 2026**, *J Clin Med* 15(15):5783 | RCT, 48 active adults 18–25, **one supervised session a week for 6 weeks**: 2 × 60 s forward bend at maximal tolerable discomfort (120 s a week), vs full-range Romanian deadlifts, vs control | Reach +3.9 cm (95 % CI 2.1–5.8) vs −0.3 cm in controls (between-group d = 1.65); the deadlift group +1.8 cm. Limits: 16 per group, no allocation concealment, a warm-up only in the trained groups, a compound reach test | [V-full, B] |
+| Marques et al. 2009, *Braz J Med Biol Res* | Hamstrings, 1, 3 or 5 times a week | Three times a week was more effective than once or five times (as cited by Nakamura 2020 *PLoS One*); that five did worse than three makes it a noisy signal | [V2, B] |
 | Rancour et al. 2009, *JSCR* 23:2217–2222 | After 4 weeks of daily stretching, 2–3 days a week for 4 weeks | Kept the gain (89.1° → 93.2°, n.s.) | [V2, B]: maintenance, not once a week |
 | Ingram 2025; Konrad 2024 | Meta-regression | Frequency not a moderator (p = 0.95; p = 0.42), but the studies ran 3–7 sessions a week | [V-full, A−] |
 | Delphi 2025 | Consensus | Daily, 2–3 sets, highest weekly volume | [V-full, C] |
@@ -179,9 +193,11 @@ resolve from here. The Ingram 2025 full text was read from a PDF copy that a sea
 
 - Once a week is not useless: the 2026 RCT saw a clear gain from just 2 minutes a week.
 - But it is the least studied dose. The only head-to-head trial that matched the weekly minutes found
-  that one weekly session did **less** than the same minutes on three days.
-- So 40 minutes once a week should improve range of motion, more slowly and with more uncertainty than
-  the same 40 minutes split over 2–3 days. The app says so in one line (§6).
+  that one weekly session did **less** than the same minutes on three days; the meta-analyses found
+  no frequency effect, but their studies seldom went below 3 sessions a week.
+- So 40 minutes once a week should improve range of motion, probably more slowly and with more
+  uncertainty than the same 40 minutes split over 2–3 days. The app says so in one line, with
+  "probably" (§6).
 
 ### 2.4 Time per stretch, and sets × holds vs one long hold
 
@@ -233,8 +249,8 @@ resolve from here. The Ingram 2025 full text was read from a PDF copy that a sea
   other holds are static.
 - **Dynamic and loaded mobility drills give less ROM per minute.**
   - Bodyweight-only resistance training did **not** significantly improve ROM (Alizadeh et al. 2023,
-    *Sports Med* 53:707–722; 55 studies), while loaded full-range training matched stretching
-    (ES 0.08 vs stretching, p = 0.79) [V, A−].
+    *Sports Med* 53:707–722; 55 studies), while resistance training as a whole improved it (ES 0.73
+    vs controls) and matched stretching (ES 0.08 vs stretching, p = 0.79) [V, A−].
   - So the **Cossack squat** (bodyweight, dynamic) is replaced here by a **static adductor stretch**.
   - Two moving items stay, because they serve ranges no static item in the library reaches: thread the
     needle (thoracic rotation) and 90/90 (hip internal rotation, often low in tennis players;
@@ -242,9 +258,12 @@ resolve from here. The Ingram 2025 full text was read from a PDF copy that a sea
 
 ### 2.7 Warm-up and order
 
-- **A warm-up did not add to the gain.** In 56 adults with tight hamstrings, 10 min of stair climbing
-  before static stretching gave no more lasting hamstring length than stretching alone (de Weijer,
-  Gorniak & Shamus 2003, *JOSPT* 33(12):727–733) [V2, B].
+- **A warm-up did not significantly add to the gain, in the one trial there is.** In 56 adults with
+  tight hamstrings, 10 min of stair climbing before one session of static stretching (3 × 30 s) gave
+  no significantly greater hamstring length over the next 24 h than stretching alone (+10.3° vs
+  +7.7° at 24 h, n.s.; de Weijer, Gorniak & Shamus 2003, *JOSPT* 33(12):727–733) [V, B]. It is a
+  single session followed for a day, not a training study, and the small groups leave room for a
+  modest benefit.
 - **Warmth raises ROM acutely** (Ingram 2025 notes this and excluded such studies) [V-full], but the
   question here is the chronic gain.
 - **Stretching one area raises ROM elsewhere for a while.** In the non-local meta-analysis: SMD 0.86;
@@ -272,8 +291,9 @@ resolve from here. The Ingram 2025 full text was read from a PDF copy that a sea
 
 ### 2.9 What lifting already gives, and the tennis priorities
 
-- **Loaded full-range resistance training improves ROM about as much as stretching** (Alizadeh 2023)
-  [V, A−]. The owner's program already loads the pecs, lats, hamstrings and quads at long lengths.
+- **Resistance training improves ROM about as much as stretching**, except with body mass alone
+  (Alizadeh 2023) [V, A−]. The owner's program already loads the pecs, lats, hamstrings and quads at
+  long lengths.
 - **The ranges lifting does not reach get the extra time** (stretching.md §3) [R, B/C]:
   - the dominant shoulder's internal rotation (posterior shoulder): cross-body stretch, dominant side
     2 × 60 s. McClure 2007 and Iida 2025 are discussed in stretching.md §3.2;
@@ -334,8 +354,11 @@ Runtime arithmetic (`features/stretching/lib/expand.ts`): an item takes **10 s g
 | 16 | Supine knee-drop twist (`supine-twist`, **new**) | lying | 60 s | L, R | 135 | lower back (rotation), obliques |
 | | **Total** | | | | **2 385 s = 39.75 min** | |
 
-- **With the opt-in modified sleeper** (Settings; dominant arm, 2 × 30 s, after item 3): +75 s →
-  **2 460 s = 41.0 min**. Both are inside 38–42 minutes.
+- **With the opt-in modified sleeper** (Settings; dominant arm, 2 × 30 s): +75 s → **2 460 s =
+  41.0 min**. Both are inside 38–42 minutes. The sleeper is side-lying, so it comes **after item 16**,
+  the supine twist, and the floor part stays together; after item 3 (as in T3) it would send the
+  owner down to the floor and back up between the standing items. A setting turned on before the
+  routine is first seeded is read from the database, so the sleeper is never lost on an update.
 - **Holding vs moving:** 2 130 s of holds; 160 s of get-ready (16 × 10 s); 95 s of switches
   (19 × 5 s). **89 % of the session is spent in a stretch.**
 - **Seconds per side** (time in the position, per run):
@@ -384,9 +407,12 @@ latter with a sit-and-reach test [V-full].
 
 - **The routine page and the Stretching list** carry one line:
 
-  > פעם בשבוע עדיף על כלום, אבל משפר את טווח התנועה פחות מאותו זמן שמחולק על כמה ימים.
+  > פעם בשבוע עדיף על כלום, אבל כנראה משפר את טווח התנועה פחות מאותו זמן שמחולק על כמה ימים.
   >
-  > Once a week beats nothing, but gains less range than the same time spread over several days.
+  > Once a week beats nothing, but probably gains less range than the same time spread over several days.
+
+  "Probably", because the frequency evidence is mixed: one small volume-matched trial and Thomas's
+  association favour spreading, while the two large meta-analyses found no frequency effect (§2.3).
 
   The gains in these studies are measured after weeks of training (the once-a-week RCT ran 6 weeks,
   §2.3), not after one session; the line stays one sentence so it fits the list row at 360 px.
@@ -407,11 +433,43 @@ latter with a sit-and-reach test [V-full].
   near-daily stretching. Whether it holds for the neck, the trunk or the shoulder, or for one weekly
   session, is not known [V-full].
 - The **once-a-week evidence** is two small trials pointing different ways (Nakamura 2020 null at
-  6 min a week; Kaczorowski 2026 positive at 2 min a week). The abstract of Nakamura 2020 could not be
-  opened here; its result comes from two search summaries [V2].
+  6 min a week; Kaczorowski 2026 positive at 2 min a week, held at maximal tolerable discomfort). The
+  abstract of Nakamura 2020 could not be opened here; its result comes from search summaries [V2].
+- The **shape of the dose curve below about 3 min a week** is barely sampled, so "spread the time"
+  rests on the owner's "everything" and on no region being past a plateau, not on a tested optimum
+  [inferred].
 - **Per-minute comparisons of techniques** are inferred from per-session effects; no trial measured
   gain per minute including transitions [inferred].
 - The **time split between regions** is a reasoned allocation, not a tested one [inferred].
+
+---
+
+## 8. Review (10 December 2026)
+
+A second pass re-opened the sources it could reach and changed this file and the app where a claim or
+a design choice did not hold:
+
+- **Re-checked and confirmed:** Ingram 2025 (full text: 189 studies, 6 654 adults, g = 0.63 / 0.96,
+  frequency p = 0.95, the 4- and 10-minute thresholds, the median study dose, the intensity rows,
+  Cipriani 2012 and the Melo / Nakamura / Oba / Hatano comparisons as Ingram reports them); Konrad 2024
+  (PMC: 77 studies, ES 1.002, static 1.005, PNF 1.283, ballistic/dynamic 0.550, technique p = 0.012,
+  static vs PNF p = 0.28, duration p = 0.73, frequency p = 0.42, intensity p = 0.54, muscle p = 0.134);
+  the Delphi consensus (PMC: 20 experts, 80 % threshold, "2–3 sets daily, each held for 30–120 s",
+  95 %); Kaczorowski 2026 (PMC, all figures); Nakamura 2020 *PLoS One* (PMC: the groups and the cited
+  Marques result); Panidi 2023 (PMC: 19 studies, 467 people, SMD 0.17 and 0.39); Thomas 2018, Johnson
+  2014, Alizadeh 2023, Behm 2021 and de Weijer 2003 (abstract level).
+- **Corrected:** the GRADE certainty (low acute, moderate chronic, not "moderate for the main
+  effects"); the acute 4-minute threshold's weakness (p = 0.22); Cipriani 2012 (daily = three times a
+  week at two bouts a day); de Weijer 2003 is a single session over 24 h, not a training study;
+  Alizadeh 2023 compares resistance training as a whole with stretching, not "loaded full-range"
+  training; Kaczorowski stretched at maximal tolerable discomfort; the "steep early part of the curve"
+  claim is replaced by what the data do show (§2.2).
+- **Design and app changes that rest on these:** the honest line says "probably" (§6); the opt-in
+  sleeper comes after the supine twist, in the floor part (§4), and is read from the stored setting
+  when the routine is seeded.
+- **Not re-checked here** (hosts not reachable from this session): the Nakamura 2020 *J Biomech*
+  abstract (result still from search summaries), Cipriani 2003, Rancour 2009, Johnson 2014's "6 days a
+  week" and "p = 0.9", and Konrad's "about 1 000 s in total".
 
 ---
 
@@ -422,7 +480,7 @@ latter with a sit-and-reach test [V-full].
 - Thomas E, Bianco A, Paoli A, Palma A 2018. The relation between stretching typology and stretching duration: the effects on range of motion. *Int J Sports Med* 39(4):243–254. [V] https://pubmed.ncbi.nlm.nih.gov/29506306/
 - Warneke K, Thomas E, Blazevich AJ, … Wilke J 2025. Practical recommendations on stretching exercise: a Delphi consensus statement of international research experts. *J Sport Health Sci* 14:101067. [V-full] https://pmc.ncbi.nlm.nih.gov/articles/PMC12305623/
 - Nakamura M, Sato S, Hiraizumi K, Kiyono R, Fukaya T, Nishishita S 2020. Effects of static stretching programs performed at different volume-equated weekly frequencies on passive properties of muscle–tendon unit. *J Biomech* 103:109670. doi:10.1016/j.jbiomech.2020.109670. [V2] https://pubmed.ncbi.nlm.nih.gov/32035662/
-- Nakamura M, et al. 2020. The effects of static stretching programs on muscle strength and muscle architecture of the medial gastrocnemius. *PLoS One* 15(7):e0235679. [V-full] https://pmc.ncbi.nlm.nih.gov/articles/PMC7347101/
+- Nakamura M, et al. 2020. The effects of static stretching programs on muscle strength and muscle architecture of the medial gastrocnemius. *PLoS One* 15(7):e0235679. [V-full; its methods give the groups of the *J Biomech* paper: 1 × 360 s vs 3 × 120 s a week, 12 men each, 6 weeks] https://pmc.ncbi.nlm.nih.gov/articles/PMC7347101/
 - Kaczorowski M, Jaskulski K, Góra K, Usiądek S, Pytko W, Wiszomirska I 2026. Effects of low-volume static stretching and full range-of-motion resistance training on flexibility in physically active young adults: a randomized controlled trial. *J Clin Med* 15(15):5783. [V-full] https://pmc.ncbi.nlm.nih.gov/articles/PMC13467512/
 - Marques AP, Vasconcelos AA, Cabral CM, Sacco IC 2009. Effect of frequency of static stretching on flexibility, hamstring tightness and electromyographic activity. *Braz J Med Biol Res*. [V2, cited by Nakamura 2020 *PLoS One*] https://www.scielo.br/j/bjmbr/a/HVYYgp6qkJWw3wfzRjy96yh/
 - Rancour J, Holmes CF, Cipriani DJ 2009. The effects of intermittent stretching following a 4-week static stretching protocol: a randomized trial. *JSCR* 23(8):2217–2222. [V2] https://www.bisp-surf.de/Record/PU200912006700
@@ -432,6 +490,6 @@ latter with a sit-and-reach test [V-full].
 - Bandy WD, Irion JM 1994; Bandy WD, Irion JM, Briggler M 1997. *Phys Ther*. [R] https://pubmed.ncbi.nlm.nih.gov/8066111/ · https://pubmed.ncbi.nlm.nih.gov/9327823/
 - Panidi I, et al. 2023. Muscle architecture adaptations to static stretching training: a systematic review with meta-analysis. *Sports Med Open*. doi:10.1186/s40798-023-00591-7. [V] https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10271914/
 - Alizadeh S, et al. 2023. Resistance training induces improvements in range of motion: a systematic review and meta-analysis. *Sports Med* 53:707–722. [V] https://pubmed.ncbi.nlm.nih.gov/36622555/
-- de Weijer VC, Gorniak GC, Shamus E 2003. The effect of static stretch and warm-up exercise on hamstring length over the course of 24 hours. *JOSPT* 33(12):727–733. [V2] https://search.pedro.org.au/search-results/record-detail/15728
+- de Weijer VC, Gorniak GC, Shamus E 2003. The effect of static stretch and warm-up exercise on hamstring length over the course of 24 hours. *JOSPT* 33(12):727–733. [V: abstract via search; one session, 24 h follow-up] https://search.pedro.org.au/search-results/record-detail/15728
 - Behm DG, Alizadeh S, Drury B, Granacher U, Moran J 2021. Non-local acute passive stretching effects on range of motion in healthy adults: a systematic review with meta-analysis. *Sports Med* 51(5):945–959. [V] https://link.springer.com/article/10.1007/s40279-020-01422-5
 - Carried from `docs/v3-research/stretching.md` [R]: Feland & Marin 2004; Sharman, Cresswell & Riek 2006; McClure 2007; Iida 2025; Moreno-Pérez 2016; Ellenbecker 2007; Afonso 2021; Lauersen 2014; Thomas et al. 2023 (strength).
