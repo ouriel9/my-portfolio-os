@@ -294,6 +294,19 @@ export function withoutDeviceFields(v: ActivityValues): Partial<ActivityValues> 
 }
 
 /**
+ * A tennis edit keeps what the form does not show of `tennis` (the watch's sets, points, format,
+ * match id, the open-on-watch hint): the typed result and score replace only those two (design
+ * §5.5). A retyped score hides the per-set rows, since they no longer match it.
+ */
+export function keepTennisDetail<T extends Partial<ActivityValues>>(v: T, base: Pick<Activity, 'tennis'> | undefined): T {
+  if (v.type !== 'tennis' || !base?.tennis) return v
+  const { result: _r, score: _s, ...detail } = base.tennis
+  void [_r, _s]
+  if (Object.keys(detail).length === 0) return v
+  return { ...v, tennis: { ...detail, result: v.tennis?.result ?? null, score: v.tennis?.score ?? null } }
+}
+
+/**
  * The entry as it is saved when it would end in the future (more than a minute ahead of `now`): the
  * start moves back so it ends now; the duration stays (validate.ts, `ends-in-future`).
  */

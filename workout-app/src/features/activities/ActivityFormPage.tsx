@@ -41,7 +41,7 @@ import { useActivityName } from './components/ActivityRow'
 import { TypeFields } from './components/TypeFields'
 import { Pace, Speed } from './format'
 import { useActivity, useEnergyContext, useLinkableSession, useLiveActivity, useRecentActivities } from './hooks'
-import { checkDraft, clampEndToNow, draftDurationSec, draftEnergy, draftFromActivity, draftValues, newDraft, setStart, withoutDeviceFields, type ActivityDraft } from './lib/draft'
+import { checkDraft, clampEndToNow, draftDurationSec, draftEnergy, draftFromActivity, draftValues, keepTennisDetail, newDraft, setStart, withoutDeviceFields, type ActivityDraft } from './lib/draft'
 import { canEndAt, END_AGO_MIN, endDraft, setLiveEnd } from './lib/live'
 import type { ActivityIssue } from './lib/validate'
 import { clearPending, peekPendingEnd, peekPendingLabel } from './pending'
@@ -177,7 +177,8 @@ function ActivityForm({
   const session = (d.sessionId ? linkedSession : null) ?? linkable
 
   // An imported activity: the device's fields are read-only; the lifter's own stay editable (§7.5 rule 3).
-  const locked = mode === 'edit' && !!base && isImported(base)
+  // A tennis match from the watch too: its time and calories come from the watch.
+  const locked = mode === 'edit' && !!base && (isImported(base) || !!base.tennis?.watch)
   const check = useMemo(() => checkDraft(d), [d])
   const energy = useMemo(() => (ctxOf ? draftEnergy(d, ctxOf(d), base) : null), [d, ctxOf, base])
   const errors = tried ? check.errors : []
@@ -220,7 +221,7 @@ function ActivityForm({
     try {
       if (mode === 'new') await addActivity({ ...v, endedAt: v.endedAt ?? undefined })
       else if (mode === 'end') await finishActivity(d.id!, v)
-      else await updateActivity(d.id!, locked ? withoutDeviceFields(v) : v)
+      else await updateActivity(d.id!, keepTennisDetail(locked ? withoutDeviceFields(v) : v, base))
       success()
       toast(t.saved)
       goBack(mode === 'edit' && d.id ? routes.activity(d.id) : routes.train)
