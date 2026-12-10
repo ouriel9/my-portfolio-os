@@ -105,6 +105,9 @@ export const HC_TYPE = {
 /** `ExerciseSegment.EXERCISE_SEGMENT_TYPE_PAUSE`: excluded from the moving time. */
 export const HC_SEGMENT_PAUSE = 39
 
+/** The label of a Garmin Strength record that became an activity ("כוח (Garmin)" / "Strength (Garmin)"). */
+export const isGarminStrengthLabel = (label: string | null | undefined): boolean => !!label && (label === LABELS.strength.he || label === LABELS.strength.en)
+
 const LABELS = {
   workout: t('אימון', 'Workout'),
   hiit: t('אימון HIIT', 'HIIT'),

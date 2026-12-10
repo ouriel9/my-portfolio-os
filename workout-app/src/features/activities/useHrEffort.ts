@@ -7,19 +7,19 @@ import { useMemo } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useSettings } from '@/app/settings'
 import { db } from '@/core/db'
-import { hrEffort, type HrEffortResult } from '@/core/hrEffort'
+import { hrEffort, hrEffortApplies, type HrEffortResult } from '@/core/hrEffort'
 import { combinedHeartRate } from '@/core/importMap'
 import type { Activity, HeartRateSeries } from '@/core/types'
 
-type EffortSource = Pick<Activity, 'id' | 'startedAt' | 'endedAt' | 'durationSec'>
+type EffortSource = Pick<Activity, 'id' | 'type' | 'label' | 'startedAt' | 'endedAt' | 'durationSec'>
 
 /**
  * The heart-rate effort of each finished activity that has a series, by id (an activity without a
- * series is absent). Undefined while loading.
+ * series, or a Garmin Strength record, `hrEffortApplies`, is absent). Undefined while loading.
  */
 export function useHrEfforts(activities: readonly EffortSource[] | null | undefined): Map<string, HrEffortResult> | undefined {
   const { profile } = useSettings()
-  const ids = useMemo(() => [...new Set((activities ?? []).filter((a) => a.endedAt != null).map((a) => a.id))].sort(), [activities])
+  const ids = useMemo(() => [...new Set((activities ?? []).filter((a) => a.endedAt != null && hrEffortApplies(a)).map((a) => a.id))].sort(), [activities])
   const key = ids.join(',')
   const rows = useLiveQuery(async () => (ids.length ? db.heartRate.where('ownerId').anyOf(ids).toArray() : []), [key])
   return useMemo(() => {
@@ -33,7 +33,7 @@ export function useHrEfforts(activities: readonly EffortSource[] | null | undefi
     const out = new Map<string, HrEffortResult>()
     for (const a of activities) {
       const series = byOwner.get(a.id)
-      if (!series || a.endedAt == null || out.has(a.id)) continue
+      if (!series || a.endedAt == null || out.has(a.id) || !hrEffortApplies(a)) continue
       const hr = combinedHeartRate(series)
       out.set(a.id, hrEffort({ bpm: hr?.bpm, durationSec: a.durationSec, profile, at: a.startedAt }))
     }

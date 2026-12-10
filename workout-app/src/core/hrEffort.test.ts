@@ -4,6 +4,7 @@ import {
   ABOVE_MAX_SEC,
   countedEffort,
   cr10FromHrr,
+  hrEffortApplies,
   HR_EFFORT_MIN_SEC,
   hrEffort,
   hrrShare,
@@ -257,6 +258,19 @@ describe('countedEffort: feel first, heart rate when there is no rating (researc
   })
   it('no load without a duration', () => {
     expect(countedEffort(5, null, 0)).toEqual({ basis: 'feel', value: 5, load: null })
+  })
+})
+
+describe('hrEffortApplies: lifting never takes its effort from heart rate (research §7.2)', () => {
+  it('a Garmin Strength import that became an activity (no Spotter session to join) is lifting', () => {
+    expect(hrEffortApplies({ type: 'other', label: 'כוח (Garmin)' })).toBe(false)
+    expect(hrEffortApplies({ type: 'other', label: 'Strength (Garmin)' })).toBe(false)
+  })
+  it('tennis, runs and other activities do', () => {
+    expect(hrEffortApplies({ type: 'tennis' })).toBe(true)
+    expect(hrEffortApplies({ type: 'run' })).toBe(true)
+    expect(hrEffortApplies({ type: 'other', label: 'HIIT' })).toBe(true)
+    expect(hrEffortApplies({ type: 'other', label: 'Padel' })).toBe(true)
   })
 })
 

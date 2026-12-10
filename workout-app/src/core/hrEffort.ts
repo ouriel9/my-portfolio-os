@@ -14,8 +14,8 @@
  * the two the weekly load uses (feel first, heart rate when there is no rating, research §7.4).
  */
 import { isEffort } from './effort'
-import { zoneLowerBounds, zoneProfile } from './importMap'
-import type { Profile } from './types'
+import { isGarminStrengthLabel, zoneLowerBounds, zoneProfile } from './importMap'
+import type { Activity, Profile } from './types'
 
 /** At least this many seconds of readings (the Keytel calorie estimate's floor too). */
 export const HR_EFFORT_MIN_SEC = 10 * 60
@@ -149,6 +149,13 @@ export function fillHrGaps(bpm: readonly number[], maxGap = HR_EFFORT_FILL_SEC):
   }
   return { bpm: out, filled }
 }
+
+/**
+ * Whether an activity takes an effort from heart rate: every activity but lifting. Spotter's lifting
+ * sessions are not activities; a Garmin Strength record that found no session to join is one, and heart
+ * rate under-reads resistance training (research §7.2), so it keeps its rating by feel only.
+ */
+export const hrEffortApplies = (a: Pick<Activity, 'type' | 'label'>): boolean => !(a.type === 'other' && isGarminStrengthLabel(a.label))
 
 /** The effort from heart rate, or why there is none (research §7.1). */
 export function hrEffort({ bpm: raw, durationSec, profile, at }: HrEffortInput): HrEffortResult {
