@@ -5,6 +5,7 @@
  * average pace and speed (owner answer on decisions 8 and 15: both, wherever a run speed appears).
  * 3.1.0 (§18.3): the effort where a rating would be: from heart rate ("מאמץ לפי דופק 5"), by feel,
  * or both side by side.
+ * Tennis (design §5.7): duration · score · result · kcal · effort; the score through `ScoreText`.
  */
 import type { ReactNode } from 'react'
 import { Link } from 'wouter'
@@ -24,6 +25,7 @@ import { activityIcon } from '../icons'
 import { activityChoiceNames, activityDistanceM, activityPaceSecPerKm, activitySpeedKmh, activityTitle } from '../lib/stats'
 import { KcalValue } from './CalorieSheet'
 import { ListEffort } from './HrEffort'
+import { ScoreText } from './ScoreText'
 
 /** "טניס" / "Other · Padel" for an unknown type. */
 export function useActivityName() {
@@ -67,6 +69,7 @@ export function ActivityRow({
   const name = useActivityName()(a)
   const choices = activityChoiceNames(a, locale)
   const result = a.tennis?.result ? TENNIS_RESULT_NAMES[a.tennis.result][locale] : null
+  const score = a.tennis?.score?.trim() || null
   const distance = activityDistanceM(a)
   const family = activityTypeOf(a)
   const paced = distance != null && (family === 'run' || family === 'treadmill')
@@ -104,6 +107,7 @@ export function ActivityRow({
           {distance != null && <Distance m={distance} unit={distanceUnit} />}
           {pace != null && <Pace secPerKm={pace} unit={distanceUnit} />}
           {speed != null && <Speed kmh={speed} unit={treadmillSpeedUnit} />}
+          {score && <ScoreText score={score} />}
           {result && <span>{result}</span>}
           {kcal && <KcalValue e={kcal} />}
           {(a.effort != null || hr?.status === 'ok') && <ListEffort activity={a} hr={hr} />}
