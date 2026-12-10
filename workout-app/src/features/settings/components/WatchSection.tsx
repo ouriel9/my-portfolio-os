@@ -10,6 +10,7 @@ import type { Locale, StartMode } from '@/core/types'
 import { useStrings } from '@/i18n'
 import { useWatchAppStatus } from '@/features/focus/useFocusLive'
 import { GarminImportRows } from '@/features/imports/components/GarminImportSection'
+import { TennisHrSetupRow } from '@/features/imports/components/TennisHrSetup'
 import { useFileImport } from '@/features/imports/components/shared'
 import { useHcStatus } from '@/features/imports/hooks'
 import { isOldAndroid } from '@/features/imports/status'
@@ -186,6 +187,8 @@ export function WatchSection() {
           onClick={() => setLangOpen(true)}
         />
         <GarminImportRows input={file} />
+        {/* 3.1.0 (§18.5): what the effort from heart rate needs for tennis, line by line. */}
+        <TennisHrSetupRow />
       </ListGroup>
       {file.input}
       <ChoiceSheet<Locale>

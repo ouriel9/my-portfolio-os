@@ -24,6 +24,7 @@ import type { BodyweightEntry } from '@/core/types'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '@/core/db'
 import { useEnergyContext } from '@/features/activities/hooks'
+import { useHrEfforts } from '@/features/activities/useHrEffort'
 import { useActivitiesInRange, useGroupOf, useWeekSessions } from '../data'
 import { compareWithAverage, weekLoad } from '../lib/load'
 import { WeekActivitiesRow, WeekLoadBar } from './WeekActivities'
@@ -56,6 +57,9 @@ export function WeeklyMuscleSets({ bodyweights }: { bodyweights: BodyweightEntry
   const prevSessions = useLiveQuery(() => db.sessions.where('startedAt').between(prevStart, start, true, false).toArray(), [prevStart, start])
   const prevActivities = useActivitiesInRange(prevStart, start)
   const activityCtx = useEnergyContext()
+  // 3.1.0 (§18.4): an unrated activity's effort from heart rate counts toward the load.
+  const hrEfforts = useHrEfforts(useMemo(() => [...(activities ?? []), ...(prevActivities ?? [])], [activities, prevActivities]))
+  const hrEffort = useMemo(() => (hrEfforts ? (a: { id: string }) => hrEfforts.get(a.id) : undefined), [hrEfforts])
   const { rows, sessions, hardSets, load } = useMemo(() => {
     const w = weekWorkouts(week?.sessions ?? [], week?.sets ?? [], start, end)
     // Active kcal of this week's finished workouts (an open workout counts once it ends), minus
@@ -69,6 +73,7 @@ export function WeeklyMuscleSets({ bodyweights }: { bodyweights: BodyweightEntry
       activities: activities ?? [],
       liftingKcal: (x) => liftingKcal.get(x.id) ?? null,
       activityCtx,
+      hrEffort,
     })
     return {
       rows: weekMuscleRows(w.sets, lookup, settings.volumeFromWorkMap),
@@ -76,7 +81,7 @@ export function WeeklyMuscleSets({ bodyweights }: { bodyweights: BodyweightEntry
       hardSets: w.hardSets,
       load,
     }
-  }, [week, start, end, lookup, groupOf, bwAt, activities, activityCtx, settings.volumeFromWorkMap])
+  }, [week, start, end, lookup, groupOf, bwAt, activities, activityCtx, hrEffort, settings.volumeFromWorkMap])
   const kcal = load.kcal.total
   const comparison = useMemo(() => {
     if (!prevSessions || !prevActivities) return null
@@ -86,10 +91,11 @@ export function WeeklyMuscleSets({ bodyweights }: { bodyweights: BodyweightEntry
       return weekLoad({
         sessions: prevSessions.filter((x) => x.startedAt >= ws0 && x.startedAt < we0),
         activities: prevActivities.filter((a) => a.startedAt >= ws0 && a.startedAt < we0),
+        hrEffort,
       }).load
     })
     return compareWithAverage(load.load, previous)
-  }, [prevSessions, prevActivities, start, load.load])
+  }, [prevSessions, prevActivities, start, load.load, hrEffort])
 
   // v3: the activities row and the weekly load, under the week's lifting line.
   const extras = activities && (load.totalSec > 0 || activities.some((a) => a.endedAt != null)) ? (

@@ -3,11 +3,14 @@
  * name with the variant words ("טניס · זוגות"), date, then duration · distance · ≈ kcal in one
  * sentence line, like a workout row (D3). A run or treadmill entry with a distance also shows its
  * average pace and speed (owner answer on decisions 8 and 15: both, wherever a run speed appears).
+ * 3.1.0 (§18.3): the effort where a rating would be: from heart rate ("מאמץ לפי דופק 5"), by feel,
+ * or both side by side.
  */
 import type { ReactNode } from 'react'
 import { Link } from 'wouter'
 import { routes } from '@/app/routes'
 import type { KcalEstimate } from '@/core/activityEnergy'
+import type { HrEffortResult } from '@/core/hrEffort'
 import { activityTypeOf } from '@/core/kinds'
 import type { Activity } from '@/core/types'
 import { ACTIVITY_CATALOG, TENNIS_RESULT_NAMES } from '@/data/activities'
@@ -20,6 +23,7 @@ import { ActivityDuration, Distance, Pace, Speed } from '../format'
 import { activityIcon } from '../icons'
 import { activityChoiceNames, activityDistanceM, activityPaceSecPerKm, activitySpeedKmh, activityTitle } from '../lib/stats'
 import { KcalValue } from './CalorieSheet'
+import { ListEffort } from './HrEffort'
 
 /** "טניס" / "Other · Padel" for an unknown type. */
 export function useActivityName() {
@@ -45,11 +49,14 @@ export function ActivityRow({
   kcal,
   showDate = true,
   note,
+  hr,
   className,
 }: {
   activity: Activity
   /** The headline estimate (core/activityEnergy), or null when there is none. */
   kcal?: Pick<KcalEstimate, 'kcal' | 'method'> | null
+  /** 3.1.0: the effort from heart rate (null or absent: none). */
+  hr?: HrEffortResult | null
   showDate?: boolean
   /** One more item for the meta line ("Part of Workout A"). */
   note?: ReactNode
@@ -99,6 +106,7 @@ export function ActivityRow({
           {speed != null && <Speed kmh={speed} unit={treadmillSpeedUnit} />}
           {result && <span>{result}</span>}
           {kcal && <KcalValue e={kcal} />}
+          {(a.effort != null || hr?.status === 'ok') && <ListEffort activity={a} hr={hr} />}
           {note}
         </MetaLine>
       </span>

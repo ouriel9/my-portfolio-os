@@ -3,7 +3,8 @@
  *  - the activities row: "פעילויות: 2 טניס, ריצה אחת · 3 שע׳", with a link to each family's page;
  *  - the weekly load (session effort × minutes, lifting and activities) as a bar against the
  *    4-week average, only when at least 80 % of the minutes carry a rating; otherwise one line
- *    says some of the week has no rating. No risk label (the ACWR evidence is contested).
+ *    says some of the week has no rating. 3.1.0 (§18.4): an unrated activity counts its effort from
+ *    heart rate, and a line says how much of the week was counted that way. No risk label (the ACWR evidence is contested).
  */
 import { Link } from 'wouter'
 import { routes } from '@/app/routes'
@@ -15,6 +16,7 @@ import { Interp } from '@/features/programs/components/Interp'
 import { hoursMinutesText } from '@/features/activities/format'
 import { familyOf } from '@/features/activities/lib/stats'
 import { activityStrings } from '@/features/activities/strings'
+import { hrEffortStrings } from '@/features/activities/hrEffortStrings'
 import { ForwardIcon } from '@/ui/icons'
 import { Num } from '@/ui/Num'
 import { weekActivitySummary } from '../lib/activitySeries'
@@ -53,6 +55,8 @@ export function WeekActivitiesRow({ activities }: { activities: readonly Activit
 
 export function WeekLoadBar({ week, comparison }: { week: WeekLoad; comparison: WeekComparison | null }) {
   const s = useStrings(progressStrings)
+  const h = useStrings(hrEffortStrings)
+  const { locale } = useL()
   if (week.totalSec <= 0) return null
   if (week.load == null) {
     return <p className="mb-3 text-caption text-ink-2">{s.loadMissing}</p>
@@ -73,6 +77,11 @@ export function WeekLoadBar({ week, comparison }: { week: WeekLoad; comparison: 
       {avg != null && (
         <p className="text-caption text-ink-2">
           <Interp text={s.vsAverage} values={{ n: <Num value={formatNumber(Math.round(avg), 0)} /> }} />
+        </p>
+      )}
+      {week.hrSec > 0 && (
+        <p className="text-caption text-ink-2">
+          <Interp text={h.weekHrMinutes} values={{ t: <bdi>{hoursMinutesText(week.hrSec, locale)}</bdi> }} />
         </p>
       )}
       <p className="text-caption text-ink-3">{s.loadHelp}</p>

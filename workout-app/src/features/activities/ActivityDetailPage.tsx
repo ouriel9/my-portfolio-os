@@ -2,6 +2,7 @@
  * Activity detail (V3-SPEC §10.1 row 12), /history/activity/:id: the numbers of its type, the
  * calories (the calorie sheet), effort and load (effort × minutes), notes, the workout it warmed up
  * for, Edit, and Delete with undo.
+ * 3.1.0 (§18.3): the effort group shows the effort from heart rate next to the rating by feel.
  */
 import { useMemo, useState, type ReactNode } from 'react'
 import { useLocation, useParams } from 'wouter'
@@ -10,7 +11,6 @@ import { routes } from '@/app/routes'
 import { useSettings } from '@/app/settings'
 import { activityEnergy, treadmillSegmentsOf } from '@/core/activityEnergy'
 import { deleteActivity, restoreActivity } from '@/core/activities'
-import { effortWord, sessionLoad } from '@/core/effort'
 import { activityTypeOf } from '@/core/kinds'
 import type { Activity } from '@/core/types'
 import { formatNumber } from '@/core/units'
@@ -33,6 +33,8 @@ import { jumpRopeSummary } from './lib/jumpRope'
 import { activityChoiceNames, activityDistanceM, activityPaceSecPerKm, activitySpeedKmh } from './lib/stats'
 import { activityStrings } from './strings'
 import { ImportedHeartRate } from '@/features/imports/components/ImportedHeartRate'
+import { EffortGroup } from './components/HrEffort'
+import { useHrEffort } from './useHrEffort'
 
 export default function ActivityDetailPage() {
   const t = useStrings(activityStrings)
@@ -89,7 +91,7 @@ function Detail({ a, ctx }: { a: Activity; ctx: NonNullable<ReturnType<typeof us
   const distance = activityDistanceM(a)
   const pace = activityPaceSecPerKm(a)
   const speed = activitySpeedKmh(a)
-  const load = sessionLoad(a.effort, a.durationSec)
+  const hr = useHrEffort(a)
   const head = energy.headline
 
   const date = fmtDate(a.startedAt, locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
@@ -201,26 +203,11 @@ function Detail({ a, ctx }: { a: Activity; ctx: NonNullable<ReturnType<typeof us
         </ListGroup>
       )}
 
+      {/* 3.1.0 (§18.3): effort from heart rate next to the rating by feel, then the load. */}
+      {hr !== undefined && <EffortGroup activity={a} hr={hr} className="mt-6" />}
+
       {/* v3 (§10.2 row 25): an imported entry's heart rate chart and zones. */}
       <ImportedHeartRate activity={a} />
-
-      <ListGroup title={t.effortTitle} className="mt-6">
-        <ListRow
-          size="md"
-          label={t.effortTitle}
-          detail={
-            a.effort != null ? (
-              <span className="text-ink">
-                <Num value={a.effort} />
-                {effortWord(a.effort, locale) ? ` · ${effortWord(a.effort, locale)}` : ''}
-              </span>
-            ) : (
-              t.noEffort
-            )
-          }
-        />
-        {load != null && <ListRow size="md" label={t.load} description={t.loadHelp} detail={<Num value={Math.round(load)} className="text-ink" />} />}
-      </ListGroup>
 
       <ListGroup className="mt-6 mb-6">
         {session && <ListRow icon={<BarbellIcon />} label={t.partOf} description={hs.workout(session.title)} href={routes.session(session.id)} chevron />}

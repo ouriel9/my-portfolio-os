@@ -32,6 +32,7 @@ import { ActivityRow } from '@/features/activities/components/ActivityRow'
 import { CoolDownFold, StretchRow } from '@/features/stretching/components/StretchHistory'
 import { isStretch } from '@/core/kinds'
 import { useEnergyContext } from '@/features/activities/hooks'
+import { useHrEfforts } from '@/features/activities/useHrEffort'
 import { buildTimeline, calendarMarks, historyFilterChips, historyFilterKey, loadHistoryFilter, saveHistoryFilter, type HistoryFilter, type TimelineItem } from './lib/timeline'
 import { Button } from '@/ui/Button'
 import { PageHeader } from '@/ui/PageHeader'
@@ -223,8 +224,10 @@ function TimelineChunk({
   const index = useTrainingIndex(!!sets && !!bodyweights)
   const bwAt = useMemo(() => makeBodyweightAt(bodyweights ?? []), [bodyweights])
   const ctx = useEnergyContext()
+  // 3.1.0 (§18.3): this chunk's activities' effort from heart rate.
+  const hrEfforts = useHrEfforts(useMemo(() => items.flatMap((x) => (x.kind === 'activity' ? [x.activity] : [])), [items]))
 
-  if (!sets || !bodyweights || !ctx) {
+  if (!sets || !bodyweights || !ctx || !hrEfforts) {
     return (
       <SkeletonGroup>
         {items.slice(0, 6).map((x) => (
@@ -265,6 +268,7 @@ function TimelineChunk({
                 <ActivityRow
                   activity={x.activity}
                   kcal={kcalOf(x.activity)}
+                  hr={hrEfforts.get(x.activity.id)}
                   note={x.linkedTo ? <span>{s.partOfWorkout(s.workout(x.linkedTo.title))}</span> : undefined}
                 />
               )}
