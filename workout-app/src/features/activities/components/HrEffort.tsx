@@ -13,6 +13,7 @@ import { countedEffort, type HrEffortOk, type HrEffortResult } from '@/core/hrEf
 import { effortWord, effortWordNear, isEffort } from '@/core/effort'
 import type { Activity } from '@/core/types'
 import { useL, useStrings } from '@/i18n'
+import { common } from '@/i18n/common'
 import { Interp } from '@/features/programs/components/Interp'
 import { TennisHrSetupSheet } from '@/features/imports/components/TennisHrSetup'
 import { Duration } from '@/ui/Duration'
@@ -23,6 +24,12 @@ import { familyOf } from '../lib/stats'
 
 /** Ink share per zone (1 → 5): a sequential ramp of the one accent, light to full. */
 const ZONE_INK = [22, 38, 56, 76, 100] as const
+
+/** Minutes in a zone: "0 min" when there was none (Duration reads anything under a minute as "<1 min"). */
+function ZoneMinutes({ seconds }: { seconds: number }) {
+  const c = useStrings(common)
+  return seconds > 0 ? <Duration seconds={seconds} format="minutes" /> : <Num value={0} unit={c.min} />
+}
 
 /** "≈5" for an approximate effort, "5" otherwise (an LTR run inside <Num>). */
 const shown = (hr: HrEffortOk) => `${hr.approximate ? '≈' : ''}${hr.effort}`
@@ -120,7 +127,7 @@ export function EffortGroup({ activity: a, hr, className }: { activity: Activity
               </div>
               <HrZonesBar hr={ok} />
               <p className="text-caption text-ink-2">
-                <Interp text={t.zonesHard} values={{ t: <Duration seconds={ok.zoneSec[3] + ok.zoneSec[4]} format="minutes" /> }} />
+                <Interp text={t.zonesHard} values={{ t: <ZoneMinutes seconds={ok.zoneSec[3] + ok.zoneSec[4]} /> }} />
               </p>
             </li>
           ) : (

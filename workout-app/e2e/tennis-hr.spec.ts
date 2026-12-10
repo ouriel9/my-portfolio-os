@@ -217,5 +217,21 @@ for (const locale of ['he', 'en'] as const)
         await page.goto('./#/settings')
         await page.getByRole('button', { name: /טניס עם דופק|Tennis with heart rate/ }).click()
         await shot('9-setup-ready')
+
+        // Rated 4 by feel: both numbers side by side; the rating keeps no word between anchors.
+        await page.goto('./#/history')
+        const inbox = page.getByRole('region', { name: /^(מ-Garmin|From Garmin)$/ })
+        await inbox.getByRole('radiogroup', { name: /יחידים או זוגות\?|Singles or doubles\?/ }).getByRole('radio').first().click()
+        await inbox.getByRole('radiogroup', { name: /כמה קשה היה\?|How hard was/ }).getByRole('radio', { name: /^4(,|$)/ }).click()
+        await expect(toastText(page, /המאמץ נשמר|Effort saved/)).toBeVisible()
+        // A reload clears the toast.
+        await page.goto(`./${href}`)
+        await page.reload()
+        await settle()
+        await page.getByTestId('hr-effort').scrollIntoViewIfNeeded()
+        await shot('10-detail-both')
+        await page.goto('./#/history')
+        await tennisLink(page).scrollIntoViewIfNeeded()
+        await shot('11-history-both')
       })
     }

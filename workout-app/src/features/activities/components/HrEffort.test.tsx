@@ -57,6 +57,13 @@ describe('EffortGroup', () => {
       const host = await show(run(5), steady())
       expect(rowText(host, t.byFeel)).toBe(locale === 'en' ? '5 · hard' : '5 · קשה')
     })
+    it(`${locale}: no time in zones 4–5 reads 0 minutes, not "under a minute"`, async () => {
+      setLocale(locale)
+      const host = await show(run(null), steady())
+      const line = host.querySelector('[data-testid="hr-effort"] p')?.textContent ?? ''
+      expect(line).not.toContain('<1')
+      expect(line).toMatch(/: ?0(?!\d)/)
+    })
     it(`${locale}: a sparse series says it was filled between readings`, async () => {
       setLocale(locale)
       const bpm = Array.from({ length: 3600 }, (_, i) => (i % 15 === 0 ? 130 : 0))
