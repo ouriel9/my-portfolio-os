@@ -585,4 +585,44 @@ public class WorkoutWatchTest {
         assertTrue(WorkoutWatch.anchorsOf(st) != null);
         assertNull(WorkoutWatch.anchorsOf(new java.util.LinkedHashMap<>(st)));
     }
+
+    /**
+     * N1: a session change tells the watch first. Its reply is what a watch press waits for, so it
+     * leaves before the alarm, the card, the service and the media are rebuilt.
+     */
+    @Test
+    public void aSessionChangeTellsTheWatchBeforeTheAlarmTheCardAndTheMedia() throws Exception {
+        WorkoutSession.resetForTest();
+        WorkoutSessionTest.FakeHost fake = new WorkoutSessionTest.FakeHost();
+        fake.prefs.edit().putBoolean("mediaControl", true).apply();
+        List<String> order = new ArrayList<>();
+        WorkoutSession.testHost = (WorkoutSession.Host) java.lang.reflect.Proxy.newProxyInstance(
+            WorkoutSession.Host.class.getClassLoader(),
+            new Class<?>[] {WorkoutSession.Host.class},
+            (proxy, method, args) -> {
+                order.add(method.getName());
+                try {
+                    return method.invoke(fake, args);
+                } catch (java.lang.reflect.InvocationTargetException e) {
+                    throw e.getCause();
+                }
+            });
+        try {
+            assertTrue(WorkoutSession.start(null, WorkoutSessionTest.plan("s1"), WorkoutSessionTest.ready(fake.now)));
+            fake.now += 60_000L;
+            order.clear();
+            WorkoutSession.pressFromCard(null, WorkoutMirror.C_LOG, null, "s1-1", null, null, false, null);
+            int watch = order.indexOf("watch");
+            assertTrue("the watch hears of the log: " + order, watch >= 0);
+            assertEquals("rest", fake.watch.get(fake.watch.size() - 1).get("ph"));
+            List<String> after = Arrays.asList("armAlarm", "cancelAlarm", "schedule", "unschedule", "card", "done", "post", "startService", "media", "mediaRelease");
+            for (String name : order.subList(0, watch)) assertFalse(name + " before the watch: " + order, after.contains(name));
+            assertTrue("the rest alarm follows: " + order, order.subList(watch, order.size()).contains("armAlarm"));
+            assertTrue("the card follows: " + order, order.subList(watch, order.size()).contains("card"));
+            assertTrue("the media follow: " + order, order.subList(watch, order.size()).contains("media"));
+        } finally {
+            WorkoutSession.testHost = null;
+            WorkoutSession.resetForTest();
+        }
+    }
 }

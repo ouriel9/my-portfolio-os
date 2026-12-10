@@ -1135,6 +1135,10 @@ final class WorkoutSession {
         SharedPreferences p = h.prefs();
         p.edit().putLong(K_RV, rv).putLong(K_REST_ENDS_AT, restEndOf(s)).apply();
 
+        // The watch first: its reply is what a watch press waits for, so it goes out before the
+        // alarm, the card and the media are rebuilt (GarminLink stamps its times at the send).
+        if (p.getBoolean(K_GARMIN, true)) h.watch(WorkoutWatch.state(mirror.plan(), s, now, rv), true);
+
         // 0. exactly one ongoing notification: the rest timer's countdown stays hidden
         h.cancel(RestTimerNotifications.ID_COUNTDOWN);
 
@@ -1152,10 +1156,9 @@ final class WorkoutSession {
         // 4. the card (through the foreground service)
         postCardLocked(h, v, start);
 
-        // 5. music buttons and the watch
+        // 5. music buttons
         if (p.getBoolean(K_MEDIA, false)) h.media(v);
         else h.mediaRelease();
-        if (p.getBoolean(K_GARMIN, true)) h.watch(WorkoutWatch.state(mirror.plan(), s, now, rv), true);
     }
 
     /**
