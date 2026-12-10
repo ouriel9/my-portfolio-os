@@ -23,7 +23,8 @@ class Recorder {
     const RING = 7200;             // 2 h of samples, one a second (7.2 KB)
     const SAMPLE_EVERY = 4;        // ticks of 250 ms: about 1 Hz
     const HR_EVERY_MS = 5000;
-    const HR_QUIET_MS = 2000;      // no batch this soon after a press (V3-SPEC §5.1)
+    const HR_QUIET_MS = 5000;      // no batch this soon after a press (V3-SPEC §5.1): the press and
+                                   // the phone's reply cross the link first (sync design §6.7)
     const HR_MAX = 120;            // samples a batch
     const REWIND_SLACK = 10;       // seconds the phone's ack may lag behind before a resend
     const REWIND_AGAIN_MS = 60000; // the same ack rewinds once a minute at most

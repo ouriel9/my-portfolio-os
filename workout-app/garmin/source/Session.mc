@@ -1474,6 +1474,7 @@ class Session {
         }
         _lastUndoAt = now;
         _lastUndoRv = rev;
+        _rec.pressed(now); // the menu's undo too
         sendCmd("undo", null);
         hold(now);
         _expKind = 0; // the screen now waits for the phone, whatever it shows
@@ -1585,6 +1586,7 @@ class Session {
     // phone moved on, and an item about another set or phase must not act ("Not now").
     function menuAction(id as Number) as Void {
         var now = System.getTimer();
+        _rec.pressed(now); // no heart-rate batch in the way of what it sends
         var sk = stepKey;
         var same = isActive() && phase == _menuPh && sk == _menuSk;
         if (pendingUndo(now) && (id == MenuModel.I_ALREADY_DONE || id == MenuModel.I_CANCEL_SET)) {
