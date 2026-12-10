@@ -30,9 +30,11 @@ const shown = (hr: HrEffortOk) => `${hr.approximate ? '≈' : ''}${hr.effort}`
 export function HrZonesBar({ hr, className }: { hr: Pick<HrEffortOk, 'zoneSec' | 'belowSec' | 'hrSec'>; className?: string }) {
   const t = useStrings(hrEffortStrings)
   const total = Math.max(1, hr.hrSec)
-  const parts = hr.zoneSec.map((s, i) => t.zonePart(i + 1, Math.round(s / 60))).join(', ')
+  const parts = [...(hr.belowSec > 0 ? [t.zoneBelow(Math.round(hr.belowSec / 60))] : []), ...hr.zoneSec.map((s, i) => t.zonePart(i + 1, Math.round(s / 60)))].join(', ')
   return (
     <span role="img" aria-label={t.zonesAria(parts)} className={className ?? 'flex h-2.5 w-full gap-px overflow-hidden rounded-full bg-sunk'}>
+      {/* The time below zone 1 first, as the bare track, so the bar runs easy → hard from the start. */}
+      {hr.belowSec > 0 && <span className="block h-full" style={{ inlineSize: `${(hr.belowSec / total) * 100}%` }} />}
       {hr.zoneSec.map((s, i) =>
         s > 0 ? (
           <span
@@ -54,7 +56,7 @@ function HowLine({ hr, racket }: { hr: HrEffortOk; racket: boolean }) {
     hr.maxSource === 'age' ? (
       <Interp text={t.howAge} values={{ max: n(hr.maxHr) }} />
     ) : hr.basis === 'reserve' ? (
-      <Interp text={t.howReserve} values={{ rest: n(hr.restingHr), max: n(hr.maxHr) }} />
+      <Interp text={t.howReserve} values={{ range: <Num value={`${hr.restingHr}–${hr.maxHr}`} /> }} />
     ) : (
       <Interp text={t.howMax} values={{ max: n(hr.maxHr) }} />
     )
