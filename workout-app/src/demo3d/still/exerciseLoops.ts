@@ -47,12 +47,22 @@ export const stillFrame = (frames: number) => Math.floor(frames / 2)
 
 const STRIPS = import.meta.glob('../../assets/exercise-loops/*.webp', { query: '?url', import: 'default' }) as Record<string, () => Promise<string>>
 
+/** URLs already loaded in this page: a loop that comes back (REST, then GO) shows at once. */
+const LOADED = new Map<string, string>()
+
+/** The strip's URL if it has been loaded before, else undefined (no fetch). */
+export const peekLoopUrl = (loop: ExerciseLoopEntry): string | undefined => LOADED.get(loop.id)
+
 /** The strip's image URL (Vite asset URL), loaded on demand; null when the file is missing. */
 export async function loadLoopUrl(loop: ExerciseLoopEntry): Promise<string | null> {
+  const hit = LOADED.get(loop.id)
+  if (hit) return hit
   const load = STRIPS[`../../assets/exercise-loops/${loop.file}`]
   if (!load) return null
   try {
-    return await load()
+    const url = await load()
+    LOADED.set(loop.id, url)
+    return url
   } catch {
     return null
   }

@@ -1,14 +1,21 @@
 // @vitest-environment node
 /** The exercise loops' manifest and typed lookup (V3-WORKOUT-UX §3.13). */
-import { readFileSync, readdirSync, statSync } from 'node:fs'
-import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { CLIP_IDS } from '../clip-ids'
 import { listClipIds } from '../clips/registry'
 import { STRETCH_STILL_ITEMS } from './stretchStills'
 import { LOOP_MAX_CSS, exerciseLoop, exerciseLoopBytes, exerciseLoops, hasExerciseLoop, loadLoopUrl, stillFrame } from './exerciseLoops'
 
-const DIR = join(__dirname, '../../assets/exercise-loops')
+// the base is a variable so Vite does not rewrite this `new URL` into an asset URL
+const HERE = import.meta.url
+const DIR = new URL('../../assets/exercise-loops/', HERE)
+interface Fs {
+  readdirSync(path: string): string[]
+  statSync(path: string): { size: number }
+  readFileSync(path: string): Uint8Array
+}
+const fsOnly = async () => (await import(/* @vite-ignore */ 'node:fs' as string)) as Fs
+const at = (file: string) => decodeURIComponent(new URL(file, DIR).pathname)
 /** The neutral pose the viewer falls back to: not an exercise. */
 const LIFTING = listClipIds().filter((id) => id !== 'idle-stand')
 
@@ -19,22 +26,25 @@ describe('exercise loops manifest', () => {
     for (const e of exerciseLoops()) expect(CLIP_IDS).toContain(e.id)
   })
 
-  it('names files that exist, with the bytes the manifest says', () => {
-    const files = readdirSync(DIR).filter((f) => f.endsWith('.webp'))
+  it('names files that exist, with the bytes the manifest says', async () => {
+    const fs = await fsOnly()
+    const files = fs.readdirSync(at('')).filter((f: string) => f.endsWith('.webp'))
     expect(files.sort()).toEqual(exerciseLoops().map((e) => e.file).sort())
     for (const e of exerciseLoops()) {
       expect(e.file).toBe(`${e.id}.webp`)
-      expect(statSync(join(DIR, e.file)).size).toBe(e.bytes)
+      expect(fs.statSync(at(e.file)).size).toBe(e.bytes)
     }
   })
 
-  it('is a real WebP strip: RIFF/WEBP, as wide as its frames and as tall as one cell', () => {
+  it('is a real WebP strip: RIFF/WEBP, as wide as its frames and as tall as one cell', async () => {
+    const fs = await fsOnly()
     for (const e of exerciseLoops()) {
-      const b = readFileSync(join(DIR, e.file))
-      expect(b.subarray(0, 4).toString()).toBe('RIFF')
-      expect(b.subarray(8, 12).toString()).toBe('WEBP')
+      const b = fs.readFileSync(at(e.file))
+      const tag = (a: number, z: number) => String.fromCharCode(...b.subarray(a, z))
+      expect(tag(0, 4)).toBe('RIFF')
+      expect(tag(8, 12)).toBe('WEBP')
       // VP8X (alpha): canvas width / height are 24-bit little-endian minus one at 24 and 27
-      expect(b.subarray(12, 16).toString()).toBe('VP8X')
+      expect(tag(12, 16)).toBe('VP8X')
       const w = (b[24] | (b[25] << 8) | (b[26] << 16)) + 1
       const h = (b[27] | (b[28] << 8) | (b[29] << 16)) + 1
       expect([w, h]).toEqual([e.frames * e.cell, e.cell])

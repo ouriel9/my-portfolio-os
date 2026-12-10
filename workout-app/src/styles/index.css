@@ -527,6 +527,16 @@
   }
 }
 
+/* The exercise loop (demo3d/still/ExerciseLoop): the strip slides one strip-width in `frames` steps (set inline). */
+@keyframes exercise-loop {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
 @keyframes forma-spin {
   to {
     transform: rotate(360deg);
