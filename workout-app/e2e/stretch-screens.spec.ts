@@ -22,10 +22,9 @@ const stretchSessions = (page: Page) =>
       }),
   )
 
-const todayChip = (page: Page) => {
-  const name = new Intl.DateTimeFormat('he-IL', { weekday: 'short' }).format(new Date())
-  return page.getByTestId('stretch-days').getByRole('checkbox', { name })
-}
+/** Today's weekday as the app sees it: the browser runs in the config's time zone, not Node's (UTC). */
+const todayName = (page: Page) => page.evaluate(() => new Intl.DateTimeFormat('he-IL', { weekday: 'short' }).format(new Date()))
+const todayChip = async (page: Page) => page.getByTestId('stretch-days').getByRole('checkbox', { name: await todayName(page) })
 
 test.describe('Stretching screens', () => {
   test.beforeEach(async ({ page }) => {
@@ -60,8 +59,9 @@ test.describe('Stretching screens', () => {
 
   test('weekday slots: the Train card and the strip mark appear for today, nothing says missed', async ({ page }) => {
     await page.goto('./#/stretching/routine-t3-mobility')
-    await todayChip(page).click()
-    await expect(todayChip(page)).toBeChecked()
+    const chip = await todayChip(page)
+    await chip.click()
+    await expect(chip).toBeChecked()
     await page.goto('./#/')
     const card = page.getByTestId('train-stretch')
     await expect(card).toBeVisible()

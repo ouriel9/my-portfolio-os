@@ -73,10 +73,9 @@ const stretchSessions = (page: Page) =>
       }),
   )
 
-const todayChip = (page: Page) => {
-  const name = new Intl.DateTimeFormat('he-IL', { weekday: 'short' }).format(new Date())
-  return page.getByTestId('stretch-days').getByRole('checkbox', { name })
-}
+/** Today's weekday as the app sees it: the browser runs in the config's time zone, not Node's (UTC). */
+const todayName = (page: Page) => page.evaluate(() => new Intl.DateTimeFormat('he-IL', { weekday: 'short' }).format(new Date()))
+const todayChip = async (page: Page) => page.getByTestId('stretch-days').getByRole('checkbox', { name: await todayName(page) })
 
 test('listed with its length and what to expect; a weekday; start → the first items run by themselves → finish now → saved', async ({ page }) => {
   await page.clock.install()
@@ -96,14 +95,15 @@ test('listed with its length and what to expect; a weekday; start → the first 
   await expect(page.getByTestId('stretch-routine')).toContainText('כל הגוף בסשן אחד בשבוע')
   await expect(page.getByTestId('stretch-routine').getByTestId('routine-expect')).toContainText('פעם בשבוע עדיף על כלום')
   await expect(page.getByTestId('stretch-routine').getByRole('button').first()).toContainText('מתיחת צוואר לצד')
-  await todayChip(page).click()
-  await expect(todayChip(page)).toBeChecked()
+  const chip = await todayChip(page)
+  await chip.click()
+  await expect(chip).toBeChecked()
   await page.goto('./#/')
   const card = page.getByTestId('train-stretch')
   await expect(card).toBeVisible()
   await expect(card.getByText('מתיחות לכל הגוף', { exact: true })).toBeVisible()
   await page.goto('./#/stretching')
-  await expect(row(page)).toContainText(new Intl.DateTimeFormat('he-IL', { weekday: 'short' }).format(new Date()))
+  await expect(row(page)).toContainText(await todayName(page))
 
   // Start: the guided runtime, the side neck stretch first (still and all), 60 s on the right.
   await start(page)
