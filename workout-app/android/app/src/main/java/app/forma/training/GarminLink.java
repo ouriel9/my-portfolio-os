@@ -139,7 +139,7 @@ final class GarminLink {
     /** Per device: when the unanswered app-info request was sent (elapsedRealtime). */
     private final Map<Long, Long> appInfoAskedAt = new HashMap<>();
     private final Map<Long, Boolean> pending = new HashMap<>();
-    private Map<String, Object> latest;
+    private final Latest latest = new Latest();
     private boolean sessionActive;
     private WorkoutWatch.Message lastCmd;
     private long lastCmdAt;
@@ -153,24 +153,65 @@ final class GarminLink {
     // Called from WorkoutSession / the plugin (any thread)
     // =========================================================================================
 
-    /** The watch's newest 'state' (WorkoutWatch.state / idle); {@code active}: a workout is running. */
+    /**
+     * The watch's newest 'state' (WorkoutWatch.state / idle); {@code active}: a workout is running.
+     * On the main thread (a card, music or watch press, an alarm) it is handled at once, so the
+     * reply to a watch press leaves without waiting for a post; from another thread (the plugin)
+     * it is posted. A posted state can then arrive after a newer inline one: {@link Latest} drops
+     * it by its {@code rv}.
+     */
     void onSessionChanged(Map<String, Object> state, boolean active) {
-        final Map<String, Object> msg = state;
-        main.post(() -> {
-            latest = msg;
-            boolean wasActive = sessionActive;
-            sessionActive = active;
-            if (!enabled()) return;
-            ensureStarted();
-            maybeRetry();
-            sendToAll();
-            if (active && !wasActive) {
-                scheduleHeartbeat();
-                openTries = 0;
-                main.removeCallbacks(openCheck);
-                main.postDelayed(openCheck, OPEN_APP_AFTER_MS);
-            }
-        });
+        if (Looper.myLooper() == Looper.getMainLooper()) applySessionChange(state, active);
+        else main.post(() -> applySessionChange(state, active));
+    }
+
+    /** Main thread. */
+    private void applySessionChange(Map<String, Object> state, boolean active) {
+        if (!latest.offer(state)) return; // older than the state already held
+        boolean wasActive = sessionActive;
+        sessionActive = active;
+        if (!enabled()) return;
+        ensureStarted();
+        maybeRetry();
+        sendToAll();
+        if (active && !wasActive) {
+            scheduleHeartbeat();
+            openTries = 0;
+            main.removeCallbacks(openCheck);
+            main.postDelayed(openCheck, OPEN_APP_AFTER_MS);
+        }
+    }
+
+    /**
+     * The newest state for the watch (pure, GarminLinkTest). WorkoutSession bumps {@code rv} on
+     * every change, so a state with a lower {@code rv} than the one held is older and is dropped.
+     * An equal {@code rv} is taken: WorkoutSession.watchState (a hello, the heartbeat) rebuilds the
+     * current state without a bump.
+     */
+    static final class Latest {
+        Map<String, Object> state;
+        Long rv;
+
+        /** True when {@code s} is now the state held. */
+        boolean offer(Map<String, Object> s) {
+            if (s == null) return false;
+            Long r = rvOf(s);
+            if (!accept(rv, r)) return false;
+            state = s;
+            if (r != null) rv = r;
+            return true;
+        }
+    }
+
+    /** {@code rv} of a state, or null when it has none. */
+    static Long rvOf(Map<?, ?> state) {
+        Object v = state != null ? state.get("rv") : null;
+        return v instanceof Number ? ((Number) v).longValue() : null;
+    }
+
+    /** A state with revision {@code rv} may replace the one held at {@code latestRv}: not older. */
+    static boolean accept(Long latestRv, Long rv) {
+        return latestRv == null || rv == null || rv >= latestRv;
     }
 
     void setEnabled(boolean on) {
@@ -586,7 +627,7 @@ final class GarminLink {
         if (m.isHr()) return; // never answered with a state (V3-SPEC §7.3): the ack rides on the next one
         if (m.isHello()) {
             watchAppLevel = m.av != null ? m.av : 2;
-            latest = WorkoutSession.watchState(app);
+            latest.offer(WorkoutSession.watchState(app));
             if (deviceId >= 0) sendTo(deviceId);
             else sendToAll();
             return;
@@ -660,7 +701,7 @@ final class GarminLink {
 
     /** At most one message in flight per device; the newest state goes next. */
     private void sendTo(long id) {
-        if (sdk != Sdk.READY || ciq == null || latest == null) return;
+        if (sdk != Sdk.READY || ciq == null || latest.state == null) return;
         IQDevice d = devices.get(id);
         if (d == null || d.getStatus() != IQDevice.IQDeviceStatus.CONNECTED) return;
         if (Boolean.FALSE.equals(installed.get(id))) return;
@@ -683,12 +724,13 @@ final class GarminLink {
 
     /** The newest state, with the heart-rate ack of its session (V3-SPEC §7.3) when one is stored. */
     private Map<String, Object> outgoing() {
-        Object sid = latest.get("sid");
+        Map<String, Object> state = latest.state;
+        Object sid = state.get("sid");
         if (sid instanceof String) {
             int[] ack = WatchMetrics.get(app).ackFor((String) sid);
-            if (ack != null) return WorkoutWatch.withAck(latest, ack[0], ack[1]);
+            if (ack != null) return WorkoutWatch.withAck(state, ack[0], ack[1]);
         }
-        return new LinkedHashMap<>(latest);
+        return new LinkedHashMap<>(state);
     }
 
     private final Runnable heartbeat = new Runnable() {
@@ -696,7 +738,7 @@ final class GarminLink {
         public void run() {
             if (!sessionActive || !enabled()) return;
             if (sdk == Sdk.READY) {
-                latest = WorkoutSession.watchState(app); // fresh ts / el / rl
+                latest.offer(WorkoutSession.watchState(app)); // fresh ts / el / rl
                 refreshDevices();
                 sendToAll();
             } else {
