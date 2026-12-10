@@ -37,11 +37,11 @@ function menu(active, phase, logged, au, paused, recording, want, why) {
   }
 }
 
-function label(phase, over, sd, ot, au, paused, want, why) {
+function label(phase, over, ot, au, paused, want, why) {
   checked++
-  const got = M.startLabel(phase, over, sd, ot, au, paused)
+  const got = M.startLabel(phase, over, ot, au, paused)
   if (got !== want) {
-    failures.push(`${why}: startLabel(${phaseName[phase]}, over=${over}, sd=${sd}, ot=${ot}, au=${au}, paused=${paused}) = ${labelName[got] ?? got}, want ${labelName[want]}`)
+    failures.push(`${why}: startLabel(${phaseName[phase]}, over=${over}, ot=${ot}, au=${au}, paused=${paused}) = ${labelName[got] ?? got}, want ${labelName[want]}`)
   }
 }
 
@@ -104,30 +104,29 @@ for (const active of [false, true]) {
   }
 }
 
-// ---- The START hint, label by label ---------------------------------------------------
-label(PH_READY, false, 0, true, false, false, L_START, 'the first set: Start')
-label(PH_READY, false, 3, true, false, false, L_DONE, 'GO (ready): Done')
-label(PH_REST, true, 3, true, false, false, L_DONE, 'GO (the count at 0): Done')
-label(PH_REST, false, 3, true, false, false, L_DONE, 'REST: Done (a rest cut short)')
-label(PH_WORKING, false, 3, true, false, false, L_END_SET, 'WORKING: End set')
-label(PH_DONE, false, 9, true, false, false, L_FINISH, 'DONE: Finish')
-label(PH_IDLE, false, 0, true, false, false, L_NONE, 'outside a workout: no hint')
-label(PH_IDLE, false, 0, false, true, true, L_NONE, 'outside a workout: no hint, whatever the keys')
-label(PH_WORKING, false, 3, true, true, false, L_PAUSE, 'auto pace: Pause')
-label(PH_REST, false, 3, true, true, true, L_RESUME, 'auto pace, paused: Resume')
-label(PH_READY, false, 0, false, true, false, L_START, 'auto pace, READY: START starts the first hold')
-label(PH_DONE, false, 9, true, true, false, L_FINISH, 'auto pace, DONE: Finish')
+// ---- The START hint, label by label (D38) ---------------------------------------------
+label(PH_READY, false, true, false, false, L_START, 'READY: Start')
+label(PH_REST, true, true, false, false, L_START, 'GO (the count at 0): Start')
+label(PH_REST, false, true, false, false, L_START, 'REST: Start (a rest cut short)')
+label(PH_WORKING, false, true, false, false, L_DONE, 'WORKING: Done')
+label(PH_DONE, false, true, false, false, L_FINISH, 'DONE: Finish')
+label(PH_IDLE, false, true, false, false, L_NONE, 'outside a workout: no hint')
+label(PH_IDLE, false, false, true, true, L_NONE, 'outside a workout: no hint, whatever the keys')
+label(PH_WORKING, false, true, true, false, L_PAUSE, 'auto pace: Pause')
+label(PH_REST, false, true, true, true, L_RESUME, 'auto pace, paused: Resume')
+label(PH_READY, false, false, true, false, L_START, 'auto pace, READY: START starts the first hold')
+label(PH_DONE, false, true, true, false, L_FINISH, 'auto pace, DONE: Finish')
 // A v2 phone (no ot): the v2 map's START.
-label(PH_READY, false, 3, false, false, false, L_START, 'v2 READY: Start')
-label(PH_REST, false, 3, false, false, false, L_START, 'v2 REST: Start')
-label(PH_REST, true, 3, false, false, false, L_START, 'v2 overtime: Start')
-label(PH_WORKING, false, 3, false, false, false, L_END_SET, 'v2 WORKING: End set')
-label(PH_DONE, false, 9, false, false, false, L_FINISH, 'v2 DONE: Finish')
+label(PH_READY, false, false, false, false, L_START, 'v2 READY: Start')
+label(PH_REST, false, false, false, false, L_START, 'v2 REST: Start')
+label(PH_REST, true, false, false, false, L_START, 'v2 overtime: Start')
+label(PH_WORKING, false, false, false, false, L_END_SET, 'v2 WORKING: End set')
+label(PH_DONE, false, false, false, false, L_FINISH, 'v2 DONE: Finish')
 
 // Every input: the label always names what START does.
 const ACTION_LABEL = {
   [ButtonMap.A_START]: [L_START],
-  [ButtonMap.A_LOG]: [L_DONE],
+  [ButtonMap.A_DONE]: [L_DONE],
   [ButtonMap.A_FINISH]: [L_END_SET],
   [ButtonMap.A_CONFIRM_END]: [L_FINISH],
   [ButtonMap.A_PAUSE]: [L_PAUSE, L_RESUME],
@@ -135,19 +134,17 @@ const ACTION_LABEL = {
 }
 for (const ph of PHASES) {
   for (const over of [false, true]) {
-    for (const sd of [0, 4]) {
-      for (const ot of [false, true]) {
-        for (const au of [false, true]) {
-          for (const paused of [false, true]) {
-            checked++
-            const got = M.startLabel(ph, over, sd, ot, au, paused)
-            const a = ButtonMap.cmd(ButtonMap.B_START, ph, over, sd, ot, au)
-            const at = `startLabel(${phaseName[ph]}, over=${over}, sd=${sd}, ot=${ot}, au=${au}, paused=${paused}) = ${labelName[got] ?? got}`
-            const ok = ACTION_LABEL[a]
-            if (!ok || !ok.includes(got)) failures.push(`${at}: START does ${a}`)
-            if (a === ButtonMap.A_PAUSE && got !== (paused ? L_RESUME : L_PAUSE)) failures.push(`${at}: Pause, or Resume when paused`)
-            if ((ph === PH_IDLE) !== (got === L_NONE)) failures.push(`${at}: a hint in every workout state, none outside`)
-          }
+    for (const ot of [false, true]) {
+      for (const au of [false, true]) {
+        for (const paused of [false, true]) {
+          checked++
+          const got = M.startLabel(ph, over, ot, au, paused)
+          const a = ButtonMap.cmd(ButtonMap.B_START, ph, over, ot, au)
+          const at = `startLabel(${phaseName[ph]}, over=${over}, ot=${ot}, au=${au}, paused=${paused}) = ${labelName[got] ?? got}`
+          const ok = ACTION_LABEL[a]
+          if (!ok || !ok.includes(got)) failures.push(`${at}: START does ${a}`)
+          if (a === ButtonMap.A_PAUSE && got !== (paused ? L_RESUME : L_PAUSE)) failures.push(`${at}: Pause, or Resume when paused`)
+          if ((ph === PH_IDLE) !== (got === L_NONE)) failures.push(`${at}: a hint in every workout state, none outside`)
         }
       }
     }

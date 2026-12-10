@@ -32,9 +32,9 @@ module MenuModel {
 
     // START hint labels (at most 8 characters each).
     const L_NONE = 0;
-    const L_START = 1;     // "Start": the first set (and a v2 phone's start)
-    const L_DONE = 2;      // "Done": REST and GO log the set
-    const L_END_SET = 3;   // "End set": WORKING
+    const L_START = 1;     // "Start": READY, GO and REST start the set (D38; a v2 phone's start)
+    const L_DONE = 2;      // "Done": WORKING, the set is done (D38)
+    const L_END_SET = 3;   // "End set": a v2 phone's WORKING
     const L_FINISH = 4;    // "Finish": DONE confirms the end
     const L_PAUSE = 5;     // auto pace
     const L_RESUME = 6;    // auto pace, paused
@@ -64,13 +64,13 @@ module MenuModel {
     }
 
     // The START hint: L_NONE when START has nothing to name (outside a workout).
-    function startLabel(phase as Number, countdownOver as Boolean, sd as Number, ot as Boolean,
+    function startLabel(phase as Number, countdownOver as Boolean, ot as Boolean,
             au as Boolean, paused as Boolean) as Number {
-        var a = ButtonMap.cmd(ButtonMap.B_START, phase, countdownOver, sd, ot, au);
+        var a = ButtonMap.cmd(ButtonMap.B_START, phase, countdownOver, ot, au);
         if (a == ButtonMap.A_START) {
             return L_START;
         }
-        if (a == ButtonMap.A_LOG) {
+        if (a == ButtonMap.A_DONE) {
             return L_DONE;
         }
         if (a == ButtonMap.A_FINISH) {

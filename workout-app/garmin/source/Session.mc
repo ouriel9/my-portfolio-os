@@ -1063,7 +1063,7 @@ class Session {
             _hintUntil = null; // the press still acts
             _dirty = true;
         }
-        var a = ButtonMap.cmd(button, phase, overtime(now), setsDone, oneTap, autoPace);
+        var a = ButtonMap.cmd(button, phase, overtime(now), oneTap, autoPace);
         if (_loggedUntil != null && a != ButtonMap.A_MENU) {
             return true; // START logged: wait for the phone to show it
         }
@@ -1072,8 +1072,8 @@ class Session {
         } else if (a == ButtonMap.A_FINISH) {
             sendCmd("finish", null);
             hold(now);
-        } else if (a == ButtonMap.A_LOG) {
-            logSet(now);
+        } else if (a == ButtonMap.A_DONE) {
+            logSet(now); // D38: the running set is done (log {sk})
         } else if (a == ButtonMap.A_UNDO) {
             undo();
         } else if (a == ButtonMap.A_REPS) {
@@ -1309,7 +1309,7 @@ class Session {
         if (!isActive() || justLogged() || hintShown()) {
             return "";
         }
-        var l = MenuModel.startLabel(phase, overtime(now), setsDone, oneTap, autoPace, paused);
+        var l = MenuModel.startLabel(phase, overtime(now), oneTap, autoPace, paused);
         if (l == MenuModel.L_START) {
             return txt.startStart;
         }

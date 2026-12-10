@@ -1,14 +1,16 @@
 import Toybox.Lang;
 
-// The watch button map (docs/V3-WORKOUT-UX.md section 2.8) as one pure function,
+// The watch button map (docs/V3-WORKOUT-UX.md section 2.8, decision D38) as one pure function,
 // so every cell is tested: tools/button-map.test.mjs runs this file in Node.
 //
-// With `ot` (a v3 phone), manual pace:
-//   button      REST (count running)  GO (count at 0, or ready)     WORKING  DONE
-//   START       log                   log; the first set: start    finish   confirm end
-//   LAP         start                 start                         finish   "Undo: hold BACK"
-//   UP / DOWN   reps of the logged    nreps of the GO target        -        -
-//   long BACK   the menu (its first item undoes the last set)
+// With `ot` (a v3 phone), manual pace (D38: the phone card's two taps, D33):
+//   button      READY / GO / REST      WORKING   DONE
+//   START       start the set          done      confirm end
+//   LAP         start the set          done      "Undo: hold BACK"
+//   UP / DOWN   REST: reps of the logged set; GO and READY: nreps of the GO target
+//   long BACK   the menu (MenuModel: undo, "Set N already done", cancel the set, ...)
+// GO is READY, or a rest whose count reached 0. The one-press log ("Set N already done") is a
+// menu item, never a button.
 // Without `ot` (a v2 phone): START starts / finishes / confirms the end, BACK
 // undoes, UP / DOWN correct the logged reps in rest.
 // With `au` (auto pace, V3-SPEC §9.6, V3-CONTRACTS §14.5), before DONE: START pauses or
@@ -31,8 +33,9 @@ module ButtonMap {
     // What a press does.
     const A_NONE = 0;
     const A_START = 1;       // cmd start: the set begins (WORKING at once)
-    const A_FINISH = 2;      // cmd finish
-    const A_LOG = 3;         // cmd log {sk}: the one-press path
+    const A_FINISH = 2;      // cmd finish: a v2 phone's set ends; auto pace skips a hold
+    const A_LOG = 3;         // cmd log {sk} from READY / GO / REST: the menu's "Set N already done"
+                             // (never a button since D38)
     const A_UNDO = 4;        // cmd undo (a v2 phone's BACK)
     const A_REPS = 5;        // cmd reps: the logged set's reps, absolute
     const A_NREPS = 6;       // cmd nreps {sk}: the GO target's reps, absolute
@@ -41,11 +44,12 @@ module ButtonMap {
     const A_UNDO_HINT = 9;   // DONE: "Undo: hold BACK" for 2 s
     const A_PAUSE = 10;      // auto pace: cmd pause, or resume when paused
     const A_HOLD = 11;       // auto pace: cmd hold {v: the target + 10 s, sk}
+    const A_DONE = 12;       // cmd log {sk} from WORKING: the running set is done (D38)
 
     // phase: Proto.PH_*; countdownOver: the watch's own rest count reached 0 (GO
-    // in a rest); sd: sets done ([sd]); ot: the last state had `ot`; au: it had `au`.
-    function cmd(button as Number, phase as Number, countdownOver as Boolean, sd as Number,
-            ot as Boolean, au as Boolean) as Number {
+    // in a rest); ot: the last state had `ot`; au: it had `au`.
+    function cmd(button as Number, phase as Number, countdownOver as Boolean, ot as Boolean,
+            au as Boolean) as Number {
         if (phase == Proto.PH_IDLE) {
             return A_NONE;
         }
@@ -59,26 +63,14 @@ module ButtonMap {
             return v2(button, phase);
         }
         var go = phase == Proto.PH_READY || (phase == Proto.PH_REST && countdownOver);
-        if (button == B_START) {
+        if (button == B_START || button == B_LAP) {
             if (phase == Proto.PH_WORKING) {
-                return A_FINISH;
+                return A_DONE; // the second tap: the set is done, the rest after it shows at once
             }
             if (phase == Proto.PH_DONE) {
-                return A_CONFIRM_END;
+                return button == B_START ? A_CONFIRM_END : A_UNDO_HINT;
             }
-            if (phase == Proto.PH_READY && sd == 0) {
-                return A_START; // the workout's first set, as Garmin's START begins an activity
-            }
-            return A_LOG; // GO, or a rest cut short
-        }
-        if (button == B_LAP) {
-            if (phase == Proto.PH_WORKING) {
-                return A_FINISH; // LAP in a set ends the set
-            }
-            if (phase == Proto.PH_DONE) {
-                return A_UNDO_HINT;
-            }
-            return A_START; // LAP in a rest starts the next set
+            return A_START; // the first tap, from READY, GO or a rest cut short: the set starts
         }
         if (button == B_UP || button == B_DOWN) {
             if (phase == Proto.PH_REST && !countdownOver) {
