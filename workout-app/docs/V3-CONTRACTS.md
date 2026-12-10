@@ -296,7 +296,8 @@ rules; decisions where the spec leaves room:
 - The start / done bounce guards (3.0.1, UX §2.6), for `source: 'notification'` only (the watch and the
   music buttons are exempt): a `start` within `START_GUARD_MS` (2 s) of `lastLogAt`, and a `log` or
   `finish` within `SET_GUARD_MS` (3 s) of `phaseStartedAt` in `working`, change nothing
-  (`WorkoutMirror.tapAllowed`, row 3b of the log path). A `start` or `finish` naming another set does
+  (`WorkoutMirror.tapAllowed`, row 3b of the log path; an auto-paced hold keeps `LOG_GUARD_MS`, as
+  `endGuardMs` on both sides). A `start` or `finish` naming another set does
   nothing. 3.0.1 removed the 15 s undo window: the card never offers undo outside DONE.
 - Every press is queued, also a no-op one (JS decides with the real reducer), except presses
   dropped by the receiver's set-id check before they reach the mirror: none are. The mirror's
@@ -397,8 +398,9 @@ Frozen by the FOCUS-APP lane. The TypeScript shapes are in `src/native/workoutSe
   App-only: no notification, music button or watch sends it, so the native mirror has no command for
   it; it takes the result from the next snapshot (cursor step and counts).
 - LOG follows the §2.5 table, plus **row 3b**: in `working`, a LOG within `LOG_GUARD_MS` of
-  `phaseStartedAt` does nothing (a bouncy double tap on "start hold" cannot end the hold at once).
-  The mirror applies the same row.
+  `phaseStartedAt` does nothing (a bouncy double tap on "start hold" cannot end the hold at once);
+  3.0.1: from the card or the app (`source` `notification` / `app`) the guard is `SET_GUARD_MS`
+  (3 s), except on an auto-paced hold (`endGuardMs`, UX §2.6). The mirror applies the same row.
 - `state.lastLogAt` is set by every LOG that logs a set and by a TAP that ends a set; an undo restores
   the before-state's value. Every undo entry carries `at` and, for a log, `source`.
 - `SET_NEXT` in `ready` and `working` edits the pending values (as `SET_REPS` / `SET_WEIGHT`); in

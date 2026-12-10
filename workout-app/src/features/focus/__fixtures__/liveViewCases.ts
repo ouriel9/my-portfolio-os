@@ -299,6 +299,8 @@ export const PRESS_CASES: PressCase[] = [
   { name: 'card: a superset with a 0 s rest goes from done to start, bounce-safe', plan: 'superset', events: [TAP(T0)], presses: [P('log', T0 + 20_000, 'a1', 'notification'), P('start', T0 + 20_300, 'r1', 'notification'), P('start', T0 + 22_000, 'r1', 'notification'), P('log', T0 + 24_999, 'r1', 'notification')], now: T0 + 25_500, expect: { state: 'go', started: true, setId: 'r1', goAt: T0 + 22_000 } },
   { name: 'card: a hold starts and ends on the same place, 3 s apart at least', plan: 'timed', events: [], presses: [P('log', T0 + 1_000, 'p1', 'notification'), P('log', T0 + 3_999, 'p1', 'notification')], now: T0 + 4_500, expect: { state: 'working', setId: 'p1' } },
   { name: 'card: a hold ended 3000 ms after its start is logged', plan: 'timed', events: [], presses: [P('log', T0 + 1_000, 'p1', 'notification'), P('log', T0 + 4_000, 'p1', 'notification')], now: T0 + 4_500, expect: { state: 'rest', setId: 'p2', loggedSetId: 'p1' } },
+  { name: 'card: skip 2.5 s into an auto-paced hold ends it (auto pace keeps the 2 s guard)', plan: 'stretch', events: [...PREP, AUTO(T0 + 5_000, 'cR', 'start')], presses: [P('log', T0 + 7_500, 'cR', 'notification')], now: T0 + 8_000, expect: { state: 'rest', setId: 'cL', loggedSetId: 'cR' } },
+  { name: 'card: skip 1999 ms into an auto-paced hold does nothing', plan: 'stretch', events: [...PREP, AUTO(T0 + 5_000, 'cR', 'start')], presses: [P('log', T0 + 5_000 + LOG_GUARD_MS - 1, 'cR', 'notification')], now: T0 + 7_500, expect: { state: 'working', setId: 'cR' } },
 ]
 
 /** The state after a press case's events and presses (JS: the presses as `NATIVE` replays). */

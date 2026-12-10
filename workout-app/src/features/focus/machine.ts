@@ -34,7 +34,8 @@
  *    guards keep a bouncy double tap on the big button from doing two steps, both for the card and
  *    the app only (`isTapSource`; the watch, the media button and the auto edges are exempt):
  *    a start within START_GUARD_MS of the last log does nothing, and a set that started less than
- *    SET_GUARD_MS ago is not ended (LOG or TAP in working).
+ *    SET_GUARD_MS ago is not ended (LOG or TAP in working). Auto pace keeps LOG_GUARD_MS for its
+ *    Skip (`endGuardMs`): it is not the start-then-done cycle.
  *  - SET_NEXT {setId?, reps?, weightKg?}: the GO target of the cursor set. In rest it goes to
  *    `cursor.next` (pendingReps / pendingWeight hold the LOGGED set's values there); in ready /
  *    working it edits the pending values. An edit, never an undo step.
@@ -410,6 +411,14 @@ export interface NativeCommand {
 
 /** 3.0.1: the surfaces the two-tap guards apply to (the phone's card and the app; never the watch). */
 export const isTapSource = (source: LogSource | undefined): boolean => source === 'app' || source === 'notification'
+
+/**
+ * 3.0.1 (§2.6): a set (or hold) that started less than this long ago is not ended by a press from
+ * `source`. The card and the app put "done" where "start" was: SET_GUARD_MS. The watch, the music
+ * buttons and an auto-paced hold's Skip (not the start-then-done cycle) keep LOG_GUARD_MS.
+ */
+export const endGuardMs = (plan: FocusPlan, set: PlanSet | null | undefined, source: LogSource | undefined): number =>
+  isTapSource(source) && !isAutoSet(plan, set) ? SET_GUARD_MS : LOG_GUARD_MS
 
 export type FocusEvent =
   /**
@@ -894,7 +903,7 @@ function tapEvent(plan: FocusPlan, state: FocusState, ev: Extract<FocusEvent, { 
   if (ev.setId != null && ev.setId !== c.setId) return NOOP(state)
   if (isTapSource(ev.source)) {
     if ((c.phase === 'ready' || c.phase === 'rest') && state.lastLogAt != null && ev.at - state.lastLogAt < START_GUARD_MS) return NOOP(state)
-    if (c.phase === 'working' && ev.at - c.phaseStartedAt < SET_GUARD_MS) return NOOP(state)
+    if (c.phase === 'working' && ev.at - c.phaseStartedAt < endGuardMs(plan, currentSet(plan, state), ev.source)) return NOOP(state)
   }
   return tap(plan, state, ev.at)
 }
@@ -954,8 +963,8 @@ function log(plan: FocusPlan, state: FocusState, ev: Extract<FocusEvent, { type:
   if (c.phase === 'working') {
     // 4: ends the set like TAP. No set (or hold) is shorter than the guard: a second press on a
     // surface that showed the same set (the hold's start, then its end) does nothing. The card and
-    // the app put "done" where "start" was, so their guard is longer (SET_GUARD_MS).
-    if (at - c.phaseStartedAt < (isTapSource(ev.source) ? SET_GUARD_MS : LOG_GUARD_MS)) return NOOP(state)
+    // the app put "done" where "start" was, so their guard is longer (SET_GUARD_MS; not in auto pace).
+    if (at - c.phaseStartedAt < endGuardMs(plan, set, ev.source)) return NOOP(state)
     const values = logValues(ex, c, at)
     if (reps != null && ex.logType !== 'duration') values.reps = reps
     return logNow(plan, state, set, values, at, c.phaseStartedAt, ev.source ?? null, [])

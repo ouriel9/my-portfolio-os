@@ -224,6 +224,21 @@ public class WorkoutAutoPaceTest {
     }
 
     @Test
+    public void theCardsSkipKeepsTheTwoSecondGuardInAnAutoHold() {
+        // 3.0.1 left auto pace as it was: the card's Skip is not the start-then-done cycle, so the
+        // 3 s set guard does not apply to it (machine.ts LOG row 4, isAutoSet).
+        WorkoutMirror m = holding();
+        m.press(WorkoutMirror.C_LOG, null, "a1", null, null, false, T0 + 1_000L + WorkoutMirror.LOG_GUARD_MS - 1, WorkoutMirror.SRC_NOTIFICATION);
+        assertEquals(WorkoutMirror.WORKING, m.state().phase);
+        m.press(WorkoutMirror.C_LOG, null, "a1", null, null, false, T0 + 1_000L + WorkoutMirror.LOG_GUARD_MS, WorkoutMirror.SRC_NOTIFICATION);
+        WorkoutMirror.Snapshot s = m.state();
+        assertEquals(WorkoutMirror.REST, s.phase);
+        assertEquals("a1", s.logged.setId);
+        assertEquals(Integer.valueOf(2), s.logged.durationSec);
+        assertEquals("a2", m.currentStep().setId);
+    }
+
+    @Test
     public void undoAfterAnAutoEndReturnsToTheHold() {
         WorkoutMirror m = holding();
         press(m, WorkoutMirror.C_AUTO_END, null, "a1", T0 + 31_000L);

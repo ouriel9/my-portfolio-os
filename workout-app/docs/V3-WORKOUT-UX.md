@@ -453,7 +453,8 @@ rest edit the logged set. The GO screen after a rest is phase `rest`, so it need
   tap lands on the other half of the cycle. Two rules, for presses from the card or the app only (`source`
   `notification` or `app`); the watch and the music buttons are exempt:
   - **Set guard:** a set started less than `SET_GUARD_MS` = 3 s ago is not logged (LOG row 4, `TAP` in
-    `working`). No real set takes 3 s.
+    `working`). No real set takes 3 s. Auto pace (stretching) is not the start-then-done cycle: an
+    auto-paced hold's Skip keeps the 2 s `LOG_GUARD_MS`, as in 3.0.0 (`endGuardMs`).
   - **Start guard:** a start that arrives less than `START_GUARD_MS` = 2 s after a LOG is ignored (`TAP` in
     `ready` / `rest`).
   - **Where.** JS: `machine.ts` (`tapEvent`, LOG row 4, `isTapSource`). Java: `WorkoutMirror` (`tapAllowed`

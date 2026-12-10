@@ -44,7 +44,8 @@ import java.util.TreeSet;
  *   <li>3.0.1 (§2.6): the card works in two taps, {@code start {id}} then {@code log {id}}. From the
  *       card ({@link #SRC_NOTIFICATION}) a start within {@link #START_GUARD_MS} of the last log, and
  *       an end ({@code log} or {@code finish}) within {@link #SET_GUARD_MS} of the set's start, do
- *       nothing; the watch and the music buttons are exempt. {@code start} / {@code finish} with an
+ *       nothing; the watch and the music buttons are exempt, and an auto-paced hold's Skip keeps
+ *       {@link #LOG_GUARD_MS} ({@link #endGuardMs}). {@code start} / {@code finish} with an
  *       id are no-ops on another set (machine.ts tapEvent).</li>
  *   <li>Stretch auto pace (docs/V3-CONTRACTS.md §14.2, only when {@link #auto} holds):
  *       {@code pause} / {@code resume} (the phase moves by the pause), {@code setHold {v, id}}
@@ -740,6 +741,15 @@ final class WorkoutMirror {
     }
 
     /**
+     * machine.ts endGuardMs (3.0.1, §2.6): a set or hold that started less than this long ago is not
+     * ended by a press from {@code source}. The card puts "done" where "start" was: {@link #SET_GUARD_MS};
+     * the watch, the music buttons and an auto-paced hold's Skip keep {@link #LOG_GUARD_MS}.
+     */
+    private long endGuardMs(Step step, String source) {
+        return isTapSource(source) && !auto(cur, step) ? SET_GUARD_MS : LOG_GUARD_MS;
+    }
+
+    /**
      * {@code start} / {@code finish} (machine.ts tapEvent): another set's id → nothing; from the card,
      * a start within {@link #START_GUARD_MS} of the last log and an end within {@link #SET_GUARD_MS}
      * of the set's start → nothing.
@@ -748,7 +758,7 @@ final class WorkoutMirror {
         if (cmd.id != null && !cursorIs(cmd.id)) return false;
         if (!isTapSource(cmd.source)) return true;
         if ((READY.equals(cur.phase) || REST.equals(cur.phase)) && cur.lastLogAt != null && cmd.at - cur.lastLogAt < START_GUARD_MS) return false;
-        return !(WORKING.equals(cur.phase) && cmd.at - cur.phaseStartedAt < SET_GUARD_MS);
+        return !(WORKING.equals(cur.phase) && cmd.at - cur.phaseStartedAt < endGuardMs(currentStep(), cmd.source));
     }
 
     private boolean cursorIs(String setId) {
@@ -989,8 +999,9 @@ final class WorkoutMirror {
         if (WORKING.equals(cur.phase)) {
             // Row 3b (V3-CONTRACTS §11.1): no set or hold is shorter than the guard, so a bouncy
             // second press on the same place (the hold's start, then its end) does nothing. The
-            // card puts "done" where "start" was, so its guard is longer (3.0.1, SET_GUARD_MS).
-            if (cmd.at - cur.phaseStartedAt < (isTapSource(cmd.source) ? SET_GUARD_MS : LOG_GUARD_MS)) return false;
+            // card puts "done" where "start" was, so its guard is longer (3.0.1, SET_GUARD_MS; not
+            // in auto pace).
+            if (cmd.at - cur.phaseStartedAt < endGuardMs(step, cmd.source)) return false;
             pushUndo(step.setId, cmd.at);
             if (r != null && !step.timed()) cur.pendingReps = r;
             return finishLogged(step, cmd.at, cmd, cur.phaseStartedAt);

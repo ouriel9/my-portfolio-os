@@ -10,6 +10,7 @@ import type { ExerciseDef, SessionExercise, WorkoutSet } from '@/core/types'
 import {
   AUTO_PREP_SEC,
   HOLD_MAX_SEC,
+  LOG_GUARD_MS,
   autoDue,
   buildPlan,
   cueOffsets,
@@ -308,6 +309,16 @@ describe('undo, skip, end in auto pace', () => {
     expect(autoDue(plan, r.state)).toBeNull()
     const back = run(r.state, { type: 'RESUME', at: T0 + 40 * S }).state
     expect(autoDue(plan, back)?.at).toBe(T0 + 40 * S)
+  })
+
+  it('skip from the app or the card ends an auto hold after 2 s: auto pace keeps LOG_GUARD_MS, not the 3 s set guard (3.0.1)', () => {
+    const h = holdingCR().state
+    for (const source of ['app', 'notification'] as const) {
+      expect(focusReducer(plan, h, { type: 'LOG', at: T0 + 5 * S + LOG_GUARD_MS - 1, setId: 'cR', source }).state).toBe(h)
+      const r = run(h, { type: 'LOG', at: T0 + 5 * S + LOG_GUARD_MS, setId: 'cR', source })
+      expect(logSets(r.effects)).toEqual([expect.objectContaining({ setId: 'cR', values: { weightKg: null, reps: null, durationSec: 2 } })])
+      expect(r.state.cursor).toMatchObject({ phase: 'rest', setId: 'cL' })
+    }
   })
 
   it('skipping the upcoming item in a countdown keeps it quiet and drops the pause', () => {

@@ -6740,6 +6740,109 @@
     "restLeftMs": 59500,
     "lateMs": null
    }
+  },
+  {
+   "name": "card: skip 2.5 s into an auto-paced hold ends it (auto pace keeps the 2 s guard)",
+   "plan": "stretch-16",
+   "snapshot": {
+    "rev": 2,
+    "nativeSeq": 0,
+    "phase": "working",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000005000,
+    "restEndsAt": null,
+    "restSec": null,
+    "pendingReps": null,
+    "pendingWeightKg": null,
+    "logged": null,
+    "setsDone": 0,
+    "setsTotal": 3,
+    "exerciseNo": 1,
+    "updatedAt": 1750000005000,
+    "lastLogAt": null
+   },
+   "commands": [
+    {
+     "c": "log",
+     "at": 1750000007500,
+     "id": "cR",
+     "source": "notification"
+    }
+   ],
+   "now": 1750000008000,
+   "expect": {
+    "state": "rest",
+    "setId": "cL",
+    "loggedSetId": "cR",
+    "last10": true,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": true,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "justLogged": true,
+    "go": {
+     "reps": null,
+     "weightKg": null
+    },
+    "goAt": 1750000010500,
+    "restLeftMs": 2500,
+    "lateMs": null
+   }
+  },
+  {
+   "name": "card: skip 1999 ms into an auto-paced hold does nothing",
+   "plan": "stretch-16",
+   "snapshot": {
+    "rev": 2,
+    "nativeSeq": 0,
+    "phase": "working",
+    "stepIndex": 0,
+    "phaseStartedAt": 1750000005000,
+    "restEndsAt": null,
+    "restSec": null,
+    "pendingReps": null,
+    "pendingWeightKg": null,
+    "logged": null,
+    "setsDone": 0,
+    "setsTotal": 3,
+    "exerciseNo": 1,
+    "updatedAt": 1750000005000,
+    "lastLogAt": null
+   },
+   "commands": [
+    {
+     "c": "log",
+     "at": 1750000006999,
+     "id": "cR",
+     "source": "notification"
+    }
+   ],
+   "now": 1750000007500,
+   "expect": {
+    "state": "working",
+    "setId": "cR",
+    "loggedSetId": null,
+    "last10": false,
+    "late": false,
+    "intro": false,
+    "nextExercise": false,
+    "started": false,
+    "lastSet": false,
+    "superset": false,
+    "drop": false,
+    "paused": false,
+    "pr": false,
+    "justLogged": false,
+    "go": null,
+    "goAt": null,
+    "restLeftMs": null,
+    "lateMs": null
+   }
   }
  ]
 }
