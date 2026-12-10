@@ -97,8 +97,12 @@ class GalleryLink extends Link {
 }
 
 // A colour no screen uses, over the whole display: the workflow finds the display by it.
+// It also logs the system fonts' metrics once, so the workflow can compare the simulator's
+// fonts of the two languages (the Hebrew run swaps them; tools/sim-hebrew-fonts.mjs).
 (:gallery)
 class GalleryCal extends WatchUi.View {
+    private var _told as Boolean = false;
+
     function initialize() {
         View.initialize();
     }
@@ -106,6 +110,15 @@ class GalleryCal extends WatchUi.View {
     function onUpdate(dc as Graphics.Dc) as Void {
         dc.setColor(0xFF00FF, 0xFF00FF);
         dc.clear();
+        if (!_told) {
+            _told = true;
+            var fonts = [Graphics.FONT_XTINY, Graphics.FONT_TINY, Graphics.FONT_SMALL, Graphics.FONT_MEDIUM,
+                Graphics.FONT_LARGE] as Array<Graphics.FontDefinition>;
+            for (var i = 0; i < fonts.size(); i++) {
+                System.println("FONT " + i.toString() + " height " + dc.getFontHeight(fonts[i]).toString()
+                    + " width " + dc.getTextWidthInPixels("Set 1 · 80×8", fonts[i]).toString());
+            }
+        }
     }
 }
 
@@ -572,17 +585,20 @@ class GallerySteps {
         _top = true;
     }
 
+    // The open menu again, on item n: a menu shows its focus as it is pushed.
     private function menuFocus(n as Number) as Void {
         var cur = WatchUi.getCurrentView();
         var v = cur[0];
-        if (v instanceof WatchUi.Menu2) {
+        var d = cur[1];
+        if (v instanceof WatchUi.Menu2 && d != null) {
+            WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
             focus(v as WatchUi.Menu2, n);
+            WatchUi.pushView(v as WatchUi.Menu2, d as WatchUi.Menu2InputDelegate, WatchUi.SLIDE_IMMEDIATE);
         }
     }
 
     private function focus(m2 as WatchUi.Menu2, n as Number) as Void {
         m2.setFocus(n);
-        WatchUi.requestUpdate();
     }
 
     private function closeTop() as Void {

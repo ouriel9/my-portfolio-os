@@ -8,8 +8,10 @@
 # Starts Xvfb and the simulator, then runs each gallery with monkeydo. The gallery prints
 # "SHOT <name> <ms>" when a screen is up and keeps it a little over 2 s; the X screen is grabbed
 # on that line. "00-cal" (the display filled with magenta) gives the display's place on the
-# screen, and every shot is cropped to it. Writes <out-dir>/<lang>-<name>.png,
-# <out-dir>/contact-<lang>.png, and the logs and raw screens under <out-dir>/debug.
+# screen, and every shot is cropped to it (and, on a round display, blacked out around the
+# circle). Writes <out-dir>/<lang>-<name>.png, <out-dir>/contact-<lang>.png, and the logs and
+# raw screens under <out-dir>/debug. Each call starts its own simulator, so a call per language
+# can change the device's simulator files in between (the Hebrew fonts: sim-hebrew-fonts.mjs).
 # Exit code 1 when a gallery did not reach its end.
 set -uo pipefail
 
@@ -18,6 +20,10 @@ DEVICE=${2:?device}
 shift 2
 mkdir -p "$OUT/debug"
 DBG=$OUT/debug
+TAG=$(for spec in "$@"; do printf '%s' "${spec%%=*}"; done)
+SIM_JSON=$HOME/.Garmin/ConnectIQ/Devices/$DEVICE/simulator.json
+ROUND=0
+grep -Eq '"shape"[[:space:]]*:[[:space:]]*"round"' "$SIM_JSON" 2> /dev/null && ROUND=1
 
 export DISPLAY=:99
 # webkit2gtk under Xvfb: no GPU, no compositing.
@@ -25,7 +31,7 @@ export WEBKIT_DISABLE_COMPOSITING_MODE=1 LIBGL_ALWAYS_SOFTWARE=1 GDK_BACKEND=x11
 
 log() { echo "[watch-shots $(date +%H:%M:%S)] $*"; }
 
-Xvfb "$DISPLAY" -screen 0 1920x1440x24 -nolisten tcp > "$DBG/xvfb.log" 2>&1 &
+Xvfb "$DISPLAY" -screen 0 1920x1440x24 -nolisten tcp > "$DBG/xvfb-$TAG.log" 2>&1 &
 XVFB=$!
 for _ in $(seq 1 50); do xwininfo -root > /dev/null 2>&1 && break; sleep 0.2; done
 
@@ -35,9 +41,12 @@ if [ -z "$SIM_BIN" ]; then
   exit 1
 fi
 log "starting $SIM_BIN"
-"$SIM_BIN" > "$DBG/simulator.log" 2>&1 &
+"$SIM_BIN" > "$DBG/simulator-$TAG.log" 2>&1 &
 SIM=$!
-cleanup() { kill $(jobs -p) 2> /dev/null || true; }
+cleanup() {
+  kill $(jobs -p) 2> /dev/null || true
+  wait 2> /dev/null || true # Xvfb gone, so the next call can have the display
+}
 trap cleanup EXIT
 
 # The simulator's window, then a few seconds for it to listen.
@@ -48,14 +57,14 @@ for i in $(seq 1 90); do
   fi
   if ! kill -0 "$SIM" 2> /dev/null; then
     echo "::error::The simulator exited"
-    cat "$DBG/simulator.log"
+    cat "$DBG/simulator-$TAG.log"
     exit 1
   fi
   sleep 1
 done
 sleep 5
-xwininfo -root -tree > "$DBG/windows.txt" 2>&1 || true
-import -window root "$DBG/screen-start.png" 2> /dev/null || true
+xwininfo -root -tree > "$DBG/windows-$TAG.txt" 2>&1 || true
+import -window root "$DBG/screen-start-$TAG.png" 2> /dev/null || true
 
 status=0
 for spec in "$@"; do
@@ -106,10 +115,20 @@ for spec in "$@"; do
     status=1
     continue
   fi
+  w=${geo%%x*}
+  rest=${geo#*x}
+  h=${rest%%+*}
+  mask=()
+  if [ "$ROUND" = 1 ]; then
+    cx=$(awk -v n="$w" 'BEGIN { printf "%.1f", (n - 1) / 2 }')
+    cy=$(awk -v n="$h" 'BEGIN { printf "%.1f", (n - 1) / 2 }')
+    mask=(\( +clone -fill black -colorize 100 -fill white -draw "circle $cx,$cy $cx,-0.5" \)
+      -compose multiply -composite)
+  fi
   for f in "$raw"/*.png; do
     name=$(basename "$f" .png)
     [ "$name" = 00-cal ] && continue
-    convert "$f" -crop "$geo" +repage "$OUT/$lang-$name.png"
+    convert "$f" -crop "$geo" +repage "${mask[@]}" -depth 8 "$OUT/$lang-$name.png"
   done
   # A contact sheet: every shot at half size, with its name.
   if ls "$OUT/$lang-"*.png > /dev/null 2>&1; then

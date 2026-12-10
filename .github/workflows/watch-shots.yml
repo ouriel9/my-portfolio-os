@@ -21,6 +21,8 @@
 # are listed in source/Gallery.mc), contact-he.png / contact-en.png (all of a language at half
 # size), debug-*.png (the whole simulator screen). The artifact watch-shots-<run number> has
 # the same files and the raw screens.
+# The simulator has no Hebrew letters in this device's bitmap fonts, so the Hebrew shots draw
+# their text in a TrueType stand-in of the same size (tools/sim-hebrew-fonts.mjs logs which).
 name: Spotter watch screenshots
 
 on:
@@ -150,11 +152,24 @@ jobs:
           rm -f "$RUNNER_TEMP/key.der"
           ls -l "$RUNNER_TEMP"/gallery-*.prg
 
+      # English with the simulator's own fonts. Then Hebrew: the simulator's bitmap fonts for this
+      # device have no Hebrew letters (the watch has them), so for that run its text fonts are a
+      # TrueType font that has them, at the same size (tools/sim-hebrew-fonts.mjs).
       - name: Photograph the gallery in the simulator
         if: env.HAS_GARMIN == 'true'
         run: |
-          bash workout-app/garmin/tools/watch-shots.sh "$SHOTS_DIR" "$DEVICE" \
-            he="$RUNNER_TEMP/gallery-he.prg" en="$RUNNER_TEMP/gallery-en.prg"
+          set -uo pipefail
+          tools=workout-app/garmin/tools
+          dev=~/.Garmin/ConnectIQ/Devices/$DEVICE
+          mkdir -p "$SHOTS_DIR/debug"
+          status=0
+          bash "$tools/watch-shots.sh" "$SHOTS_DIR" "$DEVICE" en="$RUNNER_TEMP/gallery-en.prg" || status=1
+          node "$tools/sim-hebrew-fonts.mjs" "$dev" ~/.Garmin/ConnectIQ/Fonts \
+            /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf 2>&1 | tee "$SHOTS_DIR/debug/hebrew-fonts.txt" \
+            || echo "::warning::The Hebrew shots keep the simulator's fonts (no Hebrew letters)"
+          bash "$tools/watch-shots.sh" "$SHOTS_DIR" "$DEVICE" he="$RUNNER_TEMP/gallery-he.prg" || status=1
+          node "$tools/sim-hebrew-fonts.mjs" "$dev" ~/.Garmin/ConnectIQ/Fonts --restore
+          exit $status
 
       - name: Print the screenshots into the log
         if: always() && env.HAS_GARMIN == 'true'
@@ -169,10 +184,10 @@ jobs:
             echo
             echo "=====END TEXT $1====="
           }
-          for f in debug/monkeydo-*.log debug/grabs-*.txt debug/windows.txt debug/simulator.log; do
+          for f in debug/monkeydo-*.log debug/grabs-*.txt debug/hebrew-fonts.txt debug/windows-*.txt \
+            debug/simulator-*.log; do
             text "$(basename "$f")" "$f"
           done
-          text simulator.json ~/.Garmin/ConnectIQ/Devices/"$DEVICE"/simulator.json
           # The whole simulator screen at the calibration step, at half size.
           for lang in he en; do
             [ -f "debug/raw-$lang/00-cal.png" ] && convert "debug/raw-$lang/00-cal.png" -resize 50% "debug-$lang-cal-screen.png"
