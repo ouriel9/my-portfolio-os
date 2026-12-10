@@ -435,6 +435,50 @@ export interface WatchStateMessage {
   le?: 'save' | 'discard'
 }
 
+/**
+ * D38, watch sync v4 (design §5.3): the state with the keys only a device at level ≥ 4 receives
+ * (`stripWatchV4` below). Kept apart from WatchStateMessage until the companion and the watch app
+ * send and read them (the protocol-keys test of workoutSession.android.test.ts lists those).
+ */
+export interface WatchStateV4 extends WatchStateMessage {
+  /** 1: the phone speaks sync v4. Every v4 state. */
+  cy?: 1
+  /** The phase start, phone session ms (`phaseStartedAt − plan.startedAt`): a cursor set, not DONE. */
+  ps?: number
+  /** Rest with an end: the rest end, session ms. */
+  re?: number
+  /** Auto pace, paused: the pause, session ms. */
+  pu?: number
+  /** Manual pace, the preview of the state after the cursor set is done (READY, REST, WORKING). */
+  nn?: WatchNextPreview
+  /* added at send by the companion (GarminLink.outgoing, `withWatchSync` below) */
+  /** Phone session ms at send. */
+  tp?: number
+  /** The watch run (`ws`) that `aq` and `ad` refer to. */
+  aw?: number
+  /** Every entry of `aw` with q ≤ aq is handled (applied or rejected) and in this state (except a deferred undo). */
+  aq?: number
+  /** The q of an undo the phone accepted but JS must still apply. */
+  ad?: number
+  /** Echo: the last `t0` received from `aw`, and its receipt time in session ms. */
+  tw?: number
+  tr?: number
+}
+
+/**
+ * `nn` (design §5.3): what the screen shows once the cursor set is done, taken from the state the
+ * phone's own logic reaches (TAP if not working, then TAP; `toWatchState`). The watch fills in the
+ * rest of the REST from its own record (`gn` = its `sn`, `r` = its `r`, `sd` + 1, the times from the
+ * press). `{ ph: 'done' }` when that set is the last one.
+ */
+export type WatchNextPreview =
+  | { ph: 'done' }
+  | (Pick<WatchStateMessage, 'ex' | 'sn' | 'sc' | 'en' | 'w' | 'nr' | 'nx' | 'mm' | 'nd'> & {
+      sk: number
+      /** The rest after the cursor set, seconds (0: GO at once). */
+      rl: number
+    })
+
 /** Step key of a plan step (`sk`, V3-SPEC §5.2): exerciseIndex × 100 + setIndex. */
 export const stepKey = (step: Pick<SessionPlanStep, 'exerciseIndex' | 'setIndex'>) => step.exerciseIndex * 100 + step.setIndex
 
@@ -458,7 +502,10 @@ export interface WatchCommandMessage {
   v?: number
   /** The `rv` of the state the watch showed. */
   rv: number
-  /** v3 `log` / `nreps` (phase 4: `hold`, `ae`, `as`): the step key of the set the watch showed. */
+  /**
+   * v3 `log` / `nreps` (phase 4: `hold`, `ae`, `as`): the step key of the set the watch showed.
+   * D38: a level-4 watch talking to a phone without sync v4 also puts it on `start` (ignored there).
+   */
   sk?: number
   /** `hold`: the phase the +10 s was pressed in ('w' hold, 'r' countdown); absent from an older watch app. */
   ph?: 'w' | 'r'
@@ -468,6 +515,11 @@ export interface WatchCommandMessage {
 export interface WatchHelloMessage {
   t: 'hello'
   p: 1
+  /** The watch app's level (3: v3; 4: sync v4). Absent from a v2 watch app. */
+  av?: number
+  /** D38 (level 4): the watch run id, and the watch's `System.getTimer()` at transmit. */
+  ws?: number
+  t0?: number
 }
 
 /** watch → phone on leaving the app (Exit app; best effort on any other exit): the phone stops
@@ -518,4 +570,284 @@ export function watchCommandToNative(msg: WatchCommandMessage, plan?: Pick<Sessi
     default:
       return null
   }
+}
+
+/* ───────────────────────── Watch sync v4 (D38, design §5) ───────────────────────── */
+// The watch sends one cumulative, acknowledged list of presses (`cs`); the phone applies each entry
+// once (by `q`), back-dated to when it was pressed, bound to the set the watch showed and only in the
+// phase it was meant for, and answers every batch at once with `aq`. GarminLink / WorkoutSession
+// (Java) do this for real; `resolveWatchBatch` is the shared, tested definition (as
+// `watchCommandToNative` is for the v3 parse). The fixture's `watch` section
+// (features/focus/__fixtures__/liveViewCases.ts) replays it against the Java and watch code.
+
+/** The watch app level of sync v4 (`av` in hello; any message carrying `ws` counts as at least 4). */
+export const WATCH_SYNC_LEVEL = 4
+/** At most this many entries in one `cs` list (the watch refuses a press beyond it). */
+export const WATCH_CS_MAX = 16
+/** Back-dating: a press may have waited this long in transit and queues before the phone got it. */
+export const WATCH_TRANSIT_MAX_MS = 15_000
+
+/**
+ * The state keys only a device at level ≥ 4 receives; GarminLink strips them for an older one
+ * (`stripWatchV4`). `nd` is not here: auto pace sends it to every watch (V3-CONTRACTS §14.3); in
+ * manual pace it is v4 only, so `stripWatchV4` drops it when the state has no `au`.
+ */
+export const WATCH_V4_KEYS = ['cy', 'aw', 'aq', 'ad', 'tp', 'tw', 'tr', 'ps', 're', 'pu', 'nn'] as const
+
+/** What a v3 watch (level < 4) receives: the state without the v4 keys (GarminLink.outgoing). */
+export function stripWatchV4(m: WatchStateV4): WatchStateMessage {
+  const out: Record<string, unknown> = { ...m }
+  for (const k of WATCH_V4_KEYS) delete out[k]
+  if (m.au !== 1) delete out.nd
+  return out as unknown as WatchStateMessage
+}
+
+/** `c` of a `cs` entry: WorkoutWatch.parse's names, plus `finish` (auto pace's Skip in a hold only). */
+export type WatchEntryName = 'start' | 'log' | 'reps' | 'nreps' | 'skip' | 'undo' | 'pause' | 'resume' | 'hold' | 'ae' | 'as' | 'finish'
+
+/**
+ * One press of the `cs` list, `[q, c, sk, v, pt, x, pl]`:
+ *  - q:  sequence within `ws`, +1 per entry;
+ *  - c:  the command;
+ *  - sk: the step key of the cursor set the watch SHOWED when pressed; -1 = "the cursor" (degraded);
+ *  - v:  reps / nreps: the absolute value; hold: the new total seconds; otherwise 0;
+ *  - pt: press time in phone session ms (the watch's `pl + offD`), -1 when the watch has no clock;
+ *  - x:  undo: 'l' (the logged set) or 's' (the started set); hold: the phase 'w' / 'r'; otherwise '';
+ *  - pl: press time on the watch (`System.getTimer()`).
+ */
+export type WatchEntry = [q: number, c: WatchEntryName, sk: number, v: number, pt: number, x: string, pl: number]
+
+/** watch → phone (level 4, to a phone whose states carry `cy`): every press not yet acknowledged. */
+export interface WatchCommandV4Message {
+  t: 'cmd'
+  p: 1
+  /** The watch run id. */
+  ws: number
+  /** The watch's `System.getTimer()` at transmit (stamped again on every resend). */
+  t0: number
+  /** The last phone `rv` the watch saw (logs only). */
+  rv: number
+  /** The phone session the presses were made on. */
+  sid: string
+  /** At most WATCH_CS_MAX entries, oldest first. */
+  cs: WatchEntry[]
+}
+
+/**
+ * The phone's record of one watch (Java `WatchAck`, persisted per device id): the run `ws` it
+ * acknowledges, the last handled `q`, a deferred undo (`dq`, and `dseq` its queued command's seq),
+ * the time of the last applied watch command (`lastAt`, epoch ms: watch command times never go
+ * back) and the echo of the last message (`echoT0` its `t0`, `echoAt` epoch ms received).
+ */
+export interface WatchAck {
+  ws: number
+  lastQ: number
+  dq: number
+  dseq: number
+  lastAt: number
+  echoT0: number | null
+  echoAt: number | null
+}
+
+/** Any message carrying `ws` / `t0` (hello, cmd, hr, rec): a new run resets the acks; the echo follows. */
+export function watchAckOnMessage(ack: WatchAck | null, ws: number, t0: number | null, receivedAt: number): WatchAck {
+  const base: WatchAck = ack && ack.ws === ws ? { ...ack } : { ws, lastQ: 0, dq: 0, dseq: 0, lastAt: ack?.lastAt ?? 0, echoT0: null, echoAt: null }
+  if (t0 != null) {
+    base.echoT0 = t0
+    base.echoAt = receivedAt
+  }
+  return base
+}
+
+/**
+ * The keys the companion adds at send to a level-4 device (GarminLink.outgoing): `tp` (session ms
+ * now), `aw` / `aq` (once the device sent a v4 message), `ad` (a deferred undo), `tw` / `tr` (the
+ * echo of its last message in this plan).
+ */
+export function withWatchSync(m: WatchStateV4, plan: Pick<SessionPlan, 'startedAt'>, ack: WatchAck | null, now: number): WatchStateV4 {
+  const out: WatchStateV4 = { ...m, tp: now - plan.startedAt }
+  if (ack) {
+    out.aw = ack.ws
+    out.aq = ack.lastQ
+    if (ack.dq > 0) out.ad = ack.dq
+    if (ack.echoT0 != null && ack.echoAt != null && ack.echoAt >= plan.startedAt) {
+      out.tw = ack.echoT0
+      out.tr = ack.echoAt - plan.startedAt
+    }
+  }
+  return out
+}
+
+/** The phone's cursor as the resolution reads it, after the entries applied so far. */
+export interface WatchBatchView {
+  phase: FocusPhase
+  /** The cursor set (null once done). */
+  setId: string | null
+  /** Rest: the set just logged (null when none). */
+  loggedSetId: string | null
+  /** Epoch ms. */
+  phaseStartedAt: number
+  lastLogAt: number | null
+}
+
+/** The phone the batch is applied to (Java: the mirror under one LOCK). */
+export interface WatchBatchHost {
+  view(): WatchBatchView
+  /**
+   * Queues and applies one command (`WorkoutMirror.press`, source 'watch'); returns it with its
+   * `seq` and whether the state changed. An undo that changes nothing is deferred to JS (`ad`).
+   */
+  apply(cmd: Omit<NativeCommand, 'seq' | 'source'>): { cmd: NativeCommand; changed: boolean }
+}
+
+export interface WatchBatchResult {
+  ack: WatchAck
+  /** The commands queued, in order (JS replays exactly these). */
+  commands: NativeCommand[]
+  /** Per new entry in q order: applied (with its back-dated time) or rejected. */
+  entries: Array<{ q: number; applied: boolean; at?: number }>
+}
+
+const WATCH_ENTRY_NAMES: readonly string[] = ['start', 'log', 'reps', 'nreps', 'skip', 'undo', 'pause', 'resume', 'hold', 'ae', 'as', 'finish']
+const isInt = (x: unknown): x is number => typeof x === 'number' && Number.isInteger(x)
+
+/** A well-formed entry (anything else is rejected but still counted in `lastQ`). */
+export function isWatchEntry(e: unknown): e is WatchEntry {
+  return (
+    Array.isArray(e) &&
+    e.length >= 7 &&
+    isInt(e[0]) &&
+    e[0] >= 1 &&
+    typeof e[1] === 'string' &&
+    WATCH_ENTRY_NAMES.includes(e[1]) &&
+    isInt(e[2]) &&
+    e[2] >= -1 &&
+    typeof e[3] === 'number' &&
+    Number.isFinite(e[3]) &&
+    isInt(e[4]) &&
+    typeof e[5] === 'string' &&
+    isInt(e[6])
+  )
+}
+
+/**
+ * One entry against the phone's cursor now (design §5.4): the command it applies as, or null
+ * (rejected: an unknown set, another set than the cursor, or the wrong phase). `id(sk)` searches
+ * `plan.steps`; `sk` -1 means the cursor and is accepted only for a start in ready / rest and a log
+ * in working, so an unbound press can never log a set that was not started. Every command is
+ * marked `wg`. Extension of the design's table: an undo of the logged set ('l') with `sk` -1 in
+ * DONE (the watch's DONE screen has no set) applies as the plain undo.
+ */
+export function watchEntryToNative(e: WatchEntry, plan: Pick<SessionPlan, 'steps'>, view: WatchBatchView): Omit<NativeCommand, 'seq' | 'source' | 'at'> | null {
+  const [, c, sk, v, , x] = e
+  const { phase } = view
+  const cursor = view.setId
+  const id = sk === -1 ? null : setIdForStepKey(plan, sk)
+  const bound = id != null && id === cursor
+  const startable = phase === 'ready' || phase === 'rest'
+  switch (c) {
+    case 'start':
+      if (!startable || !cursor) return null
+      return sk === -1 || bound ? { c: 'start', id: cursor, wg: 1 } : null
+    case 'log':
+      if (sk === -1) return phase === 'working' && cursor ? { c: 'log', id: cursor, wg: 1 } : null
+      if (!bound || phase === 'done') return null
+      return v > 0 ? { c: 'log', id: cursor!, r: Math.round(v), wg: 1 } : { c: 'log', id: cursor!, wg: 1 }
+    case 'reps':
+      return phase === 'rest' && bound && view.loggedSetId ? { c: 'reps', id: view.loggedSetId, v, wg: 1 } : null
+    case 'nreps':
+      return bound && v >= 0 ? { c: 'next', id: cursor!, r: Math.round(v), wg: 1 } : null
+    case 'skip':
+      return phase === 'rest' && bound ? { c: 'endRest', id: cursor!, wg: 1 } : null
+    case 'undo':
+      if (x === 's') return phase === 'working' && bound ? { c: 'undo', id: cursor!, uk: 'start', wg: 1 } : null
+      if (x !== 'l') return null
+      if (sk === -1) return phase === 'done' ? { c: 'undo', wg: 1 } : null
+      return phase === 'rest' && bound && view.loggedSetId ? { c: 'undo', id: view.loggedSetId, wg: 1 } : null
+    case 'finish':
+      return phase === 'working' && bound ? { c: 'finish', id: cursor!, wg: 1 } : null
+    case 'pause':
+    case 'resume':
+      return bound ? { c: c, wg: 1 } : null
+    case 'hold': {
+      if (!bound || v < 1) return null
+      const cmd: Omit<NativeCommand, 'seq' | 'source' | 'at'> = { c: 'setHold', id: cursor!, v: Math.round(v), wg: 1 }
+      if (x === 'w' || x === 'r') cmd.ph = x
+      return cmd
+    }
+    case 'ae':
+    case 'as':
+      return bound ? { c: c === 'ae' ? 'autoEnd' : 'autoStart', id: cursor!, wg: 1 } : null
+  }
+  return null
+}
+
+/**
+ * WorkoutSession.pressWatchBatch (design §5.4–5.6): one batch, under one lock, answered by one
+ * forced reply (the caller sends `withWatchSync(state, plan, result.ack, receivedAt)`).
+ *  1. The run: a new `ws` resets `lastQ`, `dq` and `dseq`; the echo is the message's `t0`.
+ *  2. A message for another session (`sid`): every entry is rejected, and still acknowledged.
+ *  3. Entries with q > lastQ, in q order; a malformed one is rejected and counted.
+ *  4. Back-dating, per entry i (R = receivedAt, epoch ms):
+ *       age = max(0, t0 − pl); hi = R − age; lo = hi − WATCH_TRANSIT_MAX_MS
+ *       raw = pt ≥ 0 ? startedAt + pt : hi
+ *       over = max(0, max over the new entries of raw − R)   (one shift for the batch)
+ *       floor = max(phaseStartedAt, lastLogAt ?? 0, ack.lastAt, startedAt)   (read after i−1)
+ *       at = max(max(lo, floor), min(raw − over, hi))   (the lower bound wins: never before floor)
+ *  5. A valid entry is applied (`wg`), and `ack.lastAt = at`; a valid undo that changes nothing
+ *     natively is deferred: `dq = q`, `dseq` = its seq. After every entry `lastQ = q`.
+ */
+export function resolveWatchBatch(
+  plan: Pick<SessionPlan, 'sessionId' | 'startedAt' | 'steps'>,
+  msg: WatchCommandV4Message,
+  ctx: { ack: WatchAck | null; receivedAt: number },
+  host: WatchBatchHost,
+): WatchBatchResult {
+  const R = ctx.receivedAt
+  const ack = watchAckOnMessage(ctx.ack, msg.ws, isInt(msg.t0) ? msg.t0 : null, R)
+  const commands: NativeCommand[] = []
+  const entries: WatchBatchResult['entries'] = []
+  const list = (Array.isArray(msg.cs) ? msg.cs : []) as unknown[]
+  const qOf = (e: unknown): number | null => (Array.isArray(e) && isInt(e[0]) && e[0] >= 1 ? e[0] : null)
+  const fresh = list.filter((e) => (qOf(e) ?? 0) > ack.lastQ).sort((a, b) => qOf(a)! - qOf(b)!)
+  const t0 = isInt(msg.t0) ? msg.t0 : R
+  const timing = (e: WatchEntry) => {
+    const age = Math.max(0, t0 - e[6])
+    const hi = R - age
+    return { hi, lo: hi - WATCH_TRANSIT_MAX_MS, raw: e[4] >= 0 ? plan.startedAt + e[4] : hi }
+  }
+  const valid = fresh.filter(isWatchEntry)
+  const over = Math.max(0, ...valid.map((e) => timing(e).raw - R))
+  const sameSession = msg.sid === plan.sessionId
+  for (const raw of fresh) {
+    const q = qOf(raw)!
+    let applied = false
+    let at: number | undefined
+    if (sameSession && isWatchEntry(raw)) {
+      const view = host.view()
+      const cmd = watchEntryToNative(raw, plan, view)
+      if (cmd) {
+        const t = timing(raw)
+        const floor = Math.max(view.phaseStartedAt, view.lastLogAt ?? 0, ack.lastAt, plan.startedAt)
+        at = Math.max(Math.max(t.lo, floor), Math.min(t.raw - over, t.hi))
+        const r = host.apply({ ...cmd, at })
+        commands.push(r.cmd)
+        applied = true
+        ack.lastAt = at
+        if (cmd.c === 'undo' && !r.changed) {
+          ack.dq = q
+          ack.dseq = r.cmd.seq
+        }
+      }
+    }
+    entries.push(applied ? { q, applied, at } : { q, applied })
+    ack.lastQ = q
+  }
+  return { ack, commands, entries }
+}
+
+/** A JS snapshot was accepted (`WorkoutMirror.update`): a deferred undo it covers is done (forced push). */
+export function watchAckOnSnapshot(ack: WatchAck, nativeSeq: number): { ack: WatchAck; push: boolean } {
+  if (ack.dq > 0 && nativeSeq >= ack.dseq) return { ack: { ...ack, dq: 0, dseq: 0 }, push: true }
+  return { ack, push: false }
 }

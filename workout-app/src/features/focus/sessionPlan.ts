@@ -8,9 +8,18 @@
 import { formatWeight } from '@/core/units'
 import type { ExerciseMemoItem, Locale, LocalizedText, LogType, NotificationStyle, Units } from '@/core/types'
 import { common } from '@/i18n/common'
-import { stepKey, type SessionPlan, type SessionPlanStep, type SessionSnapshot, type SnapshotLogged, type WatchStateMessage } from '@/native/workoutSession'
+import {
+  stepKey,
+  type SessionPlan,
+  type SessionPlanStep,
+  type SessionSnapshot,
+  type SnapshotLogged,
+  type WatchNextPreview,
+  type WatchStateMessage,
+  type WatchStateV4,
+} from '@/native/workoutSession'
 import { isAutoStep, liveView } from './liveView'
-import { currentSet, nextAfter, prefill, progress, type FocusPlan, type FocusState, type FocusValues, type PlanSet } from './machine'
+import { currentSet, focusReducer, nextAfter, prefill, progress, type FocusPlan, type FocusState, type FocusValues, type PlanSet } from './machine'
 
 export interface SessionPlanOptions {
   units: Units
@@ -274,18 +283,35 @@ function loadKg(snap: SessionSnapshot, cur: SessionPlanStep | undefined): number
   return Math.round(kg * 100) / 100
 }
 
+/** What `nn` is built from: the machine's own state (design §5.3: run the reducer on a copy). */
+export interface WatchFocusSource {
+  plan: FocusPlan
+  state: FocusState
+  opts: SessionPlanOptions
+}
+
 /**
  * The watch 'state' message for a plan + snapshot at phone time `now` (what the Android
  * companion sends; kept here so both sides share one tested definition).
+ *
+ * D38, sync v4 (design §5.3; WorkoutWatch.state adds the same keys): `cy` always; `ps` the phase
+ * start and `re` the rest end in phone session ms (epoch − plan.startedAt); `pu` the pause (auto
+ * pace); `nd` the cursor set's seconds in manual READY / REST (GO) when it is timed; `nn` in manual
+ * READY / REST / WORKING, the preview of the REST after the cursor set is done. `nn` needs the
+ * machine's state (`focus`): the reducer runs on a copy (TAP when not working, then TAP) and the
+ * preview takes `sk ex sn sc en w nr nx mm nd` from that state's message and `rl`, the rest after
+ * the set, in seconds; `{ ph: 'done' }` when that set ends the workout. Without `focus` there is
+ * no `nn`. GarminLink strips the v4 keys for an older watch (`stripWatchV4`) and adds `tp`, `aw`,
+ * `aq`, `ad`, `tw`, `tr` at send (`withWatchSync`).
  */
-export function toWatchState(plan: SessionPlan, snap: SessionSnapshot, now: number): WatchStateMessage {
+export function toWatchState(plan: SessionPlan, snap: SessionSnapshot, now: number, focus?: WatchFocusSource): WatchStateV4 {
   const l = plan.watchLanguage
   const cur = snap.stepIndex >= 0 ? plan.steps[snap.stepIndex] : undefined
   const ts = Math.floor(now / 1000)
   // Auto pace: a paused hold or countdown is frozen at the pause (pz, V3-CONTRACTS §14.3).
   const auto = !!cur && snap.phase !== 'done' && isAutoStep(snap, cur)
   const at = auto && snap.pausedAt != null ? Math.min(now, snap.pausedAt) : now
-  const base: WatchStateMessage = {
+  const base: WatchStateV4 = {
     t: 'state',
     p: 1,
     ts,
@@ -338,7 +364,47 @@ export function toWatchState(plan: SessionPlan, snap: SessionSnapshot, now: numb
   const kg = loadKg(snap, cur)
   if (kg != null) base.wkg = kg
   if (auto && cur) putAuto(base, plan, snap, cur)
+  putSyncV4(base, plan, snap, cur, auto, now, focus)
   return base
+}
+
+/** The keys of `nn` (WatchNextPreview), in this order. */
+const PREVIEW_KEYS = ['sk', 'ex', 'sn', 'sc', 'en', 'w', 'nr', 'nx', 'mm', 'rl', 'nd'] as const
+
+/** D38, sync v4 (design §5.3): cy, ps, re, pu, nd and nn. */
+function putSyncV4(m: WatchStateV4, plan: SessionPlan, snap: SessionSnapshot, cur: SessionPlanStep | undefined, auto: boolean, now: number, focus?: WatchFocusSource): void {
+  m.cy = 1
+  if (!cur || snap.phase === 'done') return
+  m.ps = snap.phaseStartedAt - plan.startedAt
+  if (snap.phase === 'rest' && snap.restEndsAt != null) m.re = snap.restEndsAt - plan.startedAt
+  if (auto) {
+    if (snap.pausedAt != null) m.pu = snap.pausedAt - plan.startedAt
+    return
+  }
+  if ((snap.phase === 'ready' || snap.phase === 'rest') && cur.durationSec != null) m.nd = Math.max(0, cur.durationSec)
+  if (focus) {
+    const nn = nextPreview(focus, now)
+    if (nn) m.nn = nn
+  }
+}
+
+/** `nn`: the machine run on a copy to the end of the cursor set (TAP if not working, then TAP). */
+function nextPreview(focus: WatchFocusSource, now: number): WatchNextPreview | undefined {
+  const { plan: base, opts } = focus
+  let s = focus.state
+  const phase = s.cursor.phase
+  if (phase === 'done') return undefined
+  if (phase === 'ready' || phase === 'rest') s = focusReducer(base, s, { type: 'TAP', at: now }).state
+  if (s.cursor.phase !== 'working') return undefined
+  s = focusReducer(base, s, { type: 'TAP', at: now }).state
+  if (s.cursor.phase === 'done') return { ph: 'done' }
+  const after = toWatchState(toSessionPlan(base, s, opts), toSnapshot(base, s), now)
+  const out: Record<string, unknown> = {}
+  for (const k of PREVIEW_KEYS) {
+    const v = k === 'rl' ? Math.max(0, Math.round(((s.cursor.restEndsAt ?? now) - now) / 1000)) : after[k]
+    if (v !== undefined) out[k] = v
+  }
+  return out as WatchNextPreview
 }
 
 /**
