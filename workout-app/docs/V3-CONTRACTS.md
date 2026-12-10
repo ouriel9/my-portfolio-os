@@ -270,7 +270,7 @@ and optional, so an older JS build keeps working.
 | `plan.earbudChime` | the route-NONE chime (§4.10) | `true` |
 | `plan.weekNo` | DONE text "אימון שלישי השבוע" | no week part |
 | `step.memo` (≤ 40), `step.superset`, `step.kind`, `step.targetReps`, `step.incrementKg` | §4.6 copy and actions | no memo; `targetReps` falls back to `step.reps`; no weight steps |
-| `snapshot.lastLogAt` | both 2 s guards, the 15 s undo window | no guard, no window |
+| `snapshot.lastLogAt` | both 2 s guards and the 3.0.1 start guard (§2.6) | no guard |
 | `snapshot.next {reps, weightKg}` | `goValues` in rest | planned values |
 | `snapshot.logged.{exerciseIndex, setNo, reps, weightKg, pr, moment, momentValue, source}` | REST copy, the reps action, `pr` | `reps` falls back to `pendingReps` in rest |
 | `snapshot.prCount` | DONE title | 0 |
@@ -285,17 +285,19 @@ for exact parity.
 
 `{ c, v?, id?, r?, w?, at, seq, source }`. `w` is present only when the command carries a weight
 (`null` = bodyweight). New names: `log {id, r?}`, `next {id, r?, w?}`. `reps {v, id?}`,
-`adjustRest {v, id?}` and `undo {id?}` gain the optional id. The mirror applies the §2.5 / §2.6
+`adjustRest {v, id?}` and `undo {id?}` gain the optional id; 3.0.1: so do `start {id?}` (the card's "▶ התחלת סט") and `finish {id?}`. The mirror applies the §2.5 / §2.6
 rules; decisions where the spec leaves room:
 
 - The undo id rules (newest undo entry logged that set; no-op within `UNDO_GUARD_MS` = 2 s of that
   LOG) apply only when `id` is given. A v2 watch's BACK (no id) undoes the newest native entry, as
   in v2.
-- A native undo restores the whole before-cursor, `lastLogAt` included, so the undo window closes
-  with the undo and a fresh LOG right after an undo is not blocked by the guard.
-- The undo window (§2.2 `undoWindow`): the newest native undo entry is a LOG, or, with no native
-  entry since the snapshot, the snapshot has `logged` and `lastLogAt` (JS's `UNDO {id}` rule makes
-  a stale offer harmless).
+- A native undo restores the whole before-cursor, `lastLogAt` included, so a fresh LOG or start right
+  after an undo is not blocked by a guard.
+- The start / done bounce guards (3.0.1, UX §2.6), for `source: 'notification'` only (the watch and the
+  music buttons are exempt): a `start` within `START_GUARD_MS` (2 s) of `lastLogAt`, and a `log` or
+  `finish` within `SET_GUARD_MS` (3 s) of `phaseStartedAt` in `working`, change nothing
+  (`WorkoutMirror.tapAllowed`, row 3b of the log path). A `start` or `finish` naming another set does
+  nothing. 3.0.1 removed the 15 s undo window: the card never offers undo outside DONE.
 - Every press is queued, also a no-op one (JS decides with the real reducer), except presses
   dropped by the receiver's set-id check before they reach the mirror: none are. The mirror's
   no-op still queues the command so JS sees what the owner pressed.
@@ -428,15 +430,14 @@ always sent: `intro` reads it.
 
 Output, every key always present: `{state: 'go' | 'rest' | 'working' | 'done', setId,
 loggedSetId, last10, late, intro, nextExercise, started, lastSet, superset, drop, paused, pr,
-undoWindow, justLogged, go: {reps, weightKg} | null, goAt, restLeftMs, lateMs}`; numbers are epoch
+justLogged, go: {reps, weightKg} | null, goAt, restLeftMs, lateMs}` (3.0.1: no `undoWindow`); numbers are epoch
 or milliseconds, `null` when they do not apply. Decisions beyond the §2.3 pseudo-code:
 
 - `done` when the phase is `done` or the cursor step is missing; every flag false, all values null.
 - A rest is "zero" when `restSec` is null or ≤ 0, or `restEndsAt` is null: GO at once, never late.
 - `intro` (GO only): `plan.exerciseSets[step.exerciseIndex].done === 0`; without `exerciseSets`,
   `step.setIndex === 0` and the logged set is not of the same exercise.
-- `undoWindow`: `logged` is set and `0 ≤ now − lastLogAt < 15000`. `justLogged`: `0 ≤ now −
-  lastLogAt < 2000`. Both false in `done`.
+- `justLogged`: `0 ≤ now − lastLogAt < 2000`, false in `done`. (3.0.1 removed `undoWindow`.)
 - `lastSet`: `step.kind !== 'warmup' && step.setNo === step.setCount`.
 - `superset` / `drop` (GO after a 0 s transition, `logged` set): `drop` when the step's kind is
   `drop`; `superset` otherwise, unless `step.superset === false` (an exercise whose own rest is 0 s).
@@ -447,10 +448,13 @@ or milliseconds, `null` when they do not apply. Decisions beyond the §2.3 pseud
   `ready` and GO · started; `restLeftMs` in REST; `lateMs` = `now − restEndsAt` in GO after a counted
   rest (`late` when ≥ 1000).
 
-**Fixture** `src/features/focus/__fixtures__/liveView.json`: `{version: 1, constants: {UNDO_WINDOW_MS,
-LOG_GUARD_MS, LAST10_MS, LATE_MS}, plans: {<key>: SessionPlan}, cases: [{name, plan: <key>, snapshot,
-now, expect: <the output above>}]}`. Generated from `liveViewCases.ts` (`UPDATE_FIXTURES=1 npx vitest
-run src/features/focus/liveView.test.ts`); the JS test fails when the file and the generator differ.
+**Fixture** `src/features/focus/__fixtures__/liveView.json`: `{version: 1, constants: {LOG_GUARD_MS,
+START_GUARD_MS, SET_GUARD_MS, LAST10_MS, LATE_MS}, plans: {<key>: SessionPlan}, cases: [{name, plan: <key>,
+snapshot, now, expect: <the output above>}], presses: [{name, plan: <key>, snapshot, commands: [{c, at, id,
+source, r?}], now, expect}]}` (3.0.1 added `presses`: the commands are replayed in order on the snapshot, by
+the reducer in JS and by `WorkoutMirror.press` in Java, and the resulting view must equal `expect`).
+Generated from `liveViewCases.ts` (`UPDATE_FIXTURES=1 npx vitest run src/features/focus/liveView.test.ts`);
+the JS test fails when the file and the generator differ.
 
 ### 11.4 Watch keys (`toWatchState`) and commands
 

@@ -179,14 +179,14 @@ public class WorkoutBidiTest {
         long t = T0;
         collect(out, copy, m, t + 1_000L); // GO · intro (warm-up)
         press(m, WorkoutMirror.C_LOG, null, "w1", null, t += 60_000L);
-        collect(out, copy, m, t + 1_000L); // REST, undo window
+        collect(out, copy, m, t + 1_000L); // REST, just logged (3.0.1: no undo window)
         collect(out, copy, m, t + 30_000L); // REST
         collect(out, copy, m, t + 200_000L); // GO · late
         press(m, WorkoutMirror.C_LOG, null, "a1", 7.0, t += 200_000L);
         press(m, WorkoutMirror.C_NEXT, null, "a2", 6.0, t + 5_000L);
         collect(out, copy, m, t + 20_000L); // REST, the GO target changed
         press(m, WorkoutMirror.C_START, null, null, null, t += 130_000L);
-        collect(out, copy, m, t + 10_000L); // GO · started
+        collect(out, copy, m, t + 10_000L); // in set (GO · started)
         press(m, WorkoutMirror.C_LOG, null, "a2", null, t += 40_000L);
         collect(out, copy, m, t + 3_000L); // REST · next exercise
         collect(out, copy, m, t + 200_000L); // GO · intro, the next exercise
