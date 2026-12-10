@@ -591,6 +591,62 @@ export interface TreadmillSegment {
 }
 
 /**
+ * One set of a tennis match, owner first: [games me, games opponent, tiebreak points me, tiebreak
+ * points opponent, kind]. Kind 0 a normal set, 1 a set won in a 7-point tiebreak, 2 a match
+ * tiebreak (games 1–0 or 0–1, the points in the tiebreak columns), 3 a set that did not finish.
+ */
+export type TennisSetRow = [number, number, number, number, 0 | 1 | 2 | 3]
+
+/** The match format the watch kept score with (tennis on the watch). */
+export interface TennisFormat {
+  /** Best of 1 or best of 3. */
+  sets: 1 | 3
+  /** Advantage (true) or no-ad (a deciding point at 40–40). */
+  ad: boolean
+  /** A 7-point tiebreak at 6–6. */
+  tb: boolean
+  /** Best of 3: the deciding set is a match tiebreak to 10. */
+  mtb: boolean
+  first: 'me' | 'opp'
+  doubles: boolean
+}
+
+/** A match kept on Spotter's watch app: where its score came from and its recording parts. */
+export interface TennisWatchInfo {
+  /** The match id ("tw" + start epoch seconds); also the activity id when the summary created it. */
+  mid: string
+  /** The summary's revision (a match continued after a restore sends v + 1). */
+  v: number
+  /** Where the score came from: a summary always wins over the FIT file's fields. */
+  from: 'summary' | 'fit'
+  /** Recording parts: start, end (epoch s), segment g, FIT saved (1) or not (0). */
+  parts: Array<[number, number, number, 0 | 1]>
+  /** Pause spans (epoch s): the duration leaves them out. */
+  pauses?: Array<[number, number]>
+  /** The point log, packed (base 4, 15 points per number), and its length. */
+  log?: number[]
+  n?: number
+}
+
+/** Tennis fields of an activity. `result` and `score` are typed by the lifter or kept by the watch. */
+export interface ActivityTennis {
+  result?: 'won' | 'lost' | 'unfinished' | null
+  /** "6-4 7-6(5) 10-8": owner first, ASCII hyphens (shown with en dashes, left to right). */
+  score?: string | null
+  sets?: TennisSetRow[]
+  format?: TennisFormat
+  /** Points won by me and by the opponent. */
+  points?: [number, number]
+  /** Kept score on Spotter's watch app. */
+  watch?: TennisWatchInfo
+  /**
+   * An import of a Spotter watch recording ("Spotter Tennis") whose score has not arrived yet: the
+   * entry says to open Spotter on the watch. Cleared when the summary merges in.
+   */
+  watchPending?: boolean
+}
+
+/**
  * A non-lifting activity (table `activities`). Canonical units: seconds, metres, km/h, %, bpm,
  * kcal. Estimates (kcal, pace) are computed on read and never stored.
  */
@@ -616,7 +672,7 @@ export interface Activity {
   /** Jump rope. */
   jumps?: { count?: number | null; rounds?: number | null; workSec?: number | null; doubleUnders?: boolean }
   /** Tennis. */
-  tennis?: { result?: 'won' | 'lost' | 'unfinished' | null; score?: string | null }
+  tennis?: ActivityTennis
   intensity?: ActivityIntensity | null
   /** Typed by the lifter. A device's numbers live in `metrics`. */
   hrAvg?: number | null
