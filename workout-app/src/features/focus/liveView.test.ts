@@ -36,10 +36,13 @@ import {
   stripWatchV4,
   watchAckOnMessage,
   watchAckOnSnapshot,
+  watchEntryToNative,
   withWatchSync,
   type NativeCommand,
   type WatchAck,
   type WatchBatchHost,
+  type WatchBatchView,
+  type WatchEntry,
 } from '@/native/workoutSession'
 
 const FILES = import.meta.glob<string>('./__fixtures__/liveView.json', { eager: true, query: '?raw', import: 'default' })
@@ -283,6 +286,53 @@ describe('D38 sync v4 helpers (workoutSession.ts)', () => {
     expect(r.entries).toEqual([{ q: 1, applied: false }])
     expect(r.ack.lastQ).toBe(1)
     expect(applied).toHaveLength(0)
+  })
+
+  it('watchEntryToNative: every command bound to the set the watch showed, in its phase only (§5.4)', () => {
+    const at = (phase: WatchBatchView['phase'], setId: string | null, loggedSetId: string | null = null): WatchBatchView => ({ phase, setId, loggedSetId, phaseStartedAt: T0, lastLogAt: null })
+    const rest = at('rest', 'b1', 'w1')
+    const working = at('working', 'b1')
+    const ready = at('ready', 'b1')
+    const done = at('done', null)
+    const E = (c: WatchEntry[1], sk: number, v = 0, x = ''): WatchEntry => [1, c, sk, v, 60_000, x, 60_000]
+    const n = (e: WatchEntry, view: WatchBatchView) => watchEntryToNative(e, plan, view)
+    // start: READY / REST of that set; sk -1 = the cursor; never in WORKING or for another set.
+    expect(n(E('start', skB1), rest)).toEqual({ c: 'start', id: 'b1', wg: 1 })
+    expect(n(E('start', -1), ready)).toEqual({ c: 'start', id: 'b1', wg: 1 })
+    expect(n(E('start', skB1), working)).toBeNull()
+    expect(n(E('start', 2), rest)).toBeNull()
+    expect(n(E('start', 999), rest)).toBeNull()
+    // log: bound in READY / REST / WORKING (v > 0: the reps); sk -1 only in WORKING.
+    expect(n(E('log', skB1, 7), working)).toEqual({ c: 'log', id: 'b1', r: 7, wg: 1 })
+    expect(n(E('log', skB1), rest)).toEqual({ c: 'log', id: 'b1', wg: 1 })
+    expect(n(E('log', -1), working)).toEqual({ c: 'log', id: 'b1', wg: 1 })
+    expect(n(E('log', -1), rest)).toBeNull()
+    expect(n(E('log', skB1), done)).toBeNull()
+    // reps: the LOGGED set of the cursor, in REST; nreps: the cursor set's GO target.
+    expect(n(E('reps', skB1, 9), rest)).toEqual({ c: 'reps', id: 'w1', v: 9, wg: 1 })
+    expect(n(E('reps', skB1, 9), ready)).toBeNull()
+    expect(n(E('reps', -1, 9), rest)).toBeNull()
+    expect(n(E('nreps', skB1, 6), ready)).toEqual({ c: 'next', id: 'b1', r: 6, wg: 1 })
+    expect(n(E('nreps', 2, 6), rest)).toBeNull()
+    // skip (End rest): REST of that set, by id.
+    expect(n(E('skip', skB1), rest)).toEqual({ c: 'endRest', id: 'b1', wg: 1 })
+    expect(n(E('skip', skB1), working)).toBeNull()
+    // undo: x l = the logged set (REST; DONE with sk -1 = the plain undo), x s = Cancel set (WORKING).
+    expect(n(E('undo', skB1, 0, 'l'), rest)).toEqual({ c: 'undo', id: 'w1', wg: 1 })
+    expect(n(E('undo', -1, 0, 'l'), done)).toEqual({ c: 'undo', wg: 1 })
+    expect(n(E('undo', -1, 0, 'l'), rest)).toBeNull()
+    expect(n(E('undo', skB1, 0, 's'), working)).toEqual({ c: 'undo', id: 'b1', uk: 'start', wg: 1 })
+    expect(n(E('undo', skB1, 0, 's'), rest)).toBeNull()
+    expect(n(E('undo', skB1), rest)).toBeNull()
+    // Auto pace, bound to the cursor: finish in a hold, hold (+10 s), pause / resume, the edges.
+    expect(n(E('finish', skB1), working)).toEqual({ c: 'finish', id: 'b1', wg: 1 })
+    expect(n(E('finish', skB1), rest)).toBeNull()
+    expect(n(E('hold', skB1, 40, 'r'), rest)).toEqual({ c: 'setHold', id: 'b1', v: 40, ph: 'r', wg: 1 })
+    expect(n(E('hold', skB1, 0, 'w'), working)).toBeNull()
+    expect(n(E('pause', skB1), working)).toEqual({ c: 'pause', wg: 1 })
+    expect(n(E('resume', 2), working)).toBeNull()
+    expect(n(E('ae', skB1), working)).toEqual({ c: 'autoEnd', id: 'b1', wg: 1 })
+    expect(n(E('as', 2), rest)).toBeNull()
   })
 
   it('an entry already acknowledged is not applied again', () => {
