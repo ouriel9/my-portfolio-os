@@ -69,3 +69,67 @@ export function project(c: StillCamera, p: V3): Projected {
 
 /** Metres at `depth` that span a fraction `k` of the image height. */
 export const metresFor = (c: StillCamera, k: number, depth: number) => (k * depth) / focal(c)
+
+/**
+ * A camera that frames a cloud of points as tightly as the square image allows (the exercise
+ * loops, whose figure is small on screen: the bounds box of `stillCamera` is a loose fit, as a box
+ * seen from three quarters is far wider than the body in it). Same view angles and field of view
+ * as `stillCamera`; the target and the distance are searched so that every point, `pad` metres
+ * round it, lies inside the image with `margin` to spare (iterated: the perspective moves the
+ * centre of what is seen as the distance changes).
+ */
+export function tightCamera(cam: ClipCamera, points: readonly V3[], view: PoseView, pad = 0.1, aspect = 1, margin = 1.06): StillCamera {
+  const angles = presetAngles(view, cam) ?? { azimuthDeg: cam.azimuthDeg, elevationDeg: cam.elevationDeg }
+  const back = viewDir(angles.azimuthDeg, angles.elevationDeg)
+  let right = cross([0, 1, 0], back)
+  if (Math.hypot(right[0], right[1], right[2]) < 1e-6) right = [1, 0, 0]
+  right = normalize(right)
+  const up = cross(back, right)
+  const proto: StillCamera = { eye: [0, 0, 0], target: [0, 0, 0], azimuthDeg: angles.azimuthDeg, elevationDeg: angles.elevationDeg, fovDeg: STILL_FOV, aspect, right, up, back }
+  const f = focal(proto)
+  // the first guess: the centre of the points' extents on the image plane, the middle of their depth
+  const ext = (axis: V3) => {
+    let lo = Infinity
+    let hi = -Infinity
+    for (const p of points) {
+      const v = dot(p, axis)
+      lo = Math.min(lo, v)
+      hi = Math.max(hi, v)
+    }
+    return (lo + hi) / 2
+  }
+  let target = add(add(scale(right, ext(right)), scale(up, ext(up))), scale(back, ext(back)))
+  let dist = 1
+  for (let it = 0; it < 6; it++) {
+    // distance: every point's offset across the view, over what the field of view allows at its depth
+    let d = 0
+    for (const p of points) {
+      const rel = sub(p, target)
+      const z = dot(rel, back)
+      d = Math.max(d, z + (2 * margin * f * (Math.abs(dot(rel, right)) + pad)) / aspect, z + 2 * margin * f * (Math.abs(dot(rel, up)) + pad))
+    }
+    dist = Math.max(d, 0.5)
+    // centre: shift the target so the projected extents are centred
+    const eye = add(target, scale(back, dist))
+    const c: StillCamera = { ...proto, eye, target }
+    let x0 = Infinity
+    let x1 = -Infinity
+    let y0 = Infinity
+    let y1 = -Infinity
+    for (const p of points) {
+      const q = project(c, p)
+      x0 = Math.min(x0, q.x)
+      x1 = Math.max(x1, q.x)
+      y0 = Math.min(y0, q.y)
+      y1 = Math.max(y1, q.y)
+    }
+    const dx = ((x0 + x1) / 2 - 0.5) * aspect
+    const dy = (y0 + y1) / 2 - 0.5
+    if (Math.abs(dx) < 1e-4 && Math.abs(dy) < 1e-4) break
+    // an image-plane offset of k image heights at the target's depth is k · dist / f metres
+    target = add(add(target, scale(right, (dx * dist) / f)), scale(up, (-dy * dist) / f))
+  }
+  const zoomK = Math.min(cam.zoom ?? 1, 1)
+  const eye = add(target, scale(back, dist / zoomK))
+  return { ...proto, eye, target }
+}

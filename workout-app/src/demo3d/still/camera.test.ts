@@ -7,7 +7,8 @@ import { getClip } from '../clips/registry'
 import { clipBounds } from '../clips/evaluate'
 import { boundsCenter, fitDistance, presetAngles, viewDir } from '../scene/fit'
 import type { V3 } from '../rig/math'
-import { STILL_FAR, STILL_FOV, STILL_MARGIN, STILL_NEAR, focal, metresFor, project, stillCamera } from './camera'
+import { STILL_FAR, STILL_FOV, STILL_MARGIN, STILL_NEAR, focal, metresFor, project, stillCamera, tightCamera } from './camera'
+import { loopPoints } from './loopFrame'
 
 function threeCamera(eye: V3, target: V3) {
   const cam = new THREE.PerspectiveCamera(STILL_FOV, 1, STILL_NEAR, STILL_FAR)
@@ -94,5 +95,55 @@ describe('still camera', () => {
     const depth = 3.2
     const m = metresFor(c, 0.1, depth)
     expect((m * focal(c)) / depth).toBeCloseTo(0.1, 9)
+  })
+})
+
+describe('tight camera (the exercise loops)', () => {
+  for (const id of ['standing-overhead-press', 'barbell-back-squat', 'push-up', 'leg-press', 'pull-up']) {
+    const clip = getClip(id)!
+    it(`${id}: every joint of the rep is inside the image, centred, and fills more of it than the bounds box`, () => {
+      const pts = loopPoints(clip)
+      const c = tightCamera(clip.camera, pts, 'three-quarter')
+      let x0 = 1
+      let x1 = 0
+      let y0 = 1
+      let y1 = 0
+      for (const p of pts) {
+        const q = project(c, p)
+        x0 = Math.min(x0, q.x)
+        x1 = Math.max(x1, q.x)
+        y0 = Math.min(y0, q.y)
+        y1 = Math.max(y1, q.y)
+      }
+      // room on every side (the pad keeps the skin inside too)
+      for (const room of [x0, 1 - x1, y0, 1 - y1]) expect(room).toBeGreaterThan(0.03)
+      // centred (the perspective settles to a few thousandths)
+      expect(Math.abs(x0 + x1 - 1)).toBeLessThan(0.05)
+      expect(Math.abs(y0 + y1 - 1)).toBeLessThan(0.05)
+      // and bigger on screen than the bounds-box frame
+      const loose = stillCamera(clip.camera, clipBounds(clip, 8, false), 'three-quarter')
+      const span = (cam: ReturnType<typeof stillCamera>) => {
+        let a = 1
+        let b = 0
+        let e = 1
+        let f = 0
+        for (const p of pts) {
+          const q = project(cam, p)
+          a = Math.min(a, q.x)
+          b = Math.max(b, q.x)
+          e = Math.min(e, q.y)
+          f = Math.max(f, q.y)
+        }
+        return Math.max(b - a, f - e)
+      }
+      expect(span(c)).toBeGreaterThan(span(loose))
+    })
+  }
+
+  it('uses the same view angles as the loose camera', () => {
+    const clip = getClip('barbell-back-squat')!
+    const t = tightCamera(clip.camera, loopPoints(clip), 'three-quarter')
+    const l = stillCamera(clip.camera, clipBounds(clip, 8, false), 'three-quarter')
+    expect([t.azimuthDeg, t.elevationDeg, t.fovDeg]).toEqual([l.azimuthDeg, l.elevationDeg, l.fovDeg])
   })
 })
