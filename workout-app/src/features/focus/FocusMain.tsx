@@ -73,7 +73,7 @@ import { StationCard } from './components/StationCard'
 import { UtilityRow } from './components/UtilityRow'
 import type { Transition } from './controller'
 import { liveView } from './liveView'
-import { progress, type FocusPlan, type FocusState, type FocusValues, type PlanExercise, type PlanSet } from './machine'
+import { LOG_GUARD_MS, progress, type FocusPlan, type FocusState, type FocusValues, type PlanExercise, type PlanSet } from './machine'
 import { focusScreen, MAX_SHRINK, spokenRest, type FocusScreen } from './screen'
 import { toSessionPlan, toSnapshot } from './sessionPlan'
 import { focusStrings } from './strings'
@@ -160,6 +160,8 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
   const [flashAt, setFlashAt] = useState(0)
   const flashing = useFreshUntil(flashAt + 400)
   const settling = useFreshUntil(s.guardUntil)
+  // 3.0.1 (§2.6): the last set's "✓ done" puts DONE's Save under the finger; its bounce does nothing.
+  const doneSettling = useFreshUntil(s.kind === 'done' && state.lastLogAt != null ? state.lastLogAt + LOG_GUARD_MS : 0)
   const announce = useAnnouncement(s, t)
 
   /* ── the shrink order (§3.1): grow the level until the column fits, never scroll ── */
@@ -393,9 +395,9 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
                 />
               ) : null
             }
-            coolDown={<CoolDownOffer session={session} sets={c.sets} lookup={lookup} onStart={startCoolDown} />}
+            coolDown={<CoolDownOffer session={session} sets={c.sets} lookup={lookup} onStart={(id) => doneSettling || startCoolDown(id)} />}
             // With askSessionEffort on, DONE asks the session effort first, like the finish sheet.
-            onSave={() => (settings.askSessionEffort ? setEffort(true) : c.dispatch({ type: 'FINISH' }))}
+            onSave={() => doneSettling || (settings.askSessionEffort ? setEffort(true) : c.dispatch({ type: 'FINISH' }))}
             onBack={backToSkipped}
           />
         ) : s.set && ex ? (

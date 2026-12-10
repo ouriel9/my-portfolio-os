@@ -419,6 +419,36 @@ test('DONE after skips and then a log: "back to the skipped sets" opens the firs
   await inState(page, 'go')
 })
 
+test("DONE: the bounce of the last set's done lands on Save and does nothing; Save 2 s later asks the effort (3.0.1, §2.6)", async ({ page }) => {
+  await page.clock.install()
+  await startFocus(page)
+  // Skip to the last exercise (seven skips), then log its sets: the last set's "✓ done" opens DONE.
+  for (let i = 0; i < 7; i++) {
+    const menu = await openMenu(page)
+    await menu.getByRole('button', { name: 'דילוג על התרגיל' }).click()
+    await expect(menu).toBeHidden()
+  }
+  const effort = page.getByRole('dialog', { name: 'כמה קשה היה האימון?' })
+  for (let i = 0; i < 12 && (await root(page).getAttribute('data-focus-state')) !== 'done'; i++) {
+    if ((await root(page).getAttribute('data-focus-state')) === 'rest') await page.clock.fastForward(130_000)
+    await doSet(page)
+    if ((await root(page).getAttribute('data-focus-state')) === 'done') break
+    await page.clock.fastForward(2_100)
+  }
+  await inState(page, 'done')
+  // Save sits where the big button was: the second tap of a double tap on "✓ done" lands on it.
+  await page.locator('[data-done-save]').click()
+  await page.clock.fastForward(300)
+  await expect(effort).toBeHidden()
+  await inState(page, 'done')
+  await expect(page).toHaveURL(/#\/focus$/)
+  // Past the 2 s guard, Save works.
+  await page.clock.fastForward(2_000)
+  await page.locator('[data-done-save]').click()
+  await skipEffort(page)
+  await expect(page).toHaveURL(/#\/workout\/summary\/[^/]+$/)
+})
+
 for (const locale of ['he', 'en'] as const) {
   test(`the utility row: undo on the start side, more on the end side; the 4 s caption fills the row (${locale})`, async ({ page }) => {
     await page.clock.install()

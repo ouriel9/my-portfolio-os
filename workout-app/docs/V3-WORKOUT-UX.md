@@ -457,9 +457,9 @@ rest edit the logged set. The GO screen after a rest is phase `rest`, so it need
     auto-paced hold's Skip keeps the 2 s `LOG_GUARD_MS`, as in 3.0.0 (`endGuardMs`).
   - **Start guard:** a start that arrives less than `START_GUARD_MS` = 2 s after a LOG is ignored (`TAP` in
     `ready` / `rest`).
-  - **Save guard:** after the last set, the DONE card's `[שמירה]` takes the pill's place; it does nothing
-    within `LOG_GUARD_MS` = 2 s of that log (`WorkoutSession`, §4.12). Card only: the app's DONE view puts
-    its Save elsewhere.
+  - **Save guard:** after the last set, the DONE card's `[שמירה]` takes the pill's place, and the app's DONE
+    view puts "שמירה וסיום" (and, at 360 dp, the edge of the cool-down's "התחלה") where the big button was.
+    Both do nothing within `LOG_GUARD_MS` = 2 s of that log (`WorkoutSession`, §4.12; `FocusMain`).
   - **Where.** JS: `machine.ts` (`tapEvent`, LOG row 4, `isTapSource`). Java: `WorkoutMirror` (`tapAllowed`
     for `start` / `finish`, row 3b of the log path), with the same constants. The `presses` cases of
     `liveView.json` run on both sides. The app's button is dimmed while a guard holds (`screen.ts`
@@ -2201,7 +2201,7 @@ These go in the Settings page (owner: Settings / APP). The keys are in `core/typ
 | AC-U10 | `GarminLinkTest`: the 1.5 s same-command dedupe (`DEDUPE_MS`), moved here from the mirror test | NATIVE |
 | AC-U11 | `notificationIds.test.ts` passes with 7404, 7405 and 7432–7452 | APP |
 | AC-U12 | `WorkoutSessionTest`: ten `repostCard()` ticks send no Garmin message, leave `rv` unchanged, arm no alarm and touch no media | NATIVE |
-| AC-U13 | `WorkoutSessionTest`: the stale path and every native-save trigger keep plan, snapshot and queue; only a JS acknowledgement clears them; `pressGate` stale → `PRESS_SAVE` | NATIVE |
+| AC-U13 | `WorkoutSessionTest`: the stale path and every native-save trigger keep plan, snapshot and queue; only a JS acknowledgement clears them; `pressGate` stale → `PRESS_SAVE`; 3.0.1: `[שמירה]` within 2 s of the last log saves nothing (the save guard of §2.6) | NATIVE |
 | AC-U14 | `controller.test.ts`: Replace then undo restores the original exercise id for the unlogged sets; Later then undo restores the order; the undo button picks the newest of the two stacks | APP |
 | AC-U15 | Watch `ButtonMap.cmd(button, phase, countdownOver, sd, ot)` as a pure Monkey C function with `(:test)` cases for every cell of §2.8, including the first-set START and the LAP rhythm. If the CI SDK cannot run Monkey C tests, D13 covers it | NATIVE (watch) |
 
@@ -2267,7 +2267,7 @@ action labels, `timeoutAfter`, group key and whether the notification sits under
 | Id | Check |
 |---|---|
 | AC-P1 | A 3-set exercise run with `page.clock`: rest → wait → two clicks per set (3.0.1: "▶ התחלת סט N", then, more than 3 s later, "✓ סט N בוצע"). The set count goes up by exactly one per ✓ and never on ▶, and **6 clicks log 3 sets**. A separate he / en test walks start → done → rest → start and checks the in-set screen ("בסט", the set clock, the target) |
-| AC-P2 | A double click on ▶ starts the set and logs nothing; a double click on ✓ logs one set and starts nothing (3.0.1: the 3 s set guard and the 2 s start guard); while a guard holds the button is dimmed (`aria-disabled`) |
+| AC-P2 | A double click on ▶ starts the set and logs nothing; a double click on ✓ logs one set and starts nothing (3.0.1: the 3 s set guard and the 2 s start guard); while a guard holds the button is dimmed (`aria-disabled`); on the last set the second click lands on DONE's Save and does nothing (the 2 s save guard) |
 | AC-P3 | Undo during a running rest restores the remaining time (±1 s) |
 | AC-P4 | Hero bounding boxes: REST font size ≥ 160 px at 412 and ≥ 136 px at 360; GO hero ≥ 90 px; primary button ≥ 176 px; no overlap; no horizontal scroll (`scrollWidth ≤ clientWidth`), with and without the phase 2b rows |
 | AC-P5 | REST · last 10: the class switches at 10 s, and the label reads "עוד רגע" / "Almost time" |
