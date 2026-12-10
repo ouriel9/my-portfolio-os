@@ -611,7 +611,7 @@ export type WatchEntryName = 'start' | 'log' | 'reps' | 'nreps' | 'skip' | 'undo
  *  - c:  the command;
  *  - sk: the step key of the cursor set the watch SHOWED when pressed; -1 = "the cursor" (degraded);
  *  - v:  reps / nreps: the absolute value; hold: the new total seconds; otherwise 0;
- *  - pt: press time in phone session ms (the watch's `pl + offD`), -1 when the watch has no clock;
+ *  - pt: press time in phone session ms (the watch's `pl + offD`, not clamped), -1 when the watch has no clock;
  *  - x:  undo: 'l' (the logged set) or 's' (the started set); hold: the phase 'w' / 'r'; otherwise '';
  *  - pl: press time on the watch (`System.getTimer()`).
  */
@@ -790,7 +790,7 @@ export function watchEntryToNative(e: WatchEntry, plan: Pick<SessionPlan, 'steps
  *  3. Entries with q > lastQ, in q order; a malformed one is rejected and counted.
  *  4. Back-dating, per entry i (R = receivedAt, epoch ms):
  *       age = max(0, t0 − pl); hi = R − age; lo = hi − WATCH_TRANSIT_MAX_MS
- *       raw = pt ≥ 0 ? startedAt + pt : hi
+ *       raw = pt ≠ -1 ? startedAt + pt : hi   (a watch clock behind the phone may give pt < 0 near the start)
  *       over = max(0, max over the new entries of raw − R)   (one shift for the batch)
  *       floor = max(phaseStartedAt, lastLogAt ?? 0, ack.lastAt, startedAt)   (read after i−1)
  *       at = max(max(lo, floor), min(raw − over, hi))   (the lower bound wins: never before floor)
@@ -814,7 +814,7 @@ export function resolveWatchBatch(
   const timing = (e: WatchEntry) => {
     const age = Math.max(0, t0 - e[6])
     const hi = R - age
-    return { hi, lo: hi - WATCH_TRANSIT_MAX_MS, raw: e[4] >= 0 ? plan.startedAt + e[4] : hi }
+    return { hi, lo: hi - WATCH_TRANSIT_MAX_MS, raw: e[4] !== -1 ? plan.startedAt + e[4] : hi }
   }
   const valid = fresh.filter(isWatchEntry)
   const over = Math.max(0, ...valid.map((e) => timing(e).raw - R))
