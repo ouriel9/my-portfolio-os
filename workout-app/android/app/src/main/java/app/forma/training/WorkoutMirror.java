@@ -347,7 +347,7 @@ final class WorkoutMirror {
         int setsTotal;
         int exerciseNo;
         long updatedAt;
-        /** v3: when the last LOG logged a set (both guards, the undo window). */
+        /** v3: when the last LOG logged a set (the log, start and undo guards; 3.0.1 has no undo window). */
         Long lastLogAt;
         /** v3: rest only, the upcoming set's override (§2.5). */
         Next next;
@@ -511,7 +511,7 @@ final class WorkoutMirror {
         return cur != null && cur.logged != null && cur.lastLogAt != null;
     }
 
-    /** The set the undo window would undo: the newest native LOG's set, else the snapshot's logged set. */
+    /** The set an undo would undo (the DONE card, the watch): the newest native LOG's set, else the snapshot's logged set. */
     String undoSetId() {
         UndoEntry top = undo.peekLast();
         if (top != null) return top.loggedSetId;
