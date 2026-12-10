@@ -155,7 +155,12 @@ describe('focus screen demo button', () => {
     expect(document.querySelector('[data-focus-state]')?.getAttribute('data-focus-state')).toBe('go')
     expect(demoButton()).not.toBeNull()
     expect(demoButton()!.textContent).toBe(focusStrings.en.demo)
-    expect(demoButton()!.className).toMatch(/\bh-11\b/)
+    // A 34 px pill inside the row's gaps; its ::before (−6 px from inside the border) reaches 5 px past it
+    // each way: 44 px to touch
+    // (e2e/focus-demo.spec.ts probes every row of that area in a real layout).
+    expect(demoButton()!.className).toMatch(/\bh-\[34px\]/)
+    expect(demoButton()!.className).toMatch(/\bbefore:-inset-y-\[6px\]/)
+    expect(demoButton()!.className).toMatch(/\brelative z-\[1\]/)
     expect(demoButton()!.querySelector('svg')).not.toBeNull()
     act(() => root!.unmount())
     host!.remove()

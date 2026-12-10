@@ -576,7 +576,7 @@ Each zone keeps its place in every state, so the thumb learns one layout. Height
 | Watch strip (2b) | 32 | 32 | Only while recording is expected (`garminRecord`) and no `hello` has arrived: "כדי להקליט, צריך לפתוח את ספוטר בשעון" (V3 row 17). After `rec failed`: "ההקלטה בשעון נכשלה". Tap: the watch help sheet |
 | Workout progress | 4 | 4 | one tick per set, filled when done |
 | Exercise block | 54 (24 px name, at most 2 lines, + 18 px "סט 3 מתוך 4 ●●◐○") | 46 (one line) | REST · next exercise replaces it with the "exercise done" line |
-| State label row | 22 | 20 | "מנוחה" / "עוד רגע" / "עכשיו" / "החזקה"; GO uses a green pill. On the other side of the row, at its end, the **"הדגמה" / "Demo" button** (3.0.1, below): 44 px to touch, laid out as tall as the label, so the row and the shrink order below are unchanged |
+| State label row | 22 | 20 | "מנוחה" / "עוד רגע" / "עכשיו" / "החזקה"; GO uses a green pill. On the other side of the row, at its end, the **"הדגמה" / "Demo" button** (3.0.1, below): a 34 px pill, 44 px to touch, laid out as tall as the label, so the row and the shrink order below are unchanged |
 | **Hero** | **REST 164 / GO 107** | **REST 140 / GO 94** | REST: `clamp(120px, min(40vw, 18vh), 168px)`. GO: fitted to width (§3.4) |
 | Time bar | 8 | 8 | REST and WORKING only |
 | Sub-line | 26 | 24 | REST "הבא: 80 ק״ג × 8 · בפעם הקודמת 80 × 7"; GO "בפעם הקודמת 80 × 7" |
@@ -606,11 +606,12 @@ Each zone keeps its place in every state, so the thumb learns one layout. Height
   - **The "הדגמה" / "Demo" button** on the state-label row, at the end side of the row (left in Hebrew, right
     in English), opposite the state pill. A secondary pill: icon (a figure in motion) and the word, 16 px
     semibold, raised fill with a hairline border. It is **44 px tall to touch** but laid out as tall as the
-    22 px label (a −11 px vertical margin spends the row's own 8 px gaps), so it never covers a number and
-    never costs height: the shrink order above applies unchanged and nothing scrolls, at 360 × 640 as at
+    22 px label: a 34 px pill (a −6 px vertical margin) that stays inside the row's 8 px gaps, clear of the
+    station card and the hero, with a touch area reaching 5 px past it each way. So it never covers a number
+    and never costs height: the shrink order above applies unchanged and nothing scrolls, at 360 × 640 as at
     412 × 915. It is stacked above the blocks under it (`relative z-[1]`), because on a short screen the
-    centred hero's text box spills up over the row: all 44 px take the tap. It shows in REST, REST · last 10, GO (every variant) and HOLD, only when the exercise has a clip
-    (`hasClip`), and not in DONE. In REST · next exercise it opens the demo of the exercise that is coming
+    centred hero's text box spills up over the row: all 44 px take the tap. It shows in REST, REST · last 10,
+    GO (every variant) and HOLD, only when the exercise has a clip (`hasClip`), and not in DONE. In REST · next exercise it opens the demo of the exercise that is coming
     (the one the station card names).
   - **The demo sheet** (the app's `Sheet`, full height, titled with the exercise name): the 3D viewer first, in
     a square frame, playing the movement at once with its own camera, speed and mode controls, and under it

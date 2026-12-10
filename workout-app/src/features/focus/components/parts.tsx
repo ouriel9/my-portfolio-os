@@ -163,11 +163,12 @@ export function StateLabel({ tone, extra }: { tone: LabelTone; extra?: ReactNode
 
 /**
  * "הדגמה" (3.0.1): opens the exercise's 3D demo in a sheet. A secondary pill at the end of the
- * state-label row, 44 px to touch but laid out as tall as the label (the negative margin spends
- * the row's own gap), so the §3.1 shrink ladder and every number keep their place. It is stacked
- * above the blocks that follow it (`relative z-[1]`): its lower 11 px reach past the row, and on a short
- * screen the centred hero's text box spills up over the row (REST at 360 × 640: by 34 px), which would
- * otherwise take those taps and leave a 10 px target.
+ * state-label row, laid out as tall as the label (a 34 px pill with a −6 px margin), so the §3.1
+ * shrink ladder and every number keep their place. The pill stays inside the row's 8 px gaps, clear of
+ * the station card and the hero; its touch area (the ::before, −6 px from inside the 1 px border) reaches
+ * 5 px further up and down, so the target is 44 px. It is stacked above the blocks that follow it (`relative z-[1]`): on a short screen
+ * the centred hero's text box spills up over the row (REST at 360 × 640: by 34 px) and would otherwise
+ * take those taps.
  */
 export function DemoButton({ name, onOpen }: { name: string; onOpen: () => void }) {
   const t = useStrings(focusStrings)
@@ -180,7 +181,7 @@ export function DemoButton({ name, onOpen }: { name: string; onOpen: () => void 
         select()
         onOpen()
       }}
-      className="press relative z-[1] -my-[11px] ms-auto inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-line bg-raised px-3.5 text-[16px] leading-none font-semibold text-ink active:bg-press light:bg-surface"
+      className="press relative z-[1] -my-[6px] ms-auto inline-flex h-[34px] shrink-0 items-center gap-1.5 rounded-full border border-line bg-raised px-3.5 text-[16px] leading-none font-semibold text-ink before:absolute before:inset-x-0 before:-inset-y-[6px] before:content-[''] active:bg-press light:bg-surface"
     >
       <PersonSimpleTaiChiIcon aria-hidden size={20} weight="bold" />
       {t.demo}

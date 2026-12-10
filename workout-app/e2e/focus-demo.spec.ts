@@ -23,8 +23,7 @@ async function startFocus(page: Page) {
 test('Demo opens the viewer in a sheet, closing it returns to the same set and the rest goes on', async ({ page }) => {
   await startFocus(page)
   await expect(demoButton(page)).toBeVisible()
-  const box = await demoButton(page).boundingBox()
-  expect(box!.height).toBeGreaterThanOrEqual(44)
+  await expect.poll(() => demoProblems(page), { timeout: 3_000 }).toEqual([])
   await expectNoHorizontalScroll(page)
 
   // GO: the sheet is titled with the exercise and shows the viewer's canvas.
@@ -69,8 +68,9 @@ test('the viewer is also at the top of the details', async ({ page }) => {
 })
 
 /**
- * What would stop the Demo button from working or sitting cleanly: rows of its 44 px box that another
- * block takes the tap from (a toast passing over is not counted), and the overlaps a short screen can
+ * What would stop the Demo button from working or sitting cleanly: fewer than 44 rows that take the tap
+ * (the pill is 34 px, its touch area reaches 5 px past it each way; a toast passing over is not
+ * counted), the pill running into the blocks above or below it, and the overlaps a short screen can
  * cause (the hero over the state-label row, the late line under "עוד 30 שנ׳").
  */
 function demoProblems(page: Page) {
@@ -79,14 +79,22 @@ function demoProblems(page: Page) {
     const btn = document.querySelector('[data-demo-button]')
     if (!btn) return ['no Demo button']
     const b = btn.getBoundingClientRect()
-    if (b.height < 44) out.push(`height ${b.height}`)
-    for (const fx of [0.2, 0.5, 0.8])
-      for (let y = Math.ceil(b.top); y < Math.floor(b.bottom); y++) {
+    for (const fx of [0.2, 0.5, 0.8]) {
+      let rows = 0
+      let lost = ''
+      for (let y = Math.floor(b.top) - 10; y < Math.ceil(b.bottom) + 10; y++) {
         const el = document.elementFromPoint(b.left + b.width * fx, y)
-        if (!el || btn.contains(el) || el.closest('[data-sonner-toaster]')) continue
-        out.push(`tap at ${Math.round(fx * 100)}% / ${y - Math.ceil(b.top)} px goes to ${el.tagName.toLowerCase()} "${(el.textContent ?? '').trim().slice(0, 16)}"`)
-        break
+        if (el && (btn.contains(el) || el.closest('[data-sonner-toaster]'))) rows++
+        else if (el && y >= b.top && y < b.bottom) lost ||= `${el.tagName.toLowerCase()} "${(el.textContent ?? '').trim().slice(0, 16)}" at ${Math.round(y - b.top)} px`
       }
+      if (rows < 44) out.push(`at ${Math.round(fx * 100)}% only ${rows} px take the tap${lost ? `; the pill loses it to ${lost}` : ''}`)
+    }
+    const row = btn.parentElement!.getBoundingClientRect()
+    for (const sib of [btn.parentElement!.previousElementSibling, btn.parentElement!.nextElementSibling]) {
+      const r = sib?.getBoundingClientRect()
+      if (r && r.height > 0 && Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top) > 0.5) out.push(`the pill runs into ${sib!.getAttribute('class')?.slice(0, 24) ?? sib!.tagName}`)
+    }
+    if (b.top < row.top - 8 || b.bottom > row.bottom + 8) out.push('the pill is taller than its row and the gaps')
     const overlap = (a: Element | null, c: Element | null) => {
       if (!a || !c) return false
       const r = a.getBoundingClientRect()
