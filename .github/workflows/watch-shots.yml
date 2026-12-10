@@ -8,6 +8,14 @@
 # workout-app/garmin/ or this file), or manually:
 #   gh api -X POST repos/<owner>/<repo>/actions/workflows/watch-shots.yml/dispatches -f ref=<branch>
 #
+# A lane can also build and shoot its own uncommitted watch code without pushing it: dispatch with
+# `base` = a commit that is on the remote, `patch` = `git diff <base> -- workout-app/garmin | gzip -9 |
+# base64 -w0` (at most ~60 000 characters), `tag` = a short unique name (the run is titled
+# "Watch try <tag>"), and `shots` = false to only compile (the app itself for every device in the
+# manifest, then the gallery) without the simulator:
+#   gh api -X POST .../actions/workflows/watch-shots.yml/dispatches -f ref=<branch> \
+#     -f 'inputs[base]=<sha>' -f 'inputs[patch]=<b64>' -f 'inputs[tag]=<tag>' -f 'inputs[shots]=false'
+#
 # Same Garmin setup as garmin-watch.yml (secrets GARMIN_USERNAME / GARMIN_PASSWORD, optional
 # variables GARMIN_SDK_VERSION and GARMIN_AGREEMENT_HASH); without the secrets the run only
 # says how to enable it. ubuntu-22.04: the Linux simulator needs libwebkit2gtk-4.0-37, which
@@ -25,6 +33,7 @@
 # their text in a TrueType stand-in of the same size: Roboto Condensed with Hebrew letters added
 # (tools/sim-hebrew-fonts.py; the log's hebrew-fonts.txt says what it used).
 name: Spotter watch screenshots
+run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.tag != '' && format('Watch try {0}', inputs.tag) || 'Spotter watch screenshots' }}
 
 on:
   push:
@@ -32,6 +41,24 @@ on:
       - 'workout-app/garmin/**'
       - '.github/workflows/watch-shots.yml'
   workflow_dispatch:
+    inputs:
+      base:
+        description: 'Commit to build from (must be on the remote); empty = the branch tip'
+        required: false
+        default: ''
+      patch:
+        description: 'gzip + base64 of `git diff <base> -- workout-app/garmin`; empty = none'
+        required: false
+        default: ''
+      tag:
+        description: 'Short unique name for this try (run title, and its own concurrency group)'
+        required: false
+        default: ''
+      shots:
+        description: 'Take the screenshots (false = compile only)'
+        type: boolean
+        required: false
+        default: true
 
 permissions:
   contents: read
@@ -39,7 +66,8 @@ permissions:
 # Only runs that take screenshots share a group, so an ordinary push (its job is skipped) never
 # cancels a screenshot run that is still going.
 concurrency:
-  group: watch-shots-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[watch-shots]') }}
+  # A dispatched try with a tag has a group of its own, so parallel tries never cancel each other.
+  group: watch-shots-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && format('d-{0}', inputs.tag != '' && inputs.tag || github.run_id) || contains(github.event.head_commit.message, '[watch-shots]') }}
   cancel-in-progress: true
 
 jobs:
@@ -57,6 +85,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.base != '' && inputs.base || github.sha }}
+
+      - name: Apply the try's patch
+        if: github.event_name == 'workflow_dispatch' && inputs.patch != ''
+        env:
+          PATCH: ${{ inputs.patch }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$PATCH" | base64 -d | gunzip > "$RUNNER_TEMP/try.patch"
+          git apply --whitespace=nowarn --stat "$RUNNER_TEMP/try.patch"
+          git apply --whitespace=nowarn "$RUNNER_TEMP/try.patch"
+          git status --short
 
       - name: Self-check
         run: node workout-app/garmin/tools/check.mjs
@@ -143,6 +183,20 @@ jobs:
             -in "$RUNNER_TEMP/key.pem" -out "$RUNNER_TEMP/key.der"
           rm -f "$RUNNER_TEMP/key.pem"
 
+      # The app itself, as garmin-watch.yml builds it, for every device in the manifest: a try's
+      # compile errors show here, before the gallery.
+      - name: Build the app itself
+        if: env.HAS_GARMIN == 'true'
+        working-directory: workout-app/garmin
+        run: |
+          set -euo pipefail
+          for d in $(grep -o 'product id="[^"]*"' manifest.xml | cut -d'"' -f2); do
+            echo "::group::monkeyc $d"
+            monkeyc -d "$d" -f monkey.jungle -o "$RUNNER_TEMP/spotter-$d.prg" -y "$RUNNER_TEMP/key.der" -w
+            echo "::endgroup::"
+            ls -l "$RUNNER_TEMP/spotter-$d.prg"
+          done
+
       - name: Build the gallery (Hebrew and English)
         if: env.HAS_GARMIN == 'true'
         working-directory: workout-app/garmin
@@ -159,7 +213,7 @@ jobs:
       # device have no Hebrew letters (the watch has them), so for that run its text fonts are a
       # TrueType stand-in that has them, at the same size (tools/sim-hebrew-fonts.py).
       - name: Photograph the gallery in the simulator
-        if: env.HAS_GARMIN == 'true'
+        if: env.HAS_GARMIN == 'true' && (github.event_name != 'workflow_dispatch' || inputs.shots)
         run: |
           set -uo pipefail
           tools=workout-app/garmin/tools
