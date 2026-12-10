@@ -58,7 +58,7 @@ class GalleryApp extends Application.AppBase {
         }
         // The first-run hint shows once per install: every gallery run shows it again.
         try {
-            Application.Storage.deleteValue("otHint");
+            Application.Storage.deleteValue("otHint2");
         } catch (e) {
         }
         var made = new Session();
@@ -149,7 +149,8 @@ class GallerySteps {
         "16-rest-pr",
         "17-rest-last-10",
         "18-go-late",
-        "19-logged",
+        "19a-start-from-go",
+        "19b-done-predicted",
         "20-rest-next-exercise",
         "21-go-long-name",
         "22-working-long-name",
@@ -335,8 +336,10 @@ class GallerySteps {
             kv("gn", 2);
             kv("pr", 1);
             send();
-        } else if (name.equals("19-logged")) {
-            _s.press(ButtonMap.B_START); // START in GO logs the set
+        } else if (name.equals("19a-start-from-go")) {
+            _s.press(ButtonMap.B_START); // D38: START in GO starts the set ("Done" dimmed for 3 s)
+        } else if (name.equals("19b-done-predicted")) {
+            _s.press(ButtonMap.B_START); // over 3 s later: done, the rest at once ("--", "Set 3 done")
             _settle = 700;
         } else if (name.equals("20-rest-next-exercise")) {
             msg("rest", row, 1, 3, 2, hand, 9, 4);
@@ -376,7 +379,7 @@ class GallerySteps {
             kv("gn", 1);
             send();
             _s.galleryBpm(127);
-            _s.undo(); // the menu's "Undo last set"; its notice shows 1.5 s
+            _s.undo(); // the menu's "Undo last set": "Undoing..." until the phone answers
             _settle = 500;
         } else if (name.equals("25-menu-rest")) {
             msg("rest", row, 2, 3, 2, hand, 10, 5);
