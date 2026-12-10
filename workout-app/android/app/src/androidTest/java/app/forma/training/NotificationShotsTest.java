@@ -347,9 +347,11 @@ public class NotificationShotsTest {
         long since = System.currentTimeMillis() - endsAt;
         if (since < 17_000L) SystemClock.sleep(17_000L - since);
         check(active(WorkoutNotifications.ID_ALERT) == null, "7302 gone 16 s after the rest end");
-        // 3.0.1 (§4.6): GO starts set 3; ✓ only once it is under way
-        check(cardShows(string("ws_action_start_set", 3)), "GO offers " + printable(string("ws_action_start_set", 3)));
-        check(!cardShows(string("ws_action_log", 3)), "GO offers no ✓ (start first)");
+        // 3.0.1 (§4.6): GO starts set 3; ✓ only once it is under way. On API 34 the card can stay
+        // collapsed after the alert's group (its expanded state is the system's), so the collapsed
+        // row's pill counts as the offer too.
+        check(cardShows(string("ws_action_start_set", 3)) || cardShows(string("ws_pill_start", 3)), "GO offers " + printable(string("ws_action_start_set", 3)) + " or its pill");
+        check(!cardShows(string("ws_action_log", 3)) && !cardShows(string("ws_pill_log", 3)), "GO offers no ✓ (start first)");
 
         // (b) arrival while locked
         cleanupNotifications();
