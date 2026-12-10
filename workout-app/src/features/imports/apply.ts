@@ -15,13 +15,14 @@
  */
 import { addActivity, deleteActivity, getActivity, updateActivity, type ActivitySnapshot } from '@/core/activities'
 import { db, type FormaDB } from '@/core/db'
-import { getHeartRateSegment, IMPORTED_SEGMENT, isPendingOwner, PENDING_PREFIX, pendingOwner, putHeartRate } from '@/core/heartRateStore'
+import { getHeartRateSegment, IMPORTED_SEGMENT, isPendingOwner, mergeImportedHeartRate, PENDING_PREFIX, pendingOwner, putHeartRate } from '@/core/heartRateStore'
 import { IMPORT_HC_KEY, readCursor, withDismissed } from '@/core/importCursor'
 import { activityFromCandidate, dedupe, hasKey, mergeImported, mergeIntoManual } from '@/core/importDedupe'
 import type { ImportCandidate } from '@/core/importMap'
 import { getSettings, updateSession } from '@/core/repo'
 import type { Activity, ActivityTypeId, HeartRateOwner, ID, Session, SessionMetrics, Settings } from '@/core/types'
 import { lastTennisChoice } from '@/features/activities/lib/recent'
+import { laterFitPart, matchFromFit, placeWatchMatch } from '@/features/activities/tennisWatchMatch'
 import { getInbox, pruneSkipped, updateInbox, withoutReview, withReview, type ImportInbox, type ReviewItem } from './inbox'
 
 const DAY = 24 * 60 * 60_000
@@ -111,6 +112,33 @@ async function backfillSession(session: Session, c: ImportCandidate, d: FormaDB,
   await updateSession(session.id, { metrics: backfilledMetrics(session.metrics, c) }, d)
 }
 
+/**
+ * Tennis on the watch, rule 2w (design §5.6): a record of a match kept on the watch. Its key joins the
+ * match's row, its heart rate merges into segment 0 by time (a match in two parts has two records),
+ * and its kcal fill in only when the row has none. Score, result, sets, effort, notes, variant, mode,
+ * times, duration and source stay, except a later FIT part of a match whose score came from FIT.
+ */
+async function backfillMatch(target: Activity, c: ImportCandidate, d: FormaDB, now: number): Promise<void> {
+  const current = (await getActivity(target.id, d)) ?? target
+  const keys = new Set(current.importKeys ?? [])
+  if (current.externalKey !== c.key) keys.add(c.key)
+  const patch: Partial<Activity> = { importKeys: [...keys], ...laterFitPart(current, c) }
+  const m = current.metrics
+  if (m?.kcalTotal == null && m?.kcalActive == null && (c.metrics.kcalTotal != null || c.metrics.kcalActive != null)) {
+    patch.metrics = {
+      ...(m ?? { source: c.source }),
+      ...(c.metrics.kcalTotal != null ? { kcalTotal: c.metrics.kcalTotal } : {}),
+      ...(c.metrics.kcalActive != null ? { kcalActive: c.metrics.kcalActive } : {}),
+    }
+  }
+  if (c.metrics.modifiedAt != null && (m?.modifiedAt ?? 0) < c.metrics.modifiedAt) patch.metrics = { ...(patch.metrics ?? m ?? { source: c.source }), modifiedAt: c.metrics.modifiedAt }
+  await updateActivity(target.id, patch, d, now)
+  if (c.hr) await mergeImportedHeartRate(target.id, 'activity', { t0: c.hr.t0, bpm: c.hr.bpm, source: c.source }, d, now)
+}
+
+/** A Spotter watch recording seen by its title ("Spotter Tennis"): its score comes with the summary. */
+const SPOTTER_TITLE = /spotter/i
+
 /** Adds a record as a new activity (with its heart rate). Tennis takes the last singles / doubles choice. */
 async function addFromCandidate(
   c: ImportCandidate,
@@ -128,7 +156,8 @@ async function addFromCandidate(
     chosen = last.variant ?? undefined
     mode = last.mode ?? undefined
   }
-  const input = { ...activityFromCandidate(c, type, locale, { variant: chosen }), ...(mode ? { mode } : {}) }
+  const pending = type === 'tennis' && !!c.title && SPOTTER_TITLE.test(c.title)
+  const input = { ...activityFromCandidate(c, type, locale, { variant: chosen }), ...(mode ? { mode } : {}), ...(pending ? { tennis: { watchPending: true } } : {}) }
   try {
     const a = await addActivity(input, d, now)
     await putImportedHeartRate(a.id, 'activity', c, d, now)
@@ -155,6 +184,13 @@ function inTurn<T>(fn: () => Promise<T>): Promise<T> {
   turn = run.catch(() => undefined)
   return run
 }
+
+/**
+ * Runs `fn` in the import turn: the watch's tennis summaries (tennisWatchSync) take their turn with
+ * the imports, so a summary and the Health Connect record of the same match never both add it. `fn`
+ * must not call the public entry points above (they would wait for it).
+ */
+export const inImportTurn = <T>(fn: () => Promise<T>): Promise<T> => inTurn(fn)
 
 /**
  * A record for the review inbox: its heart rate (a 1 Hz series, easily 10 000 numbers) waits in the
@@ -225,6 +261,20 @@ async function applyNow(candidates: readonly ImportCandidate[], opts: ApplyOptio
         out.backfilled.push(decision.session.id)
         if (queued.has(c.key)) unqueue.push(c.key)
         break
+      case 'backfill-activity':
+        await backfillMatch(decision.target, c, d, now)
+        out.merged.push(decision.target.id)
+        relinked.push(decision.target.id)
+        if (queued.has(c.key)) unqueue.push(c.key)
+        break
+      case 'watch-fit': {
+        // The score survives without the summary: the match is made from the FIT fields (§5.6).
+        const placed = await placeWatchMatch(matchFromFit(c as ImportCandidate & { tennis: NonNullable<ImportCandidate['tennis']> }), d, now)
+        if (c.hr) await mergeImportedHeartRate(placed.id, 'activity', { t0: c.hr.t0, bpm: c.hr.bpm, source: c.source }, d, now)
+        ;(placed.action === 'created' ? out.added : out.merged).push(placed.id)
+        if (queued.has(c.key)) unqueue.push(c.key)
+        break
+      }
       case 'merge': {
         const { patch, takeHeartRate } = mergeImported(decision.target, c)
         await updateActivity(decision.target.id, patch, d, now)
@@ -352,6 +402,10 @@ async function answerNow(key: string, answer: ReviewAnswer, opts: ApplyOptions):
       const { patch, takeHeartRate } = mergeImported(decision.target, typed)
       await updateActivity(decision.target.id, patch, d, now)
       if (takeHeartRate) await putImportedHeartRate(decision.target.id, 'activity', typed, d, now)
+      id = decision.target.id
+    } else if (decision.action === 'backfill-activity') {
+      // Part of a match kept on the watch (2w): it joins the match instead of a second entry.
+      await backfillMatch(decision.target, typed, d, now)
       id = decision.target.id
     } else {
       const known = await d.activities.where('externalKey').equals(key).first()
