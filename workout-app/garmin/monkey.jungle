@@ -5,3 +5,5 @@ base.sourcePath = source
 base.resourcePath = resources
 # Hebrew strings, used when the watch language is Hebrew.
 base.lang.heb = resources-heb
+# The screenshot gallery (source/Gallery.mc) is built by shots.jungle only.
+base.excludeAnnotations = gallery

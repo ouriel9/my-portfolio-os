@@ -1661,4 +1661,27 @@ class Session {
         }
         return at;
     }
+
+    // ---- The screenshot gallery (source/Gallery.mc) -------------------------------
+    // In the gallery build only (shots.jungle): monkey.jungle excludes :gallery.
+
+    // The link to use instead of the phone's, before start().
+    (:gallery)
+    function galleryUse(link as Link) as Void {
+        _link = link;
+        _rec = new Recorder(link);
+    }
+
+    // A message, as if the phone had sent it.
+    (:gallery)
+    function galleryFeed(d as Dictionary) as Void {
+        onMessage(d);
+    }
+
+    // The heart rate the screens show (the simulator has no sensor).
+    (:gallery)
+    function galleryBpm(bpm as Number) as Void {
+        _rec.galleryBpm(bpm, System.getTimer());
+        _dirty = true;
+    }
 }
