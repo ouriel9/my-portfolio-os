@@ -1,8 +1,8 @@
 /**
  * 3.1.0 (V3-SPEC §18, rows T1–T8): tennis with heart rate. A Garmin tennis session comes in through the
  * Health Connect stand-in (./hcStandIn.ts) with its heart rate (138 ± 18 bpm, every 5 s, 75 minutes).
- * With a resting heart rate of 60 and a maximum of 190 in the profile, the effort from heart rate is 5
- * ("קשה"). The test checks the setup check in Settings › "שעון ושליטה", the activity detail, the History
+ * With a resting heart rate of 60 and a maximum of 185 in the profile (62 % of the reserve, 4.7 unrounded),
+ * the effort from heart rate is 5 ("קשה"). The test checks the setup check in Settings › "שעון ושליטה", the activity detail, the History
  * row, the weekly load on Progress, and the rule: a rating by feel wins, and both stay on screen.
  *
  * TENNIS_SHOTS=<dir> also writes the screenshot gallery (he/en × dark/light × 360×640 / 412×915) there.
@@ -101,8 +101,8 @@ test.describe('tennis with heart rate (3.1.0)', () => {
     const maxRow = sheet.getByRole('button', { name: /^דופק מרבי/ })
     await expect(maxRow).toContainText('חסר: להקליד דופק מרבי או שנת לידה.')
     await maxRow.click()
-    await typeNumber(page, 'דופק מרבי', '190')
-    await expect(maxRow).toContainText(/190.*מהפרופיל/)
+    await typeNumber(page, 'דופק מרבי', '185')
+    await expect(maxRow).toContainText(/185.*מהפרופיל/)
     const restRow = sheet.getByRole('button', { name: /^דופק במנוחה/ })
     await expect(restRow).toContainText('משוער')
     await restRow.click()
@@ -124,7 +124,7 @@ test.describe('tennis with heart rate (3.1.0)', () => {
     await expect(hr.getByRole('img', { name: /^זמן באזורים: .*אזור 1 .*אזור 5 / })).toBeVisible()
     await expect(effortGroup).toContainText('לא דורג')
     await expect(effortGroup).toContainText('העומס השבועי סופר את המאמץ לפי דופק')
-    await expect(effortGroup).toContainText(/60.*190/)
+    await expect(effortGroup).toContainText(/60.*185/)
     await expect(effortGroup).toContainText('דופק משעון יד פחות מדויק בטניס, ולכן זה אומדן.')
 
     // T3: the weekly load counts it and says so.
@@ -191,14 +191,14 @@ for (const locale of ['he', 'en'] as const)
         await shot('3-setup-missing')
 
         // The maximum only: an approximate effort.
-        await setProfile(page, { maxHr: 190 })
+        await setProfile(page, { maxHr: 185 })
         await page.goto(`./${href}`)
         await settle()
         await page.getByTestId('hr-effort').scrollIntoViewIfNeeded()
         await shot('4-detail-approx')
 
         // Resting and maximum: the effort, the list, the week, the check ready.
-        await setProfile(page, { maxHr: 190, restingHr: 60 })
+        await setProfile(page, { maxHr: 185, restingHr: 60 })
         await page.goto(`./${href}`)
         await settle()
         await page.getByTestId('hr-effort').scrollIntoViewIfNeeded()

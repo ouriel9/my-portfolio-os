@@ -23,6 +23,15 @@ export const HR_EFFORT_MIN_SEC = 10 * 60
 export const HR_EFFORT_MIN_COVERAGE = 0.5
 /** Under this share the effort is flagged approximate. */
 export const HR_EFFORT_GOOD_COVERAGE = 0.8
+/**
+ * A gap of up to this many seconds between two readings is filled in a straight line before anything is
+ * worked out. The import's 1 s series fills only gaps up to 10 s (`HR_FILL_GAP_SEC`); a Health Connect
+ * series may hold one reading every 15–60 s (its sample spacing from Garmin is not documented), and
+ * heart rate moves little within a minute. Longer gaps stay missing (research §4).
+ */
+export const HR_EFFORT_FILL_SEC = 60
+/** Filled seconds above this share of the time with heart rate: the series was sparse (approximate). */
+export const HR_EFFORT_SPARSE_SHARE = 0.2
 /** Readings above the maximum (by more than `ABOVE_MAX_MARGIN` bpm) for this long: the maximum looks low. */
 export const ABOVE_MAX_SEC = 30
 export const ABOVE_MAX_MARGIN = 2
@@ -32,14 +41,17 @@ export const HRMAX_TO_HRR = { intercept: 0.37, slope: 0.64 } as const
 
 /**
  * %HRR (0–1) → CR-10, piecewise linear: ACSM very light < 30 %, light 30–39 %, moderate 40–59 %,
- * vigorous 60–89 %, near-maximal ≥ 90 % (Garber 2011) on Foster's CR-10 words (research §3.2).
+ * vigorous 60–89 %, near-maximal ≥ 90 % (Garber 2011) on Foster's CR-10 words (research §3.2):
+ * very light 0–1, light 2, moderate 3–4, vigorous 5–7, near-maximal 8–10. Each band edge sits half-way
+ * between two whole values (30 % → 1.5, 40 % → 2.5, 60 % → 4.5, 90 % → 7.5), so the whole effort the
+ * app shows always falls inside the band's own words.
  */
 export const HRR_TO_CR10: ReadonlyArray<readonly [number, number]> = [
   [0, 0],
-  [0.3, 1],
-  [0.4, 3],
-  [0.6, 5],
-  [0.9, 8],
+  [0.3, 1.5],
+  [0.4, 2.5],
+  [0.6, 4.5],
+  [0.9, 7.5],
   [1, 10],
 ]
 
@@ -67,7 +79,7 @@ export function hrrShare(bpm: number, maxHr: number, restingHr: number | null | 
 /** Why no effort can be worked out. */
 export type HrEffortMissing = 'no-hr' | 'too-short' | 'gaps' | 'no-max'
 /** Why a worked-out effort is approximate. */
-export type HrEffortNote = 'age-max' | 'no-rest' | 'gaps' | 'max-exceeded'
+export type HrEffortNote = 'age-max' | 'no-rest' | 'gaps' | 'sparse' | 'max-exceeded'
 
 export interface HrEffortOk {
   status: 'ok'
@@ -119,11 +131,31 @@ export interface HrEffortInput {
   at: number
 }
 
+/**
+ * The series with every gap of up to `maxGap` seconds between two readings filled in a straight line
+ * (leading and trailing gaps stay empty), and how many seconds were filled.
+ */
+export function fillHrGaps(bpm: readonly number[], maxGap = HR_EFFORT_FILL_SEC): { bpm: number[]; filled: number } {
+  const out = bpm.map((v) => (v > 0 ? v : 0))
+  let filled = 0
+  let prev = -1
+  for (let j = 0; j < out.length; j++) {
+    if (!(out[j] > 0)) continue
+    if (prev >= 0 && j - prev > 1 && j - prev <= maxGap) {
+      for (let k = prev + 1; k < j; k++) out[k] = out[prev] + ((out[j] - out[prev]) * (k - prev)) / (j - prev)
+      filled += j - prev - 1
+    }
+    prev = j
+  }
+  return { bpm: out, filled }
+}
+
 /** The effort from heart rate, or why there is none (research §7.1). */
-export function hrEffort({ bpm, durationSec, profile, at }: HrEffortInput): HrEffortResult {
+export function hrEffort({ bpm: raw, durationSec, profile, at }: HrEffortInput): HrEffortResult {
+  const { bpm, filled } = fillHrGaps(raw ?? [])
   let hrSec = 0
-  for (const v of bpm ?? []) if (v > 0) hrSec++
-  const base = durationSec > 0 ? durationSec : (bpm?.length ?? 0)
+  for (const v of bpm) if (v > 0) hrSec++
+  const base = durationSec > 0 ? durationSec : bpm.length
   const coverage = base > 0 ? Math.min(1, hrSec / base) : 0
   const none = (reason: HrEffortMissing): HrEffortNone => ({ status: 'none', reason, hrSec, coverage })
   if (!hrSec) return none('no-hr')
@@ -141,7 +173,7 @@ export function hrEffort({ bpm, durationSec, profile, at }: HrEffortInput): HrEf
   let hrTotal = 0
   let peak = 0
   let aboveMaxSec = 0
-  for (const v of bpm ?? []) {
+  for (const v of bpm) {
     if (!(v > 0)) continue
     sum += cr10FromHrr(hrrShare(v, maxHr, restingHr))
     hrTotal += v
@@ -163,6 +195,7 @@ export function hrEffort({ bpm, durationSec, profile, at }: HrEffortInput): HrEf
   if (maxSource === 'age') notes.push('age-max')
   if (restingHr == null) notes.push('no-rest')
   if (coverage < HR_EFFORT_GOOD_COVERAGE) notes.push('gaps')
+  if (filled > HR_EFFORT_SPARSE_SHARE * hrSec) notes.push('sparse')
   if (aboveMaxSec >= ABOVE_MAX_SEC) notes.push('max-exceeded')
   return {
     status: 'ok',

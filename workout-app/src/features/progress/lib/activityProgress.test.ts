@@ -137,7 +137,7 @@ describe('weekly load (§6.4)', () => {
     expect(w.kcal.total).toBeCloseTo(250 + acts, 6)
   })
   it('3.1.0: an unrated activity counts its heart-rate effort; a rating by feel wins (§18.4)', () => {
-    // A steady hour at 50 % of the heart-rate reserve: effort 4.
+    // A steady hour and a half at 50 % of the heart-rate reserve: 3.5 unrounded (shown as 4).
     const hr = hrEffort({ bpm: new Array<number>(5400).fill(125), durationSec: 5400, profile: { maxHr: 190, restingHr: 60 }, at: at(12, 8) })
     const unratedTennis = { ...tennis, effort: null }
     const byId = new Map<string, HrEffortResult>([[unratedTennis.id, hr], [run.id, { status: 'none', reason: 'no-max', hrSec: 2700, coverage: 1 }]])
@@ -147,8 +147,9 @@ describe('weekly load (§6.4)', () => {
     // The run has no rating and no heart-rate effort: under the 80 % gate, so no load.
     expect(w.load).toBeNull()
     const full = weekLoad({ sessions: [lift], activities: [warm, unratedTennis, { ...run, effort: 3 }], hrEffort: (a) => byId.get(a.id) })
-    expect(full.load).toBeCloseTo(7 * 60 + 4 * 10 + 4 * 90 + 3 * 45, 6)
-    // Rated by feel (5): the heart-rate effort (4) is not used.
+    expect(hr.status === 'ok' && hr.exact).toBeCloseTo(3.5, 6)
+    expect(full.load).toBeCloseTo(7 * 60 + 4 * 10 + 3.5 * 90 + 3 * 45, 6)
+    // Rated by feel (5): the heart-rate effort (3.5) is not used.
     const rated = weekLoad({ sessions: [lift], activities: [warm, tennis, { ...run, effort: 3 }], hrEffort: () => hr })
     expect(rated.hrSec).toBe(0)
     expect(rated.load).toBeCloseTo(7 * 60 + 4 * 10 + 5 * 90 + 3 * 45, 6)

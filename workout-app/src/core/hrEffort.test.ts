@@ -20,25 +20,43 @@ const ok = (r: HrEffortResult): HrEffortOk => {
 }
 
 describe('cr10FromHrr: the ACSM table on CR-10 words', () => {
-  it('passes through its anchors', () => {
+  it('passes through its anchors: each ACSM band edge sits half-way between two whole values', () => {
     expect(cr10FromHrr(0)).toBe(0)
-    expect(cr10FromHrr(0.3)).toBeCloseTo(1)
-    expect(cr10FromHrr(0.4)).toBeCloseTo(3)
-    expect(cr10FromHrr(0.6)).toBeCloseTo(5)
-    expect(cr10FromHrr(0.9)).toBeCloseTo(8)
+    expect(cr10FromHrr(0.3)).toBeCloseTo(1.5)
+    expect(cr10FromHrr(0.4)).toBeCloseTo(2.5)
+    expect(cr10FromHrr(0.6)).toBeCloseTo(4.5)
+    expect(cr10FromHrr(0.9)).toBeCloseTo(7.5)
     expect(cr10FromHrr(1)).toBe(10)
+  })
+  it('every whole %HRR of an ACSM band rounds to that band’s CR-10 values (research §3.2 table)', () => {
+    // very light < 30 % → 0–1; light 30–39 % → 2; moderate 40–59 % → 3–4; vigorous 60–89 % → 5–7; near-maximal ≥ 90 % → 8–10
+    const bands: Array<[number, number, number, number]> = [
+      [0, 29, 0, 1],
+      [30, 39, 2, 2],
+      [40, 59, 3, 4],
+      [60, 89, 5, 7],
+      [90, 100, 8, 10],
+    ]
+    for (const [lo, hi, min, max] of bands)
+      for (let p = lo; p <= hi; p++) {
+        const r = Math.round(cr10FromHrr(p / 100))
+        expect(r, `${p} %HRR`).toBeGreaterThanOrEqual(min)
+        expect(r, `${p} %HRR`).toBeLessThanOrEqual(max)
+      }
   })
   it('lands on the right word inside each ACSM band', () => {
     // light 30–39 % → easy (2); moderate 40–59 % → moderate (3–4); vigorous 60–89 % → hard to very hard (5–7)
     expect(effortWordNear(cr10FromHrr(0.35), 'en')).toBe('easy')
+    expect(effortWordNear(cr10FromHrr(0.38), 'en')).toBe('easy')
     expect(effortWordNear(cr10FromHrr(0.5), 'en')).toBe('moderate')
+    expect(effortWordNear(cr10FromHrr(0.58), 'en')).toBe('moderate')
     expect(effortWordNear(cr10FromHrr(0.65), 'en')).toBe('hard')
     expect(effortWordNear(cr10FromHrr(0.85), 'en')).toBe('very hard')
     expect(effortWordNear(cr10FromHrr(0.94), 'en')).toBe('very hard')
     expect(effortWordNear(cr10FromHrr(0.98), 'en')).toBe('maximal')
   })
-  it('is one straight line from 40 % to 90 % (3 + (%HRR − 40) / 10)', () => {
-    for (const p of [40, 47, 55, 60, 72, 81, 90]) expect(cr10FromHrr(p / 100)).toBeCloseTo(3 + (p - 40) / 10, 6)
+  it('is one straight line from 40 % to 90 % (2.5 + (%HRR − 40) / 10)', () => {
+    for (const p of [40, 47, 55, 60, 72, 81, 90]) expect(cr10FromHrr(p / 100)).toBeCloseTo(2.5 + (p - 40) / 10, 6)
   })
   it('clamps and never returns NaN', () => {
     expect(cr10FromHrr(-0.3)).toBe(0)
@@ -100,12 +118,13 @@ describe('hrEffort: when nothing can be worked out', () => {
 })
 
 describe('hrEffort: the effort, load and zones', () => {
-  it('a steady hour at 50 % of the reserve is a 4 (moderate), load 4 × 60', () => {
-    const r = ok(hrEffort({ bpm: steady(125, 3600), durationSec: 3600, profile: OWN, at: AT }))
-    expect(r.exact).toBeCloseTo(4)
+  it('a steady hour at 54 % of the reserve (moderate) is a 4, load ≈ 3.9 × 60', () => {
+    const r = ok(hrEffort({ bpm: steady(130, 3600), durationSec: 3600, profile: OWN, at: AT }))
+    const exact = 2.5 + ((70 / 130) * 100 - 40) / 10
+    expect(r.exact).toBeCloseTo(exact, 6)
     expect(r.effort).toBe(4)
     expect(effortWordNear(r.effort, 'he')).toBe('בינוני')
-    expect(r.load).toBeCloseTo(240)
+    expect(r.load).toBeCloseTo(exact * 60, 6)
     expect(r.basis).toBe('reserve')
     expect(r.maxSource).toBe('profile')
     expect(r.restingHr).toBe(60)
@@ -116,26 +135,29 @@ describe('hrEffort: the effort, load and zones', () => {
     expect(r.zoneSec).toEqual([3600, 0, 0, 0, 0])
     expect(r.belowSec).toBe(0)
     expect(r.edwards).toBeCloseTo(60)
-    expect(r).toMatchObject({ avg: 125, peak: 125, hrSec: 3600, coverage: 1 })
+    expect(r).toMatchObject({ avg: 130, peak: 130, hrSec: 3600, coverage: 1 })
   })
-  it('an intermittent tennis-like trace (120–156 bpm, mean 138) is a 5 (hard)', () => {
+  it('an intermittent tennis-like trace (120–156 bpm, mean 138; 60 / 185, 62 % of the reserve) is a 5 (hard)', () => {
     const bpm = Array.from({ length: 75 * 60 }, (_, i) => Math.round(138 + 18 * Math.sin(i / 240)))
-    const r = ok(hrEffort({ bpm, durationSec: 75 * 60, profile: OWN, at: AT }))
-    expect(r.exact).toBeCloseTo(5, 1)
+    const r = ok(hrEffort({ bpm, durationSec: 75 * 60, profile: { maxHr: 185, restingHr: 60 }, at: AT }))
+    // The whole trace lies in the straight part (48–77 % of the reserve): the mean of 138 bpm gives 4.74.
+    expect(r.exact).toBeCloseTo(2.5 + ((78 / 125) * 100 - 40) / 10, 1)
     expect(r.effort).toBe(5)
     expect(r.load).toBeCloseTo(r.exact * 75)
     expect(r.zoneSec.reduce((a, b) => a + b, 0) + r.belowSec).toBe(r.hrSec)
-    // Zones of the reserve 125 / 138 / 151 / 164 / 177: the trace reaches zone 3, never zone 4.
+    // Zones of the reserve 123 / 135 / 148 / 160 / 173: the trace reaches zone 3, never zone 4.
+    expect(r.bounds).toEqual([123, 135, 148, 160, 173, 185])
     expect(r.zoneSec[2]).toBeGreaterThan(0)
     expect(r.zoneSec[3]).toBe(0)
     expect(r.belowSec).toBeGreaterThan(0)
   })
   it('the load uses the moving minutes, the effort only the seconds with readings', () => {
     // 50 min of readings in a 60-min entry (83 % coverage: not flagged).
-    const bpm = [...steady(125, 50 * 60), ...steady(0, 10 * 60)]
+    const bpm = [...steady(130, 50 * 60), ...steady(0, 10 * 60)]
     const r = ok(hrEffort({ bpm, durationSec: 3600, profile: OWN, at: AT }))
-    expect(r.exact).toBeCloseTo(4)
-    expect(r.load).toBeCloseTo(4 * 60)
+    const exact = 2.5 + ((70 / 130) * 100 - 40) / 10
+    expect(r.exact).toBeCloseTo(exact, 6)
+    expect(r.load).toBeCloseTo(exact * 60, 6)
     expect(r.notes).not.toContain('gaps')
   })
   it('a harder hour scores higher; the extremes are 0 and 10', () => {
@@ -157,8 +179,9 @@ describe('hrEffort: inputs that make it approximate', () => {
     expect(r.restingHr).toBeNull()
     expect(r.notes).toEqual(['no-rest'])
     expect(r.approximate).toBe(true)
-    // 146 / 190 = 76.8 % HRmax ≈ 62 % HRR → about 5.2.
-    expect(r.exact).toBeCloseTo(3 + ((146 / 190 - 0.37) / 0.64 * 100 - 40) / 10, 6)
+    // 146 / 190 = 76.8 % HRmax ≈ 62 % HRR → about 4.7.
+    expect(r.exact).toBeCloseTo(2.5 + ((146 / 190 - 0.37) / 0.64 * 100 - 40) / 10, 6)
+    expect(r.effort).toBe(5)
     expect(r.bounds).toEqual([95, 114, 133, 152, 171, 190])
   })
   it('an age-based maximum (Tanaka, at the activity’s year), with the typed resting HR left out', () => {
@@ -189,8 +212,33 @@ describe('hrEffort: inputs that make it approximate', () => {
   })
 })
 
+describe('hrEffort: a sparse series (Health Connect may hold fewer readings than one a second)', () => {
+  /** A reading every `step` seconds, 0 between (what the import's 1 s resample leaves for gaps over 10 s). */
+  const every = (step: number, bpm: number, sec: number) => Array.from({ length: sec }, (_, i) => (i % step === 0 ? bpm : 0))
+  it('a reading every 15 s is filled between readings: an effort, flagged approximate', () => {
+    const r = ok(hrEffort({ bpm: every(15, 130, 3600), durationSec: 3600, profile: OWN, at: AT }))
+    expect(r.effort).toBe(4)
+    expect(r.coverage).toBeGreaterThan(0.99)
+    expect(r.notes).toEqual(['sparse'])
+    expect(r.approximate).toBe(true)
+    expect(r.zoneSec[0]).toBeGreaterThan(3500)
+  })
+  it('a straight line between two readings, not a step', () => {
+    const bpm = [...steady(120, 600), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 140, ...steady(140, 600)]
+    const r = ok(hrEffort({ bpm, durationSec: bpm.length, profile: OWN, at: AT }))
+    expect(r.hrSec).toBe(bpm.length)
+    expect(r.avg).toBe(130)
+    // A few filled seconds in a dense series are not "sparse".
+    expect(r.notes).toEqual([])
+  })
+  it('a gap of more than a minute stays missing', () => {
+    const r = hrEffort({ bpm: every(90, 130, 3600), durationSec: 3600, profile: OWN, at: AT })
+    expect(r).toMatchObject({ status: 'none', reason: 'too-short' })
+  })
+})
+
 describe('countedEffort: feel first, heart rate when there is no rating (research §7.4)', () => {
-  const hr = ok(hrEffort({ bpm: steady(125, 3600), durationSec: 3600, profile: OWN, at: AT }))
+  const hr = ok(hrEffort({ bpm: steady(130, 3600), durationSec: 3600, profile: OWN, at: AT }))
   it('the rating by feel wins when both exist', () => {
     expect(countedEffort(6, hr, 3600)).toEqual({ basis: 'feel', value: 6, load: 360 })
     expect(countedEffort(0, hr, 3600)).toEqual({ basis: 'feel', value: 0, load: 0 })
@@ -198,8 +246,9 @@ describe('countedEffort: feel first, heart rate when there is no rating (researc
   it('the heart-rate effort (unrounded) when there is no rating', () => {
     const c = countedEffort(null, hr, 3600)
     expect(c?.basis).toBe('hr')
-    expect(c?.value).toBeCloseTo(4)
-    expect(c?.load).toBeCloseTo(240)
+    expect(c?.value).toBeCloseTo(hr.exact, 9)
+    expect(c?.value).not.toBe(hr.effort)
+    expect(c?.load).toBeCloseTo(hr.exact * 60, 6)
   })
   it('nothing when neither exists; a non-whole rating is not a rating', () => {
     expect(countedEffort(null, null, 3600)).toBeNull()
