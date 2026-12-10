@@ -272,6 +272,9 @@ public class NotificationShotsTest {
         startSession(Workout.plan(plan, now, Workout.BENCH, 1), Workout.ready(now, Workout.BENCH, 1, now));
         expectTitleStarts(WorkoutNotifications.ID_ONGOING, "he".equals(plan) ? "עכשיו: " : "Now: ");
         expectTextContains(WorkoutNotifications.ID_ONGOING, Workout.memo(Workout.BENCH));
+        // 3.0.1 (§4.6, §4.7): the workout's first set starts like every other, then ends with ✓
+        check(cardShows(string("ws_action_start_set", 1)), "GO · intro offers " + printable(string("ws_action_start_set", 1)));
+        check(!cardShows(string("ws_action_log", 1)), "GO · intro offers no ✓ (start first)");
         captureAll(ongoingTitle(), true);
         verdict();
     }
@@ -344,6 +347,9 @@ public class NotificationShotsTest {
         long since = System.currentTimeMillis() - endsAt;
         if (since < 17_000L) SystemClock.sleep(17_000L - since);
         check(active(WorkoutNotifications.ID_ALERT) == null, "7302 gone 16 s after the rest end");
+        // 3.0.1 (§4.6): GO starts set 3; ✓ only once it is under way
+        check(cardShows(string("ws_action_start_set", 3)), "GO offers " + printable(string("ws_action_start_set", 3)));
+        check(!cardShows(string("ws_action_log", 3)), "GO offers no ✓ (start first)");
 
         // (b) arrival while locked
         cleanupNotifications();
@@ -530,6 +536,7 @@ public class NotificationShotsTest {
                 long startedAt = System.currentTimeMillis();
                 SystemClock.sleep(1500);
                 check(hasCommand(WorkoutMirror.C_START, "e0s3", null), "the pill started set 3 on the keyguard");
+                startedAt = Math.max(startedAt, commandAt(WorkoutMirror.C_START, "e0s3"));
                 check(setsLogged() == before && WorkoutMirror.WORKING.equals(phaseNow()), "set 3 is under way, nothing logged (" + phaseNow() + ")");
                 UiObject2 again = device.wait(androidx.test.uiautomator.Until.findObject(By.res(ctx.getPackageName(), "ws_pill_box")), 4000);
                 UiObject2 doneLabel = again != null ? again.findObject(By.res(ctx.getPackageName(), "ws_pill")) : null;
@@ -649,6 +656,7 @@ public class NotificationShotsTest {
         long startedAt = System.currentTimeMillis();
         SystemClock.sleep(1200);
         check(hasCommand(WorkoutMirror.C_START, "e0s3", null), "set 3 started");
+        startedAt = Math.max(startedAt, commandAt(WorkoutMirror.C_START, "e0s3"));
         long wait = startedAt + 3_500L - System.currentTimeMillis();
         if (wait > 0) SystemClock.sleep(wait);
         check(pressInShade(ongoingTitle(), label), "pressed " + printable(label));
@@ -684,6 +692,7 @@ public class NotificationShotsTest {
         long startedAt = System.currentTimeMillis();
         SystemClock.sleep(1200);
         check(hasCommand(WorkoutMirror.C_START, "e0s3", null), "start of set 3 queued");
+        startedAt = Math.max(startedAt, commandAt(WorkoutMirror.C_START, "e0s3"));
         check(setsLogged() == base && WorkoutMirror.WORKING.equals(phaseNow()), "set 3 under way, nothing logged (" + setsLogged() + ", " + phaseNow() + ")");
         offered = pillText(ongoingTitle());
         check(offered.equals(string("ws_pill_log", 3)), "in set 3: the pill ends it (" + printable(offered) + ")");
@@ -693,6 +702,7 @@ public class NotificationShotsTest {
         long loggedAt = System.currentTimeMillis();
         SystemClock.sleep(1200);
         check(setsLogged() == base + 1, "start then done logs exactly one set (" + base + " → " + setsLogged() + ")");
+        loggedAt = Math.max(loggedAt, commandAt(WorkoutMirror.C_LOG, "e0s3"));
         check("e0s3".equals(loggedSetId()) && "e0s4".equals(cursorSetId()) && WorkoutMirror.REST.equals(phaseNow()), "set 3 logged, the rest before set 4 runs (" + loggedSetId() + ", " + cursorSetId() + ", " + phaseNow() + ")");
         offered = pillText(ongoingTitle());
         check(offered.equals(string("ws_pill_start", 4)), "REST: the pill starts set 4, no undo (" + printable(offered) + ")");
@@ -706,6 +716,7 @@ public class NotificationShotsTest {
         note("double tap in REST: queue " + countCommands(WorkoutMirror.C_START) + " START, " + countCommands(WorkoutMirror.C_LOG) + " LOG (every press is queued)");
         check(setsLogged() == base + 1, "a double tap 300 ms apart logs nothing (" + setsLogged() + ")");
         check("e0s4".equals(cursorSetId()) && WorkoutMirror.WORKING.equals(phaseNow()), "the first tap started set 4 (" + cursorSetId() + ", " + phaseNow() + ")");
+        tappedAt = Math.max(tappedAt, commandAt(WorkoutMirror.C_START, "e0s4"));
         // (c)
         wait = tappedAt + 3_500L - System.currentTimeMillis();
         if (wait > 0) SystemClock.sleep(wait);
@@ -771,6 +782,8 @@ public class NotificationShotsTest {
         String sid = sessionId();
         int base = setsLogged();
         PendingIntent oldPill = WorkoutNotifications.command(ctx, new WorkoutCopy.Action(WorkoutCopy.K_LOG, "", WorkoutCopy.REQ_PILL, WorkoutMirror.C_LOG, "e0s3", null, null, null, false), sid);
+        // 3.0.1: the REST card's own pill, "▶ סט 3", as a card shown before the watch's log would send it
+        PendingIntent oldStart = WorkoutNotifications.command(ctx, new WorkoutCopy.Action(WorkoutCopy.K_START, "", WorkoutCopy.REQ_PILL, WorkoutMirror.C_START, "e0s3", null, null, null, false), sid);
         WorkoutSession.press(ctx, WorkoutMirror.C_LOG, null, "e0s3", null, null, false, WorkoutMirror.SRC_WATCH, sid);
         check(setsLogged() == base + 1, "the watch logged set 3");
         SystemClock.sleep(2500); // past the 2 s double-tap guard: the set id alone must stop it
@@ -780,6 +793,9 @@ public class NotificationShotsTest {
         check(hasCommand(WorkoutMirror.C_LOG, "e0s3", null), "the watch's LOG is queued");
         check(setsLogged() == base + 1, "one log only (" + base + " → " + setsLogged() + ")");
         check("e0s3".equals(loggedSetId()) && "e0s4".equals(cursorSetId()), "set 3 logged, set 4 next (" + loggedSetId() + ", " + cursorSetId() + ")");
+        oldStart.send();
+        SystemClock.sleep(1500);
+        check(WorkoutMirror.REST.equals(phaseNow()) && "e0s4".equals(cursorSetId()) && setsLogged() == base + 1, "the stale start of set 3 starts nothing (" + phaseNow() + ", " + cursorSetId() + ")");
         captureAll(ongoingTitle(), false);
         verdict();
     }
@@ -1146,6 +1162,19 @@ public class NotificationShotsTest {
             return true;
         }
         return false;
+    }
+
+    /**
+     * When the newest queued {@code c} for {@code id} was pressed (its "at", the receiver's clock), or
+     * -1. The guards count from it, so a wait measured from it does not depend on broadcast latency.
+     */
+    private static long commandAt(String c, String id) {
+        JSONArray a = commands();
+        for (int i = a.length() - 1; i >= 0; i--) {
+            JSONObject o = a.optJSONObject(i);
+            if (o != null && c.equals(o.optString("c")) && id.equals(o.optString("id"))) return o.optLong("at", -1L);
+        }
+        return -1L;
     }
 
     private static int countCommands(String c) {
