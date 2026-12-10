@@ -57,7 +57,7 @@ const MUTATIONS = [
   ['source/MainDelegate.mc', '_s.press(ButtonMap.B_DOWN)', '_s.press()'],
   ['source/Session.mc', 'ButtonMap.cmd(button, phase, overtime(now), oneTap, autoPace)', 'ButtonMap.cmd(button, phase, overtime(now), oneTap)'],
   ['source/Link.mc', 'rec.onHrSent(ok)', 'rec.onHrSent()'],
-  ['source/MainView.mc', 'Ui.startCue(dc, Ui.ACCENT)', 'Ui.startCue(dc)'],
+  ['source/MainView.mc', 'Ui.startCue(dc, cue)', 'Ui.startCue(dc)'],
   // The recording (V3-SPEC §5.6, §7.1, §7.2)
   ['source/Recorder.mc', 's.start(); // heal', 's.stop(); // heal'],
   ['source/Recorder.mc', 'ok = save ? s.save() : s.discard();', 'ok = true;'],

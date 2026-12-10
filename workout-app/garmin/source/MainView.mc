@@ -126,11 +126,12 @@ class MainView extends WatchUi.View {
         }
 
         Ui.menuSign(dc, sign, Ui.INK2);
+        var cue = s.startHintDim(now) ? Ui.INK3 : Ui.ACCENT; // D38: "Done" waits out the 3 s guard
         if (screen == S_HINT || label.length() > 0) {
-            Ui.startCue(dc, Ui.ACCENT);
+            Ui.startCue(dc, cue);
         }
         if (label.length() > 0) {
-            Ui.startLabel(dc, label, lbox, Ui.ACCENT);
+            Ui.startLabel(dc, label, lbox, cue);
         }
         if (s.recording()) {
             drawRecDot(dc);
@@ -249,7 +250,7 @@ class MainView extends WatchUi.View {
         var s = _s;
         var t = s.txt;
         var r = textR(false);
-        topLine(dc, now, r, t.setLabel + " " + fraction(s.setNo, s.setCount), Ui.INK2);
+        topLine(dc, now, r, s.setNo > 0 ? t.setLabel + " " + fraction(s.setNo, s.setCount) : "", Ui.INK2);
         // The whole name, never cut: one line when SMALL fits (a taller font has
         // less room, so MEDIUM cannot fit when SMALL does not), else two lines.
         var yn = y(0.31);
@@ -294,9 +295,9 @@ class MainView extends WatchUi.View {
         drawRing(dc, s.restFrac(now));
         var r = textR(true);
         topLine(dc, now, r, t.restLabel, Ui.INK3);
-        // The last 10 s turn yellow; no buzz (one per rest, at 0).
+        // The last 10 s turn yellow; no buzz (one per rest, at 0). "--" until the phone sends it.
         var left = s.restShown(now);
-        Ui.line(dc, _cx, y(0.33), r, Ui.clock(left), _fRestClock, left <= 10 ? Ui.ACCENT : Ui.INK);
+        Ui.line(dc, _cx, y(0.33), r, left < 0 ? "--" : Ui.clock(left), _fRestClock, left >= 0 && left <= 10 ? Ui.ACCENT : Ui.INK);
         drawBadges(dc, y(0.475), s.isPr, s.heartRate(now));
         editLine(dc, y(0.57), r, s.loggedLine(), _fTiny, s.repsEditable());
         Ui.line(dc, _cx, y(0.665), r, s.nextLine(), _fTiny, Ui.INK);
