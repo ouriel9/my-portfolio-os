@@ -30,12 +30,18 @@
  *    its hold like TAP. A LOG naming another set than the cursor's, or within LOG_GUARD_MS of the
  *    last log, does nothing (a stale or bouncy surface can do nothing worse than nothing).
  *  - 3.0.1 (§2.6): the phone's card and the app's focus screen work in two taps, start then done
- *    (TAP {setId, source} then LOG {setId, source}); the watch's START stays the one-press LOG. Two
- *    guards keep a bouncy double tap on the big button from doing two steps, both for the card and
- *    the app only (`isTapSource`; the watch, the media button and the auto edges are exempt):
- *    a start within START_GUARD_MS of the last log does nothing, and a set that started less than
- *    SET_GUARD_MS ago is not ended (LOG or TAP in working). Auto pace keeps LOG_GUARD_MS for its
- *    Skip (`endGuardMs`): it is not the start-then-done cycle.
+ *    (TAP {setId, source} then LOG {setId, source}). Two guards keep a bouncy double tap on the big
+ *    button from doing two steps, both for the card and the app only (`isTapSource`; the watch,
+ *    the media button and the auto edges are exempt): a start within START_GUARD_MS of the last log
+ *    does nothing, and a set that started less than SET_GUARD_MS ago is not ended (LOG or TAP in
+ *    working). Auto pace keeps LOG_GUARD_MS for its Skip (`endGuardMs`): it is not the
+ *    start-then-done cycle.
+ *  - D38, watch sync v4: the watch's START is the same two taps (start, then done: TAP {setId},
+ *    then LOG {setId}); its one-press LOG moved to its menu ("Set N already done"). The watch
+ *    measures the 3 s / 2 s guards on its own screen and marks its commands `wg`: a `wg` event
+ *    skips START_GUARD_MS, SET_GUARD_MS, LOG_GUARD_MS, the end guard and UNDO_GUARD_MS, and keeps
+ *    its set binding and phase checks (those are not guards). UNDO {setId, uk: 'start'} ("Cancel
+ *    set N") undoes only the START of that set; END_REST {setId} ends only the rest before that set.
  *  - SET_NEXT {setId?, reps?, weightKg?}: the GO target of the cursor set. In rest it goes to
  *    `cursor.next` (pendingReps / pendingWeight hold the LOGGED set's values there); in ready /
  *    working it edits the pending values. An edit, never an undo step.
@@ -330,6 +336,11 @@ export interface FocusUndoEntry {
   at?: number
   /** v3: where the LOG that made this entry came from (only on entries that logged a set). */
   source?: LogSource
+  /**
+   * D38 (sync v4): the set this transition STARTED (a TAP from ready / rest). UNDO {setId, uk:
+   * 'start'} pops only such an entry of that set. Absent on every other entry and in older states.
+   */
+  start?: string
 }
 
 export interface FocusState {
@@ -371,6 +382,9 @@ export const UNDO_LIMIT = 30
  *  - autoEnd / autoStart (phase 4): AUTO 'end' / 'start' of the set `id` (the watch's ae / as)
  * v3: `reps`, `adjustRest` and `undo` may name their set with `id` (reps / undo: the logged set;
  * adjustRest: the cursor set); a command naming another set does nothing.
+ * D38 (sync v4, from the watch's `cs` list): `endRest` may name the cursor set with `id` (another
+ * set: nothing); `undo` with `uk: 'start'` undoes the start of the set `id` (the watch's "Cancel
+ * set"); `wg: 1` marks a command whose guards the watch already enforced on its own screen.
  */
 export type NativeCommandName =
   | 'start'
@@ -407,6 +421,14 @@ export interface NativeCommand {
   w?: number | null
   /** `setHold` from the watch: the phase the +10 s was meant for ('w' hold, 'r' countdown; V3-CONTRACTS §14.2). */
   ph?: 'w' | 'r'
+  /**
+   * D38 (sync v4): the watch measured the 3 s / 2 s guards on its own screen, so the reducer skips
+   * START_GUARD_MS, SET_GUARD_MS, LOG_GUARD_MS, the end guard and UNDO_GUARD_MS. The set binding
+   * and the phase checks stay. Absent from every other surface and from an older watch.
+   */
+  wg?: 1
+  /** D38 (sync v4) `undo`: 'start' undoes the start of the set `id` only ("Cancel set N"). */
+  uk?: 'start'
 }
 
 /** 3.0.1: the surfaces the two-tap guards apply to (the phone's card and the app; never the watch). */
@@ -425,13 +447,16 @@ export type FocusEvent =
    * `setId` / `source` (3.0.1): the set the surface showed (another set: no-op) and where the press
    * came from (the card or the app: START_GUARD_MS and SET_GUARD_MS apply). Both optional.
    */
-  | { type: 'TAP'; at: number; setId?: string; source?: LogSource }
+  | { type: 'TAP'; at: number; setId?: string; source?: LogSource; wg?: 1 }
   /** v3: one action per set (§2.5). `setId`: the set the surface showed (the app may omit it). */
-  | { type: 'LOG'; at: number; setId?: string; reps?: number; source?: LogSource }
+  | { type: 'LOG'; at: number; setId?: string; reps?: number; source?: LogSource; wg?: 1 }
   /** v3: the GO target of the cursor set (absolute values; an edit, never an undo step). */
   | { type: 'SET_NEXT'; at: number; setId?: string; reps?: number | null; weightKg?: number | null }
-  /** `setId` (v3): only if the newest undo entry logged that set, and not within UNDO_GUARD_MS. */
-  | { type: 'UNDO'; at: number; setId?: string }
+  /**
+   * `setId` (v3): only if the newest undo entry logged that set, and not within UNDO_GUARD_MS.
+   * D38: `uk: 'start'` only if the newest entry STARTED that set (and logged nothing); `wg`: no guard.
+   */
+  | { type: 'UNDO'; at: number; setId?: string; uk?: 'start'; wg?: 1 }
   /** `setId` (v3): the set whose values it edits (rest: the logged set; else the cursor set). */
   | { type: 'SET_REPS'; reps: number | null; at: number; setId?: string }
   | { type: 'SET_WEIGHT'; weightKg: number | null; at: number }
@@ -446,7 +471,8 @@ export type FocusEvent =
   | { type: 'REOPEN'; at: number; setId: string }
   /** `setId` (v3): the cursor set the surface showed. */
   | { type: 'ADJUST_REST'; deltaSec: number; at: number; setId?: string }
-  | { type: 'END_REST'; at: number }
+  /** `setId` (D38): only while the cursor is that set (the watch's End rest names the set it showed). */
+  | { type: 'END_REST'; at: number; setId?: string }
   | { type: 'FINISH'; at: number }
   /** Replays queued native commands in order (each with its own time); `at` = drain time. */
   | { type: 'NATIVE'; commands: readonly NativeCommand[]; at: number }
@@ -884,7 +910,7 @@ function tap(plan: FocusPlan, state: FocusState, at: number): FocusResult {
       pendingWeight: v.weightKg,
     }
     const quiet = isAutoSet(plan, set)
-    return commit(state, { cursor, status: state.status, carry: state.carry }, c.phase === 'rest' && !quiet ? [{ type: 'stopRest' }] : [], { logged: [] }, at)
+    return commit(state, { cursor, status: state.status, carry: state.carry }, c.phase === 'rest' && !quiet ? [{ type: 'stopRest' }] : [], { logged: [], start: set.setId }, at)
   }
 
   // working → log the set → rest / done
@@ -896,12 +922,13 @@ function tap(plan: FocusPlan, state: FocusState, at: number): FocusResult {
  * TAP as an event (3.0.1, §2.6): the start-then-done cycle of the card and the app. A TAP naming
  * another set than the cursor's does nothing; from the card or the app, a start within
  * START_GUARD_MS of the last log and an end within SET_GUARD_MS of the set's start do nothing.
+ * `wg` (D38): the watch enforced the guards on its own screen; the set binding stays.
  * The auto edges call `tap` directly and never pass through here.
  */
 function tapEvent(plan: FocusPlan, state: FocusState, ev: Extract<FocusEvent, { type: 'TAP' }>): FocusResult {
   const c = state.cursor
   if (ev.setId != null && ev.setId !== c.setId) return NOOP(state)
-  if (isTapSource(ev.source)) {
+  if (isTapSource(ev.source) && !ev.wg) {
     if ((c.phase === 'ready' || c.phase === 'rest') && state.lastLogAt != null && ev.at - state.lastLogAt < START_GUARD_MS) return NOOP(state)
     if (c.phase === 'working' && ev.at - c.phaseStartedAt < endGuardMs(plan, currentSet(plan, state), ev.source)) return NOOP(state)
   }
@@ -950,21 +977,21 @@ function logNow(
   return commit(state, { cursor, status, carry, lastLogAt: at }, effects, logged, at)
 }
 
-/** LOG (§2.5): the first matching row of the table wins. */
+/** LOG (§2.5): the first matching row of the table wins. `wg` (D38) skips the guards (rows 3 and 4). */
 function log(plan: FocusPlan, state: FocusState, ev: Extract<FocusEvent, { type: 'LOG' }>): FocusResult {
   const c = state.cursor
   const set = currentSet(plan, state)
   const at = ev.at
   if (c.phase === 'done' || !set) return NOOP(state) // 1
   if (ev.setId != null && ev.setId !== c.setId) return NOOP(state) // 2: a stale surface
-  if (state.lastLogAt != null && at - state.lastLogAt < LOG_GUARD_MS) return NOOP(state) // 3: double tap
+  if (!ev.wg && state.lastLogAt != null && at - state.lastLogAt < LOG_GUARD_MS) return NOOP(state) // 3: double tap
   const ex = plan.exercises[set.exerciseIndex]
   const reps = ev.reps != null && Number.isFinite(ev.reps) ? Math.max(0, Math.round(ev.reps)) : null
   if (c.phase === 'working') {
     // 4: ends the set like TAP. No set (or hold) is shorter than the guard: a second press on a
     // surface that showed the same set (the hold's start, then its end) does nothing. The card and
     // the app put "done" where "start" was, so their guard is longer (SET_GUARD_MS; not in auto pace).
-    if (at - c.phaseStartedAt < endGuardMs(plan, set, ev.source)) return NOOP(state)
+    if (!ev.wg && at - c.phaseStartedAt < endGuardMs(plan, set, ev.source)) return NOOP(state)
     const values = logValues(ex, c, at)
     if (reps != null && ex.logType !== 'duration') values.reps = reps
     return logNow(plan, state, set, values, at, c.phaseStartedAt, ev.source ?? null, [])
@@ -991,16 +1018,18 @@ function setNext(plan: FocusPlan, state: FocusState, ev: Extract<FocusEvent, { t
   return { state: { ...state, cursor: { ...c, next }, rev: state.rev + 1, updatedAt: ev.at }, effects: [] }
 }
 
-function undo(plan: FocusPlan, state: FocusState, at: number, setId?: string): FocusResult {
+function undo(plan: FocusPlan, state: FocusState, ev: Extract<FocusEvent, { type: 'UNDO' }>): FocusResult {
+  const { at, setId } = ev
   const entry = state.history[state.history.length - 1]
   if (!entry) return NOOP(state)
   if (setId != null) {
     // The card's undo names the set it shows as logged: only that log, and not the second tap of
-    // a bouncy double tap on ✓ that lands on the undo pill replacing it.
-    if (!entry.logged.includes(setId)) return NOOP(state)
+    // a bouncy double tap on ✓ that lands on the undo pill replacing it. D38: the watch's "Cancel
+    // set N" names the set it showed running: only the START of that set.
+    if (ev.uk === 'start' ? entry.start !== setId || entry.logged.length > 0 : !entry.logged.includes(setId)) return NOOP(state)
     const loggedAt = entry.at ?? state.lastLogAt
-    if (loggedAt != null && at - loggedAt < UNDO_GUARD_MS) return NOOP(state)
-  }
+    if (!ev.wg && loggedAt != null && at - loggedAt < UNDO_GUARD_MS) return NOOP(state)
+  } else if (ev.uk === 'start') return NOOP(state)
   const effects: FocusEffect[] = []
   // The values from before the log, not the plan's current draft: once the log has landed that
   // holds the logged (or corrected) values.
@@ -1096,9 +1125,9 @@ function adjustRest(plan: FocusPlan, state: FocusState, deltaSec: number, at: nu
   return { state: { ...state, cursor, rev: state.rev + 1, updatedAt: at }, effects }
 }
 
-function endRest(plan: FocusPlan, state: FocusState, at: number): FocusResult {
+function endRest(plan: FocusPlan, state: FocusState, at: number, setId?: string): FocusResult {
   const c = state.cursor
-  if (c.phase !== 'rest' || (c.restEndsAt ?? 0) <= at) return NOOP(state)
+  if (c.phase !== 'rest' || (c.restEndsAt ?? 0) <= at || (setId != null && setId !== c.setId)) return NOOP(state)
   return { state: { ...state, cursor: { ...c, restEndsAt: at }, rev: state.rev + 1, updatedAt: at }, effects: isQuietRest(plan, state) ? [] : [{ type: 'stopRest' }] }
 }
 
@@ -1185,10 +1214,16 @@ export function nativeToEvent(cmd: NativeCommand, phase: FocusPhase): Exclude<Fo
       if (cmd.c === 'start' ? phase !== 'ready' && phase !== 'rest' : phase !== 'working') return null
       const ev: Extract<FocusEvent, { type: 'TAP' }> = { type: 'TAP', at, source: cmd.source }
       if (cmd.id != null) ev.setId = cmd.id
+      if (cmd.wg) ev.wg = 1
       return ev
     }
-    case 'undo':
-      return cmd.id != null ? { type: 'UNDO', at, setId: cmd.id } : { type: 'UNDO', at }
+    case 'undo': {
+      const ev: Extract<FocusEvent, { type: 'UNDO' }> = { type: 'UNDO', at }
+      if (cmd.id != null) ev.setId = cmd.id
+      if (cmd.uk === 'start') ev.uk = 'start'
+      if (cmd.wg) ev.wg = 1
+      return ev
+    }
     case 'reps':
       return cmd.v == null ? null : cmd.id != null ? { type: 'SET_REPS', reps: cmd.v, at, setId: cmd.id } : { type: 'SET_REPS', reps: cmd.v, at }
     case 'weight':
@@ -1199,6 +1234,7 @@ export function nativeToEvent(cmd: NativeCommand, phase: FocusPhase): Exclude<Fo
       const ev: Extract<FocusEvent, { type: 'LOG' }> = { type: 'LOG', at, source: cmd.source }
       if (cmd.id != null) ev.setId = cmd.id
       if (cmd.r != null) ev.reps = cmd.r
+      if (cmd.wg) ev.wg = 1
       return ev
     }
     case 'next': {
@@ -1210,7 +1246,7 @@ export function nativeToEvent(cmd: NativeCommand, phase: FocusPhase): Exclude<Fo
       return ev
     }
     case 'endRest':
-      return { type: 'END_REST', at }
+      return cmd.id != null ? { type: 'END_REST', at, setId: cmd.id } : { type: 'END_REST', at }
     case 'skipSet':
       return { type: 'SKIP_SET', at }
     case 'skipExercise':
@@ -1269,7 +1305,7 @@ export function focusReducer(plan: FocusPlan, state: FocusState, event: FocusEve
     case 'SET_NEXT':
       return setNext(plan, state, event)
     case 'UNDO':
-      return undo(plan, state, event.at, event.setId)
+      return undo(plan, state, event)
     case 'SET_REPS':
       return setValue(plan, state, { reps: event.reps }, event.at, event.setId)
     case 'SET_WEIGHT':
@@ -1285,7 +1321,7 @@ export function focusReducer(plan: FocusPlan, state: FocusState, event: FocusEve
     case 'ADJUST_REST':
       return adjustRest(plan, state, event.deltaSec, event.at, event.setId)
     case 'END_REST':
-      return endRest(plan, state, event.at)
+      return endRest(plan, state, event.at, event.setId)
     case 'FINISH':
       return finish(plan, state, event.at)
     case 'NATIVE':
