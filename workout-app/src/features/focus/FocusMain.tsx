@@ -20,7 +20,7 @@
  * Every zone keeps its place; on a short screen the shrink order of §3.1 applies and nothing
  * scrolls. The display state is the same `liveView` the card and the watch show.
  */
-import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
 import { navigate as hashNavigate } from 'wouter/use-hash-location'
 import { useLatestBodyweight } from '@/app/hooks'
@@ -32,6 +32,7 @@ import { FALLBACK_KG } from '@/core/heartRate'
 import { traitsOf } from '@/core/stats'
 import type { Session } from '@/core/types'
 import { useExerciseLookup, useSelectableExercises } from '@/data/library'
+import { hasClip } from '@/demo3d/clip-ids'
 import { ActivitySheet } from '@/features/activities/components/ActivitySheet'
 import { ExercisePickerSheet } from '@/features/exercises/components/ExercisePickerSheet'
 import { startStretchSession } from '@/features/stretching/startStretch'
@@ -65,7 +66,7 @@ import { stretchRunStrings } from './stretch/strings'
 import { ClockHero, LoadHero } from './components/Hero'
 import { Load } from './components/Load'
 import { LoggedCard } from './components/LoggedCard'
-import { ExerciseBlock, LiveRegion, NARROW_PX, ProgressTicks, RestPills, StateLabel, TimeBar, useViewport, type LabelTone } from './components/parts'
+import { DemoButton, ExerciseBlock, LiveRegion, NARROW_PX, ProgressTicks, RestPills, StateLabel, TimeBar, useViewport, type LabelTone } from './components/parts'
 import { PlausibilitySheet, type PlausibilityAsk } from './components/PlausibilitySheet'
 import { RecoveryRow } from './components/RecoveryRow'
 import { SamsungTip } from './components/SamsungTip'
@@ -88,6 +89,9 @@ type Plaus = { ask: PlausibilityAsk; apply: (v: number) => void; edit: () => voi
 
 /** The smart screen-awake window after any tap (§3.9). */
 const TAP_AWAKE_MS = 10_000
+
+/** The 3D viewer and its panels load on the first tap on "Demo", never with the workout screen. */
+const DemoSheet = lazy(() => import('./components/DemoSheet'))
 
 export function FocusMain({ session, c }: { session: Session; c: FocusController }) {
   const t = useStrings(focusStrings)
@@ -135,7 +139,10 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
   const [adjust, setAdjust] = useState<Adjust>(null)
   const [plaus, setPlaus] = useState<Plaus>(null)
   const [effort, setEffort] = useState(false)
-  const sheetOpen = menu || jump || finish || cardio || replace || search || effort || adjust != null || plaus != null
+  // The demo sheet (3.0.1): a look, not a step. Mounted on the first tap (its code is a lazy chunk), kept after for the close animation.
+  const [demo, setDemo] = useState(false)
+  const [demoLoaded, setDemoLoaded] = useState(false)
+  const sheetOpen = demo || menu || jump || finish || cardio || replace || search || effort || adjust != null || plaus != null
 
   /* ── screen awake (§3.9): smart = holds, sheets and 10 s after a tap; always; off ── */
   const [tapAt, setTapAt] = useState(0)
@@ -402,7 +409,18 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
             ) : (
               <ExerciseBlock name={L.text(ex.name)} set={s.set} plan={plan} state={state} narrow={narrow} lastSetPill={s.kind === 'go' && s.lv.lastSet} />
             )}
-            <StateLabel tone={tone} extra={labelExtra} />
+            <div className="flex shrink-0 items-center gap-2">
+              <StateLabel tone={tone} extra={labelExtra} />
+              {info && hasClip(info.ex.animation) && (
+                <DemoButton
+                  name={L.text(ex.name)}
+                  onOpen={() => {
+                    setDemoLoaded(true)
+                    setDemo(true)
+                  }}
+                />
+              )}
+            </div>
             {station && (
               <StationCard
                 name={L.text(ex.name)}
@@ -581,6 +599,11 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
         onChoose={(v) => plaus?.apply(v)}
         onEdit={() => plaus?.edit()}
       />
+      {demoLoaded && s.set && ex && (
+        <Suspense fallback={null}>
+          <DemoSheet open={demo && !done} onOpenChange={setDemo} exerciseId={ex.exerciseId} name={L.text(ex.name)} />
+        </Suspense>
+      )}
       <SamsungTip />
     </div>
   )

@@ -60,10 +60,14 @@ const initialStatus = (clipId: string | null): ViewerStatus =>
 export interface TechniqueViewerProps {
   exercise: ExerciseDef
   compact?: boolean
+  /** A square frame (the focus demo sheet): the figure gets the room a lying or reaching pose needs. */
+  tall?: boolean
+  /** Shown after the camera and mode controls, before the long muscle list (the focus demo sheet's cues). */
+  below?: ReactNode
   className?: string
 }
 
-export function TechniqueViewer({ exercise, compact, className }: TechniqueViewerProps) {
+export function TechniqueViewer({ exercise, compact, tall, below, className }: TechniqueViewerProps) {
   const t = useStrings(exStrings)
   const c = useStrings(common)
   const ta = useStrings(anatomyStrings)
@@ -152,7 +156,7 @@ export function TechniqueViewer({ exercise, compact, className }: TechniqueViewe
         onPointerCancel={() => (drag.current = null)}
         className={cn(
           'relative isolate w-full overflow-hidden rounded-lg bg-surface light:bg-sunk',
-          compact ? 'aspect-[16/10]' : 'aspect-[4/3]',
+          tall ? 'aspect-square' : compact ? 'aspect-[16/10]' : 'aspect-[4/3]',
         )}
       >
         {mounted && status !== 'error' && status !== 'none' && (
@@ -335,6 +339,8 @@ export function TechniqueViewer({ exercise, compact, className }: TechniqueViewe
           options={PRESETS.map((p) => ({ value: p, label: t.presets[p], ariaLabel: t.presetAria[p] }))}
         />
       )}
+
+      {below}
 
       {mode === 'clay' || status === 'error' || status === 'none' ? (
         <MuscleLegend exercise={exercise} compact={compact} labels={{ primary: t.primary, secondary: t.secondary, title: t.musclesLabel }} muscles={c.muscles} />

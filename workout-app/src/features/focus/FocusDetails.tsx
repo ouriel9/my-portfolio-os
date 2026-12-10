@@ -1,6 +1,6 @@
 /**
  * Focus details (#/focus/details): everything about the current exercise that does not fit the
- * main screen — technique cues ("?" explains each), the setup card with the lifter's own numbers,
+ * main screen — the 3D demo, technique cues ("?" explains each), the setup card with the lifter's own numbers,
  * this exercise's sets (any of them editable), the last sessions, notes, and replacing the
  * exercise (the classic swap: logged sets stay with the old exercise). Back returns to the set.
  */
@@ -12,8 +12,10 @@ import { replaceSessionExercise } from '@/core/repo'
 import type { Session } from '@/core/types'
 import { useExerciseLookup } from '@/data/library'
 import { ExercisePickerSheet } from '@/features/exercises/components/ExercisePickerSheet'
+import { hasClip } from '@/demo3d/clip-ids'
 import { hasCues, RichCues } from '@/features/exercises/components/RichCues'
 import { SetupCardView } from '@/features/exercises/components/SetupCardView'
+import { TechniqueViewer } from '@/features/exercises/components/TechniqueViewer'
 import { SetupSheet } from '@/features/workout/components/Sheets'
 import { fmtDate, useL, useLocale, useStrings } from '@/i18n'
 import { Button } from '@/ui/Button'
@@ -76,6 +78,15 @@ export function FocusDetails({ session, c }: { session: Session; c: FocusControl
   return (
     <div className="flex flex-col pb-[calc(var(--safe-bottom)+2rem)]" data-focus-details="">
       <PageHeader title={name} subtitle={t.detailsTitle} back={back} backLabel={t.back} />
+
+      {/* The 3D movement first (3.0.1): the main screen's "Demo" button shows the same viewer in a sheet. */}
+      {hasClip(info.ex.animation) && (
+        <Section title={t.demo} gutter>
+          <div data-focus-details-demo="">
+            <TechniqueViewer exercise={info.ex} />
+          </div>
+        </Section>
+      )}
 
       {/* A custom exercise has no cues: no bare "Technique" heading over nothing. */}
       {hasCues(exercise.exerciseId) && (

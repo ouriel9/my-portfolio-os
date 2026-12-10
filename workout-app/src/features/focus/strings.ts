@@ -161,6 +161,9 @@ export const focusStrings = defineStrings({
     stateLast10: 'Almost time',
     stateGo: 'Go',
     stateHold: 'Hold',
+    // The demo button under the exercise name (3.0.1) and its sheet.
+    demo: 'Demo',
+    demoA11y: (name: string) => `Demo of ${name}: 3D movement`,
     stateSet: 'Set in progress',
     nextLine: 'Next: {value}',
     previousLine: 'Last time {value}',
@@ -435,6 +438,9 @@ export const focusStrings = defineStrings({
     stateLast10: 'עוד רגע',
     stateGo: 'עכשיו',
     stateHold: 'החזקה',
+    // כפתור ההדגמה מתחת לשם התרגיל (3.0.1) והגיליון שלו.
+    demo: 'הדגמה',
+    demoA11y: (name: string) => `הדגמה של ${name}: תנועה בתלת־ממד`,
     stateSet: 'סט בביצוע',
     nextLine: 'הבא: {value}',
     previousLine: 'בפעם הקודמת {value}',

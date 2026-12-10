@@ -7,7 +7,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useStrings } from '@/i18n'
 import { select } from '@/native/haptics'
 import { cn } from '@/ui/cn'
-import { HourglassMediumIcon, PlayIcon } from '@/ui/icons'
+import { HourglassMediumIcon, PersonSimpleTaiChiIcon, PlayIcon } from '@/ui/icons'
 import { Num } from '@/ui/Num'
 import { tpl } from '@/features/workout/tpl'
 import type { FocusPlan, FocusState, PlanSet } from '../machine'
@@ -156,6 +156,32 @@ export function StateLabel({ tone, extra }: { tone: LabelTone; extra?: ReactNode
       )}
       {extra && <span className="text-[16px] leading-tight font-medium text-ink-2">{extra}</span>}
     </div>
+  )
+}
+
+/* ───────────────────────── Demo button ───────────────────────── */
+
+/**
+ * "הדגמה" (3.0.1): opens the exercise's 3D demo in a sheet. A secondary pill at the end of the
+ * state-label row, 44 px to touch but laid out as tall as the label (the negative margin spends
+ * the row's own gap), so the §3.1 shrink ladder and every number keep their place.
+ */
+export function DemoButton({ name, onOpen }: { name: string; onOpen: () => void }) {
+  const t = useStrings(focusStrings)
+  return (
+    <button
+      type="button"
+      data-demo-button=""
+      aria-label={t.demoA11y(name)}
+      onClick={() => {
+        select()
+        onOpen()
+      }}
+      className="press -my-[11px] ms-auto inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-line bg-raised px-3.5 text-[16px] leading-none font-semibold text-ink active:bg-press light:bg-surface"
+    >
+      <PersonSimpleTaiChiIcon aria-hidden size={20} weight="bold" />
+      {t.demo}
+    </button>
   )
 }
 
