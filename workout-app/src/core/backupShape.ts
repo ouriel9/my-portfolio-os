@@ -98,6 +98,38 @@ export const activityOk = withId(
     (a.importKeys == null || (Array.isArray(a.importKeys) && a.importKeys.every(str))) &&
     optRec(a.metrics),
 )
+/**
+ * Tennis on the watch (tennis-on-the-watch design §5.5): the watch's tennis fields, each checked on
+ * its own. A malformed one is dropped by `cleanV3Data` (counted), never failing the restore: the
+ * result and score the lifter typed still come back.
+ */
+const finiteRow = (v: unknown, len?: number) => Array.isArray(v) && (len == null || v.length === len) && v.every(num)
+const TENNIS_CHECKS: Record<'sets' | 'format' | 'points' | 'watch', (v: unknown) => boolean> = {
+  sets: (v) => Array.isArray(v) && v.length <= 5 && v.every((r) => finiteRow(r, 5)),
+  format: (v) => isRec(v) && (v.sets === 1 || v.sets === 3) && ['ad', 'tb', 'mtb', 'doubles'].every((k) => typeof v[k] === 'boolean') && (v.first === 'me' || v.first === 'opp'),
+  points: (v) => finiteRow(v, 2),
+  watch: (v) =>
+    isRec(v) &&
+    str(v.mid) &&
+    num(v.v) &&
+    (v.from === 'summary' || v.from === 'fit') &&
+    Array.isArray(v.parts) &&
+    v.parts.every((p) => finiteRow(p, 4)) &&
+    (v.pauses == null || (Array.isArray(v.pauses) && v.pauses.every((p) => finiteRow(p, 2)))) &&
+    (v.log == null || finiteRow(v.log)) &&
+    optNumOrNull(v.n),
+}
+
+/** The tennis fields of an activity that fail their check (none for a clean or a typed-only entry). */
+export function badTennisFields(a: Rec): Array<keyof typeof TENNIS_CHECKS | 'watchPending'> {
+  const t = a.tennis
+  if (!isRec(t)) return []
+  const out: Array<keyof typeof TENNIS_CHECKS | 'watchPending'> = []
+  for (const k of Object.keys(TENNIS_CHECKS) as Array<keyof typeof TENNIS_CHECKS>) if (t[k] != null && !TENNIS_CHECKS[k](t[k])) out.push(k)
+  if (t.watchPending != null && typeof t.watchPending !== 'boolean') out.push('watchPending')
+  return out
+}
+
 export const heartRateOk = (h: Rec) =>
   str(h.ownerId) &&
   num(h.segment) &&
@@ -150,6 +182,8 @@ export interface V3Repairs {
   droppedHeartRate: number
   /** Sessions whose `afterSessionId` pointed to no workout in the file: the link is cleared. */
   clearedAfterSession: number
+  /** Tennis activities whose watch fields (sets, format, points, the watch's match) were malformed: those fields are left out. */
+  droppedTennisFields: number
 }
 
 /** Fills what a hand-edited file may lack, and removes a null / empty `externalKey` (omit, never null). */
@@ -174,17 +208,25 @@ function tidyActivity(a: Activity): Activity {
  *    real data on its own;
  *  - a heart-rate series whose owner is missing is dropped (its `owner`, when set, says which
  *    table; a series without one may belong to either);
- *  - an orphan `Session.afterSessionId` is cleared.
+ *  - an orphan `Session.afterSessionId` is cleared;
+ *  - a tennis activity's malformed watch fields (`badTennisFields`) are left out, the activity kept.
  * Returns the same `data` object when nothing changed.
  */
 export function cleanV3Data(d: Backup['data']): { data: Backup['data']; repairs: V3Repairs } {
-  const repairs: V3Repairs = { duplicateActivities: 0, clearedActivityLinks: 0, droppedHeartRate: 0, clearedAfterSession: 0 }
+  const repairs: V3Repairs = { duplicateActivities: 0, clearedActivityLinks: 0, droppedHeartRate: 0, clearedAfterSession: 0, droppedTennisFields: 0 }
   const sessionIds = new Set(d.sessions.map((s) => s.id))
   let changed = false
 
   let activities = d.activities
   if (activities) {
-    const tidy = activities.map(tidyActivity)
+    const tidy = activities.map(tidyActivity).map((a) => {
+      const bad = badTennisFields(a as unknown as Rec)
+      if (!bad.length) return a
+      repairs.droppedTennisFields++
+      const tennis = { ...(a.tennis as Rec) }
+      for (const k of bad) delete tennis[k]
+      return { ...a, tennis } as Activity
+    })
     if (tidy.some((a, i) => a !== activities![i])) changed = true
     // externalKey → index of the row kept.
     const keep = new Map<string, number>()

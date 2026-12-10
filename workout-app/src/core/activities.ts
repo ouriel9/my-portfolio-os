@@ -9,9 +9,10 @@
  * Estimates (kcal, pace) are never stored: the catalog computes them on read.
  */
 import { db, type FormaDB } from './db'
-import { IMPORT_HC_KEY, readCursor, withDismissed } from './importCursor'
+import { IMPORT_HC_KEY, readCursor, withDismissed, withoutDismissed } from './importCursor'
 import type { MetaRow } from './migrations'
 import { uid } from './id'
+import { watchKey, watchSpanKey } from './tennisScore'
 import type { Activity, ActivitySource, HeartRateSeries, ID } from './types'
 
 /* ───────────────────────── Normalising ───────────────────────── */
@@ -163,6 +164,10 @@ export interface ActivitySnapshot {
  * dismissed keys (`import.hc`), so a later time-range re-read (an expired changes token, a restore)
  * does not bring back what the lifter deleted. A FIT key is not dismissed: picking that file again
  * is the lifter's own choice. Undo needs nothing more: a restored row is a known key again.
+ *
+ * A match kept on the watch (`tennis.watch`) also leaves `watch:<mid>` (a late summary of it is
+ * dropped) and its span `wspan:<startSec>-<endSec>` (a Health Connect record of it is skipped,
+ * tennis-on-the-watch design §5.6). `restoreActivity` takes those two back.
  */
 export async function deleteActivity(id: ID, d: FormaDB = db): Promise<ActivitySnapshot | null> {
   return d.transaction('rw', d.activities, d.heartRate, d.meta, async () => {
@@ -174,14 +179,24 @@ export async function deleteActivity(id: ID, d: FormaDB = db): Promise<ActivityS
     await d.heartRate.where('ownerId').equals(id).delete()
     await d.meta.delete(activityLiveKey(id))
     const hcKeys = [activity.externalKey, ...(activity.importKeys ?? [])].filter((k): k is string => typeof k === 'string' && k.startsWith('hc:'))
-    if (hcKeys.length) {
+    const keys = [...hcKeys, ...watchMatchKeys(activity)]
+    if (keys.length) {
       const cursor = readCursor((await d.meta.get(IMPORT_HC_KEY))?.value)
-      await d.meta.put({ key: IMPORT_HC_KEY, value: withDismissed(cursor, hcKeys), updatedAt: Date.now() })
+      await d.meta.put({ key: IMPORT_HC_KEY, value: withDismissed(cursor, keys), updatedAt: Date.now() })
     }
     const snap: ActivitySnapshot = { activity, heartRate }
     if (liveRow) snap.live = liveRow.value as LiveActivityState
     return snap
   })
+}
+
+/** The dismissal keys of a watch match: `watch:<mid>` and its span (none for any other activity). */
+function watchMatchKeys(a: Activity): string[] {
+  const w = a.tennis?.watch
+  if (!w || typeof w.mid !== 'string') return []
+  const keys = [watchKey(w.mid)]
+  if (a.endedAt != null && a.endedAt > a.startedAt) keys.push(watchSpanKey(a.startedAt / 1000, a.endedAt / 1000))
+  return keys
 }
 
 /**
@@ -199,6 +214,12 @@ export async function restoreActivity(snap: ActivitySnapshot, d: FormaDB = db): 
       await d.activities.put(normalizeActivity(snap.activity))
       if (snap.heartRate.length) await d.heartRate.bulkPut(snap.heartRate)
       if (snap.live) await d.meta.put({ key: activityLiveKey(snap.activity.id), value: snap.live, updatedAt: Date.now() })
+      // A watch match is back: its summary and its Health Connect records are welcome again.
+      const watchKeys = watchMatchKeys(snap.activity)
+      if (watchKeys.length) {
+        const row = await d.meta.get(IMPORT_HC_KEY)
+        if (row) await d.meta.put({ key: IMPORT_HC_KEY, value: withoutDismissed(readCursor(row.value), watchKeys), updatedAt: Date.now() })
+      }
       return true
     })
   } catch (e) {

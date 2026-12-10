@@ -27,6 +27,22 @@ export function readWatchSpan(key: string): { start: number; end: number } | nul
   return end > start ? { start, end } : null
 }
 
+/**
+ * The watch-metrics ids a backup restore keeps (`dropWatchMetrics({keepSids})`, design §5.6): every
+ * session id and activity id of the file, and the match id of each watch match (a match merged into
+ * an import lives under the import's id). Lines of a match whose summary has not arrived yet are
+ * native's to keep (any `tw…` id).
+ */
+export function watchMetricsKeep(sessionIds: readonly string[], activities: ReadonlyArray<{ id: string; tennis?: { watch?: { mid?: unknown } } }>): string[] {
+  const keep = new Set(sessionIds)
+  for (const a of activities) {
+    keep.add(a.id)
+    const mid = a.tennis?.watch?.mid
+    if (typeof mid === 'string') keep.add(mid)
+  }
+  return [...keep]
+}
+
 /* ───────────────────────── The score as text ───────────────────────── */
 
 /**
