@@ -787,7 +787,8 @@ export function watchEntryToNative(e: WatchEntry, plan: Pick<SessionPlan, 'steps
  * forced reply (the caller sends `withWatchSync(state, plan, result.ack, receivedAt)`).
  *  1. The run: a new `ws` resets `lastQ`, `dq` and `dseq`; the echo is the message's `t0`.
  *  2. A message for another session (`sid`): every entry is rejected, and still acknowledged.
- *  3. Entries with q > lastQ, in q order; a malformed one is rejected and counted.
+ *  3. Entries with q > lastQ, in q order, each q once (a repeat in the message is skipped); a
+ *     malformed one is rejected and counted.
  *  4. Back-dating, per entry i (R = receivedAt, epoch ms):
  *       age = max(0, t0 − pl); hi = R − age; lo = hi − WATCH_TRANSIT_MAX_MS
  *       raw = pt ≠ -1 ? startedAt + pt : hi   (a watch clock behind the phone may give pt < 0 near the start)
@@ -821,6 +822,8 @@ export function resolveWatchBatch(
   const sameSession = msg.sid === plan.sessionId
   for (const raw of fresh) {
     const q = qOf(raw)!
+    // A q repeated inside this message: handled already (each q at most once).
+    if (q <= ack.lastQ) continue
     let applied = false
     let at: number | undefined
     if (sameSession && isWatchEntry(raw)) {

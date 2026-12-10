@@ -291,6 +291,14 @@ describe('D38 sync v4 helpers (workoutSession.ts)', () => {
     expect(r.entries).toEqual([])
     expect(applied).toHaveLength(0)
   })
+
+  it('a q that appears twice in one message is handled once', () => {
+    const { h, applied } = host()
+    const r = resolveWatchBatch(plan, msg([[1, 'reps', skB1, 9, 60_000, '', 60_000], [1, 'reps', skB1, 10, 60_000, '', 60_000]], 60_000), { ack: ack(), receivedAt: T0 + 61_000 }, h)
+    expect(r.entries).toEqual([{ q: 1, applied: true, at: T0 + 60_000 }])
+    expect(applied.map((c) => c.v)).toEqual([9])
+    expect(r.ack.lastQ).toBe(1)
+  })
 })
 
 describe('snapshotGoValues', () => {
