@@ -25,7 +25,7 @@ racket sports (§4); what to do when resting or maximum HR is missing (§5); wha
 - **[design]**: a design choice of this lane, not a measured fact.
 
 Network note: pmc.ncbi.nlm.nih.gov opened directly; www.ncbi.nlm.nih.gov, mhealth.jmir.org and
-opus.lib.uts.edu.au did not resolve from this session, so those papers are known from PMC copies or
+the UTS library repository did not resolve from this session, so those papers are known from PMC copies or
 search extracts only.
 
 ---
