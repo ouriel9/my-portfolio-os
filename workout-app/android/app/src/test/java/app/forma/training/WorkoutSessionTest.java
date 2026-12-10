@@ -238,7 +238,10 @@ public class WorkoutSessionTest {
         return WorkoutSession.pressFromCard(null, WorkoutMirror.C_LOG, null, setId, null, null, false, null);
     }
 
-    /** s1: set 1 logged (REST), then set 2 logged after the rest: DONE. Two commands in the queue. */
+    /**
+     * s1: set 1 logged (REST), then set 2 logged after the rest: DONE. Two commands in the queue.
+     * Ends past the save's bounce guard (LOG_GUARD_MS after the last log), as a real Save comes.
+     */
     void walkToDone() throws Exception {
         start("s1");
         h.now += 60_000L;
@@ -246,6 +249,7 @@ public class WorkoutSessionTest {
         h.now += 100_000L;
         pressLog("s1-2");
         assertTrue("DONE card", h.calls.contains("card:done"));
+        h.now += WorkoutMirror.LOG_GUARD_MS;
     }
 
     JSONObject restore() {
@@ -386,6 +390,29 @@ public class WorkoutSessionTest {
         assertEquals(WorkoutNotifications.ID_PLACEHOLDER, fgs);
         assertNotEquals("removing the placeholder leaves the SAVED card", savedId, fgs);
         assertEquals("a live card stays the service's own", WorkoutNotifications.ID_ONGOING, WorkoutSessionService.foregroundId(false));
+    }
+
+    @Test
+    public void aBounceFromTheLastSetsDoneOntoSaveDoesNotSave() throws Exception {
+        // 3.0.1 (§2.6, §4.12): the last set's "✓ done" re-renders the pill as [שמירה] under the
+        // finger. Its bounce must not save the workout: Save waits LOG_GUARD_MS after the last log.
+        start("s1");
+        h.now += 60_000L;
+        pressLog("s1-1");
+        h.now += 100_000L;
+        pressLog("s1-2");
+        assertTrue("DONE card", h.calls.contains("card:done"));
+        h.forget();
+        h.now += 300L;
+        int fb = WorkoutSession.pressFromCard(null, WorkoutCopy.C_SAVE, null, "save", null, null, false, "s1");
+        assertEquals("a guarded press does not vibrate", WorkoutSession.FEEDBACK_NONE, fb);
+        assertEquals("not saved", 0, h.saved);
+        assertFalse(h.prefs.getBoolean("pendingSave", false));
+        assertTrue(restore().getBoolean("active"));
+        h.now += WorkoutMirror.LOG_GUARD_MS - 300L;
+        fb = WorkoutSession.pressFromCard(null, WorkoutCopy.C_SAVE, null, "save", null, null, false, "s1");
+        assertEquals(WorkoutSession.FEEDBACK_CLICK, fb);
+        assertEquals(1, h.saved);
     }
 
     @Test

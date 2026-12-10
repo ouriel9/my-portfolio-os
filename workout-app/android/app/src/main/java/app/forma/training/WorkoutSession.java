@@ -871,7 +871,11 @@ final class WorkoutSession {
             if (sessionId != null && !sessionId.isEmpty() && !sessionId.equals(mirror.plan().sessionId)) return FEEDBACK_NONE; // an earlier workout's button
             if (WorkoutCopy.C_SAVE.equals(c)) {
                 // the DONE card's [שמירה] or its dismissal (§4.12)
-                if (!WorkoutMirror.DONE.equals(mirror.state().phase)) return FEEDBACK_NONE;
+                WorkoutMirror.Snapshot st = mirror.state();
+                if (!WorkoutMirror.DONE.equals(st.phase)) return FEEDBACK_NONE;
+                // 3.0.1 (§2.6): the last set's "✓ done" puts [שמירה] under the finger; its bounce
+                // within LOG_GUARD_MS of that log saves nothing (a swipe-away still saves).
+                if (!"dismissed".equals(id) && st.lastLogAt != null && now - st.lastLogAt < WorkoutMirror.LOG_GUARD_MS) return FEEDBACK_NONE;
                 nativeSaveLocked(h, id != null ? id : "save");
                 return "dismissed".equals(id) ? FEEDBACK_NONE : FEEDBACK_CLICK;
             }

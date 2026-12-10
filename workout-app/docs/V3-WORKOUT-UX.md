@@ -457,6 +457,9 @@ rest edit the logged set. The GO screen after a rest is phase `rest`, so it need
     auto-paced hold's Skip keeps the 2 s `LOG_GUARD_MS`, as in 3.0.0 (`endGuardMs`).
   - **Start guard:** a start that arrives less than `START_GUARD_MS` = 2 s after a LOG is ignored (`TAP` in
     `ready` / `rest`).
+  - **Save guard:** after the last set, the DONE card's `[שמירה]` takes the pill's place; it does nothing
+    within `LOG_GUARD_MS` = 2 s of that log (`WorkoutSession`, §4.12). Card only: the app's DONE view puts
+    its Save elsewhere.
   - **Where.** JS: `machine.ts` (`tapEvent`, LOG row 4, `isTapSource`). Java: `WorkoutMirror` (`tapAllowed`
     for `start` / `finish`, row 3b of the log path), with the same constants. The `presses` cases of
     `liveView.json` run on both sides. The app's button is dimmed while a guard holds (`screen.ts`
@@ -1904,7 +1907,10 @@ buzz". Without earbuds the phone is silent on purpose: a speaker chime in a gym 
 
 **The native save** (`WorkoutSession.nativeSave()`), triggered by any of: the card's `[שמירה]`; the card
 being dismissed (`REQ_DONE_DISMISSED`); 10 minutes in DONE with no press and the app not visible
-(`DONE_AUTOSAVE_MS`); or the stale alarm (`STALE_SESSION_MS`, 3 h untouched, any phase).
+(`DONE_AUTOSAVE_MS`); or the stale alarm (`STALE_SESSION_MS`, 3 h untouched, any phase). 3.0.1: the last
+set's "✓ סט N בוצע" re-renders the pill as `[שמירה]` under the finger, so `[שמירה]` within `LOG_GUARD_MS`
+(2 s) of the last log does nothing and does not vibrate (the bounce guards of §2.6); a dismissal is not
+guarded.
 1. Mark `K_PENDING_SAVE`. Keep `K_PLAN`, `K_SNAP` and `K_QUEUE`.
 2. Send the watch the idle `state` with `ls` = the session and `le: 'save'` (V3 §5.2), so the watch saves its
    recording (V3 §7.1). With no set logged at all, `le: 'discard'` instead.
