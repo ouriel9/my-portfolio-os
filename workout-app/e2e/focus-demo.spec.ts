@@ -67,6 +67,44 @@ test('the viewer is also at the top of the details', async ({ page }) => {
   await expect(sections.first().locator('[data-focus-details-demo]')).toHaveCount(1)
 })
 
+test('the sheet and the details open on the whole figure (Clay) whatever mode the device remembers, and leave it alone', async ({ page }) => {
+  await startFocus(page)
+  // The device remembers the work map (it also is the default): the exercise page opens on it.
+  await page.evaluate(() => localStorage.setItem('forma.demo3d.mode', 'work'))
+  const modes = (scope: ReturnType<Page['locator']>) => scope.getByRole('group', { name: 'תצוגת הדמות' })
+
+  await demoButton(page).click()
+  const sheet = page.getByRole('dialog', { name: BENCH })
+  await expect(sheet.locator('[data-anatomy] canvas')).toBeVisible()
+  await expect(modes(sheet).getByRole('button', { name: 'חימר', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(modes(sheet).getByRole('button', { name: 'מפת עבודה', exact: true })).toHaveAttribute('aria-pressed', 'false')
+  // No work-map legend over the whole figure, and the controls still work (a pick holds for this viewer only).
+  await expect(sheet.getByRole('region', { name: 'מקרא מפת העבודה' })).toHaveCount(0)
+  await modes(sheet).getByRole('button', { name: 'שרירים', exact: true }).click()
+  await expect(modes(sheet).getByRole('button', { name: 'שרירים', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  expect(await page.evaluate(() => localStorage.getItem('forma.demo3d.mode'))).toBe('work')
+  await sheet.getByRole('button', { name: 'סגירה', exact: true }).click()
+  await expect(sheet).toBeHidden()
+
+  // Opened again it is back on the whole figure.
+  await demoButton(page).click()
+  await expect(modes(sheet).getByRole('button', { name: 'חימר', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await sheet.getByRole('button', { name: 'סגירה', exact: true }).click()
+
+  // The viewer in the details: the same.
+  await page.locator('[data-utility="details"]').click()
+  await expect(page).toHaveURL(/#\/focus\/details$/)
+  const viewer = page.locator('[data-focus-details-demo]')
+  await expect(viewer.locator('[data-anatomy] canvas')).toBeVisible()
+  await expect(modes(viewer).getByRole('button', { name: 'חימר', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  expect(await page.evaluate(() => localStorage.getItem('forma.demo3d.mode'))).toBe('work')
+
+  // The exercise page still opens on what the device remembers.
+  await page.goto('./#/exercises/barbell-bench-press')
+  await expect(page.getByRole('heading', { level: 1, name: BENCH })).toBeVisible()
+  await expect(modes(page.locator('main')).getByRole('button', { name: 'מפת עבודה', exact: true })).toHaveAttribute('aria-pressed', 'true')
+})
+
 /**
  * What would stop the Demo button from working or sitting cleanly: fewer than 44 rows that take the tap
  * (the pill is 34 px, its touch area reaches 5 px past it each way; a toast passing over is not

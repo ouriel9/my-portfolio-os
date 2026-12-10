@@ -31,6 +31,9 @@ export default function DemoSheet({
           <TechniqueViewer
             exercise={exercise}
             tall
+            // The whole figure doing the movement, whatever look the device remembers (the work map zooms in on
+            // the muscles, and the bar and hands of a bench press leave the frame at lockout).
+            openMode="clay"
             // The cues come right under the viewer's own controls, before its long muscle list.
             below={
               hasCues(exerciseId) && (

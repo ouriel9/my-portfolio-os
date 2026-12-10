@@ -83,7 +83,7 @@ export function FocusDetails({ session, c }: { session: Session; c: FocusControl
       {hasClip(info.ex.animation) && (
         <Section title={t.demo} gutter>
           <div data-focus-details-demo="">
-            <TechniqueViewer exercise={info.ex} />
+            <TechniqueViewer exercise={info.ex} openMode="clay" />
           </div>
         </Section>
       )}

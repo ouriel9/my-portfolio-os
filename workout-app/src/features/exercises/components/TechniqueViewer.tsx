@@ -30,7 +30,7 @@ import type { ViewerStatus } from './Viewer3D'
 import { useSettings } from '@/app/settings'
 import type { AnatomyHit } from '@/demo3d/anatomy/hit'
 import { anatomyStrings } from '../anatomyStrings'
-import { ANATOMY_MODES, useAnatomyMode } from '../anatomyMode'
+import { ANATOMY_MODES, useAnatomyMode, type ViewerMode } from '../anatomyMode'
 import { type RegionTarget, exerciseAnatomy, targetForTap } from '../anatomyModel'
 import { ExerciseMuscleList, RegionSheet, WorkMapLegend, rampFor } from './AnatomyPanels'
 
@@ -64,16 +64,22 @@ export interface TechniqueViewerProps {
   tall?: boolean
   /** Shown after the camera and mode controls, before the long muscle list (the focus demo sheet's cues). */
   below?: ReactNode
+  /**
+   * Open on this mode whatever mode the device remembers (the focus demo sheet and the details viewer pass
+   * 'clay': the whole figure doing the movement). The saved mode is left alone, and a mode picked in this
+   * viewer holds for this viewer only.
+   */
+  openMode?: ViewerMode
   className?: string
 }
 
-export function TechniqueViewer({ exercise, compact, tall, below, className }: TechniqueViewerProps) {
+export function TechniqueViewer({ exercise, compact, tall, below, openMode, className }: TechniqueViewerProps) {
   const t = useStrings(exStrings)
   const c = useStrings(common)
   const ta = useStrings(anatomyStrings)
   const L = useL()
   const settings = useSettings()
-  const [mode, setMode] = useAnatomyMode()
+  const [mode, setMode] = useAnatomyMode(openMode)
   const [region, setRegion] = useState<RegionTarget | null>(null)
   const reduced = useReducedMotion()
   const [frame, setFrame] = useState<HTMLDivElement | null>(null)

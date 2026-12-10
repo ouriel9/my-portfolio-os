@@ -40,12 +40,30 @@ export function writeAnatomyMode(mode: ViewerMode, s: StorageLike | null = stora
   }
 }
 
-/** The remembered mode and a setter that remembers the new one. */
-export function useAnatomyMode(): [ViewerMode, (mode: ViewerMode) => void] {
-  const [mode, setMode] = useState<ViewerMode>(() => readAnatomyMode())
-  const set = useCallback((m: ViewerMode) => {
-    setMode(m)
-    writeAnatomyMode(m)
-  }, [])
-  return [mode, set]
+/**
+ * The mode a viewer shows. A viewer that is told how to open (`openOn`: the focus demo sheet and the
+ * details viewer open on Clay, the whole figure doing the movement) shows that until the person picks
+ * a mode in it; the saved preference is neither read nor written then, so it keeps deciding how the
+ * exercise page opens. Without `openOn` the saved mode (the work map by default) decides.
+ */
+export function resolveViewerMode(openOn: ViewerMode | undefined, saved: ViewerMode, picked: ViewerMode | null): ViewerMode {
+  return openOn ? (picked ?? openOn) : saved
+}
+
+/** The mode to show and a setter. Without `openOn` the choice is remembered per device; with it, it holds for this viewer only. */
+export function useAnatomyMode(openOn?: ViewerMode): [ViewerMode, (mode: ViewerMode) => void] {
+  const [saved, setSaved] = useState<ViewerMode>(() => readAnatomyMode())
+  const [picked, setPicked] = useState<ViewerMode | null>(null)
+  const set = useCallback(
+    (m: ViewerMode) => {
+      if (openOn) {
+        setPicked(m)
+        return
+      }
+      setSaved(m)
+      writeAnatomyMode(m)
+    },
+    [openOn],
+  )
+  return [resolveViewerMode(openOn, saved, picked), set]
 }

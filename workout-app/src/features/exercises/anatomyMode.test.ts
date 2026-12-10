@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ANATOMY_MODE_KEY, DEFAULT_ANATOMY_MODE, readAnatomyMode, writeAnatomyMode } from './anatomyMode'
+import { ANATOMY_MODE_KEY, ANATOMY_MODES, DEFAULT_ANATOMY_MODE, readAnatomyMode, resolveViewerMode, writeAnatomyMode } from './anatomyMode'
 
 const memory = () => {
   const m = new Map<string, string>()
@@ -43,5 +43,19 @@ describe('viewer mode persistence', () => {
     expect(readAnatomyMode(s)).toBe('work')
     expect(readAnatomyMode(throwing)).toBe('work')
     expect(() => writeAnatomyMode('work', throwing)).not.toThrow()
+  })
+})
+
+describe('a viewer told how to open (the focus demo sheet and the details viewer)', () => {
+  it('opens on the given mode whatever the device remembers', () => {
+    for (const saved of ANATOMY_MODES) expect(resolveViewerMode('clay', saved, null), saved).toBe('clay')
+  })
+
+  it('shows the mode picked in it, for that viewer only', () => {
+    expect(resolveViewerMode('clay', 'work', 'muscles')).toBe('muscles')
+  })
+
+  it('without an opening mode the saved one decides, as on the exercise page', () => {
+    for (const saved of ANATOMY_MODES) expect(resolveViewerMode(undefined, saved, null), saved).toBe(saved)
   })
 })
