@@ -2229,3 +2229,92 @@ old 28–39 are now 31–42.
 42. **שמות המתיחות בעברית** (שלב 4).
     - הטיוטה נמצאת ב-`docs/v3-research/stretching.md` §6.1.
     - **המלצה:** לעבור עליה ולסמן שמות שלא נשמעים טבעיים.
+
+---
+
+## 18. Version 3.1.0: effort from heart rate (tennis first)
+
+The owner asked for tennis to say how hard a session was from the heart rate the watch measured, not
+only from a rating by feel. The research is in `docs/v31-research/tennis-hr-effort.md`; its section
+numbers are cited as [hr §n]. Everything here works on data the app already imports (§7.5, §7.6): no
+schema change, no new permission, nothing stored.
+
+### 18.1 What is worked out (`src/core/hrEffort.ts`, pure)
+
+- **Input:** the activity's combined heart-rate series (`combinedHeartRate`, 1 s), its moving seconds,
+  and the profile. Maximum and resting heart rate come from `zoneProfile` (§7.4): the profile's own
+  maximum first, else Tanaka from the birth year; the resting value counts only with an own maximum.
+  Health Connect gives no resting heart rate to this import (its permissions are exercise, heart rate,
+  calories, distance and speed), so the profile is the only source [hr §5].
+- **Per second:** the share of the heart-rate reserve (Karvonen) with a resting value; without one,
+  %HRR ≈ (%HRmax − 37 %) / 0.64 (Swain 1994) [hr §3.1].
+- **To CR-10:** piecewise linear through the ACSM bands on Foster's words: 0 % → 0, 30 % → 1, 40 % → 3,
+  60 % → 5, 90 % → 8, 100 % → 10 [hr §3.2]. The session's **effort** is the mean, rounded to a whole
+  0–10 value; its **load** is the unrounded mean × moving minutes, the same unit as session-RPE load.
+- **Time in zones** uses the five zones of the heart-rate chart (`zoneLowerBounds`); readings under
+  zone 1 are counted apart. Edwards' TRIMP is kept in the result for later comparisons, not shown.
+- **No effort** (`status: 'none'`, with a reason): no series (`no-hr`); under 10 minutes of readings
+  (`too-short`); readings over less than half of the moving time (`gaps`); no maximum (`no-max`).
+- **Approximate** (shown as "≈5"): the maximum is estimated from age, there is no resting value,
+  readings cover under 80 % of the time, or readings stay more than 2 bpm above the maximum for 30 s
+  or longer (the maximum looks low).
+
+### 18.2 Which activities
+
+Every finished activity with a stored series gets the effort from heart rate: tennis first, and any
+other activity with heart rate (runs, rope, imported workouts). Lifting sessions never use it for the
+weekly load: their load stays the rating by feel (§6.4).
+
+### 18.3 On screen
+
+| # | Screen | Change | he | en |
+|---|---|---|---|---|
+| 47 | Activity detail | An "Effort" group before the heart-rate card: the effort from heart rate (number, CR-10 word, zones bar easy → hard, time in zones 4–5), the rating by feel on its own row, the load with what the weekly load counts, and a footer on how it was worked out (method and values, wrist accuracy for racket sports, gaps, a maximum that looks low, the rule). Without an effort: the reason, and for tennis a row that opens the setup check | מאמץ לפי דופק · 5 · קשה · אזורים 4–5: 17 דק׳ · מאמץ לפי תחושה · לא דורג · עומס · העומס השבועי סופר את המאמץ לפי דופק · צריך דופק מרבי או שנת לידה בפרופיל. · הגדרת טניס עם דופק | Effort from heart rate · 5 · hard · Zones 4–5: 17 min · Effort by feel · Not rated · Load · Weekly load counts the heart-rate effort · Needs a maximum heart rate or a birth year in the profile. · Set up tennis with heart rate |
+| 48 | History row, activity page lists | where a rating would be: the effort from heart rate, both when both exist (never merged) | מאמץ לפי דופק 5 · מאמץ 3 (לפי דופק 5) | HR effort 5 · Effort 3 (HR 5) |
+| 49 | Progress, weekly load | the weekly load follows §18.4; a line says how much of it came from heart rate | כולל 1 שע׳ 15 דק׳ שנספרו לפי דופק | Includes 1 h 15 min counted from heart rate |
+| 50 | Settings › Watch and controls | "Tennis with heart rate": a row with a one-line status and a sheet with one line per need, each with a state word, and what to do when it is missing | טניס עם דופק · חסר דבר אחד · מוכן · משוער · חסר | Tennis with heart rate · One thing is missing · Ready · Approximate · Missing |
+
+### 18.4 The weekly load
+
+The rating by feel comes first; the effort from heart rate counts only for an activity without one
+(`countedEffort`). Reasons [hr §7.4]: session RPE is the measure the weekly load was built on (§6.4),
+in tennis it tracks heart-rate load only moderately (r ≈ 0.57–0.74 in training, Gomes 2015), and heart
+rate overstates the metabolic cost of the stop-start game (Fernandez 2006). Heart rate fills the gaps,
+so an unrated tennis session no longer leaves the week under the 80 % gate. The detail page and the
+weekly card both say which of the two counted.
+
+### 18.5 The setup check (Settings › Watch and controls › Tennis with heart rate)
+
+One line each, in this order; a missing line says what to do, and the two Spotter can fix are fixed
+in the sheet:
+
+1. Garmin Connect shares with Health Connect: the import's status (§7.5); in a browser, the FIT route.
+2. Heart rate read from Health Connect: the permission (only once connected).
+3. Tennis is added automatically: a switch on `healthConnectImport.auto`.
+4. Last imported tennis: its date and whether its heart rate arrived.
+5. Maximum heart rate: own (ready), from the birth year (approximate) or missing; opens the number sheet.
+6. Resting heart rate: own (ready) or missing (approximate); opens the number sheet.
+
+The footer recommends a chest strap for tennis [hr §4].
+
+### 18.6 Not in 3.1.0
+
+- Garmin's FIT `total_training_effect`, `total_anaerobic_training_effect` and `training_load_peak`
+  (session fields 24, 137, 168) are not read or shown: they use Firstbeat's own model and scale, and
+  Health Connect does not carry them [hr §6].
+- No resting heart rate from Health Connect (needs a new permission and a native change).
+- The mapping is the general ACSM one, not fitted to tennis; in tennis it is expected to read about one
+  point above the rating by feel [hr §3.3].
+
+### 18.7 Acceptance
+
+| # | Check | Measured by |
+|---|---|---|
+| T1 | A tennis entry with heart rate (138 ± 18 bpm, 75 min) and a profile of 60 / 190 shows "מאמץ לפי דופק 5 · קשה", the zones bar, the load and the footer with "60–190" | e2e `tennis-hr.spec.ts` |
+| T2 | History shows "מאמץ לפי דופק 5" where a rating would be; with a rating, "מאמץ 3 (לפי דופק 5)" | e2e |
+| T3 | The weekly load counts the unrated tennis from heart rate and says so; once rated by feel, the line goes | e2e |
+| T4 | The rating by feel wins the load; both values stay on screen | e2e; `activityProgress.test.ts` |
+| T5 | Without a maximum the entry says why and opens the setup check | e2e |
+| T6 | The setup check lists every need with a state word; typing the maximum and resting values turns it to "Ready" | e2e; `tennisSetup.test.ts` |
+| T7 | CR-10 anchors, monotonic mapping, Karvonen and %HRmax paths, gates (10 min, 50 %, 80 %), notes, age maximum, zones | `hrEffort.test.ts` |
+| T8 | he / en × dark / light at 360 × 640 and 412 × 915: no clipping, ranges read low–high, product names unbroken | gallery `TENNIS_SHOTS=<dir>` |
