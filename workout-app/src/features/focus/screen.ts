@@ -123,6 +123,34 @@ export function volumeDelta(now: number, before: number | null | undefined): num
 export const MAX_SHRINK = 9
 
 /**
+ * The exercise loop (V3-WORKOUT-UX §3.13): where the preview picture shows and how big. It adds no
+ * level to the shrink order; it follows it, so the ladder keeps its length and its meaning. A
+ * transition loop yields only at the very end, after every other step has had its turn: the picture
+ * is the point of a transition.
+ *   inline     GO and in a set, next to the exercise name: 48 px (tap area 48).
+ *   go-intro   GO · the first set of an exercise (not yet started): 88, 72 from level 3 (the hero
+ *              drops to 120), the inline 48 from level 5, well before level 9 where the logged card
+ *              yields: the picture never costs the screen anything the ladder keeps.
+ *   rest-next  REST · next exercise, at the start of the station card: 96 on a wide phone, 88 on a
+ *              narrow one (360–399) and from level 3, 64 at level 9 (the card's header went at 8).
+ */
+export type LoopRole = 'inline' | 'go-intro' | 'rest-next'
+
+export function loopSize(role: LoopRole, shrink: number, narrow = false): number {
+  if (role === 'inline') return 48
+  if (role === 'go-intro') return shrink < 3 ? 88 : shrink < 5 ? 72 : 48
+  return shrink < 3 && !narrow ? 96 : shrink < MAX_SHRINK ? 88 : 64
+}
+
+/** Which role the loop plays on this screen, or null when it is not shown (REST on the same exercise, DONE, no loop). */
+export function loopRole(s: Pick<FocusScreen, 'kind' | 'inSet' | 'lv'>): LoopRole | null {
+  if (s.kind === 'rest') return s.lv.nextExercise ? 'rest-next' : null
+  if (s.kind === 'go') return !s.inSet && s.lv.intro ? 'go-intro' : 'inline'
+  if (s.kind === 'hold') return 'inline'
+  return null
+}
+
+/**
  * Spoken length of a rest for the live region ("3 דקות", "1 minute 30 seconds"): whole minutes,
  * then seconds; the join word comes from the strings.
  */

@@ -11,6 +11,7 @@
  * "how to set up the machine? Details" link. GO · intro (`now`): the exercise block right above
  * already names the exercise and the set, so the card keeps only the memo chips or the link.
  */
+import type { ReactNode } from 'react'
 import type { ExerciseMemoItem, LogType } from '@/core/types'
 import { useStrings } from '@/i18n'
 import { tpl } from '@/features/workout/tpl'
@@ -34,6 +35,7 @@ export function StationCard({
   now = false,
   hint = true,
   header = true,
+  lead,
   onDetails,
 }: {
   name: string
@@ -52,6 +54,8 @@ export function StationCard({
   hint?: boolean
   /** The "הבא" header line (off when the screen is crowded; the a11y label keeps it). */
   header?: boolean
+  /** The next exercise's loop (§3.13), at the start side of the name and the set line (REST · next exercise). */
+  lead?: ReactNode
   onDetails: () => void
 }) {
   const t = useStrings(focusStrings)
@@ -61,24 +65,34 @@ export function StationCard({
     <section
       data-station-card={now ? 'now' : 'next'}
       aria-label={now ? t.setup : `${t.stationNext}: ${name}`}
-      className={cn('flex w-full shrink-0 flex-col gap-1.5 rounded-lg border border-line bg-surface px-4', now ? 'py-2' : 'py-3')}
+      className={cn('flex w-full shrink-0 flex-col gap-1.5 rounded-lg border border-line bg-surface px-4', now ? 'py-2' : lead ? 'py-2.5' : 'py-3')}
     >
       {!now && (
-        <>
-          {header && <p className="text-[15px] leading-tight font-medium text-ink-3">{t.stationNext}</p>}
-          <h2 className={cn('font-semibold text-ink [overflow-wrap:anywhere]', compact ? 'truncate text-[20px] leading-tight' : 'line-clamp-2 text-[24px] leading-[1.2]')}>{name}</h2>
-          <p className="text-[18px] leading-tight text-ink-2">
-            {setText}
-            {showValues && (
-              <>
-                <span aria-hidden className="text-ink-3">
-                  {' · '}
-                </span>
-                <Load values={values} logType={logType} perHand={perHand} />
-              </>
-            )}
-          </p>
-        </>
+        <div className={cn(lead && 'flex items-center gap-3')}>
+          {lead}
+          <div className={cn('flex flex-col gap-1.5', lead && 'min-w-0 flex-1')}>
+            {header && <p className="text-[15px] leading-tight font-medium text-ink-3">{t.stationNext}</p>}
+            <h2
+              className={cn(
+                'font-semibold text-ink [overflow-wrap:anywhere]',
+                compact ? (lead ? 'line-clamp-2 text-[20px] leading-tight' : 'truncate text-[20px] leading-tight') : 'line-clamp-2 text-[24px] leading-[1.2]',
+              )}
+            >
+              {name}
+            </h2>
+            <p className="text-[18px] leading-tight text-ink-2">
+              {setText}
+              {showValues && (
+                <>
+                  <span aria-hidden className="text-ink-3">
+                    {' · '}
+                  </span>
+                  <Load values={values} logType={logType} perHand={perHand} />
+                </>
+              )}
+            </p>
+          </div>
+        </div>
       )}
       {items.length > 0 ? (
         <ul className="mt-0.5 flex flex-wrap gap-2" aria-label={t.setup}>

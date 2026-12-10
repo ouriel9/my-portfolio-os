@@ -7,6 +7,8 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useStrings } from '@/i18n'
 import { select } from '@/native/haptics'
 import { cn } from '@/ui/cn'
+import { ExerciseLoop } from '@/demo3d/still/ExerciseLoop'
+import { exerciseLoop } from '@/demo3d/still/exerciseLoops'
 import { HourglassMediumIcon, PersonSimpleTaiChiIcon, PlayIcon } from '@/ui/icons'
 import { Num } from '@/ui/Num'
 import { tpl } from '@/features/workout/tpl'
@@ -88,6 +90,9 @@ export function SetDots({ plan, state, set }: { plan: FocusPlan; state: FocusSta
 /**
  * 412: the name (24 px, at most 2 lines) over "סט 3 מתוך 4 ●●◐○" (18 px), with the "סט אחרון" pill
  * on the last set in GO. Narrow (360): one line, the name ellipsised and the set kept.
+ * `lead` (the exercise loop, §3.13) sits at the start side, centred on the block: narrow, the block
+ * is then two lines (the name over the set) so the loop does not take the name's width; beside the big
+ * loop (`leadBig`) the name may take two lines.
  */
 export function ExerciseBlock({
   name,
@@ -96,6 +101,8 @@ export function ExerciseBlock({
   state,
   narrow,
   lastSetPill,
+  lead,
+  leadBig = false,
 }: {
   name: string
   set: PlanSet
@@ -103,12 +110,42 @@ export function ExerciseBlock({
   state: FocusState
   narrow: boolean
   lastSetPill: boolean
+  lead?: ReactNode
+  /** The loop is the big one (GO · first set): narrow, the name may take two lines beside it. */
+  leadBig?: boolean
 }) {
   const t = useStrings(focusStrings)
   const setText = tpl(set.kind === 'warmup' ? t.warmupOf : t.setOf, { n: <Num value={set.number} />, m: <Num value={set.of} /> })
   const pill = lastSetPill && (
     <span className="shrink-0 rounded-full border border-ink/40 px-2.5 py-0.5 text-[15px] leading-tight font-semibold text-ink">{t.lastSet}</span>
   )
+  if (lead && narrow)
+    return (
+      <div data-exercise-block="" data-with-loop="" className="flex min-h-12 shrink-0 items-center gap-2.5">
+        {lead}
+        <div className="flex min-w-0 flex-1 flex-col">
+          <h1 className={cn('text-[22px] leading-tight font-semibold text-ink', leadBig ? 'line-clamp-2 [overflow-wrap:anywhere]' : 'truncate')}>{name}</h1>
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="shrink-0 text-[18px] leading-tight text-ink-2">{setText}</span>
+            {pill}
+          </div>
+        </div>
+      </div>
+    )
+  if (lead)
+    return (
+      <div data-exercise-block="" data-with-loop="" className="flex shrink-0 items-center gap-3">
+        {lead}
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <h1 className="line-clamp-2 text-[24px] leading-[1.2] font-semibold text-ink [overflow-wrap:anywhere]">{name}</h1>
+          <div className="flex min-h-6 flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="text-[18px] leading-tight text-ink-2">{setText}</span>
+            <SetDots plan={plan} state={state} set={set} />
+            {pill}
+          </div>
+        </div>
+      </div>
+    )
   if (narrow)
     return (
       <div data-exercise-block="" className="flex min-h-[46px] shrink-0 items-center gap-2">
@@ -201,6 +238,34 @@ export function DemoButton({ name, onOpen }: { name: string; onOpen: () => void 
     >
       <PersonSimpleTaiChiIcon aria-hidden size={20} weight="bold" />
       {t.demo}
+    </button>
+  )
+}
+
+/* ───────────────────────── Exercise loop ───────────────────────── */
+
+/**
+ * The exercise's loop as a button that opens the demo sheet (§3.13): the same sheet as "הדגמה", so
+ * tapping the picture is a look, not a step. The touch area is at least 44 px (the small loop is 48);
+ * it is stacked above the blocks that follow it, as the Demo button is (the hero's text box can spill
+ * up over a short screen). Renders nothing for an exercise without a loop (no empty box).
+ */
+export function LoopButton({ clipId, name, size, role, onOpen }: { clipId: string | null | undefined; name: string; size: number; role: 'inline' | 'go-intro' | 'rest-next'; onOpen: () => void }) {
+  if (!exerciseLoop(clipId)) return null
+  const box = Math.max(44, size)
+  return (
+    <button
+      type="button"
+      data-loop-button={role}
+      data-loop-size={size}
+      onClick={() => {
+        select()
+        onOpen()
+      }}
+      style={{ width: box, height: box }}
+      className="press relative z-[1] grid shrink-0 place-items-center rounded-xl outline-offset-2 active:opacity-80"
+    >
+      <ExerciseLoop clipId={clipId} name={name} size={size} />
     </button>
   )
 }

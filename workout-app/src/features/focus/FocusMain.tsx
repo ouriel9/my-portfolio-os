@@ -33,6 +33,7 @@ import { traitsOf } from '@/core/stats'
 import type { Session } from '@/core/types'
 import { useExerciseLookup, useSelectableExercises } from '@/data/library'
 import { hasClip } from '@/demo3d/clip-ids'
+import { exerciseLoop } from '@/demo3d/still/exerciseLoops'
 import { ActivitySheet } from '@/features/activities/components/ActivitySheet'
 import { ExercisePickerSheet } from '@/features/exercises/components/ExercisePickerSheet'
 import { startStretchSession } from '@/features/stretching/startStretch'
@@ -66,7 +67,7 @@ import { stretchRunStrings } from './stretch/strings'
 import { ClockHero, LoadHero } from './components/Hero'
 import { Load } from './components/Load'
 import { LoggedCard } from './components/LoggedCard'
-import { DemoButton, ExerciseBlock, LiveRegion, NARROW_PX, ProgressTicks, RestPills, StateLabel, TimeBar, useViewport, type LabelTone } from './components/parts'
+import { DemoButton, ExerciseBlock, LiveRegion, LoopButton, NARROW_PX, ProgressTicks, RestPills, StateLabel, TimeBar, useViewport, type LabelTone } from './components/parts'
 import { PlausibilitySheet, type PlausibilityAsk } from './components/PlausibilitySheet'
 import { RecoveryRow } from './components/RecoveryRow'
 import { SamsungTip } from './components/SamsungTip'
@@ -75,7 +76,7 @@ import { UtilityRow } from './components/UtilityRow'
 import type { Transition } from './controller'
 import { liveView } from './liveView'
 import { LOG_GUARD_MS, progress, type FocusPlan, type FocusState, type FocusValues, type PlanExercise, type PlanSet } from './machine'
-import { focusScreen, MAX_SHRINK, spokenRest, type FocusScreen } from './screen'
+import { focusScreen, loopRole, loopSize, MAX_SHRINK, spokenRest, type FocusScreen } from './screen'
 import { toSessionPlan, toSnapshot } from './sessionPlan'
 import { focusStrings } from './strings'
 import type { FocusController } from './useFocusController'
@@ -128,6 +129,9 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
   })
   const ex = s.exercise
   const info = s.set ? c.info[s.set.exerciseIndex] : undefined
+  // The exercise loop (§3.13): the picture of the exercise on screen (REST · next exercise: the next one), if it has one.
+  const clipId = info?.ex.animation ?? null
+  const role = s.set && exerciseLoop(clipId) ? loopRole(s) : null
 
   /* ── sheets ── */
   const [menu, setMenu] = useState(false)
@@ -176,11 +180,16 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
   const heroZone = useRef<HTMLDivElement>(null)
   const topRef = useRef<HTMLDivElement>(null)
   useTopBarInset(topRef)
-  const shrinkKey = `${w}x${h}|${s.kind}|${s.lv.nextExercise}|${s.lv.intro}|${s.lv.late}|${s.lv.started}|${!!s.logged}|${live?.watch ?? ''}`
+  const shrinkKey = `${w}x${h}|${s.kind}|${s.lv.nextExercise}|${s.lv.intro}|${s.lv.late}|${s.lv.started}|${!!s.logged}|${live?.watch ?? ''}|${role ?? ''}`
   const shrink = useShrink(col, heroZone, shrinkKey)
+  const loopPx = role ? loopSize(role, shrink, narrow) : 0
 
   /* ── actions ── */
   const openDetails = () => navigate(routes.focusDetails)
+  const openDemo = () => {
+    setDemoLoaded(true)
+    setDemo(true)
+  }
   const openFullLog = () => navigate(routes.workout, { replace: true })
   const onPrimary = () => {
     // 3.0.1 (§2.5): outside a set the button starts it, inside it logs it; a hold starts and ends as before.
@@ -413,18 +422,21 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
             {s.kind === 'rest' && s.lv.nextExercise && logged ? (
               <ExerciseDoneLine plan={plan} state={state} exIndex={logged.set.exerciseIndex} name={L.text(logged.ex.name)} sets={c.sets} lookup={lookup} bw={session.bodyweightKg ?? bw} stats={shrink < 7} />
             ) : (
-              <ExerciseBlock name={L.text(ex.name)} set={s.set} plan={plan} state={state} narrow={narrow} lastSetPill={s.kind === 'go' && s.lv.lastSet} />
+              <ExerciseBlock
+                name={L.text(ex.name)}
+                set={s.set}
+                plan={plan}
+                state={state}
+                narrow={narrow}
+                lastSetPill={s.kind === 'go' && s.lv.lastSet}
+                leadBig={role === 'go-intro' && loopPx >= 64}
+                lead={role && role !== 'rest-next' ? <LoopButton clipId={clipId} name={L.text(ex.name)} size={loopPx} role={role} onOpen={openDemo} /> : undefined}
+              />
             )}
             <div className="flex shrink-0 items-center gap-2">
               <StateLabel tone={tone} extra={labelExtra} />
               {info && hasClip(info.ex.animation) && (
-                <DemoButton
-                  name={L.text(ex.name)}
-                  onOpen={() => {
-                    setDemoLoaded(true)
-                    setDemo(true)
-                  }}
-                />
+                <DemoButton name={L.text(ex.name)} onOpen={openDemo} />
               )}
             </div>
             {station && (
@@ -441,6 +453,7 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
                 compact={narrow || shrink >= 3}
                 hint={shrink < 7}
                 header={shrink < 8}
+                lead={role === 'rest-next' ? <LoopButton clipId={clipId} name={L.text(ex.name)} size={loopPx} role={role} onOpen={openDemo} /> : undefined}
                 onDetails={openDetails}
               />
             )}
