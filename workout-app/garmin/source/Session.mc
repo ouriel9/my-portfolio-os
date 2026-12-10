@@ -18,7 +18,11 @@ class Session {
     const WAIT_MS = 10000;         // then the idle screen adds "open the app on the phone"
     const HOLD_MS = 3000;          // ignore older states this long after a press
     const REPS_DEBOUNCE_MS = 450;  // UP / DOWN presses are sent as one absolute value
-    const START_DEBOUNCE_MS = 1000;
+    // Press guards (D38), measured on the watch's own screen, never silent (a refused press
+    // buzzes "nope"): the phone's SET_GUARD_MS and START_GUARD_MS / LOG_GUARD_MS.
+    const SET_GUARD_MS = 3000;     // done: the set on screen has run at least this long
+    const START_GUARD_MS = 2000;   // start, or "Set N already done", from a rest: this long after
+                                   // the log the rest on screen began with
     const UNDO_DEBOUNCE_MS = 500;
     const UNDO_SAME_RV_MS = 2000;  // the phone drops an `undo` with the same rv within 1.5 s of the
                                    // last one as a copy (GarminLink DEDUPE_MS); 0.5 s more for delivery
@@ -148,7 +152,6 @@ class Session {
     private var _shownBpm as Number = 0;
 
     // Input.
-    private var _lastStartAt as Number = 0;
     private var _lastUndoAt as Number = 0;
     private var _lastUndoRv as Number = -1; // the rv the last sent `undo` carried
     private var _escDownAt as Number or Null = null;
@@ -179,7 +182,6 @@ class Session {
         _timer = new Timer.Timer();
         var now = System.getTimer();
         _startedAt = now;
-        _lastStartAt = now - 10000;
         _lastUndoAt = now - 10000;
         _lastHelloAt = now - HELLO_RETRY_MS;
         try {
@@ -309,6 +311,15 @@ class Session {
 
     function markDirty() as Void {
         _dirty = true;
+    }
+
+    // The change shows in this frame, not at the next tick (a press, a state from the phone).
+    private function redraw(now as Number) as Void {
+        _dirty = false;
+        _lastKey = frameKey(now);
+        if (viewVisible) {
+            WatchUi.requestUpdate();
+        }
     }
 
     // ---- v3 screens (V3-WORKOUT-UX §2.8, V3-SPEC §5.6) -------------------------
@@ -544,7 +555,7 @@ class Session {
         } else {
             _prevRlMs = null;
         }
-        _dirty = true;
+        redraw(now);
     }
 
     // The reps to show from a new state. An edit the phone has not shown back yet
@@ -1039,23 +1050,18 @@ class Session {
 
     // ---- Presses --------------------------------------------------------------
 
-    // A button (MainDelegate), mapped by ButtonMap.cmd (V3-WORKOUT-UX §2.8). True when the
-    // press is used up; false passes it on (outside a workout BACK leaves the app).
+    // A button (MainDelegate), mapped by ButtonMap.cmd (V3-WORKOUT-UX §2.8, D38). True when the
+    // press is used up; false passes it on (outside a workout BACK leaves the app). The screen
+    // shows what it did in this frame (redraw), its haptic plays before anything is sent, and a
+    // refused press buzzes "nope" and changes nothing (guards in startSet, logSet, finishSet).
     function press(button as Number) as Boolean {
         var now = System.getTimer();
-        // START (and LAP in the one-tap map, where it starts and ends sets) is debounced.
-        if (button == ButtonMap.B_START || (button == ButtonMap.B_LAP && oneTap)) {
-            if (now - _lastStartAt < START_DEBOUNCE_MS) {
-                return true;
-            }
-            _lastStartAt = now;
-        }
         if (!isActive()) {
             if (button == ButtonMap.B_START) {
                 if (proto == Proto.OK) {
                     hello(now);
                 }
-                _dirty = true;
+                redraw(now);
                 return true;
             }
             return false;
@@ -1063,23 +1069,21 @@ class Session {
         _rec.pressed(now);
         if (_hintUntil != null) {
             _hintUntil = null; // the press still acts
-            _dirty = true;
         }
         var a = ButtonMap.cmd(button, phase, overtime(now), oneTap, autoPace);
+        var used = true;
         if (_loggedUntil != null && a != ButtonMap.A_MENU) {
-            return true; // START logged: wait for the phone to show it
-        }
-        if (a == ButtonMap.A_START) {
+            refuse(null, now); // START logged: wait for the phone to show it
+        } else if (a == ButtonMap.A_START) {
             startSet(now);
-        } else if (a == ButtonMap.A_FINISH) {
-            sendCmd("finish", null);
-            hold(now);
         } else if (a == ButtonMap.A_DONE) {
             logSet(now); // D38: the running set is done (log {sk})
+        } else if (a == ButtonMap.A_FINISH) {
+            finishSet(now);
         } else if (a == ButtonMap.A_UNDO) {
             undo();
         } else if (a == ButtonMap.A_REPS) {
-            return repsDelta(button == ButtonMap.B_UP ? 1 : -1);
+            used = repsDelta(button == ButtonMap.B_UP ? 1 : -1);
         } else if (a == ButtonMap.A_NREPS) {
             nrepsDelta(button == ButtonMap.B_UP ? 1 : -1, now);
         } else if (a == ButtonMap.A_CONFIRM_END) {
@@ -1093,15 +1097,43 @@ class Session {
         } else if (a == ButtonMap.A_HOLD) {
             addHold(now);
         }
-        _dirty = true;
-        return true;
+        redraw(now);
+        return used;
+    }
+
+    // A refused press: three weak ticks, the reason when there is one, nothing else changes.
+    private function refuse(why as String or Null, now as Number) as Void {
+        Feedback.nope();
+        if (why != null) {
+            showToast(why, now);
+        }
+    }
+
+    // A v2 phone's START in a set, or auto pace's skip of a hold (DOWN): `finish`.
+    private function finishSet(now as Number) as Void {
+        if (!autoPace && elapsedMs(now) < SET_GUARD_MS) {
+            refuse(null, now); // the set on screen began less than 3 s ago: a bounce of its start
+            return;
+        }
+        Feedback.done();
+        sendCmd("finish", null);
+        hold(now);
     }
 
     // The set starts: WORKING at once, the phone confirms. A start opens the set's lap now
     // (V3-WORKOUT-UX §2.7 case 3).
     private function startSet(now as Number) as Void {
-        sendCmd("start", null);
-        _rec.boundary(stepKey);
+        if (!autoPace && phase == Proto.PH_REST && elapsedMs(now) < START_GUARD_MS) {
+            refuse(null, now); // the rest on screen began less than 2 s ago: a bounce of the done
+            return;
+        }
+        Feedback.start();
+        flushReps();
+        flushNreps();
+        var sk = stepKey;
+        // `sk` names the set the screen shows (a phone before sync v4 starts its cursor anyway).
+        _link.send(sk != null ? Proto.cmdSk("start", null, rev, sk) : Proto.cmd("start", null, rev));
+        _rec.boundary(sk);
         if (phase == Proto.PH_REST) {
             var left = rlMs(now);
             if (left != null && left <= 1000) {
@@ -1140,6 +1172,12 @@ class Session {
         if (sk == null) {
             return;
         }
+        var early = phase == Proto.PH_WORKING ? SET_GUARD_MS : (phase == Proto.PH_REST ? START_GUARD_MS : 0);
+        if (elapsedMs(now) < early) {
+            refuse(null, now); // a bounce: the set, or the rest after the last log, just began
+            return;
+        }
+        Feedback.done();
         if (phase == Proto.PH_REST) {
             _alertedKey = _restKey; // this rest is over: no buzz for it from here on
         }
@@ -1167,6 +1205,7 @@ class Session {
         }
         _nrLocal = v;
         _nrSk = sk;
+        Feedback.tap();
         _nrSendAt = now + REPS_DEBOUNCE_MS;
         _holdRv = rev;
         _holdUntil = now + REPS_DEBOUNCE_MS + HOLD_MS;
@@ -1188,6 +1227,7 @@ class Session {
         }
         reps = v;
         _repsRow = true;
+        Feedback.tap();
         var now = System.getTimer();
         _repsSendAt = now + REPS_DEBOUNCE_MS;
         _holdRv = rev;
@@ -1262,8 +1302,9 @@ class Session {
             _pauseAt = now;
         }
         paused = !paused;
+        Feedback.tap();
         hold(now);
-        _dirty = true;
+        redraw(now);
     }
 
     // The menu (MenuModel): hold UP, hold BACK, or touch and hold, in every state. Outside a
@@ -1325,9 +1366,9 @@ class Session {
         } else if (id == MenuModel.I_CANCEL_SET && same && phase == Proto.PH_WORKING) {
             undo(); // in a set the newest change on the phone is its start
         } else {
-            showToast(txt.notNow, now);
+            refuse(txt.notNow, now);
         }
-        _dirty = true;
+        redraw(now);
     }
 
     // What START does now, for its hint beside the START button: "" outside a workout,
