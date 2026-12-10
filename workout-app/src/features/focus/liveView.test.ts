@@ -122,6 +122,7 @@ const NOT_CONFIRMED: Record<string, string> = {
   WC23: 'another session',
   WC25: 'legacy',
   WC25b: 'legacy',
+  WC25c: 'legacy',
 }
 
 describe('D38 watch sync v4 cases (fixture `watch`; WorkoutWatchSyncTest and the watch replay them)', () => {

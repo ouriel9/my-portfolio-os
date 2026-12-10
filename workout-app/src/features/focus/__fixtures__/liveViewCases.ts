@@ -635,10 +635,13 @@ function pressWatch(m: WatchModel, b: WatchButton, at: number, off: number): Wat
   // DONE has no set: its undo names the cursor (-1).
   const esk = act === 'undo' && d.ph === 'done' ? -1 : sk
   if (!m.v4) {
-    // Legacy (design §6.8): one `cmd` per press, as Proto.cmd / Proto.cmdSk build it.
-    const msg: WatchCommandMessage = { t: 'cmd', p: 1, c: c as WatchCommandMessage['c'], rv: m.rv }
+    // Legacy (design §6.8): one `cmd` per press, as Proto.cmd / Proto.cmdSk build it. A done whose set
+    // the watch does not know (sk -1, after a degraded REST) goes as `finish` with no sk: a 3.0.1 phone
+    // drops a `log` with an unknown sk without a word, and ends only a running set on `finish`.
+    const wire = act === 'done' && sk === -1 ? 'finish' : c
+    const msg: WatchCommandMessage = { t: 'cmd', p: 1, c: wire as WatchCommandMessage['c'], rv: m.rv }
     if (act === 'reps' || act === 'nreps') msg.v = v
-    if (act !== 'reps' && act !== 'undo') msg.sk = sk
+    if (act !== 'reps' && act !== 'undo' && wire !== 'finish') msg.sk = sk
     if (c !== 'undo') m.disp = applyEntry(d, [0, c, sk, v, pt, x, at])
     if (act === 'start' || act === 'done' || act === 'already') m.exp = { kind: act === 'start' ? 1 : act === 'done' ? 2 : 3, sk, until: pt + WATCH_EXPECT_MS }
     return step(false, msg)
@@ -670,7 +673,8 @@ function receiveState(m: WatchModel, s: WatchStateV4, pn: number): WatchInboxRes
   if (s.cy !== 1) {
     const e = m.exp
     if (e && pn < e.until) {
-      const sameSet = s.sk === e.sk
+      // sk -1: the press named no set (degraded REST), so it expects any set.
+      const sameSet = e.sk === -1 || s.sk === e.sk
       const stale = (e.kind !== 2 && (s.ph === 'ready' || s.ph === 'rest') && sameSet) || (e.kind !== 1 && s.ph === 'working' && sameSet)
       if (stale) return out(true, false)
     }
@@ -1083,6 +1087,19 @@ export const WATCH_CASES: WatchCaseSpec[] = [
     presses: [['start', 63_500]],
     pushes: [{ at: 66_000 }, { at: 72_000 }],
     expect: { sent: ['log'], inbox: ['ignored', 'override'], override: true },
+  },
+  {
+    id: 'WC25c',
+    name: 'Legacy phone: START right after a done, before the phone showed the rest; the stale REST is ignored and the done goes as finish',
+    plan: 'strength',
+    events: WORKING_B1,
+    legacy: true,
+    presses: [['start', 63_500], ['start', 65_600], ['start', 69_000]],
+    pushes: [
+      { at: 65_000, to: 66_000, events: [LOG(T0 + 64_500, 'b1', { source: 'watch' })] },
+      { at: 71_000, to: 71_500, events: [TAPS(T0 + 66_600, 'b2', 'watch'), { type: 'TAP', at: T0 + 70_500, source: 'watch' }] },
+    ],
+    expect: { sent: ['log', 'start', 'finish'], display: { ph: 'rest', sk: -1, rk: 0 }, inbox: ['ignored', 'ok'], override: false },
   },
 ]
 
