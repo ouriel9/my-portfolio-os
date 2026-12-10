@@ -66,13 +66,15 @@ search extracts only.
 | %HRR (Karvonen) | (HR − rest) / (max − rest) | rest and max HR | Corrects for the resting HR; the ACSM intensity table is written in %HRR [R: Garber et al. 2011]. |
 | Time in zones | seconds in 5 bands of %HRmax (or %HRR) | max HR (and rest) | Shows the shape of the session; the bands are the ones Garmin uses by default (50/60/70/80/90 %) [M]. The app already shows them [code: `ImportedHeartRate.tsx`]. |
 | Edwards' TRIMP | Σ minutes in zone × zone weight 1–5 (50–60 % HRmax = 1 … 90–100 % = 5) | max HR | The HR method most compared with session RPE; "not validated with a known physiological response" [O: Haddad et al. 2017]. Original: Edwards 1993 [M]. |
-| Banister's TRIMP | minutes × ΔHRratio × 0.64·e^(1.92·ΔHRratio) (men; 0.86·e^(1.67·x) women), ΔHRratio = %HRR | rest and max HR, sex | Weights hard minutes exponentially (after the blood-lactate curve) [M: Banister 1991; Morton et al. 1990]. Built on mean HR of steady exercise; in pooled karate sessions it did not track session RPE (r = 0.13) [O: Bok et al. 2022]. |
+| Banister's TRIMP | minutes × ΔHRratio × 0.64·e^(1.92·ΔHRratio) (men; 0.86·e^(1.67·x) women), ΔHRratio = %HRR | rest and max HR, sex | Weights hard minutes exponentially (after the blood-lactate curve) [M: Banister 1991; Morton et al. 1990]. Built on mean HR of steady exercise; in pooled karate kata sessions (8 athletes) it did not track session RPE (r = 0.13, p = 0.77; Edwards r = 0.53, not significant) [O: Bok et al. 2022, re-checked in review]. |
 | Lucia's TRIMP | minutes below VT1 × 1, VT1–VT2 × 2, above VT2 × 3 | ventilatory thresholds from a lab gas test | Individual and physiological, but the app has no thresholds [M: Lucia et al. 2003]. Not usable. |
 
 Tennis-specific facts that matter for any HR measure [O: Fernandez et al. 2006]:
 - rallies last 5–10 s with 10–20 s of rest (work : rest ≈ 1:1 to 1:4); the ball is in play only
   20–30 % of the time on clay and 10–15 % on fast courts;
 - blood lactate stays low (1.8–2.8 mmol/l), with peaks up to 8 mmol/l in long rallies;
+- VO2 in play is about 50 % of VO2max (46–56 %), i.e. ACSM "moderate", while HR averages 140–160 bpm
+  in trained players aged 20–30 (60–80 % of the maximum), rising to 190–200 bpm in long rallies;
 - HR does not fall between rallies: VO2 recovers faster than HR, so the HR–VO2 relation **overstates**
   the metabolic cost of play; heat and dehydration raise HR further. "Heart rate responses should be
   interpreted with caution."
@@ -95,9 +97,10 @@ pauses. Both errors are known; neither has a correction that the literature agre
   r = 0.74 over 384 on-court training sessions, 0.57 over 23 simulated matches, 0.99 over 13 official
   matches; "session RPE is a practical way to quantify internal training load" in tennis [O: abstract
   via search extract; R: Haddad 2017 names the HR method as Edwards' TRIMP].
-- **Tennis RPE values**: professional matches 12.5–13 on the 6–20 scale; 4 (SD 1) on a 1–10 scale after
-  60 minutes of simulated play [O: Fernandez et al. 2006]. Murphy et al. (2014, 2016) found that junior
-  players and their coaches often disagree on how hard a session was [R: Haddad 2017; search extracts].
+- **Tennis RPE values**: match play 12.5 (SD 2.1) and 13 (SD 2.1) on the 6–20 scale, with studies
+  ranging from 11 ("light") to 14 ("somewhat hard"); 4 (SD 1) on a 1–10 scale (Novas et al.) [O:
+  Fernandez et al. 2006, Table 2 and text, re-checked in review]. Murphy et al. (2014) is cited for
+  junior players and their coaches perceiving the load of a session differently [R: Haddad 2017].
 
 What this means for the app: session RPE is the measure validated across *all* of the owner's training
 (lifting included), and it agrees well enough with HR load in tennis. HR load adds an objective view that
@@ -109,13 +112,17 @@ does not depend on mood or memory, but it is not the better measure for tennis; 
 
 - With rest and max HR: %HRR = (HR − rest) / (max − rest), clamped to 0–100 % [M: Karvonen].
 - With max only: %HRR ≈ (%HRmax − 37) / 0.64, after Swain et al. 1994 (%HRmax = 0.64·%VO2max + 37,
-  with %HRR ≈ %VO2R) [M]. This is exactly the correspondence the ACSM table uses between its %HRmax and
+  with %HRR ≈ %VO2R) [R: the abstract gives 63, 76, 89 and 92 %HRmax at 40, 60, 80 and 85 %VO2max,
+  which this line reproduces within 1 point (62.6, 75.4, 88.2, 91.4); the equation itself was not seen
+  in this session]. This is exactly the correspondence the ACSM table uses between its %HRmax and
   %HRR columns: 57 % ↔ 31 %, 64 % ↔ 42 %, 77 % ↔ 62 %, 96 % ↔ 92 % [verified arithmetic against the
   table below]. It is flagged "approximate".
 
 ### 3.2 From intensity to CR-10
 
-The ACSM classification (Garber et al. 2011, Table 4) [R: secondary table; M]:
+The ACSM classification (Garber et al. 2011, Table 4) [R: the %HRR, %HRmax and %VO2max columns of the
+first three rows were matched in review against a secondary table that cites Garber 2011; the vigorous
+and near-maximal rows are M]:
 
 | Intensity | %HRR | %HRmax | RPE 6–20 | CR-10 words (Foster's modified scale) |
 |---|---|---|---|---|
@@ -129,9 +136,18 @@ The 6–20 → CR-10 column follows the shared verbal anchors (13 "somewhat hard
 17 "very hard" ↔ 7, 19–20 ↔ 10) [design, after Borg's anchors]. The app's own words are 0 rest, 2 easy,
 3 moderate, 5 hard, 7 very hard, 10 maximal [code: `EFFORT_ANCHORS`].
 
-The mapping is piecewise linear through (%HRR → CR-10): **0 → 0, 30 → 1, 40 → 3, 60 → 5, 90 → 8,
-100 → 10** [design]. Between 40 % and 90 % it is one straight line, CR-10 = 3 + (%HRR − 40) / 10, so a
-reading in the middle of "moderate" (50 %) gives 4 and the start of "vigorous" (60 %) gives 5 ("hard").
+The mapping is piecewise linear through (%HRR → CR-10): **0 → 0, 30 → 1.5, 40 → 2.5, 60 → 4.5,
+90 → 7.5, 100 → 10** [design]. Each ACSM band edge sits half-way between two whole values, so once the
+effort is rounded every band shows exactly the CR-10 values of the table above: very light 0–1, light 2,
+moderate 3–4, vigorous 5–7, near-maximal 8–10 [verified: `hrEffort.test.ts` checks every whole %HRR].
+Between 40 % and 90 % it is one straight line, CR-10 = 2.5 + (%HRR − 40) / 10: the middle of
+"moderate" (50 %) gives 3.5, which matches the middle of its RPE band (12.5 ↔ between 3 and 4), and the
+start of "vigorous" (60 %) gives 4.5, shown as 5 ("hard").
+
+*Corrected in review (10 December 2026):* the first build put the band edges on whole values (30 → 1,
+40 → 3, 60 → 5, 90 → 8). After rounding, the top part of each band then showed the next band's word
+(55–59 %HRR, still "moderate", read 5 "hard"; 85–89 %, still "vigorous", read 8; 38–39 %, "light", read
+3), about half a point above the table on average.
 
 ### 3.3 From seconds to the session
 
@@ -150,11 +166,19 @@ reading in the middle of "moderate" (50 %) gives 4 and the start of "vigorous" (
   for steady endurance work, and it agreed least with session RPE in intermittent and resistance work
   (r = 0.13 pooled karate; 0.25 resistance training) [O: Bok 2022; Haddad 2017]. [design]
 
-A check against the literature: an average of 75 % HRmax (the middle of tennis' 60–80 %) is ≈ 59 %HRR,
-an effort of 5 ("hard"). Professional players rate matches 12.5–13 on the 6–20 scale (≈ CR-10 3–4) and
-4 ± 1 after simulated play [O: Fernandez 2006]. So **the HR effort will tend to read about one point
-above the feel rating in tennis**, which is what the HR–VO2 dissociation in §1 predicts. The app says
-"approximate" and keeps both numbers visible; it does not correct the gap with an invented factor.
+A check against the literature [O: Fernandez 2006; arithmetic: design]:
+- The middle of tennis' 60–80 %HRmax is 70 %HRmax ≈ 52 %HRR (Swain), an effort of 3.7, shown as 4
+  ("moderate"). The metabolic cost points the same way: VO2 in play is about 50 % of VO2max (46–56 %),
+  ACSM "moderate".
+- In absolute terms, trained adult players average 140–160 bpm. With a resting HR of 60 and a maximum of
+  190, that is 62–77 %HRR, an effort of 4.7–6.2 (5–6, "hard").
+- Players rate match play 12.5–13 on the 6–20 scale (between CR-10 3 and 4) and 4 ± 1 on CR-10.
+
+So **in match play the HR effort is expected to read the same as the rating by feel, or up to about two
+points above it** when HR runs high (heat, nerves, a low resting HR); the direction is what the HR–VO2
+dissociation in §1 predicts. *Corrected in review:* the first build took 75 % as the middle of 60–80 %
+and concluded "about one point above". The app keeps both numbers visible and does not correct the gap
+with an invented factor.
 
 ## 4. Wrist HR accuracy in racket sports
 
@@ -163,8 +187,8 @@ above the feel rating in tennis**, which is what the HR–VO2 dissociation in §
   - tennis (2 players, 3 sessions, 4.9 h): bias −6.2 bpm, MAPE 8.9 % (SD 7.4), mean absolute error 12.8
     bpm, limits of agreement −37.2 to +24.8 bpm, ICC 0.42, CCC 0.88, 22.7 % of the time artefact;
   - badminton: bias −16.5 bpm, MAPE 16.2 %; running: bias 0.1 bpm, MAPE 1.2 %;
-  - "sharp and random arm movements" (racket sports, soccer) made the device unfit "for research or
-    training purposes".
+  - the authors conclude that the device "should not be used for activities with 'sharp' and random arm
+    and wrist movements, such as soccer and racket sports" [O: re-checked in review].
 - **Garmin wrist sensors** (no tennis study found): Forerunner 225 MAPE 7.9–24.4 % across intensities;
   vívosmart HR+ −14.3 % (SD 20.5) in high-intensity bike intervals and −0.5 % on a treadmill; Fenix 5
   MAPE 13 % in trail running against a chest strap [R: search extracts of JMIR mHealth 2017, 2018 and
@@ -181,6 +205,14 @@ What it means for the number shown:
   tennis is less accurate, so this is an estimate [design];
 - the gaps the import already leaves (no reading for more than 10 s stays empty, `HR_FILL_GAP_SEC`)
   count as missing, never as zero [code: `resampleHeartRate`];
+- **Health Connect's sample spacing is not known.** How often Garmin Connect writes an activity's HR
+  into Health Connect (every second, or every 15–60 s) is not documented and was not found in review
+  [unverified; also open in `docs/v3-research/garmin-recording.md`]. A series with one reading every
+  15 s would leave 14 of every 15 seconds empty after the import's 10 s fill, and the first build
+  rejected it as "gaps". *Added in review:* before anything is worked out, a gap of up to 60 s between
+  two readings is filled in a straight line (HR moves little within a minute; rallies last 5–10 s), and
+  a series that was mostly filled is marked approximate with its own line ("sparse") [design]. Gaps
+  over 60 s stay missing. The first real import on the owner's phone settles which case applies;
 - a chest strap paired with the watch removes most of the error; Garmin records it into the same
   activity [M]. The setup check mentions it as an option, not a requirement.
 
@@ -189,7 +221,7 @@ What it means for the number shown:
 | Value | Source, in order | Evidence | What the app does |
 |---|---|---|---|
 | Max HR | 1. the profile's `maxHr` | the lifter's own value (a test, or the highest seen in a hard session) | used as is |
-| | 2. an age estimate, only with a birth year: Tanaka 208 − 0.7 × age | equation from a meta-analysis of 351 studies; error about ±10 bpm for one person (SEE ≈ 10 bpm; RMSE 10.7 bpm in another sample) [O: abstract; R: SEE] | used, flagged "approximate"; 10 bpm moves %HRR by about 8 points, i.e. almost one effort point |
+| | 2. an age estimate, only with a birth year: Tanaka 208 − 0.7 × age | equation from a meta-analysis (351 studies [M: not re-seen in review]); error about ±10–11 bpm for one person (SEE 11.4 bpm in a later comparison of prediction equations) [O: abstract; R: SEE] | used, flagged "approximate"; 10 bpm moves %HRR by about 8 points, i.e. almost one effort point |
 | | 3. neither | | nothing is computed; the app says "add the maximum HR or a birth year in the profile" |
 | Rest HR | 1. the profile's `restingHr` (only with the lifter's own max, the rule the zones already follow, W3-A17) | [code: `zoneProfile`] | %HRR (Karvonen) |
 | | 2. Health Connect `RestingHeartRateRecord` | Garmin Connect writes resting HR to Health Connect [M]; **this build cannot read it**: the plugin asks for exercise, heart rate, calories, distance and speed only [code: `HC_READS`, `HealthConnectRules.kt`] | not read in 3.1.0; adding it needs a new permission and a native read (an Android change outside this lane). Filed for the lead. |
@@ -224,23 +256,29 @@ date (for the age). Output, either:
 - `ok`: effort (whole 0–10) and the unrounded value, load, seconds in zones 1–5 and under zone 1,
   seconds with readings and coverage, mean and peak HR, the max and rest used and where each came from,
   the basis (reserve or max), Edwards' TRIMP, seconds above the maximum, `approximate` and the notes
-  behind it (`age-max`, `no-rest`, `gaps`, `max-exceeded`);
+  behind it (`age-max`, `no-rest`, `gaps`, `sparse`, `max-exceeded`);
 - `none`: why nothing is computed: `no-hr`, `too-short` (under 10 minutes of readings), `gaps`
   (readings for under half of the moving time), `no-max`.
 
-Gates [design]: at least 10 minutes of readings (the same floor as the Keytel calorie estimate,
-`KEYTEL_MIN_SEC`), and readings for at least 50 % of the moving time; "approximate" under 80 %.
+Gates [design]: gaps of up to 60 s between two readings are filled first (§4); then at least 10
+minutes of readings (the same floor as the Keytel calorie estimate, `KEYTEL_MIN_SEC`), and readings for
+at least 50 % of the moving time; "approximate" under 80 %, or when filled seconds are more than a fifth
+of the time with HR.
 
 ### 7.2 Which activities
 
 Every finished activity with an HR series, tennis first [design]. Not lifting sessions: HR load
 under-reads resistance training (Edwards r = 0.52, Banister r = 0.25 against session RPE) [O: Haddad
-2017], and the lifting session keeps its feel rating only.
+2017], and the lifting session keeps its feel rating only. *Added in review:* the same holds for a
+Garmin Strength record that found no Spotter session to join and was stored as an activity ("כוח
+(Garmin)"): it takes no effort from HR (`hrEffortApplies`).
 
 ### 7.3 Shown next to the feel rating, never merged
 
 The detail shows both rows, "מאמץ לפי דופק" and the rating by feel, each with its own number; the list
-shows the HR effort where a rating would be ("מאמץ לפי דופק 5", or "מאמץ 6 · לפי דופק 5" with both).
+shows the HR effort where a rating would be ("מאמץ לפי דופק 5", or "מאמץ 6 (לפי דופק 5)" with both).
+The rating by feel keeps its word only on an anchor (0, 2, 3, 5, 7, 10), as the rating chips show it;
+the HR effort carries the word of its band.
 
 ### 7.4 The weekly load rule: feel first, HR when there is no rating
 
@@ -257,8 +295,8 @@ when there is no rating [design, from §2 and §4]:
    reaches the 80 % gate and shows a load, which is what the owner asked for: a number that does not
    depend on remembering to rate.
 
-The detail page states which one counted ("נספר לפי התחושה" / "נספר לפי הדופק"), and the weekly
-card says how many minutes were counted from HR.
+The detail page states which one counted ("העומס השבועי סופר את הדירוג לפי תחושה" / "… את המאמץ לפי
+דופק"), and the weekly card says how many minutes were counted from HR.
 
 ### 7.5 Not done (and why)
 
@@ -269,8 +307,11 @@ card says how many minutes were counted from HR.
 ## 8. Honest limits
 
 - The CR-10 mapping is built from the ACSM table and Borg's verbal anchors, not fitted to tennis data.
-  It agrees with tennis RPE in direction, not to the point; expect the HR effort to read about one
-  point higher than feel in match play (§3.3).
+  It agrees with tennis RPE in direction, not to the point; in match play expect the HR effort to read
+  the same as feel or up to about two points higher (§3.3).
+- The effort is a time average: a few hard rallies weigh no more than their seconds, while session RPE
+  is one global judgement that is usually higher than HR zone scores in absolute terms (Foster 2001).
+- How densely Health Connect carries Garmin's HR is unknown (§4); gaps of up to a minute are filled.
 - Wrist HR in tennis has a wide agreement band in the one study found (two players). The owner's watch
   model has no tennis validation.
 - An age-predicted maximum is off by about 10 bpm for one person; the effort can then be off by a point.
@@ -314,6 +355,36 @@ card says how many minutes were counted from HR.
 - Tanaka H, Monahan KD, Seals DR. Age-predicted maximal heart rate revisited. J Am Coll Cardiol.
   2001;37(1):153–156. PubMed 11153730. [O: abstract; SEE R]
 - Garmin FIT SDK 21.223.0, `profile.js` (session fields 24, 137, 168). [verified]
+- Review only, search extracts: a secondary table citing Garber 2011 (ACSM bands); a later comparison of
+  HRmax prediction equations giving Tanaka's SEE as 11.4 bpm (paper not identified). [R]
 - Wrist-sensor studies seen in search extracts only: Forerunner 225 (JMIR Mhealth Uhealth 2017,
   PMC5374271); Fitbit and Garmin vívosmart HR+ in intervals (JMIR Mhealth Uhealth 2018;6(12):e10338);
   trail running incl. Fenix 5 (PLOS ONE 2020, PMC7458324). [R]
+
+## 10. Review check (10 December 2026)
+
+Each key claim was re-opened in review. **Verified** = the source text was seen in review;
+**consistent** = a secondary text or extract agrees; **not verifiable here** = nothing could be opened.
+
+| Claim | Source | Result |
+|---|---|---|
+| HR 140–160 bpm, 60–80 %HRmax; VO2 ≈ 50 % (46–56 %) VO2max; RPE 12.5–13 and 4 ± 1; ball in play 20–30 % / 10–15 %; lactate 1.8–2.8 mmol/l; "interpreted with caution"; HR–VO2 "overestimates" | Fernandez 2006 (PMC2653872) | verified |
+| Tennis wrist vs chest strap: 2 players, 3 sessions, 4.9 h; bias −6.2; MAPE 8.9 %; MAE 12.8; LoA −37.2/+24.8; ICC 0.421; CCC 0.884; artefact 22.7 %; badminton and running values | Ceugniez 2025 (PMC11735015) | verified (the "for research or training purposes" wording was not found; replaced by the authors' own conclusion) |
+| Edwards vs session RPE per sport; resistance 0.52 / 0.25; Gomes 12 players, 18.4 y, 384 sessions, 0.74 / 0.57 / 0.99, Edwards' TRIMP; "not validated with a known physiological response" | Haddad 2017 (PMC5673663) | verified |
+| Gomes 2015: professional players; 384 training sessions, 23 simulated, 13 official matches; r 0.74 / 0.57 / 0.99 | search extract of the abstract | consistent; full text not seen |
+| Karate kata: Banister r = 0.13 pooled | Bok 2022 (PMC9536392) | verified (8 athletes; Edwards pooled r = 0.53, n.s.) |
+| Soccer r = 0.50–0.85, 19 players, Edwards / Banister / Lucia | Impellizzeri 2004 | consistent (abstract via repository and PubMed extracts) |
+| Session RPE consistent with HR scores, higher in absolute terms | Foster 2001 | consistent (PubMed extract) |
+| ACSM %HRR / %HRmax / RPE bands | Garber 2011, Table 4 | consistent for very light to moderate (secondary table); vigorous and near-maximal from memory |
+| %HRmax = 0.64·%VO2max + 37 | Swain 1994 | consistent with the abstract's means; the equation itself not seen |
+| HRmax = 208 − 0.7 × age; SEE | Tanaka 2001; later comparison | formula consistent; SEE 11.4 bpm (R) |
+| FIT session fields 24, 137, 168 | FIT SDK 21.223.0 `profile.js` | verified |
+| Garmin wrist sensors in other sports (Forerunner 225, vívosmart HR+, Fenix 5) | JMIR 2017, 2018; PLOS ONE 2020 | not verifiable here (search extracts only, as before) |
+| Edwards 1993, Banister 1991, Morton 1990, Lucia 2003 | books / older papers | not verifiable here |
+| Garmin → Health Connect HR sample spacing | none found | not verifiable here (§4) |
+
+**Corrected in review:** the CR-10 band edges (§3.2), the tennis check and the "about one point above
+feel" conclusion (§3.3, §8), the Ceugniez quote (§4), the list format (§7.3) and the detail's wording
+(§7.4). **Added in review:** filling gaps of up to 60 s and the "sparse" note (§4, §7.1), and leaving
+Garmin Strength records out (§7.2).
+

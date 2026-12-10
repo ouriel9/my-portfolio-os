@@ -2242,28 +2242,33 @@ schema change, no new permission, nothing stored.
 ### 18.1 What is worked out (`src/core/hrEffort.ts`, pure)
 
 - **Input:** the activity's combined heart-rate series (`combinedHeartRate`, 1 s), its moving seconds,
-  and the profile. Maximum and resting heart rate come from `zoneProfile` (§7.4): the profile's own
+  and the profile. A gap of up to 60 s between two readings is filled in a straight line first (a Health
+  Connect series may be sparser than the import's 10 s fill) [hr §4]. Maximum and resting heart rate come from `zoneProfile` (§7.4): the profile's own
   maximum first, else Tanaka from the birth year; the resting value counts only with an own maximum.
   Health Connect gives no resting heart rate to this import (its permissions are exercise, heart rate,
   calories, distance and speed), so the profile is the only source [hr §5].
 - **Per second:** the share of the heart-rate reserve (Karvonen) with a resting value; without one,
   %HRR ≈ (%HRmax − 37 %) / 0.64 (Swain 1994) [hr §3.1].
-- **To CR-10:** piecewise linear through the ACSM bands on Foster's words: 0 % → 0, 30 % → 1, 40 % → 3,
-  60 % → 5, 90 % → 8, 100 % → 10 [hr §3.2]. The session's **effort** is the mean, rounded to a whole
+- **To CR-10:** piecewise linear through the ACSM bands on Foster's words: 0 % → 0, 30 % → 1.5,
+  40 % → 2.5, 60 % → 4.5, 90 % → 7.5, 100 % → 10 [hr §3.2]. Each band edge sits half-way between two
+  whole values, so the rounded effort always shows the band's own words: very light 0–1, light 2,
+  moderate 3–4, vigorous 5–7, near-maximal 8–10. The session's **effort** is the mean, rounded to a whole
   0–10 value; its **load** is the unrounded mean × moving minutes, the same unit as session-RPE load.
 - **Time in zones** uses the five zones of the heart-rate chart (`zoneLowerBounds`); readings under
   zone 1 are counted apart. Edwards' TRIMP is kept in the result for later comparisons, not shown.
 - **No effort** (`status: 'none'`, with a reason): no series (`no-hr`); under 10 minutes of readings
   (`too-short`); readings over less than half of the moving time (`gaps`); no maximum (`no-max`).
 - **Approximate** (shown as "≈5"): the maximum is estimated from age, there is no resting value,
-  readings cover under 80 % of the time, or readings stay more than 2 bpm above the maximum for 30 s
-  or longer (the maximum looks low).
+  readings cover under 80 % of the time, filled seconds are more than a fifth of the time with heart
+  rate (`sparse`), or readings stay more than 2 bpm above the maximum for 30 s or longer (the maximum
+  looks low).
 
 ### 18.2 Which activities
 
 Every finished activity with a stored series gets the effort from heart rate: tennis first, and any
-other activity with heart rate (runs, rope, imported workouts). Lifting sessions never use it for the
-weekly load: their load stays the rating by feel (§6.4).
+other activity with heart rate (runs, rope, imported workouts). Lifting never uses it: a lifting
+session's load stays the rating by feel (§6.4), and a Garmin Strength record stored as an activity
+("כוח (Garmin)") gets no heart-rate effort either (`hrEffortApplies`).
 
 ### 18.3 On screen
 
@@ -2278,8 +2283,8 @@ weekly load: their load stays the rating by feel (§6.4).
 
 The rating by feel comes first; the effort from heart rate counts only for an activity without one
 (`countedEffort`). Reasons [hr §7.4]: session RPE is the measure the weekly load was built on (§6.4),
-in tennis it tracks heart-rate load only moderately (r ≈ 0.57–0.74 in training, Gomes 2015), and heart
-rate overstates the metabolic cost of the stop-start game (Fernandez 2006). Heart rate fills the gaps,
+in tennis it tracks heart-rate load only moderately (r = 0.74 in training sessions and 0.57 in simulated
+matches, Gomes 2015), and heart rate overstates the metabolic cost of the stop-start game (Fernandez 2006). Heart rate fills the gaps,
 so an unrated tennis session no longer leaves the week under the 80 % gate. The detail page and the
 weekly card both say which of the two counted.
 
@@ -2303,18 +2308,19 @@ The footer recommends a chest strap for tennis [hr §4].
   (session fields 24, 137, 168) are not read or shown: they use Firstbeat's own model and scale, and
   Health Connect does not carry them [hr §6].
 - No resting heart rate from Health Connect (needs a new permission and a native change).
-- The mapping is the general ACSM one, not fitted to tennis; in tennis it is expected to read about one
-  point above the rating by feel [hr §3.3].
+- The mapping is the general ACSM one, not fitted to tennis; in match play it is expected to read the
+  same as the rating by feel or up to about two points above it [hr §3.3].
 
 ### 18.7 Acceptance
 
 | # | Check | Measured by |
 |---|---|---|
-| T1 | A tennis entry with heart rate (138 ± 18 bpm, 75 min) and a profile of 60 / 190 shows "מאמץ לפי דופק 5 · קשה", the zones bar, the load and the footer with "60–190" | e2e `tennis-hr.spec.ts` |
+| T1 | A tennis entry with heart rate (138 ± 18 bpm, 75 min) and a profile of 60 / 185 shows "מאמץ לפי דופק 5 · קשה", the zones bar, the load and the footer with "60–185" | e2e `tennis-hr.spec.ts` |
 | T2 | History shows "מאמץ לפי דופק 5" where a rating would be; with a rating, "מאמץ 3 (לפי דופק 5)" | e2e |
 | T3 | The weekly load counts the unrated tennis from heart rate and says so; once rated by feel, the line goes | e2e |
 | T4 | The rating by feel wins the load; both values stay on screen | e2e; `activityProgress.test.ts` |
 | T5 | Without a maximum the entry says why and opens the setup check | e2e |
 | T6 | The setup check lists every need with a state word; typing the maximum and resting values turns it to "Ready" | e2e; `tennisSetup.test.ts` |
-| T7 | CR-10 anchors, monotonic mapping, Karvonen and %HRmax paths, gates (10 min, 50 %, 80 %), notes, age maximum, zones | `hrEffort.test.ts` |
+| T7 | CR-10 anchors, every whole %HRR inside its ACSM band's words, monotonic mapping, Karvonen and %HRmax paths, gaps up to 60 s filled, gates (10 min, 50 %, 80 %), notes, age maximum, zones, Garmin Strength left out | `hrEffort.test.ts` |
+| T9 | The rating by feel shows its word only on an anchor; the footer says the effort is an average and when readings were filled | `HrEffort.test.tsx` |
 | T8 | he / en × dark / light at 360 × 640 and 412 × 915: no clipping, ranges read low–high, product names unbroken | gallery `TENNIS_SHOTS=<dir>` |
