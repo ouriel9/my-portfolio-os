@@ -43,10 +43,13 @@ final class WorkoutWatch {
         String l = plan.watchLanguage;
         WorkoutMirror.Step cur = snap.stepIndex >= 0 && snap.stepIndex < plan.steps.size() ? plan.steps.get(snap.stepIndex) : null;
         boolean rest = WorkoutMirror.REST.equals(snap.phase);
-        Map<String, Object> m = new LinkedHashMap<>();
+        // Stretch auto pace: a paused hold or countdown is frozen at the pause (pz, V3-CONTRACTS §14.3).
+        boolean auto = cur != null && !WorkoutMirror.DONE.equals(snap.phase) && WorkoutMirror.auto(snap, cur);
+        Anchors a = new Anchors(plan.startedAt, snap.phaseStartedAt, snap.restEndsAt, snap.pausedAt, auto);
+        Map<String, Object> m = new Anchored(a);
         m.put("t", "state");
         m.put("p", PROTOCOL);
-        m.put("ts", clampInt(Math.floorDiv(now, 1000L)));
+        m.put("ts", tsAt(now));
         m.put("ph", snap.phase);
         m.put("ex", cur != null ? cur.exercise.get(l) : "");
         m.put("sn", cur != null ? cur.setNo : 0);
@@ -64,16 +67,13 @@ final class WorkoutWatch {
             m.put("k", K_TIME);
             m.put("d", Math.max(0, secs));
         }
-        // Stretch auto pace: a paused hold or countdown is frozen at the pause (pz, V3-CONTRACTS §14.3).
-        boolean auto = cur != null && !WorkoutMirror.DONE.equals(snap.phase) && WorkoutMirror.auto(snap, cur);
-        long at = auto && snap.pausedAt != null ? Math.min(now, snap.pausedAt) : now;
-        m.put("el", clampInt(Math.max(0L, Math.floorDiv(at - snap.phaseStartedAt, 1000L))));
+        m.put("el", elAt(a, now));
         m.put("sd", snap.setsDone);
         m.put("st", snap.setsTotal);
-        m.put("wt", clampInt(Math.max(0L, Math.floorDiv(now - plan.startedAt, 1000L))));
+        m.put("wt", wtAt(a, now));
         m.put("rv", clampInt(rv));
         if (rest && cur != null) {
-            m.put("rl", snap.restEndsAt == null ? 0 : clampInt(Math.round((snap.restEndsAt - at) / 1000.0)));
+            m.put("rl", rlAt(a, now));
             m.put("nx", nextLine(cur, l));
         }
         // v3 (V3-WORKOUT-UX §2.8, toWatchState): the one-tap map and its keys. Still p: 1; a v2
@@ -96,6 +96,87 @@ final class WorkoutWatch {
         if (kg != null) m.put("wkg", kg);
         if (auto) putAuto(m, plan, snap, cur, l);
         return m;
+    }
+
+    // ---- times, stamped when the message is sent ------------------------------------------------
+
+    /**
+     * What the clock keys of a state ({@code ts el rl wt}) are counted from. A state can wait
+     * before it goes out (a message in flight, a retry), so GarminLink recomputes those keys with
+     * {@link #stamp} at the moment it sends, by the same rules {@link #state} uses.
+     */
+    static final class Anchors {
+        final long startedAt;
+        final long phaseStartedAt;
+        final Long restEndsAt;
+        final Long pausedAt;
+        /** Auto pace: a pause freezes {@code el} and {@code rl} at {@code pausedAt}. */
+        final boolean auto;
+
+        Anchors(long startedAt, long phaseStartedAt, Long restEndsAt, Long pausedAt, boolean auto) {
+            this.startedAt = startedAt;
+            this.phaseStartedAt = phaseStartedAt;
+            this.restEndsAt = restEndsAt;
+            this.pausedAt = pausedAt;
+            this.auto = auto;
+        }
+
+        /** The anchors as text, for GarminLink's content key: a moved anchor (a rest +30 s) is a change. */
+        String key() {
+            return startedAt + "/" + phaseStartedAt + "/" + restEndsAt + "/" + pausedAt + "/" + auto;
+        }
+    }
+
+    /**
+     * A state message that carries its {@link Anchors} next to its keys (never sent: Connect IQ
+     * gets a plain copy, GarminLink's outgoing).
+     */
+    static final class Anchored extends LinkedHashMap<String, Object> {
+        private static final long serialVersionUID = 1L;
+        final transient Anchors anchors;
+
+        Anchored(Anchors anchors) {
+            this.anchors = anchors;
+        }
+    }
+
+    /** The anchors {@link #state} put next to {@code m}; null for an idle state or any other map. */
+    static Anchors anchorsOf(Map<?, ?> m) {
+        return m instanceof Anchored ? ((Anchored) m).anchors : null;
+    }
+
+    /**
+     * Recomputes {@code ts el rl wt} of {@code m} for phone time {@code now}, with the rules of
+     * {@link #state}; only the keys {@code m} has. Without anchors (an idle state) only {@code ts}.
+     */
+    static void stamp(Map<String, Object> m, Anchors a, long now) {
+        if (m == null) return;
+        if (m.containsKey("ts")) m.put("ts", tsAt(now));
+        if (a == null) return;
+        if (m.containsKey("el")) m.put("el", elAt(a, now));
+        if (m.containsKey("wt")) m.put("wt", wtAt(a, now));
+        if (m.containsKey("rl")) m.put("rl", rlAt(a, now));
+    }
+
+    private static int tsAt(long now) {
+        return clampInt(Math.floorDiv(now, 1000L));
+    }
+
+    /** The time the counters stand at: {@code now}, or the pause of a paused auto-pace step. */
+    private static long countAt(Anchors a, long now) {
+        return a.auto && a.pausedAt != null ? Math.min(now, a.pausedAt) : now;
+    }
+
+    private static int elAt(Anchors a, long now) {
+        return clampInt(Math.max(0L, Math.floorDiv(countAt(a, now) - a.phaseStartedAt, 1000L)));
+    }
+
+    private static int wtAt(Anchors a, long now) {
+        return clampInt(Math.max(0L, Math.floorDiv(now - a.startedAt, 1000L)));
+    }
+
+    private static int rlAt(Anchors a, long now) {
+        return a.restEndsAt == null ? 0 : clampInt(Math.round((a.restEndsAt - countAt(a, now)) / 1000.0));
     }
 
     /**
@@ -213,7 +294,7 @@ final class WorkoutWatch {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("t", "state");
         m.put("p", PROTOCOL);
-        m.put("ts", clampInt(Math.floorDiv(now, 1000L)));
+        m.put("ts", tsAt(now));
         m.put("ph", "idle");
         m.put("ex", "");
         m.put("sn", 0);
