@@ -576,7 +576,7 @@ Each zone keeps its place in every state, so the thumb learns one layout. Height
 | Watch strip (2b) | 32 | 32 | Only while recording is expected (`garminRecord`) and no `hello` has arrived: "כדי להקליט, צריך לפתוח את ספוטר בשעון" (V3 row 17). After `rec failed`: "ההקלטה בשעון נכשלה". Tap: the watch help sheet |
 | Workout progress | 4 | 4 | one tick per set, filled when done |
 | Exercise block | 54 (24 px name, at most 2 lines, + 18 px "סט 3 מתוך 4 ●●◐○") | 46 (one line) | REST · next exercise replaces it with the "exercise done" line |
-| State label | 22 | 20 | "מנוחה" / "עוד רגע" / "עכשיו" / "החזקה"; GO uses a green pill |
+| State label row | 22 | 20 | "מנוחה" / "עוד רגע" / "עכשיו" / "החזקה"; GO uses a green pill. On the other side of the row, at its end, the **"הדגמה" / "Demo" button** (3.0.1, below): 44 px to touch, laid out as tall as the label, so the row and the shrink order below are unchanged |
 | **Hero** | **REST 164 / GO 107** | **REST 140 / GO 94** | REST: `clamp(120px, min(40vw, 18vh), 168px)`. GO: fitted to width (§3.4) |
 | Time bar | 8 | 8 | REST and WORKING only |
 | Sub-line | 26 | 24 | REST "הבא: 80 ק״ג × 8 · בפעם הקודמת 80 × 7"; GO "בפעם הקודמת 80 × 7" |
@@ -596,7 +596,26 @@ Each zone keeps its place in every state, so the thumb learns one layout. Height
 
   Nothing else shrinks, and nothing scrolls.
 - **Side gutters** are 16 px, with no horizontal scroll.
-- **The 3D figure** is no longer drawn behind any number. It lives in Details (`פרטים ⌃`).
+- **The 3D figure** is no longer drawn behind any number. It is one tap away in two places (3.0.1; 3.0.0
+  shipped it in neither, and the owner could not reach the demo from the workout screen):
+  - **The "הדגמה" / "Demo" button** on the state-label row, at the end side of the row (left in Hebrew, right
+    in English), opposite the state pill. A secondary pill: icon (a figure in motion) and the word, 16 px
+    semibold, raised fill with a hairline border. It is **44 px tall to touch** but laid out as tall as the
+    22 px label (a −11 px vertical margin spends the row's own 8 px gaps), so it never covers a number and
+    never costs height: the shrink order above applies unchanged and nothing scrolls, at 360 × 640 as at
+    412 × 915. It shows in REST, REST · last 10, GO (every variant) and HOLD, only when the exercise has a clip
+    (`hasClip`), and not in DONE. In REST · next exercise it opens the demo of the exercise that is coming
+    (the one the station card names).
+  - **The demo sheet** (the app's `Sheet`, full height, titled with the exercise name): the 3D viewer first, in
+    a square frame, playing the movement at once with its own camera, speed and mode controls, and under it
+    the short cues (`RichCues`, compact, four rows and "show all"). It is a look, not a step: opening and
+    closing it sends the controller no event, so the timer, the rest countdown, the notification and the
+    watch run on, nothing joins the undo history, and closing returns to the exact same state. While it is open
+    the screen stays awake like any sheet. Its code (the viewer and its panels) is a lazy chunk that loads on
+    the first tap; the engine chunk loads inside the viewer as before. The workout screen's own bundle has no
+    three.js.
+  - **Details** (`פרטים ⌃`) starts with the same viewer, a "הדגמה" section above "טכניקה" (only for an exercise
+    with a clip).
 
 ### 3.2 Wireframes
 
@@ -608,7 +627,7 @@ Each zone keeps its place in every state, so the thumb learns one layout. Height
 │ ▰▰▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱             │   4  sets done
 │            לחיצת חזה במוט על ספסל שטוח     │  30  24 px, at most 2 lines
 │                       סט 3 מתוך 4  ●●◐○    │  24  18 px
-│                                    מנוחה   │  22  state label, ink-2
+│ (   הדגמה   )                     מנוחה   │  22  state label (start) · Demo button (end, 44 to touch)
 │                                            │
 │                  1:23                      │ 164  hero, tabular, ink
 │                                            │
@@ -637,7 +656,7 @@ Each zone keeps its place in every state, so the thumb learns one layout. Height
 │ ⌄ (♥ 128)            23:41 · 11/32   │
 │ ▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱           │
 │  לחיצת חזה במוט על ספ… · סט 3 מתוך 4 │  one line; the name is ellipsised, the set is kept
-│                              מנוחה   │
+│ (  הדגמה   )                 מנוחה   │  Demo button at the end side
 │               1:23                   │ 140
 │ ━━━━━━━━━━━━━━━━━━━━━━━────────────   │
 │   הבא: 80 ק״ג × 8 · בפעם הקודמת 80 × 7 │
@@ -670,7 +689,7 @@ order: 80 sits on the right in Hebrew.
 │ ▰▰▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱             │
 │            לחיצת חזה במוט על ספסל שטוח     │
 │             ( סט אחרון ) סט 4 מתוך 4 ●●●◐   │  the "סט אחרון" pill only on the last set
-│                               ( ▶ עכשיו )  │  green pill, ink text
+│ (   הדגמה   )                ( ▶ עכשיו ) │  green pill, ink text · Demo button
 │                                            │
 │        8        ×        80                │ 107  GO hero: the target, fitted to width
 │      חזרות               ק״ג               │  20  unit captions, 16 px, ink-2
@@ -697,7 +716,7 @@ late line's place and no `עוד 30 שנ׳`.
 │ ▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱             │
 │   ✓ התרגיל הושלם · לחיצת חזה במוט על ספ…   │  26  success colour; replaces the exercise block
 │                  4/4 · 2,560 ק״ג נפח       │
-│                                    מנוחה   │
+│ (   הדגמה   )                     מנוחה   │
 │                  1:58                      │ 140  hero at 0.85×
 │ ━━━━━━━━━━━━━━━━━━────────────────────────  │
 │ ┌─ הבא ──────────────────────────────────┐ │
@@ -726,7 +745,7 @@ late line's place and no `עוד 30 שנ׳`.
 
 ```
 │                        החזקה 2/3 · פלאנק   │
-│                                    החזקה   │
+│ (   הדגמה   )                     החזקה   │
 │                  0:23                      │ hero: counts down to the target (up if none)
 │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━──────────────  │ ink-2 bar
 │                               יעד 0:45     │
@@ -986,6 +1005,8 @@ top of the range).
 | undoLater | ↶ ביטול · אחר כך | ↶ Undo · Later |
 | replaceBack | חזרה ל%s | Back to %s |
 | details | פרטים | Details |
+| demo | הדגמה | Demo |
+| demoA11y | הדגמה של %s: תנועה בתלת־ממד | Demo of %s: 3D movement |
 | more | עוד | More |
 | holdLine | החזקה %1$s · יעד %2$s | Hold %1$s · target %2$s |
 | recovery | התאוששות ♥ %1$d ← %2$d | Recovery ♥ %1$d → %2$d |
@@ -2191,6 +2212,7 @@ action labels, `timeoutAfter`, group key and whether the notification sits under
 | AC-P15 | **GO edit:** in GO after a rest, change the target with "✎ שינוי" to 82.5; the previous set still shows 80; the next LOG logs 82.5 |
 | AC-P16 | **Garmin rows (mocked plugin events):** the HR chip in zone colour and its a11y label; kcal in the top bar at 412 and on the recovery line at 360; the watch strip while no `hello`; the recovery line with "←" in Hebrew; the DONE HR block |
 | AC-P17 | **Replace / Later undo:** replace, then undo restores the exercise; the replace list pins "חזרה ל…"; Later, then undo restores the order |
+| AC-P18 | **Demo (3.0.1):** the "הדגמה" button shows in GO and REST for an exercise with a clip (≥ 44 px tall), not in DONE and not without a clip; a tap opens the sheet titled with the exercise, with the viewer's canvas; closing it returns to the same set and the rest keeps running; the controller receives no event (`FocusMain.demo.test.tsx`, `e2e/focus-demo.spec.ts`); "פרטים ⌃" opens with the viewer at the top |
 
 ### 5.4 Device checks on the owner's Samsung (One UI 8 / Android 16) and Garmin [device]
 
@@ -2229,7 +2251,7 @@ Each check is about 1–2 minutes; the whole run takes about 40 minutes.
 | `src/features/focus/machine.ts` (+ `machine.test.ts`) | `LOG {setId, reps}`, `SET_NEXT`, `cursor.next`, `goValues`, `lastLogAt`, `LOG_GUARD_MS`, `UNDO_GUARD_MS`, `UNDO {id}`, `setStartAt`, `logSet.startedAt`, undo resume, `NativeCommandName` `'log' \| 'next'`, `id` checks on `reps` and `adjustRest`, `next` dropped on skip and jump; `TAP` from rest uses `goValues` |
 | `src/features/focus/liveView.ts` **new** (+ test, `__fixtures__/liveView.json`) | the §2.3 selector |
 | `src/features/focus/view.ts` (+ `view.test.ts`) | `heroFontPx`, `heroLoadParts`, `plausibility` by kind, copy helpers, the ordinal helper |
-| `src/features/focus/FocusMain.tsx`, `components/Hero.tsx`, `RestPanel.tsx`, `parts.tsx`, `DoneView.tsx`, `FocusMenu.tsx`, `AdjustSheet.tsx` (dispatches `SET_NEXT` for the GO target), `FocusBackdrop.tsx` (3D removed from behind numbers) | layout §3.1–3.2 |
+| `src/features/focus/FocusMain.tsx`, `components/Hero.tsx`, `RestPanel.tsx`, `parts.tsx`, `DoneView.tsx`, `FocusMenu.tsx`, `AdjustSheet.tsx` (dispatches `SET_NEXT` for the GO target), `FocusBackdrop.tsx` (3D removed from behind numbers), `components/DemoSheet.tsx` **new in 3.0.1** (the demo sheet, lazy) with `DemoButton` in `parts.tsx` | layout §3.1–3.2 |
 | `components/LoggedCard.tsx`, `StationCard.tsx`, `PlausibilitySheet.tsx`, `UtilityRow.tsx`, `GarminChips.tsx` (HR chip, kcal, watch strip), `RecoveryRow.tsx`, `DoneGarmin.tsx`, `SamsungTip.tsx` **new** | |
 | `src/features/focus/strings.ts` | §3.10 |
 | `src/features/focus/controller.ts`, `useFocusController.ts`, `FocusNativeSync.tsx` | LOG dispatch with ids, the tap guard, `planUndo`, `refreshCard()` on resume, the `'card'` event, the pending-save replay and auto-finish, the effort chip |
