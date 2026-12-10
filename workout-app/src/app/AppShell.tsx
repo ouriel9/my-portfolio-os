@@ -11,6 +11,7 @@
  * keeps the native session (ongoing notification, music buttons, watch) in step with it and
  * applies the presses made there. On /focus* focus mode runs that controller itself, so this one
  * is not mounted (two would drive one state).
+ * <TennisWatchSync> (tennis on the watch) brings the watch's match summaries into the log.
  * <WatchMetricsSync> (v3, Garmin 2b) drains the watch's heart rate and recording status on every
  * route: the watch's save arrives after the workout screen closed. <LiveActivityCardSync> (v3) keeps
  * the live activity's notification card in step with Dexie and applies its Pause / Resume presses.
@@ -21,6 +22,7 @@ import { useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
 import { select } from '@/native/haptics'
 import { getLiveActivity } from '@/native/liveActivity'
+import { getTennisWatch } from '@/native/tennisWatch'
 import { getWatchMetrics } from '@/native/watchMetrics'
 import { getWorkoutSession } from '@/native/workoutSession'
 import { cn } from '@/ui/cn'
@@ -39,6 +41,7 @@ const HIDE_CHROME = /^\/(workout|focus|onboarding|dev|activity)(\/|$)/
 const FocusNativeSync = lazy(() => import('@/features/focus/FocusNativeSync').then((m) => ({ default: m.FocusNativeSync })))
 const WatchMetricsSync = lazy(() => import('@/features/focus/WatchMetricsSync').then((m) => ({ default: m.WatchMetricsSync })))
 const LiveActivityCardSync = lazy(() => import('@/features/activities/LiveActivityCardSync').then((m) => ({ default: m.LiveActivityCardSync })))
+const TennisWatchSync = lazy(() => import('@/features/activities/TennisWatchSync').then((m) => ({ default: m.TennisWatchSync })))
 
 export const isFocusRoute = (path: string) => path === routes.focus || path.startsWith(`${routes.focus}/`)
 
@@ -57,6 +60,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const nativeSync = getWorkoutSession().available && !isFocusRoute(location)
   const watchSync = getWatchMetrics().available
   const activityCard = getLiveActivity().available
+  const tennisWatch = getTennisWatch().available
 
   useEffect(() => {
     trackNavigation()
@@ -107,6 +111,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       {activityCard && (
         <Suspense fallback={null}>
           <LiveActivityCardSync />
+        </Suspense>
+      )}
+      {tennisWatch && (
+        <Suspense fallback={null}>
+          <TennisWatchSync />
         </Suspense>
       )}
     </div>
