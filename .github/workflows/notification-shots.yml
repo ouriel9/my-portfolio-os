@@ -21,9 +21,9 @@
 #   01 hold            02 first set (memo)      03 rest (big buttons)   04 rest, next exercise
 #   05 rest + music    06 rest over (heads-up)  07 done                 08 rest timer
 #   09 timer over      10 go, late              11 new record           12 reps from the shade
-#   13 log from the lock screen (PIN 1111, removed after)               14 Live Update switched off
+#   13 start + log from the lock screen (PIN 1111, removed after)       14 Live Update switched off
 #   15 card style      16 recovered (see below) 17 live activity        18 live activity paused
-#   19 go, fewer reps  20 the pill's undo       21 sizes (owner directive: 3 widths x 3 font
+#   19 in set, fewer   20 start / done, bounce  21 sizes (owner directive: 3 widths x 3 font
 #   scales, primary >= 64 dp, secondary >= 56 dp, expanded <= 252 dp)   22 a stale press
 #   23 done -> save    24 go with the weight    25 forced Live Update   26 no watch recording
 #   27 stretch hold (auto pace)  28 stretch side switch (quiet countdown)  29 stretch paused
