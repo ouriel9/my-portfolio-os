@@ -159,6 +159,7 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
   }, [last10Key, vibrate])
   const [flashAt, setFlashAt] = useState(0)
   const flashing = useFreshUntil(flashAt + 400)
+  const settling = useFreshUntil(s.guardUntil)
   const announce = useAnnouncement(s, t)
 
   /* ── the shrink order (§3.1): grow the level until the column fits, never scroll ── */
@@ -173,8 +174,10 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
   const openDetails = () => navigate(routes.focusDetails)
   const openFullLog = () => navigate(routes.workout, { replace: true })
   const onPrimary = () => {
-    const logs = !s.timed || s.kind === 'hold'
-    if (!c.log()) return
+    // 3.0.1 (§2.5): outside a set the button starts it, inside it logs it; a hold starts and ends as before.
+    const starts = !s.timed && !s.inSet
+    const logs = s.timed ? s.kind === 'hold' : s.inSet
+    if (!(starts ? c.start() : c.log())) return
     if (vibrate) {
       if (logs) success()
       else tapHaptic()
@@ -324,7 +327,7 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
   const firstTime = !!info && info.recent.length === 0
   const station =
     !done && s.set && ex && ((s.kind === 'rest' && s.lv.nextExercise) || (s.kind === 'go' && s.lv.intro && ((stationMemo?.length ?? 0) > 0 || (firstTime && shrink < 7))))
-  const tone: LabelTone = s.kind === 'go' ? 'go' : s.kind === 'hold' ? 'hold' : s.lv.last10 ? 'last10' : 'rest'
+  const tone: LabelTone = s.inSet ? 'set' : s.kind === 'go' ? 'go' : s.kind === 'hold' ? 'hold' : s.lv.last10 ? 'last10' : 'rest'
   const labelExtra = s.kind === 'go' && s.set ? (s.lv.drop ? t.dropSet : s.lv.superset ? tplText(t.superset, { pos: supersetPos(plan, s.set) }) : null) : null
 
   const logged = s.logged && s.loggedExercise && s.loggedValues ? { set: s.logged, ex: s.loggedExercise, values: s.loggedValues } : null
@@ -425,7 +428,9 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
                 <ClockHero sec={s.restLeftSec} px={heroPx} scale={s.lv.nextExercise ? 0.85 : 1} tone={s.lv.last10 ? 'last10' : 'ink'} label={t.restLeft} />
               )}
               {s.kind === 'hold' && <ClockHero sec={s.holdTarget != null && s.holdTarget > 0 ? Math.max(0, s.holdTarget - s.holdSec) : s.holdSec} px={heroPx} tone="ink" label={t.holdTimer} />}
-              {s.kind === 'go' && <LoadHero values={s.go} logType={ex.logType} perHand={ex.perHand} cap={shrink >= 3 ? 90 : 112} onChange={openGoAdjust} />}
+              {s.kind === 'go' && !s.inSet && <LoadHero values={s.go} logType={ex.logType} perHand={ex.perHand} cap={shrink >= 3 ? 90 : 112} onChange={openGoAdjust} />}
+              {s.inSet && <ClockHero sec={s.startedSec} px={heroPx} tone="ink" label={t.setTimer} />}
+              {s.inSet && <SubLine data-target-line="">{tpl(t.targetLine, { value: goNode })}</SubLine>}
               {s.kind === 'rest' && <TimeBar fill={s.restFill} tone={s.lv.last10 ? 'last10' : 'rest'} />}
               {s.kind === 'hold' && <TimeBar fill={s.holdFill} tone="hold" />}
               {showSub && (
@@ -442,7 +447,6 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
                 </SubLine>
               )}
               {s.kind === 'go' && s.lv.late && <SubLine data-late-line="">{tpl(t.lateLine, { time: <Num value={formatClock(s.lateSec)} /> })}</SubLine>}
-              {s.kind === 'go' && s.lv.started && <SubLine data-started-line="">{tpl(t.startedLine, { time: <Num value={formatClock(s.startedSec)} /> })}</SubLine>}
             </div>
             {s.kind === 'rest' && showRecovery && <RecoveryRow live={live} withKcal={narrow} showSpark={shrink < 2} />}
             {s.kind === 'rest' && (
@@ -480,9 +484,10 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
             exercise={ex}
             height={primaryH}
             flashing={flashing}
+            settling={settling}
             reduced={!!reduced}
             label={primaryLabel(s, t)}
-            sub={s.kind === 'hold' ? null : <Load values={s.go} logType={ex.logType} perHand={ex.perHand} />}
+            sub={s.kind === 'hold' || s.inSet ? null : <Load values={s.go} logType={ex.logType} perHand={ex.perHand} />}
             onPress={onPrimary}
           />
         </div>
@@ -687,6 +692,7 @@ function Primary({
   screen,
   height,
   flashing,
+  settling,
   reduced,
   label,
   sub,
@@ -696,6 +702,8 @@ function Primary({
   exercise: PlanExercise
   height: string
   flashing: boolean
+  /** 3.0.1 (§2.6): the machine ignores the button until the guard passes; it shows dimmed. */
+  settling: boolean
   reduced: boolean
   label: string
   sub: React.ReactNode
@@ -703,18 +711,22 @@ function Primary({
 }) {
   const go = screen.kind === 'go'
   const hold = screen.kind === 'hold'
-  const startsHold = screen.timed && !hold
-  const icon = hold ? <StopIcon weight="fill" /> : startsHold ? <PlayIcon weight="fill" /> : <CheckIcon weight="bold" />
+  const starts = screen.timed ? !hold : !screen.inSet
+  const icon = hold ? <StopIcon weight="fill" /> : starts ? <PlayIcon weight="fill" /> : <CheckIcon weight="bold" />
   return (
     <button
       type="button"
       data-focus-primary={go ? 'go' : 'tonal'}
+      data-primary-action={starts ? 'start' : 'log'}
+      data-settling={settling || undefined}
+      aria-disabled={settling || undefined}
       onClick={onPress}
       style={{ height }}
       className={cn(
         'relative isolate flex w-full select-none flex-col items-center justify-center gap-1.5 overflow-hidden rounded-xl px-6 text-center outline-offset-4',
         'transition-[transform,opacity] duration-fast ease-spring active:opacity-90 motion-safe:active:scale-[0.985]',
         go ? 'border border-go-edge text-go-ink' : 'border border-line bg-raised text-ink light:bg-surface',
+        settling && 'opacity-60',
       )}
     >
       {go && (
@@ -743,7 +755,9 @@ function primaryLabel(s: FocusScreen, t: T): string {
   if (s.kind === 'hold') return t.primaryHoldEnd
   if (s.timed) return t.primaryHoldStart
   const set = s.set!
-  return tplText(set.kind === 'warmup' ? t.primaryLogWarmup : t.primaryLog, { n: set.number })
+  const warm = set.kind === 'warmup'
+  if (!s.inSet) return tplText(warm ? t.primaryStartWarmup : t.primaryStart, { n: set.number })
+  return tplText(warm ? t.primaryLogWarmup : t.primaryLog, { n: set.number })
 }
 
 /* ───────────────────────── helpers ───────────────────────── */
@@ -870,7 +884,7 @@ function useAnnouncement(s: FocusScreen, t: T): string {
   const key =
     s.kind === 'done'
       ? 'done'
-      : `${s.kind}|${s.set?.setId}|${s.kind === 'rest' && s.lv.last10 ? 'l10' : ''}`
+      : `${s.kind}|${s.set?.setId}|${s.kind === 'rest' && s.lv.last10 ? 'l10' : ''}|${s.inSet ? 'set' : ''}`
   const [text, setText] = useState('')
   const ref = useRef<string | null>(null)
   useEffect(() => {
@@ -882,6 +896,7 @@ function useAnnouncement(s: FocusScreen, t: T): string {
     if (s.kind === 'done') setText(t.sayDone)
     else if (s.kind === 'hold') setText(t.sayHold)
     else if (s.kind === 'rest') setText(s.lv.last10 ? t.sayLast10 : t.sayRest(spokenRest(s.restLeftSec, t)))
+    else if (s.inSet) setText(t.stateInSet)
     else if (set) setText(set.kind === 'warmup' ? t.sayGoWarmup(set.number) : t.sayGo(set.number))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])

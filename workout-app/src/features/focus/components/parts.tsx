@@ -134,9 +134,12 @@ export function ExerciseBlock({
 
 /* ───────────────────────── State label ───────────────────────── */
 
-export type LabelTone = 'rest' | 'last10' | 'go' | 'hold'
+export type LabelTone = 'rest' | 'last10' | 'go' | 'hold' | 'set'
 
-/** "מנוחה" / "עוד רגע" / "▶ עכשיו" (green pill) / "החזקה"; `extra` follows it (superset / drop set). */
+/**
+ * "מנוחה" / "עוד רגע" / "▶ עכשיו" (green pill) / "החזקה" / "בסט" (3.0.1: a set under way, a green-edged
+ * pill with a green dot); `extra` follows it (superset / drop set).
+ */
 export function StateLabel({ tone, extra }: { tone: LabelTone; extra?: ReactNode }) {
   const t = useStrings(focusStrings)
   return (
@@ -145,6 +148,11 @@ export function StateLabel({ tone, extra }: { tone: LabelTone; extra?: ReactNode
         <span className="inline-flex items-center gap-1.5 rounded-full bg-go px-3 py-0.5 text-[16px] leading-tight font-bold text-go-ink">
           <PlayIcon aria-hidden size={14} weight="fill" />
           {t.stateGo}
+        </span>
+      ) : tone === 'set' ? (
+        <span className="inline-flex items-center gap-2 rounded-full border-2 border-go px-3 py-0.5 text-[16px] leading-tight font-bold text-ink">
+          <span aria-hidden className="size-2.5 shrink-0 rounded-full bg-go" />
+          {t.stateInSet}
         </span>
       ) : tone === 'last10' ? (
         <span className="inline-flex items-center gap-1.5 text-[16px] leading-tight font-semibold text-focus light:rounded-full light:bg-day-b light:px-3 light:py-0.5 light:text-on-day-b">

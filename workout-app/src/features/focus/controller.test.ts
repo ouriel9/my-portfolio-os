@@ -9,6 +9,7 @@ import {
   ackSeq,
   createVisibleGuard,
   logAction,
+  startAction,
   nextUndo,
   pendingSaveEvents,
   pushPlanUndo,
@@ -894,6 +895,12 @@ describe('v3 guards and the app LOG', () => {
     expect(logAction(s)).toEqual({ type: 'LOG', setId: 'x1', source: 'app' })
     expect(logAction(null)).toBeNull()
     expect(logAction({ ...s, cursor: { ...s.cursor, phase: 'done' } })).toBeNull()
+    // 3.0.1 (§2.5): outside a set the big button starts it (TAP, source 'app'); inside a set it logs.
+    expect(startAction(s)).toEqual({ type: 'TAP', setId: 'x1', source: 'app' })
+    expect(startAction({ ...s, cursor: { ...s.cursor, phase: 'rest' } })).toEqual({ type: 'TAP', setId: 'x1', source: 'app' })
+    expect(startAction({ ...s, cursor: { ...s.cursor, phase: 'working' } })).toBeNull()
+    expect(startAction({ ...s, cursor: { ...s.cursor, phase: 'done' } })).toBeNull()
+    expect(startAction(null)).toBeNull()
   })
 })
 

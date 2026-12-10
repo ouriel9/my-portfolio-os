@@ -8,7 +8,9 @@ import type { SessionExercise, WorkoutSet } from '@/core/types'
 import {
   EARLY_SET_EST_SEC,
   LOG_GUARD_MS,
+  SET_GUARD_MS,
   SET_WINDOW_MAX_SEC,
+  START_GUARD_MS,
   UNDO_GUARD_MS,
   buildPlan,
   focusReducer,
@@ -20,6 +22,7 @@ import {
   type FocusEvent,
   type FocusPlan,
   type FocusState,
+  type LogSource,
   type NativeCommand,
 } from './machine'
 
@@ -144,6 +147,62 @@ describe('LOG (AC-U1)', () => {
     expect(focusReducer(plan, viaLog.state, LOG(T0 + 5_000 + LOG_GUARD_MS - 1, 'p1')).state).toBe(viaLog.state)
     const ended = focusReducer(plan, viaLog.state, LOG(T0 + 50_000, 'p1'))
     expect(logSets(ended.effects)[0]).toMatchObject({ setId: 'p1', values: { durationSec: 45 }, startedAt: T0 + 5_000 })
+  })
+})
+
+describe('3.0.1: start, then done, from the app and the card (§2.5, §2.6)', () => {
+  const TAP = (at: number, setId?: string, source?: LogSource): FocusEvent => ({ type: 'TAP', at, setId, source })
+
+  it('start, then done after the 3 s set guard, logs exactly one set; done inside the guard does nothing', () => {
+    for (const source of ['app', 'notification'] as const) {
+      const started = run(initFocusState(plan, T0), TAP(T0 + 10_000, 'b1', source)).state
+      expect(started.cursor).toMatchObject({ phase: 'working', setId: 'b1', phaseStartedAt: T0 + 10_000 })
+      expect(run(started, LOG(T0 + 10_000 + SET_GUARD_MS - 1, 'b1', { source })).state).toBe(started)
+      expect(run(started, TAP(T0 + 10_000 + SET_GUARD_MS - 1, 'b1', source)).state).toBe(started)
+      const done = run(started, LOG(T0 + 10_000 + SET_GUARD_MS, 'b1', { source }))
+      expect(logSets(done.effects)).toEqual([expect.objectContaining({ setId: 'b1', startedAt: T0 + 10_000, completedAt: T0 + 10_000 + SET_GUARD_MS })])
+      expect(done.state.cursor).toMatchObject({ phase: 'rest', setId: 'b2' })
+      expect(done.state.history.at(-1)).toMatchObject({ logged: ['b1'], source })
+    }
+  })
+
+  it('a start within 2 s of a log does nothing; at 2 s it ends the rest and starts the next set', () => {
+    const s = afterB1()
+    for (const source of ['app', 'notification'] as const) {
+      expect(run(s, TAP(T0 + 40_000 + START_GUARD_MS - 1, 'b2', source)).state).toBe(s)
+      const r = run(s, TAP(T0 + 40_000 + START_GUARD_MS, 'b2', source))
+      expect(r.state.cursor).toMatchObject({ phase: 'working', setId: 'b2', phaseStartedAt: T0 + 40_000 + START_GUARD_MS })
+      expect(r.effects).toContainEqual({ type: 'stopRest' })
+      expect(logSets(r.effects)).toHaveLength(0)
+    }
+  })
+
+  it('a double tap 300 ms apart logs nothing: start then done, and done then the next start', () => {
+    const r = run(initFocusState(plan, T0), TAP(T0 + 10_000, 'b1', 'app'), LOG(T0 + 10_300, 'b1', { source: 'app' }))
+    expect(logSets(r.effects)).toHaveLength(0)
+    expect(r.state.cursor).toMatchObject({ phase: 'working', setId: 'b1' })
+    const d = run(r.state, LOG(T0 + 20_000, 'b1', { source: 'app' }), TAP(T0 + 20_300, 'b2', 'app'))
+    expect(logSets(d.effects)).toHaveLength(1)
+    expect(d.state.cursor).toMatchObject({ phase: 'rest', setId: 'b2' })
+  })
+
+  it('the watch and the music buttons are exempt: one-press LOG from REST and GO, LOG 2 s into a set, LAP right after a log', () => {
+    const s = afterB1()
+    // START from REST (rest still running) and from GO (the rest is over): start and log in one press, as before.
+    expect(logSets(run(s, LOG(T0 + 40_000 + LOG_GUARD_MS, 'b2', { source: 'watch' })).effects)).toHaveLength(1)
+    expect(logSets(run(s, LOG(T0 + 200_000, 'b2', { source: 'watch' })).effects)).toHaveLength(1)
+    // A set started on the phone is logged by the watch after LOG_GUARD_MS, not the set guard.
+    const started = run(initFocusState(plan, T0), TAP(T0 + 10_000, 'b1', 'app')).state
+    expect(logSets(run(started, LOG(T0 + 10_000 + LOG_GUARD_MS, 'b1', { source: 'watch' })).effects)).toHaveLength(1)
+    expect(logSets(run(started, LOG(T0 + 10_000 + LOG_GUARD_MS, 'b1', { source: 'media' })).effects)).toHaveLength(1)
+    // The watch's LAP (start) half a second after a log starts the next set.
+    expect(run(s, TAP(T0 + 40_500, 'b2', 'watch')).state.cursor.phase).toBe('working')
+  })
+
+  it('a start naming another set does nothing; the v2 TAP without a source is unguarded', () => {
+    const s = afterB1()
+    expect(run(s, TAP(T0 + 50_000, 'b1', 'app')).state).toBe(s)
+    expect(run(s, TAP(T0 + 40_500)).state.cursor.phase).toBe('working')
   })
 })
 

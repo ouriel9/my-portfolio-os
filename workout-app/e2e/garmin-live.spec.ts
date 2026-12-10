@@ -200,8 +200,10 @@ test('the workout screen with the watch: strip, open request, heart rate, kcal, 
   await page.setViewportSize({ width: 360, height: 780 })
   await expect(page.locator('[data-kcal-chip]')).toHaveCount(0)
 
-  // Ten seconds of the set at 160, then log it; 20 s into the rest the heart rate is 130: the recovery
-  // line reads 160 ← 130, and under 400 px the kcal follow it there.
+  // "▶ התחלת סט 1", ten seconds of the set at 160, then "✓ סט 1 בוצע" (3.0.1: two presses); 20 s into
+  // the rest the heart rate is 130: the recovery line reads 160 ← 130, and under 400 px the kcal follow it there.
+  await primary(page).click()
+  await expect(root(page)).toHaveAttribute('data-started', 'true')
   await page.clock.fastForward(10_000)
   await push(page, sid, { t: 'hr', g: 1, o: 120, e: 130_000, a, h: Array(10).fill(160), kc: 41 })
   await primary(page).click()

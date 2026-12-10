@@ -68,6 +68,7 @@ import {
   isPartialSnapshot,
   ackSeq,
   logAction,
+  startAction,
   nativePush,
   nextUndo,
   pendingSaveEvents,
@@ -150,6 +151,12 @@ export interface FocusController {
    * False = ignored (or nothing to log).
    */
   log: () => boolean
+  /**
+   * 3.0.1 (V3-WORKOUT-UX §2.5): the big button outside a set. TAP of the set on screen (its id,
+   * source 'app'): the rest ends and the set's clock starts. Ignored like `log`, and by the machine
+   * within START_GUARD_MS of a log. True = the set started.
+   */
+  start: () => boolean
   /**
    * The tap guard alone (consumes the window): for a big-button press the screen handles itself
    * (finish workout, the weight prompt) before dispatching. False = ignore this press.
@@ -696,8 +703,19 @@ export function useFocusController(session: Session): FocusController {
     if (!visibleGuard.accept(now)) return false
     const action = logAction(stateRef.current)
     if (!action || !guard.tryTap(now)) return false
+    const before = stateRef.current
     run({ ...action, at: Date.now() })
-    return true
+    return stateRef.current !== before
+  }, [guard, visibleGuard, run])
+
+  const start = useCallback(() => {
+    const now = performance.now()
+    if (!visibleGuard.accept(now)) return false
+    const action = startAction(stateRef.current)
+    if (!action || !guard.tryTap(now)) return false
+    const before = stateRef.current
+    run({ ...action, at: Date.now() })
+    return stateRef.current !== before
   }, [guard, visibleGuard, run])
 
   /* ── v3: plan changes and their undo (§3.8) ── */
@@ -1053,6 +1071,7 @@ export function useFocusController(session: Session): FocusController {
     send,
     tap,
     log,
+    start,
     acceptTap,
     undoChip,
     dismissUndo,

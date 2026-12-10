@@ -8,7 +8,7 @@
  *   const s = focusScreen(plan, state, liveView(sp, snap, now), now)
  */
 import type { LiveView } from './liveView'
-import { goValues, type FocusPlan, type FocusState, type FocusValues, type PlanExercise, type PlanSet } from './machine'
+import { goValues, SET_GUARD_MS, START_GUARD_MS, type FocusPlan, type FocusState, type FocusValues, type PlanExercise, type PlanSet } from './machine'
 
 /** What the screen shows: REST (with its variants), GO (with its variants), a timed hold, DONE. */
 export type ScreenKind = 'rest' | 'go' | 'hold' | 'done'
@@ -41,6 +41,17 @@ export interface FocusScreen {
   holdFill: number
   /** The cursor set is the last of the workout that is still open. */
   lastOfWorkout: boolean
+  /**
+   * 3.0.1 (§2.5): GO · started, a reps set under way. The big button logs it ("✓ סט 3 בוצע");
+   * outside a set it starts the set ("▶ התחלת סט 3"). The hero is the set's clock, counting up.
+   */
+  inSet: boolean
+  /**
+   * 3.0.1 (§2.6): until when (epoch ms) the machine ignores the big button (0 = it does not): a
+   * set started less than SET_GUARD_MS ago is not logged, and a start within START_GUARD_MS of a
+   * log is ignored. The screen dims the button until then.
+   */
+  guardUntil: number
 }
 
 const findSet = (plan: FocusPlan, setId: string | null | undefined): PlanSet | null => {
@@ -85,7 +96,11 @@ export function focusScreen(plan: FocusPlan, state: FocusState, lv: LiveView, no
   for (const ex of plan.exercises) for (const s of ex.sets) if (!state.status[s.setId]) open++
   const lastOfWorkout = set != null && open === 1 && !state.status[set.setId]
 
-  return { kind, lv, set, exercise, logged, loggedExercise, loggedValues, timed, go, restLeftSec, restFill, lateSec, startedSec, holdSec, holdTarget, holdFill, lastOfWorkout }
+  const inSet = kind === 'go' && c.phase === 'working'
+  const guardUntil =
+    kind === 'done' ? 0 : c.phase === 'working' ? c.phaseStartedAt + SET_GUARD_MS : state.lastLogAt != null ? state.lastLogAt + START_GUARD_MS : 0
+
+  return { kind, lv, set, exercise, logged, loggedExercise, loggedValues, timed, go, restLeftSec, restFill, lateSec, startedSec, holdSec, holdTarget, holdFill, lastOfWorkout, inSet, guardUntil }
 }
 
 /** "3 % more than last workout A": the volume change in whole percent, or null when there is nothing to compare. */

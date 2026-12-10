@@ -306,7 +306,10 @@ test('after a lifting workout, DONE offers the cool-down; Start saves the workou
   await page.getByRole('button', { name: 'התחלת אימון A', exact: true }).click()
   await expect(page).toHaveURL(/#\/focus$/)
   const primary = page.locator('[data-focus-primary]')
+  // Six sets, two presses each (3.0.1): start, the 3 s set guard, done, the 2 s start guard.
   for (let n = 1; n <= 6; n++) {
+    await primary.click()
+    await page.clock.fastForward(3_100)
     await primary.click()
     await page.clock.fastForward(2_100)
   }

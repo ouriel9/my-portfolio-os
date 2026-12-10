@@ -1,10 +1,12 @@
 /**
- * The v3 workout screen (V3-WORKOUT-UX §3, acceptance list §5.3 AC-P1..P17): one press logs one
- * set, the rest counts down in the hero, GO shows the next set's target, the logged card corrects
- * the set just logged, undo covers logs, skips, Replace and Later, and DONE says what was skipped.
+ * The v3 workout screen (V3-WORKOUT-UX §3, acceptance list §5.3 AC-P1..P17): two presses per set
+ * (3.0.1, §2.5: "▶ התחלת סט 3" starts it, "✓ סט 3 בוצע" logs it and starts the rest), the rest
+ * counts down in the hero, GO shows the next set's target, the set clock counts up under "בסט", the
+ * logged card corrects the set just logged, undo covers logs, starts, skips, Replace and Later, and
+ * DONE says what was skipped.
  *
- * Most tests run on Playwright's fake clock (`page.clock`), so a 3:00 rest takes no time. The 2 s
- * log guard and the 4 s undo caption are fast-forwarded the same way.
+ * Most tests run on Playwright's fake clock (`page.clock`), so a 3:00 rest takes no time. The 3 s
+ * set guard, the 2 s start guard and the 4 s undo caption are fast-forwarded the same way.
  *
  * Not covered here: GO · started and the Garmin rows (AC-P16) need the watch, and the web build
  * has no live source; AC-P14's gallery is captured outside the suite.
@@ -56,6 +58,25 @@ async function inState(page: Page, kind: 'go' | 'rest' | 'hold' | 'done') {
   await expect(root(page)).toHaveAttribute('data-focus-state', kind)
 }
 
+/** The set guard (§2.6): a set started less than 3 s ago is not logged by a tap from the app. */
+const SET_GUARD = 3_000
+
+/**
+ * One set, 3.0.1 style (§2.5): "▶ התחלת סט" (the set starts: GO · started, "בסט"), the set guard
+ * waited out, then "✓ סט בוצע" (logged; the rest starts). `wait` is the fake clock unless a test
+ * runs on the real one.
+ */
+async function doSet(page: Page, wait: (ms: number) => Promise<void> = (ms) => page.clock.fastForward(ms)) {
+  await expect(primary(page)).toHaveAttribute('data-primary-action', 'start')
+  await primary(page).click()
+  await expect(root(page)).toHaveAttribute('data-started', 'true')
+  await expect(primary(page)).toHaveAttribute('data-primary-action', 'log')
+  await wait(SET_GUARD + 100)
+  await expect(primary(page)).not.toHaveAttribute('data-settling', /.*/)
+  await primary(page).click()
+  await expect(root(page)).not.toHaveAttribute('data-started', /.*/)
+}
+
 async function loggedSets(page: Page, n: number) {
   await expect(progress(page)).toHaveAttribute('aria-valuenow', String(n))
 }
@@ -104,32 +125,66 @@ async function openMenu(page: Page, locale: Locale = 'he') {
   return menu
 }
 
-test('one press per set on a fake clock: double press, undo in the rest, last 10, late, next exercise @small', async ({ page }) => {
+test('two presses per set on a fake clock: start, the guards, done, undo in the rest, last 10, late, next exercise @small', async ({ page }) => {
   await page.clock.install()
   await startFocus(page)
   await expect(root(page)).toHaveAttribute('data-intro', 'true')
   await setTarget(page, '80')
   await expectNoHorizontalScroll(page)
 
-  // AC-P2: a second press within 2 s logs nothing.
+  // §2.5: "▶ התחלת סט 1" starts the set: "בסט", the set clock counting up, the target, "✓ סט 1 בוצע".
+  await expect(primary(page)).toHaveAttribute('data-primary-action', 'start')
+  await expect(primary(page)).toContainText('התחלת סט 1')
   await primary(page).click()
+  await expect(root(page)).toHaveAttribute('data-started', 'true')
+  const started = await page.evaluate(() => Date.now())
+
+  // §2.6: a press within 3 s of the start logs nothing (the finger bouncing on the new label). The
+  // button is dimmed and aria-disabled meanwhile, so the bounce is a forced click (Playwright would
+  // wait for the button to be enabled).
+  await expect(primary(page)).toHaveAttribute('data-settling', 'true')
+  await expect(primary(page)).toHaveAttribute('aria-disabled', 'true')
+  await page.clock.fastForward(1_000)
+  await primary(page).click({ force: true })
+  expect((await page.evaluate(() => Date.now())) - started).toBeLessThan(3_000)
+  await page.clock.fastForward(100)
+  await loggedSets(page, 0)
+
+  await inState(page, 'go')
+  await expect(root(page)).toHaveAttribute('data-started', 'true')
+  await expect(stateLabel(page)).toHaveAttribute('data-state-label', 'set')
+  await expect(stateLabel(page)).toHaveText('בסט')
+  await expect(primary(page)).toHaveAttribute('data-primary-action', 'log')
+  await expect(primary(page)).toContainText('סט 1 בוצע')
+  await expect(page.locator('[data-target-line]')).toContainText('80')
+  await expect(loadHero(page)).toHaveCount(0)
+  await page.clock.fastForward(2_000)
+  await expect(clock(page)).toHaveText('0:03')
+  await expect(primary(page)).not.toHaveAttribute('data-settling', /.*/)
+
+  // "✓ סט 1 בוצע" logs set 1 and starts the rest; AC-P2: a start within 2 s of the log does nothing.
+  await primary(page).click()
+  await inState(page, 'rest')
+  const logged = await page.evaluate(() => Date.now())
+  await page.clock.fastForward(1_500)
+  await primary(page).click({ force: true })
+  expect((await page.evaluate(() => Date.now())) - logged).toBeLessThan(2_000)
+  await page.clock.fastForward(100)
   await inState(page, 'rest')
   await loggedSets(page, 1)
   await expect(loggedCard(page)).toHaveAccessibleName('סט 1 נרשם')
   await expect(loggedWeight(page)).toContainText('80')
-  await page.clock.fastForward(1_500)
-  await primary(page).click()
-  await page.clock.fastForward(100)
-  await loggedSets(page, 1)
-  await expect(loggedCard(page)).toHaveAccessibleName('סט 1 נרשם')
+  await expect(primary(page)).toHaveAttribute('data-primary-action', 'start')
+  await expect(primary(page)).toContainText('התחלת סט 2')
 
-  // AC-P3: a press in the rest logs set 2 at once; undo brings back set 1's rest where it was.
+  // AC-P3: a press in the rest starts set 2 at once (the rest ends); undo brings back set 1's rest where it was.
   await page.clock.fastForward(1_000)
   const before = await restLeft(page)
   const t0 = await page.evaluate(() => Date.now())
   await primary(page).click()
-  await loggedSets(page, 2)
-  await expect(loggedCard(page)).toHaveAccessibleName('סט 2 נרשם')
+  await inState(page, 'go')
+  await expect(root(page)).toHaveAttribute('data-started', 'true')
+  await loggedSets(page, 1)
   await page.clock.fastForward(1_000)
   await undoButton(page).click()
   await loggedSets(page, 1)
@@ -163,11 +218,18 @@ test('one press per set on a fake clock: double press, undo in the rest, last 10
   expect(rest30).toBeGreaterThanOrEqual(29)
   expect(rest30).toBeLessThanOrEqual(30)
 
-  // AC-P1: rest → wait → one press per set; each press logs exactly one set (set 3 by a double click).
+  // AC-P1: rest → wait → start, done; each pair logs exactly one set. A double click on start starts
+  // set 3 and logs nothing; its done logs it.
   for (const n of [2, 3, 4]) {
     await waitRest(page)
-    if (n === 3) await primary(page).dblclick()
-    else await primary(page).click()
+    if (n === 3) {
+      await primary(page).dblclick({ force: true })
+      await expect(root(page)).toHaveAttribute('data-started', 'true')
+      await page.clock.fastForward(300)
+      await loggedSets(page, n - 1)
+      await page.clock.fastForward(SET_GUARD)
+      await primary(page).click()
+    } else await doSet(page)
     await loggedSets(page, n)
     await page.clock.fastForward(300)
     await loggedSets(page, n)
@@ -183,19 +245,73 @@ test('one press per set on a fake clock: double press, undo in the rest, last 10
   await expectNoHorizontalScroll(page)
 })
 
+/* 3.0.1 (§2.5): the owner's cycle, "a tap to start a set, then a tap to start the rest, then the next set". */
+for (const locale of ['he', 'en'] as const)
+  test(`start → done → rest → start: the set clock counts up, the rest counts down, the big button never undoes (${locale}) @small`, async ({ page }) => {
+    const L =
+      locale === 'he'
+        ? { start1: 'התחלת סט 1', inSet: 'בסט', done1: 'סט 1 בוצע', rest: 'מנוחה', start2: 'התחלת סט 2', done2: 'סט 2 בוצע', undo: 'ביטול' }
+        : { start1: 'Start set 1', inSet: 'In set', done1: 'Set 1 done', rest: 'Rest', start2: 'Start set 2', done2: 'Set 2 done', undo: 'Undo' }
+    await page.clock.install()
+    await startFocus(page, locale)
+
+    // GO: the target in the hero, "▶ התחלת סט 1" on the green button.
+    await expect(loadHero(page)).toBeVisible()
+    await expect(primary(page)).toHaveAttribute('data-focus-primary', 'go')
+    await expect(primary(page)).toHaveAttribute('data-primary-action', 'start')
+    await expect(primary(page)).toHaveText(new RegExp(`^${L.start1}`))
+
+    // Start: "בסט" over the set clock, counting up; "✓ סט 1 בוצע".
+    await primary(page).click()
+    await expect(stateLabel(page)).toHaveText(L.inSet)
+    await expect(clock(page)).toHaveText(/^0:0[0-2]$/)
+    await page.clock.fastForward(45_000)
+    await expect(clock(page)).toHaveText(/^0:4[5-7]$/)
+    await expect(primary(page)).toHaveAttribute('data-primary-action', 'log')
+    await expect(primary(page)).toHaveText(L.done1)
+    await loggedSets(page, 0)
+
+    // Done: set 1 is logged and the rest counts down; the button offers "▶ התחלת סט 2".
+    await primary(page).click()
+    await inState(page, 'rest')
+    await loggedSets(page, 1)
+    await expect(stateLabel(page)).toHaveText(L.rest)
+    const left = await restLeft(page)
+    await page.clock.fastForward(10_000)
+    expect(await restLeft(page)).toBeLessThanOrEqual(left - 9)
+    await expect(primary(page)).toHaveAttribute('data-primary-action', 'start')
+    await expect(primary(page)).toContainText(L.start2)
+    await expect(primary(page)).not.toContainText(L.undo)
+
+    // Start in the middle of the rest: the rest ends, set 2 is under way; nothing more is logged.
+    await primary(page).click()
+    await inState(page, 'go')
+    await expect(stateLabel(page)).toHaveText(L.inSet)
+    await expect(primary(page)).toHaveText(L.done2)
+    await loggedSets(page, 1)
+
+    // The undo cell stays in the utility row (after the 4 s caption); done logs set 2.
+    await page.clock.fastForward(4_100)
+    await expect(undoButton(page)).toBeVisible()
+    await primary(page).click()
+    await inState(page, 'rest')
+    await loggedSets(page, 2)
+    await expect(primary(page)).toContainText(locale === 'he' ? 'התחלת סט 3' : 'Start set 3')
+  })
+
 test('GO edit changes only the set on screen; a slip like 725 asks before anything is logged', async ({ page }) => {
   await page.clock.install()
   await startFocus(page)
   await setTarget(page, '80')
-  await primary(page).click()
+  await doSet(page)
   await waitRest(page)
 
-  // AC-P15: in GO after a rest, "✎ שינוי" → 82.5. The set just logged keeps 80; the next press logs 82.5.
+  // AC-P15: in GO after a rest, "✎ שינוי" → 82.5. The set just logged keeps 80; the next set logs 82.5.
   await setTarget(page, '82.5')
   await expect(loggedCard(page)).toHaveAccessibleName('סט 1 נרשם')
   await expect(loggedWeight(page)).toContainText('80')
   await expect(loggedWeight(page)).not.toContainText('82.5')
-  await primary(page).click()
+  await doSet(page)
   await loggedSets(page, 2)
   await expect(loggedCard(page)).toHaveAccessibleName('סט 2 נרשם')
   await expect(loggedWeight(page)).toContainText('82.5')
@@ -213,7 +329,7 @@ test('GO edit changes only the set on screen; a slip like 725 asks before anythi
   await page.locator('[data-plaus-suggest]').click()
   await expect(check).toBeHidden()
   await expect(loadHero(page)).toContainText('72.5')
-  await primary(page).click()
+  await doSet(page)
   await loggedSets(page, 3)
   await expect(loggedWeight(page)).toContainText('72.5')
   // Later sets do not carry 725.
@@ -226,9 +342,9 @@ test('DONE with skips: amber icon, what was logged and skipped, back to the skip
   await page.clock.install()
   await startFocus(page)
   await setTarget(page, '60')
-  // 4 bench sets and 2 of the next exercise, one press each (2 s apart: the log guard).
+  // 4 bench sets and 2 of the next exercise, start and done each (2 s apart: the start guard).
   for (let n = 1; n <= 6; n++) {
-    await primary(page).click()
+    await doSet(page)
     await loggedSets(page, n)
     await page.clock.fastForward(2_100)
   }
@@ -290,7 +406,7 @@ test('DONE after skips and then a log: "back to the skipped sets" opens the firs
   }
   for (let i = 0; i < 12 && (await root(page).getAttribute('data-focus-state')) !== 'done'; i++) {
     if ((await root(page).getAttribute('data-focus-state')) === 'rest') await page.clock.fastForward(130_000)
-    await primary(page).click()
+    await doSet(page)
     await page.clock.fastForward(2_100)
   }
   await inState(page, 'done')
@@ -326,7 +442,7 @@ for (const locale of ['he', 'en'] as const) {
 
     // After a step the whole row is one undo button with the caption, untruncated, for 4 s.
     await setTarget(page, '80', locale)
-    await primary(page).click()
+    await doSet(page)
     const caption = page.locator('[data-utility-row="undo"]')
     await expect(caption).toBeVisible()
     await expect(caption).toContainText(S[locale].caption)
@@ -407,10 +523,13 @@ test('superset: straight to GO with the superset label, no rest, never late', as
   await setTarget(page, '60')
 
   // AC-P9: the log hands straight over to the partner: GO, no rest screen, no late line after 60 s.
-  await primary(page).click()
+  // Two presses here too: "✓ סט 1 בוצע" goes straight to "▶ התחלת סט 1" of the partner.
+  await doSet(page)
   await loggedSets(page, 1)
   await inState(page, 'go')
   await expect(exerciseName(page)).toHaveText(DECLINE)
+  await expect(primary(page)).toHaveAttribute('data-primary-action', 'start')
+  await expect(primary(page)).toContainText('התחלת סט 1')
   await expect(root(page)).toHaveAttribute('data-superset', 'true')
   await expect(stateLabel(page)).toContainText('סופרסט · 2/2 · בלי מנוחה')
   await page.clock.fastForward(61_000)
@@ -422,7 +541,7 @@ test('superset: straight to GO with the superset label, no rest, never late', as
 test('reload, the full log, details and minimise keep the same workout; finish from the menu @small', async ({ page }) => {
   await startFocus(page)
   await setTarget(page, '80')
-  await primary(page).click()
+  await doSet(page, (ms) => page.waitForTimeout(ms))
   await inState(page, 'rest')
   const left = await restLeft(page)
 
@@ -495,10 +614,10 @@ async function countAnimations(page: Page) {
   return () => page.evaluate(() => (window as unknown as { __anims: string[] }).__anims)
 }
 
-/** A log, the rest, its last 10 s, GO and the menu. */
+/** A start, a log, the rest, its last 10 s, GO and the menu. */
 async function motionPass(page: Page) {
   await setTarget(page, '80')
-  await primary(page).click()
+  await doSet(page)
   await inState(page, 'rest')
   await page.clock.fastForward(((await restLeft(page)) - 5) * 1000)
   await expect(root(page)).toHaveAttribute('data-last10', 'true')
@@ -546,6 +665,7 @@ function layout(page: Page) {
       '[data-change]',
       '[data-time-bar]',
       '[data-late-line]',
+      '[data-target-line]',
       '[data-rest-pills]',
       '[data-logged-card]',
       '[data-focus-primary]',
@@ -603,11 +723,16 @@ for (const size of SIZES)
       test.describe(`${size.width} × ${size.height}, ${locale}, ${scheme}`, () => {
         test.use({ viewport: { width: size.width, height: size.height }, colorScheme: scheme })
 
-        test('hero sizes, no overlap and no sideways scroll in GO, REST, REST · last 10, GO · late and REST · next exercise', async ({ page }) => {
+        test('hero sizes, no overlap and no sideways scroll in GO, in a set, REST, REST · last 10, GO · late and REST · next exercise', async ({ page }) => {
           await page.clock.install()
           await startFocus(page, locale)
           await setTarget(page, '80', locale)
           await expectLayout(page, 90)
+          // In a set (3.0.1): the set clock under "בסט", the target line, "✓ סט 1 בוצע".
+          await primary(page).click()
+          await expect(root(page)).toHaveAttribute('data-started', 'true')
+          await page.clock.fastForward(SET_GUARD + 100)
+          await expectLayout(page, size.rest)
           await primary(page).click()
           await inState(page, 'rest')
           await expectLayout(page, size.rest)
@@ -622,7 +747,7 @@ for (const size of SIZES)
           // The last bench set: REST · next exercise with the station card and the old exercise's logged
           // card (the crowded screen at 360 × 780: the hero runs at 0.85 and may take the 120 px step).
           for (let n = 2; n <= 4; n++) {
-            await primary(page).click()
+            await doSet(page)
             await loggedSets(page, n)
             await page.clock.fastForward(2_100)
           }
@@ -642,7 +767,7 @@ for (const locale of ['he', 'en'] as const)
     test('the + of the reps stepper stays inside the card', async ({ page }) => {
       await page.clock.install()
       await startFocus(page, locale)
-      await primary(page).click()
+      await doSet(page)
       await inState(page, 'rest')
       await expect(loggedWeight(page)).toBeVisible()
       const out = await loggedCard(page).evaluate((card) => {

@@ -625,6 +625,16 @@ export function logAction(state: FocusState | null): Omit<Extract<FocusEvent, { 
   return { type: 'LOG', setId: state.cursor.setId, source: 'app' }
 }
 
+/**
+ * 3.0.1: the big button's start (§2.5): TAP of the set on screen from the app, outside a set only
+ * (ready or rest). The machine ignores it within START_GUARD_MS of a log.
+ */
+export function startAction(state: FocusState | null): Omit<Extract<FocusEvent, { type: 'TAP' }>, 'at'> | null {
+  const c = state?.cursor
+  if (!c || (c.phase !== 'ready' && c.phase !== 'rest') || !c.setId) return null
+  return { type: 'TAP', setId: c.setId, source: 'app' }
+}
+
 /** Replace and Later are undone by the controller, not the machine (§3.8): at most this many. */
 export const PLAN_UNDO_LIMIT = 5
 

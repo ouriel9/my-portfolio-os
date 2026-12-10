@@ -170,7 +170,10 @@ export const focusStrings = defineStrings({
     primaryLogWarmup: 'Warm-up {n} done',
     primaryHoldStart: 'Start hold',
     primaryHoldEnd: 'End hold',
-    primaryStart: 'Start set',
+    // 3.0.1 (§2.5): outside a set the big button starts it; inside, it logs it ("Set 3 done").
+    primaryStart: 'Start set {n}',
+    primaryStartWarmup: 'Start warm-up {n}',
+    stateInSet: 'In set',
     restLess: '−15 s',
     restMore: '+30 s',
     restLessA11y: 'Take 15 seconds off the rest',
@@ -444,7 +447,10 @@ export const focusStrings = defineStrings({
     primaryLogWarmup: 'חימום {n} בוצע',
     primaryHoldStart: 'התחלת החזקה',
     primaryHoldEnd: 'סיום החזקה',
-    primaryStart: 'התחלת סט',
+    // 3.0.1 (§2.5): מחוץ לסט הכפתור הגדול מתחיל אותו; בתוכו הוא רושם אותו ("סט 3 בוצע").
+    primaryStart: 'התחלת סט {n}',
+    primaryStartWarmup: 'התחלת חימום {n}',
+    stateInSet: 'בסט',
     restLess: 'פחות 15 שנ׳',
     restMore: 'עוד 30 שנ׳',
     restLessA11y: 'קיצור המנוחה ב-15 שניות',
