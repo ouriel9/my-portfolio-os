@@ -134,4 +134,129 @@ public class GarminLinkTest {
         assertEquals(Long.valueOf(4), latest.rv);
         assertFalse(latest.offer(state(3, true)));
     }
+
+    // ---- N1: the send lane (one in flight, retries, timeout, forced sends) --------------------------
+
+    @Test
+    public void aStateThatChangesWhileOneIsInFlightGoesWhenThatOneIsDelivered() {
+        GarminLink.Lane lane = new GarminLink.Lane();
+        assertTrue(lane.want(false));
+        lane.begin(1, false, 0L);
+        assertFalse("one message in flight per device", lane.want(false));
+        assertEquals(GarminLink.Lane.SEND, lane.end(1, true, 900L));
+        assertFalse(lane.takeForce());
+        assertTrue(lane.want(false));
+        lane.begin(2, false, 900L);
+        assertEquals("nothing waits", GarminLink.Lane.IDLE, lane.end(2, true, 1_800L));
+    }
+
+    @Test
+    public void aFailedSendIsTriedTwiceMoreThenLeftToTheNextChange() {
+        GarminLink.Lane lane = new GarminLink.Lane();
+        lane.begin(1, false, 0L);
+        assertEquals(GarminLink.Lane.RETRY, lane.end(1, false, 100L));
+        assertTrue(lane.retryDue(1));
+        assertFalse(lane.takeForce());
+        assertTrue(lane.want(false));
+        lane.begin(2, false, 600L);
+        assertEquals(GarminLink.Lane.RETRY, lane.end(2, false, 700L));
+        lane.takeForce();
+        lane.begin(3, false, 1_200L);
+        assertEquals("two retries, then the next change or heartbeat", GarminLink.Lane.IDLE, lane.end(3, false, 1_300L));
+        assertFalse(lane.retryDue(3));
+        // the next send starts with its own tries
+        lane.begin(4, false, 5_000L);
+        assertEquals(GarminLink.Lane.RETRY, lane.end(4, false, 5_100L));
+        assertEquals(2, GarminLink.SEND_RETRIES);
+        assertEquals(500L, GarminLink.RETRY_SEND_MS);
+    }
+
+    @Test
+    public void aNewerStateGoesAtOnceInsteadOfARetry() {
+        GarminLink.Lane lane = new GarminLink.Lane();
+        lane.begin(1, false, 0L);
+        assertFalse(lane.want(false)); // the session changed while it was in flight
+        assertEquals(GarminLink.Lane.SEND, lane.end(1, false, 300L));
+        assertFalse(lane.retryDue(1));
+        // and a retry already scheduled is cancelled by a send that starts before it
+        lane.takeForce();
+        lane.begin(2, false, 300L);
+        assertEquals(GarminLink.Lane.RETRY, lane.end(2, false, 400L));
+        assertTrue(lane.want(false));
+        lane.begin(3, false, 450L);
+        assertFalse("the newer send replaced the retry", lane.retryDue(2));
+    }
+
+    @Test
+    public void aForcedSendSurvivesTheWaitAndItsRetries() {
+        GarminLink.Lane lane = new GarminLink.Lane();
+        lane.begin(1, false, 0L);
+        assertFalse(lane.want(true)); // a reply owed while a state is in flight
+        assertFalse(lane.want(false));
+        assertEquals(GarminLink.Lane.SEND, lane.end(1, true, 800L));
+        assertTrue("still forced after the wait", lane.takeForce());
+        lane.begin(2, true, 800L);
+        assertEquals(GarminLink.Lane.RETRY, lane.end(2, false, 900L));
+        assertTrue("the retry of a forced send is forced", lane.takeForce());
+        // a forced send that fails while a newer state waits: the newer one goes, still forced
+        lane.begin(3, true, 1_400L);
+        lane.want(false);
+        assertEquals(GarminLink.Lane.SEND, lane.end(3, false, 1_500L));
+        assertTrue(lane.takeForce());
+    }
+
+    @Test
+    public void aLostCallbackTimesOutAndALateOneIsIgnored() {
+        GarminLink.Lane lane = new GarminLink.Lane();
+        lane.begin(7, false, 0L);
+        assertFalse(lane.want(false));
+        // no callback within SEND_TIMEOUT_MS: the timer ends it as failed, the waiting state goes
+        assertEquals(GarminLink.Lane.SEND, lane.end(7, false, GarminLink.SEND_TIMEOUT_MS));
+        lane.takeForce();
+        lane.begin(8, false, GarminLink.SEND_TIMEOUT_MS);
+        assertEquals("the late callback of 7 changes nothing", GarminLink.Lane.IDLE, lane.end(7, true, 7_000L));
+        assertFalse(lane.want(false)); // 8 is still in flight
+        assertEquals(GarminLink.Lane.SEND, lane.end(8, true, 7_100L));
+        lane.takeForce();
+        lane.begin(9, false, 7_100L);
+        assertEquals(GarminLink.Lane.IDLE, lane.end(9, true, 7_500L));
+        assertEquals("the timer of a delivered send does nothing", GarminLink.Lane.IDLE, lane.end(9, false, 13_100L));
+        assertEquals(GarminLink.Lane.IDLE, lane.end(0, false, 13_100L));
+        assertEquals(6_000L, GarminLink.SEND_TIMEOUT_MS);
+    }
+
+    @Test
+    public void aDisconnectedDeviceDoesNotHoldItsNextSendBack() {
+        GarminLink.Lane lane = new GarminLink.Lane();
+        lane.begin(1, false, 0L);
+        lane.drop();
+        assertTrue(lane.want(false));
+        assertEquals(GarminLink.Lane.IDLE, lane.end(1, false, 500L));
+    }
+
+    @Test
+    public void theMessageSentIsStampedAtTheSendAndCarriesTheAck() {
+        WorkoutMirror.Plan p = WorkoutMirrorTest.benchCurl();
+        WorkoutMirror m = WorkoutMirrorTest.started(p);
+        long t0 = WorkoutMirrorTest.T0;
+        m.press(WorkoutMirror.C_START, null, t0, WorkoutMirror.SRC_WATCH);
+        m.press(WorkoutMirror.C_FINISH, null, t0 + 30_000, WorkoutMirror.SRC_WATCH);
+        Map<String, Object> built = WorkoutWatch.state(p, m.state(), t0 + 60_000, 7);
+        Map<String, Object> copy = new HashMap<>(built);
+        // the state waited 7.2 s (a message in flight) before it went out
+        Map<String, Object> sent = GarminLink.outgoing(built, new int[] {2, 140}, t0 + 67_200);
+        Map<String, Object> fresh = WorkoutWatch.state(p, m.state(), t0 + 67_200, 7);
+        assertEquals(fresh.get("ts"), sent.get("ts"));
+        assertEquals(37, sent.get("el"));
+        assertEquals(83, sent.get("rl"));
+        assertEquals(fresh.get("wt"), sent.get("wt"));
+        assertEquals(2, sent.get("hg"));
+        assertEquals(140, sent.get("hn"));
+        assertEquals("the held state is not changed", copy, built);
+        assertNull("the anchors are not sent", WorkoutWatch.anchorsOf(sent));
+        assertEquals(java.util.LinkedHashMap.class, sent.getClass());
+        Map<String, Object> noAck = GarminLink.outgoing(built, null, t0 + 61_000);
+        assertFalse(noAck.containsKey("hg"));
+        assertEquals(89, noAck.get("rl"));
+    }
 }

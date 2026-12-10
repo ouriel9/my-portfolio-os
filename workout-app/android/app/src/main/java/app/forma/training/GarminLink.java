@@ -45,7 +45,14 @@ final class GarminLink {
     private static final long HEARTBEAT_MS = 30_000L;
     /** The same command again within this long is a duplicate delivery (X16; tested in GarminLinkTest). */
     static final long DEDUPE_MS = 1_500L;
-    private static final long SEND_TIMEOUT_MS = 10_000L;
+    /**
+     * A send without the SDK's callback after this long counts as failed (enforced by a timer, so
+     * a lost callback cannot hold the device's next state back).
+     */
+    static final long SEND_TIMEOUT_MS = 6_000L;
+    /** A failed send is tried again this many times, this long apart, unless a newer state waits. */
+    static final int SEND_RETRIES = 2;
+    static final long RETRY_SEND_MS = 500L;
     /** After a failed start (Garmin Connect updating, its service not answering): retry 30 s, 60 s, … up to 5 min. */
     private static final long RETRY_MIN_MS = 30_000L;
     private static final long RETRY_MAX_MS = 5L * 60_000L;
@@ -135,10 +142,12 @@ final class GarminLink {
     /** Per device: the watch app as Garmin Connect reported it (null = not known yet). */
     private final Map<Long, IQApp> apps = new HashMap<>();
     private final Map<Long, Boolean> installed = new HashMap<>();
-    private final Map<Long, Long> inFlightSince = new HashMap<>();
+    /** Per device: its send path (one message in flight, what waits, retries). */
+    private final Map<Long, Lane> lanes = new HashMap<>();
+    /** Identifies each transmit (never reused in this process, so a late callback of an earlier SDK start matches nothing). */
+    private int sends;
     /** Per device: when the unanswered app-info request was sent (elapsedRealtime). */
     private final Map<Long, Long> appInfoAskedAt = new HashMap<>();
-    private final Map<Long, Boolean> pending = new HashMap<>();
     private final Latest latest = new Latest();
     private boolean sessionActive;
     private WorkoutWatch.Message lastCmd;
@@ -507,9 +516,8 @@ final class GarminLink {
         anyDevice = false;
         apps.clear();
         installed.clear();
-        inFlightSince.clear();
+        lanes.clear();
         appInfoAskedAt.clear();
-        pending.clear();
     }
 
     /** Known (paired) devices: listen for status changes and watch-app messages, ask whether the app is installed. */
@@ -600,7 +608,8 @@ final class GarminLink {
             requestAppInfo(d);
             sendTo(d.getDeviceIdentifier());
         } else {
-            inFlightSince.remove(d.getDeviceIdentifier());
+            Lane lane = lanes.get(d.getDeviceIdentifier());
+            if (lane != null) lane.drop(); // that send will not complete: nothing waits for it
         }
     };
 
@@ -699,38 +708,160 @@ final class GarminLink {
         for (Long id : new ArrayList<>(devices.keySet())) sendTo(id);
     }
 
-    /** At most one message in flight per device; the newest state goes next. */
     private void sendTo(long id) {
+        sendTo(id, false);
+    }
+
+    /**
+     * At most one message in flight per device; the newest state goes next, built and stamped at
+     * the moment it is sent. {@code force}: this send must happen even when it waits for one in
+     * flight (a reply).
+     */
+    private void sendTo(long id, boolean force) {
         if (sdk != Sdk.READY || ciq == null || latest.state == null) return;
         IQDevice d = devices.get(id);
         if (d == null || d.getStatus() != IQDevice.IQDeviceStatus.CONNECTED) return;
         if (Boolean.FALSE.equals(installed.get(id))) return;
-        Long since = inFlightSince.get(id);
-        if (since != null && SystemClock.elapsedRealtime() - since < SEND_TIMEOUT_MS) {
-            pending.put(id, true);
-            return;
+        Lane lane = lanes.get(id);
+        if (lane == null) {
+            lane = new Lane();
+            lanes.put(id, lane);
         }
-        pending.remove(id);
-        inFlightSince.put(id, SystemClock.elapsedRealtime());
+        if (!lane.want(force)) return;
+        if (++sends == 0) sends = 1;
+        final int token = sends;
+        lane.begin(token, force, SystemClock.elapsedRealtime());
+        Map<String, Object> msg = outgoing(latest.state, ackFor(latest.state), System.currentTimeMillis());
+        main.postDelayed(() -> onSent(id, token, false), SEND_TIMEOUT_MS);
         try {
-            ciq.sendMessage(d, appFor(id), outgoing(), (device, a, status) -> {
-                inFlightSince.remove(id);
-                if (Boolean.TRUE.equals(pending.remove(id))) sendTo(id);
+            ciq.sendMessage(d, appFor(id), msg, (device, a, status) -> {
+                boolean ok = status == ConnectIQ.IQMessageStatus.SUCCESS;
+                if (Looper.myLooper() == Looper.getMainLooper()) onSent(id, token, ok);
+                else main.post(() -> onSent(id, token, ok));
             });
         } catch (Exception | LinkageError e) {
-            inFlightSince.remove(id);
+            onSent(id, token, false);
         }
     }
 
-    /** The newest state, with the heart-rate ack of its session (V3-SPEC §7.3) when one is stored. */
-    private Map<String, Object> outgoing() {
-        Map<String, Object> state = latest.state;
-        Object sid = state.get("sid");
-        if (sid instanceof String) {
-            int[] ack = WatchMetrics.get(app).ackFor((String) sid);
-            if (ack != null) return WorkoutWatch.withAck(state, ack[0], ack[1]);
+    /** Transmit {@code token} to device {@code id} ended: delivered ({@code ok}), failed or timed out. Main thread. */
+    private void onSent(long id, int token, boolean ok) {
+        Lane lane = lanes.get(id);
+        if (lane == null) return; // the SDK started over meanwhile
+        int next = lane.end(token, ok, SystemClock.elapsedRealtime());
+        if (next == Lane.SEND) {
+            sendTo(id, lane.takeForce());
+        } else if (next == Lane.RETRY) {
+            main.postDelayed(() -> {
+                if (lanes.get(id) == lane && lane.retryDue(token)) sendTo(id, lane.takeForce());
+            }, RETRY_SEND_MS);
         }
-        return new LinkedHashMap<>(state);
+    }
+
+    /** The heart-rate ack of the state's session (V3-SPEC §7.3) when one is stored. */
+    private int[] ackFor(Map<String, Object> state) {
+        Object sid = state.get("sid");
+        return sid instanceof String ? WatchMetrics.get(app).ackFor((String) sid) : null;
+    }
+
+    /**
+     * What one send transmits (pure, GarminLinkTest): a copy of {@code state} with its clock keys
+     * ({@code ts el rl wt}) stamped at {@code now} from the state's anchors, and the heart-rate ack.
+     */
+    static Map<String, Object> outgoing(Map<String, Object> state, int[] ack, long now) {
+        Map<String, Object> m = new LinkedHashMap<>(state);
+        WorkoutWatch.stamp(m, WorkoutWatch.anchorsOf(state), now);
+        return ack != null ? WorkoutWatch.withAck(m, ack[0], ack[1]) : m;
+    }
+
+    /**
+     * One device's send path (pure, GarminLinkTest). One message in flight at a time; a state that
+     * changes meanwhile waits ({@code pending}) and goes as soon as the one in flight ends, and a
+     * forced send asked meanwhile ({@code pendingForce}) survives that wait. A failed send (the
+     * SDK's status, or no callback within {@link #SEND_TIMEOUT_MS}) is tried again
+     * {@link #SEND_RETRIES} times, {@link #RETRY_SEND_MS} apart, unless a newer state waits, which
+     * then goes instead.
+     */
+    static final class Lane {
+        static final int IDLE = 0;
+        /** Send the newest state now, forced as {@link #takeForce} says. */
+        static final int SEND = 1;
+        /** Send the newest state again after {@link #RETRY_SEND_MS} (when {@link #retryDue}). */
+        static final int RETRY = 2;
+
+        /** The transmit in flight, 0 = none. */
+        int flight;
+        boolean flightForced;
+        long flightAt;
+        boolean pending;
+        boolean pendingForce;
+        int retries;
+        /** The failed transmit a scheduled retry is for, 0 = none. */
+        int retryOf;
+
+        /** A send is asked for. True: transmit now ({@link #begin}); false: it waits for the one in flight. */
+        boolean want(boolean force) {
+            if (flight != 0) {
+                pending = true;
+                if (force) pendingForce = true;
+                return false;
+            }
+            return true;
+        }
+
+        void begin(int token, boolean force, long now) {
+            flight = token;
+            flightForced = force;
+            flightAt = now;
+            pending = false;
+            pendingForce = false;
+            retryOf = 0;
+        }
+
+        /** Transmit {@code token} ended; returns {@link #IDLE}, {@link #SEND} or {@link #RETRY}. */
+        int end(int token, boolean ok, long now) {
+            if (token == 0 || token != flight) return IDLE; // a late callback, or the timeout of one that already ended
+            flight = 0;
+            if (ok) {
+                retries = 0;
+                return pending || pendingForce ? SEND : IDLE;
+            }
+            if (flightForced) pendingForce = true; // what failed was owed to the watch: still owed
+            if (pending) {
+                retries = 0; // a newer state goes instead, with its own tries
+                return SEND;
+            }
+            if (retries < SEND_RETRIES) {
+                retries++;
+                pending = true;
+                retryOf = token;
+                return RETRY;
+            }
+            retries = 0;
+            pendingForce = false;
+            return IDLE;
+        }
+
+        /** The retry scheduled after transmit {@code token} failed is still wanted (no send started since). */
+        boolean retryDue(int token) {
+            return flight == 0 && retryOf == token && token != 0;
+        }
+
+        /** Whether the waiting send is forced; clears what waited. */
+        boolean takeForce() {
+            boolean f = pendingForce;
+            pending = false;
+            pendingForce = false;
+            retryOf = 0;
+            return f;
+        }
+
+        /** The device went away: the send in flight will not complete, and nothing waits for it. */
+        void drop() {
+            flight = 0;
+            retryOf = 0;
+            retries = 0;
+        }
     }
 
     private final Runnable heartbeat = new Runnable() {
