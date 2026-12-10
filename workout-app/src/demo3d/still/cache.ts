@@ -36,6 +36,11 @@ export interface ImageSpec {
    * metres. The floor disc and the lights stay those of the whole figure.
    */
   frameBox?: { min: readonly [number, number, number]; max: readonly [number, number, number] }
+  /**
+   * Frame the figure's joints over the whole loop as tightly as the image allows (camera.tightCamera)
+   * instead of the loose bounds box: the exercise loops, where the figure is small. Ignored with `frameBox`.
+   */
+  tight?: boolean
   /** false: no floor disc, only the contact shadow (smaller images with an alpha plane). Default true. */
   floorDisc?: boolean
 }
@@ -78,6 +83,7 @@ export function imageKey(s: ImageSpec): string {
   // clay keys stay as they were; the other looks are separate images
   if (s.mode && s.mode !== 'clay') parts.push(`m:${s.mode}`)
   if (s.floorDisc === false) parts.push('nodisc')
+  if (s.tight && !s.frameBox) parts.push('tight')
   if (s.frameBox) parts.push(`f:${[...s.frameBox.min, ...s.frameBox.max].map((v) => v.toFixed(3)).join(',')}`)
   if (s.mode === 'work' && s.regions) parts.push(`r:${s.regionsKey ?? s.regions.map((r) => `${r.region}/${r.side}/${r.level}`).join(',')}`)
   return parts.join('|')

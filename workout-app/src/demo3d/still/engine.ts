@@ -38,7 +38,8 @@ import type { V3 } from '../rig/math'
 import { boundsCenter } from '../scene/fit'
 import type { LiveProp } from '../scene/occlusion'
 import { type ImageSpec, StillCache, dprBucket, imageKey, imagePixels, wrapPhase } from './cache'
-import { STILL_FAR, STILL_NEAR, stillCamera } from './camera'
+import { STILL_FAR, STILL_NEAR, stillCamera, tightCamera } from './camera'
+import { loopPoints } from './loopFrame'
 import { type Part, equipmentParts, outlined, solidParts } from './held'
 import { buildOverlays, type StillShape } from './overlay'
 
@@ -795,7 +796,10 @@ async function renderImage(spec: ImageSpec): Promise<StillImage> {
   const fr = framingFor(clip)
   const e = evaluate(clip, spec.phase)
   const view = spec.view as PoseView
-  const cam = stillCamera(clip.camera, spec.frameBox ? { min: [...spec.frameBox.min], max: [...spec.frameBox.max] } : fr.figure, view)
+  const cam =
+    spec.tight && !spec.frameBox
+      ? tightCamera(clip.camera, loopPoints(clip), view)
+      : stillCamera(clip.camera, spec.frameBox ? { min: [...spec.frameBox.min], max: [...spec.frameBox.max] } : fr.figure, view)
   // a still shows the baked figure (the belly relief is part of the clay shape too): wait for the worker
   await anatomyReady()
   const g = ensureGl()

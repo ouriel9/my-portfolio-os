@@ -38,6 +38,15 @@ describe('image key', () => {
     expect(imageKey({ ...base, dpr: 1 })).not.toBe(k)
   })
 
+  it('a tight frame is its own image, and keeps the default keys as they were', () => {
+    const k = imageKey(base)
+    expect(imageKey({ ...base, tight: false })).toBe(k)
+    expect(imageKey({ ...base, tight: true })).not.toBe(k)
+    // a frame box wins over `tight` in the engine, so it names the image
+    const box = { min: [0, 0, 0], max: [1, 1, 1] } as const
+    expect(imageKey({ ...base, frameBox: box, tight: true })).toBe(imageKey({ ...base, frameBox: box }))
+  })
+
   it('includes the anatomy mode; a clay key is unchanged from v2', () => {
     const k = imageKey(base)
     expect(imageKey({ ...base, mode: 'clay' })).toBe(k)
