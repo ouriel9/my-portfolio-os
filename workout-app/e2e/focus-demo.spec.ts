@@ -12,6 +12,22 @@ const root = (page: Page) => page.locator('[data-focus-state]')
 const demoButton = (page: Page) => page.locator('[data-demo-button]')
 const progress = (page: Page) => page.getByRole('progressbar', { name: /^(התקדמות האימון|Workout progress)/ })
 
+/**
+ * One set, 3.0.1 style (§2.5): "▶ התחלת סט" starts it, the 3 s set guard is waited out, then
+ * "✓ סט בוצע" logs it and the rest starts. `wait` is the fake clock when the test installed one.
+ */
+async function doSet(page: Page, wait: (ms: number) => Promise<void>, check?: () => Promise<void>) {
+  const primary = page.locator('[data-focus-primary]')
+  await expect(primary).toHaveAttribute('data-primary-action', 'start')
+  await primary.click()
+  await expect(root(page)).toHaveAttribute('data-started', 'true')
+  await expect(demoButton(page)).toBeVisible()
+  if (check) await check()
+  await wait(3_100)
+  await expect(primary).not.toHaveAttribute('data-settling', /.*/)
+  await primary.click()
+}
+
 async function startFocus(page: Page) {
   await onboard(page, { startMode: 'focus' })
   await page.getByRole('button', { name: 'התחלת אימון A', exact: true }).click()
@@ -37,8 +53,8 @@ test('Demo opens the viewer in a sheet, closing it returns to the same set and t
   await expect(page.locator('[data-exercise-block] h1')).toHaveText(BENCH)
   await expect(progress(page)).toHaveAttribute('aria-valuenow', '0')
 
-  // REST: log the set, open the sheet over the countdown, close it: still the same rest, nothing logged twice.
-  await page.locator('[data-focus-primary]').click()
+  // REST: start and log the set, open the sheet over the countdown, close it: still the same rest, nothing logged twice.
+  await doSet(page, (ms) => page.waitForTimeout(ms))
   await expect(root(page)).toHaveAttribute('data-focus-state', 'rest')
   await expect(progress(page)).toHaveAttribute('aria-valuenow', '1')
   await expect(demoButton(page)).toBeVisible()
@@ -160,7 +176,8 @@ test.describe('a short phone, 360 × 640', () => {
     // The screen fits itself to the height one shrink step per frame: poll until it settles.
     await expect.poll(() => demoProblems(page), { timeout: 3_000 }).toEqual([])
 
-    await page.locator('[data-focus-primary]').click()
+    // In the set (GO · started) the button takes the tap too, then the set is logged and the rest starts.
+    await doSet(page, (ms) => page.clock.fastForward(ms), () => expect.poll(() => demoProblems(page), { timeout: 3_000 }).toEqual([]))
     await expect(root(page)).toHaveAttribute('data-focus-state', 'rest')
     await expect.poll(() => demoProblems(page), { timeout: 3_000 }).toEqual([])
 
