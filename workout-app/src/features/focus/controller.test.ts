@@ -9,6 +9,7 @@ import {
   ackSeq,
   createVisibleGuard,
   logAction,
+  startAction,
   nextUndo,
   pendingSaveEvents,
   pushPlanUndo,
@@ -43,6 +44,7 @@ import {
   type TimerSnapshot,
 } from './controller'
 import {
+  SET_GUARD_MS,
   buildPlan,
   focusReducer,
   goValues,
@@ -573,7 +575,10 @@ describe('transitionOf', () => {
     const ev = (commands: NativeCommand[]): FocusEvent => ({ type: 'NATIVE', commands, at: T0 + 10 })
     expect(tr(s0, ev([cmd(1, 'media')])).t).toEqual({ kind: 'native', source: 'media' })
     // v3: a set logged from the card or the watch is named, with where it came from.
-    expect(tr(s0, ev([cmd(1, 'watch'), cmd(2, 'notification', 'finish')])).t).toEqual({ kind: 'logged', number: 1, warmup: false, source: 'notification' })
+    // (3.0.1: the card's finish counts only SET_GUARD_MS after the start)
+    expect(tr(s0, ev([cmd(1, 'watch'), { ...cmd(2, 'notification', 'finish'), at: T0 + 1 + SET_GUARD_MS }])).t).toEqual({ kind: 'logged', number: 1, warmup: false, source: 'notification' })
+    // A bounce inside the guard logs nothing, so it is named as a plain native step.
+    expect(tr(s0, ev([cmd(1, 'watch'), cmd(2, 'notification', 'finish')])).t).toEqual({ kind: 'native', source: 'notification' })
     // Already applied commands do not count.
     const seen = { ...s0, nativeSeq: 5 }
     expect(tr(seen, ev([cmd(5, 'watch'), cmd(6, 'media')])).t).toEqual({ kind: 'native', source: 'media' })
@@ -890,6 +895,12 @@ describe('v3 guards and the app LOG', () => {
     expect(logAction(s)).toEqual({ type: 'LOG', setId: 'x1', source: 'app' })
     expect(logAction(null)).toBeNull()
     expect(logAction({ ...s, cursor: { ...s.cursor, phase: 'done' } })).toBeNull()
+    // 3.0.1 (§2.5): outside a set the big button starts it (TAP, source 'app'); inside a set it logs.
+    expect(startAction(s)).toEqual({ type: 'TAP', setId: 'x1', source: 'app' })
+    expect(startAction({ ...s, cursor: { ...s.cursor, phase: 'rest' } })).toEqual({ type: 'TAP', setId: 'x1', source: 'app' })
+    expect(startAction({ ...s, cursor: { ...s.cursor, phase: 'working' } })).toBeNull()
+    expect(startAction({ ...s, cursor: { ...s.cursor, phase: 'done' } })).toBeNull()
+    expect(startAction(null)).toBeNull()
   })
 })
 

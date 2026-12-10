@@ -139,7 +139,7 @@ public class WorkoutMirrorTest {
         WorkoutMirror m = started(benchCurl());
         long t = T0;
         for (int k = 0; k < 3; k++) {
-            press(m, WorkoutMirror.C_START, t += 1_000);
+            press(m, WorkoutMirror.C_START, t += 2_000); // the card: START_GUARD_MS after the log
             press(m, WorkoutMirror.C_FINISH, t += 30_000);
         }
         WorkoutMirror.Snapshot s = m.state();
@@ -148,7 +148,7 @@ public class WorkoutMirrorTest {
         assertEquals(2, s.exerciseNo);
         assertEquals("b2", s.logged.setId);
         assertEquals(3, s.setsDone);
-        press(m, WorkoutMirror.C_START, t + 1_000);
+        press(m, WorkoutMirror.C_START, t + 2_000);
         assertEquals(WorkoutMirror.WORKING, m.state().phase);
         assertEquals(12.5, m.state().pendingWeightKg, 0);
     }
@@ -158,7 +158,7 @@ public class WorkoutMirrorTest {
         WorkoutMirror m = started(benchCurl());
         long t = T0;
         for (int k = 0; k < 4; k++) {
-            press(m, WorkoutMirror.C_START, t += 1_000);
+            press(m, WorkoutMirror.C_START, t += 2_000); // the card: START_GUARD_MS after the log
             press(m, WorkoutMirror.C_FINISH, t += 30_000);
         }
         WorkoutMirror.Snapshot s = m.state();
@@ -303,7 +303,7 @@ public class WorkoutMirrorTest {
         WorkoutMirror m = started(benchCurl());
         long t = T0;
         for (int k = 0; k < 3; k++) {
-            press(m, WorkoutMirror.C_START, t += 1_000);
+            press(m, WorkoutMirror.C_START, t += 2_000); // the card: START_GUARD_MS after the log
             press(m, WorkoutMirror.C_FINISH, t += 30_000);
         }
         press(m, WorkoutMirror.C_SKIP_SET, t + 1_000);
@@ -370,7 +370,9 @@ public class WorkoutMirrorTest {
         assertEquals(WorkoutMirror.REST, m.state().phase);
         assertEquals(Long.valueOf(T0 + 20_000), m.state().restEndsAt); // 0 s: straight on
         assertEquals("b1", m.currentStep().setId);
-        press(m, WorkoutMirror.C_START, T0 + 21_000);
+        press(m, WorkoutMirror.C_START, T0 + 21_000); // the card's bounce, 1 s after the log: nothing
+        assertEquals(WorkoutMirror.REST, m.state().phase);
+        press(m, WorkoutMirror.C_START, T0 + 22_000);
         press(m, WorkoutMirror.C_FINISH, T0 + 40_000);
         assertEquals(Long.valueOf(T0 + 130_000), m.state().restEndsAt);
         assertEquals("a2", m.currentStep().setId);
@@ -665,6 +667,90 @@ public class WorkoutMirrorTest {
         assertEquals(WorkoutMirror.WORKING, s.phase);
         assertEquals(0, s.stepIndex);
         assertEquals(0, s.setsDone);
+    }
+
+    // ---- 3.0.1: start, then done (§2.6; machine.ts tapEvent / LOG row 4) -------------------------
+
+    @Test
+    public void theCardsStartThenDoneLogsOnce_andABounceOnEitherDoesNothing() {
+        WorkoutMirror m = started(benchCurl());
+        v3(m, WorkoutMirror.C_START, null, "w1", null, null, false, T0 + 1_000L);
+        assertEquals(WorkoutMirror.WORKING, m.state().phase);
+        // the bounce lands on "✓ set 1 done" 300 ms later: inside SET_GUARD_MS, nothing
+        v3(m, WorkoutMirror.C_LOG, null, "w1", null, null, false, T0 + 1_300L);
+        assertEquals(WorkoutMirror.WORKING, m.state().phase);
+        assertEquals(0, m.state().setsDone);
+        v3(m, WorkoutMirror.C_LOG, null, "w1", null, null, false, T0 + 1_000L + WorkoutMirror.SET_GUARD_MS - 1);
+        assertEquals(WorkoutMirror.WORKING, m.state().phase);
+        v3(m, WorkoutMirror.C_LOG, null, "w1", null, null, false, T0 + 1_000L + WorkoutMirror.SET_GUARD_MS);
+        assertEquals(WorkoutMirror.REST, m.state().phase);
+        assertEquals(1, m.state().setsDone);
+        assertEquals(Long.valueOf(T0 + 1_000L), m.state().logged.startedAt);
+        long logged = T0 + 1_000L + WorkoutMirror.SET_GUARD_MS;
+        // the bounce lands on "▶ set 2" 300 ms after the log: inside START_GUARD_MS, the rest runs on
+        v3(m, WorkoutMirror.C_START, null, "b1", null, null, false, logged + 300L);
+        assertEquals(WorkoutMirror.REST, m.state().phase);
+        v3(m, WorkoutMirror.C_START, null, "b1", null, null, false, logged + WorkoutMirror.START_GUARD_MS - 1);
+        assertEquals(WorkoutMirror.REST, m.state().phase);
+        v3(m, WorkoutMirror.C_START, null, "b1", null, null, false, logged + WorkoutMirror.START_GUARD_MS);
+        assertEquals(WorkoutMirror.WORKING, m.state().phase);
+        assertEquals("b1", m.currentStep().setId);
+        assertEquals(1, m.state().setsDone);
+    }
+
+    @Test
+    public void aStartOrFinishNamingAnotherSetDoesNothing() {
+        WorkoutMirror m = started(benchCurl());
+        v3(m, WorkoutMirror.C_START, null, "b1", null, null, false, T0 + 1_000L); // a stale card
+        assertEquals(WorkoutMirror.READY, m.state().phase);
+        v3(m, WorkoutMirror.C_START, null, "w1", null, null, false, T0 + 2_000L);
+        assertEquals(WorkoutMirror.WORKING, m.state().phase);
+        v3(m, WorkoutMirror.C_FINISH, null, "b1", null, null, false, T0 + 40_000L);
+        assertEquals(WorkoutMirror.WORKING, m.state().phase);
+        v3(m, WorkoutMirror.C_FINISH, null, "w1", null, null, false, T0 + 4_999L + 40_000L);
+        assertEquals(WorkoutMirror.REST, m.state().phase);
+    }
+
+    @Test
+    public void theCardsFinishWaitsForTheSetGuardToo() {
+        WorkoutMirror m = started(benchCurl());
+        v3(m, WorkoutMirror.C_START, null, "w1", null, null, false, T0 + 1_000L);
+        v3(m, WorkoutMirror.C_FINISH, null, "w1", null, null, false, T0 + 3_999L);
+        assertEquals(WorkoutMirror.WORKING, m.state().phase);
+        v3(m, WorkoutMirror.C_FINISH, null, "w1", null, null, false, T0 + 4_000L);
+        assertEquals(WorkoutMirror.REST, m.state().phase);
+    }
+
+    @Test
+    public void theWatchAndTheMusicButtonsAreExemptFromTheCardsGuards() {
+        // the watch's LAP starts at once after the card's log; its START logs 2 s after a start
+        WorkoutMirror m = started(benchCurl());
+        v3(m, WorkoutMirror.C_LOG, null, "w1", null, null, false, T0 + 10_000L);
+        m.press(WorkoutMirror.C_START, null, "b1", null, null, false, T0 + 10_300L, WorkoutMirror.SRC_WATCH);
+        assertEquals(WorkoutMirror.WORKING, m.state().phase);
+        m.press(WorkoutMirror.C_LOG, null, "b1", null, null, false, T0 + 12_300L, WorkoutMirror.SRC_WATCH);
+        assertEquals(WorkoutMirror.REST, m.state().phase);
+        assertEquals(2, m.state().setsDone);
+        // the music buttons: the card's start, then play / pause 2 s later logs
+        v3(m, WorkoutMirror.C_START, null, "b2", null, null, false, T0 + 20_000L);
+        m.press(WorkoutMirror.C_LOG, null, "b2", null, null, false, T0 + 22_000L, WorkoutMirror.SRC_MEDIA);
+        assertEquals(3, m.state().setsDone);
+        // but the watch keeps the 2 s rule of LOG row 3b
+        v3(m, WorkoutMirror.C_START, null, "c1", null, null, false, T0 + 30_000L);
+        m.press(WorkoutMirror.C_LOG, null, "c1", null, null, false, T0 + 31_999L, WorkoutMirror.SRC_WATCH);
+        assertEquals(WorkoutMirror.WORKING, m.state().phase);
+    }
+
+    @Test
+    public void theWatchsOnePressLogFromRestAndGoIsUnchanged() {
+        WorkoutMirror m = started(benchCurl());
+        m.press(WorkoutMirror.C_LOG, null, "w1", null, null, false, T0 + 10_000L, WorkoutMirror.SRC_WATCH); // GO · intro
+        assertEquals(WorkoutMirror.REST, m.state().phase);
+        assertEquals(1, m.state().setsDone);
+        m.press(WorkoutMirror.C_LOG, null, "b1", null, null, false, T0 + 60_000L, WorkoutMirror.SRC_WATCH); // REST
+        assertEquals(2, m.state().setsDone);
+        m.press(WorkoutMirror.C_LOG, null, "b2", null, null, false, T0 + 400_000L, WorkoutMirror.SRC_WATCH); // GO · late
+        assertEquals(3, m.state().setsDone);
     }
 
     @Test

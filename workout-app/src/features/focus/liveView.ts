@@ -8,15 +8,14 @@
  *   liveView(toSessionPlan(plan, state, opts), toSnapshot(plan, state), Date.now())
  *
  * The machine's phases stay as they are: a rest whose end has passed is phase `rest` and shows as
- * GO; a set counted in reps that was started (LAP on the watch, a v2 watch) is phase `working`
- * and shows as GO · started. Only timed holds (and auto pace) show as WORKING. A paused auto-paced
+ * GO; a set counted in reps that was started (the card's and the app's "▶ Start set", 3.0.1; LAP on
+ * the watch) is phase `working` and shows as GO · started, the surfaces' "In set" (§4.6). Only timed
+ * holds (and auto pace) show as WORKING. A paused auto-paced
  * countdown stays REST (`paused`, its time left frozen), never GO.
  */
 import type { SessionPlan, SessionPlanStep, SessionSnapshot } from '@/native/workoutSession'
 import { LOG_GUARD_MS } from './machine'
 
-/** A LOG this recent is the card's undo offer (§2.2 `undoWindow`). */
-export const UNDO_WINDOW_MS = 15_000
 /** REST · last 10 (§2.2): the time left at most this. */
 export const LAST10_MS = 10_000
 /** GO · late (§2.2): this long after the rest's end. */
@@ -47,7 +46,6 @@ export interface LiveView {
   drop: boolean
   paused: boolean
   pr: boolean
-  undoWindow: boolean
   justLogged: boolean
   go: LiveGo | null
   /** When GO began (epoch ms): the rest's end, or the start of `ready` / the started set. */
@@ -70,7 +68,6 @@ export const LIVE_VIEW_KEYS = [
   'drop',
   'paused',
   'pr',
-  'undoWindow',
   'justLogged',
   'go',
   'goAt',
@@ -92,7 +89,6 @@ const DONE: LiveView = {
   drop: false,
   paused: false,
   pr: false,
-  undoWindow: false,
   justLogged: false,
   go: null,
   goAt: null,
@@ -138,7 +134,6 @@ export function liveView(plan: SessionPlan, snap: SessionSnapshot, now: number):
     loggedSetId: logged?.setId ?? null,
     lastSet: step.kind !== 'warmup' && step.setNo === step.setCount,
     pr: logged?.pr === true,
-    undoWindow: logged != null && since != null && since >= 0 && since < UNDO_WINDOW_MS,
     justLogged: since != null && since >= 0 && since < LOG_GUARD_MS,
   }
 

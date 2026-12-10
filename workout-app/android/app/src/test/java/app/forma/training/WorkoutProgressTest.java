@@ -24,7 +24,7 @@ public class WorkoutProgressTest {
         assertArrayEquals(new int[] {1, 2}, g.points); // set boundaries of the bench
 
         m.press(WorkoutMirror.C_START, null, T0, WorkoutMirror.SRC_NOTIFICATION);
-        m.press(WorkoutMirror.C_FINISH, null, T0 + 1, WorkoutMirror.SRC_NOTIFICATION);
+        m.press(WorkoutMirror.C_FINISH, null, T0 + 30_000, WorkoutMirror.SRC_NOTIFICATION);
         g = WorkoutProgress.of(p, m.state());
         assertEquals(1, g.progress);
         assertEquals(4, g.max);
@@ -60,7 +60,7 @@ public class WorkoutProgressTest {
         // a skip here shrinks the exercise, a finish adds to it
         m.press(WorkoutMirror.C_SKIP_SET, null, T0 + 1, WorkoutMirror.SRC_NOTIFICATION); // b1 skipped
         m.press(WorkoutMirror.C_START, null, T0 + 2, WorkoutMirror.SRC_NOTIFICATION);
-        m.press(WorkoutMirror.C_FINISH, null, T0 + 3, WorkoutMirror.SRC_NOTIFICATION); // b2 logged
+        m.press(WorkoutMirror.C_FINISH, null, T0 + 30_000, WorkoutMirror.SRC_NOTIFICATION); // b2 logged
         g = WorkoutProgress.of(p, m.state());
         assertArrayEquals(new int[] {2, 1}, g.segments);
         assertEquals(2, g.progress);

@@ -41,6 +41,12 @@ import java.util.TreeSet;
  *       LOG table), {@code next {id, r, w}} edits the upcoming set's target ({@code cursor.next} in
  *       rest), {@code reps} / {@code adjustRest} / {@code undo} carry an optional set id, and both
  *       2 s guards ({@link #LOG_GUARD_MS}, {@link #UNDO_GUARD_MS}) apply.</li>
+ *   <li>3.0.1 (§2.6): the card works in two taps, {@code start {id}} then {@code log {id}}. From the
+ *       card ({@link #SRC_NOTIFICATION}) a start within {@link #START_GUARD_MS} of the last log, and
+ *       an end ({@code log} or {@code finish}) within {@link #SET_GUARD_MS} of the set's start, do
+ *       nothing; the watch and the music buttons are exempt, and an auto-paced hold's Skip keeps
+ *       {@link #LOG_GUARD_MS} ({@link #endGuardMs}). {@code start} / {@code finish} with an
+ *       id are no-ops on another set (machine.ts tapEvent).</li>
  *   <li>Stretch auto pace (docs/V3-CONTRACTS.md §14.2, only when {@link #auto} holds):
  *       {@code pause} / {@code resume} (the phase moves by the pause), {@code setHold {v, id}}
  *       (absolute), {@code autoEnd {id}} / {@code autoStart {id}} (idempotent edges at their due
@@ -93,8 +99,10 @@ final class WorkoutMirror {
     static final long LOG_GUARD_MS = 2_000L;
     /** An undo {id} this soon after its LOG is the second tap of a double tap (§2.6). */
     static final long UNDO_GUARD_MS = 2_000L;
-    /** The card offers undo for this long after a LOG (§2.2 {@code undoWindow}). */
-    static final long UNDO_WINDOW_MS = 15_000L;
+    /** 3.0.1: a start from the card this soon after the last log is the bounce of the "done" tap (§2.6). */
+    static final long START_GUARD_MS = 2_000L;
+    /** 3.0.1: a set the card started less than this long ago is not ended by the card (§2.6). */
+    static final long SET_GUARD_MS = 3_000L;
     /** setStartAt (§2.7): a LOG in GO began at most this long ago (SET_WINDOW_MAX_SEC). */
     static final long SET_WINDOW_MAX_MS = 90_000L;
     /** setStartAt (§2.7): a rest cut short by a LOG: a typical set (EARLY_SET_EST_SEC). */
@@ -340,7 +348,7 @@ final class WorkoutMirror {
         int setsTotal;
         int exerciseNo;
         long updatedAt;
-        /** v3: when the last LOG logged a set (both guards, the undo window). */
+        /** v3: when the last LOG logged a set (the log, start and undo guards; 3.0.1 has no undo window). */
         Long lastLogAt;
         /** v3: rest only, the upcoming set's override (§2.5). */
         Next next;
@@ -504,7 +512,7 @@ final class WorkoutMirror {
         return cur != null && cur.logged != null && cur.lastLogAt != null;
     }
 
-    /** The set the undo window would undo: the newest native LOG's set, else the snapshot's logged set. */
+    /** The set an undo would undo (the DONE card, the watch): the newest native LOG's set, else the snapshot's logged set. */
     String undoSetId() {
         UndoEntry top = undo.peekLast();
         if (top != null) return top.loggedSetId;
@@ -656,10 +664,10 @@ final class WorkoutMirror {
         boolean changed;
         switch (cmd.c) {
             case C_START:
-                changed = start(cmd.at);
+                changed = tapAllowed(cmd) && start(cmd.at);
                 break;
             case C_FINISH:
-                changed = finish(cmd.at, null, null);
+                changed = tapAllowed(cmd) && finish(cmd.at, null, null);
                 break;
             case C_LOG:
                 changed = logSet(cmd);
@@ -725,6 +733,32 @@ final class WorkoutMirror {
     private void pushUndo(String loggedSetId, long at) {
         undo.addLast(new UndoEntry(cur.copy(), loggedSetId, at));
         while (undo.size() > UNDO_LIMIT) undo.removeFirst();
+    }
+
+    /** The card's two taps (3.0.1, §2.6): the card or the app; the watch and the music buttons are exempt. */
+    static boolean isTapSource(String source) {
+        return SRC_NOTIFICATION.equals(source);
+    }
+
+    /**
+     * machine.ts endGuardMs (3.0.1, §2.6): a set or hold that started less than this long ago is not
+     * ended by a press from {@code source}. The card puts "done" where "start" was: {@link #SET_GUARD_MS};
+     * the watch, the music buttons and an auto-paced hold's Skip keep {@link #LOG_GUARD_MS}.
+     */
+    private long endGuardMs(Step step, String source) {
+        return isTapSource(source) && !auto(cur, step) ? SET_GUARD_MS : LOG_GUARD_MS;
+    }
+
+    /**
+     * {@code start} / {@code finish} (machine.ts tapEvent): another set's id → nothing; from the card,
+     * a start within {@link #START_GUARD_MS} of the last log and an end within {@link #SET_GUARD_MS}
+     * of the set's start → nothing.
+     */
+    private boolean tapAllowed(Command cmd) {
+        if (cmd.id != null && !cursorIs(cmd.id)) return false;
+        if (!isTapSource(cmd.source)) return true;
+        if ((READY.equals(cur.phase) || REST.equals(cur.phase)) && cur.lastLogAt != null && cmd.at - cur.lastLogAt < START_GUARD_MS) return false;
+        return !(WORKING.equals(cur.phase) && cmd.at - cur.phaseStartedAt < endGuardMs(currentStep(), cmd.source));
     }
 
     private boolean cursorIs(String setId) {
@@ -964,8 +998,10 @@ final class WorkoutMirror {
         Integer r = cmd.r != null ? (Integer) (int) Math.max(0L, Math.round(cmd.r)) : null;
         if (WORKING.equals(cur.phase)) {
             // Row 3b (V3-CONTRACTS §11.1): no set or hold is shorter than the guard, so a bouncy
-            // second press on the same place (the hold's start, then its end) does nothing.
-            if (cmd.at - cur.phaseStartedAt < LOG_GUARD_MS) return false;
+            // second press on the same place (the hold's start, then its end) does nothing. The
+            // card puts "done" where "start" was, so its guard is longer (3.0.1, SET_GUARD_MS; not
+            // in auto pace).
+            if (cmd.at - cur.phaseStartedAt < endGuardMs(step, cmd.source)) return false;
             pushUndo(step.setId, cmd.at);
             if (r != null && !step.timed()) cur.pendingReps = r;
             return finishLogged(step, cmd.at, cmd, cur.phaseStartedAt);

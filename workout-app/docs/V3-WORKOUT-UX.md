@@ -17,10 +17,11 @@ workout, operated with a sweaty thumb, so:
   - a hero of **56 dp** (the countdown, or the GO load), a title of 18 sp bold (at most 2 lines) and a
     text line of 15 sp;
   - a **primary button across the full content width, at least 64 dp tall**, filled, high contrast,
-    with a 20 dp bold label ("✓ סט 3 בוצע", or the state's first action of §4.6);
-  - a row of **up to two secondary buttons, each half the width and at least 56 dp tall** (tonal or
-    outlined), with 17 dp bold labels (+30 s, "רק 7 חזרות", the weight steps, and so on, in the §4.6
-    order). More than three actions in a state: the least used goes;
+    with a 20 dp bold label ("▶ התחלת סט 3" before the set and "✓ סט 3 בוצע" in it, 3.0.1, or the state's
+    first action of §4.6);
+  - a row of **up to two secondary buttons, each half the width and at least 56 dp tall** (tonal;
+    3.0.1 drops the outlined undo), with 17 dp bold labels (+30 s, "רק 7 חזרות", the weight steps, and
+    so on, in the §4.6 order). More than three actions in a state: the least used goes;
   - 8 dp gaps, 16 dp padding, rounded corners, the state colour fields of §4.4 and a clear type hierarchy.
     It must look designed and calm, not crowded.
 - **No duplicate small action row.** When the custom buttons are shown, the CLASSIC card adds no system
@@ -113,13 +114,15 @@ translated. The stress case for every width rule is the longest name, "הרחק�
 ## 0. The design in one screen
 
 1. **The watch is the primary logging surface, the lock screen and shade are the backup, the app is third.**
-   One action per set on each:
-   - START on the watch: one press, and the phone stays in the pocket;
-   - the `✓ סט 3` pill on the lock screen or in the shade: wake, then one tap;
-   - the big button in the app.
+   - START on the watch: one press logs the set, and the phone stays in the pocket;
+   - the pill on the lock screen or in the shade, and the big button in the app: **two taps per set**
+     (3.0.1, the owner's decision). Outside a set the button reads `▶ התחלת סט 3` (the pill `▶ סט 3`) and
+     starts the set; in the set it reads `✓ סט 3 בוצע` (the pill `✓ סט 3`), logs it and starts the rest;
+     then `▶ התחלת סט 4`, and so on.
 
-   Sets counted in reps have no "start set" step. Timed holds keep start and end (§2.9). The watch also
-   keeps Garmin's two-press LAP rhythm, so the owner's Garmin Strength habit logs correctly (§2.8).
+   On the watch a set counted in reps has no "start set" step. Timed holds keep start and end (§2.9). The
+   watch also keeps Garmin's two-press LAP rhythm, so the owner's Garmin Strength habit logs correctly
+   (§2.8). Two bounce guards stop a double tap on the phone from doing two steps (§2.6).
 2. **Every log names its set.** A card tap, a watch press or a media button carries the id of the set that
    surface showed. A stale surface can never log the next set (§2.5).
 3. **One state model, four surfaces.** A pure selector, `liveView` (JS), mirrored by `WorkoutLiveView`
@@ -131,18 +134,19 @@ translated. The stress case for every width rule is the longest name, "הרחק�
    it is on a LOW channel: it is filed under Silent on API 36 and never shows on the lock screen (E1–E3).
 6. **CLASSIC is the default rendering on every phone in v3.0.**
    - **CLASSIC:** a colourised card with custom views. The collapsed row (which is what the lock screen
-     shows) holds the hero (the countdown in REST, the load in GO), two short text lines, and **one**
-     48 dp pill: `✓ סט 3`, or `↶ ביטול` for 15 s after a log. The expanded card adds a 44 dp hero and three
-     actions.
+     shows) holds the hero (the countdown in REST, the load in GO, the set clock in a set), two short text
+     lines, and **one** 48 dp pill: `▶ סט 3` before the set and `✓ סט 3` in it (3.0.1; the card offers no
+     undo). The expanded card adds a 44 dp hero and three actions.
    - **LIVE:** a promoted ProgressStyle Live Update on Android 16+. It is built and testable, but no
      Spotter card has ever been seen promoted (every API 36.0 run: promoted=false), and on One UI with
      music playing it may cost more gestures than CLASSIC [reported]. It becomes the automatic choice only
      after AC-N3 (an API 36.1 image or a real Pixel) and, on Samsung, after D6. Until then it is an opt-in
      setting.
-7. **Shade actions name what they change.**
-   - GO: `[✓ סט 3 בוצע] [✓ רק 7 חזרות] [עוד 30 שנ׳]`. The second one logs **this** set with 7 reps.
-   - REST: `[✓ סט 3 בוצע] [עוד 30 שנ׳] [סט 2: רק 7]`. The third one corrects the **logged** set and says so.
-   - GO on the first set of an exercise: `[✓ סט 1 בוצע] [12.5 ק״ג] [17.5 ק״ג]`.
+7. **Shade actions name what they change.** 3.0.1: two taps per set, start, then done.
+   - REST: `[▶ התחלת סט 3] [עוד 30 שנ׳] [סט 2: רק 7]`. The third one corrects the **logged** set and says so.
+   - GO: `[▶ התחלת סט 3]`, plus `[עוד 30 שנ׳]` once the rest is over by a second or more.
+   - In the set: `[✓ סט 3 בוצע] [✓ רק 7 חזרות]`. The second one logs **this** set with 7 reps.
+   - GO on the first set of an exercise: `[▶ התחלת סט 1] [12.5 ק״ג] [17.5 ק״ג]`.
 
    All are broadcasts, so none needs an unlock.
 8. **DONE never loses a set.** The DONE card keeps the foreground service and has `[שמירה]`. If nobody
@@ -150,7 +154,8 @@ translated. The stress case for every width rule is the longest name, "הרחק�
 9. **In the app:**
    - The REST hero is the time left, about 164 px tall at 412 px wide.
    - The GO hero is the load to lift.
-   - One big button fills 26 % of the height.
+   - One big button fills 26 % of the height. It starts the set ("▶ התחלת סט 3"), then logs it ("✓ סט 3
+     בוצע"). In the set the screen reads "בסט", with the set clock counting up and the target (3.0.1).
    - The utility row (undo, details, more) sits at the bottom, under the thumb.
    - The 3D figure no longer sits behind any number.
    - Garmin heart rate, kcal and recording status have fixed places (V3 rows 17–19).
@@ -206,29 +211,30 @@ translated. The stress case for every width rule is the longest name, "הרחק�
 | # | Rule |
 |---|---|
 | P1 | **One hero per state.** REST: the time left. GO: what to lift. HOLD: the hold time. DONE: the summary. Nothing competes with the hero |
-| P2 | **One action per set** on the common path (rest over → set at the planned load → log), on every surface, after the wake. Two exceptions, both stated where they apply: the watch's first set of a workout (START begins it, §2.8), and the classic list view's shade card, which has no log action (§3.11) |
+| P2 | **One press per set on the watch, two taps on the phone** (3.0.1, the owner's decision). On the common path (rest over → set at the planned load → log) the watch's START, and the opt-in music buttons, log a set in one press; the watch's first set of a workout is the exception (START begins it, §2.8). The card's pill and first action and the app's big button start the set (▶), then log it (✓); the bounce guards of §2.6 stop a double tap from doing both. The classic list view's shade card has no log action (§3.11) |
 | P3 | **Zero unlocks** on the common path. Logging, undoing a log, adding 30 s and fixing reps all work from the lock screen |
 | P4 | **The same words and colours everywhere.** Sky blue is REST and green is GO (the watch still uses yellow for REST until its next build). The state shows as an icon, a colour and a title, never as motion. Exception: the watch shows exercise names in `watchLanguage` (English by default until D15), and the watch and the collapsed hero use the compact load "80×8" without a unit |
 | P5 | **Calm by default.** Exactly one sound and one wrist buzz per rest, both at the rest end. Card updates make no sound. No confetti |
 | P6 | **Verify, never assume** a platform behaviour that differs between phones (promotion, lock-screen taps, colourising), and fall back on a rule |
 | P7 | **Never block logging.** An unknown or implausible value is questioned inline, and the set can always be logged |
-| P8 | **Undo is one tap away:** in the app always, on the card for 15 s after a log, on the watch in the long-BACK menu. It names what it undoes, including steps taken on another surface |
+| P8 | **Undo is one tap away:** in the app always (the utility row), on the DONE card ("↶ ביטול סט אחרון"), on the watch in the long-BACK menu. 3.0.1: the REST and GO card has no undo, its button is the next start; on the lock screen, P3's "undoing a log" is the DONE card's. It names what it undoes, including steps taken on another surface |
 | P9 | **Every command that changes a set names the set it was shown.** A surface that is out of date can do nothing worse than nothing |
 | P10 | **No timeout ever deletes what the owner did.** A forgotten session is saved, not dropped (§4.12) |
 
 ### 1.3 Success metrics
 
 **Physical actions from pocket (or wrist) to a logged set.** Target: 2 or fewer on each phone's default
-surface.
+surface, per tap. 3.0.1: a set counted in reps takes two taps on the phone (▶ before it, ✓ after it) and one
+press on the watch.
 
 | Surface | Phone | Today | v3 target | How measured |
 |---|---|---|---|---|
 | Watch START, Spotter watch app (**primary**) | any | 2 presses (start, finish) | **1 press**, no phone | D13 |
-| CLASSIC pill on the lock screen | Pixel | not possible (E1) | **2**: wake, tap | s13 (with a PIN), D2 on a Pixel if available |
-| CLASSIC pill, One UI lock-screen style "Details" | S23 Ultra | not possible | **2** | D2, D14 |
-| CLASSIC, One UI lock-screen style "Icons only" | S23 Ultra | not possible | 3 (wake, pull the shade down, tap). The one-time tip (§4.5) moves the owner to "Details" | D14 |
+| CLASSIC pill on the lock screen | Pixel | not possible (E1) | **2** per tap: wake, tap; two taps per set, ▶ then ✓ (3.0.1) | s13 (with a PIN), D2 on a Pixel if available |
+| CLASSIC pill, One UI lock-screen style "Details" | S23 Ultra | not possible | **2** per tap (▶, then ✓) | D2, D14 |
+| CLASSIC, One UI lock-screen style "Icons only" | S23 Ultra | not possible | 3 per tap (wake, pull the shade down, tap). The one-time tip (§4.5) moves the owner to "Details" | D14 |
 | LIVE in the One UI Now Bar with music playing | S23 Ultra | — | measured; reportedly 4 (wake, swipe past the music, expand, tap) [reported] | D6 |
-| App, screen on | any | 2 taps | **1** | AC-P1 |
+| App, screen on | any | 2 taps | **2** (3.0.1: ▶, then ✓; 3.0.0 had 1) | AC-P1 |
 
 **Other metrics.**
 
@@ -278,16 +284,16 @@ liveView(plan, state, now)  (liveView.ts / WorkoutLiveView.java)   display state
 | GO · *intro* (flag) | GO, and no set of the cursor's exercise has been logged in this session (from `ready` **or** from a rest) | as GO, plus the station card and memo | green / play |
 | GO · *late* (flag) | phase `rest`, `restSec > 0`, and `now − restEndsAt ≥ 1 s` | as GO, plus "0:42 מאז סוף המנוחה" | green / play |
 | GO · *superset* / *drop* (flags) | phase `rest`, `restSec = 0`, a set was just logged; *drop* when the cursor set's kind is `drop` | as GO, labelled "סופרסט · 2/2 · בלי מנוחה" or "דרופ סט · בלי מנוחה". **Never late** | green / play |
-| GO · *started* (flag) | phase `working` on a set counted in reps (started with LAP on the watch, or from a v2 watch) | as GO, plus "0:23 מתחילת הסט" | green / play |
+| GO · *started* (flag): **in set** (3.0.1) | phase `working` on a set counted in reps (started with "▶ התחלת סט 3" on the card or in the app, with LAP on the watch, or from a v2 watch) | "בסט" / "In set": the set clock counting up from the start, the target under it | neutral / stopwatch (`bg_card_hold`, `ic_stat_hold`) |
 | **WORKING** | phase `working` on a timed hold | the hold time | neutral / stopwatch |
 | WORKING · *paused* (flag, phase 4) | `pausedAt` set (auto pace, V3 §9.4) | frozen time | neutral / pause |
 | **DONE** | phase `done` | summary | none / check |
 
-Other flags: `lastSet` (the cursor set is the last of its exercise), `pr` (the logged set is a record),
-`undoWindow` (a LOG in the last 15 s is the newest undo entry: the card offers undo, §2.6) and `justLogged`
-(a LOG in the last 2 s).
+Other flags: `lastSet` (the cursor set is the last of its exercise), `pr` (the logged set is a record) and
+`justLogged` (a LOG in the last 2 s). 3.0.1 removed `undoWindow`: the card no longer turns into an undo
+after a log (§4.7).
 
-Flags change copy and add a card. Only `intro`, `late` and `undoWindow` change which card actions exist
+Flags change copy and add a card. Only `intro`, `late` and `started` change which card actions exist
 (§4.7). None of them is a machine phase, which keeps the mirror and the watch protocol unchanged.
 
 ### 2.3 Derivation (pseudo-code, normative)
@@ -298,20 +304,19 @@ interface LiveView {
   state: LiveState
   last10: boolean; late: boolean; intro: boolean; nextExercise: boolean; started: boolean
   lastSet: boolean; superset: boolean; drop: boolean; paused: boolean; pr: boolean
-  undoWindow: boolean; justLogged: boolean
+  justLogged: boolean              // 3.0.1: no undoWindow
   step: SessionPlanStep            // the cursor set: the NEXT set in REST / GO, the set being done in WORKING
   logged?: LoggedRef               // the set just logged (REST, and GO after a rest)
   go?: { reps: number | null; weightKg: number | null }   // what a LOG would log now: goValues (§2.5)
   goAt?: number                    // when GO began: restEndsAt, or phaseStartedAt for ready / working
   restLeftMs?: number; lateMs?: number
 }
-const UNDO_WINDOW_MS = 15_000, LOG_GUARD_MS = 2_000
+const LOG_GUARD_MS = 2_000, START_GUARD_MS = 2_000, SET_GUARD_MS = 3_000   // §2.5, §2.6
 
 function liveView(plan, s, now): LiveView {
   if (s.phase === 'done') return { state: 'done', … }
   const step = plan.steps[s.stepIndex]
   const intro = !plan.exercises[step.exerciseIndex].sets.some((x) => s.status[x.setId] === 'done')
-  const undoWindow = s.lastLogAt != null && now - s.lastLogAt < UNDO_WINDOW_MS && topUndoIsLog(s)
   const justLogged = s.lastLogAt != null && now - s.lastLogAt < LOG_GUARD_MS
   if (s.phase === 'working')
     return step.logType === 'duration' || s.pace === 'auto'
@@ -320,12 +325,12 @@ function liveView(plan, s, now): LiveView {
   const zero = s.phase === 'rest' && s.restSec === 0
   if (s.phase === 'rest' && !zero && now < s.restEndsAt!) {
     const left = s.restEndsAt! - now
-    return { state: 'rest', restLeftMs: left, last10: left <= 10_000, undoWindow, justLogged,
+    return { state: 'rest', restLeftMs: left, last10: left <= 10_000, justLogged,
              nextExercise: s.logged != null && step.exerciseIndex !== s.logged.exerciseIndex,
              go: goValues(s, step), … }
   }
   const goAt = s.phase === 'rest' ? s.restEndsAt! : s.phaseStartedAt
-  return { state: 'go', goAt, intro, undoWindow, justLogged, go: goValues(s, step),
+  return { state: 'go', goAt, intro, justLogged, go: goValues(s, step),
            late: s.phase === 'rest' && !zero && now - goAt >= 1_000,
            superset: zero && s.logged != null && step.kind !== 'drop',
            drop: zero && s.logged != null && step.kind === 'drop', … }
@@ -343,14 +348,18 @@ function liveView(plan, s, now): LiveView {
 
 | State | App (§3) | Card CLASSIC (§4.4) | Card LIVE (§4.3, opt-in) | Alert 7302 | Watch app |
 |---|---|---|---|---|---|
-| REST | countdown hero, tonal button | sky blue; countdown hero; pill `✓ סט 3` | bar fills with time; chip counts down | — | countdown; "סט 2 · נרשמו 8" |
+| REST | countdown hero, tonal button "▶ התחלת סט 3" | sky blue; countdown hero; pill `▶ סט 3` | bar fills with time; chip counts down | — | countdown; "סט 2 · נרשמו 8" |
 | REST · last 10 | accent digits, "עוד רגע", one light haptic | no change | no change | — | digits turn yellow (the watch keeps its yellow, 3.0.1), no buzz |
 | REST · next exercise | station card | title is the next exercise; text is the memo | same | — | next exercise and memo |
-| GO | load hero, green button | green; load hero; pill `✓ סט 3` | full green bar; chip "סט 3" | **one**, at the rest end, on LOUD and QUIET only (§4.10) | "עכשיו"; one long buzz at the rest end on route NONE |
+| GO | load hero, green button "▶ התחלת סט 3" | green; load hero; pill `▶ סט 3` | full green bar; chip "סט 3" | **one**, at the rest end, on LOUD and QUIET only (§4.10) | "עכשיו"; one long buzz at the rest end on route NONE |
 | GO · late | "0:42 מאז סוף המנוחה" line, `עוד 30 שנ׳` | text line counts up | header counts up | already shown; times out after 15 s | "עברו 0:42" |
+| GO · started: **in set** (3.0.1) | "בסט", the set clock counting up, the target; button "✓ סט 3 בוצע" | neutral; the set clock; pill `✓ סט 3` | header counts up from the start | cancelled by the start | as today (unchanged in 3.0.1) |
 | GO · intro | station card | title is the exercise; text is the memo; weight actions | same | — | exercise and memo |
 | WORKING (hold) | hold hero | neutral; hold countdown; pill `■ סיום` | bar fills with the hold | — | hold countdown |
 | DONE | summary | normal template; foreground service kept until saved | not promoted | — | done screen |
+
+**3.0.1:** in REST and GO the app's button reads "▶ התחלת סט 3" and the card's pill `▶ סט 3`. "✓ סט 3 בוצע"
+and `✓ סט 3` exist only in the set (the in-set row).
 
 ### 2.5 One action: the `LOG` and `SET_NEXT` events
 
@@ -359,6 +368,7 @@ function liveView(plan, s, now): LiveView {
 ```ts
 | { type: 'LOG'; at: number; setId?: string; reps?: number; source?: 'app' | 'notification' | 'watch' | 'media' }
 | { type: 'SET_NEXT'; at: number; setId?: string; reps?: number | null; weightKg?: number | null }
+| { type: 'TAP'; at: number; setId?: string; source?: 'app' | 'notification' | 'watch' | 'media' }   // 3.0.1: id and source
 ```
 
 **New cursor field** in `FocusCursor` and in the snapshot:
@@ -384,14 +394,15 @@ rest edit the logged set. The GO screen after a rest is phase `rest`, so it need
 | 1 | `done` | nothing | 0 |
 | 2 | `setId` is given and differs from `cursor.setId` | nothing: the surface was stale (P9) | 0 |
 | 3 | `at − lastLogAt < 2000 ms` (**double-tap guard**, `LOG_GUARD_MS`) | nothing | 0 |
-| 4 | `working` | exactly what `TAP` does in working: log the set (with `reps` overriding `pendingReps` when given) and start the rest, or finish | 1 |
+| 4 | `working` | exactly what `TAP` does in working: log the set (with `reps` overriding `pendingReps` when given) and start the rest, or finish. **Nothing** when the set started less than `SET_GUARD_MS` (3 s) ago and the LOG comes from the card or the app, or less than `LOG_GUARD_MS` (2 s) ago from the watch or the music buttons (3.0.1, §2.6) | 1 |
 | 5 | `ready` / `rest`, and the set is timed (`logType: 'duration'`) or auto-paced | exactly what `TAP` does there: start the hold (→ working). **This is the only start step left** | 1 |
-| 6 | `ready` / `rest`, the set is counted in reps | **start and log in one step:** `stopRest` (if rest), then `logSet {setId, values: goValues(state, set) with reps overriding when given, completedAt: at, startedAt: setStartAt(...)}`, then `nextAfter` → `startRest {seconds, endsAt: at + restSec·1000, setId}`, or a 0 s rest, or `finish` | **1** |
+| 6 | `ready` / `rest`, the set is counted in reps | **start and log in one step:** `stopRest` (if rest), then `logSet {setId, values: goValues(state, set) with reps overriding when given, completedAt: at, startedAt: setStartAt(...)}`, then `nextAfter` → `startRest {seconds, endsAt: at + restSec·1000, setId}`, or a 0 s rest, or `finish`. Since 3.0.1 the card and the app start the set first (`start {id}`, `TAP`), so this row serves the watch's START, the music buttons and an older card's ✓ | **1** |
 
 - `state.lastLogAt = at` after every LOG that logs a set.
 - `TAP` stays, with one change: from `rest` it starts the set with `goValues` instead of `prefill`, so a GO
-  edit survives a start from the watch's LAP. It serves holds, LAP, the v2 watch's `start` / `finish`, and
-  the existing tests.
+  edit survives a start from the watch's LAP. It serves holds, LAP, the v2 watch's `start` / `finish`, the
+  card's and the app's "▶ התחלת סט" (3.0.1) and the existing tests. 3.0.1: it carries `setId` (a TAP naming
+  another set does nothing) and `source`; from the card or the app the start and set guards of §2.6 apply.
 
 **SET_NEXT semantics.** An edit, not a transition: no effect, no undo entry.
 - If `setId` is given and differs from `cursor.setId`: nothing.
@@ -406,16 +417,18 @@ rest edit the logged set. The GO screen after a rest is phase `rest`, so it need
 | Command | Fields | Event | Rule |
 |---|---|---|---|
 | `log` **new** | `id`, optional `r` | `LOG {setId: id, reps: r}` | the LOG table |
+| `start` (existing; **3.0.1** from the card) | `id` | `TAP {setId: id, source}` | only in `ready` / `rest`; no-op on another set and within `START_GUARD_MS` of the last log (§2.6). `finish` maps to the same `TAP` in `working` |
 | `next` **new** | `id`, `r` and/or `w` (absolute) | `SET_NEXT` | no-op on another set |
 | `reps` (existing) | `v` absolute; **new** optional `id` = the logged set | `SET_REPS` in rest | no-op when `id` differs from `cursor.logged.setId` |
 | `adjustRest` (existing) | `v`; **new** optional `id` = the cursor set | `ADJUST_REST` | no-op when `id` differs from `cursor.setId` |
 | `undo` (existing) | **new** optional `id` = the logged set it undoes | `UNDO` | no-op unless the newest undo entry logged that set, and no-op within 2 s of that LOG (§2.6) |
 
-- **Every surface sends LOG with an id**: the card's actions and pill (id in the PendingIntent, §4.7), the
-  v3 watch's START (`sk`, mapped to the set id through the plan), and the music buttons (WorkoutMedia knows
-  the cursor at the moment of the press). The app's own button may omit it.
+- **Every surface names the set**: the card's actions and pill (id in the PendingIntent, §4.7; 3.0.1:
+  `start {id}` outside a set, `log {id}` in it), the v3 watch's START (`sk`, mapped to the set id through the
+  plan), and the music buttons (WorkoutMedia knows the cursor at the moment of the press). The app's own
+  button sends `TAP {setId, source: 'app'}`, then `LOG {setId, source: 'app'}` (3.0.1).
 - The phone maps a v2 watch's `start` to `TAP`, so a v2 watch keeps its two presses.
-- The 2 s guard stays as a second layer, the same in JS and Java. No real set takes less than 2 s.
+- The 2 s guard stays as a second layer, the same in JS and Java. No real set takes less than 2 s. 3.0.1 adds the start and set guards of §2.6 for the card and the app.
 
 ### 2.6 Undo
 
@@ -432,12 +445,28 @@ rest edit the logged set. The GO screen after a rest is phase `rest`, so it need
   today ("Transitions only: edits are not undone"). Reps and weight edits are corrected with the same
   stepper. `+30 s` and `−15 s` are reversed with the other pill (`adjustRest` makes no undo entry). Replace
   and Later are undone by the controller (§3.8).
-- **Undo from the card** carries the logged set's id. It does nothing if the newest undo entry did not log
-  that set, and nothing within 2 s of that LOG (`UNDO_GUARD_MS`), so the second tap of a bouncy double tap on
-  `✓`, which can land on the `↶ ביטול` pill that replaces it, cannot undo the first.
+- **Undo from the card** (3.0.1: only the DONE card's "↶ ביטול סט אחרון"; the REST and GO card has no undo)
+  carries the logged set's id. It does nothing if the newest undo entry did not log that set, and nothing
+  within 2 s of that LOG (`UNDO_GUARD_MS`).
+- **Start, then done: the bounce guards (3.0.1).** The card's pill and first action, and the app's big
+  button, put "✓ סט 3 בוצע" where "▶ התחלת סט 3" was, and the reverse, so the second tap of a bouncy double
+  tap lands on the other half of the cycle. Two rules, for presses from the card or the app only (`source`
+  `notification` or `app`); the watch and the music buttons are exempt:
+  - **Set guard:** a set started less than `SET_GUARD_MS` = 3 s ago is not logged (LOG row 4, `TAP` in
+    `working`). No real set takes 3 s. Auto pace (stretching) is not the start-then-done cycle: an
+    auto-paced hold's Skip keeps the 2 s `LOG_GUARD_MS`, as in 3.0.0 (`endGuardMs`).
+  - **Start guard:** a start that arrives less than `START_GUARD_MS` = 2 s after a LOG is ignored (`TAP` in
+    `ready` / `rest`).
+  - **Save guard:** after the last set, the DONE card's `[שמירה]` takes the pill's place, and the app's DONE
+    view puts "שמירה וסיום" (and, at 360 dp, the edge of the cool-down's "התחלה") where the big button was.
+    Both do nothing within `LOG_GUARD_MS` = 2 s of that log (`WorkoutSession`, §4.12; `FocusMain`).
+  - **Where.** JS: `machine.ts` (`tapEvent`, LOG row 4, `isTapSource`). Java: `WorkoutMirror` (`tapAllowed`
+    for `start` / `finish`, row 3b of the log path), with the same constants. The `presses` cases of
+    `liveView.json` run on both sides. The app's button is dimmed while a guard holds (`screen.ts`
+    `guardUntil`, `aria-disabled`); a guarded card press changes nothing and does not vibrate (§4.7).
 - `UNDO_LIMIT` stays 30. The app names each undo and its source (§3.10): "↶ ביטול · סט 3 נרשם מההתראה".
-- **Native undo** (the card's `↶`, the watch menu, the DONE card) applies the same resume rule in
-  `WorkoutMirror`.
+- **Native undo** (the watch menu, the DONE card; 3.0.1: the REST / GO card has no `↶`) applies the same
+  resume rule in `WorkoutMirror`.
 
 ### 2.7 Set start time and Garmin laps
 
@@ -648,7 +677,7 @@ Each zone keeps its place in every state, so the thumb learns one layout. Height
 │ └────────────────────────────────────────┘ │
 │ ┌────────────────────────────────────────┐ │
 │ │                                        │ │
-│ │              ✓ סט 3 בוצע               │ │ 238  tonal in REST (raised fill, ink text)
+│ │              ▶ התחלת סט 3              │ │ 238  tonal in REST (raised fill, ink text); 3.0.1: starts the set
 │ │               80 ק״ג × 8               │ │      28 px / 18 px
 │ │                                        │ │
 │ └────────────────────────────────────────┘ │
@@ -673,7 +702,7 @@ Each zone keeps its place in every state, so the thumb learns one layout. Height
 │ │ [+]  8  [−]  × 80 ק״ג · ✓ סט 2    │ │  56
 │ └──────────────────────────────────┘ │
 │ ┌──────────────────────────────────┐ │
-│ │            ✓ סט 3 בוצע           │ │ 203 → 176 first when short
+│ │           ▶ התחלת סט 3           │ │ 203 → 176 first when short
 │ │             80 ק״ג × 8           │ │
 │ └──────────────────────────────────┘ │
 │ ⋯ עוד        פרטים ⌃       ↶ ביטול   │  56
@@ -706,15 +735,35 @@ order: 80 sits on the right in Hebrew.
 │                   0:42 מאז סוף המנוחה      │  24  only when late (count-up, 1 Hz)
 │                             ( עוד 30 שנ׳ ) │  52  only when late
 │ ┌████████████████████████████████████████┐ │
-│ │██████████████ ✓ סט 4 בוצע ██████████████│ │ 238  --go fill, --go-ink text
+│ │██████████████ ▶ התחלת סט 4 █████████████│ │ 238  --go fill, --go-ink text; 3.0.1: starts the set
 │ │██████████████  80 ק״ג × 8 ██████████████│ │
 │ └████████████████████████████████████████┘ │
 │ ⋯ עוד           פרטים ⌃          ↶ ביטול   │
 └────────────────────────────────────────────┘
 ```
 
-**GO · started** (a reps set started with LAP on the watch): the same screen, with "0:23 מתחילת הסט" in the
-late line's place and no `עוד 30 שנ׳`.
+**In set** (3.0.1; was GO · started): the set began with "▶ התחלת סט 4" here or on the card, or with LAP on
+the watch. The state label is the pill "בסט" / "In set" (a green outline and dot, ink text), the hero is the
+set clock counting up from the start, the target sits under it, and the big button logs the set. No load
+hero, no `✎ שינוי` and no `עוד 30 שנ׳`. The utility row's undo takes the start back.
+
+```
+┌────────────────────────────────────────────┐
+│ ⌄ (♥ 131) 230 קק״ל     A · 26:45 · 11/32   │
+│ ▰▰▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱             │
+│            לחיצת חזה במוט על ספסל שטוח     │
+│                         סט 4 מתוך 4 ●●●◐   │
+│                                 ( בסט ● )  │  outlined green pill, green dot, ink text
+│                                            │
+│                    0:41                    │      the set clock (ClockHero), counts up from the start; spoken "זמן הסט"
+│               יעד 80 ק״ג × 8               │  26  the target
+│                                            │
+│ ┌████████████████████████████████████████┐ │
+│ │██████████████ ✓ סט 4 בוצע ██████████████│ │ 238  --go fill, --go-ink text; dimmed (60 %) for 3 s after the start
+│ └████████████████████████████████████████┘ │
+│ ⋯ עוד           פרטים ⌃          ↶ ביטול   │
+└────────────────────────────────────────────┘
+```
 
 **REST · next exercise** (the "walk to the station" card)
 
@@ -981,7 +1030,9 @@ top of the range).
   - `always`: on for the whole of focus mode (the 1 m bench case, §1.1).
   - `off`: the system timeout always applies.
 - **Tap guard:** the primary button ignores taps for 500 ms after the page becomes visible, and LOG follows
-  the 2 s guard (§2.5). There is no proximity sensor in v3.
+  the 2 s guard (§2.5). 3.0.1: the start and set guards of §2.6 apply too; while one holds, the button is
+  dimmed (60 % opacity, `aria-disabled`, `data-settling`) and a tap does nothing. There is no proximity
+  sensor in v3.
 
 ### 3.10 App copy
 
@@ -994,10 +1045,15 @@ top of the range).
 | nextLine | הבא: %s | Next: %s |
 | previous | בפעם הקודמת %s | Last time %s |
 | lateLine | %s מאז סוף המנוחה | %s since the rest ended |
-| startedLine | %s מתחילת הסט | %s since the set began |
-| primaryLog | ✓ סט %d בוצע | ✓ Set %d done |
+| startedLine (unused since 3.0.1: the set clock replaces it) | %s מתחילת הסט | %s since the set began |
+| primaryLog (in a set, 3.0.1) | ✓ סט %d בוצע | ✓ Set %d done |
 | primaryHoldStart | ▶ התחלת החזקה | ▶ Start hold |
 | primaryHoldEnd | ■ סיום החזקה | ■ End hold |
+| primaryStart (3.0.1) | ▶ התחלת סט %d | ▶ Start set %d |
+| primaryStartWarmup (3.0.1) | ▶ התחלת חימום %d | ▶ Start warm-up %d |
+| stateInSet (3.0.1) | בסט | In set |
+| setTimer (in a set, 3.0.1) | זמן הסט | Set time |
+| targetLine (in a set, 3.0.1) | יעד %s | Target %s |
 | restLess | פחות 15 שנ׳ | −15 s |
 | restMore | עוד 30 שנ׳ | +30 s |
 | loggedCard | ✓ סט %d נרשם | ✓ Set %d logged |
@@ -1291,7 +1347,7 @@ line (the expanded card carries it):
 |---|---|---|
 | 1. Start column (weight 1), line 1: the hero | text size in **dp** with `setTextViewTextSize(id, COMPLEX_UNIT_DIP, …)`; bold; tabular (`fontFeatureSettings "tnum"`) | REST and holds: a `Chronometer` at 28 dp, `textDirection="ltr"` (B7); REST counts down with `setChronometer(id, base, null, true)` + `setChronometerCountDown(id, true)`, `base = elapsedRealtime() + (restEndsAt − now)`. GO: a `TextView` with the compact load "80×8" in the **paragraph direction**, so 80 sits at the start side, as in the app hero; 28 dp for ≤ 4 glyphs, 22 dp for 5–6, 18 dp for 7 or more. DONE: the check |
 | 1. Start column, line 2: the title | 14 dp bold, 1 line, ellipsises at the end; `marginTop` −5 dp, inside the hero digits' empty descent (28 dp × 0.244), so 32.8 + 19.1 (a Hebrew line) − 5 = 46.9 dp fits the 48 dp | the collapsed title of §4.6 (the changing fact first). While the watch should record and does not, the first two rests show "השעון לא מקליט" here |
-| 2. Pill, at the end | a `FrameLayout` **48 dp tall** (the whole row), **96 to 116 dp** wide (the label ellipsises past 116), carries `setOnClickPendingIntent` (`REQ_PILL`); 16 dp bold label | LOG: filled `ws_on_card` ink with card-colour text, "✓ סט 3". Undo (15 s after a LOG, §4.7): outlined ink, transparent fill, ink text, "↶ ביטול". Hold: "▶ החזקה 2" / "■ סיום" |
+| 2. Pill, at the end | a `FrameLayout` **48 dp tall** (the whole row), **96 to 116 dp** wide (the label ellipsises past 116), carries `setOnClickPendingIntent` (`REQ_PILL`); 16 dp bold label | Always filled: `ws_on_card` ink with card-colour text (3.0.1: the outlined undo pill is gone). Start: "▶ סט 3"; in the set, log: "✓ סט 3". Hold: "▶ החזקה 2" / "■ סיום" |
 | Gaps | 10 dp start padding; 8 dp before the pill | |
 
 The text is sized in dp on purpose. The collapsed row can be as small as 48 dp [verified], and sp text at a
@@ -1414,8 +1470,8 @@ The same strings are used in LIVE and CLASSIC unless a row says otherwise. Keys 
 | subtext | תרגיל 3/8 · 11/32 סטים | Exercise 3/8 · 11/32 sets | `ws_sub_progress`; phase 2b prefixes "♥ 128 · "; when the watch should record and does not: "השעון לא מקליט · " (`ws_sub_norec`) |
 | collapsed title | 80 ק״ג × 8 · סט 3/4 | 80 kg × 8 · set 3/4 | `ws_c_rest_title` |
 | collapsed text | סט 2 נרשם · 8 חזרות; record: סט 2 נרשם · שיא חדש; beat: סט 2 נרשם · חזרה אחת יותר | Set 2 logged · 8 reps; Set 2 logged · new record; Set 2 logged · 1 more rep | `ws_c_logged*`. Not drawn since the collapsed row became hero over title (§4.4, s21); kept for the watch-facing strings. While the watch should record and does not, the first two rests show "השעון לא מקליט" / "Watch not recording" as the **collapsed title** instead |
-| pill | ✓ סט 3; for 15 s after the LOG: ↶ ביטול | ✓ Set 3; ↶ Undo | `ws_pill_log`, `ws_pill_undo` |
-| actions | ✓ סט 3 בוצע · עוד 30 שנ׳ · סט 2: רק 7 | ✓ Set 3 done · +30 s · Set 2: only 7 | §4.7; in the undo window the first one is "↶ ביטול סט 2" / "↶ Undo set 2" |
+| pill | ▶ סט 3 | ▶ Set 3 | `ws_pill_start` (3.0.1; no undo pill) |
+| actions | ▶ התחלת סט 3 · עוד 30 שנ׳ · סט 2: רק 7 | ▶ Start set 3 · +30 s · Set 2: only 7 | §4.7; 3.0.1: the first one starts the set (`ws_action_start_set`), never an undo |
 | colour | sky blue | sky blue | LIVE `setColor(ws_accent)` (#7DD3F8 night, #2A9DDC light, ink chip text 5.9 : 1); CLASSIC `bg_card_rest` #7DD3F8 |
 
 **REST · next exercise** (the last bench-press set is logged; the next set is the cable reverse fly)
@@ -1426,8 +1482,8 @@ The same strings are used in LIVE and CLASSIC unless a row says otherwise. Keys 
 | text | 15 ק״ג × 12 · סט 1/4 · גובה פולי 14 · מושב 3 | 15 kg × 12 · set 1/4 · גובה פולי 14 · מושב 3 |
 | collapsed title | פרפר הפוך בפולי | Cable Reverse Fly |
 | collapsed text | גובה פולי 14 · מושב 3 (no memo: 15 ק״ג × 12 · סט 1/4) | the memo (no memo: 15 kg × 12 · set 1/4) |
-| pill | ✓ סט 1 | ✓ Set 1 |
-| actions | ✓ סט 1 בוצע · עוד 30 שנ׳ | ✓ Set 1 done · +30 s |
+| pill | ▶ סט 1 | ▶ Set 1 |
+| actions | ▶ התחלת סט 1 · עוד 30 שנ׳ | ▶ Start set 1 · +30 s |
 
 There is **no reps action** here: it would change the bench-press set from a card about the fly. The app's
 logged card, which names the old exercise, does that. Everything else is as in REST.
@@ -1442,21 +1498,40 @@ logged card, which names the old exercise, does that. Everything else is as in R
 | title, last set | עכשיו: סט אחרון 4/4 · 80 ק״ג × 8 | Now: last set 4/4 · 80 kg × 8 | `ws_title_go_last` |
 | text | CLASSIC: [0:42] מאז סוף המנוחה · {exercise}; LIVE: המנוחה נגמרה · {exercise} | [0:42] since the rest ended · {exercise}; Rest over · {exercise} | `ws_text_go_since` (after the chronometer view), `ws_text_go_late` |
 | text, superset / drop | סופרסט · 2/2 · בלי מנוחה · {exercise} / דרופ סט · בלי מנוחה · {exercise} | Superset · 2/2 · straight on · {exercise} / Drop set · straight on · {exercise} | `ws_text_go_superset`, `ws_text_go_drop` |
-| text, started (LAP) | CLASSIC: [0:23] מתחילת הסט · {exercise}; LIVE: הסט התחיל · {exercise} | [0:23] since the set began · {exercise}; Set started · {exercise} | `ws_text_go_started*` |
 | subtext | as REST | | |
 | collapsed title | עכשיו: סט 3/4 | Now: set 3/4 | `ws_c_go_title` |
-| collapsed text | [0:42] מאז סוף המנוחה; superset: סופרסט · בלי מנוחה; drop: דרופ סט · בלי מנוחה; started: [0:23] מתחילת הסט | the same in English | `ws_c_go_*` |
+| collapsed text | [0:42] מאז סוף המנוחה; superset: סופרסט · בלי מנוחה; drop: דרופ סט · בלי מנוחה | the same in English | `ws_c_go_*` |
 | chip (LIVE) | סט 3 | Set 3 | `ws_chip_go` |
-| pill | ✓ סט 3 | ✓ Set 3 | |
-| actions | ✓ סט 3 בוצע · ✓ רק 7 חזרות · עוד 30 שנ׳ | ✓ Set 3 done · ✓ Only 7 reps · +30 s | `+30 s` from GO sets `restEndsAt = now + 30 s` → back to REST. Not on superset, drop or started |
+| pill | ▶ סט 3 | ▶ Set 3 | `ws_pill_start` (3.0.1) |
+| actions | ▶ התחלת סט 3 · עוד 30 שנ׳ | ▶ Start set 3 · +30 s | `+30 s` only when late; from GO it sets `restEndsAt = now + 30 s` → back to REST. Not on superset or drop. 3.0.1: `✓ רק 7 חזרות` moved into the set |
 | colour | green | green | LIVE `setColor(ws_go)`; CLASSIC `bg_card_go` |
 
-`✓ רק 7 חזרות` logs **set 3** with 7 reps (`log {id: set 3, r: 7}`): the label carries the ✓ of a log, and the
+In the set (3.0.1), `✓ רק 7 חזרות` logs **set 3** with 7 reps (`log {id: set 3, r: 7}`): the label carries the ✓ of a log, and the
 title names set 3. It is shown when the target reps are 2 or more. After the tap the card is REST, and
 `סט 3: רק 6` would correct the same set further.
 
 The card never escalates while late: no re-alert, no colour change and no sound. The alert from the rest end
 times out after 15 s (§4.10).
+
+**In set** (3.0.1; the flag `started`: a set counted in reps in phase `working`, begun with "▶ התחלת סט 3" on
+the card or in the app, with LAP on the watch, or with a v2 watch's START)
+
+| Field | he | en | Key / API |
+|---|---|---|---|
+| small icon | stopwatch | stopwatch | `ic_stat_hold` |
+| hero | CLASSIC: the set clock counting up from the start (`goAt` = `phaseStartedAt`); LIVE: the header counts up from the same moment | same | |
+| title | בסט 3/4 · 80 ק״ג × 8 | In set 3/4 · 80 kg × 8 | `ws_title_in_set` |
+| title, last set | בסט האחרון 4/4 · 80 ק״ג × 8 | In the last set 4/4 · 80 kg × 8 | `ws_title_in_set_last` |
+| text | הסט התחיל · {exercise} | Set started · {exercise} | `ws_text_go_started_live` |
+| subtext | as REST | | |
+| collapsed title | בסט 3/4 | In set 3/4 | `ws_c_in_set` |
+| collapsed text | 80 ק״ג × 8 | 80 kg × 8 | the load |
+| pill | ✓ סט 3 | ✓ Set 3 | `ws_pill_log` |
+| actions | ✓ סט 3 בוצע · ✓ רק 7 חזרות | ✓ Set 3 done · ✓ Only 7 reps | `log {id}`; `log {id, r: target − 1}` when the target reps are 2 or more, also on an exercise's first set |
+| colour | neutral | neutral | the hold's: CLASSIC `bg_card_hold`, LIVE `ws_card_hold` |
+
+The first tap is guarded: "✓" does nothing for 3 s after the start, and the next "▶" does nothing for 2 s
+after the log (§2.6), so a double tap on the pill does one step.
 
 **GO · intro** (no set of this exercise logged yet: the first set of the workout, after a skip or jump, or
 after the rest that ended the previous exercise)
@@ -1470,7 +1545,7 @@ after the rest that ended the previous exercise)
 | collapsed text | גובה פולי 14 · מושב 3 (no memo: סט 1/4) | the memo (no memo: Set 1/4) |
 | time | from `ready`: none (`setShowWhen(false)`); from a rest: the header (LIVE) counts up from `restEndsAt` | same |
 | chip | סט 1 | Set 1 |
-| actions | ✓ סט 1 בוצע · 12.5 ק״ג · 17.5 ק״ג | ✓ Set 1 done · 12.5 kg · 17.5 kg |
+| actions | ▶ התחלת סט 1 · 12.5 ק״ג · 17.5 ק״ג | ▶ Start set 1 · 12.5 kg · 17.5 kg |
 
 - The weight actions show the **resulting** load, one `incrementKg` down and up from the current GO target
   (planned 15, increment 2.5). A tap sends `next {id, w}` with that absolute value (idempotent), and the card
@@ -1544,31 +1619,31 @@ send a direct reply" need an unlock [verified], so all of them work on the lock 
 
 | Action | Label he / en | Shown in | Request code | Command |
 |---|---|---|---|---|
-| log | ✓ סט %d בוצע / ✓ Set %d done | REST, GO (all variants) | `REQ_LOG` 7432 | `log {id}` |
-| log fewer | ✓ רק %d חזרות / ✓ Only %d reps (one: ✓ רק חזרה אחת / ✓ Only 1 rep) | GO and GO · started, not intro; target reps ≥ 2 | `REQ_LOG_FEWER` 7435 | `log {id, r: target − 1}` |
+| start (3.0.1) | ▶ התחלת סט %d / ▶ Start set %d | REST and GO (all variants), outside a set | `REQ_START` 7452 | `start {id}` (→ `TAP`) |
+| log | ✓ סט %d בוצע / ✓ Set %d done | in a set (GO · started; 3.0.1) | `REQ_LOG` 7432 | `log {id}` |
+| log fewer | ✓ רק %d חזרות / ✓ Only %d reps (one: ✓ רק חזרה אחת / ✓ Only 1 rep) | in a set (3.0.1; also on an exercise's first set); target reps ≥ 2 | `REQ_LOG_FEWER` 7435 | `log {id, r: target − 1}` |
 | more | עוד 30 שנ׳ / +30 s | REST (both), GO · late (not intro, superset, drop or started) | `REQ_PLUS` 7424 | `adjustRest {v: 30, id}` |
 | reps | סט %1$d: רק %2$d / Set %1$d: only %2$d | REST on the same exercise, logged reps ≥ 2 | `REQ_REPS` 7433 | `reps {v: logged − 1, id: loggedSetId}` (absolute) |
 | weight down / up | %s ק״ג / %s kg (the resulting load) | GO · intro with a numeric target and an increment | `REQ_W_DOWN` 7437 / `REQ_W_UP` 7438 | `next {id, w}` (absolute) |
-| undo (window) | ↶ ביטול סט %d / ↶ Undo set %d | replaces **log** for 15 s after a LOG | `REQ_UNDO` 7426 | `undo {id: loggedSetId}` |
 | hold start | ▶ החזקה %d / ▶ Hold %d | REST / GO before a hold | `REQ_LOG` | `log {id}` (= TAP start) |
 | hold end | ■ סיום החזקה / ■ End hold | WORKING (manual) | `REQ_HOLD_END` 7436 | `log {id}` |
 | pause / resume | השהיה / המשך · Pause / Resume | auto pace | broadcast | `pause` / `resume` |
 | skip | דילוג / Skip | auto pace | `REQ_SKIP` 7425 | as today |
 | save | שמירה / Save | DONE | `REQ_DONE_SAVE` 7450 | native save (§4.12) |
 | undo last | ↶ ביטול סט אחרון / ↶ Undo last set | DONE | `REQ_UNDO` | `undo {id}` |
-| pill | ✓ סט %d / ↶ ביטול / ▶ החזקה %d / ■ סיום | CLASSIC collapsed | `REQ_PILL` 7434 | the state's first action |
+| pill | ▶ סט %d / ✓ סט %d / ▶ החזקה %d / ■ סיום | CLASSIC collapsed | `REQ_PILL` 7434 | the state's first action (3.0.1: `start {id}` outside a set, `log {id}` in it) |
 | alert body | — | 7302 | `REQ_ALERT_DISMISS` 7439 | cancels 7302 |
 
 - **Order.** Actions are added in the order of §4.6. In RTL the first sits rightmost, next to the title.
-- **The undo window.** For 15 s after a LOG (`UNDO_WINDOW_MS`, the `undoWindow` flag), the pill and the first
-  action become undo for that LOG. `repostCard()` runs at the end of the window (a main-thread `Handler`,
-  alive while the foreground service is; a recovered process simply shows the log pill). A set cannot be
-  done in 15 s, so the window never hides a log the owner needs. The 2 s undo guard (§2.6) stops a bouncy
-  double tap on `✓` from undoing itself.
-- **Feedback without the app.** On every LOG it applies, the receiver plays a short vibration, following
-  `restVibration`: `VibrationEffect.createPredefined(EFFECT_CLICK)` (API 29+, else a 20 ms one-shot), and
-  `EFFECT_DOUBLE_CLICK` for a record or an undo. The receiver runs with the foreground service up (it starts
-  it if needed, §4.12). D2 confirms it can be felt through a pocket [device].
+- **Start, then done (3.0.1).** Outside a set the first action and the pill start it (`start {id}`); in the
+  set they log it (`log {id}`) and the rest begins. There is no undo window: undo lives in the app, on the
+  DONE card and on the watch. The bounce guards of §2.6 (the 3 s set guard and the 2 s start guard; the watch
+  is exempt) run in the mirror, so a double tap 300 ms apart does one step only.
+- **Feedback without the app.** On every press it applies (3.0.1: a start as well as a log), the receiver
+  plays a short vibration, following `restVibration`: `VibrationEffect.createPredefined(EFFECT_CLICK)` (API
+  29+, else a 20 ms one-shot), and `EFFECT_DOUBLE_CLICK` for a record or an undo. A press the guards drop
+  changes nothing and plays nothing, so a bounce is silent. The receiver runs with the foreground service up
+  (it starts it if needed, §4.12). D2 confirms it can be felt through a pocket [device].
 - **Content tap.** It opens focus mode, which is an activity, so it needs an unlock. That is correct.
 - **Repeated reps taps.** Each processed tap re-renders the label (7 → 6). Values are absolute, so two taps
   on the same rendering send 7 twice; the second changes nothing.
@@ -1590,27 +1665,27 @@ today (LOW)         ♫ ▮ 12:04               87% ✦ ▾     the brand barbel
 ```
 REST (sky blue)
 ┌──────────────────────────────────────────────────┐
-│ ⌄  ( ✓ סט 3 )   80 ק״ג × 8 · סט 3/4     1:23   ◉ │
+│ ⌄  ( ▶ סט 3 )   80 ק״ג × 8 · סט 3/4     1:23   ◉ │
 │                 סט 2 נרשם · 8 חזרות              │
 └──────────────────────────────────────────────────┘
-REST, first 15 s after the log (outlined pill)
+In set (3.0.1; neutral, the hero is the set clock counting up)
 ┌──────────────────────────────────────────────────┐
-│ ⌄  ( ↶ ביטול )  80 ק״ג × 8 · סט 3/4     2:51   ◉ │
-│                 סט 2 נרשם · שיא חדש              │
+│ ⌄  ( ✓ סט 3 )   בסט 3/4                 0:41   ◉ │
+│                 80 ק״ג × 8                       │
 └──────────────────────────────────────────────────┘
 GO (green; the hero is the load, 80 at the start side)
 ┌▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓┐
-│ ⌄  ( ✓ סט 3 )   עכשיו: סט 3/4           80×8   ◉ │
+│ ⌄  ( ▶ סט 3 )   עכשיו: סט 3/4           80×8   ◉ │
 │                 0:42 מאז סוף המנוחה              │  0:42 is a ticking chronometer
 └▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓┘
 REST · next exercise
 ┌──────────────────────────────────────────────────┐
-│ ⌄  ( ✓ סט 1 )   פרפר הפוך בפולי         1:58   ◉ │
+│ ⌄  ( ▶ סט 1 )   פרפר הפוך בפולי         1:58   ◉ │
 │                 גובה פולי 14 · מושב 3            │
 └──────────────────────────────────────────────────┘
 GO · intro, the longest name
 ┌▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓┐
-│ ⌄  ( ✓ סט 1 )   הרחקת כתפיים לצדדים בשנ…  5×12 ◉ │
+│ ⌄  ( ▶ סט 1 )   הרחקת כתפיים לצדדים בשנ…  5×12 ◉ │
 │                 סט 1/4                           │
 └▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓┘
 ```
@@ -1619,11 +1694,11 @@ GO · intro, the longest name
 
 ```
 ┌──────────────────────────────────────────┐
-│ ⌄ ( ✓ סט 3 )  80 ק״ג × 8 · סט…  1:23   ◉ │
+│ ⌄ ( ▶ סט 3 )  80 ק״ג × 8 · סט…  1:23   ◉ │
 │               סט 2 נרשם · 8 חז…          │
 └──────────────────────────────────────────┘
 ┌▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓┐
-│ ⌄ ( ✓ סט 3 )  עכשיו: סט 3/4   22.5×12  ◉ │  7-glyph load at 18 dp
+│ ⌄ ( ▶ סט 3 )  עכשיו: סט 3/4   22.5×12  ◉ │  7-glyph load at 18 dp
 │               0:42 מאז סוף ה…            │
 └▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓┘
 ```
@@ -1636,7 +1711,7 @@ GO · intro, the longest name
 │                                         1:23    │  44 dp
 │                        הבא: סט 3/4 · 80 ק״ג × 8 │  16 sp bold
 │     נרשמו 8 חזרות · לחיצת חזה במוט על ספסל שטוח │  14 sp
-│  [סט 2: רק 7]      [עוד 30 שנ׳]     [✓ סט 3 בוצע] │  system action row
+│  [סט 2: רק 7]      [עוד 30 שנ׳]    [▶ התחלת סט 3] │  system action row
 └─────────────────────────────────────────────────┘
 ```
 
@@ -1648,7 +1723,19 @@ GO · intro, the longest name
 │                                         80×8    │  44 dp, the load
 │                      עכשיו: סט 3/4 · 80 ק״ג × 8 │
 │   0:42 מאז סוף המנוחה · לחיצת חזה במוט על ספ…   │
-│  [עוד 30 שנ׳]    [✓ רק 7 חזרות]   [✓ סט 3 בוצע] │
+│  [עוד 30 שנ׳]                    [▶ התחלת סט 3] │
+└─────────────────────────────────────────────────┘
+```
+
+**CLASSIC expanded, in set** (3.0.1; neutral)
+
+```
+┌─────────────────────────────────────────────────┐
+│ ◷ Spotter · תרגיל 3/8 · 11/32 סטים           ⌃  │  stopwatch icon
+│                                         0:41    │  44 dp, the set clock counting up
+│                            בסט 3/4 · 80 ק״ג × 8 │
+│       הסט התחיל · לחיצת חזה במוט על ספסל שטוח   │
+│                [✓ רק 7 חזרות]     [✓ סט 3 בוצע] │
 └─────────────────────────────────────────────────┘
 ```
 
@@ -1660,7 +1747,7 @@ GO · intro, the longest name
 │                       הבא: סט 3/4 · 80 ק״ג × 8   │  title
 │   נרשמו 8 חזרות · לחיצת חזה במוט על ספסל ש…     │  text
 │ ──────────────────⧗━━━━━━━━━━━━━━━━━━━━━━━━━━━━ │  bar fills from the start (right) with time
-│  [סט 2: רק 7]      [עוד 30 שנ׳]     [✓ סט 3 בוצע] │
+│  [סט 2: רק 7]      [עוד 30 שנ׳]    [▶ התחלת סט 3] │
 └─────────────────────────────────────────────────┘
 ```
 
@@ -1672,7 +1759,7 @@ GO · intro, the longest name
 │                     עכשיו: סט 3/4 · 80 ק״ג × 8   │
 │    המנוחה נגמרה · לחיצת חזה במוט על ספסל שטוח   │
 │ ▶━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ │  full, green
-│  [עוד 30 שנ׳]    [✓ רק 7 חזרות]   [✓ סט 3 בוצע] │
+│  [עוד 30 שנ׳]                    [▶ התחלת סט 3] │
 └─────────────────────────────────────────────────┘
 ```
 
@@ -1685,7 +1772,7 @@ GO · intro, the longest name
 │ ♫ Spotify · Song name                  ⏮  ⏸  ⏭  │
 └─────────────────────────────────────────────────┘
 ┌─────────────────────────────────────────────────┐
-│ ⌄  ( ✓ סט 3 )   80 ק״ג × 8 · סט 3/4    1:23   ◉ │  sky blue, collapsed: the pill is one tap
+│ ⌄  ( ▶ סט 3 )   80 ק״ג × 8 · סט 3/4    1:23   ◉ │  sky blue, collapsed: the pill is one tap
 │                 סט 2 נרשם · 8 חזרות             │  +30 and reps: drag the row down first
 └─────────────────────────────────────────────────┘
 ```
@@ -1770,13 +1857,14 @@ buzz". Without earbuds the phone is silent on purpose: a speaker chime in a gym 
 **Behaviour:**
 - **Why it is short.** At GO the alert sits above the card on the lock screen, repeats its title and shows no
   button (E13). It exists to make the sound, the vibration and the Garmin mirror. 15 s covers all three, and
-  then the GO card, with `✓`, is the first row. It is also cancelled on `ACTION_USER_PRESENT` once it has
-  sounded (the owner unlocked: the card is in view).
+  then the GO card, with `▶ התחלת סט 3` (the pill `▶ סט 3`, 3.0.1), is the first row. It is also cancelled
+  on `ACTION_USER_PRESENT` once it has sounded (the owner unlocked: the card is in view).
 - **Its body tap** is a broadcast that only dismisses it. Whether a lock screen still asks for an unlock
   before a content tap is [device] (D5); swiping it away never does.
-- **Actions.** Only `+30 s`. At the moment the alert fires, the only decision is "more rest". The log comes
-  30–90 s later, when the alert has timed out and the card is the surface.
-- **Cancelling.** The alert is cancelled on any LOG, on `+30 s` (which re-arms the exact alarm), on undo, on
+- **Actions.** Only `+30 s`, the same one the GO card offers once late. At the moment the alert fires, the
+  only decision is "more rest". The start comes from the card (3.0.1: `▶ התחלת סט 3`, which also cancels the
+  alert), and the log 30–90 s later, when the alert has timed out and the card is the surface.
+- **Cancelling.** The alert is cancelled on any LOG or start (3.0.1), on `+30 s` (which re-arms the exact alarm), on undo, on
   USER_PRESENT, and at session end.
 - **No doubling.**
   - The card never alerts: its channel has no sound, and it uses `setOnlyAlertOnce(true)`.
@@ -1809,9 +1897,8 @@ buzz". Without earbuds the phone is silent on purpose: a speaker chime in a gym 
 
 | Trigger | Path | Notes |
 |---|---|---|
-| state change (LOG, undo, reps, ±rest, skip, jump, hold edges, `next`) | `refreshLocked` | at most 1 per user action |
+| state change (LOG, start, undo, reps, ±rest, skip, jump, hold edges, `next`) | `refreshLocked` | at most 1 per user action |
 | `restEndsAt` (exact alarm, `REQ_ALARM` 7430) | `refreshLocked` | REST → GO, plus the 7302 route |
-| end of the 15 s undo window | `repostCard` | the pill and first action return to log |
 | `ACTION_SCREEN_ON`, `ACTION_USER_PRESENT` | `repostCard` | a receiver the service registers |
 | LIVE progress | `repostCard` every 5 s while `PowerManager.isInteractive()` | stops when the screen is off |
 | HR (phase 2b) | LIVE: with the 5 s tick; CLASSIC: only with the triggers above | "♥ 128" in the subtext |
@@ -1856,7 +1943,10 @@ buzz". Without earbuds the phone is silent on purpose: a speaker chime in a gym 
 
 **The native save** (`WorkoutSession.nativeSave()`), triggered by any of: the card's `[שמירה]`; the card
 being dismissed (`REQ_DONE_DISMISSED`); 10 minutes in DONE with no press and the app not visible
-(`DONE_AUTOSAVE_MS`); or the stale alarm (`STALE_SESSION_MS`, 3 h untouched, any phase).
+(`DONE_AUTOSAVE_MS`); or the stale alarm (`STALE_SESSION_MS`, 3 h untouched, any phase). 3.0.1: the last
+set's "✓ סט N בוצע" re-renders the pill as `[שמירה]` under the finger, so `[שמירה]` within `LOG_GUARD_MS`
+(2 s) of the last log does nothing and does not vibrate (the bounce guards of §2.6); a dismissal is not
+guarded.
 1. Mark `K_PENDING_SAVE`. Keep `K_PLAN`, `K_SNAP` and `K_QUEUE`.
 2. Send the watch the idle `state` with `ls` = the session and `le: 'save'` (V3 §5.2), so the watch saves its
    recording (V3 §7.1). With no set logged at all, `le: 'discard'` instead.
@@ -1978,8 +2068,9 @@ All status icons are 24 dp vectors, white on transparent, with no text. Tracker 
 | `ic_stat_act_tennis`, `_run`, `_treadmill`, `_jumprope`, `_other` | sport glyphs | activity RUNNING |
 | `ic_track_rest`, `ic_track_go`, `ic_track_hold` | small hourglass, play, stopwatch | ProgressStyle tracker |
 | `ic_action_log` | check | log, log fewer, pill (compact actions) |
+| `ic_action_resume` (existing) | play triangle | start (3.0.1) |
 | `ic_action_more30` | "+30" glyph drawn as a clock with a plus | more |
-| `ic_action_undo` | curved arrow | undo |
+| `ic_action_undo` | curved arrow | undo last set (DONE; 3.0.1: the REST / GO card has no undo) |
 | `ic_action_reps` | "−1" drawn as a minus over a bar | reps |
 | `ic_action_weight_down`, `_up` | plate with a down / up chevron | weight steps |
 | `ic_stat_forma` (existing) | brand | reminders and fallbacks only |
@@ -2024,9 +2115,10 @@ collapsed (`ws_c_*`) strings.
 | ws_title_go | עכשיו: סט %1$s · %2$s | Now: set %1$s · %2$s |
 | ws_title_go_last | עכשיו: סט אחרון %1$s · %2$s | Now: last set %1$s · %2$s |
 | ws_title_go_new | עכשיו: %1$s | Now: %1$s |
+| ws_title_in_set (3.0.1) | בסט %1$s · %2$s | In set %1$s · %2$s |
+| ws_title_in_set_last (3.0.1) | בסט האחרון %1$s · %2$s | In the last set %1$s · %2$s |
 | ws_text_go_late | המנוחה נגמרה · %1$s | Rest over · %1$s |
 | ws_text_go_since | מאז סוף המנוחה · %1$s | since the rest ended · %1$s |
-| ws_text_go_started | מתחילת הסט · %1$s | since the set began · %1$s |
 | ws_text_go_started_live | הסט התחיל · %1$s | Set started · %1$s |
 | ws_text_go_superset | סופרסט · %1$s · בלי מנוחה · %2$s | Superset · %1$s · straight on · %2$s |
 | ws_text_go_drop | דרופ סט · בלי מנוחה · %1$s | Drop set · straight on · %1$s |
@@ -2056,25 +2148,25 @@ collapsed (`ws_c_*`) strings.
 | ws_c_logged_kg | סט %1$d נרשם · %2$s ק״ג יותר | Set %1$d logged · %2$s kg more |
 | ws_c_norec | השעון לא מקליט | Watch not recording |
 | ws_c_go_title | עכשיו: סט %1$s | Now: set %1$s |
+| ws_c_in_set (3.0.1) | בסט %1$s | In set %1$s |
 | ws_c_go_since | מאז סוף המנוחה | since the rest ended |
-| ws_c_go_started | מתחילת הסט | since the set began |
 | ws_c_superset | סופרסט · בלי מנוחה | Superset · straight on |
 | ws_c_drop | דרופ סט · בלי מנוחה | Drop set · straight on |
 | ws_c_set | סט %1$s | Set %1$s |
+| ws_pill_start (3.0.1) | ▶ סט %1$d | ▶ Set %1$d |
 | ws_pill_log | ✓ סט %1$d | ✓ Set %1$d |
-| ws_pill_undo | ↶ ביטול | ↶ Undo |
 | ws_pill_hold_start | ▶ החזקה %1$d | ▶ Hold %1$d |
 | ws_pill_hold_end | ■ סיום | ■ End |
 | ws_label_hold | החזקה | Hold |
 | ws_chip_go | סט %1$d | Set %1$d |
 | ws_chip_hold | החזקה %1$d | Hold %1$d |
+| ws_action_start_set (3.0.1) | ▶ התחלת סט %1$d | ▶ Start set %1$d |
 | ws_action_log | ✓ סט %1$d בוצע | ✓ Set %1$d done |
 | ws_action_log_fewer (other) | ✓ רק %1$d חזרות | ✓ Only %1$d reps |
 | ws_action_log_fewer (one) | ✓ רק חזרה אחת | ✓ Only 1 rep |
 | ws_action_reps | סט %1$d: רק %2$d | Set %1$d: only %2$d |
 | ws_action_weight | %1$s ק״ג | %1$s kg |
 | ws_action_more | עוד 30 שנ׳ | +30 s |
-| ws_action_undo_set | ↶ ביטול סט %1$d | ↶ Undo set %1$d |
 | ws_action_hold_start | ▶ החזקה %1$d | ▶ Hold %1$d |
 | ws_action_hold_end | ■ סיום החזקה | ■ End hold |
 | ws_action_pause | השהיה | Pause |
@@ -2133,19 +2225,19 @@ These go in the Settings page (owner: Settings / APP). The keys are in `core/typ
 
 | Id | Test | Lane |
 |---|---|---|
-| AC-U1 | `machine.test.ts`, LOG: logs with `startedAt` per §2.7, starts the next rest, makes exactly one undo entry; LOG within 2 s is a no-op; LOG in ready works the same; LOG on a timed set equals TAP; **a LOG with the previous set's id 6 s later is a no-op**; `reps` overrides; **correct the logged reps in rest to 7, then LOG: the next set logs its planned 8**; **SET_NEXT in rest: the logged set is unchanged and the next LOG logs the override**; skip and jump in rest drop `next`; TAP from rest uses `goValues`; the existing TAP snapshots still pass | APP |
+| AC-U1 | `machine.test.ts`, LOG: logs with `startedAt` per §2.7, starts the next rest, makes exactly one undo entry; LOG within 2 s is a no-op; LOG in ready works the same; LOG on a timed set equals TAP; **a LOG with the previous set's id 6 s later is a no-op**; `reps` overrides; **correct the logged reps in rest to 7, then LOG: the next set logs its planned 8**; **SET_NEXT in rest: the logged set is unchanged and the next LOG logs the override**; skip and jump in rest drop `next`; TAP from rest uses `goValues`; the existing TAP snapshots still pass; **3.0.1:** from the card or the app (`source` `notification` / `app`) a LOG or a TAP end 2 999 ms after the set's start and a TAP start 1 999 ms after a LOG are no-ops, and both act at 3 000 / 2 000 ms; the watch and the music buttons are exempt; a TAP naming another set is a no-op | APP |
 | AC-U2 | Undo after LOG with the old rest still running restores REST with the **same** `restEndsAt`; with the old rest over, GO · late with no `startRest`. `UNDO {id}` with a wrong id, or within 2 s of its LOG, is a no-op | APP |
-| AC-U3 | `liveView.test.ts`: every row of §2.2 from `__fixtures__/liveView.json`, at least 40 cases: `restEndsAt ± 1 ms`; last 10 at 10 000 / 10 001 ms; **a 0 s rest at +0 ms, +1 s and +60 s (GO · superset, never late; GO · drop for a drop set)**; intro from ready and from a rest; next exercise; WORKING on a reps set (GO · started); undo window at 14 999 / 15 000 ms; paused; done | APP |
-| AC-U4 | `WorkoutLiveViewTest.java` reads the same JSON and gets the same results | NATIVE |
-| AC-U5 | `WorkoutMirrorTest`: parity with AC-U1/U2 on shared cases: `log {id, r}`, `next`, `reps {id}`, `adjustRest {id}`, `undo {id}`, both guards | NATIVE |
+| AC-U3 | `liveView.test.ts`: every row of §2.2 from `__fixtures__/liveView.json`, at least 40 cases: `restEndsAt ± 1 ms`; last 10 at 10 000 / 10 001 ms; **a 0 s rest at +0 ms, +1 s and +60 s (GO · superset, never late; GO · drop for a drop set)**; intro from ready and from a rest; next exercise; WORKING on a reps set (GO · started); `justLogged` at 1 999 / 2 000 ms (3.0.1: no undo window); paused; done. **3.0.1:** the `presses` cases replay card, watch and music presses: start, then done 3.5 s later, logs one set; a bounce 300 ms after either half does nothing; the 3 s set guard and the 2 s start guard at their edges; a start naming another set; the watch's one-press START, its LAP and the music button exempt; a superset; a hold | APP |
+| AC-U4 | `WorkoutLiveViewTest.java` reads the same JSON and gets the same results, for `cases` and for `presses` (replayed through `WorkoutMirror.press`) | NATIVE |
+| AC-U5 | `WorkoutMirrorTest`: parity with AC-U1/U2 on shared cases: `log {id, r}`, `next`, `reps {id}`, `adjustRest {id}`, `undo {id}`, both guards; 3.0.1: `start {id}` and `log {id}` from the card under the 3 s set guard and the 2 s start guard, the watch exempt (`WorkoutMirrorTest`, `WorkoutCycleCardTest`) | NATIVE |
 | AC-U6 | `plausibility.test.ts`: 725 vs 70 → suggest 72.5; 7.5 vs 70 → 75; 100 vs 70 → suspect; 90 vs 70 → fine; **a 40 kg warm-up, then 80 on the first working set (planned 80) → fine; warm-up 400 planned 40 → suspect; drop 80 → 35 fine; drop 80 → 350 suspect; drop 80 → 3.5 suspect; the reference skips warm-up and drop sets**; 52 reps vs 8–12 → suspect; 15 vs 8–12 → fine | APP |
 | AC-U7 | `heroFontPx`: "102.5 × 12" fits 328 px; "8 × 80" hits the 112 px cap. Java `collapsedHeroDp`: 4 glyphs → 26, 6 → 22, 7 → 18 | APP + NATIVE |
 | AC-U8 | `WorkoutBidiTest` and `bidi.test.ts`: B2, B3, B5, B6, B8, B9 and B10 for every string in §4.20 and §3.10, in both locales, over all 44 names and the memo set | NATIVE + APP |
 | AC-U9 | `WorkoutWatchTest`: `ot`, `mm` (REST · next exercise and GO · intro; cut at 24 characters on a word boundary), `pr`, `nr`, `gn` and `sk` in every non-idle state; `log` and `nreps` parsed with `sk` → set id; a v2 `start` still maps to `TAP` | NATIVE |
 | AC-U10 | `GarminLinkTest`: the 1.5 s same-command dedupe (`DEDUPE_MS`), moved here from the mirror test | NATIVE |
-| AC-U11 | `notificationIds.test.ts` passes with 7404, 7405 and 7432–7451 | APP |
+| AC-U11 | `notificationIds.test.ts` passes with 7404, 7405 and 7432–7452 | APP |
 | AC-U12 | `WorkoutSessionTest`: ten `repostCard()` ticks send no Garmin message, leave `rv` unchanged, arm no alarm and touch no media | NATIVE |
-| AC-U13 | `WorkoutSessionTest`: the stale path and every native-save trigger keep plan, snapshot and queue; only a JS acknowledgement clears them; `pressGate` stale → `PRESS_SAVE` | NATIVE |
+| AC-U13 | `WorkoutSessionTest`: the stale path and every native-save trigger keep plan, snapshot and queue; only a JS acknowledgement clears them; `pressGate` stale → `PRESS_SAVE`; 3.0.1: `[שמירה]` within 2 s of the last log saves nothing (the save guard of §2.6) | NATIVE |
 | AC-U14 | `controller.test.ts`: Replace then undo restores the original exercise id for the unlogged sets; Later then undo restores the order; the undo button picks the newest of the two stacks | APP |
 | AC-U15 | Watch `ButtonMap.cmd(button, phase, countdownOver, sd, ot)` as a pure Monkey C function with `(:test)` cases for every cell of §2.8, including the first-set START and the LAP rhythm. If the CI SDK cannot run Monkey C tests, D13 covers it | NATIVE (watch) |
 
@@ -2157,25 +2249,25 @@ light, unless noted.
 | State | Setup | Asserted in `info_*.txt` and the shots |
 |---|---|---|
 | s01_hold (was working) | timed hold, WORKING | icon `ic_stat_hold`; `■ סיום החזקה`; chronometer counting down; pill "■ סיום" |
-| s02_first (was ready) | first set, memo | GO · intro: title "עכשיו: לחיצת חזה במוט על ספסל שטוח"; text contains the memo; actions ✓ and two weight steps |
-| s03_rest | REST | **channel `forma_workout_session_v2`, importance 3, not in the Silent section, status-bar icon `ic_stat_rest`, lock row for 7401 present**; the three §4.20 action labels; collapsed hero is a chronometer; pill "✓ סט 3" |
+| s02_first (was ready) | first set, memo | GO · intro: title "עכשיו: לחיצת חזה במוט על ספסל שטוח"; text contains the memo; actions ▶ התחלת סט 1 and two weight steps, no ✓ before the set is under way (3.0.1) |
+| s03_rest | REST | **channel `forma_workout_session_v2`, importance 3, not in the Silent section, status-bar icon `ic_stat_rest`, lock row for 7401 present**; the three §4.20 action labels; collapsed hero is a chronometer; pill "▶ סט 3" and first action "▶ התחלת סט 3", no ✓ and no undo (3.0.1) |
 | s04_restNextExercise | REST · next exercise | title "הבא: פרפר הפוך בפולי"; text with the memo; two actions (no reps action) |
 | s05_restWithMusic | REST + media | 7401 is directly under the media player in the shade and on the lock screen |
-| s06_restOver | the alarm fires | 7302 heads-up with the single action "עוד 30 שנ׳" and `timeoutAfter` 15 s; 7401 turns GO (green, the load hero, actions ✓ / ✓ רק 7 / עוד 30); lock row for both; after 16 s 7302 is gone |
+| s06_restOver | the alarm fires | 7302 heads-up with the single action "עוד 30 שנ׳" and `timeoutAfter` 15 s; 7401 turns GO (green, the load hero, actions ▶ התחלת סט 3 / עוד 30 once late, 3.0.1); lock row for both; after 16 s 7302 is gone |
 | s07_done | DONE | 7401 has `FLAG_FOREGROUND_SERVICE`, actions "שמירה" and "↶ ביטול סט אחרון", no `timeoutAfter` of its own, not promoted. The card the app builds has `timeoutAfter` 0; the posted copy may read 3 days on Android 16, the platform's lifetime for every notification posted without one (`NotificationManagerService.fixNotification`, flag `allNotifsNeedTtl`; run 48377454917) |
 | s08_timer, s09_timerOver | rest-timer tool | channel `forma_rest_countdown_v2`; no "808" pattern (B8); actions עוד 30 / פחות 15 / סיום מנוחה; OVER alert with one action |
-| s10_goLate | rest ended 2 min ago | the GO text line's chronometer counts up; no second 7302 |
+| s10_goLate | rest ended 2 min ago | the GO text line's chronometer counts up; no second 7302; the actions are "▶ התחלת סט 3" and "עוד 30 שנ׳", no ✓ before the start (3.0.1) |
 | s11_pr | rest after a record | collapsed text "סט 2 נרשם · שיא חדש"; expanded text starts with "שיא חדש" |
 | s12_repsFromShadeRest | press "סט 2: רק 7" with UiAutomator in REST | the next info shows "נרשמו 7 חזרות" and the action now reads "סט 2: רק 6"; set 3's target is unchanged |
-| s13_logFromLock | `adb shell locksettings set-pin 1111`; lock; assert `KeyguardManager.isDeviceLocked()`; press the pill (CLASSIC) or the action (LIVE) on the keyguard; then, as a control, tap the card's content | the rest began 20 s before, so the pill is "✓ סט 3", not the 15 s undo; after the pill: set 3 is logged once (the derived state) and `isDeviceLocked()` is still true; after the content tap: the bouncer is shown. Clear the PIN afterwards (`locksettings clear --old 1111`) |
+| s13_logFromLock | `adb shell locksettings set-pin 1111`; lock; assert `KeyguardManager.isDeviceLocked()`; press the pill (CLASSIC) or the action (LIVE) on the keyguard; 3.5 s later press it again; then, as a control, tap the card's content | the rest began 20 s before, so the start guard is long over and the pill is "▶ סט 3" (3.0.1); after the first press set 3 is under way and nothing is logged; the pill then reads "✓ סט 3", and the second press logs set 3 once (the derived state); `isDeviceLocked()` is still true; after the content tap: the bouncer is shown. Clear the PIN afterwards (`locksettings clear --old 1111`) |
 | s14_liveOff (36.1+ only) | open `ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS`, turn the switch off with UiAutomator, return | `liveCard = 'classic'`; 7401 is a colourised custom card; this also tests the deep link |
 | s15_cardForced (36.1+ only) | `notificationStyle = 'card'` | CLASSIC on a phone that could promote |
 | s16_recovered | a 20 s rest; `am kill` the app's process; wait for the real `setExactAndAllowWhileIdle` alarm | the card is back with `FLAG_FOREGROUND_SERVICE`, the same style and colour, in GO |
 | s17_activity, s18_activityPaused | live activity | id 7404, channel `forma_live_activity`, chronometer or frozen text, pill "השהיה" / "המשך", two actions |
-| **s19_goFewer** | GO on set 3 (set 2 logged with 8); press "✓ רק 7 חזרות" | set 3 is logged with 7 reps; **set 2 still has 8**; the card is REST with "סט 3: רק 6" |
-| **s20_undoPill** | press the "✓ סט 3" pill; 3 s later (past the 2 s guard, inside the 15 s window, before the shots) press "↶ ביטול"; then a double tap on the pill (two taps 120 ms apart at one point) | after the undo the state is back on set 3 with the old rest end; the double tap logs one set and undoes nothing; 16 s after a log the pill reads "✓ סט 4" again. Counted on the derived state (the queue replayed on the snapshot, as JS does), never on queue entries: every press is queued, a dropped one too |
+| **s19_goFewer** | GO on set 3 (set 2 logged with 8); press "▶ התחלת סט 3", then, 3.5 s after the start, "✓ רק 7 חזרות" (3.0.1: log fewer is in the set) | GO offers no "✓ רק 7 חזרות" before the start; set 3 is logged with 7 reps; **set 2 still has 8**; the card is REST with "סט 3: רק 6" |
+| **s20_startDonePill** (was s20_undoPill; 3.0.1) | (a) GO on set 3: press the pill "▶ סט 3"; 3.5 s after the start press it again ("✓ סט 3"). (b) 2.5 s after that log, double-tap the pill 300 ms apart. (c) 3.5 s after that start, double-tap it 300 ms apart again | (a) the first press starts set 3 and logs nothing, the second logs exactly one set, and the REST pill reads "▶ סט 4", never an undo; (b) the first tap starts set 4, the second lands on "✓ סט 4" inside the 3 s set guard and logs nothing; (c) set 4 is logged once and the second tap, on the next "▶", starts nothing (2 s start guard); no undo is queued at any point. Counted on the derived state (the queue replayed on the snapshot, as JS does), never on queue entries: every press is queued, a dropped one too |
 | **s21_widths** | REST, GO, GO · intro with the longest name, and DONE, at `wm density` 480 (360 dp), 450 (384 dp) and default (411 dp), × `font_scale` 1.0, 1.3 and 2.0 | the collapsed title view is ≥ 84 dp wide; the pill container is ≥ 48 dp tall and ≥ 96 dp wide; expanded: the primary ≥ 64 dp tall across the content, secondaries ≥ 56 dp, the view ≤ 252 dp; nothing overlaps; shots of each |
-| **s22_staleLog** | post the REST card for set 3; log set 3 through a watch-style `log`; then fire the **old** card's ✓ PendingIntent (kept by the test) | no new set is logged (set 4 is still open), counted on the derived state: the stale press is queued like every press and dropped by its set id (machine.ts LOG row 2, `WorkoutMirror.logSet`) |
+| **s22_staleLog** | post the REST card for set 3; log set 3 through a watch-style `log`; then fire a ✓ PendingIntent for set 3 (kept by the test, as an in-set card's would be) | no new set is logged (set 4 is still open), counted on the derived state: the stale press is queued like every press and dropped by its set id (machine.ts LOG row 2, `WorkoutMirror.logSet`). 3.0.1: then the REST card's own "▶ סט 3" PendingIntent: nothing starts, the rest before set 4 runs on (`tapEvent`, `WorkoutMirror.tapAllowed`) |
 | **s23_doneSave** | DONE; press "שמירה"; then dismiss the SAVED card | the idle state with `le: save` is sent; after the grace: no `FLAG_FOREGROUND_SERVICE`, the SAVED card is not ongoing; plan, snapshot and queue are still in prefs |
 | **s24_goIntroWeight** | GO · intro; press "17.5 ק״ג" | the GO title shows 17.5; the weight actions now read 15 and 20; the logged sets are unchanged |
 | **s25_forceLive** (36.0) | `debugForceLive` on | the info logs `canPost`, `promotable`, `promoted`; the card falls back to CLASSIC when not promoted |
@@ -2210,8 +2302,8 @@ action labels, `timeoutAfter`, group key and whether the notification sits under
 
 | Id | Check |
 |---|---|
-| AC-P1 | A 3-set exercise run with `page.clock`: rest → wait → one click per set. The set count goes up by exactly one per click, and **3 clicks log 3 sets** |
-| AC-P2 | A double click within 2 s logs one set |
+| AC-P1 | A 3-set exercise run with `page.clock`: rest → wait → two clicks per set (3.0.1: "▶ התחלת סט N", then, more than 3 s later, "✓ סט N בוצע"). The set count goes up by exactly one per ✓ and never on ▶, and **6 clicks log 3 sets**. A separate he / en test walks start → done → rest → start and checks the in-set screen ("בסט", the set clock, the target) |
+| AC-P2 | A double click on ▶ starts the set and logs nothing; a double click on ✓ logs one set and starts nothing (3.0.1: the 3 s set guard and the 2 s start guard); while a guard holds the button is dimmed (`aria-disabled`); on the last set the second click lands on DONE's Save and does nothing (the 2 s save guard) |
 | AC-P3 | Undo during a running rest restores the remaining time (±1 s) |
 | AC-P4 | Hero bounding boxes: REST font size ≥ 160 px at 412 and ≥ 136 px at 360; GO hero ≥ 90 px; primary button ≥ 176 px; no overlap; no horizontal scroll (`scrollWidth ≤ clientWidth`), with and without the phase 2b rows |
 | AC-P5 | REST · last 10: the class switches at 10 s, and the label reads "עוד רגע" / "Almost time" |
@@ -2223,7 +2315,7 @@ action labels, `timeoutAfter`, group key and whether the notification sits under
 | AC-P11 | The utility row order in RTL (undo on the right, more on the left) and its mirror in en; the 4 s caption fills the whole row and is not truncated |
 | AC-P12 | Reduced motion: no transform animations run (the `animationstart` count is 0) |
 | AC-P13 | Classic: the sticky bar logs with one click; the RestDock turns green at 0 |
-| AC-P14 | Visual snapshots of REST, REST · last 10, GO, GO · late, GO · started, next exercise, hold, DONE and the plausibility sheet × 2 sizes × 2 themes × 2 locales go to the review gallery, and the old 3D-behind-numbers is absent |
+| AC-P14 | Visual snapshots of REST, REST · last 10, GO, GO · late, in set (was GO · started), next exercise, hold, DONE and the plausibility sheet × 2 sizes × 2 themes × 2 locales go to the review gallery, and the old 3D-behind-numbers is absent |
 | AC-P15 | **GO edit:** in GO after a rest, change the target with "✎ שינוי" to 82.5; the previous set still shows 80; the next LOG logs 82.5 |
 | AC-P16 | **Garmin rows (mocked plugin events):** the HR chip in zone colour and its a11y label; kcal in the top bar at 412 and on the recovery line at 360; the watch strip while no `hello`; the recovery line with "←" in Hebrew; the DONE HR block |
 | AC-P17 | **Replace / Later undo:** replace, then undo restores the exercise; the replace list pins "חזרה ל…"; Later, then undo restores the order |
@@ -2236,9 +2328,9 @@ Each check is about 1–2 minutes; the whole run takes about 40 minutes.
 | Id | Check | Pass |
 |---|---|---|
 | D1 | Lock the phone in a 3:00 rest and put it in a pocket. Pull it out, wake it, and read it at about 40 cm | the rest left is readable in ≤ 2 s without unlocking |
-| D2 | With the phone's real PIN: on the lock screen press `✓ סט 3`; then mis-tap a log and press `↶ ביטול` within 15 s; then double-tap the pill | the set logs without an unlock prompt and the click vibration is felt through the hand; the undo restores the set and the rest; the double tap logs one set. If an unlock prompt appears: turn on the compact-actions fallback and repeat |
-| D3 | Log 3 sets from the lock screen only, Spotify playing | count physical actions per set; target 2 |
-| D4 | In REST press "סט 2: רק 7"; in GO press "✓ רק 7 חזרות"; open the app | set 2 shows 7 after the first; set 3 shows 7 after the second, and set 2 is unchanged |
+| D2 | With the phone's real PIN: on the lock screen press `▶ סט 3`; at least 3 s later press `✓ סט 3`; then double-tap the pill in REST, and double-tap it again in the set (3.0.1) | the start and the log need no unlock prompt, and each click vibration is felt through the hand; the REST double tap starts the set and logs nothing, the in-set double tap logs one set and starts nothing, and the dropped tap is silent. Undo is in the app and on the DONE card. If an unlock prompt appears: turn on the compact-actions fallback and repeat |
+| D3 | Log 3 sets from the lock screen only, Spotify playing | count physical actions per set; target 2 per tap, with two taps per set (▶, ✓; 3.0.1) |
+| D4 | In REST press "סט 2: רק 7"; in set 3 (after "▶ התחלת סט 3") press "✓ רק 7 חזרות"; open the app | set 2 shows 7 after the first; set 3 shows 7 after the second, and set 2 is unchanged |
 | D5 | Two 60 s rests in a row with the watch app closed (LOUD), Spotify playing | the second alert is as strong as the first; the music ducks and resumes; the alert is gone within 15 s; note whether a body tap asks for an unlock. If the second is weaker: `NATIVE_REST_CUE` |
 | D5b | Two rests with Spotter's watch app open (route NONE), earbuds in, then without earbuds | with earbuds: one chime in the earbuds and one wrist buzz per rest; without: one wrist buzz and no phone sound |
 | D6 | **LIVE vs CLASSIC, timed**, with Spotify playing: for each style, 3 sets from the pocket. Turn on `debugForceLive` for the LIVE run if "Live Updates" reads "לא זמין" | record actions and seconds from pocket to a logged set, and seconds to read the rest left, for each; record `canPost`, `promotable`, `promoted`, the One UI version and the Android version (36.0 or 36.1). `AUTO_LIVE_SAMSUNG` becomes true only if LIVE is no worse on both measures |
@@ -2303,7 +2395,7 @@ Each check is about 1–2 minutes; the whole run takes about 40 minutes.
 | `RestTimerNotifications.java` | §4.17 |
 | `LiveActivityNotifications.java` **new** (+ receiver actions) | §4.16 |
 | `res/layout/notif_workout_collapsed.xml`, `notif_workout_expanded.xml` (rewrite), `notif_activity_collapsed.xml` **new** | §4.4, §4.16 |
-| `res/drawable/ic_stat_*`, `ic_track_*`, `ic_action_*`, `bg_card_rest/go/hold.xml`, `bg_pill_fill.xml`, `bg_pill_outline.xml` | §4.18 |
+| `res/drawable/ic_stat_*`, `ic_track_*`, `ic_action_*`, `bg_card_rest/go/hold.xml`, `bg_pill_fill.xml` (3.0.1: `bg_pill_outline.xml` and `bg_btn_outline.xml` removed) | §4.18 |
 | `res/raw/rest_done_chime.ogg` | §4.10 (the existing cue's tones) |
 | `res/values/workout_session.xml`, `values-iw/workout_session.xml`, `workout_session_colors.xml` (+ night) | §4.20; colours `ws_go` #4CC779, `ws_go_bar` (#2E9E5B light / #4CC779 night), `ws_hold_bar`, `ws_on_card` #1C1716 |
 | tests: `WorkoutLiveViewTest`, `WorkoutMirrorTest`, `WorkoutBidiTest`, `WorkoutWatchTest`, `GarminLinkTest`, `WorkoutSessionTest`, `NotificationShotsTest` | §5.1–5.2 |
@@ -2393,7 +2485,7 @@ drain(): Promise<{ sid: string; c: 'pause' | 'resume'; at: number }[]>
 | `earbudChime` | absent → `true` |
 | `watchLanguage` | unchanged (`'en'` by default). If D15 passes, a later build makes the default follow the plan language for owners who never changed it |
 | Channels | on first v3 start: create the `_v2` channels, then delete `forma_workout_session` and `forma_rest_countdown` as in §4.1 (guarded, retried). Any per-channel customisation of the old LOW channel is lost on purpose, because the LOW setting was the bug. Recorded as an exception to D17 (§6.5) |
-| Live session during the update | on restart, `WorkoutSession` restores from prefs. Missing new snapshot fields fall back to defaults (no `logged.reps` → no reps action; no `lastLogAt` → no guard and no undo window; no `next` → planned values). The card re-renders under v3 rules |
+| Live session during the update | on restart, `WorkoutSession` restores from prefs. Missing new snapshot fields fall back to defaults (no `logged.reps` → no reps action; no `lastLogAt` → no log or start guard; no `next` → planned values). The card re-renders under v3 rules |
 | Watch | a v2 watch keeps working (two presses, BACK = undo). The v3 watch app uses the new map only when `ot` arrives |
 | Existing tests | `TAP` snapshots stay. Notification-shot states 01 and 02 are renamed (§5.2), and the workflow's state help text is updated |
 
@@ -2434,7 +2526,7 @@ drain(): Promise<{ sid: string; c: 'pause' | 'resume'; at: number }[]>
 | R13 | A LOG from a stale surface | the wrong set logged | the set id on every command (P9), plus the 2 s guard | AC-U1, s22 |
 | R14 | `nativeSave()` runs while the owner still meant to undo or add a set | a saved session with a wrong last set | the 10 min DONE grace; sets stay editable in History; the saved queue replays through the normal reducer | D16 |
 | R15 | The earbud chime is unwelcome, or routes to the speaker on some phones | noise | only when a headset output exists; one setting turns it off | D5b |
-| R16 | The undo pill replacing the log pill confuses at first | hesitation for 15 s after a log | outlined shape and "↶" glyph; it can only appear right after the owner's own log | D2 |
+| R16 | The undo pill replacing the log pill confuses at first (closed in 3.0.1) | hesitation for 15 s after a log | gone: the card has no undo pill; the pill alternates "▶ סט 3" and "✓ סט 3", and the §2.6 guards stop a double tap | D2 |
 
 ---
 
@@ -2517,7 +2609,7 @@ differs from the one proposed, **partly** where part was rejected, with the reas
 | A6 | major | The station memo disappears at GO | fixed | GO · intro now covers the first set of an exercise after a rest too, with the memo in the text and `mm` sent in GO (§2.2, §2.8, §4.6) |
 | A7 | major | Exercise name first, fact ellipsised | fixed | Every string puts the fact first and the name last (§4.6, §4.20); B8 runs over all 44 names (§4.19) |
 | A8 | major | The 1 m hero is never seen: `smart` cannot turn the screen on | fixed | §1.1 rewritten for the pocket; the lock screen is a pick-up surface; D1 is "pick up, ≤ 2 s at 40 cm"; `smart` described honestly (§3.9). The opt-in lock-screen activity was rejected: turning the screen on from the background needs a full-screen intent, which Android 14+ restricts [verified] |
-| A9 | major | No undo or feedback for lock-screen logs | fixed (variant) | With one pill there is no adjacent opposite pill; instead the pill itself becomes outlined "↶ ביטול" for 15 s, with a 2 s guard against a double tap; the receiver vibrates on each log; D2 tests mis-tap and undo (§4.4, §4.7, §2.6) |
+| A9 | major | No undo or feedback for lock-screen logs | fixed (variant) | With one pill there is no adjacent opposite pill; instead the pill itself becomes outlined "↶ ביטול" for 15 s, with a 2 s guard against a double tap; the receiver vibrates on each log; D2 tests mis-tap and undo (§4.4, §4.7, §2.6). **3.0.1:** the undo pill is gone (the owner's decision); the pill alternates start and done under the §2.6 bounce guards, and undo stays in the app, on the DONE card and on the watch |
 | A10 | major | The alert covers the GO card for 60 s; route NONE silent; chime dropped | fixed | 15 s timeout, cancel on USER_PRESENT, body tap = dismiss broadcast; route NONE stated silent with the default-on earbud chime; the "+30 only" reason replaced by the timing reason; D5b (§4.10) |
 | A11 | major | DONE timeout and stale drop delete unsynced sets | fixed | DONE keeps the service and has no timeout; `nativeSave()` (button, dismiss, 10 min, stale) keeps the queue until JS acknowledges it; auto-finish and a later effort chip (§4.12) |
 | A12 | major | E2 misquoted; the status-bar icon exists; "s03 is promoted" unsupported | fixed | E2 rewritten with the IMPORTANCE_LOW quote; the §4.8 "today" row shows the barbell icon; §4.3 marks LIVE unverified, with AC-N3 as the gate (§0.1, §4.3, §4.8) |
@@ -2535,7 +2627,7 @@ differs from the one proposed, **partly** where part was rejected, with the reas
 | A24 | minor | The undo caption truncates | fixed | The caption takes the whole utility row for 4 s (§3.1, §3.8) |
 | A25 | minor | Classic shade card: no ✓, Skip, ±15 | partly | Wording aligned ("עוד 30 שנ׳", "סיום מנוחה" instead of "דילוג"). No ✓: classic mode has no native mirror, so the spec states plainly that classic is not one tap from the shade (§3.11, §4.17) |
 | A26 | minor | Rewards only in the app | fixed | Collapsed REST text "סט 2 נרשם · שיא חדש" / "· חזרה אחת יותר"; DONE title with records and text with the week; the receiver haptic (§4.6, §4.7) |
-| A27 | minor | REST pill "✓ סט 3" reads like a badge | partly | The pill keeps "✓ סט 3": "סט 3 בוצע" costs about 24 dp and breaks the 12-character floor at 360 dp. Instead, ✓ is reserved for log buttons on the card (the collapsed status line reads "סט 2 נרשם", without ✓), and for 15 s after a log the pill is the undo pill anyway |
+| A27 | minor | REST pill "✓ סט 3" reads like a badge | partly | The pill keeps "✓ סט 3": "סט 3 בוצע" costs about 24 dp and breaks the 12-character floor at 360 dp. Instead, ✓ is reserved for log buttons on the card (the collapsed status line reads "סט 2 נרשם", without ✓), and for 15 s after a log the pill is the undo pill anyway. **3.0.1:** the REST pill reads "▶ סט 3" (a start), "✓ סט 3" shows only in the set, and there is no undo pill |
 | A28 | minor | "מתכוננים", "5:00 שע׳", "הגדרה: פרטים" | fixed (variant) | "עוד רגע"; "טניס · כבר 5 שעות"; "איך לכוון את המכשיר? פרטים ⌃" (an infinitive, which D14 prefers over the plural participle "מכוונים") |
 | A29 | minor | CLASSIC re-posts every 5 s for a secondary bar | fixed | CLASSIC re-posts only on state changes, SCREEN_ON, USER_PRESENT and the undo-window end; the CLASSIC bar is removed (§4.4, §4.11) |
 | A30 | minor | Taps per set ignores wake and swipes; the watch is primary | fixed | §1.3 measures physical actions per surface and phone, target ≤ 2; §0 states watch first, shade second |

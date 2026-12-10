@@ -7,8 +7,9 @@
  *   UPDATE_FIXTURES=1 npx vitest run src/features/focus/liveView.test.ts
  */
 import { describe, expect, it } from 'vitest'
-import { LIVE_VIEW_CASES, buildLiveViewFixture, caseInput } from './__fixtures__/liveViewCases'
+import { BASE_PLANS, LIVE_VIEW_CASES, PLAN_OPTIONS, PRESS_CASES, buildLiveViewFixture, caseInput, pressState } from './__fixtures__/liveViewCases'
 import { LIVE_VIEW_KEYS, liveView, snapshotGoValues, type LiveView } from './liveView'
+import { toSessionPlan, toSnapshot } from './sessionPlan'
 
 const FILES = import.meta.glob<string>('./__fixtures__/liveView.json', { eager: true, query: '?raw', import: 'default' })
 const FILE_URL = new URL('./__fixtures__/liveView.json', import.meta.url)
@@ -35,12 +36,28 @@ describe('liveView cases', () => {
       return liveView(plan, snapshot, c.now)
     })
     for (const s of ['go', 'rest', 'working', 'done'] as const) expect(views.some((x) => x.state === s), s).toBe(true)
-    const flags = ['last10', 'late', 'intro', 'nextExercise', 'started', 'lastSet', 'superset', 'drop', 'paused', 'pr', 'undoWindow', 'justLogged'] as const satisfies readonly (keyof LiveView)[]
+    const flags = ['last10', 'late', 'intro', 'nextExercise', 'started', 'lastSet', 'superset', 'drop', 'paused', 'pr', 'justLogged'] as const satisfies readonly (keyof LiveView)[]
     for (const f of flags) {
       expect(views.some((x) => x[f] === true), `${f} true`).toBe(true)
       expect(views.some((x) => x[f] === false && x.state !== 'done'), `${f} false`).toBe(true)
     }
   })
+})
+
+describe('the start-then-done press cases (3.0.1, §2.6; replayed by WorkoutLiveViewTest too)', () => {
+  it('has unique names and covers both guards both ways', () => {
+    expect(new Set(PRESS_CASES.map((c) => c.name)).size).toBe(PRESS_CASES.length)
+    expect(PRESS_CASES.length).toBeGreaterThanOrEqual(12)
+  })
+
+  for (const c of PRESS_CASES) {
+    it(c.name, () => {
+      const { after } = pressState(c)
+      const base = BASE_PLANS[c.plan]
+      const view = liveView(toSessionPlan(base, after, PLAN_OPTIONS), toSnapshot(base, after), c.now)
+      expect(view).toMatchObject(c.expect)
+    })
+  }
 })
 
 describe('snapshotGoValues', () => {
@@ -70,7 +87,7 @@ describe('__fixtures__/liveView.json', () => {
 
   it('stores every output key in every case', () => {
     const f = buildLiveViewFixture()
-    for (const c of f.cases) {
+    for (const c of [...f.cases, ...f.presses]) {
       expect(Object.keys(c.expect), c.name).toEqual([...LIVE_VIEW_KEYS])
       expect(f.plans[c.plan], c.name).toBeDefined()
     }

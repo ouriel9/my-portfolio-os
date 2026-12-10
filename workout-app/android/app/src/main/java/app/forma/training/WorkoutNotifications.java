@@ -368,11 +368,11 @@ final class WorkoutNotifications {
                 return R.drawable.ic_action_weight_down;
             case WorkoutCopy.K_W_UP:
                 return R.drawable.ic_action_weight_up;
-            case WorkoutCopy.K_UNDO:
             case WorkoutCopy.K_UNDO_LAST:
                 return R.drawable.ic_action_undo;
             case WorkoutCopy.K_PAUSE:
                 return R.drawable.ic_action_pause;
+            case WorkoutCopy.K_START:
             case WorkoutCopy.K_RESUME:
                 return R.drawable.ic_action_resume;
             case WorkoutCopy.K_SKIP:
@@ -540,11 +540,11 @@ final class WorkoutNotifications {
             r.setViewVisibility(R.id.ws_pill_box, View.GONE);
             return;
         }
-        boolean outline = WorkoutCopy.K_UNDO.equals(a.kind);
+        // 3.0.1: the pill is always filled (start, done, the hold's start and end, save); the outline undo is gone (§4.7)
         r.setViewVisibility(R.id.ws_pill_box, View.VISIBLE);
-        r.setInt(R.id.ws_pill_box, "setBackgroundResource", outline ? R.drawable.bg_pill_outline : R.drawable.bg_pill_fill);
+        r.setInt(R.id.ws_pill_box, "setBackgroundResource", R.drawable.bg_pill_fill);
         r.setTextViewText(R.id.ws_pill, a.label);
-        r.setTextColor(R.id.ws_pill, outline ? ContextCompat.getColor(ctx, R.color.ws_on_card) : cardColor(ctx, card.tone));
+        r.setTextColor(R.id.ws_pill, cardColor(ctx, card.tone));
         r.setOnClickPendingIntent(R.id.ws_pill_box, command(ctx, a, sid));
         r.setContentDescription(R.id.ws_pill_box, a.spoken());
     }
@@ -565,9 +565,8 @@ final class WorkoutNotifications {
             r.setOnClickPendingIntent(boxes[k], command(ctx, a, sid));
             r.setContentDescription(boxes[k], a.spoken());
             if (k == 0) {
-                boolean undo = WorkoutCopy.K_UNDO.equals(a.kind);
-                r.setInt(boxes[k], "setBackgroundResource", undo ? R.drawable.bg_btn_outline : R.drawable.bg_btn_primary);
-                r.setTextColor(labels[k], undo ? ContextCompat.getColor(ctx, R.color.ws_on_card) : cardColor(ctx, tone));
+                r.setInt(boxes[k], "setBackgroundResource", R.drawable.bg_btn_primary);
+                r.setTextColor(labels[k], cardColor(ctx, tone));
             }
         }
         r.setViewVisibility(R.id.ws_row2, n >= 2 ? View.VISIBLE : View.GONE);

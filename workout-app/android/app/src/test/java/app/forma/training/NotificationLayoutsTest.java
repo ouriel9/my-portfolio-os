@@ -154,4 +154,59 @@ public class NotificationLayoutsTest {
         assertTrue("28 dp hero", "28dp".equals(byId(doc, "ws_hero_chrono").getAttribute("android:textSize")));
         assertTrue("14 dp title", "14dp".equals(title.getAttribute("android:textSize")) && "true".equals(title.getAttribute("android:singleLine")));
     }
+
+    /**
+     * Bold label text averages at most this many em a character: DejaVu Sans Bold measured 0.53 to
+     * 0.55 em on "עוד 30 שנ׳", "סט 2: רק 5" and "Set 2: only 5" (Android's Hebrew and Latin faces are
+     * narrower), so the check errs on the cut side.
+     */
+    static final float LABEL_EM = 0.56f;
+
+    static float labelDp(String label, float sizeDp) {
+        return label.codePointCount(0, label.length()) * LABEL_EM * sizeDp;
+    }
+
+    /**
+     * 3.0.1 (§4.4, the owner's screenshot): the REST card's two secondary buttons share the row
+     * ("עוד 30 שנ׳" beside "סט 2: רק 5"), and at 360 dp the 10 dp label padding cut the geresh. Each
+     * label now shrinks from 17 dp to at least 12 dp before anything is cut, with 6 dp padding, and the
+     * Hebrew pair shows whole at the full 17 dp.
+     */
+    @Test
+    public void theSecondaryLabelsShowWholeAt360Dp() throws Exception {
+        Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(new File(layoutDir(), "notif_workout_expanded.xml"));
+        float gap = dp(byId(doc, "ws_gap2"), "android:layout_width");
+        float content360 = 360f - WorkoutCopy.EXPANDED_MARGINS_DP; // the custom view's content at 360 dp (API 36: 228 dp)
+        float text = 0f;
+        for (String id : new String[] { "ws_btn2_label", "ws_btn3_label" }) {
+            Element label = byId(doc, id);
+            assertTrue(id, label != null);
+            assertTrue(id + ": shrinks before it is cut", "uniform".equals(label.getAttribute("android:autoSizeTextType")));
+            assertTrue(id + ": 17 dp at most", dp(label, "android:autoSizeMaxTextSize") == 17f && "17dp".equals(label.getAttribute("android:textSize")));
+            assertTrue(id + ": 12 dp at least", dp(label, "android:autoSizeMinTextSize") >= 12f);
+            assertTrue(id + ": one line (singleLine defeats the auto size)", "1".equals(label.getAttribute("android:maxLines")) && label.getAttribute("android:singleLine").isEmpty());
+            float w = (content360 - gap) / 2f - dp(label, "android:paddingStart") - dp(label, "android:paddingEnd");
+            text = text == 0f ? w : Math.min(text, w);
+        }
+        float min = dp(byId(doc, "ws_btn2_label"), "android:autoSizeMinTextSize");
+        WorkoutCopy.Strings he = WorkoutBidiTest.HE;
+        WorkoutCopy.Strings en = WorkoutBidiTest.EN;
+        // whole at full size: the owner's pair
+        for (String l : new String[] { he.get("ws_action_more"), he.get("ws_action_reps", 2, 5) }) {
+            assertTrue("\"" + l + "\" at 17 dp in " + text + " dp", labelDp(l, 17f) <= text);
+        }
+        // whole at the smallest size: every REST pair of a set 1-9 with up to 99 reps, both languages,
+        // and the other secondary labels (log fewer, the intro's weight steps, the rest timer's)
+        java.util.List<String> labels = new java.util.ArrayList<>();
+        for (WorkoutCopy.Strings s : new WorkoutCopy.Strings[] { he, en }) {
+            labels.add(s.get("ws_action_more"));
+            labels.add(s.get("ws_action_reps", 9, 99));
+            labels.add(s.plural("ws_action_log_fewer", 99, 99));
+            labels.add(s.get("ws_action_weight", "102.5"));
+            labels.add(s.get("ws_action_weight_lb", "227.5"));
+            labels.add(s.get("rt_action_more"));
+            labels.add(s.get("rt_action_less"));
+        }
+        for (String l : labels) assertTrue("\"" + l + "\" at " + min + " dp in " + text + " dp", labelDp(l, min) <= text);
+    }
 }

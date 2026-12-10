@@ -272,6 +272,9 @@ public class NotificationShotsTest {
         startSession(Workout.plan(plan, now, Workout.BENCH, 1), Workout.ready(now, Workout.BENCH, 1, now));
         expectTitleStarts(WorkoutNotifications.ID_ONGOING, "he".equals(plan) ? "עכשיו: " : "Now: ");
         expectTextContains(WorkoutNotifications.ID_ONGOING, Workout.memo(Workout.BENCH));
+        // 3.0.1 (§4.6, §4.7): the workout's first set starts like every other, then ends with ✓
+        check(cardShows(string("ws_action_start_set", 1)), "GO · intro offers " + printable(string("ws_action_start_set", 1)));
+        check(!cardShows(string("ws_action_log", 1)), "GO · intro offers no ✓ (start first)");
         captureAll(ongoingTitle(), true);
         verdict();
     }
@@ -285,6 +288,10 @@ public class NotificationShotsTest {
         expectChannel(WorkoutNotifications.ID_ONGOING, WorkoutNotifications.CH_SESSION, NotificationManager.IMPORTANCE_DEFAULT);
         expectIcon(WorkoutNotifications.ID_ONGOING, "ic_stat_rest");
         expectBigButtons();
+        // 3.0.1 (§4.7): the big button starts set 3; no undo on the REST card, even right after the log
+        check(cardShows(string("ws_action_start_set", 3)), "REST offers " + printable(string("ws_action_start_set", 3)));
+        check(!cardShows(string("ws_action_log", 2)) && !cardShows(string("ws_action_log", 3)), "REST offers no ✓ (start first)");
+        check(pillText(ongoingTitle()).equals(string("ws_pill_start", 3)), "the pill starts set 3 (" + printable(pillText(ongoingTitle())) + ")");
         captureAll(ongoingTitle(), true);
         verdict();
     }
@@ -340,6 +347,9 @@ public class NotificationShotsTest {
         long since = System.currentTimeMillis() - endsAt;
         if (since < 17_000L) SystemClock.sleep(17_000L - since);
         check(active(WorkoutNotifications.ID_ALERT) == null, "7302 gone 16 s after the rest end");
+        // 3.0.1 (§4.6): GO starts set 3; ✓ only once it is under way
+        check(cardShows(string("ws_action_start_set", 3)), "GO offers " + printable(string("ws_action_start_set", 3)));
+        check(!cardShows(string("ws_action_log", 3)), "GO offers no ✓ (start first)");
 
         // (b) arrival while locked
         cleanupNotifications();
@@ -453,6 +463,10 @@ public class NotificationShotsTest {
         SystemClock.sleep(1500);
         check(active(WorkoutNotifications.ID_ALERT) == null, "no 7302 for a rest that ended 2 min ago");
         expectIcon(WorkoutNotifications.ID_ONGOING, "ic_stat_go");
+        // 3.0.1: GO starts the set (two taps per set); +30 s stays while late; log fewer is in the set
+        check(cardShows(string("ws_action_start_set", 3)), "GO offers " + printable(string("ws_action_start_set", 3)));
+        check(cardShows(string("ws_action_more")), "GO · late keeps " + printable(string("ws_action_more")));
+        check(!cardShows(string("ws_action_log", 3)), "GO offers no ✓ before the set starts");
         captureAll(ongoingTitle(), true);
         verdict();
     }
@@ -490,16 +504,16 @@ public class NotificationShotsTest {
 
     /**
      * The pill on a secure keyguard (PIN 1111): the press must work without an unlock; a tap on the
-     * card's content must raise the bouncer. The rest began 20 s ago: in the first 15 s after a LOG
-     * the pill is "↶ ביטול" (§4.4, §4.7), so a rest that began now (run 48377454917) offered the
-     * undo and the press queued an UNDO, not the LOG of set 3 this state checks.
+     * card's content must raise the bouncer. 3.0.1 (§4.7): the REST pill is "▶ סט 3": the first press
+     * starts set 3, and 3.5 s later (past SET_GUARD_MS) the same pill, now "✓ סט 3", logs it once.
+     * The rest began 20 s ago, so START_GUARD_MS is long over.
      */
     @Test
     public void s13_logFromLock() throws Exception {
         begin("13-log-from-lock");
         long now = System.currentTimeMillis();
         startSession(Workout.plan(plan, now, Workout.BENCH, 3), Workout.rest(now - 20_000L, 180, Workout.BENCH, 2, 8, now));
-        String pillBefore = string("ws_pill_log", 3);
+        String pillBefore = string("ws_pill_start", 3);
         sh("locksettings set-pin 1111");
         try {
             device.sleep();
@@ -519,6 +533,18 @@ public class NotificationShotsTest {
                 check(pillBefore.equals(shown), "the pill offers " + printable(pillBefore) + " (" + printable(shown) + ")");
                 int before = setsLogged();
                 pill.click();
+                long startedAt = System.currentTimeMillis();
+                SystemClock.sleep(1500);
+                check(hasCommand(WorkoutMirror.C_START, "e0s3", null), "the pill started set 3 on the keyguard");
+                startedAt = Math.max(startedAt, commandAt(WorkoutMirror.C_START, "e0s3"));
+                check(setsLogged() == before && WorkoutMirror.WORKING.equals(phaseNow()), "set 3 is under way, nothing logged (" + phaseNow() + ")");
+                UiObject2 again = device.wait(androidx.test.uiautomator.Until.findObject(By.res(ctx.getPackageName(), "ws_pill_box")), 4000);
+                UiObject2 doneLabel = again != null ? again.findObject(By.res(ctx.getPackageName(), "ws_pill")) : null;
+                String doneShown = doneLabel != null ? doneLabel.getText() : null;
+                check(string("ws_pill_log", 3).equals(doneShown), "the pill now ends set 3 (" + printable(doneShown) + ")");
+                long wait = startedAt + 3_500L - System.currentTimeMillis();
+                if (wait > 0) SystemClock.sleep(wait);
+                if (again != null) again.click();
                 SystemClock.sleep(1500);
                 check(hasCommand(WorkoutMirror.C_LOG, "e0s3", null), "the pill logged set 3 on the keyguard");
                 check(setsLogged() == before + 1, "set 3 is logged once (" + before + " → " + setsLogged() + ")");
@@ -614,72 +640,91 @@ public class NotificationShotsTest {
         verdict();
     }
 
-    /** GO on set 3 (set 2 logged with 8): press "✓ רק 7 חזרות"; set 3 is logged with 7, set 2 keeps 8. */
+    /**
+     * GO on set 3 (set 2 logged with 8): "▶ התחלת סט 3", then in the set "✓ רק 7 חזרות" (3.0.1: log
+     * fewer moved into the set, §4.6); set 3 is logged with 7, set 2 keeps 8.
+     */
     @Test
     public void s19_goFewer() throws Exception {
         begin("19-go-fewer");
         long now = System.currentTimeMillis();
         startSession(Workout.plan(plan, now, Workout.BENCH, 3), Workout.restEnding(now - 200_000L, now - 20_000L, 180, Workout.BENCH, 2, 8, now));
         String label = new WorkoutNotifications.AndroidStrings(ctx, plan).plural("ws_action_log_fewer", 7, 7);
+        check(!cardShows(label), "GO offers no " + printable(label) + " before the set starts");
+        String start = string("ws_action_start_set", 3);
+        check(pressInShade(ongoingTitle(), start), "pressed " + printable(start));
+        long startedAt = System.currentTimeMillis();
+        SystemClock.sleep(1200);
+        check(hasCommand(WorkoutMirror.C_START, "e0s3", null), "set 3 started");
+        startedAt = Math.max(startedAt, commandAt(WorkoutMirror.C_START, "e0s3"));
+        long wait = startedAt + 3_500L - System.currentTimeMillis();
+        if (wait > 0) SystemClock.sleep(wait);
         check(pressInShade(ongoingTitle(), label), "pressed " + printable(label));
         SystemClock.sleep(1200);
         check(hasCommand(WorkoutMirror.C_LOG, "e0s3", 7.0), "set 3 logged with 7");
         check(!hasCommand(WorkoutMirror.C_REPS, "e0s2", null), "set 2 unchanged");
+        check("e0s3".equals(loggedSetId()), "set 3 is the logged set (" + loggedSetId() + ")");
         captureAll(ongoingTitle(), false);
         verdict();
     }
 
     /**
-     * GO on set 3: the pill logs set 3; between 2 s and 15 s after the log the pill is the undo and
-     * takes it back (the set returns, GO on set 3 again); a double tap on the pill logs set 3 once and
-     * undoes nothing; 16 s after that log the pill is a log again. Counted on the derived state
+     * 3.0.1 (§2.6, §4.7): the pill's two-tap cycle and its bounce guards, counted on the derived state
      * (the queue replayed on the snapshot, as JS and a restart do), not on queue entries: every press
-     * is queued, a dropped one too (WorkoutMirror.press, "JS decides"). Run 48377454917 pressed the
-     * undo only after the 21 s capture, when the pill had become "✓ סט 4" (it logged set 4), and
-     * counted queue entries.
+     * is queued, a dropped one too (WorkoutMirror.press, "JS decides").
+     * (a) GO on set 3: "▶ סט 3" starts it; more than 3 s later "✓ סט 3" logs exactly one set.
+     * (b) REST before set 4, 2.5 s after that log: a double tap 300 ms apart starts set 4 and logs
+     *     nothing (the second tap lands on "✓ סט 4" inside SET_GUARD_MS).
+     * (c) In set 4, 3.5 s after its start: a double tap 300 ms apart logs set 4 once and starts
+     *     nothing (the second tap lands on the next "▶" inside START_GUARD_MS).
+     * No undo is offered on the pill at any point.
      */
     @Test
-    public void s20_undoPill() throws Exception {
-        begin("20-undo-pill");
+    public void s20_startDonePill() throws Exception {
+        begin("20-start-done-pill");
         long now = System.currentTimeMillis();
         startSession(Workout.plan(plan, now, Workout.BENCH, 3), Workout.restEnding(now - 200_000L, now - 20_000L, 180, Workout.BENCH, 2, 8, now));
         int base = setsLogged();
-        check(pressPill(ongoingTitle()), "pill pressed (log set 3)");
+        // (a)
+        String offered = pillText(ongoingTitle());
+        check(offered.equals(string("ws_pill_start", 3)), "GO: the pill starts set 3 (" + printable(offered) + ")");
+        check(pressPill(ongoingTitle()), "pill pressed (start set 3)");
+        long startedAt = System.currentTimeMillis();
+        SystemClock.sleep(1200);
+        check(hasCommand(WorkoutMirror.C_START, "e0s3", null), "start of set 3 queued");
+        startedAt = Math.max(startedAt, commandAt(WorkoutMirror.C_START, "e0s3"));
+        check(setsLogged() == base && WorkoutMirror.WORKING.equals(phaseNow()), "set 3 under way, nothing logged (" + setsLogged() + ", " + phaseNow() + ")");
+        offered = pillText(ongoingTitle());
+        check(offered.equals(string("ws_pill_log", 3)), "in set 3: the pill ends it (" + printable(offered) + ")");
+        long wait = startedAt + 3_500L - System.currentTimeMillis();
+        if (wait > 0) SystemClock.sleep(wait);
+        check(pressPill(ongoingTitle()), "pill pressed (set 3 done)");
         long loggedAt = System.currentTimeMillis();
         SystemClock.sleep(1200);
-        check(hasCommand(WorkoutMirror.C_LOG, "e0s3", null), "set 3 queued");
-        check(setsLogged() == base + 1, "set 3 logged (" + base + " → " + setsLogged() + ")");
-        // the undo: past the 2 s guard, well inside the 15 s window
-        long wait = loggedAt + 3_000L - System.currentTimeMillis();
-        if (wait > 0) SystemClock.sleep(wait);
-        String undo = string("ws_pill_undo");
-        String offered = pillText(ongoingTitle());
-        check(offered.equals(undo), "the pill offers the undo (" + printable(offered) + ")");
-        check(pressPill(ongoingTitle()), "pill pressed again (the undo offer)");
-        SystemClock.sleep(1200);
-        check(System.currentTimeMillis() - loggedAt < WorkoutMirror.UNDO_WINDOW_MS, "the undo was pressed inside the 15 s window");
-        check(hasCommand(WorkoutMirror.C_UNDO, "e0s3", null), "undo queued");
-        check(setsLogged() == base, "the undo took set 3 back (" + setsLogged() + ")");
-        check("e0s3".equals(cursorSetId()), "GO on set 3 again (" + cursorSetId() + ")");
+        check(setsLogged() == base + 1, "start then done logs exactly one set (" + base + " → " + setsLogged() + ")");
+        loggedAt = Math.max(loggedAt, commandAt(WorkoutMirror.C_LOG, "e0s3"));
+        check("e0s3".equals(loggedSetId()) && "e0s4".equals(cursorSetId()) && WorkoutMirror.REST.equals(phaseNow()), "set 3 logged, the rest before set 4 runs (" + loggedSetId() + ", " + cursorSetId() + ", " + phaseNow() + ")");
+        offered = pillText(ongoingTitle());
+        check(offered.equals(string("ws_pill_start", 4)), "REST: the pill starts set 4, no undo (" + printable(offered) + ")");
         captureAll(ongoingTitle(), false);
-        // a double tap: one log, no undo
-        int before = setsLogged();
-        int undos = countCommands(WorkoutMirror.C_UNDO);
-        check(doubleTapPill(ongoingTitle(), 120L), "the pill double-tapped");
+        // (b)
+        wait = loggedAt + 2_500L - System.currentTimeMillis();
+        if (wait > 0) SystemClock.sleep(wait);
+        check(doubleTapPill(ongoingTitle(), 300L), "the pill double-tapped 300 ms apart (REST)");
         long tappedAt = System.currentTimeMillis();
         SystemClock.sleep(1500);
-        note("double tap: queue " + countCommands(WorkoutMirror.C_LOG) + " LOG, " + countCommands(WorkoutMirror.C_UNDO) + " UNDO (every press is queued)");
-        check(setsLogged() == before + 1, "a double tap logs once (" + before + " → " + setsLogged() + ")");
-        check("e0s3".equals(loggedSetId()) && "e0s4".equals(cursorSetId()), "set 3 logged, set 4 next (" + loggedSetId() + ", " + cursorSetId() + ")");
-        note("double tap: " + (countCommands(WorkoutMirror.C_UNDO) - undos) + " UNDO queued by the second tap (inside the 2 s guard it changes nothing)");
-        check(!"e0s3".equals(cursorSetId()), "a double tap undoes nothing (set 3 stays logged)");
-        closeShade();
-        long left = tappedAt + 16_500L - System.currentTimeMillis();
-        if (left > 0) SystemClock.sleep(left);
-        String pillNow = pillText(ongoingTitle());
-        note("pill 16 s after the log: " + printable(pillNow));
-        check(pillNow.equals(string("ws_pill_log", 4)), "the undo offer is gone after 16 s: the pill logs set 4 (" + printable(pillNow) + ")");
-        check(setsLogged() == before + 1, "still one set logged");
+        note("double tap in REST: queue " + countCommands(WorkoutMirror.C_START) + " START, " + countCommands(WorkoutMirror.C_LOG) + " LOG (every press is queued)");
+        check(setsLogged() == base + 1, "a double tap 300 ms apart logs nothing (" + setsLogged() + ")");
+        check("e0s4".equals(cursorSetId()) && WorkoutMirror.WORKING.equals(phaseNow()), "the first tap started set 4 (" + cursorSetId() + ", " + phaseNow() + ")");
+        tappedAt = Math.max(tappedAt, commandAt(WorkoutMirror.C_START, "e0s4"));
+        // (c)
+        wait = tappedAt + 3_500L - System.currentTimeMillis();
+        if (wait > 0) SystemClock.sleep(wait);
+        check(doubleTapPill(ongoingTitle(), 300L), "the pill double-tapped 300 ms apart (in set 4)");
+        SystemClock.sleep(1500);
+        check(setsLogged() == base + 2, "the double tap logs set 4 once (" + setsLogged() + ")");
+        check("e0s4".equals(loggedSetId()) && !WorkoutMirror.WORKING.equals(phaseNow()), "and starts nothing after it (" + loggedSetId() + ", " + phaseNow() + ")");
+        check(countCommands(WorkoutMirror.C_UNDO) == 0, "no undo was ever pressed");
         verdict();
     }
 
@@ -737,6 +782,8 @@ public class NotificationShotsTest {
         String sid = sessionId();
         int base = setsLogged();
         PendingIntent oldPill = WorkoutNotifications.command(ctx, new WorkoutCopy.Action(WorkoutCopy.K_LOG, "", WorkoutCopy.REQ_PILL, WorkoutMirror.C_LOG, "e0s3", null, null, null, false), sid);
+        // 3.0.1: the REST card's own pill, "▶ סט 3", as a card shown before the watch's log would send it
+        PendingIntent oldStart = WorkoutNotifications.command(ctx, new WorkoutCopy.Action(WorkoutCopy.K_START, "", WorkoutCopy.REQ_PILL, WorkoutMirror.C_START, "e0s3", null, null, null, false), sid);
         WorkoutSession.press(ctx, WorkoutMirror.C_LOG, null, "e0s3", null, null, false, WorkoutMirror.SRC_WATCH, sid);
         check(setsLogged() == base + 1, "the watch logged set 3");
         SystemClock.sleep(2500); // past the 2 s double-tap guard: the set id alone must stop it
@@ -746,6 +793,9 @@ public class NotificationShotsTest {
         check(hasCommand(WorkoutMirror.C_LOG, "e0s3", null), "the watch's LOG is queued");
         check(setsLogged() == base + 1, "one log only (" + base + " → " + setsLogged() + ")");
         check("e0s3".equals(loggedSetId()) && "e0s4".equals(cursorSetId()), "set 3 logged, set 4 next (" + loggedSetId() + ", " + cursorSetId() + ")");
+        oldStart.send();
+        SystemClock.sleep(1500);
+        check(WorkoutMirror.REST.equals(phaseNow()) && "e0s4".equals(cursorSetId()) && setsLogged() == base + 1, "the stale start of set 3 starts nothing (" + phaseNow() + ", " + cursorSetId() + ")");
         captureAll(ongoingTitle(), false);
         verdict();
     }
@@ -1045,8 +1095,8 @@ public class NotificationShotsTest {
 
     /**
      * Two taps on the pill {@code gapMs} apart at the same point, as a thumb does: the first press
-     * re-posts the card, so the second may land on the re-posted pill (then the undo) or still on
-     * the old one. Collapses the row first when the shade opened it expanded.
+     * re-posts the card, so the second may land on the re-posted pill (3.0.1: the other half of the
+     * start / done cycle) or still on the old one. Collapses the row first when the shade opened it expanded.
      */
     private boolean doubleTapPill(String title, long gapMs) {
         UiObject2 pill = findPill(title);
@@ -1114,6 +1164,19 @@ public class NotificationShotsTest {
         return false;
     }
 
+    /**
+     * When the newest queued {@code c} for {@code id} was pressed (its "at", the receiver's clock), or
+     * -1. The guards count from it, so a wait measured from it does not depend on broadcast latency.
+     */
+    private static long commandAt(String c, String id) {
+        JSONArray a = commands();
+        for (int i = a.length() - 1; i >= 0; i--) {
+            JSONObject o = a.optJSONObject(i);
+            if (o != null && c.equals(o.optString("c")) && id.equals(o.optString("id"))) return o.optLong("at", -1L);
+        }
+        return -1L;
+    }
+
     private static int countCommands(String c) {
         JSONArray a = commands();
         int n = 0;
@@ -1151,6 +1214,13 @@ public class NotificationShotsTest {
         WorkoutMirror m = replayed();
         WorkoutMirror.Step st = m != null ? m.currentStep() : null;
         return st != null ? st.setId : "";
+    }
+
+    /** The derived state's phase (ready / working / rest / done). */
+    private static String phaseNow() {
+        WorkoutMirror m = replayed();
+        WorkoutMirror.Snapshot s = m != null ? m.state() : null;
+        return s != null ? s.phase : "";
     }
 
     /** The set the derived state logged last (REST). */
