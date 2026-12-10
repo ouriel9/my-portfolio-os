@@ -594,6 +594,11 @@ Each zone keeps its place in every state, so the thumb learns one layout. Height
   5. the recovery line hides;
   6. the watch strip becomes a `⌚!` chip in the top bar.
 
+  Below 360 × 780 three last steps follow (`MAX_SHRINK` in `screen.ts`): 7. the station card's setup hint
+  and the exercise-done stats line hide; 8. the station card's "הבא" header hides; 9. in GO the logged card
+  of the previous set yields (a short phone, 360 × 640: GO · late with a load does not fit otherwise; the
+  GO · late wireframe has no logged card, and the set stays editable in `פרטים ⌃`).
+
   Nothing else shrinks, and nothing scrolls.
 - **Side gutters** are 16 px, with no horizontal scroll.
 - **The 3D figure** is no longer drawn behind any number. It is one tap away in two places (3.0.1; 3.0.0
@@ -603,7 +608,8 @@ Each zone keeps its place in every state, so the thumb learns one layout. Height
     semibold, raised fill with a hairline border. It is **44 px tall to touch** but laid out as tall as the
     22 px label (a −11 px vertical margin spends the row's own 8 px gaps), so it never covers a number and
     never costs height: the shrink order above applies unchanged and nothing scrolls, at 360 × 640 as at
-    412 × 915. It shows in REST, REST · last 10, GO (every variant) and HOLD, only when the exercise has a clip
+    412 × 915. It is stacked above the blocks under it (`relative z-[1]`), because on a short screen the
+    centred hero's text box spills up over the row: all 44 px take the tap. It shows in REST, REST · last 10, GO (every variant) and HOLD, only when the exercise has a clip
     (`hasClip`), and not in DONE. In REST · next exercise it opens the demo of the exercise that is coming
     (the one the station card names).
   - **The demo sheet** (the app's `Sheet`, full height, titled with the exercise name): the 3D viewer first, in

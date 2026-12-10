@@ -338,7 +338,8 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
   const loggedPrev = logged ? infoOf(logged.set)?.previous.get(logged.set.setId) : undefined
   const mo = logged && !c.prSets.has(logged.set.setId) ? lastTimeMoment(logged.values, loggedPrev ? { weightKg: loggedPrev.weightKg, reps: loggedPrev.reps } : null) : null
   const moment = !mo ? undefined : mo.moment === 'moreReps' ? (mo.value === 1 ? t.moreRepsOne : tpl(t.moreReps, { n: <Num value={mo.value} /> })) : tpl(t.moreKg, { value: <LoadText kg={mo.value} reps={null} logType="weight_reps" /> })
-  const showLogged = !!logged && (s.kind === 'rest' || s.kind === 'go')
+  // In GO the logged card is the first thing to yield on a short phone (shrink level 9, screen.ts).
+  const showLogged = !!logged && (s.kind === 'rest' || (s.kind === 'go' && shrink < 9))
 
   const prev = s.set ? info?.previous.get(s.set.setId) : undefined
   const prevNode = prev && ex ? tpl(t.previousLine, { value: <Load values={{ weightKg: prev.weightKg, reps: prev.reps, durationSec: prev.durationSec ?? null }} logType={ex.logType} perHand={ex.perHand} /> }) : null

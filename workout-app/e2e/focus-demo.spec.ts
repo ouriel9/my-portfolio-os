@@ -67,3 +67,65 @@ test('the viewer is also at the top of the details', async ({ page }) => {
   const sections = details.locator('section')
   await expect(sections.first().locator('[data-focus-details-demo]')).toHaveCount(1)
 })
+
+/**
+ * What would stop the Demo button from working or sitting cleanly: rows of its 44 px box that another
+ * block takes the tap from (a toast passing over is not counted), and the overlaps a short screen can
+ * cause (the hero over the state-label row, the late line under "עוד 30 שנ׳").
+ */
+function demoProblems(page: Page) {
+  return page.evaluate(() => {
+    const out: string[] = []
+    const btn = document.querySelector('[data-demo-button]')
+    if (!btn) return ['no Demo button']
+    const b = btn.getBoundingClientRect()
+    if (b.height < 44) out.push(`height ${b.height}`)
+    for (const fx of [0.2, 0.5, 0.8])
+      for (let y = Math.ceil(b.top); y < Math.floor(b.bottom); y++) {
+        const el = document.elementFromPoint(b.left + b.width * fx, y)
+        if (!el || btn.contains(el) || el.closest('[data-sonner-toaster]')) continue
+        out.push(`tap at ${Math.round(fx * 100)}% / ${y - Math.ceil(b.top)} px goes to ${el.tagName.toLowerCase()} "${(el.textContent ?? '').trim().slice(0, 16)}"`)
+        break
+      }
+    const overlap = (a: Element | null, c: Element | null) => {
+      if (!a || !c) return false
+      const r = a.getBoundingClientRect()
+      const q = c.getBoundingClientRect()
+      return Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 1 && Math.min(r.right, q.right) - Math.max(r.left, q.left) > 1
+    }
+    if (overlap(document.querySelector('[data-hero]'), btn.parentElement)) out.push('the hero overlaps the state-label row')
+    if (overlap(document.querySelector('[data-late-line]'), document.querySelector('[data-rest-pills]'))) out.push('the late line runs under the rest pills')
+    return out
+  })
+}
+
+test.describe('a short phone, 360 × 640', () => {
+  test.use({ viewport: { width: 360, height: 640 } })
+
+  test('the Demo button takes the tap on all of its 44 px and nothing runs over it: GO, REST and GO · late with a load', async ({ page }) => {
+    await page.clock.install()
+    await startFocus(page)
+    // A load, as in a real session: the GO hero is then fitted to the full width.
+    await page.locator('[data-change]').click()
+    const pad = page.getByRole('dialog', { name: 'שינוי משקל וחזרות' })
+    for (const ch of '102.5') await pad.getByRole('button', { name: ch === '.' ? 'נקודה עשרונית' : ch, exact: true }).click()
+    await pad.getByRole('button', { name: 'שמירה', exact: true }).last().click()
+    await expect(pad).toBeHidden()
+    // The screen fits itself to the height one shrink step per frame: poll until it settles.
+    await expect.poll(() => demoProblems(page), { timeout: 3_000 }).toEqual([])
+
+    await page.locator('[data-focus-primary]').click()
+    await expect(root(page)).toHaveAttribute('data-focus-state', 'rest')
+    await expect.poll(() => demoProblems(page), { timeout: 3_000 }).toEqual([])
+
+    await page.clock.fastForward((clockToSec(await page.locator('[data-hero="clock"]').innerText()) + 6) * 1000)
+    await expect(root(page)).toHaveAttribute('data-late', 'true')
+    await expect.poll(() => demoProblems(page), { timeout: 3_000 }).toEqual([])
+    await expectNoHorizontalScroll(page)
+
+    // And it still opens the sheet from there.
+    await demoButton(page).click()
+    await expect(page.getByRole('dialog', { name: BENCH })).toBeVisible()
+  })
+})
+

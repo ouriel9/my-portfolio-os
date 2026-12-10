@@ -100,8 +100,12 @@ export function volumeDelta(now: number, before: number | null | undefined): num
  * steps keep REST · next exercise and GO · intro from overlapping at 360 × 780 when the station card
  * and the logged card both take two lines: 7 hides the station card's setup hint ("פרטים ⌃" stays in
  * the bottom row) and the exercise-done stats line; 8 hides the card's "הבא" header (its name says it).
+ * 9, for a short phone (360 × 640): in GO the logged card of the previous set yields (GO · late's
+ * wireframe has none; the set stays editable in "פרטים ⌃"). Without it GO · late with a load overflows
+ * there: the centred hero spills over the state-label row (the GO pill, the Demo button) and the late
+ * line slides under "עוד 30 שנ׳".
  */
-export const MAX_SHRINK = 8
+export const MAX_SHRINK = 9
 
 /**
  * Spoken length of a rest for the live region ("3 דקות", "1 minute 30 seconds"): whole minutes,
