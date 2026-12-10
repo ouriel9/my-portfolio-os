@@ -98,7 +98,7 @@ class GalleryLink extends Link {
 
 // A colour no screen uses, over the whole display: the workflow finds the display by it.
 // It also logs the system fonts' metrics once, so the workflow can compare the simulator's
-// fonts of the two languages (the Hebrew run swaps them; tools/sim-hebrew-fonts.mjs).
+// fonts of the two languages (the Hebrew run swaps them; tools/sim-hebrew-fonts.py).
 (:gallery)
 class GalleryCal extends WatchUi.View {
     private var _told as Boolean = false;
