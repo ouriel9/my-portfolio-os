@@ -26,6 +26,7 @@ export type SetupDetail =
   | 'own'
   | 'age'
   | 'ignored'
+  | 'too-close'
   | 'missing'
   | 'with-hr'
   | 'without-hr'
@@ -99,7 +100,9 @@ export function tennisHrChecks({ hc, oldAndroid, granted, auto, profile, lastTen
   if (maxHr == null) out.push({ id: 'max', state: 'missing', detail: 'missing' })
   else out.push({ id: 'max', state: ownMax ? 'ok' : 'approx', detail: ownMax ? 'own' : 'age', value: maxHr })
   if (restingHr != null) out.push({ id: 'rest', state: 'ok', detail: 'own', value: restingHr })
-  else if (p.restingHr != null) out.push({ id: 'rest', state: 'approx', detail: 'ignored', value: Math.round(p.restingHr) })
+  // A typed resting HR the zones leave out: with an estimated maximum (it counts once the maximum is
+  // typed in), or less than 20 bpm under the lifter's own maximum (zoneProfile).
+  else if (p.restingHr != null) out.push({ id: 'rest', state: 'approx', detail: ownMax ? 'too-close' : 'ignored', value: Math.round(p.restingHr) })
   else out.push({ id: 'rest', state: 'approx', detail: 'missing' })
 
   return out

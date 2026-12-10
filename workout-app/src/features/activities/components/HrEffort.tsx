@@ -10,7 +10,7 @@
  */
 import { useState, type ReactNode } from 'react'
 import { countedEffort, type HrEffortOk, type HrEffortResult } from '@/core/hrEffort'
-import { effortWordNear, isEffort } from '@/core/effort'
+import { effortWord, effortWordNear, isEffort } from '@/core/effort'
 import type { Activity } from '@/core/types'
 import { useL, useStrings } from '@/i18n'
 import { Interp } from '@/features/programs/components/Interp'
@@ -63,6 +63,7 @@ function HowLine({ hr, racket }: { hr: HrEffortOk; racket: boolean }) {
   const parts: ReactNode[] = [method]
   if (racket) parts.push(t.howWrist)
   if (hr.notes.includes('gaps')) parts.push(<Interp text={t.howGaps} values={{ p: <Num value={`${Math.round((1 - hr.coverage) * 100)}%`} /> }} />)
+  if (hr.notes.includes('sparse')) parts.push(t.howSparse)
   if (hr.notes.includes('max-exceeded')) parts.push(t.howMaxLow)
   parts.push(t.howRule)
   return (
@@ -91,11 +92,13 @@ export function EffortGroup({ activity: a, hr, className }: { activity: Activity
   const missing = hr?.status === 'none' ? hr.reason : hr == null && tennis ? 'no-hr' : null
   const fixable = missing === 'no-max' || (tennis && missing === 'no-hr')
 
+  // The rating by feel as it was given: its word only on an anchor, like the rating chips (§6.4).
+  const feelWord = feel != null ? effortWord(feel, locale) : null
   const feelDetail =
     feel != null ? (
       <span className="text-ink">
         <Num value={feel} />
-        {effortWordNear(feel, locale) ? ` · ${effortWordNear(feel, locale)}` : ''}
+        {feelWord ? ` · ${feelWord}` : ''}
       </span>
     ) : (
       t.notRated

@@ -101,7 +101,8 @@ export function WeeklyMuscleSets({ bodyweights }: { bodyweights: BodyweightEntry
   const extras = activities && (load.totalSec > 0 || activities.some((a) => a.endedAt != null)) ? (
     <>
       <WeekActivitiesRow activities={activities} />
-      <WeekLoadBar week={load} comparison={comparison} />
+      {/* 3.1.0: the load waits for the heart-rate efforts, so it never flashes "missing" first. */}
+      {hrEfforts !== undefined && <WeekLoadBar week={load} comparison={comparison} />}
     </>
   ) : null
 

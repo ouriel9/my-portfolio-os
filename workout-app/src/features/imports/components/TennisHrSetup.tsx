@@ -185,6 +185,8 @@ function SetupBody({ checks }: { checks: readonly SetupCheck[] }) {
                 <Interp text={t.restOwn} values={{ v: bpm(c.value) }} />
               ) : c.detail === 'ignored' ? (
                 <Interp text={t.restIgnored} values={{ v: bpm(c.value) }} />
+              ) : c.detail === 'too-close' ? (
+                <Interp text={t.restTooClose} values={{ v: bpm(c.value) }} />
               ) : (
                 t.restMissing
               )

@@ -67,6 +67,13 @@ describe('tennis with heart rate: the setup check (§18.5)', () => {
     expect(byId({ ...READY, profile: { maxHr: 190 } }).rest.state).toBe('approx')
   })
 
+  it('profile: a resting HR too close to the lifter’s own maximum does not count, and says so (not "type the maximum")', () => {
+    // zoneProfile needs rest < max − 20: a typed maximum is there, so the line must not ask for it.
+    const c = byId({ ...READY, profile: { maxHr: 135, restingHr: 118 } })
+    expect(c.max).toMatchObject({ state: 'ok', detail: 'own', value: 135 })
+    expect(c.rest).toMatchObject({ state: 'approx', detail: 'too-close', value: 118 })
+  })
+
   it('the summary counts every missing line', () => {
     const s = setupSummary(tennisHrChecks({ ...READY, hc: 'off', auto: [], profile: null, lastTennis: null }))
     expect(s.missing).toBe(3)
