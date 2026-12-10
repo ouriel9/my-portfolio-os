@@ -14,7 +14,7 @@ import type { Program, ProgramWorkout, Session } from '@/core/types'
 import { useSettings } from '@/app/settings'
 import { useLatestBodyweight } from '@/app/hooks'
 import { routes } from '@/app/routes'
-import { useLiveWorkoutRoute } from '@/app/liveRoute'
+import { liveWorkoutRouteNow, useLiveWorkoutRoute } from '@/app/liveRoute'
 import { useExerciseLookup } from '@/data/library'
 import { fmtDate, useL, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
@@ -164,7 +164,6 @@ function NoWorkouts({ program }: { program: Program }) {
 
 /** Start a workout of the program and open the live screen (focus or classic). */
 function useStartWorkout(program: Program) {
-  const liveRoute = useLiveWorkoutRoute()
   const t = useStrings(homeStrings)
   const [, navigate] = useLocation()
   const [starting, setStarting] = useState(false)
@@ -174,7 +173,7 @@ function useStartWorkout(program: Program) {
     tap()
     try {
       await startSession({ program, workout })
-      navigate(liveRoute)
+      navigate(await liveWorkoutRouteNow())
     } catch (err) {
       console.error(err)
       toastError(t.startError)
