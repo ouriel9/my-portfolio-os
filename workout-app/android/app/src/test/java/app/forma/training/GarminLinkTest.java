@@ -140,32 +140,32 @@ public class GarminLinkTest {
     @Test
     public void aStateThatChangesWhileOneIsInFlightGoesWhenThatOneIsDelivered() {
         GarminLink.Lane lane = new GarminLink.Lane();
-        assertTrue(lane.want(false));
-        lane.begin(1, false, 0L);
-        assertFalse("one message in flight per device", lane.want(false));
+        assertTrue(lane.want(null, false));
+        lane.begin(1, null, false, 0L);
+        assertFalse("one message in flight per device", lane.want(null, false));
         assertEquals(GarminLink.Lane.SEND, lane.end(1, true, 900L));
         assertFalse(lane.takeForce());
-        assertTrue(lane.want(false));
-        lane.begin(2, false, 900L);
+        assertTrue(lane.want(null, false));
+        lane.begin(2, null, false, 900L);
         assertEquals("nothing waits", GarminLink.Lane.IDLE, lane.end(2, true, 1_800L));
     }
 
     @Test
     public void aFailedSendIsTriedTwiceMoreThenLeftToTheNextChange() {
         GarminLink.Lane lane = new GarminLink.Lane();
-        lane.begin(1, false, 0L);
+        lane.begin(1, null, false, 0L);
         assertEquals(GarminLink.Lane.RETRY, lane.end(1, false, 100L));
         assertTrue(lane.retryDue(1));
         assertFalse(lane.takeForce());
-        assertTrue(lane.want(false));
-        lane.begin(2, false, 600L);
+        assertTrue(lane.want(null, false));
+        lane.begin(2, null, false, 600L);
         assertEquals(GarminLink.Lane.RETRY, lane.end(2, false, 700L));
         lane.takeForce();
-        lane.begin(3, false, 1_200L);
+        lane.begin(3, null, false, 1_200L);
         assertEquals("two retries, then the next change or heartbeat", GarminLink.Lane.IDLE, lane.end(3, false, 1_300L));
         assertFalse(lane.retryDue(3));
         // the next send starts with its own tries
-        lane.begin(4, false, 5_000L);
+        lane.begin(4, null, false, 5_000L);
         assertEquals(GarminLink.Lane.RETRY, lane.end(4, false, 5_100L));
         assertEquals(2, GarminLink.SEND_RETRIES);
         assertEquals(500L, GarminLink.RETRY_SEND_MS);
@@ -174,33 +174,33 @@ public class GarminLinkTest {
     @Test
     public void aNewerStateGoesAtOnceInsteadOfARetry() {
         GarminLink.Lane lane = new GarminLink.Lane();
-        lane.begin(1, false, 0L);
-        assertFalse(lane.want(false)); // the session changed while it was in flight
+        lane.begin(1, null, false, 0L);
+        assertFalse(lane.want(null, false)); // the session changed while it was in flight
         assertEquals(GarminLink.Lane.SEND, lane.end(1, false, 300L));
         assertFalse(lane.retryDue(1));
         // and a retry already scheduled is cancelled by a send that starts before it
         lane.takeForce();
-        lane.begin(2, false, 300L);
+        lane.begin(2, null, false, 300L);
         assertEquals(GarminLink.Lane.RETRY, lane.end(2, false, 400L));
-        assertTrue(lane.want(false));
-        lane.begin(3, false, 450L);
+        assertTrue(lane.want(null, false));
+        lane.begin(3, null, false, 450L);
         assertFalse("the newer send replaced the retry", lane.retryDue(2));
     }
 
     @Test
     public void aForcedSendSurvivesTheWaitAndItsRetries() {
         GarminLink.Lane lane = new GarminLink.Lane();
-        lane.begin(1, false, 0L);
-        assertFalse(lane.want(true)); // a reply owed while a state is in flight
-        assertFalse(lane.want(false));
+        lane.begin(1, null, false, 0L);
+        assertFalse(lane.want(null, true)); // a reply owed while a state is in flight
+        assertFalse(lane.want(null, false));
         assertEquals(GarminLink.Lane.SEND, lane.end(1, true, 800L));
         assertTrue("still forced after the wait", lane.takeForce());
-        lane.begin(2, true, 800L);
+        lane.begin(2, null, true, 800L);
         assertEquals(GarminLink.Lane.RETRY, lane.end(2, false, 900L));
         assertTrue("the retry of a forced send is forced", lane.takeForce());
         // a forced send that fails while a newer state waits: the newer one goes, still forced
-        lane.begin(3, true, 1_400L);
-        lane.want(false);
+        lane.begin(3, null, true, 1_400L);
+        lane.want(null, false);
         assertEquals(GarminLink.Lane.SEND, lane.end(3, false, 1_500L));
         assertTrue(lane.takeForce());
     }
@@ -208,17 +208,17 @@ public class GarminLinkTest {
     @Test
     public void aLostCallbackTimesOutAndALateOneIsIgnored() {
         GarminLink.Lane lane = new GarminLink.Lane();
-        lane.begin(7, false, 0L);
-        assertFalse(lane.want(false));
+        lane.begin(7, null, false, 0L);
+        assertFalse(lane.want(null, false));
         // no callback within SEND_TIMEOUT_MS: the timer ends it as failed, the waiting state goes
         assertEquals(GarminLink.Lane.SEND, lane.end(7, false, GarminLink.SEND_TIMEOUT_MS));
         lane.takeForce();
-        lane.begin(8, false, GarminLink.SEND_TIMEOUT_MS);
+        lane.begin(8, null, false, GarminLink.SEND_TIMEOUT_MS);
         assertEquals("the late callback of 7 changes nothing", GarminLink.Lane.IDLE, lane.end(7, true, 7_000L));
-        assertFalse(lane.want(false)); // 8 is still in flight
+        assertFalse(lane.want(null, false)); // 8 is still in flight
         assertEquals(GarminLink.Lane.SEND, lane.end(8, true, 7_100L));
         lane.takeForce();
-        lane.begin(9, false, 7_100L);
+        lane.begin(9, null, false, 7_100L);
         assertEquals(GarminLink.Lane.IDLE, lane.end(9, true, 7_500L));
         assertEquals("the timer of a delivered send does nothing", GarminLink.Lane.IDLE, lane.end(9, false, 13_100L));
         assertEquals(GarminLink.Lane.IDLE, lane.end(0, false, 13_100L));
@@ -228,9 +228,9 @@ public class GarminLinkTest {
     @Test
     public void aDisconnectedDeviceDoesNotHoldItsNextSendBack() {
         GarminLink.Lane lane = new GarminLink.Lane();
-        lane.begin(1, false, 0L);
+        lane.begin(1, null, false, 0L);
         lane.drop();
-        assertTrue(lane.want(false));
+        assertTrue(lane.want(null, false));
         assertEquals(GarminLink.Lane.IDLE, lane.end(1, false, 500L));
     }
 
@@ -258,5 +258,71 @@ public class GarminLinkTest {
         Map<String, Object> noAck = GarminLink.outgoing(built, null, t0 + 61_000);
         assertFalse(noAck.containsKey("hg"));
         assertEquals(89, noAck.get("rl"));
+    }
+
+    // ---- N1: content key and the heartbeat ---------------------------------------------------------
+
+    @Test
+    public void aStateTheDeviceAlreadyHasIsNotSentAgainUnlessForced() {
+        GarminLink.Lane lane = new GarminLink.Lane();
+        assertTrue(lane.want("A", false));
+        lane.begin(1, "A", false, 1_000L);
+        assertEquals(GarminLink.Lane.IDLE, lane.end(1, true, 2_000L));
+        assertEquals(2_000L, lane.deliveredAt);
+        assertFalse("delivered already", lane.want("A", false));
+        assertTrue("a reply goes anyway", lane.want("A", true));
+        assertTrue("new content goes", lane.want("B", false));
+        // a send that failed delivered nothing: the same content is still wanted
+        lane.begin(2, "B", false, 3_000L);
+        assertEquals(GarminLink.Lane.RETRY, lane.end(2, false, 3_100L));
+        assertTrue(lane.want("B", false));
+        // a waiting state equal to what was just delivered is dropped when it is its turn
+        lane.begin(3, "B", false, 3_600L);
+        assertFalse(lane.want("B", false));
+        assertEquals(GarminLink.Lane.SEND, lane.end(3, true, 4_000L));
+        assertFalse(lane.takeForce());
+        assertFalse(lane.want("B", false));
+    }
+
+    @Test
+    public void theContentKeyIgnoresTimePassingButNotAMovedRestEnd() {
+        WorkoutMirror.Plan p = WorkoutMirrorTest.benchCurl();
+        WorkoutMirror m = WorkoutMirrorTest.started(p);
+        long t0 = WorkoutMirrorTest.T0;
+        WorkoutMirrorTest.press(m, WorkoutMirror.C_START, t0 + 1_000);
+        WorkoutMirrorTest.press(m, WorkoutMirror.C_FINISH, t0 + 31_000);
+        Map<String, Object> rest = WorkoutWatch.state(p, m.state(), t0 + 40_000, 7);
+        Map<String, Object> later = WorkoutWatch.state(p, m.state(), t0 + 47_300, 8);
+        assertNotEquals(rest.get("rl"), later.get("rl"));
+        assertEquals("only the clock moved", GarminLink.contentKey(rest), GarminLink.contentKey(later));
+        later.put("hg", 1);
+        later.put("hn", 90);
+        assertEquals("the heart-rate ack rides along", GarminLink.contentKey(rest), GarminLink.contentKey(later));
+        // +30 s on the rest: only rl differs in the keys, and it is a change
+        WorkoutMirrorTest.press(m, WorkoutMirror.C_ADJUST_REST, 30, t0 + 41_000);
+        Map<String, Object> longer = WorkoutWatch.state(p, m.state(), t0 + 41_000, 9);
+        assertNotEquals(GarminLink.contentKey(rest), GarminLink.contentKey(longer));
+        // a new phase, a new set
+        WorkoutMirrorTest.press(m, WorkoutMirror.C_START, t0 + 60_000);
+        assertNotEquals(GarminLink.contentKey(longer), GarminLink.contentKey(WorkoutWatch.state(p, m.state(), t0 + 60_000, 10)));
+        // idle: time and revision do not count, the end of a session does
+        assertEquals(GarminLink.contentKey(WorkoutWatch.idle(t0, 3)), GarminLink.contentKey(WorkoutWatch.idle(t0 + 9_000, 4)));
+        assertNotEquals(GarminLink.contentKey(WorkoutWatch.idle(t0, 3)), GarminLink.contentKey(WorkoutWatch.idle(t0, 3, "s1", "save")));
+        assertNull(GarminLink.contentKey(null));
+        for (String k : new String[] {"ts", "el", "rl", "wt", "rv", "tp", "tw", "tr", "hg", "hn"}) assertTrue(k, GarminLink.CLOCK_KEYS.contains(k));
+        assertFalse(GarminLink.CLOCK_KEYS.contains("ps"));
+        assertFalse(GarminLink.CLOCK_KEYS.contains("re"));
+    }
+
+    @Test
+    public void theHeartbeatComes30SecondsAfterTheLastDelivery() {
+        assertEquals("never delivered: due", 0L, GarminLink.heartbeatIn(0L, 0L, 50_000L));
+        assertEquals(15_000L, GarminLink.heartbeatIn(10_000L, 0L, 25_000L));
+        assertEquals(0L, GarminLink.heartbeatIn(10_000L, 0L, 40_000L));
+        assertTrue(GarminLink.heartbeatIn(10_000L, 0L, 41_000L) < 0L);
+        // a delivery pushes it back; so does a heartbeat that could not reach the device
+        assertEquals(29_000L, GarminLink.heartbeatIn(10_000L, 39_000L, 40_000L));
+        assertEquals(30_000L, GarminLink.heartbeatIn(70_000L, 39_000L, 70_000L));
+        assertEquals(30_000L, GarminLink.HEARTBEAT_MS);
     }
 }

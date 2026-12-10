@@ -13,10 +13,15 @@ import com.garmin.android.connectiq.ConnectIQ;
 import com.garmin.android.connectiq.IQApp;
 import com.garmin.android.connectiq.IQDevice;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * Phone side of the Garmin Connect IQ companion (watch protocol v1, docs/V2-CONTRACTS.md §7;
@@ -24,8 +29,10 @@ import java.util.Map;
  * talks to the watch through the Garmin Connect app:
  * <ul>
  *   <li>runs from app start while the watch toggle is on, so a 'hello' always gets an answer;</li>
- *   <li>sends {t:'state'} on every session change, on the watch's 'hello' and every 30 s while a
- *       workout is active ({t:'state', ph:'idle'} when it ends or none is open);</li>
+ *   <li>sends {t:'state'} on every session change, on the watch's 'hello' and 30 s after the last
+ *       delivery while a workout is active ({t:'state', ph:'idle'} when it ends or none is open);
+ *       each send is stamped when it goes out, a failed one is retried, and a state the watch
+ *       already has is not sent again unless it is owed as a reply (sync design, N1);</li>
  *   <li>queues the watch's {t:'cmd'} presses like notification buttons (source 'watch');</li>
  *   <li>reports a status for Settings (getGarminStatus);</li>
  *   <li>Garmin phase 2b (docs/V3-CONTRACTS.md "Garmin 2b"): hands {t:'hr'} and {t:'rec'} to
@@ -42,7 +49,10 @@ final class GarminLink {
     static final String APP_ID = "d486cfd7-3e24-43ad-9edf-33c6edf910d5"; // CONNECT_IQ_APP_ID in src/native/workoutSession.ts
     static final String GCM_PACKAGE = "com.garmin.android.apps.connectmobile";
 
-    private static final long HEARTBEAT_MS = 30_000L;
+    /** A device that has had no state delivered for this long gets the current one again (forced). */
+    static final long HEARTBEAT_MS = 30_000L;
+    /** The heartbeat looks again at most this often (a device it cannot reach is not polled in a loop). */
+    private static final long HEARTBEAT_MIN_MS = 1_000L;
     /** The same command again within this long is a duplicate delivery (X16; tested in GarminLinkTest). */
     static final long DEDUPE_MS = 1_500L;
     /**
@@ -574,7 +584,7 @@ final class GarminLink {
                     appInfoAskedAt.remove(id);
                     apps.put(id, a);
                     installed.put(id, a == null || a.getStatus() != IQApp.IQAppStatus.NOT_INSTALLED);
-                    sendTo(id);
+                    sendTo(id, true); // (re)connected: the watch app may have missed states meanwhile
                 }
 
                 @Override
@@ -606,7 +616,7 @@ final class GarminLink {
         if (status == IQDevice.IQDeviceStatus.CONNECTED) {
             installed.remove(d.getDeviceIdentifier()); // re-check: the app may have been installed meanwhile
             requestAppInfo(d);
-            sendTo(d.getDeviceIdentifier());
+            sendTo(d.getDeviceIdentifier(), true); // it may have missed states while away
         } else {
             Lane lane = lanes.get(d.getDeviceIdentifier());
             if (lane != null) lane.drop(); // that send will not complete: nothing waits for it
@@ -722,15 +732,12 @@ final class GarminLink {
         IQDevice d = devices.get(id);
         if (d == null || d.getStatus() != IQDevice.IQDeviceStatus.CONNECTED) return;
         if (Boolean.FALSE.equals(installed.get(id))) return;
-        Lane lane = lanes.get(id);
-        if (lane == null) {
-            lane = new Lane();
-            lanes.put(id, lane);
-        }
-        if (!lane.want(force)) return;
+        Lane lane = laneOf(id);
+        String key = contentKey(latest.state);
+        if (!lane.want(key, force)) return;
         if (++sends == 0) sends = 1;
         final int token = sends;
-        lane.begin(token, force, SystemClock.elapsedRealtime());
+        lane.begin(token, key, force, SystemClock.elapsedRealtime());
         Map<String, Object> msg = outgoing(latest.state, ackFor(latest.state), System.currentTimeMillis());
         main.postDelayed(() -> onSent(id, token, false), SEND_TIMEOUT_MS);
         try {
@@ -742,6 +749,15 @@ final class GarminLink {
         } catch (Exception | LinkageError e) {
             onSent(id, token, false);
         }
+    }
+
+    private Lane laneOf(long id) {
+        Lane lane = lanes.get(id);
+        if (lane == null) {
+            lane = new Lane();
+            lanes.put(id, lane);
+        }
+        return lane;
     }
 
     /** Transmit {@code token} to device {@code id} ended: delivered ({@code ok}), failed or timed out. Main thread. */
@@ -775,9 +791,46 @@ final class GarminLink {
     }
 
     /**
+     * Keys that change with the clock or ride along (the revision, times, echoes, the heart-rate
+     * ack): a state that differs from the last one delivered only in these is not sent again unless
+     * forced. Time itself is judged by the state's anchors instead (see {@link #contentKey}).
+     */
+    static final Set<String> CLOCK_KEYS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList("ts", "el", "rl", "wt", "rv", "tp", "tw", "tr", "hg", "hn")));
+
+    /**
+     * What a state shows, for the "already delivered" check (pure, GarminLinkTest): every key but
+     * {@link #CLOCK_KEYS}, in key order, and the state's anchors. With the anchors in it, a moved
+     * rest end (+30 s, which only changes {@code rl}) still counts as a change, while time
+     * passing does not.
+     */
+    static String contentKey(Map<String, Object> state) {
+        if (state == null) return null;
+        StringBuilder b = new StringBuilder();
+        for (String k : new TreeSet<>(state.keySet())) {
+            if (CLOCK_KEYS.contains(k)) continue;
+            String v = String.valueOf(state.get(k));
+            b.append(k).append('=').append(v.length()).append(':').append(v).append(';');
+        }
+        WorkoutWatch.Anchors a = WorkoutWatch.anchorsOf(state);
+        if (a != null) b.append('@').append(a.key());
+        return b.toString();
+    }
+
+    /**
+     * How long until device's heartbeat is due (pure, GarminLinkTest): {@link #HEARTBEAT_MS} after
+     * the last delivery to it or the last heartbeat asked of it, whichever is later; at once when
+     * neither happened. 0 or less: due.
+     */
+    static long heartbeatIn(long deliveredAt, long beatAt, long now) {
+        long last = Math.max(deliveredAt, beatAt);
+        return last <= 0L ? 0L : last + HEARTBEAT_MS - now;
+    }
+
+    /**
      * One device's send path (pure, GarminLinkTest). One message in flight at a time; a state that
      * changes meanwhile waits ({@code pending}) and goes as soon as the one in flight ends, and a
-     * forced send asked meanwhile ({@code pendingForce}) survives that wait. A failed send (the
+     * forced send asked meanwhile ({@code pendingForce}) survives that wait. A state whose
+     * {@link #contentKey} equals the last one delivered is not sent unless forced. A failed send (the
      * SDK's status, or no callback within {@link #SEND_TIMEOUT_MS}) is tried again
      * {@link #SEND_RETRIES} times, {@link #RETRY_SEND_MS} apart, unless a newer state waits, which
      * then goes instead.
@@ -791,6 +844,7 @@ final class GarminLink {
 
         /** The transmit in flight, 0 = none. */
         int flight;
+        String flightKey;
         boolean flightForced;
         long flightAt;
         boolean pending;
@@ -798,19 +852,28 @@ final class GarminLink {
         int retries;
         /** The failed transmit a scheduled retry is for, 0 = none. */
         int retryOf;
+        /** The content key of the last state delivered, and when (elapsedRealtime; 0 = never). */
+        String deliveredKey;
+        long deliveredAt;
+        /** When the heartbeat last asked for a send to this device (0 = never). */
+        long beatAt;
 
-        /** A send is asked for. True: transmit now ({@link #begin}); false: it waits for the one in flight. */
-        boolean want(boolean force) {
+        /**
+         * A send of a state with content {@code key} is asked for. True: transmit now
+         * ({@link #begin}); false: it waits for the one in flight, or the device already has it.
+         */
+        boolean want(String key, boolean force) {
             if (flight != 0) {
                 pending = true;
                 if (force) pendingForce = true;
                 return false;
             }
-            return true;
+            return force || key == null || !key.equals(deliveredKey);
         }
 
-        void begin(int token, boolean force, long now) {
+        void begin(int token, String key, boolean force, long now) {
             flight = token;
+            flightKey = key;
             flightForced = force;
             flightAt = now;
             pending = false;
@@ -824,6 +887,8 @@ final class GarminLink {
             flight = 0;
             if (ok) {
                 retries = 0;
+                deliveredKey = flightKey;
+                deliveredAt = now;
                 return pending || pendingForce ? SEND : IDLE;
             }
             if (flightForced) pendingForce = true; // what failed was owed to the watch: still owed
@@ -864,18 +929,36 @@ final class GarminLink {
         }
     }
 
+    /**
+     * While a workout runs, a device that has had nothing delivered for {@link #HEARTBEAT_MS} gets
+     * the current state, forced (content suppression would otherwise hold back an unchanged one):
+     * 30 s after the last delivery to it, not every 30 s.
+     */
     private final Runnable heartbeat = new Runnable() {
         @Override
         public void run() {
             if (!sessionActive || !enabled()) return;
+            long next = HEARTBEAT_MS;
             if (sdk == Sdk.READY) {
-                latest.offer(WorkoutSession.watchState(app)); // fresh ts / el / rl
                 refreshDevices();
-                sendToAll();
+                long now = SystemClock.elapsedRealtime();
+                boolean rebuilt = false;
+                for (Long id : new ArrayList<>(devices.keySet())) {
+                    Lane lane = laneOf(id);
+                    long wait = heartbeatIn(lane.deliveredAt, lane.beatAt, now);
+                    if (wait <= 0L) {
+                        if (!rebuilt) latest.offer(WorkoutSession.watchState(app)); // also refreshes what depends on time
+                        rebuilt = true;
+                        lane.beatAt = now;
+                        sendTo(id, true);
+                        wait = HEARTBEAT_MS;
+                    }
+                    next = Math.min(next, wait);
+                }
             } else {
                 maybeRetry();
             }
-            main.postDelayed(this, HEARTBEAT_MS);
+            main.postDelayed(this, Math.max(HEARTBEAT_MIN_MS, next));
         }
     };
 
