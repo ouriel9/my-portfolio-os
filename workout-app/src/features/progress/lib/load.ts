@@ -4,6 +4,8 @@
  *  2. active kcal, lifting plus activities: always shown;
  *  3. session-RPE load = effort × minutes (Foster), shown only when ≥ 80 % of the week's minutes
  *     carry an effort rating. A missing rating is never imputed.
+ *     3.1.0 (V3-SPEC §18.4): an activity with no rating counts its effort from heart rate when there
+ *     is one (`hrEffort`); a rating by feel always wins over it (core/hrEffort `countedEffort`).
  * The week is compared with "your 4-week average" (`compareWithAverage`), with no risk label (the
  * ACWR evidence is contested).
  *
@@ -14,6 +16,7 @@
 import { activityActiveKcal, type EnergyContext } from '@/core/activityEnergy'
 import { linkedWarmupSec } from '@/core/energy'
 import { isEffort } from '@/core/effort'
+import { countedEffort, type HrEffortResult } from '@/core/hrEffort'
 import { isLifting, isStretch } from '@/core/kinds'
 import type { Activity, Session } from '@/core/types'
 import { familyOf } from '@/features/activities/lib/stats'
@@ -37,14 +40,18 @@ export interface WeekLoadInput {
   liftingKcal?: (s: LoadSession) => number | null
   /** Bodyweight and profile for an activity's estimate. */
   activityCtx?: (a: Activity) => EnergyContext
+  /** 3.1.0: an activity's effort from heart rate (counted only when it has no rating by feel). */
+  hrEffort?: (a: Activity) => HrEffortResult | null | undefined
 }
 
 export interface WeekLoad {
   /** Seconds by kind. */
   seconds: Record<MinutesKind, number>
   totalSec: number
-  /** Seconds that carry an effort rating. */
+  /** Seconds that carry an effort rating (by feel, or from heart rate for an unrated activity). */
   ratedSec: number
+  /** Of `ratedSec`, the seconds whose effort came from heart rate. */
+  hrSec: number
   /** ratedSec / totalSec (0 for an empty week). */
   ratedShare: number
   /** Σ effort × minutes, only when ratedShare ≥ 80 %; null otherwise (or for an empty week). */
@@ -62,9 +69,10 @@ export function sessionSeconds(s: LoadSession, activities: readonly Activity[]):
   return Math.max(0, Math.round(wall - linkedWarmupSec(s, activities, s.endedAt)))
 }
 
-export function weekLoad({ sessions, activities, liftingKcal, activityCtx }: WeekLoadInput): WeekLoad {
+export function weekLoad({ sessions, activities, liftingKcal, activityCtx, hrEffort }: WeekLoadInput): WeekLoad {
   const seconds = emptySeconds()
   let ratedSec = 0
+  let hrSec = 0
   let load = 0
   const kcal = { lifting: 0, activities: 0, total: 0 }
 
@@ -84,9 +92,11 @@ export function weekLoad({ sessions, activities, liftingKcal, activityCtx }: Wee
     if (a.endedAt == null) continue
     const sec = Math.max(0, a.durationSec)
     seconds[familyOf(a)] += sec
-    if (isEffort(a.effort) && sec > 0) {
+    const counted = sec > 0 ? countedEffort(a.effort, hrEffort?.(a), sec) : null
+    if (counted?.load != null) {
       ratedSec += sec
-      load += a.effort * (sec / 60)
+      load += counted.load
+      if (counted.basis === 'hr') hrSec += sec
     }
     kcal.activities += activityActiveKcal(a, activityCtx?.(a) ?? {}) ?? 0
   }
@@ -98,6 +108,7 @@ export function weekLoad({ sessions, activities, liftingKcal, activityCtx }: Wee
     seconds,
     totalSec,
     ratedSec,
+    hrSec,
     ratedShare,
     load: totalSec > 0 && ratedShare >= LOAD_RATED_SHARE ? load : null,
     kcal,

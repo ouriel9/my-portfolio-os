@@ -18,35 +18,71 @@ import { cleanProfile, PROFILE_BOUNDS } from '../profile'
 import { settingsStrings } from '../strings'
 
 type Field = 'sex' | 'birthYear' | 'restingHr' | 'maxHr' | null
+/** The number fields of the profile (each opens a number sheet). */
+export type ProfileNumberField = Exclude<Field, 'sex' | null>
+
+/**
+ * One profile number's sheet (birth year, resting or maximum heart rate): validates, saves through
+ * `cleanProfile`, and offers Clear when a value is set. 3.1.0: the tennis setup check opens it too.
+ */
+export function ProfileNumberSheet({ field, open, onOpenChange }: { field: ProfileNumberField; open: boolean; onOpenChange: (open: boolean) => void }) {
+  const t = useStrings(settingsStrings)
+  const { profile } = useSettings()
+  const p: Profile = profile ?? {}
+  const save = (v: number) => void setSettings({ profile: cleanProfile({ ...p, [field]: v }) })
+  const clear = () => {
+    const next = { ...p }
+    delete next[field]
+    void setSettings({ profile: cleanProfile(next) })
+    onOpenChange(false)
+  }
+  const year = new Date().getFullYear()
+  const yearRange: [number, number] = [year - PROFILE_BOUNDS.ageYears[1], year - PROFILE_BOUNDS.ageYears[0]]
+  const common = {
+    open,
+    onOpenChange,
+    allowDecimal: false,
+    maxIntegerDigits: field === 'birthYear' ? 4 : 3,
+    initial: p[field] != null ? String(p[field]) : '',
+    onSave: save,
+    children:
+      p[field] != null ? (
+        <Button variant="ghost" block className="mt-2" onClick={clear}>
+          {t.clearValue}
+        </Button>
+      ) : null,
+  }
+  if (field === 'birthYear') {
+    return (
+      <NumberSheet
+        {...common}
+        title={t.birthYear}
+        label={t.birthYear}
+        grouping={false}
+        validate={(v) => (Number.isInteger(v) && v >= yearRange[0] && v <= yearRange[1] ? null : t.invalidRange(yearRange[0], yearRange[1]))}
+      />
+    )
+  }
+  const bounds = PROFILE_BOUNDS[field]
+  const label = field === 'restingHr' ? t.restingHr : t.maxHr
+  return (
+    <NumberSheet
+      {...common}
+      title={label}
+      label={label}
+      unit={t.bpm}
+      validate={(v) => (v >= bounds[0] && v <= bounds[1] ? null : t.invalidRange(bounds[0], bounds[1]))}
+    />
+  )
+}
 
 export function ProfileSection() {
   const t = useStrings(settingsStrings)
   const { profile } = useSettings()
   const [open, setOpen] = useState<Field>(null)
   const p: Profile = profile ?? {}
-  const save = (patch: Partial<Profile>) => void setSettings({ profile: cleanProfile({ ...p, ...patch }) })
-  const clear = (key: keyof Profile) => {
-    const next = { ...p }
-    delete next[key]
-    void setSettings({ profile: cleanProfile(next) })
-    setOpen(null)
-  }
-  const year = new Date().getFullYear()
-  const yearRange: [number, number] = [year - PROFILE_BOUNDS.ageYears[1], year - PROFILE_BOUNDS.ageYears[0]]
   const value = (v: number | undefined, unit?: string) => (v != null ? <Num value={v} unit={unit} /> : t.notSetProfile)
-  const sheetProps = (field: Exclude<Field, 'sex' | null>) => ({
-    open: open === field,
-    onOpenChange: (o: boolean) => setOpen(o ? field : null),
-    allowDecimal: false,
-    maxIntegerDigits: field === 'birthYear' ? 4 : 3,
-    initial: p[field] != null ? String(p[field]) : '',
-  })
-  const clearButton = (field: keyof Profile) =>
-    p[field] != null ? (
-      <Button variant="ghost" block className="mt-2" onClick={() => clear(field)}>
-        {t.clearValue}
-      </Button>
-    ) : null
+  const sheet = (field: ProfileNumberField) => <ProfileNumberSheet field={field} open={open === field} onOpenChange={(o) => setOpen(o ? field : null)} />
 
   return (
     <>
@@ -70,36 +106,9 @@ export function ProfileSection() {
           void setSettings({ profile: cleanProfile(next) })
         }}
       />
-      <NumberSheet
-        {...sheetProps('birthYear')}
-        title={t.birthYear}
-        label={t.birthYear}
-        grouping={false}
-        validate={(v) => (Number.isInteger(v) && v >= yearRange[0] && v <= yearRange[1] ? null : t.invalidRange(yearRange[0], yearRange[1]))}
-        onSave={(v) => save({ birthYear: v })}
-      >
-        {clearButton('birthYear')}
-      </NumberSheet>
-      <NumberSheet
-        {...sheetProps('restingHr')}
-        title={t.restingHr}
-        label={t.restingHr}
-        unit={t.bpm}
-        validate={(v) => (v >= PROFILE_BOUNDS.restingHr[0] && v <= PROFILE_BOUNDS.restingHr[1] ? null : t.invalidRange(...PROFILE_BOUNDS.restingHr))}
-        onSave={(v) => save({ restingHr: v })}
-      >
-        {clearButton('restingHr')}
-      </NumberSheet>
-      <NumberSheet
-        {...sheetProps('maxHr')}
-        title={t.maxHr}
-        label={t.maxHr}
-        unit={t.bpm}
-        validate={(v) => (v >= PROFILE_BOUNDS.maxHr[0] && v <= PROFILE_BOUNDS.maxHr[1] ? null : t.invalidRange(...PROFILE_BOUNDS.maxHr))}
-        onSave={(v) => save({ maxHr: v })}
-      >
-        {clearButton('maxHr')}
-      </NumberSheet>
+      {sheet('birthYear')}
+      {sheet('restingHr')}
+      {sheet('maxHr')}
     </>
   )
 }

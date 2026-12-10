@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { activityActiveKcal } from '@/core/activityEnergy'
+import { hrEffort, type HrEffortResult } from '@/core/hrEffort'
 import { getBuiltinExercise, LIBRARY, unknownExercise } from '@/data/library'
 import type { Activity, Session, WorkoutSet } from '@/core/types'
 import { buildIndex, sessionEnergy } from '../data'
@@ -134,6 +135,26 @@ describe('weekly load (§6.4)', () => {
     expect(w.kcal.lifting).toBe(250)
     expect(w.kcal.activities).toBeCloseTo(acts, 6)
     expect(w.kcal.total).toBeCloseTo(250 + acts, 6)
+  })
+  it('3.1.0: an unrated activity counts its heart-rate effort; a rating by feel wins (§18.4)', () => {
+    // A steady hour and a half at 50 % of the heart-rate reserve: 3.5 unrounded (shown as 4).
+    const hr = hrEffort({ bpm: new Array<number>(5400).fill(125), durationSec: 5400, profile: { maxHr: 190, restingHr: 60 }, at: at(12, 8) })
+    const unratedTennis = { ...tennis, effort: null }
+    const byId = new Map<string, HrEffortResult>([[unratedTennis.id, hr], [run.id, { status: 'none', reason: 'no-max', hrSec: 2700, coverage: 1 }]])
+    const w = weekLoad({ sessions: [lift], activities: [warm, unratedTennis, run], hrEffort: (a) => byId.get(a.id) })
+    expect(w.ratedSec).toBe(3600 + 600 + 5400)
+    expect(w.hrSec).toBe(5400)
+    // The run has no rating and no heart-rate effort: under the 80 % gate, so no load.
+    expect(w.load).toBeNull()
+    const full = weekLoad({ sessions: [lift], activities: [warm, unratedTennis, { ...run, effort: 3 }], hrEffort: (a) => byId.get(a.id) })
+    expect(hr.status === 'ok' && hr.exact).toBeCloseTo(3.5, 6)
+    expect(full.load).toBeCloseTo(7 * 60 + 4 * 10 + 3.5 * 90 + 3 * 45, 6)
+    // Rated by feel (5): the heart-rate effort (3.5) is not used.
+    const rated = weekLoad({ sessions: [lift], activities: [warm, tennis, { ...run, effort: 3 }], hrEffort: () => hr })
+    expect(rated.hrSec).toBe(0)
+    expect(rated.load).toBeCloseTo(7 * 60 + 4 * 10 + 5 * 90 + 3 * 45, 6)
+    // Without the callback nothing changes (lifting sessions never use heart rate).
+    expect(weekLoad({ sessions: [lift], activities: [warm, unratedTennis, run] }).hrSec).toBe(0)
   })
   it('vs the 4-week average: weeks without a value are left out', () => {
     expect(compareWithAverage(600, [400, null, 600, 500, 9999])).toEqual({ average: 500, weeks: 3, ratio: 1.2 })

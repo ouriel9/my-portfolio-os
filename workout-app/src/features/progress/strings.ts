@@ -31,7 +31,7 @@ export const progressStrings = defineStrings({
     weeklyLoad: 'Weekly load',
     vsAverage: 'vs 4-week average: {n}',
     loadMissing: 'Some of this week has no effort rating',
-    loadHelp: 'Session effort × minutes, lifting and activities. Shown when 80% of the minutes are rated.',
+    loadHelp: 'Session effort × minutes, lifting and activities; an activity without a rating counts its effort from heart rate. Shown when 80% of the minutes are rated.',
 
     /* PR feed */
     prsTitle: 'Recent records',
@@ -166,7 +166,7 @@ export const progressStrings = defineStrings({
     weeklyLoad: 'עומס שבועי',
     vsAverage: 'לעומת ממוצע 4 שבועות: {n}',
     loadMissing: 'חסר דירוג מאמץ לחלק מהשבוע',
-    loadHelp: 'מאמץ האימון × דקות, כוח ופעילויות. מוצג כש־80% מהדקות מדורגות.',
+    loadHelp: 'מאמץ האימון × דקות, כוח ופעילויות; פעילות בלי דירוג נספרת לפי המאמץ מהדופק. מוצג כש־80% מהדקות מדורגות.',
 
     prsTitle: 'שיאים אחרונים',
     prKind: {

@@ -34,6 +34,7 @@ import { SkeletonGroup, SkeletonText } from '@/ui/Skeleton'
 import { ActivityRow } from './components/ActivityRow'
 import { Distance, Pace, paceFromUnit, paceInUnit, Speed } from './format'
 import { useEnergyContext } from './hooks'
+import { useHrEfforts } from './useHrEffort'
 import { familyOf } from './lib/stats'
 import { activityStrings } from './strings'
 
@@ -111,11 +112,12 @@ function sparse(t: { oneEntry: string; twoEntries: string }) {
 function RecentList({ list }: { list: Activity[] }) {
   const t = useStrings(activityStrings)
   const ctx = useEnergyContext()
-  const recent = [...list].sort((a, b) => b.startedAt - a.startedAt).slice(0, RECENT)
+  const recent = useMemo(() => [...list].sort((a, b) => b.startedAt - a.startedAt).slice(0, RECENT), [list])
+  const hr = useHrEfforts(recent)
   return (
     <ListGroup title={t.recent} className="mt-8 mb-6">
       {recent.map((a) => (
-        <ActivityRow key={a.id} activity={a} kcal={ctx ? activityEnergy(a, ctx(a)).headline : null} />
+        <ActivityRow key={a.id} activity={a} kcal={ctx ? activityEnergy(a, ctx(a)).headline : null} hr={hr?.get(a.id)} />
       ))}
     </ListGroup>
   )
