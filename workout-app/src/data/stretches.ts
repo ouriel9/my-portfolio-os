@@ -162,7 +162,7 @@ const SPECS: Spec[] = [
     equipmentNote: t('קיר', 'A wall'),
   },
   {
-    id: 'kneeling-lat-bench', n: 4, code: 'S', kind: 'stretch', sec: 30, grade: 'C', visual: 'single', alt: true,
+    id: 'kneeling-lat-bench', n: 4, code: 'S', kind: 'stretch', sec: 30, grade: 'C', visual: 'single',
     name: t('מתיחת גב רחב בכריעה על הרצפה', 'Kneeling lat stretch on the floor'),
     aliases: [t('מתיחת גב רחב', 'Lat stretch')],
     stretched: ['lats', 'triceps'],
@@ -195,7 +195,7 @@ const SPECS: Spec[] = [
     breathing: BREATHE,
   },
   {
-    id: 'couch-stretch', n: 6, code: 'S', kind: 'stretch', sec: 30, grade: 'C', visual: 'single', alt: true,
+    id: 'couch-stretch', n: 6, code: 'S', kind: 'stretch', sec: 30, grade: 'C', visual: 'single',
     name: t('מתיחת ירך קדמית בקיר', 'Wall quad and hip-flexor stretch'),
     aliases: [t('מתיחת ספה', 'Couch stretch')],
     side: t('הרגל שליד הקיר', 'The leg against the wall'),

@@ -87,7 +87,7 @@ test('listed with its length and what to expect; a weekday; start → the first 
   await expect(row(page)).toContainText('מתיחות לכל הגוף')
   await expect(row(page)).toContainText('40 דק׳')
   await expect(row(page)).toContainText('16 פריטים')
-  await expect(row(page).getByTestId('routine-expect')).toHaveText('פעם בשבוע עדיף על כלום, אבל משפר את טווח התנועה פחות מאותו זמן שמחולק על כמה ימים.')
+  await expect(row(page).getByTestId('routine-expect')).toHaveText('פעם בשבוע עדיף על כלום, אבל כנראה משפר את טווח התנועה פחות מאותו זמן שמחולק על כמה ימים.')
   await expectNoHorizontalScroll(page)
 
   // The routine page: the blurb, the same line, the items in order, then a weekday like any routine.
@@ -167,10 +167,31 @@ test('English: the row and the routine page say the length and what to expect @s
   await page.goto('./#/stretching')
   await expect(row(page)).toContainText('Full-body stretch')
   await expect(row(page)).toContainText('40 min')
-  await expect(row(page).getByTestId('routine-expect')).toHaveText('Once a week beats nothing, but gains less range than the same time spread over several days.')
+  await expect(row(page).getByTestId('routine-expect')).toHaveText('Once a week beats nothing, but probably gains less range than the same time spread over several days.')
   await row(page).click()
   await expect(page.getByTestId('stretch-routine').getByTestId('routine-expect')).toBeVisible()
   await expectNoHorizontalScroll(page)
+})
+
+test('the opt-in sleeper, switched on before the Stretching screen is first opened, joins the routine in its floor part @small', async ({ page }) => {
+  await onboard(page, { startMode: 'focus' })
+  await page.goto('./#/settings')
+  await page.getByRole('switch', { name: /סליפר/ }).click({ force: true })
+  await expect(page.getByTestId('stretch-sleeper-sheet')).toBeVisible()
+  await page.getByRole('button', { name: 'הפעלה' }).click()
+  await expect(page.getByRole('switch', { name: /סליפר/ })).toBeChecked()
+  // a fresh load, as after an update: the routines are seeded while the settings are still loading
+  await page.goto('./#/stretching')
+  await page.reload()
+  await expect(row(page)).toContainText('41 דק׳')
+  await expect(row(page)).toContainText('17 פריטים')
+  await row(page).click()
+  await expect(page.getByTestId('stretch-routine')).toContainText('מתיחת סליפר מותאמת')
+  // the items in order: the side-lying sleeper comes right after the supine twist, at the end
+  const texts = await page.getByTestId('stretch-routine').getByRole('button').allInnerTexts()
+  const at = (name: string) => texts.findIndex((x) => x.includes(name))
+  expect(at('מתיחת סליפר מותאמת')).toBe(at('סיבוב גו בשכיבה') + 1)
+  expect(at('מתיחת סליפר מותאמת')).toBeGreaterThan(at('מתיחת כתף אחורית, יד חוצה') + 1)
 })
 
 /* ───────────────────────── The gallery (STRETCH40_SHOTS=<dir>) ───────────────────────── */

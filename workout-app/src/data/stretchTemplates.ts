@@ -186,8 +186,8 @@ export const STRETCH_TEMPLATES: readonly StretchTemplate[] = [
       'The whole body in one weekly session: neck, shoulders, arms, back, hips and calves. Long holds, with more time for the dominant shoulder, the hips, the calves and the forearms.',
     ),
     expect: t(
-      'פעם בשבוע עדיף על כלום, אבל משפר את טווח התנועה פחות מאותו זמן שמחולק על כמה ימים.',
-      'Once a week beats nothing, but gains less range than the same time spread over several days.',
+      'פעם בשבוע עדיף על כלום, אבל כנראה משפר את טווח התנועה פחות מאותו זמן שמחולק על כמה ימים.',
+      'Once a week beats nothing, but probably gains less range than the same time spread over several days.',
     ),
     prepSec: 10,
     gapSec: 5,
@@ -219,13 +219,21 @@ export const STRETCH_TEMPLATES: readonly StretchTemplate[] = [
   },
 ]
 
-/** The bundled routines the opt-in modified sleeper joins (after the cross-body stretch). */
-export const SLEEPER_TEMPLATES: readonly string[] = ['t3-mobility', 't4-full-40']
+/**
+ * The bundled routines the opt-in modified sleeper joins, and the item it follows in each. T3 (the
+ * v3 research): right after the cross-body stretch. T4: the sleeper is side-lying, so it joins the
+ * floor part after the supine twist; after the cross-body stretch it would send the lifter down to
+ * the floor and back up between the standing items (stretch-40.md §2.7, §4).
+ */
+export const SLEEPER_AFTER: Readonly<Record<string, string>> = {
+  't3-mobility': 'cross-body-shoulder',
+  't4-full-40': 'supine-twist',
+}
+
+/** The bundled routines the opt-in modified sleeper joins. */
+export const SLEEPER_TEMPLATES: readonly string[] = Object.keys(SLEEPER_AFTER)
 
 /** The opt-in modified sleeper slot of the mobility and whole-body routines (dominant arm only, 2 × 30 s, pain-free). */
 export const SLEEPER_SLOT: TemplateSlot = { item: 'sleeper-modified', hold: 30, policy: 'dominant-only', rounds: 2 }
-
-/** The item the sleeper follows in those routines. */
-export const SLEEPER_AFTER = 'cross-body-shoulder'
 
 export const getTemplate = (id: string | undefined): StretchTemplate | undefined => STRETCH_TEMPLATES.find((x) => x.id === id)

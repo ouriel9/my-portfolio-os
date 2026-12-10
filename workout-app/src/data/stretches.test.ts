@@ -136,6 +136,10 @@ describe('templates', () => {
     for (const t of STRETCH_TEMPLATES) for (const s of t.slots) expect(getStretchItem(s.item), `${t.id} ${s.item}`).toBeTruthy()
   })
 
+  it('an item marked "alt" (offered only when editing) is in no bundled template', () => {
+    for (const t of STRETCH_TEMPLATES) for (const s of t.slots) expect(stretchMeta(s.item)!.alt, `${t.id} ${s.item}`).toBeFalsy()
+  })
+
   it('times match the research script within 5 %, with the no-equipment substitutions', () => {
     for (const t of STRETCH_TEMPLATES) {
       const r = routineFromTemplate(t, 0)
@@ -239,16 +243,28 @@ describe('T4: the 40-minute whole-body session', () => {
     expect(ids.every((id) => !stretchMeta(id)!.optIn)).toBe(true)
   })
 
+  // standing 0, at the wall 1, kneeling 2, on the floor 3 (the modified sleeper is side-lying)
+  const PHASE: Record<string, number> = {
+    'neck-side': 0, 'overhead-triceps': 0, 'cross-body-shoulder': 0, 'wrist-flexor': 0, 'wrist-extensor': 0,
+    'doorway-pec-low': 1, 'calf-wall-straight': 1, 'calf-wall-bent': 1, 'couch-stretch': 1,
+    'thread-the-needle': 2, 'kneeling-lat-bench': 2,
+    butterfly: 3, 'hip-90-90': 3, 'supine-hamstring': 3, 'figure-4': 3, 'supine-twist': 3, 'sleeper-modified': 3,
+  }
+
   it('goes standing → wall → kneeling → floor, once', () => {
-    const phase: Record<string, number> = {
-      'neck-side': 0, 'overhead-triceps': 0, 'cross-body-shoulder': 0, 'wrist-flexor': 0, 'wrist-extensor': 0,
-      'doorway-pec-low': 1, 'calf-wall-straight': 1, 'calf-wall-bent': 1, 'couch-stretch': 1,
-      'thread-the-needle': 2, 'kneeling-lat-bench': 2,
-      butterfly: 3, 'hip-90-90': 3, 'supine-hamstring': 3, 'figure-4': 3, 'supine-twist': 3,
-    }
-    expect(Object.keys(phase).sort()).toEqual([...ids].sort())
-    const seq = ids.map((id) => phase[id])
+    expect(Object.keys(PHASE).filter((id) => id !== 'sleeper-modified').sort()).toEqual([...ids].sort())
+    const seq = ids.map((id) => PHASE[id])
     expect(seq).toEqual([...seq].sort((a, b) => a - b))
+  })
+
+  it('keeps that order with the opt-in sleeper on: the side-lying sleeper joins the floor part, not the standing one', () => {
+    const order = routineFromTemplate(t4, 0, [], true).exercises.map((s) => s.exerciseId)
+    expect(order.filter((id) => id === 'sleeper-modified')).toHaveLength(1)
+    const seq = order.map((id) => PHASE[id])
+    expect(seq).toEqual([...seq].sort((a, b) => a - b))
+    // T3 keeps it right after the cross-body stretch, as the v3 research has it
+    const t3 = routineFromTemplate(STRETCH_TEMPLATES.find((t) => t.id === 't3-mobility')!, 0, [], true).exercises.map((s) => s.exerciseId)
+    expect(t3[t3.indexOf('cross-body-shoulder') + 1]).toBe('sleeper-modified')
   })
 
   it('is recorded, offered after no workout, and its copy says once a week honestly', () => {
@@ -257,5 +273,9 @@ describe('T4: the 40-minute whole-body session', () => {
     expect(t4.expect!.he).toMatch(/פעם בשבוע/)
     expect(t4.expect!.en).toMatch(/once a week/i)
     expect(t4.expect!.en).toMatch(/less range than/i)
+    // the frequency evidence is mixed (two meta-analyses found no effect of frequency; one small
+    // volume-matched trial favoured 3 sessions), so the line says "probably", not a certainty
+    expect(t4.expect!.he).toMatch(/כנראה/)
+    expect(t4.expect!.en).toMatch(/\bprobably\b/i)
   })
 })

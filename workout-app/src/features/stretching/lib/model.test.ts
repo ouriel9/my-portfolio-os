@@ -1,7 +1,7 @@
 /** Seeding, energy, the cool-down offer, progression and the weekly totals (V3-SPEC §9.2, §9.3). */
 import { describe, expect, it } from 'vitest'
 import { FormaDB } from '@/core/db'
-import { finishSession } from '@/core/repo'
+import { finishSession, updateSettings } from '@/core/repo'
 import type { MuscleId, Program, Session, StretchRoutine, WorkoutSet } from '@/core/types'
 import { getStretchItem } from '@/data/stretches'
 import { STRETCH_TEMPLATES } from '@/data/stretchTemplates'
@@ -77,6 +77,23 @@ describe('seedRoutines', () => {
     expect((await d.routines.get(routineIdOf('t4-full-40')))!.createdAt).toBe((await d.routines.get(routineIdOf('quick-5')))!.createdAt + 1)
   })
 
+  it('seeding reads the sleeper setting from the database, not a not-yet-loaded default: with the sleeper on, an update brings the whole-body routine with it', async () => {
+    const d = fresh()
+    // a 3.0 install with the sleeper on: T3 already carries it; the whole-body routine is new
+    await updateSettings({ stretchSleeper: true }, d)
+    await seedRoutines({ now: 1000, sleeper: true }, d)
+    await d.routines.delete(routineIdOf('t4-full-40'))
+    // the Stretching screen seeds before useSettings has answered (it still reads the default, off),
+    // so it passes no sleeper flag: the seed asks the database
+    expect(await seedRoutines({ now: 9 * DAY }, d)).toEqual([routineIdOf('t4-full-40')])
+    const ids = (await d.routines.get(routineIdOf('t4-full-40')))!.exercises.map((s) => s.exerciseId)
+    expect(ids.slice(-2)).toEqual(['supine-twist', 'sleeper-modified'])
+    // and a fresh install with the sleeper off gets none
+    const e = fresh()
+    await seedRoutines({ now: 1000 }, e)
+    expect((await e.routines.toArray()).some((r) => r.exercises.some((s) => s.exerciseId === 'sleeper-modified'))).toBe(false)
+  })
+
   it('a program switch leaves the seeded routines working (the ids simply stop matching)', async () => {
     const d = fresh()
     await seedRoutines({ program }, d)
@@ -94,8 +111,11 @@ describe('seedRoutines', () => {
     expect(await has('t4-full-40')).toBe(true)
     expect(await has('t2-a-cooldown')).toBe(false)
     expect(await has('quick-5')).toBe(false)
+    // the whole-body routine puts the side-lying sleeper in its floor part (after the supine twist),
+    // not between the standing items
     const t4 = (await d.routines.get(routineIdOf('t4-full-40')))!
-    expect(t4.exercises[t4.exercises.findIndex((s) => s.exerciseId === 'cross-body-shoulder') + 1].exerciseId).toBe('sleeper-modified')
+    expect(t4.exercises[t4.exercises.findIndex((s) => s.exerciseId === 'supine-twist') + 1].exerciseId).toBe('sleeper-modified')
+    expect(t4.exercises[t4.exercises.findIndex((s) => s.exerciseId === 'cross-body-shoulder') + 1].exerciseId).not.toBe('sleeper-modified')
     const t3 = (await d.routines.get(routineIdOf('t3-mobility')))!
     expect(t3.exercises[t3.exercises.findIndex((s) => s.exerciseId === 'cross-body-shoulder') + 1].exerciseId).toBe('sleeper-modified')
     await syncSleeper(true, d)
@@ -105,7 +125,8 @@ describe('seedRoutines', () => {
     expect(await has('t4-full-40')).toBe(false)
     expect(withSleeper(routineFromTemplate(STRETCH_TEMPLATES[3], 0), false).exercises).toHaveLength(12)
     // seeded with the sleeper already on, the whole-body routine carries it from the start
-    expect(routineFromTemplate(STRETCH_TEMPLATES[5], 0, [], true).exercises.map((s) => s.exerciseId)).toContain('sleeper-modified')
+    const seeded = routineFromTemplate(STRETCH_TEMPLATES[5], 0, [], true).exercises.map((s) => s.exerciseId)
+    expect(seeded.slice(-2)).toEqual(['supine-twist', 'sleeper-modified'])
   })
 })
 

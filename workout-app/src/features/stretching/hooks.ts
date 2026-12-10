@@ -26,8 +26,10 @@ export function useRoutines(): StretchRoutine[] | undefined {
   useEffect(() => {
     if (program === undefined) return
     let alive = true
-    // Idempotent and transactional (lib/seed): safe when two screens mount at once.
-    void seedRoutines({ program, sleeper: stretchSleeper })
+    // Idempotent and transactional (lib/seed): safe when two screens mount at once. No sleeper flag:
+    // `stretchSleeper` here is the default (off) until the settings load, so the seed reads the
+    // stored one itself; the dependency only re-runs the seed when it changes.
+    void seedRoutines({ program })
       .catch(() => undefined)
       .finally(() => alive && setReady(true))
     return () => {
