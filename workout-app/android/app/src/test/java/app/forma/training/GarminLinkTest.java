@@ -325,4 +325,27 @@ public class GarminLinkTest {
         assertEquals(30_000L, GarminLink.heartbeatIn(70_000L, 39_000L, 70_000L));
         assertEquals(30_000L, GarminLink.HEARTBEAT_MS);
     }
+
+    // ---- N1: the watch app's level per device ------------------------------------------------------
+
+    @Test
+    public void eachWatchKeepsItsOwnLevel() {
+        GarminLink.Levels levels = new GarminLink.Levels();
+        assertNull(levels.last());
+        assertNull(levels.of(11L));
+        levels.onHello(11L, 3);
+        levels.onHello(22L, null); // a v2 watch app says hello without av
+        assertEquals("the v3 watch stays v3 after the other says hello", Integer.valueOf(3), levels.of(11L));
+        assertEquals(Integer.valueOf(2), levels.of(22L));
+        assertEquals("the status shows the watch heard last", Integer.valueOf(2), levels.last());
+        levels.onHello(11L, 4);
+        assertEquals(Integer.valueOf(4), levels.of(11L));
+        assertEquals(Integer.valueOf(2), levels.of(22L));
+        assertEquals(Integer.valueOf(4), levels.last());
+        assertNull(levels.of(33L));
+        assertEquals("v3", GarminLink.versionOf(4));
+        assertEquals("v3", GarminLink.versionOf(3));
+        assertEquals("v2", GarminLink.versionOf(2));
+        assertNull(GarminLink.versionOf(null));
+    }
 }

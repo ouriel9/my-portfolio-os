@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Phone side of the Garmin Connect IQ companion (watch protocol v1, docs/V2-CONTRACTS.md §7;
@@ -120,8 +121,8 @@ final class GarminLink {
     private static volatile long watchHeardAt;
     /** Garmin Connect knows a watch (the card's "watch not recording" hint needs one). */
     private static volatile boolean anyDevice;
-    /** The {@code av} of the last hello (2 when a hello had none: a v2 watch app); null before any hello. */
-    private static volatile Integer watchAppLevel;
+    /** The watch app's feature level per device, from its hellos. */
+    private static final Levels levels = new Levels();
 
     static synchronized GarminLink get(Context ctx) {
         if (instance == null) instance = new GarminLink(ctx.getApplicationContext());
@@ -257,10 +258,44 @@ final class GarminLink {
         return anyDevice;
     }
 
-    /** 'v3' (records and streams heart rate), 'v2', or null before the watch app said hello (getGarminStatus). */
+    /** 'v3' (records and streams heart rate), 'v2', or null before the watch app said hello (getGarminStatus): the watch heard last. */
     static String watchAppVersion() {
-        Integer av = watchAppLevel;
+        return versionOf(levels.last());
+    }
+
+    /** The feature level of the watch app on device {@code id} (its last hello), or null before one. */
+    static Integer levelOf(long id) {
+        return levels.of(id);
+    }
+
+    /** 'v3', 'v2' or null for a level (pure, GarminLinkTest). */
+    static String versionOf(Integer av) {
         return av == null ? null : av >= WATCH_APP_V3 ? "v3" : "v2";
+    }
+
+    /**
+     * The watch app's feature level per device (pure, GarminLinkTest): the {@code av} of its last
+     * hello, 2 when a hello had none (a v2 watch app). Two watches can run different versions, so
+     * what one says never decides what the other gets. Any thread.
+     */
+    static final class Levels {
+        private final Map<Long, Integer> byDevice = new ConcurrentHashMap<>();
+        private volatile Long last;
+
+        void onHello(long id, Integer av) {
+            byDevice.put(id, av != null ? av : 2);
+            last = id;
+        }
+
+        Integer of(long id) {
+            return byDevice.get(id);
+        }
+
+        /** The level of the device that said hello last, or null before any hello. */
+        Integer last() {
+            Long id = last;
+            return id == null ? null : byDevice.get(id);
+        }
     }
 
     /** The last open request: {sid, status, at} as JSON text, or null (getGarminStatus). */
@@ -645,7 +680,7 @@ final class GarminLink {
         }
         if (m.isHr()) return; // never answered with a state (V3-SPEC §7.3): the ack rides on the next one
         if (m.isHello()) {
-            watchAppLevel = m.av != null ? m.av : 2;
+            levels.onHello(deviceId, m.av);
             latest.offer(WorkoutSession.watchState(app));
             if (deviceId >= 0) sendTo(deviceId);
             else sendToAll();
