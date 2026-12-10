@@ -1449,6 +1449,60 @@ T2 and T3. Items are ordered by body position.
 - **No new animated clips in v3.0.** The 90/90, Cossack squat and world's greatest stretch are candidates
   for phase 6.
 
+### 9.8 The weekly whole-body session (3.1.0)
+
+- **The request:** one general stretching session of about 40 minutes, built for the most range of
+  motion per minute invested. The owner's answer to "how often and what": **once a week, the whole
+  body**. Research, sources and evidence labels: `docs/v31-research/stretch-40.md`.
+- **What the research says, in short** (§0 of that doc):
+  - static stretching raises range of motion; the gain per muscle levels off at about 4 min per
+    session and 10 min per week (Ingram 2025);
+  - frequency was not a moderator in the meta-analyses (Ingram 2025, Konrad 2024), but their studies
+    ran a median of 5 sessions a week; the one volume-matched trial found 3 short sessions better
+    than 1 long one (Nakamura 2020), and the expert consensus recommends daily stretching;
+  - so once a week very likely gives less than the same time spread over the week, and still more
+    than nothing (Kaczorowski 2026: once a week, 2 × 60 s, +3.9 cm);
+  - total time per muscle is what counts, so one long hold per side is as good as several short
+    ones and saves the switches (Johnson 2014); static and PNF give similar chronic gains, both
+    above dynamic stretching (Konrad 2024); PNF is used on one item, the hamstrings.
+- **The routine:** bundled template `t4-full-40` "מתיחות לכל הגוף" / "Full-body stretch":
+  - role mobility, recorded on the watch, no cool-down offer, no default weekday (the owner picks
+    one on the routine page, like any routine);
+  - 16 items in the order standing → wall → kneeling → floor, every region of the brief:
+    neck, triceps and lats, posterior shoulder (dominant side twice), forearm flexors and
+    extensors, chest, gastrocnemius, soleus, hip flexors and quads, thoracic rotation, lats and low
+    back in flexion, adductors, hip rotation, hamstrings (PNF, 3 cycles), glutes and hip rotators,
+    low back and obliques in rotation;
+  - 60 s per side for every region, 75 s for the priority targets (forearms, calves, hip flexors,
+    hip rotators), the butterfly 2 × 60 s with both sides at once;
+  - 10 s to get ready before an item, 5 s between holds: **2 385 s = 39.75 min**, shown as "40 דק׳";
+    with the opt-in modified sleeper (after the cross-body item) 2 460 s = 41 min;
+  - no warm-up item and no dynamic drill: 89 % of the session is spent holding a stretch.
+- **Four new library items (31–34)** for the regions no existing static item covered, each with the
+  full data row (D14 Hebrew, "when to stop"), a rig pose and committed stills: `neck-side`,
+  `overhead-triceps`, `butterfly` (no side) and `supine-twist`.
+- **The honest line:** the Stretching list row and the routine page carry one line under the
+  length: "פעם בשבוע עדיף על כלום, אבל משפר את טווח התנועה פחות מאותו זמן שמחולק על כמה ימים." /
+  "Once a week beats nothing, but gains less range than the same time spread over several days."
+  No claim of injury prevention or faster recovery.
+- **Dose line:** an item with no side held more than once reads "2 × 60 שנ׳" / "2 × 60 s".
+- **Existing installs:** the next start seeds the routine once, listed after the other bundled
+  routines and before the lifter's own. Seeding adds only a missing id, and a bundled routine is
+  hidden, never deleted, so a hidden copy stays hidden.
+
+| # | Acceptance | Checked by |
+|---|---|---|
+| S1 | The session runs 38–42 min as the runtime counts it, with or without the sleeper, for either hand (2 385 s; 2 460 s) | `src/data/stretches.test.ts` "T4" |
+| S2 | Every region of the brief is stretched by at least one item; every weekly priority target gets time | `src/data/stretches.test.ts` "T4" |
+| S3 | Static holds of at least 60 s; PNF only on the hamstrings; 75 s on the priority targets; the dominant shoulder 60 + 60 s; no drill, raise or Cossack squat | `src/data/stretches.test.ts` "T4" |
+| S4 | Order standing → wall → kneeling → floor, each once | `src/data/stretches.test.ts` "T4" |
+| S5 | Items 31–34 have complete rows and valid stills on both sides (the butterfly one), within the image budget | `src/data/stretches.test.ts`, `src/demo3d/clips/stretch/stretch.test.ts` |
+| S6 | Seeded once; listed after the bundled routines and before the lifter's own on an update; the sleeper joins it when on | `src/features/stretching/lib/model.test.ts` |
+| S7 | The list row shows 40 min, 16 items and the honest line; the routine page shows the blurb and the line; he and en | `e2e/stretch-full40.spec.ts` |
+| S8 | A weekday can be set; the Train card shows the routine that day | `e2e/stretch-full40.spec.ts` |
+| S9 | Start opens the guided runtime: 60 s holds, the side switch, the dominant shoulder's extra round; "finish now" keeps the 3 items held, skips 13, and saves a stretch session of this routine | `e2e/stretch-full40.spec.ts` |
+| S10 | No horizontal scroll at 360 px; he/en × dark/light × 360×640 and 412×915 screenshots looked at | `e2e/stretch-full40.spec.ts` gallery (`STRETCH40_SHOTS`) |
+
 ---
 
 ## 10. Screens: new and changed

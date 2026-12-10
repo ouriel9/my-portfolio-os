@@ -1,6 +1,6 @@
 /**
  * v3 phase 4 (STRETCH part 1): the Stretching screens (V3-SPEC §9.2, §10.4 rows 33, 34, 41-43):
- * the five bundled routines with stills, a routine's preview and item sheet, its weekday slots
+ * the six bundled routines with stills, a routine's preview and item sheet, its weekday slots
  * (the Train card and the strip mark appear, never "missed"), the editor, the first-start hand
  * question, Start creating a stretch session, the Settings rows and the sleeper's safety sheet.
  * Hebrew, the default locale; one English check.
@@ -32,11 +32,11 @@ test.describe('Stretching screens', () => {
     await onboard(page, { startMode: 'focus' })
   })
 
-  test('the screen lists the five bundled routines with stills and no equipment', async ({ page }) => {
+  test('the screen lists the six bundled routines with stills and no equipment', async ({ page }) => {
     await page.goto('./#/stretching')
     await expect(page.getByRole('heading', { level: 1, name: 'מתיחות וניידות' })).toBeVisible()
     const rows = page.locator('a[href*="#/stretching/routine-"]')
-    await expect(rows).toHaveCount(5)
+    await expect(rows).toHaveCount(6)
     await expect(page.getByText('חימום לפני טניס')).toBeVisible()
     await expect(page.getByText('שחרור אחרי A')).toBeVisible()
     await expect(page.getByText('ניידות', { exact: true })).toBeVisible()
@@ -100,13 +100,13 @@ test.describe('Stretching screens', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'הניידות שלי' })).toBeVisible()
     await page.goto('./#/stretching/routine-t3-mobility/edit')
     await page.getByRole('button', { name: 'הסתרת שגרה' }).click()
-    await expect(page.locator('a[href*="#/stretching/routine-"]')).toHaveCount(4)
+    await expect(page.locator('a[href*="#/stretching/routine-"]')).toHaveCount(5)
     await page.getByRole('button', { name: /שגרות מוסתרות/ }).click()
     await page
       .getByRole('dialog')
       .getByRole('button', { name: /הצגה מחדש/ })
       .click()
-    await expect(page.locator('a[href*="#/stretching/routine-"]')).toHaveCount(5)
+    await expect(page.locator('a[href*="#/stretching/routine-"]')).toHaveCount(6)
   })
 
   test('Settings: hand, backhand, the sleeper behind its safety sheet, 3-2-1 ticks', async ({ page }) => {

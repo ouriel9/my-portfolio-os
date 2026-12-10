@@ -384,10 +384,12 @@ latter with a sit-and-reach test [V-full].
 
 - **The routine page and the Stretching list** carry one line:
 
-  > פעם בשבוע עדיפה על כלום, אבל נותנת פחות מאותו זמן שמתחלק על כמה ימים. טווח התנועה משתפר בהדרגה, לאורך שבועות.
+  > פעם בשבוע עדיף על כלום, אבל משפר את טווח התנועה פחות מאותו זמן שמחולק על כמה ימים.
   >
-  > Once a week beats nothing, but gives less than the same time spread over several days. Range of
-  > motion improves gradually, over weeks.
+  > Once a week beats nothing, but gains less range than the same time spread over several days.
+
+  The gains in these studies are measured after weeks of training (the once-a-week RCT ran 6 weeks,
+  §2.3), not after one session; the line stays one sentence so it fits the list row at 360 px.
 
 - **What would give more, if the owner ever wants it** (never nagged) [inferred]:
   - the existing **Quick 5** on 2 other days raises the 4 priority targets toward Thomas's
