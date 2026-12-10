@@ -14,6 +14,7 @@ import { DEFAULT_GAP_SEC, DEFAULT_PREP_SEC, routineMinutes, routineSeconds, slot
 /** Which dose sentence to say, and the numbers that fill it (the component picks the words). */
 export type Dose =
   | { kind: 'plain'; n: number }
+  | { kind: 'plainRounds'; n: number; r: number }
   | { kind: 'perSide'; n: number }
   | { kind: 'rounds'; n: number; r: number }
   | { kind: 'extra'; n: number; r: number }
@@ -21,10 +22,16 @@ export type Dose =
   | { kind: 'pnf'; n: number; c: number }
   | { kind: 'pnfOnly'; n: number; c: number; side: 'dominant' }
 
-/** A slot's dose. An item with no side (a drill, a hold done once) reads as a plain hold. */
+/**
+ * A slot's dose. An item with no side (a drill, a hold done once) reads as a plain hold, or as its
+ * rounds when it has more than one (the butterfly of the weekly whole-body session: 2 × 60 s).
+ */
 export function slotDose(slot: ProgramExercise, item: Pick<ExerciseDef, 'perSide' | 'hold'> | undefined = getStretchItem(slot.exerciseId)): Dose {
   const n = slotHoldSec(slot, item)
-  if (!item?.perSide) return { kind: 'plain', n }
+  if (!item?.perSide) {
+    const r = Math.max(1, slot.sets ?? 1)
+    return r > 1 ? { kind: 'plainRounds', n, r } : { kind: 'plain', n }
+  }
   const policy: SidePolicy = slot.sidePolicy ?? 'both'
   const c = Math.max(0, slot.pnfCycles ?? 0)
   if (c > 0) return policy === 'dominant-only' ? { kind: 'pnfOnly', n, c, side: 'dominant' } : { kind: 'pnf', n, c }

@@ -95,6 +95,11 @@ export const STRETCH_STILL_ITEMS: Readonly<Record<number, { slug: string; visual
   24: { slug: 'band-er-0', visual: 'arrow' },
   25: { slug: 'band-pull-apart', visual: 'arrow' },
   26: { slug: 'single-leg-balance', visual: 'single' },
+  // 3.1.0: the items the weekly whole-body session added (docs/v31-research/stretch-40.md §5)
+  31: { slug: 'neck-side', visual: 'single' },
+  32: { slug: 'overhead-triceps', visual: 'single' },
+  33: { slug: 'butterfly', visual: 'single' },
+  34: { slug: 'supine-twist', visual: 'single' },
 }
 
 /**

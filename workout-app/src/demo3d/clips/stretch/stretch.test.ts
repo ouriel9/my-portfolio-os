@@ -46,8 +46,8 @@ const wallOf = (def: AnyStillDef, side: StillSide): Wall | undefined => {
 }
 
 describe('stretch still definitions', () => {
-  it('cover §6.1 items 1–15 and 18–26 in order, with the visuals of §9.7', () => {
-    expect(STRETCH_STILLS.map((d) => d.item)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, 19, 20, 21, 22, 23, 24, 25, 26])
+  it('cover §6.1 items 1–15 and 18–26, then 31–34 of 3.1.0, in order, with the visuals of §9.7', () => {
+    expect(STRETCH_STILLS.map((d) => d.item)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, 19, 20, 21, 22, 23, 24, 25, 26, 31, 32, 33, 34])
     for (const d of STRETCH_STILLS) {
       expect(STRETCH_STILL_ITEMS[d.item], d.slug).toEqual({ slug: d.slug, visual: d.visual })
       const n = leftFrames(d).length
@@ -138,7 +138,7 @@ describe('committed stretch stills', () => {
       expect(STRETCH_STILL_ITEMS[e.item].slug).toBe(e.slug)
       for (const a of e.arrows) for (const [x, y] of a.points) expect(x >= -0.05 && x <= 1.05 && y >= -0.05 && y <= 1.05, e.file).toBe(true)
     }
-    // stated in the report: 53 images at 640 px, about 0.5 MB in all
+    // stated in the reports: 53 images at 640 px, about 0.5 MB; 60 with the 3.1.0 items, 653 KB
     expect(stretchStillBytes()).toBeLessThan(800 * 1024)
   })
 

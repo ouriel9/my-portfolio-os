@@ -81,6 +81,7 @@ export const stretchStrings = defineStrings({
     emptyRoutine: 'This routine has no items yet',
     /* ── Dose lines ── */
     dosePlain: '{n} s',
+    dosePlainRounds: '{r} × {n} s',
     dosePerSide: '{n} s per side',
     doseRounds: '{r} × {n} s per side',
     doseOnly: '{n} s, {side} only',
@@ -226,6 +227,7 @@ export const stretchStrings = defineStrings({
     startFailed: 'לא ניתן להתחיל את הסשן',
     emptyRoutine: 'בשגרה הזאת אין עדיין פריטים',
     dosePlain: '{n} שנ׳',
+    dosePlainRounds: '{r} × {n} שנ׳',
     dosePerSide: '{n} שנ׳ לכל צד',
     doseRounds: '{r} × {n} שנ׳ לכל צד',
     doseOnly: '{n} שנ׳, {side} בלבד',

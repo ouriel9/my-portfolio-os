@@ -28,11 +28,11 @@ const program: Program = {
 }
 
 describe('seedRoutines', () => {
-  it('seeds the five bundled routines once, in order, and never touches programs', async () => {
+  it('seeds the six bundled routines once, in order, and never touches programs', async () => {
     const d = fresh()
     await d.programs.put(program)
     const before = JSON.stringify(await d.programs.toArray())
-    expect(await seedRoutines({ program, now: 1000 }, d)).toHaveLength(5)
+    expect(await seedRoutines({ program, now: 1000 }, d)).toHaveLength(6)
     const rows = (await d.routines.toArray()).sort((a, b) => a.createdAt - b.createdAt)
     expect(rows.map((r) => r.templateId)).toEqual(STRETCH_TEMPLATES.map((t) => t.id))
     expect(rows.map((r) => r.id)).toEqual(STRETCH_TEMPLATES.map((t) => routineIdOf(t.id)))
@@ -40,6 +40,8 @@ describe('seedRoutines', () => {
     expect(rows.find((r) => r.templateId === 't2-a-cooldown')!.offerAfter).toEqual(['wA'])
     expect(rows.find((r) => r.templateId === 't2-b-cooldown')!.offerAfter).toEqual(['wB'])
     expect(rows.find((r) => r.templateId === 't3-mobility')!.offerAfter).toBeUndefined()
+    expect(rows.find((r) => r.templateId === 't4-full-40')).toMatchObject({ role: 'mobility', record: true, days: [] })
+    expect(rows.find((r) => r.templateId === 't4-full-40')!.offerAfter).toBeUndefined()
     expect(JSON.stringify(await d.programs.toArray())).toBe(before)
   })
 
@@ -52,15 +54,27 @@ describe('seedRoutines', () => {
     const after = (await d.routines.get(routineIdOf('t3-mobility')))!
     expect(after).toMatchObject({ name: 'My mobility', days: [2, 5], hidden: true })
     expect(after.exercises).toHaveLength(2)
-    expect(await d.routines.count()).toBe(5)
+    expect(await d.routines.count()).toBe(6)
   })
 
   it('adds only a missing routine (a restored older backup), and two parallel seeds make no duplicates', async () => {
     const d = fresh()
     await Promise.all([seedRoutines({}, d), seedRoutines({}, d)])
-    expect(await d.routines.count()).toBe(5)
+    expect(await d.routines.count()).toBe(6)
     await d.routines.delete(routineIdOf('quick-5'))
     expect(await seedRoutines({}, d)).toEqual([routineIdOf('quick-5')])
+  })
+
+  it('an update that brings the whole-body routine lists it after the bundled ones, not after the lifter\'s own', async () => {
+    const d = fresh()
+    // a 3.0 install: the five older routines, then one of the lifter's own a few days later
+    await seedRoutines({ now: 1000 }, d)
+    await d.routines.delete(routineIdOf('t4-full-40'))
+    await d.routines.put({ id: 'mine', name: 'Mine', role: 'mobility', exercises: [], days: [], createdAt: 5 * DAY, updatedAt: 5 * DAY })
+    expect(await seedRoutines({ now: 9 * DAY }, d)).toEqual([routineIdOf('t4-full-40')])
+    const order = (await d.routines.toArray()).sort((a, b) => a.createdAt - b.createdAt).map((r) => r.id)
+    expect(order).toEqual([...STRETCH_TEMPLATES.map((t) => routineIdOf(t.id)), 'mine'])
+    expect((await d.routines.get(routineIdOf('t4-full-40')))!.createdAt).toBe((await d.routines.get(routineIdOf('quick-5')))!.createdAt + 1)
   })
 
   it('a program switch leaves the seeded routines working (the ids simply stop matching)', async () => {
@@ -70,21 +84,28 @@ describe('seedRoutines', () => {
     expect(offerCoolDown([a], { workoutId: 'other-program-workout' }, [], () => ({ primary: [] }))).toBeNull()
   })
 
-  it('the modified sleeper is off by default and opt-in: on adds it to the mobility routine, off removes it everywhere', async () => {
+  it('the modified sleeper is off by default and opt-in: on adds it to the mobility and whole-body routines, off removes it everywhere', async () => {
     const d = fresh()
     await seedRoutines({}, d)
     const has = async (id: string) => (await d.routines.get(routineIdOf(id)))!.exercises.some((s) => s.exerciseId === 'sleeper-modified')
     expect(await has('t3-mobility')).toBe(false)
     await syncSleeper(true, d)
     expect(await has('t3-mobility')).toBe(true)
+    expect(await has('t4-full-40')).toBe(true)
     expect(await has('t2-a-cooldown')).toBe(false)
+    expect(await has('quick-5')).toBe(false)
+    const t4 = (await d.routines.get(routineIdOf('t4-full-40')))!
+    expect(t4.exercises[t4.exercises.findIndex((s) => s.exerciseId === 'cross-body-shoulder') + 1].exerciseId).toBe('sleeper-modified')
     const t3 = (await d.routines.get(routineIdOf('t3-mobility')))!
     expect(t3.exercises[t3.exercises.findIndex((s) => s.exerciseId === 'cross-body-shoulder') + 1].exerciseId).toBe('sleeper-modified')
     await syncSleeper(true, d)
     expect(t3.exercises.filter((s) => s.exerciseId === 'sleeper-modified')).toHaveLength(1)
     await syncSleeper(false, d)
     expect(await has('t3-mobility')).toBe(false)
+    expect(await has('t4-full-40')).toBe(false)
     expect(withSleeper(routineFromTemplate(STRETCH_TEMPLATES[3], 0), false).exercises).toHaveLength(12)
+    // seeded with the sleeper already on, the whole-body routine carries it from the start
+    expect(routineFromTemplate(STRETCH_TEMPLATES[5], 0, [], true).exercises.map((s) => s.exerciseId)).toContain('sleeper-modified')
   })
 })
 

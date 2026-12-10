@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest'
 import { setsPerMuscle } from '@/core/stats'
 import { GROUP_MAIN_MUSCLE, MUSCLES } from '@/core/types'
-import { routineSeconds } from '@/features/stretching/lib/expand'
+import { expandRoutine, routineMinutes, routineSeconds } from '@/features/stretching/lib/expand'
 import { routineFromTemplate } from '@/features/stretching/lib/seed'
 import { stretchStillItem } from '@/demo3d/still/stretchStills'
 import { STRETCH_ITEMS, STRETCH_TARGETS, getStretchItem, stretchMeta } from './stretches'
@@ -42,10 +42,11 @@ const texts = (): Array<[string, string]> => {
 }
 
 describe('stretch items', () => {
-  it('has the 30 research items with unique ids and kinds', () => {
-    expect(STRETCH_ITEMS).toHaveLength(30)
-    expect(new Set(STRETCH_ITEMS.map((e) => e.id)).size).toBe(30)
-    expect(STRETCH_ITEMS.map((e) => stretchMeta(e.id)!.n)).toEqual(Array.from({ length: 30 }, (_, i) => i + 1))
+  it('has the 30 research items and the 4 of 3.1.0 with unique ids and kinds', () => {
+    expect(STRETCH_ITEMS).toHaveLength(34)
+    expect(new Set(STRETCH_ITEMS.map((e) => e.id)).size).toBe(34)
+    expect(STRETCH_ITEMS.map((e) => stretchMeta(e.id)!.n)).toEqual(Array.from({ length: 34 }, (_, i) => i + 1))
+    expect(STRETCH_ITEMS.slice(30).map((e) => e.id)).toEqual(['neck-side', 'overhead-triceps', 'butterfly', 'supine-twist'])
     for (const e of STRETCH_ITEMS) {
       expect(['stretch', 'mobility', 'drill']).toContain(e.kind)
       expect(e.group).toBe('mobility')
@@ -130,8 +131,8 @@ describe('stretch items', () => {
 })
 
 describe('templates', () => {
-  it('five bundled routines, every item exists', () => {
-    expect(STRETCH_TEMPLATES.map((t) => t.id)).toEqual(['t1-pre-tennis', 't2-a-cooldown', 't2-b-cooldown', 't3-mobility', 'quick-5'])
+  it('six bundled routines, every item exists', () => {
+    expect(STRETCH_TEMPLATES.map((t) => t.id)).toEqual(['t1-pre-tennis', 't2-a-cooldown', 't2-b-cooldown', 't3-mobility', 'quick-5', 't4-full-40'])
     for (const t of STRETCH_TEMPLATES) for (const s of t.slots) expect(getStretchItem(s.item), `${t.id} ${s.item}`).toBeTruthy()
   })
 
@@ -141,8 +142,8 @@ describe('templates', () => {
       const sec = routineSeconds(r.exercises, 'right')
       expect(Math.abs(sec - t.researchSec) / t.researchSec, `${t.id}: ${sec} s vs ${t.researchSec} s`).toBeLessThan(0.05)
     }
-    // The exact research figures: T1 542 s, T2-A 398 s, T2-B 415 s, T3 1128 s, Quick 5 300 s.
-    expect(STRETCH_TEMPLATES.map((t) => routineSeconds(routineFromTemplate(t, 0).exercises, 'right'))).toEqual([542, 398, 415, 1128, 300])
+    // The exact research figures: T1 542 s, T2-A 398 s, T2-B 415 s, T3 1128 s, Quick 5 300 s; T4 2385 s (stretch-40.md §4).
+    expect(STRETCH_TEMPLATES.map((t) => routineSeconds(routineFromTemplate(t, 0).exercises, 'right'))).toEqual([542, 398, 415, 1128, 300, 2385])
   })
 
   it('T3 with the opt-in sleeper is 20.1 min, and without the raise 17.6 min', () => {
@@ -154,8 +155,107 @@ describe('templates', () => {
     expect(routineSeconds(routineFromTemplate(t3, 0).exercises.filter((s) => s.exerciseId !== 'raise-easy')) / 60).toBeCloseTo(17.6, 1)
   })
 
-  it('only T1 is guide only; only the cool-downs are offered after a workout', () => {
+  it('only T1 is guide only; only the cool-downs are offered after a workout; only T4 says what to expect', () => {
+    expect(STRETCH_TEMPLATES.filter((t) => t.expect).map((t) => t.id)).toEqual(['t4-full-40'])
     expect(STRETCH_TEMPLATES.filter((t) => !t.record).map((t) => t.id)).toEqual(['t1-pre-tennis'])
     expect(STRETCH_TEMPLATES.filter((t) => t.offerFor).map((t) => [t.id, t.offerFor])).toEqual([['t2-a-cooldown', 'A'], ['t2-b-cooldown', 'B']])
+  })
+})
+
+/**
+ * The weekly whole-body session (V3-SPEC §9.8, docs/v31-research/stretch-40.md §3–§4): 38–42 min as
+ * the runtime counts it, every region of the brief, static holds with PNF only on the hamstrings,
+ * one long hold per side, standing → wall → kneeling → floor.
+ */
+describe('T4: the 40-minute whole-body session', () => {
+  const t4 = STRETCH_TEMPLATES.find((t) => t.id === 't4-full-40')!
+  const routine = routineFromTemplate(t4, 0)
+  const ids = t4.slots.map((s) => s.item)
+
+  it('runs 38–42 minutes as the runtime counts it, with or without the opt-in sleeper, for either hand', () => {
+    for (const hand of ['right', 'left'] as const) {
+      const sec = routineSeconds(routine.exercises, hand)
+      expect(sec).toBe(2385)
+      expect(sec / 60).toBeGreaterThanOrEqual(38)
+      expect(sec / 60).toBeLessThanOrEqual(42)
+      const withSleeper = routineSeconds(routineFromTemplate(t4, 0, [], true).exercises, hand)
+      expect(withSleeper).toBe(2460)
+      expect(withSleeper / 60).toBeLessThanOrEqual(42)
+    }
+    expect(routineMinutes(2385)).toBe(40)
+    expect(routineMinutes(2460)).toBe(41)
+  })
+
+  it('covers every region of the brief', () => {
+    // region -> the muscles (stretched ids) that stand for it, or the items that do
+    const stretched = new Set(ids.flatMap((id) => getStretchItem(id)!.stretched ?? []))
+    const byMuscle: Record<string, string> = {
+      neck: 'traps',
+      chest: 'chest',
+      'posterior shoulder': 'rear-delts',
+      lats: 'lats',
+      triceps: 'triceps',
+      forearms: 'forearms',
+      'thoracic spine': 'upper-back',
+      'lower back': 'lower-back',
+      'hip flexors': 'hip-flexors',
+      quads: 'quads',
+      adductors: 'adductors',
+      glutes: 'glutes',
+      hamstrings: 'hamstrings',
+      calves: 'calves',
+    }
+    for (const [region, muscle] of Object.entries(byMuscle)) expect(stretched.has(muscle as never), region).toBe(true)
+    // the items that name the finer targets
+    for (const id of ['cross-body-shoulder', 'wrist-flexor', 'wrist-extensor', 'thread-the-needle', 'figure-4', 'hip-90-90', 'calf-wall-straight', 'calf-wall-bent', 'supine-twist']) expect(ids, id).toContain(id)
+    // the priority targets of the weekly line all get time
+    for (const tg of STRETCH_TARGETS) expect(tg.items.some((i) => ids.includes(i)), tg.id).toBe(true)
+  })
+
+  it('holds by the research: 60 s per region, 75 s for priority targets, dominant shoulder twice, PNF only on the hamstrings', () => {
+    const sets = expandRoutine(routine.exercises, 'right')
+    const per = (id: string) => sets.filter((x) => x.exerciseId === id)
+    // every static hold is at least 60 s; the hamstring PNF cycles are 30 s each (5 s push + 25 s)
+    for (const x of sets) if (!x.pnf) expect(x.holdSec, x.exerciseId).toBeGreaterThanOrEqual(60)
+    expect(per('supine-hamstring').map((x) => `${x.side}${x.pnf?.cycle}`)).toEqual(['right1', 'right2', 'right3', 'left1', 'left2', 'left3'])
+    expect(sets.filter((x) => x.pnf).every((x) => x.exerciseId === 'supine-hamstring')).toBe(true)
+    // priority targets 75 s per side (calves, forearms, hip flexors, hip rotators)
+    for (const id of ['wrist-flexor', 'wrist-extensor', 'calf-wall-straight', 'calf-wall-bent', 'couch-stretch', 'figure-4']) expect(per(id).map((x) => x.holdSec), id).toEqual([75, 75])
+    // the dominant shoulder gets 120 s, the other 60 s
+    expect(per('cross-body-shoulder').map((x) => [x.side, x.holdSec])).toEqual([['right', 60], ['left', 60], ['right', 60]])
+    // both adductors at once, twice
+    expect(per('butterfly').map((x) => [x.side, x.holdSec])).toEqual([[null, 60], [null, 60]])
+    // 89 % of the session is spent holding
+    const holding = sets.reduce((n, x) => n + x.holdSec, 0)
+    expect(holding).toBe(2130)
+    expect(holding / 2385).toBeGreaterThan(0.88)
+  })
+
+  it('uses no dynamic drills, no raise and no Cossack squat; at most two moving items', () => {
+    for (const id of ids) expect(getStretchItem(id)!.kind, id).not.toBe('drill')
+    expect(ids).not.toContain('raise-easy')
+    expect(ids).not.toContain('cossack-squat')
+    expect(ids.filter((id) => getStretchItem(id)!.kind === 'mobility')).toEqual(['thread-the-needle', 'hip-90-90'])
+    expect(ids.every((id) => !stretchMeta(id)!.optIn)).toBe(true)
+  })
+
+  it('goes standing → wall → kneeling → floor, once', () => {
+    const phase: Record<string, number> = {
+      'neck-side': 0, 'overhead-triceps': 0, 'cross-body-shoulder': 0, 'wrist-flexor': 0, 'wrist-extensor': 0,
+      'doorway-pec-low': 1, 'calf-wall-straight': 1, 'calf-wall-bent': 1, 'couch-stretch': 1,
+      'thread-the-needle': 2, 'kneeling-lat-bench': 2,
+      butterfly: 3, 'hip-90-90': 3, 'supine-hamstring': 3, 'figure-4': 3, 'supine-twist': 3,
+    }
+    expect(Object.keys(phase).sort()).toEqual([...ids].sort())
+    const seq = ids.map((id) => phase[id])
+    expect(seq).toEqual([...seq].sort((a, b) => a - b))
+  })
+
+  it('is recorded, offered after no workout, and its copy says once a week honestly', () => {
+    expect(t4).toMatchObject({ role: 'mobility', record: true, prepSec: 10, gapSec: 5 })
+    expect(t4.offerFor).toBeUndefined()
+    expect(t4.expect!.he).toMatch(/פעם בשבוע/)
+    expect(t4.expect!.en).toMatch(/once a week/i)
+    expect(t4.expect!.en).toMatch(/less range than/i)
   })
 })

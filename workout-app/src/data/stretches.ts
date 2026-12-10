@@ -516,6 +516,83 @@ const SPECS: Spec[] = [
     steps: [[t('פורהנד, בקהנד והגשה, מ-50% עד 90% מהמהירות.', 'Forehand, backhand and serve, from 50% to 90% speed.')]],
     stop: [t('כאב בכתף בהגשה: להקטין את המהירות או לדלג.', 'Shoulder pain on the serve: slow down or skip it.')],
   },
+  /*
+   * 31–34 (3.1.0, docs/v31-research/stretch-40.md §5): the regions of the weekly whole-body session
+   * that had no fitting static stretch: the neck, all three heads of the triceps, the lower back in
+   * rotation, and the adductors as a static hold (the Cossack squat is a bodyweight drill).
+   */
+  {
+    id: 'neck-side', n: 31, code: 'S', kind: 'stretch', sec: 30, grade: 'C', visual: 'single',
+    name: t('מתיחת צוואר לצד', 'Side neck stretch'),
+    aliases: [t('מתיחת טרפז עליון', 'Upper-trap stretch')],
+    side: t('הצד שנמתח (הכתף שנשארת למטה)', 'The stretched side (the shoulder kept down)'),
+    stretched: ['traps'],
+    dose: t('30–60 שנ׳ לכל צד', '30–60 s per side'),
+    setup: t('לעמוד זקוף. היד של הצד הנמתח תלויה למטה והכתף רחוקה מהאוזן.', 'Stand tall. The arm on the stretched side hangs down, the shoulder away from the ear.'),
+    steps: [
+      [t('להטות את הראש לאט לצד השני, האוזן לכיוון הכתף.', 'Slowly tilt the head to the other side, the ear toward the shoulder.'), t('הכתף שנשארת למטה היא מה שיוצר את המתיחה בצד הצוואר.', 'The shoulder staying down is what makes the stretch at the side of the neck.')],
+      [t('להניח את היד השנייה על הראש ולתת למשקל שלה להוסיף מעט, בלי למשוך.', 'Rest the other hand on the head and let its weight add a little, without pulling.'), t('הצוואר רגיש: משקל היד מספיק.', 'The neck is sensitive: the weight of the hand is enough.')],
+      [t('לסובב מעט את האף לכיוון בית השחי כדי להעביר את המתיחה אחורה.', 'Turn the nose a little toward the armpit to move the stretch further back.')],
+    ],
+    stop: [
+      t('עקצוץ, נימול או כאב שיורד ליד: להפסיק.', 'Tingling, numbness or pain running down the arm: stop.'),
+      t('סחרחורת או כאב חד בצוואר: להפסיק.', 'Dizziness or sharp neck pain: stop.'),
+    ],
+    breathing: BREATHE,
+  },
+  {
+    id: 'overhead-triceps', n: 32, code: 'S', kind: 'stretch', sec: 30, grade: 'C', visual: 'single',
+    name: t('מתיחת יד אחורית מעל הראש', 'Overhead triceps stretch'),
+    aliases: [t('מתיחת טרייספס', 'Triceps stretch')],
+    side: t('היד המכופפת מעל הראש', 'The bent arm overhead'),
+    stretched: ['triceps', 'lats'],
+    dose: t('30–60 שנ׳ לכל צד', '30–60 s per side'),
+    setup: t('לעמוד זקוף. להרים יד אחת מעל הראש ולכופף את המרפק, כך שכף היד יורדת אל בין השכמות.', 'Stand tall. Raise one arm overhead and bend the elbow so the hand drops between the shoulder blades.'),
+    steps: [
+      [t('ביד השנייה לדחוף את המרפק בעדינות לאחור ולכיוון הראש.', 'With the other hand, ease the elbow back and toward the head.'), t('מרפק כפוף עד הסוף והיד מעל הראש מותחים את שלושת הראשים של היד האחורית, ובדרך גם את הגב הרחב.', 'A fully bent elbow with the arm overhead stretches all three heads of the triceps, and the lat along the way.')],
+      [t('הצלעות נשארות למטה, בלי לקשת את הגב.', 'Keep the ribs down; do not arch the back.'), t('קשת בגב מורידה את המתיחה מהיד.', 'Arching the back takes the stretch out of the arm.')],
+      [t('אפשר להטות מעט את הגו לצד השני כדי להעמיק בצד הגב.', 'Leaning the trunk a little to the other side deepens it along the side of the back.')],
+    ],
+    stop: [
+      t('צביטה בחלק העליון של הכתף: להוריד מעט את המרפק.', 'A pinch at the top of the shoulder: lower the elbow a little.'),
+      t('כאב במרפק: להקל.', 'Elbow pain: ease off.'),
+    ],
+  },
+  {
+    id: 'butterfly', n: 33, code: 'S', kind: 'stretch', sec: 60, grade: 'C', visual: 'single',
+    name: t('מתיחת פרפר בישיבה', 'Seated butterfly stretch'),
+    aliases: [t('מתיחת מקרבים', 'Adductor stretch')],
+    stretched: ['adductors'],
+    dose: t('60 שנ׳, פעמיים (שתי הרגליים יחד)', '60 s, twice (both legs at once)'),
+    setup: t('לשבת זקוף על הרצפה, כפות הרגליים צמודות זו לזו והברכיים פתוחות לצדדים.', 'Sit tall on the floor with the soles of the feet together and the knees open to the sides.'),
+    steps: [
+      [t('להחזיק את כפות הרגליים ולקרב את העקבים לגוף כמה שנוח.', 'Hold the feet and draw the heels in as far as is comfortable.'), t('עקבים קרובים מותחים את המקרבים הקצרים. עקבים רחוקים יותר מעבירים את המתיחה לאורך הירך הפנימית.', 'Heels close in stretch the short adductors. Heels farther out move the stretch along the inner thigh.')],
+      [t('להישען קדימה מהירכיים עם גב ארוך, והמרפקים לוחצים בעדינות על הברכיים.', 'Lean forward from the hips with a long back, the elbows pressing gently on the knees.'), t('ההטיה מהירכיים, ולא עיגול הגב, היא מה שמעמיקה את המתיחה בירך הפנימית.', 'Hinging at the hips, not rounding the back, is what deepens the stretch in the inner thigh.')],
+    ],
+    stop: [
+      t('כאב במפשעה או בברך: להרחיק את העקבים ולהקל.', 'Pain in the groin or the knee: move the heels out and ease off.'),
+      t('מתיחה במפשעה בשבועות האחרונים: רק בעדינות.', 'A groin strain in recent weeks: gently only.'),
+    ],
+    breathing: BREATHE,
+  },
+  {
+    id: 'supine-twist', n: 34, code: 'S', kind: 'stretch', sec: 30, grade: 'C', visual: 'single',
+    name: t('סיבוב גו בשכיבה', 'Supine knee-drop twist'),
+    aliases: [t('סיבוב גב תחתון', 'Lying spinal twist')],
+    side: t('היד הפרושה על הרצפה (הברכיים יורדות לצד השני)', 'The arm out on the floor (the knees drop the other way)'),
+    stretched: ['lower-back', 'obliques', 'glutes'],
+    dose: t('30–60 שנ׳ לכל צד', '30–60 s per side'),
+    setup: t('לשכב על הגב, ברכיים כפופות וכפות הרגליים על הרצפה. יד אחת פרושה לצד בגובה הכתף.', 'Lie on the back, knees bent and feet on the floor. One arm out to the side at shoulder height.'),
+    steps: [
+      [t('להוריד את שתי הברכיים יחד לצד השני, לאט.', 'Lower both knees together to the other side, slowly.'), t('האגן מסתובב והחזה נשאר על הרצפה, כך שהסיבוב נמתח בגב התחתון ובצד הגוף.', 'The pelvis turns while the chest stays down, so the twist stretches the low back and the side of the trunk.')],
+      [t('הכתף של היד הפרושה נשארת על הרצפה. היד השנייה יכולה לנוח על הברך העליונה.', 'Keep the shoulder of the outstretched arm on the floor. The other hand can rest on the top knee.'), t('כשהכתף נשארת למטה, הסיבוב לא בורח לכתף.', 'With that shoulder down, the twist does not escape into the shoulder.')],
+      [t('לנשום לאט ולתת לברכיים לשקוע עם כל נשיפה.', 'Breathe slowly and let the knees sink with each breath out.')],
+    ],
+    stop: [
+      t('כאב שמקרין לרגל, עקצוץ או נימול: להפסיק.', 'Pain spreading into the leg, tingling or numbness: stop.'),
+      t('כאב חד בגב התחתון: להקטין את הטווח או להפסיק.', 'Sharp low-back pain: reduce the range, or stop.'),
+    ],
+  },
 ]
 
 /** The same cue the machine shows in a PNF hold. */
@@ -568,7 +645,7 @@ function itemOf(s: Spec): StretchItem {
   }
 }
 
-/** Every stretch, mobility and drill item (30), in research order. */
+/** Every stretch, mobility and drill item (34: the 30 of the v3 research, then 31–34 of 3.1.0), in research order. */
 export const STRETCH_ITEMS: readonly StretchItem[] = SPECS.map(itemOf)
 
 const META: Record<string, StretchMeta> = Object.fromEntries(

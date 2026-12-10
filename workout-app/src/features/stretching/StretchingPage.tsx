@@ -1,6 +1,6 @@
 /**
- * /stretching: the Stretching screen (V3-SPEC §9.2, §10.4 row 33). The routines (the five bundled
- * ones and the lifter's own) with a still of their first items, this week's seconds per area and
+ * /stretching: the Stretching screen (V3-SPEC §9.2, §10.4 row 33). The routines (the six bundled
+ * ones, the weekly whole-body one with its honest expect line (§9.8), and the lifter's own) with a still of their first items, this week's seconds per area and
  * side against a soft target (shown, never nagged), the progression offers of weeks 3 to 6, the
  * hidden routines and "New routine". A routine opens its own page (preview, days, start, editor).
  */
@@ -20,7 +20,7 @@ import { useProgressionOffers, useRoutines, useStretchWeek } from './hooks'
 import { dominantSide } from './lib/expand'
 import { blankRoutine, hiddenRoutines, routineMeta, shownRoutines, visibleSlots } from './lib/model'
 import { applyOffer, clearTight, type ProgressionOffer } from './lib/progression'
-import { routineBlurb, routineName } from './lib/seed'
+import { routineBlurb, routineExpect, routineName } from './lib/seed'
 import { targetShare } from './lib/weekly'
 import { stretchStrings } from './strings'
 
@@ -60,6 +60,7 @@ export default function StretchingPage() {
               const slots = visibleSlots(r, settings.stretchSleeper)
               const name = routineName(r, locale)
               const dayLabel = (r.days ?? []).length ? (r.days ?? []).map((d) => days[d]).join(' ') : ''
+              const expect = routineExpect(r, locale)
               return (
                 <ListRow
                   key={r.id}
@@ -81,6 +82,11 @@ export default function StretchingPage() {
                           {' '}
                           {' · '} {t.guideOnly}
                         </>
+                      )}
+                      {expect && (
+                        <span className="mt-1 block text-ink-3" data-testid="routine-expect">
+                          {expect}
+                        </span>
                       )}
                     </>
                   }

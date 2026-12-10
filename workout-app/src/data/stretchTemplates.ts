@@ -1,7 +1,8 @@
 /**
- * The five bundled stretch routines (V3-SPEC §9.2, docs/v3-research/stretching.md §5): T1, T2-A,
- * T2-B, T3 and Quick 5. They are data only; `features/stretching/lib/seed.ts` turns them into
- * `StretchRoutine` rows in the `routines` table (never into a program).
+ * The six bundled stretch routines (V3-SPEC §9.2, docs/v3-research/stretching.md §5): T1, T2-A,
+ * T2-B, T3 and Quick 5, and since 3.1.0 the weekly whole-body session T4 (V3-SPEC §9.8,
+ * docs/v31-research/stretch-40.md §4). They are data only; `features/stretching/lib/seed.ts` turns
+ * them into `StretchRoutine` rows in the `routines` table (never into a program).
  *
  * Timing (the research script): T1 gets 5 s to get ready before each item and 3 s between sides;
  * T2, T3 and Quick 5 get 10 s and 5 s. An item takes
@@ -9,7 +10,8 @@
  * No-equipment substitutions (decision 32) keep the research doses, so the times below are the
  * research times: T1 9.0 min (7.6 min was "without the band items"; the wall and no-band versions
  * stay in, so it is 9.0), T2-A 6.6, T2-B 6.9, T3 18.8 (17.6 without the raise; 20.1 with the opt-in
- * sleeper), Quick 5 5.0. The test pins them within 5 %.
+ * sleeper), Quick 5 5.0. The test pins them within 5 %. T4 (10 s and 5 s) is 39.75 min, 41.0 with
+ * the opt-in sleeper; its test pins it inside 38–42 min and checks that it covers every region.
  */
 import type { LocalizedText, StretchRole } from '@/core/types'
 
@@ -47,6 +49,8 @@ export interface StretchTemplate {
   offerFor?: string
   /** The research total, seconds, for the ±5 % test. */
   researchSec: number
+  /** One honest line on what to expect (shown on the Stretching list and the routine page). */
+  expect?: LocalizedText
   slots: TemplateSlot[]
 }
 
@@ -169,12 +173,59 @@ export const STRETCH_TEMPLATES: readonly StretchTemplate[] = [
       { item: 'calf-wall-bent' },
     ],
   },
+  {
+    // 3.1.0, docs/v31-research/stretch-40.md §3–§4: once a week, about 40 minutes, every region.
+    // Static holds (PNF only on the hamstrings), one long hold per side: 60 s for every region and
+    // 75 s for the priority targets, the dominant shoulder 60 + 60 s. Standing, then the wall, then
+    // kneeling, then the floor; no raise (a warm-up adds nothing to the gain, §2.7).
+    id: 't4-full-40',
+    role: 'mobility',
+    name: t('מתיחות לכל הגוף', 'Full-body stretch'),
+    blurb: t(
+      'כל הגוף בסשן אחד בשבוע: צוואר, כתפיים, ידיים, גב, ירכיים ושוקיים. החזקות ארוכות, ויותר זמן לכתף הדומיננטית, לירכיים, לשוקיים ולאמות.',
+      'The whole body in one weekly session: neck, shoulders, arms, back, hips and calves. Long holds, with more time for the dominant shoulder, the hips, the calves and the forearms.',
+    ),
+    expect: t(
+      'פעם בשבוע עדיף על כלום, אבל משפר את טווח התנועה פחות מאותו זמן שמחולק על כמה ימים.',
+      'Once a week beats nothing, but gains less range than the same time spread over several days.',
+    ),
+    prepSec: 10,
+    gapSec: 5,
+    record: true,
+    researchSec: 2385,
+    slots: [
+      // standing
+      { item: 'neck-side', hold: 60 },
+      { item: 'overhead-triceps', hold: 60 },
+      { item: 'cross-body-shoulder', hold: 60, policy: 'dominant-extra', extra: 1 },
+      { item: 'wrist-flexor', hold: 75 },
+      { item: 'wrist-extensor', hold: 75 },
+      // at the wall
+      { item: 'doorway-pec-low', hold: 60 },
+      { item: 'calf-wall-straight', hold: 75 },
+      { item: 'calf-wall-bent', hold: 75 },
+      { item: 'couch-stretch', hold: 75 },
+      // kneeling
+      { item: 'thread-the-needle', hold: 60 },
+      { item: 'kneeling-lat-bench', hold: 90 },
+      // sitting
+      { item: 'butterfly', hold: 60, rounds: 2 },
+      { item: 'hip-90-90', hold: 60 },
+      // lying
+      { item: 'supine-hamstring', pnf: 3 },
+      { item: 'figure-4', hold: 75 },
+      { item: 'supine-twist', hold: 60 },
+    ],
+  },
 ]
 
-/** The opt-in modified sleeper slot of the mobility routine (dominant arm only, 2 × 30 s, pain-free). */
+/** The bundled routines the opt-in modified sleeper joins (after the cross-body stretch). */
+export const SLEEPER_TEMPLATES: readonly string[] = ['t3-mobility', 't4-full-40']
+
+/** The opt-in modified sleeper slot of the mobility and whole-body routines (dominant arm only, 2 × 30 s, pain-free). */
 export const SLEEPER_SLOT: TemplateSlot = { item: 'sleeper-modified', hold: 30, policy: 'dominant-only', rounds: 2 }
 
-/** The item the sleeper follows in the mobility routine. */
+/** The item the sleeper follows in those routines. */
 export const SLEEPER_AFTER = 'cross-body-shoulder'
 
 export const getTemplate = (id: string | undefined): StretchTemplate | undefined => STRETCH_TEMPLATES.find((x) => x.id === id)

@@ -15,6 +15,8 @@ export function DoseText({ dose }: { dose: Dose }) {
   switch (dose.kind) {
     case 'plain':
       return <Interp text={t.dosePlain} values={{ n }} />
+    case 'plainRounds':
+      return <Interp text={t.dosePlainRounds} values={{ n, r: <Num value={dose.r} /> }} />
     case 'perSide':
       return <Interp text={t.dosePerSide} values={{ n }} />
     case 'rounds':

@@ -1,9 +1,12 @@
 /**
- * Seeding the bundled routines (V3-SPEC §4.2, §9.2). The five templates become `routines` rows,
- * keyed by `routine-<templateId>`:
+ * Seeding the bundled routines (V3-SPEC §4.2, §9.2, §9.8). The six templates become `routines`
+ * rows, keyed by `routine-<templateId>`:
  *   - idempotent: a template that already has its row is left alone (a user's edits, days and
  *     hidden flag are never overwritten); a missing one is added (a fresh install, "Delete all
- *     data", a restore of an older backup);
+ *     data", a restore of an older backup, an update that brings a new template such as 3.1.0's
+ *     whole-body session);
+ *   - a template added later is listed right after the bundled template before it (its
+ *     `createdAt` follows that row's), so it does not land after the lifter's own routines;
  *   - program independent: nothing here reads or writes `programs`; the only link is `offerAfter`,
  *     bound once at seed time to the active program's workouts named "A" / "B" (a program switch
  *     later falls back to the overlap rule, offer.ts);
@@ -12,7 +15,7 @@
 import { db, type FormaDB } from '@/core/db'
 import type { Locale, Program, ProgramExercise, StretchRoutine } from '@/core/types'
 import { getStretchItem } from '@/data/stretches'
-import { getTemplate, SLEEPER_AFTER, SLEEPER_SLOT, STRETCH_TEMPLATES, type StretchTemplate, type TemplateSlot } from '@/data/stretchTemplates'
+import { getTemplate, SLEEPER_AFTER, SLEEPER_SLOT, SLEEPER_TEMPLATES, STRETCH_TEMPLATES, type StretchTemplate, type TemplateSlot } from '@/data/stretchTemplates'
 
 export const routineIdOf = (templateId: string) => `routine-${templateId}`
 
@@ -41,7 +44,7 @@ export function slotFromTemplate(tpl: Pick<StretchTemplate, 'id' | 'prepSec' | '
 /** A routine row from a template. `offerAfter`: the lifting workout ids a cool-down is offered after. */
 export function routineFromTemplate(tpl: StretchTemplate, now: number, offerAfter: string[] = [], sleeper = false): StretchRoutine {
   const slots: TemplateSlot[] = [...tpl.slots]
-  if (sleeper && tpl.id === 't3-mobility') slots.splice(slots.findIndex((s) => s.item === SLEEPER_AFTER) + 1, 0, SLEEPER_SLOT)
+  if (sleeper && SLEEPER_TEMPLATES.includes(tpl.id)) slots.splice(slots.findIndex((s) => s.item === SLEEPER_AFTER) + 1, 0, SLEEPER_SLOT)
   return {
     id: routineIdOf(tpl.id),
     templateId: tpl.id,
@@ -73,11 +76,19 @@ export async function seedRoutines(
   const now = opts.now ?? Date.now()
   return d.transaction('rw', d.routines, async () => {
     const added: string[] = []
+    let prev: number | undefined
     for (const [i, tpl] of STRETCH_TEMPLATES.entries()) {
       const id = routineIdOf(tpl.id)
-      if (await d.routines.get(id)) continue
-      // createdAt follows the template order, so the table lists them as the spec does.
-      await d.routines.put(routineFromTemplate(tpl, now + i, offerIdsFor(tpl, opts.program), !!opts.sleeper))
+      const row = await d.routines.get(id)
+      if (row) {
+        prev = row.createdAt
+        continue
+      }
+      // createdAt follows the template order, so the table lists them as the spec does; a template
+      // added by an update follows the bundled row before it (+1 ms), not the lifter's own routines.
+      const createdAt = prev === undefined ? now + i : prev + 1
+      await d.routines.put({ ...routineFromTemplate(tpl, now + i, offerIdsFor(tpl, opts.program), !!opts.sleeper), createdAt })
+      prev = createdAt
       added.push(id)
     }
     return added
@@ -99,16 +110,16 @@ export function withSleeper(r: StretchRoutine, on: boolean): StretchRoutine {
 }
 
 /**
- * Settings "modified sleeper" on or off (§9.1: opt-in, off by default). On: the mobility routine
- * gets it after the cross-body stretch (only if the lifter has not already got it there). Off: it
- * leaves every routine, so it is never run by accident.
+ * Settings "modified sleeper" on or off (§9.1: opt-in, off by default). On: the mobility and the
+ * whole-body routines get it after the cross-body stretch (only if the lifter has not already got
+ * it there). Off: it leaves every routine, so it is never run by accident.
  */
 export async function syncSleeper(on: boolean, d: FormaDB = db, now = Date.now()): Promise<void> {
   await d.transaction('rw', d.routines, async () => {
     const rows = await d.routines.toArray()
     for (const r of rows) {
-      const isMobility = r.templateId === 't3-mobility'
-      if (on && !isMobility) continue
+      const joins = !!r.templateId && SLEEPER_TEMPLATES.includes(r.templateId)
+      if (on && !joins) continue
       const next = withSleeper(r, on)
       if (next !== r) await d.routines.put({ ...next, updatedAt: now })
     }
@@ -123,4 +134,9 @@ export function routineName(r: Pick<StretchRoutine, 'name' | 'templateId'>, loca
 /** The template's one-line description in `locale` ('' for a routine the lifter made). */
 export function routineBlurb(r: Pick<StretchRoutine, 'templateId'>, locale: Locale): string {
   return getTemplate(r.templateId)?.blurb[locale] ?? ''
+}
+
+/** The template's honest "what to expect" line in `locale` ('' when it has none). */
+export function routineExpect(r: Pick<StretchRoutine, 'templateId'>, locale: Locale): string {
+  return getTemplate(r.templateId)?.expect?.[locale] ?? ''
 }

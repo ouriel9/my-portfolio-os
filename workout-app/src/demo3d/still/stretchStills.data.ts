@@ -1499,5 +1499,132 @@ export const STRETCH_STILL_DATA: readonly StretchStillEntry[] = /* data */ [
   "mode": "clay",
   "tinted": [],
   "arrows": []
+ },
+ {
+  "slug": "neck-side",
+  "item": 31,
+  "side": "l",
+  "frame": 0,
+  "frames": 1,
+  "file": "neck-side-l-1.webp",
+  "px": 640,
+  "bytes": 9218,
+  "mode": "work",
+  "tinted": [
+   "trapezius.upper:l"
+  ],
+  "arrows": []
+ },
+ {
+  "slug": "neck-side",
+  "item": 31,
+  "side": "r",
+  "frame": 0,
+  "frames": 1,
+  "file": "neck-side-r-1.webp",
+  "px": 640,
+  "bytes": 8552,
+  "mode": "work",
+  "tinted": [
+   "trapezius.upper:r"
+  ],
+  "arrows": []
+ },
+ {
+  "slug": "overhead-triceps",
+  "item": 32,
+  "side": "l",
+  "frame": 0,
+  "frames": 1,
+  "file": "overhead-triceps-l-1.webp",
+  "px": 640,
+  "bytes": 8206,
+  "mode": "work",
+  "tinted": [
+   "triceps.long:l",
+   "triceps.lateral:l",
+   "triceps.medial:l",
+   "teres-major:l",
+   "lats.upper:l",
+   "lats.middle:l",
+   "lats.lower:l"
+  ],
+  "arrows": []
+ },
+ {
+  "slug": "overhead-triceps",
+  "item": 32,
+  "side": "r",
+  "frame": 0,
+  "frames": 1,
+  "file": "overhead-triceps-r-1.webp",
+  "px": 640,
+  "bytes": 8502,
+  "mode": "work",
+  "tinted": [
+   "triceps.long:r",
+   "triceps.lateral:r",
+   "triceps.medial:r",
+   "teres-major:r",
+   "lats.upper:r",
+   "lats.middle:r",
+   "lats.lower:r"
+  ],
+  "arrows": []
+ },
+ {
+  "slug": "butterfly",
+  "item": 33,
+  "side": "x",
+  "frame": 0,
+  "frames": 1,
+  "file": "butterfly-x-1.webp",
+  "px": 640,
+  "bytes": 13956,
+  "mode": "work",
+  "tinted": [
+   "adductor-magnus:both",
+   "adductor-longus:both",
+   "gracilis:both"
+  ],
+  "arrows": []
+ },
+ {
+  "slug": "supine-twist",
+  "item": 34,
+  "side": "l",
+  "frame": 0,
+  "frames": 1,
+  "file": "supine-twist-l-1.webp",
+  "px": 640,
+  "bytes": 19296,
+  "mode": "work",
+  "tinted": [
+   "erector-spinae.lumbar:l",
+   "quadratus-lumborum:l",
+   "external-oblique:l",
+   "gluteus-maximus.upper:l",
+   "gluteus-maximus.lower:l"
+  ],
+  "arrows": []
+ },
+ {
+  "slug": "supine-twist",
+  "item": 34,
+  "side": "r",
+  "frame": 0,
+  "frames": 1,
+  "file": "supine-twist-r-1.webp",
+  "px": 640,
+  "bytes": 19358,
+  "mode": "work",
+  "tinted": [
+   "erector-spinae.lumbar:r",
+   "quadratus-lumborum:r",
+   "external-oblique:r",
+   "gluteus-maximus.upper:r",
+   "gluteus-maximus.lower:r"
+  ],
+  "arrows": []
  }
 ] /* end */

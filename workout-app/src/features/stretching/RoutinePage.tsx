@@ -57,7 +57,7 @@ import {
   toggleDay,
   visibleSlots,
 } from './lib/model'
-import { routineBlurb, routineName } from './lib/seed'
+import { routineBlurb, routineExpect, routineName } from './lib/seed'
 import { useStartStretch } from './useStartStretch'
 import { stretchStrings } from './strings'
 import { slotHoldSec } from './lib/expand'
@@ -100,6 +100,7 @@ function Routine({ routine, edit }: { routine: StretchRoutine; edit: boolean }) 
   const name = routineName(routine, locale)
   const bundledName = routineName({ templateId: routine.templateId }, locale)
   const blurb = routineBlurb(routine, locale)
+  const expect = routineExpect(routine, locale)
   const save = (next: StretchRoutine) => void db.routines.put(next)
   const setEdit = (on: boolean) => go(routes.stretchRoutine(routine.id, on), { replace: true })
   const after = (routine.offerAfter ?? [])
@@ -129,6 +130,11 @@ function Routine({ routine, edit }: { routine: StretchRoutine; edit: boolean }) 
         {!edit && (blurb || after) && (
           <div className="flex flex-col gap-1 px-4">
             {blurb && <p className="text-body text-ink-2">{blurb}</p>}
+            {expect && (
+              <p className="text-caption text-ink-3" data-testid="routine-expect">
+                {expect}
+              </p>
+            )}
             {after && (
               <p className="text-caption text-ink-3">
                 <Interp text={t.cooldownAfter} values={{ w: after }} />

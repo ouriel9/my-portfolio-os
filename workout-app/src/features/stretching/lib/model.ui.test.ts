@@ -48,6 +48,9 @@ describe('slotDose', () => {
         holdSec: 20,
       }),
     ).toEqual({ kind: 'rounds', n: 20, r: 2 })
+    // an item with no side, held twice (the butterfly of the weekly whole-body session)
+    expect(slotDose({ id: 'a', exerciseId: 'butterfly', sets: 2, repMin: 60, repMax: 60, restSec: 5 })).toEqual({ kind: 'plainRounds', n: 60, r: 2 })
+    expect(slotDose({ id: 'a', exerciseId: 'butterfly', sets: 1, repMin: 60, repMax: 60, restSec: 5 })).toEqual({ kind: 'plain', n: 60 })
     expect(
       slotDose({
         id: 'a',
