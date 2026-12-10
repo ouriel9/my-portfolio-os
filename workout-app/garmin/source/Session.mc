@@ -162,6 +162,8 @@ class Session {
     private var _upPending as Boolean = false;       // this UP press has not acted yet
     private var _upMenu as Boolean = false;          // the menu opened during this UP press
     private var _menuShownAt as Number or Null = null;
+    private var _menuPh as Number = -1;           // the phase and set the open menu is about
+    private var _menuSk as Number or Null = null;
 
     private var _dirty as Boolean = true;
     private var _lastKey as Number = -1;
@@ -1276,8 +1278,12 @@ class Session {
         if (_upDownAt != null) {
             _upMenu = true; // its release must not change reps
         }
+        // What the set items are about: menuAction checks it again when one is chosen.
+        _menuPh = phase;
+        _menuSk = stepKey;
         var menu = new WatchUi.Menu2({ :title => txt.menuTitle });
-        var ids = MenuModel.items(isActive(), phase, setsDone > 0, autoPace, paused, recording());
+        var ids = MenuModel.items(isActive(), phase, setsDone > 0, autoPace, paused, recording(),
+            oneTap, stepKey != null && goReps() != null);
         for (var i = 0; i < ids.size(); i++) {
             menu.addItem(menuItem(ids[i]));
         }
@@ -1289,6 +1295,10 @@ class Session {
         var sub = null;
         if (id == MenuModel.I_UNDO) {
             label = txt.undoLast;
+        } else if (id == MenuModel.I_ALREADY_DONE) {
+            label = Ui.fill(txt.alreadyDoneFmt, setNo.toString());
+        } else if (id == MenuModel.I_CANCEL_SET) {
+            label = Ui.fill(txt.cancelSetFmt, setNo.toString());
         } else if (id == MenuModel.I_END_REST) {
             label = txt.endRest;
         } else if (id == MenuModel.I_PAUSE) {
@@ -1301,6 +1311,23 @@ class Session {
             sub = txt.goesOn;
         }
         return new WatchUi.MenuItem(label, sub, id, null);
+    }
+
+    // The menu's set items (D38), checked again now: the menu may have stayed open while the
+    // phone moved on, and an item about another set or phase must not act ("Not now").
+    function menuAction(id as Number) as Void {
+        var now = System.getTimer();
+        var sk = stepKey;
+        var same = isActive() && phase == _menuPh && sk == _menuSk;
+        if (id == MenuModel.I_ALREADY_DONE && same && sk != null
+                && (phase == Proto.PH_READY || phase == Proto.PH_REST)) {
+            logSet(now);
+        } else if (id == MenuModel.I_CANCEL_SET && same && phase == Proto.PH_WORKING) {
+            undo(); // in a set the newest change on the phone is its start
+        } else {
+            showToast(txt.notNow, now);
+        }
+        _dirty = true;
     }
 
     // What START does now, for its hint beside the START button: "" outside a workout,

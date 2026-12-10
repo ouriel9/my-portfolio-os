@@ -387,7 +387,7 @@ class GallerySteps {
             send();
             showMenu();
         } else if (name.equals("26-menu-rest-bottom")) {
-            menuFocus(3); // the same menu, on its last item
+            menuFocus(4); // the same menu, on its last item (Exit app, after Set N already done)
         } else if (name.equals("27-confirm-end")) {
             _s.confirmEnd();
             _top = true;

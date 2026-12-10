@@ -55,6 +55,10 @@ class Txt {
     var switchSide as String;
     var lastHold as String;
     var paused as String;
+    // Decision D38: the menu's set items and the press feedback.
+    var alreadyDoneFmt as String; // "#" stands for the set number
+    var cancelSetFmt as String;
+    var notNow as String;
     var rtl as Boolean; // the strings read right to left (Hebrew)
 
     function initialize() {
@@ -107,6 +111,9 @@ class Txt {
         switchSide = WatchUi.loadResource(Rez.Strings.SwitchSide) as String;
         lastHold = WatchUi.loadResource(Rez.Strings.LastHold) as String;
         paused = WatchUi.loadResource(Rez.Strings.Paused) as String;
+        alreadyDoneFmt = WatchUi.loadResource(Rez.Strings.AlreadyDoneFmt) as String;
+        cancelSetFmt = WatchUi.loadResource(Rez.Strings.CancelSetFmt) as String;
+        notNow = WatchUi.loadResource(Rez.Strings.NotNow) as String;
         rtl = (WatchUi.loadResource(Rez.Strings.Rtl) as String).equals("1");
     }
 }

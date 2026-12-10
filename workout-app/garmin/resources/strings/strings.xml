@@ -62,4 +62,10 @@
     <string id="SwitchSide">Switch</string>
     <string id="LastHold">Last hold</string>
     <string id="Paused">Paused</string>
+
+    <!-- D38: START starts the set, START again is done; the one-press log is a menu item.
+         "#" stands for the set number. -->
+    <string id="AlreadyDoneFmt">Set # already done</string>
+    <string id="CancelSetFmt">Cancel set #</string>
+    <string id="NotNow">Not now</string>
 </strings>

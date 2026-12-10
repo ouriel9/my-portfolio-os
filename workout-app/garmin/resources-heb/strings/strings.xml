@@ -58,6 +58,10 @@
     <string id="LastHold">החזקה אחרונה</string>
     <string id="Paused">בהשהיה</string>
 
+    <string id="AlreadyDoneFmt">סט # כבר בוצע</string>
+    <string id="CancelSetFmt">ביטול סט #</string>
+    <string id="NotNow">לא עכשיו</string>
+
     <!-- FIT labels (resources/fit_contributions): the English ASCII values, never translated (V3-SPEC §5.6). -->
     <string id="FitExercise">Exercise</string>
     <string id="FitSet">Set</string>

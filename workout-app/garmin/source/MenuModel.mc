@@ -5,7 +5,11 @@ import Toybox.Lang;
 //
 // The menu (hold UP, hold BACK, or touch and hold), in this order, with only the items
 // that apply:
-//   Undo last set    a set was logged
+//   Undo last set    a set was logged; not in a set of the one-tap map (there an undo
+//                    would take back the start: Cancel set says so)
+//   Set N already    the one-tap map before a set (READY, GO, REST) whose set is counted in
+//   done             reps: the one-press log that START was before D38 (`log {sk}`)
+//   Cancel set N     the one-tap map in a set: back to before its start (D38)
 //   End rest         REST
 //   Pause / Resume   auto pace (V3-SPEC §9.6)
 //   End workout      during a workout: "End and save the workout?", then `end`. When the
@@ -29,6 +33,8 @@ module MenuModel {
     const I_EXIT = 6;      // outside a workout
     const I_EXIT_ON = 7;   // during a workout: "The workout goes on on the phone"
     const I_EXIT_REC = 8;  // the same while the watch records: asks first
+    const I_ALREADY_DONE = 9; // "Set N already done": log {sk} in one press (D38)
+    const I_CANCEL_SET = 10;  // "Cancel set N": the set's start is undone (D38)
 
     // START hint labels (at most 8 characters each).
     const L_NONE = 0;
@@ -41,16 +47,25 @@ module MenuModel {
 
     // active: a workout runs on the phone; phase: Proto.PH_*; logged: a set was logged
     // ([sd] > 0); au / paused: the last state had `au` / `pz`; recording: the watch
-    // records this workout.
+    // records this workout; ot: the last state had `ot` (the one-tap map); repsSet: the set
+    // START starts next is known ([sk]) and counted in reps, so one press can log it (a timed
+    // set's one-press log only starts it on the phone).
     function items(active as Boolean, phase as Number, logged as Boolean, au as Boolean,
-            paused as Boolean, recording as Boolean) as Array<Number> {
+            paused as Boolean, recording as Boolean, ot as Boolean, repsSet as Boolean) as Array<Number> {
         var out = [] as Array<Number>;
         if (!active || phase == Proto.PH_IDLE) {
             out.add(I_EXIT);
             return out;
         }
-        if (logged) {
+        var oneTap = ot && !au;
+        if (logged && !(oneTap && phase == Proto.PH_WORKING)) {
             out.add(I_UNDO);
+        }
+        if (oneTap && repsSet && (phase == Proto.PH_READY || phase == Proto.PH_REST)) {
+            out.add(I_ALREADY_DONE);
+        }
+        if (oneTap && phase == Proto.PH_WORKING) {
+            out.add(I_CANCEL_SET);
         }
         if (phase == Proto.PH_REST) {
             out.add(I_END_REST);
