@@ -790,7 +790,7 @@ export function watchEntryToNative(e: WatchEntry, plan: Pick<SessionPlan, 'steps
  *  3. Entries with q > lastQ, in q order, each q once (a repeat in the message is skipped); a
  *     malformed one is rejected and counted.
  *  4. Back-dating, per entry i (R = receivedAt, epoch ms):
- *       age = max(0, t0 − pl); hi = R − age; lo = hi − WATCH_TRANSIT_MAX_MS
+ *       age = max(0, t0 − pl) (32-bit difference; 0 without t0); hi = R − age; lo = hi − WATCH_TRANSIT_MAX_MS
  *       raw = pt ≠ -1 ? startedAt + pt : hi   (a watch clock behind the phone may give pt < 0 near the start)
  *       over = max(0, max over the new entries of raw − R)   (one shift for the batch)
  *       floor = max(phaseStartedAt, lastLogAt ?? 0, ack.lastAt, startedAt)   (read after i−1)
@@ -811,9 +811,11 @@ export function resolveWatchBatch(
   const list = (Array.isArray(msg.cs) ? msg.cs : []) as unknown[]
   const qOf = (e: unknown): number | null => (Array.isArray(e) && isInt(e[0]) && e[0] >= 1 ? e[0] : null)
   const fresh = list.filter((e) => (qOf(e) ?? 0) > ack.lastQ).sort((a, b) => qOf(a)! - qOf(b)!)
-  const t0 = isInt(msg.t0) ? msg.t0 : R
+  const t0 = isInt(msg.t0) ? msg.t0 : null
   const timing = (e: WatchEntry) => {
-    const age = Math.max(0, t0 - e[6])
+    // How long the press waited on the watch before this transmit: a difference of two readings
+    // of its 32-bit timer (`| 0` wraps like it; Java: `(int) (t0 - pl)`). Unknown without t0: 0.
+    const age = t0 == null ? 0 : Math.max(0, (t0 - e[6]) | 0)
     const hi = R - age
     return { hi, lo: hi - WATCH_TRANSIT_MAX_MS, raw: e[4] !== -1 ? plan.startedAt + e[4] : hi }
   }

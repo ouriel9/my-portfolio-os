@@ -299,6 +299,18 @@ describe('D38 sync v4 helpers (workoutSession.ts)', () => {
     expect(applied.map((c) => c.v)).toEqual([9])
     expect(r.ack.lastQ).toBe(1)
   })
+
+  it('the wait on the watch (t0 − pl) wraps like its 32-bit timer, and is 0 without t0 (never the epoch)', () => {
+    // No t0 (a malformed message): the press time is kept, within the transit bound of the receipt.
+    let { h, applied } = host()
+    const noT0 = { ...msg([[1, 'reps', skB1, 9, 59_000, '', 5_000_000]]), t0: undefined as unknown as number }
+    resolveWatchBatch(plan, noT0, { ack: ack(), receivedAt: T0 + 61_000 }, h)
+    expect(applied[0].at).toBe(T0 + 59_000)
+    // The watch timer wrapped between the press and the transmit: the press waited 300 ms there.
+    ;({ h, applied } = host())
+    resolveWatchBatch(plan, msg([[1, 'start', skB1, 0, -1, '', 2_147_483_547]], -2_147_483_449), { ack: ack(), receivedAt: T0 + 61_000 }, h)
+    expect(applied[0].at).toBe(T0 + 60_700)
+  })
 })
 
 describe('snapshotGoValues', () => {
