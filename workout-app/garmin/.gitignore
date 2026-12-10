@@ -5,3 +5,5 @@ bin/
 *.der
 *.pem
 developer_key*
+# The gallery builds' manifest (shots.jungle), written from manifest.xml.
+shots-manifest.xml

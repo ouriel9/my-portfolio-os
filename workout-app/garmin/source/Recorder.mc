@@ -688,4 +688,12 @@ class Recorder {
             boundary(prev);
         }
     }
+
+    // The screenshot gallery (source/Gallery.mc; not in the normal build): a reading, as if the
+    // sensor had given it now.
+    (:gallery)
+    function galleryBpm(bpm as Number, now as Number) as Void {
+        _bpm = bpm;
+        _bpmAt = now;
+    }
 }

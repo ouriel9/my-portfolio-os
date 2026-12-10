@@ -1,0 +1,204 @@
+# Screenshots of every screen of the Spotter watch app (workout-app/garmin) in the real Connect IQ
+# simulator, for review. Nothing is mocked up: the gallery build (source/Gallery.mc, built with
+# shots.jungle / shots-he.jungle; the app's own build leaves it out) runs the app's own screens
+# and feeds Session the `state` messages the phone sends, step by step, while
+# tools/watch-shots.sh photographs the simulator under Xvfb and crops each shot to the display.
+#
+# Runs on a push whose head commit message contains [watch-shots] (and touches
+# workout-app/garmin/ or this file), or manually:
+#   gh api -X POST repos/<owner>/<repo>/actions/workflows/watch-shots.yml/dispatches -f ref=<branch>
+#
+# Same Garmin setup as garmin-watch.yml (secrets GARMIN_USERNAME / GARMIN_PASSWORD, optional
+# variables GARMIN_SDK_VERSION and GARMIN_AGREEMENT_HASH); without the secrets the run only
+# says how to enable it. ubuntu-22.04: the Linux simulator needs libwebkit2gtk-4.0-37, which
+# 24.04 no longer has.
+#
+# Output: the job log carries every PNG as base64 between "=====BEGIN PNG <name>=====" and
+# "=====END PNG <name>=====" (after a "PNG-INFO <name> bytes=<n> sha256=<hex>" line), and the
+# logs between "=====BEGIN TEXT <name>=====" / "=====END TEXT <name>=====". Decode a saved log:
+#   node workout-app/scripts/notif-shots-decode.mjs <job-log.txt> <out-dir>
+# Names: he-<step>.png and en-<step>.png (Epix Pro 51 mm, Hebrew and English strings; the steps
+# are listed in source/Gallery.mc), contact-he.png / contact-en.png (all of a language at half
+# size), debug-*.png (the whole simulator screen). The artifact watch-shots-<run number> has
+# the same files and the raw screens.
+name: Spotter watch screenshots
+
+on:
+  push:
+    paths:
+      - 'workout-app/garmin/**'
+      - '.github/workflows/watch-shots.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Only runs that take screenshots share a group, so an ordinary push (its job is skipped) never
+# cancels a screenshot run that is still going.
+concurrency:
+  group: watch-shots-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[watch-shots]') }}
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[watch-shots]')
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    env:
+      HAS_GARMIN: ${{ secrets.GARMIN_USERNAME != '' && secrets.GARMIN_PASSWORD != '' }}
+      CLI_VERSION: 0.8.4
+      CLI_SHA256: 5d57b8f9cfcd02d3b3f48e19d6daca0480e4c6f627926f15d8617ef8a6f57e0b
+      DEVICE: epix2pro51mm
+      SHOTS_DIR: ${{ github.workspace }}/watch-shots-out
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Self-check
+        run: node workout-app/garmin/tools/check.mjs
+
+      - name: How to enable the screenshots
+        if: env.HAS_GARMIN != 'true'
+        run: |
+          echo "::notice::No Garmin login (secrets GARMIN_USERNAME / GARMIN_PASSWORD): no screenshots. See garmin-watch.yml."
+          cat >> "$GITHUB_STEP_SUMMARY" <<'SUMMARY'
+          ### Watch screenshots: not taken
+
+          The Connect IQ SDK, the device files and the simulator download only after a Garmin login.
+          Add the repository secrets `GARMIN_USERNAME` and `GARMIN_PASSWORD` as described in the
+          summary of the "Spotter Garmin watch app" workflow (garmin-watch.yml), then run this one again.
+          SUMMARY
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: env.HAS_GARMIN == 'true'
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # The simulator's libraries (as matco/connectiq-tester installs them), a virtual display,
+      # and the tools that photograph it.
+      - name: Install the simulator's packages
+        if: env.HAS_GARMIN == 'true'
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends \
+            libwebkit2gtk-4.0-37 libusb-1.0-0 libsm6 xvfb x11-utils imagemagick fonts-dejavu-core
+
+      - name: Install the Connect IQ SDK manager
+        if: env.HAS_GARMIN == 'true'
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/ciq-cli"
+          mkdir -p "$dir"
+          cd "$dir"
+          asset="connect-iq-sdk-manager-cli_${CLI_VERSION}_Linux_x86_64.tar.gz"
+          curl -fsSL --retry 3 -o "$asset" \
+            "https://github.com/lindell/connect-iq-sdk-manager-cli/releases/download/v${CLI_VERSION}/${asset}"
+          echo "${CLI_SHA256}  ${asset}" | sha256sum -c -
+          tar -xzf "$asset" connect-iq-sdk-manager
+          echo "$dir" >> "$GITHUB_PATH"
+
+      # As garmin-watch.yml, plus the fonts: the simulator draws no text without them.
+      - name: Download the SDK, the device files and the fonts
+        if: env.HAS_GARMIN == 'true'
+        working-directory: workout-app/garmin
+        env:
+          GARMIN_USERNAME: ${{ secrets.GARMIN_USERNAME }}
+          GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
+          AGREEMENT_HASH: ${{ vars.GARMIN_AGREEMENT_HASH }}
+          SDK_VERSION: ${{ vars.GARMIN_SDK_VERSION || '9.2.0' }}
+        run: |
+          set -euo pipefail
+          if [ -n "$AGREEMENT_HASH" ]; then
+            connect-iq-sdk-manager agreement accept --agreement-hash="$AGREEMENT_HASH"
+          else
+            connect-iq-sdk-manager agreement accept
+          fi
+          # Reads GARMIN_USERNAME / GARMIN_PASSWORD from the environment.
+          connect-iq-sdk-manager login
+          connect-iq-sdk-manager sdk set "$SDK_VERSION"
+          sdk_bin="$(connect-iq-sdk-manager sdk current-path --bin --log-level=error | tail -n 1)"
+          if [ ! -x "$sdk_bin/monkeyc" ]; then
+            echo "::error::No Connect IQ SDK found after 'sdk set $SDK_VERSION'"
+            exit 1
+          fi
+          echo "$sdk_bin" >> "$GITHUB_PATH"
+          connect-iq-sdk-manager device download --manifest=manifest.xml --include-fonts
+          ls "$sdk_bin"
+          ls ~/.Garmin/ConnectIQ ~/.Garmin/ConnectIQ/Fonts | head -40 || true
+
+      - name: Make a throwaway signing key
+        if: env.HAS_GARMIN == 'true'
+        run: |
+          set -euo pipefail
+          openssl genrsa -out "$RUNNER_TEMP/key.pem" 4096
+          openssl pkcs8 -topk8 -inform PEM -outform DER -nocrypt \
+            -in "$RUNNER_TEMP/key.pem" -out "$RUNNER_TEMP/key.der"
+          rm -f "$RUNNER_TEMP/key.pem"
+
+      - name: Build the gallery (Hebrew and English)
+        if: env.HAS_GARMIN == 'true'
+        working-directory: workout-app/garmin
+        run: |
+          set -euo pipefail
+          sed 's/entry="FormaApp"/entry="GalleryApp"/' manifest.xml > shots-manifest.xml
+          grep -q 'entry="GalleryApp"' shots-manifest.xml
+          monkeyc -d "$DEVICE" -f shots-he.jungle -o "$RUNNER_TEMP/gallery-he.prg" -y "$RUNNER_TEMP/key.der" -w
+          monkeyc -d "$DEVICE" -f shots.jungle -o "$RUNNER_TEMP/gallery-en.prg" -y "$RUNNER_TEMP/key.der" -w
+          rm -f "$RUNNER_TEMP/key.der"
+          ls -l "$RUNNER_TEMP"/gallery-*.prg
+
+      - name: Photograph the gallery in the simulator
+        if: env.HAS_GARMIN == 'true'
+        run: |
+          bash workout-app/garmin/tools/watch-shots.sh "$SHOTS_DIR" "$DEVICE" \
+            he="$RUNNER_TEMP/gallery-he.prg" en="$RUNNER_TEMP/gallery-en.prg"
+
+      - name: Print the screenshots into the log
+        if: always() && env.HAS_GARMIN == 'true'
+        run: |
+          set -uo pipefail
+          mkdir -p "$SHOTS_DIR"
+          cd "$SHOTS_DIR"
+          text() { # name file
+            [ -f "$2" ] || return 0
+            echo "=====BEGIN TEXT $1====="
+            tr -d '\r' < "$2" | head -c 200000
+            echo
+            echo "=====END TEXT $1====="
+          }
+          for f in debug/monkeydo-*.log debug/grabs-*.txt debug/windows.txt debug/simulator.log; do
+            text "$(basename "$f")" "$f"
+          done
+          text simulator.json ~/.Garmin/ConnectIQ/Devices/"$DEVICE"/simulator.json
+          # The whole simulator screen at the calibration step, at half size.
+          for lang in he en; do
+            [ -f "debug/raw-$lang/00-cal.png" ] && convert "debug/raw-$lang/00-cal.png" -resize 50% "debug-$lang-cal-screen.png"
+            [ -f "debug/raw-$lang/15-rest.png" ] && convert "debug/raw-$lang/15-rest.png" -resize 50% "debug-$lang-rest-screen.png"
+          done
+          n=0
+          for f in he-*.png en-*.png contact-*.png debug-*.png; do
+            [ -f "$f" ] || continue
+            echo "PNG-INFO $f bytes=$(stat -c %s "$f") sha256=$(sha256sum "$f" | cut -d' ' -f1)"
+            echo "=====BEGIN PNG $f====="
+            base64 -w 1000 "$f"
+            echo "=====END PNG $f====="
+            n=$((n + 1))
+          done
+          echo "$n PNG files printed."
+          {
+            echo "### Watch screenshots"
+            echo
+            echo "$n PNG files in the job log and in the artifact \`watch-shots-${GITHUB_RUN_NUMBER}\`."
+            echo "Decode a saved log: \`node workout-app/scripts/notif-shots-decode.mjs <job-log.txt> <out-dir>\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && env.HAS_GARMIN == 'true'
+        with:
+          name: watch-shots-${{ github.run_number }}
+          path: ${{ env.SHOTS_DIR }}
+          if-no-files-found: warn
+          retention-days: 30

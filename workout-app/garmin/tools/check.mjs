@@ -86,6 +86,8 @@ const VERIFIED_API = new Set([
   'Sensor.Info', 'Sensor.SENSOR_HEARTRATE', 'Sensor.SensorType', 'Sensor.getInfo',
   'Sensor.setEnabledSensors',
   'System.exit', 'System.getDeviceSettings', 'System.getTimer',
+  // The screenshot gallery only (source/Gallery.mc, :gallery; not in the app's build).
+  'System.println', 'WatchUi.getCurrentView',
   'Time.now',
   'Timer.Timer',
   'UserProfile.HR_ZONE_SPORT_GENERIC', 'UserProfile.getHeartRateZones',
@@ -111,7 +113,7 @@ const TOYBOX_MEMBERS = {
   'WatchUi.ClickEvent': ['getCoordinates', 'getType'],
   'WatchUi.SwipeEvent': ['getDirection'],
   'WatchUi.MenuItem': ['getId', 'getLabel', 'getSubLabel'],
-  'WatchUi.Menu2': ['addItem'],
+  'WatchUi.Menu2': ['addItem', 'setFocus'],
   'Timer.Timer': ['start', 'stop'],
   'System.DeviceSettings': ['phoneConnected', 'tonesOn', 'vibrateOn'],
   'Communications.PhoneAppMessage': ['data'],
@@ -438,6 +440,7 @@ const RECEIVERS = {
   'Session.mc': { txt: 'Txt', _link: 'Link', _rec: 'Recorder' },
   'Link.mc': { _link: 'Link', rec: 'Recorder' },
   'Recorder.mc': { _link: 'Link' },
+  'Gallery.mc': { _s: 'Session', s: 'Session', 's.txt': 'Txt', _link: 'Link' },
 }
 
 for (const { file, code } of lexed) {

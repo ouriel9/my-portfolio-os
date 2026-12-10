@@ -1,0 +1,8 @@
+# The screenshot gallery in Hebrew: as shots.jungle, with the Hebrew strings whatever the
+# simulator's language (they override the English ones for both languages it may be set to).
+project.manifest = shots-manifest.xml
+
+base.sourcePath = source
+base.resourcePath = resources
+base.lang.eng = resources-heb
+base.lang.heb = resources-heb
