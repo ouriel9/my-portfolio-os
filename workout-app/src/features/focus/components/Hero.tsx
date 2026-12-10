@@ -31,7 +31,7 @@ export function ClockHero({ sec, px, scale = 1, tone, label }: { sec: number; px
         style={size ? { fontSize: size } : undefined}
         className={cn(
           'num text-num-hero leading-none font-bold tracking-tight [unicode-bidi:isolate]',
-          tone === 'last10' ? 'text-focus light:text-ink' : 'text-ink',
+          tone === 'last10' ? 'text-rest light:text-ink' : 'text-ink',
         )}
       >
         {formatClock(sec)}

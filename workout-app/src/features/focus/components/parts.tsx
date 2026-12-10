@@ -147,12 +147,20 @@ export function StateLabel({ tone, extra }: { tone: LabelTone; extra?: ReactNode
           {t.stateGo}
         </span>
       ) : tone === 'last10' ? (
-        <span className="inline-flex items-center gap-1.5 text-[16px] leading-tight font-semibold text-focus light:rounded-full light:bg-day-b light:px-3 light:py-0.5 light:text-on-day-b">
+        <span className="inline-flex items-center gap-1.5 text-[16px] leading-tight font-semibold text-rest light:rounded-full light:bg-rest light:px-3 light:py-0.5 light:text-on-rest">
           <HourglassMediumIcon aria-hidden size={16} weight="bold" />
           {t.stateLast10}
         </span>
       ) : (
-        <span className="text-[16px] leading-tight font-medium text-ink-2">{tone === 'hold' ? t.stateHold : t.stateRest}</span>
+        <span
+          className={cn(
+            'text-[16px]',
+            // REST is a sky pill, as GO is a green one; the line box stays 22 px, the row's height.
+            tone === 'hold' ? 'leading-tight font-medium text-ink-2' : 'rounded-full bg-rest px-3 leading-[22px] font-semibold text-on-rest',
+          )}
+        >
+          {tone === 'hold' ? t.stateHold : t.stateRest}
+        </span>
       )}
       {extra && <span className="text-[16px] leading-tight font-medium text-ink-2">{extra}</span>}
     </div>
@@ -193,7 +201,7 @@ export function DemoButton({ name, onOpen }: { name: string; onOpen: () => void 
 
 /**
  * REST and WORKING (8 px): the share of the time gone, filling from the left in both languages
- * (time is never mirrored, design-principles D5) and reaching the end at GO. REST is yellow;
+ * (time is never mirrored, design-principles D5) and reaching the end at GO. REST is sky blue;
  * REST · last 10 in light mode is 12 px; a hold is ink-2. In the last 10 s it pulses once a second
  * when motion is allowed.
  */
@@ -208,7 +216,7 @@ export function TimeBar({ fill, tone }: { fill: number; tone: 'rest' | 'last10' 
       <div
         className={cn(
           'absolute inset-y-0 left-0 rounded-full transition-[width] duration-1000 ease-linear motion-reduce:transition-none',
-          tone === 'hold' ? 'bg-ink-2' : 'bg-focus light:bg-day-b',
+          tone === 'hold' ? 'bg-ink-2' : 'bg-rest',
           tone === 'last10' && 'motion-safe:animate-[focus-pulse_1s_ease-in-out_infinite]',
         )}
         style={{ width: `${Math.round(Math.min(1, Math.max(0, fill)) * 1000) / 10}%` }}

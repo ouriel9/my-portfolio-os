@@ -135,13 +135,18 @@ public class WorkoutSessionRulesTest {
 
     @Test
     public void inkOnTheAccentIsReadableAndWhiteIsNot() {
-        int accent = 0xFFF6D236; // ACCENT_HEX (src/features/timer/sync.ts), the colourised background
+        int accent = 0xFF7DD3F8; // ACCENT_HEX (src/features/timer/sync.ts) = ws_card_rest, the REST sky blue (3.0.1)
+        int go = 0xFF4CC779; // ws_card_go
         assertEquals(21.0, WorkoutNotifications.contrast(0xFF000000, 0xFFFFFFFF), 0.01);
         assertEquals(1.0, WorkoutNotifications.contrast(accent, accent), 0.0001);
         // res/values/workout_session_colors.xml ws_ink / ws_ink_secondary
-        assertTrue(WorkoutNotifications.contrast(0xFF1C1716, accent) >= 11.9);
-        assertTrue(WorkoutNotifications.contrast(0xFF483C1C, accent) >= 7.3);
+        assertTrue(WorkoutNotifications.contrast(0xFF1C1716, accent) >= 8.0);
+        assertTrue(WorkoutNotifications.contrast(0xFF0F3047, accent) >= 7.0);
+        // the LIVE chip on a light shade: ws_on_accent on the deeper sky ws_accent (values/)
+        assertTrue(WorkoutNotifications.contrast(0xFF1C1716, 0xFF2A9DDC) >= 4.5);
+        // REST is lighter than GO, so the two differ in lightness too, not only in hue (red-green colour vision)
+        assertTrue(WorkoutNotifications.contrast(accent, go) >= 1.25);
         // the dark shade's white text would be unreadable on it: why the custom views get ink
-        assertTrue(WorkoutNotifications.contrast(0xFFFFFFFF, accent) < 1.5);
+        assertTrue(WorkoutNotifications.contrast(0xFFFFFFFF, accent) < 2.0); // 1.7 : 1
     }
 }

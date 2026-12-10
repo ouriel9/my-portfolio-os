@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Card field: REST (yellow, #F6D236), behind ink text. -->
+<!-- Card field: REST (sky blue, #7DD3F8), behind ink text. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="@color/ws_card_rest" />
     <corners android:radius="16dp" />

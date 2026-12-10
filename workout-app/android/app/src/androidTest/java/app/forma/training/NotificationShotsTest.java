@@ -2023,7 +2023,7 @@ public class NotificationShotsTest {
             p.alertMode = RestTimerNotifications.MODE_STANDARD;
             p.vibrate = true;
             p.stepSec = 15;
-            p.accentColor = "#f6d236";
+            p.accentColor = "#7dd3f8";
             p.locale = locale;
             p.notificationStyle = styleArg != null ? styleArg : "auto";
             JSONObject s = new JSONObject();

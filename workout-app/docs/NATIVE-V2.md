@@ -79,13 +79,13 @@ JS: `src/native/workoutSession.android.ts`. `getWorkoutSession()` installs it on
 
 - Channel `forma_workout_session`: LOW importance, silent, no badge, public on the lock screen.
   Name and description are in the app language.
-- `setColor(accent)` uses the rest timer's accent (`#F6D236`).
+- `setColor(accent)` uses the rest timer's accent (since 3.0.1 the REST sky blue, `#7DD3F8`; it was yellow `#F6D236`).
 - **Colourised on Android 8-15** while it is the foreground service's notification (the
-  platform colours no other one): `setColorized(true)`, so the whole notification is the brand
-  yellow. The system draws its header and buttons in contrast colours; the custom views get ink
-  from `workout_session_colors.xml` (`ws_ink` 12.0:1 and `ws_ink_secondary` 7.3:1 on
-  `#F6D236`, checked again at runtime by `WorkoutNotifications.Ink`, which skips colourising
-  below 4.5:1), an ink chip with yellow letters (`ws_chip_bg_ink`) and an ink progress bar
+  platform colours no other one): `setColorized(true)`, so the whole notification is the REST
+  colour (sky blue since 3.0.1). The system draws its header and buttons in contrast colours; the custom views get ink
+  from `workout_session_colors.xml` (`ws_ink` 10.6:1 and `ws_ink_secondary` 8.2:1 on
+  `#7DD3F8`, checked again at runtime by `WorkoutNotifications.Ink`, which skips colourising
+  below 4.5:1), an ink chip with sky-blue letters (`ws_chip_bg_ink`) and an ink progress bar
   (`ws_progress_ink`: a ProgressBar tint cannot be set remotely before Android 12, so the layout
   has both bars). A plain (non-service) post is never colourised, so its theme text colours stay
   right. **Android 16 is not colourised**: a promoted Live Update must not be.

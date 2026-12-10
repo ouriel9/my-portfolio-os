@@ -66,7 +66,9 @@
   --color-pr: oklch(0.66 0.2 27); /* PR mark (same red, separate role) */
   --color-success: oklch(0.74 0.14 155); /* #55c483 confirmations only */
   --color-muscle: oklch(0.7 0.16 50); /* #eb7c33 3D primary muscle highlight */
-  /* v3 workout screen (V3-WORKOUT-UX §3.3): GO is green, REST yellow (day-b), on every surface. */
+  /* v3 workout screen (V3-WORKOUT-UX §3.3): GO is green, REST sky blue (תכלת), on every phone surface. */
+  --color-rest: #7dd3f8; /* REST fill, bar and last-10 digits; the card's sky; 11.5:1 on the page, ink on it 10.6:1 */
+  --color-on-rest: #1c1716; /* text on --color-rest, both themes */
   --color-go: #4cc779; /* GO button fill, GO pill, GO bar; with go-ink 8.2:1 */
   --color-go-ink: #1c1716; /* text on --color-go, both themes */
   --color-go-edge: transparent; /* the GO button's edge (light only) */
@@ -192,6 +194,7 @@
   --color-muscle-soft: oklch(0.78 0.09 50);
   --color-go-edge: rgb(28 23 22 / 0.16);
   --color-skip: #9a6a00;
+  --color-rest: #2a9ddc; /* deeper sky for fills on a light page: 3.0:1 on white, 2.8:1 on the page; ink on it 5.9:1; never used as text */
 
   --color-day-a: oklch(0.52 0.15 255); /* #1f68bc */
   --color-day-b: oklch(0.8 0.16 90); /* #e6b816 fill only */

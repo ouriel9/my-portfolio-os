@@ -331,6 +331,7 @@ const SWATCHES: Array<[string, string]> = [
   ['ink-3', 'bg-ink-3'],
   ['primary', 'bg-primary'],
   ['focus', 'bg-focus'],
+  ['rest', 'bg-rest'],
   ['danger · pr', 'bg-danger'],
   ['success', 'bg-success'],
   ['muscle', 'bg-muscle'],

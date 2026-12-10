@@ -9,9 +9,9 @@
  * Motion: one linear Web Animation from the elapsed share to 1 over the remaining time
  * (compositor-driven `transform`, no per-frame JS), recreated only when the rest changes
  * (±, pause, resume). Paused or reduced motion: a static width that steps once per second.
- * In the last 10 s the bar turns yellow (the plate-code yellow, `bg-day-b`): dark theme, the
- * fill turns yellow on the near-black track; light theme, the yellow is too pale to read as a
- * fill on the light track (≈1.5:1), so the TRACK turns yellow and the fill stays ink (9.5:1).
+ * In the last 10 s the bar turns sky blue (`bg-rest`, the REST token): dark theme, the
+ * fill turns sky on the near-black track; light theme, the pale sky does not read as a fill on the
+ * light track, so the TRACK turns sky and the fill stays ink (5.9:1 on the light theme's sky).
  * The dock and scoreboard also say it in words ("Almost done"), so colour is never the only cue.
  * The name stays `DrainBar` for its importers.
  */
@@ -49,13 +49,13 @@ export function DrainBar({ clock, className, finished }: { clock: RestClock; cla
       dir="ltr"
       aria-hidden
       data-warn={warn || undefined}
-      className={cn('relative overflow-hidden transition-colors duration-slow', warn ? 'bg-sunk light:bg-day-b' : 'bg-sunk', className)}
+      className={cn('relative overflow-hidden transition-colors duration-slow', warn ? 'bg-sunk light:bg-rest' : 'bg-sunk', className)}
     >
       <div
         ref={fill}
         className={cn(
           'absolute inset-y-0 left-0 w-full origin-left transition-colors duration-slow',
-          warn ? 'bg-day-b light:bg-ink' : clock.paused ? 'bg-ink-3' : 'bg-ink',
+          warn ? 'bg-rest light:bg-ink' : clock.paused ? 'bg-ink-3' : 'bg-ink',
         )}
       />
     </div>

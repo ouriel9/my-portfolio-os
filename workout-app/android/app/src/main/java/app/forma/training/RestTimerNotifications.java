@@ -124,8 +124,8 @@ final class RestTimerNotifications {
     /** Heads-up only: no sound, no vibration (sound and vibration both toggled off in-app). */
     static final String MODE_SILENT = "silent";
 
-    /** Direction A "live state" yellow (day-B / focus token); JS may override with accentColor. */
-    private static final int DEFAULT_ACCENT = 0xFFF6D236;
+    /** The REST sky blue (ws_card_rest, `--color-rest`); JS may override with accentColor. */
+    private static final int DEFAULT_ACCENT = 0xFF7DD3F8;
     private static final long[] VIBRATION = {0L, 350L, 150L, 350L, 150L, 600L};
     /** The countdown auto-cancels this long after endsAt, in case the end alarm never runs. */
     private static final long COUNTDOWN_GRACE_MS = 10L * 60_000L;

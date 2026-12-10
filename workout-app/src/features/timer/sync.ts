@@ -31,8 +31,8 @@ import { timerStrings } from './strings'
 import { useTimerPrefs } from './timerPrefs'
 import { isTimerActive, syncTimerAcrossTabs, useTimer, type RestMeta } from './timerStore'
 
-/** Direction A "live state" yellow (day-B / focus token, dark theme hex) for the notification accent. */
-const ACCENT_HEX = '#f6d236'
+/** The REST sky blue (תכלת, the `--color-rest` dark hex and the card's `ws_card_rest`) for the notification accent. */
+const ACCENT_HEX = '#7dd3f8'
 const IOS_NOTIFICATION_ID = IOS_REST_NOTIFICATION_ID
 const WEB_NOTIFICATION_TAG = 'forma-rest'
 

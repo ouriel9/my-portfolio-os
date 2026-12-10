@@ -15,6 +15,7 @@ import manifestXml from '../../android/app/src/main/AndroidManifest.xml?raw'
 import stringsEn from '../../android/app/src/main/res/values/workout_session.xml?raw'
 import stringsHe from '../../android/app/src/main/res/values-iw/workout_session.xml?raw'
 import colorsXml from '../../android/app/src/main/res/values/workout_session_colors.xml?raw'
+import colorsNightXml from '../../android/app/src/main/res/values-night/workout_session_colors.xml?raw'
 import expandedXml from '../../android/app/src/main/res/layout/notif_workout_expanded.xml?raw'
 import timerSyncTs from '../features/timer/sync.ts?raw'
 import type { NativeCommandName } from '@/features/focus/machine'
@@ -389,7 +390,15 @@ describe('WorkoutSessionPlugin.java', () => {
       return 0.2126 * r + 0.7152 * g + 0.0722 * b
     }
     const contrast = (a: string, b: string) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05)
-    for (const ink of ['ws_ink', 'ws_ink_secondary']) expect(contrast(hex(ink), accent!), ink).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(hex('ws_ink'), accent!), 'ws_ink').toBeGreaterThanOrEqual(8)
+    expect(contrast(hex('ws_ink_secondary'), accent!), 'ws_ink_secondary').toBeGreaterThanOrEqual(7)
+    // REST sky blue (3.0.1): the card colour is the notification accent, and it is clearly lighter than GO green.
+    expect(hex('ws_card_rest').toLowerCase()).toBe(accent!.toLowerCase())
+    expect(contrast(hex('ws_card_rest'), hex('ws_card_go'))).toBeGreaterThanOrEqual(1.25)
+    // the LIVE chip: ink on the light shade's accent, and the night accent is the card's sky
+    expect(contrast(hex('ws_on_accent'), hex('ws_accent'))).toBeGreaterThanOrEqual(4.5)
+    const nightAccent = colorsNightXml.match(/<color name="ws_accent">#([0-9A-Fa-f]{6})<\/color>/)?.[1]
+    expect(nightAccent?.toLowerCase()).toBe(accent!.toLowerCase())
     expect(expandedXml).toContain('android:id="@+id/ws_progress_ink"')
   })
 

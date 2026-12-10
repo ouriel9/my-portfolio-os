@@ -126,7 +126,7 @@ translated. The stress case for every width rule is the longest name, "הרחק�
    (Java), turns the machine state into one of a few display states. The app, the card, the status-bar
    chip and the watch all show it with the same words. The watch protocol stays `p: 1`; its additions are
    optional keys.
-4. **Two colours.** Yellow means REST and green means GO, on every surface and in both themes.
+4. **Two colours.** Sky blue (תכלת) means REST and green means GO, on every phone surface and in both themes (3.0.1: REST was yellow; blue is easier to tell from green, also in red–green colour vision). The watch keeps its yellow accent until a new watch build; the owner decides when.
 5. **The card becomes visible.** It moves to a new channel with IMPORTANCE_DEFAULT and no sound. Today
    it is on a LOW channel: it is filed under Silent on API 36 and never shows on the lock screen (E1–E3).
 6. **CLASSIC is the default rendering on every phone in v3.0.**
@@ -165,10 +165,10 @@ translated. The stress case for every width rule is the longest name, "הרחק�
 | E1 | Nothing of the workout shows on the lock screen in states working, ready, rest, rest-next-exercise and done, on API 34 and API 36. Only the rest-over alert (7302) and the music player show | `info_*`: "lock: no notification rows found" for states 01, 02, 03, 04 and 07 [pipeline] |
 | E2 | Cause of E1: card 7401 is on `forma_workout_session` with IMPORTANCE_LOW, which "Shows in the shade, and potentially in the status bar … but is not audibly intrusive" [verified, NotificationManager]. The settings UI calls this level "Medium: makes no sound" [verified, notifications overview]. A LOW notification is a *silent* notification: it is filed under the Silent section on API 36 (E3), and the Pixel lock screen hides silent notifications by default [reported]. That matches E1 on both APIs | importance=2 in every `info_*` [pipeline] |
 | E3 | API 36.0: not promoted in any run (r1–r4: promoted=false, promotable=false, promoted permission false). The card sits in "שקטות", uncolourised, and the time is the small grey header "01:24" | a36 shots and `info_a36_r1..4.txt` [pipeline] |
-| E4 | API 34: the yellow card is fine in the shade, but the timer is title-sized at the end of the title row and the title is cut: "מנוחה · לחיצת חזה במוט על ספסל ש…" | a34 `03-rest_shade-collapsed` [pipeline] |
+| E4 | API 34: the REST card is fine in the shade, but the timer is title-sized at the end of the title row and the title is cut: "מנוחה · לחיצת חזה במוט על ספסל ש…" | a34 `03-rest_shade-collapsed` [pipeline] |
 | E5 | The status bar shows the same brand barbell icon in every state, and there is no chip | a34 and a36 `03-rest_statusbar` [pipeline] |
 | E6 | The rest-timer tool's collapsed text renders "סט 3 · 808 ק"ג ×" because isolates are nested inside an ellipsised line | a34 `08-timer` [pipeline] |
-| E7 | DONE is still an ongoing foreground-service card: in Silent on API 36, yellow with chip "הושלם" on API 34 | `07-done` [pipeline] |
+| E7 | DONE is still an ongoing foreground-service card: in Silent on API 36, the REST colour with chip "הושלם" on API 34 | `07-done` [pipeline] |
 | E8 | App: 2 taps per set in focus mode (start, then finish), and 2 trips to the shade per set | critique §1 |
 | E9 | App: a near-white slab button takes 42–55 % of the height. The 64 px countdown has the 3D figure behind it. Rest and working look alike | critique screenshots |
 | E10 | App: a typo of 725 kg was logged as a record and carried forward to later sets | critique screenshots |
@@ -208,7 +208,7 @@ translated. The stress case for every width rule is the longest name, "הרחק�
 | P1 | **One hero per state.** REST: the time left. GO: what to lift. HOLD: the hold time. DONE: the summary. Nothing competes with the hero |
 | P2 | **One action per set** on the common path (rest over → set at the planned load → log), on every surface, after the wake. Two exceptions, both stated where they apply: the watch's first set of a workout (START begins it, §2.8), and the classic list view's shade card, which has no log action (§3.11) |
 | P3 | **Zero unlocks** on the common path. Logging, undoing a log, adding 30 s and fixing reps all work from the lock screen |
-| P4 | **The same words and colours everywhere.** Yellow is REST and green is GO. The state shows as an icon, a colour and a title, never as motion. Exception: the watch shows exercise names in `watchLanguage` (English by default until D15), and the watch and the collapsed hero use the compact load "80×8" without a unit |
+| P4 | **The same words and colours everywhere.** Sky blue is REST and green is GO (the watch still uses yellow for REST until its next build). The state shows as an icon, a colour and a title, never as motion. Exception: the watch shows exercise names in `watchLanguage` (English by default until D15), and the watch and the collapsed hero use the compact load "80×8" without a unit |
 | P5 | **Calm by default.** Exactly one sound and one wrist buzz per rest, both at the rest end. Card updates make no sound. No confetti |
 | P6 | **Verify, never assume** a platform behaviour that differs between phones (promotion, lock-screen taps, colourising), and fall back on a rule |
 | P7 | **Never block logging.** An unknown or implausible value is questioned inline, and the set can always be logged |
@@ -271,9 +271,9 @@ liveView(plan, state, now)  (liveView.ts / WorkoutLiveView.java)   display state
 
 | Display state | Condition (from the machine) | Hero | Card colour / icon |
 |---|---|---|---|
-| **REST** | phase `rest`, `restSec > 0` and `now < restEndsAt` | the time left, "1:23" | yellow / hourglass |
+| **REST** | phase `rest`, `restSec > 0` and `now < restEndsAt` | the time left, "1:23" | sky blue / hourglass |
 | REST · *last 10* (flag) | REST and `restEndsAt − now ≤ 10 s` | as REST, in the accent colour | **app and watch only**; the card does not change |
-| REST · *next exercise* (flag) | REST and the cursor's exercise differs from the logged set's | time left, plus the station card | yellow / hourglass |
+| REST · *next exercise* (flag) | REST and the cursor's exercise differs from the logged set's | time left, plus the station card | sky blue / hourglass |
 | **GO** | phase `ready`; **or** phase `rest` with `restSec > 0` and `now ≥ restEndsAt`; **or** phase `rest` with `restSec = 0` (a 0 s transition: superset or drop set) | the load to lift, "80 ק״ג × 8" | green / play |
 | GO · *intro* (flag) | GO, and no set of the cursor's exercise has been logged in this session (from `ready` **or** from a rest) | as GO, plus the station card and memo | green / play |
 | GO · *late* (flag) | phase `rest`, `restSec > 0`, and `now − restEndsAt ≥ 1 s` | as GO, plus "0:42 מאז סוף המנוחה" | green / play |
@@ -343,8 +343,8 @@ function liveView(plan, s, now): LiveView {
 
 | State | App (§3) | Card CLASSIC (§4.4) | Card LIVE (§4.3, opt-in) | Alert 7302 | Watch app |
 |---|---|---|---|---|---|
-| REST | countdown hero, tonal button | yellow; countdown hero; pill `✓ סט 3` | bar fills with time; chip counts down | — | countdown; "סט 2 · נרשמו 8" |
-| REST · last 10 | accent digits, "עוד רגע", one light haptic | no change | no change | — | digits turn yellow, no buzz |
+| REST | countdown hero, tonal button | sky blue; countdown hero; pill `✓ סט 3` | bar fills with time; chip counts down | — | countdown; "סט 2 · נרשמו 8" |
+| REST · last 10 | accent digits, "עוד רגע", one light haptic | no change | no change | — | digits turn yellow (the watch keeps its yellow, 3.0.1), no buzz |
 | REST · next exercise | station card | title is the next exercise; text is the memo | same | — | next exercise and memo |
 | GO | load hero, green button | green; load hero; pill `✓ סט 3` | full green bar; chip "סט 3" | **one**, at the rest end, on LOUD and QUIET only (§4.10) | "עכשיו"; one long buzz at the rest end on route NONE |
 | GO · late | "0:42 מאז סוף המנוחה" line, `עוד 30 שנ׳` | text line counts up | header counts up | already shown; times out after 15 s | "עברו 0:42" |
@@ -527,7 +527,7 @@ load is the compact "80×8", the same as the card's collapsed hero.
 | State | he | en | Vibration |
 |---|---|---|---|
 | REST | big "1:23"; "הבא: סט 3/4 · 80×8"; "סט 2 · נרשמו 8"; memo line | big "1:23"; "Next: Set 3/4 · 80x8"; "Set 2 · 8 logged"; memo line | none |
-| REST · last 10 | digits turn yellow | same | **none** (exactly one buzz per rest) |
+| REST · last 10 | digits turn yellow (the watch keeps its yellow accent, 3.0.1) | same | **none** (exactly one buzz per rest) |
 | GO | "עכשיו"; "סט 3/4 · 80×8"; memo line on the first set of an exercise; small "עברו 0:42" when late | "NOW"; "Set 3/4 · 80x8"; memo; "+0:42" | **1 long** at the rest end, only while the watch app is open (route NONE, §4.10) |
 | GO, just logged | "✓ נרשם" | "✓ Logged" | none |
 | WORKING (a set, from LAP) | "0:23"; "סט 3/4 · 80×8" | "0:23"; "Set 3/4 · 80x8" | none |
@@ -638,7 +638,7 @@ Each zone keeps its place in every state, so the thumb learns one layout. Height
 │                                            │
 │                  1:23                      │ 164  hero, tabular, ink
 │                                            │
-│ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━──────────────  │   8  yellow, fills from the start side
+│ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━──────────────  │   8  sky blue, fills from the start side
 │       הבא: 80 ק״ג × 8 · בפעם הקודמת 80 × 7  │  26  18 px
 │                    התאוששות ♥ 142 ← 118    │  22  (2b) recovery line
 │  ▁▂▃▅▇▆▅▄▃▂▂▁                              │  24  (2b) 3-minute sparkline
@@ -682,9 +682,10 @@ Each zone keeps its place in every state, so the thumb learns one layout. Height
 
 **REST · last 10 seconds.** The same layout with only these changes:
 - the state label reads "עוד רגע" / "Almost time";
-- in **dark** mode the hero digits and the bar turn `--focus` yellow;
-- in **light** mode the digits stay ink, the bar thickens to 12 px with a `--day-b` yellow fill, and the
-  label becomes a yellow pill. Yellow text on a light background would fail contrast;
+- in **dark** mode the hero digits and the bar turn `--rest` sky blue (#7DD3F8, 11.5 : 1 on the page);
+- in **light** mode the digits stay ink, the bar thickens to 12 px with a `--rest` fill (the deeper sky
+  #2A9DDC, 3.0 : 1 on white), and the label becomes a sky pill with `--on-rest` ink (5.9 : 1). Sky blue
+  text on a light background would fail contrast;
 - one light haptic on entry. When motion is allowed, the bar pulses once per second.
 
 **GO, 412 × 915** (rest over). This is the only screen with a green fill. The hero is drawn in visual
@@ -748,7 +749,7 @@ late line's place and no `עוד 30 שנ׳`.
 - **No memo and the exercise was never done before:** the card adds "איך לכוון את המכשיר? פרטים ⌃" /
   "How to set up the machine? Details ⌃".
 
-**WORKING (timed hold).** The colours are neutral: no yellow and no green.
+**WORKING (timed hold).** The colours are neutral: no sky blue and no green.
 
 ```
 │                        החזקה 2/3 · פלאנק   │
@@ -815,8 +816,10 @@ New tokens go in `src/styles/index.css`, next to the existing ones.
 |---|---|---|---|
 | `--bg` | #100e0d (existing) | #f8f6f5 (existing) | every state; the background never floods with a state colour (no glare at night) |
 | `--ink` | #f0eeea | #1c1716 | hero digits, labels |
-| `--focus` | #F6D236 (existing) | — (do not use as text on light) | REST bar; REST · last 10 digits (dark only) |
-| `--day-b` | — | #e6b816 (existing, fill only) | REST bar and REST · last 10 pill (light) |
+| `--rest` **new (3.0.1)** | #7DD3F8 | #2A9DDC (fill only, never text) | REST bar; REST · last 10 digits (dark only); REST · last 10 pill and the bar's fill (light); the dock's last-10 bar (dark fill, light track) |
+| `--on-rest` **new (3.0.1)** | #1C1716 | #1C1716 | text on `--rest`; 10.6 : 1 on #7DD3F8, 5.9 : 1 on #2A9DDC |
+| `--focus` | unchanged (the focus ring) | unchanged | no longer a REST colour |
+| `--day-b` | unchanged (the day B tag) | unchanged | no longer a REST colour |
 | `--go` **new** | #4CC779 | #4CC779 | GO button fill, GO pill, GO bar |
 | `--go-ink` **new** | #1C1716 | #1C1716 | text on `--go`; contrast 8.2 : 1 |
 | `--go-edge` **new** | none | `rgb(28 23 22 / 0.16)` 1 px | GO button edge on light |
@@ -824,8 +827,13 @@ New tokens go in `src/styles/index.css`, next to the existing ones.
 | `--skip` **new** | #E0A030 | #9A6A00 | DONE icon with skips, "skipped" counts |
 | tonal button | `--raised` fill, `--ink` text | `--surface` fill, `--ink` text | the primary button in REST and WORKING |
 
-Yellow `#F6D236` with ink `#1C1716` gives 12.0 : 1, and green `#4CC779` with the same ink gives 8.2 : 1. The
-card uses these exact pairs (§4.4), so the app and the card match.
+Sky blue `#7DD3F8` with ink `#1C1716` gives 10.6 : 1, and green `#4CC779` with the same ink gives 8.2 : 1. The
+card uses these exact pairs (§4.4), so the app and the card match. REST is lighter than GO, so the two differ
+in lightness too, not only in hue: relative luminance 0.577 against 0.438 (a 1.29 : 1 step; OKLab lightness
+0.83 against 0.74). Secondary card ink `ws_ink_secondary` #0F3047 (a cool dark navy) gives 8.2 : 1 on the sky.
+The tonal button (ink at 12 %) is 1.26 : 1 against the card on sky, on green and on yellow alike. REST was
+yellow `#F6D236` (12.0 : 1) before 3.0.1. **The watch app still draws its REST accent in yellow**: changing
+it needs a new watch build, and the owner decides later.
 
 ### 3.4 Type
 
@@ -1336,7 +1344,7 @@ change what the custom view shows, the system title and text and LIVE keep the �
 
 **Colour.**
 - The layout root paints the state colour with `setInt(root, "setBackgroundResource", …)`: `bg_card_rest`
-  #F6D236, `bg_card_go` #4CC779, `bg_card_hold` #EDE6D6.
+  #7DD3F8, `bg_card_go` #4CC779, `bg_card_hold` #EDE6D6.
 - Every text colour is fixed at `ws_on_card` #1C1716.
 - When the card is the foreground-service notification, `setColorized(true)` with the same colour also
   tints the system header and the action row.
@@ -1408,7 +1416,7 @@ The same strings are used in LIVE and CLASSIC unless a row says otherwise. Keys 
 | collapsed text | סט 2 נרשם · 8 חזרות; record: סט 2 נרשם · שיא חדש; beat: סט 2 נרשם · חזרה אחת יותר | Set 2 logged · 8 reps; Set 2 logged · new record; Set 2 logged · 1 more rep | `ws_c_logged*`. Not drawn since the collapsed row became hero over title (§4.4, s21); kept for the watch-facing strings. While the watch should record and does not, the first two rests show "השעון לא מקליט" / "Watch not recording" as the **collapsed title** instead |
 | pill | ✓ סט 3; for 15 s after the LOG: ↶ ביטול | ✓ Set 3; ↶ Undo | `ws_pill_log`, `ws_pill_undo` |
 | actions | ✓ סט 3 בוצע · עוד 30 שנ׳ · סט 2: רק 7 | ✓ Set 3 done · +30 s · Set 2: only 7 | §4.7; in the undo window the first one is "↶ ביטול סט 2" / "↶ Undo set 2" |
-| colour | yellow | yellow | LIVE `setColor(ws_accent)`; CLASSIC `bg_card_rest` |
+| colour | sky blue | sky blue | LIVE `setColor(ws_accent)` (#7DD3F8 night, #2A9DDC light, ink chip text 5.9 : 1); CLASSIC `bg_card_rest` #7DD3F8 |
 
 **REST · next exercise** (the last bench-press set is logged; the next set is the cable reverse fly)
 
@@ -1580,7 +1588,7 @@ today (LOW)         ♫ ▮ 12:04               87% ✦ ▾     the brand barbel
 **CLASSIC collapsed, 411 dp** (app icon `◉` at the start edge, chevron `⌄` at the end edge)
 
 ```
-REST (yellow)
+REST (sky blue)
 ┌──────────────────────────────────────────────────┐
 │ ⌄  ( ✓ סט 3 )   80 ק״ג × 8 · סט 3/4     1:23   ◉ │
 │                 סט 2 נרשם · 8 חזרות              │
@@ -1677,7 +1685,7 @@ GO · intro, the longest name
 │ ♫ Spotify · Song name                  ⏮  ⏸  ⏭  │
 └─────────────────────────────────────────────────┘
 ┌─────────────────────────────────────────────────┐
-│ ⌄  ( ✓ סט 3 )   80 ק״ג × 8 · סט 3/4    1:23   ◉ │  yellow, collapsed: the pill is one tap
+│ ⌄  ( ✓ סט 3 )   80 ק״ג × 8 · סט 3/4    1:23   ◉ │  sky blue, collapsed: the pill is one tap
 │                 סט 2 נרשם · 8 חזרות             │  +30 and reps: drag the row down first
 └─────────────────────────────────────────────────┘
 ```
@@ -1949,7 +1957,7 @@ Promotion is requested only on the LIVE path and only when no lifting session is
 | Item | v3 |
 |---|---|
 | channel | `forma_rest_countdown_v2` (DEFAULT, silent); the LOW channel is deleted with the `LEGACY_CHANNELS` mechanism (§4.1) |
-| rendering | the §4.2 choice. CLASSIC: the collapsed layout of §4.4 (yellow, countdown hero, pill "עוד 30" / "+30"). LIVE: `NotificationCompat.Builder` with `NotificationCompat.ProgressStyle`, as §4.3 |
+| rendering | the §4.2 choice. CLASSIC: the collapsed layout of §4.4 (sky blue, countdown hero, pill "עוד 30" / "+30"). LIVE: `NotificationCompat.Builder` with `NotificationCompat.ProgressStyle`, as §4.3 |
 | COUNTING | icon `ic_stat_rest`; title "מנוחה · לחיצת חזה במוט על ספסל שטוח" / "Rest · Barbell Bench Press" (just "מנוחה" / "Rest" without an exercise); text "הבא: סט 3 · 80 ק״ג × 8" / "Next: set 3 · 80 kg × 8"; actions `[עוד 30 שנ׳] [פחות 15 שנ׳] [סיום מנוחה]` / `[+30 s] [−15 s] [End rest]`, the same words as the session and the RestDock |
 | PAUSED | icon `ic_stat_pause`; frozen short critical text (as today); actions `[המשך] [סיום מנוחה]` / `[Resume] [End rest]` |
 | OVER | 7302 alert: title "המנוחה נגמרה" / "Rest over"; text "סט 3 · לחיצת חזה במוט על ספסל שטוח" / "Set 3 · Barbell Bench Press"; action `[עוד 30 שנ׳]` / `[+30 s]`; icon `ic_stat_go`; timeout 15 s |
