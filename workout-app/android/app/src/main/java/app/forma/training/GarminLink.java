@@ -673,27 +673,31 @@ final class GarminLink {
             return;
         }
         watchHeardAt = SystemClock.elapsedRealtime(); // the app is open (see watchAppOpen)
+        int mark = deviceId >= 0 ? laneOf(deviceId).started : 0;
+        handle(deviceId, m);
+        answer(deviceId, m, mark);
+    }
+
+    /** What a message does on the phone; {@link #answer} replies to it. Main thread. */
+    private void handle(long deviceId, WorkoutWatch.Message m) {
         if (m.isHr() || m.isRec()) onMetrics(m); // Garmin 2b: stored for JS, the 'metrics' event
         if (m.isRec()) {
             WorkoutSession.onWatchRec(app, m.sid, m.st); // §10.6: the recording's fate ends the save grace
             return;
         }
-        if (m.isHr()) return; // never answered with a state (V3-SPEC §7.3): the ack rides on the next one
+        if (m.isHr()) return;
         if (m.isHello()) {
             levels.onHello(deviceId, m.av);
-            latest.offer(WorkoutSession.watchState(app));
-            if (deviceId >= 0) sendTo(deviceId);
-            else sendToAll();
             return;
         }
         if (!m.isCmd()) return;
         long now = SystemClock.elapsedRealtime();
-        if (isDuplicate(lastCmd, lastCmdAt, m, now)) return; // delivered twice
+        if (isDuplicate(lastCmd, lastCmdAt, m, now)) return; // delivered twice: answered, not applied again
         lastCmd = m;
         lastCmdAt = now;
         if (m.sk != null) {
             // v3 log / nreps (V3-WORKOUT-UX §2.8): the set sk names in the plan this phone holds. A
-            // key the plan does not know (a stale watch) drops the press.
+            // key the plan does not know (a stale watch) drops the press; the answer shows the plan.
             String id = WorkoutSession.setIdForStepKey(app, m.sk);
             if (id == null) return;
             Press p = pressFor(m);
@@ -701,6 +705,62 @@ final class GarminLink {
             return;
         }
         WorkoutSession.press(app, m.c, m.v, WorkoutMirror.SRC_WATCH, null);
+    }
+
+    /**
+     * The current state goes back to the watch that sent {@code m}, forced (also when it has that
+     * state already), unless a send to it started while {@code m} was handled: that send is the
+     * answer. See {@link #replyTo} and {@link #replyDue}. Main thread.
+     */
+    private void answer(long deviceId, WorkoutWatch.Message m, int mark) {
+        int kind = replyTo(m);
+        if (kind == REPLY_NONE) return;
+        if (deviceId < 0) {
+            // no device on the message (the SDK gave none): a hello or a command still gets its answer, on every watch
+            if (kind == REPLY_PACED) return;
+            latest.offer(WorkoutSession.watchState(app));
+            for (Long id : new ArrayList<>(devices.keySet())) sendTo(id, true);
+            return;
+        }
+        if (!replyDue(kind, laneOf(deviceId), mark, SystemClock.elapsedRealtime())) return;
+        latest.offer(WorkoutSession.watchState(app));
+        sendTo(deviceId, true);
+    }
+
+    /** No answer (bye). */
+    static final int REPLY_NONE = 0;
+    /** Answered with the current state, forced. */
+    static final int REPLY = 1;
+    /** Answered like {@link #REPLY}, but at most every {@link #HR_REPLY_MS} (a heart-rate batch). */
+    static final int REPLY_PACED = 2;
+    /**
+     * A heart-rate batch comes every 5 s; answering each would put a phone message on the link every
+     * 5 s, where a watch press would cross it. Its ack (on every state) is answered this often at
+     * most, and only when nothing else went to that watch meanwhile.
+     */
+    static final long HR_REPLY_MS = 15_000L;
+
+    /**
+     * How a watch message is answered (pure, GarminLinkTest): every command (applied, rejected,
+     * a duplicate delivery, a set the plan does not know), every hello (the watch's ALIVE hello must
+     * be answered even when nothing changed) and every recording change get the current state;
+     * a heart-rate batch gets it paced ({@link #REPLY_PACED}) for its ack; bye gets nothing.
+     */
+    static int replyTo(WorkoutWatch.Message m) {
+        if (m == null || m.isBye()) return REPLY_NONE;
+        return m.isHr() ? REPLY_PACED : REPLY;
+    }
+
+    /**
+     * Pure (GarminLinkTest): the answer must still be sent. Not when a send to the device started
+     * while the message was handled ({@code lane.started} moved past {@code mark}): the press's own
+     * refresh went out first and carries its result. A paced answer also waits while a send is in
+     * flight or one started within {@link #HR_REPLY_MS}.
+     */
+    static boolean replyDue(int kind, Lane lane, int mark, long now) {
+        if (kind == REPLY_NONE || lane.started != mark) return false;
+        if (kind == REPLY_PACED) return lane.flight == 0 && (lane.flightAt <= 0L || now - lane.flightAt >= HR_REPLY_MS);
+        return true;
     }
 
     /** An hr batch or a rec change: WatchMetrics stores it; JS hears it as 'metrics'. Main thread. */
@@ -881,7 +941,10 @@ final class GarminLink {
         int flight;
         String flightKey;
         boolean flightForced;
+        /** When the last transmit started (elapsedRealtime; 0 = none yet). */
         long flightAt;
+        /** Transmits started so far (an answer is not owed when one started while its message was handled). */
+        int started;
         boolean pending;
         boolean pendingForce;
         int retries;
@@ -907,6 +970,7 @@ final class GarminLink {
         }
 
         void begin(int token, String key, boolean force, long now) {
+            started++;
             flight = token;
             flightKey = key;
             flightForced = force;

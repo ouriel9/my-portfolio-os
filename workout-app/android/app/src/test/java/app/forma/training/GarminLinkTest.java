@@ -348,4 +348,64 @@ public class GarminLinkTest {
         assertEquals("v2", GarminLink.versionOf(2));
         assertNull(GarminLink.versionOf(null));
     }
+
+    // ---- N1: every message is answered ---------------------------------------------------------------
+
+    static WorkoutWatch.Message msg(Object... kv) {
+        Map<String, Object> m = new HashMap<>();
+        m.put("p", 1);
+        for (int k = 0; k < kv.length; k += 2) m.put((String) kv[k], kv[k + 1]);
+        return WorkoutWatch.parse(m);
+    }
+
+    @Test
+    public void everyCommandHelloAndRecordingChangeIsAnswered() {
+        // applied or not: a command for a set the plan does not know, and a duplicate delivery too
+        assertEquals(GarminLink.REPLY, GarminLink.replyTo(cmd("c", "log", "sk", 999, "rv", 4)));
+        WorkoutWatch.Message log = cmd("c", "log", "sk", 1, "rv", 4);
+        assertTrue(GarminLink.isDuplicate(log, NOW, cmd("c", "log", "sk", 1, "rv", 4), NOW + 300));
+        assertEquals(GarminLink.REPLY, GarminLink.replyTo(cmd("c", "log", "sk", 1, "rv", 4)));
+        assertEquals(GarminLink.REPLY, GarminLink.replyTo(cmd("c", "start", "rv", 4)));
+        assertEquals("the ALIVE hello", GarminLink.REPLY, GarminLink.replyTo(msg("t", "hello", "av", 3)));
+        assertEquals(GarminLink.REPLY, GarminLink.replyTo(msg("t", "rec", "sid", "abc", "st", "saved")));
+        assertEquals("a heart-rate batch: paced", GarminLink.REPLY_PACED,
+            GarminLink.replyTo(msg("t", "hr", "sid", "abc", "g", 1, "o", 0, "h", new java.util.ArrayList<>(java.util.Arrays.asList(80, 81)), "e", 1000)));
+        assertEquals("bye: the app is closing", GarminLink.REPLY_NONE, GarminLink.replyTo(msg("t", "bye")));
+        assertEquals(GarminLink.REPLY_NONE, GarminLink.replyTo(null));
+    }
+
+    @Test
+    public void theAnswerIsForcedUnlessThePressOwnRefreshAlreadyWentOut() {
+        GarminLink.Lane lane = new GarminLink.Lane();
+        lane.begin(1, "A", false, 1_000L);
+        lane.end(1, true, 1_500L);
+        // a rejected press (no change) or an unknown set: nothing went out while it was handled
+        int mark = lane.started;
+        assertTrue(GarminLink.replyDue(GarminLink.REPLY, lane, mark, 2_000L));
+        assertTrue("forced past the content check", lane.want("A", true));
+        // an applied press: its refresh sent the new state inline while it was handled
+        mark = lane.started;
+        lane.begin(2, "B", false, 2_000L);
+        assertFalse(GarminLink.replyDue(GarminLink.REPLY, lane, mark, 2_000L));
+        // a hello while a state is in flight: the forced answer waits for it and still goes
+        mark = lane.started;
+        assertTrue(GarminLink.replyDue(GarminLink.REPLY, lane, mark, 2_100L));
+        assertFalse(lane.want("B", true));
+        assertEquals(GarminLink.Lane.SEND, lane.end(2, true, 2_600L));
+        assertTrue(lane.takeForce());
+        assertFalse(GarminLink.replyDue(GarminLink.REPLY_NONE, lane, lane.started, 2_600L));
+    }
+
+    @Test
+    public void aHeartRateBatchIsAnsweredAtMostEvery15Seconds() {
+        GarminLink.Lane lane = new GarminLink.Lane();
+        assertTrue("nothing sent yet", GarminLink.replyDue(GarminLink.REPLY_PACED, lane, lane.started, 50_000L));
+        lane.begin(1, "A", true, 50_000L);
+        assertFalse("not while a send is in flight", GarminLink.replyDue(GarminLink.REPLY_PACED, lane, lane.started, 51_000L));
+        lane.end(1, true, 51_000L);
+        assertFalse(GarminLink.replyDue(GarminLink.REPLY_PACED, lane, lane.started, 55_000L));
+        assertFalse(GarminLink.replyDue(GarminLink.REPLY_PACED, lane, lane.started, 50_000L + GarminLink.HR_REPLY_MS - 1));
+        assertTrue(GarminLink.replyDue(GarminLink.REPLY_PACED, lane, lane.started, 50_000L + GarminLink.HR_REPLY_MS));
+        assertEquals(15_000L, GarminLink.HR_REPLY_MS);
+    }
 }
