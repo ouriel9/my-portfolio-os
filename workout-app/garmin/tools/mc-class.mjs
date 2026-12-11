@@ -1,0 +1,219 @@
+// Runs a Monkey C class or module with state (source/Link.mc, source/Session.mc) as JavaScript,
+// for the Node tests next to this file. tools/mc-module.mjs runs the plain modules; this one
+// takes the rest of the language the two classes use: fields, `self`, `method(:x)`, `instanceof`,
+// dictionaries, `has`, integer division by a constant and the library calls listed in installLib.
+// It is a test harness, not a compiler: a construct it does not know fails loudly in the test.
+
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { GARMIN } from './mc-module.mjs'
+
+/** The source without `//` comments (string literals kept whole). */
+function stripComments(src) {
+  let out = ''
+  let inStr = false
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i]
+    if (inStr) {
+      out += c
+      if (c === '\\') out += src[++i]
+      else if (c === '"') inStr = false
+    } else if (c === '"') {
+      inStr = true
+      out += c
+    } else if (c === '/' && src[i + 1] === '/') {
+      while (i < src.length && src[i] !== '\n') i++
+      out += '\n'
+    } else out += c
+  }
+  return out
+}
+
+/** Drops every ` as <type>` (generics and `or` unions included). */
+function stripTypes(src) {
+  const re = /\s+as\s+(?=[A-Z])/g
+  let out = ''
+  let last = 0
+  let m
+  while ((m = re.exec(src))) {
+    out += src.slice(last, m.index)
+    let j = m.index + m[0].length
+    const readType = () => {
+      const t = /^[\w.]+/.exec(src.slice(j))
+      if (!t) throw new Error(`mc-class: no type after "as" near ${src.slice(m.index, m.index + 40)}`)
+      j += t[0].length
+      if (src[j] === '<') {
+        for (let depth = 0; j < src.length; j++) {
+          if (src[j] === '<') depth++
+          if (src[j] === '>' && --depth === 0) { j++; break }
+        }
+      }
+    }
+    readType()
+    for (let o; (o = /^\s+or\s+/.exec(src.slice(j)));) {
+      j += o[0].length
+      readType()
+    }
+    last = j
+    re.lastIndex = j
+  }
+  return out + src.slice(last)
+}
+
+function matchBrace(src, open) {
+  for (let i = open, depth = 0; i < src.length; i++) {
+    if (src[i] === '"') {
+      for (i++; src[i] !== '"'; i++) if (src[i] === '\\') i++
+      continue
+    }
+    if (src[i] === '{') depth++
+    if (src[i] === '}' && --depth === 0) return i
+  }
+  throw new Error('mc-class: unbalanced braces')
+}
+
+/** The library and language bits of a method body, in JavaScript. */
+function fixLib(code) {
+  return code
+    .replace(/\.size\(\)/g, '.length')
+    .replace(/\.length\(\)/g, '.length')
+    .replace(/\.add\(/g, '.push(')
+    .replace(/\.slice\(([^,()]+),\s*null\)/g, '.slice($1)')
+    .replace(/(=|return)\s*\{\s*\}/g, '$1 ({})')
+    // Dictionary literals (one level): { "a" => 1, :b => 2 }
+    .replace(/\{([^{}]*=>[^{}]*)\}/g, (_, d) => `({${d.replace(/:(\w+)\s*=>/g, '"$1" =>').replace(/=>/g, ':')}})`)
+    .replace(/([\w.\]\[]+)\s+instanceof\s+(?:Lang\.)?(\w+)/g, '__is($1, "$2")')
+    .replace(/([\w.]+)\s+has\s+:(\w+)/g, '__has($1, "$2")')
+    // Integer division by a constant: (a + b) / 1000, x / 2. Float division (x.toFloat() / y) stays.
+    .replace(/(?<![\w.)\]])(\((?:[^()]|\([^()]*\))*\))\s*\/\s*(\d+)\b/g, '__idiv($1, $2)')
+    .replace(/(?<![\w.)\]])\b([A-Za-z_]\w*)\s*\/\s*(\d+)\b/g, '__idiv($1, $2)')
+}
+
+function prepare(file) {
+  let src = stripComments(readFileSync(join(GARMIN, file), 'utf8'))
+  src = src.replace(/^\s*import\s+[\w.]+\s*;\s*$/gm, '').replace(/^\s*\(:\w+\)\s*$/gm, '')
+  return stripTypes(src)
+}
+
+/** The top-level consts, vars and functions of a class or module body. */
+function members(body, where) {
+  const out = { consts: [], fields: [], methods: [] }
+  const mods = '(?:(?:private|public|hidden|protected|static)\\s+)*'
+  for (let i = 0; i < body.length;) {
+    const rest = body.slice(i)
+    let m
+    if ((m = /^\s+/.exec(rest))) i += m[0].length
+    else if ((m = new RegExp(`^${mods}const\\s+(\\w+)\\s*=\\s*([^;]*);`).exec(rest))) {
+      out.consts.push([m[1], m[2]])
+      i += m[0].length
+    } else if ((m = new RegExp(`^${mods}var\\s+(\\w+)\\s*(?:=\\s*([^;]*))?;`).exec(rest))) {
+      out.fields.push([m[1], m[2] ?? 'null'])
+      i += m[0].length
+    } else if ((m = new RegExp(`^${mods}function\\s+(\\w+)\\s*\\(([^)]*)\\)\\s*\\{`).exec(rest))) {
+      const open = i + m[0].length - 1
+      const close = matchBrace(body, open)
+      out.methods.push([m[1], m[2].replace(/\s+/g, ' ').trim(), body.slice(open + 1, close)])
+      i = close + 1
+    } else throw new Error(`mc-class: cannot read ${where} near: ${rest.slice(0, 80)}`)
+  }
+  return out
+}
+
+const KEYWORDS = new Set(['this', 'null', 'true', 'false', 'new', 'return', 'if', 'else', 'for', 'while', 'var', 'function', 'try', 'catch', 'break', 'continue', 'typeof'])
+
+/** `class <name>` of `file` as the source of a JavaScript class expression. */
+export function translateClass(file, name, { extendsJs = null } = {}) {
+  const src = prepare(file)
+  const head = new RegExp(`\\bclass\\s+${name}\\b[^{]*\\{`).exec(src)
+  if (!head) throw new Error(`mc-class: class ${name} not found in ${file}`)
+  const start = head.index + head[0].length
+  const { consts, fields, methods } = members(src.slice(start, matchBrace(src, start - 1)), `${file} ${name}`)
+  const names = new Set([...consts, ...fields, ...methods].map(([n]) => n))
+  // Bare member names become this.x, except where a local or parameter hides them.
+  const rewrite = (code, locals) => {
+    code = code.replace(/\bself\b/g, 'this').replace(/\bmethod\(\s*:(\w+)\s*\)/g, 'this.$1.bind(this)')
+    let out = ''
+    const re = /"(?:\\.|[^"\\])*"|[A-Za-z_]\w*|[\s\S]/g
+    for (let m; (m = re.exec(code));) {
+      const t = m[0]
+      const member = names.has(t) && !locals.has(t) && !KEYWORDS.has(t) && !/\.\s*$/.test(out) && !/^\s*=>/.test(code.slice(re.lastIndex))
+      out += member ? `this.${t}` : t
+    }
+    return out
+  }
+  const localsOf = (params, code) => new Set([
+    ...params.split(',').map((p) => p.trim()).filter(Boolean),
+    ...[...code.matchAll(/\bvar\s+(\w+)/g)].map((m) => m[1]),
+    ...[...code.matchAll(/catch\s*\(\s*(\w+)/g)].map((m) => m[1]),
+  ])
+  let js = `class ${name}${extendsJs ? ` extends ${extendsJs}` : ''} {\n  constructor(...a) {\n`
+  if (extendsJs) js += '    super(...a);\n'
+  for (const [n, v] of [...consts, ...fields]) js += `    this.${n} = ${fixLib(rewrite(v, new Set()))};\n`
+  js += '    if (this.initialize) this.initialize(...a);\n  }\n'
+  for (const [n, params, code] of methods) js += `  ${n}(${params}) {${fixLib(rewrite(code, localsOf(params, code)))}}\n`
+  return `${js}}\n`
+}
+
+/** `module <name>` of `file` (or only the functions in `only`) as the source of a JavaScript object expression. */
+export function translateModule(file, name, { only = null } = {}) {
+  const src = prepare(file)
+  const head = new RegExp(`\\bmodule\\s+${name}\\s*\\{`).exec(src)
+  if (!head) throw new Error(`mc-class: module ${name} not found in ${file}`)
+  const start = head.index + head[0].length
+  let { consts, fields, methods } = members(src.slice(start, matchBrace(src, start - 1)), `${file} ${name}`)
+  if (only) {
+    methods = methods.filter(([n]) => only.includes(n))
+    fields = []
+  }
+  let js = '(() => {\n'
+  for (const [n, v] of consts) js += `  const ${n} = ${fixLib(v)};\n`
+  for (const [n, v] of fields) js += `  let ${n} = ${fixLib(v)};\n`
+  for (const [n, params, code] of methods) js += `  function ${n}(${params}) {${fixLib(code)}}\n`
+  return `${js}  return { ${[...consts, ...methods].map(([n]) => n).join(', ')} };\n})()`
+}
+
+/**
+ * The helpers translated code calls, and Monkey C's library methods on the JavaScript
+ * prototypes (test processes only). JavaScript has one number type: an integral value is a
+ * Number, any other a Float.
+ */
+export function installLib() {
+  const g = globalThis
+  if (g.__is) return
+  g.__is = (v, type) => {
+    switch (type) {
+      case 'Number': return Number.isInteger(v)
+      case 'Float': return typeof v === 'number' && !Number.isInteger(v)
+      case 'Long': case 'Double': return false
+      case 'String': return typeof v === 'string'
+      case 'Boolean': return typeof v === 'boolean'
+      case 'Array': return Array.isArray(v)
+      case 'Dictionary': return v != null && typeof v === 'object' && !Array.isArray(v)
+      default: throw new Error(`mc-class: instanceof ${type} is not known to the harness`)
+    }
+  }
+  g.__has = (o, sym) => o != null && sym in o
+  g.__idiv = (a, b) => Math.trunc(a / b)
+  const def = (proto, name, value) => Object.defineProperty(proto, name, { value, writable: true, configurable: true })
+  def(Object.prototype, 'put', function put(k, v) { this[k] = v })
+  def(Object.prototype, 'hasKey', function hasKey(k) { return Object.prototype.hasOwnProperty.call(this, k) })
+  def(String.prototype, 'equals', function equals(o) { return typeof o === 'string' && o === String(this) })
+  def(String.prototype, 'find', function find(s) { const i = this.indexOf(s); return i < 0 ? null : i })
+  // A Char compares equal to its one-letter string ('.' == chars[i]) and toNumber() is its code.
+  class Char {
+    constructor(c) { this.c = c }
+    toString() { return this.c }
+    valueOf() { return this.c }
+    toNumber() { return this.c.charCodeAt(0) }
+  }
+  def(String.prototype, 'toCharArray', function toCharArray() { return [...this].map((c) => new Char(c)) })
+  def(String.prototype, 'toNumber', function toNumber() { const n = Number.parseInt(this, 10); return Number.isNaN(n) ? null : n })
+  def(Number.prototype, 'toNumber', function toNumber() { return Math.trunc(this) })
+  def(Number.prototype, 'toFloat', function toFloat() { return Number(this) })
+  def(Number.prototype, 'toLong', function toLong() { return Math.trunc(this) })
+  def(Number.prototype, 'abs', function abs() { return Math.abs(this) })
+  def(Number.prototype, 'format', function format(f) {
+    const m = /%0?(\d*)d/.exec(f)
+    return m ? String(Math.trunc(this)).padStart(Number(m[1] || 0), '0') : String(this)
+  })
+}
