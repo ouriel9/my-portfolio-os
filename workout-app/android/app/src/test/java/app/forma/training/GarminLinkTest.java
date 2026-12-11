@@ -322,6 +322,16 @@ public class GarminLinkTest {
         lane.drop();
         assertEquals(0, lane.statusOf(later + 2_500L));
         assertTrue(GarminLink.STATUS_LOST_MS > GarminLink.SEND_TIMEOUT_MS);
+        // an SDK that never reports: what is owed stays bounded (every send ends by its timer)
+        GarminLink.Lane mute = new GarminLink.Lane();
+        for (int t = 1; t <= 1_000; t++) {
+            long at = t * GarminLink.SEND_TIMEOUT_MS;
+            mute.begin(t, "A", true, at);
+            mute.issued(t, at);
+            mute.end(t, false, at + GarminLink.SEND_TIMEOUT_MS);
+            mute.takeForce();
+        }
+        assertTrue("owed: " + mute.owed.size(), mute.owed.size() <= GarminLink.STATUS_LOST_MS / GarminLink.SEND_TIMEOUT_MS + 1);
     }
 
     @Test

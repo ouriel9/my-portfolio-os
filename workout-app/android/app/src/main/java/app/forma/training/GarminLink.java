@@ -986,7 +986,13 @@ final class GarminLink {
 
         /** Transmit {@code token} went to the SDK at {@code now}: a status is owed for it. */
         void issued(int token, long now) {
+            giveUp(now); // bounded even when the SDK never reports
             owed.addLast(new long[] {token, now});
+        }
+
+        /** Statuses owed longer than {@link #STATUS_LOST_MS} will not come. */
+        private void giveUp(long now) {
+            while (!owed.isEmpty() && now - owed.peekFirst()[1] > STATUS_LOST_MS) owed.pollFirst();
         }
 
         /** The SDK refused transmit {@code token} at once (it threw): no status will come for it. */
@@ -1000,7 +1006,7 @@ final class GarminLink {
          * ends it ({@link #end}); a late status of a transmit that already ended changes nothing.
          */
         int statusOf(long now) {
-            while (!owed.isEmpty() && now - owed.peekFirst()[1] > STATUS_LOST_MS) owed.pollFirst();
+            giveUp(now);
             long[] e = owed.pollFirst();
             return e != null ? (int) e[0] : 0;
         }
