@@ -40,7 +40,11 @@ import java.util.concurrent.ConcurrentHashMap;
  *   <li>Garmin phase 2b (docs/V3-CONTRACTS.md "Garmin 2b"): hands {t:'hr'} and {t:'rec'} to
  *       WatchMetrics (the plugin's 'metrics' event), puts the heart-rate ack ({@code hg} /
  *       {@code hn}) on every state it sends, and asks the watch once per session to open Spotter
- *       when no message arrived 20 s after the start (V3-SPEC §7.9).</li>
+ *       when no message arrived 20 s after the start (V3-SPEC §7.9);</li>
+ *   <li>sync v4 (D38, the sync design §5): a watch at level 4 ({@code av} 4, or any message with
+ *       {@code ws}) sends its presses as one acknowledged batch ({@code cs}), which
+ *       WorkoutSession.pressWatchBatch applies; each send to it carries the sync keys
+ *       ({@link #outgoing}), and an older watch gets the state without them.</li>
  * </ul>
  * Garmin Connect missing, too old, or the SDK failing in any way only makes the status
  * 'unavailable': nothing here may break the workout. Every SDK call runs on the main thread
@@ -291,6 +295,12 @@ final class GarminLink {
 
         void onHello(long id, Integer av) {
             byDevice.put(id, av != null ? av : 2);
+            last = id;
+        }
+
+        /** D38: a message carrying {@code ws} comes from a watch app at sync level 4 or above. */
+        void atLeast(long id, int level) {
+            byDevice.merge(id, level, Math::max);
             last = id;
         }
 
@@ -675,6 +685,9 @@ final class GarminLink {
     private void onWatchMessage(long deviceId, Object raw) {
         WorkoutWatch.Message m = WorkoutWatch.parse(raw);
         if (m == null) return;
+        // no device on the message (the SDK gave none) with one watch known: it is that watch (its
+        // level and its ack are per device)
+        if (deviceId < 0 && devices.size() == 1) deviceId = devices.keySet().iterator().next();
         if (m.isBye()) {
             watchHeardAt = 0L; // the watch app is closing: the phone alerts at rest end again, at once
             return;
@@ -687,16 +700,22 @@ final class GarminLink {
 
     /** What a message does on the phone; {@link #answer} replies to it. Main thread. */
     private void handle(long deviceId, WorkoutWatch.Message m) {
+        if (m.isHello()) levels.onHello(deviceId, m.av);
+        if (m.ws != null) {
+            // D38: a level-4 watch app. Its batch carries its own echo; any other message updates it.
+            levels.atLeast(deviceId, WorkoutWatch.SYNC_LEVEL);
+            if (m.isBatch()) {
+                WorkoutSession.pressWatchBatch(app, deviceId, m, System.currentTimeMillis()); // cs bypasses isDuplicate: q decides
+                return;
+            }
+            WorkoutSession.onWatchMessage(app, deviceId, m.ws, m.t0, System.currentTimeMillis());
+        }
         if (m.isHr() || m.isRec()) onMetrics(m); // Garmin 2b: stored for JS, the 'metrics' event
         if (m.isRec()) {
             WorkoutSession.onWatchRec(app, m.sid, m.st); // §10.6: the recording's fate ends the save grace
             return;
         }
-        if (m.isHr()) return;
-        if (m.isHello()) {
-            levels.onHello(deviceId, m.av);
-            return;
-        }
+        if (m.isHr() || m.isHello()) return;
         if (!m.isCmd()) return;
         long now = SystemClock.elapsedRealtime();
         if (isDuplicate(lastCmd, lastCmdAt, m, now)) return; // delivered twice: answered, not applied again
@@ -835,12 +854,13 @@ final class GarminLink {
         if (d == null || d.getStatus() != IQDevice.IQDeviceStatus.CONNECTED) return;
         if (Boolean.FALSE.equals(installed.get(id))) return;
         Lane lane = laneOf(id);
-        String key = contentKey(latest.state);
+        // What this device gets (its level, its ack), built now: the content key is of that message.
+        Map<String, Object> msg = outgoing(latest.state, ackFor(latest.state), WorkoutSession.watchAck(app, id), levels.of(id), System.currentTimeMillis());
+        String key = contentKey(msg, WorkoutWatch.anchorsOf(latest.state));
         if (!lane.want(key, force)) return;
         if (++sends == 0) sends = 1;
         final int token = sends;
         lane.begin(token, key, force, SystemClock.elapsedRealtime());
-        Map<String, Object> msg = outgoing(latest.state, ackFor(latest.state), System.currentTimeMillis());
         main.postDelayed(() -> onSent(id, token, false), SEND_TIMEOUT_MS);
         lane.issued(token, SystemClock.elapsedRealtime());
         try {
@@ -896,13 +916,29 @@ final class GarminLink {
         return sid instanceof String ? WatchMetrics.get(app).ackFor((String) sid) : null;
     }
 
-    /**
-     * What one send transmits (pure, GarminLinkTest): a copy of {@code state} with its clock keys
-     * ({@code ts el rl wt}) stamped at {@code now} from the state's anchors, and the heart-rate ack.
-     */
+    /** {@link #outgoing} for a device whose level is not known (no sync keys). */
     static Map<String, Object> outgoing(Map<String, Object> state, int[] ack, long now) {
+        return outgoing(state, ack, null, null, now);
+    }
+
+    /**
+     * What one send to one device transmits (pure, GarminLinkTest): a copy of {@code state} with
+     * its clock keys ({@code ts el rl wt}) stamped at {@code now} from the state's anchors, and the
+     * heart-rate ack. D38: a device at {@code level} ≥ {@link WorkoutWatch#SYNC_LEVEL} also gets
+     * {@code cy} (an idle state too) and its sync keys from {@code sync} ({@code aw aq ad}, and
+     * with a plan {@code tp tw tr}: WatchSync.put); a device below it, or of unknown level, gets
+     * the state without the v4 keys (WorkoutWatch.stripV4).
+     */
+    static Map<String, Object> outgoing(Map<String, Object> state, int[] ack, WatchSync.Ack sync, Integer level, long now) {
         Map<String, Object> m = new LinkedHashMap<>(state);
-        WorkoutWatch.stamp(m, WorkoutWatch.anchorsOf(state), now);
+        WorkoutWatch.Anchors a = WorkoutWatch.anchorsOf(state);
+        WorkoutWatch.stamp(m, a, now);
+        if (level == null || level < WorkoutWatch.SYNC_LEVEL) {
+            WorkoutWatch.stripV4(m);
+        } else {
+            m.put("cy", 1);
+            WatchSync.put(m, a != null ? a.startedAt : null, sync, now);
+        }
         return ack != null ? WorkoutWatch.withAck(m, ack[0], ack[1]) : m;
     }
 
@@ -920,6 +956,16 @@ final class GarminLink {
      * passing does not.
      */
     static String contentKey(Map<String, Object> state) {
+        return contentKey(state, WorkoutWatch.anchorsOf(state));
+    }
+
+    /**
+     * The key of a message built for one device ({@link #outgoing}: no anchors of its own) with the
+     * anchors {@code a} of the state it was built from. Its sync keys count: a new {@code aq},
+     * {@code aw} or {@code ad} is a change for that watch (each batch's answer is forced anyway;
+     * a deferred undo that ends needs no forced push).
+     */
+    static String contentKey(Map<String, Object> state, WorkoutWatch.Anchors a) {
         if (state == null) return null;
         StringBuilder b = new StringBuilder();
         for (String k : new TreeSet<>(state.keySet())) {
@@ -927,7 +973,6 @@ final class GarminLink {
             String v = String.valueOf(state.get(k));
             b.append(k).append('=').append(v.length()).append(':').append(v).append(';');
         }
-        WorkoutWatch.Anchors a = WorkoutWatch.anchorsOf(state);
         if (a != null) b.append('@').append(a.key());
         return b.toString();
     }

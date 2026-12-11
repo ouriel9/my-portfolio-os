@@ -9,6 +9,7 @@ import static org.junit.Assert.assertTrue;
 
 import com.garmin.android.connectiq.ConnectIQ;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import org.junit.Test;
@@ -507,5 +508,82 @@ public class GarminLinkTest {
         assertFalse(GarminLink.replyDue(GarminLink.REPLY_PACED, lane, lane.started, 50_000L + GarminLink.HR_REPLY_MS - 1));
         assertTrue(GarminLink.replyDue(GarminLink.REPLY_PACED, lane, lane.started, 50_000L + GarminLink.HR_REPLY_MS));
         assertEquals(15_000L, GarminLink.HR_REPLY_MS);
+    }
+
+    // ---- N2: sync v4 per device (D38, design §5.3, §5.6) -------------------------------------------
+
+    @Test
+    public void aMessageWithWsMakesTheWatchLevel4() {
+        GarminLink.Levels levels = new GarminLink.Levels();
+        levels.atLeast(11L, WorkoutWatch.SYNC_LEVEL);
+        assertEquals(Integer.valueOf(4), levels.of(11L));
+        assertEquals(Integer.valueOf(4), levels.last());
+        levels.onHello(22L, 5);
+        levels.atLeast(22L, WorkoutWatch.SYNC_LEVEL);
+        assertEquals("never lowered", Integer.valueOf(5), levels.of(22L));
+        assertEquals(GarminLink.REPLY, GarminLink.replyTo(msg("t", "cmd", "ws", 3, "cs", new ArrayList<>())));
+    }
+
+    @Test
+    public void eachDeviceGetsTheStateAtItsLevel() {
+        WorkoutMirror.Plan p = WorkoutMirrorTest.benchCurl(); // startedAt T0 - 600 000
+        WorkoutMirror m = WorkoutMirrorTest.started(p);
+        long t0 = WorkoutMirrorTest.T0;
+        m.press(WorkoutMirror.C_START, null, t0, WorkoutMirror.SRC_WATCH);
+        m.press(WorkoutMirror.C_FINISH, null, t0 + 30_000, WorkoutMirror.SRC_WATCH);
+        Map<String, Object> built = WorkoutWatch.state(p, m.state(), t0 + 60_000, 7);
+        assertTrue(built.containsKey("nn"));
+        WatchSync.Ack ack = new WatchSync.Ack(9, 4, 3, 12, t0, 50_000L, t0 + 59_000);
+        // level 4: cy, the anchors, and the sync keys stamped at the send
+        Map<String, Object> v4 = GarminLink.outgoing(built, new int[] {1, 10}, ack, 4, t0 + 61_000);
+        assertEquals(1, v4.get("cy"));
+        assertEquals(661_000, v4.get("tp"));
+        assertEquals(9, v4.get("aw"));
+        assertEquals(4, v4.get("aq"));
+        assertEquals(3, v4.get("ad"));
+        assertEquals(50_000, v4.get("tw"));
+        assertEquals(659_000, v4.get("tr"));
+        assertEquals(630_000, v4.get("ps"));
+        assertEquals(750_000, v4.get("re"));
+        assertTrue(v4.containsKey("nn"));
+        assertEquals(1, v4.get("hg"));
+        // before any v4 message the device has no ack: no aw / aq
+        Map<String, Object> noAck = GarminLink.outgoing(built, null, null, 4, t0 + 61_000);
+        assertFalse(noAck.containsKey("aw"));
+        assertEquals(661_000, noAck.get("tp"));
+        // level 3, or unknown: none of the v4 keys
+        for (Integer level : new Integer[] {3, 2, null}) {
+            Map<String, Object> v3 = GarminLink.outgoing(built, new int[] {1, 10}, ack, level, t0 + 61_000);
+            for (String k : WorkoutWatch.V4_KEYS) assertFalse(level + ": " + k, v3.containsKey(k));
+            assertEquals(1, v3.get("hg"));
+            assertEquals(89, v3.get("rl"));
+        }
+        // an idle state at level 4: cy and the acks, no session times
+        Map<String, Object> idle = GarminLink.outgoing(WorkoutWatch.idle(t0, 3), null, ack, 4, t0 + 61_000);
+        assertEquals(1, idle.get("cy"));
+        assertEquals(4, idle.get("aq"));
+        assertFalse(idle.containsKey("tp"));
+        assertFalse(idle.containsKey("tr"));
+    }
+
+    @Test
+    public void theAckCountsAsContentButItsClockKeysDoNot() {
+        WorkoutMirror.Plan p = WorkoutMirrorTest.benchCurl();
+        WorkoutMirror m = WorkoutMirrorTest.started(p);
+        long t0 = WorkoutMirrorTest.T0;
+        Map<String, Object> built = WorkoutWatch.state(p, m.state(), t0 + 1_000, 2);
+        WorkoutWatch.Anchors a = WorkoutWatch.anchorsOf(built);
+        WatchSync.Ack ack = new WatchSync.Ack(9, 4, 0, 0, t0, 50_000L, t0);
+        String k1 = GarminLink.contentKey(GarminLink.outgoing(built, null, ack, 4, t0 + 2_000), a);
+        WatchSync.Ack echoed = new WatchSync.Ack(9, 4, 0, 0, t0, 70_000L, t0 + 20_000);
+        assertEquals("time and the echo ride along", k1, GarminLink.contentKey(GarminLink.outgoing(built, null, echoed, 4, t0 + 22_000), a));
+        WatchSync.Ack next = new WatchSync.Ack(9, 5, 0, 0, t0, 50_000L, t0);
+        assertNotEquals("a new aq is news to that watch", k1, GarminLink.contentKey(GarminLink.outgoing(built, null, next, 4, t0 + 2_000), a));
+        WatchSync.Ack deferred = new WatchSync.Ack(9, 4, 4, 7, t0, 50_000L, t0);
+        assertNotEquals("so is ad, and its end", k1, GarminLink.contentKey(GarminLink.outgoing(built, null, deferred, 4, t0 + 2_000), a));
+        // the same state for a v3 watch: its key does not move with the ack
+        assertEquals(GarminLink.contentKey(GarminLink.outgoing(built, null, ack, 3, t0 + 2_000), a), GarminLink.contentKey(GarminLink.outgoing(built, null, next, 3, t0 + 2_000), a));
+        // the anchors still count: a moved phase start is a change
+        assertNotEquals(GarminLink.contentKey(built), GarminLink.contentKey(built, new WorkoutWatch.Anchors(1, 2, null, null, false)));
     }
 }
