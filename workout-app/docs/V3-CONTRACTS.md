@@ -467,6 +467,10 @@ the JS test fails when the file and the generator differ.
 - `log {sk}` → `{c: 'log', id}`; `nreps {v, sk}` → `{c: 'next', id, r: v}`. `sk` maps to a set id
   through the plan the phone holds; a key the plan does not know drops the command
   (`watchCommandToNative(msg, plan)`).
+- D38: `start {sk}` → `{c: 'start', id}` (a 3.0.x phone ignores `sk`). Sync v4 (§15):
+  `toWatchState(plan, snapshot, now, focus?)` returns `WatchStateV4` with `cy`, `ps`, `re`, `pu`, `nd`
+  and, given `focus`, `nn`; `NativeCommand` gains `wg: 1`, `uk: 'start'` and an `id` on `endRest`
+  (`nativeToEvent` maps them to the machine's TAP / LOG / UNDO / END_REST).
 
 ### 11.5 Settings (`@/core/repo`) and repository operations
 
@@ -604,11 +608,12 @@ Code: `garmin/source/` (watch), `android/.../WorkoutWatch.java`, `GarminLink.jav
 
 | Direction | Message | Notes |
 |---|---|---|
-| watch → phone | `{t:'hello', p:1, av:3}` | `av`: the watch app's level (3 = this build). The phone keeps it for `getGarminStatus().watchApp` |
-| watch → phone | `{t:'cmd', c:'log', rv, sk}` | START in REST or GO (one-tap map). The phone acts only while the cursor is on the set `sk` names |
+| watch → phone | `{t:'hello', p:1, av:3}` | `av`: the watch app's level (3 = this build; 4 with sync v4, §15). The phone keeps it per device (`GarminLink.Levels`); `getGarminStatus().watchApp` reports the watch heard last |
+| watch → phone | `{t:'cmd', c:'start', rv, sk}` | D38: START, a tap or LAP in READY, GO or REST (one-tap map). A 3.0.x phone ignores `sk` |
+| watch → phone | `{t:'cmd', c:'log', rv, sk}` | D38: done (START, a tap or LAP in WORKING) and the menu's "Set N already done" in READY, GO or REST. The phone acts only while the cursor is on the set `sk` names. A done on a set whose `sk` the watch does not know goes as `finish` without `sk` |
 | watch → phone | `{t:'cmd', c:'nreps', v, rv, sk}` | UP / DOWN on GO: the GO target's reps, absolute. A newer `nreps` replaces a queued one |
 | watch → phone | `{t:'cmd', c:'pause' \| 'resume', rv}` | auto pace only (`au` in the last state); the phone side is phase 4 |
-| watch → phone | `{t:'hr', p:1, sid, g, o, h[], e, kc?}` | every 5 s while nothing is in flight or queued and no button was pressed in the last 2 s; at most 120 samples (`0` = no reading); `o` = offset (s) of `h[0]` in segment `g`; `e` = ms since the segment began, at send |
+| watch → phone | `{t:'hr', p:1, sid, g, o, h[], e, kc?}` | every 5 s while nothing is in flight or queued and no button or menu press in the last 5 s (`HR_QUIET_MS`, D38); at most 120 samples (`0` = no reading); `o` = offset (s) of `h[0]` in segment `g`; `e` = ms since the segment began, at send |
 | watch → phone | `{t:'rec', p:1, sid, g, st, sp?, ss?, z?, partial?, err?, dur?, kc?, ha?, hm?, laps?}` | `st`: `started` (with `sp` / `ss` used and the 6 zone bounds `z`) / `saved` (with `dur` timer ms, `kc`, `ha`, `hm`, `laps`; `partial: true` when the app closed mid-workout) / `discarded` / `failed` (`err: 'create'`) |
 | phone → watch | `state` keys `sid`, `rec`, `hs`, `ak`, `wkg` | in every non-idle state from a v3 phone (V3-SPEC §5.2) |
 | phone → watch | `state` keys `hg`, `hn` | the store's acknowledgement for segment `hg`: offsets below `hn` are stored (exclusive end of the contiguous range) |
@@ -675,18 +680,22 @@ is in flight, and `hn` changed or 60 s passed since the last rewind. A new segme
 
 ### 13.4 The watch's buttons, menu and START hint
 
-- **Buttons:** `ButtonMap.cmd(button, phase, countdownOver, sd, ot, au)` (pure; every cell in
-  `tools/button-map.test.mjs`). With `ot`: START logs in REST and GO, starts the first set, ends a set
-  in WORKING, confirms the end in DONE; LAP (a short BACK) starts / ends a set; UP / DOWN are `reps`
-  in REST and `nreps` on GO. Without `ot`: the v2 map. With `au` (before DONE): START pause / resume,
+- **Buttons:** `ButtonMap.cmd(button, phase, countdownOver, ot, au)` (pure; every cell in
+  `tools/button-map.test.mjs`). With `ot` (D38): START and LAP (a short BACK) start the set in READY,
+  GO and REST (`A_START`) and mark it done in WORKING (`A_DONE`, 12); in DONE START confirms the end
+  and LAP shows the undo hint; no button returns `A_LOG` any more (the menu's "already done" does);
+  UP / DOWN are `reps` in REST and `nreps` on GO. The press table is V3-WORKOUT-UX §2.8. Without `ot`: the v2 map. With `au` (before DONE): START pause / resume,
   DOWN skip (`finish` in a hold, `start` in a countdown), BACK undo; UP's +10 s is phase 4.
-- **Menu (owner directive 2):** `MenuModel.items(active, phase, logged, au, paused, recording)`, in
-  order and only what applies: Undo last set (`sd > 0`), End rest (REST), Pause / Resume (`au`,
+- **Menu (owner directive 2):** `MenuModel.items(active, phase, logged, au, paused, recording, ot,
+  repsSet)`, in order and only what applies: Undo last set (`sd > 0`; in one-tap WORKING "Cancel set N",
+  `I_CANCEL_SET`, instead), "Set N already done" (`I_ALREADY_DONE`: one-tap READY, GO or REST on a set
+  counted in reps), End rest (REST), Pause / Resume (`au`,
   before DONE), End workout (one confirmation, then `end`; the recording is saved by the idle `ls` /
   `le`), Exit app (during a workout with the sub-label "The workout goes on on the phone"; while
   recording it asks "Exit? The recording so far is saved" first). Outside a workout: Exit app alone.
   Hold UP, hold BACK or touch and hold opens it in every state.
-- **START hint:** `MenuModel.startLabel(...)` names `ButtonMap.cmd(START, ...)`: Start / Done / End set /
+- **START hint:** `MenuModel.startLabel(...)` names `ButtonMap.cmd(START, ...)`: Start / Done (`A_DONE`,
+  drawn in the dim ink while `Session.startHintDim` holds the 3 s done guard) / End set (a v2 phone) /
   Finish / Pause / Resume (at most 8 characters, both languages), drawn in the accent colour inside the
   START arc at 30°. A menu sign (three lines, ≥ 18 px, secondary text colour) sits at 9 o'clock beside
   UP on every screen. Both are keep-out boxes: a text row that crosses one is narrowed on that side and
@@ -793,3 +802,278 @@ these rules; the requests are in `docs/v3-requests/focus-app.md`.
 - **Recorder (`ak: stretch`):** one lap per item (`sk / 100`), not per hold; the lap's `seconds` sums the
   item's holds. A cool-down is its own session (`sid`), so it records as its own short flexibility
   activity. Mobility and Quick 5 record as flexibility. No `rec: 1` (T1) records nothing.
+
+## 15. Watch sync v4 (D38; V3-WORKOUT-UX §2.8)
+
+The watch sends one cumulative, acknowledged list of presses; the phone applies each press once,
+back-dated to when it was pressed, bound to the set the watch showed and only in the phase it was meant
+for, and answers every batch at once. Phone states carry absolute anchors in phone session ms, which the
+watch converts with a clock offset bounded from both sides, so the two screens' timers agree within half a
+second. The watch takes the phone's state as the base and replays its unacknowledged presses on top, so a
+state the watch has already seen past cannot flip the screen back.
+
+**What is built.** Wave 1 (this build) and wave 2 (next):
+
+| Part | Wave 1 (built) | Wave 2 |
+|---|---|---|
+| JS (`src/native/workoutSession.ts`, `src/features/focus/`) | The machine's `wg`, `uk: 'start'` and End rest by `id` (§15.4); the v4 types, `WATCH_V4_KEYS`, `stripWatchV4`, `withWatchSync`, `watchAckOnMessage` / `watchAckOnSnapshot`, `isWatchEntry`, `watchEntryToNative` and `resolveWatchBatch`, the tested reference of §15.4–15.6; `toWatchState` adds `cy`, `ps`, `re`, `pu`, `nd` and `nn` (test-only, the reference for Java); the fixture's `pressesV4` and `watch` sections (§15.8) | the sim test (`watchCycle.sim.test.ts`) |
+| Phone Java (`GarminLink`, `WorkoutWatch`, `WorkoutSession`) | The send path of §15.7: the watch state goes out first on every change, stamped at send; older states dropped by `rv`; retries; a 6 s send timeout; unchanged states skipped; the heartbeat after the last delivery; the level per device (`GarminLink.Levels`, set by hello); every watch message answered | `WorkoutMirror` `wg` / `uk` / End rest by id and `afterDone`; the v4 keys and `nn` in `WorkoutWatch.state`; parsing `cs`; `WatchAck` and `pressWatchBatch` with back-dating; the deferred undo (`ad`); `outgoing` per device (strip the v4 keys below level 4, add `aw/aq/ad/tw/tr/tp`); `WorkoutWatchSyncTest` replaying the fixture |
+| Watch (`garmin/source`) | D38 on the legacy path (§15.9); the pure modules `Clock.mc`, `Sync.mc` and `Cycle.mc` with their Node tests, not yet called by Session | `Protocol.mc` v4 builders and `APP_LEVEL` 4; `ws`, `t0`; the v4 branches of `Session.press` / `applyState` through Sync and Cycle; the `cs` slot in Link; persistence (`syncP`); the Recorder gate (`syncBusy`); the `syncLate` dot; auto pace through `cs` |
+
+Until both sides have wave 2 no phone sends `cy`, so every watch runs the legacy path (§15.9).
+
+### 15.1 Versions and detection
+
+- **`p` stays 1** (`Proto.VERSION`): a 3.0.x phone answers another `p` with WATCH_OLD / PHONE_OLD. The
+  watch app level `Proto.APP_LEVEL` goes from 3 to **4** (`WATCH_SYNC_LEVEL`).
+- **The phone keeps a level per device** (`GarminLink.Levels`, wave 1). A hello sets the device's level to
+  its `av`; wave 2: any message carrying `ws` sets it to at least 4, so a lost hello does not matter.
+- The phone sends the v4 keys (§15.3) only to devices at level ≥ 4. For an older device it strips
+  `WATCH_V4_KEYS` = `cy aw aq ad tp tw tr ps re pu nn`, and `nd` when the state has no `au` (auto pace
+  already sends `nd` to every watch, §14.3), so a 3.0.x watch receives exactly what it did.
+- **The watch's mode follows the last state it received:** `cy` ≥ 1 → v4; no `cy` → legacy (§15.9); no
+  state yet in this run → presses are kept in the Sync list but not sent until the first state decides.
+  If that state is legacy, the pending entries become legacy `cmd` messages, oldest first.
+
+| Watch | Phone | Result |
+|---|---|---|
+| 4 | v4 | the full design |
+| 4 | 3.0.x, or wave 1 | legacy (§15.9): D38 with the watch's guards and haptics, the degraded rest, the expectation guard |
+| 3.0.x | v4 | today's protocol, plus the send path of §15.7 |
+| v2 (no `ot`) | any | the v2 map |
+
+### 15.2 Watch → phone
+
+All messages keep `t` and `p: 1`.
+
+| Message | Keys |
+|---|---|
+| `hello` | `{t:'hello', p:1, av:4, ws, t0}` |
+| `cmd` (v4) | `{t:'cmd', p:1, ws, t0, rv, sid, cs:[E, ...]}` |
+| `hr`, `rec` | the existing keys, plus `ws` and `t0` |
+| `bye` | unchanged |
+| `cmd` (legacy) | as today (`Proto.cmd` / `Proto.cmdSk`); D38's `start` also carries `sk`, which a 3.0.x phone ignores |
+
+- `ws` (Number): the watch run id, `(Time.now().value() % 1000000) * 1000 + (System.getTimer() % 1000 +
+  1000) % 1000` at app start (no `Math.rand`, below 2^31), restored with any pending entries (§15.6).
+- `t0` (Number): the watch's `System.getTimer()` at **transmit**, stamped by Link on every message that has
+  the key, retries included.
+- `rv`: the last phone `rv` the watch saw (logs and legacy). `sid`: the phone session the presses were made
+  on; the pending list is cleared when it changes, so every entry of one message shares it.
+- `cs`: at most **16** entries (`WATCH_CS_MAX`), oldest first, every entry not yet acknowledged.
+
+Entry `E = [q, c, sk, v, pt, x, pl]` (`WatchEntry`):
+
+| Index | Field | Type | Meaning |
+|---|---|---|---|
+| 0 | `q` | Number ≥ 1 | sequence within `ws`, +1 per entry |
+| 1 | `c` | String | `start`, `log`, `reps`, `nreps`, `skip`, `undo`, `pause`, `resume`, `hold`, `ae`, `as`, and `finish` (auto pace's skip in a hold only; manual pace never sends it) |
+| 2 | `sk` | Number | the stepKey of the cursor set **shown on the watch** at the press; −1 = "the cursor" (degraded) |
+| 3 | `v` | Number | the absolute value for `reps` / `nreps`, the new total seconds for `hold`; otherwise 0 |
+| 4 | `pt` | Number | press time in phone session ms (`pl + offD`, not clamped); **−1 only** when the watch has no clock estimate (a slightly slow watch clock can give a real negative `pt` near the start) |
+| 5 | `x` | String | undo: `'l'` the logged set, `'s'` the started set; `hold`: the phase `'w'` / `'r'`; otherwise `''` |
+| 6 | `pl` | Number | press time on the watch (`System.getTimer()`) |
+
+### 15.3 Phone → watch
+
+Every legacy state key stays. `ts`, `el`, `rl` and `wt` are **restamped at send** (wave 1,
+`WorkoutWatch.stamp` with the state's `Anchors`), so every watch benefits. New keys, only to devices at
+level ≥ 4 (`WatchStateV4`):
+
+| Key | When present | Meaning |
+|---|---|---|
+| `cy` | every v4 state | `1`: the phone speaks sync v4 |
+| `aw` | once this device has sent a v4 message | the `ws` that `aq` and `ad` refer to |
+| `aq` | with `aw` | every entry of `aw` with `q ≤ aq` is handled (applied or rejected) and in this state, except a deferred undo |
+| `ad` | while an undo is deferred | the `q` of an undo the phone accepted but JS must still apply |
+| `tp` | when there is a plan | phone session ms at send (`now − plan.startedAt`), stamped in GarminLink |
+| `tw`, `tr` | once a message from `aw` was received in this plan | echo: the last `t0` received from `aw`, and its receipt time in session ms |
+| `ps` | a cursor set, not DONE | the phase start, session ms |
+| `re` | REST with `restEndsAt` | the rest end, session ms |
+| `pu` | auto pace, paused | the pause, session ms |
+| `nd` | manual READY, GO or REST on a timed cursor set | the cursor set's seconds |
+| `nn` | manual pace, READY, REST or WORKING | the preview of the state after the cursor set is done |
+
+`nn` (`WatchNextPreview`) is `{sk, ex, sn, sc, en, w, nr, nx, mm, rl, nd}`, or `{ph: 'done'}` when the
+cursor set is the last one. The phone builds it by running its own logic on a copy (JS: the reducer, TAP
+if not working, then TAP; Java: `WorkoutMirror.afterDone`, the same code as `finishLogged`), then the
+watch state of the copy; `rl` is the rest after the cursor set (0: GO at once). Nothing is
+reimplemented. The watch fills in the rest of the predicted REST from its own record: `gn` = its `sn`,
+`r` = its `r`, `sd + 1`, `ps` = the press, `re = ps + rl·1000`. `pr` is not predicted.
+
+### 15.4 How the phone resolves entries (`resolveWatchBatch`; Java `WorkoutSession.pressWatchBatch`)
+
+One LOCK, one `refreshLocked`, one **forced** reply to that device, even when every entry was a duplicate
+or rejected. Entries are taken in ascending `q`; each `q` at most once, also when it repeats inside one
+message; any `q ≤ ack.lastQ` is skipped. After every entry `ack.lastQ = q`.
+
+- A message whose `sid` is not the plan's: every entry is **rejected** and still acknowledged.
+- `id(sk)` = `setIdForStepKey(plan, sk)` (the plan's steps); "the cursor" is the snapshot's cursor set.
+- Every applied command is marked `wg: 1`: the watch enforced the guards on its own screen, so JS and the
+  mirror skip `SET_GUARD_MS`, `START_GUARD_MS`, `LOG_GUARD_MS`, the end guard and `UNDO_GUARD_MS` for it.
+  The set binding and the phase checks stay; a legacy watch sends no `wg`, and its guards stay as before.
+
+| `c` | `x` | Valid when | Applied as |
+|---|---|---|---|
+| start | | `sk ≠ −1`, `id(sk)` = cursor, phase READY or REST | `start {id}` (`TAP`) |
+| start | | `sk = −1`, phase READY or REST | `start {id: cursor}` |
+| log | | `sk ≠ −1`, `id(sk)` = cursor, phase READY, REST or WORKING | `log {id, r: v > 0 ? v : none}`; from READY / REST the one-step start + log |
+| log | | `sk = −1`, phase WORKING | `log {id: cursor}` |
+| reps | | phase REST, `id(sk)` = cursor, a logged set | `reps {id: logged, v}` |
+| nreps | | `id(sk)` = cursor, `v ≥ 0` | `next {id, r: v}` |
+| skip | | phase REST, `id(sk)` = cursor | `endRest {id}`: a no-op unless the cursor is that set (new) |
+| undo | `l` | phase REST, `id(sk)` = cursor, a logged set | `undo {id: logged}` |
+| undo | `l` | `sk = −1`, phase DONE | the plain `undo` (the DONE screen has no set) |
+| undo | `s` | phase WORKING, `id(sk)` = cursor | `undo {id, uk: 'start'}`: Cancel set; undoes only that set's start entry when it logged nothing, and the old rest resumes (new) |
+| finish | | phase WORKING, `id(sk)` = cursor | `finish {id}` |
+| pause, resume | | `id(sk)` = cursor | as today |
+| hold | | `id(sk)` = cursor, `v ≥ 1` | `setHold {id, v, ph: x}` |
+| ae, as | | `id(sk)` = cursor | `autoEnd` / `autoStart {id}` |
+| anything else | | an unknown set, another set, or the wrong phase | **rejected**: nothing applied, still acknowledged |
+
+**The deferred undo.** A valid undo can leave the native state unchanged, because the last JS snapshot
+cleared the native undo stack. Then `ack.dq = q`, `ack.dseq` = its command's seq, and the state carries
+`ad = q`; once a JS snapshot with `nativeSeq ≥ dseq` is accepted, `dq` is cleared and that device gets a
+forced push (`watchAckOnSnapshot`).
+
+### 15.5 Back-dating
+
+For entry `i` of a message received at epoch `R`, with the message's `t0` and `startedAt = plan.startedAt`:
+
+```
+age_i   = t0 missing ? 0 : max(0, (t0 − pl_i) as a 32-bit difference)   // Java: Math.max(0, (int) (t0 − pl))
+hi_i    = R − age_i                       // the press cannot be later than this
+lo_i    = hi_i − 15000                    // up to 15 s of transit and queues (WATCH_TRANSIT_MAX_MS)
+raw_i   = pt_i ≠ −1 ? startedAt + pt_i : hi_i
+over    = max(0, max over the new valid entries of (raw_i − R))   // one shift keeps the gaps between presses
+floor_i = max(phaseStartedAt, lastLogAt ?? 0, ack.lastAt, startedAt)   // read after entry i−1 is applied
+at_i    = max(max(lo_i, floor_i), min(raw_i − over, hi_i))   // the lower bound wins: never before floor
+```
+
+- `ack.lastAt = at_i` after each applied entry, so the times of watch commands never go back.
+- `touchedAt` stays the receipt time `R`.
+- No command is dated after its receipt; a clamp that squeezes two presses closer cannot reject one,
+  because `wg` skips the phone's guards.
+
+### 15.6 Acks and duplicates
+
+- **`WatchAck`**, per device id, persisted (Java: SharedPreferences `watchAck.<id>` with `apply()`):
+  `{ws, lastQ, dq, dseq, lastAt, echoT0, echoAt}`. A different `ws` resets `lastQ`, `dq` and `dseq`;
+  every message with `t0` updates the echo (`watchAckOnMessage`).
+- A `cmd` with `cs` bypasses `isDuplicate`: the list repeats entries by design and `lastQ` decides.
+- Re-applying is safe anyway: a start is phase-checked; log, undo and skip are bound to the set, and the
+  cursor has moved on after the first time; reps and nreps carry absolute values. Persisting the ack is
+  defence in depth.
+- The watch (`Sync`): `reps`, `nreps` and `hold` replace their own pending entry with a **new** `q`; at 16
+  pending entries a press is refused (nope, "Phone not connected"); `ack(aq)` runs only when `aw == ws`
+  and keeps the entries with `q > aq`; a `sid` change clears the list; while entries wait and no state
+  advanced `aq`, the list is resent after 1, 2, 4 s, then every 5 s, each time built afresh, and a new
+  press sends at once. Undo: none → sent → deferred (`ad == undoQ`) → resolved (`aq ≥ undoQ`,
+  `ad != undoQ`), blocking cycle presses for at most 10 s. `Session.appStopping` stores
+  `[ws, nextQ, sid, p]` under `syncP` when entries wait, and the next start restores and resends them
+  with the same `ws`.
+
+### 15.7 The phone's send path (built in wave 1, for every watch)
+
+- `WorkoutSession.refreshLocked` calls `h.watch(...)` right after the `rv` bump and the prefs write,
+  before the alarm, the card, the service and the media.
+- `GarminLink.onSessionChanged` runs inline on the main thread (posted otherwise); every path (session
+  change, hello, heartbeat, reply) goes through `Latest.offer`, which drops a state with an older `rv`
+  and accepts an equal one.
+- **At send** each state is copied, stamped (`WorkoutWatch.stamp`: `ts`, `el`, `rl`, `wt` from the
+  anchors, with the same helpers as `state()`), and given the HR ack. One message is in flight per
+  device. A failed send is retried twice, 500 ms apart, unless a newer state waits, which goes instead
+  with its own tries. `SEND_TIMEOUT_MS` = 6 000 ms, enforced by a timer. The SDK reports a send's status
+  without saying which send it is about, so each status is credited to the oldest send still owed one;
+  a status missing after `STATUS_LOST_MS` = 20 000 ms is given up. A forced send survives the wait and
+  the retries.
+- **Content suppression:** a non-forced state whose content equals the last one delivered to that
+  device is not sent. The content ignores `CLOCK_KEYS` (`ts el rl wt rv tp tw tr hg hn`) but includes
+  the state's anchors, so time passing is not a change and a moved rest end is.
+- **Heartbeat:** forced, per device, `HEARTBEAT_MS` = 30 s after the last delivery or the last heartbeat
+  attempt.
+- **Replies:** a command (applied, rejected, an unknown `sk`, a duplicate), a hello and a `rec` are
+  answered with a forced state, unless a send to that device started while the message was handled (the
+  press's own refresh is then the answer); an `hr` batch is answered at most every `HR_REPLY_MS` = 15 s,
+  and only when nothing else went to that watch meanwhile; `bye` gets nothing. A device reconnect and
+  the app-info answer are forced too.
+
+### 15.8 The shared fixture (`liveView.json`)
+
+`liveViewCases.ts` generates two new sections (`UPDATE_FIXTURES=1 npx vitest run
+src/features/focus/liveView.test.ts`):
+
+- `pressesV4`: four press cases for `wg` (a done 1 s after its start is accepted), Cancel set
+  (`uk: 'start'`, back to the old rest) and End rest naming another set or the cursor. Kept apart from
+  `presses`, which the existing `WorkoutLiveViewTest` replays, until the mirror learns them (wave 2).
+- `watch`: `{about, constants, cases}`, 30 cases: WC1–WC25 (WC24 as WC24a and WC24b) plus WC20b,
+  WC22b, WC25b and WC25c. Each case gives the plan and the phone history, the watch's presses (`b`, `at` in watch ms) with
+  the clock offset `off`, the state the phone sent before them, and expects the exact `cs` entries
+  (`sent`), the refused presses (`blocked`), the watch's predicted record (`display`), the phone's state
+  after the batch (`phone_after`) and whether the watch buzzes (`override`). JS checks `display ⊆
+  phone_after` on the predicted keys (with `ps` / `re` within the case's `gap`) except the cases it lists
+  as not confirmed; Java (wave 2) replays every case that is not `phoneOnly` or `legacy` through
+  `pressWatchBatch`; the watch's pure modules (wave 2) replay them through Node. The shape is documented
+  at the top of `liveViewCases.ts`.
+
+### 15.9 The watch in wave 1: D38 on the legacy path
+
+- START / LAP / tap send `start {sk}` from READY, GO and REST and `log {sk}` from WORKING; a done on a
+  set started on the degraded rest (`sk` unknown) sends `finish` without `sk`. The menu's "already done"
+  sends `log {sk}`; "Cancel set" and Undo send the plain `undo` (not resent after a timeout: a second
+  plain undo would undo a second step).
+- Done predicts the **degraded rest** (the countdown "--", "Next set"). The **expectation guard**
+  (`EXPECT_MS` = 8 000 ms) ignores states that predate a press, then sends one hello and lets a
+  contradicting state win with the override haptic.
+- The link (`Link.mc`) sends the next message when a transmit completes; a start, log, finish, skip or
+  end is retried after 0.7, 1.4, 2.8 s, then every 5 s, for up to 30 s (`CYCLE_MAX_MS`; wave 2 lifts this
+  cap for v4, where the phone bounds the age), and never evicted; a log or finish goes out at least
+  2.2 s after the last start or log the phone received (`LOG_GAP_MS`); a hello is dropped while a press
+  is queued or in flight and replaces a queued hello; `hasRoom()` false refuses a press with "Phone not
+  connected". `HR_QUIET_MS` is 5 000 ms.
+- `tools/session.test.mjs` and `tools/link.test.mjs` run `Session.mc` and `Link.mc` as JavaScript
+  (`tools/mc-class.mjs`, `tools/watch-sim.mjs`) and are part of `tools/check.mjs`.
+
+### 15.10 The watch's pure modules (built in wave 1)
+
+`source/Clock.mc`, `Sync.mc` and `Cycle.mc` follow the pure-module rules that `tools/mc-module.mjs`
+enforces (no `and` / `or` / `has` / `instanceof` / `new`, no method calls but `.add`, `.size()` and
+other modules' functions, numbers only, dictionaries built key by key), so `tools/clock.test.mjs`,
+`sync.test.mjs` and `cycle.test.mjs` run them in Node from `check.mjs`.
+
+- **Clock** `c = [hasL, L, lAt, hasU, U, uAt, hasD, offD, dAt]`: on a state with `tp` received at `t3`,
+  `L = max(L − drift, tp − t3)`; with this run's echo, `U = min(U + drift, tr − tw)`; drift is 100 ppm
+  (`div(dt, 10000)`); L > U (the phone's clock jumped) restarts the bounds. The estimate is the midpoint
+  (`L + div(U − L, 2)`), or L + 500 ms without U. The screen's offset slews toward it by at most 100 ms a
+  second and jumps past 1.5 s. `pressTime(c, pl) = pl + offD`, the same offset the screen uses, or −1
+  while the clock is unknown. All comparisons are by difference, so they survive the timer's wrap.
+- **Sync**: the entry list of §15.6 with numeric `c` / `x` codes (`C_*`, `X_*`); `Protocol.mc` maps
+  them to strings (wave 2).
+- **Cycle**: the display record (the state's keys, `ph` as a code, `rk` "rest known"), the guards
+  (`G_BUSY`, `G_EARLY` at 3 000 ms for done and 2 000 ms for a start or "already done" from a rest), the
+  predictions (start; done from `nn`, DONE, or the degraded rest; "already done" as start + log, or only
+  the hold's start on a timed set; reps, nreps in every phase of its set, End rest only while the
+  countdown runs, pause / resume), `replay(base, pending)` (idempotent), `key(d)` for the order
+  invariant and `moved(a, b)` for the override (phase and sets done, and the set only when both records
+  know it).
+
+### 15.11 Examples
+
+The watch, in REST before set b1 (stepKey 1), presses START, then done 34 s later:
+
+```
+{"t":"cmd","p":1,"ws":482113907,"t0":5034120,"rv":57,"sid":"s-9f2",
+ "cs":[[12,"start",1,0,60000,"",4998120],[13,"log",1,0,94000,"",5032120]]}
+```
+
+The phone's forced reply, abridged:
+
+```
+{"t":"state","p":1,"ph":"rest","sk":2,"sn":2,"sc":4,"en":1,"gn":1,"r":8,"rl":120,...,
+ "cy":1,"aw":482113907,"aq":13,"tp":95812,"tw":5034120,"tr":95790,
+ "ps":94000,"re":214000,"nn":{"sk":3,"ex":"Bench","sn":3,"sc":4,"en":1,"w":"80 kg","nr":8,"nx":"...","rl":120}}
+```
+
+On the watch the start showed WORKING b1 at once (`ps` 60 000), the done showed REST b2 from `nn` at
+once (`ps` 94 000, `re` 214 000); the reply has `aq` 13 and the same phase, set and sets done, so nothing
+on the screen changes and nothing buzzes.
