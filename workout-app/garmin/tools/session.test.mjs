@@ -117,9 +117,12 @@ t.test('REST menu: "Set 2 already done" logs the set', () => {
   t.eq('log sent, done felt', [x.sentCmds(), x.vibs()], [['log:1'], ['done']])
 })
 
-t.test('WORKING menu with a 3.0.x phone: no "Cancel set" (it needs sync v4)', () => {
+t.test('WORKING menu: "Cancel set 2" sends a plain undo', () => {
   const x = makeSim().deliver().state(working({ el: 20 })).clear()
-  t.eq('menu', x.menu()[0], 'End workout')
+  t.eq('menu', x.menu()[0], 'Cancel set 2')
+  x.s.menuAction(x.MenuModel.I_CANCEL_SET)
+  x.deliver()
+  t.eq('undo sent', [x.sentCmds(), x.toast()], [['undo'], 'Undoing...'])
 })
 
 t.test('a menu item for a phase that has passed does nothing', () => {
@@ -170,6 +173,8 @@ t.test('a start and a done made on the guessed rest never show set 0', () => {
   x.deliver()
   x.wait(3100)
   t.eq('the set is going, its start names no set (sk -1)', [x.sentCmds(), x.s.phase], [['log:1', 'start:-1'], x.P.PH_WORKING])
+  const menu = x.menu()
+  t.ok('menu: "Cancel set" without a number', menu[0] === 'Cancel set', JSON.stringify(menu))
   x.press('B_START') // done again, still no state from the phone
   t.ok('toast: "Set done" without a number', x.toast() === 'Set done', JSON.stringify(x.toast()))
 })

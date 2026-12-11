@@ -2007,9 +2007,7 @@ class Session {
         var ids = MenuModel.items(isActive(), phase, setsDone > 0, autoPace, paused, recording(),
             oneTap, stepKey != null && goReps() != null);
         for (var i = 0; i < ids.size(); i++) {
-            if (_v4 || ids[i] != MenuModel.I_CANCEL_SET) { // Cancel set needs a sync v4 phone
-                menu.addItem(menuItem(ids[i]));
-            }
+            menu.addItem(menuItem(ids[i]));
         }
         WatchUi.pushView(menu, new MenuDelegate(self), WatchUi.SLIDE_UP);
     }
