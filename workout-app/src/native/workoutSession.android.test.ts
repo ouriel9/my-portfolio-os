@@ -130,6 +130,25 @@ describe('parseCommands', () => {
     expect('ph' in out[2]).toBe(false)
   })
 
+  it('keeps the D38 marks of a watch command: wg (the watch met the guards) and uk (Cancel set)', () => {
+    // WorkoutSessionJson.command writes them into the queue; dropping them here would make JS
+    // replay the watch's press with the phone's guards, or Cancel set as an undo of a log.
+    expect(sessionJsonJava).toContain('if (c.wg) o.put("wg", 1);')
+    expect(sessionJsonJava).toContain('if (c.uk != null) o.put("uk", c.uk);')
+    const out = parseCommands([
+      { c: 'log', id: 'b2', wg: 1, at: 10, seq: 1, source: 'watch' },
+      { c: 'undo', id: 'b3', uk: 'start', wg: 1, at: 11, seq: 2, source: 'watch' },
+      { c: 'start', id: 'b3', wg: true, at: 12, seq: 3, source: 'watch' }, // not 1: dropped
+      { c: 'undo', id: 'b3', uk: 'log', at: 13, seq: 4, source: 'watch' }, // not 'start': dropped
+    ])
+    expect(out).toEqual([
+      { c: 'log', id: 'b2', wg: 1, at: 10, seq: 1, source: 'watch' },
+      { c: 'undo', id: 'b3', uk: 'start', wg: 1, at: 11, seq: 2, source: 'watch' },
+      { c: 'start', id: 'b3', at: 12, seq: 3, source: 'watch' },
+      { c: 'undo', id: 'b3', at: 13, seq: 4, source: 'watch' },
+    ])
+  })
+
   it('anything that is not an array is no commands', () => {
     expect(parseCommands(undefined)).toEqual([])
     expect(parseCommands({ c: 'start' })).toEqual([])
