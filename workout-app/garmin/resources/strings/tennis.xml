@@ -1,0 +1,111 @@
+<strings>
+    <!-- Tennis on the watch (TennisTxt, loaded on first use). The Hebrew file has the same ids. -->
+    <string id="TnTitle">Tennis</string>
+    <string id="TnWhoServes">Who serves first?</string>
+    <string id="TnMe">Me</string>
+    <string id="TnOpp">Opponent</string>
+    <string id="TnUs">Us</string>
+    <string id="TnThem">Them</string>
+    <!-- "to <who>": after a set, an undo, an advantage. -->
+    <string id="TnToMe">to me</string>
+    <string id="TnToOpp">to opponent</string>
+    <string id="TnToUs">to us</string>
+    <string id="TnToThem">to them</string>
+    <string id="TnVibeOff">Vibration is off</string>
+    <string id="TnChangeFormat">Change format</string>
+
+    <!-- The format: the setup summary and the format list. -->
+    <string id="TnFormat">Format</string>
+    <string id="TnBestOf3">Best of 3</string>
+    <string id="TnOneSet">One set</string>
+    <string id="TnAd">Ad</string>
+    <string id="TnNoAd">No-ad</string>
+    <string id="TnTbAt">Tiebreak at 6-6</string>
+    <string id="TnNoTb">No tiebreak</string>
+    <string id="TnMtbTo">Match TB to 10</string>
+    <string id="TnFullThird">Full third set</string>
+    <string id="TnSingles">Singles</string>
+    <string id="TnDoubles">Doubles</string>
+    <string id="TnRowSets">Sets</string>
+    <string id="TnRowScoring">Scoring</string>
+    <string id="TnRowTb">Tiebreak</string>
+    <string id="TnRowFinal">Deciding set</string>
+    <string id="TnRowType">Type</string>
+    <string id="TnRowWrist">Watch on</string>
+    <string id="TnYes">Yes</string>
+    <string id="TnNo">No</string>
+    <string id="TnFinalTb">TB to 10</string>
+    <string id="TnFinalFull">Full set</string>
+    <string id="TnLeftWrist">Left</string>
+    <string id="TnRightWrist">Right</string>
+    <string id="TnChange">Change</string>
+
+    <!-- Play. "#" stands for a word or a number. -->
+    <string id="TnServeFmt">Serve: #</string>
+    <string id="TnServeDblFmt">Serve: #</string>
+    <string id="TnSideRight">right</string>
+    <string id="TnSideLeft">left</string>
+    <string id="TnSideChoice">receiver's choice</string>
+    <string id="TnUndid">Undid point</string>
+    <string id="TnUndidSwap">Undid server switch</string>
+    <string id="TnSetFmt">Set #</string>
+    <string id="TnChangeEnds">Change ends</string>
+    <string id="TnMatchPoint">Match point</string>
+    <string id="TnSetPoint">Set point</string>
+    <string id="TnDeciding">Deciding point</string>
+    <string id="TnAdvantage">Advantage</string>
+    <string id="TnDeuce">Deuce</string>
+    <string id="TnTb7">Tiebreak · to 7</string>
+    <string id="TnTb10">Match tiebreak · to 10</string>
+    <string id="TnSwapped">Server switched</string>
+    <string id="TnKmMe">My point</string>
+    <string id="TnKmUs">Our point</string>
+    <string id="TnKmOpp">Their point</string>
+    <string id="TnKmThem">Their point</string>
+    <string id="TnKmUndo">Undo</string>
+    <string id="TnKmMenu">Hold: menu</string>
+    <string id="TnTouchOff">Touch is off in a match</string>
+
+    <!-- The match menu and its confirmations. -->
+    <string id="TnMnBack">Back to match</string>
+    <string id="TnMnSwap">Switch server</string>
+    <string id="TnMnPause">Pause</string>
+    <string id="TnMnKeys">Keys</string>
+    <string id="TnMnEnd">End match</string>
+    <string id="TnMnDelete">Delete match</string>
+    <string id="TnCfEnd">End the match?</string>
+    <string id="TnCfEndAct">End</string>
+    <string id="TnCfDelete">Delete the match?</string>
+    <string id="TnCfDeleteSub">The recording is not kept</string>
+    <string id="TnCfDeleteAct">Delete</string>
+
+    <string id="TnPaused">Paused</string>
+    <string id="TnStillRec">Still recording</string>
+    <string id="TnResume">Resume</string>
+
+    <!-- The result and after it. -->
+    <string id="TnWon">Won</string>
+    <string id="TnLost">Lost</string>
+    <string id="TnUnfinished">Not finished</string>
+    <string id="TnResult">Result</string>
+    <string id="TnSave">Save</string>
+    <string id="TnKcal">kcal</string>
+    <string id="TnSavedWatch">Saved on the watch</string>
+    <string id="TnSaveFailed">Recording not saved</string>
+    <string id="TnScoreKept">The score still goes to the phone</string>
+    <string id="TnSending">Sending to the phone…</string>
+    <string id="TnOnPhone">On the phone</string>
+    <string id="TnSyncLater">Syncs when the phone connects</string>
+    <string id="TnOpenPhone">Open Spotter on the phone</string>
+    <string id="TnFinish">Done</string>
+
+    <!-- After the app was closed mid-match; the recording could not start. -->
+    <string id="TnSavedMatch">Match saved on the watch</string>
+    <string id="TnContinue">Continue</string>
+    <string id="TnEndSave">End and save</string>
+    <string id="TnDelete">Delete</string>
+    <string id="TnCantRecord">Can't record</string>
+    <string id="TnNoRecOk">Scoring works without it</string>
+    <string id="TnNoRec">Score anyway</string>
+    <string id="TnBootBad">Saved match not loaded</string>
+</strings>

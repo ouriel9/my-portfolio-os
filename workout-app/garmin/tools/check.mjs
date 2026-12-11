@@ -93,7 +93,7 @@ const VERIFIED_API = new Set([
   'UserProfile.HR_ZONE_SPORT_GENERIC', 'UserProfile.getHeartRateZones',
   'WatchUi.BehaviorDelegate', 'WatchUi.CONFIRM_YES', 'WatchUi.ClickEvent', 'WatchUi.Confirm',
   'WatchUi.Confirmation', 'WatchUi.ConfirmationDelegate', 'WatchUi.InputDelegates',
-  'WatchUi.KEY_DOWN', 'WatchUi.KEY_ESC', 'WatchUi.KEY_UP', 'WatchUi.KeyEvent', 'WatchUi.Menu2',
+  'WatchUi.KEY_DOWN', 'WatchUi.KEY_ENTER', 'WatchUi.KEY_ESC', 'WatchUi.KEY_UP', 'WatchUi.KeyEvent', 'WatchUi.Menu2',
   'WatchUi.Menu2InputDelegate',
   'WatchUi.MenuItem', 'WatchUi.SLIDE_DOWN', 'WatchUi.SLIDE_IMMEDIATE', 'WatchUi.SLIDE_UP',
   'WatchUi.SwipeEvent', 'WatchUi.View', 'WatchUi.Views', 'WatchUi.loadResource',
