@@ -190,6 +190,8 @@ class GallerySteps {
     private var _kind as String = "";
     private var _ec as Number = 6;
     private var _total as Number = 18;
+    private var _peak as Number = 0;      // the most memory in use at a shot, in bytes
+    private var _peakAt as String = "";
 
     function initialize(s as Session, link as Link) {
         _s = s;
@@ -208,6 +210,8 @@ class GallerySteps {
         if (_i >= _steps.size()) {
             closeTop();
             endRecording();
+            var st = System.getSystemStats();
+            System.println("MEMORY peak " + _peak.toString() + " of " + st.totalMemory.toString() + " at " + _peakAt);
             System.println("GALLERY END");
             System.exit();
             return;
@@ -224,6 +228,11 @@ class GallerySteps {
 
     function onShot() as Void {
         System.println("SHOT " + _name + " " + System.getTimer().toString());
+        var st = System.getSystemStats();
+        if (st.usedMemory > _peak) {
+            _peak = st.usedMemory;
+            _peakAt = _name;
+        }
         _timer.start(method(:onStep), AFTER_MS, false);
     }
 

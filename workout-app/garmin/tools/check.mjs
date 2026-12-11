@@ -95,7 +95,7 @@ const VERIFIED_API = new Set([
   'Sensor.setEnabledSensors',
   'System.exit', 'System.getDeviceSettings', 'System.getTimer',
   // The screenshot gallery only (source/Gallery.mc, :gallery; not in the app's build).
-  'System.println', 'WatchUi.getCurrentView',
+  'System.println', 'WatchUi.getCurrentView', 'System.getSystemStats',
   'Time.now',
   'Timer.Timer',
   'UserProfile.HR_ZONE_SPORT_GENERIC', 'UserProfile.getHeartRateZones',
@@ -124,6 +124,7 @@ const TOYBOX_MEMBERS = {
   'WatchUi.Menu2': ['addItem', 'setFocus'],
   'Timer.Timer': ['start', 'stop'],
   'System.DeviceSettings': ['phoneConnected', 'tonesOn', 'vibrateOn'],
+  'System.Stats': ['freeMemory', 'totalMemory', 'usedMemory'],
   'Communications.PhoneAppMessage': ['data'],
   'Time.Moment': ['value'],
   'ActivityRecording.Session': ['addLap', 'createField', 'discard', 'isRecording', 'save', 'start', 'stop'],
@@ -141,6 +142,7 @@ const TOYBOX_CHAINS = [
 // Locals whose Toybox type comes from the call that makes them.
 const TOYBOX_RESULTS = [
   [/\bvar\s+(\w+)\s*=\s*System\.getDeviceSettings\(\s*\)\s*;/g, 'System.DeviceSettings'],
+  [/\bvar\s+(\w+)\s*=\s*System\.getSystemStats\(\s*\)\s*;/g, 'System.Stats'],
   [/\bvar\s+(\w+)\s*=\s*Activity\.getActivityInfo\(\s*\)\s*;/g, 'Activity.Info'],
   [/\bvar\s+(\w+)\s*=\s*Sensor\.getInfo\(\s*\)\s*;/g, 'Sensor.Info'],
   // A local cannot be typed (`var made = null;` then `made = ActivityRecording.createSession(...)`).

@@ -35,6 +35,7 @@ const MUTATIONS = [
   ['source/Recorder.mc', 'ai.currentHeartRate', 'ai.currentHeartrate'],
   ['source/Recorder.mc', 'Application.Storage.getValue("hrSid")', 'Application.Storage.getValu("hrSid")'],
   ['source/MainDelegate.mc', 'WatchUi.KEY_UP', 'WatchUi.KEY_UPP'],
+  ['source/Gallery.mc', 'st.usedMemory', 'st.usedMemry'],
   // Lang methods, including the last step of a chain
   ['source/Ui.mc', 'text.substring(0, cut)', 'text.substrng(0, cut)'],
   ['source/MainView.mc', 's.reps.toString()', 's.reps.toStrin()'],
