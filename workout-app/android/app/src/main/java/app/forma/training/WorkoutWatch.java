@@ -1,6 +1,8 @@
 package app.forma.training;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,6 +19,10 @@ import java.util.Map;
  * ({@code ot mm pr nr gn sk}), the session keys of V3-SPEC §5.2 ({@code sid rec hs ak wkg}, and
  * {@code hg hn} through {@link #withAck}), the idle {@code ls le}; the watch's {@code log},
  * {@code nreps}, {@code hr} and {@code rec}.
+ *
+ * <p>Sync v4 (D38, the sync design §5): {@link #state} adds {@code cy ps re pu nd nn};
+ * GarminLink adds {@code tp aw aq ad tw tr} at send and strips {@link #V4_KEYS} for a device below
+ * {@link #SYNC_LEVEL}; {@link #parse} reads {@code ws t0 sid cs}.
  */
 final class WorkoutWatch {
 
@@ -32,6 +38,17 @@ final class WorkoutWatch {
     /** At most this many samples in one {@code hr} batch (V3-SPEC §5.3). */
     static final int HR_MAX = 120;
 
+    /** D38: the watch app level of sync v4 ({@code av} in hello; any message with {@code ws} counts as at least this). */
+    static final int SYNC_LEVEL = 4;
+    /**
+     * D38: the state keys only a device at level ≥ {@link #SYNC_LEVEL} receives (WATCH_V4_KEYS in
+     * src/native/workoutSession.ts). {@code nd} is not here: auto pace sends it to every watch; in
+     * manual pace it is v4 only, so {@link #stripV4} drops it when the state has no {@code au}.
+     */
+    static final List<String> V4_KEYS = Collections.unmodifiableList(Arrays.asList("cy", "aw", "aq", "ad", "tp", "tw", "tr", "ps", "re", "pu", "nn"));
+    /** The keys of {@code nn}, in this order (PREVIEW_KEYS in sessionPlan.ts). */
+    static final List<String> PREVIEW_KEYS = Collections.unmodifiableList(Arrays.asList("sk", "ex", "sn", "sc", "en", "w", "nr", "nx", "mm", "rl", "nd"));
+
     // ---- phone → watch -------------------------------------------------------------------------
 
     /**
@@ -39,6 +56,11 @@ final class WorkoutWatch {
      * revision the watch echoes back (monotonic on this phone).
      */
     static Map<String, Object> state(WorkoutMirror.Plan plan, WorkoutMirror.Snapshot snap, long now, long rv) {
+        return state(plan, snap, now, rv, true);
+    }
+
+    /** {@code preview}: with {@code nn} (the preview's own state is built without one). */
+    private static Map<String, Object> state(WorkoutMirror.Plan plan, WorkoutMirror.Snapshot snap, long now, long rv, boolean preview) {
         if (plan == null || snap == null) return idle(now, rv);
         String l = plan.watchLanguage;
         WorkoutMirror.Step cur = snap.stepIndex >= 0 && snap.stepIndex < plan.steps.size() ? plan.steps.get(snap.stepIndex) : null;
@@ -95,6 +117,64 @@ final class WorkoutWatch {
         Double kg = loadKg(snap, cur);
         if (kg != null) m.put("wkg", kg);
         if (auto) putAuto(m, plan, snap, cur, l);
+        putSyncV4(m, plan, snap, cur, auto, now, rv, preview);
+        return m;
+    }
+
+    /**
+     * D38, sync v4 (design §5.3, putSyncV4 in sessionPlan.ts): {@code cy} always; with a cursor and
+     * not DONE, {@code ps} the phase start and {@code re} the rest end in session ms (epoch −
+     * plan.startedAt); at auto pace {@code pu} the pause; in manual pace {@code nd} the cursor set's
+     * seconds in READY / REST when it is timed, and {@code nn} the preview of the REST after the
+     * cursor set is done ({@link #nextPreview}).
+     */
+    private static void putSyncV4(Map<String, Object> m, WorkoutMirror.Plan plan, WorkoutMirror.Snapshot snap, WorkoutMirror.Step cur, boolean auto, long now, long rv, boolean preview) {
+        m.put("cy", 1);
+        if (cur == null || WorkoutMirror.DONE.equals(snap.phase)) return;
+        m.put("ps", clampInt(snap.phaseStartedAt - plan.startedAt));
+        if (WorkoutMirror.REST.equals(snap.phase) && snap.restEndsAt != null) m.put("re", clampInt(snap.restEndsAt - plan.startedAt));
+        if (auto) {
+            if (snap.pausedAt != null) m.put("pu", clampInt(snap.pausedAt - plan.startedAt));
+            return;
+        }
+        boolean beforeSet = WorkoutMirror.READY.equals(snap.phase) || WorkoutMirror.REST.equals(snap.phase);
+        if (beforeSet && cur.durationSec != null) m.put("nd", Math.max(0, cur.durationSec));
+        if (!preview) return;
+        Map<String, Object> nn = nextPreview(plan, snap, now, rv);
+        if (nn != null) m.put("nn", nn);
+    }
+
+    /**
+     * {@code nn} (design §5.3): the mirror's own start and finish on a copy
+     * ({@link WorkoutMirror#afterDone}), then the keys {@link #PREVIEW_KEYS} of that state, with
+     * {@code rl} the rest after the set in seconds; {@code {ph: "done"}} when that set ends the
+     * workout; null when there is nothing to preview (DONE).
+     */
+    static Map<String, Object> nextPreview(WorkoutMirror.Plan plan, WorkoutMirror.Snapshot snap, long now, long rv) {
+        WorkoutMirror.Snapshot after = WorkoutMirror.afterDone(plan, snap, now);
+        if (after == null) return null;
+        Map<String, Object> out = new LinkedHashMap<>();
+        if (WorkoutMirror.DONE.equals(after.phase)) {
+            out.put("ph", WorkoutMirror.DONE);
+            return out;
+        }
+        Map<String, Object> st = state(plan, after, now, rv, false);
+        for (String k : PREVIEW_KEYS) {
+            Object v = "rl".equals(k) ? (Object) clampInt(Math.max(0L, Math.round(((after.restEndsAt != null ? after.restEndsAt : now) - now) / 1000.0))) : st.get(k);
+            if (v != null) out.put(k, v);
+        }
+        return out;
+    }
+
+    /**
+     * What a watch below {@link #SYNC_LEVEL} receives (stripWatchV4): {@code m} without
+     * {@link #V4_KEYS}, and without {@code nd} unless the state is at auto pace ({@code au}).
+     * Changes {@code m} in place.
+     */
+    static Map<String, Object> stripV4(Map<String, Object> m) {
+        if (m == null) return null;
+        for (String k : V4_KEYS) m.remove(k);
+        if (!Integer.valueOf(1).equals(m.get("au"))) m.remove("nd");
         return m;
     }
 
