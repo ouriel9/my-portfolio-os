@@ -832,6 +832,13 @@ final class WorkoutWatch {
     private static final long MAX_SAFE = 9_007_199_254_740_991L;
     /** The keys of a summary that is kept as it came (design §5.2); anything else is not stored. */
     static final List<String> TENNIS_KEYS = Collections.unmodifiableList(Arrays.asList("t", "p", "ws", "t0", "m", "v", "st", "a", "b", "du", "f", "g", "r", "pw", "pl", "pn", "ps", "pz", "kc", "ha", "hm"));
+    /**
+     * The keys of a good summary {@link #tennisProblem} does not check (JS clamps or drops them):
+     * kept only as numbers, so an oversized value cannot crowd the checked keys out of the text.
+     */
+    private static final List<String> TENNIS_LOOSE_KEYS = Arrays.asList("ws", "t0", "du", "kc", "ha", "hm");
+    /** The entries of {@code f} that are the format (formatFromArray in tennisScore.ts reads these only). */
+    private static final int TENNIS_FORMAT_LEN = 6;
     /** A malformed body is kept as it came, cut to this many characters of JSON (a summary is 250–400). */
     static final int TENNIS_JSON_MAX = 8_192;
     /** Bounds of the copy of a malformed body: nesting, values in all, characters per string. */
@@ -962,10 +969,12 @@ final class WorkoutWatch {
     }
 
     /**
-     * The summary as JSON text. A good one keeps the keys of {@link #TENNIS_KEYS}; a malformed one is
-     * kept as it came, bounded ({@link #jsonOf}), and when that is still longer than
-     * {@link #TENNIS_JSON_MAX} only its id and revision are kept, with {@code cut} the length.
-     * Never throws.
+     * The summary as JSON text. A good one keeps the keys of {@link #TENNIS_KEYS}, with {@code f}
+     * cut to the format's six entries and the unchecked keys ({@link #TENNIS_LOOSE_KEYS}) only when
+     * they are numbers: every value left is bounded by {@link #tennisProblem}, so the text is always
+     * whole and JS reads what was checked. A malformed one is kept as it came, bounded
+     * ({@link #jsonOf}), and when that is still longer than {@link #TENNIS_JSON_MAX} only its id and
+     * revision are kept, with {@code cut} the length. Never throws.
      */
     static String tennisJson(Map<?, ?> m, String mid, int v, boolean good) {
         int[] budget = {JSON_NODES_MAX};
@@ -974,9 +983,16 @@ final class WorkoutWatch {
             for (Map.Entry<?, ?> e : m.entrySet()) {
                 if (!(e.getKey() instanceof String)) continue;
                 String k = (String) e.getKey();
-                if (good ? !TENNIS_KEYS.contains(k) : k.length() > 64) continue;
+                Object val = e.getValue();
+                if (good) {
+                    if (!TENNIS_KEYS.contains(k)) continue;
+                    if (TENNIS_LOOSE_KEYS.contains(k) && num(val) == null) continue;
+                    if ("f".equals(k)) val = Arrays.asList(array(val)).subList(0, TENNIS_FORMAT_LEN); // isFormat: at least six
+                } else if (k.length() > 64) {
+                    continue;
+                }
                 if (budget[0] <= 0) break;
-                o.put(k, jsonOf(e.getValue(), 1, budget));
+                o.put(k, jsonOf(val, 1, budget));
             }
             String text = o.toString();
             if (text.length() <= TENNIS_JSON_MAX) return text;

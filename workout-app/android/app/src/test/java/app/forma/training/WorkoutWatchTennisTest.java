@@ -238,6 +238,45 @@ public class WorkoutWatchTennisTest {
         assertFalse(j.has("5"));
     }
 
+    /** {@code head}'s keys first, then the rest of {@link #summary} (the order a Map may iterate in). */
+    static Map<String, Object> first(Object... head) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        for (int k = 0; k < head.length; k += 2) m.put((String) head[k], head[k + 1]);
+        for (Map.Entry<String, Object> e : summary().entrySet()) if (!m.containsKey(e.getKey())) m.put(e.getKey(), e.getValue());
+        return m;
+    }
+
+    @Test
+    public void aWellFormedSummaryIsStoredWhole_whateverTheKeysNobodyChecksHold() throws Exception {
+        // A summary that passes every check is one JS can read: its text may not lose a key it checks
+        // to an oversized value of a key it does not (du kc ha hm ws t0, the format's extra entries),
+        // whichever order the watch's Map hands the keys over in.
+        List<Object> many = new ArrayList<>();
+        for (int k = 0; k < 3_000; k++) many.add(k);
+        List<Object> f = list(3, 1, 1, 1, 0, 0);
+        f.add(many);
+        for (Map<String, Object> m : Arrays.asList(first("kc", many), first("ws", many), first("du", list(many, many)), first("f", f), first("t0", "x"))) {
+            WorkoutWatch.Tennis t = tennis(m);
+            assertNotNull(t);
+            assertNull(t.bad);
+            assertTrue("never cut: " + t.json.length(), t.json.length() < WorkoutWatch.TENNIS_JSON_MAX);
+            JSONObject o = new JSONObject(t.json);
+            assertFalse(o.has("cut"));
+            for (String k : new String[] {"t", "p", "m", "v", "st", "a", "b", "f", "g", "r", "pw", "pl", "pn", "ps", "pz"}) assertTrue(k + " in " + t.json, o.has(k));
+            assertEquals(MID, o.getString("m"));
+            assertEquals("[[6,4,0,0,0],[3,6,0,0,0],[1,0,10,8,2]]", o.getJSONArray("g").toString());
+            assertEquals(10, o.getJSONArray("pl").length());
+            assertEquals("the format is its first six entries", "[3,1,1,1,0,0]", o.getJSONArray("f").toString());
+            for (String k : new String[] {"ws", "t0", "du", "kc", "ha", "hm"}) assertTrue(k + " is a number or absent", !o.has(k) || o.get(k) instanceof Number);
+        }
+        // the numbers JS reads stay as they came
+        JSONObject plain = new JSONObject(tennis(summary()).json);
+        assertEquals(5_680, plain.getInt("du"));
+        assertEquals(812, plain.getInt("kc"));
+        assertEquals(7, plain.getInt("ws"));
+        assertEquals(123_456, plain.getInt("t0"));
+    }
+
     @Test
     public void notASummaryAtAll_noValidIdOrRevision_aLiveScore_orAnotherProtocol() {
         assertNull("no id", WorkoutWatch.parse(with("m", REMOVE)));
