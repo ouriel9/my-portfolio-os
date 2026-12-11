@@ -540,6 +540,7 @@ final class WorkoutSession {
             touchedAt = h.now();
             suspended = false; // focus mode is driving again
             h.prefs().edit().putString(K_SNAP, snapJson.toString()).putLong(K_JS_REST_ENDS_AT, restEndOf(snap)).putBoolean(K_SUSPENDED, false).apply();
+            settleDeferredLocked(h, snap.nativeSeq);
             saveQueue(h);
             refreshLocked(h, START_IF_VISIBLE);
         }
@@ -1003,6 +1004,18 @@ final class WorkoutSession {
         if (a == null || a.equals(acks.get(deviceId))) return;
         acks.put(deviceId, a);
         h.prefs().edit().putString(K_WATCH_ACK + deviceId, a.toJson().toString()).apply();
+    }
+
+    /**
+     * A JS snapshot with {@code nativeSeq} was accepted: an undo deferred for a watch ({@code ad})
+     * that it covers is done. The refresh that follows sends every watch the new state, and the
+     * missing {@code ad} makes it a change for that watch (GarminLink's content key). Under LOCK.
+     */
+    private static void settleDeferredLocked(Host h, long nativeSeq) {
+        for (Map.Entry<Long, WatchSync.Ack> e : acks.entrySet()) {
+            WatchSync.Ack done = WatchSync.onSnapshot(e.getValue(), nativeSeq);
+            if (done != null) putAckLocked(h, e.getKey(), done);
+        }
     }
 
     /** What a press can change in the derived state (the vibration says whether it did). Under LOCK. */

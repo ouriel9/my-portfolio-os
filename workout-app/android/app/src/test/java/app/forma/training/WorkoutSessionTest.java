@@ -786,4 +786,48 @@ public class WorkoutSessionTest {
         for (int i = 0; i + 1 < kv.length; i += 2) m.put((String) kv[i], kv[i + 1]);
         return m;
     }
+
+    /** s1-1 logged at {@code at} (in the JS snapshot): REST before s1-2 (sk 1) for 90 s. */
+    static JSONObject restAfterFirst(long at, long rev, long nativeSeq) throws Exception {
+        JSONObject logged = new JSONObject()
+            .put("setId", "s1-1")
+            .put("exercise", new JSONObject().put("he", "לחיצת חזה").put("en", "Bench Press"))
+            .put("setNo", 1)
+            .put("setCount", 2)
+            .put("exerciseIndex", 0)
+            .put("reps", 8)
+            .put("weightKg", 80);
+        return ready(at).put("rev", rev).put("nativeSeq", nativeSeq).put("phase", "rest").put("stepIndex", 1).put("restEndsAt", at + 90_000L).put("restSec", 90)
+            .put("pendingReps", 8).put("pendingWeightKg", 80).put("setsDone", 1).put("logged", logged).put("lastLogAt", at).put("updatedAt", at);
+    }
+
+    @Test
+    public void anUndoJsMustApplyIsDeferredUntilASnapshotCoversIt() throws Exception {
+        assertTrue(WorkoutSession.start(null, plan("s1"), restAfterFirst(h.now, 2, 0)));
+        long R = h.now + 3_000L;
+        h.now = R;
+        long pt = R - 1_000L - (T0 - 60_000L);
+        WatchSync.Result r = WorkoutSession.pressWatchBatch(null, DEVICE, batch(9, 10_000, "s1", new Object[] {1, "undo", 1, 0, pt, "l", 9_000}), R);
+        assertEquals(1, r.commands.size());
+        assertEquals("s1-1", r.commands.get(0).id);
+        assertEquals("rest", WorkoutSession.watchState(null).get("ph")); // the native undo stack is empty: JS decides
+        WatchSync.Ack a = WorkoutSession.watchAck(null, DEVICE);
+        assertEquals(1, a.dq);
+        assertEquals(1, a.dseq);
+        // a snapshot that does not cover the undo yet keeps it deferred
+        h.now += 500L;
+        assertEquals(WorkoutSession.UpdateResult.ACCEPTED, WorkoutSession.update(null, restAfterFirst(T0, 3, 0)));
+        assertEquals(1, WorkoutSession.watchAck(null, DEVICE).dq);
+        // JS replayed it (nativeSeq 1): READY s1-1 again; the deferral ends and the watch gets the state
+        int watches = h.watch.size();
+        assertEquals(WorkoutSession.UpdateResult.ACCEPTED, WorkoutSession.update(null, ready(T0).put("rev", 4).put("nativeSeq", 1)));
+        a = WorkoutSession.watchAck(null, DEVICE);
+        assertEquals(0, a.dq);
+        assertEquals(0, a.dseq);
+        assertEquals(1, a.lastQ);
+        assertEquals(watches + 1, h.watch.size());
+        assertEquals("ready", h.watch.get(h.watch.size() - 1).get("ph"));
+        WorkoutSession.resetForTest(); // persisted
+        assertEquals(0, WorkoutSession.watchAck(null, DEVICE).dq);
+    }
 }
