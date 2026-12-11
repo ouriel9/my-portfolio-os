@@ -31,10 +31,14 @@ import Toybox.Lang;
 //                press on a firmware that never sends onKeyPressed (only when no onKeyPressed
 //                was ever seen for that key, and not within ENTRY_MS of entering tennis, so the
 //                leftover release of the START that opened tennis does nothing).
-//   holdDue      Session's 250 ms tick: the menu once the hold reached HOLD_MS.
-//   bendRevert   the wrist-bend guard: START down while BACK is down, or within BEND_MS of a
-//                BACK that undid a point, reverts that undo (the press gets nope). START down
-//                first and BACK within BEND_MS is a bend too: BACK does not undo.
+//   holdDue      Session's 250 ms tick: the menu once the hold reached HOLD_MS. Each key has
+//                its own pending hold, so with UNDO_HOLD_MS above 0 a hold of BACK and one of
+//                START never cancel each other.
+//   bendRevert   the wrist-bend guard: START down while BACK is down, or within BEND_MS of
+//                BACK's key-down, is a bend. It reverts the undo BACK made (A_BEND), or is
+//                nope when BACK made none; either way BACK's own hold ends and START gets no
+//                hold, so a long bend never opens the menu. START down first and BACK within
+//                BEND_MS is a bend too: BACK does not undo, and START shows no key map.
 //   leaveDue     the deferred exit: the pop to idle waits until the press's release events
 //                are done (LEAVE_MS at least, LEAVE_MAX_MS at most), so none reaches
 //                MainDelegate.
@@ -100,8 +104,9 @@ module TennisMap {
 
     // Times (ms, System.getTimer(), compared by difference so its wrap does not matter).
     const HOLD_MS = 600;       // the menu key's hold
-    const UNDO_HOLD_MS = 0;    // above 0: undo only after a hold of this long (the fallback if
-                               // wrist bends still undo points; a short BACK is then nope)
+    const UNDO_HOLD_MS = 0;    // above 0: undo only after a hold of this long (design §8: 400 if
+                               // wrist bends still undo points; a short BACK is then nope).
+                               // tennis-map.test.mjs runs the key rules at 0 and at 400.
     const BEND_MS = 150;
     const ENTRY_MS = 400;
     const LEAVE_MS = 300;
@@ -111,14 +116,17 @@ module TennisMap {
     const KS_PAIR = 0;       // + key: 1 from onKeyPressed until that press's onKey
     const KS_DOWN = 4;       // + key: 1 from onKeyPressed until a release event
     const KS_SEEN = 8;       // + key: an onKeyPressed was seen for this key (app-wide)
-    const KS_ENTER = 12;     // when TennisView became the top view
-    const KS_HOLD = 13;      // the key whose hold is pending, or -1
-    const KS_HOLD_AT = 14;   // when it went down
-    const KS_UNDO = 15;      // 1 while the last undo can be reverted by the wrist-bend guard
-    const KS_UNDO_AT = 16;   // when that undo's key went down
-    const KS_LEAVE = 17;     // 1 while the deferred exit waits
-    const KS_LEAVE_AT = 18;  // when it was asked for
-    const KS_LEN = 19;
+    const KS_HOLD = 12;      // + key: 1 while that key's hold is pending (a key whose holdMs is
+                             // above 0: the menu key on PLAY, and BACK there when UNDO_HOLD_MS is)
+    const KS_HOLD_AT = 16;   // + key: when that key went down
+    const KS_ENTER = 20;     // when TennisView became the top view
+    const KS_UNDO = 21;      // 1 while the last undo can be reverted by the wrist-bend guard
+    const KS_UNDO_AT = 22;   // when that undo was made
+    const KS_BACK = 23;      // 1 while the last key that went down was BACK on PLAY
+    const KS_BACK_AT = 24;   // when it went down
+    const KS_LEAVE = 25;     // 1 while the deferred exit waits
+    const KS_LEAVE_AT = 26;  // when it was asked for
+    const KS_LEN = 27;
 
     // The logical key (the left-wrist column of the table) of a physical key. The mapping is
     // its own inverse, so it also gives the physical key of a logical one.
@@ -204,7 +212,6 @@ module TennisMap {
         for (var i = 0; i < KS_LEN; i++) {
             ks.add(0);
         }
-        ks[KS_HOLD] = -1;
         return ks;
     }
 
@@ -214,36 +221,49 @@ module TennisMap {
         for (var i = 0; i < KEYS; i++) {
             ks[KS_PAIR + i] = 0;
             ks[KS_DOWN + i] = 0;
+            ks[KS_HOLD + i] = 0;
         }
         ks[KS_ENTER] = now;
-        ks[KS_HOLD] = -1;
         ks[KS_UNDO] = 0;
+        ks[KS_BACK] = 0;
         ks[KS_LEAVE] = 0;
     }
 
     // onKeyPressed: what the press does now.
     function keyDown(ks as Array<Number>, key as Number, now as Number, screen as Number,
             wrist as Number, flags as Number) as Number {
+        if (key < 0 || key >= KEYS) {
+            return A_NONE; // not a tennis key: it must not touch another key's slots
+        }
         ks[KS_PAIR + key] = 1;
         ks[KS_DOWN + key] = 1;
         ks[KS_SEEN + key] = 1;
         if (ks[KS_LEAVE] != 0) {
             return A_NONE; // tennis is closing: its screen no longer takes presses
         }
-        if (screen == SC_PLAY && bendRevert(ks, key, now, wrist)) {
-            ks[KS_UNDO] = 0; // and no hold: its release shows no key map
-            return A_BEND;
-        }
+        var bend = screen == SC_PLAY && bendRevert(ks, key, now, wrist);
+        var undone = ks[KS_UNDO];
         ks[KS_UNDO] = 0;
-        var pending = ks[KS_HOLD];
-        if (screen == SC_PLAY && logical(key, wrist) == K_BACK && pending >= 0
-                && logical(pending, wrist) == K_START && now - ks[KS_HOLD_AT] < BEND_MS) {
-            ks[KS_HOLD] = -1; // START first, then BACK: a wrist bend. No undo, no key map.
-            return A_NOPE;
+        ks[KS_BACK] = 0;
+        var b = logical(K_BACK, wrist);
+        if (bend) {
+            // BACK, then the menu key: a wrist bend. BACK's own hold ends, and the menu key
+            // gets none, so neither its release (the key map) nor a long bend (the menu) acts.
+            ks[KS_HOLD + b] = 0;
+            return undone != 0 ? A_BEND : A_NOPE;
+        }
+        if (screen == SC_PLAY && key == b) {
+            var s = logical(K_START, wrist);
+            if (ks[KS_HOLD + s] != 0 && now - ks[KS_HOLD_AT + s] < BEND_MS) {
+                ks[KS_HOLD + s] = 0; // the menu key, then BACK: a wrist bend. No undo, no key map.
+                return A_NOPE;
+            }
+            ks[KS_BACK] = 1;
+            ks[KS_BACK_AT] = now;
         }
         if (holdMs(screen, key, wrist) > 0) {
-            ks[KS_HOLD] = key;
-            ks[KS_HOLD_AT] = now;
+            ks[KS_HOLD + key] = 1;
+            ks[KS_HOLD_AT + key] = now;
             return A_WAIT;
         }
         return acted(ks, act(screen, key, false, wrist, flags), now);
@@ -252,22 +272,28 @@ module TennisMap {
     // onKeyReleased, onSelect, onBack, onNextPage, onPreviousPage: a release of `key`.
     function keyRelease(ks as Array<Number>, key as Number, now as Number, screen as Number,
             wrist as Number, flags as Number) as Number {
-        ks[KS_DOWN + key] = 0;
-        if (ks[KS_HOLD] != key) {
+        if (key < 0 || key >= KEYS) {
             return A_NONE;
         }
-        ks[KS_HOLD] = -1;
+        ks[KS_DOWN + key] = 0;
+        if (ks[KS_HOLD + key] == 0) {
+            return A_NONE;
+        }
+        ks[KS_HOLD + key] = 0;
         var ms = holdMs(screen, key, wrist);
         if (ms == 0) {
             return A_NONE; // the screen changed under the hold
         }
-        return acted(ks, act(screen, key, now - ks[KS_HOLD_AT] >= ms, wrist, flags), now);
+        return acted(ks, act(screen, key, now - ks[KS_HOLD_AT + key] >= ms, wrist, flags), now);
     }
 
     // onKey: the last release event of a press that acted, or a whole press on a firmware
     // without onKeyPressed.
     function keyFallback(ks as Array<Number>, key as Number, now as Number, screen as Number,
             wrist as Number, flags as Number) as Number {
+        if (key < 0 || key >= KEYS) {
+            return A_NONE;
+        }
         if (ks[KS_PAIR + key] != 0) {
             ks[KS_PAIR + key] = 0;
             return keyRelease(ks, key, now, screen, wrist, flags);
@@ -276,35 +302,40 @@ module TennisMap {
             return A_NONE;
         }
         ks[KS_UNDO] = 0;
+        ks[KS_BACK] = 0;
         return acted(ks, act(screen, key, false, wrist, flags), now);
     }
 
-    // Session's tick: the held action once the pending hold is long enough.
+    // Session's tick: the held action of a key whose pending hold is long enough (one per
+    // tick; another one due waits for the next tick).
     function holdDue(ks as Array<Number>, now as Number, screen as Number, wrist as Number,
             flags as Number) as Number {
-        var key = ks[KS_HOLD];
-        if (key < 0) {
-            return A_NONE;
+        for (var key = 0; key < KEYS; key++) {
+            if (ks[KS_HOLD + key] != 0) {
+                var ms = holdMs(screen, key, wrist);
+                if (ms == 0) {
+                    ks[KS_HOLD + key] = 0; // the screen changed under the hold
+                } else if (now - ks[KS_HOLD_AT + key] >= ms) {
+                    ks[KS_HOLD + key] = 0;
+                    return acted(ks, act(screen, key, true, wrist, flags), now);
+                }
+            }
         }
-        var ms = holdMs(screen, key, wrist);
-        if (ms == 0) {
-            ks[KS_HOLD] = -1;
-            return A_NONE;
-        }
-        if (now - ks[KS_HOLD_AT] < ms) {
-            return A_NONE;
-        }
-        ks[KS_HOLD] = -1;
-        return acted(ks, act(screen, key, true, wrist, flags), now);
+        return A_NONE;
     }
 
-    // The wrist-bend guard: `key` going down now is the menu key of a bend that followed an
-    // undo (BACK still down, or its key-down less than BEND_MS ago).
+    // The wrist-bend guard: `key` going down now on PLAY is the menu key of a bend that began
+    // with BACK, the last key that went down: BACK is still down, or it went down (or undid,
+    // after a hold) less than BEND_MS ago. keyDown then reverts BACK's undo if it made one
+    // (A_BEND), else says nope; BACK's own hold ends, and the menu key gets no hold.
     function bendRevert(ks as Array<Number>, key as Number, now as Number, wrist as Number) as Boolean {
-        if (ks[KS_UNDO] == 0 || logical(key, wrist) != K_START) {
+        if (ks[KS_BACK] == 0 || logical(key, wrist) != K_START) {
             return false;
         }
-        return ks[KS_DOWN + logical(K_BACK, wrist)] != 0 || now - ks[KS_UNDO_AT] < BEND_MS;
+        if (ks[KS_DOWN + logical(K_BACK, wrist)] != 0 || now - ks[KS_BACK_AT] < BEND_MS) {
+            return true;
+        }
+        return ks[KS_UNDO] != 0 && now - ks[KS_UNDO_AT] < BEND_MS;
     }
 
     // Asks for the deferred exit (an A_LEAVE press asks by itself; also SAVED's timeout, and a

@@ -7,14 +7,36 @@
 //
 // Usage: node workout-app/garmin/tools/tennis-map.test.mjs   (exit code 1 on a failure)
 
-import { loadModule } from './mc-module.mjs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, relative } from 'node:path'
+import { GARMIN, loadModule } from './mc-module.mjs'
 
 /** TennisMap.mc as a JavaScript object. */
 export function loadTennisMap() {
   return loadModule('source/TennisMap.mc', 'TennisMap')
 }
 
+/**
+ * TennisMap.mc with UNDO_HOLD_MS set to `ms` (design §8: the fallback if wrist bends still
+ * undo points is "undo only after a 0.4 s hold of BACK, a one-constant change"), loaded from a
+ * temporary copy so the key rules are tested in that configuration too.
+ */
+function loadTennisMapWithUndoHold(ms) {
+  const src = readFileSync(join(GARMIN, 'source/TennisMap.mc'), 'utf8')
+  const line = /const UNDO_HOLD_MS = \d+;/
+  if (!line.test(src)) throw new Error('TennisMap.mc: no UNDO_HOLD_MS constant')
+  const dir = mkdtempSync(join(tmpdir(), 'tennis-map-'))
+  try {
+    writeFileSync(join(dir, 'TennisMap.mc'), src.replace(line, `const UNDO_HOLD_MS = ${ms};`))
+    return loadModule(relative(GARMIN, join(dir, 'TennisMap.mc')), 'TennisMap')
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+}
+
 const M = loadTennisMap()
+const MH = loadTennisMapWithUndoHold(400)
 const failures = []
 let checked = 0
 const pick = (prefix) => Object.entries(M).filter(([k]) => k.startsWith(prefix))
@@ -150,7 +172,8 @@ for (const w of WRISTS) {
 // A delegate on a fake clock: events [time, kind, key], with kind P onKeyPressed, R onKeyReleased,
 // B the behaviour of the release (onSelect, onBack, the page behaviours), K onKey, and Session's
 // tick every 250 ms (from `tick0`). `screenAt(t)` gives the screen when it changes.
-function run(events, { screen = SC_PLAY, wrist = W_LEFT, flags = FL_UNDO, enterAt = 0, until, tick0 = 250, ks } = {}) {
+function run(events, { screen = SC_PLAY, wrist = W_LEFT, flags = FL_UNDO, enterAt = 0, until, tick0 = 250, ks, mod = M } = {}) {
+  const M = mod
   ks = ks || M.fresh()
   M.enter(ks, enterAt)
   const screenAt = typeof screen === 'function' ? screen : () => screen
@@ -245,7 +268,15 @@ for (const w of WRISTS) {
   const late = run([...press(B, 1000, 60, 'RBK'), ...press(S, 1150, 60, 'RBK')], { wrist: w })
   eq(late.acts, [A_UNDO, A_KEYMAP], `23b: START 150 ms after BACK, BACK up (wrist ${w}): no bend`)
   const nothing = run([...press(B, 1000, 60, 'RBK'), ...press(S, 1050, 60, 'RBK')], { wrist: w, flags: 0 })
-  eq(nothing.acts, [A_NOPE, A_KEYMAP], `23b: BACK with nothing to undo, then START (wrist ${w}): nothing to revert`)
+  eq(nothing.acts, [A_NOPE, A_NOPE], `23b: BACK with nothing to undo, then START (wrist ${w}): a bend all the same, nope and no key map`)
+  const nothingLong = run([...press(B, 1000, 1200, 'RBK'), ...press(S, 1050, 1200, 'RBK')], { wrist: w, flags: 0 })
+  eq(nothingLong.acts, [A_NOPE, A_NOPE], `23b: a bend held 1.2 s with nothing to undo (wrist ${w}): no menu`)
+  const bendLong = run([...press(B, 1000, 1200, 'RBK'), ...press(S, 1050, 1200, 'RBK')], { wrist: w })
+  eq(bendLong.acts, [A_UNDO, A_BEND], `23b: a bend held 1.2 s (wrist ${w}): the undo is reverted, no menu`)
+  const startFirstLong = run([...press(S, 1000, 1200, 'RBK'), ...press(B, 1080, 1200, 'RBK')], { wrist: w })
+  eq(startFirstLong.acts, [A_NOPE], `23b: START, then BACK, both held 1.2 s (wrist ${w}): no undo, no menu`)
+  const backOnMenu = run([...press(B, 1000, 60, 'RBK'), ...press(S, 1050, 60, 'RBK')], { wrist: w, screen: (t) => (t < 1020 ? SC_MENU : SC_PLAY) })
+  eq(backOnMenu.acts, [A_CLOSE, A_KEYMAP], `23b: BACK closes the menu, then START on PLAY (wrist ${w}): not a bend`)
   const scored = run([...press(B, 1000, 30, 'RBK'), ...press(U, 1050, 30, 'RBK'), ...press(S, 1100, 30, 'RBK')], { wrist: w })
   eq(scored.acts, [A_UNDO, A_POINT_ME, A_KEYMAP], `23b: a point after the undo ends the guard (wrist ${w})`)
   const startFirst = run([...press(S, 1000, 200, 'RBK'), ...press(B, 1080, 60, 'RBK')], { wrist: w })
@@ -279,15 +310,77 @@ for (const w of WRISTS) {
 {
   const ks = M.fresh()
   eq(ks.length, M.KS_LEN, 'fresh(): KS_LEN numbers')
-  eq(ks[M.KS_HOLD], -1, 'fresh(): no hold')
+  ok(ks.every((v) => v === 0), 'fresh(): all 0, no hold')
+  const slots = [M.KS_PAIR, M.KS_DOWN, M.KS_SEEN, M.KS_HOLD, M.KS_HOLD_AT].flatMap((b) => KEYS.map((k) => b + k))
+    .concat([M.KS_ENTER, M.KS_UNDO, M.KS_UNDO_AT, M.KS_BACK, M.KS_BACK_AT, M.KS_LEAVE, M.KS_LEAVE_AT])
+  eq([slots.length, new Set(slots).size, Math.min(...slots), Math.max(...slots)], [27, 27, 0, M.KS_LEN - 1], 'the key state slots fill KS_LEN without overlap')
   M.enter(ks, 0)
   M.keyDown(ks, K_START, 1000, SC_PLAY, W_LEFT, FL_UNDO)
   M.keyDown(ks, K_DOWN, 1010, SC_PLAY, W_LEFT, FL_UNDO)
   M.leave(ks, 1020)
   M.enter(ks, 2000)
-  ok(!M.anyDown(ks) && ks[M.KS_HOLD] === -1 && ks[M.KS_LEAVE] === 0 && ks[M.KS_ENTER] === 2000, 'enter(): nothing in flight')
+  ok(!M.anyDown(ks) && KEYS.every((k) => ks[M.KS_HOLD + k] === 0) && ks[M.KS_LEAVE] === 0 && ks[M.KS_ENTER] === 2000, 'enter(): nothing in flight')
   eq([ks[M.KS_SEEN + K_START], ks[M.KS_SEEN + K_DOWN], ks[M.KS_SEEN + K_UP]], [1, 1, 0], 'enter(): presses seen stay seen')
 }
+// A key the table does not know (TennisDelegate maps only UP, DOWN, ENTER and ESC) changes nothing.
+{
+  const ks = M.fresh()
+  M.enter(ks, 0)
+  const before = [...ks]
+  for (const key of [-1, 4, 7, 11]) {
+    eq([M.keyDown(ks, key, 1000, SC_PLAY, W_LEFT, FL_UNDO), M.keyRelease(ks, key, 1100, SC_PLAY, W_LEFT, FL_UNDO),
+      M.keyFallback(ks, key, 1100, SC_PLAY, W_LEFT, FL_UNDO)], [A_NONE, A_NONE, A_NONE], `an unknown key ${key}: nothing`)
+  }
+  eq(ks, before, 'an unknown key leaves the key state alone')
+}
+
+// ---- The §8 fallback: undo only after a hold of BACK (UNDO_HOLD_MS 400) ------------------------
+eq(MH.UNDO_HOLD_MS, 400, 'the fallback module has UNDO_HOLD_MS 400')
+for (const w of WRISTS) {
+  const S = PHYS[w].START
+  const B = PHYS[w].BACK
+  const U = PHYS[w].UP
+  const at = `(undo hold, wrist ${w})`
+  eq([MH.act(SC_PLAY, B, false, w, FL_UNDO), MH.act(SC_PLAY, B, true, w, FL_UNDO), MH.act(SC_PLAY, B, true, w, 0)],
+    [A_NOPE, A_UNDO, A_NOPE], `fallback: PLAY BACK short nope, held undo, nothing to undo nope ${at}`)
+  for (const sc of SCREENS) {
+    for (const key of KEYS) {
+      const want = sc === SC_PLAY && key === S ? MH.HOLD_MS : sc === SC_PLAY && key === B ? 400 : 0
+      eq(MH.holdMs(sc, key, w), want, `fallback: ${screenName[sc]} ${keyName[key]} hold time ${at}`)
+    }
+  }
+  for (const order of ORDERS) {
+    eq(run(press(B, 1000, 80, order), { wrist: w, mod: MH }).acts, [A_NOPE], `fallback: a short BACK is nope (P${order}) ${at}`)
+    eq(run(press(B, 1000, 1200, order), { wrist: w, mod: MH }).acts, [A_UNDO], `fallback: BACK held undoes once (P${order}) ${at}`)
+  }
+  const tick = run(press(B, 1000, 1200, 'RBK'), { wrist: w, mod: MH })
+  eq(tick.at, [1500], `fallback: the undo on the first tick 400 ms or more after BACK went down ${at}`)
+  eq(run(press(B, 1000, 450, 'RBK'), { wrist: w, mod: MH, tick0: 1500 }).acts, [A_UNDO], `fallback: released at 450 ms before a tick saw it: undo ${at}`)
+  eq(run(press(B, 1000, 399, 'RBK'), { wrist: w, mod: MH, tick0: 1500 }).acts, [A_NOPE], `fallback: released at 399 ms: nope ${at}`)
+  // Bends: never an undo that stays, never the menu, never the key map.
+  eq(run([...press(B, 1000, 1200, 'RBK'), ...press(S, 1050, 1200, 'RBK')], { wrist: w, mod: MH }).acts, [A_NOPE],
+    `fallback: BACK, then START 50 ms later, both held 1.2 s: nope, no undo, no menu ${at}`)
+  eq(run([...press(S, 1000, 1200, 'RBK'), ...press(B, 1050, 1200, 'RBK')], { wrist: w, mod: MH }).acts, [A_NOPE],
+    `fallback: START, then BACK 50 ms later, both held 1.2 s: nope, no undo, no menu ${at}`)
+  eq(run([...press(B, 1000, 2000, 'RBK'), ...press(S, 1600, 100, 'RBK')], { wrist: w, mod: MH }).acts, [A_UNDO, A_BEND],
+    `fallback: START while the BACK that undid is still down: the undo is reverted ${at}`)
+  eq(run([...press(B, 1000, 1200, 'RBK'), ...press(S, 1300, 100, 'RBK')], { wrist: w, mod: MH }).acts, [A_NOPE],
+    `fallback: START while BACK's hold is pending: a bend, BACK's hold ends ${at}`)
+  // Two holds at once keep their own times.
+  eq(run([...press(S, 1000, 400, 'RBK'), ...press(B, 1300, 700, 'RBK')], { wrist: w, mod: MH }).acts, [A_KEYMAP, A_UNDO],
+    `fallback: BACK 300 ms into a short START: the key map, then the undo ${at}`)
+  eq(run([...press(B, 1000, 60, 'RBK'), ...press(U, 1100, 60, 'RBK')], { wrist: w, mod: MH }).acts, [A_NOPE, A_POINT_ME],
+    `fallback: a point right after a short BACK scores ${at}`)
+  // The pairing and the deferred exit do not depend on the undo hold.
+  for (const sc of SCREENS) {
+    for (const key of KEYS) {
+      if (sc === SC_PLAY && (key === S || key === B)) continue
+      eq(run(press(key, 1000, 80, 'BKR'), { screen: sc, wrist: w, mod: MH, flags: FL_UNDO | FL_OPEN }).acts,
+        [MH.act(sc, key, false, w, FL_UNDO | FL_OPEN)], `fallback: ${screenName[sc]} ${keyName[key]}: one action ${at}`)
+    }
+  }
+}
+
 // The timer wraps (System.getTimer() is a 32-bit count): differences still work.
 {
   const r = run(press(K_START, -1_000, 1200, 'RBK'), { enterAt: -3_000, tick0: -2_750 })
