@@ -6,6 +6,10 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 /**
  * Garmin Connect IQ watch protocol v1 (docs/V2-CONTRACTS.md §7), phone side. Plain Java (unit-
@@ -23,6 +27,10 @@ import java.util.Map;
  * <p>Sync v4 (D38, the sync design §5): {@link #state} adds {@code cy ps re pu nd nn};
  * GarminLink adds {@code tp aw aq ad tw tr} at send and strips {@link #V4_KEYS} for a device below
  * {@link #SYNC_LEVEL}; {@link #parse} reads {@code ws t0 sid cs}.
+ *
+ * <p>Tennis on the watch (the tennis design §5.2, §5.4): {@link #parse} reads the match summary
+ * {@code {t:'tennis', m, v, ...}} ({@link Tennis}); GarminLink stores it (TennisStore) and puts
+ * {@code tk} on the states it sends to that watch.
  */
 final class WorkoutWatch {
 
@@ -474,6 +482,10 @@ final class WorkoutWatch {
         Hr hr;
         /** 'rec' only. */
         Rec rec;
+        /** 'tennis' only: the match summary ({@link #sid} is its match id). */
+        Tennis tennis;
+        /** {@code tn: 1} on any message: tennis is on the watch app's screen (GarminLink.showsWorkout). */
+        boolean tennisOnTop;
         /** D38: the watch run id ({@code ws}) on any message type; null from a watch below level 4. */
         Long ws;
         /** D38: the watch's {@code System.getTimer()} at transmit ({@code t0}); null when absent. */
@@ -521,6 +533,11 @@ final class WorkoutWatch {
 
         boolean isCmd() {
             return "cmd".equals(type);
+        }
+
+        /** A tennis match summary ({@code t:'tennis'}). */
+        boolean isTennis() {
+            return "tennis".equals(type);
         }
 
         /** D38: a sync v4 batch ({@code cs}). */
@@ -617,16 +634,22 @@ final class WorkoutWatch {
      */
     static Message parse(Object raw) {
         if (!(raw instanceof Map)) return null;
-        Map<?, ?> m = (Map<?, ?>) raw;
-        Number p = num(m.get("p"));
-        if (p == null || p.doubleValue() != PROTOCOL) return null;
-        Message out = parseTyped(m);
-        if (out != null) {
-            // D38: the run id and the transmit time ride on any message of a level-4 watch app
-            out.ws = whole(m.get("ws"));
-            out.t0 = whole(m.get("t0"));
+        try {
+            Map<?, ?> m = (Map<?, ?>) raw;
+            Number p = num(m.get("p"));
+            if (p == null || p.doubleValue() != PROTOCOL) return null;
+            Message out = parseTyped(m);
+            if (out != null) {
+                // D38: the run id and the transmit time ride on any message of a level-4 watch app
+                out.ws = whole(m.get("ws"));
+                out.t0 = whole(m.get("t0"));
+                Long tn = whole(m.get("tn"));
+                out.tennisOnTop = tn != null && tn == 1L;
+            }
+            return out;
+        } catch (RuntimeException e) {
+            return null; // a map that cannot be read (a key of another type in a sorted map): not a message
         }
-        return out;
     }
 
     private static Message parseTyped(Map<?, ?> m) {
@@ -639,6 +662,7 @@ final class WorkoutWatch {
         if ("bye".equals(t)) return new Message("bye", null, null, 0);
         if ("rec".equals(t)) return parseRec(m);
         if ("hr".equals(t)) return parseHr(m);
+        if ("tennis".equals(t)) return parseTennis(m);
         if (!"cmd".equals(t)) return null;
         Object c = m.get("c");
         Number v = num(m.get("v"));
@@ -786,6 +810,217 @@ final class WorkoutWatch {
         for (int k = 0; k < h.length; k++) if (h[k] < 0 || h[k] > 255) h[k] = 0;
         Message out = new Message("hr", null, null, 0, (String) sid, null);
         out.hr = new Hr((String) sid, g, o, h, e.longValue(), nonNegative(intOrNull(m.get("kc"))), nonNegative(intOrNull(m.get("dm"))));
+        return out;
+    }
+
+    // ---- tennis (the tennis design §5.2, §5.4) ---------------------------------------------------
+
+    /** {@code err} of the recorder's {@code rec failed} for a phone session while a match records (the tennis design §4.1). */
+    static final String ERR_BUSY = "busy";
+    /** A match id: "tw" and the start in epoch seconds (MATCH_ID in src/core/tennisScore.ts). */
+    static final Pattern MATCH_ID = Pattern.compile("tw\\d{9,11}");
+    /** Any id the watch's tennis uses for heart rate (isWatchTennisSid in tennisScore.ts: the prefix and digits). */
+    private static final Pattern TENNIS_SID = Pattern.compile("tw\\d+");
+    /** A summary's revision {@code v}: 1 for the first save, +1 for each continued part. */
+    static final int TENNIS_V_MAX = 999;
+    /** The longest match the phone accepts, b − a (MAX_MATCH_SEC in tennisScore.ts). */
+    static final long MATCH_MAX_SEC = 12L * 3600L;
+    static final int TENNIS_SETS_MAX = 3;
+    static final int TENNIS_LOG_MAX = 64;
+    static final int TENNIS_PARTS_MAX = 8;
+    /** The largest whole number JS reads exactly (Number.MAX_SAFE_INTEGER). */
+    private static final long MAX_SAFE = 9_007_199_254_740_991L;
+    /** The keys of a summary that is kept as it came (design §5.2); anything else is not stored. */
+    static final List<String> TENNIS_KEYS = Collections.unmodifiableList(Arrays.asList("t", "p", "ws", "t0", "m", "v", "st", "a", "b", "du", "f", "g", "r", "pw", "pl", "pn", "ps", "pz", "kc", "ha", "hm"));
+    /** A malformed body is kept as it came, cut to this many characters of JSON (a summary is 250–400). */
+    static final int TENNIS_JSON_MAX = 8_192;
+    /** Bounds of the copy of a malformed body: nesting, values in all, characters per string. */
+    private static final int JSON_DEPTH_MAX = 6;
+    private static final int JSON_NODES_MAX = 1_024;
+    private static final int JSON_STRING_MAX = 256;
+
+    /**
+     * A match summary as the phone keeps it: its id and revision, the body as JSON text, and what is
+     * wrong with it ({@code bad}, null when it is well formed). A malformed body with a valid id and
+     * revision is still kept and acknowledged, so the watch stops sending it (design §5.4).
+     */
+    static final class Tennis {
+        final String mid;
+        final int v;
+        final String json;
+        /** Null when well formed; else the first key that failed (diagnostics). */
+        final String bad;
+
+        Tennis(String mid, int v, String json, String bad) {
+            this.mid = mid;
+            this.v = v;
+            this.json = json;
+            this.bad = bad;
+        }
+
+        boolean isBad() {
+            return bad != null;
+        }
+    }
+
+    /** A heart-rate or recording id of a tennis match ({@code tw} and digits), not a phone session's. */
+    static boolean isTennisSid(String sid) {
+        return sid != null && TENNIS_SID.matcher(sid).matches();
+    }
+
+    /** A match id as the summary, the store and the ack use it ({@code tw} and 9–11 digits). */
+    static boolean isMatchId(Object mid) {
+        return mid instanceof String && MATCH_ID.matcher((String) mid).matches();
+    }
+
+    /**
+     * {@code {t:'tennis', p:1, m, v, st, a, b, du, f, g, r, pw, pl, pn, ps, pz, kc, ha, hm}}. Null
+     * when {@code m} is not a match id or {@code v} not 1–999 (nothing to store or acknowledge), and
+     * for {@code st:'live'}, which the v1 phone ignores. Otherwise a 'tennis' message, flagged
+     * {@link Tennis#bad} when the body fails {@link #tennisProblem}.
+     */
+    private static Message parseTennis(Map<?, ?> m) {
+        Object mid = m.get("m");
+        Long v = whole(m.get("v"));
+        if (!isMatchId(mid) || v == null || v < 1 || v > TENNIS_V_MAX) return null;
+        if ("live".equals(m.get("st"))) return null;
+        String bad;
+        try {
+            bad = tennisProblem(m);
+        } catch (RuntimeException e) {
+            bad = "unreadable";
+        }
+        Message out = new Message("tennis", null, null, 0, (String) mid, null);
+        out.tennis = new Tennis((String) mid, v.intValue(), tennisJson(m, (String) mid, v.intValue(), bad == null), bad);
+        return out;
+    }
+
+    /**
+     * What is wrong with a summary, or null when it is well formed. The same rules as parseSummary in
+     * src/core/tennisScore.ts, so a body the phone keeps as good is one JS can read: {@code a} and
+     * {@code b} whole, 0 < b − a ≤ 12 h; {@code st} absent or 'end'; {@code f} a format; {@code g} at
+     * most 3 rows of 5 whole numbers 0–99, the kind ≤ 3; {@code r} 0–2; {@code pw} two numbers 0–9999;
+     * {@code pl} at most 64 whole numbers 0–2³¹−1 and {@code pn} at most 15 per number; {@code ps} at
+     * most 8 parts [start, end ≥ start, g ≥ 1, saved 0/1]; {@code pz} at most 8 spans [start, end ≥ start].
+     * {@code du kc ha hm} are not checked (JS clamps or drops them).
+     */
+    static String tennisProblem(Map<?, ?> m) {
+        Long a = whole(m.get("a"));
+        Long b = whole(m.get("b"));
+        if (a == null || b == null || a < 1 || b < 1 || b > MAX_SAFE) return "a";
+        if (b <= a || b - a > MATCH_MAX_SEC) return "b";
+        Object st = m.get("st");
+        if (st != null && !"end".equals(st)) return "st";
+        if (!isFormat(m.get("f"))) return "f";
+        Object[] g = array(m.get("g"));
+        if (g == null || g.length > TENNIS_SETS_MAX) return "g";
+        for (Object row : g) {
+            Object[] r = array(row);
+            if (!intRow(r, 5, 0, 99) || whole(r[4]) > 3) return "g";
+        }
+        if (!inRange(m.get("r"), 0, 2)) return "r";
+        if (!intRow(array(m.get("pw")), 2, 0, 9999)) return "pw";
+        Object[] pl = m.get("pl") == null ? new Object[0] : array(m.get("pl"));
+        if (pl == null || pl.length > TENNIS_LOG_MAX) return "pl";
+        for (Object x : pl) if (!inRange(x, 0, Integer.MAX_VALUE)) return "pl";
+        if (m.get("pn") != null && !inRange(m.get("pn"), 0, 15L * pl.length)) return "pn";
+        Object[] ps = m.get("ps") == null ? new Object[0] : array(m.get("ps"));
+        if (ps == null || ps.length > TENNIS_PARTS_MAX) return "ps";
+        for (Object row : ps) {
+            Object[] p = array(row);
+            if (!intRow(p, 4, 0, MAX_SAFE) || whole(p[1]) < whole(p[0]) || whole(p[2]) < 1 || whole(p[3]) > 1) return "ps";
+        }
+        Object[] pz = m.get("pz") == null ? new Object[0] : array(m.get("pz"));
+        if (pz == null || pz.length > TENNIS_PARTS_MAX) return "pz";
+        for (Object row : pz) {
+            Object[] p = array(row);
+            if (!intRow(p, 2, 0, MAX_SAFE) || whole(p[1]) < whole(p[0])) return "pz";
+        }
+        return null;
+    }
+
+    /** {@code f}: [sets 1 or 3, ad, tb, mtb, first, dbl], each 0 or 1 (formatFromArray in tennisScore.ts). */
+    private static boolean isFormat(Object o) {
+        Object[] f = array(o);
+        if (f == null || f.length < 6) return false;
+        Long sets = whole(f[0]);
+        if (sets == null || (sets != 1 && sets != 3)) return false;
+        for (int k = 1; k < 6; k++) if (!inRange(f[k], 0, 1)) return false;
+        return true;
+    }
+
+    /** Exactly {@code len} whole numbers, each in [min, max]. */
+    private static boolean intRow(Object[] row, int len, long min, long max) {
+        if (row == null || row.length != len) return false;
+        for (Object x : row) if (!inRange(x, min, max)) return false;
+        return true;
+    }
+
+    private static boolean inRange(Object o, long min, long max) {
+        Long n = whole(o);
+        return n != null && n >= min && n <= max;
+    }
+
+    /**
+     * The summary as JSON text. A good one keeps the keys of {@link #TENNIS_KEYS}; a malformed one is
+     * kept as it came, bounded ({@link #jsonOf}), and when that is still longer than
+     * {@link #TENNIS_JSON_MAX} only its id and revision are kept, with {@code cut} the length.
+     * Never throws.
+     */
+    static String tennisJson(Map<?, ?> m, String mid, int v, boolean good) {
+        int[] budget = {JSON_NODES_MAX};
+        try {
+            JSONObject o = new JSONObject();
+            for (Map.Entry<?, ?> e : m.entrySet()) {
+                if (!(e.getKey() instanceof String)) continue;
+                String k = (String) e.getKey();
+                if (good ? !TENNIS_KEYS.contains(k) : k.length() > 64) continue;
+                if (budget[0] <= 0) break;
+                o.put(k, jsonOf(e.getValue(), 1, budget));
+            }
+            String text = o.toString();
+            if (text.length() <= TENNIS_JSON_MAX) return text;
+            return new JSONObject().put("t", "tennis").put("m", mid).put("v", v).put("cut", text.length()).toString();
+        } catch (JSONException | RuntimeException e) {
+            return "{\"t\":\"tennis\",\"m\":\"" + mid + "\",\"v\":" + v + ",\"cut\":-1}";
+        }
+    }
+
+    /**
+     * A watch value as a JSON value (org.json): a whole number as a Long, a finite number as a
+     * Double, a string cut to {@link #JSON_STRING_MAX}, lists and dictionaries (string keys) to
+     * {@link #JSON_DEPTH_MAX} deep and {@link #JSON_NODES_MAX} values in all; anything else null.
+     */
+    private static Object jsonOf(Object o, int depth, int[] budget) throws JSONException {
+        if (o == null || --budget[0] < 0) return JSONObject.NULL;
+        if (o instanceof String) {
+            String s = (String) o;
+            return s.length() > JSON_STRING_MAX ? s.substring(0, JSON_STRING_MAX) : s;
+        }
+        if (o instanceof Boolean) return o;
+        if (o instanceof Number) {
+            Long w = whole(o);
+            if (w != null) return w;
+            Number n = num(o);
+            return n != null ? (Object) n.doubleValue() : JSONObject.NULL;
+        }
+        if (depth >= JSON_DEPTH_MAX) return JSONObject.NULL;
+        if (o instanceof Map) {
+            JSONObject out = new JSONObject();
+            for (Map.Entry<?, ?> e : ((Map<?, ?>) o).entrySet()) {
+                if (budget[0] <= 0) break;
+                if (!(e.getKey() instanceof String) || ((String) e.getKey()).length() > 64) continue;
+                out.put((String) e.getKey(), jsonOf(e.getValue(), depth + 1, budget));
+            }
+            return out;
+        }
+        Object[] a = array(o);
+        if (a == null) return JSONObject.NULL;
+        JSONArray out = new JSONArray();
+        for (Object x : a) {
+            if (budget[0] <= 0) break;
+            out.put(jsonOf(x, depth + 1, budget));
+        }
         return out;
     }
 
