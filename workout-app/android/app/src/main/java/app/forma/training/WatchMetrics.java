@@ -10,6 +10,8 @@ import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -513,7 +515,7 @@ final class WatchMetrics {
             tmp.delete();
             return;
         }
-        if (!tmp.renameTo(f)) tmp.delete();
+        if (!move(tmp, f)) tmp.delete();
     }
 
     private void saveMeta(String sid, Meta m) {
@@ -544,7 +546,7 @@ final class WatchMetrics {
             tmp.delete();
             return;
         }
-        if (!tmp.renameTo(f)) tmp.delete();
+        if (!move(tmp, f)) tmp.delete();
     }
 
     /** The meta file; rebuilt from the lines when it is missing or broken (process death between the two writes). Null when neither exists. */
@@ -619,6 +621,19 @@ final class WatchMetrics {
             return m;
         } catch (JSONException e) {
             return null;
+        }
+    }
+
+    /**
+     * {@code from} renamed to {@code to} in one step, replacing it: rename(2) on the phone, as
+     * File.renameTo there, but also where renameTo cannot replace a file (a Windows JVM in the tests).
+     */
+    private static boolean move(File from, File to) {
+        try {
+            Files.move(from.toPath(), to.toPath(), StandardCopyOption.ATOMIC_MOVE);
+            return true;
+        } catch (IOException | RuntimeException e) {
+            return false;
         }
     }
 }
