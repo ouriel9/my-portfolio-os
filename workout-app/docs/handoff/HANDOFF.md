@@ -42,6 +42,21 @@ You do not have to keep that method. If you see a faster, simpler or cheaper way
 
 The order in §4 is a suggestion. The rules in §2 and the owner's requests in §3 are not optional.
 
+## 0.2 Work locally, without depending on GitHub
+
+The owner no longer wants to depend on GitHub. After the one-time clone, everything is done on this PC.
+- **Branches.** All `claude/wip-*` branches were fetched as local branches at setup. Merge them locally. Pushing to GitHub is only an optional backup, and only when the owner asks.
+- **Watch builds and screenshots.**
+  - Install the Connect IQ SDK 9.2.0 with Garmin's SDK Manager: the owner logs in to their Garmin account once. Add the device files for epix2pro51mm, 47mm and 42mm.
+  - Make a local developer key: `openssl genrsa` → `pkcs8 -outform DER`, the same commands as in `garmin-watch.yml`. Keep it outside the repo.
+  - Build with `monkeyc` and photograph in the simulator. Gallery and jungle files: `shots.jungle`, `shots-he.jungle`, `tools/watch-shots.sh`, `tools/sim-hebrew-fonts.py`.
+  - This replaces the CI try mechanism in §5.
+- **APK.** Install Java 21 and the Android SDK, then run `./gradlew assembleRelease` (or the debug build). The release keystore is committed in the repo (D18), so a local build installs as an update over the owner's current app.
+- **Delivery at release.** Ask the owner which they prefer, and do not start a GitHub workflow for it:
+  - (a) install over USB: `adb install -r` for the APK, and copy the `.prg` into the watch's `GARMIN/APPS` folder;
+  - (b) send both files to their Telegram from this PC with the Bot API. The owner sets `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` as their own environment variables. Never write the token into any file or the repo.
+- The rules in §2 that mention CI tags apply only if GitHub CI is used again.
+
 ## 1. Repository and branches
 
 - Repo: `ouriel9/my-portfolio-os`. It is public. The app lives in `workout-app/`. Draft PR #1. **Never merge PR #1.**
