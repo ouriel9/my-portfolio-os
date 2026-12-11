@@ -582,6 +582,11 @@ module Ui {
         return dc.getHeight() / 50;
     }
 
+    // How far below a TEXT_JUSTIFY_VCENTER y the font's baseline is.
+    function baseBelow(dc as Graphics.Dc, f as Graphics.FontDefinition) as Number {
+        return Graphics.getFontAscent(f) - dc.getFontHeight(f) / 2;
+    }
+
     function chevA(dc as Graphics.Dc, nf as Graphics.FontDefinition) as Number {
         return maxN(inkH(dc, nf) / 5, dc.getHeight() / 50);
     }
@@ -596,12 +601,14 @@ module Ui {
         var n = row.n;
         var x = dc.getWidth() / 2 - total / 2;
         var hn = inkH(dc, nf);
-        // Units and words beside numbers of a bigger font sit on the numbers' baseline.
+        // Units and words beside numbers of a bigger font sit on the numbers' baseline: a
+        // centred line's baseline is its ascent minus half its height below y (the number
+        // fonts carry much more room under the digits than the text fonts under the letters).
         var yUnit = y;
         if (nf != uf) {
             for (var i = 0; i < n; i++) {
                 if (row.kind[i] == T_NUM) {
-                    yUnit = y + hn / 2 - inkH(dc, uf) / 2;
+                    yUnit = y + baseBelow(dc, nf) - baseBelow(dc, uf);
                     break;
                 }
             }
