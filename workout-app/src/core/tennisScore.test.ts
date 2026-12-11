@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { beforeAll, describe, expect, it } from 'vitest'
 import { loadTennisGolden, type TennisGolden } from './__fixtures__/tennisGolden'
 import {

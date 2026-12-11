@@ -1,7 +1,8 @@
 /**
  * The golden tennis match for tests (tennis on the watch, design §3.6 case 20): the watch engine's
  * shared fixture when this tree has it (garmin/tools/fixtures/tennis-golden.json), else the phone's
- * own copy of the same shape next to this file. Node only (vitest).
+ * own copy of the same shape next to this file. Read through `import.meta.glob`, so a missing shared
+ * file is simply no match, in any test environment.
  */
 import type { TennisSetRow } from '../types'
 
@@ -14,18 +15,15 @@ export interface TennisGolden {
   summary: Record<string, unknown> & { m: string; v: number; a: number; b: number; pl: number[]; pn: number; g: TennisSetRow[]; pw: [number, number] }
 }
 
-interface Fs {
-  existsSync(path: string): boolean
-  readFileSync(path: string, enc: 'utf8'): string
+const SHARED = import.meta.glob<string>('../../../garmin/tools/fixtures/tennis-golden.json', { eager: true, query: '?raw', import: 'default' })
+const OWN = import.meta.glob<string>('./tennis-golden.json', { eager: true, query: '?raw', import: 'default' })
+
+/** The fixture as parsed JSON (a fresh copy each call, so a test may change it). */
+export function tennisGolden(): TennisGolden {
+  const text = Object.values(SHARED)[0] ?? Object.values(OWN)[0]
+  return JSON.parse(text) as TennisGolden
 }
 
-// The base is a variable so Vite does not rewrite this `new URL` into an asset URL.
-const HERE = import.meta.url
-const at = (rel: string) => decodeURIComponent(new URL(rel, HERE).pathname)
-
 export async function loadTennisGolden(): Promise<TennisGolden> {
-  const fs = (await import(/* @vite-ignore */ 'node:fs' as string)) as Fs
-  const shared = at('../../../garmin/tools/fixtures/tennis-golden.json')
-  const own = at('./tennis-golden.json')
-  return JSON.parse(fs.readFileSync(fs.existsSync(shared) ? shared : own, 'utf8')) as TennisGolden
+  return tennisGolden()
 }
