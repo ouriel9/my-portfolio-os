@@ -16,7 +16,7 @@
     <string id="TnVibeOff">הרטט כבוי בשעון</string>
     <string id="TnChangeFormat">שינוי פורמט</string>
     <string id="TnFormat">פורמט</string>
-    <string id="TnBestOf3">שתיים מתוך שלוש</string>
+    <string id="TnBestOf3">שלוש מערכות</string>
     <string id="TnOneSet">מערכה אחת</string>
     <string id="TnAd">יתרון</string>
     <string id="TnNoAd">נקודה מכרעת</string>
@@ -91,7 +91,7 @@
     <string id="TnSyncLater">יסונכרן כשהטלפון יתחבר</string>
     <string id="TnOpenPhone">צריך לפתוח את ספוטר בטלפון</string>
     <string id="TnFinish">סיום</string>
-    <string id="TnSavedMatch">המשחק נשמר בשעון</string>
+    <string id="TnSavedMatch">משחק שלא הסתיים</string>
     <string id="TnContinue">המשך</string>
     <string id="TnEndSave">סיום ושמירה</string>
     <string id="TnDelete">מחיקה</string>

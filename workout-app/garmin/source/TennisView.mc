@@ -122,14 +122,14 @@ class TennisView extends WatchUi.View {
         var mine = dbl ? t.us : t.meWord;
         var theirs = dbl ? t.them : t.opp;
         var f = Graphics.FONT_SMALL;
-        var bMe = verbBox(dc, TennisMap.K_UP, mine, f, _h / 38);
+        var bMe = verbBox(dc, TennisMap.K_UP, mine, f, _h / 24);
         var bOpp = verbBox(dc, TennisMap.K_DOWN, theirs, f, 0);
         Ui.setKeepOut([bMe, bOpp] as Array<Array<Number> >);
         Ui.line(dc, _cx, y(0.265), r, t.whoServes, _fTitle, Ui.INK);
         // The format in two lines of one size: the larger one when both fit it.
         var fl = TennisRun.formatLines();
         var y1 = y(0.355);
-        var y2 = y(0.43);
+        var y2 = y(0.425);
         var ff = Graphics.FONT_TINY;
         if (dc.getTextWidthInPixels(fl[0], ff) > Ui.roomFor(dc, ff, _cx, y1, r)
                 || dc.getTextWidthInPixels(fl[1], ff) > Ui.roomFor(dc, ff, _cx, y2, r)) {
@@ -160,14 +160,21 @@ class TennisView extends WatchUi.View {
             form[TennisRun.FR_TYPE] != 0 ? t.doubles : t.singles,
             form[TennisRun.FR_WRIST] != 0 ? t.rightWrist : t.leftWrist
         ] as Array<String>;
+        // One size for every row: the larger one when all of them fit it.
+        var font = Graphics.FONT_TINY;
+        for (var i = 0; i < TennisRun.FORMAT_N; i++) {
+            if (!pairFits(dc, y(0.27 + 0.09 * i), r, labels[i], values[i], font)) {
+                font = Graphics.FONT_XTINY;
+            }
+        }
         for (var i = 0; i < TennisRun.FORMAT_N; i++) {
             var yy = y(0.27 + 0.09 * i);
             var on = i == TennisRun.sel;
             var off = i == TennisRun.FR_FINAL && form[TennisRun.FR_SETS] == 1;
             if (on) {
-                pill(dc, yy, Graphics.FONT_TINY, r);
+                pill(dc, yy, font, r);
             }
-            pair(dc, yy, r, labels[i], values[i], off ? DIM : (on ? Ui.INK : Ui.INK2),
+            pair(dc, yy, r, labels[i], values[i], font, off ? DIM : (on ? Ui.INK : Ui.INK2),
                 off ? DIM : (on ? Ui.GO : Ui.INK));
         }
         action(dc, IC_PLAY, t.change, Ui.INK2);
@@ -207,11 +214,28 @@ class TennisView extends WatchUi.View {
         menuGlyph(dc, TennisMap.K_START, Ui.INK2);
         if (km) {
             var dbl = TennisRun.fmt[Tennis.F_DBL] != 0;
-            // The scoreboard steps aside for the words (3 s, or 5 s from the menu).
-            verb(dc, TennisMap.K_UP, dbl ? t.kmUs : t.kmMe, Ui.GO);
-            verb(dc, TennisMap.K_DOWN, dbl ? t.kmThem : t.kmOpp, Ui.INK);
-            verb(dc, TennisMap.K_BACK, t.kmUndo, Ui.INK2);
-            verb(dc, TennisMap.K_START, t.kmMenu, Ui.INK2);
+            // The scoreboard steps aside for the words (3 s, or 5 s from the menu). The two at
+            // 8 and 4 o'clock share a row: when they would meet, both go down a size.
+            var keys = [TennisMap.K_UP, TennisMap.K_DOWN, TennisMap.K_BACK, TennisMap.K_START] as Array<Number>;
+            var words = [dbl ? t.kmUs : t.kmMe, dbl ? t.kmThem : t.kmOpp, t.kmUndo, t.kmMenu] as Array<String>;
+            var colors = [Ui.GO, Ui.INK, Ui.INK2, Ui.INK2] as Array<Number>;
+            var low = Graphics.FONT_SMALL;
+            var lw = 0;
+            for (var i = 0; i < 4; i++) {
+                var a = angle(keys[i]);
+                if (a == 210 || a == 330) {
+                    lw += dc.getTextWidthInPixels(words[i], low);
+                }
+            }
+            var pairRoom = 2 * (_cy - 64 * _h / 454) * 866 / 1000 - _h / 12;
+            if (lw > pairRoom) {
+                low = Graphics.FONT_TINY;
+            }
+            for (var i = 0; i < 4; i++) {
+                var a = angle(keys[i]);
+                var f = a == 210 || a == 330 ? low : Graphics.FONT_SMALL;
+                drawVerb(dc, verbBox(dc, keys[i], words[i], f, 0), words[i], f, colors[i], false);
+            }
         }
         recDot(dc, !TennisRun.recOn);
     }
@@ -232,7 +256,7 @@ class TennisView extends WatchUi.View {
             if (i == TennisRun.MI_DELETE) {
                 c = Ui.DANGER;
             }
-            Ui.line(dc, _cx, yy, r, items[i], _fSmall, c);
+            Ui.line(dc, _cx, yy, r, items[i], on ? _fSmall : _fTiny, c);
         }
         var del = sel == TennisRun.MI_DELETE;
         action(dc, del ? IC_NONE : IC_PLAY, items[sel], del ? Ui.DANGER : Ui.INK2);
@@ -615,17 +639,11 @@ class TennisView extends WatchUi.View {
     // A label and its value on one row: the label where the language starts, the value at
     // the other end.
     private function pair(dc as Graphics.Dc, yy as Number, r as Number, label as String, value as String,
-            cl as Number, cv as Number) as Void {
-        var font = Graphics.FONT_TINY;
+            font as Graphics.FontDefinition, cl as Number, cv as Number) as Void {
         var sp = Ui.span(dc, font, yy, r);
         var inset = _h / 40;
         var room = sp[1] - sp[0] - 2 * inset;
         var gap = _h / 30;
-        if (dc.getTextWidthInPixels(label, font) + gap + dc.getTextWidthInPixels(value, font) > room) {
-            font = Graphics.FONT_XTINY;
-            sp = Ui.span(dc, font, yy, r);
-            room = sp[1] - sp[0] - 2 * inset;
-        }
         var vs = Ui.fit(dc, value, font, room * 6 / 10);
         var ls = Ui.fit(dc, label, font, room - gap - dc.getTextWidthInPixels(vs, font));
         var lo = sp[0] + inset;
@@ -635,6 +653,14 @@ class TennisView extends WatchUi.View {
         dc.drawText(_rtl ? hi : lo, yy, font, ls, (_rtl ? Graphics.TEXT_JUSTIFY_RIGHT : Graphics.TEXT_JUSTIFY_LEFT) | jv);
         dc.setColor(cv, Graphics.COLOR_TRANSPARENT);
         dc.drawText(_rtl ? lo : hi, yy, font, vs, (_rtl ? Graphics.TEXT_JUSTIFY_LEFT : Graphics.TEXT_JUSTIFY_RIGHT) | jv);
+    }
+
+    // True when a label and its value fit one row at yy in `font` (pair).
+    private function pairFits(dc as Graphics.Dc, yy as Number, r as Number, label as String, value as String,
+            font as Graphics.FontDefinition) as Boolean {
+        var sp = Ui.span(dc, font, yy, r);
+        return dc.getTextWidthInPixels(label, font) + _h / 30 + dc.getTextWidthInPixels(value, font)
+            <= sp[1] - sp[0] - 2 * (_h / 40);
     }
 
     // The highlight of a list row.
@@ -785,10 +811,11 @@ class TennisView extends WatchUi.View {
     // The box of a word beside a key, inside its glyph: from the key inwards, `dy` lower.
     private function verbBox(dc as Graphics.Dc, key as Number, text as String, font as Graphics.FontDefinition,
             dy as Number) as Array<Number> {
-        var p = at(key, _cy - 56 * _h / 454);
+        var p = at(key, _cy - 64 * _h / 454);
         p[1] += dy;
         var w = dc.getTextWidthInPixels(text, font);
-        var max = _cx - _h / 20;
+        var a = angle(key);
+        var max = a == 210 || a == 330 ? _cx - _h / 20 : _w * 3 / 5;
         if (w > max) {
             w = max;
         }
@@ -812,11 +839,6 @@ class TennisView extends WatchUi.View {
         dc.drawText(box[0], (box[1] + box[3]) / 2, font, shown, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
-    // The key map's word beside a key.
-    private function verb(dc as Graphics.Dc, key as Number, text as String, color as Number) as Void {
-        var f = Graphics.FONT_SMALL;
-        drawVerb(dc, verbBox(dc, key, text, f, 0), text, f, color, false);
-    }
 
     private function y(f as Float) as Number {
         return (_h * f).toNumber();

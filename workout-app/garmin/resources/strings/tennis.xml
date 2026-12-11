@@ -100,7 +100,7 @@
     <string id="TnFinish">Done</string>
 
     <!-- After the app was closed mid-match; the recording could not start. -->
-    <string id="TnSavedMatch">Match saved on the watch</string>
+    <string id="TnSavedMatch">Unfinished match</string>
     <string id="TnContinue">Continue</string>
     <string id="TnEndSave">End and save</string>
     <string id="TnDelete">Delete</string>
