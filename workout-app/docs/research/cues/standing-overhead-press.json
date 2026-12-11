@@ -1,0 +1,170 @@
+{
+  "id": "standing-overhead-press",
+  "cues": [
+    {
+      "id": "grip",
+      "text": {
+        "he": "לאחוז מעט מחוץ לכתפיים, המוט נמוך בכף היד",
+        "en": "Grip just outside your shoulders, bar low in the palm"
+      },
+      "detail": {
+        "he": "לאחוז באחיזה עליונה, רוחב אגודל־שניים מחוץ לכתפיים, כך שמלפנים האמות אנכיות. להניח את המוט נמוך בכף היד, ממש מעל עצמות האמה, עם אגודל סגור מסביב – שורש כף היד מתכופף לאחור רק מעט. כשהמוט גבוה באצבעות, שורש כף היד מתקפל לאחור והכוח 'בורח' במקום לעלות ישר דרך האמה. בדיקה: במראה, בשני הצדדים שורש כף היד נמצא בדיוק מעל המרפק. הטעות הנפוצה: אחיזה רחבה, כמו בלחיצת חזה, שמאריכה את הלחיצה ומקשה על הכתפיים.",
+        "en": "Take an overhand grip a thumb's width or two outside your shoulders, so that from the front your forearms are vertical. Set the bar low in the palm, right over the forearm bones, with your thumbs wrapped around it – the wrist bends back only slightly. With the bar high in the fingers, the wrist folds back and the force leaks out instead of going straight up through the forearm. Self-check: in the mirror, each wrist sits directly above its elbow. The common mistake is a wide, bench-press-style grip that makes the press longer and harder on the shoulders."
+      },
+      "diagram": { "kind": "pose", "phase": 0.95, "view": "front", "highlight": ["lWrist", "lElbow", "rWrist", "rElbow"] }
+    },
+    {
+      "id": "elbows-forward",
+      "text": {
+        "he": "מרפקים מעט לפני המוט",
+        "en": "Elbows slightly in front of the bar"
+      },
+      "detail": {
+        "he": "מהצד, בתחילת החזרה המרפקים צריכים להיות מעט לפני המוט, כך שכל אמה מצביעה ישר למעלה, אל המוט. זה נותן קו ישר לדחוף דרכו ומעמיד את הכתף הקדמית והתלת־ראשי במנח חזק. כשהמרפקים מאחורי המוט, הלחיצה דוחפת את המוט קדימה, הרחק מהפנים; כשהם מורמים גבוה כמו בסקוואט קדמי, האמות נוטות לאחור והמוט גולש לאצבעות במקום לשבת מעל האמה. התחושה: המוט נח על הכתפיים הקדמיות ועל החזה העליון, והאמות מתחתיו. הטעות הנפוצה: לתת למרפקים לצנוח אל מאחורי המוט בתחילת כל חזרה.",
+        "en": "From the side, your elbows should sit a little in front of the bar at the start, so each forearm points straight up into it. That gives you a straight line to push through and puts the front delts and triceps in a strong position. With the elbows behind the bar, the press drives the bar forward, away from your face; pushed up high as in a front squat, the forearms tilt back and the bar slides into your fingers instead of sitting over the forearms. It should feel like the bar rests on your front delts and upper chest with the forearms underneath it. The common mistake is letting the elbows drop back behind the bar at the start of each rep."
+      },
+      "diagram": { "kind": "pose", "phase": 0.95, "view": "side", "highlight": ["lElbow", "lWrist"] }
+    },
+    {
+      "id": "glutes-ribs",
+      "text": {
+        "he": "לכווץ ישבן וירכיים, צלעות למטה",
+        "en": "Squeeze your glutes and thighs, ribs down"
+      },
+      "detail": {
+        "he": "לפני כל לחיצה, לכווץ את הישבן ואת הירכיים ולמשוך את הצלעות התחתונות למטה לכיוון האגן, כך שהגוף הופך לעמוד אחד יציב מכפות הרגליים ועד הכתפיים. עמוד יציב מעביר את כל הכוח למוט ומונע מהגב התחתון להתקשת כשהמשקל עולה. התחושה: כמו להחזיק פלאנק בעמידה. בדיקה: אבזם החגורה לא זז קדימה בזמן הלחיצה. הטעות הנפוצה: לשחרר את הישבן, ואז האגן גולש קדימה והגב התחתון מתכופף לאחור מתחת למוט.",
+        "en": "Before every press, squeeze your glutes and thighs and pull your lower ribs down toward your hips, so your body becomes one solid pillar from your feet to your shoulders. A solid pillar sends all the force into the bar and stops your lower back from arching as the weight goes up. It should feel like holding a plank while standing. Self-check: your belt buckle doesn't move forward as you press. The common mistake is relaxing the glutes, so the hips slide forward and the lower back bends back under the bar."
+      }
+    },
+    {
+      "id": "brace",
+      "text": {
+        "he": "לשאוף ולהדק את הבטן לפני כל לחיצה",
+        "en": "Breathe in and brace before each press"
+      },
+      "detail": {
+        "he": "כשהמוט על הכתפיים (או נעול מעל הראש בין החזרות), לקחת אוויר לבטן ולהדק את שרירי הבטן. להחזיק אותו דרך החלק הקשה של הלחיצה, בערך בגובה המצח, ולנשוף כשהידיים ננעלות. הלחץ בתוך הגו הוא מה ששומר על ה'עמוד' מלהתכופף מתחת למוט. לקחת אוויר חדש לפני כל חזרה. הטעות הנפוצה: לנשוף בתחילת הלחיצה, ואז הגו רך בדיוק כשהוא צריך להיות הכי קשיח.",
+        "en": "With the bar on your shoulders (or locked out overhead between reps), breathe into your belly and tighten your abs. Hold the air through the hardest part of the press, around forehead height, and breathe out as your arms lock. The pressure inside your trunk is what keeps the pillar from bending under the bar. Take a fresh breath before every rep. The common mistake is breathing out as the press starts, which leaves the torso soft exactly when it needs to be hardest."
+      }
+    },
+    {
+      "id": "chin-back",
+      "text": {
+        "he": "למשוך את הסנטר לאחור כדי לפנות דרך למוט",
+        "en": "Pull your chin back to clear a path for the bar"
+      },
+      "detail": {
+        "he": "כשהמוט עוזב את הכתפיים, להכניס את הסנטר ולהזיז את הראש כמה סנטימטרים ישר לאחור, כמו כשעושים 'סנטר כפול'. זה מפנה למוט דרך אנכית ישרה מול הפנים, כך שהוא לא צריך לעקוף אותן. להזיז את הראש – לא את המוט, ובלי להישען הרבה לאחור כדי לפנות מקום. התחושה: המוט עובר ממש קרוב לאף ולסנטר. הטעות הנפוצה: לדחוף את המוט קדימה מסביב לפנים, ואז הוא נמצא לפני הגוף, שם הוא הרבה יותר כבד לכתפיים.",
+        "en": "As the bar leaves your shoulders, tuck your chin and move your head straight back a few centimetres, as if making a double chin. That clears a straight vertical path past your face, so the bar doesn't have to go around it. Move the head – not the bar – and don't lean far back to make room. It should feel like the bar brushes just past your nose and chin. The common mistake is pushing the bar forward around the face, which leaves it out in front of you, where it's much heavier on the shoulders."
+      },
+      "diagram": { "kind": "pose", "phase": 0.08, "view": "side", "highlight": ["headPivot", "neckBase"] }
+    },
+    {
+      "id": "straight-up",
+      "text": {
+        "he": "ללחוץ את המוט ישר למעלה, קרוב לפנים",
+        "en": "Press the bar straight up, close to your face"
+      },
+      "detail": {
+        "he": "מהצד, המוט צריך לנוע בקו כמעט אנכי לגמרי – לעלות מעצמות הבריח ולסיים מעל אמצע כף הרגל. מסלול ישר הוא הקצר ביותר, והוא שומר על המוט מעל נקודת האיזון, כך שלא נמשכים קדימה. לדמיין שלוחצים את המוט לאורך קיר שקוף שעומד ממש מול הפנים. בדיקה: לצלם מהצד – המוט לא אמור לעשות 'לולאה' קדימה. הטעות הנפוצה: ללחוץ למעלה וקדימה, כך שהמוט מסיים לפני הראש.",
+        "en": "Seen from the side, the bar should travel in an almost perfectly vertical line, rising from your collarbones and finishing above the middle of your foot. A straight path is the shortest one, and it keeps the bar over your balance point so you don't get pulled forward. Imagine pressing the bar up along an invisible wall standing just in front of your face. Self-check: film from the side – the bar shouldn't loop out in front of you. The common mistake is pressing up and forward, so the bar finishes in front of your head."
+      },
+      "diagram": {
+        "kind": "path",
+        "shape": "vertical",
+        "label": { "he": "קו ישר מעל אמצע כף הרגל", "en": "Straight line over the mid-foot" }
+      }
+    },
+    {
+      "id": "head-through",
+      "text": {
+        "he": "כשהמוט עובר את המצח – להכניס את הראש קדימה מתחתיו",
+        "en": "Once the bar passes your forehead, push your head through"
+      },
+      "detail": {
+        "he": "ברגע שהמוט מעל המצח, להחזיר את הראש קדימה, דרך ה'חלון' שהזרועות יוצרות, כך שהמוט מסיים מעל העורף. בנעילה, המוט, הכתפיים, האגן ואמצע כף הרגל נמצאים בקו אנכי אחד – המנח שבו ידיים ישרות מחזיקות את המשקל הכי בקלות. מהצד, האוזניים נמצאות בערך בקו אחד עם הזרועות. בדיקה: בסרטון מהצד, קו אנכי שיורד מהמוט עובר ליד העורף, דרך הכתף, האגן ואמצע כף הרגל. הטעות הנפוצה: להשאיר את הראש מאחור, כך שהמוט מסיים לפני הגוף ומושך מהאיזון.",
+        "en": "As soon as the bar is above your forehead, bring your head forward again, through the 'window' your arms make, so the bar finishes over the back of your head. At lockout the bar, your shoulders, hips and mid-foot are stacked in one vertical line – the position where straight arms hold the weight most easily. From the side, your ears end up roughly in line with your arms. Self-check: in a side video, a vertical line down from the bar passes the back of your head, your shoulder, hip and the middle of your foot. The common mistake is leaving the head back, so the bar finishes in front of you and pulls you off balance."
+      },
+      "diagram": { "kind": "pose", "phase": 0.34, "view": "side", "highlight": ["headPivot", "lShoulder", "lWrist"] }
+    },
+    {
+      "id": "lockout",
+      "text": {
+        "he": "לנעול מרפקים ולמשוך מעט את הכתפיים למעלה בסוף",
+        "en": "Lock your elbows and shrug slightly up at the top"
+      },
+      "detail": {
+        "he": "לסיים כל חזרה עם מרפקים ישרים לגמרי ומשיכה קטנה של הכתפיים למעלה, כאילו מושיטים ידיים לתקרה. המשיכה הזו מאפשרת לשכמות להסתובב כלפי מעלה, מה שמפנה מקום במפרק הכתף ונותן לזרועות הנעולות בסיס יציב. התחושה: המשקל נח על עצמות שמסודרות אחת מעל השנייה ולא על שרירים עייפים. להחזיק את הנעילה רגע לפני ההורדה. הטעות הנפוצה: לעצור עם מרפקים רכים, מה שמקצר את החזרה ומשאיר את המוט מתנדנד.",
+        "en": "Finish every rep with fully straight elbows and a small shrug, as if reaching for the ceiling. That shrug lets your shoulder blades rotate upward, which makes room in the shoulder joint and gives the locked arms a solid base. It should feel like the weight rests on stacked bones rather than on tired muscles. Hold the lockout for a moment before lowering. The common mistake is stopping with soft elbows, which cuts the rep short and leaves the bar wobbling."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.34,
+        "view": "front",
+        "highlight": ["lElbow", "rElbow"],
+        "overlays": [
+          { "type": "arrow", "joint": "lShoulder", "dir": "up" },
+          { "type": "arrow", "joint": "rShoulder", "dir": "up" }
+        ]
+      }
+    },
+    {
+      "id": "no-lean",
+      "text": {
+        "he": "בלי דחיפה מהרגליים ובלי הטיה גדולה לאחור",
+        "en": "No leg drive and no big lean back"
+      },
+      "detail": {
+        "he": "זו לחיצה קפדנית: הברכיים נעולות והגו כמעט זקוף. הטיה קלה של כל הגוף לאחור, כמה מעלות בלבד, בזמן שהמוט עובר מול הפנים – זה בסדר; כיפוף לאחור בגב התחתון – לא. כשצריך הטיה גדולה או כיפוף ברכיים כדי להזיז את המוט, התרגיל הופך ללחיצה בשיפוע או לפוש־פרס, והגב התחתון סופג את המכה. בדיקה: מהצד אין כיפוף נראה במותניים. הטעות הנפוצה: להתקשת יותר ויותר בחזרות האחרונות של הסט – במקרה כזה עדיף להוריד משקל.",
+        "en": "This is a strict press: your knees stay locked and your torso stays nearly upright. A slight lean back of the whole body, just a few degrees, while the bar passes your face is fine; bending backward at the lower back is not. When you need a big lean or a knee dip to move the bar, it has become an incline press or a push press, and your lower back takes the hit. Self-check: from the side there's no visible bend at the waist. The common mistake is arching more and more on the last reps of a set – lower the weight instead."
+      },
+      "diagram": {
+        "kind": "compare",
+        "good": { "kind": "angle", "from": -5, "to": 0, "subject": "torso", "label": { "he": "0–5° לאחור", "en": "0–5° back" } },
+        "bad": { "kind": "angle", "from": -20, "to": -20, "subject": "torso", "label": { "he": "20° לאחור", "en": "20° back" } },
+        "goodLabel": { "he": "לחיצה קפדנית", "en": "Strict press" },
+        "badLabel": { "he": "הגב התחתון משתלט", "en": "Lower back takes over" }
+      }
+    },
+    {
+      "id": "lower-control",
+      "text": {
+        "he": "להוריד בשליטה חזרה לעצמות הבריח",
+        "en": "Lower under control back to your collarbones"
+      },
+      "detail": {
+        "he": "להוריד את המוט בערך בשתי שניות באותו קו ישר, ולהכניס שוב את הסנטר כשהוא עובר מול הפנים. לתת לו להתיישב על הכתפיים הקדמיות ועל החזה העליון בלי הקפצה, לסדר את האחיזה ולהדק את הבטן מחדש אם צריך, ואז ללחוץ שוב. הורדה מבוקרת שומרת על הכתפיים בעבודה לאורך כל הטווח ומרחיקה את המוט מהאף. בדיקה: המוט נוחת באותה נקודה על החזה בכל חזרה. הטעות הנפוצה: להפיל את המוט על עצמות הבריח ולהקפיץ אותו לחזרה הבאה.",
+        "en": "Bring the bar down in about two seconds along the same straight line, tucking your chin back again as it passes your face. Let it settle on your front delts and upper chest without bouncing, reset your grip and brace if needed, then press again. A controlled lowering keeps the shoulders working through the whole range and keeps the bar away from your nose. Self-check: the bar lands on the same spot on your chest every rep. The common mistake is dropping the bar onto the collarbones and bouncing it into the next rep."
+      },
+      "diagram": {
+        "kind": "tempo",
+        "phases": [
+          { "label": { "he": "לחיצה", "en": "Press" }, "sec": 1 },
+          { "label": { "he": "נעילה", "en": "Lockout" }, "sec": 0.5 },
+          { "label": { "he": "הורדה", "en": "Lower" }, "sec": 2 },
+          { "label": { "he": "על הכתפיים", "en": "Rack" }, "sec": 0.5 }
+        ]
+      }
+    }
+  ],
+  "setupCard": {
+    "stance": {
+      "he": "רגליים ברוחב אגן, אצבעות מעט החוצה; ברכיים נעולות, ישבן מכווץ.",
+      "en": "Feet hip width, toes slightly out; knees locked, glutes tight."
+    },
+    "position": {
+      "he": "המוט מונח על הכתפיים הקדמיות ועל החזה העליון; צעד־שניים לאחור מהמתקן.",
+      "en": "Bar resting on your front delts and upper chest; one or two steps back from the rack."
+    },
+    "machine": [
+      { "label": { "he": "ווים", "en": "J-hooks" }, "value": { "he": "מעט מתחת לגובה עצמות הבריח – הוצאה בכיפוף ברכיים קטן", "en": "Just below collarbone height – unrack with a small knee bend" } },
+      { "label": { "he": "אחיזה", "en": "Grip" }, "value": { "he": "מעט מחוץ לכתפיים (בערך פי 1.1–1.2 מרוחב הכתפיים)", "en": "Just outside the shoulders (about 1.1–1.2× shoulder width)" } }
+    ]
+  },
+  "sources": [
+    "https://exrx.net/WeightExercises/DeltoidAnterior/BBMilitaryPress",
+    "https://stronglifts.com/overhead-press/",
+    "https://www.acefitness.org/resources/everyone/exercise-library/71/standing-shoulder-press/",
+    "https://barbend.com/overhead-press/"
+  ]
+}

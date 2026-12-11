@@ -1,0 +1,94 @@
+apply plugin: 'com.android.application'
+// Kotlin only for the Health Connect plugin (src/main/java/app/forma/training/health): the
+// androidx.health.connect client is a Kotlin API with suspend functions. The Java code is unchanged.
+apply plugin: 'kotlin-android'
+
+android {
+    namespace = "app.forma.training"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "app.forma.training"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 4
+        versionName "3.0.1"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    // One permanent key for every APK (debug and release), so each new build installs over the
+    // previous one. The keystore is committed on purpose (owner's choice, DECISIONS.md D18): the
+    // repository is public, so anyone could sign an APK that installs over Spotter; only install
+    // APKs from the owner's own Telegram chat. CI's optional ANDROID_KEYSTORE_* secrets override
+    // the release signing (forma-android.yml).
+    signingConfigs {
+        spotter {
+            storeFile file('../signing/spotter.p12')
+            storeType 'pkcs12'
+            storePassword 'n6ysp99FOFgy7V6k2EAOzOpV'
+            keyAlias 'spotter'
+            keyPassword 'n6ysp99FOFgy7V6k2EAOzOpV'
+        }
+    }
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.spotter
+        }
+        release {
+            signingConfig signingConfigs.spotter
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+kotlin {
+    // Same toolchain as the Java code (capacitor.build.gradle compiles Java 21).
+    jvmToolchain(21)
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.core:core:$androidxCoreVersion" // rest timer: NotificationCompat 1.17 (Live Updates API) on the app's compile classpath
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    // Garmin Connect IQ Mobile SDK (docs/NATIVE-V2.md). Its POM lists no dependencies; the Kotlin stdlib
+    // two of its classes use is already on the runtime classpath (androidx.core / androidx.annotation).
+    implementation "com.garmin.connectiq:ciq-companion-app-sdk:$garminCiqVersion@aar"
+    // Health Connect import (V3-SPEC §7.5, docs/V3-CONTRACTS.md "Garmin 2a"): read-only client and the
+    // coroutines the Kotlin plugin launches its reads on.
+    implementation "androidx.health.connect:connect-client:$healthConnectVersion"
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:$kotlinxCoroutinesVersion"
+    testImplementation "junit:junit:$junitVersion"
+    // The real org.json on the JVM (android.jar only has stubs): WorkoutLiveViewTest reads the shared
+    // liveView.json fixture and WorkoutSessionTest drives start / update / restore through it.
+    testImplementation "org.json:json:20250517"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    androidTestImplementation "androidx.test.uiautomator:uiautomator:$androidxUiAutomatorVersion" // notification screenshots (NotificationShotsTest)
+    // uiautomator pulls kotlin-stdlib 1.8.x while older test deps pull kotlin-stdlib-jdk7/jdk8 1.6.x: the BOM aligns them (no duplicate classes).
+    androidTestImplementation platform("org.jetbrains.kotlin:kotlin-bom:1.8.22")
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}

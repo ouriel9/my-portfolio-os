@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Spotter stretch stills (generator)</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #ece8e3;
+        font: 13px system-ui, sans-serif;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">rendering…</div>
+    <script type="module">
+      import { run } from '/src/demo3d/still/stretch-gen.ts'
+      run().catch((e) => {
+        window.__stretchErrors = [String(e && e.stack ? e.stack : e)]
+        window.__demoReady = true
+      })
+    </script>
+  </body>
+</html>

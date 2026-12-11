@@ -1,0 +1,196 @@
+{
+  "id": "push-up",
+  "cues": [
+    {
+      "id": "hand-position",
+      "text": {
+        "he": "כפות ידיים מעט מחוץ לרוחב הכתפיים, בקו החזה התחתון, אצבעות קדימה",
+        "en": "Hands slightly wider than the shoulders, in line with the lower chest, fingers forward"
+      },
+      "detail": {
+        "he": "להניח את כפות הידיים מעט מחוץ לרוחב הכתפיים, בקו החזה התחתון: למעלה שורשי כף היד נמצאים מעט לכיוון הרגליים ביחס לכתפיים, כך שהזרועות נוטות קצת באלכסון. בירידה הגוף נע מעט קדימה, ולכן בתחתית הידיים נמצאות לצד החזה התחתון, בערך מתחת למרפקים — המנח החזק והידידותי ביותר לכתפיים. לפרוש את האצבעות וללחוץ את כל כף היד לרצפה, במיוחד את בסיס האגודל והאצבע המורה. ידיים רחוקות מדי קדימה, בגובה הפנים, מעמיסות על קדמת הכתפיים; ידיים צרות בהרבה מהכתפיים הופכות את התרגיל לשכיבת סמיכה ליד אחורית.",
+        "en": "Place the hands a little wider than the shoulders, in line with the lower chest: at the top the wrists sit a little toward your feet from the shoulders, so the arms slant slightly. As you lower, the body moves forward a little, so at the bottom the hands are beside the lower chest, roughly under the elbows — the strongest and most shoulder-friendly position. Spread the fingers and press the whole palm into the floor, especially the base of the thumb and index finger. Hands too far forward, up by the face, overload the front of the shoulders; hands much narrower than the shoulders turn it into a triceps push-up."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.58,
+        "view": "side",
+        "highlight": [
+          "lWrist",
+          "chest",
+          "sternum"
+        ]
+      }
+    },
+    {
+      "id": "screw-hands",
+      "text": {
+        "he": "״להבריג״ את הידיים לרצפה כדי לייצב את הכתפיים",
+        "en": "Screw the hands into the floor to set the shoulders"
+      },
+      "detail": {
+        "he": "בלי להזיז את הידיים, לנסות ״לסובב״ אותן החוצה נגד הרצפה, כאילו מבריגים כל יד לתוך הרצפה: במבט מלמעלה, יד ימין עם כיוון השעון ויד שמאל נגד כיוון השעון. פנים המרפקים יפנו מעט קדימה. הסיבוב הקטן הזה מפעיל את השרוול המסובב — השרירים הקטנים שסביב הכתף — ועוזר למרפקים להישאר בכ־45° במקום להיפתח לצדדים. זו תחושה של מתח בכתפיים ובבתי השחי, לא תנועה שרואים — כפות הידיים לא זזות ממקומן.",
+        "en": "Without moving the hands, try to turn them outward against the floor, as if screwing each hand into it: seen from above, the right hand turns clockwise and the left counterclockwise. The insides of your elbows will turn slightly forward. This small twist switches on the rotator cuff — the small muscles around the shoulder — and helps the elbows stay at about 45° instead of flaring. It's a feeling of tension in the shoulders and armpits, not a visible movement — the hands stay where they are."
+      }
+    },
+    {
+      "id": "plank-line",
+      "text": {
+        "he": "קו ישר אחד מהראש ועד העקבים",
+        "en": "One straight line from head to heels"
+      },
+      "detail": {
+        "he": "להחזיק את הגוף כמו קרש נוקשה: אוזניים, כתפיים, אגן, ברכיים וקרסוליים בקו אחד, הראש בהמשך הגוף והמבט לרצפה ממש לפני הידיים. אגן ששוקע מכופף את הגב התחתון תחת משקל הגוף; אגן שמורם מקצר את העבודה של החזה. כל הגוף יורד ועולה כיחידה אחת, על ציר כפות הרגליים. מקל מטאטא שמונח לאורך הגב צריך לגעת בראש, בגב העליון ובישבן.",
+        "en": "Hold your body like a rigid board: ears, shoulders, hips, knees and ankles in one line, the head in line with the body and the eyes on the floor just ahead of your hands. If the hips sag, the lower back bends under your body weight; if they pike up, you cut the chest's work short. The whole body lowers and rises as one piece, pivoting on the toes. A broomstick laid along your back should touch the head, the upper back and the buttocks."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.96,
+        "view": "side",
+        "highlight": [
+          "headPivot",
+          "pelvis",
+          "lAnkle"
+        ]
+      }
+    },
+    {
+      "id": "glutes-ribs",
+      "text": {
+        "he": "לכווץ את הישבן ולהוריד את הצלעות",
+        "en": "Squeeze the glutes and pull the ribs down"
+      },
+      "detail": {
+        "he": "לפני החזרה הראשונה, לכווץ את הישבן ולמשוך בעדינות את הצלעות התחתונות לכיוון האגן, כאילו מתכוננים למכה קלה בבטן. זה נועל את האגן ואת הגב התחתון, כך שהגוף נע כיחידה אחת. בלי זה, האגן הוא בדרך כלל הדבר הראשון ששוקע כשמתעייפים. מרגישים את הבטן ואת הישבן עובדים לאורך כל הסט, למרות שזה תרגיל חזה.",
+        "en": "Before the first rep, tighten your buttocks and gently pull the lower ribs toward the hips, as if bracing for a light punch to the stomach. This locks the pelvis and lower back so the body moves as one unit. Without it, the hips are usually the first thing to sag as you tire. You should feel the abs and glutes working through the whole set, even though this is a chest exercise."
+      }
+    },
+    {
+      "id": "elbows-45",
+      "text": {
+        "he": "מרפקים לאחור בכ־45° — חץ, לא T",
+        "en": "Elbows back at about 45° — an arrow, not a T"
+      },
+      "detail": {
+        "he": "בירידה המרפקים נעים לאחור, לכיוון הרגליים, בזווית של כ־45° מצדי הגוף. במבט מלמעלה, הגוף והידיים נראים כמו חץ שמצביע קדימה. מרפקים פתוחים ל־90° (צורת T) לוחצים על קדמת הכתף; מרפקים שצמודים לצלעות מעבירים יותר עבודה ליד האחורית. משהו בין 30° ל־45° מתאים לרוב הכתפיים.",
+        "en": "As you lower, the elbows travel back toward your feet at roughly 45° from the sides of your body. Seen from above, your body and arms look like an arrow pointing forward. Elbows flared to 90° (a T shape) jam the front of the shoulder; elbows glued to the ribs shift more of the work to the triceps. Somewhere between 30° and 45° suits most shoulders."
+      },
+      "diagram": {
+        "kind": "compare",
+        "good": {
+          "kind": "angle",
+          "from": 30,
+          "to": 45,
+          "subject": "joint",
+          "label": {
+            "he": "30–45° מהגוף",
+            "en": "30–45° from the body"
+          }
+        },
+        "bad": {
+          "kind": "angle",
+          "from": 90,
+          "to": 90,
+          "subject": "joint",
+          "label": {
+            "he": "90° מהגוף",
+            "en": "90° from the body"
+          }
+        },
+        "goodLabel": {
+          "he": "חץ",
+          "en": "Arrow"
+        },
+        "badLabel": {
+          "he": "צורת T",
+          "en": "T shape"
+        }
+      }
+    },
+    {
+      "id": "chest-to-floor",
+      "text": {
+        "he": "להוריד את החזה — לא את הראש — עד כאגרוף מהרצפה",
+        "en": "Lower the chest, not the head, to about a fist from the floor"
+      },
+      "detail": {
+        "he": "לרדת עד שהחזה בערך בגובה אגרוף מעל הרצפה, כשכל הגוף יורד יחד. החזה מגיע ראשון; אם האף או המצח מגיעים קודם — הראש צונח והחזרה מתקצרת. ירידה מלאה מותחת את החזה ומוציאה את המקסימום מכל חזרה. אם אי אפשר להגיע לעומק הזה בטכניקה טובה, להניח את הידיים על ספסל ולהנמיך אותו בהדרגה לאורך השבועות.",
+        "en": "Go down until your chest is about a fist's height above the floor, with the whole body descending together. The chest arrives first; if your nose or forehead gets there first, you're dropping the head and shortening the rep. Full depth stretches the chest and gets the most out of every rep. If you can't reach this depth with good form, put your hands on a bench and lower it gradually over the weeks."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.58,
+        "view": "side",
+        "highlight": [
+          "chest",
+          "sternum",
+          "headPivot"
+        ]
+      }
+    },
+    {
+      "id": "push-floor-away",
+      "text": {
+        "he": "להרחיק את הרצפה ולפתוח את השכמות למעלה",
+        "en": "Push the floor away and spread the shoulder blades at the top"
+      },
+      "detail": {
+        "he": "לדחוף את הרצפה ולהרחיק אותה עד שהידיים ישרות. למעלה, לדחוף עוד קצת כך שהשכמות מתרחקות זו מזו סביב בית החזה. הקטע האחרון הזה מפעיל את השריר המשונן הקדמי — השריר בצד הצלעות שאחראי לתנועה בריאה של השכמות. לא לתת לגב העליון לשקוע בין השכמות למעלה: האזור שביניהן צריך להרגיש מלא, לא שקוע.",
+        "en": "Press up by pushing the floor away from you until the arms are straight. At the top, push a little further so the shoulder blades slide apart around the ribs. This last bit works the serratus anterior, the muscle on the side of the ribs that keeps the shoulder blades moving well. Don't let the upper back sag down between the shoulder blades at the top — the area between them should feel full, not hollow."
+      }
+    },
+    {
+      "id": "tempo",
+      "text": {
+        "he": "שתי שניות למטה, עצירה קצרה, ואז דחיפה",
+        "en": "Two seconds down, a short pause, then push"
+      },
+      "detail": {
+        "he": "לרדת במשך כשתי שניות, לעצור לרגע ממש מעל הרצפה, ואז לדחוף למעלה בצורה חלקה. העצירה מבטלת את ההקפצה, כך שהחזה צריך להתחיל את הדחיפה בעצמו וכל חזרה נספרת אותו דבר. לשאוף בירידה ולנשוף בדחיפה. כש־20 חזרות נקיות קלות — להקשות (רגליים מוגבהות, קצב איטי יותר או פלטה על הגב) במקום להוסיף עוד חזרות מהירות.",
+        "en": "Lower for about two seconds, pause for a moment just above the floor, then push up smoothly. The pause removes the bounce, so the chest has to start the push on its own and every rep counts the same. Inhale on the way down and exhale as you push. Once 20 clean reps are easy, make it harder — feet raised, a slower tempo or a plate on your back — rather than adding more fast reps."
+      },
+      "diagram": {
+        "kind": "tempo",
+        "phases": [
+          {
+            "label": {
+              "he": "ירידה",
+              "en": "Lower"
+            },
+            "sec": 2
+          },
+          {
+            "label": {
+              "he": "עצירה",
+              "en": "Pause"
+            },
+            "sec": 1
+          },
+          {
+            "label": {
+              "he": "דחיפה",
+              "en": "Push"
+            },
+            "sec": 1
+          }
+        ]
+      }
+    }
+  ],
+  "setupCard": {
+    "stance": {
+      "he": "רגליים ישרות, כפות רגליים צמודות או ברוחב האגן, על כריות כפות הרגליים.",
+      "en": "Legs straight, feet together or hip width, on the balls of the feet."
+    },
+    "position": {
+      "he": "פנים לרצפה על מזרן, כפות הידיים מעט מחוץ לרוחב הכתפיים, אצבעות קדימה, וממוקמות כך שבתחתית הן ליד החזה התחתון. קשה מדי? ידיים על ספסל או על מוט במתקן — ככל שגבוה יותר, קל יותר.",
+      "en": "Face down on a mat, hands slightly wider than the shoulders, fingers forward, placed so that at the bottom they're beside the lower chest. Too hard? Hands on a bench or on a bar in a rack — the higher, the easier."
+    }
+  },
+  "sources": [
+    "https://www.acefitness.org/resources/everyone/exercise-library/41/push-up/",
+    "https://catalystathletics.com/exercise/869/Push-Up/",
+    "https://pubmed.ncbi.nlm.nih.gov/14977678/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC4327800/"
+  ]
+}

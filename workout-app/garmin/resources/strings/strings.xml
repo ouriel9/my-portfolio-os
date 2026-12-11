@@ -1,0 +1,78 @@
+<strings>
+    <string id="AppName">Spotter</string>
+    <!-- 1 when these strings read right to left: lines drawn in pieces put them in that order. -->
+    <string id="Rtl">0</string>
+
+    <string id="Idle">Start a workout on the phone</string>
+    <string id="Connecting">Connecting to the phone</string>
+    <string id="NoPhone">Phone not connected</string>
+    <string id="NoPhoneHint">Open the app on the phone</string>
+
+    <string id="UpdateTitle">Update needed</string>
+    <string id="UpdateWatch">Update the watch app</string>
+    <string id="UpdatePhone">Update the app on the phone</string>
+
+    <string id="Exercise">Exercise</string>
+    <string id="Set">Set</string>
+    <string id="Rest">Rest</string>
+    <string id="Overtime">Overtime</string>
+    <string id="RepsUnit">reps</string>
+    <string id="SecsUnit">sec</string>
+    <string id="Next">Next</string>
+
+    <string id="Done">Workout complete</string>
+    <string id="Sets">Sets</string>
+    <string id="Time">Time</string>
+    <string id="FinishSave">START = finish and save</string>
+
+    <string id="MenuTitle">Workout</string>
+    <string id="EndRest">End rest</string>
+    <string id="EndWorkout">End workout</string>
+    <string id="ExitApp">Exit app</string>
+    <string id="ConfirmEnd">End and save the workout?</string>
+    <string id="Undo">Undo</string>
+
+    <!-- The one-tap map (docs/V3-WORKOUT-UX.md section 2.8). "#" stands for a number. -->
+    <string id="Now">NOW</string>
+    <string id="Logged">Logged</string>
+    <string id="LoggedFmt"># logged</string>
+    <string id="LateFmt">+#</string>
+    <string id="Pr">PR</string>
+    <string id="UndoLast">Undo last set</string>
+    <string id="UndoHint">Undo: hold BACK</string>
+    <string id="HintStart">START = start / done</string>
+    <string id="HintLap">LAP = start / done</string>
+    <string id="HintBack">Hold BACK = menu</string>
+    <string id="ConfirmExit">Exit? The recording so far is saved</string>
+
+    <!-- What START does now, beside the START button (at most 8 characters), and the menu
+         (docs/V3-WORKOUT-UX.md, owner directive 2). -->
+    <string id="StartStart">Start</string>
+    <string id="StartDone">Done</string>
+    <string id="StartEndSet">End set</string>
+    <string id="StartFinish">Finish</string>
+    <string id="Pause">Pause</string>
+    <string id="Resume">Resume</string>
+    <string id="GoesOn">The workout goes on on the phone</string>
+    <string id="HintUp">Hold UP = menu</string>
+
+    <!-- Stretch auto pace (V3-SPEC §9.6, V3-CONTRACTS §14.5). -->
+    <string id="Left">Left</string>
+    <string id="Right">Right</string>
+    <string id="SwitchSide">Switch</string>
+    <string id="LastHold">Last hold</string>
+    <string id="Paused">Paused</string>
+
+    <!-- D38: START starts the set, START again is done; the one-press log is a menu item.
+         "#" stands for the set number. -->
+    <string id="AlreadyDoneFmt">Set # already done</string>
+    <string id="CancelSetFmt">Cancel set #</string>
+    <string id="NotNow">Not now</string>
+    <string id="Undoing">Undoing...</string>
+    <string id="Undone">Undone</string>
+    <string id="NotUndone">Not undone</string>
+    <string id="UndoWaits">Undo waits for phone</string>
+    <string id="PhoneFmt">Phone: #</string>
+    <string id="SetDoneFmt">Set # done</string>
+    <string id="NextSet">Next set</string>
+</strings>

@@ -1,0 +1,216 @@
+{
+  "id": "cable-crossover",
+  "cues": [
+    {
+      "id": "pulleys-high",
+      "text": {
+        "he": "שתי הגלגלות גבוה, מעל הראש, באותו גובה",
+        "en": "Both pulleys high, above your head, at the same height"
+      },
+      "detail": {
+        "he": "בגרסה מלמעלה למטה, לכוון את שתי הגלגלות מעל גובה הראש, כך שהכבלים מגיעים לידיים מלמעלה. כיוון הכבל קובע את כיוון המאמץ: משיכה מלמעלה למטה מדגישה את החלק התחתון והגדול של החזה. לספור חורים כדי ששני הצדדים יהיו זהים בדיוק — אחרת הצד החזק ישתלט. לרשום את מספר החור באפליקציה כדי לא לחפש אותו בפעם הבאה.",
+        "en": "For the high-to-low version, set both pulleys above head height so the cables reach your hands from above. The direction of the cable sets the direction of the effort: pulling from high to low emphasizes the lower, larger part of the chest. Count the holes so both sides match exactly, or the stronger side will take over. Save your hole number in the app so you don't have to search for it next time."
+      },
+      "diagram": {
+        "kind": "pulley",
+        "height": "above-head",
+        "towers": 2
+      }
+    },
+    {
+      "id": "split-stance-lean",
+      "text": {
+        "he": "עמידת צעד, הטיה קלה קדימה, חזה למעלה",
+        "en": "Split stance, slight forward lean, chest up"
+      },
+      "detail": {
+        "he": "לצעוד קדימה ברגל אחת כך שהכבלים מתוחים, לכופף קלות את הברכיים ולהטות את הגו כ־15° קדימה מהירכיים — והחזה נשאר מורם. עמידת הצעד נותנת בסיס יציב, כך שהגוף לא מתנדנד בכל חזרה. ההטיה מיישרת את החזה מול כיוון המשיכה של הכבלים. לשמור על המנח הזה לאורך כל הסט: הגו הוא פסל, ורק הידיים זזות.",
+        "en": "Step forward with one foot so the cables are under tension, bend the knees slightly and lean the torso about 15° forward from the hips while keeping the chest lifted. The split stance gives you a stable base, so the body doesn't rock with each rep. The lean lines the chest up with the pull of the cables. Hold this position for the whole set: the torso is a statue, and only the arms move."
+      },
+      "diagram": {
+        "kind": "angle",
+        "from": 15,
+        "to": 15,
+        "subject": "torso",
+        "label": {
+          "he": "כ־15° קדימה",
+          "en": "~15° forward"
+        }
+      }
+    },
+    {
+      "id": "soft-elbows-fixed",
+      "text": {
+        "he": "מרפקים כפופים קלות — ונשארים כך",
+        "en": "Elbows softly bent — and they stay that way"
+      },
+      "detail": {
+        "he": "לכופף את המרפקים בכ־25° בהתחלה ולנעול את הזווית הזאת לכל הסט. כל התנועה קורית בכתפיים — וזה מה שגורם לחזה לעשות את העבודה. אם המרפקים מתכופפים ומתיישרים בכל חזרה, התרגיל הופך ללחיצה והיד האחורית לוקחת פיקוד. לדמיין שהידיים הן שני ווים קבועים, מעוקלים מעט. בתמונה מוצגת הזווית הפנימית של המרפק — כ־155°, כלומר כ־25° פחות מיד ישרה לגמרי.",
+        "en": "Bend the elbows about 25° at the start and lock that angle for the whole set. All of the movement happens at the shoulders, which is what makes the chest do the work. If the elbows bend and straighten every rep, the exercise turns into a press and the triceps take over. Picture your arms as two fixed, slightly curved hooks. The picture shows the inside angle of the elbow — about 155°, that is about 25° short of fully straight."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.97,
+        "view": "front",
+        "highlight": [
+          "lElbow",
+          "rElbow"
+        ],
+        "overlays": [
+          {
+            "type": "angle",
+            "joint": "lElbow"
+          }
+        ]
+      }
+    },
+    {
+      "id": "start-stretch",
+      "text": {
+        "he": "להתחיל עם ידיים פתוחות ומתיחה עדינה לרוחב החזה",
+        "en": "Start with the arms open and a gentle stretch across the chest"
+      },
+      "detail": {
+        "he": "בנקודת ההתחלה הידיים פתוחות לצדדים, מעט מעל גובה הכתפיים וממש מאחורי קו החזה. מרגישים מתיחה קלה ונוחה לרוחב החזה — לא משיכה בקדמת הכתף. ידיים שנסוגות רחוק לאחור מותחות יותר מדי את מפרק הכתף ומגלגלות את הכתפיים קדימה. אם מרגישים את קדמת הכתף יותר מהחזה — לקצר את המתיחה.",
+        "en": "In the start position, the hands are out to the sides, a little above shoulder height and just behind the line of the chest. You should feel a mild, comfortable stretch across the chest — not a pull at the front of the shoulder. Letting the hands drift far behind you overstretches the shoulder joint and rolls the shoulders forward. If you feel the front of the shoulder more than the chest, shorten the stretch."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.97,
+        "view": "top",
+        "highlight": [
+          "lGrip",
+          "rGrip",
+          "chest",
+          "sternum"
+        ]
+      }
+    },
+    {
+      "id": "hug-a-tree",
+      "text": {
+        "he": "להביא את הידיים למטה ופנימה, כמו לחבק עץ גדול",
+        "en": "Sweep the hands down and in, as if hugging a big tree"
+      },
+      "detail": {
+        "he": "להביא את הידיות למטה, קדימה ופנימה בקשת רחבה, כאילו עוטפים בידיים גזע עץ עבה. הידיים מסיימות מול הבטן התחתונה או האגן, בהמשך לקו האלכסוני של הכבלים. הקשת הזאת מתאימה לכיוון הסיבים התחתונים של החזה. לחשוב שהחלק הפנימי של הזרועות — לא כפות הידיים — מושך לכיוון מרכז הגוף.",
+        "en": "Bring the handles down, forward and in on a wide arc, as if wrapping your arms around a thick tree trunk. The hands finish in front of the lower belly or hips, continuing the downward line of the cables. This arc matches the direction of the lower fibers of the chest. Think of the inside of your upper arms, not your hands, pulling toward the middle of your body."
+      },
+      "diagram": {
+        "kind": "path",
+        "shape": "arc",
+        "label": {
+          "he": "קשת רחבה למטה ופנימה",
+          "en": "A wide arc down and in"
+        }
+      }
+    },
+    {
+      "id": "squeeze-at-hips",
+      "text": {
+        "he": "הידיים נפגשות מול האגן — כיווץ של שנייה",
+        "en": "Hands meet in front of the hips — squeeze for a second"
+      },
+      "detail": {
+        "he": "לחבר את הידיים, או להצליב אותן מעט, בערך באורך אמה לפני הבטן התחתונה, ולכווץ את החזה חזק לשנייה. בכבלים יש מתח גם כאן — בניגוד למשקולות יד — ולכן הכיווץ הזה שווה. הכתפיים נשארות למטה ולאחור בזמן הכיווץ: לא למשוך אותן למעלה ולא לגלגל קדימה. מרגישים את החלק התחתון והפנימי של החזה מתכווץ, קרוב לעצם החזה.",
+        "en": "Bring the hands together, or let them cross slightly, about a forearm's length in front of the lower belly, and squeeze the chest hard for a second. Cables keep tension even here — unlike dumbbells — so this squeeze is worth it. Keep the shoulders down and back as you squeeze; don't let them shrug or roll forward. You should feel the lower and inner chest tighten, close to the breastbone."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.31,
+        "view": "front",
+        "highlight": [
+          "lGrip",
+          "rGrip"
+        ]
+      }
+    },
+    {
+      "id": "shoulders-back",
+      "text": {
+        "he": "כתפיים למטה ולאחור לאורך כל הסט",
+        "en": "Shoulders down and back for the whole set"
+      },
+      "detail": {
+        "he": "להחזיק את השכמות משוכות בעדינות לאחור ולמטה, כאילו מכניסים אותן לכיסים האחוריים. כשהכתפיים מתגלגלות קדימה, הכתף הקדמית לוקחת את העבודה והמפרק נלחץ, במיוחד במתיחה. בדיקה טובה: עצמות הבריח נשארות רחבות והצוואר ארוך. אם אי אפשר להחזיק את המנח הזה — המשקל כבד מדי.",
+        "en": "Keep the shoulder blades gently drawn back and down, as if tucking them into your back pockets. When the shoulders roll forward, the front of the shoulder takes over and the joint gets pinched, especially at the stretch. A good check: the collarbones stay wide and the neck stays long. If you can't hold this position, the weight is too heavy."
+      }
+    },
+    {
+      "id": "slow-return",
+      "text": {
+        "he": "לחזור לאט אל המתיחה, כשלוש שניות",
+        "en": "Return slowly into the stretch, about three seconds"
+      },
+      "detail": {
+        "he": "לחבר את הידיים תוך כשנייה, להחזיק את הכיווץ שנייה, ואז לפתוח את הידיים לאט, במשך כשלוש שניות, באותה קשת. החזרה האיטית משאירה את החזה במתח בזמן שהוא מתארך — גירוי חזק לצמיחה. לנשוף כשהידיים מתחברות ולשאוף כשהן נפתחות. לא לתת למשקל ״לחטוף״ את הידיים לאחור, ולא לתת לפלטות להיטרק בין חזרות.",
+        "en": "Bring the hands together in about a second, hold the squeeze for a second, then let the arms open slowly over about three seconds along the same arc. The slow return keeps the chest under tension while it lengthens — a strong growth stimulus. Exhale as the hands come together and inhale as they open. Don't let the stack yank your arms back, and don't let the plates crash between reps."
+      },
+      "diagram": {
+        "kind": "tempo",
+        "phases": [
+          {
+            "label": {
+              "he": "חיבור",
+              "en": "Bring in"
+            },
+            "sec": 1
+          },
+          {
+            "label": {
+              "he": "כיווץ",
+              "en": "Squeeze"
+            },
+            "sec": 1
+          },
+          {
+            "label": {
+              "he": "פתיחה",
+              "en": "Open"
+            },
+            "sec": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "controllable-weight",
+      "text": {
+        "he": "לבחור משקל שאפשר לשלוט בו — זה תרגיל של תחושה",
+        "en": "Pick a weight you can control — this is a feel exercise"
+      },
+      "detail": {
+        "he": "קרוסאובר בונה חזה דרך שליטה ומתיחה, לא דרך משקלים כבדים. עם משקל כבד מדי מתחילים לנדנד את הגו, לכופף מרפקים כמו בלחיצה ולאבד את המתיחה. לבחור משקל שאפשר להזיז 10–15 חזרות באותה קשת בכל פעם, עם כיווץ ברור בסוף. לרשום את המשקל בכל צד ולהעלות רק כשכל החזרות נראות אותו דבר.",
+        "en": "Crossovers build the chest through control and stretch, not heavy loads. With too much weight, people rock the torso, bend the elbows into a press and lose the stretch. Choose a weight you can move for 10–15 reps on the same arc every time, with a clear squeeze at the end. Log the weight per side and increase it only when every rep looks the same."
+      }
+    }
+  ],
+  "setupCard": {
+    "pulley": {
+      "height": "above-head",
+      "towers": 2,
+      "attachment": {
+        "he": "ידית D אחת בכל כבל",
+        "en": "A single D-handle on each cable"
+      },
+      "note": {
+        "he": "שתי הגלגלות באותו גובה בדיוק, מעל הראש, כך שהכבלים יורדים אל הידיים מלמעלה ומהצד. ברוב העמדות זה החור העליון או אחד־שניים מתחתיו.",
+        "en": "Both pulleys at exactly the same height, above your head, so the cables come down to your hands from above and to the side. On most stations that's the top hole or one or two below it."
+      }
+    },
+    "stance": {
+      "he": "עמידת צעד, הרגל הקדמית כ־40–50 ס״מ לפני האחורית, ברכיים רכות; הגו נוטה כ־15° קדימה מהירכיים, חזה למעלה.",
+      "en": "Split stance, front foot ~40–50 cm ahead of the back one, knees soft; torso leaning ~15° forward from the hips, chest up."
+    },
+    "position": {
+      "he": "באמצע בין שני העמודים, כחצי צעד לפני הקו שמחבר ביניהם, כך שהכבלים מתוחים כשהידיים פתוחות לצדדים.",
+      "en": "Centered between the two towers, about half a step in front of the line joining them, so the cables are under tension with the arms open to the sides."
+    }
+  },
+  "sources": [
+    "https://www.nasm.org/exercise-library/cable-crossover",
+    "https://fitnessvolt.com/high-to-low-crossover-guide/",
+    "https://legionathletics.com/cable-crossover",
+    "https://learn.athleanx.com/articles/the-death-of-the-cable-crossover-exercise"
+  ]
+}

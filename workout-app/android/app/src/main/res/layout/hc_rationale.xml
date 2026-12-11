@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Health Connect privacy screen (HealthPermissionsRationaleActivity). -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/hc_rationale_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/hc_background"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="24dp"
+        android:paddingTop="32dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="24dp">
+
+        <TextView
+            android:id="@+id/hc_rationale_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityHeading="true"
+            android:text="@string/hc_rationale_title"
+            android:textAlignment="viewStart"
+            android:textColor="@color/hc_ink"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:lineSpacingMultiplier="1.2"
+            android:text="@string/hc_rationale_read"
+            android:textAlignment="viewStart"
+            android:textColor="@color/hc_ink"
+            android:textSize="17sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:lineSpacingMultiplier="1.2"
+            android:text="@string/hc_rationale_use"
+            android:textAlignment="viewStart"
+            android:textColor="@color/hc_ink_secondary"
+            android:textSize="16sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:lineSpacingMultiplier="1.2"
+            android:text="@string/hc_rationale_revoke"
+            android:textAlignment="viewStart"
+            android:textColor="@color/hc_ink_secondary"
+            android:textSize="16sp" />
+
+        <Button
+            android:id="@+id/hc_rationale_settings"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            android:backgroundTint="@color/hc_accent"
+            android:minHeight="52dp"
+            android:text="@string/hc_rationale_settings"
+            android:textAllCaps="false"
+            android:textColor="@color/hc_on_accent"
+            android:textSize="16sp" />
+
+        <Button
+            android:id="@+id/hc_rationale_close"
+            style="?attr/borderlessButtonStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minHeight="52dp"
+            android:text="@string/hc_rationale_close"
+            android:textAllCaps="false"
+            android:textColor="@color/hc_ink"
+            android:textSize="16sp" />
+    </LinearLayout>
+</ScrollView>

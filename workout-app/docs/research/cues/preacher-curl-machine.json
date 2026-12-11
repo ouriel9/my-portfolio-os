@@ -1,0 +1,180 @@
+{
+  "id": "preacher-curl-machine",
+  "cues": [
+    {
+      "id": "armpits-on-pad",
+      "text": {
+        "he": "לכוון את המושב כך שבתי השחי צמודים לקצה העליון של הכרית",
+        "en": "Set the seat so your armpits sit snugly on the top edge of the pad"
+      },
+      "detail": {
+        "he": "לכוון את גובה המושב כך שבישיבה זקופה בתי השחי מונחים בדיוק על הקצה העליון של כרית הזרועות, והחלק האחורי של הזרועות שוכב לאורכה. מושב נמוך מדי מכריח להרים את הכתפיים כדי להגיע מעל הכרית, והזרועות לא שוכבות עליה; מושב גבוה מדי גורם להישען מעל הכרית, והמרפקים גולשים אל מעבר לציר. החזה נוגע קלות בחלק העליון של הכרית. כשהגובה מתאים, לשמור את מספר המושב באפליקציה.",
+        "en": "Adjust the seat height so that, sitting tall, your armpits rest right on the top edge of the arm pad and the backs of your upper arms lie flat along it. Too low, and you have to shrug your shoulders up to reach over the pad, so your arms don't lie flat; too high, and you lean over the pad and your elbows slide down past the pivot. Your chest lightly touches the top of the pad. When the height fits, save the seat number in the app."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.94,
+        "view": "three-quarter",
+        "highlight": ["lShoulder", "rShoulder", "lUpperArmBack", "rUpperArmBack"]
+      }
+    },
+    {
+      "id": "elbows-on-pivot",
+      "text": {
+        "he": "למקם את המרפקים בקו אחד עם ציר הסיבוב של המכונה",
+        "en": "Line your elbows up with the machine's pivot"
+      },
+      "detail": {
+        "he": "הידית מסתובבת סביב ציר בקצה התחתון של הכרית, לרוב מסומן בנקודה צבעונית או במדבקה. להזיז את הגוף על המושב עד שמפרקי המרפקים בדיוק בקו של הציר. כך הידית מסתובבת יחד עם האמות, וההתנגדות מרגישה חלקה מלמטה עד למעלה. כשהמרפקים לא מול הציר, הידית מחליקה בכפות הידיים, המאמץ מרגיש לא אחיד ומפרק המרפק מקבל עומס מיותר. בדיקה: במהלך החזרה כפות הידיים לא אמורות להחליק על הידית.",
+        "en": "The handle swings around an axle at the lower end of the pad, usually marked with a coloured dot or a sticker. Shift on the seat until your elbow joints sit exactly in line with it. Then the handle turns together with your forearms, and the resistance feels smooth from bottom to top. When the elbows are off the pivot, the handle slides in your hands, the effort feels uneven and the elbow joint takes extra stress. Self-check: during a rep your hands shouldn't slide on the handle."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.29,
+        "view": "side",
+        "highlight": ["lElbow", "lElbowBack"]
+      }
+    },
+    {
+      "id": "underhand-grip",
+      "text": {
+        "he": "אחיזה תחתונה, ידיים בערך ברוחב הכתפיים, שורשי כף יד ישרים",
+        "en": "Underhand grip, hands about shoulder-width apart, wrists straight"
+      },
+      "detail": {
+        "he": "לאחוז בידית כשכפות הידיים פונות למעלה, הידיים במרחק של בערך רוחב הכתפיים, ושורשי כף היד ישרים בקו האמות. אחיזה עם כפות ידיים למעלה מאפשרת לבייספס לעבוד במלוא הכוח, כי סיבוב כף היד למעלה הוא אחד התפקידים שלו. כיפוף של שורשי כף היד פנימה בנקודה העליונה, או שבירה שלהם לאחור בתחתית, מעביר עומס לאמות ולמפרק שורש כף היד. לאחוז בחוזקה אבל לא 'לחנוק' את הידית – המאמץ שייך לזרוע.",
+        "en": "Hold the handle with your palms facing up, hands about shoulder-width apart, and your wrists straight in line with your forearms. A palms-up grip lets the biceps work at full strength, since turning the palm up is one of its jobs. Curling your wrists in at the top, or letting them bend back at the bottom, shifts load to the forearms and the wrist joint. Grip firmly, but don't strangle the handle – the effort belongs in the upper arm."
+      }
+    },
+    {
+      "id": "arms-stay-on-pad",
+      "text": {
+        "he": "החלק האחורי של הזרועות נשאר לחוץ לכרית",
+        "en": "Keep the backs of your upper arms pressed into the pad"
+      },
+      "detail": {
+        "he": "הכרית מקבעת את הזרועות, כך שהמרפק הוא המפרק היחיד שזז – וזה מה שהופך את הכפיפה הזו לנקייה כל כך. החלק האחורי של הזרועות והמרפקים נשארים במגע עם הכרית לאורך כל הסט. הרמת המרפקים, משיכת הכתפיים למעלה או הישענות לאחור כדי לסיים חזרה קשה מעבירות את העומס לכתפיים ולגב התחתון. בדיקה: אם מרגישים שהכרית מאבדת מגע עם המרפקים לקראת הנקודה העליונה, מרמים בחלק האחרון של החזרה.",
+        "en": "The pad holds your upper arms still, so the elbow is the only joint that moves – that's what makes this curl so strict. Keep the backs of your arms and your elbows in contact with the pad for the whole set. Lifting the elbows, shrugging, or leaning back to finish a hard rep moves the load to your shoulders and lower back. Self-check: if you feel the pad lose contact with your elbows near the top, you're cheating the last part of the rep."
+      }
+    },
+    {
+      "id": "start-long-not-locked",
+      "text": {
+        "he": "להתחיל מזרועות כמעט ישרות – ארוכות, אבל אף פעם לא נעולות",
+        "en": "Start from almost-straight arms – long, but never hard-locked"
+      },
+      "detail": {
+        "he": "בתחתית המרפקים כמעט ישרים, בערך 15–20 מעלות לפני נעילה מלאה, והמשקל עדיין מורם מהערימה. במצב הארוך הזה הבייספס מתוח, ומחקר על כפיפה בספסל כומר קשר אימון בטווח התחתון ליותר צמיחה, במיוחד בחלק התחתון של הבייספס, ליד המרפק. עצירה ממש לפני נעילה מלאה משאירה את המתח בשריר וחוסכת עומס ממפרק המרפק. אם יש במכונה כיוון של נקודת התחלה, לכוון אותו כך שמגיעים לזווית הזו כשהמשקולות עדיין באוויר.",
+        "en": "At the bottom your elbows are nearly straight, about 15–20° short of full lockout, with the weight still lifted off the stack. In that long position the biceps is stretched, and research on the preacher curl linked training this bottom range to more growth, especially in the lower part of the biceps near the elbow. Stopping just short of a hard lockout keeps tension on the muscle and spares the elbow joint. If the machine has a start-position setting, set it so you reach this angle with the plates still in the air."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.94,
+        "view": "side",
+        "highlight": ["lElbow", "biceps"],
+        "overlays": [{ "type": "angle", "joint": "lElbow" }]
+      }
+    },
+    {
+      "id": "curl-only-elbows",
+      "text": {
+        "he": "לכופף רק במרפקים, עד שהאמות בערך אנכיות",
+        "en": "Curl by bending only your elbows, until your forearms are about vertical"
+      },
+      "detail": {
+        "he": "להעלות את הידית בקשת חלקה לכיוון הפנים, בתנועה של המרפקים בלבד, ולנשוף בזמן הכפיפה. לעצור כשהאמות בערך אנכיות: המשך מעבר לנקודה הזו בדרך כלל מרים את המרפקים מהכרית או מגלגל את הכתפיים קדימה, ולא מוסיף עבודה לבייספס. החזה נשאר על הכרית והראש ניטרלי. לחשוב על כפיפה סביב מרפק קבוע, כמו דלת שנעה על הציר שלה.",
+        "en": "Bring the handle up toward your face in a smooth arc, moving only at the elbows, and breathe out as you curl. Stop when your forearms are about vertical: going further usually lifts the elbows off the pad or rolls the shoulders forward, and adds no biceps work. Your chest stays on the pad and your head stays neutral. Think of curling around a fixed elbow, like a door swinging on its hinge."
+      },
+      "diagram": {
+        "kind": "path",
+        "shape": "arc",
+        "label": { "he": "הידית נעה בקשת סביב ציר המרפק", "en": "The handle arcs around the elbow pivot" }
+      }
+    },
+    {
+      "id": "squeeze-no-heave",
+      "text": {
+        "he": "לכווץ שנייה למעלה – בלי לזרוק את המשקל",
+        "en": "Squeeze for one second at the top – no heaving"
+      },
+      "detail": {
+        "he": "להחזיק את הנקודה העליונה שנייה שלמה ולכווץ חזק את הבייספס, בלי להרים את המרפקים ובלי להישען לאחור. אם אפשר להגיע למעלה רק בזריקה של המשקל או בהתרוממות מהכרית, המשקל כבד מדי. הכיווץ מרגיש כמו קשר קשה בחזית הזרוע. 'זריקה' של החזרות האחרונות הופכת תרגיל נקי לתרגיל מרושל ומעמיסה על הכתפיים.",
+        "en": "Hold the top position for a full second and squeeze your biceps hard, without lifting your elbows or leaning back. If you can only reach the top by throwing the weight or lifting off the pad, it's too heavy. The squeeze should feel like a hard knot at the front of the upper arm. Heaving the last reps turns a strict exercise into a sloppy one and loads the shoulders."
+      }
+    },
+    {
+      "id": "slow-negative",
+      "text": {
+        "he": "להוריד לאט, כ־3 שניות – החלק התחתון הוא הכי חשוב",
+        "en": "Lower slowly, about 3 seconds – the bottom is the most valuable part"
+      },
+      "detail": {
+        "he": "לתת לידית לרדת בשליטה מלאה במשך כשלוש שניות, תוך שאיפה, עד נקודת ההתחלה הארוכה. בספסל כומר החלק הקשה והאפקטיבי ביותר הוא ליד התחתית, שם הבייספס מתוח, ולכן זה לא המקום לחסוך באנרגיה. פדרוסה ועמיתיו (2023) מצאו שאימון בחצי התחתון, המתוח, של כפיפה בספסל כומר בנה יותר שריר בחלק התחתון של הבייספס ויותר כוח מאשר אימון בחצי העליון בלבד. לעצור לרגע קצר בתחתית לפני החזרה הבאה.",
+        "en": "Let the handle come down under full control for about three seconds, breathing in, all the way back to the long start position. On the preacher curl the hardest and most productive part is near the bottom, where the biceps is stretched, so this is not the place to save energy. Pedrosa and colleagues (2023) found that training the lower, stretched half of the preacher curl built more muscle in the lower biceps and more strength than training only the top half. Pause briefly at the bottom before the next rep."
+      },
+      "diagram": {
+        "kind": "tempo",
+        "phases": [
+          { "label": { "he": "כפיפה", "en": "Curl" }, "sec": 1 },
+          { "label": { "he": "כיווץ", "en": "Squeeze" }, "sec": 1 },
+          { "label": { "he": "הורדה", "en": "Lower" }, "sec": 3 },
+          { "label": { "he": "עצירה", "en": "Pause" }, "sec": 0.5 }
+        ]
+      }
+    },
+    {
+      "id": "never-drop-into-lockout",
+      "text": {
+        "he": "לא לתת למשקל למשוך את הזרוע לנעילה חדה בתחתית",
+        "en": "Never let the weight drop into a straight arm at the bottom"
+      },
+      "detail": {
+        "he": "בתחתית של כפיפה בספסל כומר הבייספס מתוח ותחת עומס, וזה המצב שבו הגיד שלו, בקפל המרפק, הכי פגיע. נפילה מהירה של המשקל לנעילת מרפק היא הדרך הקלאסית להיפצע בו. להאט בחלק האחרון של הירידה ולעצור ממש לפני הנעילה. אם התחתית אי פעם מרגישה דוקרת או כואבת בקפל המרפק, להוריד משקל ועומק.",
+        "en": "At the bottom of the preacher curl the biceps is stretched and loaded, which is when its tendon, in the crease of the elbow, is most vulnerable. Letting the weight drop fast into a locked elbow is the classic way to injure it. Slow down over the last part of the lowering and stop just short of lockout. If the bottom ever feels sharp or painful in the crease of the elbow, reduce the weight and the depth."
+      }
+    }
+  ],
+  "setupCard": {
+    "stance": {
+      "he": "כפות רגליים על הרצפה, ברכיים בכ־90 מעלות.",
+      "en": "Feet flat on the floor, knees about 90°."
+    },
+    "position": {
+      "he": "ישיבה זקופה, החזה נוגע קלות בחלק העליון של הכרית ובתי השחי על הקצה העליון שלה.",
+      "en": "Sitting tall, chest lightly against the top of the pad, armpits on its top edge."
+    },
+    "machine": [
+      {
+        "label": { "he": "גובה מושב", "en": "Seat height" },
+        "value": {
+          "he": "בתי השחי צמודים לקצה העליון של הכרית; גב הזרועות שוכב עליה",
+          "en": "Armpits snug on the top edge of the pad; backs of the arms flat on it"
+        }
+      },
+      {
+        "label": { "he": "מרפקים", "en": "Elbows" },
+        "value": {
+          "he": "בקו אחד עם ציר המכונה (לרוב נקודה מסומנת)",
+          "en": "In line with the machine's pivot (usually a marked dot)"
+        }
+      },
+      {
+        "label": { "he": "ידית", "en": "Handle" },
+        "value": { "he": "אחיזה תחתונה, ידיים בערך ברוחב הכתפיים", "en": "Underhand grip, hands about shoulder-width" }
+      },
+      {
+        "label": { "he": "נקודת התחלה (אם יש)", "en": "Start position (if adjustable)" },
+        "value": {
+          "he": "זרועות כמעט ישרות בהתחלה, כשהמשקולות עדיין מורמות",
+          "en": "Arms almost straight at the start, with the plates still lifted"
+        }
+      }
+    ]
+  },
+  "sources": [
+    "https://exrx.net/WeightExercises/Brachialis/LVPreacherCurl",
+    "https://doi.org/10.3390/sports11020039",
+    "https://pubmed.ncbi.nlm.nih.gov/36828324/",
+    "https://www.jssm.org/jssm-08-24.xml-Fulltext"
+  ]
+}

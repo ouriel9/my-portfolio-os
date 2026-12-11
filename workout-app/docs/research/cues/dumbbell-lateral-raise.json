@@ -1,0 +1,176 @@
+{
+  "id": "dumbbell-lateral-raise",
+  "cues": [
+    {
+      "id": "slight-lean-brace",
+      "text": {
+        "he": "לעמוד זקוף עם הטיה קלה קדימה ובטן נעולה",
+        "en": "Stand tall with a slight forward lean and braced abs"
+      },
+      "detail": {
+        "he": "לעמוד ברוחב אגן עם ברכיים רכות, ולהטות את הגו מעט קדימה מהירכיים — כ־10° בלבד. לנעול את הבטן כך שהגו נשאר יציב לגמרי לאורך כל הסט. ההטיה הקלה עוזרת לכתף האמצעית, ולא לקדמית, לעשות את ההרמה. אם הגו מתנדנד קדימה ואחורה בזמן החזרות, משתמשים בתנופה במקום בכתפיים.",
+        "en": "Stand with the feet hip width and the knees soft, and hinge forward from the hips just a little — about 10°. Brace your abs so the torso stays completely still for the whole set. The slight lean helps the side of the shoulder, rather than the front, do the lifting. If your torso rocks back and forth during the reps, you're using momentum instead of your shoulders."
+      },
+      "diagram": {
+        "kind": "angle",
+        "from": 10,
+        "to": 10,
+        "subject": "torso",
+        "label": {
+          "he": "כ־10° קדימה",
+          "en": "~10° forward"
+        }
+      }
+    },
+    {
+      "id": "soft-elbows",
+      "text": {
+        "he": "לכופף מעט את המרפקים ולשמור על הכיפוף קבוע",
+        "en": "Soften the elbows slightly and keep that bend fixed"
+      },
+      "detail": {
+        "he": "לכופף מעט את המרפקים — כ־15° — ולשמור בדיוק על הזווית הזאת מהחזרה הראשונה ועד האחרונה. כיפוף קל וקבוע מגן על המרפק ושומר על אורך מנוף קבוע, כך שהכתף עושה את כל העבודה. אם המרפקים מתכופפים יותר ויותר במהלך הסט, ההרמה הופכת לחתירה אנכית והטרפזים לוקחים את העבודה. לחשוב על הידיים כשתי כנפיים מעוקלות מעט.",
+        "en": "Bend the elbows a little — about 15° — and keep exactly that angle from the first rep to the last. A fixed, slight bend protects the elbow and keeps the lever the same length, so the shoulder does all the work. If the elbows bend more and more as the set goes on, the lift turns into an upright row and the traps take over. Think of your arms as two slightly curved wings."
+      }
+    },
+    {
+      "id": "scapular-plane",
+      "text": {
+        "he": "להרים מעט לפני הגוף, לא בדיוק לצדדים",
+        "en": "Raise slightly in front of the body, not straight out to the sides"
+      },
+      "detail": {
+        "he": "להרים את הידיים לצדדים אבל כ־20–30° לפני קו הגוף — בערך בכיוון שאליו פונות השכמות. המסלול הזה, ״מישור השכמה״, הוא הטבעי ביותר למפרק הכתף: נוח יותר ומשאיר יותר מקום במפרק למעלה. הרמה ישר לצדדים, ובמיוחד מאחורי קו הגוף, פחות נוחה לכתף אצל רבים ועלולה ללחוץ על החלק העליון שלה. במבט מהצד, הידיים נמצאות למעלה מעט לפני הגוף — אף פעם לא מאחוריו.",
+        "en": "Lift the arms out to the sides but about 20–30° forward of your body line — roughly the direction your shoulder blades face. This path, called the scapular plane, is the most natural one for the shoulder joint: it's more comfortable and leaves more room in the joint at the top. Raising straight out to the sides, and especially behind the body line, feels tighter for many people and can pinch the top of the shoulder. Seen from the side, your hands at the top are slightly in front of your body — never behind it."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.37,
+        "view": "top",
+        "highlight": [
+          "lElbow",
+          "rElbow"
+        ]
+      }
+    },
+    {
+      "id": "lead-with-elbows",
+      "text": {
+        "he": "המרפקים מובילים; כפות הידיים לא גבוהות מהמרפקים",
+        "en": "Lead with the elbows; hands no higher than the elbows"
+      },
+      "detail": {
+        "he": "לדמיין שהמשקולות תלויות על המרפקים: המרפקים עולים ראשונים ונשארים בגובה כפות הידיים או מעט מעליהן. כך העבודה נשארת בחלק האמצעי של שריר הכתף. אין צורך ״לשפוך קנקן״ ולסובב את האגודל חזק למטה — שורש כף יד ניטרלי מספיק ועדין יותר לכתף. אם כפות הידיים עולות מעל המרפקים והאגודלים פונים למעלה, הכתף הקדמית לוקחת חלק גדול מהעבודה.",
+        "en": "Imagine the dumbbells hanging from your elbows: the elbows rise first and stay level with, or slightly above, the hands. This keeps the work on the middle part of the shoulder muscle. There's no need to tip the dumbbells like pouring a jug with the thumbs pointing hard down — a neutral wrist is enough and is kinder to the shoulder. If the hands rise above the elbows and the thumbs turn up, the front of the shoulder takes over much of the work."
+      }
+    },
+    {
+      "id": "out-not-up",
+      "text": {
+        "he": "לדחוף את המשקולות החוצה אל הקירות, לא למעלה לתקרה",
+        "en": "Push the dumbbells out to the walls, not up to the ceiling"
+      },
+      "detail": {
+        "he": "לדמיין שהידיים מתארכות לצדדים ככל האפשר — לדחוף את המשקולות החוצה, אל הקירות שבצדדים, בזמן שהן עולות. הדימוי הזה שומר על קשת רחבה ועל כתפיים למטה. כשחושבים ״למעלה״, בדרך כלל מושכים כתפיים לאוזניים ומרימים עם הטרפזים. השריפה צריכה להיות בצד החיצוני של הכתף, לא בצוואר.",
+        "en": "Think of making yourself as wide as possible, pushing the dumbbells out toward the side walls as they rise. This image keeps the arc wide and the shoulders down. Thinking 'up' usually makes people shrug toward the ears and lift with the traps. You should feel the burn on the outside of the shoulder, not in the neck."
+      },
+      "diagram": {
+        "kind": "path",
+        "shape": "arc",
+        "label": {
+          "he": "קשת רחבה החוצה, לצדדים",
+          "en": "A wide arc out to the sides"
+        }
+      }
+    },
+    {
+      "id": "shoulders-down",
+      "text": {
+        "he": "כתפיים למטה, רחוק מהאוזניים",
+        "en": "Shoulders down, away from the ears"
+      },
+      "detail": {
+        "he": "בזמן שהידיים עולות, לשמור על החלק העליון של הכתפיים נמוך ועל הצוואר ארוך. הטרפז העליון — השריר שבין הצוואר לכתף — אוהב להשתלט על התרגיל הזה, במיוחד כשהמשקל כבד מדי. תנועה טבעית קלה של השכמות זה בסדר, אבל משיכת כתפיים שרואים בעין — לא. אם מרגישים בעיקר בצוואר, לקחת משקולות קלות יותר.",
+        "en": "As the arms rise, keep the tops of the shoulders low and the neck long. The upper trapezius — the muscle between the neck and the shoulder — loves to take over this exercise, especially when the weight is too heavy. Some natural movement of the shoulder blades is fine, but a visible shrug is not. If you feel it mostly in the neck, use lighter dumbbells."
+      }
+    },
+    {
+      "id": "stop-at-shoulder-height",
+      "text": {
+        "he": "לעצור כשהזרועות מקבילות לרצפה",
+        "en": "Stop when the upper arms are parallel to the floor"
+      },
+      "detail": {
+        "he": "להרים עד שהזרועות בערך מקבילות לרצפה וכפות הידיים בגובה הכתפיים, ולעצור שם לשנייה. מעל הגובה הזה הכתף האמצעית מקבלת מעט עבודה נוספת, הטרפזים משתלטים והחלק העליון של הכתף עלול להילחץ. העצירה למעלה מוכיחה שההרמה הגיעה מהכתפיים ולא מ״זריקה״ של המשקל. בדיקה במראה: המרפקים בגובה הכתפיים, והידיים יוצרות ״T״ רחב, מעט קדימה.",
+        "en": "Raise until the upper arms are about level with the floor and the hands are at shoulder height, then pause there for a second. Above that height the side of the shoulder gets little extra work, the traps take over and the top of the shoulder can get pinched. The pause proves you lifted with the shoulders rather than threw the weight. Check in the mirror: elbows at shoulder level, the arms forming a wide 'T', slightly forward."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.37,
+        "view": "front",
+        "highlight": [
+          "lElbow",
+          "rElbow"
+        ],
+        "overlays": [
+          {
+            "type": "level",
+            "at": "shoulder"
+          }
+        ]
+      }
+    },
+    {
+      "id": "slow-down-no-rest",
+      "text": {
+        "he": "להוריד בשתי שניות; לא לנוח עם המשקולות בצדדים",
+        "en": "Lower in two seconds; don't rest the dumbbells at your sides"
+      },
+      "detail": {
+        "he": "להוריד את המשקולות לאט, במשך כשתי שניות, ולהתחיל את החזרה הבאה רגע לפני שהן נוגעות בירכיים. הורדה מבוקרת משאירה את הכתף בעבודה לאורך כל הטווח, ובלי מנוחה בתחתית המתח לא יורד. לנשוף בהרמה ולשאוף בהורדה. משקל קל ל־12–20 חזרות נקיות עדיף על משקל כבד ש״מועף״ למעלה.",
+        "en": "Lower the dumbbells slowly, over about two seconds, and start the next rep just before they touch your thighs. A controlled lowering keeps the shoulder working through the whole range, and skipping the rest at the bottom keeps the tension on. Exhale as you raise and inhale as you lower. Light weights for 12–20 clean reps beat heavy ones swung up."
+      },
+      "diagram": {
+        "kind": "tempo",
+        "phases": [
+          {
+            "label": {
+              "he": "הרמה",
+              "en": "Raise"
+            },
+            "sec": 1
+          },
+          {
+            "label": {
+              "he": "החזקה",
+              "en": "Hold"
+            },
+            "sec": 1
+          },
+          {
+            "label": {
+              "he": "הורדה",
+              "en": "Lower"
+            },
+            "sec": 2
+          }
+        ]
+      }
+    }
+  ],
+  "setupCard": {
+    "stance": {
+      "he": "רגליים ברוחב האגן, ברכיים רכות, הטיה קלה קדימה מהירכיים (כ־10°), בטן נעולה.",
+      "en": "Feet hip width, knees soft, a slight forward hinge from the hips (~10°), abs braced."
+    },
+    "position": {
+      "he": "משקולת יד בכל יד לצדי הגוף או ממש לפני הירכיים, כפות הידיים פונות פנימה, מרפקים כפופים מעט.",
+      "en": "A dumbbell in each hand at your sides or just in front of the thighs, palms facing in, elbows slightly bent."
+    }
+  },
+  "sources": [
+    "https://www.acefitness.org/resources/everyone/exercise-library/26/lateral-raise/",
+    "https://catalystathletics.com/exercise/825/Dumbbell-Lateral-Raise/",
+    "https://experiencelife.lifetime.life/article/break-it-down-the-lateral-raise/"
+  ]
+}

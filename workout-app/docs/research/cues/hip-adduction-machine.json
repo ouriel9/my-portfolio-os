@@ -1,0 +1,211 @@
+{
+  "id": "hip-adduction-machine",
+  "cues": [
+    {
+      "id": "start-range",
+      "text": {
+        "he": "לקבוע פתיחה התחלתית שנותנת מתיחה נוחה – לא את הפיסוק המקסימלי",
+        "en": "Set a start width that gives a comfortable stretch – not your maximum split"
+      },
+      "detail": {
+        "he": "בורר הטווח קובע עד כמה הרגליים נפתחות. לבחור נקודה שבה מרגישים מתיחה ברורה אבל נוחה בירך הפנימית – בערך 35-45 מעלות לכל צד אצל רוב האנשים. התחלה רחבה מדי עם משקל כבד היא הדרך המהירה ביותר לפציעת שריר במפשעה, כי השריר נמשך בכוח במצב הכי ארוך שלו. בדיקה: בנקודת ההתחלה אפשר להחזיק שנייה בלי כאב ובלי תחושת 'משיכה' חדה.",
+        "en": "The range selector sets how far your legs open. Choose a point where you feel a clear but comfortable stretch in the inner thigh – about 35–45° per side for most people. Starting too wide with a heavy weight is the fastest way to strain a groin muscle, because the muscle gets yanked at its longest length. Self-check: you can hold the start position for a second with no pain and no sharp pulling sensation."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.93,
+        "view": "front",
+        "highlight": [
+          "adductors",
+          "lKnee",
+          "rKnee"
+        ]
+      }
+    },
+    {
+      "id": "sit-deep",
+      "text": {
+        "he": "לשבת עמוק, גב על המשענת, הכריות על הצד הפנימי של הברכיים",
+        "en": "Sit deep, back on the backrest, pads on the inside of your knees"
+      },
+      "detail": {
+        "he": "להכניס את הישבן עד סוף המושב, להצמיד את הגב למשענת ולהניח את כפות הרגליים על משענות הרגליים. הכריות נשענות על הצד הפנימי של הברכיים או ממש מעליהן, על הירך. ישיבה עמוקה מקבעת את האגן, כך שהתנועה מגיעה ממפרק הירך בלבד. כפות הרגליים רק מונחות – הלחיצה מגיעה מהברכיים.",
+        "en": "Slide your buttocks to the back of the seat, set your back against the backrest and rest your feet on the footrests. The pads sit on the inside of your knees or just above them, on the thigh. Sitting deep fixes your pelvis, so the motion comes from the hip joint only. Your feet just rest there – the squeeze comes from the knees."
+      }
+    },
+    {
+      "id": "posture",
+      "text": {
+        "he": "חזה למעלה, ידיים על הידיות – הגו לא זז",
+        "en": "Chest up, hands on the handles – your torso stays still"
+      },
+      "detail": {
+        "he": "לשבת זקוף, לאחוז בידיות ולהדק קלות את הבטן. הגו הוא הבסיס היציב שממנו המקרבים עובדים; כשמנדנדים אותו קדימה ואחורה כדי להזיז משקל, התנועה כבר לא מגיעה מהירכיים. הכתפיים רגועות ולמטה. בדיקה: הגב לא מתנתק מהמשענת לאורך כל הסט.",
+        "en": "Sit tall, hold the handles and lightly brace your belly. Your torso is the stable base the adductors work from; when you rock it back and forth to move the weight, the motion no longer comes from the hips. Shoulders relaxed and down. Self-check: your back doesn't leave the backrest during the whole set."
+      }
+    },
+    {
+      "id": "squeeze-in",
+      "text": {
+        "he": "ללחוץ את הברכיים פנימה עד שהכריות (כמעט) נפגשות",
+        "en": "Squeeze your knees in until the pads (almost) meet"
+      },
+      "detail": {
+        "he": "לקרב את הברכיים בתנועה חלקה עד שהכריות נוגעות או כמעט נוגעות. השרירים שעובדים הם קבוצת המקרבים בירך הפנימית – שרירים שמייצבים את האגן ומחזקים את אזור המפשעה. התחושה: הירך הפנימית מתקשה לכל אורכה, מהברך ועד המפשעה. הטעות הנפוצה: 'לזרוק' את הרגליים פנימה במהירות ולתת להן להיפתח מיד.",
+        "en": "Bring your knees together in one smooth motion until the pads touch or nearly touch. The muscles working are the adductor group of the inner thigh – muscles that steady the pelvis and strengthen the groin area. The feel: your inner thigh hardens along its length, from the knee up to the groin. The usual mistake is flinging the legs together fast and letting them spring open straight away."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.28,
+        "view": "front",
+        "highlight": [
+          "adductors"
+        ],
+        "overlays": [
+          {
+            "type": "arrow",
+            "joint": "lKnee",
+            "dir": "in"
+          },
+          {
+            "type": "arrow",
+            "joint": "rKnee",
+            "dir": "in"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hold-closed",
+      "text": {
+        "he": "להחזיק שנייה בסגירה",
+        "en": "Hold the closed position for a second"
+      },
+      "detail": {
+        "he": "כשהכריות נפגשות, לעצור ולהחזיק שנייה תוך כדי שממשיכים ללחוץ אותן זו לזו. ההחזקה מוודאת שהמקרבים סגרו את התנועה ולא התנופה, והיא מוסיפה זמן עבודה בכיווץ המלא. בדיקה: אם הרגליים 'קופצות' החוצה מיד בסוף הסגירה, המשקל כבד מדי.",
+        "en": "When the pads meet, stop and hold for a second while still pressing them together. The hold makes sure the adductors finished the movement, not momentum, and it adds working time in the full squeeze. Self-check: if your legs spring open right after closing, the weight is too heavy."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.28,
+        "view": "top",
+        "highlight": [
+          "lKnee",
+          "rKnee"
+        ]
+      }
+    },
+    {
+      "id": "slow-open",
+      "text": {
+        "he": "לפתוח לאט, 3 שניות – לא לתת למכונה לפתוח את הרגליים בכוח",
+        "en": "Open slowly over 3 seconds – don't let the machine pull your legs apart"
+      },
+      "detail": {
+        "he": "אחרי ההחזקה לתת לרגליים להיפתח לאט ובשליטה מלאה עד נקודת המתיחה. החלק הזה הוא הכי חשוב לבטיחות: כשהמשקל פותח את הרגליים בבת אחת, השריר נמשך בכוח לתוך המתיחה – וזה בדיוק המנגנון של פציעת מפשעה. פתיחה איטית גם בונה כוח במצב המוארך. בדיקה: לספור שלוש בפתיחה.",
+        "en": "After the hold, let your legs open slowly and with full control back to the stretch point. This part matters most for safety: when the weight flings your legs open, the muscle is yanked into the stretch – exactly how groin strains happen. A slow opening also builds strength at long length. Self-check: count three as you open."
+      },
+      "diagram": {
+        "kind": "tempo",
+        "phases": [
+          {
+            "label": {
+              "he": "סגירה",
+              "en": "In"
+            },
+            "sec": 1
+          },
+          {
+            "label": {
+              "he": "החזקה",
+              "en": "Squeeze"
+            },
+            "sec": 1
+          },
+          {
+            "label": {
+              "he": "פתיחה",
+              "en": "Open"
+            },
+            "sec": 3
+          },
+          {
+            "label": {
+              "he": "מתיחה",
+              "en": "Stretch"
+            },
+            "sec": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "pause-stretch",
+      "text": {
+        "he": "לעצור רגע במתיחה – בלי להקפיץ",
+        "en": "Pause briefly in the stretch – no bouncing"
+      },
+      "detail": {
+        "he": "בנקודה הפתוחה לעצור שנייה ורק אז להתחיל לסגור. העצירה מבטלת את ה'קפיץ' שהשריר והגידים יוצרים במתיחה, כך שהמקרבים מתחילים את התנועה בכוח שלהם. הקפצה מתוך המתיחה היא גם התנועה המסוכנת ביותר למפשעה. בדיקה: המשקולות לא נוגעות בערימה בנקודה הזו.",
+        "en": "At the open point, pause for a second before you start closing. The pause removes the 'spring' the muscle and tendons create in the stretch, so the adductors start the movement under their own power. Bouncing out of the stretch is also the riskiest motion for the groin. Self-check: the plates don't touch the stack at this point."
+      }
+    },
+    {
+      "id": "widen-gradually",
+      "text": {
+        "he": "להרחיב את נקודת ההתחלה בהדרגה, לאורך שבועות",
+        "en": "Widen the start position gradually, over weeks"
+      },
+      "detail": {
+        "he": "עם הזמן הגמישות של הירך הפנימית משתפרת, ואפשר להזיז את בורר הטווח חור אחד רחב יותר. לעשות את זה בהדרגה – לא באותו אימון שבו מוסיפים משקל. כדאי לרשום את מספר החור של בורר הטווח ב'המספרים שלי' של התרגיל (למשל 'טווח: 4'), כדי לזכור את נקודת ההתחלה. הטעות הנפוצה: לפתוח את הטווח בבת אחת 'כי זה מרגיש בסדר' באמצע הסט.",
+        "en": "Over time your inner-thigh flexibility improves, and you can move the range selector one hole wider. Do it gradually – not in the same session as a weight increase. Save the range-selector hole under 'My numbers' for this exercise (for example, 'Range: 4') so you remember where you start. The usual mistake is opening the range all at once mid-set 'because it feels fine'."
+      }
+    }
+  ],
+  "setupCard": {
+    "stance": {
+      "he": "ישיבה עמוקה וזקופה, גב על המשענת, ירכיים וברכיים בכ־90 מעלות, כפות רגליים על משענות הרגליים, ידיים על הידיות.",
+      "en": "Sit deep and tall, back on the backrest, hips and knees at about 90°, feet on the footrests, hands on the handles."
+    },
+    "position": {
+      "he": "הכריות על הצד הפנימי של הברכיים או ממש מעליהן; הרגליים מתחילות פתוחות במתיחה נוחה.",
+      "en": "Pads on the inside of the knees or just above them; legs start open in a comfortable stretch."
+    },
+    "machine": [
+      {
+        "label": {
+          "he": "מצב המכונה",
+          "en": "Machine mode"
+        },
+        "value": {
+          "he": "במכונה משולבת – כריות לצד הפנימי (מצב קירוב)",
+          "en": "On a combo machine – pads on the inside (adduction)"
+        }
+      },
+      {
+        "label": {
+          "he": "בורר טווח",
+          "en": "Range selector"
+        },
+        "value": {
+          "he": "פתיחה של כ־35-45° לכל צד – מתיחה נוחה, לא מקסימלית; להרחיב בהדרגה",
+          "en": "About 35–45° per side – a comfortable stretch, not maximal; widen gradually"
+        }
+      },
+      {
+        "label": {
+          "he": "משענות רגליים",
+          "en": "Footrests"
+        },
+        "value": {
+          "he": "בגובה שבו השוקיים אנכיות והברכיים בכ־90°",
+          "en": "At the height where your shins are vertical and knees at about 90°"
+        }
+      }
+    ]
+  },
+  "sources": [
+    "https://exrx.net/WeightExercises/HipAdductors/LVSeatedHipAdduction",
+    "https://www.strongerbyscience.com/stretch-mediated-hypertrophy/"
+  ]
+}

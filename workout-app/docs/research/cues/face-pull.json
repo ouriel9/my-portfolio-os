@@ -1,0 +1,271 @@
+{
+  "id": "face-pull",
+  "cues": [
+    {
+      "id": "pulley-forehead",
+      "text": {
+        "he": "פולי בגובה המצח או העיניים בעמידה זקופה",
+        "en": "Pulley at forehead or eye height when standing tall"
+      },
+      "detail": {
+        "he": "לכוון את הפולי כך שבעמידה זקופה הגלגלת נמצאת בגובה המצח או העיניים – בבירור מעל הכתפיים – ולחבר חבל. בגובה הזה הכבל עולה מעט מהידיים אל הפולי, והמרפקים יכולים להישאר גבוהים, כך שהכתף האחורית ושרירי אמצע הגב עושים את העבודה. פולי נמוך מדי (בגובה החזה) מוריד את המרפקים והופך את התרגיל לחתירה לגב הרחב; פולי הרבה מעל הראש הופך אותו למשיכה כלפי מטה. כל חדר כושר ממספר את החורים אחרת – לרשום את המספר המתאים ב'המספרים שלי' של התרגיל.",
+        "en": "Set the pulley so that, standing tall, the wheel is at about forehead or eye height – clearly above your shoulders – and clip on a rope. At this height the cable rises slightly from your hands to the pulley and your elbows can stay high, so the rear delts and mid-back muscles do the work. A pulley set too low (chest height) lets the elbows drop and turns it into a row for the lats; one far above your head turns it into a pull-down. Every gym numbers its holes differently – save the number that fits you under 'My numbers' for this exercise."
+      },
+      "diagram": {
+        "kind": "pulley",
+        "height": "forehead",
+        "towers": 1
+      }
+    },
+    {
+      "id": "grip",
+      "text": {
+        "he": "אחיזה עליונה בחבל, הידיים ממש לפני הקצוות",
+        "en": "Overhand grip on the rope, hands just inside the end knobs"
+      },
+      "detail": {
+        "he": "לאחוז בשני קצות החבל באחיזה עליונה – כפות הידיים למטה, פרקי האצבעות למעלה, האגודלים פונים פנימה לכיוון החיבור – כשהידיים ממש לפני הכדורים שבקצוות. אחיזה קרובה לקצוות מאפשרת 'לפתוח' את החבל לצדדים בסוף התנועה. לאחוז בחוזקה אבל בלי למחוץ – האמות לא צריכות להתעייף ראשונות. בדיקה: כשהידיים מגיעות לפנים, יש מספיק חבל כדי למשוך אותן אל צדי הראש.",
+        "en": "Hold both ends of the rope overhand – palms down, knuckles up, thumbs pointing in toward the clip – with your hands just inside the end knobs. Gripping near the ends lets you pull the rope apart at the end of the movement. Grip firmly but don't crush it – your forearms shouldn't tire first. Self-check: when your hands reach your face, there's enough rope to pull them out beside your head."
+      }
+    },
+    {
+      "id": "stance-tall",
+      "text": {
+        "he": "לצעוד אחורה עד ידיים ישרות, לעמוד זקוף עם צלעות למטה",
+        "en": "Step back until your arms are straight, stand tall with ribs down"
+      },
+      "detail": {
+        "he": "לצעוד אחורה בערך שני צעדים, עד שהידיים ישרות לכיוון הפולי והמשקל מורם מהערימה. לעמוד עם רגליים ברוחב האגן או בעמידת צעד (רגל אחת מעט לפנים), ברכיים רכות, גו זקוף והבטן דרוכה – הצלעות לא 'בורחות' קדימה. עמידה יציבה מאפשרת לכתפיים לעבוד בלי שהגוף עוזר. עמידת צעד עוזרת אם המשקל מושך את הגוף קדימה.",
+        "en": "Step back about two steps, until your arms are straight toward the pulley and the stack is lifted. Stand with feet hip-width or in a split stance (one foot slightly forward), knees soft, torso upright and belly braced – ribs don't flare forward. A stable stance lets your shoulders work without your body helping. A split stance helps if the weight pulls you forward."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.96,
+        "view": "side",
+        "highlight": [
+          "pelvis",
+          "lumbar"
+        ],
+        "overlays": [
+          {
+            "type": "level",
+            "at": "pulley"
+          }
+        ]
+      }
+    },
+    {
+      "id": "elbows-high",
+      "text": {
+        "he": "המרפקים מובילים: גבוהים ורחבים, בגובה הכתפיים",
+        "en": "Lead with your elbows: high and wide, at shoulder height"
+      },
+      "detail": {
+        "he": "להתחיל את המשיכה עם המרפקים, שנעים אחורה ולצדדים ונשארים בערך בגובה הכתפיים לכל אורך התנועה. מרפקים גבוהים ורחבים מעבירים את העבודה לכתף האחורית ולשרירים שבין השכמות. כשהמרפקים נופלים לצד הגוף, התרגיל הופך לחתירה והגב הרחב משתלט. בדיקה: בסוף התנועה הזרועות העליונות כמעט מקבילות לרצפה, בקו של הכתפיים.",
+        "en": "Start the pull with your elbows, travelling back and out while staying at about shoulder height throughout. High, wide elbows put the work on the rear delts and the muscles between your shoulder blades. When the elbows drop to your sides, it turns into a row and the lats take over. Self-check: at the end of the movement your upper arms are almost parallel to the floor, in line with your shoulders."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.34,
+        "view": "front",
+        "highlight": [
+          "lElbow",
+          "rElbow"
+        ],
+        "overlays": [
+          {
+            "type": "level",
+            "at": "shoulder"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pull-apart",
+      "text": {
+        "he": "כשהחבל מתקרב לפנים – 'לקרוע' אותו לשניים",
+        "en": "As the rope nears your face, pull it apart"
+      },
+      "detail": {
+        "he": "בחלק הראשון הידיים נעות ישר אחורה בקו הכבל; ב־20 הס״מ האחרונים לפתוח את קצות החבל לצדדים, כאילו מנסים לקרוע אותו לשניים. הפתיחה מאפשרת לידיים לעבור את הראש ולהגיע לצדי הרקות, וזה מה שמאפשר את הסיבוב בסוף. בדיקה: בסוף התנועה אמצע החבל נמצא כמה סנטימטרים לפני המצח והידיים רחוקות זו מזו בערך 50-60 ס״מ – קצת יותר מרוחב הכתפיים.",
+        "en": "In the first part your hands travel straight back along the cable; over the last 20 cm, pull the rope ends apart, as if trying to tear it in two. Spreading lets your hands pass your head and reach the sides of your temples, which is what makes the rotation at the end possible. Self-check: at the end of the movement the middle of the rope is a few centimetres in front of your forehead and your hands are about 50–60 cm apart – a little wider than your shoulders."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.34,
+        "view": "top",
+        "highlight": [
+          "lGrip",
+          "rGrip"
+        ],
+        "overlays": [
+          {
+            "type": "arrow",
+            "joint": "lGrip",
+            "dir": "out"
+          },
+          {
+            "type": "arrow",
+            "joint": "rGrip",
+            "dir": "out"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hands-above-elbows",
+      "text": {
+        "he": "לסיים עם הידיים מעל המרפקים – תנוחת 'דאבל ביספס'",
+        "en": "Finish with your hands above your elbows – the 'double biceps' pose"
+      },
+      "detail": {
+        "he": "בסוף המשיכה לסובב את הזרועות אחורה כך שהאגרופים עולים ומסיימים ליד האוזניים, מעל המרפקים – כמו מפתח גוף בתנוחת דאבל ביספס. הסיבוב הזה (סיבוב חיצוני של הכתף) מפעיל את שרירי השרוול המסובב שמאחורי הכתף, וזה מה שהופך את הפייס פול לתרגיל 'בריא לכתף' בתוכנית עם הרבה לחיצות. כשהידיים מסיימות מתחת למרפקים, מפספסים את החלק הזה. בדיקה: בסוף התנועה האגרופים גבוהים מהמרפקים, בגובה הרקות.",
+        "en": "At the end of the pull, rotate your arms back so your fists rise and finish beside your ears, above your elbows – like a bodybuilder hitting a double-biceps pose. This rotation (shoulder external rotation) works the rotator-cuff muscles at the back of the shoulder, which is what makes the face pull a 'shoulder-friendly' exercise in a programme full of presses. When your hands finish below your elbows, you miss this part. Self-check: at the finish your fists are higher than your elbows, level with your temples."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.34,
+        "view": "front",
+        "highlight": [
+          "lWrist",
+          "rWrist",
+          "lElbow",
+          "rElbow"
+        ],
+        "overlays": [
+          {
+            "type": "angle",
+            "joint": "lElbow"
+          }
+        ]
+      }
+    },
+    {
+      "id": "squeeze-no-shrug",
+      "text": {
+        "he": "לקרב שכמות ולהחזיק שנייה – הכתפיים נשארות למטה",
+        "en": "Squeeze your shoulder blades and hold 1 second – shoulders stay down"
+      },
+      "detail": {
+        "he": "בנקודת הסיום לקרב את השכמות זו לזו ולהחזיק שנייה, כשהכתפיים רחוקות מהאוזניים. ההחזקה מבטיחה שהכתף האחורית והשרירים שבין השכמות סיימו את התנועה ולא התנופה. כשמושכים את הכתפיים לאוזניים, הטרפז העליון לוקח את העבודה. התחושה: כיווץ מאחורי הכתפיים ובין השכמות, הצוואר רגוע. אם אי אפשר להחזיק שנייה – המשקל כבד מדי.",
+        "en": "At the finish, squeeze your shoulder blades together and hold for a second, keeping your shoulders away from your ears. The hold makes sure the rear delts and the muscles between your shoulder blades finished the movement, not momentum. When you shrug toward your ears, the upper traps take over. The feel: a squeeze behind the shoulders and between the shoulder blades, neck relaxed. If you can't hold a second, the weight is too heavy."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.34,
+        "view": "back",
+        "highlight": [
+          "rear-delts",
+          "upper-back"
+        ]
+      }
+    },
+    {
+      "id": "no-lean",
+      "text": {
+        "he": "הגו לא זז – בלי להישען אחורה כדי להזיז משקל",
+        "en": "Your torso stays still – no leaning back to move the weight"
+      },
+      "detail": {
+        "he": "הגוף נשאר זקוף ויציב, ורק הזרועות והשכמות זזות. הישענות אחורה בכל חזרה מעבירה את העבודה למשקל הגוף ומורידה אותה מהכתפיים. זה תרגיל של משקל בינוני ושליטה – לא של משקל כבד. בדיקה: הראש נשאר באותו מרחק מהפולי לאורך כל הסט.",
+        "en": "Your body stays upright and steady; only your arms and shoulder blades move. Leaning back on each rep shifts the work to your bodyweight and away from your shoulders. This is an exercise for moderate weight and control – not heavy weight. Self-check: your head stays the same distance from the pulley through the whole set."
+      },
+      "diagram": {
+        "kind": "compare",
+        "good": {
+          "kind": "angle",
+          "from": 0,
+          "to": -10,
+          "subject": "torso",
+          "label": {
+            "he": "עד 10° לאחור",
+            "en": "Up to 10° back"
+          }
+        },
+        "bad": {
+          "kind": "angle",
+          "from": 0,
+          "to": -30,
+          "subject": "torso",
+          "label": {
+            "he": "30° לאחור",
+            "en": "30° back"
+          }
+        },
+        "goodLabel": {
+          "he": "גו קבוע",
+          "en": "Torso fixed"
+        },
+        "badLabel": {
+          "he": "משיכה עם משקל הגוף",
+          "en": "Pulling with bodyweight"
+        }
+      }
+    },
+    {
+      "id": "tempo",
+      "text": {
+        "he": "משיכה חלקה, שנייה החזקה, חזרה איטית של 2 שניות",
+        "en": "Smooth pull, 1 second hold, slow 2-second return"
+      },
+      "detail": {
+        "he": "למשוך בתנועה חלקה ולא בקפיצה, להחזיק שנייה בסיום, ולהחזיר את הידיים קדימה לאט עד שהן ישרות והשכמות נפתחות מעט. החזרה האיטית משאירה את השרירים הקטנים של הכתף תחת עומס ומונעת מהמשקל 'לחטוף' את הכתפיים קדימה. בדיקה: המשקולות לא נוקשות בין החזרות.",
+        "en": "Pull in one smooth motion rather than a jerk, hold a second at the finish, then let your hands travel forward slowly until your arms are straight and your shoulder blades open slightly. The slow return keeps the small shoulder muscles loaded and stops the weight from snatching your shoulders forward. Self-check: the plates don't clank between reps."
+      },
+      "diagram": {
+        "kind": "tempo",
+        "phases": [
+          {
+            "label": {
+              "he": "משיכה",
+              "en": "Pull"
+            },
+            "sec": 1
+          },
+          {
+            "label": {
+              "he": "החזקה",
+              "en": "Hold"
+            },
+            "sec": 1
+          },
+          {
+            "label": {
+              "he": "חזרה",
+              "en": "Return"
+            },
+            "sec": 2
+          }
+        ]
+      }
+    }
+  ],
+  "setupCard": {
+    "pulley": {
+      "height": "forehead",
+      "towers": 1,
+      "attachment": {
+        "he": "חבל",
+        "en": "Rope"
+      },
+      "note": {
+        "he": "גובה המצח או העיניים בעמידה זקופה – בבירור מעל הכתפיים. נמוך מדי = חתירה; הרבה מעל הראש = משיכה כלפי מטה.",
+        "en": "Forehead or eye height when standing tall – clearly above the shoulders. Too low = a row; far above the head = a pull-down."
+      }
+    },
+    "stance": {
+      "he": "רגליים ברוחב האגן או בעמידת צעד, ברכיים רכות, גו זקוף (לא יותר מ־10° נטייה לאחור), בטן דרוכה.",
+      "en": "Feet hip-width or in a split stance, knees soft, torso upright (no more than 10° of lean back), belly braced."
+    },
+    "position": {
+      "he": "פנים אל המגדל, כ־1.2-1.5 מטר ממנו (בערך שני צעדים גדולים אחורה אחרי שתופסים את החבל) – עד שהידיים ישרות לכיוון הפולי והמשקל מורם מהערימה.",
+      "en": "Facing the tower, about 1.2–1.5 m from it (roughly two big steps back after taking the rope) – until your arms are straight toward the pulley and the stack is lifted."
+    }
+  },
+  "sources": [
+    "https://www.nsca.com/education/articles/kinetic-select/face-pull-machine/",
+    "https://breakingmuscle.com/face-pull/",
+    "https://pubmed.ncbi.nlm.nih.gov/15296366/",
+    "https://www.unmc.edu/cfhl/_documents/cable_face_pulls_transcript.txt"
+  ]
+}

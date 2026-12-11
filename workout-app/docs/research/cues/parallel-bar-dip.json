@@ -1,0 +1,222 @@
+{
+  "id": "parallel-bar-dip",
+  "cues": [
+    {
+      "id": "support-shoulders-down",
+      "text": {
+        "he": "להתחיל בתמיכה על ידיים ישרות, כתפיים דחופות למטה",
+        "en": "Start in a straight-arm support, shoulders pushed down"
+      },
+      "detail": {
+        "he": "לפני החזרה הראשונה, להתרומם גבוה: ידיים ישרות וכתפיים דחופות למטה, רחוק מהאוזניים, כך שהצוואר נראה ארוך. התמיכה האקטיבית הזאת נועלת את השכמות במצב יציב ומגינה על קדמת הכתף. תלייה רפויה, עם כתפיים צמודות לאוזניים, מעבירה את העומס מהשרירים אל המפרק. לדמיין שמנסים לדחוף את המקבילים לתוך הרצפה.",
+        "en": "Before the first rep, press yourself up tall: arms straight and shoulders pushed down, away from the ears, so the neck looks long. This active support locks the shoulder blades in a stable position and protects the front of the shoulder. Hanging loose, with the shoulders up by the ears, moves the load from the muscles onto the joint. Imagine trying to push the bars down into the floor."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.96,
+        "view": "front",
+        "highlight": [
+          "lShoulder",
+          "rShoulder"
+        ],
+        "overlays": [
+          {
+            "type": "arrow",
+            "joint": "lShoulder",
+            "dir": "down"
+          },
+          {
+            "type": "arrow",
+            "joint": "rShoulder",
+            "dir": "down"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lean-forward",
+      "text": {
+        "he": "להטות את הגו מעט קדימה כדי לעבוד על החזה",
+        "en": "Lean the torso slightly forward to work the chest"
+      },
+      "detail": {
+        "he": "לתת לחזה להתקדם מעט מעל הידיים, כשהאגן והברכיים הכפופות מאחור משמשים משקל נגדי. ההטיה קדימה מכניסה את החזה התחתון לעבודה; גו זקוף מעביר יותר עבודה ליד האחורית. ההטיה גדלה באופן טבעי מכ־15° למעלה לכ־30° בתחתית, אבל בלי ״להתקפל״ פתאום קדימה כדי לברוח מהתחתית. בדיקה מהצד: הכתפיים נמצאות מעט לפני הידיים והגב ישר — ההטיה מגיעה מכל הגוף, לא מעיגול של הגב העליון.",
+        "en": "Let the chest come slightly forward over the hands, with the hips and bent knees behind you as a counterweight. The forward lean brings the lower chest into the work; an upright torso shifts more of it to the triceps. The lean naturally grows from about 15° at the top to about 30° at the bottom, but don't suddenly fold forward to escape the bottom. Check from the side: the shoulders are slightly ahead of the hands and the back is straight — the lean comes from the whole body, not from rounding the upper back."
+      },
+      "diagram": {
+        "kind": "angle",
+        "from": 15,
+        "to": 30,
+        "subject": "torso",
+        "label": {
+          "he": "כ־15–30° קדימה",
+          "en": "~15–30° forward"
+        }
+      }
+    },
+    {
+      "id": "elbows-back",
+      "text": {
+        "he": "המרפקים נעים לאחור, לא נפתחים לצדדים",
+        "en": "Elbows travel back, not out to the sides"
+      },
+      "detail": {
+        "he": "בירידה, לכוון את המרפקים לאחור, קרוב לגוף, עם פתיחה קלה בלבד. מרפקים שנפתחים לצדדים מסובבים את הזרוע פנימה בתוך מפרק הכתף ומעמיסים על קדמת הכתף — אחת הסיבות הנפוצות לכאבים במקבילים. האמות נשארות קרובות לאנכי, כך שכפות הידיים נמצאות בערך מתחת למרפקים. בדיקה מאחור או בסרטון: המרפקים כמעט לא בולטים מעבר לקו הגוף.",
+        "en": "As you lower, point the elbows behind you, close to the body, with only a slight flare. Wide-flaring elbows rotate the upper arm inward in the shoulder socket and load the front of the shoulder — one of the most common reasons dips hurt. Keep the forearms close to vertical so the hands stay roughly under the elbows. Check from behind or in a video: the elbows barely stick out past the line of the body."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.57,
+        "view": "back",
+        "highlight": [
+          "lElbow",
+          "rElbow"
+        ]
+      }
+    },
+    {
+      "id": "controlled-depth",
+      "text": {
+        "he": "לרדת עד שהזרועות בערך מקבילות לרצפה",
+        "en": "Lower until the upper arms are about parallel to the floor"
+      },
+      "detail": {
+        "he": "לרדת לאט עד שהזרועות בערך מקבילות לרצפה והכתפיים בערך בגובה המרפקים. העומק הזה נותן לחזה מתיחה מלאה בלי להכריח את הכתף להגיע למצב הפגיע ביותר שלה. אם מרגישים צביטה או כאב חד בקדמת הכתף — לעצור מעט גבוה יותר: עומק בונים עם הזמן, לא מכריחים. רוב האנשים או עוצרים גבוה מדי (חצאי חזרות) או שוקעים הרבה מתחת למקביל וקופצים משם.",
+        "en": "Go down slowly until the upper arms are roughly level with the floor and the shoulders are about level with the elbows. That depth gives the chest a full stretch without forcing the shoulder into its most vulnerable position. If you feel a pinch or a sharp pain at the front of the shoulder, stop a little higher — depth is built over time, never forced. Most people either stop too high, doing half reps, or sink far below parallel and bounce out."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.57,
+        "view": "side",
+        "highlight": [
+          "lShoulder",
+          "lElbow"
+        ],
+        "overlays": [
+          {
+            "type": "angle",
+            "joint": "lElbow"
+          }
+        ]
+      }
+    },
+    {
+      "id": "chest-proud",
+      "text": {
+        "he": "חזה פתוח; לא לתת לכתפיים להתגלגל קדימה",
+        "en": "Keep the chest proud; don't let the shoulders roll forward"
+      },
+      "detail": {
+        "he": "בתחתית, לשמור על עצמות הבריח רחבות ועל השכמות מוחזקות בעדינות לאחור ולמטה. כשהכתפיים מתגלגלות קדימה והגב העליון מתעגל, החלק הקדמי של מפרק הכתף נלחץ תחת העומס. לחשוב על חזה פתוח ומורם, כמו בעמידת דום — גם כשהגו נוטה קדימה. אם אי אפשר להחזיק את המנח הזה בתחתית, העומק גדול מדי בינתיים.",
+        "en": "At the bottom, keep the collarbones wide and the shoulder blades gently held back and down. When the shoulders roll forward and the upper back rounds, the front of the shoulder joint gets squeezed under the load. Think of a proud chest, like standing at attention — even while leaning forward. If you can't hold this position at the bottom, the depth is too much for now."
+      }
+    },
+    {
+      "id": "pause-no-bounce",
+      "text": {
+        "he": "שתי שניות למטה, עצירה קצרה, בלי הקפצה",
+        "en": "Two seconds down, a short pause, no bouncing"
+      },
+      "detail": {
+        "he": "לרדת במשך כשתי שניות, לעצור לרגע בתחתית ואז לדחוף למעלה. הקפצה משתמשת במתיחה של רקמות הכתף כמו בקפיץ — בדיוק בנקודה שבה הכתף הכי חשופה. עצירה קצרה גם הופכת כל חזרה לזהה, כך שההתקדמות שרושמים אמיתית. לשאוף בירידה ולנשוף בדחיפה למעלה.",
+        "en": "Lower over about two seconds, stop for a moment at the bottom, then press up. Bouncing uses the stretch of the shoulder tissues like a spring — exactly where the shoulder is most exposed. A short pause also makes every rep the same, so the progress you log is real. Inhale on the way down and exhale as you press up."
+      },
+      "diagram": {
+        "kind": "tempo",
+        "phases": [
+          {
+            "label": {
+              "he": "ירידה",
+              "en": "Lower"
+            },
+            "sec": 2
+          },
+          {
+            "label": {
+              "he": "עצירה",
+              "en": "Pause"
+            },
+            "sec": 1
+          },
+          {
+            "label": {
+              "he": "דחיפה",
+              "en": "Press"
+            },
+            "sec": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "push-bars-down",
+      "text": {
+        "he": "לדחוף את המקבילים למטה כדי לעלות; לסיים גבוה בלי להרים כתפיים",
+        "en": "Push the bars down to rise; finish tall without shrugging"
+      },
+      "detail": {
+        "he": "לעלות בדחיפה של המקבילים לכיוון הרצפה, כאילו מנסים לכופף אותם, עד יישור המרפקים. כך הכתפיים נשארות למטה, והחזה והיד האחורית עובדים יחד. לסיים עם ידיים ישרות אבל בלי להרים את הכתפיים: גם למעלה הכתפיים רחוקות מהאוזניים. העבודה מורגשת בחזה ובגב הזרוע — לא בצוואר.",
+        "en": "Drive up by pushing the bars toward the floor as if you were trying to bend them, until the elbows are straight. This keeps the shoulders down and lets the chest and triceps work together. Finish with straight arms but don't shrug: the shoulders stay away from the ears at the top too. You should feel the chest and the back of the arms working — not the neck."
+      }
+    },
+    {
+      "id": "legs-still",
+      "text": {
+        "he": "רגליים שקטות — בלי בעיטות ובלי תנופה",
+        "en": "Legs still — no kicking or swinging"
+      },
+      "detail": {
+        "he": "לכופף ברכיים, לשלב קרסוליים או להצמיד כפות רגליים, ולהשאיר את הרגליים שקטות לאורך כל הסט. בעיטות ותנופה מוסיפות מומנטום, ש״גונב״ עבודה מהחזה ומהיד האחורית ומקשה לשלוט בתחתית. הגוף נע למעלה ולמטה כמו מעלית. אם אפשר לסיים חזרה רק עם בעיטה — לסיים שם את הסט, או לעבור למכונה עם סיוע או לגומייה.",
+        "en": "Bend the knees, cross the ankles or keep the feet together, and keep the legs still for the whole set. Kicking or swinging adds momentum, which steals work from the chest and triceps and makes the bottom harder to control. Your body moves up and down like an elevator. If you can only finish a rep by kicking, end the set there, or switch to an assisted dip machine or a band."
+      }
+    }
+  ],
+  "setupCard": {
+    "stance": {
+      "he": "ברכיים כפופות, קרסוליים משולבים או כפות רגליים צמודות מאחור; הרגליים לא זזות לאורך כל הסט.",
+      "en": "Knees bent, ankles crossed or feet together behind you; the legs stay still for the whole set."
+    },
+    "position": {
+      "he": "בין המקבילים, הפנים לאורך המוטות, הידיים באמצע המוטות באחיזה ניטרלית (כפות הידיים פונות פנימה). מתחילים מלמעלה, בתמיכה על ידיים ישרות.",
+      "en": "Between the bars, facing along them, hands in the middle of the bars with a neutral grip (palms facing in). Start at the top, in a straight-arm support."
+    },
+    "machine": [
+      {
+        "label": {
+          "he": "רוחב המוטות",
+          "en": "Bar width"
+        },
+        "value": {
+          "he": "בערך ברוחב הכתפיים או מעט יותר; במתקן בצורת V — לאחוז בנקודה שבה הידיים ממש מחוץ לכתפיים",
+          "en": "About shoulder width or slightly wider; on a V-shaped station, grip where your hands sit just outside the shoulders"
+        }
+      },
+      {
+        "label": {
+          "he": "עלייה למתקן",
+          "en": "Getting on"
+        },
+        "value": {
+          "he": "לעלות מהמדרגה או מהבסיס ישר לתמיכה למעלה; לא ״ליפול״ ישר לתחתית",
+          "en": "Step up from the step or base straight into the top support; don't drop straight into the bottom"
+        }
+      },
+      {
+        "label": {
+          "he": "עומס",
+          "en": "Load"
+        },
+        "value": {
+          "he": "פחות מ־5 חזרות טובות: מכונת מקבילים עם סיוע או גומייה. יותר מ־12 חזרות קלות: להוסיף משקל עם חגורת משקולות",
+          "en": "Fewer than 5 good reps: assisted dip machine or a band. 12+ easy reps: add weight with a dip belt"
+        }
+      }
+    ]
+  },
+  "sources": [
+    "https://exrx.net/WeightExercises/PectoralSternal/BWChestDip",
+    "https://stronglifts.com/dips/",
+    "https://barbend.com/dips/",
+    "https://www.puregym.com/exercises/chest/dips/"
+  ]
+}

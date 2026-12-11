@@ -1,0 +1,292 @@
+{
+  "id": "seated-cable-row",
+  "cues": [
+    {
+      "id": "soft-knees",
+      "text": {
+        "he": "כפות רגליים על המשטחים, ברכיים כפופות מעט – אף פעם לא נעולות",
+        "en": "Feet on the plates, knees slightly bent – never locked"
+      },
+      "detail": {
+        "he": "להניח את כפות הרגליים במלואן על המשטחים, ברוחב האגן, עם כיפוף קל בברכיים (בערך 20-30 מעלות) שלא משתנה לאורך כל הסט. ברכיים נעולות מותחות את הירך האחורית, והיא מושכת את האגן לאחור ומעגלת את הגב התחתון בדיוק במתיחה. ברכיים כפופות מדי חוסמות את מסלול הידית. בדיקה: במצב המתיחה עדיין אפשר לשבת זקוף עם קשת טבעית קטנה בגב התחתון.",
+        "en": "Put your whole feet on the plates, hip-width apart, with a slight knee bend (about 20–30°) that doesn't change for the whole set. Locked knees pull on the hamstrings, which tug the pelvis back and round your lower back right at the stretch. Knees bent too much get in the way of the handle. Self-check: in the stretched position you can still sit tall with a small natural arch in the lower back."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.92,
+        "view": "side",
+        "highlight": [
+          "lKnee"
+        ],
+        "overlays": [
+          {
+            "type": "angle",
+            "joint": "lKnee"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sit-tall",
+      "text": {
+        "he": "לשבת זקוף על עצמות הישיבה: חזה למעלה, קשת טבעית בגב",
+        "en": "Sit tall on your sit bones: chest up, natural arch in your back"
+      },
+      "detail": {
+        "he": "לפני החזרה הראשונה לשבת על עצמות הישיבה (העצמות שמרגישים מתחת לישבן), להרים את החזה ולשמור על קשת טבעית קטנה בגב התחתון. גב ניטרלי מחלק את העומס על החוליות בצורה בטוחה ונותן לשרירי הגב בסיס יציב למשוך ממנו. גב שמתעגל תחת משקל לוחץ על הדיסקים מקדימה. בדיקה: לשים יד על הגב התחתון – מרגישים שקע קטן, לא גב שטוח ולא גב עגול.",
+        "en": "Before the first rep, sit on your sit bones (the bones you feel under your buttocks), lift your chest and keep a small natural arch in your lower back. A neutral spine spreads the load safely across the vertebrae and gives your back muscles a stable base to pull from. A back that rounds under load squeezes the discs at the front. Self-check: put a hand on your lower back – you should feel a small hollow, neither flat nor rounded."
+      }
+    },
+    {
+      "id": "reach-stretch",
+      "text": {
+        "he": "בהושטה לתת לשכמות להיפתח קדימה – הגב נשאר ארוך",
+        "en": "At the front, let your shoulder blades slide forward – spine stays long"
+      },
+      "detail": {
+        "he": "בתחילת כל חזרה הידיים ישרות והשכמות נפתחות קדימה, כאילו מושיטים יד למשהו רחוק. כך הגב הרחב ושרירי אמצע הגב נמתחים, והמשיכה מתחילה מטווח מלא. הגו יכול לנטות מעט קדימה מהירכיים – אבל הגב עצמו לא מתעגל. מרגישים מתיחה מתחת לבתי השחי ובין השכמות. הטעות הנפוצה: לעגל את הגב התחתון כדי להגיע רחוק יותר.",
+        "en": "At the start of each rep your arms are straight and your shoulder blades glide forward, as if reaching for something far away. This stretches the lats and mid-back muscles, so the pull starts from a full range. Your torso may tip slightly forward from the hips – but the back itself doesn't round. You should feel a stretch under the armpits and between the shoulder blades. The usual mistake is rounding the lower back to reach further."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.92,
+        "view": "side",
+        "highlight": [
+          "lShoulder",
+          "pelvis"
+        ],
+        "overlays": [
+          {
+            "type": "arrow",
+            "joint": "lShoulder",
+            "dir": "forward"
+          }
+        ]
+      }
+    },
+    {
+      "id": "torso-15",
+      "text": {
+        "he": "הגו זז בערך 15 מעלות מהירכיים – לא 45",
+        "en": "Your torso moves about 15° at the hips – not 45°"
+      },
+      "detail": {
+        "he": "תנועה קטנה של הגו – מנטייה קלה קדימה במתיחה ועד זקוף בסוף המשיכה – היא חלק מהתרגיל ומוסיפה מתיחה לגב הרחב. אבל כשנשכבים אחורה כדי להזיז את המשקל, התנופה עושה את העבודה והגב התחתון סופג את העומס. בדיקה: בסוף המשיכה הגו זקוף או רק מעט מאחורי האנך, לא נשען אחורה. אם אי אפשר לסיים חזרה בלי להישען – המשקל כבד מדי.",
+        "en": "A small torso movement – from a slight forward lean at the stretch to upright at the end of the pull – is part of the exercise and adds lat stretch. But when you lie back to move the stack, momentum does the work and your lower back takes the load. Self-check: at the end of the pull your torso is upright or just past vertical, not leaning back. If you can't finish a rep without leaning back, the weight is too heavy."
+      },
+      "diagram": {
+        "kind": "compare",
+        "good": {
+          "kind": "angle",
+          "from": 12,
+          "to": -3,
+          "subject": "torso",
+          "label": {
+            "he": "כ־15°",
+            "en": "~15°"
+          }
+        },
+        "bad": {
+          "kind": "angle",
+          "from": 25,
+          "to": -20,
+          "subject": "torso",
+          "label": {
+            "he": "45° – תנופה",
+            "en": "45° – rocking"
+          }
+        },
+        "goodLabel": {
+          "he": "תנועה קטנה מהירכיים",
+          "en": "Small hip hinge"
+        },
+        "badLabel": {
+          "he": "נדנוד של כל הגו",
+          "en": "Swinging the torso"
+        }
+      }
+    },
+    {
+      "id": "pull-with-elbows",
+      "text": {
+        "he": "למשוך עם המרפקים – הידיים הן רק ווים",
+        "en": "Pull with your elbows – your hands are just hooks"
+      },
+      "detail": {
+        "he": "לחשוב שהמרפקים נוסעים אחורה אל הקיר שמאחור, והידיים רק מחזיקות את הידית. כשהמחשבה היא על המרפקים, הגב הרחב ושרירי אמצע הגב מובילים את התנועה במקום הבייספס. האמות נשארות בערך בקו הכבל לאורך כל המשיכה. מרגישים את הגב עובד, לא את הזרועות 'נשרפות'. הטעות הנפוצה: לכופף את פרקי הידיים ולמשוך עם הידיים.",
+        "en": "Imagine your elbows travelling back toward the wall behind you while your hands just hold the handle. When you think 'elbows', the lats and mid-back lead the movement instead of the biceps. Your forearms stay roughly in line with the cable throughout the pull. You should feel your back working, not your arms burning. The usual mistake is curling the wrists and pulling with the hands."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.13,
+        "view": "side",
+        "highlight": [
+          "lElbow"
+        ],
+        "overlays": [
+          {
+            "type": "arrow",
+            "joint": "lElbow",
+            "dir": "back"
+          }
+        ]
+      }
+    },
+    {
+      "id": "handle-to-ribs",
+      "text": {
+        "he": "ידית לצלעות התחתונות, מרפקים צמודים לגוף",
+        "en": "Handle to your lower ribs, elbows brushing your sides"
+      },
+      "detail": {
+        "he": "למשוך את המשולש אל הבטן העליונה, ממש מתחת לעצם החזה, כשהמרפקים נצמדים לצדי הגוף ומסיימים מאחוריו. מסלול נמוך עם מרפקים צמודים מכוון את העבודה לגב הרחב. משיכה גבוהה לחזה עם מרפקים פתוחים הופכת את התרגיל לתרגיל של כתף אחורית וטרפזים. בדיקה: בסוף המשיכה האגרופים נוגעים בבטן העליונה והאמות 'מחבקות' את הגוף.",
+        "en": "Pull the V-handle to your upper belly, just below the breastbone, with your elbows hugging your sides and finishing behind your body. A low path with tucked elbows aims the work at the lats. Pulling high to the chest with flared elbows turns it into a rear-delt and trap exercise. Self-check: at the end of the pull your fists touch your upper belly and your forearms 'hug' your torso."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.32,
+        "view": "side",
+        "highlight": [
+          "lElbow",
+          "lGrip"
+        ]
+      }
+    },
+    {
+      "id": "squeeze-no-shrug",
+      "text": {
+        "he": "בסוף: שכמות לאחור ולמטה, להחזיק שנייה – בלי להרים כתפיים",
+        "en": "Finish: shoulder blades back and down, hold 1 s – no shrugging"
+      },
+      "detail": {
+        "he": "כשהידית מגיעה לבטן, לקרב את השכמות זו לזו ולמשוך אותן מעט למטה, ולהחזיק שנייה שלמה. ההחזקה מוכיחה שהגב שולט במשקל ולא התנופה, והיא מגייסת את שרירי אמצע הגב (המעוינים והטרפז האמצעי). מרגישים כיווץ חזק בין השכמות, כאילו מחזיקים עיפרון ביניהן. הטעות הנפוצה: להרים את הכתפיים לאוזניים – אז הטרפז העליון לוקח את העבודה.",
+        "en": "When the handle reaches your belly, squeeze your shoulder blades together and draw them slightly down, then hold a full second. The hold proves your back controls the weight rather than momentum, and it recruits the mid-back muscles (rhomboids and middle traps). You should feel a strong squeeze between the shoulder blades, like pinching a pencil between them. The usual mistake is shrugging the shoulders to the ears – then the upper traps take over."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.32,
+        "view": "back",
+        "highlight": [
+          "lShoulder",
+          "rShoulder"
+        ],
+        "overlays": [
+          {
+            "type": "arrow",
+            "joint": "lShoulder",
+            "dir": "in"
+          },
+          {
+            "type": "arrow",
+            "joint": "rShoulder",
+            "dir": "in"
+          }
+        ]
+      }
+    },
+    {
+      "id": "slow-return",
+      "text": {
+        "he": "לחזור קדימה ב־2 שניות – לא לתת למשקל למשוך את הגוף",
+        "en": "Return over 2 seconds – don't let the stack yank you forward"
+      },
+      "detail": {
+        "he": "אחרי ההחזקה, לשחרר את הידיים קדימה לאט ובשליטה עד מתיחה מלאה, ולהחזיק שם שנייה. החזרה האיטית משאירה את הגב תחת עומס גם בדרך קדימה, והמתיחה בסוף מבטלת את הנדנוד שמעביר עבודה לגב התחתון. כשהמשקל 'חוטף' את הידיים קדימה, הכתפיים והגב התחתון נמשכים בבת אחת. בדיקה: המשקולות לא נוקשות זו בזו בין החזרות.",
+        "en": "After the hold, let your arms travel forward slowly and under control to a full stretch, and hold there for a second. The slow return keeps your back loaded on the way forward too, and the pause at the stretch removes the rocking that shifts work to the lower back. When the stack snatches your arms forward, your shoulders and lower back get yanked in one go. Self-check: the plates don't clank between reps."
+      },
+      "diagram": {
+        "kind": "tempo",
+        "phases": [
+          {
+            "label": {
+              "he": "משיכה",
+              "en": "Pull"
+            },
+            "sec": 1
+          },
+          {
+            "label": {
+              "he": "כיווץ",
+              "en": "Squeeze"
+            },
+            "sec": 1
+          },
+          {
+            "label": {
+              "he": "חזרה קדימה",
+              "en": "Return"
+            },
+            "sec": 2
+          },
+          {
+            "label": {
+              "he": "מתיחה",
+              "en": "Stretch"
+            },
+            "sec": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "breathing",
+      "text": {
+        "he": "לנשוף במשיכה, לשאוף בחזרה קדימה – בטן דרוכה",
+        "en": "Exhale as you pull, inhale on the way forward – belly braced"
+      },
+      "detail": {
+        "he": "לקחת נשימה ולהדק את הבטן לפני המשיכה, ולנשוף בזמן שהידית מגיעה לבטן. לשאוף שוב כשהידיים חוזרות קדימה. בטן דרוכה מחזיקה את הגו יציב, כך שהתנועה נשארת בכתפיים ובשכמות ולא הופכת לנדנוד. בסטים ארוכים לנשום בכל חזרה – לא לעצור את הנשימה לאורך כל הסט.",
+        "en": "Take a breath and brace your belly before the pull, and exhale as the handle comes to your belly. Breathe in again as your arms go forward. A braced trunk keeps your torso steady, so the movement stays in the shoulders and shoulder blades instead of turning into a rock. In longer sets breathe every rep – don't hold your breath through the whole set."
+      }
+    }
+  ],
+  "setupCard": {
+    "stance": {
+      "he": "ישיבה זקופה על עצמות הישיבה, כפות רגליים במלואן על המשטחים ברוחב האגן, ברכיים כפופות 20-30 מעלות וקבועות לכל הסט.",
+      "en": "Sit tall on your sit bones, whole feet on the plates hip-width apart, knees bent 20–30° and fixed for the whole set."
+    },
+    "position": {
+      "he": "לשבת בקדמת הספסל, לתפוס את הידית ולהחליק אחורה עד שהידיים ישרות והמשקל מתרומם 2-3 ס״מ מהערימה כשהגו נוטה מעט קדימה. זה המרחק לכל הסט.",
+      "en": "Sit at the front of the bench, take the handle and slide back until your arms are straight and the stack lifts 2–3 cm off the pile with your torso tipped slightly forward. That is your distance for the whole set."
+    },
+    "machine": [
+      {
+        "label": {
+          "he": "ידית",
+          "en": "Attachment"
+        },
+        "value": {
+          "he": "משולש (ידית צרה, אחיזה ניטרלית – כפות ידיים זו מול זו)",
+          "en": "V-handle (close, neutral grip – palms facing each other)"
+        }
+      },
+      {
+        "label": {
+          "he": "גובה הפולי",
+          "en": "Pulley height"
+        },
+        "value": {
+          "he": "תחנה קבועה – הפולי נמוך, ממש מעל משטח הרגליים, בערך בגובה הבטן התחתונה כשיושבים, כך שהכבל כמעט אופקי. בעמדה מתכווננת: לכוון לגובה הזה",
+          "en": "Fixed station – the pulley sits low, just above the foot plate, about level with your lower belly when seated, so the cable runs almost horizontal. On an adjustable tower, set it to that height"
+        }
+      },
+      {
+        "label": {
+          "he": "משטח רגליים",
+          "en": "Foot plates"
+        },
+        "value": {
+          "he": "אמצע כף הרגל על המשטח; אם יש כמה גבהים – זה שמאפשר ברכיים רכות וגב זקוף",
+          "en": "Mid-foot on the plate; if there are several heights, pick the one that allows soft knees and a tall back"
+        }
+      }
+    ]
+  },
+  "sources": [
+    "https://exrx.net/WeightExercises/BackGeneral/CBSeatedRow",
+    "https://works.bepress.com/peter_ronai/38",
+    "https://www.bodybuilding.com/content/6-cable-row-blunders.html",
+    "https://barbend.com/seated-cable-row/",
+    "https://www.acefitness.org/resources/everyone/exercise-library/168/seated-row/"
+  ]
+}

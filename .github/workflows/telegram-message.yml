@@ -1,0 +1,62 @@
+# Sends a short text message to the owner's Telegram chat (the same bot / chat the APK builds post to).
+# Manual only. Secrets: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
+name: Telegram message
+
+on:
+  # The push trigger only registers the workflow with GitHub (a manual-only workflow outside the
+  # default branch cannot be dispatched); the job itself runs on manual dispatch only.
+  push:
+    paths:
+      - '.github/workflows/telegram-message.yml'
+  workflow_dispatch:
+    inputs:
+      text:
+        description: 'Message text'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Send message
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TEXT: ${{ inputs.text }}
+        run: |
+          set -euo pipefail
+          # Tolerate pasted whitespace / a "bot" prefix; never print the token itself.
+          tok=$(printf '%s' "${TELEGRAM_BOT_TOKEN:-}" | tr -d '[:space:]'); tok="${tok#bot}"
+          chat=$(printf '%s' "${TELEGRAM_CHAT_ID:-}" | tr -d '[:space:]')
+          if [ -z "$tok" ] || [ -z "$chat" ]; then
+            echo "::error::Add the TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID repository secrets first."
+            exit 1
+          fi
+          if ! [[ "$tok" =~ ^[0-9]+:[A-Za-z0-9_-]{30,}$ ]]; then
+            echo "::error::TELEGRAM_BOT_TOKEN does not look like a bot token (${#tok} characters; expected 123456789:ABC...)."
+            exit 1
+          fi
+          if ! [[ "$chat" =~ ^-?[0-9]+$ ]]; then
+            echo "::error::TELEGRAM_CHAT_ID should be a number (${#chat} characters)."
+            exit 1
+          fi
+          me=$(curl -sS -o /dev/null -w '%{http_code}' "https://api.telegram.org/bot${tok}/getMe")
+          if [ "$me" != "200" ]; then
+            echo "::error::Telegram rejected the bot token (getMe HTTP $me) - it may have been revoked or mistyped."
+            exit 1
+          fi
+          code=$(curl -sS -o "$RUNNER_TEMP/telegram.json" -w '%{http_code}' \
+            --form-string "chat_id=${chat}" \
+            --form-string "text=${TEXT:0:4000}" \
+            "https://api.telegram.org/bot${tok}/sendMessage")
+          if [ "$code" != "200" ]; then
+            echo "::error::Telegram sendMessage returned HTTP $code: $(head -c 300 "$RUNNER_TEMP/telegram.json")"
+            exit 1
+          fi
+          echo "Sent."

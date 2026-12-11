@@ -1,0 +1,102 @@
+import Toybox.Lang;
+
+// What the watch shows it can do (docs/V3-WORKOUT-UX.md, owner directive 2) as pure
+// functions, so every row is tested: tools/menu-model.test.mjs runs this file in Node.
+//
+// The menu (hold UP, hold BACK, or touch and hold), in this order, with only the items
+// that apply:
+//   Undo last set    a set was logged; not in a set of the one-tap map (there an undo
+//                    would take back the start: Cancel set says so)
+//   Set N already    the one-tap map before a set (READY, GO, REST) whose set is counted in
+//   done             reps: the one-press log that START was before D38 (`log {sk}`)
+//   Cancel set N     the one-tap map in a set: back to before its start (D38)
+//   End rest         REST
+//   Pause / Resume   auto pace (V3-SPEC §9.6)
+//   End workout      during a workout: "End and save the workout?", then `end`. When the
+//                    watch records, that one answer ends and saves both (the recording is
+//                    saved when the idle `ls` / `le` arrive); no second question
+//   Exit app         always. During a workout its sub-label says the workout goes on on
+//                    the phone; while the watch records it asks first, and the recording
+//                    so far is saved (V3-SPEC §7.1)
+// Outside a workout the menu holds Exit app alone.
+//
+// The START hint names what START does now: the action ButtonMap.cmd gives START.
+//
+// Plain Monkey C only, like ButtonMap (no `and` / `or` keywords, no Toybox calls).
+module MenuModel {
+    // Menu items.
+    const I_UNDO = 1;
+    const I_END_REST = 2;
+    const I_PAUSE = 3;
+    const I_RESUME = 4;
+    const I_END = 5;
+    const I_EXIT = 6;      // outside a workout
+    const I_EXIT_ON = 7;   // during a workout: "The workout goes on on the phone"
+    const I_EXIT_REC = 8;  // the same while the watch records: asks first
+    const I_ALREADY_DONE = 9; // "Set N already done": log {sk} in one press (D38)
+    const I_CANCEL_SET = 10;  // "Cancel set N": the set's start is undone (D38)
+
+    // START hint labels (at most 8 characters each).
+    const L_NONE = 0;
+    const L_START = 1;     // "Start": READY, GO and REST start the set (D38; a v2 phone's start)
+    const L_DONE = 2;      // "Done": WORKING, the set is done (D38)
+    const L_END_SET = 3;   // "End set": a v2 phone's WORKING
+    const L_FINISH = 4;    // "Finish": DONE confirms the end
+    const L_PAUSE = 5;     // auto pace
+    const L_RESUME = 6;    // auto pace, paused
+
+    // active: a workout runs on the phone; phase: Proto.PH_*; logged: a set was logged
+    // ([sd] > 0); au / paused: the last state had `au` / `pz`; recording: the watch
+    // records this workout; ot: the last state had `ot` (the one-tap map); repsSet: the set
+    // START starts next is known ([sk]) and counted in reps, so one press can log it (a timed
+    // set's one-press log only starts it on the phone).
+    function items(active as Boolean, phase as Number, logged as Boolean, au as Boolean,
+            paused as Boolean, recording as Boolean, ot as Boolean, repsSet as Boolean) as Array<Number> {
+        var out = [] as Array<Number>;
+        if (!active || phase == Proto.PH_IDLE) {
+            out.add(I_EXIT);
+            return out;
+        }
+        var oneTap = ot && !au;
+        if (logged && !(oneTap && phase == Proto.PH_WORKING)) {
+            out.add(I_UNDO);
+        }
+        if (oneTap && repsSet && (phase == Proto.PH_READY || phase == Proto.PH_REST)) {
+            out.add(I_ALREADY_DONE);
+        }
+        if (oneTap && phase == Proto.PH_WORKING) {
+            out.add(I_CANCEL_SET);
+        }
+        if (phase == Proto.PH_REST) {
+            out.add(I_END_REST);
+        }
+        if (au && phase != Proto.PH_DONE) {
+            out.add(paused ? I_RESUME : I_PAUSE);
+        }
+        out.add(I_END);
+        out.add(recording ? I_EXIT_REC : I_EXIT_ON);
+        return out;
+    }
+
+    // The START hint: L_NONE when START has nothing to name (outside a workout).
+    function startLabel(phase as Number, countdownOver as Boolean, ot as Boolean,
+            au as Boolean, paused as Boolean) as Number {
+        var a = ButtonMap.cmd(ButtonMap.B_START, phase, countdownOver, ot, au);
+        if (a == ButtonMap.A_START) {
+            return L_START;
+        }
+        if (a == ButtonMap.A_DONE) {
+            return L_DONE;
+        }
+        if (a == ButtonMap.A_FINISH) {
+            return L_END_SET;
+        }
+        if (a == ButtonMap.A_CONFIRM_END) {
+            return L_FINISH;
+        }
+        if (a == ButtonMap.A_PAUSE) {
+            return paused ? L_RESUME : L_PAUSE;
+        }
+        return L_NONE;
+    }
+}

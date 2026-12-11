@@ -1,0 +1,170 @@
+{
+  "id": "pec-deck",
+  "cues": [
+    {
+      "id": "seat-height",
+      "text": {
+        "he": "לכוון את גובה המושב כך שהידיות בגובה אמצע החזה",
+        "en": "Set the seat so the handles are at mid-chest height"
+      },
+      "detail": {
+        "he": "לשבת ולאחוז בידיות: הזרועות צריכות להיות כמעט מקבילות לרצפה, והמרפקים מעט מתחת לגובה הכתפיים. בגובה הזה הזרועות נעות בדיוק בכיוון שבו סיבי החזה מושכים, ולכן החזה עושה את העבודה. מושב נמוך מדי מעלה את הזרועות מעל הכתפיים, והמפרק עלול להיצבט מלפנים; מושב גבוה מדי מוריד את הזרועות הרבה מתחת לקו הכתפיים, והתנועה כבר לא מכוונת לאמצע החזה אלא בעיקר לחלק התחתון שלו. ברוב המכונות יש חורים ממוספרים במושב – כשמוצאים את הגובה הנכון, לשמור את המספר באפליקציה.",
+        "en": "Sit down and take the handles: your upper arms should be nearly parallel to the floor, with the elbows a little below shoulder level. At this height the arms swing in exactly the direction the chest fibres pull, so the chest does the work. If the seat is too low, the arms end up above the shoulders and the joint can get pinched at the front; too high, and the arms sit well below shoulder level, so the arc no longer runs through the middle of the chest but mostly through its lower part. Most machines have numbered seat holes – once it feels right, save your number in the app."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.96,
+        "view": "front",
+        "highlight": ["lElbow", "rElbow", "lShoulder", "rShoulder"],
+        "overlays": [{ "type": "level", "at": "shoulder" }]
+      }
+    },
+    {
+      "id": "start-position",
+      "text": {
+        "he": "לכוון את נקודת הפתיחה כך שבמצב פתוח הידיים בקו החזה",
+        "en": "Set the start so your open hands stay in line with your chest"
+      },
+      "detail": {
+        "he": "בהרבה מכונות פרפר יש ידית או פין שקובעים עד כמה הזרועות נפתחות לאחור. לכוון כך שבתחילת התנועה הידיים בערך בקו החזה ומרגישים מתיחה טובה לרוחב החזה – בלי שהכתפיים 'נפתחות בכוח' ובלי שהמשקל נח על הערימה. פתיחה הרבה מאחורי הגוף מוסיפה עומס על החלק הקדמי של הכתף ולא מוסיפה עבודה לחזה. אם המשקולות נחות על הערימה בנקודת ההתחלה, המתח הולך לאיבוד בדיוק בחלק הכי חשוב של החזרה.",
+        "en": "Many pec decks have a lever or pin that sets how far back the arms open. Set it so that at the start your hands are about in line with your chest and you feel a solid stretch across it – without the shoulders being pried open and with the weight still lifted off the stack. Opening far behind the body adds stress to the front of the shoulder without adding chest work. If the plates rest on the stack at the start, you lose tension at exactly the most valuable point of the rep."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.96,
+        "view": "top",
+        "highlight": ["lShoulder", "rShoulder", "chest", "sternum"]
+      }
+    },
+    {
+      "id": "back-on-pad",
+      "text": {
+        "he": "גב וראש צמודים לכרית, חזה בחוץ, שכמות מקורבות קלות",
+        "en": "Back and head on the pad, chest up, shoulder blades gently back"
+      },
+      "detail": {
+        "he": "לשבת עד הסוף לאחור כך שהגב והראש נוגעים בכרית, וכפות הרגליים על הרצפה. להרים מעט את החזה ולקרב את השכמות לאחור ולמטה בעדינות – לא כיווץ חזק, רק מספיק כדי שהכתפיים לא יתגלגלו קדימה. כך העבודה נשארת בחזה והחלק הקדמי של הכתף מוגן. בדיקה: בכל חזרה, כולל בכיווץ, מרגישים את הכרית צמודה לגב העליון.",
+        "en": "Sit all the way back so your back and head touch the pad, feet flat on the floor. Lift your chest slightly and draw the shoulder blades gently back and down – not a hard squeeze, just enough to stop the shoulders rolling forward. This keeps the work in the chest and protects the front of the shoulder. Self-check: on every rep, including the squeeze, you can feel the pad against your upper back."
+      }
+    },
+    {
+      "id": "fixed-soft-elbows",
+      "text": {
+        "he": "לקבע כיפוף קל במרפקים (כ־15–20 מעלות) ולשמור עליו לאורך כל הסט",
+        "en": "Lock a slight elbow bend (about 15–20°) and keep it for the whole set"
+      },
+      "detail": {
+        "he": "לאחוז בידיות האנכיות כשכפות הידיים פונות קדימה והאגודלים למעלה, עם כיפוף קטן וקבוע במרפקים. בפרפר רק הכתפיים זזות, והזרועות נעות כמו כנפיים קשיחות של דלת. כשמכופפים ומיישרים את המרפקים במהלך החזרה, התרגיל הופך ללחיצה, היד האחורית נכנסת לעבודה והחזה מאבד מתח. כיפוף קל וקבוע גם מוריד עומס ממפרק המרפק במתיחה. בדיקה: המרחק בין כף היד לכתף לא משתנה מתחילת התנועה ועד הכיווץ.",
+        "en": "Hold the vertical handles with your palms facing forward, thumbs up, and a small, fixed bend in your elbows. In a fly only the shoulders move, and the arms swing like the rigid wings of a door. If you bend and straighten the elbows during the rep, it turns into a press, the triceps join in and the chest loses tension. A fixed slight bend also keeps stress off the elbow joint in the stretch. Self-check: the distance between your hand and your shoulder doesn't change from the start to the squeeze."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.34,
+        "view": "top",
+        "highlight": ["lElbow"],
+        "overlays": [{ "type": "angle", "joint": "lElbow" }]
+      }
+    },
+    {
+      "id": "hug-a-tree",
+      "text": {
+        "he": "לקרב את הזרועות בקשת רחבה, כמו לחבק עץ גדול",
+        "en": "Bring your arms together in a wide arc, as if hugging a big tree"
+      },
+      "detail": {
+        "he": "לקרב את הידיות זו לזו במסלול רחב ועגול בגובה החזה, כשהזרועות מובילות ולא כפות הידיים. התפקיד העיקרי של החזה הוא למשוך את הזרוע לרוחב הגוף, ולכן הקשת הזו מכוונת את העומס בדיוק לסיבים שרוצים לאמן. מרגישים את החזה עובד הכי חזק מאמצע הקשת ועד הכיווץ. הטעות הנפוצה: לדחוף את הידיים קדימה בקו ישר, וזה הופך את התנועה ללחיצה.",
+        "en": "Bring the handles toward each other along a wide, round path at chest height, leading with your upper arms rather than your hands. The chest's main job is pulling the arm across the body, so this arc lines the load up with exactly the fibres you want to train. You should feel the chest working hardest from the middle of the arc to the squeeze. The common mistake is pushing the hands forward in a straight line, which turns the movement into a press."
+      },
+      "diagram": {
+        "kind": "path",
+        "shape": "arc",
+        "label": { "he": "קשת רחבה בגובה החזה", "en": "Wide arc at chest height" }
+      }
+    },
+    {
+      "id": "squeeze-and-hold",
+      "text": {
+        "he": "לכווץ את הידיות יחד מול עצם החזה ולהחזיק שנייה",
+        "en": "Squeeze the handles together in front of your sternum and hold for a second"
+      },
+      "detail": {
+        "he": "להביא את הידיות זו לזו (או עד כמה ס״מ ביניהן) מול אמצע החזה, ולעצור לשנייה תוך כיווץ חזק של החזה. הגב והכתפיים נשארים על הכרית – לא דוחפים את הידיים קדימה בסוף התנועה, כי זה מגלגל את הכתפיים קדימה ומעביר את העבודה לכתף הקדמית. התחושה היא שהחלק הפנימי של החזה, ליד עצם החזה, מתכווץ. לנשוף כשהידיות נפגשות.",
+        "en": "Bring the handles together (or to within a few cm) in front of the middle of your chest and pause for a second while squeezing your chest hard. Your back and shoulders stay on the pad – don't push your hands forward at the end, because that rolls the shoulders forward and hands the work to the front delts. It should feel like the inner part of the chest, next to the breastbone, is contracting. Breathe out as the handles meet."
+      }
+    },
+    {
+      "id": "slow-into-stretch",
+      "text": {
+        "he": "לפתוח לאט, 2–3 שניות, לתוך מתיחה עמוקה בחזה",
+        "en": "Open slowly, 2–3 seconds, into a deep chest stretch"
+      },
+      "detail": {
+        "he": "לתת לידיות לחזור באותה קשת לאט, תוך התנגדות למשקל לאורך כל הדרך, ולשאוף בזמן הפתיחה. המצב הפתוח והמתוח הוא החלק הכי אפקטיבי בפרפר במכונה – אימון שריר במצב מוארך נראה טוב במיוחד לצמיחה. לעצור לרגע כשמרגישים מתיחה חזקה לרוחב החזה, בלי שהמשקל ייגע בערימה, ואז להתחיל את החזרה הבאה. הטעות: לתת לידיים 'לעוף' לאחור ולמשקל לטרוק, וכך מבזבזים את המתיחה ומטלטלים את הכתפיים.",
+        "en": "Let the handles travel back along the same arc slowly, resisting the weight all the way, and breathe in as you open. The open, stretched position is the most productive part of a machine fly – training a muscle at long lengths appears especially good for growth. Pause briefly when you feel a strong stretch across your chest, without letting the weight touch the stack, then start the next rep. The mistake is letting the arms fly open and the weight crash, which wastes the stretch and jerks the shoulders."
+      },
+      "diagram": {
+        "kind": "tempo",
+        "phases": [
+          { "label": { "he": "קירוב", "en": "Together" }, "sec": 1 },
+          { "label": { "he": "כיווץ", "en": "Squeeze" }, "sec": 1 },
+          { "label": { "he": "פתיחה", "en": "Open" }, "sec": 3 },
+          { "label": { "he": "מתיחה", "en": "Stretch" }, "sec": 1 }
+        ]
+      }
+    },
+    {
+      "id": "only-shoulders-move",
+      "text": {
+        "he": "רק הכתפיים זזות – הגו, הראש ושורשי כף היד נשארים במקום",
+        "en": "Only the shoulders move – torso, head and wrists stay still"
+      },
+      "detail": {
+        "he": "חוץ ממפרקי הכתף הכל קפוא: לא מנדנדים את הגו קדימה כדי לסיים חזרה, לא מוציאים את הראש קדימה ולא מכופפים את שורשי כף היד. אם צריך תנופה כדי לקרב את הידיות, המשקל כבד מדי – להוריד משקולת אחת ולעשות חזרות נקיות. במכונה הזו חזרות נקיות ומבוקרות במשקל בינוני בונות את החזה טוב יותר מחזרות כבדות ומרושלות. בדיקה: הראש נשאר על הכרית ושורשי כף היד ישרים בקו האמה לאורך כל הסט.",
+        "en": "Everything except the shoulder joints stays frozen: no rocking the torso forward to finish a rep, no poking the head forward, no bending at the wrists. If you need momentum to bring the handles together, the weight is too heavy – drop one plate and do clean reps. On this machine, clean, controlled reps with a moderate weight build the chest better than heavy, sloppy ones. Self-check: your head stays on the pad and your wrists stay straight in line with your forearms throughout the set."
+      }
+    }
+  ],
+  "setupCard": {
+    "stance": {
+      "he": "כפות רגליים על הרצפה, בערך ברוחב האגן.",
+      "en": "Feet flat on the floor, about hip-width apart."
+    },
+    "position": {
+      "he": "לשבת עד הסוף לאחור: גב וראש על הכרית, חזה בחוץ.",
+      "en": "Sit all the way back: back and head on the pad, chest up."
+    },
+    "machine": [
+      {
+        "label": { "he": "גובה מושב", "en": "Seat height" },
+        "value": {
+          "he": "ידיות בגובה אמצע החזה; זרועות כמעט מקבילות לרצפה, מרפקים מעט מתחת לכתפיים",
+          "en": "Handles at mid-chest; upper arms almost parallel to the floor, elbows slightly below the shoulders"
+        }
+      },
+      {
+        "label": { "he": "נקודת פתיחה (טווח)", "en": "Start position (arm range)" },
+        "value": {
+          "he": "במצב פתוח הידיים בקו החזה, והמשקל עדיין מורם מהערימה",
+          "en": "Open hands in line with the chest, weight still lifted off the stack"
+        }
+      },
+      {
+        "label": { "he": "ידיות", "en": "Handles" },
+        "value": {
+          "he": "ידיות אנכיות, כפות ידיים קדימה (בגרסה עם כריות: אמות אנכיות על הכריות)",
+          "en": "Vertical handles, palms forward (elbow-pad version: forearms vertical on the pads)"
+        }
+      },
+      {
+        "label": { "he": "משענת", "en": "Back pad" },
+        "value": { "he": "זקופה; הגב והראש צמודים אליה", "en": "Upright; back and head stay on it" }
+      }
+    ]
+  },
+  "sources": [
+    "https://exrx.net/Lists/ExList/ChestWt",
+    "https://doi.org/10.1080/17461391.2021.1927199",
+    "https://doi.org/10.47206/ijsc.v3i1.182",
+    "https://doi.org/10.3390/sports9020032"
+  ]
+}

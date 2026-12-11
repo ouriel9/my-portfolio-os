@@ -1,0 +1,435 @@
+# Screenshots of Spotter's REAL workout notifications on an Android emulator (no mock-ups):
+# the instrumented test workout-app/android/app/src/androidTest/java/app/forma/training/
+# NotificationShotsTest.java posts each state through the app's own code (WorkoutSession, its
+# foreground service and end-of-rest alarm, RestTimerNotifications) and photographs the status
+# bar, the shade (collapsed + expanded), the lock screen and the heads-up "rest over" alert.
+#
+# Runs on a push whose head commit message contains [notif-shots] (and touches workout-app/ or
+# this file), or manually (Actions -> Spotter notification screenshots -> Run workflow, or
+# `gh workflow run notification-shots.yml --ref <branch>`).
+#
+# One job per API level: 36 (Android 16: Notification.ProgressStyle, Live Update request) and
+# 34 (Android 14: the decorated custom views, colourised as the foreground service's
+# notification). Each job runs the test once per entry of RUNS, "system:plan:theme[:states]":
+#   system  he | en  the phone's language (he = he-IL, set with adb root + reboot)
+#   plan    he | en  the app's (plan's) language, which the notification text follows
+#   theme   light | dark
+#   states  optional comma list of state numbers or names (01 ... 29, see the test), e.g. 01,03,06
+#
+# The states (V3-WORKOUT-UX §5.2; each one also checks what it promises and fails the run when a
+# check fails, e.g. the channel, the icon, the queue after a press through the real shade):
+#   01 hold            02 first set (memo)      03 rest (big buttons)   04 rest, next exercise
+#   05 rest + music    06 rest over (heads-up)  07 done                 08 rest timer
+#   09 timer over      10 go, late              11 new record           12 reps from the shade
+#   13 start + log from the lock screen (PIN 1111, removed after)       14 Live Update switched off
+#   15 card style      16 recovered (see below) 17 live activity        18 live activity paused
+#   19 in set, fewer   20 start / done, bounce  21 sizes (owner directive: 3 widths x 3 font
+#   scales, primary >= 64 dp, secondary >= 56 dp, expanded <= 252 dp)   22 a stale press
+#   23 done -> save    24 go with the weight    25 forced Live Update   26 no watch recording
+#   27 stretch hold (auto pace)  28 stretch side switch (quiet countdown)  29 stretch paused
+# 16 runs once per job after the runs, outside them: the test posts a 20 s rest and leaves the
+# session (-e s16 arm, am instrument --no-restart), the script kills the app's process (kill -9,
+# not a force stop, which would drop its alarms), waits for the real alarm and the service's
+# restart, then saves s16_*.txt (dumpsys notification / activity services) and a screenshot and
+# warns when the card 7401 is not back as a foreground service.
+#
+# Output, per job:
+#   - artifact notif-shots-api<level>-<run number>: every PNG, manifest_*.tsv (file, size),
+#     info_*.txt (what each notification carried: channel, importance, flags, title / text with
+#     bidi controls written out, actions; shade and lock-screen notes), instrument_r*.txt and
+#     logcat_r*.txt.
+#   - the job log: the text files between "=====BEGIN TEXT <name>=====" / "=====END TEXT <name>=====",
+#     then every PNG as base64 between "=====BEGIN PNG <name>=====" / "=====END PNG <name>=====" (a
+#     "PNG-INFO <name> bytes=<n> sha256=<hex>" line before each), up to LOG_BUDGET_MB of base64.
+#     Decode a saved job log with:
+#       node workout-app/scripts/notif-shots-decode.mjs <job-log.txt> <out-dir>
+#
+# File names: a<api>_r<run>_sys-<system>_plan-<plan>_<theme>_<NN-state>_<shot>.png, shot one of
+# statusbar, shade-collapsed, shade-expanded (or shade-open when the toggle did nothing),
+# lock-half (whole lock screen at half size), lock-rows (its notifications at full size),
+# lock-toggled-*, headsup, lock-arrival-* (06: the rest ended while the screen was off).
+name: Spotter notification screenshots
+
+on:
+  push:
+    paths:
+      - 'workout-app/**'
+      - '.github/workflows/notification-shots.yml'
+  workflow_dispatch:
+    inputs:
+      api_levels:
+        description: 'API levels as a JSON list, e.g. [36, 34] or ["36.1"] (36.1 shows the Live Update chip, if that system image exists)'
+        type: string
+        default: '[36, 34]'
+      runs:
+        description: 'Runs, space separated, system:plan:theme[:states], e.g. he:he:dark en:en:light:01,03'
+        type: string
+        default: 'he:he:dark he:he:light:03,06,08,13,21 en:en:light:02,03,06,09,21,24 en:he:dark:01,03,06'
+      log_budget_mb:
+        description: 'At most this many MB of base64 PNG in each job log (the artifact has everything)'
+        type: string
+        default: '45'
+
+permissions:
+  contents: read
+
+# Only runs that take screenshots share a group, so an ordinary push (its job is skipped) never
+# cancels a screenshot run that is still going.
+concurrency:
+  group: notification-shots-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[notif-shots]') }}
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[notif-shots]')
+    name: shots (API ${{ matrix.api-level }})
+    runs-on: ubuntu-24.04
+    # One full run (26 states, s21 alone measures 27 cards) plus three short ones and s16.
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: ${{ fromJSON(inputs.api_levels || '[36, 34]') }}
+    env:
+      API_LEVEL: ${{ matrix.api-level }}
+      RUNS: ${{ inputs.runs || 'he:he:dark he:he:light:03,06,08,13,21 en:en:light:02,03,06,09,21,24 en:he:dark:01,03,06' }}
+      LOG_BUDGET_MB: ${{ inputs.log_budget_mb || '45' }}
+      SHOTS_DIR: ${{ github.workspace }}/notif-shots-out
+      # Each repository request is tried up to 6 times, backing off from 3 s, so a burst of 429s from
+      # Maven Central (two matrix jobs fetch at once) does not fail the build.
+      GRADLE_NET: -Dorg.gradle.internal.repository.max.tentatives=6 -Dorg.gradle.internal.repository.initial.backoff=3000
+    defaults:
+      run:
+        working-directory: workout-app
+    steps:
+      - name: Check the inputs
+        working-directory: .
+        run: |
+          set -euo pipefail
+          [[ "$API_LEVEL" =~ ^[0-9]{2}(\.[0-9])?(-ext[0-9]+)?$ ]] || { echo "::error::Bad API level: $API_LEVEL"; exit 1; }
+          for r in $RUNS; do
+            [[ "$r" =~ ^(he|en):(he|en):(light|dark)(:[0-9a-z,-]+)?$ ]] || { echo "::error::Bad run spec: $r"; exit 1; }
+          done
+          [[ "$LOG_BUDGET_MB" =~ ^[0-9]{1,3}$ ]] || { echo "::error::Bad log budget: $LOG_BUDGET_MB"; exit 1; }
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: workout-app/package-lock.json
+
+      # Same JDK as forma-android.yml: Capacitor 8's generated capacitor.build.gradle compiles with Java 21.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+          cache-dependency-path: |
+            workout-app/android/*.gradle*
+            workout-app/android/app/*.gradle*
+            workout-app/android/gradle/wrapper/gradle-wrapper.properties
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build web app
+        run: npm run build
+
+      - name: Sync Capacitor Android project
+        run: npx cap sync android
+
+      # Google's mirror of Maven Central first (see .github/gradle/central-mirror.gradle): the retry
+      # loops below alone did not outlast a long 429 spell from Maven Central.
+      - name: Ask Google's Maven Central mirror first
+        run: mkdir -p ~/.gradle/init.d && cp "$GITHUB_WORKSPACE/.github/gradle/central-mirror.gradle" ~/.gradle/init.d/
+
+      - name: Build the debug app and its test APK
+        working-directory: workout-app/android
+        # Retried (up to 4 times) only when the log shows a repository error; a compile error fails at once.
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          for i in 1 2 3 4; do
+            if ./gradlew --no-daemon $GRADLE_NET --stacktrace :app:assembleDebug :app:assembleDebugAndroidTest 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"; then break; fi
+            grep -qE 'status code (429|5[0-9][0-9])|Could not (GET|HEAD) |Connection reset|timed out' "$RUNNER_TEMP/gradle-build.log" || exit 1
+            [ "$i" = 4 ] && exit 1
+            echo "::warning::A Maven repository refused or dropped a request (attempt $i of 4); retrying in $((i*45)) s"
+            sleep $((i*45))
+          done
+          ls -l app/build/outputs/apk/debug/ app/build/outputs/apk/androidTest/debug/
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # The emulator action runs each line of its `script` as a separate `sh -c`, so the real
+      # script is a file. It never fails the step: the result goes to $SHOTS_DIR/status, checked in
+      # the last step, after the screenshots are printed and uploaded.
+      - name: Write the capture script
+        run: |
+          cat > "$RUNNER_TEMP/notif-shots.sh" <<'SCRIPT'
+          #!/usr/bin/env bash
+          set -u
+          PKG=app.forma.training
+          TEST_PKG=app.forma.training.test
+          RUNNER=androidx.test.runner.AndroidJUnitRunner
+          CLASS=app.forma.training.NotificationShotsTest
+          APKS="$GITHUB_WORKSPACE/workout-app/android/app/build/outputs/apk"
+          OUT="$SHOTS_DIR"
+          DEV_DIRS="/sdcard/Android/media/$PKG/notif-shots /sdcard/Android/data/$PKG/files/notif-shots"
+          mkdir -p "$OUT"
+          status=0
+          log() { echo "[notif-shots] $*"; }
+          fail() { echo "::warning::$*"; status=1; }
+
+          booted() { [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; }
+          wait_boot() {
+            adb wait-for-device
+            for _ in $(seq 1 150); do booted && return 0; sleep 2; done
+            return 1
+          }
+          prep() {
+            adb shell input keyevent 82 >/dev/null 2>&1
+            adb shell wm dismiss-keyguard >/dev/null 2>&1
+            adb shell settings put system screen_off_timeout 1800000 >/dev/null 2>&1
+            adb shell settings put global heads_up_notifications_enabled 1 >/dev/null 2>&1
+            adb shell cmd notification set_dnd off >/dev/null 2>&1
+            adb shell cmd lock_settings set-disabled false >/dev/null 2>&1
+            adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1
+            adb shell cmd deviceidle whitelist +$PKG >/dev/null 2>&1
+            adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+            return 0
+          }
+          locale_tag() { case "$1" in he) echo he-IL ;; en) echo en-US ;; *) echo "$1" ;; esac; }
+          current_locale() {
+            l=$(adb shell getprop persist.sys.locale 2>/dev/null | tr -d '\r')
+            [ -n "$l" ] || l=$(adb shell getprop ro.product.locale 2>/dev/null | tr -d '\r')
+            echo "${l:-en-US}"
+          }
+          # The system language: persist.sys.locale is read at boot, and only root may set it
+          # (google_apis images allow adb root).
+          set_locale() {
+            want=$(locale_tag "$1")
+            [ "$(current_locale)" = "$want" ] && return 0
+            log "system language $(current_locale) -> $want (adb root, setprop, reboot)"
+            adb root >/dev/null 2>&1; sleep 3; adb wait-for-device
+            adb shell setprop persist.sys.locale "$want" >/dev/null 2>&1 || adb shell su 0 setprop persist.sys.locale "$want" >/dev/null 2>&1
+            if [ "$(adb shell getprop persist.sys.locale | tr -d '\r')" != "$want" ]; then
+              fail "could not set the system language to $want (adb root refused?)"
+              return 1
+            fi
+            adb reboot; sleep 10
+            if ! wait_boot; then fail "the emulator did not come back after the reboot"; return 1; fi
+            sleep 20
+            prep
+            log "system language now $(current_locale)"
+            return 0
+          }
+          run_one() { # number system plan theme states
+            n=$1; sys=$2; plan=$3; theme=$4; states=$5
+            log "run $n: system $sys, plan $plan, theme $theme${states:+, states $states}"
+            if [ "$theme" = dark ]; then adb shell cmd uimode night yes; else adb shell cmd uimode night no; fi
+            sleep 4
+            adb shell am force-stop $PKG
+            adb logcat -c >/dev/null 2>&1
+            extra=""
+            [ -n "$states" ] && extra="-e states $states"
+            # shellcheck disable=SC2086
+            adb shell am instrument -w -e class $CLASS -e run "$n" -e sys "$sys" -e plan "$plan" -e theme "$theme" $extra \
+              "$TEST_PKG/$RUNNER" > "$OUT/instrument_r$n.txt" 2>&1
+            tail -n 40 "$OUT/instrument_r$n.txt"
+            adb logcat -d -v time -s NotifShots:V AndroidRuntime:E TestRunner:W > "$OUT/logcat_r$n.txt" 2>&1
+            grep -q '^OK (' "$OUT/instrument_r$n.txt" || fail "run $n ($sys/$plan/$theme) did not finish OK: see instrument_r$n.txt and logcat_r$n.txt"
+          }
+
+          # s16 (§4.12): a real process death in the middle of a rest. The test posts a 20 s rest and
+          # keeps the session; --no-restart keeps the process alive after the instrumentation (without
+          # it the end of the instrumentation force-stops the app, and a force stop drops its alarms
+          # and notifications, which no low-memory kill does). Then kill -9, wait for the real alarm
+          # and the sticky service's restart, and read what the system shows.
+          recovery_check() { # run number
+            n=$1
+            api=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
+            sysl=$(current_locale); sysl=${sysl%%-*}
+            log "s16: arm (run $n)"
+            adb shell cmd uimode night no; sleep 4
+            adb shell am force-stop $PKG
+            adb logcat -c >/dev/null 2>&1
+            # This harness cannot run on the current emulator images: am instrument --no-restart with
+            # no running process throws in the activity manager on API 34 and API 36 alike (NPE in
+            # ProcessStateController.setActiveInstrumentation, runs 48377454917 and 48399970920), and
+            # attaching to a process started any other way loads the test APK in a second class
+            # loader, so the test's package-private calls fail (IllegalAccessError, run 48392231147).
+            # The check is kept here for an image where it works (S16=on) and is on the device
+            # checklist of docs/V3-QA-REPORT.md: kill the app in the middle of a rest, the card returns.
+            if [ "${S16:-off}" != on ]; then
+              echo "::notice::s16 skipped: no emulator image here can attach this instrumentation to a living process (device checklist instead)"
+              return
+            fi
+            norestart=--no-restart
+            for _ in 1 2; do
+              # shellcheck disable=SC2086
+              adb shell am instrument -w $norestart -e class "$CLASS#s16_recovered" -e run "$n" -e sys "$sysl" -e plan he -e theme light \
+                -e states 16 -e s16 arm "$TEST_PKG/$RUNNER" > "$OUT/instrument_r$n.txt" 2>&1
+              grep -qi 'unknown option' "$OUT/instrument_r$n.txt" || break
+              log "s16: this am has no --no-restart"; norestart=""
+            done
+            tail -n 20 "$OUT/instrument_r$n.txt"
+            if ! grep -q '^OK (' "$OUT/instrument_r$n.txt"; then fail "s16: the arm phase did not finish OK (instrument_r$n.txt)"; return; fi
+            pid=$(adb shell pidof $PKG | tr -d '\r')
+            if [ -z "$pid" ]; then
+              fail "s16: the app's process was gone after the arm phase (force-stopped at the end of the instrumentation?); no process-death check"
+              return
+            fi
+            adb shell run-as $PKG kill -9 "$pid" >/dev/null 2>&1 || { adb root >/dev/null 2>&1; sleep 3; adb wait-for-device; adb shell kill -9 "$pid" >/dev/null 2>&1; }
+            sleep 2
+            if [ "$(adb shell pidof $PKG | tr -d '\r')" = "$pid" ]; then fail "s16: could not kill the app's process $pid"; return; fi
+            log "s16: killed process $pid; waiting for the alarm and the service's restart"
+            back=0
+            for _ in $(seq 1 30); do
+              sleep 3
+              if adb shell dumpsys activity services $PKG | tr -d '\r' | grep -q 'foregroundId=7401'; then back=1; break; fi
+            done
+            sleep 5
+            adb shell dumpsys activity services $PKG > "$OUT/s16_services_a$api.txt" 2>&1
+            adb shell dumpsys notification --noredact > "$OUT/s16_notification_a$api.txt" 2>&1
+            adb logcat -d -v time > "$OUT/logcat_r$n.txt" 2>&1
+            base="a${api}_r${n}_sys-${sysl}_plan-he_light_16-recovered"
+            adb shell cmd statusbar expand-notifications >/dev/null 2>&1; sleep 2
+            adb exec-out screencap -p > "$OUT/${base}_shade-open.png"
+            adb shell cmd statusbar collapse >/dev/null 2>&1
+            [ -s "$OUT/${base}_shade-open.png" ] || rm -f "$OUT/${base}_shade-open.png"
+            if [ "$back" != 1 ] || ! grep -q 'isForeground=true' "$OUT/s16_services_a$api.txt"; then
+              fail "s16: after the process death the card 7401 is not back as a foreground service (s16_services_a$api.txt)"
+            elif ! grep -qE "pkg=$PKG .*id=7401|id=7401.*pkg=$PKG" "$OUT/s16_notification_a$api.txt"; then
+              fail "s16: the service is back but no notification 7401 is posted (s16_notification_a$api.txt)"
+            else
+              log "s16: the card 7401 is back as a foreground service"
+            fi
+            adb shell am force-stop $PKG
+          }
+
+          if ! wait_boot; then fail "the emulator did not boot"; echo 1 > "$OUT/status"; exit 0; fi
+          prep
+          log "device: Android $(adb shell getprop ro.build.version.release | tr -d '\r') (API $(adb shell getprop ro.build.version.sdk | tr -d '\r')), $(adb shell wm size | tr -d '\r' | tr '\n' ' ')$(adb shell wm density | tr -d '\r' | tr '\n' ' ')"
+          adb install -r -g "$APKS/debug/app-debug.apk" || fail "installing the app failed"
+          adb install -r -g "$APKS/androidTest/debug/app-debug-androidTest.apk" || fail "installing the test APK failed"
+          for d in $DEV_DIRS; do adb shell rm -rf "$d" >/dev/null 2>&1; done
+
+          # Runs grouped by system language, the current one first (one reboot per switch).
+          read -r -a SPECS <<< "$RUNS"
+          cur=$(current_locale)
+          order=""
+          for pass in current other; do
+            for i in "${!SPECS[@]}"; do
+              tag=$(locale_tag "${SPECS[$i]%%:*}")
+              if { [ $pass = current ] && [ "$tag" = "$cur" ]; } || { [ $pass = other ] && [ "$tag" != "$cur" ]; }; then order="$order $((i + 1))"; fi
+            done
+          done
+          for n in $order; do
+            IFS=: read -r s p t st <<< "${SPECS[$((n - 1))]}"
+            if ! set_locale "$s"; then fail "run $n skipped: the system language $s could not be set"; continue; fi
+            run_one "$n" "$s" "$p" "$t" "${st:-}"
+          done
+          recovery_check "$(( ${#SPECS[@]} + 1 ))"
+
+          for d in $DEV_DIRS; do
+            if adb shell ls "$d" >/dev/null 2>&1; then adb pull "$d/." "$OUT/" >/dev/null && log "pulled $d"; fi
+          done
+          pngs=$(ls "$OUT"/*.png 2>/dev/null | wc -l)
+          log "$pngs PNG files in $OUT"
+          [ "$pngs" -gt 0 ] || fail "no screenshots were pulled"
+          echo "$status" > "$OUT/status"
+          exit 0
+          SCRIPT
+          chmod +x "$RUNNER_TEMP/notif-shots.sh"
+          bash -n "$RUNNER_TEMP/notif-shots.sh"
+
+      - name: Run on the emulator
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          emulator-boot-timeout: 900
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: bash ${{ runner.temp }}/notif-shots.sh
+
+      # Text first (manifests, notes, test output), then the PNGs in name order (run 1 first),
+      # until the budget is used; the rest are listed and stay in the artifact.
+      - name: Print the screenshots into the log
+        if: ${{ !cancelled() }}
+        working-directory: .
+        run: |
+          set -uo pipefail
+          if ! cd "$SHOTS_DIR" 2>/dev/null; then echo "No output directory."; exit 0; fi
+          budget=$(( LOG_BUDGET_MB * 1024 * 1024 ))
+          used=0
+          printed=0
+          skipped=""
+          echo "Decode this log with: node workout-app/scripts/notif-shots-decode.mjs <job-log.txt> <out-dir>"
+          token="notif-shots-$(date +%s%N)"
+          echo "::stop-commands::$token"
+          for f in $(ls -1 | grep -E '\.(txt|tsv)$' | sort); do
+            echo "=====BEGIN TEXT $f====="
+            cat "$f"
+            [ -z "$(tail -c 1 "$f")" ] || echo
+            echo "=====END TEXT $f====="
+          done
+          echo "::$token::"
+          for f in $(ls -1 | grep -E '\.png$' | sort); do
+            size=$(stat -c %s "$f")
+            enc=$(( (size + 2) / 3 * 4 ))
+            if [ $((used + enc)) -gt "$budget" ]; then skipped="$skipped $f"; continue; fi
+            echo "PNG-INFO $f bytes=$size sha256=$(sha256sum "$f" | cut -d' ' -f1)"
+            echo "=====BEGIN PNG $f====="
+            base64 -w 1000 "$f"
+            echo "=====END PNG $f====="
+            used=$((used + enc))
+            printed=$((printed + 1))
+          done
+          total=$(ls -1 | grep -cE '\.png$' || true)
+          {
+            echo "### Notification screenshots, API $API_LEVEL"
+            echo
+            echo "$total PNG files; $printed printed into the job log ($((used / 1024 / 1024)) MB of base64, budget $LOG_BUDGET_MB MB)."
+            echo "Decode the log with \`node workout-app/scripts/notif-shots-decode.mjs <job-log.txt> <out-dir>\`;"
+            echo "the artifact \`notif-shots-api${API_LEVEL}-${GITHUB_RUN_NUMBER}\` has every file."
+            if [ -n "$skipped" ]; then
+              echo
+              echo "Not printed (over the budget):"
+              for f in $skipped; do echo "- \`$f\`"; done
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$skipped" ]; then
+            echo "Not printed (over the ${LOG_BUDGET_MB} MB budget; in the artifact):"
+            for f in $skipped; do echo "  $f"; done
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: notif-shots-api${{ matrix.api-level }}-${{ github.run_number }}
+          path: ${{ env.SHOTS_DIR }}
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Result
+        if: ${{ !cancelled() }}
+        working-directory: .
+        run: |
+          st=$(cat "$SHOTS_DIR/status" 2>/dev/null || echo 1)
+          n=$(ls "$SHOTS_DIR"/*.png 2>/dev/null | wc -l)
+          echo "PNG files: $n, capture status: $st"
+          if [ "$n" -eq 0 ]; then echo "::error::No screenshots were produced"; exit 1; fi
+          if [ "$st" != "0" ]; then echo "::error::Some runs did not finish cleanly (instrument_r*.txt / logcat_r*.txt are printed above and in the artifact)"; exit 1; fi

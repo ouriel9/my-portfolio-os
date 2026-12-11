@@ -1,0 +1,1073 @@
+{
+ "_comment": "Reference for pose-diagram `phase` values (generated from src/demo3d/clips; regenerate with `WRITE_CLIP_PHASES=1 npx vitest run src/demo3d/clip-phases.test.ts` after a retime, and re-check with the dev harness). phase = normalised clip time t in [0,1) passed to clip.frame(t); one loop = one rep. t=0 is the START position of the rep (where the loop begins/ends). Each entry lists the clip's segments: `at` = segment start time, `key` = label, `kind` = eccentric | concentric | pause. The TURNAROUND position (other end of the range of motion) is held from phases[1].at to phases[2].at. For a still of a held position pick the middle of a pause segment; for mid-range pick the middle of a moving segment (motion is eased, so mid-time is roughly mid-range).",
+ "barbell-bench-press": {
+  "durationSec": 4.05,
+  "phases": [
+   {
+    "at": 0,
+    "key": "down",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.494,
+    "key": "hold",
+    "kind": "pause"
+   },
+   {
+    "at": 0.58,
+    "key": "up",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.852,
+    "key": "hold",
+    "kind": "pause"
+   }
+  ]
+ },
+ "rope-triceps-pushdown": {
+  "durationSec": 3.7,
+  "phases": [
+   {
+    "at": 0,
+    "key": "down",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.284,
+    "key": "squeeze",
+    "kind": "pause"
+   },
+   {
+    "at": 0.405,
+    "key": "up",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.919,
+    "key": "hold",
+    "kind": "pause"
+   }
+  ]
+ },
+ "leg-extension": {
+  "durationSec": 5.1,
+  "phases": [
+   {
+    "at": 0,
+    "key": "extend",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.225,
+    "key": "squeeze",
+    "kind": "pause"
+   },
+   {
+    "at": 0.422,
+    "key": "down",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.931,
+    "key": "hold",
+    "kind": "pause"
+   }
+  ]
+ },
+ "decline-barbell-bench-press": {
+  "durationSec": 4.1,
+  "phases": [
+   {
+    "at": 0,
+    "key": "down",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.512,
+    "key": "hold",
+    "kind": "pause"
+   },
+   {
+    "at": 0.585,
+    "key": "up",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.854,
+    "key": "hold",
+    "kind": "pause"
+   }
+  ]
+ },
+ "incline-barbell-bench-press": {
+  "durationSec": 4.1,
+  "phases": [
+   {
+    "at": 0,
+    "key": "down",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.512,
+    "key": "hold",
+    "kind": "pause"
+   },
+   {
+    "at": 0.585,
+    "key": "up",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.854,
+    "key": "hold",
+    "kind": "pause"
+   }
+  ]
+ },
+ "dumbbell-bench-press": {
+  "durationSec": 4.35,
+  "phases": [
+   {
+    "at": 0,
+    "key": "down",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.552,
+    "key": "hold",
+    "kind": "pause"
+   },
+   {
+    "at": 0.632,
+    "key": "up",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.885,
+    "key": "hold",
+    "kind": "pause"
+   }
+  ]
+ },
+ "incline-dumbbell-press": {
+  "durationSec": 4.35,
+  "phases": [
+   {
+    "at": 0,
+    "key": "down",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.552,
+    "key": "hold",
+    "kind": "pause"
+   },
+   {
+    "at": 0.632,
+    "key": "up",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.885,
+    "key": "hold",
+    "kind": "pause"
+   }
+  ]
+ },
+ "seated-dumbbell-shoulder-press": {
+  "durationSec": 4.2,
+  "phases": [
+   {
+    "at": 0,
+    "key": "push",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.262,
+    "key": "hold",
+    "kind": "pause"
+   },
+   {
+    "at": 0.345,
+    "key": "down",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.917,
+    "key": "hold",
+    "kind": "pause"
+   }
+  ]
+ },
+ "standing-overhead-press": {
+  "durationSec": 4.1,
+  "phases": [
+   {
+    "at": 0,
+    "key": "push",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.28,
+    "key": "hold",
+    "kind": "pause"
+   },
+   {
+    "at": 0.402,
+    "key": "down",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.89,
+    "key": "hold",
+    "kind": "pause"
+   }
+  ]
+ },
+ "lying-ez-bar-skull-crusher": {
+  "durationSec": 4.3,
+  "phases": [
+   {
+    "at": 0,
+    "key": "down",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.558,
+    "key": "stretch",
+    "kind": "pause"
+   },
+   {
+    "at": 0.628,
+    "key": "extend",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.884,
+    "key": "hold",
+    "kind": "pause"
+   }
+  ]
+ },
+ "barbell-hip-thrust": {
+  "durationSec": 5.1,
+  "phases": [
+   {
+    "at": 0,
+    "key": "up",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.196,
+    "key": "squeeze",
+    "kind": "pause"
+   },
+   {
+    "at": 0.549,
+    "key": "down",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.941,
+    "key": "hold",
+    "kind": "pause"
+   }
+  ]
+ },
+ "overhead-cable-triceps-extension": {
+  "durationSec": 4.15,
+  "phases": [
+   {
+    "at": 0,
+    "key": "extend",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.265,
+    "key": "squeeze",
+    "kind": "pause"
+   },
+   {
+    "at": 0.361,
+    "key": "back",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.892,
+    "key": "stretch",
+    "kind": "pause"
+   }
+  ]
+ },
+ "cable-lateral-raise-bilateral": {
+  "durationSec": 4.25,
+  "phases": [
+   {
+    "at": 0,
+    "key": "up",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.282,
+    "key": "hold",
+    "kind": "pause"
+   },
+   {
+    "at": 0.365,
+    "key": "down",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.929,
+    "key": "stretch",
+    "kind": "pause"
+   }
+  ]
+ },
+ "face-pull": {
+  "durationSec": 4.4,
+  "phases": [
+   {
+    "at": 0,
+    "key": "pull",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.261,
+    "key": "squeeze",
+    "kind": "pause"
+   },
+   {
+    "at": 0.42,
+    "key": "forward",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.92,
+    "key": "stretch",
+    "kind": "pause"
+   }
+  ]
+ },
+ "cable-reverse-fly": {
+  "durationSec": 4.25,
+  "phases": [
+   {
+    "at": 0,
+    "key": "out",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.282,
+    "key": "squeeze",
+    "kind": "pause"
+   },
+   {
+    "at": 0.388,
+    "key": "in",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.929,
+    "key": "stretch",
+    "kind": "pause"
+   }
+  ]
+ },
+ "cable-crossover": {
+  "durationSec": 4.8,
+  "phases": [
+   {
+    "at": 0,
+    "key": "in",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.229,
+    "key": "squeeze",
+    "kind": "pause"
+   },
+   {
+    "at": 0.396,
+    "key": "out",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.938,
+    "key": "stretch",
+    "kind": "pause"
+   }
+  ]
+ },
+ "seated-cable-row": {
+  "durationSec": 4.55,
+  "phases": [
+   {
+    "at": 0,
+    "key": "pull",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.231,
+    "key": "squeeze",
+    "kind": "pause"
+   },
+   {
+    "at": 0.407,
+    "key": "forward",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.846,
+    "key": "stretch",
+    "kind": "pause"
+   }
+  ]
+ },
+ "lat-pulldown": {
+  "durationSec": 4.7,
+  "phases": [
+   {
+    "at": 0,
+    "key": "pull",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.245,
+    "key": "squeeze",
+    "kind": "pause"
+   },
+   {
+    "at": 0.351,
+    "key": "up",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.904,
+    "key": "stretch",
+    "kind": "pause"
+   }
+  ]
+ },
+ "pec-deck": {
+  "durationSec": 4.95,
+  "phases": [
+   {
+    "at": 0,
+    "key": "in",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.242,
+    "key": "squeeze",
+    "kind": "pause"
+   },
+   {
+    "at": 0.444,
+    "key": "out",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.929,
+    "key": "stretch",
+    "kind": "pause"
+   }
+  ]
+ },
+ "ab-crunch-machine": {
+  "durationSec": 5.05,
+  "phases": [
+   {
+    "at": 0,
+    "key": "curl",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.257,
+    "key": "squeeze",
+    "kind": "pause"
+   },
+   {
+    "at": 0.455,
+    "key": "up",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.911,
+    "key": "stretch",
+    "kind": "pause"
+   }
+  ]
+ },
+ "preacher-curl-machine": {
+  "durationSec": 5.15,
+  "phases": [
+   {
+    "at": 0,
+    "key": "curl",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.204,
+    "key": "squeeze",
+    "kind": "pause"
+   },
+   {
+    "at": 0.379,
+    "key": "down",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.883,
+    "key": "stretch",
+    "kind": "pause"
+   }
+  ]
+ },
+ "leg-press": {
+  "durationSec": 4.9,
+  "phases": [
+   {
+    "at": 0,
+    "key": "down",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.531,
+    "key": "hold",
+    "kind": "pause"
+   },
+   {
+    "at": 0.673,
+    "key": "push",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.908,
+    "key": "hold",
+    "kind": "pause"
+   }
+  ]
+ },
+ "leg-press-calf-raise": {
+  "durationSec": 5.5,
+  "phases": [
+   {
+    "at": 0,
+    "key": "up",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.182,
+    "key": "squeeze",
+    "kind": "pause"
+   },
+   {
+    "at": 0.364,
+    "key": "down",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.727,
+    "key": "stretch",
+    "kind": "pause"
+   }
+  ]
+ },
+ "seated-leg-curl": {
+  "durationSec": 4.95,
+  "phases": [
+   {
+    "at": 0,
+    "key": "curl",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.222,
+    "key": "squeeze",
+    "kind": "pause"
+   },
+   {
+    "at": 0.404,
+    "key": "extend",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.929,
+    "key": "stretch",
+    "kind": "pause"
+   }
+  ]
+ },
+ "hip-abduction-machine": {
+  "durationSec": 4.5,
+  "phases": [
+   {
+    "at": 0,
+    "key": "out",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.222,
+    "key": "hold",
+    "kind": "pause"
+   },
+   {
+    "at": 0.444,
+    "key": "in",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.933,
+    "key": "hold",
+    "kind": "pause"
+   }
+  ]
+ },
+ "hip-adduction-machine": {
+  "durationSec": 5.4,
+  "phases": [
+   {
+    "at": 0,
+    "key": "in",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.185,
+    "key": "squeeze",
+    "kind": "pause"
+   },
+   {
+    "at": 0.37,
+    "key": "out",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.852,
+    "key": "stretch",
+    "kind": "pause"
+   }
+  ]
+ },
+ "lying-leg-curl": {
+  "durationSec": 4.9,
+  "phases": [
+   {
+    "at": 0,
+    "key": "curl",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.224,
+    "key": "squeeze",
+    "kind": "pause"
+   },
+   {
+    "at": 0.408,
+    "key": "down",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.939,
+    "key": "stretch",
+    "kind": "pause"
+   }
+  ]
+ },
+ "pull-up": {
+  "durationSec": 5.2,
+  "phases": [
+   {
+    "at": 0,
+    "key": "pull",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.26,
+    "key": "squeeze",
+    "kind": "pause"
+   },
+   {
+    "at": 0.394,
+    "key": "down",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.837,
+    "key": "hold",
+    "kind": "pause"
+   }
+  ]
+ },
+ "back-extension-45": {
+  "durationSec": 4.8,
+  "phases": [
+   {
+    "at": 0,
+    "key": "down",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.417,
+    "key": "stretch",
+    "kind": "pause"
+   },
+   {
+    "at": 0.583,
+    "key": "up",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.823,
+    "key": "squeeze",
+    "kind": "pause"
+   }
+  ]
+ },
+ "side-back-extension": {
+  "durationSec": 4.85,
+  "phases": [
+   {
+    "at": 0,
+    "key": "down",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.412,
+    "key": "stretch",
+    "kind": "pause"
+   },
+   {
+    "at": 0.577,
+    "key": "up",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.825,
+    "key": "squeeze",
+    "kind": "pause"
+   }
+  ]
+ },
+ "parallel-bar-dip": {
+  "durationSec": 4.05,
+  "phases": [
+   {
+    "at": 0,
+    "key": "down",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.494,
+    "key": "hold",
+    "kind": "pause"
+   },
+   {
+    "at": 0.642,
+    "key": "push",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.914,
+    "key": "hold",
+    "kind": "pause"
+   }
+  ]
+ },
+ "push-up": {
+  "durationSec": 3.95,
+  "phases": [
+   {
+    "at": 0,
+    "key": "down",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.506,
+    "key": "hold",
+    "kind": "pause"
+   },
+   {
+    "at": 0.658,
+    "key": "push",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.924,
+    "key": "hold",
+    "kind": "pause"
+   }
+  ]
+ },
+ "plank": {
+  "durationSec": 4.2,
+  "phases": [
+   {
+    "at": 0,
+    "key": "hold",
+    "kind": "pause"
+   }
+  ]
+ },
+ "hanging-leg-raise": {
+  "durationSec": 5.05,
+  "phases": [
+   {
+    "at": 0,
+    "key": "up",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.218,
+    "key": "squeeze",
+    "kind": "pause"
+   },
+   {
+    "at": 0.396,
+    "key": "down",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.911,
+    "key": "hold",
+    "kind": "pause"
+   }
+  ]
+ },
+ "barbell-back-squat": {
+  "durationSec": 4.6,
+  "phases": [
+   {
+    "at": 0,
+    "key": "down",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.543,
+    "key": "hold",
+    "kind": "pause"
+   },
+   {
+    "at": 0.576,
+    "key": "up",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.848,
+    "key": "hold",
+    "kind": "pause"
+   }
+  ]
+ },
+ "conventional-deadlift": {
+  "durationSec": 4.3,
+  "phases": [
+   {
+    "at": 0,
+    "key": "pull",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.291,
+    "key": "hold",
+    "kind": "pause"
+   },
+   {
+    "at": 0.407,
+    "key": "down",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.872,
+    "key": "hold",
+    "kind": "pause"
+   }
+  ]
+ },
+ "romanian-deadlift": {
+  "durationSec": 4.7,
+  "phases": [
+   {
+    "at": 0,
+    "key": "down",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.574,
+    "key": "hold",
+    "kind": "pause"
+   },
+   {
+    "at": 0.628,
+    "key": "up",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.872,
+    "key": "hold",
+    "kind": "pause"
+   }
+  ]
+ },
+ "barbell-bent-over-row": {
+  "durationSec": 3.8,
+  "phases": [
+   {
+    "at": 0,
+    "key": "pull",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.263,
+    "key": "squeeze",
+    "kind": "pause"
+   },
+   {
+    "at": 0.382,
+    "key": "down",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.908,
+    "key": "stretch",
+    "kind": "pause"
+   }
+  ]
+ },
+ "bulgarian-split-squat": {
+  "durationSec": 4.7,
+  "phases": [
+   {
+    "at": 0,
+    "key": "down",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.532,
+    "key": "hold",
+    "kind": "pause"
+   },
+   {
+    "at": 0.681,
+    "key": "up",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.915,
+    "key": "hold",
+    "kind": "pause"
+   }
+  ]
+ },
+ "seated-dumbbell-curl": {
+  "durationSec": 4.55,
+  "phases": [
+   {
+    "at": 0,
+    "key": "curl",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.242,
+    "key": "squeeze",
+    "kind": "pause"
+   },
+   {
+    "at": 0.429,
+    "key": "down",
+    "kind": "eccentric"
+   }
+  ]
+ },
+ "seated-hammer-curl": {
+  "durationSec": 4.55,
+  "phases": [
+   {
+    "at": 0,
+    "key": "curl",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.242,
+    "key": "squeeze",
+    "kind": "pause"
+   },
+   {
+    "at": 0.429,
+    "key": "down",
+    "kind": "eccentric"
+   }
+  ]
+ },
+ "barbell-curl": {
+  "durationSec": 4.65,
+  "phases": [
+   {
+    "at": 0,
+    "key": "curl",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.237,
+    "key": "squeeze",
+    "kind": "pause"
+   },
+   {
+    "at": 0.409,
+    "key": "down",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.968,
+    "key": "hold",
+    "kind": "pause"
+   }
+  ]
+ },
+ "dumbbell-lateral-raise": {
+  "durationSec": 4.05,
+  "phases": [
+   {
+    "at": 0,
+    "key": "up",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.259,
+    "key": "hold",
+    "kind": "pause"
+   },
+   {
+    "at": 0.481,
+    "key": "down",
+    "kind": "eccentric"
+   }
+  ]
+ },
+ "one-arm-dumbbell-row": {
+  "durationSec": 4.6,
+  "phases": [
+   {
+    "at": 0,
+    "key": "pull",
+    "kind": "concentric"
+   },
+   {
+    "at": 0.228,
+    "key": "squeeze",
+    "kind": "pause"
+   },
+   {
+    "at": 0.402,
+    "key": "down",
+    "kind": "eccentric"
+   },
+   {
+    "at": 0.837,
+    "key": "stretch",
+    "kind": "pause"
+   }
+  ]
+ }
+}

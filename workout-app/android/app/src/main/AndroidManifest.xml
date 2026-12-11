@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme">
+
+        <activity
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"
+            android:name=".MainActivity"
+            android:label="@string/title_activity_main"
+            android:theme="@style/AppTheme.NoActionBarLaunch"
+            android:launchMode="singleTask"
+            android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+        </activity>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths"></meta-data>
+        </provider>
+
+        <!-- Rest timer (docs/research/android-timer.md): end-of-rest alarm + notification buttons
+             (−15s / +15s / Skip / swipe-away). Not exported: only this app's PendingIntents and the
+             system can reach it. -->
+        <receiver
+            android:name=".RestTimerReceiver"
+            android:exported="false">
+            <intent-filter>
+                <!-- Sent by the system when the user grants "Alarms & reminders" (API 31+). -->
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+                <!-- Re-arm a rest that is still running after a reboot
+                     (RECEIVE_BOOT_COMPLETED is merged in by @capacitor/local-notifications; declared below too). -->
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Live workout (docs/NATIVE-V2.md): the session notification's buttons, its swipe-away and
+             the end-of-rest alarm. Not exported: only this app's PendingIntents reach it. -->
+        <receiver
+            android:name=".WorkoutSessionReceiver"
+            android:exported="false" />
+
+        <!-- Keeps the live workout running with the screen off (notification + music buttons +
+             Garmin watch). Started only while Spotter is on screen. specialUse: no other type fits a
+             user-started workout tracker that does not record location or sensors itself. -->
+        <service
+            android:name=".WorkoutSessionService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Live strength-workout session started by the user: shows the current set and rest countdown in an ongoing notification and keeps its controls (notification buttons, media buttons, a paired Garmin watch app) working while the screen is off. Ends when the workout ends." />
+        </service>
+
+        <!-- Health Connect import (V3-SPEC §7.5, app.forma.training.health): the privacy screen Health
+             Connect opens from its permission screen, and (alias below) the one Android 14+ opens from
+             its permission usage view. Static text; reads no data. -->
+        <activity
+            android:name=".health.HealthPermissionsRationaleActivity"
+            android:exported="true"
+            android:theme="@style/HealthRationaleTheme">
+            <intent-filter>
+                <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+            </intent-filter>
+        </activity>
+
+        <activity-alias
+            android:name=".ViewPermissionUsageActivity"
+            android:exported="true"
+            android:targetActivity=".health.HealthPermissionsRationaleActivity"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
+    </application>
+
+    <!-- Garmin Connect IQ companion: Garmin Connect is the bridge to the watch (package visibility, Android 11+). -->
+    <queries>
+        <package android:name="com.garmin.android.apps.connectmobile" />
+        <!-- Health Connect as a Play app (Android 13 and lower); the client library declares no query. -->
+        <package android:name="com.google.android.apps.healthdata" />
+    </queries>
+
+    <!-- Permissions -->
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Health Connect import (V3-SPEC §7.5): read only, Garmin Connect's data. No background read,
+         no route, nothing written. READ_HEALTH_DATA_HISTORY lifts the 30-day limit on first import. -->
+    <uses-permission android:name="android.permission.health.READ_EXERCISE" />
+    <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
+    <uses-permission android:name="android.permission.health.READ_TOTAL_CALORIES_BURNED" />
+    <uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED" />
+    <uses-permission android:name="android.permission.health.READ_DISTANCE" />
+    <uses-permission android:name="android.permission.health.READ_SPEED" />
+    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY" />
+
+    <!-- Rest timer -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Android 16 Live Updates (platform 36.1+, normal|appop); ignored by older platforms. -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+
+    <!-- Live workout session (WorkoutSessionService) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+
+    <!-- Exact end-of-rest alarm, SIDELOADED build (current GitHub Actions APK):
+         USE_EXACT_ALARM is granted at install on API 33+, SCHEDULE_EXACT_ALARM (pre-granted on 12/12L)
+         covers API 31-32. tools:node="replace" overrides the un-capped SCHEDULE_EXACT_ALARM that
+         @capacitor/local-notifications merges in (docs: request only one of the two per device). -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission
+        android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        android:maxSdkVersion="32"
+        tools:node="replace" />
+    <!-- PLAY STORE build: remove the two elements above (a workout app is unlikely to qualify for
+         USE_EXACT_ALARM) and keep only:
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    -->
+</manifest>

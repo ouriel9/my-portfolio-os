@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Spotter color-bg token (dark): oklch(0.165 0.005 30) -->
+    <color name="ic_launcher_background">#100E0D</color>
+</resources>

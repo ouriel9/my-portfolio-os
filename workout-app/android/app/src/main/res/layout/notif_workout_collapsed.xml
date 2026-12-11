@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The CLASSIC collapsed row, 48 dp (docs/V3-WORKOUT-UX.md §4.4, owner directive): at the start
+     the hero (28 dp) over one title line (14 dp bold), at the end a 48 dp tall pill of at least
+     96 dp (at most 116 dp: a longer label ellipsises). Stacked, not side by side: beside the
+     96 dp pill, a hero column plus a text column left the title 30 dp at a 360 dp screen (s21,
+     run 48377454917); stacked, the title has the whole start column (at least 86 dp at 360 with
+     the widest pill; 106 dp with a 96 dp pill, 130 at 384, 157 at 411). No second text line: the
+     expanded card carries it. The title overlaps the hero's empty descent by 5 dp (digits have no
+     descenders), so both fit the 48 dp: 32.8 + 19.1 (a Hebrew line) - 5 = 46.9 dp. Text is sized
+     in dp, so a 1.3x or 2x font scale cannot overflow the row. The direction is set at run time
+     from the plan's language (setLayoutDirection on ws_root); times stay LTR (B7). Also the live
+     activity's and the rest timer's collapsed row. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/ws_root"
+    android:layout_width="match_parent"
+    android:layout_height="48dp"
+    android:background="@drawable/bg_card_rest"
+    android:gravity="center_vertical"
+    android:layoutDirection="locale"
+    android:orientation="horizontal"
+    android:paddingStart="10dp">
+
+    <LinearLayout
+        android:id="@+id/ws_start"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <FrameLayout
+            android:id="@+id/ws_hero_box"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content">
+
+            <Chronometer
+                android:id="@+id/ws_hero_chrono"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFeatureSettings="tnum"
+                android:includeFontPadding="false"
+                android:layoutDirection="ltr"
+                android:singleLine="true"
+                android:textColor="@color/ws_on_card"
+                android:textDirection="ltr"
+                android:textSize="28dp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/ws_hero_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="none"
+                android:fontFeatureSettings="tnum"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:textColor="@color/ws_on_card"
+                android:textDirection="firstStrong"
+                android:textSize="28dp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <!-- DONE: the check (WorkoutNotifications.bindHero, card.heroCheck). Its ink ends 5.8 dp
+                 above the box's bottom, so the title's 5 dp overlap does not touch it. -->
+            <ImageView
+                android:id="@+id/ws_hero_icon"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_ws_hero_check"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/ws_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="-5dp"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:textAlignment="viewStart"
+            android:textColor="@color/ws_on_card"
+            android:textSize="14dp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/ws_pill_box"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:layout_marginStart="8dp"
+        android:background="@drawable/bg_pill_fill"
+        android:minWidth="96dp">
+
+        <TextView
+            android:id="@+id/ws_pill"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_gravity="center"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:maxWidth="116dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:singleLine="true"
+            android:textColor="@color/ws_card_rest"
+            android:textSize="16dp"
+            android:textStyle="bold" />
+    </FrameLayout>
+</LinearLayout>

@@ -1,0 +1,228 @@
+{
+  "id": "seated-hammer-curl",
+  "cues": [
+    {
+      "id": "backrest-65",
+      "text": {
+        "he": "לכוון את המשענת לכ־65 מעלות – רק מעט אחורה ממצב זקוף",
+        "en": "Set the backrest to about 65° – just a little back from upright"
+      },
+      "detail": {
+        "he": "אותו ספסל ואותה זווית כמו בכפיפה עם כפות ידיים למעלה: משענת מוטה בכ־25 מעלות אחורה מהאנך, כלומר כ־65 מעלות מהרצפה, ברוב הספסלים חור אחד או שניים מתחת למצב הזקוף. ההטיה הקלה משאירה את הזרועות תלויות מעט מאחורי הגוף, כך שכל חזרה מתחילה מזרוע ארוכה ומתוחה, והגב נשען ולא יכול לעזור בתנופה. זה לא שיפוע עמוק של 45 מעלות, שמותח את הכתף הרבה יותר. אם לא בטוחים בזווית, לבדוק עם אפליקציית מד־זווית על המשענת ולשמור את מספר החור באפליקציה.",
+        "en": "Same bench and angle as the palms-up curl: the backrest tilted about 25° back from vertical, roughly 65° from the floor, on most benches one or two holes below upright. The slight recline keeps your arms hanging a little behind your body, so every rep starts from a long, stretched arm, and your back is supported so it can't help with momentum. It is not the deep 45° incline, which stretches the shoulder much more. If you're unsure of the angle, check it with an inclinometer app on the backrest and save the hole number in the app."
+      },
+      "diagram": {
+        "kind": "compare",
+        "good": {
+          "kind": "angle",
+          "from": 65,
+          "to": 65,
+          "subject": "bench",
+          "label": {
+            "he": "כ־65° מהרצפה – התרגיל הזה",
+            "en": "≈65° from the floor – this exercise"
+          }
+        },
+        "bad": {
+          "kind": "angle",
+          "from": 45,
+          "to": 45,
+          "subject": "bench",
+          "label": {
+            "he": "45° – שיפוע עמוק, תרגיל אחר",
+            "en": "45° – a deep incline, a different exercise"
+          }
+        },
+        "goodLabel": {
+          "he": "נכון",
+          "en": "Right"
+        },
+        "badLabel": {
+          "he": "לא זה",
+          "en": "Not this"
+        }
+      }
+    },
+    {
+      "id": "seat-low-sit-back",
+      "text": {
+        "he": "המושב בדרגה הנמוכה ביותר; לשבת עד הסוף לאחור, כפות רגליים על הרצפה",
+        "en": "Seat on its lowest setting; sit all the way back, feet flat on the floor"
+      },
+      "detail": {
+        "he": "לכוון את המושב לדרגה הנמוכה ביותר ולדחוק את האגן לפינה שבין המושב למשענת. כפות הרגליים על הרצפה, ברוחב האגן או מעט יותר, והברכיים בערך ב־90 מעלות, כדי שהגוף יהיה יציב ולא יחליק. להרים את המשקולות מהרצפה שליד הספסל לפני שנשענים לאחור, אחת בכל פעם ועם גב ישר.",
+        "en": "Set the seat to its lowest setting and push your hips into the corner between the seat and the backrest. Feet flat on the floor, hip-width or a little wider, knees at about 90°, so your body is stable and doesn't slide. Pick the dumbbells up from the floor beside the bench before you lean back, one at a time and with a straight back."
+      }
+    },
+    {
+      "id": "back-head-on-pad",
+      "text": {
+        "he": "גב, כתפיים וראש צמודים למשענת לאורך כל הסט",
+        "en": "Back, shoulders and head stay on the pad for the whole set"
+      },
+      "detail": {
+        "he": "להישען לאחור עד שהגב העליון, הכתפיים והחלק האחורי של הראש נוגעים במשענת, ולהשאיר אותם שם עד סוף הסט. בפטישים אפשר להרים יותר משקל, ולכן הפיתוי לנדנד את הגו גדול יותר – כל עוד הגוף צמוד למשענת, התנופה פשוט לא אפשרית. כשהראש או הכתפיים מתנתקים מהמשענת, הכתפיים מתגלגלות קדימה והכתף הקדמית מתחילה להרים במקום הזרועות. בדיקה: בכל חזרה מרגישים את המשענת בחלק האחורי של הראש.",
+        "en": "Lean back until your upper back, shoulders and the back of your head all touch the pad, and keep them there until the end of the set. Hammer curls let you lift more weight, so the temptation to rock your torso is bigger – as long as you stay glued to the pad, momentum simply isn't available. When your head or shoulders come off the pad, the shoulders roll forward and the front delts start lifting instead of your arms. Self-check: you feel the pad against the back of your head on every rep."
+      }
+    },
+    {
+      "id": "arms-hang-vertical",
+      "text": {
+        "he": "לתת לזרועות להיתלות ישר למטה, מעט מאחורי קו הגו",
+        "en": "Let your upper arms hang straight down, slightly behind your torso"
+      },
+      "detail": {
+        "he": "להרפות את הידיים כך שהזרועות מצביעות ישר אל הרצפה. מכיוון שהגו מוטה לאחור, זרועות אנכיות נמצאות מעט מאחורי הגוף, וכל חזרה מתחילה כשכופפי המרפק ארוכים ומתוחים. לא מקדמים את המרפקים לפני הגוף כדי להתחיל את התנועה; הם נשארים תלויים לאורך כל הסט. בתחתית מרגישים מתיחה קלה בחזית הזרוע, אף פעם לא כאב בכתף.",
+        "en": "Relax your arms so your upper arms point straight at the floor. Because your torso is reclined, vertical upper arms sit slightly behind your body, and every rep starts with the elbow flexors long and stretched. Don't bring your elbows forward in front of your body to start the movement; they stay hanging for the whole set. At the bottom you should feel a light stretch at the front of the upper arm, never pain in the shoulder."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.0,
+        "view": "side",
+        "highlight": [
+          "lShoulder",
+          "lElbow"
+        ],
+        "overlays": [
+          {
+            "type": "angle",
+            "joint": "lShoulder"
+          }
+        ]
+      }
+    },
+    {
+      "id": "neutral-grip",
+      "text": {
+        "he": "אגודלים למעלה, כפות הידיים פונות לגוף – ולשמור עליהן כך",
+        "en": "Thumbs up, palms facing your body – and keep them that way"
+      },
+      "detail": {
+        "he": "לאחוז במשקולות כמו בפטישים: כפות הידיים פונות לגוף, האגודלים מצביעים קדימה בתחתית ולמעלה בנקודה העליונה. האמות לא מסתובבות בכלל במהלך החזרה. הבייספס עדיין עובד, אבל באחיזה הזו לברכיורדיאליס (השריר העבה בצד העליון של האמה) יש מנוף טוב במיוחד, והברכיאליס (השריר שמתחת לבייספס) עובד בכל אחיזה – ולכן חלק גדול יותר מהעבודה עובר אליהם, וזה מה שבונה עובי לזרוע ולאמה. אם כפות הידיים מתחילות להסתובב למעלה באמצע החזרה, התרגיל הופך לכפיפה רגילה.",
+        "en": "Hold the dumbbells like hammers: palms facing your body, thumbs pointing forward at the bottom and up at the top. Your forearms don't rotate at all during the rep. The biceps still works, but in this grip the brachioradialis (the thick muscle on top of the forearm) has its best leverage, and the brachialis (the muscle under the biceps) works in every grip – so a bigger share of the work goes to them, which is what builds arm and forearm thickness. If your palms start turning up mid-rep, it becomes a regular curl."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.33,
+        "view": "front",
+        "highlight": [
+          "lWrist",
+          "rWrist",
+          "brachialis",
+          "forearms"
+        ]
+      }
+    },
+    {
+      "id": "thumbs-lead-elbows-down",
+      "text": {
+        "he": "לכופף כשהאגודלים מובילים; המרפקים ממשיכים להצביע אל הרצפה",
+        "en": "Curl with the thumbs leading; your elbows keep pointing at the floor"
+      },
+      "detail": {
+        "he": "להרים את המשקולות בקשת על ידי כיפוף המרפקים בלבד, כשהאגודלים מובילים למעלה והזרועות נשארות תלויות. פטישים כבדים מפתים להניף את המרפקים קדימה או לנדנד את הגו; המשענת מונעת את הנדנוד, והריכוז במרפקים שומר עליהם במקום. תזוזה קטנה של המרפקים ממש למעלה זה בסדר. לנשוף בזמן הכפיפה.",
+        "en": "Lift the dumbbells in an arc by bending only your elbows, thumbs leading the way up, while your upper arms stay hanging. Heavy hammer curls tempt you to swing the elbows forward or rock your torso; the backrest stops the rocking, and paying attention to your elbows keeps them in place. A little elbow movement at the very top is fine. Breathe out as you curl."
+      }
+    },
+    {
+      "id": "wrists-straight",
+      "text": {
+        "he": "שורשי כף יד ישרים – המשקולת לא נוטה קדימה או אחורה",
+        "en": "Wrists straight – the dumbbell doesn't tip forward or back"
+      },
+      "detail": {
+        "he": "לאחוז חזק באמצע הידית ולנעול את שורש כף היד ישר, כך שהידית נשארת בזווית ישרה לאמה לאורך כל החזרה. שורש כף יד שמתכופף מבזבז כוח שהיה אמור לעבור לכופפי המרפק, ועלול לגרות את שורש כף היד ואת הצד החיצוני של המרפק. בדיקה: הידית והאמה יוצרות כל הזמן את האות L – אם הקצה העליון של המשקולת 'נופל' לכיוון הכתף או נוטה קדימה, שורש כף היד מתכופף. הטעות הנפוצה היא 'לסחוט' את הסנטימטרים האחרונים בתנועה של שורש כף היד במקום של המרפק.",
+        "en": "Grip the middle of the handle firmly and lock your wrist straight, so the handle stays at a right angle to your forearm for the whole rep. A bending wrist leaks force that should go to the elbow flexors and can irritate the wrist and the outside of the elbow. Self-check: the handle and your forearm always form the letter L – if the top end of the dumbbell tips back toward your shoulder or forward, your wrist is bending. The common mistake is squeezing out the last few centimetres by moving the wrist instead of the elbow."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.33,
+        "view": "side",
+        "highlight": [
+          "lWrist",
+          "lGrip"
+        ],
+        "overlays": [
+          {
+            "type": "angle",
+            "joint": "lWrist"
+          }
+        ]
+      }
+    },
+    {
+      "id": "squeeze-then-slow-down",
+      "text": {
+        "he": "לכווץ למעלה, ואז להוריד לאט (2–3 שניות) עד ידיים ישרות",
+        "en": "Squeeze at the top, then lower slowly (2–3 s) to straight arms"
+      },
+      "detail": {
+        "he": "לכופף כמה שאפשר בלי להזיז את המרפקים ולכווץ לרגע, ואז להוריד במשך שתיים־שלוש שניות עד מרפקים ישרים לגמרי, תוך שאיפה. ההורדה האיטית מונעת את התנופה שפטישים כבדים מזמינים, והתחתית המלאה מנצלת את המתיחה שזווית הספסל הזו נותנת. לא נותנים למרפקים 'להינעל' בבת אחת בתחתית – מסיימים את הירידה בשליטה. את החזרה הבאה מתחילים בתנועה חלקה, בלי להקפיץ מהתחתית.",
+        "en": "Curl as high as you can without moving the elbows and squeeze briefly, then lower for two to three seconds all the way to straight elbows, breathing in. The slow lowering stops the swing that heavy hammer curls invite, and the full bottom position uses the stretch this bench angle gives you. Don't let the elbows snap straight at the bottom – finish the descent under control. Start the next rep smoothly, without bouncing out of the bottom."
+      },
+      "diagram": {
+        "kind": "tempo",
+        "phases": [
+          {
+            "label": {
+              "he": "כפיפה",
+              "en": "Curl"
+            },
+            "sec": 1
+          },
+          {
+            "label": {
+              "he": "כיווץ",
+              "en": "Squeeze"
+            },
+            "sec": 1
+          },
+          {
+            "label": {
+              "he": "הורדה",
+              "en": "Lower"
+            },
+            "sec": 3
+          }
+        ]
+      }
+    }
+  ],
+  "setupCard": {
+    "stance": {
+      "he": "כפות רגליים על הרצפה, ברוחב האגן או מעט יותר, ברכיים בכ־90 מעלות.",
+      "en": "Feet flat on the floor, hip-width or a little wider, knees about 90°."
+    },
+    "position": {
+      "he": "אגן דחוק עד הסוף לאחור; גב, כתפיים וראש על המשענת; הזרועות תלויות ישר למטה לצד הספסל.",
+      "en": "Hips all the way back; back, shoulders and head on the pad; upper arms hanging straight down beside the bench."
+    },
+    "machine": [
+      {
+        "label": {
+          "he": "משענת",
+          "en": "Backrest"
+        },
+        "value": {
+          "he": "כ־65 מעלות מהרצפה (כ־25 מעלות אחורה מהאנך) – לרוב חור אחד או שניים מתחת למצב זקוף",
+          "en": "≈65° from the floor (≈25° back from upright) – usually one or two holes below upright"
+        }
+      },
+      {
+        "label": {
+          "he": "מושב",
+          "en": "Seat"
+        },
+        "value": {
+          "he": "הדרגה הנמוכה ביותר",
+          "en": "Lowest setting"
+        }
+      }
+    ]
+  },
+  "sources": [
+    "https://pubmed.ncbi.nlm.nih.gov/36976950/",
+    "https://www.jssm.org/jssm-08-24.xml-Fulltext",
+    "https://www.muscleandstrength.com/exercises/seated-hammer-curl.html"
+  ]
+}
