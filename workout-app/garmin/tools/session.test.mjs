@@ -169,4 +169,29 @@ t.test('a start and a done made on the guessed rest never show set 0', () => {
   t.ok('toast: "Set done" without a number', x.toast() === 'Set done', JSON.stringify(x.toast()))
 })
 
+// An undo made on the guessed rest: the phone's REST for the done (sent before it saw the
+// undo) is not the undo's answer.
+t.test('an undo on the guessed rest waits for its own answer', () => {
+  const x = makeSim().deliver().state(working({ el: 30 })).clear()
+  x.press('B_START') // done
+  x.deliver().wait(800)
+  x.s.undo()
+  x.deliver().clear()
+  x.wait(400).state(rest({ rv: 12, sk: 2, sn: 3, gn: 2, sd: 2, el: 0 })) // the done's REST
+  t.eq('still undoing', [x.toast(), x.s.pendingUndo(x.env.now), x.vibs()], ['Undoing...', true, []])
+  x.wait(700).state(working({ rv: 13, el: 31 })) // the undo's answer: back in the set
+  t.eq('then undone', [x.toast(), x.s.pendingUndo(x.env.now), x.vibs()], ['Undone', false, ['tap']])
+})
+
+t.test('an undo on the guessed rest that the phone did not take: not undone', () => {
+  const x = makeSim().deliver().state(working({ el: 30 })).clear()
+  x.press('B_START') // done
+  x.deliver().wait(800)
+  x.s.undo()
+  x.deliver().clear()
+  x.wait(400).state(rest({ rv: 12, sk: 2, sn: 3, gn: 2, sd: 2, el: 0 })) // the done's REST
+  x.wait(2700).state(rest({ rv: 13, sk: 2, sn: 3, gn: 2, sd: 2, el: 3 })) // the same rest again
+  t.eq('not undone', [x.toast(), x.s.pendingUndo(x.env.now), x.vibs()], ['Not undone', false, ['nope']])
+})
+
 t.done()

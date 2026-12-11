@@ -157,6 +157,7 @@ class Session {
     private var _undoUntil as Number or Null = null;
     private var _undoAt as Number = 0;
     private var _undoKey as Number = 0;      // cycleKey() when it was sent
+    private var _undoOnGuess as Boolean = false; // sent on the rest guessed after a done
     // An nreps edit of the GO target (V3-WORKOUT-UX §2.8), like the reps edit above.
     private var _nrLocal as Number or Null = null;
     private var _nrSk as Number = -1;
@@ -613,14 +614,21 @@ class Session {
             Feedback.override();
             showToastFor(Ui.fill(txt.phoneFmt, phaseWord()), DONE_TOAST_MS, now);
         }
-        undoAnswer(now);
+        undoAnswer(guessed && (sameRest || ph == Proto.PH_DONE), now);
         redraw(now);
     }
 
     // A state after an undo: the screen changed, so the phone undid it ("Undone"); still the
-    // same once the phone had time to answer: it did not ("Not undone").
-    private function undoAnswer(now as Number) as Void {
+    // same once the phone had time to answer: it did not ("Not undone"). An undo made on the
+    // rest guessed after a done waits past the state that confirms that done (`confirmsGuess`,
+    // sent before the phone saw the undo): the answer is the state after it.
+    private function undoAnswer(confirmsGuess as Boolean, now as Number) as Void {
         if (_undoUntil == null) {
+            return;
+        }
+        if (_undoOnGuess && confirmsGuess) {
+            _undoOnGuess = false;
+            _undoKey = cycleKey();
             return;
         }
         if (cycleKey() != _undoKey) {
@@ -1481,6 +1489,7 @@ class Session {
         _undoAt = now;
         _undoUntil = now + UNDO_WAIT_MS;
         _undoKey = cycleKey();
+        _undoOnGuess = phase == Proto.PH_REST && !_restKnown;
         showToastFor(txt.undoing, UNDO_WAIT_MS, now);
         redraw(now);
     }
