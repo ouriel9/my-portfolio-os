@@ -3,9 +3,10 @@ import Toybox.WatchUi;
 
 // Buttons (Epix Pro: START, BACK on the right; LIGHT, UP, DOWN on the left). What each
 // press does is ButtonMap.cmd (V3-WORKOUT-UX §2.8), by phase and by phone:
-//   START / tap      a v3 phone: log the set (the first set: start); a v2 phone: start or
-//                    finish the set
-//   BACK (LAP)       a v3 phone: start or end a set; a v2 phone: undo
+//   START / tap      a v3 phone, manual pace (D38): start the set, and in a set mark it
+//                    done ("Set N already done" in the menu logs it in one press); a v2
+//                    phone: start or finish the set
+//   BACK (LAP)       a v3 phone: as START (in DONE: the undo hint); a v2 phone: undo
 //   UP / DOWN        reps +1 / -1 of the set just logged, or (v3, GO) of the next one
 //   BACK held        the menu (MenuModel; its first item undoes the last set);
 //                    outside a workout BACK leaves the app
