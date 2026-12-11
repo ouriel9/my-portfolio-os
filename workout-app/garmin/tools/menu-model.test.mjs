@@ -159,6 +159,58 @@ for (const ph of PHASES) {
   }
 }
 
+// ---- The drawn menu (redesign spec §4.2 to §4.4): rows(), role(), step() ----------------
+const { I_BACK, I_KEYS, I_FINISH, I_UNDO_HOLD, R_SAFE, R_DANGER, MAX_ROWS } = M
+function rows(active, phase, logged, au, paused, recording, ot, repsSet, over, want, why) {
+  checked++
+  const got = M.rows(active, phase, logged, au, paused, recording, ot, repsSet, over)
+  if (JSON.stringify(got) !== JSON.stringify(want)) {
+    failures.push(`${why}: rows(active=${active}, ${phaseName[phase]}, logged=${logged}, au=${au}, paused=${paused}, rec=${recording}, ot=${ot}, repsSet=${repsSet}, over=${over}) = ${show(got)}, want ${show(want)}`)
+  }
+}
+// The states of §4.3.
+for (const ph of PHASES) rows(false, ph, false, false, false, false, true, true, false, [I_BACK, I_KEYS, I_EXIT], 'idle, connecting, update: Back, Keys, Exit app')
+rows(true, PH_READY, true, false, false, false, true, true, false, [I_BACK, I_ALREADY_DONE, I_KEYS, I_END, I_EXIT_ON, I_UNDO], 'GO (READY): no End rest, Keys fits, undo last')
+rows(true, PH_REST, true, false, false, false, true, true, true, [I_BACK, I_ALREADY_DONE, I_KEYS, I_END, I_EXIT_ON, I_UNDO], 'GO (a rest whose count reached 0): no End rest')
+rows(true, PH_REST, true, false, false, false, true, true, false, [I_BACK, I_END_REST, I_ALREADY_DONE, I_END, I_EXIT_ON, I_UNDO], 'REST, count running: End rest; Keys dropped by the cap')
+rows(true, PH_REST, true, false, false, true, true, false, false, [I_BACK, I_END_REST, I_KEYS, I_END, I_EXIT_REC, I_UNDO], 'REST before a timed set, recording: Keys fits again')
+rows(true, PH_WORKING, true, false, false, false, true, true, false, [I_BACK, I_KEYS, I_END, I_EXIT_ON, I_CANCEL_SET], 'WORKING: Cancel set last')
+rows(true, PH_WORKING, true, false, false, false, false, true, false, [I_BACK, I_KEYS, I_END, I_EXIT_ON, I_UNDO], 'v2 WORKING: Undo last set')
+rows(true, PH_REST, true, false, false, false, false, false, true, [I_BACK, I_END_REST, I_KEYS, I_END, I_EXIT_ON, I_UNDO], 'v2 overtime still ends the rest')
+rows(true, PH_DONE, true, false, false, true, true, true, false, [I_BACK, I_KEYS, I_FINISH, I_EXIT_REC, I_UNDO], 'DONE: Back, Keys, Finish and save, Exit, Undo')
+rows(true, PH_DONE, false, false, false, false, true, true, false, [I_BACK, I_KEYS, I_FINISH, I_EXIT_ON], 'DONE with nothing logged: no undo')
+rows(true, PH_WORKING, true, true, false, false, true, true, false, [I_BACK, I_PAUSE, I_KEYS, I_END, I_EXIT_ON, I_UNDO_HOLD], 'stretch hold: Pause, Undo last hold')
+rows(true, PH_REST, true, true, true, false, true, true, false, [I_BACK, I_RESUME, I_KEYS, I_END, I_EXIT_ON, I_UNDO_HOLD], 'stretch countdown, paused: Resume; no End rest')
+rows(true, PH_READY, false, true, false, false, true, true, false, [I_BACK, I_PAUSE, I_KEYS, I_END, I_EXIT_ON], 'stretch GO: nothing to undo yet')
+// The rules, over every input.
+for (const active of [false, true]) for (const ph of PHASES) for (const logged of [false, true]) for (const au of [false, true])
+  for (const paused of [false, true]) for (const rec of [false, true]) for (const ot of [false, true]) for (const rs of [false, true])
+    for (const over of [false, true]) {
+      checked++
+      const got = M.rows(active, ph, logged, au, paused, rec, ot, rs, over)
+      const at = `rows(active=${active}, ${phaseName[ph]}, logged=${logged}, au=${au}, paused=${paused}, rec=${rec}, ot=${ot}, rs=${rs}, over=${over}) = ${show(got)}`
+      if (got[0] !== I_BACK) failures.push(`${at}: the first row is Back`)
+      if (got.length > MAX_ROWS) failures.push(`${at}: more than ${MAX_ROWS} rows`)
+      if (new Set(got).size !== got.length) failures.push(`${at}: a row twice`)
+      const firstDanger = got.findIndex((id) => M.role(id) === R_DANGER)
+      if (firstDanger >= 0 && got.slice(firstDanger).some((id) => M.role(id) !== R_DANGER)) failures.push(`${at}: an undo row before a safe one`)
+      if (got.includes(I_END_REST) && (ph !== PH_REST || au || (ot && over))) failures.push(`${at}: End rest only while a rest counts`)
+      if (got.includes(I_UNDO) && au) failures.push(`${at}: auto pace undoes a hold`)
+      if (!got.includes(I_EXIT) && !got.includes(I_EXIT_ON) && !got.includes(I_EXIT_REC)) failures.push(`${at}: Exit app always`)
+      // The drawn menu offers what the system menu offered, plus Back, Keys and Finish.
+      const old = M.items(active, ph, logged, au, paused, rec, ot, rs).filter((id) => id !== I_END_REST && !(ph === PH_DONE && id === I_END))
+        .map((id) => (au && id === I_UNDO ? I_UNDO_HOLD : id))
+      for (const id of old) if (!got.includes(id) && id !== I_KEYS) failures.push(`${at}: lost ${itemName[id]}`)
+    }
+for (const id of [I_BACK, I_KEYS]) { checked++; if (M.role(id) !== R_SAFE) failures.push(`role(${itemName[id]}) is safe`) }
+for (const id of [I_UNDO, I_UNDO_HOLD, I_CANCEL_SET]) { checked++; if (M.role(id) !== R_DANGER) failures.push(`role(${itemName[id]}) is danger`) }
+// step(): no wrap.
+for (const [sel, n, dir, want] of [[0, 5, -1, 0], [0, 5, 1, 1], [4, 5, 1, 4], [4, 5, -1, 3], [2, 3, 1, 2], [0, 1, 1, 0], [0, 0, 1, 0]]) {
+  checked++
+  const got = M.step(sel, n, dir)
+  if (got !== want) failures.push(`step(${sel}, ${n}, ${dir}) = ${got}, want ${want}`)
+}
+
 // ---- The words: at most 8 characters per START label, in both languages ---------------
 const LABEL_IDS = ['StartStart', 'StartDone', 'StartEndSet', 'StartFinish', 'Pause', 'Resume']
 for (const dir of ['resources', 'resources-heb']) {

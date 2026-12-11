@@ -35,6 +35,20 @@ module MenuModel {
     const I_EXIT_REC = 8;  // the same while the watch records: asks first
     const I_ALREADY_DONE = 9; // "Set N already done": log {sk} in one press (D38)
     const I_CANCEL_SET = 10;  // "Cancel set N": the set's start is undone (D38)
+    // The drawn menu (MainView, Menus.mc: Modal) adds these.
+    const I_BACK = 11;        // "Back to workout" ("Back" outside a workout and on DONE): closes it
+    const I_KEYS = 12;        // "Keys": the key map
+    const I_FINISH = 13;      // DONE: "Finish and save" (the End confirm)
+    const I_UNDO_HOLD = 14;   // auto pace: "Undo last hold"
+
+    // What a row is, for its colour and the bottom line.
+    const R_SAFE = 0;     // closes or shows something
+    const R_NORMAL = 1;
+    const R_GO = 2;       // finishes and saves
+    const R_DANGER = 3;   // undoes: red, last
+
+    // At most this many rows; "Keys" goes first when there are more.
+    const MAX_ROWS = 6;
 
     // START hint labels (at most 8 characters each).
     const L_NONE = 0;
@@ -98,5 +112,83 @@ module MenuModel {
             return paused ? L_RESUME : L_PAUSE;
         }
         return L_NONE;
+    }
+
+    // The drawn menu (redesign spec §4.2, §4.3): a safe first row, the state's safe actions,
+    // Keys, End workout, Exit app, then the undoing rows, last; at most six, Keys dropped
+    // first. countdownOver: a REST whose count reached 0 (GO), where End rest has nothing to
+    // end. In auto pace the countdown is skipped with DOWN, so it has no End rest either.
+    function rows(active as Boolean, phase as Number, logged as Boolean, au as Boolean,
+            paused as Boolean, recording as Boolean, ot as Boolean, repsSet as Boolean,
+            countdownOver as Boolean) as Array<Number> {
+        var out = [I_BACK] as Array<Number>;
+        if (!active || phase == Proto.PH_IDLE) {
+            out.add(I_KEYS);
+            out.add(I_EXIT);
+            return out;
+        }
+        var exit = recording ? I_EXIT_REC : I_EXIT_ON;
+        var undo = au ? I_UNDO_HOLD : I_UNDO;
+        if (phase == Proto.PH_DONE) {
+            out.add(I_KEYS);
+            out.add(I_FINISH);
+            out.add(exit);
+            if (logged) {
+                out.add(undo);
+            }
+            return out;
+        }
+        var oneTap = ot && !au;
+        if (phase == Proto.PH_REST && !au && !(oneTap && countdownOver)) {
+            out.add(I_END_REST);
+        }
+        if (oneTap && repsSet && (phase == Proto.PH_READY || phase == Proto.PH_REST)) {
+            out.add(I_ALREADY_DONE);
+        }
+        if (au) {
+            out.add(paused ? I_RESUME : I_PAUSE);
+        }
+        var last = 0;
+        if (oneTap && phase == Proto.PH_WORKING) {
+            last = I_CANCEL_SET;
+        } else if (logged) {
+            last = undo;
+        }
+        var n = out.size() + 3 + (last > 0 ? 1 : 0);
+        if (n <= MAX_ROWS) {
+            out.add(I_KEYS);
+        }
+        out.add(I_END);
+        out.add(exit);
+        if (last > 0) {
+            out.add(last);
+        }
+        return out;
+    }
+
+    function role(id as Number) as Number {
+        if (id == I_UNDO || id == I_UNDO_HOLD || id == I_CANCEL_SET) {
+            return R_DANGER;
+        }
+        if (id == I_FINISH) {
+            return R_GO;
+        }
+        if (id == I_BACK || id == I_KEYS) {
+            return R_SAFE;
+        }
+        return R_NORMAL;
+    }
+
+    // The highlighted row after UP (dir -1) or DOWN (+1): it stops at both ends (no wrap,
+    // so a stray press cannot jump from the safe first row to the undo at the bottom).
+    function step(sel as Number, n as Number, dir as Number) as Number {
+        var next = sel + dir;
+        if (next < 0) {
+            return 0;
+        }
+        if (next > n - 1) {
+            return n > 0 ? n - 1 : 0;
+        }
+        return next;
     }
 }
