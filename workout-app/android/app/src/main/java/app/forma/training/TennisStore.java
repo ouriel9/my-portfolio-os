@@ -365,7 +365,11 @@ final class TennisStore {
         }
     }
 
-    /** Written whole or not at all (a temporary file, then a rename). */
+    /**
+     * Written whole or not at all (a temporary file, then a rename), and on disk before it counts:
+     * the ack that follows at once ({@code tk}) makes the watch drop its own copy, so the bytes are
+     * synced before the rename (a phone that loses power right after still holds the summary).
+     */
     private boolean write(Entry e) {
         if (!dir.isDirectory() && !dir.mkdirs()) return false;
         String text;
@@ -378,8 +382,10 @@ final class TennisStore {
         }
         File f = fileOf(e.mid);
         File tmp = new File(dir, e.mid + ".json.tmp");
-        try (Writer w = new OutputStreamWriter(new FileOutputStream(tmp, false), StandardCharsets.UTF_8)) {
+        try (FileOutputStream out = new FileOutputStream(tmp, false); Writer w = new OutputStreamWriter(out, StandardCharsets.UTF_8)) {
             w.write(text);
+            w.flush();
+            out.getFD().sync();
         } catch (IOException | RuntimeException x) {
             tmp.delete();
             return false;

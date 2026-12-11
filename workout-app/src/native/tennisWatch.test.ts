@@ -139,6 +139,15 @@ describe('the native side of the contract (Java)', () => {
     expect(store).toMatch(/m\.put\("bad", true\)/)
   })
 
+  it('a summary is on disk before the watch is told to delete it', () => {
+    // tk makes the watch drop its only copy (tnPend), and tk follows receive() at once: the file's
+    // bytes are synced before the rename, so a phone that loses power right after the ack still
+    // holds the summary (a process crash alone never loses the page cache).
+    const store = code(storeJava)
+    const write = store.slice(store.indexOf('private boolean write(Entry e)'))
+    expect(write).toMatch(/\.getFD\(\)\.sync\(\);[\s\S]*tmp\.renameTo\(f\)/)
+  })
+
   it('native checks a summary by the same limits as parseSummary', () => {
     const watch = code(watchJava)
     // the match id: the same pattern (Java writes it without anchors, matched whole)
