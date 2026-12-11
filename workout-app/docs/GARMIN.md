@@ -2,15 +2,16 @@
 
 אפליקציית שעון ל־**Epix Pro (דור 2) 51 מ״מ** (מזהה Connect IQ: `epix2pro51mm`). אותה אפליקציה
 נבנית גם לגרסאות 47 מ״מ ו־42 מ״מ. הקוד ב־`workout-app/garmin/`, הפרוטוקול מול הטלפון
-ב־`docs/V2-CONTRACTS.md` §7.
+ב־`docs/V2-CONTRACTS.md` §7, והסנכרון (sync v4) ב־`docs/V3-CONTRACTS.md` §15.
 
 > English summary at the end.
 
 ## מה האפליקציה עושה
 
-הטלפון מנהל את האימון והשעון מציג אותו ושולט בו. השעון לא שומר שום נתון: כל לחיצה נשלחת
+הטלפון מנהל את האימון והשעון מציג אותו ושולט בו. השעון לא שומר את האימון: כל לחיצה נשלחת
 לטלפון, והטלפון מחזיר את המצב החדש. עם זאת השעון לא מחכה לטלפון: תוצאת הלחיצה מוצגת מיד, באותו
-רגע, עם רטט, והמצב מהטלפון רק מאשר אותה (D38).
+רגע, עם רטט, והמצב מהטלפון רק מאשר אותה (D38). עם טלפון שתומך בסנכרון v4 הטלפון רושם כל לחיצה
+פעם אחת בדיוק, בזמן שבו נלחצה (ראו „סנכרון עם הטלפון“ למטה).
 
 | מסך | מה מוצג |
 |---|---|
@@ -41,18 +42,10 @@
   להתריע בעצמו בסוף המנוחה. ביציאה בדרך אחרת (BACK, החלקה מהקצה) השעון מנסה להודיע גם כן; אם
   ההודעה לא הגיעה, מנוחה שמסתיימת עד 75 שניות אחרי היציאה עלולה להסתיים בלי רטט ובלי התראה.
 - השעון סופר בעצמו בין הודעות הטלפון, כך שהשעון והספירה לאחור זזים גם כשהחיבור איטי.
-- כשהטלפון לא זמין, בראש המסך מופיע באדום „אין חיבור לטלפון“. ההודעה הבאה יוצאת ברגע שהקודמת
-  הגיעה. לחיצה (התחלה, בוצע, סיום מנוחה, סיום אימון) שהשליחה שלה נכשלה נשלחת שוב אחרי 0.7, ‏1.4
-  ו־2.8 שניות ואחר כך כל 5 שניות, עד 30 שניות, ואף פעם לא נזרקת כדי לפנות מקום להודעה אחרת. כשהתור
-  מלא בלחיצות, לחיצה חדשה לא נקלטת (שלוש רטיטות חלשות והודעה „אין חיבור לטלפון“). חריג אחד: ביטול
-  שלא הסתיים לא נשלח שוב, כי ייתכן שהוא עוד יגיע, ושני עותקים היו מבטלים שתי פעולות.
-- אחרי „בוצע“ המנוחה מוצגת מיד, עם ההודעה „סט 3 בוצע“. עד שמגיע המצב מהטלפון (בדרך כלל 1–3 שניות)
-  הספירה מוצגת כ־„--“ והשורה התחתונה „הסט הבא“. במשך 8 שניות אחרי לחיצה השעון מתעלם ממצבים
-  שהטלפון שלח לפני שקיבל אותה, כך שהמסך לא קופץ אחורה. אם גם אחרי זה הטלפון מראה משהו אחר, המצב
-  של הטלפון מנצח: רטט ארוך והודעה כמו „בטלפון: מנוחה“.
+- כשהטלפון לא זמין, בראש המסך מופיע באדום „אין חיבור לטלפון“.
+- אחרי „בוצע“ המנוחה מוצגת מיד, עם ההודעה „סט 3 בוצע“, הסט הבא והספירה לאחור.
 - ביטול שמחזיר מנוחה (למשל אחרי START בטעות) מחזיר גם את הרטט בסוף שלה.
-- תיקון חזרות ב־UP / DOWN נשלח חצי שנייה אחרי הלחיצה האחרונה, ונשאר על המסך גם אם בינתיים
-  מגיע מהטלפון עדכון שעוד לא כולל אותו.
+- איך הלחיצות מגיעות לטלפון, ומה קורה כשהחיבור נקטע: „סנכרון עם הטלפון“ למטה.
 
 ### כפתורים
 
@@ -82,6 +75,45 @@ V3-WORKOUT-UX §2.8.
 
 בזמן אימון רק הכפתורים משנים חזרות ומבטלים פעולה. החלקות על המסך לא עושות כלום, כך ששרוול
 או מגבת לא משנים את מה שנרשם (נגיעה קצרה במסך עדיין שווה ל־START).
+
+### סנכרון עם הטלפון (sync v4, ‏V3-CONTRACTS §15)
+
+עם טלפון שתומך בסנכרון v4 (המצבים שהוא שולח נושאים את המפתח `cy`):
+
+- **כל לחיצה נרשמת פעם אחת, בזמן שבו נלחצה.** השעון שולח בכל פעם רשימה אחת עם כל הלחיצות
+  שהטלפון עוד לא אישר, מיד עם הלחיצה, ושוב אחרי 1, ‏2 ו־4 שניות ואחר כך כל 5 שניות, בלי הגבלת זמן,
+  עד שהטלפון מאשר. הטלפון מחיל כל לחיצה פעם אחת, על הסט שהיה על מסך השעון, ורושם אותה בזמן שבו
+  נלחצה גם כשהיא הגיעה באיחור. תיקון חזרות ב־UP / DOWN נשלח מיד, וכל לחיצה נוספת מחליפה את הקודמת
+  ברשימה (ערך מוחלט, לא תוספת).
+- **המסך לא קופץ אחורה.** השעון מציג את המצב מהטלפון ועליו הלחיצות שהטלפון עוד לא אישר. אחרי
+  „בוצע“ המנוחה הבאה מוצגת מיד, עם הסט הבא והספירה לאחור (הטלפון שולח מראש איך ייראה המצב אחרי
+  הסט). רטט ארוך והודעה כמו „בטלפון: מנוחה“ מגיעים רק כשהטלפון אישר התחלה, „בוצע“ או סיום מנוחה
+  מהשעון ובכל זאת מציג משהו אחר, למשל כשנלחץ קודם בטלפון או שהתוכנית השתנתה.
+- **אותם זמנים בשני המסכים.** הספירה לאחור ושעון הסט נספרים מהזמנים של הטלפון עצמו, דרך הפרש
+  השעונים שהשעון מודד מכל הודעה, כך שהשעון והטלפון מראים אותו זמן (בסימולציה: עד 0.2 שניות הפרש).
+- **נקודה חלולה** (עיגול אפור קטן בראש המסך, ליד הנקודה האדומה של ההקלטה): לחיצה מחכה לאישור
+  הטלפון יותר מ־5 שניות. היא נעלמת כשהטלפון עונה. „אין חיבור לטלפון“ באדום מופיע כמו קודם, אחרי 75
+  שניות בלי הודעה.
+- **בלי טלפון:** עד 16 לחיצות (בערך 7 סטים) נשמרות ונשלחות כשהחיבור חוזר; לחיצה נוספת לא נקלטת
+  (שלוש רטיטות חלשות ו„אין חיבור לטלפון“). אחרי סבב אחד בלי תשובה מהטלפון המנוחה מוצגת כ־„--“
+  ו„הסט הבא“, ובה נקלטות רק התחלה ו„בוצע“ (כל לחיצה אחרת: „לא עכשיו“).
+- **ביטול** מציג „ביטול...“ עד שהטלפון עונה („בוטל“ או „לא בוטל“), ובינתיים הכפתורים לא פועלים. אחרי
+  10 שניות בלי תשובה מופיע „הביטול ממתין לטלפון“ והכפתורים חוזרים לפעול; הביטול עדיין יגיע לטלפון.
+  „ביטול סט 3“ (בסט פעיל) מבטל רק את ההתחלה של הסט, והמנוחה שלפניו חוזרת.
+- **סיום אימון** מחכה עד שהטלפון קיבל את כל הלחיצות שלפניו, כך שהסט האחרון לא הולך לאיבוד.
+- **יציאה מהאפליקציה** עם לחיצות שעוד לא אושרו: הן נשמרות בשעון ונשלחות בפתיחה הבאה. גם הפעלה
+  מחדש של אפליקציית הטלפון באמצע אימון לא מאבדת לחיצות, והשעון נשאר בסנכרון v4.
+- **דופק:** חבילת הדופק הבאה מחכה כל עוד לחיצה צעירה מ־10 שניות מחכה לאישור, כך שהיא לא מעכבת את
+  הלחיצה.
+
+עם טלפון ישן (3.0.x, בלי `cy`) השעון עובד כמו לפני הסנכרון: ההודעה הבאה יוצאת ברגע שהקודמת הגיעה.
+לחיצה (התחלה, בוצע, סיום מנוחה, סיום אימון) שהשליחה שלה נכשלה נשלחת שוב אחרי 0.7, ‏1.4 ו־2.8 שניות
+ואחר כך כל 5 שניות, עד 30 שניות, ואף פעם לא נזרקת כדי לפנות מקום להודעה אחרת; כשהתור מלא בלחיצות,
+לחיצה חדשה לא נקלטת. ביטול שלא הסתיים לא נשלח שוב, כי ייתכן שהוא עוד יגיע, ושני עותקים היו מבטלים
+שתי פעולות. אחרי „בוצע“, עד שמגיע המצב מהטלפון (בדרך כלל 1–3 שניות), הספירה מוצגת כ־„--“ והשורה
+התחתונה „הסט הבא“. במשך 8 שניות אחרי לחיצה השעון מתעלם ממצבים שהטלפון שלח לפני שקיבל אותה; אם גם
+אחרי זה הטלפון מראה משהו אחר, המצב של הטלפון מנצח, עם רטט ארוך והודעה כמו „בטלפון: מנוחה“. תיקון
+חזרות נשלח חצי שנייה אחרי הלחיצה האחרונה ונשאר על המסך עד שהטלפון מציג אותו.
 
 ### מתיחות בקצב אוטומטי (v3, V3-CONTRACTS §14.5)
 
@@ -248,7 +280,28 @@ monkeyc -d epix2pro51mm -f monkey.jungle -o spotter.prg -y /path/to/developer_ke
 | לחיצה ארוכה על BACK לא פותחת תפריט | יש קושחות ששומרות את הלחיצה הזו לעצמן. לחיצה ארוכה על UP או נגיעה ארוכה במסך פותחות את אותו תפריט. |
 | „אין חיבור לטלפון“ באדום | Bluetooth כבוי, Garmin Connect לא פועל, או שהטלפון לא שלח עדכון יותר מדקה. השעון מבקש מצב מחדש כל 15 שניות. גם עדכון ישן, שחיכה בשעון מלפני פתיחת האפליקציה (למשל כשהאפליקציה נסגרה בטלפון באמצע אימון), נספר מהרגע שהטלפון שלח אותו: השעונים בו מקודמים לפי הזמן שעבר, והשורה האדומה מופיעה כשעברו יותר מ־75 שניות מאז. |
 | החלקה ימינה באמצע אימון יוצאת מהאפליקציה | בחלק מהקושחות של Garmin החלקה ימינה מהקצה השמאלי היא תמיד „חזרה“, גם כשהאפליקציה מתעלמת ממנה. האימון ממשיך בטלפון; פותחים שוב את Spotter בשעון והמצב חוזר. אפשר גם לכבות את מסך המגע בהגדרות המערכת של השעון. |
+| עיגול אפור חלול בראש המסך | לחיצה מחכה לאישור הטלפון יותר מ־5 שניות (סנכרון v4): הטלפון רחוק, Bluetooth כבוי, או ש־Garmin Connect או Spotter לא רצים. הלחיצות נשמרות (עד 16) ויישלחו כשהחיבור חוזר; אין צורך ללחוץ שוב. |
 | עברית עם מספרים מוצגת בסדר מוזר | השעון מסדר עברית לבד; טקסט מעורב (מספרים בתוך עברית) לא נבדק על השעון עצמו. אפשר לבחור **שפת השעון: English** ב־Spotter. |
+
+## בדיקות בשעון אמיתי (סנכרון v4)
+
+מה שהבדיקות האוטומטיות והסימולציה לא יכולות לבדוק. כ־20 דקות באימון אחד, עם אפליקציית השעון
+והאפליקציה בטלפון בגרסאות עם סנכרון v4.
+
+| # | מה עושים | מה אמור לקרות |
+|---|---|---|
+| C1 | במנוחה START, ואחרי 3 שניות לפחות שוב START | מסך הסט מופיע מיד עם טיק אחד. ב„בוצע“ שני טיקים, והמנוחה הבאה מיד, עם הסט הבא והספירה הנכונה. כשהטלפון מתעדכן, שום דבר בשעון לא משתנה |
+| C2 | START פעמיים מהר, פעם בסט ופעם במנוחה | בלחיצה השנייה שלוש רטיטות חלשות, ושום דבר אחר |
+| C3 | להסתכל על הכרטיס בטלפון אחרי כל לחיצה בשעון | הכרטיס מתעדכן תוך שנייה–שתיים |
+| C4 | במנוחה, להחזיק את השעון ליד הטלפון 10 שניות | הספירות לאחור שונות בחצי שנייה לכל היותר |
+| C5 | התחלה ו„בוצע“ בכרטיס בטלפון | השעון מתעדכן תוך כשתי שניות, בלי רטט |
+| C6 | להשאיר את הטלפון בלוקר (או לכבות Bluetooth), לעשות שני סטים בשעון ולחזור | בלי כפילויות, בלי סטים חסרים, וזמנים הגיוניים בטלפון. בזמן הניתוק: עיגול חלול אחרי 5 שניות, „אין חיבור לטלפון“ אחרי 75 שניות |
+| C7 | מסך הטלפון כבוי והאפליקציה ברקע לאורך מנוחה שלמה, ואז לחיצה בשעון | הלחיצה נרשמת בטלפון תוך כמה שניות |
+| C8 | בתפריט במנוחה: „ביטול סט אחרון“; בתפריט בסט: „ביטול סט N“ | „ביטול...“, ואז המצב הקודם בשני המסכים ו„בוטל“. ביטול סט מחזיר את המנוחה שלפניו |
+| C9 | ללחוץ בכרטיס ובשעון באותו רגע | שני המסכים מגיעים לאותו מצב; לכל היותר רטט ארוך אחד בשעון |
+| C10 | אימון של שעה | הסוללה יורדת בערך כמו קודם; הרטטים ברורים ולא מציקים |
+| C11 | פתיחה ראשונה אחרי העדכון | ההסבר („START = התחלה / בוצע“) מוצג פעם אחת, אם גרסה קודמת של D38 לא הציגה אותו כבר |
+| C12 | באמצע אימון: לצאת מאפליקציית השעון מיד אחרי לחיצה ולפתוח שוב; ובנפרד, לסגור את Spotter בטלפון בכוח ולפתוח מחדש | שום לחיצה לא הולכת לאיבוד ושום לחיצה לא נרשמת פעמיים; השעון נשאר בסנכרון (במנוחה לא מופיע „--“) |
 
 ## English summary
 
@@ -334,15 +387,46 @@ monkeyc -d epix2pro51mm -f monkey.jungle -o spotter.prg -y /path/to/developer_ke
 - **Local build:** VS Code + Monkey C extension + SDK Manager; `monkeyc -d epix2pro51mm -f
   monkey.jungle -o spotter.prg -y developer_key.der -w`. `node workout-app/garmin/tools/check.mjs`
   runs the checks that need no SDK.
-- **Link (D38):** the next message goes as soon as one is out. A start, done, End rest or End workout
-  whose delivery fails is sent again after 0.7, 1.4 and 2.8 s, then every 5 s, for up to 30 s, and is
-  never dropped to make room; when the queue holds only presses a new one is refused with "Phone not
-  connected". An undo that timed out is not sent again (it may still arrive, and two copies would undo
-  twice). After a done the next rest shows at once ("--" and "Next set" until the phone's state names
-  it); for 8 s states the phone sent before it saw the press are ignored, then the phone's state wins
-  with a long buzz and "Phone: <phase>". A state that waited in the watch's mailbox from before the app opened
-  is counted forward by its age, and its age counts toward the 75 s after which the screen says
-  "Phone not connected" (and the watch asks again every 15 s).
+- **Sync v4 (D38, `V3-CONTRACTS.md` §15), with a phone whose states carry `cy`:** every press goes in
+  one list of the presses the phone has not acknowledged, sent at once and again 1, 2 and 4 s later,
+  then every 5 s with no time limit; the phone applies each press once, to the set the watch showed,
+  back-dated to the moment it was pressed. The watch shows the phone's state with its unacknowledged
+  presses on top, so the screen never snaps back; after a done the next rest shows at once with its set
+  and countdown (the phone's `nn` preview). The long buzz and "Phone: <phase>" come only when the phone
+  acknowledged a start, done or End rest and shows something else (the card was pressed first, the plan
+  changed). Timers count from the phone's own times through a measured clock offset, so both screens
+  agree (within 0.2 s in the simulation). A small hollow grey circle at the top, beside the recording
+  dot, means a press has waited more than 5 s. Up to 16 presses (about 7 sets) wait for the phone, then
+  a press is refused with "Phone not connected"; after one cycle without the phone the rest reads "--"
+  and "Next set", where only start and done are taken ("Not now" for the rest). An undo shows
+  "Undoing..." and blocks presses until the phone answers ("Undone" / "Not undone"), 10 s at most
+  ("Undo waits for phone"). End workout waits until the phone has every press before it. Unsent presses
+  survive leaving the app and a phone app restart. Heart-rate batches wait while a press younger than
+  10 s does.
+- **Link with a 3.0.x phone (no `cy`):** the next message goes as soon as one is out. A start, done, End
+  rest or End workout whose delivery fails is sent again after 0.7, 1.4 and 2.8 s, then every 5 s, for
+  up to 30 s, and is never dropped to make room; when the queue holds only presses a new one is refused
+  with "Phone not connected". An undo that timed out is not sent again (it may still arrive, and two
+  copies would undo twice). After a done the next rest shows at once ("--" and "Next set" until the
+  phone's state names it); for 8 s states the phone sent before it saw the press are ignored, then the
+  phone's state wins with a long buzz and "Phone: <phase>". A state that waited in the watch's mailbox
+  from before the app opened is counted forward by its age, and its age counts toward the 75 s after
+  which the screen says "Phone not connected" (and the watch asks again every 15 s).
+- **Device checks (sync v4, about 20 minutes in one workout; the Hebrew table above):** C1 START in a
+  rest, then START ≥ 3 s later: the set at once with one tick, then two ticks and the next rest at once
+  with the right set and countdown, nothing changing when the phone catches up. C2 START twice fast in a
+  set and in a rest: three weak ticks, nothing else. C3 the phone card follows each watch press within
+  1-2 s. C4 watch next to phone for 10 s in a rest: the countdowns differ by at most 0.5 s. C5 the
+  card's start / done: the watch follows within about 2 s, no buzz. C6 phone in the locker (or Bluetooth
+  off) for two sets: no duplicates, none missing, sensible times; the hollow dot after 5 s and "Phone
+  not connected" after 75 s meanwhile. C7 phone screen off and app in the background for a whole rest,
+  then a watch press: applied within a few seconds. C8 menu Undo last set, and Cancel set N in a set:
+  "Undoing...", then the previous state on both screens and "Undone" (Cancel set brings back the rest
+  before it). C9 card and watch pressed at once: both end the same, at most one long buzz on the watch.
+  C10 a one-hour workout: battery about as before, vibrations distinct and not annoying. C11 first launch
+  after the update: the hint shows once (unless an earlier D38 build showed it). C12 leave the watch app
+  right after a press and reopen it; separately force-stop Spotter on the phone and reopen it: no press
+  lost or doubled, and the watch stays on sync v4 (no "--" in rests).
 - **Troubleshooting:** app not found → the manifest id must equal `CONNECT_IQ_APP_ID`;
   "Update needed" → protocol mismatch, update the side it names; no vibration → watch sound and
   vibration settings / do not disturb; double buzz → while the watch app is open (it says hello
