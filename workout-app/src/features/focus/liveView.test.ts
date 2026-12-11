@@ -300,6 +300,16 @@ describe('D38 sync v4 helpers (workoutSession.ts)', () => {
     expect(applied[0].at).toBe(T0 + 57_000)
   })
 
+  it('back-dating without t0: one shift for the batch keeps the gap between two presses', () => {
+    // The watch's clock 2 s ahead and no t0 (how long each press waited is unknown): shifted
+    // together, the start and the done stay 4 s apart. Clamped one by one to the receipt they would
+    // be squeezed to 2 s (the case that only the batch shift `over` covers).
+    const { h, applied } = host()
+    const noT0 = { ...msg([[1, 'start', skB1, 0, 60_000, '', 5_000], [2, 'log', skB1, 0, 64_000, '', 9_000]]), t0: undefined as unknown as number }
+    resolveWatchBatch(plan, noT0, { ack: ack(), receivedAt: T0 + 62_000 }, h)
+    expect(applied.map((c) => c.at)).toEqual([T0 + 58_000, T0 + 62_000])
+  })
+
   it('a batch for another session is rejected entry by entry, and acknowledged', () => {
     const { h, applied } = host()
     const r = resolveWatchBatch(plan, msg([[1, 'start', skB1, 0, 60_000, '', 60_000]], 70_000, 'other'), { ack: ack(), receivedAt: T0 + 61_000 }, h)
