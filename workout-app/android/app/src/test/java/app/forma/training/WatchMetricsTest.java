@@ -247,7 +247,11 @@ public class WatchMetricsTest {
         w.onHr(hr("old", 1, 0, 1_000, null, 90), T);
         w.onHr(hr("new", 1, 0, 1_000, null, 90), T);
         File old = new File(dir, "old.jsonl");
-        long now = old.lastModified() + WatchMetrics.STALE_FILE_MS + 1;
+        // old.meta.json can be written a few ms after old.jsonl: both get the same time, so neither
+        // is younger than the stale limit
+        long then = old.lastModified();
+        assertTrue(new File(dir, "old.meta.json").setLastModified(then));
+        long now = then + WatchMetrics.STALE_FILE_MS + 1;
         new File(dir, "new.jsonl").setLastModified(now);
         new File(dir, "new.meta.json").setLastModified(now);
         w.pruneStale(now);
