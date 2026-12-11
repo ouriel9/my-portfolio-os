@@ -828,6 +828,10 @@ Until both sides have wave 2 no phone sends `cy`, so every watch runs the legacy
   watch app level `Proto.APP_LEVEL` goes from 3 to **4** (`WATCH_SYNC_LEVEL`).
 - **The phone keeps a level per device** (`GarminLink.Levels`, wave 1). A hello sets the device's level to
   its `av`; wave 2: any message carrying `ws` sets it to at least 4, so a lost hello does not matter.
+  Levels live in memory. A device with no level yet but a stored `WatchAck` (§15.6; only a v4 message
+  makes one) is sent as level 4 (`GarminLink.sendLevel`): after the phone's process restarts, a v4 watch
+  keeps getting `cy` instead of dropping to legacy until its next message. A hello always decides. A
+  message the SDK delivers without a device, with one watch known, counts as that watch's.
 - The phone sends the v4 keys (§15.3) only to devices at level ≥ 4. For an older device it strips
   `WATCH_V4_KEYS` = `cy aw aq ad tp tw tr ps re pu nn`, and `nd` when the state has no `au` (auto pace
   already sends `nd` to every watch, §14.3), so a 3.0.x watch receives exactly what it did.
@@ -870,7 +874,7 @@ Entry `E = [q, c, sk, v, pt, x, pl]` (`WatchEntry`):
 | 1 | `c` | String | `start`, `log`, `reps`, `nreps`, `skip`, `undo`, `pause`, `resume`, `hold`, `ae`, `as`, and `finish` (auto pace's skip in a hold only; manual pace never sends it) |
 | 2 | `sk` | Number | the stepKey of the cursor set **shown on the watch** at the press; −1 = "the cursor" (degraded) |
 | 3 | `v` | Number | the absolute value for `reps` / `nreps`, the new total seconds for `hold`; otherwise 0 |
-| 4 | `pt` | Number | press time in phone session ms (`pl + offD`, not clamped); **−1 only** when the watch has no clock estimate (a slightly slow watch clock can give a real negative `pt` near the start) |
+| 4 | `pt` | Number | press time in phone session ms (`pl + offD`, not clamped); **−1** when the watch's clock is not tight (`Clock.tight`: both bounds known and at most 2 s apart; a lower bound from a state that waited in the mailbox can be seconds low), so the phone dates the press by its age; any other negative value is a time (a slightly slow watch clock near the start) |
 | 5 | `x` | String | undo: `'l'` the logged set, `'s'` the started set; `hold`: the phase `'w'` / `'r'`; otherwise `''` |
 | 6 | `pl` | Number | press time on the watch (`System.getTimer()`) |
 
@@ -934,7 +938,14 @@ message; any `q ≤ ack.lastQ` is skipped. After every entry `ack.lastQ = q`.
 **The deferred undo.** A valid undo can leave the native state unchanged, because the last JS snapshot
 cleared the native undo stack. Then `ack.dq = q`, `ack.dseq` = its command's seq, and the state carries
 `ad = q`; once a JS snapshot with `nativeSeq ≥ dseq` is accepted, `dq` is cleared and that device gets a
-forced push (`watchAckOnSnapshot`).
+forced push (`watchAckOnSnapshot`). Java settles it in `update()` and in `start()`, which JS calls
+whenever the plan changes (an undo changes it); a new session clears it. While `dseq` waits, an undo
+that names no set (DONE's) is rejected, also from the next run of the watch app (a new `ws` keeps
+`dseq`): it was pressed on the screen the first one undoes, and would undo a second set. The push is the normal refresh:
+`ad` is content (§15.7). Java pins the acks to each state when it is built (`WorkoutWatch.pinAcks`), and a
+send keeps the `ad` that was open then (`WatchSync.asBuilt`): `update()` settles on the plugin thread
+before the state that shows the undo reaches the main thread, and an older state sent in between without
+`ad` would tell the watch "Not undone".
 
 ### 15.5 Back-dating
 
@@ -958,8 +969,13 @@ at_i    = max(max(lo_i, floor_i), min(raw_i − over, hi_i))   // the lower boun
 ### 15.6 Acks and duplicates
 
 - **`WatchAck`**, per device id, persisted (Java: SharedPreferences `watchAck.<id>` with `apply()`):
-  `{ws, lastQ, dq, dseq, lastAt, echoT0, echoAt}`. A different `ws` resets `lastQ`, `dq` and `dseq`;
-  every message with `t0` updates the echo (`watchAckOnMessage`).
+  `{ws, lastQ, dq, dseq, lastAt, echoT0, echoAt, pws}`. A different `ws` resets `lastQ` and `dq`
+  (`dseq` stays until JS answers its undo) and keeps the old run as `pws`: a late message of that run
+  (the radio repeats or reorders) changes nothing, so its presses are never resolved twice;
+  every message with `t0` updates the echo (`watchAckOnMessage`). Java writes it only when a field other
+  than the echo changes: the echo alone (every message, an `hr` batch every 5 s) stays in memory, so the
+  prefs file with the plan, snapshot and queue is not rewritten every 5 s; after a restart the next
+  message brings the echo back.
 - A `cmd` with `cs` bypasses `isDuplicate`: the list repeats entries by design and `lastQ` decides.
 - Re-applying is safe anyway: a start is phase-checked; log, undo and skip are bound to the set, and the
   cursor has moved on after the first time; reps and nreps carry absolute values. Persisting the ack is
@@ -970,8 +986,13 @@ at_i    = max(max(lo_i, floor_i), min(raw_i − over, hi_i))   // the lower boun
   advanced `aq`, the list is resent after 1, 2, 4 s, then every 5 s, each time built afresh, and a new
   press sends at once. Undo: none → sent → deferred (`ad == undoQ`) → resolved (`aq ≥ undoQ`,
   `ad != undoQ`), blocking cycle presses for at most 10 s. `Session.appStopping` stores
-  `[ws, nextQ, sid, p]` under `syncP` when entries wait, and the next start restores and resends them
-  with the same `ws`.
+  `[ws, nextQ, sid, p]` under `syncP` when entries wait (also on the exit after `bye`, for a press made
+  while it went out), and the next start restores and resends them with the same `ws`; an undo among
+  them still blocks presses up to 10 s after its press. Leaving also stores `[sid, tp]` of the last state
+  under `syncT`, so the next run skips a state older than it (a mailbox state, or one that crossed it).
+  A state without `cy` whose `ts` is not newer than the last state shown crossed it on the way and is
+  ignored (it neither shows nor leaves v4). Each list is dated again before it goes: from a tight clock
+  every entry, otherwise this run's. Link gives a failed list no retry while a newer one waits.
 
 ### 15.7 The phone's send path (built in wave 1, for every watch)
 
@@ -985,11 +1006,19 @@ at_i    = max(max(lo_i, floor_i), min(raw_i − over, hi_i))   // the lower boun
   device. A failed send is retried twice, 500 ms apart, unless a newer state waits, which goes instead
   with its own tries. `SEND_TIMEOUT_MS` = 6 000 ms, enforced by a timer. The SDK reports a send's status
   without saying which send it is about, so each status is credited to the oldest send still owed one;
-  a status missing after `STATUS_LOST_MS` = 20 000 ms is given up. A forced send survives the wait and
-  the retries.
+  a status missing after `STATUS_LOST_MS` = 20 000 ms is given up. When the send in flight times out
+  after a status went to an older send that had already ended, that status was its own (statuses come
+  in order) and it is owed none any more: one lost status does not shift every later one onto the send
+  before it. A forced send survives the wait and the retries.
 - **Content suppression:** a non-forced state whose content equals the last one delivered to that
   device is not sent. The content ignores `CLOCK_KEYS` (`ts el rl wt rv tp tw tr hg hn`) but includes
-  the state's anchors, so time passing is not a change and a moved rest end is.
+  the state's anchors, so time passing is not a change and a moved rest end is. It is the content of what
+  that device receives (its level, its ack), so `aw`, `aq` and `ad` count: a new ack goes out.
+- **Under LOCK on the main thread:** `refreshLocked` reaches the send inline. Nothing there waits:
+  `sendMessage` is a one-way binder call, the WatchAck and the HR ack (`WatchMetrics.ackFor`, and the
+  notification's `liveBpm`) are lock-free reads; only the first HR ask for a session in a process reads
+  its file. Measured on the JVM: a batch (resolve, press, queue, state with `nn`) about 30 µs, 56 µs with
+  50 commands queued; `outgoing` plus the content key about 5 µs per device.
 - **Heartbeat:** forced, per device, `HEARTBEAT_MS` = 30 s after the last delivery or the last heartbeat
   attempt.
 - **Replies:** a command (applied, rejected, an unknown `sk`, a duplicate), a hello and a `rec` are
@@ -1005,15 +1034,15 @@ src/features/focus/liveView.test.ts`):
 
 - `pressesV4`: four press cases for `wg` (a done 1 s after its start is accepted), Cancel set
   (`uk: 'start'`, back to the old rest) and End rest naming another set or the cursor. Kept apart from
-  `presses`, which the existing `WorkoutLiveViewTest` replays, until the mirror learns them (wave 2).
-- `watch`: `{about, constants, cases}`, 30 cases: WC1–WC25 (WC24 as WC24a and WC24b) plus WC20b,
-  WC22b, WC25b and WC25c. Each case gives the plan and the phone history, the watch's presses (`b`, `at` in watch ms) with
+  `presses`; `WorkoutLiveViewTest` replays both (wave 2).
+- `watch`: `{about, constants, cases}`, 31 cases: WC1–WC25 (WC24 as WC24a and WC24b) plus WC17b (a
+  deferred Cancel set), WC20b, WC22b, WC25b and WC25c. Each case gives the plan and the phone history, the watch's presses (`b`, `at` in watch ms) with
   the clock offset `off`, the state the phone sent before them, and expects the exact `cs` entries
   (`sent`), the refused presses (`blocked`), the watch's predicted record (`display`), the phone's state
   after the batch (`phone_after`) and whether the watch buzzes (`override`). JS checks `display ⊆
   phone_after` on the predicted keys (with `ps` / `re` within the case's `gap`) except the cases it lists
-  as not confirmed; Java (wave 2) replays every case that is not `phoneOnly` or `legacy` through
-  `pressWatchBatch`; the watch's pure modules (wave 2) replay them through Node. The shape is documented
+  as not confirmed; Java (`WorkoutWatchSyncTest`) replays every case that is not `legacy` through
+  `pressWatchBatch`, the hand-written `phoneOnly` WC20b included, and then the `js` step through `start()`; the watch's pure modules (wave 2) replay them through Node. The shape is documented
   at the top of `liveViewCases.ts`.
 
 ### 15.9 The watch in wave 1: D38 on the legacy path

@@ -154,14 +154,16 @@ expect(Y.guard(WORKING_B1, C_AE, 200_000, true), G_OK, 'an auto edge is not a pr
 {
   const d = apply(REST_B1, entry(C_START, 1, { pt: 60_000 }))
   expect(pick(d, SHOWN), pick(WORKING_B1, SHOWN), 'REST START (WC1): the phone\'s WORKING b1, ps 60 000')
-  for (const k of ['re', 'nx', 'gn', 'pr', 'mm', 'nr', 'nd']) ok(d[k] == null, `start clears ${k}`)
+  for (const k of ['re', 'nx', 'gn', 'pr', 'nr', 'nd']) ok(d[k] == null, `start clears ${k}`)
   expect(d.nn, REST_B1.nn, 'start keeps the preview of the done')
   expect(Clock.leftMs(150_000, 60_000) > 0, true, '(the countdown was still running)')
-  // Without GO reps (nr) the set has no target: the phone's start takes goValues (none) and its
-  // WORKING shows r 0 (WorkoutWatch.state), never the logged set's reps.
+  // Without GO reps (nr) the reps on screen stay until the phone's WORKING comes (design §6.4,
+  // `r = nr ?? r`, as the shared fixture's model): a guess, and the phone's state corrects it.
   const noGo = freeze({ ...REST_B1, nr: null })
-  expect(apply(noGo, entry(C_START, 1, { pt: 60_000 })).r, 0, 'a start from a rest without GO reps: r 0, as on the phone')
-  expect(apply(noGo, entry(C_LOG, 1, { pt: 40_000 })).r, 0, '"already done" from it logs r 0, as on the phone')
+  expect(apply(noGo, entry(C_START, 1, { pt: 60_000 })).r, REST_B1.r, 'a start from a rest without GO reps keeps the reps on screen')
+  expect(apply(noGo, entry(C_LOG, 1, { pt: 40_000 })).r, REST_B1.r, '"already done" from it logs them')
+  expect(apply(freeze({ ...REST_B1, mm: 'Bench 3' }), entry(C_START, 1, { pt: 60_000 })).mm, 'Bench 3',
+    'the memo stays while the set runs (the phone keeps it on its WORKING, WC21)')
 }
 // REST UP / DOWN: the logged set's reps.
 {
@@ -319,8 +321,8 @@ expect(Y.guard(WORKING_B1, C_AE, 200_000, true), G_OK, 'an auto edge is not a pr
   // The next start and done go out for "the cursor".
   ok(apply(deg, entry(C_START, 3, { pt: 300_000 })) === deg, 'a start bound to a set does not apply to a degraded rest')
   const work3 = apply(deg, entry(C_START, -1, { pt: 300_000 }))
-  expect(pick(work3, ['ph', 'sk', 'r', 'ps', 'rk']), { ph: PH_WORKING, sk: -1, r: 0, ps: 300_000, rk: 1 },
-    'start -1: WORKING on "the cursor", no reps guessed')
+  expect(pick(work3, ['ph', 'sk', 'r', 'ps', 'rk']), { ph: PH_WORKING, sk: -1, r: 8, ps: 300_000, rk: 0 },
+    'start -1: WORKING on "the cursor", the last reps as the guess, the set still unknown (rk 0)')
   expect(Y.guard(work3, C_LOG, 302_999, false), G_EARLY, 'the done guard still holds')
   const deg2 = apply(work3, entry(C_LOG, -1, { pt: 340_000 }))
   expect(pick(deg2, ['ph', 'sk', 'sd', 'ps', 'rk']), { ph: PH_REST, sk: -1, sd: 4, ps: 340_000, rk: 0 }, 'done -1: degraded again, sets done + 1')

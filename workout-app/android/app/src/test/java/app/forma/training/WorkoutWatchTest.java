@@ -47,12 +47,19 @@ public class WorkoutWatchTest {
         assertPlainValues(w);
     }
 
-    /** Integer / String values only, except the Double load {@code wkg} (Connect IQ sends it as a Monkey C Double). */
+    /**
+     * Integer / String values only, except the Double load {@code wkg} (Connect IQ sends it as a
+     * Monkey C Double) and the v4 preview {@code nn}, a Dictionary of the same.
+     */
+    @SuppressWarnings("unchecked")
     static void assertPlainValues(Map<String, Object> w) {
         for (Map.Entry<String, Object> e : w.entrySet()) {
             Object v = e.getValue();
             if ("wkg".equals(e.getKey())) assertTrue(e.getKey(), v instanceof Double);
-            else assertTrue(e.getKey(), v instanceof Integer || v instanceof String);
+            else if ("nn".equals(e.getKey())) {
+                assertTrue(e.getKey(), v instanceof Map);
+                assertPlainValues((Map<String, Object>) v);
+            } else assertTrue(e.getKey(), v instanceof Integer || v instanceof String);
         }
     }
 
@@ -624,5 +631,275 @@ public class WorkoutWatchTest {
             WorkoutSession.testHost = null;
             WorkoutSession.resetForTest();
         }
+    }
+
+    // ---- sync v4 (D38, design §5.3): cy ps re pu nd nn -------------------------------------------
+
+    @SuppressWarnings("unchecked")
+    static Map<String, Object> nn(Map<String, Object> w) {
+        return (Map<String, Object>) w.get("nn");
+    }
+
+    @Test
+    public void v4KeysCarryTheAnchorsInSessionMs() {
+        WorkoutMirror.Plan p = WorkoutMirrorTest.benchCurl(); // startedAt = T0 - 600 000
+        WorkoutMirror m = WorkoutMirrorTest.started(p);
+        Map<String, Object> w = WorkoutWatch.state(p, m.state(), T0 + 5_000, 1);
+        assertEquals(1, w.get("cy"));
+        assertEquals(600_000, w.get("ps"));
+        assertFalse(w.containsKey("re"));
+        assertFalse(w.containsKey("pu"));
+        assertFalse(w.containsKey("nd")); // a reps set
+        m.press(WorkoutMirror.C_START, null, T0 + 10_000, WorkoutMirror.SRC_WATCH);
+        m.press(WorkoutMirror.C_FINISH, null, T0 + 40_000, WorkoutMirror.SRC_WATCH);
+        w = WorkoutWatch.state(p, m.state(), T0 + 50_000, 2);
+        assertEquals(640_000, w.get("ps"));
+        assertEquals(760_000, w.get("re")); // 120 s rest
+        assertPlainValues(w);
+    }
+
+    @Test
+    public void nnPreviewsTheRestAfterAMiddleSet() {
+        WorkoutMirror.Plan p = WorkoutMirrorTest.benchCurl();
+        WorkoutMirror m = WorkoutMirrorTest.started(p);
+        Map<String, Object> nn = nn(WorkoutWatch.state(p, m.state(), T0 + 5_000, 1));
+        // READY w1: done → REST before b1, 120 s
+        assertEquals(Arrays.asList("sk", "ex", "sn", "sc", "en", "w", "nr", "nx", "rl"), new ArrayList<>(nn.keySet()));
+        assertEquals(1, nn.get("sk"));
+        assertEquals("Bench", nn.get("ex"));
+        assertEquals(1, nn.get("sn"));
+        assertEquals(2, nn.get("sc"));
+        assertEquals(1, nn.get("en"));
+        assertEquals("80 kg", nn.get("w"));
+        assertEquals(8, nn.get("nr"));
+        assertEquals("Bench · 80 kg × 8", nn.get("nx"));
+        assertEquals(120, nn.get("rl"));
+        // WORKING b1: the same preview of the rest before b2; the state itself is untouched
+        m.press(WorkoutMirror.C_START, null, T0 + 10_000, WorkoutMirror.SRC_WATCH);
+        m.press(WorkoutMirror.C_FINISH, null, T0 + 40_000, WorkoutMirror.SRC_WATCH);
+        m.press(WorkoutMirror.C_START, null, T0 + 160_000, WorkoutMirror.SRC_WATCH);
+        String before = WorkoutMirrorTest.shape(m.state());
+        nn = nn(WorkoutWatch.state(p, m.state(), T0 + 170_000, 4));
+        assertEquals(before, WorkoutMirrorTest.shape(m.state()));
+        assertEquals(2, nn.get("sk"));
+        assertEquals(2, nn.get("sn"));
+        assertEquals(120, nn.get("rl"));
+        // REST before b2: the preview is the rest after b2, into the curl (a new exercise)
+        m.press(WorkoutMirror.C_FINISH, null, T0 + 200_000, WorkoutMirror.SRC_WATCH);
+        nn = nn(WorkoutWatch.state(p, m.state(), T0 + 210_000, 5));
+        assertEquals(100, nn.get("sk"));
+        assertEquals("Curl", nn.get("ex"));
+        assertEquals(2, nn.get("en"));
+        assertEquals("12.5 kg", nn.get("w"));
+        assertEquals(10, nn.get("nr"));
+        assertEquals(120, nn.get("rl"));
+    }
+
+    @Test
+    public void nnOfTheLastSetIsDone_andDoneHasNoV4Anchors() {
+        WorkoutMirror.Plan p = WorkoutMirrorTest.benchCurl();
+        WorkoutMirror m = WorkoutMirrorTest.started(p);
+        long t = T0;
+        for (int k = 0; k < 3; k++) {
+            m.press(WorkoutMirror.C_START, null, t += 1_000, WorkoutMirror.SRC_WATCH);
+            m.press(WorkoutMirror.C_FINISH, null, t += 30_000, WorkoutMirror.SRC_WATCH);
+        }
+        assertEquals("c1", m.currentStep().setId);
+        Map<String, Object> w = WorkoutWatch.state(p, m.state(), t + 1_000, 6);
+        Map<String, Object> done = new HashMap<>();
+        done.put("ph", "done");
+        assertEquals(done, nn(w));
+        m.press(WorkoutMirror.C_START, null, t += 1_000, WorkoutMirror.SRC_WATCH);
+        assertEquals(done, nn(WorkoutWatch.state(p, m.state(), t + 1_000, 7)));
+        m.press(WorkoutMirror.C_FINISH, null, t += 30_000, WorkoutMirror.SRC_WATCH);
+        w = WorkoutWatch.state(p, m.state(), t + 1_000, 8);
+        assertEquals("done", w.get("ph"));
+        assertEquals(1, w.get("cy"));
+        for (String k : new String[] {"ps", "re", "pu", "nd", "nn"}) assertFalse(k, w.containsKey(k));
+    }
+
+    @Test
+    public void nnOfASupersetPartnerHasNoRest() {
+        WorkoutMirror.Plan p = WorkoutMirrorTest.superset();
+        WorkoutMirror m = WorkoutMirrorTest.started(p);
+        Map<String, Object> nn = nn(WorkoutWatch.state(p, m.state(), T0 + 1_000, 1));
+        assertEquals(100, nn.get("sk")); // b1: exercise 1, set 0
+        assertEquals("Row", nn.get("ex"));
+        assertEquals(0, nn.get("rl"));
+        assertEquals("Row · 30 kg × 10", nn.get("nx"));
+        // the round's partner done: the round rests 90 s before a2
+        m.press(WorkoutMirror.C_START, null, T0 + 1_000, WorkoutMirror.SRC_WATCH);
+        m.press(WorkoutMirror.C_FINISH, null, T0 + 20_000, WorkoutMirror.SRC_WATCH);
+        nn = nn(WorkoutWatch.state(p, m.state(), T0 + 21_000, 3));
+        assertEquals(1, nn.get("sk")); // a2
+        assertEquals(90, nn.get("rl"));
+    }
+
+    @Test
+    public void nnOfATimedNextSetCarriesItsSeconds() {
+        WorkoutMirror.Plan p = plankBench();
+        WorkoutMirror m = WorkoutMirrorTest.started(p);
+        Map<String, Object> w = WorkoutWatch.state(p, m.state(), T0 + 1_000, 1);
+        assertEquals(45, w.get("nd")); // READY p1: the cursor set is timed
+        Map<String, Object> nn = nn(w);
+        assertEquals(1, nn.get("sk"));
+        assertEquals(45, nn.get("nd"));
+        assertEquals(60, nn.get("rl"));
+        assertEquals("Plank · 45s", nn.get("nx"));
+        assertFalse(nn.containsKey("nr")); // a timed set has no reps target
+        // WORKING p1 has no nd of its own (the hold runs), but the preview still says p2's seconds
+        m.press(WorkoutMirror.C_START, null, T0 + 2_000, WorkoutMirror.SRC_WATCH);
+        w = WorkoutWatch.state(p, m.state(), T0 + 3_000, 2);
+        assertFalse(w.containsKey("nd"));
+        assertEquals(45, nn(w).get("nd"));
+        // REST before p2: nd is p2's; the preview is the rest after p2 into the bench (no nd)
+        m.press(WorkoutMirror.C_FINISH, null, T0 + 47_000, WorkoutMirror.SRC_WATCH);
+        w = WorkoutWatch.state(p, m.state(), T0 + 48_000, 3);
+        assertEquals(45, w.get("nd"));
+        assertEquals(100, nn(w).get("sk"));
+        assertFalse(nn(w).containsKey("nd"));
+        assertEquals(60, nn(w).get("rl"));
+    }
+
+    @Test
+    public void nnFollowsTheEditedRemainingWalk() {
+        // JS sent a walk where the curl comes before the last bench set, with the bench set at 85 kg,
+        // and the lifter set 6 reps for the next set in the rest (GO edit).
+        WorkoutMirror.Plan p = WorkoutMirrorTest.plan(
+            2,
+            WorkoutMirrorTest.step("b1", 0, 1, "Bench", 1, 2, "normal", 80.0, 8, 90),
+            WorkoutMirrorTest.step("c1", 1, 0, "Curl", 1, 1, "normal", 12.5, 10, 45),
+            WorkoutMirrorTest.step("b2", 0, 2, "Bench", 2, 2, "normal", 85.0, 8, 0)
+        );
+        WorkoutMirror m = WorkoutMirrorTest.started(p);
+        m.press(WorkoutMirror.C_START, null, T0 + 1_000, WorkoutMirror.SRC_WATCH);
+        m.press(WorkoutMirror.C_FINISH, null, T0 + 30_000, WorkoutMirror.SRC_WATCH);
+        m.press(WorkoutMirror.C_NEXT, null, "c1", 6.0, null, false, T0 + 35_000, WorkoutMirror.SRC_WATCH);
+        Map<String, Object> w = WorkoutWatch.state(p, m.state(), T0 + 40_000, 4);
+        assertEquals(6, w.get("nr")); // GO shows the edit
+        Map<String, Object> nn = nn(w);
+        assertEquals(2, nn.get("sk")); // b2 follows the curl in this walk
+        assertEquals("85 kg", nn.get("w"));
+        assertEquals(8, nn.get("nr")); // the edit was for the curl, not for b2
+        assertEquals(45, nn.get("rl"));
+        // the curl skipped natively: the preview of b1's rest... is past; now the cursor is b2, the last set
+        m.press(WorkoutMirror.C_SKIP_SET, null, T0 + 41_000, WorkoutMirror.SRC_NOTIFICATION);
+        assertEquals("b2", m.currentStep().setId);
+        assertEquals("done", nn(WorkoutWatch.state(p, m.state(), T0 + 42_000, 5)).get("ph"));
+    }
+
+    @Test
+    public void autoPaceHasPuButNoPreview() {
+        WorkoutMirror m = WorkoutAutoPaceTest.holding();
+        WorkoutMirror.Plan p = m.plan();
+        Map<String, Object> w = WorkoutWatch.state(p, m.state(), T0 + 5_000, 2);
+        assertEquals(1, w.get("au"));
+        assertEquals(1, w.get("cy"));
+        assertFalse(w.containsKey("nn"));
+        assertFalse(w.containsKey("pu"));
+        m.press(WorkoutMirror.C_PAUSE, null, "a1", null, null, false, T0 + 6_000, WorkoutMirror.SRC_WATCH);
+        w = WorkoutWatch.state(p, m.state(), T0 + 9_000, 3);
+        assertEquals(606_000, w.get("pu"));
+        assertEquals(601_000, w.get("ps"));
+        assertFalse(w.containsKey("nn"));
+    }
+
+    @Test
+    public void stripV4LeavesAV3State() {
+        WorkoutMirror.Plan p = plankBench();
+        WorkoutMirror m = WorkoutMirrorTest.started(p);
+        Map<String, Object> w = new HashMap<>(WorkoutWatch.state(p, m.state(), T0 + 1_000, 1));
+        w.put("tp", 1);
+        w.put("aw", 7);
+        w.put("aq", 3);
+        WorkoutWatch.stripV4(w);
+        for (String k : WorkoutWatch.V4_KEYS) assertFalse(k, w.containsKey(k));
+        assertFalse("manual nd is v4", w.containsKey("nd"));
+        assertEquals(45, w.get("d")); // the v3 timed-set keys stay
+        // auto pace: nd is the next hold's target for every watch
+        WorkoutMirror a = WorkoutAutoPaceTest.holding();
+        a.press(WorkoutMirror.C_FINISH, null, "a1", null, null, false, T0 + 31_000, WorkoutMirror.SRC_WATCH);
+        Map<String, Object> rest = new HashMap<>(WorkoutWatch.state(a.plan(), a.state(), T0 + 32_000, 2));
+        assertEquals(30, rest.get("nd"));
+        WorkoutWatch.stripV4(rest);
+        assertEquals(30, rest.get("nd"));
+        assertFalse(rest.containsKey("cy"));
+    }
+
+    // ---- sync v4: parse ws, t0, sid, cs (D38, design §5.2) ---------------------------------------
+
+    @Test
+    public void parseReadsABatchTolerantly() {
+        List<Object> cs = new ArrayList<>();
+        cs.add(Arrays.asList(1, "start", 1, 0, 60_000, "", 1_000)); // valid
+        cs.add(new Object[] {2L, "log", 1.0, 8.0f, 64_000.0, "", 5_000}); // numbers of any kind, an Object[]
+        cs.add(Arrays.asList(3, "jump", 1, 0, 0, "", 0)); // unknown command: kept, invalid
+        cs.add(Arrays.asList(4, "undo", 1, 0, 0, "l")); // too short: kept, invalid
+        cs.add(Arrays.asList(5, "log", 1.5, 0, 0, "", 0)); // sk not whole: invalid
+        cs.add(Arrays.asList(6, "log", -2, 0, 0, "", 0)); // sk below -1: invalid
+        cs.add(Arrays.asList(7, "log", -1, Double.NaN, 0, "", 0)); // v not finite: invalid
+        cs.add(Arrays.asList(0, "start", 1, 0, 0, "", 0)); // q 0: dropped
+        cs.add(Arrays.asList("8", "start", 1, 0, 0, "", 0)); // q not a number: dropped
+        cs.add("junk"); // not an array: dropped
+        cs.add(Arrays.asList(9, "undo", 1, 0, -1, "s", 9_000)); // pt -1 (no clock)
+        WorkoutWatch.Message m = WorkoutWatch.parse(msg("t", "cmd", "p", 1, "ws", 77, "t0", 10_000, "rv", 5, "sid", "s1", "cs", cs));
+        assertTrue(m.isCmd());
+        assertTrue(m.isBatch());
+        assertNull(m.c);
+        assertEquals(Long.valueOf(77), m.ws);
+        assertEquals(Long.valueOf(10_000), m.t0);
+        assertEquals("s1", m.sid);
+        assertEquals(5, m.rv);
+        assertEquals(8, m.cs.size());
+        WorkoutWatch.Entry a = m.cs.get(0);
+        assertTrue(a.valid);
+        assertEquals(1, a.q);
+        assertEquals("start", a.c);
+        assertEquals(1, a.sk);
+        assertEquals(60_000, a.pt);
+        assertEquals(1_000, a.pl);
+        WorkoutWatch.Entry b = m.cs.get(1);
+        assertTrue(b.valid);
+        assertEquals(8.0, b.v, 0);
+        assertEquals(64_000, b.pt);
+        for (int k = 2; k <= 6; k++) assertFalse("entry " + k, m.cs.get(k).valid);
+        assertEquals(Arrays.asList(3L, 4L, 5L, 6L, 7L), Arrays.asList(m.cs.get(2).q, m.cs.get(3).q, m.cs.get(4).q, m.cs.get(5).q, m.cs.get(6).q));
+        WorkoutWatch.Entry u = m.cs.get(7);
+        assertTrue(u.valid);
+        assertEquals(9, u.q);
+        assertEquals("s", u.x);
+        assertEquals(-1, u.pt);
+    }
+
+    @Test
+    public void parseBatchEdges() {
+        // cs that is not an array: an empty batch, still answered
+        WorkoutWatch.Message m = WorkoutWatch.parse(msg("t", "cmd", "p", 1, "ws", 3, "cs", "x"));
+        assertTrue(m.isBatch());
+        assertTrue(m.cs.isEmpty());
+        assertEquals("", m.sid);
+        assertNull(m.t0);
+        // cs without ws: not a batch; with no c it is no command at all
+        assertNull(WorkoutWatch.parse(msg("t", "cmd", "p", 1, "cs", new ArrayList<>())));
+        // a legacy command from a level-4 watch keeps its parse and carries ws / t0
+        WorkoutWatch.Message log = WorkoutWatch.parse(msg("t", "cmd", "p", 1, "c", "log", "sk", 1, "ws", 3, "t0", 99));
+        assertFalse(log.isBatch());
+        assertEquals(WorkoutMirror.C_LOG, log.c);
+        assertEquals(Long.valueOf(3), log.ws);
+        assertEquals(Long.valueOf(99), log.t0);
+        // ws / t0 on hello, hr and rec; a fractional one reads as absent
+        WorkoutWatch.Message hello = WorkoutWatch.parse(msg("t", "hello", "p", 1, "av", 4, "ws", 12, "t0", 5_000));
+        assertEquals(Integer.valueOf(4), hello.av);
+        assertEquals(Long.valueOf(12), hello.ws);
+        assertEquals(Long.valueOf(5_000), hello.t0);
+        WorkoutWatch.Message rec = WorkoutWatch.parse(msg("t", "rec", "p", 1, "sid", "s1", "st", "started", "ws", 12.5, "t0", 6_000));
+        assertNull(rec.ws);
+        assertEquals(Long.valueOf(6_000), rec.t0);
+        WorkoutWatch.Message hr = WorkoutWatch.parse(msg("t", "hr", "p", 1, "sid", "s1", "g", 1, "o", 0, "e", 10, "h", Arrays.asList(90, 91), "ws", 12, "t0", 7_000));
+        assertEquals(Long.valueOf(12), hr.ws);
+        assertEquals(Long.valueOf(7_000), hr.t0);
+        WorkoutWatch.Message old = WorkoutWatch.parse(msg("t", "hello", "p", 1, "av", 3));
+        assertNull(old.ws);
+        assertNull(old.t0);
     }
 }

@@ -635,7 +635,8 @@ export interface WatchCommandV4Message {
 
 /**
  * The phone's record of one watch (Java `WatchAck`, persisted per device id): the run `ws` it
- * acknowledges, the last handled `q`, a deferred undo (`dq`, and `dseq` its queued command's seq),
+ * acknowledges, the last handled `q`, a deferred undo (`dq`, and `dseq` its queued command's seq:
+ * it outlives a new run until JS answers it),
  * the time of the last applied watch command (`lastAt`, epoch ms: watch command times never go
  * back) and the echo of the last message (`echoT0` its `t0`, `echoAt` epoch ms received).
  */
@@ -647,11 +648,24 @@ export interface WatchAck {
   lastAt: number
   echoT0: number | null
   echoAt: number | null
+  /**
+   * The run before `ws` (0 = none): a late copy of one of its messages, landing after the new
+   * run's first, changes nothing (it must not reset the acks and re-resolve presses already handled).
+   */
+  pws?: number
 }
 
-/** Any message carrying `ws` / `t0` (hello, cmd, hr, rec): a new run resets the acks; the echo follows. */
+/** A late message of the run before the acknowledged one (`pws`): it changes nothing. */
+export const isWatchRunBefore = (ack: WatchAck | null, ws: number) => ack != null && ack.ws !== ws && !!ack.pws && ack.pws === ws
+
+/**
+ * Any message carrying `ws` / `t0` (hello, cmd, hr, rec): a new run resets the acks (`dseq` stays
+ * until JS answers) and remembers the one before (`pws`); the echo follows. A late message of that run before changes nothing.
+ */
 export function watchAckOnMessage(ack: WatchAck | null, ws: number, t0: number | null, receivedAt: number): WatchAck {
-  const base: WatchAck = ack && ack.ws === ws ? { ...ack } : { ws, lastQ: 0, dq: 0, dseq: 0, lastAt: ack?.lastAt ?? 0, echoT0: null, echoAt: null }
+  if (ack && isWatchRunBefore(ack, ws)) return { ...ack }
+  // `dseq` stays: the undo it names still waits for JS (DONE's undo stays rejected until then)
+  const base: WatchAck = ack && ack.ws === ws ? { ...ack } : { ws, lastQ: 0, dq: 0, dseq: ack?.dseq ?? 0, lastAt: ack?.lastAt ?? 0, echoT0: null, echoAt: null, ...(ack ? { pws: ack.ws } : {}) }
   if (t0 != null) {
     base.echoT0 = t0
     base.echoAt = receivedAt
@@ -785,7 +799,9 @@ export function watchEntryToNative(e: WatchEntry, plan: Pick<SessionPlan, 'steps
 /**
  * WorkoutSession.pressWatchBatch (design §5.4–5.6): one batch, under one lock, answered by one
  * forced reply (the caller sends `withWatchSync(state, plan, result.ack, receivedAt)`).
- *  1. The run: a new `ws` resets `lastQ`, `dq` and `dseq`; the echo is the message's `t0`.
+ *  1. The run: a new `ws` resets `lastQ` and `dq` (`dseq` stays until JS answers the undo) and
+ *     keeps the old one as `pws`; a late message of that run before changes nothing. The echo is
+ *     the message's `t0`.
  *  2. A message for another session (`sid`): every entry is rejected, and still acknowledged.
  *  3. Entries with q > lastQ, in q order, each q once (a repeat in the message is skipped); a
  *     malformed one is rejected and counted.
@@ -796,7 +812,9 @@ export function watchEntryToNative(e: WatchEntry, plan: Pick<SessionPlan, 'steps
  *       floor = max(phaseStartedAt, lastLogAt ?? 0, ack.lastAt, startedAt)   (read after i−1)
  *       at = max(max(lo, floor), min(raw − over, hi))   (the lower bound wins: never before floor)
  *  5. A valid entry is applied (`wg`), and `ack.lastAt = at`; a valid undo that changes nothing
- *     natively is deferred: `dq = q`, `dseq` = its seq. After every entry `lastQ = q`.
+ *     natively is deferred: `dq = q`, `dseq` = its seq. An undo that names no set (DONE's) is
+ *     rejected while one waits for JS (`dseq`, in this run or the one before). After every entry
+ *     `lastQ = q`.
  */
 export function resolveWatchBatch(
   plan: Pick<SessionPlan, 'sessionId' | 'startedAt' | 'steps'>,
@@ -805,6 +823,9 @@ export function resolveWatchBatch(
   host: WatchBatchHost,
 ): WatchBatchResult {
   const R = ctx.receivedAt
+  // A late copy of the run before's message: its presses were handled before that run ended (a
+  // run with presses pending keeps its ws), and the screen they were made on is gone.
+  if (isWatchRunBefore(ctx.ack, msg.ws)) return { ack: { ...ctx.ack! }, commands: [], entries: [] }
   const ack = watchAckOnMessage(ctx.ack, msg.ws, isInt(msg.t0) ? msg.t0 : null, R)
   const commands: NativeCommand[] = []
   const entries: WatchBatchResult['entries'] = []
@@ -831,7 +852,10 @@ export function resolveWatchBatch(
     if (sameSession && isWatchEntry(raw)) {
       const view = host.view()
       const cmd = watchEntryToNative(raw, plan, view)
-      if (cmd) {
+      // DONE's undo names no set: while an undo waits for JS (`dseq`, even from the run before a
+      // watch restart), a second one would undo a second set the watch never showed undone (the
+      // first was pressed on the same screen).
+      if (cmd && !(cmd.c === 'undo' && cmd.id == null && ack.dseq > 0)) {
         const t = timing(raw)
         const floor = Math.max(view.phaseStartedAt, view.lastLogAt ?? 0, ack.lastAt, plan.startedAt)
         at = Math.max(Math.max(t.lo, floor), Math.min(t.raw - over, t.hi))
@@ -853,6 +877,6 @@ export function resolveWatchBatch(
 
 /** A JS snapshot was accepted (`WorkoutMirror.update`): a deferred undo it covers is done (forced push). */
 export function watchAckOnSnapshot(ack: WatchAck, nativeSeq: number): { ack: WatchAck; push: boolean } {
-  if (ack.dq > 0 && nativeSeq >= ack.dseq) return { ack: { ...ack, dq: 0, dseq: 0 }, push: true }
+  if (ack.dseq > 0 && nativeSeq >= ack.dseq) return { ack: { ...ack, dq: 0, dseq: 0 }, push: true }
   return { ack, push: false }
 }

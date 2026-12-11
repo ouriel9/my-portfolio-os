@@ -71,6 +71,7 @@
     <string id="Undoing">Undoing...</string>
     <string id="Undone">Undone</string>
     <string id="NotUndone">Not undone</string>
+    <string id="UndoWaits">Undo waits for phone</string>
     <string id="PhoneFmt">Phone: #</string>
     <string id="SetDoneFmt">Set # done</string>
     <string id="NextSet">Next set</string>

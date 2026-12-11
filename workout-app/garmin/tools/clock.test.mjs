@@ -271,11 +271,14 @@ function slewWalk(gapMs, { tick = 250, until = 30_000 } = {}) {
   const pt2 = C.pressTime(c, 5_003_000)
   expect(pn, pt2, 'the screen and the press read the same phone time')
   expect(pt2 - pt1, 3_000 + 300, 'the gap between two presses includes the slew, as on screen')
-  // Never negative once known.
+  // A watch clock behind the phone's reads a press just after the session start as before it:
+  // negative, as the gap needs it (the phone clamps it); never -1, which means "no clock".
   const d = C.make()
   C.onState(d, 100, 5_000_000, false, 0, 0)
   C.slew(d, 5_000_000)
-  expect(C.pressTime(d, 4_000_000), 0, 'a press before the session start reads 0, not -1')
+  expect(C.pressTime(d, 4_000_000), 4_000_000 + C.estimate(d), 'a press before the session start reads negative')
+  expect(C.pressTime(d, 4_000_000) - C.pressTime(d, 4_003_000), -3_000, '... and the gap to the next press stays true')
+  expect(C.pressTime(d, -1 - C.estimate(d)), -2, '-1 is never a press time')
 }
 
 // ---- another sid: Session starts a new clock ----------------------------------------------
@@ -288,6 +291,32 @@ function slewWalk(gapMs, { tick = 250, until = 30_000 } = {}) {
   ok(c.length === 9 && c.every((v) => v === 0), 'make: nine zeros')
   expect(C.known(c), false, 'a new clock: not known')
   expect(C.pressTime(c, 5_002_000), -1, 'a new clock: no press time')
+}
+
+// ---- tight: press times go to the phone only from close bounds ------------------------------
+// Found by the radio simulation (src/features/focus/watchCycle.sim.test.ts): a state that waited
+// in the mailbox gives a lower bound seconds low, and the estimate between it and U was sent.
+{
+  const c = C.make()
+  expect(C.tight(c), false, 'nothing known: not tight')
+  C.onState(c, 60_000, 5_000_000, false, 0, 0)
+  expect(C.tight(c), false, 'L alone: not tight')
+  C.onState(c, 60_100, 5_000_100, true, 4_997_900, 59_900) // U - L = 2 000
+  expect(c[U] - c[L], C.SPREAD_MS, 'bounds 2 s apart')
+  expect(C.tight(c), false, 'the screen\'s offset not set yet: not tight')
+  C.slew(c, 5_000_100)
+  expect(C.tight(c), true, '2 s apart: tight')
+  const e = C.make()
+  C.onState(e, 60_000, 5_000_000, true, 4_997_900, 59_901) // U - L = 2 001
+  C.slew(e, 5_000_000)
+  expect(C.tight(e), false, '2 001 ms apart: not tight')
+  const d = C.make()
+  C.onState(d, 50_000, 5_000_000, true, 4_999_000, 59_100) // a mailbox state: L 10 s low, U fine
+  C.slew(d, 5_000_000)
+  ok(d[U] - d[L] > C.SPREAD_MS, 'a mailbox L and its echo: far apart')
+  expect(C.tight(d), false, '... not tight')
+  C.onState(d, 60_400, 5_000_300, false, 0, 0) // a fresh state raises L
+  expect(C.tight(d), true, 'a fresh state: tight')
 }
 
 // ---- a simulated link: random transit, a drifting phone clock -----------------------------

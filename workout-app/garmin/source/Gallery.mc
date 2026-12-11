@@ -172,7 +172,14 @@ class GallerySteps {
         "38-stretch-paused",
         "39-stretch-next-item",
         "40-stretch-last-hold",
-        "41-menu-stretch"
+        "41-menu-stretch",
+        "42-v4-go",
+        "43-v4-start",
+        "44-v4-done-predicted",
+        "45-v4-rest",
+        "46-v4-working-late",
+        "47-v4-menu-working",
+        "48-v4-rest-degraded"
     ] as Array<String>;
 
     private var _s as Session;
@@ -190,6 +197,8 @@ class GallerySteps {
     private var _kind as String = "";
     private var _ec as Number = 6;
     private var _total as Number = 18;
+    private var _peak as Number = 0;      // the most memory in use at a shot, in bytes
+    private var _peakAt as String = "";
 
     function initialize(s as Session, link as Link) {
         _s = s;
@@ -208,6 +217,8 @@ class GallerySteps {
         if (_i >= _steps.size()) {
             closeTop();
             endRecording();
+            var st = System.getSystemStats();
+            System.println("MEMORY peak " + _peak.toString() + " of " + st.totalMemory.toString() + " at " + _peakAt);
             System.println("GALLERY END");
             System.exit();
             return;
@@ -224,6 +235,11 @@ class GallerySteps {
 
     function onShot() as Void {
         System.println("SHOT " + _name + " " + System.getTimer().toString());
+        var st = System.getSystemStats();
+        if (st.usedMemory > _peak) {
+            _peak = st.usedMemory;
+            _peakAt = _name;
+        }
         _timer.start(method(:onStep), AFTER_MS, false);
     }
 
@@ -484,6 +500,53 @@ class GallerySteps {
             _s.galleryBpm(92);
         } else if (name.equals("41-menu-stretch")) {
             showMenu();
+
+        // A sync v4 phone (V3-CONTRACTS §15): states with `cy`, the timers from the phone's anchors,
+        // every press an entry shown at once (Cycle) and sent until a state acknowledges it.
+        } else if (name.equals("42-v4-go")) {
+            endRecording(); // the stretching was saved on the phone
+            _sid = "gallery-v4";
+            _kind = "";
+            _ec = 6;
+            _total = 18;
+            msg("ready", bench, 1, 4, 1, kg80, 8, 0);
+            v4(0, 0);
+            kv("mm", memo1);
+            kv("wt", 60);
+            next(1, bench, 2, kg80, 8, benchNx);
+            send();
+        } else if (name.equals("43-v4-start")) {
+            _s.press(ButtonMap.B_START); // WORKING at once, its timer from the press
+        } else if (name.equals("44-v4-done-predicted")) {
+            _s.press(ButtonMap.B_START); // over 3 s later: the REST `nn` previews, counting down
+            _settle = 700;
+        } else if (name.equals("45-v4-rest")) {
+            var t = System.getTimer();
+            msg("rest", bench, 2, 4, 1, kg80, 8, 1);
+            v4(1, 99); // both presses handled
+            rest(21, 69, benchNx, 160);
+            kv("ps", t - 21000);
+            kv("re", t + 69000);
+            kv("nr", 8);
+            kv("gn", 1);
+            next(2, bench, 3, kg80, 8, benchNx);
+            send();
+            _s.galleryBpm(126);
+        } else if (name.equals("46-v4-working-late")) {
+            _s.press(ButtonMap.B_START); // set 2 at once; no answer for 5 s: the hollow dot
+            _settle = 5600;
+        } else if (name.equals("47-v4-menu-working")) {
+            showMenu(); // a set running: "Cancel set 2" (sync v4 phones only)
+        } else if (name.equals("48-v4-rest-degraded")) {
+            // No preview in the state (`nn`): done shows the REST it can, its length unknown.
+            var at = System.getTimer();
+            msg("working", bench, 2, 4, 1, kg80, 8, 1);
+            v4(1, 99);
+            kv("ps", at - 40000);
+            kv("wt", 240);
+            send();
+            _s.press(ButtonMap.B_START);
+            _settle = 700;
         }
     }
 
@@ -540,6 +603,23 @@ class GallerySteps {
         if (sk >= 0) {
             kv("sk", sk);
         }
+    }
+
+    // The sync v4 keys: `cy`, the phone's session ms (the watch's own timer, for the gallery) and
+    // the presses of this run it handled, up to `aq`.
+    private function v4(sk as Number, aq as Number) as Void {
+        v3(sk);
+        kv("cy", 1);
+        kv("tp", System.getTimer());
+        kv("aw", _link.ws);
+        kv("aq", aq);
+    }
+
+    // `nn`: the state after the set on screen is done, set `sn` of 4 of the first exercise next.
+    private function next(sk as Number, ex as String, sn as Number, w as String, nr as Number,
+            nx as String) as Void {
+        _d.put("nn", { "sk" => sk, "ex" => ex, "sn" => sn, "sc" => 4, "en" => 1, "w" => w, "nr" => nr,
+            "nx" => nx, "rl" => 90 } as Dictionary);
     }
 
     // A stretch step on auto pace; `side` "l", "r" or "".

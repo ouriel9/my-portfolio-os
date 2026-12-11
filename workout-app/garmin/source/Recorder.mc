@@ -348,12 +348,13 @@ class Recorder {
         return v > 255 ? 255 : v;
     }
 
-    // Every HR_EVERY_MS, when the link is idle and no button was pressed for HR_QUIET_MS: the
-    // completed seconds not delivered yet, HR_MAX at most. The newest second may still get
-    // a reading, so it waits for the next batch.
+    // Every HR_EVERY_MS, when the link is idle, no button was pressed for HR_QUIET_MS and no
+    // sync v4 press waits for the phone's answer (Link.cmdWaits, 10 s at most): the completed
+    // seconds not delivered yet, HR_MAX at most. The newest second may still get a reading, so it
+    // waits for the next batch.
     private function sendBatch(now as Number) as Void {
         var ring = _ring;
-        if (ring == null || _sid.length() == 0 || _flightTo >= 0
+        if (ring == null || _sid.length() == 0 || _flightTo >= 0 || _link.cmdWaits
                 || now - _nextSendAt < 0 || now - _pressAt < HR_QUIET_MS) {
             return;
         }
@@ -370,7 +371,7 @@ class Recorder {
             for (var i = from; i < to; i++) {
                 h.add(ring[i % RING]);
             }
-            var msg = Proto.hr(_sid, _g, from, h, now - _segStart, kcal());
+            var msg = Proto.hr(_sid, _g, from, h, now - _segStart, kcal(), _link.ws);
             _flightTo = to;
             if (_link.sendAux(msg, self)) {
                 _nextSendAt = now + HR_EVERY_MS;
@@ -435,7 +436,7 @@ class Recorder {
             ok = tryCreate(Activity.SPORT_GENERIC, Activity.SUB_SPORT_GENERIC, 0, 0);
         }
         if (!ok) {
-            var failedMsg = Proto.rec(sid, _g, "failed");
+            var failedMsg = Proto.rec(sid, _g, "failed", _link.ws);
             failedMsg.put("err", "create");
             _link.send(failedMsg);
             return;
@@ -450,7 +451,7 @@ class Recorder {
         _lapFresh = false;
         _repsBy = {} as Dictionary<Number, Number>;
         _kgBy = {} as Dictionary<Number, Float>;
-        var m = Proto.rec(sid, _g, "started");
+        var m = Proto.rec(sid, _g, "started", _link.ws);
         m.put("sp", _sp);
         m.put("ss", _ss);
         var z = zones();
@@ -614,7 +615,7 @@ class Recorder {
             ok = false;
         }
         clearFields();
-        var m = Proto.rec(_recSid, _g, ok ? (save ? "saved" : "discarded") : "failed");
+        var m = Proto.rec(_recSid, _g, ok ? (save ? "saved" : "discarded") : "failed", _link.ws);
         if (!ok) {
             m.put("err", save ? "save" : "discard");
         }

@@ -1,6 +1,8 @@
 package app.forma.training;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,6 +19,10 @@ import java.util.Map;
  * ({@code ot mm pr nr gn sk}), the session keys of V3-SPEC §5.2 ({@code sid rec hs ak wkg}, and
  * {@code hg hn} through {@link #withAck}), the idle {@code ls le}; the watch's {@code log},
  * {@code nreps}, {@code hr} and {@code rec}.
+ *
+ * <p>Sync v4 (D38, the sync design §5): {@link #state} adds {@code cy ps re pu nd nn};
+ * GarminLink adds {@code tp aw aq ad tw tr} at send and strips {@link #V4_KEYS} for a device below
+ * {@link #SYNC_LEVEL}; {@link #parse} reads {@code ws t0 sid cs}.
  */
 final class WorkoutWatch {
 
@@ -32,6 +38,17 @@ final class WorkoutWatch {
     /** At most this many samples in one {@code hr} batch (V3-SPEC §5.3). */
     static final int HR_MAX = 120;
 
+    /** D38: the watch app level of sync v4 ({@code av} in hello; any message with {@code ws} counts as at least this). */
+    static final int SYNC_LEVEL = 4;
+    /**
+     * D38: the state keys only a device at level ≥ {@link #SYNC_LEVEL} receives (WATCH_V4_KEYS in
+     * src/native/workoutSession.ts). {@code nd} is not here: auto pace sends it to every watch; in
+     * manual pace it is v4 only, so {@link #stripV4} drops it when the state has no {@code au}.
+     */
+    static final List<String> V4_KEYS = Collections.unmodifiableList(Arrays.asList("cy", "aw", "aq", "ad", "tp", "tw", "tr", "ps", "re", "pu", "nn"));
+    /** The keys of {@code nn}, in this order (PREVIEW_KEYS in sessionPlan.ts). */
+    static final List<String> PREVIEW_KEYS = Collections.unmodifiableList(Arrays.asList("sk", "ex", "sn", "sc", "en", "w", "nr", "nx", "mm", "rl", "nd"));
+
     // ---- phone → watch -------------------------------------------------------------------------
 
     /**
@@ -39,6 +56,11 @@ final class WorkoutWatch {
      * revision the watch echoes back (monotonic on this phone).
      */
     static Map<String, Object> state(WorkoutMirror.Plan plan, WorkoutMirror.Snapshot snap, long now, long rv) {
+        return state(plan, snap, now, rv, true);
+    }
+
+    /** {@code preview}: with {@code nn} (the preview's own state is built without one). */
+    private static Map<String, Object> state(WorkoutMirror.Plan plan, WorkoutMirror.Snapshot snap, long now, long rv, boolean preview) {
         if (plan == null || snap == null) return idle(now, rv);
         String l = plan.watchLanguage;
         WorkoutMirror.Step cur = snap.stepIndex >= 0 && snap.stepIndex < plan.steps.size() ? plan.steps.get(snap.stepIndex) : null;
@@ -95,6 +117,64 @@ final class WorkoutWatch {
         Double kg = loadKg(snap, cur);
         if (kg != null) m.put("wkg", kg);
         if (auto) putAuto(m, plan, snap, cur, l);
+        putSyncV4(m, plan, snap, cur, auto, now, rv, preview);
+        return m;
+    }
+
+    /**
+     * D38, sync v4 (design §5.3, putSyncV4 in sessionPlan.ts): {@code cy} always; with a cursor and
+     * not DONE, {@code ps} the phase start and {@code re} the rest end in session ms (epoch −
+     * plan.startedAt); at auto pace {@code pu} the pause; in manual pace {@code nd} the cursor set's
+     * seconds in READY / REST when it is timed, and {@code nn} the preview of the REST after the
+     * cursor set is done ({@link #nextPreview}).
+     */
+    private static void putSyncV4(Map<String, Object> m, WorkoutMirror.Plan plan, WorkoutMirror.Snapshot snap, WorkoutMirror.Step cur, boolean auto, long now, long rv, boolean preview) {
+        m.put("cy", 1);
+        if (cur == null || WorkoutMirror.DONE.equals(snap.phase)) return;
+        m.put("ps", clampInt(snap.phaseStartedAt - plan.startedAt));
+        if (WorkoutMirror.REST.equals(snap.phase) && snap.restEndsAt != null) m.put("re", clampInt(snap.restEndsAt - plan.startedAt));
+        if (auto) {
+            if (snap.pausedAt != null) m.put("pu", clampInt(snap.pausedAt - plan.startedAt));
+            return;
+        }
+        boolean beforeSet = WorkoutMirror.READY.equals(snap.phase) || WorkoutMirror.REST.equals(snap.phase);
+        if (beforeSet && cur.durationSec != null) m.put("nd", Math.max(0, cur.durationSec));
+        if (!preview) return;
+        Map<String, Object> nn = nextPreview(plan, snap, now, rv);
+        if (nn != null) m.put("nn", nn);
+    }
+
+    /**
+     * {@code nn} (design §5.3): the mirror's own start and finish on a copy
+     * ({@link WorkoutMirror#afterDone}), then the keys {@link #PREVIEW_KEYS} of that state, with
+     * {@code rl} the rest after the set in seconds; {@code {ph: "done"}} when that set ends the
+     * workout; null when there is nothing to preview (DONE).
+     */
+    static Map<String, Object> nextPreview(WorkoutMirror.Plan plan, WorkoutMirror.Snapshot snap, long now, long rv) {
+        WorkoutMirror.Snapshot after = WorkoutMirror.afterDone(plan, snap, now);
+        if (after == null) return null;
+        Map<String, Object> out = new LinkedHashMap<>();
+        if (WorkoutMirror.DONE.equals(after.phase)) {
+            out.put("ph", WorkoutMirror.DONE);
+            return out;
+        }
+        Map<String, Object> st = state(plan, after, now, rv, false);
+        for (String k : PREVIEW_KEYS) {
+            Object v = "rl".equals(k) ? (Object) clampInt(Math.max(0L, Math.round(((after.restEndsAt != null ? after.restEndsAt : now) - now) / 1000.0))) : st.get(k);
+            if (v != null) out.put(k, v);
+        }
+        return out;
+    }
+
+    /**
+     * What a watch below {@link #SYNC_LEVEL} receives (stripWatchV4): {@code m} without
+     * {@link #V4_KEYS}, and without {@code nd} unless the state is at auto pace ({@code au}).
+     * Changes {@code m} in place.
+     */
+    static Map<String, Object> stripV4(Map<String, Object> m) {
+        if (m == null) return null;
+        for (String k : V4_KEYS) m.remove(k);
+        if (!Integer.valueOf(1).equals(m.get("au"))) m.remove("nd");
         return m;
     }
 
@@ -134,10 +214,23 @@ final class WorkoutWatch {
     static final class Anchored extends LinkedHashMap<String, Object> {
         private static final long serialVersionUID = 1L;
         final transient Anchors anchors;
+        /** The watch acks per device when this state was built (WorkoutSession pins them; see WatchSync.asBuilt). */
+        transient volatile Map<Long, WatchSync.Ack> acks;
 
         Anchored(Anchors anchors) {
             this.anchors = anchors;
         }
+    }
+
+    /** Pins to {@code m} (a state from {@link #state}) the watch acks of the moment it was built. */
+    static void pinAcks(Map<?, ?> m, Map<Long, WatchSync.Ack> acks) {
+        if (m instanceof Anchored) ((Anchored) m).acks = acks;
+    }
+
+    /** The ack of device {@code deviceId} pinned to {@code m} ({@link #pinAcks}), or null. */
+    static WatchSync.Ack pinnedAck(Map<?, ?> m, long deviceId) {
+        Map<Long, WatchSync.Ack> a = m instanceof Anchored ? ((Anchored) m).acks : null;
+        return a != null ? a.get(deviceId) : null;
     }
 
     /** The anchors {@link #state} put next to {@code m}; null for an idle state or any other map. */
@@ -381,6 +474,16 @@ final class WorkoutWatch {
         Hr hr;
         /** 'rec' only. */
         Rec rec;
+        /** D38: the watch run id ({@code ws}) on any message type; null from a watch below level 4. */
+        Long ws;
+        /** D38: the watch's {@code System.getTimer()} at transmit ({@code t0}); null when absent. */
+        Long t0;
+        /**
+         * D38: a sync v4 command batch ({@code cs}, with {@code ws}): the entries with a valid
+         * {@code q}, as sent (any order, repeats kept); null for any other message. {@link #sid}
+         * is the session the presses were made on ("" when absent).
+         */
+        List<Entry> cs;
 
         Message(String type, String c, Double v, long rv) {
             this(type, c, v, rv, null, null, null);
@@ -420,9 +523,51 @@ final class WorkoutWatch {
             return "cmd".equals(type);
         }
 
+        /** D38: a sync v4 batch ({@code cs}). */
+        boolean isBatch() {
+            return cs != null;
+        }
+
         /** Same command, same value, same set, same state revision (duplicate delivery). */
         boolean sameAs(Message o) {
             return o != null && type.equals(o.type) && WorkoutMirror.same(c, o.c) && WorkoutMirror.same(v, o.v) && WorkoutMirror.same(sk, o.sk) && WorkoutMirror.same(ph, o.ph) && rv == o.rv;
+        }
+    }
+
+    /** The {@code c} of a {@code cs} entry (WATCH_ENTRY_NAMES in src/native/workoutSession.ts). */
+    static final List<String> ENTRY_NAMES = Collections.unmodifiableList(Arrays.asList("start", "log", "reps", "nreps", "skip", "undo", "pause", "resume", "hold", "ae", "as", "finish"));
+
+    /**
+     * One press of a {@code cs} list, {@code [q, c, sk, v, pt, x, pl]} (WatchEntry in
+     * src/native/workoutSession.ts): q its sequence in the run; c the command; sk the step key the
+     * watch showed (-1: the cursor); v the value; pt the press time in phone session ms (-1: the
+     * watch had no clock); x 'l' / 's' for an undo, 'w' / 'r' for a hold; pl the watch's timer at
+     * the press. An entry with a valid q that is otherwise malformed is kept with {@code valid}
+     * false: rejected, still counted in the ack (isWatchEntry).
+     */
+    static final class Entry {
+        final long q;
+        final boolean valid;
+        final String c;
+        final long sk;
+        final double v;
+        final long pt;
+        final String x;
+        final long pl;
+
+        Entry(long q, boolean valid, String c, long sk, double v, long pt, String x, long pl) {
+            this.q = q;
+            this.valid = valid;
+            this.c = c;
+            this.sk = sk;
+            this.v = v;
+            this.pt = pt;
+            this.x = x;
+            this.pl = pl;
+        }
+
+        static Entry invalid(long q) {
+            return new Entry(q, false, null, -1L, 0.0, -1L, "", 0L);
         }
     }
 
@@ -475,6 +620,16 @@ final class WorkoutWatch {
         Map<?, ?> m = (Map<?, ?>) raw;
         Number p = num(m.get("p"));
         if (p == null || p.doubleValue() != PROTOCOL) return null;
+        Message out = parseTyped(m);
+        if (out != null) {
+            // D38: the run id and the transmit time ride on any message of a level-4 watch app
+            out.ws = whole(m.get("ws"));
+            out.t0 = whole(m.get("t0"));
+        }
+        return out;
+    }
+
+    private static Message parseTyped(Map<?, ?> m) {
         Object t = m.get("t");
         if ("hello".equals(t)) {
             Message h = new Message("hello", null, null, 0);
@@ -489,6 +644,7 @@ final class WorkoutWatch {
         Number v = num(m.get("v"));
         Number rv = num(m.get("rv"));
         long rev = rv != null ? rv.longValue() : 0L;
+        if (m.containsKey("cs") && whole(m.get("ws")) != null) return parseBatch(m, rev);
         if (!(c instanceof String)) return null;
         // watchCommandToNative (src/native/workoutSession.ts)
         switch ((String) c) {
@@ -537,6 +693,59 @@ final class WorkoutWatch {
             default:
                 return null;
         }
+    }
+
+    /**
+     * D38: {@code {t:'cmd', p:1, ws, t0, rv, sid, cs}}. Tolerant: an element without a valid q is
+     * dropped (resolveWatchBatch's qOf), one with a valid q but malformed otherwise is kept as
+     * invalid; a {@code cs} that is not an array reads as empty (the batch is still answered).
+     */
+    private static Message parseBatch(Map<?, ?> m, long rev) {
+        Object sid = m.get("sid");
+        Message out = new Message("cmd", null, null, rev, sid instanceof String ? (String) sid : "", null);
+        List<Entry> cs = new ArrayList<>();
+        Object[] list = array(m.get("cs"));
+        if (list != null) {
+            for (Object raw : list) {
+                Entry e = entry(raw);
+                if (e != null) cs.add(e);
+            }
+        }
+        out.cs = cs;
+        return out;
+    }
+
+    /** One {@code cs} element (isWatchEntry), or null when it has no valid q. */
+    static Entry entry(Object raw) {
+        Object[] e = array(raw);
+        if (e == null || e.length == 0) return null;
+        Long q = whole(e[0]);
+        if (q == null || q < 1) return null;
+        if (e.length < 7) return Entry.invalid(q);
+        Long sk = whole(e[2]);
+        Number v = num(e[3]);
+        Long pt = whole(e[4]);
+        Long pl = whole(e[6]);
+        boolean ok = e[1] instanceof String && ENTRY_NAMES.contains(e[1]) && sk != null && sk >= -1 && v != null && pt != null && e[5] instanceof String && pl != null;
+        if (!ok) return Entry.invalid(q);
+        return new Entry(q, true, (String) e[1], sk, v.doubleValue(), pt, (String) e[5], pl);
+    }
+
+    /** A Monkey C Array as a Java array (a List or an Object[]), else null. */
+    private static Object[] array(Object o) {
+        if (o instanceof List) return ((List<?>) o).toArray();
+        if (o instanceof Object[]) return (Object[]) o;
+        return null;
+    }
+
+    /** A whole number (Number.isInteger in JS), or null. */
+    static Long whole(Object o) {
+        Number n = num(o);
+        if (n == null) return null;
+        if (n instanceof Integer || n instanceof Long || n instanceof Short || n instanceof Byte) return n.longValue();
+        double d = n.doubleValue();
+        if (d != Math.rint(d) || Math.abs(d) > 9.007199254740991E15) return null;
+        return (long) d;
     }
 
     private static Message parseRec(Map<?, ?> m) {

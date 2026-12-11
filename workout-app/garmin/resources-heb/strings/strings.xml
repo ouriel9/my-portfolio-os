@@ -64,6 +64,7 @@
     <string id="Undoing">ביטול...</string>
     <string id="Undone">בוטל</string>
     <string id="NotUndone">לא בוטל</string>
+    <string id="UndoWaits">הביטול ממתין לטלפון</string>
     <string id="PhoneFmt">בטלפון: #</string>
     <string id="SetDoneFmt">סט # בוצע</string>
     <string id="NextSet">הסט הבא</string>

@@ -37,6 +37,7 @@ module Clock {
     const TRANSIT_MS = 500;   // assumed one-way transit while only L is known
     const JUMP_MS = 1500;     // a larger gap jumps instead of slewing
     const SLEW_DIV = 10;      // at most 1 ms per 10 ms (100 ms per second)
+    const SPREAD_MS = 2000;   // press times go to the phone only from bounds this close
 
     // A clock that knows nothing: at start, and again on another `sid` (the session-ms origin
     // changed).
@@ -128,19 +129,29 @@ module Clock {
         return c[HAS_D] == 1;
     }
 
+    // Both bounds known and close: the press times are worth sending. Otherwise the phone dates
+    // a press by its receipt less the watch's own age of the press (design §5.5), which a mailbox
+    // state's loose lower bound cannot spoil.
+    function tight(c as Array<Number>) as Boolean {
+        return c[HAS_D] == 1 && c[HAS_U] == 1 && c[U] - c[L] <= SPREAD_MS;
+    }
+
     // The phone's session ms now, as the screen counts it.
     function phoneNow(c as Array<Number>, now as Number) as Number {
         return now + c[OFF];
     }
 
     // A press at watch time `pl` in phone session ms (`pt`), with the offset the screen uses,
-    // so a guard measured on the screen is the same gap between two `pt`; -1 while unknown.
+    // so a guard measured on the screen is the same gap between two `pt`; -1 while unknown. A
+    // watch clock behind the phone's can read a press just after the session start as before it
+    // (pt < 0): the phone clamps that to the phase start (V3-CONTRACTS §15), and a guard keeps
+    // measuring the true gap. -1 itself is never a time.
     function pressTime(c as Array<Number>, pl as Number) as Number {
         if (c[HAS_D] == 0) {
             return -1;
         }
         var pt = pl + c[OFF];
-        return pt < 0 ? 0 : pt;
+        return pt == -1 ? -2 : pt;
     }
 
     // Whole seconds since `ps`, the phase start (0 before it).
