@@ -3,6 +3,11 @@
  * returns is parsed defensively, and no call rejects.
  */
 import { describe, expect, it, vi } from 'vitest'
+import garminJava from '../../android/app/src/main/java/app/forma/training/GarminLink.java?raw'
+import storeJava from '../../android/app/src/main/java/app/forma/training/TennisStore.java?raw'
+import pluginJava from '../../android/app/src/main/java/app/forma/training/WorkoutSessionPlugin.java?raw'
+import watchJava from '../../android/app/src/main/java/app/forma/training/WorkoutWatch.java?raw'
+import { MAX_MATCH_SEC, MATCH_ID } from '@/core/tennisScore'
 import { createAndroidTennisWatch, parseMatchEvent, parseMatches, webTennisWatch, type TennisWatchPlugin } from './tennisWatch'
 
 const plugin = (over: Partial<TennisWatchPlugin> = {}): TennisWatchPlugin => ({
@@ -109,5 +114,49 @@ describe('createAndroidTennisWatch', () => {
     expect(webTennisWatch.available).toBe(false)
     expect(await webTennisWatch.list()).toEqual([])
     expect(await webTennisWatch.ack('tw1765432100', 1)).toBe(false)
+  })
+})
+
+/** Java without comments (string literals kept). */
+const code = (src: string) => src.replace(/"(?:\\.|[^"\\])*"|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (m) => (m.startsWith('"') ? m : ''))
+
+describe('the native side of the contract (Java)', () => {
+  it('the plugin has both methods and the event', () => {
+    const plugin = code(pluginJava)
+    const methods = ['getTennisMatches', 'ackTennisMatch'] as const satisfies readonly Exclude<keyof TennisWatchPlugin, 'addListener'>[]
+    for (const m of methods) expect(plugin).toMatch(new RegExp(`@PluginMethod\\s+public void ${m}\\(PluginCall call\\)`))
+    expect(plugin).toContain('call.getString("mid")')
+    expect(plugin).toContain('call.getDouble("v")')
+    expect(plugin).toMatch(/r\.put\("ok", /)
+    expect(plugin).toMatch(/notifyListeners\("tennis", data\)/)
+    expect(plugin).toMatch(/data\.put\("mid", mid\);\s*data\.put\("v", v\);/)
+  })
+
+  it('the store lists {matches: [{mid, v, json, bad?}]}', () => {
+    const store = code(storeJava)
+    expect(store).toContain('out.put("matches", matches)')
+    expect(store).toMatch(/new JSONObject\(\)\.put\("mid", e\.mid\)\.put\("v", e\.v\)\.put\("json", e\.json\)/)
+    expect(store).toMatch(/m\.put\("bad", true\)/)
+  })
+
+  it('native checks a summary by the same limits as parseSummary', () => {
+    const watch = code(watchJava)
+    // the match id: the same pattern (Java writes it without anchors, matched whole)
+    const javaId = watch.match(/MATCH_ID = Pattern\.compile\("([^"]+)"\)/)?.[1].replace(/\\\\/g, '\\')
+    expect(`^${javaId}$`).toBe(MATCH_ID.source)
+    expect(watch).toContain('TENNIS_V_MAX = 999')
+    expect(Number(watch.match(/MATCH_MAX_SEC = (\d+)L \* 3600L/)?.[1]) * 3600).toBe(MAX_MATCH_SEC)
+    expect(watch).toContain('TENNIS_SETS_MAX = 3')
+    expect(watch).toContain('TENNIS_LOG_MAX = 64')
+    expect(watch).toContain('TENNIS_PARTS_MAX = 8')
+    expect(watch).toMatch(/if \("live"\.equals\(m\.get\("st"\)\)\) return null;/)
+  })
+
+  it('the watch gets tk [mid, v, hg, hn] for 10 minutes, counted as content', () => {
+    const link = code(garminJava)
+    expect(link).toContain('TENNIS_ACK_MS = 10L * 60_000L')
+    expect(link).toMatch(/msg\.put\("tk", l\)/)
+    expect(link).toMatch(/withTennisAck\(msg, tk, /)
+    expect(link).not.toMatch(/CLOCK_KEYS = [^;]*"tk"/)
   })
 })
