@@ -157,6 +157,11 @@ expect(Y.guard(WORKING_B1, C_AE, 200_000, true), G_OK, 'an auto edge is not a pr
   for (const k of ['re', 'nx', 'gn', 'pr', 'mm', 'nr', 'nd']) ok(d[k] == null, `start clears ${k}`)
   expect(d.nn, REST_B1.nn, 'start keeps the preview of the done')
   expect(Clock.leftMs(150_000, 60_000) > 0, true, '(the countdown was still running)')
+  // Without GO reps (nr) the set has no target: the phone's start takes goValues (none) and its
+  // WORKING shows r 0 (WorkoutWatch.state), never the logged set's reps.
+  const noGo = freeze({ ...REST_B1, nr: null })
+  expect(apply(noGo, entry(C_START, 1, { pt: 60_000 })).r, 0, 'a start from a rest without GO reps: r 0, as on the phone')
+  expect(apply(noGo, entry(C_LOG, 1, { pt: 40_000 })).r, 0, '"already done" from it logs r 0, as on the phone')
 }
 // REST UP / DOWN: the logged set's reps.
 {
@@ -362,6 +367,12 @@ expect(Y.guard(WORKING_B1, C_AE, 200_000, true), G_OK, 'an auto edge is not a pr
   ok(apply(AUTO_COUNT, entry(C_HOLD, 1, { v: 15, x: X_HOLD, pt: 71_000 })) === AUTO_COUNT, 'a hold +10 s does not land on the countdown')
   const next = apply(AUTO_COUNT, entry(C_START, 1, { pt: 71_000 }))
   expect(pick(next, ['ph', 'sk', 'ps', 'k', 'd', 're', 'nd']), { ph: PH_WORKING, sk: 1, ps: 71_000, k: 1, d: 45 }, 'countdown DOWN: the next hold, its seconds')
+  // DOWN in a paused countdown: the phone's start ends the pause (start(): pausedAt = null), so
+  // the hold runs; a paused prediction would also turn the next START into a resume the phone
+  // ignores instead of the pause meant.
+  const run = apply(cp, entry(C_START, 1, { pt: 74_000 }))
+  expect([run.ph, run.ps, run.pz == 1, run.pu], [PH_WORKING, 74_000, false, undefined], 'countdown DOWN while paused: the hold runs, not paused')
+  ok(Y.valid(run, C_PAUSE, 1, X_NONE) && !Y.valid(run, C_RESUME, 1, X_NONE), '... so START then pauses it')
   ok(apply(AUTO_COUNT, entry(C_AS, 1, { pt: 75_000 })) === AUTO_COUNT, 'the countdown\'s end edge: not predicted')
   // Pause is bound to the set and the phase.
   ok(apply(AUTO_READY, entry(C_PAUSE, 0, { pt: 1_000 })) === AUTO_READY, 'pause in READY: unchanged')

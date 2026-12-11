@@ -202,7 +202,8 @@ module Cycle {
     }
 
     // READY or REST -> WORKING at `pt`: the cursor set (a rest's ex sn sc en w already name it),
-    // its GO target's reps and, timed, its seconds (`nd`; READY's own k / d otherwise).
+    // its GO target's reps and, timed, its seconds (`nd`; READY's own k / d otherwise). Running:
+    // the phone's start ends a pause.
     function started(d as Dictionary, pt as Number) as Dictionary {
         var o = copy(d);
         var nr = d["nr"];
@@ -211,8 +212,8 @@ module Cycle {
         o["ps"] = pt >= 0 ? pt : null;
         if (nr != null) {
             o["r"] = nr;
-        } else if (d["rk"] == 0) {
-            o["r"] = 0; // after a degraded rest the set is not known
+        } else if (d["ph"] != Proto.PH_READY) {
+            o["r"] = 0; // a rest without GO reps (or a degraded one): no target, as on the phone
         }
         if (nd != null) {
             o["k"] = 1;
@@ -229,6 +230,8 @@ module Cycle {
         o["gn"] = null;
         o["pr"] = null;
         o["mm"] = null;
+        o["pz"] = null;
+        o["pu"] = null;
         return o;
     }
 
