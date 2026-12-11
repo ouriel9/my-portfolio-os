@@ -159,6 +159,7 @@ class GallerySteps {
         "26-done-predicted",
         "27-working-set-unknown",
         "28-rest-next-exercise",
+        "28b-rest-next-reps",
         "29-go-long-name",
         "30-working-long-name",
         "31-rest-link-lost",
@@ -387,6 +388,12 @@ class GallerySteps {
         } else if (name.equals("27-working-set-unknown")) {
             _s.press(ButtonMap.B_START); // a start on that rest: the set's number is not known yet
         } else if (name.equals("28-rest-next-exercise")) {
+            // The phone's answer to that start (set 4 under way) ends the watch's guess; then
+            // the rest it sends when the set is done.
+            msg("working", bench, 4, 4, 1, kg80, 8, 3);
+            v3(3);
+            kv("el", 3);
+            send();
             msg("rest", row, 1, 3, 2, hand, 9, 4);
             v3(100);
             rest(4, 116, rowNx, 840);
@@ -395,6 +402,9 @@ class GallerySteps {
             kv("mm", memo2);
             send();
             _s.galleryBpm(128);
+        } else if (name.equals("28b-rest-next-reps")) {
+            _s.press(ButtonMap.B_UP); // a reps edit: "Reps 10" in the top line for 1.5 s
+            _settle = 600;
         } else if (name.equals("29-go-long-name")) {
             msg("ready", row, 1, 3, 2, hand, 10, 4);
             v3(100);
