@@ -55,12 +55,15 @@ from it:
   own apps show that holding UP opens a menu. The first-run hint of §2.8 gains a fourth line:
   "החזקת UP = תפריט" / "Hold UP = menu".
 - **A START hint** at the START button (upper right, about 2 o'clock): a short accent arc on the bezel
-  with a label of at most 8 characters naming what START does now: "בוצע" / "Done" (REST and GO),
-  "התחלה" / "Start" (the first set), "סיום סט" / "End set" (WORKING), "סיום" / "Finish" (DONE),
+  with a label of at most 8 characters naming what START does now. D38: "התחלה" / "Start" (READY,
+  GO and REST), "בוצע" / "Done" (WORKING, dimmed while the 3 s guard holds), "סיום" / "Finish" (DONE),
+  "סיום סט" / "End set" (WORKING with a v2 phone),
   "השהיה" / "Pause" or "המשך" / "Resume" (auto pace). It never covers the countdown.
 - **The workout menu (`Menu2`), in this order, with only the items that apply:**
-  1. "ביטול סט אחרון" / "Undo last set": a set was logged (§2.8).
-  2. "סיום מנוחה" / "End rest": REST.
+  1. "ביטול סט אחרון" / "Undo last set": a set was logged (§2.8); in WORKING, D38 puts "ביטול סט 3" /
+     "Cancel set 3" here instead.
+  2. D38: "סט 3 כבר בוצע" / "Set 3 already done": READY, GO and REST, a set counted in reps (§2.8.3).
+     Then "סיום מנוחה" / "End rest": REST.
   3. "השהיה" / "Pause" or "המשך" / "Resume": auto pace only (V3-SPEC §9.6).
   4. "סיום אימון" / "End workout": the existing confirmation "לסיים ולשמור את האימון?" / "End and save
      the workout?", then `end`. When the watch records (V3-SPEC §7.1), that one confirmation ends and
@@ -114,7 +117,8 @@ translated. The stress case for every width rule is the longest name, "הרחק�
 ## 0. The design in one screen
 
 1. **The watch is the primary logging surface, the lock screen and shade are the backup, the app is third.**
-   - START on the watch: one press logs the set, and the phone stays in the pocket;
+   - START on the watch: one press starts the set and one marks it done, as on the card (D38); the
+     menu's "Set N already done" logs a set in one press; the phone stays in the pocket;
    - the pill on the lock screen or in the shade, and the big button in the app: **two taps per set**
      (3.0.1, the owner's decision). Outside a set the button reads `▶ התחלת סט 3` (the pill `▶ סט 3`) and
      starts the set; in the set it reads `✓ סט 3 בוצע` (the pill `✓ סט 3`), logs it and starts the rest;
@@ -211,7 +215,7 @@ translated. The stress case for every width rule is the longest name, "הרחק�
 | # | Rule |
 |---|---|
 | P1 | **One hero per state.** REST: the time left. GO: what to lift. HOLD: the hold time. DONE: the summary. Nothing competes with the hero |
-| P2 | **One press per set on the watch, two taps on the phone** (3.0.1, the owner's decision). On the common path (rest over → set at the planned load → log) the watch's START, and the opt-in music buttons, log a set in one press; the watch's first set of a workout is the exception (START begins it, §2.8). The card's pill and first action and the app's big button start the set (▶), then log it (✓); the bounce guards of §2.6 stop a double tap from doing both. The classic list view's shade card has no log action (§3.11) |
+| P2 | **Two presses per set: start, then done, on the watch and on the phone** (3.0.1 for the phone, D38 for the watch, the owner's decision). The watch's START (or LAP) starts the set and then marks it done, and its menu's "Set N already done" logs a set in one press (§2.8); the opt-in music buttons log a set in one press. The card's pill and first action and the app's big button start the set (▶), then log it (✓); the bounce guards of §2.6 stop a double tap from doing both. The classic list view's shade card has no log action (§3.11) |
 | P3 | **Zero unlocks** on the common path. Logging, undoing a log, adding 30 s and fixing reps all work from the lock screen |
 | P4 | **The same words and colours everywhere.** Sky blue is REST and green is GO (the watch still uses yellow for REST until its next build). The state shows as an icon, a colour and a title, never as motion. Exception: the watch shows exercise names in `watchLanguage` (English by default until D15), and the watch and the collapsed hero use the compact load "80×8" without a unit |
 | P5 | **Calm by default.** Exactly one sound and one wrist buzz per rest, both at the rest end. Card updates make no sound. No confetti |
@@ -224,12 +228,12 @@ translated. The stress case for every width rule is the longest name, "הרחק�
 ### 1.3 Success metrics
 
 **Physical actions from pocket (or wrist) to a logged set.** Target: 2 or fewer on each phone's default
-surface, per tap. 3.0.1: a set counted in reps takes two taps on the phone (▶ before it, ✓ after it) and one
-press on the watch.
+surface, per tap. 3.0.1: a set counted in reps takes two taps on the phone (▶ before it, ✓ after it); D38: two
+presses on the watch too (start, done), or one through its menu's "Set N already done".
 
 | Surface | Phone | Today | v3 target | How measured |
 |---|---|---|---|---|
-| Watch START, Spotter watch app (**primary**) | any | 2 presses (start, finish) | **1 press**, no phone | D13 |
+| Watch START, Spotter watch app (**primary**) | any | 2 presses (start, finish) | **2 presses** (start, done; D38), no phone, each shown in the same frame | D13 |
 | CLASSIC pill on the lock screen | Pixel | not possible (E1) | **2** per tap: wake, tap; two taps per set, ▶ then ✓ (3.0.1) | s13 (with a PIN), D2 on a Pixel if available |
 | CLASSIC pill, One UI lock-screen style "Details" | S23 Ultra | not possible | **2** per tap (▶, then ✓) | D2, D14 |
 | CLASSIC, One UI lock-screen style "Icons only" | S23 Ultra | not possible | 3 per tap (wake, pull the shade down, tap). The one-time tip (§4.5) moves the owner to "Details" | D14 |
@@ -424,8 +428,8 @@ rest edit the logged set. The GO screen after a rest is phase `rest`, so it need
 | `undo` (existing) | **new** optional `id` = the logged set it undoes | `UNDO` | no-op unless the newest undo entry logged that set, and no-op within 2 s of that LOG (§2.6) |
 
 - **Every surface names the set**: the card's actions and pill (id in the PendingIntent, §4.7; 3.0.1:
-  `start {id}` outside a set, `log {id}` in it), the v3 watch's START (`sk`, mapped to the set id through the
-  plan), and the music buttons (WorkoutMedia knows the cursor at the moment of the press). The app's own
+  `start {id}` outside a set, `log {id}` in it), the v3 watch's START, LAP and menu items (`sk`, mapped to the set id
+  through the plan), and the music buttons (WorkoutMedia knows the cursor at the moment of the press). The app's own
   button sends `TAP {setId, source: 'app'}`, then `LOG {setId, source: 'app'}` (3.0.1).
 - The phone maps a v2 watch's `start` to `TAP`, so a v2 watch keeps its two presses.
 - The 2 s guard stays as a second layer, the same in JS and Java. No real set takes less than 2 s. 3.0.1 adds the start and set guards of §2.6 for the card and the app.
@@ -464,6 +468,11 @@ rest edit the logged set. The GO screen after a rest is phase `rest`, so it need
     for `start` / `finish`, row 3b of the log path), with the same constants. The `presses` cases of
     `liveView.json` run on both sides. The app's button is dimmed while a guard holds (`screen.ts`
     `guardUntil`, `aria-disabled`); a guarded card press changes nothing and does not vibrate (§4.7).
+- **The watch's own guards (D38).** The watch measures the same two guards on its own screen before it
+  sends anything: done is refused while the set on screen has run less than 3 s, a start from REST or GO
+  (and the menu's "already done") less than 2 s after the log on screen; a refused press gives the nope
+  haptic and sends nothing (§2.8). With sync v4 its commands carry `wg: 1` and the phone skips its own
+  guards for them, so a press the screen accepted is never refused after a slow link (V3-CONTRACTS §15).
 - `UNDO_LIMIT` stays 30. The app names each undo and its source (§3.10): "↶ ביטול · סט 3 נרשם מההתראה".
 - **Native undo** (the watch menu, the DONE card; 3.0.1: the REST / GO card has no `↶`) applies the same
   resume rule in `WorkoutMirror`.
@@ -475,7 +484,7 @@ rest edit the logged set. The GO screen after a rest is phase `rest`, so it need
 
 | How the set was logged | `startedAt` | Why |
 |---|---|---|
-| explicitly started (WORKING: holds, LAP on the watch, v2 watch START) | `phaseStartedAt` of the working phase | known exactly |
+| explicitly started (WORKING: holds, START or LAP on the watch (D38), v2 watch START) | `phaseStartedAt` of the working phase | known exactly |
 | LOG in GO: phase `ready`, or `rest` with `at ≥ restEndsAt` | `max(goAt, at − 90 s)` | the set began after GO; 90 s (`SET_WINDOW_MAX_SEC`) bounds a late start |
 | LOG while the rest was still counting (rest cut short) | `max(restStartedAt, at − 45 s)` | unknown; 45 s (`EARLY_SET_EST_SEC`) is a typical set |
 
@@ -487,8 +496,8 @@ A lap is still **one set plus the rest after it**. The boundary between lap N an
 
 1. the watch's **local rest countdown reaching 0** (the GO moment; `rl` from the last `state`);
 2. a `state` that shows the next set **already logged while its rest was still counting** (rest cut short),
-   or the watch's own START in REST (which sends `log`);
-3. an explicit start into WORKING: a hold, LAP in REST (the Garmin rhythm), or a v2 START;
+   or the watch menu's "Set N already done" in REST (which sends `log`);
+3. an explicit start into WORKING: a hold, START or LAP in REST (D38), or a v2 START;
 4. a `state` entering `ready` on a new `sk` after a skip or jump.
 
 Rules:
@@ -509,45 +518,167 @@ Rules:
 | `ot` | `1`? | **One tap.** The v3 button map below. Absent: the v2 map |
 | `mm` | string? | Station memo of the cursor set, sent in REST · next exercise **and in GO · intro**, at most 24 characters, cut at a word boundary |
 | `pr` | `1`? | The set just logged is a record. The watch shows "שיא" / "PR" under the countdown |
-| `nr` | number? | Rest states only: the reps of the GO target (`goValues`, §2.5), so the watch can switch from REST to GO locally and show what START would log |
+| `nr` | number? | Rest states only: the reps of the GO target (`goValues`, §2.5), so the watch can switch from REST to GO locally and show the GO target |
 | `gn` | number? | Rest states only: the set number of the logged set, for "סט 2 · נרשמו 8" |
 
 The v2 keys keep their meaning: in rest, `r` is the logged set's reps and `w` is the cursor set's load.
 
 **New watch → phone commands**, sent only when the last `state` had `ot`:
-- `{t:'cmd', c:'log', rv, sk}`: LOG for the set that `sk` names. The phone turns `sk` into the set id through
-  the plan, so a log that waited behind a heart-rate batch (up to 8 s, V3 §5.1) is a no-op if the set was
-  logged meanwhile on the phone (§2.5 row 2).
+- `{t:'cmd', c:'start', rv, sk}`: START, a tap or LAP outside a set (D38) → `TAP` in `ready` / `rest`. A
+  3.0.x phone ignores `sk`.
+- `{t:'cmd', c:'log', rv, sk}`: LOG for the set that `sk` names: done in WORKING, and the menu's "Set N
+  already done" in READY, GO and REST (the one-step start + log). The phone turns `sk` into the set id
+  through the plan, so a log that waited behind a heart-rate batch (up to 8 s, V3 §5.1) is a no-op if the
+  set was logged meanwhile on the phone (§2.5 row 2). A done on a set whose `sk` the watch does not know
+  (it started the set on a rest it only predicted, below) goes as `finish` without `sk`, which a 3.0.x
+  phone applies only in `working`.
 - `{t:'cmd', c:'nreps', v, rv, sk}`: the absolute reps of the GO target → `SET_NEXT {reps: v, setId}`.
-- `start`, `finish`, `reps` and `undo` keep their v2 meaning.
+- `finish`, `reps` and `undo` keep their v2 meaning; `skip` is End rest.
+- Sync v4 (V3-CONTRACTS §15) carries the same presses as entries of one acknowledged list (`cs`), each
+  bound to the set the watch showed and back-dated to the press. Its pure watch modules and the phone's
+  reference resolution landed with D38; the wiring is wave 2. Rows below marked **(v4)** need it on both
+  sides; until then every phone gets the 3.0.x column (§2.8.5).
 
-**Watch button map with `ot`** (manual pace):
+**The watch press table (D38).** It covers the epix 2 Pro (51, 47 and 42 mm). `sk` is the stepKey of the
+cursor set the watch is showing.
 
-| Button | REST (watch countdown running) | GO (countdown at 0, or phase `ready`) | WORKING (a set or a hold) | DONE |
-|---|---|---|---|---|
-| START (the one-press path) | `log` (rest cut short) | `log`. **Except** the workout's first set (`ph = ready` and `sd = 0`): `start`, the way Garmin's START begins an activity | `finish` | confirm end (as today, `pressStart` → `confirmEnd`) |
-| BACK / LAP, short (the Garmin rhythm) | `start`: LAP in a rest means "start the next set" | `start` | `finish`: LAP in a set means "end the set" | nothing; shows "ביטול: החזקת BACK" / "Undo: hold BACK" for 2 s |
-| UP / DOWN | `reps` ±1 of the **logged** set (absolute); the screen says "סט 2 · נרשמו 7" | `nreps` ±1 of the **GO target** (absolute, with `sk`); the screen says "סט 3/4 · 80×7" | hold: `hold` per V3 §5.4 | — |
-| long BACK | menu; its first item is "ביטול סט אחרון" / "Undo last set" → `undo` | same | same | same |
+| Button | What it is |
+|---|---|
+| START | Top right, or a tap on the screen (`MainDelegate.onSelect`) |
+| LAP | BACK pressed briefly (`B_LAP`) |
+| UP | Middle left, acts on release |
+| DOWN | Bottom left |
+| MENU | Long BACK (`B_LONG_BACK`), long UP (`onMenu`) or a long touch (`onHold`), all through `Session.openMenu` |
 
-- **Why both buttons.** In Garmin's Strength activity, LAP ends a set and LAP again ends the rest [reported].
-  Mapping LAP to `start` / `finish` keeps that rhythm exactly: two presses per set, each set logged once,
-  and an exact set start time (§2.7). START gives the one-press path. With v2's BACK = undo, the Garmin
-  rhythm would undo two sets per set. With LAP = log it would log two sets per set. So neither short press
-  undoes anything, and undo moves to the menu.
-- **After START (`log`)** the watch shows "✓ נרשם" / "✓ Logged" over the GO screen, and ignores START and
-  LAP until a `state` with a newer `rv` arrives, or 8 s pass (then it asks for the state, as today).
-- **After LAP (`start`)** it shows WORKING at once, as v2 does for START.
-- **First-run hint**, shown once (watch storage key `otHint`), on the first `state` with `ot`:
+| Haptic | Pattern |
+|---|---|
+| start | 1 tick (60 %, 60 ms) |
+| done | 2 ticks (60 / 60, gap 90, 60 / 60) |
+| nope | 3 weak ticks (25 / 30, gaps 60) |
+| edit | `tap()` (40 / 40) |
+| override | 350 ms at 70 % |
+
+Every haptic follows the watch's vibration setting. Every press redraws in the same frame
+(`WatchUi.requestUpdate` in the key handler), and the haptic plays before anything is sent.
+
+**2.8.1 Manual pace (`ot`, no `au`).**
+
+| Screen (phase) | START or tap | LAP (BACK short) | UP | DOWN | MENU |
+|---|---|---|---|---|---|
+| **READY**: before the first set | **Start set N**: `start {sk}`. WORKING at once, timer from 0. Haptic: start. No guard | Same as START | Next reps +1: `nreps {sk, v}`. Haptic: edit | Next reps −1 (`nreps`). Haptic: edit | Menu (§2.8.3) |
+| **REST**, countdown running | **Start set N early**: `start {sk}`. WORKING at once. Haptic: start. **Guard:** nope for the first 2 s after the log on screen | Same as START | Logged set's reps +1: `reps {sk, v}` (the phone applies it to the logged set of cursor `sk`). Haptic: edit | Logged set's reps −1 (`reps`). Haptic: edit | Menu |
+| **GO**: REST with the countdown at 0 (overtime) | **Start set N**: `start {sk}`. WORKING at once. Haptic: start. **Guard:** 2 s after the log (reachable only with a rest under 2 s, such as a 0 s superset rest) | Same as START | Next reps +1 (`nreps`) | Next reps −1 (`nreps`) | Menu |
+| **WORKING** | **Done**: `log {sk}`. At once: the rest after it, the toast "סט 3 בוצע" / "Set 3 done", sets done + 1; the last set: DONE at once. Haptic: done. **Guard:** nope while the set on screen has run less than 3 s; the START label shows "בוצע" / "Done" dimmed meanwhile | Same as START | nothing | nothing | Menu |
+| **DONE** | "לסיים ולשמור את האימון?" / "End and save the workout?" (`A_CONFIRM_END`); nothing is sent until it is confirmed | The hint "ביטול: החזקת BACK" / "Undo: hold BACK" for 2 s | nothing | nothing | Menu |
+| **IDLE**: no workout on the phone | Sends a hello (asks the phone again) | Passed on: leaves the app | nothing | nothing | nothing |
+| **HINT**: the first-run hint (`otHint2`) | Closes the hint, **and** acts as on the screen below | Same as START | As on the screen below | As on the screen below | Menu |
+| **UPDATE**: protocol mismatch | Sends a hello | Leaves the app | nothing | nothing | nothing |
+
+- **While an undo waits for the phone** ("ביטול..." / "Undoing...", at most 10 s), START, LAP, UP and DOWN
+  give nope with that toast and change nothing. MENU still opens.
+- **When the link holds only presses** (the phone gone for a while), START, LAP, "already done", End rest,
+  End workout and Undo give nope with "אין חיבור לטלפון" / "Phone not connected". (v4: the limit is 16
+  presses not yet acknowledged.)
+- **The rest after a done.** The watch shows it at once. Until a phone state names it, the countdown reads
+  "--" and the next-set line "הסט הבא" / "Next set" (the "degraded" rest). (v4: the phone's `nn` preview
+  gives the next set, its number and the countdown at once, and the degraded rest is left for a link down
+  beyond one cycle; a start and done made on it go with `sk` −1, which the phone applies only to a start in
+  `ready` / `rest` and a log in `working`.)
+- **"Set 0" never shows.** A set the watch only guessed has no number: "Set done", "Cancel set".
+
+**2.8.2 What the screen shows right after each press.**
+
+| From | Press | Screen at once | What the phone's answer changes |
+|---|---|---|---|
+| READY, REST or GO | START | WORKING, set N, 0:00, the GO target's reps (`nr`); a timed set its seconds | Nothing when it agrees. 3.0.x: the set clock re-bases on the phone's WORKING. (v4: the time base slews by at most 100 ms a second) |
+| WORKING (≥ 3 s) | START | REST: "Set N done", the logged reps (the current `r`), the countdown "--" and "Next set". (v4: the next set from `nn`, the countdown `rl` from the press) | The phone's REST fills in the next set and the countdown, with no buzz. A record badge (`pr`) can appear |
+| WORKING, the last set | START | the degraded REST until the phone's DONE (about 1–3 s). (v4: DONE at once) | DONE |
+| REST | UP or DOWN | the logged reps ± 1 | Nothing |
+| READY or GO | UP or DOWN | the next reps ± 1 | Nothing |
+| Any | menu "Undo last set" or "Cancel set N" | unchanged, the toast "ביטול..." / "Undoing..." | The undone state, then `tap()` and "בוטל" / "Undone"; or nope and "לא בוטל" / "Not undone" |
+
+For 8 s after a start or a done the watch ignores phone states that predate the press (the **expectation
+guard**: READY / REST of the same set after a start; READY / REST / WORKING of the same set after a done;
+the same set means the same `sk`, or the same set and exercise numbers while `sk` is unknown). Ignored
+states still count as contact. At 8 s the watch sends one hello. A later state that still contradicts the
+press wins, with the **override** haptic and the toast "בטלפון: <phase>" / "Phone: <phase>". (v4: the
+override fires only when the phone acknowledged a watch start, done or skip and its state disagrees in
+phase, set or sets done, for example when the card did something first or the plan was edited.)
+
+**2.8.3 The menu (MENU), manual pace.** Items in order, only those that apply. Each item is **checked again
+when it is chosen**; a stale item gives nope and "לא עכשיו" / "Not now".
+
+| Screen | Items |
+|---|---|
+| READY or GO | **"סט 3 כבר בוצע" / "Set 3 already done"**: `log {sk}`, the one-step start + log; at once the rest after it, haptic done; guard 2 s after the last log. Then End workout, Exit app (with its existing variants) |
+| REST | "ביטול סט אחרון" / "Undo last set" (`undo`; not predicted). Then **Set N already done** (as above), End rest (`skip {sk}`; haptic edit), End workout, Exit app |
+| WORKING | **"ביטול סט 3" / "Cancel set 3"**: `undo`, not predicted (v4: `undo {sk, x:'s'}`, which undoes only that set's start). Then End workout, Exit app |
+| DONE | Undo last set (as in REST), End workout (confirm), Exit app |
+
+"Set N already done" is not offered on a timed set (its log from a rest only starts the hold) nor while
+the watch does not know the cursor set (the degraded rest).
+
+**2.8.4 Auto pace (`au`, stretching): the map does not change.**
+
+| Screen (phase) | START | LAP | UP | DOWN | MENU |
+|---|---|---|---|---|---|
+| READY | Start the first hold (`start`) | Undo | nothing | Start (skip the countdown) | Menu |
+| WORKING (a hold) | Pause or resume | Undo | +10 s (`hold {v, sk, ph}`) | Skip: end the hold (`finish`) | Menu |
+| REST (countdown) | Pause or resume | Undo | +10 s | Skip: start the next hold | Menu |
+| DONE | As in manual DONE | As in manual DONE | nothing | nothing | Menu |
+
+(v4: `pause`, `resume`, `hold`, `ae`, `as` and the skip travel in the `cs` list and are back-dated;
+AutoEdge's own resend is off. The buttons do not change.)
+
+**2.8.5 With a 3.0.x phone (its states have no `cy`): what every phone gets until sync v4.**
+
+| Screen | Press | Difference from §2.8.1 |
+|---|---|---|
+| READY, REST or GO | START or LAP | the legacy `start` (with `sk`, which the phone ignores); the same prediction |
+| WORKING | START or LAP | the legacy `log {sk}` (or `finish` when `sk` is unknown). The prediction is the degraded REST until the phone's state arrives in about 1–3 s. No "Logged" lock: START works at once |
+| Any | the phone's answer | the expectation guard (8 s), then the phone wins with the override haptic |
+| WORKING | MENU | "Cancel set N" sends the plain `undo` |
+| REST or DONE | MENU, Undo | the plain `undo`, not predicted; a plain undo that timed out is not sent again (a second copy would undo a second step) |
+| All | timers | counted from receipt; a phone with the N1 link stamps them at send, a 3.0.1 phone when it builds the state |
+
+The watch link sends the next message as soon as one is out. A start, log, finish, skip or end that fails
+is sent again after 0.7, 1.4 and 2.8 s, then every 5 s, for up to 30 s, and is never dropped to make room;
+a log or finish goes out at least 2.2 s after the last start or log the phone received, so the phone's 2 s
+guards cannot drop it. A hello waits behind a press and replaces a queued hello. Heart-rate batches keep
+5 s clear of a press (`HR_QUIET_MS`).
+
+**2.8.6 Without `ot`** (a v2 phone) the v2 map stays: START starts, finishes or confirms the end, BACK
+(LAP) undoes, UP / DOWN fix the logged reps in REST. The guards and haptics of §2.8.1 apply to START.
+
+**2.8.7 What changed from 3.0.1 (D38).**
+
+| Button and screen | 3.0.1 | Now |
+|---|---|---|
+| START in REST or GO | logs set N in one press and jumps to the next rest | starts set N |
+| START in WORKING | `finish`; the screen waited for the phone | done (`log {sk}`); the next rest shows at once |
+| LAP in REST or GO | start | start (unchanged) |
+| LAP in WORKING | `finish`, waiting for the phone | done at once (same as START) |
+| The one-press log | START | the menu: "Set N already done" |
+| Bounce protection | START debounce 1 s, then an 8 s "✓ Logged" lock | guards on the screen's own times (3 s for done, 2 s for start) with the nope haptic, and no lock |
+| Feedback | a redraw on the next 250 ms tick; no vibration on START, LAP, UP or DOWN | a redraw in the same frame; a haptic per action |
+
+- **Why both buttons.** In Garmin's Strength activity, LAP ends a set and LAP again ends the rest
+  [reported]. LAP keeps that rhythm (start, done), START does the same, so either button works, neither
+  short press undoes anything, and undo stays in the menu. Every set started on the watch has an exact
+  start time (§2.7).
+- **First-run hint**, shown once (watch storage key `otHint2`, so a watch that saw the 3.0.x hint sees the
+  new map once), on the first `state` with `ot`:
 
   | he | en |
   |---|---|
-  | START = סט בוצע | START = set done |
-  | LAP = התחלה / סיום סט | LAP = start / end set |
-  | החזקת BACK = ביטול | Hold BACK = undo |
+  | START = התחלה / בוצע | START = start / done |
+  | LAP = התחלה / בוצע | LAP = start / done |
+  | החזקת BACK = תפריט | Hold BACK = menu |
+  | החזקת UP = תפריט | Hold UP = menu |
 
-- **Without `ot`** (a v3 watch with a v2 phone) the v2 map stays: START starts and finishes, BACK undoes.
-- Auto pace (V3 §9.6) keeps its own map.
+- Code: `ButtonMap.mc` (the map, every cell in `tools/button-map.test.mjs`), `MenuModel.mc` (the menu and
+  the START label, `tools/menu-model.test.mjs`), `Session.mc` and `Link.mc` (run as JavaScript by
+  `tools/session.test.mjs` and `tools/link.test.mjs`), `Feedback.mc` (the haptics).
 
 **Watch screens.** The UI strings follow the watch's own language (`resources-heb`); the exercise names
 follow `watchLanguage` (English by default until D15, P4). The set is always "סט 3/4" / "Set 3/4", and the
@@ -558,8 +689,8 @@ load is the compact "80×8", the same as the card's collapsed hero.
 | REST | big "1:23"; "הבא: סט 3/4 · 80×8"; "סט 2 · נרשמו 8"; memo line | big "1:23"; "Next: Set 3/4 · 80x8"; "Set 2 · 8 logged"; memo line | none |
 | REST · last 10 | digits turn yellow (the watch keeps its yellow accent, 3.0.1) | same | **none** (exactly one buzz per rest) |
 | GO | "עכשיו"; "סט 3/4 · 80×8"; memo line on the first set of an exercise; small "עברו 0:42" when late | "NOW"; "Set 3/4 · 80x8"; memo; "+0:42" | **1 long** at the rest end, only while the watch app is open (route NONE, §4.10) |
-| GO, just logged | "✓ נרשם" | "✓ Logged" | none |
-| WORKING (a set, from LAP) | "0:23"; "סט 3/4 · 80×8" | "0:23"; "Set 3/4 · 80x8" | none |
+| REST, just done (D38), until a phone state names the rest | the toast "סט 2 בוצע"; "--" for the countdown; "הסט הבא" | the toast "Set 2 done"; "--"; "Next set" | the done haptic (§2.8) |
+| WORKING (a set, from START or LAP) | "0:23"; "סט 3/4 · 80×8"; the START label "בוצע", dimmed for the first 3 s | "0:23"; "Set 3/4 · 80x8"; "Done", dimmed for 3 s | the start haptic (§2.8) |
 | WORKING (hold) | "0:23"; "החזקה 2/3" | "0:23"; "Hold 2/3" | per V3 §9.5 |
 | logged, record | "שיא" under the countdown for the whole rest | "PR" | none |
 | DONE | "הושלם · 32 סטים" | "Done · 32 sets" | as today |
@@ -2293,7 +2424,7 @@ These go in the Settings page (owner: Settings / APP). The keys are in `core/typ
 | AC-U12 | `WorkoutSessionTest`: ten `repostCard()` ticks send no Garmin message, leave `rv` unchanged, arm no alarm and touch no media | NATIVE |
 | AC-U13 | `WorkoutSessionTest`: the stale path and every native-save trigger keep plan, snapshot and queue; only a JS acknowledgement clears them; `pressGate` stale → `PRESS_SAVE`; 3.0.1: `[שמירה]` within 2 s of the last log saves nothing (the save guard of §2.6) | NATIVE |
 | AC-U14 | `controller.test.ts`: Replace then undo restores the original exercise id for the unlogged sets; Later then undo restores the order; the undo button picks the newest of the two stacks | APP |
-| AC-U15 | Watch `ButtonMap.cmd(button, phase, countdownOver, sd, ot)` as a pure Monkey C function with `(:test)` cases for every cell of §2.8, including the first-set START and the LAP rhythm. If the CI SDK cannot run Monkey C tests, D13 covers it | NATIVE (watch) |
+| AC-U15 | Watch `ButtonMap.cmd(button, phase, countdownOver, ot, au)` (D38 dropped `sd`) as a pure Monkey C function with `(:test)` cases for every cell of §2.8, including START and LAP as start, then done, and the LAP rhythm. If the CI SDK cannot run Monkey C tests, D13 covers it | NATIVE (watch) |
 
 ### 5.2 Emulator pipeline (`notification-shots.yml` + `NotificationShotsTest.java`)
 
