@@ -689,4 +689,101 @@ public class WorkoutSessionTest {
         // the undo with an id keeps its own 2 s guard (DONE's "undo last set", the app, the watch)
         assertEquals(0, queued(WorkoutMirror.C_UNDO));
     }
+
+    // ---- watch sync v4 (D38, design §5.4-5.6) --------------------------------------------------
+
+    static final long DEVICE = 42L;
+
+    /** A v4 batch from run {@code ws}, sent at watch time {@code t0}. */
+    static WorkoutWatch.Message batch(long ws, long t0, String sid, Object[]... cs) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("t", "cmd");
+        m.put("p", 1);
+        m.put("ws", ws);
+        m.put("t0", t0);
+        m.put("rv", 1);
+        m.put("sid", sid);
+        List<Object> list = new ArrayList<>();
+        for (Object[] e : cs) list.add(java.util.Arrays.asList(e));
+        m.put("cs", list);
+        return WorkoutWatch.parse(m);
+    }
+
+    @Test
+    public void aWatchBatchIsAppliedBackDatedUnderOneRefresh() throws Exception {
+        start("s1"); // plan started at T0 - 60 s; READY s1-1 (sk 0)
+        int watches = h.watch.size();
+        long R = h.now + 5_000L;
+        h.now = R;
+        // pressed 2 s before it was sent (pl 8 000, t0 10 000): pt = the same moment on the phone's clock
+        long pt = R - 2_000L - (T0 - 60_000L);
+        WatchSync.Result r = WorkoutSession.pressWatchBatch(null, DEVICE, batch(9, 10_000, "s1", new Object[] {1, "log", 0, 0, pt, "", 8_000}, new Object[] {2, "reps", 1, 6, pt + 1_000, "", 9_000}), R);
+        assertNotNull(r);
+        assertEquals(2, r.commands.size());
+        assertEquals(R - 2_000L, r.commands.get(0).at);
+        assertTrue(r.commands.get(0).wg);
+        assertEquals(2, r.ack.lastQ);
+        assertEquals(1, h.watch.size() - watches); // one refresh for the batch
+        assertEquals("rest", h.watch.get(h.watch.size() - 1).get("ph"));
+        assertEquals(2, h.emitted);
+        // the queue keeps wg; the ack is persisted for the device and read without the lock
+        JSONArray q = new JSONArray(h.prefs.getString("queue", "[]"));
+        assertEquals(1, q.getJSONObject(0).getInt("wg"));
+        assertEquals(r.ack, WorkoutSession.watchAck(null, DEVICE));
+        assertNotNull(h.prefs.getString("watchAck." + DEVICE, null));
+        WorkoutSession.resetForTest(); // a new process
+        assertEquals(r.ack, WorkoutSession.watchAck(null, DEVICE));
+        assertNull(WorkoutSession.watchAck(null, DEVICE + 1));
+    }
+
+    @Test
+    public void aBatchWithNothingNewStillUpdatesTheAckButDoesNotRefresh() throws Exception {
+        start("s1");
+        WorkoutWatch.Message msg = batch(9, 10_000, "s1", new Object[] {1, "log", 1, 0, 70_000, "", 8_000}); // s1-2: not the cursor
+        int watches = h.watch.size();
+        WatchSync.Result r = WorkoutSession.pressWatchBatch(null, DEVICE, msg, h.now);
+        assertTrue(r.commands.isEmpty());
+        assertFalse(r.entries.get(0).applied);
+        assertEquals(1, WorkoutSession.watchAck(null, DEVICE).lastQ);
+        assertEquals(watches, h.watch.size()); // GarminLink's forced reply answers it
+        assertEquals(0, h.emitted);
+    }
+
+    @Test
+    public void noSessionToApplyTo_rejectsTheBatchAndAcknowledgesIt() throws Exception {
+        WatchSync.Result r = WorkoutSession.pressWatchBatch(null, DEVICE, batch(9, 10_000, "s1", new Object[] {1, "start", 0, 0, 70_000, "", 8_000}), h.now);
+        assertTrue(r.commands.isEmpty());
+        assertEquals(1, r.ack.lastQ);
+        start("s1");
+        h.now += WorkoutSession.STALE_SESSION_MS + 1; // nobody touched it for 3 h: saved natively, not revived
+        r = WorkoutSession.pressWatchBatch(null, DEVICE, batch(9, 11_000, "s1", new Object[] {2, "start", 0, 0, 70_000, "", 8_000}), h.now);
+        assertTrue(r.commands.isEmpty());
+        assertEquals(2, r.ack.lastQ);
+        assertTrue(h.prefs.getBoolean("pendingSave", false));
+        assertNull(WorkoutSession.pressWatchBatch(null, DEVICE, WorkoutWatch.parse(msg("t", "cmd", "p", 1, "c", "start")), h.now));
+    }
+
+    @Test
+    public void anyV4MessageEchoesItsT0AndANewRunResetsTheAck() throws Exception {
+        start("s1");
+        WorkoutSession.pressWatchBatch(null, DEVICE, batch(9, 10_000, "s1", new Object[] {1, "log", 1, 0, 70_000, "", 8_000}), h.now);
+        WorkoutSession.onWatchMessage(null, DEVICE, 9L, 20_000L, h.now + 1_000L);
+        WatchSync.Ack a = WorkoutSession.watchAck(null, DEVICE);
+        assertEquals(1, a.lastQ);
+        assertEquals(Long.valueOf(20_000L), a.echoT0);
+        assertEquals(Long.valueOf(h.now + 1_000L), a.echoAt);
+        WorkoutSession.onWatchMessage(null, DEVICE, null, 30_000L, h.now); // a v3 message: nothing
+        assertEquals(a, WorkoutSession.watchAck(null, DEVICE));
+        WorkoutSession.onWatchMessage(null, DEVICE, 10L, null, h.now + 2_000L); // the watch app restarted
+        a = WorkoutSession.watchAck(null, DEVICE);
+        assertEquals(10, a.ws);
+        assertEquals(0, a.lastQ);
+        assertNull(a.echoT0);
+    }
+
+    static Map<String, Object> msg(Object... kv) {
+        Map<String, Object> m = new HashMap<>();
+        for (int i = 0; i + 1 < kv.length; i += 2) m.put((String) kv[i], kv[i + 1]);
+        return m;
+    }
 }
