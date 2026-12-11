@@ -854,7 +854,7 @@ final class GarminLink {
         if (Boolean.FALSE.equals(installed.get(id))) return;
         Lane lane = laneOf(id);
         // What this device gets (its level, its ack), built now: the content key is of that message.
-        Map<String, Object> msg = outgoing(latest.state, ackFor(latest.state), WorkoutSession.watchAck(app, id), levels.of(id), System.currentTimeMillis());
+        Map<String, Object> msg = outgoingTo(id, latest.state, ackFor(latest.state), WorkoutSession.watchAck(app, id), levels.of(id), System.currentTimeMillis());
         String key = contentKey(msg, WorkoutWatch.anchorsOf(latest.state));
         if (!lane.want(key, force)) return;
         if (++sends == 0) sends = 1;
@@ -915,10 +915,29 @@ final class GarminLink {
         return sid instanceof String ? WatchMetrics.get(app).ackFor((String) sid) : null;
     }
 
+    /**
+     * The level a send to a device uses (pure, GarminLinkTest): the one it told ({@link Levels}),
+     * else {@link WorkoutWatch#SYNC_LEVEL} when an ack is stored for it, since only a v4 message
+     * stores one. The levels live in memory: after the phone's process restarts, a v4 watch keeps
+     * getting {@code cy} instead of dropping to legacy until it speaks.
+     */
+    static Integer sendLevel(Integer known, WatchSync.Ack stored) {
+        return known != null ? known : stored != null ? (Integer) WorkoutWatch.SYNC_LEVEL : null;
+    }
+
     /** The level message {@code m} tells of device {@code deviceId} (pure): a hello sets it, any message with {@code ws} raises it to at least 4. */
     static void noteLevel(Levels levels, long deviceId, WorkoutWatch.Message m) {
         if (m.isHello()) levels.onHello(deviceId, m.av);
         if (m.ws != null) levels.atLeast(deviceId, WorkoutWatch.SYNC_LEVEL);
+    }
+
+    /**
+     * What a send of {@code state} to device {@code id} transmits (pure): {@link #outgoing} at the
+     * level the device gets ({@link #sendLevel}: {@code known}, the level it told, or its stored
+     * ack's) with {@code live}, its WatchAck now.
+     */
+    static Map<String, Object> outgoingTo(long id, Map<String, Object> state, int[] hrAck, WatchSync.Ack live, Integer known, long now) {
+        return outgoing(state, hrAck, live, sendLevel(known, live), now);
     }
 
     /** {@link #outgoing} for a device whose level is not known (no sync keys). */

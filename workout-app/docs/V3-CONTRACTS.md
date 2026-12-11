@@ -828,9 +828,10 @@ Until both sides have wave 2 no phone sends `cy`, so every watch runs the legacy
   watch app level `Proto.APP_LEVEL` goes from 3 to **4** (`WATCH_SYNC_LEVEL`).
 - **The phone keeps a level per device** (`GarminLink.Levels`, wave 1). A hello sets the device's level to
   its `av`; wave 2: any message carrying `ws` sets it to at least 4, so a lost hello does not matter.
-  Levels live in memory: after the phone's process restarts, a v4 watch gets the v3 state until its next
-  message (the keepalive hello comes within 30 s). A message the SDK delivers without a device, with one
-  watch known, counts as that watch's.
+  Levels live in memory. A device with no level yet but a stored `WatchAck` (§15.6; only a v4 message
+  makes one) is sent as level 4 (`GarminLink.sendLevel`): after the phone's process restarts, a v4 watch
+  keeps getting `cy` instead of dropping to legacy until its next message. A hello always decides. A
+  message the SDK delivers without a device, with one watch known, counts as that watch's.
 - The phone sends the v4 keys (§15.3) only to devices at level ≥ 4. For an older device it strips
   `WATCH_V4_KEYS` = `cy aw aq ad tp tw tr ps re pu nn`, and `nd` when the state has no `au` (auto pace
   already sends `nd` to every watch, §14.3), so a 3.0.x watch receives exactly what it did.

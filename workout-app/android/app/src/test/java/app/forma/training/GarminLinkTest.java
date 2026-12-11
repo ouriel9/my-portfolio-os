@@ -537,6 +537,22 @@ public class GarminLinkTest {
     }
 
     @Test
+    public void aWatchWithAStoredAckIsSentV4BeforeItSaysAnything() {
+        // after the phone's process restarts the levels are empty; only a v4 message stores an ack,
+        // so that watch keeps cy instead of dropping to legacy until it speaks
+        WatchSync.Ack stored = new WatchSync.Ack(9, 4, 0, 0, 0, null, null);
+        assertEquals(Integer.valueOf(4), GarminLink.sendLevel(null, stored));
+        assertNull(GarminLink.sendLevel(null, null));
+        assertEquals("a hello decides", Integer.valueOf(3), GarminLink.sendLevel(3, stored));
+        assertEquals(Integer.valueOf(4), GarminLink.sendLevel(4, null));
+        // the send: no level told yet, an ack stored
+        Map<String, Object> idle = GarminLink.outgoingTo(5L, WorkoutWatch.idle(WorkoutMirrorTest.T0, 3), null, stored, null, WorkoutMirrorTest.T0);
+        assertEquals(1, idle.get("cy"));
+        assertEquals(4, idle.get("aq"));
+        assertFalse(GarminLink.outgoingTo(5L, WorkoutWatch.idle(WorkoutMirrorTest.T0, 3), null, null, null, WorkoutMirrorTest.T0).containsKey("cy"));
+    }
+
+    @Test
     public void eachDeviceGetsTheStateAtItsLevel() {
         WorkoutMirror.Plan p = WorkoutMirrorTest.benchCurl(); // startedAt T0 - 600 000
         WorkoutMirror m = WorkoutMirrorTest.started(p);
