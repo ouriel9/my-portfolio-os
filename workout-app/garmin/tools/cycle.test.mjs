@@ -457,6 +457,33 @@ expect(Y.guard(WORKING_B1, C_AE, 200_000, true), G_OK, 'an auto edge is not a pr
   ok(Y.key({ ph: PH_DONE, sk: 9_999, sd: 999 }) < 2 ** 31, 'it stays a 32-bit Number')
 }
 
+// ---- moved: does the phone's state disagree with the screen? (the override, design §8 step 6) ---
+// press-table.md §2: the override only when the phone's state "disagrees in phase, set or sets
+// done". A degraded record does not know its set (sk -1): the phone naming the set is no
+// disagreement, so the owner's sets done offline beyond one cycle do not buzz on reconnect.
+{
+  ok(!Y.moved(REST_B2, REST_B2), 'the same record: not moved')
+  ok(!Y.moved(REST_B1, GO_B1), 'GO and the running rest: not moved')
+  ok(!Y.moved(WORKING_B1, freeze({ ...WORKING_B1, ps: 61_000, r: 9 })), 'other times or reps: not moved')
+  ok(Y.moved(REST_B1, WORKING_B1), 'another phase: moved')
+  ok(Y.moved(REST_B1, freeze({ ...REST_B1, sk: 2 })), 'another set: moved')
+  ok(Y.moved(REST_B1, freeze({ ...REST_B1, sd: 2 })), 'another count: moved')
+  ok(Y.moved(REST_B1, freeze({ ph: PH_DONE, sd: 1 })), 'DONE: moved')
+  ok(!Y.moved(freeze({ ph: PH_DONE, sd: 6 }), freeze({ ph: PH_DONE, sd: 6 })), 'DONE and DONE: not moved')
+  // Offline beyond one cycle (F7): b1 done from the preview, b2 started and done (degraded),
+  // b3 started on "the cursor". The phone, back, applies them all and shows WORKING b3.
+  const p = [entry(C_LOG, 1, { pt: 64_000 }), entry(C_START, 2, { pt: 190_000 }), entry(C_LOG, 2, { pt: 230_000 }), entry(C_START, -1, { pt: 360_000 })]
+  const screen = Y.replay(WORKING_B1, p)
+  expect([screen.ph, screen.sk, screen.sd], [PH_WORKING, -1, 3], '(offline: WORKING on "the cursor", 3 done)')
+  const WORKING_B3_LATE = freeze({ ...WORKING_B3, ps: 360_000 })
+  ok(Y.key(screen) !== Y.key(WORKING_B3_LATE), '(the keys differ: the screen does not know the set)')
+  ok(!Y.moved(screen, WORKING_B3_LATE), 'the phone agrees in phase and count, naming the set: not moved, no override')
+  ok(!Y.moved(WORKING_B3_LATE, screen), '... either way round')
+  ok(Y.moved(screen, freeze({ ...WORKING_B3, sd: 2 })), 'the phone counts one set fewer: moved')
+  ok(Y.moved(screen, freeze({ ...REST_B2, sd: 3 })), 'the phone rests instead: moved')
+  ok(Y.moved(Y.apply(screen, entry(C_LOG, -1, { pt: 400_000 })), freeze({ ...WORKING_B3, sd: 3 })), 'a degraded rest against the phone\'s WORKING: moved')
+}
+
 if (failures.length) {
   for (const f of failures) console.error(`  ✗ ${f}`)
   process.exit(1)

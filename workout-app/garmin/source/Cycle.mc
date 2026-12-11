@@ -20,13 +20,14 @@ import Toybox.Lang;
 //   log from READY or REST ("already done"): start, then done, at the same time; a timed set
 //     only starts (the phone's LOG starts its hold).
 //   reps / nreps: the logged set's reps / the GO target's reps (READY or WORKING: the set's
-//     own). skip ("End rest"): GO now,
-//     while the countdown still runs (the phone ends nothing else).
+//     own). skip ("End rest"): GO now, while the countdown still runs (the phone ends nothing
+//     else).
 //   pause / resume / hold (auto pace): the pause, the shifted times, the new target.
 //   undo, finish and the auto edges are not predicted: the phone's state shows them.
 // Each prediction holds only while its set and phase still match, so replaying the pending
 // presses on a newer phone state (replay) applies each one at most once and never on the
 // wrong set. guard refuses a press that comes too soon after the last one on the screen.
+// moved tells whether the phone's state disagrees with the screen (the override).
 //
 // Plain Monkey C only, like ButtonMap (no `and` / `or` / `has` / `new`, no method calls but
 // Array.add / Array.size, no strings compared). Sync holds the command codes.
@@ -300,5 +301,14 @@ module Cycle {
         var sk = d["sk"];
         var sd = d["sd"];
         return (ph == null ? 0 : ph) * 100000000 + (sk == null ? 0 : sk + 1) * 1000 + (sd == null ? 0 : sd);
+    }
+
+    // Whether record `b` shows the cycle elsewhere than `a`: another phase, set or sets done (the
+    // override when `a` was the prediction of an acknowledged press). A degraded record does not
+    // know its set (sk -1), so another record naming the set does not disagree with it.
+    function moved(a as Dictionary, b as Dictionary) as Boolean {
+        var sa = a["sk"];
+        var sb = b["sk"];
+        return a["ph"] != b["ph"] || a["sd"] != b["sd"] || (sa != sb && sa != -1 && sb != -1);
     }
 }
