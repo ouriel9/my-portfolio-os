@@ -12,6 +12,7 @@ import android.os.SystemClock;
 import com.garmin.android.connectiq.ConnectIQ;
 import com.garmin.android.connectiq.IQApp;
 import com.garmin.android.connectiq.IQDevice;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -61,6 +62,12 @@ final class GarminLink {
      * a lost callback cannot hold the device's next state back).
      */
     static final long SEND_TIMEOUT_MS = 6_000L;
+    /**
+     * A send whose status has not come this long after it went to the SDK is taken to get none, so
+     * it stops holding its place among the statuses owed (well past the 6-8 s a message crossing
+     * another one can take, CIQQA-4866). See {@link Lane#statusOf}.
+     */
+    static final long STATUS_LOST_MS = 20_000L;
     /** A failed send is tried again this many times, this long apart, unless a newer state waits. */
     static final int SEND_RETRIES = 2;
     static final long RETRY_SEND_MS = 500L;
@@ -835,15 +842,29 @@ final class GarminLink {
         lane.begin(token, key, force, SystemClock.elapsedRealtime());
         Map<String, Object> msg = outgoing(latest.state, ackFor(latest.state), System.currentTimeMillis());
         main.postDelayed(() -> onSent(id, token, false), SEND_TIMEOUT_MS);
+        lane.issued(token, SystemClock.elapsedRealtime());
         try {
             ciq.sendMessage(d, appFor(id), msg, (device, a, status) -> {
                 boolean ok = status == ConnectIQ.IQMessageStatus.SUCCESS;
-                if (Looper.myLooper() == Looper.getMainLooper()) onSent(id, token, ok);
-                else main.post(() -> onSent(id, token, ok));
+                if (Looper.myLooper() == Looper.getMainLooper()) onStatus(id, ok);
+                else main.post(() -> onStatus(id, ok));
             });
         } catch (Exception | LinkageError e) {
+            lane.unissued(token); // refused at once: no status will come for it
             onSent(id, token, false);
         }
+    }
+
+    /**
+     * The SDK's status of a send to device {@code id}. The SDK keeps one send listener per device
+     * and app, and the status names no message, so after a timeout the late status of the earlier
+     * send reaches the newer send's listener: it is credited to the oldest send still owed one
+     * ({@link Lane#statusOf}), never to the newer send. Main thread.
+     */
+    private void onStatus(long id, boolean ok) {
+        Lane lane = lanes.get(id);
+        if (lane == null) return; // the SDK started over meanwhile
+        onSent(id, lane.statusOf(SystemClock.elapsedRealtime()), ok);
     }
 
     private Lane laneOf(long id) {
@@ -928,7 +949,8 @@ final class GarminLink {
      * {@link #contentKey} equals the last one delivered is not sent unless forced. A failed send (the
      * SDK's status, or no callback within {@link #SEND_TIMEOUT_MS}) is tried again
      * {@link #SEND_RETRIES} times, {@link #RETRY_SEND_MS} apart, unless a newer state waits, which
-     * then goes instead.
+     * then goes instead. A status is credited to the send it is about ({@link #statusOf}), not to
+     * whichever send is in flight when it comes.
      */
     static final class Lane {
         static final int IDLE = 0;
@@ -955,6 +977,33 @@ final class GarminLink {
         long deliveredAt;
         /** When the heartbeat last asked for a send to this device (0 = never). */
         long beatAt;
+        /**
+         * Transmits handed to the SDK whose status has not come yet, oldest first: {token, when}.
+         * The SDK keeps one send listener per device and app and its status names no message, so
+         * a status belongs to the oldest of these (the SDK sends to a device in order).
+         */
+        final ArrayDeque<long[]> owed = new ArrayDeque<>();
+
+        /** Transmit {@code token} went to the SDK at {@code now}: a status is owed for it. */
+        void issued(int token, long now) {
+            owed.addLast(new long[] {token, now});
+        }
+
+        /** The SDK refused transmit {@code token} at once (it threw): no status will come for it. */
+        void unissued(int token) {
+            owed.removeIf(e -> e[0] == token);
+        }
+
+        /**
+         * The transmit a status that just came is about (0 = none owed): the oldest one owed a
+         * status, once those owed for longer than {@link #STATUS_LOST_MS} are given up. The caller
+         * ends it ({@link #end}); a late status of a transmit that already ended changes nothing.
+         */
+        int statusOf(long now) {
+            while (!owed.isEmpty() && now - owed.peekFirst()[1] > STATUS_LOST_MS) owed.pollFirst();
+            long[] e = owed.pollFirst();
+            return e != null ? (int) e[0] : 0;
+        }
 
         /**
          * A send of a state with content {@code key} is asked for. True: transmit now
@@ -1020,11 +1069,12 @@ final class GarminLink {
             return f;
         }
 
-        /** The device went away: the send in flight will not complete, and nothing waits for it. */
+        /** The device went away: its send in flight will not complete, nothing waits, no status is owed. */
         void drop() {
             flight = 0;
             retryOf = 0;
             retries = 0;
+            owed.clear();
         }
     }
 

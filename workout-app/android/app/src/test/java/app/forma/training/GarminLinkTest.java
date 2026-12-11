@@ -234,6 +234,66 @@ public class GarminLinkTest {
         assertEquals(GarminLink.Lane.IDLE, lane.end(1, false, 500L));
     }
 
+    /**
+     * The SDK keeps one send listener per device and app, and its status broadcast names no
+     * message: after a timeout, the late status of the send that timed out reaches the listener
+     * of the send after it. Each status is the oldest owed send's, so a late success never marks
+     * a newer state delivered, and that state's own failure is still retried.
+     */
+    @Test
+    public void aLateStatusOfASendThatTimedOutIsNotCreditedToTheNextOne() {
+        GarminLink.Lane lane = new GarminLink.Lane();
+        lane.begin(1, "A", false, 0L);
+        lane.issued(1, 0L);
+        assertFalse(lane.want("B", false)); // B waits behind 1
+        assertEquals("the timer ends 1: B goes", GarminLink.Lane.SEND, lane.end(1, false, GarminLink.SEND_TIMEOUT_MS));
+        lane.takeForce();
+        lane.begin(2, "B", false, GarminLink.SEND_TIMEOUT_MS);
+        lane.issued(2, GarminLink.SEND_TIMEOUT_MS);
+        // 1's success comes now, on 2's listener: it is 1's, which already ended
+        int first = lane.statusOf(7_000L);
+        assertEquals(1, first);
+        assertEquals(GarminLink.Lane.IDLE, lane.end(first, true, 7_000L));
+        assertNotEquals("B is not delivered yet", "B", lane.deliveredKey);
+        assertEquals("2 is still in flight", 2, lane.flight);
+        // 2's own failure is 2's: retried
+        int second = lane.statusOf(8_000L);
+        assertEquals(2, second);
+        assertEquals(GarminLink.Lane.RETRY, lane.end(second, false, 8_000L));
+        assertTrue(lane.retryDue(2));
+        assertEquals("nothing owed any more", 0, lane.statusOf(8_100L));
+    }
+
+    @Test
+    public void aStatusThatNeverCameNoLongerHoldsItsPlace() {
+        GarminLink.Lane lane = new GarminLink.Lane();
+        lane.begin(1, "A", false, 10_000L);
+        lane.issued(1, 10_000L);
+        assertEquals(GarminLink.Lane.RETRY, lane.end(1, false, 10_000L + GarminLink.SEND_TIMEOUT_MS));
+        // 1's status never comes; a send long after is not taken for it
+        lane.takeForce();
+        long later = 10_000L + GarminLink.STATUS_LOST_MS + 1;
+        lane.begin(2, "A", false, later);
+        lane.issued(2, later);
+        int s = lane.statusOf(later + 300L);
+        assertEquals(2, s);
+        assertEquals(GarminLink.Lane.IDLE, lane.end(s, true, later + 300L));
+        assertEquals("A", lane.deliveredKey);
+        // a send the SDK refused at once (it threw) is owed nothing
+        lane.begin(3, "C", false, later + 1_000L);
+        lane.issued(3, later + 1_000L);
+        lane.unissued(3);
+        assertEquals(0, lane.statusOf(later + 1_100L));
+        // a device that went away is owed no status
+        lane.end(3, false, later + 1_000L);
+        lane.takeForce();
+        lane.begin(4, "C", false, later + 2_000L);
+        lane.issued(4, later + 2_000L);
+        lane.drop();
+        assertEquals(0, lane.statusOf(later + 2_500L));
+        assertTrue(GarminLink.STATUS_LOST_MS > GarminLink.SEND_TIMEOUT_MS);
+    }
+
     @Test
     public void theMessageSentIsStampedAtTheSendAndCarriesTheAck() {
         WorkoutMirror.Plan p = WorkoutMirrorTest.benchCurl();
