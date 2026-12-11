@@ -514,4 +514,115 @@ public class WorkoutWatchTest {
         assertEquals(Integer.valueOf(3), WorkoutWatch.parse(msg("t", "hello", "p", 1, "av", 3)).av);
         assertNull(WorkoutWatch.parse(msg("t", "hello", "p", 1)).av); // a v2 watch app
     }
+
+    // ---- N1: times stamped when the message goes out --------------------------------------------
+
+    /** The clock keys a later send recomputes; every other key must stay as built. */
+    static final String[] CLOCK_KEYS = {"ts", "el", "rl", "wt"};
+
+    static void assertStampedLikeAFreshState(Map<String, Object> built, Map<String, Object> fresh, long sentAt) {
+        Map<String, Object> sent = new java.util.LinkedHashMap<>(built);
+        WorkoutWatch.stamp(sent, WorkoutWatch.anchorsOf(built), sentAt);
+        assertEquals("stamping adds no key and drops none", built.keySet(), sent.keySet());
+        for (String k : sent.keySet()) {
+            boolean clock = Arrays.asList(CLOCK_KEYS).contains(k);
+            assertEquals(k, clock ? fresh.get(k) : built.get(k), sent.get(k));
+            if (clock) assertTrue(k, sent.get(k) instanceof Integer);
+        }
+    }
+
+    @Test
+    public void aRestStateWaitingSevenSecondsIsStampedAtItsSend() {
+        WorkoutMirror.Plan p = WorkoutMirrorTest.benchCurl();
+        WorkoutMirror m = WorkoutMirrorTest.started(p);
+        m.press(WorkoutMirror.C_START, null, T0, WorkoutMirror.SRC_WATCH);
+        m.press(WorkoutMirror.C_FINISH, null, T0 + 30_000, WorkoutMirror.SRC_WATCH);
+        Map<String, Object> built = WorkoutWatch.state(p, m.state(), T0 + 60_000, 7);
+        assertEquals(90, built.get("rl"));
+        long sentAt = T0 + 67_400;
+        Map<String, Object> fresh = WorkoutWatch.state(p, m.state(), sentAt, 7);
+        assertEquals("the rest the watch counts down from is 7 s shorter", 83, fresh.get("rl"));
+        assertStampedLikeAFreshState(built, fresh, sentAt);
+    }
+
+    @Test
+    public void aWorkingStateCountsTheSetFromItsStartAtTheSend() {
+        WorkoutMirror.Plan p = WorkoutMirrorTest.benchCurl();
+        WorkoutMirror m = WorkoutMirrorTest.started(p);
+        m.press(WorkoutMirror.C_START, null, T0, WorkoutMirror.SRC_WATCH);
+        Map<String, Object> built = WorkoutWatch.state(p, m.state(), T0 + 10_900, 3);
+        assertEquals(10, built.get("el"));
+        Map<String, Object> fresh = WorkoutWatch.state(p, m.state(), T0 + 13_100, 3);
+        assertEquals(13, fresh.get("el"));
+        assertFalse(built.containsKey("rl"));
+        assertStampedLikeAFreshState(built, fresh, T0 + 13_100);
+    }
+
+    @Test
+    public void aPausedAutoPaceStateStaysFrozenAtThePauseWhenStamped() {
+        WorkoutMirror m = WorkoutAutoPaceTest.holding();
+        WorkoutAutoPaceTest.press(m, WorkoutMirror.C_AUTO_END, null, "a1", T0 + 31_000L);
+        WorkoutAutoPaceTest.press(m, WorkoutMirror.C_PAUSE, null, null, T0 + 35_000L);
+        Map<String, Object> built = WorkoutWatch.state(m.plan(), m.state(), T0 + 40_000L, 6);
+        Map<String, Object> fresh = WorkoutWatch.state(m.plan(), m.state(), T0 + 80_000L, 6);
+        assertEquals(6, fresh.get("rl"));
+        assertEquals(4, fresh.get("el"));
+        assertStampedLikeAFreshState(built, fresh, T0 + 80_000L);
+    }
+
+    @Test
+    public void anIdleStateHasNoAnchorsAndOnlyItsSendTimeMoves() {
+        Map<String, Object> idle = WorkoutWatch.idle(T0, 4, "s1", "save");
+        assertNull(WorkoutWatch.anchorsOf(idle));
+        Map<String, Object> sent = new java.util.LinkedHashMap<>(idle);
+        WorkoutWatch.stamp(sent, null, T0 + 9_000);
+        assertEquals((int) ((T0 + 9_000) / 1000), sent.get("ts"));
+        sent.put("ts", idle.get("ts"));
+        assertEquals(idle, sent);
+        // a non-idle state carries its anchors; a plain copy of it does not
+        WorkoutMirror.Plan p = WorkoutMirrorTest.benchCurl();
+        Map<String, Object> st = WorkoutWatch.state(p, WorkoutMirrorTest.started(p).state(), T0, 1);
+        assertTrue(WorkoutWatch.anchorsOf(st) != null);
+        assertNull(WorkoutWatch.anchorsOf(new java.util.LinkedHashMap<>(st)));
+    }
+
+    /**
+     * N1: a session change tells the watch first. Its reply is what a watch press waits for, so it
+     * leaves before the alarm, the card, the service and the media are rebuilt.
+     */
+    @Test
+    public void aSessionChangeTellsTheWatchBeforeTheAlarmTheCardAndTheMedia() throws Exception {
+        WorkoutSession.resetForTest();
+        WorkoutSessionTest.FakeHost fake = new WorkoutSessionTest.FakeHost();
+        fake.prefs.edit().putBoolean("mediaControl", true).apply();
+        List<String> order = new ArrayList<>();
+        WorkoutSession.testHost = (WorkoutSession.Host) java.lang.reflect.Proxy.newProxyInstance(
+            WorkoutSession.Host.class.getClassLoader(),
+            new Class<?>[] {WorkoutSession.Host.class},
+            (proxy, method, args) -> {
+                order.add(method.getName());
+                try {
+                    return method.invoke(fake, args);
+                } catch (java.lang.reflect.InvocationTargetException e) {
+                    throw e.getCause();
+                }
+            });
+        try {
+            assertTrue(WorkoutSession.start(null, WorkoutSessionTest.plan("s1"), WorkoutSessionTest.ready(fake.now)));
+            fake.now += 60_000L;
+            order.clear();
+            WorkoutSession.pressFromCard(null, WorkoutMirror.C_LOG, null, "s1-1", null, null, false, null);
+            int watch = order.indexOf("watch");
+            assertTrue("the watch hears of the log: " + order, watch >= 0);
+            assertEquals("rest", fake.watch.get(fake.watch.size() - 1).get("ph"));
+            List<String> after = Arrays.asList("armAlarm", "cancelAlarm", "schedule", "unschedule", "card", "done", "post", "startService", "media", "mediaRelease");
+            for (String name : order.subList(0, watch)) assertFalse(name + " before the watch: " + order, after.contains(name));
+            assertTrue("the rest alarm follows: " + order, order.subList(watch, order.size()).contains("armAlarm"));
+            assertTrue("the card follows: " + order, order.subList(watch, order.size()).contains("card"));
+            assertTrue("the media follow: " + order, order.subList(watch, order.size()).contains("media"));
+        } finally {
+            WorkoutSession.testHost = null;
+            WorkoutSession.resetForTest();
+        }
+    }
 }
