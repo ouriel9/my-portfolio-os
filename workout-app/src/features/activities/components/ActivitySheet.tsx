@@ -31,6 +31,7 @@ import { activityIcon } from '../icons'
 import { lastTennisChoice, recentOtherLabels } from '../lib/recent'
 import { activityTitle } from '../lib/stats'
 import { setPendingLabel } from '../pending'
+import { askSentence } from './TennisDetail'
 import { activityStrings } from '../strings'
 
 export type ActivitySheetStep = 'menu' | 'log' | 'start' | 'cardio'
@@ -125,7 +126,7 @@ export function ActivitySheet({
         <div className="flex flex-col gap-4" data-watch-steps="">
           <p className="text-body text-ink">{t.watchScoreSteps}</p>
           <p role="status" className="min-h-[1lh] text-caption text-ink-2" data-watch-ask={steps.status ?? 'asking'}>
-            {steps.status ? fs.watchAskStatus[steps.status] : fs.watchAsking}
+            {steps.status ? askSentence(fs.watchAskStatus[steps.status]) : fs.watchAsking}
           </p>
           <Button size="lg" variant="secondary" block onClick={() => onOpenChange(false)}>
             {c.done}

@@ -21,6 +21,9 @@ import { ScoreText, setText } from './ScoreText'
 
 type Strings = (typeof activityStrings)['en']
 
+/** The watch's answer as a sentence of its own (the focus strings continue "Last request …: "). */
+export const askSentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
+
 export interface DetailRow {
   label: string
   detail?: ReactNode
@@ -98,7 +101,7 @@ export function ScorePending({ activity: a, className }: { activity: Pick<Activi
       .finally(() => setAsking(false))
   }
   return (
-    <ListGroup className={className} footer={status ? <span role="status">{fs.watchAskStatus[status]}</span> : undefined}>
+    <ListGroup className={className} footer={status ? <span role="status">{askSentence(fs.watchAskStatus[status])}</span> : undefined}>
       {canAsk ? (
         <ListRow icon={<WatchIcon />} label={t.openOnWatch} description={asking ? fs.watchAsking : t.scorePending} onClick={ask} />
       ) : (
