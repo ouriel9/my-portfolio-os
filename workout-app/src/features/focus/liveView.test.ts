@@ -7,9 +7,43 @@
  *   UPDATE_FIXTURES=1 npx vitest run src/features/focus/liveView.test.ts
  */
 import { describe, expect, it } from 'vitest'
-import { BASE_PLANS, LIVE_VIEW_CASES, PLAN_OPTIONS, PRESS_CASES, buildLiveViewFixture, caseInput, pressState } from './__fixtures__/liveViewCases'
+import {
+  BASE_PLANS,
+  DISPLAY_KEYS,
+  LIVE_VIEW_CASES,
+  PLAN_OPTIONS,
+  PREDICTED_KEYS,
+  PRESS_CASES,
+  PRESS_CASES_V4,
+  T0,
+  WATCH_CASES,
+  WS,
+  buildLiveViewFixture,
+  caseInput,
+  displayOf,
+  pressState,
+  runWatchCase,
+  type BasePlanKey,
+  type PressCase,
+} from './__fixtures__/liveViewCases'
 import { LIVE_VIEW_KEYS, liveView, snapshotGoValues, type LiveView } from './liveView'
-import { toSessionPlan, toSnapshot } from './sessionPlan'
+import { focusReducer, initFocusState } from './machine'
+import { toSessionPlan, toSnapshot, toWatchState } from './sessionPlan'
+import {
+  WATCH_V4_KEYS,
+  isWatchEntry,
+  resolveWatchBatch,
+  stripWatchV4,
+  watchAckOnMessage,
+  watchAckOnSnapshot,
+  watchEntryToNative,
+  withWatchSync,
+  type NativeCommand,
+  type WatchAck,
+  type WatchBatchHost,
+  type WatchBatchView,
+  type WatchEntry,
+} from '@/native/workoutSession'
 
 const FILES = import.meta.glob<string>('./__fixtures__/liveView.json', { eager: true, query: '?raw', import: 'default' })
 const FILE_URL = new URL('./__fixtures__/liveView.json', import.meta.url)
@@ -50,14 +84,284 @@ describe('the start-then-done press cases (3.0.1, §2.6; replayed by WorkoutLive
     expect(PRESS_CASES.length).toBeGreaterThanOrEqual(12)
   })
 
-  for (const c of PRESS_CASES) {
-    it(c.name, () => {
-      const { after } = pressState(c)
-      const base = BASE_PLANS[c.plan]
-      const view = liveView(toSessionPlan(base, after, PLAN_OPTIONS), toSnapshot(base, after), c.now)
-      expect(view).toMatchObject(c.expect)
+  for (const c of PRESS_CASES) it(c.name, () => expect(pressView(c)).toMatchObject(c.expect))
+})
+
+function pressView(c: PressCase) {
+  const { after } = pressState(c)
+  const base = BASE_PLANS[c.plan]
+  return liveView(toSessionPlan(base, after, PLAN_OPTIONS), toSnapshot(base, after), c.now)
+}
+
+describe('D38 press cases (pressesV4: wg, Cancel set, End rest by set)', () => {
+  for (const c of PRESS_CASES_V4) it(c.name, () => expect(pressView(c)).toMatchObject(c.expect))
+})
+
+/* ── D38 sync v4: the fixture's `watch` section (design §10.2) ── */
+
+const RUNS = WATCH_CASES.map((spec) => ({ spec, ...runWatchCase(spec) }))
+/** stepKey of a set of a base plan (exercise index × 100 + set index). */
+function skOf(plan: BasePlanKey, setId: string): number {
+  const exercises = BASE_PLANS[plan].exercises
+  for (let i = 0; i < exercises.length; i++) {
+    const j = exercises[i].sets.findIndex((x) => x.setId === setId)
+    if (j >= 0) return i * 100 + j
+  }
+  throw new Error(setId)
+}
+const inboxLabel = (x: { ignored: boolean; override: boolean; undo: string | null }) => (x.ignored ? 'ignored' : (x.undo ?? (x.override ? 'override' : 'ok')))
+/** The cases whose prediction the phone's reply does not confirm key for key, and why. */
+const NOT_CONFIRMED: Record<string, string> = {
+  WC3: 'blocked: nothing sent',
+  WC10: 'no press',
+  WC16: 'undo: never predicted',
+  WC17: 'Cancel set: never predicted',
+  WC18: 'the app moved on: override',
+  WC20: 'degraded REST: no nn',
+  WC20b: 'phone only',
+  WC23: 'another session',
+  WC25: 'legacy',
+  WC25b: 'legacy',
+  WC25c: 'legacy',
+}
+
+describe('D38 watch sync v4 cases (fixture `watch`; WorkoutWatchSyncTest and the watch replay them)', () => {
+  it('has unique ids and covers the design cases WC1–WC25', () => {
+    expect(new Set(WATCH_CASES.map((c) => c.id)).size).toBe(WATCH_CASES.length)
+    for (let i = 1; i <= 25; i++) expect(WATCH_CASES.some((c) => c.id.startsWith(`WC${i}`) && /^WC\d+[ab]?$/.test(c.id)), `WC${i}`).toBe(true)
+  })
+
+  for (const { spec, out } of RUNS) {
+    it(`${spec.id}: ${spec.name}`, () => {
+      const e = spec.expect
+      const sent = out.sent.map((x) => (Array.isArray(x) ? x[1] : x.c))
+      if (e.sent) expect(sent).toEqual(e.sent)
+      expect(out.blocked).toEqual(e.blocked ?? [])
+      if (e.display) {
+        const { set, ...keys } = e.display
+        expect(out.display).toMatchObject(keys)
+        if (set !== undefined) expect(out.display.sk).toBe(set == null ? -1 : skOf(spec.plan, set))
+      }
+      if (e.applied) expect(out.batches.flatMap((b) => b.entries.map((x) => x.applied))).toEqual(e.applied)
+      if (e.phone) {
+        const { set, ...keys } = e.phone
+        expect(out.phone_after).toMatchObject(keys)
+        if (set !== undefined) expect(out.phone_after?.sk).toBe(skOf(spec.plan, set))
+      }
+      expect(out.override).toBe(e.override ?? false)
+      if (e.gap != null) expect(out.gap).toBe(e.gap)
+      if (e.inbox) expect(out.inbox.map(inboxLabel)).toEqual(e.inbox)
+      for (const k of DISPLAY_KEYS) expect(out.display, k).toHaveProperty(k)
     })
   }
+
+  it('every prediction the phone confirms already shows what the phone sends (PREDICTED_KEYS; ps / re within `gap`)', () => {
+    const confirmed = RUNS.filter(({ spec }) => !(spec.id in NOT_CONFIRMED))
+    expect(confirmed.length).toBeGreaterThanOrEqual(15)
+    for (const { spec, out } of confirmed) {
+      expect(out.phone_after, spec.id).not.toBeNull()
+      const phone = displayOf(out.phone_after!)
+      for (const k of PREDICTED_KEYS) expect(out.display[k], `${spec.id} ${k}`).toEqual(phone[k])
+      for (const k of ['ps', 're'] as const) if (phone[k] != null) expect(Math.abs((out.display[k] as number) - (phone[k] as number)), `${spec.id} ${k}`).toBeLessThanOrEqual(out.gap)
+      // After the reply, the watch shows the phone's state.
+      expect(out.inbox[out.inbox.length - 1].display, spec.id).toEqual(phone)
+    }
+  })
+
+  it('after the last state the watch shows the phone’s phase, set and sets done', () => {
+    for (const { spec, out } of RUNS) {
+      const last = [...out.inbox].reverse().find((x) => !x.ignored)
+      if (!last) continue
+      const phone = displayOf(last.state)
+      expect([last.display.ph, last.display.sk, last.display.sd], spec.id).toEqual([phone.ph, phone.sk, phone.sd])
+    }
+  })
+
+  it('JS replaying the queued commands (NATIVE) reaches the mirror’s state, except an undo deferred to JS', () => {
+    for (const { spec, out, dev } of RUNS) {
+      dev.natSnaps.forEach((nat, i) => {
+        if (out.batches[i].ack.dq > 0) return
+        // rev and updatedAt are JS's own counters (NATIVE stamps the drain time).
+        expect({ ...dev.jsSnaps[i], rev: 0, updatedAt: 0 }, `${spec.id} batch ${i}`).toEqual({ ...nat, rev: 0, updatedAt: 0 })
+      })
+    }
+  })
+
+  it('never dates a watch command after its receipt, and applies each entry once', () => {
+    for (const { spec, out } of RUNS) {
+      const qs = out.batches.flatMap((b) => b.entries.map((x) => x.q))
+      expect(new Set(qs).size, spec.id).toBe(qs.length)
+      for (const b of out.batches) for (const c of b.commands) expect(c.at, spec.id).toBeLessThanOrEqual(b.receivedAt)
+      for (const b of out.batches) for (const c of b.commands) expect(c.wg, spec.id).toBe(1)
+    }
+  })
+})
+
+describe('D38 sync v4 helpers (workoutSession.ts)', () => {
+  const strength = { ...BASE_PLANS.strength, startedAt: T0 }
+  const W1 = [
+    { type: 'TAP', at: T0 },
+    { type: 'TAP', at: T0 + 30_000 },
+  ] as const
+  const rest = W1.reduce((s, ev) => focusReducer(strength, s, ev).state, initFocusState(strength, T0))
+  const plan = toSessionPlan(strength, rest, PLAN_OPTIONS)
+  const ack = (more: Partial<WatchAck> = {}): WatchAck => ({ ws: WS, lastQ: 0, dq: 0, dseq: 0, lastAt: 0, echoT0: null, echoAt: null, ...more })
+
+  it('toWatchState: cy always; ps / re in a rest; nn with the machine; none of them in DONE', () => {
+    const s = toWatchState(plan, toSnapshot(strength, rest), T0 + 40_000, { plan: strength, state: rest, opts: PLAN_OPTIONS })
+    expect(s).toMatchObject({ cy: 1, ph: 'rest', ps: 30_000, re: 150_000, nn: { rl: 120, sn: expect.any(Number) } })
+    expect(toWatchState(plan, toSnapshot(strength, rest), T0 + 40_000)).not.toHaveProperty('nn')
+  })
+
+  it('stripWatchV4 removes every v4 key (and a manual nd) for an older watch', () => {
+    const s = withWatchSync({ ...toWatchState(plan, toSnapshot(strength, rest), T0 + 40_000, { plan: strength, state: rest, opts: PLAN_OPTIONS }), nd: 45 }, plan, ack({ dq: 2, echoT0: 9, echoAt: T0 + 1 }), T0 + 40_000)
+    const old = stripWatchV4(s) as unknown as Record<string, unknown>
+    for (const k of [...WATCH_V4_KEYS, 'nd']) expect(old, k).not.toHaveProperty(k)
+    expect(stripWatchV4({ ...s, au: 1, nd: 30 })).toHaveProperty('nd', 30)
+  })
+
+  it('withWatchSync: tp now, aw / aq always, ad only while deferred, tw / tr only for an echo in this plan', () => {
+    const s = toWatchState(plan, toSnapshot(strength, rest), T0 + 40_000)
+    expect(withWatchSync(s, plan, null, T0 + 40_000)).toMatchObject({ tp: 40_000 })
+    expect(withWatchSync(s, plan, null, T0 + 40_000)).not.toHaveProperty('aq')
+    const a = withWatchSync(s, plan, ack({ lastQ: 4, dq: 4, echoT0: 777, echoAt: T0 + 39_000 }), T0 + 40_000)
+    expect(a).toMatchObject({ aw: WS, aq: 4, ad: 4, tw: 777, tr: 39_000 })
+    const b = withWatchSync(s, plan, ack({ lastQ: 4, echoT0: 777, echoAt: T0 - 1 }), T0 + 40_000)
+    expect(b).not.toHaveProperty('ad')
+    expect(b).not.toHaveProperty('tw')
+  })
+
+  it('watchAckOnMessage: a new run resets q and the deferred undo but keeps lastAt; watchAckOnSnapshot clears ad', () => {
+    const old = ack({ lastQ: 9, dq: 9, dseq: 4, lastAt: 123, echoT0: 1, echoAt: 2 })
+    expect(watchAckOnMessage(old, WS + 1, 50, 60)).toEqual({ ws: WS + 1, lastQ: 0, dq: 0, dseq: 0, lastAt: 123, echoT0: 50, echoAt: 60 })
+    expect(watchAckOnMessage(old, WS, null, 60)).toEqual(old)
+    expect(watchAckOnSnapshot(old, 3)).toEqual({ ack: old, push: false })
+    expect(watchAckOnSnapshot(old, 4)).toEqual({ ack: { ...old, dq: 0, dseq: 0 }, push: true })
+  })
+
+  /** A host that records commands; the cursor is REST b1 (w1 logged at 30 000). */
+  function host(phaseStartedAt = T0 + 30_000) {
+    const applied: NativeCommand[] = []
+    const h: WatchBatchHost = {
+      view: () => ({ phase: 'rest', setId: 'b1', loggedSetId: 'w1', phaseStartedAt, lastLogAt: phaseStartedAt }),
+      apply: (cmd) => {
+        const full = { ...cmd, seq: applied.length + 1, source: 'watch' } as NativeCommand
+        applied.push(full)
+        return { cmd: full, changed: true }
+      },
+    }
+    return { h, applied }
+  }
+  const skB1 = 1
+  const msg = (cs: unknown[], t0 = 70_000, sid = 'strength') => ({ t: 'cmd' as const, p: 1 as const, ws: WS, t0, rv: 1, sid, cs: cs as never })
+
+  it('isWatchEntry: a malformed entry is rejected but still counted in lastQ', () => {
+    expect(isWatchEntry([1, 'start', skB1, 0, 60_000, '', 60_000])).toBe(true)
+    expect(isWatchEntry([1, 'jump', skB1, 0, 60_000, '', 60_000])).toBe(false)
+    expect(isWatchEntry([1, 'start', -2, 0, 60_000, '', 60_000])).toBe(false)
+    const { h, applied } = host()
+    const r = resolveWatchBatch(plan, msg([[1, 'jump', skB1, 0, 60_000, '', 60_000], [2, 'start', skB1, 0, 60_000, '', 60_000]]), { ack: ack(), receivedAt: T0 + 61_000 }, h)
+    expect(r.entries.map((x) => x.applied)).toEqual([false, true])
+    expect(r.ack.lastQ).toBe(2)
+    expect(applied).toHaveLength(1)
+  })
+
+  it('back-dating: one shift for a batch ahead of the receipt; the floor wins over a press older than the phase', () => {
+    // pt 4 s after the receipt: shifted back by 4 s (one `over` for the batch, keeping the order).
+    let { h, applied } = host()
+    resolveWatchBatch(plan, msg([[1, 'start', skB1, 0, 65_000, '', 70_000]], 70_000), { ack: ack(), receivedAt: T0 + 61_000 }, h)
+    expect(applied[0].at).toBe(T0 + 61_000)
+    // A press before the phase started (the watch's clock behind): clamped to the phase start.
+    ;({ h, applied } = host(T0 + 50_000))
+    resolveWatchBatch(plan, msg([[1, 'start', skB1, 0, 45_000, '', 70_000]], 70_000), { ack: ack(), receivedAt: T0 + 52_000 }, h)
+    expect(applied[0].at).toBe(T0 + 50_000)
+    // No clock (pt -1): the receipt less the time it waited on the watch.
+    ;({ h, applied } = host())
+    resolveWatchBatch(plan, msg([[1, 'start', skB1, 0, -1, '', 66_000]], 70_000), { ack: ack(), receivedAt: T0 + 61_000 }, h)
+    expect(applied[0].at).toBe(T0 + 57_000)
+  })
+
+  it('a batch for another session is rejected entry by entry, and acknowledged', () => {
+    const { h, applied } = host()
+    const r = resolveWatchBatch(plan, msg([[1, 'start', skB1, 0, 60_000, '', 60_000]], 70_000, 'other'), { ack: ack(), receivedAt: T0 + 61_000 }, h)
+    expect(r.entries).toEqual([{ q: 1, applied: false }])
+    expect(r.ack.lastQ).toBe(1)
+    expect(applied).toHaveLength(0)
+  })
+
+  it('watchEntryToNative: every command bound to the set the watch showed, in its phase only (§5.4)', () => {
+    const at = (phase: WatchBatchView['phase'], setId: string | null, loggedSetId: string | null = null): WatchBatchView => ({ phase, setId, loggedSetId, phaseStartedAt: T0, lastLogAt: null })
+    const rest = at('rest', 'b1', 'w1')
+    const working = at('working', 'b1')
+    const ready = at('ready', 'b1')
+    const done = at('done', null)
+    const E = (c: WatchEntry[1], sk: number, v = 0, x = ''): WatchEntry => [1, c, sk, v, 60_000, x, 60_000]
+    const n = (e: WatchEntry, view: WatchBatchView) => watchEntryToNative(e, plan, view)
+    // start: READY / REST of that set; sk -1 = the cursor; never in WORKING or for another set.
+    expect(n(E('start', skB1), rest)).toEqual({ c: 'start', id: 'b1', wg: 1 })
+    expect(n(E('start', -1), ready)).toEqual({ c: 'start', id: 'b1', wg: 1 })
+    expect(n(E('start', skB1), working)).toBeNull()
+    expect(n(E('start', 2), rest)).toBeNull()
+    expect(n(E('start', 999), rest)).toBeNull()
+    // log: bound in READY / REST / WORKING (v > 0: the reps); sk -1 only in WORKING.
+    expect(n(E('log', skB1, 7), working)).toEqual({ c: 'log', id: 'b1', r: 7, wg: 1 })
+    expect(n(E('log', skB1), rest)).toEqual({ c: 'log', id: 'b1', wg: 1 })
+    expect(n(E('log', -1), working)).toEqual({ c: 'log', id: 'b1', wg: 1 })
+    expect(n(E('log', -1), rest)).toBeNull()
+    expect(n(E('log', skB1), done)).toBeNull()
+    // reps: the LOGGED set of the cursor, in REST; nreps: the cursor set's GO target.
+    expect(n(E('reps', skB1, 9), rest)).toEqual({ c: 'reps', id: 'w1', v: 9, wg: 1 })
+    expect(n(E('reps', skB1, 9), ready)).toBeNull()
+    expect(n(E('reps', -1, 9), rest)).toBeNull()
+    expect(n(E('nreps', skB1, 6), ready)).toEqual({ c: 'next', id: 'b1', r: 6, wg: 1 })
+    expect(n(E('nreps', 2, 6), rest)).toBeNull()
+    // skip (End rest): REST of that set, by id.
+    expect(n(E('skip', skB1), rest)).toEqual({ c: 'endRest', id: 'b1', wg: 1 })
+    expect(n(E('skip', skB1), working)).toBeNull()
+    // undo: x l = the logged set (REST; DONE with sk -1 = the plain undo), x s = Cancel set (WORKING).
+    expect(n(E('undo', skB1, 0, 'l'), rest)).toEqual({ c: 'undo', id: 'w1', wg: 1 })
+    expect(n(E('undo', -1, 0, 'l'), done)).toEqual({ c: 'undo', wg: 1 })
+    expect(n(E('undo', -1, 0, 'l'), rest)).toBeNull()
+    expect(n(E('undo', skB1, 0, 's'), working)).toEqual({ c: 'undo', id: 'b1', uk: 'start', wg: 1 })
+    expect(n(E('undo', skB1, 0, 's'), rest)).toBeNull()
+    expect(n(E('undo', skB1), rest)).toBeNull()
+    // Auto pace, bound to the cursor: finish in a hold, hold (+10 s), pause / resume, the edges.
+    expect(n(E('finish', skB1), working)).toEqual({ c: 'finish', id: 'b1', wg: 1 })
+    expect(n(E('finish', skB1), rest)).toBeNull()
+    expect(n(E('hold', skB1, 40, 'r'), rest)).toEqual({ c: 'setHold', id: 'b1', v: 40, ph: 'r', wg: 1 })
+    expect(n(E('hold', skB1, 0, 'w'), working)).toBeNull()
+    expect(n(E('pause', skB1), working)).toEqual({ c: 'pause', wg: 1 })
+    expect(n(E('resume', 2), working)).toBeNull()
+    expect(n(E('ae', skB1), working)).toEqual({ c: 'autoEnd', id: 'b1', wg: 1 })
+    expect(n(E('as', 2), rest)).toBeNull()
+  })
+
+  it('an entry already acknowledged is not applied again', () => {
+    const { h, applied } = host()
+    const r = resolveWatchBatch(plan, msg([[1, 'start', skB1, 0, 60_000, '', 60_000]]), { ack: ack({ lastQ: 1 }), receivedAt: T0 + 61_000 }, h)
+    expect(r.entries).toEqual([])
+    expect(applied).toHaveLength(0)
+  })
+
+  it('a q that appears twice in one message is handled once', () => {
+    const { h, applied } = host()
+    const r = resolveWatchBatch(plan, msg([[1, 'reps', skB1, 9, 60_000, '', 60_000], [1, 'reps', skB1, 10, 60_000, '', 60_000]], 60_000), { ack: ack(), receivedAt: T0 + 61_000 }, h)
+    expect(r.entries).toEqual([{ q: 1, applied: true, at: T0 + 60_000 }])
+    expect(applied.map((c) => c.v)).toEqual([9])
+    expect(r.ack.lastQ).toBe(1)
+  })
+
+  it('the wait on the watch (t0 − pl) wraps like its 32-bit timer, and is 0 without t0 (never the epoch)', () => {
+    // No t0 (a malformed message): the press time is kept, within the transit bound of the receipt.
+    let { h, applied } = host()
+    const noT0 = { ...msg([[1, 'reps', skB1, 9, 59_000, '', 5_000_000]]), t0: undefined as unknown as number }
+    resolveWatchBatch(plan, noT0, { ack: ack(), receivedAt: T0 + 61_000 }, h)
+    expect(applied[0].at).toBe(T0 + 59_000)
+    // The watch timer wrapped between the press and the transmit: the press waited 300 ms there.
+    ;({ h, applied } = host())
+    resolveWatchBatch(plan, msg([[1, 'start', skB1, 0, -1, '', 2_147_483_547]], -2_147_483_449), { ack: ack(), receivedAt: T0 + 61_000 }, h)
+    expect(applied[0].at).toBe(T0 + 60_700)
+  })
 })
 
 describe('snapshotGoValues', () => {
@@ -87,9 +391,13 @@ describe('__fixtures__/liveView.json', () => {
 
   it('stores every output key in every case', () => {
     const f = buildLiveViewFixture()
-    for (const c of [...f.cases, ...f.presses]) {
+    for (const c of [...f.cases, ...f.presses, ...f.pressesV4]) {
       expect(Object.keys(c.expect), c.name).toEqual([...LIVE_VIEW_KEYS])
       expect(f.plans[c.plan], c.name).toBeDefined()
+    }
+    for (const c of f.watch.cases) {
+      expect(f.plans[c.plan], c.id).toBeDefined()
+      expect(Object.keys(c.display), c.id).toEqual([...DISPLAY_KEYS])
     }
   })
 })

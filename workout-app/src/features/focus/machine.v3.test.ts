@@ -188,7 +188,7 @@ describe('3.0.1: start, then done, from the app and the card (§2.5, §2.6)', ()
 
   it('the watch and the music buttons are exempt: one-press LOG from REST and GO, LOG 2 s into a set, LAP right after a log', () => {
     const s = afterB1()
-    // START from REST (rest still running) and from GO (the rest is over): start and log in one press, as before.
+    // The menu's "already done" (D38) from REST (rest still running) and from GO (the rest is over): start and log in one press.
     expect(logSets(run(s, LOG(T0 + 40_000 + LOG_GUARD_MS, 'b2', { source: 'watch' })).effects)).toHaveLength(1)
     expect(logSets(run(s, LOG(T0 + 200_000, 'b2', { source: 'watch' })).effects)).toHaveLength(1)
     // A set started on the phone is logged by the watch after LOG_GUARD_MS, not the set guard.
@@ -203,6 +203,102 @@ describe('3.0.1: start, then done, from the app and the card (§2.5, §2.6)', ()
     const s = afterB1()
     expect(run(s, TAP(T0 + 50_000, 'b1', 'app')).state).toBe(s)
     expect(run(s, TAP(T0 + 40_500)).state.cursor.phase).toBe('working')
+  })
+})
+
+describe('D38, watch sync v4: wg, the start entry, Cancel set and End rest by set (design §5.4–5.5)', () => {
+  const TAP = (at: number, setId?: string, source?: LogSource, wg?: 1): FocusEvent => ({ type: 'TAP', at, setId, source, ...(wg ? { wg } : {}) })
+  const W = { source: 'watch' as const, wg: 1 as const }
+
+  it('a start records the set it started in its undo entry; a log records none', () => {
+    const started = run(afterB1(), TAP(T0 + 50_000, 'b2', 'watch')).state
+    expect(started.history.at(-1)).toMatchObject({ logged: [], start: 'b2', at: T0 + 50_000 })
+    const logged = run(started, LOG(T0 + 90_000, 'b2', { source: 'watch' })).state
+    expect(logged.history.at(-1)).toMatchObject({ logged: ['b2'] })
+    expect(logged.history.at(-1)).not.toHaveProperty('start')
+    // A LOG on a timed set starts its hold through TAP: a start entry too.
+    const hold = run(initFocusState(plan, T0), { type: 'JUMP_TO', exerciseIndex: 2, at: T0 + 1_000 }, LOG(T0 + 2_000, 'p1')).state
+    expect(hold.history.at(-1)).toMatchObject({ logged: [], start: 'p1' })
+  })
+
+  it('wg: a watch done 1 s after its start logs (the watch measured its own 3 s); without wg it does nothing', () => {
+    const started = run(afterB1(), TAP(T0 + 50_000, 'b2', 'watch', 1)).state
+    expect(run(started, LOG(T0 + 51_000, 'b2', { source: 'watch' })).state).toBe(started)
+    const done = run(started, LOG(T0 + 51_000, 'b2', W))
+    expect(logSets(done.effects)).toEqual([expect.objectContaining({ setId: 'b2', startedAt: T0 + 50_000, completedAt: T0 + 51_000 })])
+    expect(done.state.cursor).toMatchObject({ phase: 'rest', setId: 'b3', phaseStartedAt: T0 + 51_000 })
+  })
+
+  it('wg skips the start guard, LOG_GUARD_MS, the card guards and UNDO_GUARD_MS, but never the set binding or the phase', () => {
+    const s = afterB1() // b1 logged at T0 + 40 s
+    // A start 100 ms after the log, a one-step log 100 ms after the log.
+    expect(run(s, TAP(T0 + 40_100, 'b2', 'notification')).state).toBe(s)
+    expect(run(s, TAP(T0 + 40_100, 'b2', 'notification', 1)).state.cursor).toMatchObject({ phase: 'working', setId: 'b2' })
+    expect(run(s, LOG(T0 + 40_100, 'b2', { source: 'watch' })).state).toBe(s)
+    expect(logSets(run(s, LOG(T0 + 40_100, 'b2', W)).effects)).toHaveLength(1)
+    // UNDO {id} of b1 100 ms after its log.
+    expect(run(s, { type: 'UNDO', at: T0 + 40_100, setId: 'b1' }).state).toBe(s)
+    expect(run(s, { type: 'UNDO', at: T0 + 40_100, setId: 'b1', wg: 1 }).state.cursor).toMatchObject({ phase: 'ready', setId: 'b1' })
+    // Binding and phase stay: another set, or a start while the set already runs, does nothing.
+    expect(run(s, TAP(T0 + 50_000, 'b3', 'watch', 1)).state).toBe(s)
+    expect(run(s, LOG(T0 + 50_000, 'b1', W)).state).toBe(s)
+    expect(run(s, { type: 'UNDO', at: T0 + 50_000, setId: 'b2', wg: 1 }).state).toBe(s)
+    const started = run(s, TAP(T0 + 50_000, 'b2', 'watch', 1)).state
+    expect(nativeToEvent({ c: 'start', id: 'b2', at: T0 + 50_200, seq: 9, source: 'watch', wg: 1 }, started.cursor.phase)).toBeNull()
+  })
+
+  it("UNDO {setId, uk: 'start'} (Cancel set N) undoes only that set's start and resumes the old rest", () => {
+    const s = afterB1() // rest before b2 until T0 + 160 s
+    const started = run(s, TAP(T0 + 60_000, 'b2', 'watch', 1)).state
+    const r = run(started, { type: 'UNDO', at: T0 + 61_000, setId: 'b2', uk: 'start', wg: 1 })
+    expect(r.state.cursor).toMatchObject({ phase: 'rest', setId: 'b2', restEndsAt: T0 + 160_000, logged: { setId: 'b1' } })
+    expect(r.effects).toEqual([{ type: 'startRest', seconds: 99, endsAt: T0 + 160_000, setId: 'b2' }])
+    expect(r.state.history).toHaveLength(s.history.length)
+    // Another set, no set, or a newest entry that logged a set: nothing.
+    expect(run(started, { type: 'UNDO', at: T0 + 61_000, setId: 'b1', uk: 'start', wg: 1 }).state).toBe(started)
+    expect(run(started, { type: 'UNDO', at: T0 + 61_000, uk: 'start', wg: 1 }).state).toBe(started)
+    const logged = run(started, LOG(T0 + 90_000, 'b2', W)).state
+    expect(run(logged, { type: 'UNDO', at: T0 + 91_000, setId: 'b2', uk: 'start', wg: 1 }).state).toBe(logged)
+    // The card's undo pill of a set (a log) never undoes a start.
+    expect(run(started, { type: 'UNDO', at: T0 + 70_000, setId: 'b2' }).state).toBe(started)
+    // Without wg the undo guard counts from the start.
+    expect(run(started, { type: 'UNDO', at: T0 + 60_000 + UNDO_GUARD_MS - 1, setId: 'b2', uk: 'start' }).state).toBe(started)
+    expect(run(started, { type: 'UNDO', at: T0 + 60_000 + UNDO_GUARD_MS, setId: 'b2', uk: 'start' }).state.cursor.phase).toBe('rest')
+  })
+
+  it('END_REST {setId} ends only the rest before that set', () => {
+    const s = afterB1()
+    expect(run(s, { type: 'END_REST', at: T0 + 50_000, setId: 'b3' }).state).toBe(s)
+    expect(run(s, { type: 'END_REST', at: T0 + 50_000, setId: 'b1' }).state).toBe(s)
+    const r = run(s, { type: 'END_REST', at: T0 + 50_000, setId: 'b2' })
+    expect(r.state.cursor).toMatchObject({ phase: 'rest', setId: 'b2', restEndsAt: T0 + 50_000 })
+    expect(r.effects).toEqual([{ type: 'stopRest' }])
+    expect(run(s, { type: 'END_REST', at: T0 + 50_000 }).state.cursor.restEndsAt).toBe(T0 + 50_000) // no id: as before
+  })
+
+  it('maps wg, uk and the endRest id of native commands', () => {
+    const cmd = (c: Omit<NativeCommand, 'at' | 'seq' | 'source'>): NativeCommand => ({ ...c, at: 5, seq: 1, source: 'watch' })
+    expect(nativeToEvent(cmd({ c: 'start', id: 'b2', wg: 1 }), 'rest')).toEqual({ type: 'TAP', at: 5, setId: 'b2', source: 'watch', wg: 1 })
+    expect(nativeToEvent(cmd({ c: 'finish', id: 'b2', wg: 1 }), 'working')).toEqual({ type: 'TAP', at: 5, setId: 'b2', source: 'watch', wg: 1 })
+    expect(nativeToEvent(cmd({ c: 'log', id: 'b2', wg: 1 }), 'working')).toEqual({ type: 'LOG', at: 5, setId: 'b2', source: 'watch', wg: 1 })
+    expect(nativeToEvent(cmd({ c: 'undo', id: 'b2', uk: 'start', wg: 1 }), 'working')).toEqual({ type: 'UNDO', at: 5, setId: 'b2', uk: 'start', wg: 1 })
+    expect(nativeToEvent(cmd({ c: 'undo', id: 'b1' }), 'rest')).toEqual({ type: 'UNDO', at: 5, setId: 'b1' })
+    expect(nativeToEvent(cmd({ c: 'endRest', id: 'b2' }), 'rest')).toEqual({ type: 'END_REST', at: 5, setId: 'b2' })
+    expect(nativeToEvent(cmd({ c: 'endRest' }), 'rest')).toEqual({ type: 'END_REST', at: 5 })
+  })
+
+  it('a watch batch replayed through NATIVE: start then done 1 s apart, then Cancel of the next start', () => {
+    const s = afterB1()
+    const commands: NativeCommand[] = [
+      { c: 'start', id: 'b2', at: T0 + 60_000, seq: 1, source: 'watch', wg: 1 },
+      { c: 'log', id: 'b2', at: T0 + 61_000, seq: 2, source: 'watch', wg: 1 },
+      { c: 'start', id: 'b3', at: T0 + 62_000, seq: 3, source: 'watch', wg: 1 },
+      { c: 'undo', id: 'b3', uk: 'start', at: T0 + 62_500, seq: 4, source: 'watch', wg: 1 },
+    ]
+    const r = run(s, { type: 'NATIVE', commands, at: T0 + 63_000 })
+    expect(logSets(r.effects).map((e) => [e.setId, e.startedAt, e.completedAt])).toEqual([['b2', T0 + 60_000, T0 + 61_000]])
+    expect(r.state.cursor).toMatchObject({ phase: 'rest', setId: 'b3', phaseStartedAt: T0 + 61_000, restEndsAt: T0 + 181_000 })
+    expect(r.state.nativeSeq).toBe(4)
   })
 })
 
