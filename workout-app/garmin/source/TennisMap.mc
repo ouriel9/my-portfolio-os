@@ -40,8 +40,10 @@ import Toybox.Lang;
 //                hold, so a long bend never opens the menu. START down first and BACK within
 //                BEND_MS is a bend too: BACK does not undo, and START shows no key map.
 //   leaveDue     the deferred exit: the pop to idle waits until the press's release events
-//                are done (LEAVE_MS at least, LEAVE_MAX_MS at most), so none reaches
-//                MainDelegate.
+//                are done (LEAVE_MS at least), so none reaches MainDelegate. A missing onKey
+//                waits LEAVE_MAX_MS at most; a key still held down waits for its release
+//                (LEAVE_HELD_MS at most): released over idle, BACK would close the app and
+//                START would open tennis again.
 //
 // Plain Monkey C only, like ButtonMap: no `and` / `or` keywords, no Toybox, no method calls
 // but Array.add, no explicit local types.
@@ -110,7 +112,8 @@ module TennisMap {
     const BEND_MS = 150;
     const ENTRY_MS = 400;
     const LEAVE_MS = 300;
-    const LEAVE_MAX_MS = 1500;
+    const LEAVE_MAX_MS = 1500;   // ... when only an onKey is missing (a firmware that hides it)
+    const LEAVE_HELD_MS = 10000; // ... while a tennis key is still held down
 
     // The key state `ks` (one array, kept by TennisRun for the app's life).
     const KS_PAIR = 0;       // + key: 1 from onKeyPressed until that press's onKey
@@ -346,13 +349,16 @@ module TennisMap {
     }
 
     // Session's tick: true once, when TennisView may pop: LEAVE_MS after the press with no
-    // tennis key down and no onKey still to come, or LEAVE_MAX_MS after it in any case.
+    // tennis key down and no onKey still to come; LEAVE_MAX_MS after it when only an onKey is
+    // missing; LEAVE_HELD_MS after it in any case. A key held down keeps tennis up until its
+    // release, so a long BACK or START never ends over idle.
     function leaveDue(ks as Array<Number>, now as Number) as Boolean {
         if (ks[KS_LEAVE] == 0) {
             return false;
         }
         var since = now - ks[KS_LEAVE_AT];
-        if (since >= LEAVE_MAX_MS || (since >= LEAVE_MS && !anyDown(ks))) {
+        if (since >= LEAVE_HELD_MS || (since >= LEAVE_MAX_MS && !anyHeld(ks))
+                || (since >= LEAVE_MS && !anyDown(ks))) {
             ks[KS_LEAVE] = 0;
             return true;
         }
@@ -362,6 +368,16 @@ module TennisMap {
     function anyDown(ks as Array<Number>) as Boolean {
         for (var i = 0; i < KEYS; i++) {
             if (ks[KS_PAIR + i] != 0 || ks[KS_DOWN + i] != 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // A tennis key went down and none of its release events came yet.
+    function anyHeld(ks as Array<Number>) as Boolean {
+        for (var i = 0; i < KEYS; i++) {
+            if (ks[KS_DOWN + i] != 0) {
                 return true;
             }
         }

@@ -196,7 +196,8 @@ class GallerySteps {
         "62-tn-saved-phone",
         "63-tn-saved-waiting",
         "64-tn-restore",
-        "65-tn-idle-note"
+        "65-tn-idle-note",
+        "66-tn-saved-score"
     ] as Array<String>;
 
     private var _s as Session;

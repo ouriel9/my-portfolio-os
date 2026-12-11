@@ -71,6 +71,7 @@ const WRISTS = [W_LEFT, W_RIGHT]
 const FLAGS = [0, FL_UNDO, FL_OPEN, FL_UNDO | FL_OPEN]
 eq(SCREENS.length, M.SCREENS, 'every screen is listed')
 eq([M.HOLD_MS, M.BEND_MS, M.ENTRY_MS, M.LEAVE_MS, M.LEAVE_MAX_MS, M.UNDO_HOLD_MS], [600, 150, 400, 300, 1500, 0], 'the times')
+eq(M.LEAVE_HELD_MS, 10000, 'the longest wait for a held key before the pop')
 
 // The physical key that does a logical (left-wrist column) key's job, per wrist: on the right
 // wrist START scores for me, BACK for the opponent, DOWN undoes and UP holds the menu.
@@ -298,7 +299,19 @@ for (const w of WRISTS) {
     }
     const stuck = run([[1000, 'P', key], [1100, 'R', key]], { screen: sc, wrist: w, until: 4000 })
     eq(stuck.leftAt, 2500, `23b: ${screenName[sc]} (wrist ${w}): no onKey ever: the pop 1.5 s after the press`)
+    // Held past LEAVE_MAX_MS: released over idle, BACK would close the app and START would
+    // open tennis again, so the pop waits for the release.
+    for (const order of ORDERS) {
+      const held = run(press(key, 1000, 3000, order), { screen: sc, wrist: w })
+      eq([held.acts, held.leftAt], [[A_LEAVE], 4000], `${screenName[sc]} ${keyName[key]} held 3 s (wrist ${w}, P${order}): the pop after the release, no release over idle`)
+    }
+    const heldNoKey = run([[1000, 'P', key], [4000, 'R', key]], { screen: sc, wrist: w, until: 6000 })
+    eq(heldNoKey.leftAt, 4000, `${screenName[sc]} (wrist ${w}): held 3 s, then a release with no onKey: the pop at the release`)
+    const never = run([[1000, 'P', key]], { screen: sc, wrist: w, until: 13000 })
+    eq(never.leftAt, 11000, `${screenName[sc]} (wrist ${w}): no release event ever: the pop LEAVE_HELD_MS after the press`)
   }
+  const late = run([...press(PHYS[w].BACK, 1000, 50, 'RBK'), ...press(PHYS[w].UP, 1200, 3000, 'RBK')], { screen: SC_SETUP, wrist: w })
+  eq([late.acts, late.leftAt], [[A_LEAVE], 4250], `SETUP (wrist ${w}): a key pressed while tennis closes and held: the pop waits for it too`)
   const second = run([...press(PHYS[w].BACK, 1000, 50, 'RBK'), ...press(PHYS[w].UP, 1100, 50, 'RBK')], { screen: SC_SETUP, wrist: w })
   eq(second.acts, [A_LEAVE], `23b: a press while tennis closes does nothing (wrist ${w})`)
   const ks = M.fresh()

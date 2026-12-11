@@ -1,7 +1,7 @@
 <strings>
     <!-- Tennis on the watch (TennisTxt, loaded on first use). The Hebrew file has the same ids. -->
     <string id="TnTitle">Tennis</string>
-    <string id="TnWhoServes">Who serves first?</string>
+    <string id="TnWhoServes">Who serves?</string>
     <string id="TnMe">Me</string>
     <string id="TnOpp">Opponent</string>
     <string id="TnUs">Us</string>
@@ -92,7 +92,7 @@
     <string id="TnKcal">kcal</string>
     <string id="TnSavedWatch">Saved on the watch</string>
     <string id="TnSaveFailed">Recording not saved</string>
-    <string id="TnScoreKept">The score still goes to the phone</string>
+    <string id="TnScoreKept">Score saved</string>
     <string id="TnSending">Sending to the phone…</string>
     <string id="TnOnPhone">On the phone</string>
     <string id="TnSyncLater">Syncs when the phone connects</string>

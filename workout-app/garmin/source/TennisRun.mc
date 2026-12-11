@@ -40,8 +40,11 @@ module TennisRun {
     const SYNC_WAIT_MS = 20000;  // then "syncs when the phone connects"
     const REST_MS = 90000;
     const BREAK_MS = 120000;
-    const LIVE_MS = 1000;        // tnLive at most this often
+    const LIVE_MS = 1000;        // tnLive at most this often after a change
+    const LIVE_KEEP_MS = 60000;  // ... and this often without one (the part's end stays fresh)
     const RESEND_MS = 30000;
+    const RESEND_GAP_MS = 1500;  // between two summaries of one round (Link's queue holds 6)
+    const PHONE_RESEND_MS = 10000; // a phone message starts a round at most this often
     const RESEND_SLOW_MS = 600000;
     const RESEND_FAST = 20;      // tries before the slow resend
     const PEND_MAX = 10;
@@ -147,6 +150,7 @@ module TennisRun {
     var saveFailed as Boolean = false;
     var restoreOld as Boolean = false;
     var bootBad as Boolean = false;    // the crash guard skipped the restore: idle says so
+    var noFit as Boolean = false;      // SAVED: no part of the match was recorded
     var topText as String = "";        // computeTop()
     var topColor as Number = 0;
     var topIsTime as Boolean = false;
@@ -161,6 +165,8 @@ module TennisRun {
     var _link as Link or Null = null;
     var _pend as Array<Dictionary> or Null = null;
     var _sendAt as Number = 0;
+    var _sendIx as Number = 0;     // the next summary of the round going out
+    var _roundAt as Number = 0;    // when that round began
     var _tries as Number = 0;
     var _liveDirty as Boolean = false;
     var _liveAt as Number = 0;
@@ -168,6 +174,7 @@ module TennisRun {
     var _formDirty as Boolean = false;
     var _pendDirty as Boolean = false;
     var _bootClear as Boolean = false;
+    var _bootArm as Boolean = false; // RESTORE's first frame clears the crash guard
     var _sec as Number = -1;   // the second last drawn (the clock on the top line)
     var _dirty as Boolean = false;
     var _liveScreen as Number = 2; // the screen tnLive was written on (restore)
@@ -224,6 +231,7 @@ module TennisRun {
             return false;
         }
         restoreOld = Time.now().value() - _parts[_parts.size() - 1][1] >= OLD_S;
+        _bootArm = true;
         screen = TennisMap.SC_RESTORE;
         sel = restoreOld ? RI_SAVE : RI_CONTINUE;
         derive();
@@ -246,11 +254,16 @@ module TennisRun {
         }
     }
 
-    // The app is closing (T-W2b, before the recorder saves): the match stays in tnLive.
+    // The app is closing (T-W2b, before the recorder saves): the match stays in tnLive, and
+    // what waited for the next tick (a saved summary, a cleared match, the format) is written.
     function appStopping() as Void {
+        var now = System.getTimer();
         if (inMatch() && _parts.size() > 0) {
+            _liveDirty = false;
             writeLive(Time.now().value());
+            _liveAt = now;
         }
+        store(now);
     }
 
     // A phone workout wants the screen (T-W2b): tennis gives it up before a match starts.
@@ -266,8 +279,11 @@ module TennisRun {
 
     // The link to the phone (T-W2b: Session's), for the summaries.
     function attach(link as Link or Null) as Void {
+        var now = System.getTimer();
         _link = link;
-        _sendAt = System.getTimer();
+        _sendAt = now;
+        _sendIx = 0;
+        _roundAt = now - PHONE_RESEND_MS;
     }
 
     // The recording (T-W2b: one that forwards to Recorder).
@@ -278,8 +294,16 @@ module TennisRun {
     // A phone message (T-W2b forwards every one): pending summaries go out again at once, and
     // `tk` [mid, v, hg, hn] acknowledges one.
     function onPhone(data as Dictionary) as Void {
+        var now = System.getTimer();
         _tries = 0;
-        _sendAt = System.getTimer();
+        // A round at once, but at most every PHONE_RESEND_MS: the phone sends states often
+        // during its own workout, and an old phone never acknowledges.
+        if (_sendIx == 0) {
+            var due = now - _roundAt >= PHONE_RESEND_MS ? now : _roundAt + PHONE_RESEND_MS;
+            if (_sendAt - due > 0) {
+                _sendAt = due;
+            }
+        }
         var tk = data["tk"];
         if (!(tk instanceof Lang.Array)) {
             return;
@@ -415,7 +439,7 @@ module TennisRun {
             resume();
             TennisFeedback.tap();
         } else if (a == TennisMap.A_SAVE) {
-            save(now);
+            save(now, true);
         } else if (a == TennisMap.A_REOPEN) {
             reopen(now);
         } else if (a == TennisMap.A_NO_REC) {
@@ -440,6 +464,10 @@ module TennisRun {
         mid = "tw" + t.toString();
         ver = 1;
         _parts = [[t, t, 1, 1] as Array<Number>] as Array<Array<Number> >;
+        // The new match takes tnLive: a stored one the crash guard skipped is gone, so its
+        // idle line goes and the guard starts again (else this match could not be restored).
+        bootBad = false;
+        _bootClear = true;
         recOn = rec().start(mid, 1);
         if (!recOn) {
             _parts[0][3] = 0;
@@ -753,16 +781,18 @@ module TennisRun {
         undo(now);
     }
 
-    // START on RESULT (or the restore's "end and save"): the part is closed and saved, the
-    // summary waits in tnPend until the phone acknowledges it.
-    function save(now as Number) as Void {
-        var t = Time.now().value();
+    // START on RESULT (`live`), or the restore's "end and save": the part is closed and saved,
+    // the summary waits in tnPend until the phone acknowledges it. A match saved from RESTORE
+    // ended when the app last wrote it, not now (hours may have passed: the phone matches
+    // Garmin's records to the match by its span).
+    function save(now as Number, live as Boolean) as Void {
         var last = _parts.size() - 1;
-        if (screen == TennisMap.SC_PAUSED && t > _pauseA) {
-            _pz.add([_pauseA, t] as Array<Number>);
+        var t = _parts[last][1];
+        if (live) {
+            t = Time.now().value();
+            _parts[last][1] = t;
         }
         if (recOn) {
-            _parts[last][1] = t;
             var res = rec().finish(true, totals());
             _parts[last][3] = res[0];
             saveFailed = res[0] == 0;
@@ -776,6 +806,12 @@ module TennisRun {
             recOn = false;
         } else {
             saveFailed = false;
+        }
+        noFit = true;
+        for (var i = 0; i <= last; i++) {
+            if (_parts[i][3] != 0) {
+                noFit = false;
+            }
         }
         var pend = loadPend();
         while (pend.size() >= PEND_MAX) {
@@ -818,8 +854,7 @@ module TennisRun {
     // RESTORE's START.
     function chooseRestore(now as Number) as Void {
         if (sel == RI_SAVE) {
-            screen = resultNow() == Tennis.RES_OPEN && st[Tennis.S_DONE] == 0 ? TennisMap.SC_RESULT : screen;
-            save(now);
+            save(now, false);
             return;
         }
         if (sel == RI_DELETE) {
@@ -831,12 +866,13 @@ module TennisRun {
         // Continue: a new part of the same match.
         var t = Time.now().value();
         var g = _parts[_parts.size() - 1][2] + 1;
-        if (_parts.size() < PARTS_MAX) {
+        var added = _parts.size() < PARTS_MAX;
+        if (added) {
             _parts.add([t, t, g, 1] as Array<Number>);
         }
         recOn = rec().start(mid, g);
-        if (!recOn) {
-            _parts[_parts.size() - 1][3] = 0;
+        if (!recOn && added) {
+            _parts[_parts.size() - 1][3] = 0; // never the earlier part's flag
         }
         screen = _liveScreen;
         if (screen == TennisMap.SC_PAUSED) {
@@ -1005,6 +1041,7 @@ module TennisRun {
         var now = System.getTimer();
         perform(TennisMap.holdDue(_ks, now, screen, wrist, flags()), now);
         if (TennisMap.leaveDue(_ks, now)) {
+            store(now); // a delete or a save just before the exit is written first
             if (shown) {
                 WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
             }
@@ -1057,7 +1094,7 @@ module TennisRun {
             _dirty = true;
         }
         if (screen == TennisMap.SC_RESULT && now - _resultAt >= RESULT_SAVE_MS) {
-            save(now);
+            save(now, true);
             _dirty = true;
         }
         if (screen == TennisMap.SC_SAVED && shown && now - savedAt >= SAVED_IDLE_MS) {
@@ -1092,7 +1129,8 @@ module TennisRun {
                 _liveClear = false;
                 Application.Storage.deleteValue("tnLive");
                 Application.Storage.deleteValue("tnBoot");
-            } else if (_liveDirty && now - _liveAt >= LIVE_MS && inMatch()) {
+            } else if (inMatch() && now - _liveAt >= (_liveDirty ? LIVE_MS : LIVE_KEEP_MS)) {
+                _liveDirty = false;
                 writeLive(Time.now().value());
                 _liveAt = now;
             }
@@ -1109,7 +1147,10 @@ module TennisRun {
         }
     }
 
-    // Pending summaries go out every RESEND_MS, every RESEND_SLOW_MS after RESEND_FAST tries.
+    // Pending summaries go out in rounds, every RESEND_MS, every RESEND_SLOW_MS after
+    // RESEND_FAST rounds. A round sends one summary per RESEND_GAP_MS: Link's queue holds 6
+    // and drops the oldest waiting message when full, which would be another summary or a
+    // press of a phone workout.
     function resend(now as Number) as Void {
         var link = _link;
         if (link == null || now - _sendAt < 0) {
@@ -1117,12 +1158,23 @@ module TennisRun {
         }
         var pend = loadPend();
         if (pend.size() == 0) {
+            _sendIx = 0;
             _sendAt = now + RESEND_MS;
             return;
         }
-        for (var i = 0; i < pend.size(); i++) {
-            link.send(pend[i]);
+        if (_sendIx >= pend.size()) {
+            _sendIx = 0; // acknowledged ones left the list
         }
+        if (_sendIx == 0) {
+            _roundAt = now;
+        }
+        link.send(pend[_sendIx]);
+        _sendIx += 1;
+        if (_sendIx < pend.size()) {
+            _sendAt = now + RESEND_GAP_MS;
+            return;
+        }
+        _sendIx = 0;
         _tries += 1;
         _sendAt = now + (_tries >= RESEND_FAST ? RESEND_SLOW_MS : RESEND_MS);
     }
@@ -1141,10 +1193,21 @@ module TennisRun {
         } else if (screen == TennisMap.SC_RESULT) {
             sc = "result";
         }
+        // A pause still open counts up to now, so a match closed while paused and then saved
+        // from RESTORE leaves it out of the moving time.
+        var pz = _pz;
+        if (screen == TennisMap.SC_PAUSED && t > _pauseA) {
+            pz = _pz.slice(0, _pz.size());
+            if (pz.size() >= PARTS_MAX) {
+                pz[PARTS_MAX - 1] = [pz[PARTS_MAX - 1][0], t] as Array<Number>;
+            } else {
+                pz.add([_pauseA, t] as Array<Number>);
+            }
+        }
         try {
             Application.Storage.setValue("tnLive", {
                 "m" => mid, "v" => ver, "f" => fmt, "a" => _a, "pl" => Tennis.pack(_log, _n), "pn" => _n,
-                "ps" => _parts, "pz" => _pz, "g" => _parts[last][2], "ro" => early ? ro : -1, "sc" => sc
+                "ps" => _parts, "pz" => pz, "g" => _parts[last][2], "ro" => early ? ro : -1, "sc" => sc
             });
         } catch (e) {
         }
@@ -1202,6 +1265,9 @@ module TennisRun {
             scr = TennisMap.SC_RESULT;
         } else if (!sc.equals("play")) {
             return false;
+        }
+        if (r >= 0 && scr != TennisMap.SC_RESULT) {
+            return false; // the owner's result exists only after an early end, on RESULT
         }
         // The replay: every code known, none refused, the end where the screen says.
         var log = Tennis.unpack(pl, pn);
@@ -1383,9 +1449,13 @@ module TennisRun {
         _dirty = true;
     }
 
-    // RESTORE's first frame is up: the crash guard clears on the next tick.
+    // RESTORE's first frame is up: the crash guard clears on the next tick (once, not on
+    // every frame).
     function restoreDrawn() as Void {
-        _bootClear = true;
+        if (_bootArm) {
+            _bootArm = false;
+            _bootClear = true;
+        }
     }
 
     function redraw() as Void {
@@ -1431,6 +1501,9 @@ module TennisRun {
         ver = 1;
         _parts = [[t, t, 1, 1] as Array<Number>] as Array<Array<Number> >;
         recOn = rec().start(mid, 1);
+        if (!recOn) {
+            _parts[0][3] = 0; // scored without a recording, as after FAIL
+        }
         screen = TennisMap.SC_PLAY;
         var now = System.getTimer();
         for (var i = 0; i < log.size(); i++) {
@@ -1495,9 +1568,10 @@ class TennisRec {
     }
 
     // Starts recording part `g` of match `mid`. False when the recording could not start: the
-    // FAIL screen then offers scoring without it.
+    // FAIL screen then offers scoring without it. Unwired, nothing records, so it says so
+    // (no red dot, no "saved on the watch" for a recording that never ran).
     function start(mid as String, g as Number) as Boolean {
-        return true;
+        return false;
     }
 
     // Set `set` (from 0) is over: its lap, with its games and tiebreak points.
@@ -1507,7 +1581,7 @@ class TennisRec {
     // Closes the part: saved (`save`) or discarded. `totals` = [sets me, sets opp, result,
     // points me, points opp]. Returns [FIT saved 1 / 0, kcal, HR average, HR max] (0: unknown).
     function finish(save as Boolean, totals as Array<Number>) as Array<Number> {
-        return [save ? 1 : 0, 0, 0, 0] as Array<Number>;
+        return [0, 0, 0, 0] as Array<Number>;
     }
 
     // The heart rate now, 0 when there is none.
@@ -1605,6 +1679,8 @@ class TennisShots {
             rec = new GalleryTennisRec(141, false, true);
         } else if (name.equals("58-tn-result-won")) {
             rec = new GalleryTennisRec(0, false, false); // the heart rate the result shows stays 141 / 178
+        } else if (name.equals("66-tn-saved-score")) {
+            rec = new GalleryTennisRec(0, true, false); // scored without a recording
         }
         TennisRun.galleryReset(rec);
 
@@ -1694,6 +1770,9 @@ class TennisShots {
             result();
             tap(TennisMap.K_START);
             TennisRun.onPhone({ "t" => "state", "tk" => [TennisRun.mid, 1, -1, -1] } as Dictionary);
+        } else if (name.equals("66-tn-saved-score")) {
+            result();
+            tap(TennisMap.K_START);
         } else if (name.equals("63-tn-saved-waiting")) {
             result();
             tap(TennisMap.K_START);

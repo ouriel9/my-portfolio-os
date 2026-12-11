@@ -123,7 +123,7 @@ class TennisView extends WatchUi.View {
         var theirs = dbl ? t.them : t.opp;
         var f = Graphics.FONT_SMALL;
         var bMe = verbBox(dc, TennisMap.K_UP, mine, f, _h / 24);
-        var bOpp = verbBox(dc, TennisMap.K_DOWN, theirs, f, 0);
+        var bOpp = verbBox(dc, TennisMap.K_DOWN, theirs, f, angle(TennisMap.K_DOWN) == 210 ? _h / 24 : 0);
         Ui.setKeepOut([bMe, bOpp] as Array<Array<Number> >);
         Ui.line(dc, _cx, y(0.265), r, t.whoServes, _fTitle, Ui.INK);
         // The format in two lines of one size: the larger one when both fit it.
@@ -192,7 +192,8 @@ class TennisView extends WatchUi.View {
             drawBoard(dc);
         }
         if (km) {
-            Ui.line(dc, _cx, y(0.165), r, t.touchOff, _fTop, Ui.INK3);
+            // The board steps aside for the words; the score stays readable on the top line.
+            flow(dc, y(0.165), scoreItems(), _fTop, r, Ui.INK2, true);
         } else {
             TennisRun.computeTop(now);
             if (TennisRun.topIsTime) {
@@ -207,15 +208,20 @@ class TennisView extends WatchUi.View {
                 Ui.line(dc, _cx, y(0.165), r, TennisRun.topText, _fTop, TennisRun.topColor);
             }
         }
-        Ui.line(dc, _cx, y(ring ? 0.805 : 0.83), r, TennisRun.serveLine(), _fTiny, Ui.INK2);
+        Ui.line(dc, _cx, y(ring ? 0.805 : 0.83), r, km ? t.touchOff : TennisRun.serveLine(), _fTiny,
+            km ? Ui.INK3 : Ui.INK2);
         keyArc(dc, TennisMap.K_UP, Ui.GO);
         keyArc(dc, TennisMap.K_DOWN, Ui.INK);
-        undoGlyph(dc, TennisMap.K_BACK, (TennisRun.flags() & TennisMap.FL_UNDO) != 0 ? Ui.INK2 : DIM);
-        menuGlyph(dc, TennisMap.K_START, Ui.INK2);
+        // Inside the rest ring when it shows, so the glyphs never touch it.
+        var gr = _cy - (ring ? 44 : 34) * _h / 454;
+        undoGlyph(dc, TennisMap.K_BACK, gr, (TennisRun.flags() & TennisMap.FL_UNDO) != 0 ? Ui.INK2 : DIM);
+        menuGlyph(dc, TennisMap.K_START, gr, Ui.INK2);
         if (km) {
             var dbl = TennisRun.fmt[Tennis.F_DBL] != 0;
             // The scoreboard steps aside for the words (3 s, or 5 s from the menu). The two at
-            // 8 and 4 o'clock share a row: when they would meet, both go down a size.
+            // 8 and 4 o'clock would share a row and read as one phrase ("Undo their point"):
+            // the 4 o'clock one rises above its key, the 8 o'clock one sits on its arc. When
+            // they would still crowd each other, both go down a size.
             var keys = [TennisMap.K_UP, TennisMap.K_DOWN, TennisMap.K_BACK, TennisMap.K_START] as Array<Number>;
             var words = [dbl ? t.kmUs : t.kmMe, dbl ? t.kmThem : t.kmOpp, t.kmUndo, t.kmMenu] as Array<String>;
             var colors = [Ui.GO, Ui.INK, Ui.INK2, Ui.INK2] as Array<Number>;
@@ -234,7 +240,8 @@ class TennisView extends WatchUi.View {
             for (var i = 0; i < 4; i++) {
                 var a = angle(keys[i]);
                 var f = a == 210 || a == 330 ? low : Graphics.FONT_SMALL;
-                drawVerb(dc, verbBox(dc, keys[i], words[i], f, 0), words[i], f, colors[i], false);
+                var dy = a == 210 ? _h / 24 : (a == 330 ? -_h / 30 : 0);
+                drawVerb(dc, verbBox(dc, keys[i], words[i], f, dy), words[i], f, colors[i], false);
             }
         }
         recDot(dc, !TennisRun.recOn);
@@ -341,7 +348,8 @@ class TennisView extends WatchUi.View {
             Ui.line(dc, _cx, y(0.415), r, t.scoreKept, _fTiny, Ui.INK2);
             ys = 0.535;
         } else {
-            iconLine(dc, y(0.36), IC_CHECK, t.savedWatch, _fSmall, Ui.GO);
+            // Nothing was recorded (scored without a recording): only the score was kept.
+            iconLine(dc, y(0.36), IC_CHECK, TennisRun.noFit ? t.scoreKept : t.savedWatch, _fSmall, Ui.GO);
         }
         var sy = TennisRun.syncNow(now);
         if (sy == TennisRun.SY_PHONE) {
@@ -454,10 +462,13 @@ class TennisView extends WatchUi.View {
             dc.drawText(x(0.445), yOp, gf, st[Tennis.S_GO].toString(), jc);
         }
 
-        // The points.
+        // The points. At an advantage "AD" is a word in a text font, smaller than the other
+        // row's 40: that 40 steps back to grey, so the leader reads first.
         var xp = mtb ? x(0.63) : x(0.68);
-        drawPoints(dc, xp, yMe, TennisRun.ptMe, cMe);
-        drawPoints(dc, xp, yOp, TennisRun.ptOpp, cOp);
+        var adMe = TennisRun.ptMe.equals("AD");
+        var adOp = TennisRun.ptOpp.equals("AD");
+        drawPoints(dc, xp, yMe, TennisRun.ptMe, adOp ? Ui.INK3 : cMe);
+        drawPoints(dc, xp, yOp, TennisRun.ptOpp, adMe ? Ui.INK3 : cOp);
 
         // The serve dot.
         var sy = TennisRun.server == Tennis.ME ? yMe : yOp;
@@ -786,9 +797,9 @@ class TennisView extends WatchUi.View {
         dc.setPenWidth(1);
     }
 
-    // Undo: an arrow turning back, inside the bezel at its key.
-    private function undoGlyph(dc as Graphics.Dc, key as Number, color as Number) as Void {
-        var p = at(key, _cy - 34 * _h / 454);
+    // Undo: an arrow turning back, inside the bezel at its key, `rr0` from the centre.
+    private function undoGlyph(dc as Graphics.Dc, key as Number, rr0 as Number, color as Number) as Void {
+        var p = at(key, rr0);
         var rr = _h / 45;
         var pen = _h / 150;
         var k = rr * 6 / 10;
@@ -800,9 +811,9 @@ class TennisView extends WatchUi.View {
         dc.setPenWidth(1);
     }
 
-    // The menu sign (three lines), inside the bezel at its key.
-    private function menuGlyph(dc as Graphics.Dc, key as Number, color as Number) as Void {
-        var p = at(key, _cy - 34 * _h / 454);
+    // The menu sign (three lines), inside the bezel at its key, `rr0` from the centre.
+    private function menuGlyph(dc as Graphics.Dc, key as Number, rr0 as Number, color as Number) as Void {
+        var p = at(key, rr0);
         var w = _h / 20 < 18 ? 18 : _h / 20;
         var step = _h / 50 < 8 ? 8 : _h / 50;
         Ui.menuSign(dc, [p[0] - w / 2, p[1] - step - 2, p[0] + w / 2, p[1] + step + 2] as Array<Number>, color);
