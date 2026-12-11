@@ -20,6 +20,7 @@ import { IMPORT_HC_KEY, readCursor, withDismissed } from '@/core/importCursor'
 import { activityFromCandidate, dedupe, hasKey, mergeImported, mergeIntoManual } from '@/core/importDedupe'
 import type { ImportCandidate } from '@/core/importMap'
 import { getSettings, updateSession } from '@/core/repo'
+import { MAX_SPAN_SEC } from '@/core/tennisScore'
 import type { Activity, ActivityTypeId, HeartRateOwner, ID, Session, SessionMetrics, Settings } from '@/core/types'
 import { lastTennisChoice } from '@/features/activities/lib/recent'
 import { absorbIntoMatch, laterFitPart, matchFromFit, placeWatchMatch } from '@/features/activities/tennisWatchMatch'
@@ -55,7 +56,8 @@ async function contextFor(c: ImportCandidate, d: FormaDB, dismissed: readonly st
   const from = c.startedAt - DAY
   const to = c.endedAt + DAY
   const [activities, sessions] = await Promise.all([
-    d.activities.where('startedAt').between(from, to, true, true).toArray(),
+    // A watch match continued after a restore starts up to MAX_SPAN_SEC before the record of its last part (2w).
+    d.activities.where('startedAt').between(from - MAX_SPAN_SEC * 1000, to, true, true).toArray(),
     d.sessions.where('startedAt').between(from, to, true, true).toArray(),
   ])
   // A key may live on an activity outside the window (rare: an edited start); look it up directly.

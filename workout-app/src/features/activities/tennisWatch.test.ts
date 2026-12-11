@@ -727,6 +727,30 @@ describe('review: a match continued hours after a restore is matched by its part
     expect(await d.activities.count()).toBe(2)
   })
 
+  it('a record between the parts is its own entry after the match merged into an import (2w and rule 3); the part 2 record joins', async () => {
+    const d = await fresh()
+    await applyCandidates([hc('c1', ...ms(C1))], { d, now: LATER })
+    const id = (await d.activities.toArray())[0].id
+    await syncAt(d, LATER, continued())
+    const match = await one(d, id)
+    const ctx = { activities: [match], sessions: [], dismissed: [], now: LATER }
+    expect(dedupe(hc('gap', ...ms(GAP)), ctx)).toMatchObject({ action: 'new' })
+    expect(dedupe(hc('g2', ...ms(GAP), { type: HC_TYPE.OTHER_WORKOUT }), ctx)).toMatchObject({ action: 'new' })
+    expect(dedupe(hc('c2', ...ms(C2)), ctx)).toMatchObject({ action: 'backfill-activity' })
+    expect(await applyCandidates([hc('gap', ...ms(GAP)), hc('c2', ...ms(C2))], { d, now: LATER })).toMatchObject({ merged: [id] })
+    expect(await d.activities.count()).toBe(2)
+    expect((await one(d, id)).importKeys).toContain('hc:c2')
+  })
+
+  it('a record of a part continued days later still finds the match', async () => {
+    const d = await fresh()
+    const D2 = [A + 2 * 86_400, A + 2 * 86_400 + 3600] as const
+    const now = D2[1] * S + H
+    await syncAt(d, now, summary({ b: D2[1], ps: [[A, B, 1, 1], [...D2, 2, 1]] }))
+    expect(await applyCandidates([hc('d2', ...ms(D2))], { d, now })).toMatchObject({ merged: [MID], added: [] })
+    expect((await one(d, MID)).importKeys).toContain('hc:d2')
+  })
+
   it('the deleted "Spotter Tennis" record of part 1 drops the continued summary (most of its time played)', async () => {
     const d = await fresh()
     await applyCandidates([hc('c1', ...ms(C1), { title: 'Spotter Tennis' })], { d, now: LATER })

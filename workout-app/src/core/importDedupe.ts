@@ -32,11 +32,13 @@
  *    (`backfill-activity`): its key and heart rate join the match, kcal only where missing;
  *  - the dismissed span: such a record mostly inside a deleted watch match (`wspan:`) → skip;
  *  - rule 3 on a watch match backfills it too (never `merge`, which would replace its time and summary).
+ * A watch match is where its recording parts are (`matchSpans`): a part continued after a restore may
+ * start hours later, and a record in between is not the match's.
  */
 import { ACTIVITY_CATALOG, type ActivityFamily } from '@/data/activities'
 import { activityTypeOf } from './kinds'
 import { overlapMs, type ImportCandidate } from './importMap'
-import { inDismissedSpan, watchKey } from './tennisScore'
+import { inDismissedSpan, matchSpans, overlapSpans, spansMs, watchKey, type Span } from './tennisScore'
 import type { Activity, ActivitySource, ActivityTypeId, ID, Locale, Session } from './types'
 
 export const OWN_OVERLAP = 0.5
@@ -90,10 +92,12 @@ function sameFamily(c: ImportCandidate, a: Activity): boolean {
 }
 
 const ended = (a: Activity, now: number) => a.endedAt ?? now
-/** Overlap as a fraction of the shorter of the two spans. */
-function shorterOverlap(a0: number, a1: number, b0: number, b1: number): number {
-  const shorter = Math.min(a1 - a0, b1 - b0)
-  return shorter > 0 ? overlapMs(a0, a1, b0, b1) / shorter : 0
+/** Where an activity took place: its span, or a watch match's recording parts (never the hours between them). */
+const spansOf = (a: Activity, now: number): Span[] => matchSpans(a.tennis?.watch, a.startedAt, ended(a, now))
+/** Overlap of [a0, a1) with the spans, as a fraction of the shorter of the two. */
+function shorterOverlap(a0: number, a1: number, spans: readonly Span[]): number {
+  const shorter = Math.min(a1 - a0, spansMs(spans))
+  return shorter > 0 ? overlapSpans(spans, a0, a1) / shorter : 0
 }
 
 const readings = (c: ImportCandidate) => c.hr?.bpm.reduce((n, x) => n + (x > 0 ? 1 : 0), 0) ?? 0
@@ -117,10 +121,10 @@ export const isWatchMatch = (a: Pick<Activity, 'tennis'>) => !!a.tennis?.watch
 /** A record that may be part of a tennis match: tennis, or Garmin's generic workout (the CIQ → Health Connect type is unverified). */
 const tennisLike = (c: ImportCandidate) => c.kind === 'activity' && (c.type === 'tennis' || c.type == null)
 
-/** The share of the record's own span inside [a0, a1). */
-const ownShare = (c: ImportCandidate, a0: number, a1: number) => {
+/** The share of the record's own span inside the spans. */
+const ownShare = (c: ImportCandidate, spans: readonly Span[]) => {
   const span = c.endedAt - c.startedAt
-  return span > 0 ? overlapMs(c.startedAt, c.endedAt, a0, a1) / span : 0
+  return span > 0 ? overlapSpans(spans, c.startedAt, c.endedAt) / span : 0
 }
 
 /** The decision for one record (the rules above, in order). */
@@ -149,7 +153,7 @@ export function dedupe(c: ImportCandidate, ctx: DedupeContext): DedupeDecision {
   if (tennisLike(c)) {
     const match = ctx.activities
       .filter((a) => a.endedAt != null && isWatchMatch(a))
-      .map((a) => ({ a, f: ownShare(c, a.startedAt, ended(a, now)) }))
+      .map((a) => ({ a, f: ownShare(c, spansOf(a, now)) }))
       .filter((x) => x.f >= OWN_OVERLAP)
       .sort((x, y) => y.f - x.f)[0]
     if (match) return { action: 'backfill-activity', target: match.a }
@@ -178,7 +182,7 @@ export function dedupe(c: ImportCandidate, ctx: DedupeContext): DedupeDecision {
   // 3. Imported vs imported.
   const same = ctx.activities
     .filter((a) => a.endedAt != null && isImported(a) && sameFamily(c, a))
-    .map((a) => ({ a, f: shorterOverlap(c.startedAt, c.endedAt, a.startedAt, ended(a, now)) }))
+    .map((a) => ({ a, f: shorterOverlap(c.startedAt, c.endedAt, spansOf(a, now)) }))
     .filter((x) => x.f >= SAME_IMPORT_OVERLAP)
     .sort((x, y) => y.f - x.f)[0]
   // A watch match is never overwritten by a record (its moving time, source and device summary are the watch's).
@@ -195,7 +199,7 @@ export function dedupe(c: ImportCandidate, ctx: DedupeContext): DedupeDecision {
     .filter((a) => {
       const closeStart = Math.abs(a.startedAt - c.startedAt) <= SOFT_START_MS
       const closeDuration = Math.abs(a.durationSec - dur) <= SOFT_DURATION * Math.max(a.durationSec, dur)
-      return (closeStart && closeDuration) || shorterOverlap(c.startedAt, c.endedAt, a.startedAt, ended(a, now)) >= SAME_IMPORT_OVERLAP
+      return (closeStart && closeDuration) || shorterOverlap(c.startedAt, c.endedAt, spansOf(a, now)) >= SAME_IMPORT_OVERLAP
     })
     .sort((x, y) => Math.abs(x.startedAt - c.startedAt) - Math.abs(y.startedAt - c.startedAt))[0]
   if (soft) return { action: 'soft', target: soft }
