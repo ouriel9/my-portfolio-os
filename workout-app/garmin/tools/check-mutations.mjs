@@ -98,6 +98,8 @@ const MUTATIONS = [
   ['source/Cycle.mc', 'pn - ps < DONE_GUARD_MS', 'pn - ps <= DONE_GUARD_MS'],
   ['source/Cycle.mc', 'Sync.C_LOG', 'Sync.C_LOGG'],
   ['source/Cycle.mc', 'gn != null && gn > 0', 'd.hasKey("gn") && gn > 0'],
+  ['source/Cycle.mc', 'return s["k"] == 1 ? s : done(s, pt);', 'return done(s, pt);'],
+  ['source/Cycle.mc', '(sa != sb && sa != -1 && sb != -1)', '(sa != sb)'],
   // Resources, manifest, brackets
   ['resources-heb/strings/strings.xml', '<string id="SecsUnit">', '<string id="SecUnit">'],
   ['manifest.xml', 'd486cfd7-3e24-43ad-9edf-33c6edf910d5', 'd486cfd7-3e24-43ad-9edf-33c6edf910d6'],
