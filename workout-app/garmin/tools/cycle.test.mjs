@@ -184,6 +184,15 @@ expect(Y.guard(WORKING_B1, C_AE, 200_000, true), G_OK, 'an auto edge is not a pr
   ok(Clock.leftMs(go.re, 45_000) <= 0, '... so GO shows at once')
   expect(Y.key(go), Y.key(REST_B1), 'End rest keeps the key')
   ok(apply(REST_B1, entry(C_SKIP, 2, { pt: 45_000 })) === REST_B1, 'End rest of another set: unchanged')
+  // The phone ends a countdown that still runs, nothing else (WorkoutMirror.endRest and
+  // machine.ts endRest: restEndsAt <= at → nothing). The menu offers End rest in GO as well, and
+  // the overtime count must not restart at the press and jump back on confirmation.
+  ok(apply(GO_B1, entry(C_SKIP, 1, { pt: 45_000 })) === GO_B1, 'End rest in overtime: unchanged, the phone keeps its end')
+  ok(apply(REST_B1, entry(C_SKIP, 1, { pt: 150_000 })) === REST_B1, 'End rest at the countdown\'s very end: unchanged')
+  expect(apply(REST_B1, entry(C_SKIP, 1, { pt: 149_999 })).re, 149_999, 'End rest 1 ms before its end: ends now')
+  const open = freeze({ ...REST_B1, re: null })
+  ok(apply(open, entry(C_SKIP, 1, { pt: 45_000 })) === open, 'End rest of a rest without an end: unchanged')
+  ok(apply(go, entry(C_SKIP, 1, { pt: 46_000 })) === go, 'a second End rest: unchanged')
 }
 // GO: START starts; UP / DOWN change the GO target (nr).
 {

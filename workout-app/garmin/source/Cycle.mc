@@ -19,7 +19,8 @@ import Toybox.Lang;
 //     timed set's rest shows the seconds held, as the phone logs them.
 //   log from READY or REST ("already done"): start, then done, at the same time; a timed set
 //     only starts (the phone's LOG starts its hold).
-//   reps / nreps: the logged set's reps / the GO target's reps. skip ("End rest"): GO now.
+//   reps / nreps: the logged set's reps / the GO target's reps. skip ("End rest"): GO now,
+//     while the countdown still runs (the phone ends nothing else).
 //   pause / resume / hold (auto pace): the pause, the shifted times, the new target.
 //   undo, finish and the auto edges are not predicted: the phone's state shows them.
 // Each prediction holds only while its set and phase still match, so replaying the pending
@@ -159,7 +160,13 @@ module Cycle {
                 o["nr"] = v; // the GO target of a rest
             }
         } else if (c == Sync.C_SKIP) {
-            o["re"] = pt >= 0 ? pt : d["ps"];
+            // The phone ends a countdown that still runs, nothing else (its endRest).
+            var re = d["re"];
+            var at = pt >= 0 ? pt : d["ps"];
+            if (re == null || at == null || re - at <= 0) {
+                return d;
+            }
+            o["re"] = at;
         } else if (c == Sync.C_PAUSE) {
             o["pz"] = 1;
             o["pu"] = pt >= 0 ? pt : null;
