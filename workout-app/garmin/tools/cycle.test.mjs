@@ -206,6 +206,16 @@ expect(Y.guard(WORKING_B1, C_AE, 200_000, true), G_OK, 'an auto edge is not a pr
   expect(apply(GO_B1, entry(C_NREPS, 1, { v: 7, pt: 40_000 })).nr, 7, 'GO DOWN: 7')
   const d = apply(up, entry(C_START, 1, { pt: 41_000 }))
   expect([d.ph, d.r, d.ps], [PH_WORKING, 9, 41_000], 'GO START: WORKING with the edited target')
+  // The phone's SET_NEXT applies in every phase of the cursor set (setNext and machine.ts: done
+  // or another set → nothing; working → the pending reps). A GO edit still pending when the card
+  // started the set is replayed on the card's WORKING as the set's reps, as the phone applies it.
+  const w = apply(WORKING_B1, entry(C_NREPS, 1, { v: 9, pt: 61_000 }))
+  expect([w.ph, w.r, w.nr], [PH_WORKING, 9, undefined], 'nreps on the running set: its reps')
+  ok(Y.valid(WORKING_B1, C_NREPS, 1, X_NONE), 'nreps is valid in WORKING')
+  ok(apply(WORKING_B1, entry(C_NREPS, 2, { v: 9 })) === WORKING_B1, 'nreps of another set in WORKING: unchanged')
+  const card = Y.replay(WORKING_B1, [entry(C_NREPS, 1, { v: 9, pt: 59_000 }), entry(C_START, 1, { pt: 59_500 })])
+  expect([card.ph, card.r, card.ps], [PH_WORKING, 9, 60_000], 'GO edit and start replayed on the card\'s WORKING: the edit holds, the start is a no-op')
+  ok(apply(freeze({ ph: PH_DONE, sd: 6 }), entry(C_NREPS, 101, { v: 9 })).r == null, 'nreps in DONE (no set): unchanged')
 }
 // WC2 WORKING START (done, 3.5 s in): REST b2 from the preview, counting down from the press.
 {
