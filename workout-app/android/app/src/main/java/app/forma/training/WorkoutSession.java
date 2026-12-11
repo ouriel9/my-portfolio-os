@@ -6,8 +6,10 @@ import android.content.SharedPreferences;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -236,6 +238,12 @@ final class WorkoutSession {
     private static boolean restoredArchive;
     /** Guarded by LOCK: the LIVE fallback has been logged once in this process. */
     private static boolean fallbackLogged;
+    /**
+     * D38, sync v4: the WatchAck per watch device id, persisted as {@code watchAck.<id>}. Written
+     * under LOCK; read without it by GarminLink at each send ({@link #watchAck}). Immutable values.
+     */
+    private static final ConcurrentHashMap<Long, WatchSync.Ack> acks = new ConcurrentHashMap<>();
+    private static final String K_WATCH_ACK = "watchAck.";
 
     /** How the rest-end alert goes out ({@link #alertRoute}). */
     static final int ALERT_LOUD = 0;
@@ -280,6 +288,7 @@ final class WorkoutSession {
         touchedAt = p.getLong(K_TOUCHED, 0L);
         suspended = p.getBoolean(K_SUSPENDED, false);
         pendingSave = p.getBoolean(K_PENDING_SAVE, false);
+        loadAcks(p);
         if (!p.getBoolean(K_ACTIVE, false)) return;
         WorkoutMirror.Plan plan = WorkoutSessionJson.plan(WorkoutSessionJson.parse(p.getString(K_PLAN, null)));
         WorkoutMirror.Snapshot snap = WorkoutSessionJson.snapshot(WorkoutSessionJson.parse(p.getString(K_SNAP, null)));
@@ -304,6 +313,7 @@ final class WorkoutSession {
             posts.clear();
             restoredArchive = false;
             fallbackLogged = false;
+            acks.clear();
         }
     }
 
@@ -492,6 +502,9 @@ final class WorkoutSession {
             }
             e.apply();
             if (wasSaved) h.unschedule(T_GRACE);
+            // JS sends start() whenever its plan changes (every logged or undone set), so the snapshot
+            // that covers a deferred watch undo often comes here; another session ends every deferral.
+            settleDeferredLocked(h, newSession ? Long.MAX_VALUE : snap.nativeSeq);
             saveQueue(h);
             refreshLocked(h, START_IF_VISIBLE);
         }
@@ -532,6 +545,7 @@ final class WorkoutSession {
             touchedAt = h.now();
             suspended = false; // focus mode is driving again
             h.prefs().edit().putString(K_SNAP, snapJson.toString()).putLong(K_JS_REST_ENDS_AT, restEndOf(snap)).putBoolean(K_SUSPENDED, false).apply();
+            settleDeferredLocked(h, snap.nativeSeq);
             saveQueue(h);
             refreshLocked(h, START_IF_VISIBLE);
         }
@@ -895,6 +909,155 @@ final class WorkoutSession {
         return feedback;
     }
 
+    // =========================================================================================
+    // Watch sync v4 (D38, design §5.4-5.6): main thread
+    // =========================================================================================
+
+    /**
+     * One batch of watch presses ({@code cs}) from device {@code deviceId}, received at
+     * {@code receivedAt} (epoch ms): under one LOCK, resolved against the mirror
+     * ({@link WatchSync#resolve}: binding, phase, back-dating, each q once), the commands queued
+     * with {@code wg}, the device's ack stored, then one refresh. No session to apply to (none,
+     * suspended, saved, or stale: saved natively first) rejects every entry, still acknowledged.
+     * The caller (GarminLink) answers with a forced reply that carries the ack. Null when
+     * {@code msg} is not a batch.
+     */
+    static WatchSync.Result pressWatchBatch(Context ctx, long deviceId, WorkoutWatch.Message msg, long receivedAt) {
+        if (msg == null || !msg.isBatch() || msg.ws == null) return null;
+        Host h = host(ctx);
+        WatchSync.Result res;
+        synchronized (LOCK) {
+            ensureLoaded(h);
+            int gate = pressGate(mirror.active() && !pendingSave, suspended, touchedAt, h.now());
+            if (gate == PRESS_SAVE) nativeSaveLocked(h, "stale");
+            boolean apply = gate == PRESS_APPLY;
+            res = WatchSync.resolve(apply ? mirror.plan() : null, msg, ackLocked(h, deviceId), receivedAt, apply, MIRROR_HOST);
+            // stored before the refresh: its send to this watch reads the ack (GarminLink.outgoing)
+            putAckLocked(h, deviceId, res.ack);
+            if (!res.commands.isEmpty()) {
+                touchedAt = Math.max(touchedAt, receivedAt);
+                for (WorkoutMirror.Command c : res.commands) {
+                    if (WorkoutMirror.C_LOG.equals(c.c) || WorkoutMirror.C_START.equals(c.c) || WorkoutMirror.C_UNDO.equals(c.c)) {
+                        cancelAlertLocked(h);
+                        break;
+                    }
+                }
+                saveQueue(h);
+                refreshLocked(h, START_IF_VISIBLE);
+            }
+        }
+        if (!res.commands.isEmpty()) h.emit(new ArrayList<>(res.commands));
+        return res;
+    }
+
+    /** The mirror as WatchSync applies a batch to it. Under LOCK. */
+    private static final WatchSync.Host MIRROR_HOST = new WatchSync.Host() {
+        @Override
+        public WatchSync.View view() {
+            return WatchSync.View.of(mirror);
+        }
+
+        @Override
+        public WatchSync.Applied apply(WatchSync.Native n, long at) {
+            long rev = mirror.state().rev;
+            WorkoutMirror.Command cmd = mirror.press(n.c, n.v, n.id, n.r, null, false, at, WorkoutMirror.SRC_WATCH, n.ph, true, n.uk);
+            return new WatchSync.Applied(cmd, cmd != null && mirror.state().rev != rev);
+        }
+    };
+
+    /**
+     * Any other message from a level-4 watch ({@code ws}: hello, hr, rec, a legacy cmd): a new run
+     * resets the device's ack, {@code t0} is echoed ({@code tw} / {@code tr}).
+     */
+    static void onWatchMessage(Context ctx, long deviceId, Long ws, Long t0, long receivedAt) {
+        if (ws == null) return;
+        Host h = host(ctx);
+        synchronized (LOCK) {
+            putAckLocked(h, deviceId, WatchSync.onMessage(ackLocked(h, deviceId), ws, t0, receivedAt));
+        }
+    }
+
+    /** The ack of device {@code deviceId} (null before its first v4 message). Lock-free: GarminLink reads it at each send. */
+    static WatchSync.Ack watchAck(Context ctx, long deviceId) {
+        WatchSync.Ack a = acks.get(deviceId);
+        if (a != null) return a;
+        try {
+            a = loadAck(host(ctx).prefs(), deviceId);
+        } catch (RuntimeException e) {
+            return null;
+        }
+        if (a == null) return null;
+        WatchSync.Ack had = acks.putIfAbsent(deviceId, a);
+        return had != null ? had : a;
+    }
+
+    /** Every persisted ack (so a deferral settles also for a watch not heard from in this process). Under LOCK. */
+    private static void loadAcks(SharedPreferences p) {
+        Map<String, ?> all;
+        try {
+            all = p.getAll();
+        } catch (RuntimeException e) {
+            return;
+        }
+        if (all == null) return;
+        for (Map.Entry<String, ?> e : all.entrySet()) {
+            if (!e.getKey().startsWith(K_WATCH_ACK) || !(e.getValue() instanceof String)) continue;
+            try {
+                long id = Long.parseLong(e.getKey().substring(K_WATCH_ACK.length()));
+                WatchSync.Ack a = WatchSync.Ack.fromJson(WorkoutSessionJson.parse((String) e.getValue()));
+                if (a != null) acks.putIfAbsent(id, a);
+            } catch (NumberFormatException ignored) {
+                // not an ack key
+            }
+        }
+    }
+
+    private static WatchSync.Ack loadAck(SharedPreferences p, long deviceId) {
+        return WatchSync.Ack.fromJson(WorkoutSessionJson.parse(p.getString(K_WATCH_ACK + deviceId, null)));
+    }
+
+    /** Under LOCK. */
+    private static WatchSync.Ack ackLocked(Host h, long deviceId) {
+        WatchSync.Ack a = acks.get(deviceId);
+        if (a != null) return a;
+        a = loadAck(h.prefs(), deviceId);
+        if (a != null) acks.put(deviceId, a);
+        return a;
+    }
+
+    /**
+     * Under LOCK: in memory at once (the next send reads it), persisted with apply() unless only the
+     * echo moved: that comes with every message (an hr batch every 5 s), and each write rewrites the
+     * whole prefs file with the plan, the snapshot and the queue. After a restart the next message
+     * brings the echo back.
+     */
+    private static void putAckLocked(Host h, long deviceId, WatchSync.Ack a) {
+        if (a == null) return;
+        WatchSync.Ack had = acks.get(deviceId);
+        if (a.equals(had)) return;
+        acks.put(deviceId, a);
+        if (a.sameButEcho(had)) return;
+        h.prefs().edit().putString(K_WATCH_ACK + deviceId, a.toJson().toString()).apply();
+    }
+
+    /** Under LOCK: {@code state} with the watch acks of this moment pinned (GarminLink sends it with WatchSync.asBuilt). */
+    private static Map<String, Object> pinned(Map<String, Object> state) {
+        if (!acks.isEmpty()) WorkoutWatch.pinAcks(state, new HashMap<>(acks));
+        return state;
+    }
+
+    /**
+     * A JS snapshot with {@code nativeSeq} was accepted (start() or update()): an undo deferred for
+     * a watch ({@code ad}) that it covers is done. The refresh that follows sends every watch the new state, and the
+     * missing {@code ad} makes it a change for that watch (GarminLink's content key). Under LOCK.
+     */
+    private static void settleDeferredLocked(Host h, long nativeSeq) {
+        for (Map.Entry<Long, WatchSync.Ack> e : acks.entrySet()) {
+            WatchSync.Ack done = WatchSync.onSnapshot(e.getValue(), nativeSeq);
+            if (done != null) putAckLocked(h, e.getKey(), done);
+        }
+    }
+
     /** What a press can change in the derived state (the vibration says whether it did). Under LOCK. */
     private static String fingerprint() {
         WorkoutMirror.Snapshot s = mirror.state();
@@ -1137,7 +1300,7 @@ final class WorkoutSession {
 
         // The watch first: its reply is what a watch press waits for, so it goes out before the
         // alarm, the card and the media are rebuilt (GarminLink stamps its times at the send).
-        if (p.getBoolean(K_GARMIN, true)) h.watch(WorkoutWatch.state(mirror.plan(), s, now, rv), true);
+        if (p.getBoolean(K_GARMIN, true)) h.watch(pinned(WorkoutWatch.state(mirror.plan(), s, now, rv)), true);
 
         // 0. exactly one ongoing notification: the rest timer's countdown stays hidden
         h.cancel(RestTimerNotifications.ID_COUNTDOWN);
@@ -1346,7 +1509,7 @@ final class WorkoutSession {
             long now = h.now();
             if (mirror.active() && suspended && !pendingSave) return WorkoutWatch.idleSuspended(now, rv, mirror.plan().sessionId);
             if (!mirror.active() || suspended || pendingSave) return idleMessage(h, now);
-            return WorkoutWatch.state(mirror.plan(), mirror.state(), now, rv);
+            return pinned(WorkoutWatch.state(mirror.plan(), mirror.state(), now, rv));
         }
     }
 

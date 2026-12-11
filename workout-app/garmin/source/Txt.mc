@@ -62,6 +62,7 @@ class Txt {
     var undoing as String;    // an undo waits for the phone
     var undone as String;
     var notUndone as String;
+    var undoWaits as String;  // the undo still waits for the phone after 10 s: presses go on
     var phoneFmt as String;   // "#" stands for what the phone shows: the phone's state won
     var setDoneFmt as String; // "#" stands for the set number
     var nextSet as String;    // the rest after a done, before the phone's state names the set
@@ -123,6 +124,7 @@ class Txt {
         undoing = WatchUi.loadResource(Rez.Strings.Undoing) as String;
         undone = WatchUi.loadResource(Rez.Strings.Undone) as String;
         notUndone = WatchUi.loadResource(Rez.Strings.NotUndone) as String;
+        undoWaits = WatchUi.loadResource(Rez.Strings.UndoWaits) as String;
         phoneFmt = WatchUi.loadResource(Rez.Strings.PhoneFmt) as String;
         setDoneFmt = WatchUi.loadResource(Rez.Strings.SetDoneFmt) as String;
         nextSet = WatchUi.loadResource(Rez.Strings.NextSet) as String;

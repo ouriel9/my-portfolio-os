@@ -1011,6 +1011,15 @@ export const WATCH_CASES: WatchCaseSpec[] = [
     expect: { sent: ['undo'], applied: [true], display: { ph: 'rest', set: 'b1' }, phone: { ph: 'rest', set: 'b1', aq: 1, ad: 1 }, inbox: ['ok', 'undone'] },
   },
   { id: 'WC17', name: 'WORKING b1: "Cancel set" goes back to the rest with its old end', plan: 'strength', events: W1, presses: [['start', 60_000], ['menu:cancel', 65_000]], expect: { sent: ['start', 'undo'], applied: [true, true], display: { ph: 'working' }, phone: { ph: 'rest', set: 'b1', re: 150_000, aq: 2 }, override: false, inbox: ['undone'] } },
+  {
+    id: 'WC17b',
+    name: 'WORKING b1, started before the last snapshot: "Cancel set" is deferred (ad), then JS undoes the start',
+    plan: 'strength',
+    events: WORKING_B1,
+    presses: [['menu:cancel', 65_000]],
+    jsAt: 67_000,
+    expect: { sent: ['undo'], applied: [true], display: { ph: 'working', set: 'b1' }, phone: { ph: 'working', set: 'b1', ps: 60_000, aq: 1, ad: 1 }, override: false, inbox: ['ok', 'undone'] },
+  },
   { id: 'WC18', name: 'The app skipped b1 before the watch’s START arrived: rejected, the watch buzzes', plan: 'strength', events: W1, stateAt: 31_000, phone: [{ type: 'SKIP_SET', at: T0 + 55_000 }], presses: [['start', 60_000]], expect: { applied: [false], phone: { ph: 'rest', set: 'b2', aq: 1 }, override: true, inbox: ['override'] } },
   {
     id: 'WC19',

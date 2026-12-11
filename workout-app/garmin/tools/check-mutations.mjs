@@ -35,6 +35,7 @@ const MUTATIONS = [
   ['source/Recorder.mc', 'ai.currentHeartRate', 'ai.currentHeartrate'],
   ['source/Recorder.mc', 'Application.Storage.getValue("hrSid")', 'Application.Storage.getValu("hrSid")'],
   ['source/MainDelegate.mc', 'WatchUi.KEY_UP', 'WatchUi.KEY_UPP'],
+  ['source/Gallery.mc', 'st.usedMemory', 'st.usedMemry'],
   // Lang methods, including the last step of a chain
   ['source/Ui.mc', 'text.substring(0, cut)', 'text.substrng(0, cut)'],
   ['source/MainView.mc', 's.reps.toString()', 's.reps.toStrin()'],
@@ -105,6 +106,49 @@ const MUTATIONS = [
   // press rule must fail check.mjs too (D38).
   ['source/Link.mc', 'const LOG_GAP_MS = 2200;', 'const LOG_GAP_MS = 200;'],
   ['source/Session.mc', 'const SET_GUARD_MS = 3000;', 'const SET_GUARD_MS = 2000;'],
+  // Sync v4 on the watch (design §6, §8): the messages, the link's slot, the session's path
+  // (session.test.mjs, link.test.mjs and the fixture's watch cases, watch-cases.test.mjs).
+  ['source/Protocol.mc', 'const APP_LEVEL = 4;', 'const APP_LEVEL = 3;'],
+  ['source/Protocol.mc', '"pause", "resume", "hold"', '"resume", "pause", "hold"'],
+  ['source/Protocol.mc', 'X_NAMES = ["", "l", "s", "w", "r"]', 'X_NAMES = ["", "s", "l", "w", "r"]'],
+  ['source/Clock.mc', 'return pt == -1 ? -2 : pt;', 'return pt < 0 ? 0 : pt;'],
+  ['source/Cycle.mc', '        if (nr != null) {\n            o["r"] = nr;\n        }', '        o["r"] = nr;'],
+  ['source/Link.mc', 'var cycle = isCycle(head) && !isV4(head);', 'var cycle = isCycle(head);'],
+  ['source/Link.mc', '            stamp(head, now);\n', ''],
+  ['source/Link.mc', 'stamp(msg, _sentAt);', ''],
+  ['source/Link.mc', 'for (var i = _busy && _aux == null ? 1 : 0; i < n; i++) {', 'for (var i = n; i < n; i++) {'],
+  ['source/Link.mc', '|| Proto.isCmd(m, "end") || isV4(m);', '|| Proto.isCmd(m, "end");'],
+  ['source/Recorder.mc', '|| _flightTo >= 0 || _link.cmdWaits', '|| _flightTo >= 0'],
+  ['source/Session.mc', 'const SYNC_LATE_MS = 5000;', 'const SYNC_LATE_MS = 6000;'],
+  ['source/Session.mc', 'if (Proto.num(d["cy"], 0) >= 1) {', 'if (Proto.num(d["cy"], 0) > 1) {'],
+  ['source/Session.mc', 'if (tp != null && !Sync.fresh(_sync, tp)) {', 'if (tp == null) {'],
+  ['source/Session.mc', 'var echo = aw == _ws && d["tw"]', 'var echo = d["tw"]'],
+  ['source/Session.mc', 'var g = Cycle.guard(_disp, c, pn, Sync.undoBusy(_sync, now));', 'var g = Cycle.G_OK;'],
+  ['source/Session.mc', '_disp = Cycle.replay(base, _pend);', '_disp = base;'],
+  ['source/Session.mc', '} else if (acked && Cycle.moved(before, _disp)) {', '} else if (Cycle.moved(before, _disp)) {'],
+  ['source/Session.mc', 'if (!sid.equals(_sid)) {', 'if (false) {'],
+  ['source/Session.mc', '_link.cmdWaits = _v4 && syncBusy(now);', '_link.cmdWaits = false;'],
+  ['source/Session.mc', 'if ((_v4 || _restored) && _pend.size() > 0) {', 'if (false) {'],
+  // Review of lane W2b: a restarted phone, a second restart, the gate, End workout, the degraded
+  // REST, a malformed state.
+  ['source/Session.mc', 'if ((_v4 || _restored) && _pend.size() > 0) {', 'if (_v4 && _pend.size() > 0) {'],
+  ['source/Session.mc', 'if (_pend.size() > 0 && now - at < LEGACY_WAIT_MS) {', 'if (false) {'],
+  ['source/Session.mc', 'if (_pend.size() > 0 && now - at < LEGACY_WAIT_MS) {', 'if (_pend.size() > 0) {'],
+  ['source/Session.mc', '        _noCyAt = null;\n        var ts', '        var ts'],
+  ['source/Session.mc', '            syncSave();\n            hello(now);', '            syncSave();'],
+  ['source/Session.mc', 'if (_v4 && _pend.size() > 0) {', 'if (false) {'],
+  ['source/Session.mc', 'if (_endQ > 0 && (_pend.size() == 0 || _pend[0][Sync.E_Q] > _endQ)) {', 'if (false) {'],
+  ['source/Session.mc', '            _endQ = 0; // End workout was for that plan', ''],
+  ['source/Session.mc', '            if (_endQ > 0) {\n                _endQ = 0; // the phone lost', '            if (false) {\n                _endQ = 0; // the phone lost'],
+  ['source/Session.mc', 'if (sk < 0 && c != Sync.C_START && c != Sync.C_LOG && (c != Sync.C_UNDO || phase != Proto.PH_DONE)) {', 'if (false) {'],
+  ['source/Session.mc', 'if (sk < 0 && c != Sync.C_START && c != Sync.C_LOG && (c != Sync.C_UNDO || phase != Proto.PH_DONE)) {', 'if (sk < 0 && c != Sync.C_START && c != Sync.C_LOG) {'],
+  ['source/Session.mc', 'if (sk < 0 && c != Sync.C_START && c != Sync.C_LOG && (c != Sync.C_UNDO || phase != Proto.PH_DONE)) {', 'if (sk < 0 && c != Sync.C_START && (c != Sync.C_UNDO || phase != Proto.PH_DONE)) {'],
+  ['source/Session.mc', '} else if (k.equals("ex") || k.equals("w") || k.equals("nx") || k.equals("mm")) {', '} else {'],
+  ['source/Session.mc', 'if (k.equals("nn")) {', 'if (true) {'],
+  ['source/Session.mc', 'undoV4(Sync.X_STARTED, now);', 'undoV4(Sync.X_LOGGED, now);'],
+  ['source/Session.mc', 'Proto.cmdSk("start", null, rev, sk != null ? sk : -1)', 'Proto.cmdSk("start", null, rev, sk)'],
+  ['source/Session.mc', 'if (now - _edgeAt >= EDGE_WAIT_MS && _edgeSent != key) {', 'if (now - _edgeAt >= EDGE_WAIT_MS) {'],
+  ['source/Session.mc', '        if (Sync.due(_sync, _pend, now)) {\n            sendV4(now, false);\n        }\n', ''],
   // Resources, manifest, brackets
   ['resources-heb/strings/strings.xml', '<string id="SecsUnit">', '<string id="SecUnit">'],
   ['manifest.xml', 'd486cfd7-3e24-43ad-9edf-33c6edf910d5', 'd486cfd7-3e24-43ad-9edf-33c6edf910d6'],
@@ -118,6 +162,9 @@ function copyApp() {
   mkdirSync(join(root, 'docs'), { recursive: true })
   cpSync(join(APP, 'src/native/workoutSession.ts'), join(root, 'src/native/workoutSession.ts'))
   cpSync(join(APP, 'docs/V2-CONTRACTS.md'), join(root, 'docs/V2-CONTRACTS.md'))
+  // The shared fixture's watch cases (tools/watch-cases.test.mjs).
+  mkdirSync(join(root, 'src/features/focus/__fixtures__'), { recursive: true })
+  cpSync(join(APP, 'src/features/focus/__fixtures__/liveView.json'), join(root, 'src/features/focus/__fixtures__/liveView.json'))
   return root
 }
 

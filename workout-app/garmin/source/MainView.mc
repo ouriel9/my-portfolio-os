@@ -136,6 +136,11 @@ class MainView extends WatchUi.View {
         if (s.recording()) {
             drawRecDot(dc);
         }
+        if (s.syncLate(now)) { // a press the phone has not acknowledged for 5 s: a hollow dot
+            dc.setColor(Ui.INK2, Graphics.COLOR_TRANSPARENT);
+            dc.setPenWidth(2);
+            dc.drawCircle(_cx + _h / 20, y(0.085), _h / 64 + 1);
+        }
         Ui.setKeepOut([] as Array<Array<Number> >);
     }
 

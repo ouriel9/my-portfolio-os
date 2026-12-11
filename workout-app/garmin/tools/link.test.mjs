@@ -157,4 +157,71 @@ t.test('a log sent while the start waits for its retry goes after it', () => {
   t.eq('order', names, ['start', 'start', 'log'])
 })
 
+// ---- Sync v4 (V3-CONTRACTS §15): the cmd slot, t0 at each transmit ----------------------------
+
+const v4 = (cs, extra = {}) => ({ t: 'cmd', p: 1, ws: 7, t0: 0, rv: 1, sid: 's1', cs, ...extra })
+const sentAt = (L, i) => L.env.sent[i].msg
+
+t.test('v4: t0 is the watch time of each transmit, retries included', () => {
+  const L = makeLink()
+  L.at(1000).link.send(v4([[1, 'start', 1, 0, 60000, '', 900]]))
+  t.eq('first try', sentAt(L, 0).t0, 100000 + 1000)
+  L.at(1200).err()
+  for (let ms = 1250; ms <= 2500; ms += 250) L.tick(ms)
+  t.eq('the retry carries its own t0', [L.env.sent.length, sentAt(L, 1).t0 - sentAt(L, 0).t0 >= 700], [2, true])
+  t.eq('a message without t0 gets none', (() => { const M = makeLink(); M.link.send(cmd('end')); return 't0' in M.env.sent[0].msg })(), false)
+})
+
+t.test('v4: a heart-rate batch gets its t0 at transmit too', () => {
+  const L = makeLink()
+  L.at(3000)
+  L.link.sendAux({ t: 'hr', p: 1, ws: 7, t0: 0 }, { onHrSent() {} })
+  t.eq('t0', sentAt(L, 0).t0, 100000 + 3000)
+})
+
+t.test('v4: a newer list replaces the one waiting; the one in flight is not touched', () => {
+  const L = makeLink()
+  L.link.send(v4([[1, 'start', 1, 0, 1, '', 1]]))
+  L.at(100).link.send(v4([[1, 'start', 1, 0, 1, '', 1], [2, 'log', 1, 0, 2, '', 2]]))
+  L.at(200).link.send(v4([[1, 'start', 1, 0, 1, '', 1], [2, 'log', 1, 0, 2, '', 2], [3, 'reps', 2, 9, 3, '', 3]]))
+  t.eq('one in flight, one waiting', L.link._queue.length, 2)
+  L.at(300).ok()
+  t.eq('then the newest list, alone', L.env.sent.map((x) => x.msg.cs.length), [1, 3])
+})
+
+t.test('v4: a list waiting for its retry is replaced, and goes at the retry', () => {
+  const L = makeLink()
+  L.link.send(v4([[1, 'start', 1, 0, 1, '', 1]]))
+  L.at(100).err()
+  L.at(200).link.send(v4([[1, 'start', 1, 0, 1, '', 1], [2, 'log', 1, 0, 2, '', 2]]))
+  t.eq('still one waiting', L.link._queue.length, 1)
+  for (let ms = 250; ms <= 1500; ms += 250) L.tick(ms)
+  t.eq('the retry sends the newer list', L.env.sent.map((x) => x.msg.cs.length), [1, 2])
+})
+
+t.test('v4: one retry, then dropped (Session sends the pending presses again itself)', () => {
+  const L = makeLink()
+  L.link.send(v4([[1, 'start', 1, 0, 1, '', 1]]))
+  for (let ms = 0; ms <= 10000; ms += 250) {
+    L.at(ms)
+    while (L.env.pending.length) L.err()
+    L.tick(ms)
+  }
+  t.eq('two tries', L.env.sent.length, 2)
+  t.eq('then gone', [L.link._queue.length, L.link.failed], [0, true])
+})
+
+t.test('v4: no hello behind a list; a list is never dropped to make room', () => {
+  const L = makeLink()
+  L.link.send(v4([[1, 'start', 1, 0, 1, '', 1]]))
+  L.link.send({ t: 'hello', p: 1, av: 4, ws: 7, t0: 0 })
+  t.eq('no hello queued', L.link._queue.map((m) => m.t), ['cmd'])
+  const M = makeLink()
+  M.link.send(cmd('end'))
+  M.link.send(v4([[1, 'start', 1, 0, 1, '', 1]]))
+  for (const c of ['pause', 'resume', 'pause', 'resume', 'pause']) M.link.send(cmd(c))
+  t.eq('full: the oldest pause made room, the list stays', M.link._queue.map((m) => (m.cs ? 'list' : m.c)),
+    ['end', 'list', 'resume', 'pause', 'resume', 'pause'])
+})
+
 t.done()

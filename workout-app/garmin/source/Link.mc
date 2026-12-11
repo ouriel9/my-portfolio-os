@@ -28,6 +28,12 @@ import Toybox.System;
 // A transmit whose listener never answers (it happens) counts as failed after
 // SEND_TIMEOUT_MS, so one lost callback cannot stall every later press.
 //
+// Sync v4 (V3-CONTRACTS §15): a `cmd` with `cs` carries every press the phone has not
+// acknowledged, so one waits at most: a newer one replaces it while it is not in flight. It gets
+// one retry, like a hello; Session sends the pending presses again until the phone acknowledges
+// them (Sync's resend), with no time limit. Every message with a `t0` gets the watch's time at
+// each transmit, retries included.
+//
 // Heart-rate batches (V3-SPEC §5.1, §7.3) take a side path, sendAux: one goes out only
 // when nothing else is in flight or waiting, it never enters the queue and is never
 // retried (the recorder resends from its ring). A press made while one is in flight
@@ -44,6 +50,8 @@ class Link {
     const SEND_TIMEOUT_MS = 8000;
 
     var failed as Boolean = false;
+    var ws as Number = 0;              // this run of the watch app (sync v4), for the recorder's messages
+    var cmdWaits as Boolean = false;   // a sync v4 press waits for the phone: no heart-rate batch now
 
     private var _queue as Array<Communications.TransmitType> = [];
     private var _busy as Boolean = false;
@@ -63,6 +71,16 @@ class Link {
     function send(msg as Communications.TransmitType) as Void {
         var n = _queue.size();
         var first = tried();
+        if (isV4(msg)) {
+            // The newest list of presses replaces one still waiting (even for its retry).
+            for (var i = _busy && _aux == null ? 1 : 0; i < n; i++) {
+                if (isV4(_queue[i])) {
+                    _queue[i] = msg;
+                    pump();
+                    return;
+                }
+            }
+        }
         if (isType(msg, "hello")) {
             for (var i = 0; i < n; i++) {
                 if (isType(_queue[i], "cmd")) {
@@ -135,6 +153,7 @@ class Link {
         _seq += 1;
         _sentAt = System.getTimer();
         var seq = _seq;
+        stamp(msg, _sentAt);
         _inTx = true;
         try {
             Communications.transmit(msg, null, new LinkListener(self, seq));
@@ -191,7 +210,7 @@ class Link {
             return;
         }
         var head = _queue[0];
-        var cycle = isCycle(head);
+        var cycle = isCycle(head) && !isV4(head); // Session resends a v4 list itself
         if (ok) {
             failed = false;
             _tries = 0;
@@ -239,6 +258,7 @@ class Link {
             _seq += 1;
             _sentAt = now;
             var seq = _seq;
+            stamp(head, now);
             _inTx = true;
             try {
                 Communications.transmit(head, null, new LinkListener(self, seq));
@@ -263,10 +283,23 @@ class Link {
         return -1;
     }
 
-    // start, log, finish, skip, end: retried until delivered and never dropped to make room.
+    // start, log, finish, skip, end: retried until delivered and never dropped to make room
+    // (a sync v4 list is not dropped either).
     private function isCycle(m) as Boolean {
         return Proto.isCmd(m, "start") || Proto.isCmd(m, "log") || Proto.isCmd(m, "finish")
-            || Proto.isCmd(m, "skip") || Proto.isCmd(m, "end");
+            || Proto.isCmd(m, "skip") || Proto.isCmd(m, "end") || isV4(m);
+    }
+
+    // A sync v4 `cmd`: the list of presses (`cs`).
+    private function isV4(m) as Boolean {
+        return m instanceof Lang.Dictionary && m.hasKey("cs");
+    }
+
+    // Sync v4: the watch's time at this transmit, in a message that carries `t0`.
+    private function stamp(m, now as Number) as Void {
+        if (m instanceof Lang.Dictionary && m.hasKey(Proto.T0_KEY)) {
+            m.put(Proto.T0_KEY, now);
+        }
     }
 
     // A message of type `t` ("hello", "cmd", ...).

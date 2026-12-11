@@ -28,7 +28,8 @@
 //      in one function only, which saves or discards right after it; the recorder's
 //      string literals and the FIT labels are ASCII (no Hebrew into FIT); the FIT field
 //      ids are the frozen ones, in the recorder and in fit_contributions alike, with
-//      unique ids and sort orders and labels that exist; the labels are not translated.
+//      unique ids and sort orders and labels that exist; the labels are not translated;
+//      no heart-rate batch while a sync v4 press waits for the phone (Link.cmdWaits).
 //   8. The button map (V3-WORKOUT-UX §2.8) and the menu (owner directive 2):
 //      tools/button-map.test.mjs runs every cell of source/ButtonMap.mc and
 //      tools/menu-model.test.mjs every menu row and START label of source/MenuModel.mc;
@@ -38,7 +39,9 @@
 //      (source/Clock.mc, Sync.mc, Cycle.mc: the phone's clock, the pending presses and
 //      the predicted screen); tools/link.test.mjs and session.test.mjs run source/Link.mc
 //      and Session.mc as JavaScript (tools/mc-class.mjs, tools/watch-sim.mjs) against a
-//      stand-in phone, clock and transmit (decision D38: presses, guards, the link pump).
+//      stand-in phone, clock and transmit (decision D38: presses, guards, the link pump);
+//      tools/watch-cases.test.mjs replays the shared fixture's watch cases
+//      (src/features/focus/__fixtures__/liveView.json) through the real Session and Link.
 //
 // Usage: node workout-app/garmin/tools/check.mjs   (exit code 1 on any error)
 // Its own regression test: node workout-app/garmin/tools/check-mutations.mjs
@@ -92,7 +95,7 @@ const VERIFIED_API = new Set([
   'Sensor.setEnabledSensors',
   'System.exit', 'System.getDeviceSettings', 'System.getTimer',
   // The screenshot gallery only (source/Gallery.mc, :gallery; not in the app's build).
-  'System.println', 'WatchUi.getCurrentView',
+  'System.println', 'WatchUi.getCurrentView', 'System.getSystemStats',
   'Time.now',
   'Timer.Timer',
   'UserProfile.HR_ZONE_SPORT_GENERIC', 'UserProfile.getHeartRateZones',
@@ -121,6 +124,7 @@ const TOYBOX_MEMBERS = {
   'WatchUi.Menu2': ['addItem', 'setFocus'],
   'Timer.Timer': ['start', 'stop'],
   'System.DeviceSettings': ['phoneConnected', 'tonesOn', 'vibrateOn'],
+  'System.Stats': ['freeMemory', 'totalMemory', 'usedMemory'],
   'Communications.PhoneAppMessage': ['data'],
   'Time.Moment': ['value'],
   'ActivityRecording.Session': ['addLap', 'createField', 'discard', 'isRecording', 'save', 'start', 'stop'],
@@ -138,6 +142,7 @@ const TOYBOX_CHAINS = [
 // Locals whose Toybox type comes from the call that makes them.
 const TOYBOX_RESULTS = [
   [/\bvar\s+(\w+)\s*=\s*System\.getDeviceSettings\(\s*\)\s*;/g, 'System.DeviceSettings'],
+  [/\bvar\s+(\w+)\s*=\s*System\.getSystemStats\(\s*\)\s*;/g, 'System.Stats'],
   [/\bvar\s+(\w+)\s*=\s*Activity\.getActivityInfo\(\s*\)\s*;/g, 'Activity.Info'],
   [/\bvar\s+(\w+)\s*=\s*Sensor\.getInfo\(\s*\)\s*;/g, 'Sensor.Info'],
   // A local cannot be typed (`var made = null;` then `made = ActivityRecording.createSession(...)`).
@@ -632,6 +637,11 @@ const ascii = (t) => /^[\x20-\x7e]*$/.test(t)
     }
     const name = text.match(/const NAME = "([^"]*)";/)
     if (!name || name[1] !== 'Spotter') err(rel(file), 'the FIT session name (const NAME) must be "Spotter"')
+    // Sync v4 (design §6.6): no heart-rate batch in the way of a press waiting for the phone.
+    const sb = code.search(/\bfunction\s+sendBatch\s*\(/)
+    if (sb < 0 || !/\b_link\.cmdWaits\b/.test(code.slice(sb, code.indexOf('return;', sb)))) {
+      err(rel(file), 'sendBatch(): its first guard must hold the batch while Link.cmdWaits (a sync v4 press waits for the phone)')
+    }
     const ids = Object.fromEntries([...code.matchAll(/\bconst\s+(F_\w+)\s*=\s*(\d+)\s*;/g)].map((m) => [m[1], Number(m[2])]))
     const used = Object.values(ids).sort((a, b) => a - b)
     const frozen = Object.keys(FROZEN_FIT_FIELDS).map(Number)
@@ -676,7 +686,7 @@ const ascii = (t) => /^[\x20-\x7e]*$/.test(t)
 
 for (const [test, file] of [['tools/button-map.test.mjs', 'ButtonMap.mc'], ['tools/menu-model.test.mjs', 'MenuModel.mc'], ['tools/auto-edge.test.mjs', 'AutoEdge.mc'],
   ['tools/clock.test.mjs', 'Clock.mc'], ['tools/sync.test.mjs', 'Sync.mc'], ['tools/cycle.test.mjs', 'Cycle.mc'],
-  ['tools/link.test.mjs', 'Link.mc'], ['tools/session.test.mjs', 'Session.mc']]) {
+  ['tools/link.test.mjs', 'Link.mc'], ['tools/session.test.mjs', 'Session.mc'], ['tools/watch-cases.test.mjs', 'Session.mc']]) {
   const r = spawnSync(process.execPath, [join(GARMIN, test)], { encoding: 'utf8' })
   if (r.status !== 0) {
     for (const line of `${r.stdout}${r.stderr}`.split('\n').filter((l) => l.includes('✗') || /Error/.test(l))) err(file, line.trim())

@@ -134,13 +134,16 @@ module Clock {
     }
 
     // A press at watch time `pl` in phone session ms (`pt`), with the offset the screen uses,
-    // so a guard measured on the screen is the same gap between two `pt`; -1 while unknown.
+    // so a guard measured on the screen is the same gap between two `pt`; -1 while unknown. A
+    // watch clock behind the phone's can read a press just after the session start as before it
+    // (pt < 0): the phone clamps that to the phase start (V3-CONTRACTS §15), and a guard keeps
+    // measuring the true gap. -1 itself is never a time.
     function pressTime(c as Array<Number>, pl as Number) as Number {
         if (c[HAS_D] == 0) {
             return -1;
         }
         var pt = pl + c[OFF];
-        return pt < 0 ? 0 : pt;
+        return pt == -1 ? -2 : pt;
     }
 
     // Whole seconds since `ps`, the phase start (0 before it).

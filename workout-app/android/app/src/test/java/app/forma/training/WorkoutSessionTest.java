@@ -689,4 +689,226 @@ public class WorkoutSessionTest {
         // the undo with an id keeps its own 2 s guard (DONE's "undo last set", the app, the watch)
         assertEquals(0, queued(WorkoutMirror.C_UNDO));
     }
+
+    // ---- watch sync v4 (D38, design §5.4-5.6) --------------------------------------------------
+
+    static final long DEVICE = 42L;
+
+    /** A v4 batch from run {@code ws}, sent at watch time {@code t0}. */
+    static WorkoutWatch.Message batch(long ws, long t0, String sid, Object[]... cs) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("t", "cmd");
+        m.put("p", 1);
+        m.put("ws", ws);
+        m.put("t0", t0);
+        m.put("rv", 1);
+        m.put("sid", sid);
+        List<Object> list = new ArrayList<>();
+        for (Object[] e : cs) list.add(java.util.Arrays.asList(e));
+        m.put("cs", list);
+        return WorkoutWatch.parse(m);
+    }
+
+    @Test
+    public void aWatchBatchIsAppliedBackDatedUnderOneRefresh() throws Exception {
+        start("s1"); // plan started at T0 - 60 s; READY s1-1 (sk 0)
+        int watches = h.watch.size();
+        long R = h.now + 5_000L;
+        h.now = R;
+        // pressed 2 s before it was sent (pl 8 000, t0 10 000): pt = the same moment on the phone's clock
+        long pt = R - 2_000L - (T0 - 60_000L);
+        WatchSync.Result r = WorkoutSession.pressWatchBatch(null, DEVICE, batch(9, 10_000, "s1", new Object[] {1, "log", 0, 0, pt, "", 8_000}, new Object[] {2, "reps", 1, 6, pt + 1_000, "", 9_000}), R);
+        assertNotNull(r);
+        assertEquals(2, r.commands.size());
+        assertEquals(R - 2_000L, r.commands.get(0).at);
+        assertTrue(r.commands.get(0).wg);
+        assertEquals(2, r.ack.lastQ);
+        assertEquals(1, h.watch.size() - watches); // one refresh for the batch
+        assertEquals("rest", h.watch.get(h.watch.size() - 1).get("ph"));
+        assertEquals(2, h.emitted);
+        // the queue keeps wg; the ack is persisted for the device and read without the lock
+        JSONArray q = new JSONArray(h.prefs.getString("queue", "[]"));
+        assertEquals(1, q.getJSONObject(0).getInt("wg"));
+        assertEquals(r.ack, WorkoutSession.watchAck(null, DEVICE));
+        assertNotNull(h.prefs.getString("watchAck." + DEVICE, null));
+        WorkoutSession.resetForTest(); // a new process
+        assertEquals(r.ack, WorkoutSession.watchAck(null, DEVICE));
+        assertNull(WorkoutSession.watchAck(null, DEVICE + 1));
+    }
+
+    @Test
+    public void aBatchWithNothingNewStillUpdatesTheAckButDoesNotRefresh() throws Exception {
+        start("s1");
+        WorkoutWatch.Message msg = batch(9, 10_000, "s1", new Object[] {1, "log", 1, 0, 70_000, "", 8_000}); // s1-2: not the cursor
+        int watches = h.watch.size();
+        WatchSync.Result r = WorkoutSession.pressWatchBatch(null, DEVICE, msg, h.now);
+        assertTrue(r.commands.isEmpty());
+        assertFalse(r.entries.get(0).applied);
+        assertEquals(1, WorkoutSession.watchAck(null, DEVICE).lastQ);
+        assertEquals(watches, h.watch.size()); // GarminLink's forced reply answers it
+        assertEquals(0, h.emitted);
+    }
+
+    @Test
+    public void noSessionToApplyTo_rejectsTheBatchAndAcknowledgesIt() throws Exception {
+        WatchSync.Result r = WorkoutSession.pressWatchBatch(null, DEVICE, batch(9, 10_000, "s1", new Object[] {1, "start", 0, 0, 70_000, "", 8_000}), h.now);
+        assertTrue(r.commands.isEmpty());
+        assertEquals(1, r.ack.lastQ);
+        start("s1");
+        h.now += WorkoutSession.STALE_SESSION_MS + 1; // nobody touched it for 3 h: saved natively, not revived
+        r = WorkoutSession.pressWatchBatch(null, DEVICE, batch(9, 11_000, "s1", new Object[] {2, "start", 0, 0, 70_000, "", 8_000}), h.now);
+        assertTrue(r.commands.isEmpty());
+        assertEquals(2, r.ack.lastQ);
+        assertTrue(h.prefs.getBoolean("pendingSave", false));
+        assertNull(WorkoutSession.pressWatchBatch(null, DEVICE, WorkoutWatch.parse(msg("t", "cmd", "p", 1, "c", "start")), h.now));
+    }
+
+    @Test
+    public void anyV4MessageEchoesItsT0AndANewRunResetsTheAck() throws Exception {
+        start("s1");
+        WorkoutSession.pressWatchBatch(null, DEVICE, batch(9, 10_000, "s1", new Object[] {1, "log", 1, 0, 70_000, "", 8_000}), h.now);
+        WorkoutSession.onWatchMessage(null, DEVICE, 9L, 20_000L, h.now + 1_000L);
+        WatchSync.Ack a = WorkoutSession.watchAck(null, DEVICE);
+        assertEquals(1, a.lastQ);
+        assertEquals(Long.valueOf(20_000L), a.echoT0);
+        assertEquals(Long.valueOf(h.now + 1_000L), a.echoAt);
+        WorkoutSession.onWatchMessage(null, DEVICE, null, 30_000L, h.now); // a v3 message: nothing
+        assertEquals(a, WorkoutSession.watchAck(null, DEVICE));
+        WorkoutSession.onWatchMessage(null, DEVICE, 10L, null, h.now + 2_000L); // the watch app restarted
+        a = WorkoutSession.watchAck(null, DEVICE);
+        assertEquals(10, a.ws);
+        assertEquals(0, a.lastQ);
+        assertNull(a.echoT0);
+    }
+
+    @Test
+    public void aWatchPressKeepsTheWorkoutFresh() throws Exception {
+        // nothing but the watch for almost 3 h (the phone app asleep): its presses count as touches,
+        // so the next one is applied instead of the workout being saved as forgotten
+        start("s1");
+        h.now += WorkoutSession.STALE_SESSION_MS - 60_000L;
+        WatchSync.Result r = WorkoutSession.pressWatchBatch(null, DEVICE, batch(9, 10_000, "s1", new Object[] {1, "start", 0, 0, h.now - (T0 - 60_000L), "", 10_000}), h.now);
+        assertEquals(1, r.commands.size());
+        h.now += 120_000L;
+        r = WorkoutSession.pressWatchBatch(null, DEVICE, batch(9, 20_000, "s1", new Object[] {2, "log", 0, 0, h.now - (T0 - 60_000L), "", 20_000}), h.now);
+        assertEquals(1, r.commands.size());
+        assertFalse(h.prefs.getBoolean("pendingSave", false));
+    }
+
+    @Test
+    public void theEchoAloneIsNotWrittenToDisk() throws Exception {
+        // every watch message moves the echo (an hr batch every 5 s): it stays in memory, and the
+        // prefs file with the plan, the snapshot and the queue is rewritten only when the ack moves
+        start("s1");
+        WorkoutSession.onWatchMessage(null, DEVICE, 9L, 10_000L, h.now);
+        String stored = h.prefs.getString("watchAck." + DEVICE, null);
+        assertNotNull("a new run is written", stored);
+        for (int i = 1; i <= 3; i++) WorkoutSession.onWatchMessage(null, DEVICE, 9L, 10_000L + i * 5_000L, h.now + i * 5_000L);
+        assertEquals(Long.valueOf(25_000L), WorkoutSession.watchAck(null, DEVICE).echoT0);
+        assertEquals(stored, h.prefs.getString("watchAck." + DEVICE, null));
+        WorkoutSession.pressWatchBatch(null, DEVICE, batch(9, 30_000, "s1", new Object[] {1, "log", 1, 0, 70_000, "", 29_000}), h.now + 20_000L);
+        assertNotEquals("lastQ moved", stored, h.prefs.getString("watchAck." + DEVICE, null));
+        WorkoutSession.resetForTest(); // a new process
+        assertEquals(1, WorkoutSession.watchAck(null, DEVICE).lastQ);
+    }
+
+    static Map<String, Object> msg(Object... kv) {
+        Map<String, Object> m = new HashMap<>();
+        for (int i = 0; i + 1 < kv.length; i += 2) m.put((String) kv[i], kv[i + 1]);
+        return m;
+    }
+
+    /** s1-1 logged at {@code at} (in the JS snapshot): REST before s1-2 (sk 1) for 90 s. */
+    static JSONObject restAfterFirst(long at, long rev, long nativeSeq) throws Exception {
+        JSONObject logged = new JSONObject()
+            .put("setId", "s1-1")
+            .put("exercise", new JSONObject().put("he", "לחיצת חזה").put("en", "Bench Press"))
+            .put("setNo", 1)
+            .put("setCount", 2)
+            .put("exerciseIndex", 0)
+            .put("reps", 8)
+            .put("weightKg", 80);
+        return ready(at).put("rev", rev).put("nativeSeq", nativeSeq).put("phase", "rest").put("stepIndex", 1).put("restEndsAt", at + 90_000L).put("restSec", 90)
+            .put("pendingReps", 8).put("pendingWeightKg", 80).put("setsDone", 1).put("logged", logged).put("lastLogAt", at).put("updatedAt", at);
+    }
+
+    @Test
+    public void anUndoJsMustApplyIsDeferredUntilASnapshotCoversIt() throws Exception {
+        assertTrue(WorkoutSession.start(null, plan("s1"), restAfterFirst(h.now, 2, 0)));
+        long R = h.now + 3_000L;
+        h.now = R;
+        long pt = R - 1_000L - (T0 - 60_000L);
+        WatchSync.Result r = WorkoutSession.pressWatchBatch(null, DEVICE, batch(9, 10_000, "s1", new Object[] {1, "undo", 1, 0, pt, "l", 9_000}), R);
+        assertEquals(1, r.commands.size());
+        assertEquals("s1-1", r.commands.get(0).id);
+        assertEquals("rest", WorkoutSession.watchState(null).get("ph")); // the native undo stack is empty: JS decides
+        WatchSync.Ack a = WorkoutSession.watchAck(null, DEVICE);
+        assertEquals(1, a.dq);
+        assertEquals(1, a.dseq);
+        // a snapshot that does not cover the undo yet keeps it deferred
+        h.now += 500L;
+        assertEquals(WorkoutSession.UpdateResult.ACCEPTED, WorkoutSession.update(null, restAfterFirst(T0, 3, 0)));
+        assertEquals(1, WorkoutSession.watchAck(null, DEVICE).dq);
+        // JS replayed it (nativeSeq 1): READY s1-1 again; the deferral ends and the watch gets the state
+        int watches = h.watch.size();
+        assertEquals(WorkoutSession.UpdateResult.ACCEPTED, WorkoutSession.update(null, ready(T0).put("rev", 4).put("nativeSeq", 1)));
+        a = WorkoutSession.watchAck(null, DEVICE);
+        assertEquals(0, a.dq);
+        assertEquals(0, a.dseq);
+        assertEquals(1, a.lastQ);
+        assertEquals(watches + 1, h.watch.size());
+        assertEquals("ready", h.watch.get(h.watch.size() - 1).get("ph"));
+        WorkoutSession.resetForTest(); // persisted
+        assertEquals(0, WorkoutSession.watchAck(null, DEVICE).dq);
+    }
+
+    @Test
+    public void aStateBuiltBeforeTheDeferralSettledKeepsItsAd() throws Exception {
+        // update() settles the deferral on the plugin thread; the state that shows the undo reaches
+        // the main thread after it. A send of the older state in between must not tell the watch the
+        // undo is over ("Not undone"): it keeps ad, and the newer state goes without.
+        assertTrue(WorkoutSession.start(null, plan("s1"), restAfterFirst(h.now, 2, 0)));
+        long R = h.now + 3_000L;
+        h.now = R;
+        long pt = R - 1_000L - (T0 - 60_000L);
+        WorkoutSession.pressWatchBatch(null, DEVICE, batch(9, 10_000, "s1", new Object[] {1, "undo", 1, 0, pt, "l", 9_000}), R);
+        Map<String, Object> before = h.watch.get(h.watch.size() - 1);
+        Map<String, Object> reply = WorkoutSession.watchState(null); // a reply or heartbeat built meanwhile
+        assertEquals(WorkoutSession.UpdateResult.ACCEPTED, WorkoutSession.update(null, ready(T0).put("rev", 4).put("nativeSeq", 1)));
+        Map<String, Object> after = h.watch.get(h.watch.size() - 1);
+        WatchSync.Ack live = WorkoutSession.watchAck(null, DEVICE);
+        assertEquals(0, live.dq);
+        Map<String, Object> old = GarminLink.outgoingTo(DEVICE, before, null, live, 4, h.now);
+        assertEquals("rest", old.get("ph"));
+        assertEquals(1, old.get("aq"));
+        assertEquals(1, old.get("ad"));
+        Map<String, Object> next = GarminLink.outgoingTo(DEVICE, after, null, live, 4, h.now);
+        assertEquals("ready", next.get("ph"));
+        assertFalse(next.containsKey("ad"));
+        assertEquals(1, GarminLink.outgoingTo(DEVICE, reply, null, live, 4, h.now).get("ad"));
+        Map<String, Object> now = WorkoutSession.watchState(null);
+        assertFalse(GarminLink.outgoingTo(DEVICE, now, null, live, 4, h.now).containsKey("ad"));
+    }
+
+    @Test
+    public void aDeferredUndoAlsoEndsWithStart_andAnotherSessionEndsIt() throws Exception {
+        assertTrue(WorkoutSession.start(null, plan("s1"), restAfterFirst(h.now, 2, 0)));
+        h.now += 3_000L;
+        WorkoutSession.pressWatchBatch(null, DEVICE, batch(9, 10_000, "s1", new Object[] {1, "undo", 1, 0, h.now - (T0 - 60_000L), "l", 10_000}), h.now);
+        assertEquals(1, WorkoutSession.watchAck(null, DEVICE).dq);
+        // a new process: the ack is loaded with the session, before the watch says anything
+        WorkoutSession.resetForTest();
+        // JS's plan changed with the undo, so the covering snapshot comes with start()
+        assertTrue(WorkoutSession.start(null, plan("s1"), ready(T0).put("rev", 4).put("nativeSeq", 1)));
+        assertEquals(0, WorkoutSession.watchAck(null, DEVICE).dq);
+
+        WorkoutSession.pressWatchBatch(null, DEVICE, batch(9, 11_000, "s1", new Object[] {2, "undo", -1, 0, -1, "l", 11_000}), h.now); // not DONE: rejected
+        assertEquals(0, WorkoutSession.watchAck(null, DEVICE).dq);
+        assertTrue(WorkoutSession.start(null, plan("s1"), restAfterFirst(h.now, 5, 1)));
+        WorkoutSession.pressWatchBatch(null, DEVICE, batch(9, 12_000, "s1", new Object[] {3, "undo", 1, 0, -1, "l", 12_000}), h.now + 100L);
+        assertEquals(3, WorkoutSession.watchAck(null, DEVICE).dq);
+        assertTrue(WorkoutSession.start(null, plan("s2"), ready(h.now))); // another workout
+        assertEquals(0, WorkoutSession.watchAck(null, DEVICE).dq);
+        assertEquals(3, WorkoutSession.watchAck(null, DEVICE).lastQ);
+    }
 }

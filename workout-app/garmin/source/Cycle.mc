@@ -164,17 +164,17 @@ module Cycle {
         } else if (c == Sync.C_SKIP) {
             // The phone ends a countdown that still runs, nothing else (its endRest).
             var re = d["re"];
-            var at = pt >= 0 ? pt : d["ps"];
+            var at = pt != -1 ? pt : d["ps"];
             if (re == null || at == null || re - at <= 0) {
                 return d;
             }
             o["re"] = at;
         } else if (c == Sync.C_PAUSE) {
             o["pz"] = 1;
-            o["pu"] = pt >= 0 ? pt : null;
+            o["pu"] = pt != -1 ? pt : null;
         } else if (c == Sync.C_RESUME) {
             var pu = d["pu"];
-            if (pt >= 0 && pu != null && pt - pu > 0) {
+            if (pt != -1 && pu != null && pt - pu > 0) {
                 // The times move on by the pause.
                 var ps = d["ps"];
                 var re = d["re"];
@@ -204,18 +204,18 @@ module Cycle {
     }
 
     // READY or REST -> WORKING at `pt`: the cursor set (a rest's ex sn sc en w already name it),
-    // its GO target's reps and, timed, its seconds (`nd`; READY's own k / d otherwise). Running:
-    // the phone's start ends a pause.
+    // its GO target's reps (`nr`; else the reps on screen stay, the best guess after a degraded
+    // rest) and, timed, its seconds (`nd`; READY's own k / d otherwise). The memo stays: the phone
+    // shows it while the exercise's first set runs. rk stays as it was (a degraded rest's set is
+    // still unknown). Running: the phone's start ends a pause.
     function started(d as Dictionary, pt as Number) as Dictionary {
         var o = copy(d);
         var nr = d["nr"];
         var nd = d["nd"];
         o["ph"] = Proto.PH_WORKING;
-        o["ps"] = pt >= 0 ? pt : null;
+        o["ps"] = pt != -1 ? pt : null;
         if (nr != null) {
             o["r"] = nr;
-        } else if (d["ph"] != Proto.PH_READY) {
-            o["r"] = 0; // a rest without GO reps (or a degraded one): no target, as on the phone
         }
         if (nd != null) {
             o["k"] = 1;
@@ -224,14 +224,12 @@ module Cycle {
             o["k"] = 0; // a rest's k / d were the logged set's
             o["d"] = null;
         }
-        o["rk"] = 1;
         o["nr"] = null;
         o["nd"] = null;
         o["re"] = null;
         o["nx"] = null;
         o["gn"] = null;
         o["pr"] = null;
-        o["mm"] = null;
         o["pz"] = null;
         o["pu"] = null;
         return o;
@@ -255,7 +253,7 @@ module Cycle {
         keep(o, w, "k");
         keep(o, w, "d");
         var ps = w["ps"];
-        if (w["k"] == 1 && pt >= 0 && ps != null) {
+        if (w["k"] == 1 && pt != -1 && ps != null) {
             // A timed set logs the seconds held, rounded (the phone's finishLogged), not its target.
             var held = pt - ps;
             o["d"] = held > 0 ? Clock.div(held + 500, 1000) : 0;
@@ -264,7 +262,7 @@ module Cycle {
         if (sn != null) {
             o["gn"] = sn; // the set just logged
         }
-        if (pt >= 0) {
+        if (pt != -1) {
             o["ps"] = pt;
         }
         if (n == null) {
@@ -278,7 +276,7 @@ module Cycle {
             keep(o, n, NN_KEYS[i]);
         }
         var rl = n["rl"];
-        if (pt < 0) {
+        if (pt == -1) {
             o["rk"] = 0;
         } else {
             o["re"] = rl == null ? pt : pt + rl * 1000;

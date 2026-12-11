@@ -27,6 +27,9 @@ function compile() {
   const ButtonMap = loadModule('source/ButtonMap.mc', 'ButtonMap', { Proto: P })
   const MenuModel = loadModule('source/MenuModel.mc', 'MenuModel', { Proto: P, ButtonMap })
   const AutoEdge = loadModule('source/AutoEdge.mc', 'AutoEdge', {})
+  const Clock = loadModule('source/Clock.mc', 'Clock', {})
+  const Sync = loadModule('source/Sync.mc', 'Sync', { Clock })
+  const Cycle = loadModule('source/Cycle.mc', 'Cycle', { Proto: P, Sync, Clock })
   const sources = {
     Proto: translateModule('source/Protocol.mc', 'Proto'),
     Ui: translateModule('source/Ui.mc', 'Ui', { only: ['fill', 'absN'] }),
@@ -38,7 +41,7 @@ function compile() {
       translateClass('source/Session.mc', 'Session'),
     ].join('\n'),
   }
-  compiled = { P, ButtonMap, MenuModel, AutoEdge, sources }
+  compiled = { P, ButtonMap, MenuModel, AutoEdge, Clock, Sync, Cycle, sources }
   return compiled
 }
 
@@ -46,7 +49,7 @@ const newEnv = (tx) => ({ now: T0, sent: [], pending: [], vib: [], views: [], st
 
 /** The classes, run against the stand-ins of `env`. */
 function build(env) {
-  const { P, ButtonMap, MenuModel, AutoEdge, sources } = compile()
+  const { P, ButtonMap, MenuModel, AutoEdge, Clock, Sync, Cycle, sources } = compile()
   const WatchUi = {
     loadResource: (id) => {
       if (!(id in strings)) throw new Error(`watch-sim: no string ${id}`)
@@ -104,7 +107,7 @@ function build(env) {
   }
   const stand = (n) => class { constructor(s) { this.s = s; this.kind = n } }
   const scope = {
-    ButtonMap, MenuModel, AutoEdge, WatchUi, Rez, System, Time, Timer, Application, Communications,
+    ButtonMap, MenuModel, AutoEdge, Clock, Sync, Cycle, WatchUi, Rez, System, Time, Timer, Application, Communications,
     Feedback, Recorder, Lang: {}, MenuDelegate: stand('menu'), EndConfirmDelegate: stand('end'), ExitConfirmDelegate: stand('exit'),
   }
   // eslint-disable-next-line no-new-func
@@ -113,7 +116,7 @@ const Proto = ${sources.Proto};
 const Ui = ${sources.Ui};
 ${sources.classes}
 return { Proto, Session, Link };`)
-  return { P, ButtonMap, MenuModel, ...make(...Object.values(scope)) }
+  return { P, ButtonMap, MenuModel, Clock, Sync, Cycle, ...make(...Object.values(scope)) }
 }
 
 /**
@@ -123,13 +126,13 @@ return { Proto, Session, Link };`)
  */
 export function makeSim({ tx = 'async' } = {}) {
   const env = newEnv(tx)
-  const { P, ButtonMap, MenuModel, Proto, Session } = build(env)
+  const { P, ButtonMap, MenuModel, Clock, Sync, Cycle, Proto, Session } = build(env)
   const s = new Session()
   s.viewVisible = true
   s.start()
   const ts = () => EPOCH + Math.floor((env.now - T0) / 1000)
   const sim = {
-    env, s, P, Proto, ButtonMap, MenuModel,
+    env, s, P, Proto, ButtonMap, MenuModel, Clock, Sync, Cycle,
     get link() { return s._link },
     get rec() { return s._rec },
     /** Moves the clock by `ms`, ticking every 250 ms as the watch does. */

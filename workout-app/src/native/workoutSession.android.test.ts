@@ -8,6 +8,7 @@ import mirrorJava from '../../android/app/src/main/java/app/forma/training/Worko
 import pluginJava from '../../android/app/src/main/java/app/forma/training/WorkoutSessionPlugin.java?raw'
 import garminJava from '../../android/app/src/main/java/app/forma/training/GarminLink.java?raw'
 import watchJava from '../../android/app/src/main/java/app/forma/training/WorkoutWatch.java?raw'
+import watchSyncJava from '../../android/app/src/main/java/app/forma/training/WatchSync.java?raw'
 import sessionJsonJava from '../../android/app/src/main/java/app/forma/training/WorkoutSessionJson.java?raw'
 import watchSessionMc from '../../garmin/source/Session.mc?raw'
 import activityJava from '../../android/app/src/main/java/app/forma/training/MainActivity.java?raw'
@@ -26,7 +27,10 @@ import {
   webWorkoutSession,
   type SessionPlan,
   type SessionSnapshot,
+  type WatchNextPreview,
   type WatchStateMessage,
+  type WatchStateV4,
+  WATCH_V4_KEYS,
 } from './workoutSession'
 import {
   createAndroidWorkoutSession,
@@ -463,5 +467,41 @@ describe('watch protocol keys (contract §7)', () => {
   it('reads the held time of a timed set from the snapshot', () => {
     expect(code(sessionJsonJava)).toMatch(/integer\(lg, "durationSec"\)/)
     expect(code(watchJava)).toContain('K_TIME = "time"')
+  })
+
+  /**
+   * D38, sync v4 (design §5.3): the keys only a device at level ≥ 4 receives. WorkoutWatch.state
+   * builds the first group (and `nd` in manual pace); GarminLink.outgoing adds the second at send
+   * (WatchSync.put) and strips them all for an older watch (WorkoutWatch.stripV4). The watch app's
+   * side (Session.mc reading each key) joins this group with the watch lane.
+   */
+  const V4_GROUPS = {
+    state: ['cy', 'ps', 're', 'pu', 'nn'], // WorkoutWatch.state (toWatchState)
+    send: ['tp', 'aw', 'aq', 'ad', 'tw', 'tr'], // WatchSync.put (withWatchSync)
+  } as const
+  type V4Unlisted = Exclude<keyof WatchStateV4, keyof WatchStateMessage | (typeof V4_GROUPS)[keyof typeof V4_GROUPS][number]>
+  const v4Complete: [V4Unlisted] extends [never] ? true : false = true
+  /** The keys of `nn` (PREVIEW_KEYS in sessionPlan.ts and WorkoutWatch.java). */
+  const PREVIEW = ['sk', 'ex', 'sn', 'sc', 'en', 'w', 'nr', 'nx', 'mm', 'rl', 'nd'] as const
+  type PreviewUnlisted = Exclude<keyof Extract<WatchNextPreview, { sk: number }>, (typeof PREVIEW)[number]>
+  const previewComplete: [PreviewUnlisted] extends [never] ? true : false = true
+  /** A Java string list: `NAME = Collections.unmodifiableList(Arrays.asList("a", "b"))`. */
+  const javaList = (src: string, name: string) =>
+    [...(src.match(new RegExp(`${name} = Collections\\.unmodifiableList\\(Arrays\\.asList\\(([^)]*)\\)\\)`))?.[1] ?? '').matchAll(/"([^"]+)"/g)].map((x) => x[1])
+
+  it('the Java companion sends every sync v4 key and strips them for an older watch', () => {
+    expect(v4Complete).toBe(true)
+    expect(previewComplete).toBe(true)
+    const watch = code(watchJava)
+    const sync = code(watchSyncJava)
+    for (const k of V4_GROUPS.state) expect(watch, `state: ${k}`).toContain(`m.put("${k}",`)
+    for (const k of V4_GROUPS.send) expect(sync, `send: ${k}`).toContain(`m.put("${k}",`)
+    expect(watch).toContain('m.put("nd",')
+    expect([...javaList(watch, 'V4_KEYS')].sort()).toEqual([...WATCH_V4_KEYS].sort())
+    expect([...javaList(watch, 'V4_KEYS')].sort()).toEqual([...V4_GROUPS.state, ...V4_GROUPS.send].sort())
+    expect(javaList(watch, 'PREVIEW_KEYS')).toEqual([...PREVIEW])
+    expect(watch).toContain('static final int SYNC_LEVEL = 4;')
+    // Below level 4 (or a level not known yet) the watch gets the v3 state.
+    expect(code(garminJava)).toMatch(/if \(level == null \|\| level < WorkoutWatch\.SYNC_LEVEL\) \{\s*WorkoutWatch\.stripV4\(m\);/)
   })
 })

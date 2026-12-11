@@ -43,6 +43,7 @@ import {
   type WatchBatchHost,
   type WatchBatchView,
   type WatchEntry,
+  type WatchStateV4,
 } from '@/native/workoutSession'
 
 const FILES = import.meta.glob<string>('./__fixtures__/liveView.json', { eager: true, query: '?raw', import: 'default' })
@@ -116,6 +117,7 @@ const NOT_CONFIRMED: Record<string, string> = {
   WC10: 'no press',
   WC16: 'undo: never predicted',
   WC17: 'Cancel set: never predicted',
+  WC17b: 'Cancel set: never predicted',
   WC18: 'the app moved on: override',
   WC20: 'degraded REST: no nn',
   WC20b: 'phone only',
@@ -184,6 +186,23 @@ describe('D38 watch sync v4 cases (fixture `watch`; WorkoutWatchSyncTest and the
         // rev and updatedAt are JS's own counters (NATIVE stamps the drain time).
         expect({ ...dev.jsSnaps[i], rev: 0, updatedAt: 0 }, `${spec.id} batch ${i}`).toEqual({ ...nat, rev: 0, updatedAt: 0 })
       })
+    }
+  })
+
+  it('a deferred undo (ad) ends with the JS snapshot that covers it: the push shows the undone state', () => {
+    const undone: Record<string, Partial<WatchStateV4> & { set: string }> = {
+      WC16: { ph: 'working', set: 'w1', ps: 0 }, // the log of w1 undone
+      WC17b: { ph: 'rest', set: 'b1', ps: 30_000, re: 150_000 }, // the start of b1 undone: its rest again, with the old end
+    }
+    for (const [id, want] of Object.entries(undone)) {
+      const { out } = RUNS.find((r) => r.spec.id === id)!
+      expect(out.phone_after, id).toMatchObject({ aq: 1, ad: 1 })
+      const { set, ...keys } = want
+      const push = out.js?.push
+      expect(push, id).toMatchObject({ aq: 1, ...keys })
+      expect(push, id).not.toHaveProperty('ad')
+      expect(push?.sk, id).toBe(skOf('strength', set))
+      expect(out.inbox.map(inboxLabel), id).toEqual(['ok', 'undone'])
     }
   })
 
@@ -279,6 +298,16 @@ describe('D38 sync v4 helpers (workoutSession.ts)', () => {
     ;({ h, applied } = host())
     resolveWatchBatch(plan, msg([[1, 'start', skB1, 0, -1, '', 66_000]], 70_000), { ack: ack(), receivedAt: T0 + 61_000 }, h)
     expect(applied[0].at).toBe(T0 + 57_000)
+  })
+
+  it('back-dating without t0: one shift for the batch keeps the gap between two presses', () => {
+    // The watch's clock 2 s ahead and no t0 (how long each press waited is unknown): shifted
+    // together, the start and the done stay 4 s apart. Clamped one by one to the receipt they would
+    // be squeezed to 2 s (the case that only the batch shift `over` covers).
+    const { h, applied } = host()
+    const noT0 = { ...msg([[1, 'start', skB1, 0, 60_000, '', 5_000], [2, 'log', skB1, 0, 64_000, '', 9_000]]), t0: undefined as unknown as number }
+    resolveWatchBatch(plan, noT0, { ack: ack(), receivedAt: T0 + 62_000 }, h)
+    expect(applied.map((c) => c.at)).toEqual([T0 + 58_000, T0 + 62_000])
   })
 
   it('a batch for another session is rejected entry by entry, and acknowledged', () => {
