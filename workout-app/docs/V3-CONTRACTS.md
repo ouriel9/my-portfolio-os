@@ -828,6 +828,9 @@ Until both sides have wave 2 no phone sends `cy`, so every watch runs the legacy
   watch app level `Proto.APP_LEVEL` goes from 3 to **4** (`WATCH_SYNC_LEVEL`).
 - **The phone keeps a level per device** (`GarminLink.Levels`, wave 1). A hello sets the device's level to
   its `av`; wave 2: any message carrying `ws` sets it to at least 4, so a lost hello does not matter.
+  Levels live in memory: after the phone's process restarts, a v4 watch gets the v3 state until its next
+  message (the keepalive hello comes within 30 s). A message the SDK delivers without a device, with one
+  watch known, counts as that watch's.
 - The phone sends the v4 keys (§15.3) only to devices at level ≥ 4. For an older device it strips
   `WATCH_V4_KEYS` = `cy aw aq ad tp tw tr ps re pu nn`, and `nd` when the state has no `au` (auto pace
   already sends `nd` to every watch, §14.3), so a 3.0.x watch receives exactly what it did.
@@ -934,7 +937,9 @@ message; any `q ≤ ack.lastQ` is skipped. After every entry `ack.lastQ = q`.
 **The deferred undo.** A valid undo can leave the native state unchanged, because the last JS snapshot
 cleared the native undo stack. Then `ack.dq = q`, `ack.dseq` = its command's seq, and the state carries
 `ad = q`; once a JS snapshot with `nativeSeq ≥ dseq` is accepted, `dq` is cleared and that device gets a
-forced push (`watchAckOnSnapshot`).
+forced push (`watchAckOnSnapshot`). Java settles it in `update()` and in `start()`, which JS calls
+whenever the plan changes (an undo changes it); a new session clears it. The push is the normal refresh:
+`ad` is content (§15.7).
 
 ### 15.5 Back-dating
 
@@ -989,7 +994,13 @@ at_i    = max(max(lo_i, floor_i), min(raw_i − over, hi_i))   // the lower boun
   the retries.
 - **Content suppression:** a non-forced state whose content equals the last one delivered to that
   device is not sent. The content ignores `CLOCK_KEYS` (`ts el rl wt rv tp tw tr hg hn`) but includes
-  the state's anchors, so time passing is not a change and a moved rest end is.
+  the state's anchors, so time passing is not a change and a moved rest end is. It is the content of what
+  that device receives (its level, its ack), so `aw`, `aq` and `ad` count: a new ack goes out.
+- **Under LOCK on the main thread:** `refreshLocked` reaches the send inline. Nothing there waits:
+  `sendMessage` is a one-way binder call, the WatchAck and the HR ack (`WatchMetrics.ackFor`, and the
+  notification's `liveBpm`) are lock-free reads; only the first HR ask for a session in a process reads
+  its file. Measured on the JVM: a batch (resolve, press, queue, state with `nn`) about 30 µs, 56 µs with
+  50 commands queued; `outgoing` plus the content key about 5 µs per device.
 - **Heartbeat:** forced, per device, `HEARTBEAT_MS` = 30 s after the last delivery or the last heartbeat
   attempt.
 - **Replies:** a command (applied, rejected, an unknown `sk`, a duplicate), a hello and a `rec` are
@@ -1005,15 +1016,15 @@ src/features/focus/liveView.test.ts`):
 
 - `pressesV4`: four press cases for `wg` (a done 1 s after its start is accepted), Cancel set
   (`uk: 'start'`, back to the old rest) and End rest naming another set or the cursor. Kept apart from
-  `presses`, which the existing `WorkoutLiveViewTest` replays, until the mirror learns them (wave 2).
-- `watch`: `{about, constants, cases}`, 30 cases: WC1–WC25 (WC24 as WC24a and WC24b) plus WC20b,
-  WC22b, WC25b and WC25c. Each case gives the plan and the phone history, the watch's presses (`b`, `at` in watch ms) with
+  `presses`; `WorkoutLiveViewTest` replays both (wave 2).
+- `watch`: `{about, constants, cases}`, 31 cases: WC1–WC25 (WC24 as WC24a and WC24b) plus WC17b (a
+  deferred Cancel set), WC20b, WC22b, WC25b and WC25c. Each case gives the plan and the phone history, the watch's presses (`b`, `at` in watch ms) with
   the clock offset `off`, the state the phone sent before them, and expects the exact `cs` entries
   (`sent`), the refused presses (`blocked`), the watch's predicted record (`display`), the phone's state
   after the batch (`phone_after`) and whether the watch buzzes (`override`). JS checks `display ⊆
   phone_after` on the predicted keys (with `ps` / `re` within the case's `gap`) except the cases it lists
-  as not confirmed; Java (wave 2) replays every case that is not `phoneOnly` or `legacy` through
-  `pressWatchBatch`; the watch's pure modules (wave 2) replay them through Node. The shape is documented
+  as not confirmed; Java (`WorkoutWatchSyncTest`) replays every case that is not `legacy` through
+  `pressWatchBatch`, the hand-written `phoneOnly` WC20b included, and then the `js` step through `start()`; the watch's pure modules (wave 2) replay them through Node. The shape is documented
   at the top of `liveViewCases.ts`.
 
 ### 15.9 The watch in wave 1: D38 on the legacy path
