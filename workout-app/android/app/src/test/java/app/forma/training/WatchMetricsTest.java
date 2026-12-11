@@ -15,6 +15,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.After;
@@ -161,6 +165,46 @@ public class WatchMetricsTest {
         assertNull(w.liveBpm("other", T));
         w.onHr(hr("abc", 1, 1, 2_000, null, 0, 0), T + 1_000); // no reading: the last one stays
         assertEquals(Integer.valueOf(128), w.liveBpm("abc", T + 1_000));
+    }
+
+    @Test
+    public void ackForAndLiveBpmDoNotWaitWhileJsReadsTheStore() throws Exception {
+        // GarminLink and the notification ask under WorkoutSession's LOCK on the main thread; a
+        // read or ack of JS holds the store's lock over file IO of up to MAX_LINES lines.
+        WatchMetrics w = new WatchMetrics(dir);
+        w.onHr(hr("abc", 1, 0, 1_000, null, 90, 91), T);
+        assertNull(w.ackFor("none")); // known now as having nothing
+        CountDownLatch held = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        Thread js = new Thread(() -> {
+            synchronized (w) { // what read() and ack() hold
+                held.countDown();
+                try {
+                    release.await();
+                } catch (InterruptedException ignored) {
+                    // the test ends
+                }
+            }
+        });
+        js.start();
+        ExecutorService main = Executors.newSingleThreadExecutor();
+        try {
+            assertTrue(held.await(5, TimeUnit.SECONDS));
+            assertArrayEquals(new int[] {1, 2}, main.submit(() -> w.ackFor("abc")).get(5, TimeUnit.SECONDS));
+            assertEquals(Integer.valueOf(91), main.submit(() -> w.liveBpm("abc", T)).get(5, TimeUnit.SECONDS));
+            assertNull(main.submit(() -> w.ackFor("none")).get(5, TimeUnit.SECONDS));
+        } finally {
+            release.countDown();
+            js.join();
+            main.shutdownNow();
+        }
+        // the copy follows every batch, and a dropped session is gone from it
+        w.onHr(hr("abc", 1, 2, 1_000, null, 95), T + 1_000);
+        assertArrayEquals(new int[] {1, 3}, w.ackFor("abc"));
+        assertEquals(Integer.valueOf(95), w.liveBpm("abc", T + 1_000));
+        w.drop(new ArrayList<>());
+        assertNull(w.ackFor("abc"));
+        assertNull(w.liveBpm("abc", T + 1_000));
     }
 
     @Test
