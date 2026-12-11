@@ -307,14 +307,16 @@ within 50 ms). The session takes over only the rests it actually shows:
     an initialized instance.
 - **Protocol v1** (`WorkoutWatch`):
   - Phone → watch: `{t:'state'}` (same fields and formulas as `toWatchState`, numbers as
-    Integer). Sent on every session change, on the watch's `hello`, and every 30 s while
-    active (fresh `ts` / `el` / `rl` / `wt`). `{ph:'idle'}` is sent when the workout ends.
+    Integer). Sent on every session change, on the watch's `hello`, and 30 s after the last
+    delivery to that watch while active (`ts` / `el` / `rl` / `wt` stamped at send). A state the
+    watch already has is not sent again unless forced. `{ph:'idle'}` is sent when the workout
+    ends. (D38, V3-CONTRACTS §15.7.)
   - Timed sets (additive `k: 'time'` + `d`): before / during a set whose step has a
     `durationSec` target, `d` = that target; in the rest after it, `d` = the time held
     (`logged.durationSec` of the JS snapshot, or `at − phaseStartedAt` when the set was finished
     natively, rounded as `logValues` does). A reps set carries neither key.
-  - At most one message in flight per device; the newest state is sent next, with a 10 s
-    timeout.
+  - At most one message in flight per device; the newest state is sent next, with a 6 s
+    timeout; a failed send is retried twice, 500 ms apart (V3-CONTRACTS §15.7).
   - Watch → phone: `{t:'cmd'}` is mapped by `watchCommandToNative` (`skip` → `endRest`,
     `reps` needs `v`). Unknown `p` is ignored. An identical `(c, v, rv)` within 1.5 s counts as
     a duplicate delivery. Commands are queued with source `'watch'`.

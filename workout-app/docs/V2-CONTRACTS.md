@@ -239,7 +239,7 @@ setWorkoutSession(bridge)                     // NATIVE installs the Android imp
 - Target device: `epix2pro51mm` (Epix Pro Gen 2, 51 mm; verify the id against the SDK device list). Transport: Connect IQ `Communications` dictionaries; the phone is the source of truth.
 - Every message has `t` (type) and `p: 1` (protocol version). A side receiving an unknown `p` ignores the message (the watch shows "update the app"). Time fields are seconds relative to the phone clock at send (`ts`), never absolute watch time.
 
-**phone → watch `state`** (on every snapshot change, on `hello`, and every 30 s while a workout is active; `ph: 'idle'` when none). Keys a side does not know are ignored, and optional keys may be missing, so additive keys keep `p: 1`:
+**phone → watch `state`** (on every snapshot change, on `hello`, and 30 s after the last delivery while a workout is active (v3, D38: `ts` / `el` / `rl` / `wt` stamped at send, V3-CONTRACTS §15.7); `ph: 'idle'` when none). Keys a side does not know are ignored, and optional keys may be missing, so additive keys keep `p: 1`:
 
 | key | type | meaning |
 |---|---|---|

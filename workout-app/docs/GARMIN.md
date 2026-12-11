@@ -9,7 +9,8 @@
 ## מה האפליקציה עושה
 
 הטלפון מנהל את האימון והשעון מציג אותו ושולט בו. השעון לא שומר שום נתון: כל לחיצה נשלחת
-לטלפון, והטלפון מחזיר את המצב החדש.
+לטלפון, והטלפון מחזיר את המצב החדש. עם זאת השעון לא מחכה לטלפון: תוצאת הלחיצה מוצגת מיד, באותו
+רגע, עם רטט, והמצב מהטלפון רק מאשר אותה (D38).
 
 | מסך | מה מוצג |
 |---|---|
@@ -24,9 +25,10 @@
 - **סימן תפריט** (שלושה קווים קצרים) בקצה השמאלי, ליד UP, בכל מסך: לחיצה ארוכה על UP פותחת את
   התפריט, גם כשאין אימון (ואז יש בו רק „יציאה מהאפליקציה“).
 - **רמז START**: קשת צהובה על המסגרת ליד כפתור START (ימין למעלה), ולידה מה START עושה עכשיו:
-  „התחלה“ (הסט הראשון), „בוצע“ (מנוחה ועכשיו), „סיום סט“ (סט פעיל), „סיום“ (האימון הושלם),
-  „השהיה“ / „המשך“ (קצב אוטומטי). הטקסט של המסך מתרחק מהסימנים, כך שהם לא מסתירים את הספירה.
+  „התחלה“ (לפני סט, במנוחה ובמסך „עכשיו“), „בוצע“ (סט פעיל; באפור בשלוש השניות הראשונות של הסט),
+  „סיום“ (האימון הושלם), „השהיה“ / „המשך“ (קצב אוטומטי). הטקסט של המסך מתרחק מהסימנים, כך שהם לא מסתירים את הספירה.
 - בפעם הראשונה עם טלפון v3 מוצג לכמה שניות הסבר בארבע שורות: START, ‏LAP, החזקת BACK, החזקת UP.
+  אחרי העדכון של D38 ההסבר מוצג פעם אחת נוספת, עם המפה החדשה („START = התחלה / בוצע“).
 
 בתרגיל בזמן (כמו פלאנק) אין חזרות לתקן: במנוחה אחריו מוצג הזמן שהוחזק („47 שניות“) במקום שורת
 החזרות, ו־UP / DOWN לא עושים כלום. במסכי „לפני סט“ ו„סט פעיל“ היעד מופיע בשניות („45 שניות“, או
@@ -39,9 +41,15 @@
   להתריע בעצמו בסוף המנוחה. ביציאה בדרך אחרת (BACK, החלקה מהקצה) השעון מנסה להודיע גם כן; אם
   ההודעה לא הגיעה, מנוחה שמסתיימת עד 75 שניות אחרי היציאה עלולה להסתיים בלי רטט ובלי התראה.
 - השעון סופר בעצמו בין הודעות הטלפון, כך שהשעון והספירה לאחור זזים גם כשהחיבור איטי.
-- כשהטלפון לא זמין, בראש המסך מופיע באדום „אין חיבור לטלפון“. לחיצה שהשליחה שלה נכשלה, או לא
-  הסתיימה תוך 8 שניות, נשלחת שוב פעם אחת, והחיבור חוזר לבד. חריג אחד: ביטול (BACK) שלא הסתיים
-  תוך 8 שניות לא נשלח שוב, כי ייתכן שהוא עוד יגיע, ושני עותקים היו מבטלים שתי פעולות.
+- כשהטלפון לא זמין, בראש המסך מופיע באדום „אין חיבור לטלפון“. ההודעה הבאה יוצאת ברגע שהקודמת
+  הגיעה. לחיצה (התחלה, בוצע, סיום מנוחה, סיום אימון) שהשליחה שלה נכשלה נשלחת שוב אחרי 0.7, ‏1.4
+  ו־2.8 שניות ואחר כך כל 5 שניות, עד 30 שניות, ואף פעם לא נזרקת כדי לפנות מקום להודעה אחרת. כשהתור
+  מלא בלחיצות, לחיצה חדשה לא נקלטת (שלוש רטיטות חלשות והודעה „אין חיבור לטלפון“). חריג אחד: ביטול
+  שלא הסתיים לא נשלח שוב, כי ייתכן שהוא עוד יגיע, ושני עותקים היו מבטלים שתי פעולות.
+- אחרי „בוצע“ המנוחה מוצגת מיד, עם ההודעה „סט 3 בוצע“. עד שמגיע המצב מהטלפון (בדרך כלל 1–3 שניות)
+  הספירה מוצגת כ־„--“ והשורה התחתונה „הסט הבא“. במשך 8 שניות אחרי לחיצה השעון מתעלם ממצבים
+  שהטלפון שלח לפני שקיבל אותה, כך שהמסך לא קופץ אחורה. אם גם אחרי זה הטלפון מראה משהו אחר, המצב
+  של הטלפון מנצח: רטט ארוך והודעה כמו „בטלפון: מנוחה“.
 - ביטול שמחזיר מנוחה (למשל אחרי START בטעות) מחזיר גם את הרטט בסוף שלה.
 - תיקון חזרות ב־UP / DOWN נשלח חצי שנייה אחרי הלחיצה האחרונה, ונשאר על המסך גם אם בינתיים
   מגיע מהטלפון עדכון שעוד לא כולל אותו.
@@ -52,13 +60,21 @@
 
 | כפתור | פעולה |
 |---|---|
-| **START** (ימין למעלה) או נגיעה במסך | במנוחה ובמסך „עכשיו“: רישום הסט (לחיצה אחת, „✓ נרשם“). בסט הראשון: התחלה. בסט פעיל: סיום הסט. באימון שהושלם: סיום ושמירה, אחרי אישור |
-| **BACK / LAP** (ימין למטה), לחיצה קצרה | התחלת הסט הבא / סיום הסט (הקצב של Garmin). כשאין אימון: יציאה מהאפליקציה |
+| **START** (ימין למעלה) או נגיעה במסך | לפני סט, במנוחה ובמסך „עכשיו“: התחלת הסט. בסט פעיל: הסט בוצע, והמנוחה שאחריו מוצגת מיד (בסט האחרון: האימון הושלם). באימון שהושלם: סיום ושמירה, אחרי אישור |
+| **BACK / LAP** (ימין למטה), לחיצה קצרה | כמו START: התחלה, ואז בוצע (הקצב של Garmin). באימון שהושלם: הרמז „ביטול: החזקת BACK“. כשאין אימון: יציאה מהאפליקציה |
 | **UP / DOWN** (שמאל) | במנוחה: חזרות הסט שנרשם; במסך „עכשיו“: חזרות הסט הבא, ‎+1 / ‎−1 |
 | **לחיצה ארוכה על UP או על BACK**, או נגיעה ארוכה | התפריט, בכל מסך. לחיצה ארוכה על UP לא משנה חזרות |
 
-**התפריט**, רק הפריטים שרלוונטיים, בסדר הזה: „ביטול סט אחרון“ (אחרי שנרשם סט), „סיום מנוחה“
-(במנוחה), „השהיה“ / „המשך“ (בקצב אוטומטי), „סיום אימון“ (שאלה אחת: „לסיים ולשמור את האימון?“; גם
+**הגנה מלחיצה כפולה (D38):** „בוצע“ לא נקלט בשלוש השניות הראשונות של הסט, והתחלה ממנוחה לא
+נקלטת בשתי השניות הראשונות אחרי הרישום. לחיצה שלא נקלטה לא משנה דבר ומסומנת בשלוש רטיטות חלשות.
+**רטט לכל פעולה:** התחלה — טיק אחד; בוצע — שני טיקים; לחיצה שלא נקלטה — שלוש רטיטות חלשות; תיקון
+חזרות — טיק קצר; הטלפון הכריע אחרת — רטט ארוך. כל הרטטים לפי הגדרת הרטט של השעון. הטבלה המלאה:
+V3-WORKOUT-UX §2.8.
+
+**התפריט**, רק הפריטים שרלוונטיים, בסדר הזה: „ביטול סט אחרון“ (אחרי שנרשם סט; בסט פעיל במקומו
+„ביטול סט 3“, שמחזיר למצב שלפני ההתחלה), „סט 3 כבר בוצע“ (לפני סט, במנוחה ובמסך „עכשיו“, בסט שנספר
+בחזרות: רישום בלחיצה אחת, מה ש־START עשה עד D38), „סיום מנוחה“ (במנוחה), „השהיה“ / „המשך“
+(בקצב אוטומטי), „סיום אימון“ (שאלה אחת: „לסיים ולשמור את האימון?“; גם
 ההקלטה בשעון נשמרת, בלי שאלה נוספת), „יציאה מהאפליקציה“ (באימון, עם השורה „האימון ממשיך בטלפון“;
 כשהשעון מקליט, קודם שאלה, וההקלטה עד אותו רגע נשמרת).
 
@@ -138,6 +154,38 @@
 הבנייה חותמת כל פעם במפתח חד־פעמי. להתקנה ידנית (sideload) זה לא משנה, ואפשר להעתיק גרסה חדשה
 מעל הישנה.
 
+### ניסיון בנייה וצילומי מסך בלי push
+
+הקוד של השעון מתקמפל רק ב־CI (אין SDK מקומי). כדי לבדוק שינוי לפני push, אפשר להריץ „ניסיון“
+(try) של `.github/workflows/watch-shots.yml`: הוא לוקח קומיט שכבר נמצא ב־GitHub (`base`), מחיל עליו
+patch של התיקייה `workout-app/garmin`, בונה את האפליקציה לשלושת הגדלים (epix2pro51mm / 47mm / 42mm,
+השלב „Build the app itself“) ואז את גלריית צילומי המסך (`source/Gallery.mc` עם `shots.jungle` /
+`shots-he.jungle`). שני השלבים חייבים להצליח. עם `shots=true` הוא גם מצלם כל שלב בגלריה בסימולטור,
+בעברית ובאנגלית. קומפילציה בלבד לוקחת כ־2–4 דקות, עם צילומים כ־9 דקות.
+
+```bash
+cd workout-app
+BASE=<קומיט שנמצא ב־GitHub>
+P=$(git diff $BASE -- garmin | gzip -9 | base64 -w0); echo ${#P}   # עד כ־60 000 תווים
+TAG=<שם קצר>-$(date +%s)
+gh api -X POST repos/<owner>/<repo>/actions/workflows/watch-shots.yml/dispatches \
+  -f ref=claude/workout-tracking-app-ls1czg -f "inputs[base]=$BASE" -f "inputs[patch]=$P" \
+  -f "inputs[tag]=$TAG" -f "inputs[shots]=false"
+# הריצה נקראת "Watch try $TAG":
+gh api "repos/<owner>/<repo>/actions/workflows/watch-shots.yml/runs?event=workflow_dispatch&per_page=20" \
+  --jq ".workflow_runs[] | select(.display_title==\"Watch try $TAG\") | .id"
+gh api repos/<owner>/<repo>/actions/runs/<run>/jobs --jq '.jobs[0].id'
+gh api repos/<owner>/<repo>/actions/jobs/<job>/logs > try.log
+node scripts/notif-shots-decode.mjs try.log <תיקייה>   # עם shots=true: he-<step>.png, en-<step>.png
+```
+
+- GitHub מגביל את כל הקלטים של dispatch יחד לכ־65 000 תווים, ולכן patch גדול מכ־60 000 תווים
+  נדחה („inputs are too large“). אז דוחפים קודם את הקוד ומריצים עם `base` = הקומיט שנדחף ו־`patch`
+  ריק.
+- כל ניסיון עם `tag` רץ בקבוצת concurrency משלו, כך שניסיונות במקביל לא מבטלים זה את זה.
+- בלי הסודות של Garmin (`GARMIN_USERNAME` / `GARMIN_PASSWORD`) הריצה רק מסבירה איך להפעיל אותה.
+- push רגיל לא מצלם; מתי כן, כתוב בראש קובץ ה־workflow.
+
 ## הורדת הקובץ
 
 בריצה שהצליחה: **Actions → Forma (או Spotter) Garmin watch app → הריצה האחרונה → Artifacts →
@@ -213,12 +261,17 @@ monkeyc -d epix2pro51mm -f monkey.jungle -o spotter.prg -y /path/to/developer_ke
   shows the time held ("47 sec") instead of the reps row, with UP / DOWN doing nothing (protocol
   keys `k` / `d`, `docs/V2-CONTRACTS.md` §7). Long exercise names go on two lines on the set
   screen instead of being cut.
-- **v3 (one-tap map, V3-WORKOUT-UX §2.8, and owner directive 2):** START logs the set in REST and
-  GO (the first set: start; WORKING: end set; DONE: finish and save after one question); a short
-  BACK is LAP (start / end a set); UP / DOWN change the logged set's reps in REST and the next set's
-  on GO; hold UP, hold BACK or touch and hold opens the menu in every state (Undo last set / End
-  rest / Pause or Resume in auto pace / End workout / Exit app, only the items that apply; Exit says
-  "The workout goes on on the phone" and asks first while the watch records). Every screen shows a
+- **v3 (one-tap map, V3-WORKOUT-UX §2.8, owner directive 2 and D38):** START (or a tap) starts the
+  set in READY, GO and REST and marks it done in WORKING, showing the next rest at once (DONE: finish
+  and save after one question); a short BACK is LAP and does the same as START (DONE: the undo hint);
+  UP / DOWN change the logged set's reps in REST and the next set's on GO; hold UP, hold BACK or touch
+  and hold opens the menu in every state (Undo last set, or Cancel set N in a set / Set N already done,
+  the one-press log, before a set counted in reps / End rest / Pause or Resume in auto pace / End
+  workout / Exit app, only the items that apply; Exit says "The workout goes on on the phone" and asks
+  first while the watch records). Guards on the watch's own screen: done is refused for the first 3 s
+  of a set (the START label "Done" is dimmed meanwhile), a start for 2 s after a log; a refused press
+  changes nothing and gives three weak ticks. Every press redraws at once with its own haptic (start 1
+  tick, done 2, refused 3 weak, a reps edit a short tap, the phone overriding a press 350 ms). Every screen shows a
   menu sign beside UP (9 o'clock) and, during a workout, a START hint (an accent arc at 2 o'clock
   with what START does now: Start, Done, End set, Finish, Pause, Resume); text keeps clear of both.
   UP acts on its release, so a hold never also changes reps. The menu and the START labels are
@@ -265,14 +318,29 @@ monkeyc -d epix2pro51mm -f monkey.jungle -o spotter.prg -y /path/to/developer_ke
   `GARMIN_SDK_VERSION` (default `9.2.0`, exact, so a new SDK cannot break the build on its own) and
   `GARMIN_AGREEMENT_HASH`. Without secrets the workflow only runs the self-check (and its
   mutation test) and explains this in its summary.
+- **CI try (compile or photograph watch code without pushing it):** dispatch
+  `.github/workflows/watch-shots.yml` with `base` = a commit on the remote, `patch` = `git diff <base>
+  -- workout-app/garmin | gzip -9 | base64 -w0` (at most about 60 000 characters: GitHub limits a
+  dispatch's inputs to about 65 000 in all, so for a bigger change push first and send `base` = that
+  commit with an empty `patch`), `tag` = a short unique name (the run is titled "Watch try <tag>" and
+  has its own concurrency group) and `shots` = false to compile only (the app for epix2pro51mm, 47mm
+  and 42mm, then the screenshot gallery, `source/Gallery.mc`; both must compile, about 2–4 min) or
+  true to also photograph every gallery step in Hebrew and English (about 9 min). Find the run by its
+  title, read its job log (`gh api repos/<owner>/<repo>/actions/jobs/<job>/logs`) and decode the
+  shots with `node workout-app/scripts/notif-shots-decode.mjs <log> <dir>`. The commands are in the
+  Hebrew section above.
 - **Install:** download the artifact `spotter-watch-<run>`, copy `spotter.prg` to `GARMIN/APPS` over
   USB (delete an older `forma.prg` there first: the app's former name, same app id), eject. On macOS use OpenMTP (Finder does not mount MTP).
 - **Local build:** VS Code + Monkey C extension + SDK Manager; `monkeyc -d epix2pro51mm -f
   monkey.jungle -o spotter.prg -y developer_key.der -w`. `node workout-app/garmin/tools/check.mjs`
   runs the checks that need no SDK.
-- **Link:** a press whose delivery fails, or does not finish within 8 s, is sent once more (except
-  an undo that timed out: it may still arrive, and two copies would undo twice); when that fails
-  too the screen says "Phone not connected". A state that waited in the watch's mailbox from before the app opened
+- **Link (D38):** the next message goes as soon as one is out. A start, done, End rest or End workout
+  whose delivery fails is sent again after 0.7, 1.4 and 2.8 s, then every 5 s, for up to 30 s, and is
+  never dropped to make room; when the queue holds only presses a new one is refused with "Phone not
+  connected". An undo that timed out is not sent again (it may still arrive, and two copies would undo
+  twice). After a done the next rest shows at once ("--" and "Next set" until the phone's state names
+  it); for 8 s states the phone sent before it saw the press are ignored, then the phone's state wins
+  with a long buzz and "Phone: <phase>". A state that waited in the watch's mailbox from before the app opened
   is counted forward by its age, and its age counts toward the 75 s after which the screen says
   "Phone not connected" (and the watch asks again every 15 s).
 - **Troubleshooting:** app not found → the manifest id must equal `CONNECT_IQ_APP_ID`;
