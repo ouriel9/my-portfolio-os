@@ -47,7 +47,7 @@
 // Its own regression test: node workout-app/garmin/tools/check-mutations.mjs
 
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs'
-import { join, dirname, resolve, relative } from 'node:path'
+import { join, dirname, resolve, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 
@@ -234,8 +234,9 @@ const langResDirs = Object.entries(jungle)
 
 // ---- 3. resources ------------------------------------------------------------
 
+// Paths with "/" on every OS: the rules below match file names by "/<name>".
 const walk = (dir) => (existsSync(dir) ? readdirSync(dir).flatMap((f) => {
-  const p = join(dir, f)
+  const p = join(dir, f).split(sep).join('/')
   return statSync(p).isDirectory() ? walk(p) : [p]
 }) : [])
 
