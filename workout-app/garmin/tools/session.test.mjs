@@ -287,6 +287,14 @@ t.test('v4: a state the phone sent before it saw the press keeps the prediction;
   t.eq('acknowledged: nothing pending, no buzz', [x.s._pend.length, x.vibs(), x.s.syncLate(x.env.now)], [0, ['done'], false])
 })
 
+t.test('v4: tw and tr bound the clock only when aw names this run', () => {
+  const x = v4sim()
+  x.state(v4(x, ready({ nn: NN3 }), 0, { aw: WS + 1 }))
+  t.eq('another run: the lower bound only', [x.Clock.known(x.s._clock), x.s._clock[x.Clock.HAS_U]], [true, 0])
+  x.wait(1000).state(v4(x, ready({ nn: NN3, rv: 2 })))
+  t.eq('this run: the upper bound too', x.s._clock[x.Clock.HAS_U], 1)
+})
+
 t.test('v4: with no answer the list goes again after 1, 2, 4, then every 5 s', () => {
   const x = inWorking()
   x.press('B_START')

@@ -216,10 +216,12 @@ t.test('v4: no hello behind a list; a list is never dropped to make room', () =>
   L.link.send(v4([[1, 'start', 1, 0, 1, '', 1]]))
   L.link.send({ t: 'hello', p: 1, av: 4, ws: 7, t0: 0 })
   t.eq('no hello queued', L.link._queue.map((m) => m.t), ['cmd'])
-  for (const c of ['reps', 'nreps', 'reps', 'nreps', 'reps']) L.link.send(cmd(c, { v: 1 }))
-  L.link.send(cmd('start', { sk: 1 }))
-  t.ok('the list stays', L.link._queue.some((m) => m.cs != null), L.queue().join(','))
-  t.eq('the queue still holds six', L.link._queue.length, 6)
+  const M = makeLink()
+  M.link.send(cmd('end'))
+  M.link.send(v4([[1, 'start', 1, 0, 1, '', 1]]))
+  for (const c of ['pause', 'resume', 'pause', 'resume', 'pause']) M.link.send(cmd(c))
+  t.eq('full: the oldest pause made room, the list stays', M.link._queue.map((m) => (m.cs ? 'list' : m.c)),
+    ['end', 'list', 'resume', 'pause', 'resume', 'pause'])
 })
 
 t.done()
