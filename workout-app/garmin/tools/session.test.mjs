@@ -194,4 +194,27 @@ t.test('an undo on the guessed rest that the phone did not take: not undone', ()
   t.eq('not undone', [x.toast(), x.s.pendingUndo(x.env.now), x.vibs()], ['Not undone', false, ['nope']])
 })
 
+// Design §6.6 item 4: with the link's queue full of presses the phone must see, a new press is
+// refused, never dropped in silence.
+t.test('the queue full of presses: every press is refused out loud', () => {
+  const full = () => {
+    const x = inRest()
+    for (let i = 0; i < 6; i++) x.link._queue.push({ t: 'cmd', p: 1, c: i % 2 ? 'log' : 'start', rv: 10, sk: 1 })
+    return x
+  }
+  const refused = (x, what) => t.eq(what, [x.vibs(), x.toast(), x.link._queue.length], [['nope'], 'Phone not connected', 6])
+  let x = full()
+  x.press('B_START')
+  refused(x, 'START')
+  x = full()
+  x.s.endRest()
+  refused(x, 'End rest')
+  x = full()
+  x.s.endWorkout()
+  refused(x, 'End workout')
+  x = full()
+  x.s.undo()
+  refused(x, 'Undo')
+})
+
 t.done()

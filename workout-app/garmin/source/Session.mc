@@ -1480,6 +1480,10 @@ class Session {
             refuse(null, now);
             return;
         }
+        if (!_link.hasRoom()) {
+            refuse(txt.noPhone, now); // the presses waiting for the phone fill the queue
+            return;
+        }
         _lastUndoAt = now;
         _lastUndoRv = rev;
         _rec.pressed(now); // the menu's undo too
@@ -1498,10 +1502,15 @@ class Session {
         if (!isActive() || phase != Proto.PH_REST) {
             return;
         }
+        var now = System.getTimer();
+        if (!_link.hasRoom()) {
+            refuse(txt.noPhone, now); // the presses waiting for the phone fill the queue
+            return;
+        }
         Feedback.tap();
         sendCmd("skip", null);
         _alertedKey = _restKey;
-        hold(System.getTimer());
+        hold(now);
     }
 
     function confirmEnd() as Void {
@@ -1519,8 +1528,13 @@ class Session {
         if (!isActive()) {
             return;
         }
+        var now = System.getTimer();
+        if (!_link.hasRoom()) {
+            refuse(txt.noPhone, now); // the presses waiting for the phone fill the queue
+            return;
+        }
         sendCmd("end", null);
-        hold(System.getTimer());
+        hold(now);
     }
 
     // Auto pace: START, or the menu's Pause / Resume (V3-SPEC §5.4). Shown at once; the
