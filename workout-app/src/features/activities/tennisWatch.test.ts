@@ -24,7 +24,7 @@ import { getInbox } from '@/features/imports/inbox'
 import type { TennisMatchEntry, TennisWatchBridge } from '@/native/tennisWatch'
 import { webWatchMetrics, type WatchMetricsBridge, type WatchMetricsRead } from '@/native/watchMetrics'
 import { WATCH_MATCH_WAIT_MS } from './tennisWatchDrain'
-import { createTennisWatchSyncer, syncTennisWatch } from './tennisWatchSync'
+import { createTennisWatchSyncer, syncTennisWatch } from './tennisWatchSyncer'
 
 /* ───────────────────────── fixtures ───────────────────────── */
 

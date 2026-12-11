@@ -192,7 +192,7 @@ function inTurn<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 /**
- * Runs `fn` in the import turn: the watch's tennis summaries (tennisWatchSync) take their turn with
+ * Runs `fn` in the import turn: the watch's tennis summaries (tennisWatchSyncer) take their turn with
  * the imports, so a summary and the Health Connect record of the same match never both add it. `fn`
  * must not call the public entry points above (they would wait for it).
  */

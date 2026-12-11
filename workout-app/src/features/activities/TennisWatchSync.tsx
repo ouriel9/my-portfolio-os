@@ -1,11 +1,11 @@
 /**
  * Tennis on the watch, app-wide (Android, or the e2e stand-in): the watch's match summaries into the
- * log (`tennisWatchSync.ts`) on start, on resume and on the plugin's 'tennis' event. Mounted on every
+ * log (`tennisWatchSyncer.ts`) on start, on resume and on the plugin's 'tennis' event. Mounted on every
  * route; renders nothing.
  */
 import { useEffect } from 'react'
 import { getTennisWatch } from '@/native/tennisWatch'
-import { createTennisWatchSyncer } from './tennisWatchSync'
+import { createTennisWatchSyncer } from './tennisWatchSyncer'
 
 export function TennisWatchSync() {
   useEffect(() => {

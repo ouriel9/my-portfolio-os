@@ -2,7 +2,7 @@
  * Tennis kept on Spotter's watch app: the match summaries the phone received (tennis-on-the-watch
  * design §5.2, §5.4). Native (`TennisStore.java`, methods on the WorkoutSession plugin) stores each
  * `t:"tennis"` message as `files/tennis/<mid>.json` (the latest `v` only), acknowledges it to the watch
- * with `tk`, and tells JS; JS turns it into an activity (`features/activities/tennisWatchSync.ts`)
+ * with `tk`, and tells JS; JS turns it into an activity (`features/activities/tennisWatchSyncer.ts`)
  * and acknowledges it here, which deletes the file and leaves a tombstone (a resend is acknowledged
  * to the watch again and never delivered twice).
  *
