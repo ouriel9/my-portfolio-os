@@ -768,6 +768,11 @@ final class WorkoutMirror {
 
     /** First step after i that is not closed, or -1. */
     private int nextOpen(Snapshot s, int i) {
+        return nextOpen(plan, s, i);
+    }
+
+    /** First step of {@code plan} after i that is not closed in {@code s}, or -1. */
+    static int nextOpen(Plan plan, Snapshot s, int i) {
         for (int j = i + 1; j < plan.steps.size(); j++) if (!s.closed(j)) return j;
         return -1;
     }
@@ -778,6 +783,10 @@ final class WorkoutMirror {
      * (e.g. a superset partner skipped: the round's rest); never before a drop set.
      */
     int restBetween(int i, int j) {
+        return restBetween(plan, i, j);
+    }
+
+    static int restBetween(Plan plan, int i, int j) {
         Step to = plan.steps.get(j);
         if ("drop".equals(to.kind)) return 0;
         int r = 0;
@@ -789,22 +798,44 @@ final class WorkoutMirror {
         Step step = currentStep();
         if (step == null || !(READY.equals(cur.phase) || REST.equals(cur.phase))) return false;
         pushUndo(at);
-        if (REST.equals(cur.phase)) {
-            // TAP from rest starts with goValues (§2.5), so a GO edit survives a start from LAP.
-            Values g = goValues(cur, step);
-            cur.pendingReps = g.reps;
-            cur.pendingWeightKg = g.weightKg;
-        }
-        cur.next = null;
-        cur.phase = WORKING;
-        cur.phaseStartedAt = at;
-        cur.restEndsAt = null;
-        cur.restSec = null;
-        cur.logged = null;
-        cur.exerciseNo = step.exerciseNo;
-        cur.pausedAt = null;
-        cur.holdSec = null;
+        startOn(cur, step, at);
         return true;
+    }
+
+    /** TAP from READY / REST on {@code s} (start() after its undo entry). */
+    private static void startOn(Snapshot s, Step step, long at) {
+        if (REST.equals(s.phase)) {
+            // TAP from rest starts with goValues (§2.5), so a GO edit survives a start from LAP.
+            Values g = goValues(s, step);
+            s.pendingReps = g.reps;
+            s.pendingWeightKg = g.weightKg;
+        }
+        s.next = null;
+        s.phase = WORKING;
+        s.phaseStartedAt = at;
+        s.restEndsAt = null;
+        s.restSec = null;
+        s.logged = null;
+        s.exerciseNo = step.exerciseNo;
+        s.pausedAt = null;
+        s.holdSec = null;
+    }
+
+    /**
+     * The state after the cursor set is done at {@code at}, on a copy of {@code snap}: TAP when it
+     * is not running (READY / REST), then TAP (design §5.3, the watch's {@code nn}). The same code
+     * as start() and finish() without their guards and undo entries. Null in DONE, with no
+     * cursor, or when {@code plan} or {@code snap} is null.
+     */
+    static Snapshot afterDone(Plan plan, Snapshot snap, long at) {
+        if (plan == null || snap == null || DONE.equals(snap.phase)) return null;
+        if (snap.stepIndex < 0 || snap.stepIndex >= plan.steps.size()) return null;
+        Step step = plan.steps.get(snap.stepIndex);
+        Snapshot s = snap.copy();
+        if (READY.equals(s.phase) || REST.equals(s.phase)) startOn(s, step, at);
+        if (!WORKING.equals(s.phase)) return null;
+        finishLogged(plan, s, step, at, null, s.phaseStartedAt);
+        return s;
     }
 
     /**
@@ -824,18 +855,28 @@ final class WorkoutMirror {
 
     /** The part of finish() after the undo entry. */
     private boolean finishLogged(Step step, long at, Command loggedBy, long startedAt) {
+        finishLogged(plan, cur, step, at, loggedBy != null ? loggedBy.source : null, startedAt);
+        return true;
+    }
+
+    /**
+     * Logs the working cursor set of {@code cur} with the pending values: REST before the next
+     * open step, or DONE. {@code source}: the LOG's source, null for a TAP finish. Shared by
+     * finish(), the LOG paths and afterDone().
+     */
+    private static void finishLogged(Plan plan, Snapshot cur, Step step, long at, String source, long startedAt) {
         cur.next = null;
         cur.lastLogAt = at;
         int i = cur.stepIndex;
         cur.done.add(i);
         cur.setsDone++;
-        int j = nextOpen(cur, i);
+        int j = nextOpen(plan, cur, i);
         if (j < 0) {
-            toDone(at);
-            return true;
+            toDone(plan, cur, at);
+            return;
         }
         Step next = plan.steps.get(j);
-        int rest = restBetween(i, j);
+        int rest = restBetween(plan, i, j);
         Logged lg = new Logged();
         lg.setId = step.setId;
         lg.exercise = step.exercise;
@@ -844,7 +885,7 @@ final class WorkoutMirror {
         lg.exerciseIndex = step.exerciseIndex;
         lg.reps = cur.pendingReps;
         lg.weightKg = cur.pendingWeightKg;
-        lg.source = loggedBy != null ? loggedBy.source : null;
+        lg.source = source;
         lg.startedAt = startedAt;
         // A timed step (it has a target in seconds) logs the time held, as logValues() in machine.ts.
         // A hold ended while paused counts up to the pause, never the paused time (§14.2).
@@ -860,10 +901,13 @@ final class WorkoutMirror {
         // pendingReps / pendingWeightKg stay: in rest they are the logged set's values.
         cur.logged = lg;
         cur.exerciseNo = next.exerciseNo;
-        return true;
     }
 
     private void toDone(long at) {
+        toDone(plan, cur, at);
+    }
+
+    private static void toDone(Plan plan, Snapshot cur, long at) {
         cur.phase = DONE;
         cur.stepIndex = -1;
         cur.phaseStartedAt = at;
