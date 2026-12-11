@@ -685,14 +685,14 @@ final class GarminLink {
     private void onWatchMessage(long deviceId, Object raw) {
         WorkoutWatch.Message m = WorkoutWatch.parse(raw);
         if (m == null) return;
-        // no device on the message (the SDK gave none) with one watch known: it is that watch (its
-        // level and its ack are per device)
-        if (deviceId < 0 && devices.size() == 1) deviceId = devices.keySet().iterator().next();
         if (m.isBye()) {
             watchHeardAt = 0L; // the watch app is closing: the phone alerts at rest end again, at once
             return;
         }
         watchHeardAt = SystemClock.elapsedRealtime(); // the app is open (see watchAppOpen)
+        // no device on the message (the SDK gave none) with one watch known: it is that watch (its
+        // level and its ack are per device)
+        if (deviceId < 0 && devices.size() == 1) deviceId = devices.keySet().iterator().next();
         int mark = deviceId >= 0 ? laneOf(deviceId).started : 0;
         handle(deviceId, m);
         answer(deviceId, m, mark);
