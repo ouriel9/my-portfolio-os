@@ -14,6 +14,34 @@ This file lets a new session continue the Spotter 3.1.0 work exactly where the p
 - The notification card must be big and beautiful, with big buttons.
 - Every watch screen shows its menu and actions.
 
+## 0.1 What matters, and your freedom of method
+
+What the owner cares about, in order:
+1. **The watch reacts at once and stays in sync with the phone.**
+   - This is built and on the main branch.
+   - It still needs to be proven on the real devices: the owner runs the checklist.
+2. **Tennis scoring from the watch.**
+   - The engine, the screens and the phone side are built.
+   - Wiring it into the watch app (T-W2b) and the end-to-end check remain.
+3. **Every watch screen looks beautiful, clear and professional.**
+   - The redesign is half built.
+4. **One clean 3.1.0 release** (APK and `.prg` to Telegram), with no regressions.
+
+What is already done is listed in §1 and §3. What remains is §4.
+
+**The method is yours to choose.** The previous session worked in a specific way:
+- separate lanes, each with a builder and an adversarial reviewer;
+- CI-only watch builds;
+- long design documents.
+
+You do not have to keep that method. If you see a faster, simpler or cheaper way to reach the same result with the same quality, use it, and say so to the owner in one line. For example:
+- install the Connect IQ SDK and simulator locally instead of waiting for CI tries;
+- merge and fix directly instead of opening another lane;
+- review once at the end of a group of changes instead of after every step;
+- drop a planned step that turns out to be unnecessary.
+
+The order in §4 is a suggestion. The rules in §2 and the owner's requests in §3 are not optional.
+
 ## 1. Repository and branches
 
 - Repo: `ouriel9/my-portfolio-os`. It is public. The app lives in `workout-app/`. Draft PR #1. **Never merge PR #1.**
