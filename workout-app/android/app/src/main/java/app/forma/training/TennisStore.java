@@ -10,9 +10,11 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
+import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
@@ -60,6 +62,24 @@ final class TennisStore {
 
         void put(String key, String value);
     }
+
+    /** Puts a rename in the directory on disk ({@link #FSYNC_DIR} on the phone, a recorder in the tests). */
+    interface DirSync {
+        void sync(File dir);
+    }
+
+    /**
+     * An fsync of the directory itself, through a read-only channel. Best effort: where a directory
+     * cannot be opened (a Windows JVM) nothing is synced, and the rename reaches the disk at the file
+     * system's next commit.
+     */
+    static final DirSync FSYNC_DIR = d -> {
+        try (FileChannel ch = FileChannel.open(d.toPath(), StandardOpenOption.READ)) {
+            ch.force(true);
+        } catch (IOException | RuntimeException ignored) {
+            // the write still counts: failing it here would leave JS untold (its resend is found stored)
+        }
+    };
 
     private static TennisStore instance;
 
@@ -125,12 +145,18 @@ final class TennisStore {
 
     private final File dir;
     private final Kv kv;
+    private final DirSync dirSync;
     /** mid → v, oldest first; null until loaded. */
     private LinkedHashMap<String, Integer> tombs;
 
     TennisStore(File dir, Kv kv) {
+        this(dir, kv, FSYNC_DIR);
+    }
+
+    TennisStore(File dir, Kv kv, DirSync dirSync) {
         this.dir = dir;
         this.kv = kv;
+        this.dirSync = dirSync;
     }
 
     // ---- the watch ---------------------------------------------------------------------------------
@@ -370,7 +396,9 @@ final class TennisStore {
     /**
      * Written whole or not at all (a temporary file, then a rename), and on disk before it counts:
      * the ack that follows at once ({@code tk}) makes the watch drop its own copy, so the bytes are
-     * synced before the rename (a phone that loses power right after still holds the summary).
+     * synced before the rename and the directory after it (a phone that loses power right after
+     * still holds the summary, under its name: the rename alone reaches the disk only at the file
+     * system's next journal commit or checkpoint).
      */
     private boolean write(Entry e) {
         if (!dir.isDirectory() && !dir.mkdirs()) return false;
@@ -392,7 +420,10 @@ final class TennisStore {
             tmp.delete();
             return false;
         }
-        if (move(tmp, f)) return true;
+        if (move(tmp, f)) {
+            dirSync.sync(dir);
+            return true;
+        }
         tmp.delete();
         return false;
     }

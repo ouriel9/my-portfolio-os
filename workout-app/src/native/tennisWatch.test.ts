@@ -142,10 +142,11 @@ describe('the native side of the contract (Java)', () => {
   it('a summary is on disk before the watch is told to delete it', () => {
     // tk makes the watch drop its only copy (tnPend), and tk follows receive() at once: the file's
     // bytes are synced before the rename, so a phone that loses power right after the ack still
-    // holds the summary (a process crash alone never loses the page cache).
+    // holds the summary (a process crash alone never loses the page cache). The directory is synced
+    // after the rename, so the summary is there under its name too, not only as the .tmp.
     const store = code(storeJava)
     const write = store.slice(store.indexOf('private boolean write(Entry e)'))
-    expect(write).toMatch(/\.getFD\(\)\.sync\(\);[\s\S]*move\(tmp, f\)/)
+    expect(write).toMatch(/\.getFD\(\)\.sync\(\);[\s\S]*if \(move\(tmp, f\)\) \{\s*dirSync\.sync\(dir\);\s*return true;/)
   })
 
   it('native checks a summary by the same limits as parseSummary', () => {

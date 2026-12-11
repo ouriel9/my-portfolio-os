@@ -8,6 +8,8 @@ import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -45,7 +47,11 @@ public class TennisStoreTest {
     }
 
     TennisStore store() {
-        return new TennisStore(dir, new TennisStore.Kv() {
+        return new TennisStore(dir, kv());
+    }
+
+    TennisStore.Kv kv() {
+        return new TennisStore.Kv() {
             @Override
             public String get(String key) {
                 return prefs.get(key);
@@ -55,7 +61,7 @@ public class TennisStoreTest {
             public void put(String key, String value) {
                 prefs.put(key, value);
             }
-        });
+        };
     }
 
     static WorkoutWatch.Tennis good(String mid, int v) {
@@ -277,6 +283,31 @@ public class TennisStoreTest {
         assertFalse(new File(dir, "tw1765800000.json.tmp").exists());
         assertTrue("files of other names are left alone", new File(dir, "notes.txt").exists());
         assertEquals(2, s.list().size());
+    }
+
+    @Test
+    public void theRenameIsSyncedBeforeTheWatchIsAcknowledged() throws Exception {
+        // tk follows receive() at once and the watch drops its copy: the new name must be on disk
+        // too, not only the bytes of the .tmp (a power cut before the next journal commit or
+        // checkpoint would leave the .tmp alone)
+        List<String> synced = new ArrayList<>();
+        TennisStore s = new TennisStore(dir, kv(), d -> synced.add(d.getName() + " " + new File(d, MID + ".json").isFile() + " " + new File(d, MID + ".json.tmp").exists()));
+        assertReceived(s.receive(good(MID, 1), T), true, 1, true);
+        assertEquals("the directory, once the file has its name", Arrays.asList(dir.getName() + " true false"), synced);
+        assertReceived(s.receive(good(MID, 1), T + 1_000), true, 1, false);
+        assertEquals("a resend writes nothing", 1, synced.size());
+        assertReceived(s.receive(good(MID, 2), T + 2_000), true, 2, true);
+        assertEquals(2, synced.size());
+    }
+
+    @Test
+    public void theDirectorySyncIsBestEffort() {
+        // the phone's: an fsync of the directory (a Windows JVM cannot open one; nothing throws)
+        TennisStore.FSYNC_DIR.sync(dir);
+        TennisStore.FSYNC_DIR.sync(new File(dir, "none"));
+        // the store's default: a summary is stored and acknowledged whether the sync could run or not
+        assertReceived(store().receive(good(MID, 1), T), true, 1, true);
+        assertTrue(new File(dir, MID + ".json").isFile());
     }
 
     @Test
