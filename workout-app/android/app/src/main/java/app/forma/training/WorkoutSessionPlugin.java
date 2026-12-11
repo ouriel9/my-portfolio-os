@@ -28,8 +28,9 @@ import org.json.JSONObject;
  * src/native/workoutSession.ts; JS side: src/native/workoutSession.android.ts). Registered in
  * MainActivity. The work happens in WorkoutSession (and LiveActivityNotifications for the live
  * activity, docs/V3-CONTRACTS.md §10.4); this class only parses calls, reports whether Spotter is
- * on screen, forwards native presses as 'event', the card's rendering as 'card' and the live
- * activity's presses as 'activity', and opens the route a notification asks for.
+ * on screen, forwards native presses as 'event', the card's rendering as 'card', the live
+ * activity's presses as 'activity' and a stored watch tennis summary as 'tennis', and opens the
+ * route a notification asks for.
  */
 @CapacitorPlugin(
     name = "WorkoutSession",
@@ -154,6 +155,17 @@ public class WorkoutSessionPlugin extends Plugin {
         } catch (org.json.JSONException ignored) {
             // a plain object: cannot fail
         }
+    }
+
+    /** Tennis on the watch (the tennis design §5.4): a match summary was stored, {@code {mid, v}}. JS lists and acknowledges it. */
+    static void emitTennis(String mid, int v) {
+        WeakReference<WorkoutSessionPlugin> ref = instance;
+        WorkoutSessionPlugin p = ref != null ? ref.get() : null;
+        if (p == null || mid == null) return;
+        JSObject data = new JSObject();
+        data.put("mid", mid);
+        data.put("v", v);
+        p.notifyListeners("tennis", data);
     }
 
     /** Hash-router navigation (wouter); a focus sub-page (details) is kept. */
@@ -388,6 +400,32 @@ public class WorkoutSessionPlugin extends Plugin {
         }
         JSObject r = new JSObject();
         r.put("dropped", WatchMetrics.get(getContext()).drop(keep));
+        call.resolve(r);
+    }
+
+    // ---- tennis on the watch (the tennis design §5.4; src/native/tennisWatch.ts) ------------------
+
+    /** getTennisMatches(): {matches: [{mid, v, json, bad?, why?}]}, the oldest match first (TennisStore.listJson). */
+    @PluginMethod
+    public void getTennisMatches(PluginCall call) {
+        try {
+            call.resolve(JSObject.fromJSONObject(TennisStore.get(getContext()).listJson()));
+        } catch (org.json.JSONException e) {
+            call.reject("unreadable matches", e);
+        }
+    }
+
+    /**
+     * ackTennisMatch({mid, v}): the match is in the log at revision v. Deletes the stored summary when
+     * its revision is ≤ v and keeps the tombstone mid → v; {ok: false} for an invalid mid or v.
+     */
+    @PluginMethod
+    public void ackTennisMatch(PluginCall call) {
+        String mid = call.getString("mid");
+        Double v = call.getDouble("v");
+        boolean whole = v != null && !v.isNaN() && !v.isInfinite() && v == Math.rint(v);
+        JSObject r = new JSObject();
+        r.put("ok", whole && TennisStore.get(getContext()).ack(mid, v.longValue()));
         call.resolve(r);
     }
 

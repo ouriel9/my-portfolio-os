@@ -304,6 +304,55 @@ public class WatchMetricsTest {
         assertEquals(Arrays.asList("new.jsonl", "new.meta.json"), sorted(dir.list()));
     }
 
+    // ---- tennis on the watch (the tennis design §5.5, §5.6) ----------------------------------------
+
+    @Test
+    public void aRestoreDropKeepsEveryTennisMatch() throws Exception {
+        WatchMetrics w = new WatchMetrics(dir);
+        w.onHr(hr("tw1765432100", 1, 0, 1_000, null, 120), T); // a match whose summary has not come
+        w.onHr(hr("tw1765500000", 2, 0, 1_000, null, 121), T);
+        w.onHr(hr("sess1", 1, 0, 1_000, null, 90), T);
+        w.onHr(hr("twx", 1, 0, 1_000, null, 90), T); // not a match id: an ordinary session id
+        assertEquals(4, w.drop(Collections.singletonList("keep1")));
+        assertTrue(new File(dir, "tw1765432100.jsonl").exists());
+        assertTrue(new File(dir, "tw1765500000.meta.json").exists());
+        assertFalse(new File(dir, "sess1.jsonl").exists());
+        assertFalse(new File(dir, "twx.jsonl").exists());
+        assertEquals("its lines are still there for the drain", 1, w.read("tw1765432100").getJSONArray("lines").length());
+        assertArrayEquals(new int[] {2, 1}, w.ackFor("tw1765500000"));
+    }
+
+    @Test
+    public void aMatchsHeartRateIsKeyedByItsIdAndAcknowledgedLikeASessions() throws Exception {
+        WatchMetrics w = new WatchMetrics(dir);
+        assertNull(w.ackFor("tw1765432100"));
+        WatchMetrics.Update u = w.onHr(hr("tw1765432100", 1, 0, 5_000, null, 120, 121, 122), T);
+        assertEquals("tw1765432100", u.sid);
+        assertArrayEquals(new int[] {1, 3}, w.ackFor("tw1765432100"));
+        w.onHr(hr("tw1765432100", 2, 0, 5_000, null, 130), T + 60_000);
+        assertArrayEquals("a continued part is segment 2", new int[] {2, 1}, w.ackFor("tw1765432100"));
+        JSONObject r = w.read("tw1765432100");
+        assertEquals(2, r.getJSONArray("lines").length());
+        assertEquals(0, w.ack("tw1765432100", r.getLong("upTo")));
+    }
+
+    @Test
+    public void aTennisMatchsFilesExpireAfterAWeek_aSessionsAfterAMonth() throws Exception {
+        WatchMetrics w = new WatchMetrics(dir);
+        w.onHr(hr("tw1765432100", 1, 0, 1_000, null, 120), T);
+        w.onHr(hr("sess1", 1, 0, 1_000, null, 90), T);
+        long then = new File(dir, "tw1765432100.jsonl").lastModified();
+        for (String f : dir.list()) assertTrue(new File(dir, f).setLastModified(then));
+        w.pruneStale(then + WatchMetrics.TENNIS_STALE_MS - 1);
+        assertEquals(4, dir.list().length);
+        w.pruneStale(then + WatchMetrics.TENNIS_STALE_MS + 1);
+        assertEquals(Arrays.asList("sess1.jsonl", "sess1.meta.json"), sorted(dir.list()));
+        assertNull("its live ack is gone with it", w.ackFor("tw1765432100"));
+        assertEquals(WatchMetrics.STALE_FILE_MS, WatchMetrics.staleAfter("sess1"));
+        assertEquals(WatchMetrics.TENNIS_STALE_MS, WatchMetrics.staleAfter("tw1"));
+        assertTrue(WatchMetrics.TENNIS_STALE_MS > 3L * 24L * 3600_000L); // JS waits 3 days for the summary
+    }
+
     static List<String> sorted(String[] a) {
         List<String> l = new ArrayList<>(Arrays.asList(a));
         Collections.sort(l);
