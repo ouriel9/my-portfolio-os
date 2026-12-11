@@ -734,4 +734,25 @@ t.test('v4: a phone REST that has not seen the watch\'s set yet records nothing 
   t.eq('the phone\'s answer records set 3', x.rec.logged, [[1, 3, 10, 80, 0]])
 })
 
+// A new plan's states start their `tp` from 0, so fresh() cannot order them against the old
+// plan's. A state of the previous plan that crossed the new plan's on the way (the phone's `ts`
+// is older) must not take the watch back to it: that voided the new plan's presses, reset the
+// clock and, in the recorder, closed the new plan's recording.
+t.test('v4: a state of the previous plan that arrives after the new plan\'s is ignored', () => {
+  const x = v4sim()
+  x.state(v4(x, working({ ps: pn(x) - 20_000, nn: NN3 })))
+  const tsOld = x.s._lastTs
+  const stale = v4(x, working({ ps: pn(x) - 20_000, nn: NN3, rv: 12 }))
+  x.wait(2000).state({ ...ready({ sid: 's2', rv: 1, nn: NN3 }), cy: 1, tp: 1000, aw: WS, aq: 0 })
+  x.wait(500).clear().press('B_START')
+  t.eq('the new plan, its set started', [x.s._sid, x.s.phase, x.s._pend.length, x.vibs()], ['s2', x.P.PH_WORKING, 1, ['start']])
+  const bounds = () => x.s._clock.slice(0, x.Clock.HAS_D + 2) // L, U and the offset
+  const clock = bounds()
+  x.wait(300).state({ ...stale, ts: tsOld })
+  t.eq('still the new plan, the press pending', [x.s._sid, x.s.phase, x.s._pend.length, x.s.rev], ['s2', x.P.PH_WORKING, 1, 1])
+  t.eq('the clock kept', bounds(), clock)
+  x.wait(1000).state({ ...stale, ts: tsOld + 3 })
+  t.eq('a later state of the old plan is the phone\'s plan again', [x.s._sid, x.s.rev], ['s1', 12])
+})
+
 t.done()

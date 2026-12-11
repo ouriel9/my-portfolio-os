@@ -1148,11 +1148,16 @@ class Session {
     private function applyV4(d as Dictionary, now as Number) as Void {
         _noCyAt = null;
         var ts = Proto.num(d["ts"], 0);
+        var sid = Proto.str(d["sid"], "");
+        // 0. Another plan sent before the last state shown: it crossed that one on the way. Its
+        // `tp` counts from another origin, so step 2 cannot tell; the phone's `ts` can (as legacy).
+        if (hasState && !sid.equals(_sid) && ts < _lastTs && (_lastTs - ts <= 3600 || now - _startedAt <= BOOT_MS)) {
+            return;
+        }
         var late = lateBy(ts, now);
         var ageMs = late * 1000;
         _lastMsgAt = now - (ageMs > STALE_MS ? STALE_MS + 1 : ageMs);
         // 1. Another plan: the clock's origin moved, and presses made on the old one are void.
-        var sid = Proto.str(d["sid"], "");
         if (!sid.equals(_sid)) {
             _sid = sid;
             _clock = Clock.make();
