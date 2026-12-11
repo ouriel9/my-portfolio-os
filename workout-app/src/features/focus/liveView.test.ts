@@ -43,6 +43,7 @@ import {
   type WatchBatchHost,
   type WatchBatchView,
   type WatchEntry,
+  type WatchStateV4,
 } from '@/native/workoutSession'
 
 const FILES = import.meta.glob<string>('./__fixtures__/liveView.json', { eager: true, query: '?raw', import: 'default' })
@@ -116,6 +117,7 @@ const NOT_CONFIRMED: Record<string, string> = {
   WC10: 'no press',
   WC16: 'undo: never predicted',
   WC17: 'Cancel set: never predicted',
+  WC17b: 'Cancel set: never predicted',
   WC18: 'the app moved on: override',
   WC20: 'degraded REST: no nn',
   WC20b: 'phone only',
@@ -184,6 +186,23 @@ describe('D38 watch sync v4 cases (fixture `watch`; WorkoutWatchSyncTest and the
         // rev and updatedAt are JS's own counters (NATIVE stamps the drain time).
         expect({ ...dev.jsSnaps[i], rev: 0, updatedAt: 0 }, `${spec.id} batch ${i}`).toEqual({ ...nat, rev: 0, updatedAt: 0 })
       })
+    }
+  })
+
+  it('a deferred undo (ad) ends with the JS snapshot that covers it: the push shows the undone state', () => {
+    const undone: Record<string, Partial<WatchStateV4> & { set: string }> = {
+      WC16: { ph: 'working', set: 'w1', ps: 0 }, // the log of w1 undone
+      WC17b: { ph: 'rest', set: 'b1', ps: 30_000, re: 150_000 }, // the start of b1 undone: its rest again, with the old end
+    }
+    for (const [id, want] of Object.entries(undone)) {
+      const { out } = RUNS.find((r) => r.spec.id === id)!
+      expect(out.phone_after, id).toMatchObject({ aq: 1, ad: 1 })
+      const { set, ...keys } = want
+      const push = out.js?.push
+      expect(push, id).toMatchObject({ aq: 1, ...keys })
+      expect(push, id).not.toHaveProperty('ad')
+      expect(push?.sk, id).toBe(skOf('strength', set))
+      expect(out.inbox.map(inboxLabel), id).toEqual(['ok', 'undone'])
     }
   })
 
