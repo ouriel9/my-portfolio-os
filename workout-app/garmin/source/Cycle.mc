@@ -15,8 +15,10 @@ import Toybox.Lang;
 // A press is predicted from the record alone, the moment it is accepted:
 //   start (READY or REST, the set on screen): WORKING from the press, the GO target's reps.
 //   log from WORKING ("done"): the REST that `nn` previews, counting down from the press; the
-//     last set: DONE; no preview (offline beyond one cycle): a degraded REST, sk -1, rk 0.
-//   log from READY or REST ("already done"): start, then done, at the same time.
+//     last set: DONE; no preview (offline beyond one cycle): a degraded REST, sk -1, rk 0. A
+//     timed set's rest shows the seconds held, as the phone logs them.
+//   log from READY or REST ("already done"): start, then done, at the same time; a timed set
+//     only starts (the phone's LOG starts its hold).
 //   reps / nreps: the logged set's reps / the GO target's reps. skip ("End rest"): GO now.
 //   pause / resume / hold (auto pace): the pause, the shifted times, the new target.
 //   undo, finish and the auto edges are not predicted: the phone's state shows them.
@@ -141,7 +143,11 @@ module Cycle {
             return started(d, pt);
         }
         if (c == Sync.C_LOG) {
-            return done(d["ph"] == Proto.PH_WORKING ? d : started(d, pt), pt);
+            if (d["ph"] == Proto.PH_WORKING) {
+                return done(d, pt);
+            }
+            var s = started(d, pt);
+            return s["k"] == 1 ? s : done(s, pt); // a timed set only starts, as on the phone
         }
         var o = copy(d);
         if (c == Sync.C_REPS) {
@@ -236,6 +242,12 @@ module Cycle {
         keep(o, w, "r"); // the reps logged: the set's own (target or edited)
         keep(o, w, "k");
         keep(o, w, "d");
+        var ps = w["ps"];
+        if (w["k"] == 1 && pt >= 0 && ps != null) {
+            // A timed set logs the seconds held, rounded (the phone's finishLogged), not its target.
+            var held = pt - ps;
+            o["d"] = held > 0 ? Clock.div(held + 500, 1000) : 0;
+        }
         var sn = w["sn"];
         if (sn != null) {
             o["gn"] = sn; // the set just logged

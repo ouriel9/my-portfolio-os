@@ -14,7 +14,7 @@ import { loadModule, phases } from './mc-module.mjs'
 const P = phases()
 const Sync = loadModule('source/Sync.mc', 'Sync')
 const Clock = loadModule('source/Clock.mc', 'Clock')
-const Y = loadModule('source/Cycle.mc', 'Cycle', { Proto: P, Sync })
+const Y = loadModule('source/Cycle.mc', 'Cycle', { Proto: P, Sync, Clock })
 const { PH_IDLE, PH_READY, PH_WORKING, PH_REST, PH_DONE } = P
 const { C_START, C_LOG, C_REPS, C_NREPS, C_SKIP, C_UNDO, C_PAUSE, C_RESUME, C_HOLD, C_AE, C_AS, C_FINISH } = Sync
 const { X_NONE, X_LOGGED, X_STARTED, X_HOLD, X_COUNT } = Sync
@@ -247,9 +247,28 @@ expect(Y.guard(WORKING_B1, C_AE, 200_000, true), G_OK, 'an auto edge is not a pr
   const ready = freeze({ ...READY_W1, k: 1, d: 30 })
   const f = apply(ready, entry(C_START, 0, { pt: 1_000 }))
   expect([f.k, f.d], [1, 30], 'READY\'s own timed target')
-  // A timed set done: the rest after it shows the logged seconds.
-  const g = apply(freeze({ ...WORKING_B1, k: 1, d: 45 }), entry(C_LOG, 1, { pt: 106_000 }))
-  expect([g.k, g.d], [1, 45], 'a timed set done: its seconds in the rest')
+  // A timed set done: the rest after it shows the seconds held (the phone logs
+  // round((at - phaseStartedAt) / 1000): WorkoutMirror.finishLogged, machine.ts logValues), not
+  // the target.
+  const timedWork = freeze({ ...WORKING_B1, k: 1, d: 45 })
+  const g = apply(timedWork, entry(C_LOG, 1, { pt: 106_000 }))
+  expect([g.k, g.d], [1, 46], 'a timed set done 46 s in: 46 s held in the rest')
+  expect(apply(timedWork, entry(C_LOG, 1, { pt: 105_499 })).d, 45, 'held 45.499 s: 45')
+  expect(apply(timedWork, entry(C_LOG, 1, { pt: 105_500 })).d, 46, 'held 45.5 s: 46 (half up, as Math.round)')
+  expect(apply(timedWork, entry(C_LOG, 1, { pt: 63_000 })).d, 3, 'held 3 s: 3, below the target')
+  expect(apply(timedWork, entry(C_LOG, 1, { pt: -1 })).d, 45, 'no phone time: the target stays the best guess')
+  // "Set N already done" on a timed set: the phone's LOG starts its hold and logs nothing
+  // (logSet: "a timed set in ready / rest → TAP's start"; machine.ts log() row 5).
+  const timedRest = freeze({ ...REST_B1, nd: 45 })
+  const s = apply(timedRest, entry(C_LOG, 1, { pt: 40_000 }))
+  expect(pick(s, ['ph', 'sk', 'sn', 'sd', 'ps', 'k', 'd', 'gn', 're']), { ph: PH_WORKING, sk: 1, sn: 2, sd: 1, ps: 40_000, k: 1, d: 45 },
+    'REST "already done" on a timed set: its hold starts, nothing logged')
+  ok(s.nn != null, '... and its done still has the preview')
+  const sr = apply(ready, entry(C_LOG, 0, { pt: 1_000 }))
+  expect(pick(sr, ['ph', 'sk', 'sd', 'ps', 'k', 'd']), { ph: PH_WORKING, sk: 0, sd: 0, ps: 1_000, k: 1, d: 30 },
+    'READY "already done" on a timed set: its hold starts, nothing logged')
+  const twice = Y.replay(timedRest, [entry(C_LOG, 1, { pt: 40_000 }), entry(C_LOG, 1, { pt: 86_000 })])
+  expect([twice.ph, twice.sk, twice.sd, twice.d], [PH_REST, 2, 2, 46], 'a second LOG (the done) then ends the hold, 46 s held')
   // The next set timed: the preview's nd.
   const h = apply(freeze({ ...WORKING_B1, nn: NN(2, 3, { nd: 60 }) }), entry(C_LOG, 1, { pt: 64_000 }))
   expect(h.nd, 60, 'the next set timed: nd from the preview')
