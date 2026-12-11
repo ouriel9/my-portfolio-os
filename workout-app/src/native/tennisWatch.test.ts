@@ -145,7 +145,7 @@ describe('the native side of the contract (Java)', () => {
     // holds the summary (a process crash alone never loses the page cache).
     const store = code(storeJava)
     const write = store.slice(store.indexOf('private boolean write(Entry e)'))
-    expect(write).toMatch(/\.getFD\(\)\.sync\(\);[\s\S]*tmp\.renameTo\(f\)/)
+    expect(write).toMatch(/\.getFD\(\)\.sync\(\);[\s\S]*move\(tmp, f\)/)
   })
 
   it('native checks a summary by the same limits as parseSummary', () => {

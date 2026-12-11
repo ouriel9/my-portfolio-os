@@ -11,6 +11,8 @@ import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
@@ -390,8 +392,21 @@ final class TennisStore {
             tmp.delete();
             return false;
         }
-        if (tmp.renameTo(f)) return true;
+        if (move(tmp, f)) return true;
         tmp.delete();
         return false;
+    }
+
+    /**
+     * {@code from} renamed to {@code to} in one step, replacing it: rename(2) on the phone, as
+     * File.renameTo there, but also where renameTo cannot replace a file (a Windows JVM in the tests).
+     */
+    private static boolean move(File from, File to) {
+        try {
+            Files.move(from.toPath(), to.toPath(), StandardCopyOption.ATOMIC_MOVE);
+            return true;
+        } catch (IOException | RuntimeException e) {
+            return false;
+        }
     }
 }
