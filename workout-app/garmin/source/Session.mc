@@ -2455,6 +2455,7 @@ class Session {
     (:gallery)
     function galleryUse(link as Link) as Void {
         _link = link;
+        link.ws = _ws;
         _rec = new Recorder(link);
     }
 
