@@ -939,7 +939,9 @@ message; any `q ≤ ack.lastQ` is skipped. After every entry `ack.lastQ = q`.
 cleared the native undo stack. Then `ack.dq = q`, `ack.dseq` = its command's seq, and the state carries
 `ad = q`; once a JS snapshot with `nativeSeq ≥ dseq` is accepted, `dq` is cleared and that device gets a
 forced push (`watchAckOnSnapshot`). Java settles it in `update()` and in `start()`, which JS calls
-whenever the plan changes (an undo changes it); a new session clears it. The push is the normal refresh:
+whenever the plan changes (an undo changes it); a new session clears it. While `dseq` waits, an undo
+that names no set (DONE's) is rejected, also from the next run of the watch app (a new `ws` keeps
+`dseq`): it was pressed on the screen the first one undoes, and would undo a second set. The push is the normal refresh:
 `ad` is content (§15.7). Java pins the acks to each state when it is built (`WorkoutWatch.pinAcks`), and a
 send keeps the `ad` that was open then (`WatchSync.asBuilt`): `update()` settles on the plugin thread
 before the state that shows the undo reaches the main thread, and an older state sent in between without
@@ -967,7 +969,9 @@ at_i    = max(max(lo_i, floor_i), min(raw_i − over, hi_i))   // the lower boun
 ### 15.6 Acks and duplicates
 
 - **`WatchAck`**, per device id, persisted (Java: SharedPreferences `watchAck.<id>` with `apply()`):
-  `{ws, lastQ, dq, dseq, lastAt, echoT0, echoAt}`. A different `ws` resets `lastQ`, `dq` and `dseq`;
+  `{ws, lastQ, dq, dseq, lastAt, echoT0, echoAt, pws}`. A different `ws` resets `lastQ` and `dq`
+  (`dseq` stays until JS answers its undo) and keeps the old run as `pws`: a late message of that run
+  (the radio repeats or reorders) changes nothing, so its presses are never resolved twice;
   every message with `t0` updates the echo (`watchAckOnMessage`). Java writes it only when a field other
   than the echo changes: the echo alone (every message, an `hr` batch every 5 s) stays in memory, so the
   prefs file with the plan, snapshot and queue is not rewritten every 5 s; after a restart the next

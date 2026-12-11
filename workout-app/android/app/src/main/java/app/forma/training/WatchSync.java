@@ -31,7 +31,8 @@ final class WatchSync {
      * acknowledges, the last handled {@code q}, a deferred undo ({@code dq}, and {@code dseq} its
      * queued command's seq), the time of the last applied watch command ({@code lastAt}, epoch ms:
      * watch command times never go back) and the echo of the last message ({@code echoT0} its
-     * {@code t0}, {@code echoAt} epoch ms received). Immutable.
+     * {@code t0}, {@code echoAt} epoch ms received), and the run before {@code ws} ({@code pws}, 0 =
+     * none): a late copy of one of its messages changes nothing. Immutable.
      */
     static final class Ack {
         final long ws;
@@ -41,8 +42,13 @@ final class WatchSync {
         final long lastAt;
         final Long echoT0;
         final Long echoAt;
+        final long pws;
 
         Ack(long ws, long lastQ, long dq, long dseq, long lastAt, Long echoT0, Long echoAt) {
+            this(ws, lastQ, dq, dseq, lastAt, echoT0, echoAt, 0L);
+        }
+
+        Ack(long ws, long lastQ, long dq, long dseq, long lastAt, Long echoT0, Long echoAt, long pws) {
             this.ws = ws;
             this.lastQ = lastQ;
             this.dq = dq;
@@ -50,6 +56,7 @@ final class WatchSync {
             this.lastAt = lastAt;
             this.echoT0 = echoT0;
             this.echoAt = echoAt;
+            this.pws = pws;
         }
 
         JSONObject toJson() {
@@ -62,6 +69,7 @@ final class WatchSync {
                 o.put("lastAt", lastAt);
                 o.put("echoT0", echoT0 != null ? (Object) echoT0 : JSONObject.NULL);
                 o.put("echoAt", echoAt != null ? (Object) echoAt : JSONObject.NULL);
+                if (pws != 0L) o.put("pws", pws);
             } catch (JSONException ignored) {
                 // longs only
             }
@@ -72,7 +80,7 @@ final class WatchSync {
         static Ack fromJson(JSONObject o) {
             if (o == null || !o.has("ws")) return null;
             try {
-                return new Ack(o.getLong("ws"), o.optLong("lastQ", 0L), o.optLong("dq", 0L), o.optLong("dseq", 0L), o.optLong("lastAt", 0L), optLong(o, "echoT0"), optLong(o, "echoAt"));
+                return new Ack(o.getLong("ws"), o.optLong("lastQ", 0L), o.optLong("dq", 0L), o.optLong("dseq", 0L), o.optLong("lastAt", 0L), optLong(o, "echoT0"), optLong(o, "echoAt"), o.optLong("pws", 0L));
             } catch (JSONException e) {
                 return null;
             }
@@ -84,14 +92,14 @@ final class WatchSync {
 
         /** Equal but for the echo ({@code echoT0}, {@code echoAt}), which moves with every message. */
         boolean sameButEcho(Ack a) {
-            return a != null && ws == a.ws && lastQ == a.lastQ && dq == a.dq && dseq == a.dseq && lastAt == a.lastAt;
+            return a != null && ws == a.ws && lastQ == a.lastQ && dq == a.dq && dseq == a.dseq && lastAt == a.lastAt && pws == a.pws;
         }
 
         @Override
         public boolean equals(Object x) {
             if (!(x instanceof Ack)) return false;
             Ack a = (Ack) x;
-            return ws == a.ws && lastQ == a.lastQ && dq == a.dq && dseq == a.dseq && lastAt == a.lastAt && WorkoutMirror.same(echoT0, a.echoT0) && WorkoutMirror.same(echoAt, a.echoAt);
+            return ws == a.ws && lastQ == a.lastQ && dq == a.dq && dseq == a.dseq && lastAt == a.lastAt && WorkoutMirror.same(echoT0, a.echoT0) && WorkoutMirror.same(echoAt, a.echoAt) && pws == a.pws;
         }
 
         @Override
@@ -105,17 +113,28 @@ final class WatchSync {
         }
     }
 
-    /** watchAckOnMessage: any message carrying {@code ws} / {@code t0}. A new run resets the acks; the echo follows. */
+    /** isWatchRunBefore: a late message of the run before the acknowledged one ({@code pws}). */
+    static boolean runBefore(Ack ack, long ws) {
+        return ack != null && ack.ws != ws && ack.pws != 0L && ack.pws == ws;
+    }
+
+    /**
+     * watchAckOnMessage: any message carrying {@code ws} / {@code t0}. A new run resets the acks and
+     * remembers the one before ({@code pws}); the echo follows. A late message of that run before
+     * changes nothing.
+     */
     static Ack onMessage(Ack ack, long ws, Long t0, long receivedAt) {
-        Ack base = ack != null && ack.ws == ws ? ack : new Ack(ws, 0L, 0L, 0L, ack != null ? ack.lastAt : 0L, null, null);
+        if (runBefore(ack, ws)) return ack;
+        // dseq stays: the undo it names still waits for JS (DONE's undo stays rejected until then)
+        Ack base = ack != null && ack.ws == ws ? ack : new Ack(ws, 0L, 0L, ack != null ? ack.dseq : 0L, ack != null ? ack.lastAt : 0L, null, null, ack != null ? ack.ws : 0L);
         if (t0 == null) return base;
-        return new Ack(base.ws, base.lastQ, base.dq, base.dseq, base.lastAt, t0, receivedAt);
+        return new Ack(base.ws, base.lastQ, base.dq, base.dseq, base.lastAt, t0, receivedAt, base.pws);
     }
 
     /** watchAckOnSnapshot: a JS snapshot with {@code nativeSeq} was accepted; a deferred undo it covers is done (null: nothing changes). */
     static Ack onSnapshot(Ack ack, long nativeSeq) {
-        if (ack == null || ack.dq <= 0L || nativeSeq < ack.dseq) return null;
-        return new Ack(ack.ws, ack.lastQ, 0L, 0L, ack.lastAt, ack.echoT0, ack.echoAt);
+        if (ack == null || ack.dseq <= 0L || nativeSeq < ack.dseq) return null;
+        return new Ack(ack.ws, ack.lastQ, 0L, 0L, ack.lastAt, ack.echoT0, ack.echoAt, ack.pws);
     }
 
     /**
@@ -127,7 +146,7 @@ final class WatchSync {
      */
     static Ack asBuilt(Ack built, Ack live) {
         if (built == null || live == null || built.ws != live.ws || built.dq <= 0L || live.dq > 0L) return live;
-        return new Ack(live.ws, live.lastQ, built.dq, built.dseq, live.lastAt, live.echoT0, live.echoAt);
+        return new Ack(live.ws, live.lastQ, built.dq, built.dseq, live.lastAt, live.echoT0, live.echoAt, live.pws);
     }
 
     /**
@@ -303,7 +322,10 @@ final class WatchSync {
     /**
      * resolveWatchBatch (design §5.4-5.6): one batch.
      * <ol>
-     *   <li>The run: a new {@code ws} resets {@code lastQ}, {@code dq} and {@code dseq}; the echo is the message's {@code t0}.</li>
+     *   <li>The run: a new {@code ws} resets {@code lastQ} and {@code dq} ({@code dseq} stays
+     *       until JS answers the undo) and keeps the old one as {@code pws}; a late message of that
+     *       run before changes nothing (its presses were handled before it ended, and the screen
+     *       they were made on is gone). The echo is the message's {@code t0}.</li>
      *   <li>{@code accept} false (no session to apply to) or a message for another session
      *       ({@code sid}): every entry is rejected, and still acknowledged.</li>
      *   <li>Entries with q &gt; lastQ, in q order, each q once (a repeat in the message is
@@ -314,12 +336,15 @@ final class WatchSync {
      *       lastLogAt, ack.lastAt, startedAt) read after the entry before; at = max(max(lo, floor),
      *       min(raw − over, hi)).</li>
      *   <li>A valid entry is applied ({@code wg}) and {@code lastAt = at}; a valid undo that changes
-     *       nothing natively is deferred ({@code dq} = q, {@code dseq} = its seq). After every
-     *       entry {@code lastQ = q}.</li>
+     *       nothing natively is deferred ({@code dq} = q, {@code dseq} = its seq). An undo that
+     *       names no set (DONE's) is rejected while one waits for JS ({@code dseq}, in this run or
+     *       the one before): it was pressed on the screen that one undoes, and would undo a second
+     *       set. After every entry {@code lastQ = q}.</li>
      * </ol>
      */
     static Result resolve(WorkoutMirror.Plan plan, WorkoutWatch.Message msg, Ack before, long receivedAt, boolean accept, Host host) {
         long R = receivedAt;
+        if (msg.ws != null && runBefore(before, msg.ws)) return new Result(before, new ArrayList<>(), new ArrayList<>());
         Ack ack = onMessage(before, msg.ws != null ? msg.ws : 0L, msg.t0, R);
         long lastQ = ack.lastQ;
         long dq = ack.dq;
@@ -340,7 +365,7 @@ final class WatchSync {
             if (apply && e.valid) {
                 View view = host.view();
                 Native n = toNative(e, plan, view);
-                if (n != null) {
+                if (n != null && !(WorkoutMirror.C_UNDO.equals(n.c) && n.id == null && dseq > 0L)) {
                     long hi = R - age(e, msg.t0);
                     long lo = hi - TRANSIT_MAX_MS;
                     long floor = Math.max(Math.max(view.phaseStartedAt, view.lastLogAt != null ? view.lastLogAt : 0L), Math.max(lastAt, plan.startedAt));
@@ -361,7 +386,7 @@ final class WatchSync {
             entries.add(new EntryResult(e.q, applied, at));
             lastQ = e.q;
         }
-        return new Result(new Ack(ack.ws, lastQ, dq, dseq, lastAt, ack.echoT0, ack.echoAt), commands, entries);
+        return new Result(new Ack(ack.ws, lastQ, dq, dseq, lastAt, ack.echoT0, ack.echoAt, ack.pws), commands, entries);
     }
 
     /** How long the press waited on the watch before this transmit: two readings of its 32-bit timer. */

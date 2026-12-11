@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
@@ -48,10 +49,15 @@ public class WatchSyncTest {
 
     @SafeVarargs
     static WorkoutWatch.Message batch(String sid, Long t0, List<Object>... cs) {
+        return batchOf(WS, sid, t0, cs);
+    }
+
+    @SafeVarargs
+    static WorkoutWatch.Message batchOf(long ws, String sid, Long t0, List<Object>... cs) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("t", "cmd");
         m.put("p", 1);
-        m.put("ws", WS);
+        m.put("ws", ws);
         if (t0 != null) m.put("t0", t0);
         m.put("rv", 1);
         m.put("sid", sid);
@@ -85,14 +91,40 @@ public class WatchSyncTest {
         assertEquals(Long.valueOf(200), echo.echoT0);
         assertEquals(Long.valueOf(T0 + 5), echo.echoAt);
         WatchSync.Ack fresh = WatchSync.onMessage(a, WS + 1, null, T0 + 5);
-        assertEquals(new WatchSync.Ack(WS + 1, 0, 0, 0, T0, null, null), fresh);
+        // the undo still waits for JS (dseq) across the new run; its q (ad) meant the old run's
+        assertEquals(new WatchSync.Ack(WS + 1, 0, 0, 9, T0, null, null, WS), fresh);
         assertEquals(new WatchSync.Ack(3, 0, 0, 0, 0, 9L, 10L), WatchSync.onMessage(null, 3, 9L, 10L));
         assertEquals(a, WatchSync.Ack.fromJson(a.toJson()));
         assertEquals(fresh, WatchSync.Ack.fromJson(fresh.toJson()));
         // the deferral ends once a JS snapshot covers its command
         assertNull(WatchSync.onSnapshot(a, 8));
         assertEquals(new WatchSync.Ack(WS, 5, 0, 0, T0, 100L, T0 - 1), WatchSync.onSnapshot(a, 9));
-        assertNull(WatchSync.onSnapshot(fresh, 100));
+        assertNull(WatchSync.onSnapshot(fresh, 8));
+        assertEquals(new WatchSync.Ack(WS + 1, 0, 0, 0, T0, null, null, WS), WatchSync.onSnapshot(fresh, 100));
+    }
+
+    @Test
+    public void aLateMessageOfTheRunBeforeChangesNothing() {
+        // found by the radio simulation (watchCycle.sim.test.ts): the last batch of a run, repeated
+        // by the radio after the next run's hello, reset the ack and applied its presses twice
+        WatchSync.Ack a = new WatchSync.Ack(WS, 5, 0, 0, T0, 100L, T0 - 1);
+        WatchSync.Ack next = WatchSync.onMessage(a, WS + 1, 50L, T0 + 5);
+        assertEquals(WS, next.pws);
+        assertTrue(WatchSync.runBefore(next, WS));
+        assertFalse(WatchSync.runBefore(next, WS + 2));
+        assertSame(next, WatchSync.onMessage(next, WS, 200L, T0 + 6));
+        assertEquals(next, WatchSync.Ack.fromJson(next.toJson()));
+        assertEquals(new WatchSync.Ack(WS + 2, 0, 0, 0, T0, null, null, WS + 1), WatchSync.onMessage(next, WS + 2, null, T0 + 7));
+
+        WorkoutMirror m = resting();
+        long rev = m.state().rev;
+        WatchSync.Ack before = new WatchSync.Ack(WS + 1, 3, 0, 0, T0 + 30_000L, 50L, T0 + 40_000L, WS);
+        WatchSync.Result r = WatchSync.resolve(m.plan(), batch("s", 10_000L, e(1, "start", 1, 0, -1, "", 10_000)), before, T0 + 41_000L, true, host(m));
+        assertSame(before, r.ack);
+        assertTrue(r.commands.isEmpty());
+        assertTrue(r.entries.isEmpty());
+        assertEquals(rev, m.state().rev);
+        assertEquals(WorkoutMirror.REST, m.state().phase);
     }
 
     @Test
@@ -361,5 +393,51 @@ public class WatchSyncTest {
         assertEquals(2, r.commands.size());
         assertEquals(0, r.ack.dq);
         assertEquals(WorkoutMirror.REST, m.state().phase);
+    }
+
+    @Test
+    public void aDoneUndoWhileOneIsDeferredIsRejected() {
+        // found by the radio simulation: UNDO pressed twice on the DONE screen undid two sets in JS
+        WorkoutMirror m = WorkoutMirrorTest.started(WorkoutMirrorTest.benchCurl());
+        long t = T0;
+        for (int k = 0; k < 4; k++) {
+            m.press(WorkoutMirror.C_START, null, t += 2_000, WorkoutMirror.SRC_WATCH);
+            m.press(WorkoutMirror.C_FINISH, null, t += 30_000, WorkoutMirror.SRC_WATCH);
+        }
+        WorkoutMirror.Snapshot js = m.state().copy();
+        js.nativeSeq = m.lastSeq();
+        assertTrue(m.update(js)); // JS has every log: the native undo stack is empty
+        assertEquals(WorkoutMirror.DONE, m.state().phase);
+        long R = t + 5_000L;
+        WatchSync.Result r = WatchSync.resolve(m.plan(), batch("s", 10_000L, e(1, "undo", -1, 0, -1, "l", 10_000)), null, R, true, host(m));
+        assertEquals(1, r.commands.size());
+        assertEquals(1, r.ack.dq);
+        // the second press, in the next batch: rejected, still acknowledged
+        WatchSync.Result r2 = WatchSync.resolve(m.plan(), batch("s", 11_000L, e(1, "undo", -1, 0, -1, "l", 10_000), e(2, "undo", -1, 0, -1, "l", 11_000)), r.ack, R + 1_000L, true, host(m));
+        assertTrue(r2.commands.isEmpty());
+        assertEquals(1, r2.entries.size());
+        assertFalse(r2.entries.get(0).applied);
+        assertEquals(2, r2.ack.lastQ);
+        assertEquals(1, r2.ack.dq);
+        // both in one batch: the first only
+        WatchSync.Result both = WatchSync.resolve(m.plan(), batch("s", 11_000L, e(1, "undo", -1, 0, -1, "l", 10_000), e(2, "undo", -1, 0, -1, "l", 11_000)), null, R, true, host(m));
+        assertEquals(1, both.commands.size());
+        assertTrue(both.entries.get(0).applied);
+        assertFalse(both.entries.get(1).applied);
+        assertEquals(1, both.ack.dq);
+        // the watch app restarted (a new run) before JS answered: the DONE screen it shows is the same
+        WorkoutWatch.Message again = batchOf(WS + 1, "s", 12_000L, e(1, "undo", -1, 0, -1, "l", 12_000));
+        WatchSync.Result restarted = WatchSync.resolve(m.plan(), again, r2.ack, R + 1_500L, true, host(m));
+        assertFalse(restarted.entries.get(0).applied);
+        assertTrue(restarted.commands.isEmpty());
+        assertEquals(WS + 1, restarted.ack.ws);
+        assertEquals(1, restarted.ack.lastQ);
+        assertEquals(0, restarted.ack.dq);
+        assertEquals(r.ack.dseq, restarted.ack.dseq);
+        // once JS answered the first, DONE's undo applies again
+        WatchSync.Ack answered = WatchSync.onSnapshot(r2.ack, r.ack.dseq);
+        assertNotNull(answered);
+        WatchSync.Result r3 = WatchSync.resolve(m.plan(), batch("s", 12_000L, e(3, "undo", -1, 0, -1, "l", 12_000)), answered, R + 2_000L, true, host(m));
+        assertEquals(1, r3.commands.size());
     }
 }

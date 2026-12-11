@@ -32,6 +32,7 @@ import { toSessionPlan, toSnapshot, toWatchState } from './sessionPlan'
 import {
   WATCH_V4_KEYS,
   isWatchEntry,
+  isWatchRunBefore,
   resolveWatchBatch,
   stripWatchV4,
   watchAckOnMessage,
@@ -252,10 +253,14 @@ describe('D38 sync v4 helpers (workoutSession.ts)', () => {
 
   it('watchAckOnMessage: a new run resets q and the deferred undo but keeps lastAt; watchAckOnSnapshot clears ad', () => {
     const old = ack({ lastQ: 9, dq: 9, dseq: 4, lastAt: 123, echoT0: 1, echoAt: 2 })
-    expect(watchAckOnMessage(old, WS + 1, 50, 60)).toEqual({ ws: WS + 1, lastQ: 0, dq: 0, dseq: 0, lastAt: 123, echoT0: 50, echoAt: 60 })
+    // the undo still waits for JS (dseq) across the new run; its q (ad) meant the old run's
+    expect(watchAckOnMessage(old, WS + 1, 50, 60)).toEqual({ ws: WS + 1, lastQ: 0, dq: 0, dseq: 4, lastAt: 123, echoT0: 50, echoAt: 60, pws: WS })
     expect(watchAckOnMessage(old, WS, null, 60)).toEqual(old)
     expect(watchAckOnSnapshot(old, 3)).toEqual({ ack: old, push: false })
     expect(watchAckOnSnapshot(old, 4)).toEqual({ ack: { ...old, dq: 0, dseq: 0 }, push: true })
+    const next = watchAckOnMessage(old, WS + 1, null, 60)
+    expect(watchAckOnSnapshot(next, 3).push).toBe(false)
+    expect(watchAckOnSnapshot(next, 4).ack).toMatchObject({ ws: WS + 1, dq: 0, dseq: 0 })
   })
 
   /** A host that records commands; the cursor is REST b1 (w1 logged at 30 000). */
@@ -390,6 +395,54 @@ describe('D38 sync v4 helpers (workoutSession.ts)', () => {
     ;({ h, applied } = host())
     resolveWatchBatch(plan, msg([[1, 'start', skB1, 0, -1, '', 2_147_483_547]], -2_147_483_449), { ack: ack(), receivedAt: T0 + 61_000 }, h)
     expect(applied[0].at).toBe(T0 + 60_700)
+  })
+
+  // Found by the radio simulation (watchCycle.sim.test.ts): the last batch of a run, repeated by the
+  // radio after the next run's hello, reset the ack and applied its presses a second time.
+  it('a late message of the run before (pws) changes nothing', () => {
+    const next = watchAckOnMessage(ack({ lastQ: 5, lastAt: 123 }), WS + 1, 50, 60)
+    expect(next.pws).toBe(WS)
+    expect(isWatchRunBefore(next, WS)).toBe(true)
+    expect(isWatchRunBefore(next, WS + 2)).toBe(false)
+    expect(isWatchRunBefore(ack(), WS + 1)).toBe(false)
+    expect(watchAckOnMessage(next, WS, 70, 80)).toEqual(next)
+    expect(watchAckOnMessage(next, WS + 2, null, 80)).toEqual({ ws: WS + 2, lastQ: 0, dq: 0, dseq: 0, lastAt: 123, echoT0: null, echoAt: null, pws: WS + 1 })
+    const { h, applied } = host()
+    const before = ack({ ws: WS + 1, lastQ: 3, lastAt: T0 + 30_000, pws: WS })
+    const r = resolveWatchBatch(plan, msg([[1, 'start', skB1, 0, -1, '', 60_000]]), { ack: before, receivedAt: T0 + 61_000 }, h)
+    expect(r).toEqual({ ack: before, commands: [], entries: [] })
+    expect(applied).toHaveLength(0)
+  })
+
+  // Found by the radio simulation: UNDO pressed twice on the DONE screen undid two sets in JS.
+  it('DONE’s undo (no set) is rejected while an undo waits for JS (ad), and applies again once JS answered', () => {
+    const applied: NativeCommand[] = []
+    const h: WatchBatchHost = {
+      view: () => ({ phase: 'done', setId: null, loggedSetId: null, phaseStartedAt: T0 + 30_000, lastLogAt: T0 + 30_000 }),
+      apply: (cmd) => {
+        const full = { ...cmd, seq: applied.length + 1, source: 'watch' } as NativeCommand
+        applied.push(full)
+        return { cmd: full, changed: false } // the native stack is empty: JS decides
+      },
+    }
+    const u1 = [1, 'undo', -1, 0, -1, 'l', 60_000]
+    const u2 = [2, 'undo', -1, 0, -1, 'l', 61_000]
+    const r = resolveWatchBatch(plan, msg([u1]), { ack: ack(), receivedAt: T0 + 61_000 }, h)
+    expect(r.ack).toMatchObject({ dq: 1, dseq: 1 })
+    const r2 = resolveWatchBatch(plan, msg([u1, u2]), { ack: r.ack, receivedAt: T0 + 62_000 }, h)
+    expect(r2.entries).toEqual([{ q: 2, applied: false }])
+    expect(r2.ack).toMatchObject({ lastQ: 2, dq: 1, dseq: 1 })
+    expect(applied).toHaveLength(1)
+    const both = resolveWatchBatch(plan, msg([u1, u2]), { ack: ack(), receivedAt: T0 + 62_000 }, h)
+    expect(both.entries.map((e) => e.applied)).toEqual([true, false])
+    // the watch app restarted (a new run) before JS answered: the DONE screen it shows is the same
+    const restarted = resolveWatchBatch(plan, { ...msg([[1, 'undo', -1, 0, -1, 'l', 63_000]]), ws: WS + 1 }, { ack: r2.ack, receivedAt: T0 + 63_500 }, h)
+    expect(restarted.entries).toEqual([{ q: 1, applied: false }])
+    expect(restarted.ack).toMatchObject({ ws: WS + 1, lastQ: 1, dq: 0, dseq: 1 })
+    expect(applied).toHaveLength(2)
+    const answered = watchAckOnSnapshot(restarted.ack, 1).ack
+    const r3 = resolveWatchBatch(plan, { ...msg([[2, 'undo', -1, 0, -1, 'l', 64_000]]), ws: WS + 1 }, { ack: answered, receivedAt: T0 + 64_500 }, h)
+    expect(r3.entries.map((e) => e.applied)).toEqual([true])
   })
 })
 
