@@ -1006,8 +1006,10 @@ at_i    = max(max(lo_i, floor_i), min(raw_i − over, hi_i))   // the lower boun
   device. A failed send is retried twice, 500 ms apart, unless a newer state waits, which goes instead
   with its own tries. `SEND_TIMEOUT_MS` = 6 000 ms, enforced by a timer. The SDK reports a send's status
   without saying which send it is about, so each status is credited to the oldest send still owed one;
-  a status missing after `STATUS_LOST_MS` = 20 000 ms is given up. A forced send survives the wait and
-  the retries.
+  a status missing after `STATUS_LOST_MS` = 20 000 ms is given up. When the send in flight times out
+  after a status went to an older send that had already ended, that status was its own (statuses come
+  in order) and it is owed none any more: one lost status does not shift every later one onto the send
+  before it. A forced send survives the wait and the retries.
 - **Content suppression:** a non-forced state whose content equals the last one delivered to that
   device is not sent. The content ignores `CLOCK_KEYS` (`ts el rl wt rv tp tw tr hg hn`) but includes
   the state's anchors, so time passing is not a change and a moved rest end is. It is the content of what

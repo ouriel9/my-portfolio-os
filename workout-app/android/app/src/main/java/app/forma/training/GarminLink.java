@@ -1058,6 +1058,15 @@ final class GarminLink {
          * a status belongs to the oldest of these (the SDK sends to a device in order).
          */
         final ArrayDeque<long[]> owed = new ArrayDeque<>();
+        /**
+         * A status came while {@link #flight} flew and was credited to an older send that had
+         * already ended. Statuses come in order, so when the flight's timer then ends it with its
+         * own status still owed, a status of an older send never came and that one was the
+         * flight's: it is owed none any more. Otherwise one lost status would credit every later
+         * status to the send before it, each send ending only by its timer, for as long as sends
+         * follow each other within {@link #STATUS_LOST_MS}.
+         */
+        boolean stray;
 
         /** Transmit {@code token} went to the SDK at {@code now}: a status is owed for it. */
         void issued(int token, long now) {
@@ -1083,7 +1092,14 @@ final class GarminLink {
         int statusOf(long now) {
             giveUp(now);
             long[] e = owed.pollFirst();
-            return e != null ? (int) e[0] : 0;
+            int token = e != null ? (int) e[0] : 0;
+            if (token != 0 && flight != 0 && token != flight) stray = true;
+            return token;
+        }
+
+        private boolean owes(int token) {
+            for (long[] e : owed) if (e[0] == token) return true;
+            return false;
         }
 
         /**
@@ -1111,11 +1127,14 @@ final class GarminLink {
             pending = false;
             pendingForce = false;
             retryOf = 0;
+            stray = false;
         }
 
         /** Transmit {@code token} ended; returns {@link #IDLE}, {@link #SEND} or {@link #RETRY}. */
         int end(int token, boolean ok, long now) {
             if (token == 0 || token != flight) return IDLE; // a late callback, or the timeout of one that already ended
+            if (stray && owes(token)) unissued(token); // its timer, after its status went to an older send (stray)
+            stray = false;
             flight = 0;
             if (ok) {
                 retries = 0;
@@ -1159,6 +1178,7 @@ final class GarminLink {
             retryOf = 0;
             retries = 0;
             owed.clear();
+            stray = false;
         }
     }
 

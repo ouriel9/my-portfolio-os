@@ -70,7 +70,10 @@ const ENV = (globalThis as { process?: { env: Record<string, string | undefined>
 const SEEDS = Number(ENV.SIM_SEEDS ?? 4000)
 const FIRST_SEED = Number(ENV.SIM_FIRST ?? 1)
 const ONE = ENV.SIM_SEED != null ? Number(ENV.SIM_SEED) : null
-/** The phone's SDK may lose a send status (GarminLink bounds that with STATUS_LOST_MS): off by default. */
+/**
+ * The phone's SDK may lose a send status (GarminLink.Lane copes: STATUS_LOST_MS, the stray status):
+ * every fourth seed, or every seed with SIM_LOST_STATUS=1.
+ */
 const LOST_STATUS = ENV.SIM_LOST_STATUS === '1'
 
 const T0 = 1_760_000_000_000 // the plan starts here (phone epoch ms); session ms = epoch − T0
@@ -272,6 +275,7 @@ class Lane {
   deliveredAt = 0
   beatAt = 0
   owed: Array<[number, number]> = []
+  stray = false
   issued(token: number, now: number) {
     this.giveUp(now)
     this.owed.push([token, now])
@@ -282,7 +286,9 @@ class Lane {
   statusOf(now: number) {
     this.giveUp(now)
     const e = this.owed.shift()
-    return e ? e[0] : 0
+    const token = e ? e[0] : 0
+    if (token !== 0 && this.flight !== 0 && token !== this.flight) this.stray = true
+    return token
   }
   want(key: string, force: boolean) {
     if (this.flight !== 0) {
@@ -303,9 +309,12 @@ class Lane {
     this.pending = false
     this.pendingForce = false
     this.retryOf = 0
+    this.stray = false
   }
   end(token: number, ok: boolean, now: number) {
     if (token === 0 || token !== this.flight) return IDLE
+    if (this.stray && this.owed.some((e) => e[0] === token)) this.owed = this.owed.filter((e) => e[0] !== token)
+    this.stray = false
     this.flight = 0
     if (ok) {
       this.retries = 0
@@ -343,6 +352,7 @@ class Lane {
     this.retryOf = 0
     this.retries = 0
     this.owed = []
+    this.stray = false
   }
 }
 
@@ -399,6 +409,7 @@ function run(watch: Watch, seed: number, verbose: boolean): RunResult {
   const pDup = r.u(0, 0.12)
   const pAckLoss = r.u(0, 0.08)
   const uniformLat = r.chance(0.3)
+  const lostStatus = LOST_STATUS || seed % 4 === 0
   // Healed, the radio is a good one again: no drops, repeats or disconnects, and short delays.
   const lat = () => (healed ? r.u(LAT_MIN, HEALED_LAT_MAX) : uniformLat ? r.u(LAT_MIN, LAT_MAX) : Math.exp(r.u(Math.log(LAT_MIN), Math.log(LAT_MAX))))
   const mailboxOn = r.chance(0.5) && ENV.SIM_NO_MAILBOX !== '1'
@@ -631,8 +642,8 @@ function run(watch: Watch, seed: number, verbose: boolean): RunResult {
       return 'ok'
     }
     if (fate() === 'drop') {
-      // The SDK reports a failed transfer (a status that never comes: SIM_LOST_STATUS).
-      if (!LOST_STATUS || r.chance(0.7)) at(T + lat(), () => status(false))
+      // The SDK reports a failed transfer (or, with lostStatus, sometimes never does).
+      if (!lostStatus || r.chance(0.7)) at(T + lat(), () => status(false))
       return
     }
     const d = lat()
