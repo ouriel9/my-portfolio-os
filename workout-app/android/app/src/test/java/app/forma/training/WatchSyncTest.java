@@ -220,6 +220,23 @@ public class WatchSyncTest {
     }
 
     @Test
+    public void aSendKeepsTheDeferralItsStateWasBuiltWith() {
+        WatchSync.Ack deferred = new WatchSync.Ack(WS, 3, 3, 12, T0, 1_000L, T0 - 5);
+        WatchSync.Ack settled = new WatchSync.Ack(WS, 4, 0, 0, T0 + 1, 2_000L, T0 + 9);
+        // built while the undo was deferred, sent after a snapshot settled it: still ad, the rest live
+        assertEquals(new WatchSync.Ack(WS, 4, 3, 12, T0 + 1, 2_000L, T0 + 9), WatchSync.asBuilt(deferred, settled));
+        // built after the settle, nothing pinned, no ack yet, another run: the live ack
+        assertEquals(settled, WatchSync.asBuilt(settled, settled));
+        assertEquals(settled, WatchSync.asBuilt(null, settled));
+        assertNull(WatchSync.asBuilt(deferred, null));
+        WatchSync.Ack newRun = new WatchSync.Ack(WS + 1, 0, 0, 0, T0, null, null);
+        assertEquals(newRun, WatchSync.asBuilt(deferred, newRun));
+        // a newer deferral is the live one
+        WatchSync.Ack again = new WatchSync.Ack(WS, 5, 5, 14, T0, null, null);
+        assertEquals(again, WatchSync.asBuilt(deferred, again));
+    }
+
+    @Test
     public void eachQOnce_rejectedAndMalformedStillCount() {
         WorkoutMirror m = resting();
         List<Object> junk = Arrays.asList(3, "jump", 1, 0, 0, "", 0);

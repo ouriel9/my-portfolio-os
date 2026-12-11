@@ -846,6 +846,34 @@ public class WorkoutSessionTest {
     }
 
     @Test
+    public void aStateBuiltBeforeTheDeferralSettledKeepsItsAd() throws Exception {
+        // update() settles the deferral on the plugin thread; the state that shows the undo reaches
+        // the main thread after it. A send of the older state in between must not tell the watch the
+        // undo is over ("Not undone"): it keeps ad, and the newer state goes without.
+        assertTrue(WorkoutSession.start(null, plan("s1"), restAfterFirst(h.now, 2, 0)));
+        long R = h.now + 3_000L;
+        h.now = R;
+        long pt = R - 1_000L - (T0 - 60_000L);
+        WorkoutSession.pressWatchBatch(null, DEVICE, batch(9, 10_000, "s1", new Object[] {1, "undo", 1, 0, pt, "l", 9_000}), R);
+        Map<String, Object> before = h.watch.get(h.watch.size() - 1);
+        Map<String, Object> reply = WorkoutSession.watchState(null); // a reply or heartbeat built meanwhile
+        assertEquals(WorkoutSession.UpdateResult.ACCEPTED, WorkoutSession.update(null, ready(T0).put("rev", 4).put("nativeSeq", 1)));
+        Map<String, Object> after = h.watch.get(h.watch.size() - 1);
+        WatchSync.Ack live = WorkoutSession.watchAck(null, DEVICE);
+        assertEquals(0, live.dq);
+        Map<String, Object> old = GarminLink.outgoingTo(DEVICE, before, null, live, 4, h.now);
+        assertEquals("rest", old.get("ph"));
+        assertEquals(1, old.get("aq"));
+        assertEquals(1, old.get("ad"));
+        Map<String, Object> next = GarminLink.outgoingTo(DEVICE, after, null, live, 4, h.now);
+        assertEquals("ready", next.get("ph"));
+        assertFalse(next.containsKey("ad"));
+        assertEquals(1, GarminLink.outgoingTo(DEVICE, reply, null, live, 4, h.now).get("ad"));
+        Map<String, Object> now = WorkoutSession.watchState(null);
+        assertFalse(GarminLink.outgoingTo(DEVICE, now, null, live, 4, h.now).containsKey("ad"));
+    }
+
+    @Test
     public void aDeferredUndoAlsoEndsWithStart_andAnotherSessionEndsIt() throws Exception {
         assertTrue(WorkoutSession.start(null, plan("s1"), restAfterFirst(h.now, 2, 0)));
         h.now += 3_000L;

@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -1031,6 +1032,12 @@ final class WorkoutSession {
         h.prefs().edit().putString(K_WATCH_ACK + deviceId, a.toJson().toString()).apply();
     }
 
+    /** Under LOCK: {@code state} with the watch acks of this moment pinned (GarminLink sends it with WatchSync.asBuilt). */
+    private static Map<String, Object> pinned(Map<String, Object> state) {
+        if (!acks.isEmpty()) WorkoutWatch.pinAcks(state, new HashMap<>(acks));
+        return state;
+    }
+
     /**
      * A JS snapshot with {@code nativeSeq} was accepted (start() or update()): an undo deferred for
      * a watch ({@code ad}) that it covers is done. The refresh that follows sends every watch the new state, and the
@@ -1285,7 +1292,7 @@ final class WorkoutSession {
 
         // The watch first: its reply is what a watch press waits for, so it goes out before the
         // alarm, the card and the media are rebuilt (GarminLink stamps its times at the send).
-        if (p.getBoolean(K_GARMIN, true)) h.watch(WorkoutWatch.state(mirror.plan(), s, now, rv), true);
+        if (p.getBoolean(K_GARMIN, true)) h.watch(pinned(WorkoutWatch.state(mirror.plan(), s, now, rv)), true);
 
         // 0. exactly one ongoing notification: the rest timer's countdown stays hidden
         h.cancel(RestTimerNotifications.ID_COUNTDOWN);
@@ -1494,7 +1501,7 @@ final class WorkoutSession {
             long now = h.now();
             if (mirror.active() && suspended && !pendingSave) return WorkoutWatch.idleSuspended(now, rv, mirror.plan().sessionId);
             if (!mirror.active() || suspended || pendingSave) return idleMessage(h, now);
-            return WorkoutWatch.state(mirror.plan(), mirror.state(), now, rv);
+            return pinned(WorkoutWatch.state(mirror.plan(), mirror.state(), now, rv));
         }
     }
 

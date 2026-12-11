@@ -114,6 +114,18 @@ final class WatchSync {
     }
 
     /**
+     * The ack a send of a state carries (GarminLink): {@code live}, except that an undo still
+     * deferred when the state was built ({@code built}, pinned by WorkoutSession) keeps its
+     * {@code ad}. A JS snapshot settles the deferral on the plugin thread before the state that shows
+     * the undo reaches the main thread; the older state sent in between without {@code ad} would
+     * tell the watch the undo was not done ("Not undone", then the undo arrives silently).
+     */
+    static Ack asBuilt(Ack built, Ack live) {
+        if (built == null || live == null || built.ws != live.ws || built.dq <= 0L || live.dq > 0L) return live;
+        return new Ack(live.ws, live.lastQ, built.dq, built.dseq, live.lastAt, live.echoT0, live.echoAt);
+    }
+
+    /**
      * withWatchSync: the keys a level-4 device gets at send. {@code tp} (session ms now) with a
      * plan ({@code startedAt}); {@code aw} / {@code aq} (once it sent a v4 message), {@code ad} (a
      * deferred undo); {@code tw} / {@code tr} (the echo of its last message in this plan).

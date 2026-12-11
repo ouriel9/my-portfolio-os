@@ -925,6 +925,11 @@ final class GarminLink {
         return known != null ? known : stored != null ? (Integer) WorkoutWatch.SYNC_LEVEL : null;
     }
 
+    /** The sync ack a send of {@code state} to device {@code deviceId} carries (pure): {@link WatchSync#asBuilt}. */
+    static WatchSync.Ack syncAck(Map<String, Object> state, long deviceId, WatchSync.Ack live) {
+        return WatchSync.asBuilt(WorkoutWatch.pinnedAck(state, deviceId), live);
+    }
+
     /** The level message {@code m} tells of device {@code deviceId} (pure): a hello sets it, any message with {@code ws} raises it to at least 4. */
     static void noteLevel(Levels levels, long deviceId, WorkoutWatch.Message m) {
         if (m.isHello()) levels.onHello(deviceId, m.av);
@@ -934,10 +939,11 @@ final class GarminLink {
     /**
      * What a send of {@code state} to device {@code id} transmits (pure): {@link #outgoing} at the
      * level the device gets ({@link #sendLevel}: {@code known}, the level it told, or its stored
-     * ack's) with {@code live}, its WatchAck now.
+     * ack's) with the sync ack it gets ({@link #syncAck}: {@code live}, its WatchAck now, as the state
+     * was built).
      */
     static Map<String, Object> outgoingTo(long id, Map<String, Object> state, int[] hrAck, WatchSync.Ack live, Integer known, long now) {
-        return outgoing(state, hrAck, live, sendLevel(known, live), now);
+        return outgoing(state, hrAck, syncAck(state, id, live), sendLevel(known, live), now);
     }
 
     /** {@link #outgoing} for a device whose level is not known (no sync keys). */

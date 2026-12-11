@@ -214,10 +214,23 @@ final class WorkoutWatch {
     static final class Anchored extends LinkedHashMap<String, Object> {
         private static final long serialVersionUID = 1L;
         final transient Anchors anchors;
+        /** The watch acks per device when this state was built (WorkoutSession pins them; see WatchSync.asBuilt). */
+        transient volatile Map<Long, WatchSync.Ack> acks;
 
         Anchored(Anchors anchors) {
             this.anchors = anchors;
         }
+    }
+
+    /** Pins to {@code m} (a state from {@link #state}) the watch acks of the moment it was built. */
+    static void pinAcks(Map<?, ?> m, Map<Long, WatchSync.Ack> acks) {
+        if (m instanceof Anchored) ((Anchored) m).acks = acks;
+    }
+
+    /** The ack of device {@code deviceId} pinned to {@code m} ({@link #pinAcks}), or null. */
+    static WatchSync.Ack pinnedAck(Map<?, ?> m, long deviceId) {
+        Map<Long, WatchSync.Ack> a = m instanceof Anchored ? ((Anchored) m).acks : null;
+        return a != null ? a.get(deviceId) : null;
     }
 
     /** The anchors {@link #state} put next to {@code m}; null for an idle state or any other map. */

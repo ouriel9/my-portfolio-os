@@ -940,7 +940,10 @@ cleared the native undo stack. Then `ack.dq = q`, `ack.dseq` = its command's seq
 `ad = q`; once a JS snapshot with `nativeSeq ≥ dseq` is accepted, `dq` is cleared and that device gets a
 forced push (`watchAckOnSnapshot`). Java settles it in `update()` and in `start()`, which JS calls
 whenever the plan changes (an undo changes it); a new session clears it. The push is the normal refresh:
-`ad` is content (§15.7).
+`ad` is content (§15.7). Java pins the acks to each state when it is built (`WorkoutWatch.pinAcks`), and a
+send keeps the `ad` that was open then (`WatchSync.asBuilt`): `update()` settles on the plugin thread
+before the state that shows the undo reaches the main thread, and an older state sent in between without
+`ad` would tell the watch "Not undone".
 
 ### 15.5 Back-dating
 
