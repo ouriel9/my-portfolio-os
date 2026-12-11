@@ -28,6 +28,20 @@ export function readWatchSpan(key: string): { start: number; end: number } | nul
 }
 
 /**
+ * True when [startMs, endMs) lies mostly (≥ 50 % of its own span) inside a dismissed span: a match the
+ * lifter deleted. A record, a FIT file or a summary of it then stays out.
+ */
+export function inDismissedSpan(dismissed: Iterable<string>, startMs: number, endMs: number): boolean {
+  const span = endMs - startMs
+  if (!(span > 0)) return false
+  for (const k of dismissed) {
+    const w = k.startsWith('wspan:') ? readWatchSpan(k) : null
+    if (w && Math.max(0, Math.min(endMs, w.end) - Math.max(startMs, w.start)) / span >= 0.5) return true
+  }
+  return false
+}
+
+/**
  * The watch-metrics ids a backup restore keeps (`dropWatchMetrics({keepSids})`, design §5.6): every
  * session id and activity id of the file, and the match id of each watch match (a match merged into
  * an import lives under the import's id). Lines of a match whose summary has not arrived yet are
@@ -172,10 +186,12 @@ export function parseSummary(raw: unknown): TennisSummary | null {
   const pn = o.pn == null ? 0 : o.pn
   if (!int(pn, 0, 15 * pl.length)) return null
   const ps = o.ps == null ? [] : o.ps
-  if (!Array.isArray(ps) || ps.length > 8 || !ps.every((p) => intRow(p, 4) && p[1] >= p[0] && (p[3] === 0 || p[3] === 1))) return null
+  // A part's segment g counts from 1 (segment 0 is the import's heart rate).
+  if (!Array.isArray(ps) || ps.length > 8 || !ps.every((p) => intRow(p, 4) && p[1] >= p[0] && p[2] >= 1 && (p[3] === 0 || p[3] === 1))) return null
   const pz = o.pz == null ? [] : o.pz
   if (!Array.isArray(pz) || pz.length > 8 || !pz.every((p) => intRow(p, 2) && p[1] >= p[0])) return null
-  const du = int(o.du, 0, MAX_MATCH_SEC) ? o.du : b - a
+  // Moving time never exceeds the match's wall-clock span.
+  const du = int(o.du, 0, b - a) ? o.du : b - a
   const out: TennisSummary = {
     mid: m,
     v,

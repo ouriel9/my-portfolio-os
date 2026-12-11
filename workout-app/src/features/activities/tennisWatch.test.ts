@@ -3,21 +3,23 @@
  * upsert order, revisions and dismissals, the FIT parts, the imports around a watch match (rule 1
  * redirect, 2w, the segment-0 merge, the dismissed span), the heart-rate drain and the backup.
  */
+import Dexie from 'dexie'
 import { describe, expect, it, vi } from 'vitest'
 import { addActivity, deleteActivity, restoreActivity, startActivity, updateActivity } from '@/core/activities'
 import { cleanV3Data } from '@/core/backupShape'
 import { FormaDB } from '@/core/db'
+import { metricsKcal } from '@/core/heartRate'
 import { getHeartRate, getHeartRateSegment } from '@/core/heartRateStore'
 import { IMPORT_HC_KEY, readCursor } from '@/core/importCursor'
 import { dedupe } from '@/core/importDedupe'
 import { candidateFromHealthConnect, HC_TYPE, type ImportCandidate } from '@/core/importMap'
 import { updateSettings } from '@/core/repo'
 import { tennisGolden } from '@/core/__fixtures__/tennisGolden'
-import { fitTennis, formatFromArray, watchMetricsKeep, type FitTennisLap, type FitTennisSession } from '@/core/tennisScore'
+import { fitTennis, formatFromArray, parseSummary, watchMetricsKeep, type FitTennisLap, type FitTennisSession } from '@/core/tennisScore'
 import type { Backup } from '@/core/repo'
 import type { Activity } from '@/core/types'
 import { drainWatchMetrics } from '@/features/focus/watchSync'
-import { applyCandidates, reconsiderQueue } from '@/features/imports/apply'
+import { applyCandidates, keepImported, markRemoved, reconsiderQueue } from '@/features/imports/apply'
 import { getInbox } from '@/features/imports/inbox'
 import type { TennisMatchEntry, TennisWatchBridge } from '@/native/tennisWatch'
 import { webWatchMetrics, type WatchMetricsBridge, type WatchMetricsRead } from '@/native/watchMetrics'
@@ -308,6 +310,15 @@ describe('the FIT file of a match (Spotter developer fields)', () => {
     expect(await d.activities.count()).toBe(1)
   })
 
+  it('FIT parts only: the parts’ kcal add up and the HR maximum is the higher one', async () => {
+    const d = await fresh()
+    await applyCandidates([fit(1)], { d, now: NOW })
+    await applyCandidates([fit(2)], { d, now: NOW })
+    const a = await one(d, MID)
+    expect(a.metrics).toMatchObject({ kcalTotal: 380 + 430, hrMax: 170, hrAvg: 130, garmin: { segments: 2 } })
+    expect(metricsKcal(a.metrics, 75, a.durationSec)?.raw).toBe(810)
+  })
+
   it('a FIT of a match the summary made: its key and heart rate join, the score stays', async () => {
     const d = await fresh()
     await sync(d, summary())
@@ -514,5 +525,253 @@ describe('backup', () => {
     const fixed = data.activities!.find((x) => x.id === MID)!
     expect(fixed.tennis).toEqual({ result: 'won', score: '6-4 3-6 10-8', sets: [[6, 4, 0, 0, 0]] })
     expect(data.activities!.find((x) => x.id === 'ok')!.tennis?.watch?.mid).toBe(MID)
+  })
+})
+
+/* ───────────────────────── review: holes found after the build ───────────────────────── */
+
+/** The golden match as part 1 only (a summary sent when part 1 was saved): v 1, [A, P1 end]. */
+const part1Summary = () => summary({ b: P1[1] / S, du: 2700, ps: [[A, P1[1] / S, 1, 1]], pz: [], g: [[6, 4, 0, 0, 0], [3, 2, 0, 0, 3]], r: 0, pw: [40, 30], pl: [], pn: 0 })
+/** The whole match after part 2, as revision 2. */
+const fullSummary = () => summary({ v: 2, ps: [[A, P1[1] / S, 1, 1], [P2[0] / S, B, 2, 1]] })
+
+describe('review: no duplicate when the match grows over a part imported on its own', () => {
+  it('a revision covering part 2 absorbs the Health Connect row part 2 made meanwhile', async () => {
+    const d = await fresh()
+    expect(await sync(d, part1Summary())).toMatchObject({ created: [MID] })
+    // Part 2's record arrives before the revision: outside the match as it stood, so its own entry.
+    expect(await applyCandidates([hc('p2', ...P2, { bpm: 150, title: 'Spotter Tennis' })], { d, now: NOW })).toMatchObject({ added: [expect.any(String)] })
+    expect(await d.activities.count()).toBe(2)
+    const r = await sync(d, fullSummary())
+    expect(r.updated).toEqual([MID])
+    expect(await d.activities.count()).toBe(1)
+    const a = await one(d, MID)
+    expect(a).toMatchObject({ endedAt: B * S, tennis: { score: '6-4 3-6 10-8', watch: { v: 2 } } })
+    expect(a.importKeys).toContain('hc:p2')
+    expect(await seg0At(d, MID, P2[0] + 60 * S)).toBe(150)
+  })
+
+  it('a later FIT part absorbs the Health Connect row of that part', async () => {
+    const d = await fresh()
+    await applyCandidates([fit(1)], { d, now: NOW })
+    await applyCandidates([hc('p2', ...P2, { bpm: 150 })], { d, now: NOW })
+    expect(await d.activities.count()).toBe(2)
+    expect(await applyCandidates([fit(2)], { d, now: NOW })).toMatchObject({ merged: [MID] })
+    expect(await d.activities.count()).toBe(1)
+    expect((await one(d, MID)).importKeys).toEqual(expect.arrayContaining(['hc:p2', 'fit:part2:' + P2[0]]))
+  })
+
+  it('a part the lifter rated stays as it is', async () => {
+    const d = await fresh()
+    await sync(d, part1Summary())
+    await applyCandidates([hc('p2', ...P2)], { d, now: NOW })
+    const p2 = (await d.activities.where('externalKey').equals('hc:p2').first())!
+    await updateActivity(p2.id, { notes: 'second half' }, d)
+    await sync(d, fullSummary())
+    expect(await one(d, p2.id)).toMatchObject({ notes: 'second half', source: 'health-connect' })
+  })
+})
+
+describe('review: "Keep" after Garmin removed the record of a merged match', () => {
+  it('the row stays the watch’s: a revision updates it (no second entry) and its heart rate still finds it', async () => {
+    const d = await fresh()
+    await applyCandidates([hc('r1', A * S, B * S)], { d, now: NOW })
+    const id = (await d.activities.toArray())[0].id
+    await sync(d, summary())
+    expect(await markRemoved(['r1'], d, NOW)).toBe(1)
+    await keepImported(id, d, NOW)
+    const kept = await one(d, id)
+    expect(kept.source).toBe('watch')
+    expect(kept.externalKey).toBeUndefined()
+    expect(kept.importKeys).toEqual([`watch:${MID}`])
+    expect(await sync(d, summary({ v: 2, du: 5600 }))).toMatchObject({ updated: [id], created: [] })
+    expect(await d.activities.count()).toBe(1)
+    const { bridge } = metricsBridge({ [MID]: hrRead(MID, A * S, 120) })
+    expect(await drainWatchMetrics(MID, { bridge, d, now: NOW })).toBe(2)
+    expect((await getHeartRate(id, d)).map((x) => x.segment)).toContain(1)
+  })
+
+  it('a row an older "Keep" left with watch:mid as its key is still found', async () => {
+    const d = await fresh()
+    await applyCandidates([hc('r1', A * S, B * S)], { d, now: NOW })
+    const id = (await d.activities.toArray())[0].id
+    await sync(d, summary())
+    await updateActivity(id, { externalKey: `watch:${MID}`, importKeys: undefined }, d)
+    expect(await sync(d, summary({ v: 2 }))).toMatchObject({ updated: [id], created: [] })
+    expect(await d.activities.count()).toBe(1)
+  })
+})
+
+describe('review: the drain keeps the match’s whole-match numbers', () => {
+  it('a part of the live stream never replaces the summary’s HR average and maximum', async () => {
+    const d = await fresh()
+    await sync(d, summary())
+    // Ten minutes of the stream reached the phone, at 100 bpm.
+    const { bridge } = metricsBridge({ [MID]: hrRead(MID, A * S, 600, 100) })
+    await drainWatchMetrics(MID, { bridge, d, now: NOW })
+    expect((await one(d, MID)).metrics).toMatchObject({ kcalTotal: 812, hrAvg: 141, hrMax: 178 })
+  })
+
+  it('the calories on screen stay Garmin’s whole-match kcal after part of the stream was drained', async () => {
+    const d = await fresh()
+    await sync(d, summary())
+    // Ten minutes of the stream: its parts carry 80 kcal so far.
+    const { bridge } = metricsBridge({ [MID]: hrRead(MID, A * S, 600) })
+    await drainWatchMetrics(MID, { bridge, d, now: NOW })
+    const a = await one(d, MID)
+    expect(metricsKcal(a.metrics, 75, a.durationSec)?.raw).toBe(812)
+    // The parts keep their state and seconds.
+    expect(a.metrics?.garmin?.parts?.[0]).toMatchObject({ g: 1, st: 'saved' })
+  })
+
+  it('a FIT-made match drained keeps the FIT file’s kcal on screen', async () => {
+    const d = await fresh()
+    await applyCandidates([fit(1)], { d, now: NOW })
+    const { bridge } = metricsBridge({ [MID]: hrRead(MID, A * S, 600) })
+    await drainWatchMetrics(MID, { bridge, d, now: NOW })
+    const a = await one(d, MID)
+    expect(metricsKcal(a.metrics, 75, a.durationSec)?.raw).toBe(380)
+  })
+
+  it('a match merged into a Health Connect record keeps the record’s modifiedAt (no re-merge on every read)', async () => {
+    const d = await fresh()
+    await applyCandidates([hc('r1', A * S, B * S, { modified: B * S })], { d, now: NOW })
+    const id = (await d.activities.toArray())[0].id
+    await sync(d, summary())
+    const { bridge } = metricsBridge({ [MID]: hrRead(MID, A * S, 120) })
+    await drainWatchMetrics(MID, { bridge, d, now: NOW })
+    expect((await one(d, id)).metrics?.modifiedAt).toBe(B * S)
+    expect(await applyCandidates([hc('r1', A * S, B * S, { modified: B * S })], { d, now: NOW })).toMatchObject({ skipped: 1, merged: [] })
+  })
+
+  it('without the summary’s numbers the stream fills them', async () => {
+    const d = await fresh()
+    const s = summary()
+    delete s.ha
+    delete s.hm
+    await sync(d, s)
+    const { bridge } = metricsBridge({ [MID]: hrRead(MID, A * S, 600, 100) })
+    await drainWatchMetrics(MID, { bridge, d, now: NOW })
+    expect((await one(d, MID)).metrics).toMatchObject({ hrAvg: 100, hrMax: 100 })
+  })
+})
+
+describe('review: a deleted "Spotter Tennis" record waiting for its score stays deleted', () => {
+  it('the summary, a FIT part and the record of the other part are dropped; undo brings the merge back', async () => {
+    const d = await fresh()
+    await applyCandidates([hc('r1', A * S, B * S, { title: 'Spotter Tennis' })], { d, now: NOW })
+    const pending = (await d.activities.toArray())[0]
+    expect(pending.tennis?.watchPending).toBe(true)
+    const snap = await deleteActivity(pending.id, d)
+    expect(await dismissed(d)).toContain(`wspan:${A}-${B}`)
+    const r = await sync(d, summary())
+    expect(r).toMatchObject({ dropped: [MID], created: [] })
+    expect(r.acks).toEqual([[MID, 1]])
+    expect(await applyCandidates([fit(1)], { d, now: NOW })).toMatchObject({ added: [], skipped: 1 })
+    expect(await d.activities.count()).toBe(0)
+    expect(await restoreActivity(snap!, d)).toBe(true)
+    expect(await dismissed(d)).not.toContain(`wspan:${A}-${B}`)
+    expect(await sync(d, summary({ v: 2 }))).toMatchObject({ merged: [pending.id] })
+  })
+
+  it('deleting an ordinary imported tennis entry dismisses no span', async () => {
+    const d = await fresh()
+    await applyCandidates([hc('r1', A * S, B * S)], { d, now: NOW })
+    await deleteActivity((await d.activities.toArray())[0].id, d)
+    expect((await dismissed(d)).some((k) => k.startsWith('wspan:'))).toBe(false)
+  })
+})
+
+describe('review: rule 3 never overwrites a watch match', () => {
+  it('a longer record of the same family over the match backfills it instead of replacing its time and summary', async () => {
+    const d = await fresh()
+    await applyCandidates([hc('r1', A * S, B * S)], { d, now: NOW })
+    const id = (await d.activities.toArray())[0].id
+    await sync(d, summary())
+    const match = await one(d, id)
+    // Less than half of this record lies inside the match (not 2w), but it covers all of it (rule 3).
+    const long = hc('long', A * S - 6000 * S, B * S, { kcal: 1500 })
+    expect(dedupe(long, { activities: [match], sessions: [], dismissed: [], now: NOW })).toMatchObject({ action: 'backfill-activity' })
+    await applyCandidates([long], { d, now: NOW })
+    expect(await one(d, id)).toMatchObject({ startedAt: A * S, durationSec: 5680, source: 'watch', metrics: { kcalTotal: 812 } })
+  })
+})
+
+describe('review: the summary pass is robust', () => {
+  it('a listed revision that is not the summary’s is never acknowledged', async () => {
+    const d = await fresh()
+    const s = store()
+    s.entries.push({ mid: MID, v: 2, json: JSON.stringify(summary()), bad: false })
+    const r = await syncTennisWatch({ bridge: s.bridge, d, now: NOW, drain: async () => undefined, reconsider: async () => undefined })
+    expect(r.bad).toEqual([MID])
+    expect(s.acks).toEqual([])
+    expect(await d.activities.count()).toBe(0)
+  })
+
+  it('a summary that cannot be written is left for the next pass; the others still go in', async () => {
+    const d = await fresh()
+    const other = summary({ m: 'tw1765500000', a: 1765500000, b: 1765505800, ps: [[1765500000, 1765505800, 1, 1]], pz: [] })
+    const s = store(summary(), other)
+    const add = d.activities.add.bind(d.activities)
+    const spy = vi.spyOn(d.activities, 'add').mockImplementation(((row: Activity) => (row.id === MID ? Promise.reject(new Error('disk full')) : add(row))) as never)
+    const r = await syncTennisWatch({ bridge: s.bridge, d, now: NOW, drain: async () => undefined, reconsider: async () => undefined })
+    spy.mockRestore()
+    expect(r.created).toEqual(['tw1765500000'])
+    expect(s.acks).toEqual([['tw1765500000', 1]])
+  })
+
+  it('parseSummary: moving time is at most the span; a part with segment 0 is refused', () => {
+    expect(parseSummary(summary({ du: 9000 }))?.du).toBe(B - A)
+    expect(parseSummary(summary({ ps: [[A, B, 0, 1]] }))).toBeNull()
+  })
+})
+
+describe('review: backup', () => {
+  it('a tennis result the screens do not know is dropped and counted (its name lookup would throw)', () => {
+    const a = { id: 'x', type: 'tennis', startedAt: 1, endedAt: 2, durationSec: 1, source: 'manual', createdAt: 1, updatedAt: 1, tennis: { result: 'draw', score: '6-6' } } as unknown as Activity
+    const { data, repairs } = cleanV3Data({ sessions: [], activities: [a], heartRate: [] } as unknown as Backup['data'])
+    expect(repairs.droppedTennisFields).toBe(1)
+    expect(data.activities![0].tennis).toEqual({ score: '6-6' })
+  })
+})
+
+describe('review: upgrade from 3.0.1 (the same Dexie v3 schema)', () => {
+  it('a 3.0.1 database opens with its tennis entries, heart rate and dismissals intact, and takes a watch match', async () => {
+    const name = `tennis-upgrade-${n++}`
+    // The schema exactly as 3.0.1 shipped it (db.ts versions 1–3); rows in 3.0.1's shapes.
+    const old = new Dexie(name)
+    old.version(1).stores({
+      programs: 'id, updatedAt',
+      sessions: 'id, startedAt, endedAt, workoutId, programId',
+      sets: 'id, sessionId, sessionExerciseId, exerciseId, completedAt, [exerciseId+completedAt]',
+      bodyweights: 'id, &day',
+      customExercises: 'id',
+      settings: 'id',
+      exercisePrefs: 'exerciseId',
+    })
+    old.version(2).stores({ exerciseMemos: 'exerciseId', meta: 'key' })
+    old.version(3).stores({ activities: 'id, startedAt, type, sessionId, &externalKey', heartRate: '[ownerId+segment], ownerId', routines: 'id' })
+    await old.open()
+    const typed = { id: 'typed', type: 'tennis', variant: 'doubles', mode: 'match', startedAt: A * S - 3 * 24 * H, endedAt: A * S - 3 * 24 * H + H, durationSec: 3600, source: 'manual', effort: 6, tennis: { result: 'lost', score: '4-6 6-7(5)' }, createdAt: 1, updatedAt: 1 }
+    const imported = { id: 'hc-row', type: 'tennis', startedAt: A * S, endedAt: B * S, durationSec: 5800, source: 'health-connect', externalKey: 'hc:r1', metrics: { source: 'health-connect', kcalTotal: 700 }, createdAt: 1, updatedAt: 1 }
+    await old.table('activities').bulkPut([typed, imported])
+    await old.table('heartRate').put({ ownerId: 'hc-row', owner: 'activity', segment: 0, source: 'health-connect', t0: A * S, stepSec: 1, bpm: [120, 121, 122], updatedAt: 1 })
+    await old.table('meta').put({ key: IMPORT_HC_KEY, value: { changesToken: 'tok', lastRunAt: 5, dismissed: ['hc:gone'] }, updatedAt: 1 })
+    old.close()
+
+    const d = new FormaDB(name)
+    await d.open()
+    expect(d.verno).toBe(3)
+    expect(await d.activities.get('typed')).toEqual(typed)
+    expect(await getHeartRateSegment('hc-row', 0, d)).toMatchObject({ bpm: [120, 121, 122] })
+    expect(await dismissed(d)).toEqual(['hc:gone'])
+    // The typed entry passes the backup check unchanged.
+    expect(cleanV3Data({ sessions: [], activities: [typed as unknown as Activity], heartRate: [] } as unknown as Backup['data']).repairs.droppedTennisFields).toBe(0)
+    // The watch's summary merges into the 3.0.1 import, keeps its heart rate, and leaves the typed entry alone.
+    expect(await sync(d, summary())).toMatchObject({ merged: ['hc-row'] })
+    expect(await one(d, 'hc-row')).toMatchObject({ externalKey: 'hc:r1', source: 'watch', tennis: { score: '6-4 3-6 10-8' } })
+    expect(await getHeartRateSegment('hc-row', 0, d)).toMatchObject({ bpm: [120, 121, 122] })
+    expect(await d.activities.get('typed')).toEqual(typed)
+    d.close()
   })
 })

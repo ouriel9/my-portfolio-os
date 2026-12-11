@@ -100,11 +100,13 @@ export const activityOk = withId(
 )
 /**
  * Tennis on the watch (tennis-on-the-watch design §5.5): the watch's tennis fields, each checked on
- * its own. A malformed one is dropped by `cleanV3Data` (counted), never failing the restore: the
- * result and score the lifter typed still come back.
+ * its own, and the result (one of the three the screens name). A malformed one is dropped by
+ * `cleanV3Data` (counted), never failing the restore: the rest of the entry still comes back.
  */
 const finiteRow = (v: unknown, len?: number) => Array.isArray(v) && (len == null || v.length === len) && v.every(num)
-const TENNIS_CHECKS: Record<'sets' | 'format' | 'points' | 'watch', (v: unknown) => boolean> = {
+const TENNIS_CHECKS: Record<'result' | 'sets' | 'format' | 'points' | 'watch', (v: unknown) => boolean> = {
+  // A result the screens do not know (a hand-edited file) would throw where its name is looked up.
+  result: (v) => v === 'won' || v === 'lost' || v === 'unfinished',
   sets: (v) => Array.isArray(v) && v.length <= 5 && v.every((r) => finiteRow(r, 5)),
   format: (v) => isRec(v) && (v.sets === 1 || v.sets === 3) && ['ad', 'tb', 'mtb', 'doubles'].every((k) => typeof v[k] === 'boolean') && (v.first === 'me' || v.first === 'opp'),
   points: (v) => finiteRow(v, 2),
@@ -182,7 +184,7 @@ export interface V3Repairs {
   droppedHeartRate: number
   /** Sessions whose `afterSessionId` pointed to no workout in the file: the link is cleared. */
   clearedAfterSession: number
-  /** Tennis activities whose watch fields (sets, format, points, the watch's match) were malformed: those fields are left out. */
+  /** Tennis activities whose result or watch fields (sets, format, points, the watch's match) were malformed: those fields are left out. */
   droppedTennisFields: number
 }
 

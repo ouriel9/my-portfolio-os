@@ -12,8 +12,9 @@
  */
 import type { FormaDB } from '@/core/db'
 import { getHeartRate } from '@/core/heartRateStore'
+import { hasKey } from '@/core/importDedupe'
 import { isWatchTennisSid, watchKey } from '@/core/tennisScore'
-import type { Activity } from '@/core/types'
+import type { Activity, SessionMetrics } from '@/core/types'
 import { applyWatchRead } from '@/features/focus/watchSync'
 import type { WatchMetricsBridge, WatchMetricsRead } from '@/native/watchMetrics'
 
@@ -26,7 +27,30 @@ export async function watchOwner(sid: string, d: FormaDB): Promise<Activity | un
   if (own) return own
   if (!isWatchTennisSid(sid)) return undefined
   const key = watchKey(sid)
-  return d.activities.filter((a) => !!a.importKeys?.includes(key)).first()
+  return d.activities.filter((a) => hasKey(a, key)).first()
+}
+
+/**
+ * The device summary after a drain: Garmin's numbers for the whole match (the summary's kcal, HR
+ * average and maximum, or the FIT file's or the import's) stay, because the lines that reached the
+ * phone may cover only part of the match; the lines fill them where the row has none. The import's
+ * `modifiedAt` stays too (rule 1 tells a changed Health Connect record by it).
+ */
+export function drainedMetrics(drained: SessionMetrics, current: SessionMetrics | undefined): SessionMetrics {
+  if (!current) return drained
+  const m: SessionMetrics = { ...drained }
+  if (current.kcalTotal != null && (m.kcalTotal == null || m.kcalTotal < current.kcalTotal)) m.kcalTotal = current.kcalTotal
+  if (current.hrAvg != null) m.hrAvg = current.hrAvg
+  if (current.hrMax != null) m.hrMax = current.hrMax
+  if (current.modifiedAt != null) m.modifiedAt = current.modifiedAt
+  // The screens read a watch summary's kcal per part when the parts have them: parts that hold less
+  // than the whole match's kcal (only the stretch the phone heard) give theirs up, so the whole stays.
+  const parts = m.garmin?.parts
+  const partsKc = parts?.reduce((sum, p) => sum + (p.kc ?? 0), 0) ?? 0
+  if (m.garmin && parts?.some((p) => p.kc != null) && m.kcalTotal != null && partsKc < m.kcalTotal) {
+    m.garmin = { ...m.garmin, parts: parts.map(({ kc: _kc, ...p }) => p) }
+  }
+  return m
 }
 
 /**
@@ -43,13 +67,7 @@ export async function drainWatchActivity(sid: string, read: WatchMetricsRead, op
       const stored = await getHeartRate(a.id, d)
       const out = applyWatchRead(read, stored, a.metrics)
       if (out.series.length) await d.heartRate.bulkPut(out.series.map((s) => ({ ...s, ownerId: a.id, owner: 'activity' as const, updatedAt: now })))
-      if (out.metrics) {
-        // Garmin's kcal of the whole match (the summary) is never lowered by the kcal of the lines
-        // that reached the phone (the stream may have missed a part).
-        const kept = a.metrics?.kcalTotal
-        const metrics = kept != null && (out.metrics.kcalTotal == null || out.metrics.kcalTotal < kept) ? { ...out.metrics, kcalTotal: kept } : out.metrics
-        await d.activities.update(a.id, { metrics, updatedAt: now })
-      }
+      if (out.metrics) await d.activities.update(a.id, { metrics: drainedMetrics(out.metrics, a.metrics), updatedAt: now })
     })
     await bridge.ack(sid, read.upTo)
     return read.lines.length

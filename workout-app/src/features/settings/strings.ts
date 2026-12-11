@@ -133,8 +133,8 @@ export const settingsStrings = defineStrings({
           : '{n} stretching sessions followed workouts that are not in the file; they will be imported on their own.',
       droppedTennisFields: (n: number) =>
         n === 1
-          ? 'The watch score of one tennis match is damaged in the file; the match will be imported without it.'
-          : 'The watch score of {n} tennis matches is damaged in the file; they will be imported without it.',
+          ? 'The score details of one tennis match are damaged in the file; the match will be imported without them.'
+          : 'The score details of {n} tennis matches are damaged in the file; they will be imported without them.',
     },
     /** The device's display settings survive a restore (only data is replaced). */
     importKeeps: 'This device keeps its language ({language}), units ({units}) and appearance.',
@@ -282,7 +282,7 @@ export const settingsStrings = defineStrings({
       clearedAfterSession: (n: number) =>
         n === 1 ? 'אימון מתיחות אחד בא אחרי אימון שאינו בקובץ; הוא ייובא בפני עצמו.' : '{n} אימוני מתיחות באו אחרי אימונים שאינם בקובץ; הם ייובאו בפני עצמם.',
       droppedTennisFields: (n: number) =>
-        n === 1 ? 'הניקוד מהשעון של משחק טניס אחד פגום בקובץ; המשחק ייובא בלעדיו.' : 'הניקוד מהשעון של {n} משחקי טניס פגום בקובץ; הם ייובאו בלעדיו.',
+        n === 1 ? 'פרטי התוצאה של משחק טניס אחד פגומים בקובץ; המשחק ייובא בלעדיהם.' : 'פרטי התוצאה של {n} משחקי טניס פגומים בקובץ; הם ייובאו בלעדיהם.',
     },
     importKeeps: 'השפה ({language}), היחידות ({units}) והמראה של המכשיר הזה לא ישתנו.',
     importTakesDisplay: 'השפה, יחידות המשקל והמראה יילקחו מהגיבוי.',

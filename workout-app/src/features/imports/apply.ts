@@ -22,7 +22,7 @@ import type { ImportCandidate } from '@/core/importMap'
 import { getSettings, updateSession } from '@/core/repo'
 import type { Activity, ActivityTypeId, HeartRateOwner, ID, Session, SessionMetrics, Settings } from '@/core/types'
 import { lastTennisChoice } from '@/features/activities/lib/recent'
-import { laterFitPart, matchFromFit, placeWatchMatch } from '@/features/activities/tennisWatchMatch'
+import { absorbIntoMatch, laterFitPart, matchFromFit, placeWatchMatch } from '@/features/activities/tennisWatchMatch'
 import { getInbox, pruneSkipped, updateInbox, withoutReview, withReview, type ImportInbox, type ReviewItem } from './inbox'
 
 const DAY = 24 * 60 * 60_000
@@ -122,8 +122,10 @@ async function backfillMatch(target: Activity, c: ImportCandidate, d: FormaDB, n
   const current = (await getActivity(target.id, d)) ?? target
   const keys = new Set(current.importKeys ?? [])
   if (current.externalKey !== c.key) keys.add(c.key)
-  const patch: Partial<Activity> = { importKeys: [...keys], ...laterFitPart(current, c) }
-  const m = current.metrics
+  const later = laterFitPart(current, c)
+  const patch: Partial<Activity> = { importKeys: [...keys], ...later }
+  // A later FIT part already added its numbers (laterFitPart); the fill below builds on them.
+  const m = patch.metrics ?? current.metrics
   if (m?.kcalTotal == null && m?.kcalActive == null && (c.metrics.kcalTotal != null || c.metrics.kcalActive != null)) {
     patch.metrics = {
       ...(m ?? { source: c.source }),
@@ -134,6 +136,8 @@ async function backfillMatch(target: Activity, c: ImportCandidate, d: FormaDB, n
   if (c.metrics.modifiedAt != null && (m?.modifiedAt ?? 0) < c.metrics.modifiedAt) patch.metrics = { ...(patch.metrics ?? m ?? { source: c.source }), modifiedAt: c.metrics.modifiedAt }
   await updateActivity(target.id, patch, d, now)
   if (c.hr) await mergeImportedHeartRate(target.id, 'activity', { t0: c.hr.t0, bpm: c.hr.bpm, source: c.source }, d, now)
+  // The match now reaches into a later part: that part's records, added on their own before, join it.
+  if (later) await absorbIntoMatch(target.id, d, now)
 }
 
 /** A Spotter watch recording seen by its title ("Spotter Tennis"): its score comes with the summary. */
@@ -459,18 +463,23 @@ export async function removeImported(id: ID, d: FormaDB = db): Promise<ActivityS
 /**
  * "Keep": the Health Connect link goes (V3-SPEC §7.5): the `hc:` keys leave `externalKey` and
  * `importKeys`. A FIT key, if any, becomes the row's key; with none left, the activity is a manual copy.
+ * A match kept on the watch stays the watch's (`source 'watch'`, `watch:<mid>` among `importKeys`).
  */
 export async function keepImported(id: ID, d: FormaDB = db, now = Date.now()): Promise<void> {
   const a = await getActivity(id, d)
   if (a) {
     const rest = [a.externalKey, ...(a.importKeys ?? [])].filter((k): k is string => !!k && !k.startsWith('hc:'))
-    const [externalKey, ...importKeys] = rest
+    // A match kept on the watch: its `watch:<mid>` key stays an import key (the summary's revisions and
+    // its heart rate find the row by it) and the row stays the watch's.
+    const watch = rest.filter((k) => k.startsWith('watch:'))
+    const [externalKey, ...importKeys] = rest.filter((k) => !k.startsWith('watch:'))
+    importKeys.push(...watch)
     await updateActivity(
       id,
       {
         externalKey,
         importKeys: importKeys.length ? importKeys : undefined,
-        ...(externalKey ? { source: 'fit' as const } : { source: 'manual' as const }),
+        ...(a.tennis?.watch ? { source: 'watch' as const } : externalKey ? { source: 'fit' as const } : { source: 'manual' as const }),
       },
       d,
       now,

@@ -190,12 +190,15 @@ export async function deleteActivity(id: ID, d: FormaDB = db): Promise<ActivityS
   })
 }
 
-/** The dismissal keys of a watch match: `watch:<mid>` and its span (none for any other activity). */
+/**
+ * The dismissal keys of a watch match: `watch:<mid>` and its span. An imported "Spotter Tennis" record
+ * still waiting for its score (`watchPending`) leaves its span, so the match does not come back when
+ * the summary or the FIT file arrives. None for any other activity.
+ */
 function watchMatchKeys(a: Activity): string[] {
   const w = a.tennis?.watch
-  if (!w || typeof w.mid !== 'string') return []
-  const keys = [watchKey(w.mid)]
-  if (a.endedAt != null && a.endedAt > a.startedAt) keys.push(watchSpanKey(a.startedAt / 1000, a.endedAt / 1000))
+  const keys = w && typeof w.mid === 'string' ? [watchKey(w.mid)] : []
+  if ((keys.length || a.tennis?.watchPending === true) && a.endedAt != null && a.endedAt > a.startedAt) keys.push(watchSpanKey(a.startedAt / 1000, a.endedAt / 1000))
   return keys
 }
 
