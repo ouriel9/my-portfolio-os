@@ -188,6 +188,36 @@ public class GarminLinkTest {
     }
 
     @Test
+    public void aNewerStateThatReplacesAWaitingRetryGetsItsOwnTries() {
+        GarminLink.Lane lane = new GarminLink.Lane();
+        lane.begin(1, "A", false, 0L);
+        assertEquals(GarminLink.Lane.RETRY, lane.end(1, false, 100L)); // A's first retry is scheduled
+        // B comes before that retry: B goes now, in its place
+        assertTrue(lane.want("B", false));
+        lane.begin(2, "B", false, 300L);
+        assertFalse(lane.retryDue(1));
+        assertEquals("B's first retry", GarminLink.Lane.RETRY, lane.end(2, false, 400L));
+        lane.takeForce();
+        lane.begin(3, "B", false, 900L);
+        assertEquals("B's second retry", GarminLink.Lane.RETRY, lane.end(3, false, 1_000L));
+        lane.takeForce();
+        lane.begin(4, "B", false, 1_500L);
+        assertEquals("then B waits for the next change", GarminLink.Lane.IDLE, lane.end(4, false, 1_600L));
+        // the retry itself keeps the count it is at
+        lane.begin(5, "C", false, 2_000L);
+        assertEquals(GarminLink.Lane.RETRY, lane.end(5, false, 2_100L));
+        assertTrue(lane.retryDue(5));
+        lane.takeForce();
+        assertTrue(lane.want("C", false));
+        lane.begin(6, "C", false, 2_600L);
+        assertEquals(GarminLink.Lane.RETRY, lane.end(6, false, 2_700L));
+        lane.takeForce();
+        assertTrue(lane.want("C", false));
+        lane.begin(7, "C", false, 3_200L);
+        assertEquals(GarminLink.Lane.IDLE, lane.end(7, false, 3_300L));
+    }
+
+    @Test
     public void aForcedSendSurvivesTheWaitAndItsRetries() {
         GarminLink.Lane lane = new GarminLink.Lane();
         lane.begin(1, null, false, 0L);

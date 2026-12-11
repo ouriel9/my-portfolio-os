@@ -1015,7 +1015,10 @@ final class GarminLink {
                 if (force) pendingForce = true;
                 return false;
             }
-            return force || key == null || !key.equals(deliveredKey);
+            boolean go = force || key == null || !key.equals(deliveredKey);
+            // it goes in place of a retry that waits (the retry itself clears retryOf first): its own tries
+            if (go && retryOf != 0) retries = 0;
+            return go;
         }
 
         void begin(int token, String key, boolean force, long now) {
