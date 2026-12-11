@@ -825,4 +825,81 @@ public class WorkoutWatchTest {
         assertEquals(30, rest.get("nd"));
         assertFalse(rest.containsKey("cy"));
     }
+
+    // ---- sync v4: parse ws, t0, sid, cs (D38, design §5.2) ---------------------------------------
+
+    @Test
+    public void parseReadsABatchTolerantly() {
+        List<Object> cs = new ArrayList<>();
+        cs.add(Arrays.asList(1, "start", 1, 0, 60_000, "", 1_000)); // valid
+        cs.add(new Object[] {2L, "log", 1.0, 8.0f, 64_000.0, "", 5_000}); // numbers of any kind, an Object[]
+        cs.add(Arrays.asList(3, "jump", 1, 0, 0, "", 0)); // unknown command: kept, invalid
+        cs.add(Arrays.asList(4, "undo", 1, 0, 0, "l")); // too short: kept, invalid
+        cs.add(Arrays.asList(5, "log", 1.5, 0, 0, "", 0)); // sk not whole: invalid
+        cs.add(Arrays.asList(6, "log", -2, 0, 0, "", 0)); // sk below -1: invalid
+        cs.add(Arrays.asList(7, "log", -1, Double.NaN, 0, "", 0)); // v not finite: invalid
+        cs.add(Arrays.asList(0, "start", 1, 0, 0, "", 0)); // q 0: dropped
+        cs.add(Arrays.asList("8", "start", 1, 0, 0, "", 0)); // q not a number: dropped
+        cs.add("junk"); // not an array: dropped
+        cs.add(Arrays.asList(9, "undo", 1, 0, -1, "s", 9_000)); // pt -1 (no clock)
+        WorkoutWatch.Message m = WorkoutWatch.parse(msg("t", "cmd", "p", 1, "ws", 77, "t0", 10_000, "rv", 5, "sid", "s1", "cs", cs));
+        assertTrue(m.isCmd());
+        assertTrue(m.isBatch());
+        assertNull(m.c);
+        assertEquals(Long.valueOf(77), m.ws);
+        assertEquals(Long.valueOf(10_000), m.t0);
+        assertEquals("s1", m.sid);
+        assertEquals(5, m.rv);
+        assertEquals(8, m.cs.size());
+        WorkoutWatch.Entry a = m.cs.get(0);
+        assertTrue(a.valid);
+        assertEquals(1, a.q);
+        assertEquals("start", a.c);
+        assertEquals(1, a.sk);
+        assertEquals(60_000, a.pt);
+        assertEquals(1_000, a.pl);
+        WorkoutWatch.Entry b = m.cs.get(1);
+        assertTrue(b.valid);
+        assertEquals(8.0, b.v, 0);
+        assertEquals(64_000, b.pt);
+        for (int k = 2; k <= 6; k++) assertFalse("entry " + k, m.cs.get(k).valid);
+        assertEquals(Arrays.asList(3L, 4L, 5L, 6L, 7L), Arrays.asList(m.cs.get(2).q, m.cs.get(3).q, m.cs.get(4).q, m.cs.get(5).q, m.cs.get(6).q));
+        WorkoutWatch.Entry u = m.cs.get(7);
+        assertTrue(u.valid);
+        assertEquals(9, u.q);
+        assertEquals("s", u.x);
+        assertEquals(-1, u.pt);
+    }
+
+    @Test
+    public void parseBatchEdges() {
+        // cs that is not an array: an empty batch, still answered
+        WorkoutWatch.Message m = WorkoutWatch.parse(msg("t", "cmd", "p", 1, "ws", 3, "cs", "x"));
+        assertTrue(m.isBatch());
+        assertTrue(m.cs.isEmpty());
+        assertEquals("", m.sid);
+        assertNull(m.t0);
+        // cs without ws: not a batch; with no c it is no command at all
+        assertNull(WorkoutWatch.parse(msg("t", "cmd", "p", 1, "cs", new ArrayList<>())));
+        // a legacy command from a level-4 watch keeps its parse and carries ws / t0
+        WorkoutWatch.Message log = WorkoutWatch.parse(msg("t", "cmd", "p", 1, "c", "log", "sk", 1, "ws", 3, "t0", 99));
+        assertFalse(log.isBatch());
+        assertEquals(WorkoutMirror.C_LOG, log.c);
+        assertEquals(Long.valueOf(3), log.ws);
+        assertEquals(Long.valueOf(99), log.t0);
+        // ws / t0 on hello, hr and rec; a fractional one reads as absent
+        WorkoutWatch.Message hello = WorkoutWatch.parse(msg("t", "hello", "p", 1, "av", 4, "ws", 12, "t0", 5_000));
+        assertEquals(Integer.valueOf(4), hello.av);
+        assertEquals(Long.valueOf(12), hello.ws);
+        assertEquals(Long.valueOf(5_000), hello.t0);
+        WorkoutWatch.Message rec = WorkoutWatch.parse(msg("t", "rec", "p", 1, "sid", "s1", "st", "started", "ws", 12.5, "t0", 6_000));
+        assertNull(rec.ws);
+        assertEquals(Long.valueOf(6_000), rec.t0);
+        WorkoutWatch.Message hr = WorkoutWatch.parse(msg("t", "hr", "p", 1, "sid", "s1", "g", 1, "o", 0, "e", 10, "h", Arrays.asList(90, 91), "ws", 12, "t0", 7_000));
+        assertEquals(Long.valueOf(12), hr.ws);
+        assertEquals(Long.valueOf(7_000), hr.t0);
+        WorkoutWatch.Message old = WorkoutWatch.parse(msg("t", "hello", "p", 1, "av", 3));
+        assertNull(old.ws);
+        assertNull(old.t0);
+    }
 }

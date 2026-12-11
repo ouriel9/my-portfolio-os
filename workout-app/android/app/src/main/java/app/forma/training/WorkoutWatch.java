@@ -461,6 +461,16 @@ final class WorkoutWatch {
         Hr hr;
         /** 'rec' only. */
         Rec rec;
+        /** D38: the watch run id ({@code ws}) on any message type; null from a watch below level 4. */
+        Long ws;
+        /** D38: the watch's {@code System.getTimer()} at transmit ({@code t0}); null when absent. */
+        Long t0;
+        /**
+         * D38: a sync v4 command batch ({@code cs}, with {@code ws}): the entries with a valid
+         * {@code q}, as sent (any order, repeats kept); null for any other message. {@link #sid}
+         * is the session the presses were made on ("" when absent).
+         */
+        List<Entry> cs;
 
         Message(String type, String c, Double v, long rv) {
             this(type, c, v, rv, null, null, null);
@@ -500,9 +510,51 @@ final class WorkoutWatch {
             return "cmd".equals(type);
         }
 
+        /** D38: a sync v4 batch ({@code cs}). */
+        boolean isBatch() {
+            return cs != null;
+        }
+
         /** Same command, same value, same set, same state revision (duplicate delivery). */
         boolean sameAs(Message o) {
             return o != null && type.equals(o.type) && WorkoutMirror.same(c, o.c) && WorkoutMirror.same(v, o.v) && WorkoutMirror.same(sk, o.sk) && WorkoutMirror.same(ph, o.ph) && rv == o.rv;
+        }
+    }
+
+    /** The {@code c} of a {@code cs} entry (WATCH_ENTRY_NAMES in src/native/workoutSession.ts). */
+    static final List<String> ENTRY_NAMES = Collections.unmodifiableList(Arrays.asList("start", "log", "reps", "nreps", "skip", "undo", "pause", "resume", "hold", "ae", "as", "finish"));
+
+    /**
+     * One press of a {@code cs} list, {@code [q, c, sk, v, pt, x, pl]} (WatchEntry in
+     * src/native/workoutSession.ts): q its sequence in the run; c the command; sk the step key the
+     * watch showed (-1: the cursor); v the value; pt the press time in phone session ms (-1: the
+     * watch had no clock); x 'l' / 's' for an undo, 'w' / 'r' for a hold; pl the watch's timer at
+     * the press. An entry with a valid q that is otherwise malformed is kept with {@code valid}
+     * false: rejected, still counted in the ack (isWatchEntry).
+     */
+    static final class Entry {
+        final long q;
+        final boolean valid;
+        final String c;
+        final long sk;
+        final double v;
+        final long pt;
+        final String x;
+        final long pl;
+
+        Entry(long q, boolean valid, String c, long sk, double v, long pt, String x, long pl) {
+            this.q = q;
+            this.valid = valid;
+            this.c = c;
+            this.sk = sk;
+            this.v = v;
+            this.pt = pt;
+            this.x = x;
+            this.pl = pl;
+        }
+
+        static Entry invalid(long q) {
+            return new Entry(q, false, null, -1L, 0.0, -1L, "", 0L);
         }
     }
 
@@ -555,6 +607,16 @@ final class WorkoutWatch {
         Map<?, ?> m = (Map<?, ?>) raw;
         Number p = num(m.get("p"));
         if (p == null || p.doubleValue() != PROTOCOL) return null;
+        Message out = parseTyped(m);
+        if (out != null) {
+            // D38: the run id and the transmit time ride on any message of a level-4 watch app
+            out.ws = whole(m.get("ws"));
+            out.t0 = whole(m.get("t0"));
+        }
+        return out;
+    }
+
+    private static Message parseTyped(Map<?, ?> m) {
         Object t = m.get("t");
         if ("hello".equals(t)) {
             Message h = new Message("hello", null, null, 0);
@@ -569,6 +631,7 @@ final class WorkoutWatch {
         Number v = num(m.get("v"));
         Number rv = num(m.get("rv"));
         long rev = rv != null ? rv.longValue() : 0L;
+        if (m.containsKey("cs") && whole(m.get("ws")) != null) return parseBatch(m, rev);
         if (!(c instanceof String)) return null;
         // watchCommandToNative (src/native/workoutSession.ts)
         switch ((String) c) {
@@ -617,6 +680,59 @@ final class WorkoutWatch {
             default:
                 return null;
         }
+    }
+
+    /**
+     * D38: {@code {t:'cmd', p:1, ws, t0, rv, sid, cs}}. Tolerant: an element without a valid q is
+     * dropped (resolveWatchBatch's qOf), one with a valid q but malformed otherwise is kept as
+     * invalid; a {@code cs} that is not an array reads as empty (the batch is still answered).
+     */
+    private static Message parseBatch(Map<?, ?> m, long rev) {
+        Object sid = m.get("sid");
+        Message out = new Message("cmd", null, null, rev, sid instanceof String ? (String) sid : "", null);
+        List<Entry> cs = new ArrayList<>();
+        Object[] list = array(m.get("cs"));
+        if (list != null) {
+            for (Object raw : list) {
+                Entry e = entry(raw);
+                if (e != null) cs.add(e);
+            }
+        }
+        out.cs = cs;
+        return out;
+    }
+
+    /** One {@code cs} element (isWatchEntry), or null when it has no valid q. */
+    static Entry entry(Object raw) {
+        Object[] e = array(raw);
+        if (e == null || e.length == 0) return null;
+        Long q = whole(e[0]);
+        if (q == null || q < 1) return null;
+        if (e.length < 7) return Entry.invalid(q);
+        Long sk = whole(e[2]);
+        Number v = num(e[3]);
+        Long pt = whole(e[4]);
+        Long pl = whole(e[6]);
+        boolean ok = e[1] instanceof String && ENTRY_NAMES.contains(e[1]) && sk != null && sk >= -1 && v != null && pt != null && e[5] instanceof String && pl != null;
+        if (!ok) return Entry.invalid(q);
+        return new Entry(q, true, (String) e[1], sk, v.doubleValue(), pt, (String) e[5], pl);
+    }
+
+    /** A Monkey C Array as a Java array (a List or an Object[]), else null. */
+    private static Object[] array(Object o) {
+        if (o instanceof List) return ((List<?>) o).toArray();
+        if (o instanceof Object[]) return (Object[]) o;
+        return null;
+    }
+
+    /** A whole number (Number.isInteger in JS), or null. */
+    static Long whole(Object o) {
+        Number n = num(o);
+        if (n == null) return null;
+        if (n instanceof Integer || n instanceof Long || n instanceof Short || n instanceof Byte) return n.longValue();
+        double d = n.doubleValue();
+        if (d != Math.rint(d) || Math.abs(d) > 9.007199254740991E15) return null;
+        return (long) d;
     }
 
     private static Message parseRec(Map<?, ?> m) {
