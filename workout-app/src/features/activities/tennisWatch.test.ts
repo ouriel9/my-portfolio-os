@@ -697,6 +697,46 @@ describe('review: rule 3 never overwrites a watch match', () => {
   })
 })
 
+describe('review: a match continued hours after a restore is matched by its parts', () => {
+  // Part 1 for 2 h; the app closed; "continue" 10.5 h on (under the watch's 12 h) for 1.5 h more:
+  // 14 h from start to end. A tennis record between the parts is another match.
+  const C1 = [A, A + 7200] as const
+  const C2 = [A + 45_000, A + 50_400] as const
+  const GAP = [A + 20_000, A + 23_600] as const
+  const LATER = C2[1] * S + H
+  const ms = (p: readonly [number, number]) => [p[0] * S, p[1] * S] as const
+  const continued = (over: Record<string, unknown> = {}) => summary({ b: C2[1], du: 12_480, ps: [[...C1, 1, 1], [...C2, 2, 1]], ...over })
+  const syncAt = async (d: FormaDB, now: number, ...summaries: Array<Record<string, unknown>>) => {
+    const s = store(...summaries)
+    return { ...(await syncTennisWatch({ bridge: s.bridge, d, now, drain: async () => undefined, reconsider: () => reconsiderQueue({ d, now }) })), acks: s.acks }
+  }
+  const byKey = async (d: FormaDB, k: string) => d.activities.where('externalKey').equals(k).first()
+
+  it('the summary is logged with its parts, and the records of each part join it; one between them stays its own entry', async () => {
+    const d = await fresh()
+    await applyCandidates([hc('c1', ...ms(C1), { bpm: 120 }), hc('gap', ...ms(GAP)), hc('c2', ...ms(C2), { bpm: 140 })], { d, now: LATER })
+    expect(await d.activities.count()).toBe(3)
+    const c1 = (await byKey(d, 'hc:c1'))!
+    const r = await syncAt(d, LATER, continued())
+    expect(r).toMatchObject({ merged: [c1.id], bad: [] })
+    expect(r.acks).toEqual([[MID, 1]])
+    expect(await one(d, c1.id)).toMatchObject({ startedAt: A * S, endedAt: C2[1] * S, durationSec: 12_480, tennis: { watch: { parts: [[...C1, 1, 1], [...C2, 2, 1]] } } })
+    expect((await one(d, c1.id)).importKeys).toEqual(expect.arrayContaining([`watch:${MID}`, 'hc:c2']))
+    const gap = await byKey(d, 'hc:gap')
+    expect(gap?.tennis?.watch).toBeUndefined()
+    expect(await d.activities.count()).toBe(2)
+  })
+
+  it('the deleted "Spotter Tennis" record of part 1 drops the continued summary (most of its time played)', async () => {
+    const d = await fresh()
+    await applyCandidates([hc('c1', ...ms(C1), { title: 'Spotter Tennis' })], { d, now: LATER })
+    await deleteActivity((await d.activities.toArray())[0].id, d)
+    const r = await syncAt(d, LATER, continued())
+    expect(r).toMatchObject({ dropped: [MID], created: [], merged: [] })
+    expect(await d.activities.count()).toBe(0)
+  })
+})
+
 describe('review: the summary pass is robust', () => {
   it('a listed revision that is not the summary’s is never acknowledged', async () => {
     const d = await fresh()

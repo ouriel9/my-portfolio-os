@@ -27,16 +27,41 @@ export function readWatchSpan(key: string): { start: number; end: number } | nul
   return end > start ? { start, end } : null
 }
 
+/** A time span [start, end) in ms. */
+export type Span = readonly [number, number]
+
+/**
+ * Where a match kept on the watch was played, as spans in ms: its recording parts, or [startMs, endMs)
+ * when it lists none. A part continued after a restore may start hours or days after the last one
+ * ended, and the time between them is not the match: what lies there is matched to nothing.
+ */
+export function matchSpans(watch: { parts?: ReadonlyArray<readonly number[]> } | undefined, startMs: number, endMs: number): Span[] {
+  const parts = (watch?.parts ?? []).filter((p) => p[1] > p[0]).map((p): Span => [p[0] * 1000, p[1] * 1000])
+  return parts.length ? parts : [[startMs, endMs]]
+}
+
+/** How much of [startMs, endMs) lies inside the spans, in ms. */
+export const overlapSpans = (spans: readonly Span[], startMs: number, endMs: number): number =>
+  spans.reduce((n, [a, b]) => n + Math.max(0, Math.min(endMs, b) - Math.max(startMs, a)), 0)
+
+/** The spans' length in ms. */
+export const spansMs = (spans: readonly Span[]): number => spans.reduce((n, [a, b]) => n + Math.max(0, b - a), 0)
+
 /**
  * True when [startMs, endMs) lies mostly (≥ 50 % of its own span) inside a dismissed span: a match the
  * lifter deleted. A record, a FIT file or a summary of it then stays out.
  */
 export function inDismissedSpan(dismissed: Iterable<string>, startMs: number, endMs: number): boolean {
-  const span = endMs - startMs
-  if (!(span > 0)) return false
+  return inDismissedSpans(dismissed, [[startMs, endMs]])
+}
+
+/** As `inDismissedSpan`, for a match's parts (`matchSpans`): ≥ 50 % of their time inside one dismissed span. */
+export function inDismissedSpans(dismissed: Iterable<string>, spans: readonly Span[]): boolean {
+  const total = spansMs(spans)
+  if (!(total > 0)) return false
   for (const k of dismissed) {
     const w = k.startsWith('wspan:') ? readWatchSpan(k) : null
-    if (w && Math.max(0, Math.min(endMs, w.end) - Math.max(startMs, w.start)) / span >= 0.5) return true
+    if (w && overlapSpans(spans, w.start, w.end) / total >= 0.5) return true
   }
   return false
 }

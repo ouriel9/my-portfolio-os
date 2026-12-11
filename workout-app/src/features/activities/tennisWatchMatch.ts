@@ -5,7 +5,7 @@
  *  3. the activity that holds the key `watch:<mid>` (a match merged into an import): the same;
  *     after 2 or 3 the imported records the match now covers (a part continued after a restore,
  *     added on its own before the revision) are absorbed as in 4;
- *  4. imported tennis or generic activities with ≥ 50 % of their own span inside the match: the
+ *  4. imported tennis or generic activities with ≥ 50 % of their own span inside the match's parts: the
  *     watch's fields go into the one with the most overlap (its id stays, `watch:<mid>` joins its
  *     keys); each other one holding none of the lifter's fields is absorbed (its keys join, its heart
  *     rate merges into segment 0, the row goes). One the lifter rated, noted or named stays as it is;
@@ -20,8 +20,8 @@ import { addActivity, updateActivity } from '@/core/activities'
 import type { FormaDB } from '@/core/db'
 import { getHeartRateSegment, IMPORTED_SEGMENT, mergeImportedHeartRate } from '@/core/heartRateStore'
 import { hasKey } from '@/core/importDedupe'
-import { IMPORT_LABELS, overlapMs, type ImportCandidate } from '@/core/importMap'
-import { formatScore, mergeFitSets, watchKey, type TennisSummary } from '@/core/tennisScore'
+import { IMPORT_LABELS, type ImportCandidate } from '@/core/importMap'
+import { formatScore, matchSpans, mergeFitSets, overlapSpans, watchKey, type Span, type TennisSummary } from '@/core/tennisScore'
 import type { Activity, ActivityTennis, GarminPart, ID, SessionMetrics } from '@/core/types'
 
 /** What a match brings, from a summary or a FIT file. */
@@ -169,11 +169,11 @@ const isGeneric = (a: Activity) => a.type === 'other' && (!a.label || a.label ==
 const hasOwnerFields = (a: Activity) => a.effort != null || !!a.notes?.trim() || (!!a.label?.trim() && !isGeneric(a))
 const isImportKey = (k: string | undefined) => !!k && (k.startsWith('hc:') || k.startsWith('fit:'))
 
-/** The share of the activity's own span inside [a0, a1). */
-function ownShare(a: Activity, a0: number, a1: number): number {
+/** The share of the activity's own span inside the spans (a match's parts). */
+function ownShare(a: Activity, spans: readonly Span[]): number {
   const end = a.endedAt ?? a.startedAt
   const span = end - a.startedAt
-  return span > 0 ? overlapMs(a.startedAt, end, a0, a1) / span : 0
+  return span > 0 ? overlapSpans(spans, a.startedAt, end) / span : 0
 }
 
 const withKey = (a: Pick<Activity, 'externalKey' | 'importKeys'>, ...keys: Array<string | undefined>): string[] => {
@@ -215,13 +215,18 @@ async function absorb(target: Activity, dup: Activity, d: FormaDB, now: number):
   return [dup.externalKey, ...(dup.importKeys ?? [])].filter((k): k is string => !!k)
 }
 
-/** Imported tennis or generic rows (other than `exclude`) with ≥ 50 % of their own span inside [a0, a1), most overlap first. */
-async function importedInside(a0: number, a1: number, d: FormaDB, exclude?: ID): Promise<Activity[]> {
+/**
+ * Imported tennis or generic rows (other than `exclude`) with ≥ 50 % of their own span inside the
+ * match's parts (`matchSpans`: never the hours between two parts), most overlap first.
+ */
+async function importedInside(spans: readonly Span[], d: FormaDB, exclude?: ID): Promise<Activity[]> {
   const DAY = 24 * 3600_000
+  const a0 = Math.min(...spans.map((p) => p[0]))
+  const a1 = Math.max(...spans.map((p) => p[1]))
   const around = await d.activities.where('startedAt').between(a0 - DAY, a1, true, true).toArray()
   return around
     .filter((a) => a.id !== exclude && a.endedAt != null && !a.tennis?.watch && (a.type === 'tennis' || isGeneric(a)) && isImportKey(a.externalKey))
-    .map((a) => ({ a, f: ownShare(a, a0, a1), ms: overlapMs(a.startedAt, a.endedAt!, a0, a1) }))
+    .map((a) => ({ a, f: ownShare(a, spans), ms: overlapSpans(spans, a.startedAt, a.endedAt!) }))
     .filter((x) => x.f >= 0.5)
     .sort((x, y) => y.ms - x.ms)
     .map((x) => x.a)
@@ -247,7 +252,7 @@ async function absorbAll(target: Activity, rows: readonly Activity[], d: FormaDB
 export async function absorbIntoMatch(id: ID, d: FormaDB, now: number): Promise<ID[]> {
   const row = await d.activities.get(id)
   if (!row?.tennis?.watch || row.endedAt == null) return []
-  const { keys, absorbed } = await absorbAll(row, await importedInside(row.startedAt, row.endedAt, d, id), d, now)
+  const { keys, absorbed } = await absorbAll(row, await importedInside(matchSpans(row.tennis.watch, row.startedAt, row.endedAt), d, id), d, now)
   if (keys.length) await updateActivity(id, { importKeys: withKey(row, ...keys) }, d, now)
   return absorbed
 }
@@ -275,7 +280,7 @@ export async function placeWatchMatch(m: WatchMatch, d: FormaDB, now: number): P
   }
 
   // 4. Imported tennis or generic rows mostly inside the match.
-  const inside = await importedInside(m.startedAt, m.endedAt, d)
+  const inside = await importedInside(matchSpans(m.tennis.watch, m.startedAt, m.endedAt), d)
   if (inside.length) {
     const target = inside[0]
     const { keys, absorbed } = await absorbAll(target, inside.slice(1), d, now)

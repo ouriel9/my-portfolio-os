@@ -14,7 +14,7 @@
  */
 import { db, type FormaDB } from '@/core/db'
 import { IMPORT_HC_KEY, readCursor } from '@/core/importCursor'
-import { inDismissedSpan, parseSummary, tennisFromSummary, watchKey, type TennisSummary } from '@/core/tennisScore'
+import { inDismissedSpans, matchSpans, parseSummary, tennisFromSummary, watchKey, type TennisSummary } from '@/core/tennisScore'
 import type { ID } from '@/core/types'
 import { drainWatchMetrics } from '@/features/focus/watchSync'
 import { inImportTurn, reconsiderQueue } from '@/features/imports/apply'
@@ -26,8 +26,9 @@ export type UpsertOutcome = PlaceOutcome | { action: 'dismissed'; id: null; abso
 /** Steps 1–6 for one summary (call it inside the import turn). */
 export async function upsertTennisSummary(s: TennisSummary, d: FormaDB = db, now = Date.now()): Promise<UpsertOutcome> {
   const cursor = readCursor((await d.meta.get(IMPORT_HC_KEY))?.value)
-  // Deleted: the match itself, or the imported record of it that waited for this score.
-  if (cursor.dismissed.includes(watchKey(s.mid)) || inDismissedSpan(cursor.dismissed, s.a * 1000, s.b * 1000)) return { action: 'dismissed', id: null, absorbed: [] }
+  // Deleted: the match itself, or the imported record of it that waited for this score (by its parts:
+  // the hours between a part and one continued after a restore are not the match).
+  if (cursor.dismissed.includes(watchKey(s.mid)) || inDismissedSpans(cursor.dismissed, matchSpans(s, s.a * 1000, s.b * 1000))) return { action: 'dismissed', id: null, absorbed: [] }
   return placeWatchMatch(matchFromSummary(s, tennisFromSummary(s)), d, now)
 }
 
