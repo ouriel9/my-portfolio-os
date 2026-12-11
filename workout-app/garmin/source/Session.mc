@@ -18,7 +18,11 @@ class Session {
     const WAIT_MS = 10000;         // then the idle screen adds "open the app on the phone"
     const HOLD_MS = 3000;          // ignore older states this long after a press
     const REPS_DEBOUNCE_MS = 450;  // UP / DOWN presses are sent as one absolute value
-    const START_DEBOUNCE_MS = 1000;
+    // Press guards (D38), measured on the watch's own screen, never silent (a refused press
+    // buzzes "nope"): the phone's SET_GUARD_MS and START_GUARD_MS / LOG_GUARD_MS.
+    const SET_GUARD_MS = 3000;     // done: the set on screen has run at least this long
+    const START_GUARD_MS = 2000;   // start, or "Set N already done", from a rest: this long after
+                                   // the log the rest on screen began with
     const UNDO_DEBOUNCE_MS = 500;
     const UNDO_SAME_RV_MS = 2000;  // the phone drops an `undo` with the same rv within 1.5 s of the
                                    // last one as a copy (GarminLink DEDUPE_MS); 0.5 s more for delivery
@@ -30,7 +34,9 @@ class Session {
     const BOOT_MS = 10000;         // messages this soon after start may be old ones from the mailbox
     const AGE_SLACK_S = 10;        // a state older than this (phone clock vs watch clock) waited there
     const BYE_MS = 1000;           // Exit app waits at most this long for `bye` to go out
-    const LOG_WAIT_MS = 8000;      // after START logs: "Logged" until a newer state, else ask again
+    const EXPECT_MS = 8000;        // after a start or a done: states that predate it are ignored this long
+    const UNDO_WAIT_MS = 10000;    // an undo waits for the phone's answer at most this long
+    const DONE_TOAST_MS = 2000;    // "Set N done"
     const HINT_MS = 6000;          // the first-run hint of the one-tap map
     const UNDO_HINT_MS = 2000;     // LAP in DONE: "Undo: hold BACK"
     const FRESH_STATE_S = 60;      // a state older than this (from the mailbox) starts no recording
@@ -38,6 +44,8 @@ class Session {
     const EDGE_WAIT_MS = 1500;     // auto pace: after a local 0, a state that moved on may come first
     const HOLD_STEP_S = 10;        // auto pace: UP adds this much to the hold or the countdown
     const HOLD_MAX_S = 3600;
+    const EXP_START = 1;
+    const EXP_DONE = 2;
 
     var txt as Txt;
     var viewVisible as Boolean = false;
@@ -133,10 +141,23 @@ class Session {
     private var _sentReps as Number or Null = null;
     private var _sentRepsUntil as Number = 0;
 
-    // START logged a set: "Logged" shows, and START / LAP wait, until a state newer than
-    // _loggedRv arrives or LOG_WAIT_MS pass.
-    private var _loggedUntil as Number or Null = null;
-    private var _loggedRv as Number = 0;
+    // A done shows the next rest at once (D38). Until the phone's state comes, only what the watch
+    // knows: no countdown ("--"), "Next set" (the degraded rest of design §6.8).
+    private var _restKnown as Boolean = true;
+    // The expectation guard (design §6.8): after a start or a done, a state that still shows the
+    // set before it was sent before the phone saw the press, and is skipped for EXPECT_MS. After
+    // that the phone's state wins, with the override buzz when it contradicts the press.
+    private var _expKind as Number = 0;      // 0 none, EXP_START, EXP_DONE
+    private var _expSk as Number = -1;       // the set pressed on (-1: not known)
+    private var _expSn as Number = 0;        // ... its [sn] and [en] (a phone without `sk`)
+    private var _expEn as Number = 0;
+    private var _expUntil as Number = 0;
+    private var _expAsked as Boolean = false; // the hello after EXPECT_MS went out
+    // An undo waits for the phone: "Undoing...", cycle presses refused (UNDO_WAIT_MS at most).
+    private var _undoUntil as Number or Null = null;
+    private var _undoAt as Number = 0;
+    private var _undoKey as Number = 0;      // cycleKey() when it was sent
+    private var _undoOnGuess as Boolean = false; // sent on the rest guessed after a done
     // An nreps edit of the GO target (V3-WORKOUT-UX §2.8), like the reps edit above.
     private var _nrLocal as Number or Null = null;
     private var _nrSk as Number = -1;
@@ -148,7 +169,6 @@ class Session {
     private var _shownBpm as Number = 0;
 
     // Input.
-    private var _lastStartAt as Number = 0;
     private var _lastUndoAt as Number = 0;
     private var _lastUndoRv as Number = -1; // the rv the last sent `undo` carried
     private var _escDownAt as Number or Null = null;
@@ -162,6 +182,8 @@ class Session {
     private var _upPending as Boolean = false;       // this UP press has not acted yet
     private var _upMenu as Boolean = false;          // the menu opened during this UP press
     private var _menuShownAt as Number or Null = null;
+    private var _menuPh as Number = -1;           // the phase and set the open menu is about
+    private var _menuSk as Number or Null = null;
 
     private var _dirty as Boolean = true;
     private var _lastKey as Number = -1;
@@ -177,11 +199,10 @@ class Session {
         _timer = new Timer.Timer();
         var now = System.getTimer();
         _startedAt = now;
-        _lastStartAt = now - 10000;
         _lastUndoAt = now - 10000;
         _lastHelloAt = now - HELLO_RETRY_MS;
         try {
-            _hintSeen = Application.Storage.getValue("otHint") == true;
+            _hintSeen = Application.Storage.getValue("otHint2") == true; // D38: the new map, once
         } catch (e) {
         }
     }
@@ -252,8 +273,12 @@ class Session {
         return null;
     }
 
-    // Seconds shown by the rest clock: counting down (rounded up), then overtime.
+    // Seconds shown by the rest clock: counting down (rounded up), then overtime; -1 while the
+    // rest is not known yet (a done the phone has not answered: MainView draws "--").
     function restShown(now as Number) as Number {
+        if (!_restKnown) {
+            return -1;
+        }
         var ms = rlMs(now);
         if (ms != null) {
             return ms > 0 ? (ms + 999) / 1000 : (-ms) / 1000;
@@ -309,6 +334,15 @@ class Session {
         _dirty = true;
     }
 
+    // The change shows in this frame, not at the next tick (a press, a state from the phone).
+    private function redraw(now as Number) as Void {
+        _dirty = false;
+        _lastKey = frameKey(now);
+        if (viewVisible) {
+            WatchUi.requestUpdate();
+        }
+    }
+
     // ---- v3 screens (V3-WORKOUT-UX §2.8, V3-SPEC §5.6) -------------------------
 
     // The watch is recording the workout: the red dot.
@@ -321,9 +355,26 @@ class Session {
         return _rec.liveBpm(now);
     }
 
-    // START logged a set and the phone has not shown it yet: "Logged".
+    // The "Logged" screen of 3.0.1: gone with D38 (a done shows the next rest at once). Kept for
+    // MainView and the gallery.
     function justLogged() as Boolean {
-        return _loggedUntil != null;
+        return false;
+    }
+
+    // False while the rest on screen is the watch's own guess after a done: no countdown yet.
+    function restKnown() as Boolean {
+        return _restKnown;
+    }
+
+    // The START hint reads "Done" dimmed while done would be refused (the set began < 3 s ago).
+    function startHintDim(now as Number) as Boolean {
+        return isActive() && !autoPace && phase == Proto.PH_WORKING && elapsedMs(now) < SET_GUARD_MS;
+    }
+
+    // An undo waits for the phone's answer: "Undoing...", and cycle presses buzz "nope".
+    function pendingUndo(now as Number) as Boolean {
+        var u = _undoUntil;
+        return u != null && now - u < 0;
     }
 
     // The first-run hint of the one-tap map.
@@ -380,8 +431,11 @@ class Session {
         return what.length() > 0 ? head + " · " + what : head;
     }
 
-    // REST: "Next: Set 3/4 · 80×8".
+    // REST: "Next: Set 3/4 · 80×8"; "Next set" while the rest is not known yet.
     function nextLine() as String {
+        if (!_restKnown) {
+            return txt.nextSet;
+        }
         var line = txt.nextLabel + ": " + txt.setLabel + " " + setNo.toString() + "/" + setCount.toString();
         var what = goText();
         return what.length() > 0 ? line + " · " + what : line;
@@ -410,6 +464,7 @@ class Session {
         var now = System.getTimer();
         _anyMsg = true;
         _link.failed = false;
+        _link.heard(); // a retry waiting for the phone goes now
         var p = Proto.num(data["p"], 0);
         if (p != Proto.VERSION) {
             // Unknown protocol: ignore the message, ask for an update.
@@ -447,6 +502,11 @@ class Session {
         var ph = Proto.phase(Proto.str(d["ph"], "idle"));
         var sn = Proto.num(d["sn"], 0);
         var en = Proto.num(d["en"], 0);
+        // Still the set before the watch's last start or done: sent before the phone saw it.
+        var old = predates(ph, Proto.numOrNull(d["sk"]), sn, en);
+        if (old && now - _expUntil < 0) {
+            return;
+        }
         var hold = _holdUntil;
         if (hold != null) {
             if (now - hold < 0) {
@@ -461,11 +521,18 @@ class Session {
         }
         _ownPress = hold != null;
         clearOptimistic();
+        // The first state that passes ends the expectation; one that still shows the set before
+        // the press (after EXPECT_MS) means the phone did not take it: it wins, with the override.
+        var overridden = old;
+        _expKind = 0;
 
         var wasRest = hasState && phase == Proto.PH_REST;
+        var guessed = wasRest && !_restKnown;
         var predicted = rlMs(now);
-        // The rest on screen goes on (an extension or a refresh): same logged set.
-        var sameRest = wasRest && ph == Proto.PH_REST && sn == setNo && en == exNo;
+        // The rest on screen goes on (an extension or a refresh): same logged set. After the
+        // watch's own done, the rest the phone sends is about the set it predicted (gn).
+        var sameRest = wasRest && ph == Proto.PH_REST
+            && (guessed ? Proto.num(d["gn"], 0) == loggedNo : (sn == setNo && en == exNo));
         var r = repsFrom(Proto.num(d["r"], 0), ph, sn, en, sameRest, now);
         var isTimed = Proto.str(d["k"], "").equals(Proto.K_TIME);
         var prevEn = exNo;
@@ -509,8 +576,9 @@ class Session {
         _cntAt = now;
         _lastTs = ts;
         hasState = true;
+        _restKnown = true;
         target = targetOf(load, reps, timed, secs);
-        applyV3(d, prevEn, prevSk, hadState, late, now);
+        applyV3(d, prevEn, prevSk, hadState, guessed, late, now);
 
         if (phase == Proto.PH_REST && rl != null) {
             var total = el + rl;
@@ -542,7 +610,90 @@ class Session {
         } else {
             _prevRlMs = null;
         }
-        _dirty = true;
+        if (overridden) {
+            Feedback.override();
+            showToastFor(Ui.fill(txt.phoneFmt, phaseWord()), DONE_TOAST_MS, now);
+        }
+        undoAnswer(guessed && (sameRest || ph == Proto.PH_DONE), now);
+        redraw(now);
+    }
+
+    // A state after an undo: the screen changed, so the phone undid it ("Undone"); still the
+    // same once the phone had time to answer: it did not ("Not undone"). An undo made on the
+    // rest guessed after a done waits past the state that confirms that done (`confirmsGuess`,
+    // sent before the phone saw the undo): the answer is the state after it.
+    private function undoAnswer(confirmsGuess as Boolean, now as Number) as Void {
+        if (_undoUntil == null) {
+            return;
+        }
+        if (_undoOnGuess && confirmsGuess) {
+            _undoOnGuess = false;
+            _undoKey = cycleKey();
+            return;
+        }
+        if (cycleKey() != _undoKey) {
+            _undoUntil = null;
+            Feedback.tap();
+            showToast(txt.undone, now);
+        } else if (now - _undoAt >= HOLD_MS) {
+            _undoUntil = null;
+            Feedback.nope();
+            showToast(txt.notUndone, now);
+        }
+    }
+
+    // What an undo changes: the phase, the set and the count of sets done.
+    private function cycleKey() as Number {
+        var sk = stepKey;
+        return ((sk != null ? sk + 1 : 0) * 8 + phase) * 1000 + setsDone;
+    }
+
+    // "Rest", "Set 3", "NOW", "Workout complete": what the phone shows, for "Phone: ...".
+    private function phaseWord() as String {
+        if (phase == Proto.PH_WORKING) {
+            return setNo > 0 ? txt.setLabel + " " + setNo.toString() : txt.setLabel;
+        }
+        if (phase == Proto.PH_REST) {
+            return txt.restLabel;
+        }
+        if (phase == Proto.PH_DONE) {
+            return txt.doneTitle;
+        }
+        return txt.nowLabel;
+    }
+
+    // The expectation of the last start or done (design §6.8): after a start the set was still
+    // in READY or REST; after a done it still was the set just done (in a set, or before it when
+    // the menu's "already done" logged it). The set is matched by `sk`, else by [sn] and [en];
+    // when neither is known (a start or done on the watch's guess), by phase alone.
+    private function predates(ph as Number, sk as Number or Null, sn as Number, en as Number) as Boolean {
+        if (_expKind == 0) {
+            return false;
+        }
+        var known = _expSk >= 0 || _expSn > 0;
+        if (_expSk >= 0 && sk != null) {
+            if (sk != _expSk) {
+                return false;
+            }
+        } else if (_expSn > 0 && (sn != _expSn || en != _expEn)) {
+            return false;
+        }
+        if (_expKind == EXP_START) {
+            return ph == Proto.PH_READY || ph == Proto.PH_REST;
+        }
+        if (!known) {
+            return ph == Proto.PH_WORKING;
+        }
+        return ph == Proto.PH_READY || ph == Proto.PH_REST || ph == Proto.PH_WORKING;
+    }
+
+    private function expect(kind as Number, sk as Number or Null, now as Number) as Void {
+        _expKind = kind;
+        _expSk = sk != null ? sk : -1;
+        _expSn = setNo;
+        _expEn = exNo;
+        _expUntil = now + EXPECT_MS;
+        _expAsked = false;
     }
 
     // The reps to show from a new state. An edit the phone has not shown back yet
@@ -573,7 +724,7 @@ class Session {
 
     // The v3 keys of a state (V3-WORKOUT-UX §2.8, V3-SPEC §5.2), after the v2 ones.
     private function applyV3(d as Dictionary, prevEn as Number, prevSk as Number or Null,
-            hadState as Boolean, late as Number, now as Number) as Void {
+            hadState as Boolean, guessed as Boolean, late as Number, now as Number) as Void {
         var sk = Proto.numOrNull(d["sk"]);
         var nr = Proto.numOrNull(d["nr"]);
         keepNreps(sk, nr, now);
@@ -615,19 +766,17 @@ class Session {
         nextReps = nr;
         loggedNo = Proto.num(d["gn"], 0);
         stepKey = sk;
-        if (_loggedUntil != null && rev > _loggedRv) {
-            _loggedUntil = null; // the phone shows what START did
-        }
         if (oneTap && !_hintSeen) {
             _hintSeen = true;
             _hintUntil = now + HINT_MS;
             try {
-                Application.Storage.setValue("otHint", true);
+                Application.Storage.setValue("otHint2", true);
             } catch (e) {
             }
         }
         // A rest is about the set the cursor was on before it moved (a refresh keeps it).
-        if (phase == Proto.PH_REST) {
+        // After the watch's own done (guessed) doneSet already set it.
+        if (phase == Proto.PH_REST && !guessed) {
             if (!hadState || prevSk == null) {
                 _loggedEx = exNo;
             } else if (sk == null || sk != prevSk) {
@@ -728,10 +877,15 @@ class Session {
         if (nrDue != null && now - nrDue >= 0) {
             flushNreps();
         }
-        var logged = _loggedUntil;
-        if (logged != null && now - logged >= 0) {
-            // START's log was never shown back: ask for the real state.
-            _loggedUntil = null;
+        if (_expKind != 0 && !_expAsked && now - _expUntil >= 0) {
+            // The phone has not shown the last start or done: ask for its state, which then wins.
+            _expAsked = true;
+            hello(now);
+        }
+        var undoBy = _undoUntil;
+        if (undoBy != null && now - undoBy >= 0) {
+            // No answer to the undo: the presses are free again, the phone's next state shows it.
+            _undoUntil = null;
             _dirty = true;
             hello(now);
         }
@@ -1037,23 +1191,19 @@ class Session {
 
     // ---- Presses --------------------------------------------------------------
 
-    // A button (MainDelegate), mapped by ButtonMap.cmd (V3-WORKOUT-UX §2.8). True when the
-    // press is used up; false passes it on (outside a workout BACK leaves the app).
+    // A button (MainDelegate), mapped by ButtonMap.cmd (V3-WORKOUT-UX §2.8, D38). True when the
+    // press is used up; false passes it on (outside a workout BACK leaves the app). The screen
+    // shows what it did in this frame (redraw), its haptic plays before anything is sent, and a
+    // refused press buzzes "nope" and changes nothing (guards in startSet, doneSet, finishSet;
+    // while an undo waits for the phone, everything but the menu).
     function press(button as Number) as Boolean {
         var now = System.getTimer();
-        // START (and LAP in the one-tap map, where it starts and ends sets) is debounced.
-        if (button == ButtonMap.B_START || (button == ButtonMap.B_LAP && oneTap)) {
-            if (now - _lastStartAt < START_DEBOUNCE_MS) {
-                return true;
-            }
-            _lastStartAt = now;
-        }
         if (!isActive()) {
             if (button == ButtonMap.B_START) {
                 if (proto == Proto.OK) {
                     hello(now);
                 }
-                _dirty = true;
+                redraw(now);
                 return true;
             }
             return false;
@@ -1061,23 +1211,21 @@ class Session {
         _rec.pressed(now);
         if (_hintUntil != null) {
             _hintUntil = null; // the press still acts
-            _dirty = true;
         }
-        var a = ButtonMap.cmd(button, phase, overtime(now), setsDone, oneTap, autoPace);
-        if (_loggedUntil != null && a != ButtonMap.A_MENU) {
-            return true; // START logged: wait for the phone to show it
-        }
-        if (a == ButtonMap.A_START) {
+        var a = ButtonMap.cmd(button, phase, overtime(now), oneTap, autoPace);
+        var used = true;
+        if (pendingUndo(now) && a != ButtonMap.A_MENU && a != ButtonMap.A_NONE) {
+            undoWaits(now); // what the undo leaves is not on screen yet
+        } else if (a == ButtonMap.A_START) {
             startSet(now);
+        } else if (a == ButtonMap.A_DONE) {
+            doneSet(now); // D38: the running set is done (log {sk})
         } else if (a == ButtonMap.A_FINISH) {
-            sendCmd("finish", null);
-            hold(now);
-        } else if (a == ButtonMap.A_LOG) {
-            logSet(now);
+            finishSet(now);
         } else if (a == ButtonMap.A_UNDO) {
             undo();
         } else if (a == ButtonMap.A_REPS) {
-            return repsDelta(button == ButtonMap.B_UP ? 1 : -1);
+            used = repsDelta(button == ButtonMap.B_UP ? 1 : -1);
         } else if (a == ButtonMap.A_NREPS) {
             nrepsDelta(button == ButtonMap.B_UP ? 1 : -1, now);
         } else if (a == ButtonMap.A_CONFIRM_END) {
@@ -1091,32 +1239,94 @@ class Session {
         } else if (a == ButtonMap.A_HOLD) {
             addHold(now);
         }
-        _dirty = true;
-        return true;
+        redraw(now);
+        return used;
+    }
+
+    // A press while an undo waits for the phone: refused, "Undoing..." for as long as it waits.
+    private function undoWaits(now as Number) as Void {
+        Feedback.nope();
+        var u = _undoUntil;
+        if (u != null) {
+            showToastFor(txt.undoing, u - now, now);
+        }
+    }
+
+    // A refused press: three weak ticks, the reason when there is one, nothing else changes.
+    private function refuse(why as String or Null, now as Number) as Void {
+        Feedback.nope();
+        if (why != null) {
+            showToast(why, now);
+        }
+    }
+
+    // A v2 phone's START in a set, or auto pace's skip of a hold (DOWN): `finish`.
+    private function finishSet(now as Number) as Void {
+        if (!_link.hasRoom()) {
+            refuse(txt.noPhone, now); // the presses waiting for the phone fill the queue
+            return;
+        }
+        if (!autoPace && elapsedMs(now) < SET_GUARD_MS) {
+            refuse(null, now); // the set on screen began less than 3 s ago: a bounce of its start
+            return;
+        }
+        Feedback.done();
+        sendCmd("finish", null);
+        hold(now);
     }
 
     // The set starts: WORKING at once, the phone confirms. A start opens the set's lap now
     // (V3-WORKOUT-UX §2.7 case 3).
     private function startSet(now as Number) as Void {
-        sendCmd("start", null);
-        _rec.boundary(stepKey);
+        if (!_link.hasRoom()) {
+            refuse(txt.noPhone, now); // the presses waiting for the phone fill the queue
+            return;
+        }
+        if (!autoPace && phase == Proto.PH_REST && elapsedMs(now) < START_GUARD_MS) {
+            refuse(null, now); // the rest on screen began less than 2 s ago: a bounce of the done
+            return;
+        }
+        Feedback.start();
+        flushReps();
+        flushNreps();
+        var sk = stepKey;
+        // `sk` names the set the screen shows (a phone before sync v4 starts its cursor anyway).
+        _link.send(sk != null ? Proto.cmdSk("start", null, rev, sk) : Proto.cmd("start", null, rev));
+        _rec.boundary(sk);
+        var g = goReps();
         if (phase == Proto.PH_REST) {
             var left = rlMs(now);
             if (left != null && left <= 1000) {
                 // Practically over: a REST message still on its way must not buzz now.
                 _alertedKey = _restKey;
             }
-            target = nextTarget();
-            var g = goReps();
-            timed = g == null;
-            if (g != null) {
-                reps = g;
+            if (!_restKnown) {
+                // A start on the watch's guess after a done: the set's name and target come
+                // with the phone's state.
+                target = "";
+                load = "";
+                reps = 0;
+                timed = false;
+            } else {
+                target = nextTarget();
+                timed = g == null;
+                if (g != null) {
+                    reps = g;
+                }
             }
+        } else if (phase == Proto.PH_READY && g != null && g != reps) {
+            reps = g; // an nreps edit the phone has not shown back yet
+            target = targetOf(load, reps, timed, secs);
         }
-        hold(now);
-        _optPh = phase;
-        _optSn = setNo;
-        _optEn = exNo;
+        if (autoPace) {
+            hold(now);
+            _optPh = phase;
+            _optSn = setNo;
+            _optEn = exNo;
+        } else {
+            expect(EXP_START, sk, now);
+        }
+        _restKnown = true;
         // Show the set as started right away; the phone confirms.
         _wt0 = workoutSecs(now);
         phase = Proto.PH_WORKING;
@@ -1131,23 +1341,78 @@ class Session {
         _prevRlMs = null;
     }
 
-    // START in the one-tap map: the set `sk` names is done (V3-WORKOUT-UX §2.8). "Logged"
-    // shows until the phone's state does; START and LAP wait meanwhile.
-    private function logSet(now as Number) as Void {
+    // START or LAP in a set (D38), or the menu's "Set N already done" in READY, GO or REST: the
+    // set `sk` names is done (log {sk}; `finish` for a set started on the watch's guess, whose
+    // `sk` is not known). The rest after it shows at once, as far as the watch knows it: the set
+    // just done and its reps, no countdown ("--") and "Next set" until the phone's state fills
+    // them in (the degraded rest, design §6.8). Nothing waits: START starts the next set.
+    private function doneSet(now as Number) as Void {
         var sk = stepKey;
-        if (sk == null) {
+        var working = phase == Proto.PH_WORKING;
+        if (sk == null && !working) {
+            refuse(txt.notNow, now);
             return;
         }
+        if (!_link.hasRoom()) {
+            refuse(txt.noPhone, now); // the presses waiting for the phone fill the queue
+            return;
+        }
+        var early = working ? SET_GUARD_MS : (phase == Proto.PH_REST ? START_GUARD_MS : 0);
+        if (elapsedMs(now) < early) {
+            refuse(null, now); // a bounce: the set, or the rest after the last log, just began
+            return;
+        }
+        Feedback.done();
         if (phase == Proto.PH_REST) {
             _alertedKey = _restKey; // this rest is over: no buzz for it from here on
         }
         flushReps();
         flushNreps();
-        _link.send(Proto.cmdSk("log", null, rev, sk));
-        _rec.boundary(sk); // the watch's own START in a rest (§2.7 case 2); in GO the lap is open
-        hold(now);
-        _loggedRv = rev;
-        _loggedUntil = now + LOG_WAIT_MS;
+        _link.send(sk != null ? Proto.cmdSk("log", null, rev, sk) : Proto.cmd("finish", null, rev));
+        _rec.boundary(sk); // the watch's own log in a rest (§2.7 case 2); in GO the lap is open
+        expect(EXP_DONE, sk, now);
+
+        // The set just done: in a set its reps (a timed set: the time held); from the menu the
+        // GO target's.
+        var no = setNo;
+        if (working) {
+            if (timed) {
+                secs = elapsed(now);
+            }
+        } else {
+            var g = goReps();
+            reps = g != null ? g : 0;
+            timed = false;
+            secs = 0;
+        }
+        _loggedEx = exNo;
+        loggedNo = no;
+        setsDone += 1;
+        _repsRow = !timed && reps > 0;
+        _sentReps = null;
+        // The rest after it, all the watch knows of it.
+        phase = Proto.PH_REST;
+        _restKnown = false;
+        stepKey = null;
+        exName = "";
+        setNo = 0;
+        setCount = 0;
+        target = "";
+        nextText = "";
+        memo = "";
+        isPr = false;
+        nextReps = null;
+        _nrLocal = null;
+        _nrSendAt = null;
+        _wt0 = workoutSecs(now);
+        _el0 = 0;
+        _rl0 = null;
+        _restTotal = 1;
+        _recvAt = now;
+        _cntAt = now;
+        _pauseAt = null;
+        _prevRlMs = null;
+        showToastFor(fillSetNo(txt.setDoneFmt, no), DONE_TOAST_MS, now);
     }
 
     // UP / DOWN on GO: the reps of the GO target, sent as an absolute value with its `sk`.
@@ -1165,6 +1430,7 @@ class Session {
         }
         _nrLocal = v;
         _nrSk = sk;
+        Feedback.tap();
         _nrSendAt = now + REPS_DEBOUNCE_MS;
         _holdRv = rev;
         _holdUntil = now + REPS_DEBOUNCE_MS + HOLD_MS;
@@ -1186,6 +1452,7 @@ class Session {
         }
         reps = v;
         _repsRow = true;
+        Feedback.tap();
         var now = System.getTimer();
         _repsSendAt = now + REPS_DEBOUNCE_MS;
         _holdRv = rev;
@@ -1194,35 +1461,56 @@ class Session {
         return true;
     }
 
-    // Undo the last action on the phone: BACK on a v2 phone, the menu's first item on v3.
+    // Undo the last action on the phone: BACK on a v2 phone, LAP on auto pace, the menu's "Undo
+    // last set" and "Cancel set N". Not predicted: "Undoing..." shows, and cycle presses buzz
+    // "nope", until the phone's state answers (undoAnswer) or UNDO_WAIT_MS pass.
     function undo() as Void {
         if (!isActive()) {
             return;
         }
         var now = System.getTimer();
-        if (now - _lastUndoAt < UNDO_DEBOUNCE_MS) {
+        // A second undo while the first waits, or the first undo's state is not on screen yet
+        // (same rv): the phone would take this one for a copy of the first and drop it. Once that
+        // state is shown (a new rv) the next one goes through.
+        if (pendingUndo(now)) {
+            undoWaits(now);
             return;
         }
-        // The first undo's state is not on screen yet (same rv): the phone would take this one
-        // for a copy of the first and drop it, so it is not sent and shows no "Undo" either.
-        // Once that state is shown (a new rv) the next BACK goes through.
-        if (rev == _lastUndoRv && now - _lastUndoAt < UNDO_SAME_RV_MS) {
+        if (now - _lastUndoAt < UNDO_DEBOUNCE_MS || (rev == _lastUndoRv && now - _lastUndoAt < UNDO_SAME_RV_MS)) {
+            refuse(null, now);
+            return;
+        }
+        if (!_link.hasRoom()) {
+            refuse(txt.noPhone, now); // the presses waiting for the phone fill the queue
             return;
         }
         _lastUndoAt = now;
         _lastUndoRv = rev;
+        _rec.pressed(now); // the menu's undo too
         sendCmd("undo", null);
         hold(now);
-        showToast(txt.undoLabel, now);
+        _expKind = 0; // the screen now waits for the phone, whatever it shows
+        _undoAt = now;
+        _undoUntil = now + UNDO_WAIT_MS;
+        _undoKey = cycleKey();
+        _undoOnGuess = phase == Proto.PH_REST && !_restKnown;
+        showToastFor(txt.undoing, UNDO_WAIT_MS, now);
+        redraw(now);
     }
 
     function endRest() as Void {
         if (!isActive() || phase != Proto.PH_REST) {
             return;
         }
+        var now = System.getTimer();
+        if (!_link.hasRoom()) {
+            refuse(txt.noPhone, now); // the presses waiting for the phone fill the queue
+            return;
+        }
+        Feedback.tap();
         sendCmd("skip", null);
         _alertedKey = _restKey;
-        hold(System.getTimer());
+        hold(now);
     }
 
     function confirmEnd() as Void {
@@ -1240,8 +1528,13 @@ class Session {
         if (!isActive()) {
             return;
         }
+        var now = System.getTimer();
+        if (!_link.hasRoom()) {
+            refuse(txt.noPhone, now); // the presses waiting for the phone fill the queue
+            return;
+        }
         sendCmd("end", null);
-        hold(System.getTimer());
+        hold(now);
     }
 
     // Auto pace: START, or the menu's Pause / Resume (V3-SPEC §5.4). Shown at once; the
@@ -1260,8 +1553,9 @@ class Session {
             _pauseAt = now;
         }
         paused = !paused;
+        Feedback.tap();
         hold(now);
-        _dirty = true;
+        redraw(now);
     }
 
     // The menu (MenuModel): hold UP, hold BACK, or touch and hold, in every state. Outside a
@@ -1276,12 +1570,43 @@ class Session {
         if (_upDownAt != null) {
             _upMenu = true; // its release must not change reps
         }
+        // What the set items are about: menuAction checks it again when one is chosen.
+        _menuPh = phase;
+        _menuSk = stepKey;
         var menu = new WatchUi.Menu2({ :title => txt.menuTitle });
-        var ids = MenuModel.items(isActive(), phase, setsDone > 0, autoPace, paused, recording());
+        var ids = MenuModel.items(isActive(), phase, setsDone > 0, autoPace, paused, recording(),
+            oneTap, stepKey != null && goReps() != null);
         for (var i = 0; i < ids.size(); i++) {
             menu.addItem(menuItem(ids[i]));
         }
         WatchUi.pushView(menu, new MenuDelegate(self), WatchUi.SLIDE_UP);
+    }
+
+    // `fmt` with its "#" replaced by the set number. A set the watch only guessed (0: a start
+    // on the rest guessed after a done) has no number: the "#" goes with one space next to it,
+    // "Cancel set" and "Set done", never "set 0".
+    private function fillSetNo(fmt as String, n as Number) as String {
+        if (n > 0) {
+            return Ui.fill(fmt, n.toString());
+        }
+        var at = fmt.find("#");
+        if (at == null) {
+            return fmt;
+        }
+        var head = fmt.substring(0, at);
+        var tail = fmt.substring(at + 1, fmt.length());
+        var a = head != null ? head : "";
+        var b = tail != null ? tail : "";
+        var first = b.length() > 0 ? b.substring(0, 1) : null;
+        var last = a.length() > 0 ? a.substring(a.length() - 1, a.length()) : null;
+        if (first != null && first.equals(" ")) {
+            var restB = b.substring(1, b.length());
+            b = restB != null ? restB : "";
+        } else if (last != null && last.equals(" ")) {
+            var restA = a.substring(0, a.length() - 1);
+            a = restA != null ? restA : "";
+        }
+        return a + b;
     }
 
     private function menuItem(id as Number) as WatchUi.MenuItem {
@@ -1289,6 +1614,10 @@ class Session {
         var sub = null;
         if (id == MenuModel.I_UNDO) {
             label = txt.undoLast;
+        } else if (id == MenuModel.I_ALREADY_DONE) {
+            label = fillSetNo(txt.alreadyDoneFmt, setNo);
+        } else if (id == MenuModel.I_CANCEL_SET) {
+            label = fillSetNo(txt.cancelSetFmt, setNo);
         } else if (id == MenuModel.I_END_REST) {
             label = txt.endRest;
         } else if (id == MenuModel.I_PAUSE) {
@@ -1303,13 +1632,33 @@ class Session {
         return new WatchUi.MenuItem(label, sub, id, null);
     }
 
-    // What START does now, for its hint beside the START button: "" outside a workout,
-    // while "Logged" waits for the phone, and under the first-run hint (which names START).
+    // The menu's set items (D38), checked again now: the menu may have stayed open while the
+    // phone moved on, and an item about another set or phase must not act ("Not now").
+    function menuAction(id as Number) as Void {
+        var now = System.getTimer();
+        _rec.pressed(now); // no heart-rate batch in the way of what it sends
+        var sk = stepKey;
+        var same = isActive() && phase == _menuPh && sk == _menuSk;
+        if (pendingUndo(now) && (id == MenuModel.I_ALREADY_DONE || id == MenuModel.I_CANCEL_SET)) {
+            undoWaits(now);
+        } else if (id == MenuModel.I_ALREADY_DONE && same && sk != null
+                && (phase == Proto.PH_READY || phase == Proto.PH_REST)) {
+            doneSet(now);
+        } else if (id == MenuModel.I_CANCEL_SET && same && phase == Proto.PH_WORKING) {
+            undo(); // in a set the newest change on the phone is its start
+        } else {
+            refuse(txt.notNow, now);
+        }
+        redraw(now);
+    }
+
+    // What START does now, for its hint beside the START button: "" outside a workout and under
+    // the first-run hint (which names START). MainView dims it while startHintDim().
     function startHint(now as Number) as String {
         if (!isActive() || justLogged() || hintShown()) {
             return "";
         }
-        var l = MenuModel.startLabel(phase, overtime(now), setsDone, oneTap, autoPace, paused);
+        var l = MenuModel.startLabel(phase, overtime(now), oneTap, autoPace, paused);
         if (l == MenuModel.L_START) {
             return txt.startStart;
         }

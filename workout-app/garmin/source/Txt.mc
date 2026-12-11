@@ -55,6 +55,16 @@ class Txt {
     var switchSide as String;
     var lastHold as String;
     var paused as String;
+    // Decision D38: the menu's set items and the press feedback.
+    var alreadyDoneFmt as String; // "#" stands for the set number
+    var cancelSetFmt as String;
+    var notNow as String;
+    var undoing as String;    // an undo waits for the phone
+    var undone as String;
+    var notUndone as String;
+    var phoneFmt as String;   // "#" stands for what the phone shows: the phone's state won
+    var setDoneFmt as String; // "#" stands for the set number
+    var nextSet as String;    // the rest after a done, before the phone's state names the set
     var rtl as Boolean; // the strings read right to left (Hebrew)
 
     function initialize() {
@@ -107,6 +117,15 @@ class Txt {
         switchSide = WatchUi.loadResource(Rez.Strings.SwitchSide) as String;
         lastHold = WatchUi.loadResource(Rez.Strings.LastHold) as String;
         paused = WatchUi.loadResource(Rez.Strings.Paused) as String;
+        alreadyDoneFmt = WatchUi.loadResource(Rez.Strings.AlreadyDoneFmt) as String;
+        cancelSetFmt = WatchUi.loadResource(Rez.Strings.CancelSetFmt) as String;
+        notNow = WatchUi.loadResource(Rez.Strings.NotNow) as String;
+        undoing = WatchUi.loadResource(Rez.Strings.Undoing) as String;
+        undone = WatchUi.loadResource(Rez.Strings.Undone) as String;
+        notUndone = WatchUi.loadResource(Rez.Strings.NotUndone) as String;
+        phoneFmt = WatchUi.loadResource(Rez.Strings.PhoneFmt) as String;
+        setDoneFmt = WatchUi.loadResource(Rez.Strings.SetDoneFmt) as String;
+        nextSet = WatchUi.loadResource(Rez.Strings.NextSet) as String;
         rtl = (WatchUi.loadResource(Rez.Strings.Rtl) as String).equals("1");
     }
 }

@@ -40,9 +40,9 @@
     <string id="Pr">PR</string>
     <string id="UndoLast">Undo last set</string>
     <string id="UndoHint">Undo: hold BACK</string>
-    <string id="HintStart">START = set done</string>
-    <string id="HintLap">LAP = start / end set</string>
-    <string id="HintBack">Hold BACK = undo</string>
+    <string id="HintStart">START = start / done</string>
+    <string id="HintLap">LAP = start / done</string>
+    <string id="HintBack">Hold BACK = menu</string>
     <string id="ConfirmExit">Exit? The recording so far is saved</string>
 
     <!-- What START does now, beside the START button (at most 8 characters), and the menu
@@ -62,4 +62,16 @@
     <string id="SwitchSide">Switch</string>
     <string id="LastHold">Last hold</string>
     <string id="Paused">Paused</string>
+
+    <!-- D38: START starts the set, START again is done; the one-press log is a menu item.
+         "#" stands for the set number. -->
+    <string id="AlreadyDoneFmt">Set # already done</string>
+    <string id="CancelSetFmt">Cancel set #</string>
+    <string id="NotNow">Not now</string>
+    <string id="Undoing">Undoing...</string>
+    <string id="Undone">Undone</string>
+    <string id="NotUndone">Not undone</string>
+    <string id="PhoneFmt">Phone: #</string>
+    <string id="SetDoneFmt">Set # done</string>
+    <string id="NextSet">Next set</string>
 </strings>

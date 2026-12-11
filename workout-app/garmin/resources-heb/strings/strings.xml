@@ -38,9 +38,9 @@
     <string id="Pr">שיא</string>
     <string id="UndoLast">ביטול סט אחרון</string>
     <string id="UndoHint">ביטול: החזקת BACK</string>
-    <string id="HintStart">START = סט בוצע</string>
-    <string id="HintLap">LAP = התחלה / סיום סט</string>
-    <string id="HintBack">החזקת BACK = ביטול</string>
+    <string id="HintStart">START = התחלה / בוצע</string>
+    <string id="HintLap">LAP = התחלה / בוצע</string>
+    <string id="HintBack">החזקת BACK = תפריט</string>
     <string id="ConfirmExit">לצאת? ההקלטה עד עכשיו נשמרת</string>
 
     <string id="StartStart">התחלה</string>
@@ -57,6 +57,16 @@
     <string id="SwitchSide">החלפת צד</string>
     <string id="LastHold">החזקה אחרונה</string>
     <string id="Paused">בהשהיה</string>
+
+    <string id="AlreadyDoneFmt">סט # כבר בוצע</string>
+    <string id="CancelSetFmt">ביטול סט #</string>
+    <string id="NotNow">לא עכשיו</string>
+    <string id="Undoing">ביטול...</string>
+    <string id="Undone">בוטל</string>
+    <string id="NotUndone">לא בוטל</string>
+    <string id="PhoneFmt">בטלפון: #</string>
+    <string id="SetDoneFmt">סט # בוצע</string>
+    <string id="NextSet">הסט הבא</string>
 
     <!-- FIT labels (resources/fit_contributions): the English ASCII values, never translated (V3-SPEC §5.6). -->
     <string id="FitExercise">Exercise</string>

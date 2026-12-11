@@ -3,8 +3,10 @@ import Toybox.System;
 import Toybox.WatchUi;
 
 // The menu (hold UP, hold BACK, or touch and hold); its items are MenuModel.items, in
-// that order: Undo last set / End rest / Pause or Resume / End workout (asks first) / Exit
-// app (asks first while the watch records).
+// that order: Undo last set / Set N already done / Cancel set N / End rest / Pause or Resume /
+// End workout (asks first) / Exit app (asks first while the watch records). The two set items
+// go through Session.menuAction, which checks them again: the menu may have stayed open while
+// the phone moved on.
 class MenuDelegate extends WatchUi.Menu2InputDelegate {
     private var _s as Session;
 
@@ -22,6 +24,9 @@ class MenuDelegate extends WatchUi.Menu2InputDelegate {
         if (id == MenuModel.I_UNDO) {
             WatchUi.popView(WatchUi.SLIDE_DOWN);
             _s.undo();
+        } else if (id == MenuModel.I_ALREADY_DONE || id == MenuModel.I_CANCEL_SET) {
+            WatchUi.popView(WatchUi.SLIDE_DOWN);
+            _s.menuAction(id);
         } else if (id == MenuModel.I_END_REST) {
             WatchUi.popView(WatchUi.SLIDE_DOWN);
             _s.endRest();
