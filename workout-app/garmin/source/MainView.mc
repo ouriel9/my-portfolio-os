@@ -1033,7 +1033,7 @@ class MainView extends WatchUi.View {
         var sel = Modal.sel < n ? Modal.sel : 0;
         var selId = n > 0 ? ids[sel] : MenuModel.I_BACK;
         if (s.isActive() && (selId == MenuModel.I_EXIT_ON || selId == MenuModel.I_EXIT_REC)) {
-            Ui.textRow(dc, y(0.165), _r, t.goesOn, _fCap, Ui.INK3, _rtl, true); // what Exit leaves running
+            Ui.textRow(dc, y(0.165), _r, t.exitNote, _fCap, Ui.INK3, _rtl, true); // what Exit leaves running
         } else {
             context(dc, screen, now, false);
         }

@@ -122,21 +122,23 @@ module Ui {
     }
 
     // The free stretch [lo, hi] of a band top..bottom: the circle of radius r, PAD in from
-    // both ends, and clear of every keep-out box the band crosses.
+    // both ends, and a clear gap (D/32, at least PAD) from every keep-out box the band
+    // crosses: at PAD alone a row next to the menu sign read as one word with it.
     function spanOf(dc as Graphics.Dc, top as Number, bottom as Number, r as Number) as Array<Number> {
         var cx = dc.getWidth() / 2;
         var w = room(dc.getHeight() / 2, r, top, bottom);
         var lo = cx - w / 2;
         var hi = cx + w / 2;
+        var kp = maxN(PAD, dc.getHeight() / 32);
         for (var i = 0; i < _keepOut.size(); i++) {
             var b = _keepOut[i];
             if (b[1] < bottom && b[3] > top) {
                 if (b[0] + b[2] < 2 * cx) {
-                    if (b[2] + PAD > lo) {
-                        lo = b[2] + PAD;
+                    if (b[2] + kp > lo) {
+                        lo = b[2] + kp;
                     }
-                } else if (b[0] - PAD < hi) {
-                    hi = b[0] - PAD;
+                } else if (b[0] - kp < hi) {
+                    hi = b[0] - kp;
                 }
             }
         }
@@ -569,7 +571,7 @@ module Ui {
             return maxN(2, dc.getHeight() / 150);
         }
         if (a == T_TIMES || b == T_TIMES) {
-            return inkH(dc, nf) / 4;
+            return maxN(inkH(dc, nf) / 4, dc.getHeight() / 45);
         }
         if (b == T_CHEV || a == T_CHEV) {
             return maxN(inkH(dc, nf) * 15 / 100, dc.getHeight() / 70);

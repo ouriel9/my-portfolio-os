@@ -45,6 +45,7 @@ class Txt {
     var pause as String;
     var resume as String;
     var goesOn as String;
+    var exitNote as String; // the drawn menu's line above Exit app: short enough for one line
     var left as String;       // stretch auto pace: the side of the hold
     var right as String;
     var switchSide as String;
@@ -132,6 +133,7 @@ class Txt {
         pause = WatchUi.loadResource(Rez.Strings.Pause) as String;
         resume = WatchUi.loadResource(Rez.Strings.Resume) as String;
         goesOn = WatchUi.loadResource(Rez.Strings.GoesOn) as String;
+        exitNote = WatchUi.loadResource(Rez.Strings.ExitNote) as String;
         left = WatchUi.loadResource(Rez.Strings.Left) as String;
         right = WatchUi.loadResource(Rez.Strings.Right) as String;
         switchSide = WatchUi.loadResource(Rez.Strings.SwitchSide) as String;
