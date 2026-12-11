@@ -113,10 +113,12 @@ class GalleryCal extends WatchUi.View {
         if (!_told) {
             _told = true;
             var fonts = [Graphics.FONT_XTINY, Graphics.FONT_TINY, Graphics.FONT_SMALL, Graphics.FONT_MEDIUM,
-                Graphics.FONT_LARGE] as Array<Graphics.FontDefinition>;
+                Graphics.FONT_LARGE, Graphics.FONT_NUMBER_MILD, Graphics.FONT_NUMBER_MEDIUM,
+                Graphics.FONT_NUMBER_HOT, Graphics.FONT_NUMBER_THAI_HOT] as Array<Graphics.FontDefinition>;
             for (var i = 0; i < fonts.size(); i++) {
                 System.println("FONT " + i.toString() + " height " + dc.getFontHeight(fonts[i]).toString()
-                    + " width " + dc.getTextWidthInPixels("Set 1 · 80×8", fonts[i]).toString());
+                    + " ascent " + Graphics.getFontAscent(fonts[i]).toString()
+                    + " width " + dc.getTextWidthInPixels(i < 5 ? "Set 1 · 80×8" : "1:23", fonts[i]).toString());
             }
         }
     }
@@ -229,7 +231,6 @@ class GallerySteps {
             endRecording();
             System.println("GALLERY END");
             System.exit();
-            return;
         }
         _name = _steps[_i];
         _i += 1;
