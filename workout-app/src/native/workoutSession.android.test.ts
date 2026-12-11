@@ -458,10 +458,12 @@ describe('watch protocol keys (contract §7)', () => {
     const open = Number(code(garminJava).match(/WATCH_APP_OPEN_MS = ([\d_]+)L;/)?.[1].replace(/_/g, ''))
     expect(alive).toBeGreaterThan(0)
     expect(open).toBeGreaterThanOrEqual(2 * alive)
-    // Every valid message marks it open, except 'bye' (the watch app closing), which ends it at once.
+    // Every valid message marks it open, except 'bye' (the watch app closing), which ends it at once,
+    // and tennis traffic (tennis design §5.4): during a match the watch shows tennis, not the workout.
     expect(code(garminJava)).toMatch(
-      /WorkoutWatch\.parse\(raw\);\s*if \(m == null\) return;\s*if \(m\.isBye\(\)\) \{\s*watchHeardAt = 0L;\s*return;\s*\}\s*watchHeardAt = SystemClock/,
+      /WorkoutWatch\.parse\(raw\);\s*if \(m == null\) return;\s*if \(m\.isBye\(\)\) \{\s*watchHeardAt = 0L;\s*return;\s*\}\s*if \(showsWorkout\(m\)\) watchHeardAt = SystemClock/,
     )
+    expect(code(garminJava)).toMatch(/static boolean showsWorkout\(WorkoutWatch\.Message m\) \{\s*if \(m == null \|\| m\.isTennis\(\) \|\| m\.tennisOnTop\) return false;/)
   })
 
   it('reads the held time of a timed set from the snapshot', () => {
