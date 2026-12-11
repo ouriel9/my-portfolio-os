@@ -1831,7 +1831,7 @@ class Session {
 
     function hello(now as Number) as Void {
         _lastHelloAt = now;
-        _link.send(Proto.hello());
+        _link.send(Proto.hello(0));
     }
 
     private function sendCmd(c as String, v as Number or Null) as Void {

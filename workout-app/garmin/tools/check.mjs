@@ -28,7 +28,8 @@
 //      in one function only, which saves or discards right after it; the recorder's
 //      string literals and the FIT labels are ASCII (no Hebrew into FIT); the FIT field
 //      ids are the frozen ones, in the recorder and in fit_contributions alike, with
-//      unique ids and sort orders and labels that exist; the labels are not translated.
+//      unique ids and sort orders and labels that exist; the labels are not translated;
+//      no heart-rate batch while a sync v4 press waits for the phone (Link.cmdWaits).
 //   8. The button map (V3-WORKOUT-UX §2.8) and the menu (owner directive 2):
 //      tools/button-map.test.mjs runs every cell of source/ButtonMap.mc and
 //      tools/menu-model.test.mjs every menu row and START label of source/MenuModel.mc;
@@ -632,6 +633,11 @@ const ascii = (t) => /^[\x20-\x7e]*$/.test(t)
     }
     const name = text.match(/const NAME = "([^"]*)";/)
     if (!name || name[1] !== 'Spotter') err(rel(file), 'the FIT session name (const NAME) must be "Spotter"')
+    // Sync v4 (design §6.6): no heart-rate batch in the way of a press waiting for the phone.
+    const sb = code.search(/\bfunction\s+sendBatch\s*\(/)
+    if (sb < 0 || !/\b_link\.cmdWaits\b/.test(code.slice(sb, code.indexOf('return;', sb)))) {
+      err(rel(file), 'sendBatch(): its first guard must hold the batch while Link.cmdWaits (a sync v4 press waits for the phone)')
+    }
     const ids = Object.fromEntries([...code.matchAll(/\bconst\s+(F_\w+)\s*=\s*(\d+)\s*;/g)].map((m) => [m[1], Number(m[2])]))
     const used = Object.values(ids).sort((a, b) => a - b)
     const frozen = Object.keys(FROZEN_FIT_FIELDS).map(Number)
