@@ -335,6 +335,13 @@ t.test('v4: "Cancel set" is undo x "s"; presses wait for its answer; "Undone"', 
   t.eq('the answer', [x.toast(), x.s.pendingUndo(x.env.now), x.vibs()], ['Undone', false, ['nope', 'tap']])
 })
 
+t.test('v4: "Undo last set" in DONE is undo sk -1 (the phone binds it to the last logged set)', () => {
+  const x = v4sim()
+  x.state(v4(x, { ...working(), ph: 'done', sd: 2, ps: null })).clear()
+  x.s.undo()
+  t.eq('sent', [lastCs(x), x.toast()], [['1:undo:-1:l'], 'Undoing...'])
+})
+
 t.test('v4: an undo the phone defers: presses wait 10 s at most, then go on', () => {
   const x = v4sim()
   x.state(v4(x, rest({ ps: pn(x) - 20_000, re: pn(x) + 100_000, nn: NN3 }))).clear()
@@ -388,10 +395,141 @@ t.test('v4: presses kept for another plan (sid) are dropped', () => {
 t.test('v4: back to a phone without cy: the legacy path, presses pending dropped', () => {
   const x = inWorking()
   x.press('B_START')
-  x.wait(500).state(working({ rv: 20, el: 25 })) // no cy
+  x.wait(500).state(working({ rv: 20, el: 25 })) // no cy: maybe a v4 phone that lost this watch's level
+  t.eq('first kept', [x.s._v4, x.s._pend.length, x.s.phase], [true, 1, x.P.PH_REST])
+  x.wait(10_000).state(working({ rv: 21, el: 35 })) // still none 10 s later: a phone before sync v4
   t.eq('legacy', [x.s._v4, x.s._pend.length, x.s.phase], [false, 0, x.P.PH_WORKING])
   x.wait(3000).clear().press('B_START')
   t.eq('a legacy log', x.sentCmds(), ['log:1'])
+})
+
+// A v4 phone whose process restarted forgets each watch's level (GarminLink.Levels lives in memory)
+// and sends its first state without the v4 keys, before this watch's next message names its run
+// (ws). The presses the phone has not acknowledged must survive it (design §9 F13, T7).
+t.test('v4: one state without cy (a restarted phone) keeps the presses and sends them again', () => {
+  const x = inWorking()
+  x.press('B_START') // done: the REST nn previews
+  x.wait(500).clear()
+  x.state(working({ rv: 3, el: 25 })) // the phone, restarted: no cy, no ack
+  t.eq('the presses stay, the screen too', [x.s._v4, x.s._pend.length, x.s.phase, x.s.setNo, x.vibs()], [true, 1, x.P.PH_REST, 3, []])
+  t.eq('the list goes again at once (its ws tells the phone the level)', lastCs(x), ['1:log:1'])
+  x.wait(400).state(v4(x, rest({ sk: 2, sn: 3, gn: 2, sd: 2, ps: pn(x) - 900, re: pn(x) + 89_100, rv: 4 }), 1))
+  t.eq('the phone applied it: acknowledged, no buzz', [x.s._pend.length, x.s.phase, x.s.setNo, x.vibs()], [0, x.P.PH_REST, 3, []])
+  // A v4 state in between starts the wait again: a second restart later keeps the presses too.
+  x.wait(11_000).press('B_START')
+  x.wait(300).state(rest({ rv: 5, sk: 2, sn: 3, gn: 2, el: 40 }))
+  t.eq('a later restart: kept again', [x.s._v4, x.s._pend.length], [true, 1])
+})
+
+t.test('v4: without presses pending, a state without cy is the legacy path at once, and a hello asks again', () => {
+  const x = inWorking()
+  x.state(working({ rv: 3, el: 25 }))
+  t.eq('legacy', [x.s._v4, x.s.phase], [false, x.P.PH_WORKING])
+  t.eq('a hello (it names the run)', x.sentTypes().filter((y) => y === 'hello').length, 1)
+})
+
+t.test('v4: leaving v4 ends the heart-rate gate (Link.cmdWaits)', () => {
+  const x = inWorking()
+  x.press('B_START') // done
+  x.wait(250)
+  t.eq('a press waits: no batch', x.link.cmdWaits, true)
+  x.wait(250).state(working({ rv: 20, el: 25 })) // no cy (kept 10 s)
+  x.wait(9_000).press('B_START') // start set 3 on the predicted REST: a young press
+  x.wait(1_100).state(working({ rv: 21, el: 35 })) // still no cy: a phone before sync v4
+  x.wait(250)
+  t.eq('legacy, and the batches go again', [x.s._v4, x.link.cmdWaits], [false, false])
+})
+
+t.test('v4: syncP survives an exit before the phone answered (a second restart)', () => {
+  const y = makeSim({ tx: 'ok' })
+  const kept = [WS, 2, 's1', [[1, 2, 1, 0, 64_000, 0, 4_000_000]]]
+  y.env.storage.syncP = JSON.parse(JSON.stringify(kept))
+  const s2 = new y.s.constructor()
+  s2.start()
+  y.env.now += 3000
+  s2.onTick()
+  s2.stop() // no state came: the phone is still away
+  t.eq('still stored', y.env.storage.syncP, kept)
+})
+
+t.test('v4: End workout waits until the phone has every press (it would end the plan first)', () => {
+  const x = v4sim()
+  x.state(v4(x, working({ ps: pn(x) - 20_000, nn: { ph: 'done' } }))).clear()
+  x.press('B_START') // the last set done: DONE at once
+  t.eq('DONE', [x.s.phase, lastCs(x)], [x.P.PH_DONE, ['1:log:1']])
+  x.s.endWorkout()
+  t.eq('end waits for the acknowledgement; the list goes again', [x.sentCmds().filter((c) => c === 'end'), lastCs(x)], [[], ['1:log:1']])
+  x.wait(600).state(v4(x, { ...working(), ph: 'done', sd: 2, ps: null, rv: 12 }, 1))
+  t.eq('acknowledged: end goes now', x.sentCmds().filter((c) => c === 'end'), ['end'])
+  x.wait(2000).state(v4(x, { ...working(), ph: 'done', sd: 2, rv: 13 }, 1))
+  t.eq('once', x.sentCmds().filter((c) => c === 'end'), ['end'])
+})
+
+t.test('v4: End workout waiting, then a phone without sync v4: the presses are lost, the end still goes', () => {
+  const x = v4sim()
+  x.state(v4(x, working({ ps: pn(x) - 20_000, nn: { ph: 'done' } }))).clear()
+  x.press('B_START')
+  x.s.endWorkout()
+  x.wait(500).state(working({ ph: 'done', rv: 20 }))
+  t.eq('first state without cy: still waiting', x.sentCmds().filter((c) => c === 'end'), [])
+  x.wait(10_000).state(working({ ph: 'done', rv: 21 }))
+  t.eq('legacy: end', [x.s._v4, x.sentCmds().filter((c) => c === 'end')], [false, ['end']])
+})
+
+t.test('v4: End workout with nothing pending goes at once', () => {
+  const x = inWorking()
+  x.s.endWorkout()
+  t.eq('end', x.sentCmds(), ['end'])
+})
+
+t.test('v4: End workout waiting for presses of a plan the phone replaced: no end for the new plan', () => {
+  const x = v4sim()
+  x.state(v4(x, working({ ps: pn(x) - 20_000, nn: { ph: 'done' } }))).clear()
+  x.press('B_START')
+  x.s.endWorkout()
+  x.wait(600).state(v4(x, ready({ sid: 's2', ps: pn(x) - 1000, rv: 30 }), 0, { aw: WS + 5 }))
+  x.wait(600).state(v4(x, ready({ sid: 's2', ps: pn(x) - 1600, rv: 31 }), 1))
+  t.eq('no end', x.sentCmds().filter((c) => c === 'end'), [])
+})
+
+// Offline beyond one cycle (no `nn`): the degraded REST knows no set (sk -1), and the phone takes
+// an entry with sk -1 only as a start, a done in WORKING, or the undo in DONE (V3-CONTRACTS §15.4).
+// A reps edit, End rest or an undo there would go out and be dropped by the phone: refused at once.
+t.test('v4: the degraded REST refuses what the phone could not bind (reps, End rest, undo)', () => {
+  const x = v4sim()
+  x.state(v4(x, working({ ps: pn(x) - 20_000 }))).clear() // no nn
+  x.press('B_START') // done: the degraded REST
+  t.eq('degraded', [x.s.phase, x.s.restKnown(), x.s.stepKey], [x.P.PH_REST, false, null])
+  x.wait(2100).clear()
+  x.press('B_UP')
+  t.eq('UP: refused, nothing sent', [x.vibs(), cmds(x).length, x.s.reps, x.toast()], [['nope'], 0, 8, 'Not now'])
+  x.clear().s.endRest()
+  t.eq('End rest: refused', [x.vibs(), cmds(x).length], [['nope'], 0])
+  x.clear().s.undo()
+  t.eq('Undo: refused, not "Undoing..."', [x.vibs(), cmds(x).length, x.s.pendingUndo(x.env.now)], [['nope'], 0, false])
+  x.clear().press('B_START') // a start still goes, for "the cursor"
+  t.eq('START: sk -1', [x.vibs(), lastCs(x)], [['start'], ['1:log:1', '2:start:-1']])
+  x.menu() // the menu opened on this set, then "Cancel set"
+  x.clear().s.menuAction(x.MenuModel.I_CANCEL_SET)
+  t.eq('Cancel set on "the cursor": refused', [x.vibs(), cmds(x).length], [['nope'], 0])
+  x.wait(3100).clear().press('B_START') // a done still goes
+  t.eq('done: sk -1', [x.vibs(), lastCs(x)], [['done'], ['1:log:1', '2:start:-1', '3:log:-1']])
+})
+
+// A state the phone malformed must not crash the watch (Monkey C throws on arithmetic with a
+// String): only the record's text keys keep text, and only `nn` may be a dictionary.
+t.test('v4: a malformed state keeps numbers numbers', () => {
+  const x = v4sim()
+  x.state(v4(x, working({ ps: 'x', re: '5', sd: '1', nn: { rl: '90', sk: 2, ph: 'done' }, sk: { a: 1 } })))
+  const d = x.s._disp
+  const text = ['ex', 'w', 'nx', 'mm']
+  const bad = Object.entries(d).filter(([k, v]) => !text.includes(k) && k !== 'nn' && typeof v !== 'number')
+  t.eq('no text or dictionary where a number belongs', bad, [])
+  t.eq('nor in nn', d.nn, { sk: 2, ph: x.P.PH_DONE })
+  x.state(v4(x, working({ ps: pn(x) - 20_000, nn: 'oops', rv: 12 })))
+  t.eq('an nn that is no dictionary is none', x.s._disp.nn, undefined)
+  x.wait(4000).clear().press('B_START')
+  t.eq('done still works', [x.vibs(), x.s.phase], [['done'], x.P.PH_REST])
 })
 
 t.test('v4: End rest is skip {sk}; GO at once, no rest-end buzz', () => {

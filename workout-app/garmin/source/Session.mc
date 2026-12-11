@@ -507,11 +507,29 @@ class Session {
             return;
         }
         if (_v4 || _restored) {
-            // A phone without sync v4 (design §6.8): presses pending for a v4 one are dropped.
+            // No `cy`. A v4 phone that restarted has forgotten this watch's level and strips the v4
+            // keys until a message names this run (ws): presses still pending stay, and their list
+            // goes again now (it carries ws), for up to LEGACY_WAIT_MS. Past that it is a phone
+            // without sync v4 (design §6.8): the presses are dropped, and a hello asks once more.
+            var at = _noCyAt;
+            if (at == null) {
+                _noCyAt = now;
+                at = now;
+            }
+            if (_pend.size() > 0 && now - at < LEGACY_WAIT_MS) {
+                _lastMsgAt = now;
+                sendV4(now, false);
+                return;
+            }
             _v4 = false;
             _restored = false;
             _pend = Sync.clear(_sync);
             syncSave();
+            hello(now);
+            if (_endQ > 0) {
+                _endQ = 0; // the phone lost those presses; End workout still goes
+                sendCmd("end", null);
+            }
         }
         var ts = Proto.num(d["ts"], 0);
         // Older than what is shown (a replayed mailbox message): skip it, unless
@@ -874,6 +892,7 @@ class Session {
     // 3.0.1 phone) keeps the legacy path above (expectation guard, degraded rest).
 
     const SYNC_LATE_MS = 5000;   // a press the phone has not acknowledged this long: the hollow dot
+    const LEGACY_WAIT_MS = 10000; // states without `cy` this long, presses pending: a phone before v4
     const FB_NONE = 0;           // the haptic of an accepted press
     const FB_START = 1;
     const FB_DONE = 2;
@@ -889,6 +908,8 @@ class Session {
     private var _sid as String = "";         // the plan of the last state (and of the presses)
     private var _restored as Boolean = false; // presses from the last run, waiting for a state
     private var _late as Boolean = false;    // syncLate() as last drawn
+    private var _noCyAt as Number or Null = null; // the first state without `cy` since the last v4 one
+    private var _endQ as Number = 0;         // End workout waits for the presses up to this q (0: none)
 
     // At start: this run's ws, or the last run's with the presses it could not send (syncP).
     private function syncInit(now as Number) as Void {
@@ -914,7 +935,7 @@ class Session {
     // §6.3); a crash loses them (the phone keeps what arrived, the recording its laps).
     private function syncSave() as Void {
         try {
-            if (_v4 && _pend.size() > 0) {
+            if ((_v4 || _restored) && _pend.size() > 0) {
                 Application.Storage.setValue("syncP", [_ws, _sync[Sync.S_NEXT_Q], _sid, _pend]);
             } else {
                 Application.Storage.deleteValue("syncP");
@@ -950,6 +971,7 @@ class Session {
 
     // Every tick: the clock's slew, the resend, the undo's 10 s, the late dot, the batch gate.
     private function syncTick(now as Number) as Void {
+        _link.cmdWaits = _v4 && syncBusy(now); // also ends with the v4 path
         if (!_v4) {
             return;
         }
@@ -960,7 +982,6 @@ class Session {
         if (Sync.undoExpired(_sync, now)) {
             showToast(txt.undoWaits, now); // the entry stays pending; the phone's state shows it
         }
-        _link.cmdWaits = syncBusy(now);
         var late = syncLate(now);
         if (late != _late) {
             _late = late;
@@ -983,6 +1004,12 @@ class Session {
     // shown at once, felt (`fb`), then sent. False when refused.
     private function entry(c as Number, sk as Number, v as Number, x as Number, fb as Number,
             now as Number) as Boolean {
+        // Without a set (sk -1, the degraded REST) the phone takes only a start, a done, or the
+        // undo in DONE (V3-CONTRACTS §15.4): anything else would be dropped there.
+        if (sk < 0 && c != Sync.C_START && c != Sync.C_LOG && (c != Sync.C_UNDO || phase != Proto.PH_DONE)) {
+            refuse(txt.notNow, now);
+            return false;
+        }
         // An unknown clock (no state with `tp` yet) has no time to guard with.
         var pn = Clock.known(_clock) ? Clock.phoneNow(_clock, now) : 0x7FFFFFFF;
         var g = Cycle.guard(_disp, c, pn, Sync.undoBusy(_sync, now));
@@ -1061,11 +1088,13 @@ class Session {
                     o[k] = Proto.phase(v);
                 } else if (k.equals("k")) {
                     o[k] = v.equals(Proto.K_TIME) ? 1 : 0;
-                } else {
+                } else if (k.equals("ex") || k.equals("w") || k.equals("nx") || k.equals("mm")) {
                     o[k] = v;
-                }
+                } // else malformed: a String where a Number belongs would throw in arithmetic
             } else if (v instanceof Lang.Dictionary) {
-                o[k] = record(v, NN_REC);
+                if (k.equals("nn")) {
+                    o[k] = record(v, NN_REC);
+                }
             } else {
                 var n = Proto.numOrNull(v);
                 if (n != null) {
@@ -1078,6 +1107,7 @@ class Session {
 
     // A state from a sync v4 phone (design §8).
     private function applyV4(d as Dictionary, now as Number) as Void {
+        _noCyAt = null;
         var ts = Proto.num(d["ts"], 0);
         var late = lateBy(ts, now);
         var ageMs = late * 1000;
@@ -1088,6 +1118,7 @@ class Session {
             _sid = sid;
             _clock = Clock.make();
             _pend = Sync.clear(_sync);
+            _endQ = 0; // End workout was for that plan
         }
         // 2. Older than the last state: it crossed a newer one on the way (§9 F3).
         var tp = Proto.numOrNull(d["tp"]);
@@ -1109,6 +1140,10 @@ class Session {
         var resolved = Sync.undoAck(_sync, aw, aq, Proto.num(d["ad"], -1));
         var n = _pend.size();
         _pend = Sync.ack(_sync, _pend, aw, aq, now);
+        if (_endQ > 0 && (_pend.size() == 0 || _pend[0][Sync.E_Q] > _endQ)) {
+            _endQ = 0;
+            sendCmd("end", null); // the phone has every press made before End workout
+        }
         if (_restored && _pend.size() == 0) {
             _restored = false;
             syncSave();
@@ -1955,6 +1990,13 @@ class Session {
             return;
         }
         var now = System.getTimer();
+        if (_v4 && _pend.size() > 0) {
+            // `end` would overtake them and the phone would refuse them on an ended plan: it goes
+            // once a state acknowledges the last of them (applyV4).
+            _endQ = _sync[Sync.S_NEXT_Q] - 1;
+            sendV4(now, true);
+            return;
+        }
         if (!_link.hasRoom()) {
             refuse(txt.noPhone, now); // the presses waiting for the phone fill the queue
             return;
