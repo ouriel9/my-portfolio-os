@@ -198,6 +198,7 @@ class Session {
         _rec = new Recorder(_link);
         _timer = new Timer.Timer();
         var now = System.getTimer();
+        syncInit(now);
         _startedAt = now;
         _lastUndoAt = now - 10000;
         _lastHelloAt = now - HELLO_RETRY_MS;
@@ -217,6 +218,7 @@ class Session {
     // The app is closing: the recording so far is saved first (V3-SPEC §7.1).
     function stop() as Void {
         _rec.appStopping();
+        syncSave();
         _timer.stop();
         Communications.registerForPhoneAppMessages(null);
     }
@@ -246,6 +248,10 @@ class Session {
 
     // Seconds into the current phase (set timer in WORKING).
     function elapsed(now as Number) as Number {
+        if (_v4) {
+            var ps = _disp["ps"];
+            return ps != null ? Clock.elapsedS(ps as Number, phoneMs(now)) : 0;
+        }
         return _el0 + (countNow(now) - _cntAt) / 1000;
     }
 
@@ -257,6 +263,10 @@ class Session {
 
     // Milliseconds into the hold (auto pace).
     function elapsedMs(now as Number) as Number {
+        if (_v4) {
+            var ps = _disp["ps"];
+            return ps != null ? phoneMs(now) - ps : 0;
+        }
         return _el0 * 1000 + (countNow(now) - _cntAt);
     }
 
@@ -266,6 +276,10 @@ class Session {
 
     // Rest left in ms (negative = overtime), or null outside rest.
     function rlMs(now as Number) as Number or Null {
+        if (_v4) {
+            var re = _disp["re"];
+            return re != null ? Clock.leftMs(re as Number, phoneMs(now)) : null;
+        }
         var rl = _rl0;
         if (rl != null) {
             return rl * 1000 - (countNow(now) - _cntAt);
@@ -373,6 +387,9 @@ class Session {
 
     // An undo waits for the phone's answer: "Undoing...", and cycle presses buzz "nope".
     function pendingUndo(now as Number) as Boolean {
+        if (_v4) {
+            return Sync.undoBusy(_sync, now);
+        }
         var u = _undoUntil;
         return u != null && now - u < 0;
     }
@@ -485,6 +502,17 @@ class Session {
     }
 
     private function applyState(d as Dictionary, now as Number) as Void {
+        if (Proto.num(d["cy"], 0) >= 1) {
+            applyV4(d, now);
+            return;
+        }
+        if (_v4 || _restored) {
+            // A phone without sync v4 (design §6.8): presses pending for a v4 one are dropped.
+            _v4 = false;
+            _restored = false;
+            _pend = Sync.clear(_sync);
+            syncSave();
+        }
         var ts = Proto.num(d["ts"], 0);
         // Older than what is shown (a replayed mailbox message): skip it, unless
         // the phone clock clearly jumped back (not while the mailbox may still be
@@ -834,6 +862,359 @@ class Session {
         return age < 86400 ? age : 86400;
     }
 
+    // ---- Sync v4 --------------------------------------------------------------
+    // With a phone whose states carry `cy` (V3-CONTRACTS §15, D38; design §6, §8): every press
+    // the watch accepts becomes an entry of the pending list (Sync), shown at once (Cycle's
+    // prediction on the display record `_disp`) and sent with every entry not acknowledged yet
+    // (Protocol.cmdV4), again and again until a state acknowledges it (`aw` == this run's ws,
+    // `aq`). A state is the phone's truth with the pending presses replayed on top, so the screen
+    // never snaps back; the override buzz and "Phone: ..." come only when the phone acknowledged a
+    // start, done or "End rest" and still shows the cycle elsewhere. The timers read the phone's
+    // anchors (`ps`, `re`, `pu`, phone session ms) through the Clock. A state without `cy` (a
+    // 3.0.1 phone) keeps the legacy path above (expectation guard, degraded rest).
+
+    const SYNC_LATE_MS = 5000;   // a press the phone has not acknowledged this long: the hollow dot
+    const FB_NONE = 0;           // the haptic of an accepted press
+    const FB_START = 1;
+    const FB_DONE = 2;
+    const FB_TAP = 3;
+    const NN_REC = ["sk", "ex", "sn", "sc", "en", "w", "nr", "nx", "mm", "nd", "rl", "ph"] as Array<String>;
+
+    private var _v4 as Boolean = false;      // the last state had `cy`
+    private var _ws as Number = 0;           // this run of the app (restored with pending presses)
+    private var _sync as Array<Number> = [0] as Array<Number>; // Sync's state
+    private var _pend as Array<Array> = [] as Array<Array>;    // the presses not acknowledged yet
+    private var _clock as Array<Number> = [0] as Array<Number>; // the phone's session clock (Clock)
+    private var _disp as Dictionary = {};    // the display record (Cycle)
+    private var _sid as String = "";         // the plan of the last state (and of the presses)
+    private var _restored as Boolean = false; // presses from the last run, waiting for a state
+    private var _late as Boolean = false;    // syncLate() as last drawn
+
+    // At start: this run's ws, or the last run's with the presses it could not send (syncP).
+    private function syncInit(now as Number) as Void {
+        _clock = Clock.make();
+        _ws = Sync.wsOf(Time.now().value(), now);
+        var q = 1;
+        try {
+            var sp = Application.Storage.getValue("syncP");
+            if (sp instanceof Lang.Array && sp.size() == 4) {
+                _ws = sp[0] as Number;
+                q = sp[1] as Number;
+                _sid = sp[2] as String;
+                _pend = sp[3] as Array<Array>;
+                _restored = true;
+            }
+        } catch (e) {
+        }
+        _sync = Sync.make(_ws, q);
+        _link.ws = _ws;
+    }
+
+    // On leaving: the presses the phone has not acknowledged are kept for the next run (design
+    // §6.3); a crash loses them (the phone keeps what arrived, the recording its laps).
+    private function syncSave() as Void {
+        try {
+            if (_v4 && _pend.size() > 0) {
+                Application.Storage.setValue("syncP", [_ws, _sync[Sync.S_NEXT_Q], _sid, _pend]);
+            } else {
+                Application.Storage.deleteValue("syncP");
+            }
+        } catch (e) {
+        }
+    }
+
+    // A press has waited more than 5 s for the phone: MainView's hollow dot by the clock.
+    function syncLate(now as Number) as Boolean {
+        return _v4 && Sync.age(_pend, now) > SYNC_LATE_MS;
+    }
+
+    // A press waits for the phone's answer (10 s at most): no heart-rate batch in its way.
+    private function syncBusy(now as Number) as Boolean {
+        var a = Sync.age(_pend, now);
+        return a >= 0 && a <= Sync.UNDO_CAP_MS;
+    }
+
+    // The phone's session ms now, as the screen counts it; frozen at the pause.
+    private function phoneMs(now as Number) as Number {
+        var pu = _disp["pu"];
+        if (_disp["pz"] == 1 && pu != null) {
+            return pu as Number;
+        }
+        return Clock.phoneNow(_clock, now);
+    }
+
+    // The set the screen is about, -1 when it is not known (a degraded rest, design §6.4).
+    private function skShown() as Number {
+        return Proto.num(_disp["sk"], -1);
+    }
+
+    // Every tick: the clock's slew, the resend, the undo's 10 s, the late dot, the batch gate.
+    private function syncTick(now as Number) as Void {
+        if (!_v4) {
+            return;
+        }
+        Clock.slew(_clock, now);
+        if (Sync.due(_sync, _pend, now)) {
+            sendV4(now, false);
+        }
+        if (Sync.undoExpired(_sync, now)) {
+            showToast(txt.undoWaits, now); // the entry stays pending; the phone's state shows it
+        }
+        _link.cmdWaits = syncBusy(now);
+        var late = syncLate(now);
+        if (late != _late) {
+            _late = late;
+            _dirty = true;
+        }
+    }
+
+    // Every pending press, in one message (sent at once after a press, else when Sync says so).
+    private function sendV4(now as Number, press as Boolean) as Void {
+        if (_pend.size() == 0) {
+            return;
+        }
+        Sync.stamp(_pend, _clock);
+        _link.send(Proto.cmdV4(_ws, rev, _sid, _pend));
+        Sync.sent(_sync, now, press);
+    }
+
+    // A press as an entry (design §6.5): refused with nope while an undo waits for the phone, too
+    // soon after the last press on the screen (Cycle.guard) or with 16 presses pending; otherwise
+    // shown at once, felt (`fb`), then sent. False when refused.
+    private function entry(c as Number, sk as Number, v as Number, x as Number, fb as Number,
+            now as Number) as Boolean {
+        // An unknown clock (no state with `tp` yet) has no time to guard with.
+        var pn = Clock.known(_clock) ? Clock.phoneNow(_clock, now) : 0x7FFFFFFF;
+        var g = Cycle.guard(_disp, c, pn, Sync.undoBusy(_sync, now));
+        if (g == Cycle.G_BUSY) {
+            undoWaits(now);
+            return false;
+        }
+        if (g != Cycle.G_OK) {
+            refuse(null, now); // a bounce: the set, or the rest after the last log, just began
+            return false;
+        }
+        var p = Sync.add(_sync, _pend, c, sk, v, Clock.pressTime(_clock, now), x, now);
+        if (p == null) {
+            refuse(txt.noPhone, now); // 16 presses wait for the phone
+            return false;
+        }
+        _pend = p;
+        var wasRest = phase == Proto.PH_REST;
+        var gn = loggedNo;
+        _disp = Cycle.apply(_disp, p[p.size() - 1]);
+        fromDisplay(wasRest, gn, now);
+        if (fb == FB_START) {
+            Feedback.start();
+        } else if (fb == FB_DONE) {
+            Feedback.done();
+        } else if (fb == FB_TAP) {
+            Feedback.tap();
+        }
+        redraw(now);
+        sendV4(now, true);
+        return true;
+    }
+
+    // START in READY, GO or REST (and auto pace's skip of a countdown): the set on screen starts.
+    private function startV4(now as Number) as Void {
+        var sk = skShown();
+        if (entry(Sync.C_START, sk, 0, Sync.X_NONE, FB_START, now)) {
+            _rec.boundary(sk >= 0 ? sk : null);
+        }
+    }
+
+    // START in a set, or "Set N already done": the REST `nn` previews, DONE, or the degraded REST.
+    private function doneV4(now as Number) as Void {
+        var no = setNo;
+        var sk = skShown();
+        if (entry(Sync.C_LOG, sk, 0, Sync.X_NONE, FB_DONE, now)) {
+            _rec.boundary(sk >= 0 ? sk : null);
+            if (phase != Proto.PH_WORKING) {
+                showToastFor(fillSetNo(txt.setDoneFmt, no), DONE_TOAST_MS, now); // "✓ Set N"
+            }
+        }
+    }
+
+    // "Undo set N" (`x` "l": the set just logged; DONE names the cursor, -1) and "Cancel set N"
+    // (`x` "s": the set running). Not predicted: "Undoing..." until the phone answers.
+    private function undoV4(x as Number, now as Number) as Void {
+        var ph = phase;
+        var ok = x == Sync.X_STARTED ? ph == Proto.PH_WORKING
+            : ph == Proto.PH_DONE || (ph == Proto.PH_REST && loggedNo > 0);
+        if (!ok) {
+            refuse(txt.notNow, now);
+        } else if (entry(Sync.C_UNDO, ph == Proto.PH_DONE ? -1 : skShown(), 0, x, FB_NONE, now)) {
+            showToastFor(txt.undoing, Sync.UNDO_CAP_MS, now);
+        }
+    }
+
+    // The display record of a state (design §8 step 5): its keys as Cycle reads them, phases and
+    // `k` as codes, numbers as Numbers, `nn` likewise.
+    private function record(s as Dictionary, keys as Array<String>) as Dictionary {
+        var o = {};
+        for (var i = 0; i < keys.size(); i++) {
+            var k = keys[i];
+            var v = s[k];
+            if (v instanceof Lang.String) {
+                if (k.equals("ph")) {
+                    o[k] = Proto.phase(v);
+                } else if (k.equals("k")) {
+                    o[k] = v.equals(Proto.K_TIME) ? 1 : 0;
+                } else {
+                    o[k] = v;
+                }
+            } else if (v instanceof Lang.Dictionary) {
+                o[k] = record(v, NN_REC);
+            } else {
+                var n = Proto.numOrNull(v);
+                if (n != null) {
+                    o[k] = n;
+                }
+            }
+        }
+        return o;
+    }
+
+    // A state from a sync v4 phone (design §8).
+    private function applyV4(d as Dictionary, now as Number) as Void {
+        var ts = Proto.num(d["ts"], 0);
+        var late = lateBy(ts, now);
+        var ageMs = late * 1000;
+        _lastMsgAt = now - (ageMs > STALE_MS ? STALE_MS + 1 : ageMs);
+        // 1. Another plan: the clock's origin moved, and presses made on the old one are void.
+        var sid = Proto.str(d["sid"], "");
+        if (!sid.equals(_sid)) {
+            _sid = sid;
+            _clock = Clock.make();
+            _pend = Sync.clear(_sync);
+        }
+        // 2. Older than the last state: it crossed a newer one on the way (§9 F3).
+        var tp = Proto.numOrNull(d["tp"]);
+        if (tp != null && !Sync.fresh(_sync, tp)) {
+            return;
+        }
+        _v4 = true;
+        // 3. The clock: `tp` bounds it from below, the echo of our own `t0` from above.
+        var aw = Proto.num(d["aw"], 0);
+        var aq = Proto.num(d["aq"], 0);
+        if (tp != null) {
+            var echo = aw == _ws && d["tw"] != null && d["tr"] != null;
+            Clock.onState(_clock, tp, now, echo, Proto.num(d["tw"], 0), Proto.num(d["tr"], 0));
+            Clock.slew(_clock, now);
+            Sync.stamp(_pend, _clock);
+        }
+        // 4. What the phone handled.
+        var acked = Sync.ackedCycle(_sync, _pend, aw, aq);
+        var resolved = Sync.undoAck(_sync, aw, aq, Proto.num(d["ad"], -1));
+        var n = _pend.size();
+        _pend = Sync.ack(_sync, _pend, aw, aq, now);
+        if (_restored && _pend.size() == 0) {
+            _restored = false;
+            syncSave();
+        }
+        // 5. The phone's state with the presses it has not seen on top.
+        var before = _disp;
+        var base = record(d, Cycle.KEYS);
+        base["rk"] = 1;
+        _disp = Cycle.replay(base, _pend);
+
+        var prevEn = exNo;
+        var prevSk = stepKey;
+        var hadState = hasState;
+        var wasRest = hadState && phase == Proto.PH_REST;
+        var gn = loggedNo;
+        _prevPh = hadState ? phase : -1;
+        hasState = true;
+        rev = Proto.num(d["rv"], 0);
+        _lastTs = ts;
+        _stateAt = now;
+        _wt0 = Proto.num(d["wt"], 0) + late;
+        _recvAt = now;
+        _ownPress = _pend.size() < n;
+        fromDisplay(wasRest, gn, now);
+        applyV3(d, prevEn, prevSk, hadState, false, late, now);
+        displayFields(); // applyV3 read the state's own: the screen shows the record
+        // 6. The answer to an undo, or the phone overriding an acknowledged press.
+        if (resolved) {
+            if (Cycle.moved(before, _disp)) {
+                Feedback.tap();
+                showToast(txt.undone, now);
+            } else {
+                Feedback.nope();
+                showToast(txt.notUndone, now);
+            }
+        } else if (acked && Cycle.moved(before, _disp)) {
+            Feedback.override();
+            showToastFor(Ui.fill(txt.phoneFmt, phaseWord()), DONE_TOAST_MS, now);
+        }
+        redraw(now);
+    }
+
+    // The fields the screens read, from the display record; the rest end keys the buzz at 0.
+    private function fromDisplay(wasRest as Boolean, gn as Number, now as Number) as Void {
+        var d = _disp;
+        phase = Proto.num(d["ph"], Proto.PH_IDLE);
+        exName = Proto.str(d["ex"], "");
+        setNo = Proto.num(d["sn"], 0);
+        setCount = Proto.num(d["sc"], 0);
+        exNo = Proto.num(d["en"], 0);
+        exCount = Proto.num(d["ec"], 0);
+        load = Proto.str(d["w"], "");
+        reps = Proto.num(d["r"], 0);
+        timed = d["k"] == 1;
+        secs = Proto.num(d["d"], 0);
+        nextText = Proto.str(d["nx"], "");
+        setsDone = Proto.num(d["sd"], 0);
+        setsTotal = Proto.num(d["st"], 0);
+        _restKnown = d["rk"] != 0;
+        target = targetOf(load, reps, timed, secs);
+        displayFields();
+        var rest = phase == Proto.PH_REST;
+        if (!rest || loggedNo != gn) {
+            _repsRow = false; // another rest: its logged set decides
+        }
+        if (rest && reps > 0 && !timed) {
+            _repsRow = true;
+        }
+        var re = d["re"];
+        if (!rest || re == null) {
+            _prevRlMs = null;
+            return;
+        }
+        var ps = d["ps"];
+        if (ps != null && re - ps > 0) {
+            _restTotal = (re - ps + 999) / 1000;
+        }
+        var key = re / 1000;
+        var old = _restKey;
+        var moved = !wasRest || old == null;
+        if (old != null && !moved) {
+            moved = Ui.absN(key - old) > 2;
+        }
+        if (moved) {
+            // A new (or moved) rest end: the buzz at 0 is its own, unless it is already behind.
+            _restKey = key;
+            _prevRlMs = null;
+            var left = rlMs(now);
+            if (left != null && left > 2000) {
+                _alertedKey = null;
+            }
+        }
+    }
+
+    private function displayFields() as Void {
+        var d = _disp;
+        memo = Proto.str(d["mm"], "");
+        isPr = d["pr"] == 1;
+        nextReps = Proto.numOrNull(d["nr"]);
+        loggedNo = Proto.num(d["gn"], 0);
+        var sk = skShown();
+        stepKey = sk >= 0 ? sk : null;
+        paused = d["pz"] == 1;
+        nextHold = Proto.num(d["nd"], 0);
+    }
+
     // ---- Timer ----------------------------------------------------------------
 
     function onTick() as Void {
@@ -846,6 +1227,7 @@ class Session {
             return; // no hello after `bye`: it would mark the app open again
         }
         _link.tick(now);
+        syncTick(now);
 
         var connected = System.getDeviceSettings().phoneConnected;
         if (connected != _connected) {
@@ -1017,7 +1399,13 @@ class Session {
             _dirty = true;
             return;
         }
-        if (!_rolled && now - _edgeAt >= EDGE_WAIT_MS && _holdUntil == null
+        if (_v4) {
+            if (now - _edgeAt >= EDGE_WAIT_MS && _edgeSent != key) {
+                // Once: the entry stays pending until the phone acknowledges it (Sync's resend).
+                _edgeSent = key;
+                entry(phase == Proto.PH_WORKING ? Sync.C_AE : Sync.C_AS, sk, 0, Sync.X_NONE, FB_NONE, now);
+            }
+        } else if (!_rolled && now - _edgeAt >= EDGE_WAIT_MS && _holdUntil == null
                 && AutoEdge.due(key, _edgeSent, _edgeSends, _edgeSentAt, _stateAt, now)) {
             // the first send, or again: a state after it still shows this hold or countdown
             _edgeSends = _edgeSent == key ? _edgeSends + 1 : 1;
@@ -1136,6 +1524,10 @@ class Session {
         if (v == total) {
             return;
         }
+        if (_v4) {
+            entry(Sync.C_HOLD, sk, v, phase == Proto.PH_WORKING ? Sync.X_HOLD : Sync.X_COUNT, FB_TAP, now);
+            return;
+        }
         if (phase == Proto.PH_WORKING) {
             secs = v;
         } else {
@@ -1246,7 +1638,7 @@ class Session {
     // A press while an undo waits for the phone: refused, "Undoing..." for as long as it waits.
     private function undoWaits(now as Number) as Void {
         Feedback.nope();
-        var u = _undoUntil;
+        var u = _v4 ? _sync[Sync.S_UNDO_AT] + Sync.UNDO_CAP_MS : _undoUntil;
         if (u != null) {
             showToastFor(txt.undoing, u - now, now);
         }
@@ -1262,6 +1654,10 @@ class Session {
 
     // A v2 phone's START in a set, or auto pace's skip of a hold (DOWN): `finish`.
     private function finishSet(now as Number) as Void {
+        if (_v4) {
+            entry(Sync.C_FINISH, skShown(), 0, Sync.X_NONE, FB_DONE, now); // auto pace: skip the hold
+            return;
+        }
         if (!_link.hasRoom()) {
             refuse(txt.noPhone, now); // the presses waiting for the phone fill the queue
             return;
@@ -1278,6 +1674,10 @@ class Session {
     // The set starts: WORKING at once, the phone confirms. A start opens the set's lap now
     // (V3-WORKOUT-UX §2.7 case 3).
     private function startSet(now as Number) as Void {
+        if (_v4) {
+            startV4(now);
+            return;
+        }
         if (!_link.hasRoom()) {
             refuse(txt.noPhone, now); // the presses waiting for the phone fill the queue
             return;
@@ -1290,8 +1690,9 @@ class Session {
         flushReps();
         flushNreps();
         var sk = stepKey;
-        // `sk` names the set the screen shows (a phone before sync v4 starts its cursor anyway).
-        _link.send(sk != null ? Proto.cmdSk("start", null, rev, sk) : Proto.cmd("start", null, rev));
+        // `sk` names the set the screen shows, -1 when it does not know it (a phone before sync v4
+        // starts its cursor anyway).
+        _link.send(Proto.cmdSk("start", null, rev, sk != null ? sk : -1));
         _rec.boundary(sk);
         var g = goReps();
         if (phase == Proto.PH_REST) {
@@ -1347,6 +1748,10 @@ class Session {
     // just done and its reps, no countdown ("--") and "Next set" until the phone's state fills
     // them in (the degraded rest, design §6.8). Nothing waits: START starts the next set.
     private function doneSet(now as Number) as Void {
+        if (_v4) {
+            doneV4(now);
+            return;
+        }
         var sk = stepKey;
         var working = phase == Proto.PH_WORKING;
         if (sk == null && !working) {
@@ -1428,6 +1833,10 @@ class Session {
         } else if (v > 999) {
             v = 999;
         }
+        if (_v4) {
+            entry(Sync.C_NREPS, sk, v, Sync.X_NONE, FB_TAP, now);
+            return;
+        }
         _nrLocal = v;
         _nrSk = sk;
         Feedback.tap();
@@ -1450,6 +1859,10 @@ class Session {
         } else if (v > 999) {
             v = 999;
         }
+        if (_v4) {
+            entry(Sync.C_REPS, skShown(), v, Sync.X_NONE, FB_TAP, System.getTimer());
+            return true;
+        }
         reps = v;
         _repsRow = true;
         Feedback.tap();
@@ -1469,6 +1882,11 @@ class Session {
             return;
         }
         var now = System.getTimer();
+        if (_v4) {
+            // Auto pace's LAP in a hold undoes its start, like "Cancel set".
+            undoV4(autoPace && phase == Proto.PH_WORKING ? Sync.X_STARTED : Sync.X_LOGGED, now);
+            return;
+        }
         // A second undo while the first waits, or the first undo's state is not on screen yet
         // (same rv): the phone would take this one for a copy of the first and drop it. Once that
         // state is shown (a new rv) the next one goes through.
@@ -1503,6 +1921,14 @@ class Session {
             return;
         }
         var now = System.getTimer();
+        if (_v4) {
+            if (overtime(now)) {
+                refuse(txt.notNow, now); // the countdown is already over
+            } else {
+                entry(Sync.C_SKIP, skShown(), 0, Sync.X_NONE, FB_TAP, now);
+            }
+            return;
+        }
         if (!_link.hasRoom()) {
             refuse(txt.noPhone, now); // the presses waiting for the phone fill the queue
             return;
@@ -1544,6 +1970,10 @@ class Session {
             return;
         }
         var now = System.getTimer();
+        if (_v4) {
+            entry(paused ? Sync.C_RESUME : Sync.C_PAUSE, skShown(), 0, Sync.X_NONE, FB_TAP, now);
+            return;
+        }
         sendCmd(paused ? "resume" : "pause", null);
         var p = _pauseAt;
         if (paused && p != null) {
@@ -1577,7 +2007,9 @@ class Session {
         var ids = MenuModel.items(isActive(), phase, setsDone > 0, autoPace, paused, recording(),
             oneTap, stepKey != null && goReps() != null);
         for (var i = 0; i < ids.size(); i++) {
-            menu.addItem(menuItem(ids[i]));
+            if (_v4 || ids[i] != MenuModel.I_CANCEL_SET) { // Cancel set needs a sync v4 phone
+                menu.addItem(menuItem(ids[i]));
+            }
         }
         WatchUi.pushView(menu, new MenuDelegate(self), WatchUi.SLIDE_UP);
     }
@@ -1645,7 +2077,11 @@ class Session {
                 && (phase == Proto.PH_READY || phase == Proto.PH_REST)) {
             doneSet(now);
         } else if (id == MenuModel.I_CANCEL_SET && same && phase == Proto.PH_WORKING) {
-            undo(); // in a set the newest change on the phone is its start
+            if (_v4) {
+                undoV4(Sync.X_STARTED, now);
+            } else {
+                undo(); // in a set the newest change on the phone is its start
+            }
         } else {
             refuse(txt.notNow, now);
         }
@@ -1805,6 +2241,7 @@ class Session {
         }
         _exitAt = System.getTimer() + BYE_MS;
         _rec.appStopping(); // the recording so far is saved, before the phone hears `bye`
+        syncSave();
         sendBye();
     }
 
@@ -1831,7 +2268,7 @@ class Session {
 
     function hello(now as Number) as Void {
         _lastHelloAt = now;
-        _link.send(Proto.hello(0));
+        _link.send(Proto.hello(_ws));
     }
 
     private function sendCmd(c as String, v as Number or Null) as Void {

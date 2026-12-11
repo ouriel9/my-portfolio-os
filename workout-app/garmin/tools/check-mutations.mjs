@@ -85,7 +85,7 @@ const MUTATIONS = [
   ['source/MainDelegate.mc', 'return _s.upPressed();', 'return false;'],
   ['source/Session.mc', 'var ids = MenuModel.items(', 'var ids = MenuModel.itemz('],
   ['source/Session.mc', 'MenuModel.items(isActive(), phase, setsDone > 0, autoPace, paused, recording(),\n            oneTap, stepKey != null && goReps() != null)', 'MenuModel.items(isActive(), phase, setsDone > 0, autoPace, paused, recording(),\n            oneTap)'],
-  ['source/Session.mc', 'var ids = MenuModel.items(isActive(), phase, setsDone > 0, autoPace, paused, recording(),\n            oneTap, stepKey != null && goReps() != null);\n        for (var i = 0; i < ids.size(); i++) {\n            menu.addItem(menuItem(ids[i]));\n        }', 'menu.addItem(new WatchUi.MenuItem(txt.exitApp, null, :exitApp, null));'],
+  ['source/Session.mc', 'var ids = MenuModel.items(isActive(), phase, setsDone > 0, autoPace, paused, recording(),\n            oneTap, stepKey != null && goReps() != null);\n        for (var i = 0; i < ids.size(); i++) {\n            if (_v4 || ids[i] != MenuModel.I_CANCEL_SET) { // Cancel set needs a sync v4 phone\n                menu.addItem(menuItem(ids[i]));\n            }\n        }', 'menu.addItem(new WatchUi.MenuItem(txt.exitApp, null, :exitApp, null));'],
   ['source/Menus.mc', 'MenuModel.I_EXIT_REC', 'MenuModel.I_EXIT_RECC'],
   ['source/MainView.mc', 'Ui.menuSign(dc, sign, Ui.INK2);', 'Ui.menuSign(dc, Ui.INK2);'],
   ['source/MainView.mc', 'Ui.startLabelBox(dc, label, inner)', 'Ui.startLabelBox(dc, label)'],

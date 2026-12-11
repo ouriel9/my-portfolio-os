@@ -117,12 +117,9 @@ t.test('REST menu: "Set 2 already done" logs the set', () => {
   t.eq('log sent, done felt', [x.sentCmds(), x.vibs()], [['log:1'], ['done']])
 })
 
-t.test('WORKING menu: "Cancel set 2" sends a plain undo', () => {
+t.test('WORKING menu with a 3.0.x phone: no "Cancel set" (it needs sync v4)', () => {
   const x = makeSim().deliver().state(working({ el: 20 })).clear()
-  t.eq('menu', x.menu()[0], 'Cancel set 2')
-  x.s.menuAction(x.MenuModel.I_CANCEL_SET)
-  x.deliver()
-  t.eq('undo sent', [x.sentCmds(), x.toast()], [['undo'], 'Undoing...'])
+  t.eq('menu', x.menu()[0], 'End workout')
 })
 
 t.test('a menu item for a phase that has passed does nothing', () => {
@@ -143,10 +140,10 @@ t.test('a 2.x phone (no ot): the old map', () => {
   const x = makeSim().deliver().state(v2(rest())).wait(3000).clear()
   x.press('B_START')
   x.deliver().state(v2(rest({ rv: 11 })))
-  t.eq('start, then the stale REST ignored', [x.sentCmds(), x.s.phase], [['start'], x.P.PH_WORKING])
+  t.eq('start, then the stale REST ignored', [x.sentCmds(), x.s.phase], [['start:-1'], x.P.PH_WORKING])
   x.wait(3100).press('B_START')
   x.deliver()
-  t.eq('END set is finish', x.sentCmds(), ['start', 'finish'])
+  t.eq('END set is finish', x.sentCmds(), ['start:-1', 'finish'])
 })
 
 t.test('the last set: done, then the phone shows the workout over', () => {
@@ -172,9 +169,7 @@ t.test('a start and a done made on the guessed rest never show set 0', () => {
   x.deliver().wait(2100).press('B_START') // start from the guessed rest
   x.deliver()
   x.wait(3100)
-  t.eq('the set is going', [x.sentCmds(), x.s.phase], [['log:1', 'start'], x.P.PH_WORKING])
-  const menu = x.menu()
-  t.ok('menu: "Cancel set" without a number', menu[0] === 'Cancel set', JSON.stringify(menu))
+  t.eq('the set is going, its start names no set (sk -1)', [x.sentCmds(), x.s.phase], [['log:1', 'start:-1'], x.P.PH_WORKING])
   x.press('B_START') // done again, still no state from the phone
   t.ok('toast: "Set done" without a number', x.toast() === 'Set done', JSON.stringify(x.toast()))
 })
@@ -225,6 +220,234 @@ t.test('the queue full of presses: every press is refused out loud', () => {
   x = full()
   x.s.undo()
   refused(x, 'Undo')
+})
+
+// ---- Sync v4 (V3-CONTRACTS §15, design §6.5, §8): a phone whose states carry `cy` ------------
+// The shared fixture's cases run in watch-cases.test.mjs; these cover what they do not: the
+// resend, the late dot, the batch gate, the undo's cap, syncP, auto pace through `cs`, and the
+// way back to the legacy path.
+
+const OFF = -4_940_000 // phone session ms − watch ms
+const WS = 482_113_907
+const pn = (x) => x.env.now + OFF
+const NN3 = { sk: 2, ex: 'Bench', sn: 3, sc: 4, en: 1, w: '80 kg', nr: 8, nx: 'Bench · 80 kg × 8', rl: 90 }
+/** A watch of run WS at watch time 5 000 000 (phone session 60 000). */
+const v4sim = () => {
+  const x = makeSim({ tx: 'ok' }) // the phone takes every message at once
+  x.s._ws = WS
+  x.s._sync = x.Sync.make(WS, 1)
+  x.s._link.ws = WS
+  x.env.now = 5_000_000
+  return x.deliver().clear()
+}
+/** A v4 state sent now: `cy`, `tp`, and the echo and ack of this run (aq: the last q handled). */
+const v4 = (x, d, aq = 0, o = {}) => ({ ...d, cy: 1, tp: pn(x), aw: WS, aq, tw: x.env.now - 300, tr: pn(x) - 300, ...o })
+const cmds = (x) => x.env.sent.filter((m) => m.msg.t === 'cmd' && m.msg.cs).map((m) => m.msg)
+const lastCs = (x) => cmds(x).at(-1)?.cs.map((e) => `${e[0]}:${e[1]}:${e[2]}${e[5] ? `:${e[5]}` : ''}`)
+const inWorking = () => {
+  const x = v4sim()
+  return x.state(v4(x, working({ ps: pn(x) - 20_000, nn: NN3 }))).clear()
+}
+
+t.test('v4: hello names the run (av 4, ws, t0)', () => {
+  const x = makeSim()
+  const h = x.env.sent.find((m) => m.msg.t === 'hello').msg
+  t.eq('hello', [h.av, h.ws === x.s._ws, h.ws > 0 && h.ws < 2 ** 31, h.t0], [4, true, true, x.env.sent[0].at])
+})
+
+t.test('v4: START in READY is an entry sent at once, the set shown at once', () => {
+  const x = v4sim()
+  x.state(v4(x, ready({ ps: pn(x) - 5000, nn: NN3 }))).clear()
+  const at = x.env.now
+  x.press('B_START')
+  const m = cmds(x)[0]
+  t.eq('the message', [m.ws, m.sid, m.rv, m.t0, m.cs], [WS, 's1', 1, at, [[1, 'start', 0, 0, at + OFF, '', at]]])
+  t.eq('felt and shown', [x.vibs(), x.s.phase, x.s.elapsed(x.env.now), x.rec.laps], [['start'], x.P.PH_WORKING, 0, [0]])
+  x.wait(4200)
+  t.eq('its timer runs from the press, on the phone clock', x.s.elapsed(x.env.now), 4)
+})
+
+t.test('v4: done is refused for 3 s of the set on screen, then shows the REST nn previews', () => {
+  const x = v4sim()
+  x.state(v4(x, working({ ps: pn(x) - 1000, nn: NN3 }))).clear()
+  t.eq('START reads "Done" dimmed', x.s.startHintDim(x.env.now), true)
+  x.press('B_START')
+  t.eq('too soon: nope, nothing sent', [x.vibs(), cmds(x).length, x.s.phase], [['nope'], 0, x.P.PH_WORKING])
+  x.wait(2000).clear().press('B_START')
+  t.eq('done', [x.vibs(), lastCs(x), x.toast()], [['done'], ['1:log:1'], 'Set 2 done'])
+  t.eq('the REST before set 3, its countdown from the press', [x.s.phase, x.s.setNo, x.s.restKnown(), x.s.restShown(x.env.now), x.s.loggedNo], [x.P.PH_REST, 3, true, 90, 2])
+})
+
+t.test('v4: a state the phone sent before it saw the press keeps the prediction; the ack ends it', () => {
+  const x = inWorking()
+  x.press('B_START')
+  x.wait(400).state(v4(x, working({ ps: pn(x) - 20_400, nn: NN3, rv: 12 }), 0))
+  t.eq('still the predicted REST', [x.s.phase, x.s.setNo, x.vibs()], [x.P.PH_REST, 3, ['done']])
+  x.wait(400).state(v4(x, rest({ sk: 2, sn: 3, gn: 2, sd: 2, ps: pn(x) - 800, re: pn(x) + 89_200, rv: 13 }), 1))
+  t.eq('acknowledged: nothing pending, no buzz', [x.s._pend.length, x.vibs(), x.s.syncLate(x.env.now)], [0, ['done'], false])
+})
+
+t.test('v4: with no answer the list goes again after 1, 2, 4, then every 5 s', () => {
+  const x = inWorking()
+  x.press('B_START')
+  const t0 = x.env.now
+  x.wait(16_100)
+  const at = cmds(x).map((m) => m.t0 - t0)
+  t.ok('resends', JSON.stringify(at.map((a) => Math.round(a / 250) * 250)) === JSON.stringify([0, 1000, 3000, 7000, 12000]), JSON.stringify(at))
+  t.ok('each carries the press', cmds(x).every((m) => m.cs.length === 1 && m.cs[0][1] === 'log'))
+})
+
+t.test('v4: the late dot after 5 s, the heart-rate gate for 10 s', () => {
+  const x = inWorking()
+  x.press('B_START')
+  x.wait(4900)
+  t.eq('at 4.9 s', [x.s.syncLate(x.env.now), x.link.cmdWaits], [false, true])
+  x.wait(250)
+  t.eq('at 5.15 s', [x.s.syncLate(x.env.now), x.link.cmdWaits], [true, true])
+  x.wait(5000)
+  t.eq('after 10 s: batches may go again, the dot stays', [x.s.syncLate(x.env.now), x.link.cmdWaits], [true, false])
+  x.state(v4(x, rest({ sk: 2, sn: 3, gn: 2, sd: 2, ps: pn(x) - 10_000, re: pn(x) + 80_000, rv: 13 }), 1))
+  x.wait(250)
+  t.eq('acknowledged', [x.s.syncLate(x.env.now), x.link.cmdWaits], [false, false])
+})
+
+t.test('v4: "Cancel set" is undo x "s"; presses wait for its answer; "Undone"', () => {
+  const x = inWorking()
+  t.eq('menu', x.menu()[0], 'Cancel set 2')
+  x.s.menuAction(x.MenuModel.I_CANCEL_SET)
+  t.eq('sent, not predicted', [lastCs(x), x.s.phase, x.toast()], [['1:undo:1:s'], x.P.PH_WORKING, 'Undoing...'])
+  x.clear().press('B_START')
+  t.eq('START waits', [x.vibs(), cmds(x).length], [['nope'], 0])
+  x.wait(600).state(v4(x, rest({ ps: pn(x) - 50_000, re: pn(x) + 70_000, rv: 14 }), 1))
+  t.eq('the answer', [x.toast(), x.s.pendingUndo(x.env.now), x.vibs()], ['Undone', false, ['nope', 'tap']])
+})
+
+t.test('v4: an undo the phone defers: presses wait 10 s at most, then go on', () => {
+  const x = v4sim()
+  x.state(v4(x, rest({ ps: pn(x) - 20_000, re: pn(x) + 100_000, nn: NN3 }))).clear()
+  x.s.undo()
+  t.eq('undo x "l" of the logged set', lastCs(x), ['1:undo:1:l'])
+  x.wait(500).state(v4(x, rest({ ps: pn(x) - 20_500, re: pn(x) + 99_500, nn: NN3, rv: 11 }), 1, { ad: 1 }))
+  t.eq('deferred: still undoing', [x.s.pendingUndo(x.env.now), x.vibs()], [true, []])
+  x.wait(9_900)
+  t.eq('10 s: the presses are free', [x.s.pendingUndo(x.env.now), x.toast()], [false, 'Undo waits for phone'])
+  x.clear().press('B_START')
+  t.eq('START works', [x.vibs(), x.s.phase], [['start'], x.P.PH_WORKING])
+})
+
+t.test('v4: syncP keeps the presses across an exit, with the run (ws)', () => {
+  const x = inWorking()
+  x.press('B_START')
+  x.s.stop()
+  const kept = x.env.storage.syncP
+  t.eq('stored', [kept?.[0], kept?.[1], kept?.[2], kept?.[3]?.length], [WS, 2, 's1', 1])
+  // The next run: the same storage, a new Session.
+  const y = makeSim({ tx: 'ok' })
+  y.env.storage.syncP = JSON.parse(JSON.stringify(kept))
+  const s2 = new y.s.constructor()
+  s2.viewVisible = true
+  s2.start()
+  y.env.now += 1000
+  t.eq('restored', [s2._ws, s2._pend.length, s2._sync[y.Sync.S_NEXT_Q]], [WS, 1, 2])
+  s2.onTick()
+  t.eq('nothing sent before a state decides the format', y.env.sent.filter((m) => m.msg.cs).length, 0)
+  s2.onPhone({ data: { t: 'state', p: 1, ts: 1, ...working({ ps: 1000, nn: NN3 }), cy: 1, tp: 70_000 } })
+  y.env.now += 250
+  s2.onTick()
+  const sent = y.env.sent.filter((m) => m.msg.cs).map((m) => [m.msg.ws, m.msg.cs.length, m.msg.cs[0][1]])
+  t.eq('then sent again, as the same run', sent, [[WS, 1, 'log']])
+  t.eq('and shown on the state', s2.phase, y.P.PH_REST)
+  s2.onPhone({ data: { t: 'state', p: 1, ts: 2, ...rest({ sk: 2, sn: 3, gn: 2, sd: 2, ps: 70_000, re: 160_000 }), cy: 1, tp: 71_000, aw: WS, aq: 1 } })
+  t.eq('acknowledged: syncP gone', 'syncP' in y.env.storage, false)
+})
+
+t.test('v4: presses kept for another plan (sid) are dropped', () => {
+  const y = makeSim({ tx: 'ok' })
+  y.env.storage.syncP = [WS, 2, 's-old', [[1, 2, 1, 0, 64_000, 0, 4_000_000]]]
+  const s2 = new y.s.constructor()
+  s2.start()
+  s2.onPhone({ data: { t: 'state', p: 1, ts: 1, ...ready({ ps: 0, nn: NN3 }), cy: 1, tp: 1000 } })
+  y.env.now += 2000
+  s2.onTick()
+  t.eq('nothing pending, nothing sent', [s2._pend.length, y.env.sent.filter((m) => m.msg.cs).length], [0, 0])
+})
+
+t.test('v4: back to a phone without cy: the legacy path, presses pending dropped', () => {
+  const x = inWorking()
+  x.press('B_START')
+  x.wait(500).state(working({ rv: 20, el: 25 })) // no cy
+  t.eq('legacy', [x.s._v4, x.s._pend.length, x.s.phase], [false, 0, x.P.PH_WORKING])
+  x.wait(3000).clear().press('B_START')
+  t.eq('a legacy log', x.sentCmds(), ['log:1'])
+})
+
+t.test('v4: End rest is skip {sk}; GO at once, no rest-end buzz', () => {
+  const x = v4sim()
+  x.state(v4(x, rest({ ps: pn(x) - 20_000, re: pn(x) + 100_000, nn: NN3 }))).clear()
+  x.s.endRest()
+  t.eq('skip', [lastCs(x), x.vibs(), x.s.overtime(x.env.now)], [['1:skip:1'], ['tap'], true])
+  x.wait(2000)
+  t.eq('no buzz', x.vibs(), ['tap'])
+  x.s.endRest()
+  t.eq('again, now over: not now', [x.vibs(), x.toast()], [['tap', 'nope'], 'Not now'])
+})
+
+t.test('v4: the rest end buzzes once, on the phone clock', () => {
+  const x = v4sim()
+  x.state(v4(x, rest({ ps: pn(x) - 20_000, re: pn(x) + 1_100, nn: NN3 }))).clear()
+  x.wait(1000)
+  t.eq('not yet', x.vibs(), [])
+  x.wait(500)
+  t.eq('at 0', x.vibs(), ['restEnd'])
+  x.state(v4(x, rest({ ps: pn(x) - 21_500, re: pn(x) - 400, nn: NN3, rv: 11 })))
+  x.wait(2000)
+  t.eq('once', x.vibs(), ['restEnd'])
+})
+
+t.test('v4: UP in REST edits the logged reps as one entry (a newer value replaces it)', () => {
+  const x = v4sim()
+  x.state(v4(x, rest({ ps: pn(x) - 20_000, re: pn(x) + 100_000, nn: NN3 }))).clear()
+  x.press('B_UP')
+  x.press('B_UP')
+  t.eq('one reps entry, the newest value', [cmds(x).at(-1).cs.map((e) => [e[0], e[1], e[3]]), x.s.reps], [[[2, 'reps', 10]], 10])
+})
+
+t.test('v4: End workout stays the legacy end', () => {
+  const x = inWorking()
+  x.s.endWorkout()
+  t.eq('end', x.sentCmds(), ['end'])
+})
+
+// Auto pace (V3-CONTRACTS §14.5) with a v4 phone: the edges, pause and +10 s travel in `cs`.
+const hold = (x, o = {}) => ({ ph: 'working', ex: 'Hamstrings', sn: 1, sc: 1, en: 1, ec: 6, r: 0, k: 'time', d: 30, sd: 0, st: 6, rv: 5, ot: 1, au: 1, sk: 0, sid: 's1', nrs: 10, nx: 'Quads', ps: pn(x) - 29_000, ...o })
+
+t.test('v4 auto pace: the hold\'s 0 sends ae once; the phone\'s state moves on', () => {
+  const x = v4sim()
+  x.state(v4(x, hold(x))).clear()
+  x.wait(1000)
+  t.eq('0: the buzz', x.vibs(), ['buzz2x250'])
+  x.wait(1600)
+  t.eq('ae after the wait', lastCs(x), ['1:ae:0'])
+  x.wait(400).state(v4(x, hold(x, { rv: 6, ps: pn(x) - 32_000 }), 0)) // sent before the phone saw it
+  x.wait(4000)
+  t.eq('no second ae entry (Sync resends the one list)', cmds(x).every((m) => m.cs.length === 1), true)
+  x.state(v4(x, { ...hold(x, { rv: 7 }), ph: 'rest', sk: 1, ex: 'Quads', ps: pn(x) - 4000, re: pn(x) + 6000, nd: 30 }, 1))
+  t.eq('the countdown', [x.s.phase, x.s._pend.length], [x.P.PH_REST, 0])
+})
+
+t.test('v4 auto pace: pause and +10 s are entries, shown at once', () => {
+  const x = v4sim()
+  x.state(v4(x, hold(x, { ps: pn(x) - 10_000 }))).clear()
+  x.press('B_START') // pause
+  t.eq('paused', [lastCs(x), x.s.paused, x.vibs()], [['1:pause:0'], true, ['tap']])
+  const left = x.s.autoLeft(x.env.now)
+  x.wait(3000)
+  t.eq('the hold stands still', x.s.autoLeft(x.env.now), left)
+  x.press('B_UP') // +10 s
+  t.eq('hold 40 s in the hold', [cmds(x).at(-1).cs.at(-1).slice(1, 6), x.s.secs], [['hold', 0, 40, cmds(x).at(-1).cs.at(-1)[4], 'w'], 40])
+  x.press('B_START') // resume
+  x.wait(1000)
+  t.eq('resumed, counting again', [x.s.paused, x.s.autoLeft(x.env.now)], [false, left + 10 - 1])
 })
 
 t.done()
