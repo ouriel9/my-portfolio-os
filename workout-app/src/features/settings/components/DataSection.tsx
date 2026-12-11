@@ -35,6 +35,7 @@ import {
 } from '../backup'
 import { db } from '@/core/db'
 import { getLiveActivity } from '@/native/liveActivity'
+import { watchMetricsKeep } from '@/core/tennisScore'
 import { getWatchMetrics } from '@/native/watchMetrics'
 import { getWorkoutSession } from '@/native/workoutSession'
 import { relocalizePrograms } from '../relocalize'
@@ -93,7 +94,8 @@ export function DataSection() {
     // heart rate of workouts the file does not hold is dropped (Garmin 2b).
     const liveAfter = new Set((backup.data.activities ?? []).filter((a) => a.endedAt == null).map((a) => a.id))
     for (const id of liveBefore) if (!liveAfter.has(id)) void getLiveActivity().stop(id)
-    void getWatchMetrics().drop(backup.data.sessions.map((x) => x.id))
+    // Tennis on the watch: a match's heart rate lives under its activity (or match) id.
+    void getWatchMetrics().drop(watchMetricsKeep(backup.data.sessions.map((x) => x.id), backup.data.activities ?? []))
     const s = backup.data.settings.find((x) => x.id === 'app')
     const { patch } = displayAfterImport(device, s)
     await setSettings(patch)
@@ -284,7 +286,7 @@ export function DataSection() {
                 <span className="mt-2 block">{fill(t.importDropped(pending.checked.droppedSets), { n: <Num value={pending.checked.droppedSets} /> })}</span>
               )}
               {/* v3 (V3-SPEC §4.4): what the file's own repairs change, next to the dropped sets. */}
-              {(['duplicateActivities', 'clearedActivityLinks', 'droppedHeartRate', 'clearedAfterSession'] as const).map((k) =>
+              {(['duplicateActivities', 'clearedActivityLinks', 'droppedHeartRate', 'clearedAfterSession', 'droppedTennisFields'] as const).map((k) =>
                 pending.checked[k] > 0 ? (
                   <span key={k} className="mt-2 block">
                     {fill(t.importRepairs[k](pending.checked[k]), { n: <Num value={pending.checked[k]} /> })}

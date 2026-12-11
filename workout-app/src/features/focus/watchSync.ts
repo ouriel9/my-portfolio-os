@@ -169,6 +169,11 @@ export async function drainWatchMetrics(sid: string, opts: { bridge?: WatchMetri
     if (out.metrics) await d.sessions.update(sid, { metrics: out.metrics })
     return true
   })
+  if (!kept) {
+    // Tennis on the watch: a match's heart rate (an activity, or a summary still to come).
+    const other = await import('@/features/activities/tennisWatchDrain').then((m) => m.drainWatchActivity(sid, read, { bridge, d, now }))
+    if (other !== undefined) return other
+  }
   await bridge.ack(sid, read.upTo)
   return kept ? read.lines.length : null
 }

@@ -101,3 +101,9 @@ export function withDismissed(cursor: HcImportCursor, keys: readonly string[]): 
   const all = [...new Set([...cursor.dismissed, ...keys.map(dismissedKey)])]
   return { ...cursor, dismissed: all.slice(Math.max(0, all.length - MAX_DISMISSED)) }
 }
+
+/** The cursor without these dismissed keys (the undo of a deleted watch match takes its keys back). */
+export function withoutDismissed(cursor: HcImportCursor, keys: readonly string[]): HcImportCursor {
+  const gone = new Set(keys.map(dismissedKey))
+  return { ...cursor, dismissed: cursor.dismissed.filter((k) => !gone.has(k)) }
+}

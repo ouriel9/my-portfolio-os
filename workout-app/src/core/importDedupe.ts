@@ -21,10 +21,22 @@
  *     |Δstart| ≤ 10 min and |Δduration| ≤ 15 %, or ≥ 80 % overlap → offered as "Merge with the manual
  *     log?" (`mergeIntoManual`).
  * Anything else is new.
+ *
+ * Tennis kept on Spotter's watch (tennis-on-the-watch design §5.6) adds, in this order after rule 1:
+ *  - rule 1 redirect: a refreshing known key on an activity with `tennis.watch` backfills it (2w)
+ *    instead of merging, so a re-read never replaces the watch's moving time or `metrics.garmin`;
+ *  - the FIT file of a match (Spotter's match fields): the activity with its match id (or the key
+ *    `watch:<mid>`) is backfilled (2w); with none, and `watch:<mid>` not dismissed, the activity is made
+ *    from the FIT fields (`watch-fit`) instead of `own-orphan`;
+ *  - 2w: a tennis or generic record with ≥ 50 % of its own span inside a watch match → backfill
+ *    (`backfill-activity`): its key and heart rate join the match, kcal only where missing;
+ *  - the dismissed span: such a record mostly inside a deleted watch match (`wspan:`) → skip;
+ *  - rule 3 on a watch match backfills it too (never `merge`, which would replace its time and summary).
  */
 import { ACTIVITY_CATALOG, type ActivityFamily } from '@/data/activities'
 import { activityTypeOf } from './kinds'
 import { overlapMs, type ImportCandidate } from './importMap'
+import { inDismissedSpan, watchKey } from './tennisScore'
 import type { Activity, ActivitySource, ActivityTypeId, ID, Locale, Session } from './types'
 
 export const OWN_OVERLAP = 0.5
@@ -36,6 +48,10 @@ export type DedupeDecision =
   | { action: 'skip'; reason: 'known' | 'dismissed' | 'own-orphan' }
   /** Rule 2 and X14: heart rate (segment 0) and, when the session has no device summary, kcal. */
   | { action: 'backfill'; session: Session; own: boolean }
+  /** 2w: a record of a match kept on the watch: its key, its heart rate merged into segment 0, kcal only where missing. */
+  | { action: 'backfill-activity'; target: Activity }
+  /** The FIT file of a watch match no activity holds yet: the activity is made from its match fields. */
+  | { action: 'watch-fit' }
   /** Rule 3: the same Garmin activity, imported before. */
   | { action: 'merge'; target: Activity }
   /** The live phone-timer activity overlaps: decide once it has ended. */
@@ -95,15 +111,51 @@ function refreshes(known: Activity, c: ImportCandidate, storedReadings: number |
   return later || moreHr || moreKcal
 }
 
+/** A match kept on Spotter's watch (its summary or its FIT fields). */
+export const isWatchMatch = (a: Pick<Activity, 'tennis'>) => !!a.tennis?.watch
+
+/** A record that may be part of a tennis match: tennis, or Garmin's generic workout (the CIQ → Health Connect type is unverified). */
+const tennisLike = (c: ImportCandidate) => c.kind === 'activity' && (c.type === 'tennis' || c.type == null)
+
+/** The share of the record's own span inside [a0, a1). */
+const ownShare = (c: ImportCandidate, a0: number, a1: number) => {
+  const span = c.endedAt - c.startedAt
+  return span > 0 ? overlapMs(c.startedAt, c.endedAt, a0, a1) / span : 0
+}
+
 /** The decision for one record (the rules above, in order). */
 export function dedupe(c: ImportCandidate, ctx: DedupeContext): DedupeDecision {
   const now = ctx.now ?? Date.now()
   const dismissed = ctx.dismissed instanceof Set ? ctx.dismissed : new Set(ctx.dismissed as readonly string[])
 
-  // 1. Known key.
+  // 1. Known key (a refreshing key on a watch match backfills it instead: the redirect).
   const known = ctx.activities.find((a) => hasKey(a, c.key))
-  if (known) return refreshes(known, c, ctx.hrSamples?.get(known.id)) ? { action: 'merge', target: known } : { action: 'skip', reason: 'known' }
+  if (known) {
+    if (!refreshes(known, c, ctx.hrSamples?.get(known.id))) return { action: 'skip', reason: 'known' }
+    return isWatchMatch(known) ? { action: 'backfill-activity', target: known } : { action: 'merge', target: known }
+  }
   if (dismissed.has(c.key)) return { action: 'skip', reason: 'dismissed' }
+
+  // The FIT file of a match kept on the watch: found by its match id, else made from its fields.
+  if (c.tennis) {
+    const mid = c.tennis.mid
+    const target = ctx.activities.find((a) => a.id === mid || hasKey(a, watchKey(mid)))
+    if (target) return { action: 'backfill-activity', target }
+    if (dismissed.has(watchKey(mid)) || inDismissedSpan(dismissed, c.startedAt, c.endedAt)) return { action: 'skip', reason: 'dismissed' }
+    return { action: 'watch-fit' }
+  }
+
+  // 2w. A record mostly inside a match kept on the watch.
+  if (tennisLike(c)) {
+    const match = ctx.activities
+      .filter((a) => a.endedAt != null && isWatchMatch(a))
+      .map((a) => ({ a, f: ownShare(c, a.startedAt, ended(a, now)) }))
+      .filter((x) => x.f >= OWN_OVERLAP)
+      .sort((x, y) => y.f - x.f)[0]
+    if (match) return { action: 'backfill-activity', target: match.a }
+    // A deleted watch match: its records stay out.
+    if (inDismissedSpan(dismissed, c.startedAt, c.endedAt)) return { action: 'skip', reason: 'dismissed' }
+  }
 
   // 2. Spotter's own recording, and Garmin Strength / stretching over a Spotter session (X14).
   const sessionEnd = (s: Session) => s.endedAt ?? Math.max(s.startedAt, c.endedAt)
@@ -129,7 +181,8 @@ export function dedupe(c: ImportCandidate, ctx: DedupeContext): DedupeDecision {
     .map((a) => ({ a, f: shorterOverlap(c.startedAt, c.endedAt, a.startedAt, ended(a, now)) }))
     .filter((x) => x.f >= SAME_IMPORT_OVERLAP)
     .sort((x, y) => y.f - x.f)[0]
-  if (same) return { action: 'merge', target: same.a }
+  // A watch match is never overwritten by a record (its moving time, source and device summary are the watch's).
+  if (same) return isWatchMatch(same.a) ? { action: 'backfill-activity', target: same.a } : { action: 'merge', target: same.a }
 
   // The live activity.
   const live = ctx.activities.find((a) => a.endedAt == null && sameFamily(c, a) && overlapMs(c.startedAt, c.endedAt, a.startedAt, now) > 0)
