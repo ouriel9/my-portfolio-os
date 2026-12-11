@@ -381,7 +381,9 @@ for (const w of WRISTS) {
   }
 }
 
-// The timer wraps (System.getTimer() is a 32-bit count): differences still work.
+// Negative timer values (System.getTimer() is a signed 32-bit count, negative after it wraps):
+// differences still work. The wrap itself is Monkey C's 32-bit subtraction, which JavaScript does
+// not model, so it is not tested here; every time is only ever compared as a difference.
 {
   const r = run(press(K_START, -1_000, 1200, 'RBK'), { enterAt: -3_000, tick0: -2_750 })
   eq(r.acts, [A_MENU], 'negative timer values: the hold still works')
