@@ -97,6 +97,9 @@ export function parseCommands(raw: unknown): NativeCommand[] {
     if (finite(r)) cmd.r = r
     if (w === null || finite(w)) cmd.w = w
     if (item.ph === 'w' || item.ph === 'r') cmd.ph = item.ph
+    // D38: the watch met the guards on its own screen (wg), and Cancel set undoes a start (uk).
+    if (item.wg === 1) cmd.wg = 1
+    if (item.uk === 'start') cmd.uk = 'start'
     // A v3 command without the set it names could act on whatever set is current: dropped.
     if ((c === 'log' || c === 'next' || c === 'setHold' || c === 'autoEnd' || c === 'autoStart') && cmd.id == null) continue
     if (c === 'next' && cmd.r === undefined && cmd.w === undefined) continue

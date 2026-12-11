@@ -535,9 +535,9 @@ The v2 keys keep their meaning: in rest, `r` is the logged set's reps and `w` is
 - `{t:'cmd', c:'nreps', v, rv, sk}`: the absolute reps of the GO target → `SET_NEXT {reps: v, setId}`.
 - `finish`, `reps` and `undo` keep their v2 meaning; `skip` is End rest.
 - Sync v4 (V3-CONTRACTS §15) carries the same presses as entries of one acknowledged list (`cs`), each
-  bound to the set the watch showed and back-dated to the press. Its pure watch modules and the phone's
-  reference resolution landed with D38; the wiring is wave 2. Rows below marked **(v4)** need it on both
-  sides; until then every phone gets the 3.0.x column (§2.8.5).
+  bound to the set the watch showed and back-dated to the press. Both sides have it (wave 2 of D38): the
+  tables below are the watch with a sync v4 phone; with a 3.0.x phone (its states have no `cy`) the
+  differences in §2.8.5 apply.
 
 **The watch press table (D38).** It covers the epix 2 Pro (51, 47 and 42 mm). `sk` is the stepKey of the
 cursor set the watch is showing.
@@ -576,34 +576,42 @@ Every haptic follows the watch's vibration setting. Every press redraws in the s
 
 - **While an undo waits for the phone** ("ביטול..." / "Undoing...", at most 10 s), START, LAP, UP and DOWN
   give nope with that toast and change nothing. MENU still opens.
-- **When the link holds only presses** (the phone gone for a while), START, LAP, "already done", End rest,
-  End workout and Undo give nope with "אין חיבור לטלפון" / "Phone not connected". (v4: the limit is 16
-  presses not yet acknowledged.)
-- **The rest after a done.** The watch shows it at once. Until a phone state names it, the countdown reads
-  "--" and the next-set line "הסט הבא" / "Next set" (the "degraded" rest). (v4: the phone's `nn` preview
-  gives the next set, its number and the countdown at once, and the degraded rest is left for a link down
-  beyond one cycle; a start and done made on it go with `sk` −1, which the phone applies only to a start in
-  `ready` / `rest` and a log in `working`.)
+- **When 16 presses wait for the phone's acknowledgement** (the phone gone for a while, about 7 sets), a
+  new press gives nope with "אין חיבור לטלפון" / "Phone not connected". End workout waits instead: it goes
+  once the phone has every press made before it.
+- **The rest after a done.** The watch shows it at once from the phone's `nn` preview: the next set, its
+  number and the countdown from the press. When the link has been down for more than one cycle (no
+  preview for the set on screen), the countdown reads "--" and the next-set line "הסט הבא" / "Next set"
+  (the "degraded" rest). A start and a done made on it go with `sk` −1, which the phone applies only to a
+  start in `ready` / `rest` and a log in `working`; every other press there (reps, End rest, Undo, Cancel
+  set) gives nope and "לא עכשיו" / "Not now".
+- **Every press sends the whole list** of presses the phone has not acknowledged; it goes again 1, 2 and
+  4 s later, then every 5 s, with no time limit, until a phone state acknowledges it. Heart-rate batches
+  wait while a press younger than 10 s waits. A press the phone has not acknowledged for 5 s draws a
+  small hollow grey circle at the top, beside the red recording dot, until the phone answers. The red
+  "אין חיבור לטלפון" / "Phone not connected" line (75 s without a message) is unchanged.
 - **"Set 0" never shows.** A set the watch only guessed has no number: "Set done", "Cancel set".
 
 **2.8.2 What the screen shows right after each press.**
 
 | From | Press | Screen at once | What the phone's answer changes |
 |---|---|---|---|
-| READY, REST or GO | START | WORKING, set N, 0:00, the GO target's reps (`nr`); a timed set its seconds | Nothing when it agrees. 3.0.x: the set clock re-bases on the phone's WORKING. (v4: the time base slews by at most 100 ms a second) |
-| WORKING (≥ 3 s) | START | REST: "Set N done", the logged reps (the current `r`), the countdown "--" and "Next set". (v4: the next set from `nn`, the countdown `rl` from the press) | The phone's REST fills in the next set and the countdown, with no buzz. A record badge (`pr`) can appear |
-| WORKING, the last set | START | the degraded REST until the phone's DONE (about 1–3 s). (v4: DONE at once) | DONE |
+| READY, REST or GO | START | WORKING, set N, 0:00, the GO target's reps (`nr`); a timed set its seconds | Nothing when it agrees: the set clock counts from the phone's start time (`ps`) through the clock offset, which slews by at most 100 ms a second. 3.0.x: the set clock re-bases on the phone's WORKING |
+| WORKING (≥ 3 s) | START | REST: "Set N done", the logged reps (the current `r`), the next set from `nn` and the countdown `rl` from the press. 3.0.x: the countdown "--" and "Next set" | Nothing when it agrees; a record badge (`pr`) can appear. 3.0.x: the phone's REST fills in the next set and the countdown, with no buzz |
+| WORKING, the last set | START | DONE at once. 3.0.x: the degraded REST until the phone's DONE (about 1–3 s) | DONE |
 | REST | UP or DOWN | the logged reps ± 1 | Nothing |
 | READY or GO | UP or DOWN | the next reps ± 1 | Nothing |
-| Any | menu "Undo last set" or "Cancel set N" | unchanged, the toast "ביטול..." / "Undoing..." | The undone state, then `tap()` and "בוטל" / "Undone"; or nope and "לא בוטל" / "Not undone" |
+| Any | menu "Undo last set" or "Cancel set N" | unchanged, the toast "ביטול..." / "Undoing..." | The undone state, then `tap()` and "בוטל" / "Undone"; or nope and "לא בוטל" / "Not undone". After 10 s without an answer the toast "הביטול ממתין לטלפון" / "Undo waits for phone", and presses work again; the undo still reaches the phone |
 
-For 8 s after a start or a done the watch ignores phone states that predate the press (the **expectation
-guard**: READY / REST of the same set after a start; READY / REST / WORKING of the same set after a done;
-the same set means the same `sk`, or the same set and exercise numbers while `sk` is unknown). Ignored
-states still count as contact. At 8 s the watch sends one hello. A later state that still contradicts the
-press wins, with the **override** haptic and the toast "בטלפון: <phase>" / "Phone: <phase>". (v4: the
-override fires only when the phone acknowledged a watch start, done or skip and its state disagrees in
-phase, set or sets done, for example when the card did something first or the plan was edited.)
+The phone's answer never flips the screen back: the watch shows each phone state with its own presses
+that the phone has not acknowledged yet replayed on top. The **override** haptic and the toast
+"בטלפון: <phase>" / "Phone: <phase>" fire only when the phone acknowledged a watch start, done or End rest
+and its state disagrees in phase, set or sets done, for example when the card did something first or the
+plan was edited. With a 3.0.x phone the **expectation guard** does this instead: for 8 s after a start or
+a done the watch ignores phone states that predate the press (READY / REST of the same set after a start;
+READY / REST / WORKING of the same set after a done; the same set means the same `sk`, or the same set and
+exercise numbers while `sk` is unknown). Ignored states still count as contact. At 8 s the watch sends one
+hello. A later state that still contradicts the press wins, with the override haptic and the toast.
 
 **2.8.3 The menu (MENU), manual pace.** Items in order, only those that apply. Each item is **checked again
 when it is chosen**; a stale item gives nope and "לא עכשיו" / "Not now".
@@ -611,9 +619,9 @@ when it is chosen**; a stale item gives nope and "לא עכשיו" / "Not now".
 | Screen | Items |
 |---|---|
 | READY or GO | **"סט 3 כבר בוצע" / "Set 3 already done"**: `log {sk}`, the one-step start + log; at once the rest after it, haptic done; guard 2 s after the last log. Then End workout, Exit app (with its existing variants) |
-| REST | "ביטול סט אחרון" / "Undo last set" (`undo`; not predicted). Then **Set N already done** (as above), End rest (`skip {sk}`; haptic edit), End workout, Exit app |
-| WORKING | **"ביטול סט 3" / "Cancel set 3"**: `undo`, not predicted (v4: `undo {sk, x:'s'}`, which undoes only that set's start). Then End workout, Exit app |
-| DONE | Undo last set (as in REST), End workout (confirm), Exit app |
+| REST | "ביטול סט אחרון" / "Undo last set" (`undo {sk, x:'l'}`; not predicted). Then **Set N already done** (as above), End rest (`skip {sk}`; haptic edit; "Not now" once the countdown is over), End workout, Exit app |
+| WORKING | **"ביטול סט 3" / "Cancel set 3"**: `undo {sk, x:'s'}`, not predicted, which undoes only that set's start (the rest before it comes back). Then End workout, Exit app |
+| DONE | Undo last set (`undo {sk: −1, x:'l'}`, the phone's plain undo), End workout (confirm), Exit app |
 
 "Set N already done" is not offered on a timed set (its log from a rest only starts the hold) nor while
 the watch does not know the cursor set (the degraded rest).
@@ -627,10 +635,14 @@ the watch does not know the cursor set (the degraded rest).
 | REST (countdown) | Pause or resume | Undo | +10 s | Skip: start the next hold | Menu |
 | DONE | As in manual DONE | As in manual DONE | nothing | nothing | Menu |
 
-(v4: `pause`, `resume`, `hold`, `ae`, `as` and the skip travel in the `cs` list and are back-dated;
-AutoEdge's own resend is off. The buttons do not change.)
+`pause`, `resume`, `hold`, `ae`, `as` and the skips travel in the `cs` list and are back-dated; pause,
+resume and +10 s show at once, `ae` / `as` go once per edge 1.5 s after the watch's own 0, and the list's
+resend replaces AutoEdge's (3.0.x phone: the legacy commands and AutoEdge's resend). LAP in a hold undoes
+its start (`undo {x:'s'}`). The buttons do not change.
 
-**2.8.5 With a 3.0.x phone (its states have no `cy`): what every phone gets until sync v4.**
+**2.8.5 With a 3.0.x phone (its states have no `cy`): the legacy path.** The watch takes it on a state
+without `cy`; while presses wait for a sync v4 phone's acknowledgement it first gives such states 10 s (a
+restarted phone sends them until it hears from the watch), then drops those presses.
 
 | Screen | Press | Difference from §2.8.1 |
 |---|---|---|
@@ -661,6 +673,7 @@ guards cannot drop it. A hello waits behind a press and replaces a queued hello.
 | The one-press log | START | the menu: "Set N already done" |
 | Bounce protection | START debounce 1 s, then an 8 s "✓ Logged" lock | guards on the screen's own times (3 s for done, 2 s for start) with the nope haptic, and no lock |
 | Feedback | a redraw on the next 250 ms tick; no vibration on START, LAP, UP or DOWN | a redraw in the same frame; a haptic per action |
+| Sync with the phone | each press its own command, applied when it arrived; timers counted from receipt | one acknowledged list of presses, applied once and back-dated to the press; the phone's state with the presses it has not acknowledged on top; timers from the phone's own times (sync v4, V3-CONTRACTS §15) |
 
 - **Why both buttons.** In Garmin's Strength activity, LAP ends a set and LAP again ends the rest
   [reported]. LAP keeps that rhythm (start, done), START does the same, so either button works, neither
@@ -689,7 +702,8 @@ load is the compact "80×8", the same as the card's collapsed hero.
 | REST | big "1:23"; "הבא: סט 3/4 · 80×8"; "סט 2 · נרשמו 8"; memo line | big "1:23"; "Next: Set 3/4 · 80x8"; "Set 2 · 8 logged"; memo line | none |
 | REST · last 10 | digits turn yellow (the watch keeps its yellow accent, 3.0.1) | same | **none** (exactly one buzz per rest) |
 | GO | "עכשיו"; "סט 3/4 · 80×8"; memo line on the first set of an exercise; small "עברו 0:42" when late | "NOW"; "Set 3/4 · 80x8"; memo; "+0:42" | **1 long** at the rest end, only while the watch app is open (route NONE, §4.10) |
-| REST, just done (D38), until a phone state names the rest | the toast "סט 2 בוצע"; "--" for the countdown; "הסט הבא" | the toast "Set 2 done"; "--"; "Next set" | the done haptic (§2.8) |
+| REST, just done (D38) | the toast "סט 2 בוצע"; the next set and its countdown from `nn`; "--" and "הסט הבא" when the watch does not know the next set (a 3.0.x phone, or the link down beyond one cycle) | the toast "Set 2 done"; the same; "--" and "Next set" | the done haptic (§2.8) |
+| a press not acknowledged for 5 s | a small hollow grey circle at the top, beside the recording dot | same | none |
 | WORKING (a set, from START or LAP) | "0:23"; "סט 3/4 · 80×8"; the START label "בוצע", dimmed for the first 3 s | "0:23"; "Set 3/4 · 80x8"; "Done", dimmed for 3 s | the start haptic (§2.8) |
 | WORKING (hold) | "0:23"; "החזקה 2/3" | "0:23"; "Hold 2/3" | per V3 §9.5 |
 | logged, record | "שיא" under the countdown for the whole rest | "PR" | none |

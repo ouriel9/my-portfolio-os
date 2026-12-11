@@ -25,6 +25,7 @@ import {
   type LogSource,
   type NativeCommand,
 } from './machine'
+import { parseCommands } from '@/native/workoutSession.android'
 
 const T0 = 2_000_000_000
 const se = (id: string, restSec: number, group: string | null = null): SessionExercise => ({ id, exerciseId: id, repMin: 8, repMax: 12, restSec, supersetGroup: group })
@@ -296,6 +297,25 @@ describe('D38, watch sync v4: wg, the start entry, Cancel set and End rest by se
       { c: 'undo', id: 'b3', uk: 'start', at: T0 + 62_500, seq: 4, source: 'watch', wg: 1 },
     ]
     const r = run(s, { type: 'NATIVE', commands, at: T0 + 63_000 })
+    expect(logSets(r.effects).map((e) => [e.setId, e.startedAt, e.completedAt])).toEqual([['b2', T0 + 60_000, T0 + 61_000]])
+    expect(r.state.cursor).toMatchObject({ phase: 'rest', setId: 'b3', phaseStartedAt: T0 + 61_000, restEndsAt: T0 + 181_000 })
+    expect(r.state.nativeSeq).toBe(4)
+  })
+
+  it('the same batch as the native queue holds it (WorkoutSessionJson.command), through the Android bridge', () => {
+    // JS gets the queue only through parseCommands: wg and uk must survive it, or JS replays the
+    // done 1 s after its start with the phone's guards and Cancel set as an undo of a log (no-ops
+    // both), and its next snapshot takes back what the native mirror already showed the watch.
+    const s = afterB1()
+    const queue = JSON.parse(
+      JSON.stringify([
+        { c: 'start', id: 'b2', wg: 1, at: T0 + 60_000, seq: 1, source: 'watch' },
+        { c: 'log', id: 'b2', wg: 1, at: T0 + 61_000, seq: 2, source: 'watch' },
+        { c: 'start', id: 'b3', wg: 1, at: T0 + 62_000, seq: 3, source: 'watch' },
+        { c: 'undo', id: 'b3', wg: 1, uk: 'start', at: T0 + 62_500, seq: 4, source: 'watch' },
+      ]),
+    ) as unknown
+    const r = run(s, { type: 'NATIVE', commands: parseCommands(queue), at: T0 + 63_000 })
     expect(logSets(r.effects).map((e) => [e.setId, e.startedAt, e.completedAt])).toEqual([['b2', T0 + 60_000, T0 + 61_000]])
     expect(r.state.cursor).toMatchObject({ phase: 'rest', setId: 'b3', phaseStartedAt: T0 + 61_000, restEndsAt: T0 + 181_000 })
     expect(r.state.nativeSeq).toBe(4)

@@ -77,7 +77,7 @@ function fixLib(code) {
   return code
     .replace(/\.size\(\)/g, '.length')
     .replace(/\.length\(\)/g, '.length')
-    .replace(/\.add\(/g, '.push(')
+    .replace(/(?<!\b[A-Z]\w*)\.add\(/g, '.push(') // a module's own add (Sync.add) stays a call
     .replace(/\.slice\(([^,()]+),\s*null\)/g, '.slice($1)')
     .replace(/(=|return)\s*\{\s*\}/g, '$1 ({})')
     // Dictionary literals (one level): { "a" => 1, :b => 2 }

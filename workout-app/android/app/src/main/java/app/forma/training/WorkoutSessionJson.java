@@ -197,6 +197,8 @@ final class WorkoutSessionJson {
             if (c.r != null && !c.r.isNaN() && !c.r.isInfinite()) o.put("r", c.r);
             if (c.hasW) o.put("w", c.w != null && !c.w.isNaN() && !c.w.isInfinite() ? (Object) c.w : JSONObject.NULL);
             if (c.ph != null) o.put("ph", c.ph);
+            if (c.wg) o.put("wg", 1);
+            if (c.uk != null) o.put("uk", c.uk);
             o.put("at", c.at);
             o.put("seq", c.seq);
             o.put("source", c.source);
@@ -234,7 +236,9 @@ final class WorkoutSessionJson {
                     lng(o, "at", 0L),
                     seq,
                     WorkoutMirror.isSource(src) ? src : WorkoutMirror.SRC_NOTIFICATION,
-                    str(o, "ph")
+                    str(o, "ph"),
+                    o.optInt("wg", 0) == 1,
+                    str(o, "uk")
                 )
             );
         }

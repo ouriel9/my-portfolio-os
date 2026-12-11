@@ -295,7 +295,10 @@ export function RestDock({
  * a rest ended (`finishedAt`), its meta is still held (not skipped or dismissed), under 30 min ago.
  */
 function useRestOver(finishedAt: number | null, held: boolean): number | null {
-  const [now, setNow] = useState(() => Date.now())
+  // The interval only re-renders; the count is read against the wall clock of the render (as in
+  // useRestClock): a kept value is as old as the rest that just ran when a finish arrives late.
+  const [, setNow] = useState(() => Date.now())
+  const now = Date.now()
   const on = finishedAt != null && held && now - finishedAt < REST_OVER_MAX_MS
   useEffect(() => {
     if (finishedAt == null || !held) return

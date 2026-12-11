@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.concurrent.ConcurrentHashMap;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -31,8 +32,9 @@ import org.json.JSONObject;
  *
  * <p>Files, under {@code files/watch/}: {@code <sid>.jsonl}, one JSON line per message, and
  * {@code <sid>.meta.json}, the anchors, the received ranges and the latest values. Plain Java and
- * org.json (unit-tested on the JVM, WatchMetricsTest); every call is synchronized, and nothing here
- * throws: a full disk or a broken file loses metrics, never the workout.
+ * org.json (unit-tested on the JVM, WatchMetricsTest); every call is synchronized except
+ * {@link #ackFor} and {@link #liveBpm}, which read a copy ({@link Live}), and nothing here throws: a
+ * full disk or a broken file loses metrics, never the workout.
  */
 final class WatchMetrics {
 
@@ -98,8 +100,40 @@ final class WatchMetrics {
         int lines;
     }
 
+    /**
+     * What {@link #ackFor} and {@link #liveBpm} read for one session, without this store's lock:
+     * WorkoutSession builds the watch's state and the notification under its own LOCK on the main
+     * thread, which must not wait there for a {@link #read} or {@link #ack} of JS (file IO over up
+     * to {@link #MAX_LINES} lines). Immutable; replaced whenever the session's meta is loaded or
+     * takes an hr batch, removed with its files.
+     */
+    static final class Live {
+        static final Live NONE = new Live(null, null, 0L);
+        /** {@code {hg, hn}}, or null. */
+        final int[] ack;
+        final Integer bpm;
+        final long at;
+
+        Live(int[] ack, Integer bpm, long at) {
+            this.ack = ack;
+            this.bpm = bpm;
+            this.at = at;
+        }
+
+        static Live of(Meta m) {
+            if (m == null) return NONE;
+            int[] ack = null;
+            if (!m.segments.isEmpty()) {
+                Map.Entry<Integer, Segment> last = m.segments.lastEntry();
+                if (!last.getValue().ranges.isEmpty()) ack = new int[] {last.getKey(), contiguousEnd(last.getValue().ranges)};
+            }
+            return new Live(ack, m.bpm, m.at);
+        }
+    }
+
     private final File dir;
     private final Map<String, Meta> cache = new HashMap<>();
+    private final ConcurrentHashMap<String, Live> live = new ConcurrentHashMap<>();
 
     WatchMetrics(File dir) {
         this.dir = dir;
@@ -136,6 +170,7 @@ final class WatchMetrics {
             m.g = b.g;
         }
         if (b.kc != null) m.kcal = b.kc;
+        live.put(b.sid, Live.of(m));
         JSONObject line = new JSONObject();
         try {
             line.put("t", "hr").put("g", b.g).put("o", b.o).put("e", b.e).put("at", receivedAt).put("a", receivedAt - b.e);
@@ -189,22 +224,38 @@ final class WatchMetrics {
 
     // ---- phone → watch ---------------------------------------------------------------------------
 
-    /** {@code {hg, hn}} for the next state of session {@code sid}: the newest segment and how far it is stored without a gap; null when none. */
-    synchronized int[] ackFor(String sid) {
+    /**
+     * {@code {hg, hn}} for the next state of session {@code sid}: the newest segment and how far it
+     * is stored without a gap; null when none. Lock-free ({@link Live}) once the session is known.
+     */
+    int[] ackFor(String sid) {
         if (!validSid(sid)) return null;
-        Meta m = cachedOrLoaded(sid);
-        if (m == null || m.segments.isEmpty()) return null;
-        Map.Entry<Integer, Segment> last = m.segments.lastEntry();
-        if (last.getValue().ranges.isEmpty()) return null;
-        return new int[] {last.getKey(), contiguousEnd(last.getValue().ranges)};
+        int[] a = liveOf(sid).ack;
+        return a != null ? a.clone() : null;
     }
 
-    /** The newest bpm of {@code sid} when its sample is at most {@link #FRESH_MS} old at {@code now}; null otherwise. */
-    synchronized Integer liveBpm(String sid, long now) {
+    /**
+     * The newest bpm of {@code sid} when its sample is at most {@link #FRESH_MS} old at {@code now};
+     * null otherwise. Lock-free ({@link Live}) once the session is known.
+     */
+    Integer liveBpm(String sid, long now) {
         if (!validSid(sid)) return null;
-        Meta m = cachedOrLoaded(sid);
-        if (m == null || m.bpm == null) return null;
-        return fresh(m.at, now) ? m.bpm : null;
+        Live l = liveOf(sid);
+        return l.bpm != null && fresh(l.at, now) ? l.bpm : null;
+    }
+
+    private Live liveOf(String sid) {
+        Live l = live.get(sid);
+        return l != null ? l : loadLive(sid);
+    }
+
+    /** The first ask for a session in this process (an hr batch usually came first): its meta from disk. */
+    private synchronized Live loadLive(String sid) {
+        Live l = live.get(sid);
+        if (l != null) return l;
+        l = Live.of(cachedOrLoaded(sid));
+        live.put(sid, l);
+        return l;
     }
 
     // ---- JS ------------------------------------------------------------------------------------
@@ -284,7 +335,10 @@ final class WatchMetrics {
                 if (f.delete()) dropped++;
             }
         }
-        for (String sid : sids) cache.remove(sid);
+        for (String sid : sids) {
+            cache.remove(sid);
+            live.remove(sid);
+        }
         return dropped;
     }
 
@@ -295,7 +349,10 @@ final class WatchMetrics {
         for (File f : files) {
             String sid = sidOf(f.getName());
             if (sid == null || now - f.lastModified() < STALE_FILE_MS) continue;
-            if (f.delete()) cache.remove(sid);
+            if (f.delete()) {
+                cache.remove(sid);
+                live.remove(sid);
+            }
         }
     }
 
@@ -375,6 +432,7 @@ final class WatchMetrics {
         if (m == null) {
             m = new Meta();
             cache.put(sid, m);
+            live.put(sid, Live.NONE);
         }
         return m;
     }
@@ -383,7 +441,10 @@ final class WatchMetrics {
         Meta m = cache.get(sid);
         if (m != null) return m;
         m = loadMeta(sid);
-        if (m != null) cache.put(sid, m);
+        if (m != null) {
+            cache.put(sid, m);
+            live.put(sid, Live.of(m));
+        }
         return m;
     }
 

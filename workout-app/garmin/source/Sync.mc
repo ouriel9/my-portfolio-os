@@ -91,6 +91,21 @@ module Sync {
         return [ws, nextQ, 0, U_NONE, 0, -1, 0, 0] as Array<Number>;
     }
 
+    // A run restored with the presses its last run could not send (syncP): an undo among them
+    // still waits for the phone, from its press (or from now, when its time is not on this
+    // timer: the watch restarted).
+    function restored(s as Array<Number>, p as Array<Array>, now as Number) as Void {
+        for (var i = 0; i < p.size(); i += 1) {
+            var e = p[i];
+            if (e[E_C] == C_UNDO) {
+                var pl = e[E_PL] as Number;
+                s[S_UNDO_Q] = e[E_Q];
+                s[S_UNDO] = U_SENT;
+                s[S_UNDO_AT] = now - pl >= 0 ? pl : now;
+            }
+        }
+    }
+
     // The press as an entry at the end of the list: the new list, or null when the list is
     // full (the press is refused; nothing changed).
     function add(s as Array<Number>, p as Array<Array>, c as Number, sk as Number, v as Number,
@@ -117,12 +132,20 @@ module Sync {
         return out;
     }
 
-    // Entries pressed before the clock was known get their phone time once it is (Clock state
-    // `c`), for the message and the replay alike.
-    function stamp(p as Array<Array>, c as Array<Number>) as Void {
+    // The presses' phone times (Clock state `c`), for the message and the replay alike. A tight
+    // clock (Clock.tight: only then do the times go to the phone) dates every entry again, a
+    // press restored from the last run too (that run's clock may have been a loose one).
+    // Otherwise an entry pressed before the clock was known gets one once it is, and one pressed
+    // in this run (q >= fromQ) gets it again from the clock as it is now (the first states after
+    // a start can be old ones from the mailbox), while a restored press keeps its time.
+    function stamp(p as Array<Array>, c as Array<Number>, fromQ as Number) as Void {
+        if (!Clock.known(c)) {
+            return;
+        }
+        var all = Clock.tight(c);
         for (var i = 0; i < p.size(); i += 1) {
             var e = p[i];
-            if (e[E_PT] < 0) {
+            if (all || e[E_PT] == -1 || e[E_Q] >= fromQ) {
                 e[E_PT] = Clock.pressTime(c, e[E_PL]);
             }
         }

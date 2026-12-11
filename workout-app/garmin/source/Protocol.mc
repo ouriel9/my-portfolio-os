@@ -1,12 +1,22 @@
 import Toybox.Lang;
+import Toybox.System;
 
 // Watch protocol v1 (docs/V2-CONTRACTS.md, section 7). The phone is the source
 // of truth: it sends `state`, the watch shows it and sends back `hello` and `cmd`.
 module Proto {
     const VERSION = 1;
     // The watch app's level, sent in `hello` (V3-SPEC §5.5): 3 reads `ot` and `sid`, and sends
-    // `log`, `nreps`, `hr` and `rec`. A v2 watch app sends none (the phone reads 2).
-    const APP_LEVEL = 3;
+    // `log`, `nreps`, `hr` and `rec`; 4 speaks sync v4 (V3-CONTRACTS §15: `cs`, `ws`, `t0`). A v2
+    // watch app sends none (the phone reads 2).
+    const APP_LEVEL = 4;
+    // The watch's System.getTimer() at transmit (sync v4): the builders below put it in at once,
+    // and Link writes it again into every message that has the key when it transmits, retries
+    // included.
+    const T0_KEY = "t0";
+    // Sync's command and undo-kind codes (Sync.C_*, Sync.X_*) as the message names them.
+    const C_NAMES = ["", "start", "log", "reps", "nreps", "skip", "undo", "pause", "resume", "hold",
+        "ae", "as", "finish"] as Array<String>;
+    const X_NAMES = ["", "l", "s", "w", "r"] as Array<String>;
 
     // Protocol health, from the `p` of the last message.
     const OK = 0;
@@ -92,8 +102,10 @@ module Proto {
     // Messages are plain dictionaries (Communications.transmit sends them as is).
     // Left untyped on purpose: the dictionary literal's inferred type is not the
     // one Communications.TransmitType names, and untyped values pass the checker.
-    function hello() {
-        return { "t" => "hello", "p" => VERSION, "av" => APP_LEVEL };
+    // `ws`: this run of the watch app (sync v4).
+    function hello(ws as Number) {
+        return { "t" => "hello", "p" => VERSION, "av" => APP_LEVEL, "ws" => ws,
+            "t0" => System.getTimer() };
     }
 
     // On leaving the app (Exit app, or best effort when it stops): the phone takes
@@ -131,11 +143,26 @@ module Proto {
         return m;
     }
 
+    // Sync v4 (V3-CONTRACTS §15): every press not yet acknowledged, oldest first, each entry
+    // [q, c, sk, v, pt, x, pl] (Sync) with its codes as names; `sid` the plan they were made on,
+    // `rv` the last state's. Without `exact` (Clock.tight) every pt goes as -1.
+    function cmdV4(ws as Number, rv as Number, sid as String, p as Array<Array>, exact as Boolean) {
+        var cs = [] as Array<Array>;
+        for (var i = 0; i < p.size(); i++) {
+            var e = p[i];
+            cs.add([e[0], C_NAMES[e[1] as Number], e[2], e[3], exact ? e[4] : -1, X_NAMES[e[5] as Number], e[6]]);
+        }
+        return { "t" => "cmd", "p" => VERSION, "ws" => ws, "t0" => System.getTimer(), "rv" => rv,
+            "sid" => sid, "cs" => cs };
+    }
+
     // A heart-rate batch (V3-SPEC §5.3): one bpm a second from offset `o` (s) of segment `g`,
-    // 0 = no reading; `e` = ms since the segment began, at sending; `kc` = kcal so far.
+    // 0 = no reading; `e` = ms since the segment began, at sending; `kc` = kcal so far; `ws` the
+    // watch run (sync v4, with `t0`).
     function hr(sid as String, g as Number, o as Number, h as Array<Number>, e as Number,
-            kc as Number or Null) {
-        var m = { "t" => "hr", "p" => VERSION, "sid" => sid, "g" => g, "o" => o, "h" => h, "e" => e };
+            kc as Number or Null, ws as Number) {
+        var m = { "t" => "hr", "p" => VERSION, "sid" => sid, "g" => g, "o" => o, "h" => h, "e" => e,
+            "ws" => ws, "t0" => System.getTimer() };
         if (kc != null) {
             m.put("kc", kc);
         }
@@ -144,8 +171,9 @@ module Proto {
 
     // A recording change (V3-SPEC §5.3), `st`: started | saved | discarded | failed. The
     // recorder adds the other keys.
-    function rec(sid as String, g as Number, st as String) {
-        return { "t" => "rec", "p" => VERSION, "sid" => sid, "g" => g, "st" => st };
+    function rec(sid as String, g as Number, st as String, ws as Number) {
+        return { "t" => "rec", "p" => VERSION, "sid" => sid, "g" => g, "st" => st, "ws" => ws,
+            "t0" => System.getTimer() };
     }
 
     function floatOrNull(v) as Float or Null {

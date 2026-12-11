@@ -242,7 +242,7 @@ class MainView extends WatchUi.View {
             }
         }
 
-        var late = false; // W2b: syncLate (replace false with _s.syncLate(now))
+        var late = s.syncLate(now); // a press the phone has not acknowledged for 5 s
         Ui.status(dc, y(ring ? 0.095 : 0.085), s.recording(), late && workout);
         Ui.setKeepOut([] as Array<Array<Number> >);
     }

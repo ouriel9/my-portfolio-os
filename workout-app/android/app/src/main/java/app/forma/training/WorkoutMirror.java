@@ -89,6 +89,12 @@ final class WorkoutMirror {
     /** Auto pace: the countdown before set {@code id} reached 0 (the watch's {@code as}). */
     static final String C_AUTO_START = "autoStart";
 
+    /**
+     * D38, sync v4: {@code undo {id, uk: "start"}} undoes the START of set id (the watch's "Cancel
+     * set N"), only when the newest entry started that set and logged nothing.
+     */
+    static final String UK_START = "start";
+
     static final String SRC_NOTIFICATION = "notification";
     static final String SRC_MEDIA = "media";
     static final String SRC_WATCH = "watch";
@@ -418,6 +424,13 @@ final class WorkoutMirror {
          * {@link #PH_COUNTDOWN}); null applies it to either (V3-CONTRACTS §14.2).
          */
         final String ph;
+        /**
+         * D38, sync v4 ({@code wg: 1}): the watch enforced the 3 s / 2 s guards on its own screen, so
+         * the start, end, log and undo guards are skipped here; the set binding and the phase checks stay.
+         */
+        final boolean wg;
+        /** D38: {@link #UK_START} on an undo, else null. */
+        final String uk;
 
         Command(String c, Double v, long at, long seq, String source) {
             this(c, v, null, null, null, false, at, seq, source);
@@ -428,7 +441,13 @@ final class WorkoutMirror {
         }
 
         Command(String c, Double v, String id, Double r, Double w, boolean hasW, long at, long seq, String source, String ph) {
+            this(c, v, id, r, w, hasW, at, seq, source, ph, false, null);
+        }
+
+        Command(String c, Double v, String id, Double r, Double w, boolean hasW, long at, long seq, String source, String ph, boolean wg, String uk) {
             this.ph = PH_HOLD.equals(ph) || PH_COUNTDOWN.equals(ph) ? ph : null;
+            this.wg = wg;
+            this.uk = C_UNDO.equals(c) && UK_START.equals(uk) ? UK_START : null;
             this.c = c;
             this.v = v;
             this.id = id != null && !id.isEmpty() ? id : null;
@@ -441,15 +460,20 @@ final class WorkoutMirror {
         }
     }
 
-    /** One undo entry: the cursor before a transition, and the set that transition logged (if a LOG). */
+    /**
+     * One undo entry: the cursor before a transition, the set that transition logged (if a LOG)
+     * and the set it started (a TAP from READY / REST; D38's {@code uk: "start"}).
+     */
     private static final class UndoEntry {
         final Snapshot before;
         final String loggedSetId;
+        final String startedSetId;
         final long at;
 
-        UndoEntry(Snapshot before, String loggedSetId, long at) {
+        UndoEntry(Snapshot before, String loggedSetId, String startedSetId, long at) {
             this.before = before;
             this.loggedSetId = loggedSetId;
+            this.startedSetId = startedSetId;
             this.at = at;
         }
     }
@@ -646,13 +670,18 @@ final class WorkoutMirror {
 
     /** {@code ph}: the phase a watch {@code setHold} was meant for (see {@link Command#ph}). */
     Command press(String c, Double v, String id, Double r, Double w, boolean hasW, long at, String source, String ph) {
+        return press(c, v, id, r, w, hasW, at, source, ph, false, null);
+    }
+
+    /** D38, sync v4: {@code wg} and {@code uk} (see {@link Command#wg}, {@link Command#uk}). */
+    Command press(String c, Double v, String id, Double r, Double w, boolean hasW, long at, String source, String ph, boolean wg, String uk) {
         if (!active() || !isCommand(c)) return null;
         // An auto edge counts at its due time, so JS's AUTO {at} logs exactly the target (§14.2).
         Long due = C_AUTO_END.equals(c) || C_AUTO_START.equals(c) ? autoDue(c, id) : null;
         if (due != null && due < at) at = due;
         long seq = Math.max(lastSeq, js.nativeSeq) + 1;
         lastSeq = seq;
-        Command cmd = new Command(c, v, id, r, w, hasW, at, seq, isSource(source) ? source : SRC_NOTIFICATION, ph);
+        Command cmd = new Command(c, v, id, r, w, hasW, at, seq, isSource(source) ? source : SRC_NOTIFICATION, ph, wg, uk);
         log.add(cmd);
         apply(cmd);
         return cmd;
@@ -688,7 +717,8 @@ final class WorkoutMirror {
                 changed = cmd.v != null && (cmd.id == null || cursorIs(cmd.id)) && adjustRest(cmd.v, cmd.at);
                 break;
             case C_END_REST:
-                changed = endRest(cmd.at);
+                // D38: with an id (the watch's skip), only while the cursor is that set.
+                changed = (cmd.id == null || cursorIs(cmd.id)) && endRest(cmd.at);
                 break;
             case C_SKIP_SET:
                 changed = skip(false, cmd.at);
@@ -727,11 +757,15 @@ final class WorkoutMirror {
     }
 
     private void pushUndo(long at) {
-        pushUndo(null, at);
+        pushUndo(null, null, at);
     }
 
     private void pushUndo(String loggedSetId, long at) {
-        undo.addLast(new UndoEntry(cur.copy(), loggedSetId, at));
+        pushUndo(loggedSetId, null, at);
+    }
+
+    private void pushUndo(String loggedSetId, String startedSetId, long at) {
+        undo.addLast(new UndoEntry(cur.copy(), loggedSetId, startedSetId, at));
         while (undo.size() > UNDO_LIMIT) undo.removeFirst();
     }
 
@@ -752,11 +786,11 @@ final class WorkoutMirror {
     /**
      * {@code start} / {@code finish} (machine.ts tapEvent): another set's id → nothing; from the card,
      * a start within {@link #START_GUARD_MS} of the last log and an end within {@link #SET_GUARD_MS}
-     * of the set's start → nothing.
+     * of the set's start → nothing. {@code wg} (D38): the watch enforced the guards; the binding stays.
      */
     private boolean tapAllowed(Command cmd) {
         if (cmd.id != null && !cursorIs(cmd.id)) return false;
-        if (!isTapSource(cmd.source)) return true;
+        if (!isTapSource(cmd.source) || cmd.wg) return true;
         if ((READY.equals(cur.phase) || REST.equals(cur.phase)) && cur.lastLogAt != null && cmd.at - cur.lastLogAt < START_GUARD_MS) return false;
         return !(WORKING.equals(cur.phase) && cmd.at - cur.phaseStartedAt < endGuardMs(currentStep(), cmd.source));
     }
@@ -768,6 +802,11 @@ final class WorkoutMirror {
 
     /** First step after i that is not closed, or -1. */
     private int nextOpen(Snapshot s, int i) {
+        return nextOpen(plan, s, i);
+    }
+
+    /** First step of {@code plan} after i that is not closed in {@code s}, or -1. */
+    static int nextOpen(Plan plan, Snapshot s, int i) {
         for (int j = i + 1; j < plan.steps.size(); j++) if (!s.closed(j)) return j;
         return -1;
     }
@@ -778,6 +817,10 @@ final class WorkoutMirror {
      * (e.g. a superset partner skipped: the round's rest); never before a drop set.
      */
     int restBetween(int i, int j) {
+        return restBetween(plan, i, j);
+    }
+
+    static int restBetween(Plan plan, int i, int j) {
         Step to = plan.steps.get(j);
         if ("drop".equals(to.kind)) return 0;
         int r = 0;
@@ -788,23 +831,45 @@ final class WorkoutMirror {
     private boolean start(long at) {
         Step step = currentStep();
         if (step == null || !(READY.equals(cur.phase) || REST.equals(cur.phase))) return false;
-        pushUndo(at);
-        if (REST.equals(cur.phase)) {
-            // TAP from rest starts with goValues (§2.5), so a GO edit survives a start from LAP.
-            Values g = goValues(cur, step);
-            cur.pendingReps = g.reps;
-            cur.pendingWeightKg = g.weightKg;
-        }
-        cur.next = null;
-        cur.phase = WORKING;
-        cur.phaseStartedAt = at;
-        cur.restEndsAt = null;
-        cur.restSec = null;
-        cur.logged = null;
-        cur.exerciseNo = step.exerciseNo;
-        cur.pausedAt = null;
-        cur.holdSec = null;
+        pushUndo(null, step.setId, at);
+        startOn(cur, step, at);
         return true;
+    }
+
+    /** TAP from READY / REST on {@code s} (start() after its undo entry). */
+    private static void startOn(Snapshot s, Step step, long at) {
+        if (REST.equals(s.phase)) {
+            // TAP from rest starts with goValues (§2.5), so a GO edit survives a start from LAP.
+            Values g = goValues(s, step);
+            s.pendingReps = g.reps;
+            s.pendingWeightKg = g.weightKg;
+        }
+        s.next = null;
+        s.phase = WORKING;
+        s.phaseStartedAt = at;
+        s.restEndsAt = null;
+        s.restSec = null;
+        s.logged = null;
+        s.exerciseNo = step.exerciseNo;
+        s.pausedAt = null;
+        s.holdSec = null;
+    }
+
+    /**
+     * The state after the cursor set is done at {@code at}, on a copy of {@code snap}: TAP when it
+     * is not running (READY / REST), then TAP (design §5.3, the watch's {@code nn}). The same code
+     * as start() and finish() without their guards and undo entries. Null in DONE, with no
+     * cursor, or when {@code plan} or {@code snap} is null.
+     */
+    static Snapshot afterDone(Plan plan, Snapshot snap, long at) {
+        if (plan == null || snap == null || DONE.equals(snap.phase)) return null;
+        if (snap.stepIndex < 0 || snap.stepIndex >= plan.steps.size()) return null;
+        Step step = plan.steps.get(snap.stepIndex);
+        Snapshot s = snap.copy();
+        if (READY.equals(s.phase) || REST.equals(s.phase)) startOn(s, step, at);
+        if (!WORKING.equals(s.phase)) return null;
+        finishLogged(plan, s, step, at, null, s.phaseStartedAt);
+        return s;
     }
 
     /**
@@ -824,18 +889,28 @@ final class WorkoutMirror {
 
     /** The part of finish() after the undo entry. */
     private boolean finishLogged(Step step, long at, Command loggedBy, long startedAt) {
+        finishLogged(plan, cur, step, at, loggedBy != null ? loggedBy.source : null, startedAt);
+        return true;
+    }
+
+    /**
+     * Logs the working cursor set of {@code cur} with the pending values: REST before the next
+     * open step, or DONE. {@code source}: the LOG's source, null for a TAP finish. Shared by
+     * finish(), the LOG paths and afterDone().
+     */
+    private static void finishLogged(Plan plan, Snapshot cur, Step step, long at, String source, long startedAt) {
         cur.next = null;
         cur.lastLogAt = at;
         int i = cur.stepIndex;
         cur.done.add(i);
         cur.setsDone++;
-        int j = nextOpen(cur, i);
+        int j = nextOpen(plan, cur, i);
         if (j < 0) {
-            toDone(at);
-            return true;
+            toDone(plan, cur, at);
+            return;
         }
         Step next = plan.steps.get(j);
-        int rest = restBetween(i, j);
+        int rest = restBetween(plan, i, j);
         Logged lg = new Logged();
         lg.setId = step.setId;
         lg.exercise = step.exercise;
@@ -844,7 +919,7 @@ final class WorkoutMirror {
         lg.exerciseIndex = step.exerciseIndex;
         lg.reps = cur.pendingReps;
         lg.weightKg = cur.pendingWeightKg;
-        lg.source = loggedBy != null ? loggedBy.source : null;
+        lg.source = source;
         lg.startedAt = startedAt;
         // A timed step (it has a target in seconds) logs the time held, as logValues() in machine.ts.
         // A hold ended while paused counts up to the pause, never the paused time (§14.2).
@@ -860,10 +935,13 @@ final class WorkoutMirror {
         // pendingReps / pendingWeightKg stay: in rest they are the logged set's values.
         cur.logged = lg;
         cur.exerciseNo = next.exerciseNo;
-        return true;
     }
 
     private void toDone(long at) {
+        toDone(plan, cur, at);
+    }
+
+    private static void toDone(Plan plan, Snapshot cur, long at) {
         cur.phase = DONE;
         cur.stepIndex = -1;
         cur.phaseStartedAt = at;
@@ -882,11 +960,18 @@ final class WorkoutMirror {
      * Reverts the newest native transition. The before-cursor comes back whole, so a rest resumes
      * with its old end (§2.6; past: GO · late) and {@code lastLogAt} returns with it. With an id:
      * a no-op unless the newest entry logged that set, and within {@link #UNDO_GUARD_MS} of it.
+     * D38: with {@code uk: "start"}, a no-op unless the newest entry started that set and logged
+     * nothing (an id-less one is a no-op); {@code wg} skips the guard.
      */
     private boolean undo(Command cmd) {
         UndoEntry top = undo.peekLast();
         if (top == null) return false;
-        if (cmd.id != null && (!cmd.id.equals(top.loggedSetId) || cmd.at - top.at < UNDO_GUARD_MS)) return false;
+        boolean ofStart = UK_START.equals(cmd.uk);
+        if (cmd.id != null) {
+            boolean match = ofStart ? cmd.id.equals(top.startedSetId) && top.loggedSetId == null : cmd.id.equals(top.loggedSetId);
+            if (!match) return false;
+            if (!cmd.wg && cmd.at - top.at < UNDO_GUARD_MS) return false;
+        } else if (ofStart) return false;
         undo.pollLast();
         Snapshot before = top.before;
         // Auto pace (machine.ts UNDO): back where it was, PAUSED at the moment the step happened,
@@ -994,14 +1079,14 @@ final class WorkoutMirror {
         Step step = currentStep();
         if (step == null || DONE.equals(cur.phase)) return false;
         if (cmd.id != null && !cmd.id.equals(step.setId)) return false;
-        if (cur.lastLogAt != null && cmd.at - cur.lastLogAt < LOG_GUARD_MS) return false;
+        if (!cmd.wg && cur.lastLogAt != null && cmd.at - cur.lastLogAt < LOG_GUARD_MS) return false;
         Integer r = cmd.r != null ? (Integer) (int) Math.max(0L, Math.round(cmd.r)) : null;
         if (WORKING.equals(cur.phase)) {
             // Row 3b (V3-CONTRACTS §11.1): no set or hold is shorter than the guard, so a bouncy
             // second press on the same place (the hold's start, then its end) does nothing. The
             // card puts "done" where "start" was, so its guard is longer (3.0.1, SET_GUARD_MS; not
             // in auto pace).
-            if (cmd.at - cur.phaseStartedAt < endGuardMs(step, cmd.source)) return false;
+            if (!cmd.wg && cmd.at - cur.phaseStartedAt < endGuardMs(step, cmd.source)) return false;
             pushUndo(step.setId, cmd.at);
             if (r != null && !step.timed()) cur.pendingReps = r;
             return finishLogged(step, cmd.at, cmd, cur.phaseStartedAt);

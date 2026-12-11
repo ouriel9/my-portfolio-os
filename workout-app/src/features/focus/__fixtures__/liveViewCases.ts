@@ -600,6 +600,11 @@ interface WatchModel {
   disp: WatchDisplay
   sid: string | null
   lastTp: number
+  /**
+   * Clock.tight: a state of this run with the echo of its own `t0` (aw = ws, tw, tr) gave both
+   * bounds (exact here). Before that the presses go with pt -1: the phone dates them by their age.
+   */
+  tight: boolean
   rv: number
   /** Legacy expectation (design §6.8): 1 after a start, 2 after a done, 3 after "already done". */
   exp: { kind: 1 | 2 | 3; sk: number; until: number } | null
@@ -666,6 +671,9 @@ export interface WatchInboxResult {
   display: WatchDisplay
 }
 
+/** The state carries the echo of this run's own `t0`: the clock's upper bound. */
+const hasEcho = (s: WatchStateV4) => s.tp != null && s.aw === WS && s.tw != null && s.tr != null
+
 /** A phone state reaches the watch (design §8; legacy §6.8). `pn`: the watch's phone-time now. */
 function receiveState(m: WatchModel, s: WatchStateV4, pn: number): WatchInboxResult {
   const before = m.disp
@@ -687,6 +695,7 @@ function receiveState(m: WatchModel, s: WatchStateV4, pn: number): WatchInboxRes
   // 1. Another session: presses made on the old plan are void.
   if (s.sid != null && s.sid !== m.sid) {
     m.sid = s.sid
+    m.tight = hasEcho(s) // a new clock
     m.pending = []
     m.undoQ = 0
     m.undoState = 0
@@ -698,6 +707,8 @@ function receiveState(m: WatchModel, s: WatchStateV4, pn: number): WatchInboxRes
   // 2. Order.
   if (s.tp != null && s.tp < m.lastTp) return out(true, false)
   if (s.tp != null) m.lastTp = s.tp
+  // 3. The clock.
+  if (hasEcho(s)) m.tight = true
   m.rv = s.rv
   // 4. Ack.
   let acked: WatchEntry[] = []
@@ -834,7 +845,7 @@ export function runWatchCase(spec: WatchCaseSpec) {
   const startState = js
   let mirror = mirrorHost(base, js, js.history.length)
 
-  const m: WatchModel = { v4: !legacy, nextQ: 1, pending: [], undoQ: 0, undoState: 0, disp: displayOf(state), sid: state.sid ?? null, lastTp: state.tp ?? -Infinity, rv: state.rv, exp: null }
+  const m: WatchModel = { v4: !legacy, nextQ: 1, pending: [], undoQ: 0, undoState: 0, disp: displayOf(state), sid: state.sid ?? null, lastTp: state.tp ?? -Infinity, tight: hasEcho(state), rv: state.rv, exp: null }
   const trace: WatchTraceStep[] = []
   const built = new Map<number, WatchCommandV4Message>()
   const legacySent: WatchCommandMessage[] = []
@@ -871,7 +882,8 @@ export function runWatchCase(spec: WatchCaseSpec) {
       trace.push(st)
       if (st.blocked || st.entry == null) return
       if (!m.v4) legacySent.push(st.entry as WatchCommandMessage)
-      else built.set(i, { t: 'cmd', p: 1, ws: WS, t0: watchMs(t), rv: m.rv, sid: m.sid ?? '', cs: m.pending.map((e) => [...e] as WatchEntry) })
+      // Protocol.cmdV4: the press times only from a tight clock
+      else built.set(i, { t: 'cmd', p: 1, ws: WS, t0: watchMs(t), rv: m.rv, sid: m.sid ?? '', cs: m.pending.map((e) => (m.tight ? [...e] : [e[0], e[1], e[2], e[3], -1, e[5], e[6]]) as WatchEntry) })
     }),
   )
   if (!spec.batches && !legacy && !spec.msg && spec.presses.length > 0) {
@@ -1011,6 +1023,15 @@ export const WATCH_CASES: WatchCaseSpec[] = [
     expect: { sent: ['undo'], applied: [true], display: { ph: 'rest', set: 'b1' }, phone: { ph: 'rest', set: 'b1', aq: 1, ad: 1 }, inbox: ['ok', 'undone'] },
   },
   { id: 'WC17', name: 'WORKING b1: "Cancel set" goes back to the rest with its old end', plan: 'strength', events: W1, presses: [['start', 60_000], ['menu:cancel', 65_000]], expect: { sent: ['start', 'undo'], applied: [true, true], display: { ph: 'working' }, phone: { ph: 'rest', set: 'b1', re: 150_000, aq: 2 }, override: false, inbox: ['undone'] } },
+  {
+    id: 'WC17b',
+    name: 'WORKING b1, started before the last snapshot: "Cancel set" is deferred (ad), then JS undoes the start',
+    plan: 'strength',
+    events: WORKING_B1,
+    presses: [['menu:cancel', 65_000]],
+    jsAt: 67_000,
+    expect: { sent: ['undo'], applied: [true], display: { ph: 'working', set: 'b1' }, phone: { ph: 'working', set: 'b1', ps: 60_000, aq: 1, ad: 1 }, override: false, inbox: ['ok', 'undone'] },
+  },
   { id: 'WC18', name: 'The app skipped b1 before the watch’s START arrived: rejected, the watch buzzes', plan: 'strength', events: W1, stateAt: 31_000, phone: [{ type: 'SKIP_SET', at: T0 + 55_000 }], presses: [['start', 60_000]], expect: { applied: [false], phone: { ph: 'rest', set: 'b2', aq: 1 }, override: true, inbox: ['override'] } },
   {
     id: 'WC19',
