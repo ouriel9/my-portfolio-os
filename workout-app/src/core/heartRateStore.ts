@@ -52,6 +52,47 @@ export async function getHeartRateSegment(ownerId: ID, segment: number, d: Forma
   return d.heartRate.get([ownerId, segment])
 }
 
+/**
+ * Two imported 1 Hz series of one owner as one (tennis on the watch, design §5.6): a match recorded in
+ * two parts has a Health Connect record (or FIT file) per part, and the second must not erase the
+ * first. The span covers both; a second takes the incoming reading where it has one, else keeps the
+ * stored one. A FIT series is never overwritten by Health Connect readings, only filled.
+ */
+export function mergeImportedSeries(
+  current: Pick<HeartRateSeries, 't0' | 'stepSec' | 'bpm' | 'source'> | undefined,
+  incoming: { t0: number; bpm: readonly number[]; source: HeartRateSeries['source'] },
+): { t0: number; bpm: number[]; source: HeartRateSeries['source'] } {
+  if (!current || !current.bpm.length || current.stepSec !== 1) return { t0: incoming.t0, bpm: [...incoming.bpm], source: incoming.source }
+  const t0 = Math.min(current.t0, incoming.t0)
+  const end = Math.max(current.t0 + current.bpm.length * 1000, incoming.t0 + incoming.bpm.length * 1000)
+  const out = new Array<number>(Math.max(1, Math.ceil((end - t0) / 1000))).fill(0)
+  const paint = (t: number, bpm: readonly number[], onlyGaps: boolean) => {
+    const at = Math.round((t - t0) / 1000)
+    bpm.forEach((v, i) => {
+      if (v > 0 && (!onlyGaps || !(out[at + i] > 0))) out[at + i] = v
+    })
+  }
+  const fitFirst = current.source === 'fit' && incoming.source !== 'fit'
+  paint(current.t0, current.bpm, false)
+  paint(incoming.t0, incoming.bpm, fitFirst)
+  return { t0, bpm: out, source: current.source === 'fit' || incoming.source === 'fit' ? 'fit' : incoming.source }
+}
+
+/** Merges an imported series into an owner's segment 0 (`mergeImportedSeries`). False when it has no reading. */
+export async function mergeImportedHeartRate(
+  ownerId: ID,
+  owner: HeartRateSeries['owner'],
+  incoming: { t0: number; bpm: readonly number[]; source: HeartRateSeries['source'] },
+  d: FormaDB = db,
+  now = Date.now(),
+): Promise<boolean> {
+  if (!incoming.bpm.some((x) => x > 0) || incoming.source === 'watch') return false
+  const current = await getHeartRateSegment(ownerId, IMPORTED_SEGMENT, d)
+  const merged = mergeImportedSeries(current, incoming)
+  await putHeartRate({ ownerId, owner, segment: IMPORTED_SEGMENT, source: merged.source, t0: merged.t0, stepSec: 1, bpm: merged.bpm }, d, now)
+  return true
+}
+
 /** The next watch segment of an owner: 1, or one past the highest stored watch segment. */
 export async function nextWatchSegment(ownerId: ID, d: FormaDB = db): Promise<number> {
   const rows = await d.heartRate.where('ownerId').equals(ownerId).toArray()

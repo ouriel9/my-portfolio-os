@@ -4,6 +4,7 @@
  * (`fit:<hash>:<start>`), so the dedupe (`@/core/importDedupe`) and the writes treat them alike.
  * Pure: no Dexie, no plugin.
  */
+import type { FitTennis } from './tennisScore'
 import type { ActivityTypeId, LocalizedText, SessionMetrics } from './types'
 
 /* ───────────────────────── The candidate ───────────────────────── */
@@ -53,6 +54,8 @@ export interface ImportCandidate {
   hr?: ImportedHeartRate
   /** Spotter's own watch recording coming back (FIT developer data of the Spotter app, §7.2). */
   own?: boolean
+  /** A tennis match kept on Spotter's watch app: the FIT file's match fields (tennis-on-the-watch design §5.6). */
+  tennis?: FitTennis
   /** The source's own type number, for diagnostics ('hc 76', 'fit 8/0'). */
   origin: string
   /** Garmin's title for the record, when it has one. */

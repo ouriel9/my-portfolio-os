@@ -22,16 +22,24 @@ export const FIT_FILE_ACTIVITY = 4
 export const SPOTTER_APP_ID = 'd486cfd73e2443ad9edf33c6edf910d5'
 const SPOTTER_APP_ID_GUID = 'd7cf86d4243ead439edf33c6edf910d5'
 
-/** Developer field numbers Spotter's recorder writes (V3-SPEC §7.2; frozen once shipped). */
+/**
+ * Developer field numbers Spotter's recorder writes (V3-SPEC §7.2; frozen once shipped). Tennis on
+ * the watch (design §4.4) adds lap 20–23 and session 30–36; a recording holds either the strength
+ * fields or the tennis ones.
+ */
 export const SPOTTER_FIELDS = {
   lap: { exercise: 1, set: 2, reps: 3, load: 4, seconds: 5 },
   session: { sets: 10, reps: 11, volume: 12 },
+  tennisLap: { gamesMe: 20, gamesOpp: 21, tbMe: 22, tbOpp: 23 },
+  tennisSession: { setsMe: 30, setsOpp: 31, result: 32, pointsMe: 33, pointsOpp: 34, matchId: 35, format: 36 },
 } as const
 
 export interface FitSpotterSession {
   sets?: number
   reps?: number
   volumeKg?: number
+  /** Tennis on the watch: the match's fields (30–36), when the recording was a match. */
+  tennis?: { setsMe?: number; setsOpp?: number; result?: number; pointsMe?: number; pointsOpp?: number; matchId?: number; format?: number }
 }
 export interface FitSpotterLap {
   exercise?: number
@@ -39,6 +47,22 @@ export interface FitSpotterLap {
   reps?: number
   loadKg?: number
   seconds?: number
+  /** Tennis on the watch: this set's games and tiebreak points (20–23). */
+  tennis?: { gm: number; go: number; tbm: number; tbo: number }
+}
+
+/** The developer values named by `fields`, as an object; undefined when none is there. */
+function devFields<K extends string>(dev: Map<number, number>, fields: Record<K, number>): Partial<Record<K, number>> | undefined {
+  const out: Partial<Record<K, number>> = {}
+  let any = false
+  for (const [k, n] of Object.entries(fields) as Array<[K, number]>) {
+    const v = dev.get(n)
+    if (v != null) {
+      out[k] = v
+      any = true
+    }
+  }
+  return any ? out : undefined
 }
 
 export interface FitSessionSummary {
@@ -161,6 +185,8 @@ export function readFitActivity(bytes: Uint8Array): FitActivity {
     if (dev.has(SPOTTER_FIELDS.session.sets)) spotter.sets = dev.get(SPOTTER_FIELDS.session.sets)
     if (dev.has(SPOTTER_FIELDS.session.reps)) spotter.reps = dev.get(SPOTTER_FIELDS.session.reps)
     if (dev.has(SPOTTER_FIELDS.session.volume)) spotter.volumeKg = dev.get(SPOTTER_FIELDS.session.volume)
+    const tennis = devFields(dev, SPOTTER_FIELDS.tennisSession)
+    if (tennis) spotter.tennis = tennis
     const profileName = typeof m.fields[110] === 'string' ? (m.fields[110] as string) : undefined
     sessions.push({
       start,
@@ -196,6 +222,8 @@ export function readFitActivity(bytes: Uint8Array): FitActivity {
     if (dev.has(F.reps)) spotter.reps = dev.get(F.reps)
     if (dev.has(F.load)) spotter.loadKg = dev.get(F.load)
     if (dev.has(F.seconds)) spotter.seconds = dev.get(F.seconds)
+    const tl = devFields(dev, SPOTTER_FIELDS.tennisLap)
+    if (tl) spotter.tennis = { gm: tl.gamesMe ?? 0, go: tl.gamesOpp ?? 0, tbm: tl.tbMe ?? 0, tbo: tl.tbOpp ?? 0 }
     laps.push({
       start,
       end,

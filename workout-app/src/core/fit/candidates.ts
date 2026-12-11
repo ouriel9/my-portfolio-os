@@ -6,6 +6,7 @@
  * Pure: no Dexie, no DOM.
  */
 import { heartRateSummary, mapFitSport, resampleHeartRate, type ImportCandidate } from '../importMap'
+import { fitTennis, type FitTennis } from '../tennisScore'
 import type { SessionMetrics } from '../types'
 import { FIT_FILE_ACTIVITY, readFitActivity, type FitActivity, type FitSessionSummary } from './activity'
 import { FitError } from './decode'
@@ -36,8 +37,21 @@ export const MIN_FIT_SESSION_SEC = 60
 
 const pos = (v: number | undefined): v is number => v != null && Number.isFinite(v) && v > 0
 
+/**
+ * Tennis on the watch (design §5.6): a session with Spotter's match fields, with the tennis laps
+ * inside it (one per set). Null for any other session.
+ */
+function sessionTennis(act: FitActivity, s: FitSessionSummary): FitTennis | null {
+  const t = s.spotter?.tennis
+  if (!t || t.matchId == null) return null
+  const laps = act.laps.filter((l) => l.spotter?.tennis && l.start >= s.start - 1000 && l.start <= s.end + 1000).map((l) => l.spotter!.tennis!)
+  return fitTennis(t, laps)
+}
+
 function sessionCandidate(act: FitActivity, s: FitSessionSummary, hash: string): ImportCandidate {
-  const mapped = mapFitSport(s.sport, s.subSport)
+  const tennis = sessionTennis(act, s)
+  // A match the watch recorded as a generic activity (SPORT_TENNIS refused) is still tennis.
+  const mapped = tennis ? { kind: 'activity' as const, type: 'tennis' as const } : mapFitSport(s.sport, s.subSport)
   const samples = act.records.filter((r) => r.hr != null && r.t >= s.start - 1000 && r.t <= s.end + 1000).map((r) => ({ t: r.t, bpm: r.hr! }))
   const hr = resampleHeartRate(samples, s.start, s.end)
   const sum = hr ? heartRateSummary(hr.bpm) : null
@@ -66,6 +80,7 @@ function sessionCandidate(act: FitActivity, s: FitSessionSummary, hash: string):
     metrics,
     ...(hr ? { hr } : {}),
     ...(act.spotter ? { own: true } : {}),
+    ...(tennis ? { tennis } : {}),
     origin: `fit ${s.sport}/${s.subSport}`,
     ...(title ? { title } : {}),
   }
