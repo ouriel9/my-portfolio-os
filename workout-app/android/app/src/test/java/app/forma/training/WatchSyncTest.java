@@ -191,6 +191,35 @@ public class WatchSyncTest {
     }
 
     @Test
+    public void withoutT0_oneShiftForTheBatchKeepsTheGapBetweenTwoPresses() {
+        // the watch's clock 2 s ahead and no t0 (how long each press waited is unknown): shifted
+        // together, the start and the log stay 4 s apart; clamped one by one to the receipt they
+        // would be squeezed to 2 s (only the batch shift covers this)
+        WorkoutMirror m = resting();
+        long R = T0 + 62_000L;
+        WorkoutWatch.Message msg = batch("s", null, e(1, "start", 1, 0, 660_000, "", 5_000), e(2, "log", 1, 0, 664_000, "", 9_000));
+        WatchSync.Result r = WatchSync.resolve(m.plan(), msg, null, R, true, host(m));
+        assertEquals(2, r.commands.size());
+        assertEquals(T0 + 58_000L, r.commands.get(0).at);
+        assertEquals(R, r.commands.get(1).at);
+        assertEquals(WorkoutMirror.REST, m.state().phase);
+        assertEquals("b1", m.state().logged.setId);
+    }
+
+    @Test
+    public void aWatchLogRightAfterALogIsNotGuarded() {
+        // w1 was logged at T0 + 30 s and the watch logs b1 (start and log in one) a second later:
+        // the watch already shows it, so wg skips the phone's 2 s log guard like the others
+        WorkoutMirror m = resting();
+        WatchSync.Result r = WatchSync.resolve(m.plan(), batch("s", 10_000L, e(1, "log", 1, 0, 631_000, "", 10_000)), null, T0 + 31_500L, true, host(m));
+        assertEquals(1, r.commands.size());
+        assertTrue(r.entries.get(0).applied);
+        assertEquals(T0 + 31_000L, r.commands.get(0).at);
+        assertEquals(WorkoutMirror.REST, m.state().phase);
+        assertEquals("b1", m.state().logged.setId);
+    }
+
+    @Test
     public void eachQOnce_rejectedAndMalformedStillCount() {
         WorkoutMirror m = resting();
         List<Object> junk = Arrays.asList(3, "jump", 1, 0, 0, "", 0);

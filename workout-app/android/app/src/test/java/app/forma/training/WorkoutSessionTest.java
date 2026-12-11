@@ -781,6 +781,20 @@ public class WorkoutSessionTest {
         assertNull(a.echoT0);
     }
 
+    @Test
+    public void aWatchPressKeepsTheWorkoutFresh() throws Exception {
+        // nothing but the watch for almost 3 h (the phone app asleep): its presses count as touches,
+        // so the next one is applied instead of the workout being saved as forgotten
+        start("s1");
+        h.now += WorkoutSession.STALE_SESSION_MS - 60_000L;
+        WatchSync.Result r = WorkoutSession.pressWatchBatch(null, DEVICE, batch(9, 10_000, "s1", new Object[] {1, "start", 0, 0, h.now - (T0 - 60_000L), "", 10_000}), h.now);
+        assertEquals(1, r.commands.size());
+        h.now += 120_000L;
+        r = WorkoutSession.pressWatchBatch(null, DEVICE, batch(9, 20_000, "s1", new Object[] {2, "log", 0, 0, h.now - (T0 - 60_000L), "", 20_000}), h.now);
+        assertEquals(1, r.commands.size());
+        assertFalse(h.prefs.getBoolean("pendingSave", false));
+    }
+
     static Map<String, Object> msg(Object... kv) {
         Map<String, Object> m = new HashMap<>();
         for (int i = 0; i + 1 < kv.length; i += 2) m.put((String) kv[i], kv[i + 1]);

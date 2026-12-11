@@ -525,6 +525,18 @@ public class GarminLinkTest {
     }
 
     @Test
+    public void anyMessageWithWsRaisesItsDevice_aHelloSetsIt() {
+        GarminLink.Levels levels = new GarminLink.Levels();
+        GarminLink.noteLevel(levels, 11L, msg("t", "hr", "ws", 3, "t0", 500, "sid", "s", "g", 1, "o", 0, "h", new ArrayList<>(java.util.Arrays.asList(80, 81)), "e", 1000));
+        assertEquals("an hr batch of a v4 run, its hello lost", Integer.valueOf(4), levels.of(11L));
+        GarminLink.noteLevel(levels, 22L, msg("t", "hello", "av", 3));
+        GarminLink.noteLevel(levels, 22L, msg("t", "cmd", "c", "start"));
+        assertEquals("a 3.0.x watch stays 3", Integer.valueOf(3), levels.of(22L));
+        GarminLink.noteLevel(levels, 22L, msg("t", "hello", "av", 4, "ws", 8));
+        assertEquals(Integer.valueOf(4), levels.of(22L));
+    }
+
+    @Test
     public void eachDeviceGetsTheStateAtItsLevel() {
         WorkoutMirror.Plan p = WorkoutMirrorTest.benchCurl(); // startedAt T0 - 600 000
         WorkoutMirror m = WorkoutMirrorTest.started(p);

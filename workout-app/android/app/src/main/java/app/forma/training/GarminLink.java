@@ -700,10 +700,9 @@ final class GarminLink {
 
     /** What a message does on the phone; {@link #answer} replies to it. Main thread. */
     private void handle(long deviceId, WorkoutWatch.Message m) {
-        if (m.isHello()) levels.onHello(deviceId, m.av);
+        noteLevel(levels, deviceId, m);
         if (m.ws != null) {
             // D38: a level-4 watch app. Its batch carries its own echo; any other message updates it.
-            levels.atLeast(deviceId, WorkoutWatch.SYNC_LEVEL);
             if (m.isBatch()) {
                 WorkoutSession.pressWatchBatch(app, deviceId, m, System.currentTimeMillis()); // cs bypasses isDuplicate: q decides
                 return;
@@ -914,6 +913,12 @@ final class GarminLink {
     private int[] ackFor(Map<String, Object> state) {
         Object sid = state.get("sid");
         return sid instanceof String ? WatchMetrics.get(app).ackFor((String) sid) : null;
+    }
+
+    /** The level message {@code m} tells of device {@code deviceId} (pure): a hello sets it, any message with {@code ws} raises it to at least 4. */
+    static void noteLevel(Levels levels, long deviceId, WorkoutWatch.Message m) {
+        if (m.isHello()) levels.onHello(deviceId, m.av);
+        if (m.ws != null) levels.atLeast(deviceId, WorkoutWatch.SYNC_LEVEL);
     }
 
     /** {@link #outgoing} for a device whose level is not known (no sync keys). */
