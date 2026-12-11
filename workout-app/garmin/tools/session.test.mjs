@@ -734,6 +734,28 @@ t.test('v4: a phone REST that has not seen the watch\'s set yet records nothing 
   t.eq('the phone\'s answer records set 3', x.rec.logged, [[1, 3, 10, 80, 0]])
 })
 
+t.test('v4: one-set exercises: a set logged from a REST is recorded under its own exercise', () => {
+  // Each exercise has one set, so every logged set is "set 1" and gn does not change from one
+  // REST to the next: the count of sets done tells a new set apart.
+  const NN_B = { sk: 200, ex: 'B', sn: 1, sc: 1, en: 2, w: '50 kg', nr: 10, nx: 'B · 50 kg × 10', rl: 60 }
+  const NN_C = { sk: 300, ex: 'C', sn: 1, sc: 1, en: 3, w: '20 kg', nr: 12, nx: 'C · 20 kg × 12', rl: 60 }
+  const one = (o) => ({ sn: 1, sc: 1, ec: 3, ...o })
+  const x = v4sim()
+  x.state(v4(x, working(one({ ex: 'A', en: 1, sk: 100, sd: 0, st: 3, ps: pn(x) - 20_000, nn: NN_B })))).clear()
+  x.press('B_START') // A done: the REST before B
+  x.wait(400).state(v4(x, rest(one({ ex: 'B', en: 2, sk: 200, gn: 1, sd: 1, st: 3, r: 8, wkg: 80, nr: 10, ps: pn(x) - 400, re: pn(x) + 59_600, nn: NN_C, rv: 12 })), 1))
+  t.eq('A set 1', x.rec.logged.at(-1), [1, 1, 8, 80, 0])
+  x.wait(30_000).clear().s.openMenu()
+  x.env.views.pop()
+  x.s.menuAction(x.MenuModel.I_ALREADY_DONE) // B, done off the watch: the REST before C
+  t.eq('shown at once', [x.s.phase, x.s.stepKey, x.vibs()], [x.P.PH_REST, 300, ['done']])
+  x.wait(400).state(v4(x, rest(one({ ex: 'C', en: 3, sk: 300, gn: 1, sd: 2, st: 3, r: 10, wkg: 50, nr: 12, ps: pn(x) - 400, re: pn(x) + 59_600, rv: 13 })), 2))
+  t.eq('B set 1, not A again', x.rec.logged.at(-1), [2, 1, 10, 50, 0])
+  // the phone logs C while the watch shows that REST: still a new set
+  x.wait(40_000).state(v4(x, rest(one({ ex: 'C', en: 3, sk: -1, gn: 1, sd: 3, st: 3, r: 12, wkg: 20, ps: pn(x) - 1000, rv: 15 })), 2))
+  t.eq('C set 1', x.rec.logged.at(-1), [3, 1, 12, 20, 0])
+})
+
 // A new plan's states start their `tp` from 0, so fresh() cannot order them against the old
 // plan's. A state of the previous plan that crossed the new plan's on the way (the phone's `ts`
 // is older) must not take the watch back to it: that voided the new plan's presses, reset the

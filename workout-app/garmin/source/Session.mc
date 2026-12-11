@@ -1235,6 +1235,7 @@ class Session {
     private function fromDisplay(wasRest as Boolean, gn as Number, now as Number) as Void {
         var d = _disp;
         var prevEn = exNo;
+        var prevSd = setsDone;
         phase = Proto.num(d["ph"], Proto.PH_IDLE);
         exName = Proto.str(d["ex"], "");
         setNo = Proto.num(d["sn"], 0);
@@ -1255,9 +1256,10 @@ class Session {
         if (!rest || loggedNo != gn) {
             _repsRow = false; // another rest: its logged set decides
         }
-        if (rest && (!wasRest || loggedNo != gn)) {
+        if (rest && (!wasRest || loggedNo != gn || setsDone > prevSd)) {
             // A set just logged (the watch's done or the phone's): the one on screen before, for
-            // the recorder's laps (before any state, the cursor's exercise).
+            // the recorder's laps (before any state, the cursor's exercise). From one REST to the
+            // next, one-set exercises keep gn: the count of sets done tells.
             _loggedEx = prevEn > 0 ? prevEn : exNo;
         }
         if (rest && reps > 0 && !timed) {
