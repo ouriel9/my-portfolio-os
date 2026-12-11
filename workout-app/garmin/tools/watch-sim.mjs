@@ -101,10 +101,12 @@ function build(env) {
     buzz: (n, ms) => { env.vib.push(`buzz${n}x${ms}`) },
   }
   class Recorder {
-    constructor() { this.laps = [] }
+    constructor() { this.laps = []; this.logged = [] }
     pressed() {}
     boundary(sk) { this.laps.push(sk) }
-    onState() {} onIdle() {} onLogged() {} onAck() {} tick() {} appStopping() {}
+    /** The set the lap and the session totals record: [ex, setNo, reps, kg, secs]. */
+    onLogged(...a) { this.logged.push(a) }
+    onState() {} onIdle() {} onAck() {} tick() {} appStopping() {}
     isRecording() { return false }
     liveBpm() { return 0 }
     galleryBpm() {}

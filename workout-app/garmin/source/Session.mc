@@ -829,8 +829,8 @@ class Session {
             }
         }
         // A rest is about the set the cursor was on before it moved (a refresh keeps it).
-        // After the watch's own done (guessed) doneSet already set it.
-        if (phase == Proto.PH_REST && !guessed) {
+        // After the watch's own done (guessed) doneSet already set it; with sync v4, fromDisplay.
+        if (phase == Proto.PH_REST && !guessed && !_v4) {
             if (!hadState || prevSk == null) {
                 _loggedEx = exNo;
             } else if (sk == null || sk != prevSk) {
@@ -846,7 +846,10 @@ class Session {
             // A state that waited in the mailbox (the app opened long after) starts nothing.
             _rec.onState(sid, Proto.num(d["rec"], 0) == 1, Proto.num(d["hs"], 1) != 0,
                 Proto.str(d["ak"], "strength"), phase, sk, now);
-            if (phase == Proto.PH_REST && loggedNo > 0) {
+            // Sync v4: only a phone REST about the logged set on screen (its `wkg` is that set's);
+            // one sent before the phone saw the watch's last set would mix two sets.
+            if (phase == Proto.PH_REST && loggedNo > 0 && (!_v4 || (Proto.str(d["ph"], "").equals("rest")
+                    && loggedNo == Proto.num(_disp["gn"], 0) && Proto.num(d["sk"], -1) == skShown()))) {
                 _rec.onLogged(_loggedEx, loggedNo, reps, Proto.floatOrNull(d["wkg"]), timed ? secs : 0);
             }
         }
@@ -1226,6 +1229,7 @@ class Session {
     // The fields the screens read, from the display record; the rest end keys the buzz at 0.
     private function fromDisplay(wasRest as Boolean, gn as Number, now as Number) as Void {
         var d = _disp;
+        var prevEn = exNo;
         phase = Proto.num(d["ph"], Proto.PH_IDLE);
         exName = Proto.str(d["ex"], "");
         setNo = Proto.num(d["sn"], 0);
@@ -1245,6 +1249,11 @@ class Session {
         var rest = phase == Proto.PH_REST;
         if (!rest || loggedNo != gn) {
             _repsRow = false; // another rest: its logged set decides
+        }
+        if (rest && (!wasRest || loggedNo != gn)) {
+            // A set just logged (the watch's done or the phone's): the one on screen before, for
+            // the recorder's laps (before any state, the cursor's exercise).
+            _loggedEx = prevEn > 0 ? prevEn : exNo;
         }
         if (rest && reps > 0 && !timed) {
             _repsRow = true;

@@ -696,4 +696,42 @@ t.test('v4 auto pace: pause and +10 s are entries, shown at once', () => {
   t.eq('resumed, counting again', [x.s.paused, x.s.autoLeft(x.env.now)], [false, left + 10 - 1])
 })
 
+
+// The recorder (FIT laps and the session totals, keyed exercise × 1000 + set) hears of a logged set
+// from the phone's REST state. With sync v4 the watch shows that REST before the phone does: the
+// set's exercise is the one on screen when it was done, and a phone state that has not seen the
+// watch's presses yet records nothing for the set the watch shows.
+const NN_CURL = { sk: 200, ex: 'Curl', sn: 1, sc: 3, en: 3, w: '20 kg', nr: 12, nx: 'Curl · 20 kg × 12', rl: 90 }
+t.test('v4: the recorder gets the exercise of the set done on the watch, not of the next one', () => {
+  const x = v4sim()
+  x.state(v4(x, working({ ex: 'Row', en: 2, sn: 3, sc: 3, sk: 102, sd: 5, ps: pn(x) - 20_000, nn: NN_CURL }))).clear()
+  x.press('B_START') // done: the last set of Row; the REST before Curl at once
+  x.wait(400).state(v4(x, rest({ ex: 'Curl', en: 3, sn: 1, sc: 3, sk: 200, gn: 3, sd: 6, r: 8, nr: 12, wkg: 60, ps: pn(x) - 400, re: pn(x) + 89_600, rv: 13 }), 1))
+  t.eq('Row set 3, its reps and load', x.rec.logged.at(-1), [2, 3, 8, 60, 0])
+  // the next set, done in the same exercise: still Curl's number
+  const NN_C2 = { ...NN_CURL, sk: 201, sn: 2 }
+  x.wait(60_000).press('B_START')
+  x.wait(400).state(v4(x, working({ ex: 'Curl', en: 3, sn: 1, sc: 3, sk: 200, sd: 6, r: 12, ps: pn(x) - 400, nn: NN_C2, rv: 14 }), 2))
+  x.wait(30_000).press('B_START')
+  x.wait(400).state(v4(x, rest({ ex: 'Curl', en: 3, sn: 2, sc: 3, sk: 201, gn: 1, sd: 7, r: 12, wkg: 20, ps: pn(x) - 400, re: pn(x) + 89_600, rv: 15 }), 3))
+  t.eq('Curl set 1', x.rec.logged.at(-1), [3, 1, 12, 20, 0])
+})
+
+t.test('v4: a phone REST that has not seen the watch\'s set yet records nothing for the set on screen', () => {
+  const NN4 = { sk: 3, ex: 'Bench', sn: 4, sc: 4, en: 1, w: '80 kg', nr: 8, nx: 'Bench · 80 kg × 8', rl: 90 }
+  const x = v4sim()
+  // REST before set 3 (sk 2), set 2 logged with 8 reps; the GO target of set 3 is 10 reps
+  const before = (o) => v4(x, rest({ sk: 2, sn: 3, gn: 2, sd: 2, r: 8, nr: 10, wkg: 80, ps: pn(x) - 60_000, re: pn(x) + 30_000, nn: NN4, ...o }))
+  x.state(before({}))
+  t.eq('set 2 recorded', x.rec.logged.at(-1), [1, 2, 8, 80, 0])
+  x.wait(1000).press('B_START') // set 3 starts
+  x.wait(30_000).press('B_START') // and is done: REST before set 4, 10 reps logged
+  x.rec.logged.length = 0
+  x.wait(300).state(before({ rv: 12 })) // sent before the phone saw either press
+  t.eq('on screen: set 3 logged', [x.s.phase, x.s.loggedNo, x.s.reps], [x.P.PH_REST, 3, 10])
+  t.eq('nothing recorded from it', x.rec.logged, [])
+  x.wait(300).state(v4(x, rest({ sk: 3, sn: 4, gn: 3, sd: 3, r: 10, wkg: 80, ps: pn(x) - 600, re: pn(x) + 89_400, rv: 13 }), 2))
+  t.eq('the phone\'s answer records set 3', x.rec.logged, [[1, 3, 10, 80, 0]])
+})
+
 t.done()
