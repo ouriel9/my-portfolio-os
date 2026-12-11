@@ -830,4 +830,26 @@ public class WorkoutSessionTest {
         WorkoutSession.resetForTest(); // persisted
         assertEquals(0, WorkoutSession.watchAck(null, DEVICE).dq);
     }
+
+    @Test
+    public void aDeferredUndoAlsoEndsWithStart_andAnotherSessionEndsIt() throws Exception {
+        assertTrue(WorkoutSession.start(null, plan("s1"), restAfterFirst(h.now, 2, 0)));
+        h.now += 3_000L;
+        WorkoutSession.pressWatchBatch(null, DEVICE, batch(9, 10_000, "s1", new Object[] {1, "undo", 1, 0, h.now - (T0 - 60_000L), "l", 10_000}), h.now);
+        assertEquals(1, WorkoutSession.watchAck(null, DEVICE).dq);
+        // a new process: the ack is loaded with the session, before the watch says anything
+        WorkoutSession.resetForTest();
+        // JS's plan changed with the undo, so the covering snapshot comes with start()
+        assertTrue(WorkoutSession.start(null, plan("s1"), ready(T0).put("rev", 4).put("nativeSeq", 1)));
+        assertEquals(0, WorkoutSession.watchAck(null, DEVICE).dq);
+
+        WorkoutSession.pressWatchBatch(null, DEVICE, batch(9, 11_000, "s1", new Object[] {2, "undo", -1, 0, -1, "l", 11_000}), h.now); // not DONE: rejected
+        assertEquals(0, WorkoutSession.watchAck(null, DEVICE).dq);
+        assertTrue(WorkoutSession.start(null, plan("s1"), restAfterFirst(h.now, 5, 1)));
+        WorkoutSession.pressWatchBatch(null, DEVICE, batch(9, 12_000, "s1", new Object[] {3, "undo", 1, 0, -1, "l", 12_000}), h.now + 100L);
+        assertEquals(3, WorkoutSession.watchAck(null, DEVICE).dq);
+        assertTrue(WorkoutSession.start(null, plan("s2"), ready(h.now))); // another workout
+        assertEquals(0, WorkoutSession.watchAck(null, DEVICE).dq);
+        assertEquals(3, WorkoutSession.watchAck(null, DEVICE).lastQ);
+    }
 }

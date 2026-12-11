@@ -287,6 +287,7 @@ final class WorkoutSession {
         touchedAt = p.getLong(K_TOUCHED, 0L);
         suspended = p.getBoolean(K_SUSPENDED, false);
         pendingSave = p.getBoolean(K_PENDING_SAVE, false);
+        loadAcks(p);
         if (!p.getBoolean(K_ACTIVE, false)) return;
         WorkoutMirror.Plan plan = WorkoutSessionJson.plan(WorkoutSessionJson.parse(p.getString(K_PLAN, null)));
         WorkoutMirror.Snapshot snap = WorkoutSessionJson.snapshot(WorkoutSessionJson.parse(p.getString(K_SNAP, null)));
@@ -500,6 +501,9 @@ final class WorkoutSession {
             }
             e.apply();
             if (wasSaved) h.unschedule(T_GRACE);
+            // JS sends start() whenever its plan changes (every logged or undone set), so the snapshot
+            // that covers a deferred watch undo often comes here; another session ends every deferral.
+            settleDeferredLocked(h, newSession ? Long.MAX_VALUE : snap.nativeSeq);
             saveQueue(h);
             refreshLocked(h, START_IF_VISIBLE);
         }
@@ -986,6 +990,27 @@ final class WorkoutSession {
         return had != null ? had : a;
     }
 
+    /** Every persisted ack (so a deferral settles also for a watch not heard from in this process). Under LOCK. */
+    private static void loadAcks(SharedPreferences p) {
+        Map<String, ?> all;
+        try {
+            all = p.getAll();
+        } catch (RuntimeException e) {
+            return;
+        }
+        if (all == null) return;
+        for (Map.Entry<String, ?> e : all.entrySet()) {
+            if (!e.getKey().startsWith(K_WATCH_ACK) || !(e.getValue() instanceof String)) continue;
+            try {
+                long id = Long.parseLong(e.getKey().substring(K_WATCH_ACK.length()));
+                WatchSync.Ack a = WatchSync.Ack.fromJson(WorkoutSessionJson.parse((String) e.getValue()));
+                if (a != null) acks.putIfAbsent(id, a);
+            } catch (NumberFormatException ignored) {
+                // not an ack key
+            }
+        }
+    }
+
     private static WatchSync.Ack loadAck(SharedPreferences p, long deviceId) {
         return WatchSync.Ack.fromJson(WorkoutSessionJson.parse(p.getString(K_WATCH_ACK + deviceId, null)));
     }
@@ -1007,8 +1032,8 @@ final class WorkoutSession {
     }
 
     /**
-     * A JS snapshot with {@code nativeSeq} was accepted: an undo deferred for a watch ({@code ad})
-     * that it covers is done. The refresh that follows sends every watch the new state, and the
+     * A JS snapshot with {@code nativeSeq} was accepted (start() or update()): an undo deferred for
+     * a watch ({@code ad}) that it covers is done. The refresh that follows sends every watch the new state, and the
      * missing {@code ad} makes it a change for that watch (GarminLink's content key). Under LOCK.
      */
     private static void settleDeferredLocked(Host h, long nativeSeq) {
