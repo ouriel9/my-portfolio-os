@@ -118,6 +118,9 @@ function copyApp() {
   mkdirSync(join(root, 'docs'), { recursive: true })
   cpSync(join(APP, 'src/native/workoutSession.ts'), join(root, 'src/native/workoutSession.ts'))
   cpSync(join(APP, 'docs/V2-CONTRACTS.md'), join(root, 'docs/V2-CONTRACTS.md'))
+  // The shared fixture's watch cases (tools/watch-cases.test.mjs).
+  mkdirSync(join(root, 'src/features/focus/__fixtures__'), { recursive: true })
+  cpSync(join(APP, 'src/features/focus/__fixtures__/liveView.json'), join(root, 'src/features/focus/__fixtures__/liveView.json'))
   return root
 }
 
