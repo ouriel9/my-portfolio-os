@@ -823,8 +823,13 @@ final class WorkoutWatch {
     private static final Pattern TENNIS_SID = Pattern.compile("tw\\d+");
     /** A summary's revision {@code v}: 1 for the first save, +1 for each continued part. */
     static final int TENNIS_V_MAX = 999;
-    /** The longest match the phone accepts, b − a (MAX_MATCH_SEC in tennisScore.ts). */
+    /** The longest recording part the phone accepts, end − start (MAX_MATCH_SEC in tennisScore.ts). */
     static final long MATCH_MAX_SEC = 12L * 3600L;
+    /**
+     * The longest a match with its parts listed may stretch, b − a (MAX_SPAN_SEC in tennisScore.ts): a
+     * part continued after a restore may start hours or days after the last one ended.
+     */
+    static final long MATCH_SPAN_MAX_SEC = 7L * 24L * 3600L;
     static final int TENNIS_SETS_MAX = 3;
     static final int TENNIS_LOG_MAX = 64;
     static final int TENNIS_PARTS_MAX = 8;
@@ -905,17 +910,21 @@ final class WorkoutWatch {
     /**
      * What is wrong with a summary, or null when it is well formed. The same rules as parseSummary in
      * src/core/tennisScore.ts, so a body the phone keeps as good is one JS can read: {@code a} and
-     * {@code b} whole, 0 < b − a ≤ 12 h; {@code st} absent or 'end'; {@code f} a format; {@code g} at
-     * most 3 rows of 5 whole numbers 0–99, the kind ≤ 3; {@code r} 0–2; {@code pw} two numbers 0–9999;
-     * {@code pl} at most 64 whole numbers 0–2³¹−1 and {@code pn} at most 15 per number; {@code ps} at
-     * most 8 parts [start, end ≥ start, g ≥ 1, saved 0/1]; {@code pz} at most 8 spans [start, end ≥ start].
+     * {@code b} whole, 0 < b − a ≤ 7 days with parts listed, else ≤ 12 h (the match is one part);
+     * {@code st} absent or 'end'; {@code f} a format; {@code g} at most 3 rows of 5 whole numbers 0–99,
+     * the kind ≤ 3; {@code r} 0–2; {@code pw} two numbers 0–9999; {@code pl} at most 64 whole numbers
+     * 0–2³¹−1 and {@code pn} at most 15 per number; {@code ps} at most 8 parts [start, start ≤ end ≤
+     * start + 12 h, g ≥ 1, saved 0/1]; {@code pz} at most 8 spans [start, end ≥ start].
      * {@code du kc ha hm} are not checked (JS clamps or drops them).
+     * Twelve hours bound the time played, each part, not b − a: "continue" on the watch's restore
+     * screen adds a part whenever the owner picks it, so the gap before it is not the match.
      */
     static String tennisProblem(Map<?, ?> m) {
         Long a = whole(m.get("a"));
         Long b = whole(m.get("b"));
         if (a == null || b == null || a < 1 || b < 1 || b > MAX_SAFE) return "a";
-        if (b <= a || b - a > MATCH_MAX_SEC) return "b";
+        Object[] ps = m.get("ps") == null ? new Object[0] : array(m.get("ps"));
+        if (b <= a || b - a > (ps != null && ps.length > 0 ? MATCH_SPAN_MAX_SEC : MATCH_MAX_SEC)) return "b";
         Object st = m.get("st");
         if (st != null && !"end".equals(st)) return "st";
         if (!isFormat(m.get("f"))) return "f";
@@ -931,11 +940,10 @@ final class WorkoutWatch {
         if (pl == null || pl.length > TENNIS_LOG_MAX) return "pl";
         for (Object x : pl) if (!inRange(x, 0, Integer.MAX_VALUE)) return "pl";
         if (m.get("pn") != null && !inRange(m.get("pn"), 0, 15L * pl.length)) return "pn";
-        Object[] ps = m.get("ps") == null ? new Object[0] : array(m.get("ps"));
         if (ps == null || ps.length > TENNIS_PARTS_MAX) return "ps";
         for (Object row : ps) {
             Object[] p = array(row);
-            if (!intRow(p, 4, 0, MAX_SAFE) || whole(p[1]) < whole(p[0]) || whole(p[2]) < 1 || whole(p[3]) > 1) return "ps";
+            if (!intRow(p, 4, 0, MAX_SAFE) || whole(p[1]) < whole(p[0]) || whole(p[1]) - whole(p[0]) > MATCH_MAX_SEC || whole(p[2]) < 1 || whole(p[3]) > 1) return "ps";
         }
         Object[] pz = m.get("pz") == null ? new Object[0] : array(m.get("pz"));
         if (pz == null || pz.length > TENNIS_PARTS_MAX) return "pz";

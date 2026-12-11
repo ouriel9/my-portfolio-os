@@ -147,7 +147,7 @@ public class WorkoutWatchTennisTest {
             {"b", "x", "a"},
             {"b", 1_765_432_100, "b"},
             {"b", 1_765_432_000, "b"},
-            {"b", 1_765_432_100 + 12 * 3600 + 1, "b"},
+            {"b", 1_765_432_100 + 7 * 24 * 3600 + 1, "b"},
             {"a", 1.5, "a"},
             {"st", "done", "st"},
             {"st", 1, "st"},
@@ -198,6 +198,31 @@ public class WorkoutWatchTennisTest {
         for (int k = 0; k < 9; k++) ps.add(list(1, 2, 1, 1));
         assertEquals("ps", tennis(with("ps", ps)).bad);
         assertEquals("pz", tennis(with("pz", ps)).bad);
+    }
+
+    @Test
+    public void aMatchContinuedHoursAfterARestoreIsWellFormed_twelveHoursBoundEachPart() throws Exception {
+        // Part 1 from 08:00 to 10:00, then the app closed; "continue" at 20:30 (10.5 h on, under the
+        // watch's 12 h, so still its default) until 22:00. From start to end is 14 h: a summary
+        // flagged bad here is acknowledged, the watch drops its only copy, and JS never logs it.
+        int t = 1_765_432_100;
+        List<Object> ps = list(list(t, t + 7_200, 1, 1), list(t + 45_000, t + 50_400, 2, 1));
+        WorkoutWatch.Tennis ok = tennis(with("a", t, "b", t + 50_400, "ps", ps, "du", 12_480));
+        assertNotNull(ok);
+        assertNull(ok.bad);
+        JSONObject o = new JSONObject(ok.json);
+        assertEquals("[[1765432100,1765439300,1,1],[1765477100,1765482500,2,1]]", o.getJSONArray("ps").toString());
+        assertEquals(t + 50_400, o.getLong("b"));
+        // A part longer than 12 h is malformed.
+        assertEquals("ps", tennis(with("b", t + 50_400, "ps", list(list(t, t + 12 * 3600 + 1, 1, 1)))).bad);
+        assertNull(tennis(with("b", t + 50_400, "ps", list(list(t, t + 12 * 3600, 1, 1)))).bad);
+        // Without parts the match is one part: 12 h at most from start to end.
+        assertEquals("b", tennis(with("b", t + 12 * 3600 + 1, "ps", REMOVE)).bad);
+        assertEquals("b", tennis(with("b", t + 12 * 3600 + 1, "ps", list())).bad);
+        // From start to end, seven days at most.
+        int week = 7 * 24 * 3600;
+        assertNull(tennis(with("b", t + week, "ps", list(list(t, t + 7_200, 1, 1), list(t + week - 3600, t + week, 2, 1)))).bad);
+        assertEquals("b", tennis(with("b", t + week + 1, "ps", list(list(t, t + 7_200, 1, 1), list(t + week - 3600, t + week + 1, 2, 1)))).bad);
     }
 
     @Test

@@ -151,13 +151,19 @@ const int = (v: unknown, min = 0, max = Number.MAX_SAFE_INTEGER): v is number =>
 const intRow = (v: unknown, len: number, min = 0, max = Number.MAX_SAFE_INTEGER): v is number[] =>
   Array.isArray(v) && v.length === len && v.every((x) => int(x, min, max))
 
-/** Twelve hours: the longest match the phone accepts (§5.4). */
+/** Twelve hours: the longest recording part, and the most moving time, the phone accepts (§5.4). */
 export const MAX_MATCH_SEC = 12 * 3600
+/**
+ * Seven days: the longest a match with its parts listed may stretch from start to end. A part
+ * continued after a restore may start hours or days after the last one ended; the gap is not the match.
+ */
+export const MAX_SPAN_SEC = 7 * 24 * 3600
 
 /**
  * A summary as the plugin hands it (`json` text or an object), checked as WorkoutWatch.parse checks
- * it: `m` a match id, `v` 1–999, 0 < b − a ≤ 12 h, ≤ 3 sets of 5 small integers, `r` 0–2, ≤ 64
- * packed numbers, ≤ 8 parts and pauses. Null when it is not a usable summary.
+ * it: `m` a match id, `v` 1–999, 0 < b − a ≤ 7 days with parts listed (else ≤ 12 h: the match is one
+ * part), each part ≤ 12 h, ≤ 3 sets of 5 small integers, `r` 0–2, ≤ 64 packed numbers, ≤ 8 parts
+ * and pauses. Null when it is not a usable summary.
  */
 export function parseSummary(raw: unknown): TennisSummary | null {
   let o: unknown = raw
@@ -172,7 +178,8 @@ export function parseSummary(raw: unknown): TennisSummary | null {
   if (o.t != null && o.t !== 'tennis') return null
   const { m, v, a, b } = o
   if (typeof m !== 'string' || !MATCH_ID.test(m) || !int(v, 1, 999) || !int(a, 1) || !int(b, 1)) return null
-  if (!(b > a && b - a <= MAX_MATCH_SEC)) return null
+  const ps = o.ps == null ? [] : o.ps
+  if (!(b > a && b - a <= (Array.isArray(ps) && ps.length ? MAX_SPAN_SEC : MAX_MATCH_SEC))) return null
   const st = o.st === 'live' ? 'live' : o.st === 'end' || o.st == null ? 'end' : null
   if (!st) return null
   const format = formatFromArray(o.f)
@@ -185,13 +192,14 @@ export function parseSummary(raw: unknown): TennisSummary | null {
   if (!Array.isArray(pl) || pl.length > 64 || !pl.every((x) => int(x, 0, 2 ** 31 - 1))) return null
   const pn = o.pn == null ? 0 : o.pn
   if (!int(pn, 0, 15 * pl.length)) return null
-  const ps = o.ps == null ? [] : o.ps
   // A part's segment g counts from 1 (segment 0 is the import's heart rate).
-  if (!Array.isArray(ps) || ps.length > 8 || !ps.every((p) => intRow(p, 4) && p[1] >= p[0] && p[2] >= 1 && (p[3] === 0 || p[3] === 1))) return null
+  if (!Array.isArray(ps) || ps.length > 8 || !ps.every((p) => intRow(p, 4) && p[1] >= p[0] && p[1] - p[0] <= MAX_MATCH_SEC && p[2] >= 1 && (p[3] === 0 || p[3] === 1))) return null
   const pz = o.pz == null ? [] : o.pz
   if (!Array.isArray(pz) || pz.length > 8 || !pz.every((p) => intRow(p, 2) && p[1] >= p[0])) return null
-  // Moving time never exceeds the match's wall-clock span.
-  const du = int(o.du, 0, b - a) ? o.du : b - a
+  // Moving time never exceeds the time the parts recorded (nor the span, nor twelve hours).
+  const recorded = ps.length ? (ps as number[][]).reduce((n, p) => n + p[1] - p[0], 0) : b - a
+  const most = Math.min(b - a, recorded, MAX_MATCH_SEC)
+  const du = int(o.du, 0, most) ? o.du : most
   const out: TennisSummary = {
     mid: m,
     v,

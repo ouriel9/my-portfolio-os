@@ -80,7 +80,9 @@ describe('the summary', () => {
     expect(bad({ v: 0 })).toBeNull()
     expect(bad({ v: 1000 })).toBeNull()
     expect(bad({ b: ok.a })).toBeNull()
-    expect(bad({ b: (ok.a as number) + 12 * 3600 + 1 })).toBeNull()
+    expect(bad({ b: (ok.a as number) + 12 * 3600 + 1, ps: undefined })).toBeNull()
+    expect(bad({ b: (ok.a as number) + 7 * 24 * 3600 + 1 })).toBeNull()
+    expect(bad({ ps: [[ok.a, (ok.a as number) + 12 * 3600 + 1, 1, 1]] })).toBeNull()
     expect(bad({ g: [[6, 4, 0, 0, 0], [6, 4, 0, 0, 0], [6, 4, 0, 0, 0], [6, 4, 0, 0, 0]] })).toBeNull()
     expect(bad({ g: [[6, 4, 0, 0]] })).toBeNull()
     expect(bad({ r: 3 })).toBeNull()
@@ -94,6 +96,33 @@ describe('the summary', () => {
     expect(parseSummary(null)).toBeNull()
     // Unknown keys (ws, t0 from sync v4) are ignored; kcal and heart rate are optional.
     expect(bad({ ws: 3, t0: 99, kc: undefined, ha: undefined, hm: undefined })).not.toBeNull()
+  })
+
+  it('a match continued hours after a restore: twelve hours bound each part, not the gap before it', () => {
+    // Part 1 from 08:00 to 10:00, then the app closed; "continue" at 20:30 (10.5 h on, under the
+    // watch's 12 h, so still its default) until 22:00. From start to end is 14 h.
+    const t = golden.summary.a as number
+    const ps = [
+      [t, t + 7200, 1, 1],
+      [t + 45_000, t + 50_400, 2, 1],
+    ]
+    const continued = (patch: Record<string, unknown> = {}) => parseSummary({ ...golden.summary, a: t, b: t + 50_400, ps, du: 12_480, ...patch })
+    const s = continued()
+    expect(s).not.toBeNull()
+    expect(s!.parts).toEqual(ps)
+    expect(s!.du).toBe(12_480)
+    expect(tennisFromSummary(s!).watch?.parts).toEqual(ps)
+    // Moving time is at most what the parts recorded, never the gap between them.
+    expect(continued({ du: 40_000 })?.du).toBe(12_600)
+    expect(continued({ du: undefined })?.du).toBe(12_600)
+    // A part longer than 12 h is refused; so is a match without parts (one part) over 12 h.
+    expect(continued({ ps: [[t, t + 43_201, 1, 1]] })).toBeNull()
+    expect(continued({ ps: undefined })).toBeNull()
+    expect(parseSummary({ ...golden.summary, a: t, b: t + 43_200, ps: undefined })).not.toBeNull()
+    // From start to end, seven days at most.
+    const week = 7 * 24 * 3600
+    expect(continued({ b: t + week, ps: [ps[0], [t + week - 3600, t + week, 2, 1]] })).not.toBeNull()
+    expect(continued({ b: t + week + 1, ps: [ps[0], [t + week - 3600, t + week + 1, 2, 1]] })).toBeNull()
   })
 
   it('a doubles format where the opponent served first; best of 1 never has a match tiebreak', () => {

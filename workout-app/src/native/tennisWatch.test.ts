@@ -7,7 +7,7 @@ import garminJava from '../../android/app/src/main/java/app/forma/training/Garmi
 import storeJava from '../../android/app/src/main/java/app/forma/training/TennisStore.java?raw'
 import pluginJava from '../../android/app/src/main/java/app/forma/training/WorkoutSessionPlugin.java?raw'
 import watchJava from '../../android/app/src/main/java/app/forma/training/WorkoutWatch.java?raw'
-import { MAX_MATCH_SEC, MATCH_ID } from '@/core/tennisScore'
+import { MAX_MATCH_SEC, MAX_SPAN_SEC, MATCH_ID } from '@/core/tennisScore'
 import { createAndroidTennisWatch, parseMatchEvent, parseMatches, webTennisWatch, type TennisWatchPlugin } from './tennisWatch'
 
 const plugin = (over: Partial<TennisWatchPlugin> = {}): TennisWatchPlugin => ({
@@ -156,6 +156,10 @@ describe('the native side of the contract (Java)', () => {
     expect(`^${javaId}$`).toBe(MATCH_ID.source)
     expect(watch).toContain('TENNIS_V_MAX = 999')
     expect(Number(watch.match(/MATCH_MAX_SEC = (\d+)L \* 3600L/)?.[1]) * 3600).toBe(MAX_MATCH_SEC)
+    expect(Number(watch.match(/MATCH_SPAN_MAX_SEC = (\d+)L \* 24L \* 3600L/)?.[1]) * 24 * 3600).toBe(MAX_SPAN_SEC)
+    // twelve hours bound each part; with parts listed, b − a may stretch to the span
+    expect(watch).toMatch(/b - a > \(ps != null && ps\.length > 0 \? MATCH_SPAN_MAX_SEC : MATCH_MAX_SEC\)/)
+    expect(watch).toMatch(/whole\(p\[1\]\) - whole\(p\[0\]\) > MATCH_MAX_SEC/)
     expect(watch).toContain('TENNIS_SETS_MAX = 3')
     expect(watch).toContain('TENNIS_LOG_MAX = 64')
     expect(watch).toContain('TENNIS_PARTS_MAX = 8')
