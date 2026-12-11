@@ -884,4 +884,110 @@ public class WorkoutMirrorTest {
         assertAfterDoneMatchesTheMirror(m, T0 + 40_000L);
         assertAfterDoneMatchesTheMirror(m, T0 + 200_000L);
     }
+
+    // ---- sync v4: wg, uk "start", END_REST id (D38, design §5.4-5.5) ------------------------------
+
+    static WorkoutMirror.Command v4(WorkoutMirror m, String c, String id, Double r, long at, String uk) {
+        return m.press(c, null, id, r, null, false, at, WorkoutMirror.SRC_WATCH, null, true, uk);
+    }
+
+    @Test
+    public void wg_skipsTheGuardsButNotTheBinding() {
+        WorkoutMirror m = started(benchCurl());
+        // a watch done 1 s after its start: the 2 s end guard stops it, unless the watch enforced it (wg)
+        m.press(WorkoutMirror.C_START, null, "w1", null, null, false, T0 + 1_000L, WorkoutMirror.SRC_WATCH);
+        m.press(WorkoutMirror.C_LOG, null, "w1", null, null, false, T0 + 2_000L, WorkoutMirror.SRC_WATCH);
+        assertEquals(WorkoutMirror.WORKING, m.state().phase);
+        v4(m, WorkoutMirror.C_LOG, "w1", null, T0 + 2_000L, null);
+        assertEquals(WorkoutMirror.REST, m.state().phase);
+        // START 500 ms after that log: the card's start guard is skipped with wg too
+        WorkoutMirror.Command card = m.press(WorkoutMirror.C_START, null, "b1", null, null, false, T0 + 2_500L, WorkoutMirror.SRC_NOTIFICATION, null, true, null);
+        assertTrue(card.wg);
+        assertEquals(WorkoutMirror.WORKING, m.state().phase);
+        // the binding stays: a wg LOG of another set does nothing
+        v4(m, WorkoutMirror.C_LOG, "b2", null, T0 + 3_000L, null);
+        assertEquals(WorkoutMirror.WORKING, m.state().phase);
+        v4(m, WorkoutMirror.C_FINISH, "b2", null, T0 + 3_000L, null);
+        assertEquals(WorkoutMirror.WORKING, m.state().phase);
+        v4(m, WorkoutMirror.C_FINISH, "b1", null, T0 + 3_000L, null);
+        assertEquals(WorkoutMirror.REST, m.state().phase);
+        // an undo of that log 100 ms later: UNDO_GUARD skipped with wg
+        v4(m, WorkoutMirror.C_UNDO, "b1", null, T0 + 3_100L, null);
+        assertEquals(WorkoutMirror.WORKING, m.state().phase);
+        assertEquals("b1", m.currentStep().setId);
+    }
+
+    @Test
+    public void undoKindStart_undoesOnlyTheStartOfThatSet() {
+        WorkoutMirror m = started(benchCurl());
+        v4(m, WorkoutMirror.C_LOG, "w1", null, T0 + 10_000L, null);
+        long restEnds = m.state().restEndsAt;
+        v4(m, WorkoutMirror.C_START, "b1", null, T0 + 60_000L, null);
+        assertEquals(WorkoutMirror.WORKING, m.state().phase);
+        v4(m, WorkoutMirror.C_UNDO, null, null, T0 + 61_000L, WorkoutMirror.UK_START); // no id: nothing
+        v4(m, WorkoutMirror.C_UNDO, "b2", null, T0 + 61_000L, WorkoutMirror.UK_START); // another set: nothing
+        v4(m, WorkoutMirror.C_UNDO, "b1", null, T0 + 61_000L, null); // a log undo of a set that was not logged: nothing
+        assertEquals(WorkoutMirror.WORKING, m.state().phase);
+        v4(m, WorkoutMirror.C_UNDO, "b1", null, T0 + 65_000L, WorkoutMirror.UK_START);
+        WorkoutMirror.Snapshot s = m.state();
+        assertEquals(WorkoutMirror.REST, s.phase); // the rest it ended, with its old end
+        assertEquals("b1", m.currentStep().setId);
+        assertEquals(Long.valueOf(restEnds), s.restEndsAt);
+        assertEquals("w1", s.logged.setId);
+        // the newest entry is now the log of w1: a cancel of w1's start (it was one-step) does nothing
+        v4(m, WorkoutMirror.C_UNDO, "w1", null, T0 + 66_000L, WorkoutMirror.UK_START);
+        assertEquals(WorkoutMirror.REST, m.state().phase);
+    }
+
+    @Test
+    public void undoKindStart_afterTheSetWasLogged_doesNothing() {
+        WorkoutMirror m = started(benchCurl());
+        v4(m, WorkoutMirror.C_START, "w1", null, T0 + 1_000L, null);
+        v4(m, WorkoutMirror.C_LOG, "w1", null, T0 + 30_000L, null);
+        v4(m, WorkoutMirror.C_UNDO, "w1", null, T0 + 31_000L, WorkoutMirror.UK_START);
+        assertEquals(WorkoutMirror.REST, m.state().phase);
+        // an auto-start (timed set from GO) records its start as well
+        WorkoutMirror.Step plank = step("p1", 0, 0, "Plank", 1, 1, "normal", null, null, 0);
+        plank.durationSec = 30;
+        WorkoutMirror t = started(plan(1, plank));
+        v4(t, WorkoutMirror.C_LOG, "p1", null, T0 + 1_000L, null); // a timed set: LOG from GO starts it
+        assertEquals(WorkoutMirror.WORKING, t.state().phase);
+        v4(t, WorkoutMirror.C_UNDO, "p1", null, T0 + 2_000L, WorkoutMirror.UK_START);
+        assertEquals(WorkoutMirror.READY, t.state().phase);
+    }
+
+    @Test
+    public void endRestWithAnId_onlyEndsTheRestBeforeThatSet() {
+        WorkoutMirror m = started(benchCurl());
+        v4(m, WorkoutMirror.C_LOG, "w1", null, T0 + 10_000L, null);
+        long ends = m.state().restEndsAt;
+        v4(m, WorkoutMirror.C_END_REST, "b2", null, T0 + 40_000L, null);
+        assertEquals(Long.valueOf(ends), m.state().restEndsAt);
+        v4(m, WorkoutMirror.C_END_REST, "b1", null, T0 + 40_000L, null);
+        assertEquals(Long.valueOf(T0 + 40_000L), m.state().restEndsAt);
+        assertEquals(WorkoutMirror.REST, m.state().phase);
+    }
+
+    @Test
+    public void wgAndUkSurviveTheQueue() throws Exception {
+        WorkoutMirror m = started(benchCurl());
+        v4(m, WorkoutMirror.C_START, "w1", null, T0 + 1_000L, null);
+        v4(m, WorkoutMirror.C_UNDO, "w1", null, T0 + 2_000L, WorkoutMirror.UK_START);
+        m.press(WorkoutMirror.C_UNDO, null, "w1", null, null, false, T0 + 3_000L, WorkoutMirror.SRC_WATCH, null, false, "bogus");
+        org.json.JSONArray a = WorkoutSessionJson.commands(m.log());
+        assertEquals(1, a.getJSONObject(0).getInt("wg"));
+        assertFalse(a.getJSONObject(0).has("uk"));
+        assertEquals("start", a.getJSONObject(1).getString("uk"));
+        assertFalse(a.getJSONObject(2).has("wg"));
+        assertFalse(a.getJSONObject(2).has("uk")); // only "start" is a kind
+        List<WorkoutMirror.Command> back = WorkoutSessionJson.commands(a);
+        assertEquals(3, back.size());
+        assertTrue(back.get(0).wg);
+        assertNull(back.get(0).uk);
+        assertTrue(back.get(1).wg);
+        assertEquals(WorkoutMirror.UK_START, back.get(1).uk);
+        assertFalse(back.get(2).wg);
+        // a uk on anything but an undo is dropped
+        assertNull(new WorkoutMirror.Command(WorkoutMirror.C_START, null, null, null, null, false, T0, 1, WorkoutMirror.SRC_WATCH, null, true, "start").uk);
+    }
 }

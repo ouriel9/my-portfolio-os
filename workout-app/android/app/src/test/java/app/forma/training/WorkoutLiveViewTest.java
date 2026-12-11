@@ -99,6 +99,37 @@ public class WorkoutLiveViewTest {
         assertTrue(String.join("\n", failures), failures.isEmpty());
     }
 
+    /** D38, sync v4: the watch's commands carry {@code wg} and {@code uk} (design §5.4). */
+    @Test
+    public void everyV4PressCaseOfTheSharedFixtureReachesTheJsView() throws Exception {
+        File f = fixture();
+        assertNotNull("liveView.json not found", f);
+        JSONObject root = new JSONObject(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
+        JSONObject plans = root.getJSONObject("plans");
+        org.json.JSONArray presses = root.getJSONArray("pressesV4");
+        assertTrue(presses.length() >= 4);
+        List<String> failures = new ArrayList<>();
+        for (int i = 0; i < presses.length(); i++) {
+            JSONObject c = presses.getJSONObject(i);
+            String name = c.getString("name");
+            WorkoutMirror.Plan plan = WorkoutSessionJson.plan(plans.getJSONObject(c.getString("plan")));
+            WorkoutMirror.Snapshot snap = WorkoutSessionJson.snapshot(c.getJSONObject("snapshot"));
+            WorkoutMirror m = new WorkoutMirror();
+            assertTrue(name + ": start", m.start(plan, snap));
+            org.json.JSONArray cmds = c.getJSONArray("commands");
+            for (int k = 0; k < cmds.length(); k++) {
+                JSONObject p = cmds.getJSONObject(k);
+                Double r = p.has("r") && !p.isNull("r") ? p.getDouble("r") : null;
+                String id = p.has("id") && !p.isNull("id") ? p.getString("id") : null;
+                String uk = p.has("uk") && !p.isNull("uk") ? p.getString("uk") : null;
+                boolean wg = p.optInt("wg", 0) == 1;
+                assertNotNull(name + ": command " + k, m.press(p.getString("c"), null, id, r, null, false, p.getLong("at"), p.getString("source"), null, wg, uk));
+            }
+            compare(failures, name, c.getJSONObject("expect"), WorkoutLiveView.of(m, c.getLong("now")));
+        }
+        assertTrue(String.join("\n", failures), failures.isEmpty());
+    }
+
     private static void compare(List<String> failures, String name, JSONObject e, WorkoutLiveView v) throws Exception {
         check(failures, name, "state", e.getString("state"), v.state);
         check(failures, name, "setId", str(e, "setId"), v.setId);
