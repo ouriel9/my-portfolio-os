@@ -312,6 +312,16 @@ ok(S.wsOf(1_999_999_999, 999) < 2 ** 31, 'ws stays below 2^31')
   S.stamp(p, c, 5)
   expect(p[1][E_PT], Clock.pressTime(c, 5_000_000), 'a press of this run is dated from the clock as it is')
   expect(p[0][E_PT], 41_000, '... a restored one keeps the time its run gave it')
+  // A later mailbox state raises the lower bound by 4.8 s, still with no upper one: the clock is
+  // still loose, but this run's press (which has a time now) is dated again from it.
+  const first = p[1][E_PT]
+  Clock.onState(c, 60_000 - 5_000, 5_000_200, false, 0, 0)
+  Clock.slew(c, 5_000_200)
+  ok(!Clock.tight(c), 'still no upper bound: not tight')
+  S.stamp(p, c, 5)
+  ok(p[1][E_PT] !== first, 'a press of this run that has a time is dated again from the loose clock')
+  expect(p[1][E_PT], Clock.pressTime(c, 5_000_000), '... as a press now would read')
+  expect(p[0][E_PT], 41_000, '... a restored one still keeps its time')
   const loose = p[1][E_PT]
   Clock.onState(c, 60_500, 5_000_400, true, 5_000_100, 60_300) // a fresh state with the echo of our t0
   Clock.slew(c, 5_000_400)
