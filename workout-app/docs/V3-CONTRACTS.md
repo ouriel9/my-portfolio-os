@@ -874,7 +874,7 @@ Entry `E = [q, c, sk, v, pt, x, pl]` (`WatchEntry`):
 | 1 | `c` | String | `start`, `log`, `reps`, `nreps`, `skip`, `undo`, `pause`, `resume`, `hold`, `ae`, `as`, and `finish` (auto pace's skip in a hold only; manual pace never sends it) |
 | 2 | `sk` | Number | the stepKey of the cursor set **shown on the watch** at the press; −1 = "the cursor" (degraded) |
 | 3 | `v` | Number | the absolute value for `reps` / `nreps`, the new total seconds for `hold`; otherwise 0 |
-| 4 | `pt` | Number | press time in phone session ms (`pl + offD`, not clamped); **−1 only** when the watch has no clock estimate (a slightly slow watch clock can give a real negative `pt` near the start) |
+| 4 | `pt` | Number | press time in phone session ms (`pl + offD`, not clamped); **−1** when the watch's clock is not tight (`Clock.tight`: both bounds known and at most 2 s apart; a lower bound from a state that waited in the mailbox can be seconds low), so the phone dates the press by its age; any other negative value is a time (a slightly slow watch clock near the start) |
 | 5 | `x` | String | undo: `'l'` the logged set, `'s'` the started set; `hold`: the phase `'w'` / `'r'`; otherwise `''` |
 | 6 | `pl` | Number | press time on the watch (`System.getTimer()`) |
 
@@ -986,8 +986,13 @@ at_i    = max(max(lo_i, floor_i), min(raw_i − over, hi_i))   // the lower boun
   advanced `aq`, the list is resent after 1, 2, 4 s, then every 5 s, each time built afresh, and a new
   press sends at once. Undo: none → sent → deferred (`ad == undoQ`) → resolved (`aq ≥ undoQ`,
   `ad != undoQ`), blocking cycle presses for at most 10 s. `Session.appStopping` stores
-  `[ws, nextQ, sid, p]` under `syncP` when entries wait, and the next start restores and resends them
-  with the same `ws`.
+  `[ws, nextQ, sid, p]` under `syncP` when entries wait (also on the exit after `bye`, for a press made
+  while it went out), and the next start restores and resends them with the same `ws`; an undo among
+  them still blocks presses up to 10 s after its press. Leaving also stores `[sid, tp]` of the last state
+  under `syncT`, so the next run skips a state older than it (a mailbox state, or one that crossed it).
+  A state without `cy` whose `ts` is not newer than the last state shown crossed it on the way and is
+  ignored (it neither shows nor leaves v4). Each list is dated again before it goes: from a tight clock
+  every entry, otherwise this run's. Link gives a failed list no retry while a newer one waits.
 
 ### 15.7 The phone's send path (built in wave 1, for every watch)
 

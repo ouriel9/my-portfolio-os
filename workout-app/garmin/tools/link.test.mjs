@@ -199,6 +199,21 @@ t.test('v4: a list waiting for its retry is replaced, and goes at the retry', ()
   t.eq('the retry sends the newer list', L.env.sent.map((x) => x.msg.cs.length), [1, 2])
 })
 
+// Found by the radio simulation (src/features/focus/watchCycle.sim.test.ts): the old list was
+// retried while a newer one, with every press it carried, waited behind it.
+t.test('v4: a list that failed is not retried while a newer one waits: the newer one goes', () => {
+  const L = makeLink()
+  L.link.send(v4([[1, 'start', 1, 0, 1, '', 1]]))
+  L.at(100).link.send(v4([[1, 'start', 1, 0, 1, '', 1], [2, 'log', 1, 0, 2, '', 2]]))
+  L.at(200).err()
+  for (let ms = 250; ms <= 3000; ms += 250) {
+    L.tick(ms)
+    while (L.env.pending.length) L.at(ms).ok()
+  }
+  t.eq('the newer list next, the old one never again', L.env.sent.map((x) => x.msg.cs.length), [1, 2])
+  t.eq('and it went at once', L.env.sent[1].at - L.env.sent[0].at <= 500, true)
+})
+
 t.test('v4: one retry, then dropped (Session sends the pending presses again itself)', () => {
   const L = makeLink()
   L.link.send(v4([[1, 'start', 1, 0, 1, '', 1]]))

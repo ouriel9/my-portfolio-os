@@ -282,18 +282,57 @@ ok(S.wsOf(1_999_999_999, 999) < 2 ** 31, 'ws stays below 2^31')
   p = S.add(s, p, C_START, 1, 0, -1, X_NONE, 5_000_000)
   p = S.add(s, p, C_LOG, 1, 0, 64_000, X_NONE, 5_004_000)
   const c = Clock.make()
-  S.stamp(p, c)
+  S.stamp(p, c, 99)
   expect(p[0][E_PT], -1, 'the clock still unknown: unchanged')
   Clock.onState(c, 60_000, 5_000_000, false, 0, 0)
   Clock.slew(c, 5_000_000)
   const off = c[Clock.OFF]
-  S.stamp(p, c)
+  S.stamp(p, c, 99)
   expect(p[0][E_PT], 5_000_000 + off, 'an unknown pt becomes pl + the screen\'s offset')
   expect(p[0][E_PT], Clock.pressTime(c, 5_000_000), '... as a press now would read')
   expect(p[1][E_PT], 64_000, 'a known pt is kept')
   const q = S.add(s, [], C_START, 1, 0, -1, X_NONE, 100)
-  S.stamp(q, c)
+  S.stamp(q, c, 99)
   expect(q[0][E_PT], Clock.pressTime(c, 100), 'a negative time is a time (only -1 means none)')
+}
+
+// ---- stamp: this run's presses again, and every press from a tight clock ---------------------
+// Found by the radio simulation (src/features/focus/watchCycle.sim.test.ts): a press dated from a
+// clock of mailbox states (a loose lower bound) kept that time, and a later run sent it as exact.
+{
+  const s = S.make(WS, 5)
+  let p = [[3, C_START, 1, 0, 41_000, X_NONE, 4_990_000]] // restored from the last run (q < 5)
+  p = S.add(s, p, C_LOG, 1, 0, -1, X_NONE, 5_000_000)
+  S.stamp(p, Clock.make(), 5)
+  expect([p[0][E_PT], p[1][E_PT]], [41_000, -1], 'an unknown clock dates nothing')
+  const c = Clock.make()
+  Clock.onState(c, 60_000 - 10_000, 5_000_000, false, 0, 0) // a mailbox state: L 10 s low
+  Clock.slew(c, 5_000_000)
+  ok(!Clock.tight(c), 'a lower bound alone is not tight')
+  S.stamp(p, c, 5)
+  expect(p[1][E_PT], Clock.pressTime(c, 5_000_000), 'a press of this run is dated from the clock as it is')
+  expect(p[0][E_PT], 41_000, '... a restored one keeps the time its run gave it')
+  const loose = p[1][E_PT]
+  Clock.onState(c, 60_500, 5_000_400, true, 5_000_100, 60_300) // a fresh state with the echo of our t0
+  Clock.slew(c, 5_000_400)
+  ok(Clock.tight(c), 'both bounds within 2 s: tight')
+  S.stamp(p, c, 5)
+  ok(p[1][E_PT] !== loose, 'this run\'s press is dated again from the better clock')
+  expect(p[1][E_PT], Clock.pressTime(c, 5_000_000), '... as a press now would read')
+  expect(p[0][E_PT], Clock.pressTime(c, 4_990_000), 'a tight clock dates the restored press again too')
+}
+
+// ---- restored: an undo among the presses of the last run still waits -----------------------
+{
+  const s = S.make(WS, 9)
+  S.restored(s, [[7, C_LOG, 2, 0, 50_000, X_NONE, 4_000], [8, C_UNDO, 2, 0, 52_000, X_LOGGED, 6_000]], 10_000)
+  expect([s[S_UNDO_Q], s[S_UNDO], s[S_UNDO_AT]], [8, 1, 6_000], 'the undo is sent and waits from its press')
+  const t = S.make(WS, 9)
+  S.restored(t, [[8, C_UNDO, 2, 0, 52_000, X_LOGGED, 6_000]], 2_000)
+  expect(t[S_UNDO_AT], 2_000, 'a press time from another timer (the watch restarted): from now')
+  const u = S.make(WS, 9)
+  S.restored(u, [[7, C_LOG, 2, 0, 50_000, X_NONE, 4_000]], 10_000)
+  expect(u[S_UNDO], 0, 'no undo among them: nothing waits')
 }
 
 // ---- age: the oldest pending entry ----------------------------------------------------------

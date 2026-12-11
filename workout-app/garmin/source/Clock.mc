@@ -37,6 +37,7 @@ module Clock {
     const TRANSIT_MS = 500;   // assumed one-way transit while only L is known
     const JUMP_MS = 1500;     // a larger gap jumps instead of slewing
     const SLEW_DIV = 10;      // at most 1 ms per 10 ms (100 ms per second)
+    const SPREAD_MS = 2000;   // press times go to the phone only from bounds this close
 
     // A clock that knows nothing: at start, and again on another `sid` (the session-ms origin
     // changed).
@@ -126,6 +127,13 @@ module Clock {
     // The screen has an offset (after the first slew of a state with `tp`).
     function known(c as Array<Number>) as Boolean {
         return c[HAS_D] == 1;
+    }
+
+    // Both bounds known and close: the press times are worth sending. Otherwise the phone dates
+    // a press by its receipt less the watch's own age of the press (design §5.5), which a mailbox
+    // state's loose lower bound cannot spoil.
+    function tight(c as Array<Number>) as Boolean {
+        return c[HAS_D] == 1 && c[HAS_U] == 1 && c[U] - c[L] <= SPREAD_MS;
     }
 
     // The phone's session ms now, as the screen counts it.

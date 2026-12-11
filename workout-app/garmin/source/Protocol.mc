@@ -145,12 +145,12 @@ module Proto {
 
     // Sync v4 (V3-CONTRACTS §15): every press not yet acknowledged, oldest first, each entry
     // [q, c, sk, v, pt, x, pl] (Sync) with its codes as names; `sid` the plan they were made on,
-    // `rv` the last state's.
-    function cmdV4(ws as Number, rv as Number, sid as String, p as Array<Array>) {
+    // `rv` the last state's. Without `exact` (Clock.tight) every pt goes as -1.
+    function cmdV4(ws as Number, rv as Number, sid as String, p as Array<Array>, exact as Boolean) {
         var cs = [] as Array<Array>;
         for (var i = 0; i < p.size(); i++) {
             var e = p[i];
-            cs.add([e[0], C_NAMES[e[1] as Number], e[2], e[3], e[4], X_NAMES[e[5] as Number], e[6]]);
+            cs.add([e[0], C_NAMES[e[1] as Number], e[2], e[3], exact ? e[4] : -1, X_NAMES[e[5] as Number], e[6]]);
         }
         return { "t" => "cmd", "p" => VERSION, "ws" => ws, "t0" => System.getTimer(), "rv" => rv,
             "sid" => sid, "cs" => cs };

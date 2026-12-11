@@ -395,7 +395,7 @@ t.test('v4: presses kept for another plan (sid) are dropped', () => {
 t.test('v4: back to a phone without cy: the legacy path, presses pending dropped', () => {
   const x = inWorking()
   x.press('B_START')
-  x.wait(500).state(working({ rv: 20, el: 25 })) // no cy: maybe a v4 phone that lost this watch's level
+  x.wait(1000).state(working({ rv: 20, el: 25 })) // no cy: maybe a v4 phone that lost this watch's level
   t.eq('first kept', [x.s._v4, x.s._pend.length, x.s.phase], [true, 1, x.P.PH_REST])
   x.wait(10_000).state(working({ rv: 21, el: 35 })) // still none 10 s later: a phone before sync v4
   t.eq('legacy', [x.s._v4, x.s._pend.length, x.s.phase], [false, 0, x.P.PH_WORKING])
@@ -409,7 +409,7 @@ t.test('v4: back to a phone without cy: the legacy path, presses pending dropped
 t.test('v4: one state without cy (a restarted phone) keeps the presses and sends them again', () => {
   const x = inWorking()
   x.press('B_START') // done: the REST nn previews
-  x.wait(500).clear()
+  x.wait(1000).clear()
   x.state(working({ rv: 3, el: 25 })) // the phone, restarted: no cy, no ack
   t.eq('the presses stay, the screen too', [x.s._v4, x.s._pend.length, x.s.phase, x.s.setNo, x.vibs()], [true, 1, x.P.PH_REST, 3, []])
   t.eq('the list goes again at once (its ws tells the phone the level)', lastCs(x), ['1:log:1'])
@@ -423,7 +423,7 @@ t.test('v4: one state without cy (a restarted phone) keeps the presses and sends
 
 t.test('v4: without presses pending, a state without cy is the legacy path at once, and a hello asks again', () => {
   const x = inWorking()
-  x.state(working({ rv: 3, el: 25 }))
+  x.wait(1000).clear().state(working({ rv: 3, el: 25 })) // (a restarted phone: a later second than the last state)
   t.eq('legacy', [x.s._v4, x.s.phase], [false, x.P.PH_WORKING])
   t.eq('a hello (it names the run)', x.sentTypes().filter((y) => y === 'hello').length, 1)
 })
@@ -433,7 +433,7 @@ t.test('v4: leaving v4 ends the heart-rate gate (Link.cmdWaits)', () => {
   x.press('B_START') // done
   x.wait(250)
   t.eq('a press waits: no batch', x.link.cmdWaits, true)
-  x.wait(250).state(working({ rv: 20, el: 25 })) // no cy (kept 10 s)
+  x.wait(1000).state(working({ rv: 20, el: 25 })) // no cy (kept 10 s)
   x.wait(9_000).press('B_START') // start set 3 on the predicted REST: a young press
   x.wait(1_100).state(working({ rv: 21, el: 35 })) // still no cy: a phone before sync v4
   x.wait(250)
@@ -450,6 +450,101 @@ t.test('v4: syncP survives an exit before the phone answered (a second restart)'
   s2.onTick()
   s2.stop() // no state came: the phone is still away
   t.eq('still stored', y.env.storage.syncP, kept)
+})
+
+// ---- Found by the radio simulation (src/features/focus/watchCycle.sim.test.ts) ------------------
+
+/** A new run of the app on `y`'s storage (what stop() or the exit saved comes back). */
+const nextRun = (y) => {
+  const s2 = new y.s.constructor()
+  s2.viewVisible = true
+  s2.start()
+  return s2
+}
+
+t.test('v4: a run that starts with presses restored: the first state shows them without the override buzz', () => {
+  const y = makeSim({ tx: 'ok' })
+  y.env.storage.syncP = [WS, 2, 's1', [[1, 2, 1, 0, 64_000, 0, 4_000_000]]] // done of set 2, unsent
+  const s2 = nextRun(y)
+  y.env.now += 1000
+  y.clear()
+  s2.onPhone({ data: { t: 'state', p: 1, ts: 1, ...rest({ sk: 2, sn: 3, gn: 2, sd: 2, ps: 64_000, re: 154_000, nn: NN3 }), cy: 1, tp: 70_000, aw: WS, aq: 1 } })
+  t.eq('acknowledged and shown, no buzz', [s2._pend.length, s2.phase, y.vibs()], [0, y.P.PH_REST, []])
+})
+
+t.test('v4: a restored undo still waits for its answer (presses refused, at most 10 s)', () => {
+  const y = makeSim({ tx: 'ok' })
+  y.env.now = 5_000_000
+  y.env.storage.syncP = [WS, 2, 's1', [[1, 6, 1, 0, 64_000, 1, 4_999_000]]] // undo x "l", pressed 1 s ago
+  const s2 = nextRun(y)
+  t.eq('the undo waits', [y.Sync.undoBusy(s2._sync, y.env.now), s2._sync[y.Sync.S_UNDO_Q]], [true, 1])
+  y.env.now += 300
+  s2.onPhone({ data: { t: 'state', p: 1, ts: 1, ...rest({ ps: 40_000, re: 160_000, nn: NN3 }), cy: 1, tp: 5_000_300 + OFF, aw: WS, aq: 0 } })
+  y.clear()
+  s2.press(y.ButtonMap.B_START)
+  t.eq('a state that has not seen it: presses refused', [s2.pendingUndo(y.env.now), y.vibs()], [true, ['nope']])
+  y.env.now += 8_800
+  t.eq('10 s after the press: free', s2.pendingUndo(y.env.now), false)
+})
+
+t.test('v4: a stale state without cy (it crossed the last one) neither shows nor leaves v4', () => {
+  const x = inWorking()
+  const ts = x.s._lastTs
+  x.wait(2000).clear()
+  x.s.onPhone({ data: { t: 'state', p: 1, ts: ts - 1, ...ready({ rv: 2 }) } })
+  t.eq('ignored', [x.s._v4, x.s.phase, x.sentTypes()], [true, x.P.PH_WORKING, []])
+  x.state(working({ rv: 3, el: 25 })) // a newer one without cy: the legacy path, as before
+  t.eq('a newer one still decides', x.s._v4, false)
+})
+
+t.test('v4: press times go to the phone only from a tight clock; restored ones are dated again', () => {
+  const x = v4sim()
+  x.state(v4(x, ready({ ps: pn(x) - 5000, nn: NN3 }), 0, { aw: WS + 1, tp: pn(x) - 10_000 })) // a mailbox state, no echo
+  x.clear()
+  const at = x.env.now
+  x.press('B_START')
+  t.eq('only a lower bound, 10 s low: pt -1', cmds(x)[0].cs[0][4], -1)
+  x.wait(500).state(v4(x, working({ ps: pn(x) - 500, nn: NN3, rv: 2 })))
+  x.wait(1000)
+  t.eq('tight now: the resend carries the press on the phone clock', cmds(x).at(-1).cs[0][4], at + OFF)
+  // A press of the last run kept the loose time it got there: dated again once tight.
+  const y = makeSim({ tx: 'ok' })
+  y.env.now = 5_000_000
+  y.env.storage.syncP = [WS, 2, 's1', [[1, 2, 1, 0, 50_000, 0, 4_999_000]]] // pt 10 s early
+  const s2 = nextRun(y)
+  y.env.now += 400
+  s2.onPhone({ data: { t: 'state', p: 1, ts: 1, ...working({ ps: 55_000, nn: NN3 }), cy: 1, tp: 5_000_400 + OFF, aw: WS, aq: 0, tw: 5_000_100, tr: 5_000_100 + OFF } })
+  y.env.now += 250
+  s2.onTick()
+  const sent = y.env.sent.filter((m) => m.msg.cs).at(-1)
+  t.eq('sent with its time from this clock', sent?.msg.cs[0][4], 4_999_000 + OFF)
+})
+
+t.test('v4: a press made while bye goes out is kept for the next run', () => {
+  const x = inWorking()
+  x.s.leave()
+  x.wait(250).press('B_START') // done, while bye is on its way
+  const q = x.s._pend.length
+  x.wait(1000)
+  t.eq('exited, the press stored', [x.env.exited, q, x.env.storage.syncP?.[3]?.length], [true, 1, 1])
+})
+
+t.test('v4: the next run skips a state older than the last one shown (syncT)', () => {
+  const x = inWorking()
+  const tp = x.s._sync[x.Sync.S_LAST_TP]
+  x.s.stop()
+  t.eq('stored', x.env.storage.syncT, ['s1', tp])
+  const s2 = nextRun(x)
+  x.env.now += 300
+  s2.onPhone({ data: { t: 'state', p: 1, ts: 1, ...ready({ nn: NN3 }), cy: 1, tp: tp - 2_000, aw: WS, aq: 0 } })
+  t.eq('the older state is not shown', s2.hasState, false)
+  s2.onPhone({ data: { t: 'state', p: 1, ts: 2, ...working({ ps: tp - 20_000, nn: NN3, rv: 12 }), cy: 1, tp: tp + 500, aw: WS, aq: 0 } })
+  t.eq('a newer one is', [s2.hasState, s2.phase], [true, x.P.PH_WORKING])
+  const z = makeSim({ tx: 'ok' })
+  z.env.storage.syncT = ['s-old', 90_000]
+  const s3 = nextRun(z)
+  s3.onPhone({ data: { t: 'state', p: 1, ts: 1, ...ready({ nn: NN3 }), cy: 1, tp: 1_000 } })
+  t.eq('another plan: its tp means nothing', s3.hasState, true)
 })
 
 t.test('v4: End workout waits until the phone has every press (it would end the plan first)', () => {
@@ -470,7 +565,7 @@ t.test('v4: End workout waiting, then a phone without sync v4: the presses are l
   x.state(v4(x, working({ ps: pn(x) - 20_000, nn: { ph: 'done' } }))).clear()
   x.press('B_START')
   x.s.endWorkout()
-  x.wait(500).state(working({ ph: 'done', rv: 20 }))
+  x.wait(1000).state(working({ ph: 'done', rv: 20 }))
   t.eq('first state without cy: still waiting', x.sentCmds().filter((c) => c === 'end'), [])
   x.wait(10_000).state(working({ ph: 'done', rv: 21 }))
   t.eq('legacy: end', [x.s._v4, x.sentCmds().filter((c) => c === 'end')], [false, ['end']])

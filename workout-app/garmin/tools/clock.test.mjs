@@ -293,6 +293,32 @@ function slewWalk(gapMs, { tick = 250, until = 30_000 } = {}) {
   expect(C.pressTime(c, 5_002_000), -1, 'a new clock: no press time')
 }
 
+// ---- tight: press times go to the phone only from close bounds ------------------------------
+// Found by the radio simulation (src/features/focus/watchCycle.sim.test.ts): a state that waited
+// in the mailbox gives a lower bound seconds low, and the estimate between it and U was sent.
+{
+  const c = C.make()
+  expect(C.tight(c), false, 'nothing known: not tight')
+  C.onState(c, 60_000, 5_000_000, false, 0, 0)
+  expect(C.tight(c), false, 'L alone: not tight')
+  C.onState(c, 60_100, 5_000_100, true, 4_997_900, 59_900) // U - L = 2 000
+  expect(c[U] - c[L], C.SPREAD_MS, 'bounds 2 s apart')
+  expect(C.tight(c), false, 'the screen\'s offset not set yet: not tight')
+  C.slew(c, 5_000_100)
+  expect(C.tight(c), true, '2 s apart: tight')
+  const e = C.make()
+  C.onState(e, 60_000, 5_000_000, true, 4_997_900, 59_901) // U - L = 2 001
+  C.slew(e, 5_000_000)
+  expect(C.tight(e), false, '2 001 ms apart: not tight')
+  const d = C.make()
+  C.onState(d, 50_000, 5_000_000, true, 4_999_000, 59_100) // a mailbox state: L 10 s low, U fine
+  C.slew(d, 5_000_000)
+  ok(d[U] - d[L] > C.SPREAD_MS, 'a mailbox L and its echo: far apart')
+  expect(C.tight(d), false, '... not tight')
+  C.onState(d, 60_400, 5_000_300, false, 0, 0) // a fresh state raises L
+  expect(C.tight(d), true, 'a fresh state: tight')
+}
+
 // ---- a simulated link: random transit, a drifting phone clock -----------------------------
 // mulberry32: a small seeded generator, so every run checks the same exchanges.
 function rng(seed) {

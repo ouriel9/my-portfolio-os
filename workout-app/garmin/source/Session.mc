@@ -219,6 +219,7 @@ class Session {
     function stop() as Void {
         _rec.appStopping();
         syncSave();
+        syncSaveTp();
         _timer.stop();
         Communications.registerForPhoneAppMessages(null);
     }
@@ -507,6 +508,13 @@ class Session {
             return;
         }
         if (_v4 || _restored) {
+            // A state sent before the last one shown (ts, the phone's seconds, restamped at send)
+            // crossed it on the way: the phone that sent it did not know this run's level yet. It
+            // neither changes the mode nor shows.
+            var ts0 = Proto.num(d["ts"], 0);
+            if (hasState && ts0 <= _lastTs && _lastTs - ts0 <= 3600) {
+                return;
+            }
             // No `cy`. A v4 phone that restarted has forgotten this watch's level and strips the v4
             // keys until a message names this run (ws): presses still pending stay, and their list
             // goes again now (it carries ws), for up to LEGACY_WAIT_MS. Past that it is a phone
@@ -910,12 +918,14 @@ class Session {
     private var _late as Boolean = false;    // syncLate() as last drawn
     private var _noCyAt as Number or Null = null; // the first state without `cy` since the last v4 one
     private var _endQ as Number = 0;         // End workout waits for the presses up to this q (0: none)
+    private var _runQ as Number = 1;         // the first q of this run (restored presses are older)
 
     // At start: this run's ws, or the last run's with the presses it could not send (syncP).
     private function syncInit(now as Number) as Void {
         _clock = Clock.make();
         _ws = Sync.wsOf(Time.now().value(), now);
         var q = 1;
+        var tp = -1;
         try {
             var sp = Application.Storage.getValue("syncP");
             if (sp instanceof Lang.Array && sp.size() == 4) {
@@ -925,9 +935,21 @@ class Session {
                 _pend = sp[3] as Array<Array>;
                 _restored = true;
             }
+            var st = Application.Storage.getValue("syncT");
+            if (st instanceof Lang.Array && st.size() == 2) {
+                if (!_restored) {
+                    _sid = st[0] as String;
+                }
+                if (_sid.equals(st[0])) {
+                    tp = st[1] as Number;
+                }
+            }
         } catch (e) {
         }
         _sync = Sync.make(_ws, q);
+        _sync[Sync.S_LAST_TP] = tp;
+        _runQ = q;
+        Sync.restored(_sync, _pend, now);
         _link.ws = _ws;
     }
 
@@ -939,6 +961,20 @@ class Session {
                 Application.Storage.setValue("syncP", [_ws, _sync[Sync.S_NEXT_Q], _sid, _pend]);
             } else {
                 Application.Storage.deleteValue("syncP");
+            }
+        } catch (e) {
+        }
+    }
+
+    // On leaving: the plan and `tp` of the last state shown, so that the next run skips a state
+    // older than it (one that waited in the mailbox or crossed it on the way: §9 F3 across runs).
+    private function syncSaveTp() as Void {
+        try {
+            var tp = _sync[Sync.S_LAST_TP];
+            if (_v4 && tp >= 0 && !_sid.equals("")) {
+                Application.Storage.setValue("syncT", [_sid, tp]);
+            } else {
+                Application.Storage.deleteValue("syncT");
             }
         } catch (e) {
         }
@@ -994,8 +1030,8 @@ class Session {
         if (_pend.size() == 0) {
             return;
         }
-        Sync.stamp(_pend, _clock);
-        _link.send(Proto.cmdV4(_ws, rev, _sid, _pend));
+        Sync.stamp(_pend, _clock, _runQ);
+        _link.send(Proto.cmdV4(_ws, rev, _sid, _pend, Clock.tight(_clock)));
         Sync.sent(_sync, now, press);
     }
 
@@ -1133,7 +1169,7 @@ class Session {
             var echo = aw == _ws && d["tw"] != null && d["tr"] != null;
             Clock.onState(_clock, tp, now, echo, Proto.num(d["tw"], 0), Proto.num(d["tr"], 0));
             Clock.slew(_clock, now);
-            Sync.stamp(_pend, _clock);
+            Sync.stamp(_pend, _clock, _runQ);
         }
         // 4. What the phone handled.
         var acked = Sync.ackedCycle(_sync, _pend, aw, aq);
@@ -1179,7 +1215,8 @@ class Session {
                 Feedback.nope();
                 showToast(txt.notUndone, now);
             }
-        } else if (acked && Cycle.moved(before, _disp)) {
+        } else if (acked && hadState && Cycle.moved(before, _disp)) {
+            // (a run that starts with presses restored showed nothing they could override)
             Feedback.override();
             showToastFor(Ui.fill(txt.phoneFmt, phaseWord()), DONE_TOAST_MS, now);
         }
@@ -1257,6 +1294,8 @@ class Session {
         var exitAt = _exitAt;
         if (exitAt != null) {
             if (now - exitAt >= 0) {
+                syncSave(); // with a press made while `bye` went out
+                syncSaveTp();
                 System.exit();
             }
             return; // no hello after `bye`: it would mark the app open again

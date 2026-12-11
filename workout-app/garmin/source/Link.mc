@@ -30,9 +30,9 @@ import Toybox.System;
 //
 // Sync v4 (V3-CONTRACTS §15): a `cmd` with `cs` carries every press the phone has not
 // acknowledged, so one waits at most: a newer one replaces it while it is not in flight. It gets
-// one retry, like a hello; Session sends the pending presses again until the phone acknowledges
-// them (Sync's resend), with no time limit. Every message with a `t0` gets the watch's time at
-// each transmit, retries included.
+// one retry, like a hello, unless a newer one waits behind it (that one goes instead); Session
+// sends the pending presses again until the phone acknowledges them (Sync's resend), with no time
+// limit. Every message with a `t0` gets the watch's time at each transmit, retries included.
 //
 // Heart-rate batches (V3-SPEC §5.1, §7.3) take a side path, sendAux: one goes out only
 // when nothing else is in flight or waiting, it never enters the queue and is never
@@ -227,6 +227,9 @@ class Link {
                 wait *= 2;
             }
             _retryAt = now + (wait < BACKOFF_MAX_MS ? wait : BACKOFF_MAX_MS);
+        } else if (isV4(head) && newerV4()) {
+            _tries = 0; // a newer list waits behind it with every press it carried still pending
+            dropHead();
         } else if (!cycle && _tries < 2) {
             _retryAt = now + RETRY_MS;
         } else {
@@ -288,6 +291,16 @@ class Link {
     private function isCycle(m) as Boolean {
         return Proto.isCmd(m, "start") || Proto.isCmd(m, "log") || Proto.isCmd(m, "finish")
             || Proto.isCmd(m, "skip") || Proto.isCmd(m, "end") || isV4(m);
+    }
+
+    // A sync v4 list waits behind the head.
+    private function newerV4() as Boolean {
+        for (var i = 1; i < _queue.size(); i++) {
+            if (isV4(_queue[i])) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // A sync v4 `cmd`: the list of presses (`cs`).
