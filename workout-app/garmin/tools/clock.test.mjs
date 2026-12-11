@@ -271,11 +271,14 @@ function slewWalk(gapMs, { tick = 250, until = 30_000 } = {}) {
   const pt2 = C.pressTime(c, 5_003_000)
   expect(pn, pt2, 'the screen and the press read the same phone time')
   expect(pt2 - pt1, 3_000 + 300, 'the gap between two presses includes the slew, as on screen')
-  // Never negative once known.
+  // A watch clock behind the phone's reads a press just after the session start as before it:
+  // negative, as the gap needs it (the phone clamps it); never -1, which means "no clock".
   const d = C.make()
   C.onState(d, 100, 5_000_000, false, 0, 0)
   C.slew(d, 5_000_000)
-  expect(C.pressTime(d, 4_000_000), 0, 'a press before the session start reads 0, not -1')
+  expect(C.pressTime(d, 4_000_000), 4_000_000 + C.estimate(d), 'a press before the session start reads negative')
+  expect(C.pressTime(d, 4_000_000) - C.pressTime(d, 4_003_000), -3_000, '... and the gap to the next press stays true')
+  expect(C.pressTime(d, -1 - C.estimate(d)), -2, '-1 is never a press time')
 }
 
 // ---- another sid: Session starts a new clock ----------------------------------------------

@@ -293,7 +293,7 @@ ok(S.wsOf(1_999_999_999, 999) < 2 ** 31, 'ws stays below 2^31')
   expect(p[1][E_PT], 64_000, 'a known pt is kept')
   const q = S.add(s, [], C_START, 1, 0, -1, X_NONE, 100)
   S.stamp(q, c)
-  expect(q[0][E_PT], 0, 'never negative')
+  expect(q[0][E_PT], Clock.pressTime(c, 100), 'a negative time is a time (only -1 means none)')
 }
 
 // ---- age: the oldest pending entry ----------------------------------------------------------

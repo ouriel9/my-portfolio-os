@@ -122,7 +122,7 @@ module Sync {
     function stamp(p as Array<Array>, c as Array<Number>) as Void {
         for (var i = 0; i < p.size(); i += 1) {
             var e = p[i];
-            if (e[E_PT] < 0) {
+            if (e[E_PT] == -1) {
                 e[E_PT] = Clock.pressTime(c, e[E_PL]);
             }
         }
