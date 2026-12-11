@@ -3,9 +3,9 @@
     <string id="Rtl">1</string>
 
     <string id="Idle">אפשר להתחיל אימון בטלפון</string>
-    <string id="Connecting">התחברות לטלפון</string>
+    <string id="Connecting">מתחבר לטלפון</string>
     <string id="NoPhone">אין חיבור לטלפון</string>
-    <string id="NoPhoneHint">צריך לפתוח את האפליקציה בטלפון</string>
+    <string id="NoPhoneHint">צריך לפתוח את ספוטר בטלפון</string>
 
     <string id="UpdateTitle">נדרש עדכון</string>
     <string id="UpdateWatch">צריך לעדכן את האפליקציה בשעון</string>
@@ -22,26 +22,22 @@
     <string id="Done">האימון הושלם</string>
     <string id="Sets">סטים</string>
     <string id="Time">זמן</string>
-    <string id="FinishSave">START = סיום ושמירה</string>
+    <string id="FinishSave">סיום ושמירה</string>
 
     <string id="MenuTitle">אימון</string>
     <string id="EndRest">סיום מנוחה</string>
     <string id="EndWorkout">סיום אימון</string>
     <string id="ExitApp">יציאה מהאפליקציה</string>
-    <string id="ConfirmEnd">לסיים ולשמור את האימון?</string>
+    <string id="ConfirmEnd">לסיים ולשמור את האימון</string>
     <string id="Undo">ביטול</string>
 
     <string id="Now">עכשיו</string>
-    <string id="Logged">נרשם</string>
     <string id="LoggedFmt">נרשמו #</string>
     <string id="LateFmt">עברו #</string>
     <string id="Pr">שיא</string>
     <string id="UndoLast">ביטול סט אחרון</string>
-    <string id="UndoHint">ביטול: החזקת BACK</string>
-    <string id="HintStart">START = התחלה / בוצע</string>
-    <string id="HintLap">LAP = התחלה / בוצע</string>
-    <string id="HintBack">החזקת BACK = תפריט</string>
-    <string id="ConfirmExit">לצאת? ההקלטה עד עכשיו נשמרת</string>
+    <string id="UndoHint">ביטול סט: בתפריט</string>
+    <string id="ConfirmExit">לצאת מהאפליקציה</string>
 
     <string id="StartStart">התחלה</string>
     <string id="StartDone">בוצע</string>
@@ -50,23 +46,56 @@
     <string id="Pause">השהיה</string>
     <string id="Resume">המשך</string>
     <string id="GoesOn">האימון ממשיך בטלפון</string>
-    <string id="HintUp">החזקת UP = תפריט</string>
 
     <string id="Left">שמאל</string>
     <string id="Right">ימין</string>
     <string id="SwitchSide">החלפת צד</string>
     <string id="LastHold">החזקה אחרונה</string>
-    <string id="Paused">בהשהיה</string>
+    <string id="Paused">מושהה</string>
 
     <string id="AlreadyDoneFmt">סט # כבר בוצע</string>
     <string id="CancelSetFmt">ביטול סט #</string>
     <string id="NotNow">לא עכשיו</string>
-    <string id="Undoing">ביטול...</string>
+    <string id="Undoing">מבטל</string>
     <string id="Undone">בוטל</string>
     <string id="NotUndone">לא בוטל</string>
     <string id="PhoneFmt">בטלפון: #</string>
     <string id="SetDoneFmt">סט # בוצע</string>
     <string id="NextSet">הסט הבא</string>
+
+    <!-- The redesigned screens (watch redesign spec §7): the drawn menu, confirm and key map,
+         the action lines, the DONE tiles. No Hebrew line starts with a digit or ends with a
+         sign, and none holds a maqaf or a Latin word (tools/check.mjs, the bidi lint). -->
+    <string id="NoLink">אין חיבור</string>
+    <string id="TryAgain">ניסיון חוזר</string>
+    <string id="Holds">החזקות</string>
+    <string id="AvgHr">דופק ממוצע</string>
+    <string id="Kcal">קק״ל</string>
+    <string id="BackToWorkout">חזרה לאימון</string>
+    <string id="Back">חזרה</string>
+    <string id="Keys">מקשים</string>
+    <string id="KeysIdle">מקשים באימון</string>
+    <string id="ConfirmEndRec">גם ההקלטה בשעון תישמר</string>
+    <string id="ConfirmExitSub">ההקלטה עד עכשיו נשמרת</string>
+    <string id="ExitAct">יציאה</string>
+    <string id="Cancel">ביטול</string>
+    <string id="StartSetFmt">התחלת סט #</string>
+    <string id="TargetSecsFmt">יעד # שניות</string>
+    <string id="Kept">נשמר בשעון</string>
+    <string id="Prepare">הכנה</string>
+    <string id="KeyStartDone">התחלה · בוצע</string>
+    <string id="KeyTap">גם נגיעה במסך</string>
+    <string id="KeyHoldMenu">החזקה: תפריט</string>
+    <string id="KeyReps">חזרות</string>
+    <string id="KeyPauseResume">השהיה · המשך</string>
+    <string id="KeyMore10">עוד 10 שניות</string>
+    <string id="KeySkip">דילוג</string>
+    <string id="KeyStartEnd">התחלה · סיום סט</string>
+    <string id="KeyInRest">במנוחה</string>
+    <string id="KeysNote">כל לחיצה פועלת מיד</string>
+    <string id="UndoLastHold">ביטול החזקה אחרונה</string>
+    <string id="RepsLabel">חזרות</string>
+    <string id="UndoingWord">מבטל</string>
 
     <!-- FIT labels (resources/fit_contributions): the English ASCII values, never translated (V3-SPEC §5.6). -->
     <string id="FitExercise">Exercise</string>

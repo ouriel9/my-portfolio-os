@@ -98,7 +98,7 @@ const VERIFIED_API = new Set([
   'UserProfile.HR_ZONE_SPORT_GENERIC', 'UserProfile.getHeartRateZones',
   'WatchUi.BehaviorDelegate', 'WatchUi.CONFIRM_YES', 'WatchUi.ClickEvent', 'WatchUi.Confirm',
   'WatchUi.Confirmation', 'WatchUi.ConfirmationDelegate', 'WatchUi.InputDelegates',
-  'WatchUi.KEY_DOWN', 'WatchUi.KEY_ESC', 'WatchUi.KEY_UP', 'WatchUi.KeyEvent', 'WatchUi.Menu2',
+  'WatchUi.KEY_DOWN', 'WatchUi.KEY_ENTER', 'WatchUi.KEY_ESC', 'WatchUi.KEY_UP', 'WatchUi.KeyEvent', 'WatchUi.Menu2',
   'WatchUi.Menu2InputDelegate',
   'WatchUi.MenuItem', 'WatchUi.SLIDE_DOWN', 'WatchUi.SLIDE_IMMEDIATE', 'WatchUi.SLIDE_UP',
   'WatchUi.SwipeEvent', 'WatchUi.View', 'WatchUi.Views', 'WatchUi.loadResource',
@@ -286,6 +286,26 @@ for (const { lang, dirs } of langResDirs) {
     for (const [id, text] of over.Strings) {
       const words = text.split(/[\s,.?!:;"'()·-]+/)
       for (const w of SECOND_PERSON) if (words.includes(w)) err('heb strings', `${id} uses "${w}" (D14: no second person)`)
+    }
+    // The strings whose "#" is a set number that may be unknown (Ui.fillSetNo, Session.fillSetNo).
+    const SET_NO_FMTS = ['AlreadyDoneFmt', 'CancelSetFmt', 'SetDoneFmt', 'StartSetFmt']
+    // The bidi lint (watch redesign spec §2.6, §8.5): the simulator, and maybe the watch, lays
+    // each drawText out left to right, so a Hebrew line that starts with a digit or a sign or
+    // ends with a sign shows it on the wrong side. Each "#" string is checked with a number,
+    // and a set number's also with the "#" taken out as Ui.fillSetNo does when it is unknown.
+    for (const [id, text] of over.Strings) {
+      if (id === 'AppName' || id === 'Rtl' || /^Fit/.test(id)) continue
+      const forms = [text.replace(/#/g, '3')]
+      if (SET_NO_FMTS.includes(id)) forms.push(text.replace(/# | #|#/, ''))
+      for (const f of forms) {
+        const bad = []
+        if (/^[0-9+\-\u2212]/.test(f)) bad.push('starts with a digit or a sign')
+        if (/[?\u2026:.!) ]$/.test(f)) bad.push('ends with a sign or a space')
+        if (/  /.test(f)) bad.push('has a doubled space')
+        if (/\u05BE/.test(f)) bad.push('has a maqaf (the font lacks it: use a space)')
+        if (/[A-Za-z]/.test(f)) bad.push('has a Latin letter (keys are drawn, the app is ספוטר)')
+        if (bad.length) err('heb strings', `${id} "${f}" ${bad.join(', ')} (bidi lint, redesign spec §2.6)`)
+      }
     }
   }
   notes.push(`${lang}: ${over.Strings.size}/${res.Strings.size} strings`)

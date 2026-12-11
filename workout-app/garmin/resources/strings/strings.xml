@@ -6,7 +6,7 @@
     <string id="Idle">Start a workout on the phone</string>
     <string id="Connecting">Connecting to the phone</string>
     <string id="NoPhone">Phone not connected</string>
-    <string id="NoPhoneHint">Open the app on the phone</string>
+    <string id="NoPhoneHint">Open Spotter on the phone</string>
 
     <string id="UpdateTitle">Update needed</string>
     <string id="UpdateWatch">Update the watch app</string>
@@ -23,27 +23,23 @@
     <string id="Done">Workout complete</string>
     <string id="Sets">Sets</string>
     <string id="Time">Time</string>
-    <string id="FinishSave">START = finish and save</string>
+    <string id="FinishSave">Finish and save</string>
 
     <string id="MenuTitle">Workout</string>
     <string id="EndRest">End rest</string>
     <string id="EndWorkout">End workout</string>
     <string id="ExitApp">Exit app</string>
-    <string id="ConfirmEnd">End and save the workout?</string>
+    <string id="ConfirmEnd">End and save the workout</string>
     <string id="Undo">Undo</string>
 
     <!-- The one-tap map (docs/V3-WORKOUT-UX.md section 2.8). "#" stands for a number. -->
-    <string id="Now">NOW</string>
-    <string id="Logged">Logged</string>
+    <string id="Now">Now</string>
     <string id="LoggedFmt"># logged</string>
     <string id="LateFmt">+#</string>
     <string id="Pr">PR</string>
     <string id="UndoLast">Undo last set</string>
-    <string id="UndoHint">Undo: hold BACK</string>
-    <string id="HintStart">START = start / done</string>
-    <string id="HintLap">LAP = start / done</string>
-    <string id="HintBack">Hold BACK = menu</string>
-    <string id="ConfirmExit">Exit? The recording so far is saved</string>
+    <string id="UndoHint">Undo a set: in the menu</string>
+    <string id="ConfirmExit">Exit the app</string>
 
     <!-- What START does now, beside the START button (at most 8 characters), and the menu
          (docs/V3-WORKOUT-UX.md, owner directive 2). -->
@@ -54,12 +50,11 @@
     <string id="Pause">Pause</string>
     <string id="Resume">Resume</string>
     <string id="GoesOn">The workout goes on on the phone</string>
-    <string id="HintUp">Hold UP = menu</string>
 
     <!-- Stretch auto pace (V3-SPEC §9.6, V3-CONTRACTS §14.5). -->
     <string id="Left">Left</string>
     <string id="Right">Right</string>
-    <string id="SwitchSide">Switch</string>
+    <string id="SwitchSide">Switch sides</string>
     <string id="LastHold">Last hold</string>
     <string id="Paused">Paused</string>
 
@@ -74,4 +69,39 @@
     <string id="PhoneFmt">Phone: #</string>
     <string id="SetDoneFmt">Set # done</string>
     <string id="NextSet">Next set</string>
+
+    <!-- The redesigned screens (watch redesign spec §7): the drawn menu, confirm and key map,
+         the action lines, the DONE tiles. -->
+    <string id="NoLink">No phone</string>
+    <string id="TryAgain">Try again</string>
+    <string id="Holds">Holds</string>
+    <string id="AvgHr">Avg HR</string>
+    <string id="Kcal">kcal</string>
+    <string id="BackToWorkout">Back to workout</string>
+    <string id="Back">Back</string>
+    <string id="Keys">Keys</string>
+    <string id="KeysIdle">Keys in a workout</string>
+    <string id="ConfirmEndRec">The watch recording is saved too</string>
+    <string id="ConfirmExitSub">The recording so far is saved</string>
+    <string id="ExitAct">Exit</string>
+    <string id="Cancel">Cancel</string>
+    <string id="StartSetFmt">Start set #</string>
+    <string id="TargetSecsFmt">Target # sec</string>
+    <string id="Kept">Kept on the watch</string>
+    <string id="Prepare">Get ready</string>
+    <string id="KeyStartDone">Start · Done</string>
+    <string id="KeyTap">Or tap the screen</string>
+    <string id="KeyHoldMenu">Hold: menu</string>
+    <string id="KeyReps">Reps</string>
+    <string id="KeyPauseResume">Pause · Resume</string>
+    <string id="KeyMore10">+10 sec</string>
+    <string id="KeySkip">Skip</string>
+    <string id="KeyStartEnd">Start · End set</string>
+    <string id="KeyInRest">In rest</string>
+    <string id="KeysNote">Presses act at once</string>
+    <string id="UndoLastHold">Undo last hold</string>
+    <string id="RepsLabel">Reps</string>
+    <!-- "Undoing" is the toast's text, drawn with the waiting dots (Undoing keeps its "...",
+         which tools/session.test.mjs reads). -->
+    <string id="UndoingWord">Undoing</string>
 </strings>

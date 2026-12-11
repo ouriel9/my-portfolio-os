@@ -1,78 +1,157 @@
+import Toybox.Activity;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.System;
+import Toybox.Timer;
 import Toybox.WatchUi;
 
-// The one screen of the app; what it draws depends on the phase and, from a v3 phone
-// (`ot`), on the one-tap map's GO (V3-WORKOUT-UX §2.8). Positions are fractions of the
-// screen height, so the 47 mm and 42 mm sizes work as well.
+// The one screen of the app (watch redesign spec §3): what it draws depends on the phase and,
+// from a v3 phone (`ot`), on the one-tap map's GO. Over it the drawn menu, confirm and key map
+// (Menus.mc: Modal). Positions are fractions of the screen height, every row is centred on the
+// screen's vertical axis and fitted to the circle at its height (Ui), so the 47 mm and 42 mm
+// sizes step down their own font ladders.
 //
-// Every screen shows what can be done from it (V3-WORKOUT-UX, owner directive 2): the
-// menu sign beside UP (9 o'clock) and, during a workout, the START hint (an accent arc at
-// 2 o'clock with what START does now). Text rows keep clear of both (Ui.setKeepOut).
+// Every screen shows what can be done from it (owner directive 2): the menu sign beside UP and
+// one action line at the bottom that names what START does now, with the START key's arc in
+// its colour. GO, WORKING and REST read apart in a glance by shape and colour: GO has no ring
+// and a green action, WORKING a big green clock, REST a sky ring that drains (spec §2.5).
+//
+// Hebrew is drawn as tokens placed by x (Ui.flow): a number, a unit, the "×", a heart or the
+// waiting dots are draws of their own, first on the right.
 class MainView extends WatchUi.View {
     private var _s as Session;
+    private var _row as Row;
+    private var _timer as Timer.Timer;
 
-    // Font ladders, largest first: a line takes the first one that fits.
-    private var _fTop as Array<Graphics.FontDefinition> =
+    // Font ladders, largest first.
+    private var _fCap as Array<Graphics.FontDefinition> =
         [Graphics.FONT_TINY, Graphics.FONT_XTINY] as Array<Graphics.FontDefinition>;
-    private var _fName as Array<Graphics.FontDefinition> =
-        [Graphics.FONT_MEDIUM, Graphics.FONT_SMALL, Graphics.FONT_TINY] as Array<Graphics.FontDefinition>;
-    // WORKING: the name on one line (MEDIUM or SMALL), else on two smaller lines,
-    // which leave the set clock below and the top line above room to breathe.
-    private var _fNameOne as Array<Graphics.FontDefinition> =
+    private var _fBody as Array<Graphics.FontDefinition> =
+        [Graphics.FONT_SMALL, Graphics.FONT_TINY] as Array<Graphics.FontDefinition>;
+    private var _fMed as Array<Graphics.FontDefinition> =
+        [Graphics.FONT_MEDIUM] as Array<Graphics.FontDefinition>;
+    private var _fMedSmall as Array<Graphics.FontDefinition> =
         [Graphics.FONT_MEDIUM, Graphics.FONT_SMALL] as Array<Graphics.FontDefinition>;
-    private var _fNameTwo as Array<Graphics.FontDefinition> =
-        [Graphics.FONT_TINY, Graphics.FONT_XTINY] as Array<Graphics.FontDefinition>;
-    private var _fSmall as Array<Graphics.FontDefinition> =
-        [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_XTINY] as Array<Graphics.FontDefinition>;
-    private var _fTiny as Array<Graphics.FontDefinition> =
-        [Graphics.FONT_TINY, Graphics.FONT_XTINY] as Array<Graphics.FontDefinition>;
-    private var _fXtiny as Array<Graphics.FontDefinition> =
-        [Graphics.FONT_XTINY] as Array<Graphics.FontDefinition>;
-    // READY's target: down to XTINY before a long load ("12.5 ק״ג לכל יד × 8") is cut.
-    private var _fTarget as Array<Graphics.FontDefinition> =
-        [Graphics.FONT_LARGE, Graphics.FONT_MEDIUM, Graphics.FONT_SMALL, Graphics.FONT_TINY,
-            Graphics.FONT_XTINY] as Array<Graphics.FontDefinition>;
-    private var _fTitle as Array<Graphics.FontDefinition> =
+    private var _fTwo as Array<Graphics.FontDefinition> =
+        [Graphics.FONT_SMALL, Graphics.FONT_TINY] as Array<Graphics.FontDefinition>;
+    private var _fLarge as Array<Graphics.FontDefinition> =
         [Graphics.FONT_LARGE, Graphics.FONT_MEDIUM] as Array<Graphics.FontDefinition>;
-    private var _fSetClock as Array<Graphics.FontDefinition> =
+    private var _fClock as Array<Graphics.FontDefinition> =
         [Graphics.FONT_NUMBER_THAI_HOT, Graphics.FONT_NUMBER_HOT, Graphics.FONT_NUMBER_MEDIUM]
         as Array<Graphics.FontDefinition>;
-    private var _fRestClock as Array<Graphics.FontDefinition> =
-        [Graphics.FONT_NUMBER_HOT, Graphics.FONT_NUMBER_MEDIUM, Graphics.FONT_NUMBER_MILD]
+    private var _fClock2 as Array<Graphics.FontDefinition> =
+        [Graphics.FONT_NUMBER_HOT, Graphics.FONT_NUMBER_MEDIUM] as Array<Graphics.FontDefinition>;
+    private var _fCount as Array<Graphics.FontDefinition> =
+        [Graphics.FONT_NUMBER_HOT, Graphics.FONT_NUMBER_MEDIUM] as Array<Graphics.FontDefinition>;
+    private var _fCountT as Array<Graphics.FontDefinition> =
+        [Graphics.FONT_NUMBER_MEDIUM, Graphics.FONT_NUMBER_MILD] as Array<Graphics.FontDefinition>;
+    // The GO hero: numbers NMED with TINY units, then MILD, then MILD with XTINY, then all SMALL.
+    private var _hN as Array<Graphics.FontDefinition> =
+        [Graphics.FONT_NUMBER_MEDIUM, Graphics.FONT_NUMBER_MILD, Graphics.FONT_NUMBER_MILD, Graphics.FONT_SMALL]
+        as Array<Graphics.FontDefinition>;
+    private var _hU as Array<Graphics.FontDefinition> =
+        [Graphics.FONT_TINY, Graphics.FONT_TINY, Graphics.FONT_XTINY, Graphics.FONT_SMALL]
         as Array<Graphics.FontDefinition>;
 
     // What onUpdate draws.
-    const S_UPDATE = 0;
-    const S_HINT = 1;
-    const S_IDLE = 2;
-    const S_LOGGED = 3;
-    const S_REST = 4;     // v2
-    const S_GO = 5;
-    const S_REST_OT = 6;
-    const S_WORKING = 7;
-    const S_READY = 8;    // v2
-    const S_DONE = 9;
-    const S_AUTO = 10;    // stretch auto pace: a hold or the countdown before one
+    const S_IDLE = 0;      // connecting, no phone, idle
+    const S_UPDATE = 1;
+    const S_GO = 2;        // the one-tap GO, a v2 phone's READY, a stretch before its first hold
+    const S_WORKING = 3;
+    const S_REST = 4;
+    const S_TRANS = 5;     // a rest before the next exercise
+    const S_DEGRADED = 6;  // the rest the watch guessed after a done, before the phone's state
+    const S_DONE = 7;
+    const S_AUTO = 8;      // a stretch hold or the countdown before one
 
-    // Per-frame geometry.
+    const EDIT_MS = 3000;  // UP / DOWN show the edited number in INK this long
+    const REPS_TOAST_MS = 1500;
+    const START_GUARD_MS = 2000; // as Session's: a start this soon after a log is refused
+
+    // Per-frame geometry and state.
     private var _h as Number = 454;
     private var _cx as Number = 227;
     private var _cy as Number = 227;
+    private var _r as Number = 215;     // text radius (smaller inside a ring)
+    private var _rtl as Boolean = false;
+    private var _now as Number = 0;
+    // This frame's action line.
+    private var _aIcon as Number = 0;
+    private var _aText as String = "";
+    private var _aCol as Number = 0;
+    private var _aBack as Boolean = false; // LAP (BACK) does what START does: its arc too
+
+    // Reps edits, as the view sees them (the number changes while the set stays).
+    private var _seenReps as Number = -1;
+    private var _seenKey as Number = -2;
+    private var _editAt as Number = -100000;
+    // DONE's tiles, read on the tick (not in onUpdate).
+    private var _avgHr as Number = 0;
+    private var _kcal as Number = 0;
+    private var _infoAt as Number = -100000;
+    private var _bpm as Number = 0;
 
     function initialize(s as Session) {
         View.initialize();
         _s = s;
+        _row = new Row();
+        _timer = new Timer.Timer();
     }
 
     function onShow() as Void {
         _s.viewVisible = true;
         _s.markDirty();
+        _timer.start(method(:onTimer), 500, true);
     }
 
     function onHide() as Void {
         _s.viewVisible = false;
+        _timer.stop();
+    }
+
+    // Twice a second: the modal's timeout, and a redraw while something animates or waits
+    // (the connecting dots, the undo toast, an edit's highlight, the first-run key map, the
+    // heart rate in WORKING and DONE). DONE's average heart rate and kcal are read here.
+    function onTimer() as Void {
+        var now = System.getTimer();
+        var s = _s;
+        Modal.tick(now);
+        var redraw = Modal.isOpen() || s.pendingUndo(now) || s.hintShown() || now - _editAt < EDIT_MS + 600;
+        if (!s.isActive() && s.proto == Proto.OK && !s.hasState && !s.linkLost(now)) {
+            redraw = true; // the connecting dots
+        }
+        if (s.isActive() && (s.phase == Proto.PH_WORKING || s.phase == Proto.PH_DONE)) {
+            var bpm = s.heartRate(now);
+            if (bpm != _bpm) {
+                _bpm = bpm;
+                redraw = true;
+            }
+        }
+        if (s.isActive() && s.phase == Proto.PH_DONE && now - _infoAt >= 1000) {
+            _infoAt = now;
+            readInfo();
+            redraw = true;
+        }
+        if (redraw && s.viewVisible) {
+            WatchUi.requestUpdate();
+        }
+    }
+
+    // The recording's average heart rate and calories (none while the watch does not record).
+    private function readInfo() as Void {
+        _avgHr = Shots.avgHr;
+        _kcal = Shots.kcal;
+        if (_avgHr > 0 || !_s.recording()) {
+            return;
+        }
+        var info = Activity.getActivityInfo();
+        if (info == null) {
+            return;
+        }
+        var hr = info.averageHeartRate;
+        var kc = info.calories;
+        _avgHr = hr != null ? hr : 0;
+        _kcal = kc != null ? kc : 0;
     }
 
     function onUpdate(dc as Graphics.Dc) as Void {
@@ -85,57 +164,86 @@ class MainView extends WatchUi.View {
             dc.setAntiAlias(true);
         }
         var now = System.getTimer();
+        _now = now;
         var s = _s;
+        _rtl = s.txt.rtl;
+        Ui.animStep = (now / 500) % 3;
         var screen = screenOf(now);
-        var ring = screen == S_REST || screen == S_REST_OT || screen == S_AUTO;
+        var workout = screen != S_IDLE && screen != S_UPDATE;
+        var mode = Modal.mode;
+        var firstRun = mode == Modal.NONE && workout && s.hintShown();
+        var cover = mode != Modal.NONE || firstRun;
+        var ring = !cover && (screen == S_REST || screen == S_TRANS || screen == S_DEGRADED || screen == S_AUTO
+            || (screen == S_WORKING && s.timed && !s.autoPace));
+        var pen = _h / 42;
+        _r = ring ? _cy - 12 - pen - 6 : _cy - 12;
+        noteEdit(screen, now);
 
-        // The menu sign and the START hint first as boxes, so no text row covers them.
-        var ringPen = _h / 42;
-        var sign = Ui.menuSignBox(dc, ring ? _h / 40 + 12 + ringPen : _h / 28);
-        var label = screen == S_HINT ? "" : s.startHint(now);
-        var inner = (ring ? _cy - 12 - ringPen : Ui.startCueInner(dc)) - _h / 40;
-        var boxes = [sign] as Array<Array<Number> >;
-        var lbox = Ui.startLabelBox(dc, label, inner);
-        if (label.length() > 0) {
-            boxes.add(lbox);
+        // The bezel marks first, as boxes no text row may cover.
+        var sign = Ui.menuSignBox(dc, ring ? _h / 40 + 12 + pen : _h / 28);
+        var undoMark = !cover && workout && !s.oneTap || (!cover && workout && s.autoPace);
+        var skipMark = !cover && s.autoPace && (screen == S_AUTO || screen == S_GO);
+        var boxes = [] as Array<Array<Number> >;
+        if (!cover) {
+            boxes.add(sign);
+        }
+        if (undoMark) {
+            boxes.add(Ui.glyphBox(dc, Ui.K_BACK, ring));
+        }
+        if (skipMark) {
+            boxes.add(Ui.glyphBox(dc, Ui.K_DOWN, ring));
         }
         Ui.setKeepOut(boxes);
 
-        if (screen == S_UPDATE) {
-            drawUpdate(dc);
-        } else if (screen == S_HINT) {
-            drawHint(dc);
-        } else if (screen == S_IDLE) {
-            drawIdle(dc, now);
-        } else if (screen == S_LOGGED) {
-            drawLogged(dc);
-        } else if (screen == S_REST) {
-            drawRest(dc, now);
-        } else if (screen == S_GO) {
-            drawGo(dc, now);
-        } else if (screen == S_REST_OT) {
-            drawRestOt(dc, now);
-        } else if (screen == S_WORKING) {
-            drawWorking(dc, now);
-        } else if (screen == S_READY) {
-            drawReady(dc, now);
-        } else if (screen == S_AUTO) {
-            drawAuto(dc, now);
+        actionFor(screen, now);
+        if (mode == Modal.MENU) {
+            drawMenu(dc, screen, now);
+        } else if (mode == Modal.CONFIRM) {
+            drawConfirm(dc, screen, now);
+        } else if (mode == Modal.KEYS) {
+            drawKeys(dc, screen, true);
+        } else if (firstRun) {
+            drawKeys(dc, screen, false);
         } else {
-            drawDone(dc, now);
+            if (screen == S_IDLE) {
+                drawIdle(dc, now);
+            } else if (screen == S_UPDATE) {
+                drawUpdate(dc);
+            } else if (screen == S_GO) {
+                drawGo(dc, now);
+            } else if (screen == S_WORKING) {
+                drawWorking(dc, now);
+            } else if (screen == S_REST || screen == S_DEGRADED) {
+                drawRest(dc, now, screen == S_DEGRADED);
+            } else if (screen == S_TRANS) {
+                drawTrans(dc, now);
+            } else if (screen == S_AUTO) {
+                drawAuto(dc, now);
+            } else {
+                drawDone(dc, now);
+            }
+            var toast = s.toast;
+            var signColor = Ui.INK2;
+            if (screen == S_DONE && toast != null && toast.equals(s.txt.undoHint)) {
+                signColor = Ui.WARN; // LAP on DONE: "Undo a set: in the menu"
+            }
+            Ui.menuSign(dc, sign, signColor);
+            if (undoMark) {
+                Ui.undoGlyph(dc, Ui.K_BACK, ring, Ui.INK3);
+            }
+            if (skipMark) {
+                Ui.skipGlyph(dc, Ui.K_DOWN, ring, Ui.INK3);
+            }
+            if (_aText.length() > 0) {
+                Ui.action(dc, _aIcon, _aText, _aCol, _r, _rtl);
+                if (_aBack) {
+                    Ui.keyArc(dc, Ui.K_BACK, _aCol);
+                }
+            }
         }
 
-        Ui.menuSign(dc, sign, Ui.INK2);
-        var cue = s.startHintDim(now) ? Ui.INK3 : Ui.ACCENT; // D38: "Done" waits out the 3 s guard
-        if (screen == S_HINT || label.length() > 0) {
-            Ui.startCue(dc, cue);
-        }
-        if (label.length() > 0) {
-            Ui.startLabel(dc, label, lbox, cue);
-        }
-        if (s.recording()) {
-            drawRecDot(dc);
-        }
+        var late = false; // W2b: syncLate (replace false with _s.syncLate(now))
+        Ui.status(dc, y(ring ? 0.095 : 0.085), s.recording(), late && workout);
         Ui.setKeepOut([] as Array<Array<Number> >);
     }
 
@@ -145,441 +253,979 @@ class MainView extends WatchUi.View {
         if (s.proto != Proto.OK) {
             return S_UPDATE;
         }
-        if (s.hintShown()) {
-            return S_HINT;
-        }
         if (!s.isActive()) {
             return S_IDLE;
         }
-        if (s.justLogged()) {
-            return S_LOGGED;
+        var ph = s.phase;
+        if (ph == Proto.PH_DONE) {
+            return S_DONE;
         }
-        if (s.autoPace && (s.phase == Proto.PH_WORKING || s.phase == Proto.PH_REST)) {
-            return S_AUTO;
+        if (s.autoPace) {
+            return ph == Proto.PH_READY ? S_GO : S_AUTO;
         }
-        if (s.phase == Proto.PH_REST) {
-            if (!s.oneTap) {
-                return S_REST;
-            }
-            return s.overtime(now) ? S_GO : S_REST_OT; // the count reached 0: GO, locally
-        }
-        if (s.phase == Proto.PH_WORKING) {
+        if (ph == Proto.PH_WORKING) {
             return S_WORKING;
         }
-        if (s.phase == Proto.PH_READY) {
-            return s.oneTap ? S_GO : S_READY;
+        if (ph == Proto.PH_READY) {
+            return S_GO;
         }
-        return S_DONE;
+        if (!s.restKnown()) {
+            return S_DEGRADED;
+        }
+        if (s.oneTap && s.overtime(now)) {
+            return S_GO; // the count reached 0: GO, locally
+        }
+        if (s.setNo == 1 && s.exCount > 1) {
+            return S_TRANS;
+        }
+        return S_REST;
     }
 
     private function y(f as Float) as Number {
         return (_h * f).toNumber();
     }
 
-    // Text radius: the circle minus a margin (and minus the ring in rest).
-    private function textR(ring as Boolean) as Number {
-        return ring ? _cy - 28 * _h / 454 : _cy - 12;
-    }
-
-    // The top line: a short notice or "phone not connected" take its place.
-    private function topLine(dc as Graphics.Dc, now as Number, r as Number, text as String, color as Number) as Void {
-        var s = _s;
-        var toast = s.toast;
-        if (toast != null) {
-            Ui.line(dc, _cx, y(0.165), r, toast, _fTop, Ui.ACCENT);
-        } else if (s.linkLost(now)) {
-            Ui.line(dc, _cx, y(0.165), r, s.txt.noPhone, _fTop, Ui.DANGER);
-        } else {
-            Ui.line(dc, _cx, y(0.165), r, text, _fTop, color);
-        }
-    }
-
     private function fraction(n as Number, total as Number) as String {
         return n.toString() + "/" + total.toString();
     }
 
-    // ---- IDLE: nothing running on the phone (or not reachable) ---------------
+    // "סט 3/4" / "Set 3/4"; "" while the set number is not known.
+    private function setTok() as String {
+        var s = _s;
+        if (s.setNo <= 0) {
+            return "";
+        }
+        return s.setCount > 0 ? s.txt.setLabel + " " + fraction(s.setNo, s.setCount) : s.txt.setLabel + " " + s.setNo.toString();
+    }
+
+    // An UP / DOWN edit: the number changed while the set on screen stayed the same.
+    private function noteEdit(screen as Number, now as Number) as Void {
+        var s = _s;
+        var v = -1;
+        if (screen == S_GO) {
+            var g = s.goReps();
+            v = g != null ? g : -1;
+        } else if (screen == S_REST || screen == S_TRANS || screen == S_DEGRADED) {
+            v = s.repsEditable() ? s.reps : -1;
+        }
+        var sk = s.stepKey;
+        var key = (sk != null ? sk : -1) * 8 + screen;
+        if (key == _seenKey && v != _seenReps && v >= 0 && _seenReps >= 0) {
+            _editAt = now;
+        }
+        _seenKey = key;
+        _seenReps = v;
+    }
+
+    private function editing() as Boolean {
+        return _now - _editAt < EDIT_MS;
+    }
+
+    // ---- The action line: what START does now -------------------------------------------
+
+    // START would be refused now (a guard, an undo waiting): the action and its arcs in INK3.
+    private function startDim(now as Number) as Boolean {
+        var s = _s;
+        return s.startHintDim(now) || s.pendingUndo(now)
+            || (!s.autoPace && s.phase == Proto.PH_REST && s.elapsedMs(now) < START_GUARD_MS);
+    }
+
+    private function actionFor(screen as Number, now as Number) as Void {
+        var s = _s;
+        var t = s.txt;
+        _aIcon = Ui.IC_PLAY;
+        _aText = "";
+        _aCol = Ui.INK2;
+        _aBack = false;
+        var manual = s.oneTap && !s.autoPace;
+        var dim = startDim(now);
+        if (screen == S_IDLE) {
+            if (!s.hasState && (s.waitedLong(now) || s.linkLost(now))) {
+                _aText = t.tryAgain;
+            }
+        } else if (screen == S_UPDATE) {
+            if (s.proto == Proto.PHONE_OLD) {
+                _aText = t.tryAgain;
+            }
+        } else if (screen == S_GO) {
+            _aText = s.autoPace ? t.startStart : Ui.fillSetNo(t.startSetFmt, s.setNo);
+            _aCol = dim ? Ui.INK3 : Ui.GO;
+            _aBack = manual;
+        } else if (screen == S_WORKING) {
+            _aIcon = Ui.IC_CHECK;
+            _aText = manual ? Ui.fillSetNo(t.setDoneFmt, s.setNo) : t.startEndSet;
+            _aCol = dim ? Ui.INK3 : Ui.GO;
+            _aBack = manual;
+        } else if (screen == S_REST || screen == S_TRANS || screen == S_DEGRADED) {
+            _aText = Ui.fillSetNo(t.startSetFmt, screen == S_DEGRADED ? 0 : s.setNo);
+            _aCol = dim ? Ui.INK3 : Ui.INK2;
+            _aBack = manual;
+        } else if (screen == S_AUTO) {
+            if (s.paused) {
+                _aText = t.resume;
+                _aCol = Ui.GO;
+            } else {
+                _aIcon = Ui.IC_PAUSE;
+                _aText = t.pause;
+            }
+        } else {
+            _aIcon = Ui.IC_CHECK;
+            _aText = t.finishSave;
+            _aCol = Ui.GO;
+        }
+    }
+
+    // ---- The top line: a toast or the lost link win over the screen's own line -----------
+
+    // True when a toast or the lost link took the top line.
+    private function topBusy(dc as Graphics.Dc, now as Number, yt as Number, viewToast as String) as Boolean {
+        var s = _s;
+        var t = s.txt;
+        var toast = s.toast;
+        var row = _row.reset();
+        if (toast != null) {
+            if (toast.equals(t.undoing)) {
+                row.put(t.undoingWord, Ui.T_TXT, Ui.WARN).put("~", Ui.T_DOTS, Ui.WARN);
+            } else if (toast.equals(t.undone) || isSetDone(toast)) {
+                row.put("", Ui.T_CHECK, Ui.GO).put(toast, Ui.T_TXT, Ui.GO);
+            } else {
+                row.put(toast, Ui.T_TXT, toast.equals(t.noPhone) ? Ui.DANGER : Ui.WARN);
+            }
+        } else if (viewToast.length() > 0) {
+            row.put(viewToast, Ui.T_TXT, Ui.INK);
+        } else if (s.linkLost(now)) {
+            row.put(t.noLink, Ui.T_TXT, Ui.DANGER);
+        } else {
+            return false;
+        }
+        Ui.flow(dc, yt, row, _fCap, _fCap, _fCap, _r, _rtl);
+        return true;
+    }
+
+    // "Set 3 done" (and "Set done"): the toast of a done the phone has not answered yet.
+    private function isSetDone(toast as String) as Boolean {
+        var fmt = _s.txt.setDoneFmt;
+        var at = fmt.find("#");
+        if (at == null) {
+            return toast.equals(fmt);
+        }
+        // The words before and after the number, without the spaces next to it.
+        var a = at > 1 ? fmt.substring(0, at - 1) : "";
+        var b = at + 2 < fmt.length() ? fmt.substring(at + 2, fmt.length()) : "";
+        if (a == null || b == null) {
+            return false;
+        }
+        var n = toast.length();
+        if (n < a.length() + b.length()) {
+            return false;
+        }
+        var ta = toast.substring(0, a.length());
+        var tb = toast.substring(n - b.length(), n);
+        if (ta == null || tb == null) {
+            return false;
+        }
+        return ta.equals(a) && tb.equals(b);
+    }
+
+    // The top line's own tokens (in _row), the heart group last; the group goes first when
+    // the row does not fit even in XTINY.
+    private function flowTop(dc as Graphics.Dc, yt as Number, hrFrom as Number) as Void {
+        var row = _row;
+        if (hrFrom >= 0 && !Ui.rowFits(dc, yt, row, Graphics.FONT_XTINY, Graphics.FONT_XTINY, Graphics.FONT_XTINY, _r)) {
+            row.cutAt(hrFrom > 0 ? hrFrom - 1 : 0);
+        }
+        Ui.flow(dc, yt, row, _fCap, _fCap, _fCap, _r, _rtl);
+    }
+
+    // Adds "· ♥ 128" to _row when the heart rate is fresh; returns where the group starts (-1).
+    private function addHr(now as Number, color as Number) as Number {
+        var bpm = _s.heartRate(now);
+        if (bpm <= 0) {
+            return -1;
+        }
+        var row = _row;
+        var from = row.n;
+        if (from > 0) {
+            row.put("·", Ui.T_TXT, Ui.INK2);
+        }
+        row.put("", Ui.T_HEART, color).put(bpm.toString(), Ui.T_NUM, color);
+        return from > 0 ? from + 1 : 0;
+    }
+
+    // ---- Load tokens (spec §2.7): [prefix] weight [unit] × reps [unit] ---------------------
+
+    private function isDigit(c as Char) as Boolean {
+        var n = c.toNumber();
+        return n >= 48 && n <= 57;
+    }
+
+    // A load or a target as the phone writes it ("80 ק״ג", "22.5 kg/hand", "תוספת 5 ק״ג",
+    // "+5 kg", "80 kg × 8", "45 sec"): each number run a number token, the words between them
+    // unit tokens, " × " the drawn ×.
+    private function addTarget(row as Row, text as String, numCol as Number, unitCol as Number) as Void {
+        var at = text.find(" × ");
+        if (at == null) {
+            addLoad(row, text, numCol, unitCol);
+            return;
+        }
+        var a = text.substring(0, at);
+        var b = text.substring(at + 3, text.length());
+        addLoad(row, a != null ? a : "", numCol, unitCol);
+        row.put("", Ui.T_TIMES, Ui.INK3);
+        addLoad(row, b != null ? b : "", numCol, unitCol);
+    }
+
+    private function addLoad(row as Row, text as String, numCol as Number, unitCol as Number) as Void {
+        var chars = text.toCharArray();
+        var n = chars.size();
+        var i = 0;
+        var start = 0;
+        while (i < n) {
+            var c = chars[i].toNumber();
+            var sign = (c == 43 || c == 45 || c == 8722) && i + 1 < n && isDigit(chars[i + 1])
+                && (i == 0 || chars[i - 1] == ' ');
+            if (isDigit(chars[i]) || sign) {
+                addWords(row, text, chars, start, i, unitCol);
+                var j = i + 1;
+                while (j < n && (isDigit(chars[j]) || ((chars[j] == '.' || chars[j] == ',') && j + 1 < n && isDigit(chars[j + 1])))) {
+                    j += 1;
+                }
+                var num = text.substring(sign ? i + 1 : i, j);
+                var lead = "";
+                if (sign) {
+                    lead = c == 43 ? "+" : "-"; // U+2212 is "-" in the number fonts
+                }
+                row.put(lead + (num != null ? num : ""), Ui.T_NUM, numCol);
+                i = j;
+                start = j;
+            } else {
+                i += 1;
+            }
+        }
+        addWords(row, text, chars, start, n, unitCol);
+    }
+
+    private function addWords(row as Row, text as String, chars as Array<Char>, from as Number, to as Number,
+            color as Number) as Void {
+        var a = from;
+        var b = to;
+        while (a < b && chars[a] == ' ') {
+            a += 1;
+        }
+        while (b > a && chars[b - 1] == ' ') {
+            b -= 1;
+        }
+        if (b > a) {
+            var w = text.substring(a, b);
+            if (w != null) {
+                row.put(w, Ui.T_UNIT, color);
+            }
+        }
+    }
+
+    // weight × reps (reps and their unit without a weight).
+    private function addReps(row as Row, reps as Number, numCol as Number, unitCol as Number) as Void {
+        var s = _s;
+        if (s.load.length() > 0) {
+            addLoad(row, s.load, numCol, unitCol);
+            row.put("", Ui.T_TIMES, Ui.INK3);
+            row.put(reps.toString(), Ui.T_NUM, numCol);
+        } else {
+            row.put(reps.toString(), Ui.T_NUM, numCol).put(s.txt.repsUnit, Ui.T_UNIT, unitCol);
+        }
+    }
+
+    // The set START starts next: the GO hero, the REST next load, the transition detail.
+    private function addNext(row as Row, numCol as Number, unitCol as Number) as Void {
+        var s = _s;
+        var g = s.goReps();
+        if (g != null) {
+            addReps(row, g, numCol, unitCol);
+        } else {
+            addTarget(row, s.phase == Proto.PH_READY ? s.target : s.nextTarget(), numCol, unitCol);
+        }
+    }
+
+    // ---- IDLE: connecting, no phone, no workout --------------------------------------------
 
     private function drawIdle(dc as Graphics.Dc, now as Number) as Void {
         var s = _s;
         var t = s.txt;
-        var r = textR(false);
-        Ui.line(dc, _cx, y(0.33), r, t.appName, _fTitle, Ui.INK);
-        dc.setColor(Ui.ACCENT, Graphics.COLOR_TRANSPARENT);
-        dc.fillRoundedRectangle(_cx - _h / 18, y(0.405), _h / 9, _h / 90 + 2, 2);
-
-        var msg = t.idle;
-        var hint = "";
-        if (!s.phoneConnected()) {
-            msg = t.noPhone;
+        wordmark(dc);
+        if (s.linkLost(now)) {
+            Ui.textRow(dc, y(0.54), _r, t.noPhone, _fBody, Ui.DANGER, _rtl, false);
+            Ui.lines(dc, y(0.705), y(0.68), y(0.745), _r, t.noPhoneHint, _fCap, _fCap, Ui.INK3, _rtl);
         } else if (!s.hasState) {
-            msg = t.connecting;
+            Ui.textRow(dc, y(0.54), _r, t.connecting, _fBody, Ui.INK2, _rtl, false);
+            var dr = Ui.maxN(3, _h / 90);
+            Ui.dots(dc, _cx - 4 * dr, y(0.63), dr, Ui.animStep + 1, Ui.INK2, Ui.DIM);
             if (s.waitedLong(now)) {
-                hint = t.noPhoneHint;
+                Ui.lines(dc, y(0.705), y(0.68), y(0.745), _r, t.noPhoneHint, _fCap, _fCap, Ui.INK3, _rtl);
             }
+        } else {
+            Ui.lines(dc, y(0.555), y(0.50), y(0.61), _r, t.idle, _fBody, _fBody, Ui.INK2, _rtl);
         }
-        Ui.twoLines(dc, y(0.54), r, msg, _fSmall, Ui.INK2);
-        Ui.twoLines(dc, y(0.755), r, hint, _fTiny, Ui.INK3);
     }
 
-    // ---- The phone speaks another protocol version ---------------------------
+    private function wordmark(dc as Graphics.Dc) as Void {
+        Ui.textRow(dc, y(0.33), _r, _s.txt.appName, _fLarge, Ui.INK, false, false);
+        dc.setColor(Ui.GO, Graphics.COLOR_TRANSPARENT);
+        var bw = _h * 12 / 100;
+        var bh = Ui.maxN(3, _h / 150);
+        dc.fillRoundedRectangle(_cx - bw / 2, y(0.405), bw, bh, 1);
+    }
+
+    // ---- The phone speaks another protocol version ----------------------------------------
 
     private function drawUpdate(dc as Graphics.Dc) as Void {
         var s = _s;
-        var r = textR(false);
-        Ui.line(dc, _cx, y(0.36), r, s.txt.updateTitle, _fName, Ui.ACCENT);
+        Ui.textRow(dc, y(0.36), _r, s.txt.updateTitle, _fMedSmall, Ui.WARN, _rtl, false);
         var msg = s.proto == Proto.WATCH_OLD ? s.txt.updateWatch : s.txt.updatePhone;
-        Ui.twoLines(dc, y(0.54), r, msg, _fSmall, Ui.INK2);
+        Ui.lines(dc, y(0.53), y(0.474), y(0.586), _r, msg, _fBody, _fBody, Ui.INK2, _rtl);
     }
 
-    // ---- READY: the exercise intro, before the first press -------------------
-
-    private function drawReady(dc as Graphics.Dc, now as Number) as Void {
-        var s = _s;
-        var t = s.txt;
-        var r = textR(false);
-        topLine(dc, now, r, t.exerciseLabel + " " + fraction(s.exNo, s.exCount), Ui.INK3);
-        Ui.twoLines(dc, y(0.355), r, s.exName, _fName, Ui.INK);
-        Ui.line(dc, _cx, y(0.555), r, t.setLabel + " " + fraction(s.setNo, s.setCount), _fSmall, Ui.INK2);
-        Ui.line(dc, _cx, y(0.695), r, s.target, _fTarget, Ui.INK);
-    }
-
-    // ---- WORKING: the set is running -----------------------------------------
-
-    private function drawWorking(dc as Graphics.Dc, now as Number) as Void {
-        var s = _s;
-        var t = s.txt;
-        var r = textR(false);
-        topLine(dc, now, r, s.setNo > 0 ? t.setLabel + " " + fraction(s.setNo, s.setCount) : "", Ui.INK2);
-        // The whole name, never cut: one line when SMALL fits (a taller font has
-        // less room, so MEDIUM cannot fit when SMALL does not), else two lines.
-        var yn = y(0.31);
-        var fs = Graphics.FONT_SMALL;
-        if (dc.getTextWidthInPixels(s.exName, fs) <= Ui.roomFor(dc, fs, _cx, yn, r)) {
-            Ui.line(dc, _cx, yn, r, s.exName, _fNameOne, Ui.INK);
-        } else {
-            Ui.twoLines(dc, yn, r, s.exName, _fNameTwo, Ui.INK);
-        }
-        Ui.line(dc, _cx, y(0.53), r, Ui.clock(s.elapsed(now)), _fSetClock, Ui.INK);
-        Ui.line(dc, _cx, y(0.775), r, s.oneTap ? s.workText() : s.target, _fSmall, Ui.INK2);
-    }
-
-    // ---- GO (one-tap map): the next set is due, START logs it ----------------
-    // A rest whose count reached 0, or READY: "NOW", the exercise, "Set 3/4 · 80×8" (UP / DOWN
-    // change its reps), how long ago the rest ended, the station memo.
+    // ---- GO: the set is due now (also a v2 READY and a stretch before its first hold) ------
 
     private function drawGo(dc as Graphics.Dc, now as Number) as Void {
         var s = _s;
         var t = s.txt;
-        var r = textR(false);
-        topLine(dc, now, r, t.nowLabel, Ui.GO);
-        Ui.twoLines(dc, y(0.33), r, s.exName, _fName, Ui.INK);
-        var line = t.setLabel + " " + fraction(s.setNo, s.setCount);
-        var what = s.goText();
-        if (what.length() > 0) {
-            line = line + " · " + what;
+        var yt = y(0.165);
+        if (!topBusy(dc, now, yt, "")) {
+            var tr = _row.reset();
+            var set = setTok();
+            if (!s.oneTap && !s.autoPace) {
+                // A v2 phone: no "now"; the exercise and the set.
+                if (s.exCount > 0) {
+                    tr.put(t.exerciseLabel + " " + fraction(s.exNo, s.exCount), Ui.T_TXT, Ui.INK2);
+                }
+                if (set.length() > 0) {
+                    if (tr.n > 0) {
+                        tr.put("·", Ui.T_TXT, Ui.INK2);
+                    }
+                    tr.put(set, Ui.T_TXT, Ui.INK2);
+                }
+            } else {
+                tr.put(t.nowLabel, Ui.T_TXT, Ui.GO);
+                if (set.length() > 0 && (!s.autoPace || s.setCount > 1)) {
+                    tr.put("·", Ui.T_TXT, Ui.INK2).put(set, Ui.T_TXT, Ui.INK2);
+                }
+            }
+            flowTop(dc, yt, -1);
         }
-        editLine(dc, y(0.52), r, line, _fTarget, s.goEditable());
-        var late = s.phase == Proto.PH_REST ? s.restShown(now) : 0;
-        if (late > 0) {
-            Ui.line(dc, _cx, y(0.655), r, Ui.fill(t.lateFmt, Ui.clock(late)), _fTiny, Ui.INK3);
-        }
-        Ui.line(dc, _cx, y(0.755), r, s.memo, _fTiny, Ui.INK2);
-    }
+        Ui.lines(dc, y(0.31), y(0.254), y(0.366), _r, s.exName, _fMed, _fTwo, Ui.INK, _rtl);
 
-    // ---- REST (one-tap map): the count, the set just logged, the next set ----
-
-    private function drawRestOt(dc as Graphics.Dc, now as Number) as Void {
-        var s = _s;
-        var t = s.txt;
-        drawRing(dc, s.restFrac(now));
-        var r = textR(true);
-        topLine(dc, now, r, t.restLabel, Ui.INK3);
-        // The last 10 s turn yellow; no buzz (one per rest, at 0). "--" until the phone sends it.
-        var left = s.restShown(now);
-        Ui.line(dc, _cx, y(0.33), r, left < 0 ? "--" : Ui.clock(left), _fRestClock, left >= 0 && left <= 10 ? Ui.ACCENT : Ui.INK);
-        drawBadges(dc, y(0.475), s.isPr, s.heartRate(now));
-        editLine(dc, y(0.57), r, s.loggedLine(), _fTiny, s.repsEditable());
-        Ui.line(dc, _cx, y(0.665), r, s.nextLine(), _fTiny, Ui.INK);
-        Ui.line(dc, _cx, y(0.75), r, s.nextName(), _fXtiny, Ui.INK2);
-        Ui.line(dc, _cx, y(0.83), r, s.memo, _fXtiny, Ui.INK3);
-    }
-
-    // "PR" and the heart rate side by side under the count. In Hebrew the record reads
-    // first, so it sits on the right.
-    private function drawBadges(dc as Graphics.Dc, yy as Number, pr as Boolean, bpm as Number) as Void {
-        var t = _s.txt;
-        var f = Graphics.FONT_TINY;
-        var hw = _h / 34; // the heart's half-width
-        var bpmText = bpm.toString();
-        var prW = pr ? dc.getTextWidthInPixels(t.prLabel, f) : 0;
-        var hrW = bpm > 0 ? 2 * hw + _h / 60 + dc.getTextWidthInPixels(bpmText, f) : 0;
-        var gap = pr && bpm > 0 ? _h / 16 : 0;
-        var total = prW + gap + hrW;
-        if (total == 0) {
-            return;
-        }
-        var x0 = _cx - total / 2;
-        var xPr = x0;
-        var xHr = x0 + prW + gap;
-        if (t.rtl) {
-            xHr = x0;
-            xPr = x0 + hrW + gap;
-        }
-        var jl = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
-        if (pr) {
-            dc.setColor(Ui.ACCENT, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(xPr, yy, f, t.prLabel, jl);
-        }
-        if (bpm > 0) {
-            Ui.heart(dc, xHr + hw, yy, hw, Ui.DANGER);
-            dc.setColor(Ui.INK2, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(xHr + 2 * hw + _h / 60, yy, f, bpmText, jl);
-        }
-    }
-
-    // A line UP / DOWN can change: chevrons on its left, the side of those buttons.
-    private function editLine(dc as Graphics.Dc, yy as Number, r as Number, text as String,
-            fonts as Array<Graphics.FontDefinition>, chevrons as Boolean) as Void {
-        if (!chevrons || text.length() == 0) {
-            Ui.line(dc, _cx, yy, r, text, fonts, Ui.INK);
-            return;
-        }
-        var chev = _h / 22;
-        var lead = chev + _h / 40;
-        var font = fonts[fonts.size() - 1];
-        var maxW = 0;
-        for (var i = 0; i < fonts.size(); i++) {
-            font = fonts[i];
-            maxW = Ui.roomFor(dc, font, _cx, yy, r) - lead;
-            if (dc.getTextWidthInPixels(text, font) <= maxW) {
-                break;
+        var row = _row.reset();
+        if (s.autoPace) {
+            row.put(s.secs.toString(), Ui.T_NUM, Ui.INK).put(t.secsUnit, Ui.T_UNIT, Ui.INK2);
+        } else {
+            addNext(row, Ui.INK, Ui.INK2);
+            if (s.goEditable()) {
+                row.put("", Ui.T_CHEV, editing() ? Ui.INK : Ui.INK2);
             }
         }
-        var shown = Ui.fit(dc, text, font, maxW);
-        var w = dc.getTextWidthInPixels(shown, font);
-        var x0 = Ui.placeX(dc, Ui.span(dc, font, yy, r), lead + w) - (lead + w) / 2;
-        var pen = _h / 110;
-        dc.setPenWidth(pen < 3 ? 3 : pen);
-        dc.setColor(Ui.INK2, Graphics.COLOR_TRANSPARENT);
-        var dy = _h / 36;
-        Ui.chevron(dc, x0 + chev / 2, yy - dy, chev / 2, chev / 4, true);
-        Ui.chevron(dc, x0 + chev / 2, yy + dy, chev / 2, chev / 4, false);
-        dc.setPenWidth(1);
-        dc.setColor(Ui.INK, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x0 + lead + w / 2, yy, font, shown,
-            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        Ui.flow(dc, y(0.53), row, _hN, _hU, _hU, _r, _rtl);
+
+        var detail = s.memo;
+        var color = Ui.INK2;
+        if (detail.length() == 0 && s.phase == Proto.PH_REST) {
+            var late = s.restShown(now);
+            if (late > 0) {
+                detail = Ui.fill(t.lateFmt, Ui.clock(late));
+                color = Ui.INK3;
+            }
+        }
+        Ui.textRow(dc, y(0.69), _r, detail, _fCap, color, _rtl, true);
     }
 
-    // START logged the set; shown until the phone's state does.
-    private function drawLogged(dc as Graphics.Dc) as Void {
-        drawCheck(dc, y(0.38));
-        Ui.line(dc, _cx, y(0.56), textR(false), _s.txt.loggedLabel, _fTitle, Ui.ACCENT);
-    }
+    // ---- WORKING: the set is running --------------------------------------------------------
 
-    // The one-tap map's first-run hint: shown once, about 6 s; a press acts and dismisses it.
-    // Four lines: START, LAP, hold BACK, hold UP (owner directive 2).
-    private function drawHint(dc as Graphics.Dc) as Void {
-        var t = _s.txt;
-        var r = textR(false);
-        Ui.line(dc, _cx, y(0.29), r, t.hintStart, _fSmall, Ui.INK);
-        Ui.line(dc, _cx, y(0.43), r, t.hintLap, _fSmall, Ui.INK);
-        Ui.line(dc, _cx, y(0.57), r, t.hintBack, _fSmall, Ui.INK2);
-        Ui.line(dc, _cx, y(0.71), r, t.hintUp, _fSmall, Ui.INK2);
-    }
-
-    // The watch records the workout (V3-SPEC §5.6): a red dot at the top.
-    private function drawRecDot(dc as Graphics.Dc) as Void {
-        dc.setColor(Ui.DANGER, Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(_cx, y(0.085), _h / 64 + 1);
-    }
-
-    // ---- REST: ring countdown, reps of the set just done, the next set -------
-    // A timed set has no reps to correct: its held time is shown instead (when the
-    // phone sends it), without the UP / DOWN chevrons.
-
-    private function drawRest(dc as Graphics.Dc, now as Number) as Void {
+    private function drawWorking(dc as Graphics.Dc, now as Number) as Void {
         var s = _s;
         var t = s.txt;
-        var over = s.overtime(now);
-        drawRing(dc, s.restFrac(now));
-        var r = textR(true);
-
-        topLine(dc, now, r, over ? t.overtime : t.restLabel, over ? Ui.ACCENT : Ui.INK3);
-        Ui.line(dc, _cx, y(0.35), r, Ui.clock(s.restShown(now)), _fRestClock, over ? Ui.ACCENT : Ui.INK);
-        if (s.repsEditable()) {
-            drawValue(dc, y(0.56), s.reps.toString(), t.repsUnit, true);
-        } else if (s.timed && s.secs > 0) {
-            drawValue(dc, y(0.56), s.secs.toString(), t.secsUnit, false);
+        var timed = s.timed;
+        if (timed && s.secs > 0) {
+            var f = s.elapsedMs(now).toFloat() / (s.secs * 1000).toFloat();
+            Ui.ring(dc, f > 1.0 ? 1.0 : f, Ui.GO);
+        } else if (timed) {
+            Ui.ring(dc, 0.0, Ui.GO);
         }
+        var yt = y(timed ? 0.175 : 0.165);
+        if (!topBusy(dc, now, yt, "")) {
+            var tr = _row.reset();
+            var set = setTok();
+            if (set.length() > 0) {
+                tr.put(set, Ui.T_TXT, Ui.INK2);
+            }
+            flowTop(dc, yt, addHr(now, Ui.INK2));
+        }
+        var lines = Ui.lines(dc, y(0.31), y(0.254), y(0.366), _r, s.exName, _fMed, _fTwo, Ui.INK, _rtl);
+        Ui.textRow(dc, y(0.54), _r, Ui.clock(s.elapsed(now)), lines > 1 ? _fClock2 : _fClock, Ui.GO, false, false);
 
-        // The next set: its load and reps matter most, so they get the wider line.
-        Ui.line(dc, _cx, y(0.695), r, t.nextLabel + " · " + t.setLabel + " " + fraction(s.setNo, s.setCount),
-            _fXtiny, Ui.INK3);
-        Ui.line(dc, _cx, y(0.77), r, s.nextTarget(), _fTiny, Ui.INK);
-        Ui.line(dc, _cx, y(0.845), r, s.nextName(), _fTiny, Ui.INK2);
+        var row = _row.reset();
+        if (timed) {
+            if (s.load.length() > 0) {
+                addLoad(row, s.load, Ui.INK2, Ui.INK2);
+                row.put("", Ui.T_TIMES, Ui.INK3);
+                row.put(s.secs.toString(), Ui.T_NUM, Ui.INK2).put(t.secsUnit, Ui.T_UNIT, Ui.INK2);
+            } else if (s.secs > 0) {
+                row.put(Ui.fill(t.targetSecsFmt, s.secs.toString()), Ui.T_TXT, Ui.INK2);
+            }
+        } else if (s.reps > 0) {
+            addReps(row, s.reps, Ui.INK2, Ui.INK2);
+        } else {
+            addLoad(row, s.load, Ui.INK2, Ui.INK2);
+        }
+        Ui.flow(dc, y(0.725), row, _fBody, _fBody, _fBody, _r, _rtl);
     }
 
-    // ---- Stretch auto pace (V3-SPEC §9.6): the watch counts down on its own ----
-    // A hold: "Right · 1/2" (or "Paused"), the big count, the heart rate, the item, then what
-    // comes next ("Switch · Left", "Next: <item>", "Last hold"). The countdown before a hold:
-    // "Switch" or "Next", the big count, the item and "Left · 30 sec". The ring drains with
-    // the count: green in a hold, yellow in a countdown, grey while paused.
+    // ---- REST: the count, the set just logged, the next set ---------------------------------
+
+    private function drawRest(dc as Graphics.Dc, now as Number, degraded as Boolean) as Void {
+        var s = _s;
+        var t = s.txt;
+        var over = !degraded && s.overtime(now); // a v2 phone's overtime (v3 shows GO)
+        Ui.ring(dc, degraded || over ? 0.0 : s.restFrac(now), Ui.SKY);
+        var yt = y(0.175);
+        if (!topBusy(dc, now, yt, "")) {
+            var tr = _row.reset();
+            if (over) {
+                tr.put(t.overtime, Ui.T_TXT, Ui.WARN);
+            } else {
+                tr.put(t.restLabel, Ui.T_TXT, Ui.SKY);
+            }
+            flowTop(dc, yt, addHr(now, Ui.INK2));
+        }
+
+        // The count: amber for the last 10 s; "- -" until the phone sends it.
+        var left = s.restShown(now);
+        if (degraded || left < 0) {
+            Ui.bars(dc, y(0.335), Ui.inkH(dc, Graphics.FONT_NUMBER_HOT), Ui.INK3);
+        } else {
+            var color = over || left <= 10 ? Ui.WARN : Ui.INK;
+            Ui.textRow(dc, y(0.335), _r, (over ? "+" : "") + Ui.clock(left), _fCount, color, false, false);
+        }
+
+        loggedRow(dc, y(0.475), degraded);
+
+        var row = _row.reset();
+        if (degraded) {
+            row.put(t.nextSet, Ui.T_TXT, Ui.INK3);
+        } else {
+            row.put(t.nextLabel, Ui.T_TXT, Ui.INK3);
+            var set = setTok();
+            if (set.length() > 0) {
+                row.put("·", Ui.T_TXT, Ui.INK3).put(set, Ui.T_TXT, Ui.INK3);
+            }
+        }
+        Ui.flow(dc, y(0.575), row, _fCap, _fCap, _fCap, _r, _rtl);
+
+        row = _row.reset();
+        if (degraded) {
+            row.put("", Ui.T_DOTS, Ui.INK3);
+        } else {
+            addNext(row, Ui.INK, Ui.INK);
+        }
+        Ui.flow(dc, y(0.67), row, _fBody, _fBody, _fBody, _r, _rtl);
+    }
+
+    // "סט 2 · חזרות 8" with the chevrons on the end side ("PR ·" first); a timed set "סט 1 · 45 שניות".
+    private function loggedRow(dc as Graphics.Dc, yy as Number, degraded as Boolean) as Void {
+        var s = _s;
+        var t = s.txt;
+        var edit = editing();
+        var col = edit ? Ui.INK : Ui.INK3;
+        var row = _row.reset();
+        if (s.isPr && !degraded) {
+            row.put(t.prLabel, Ui.T_TXT, Ui.GO).put("·", Ui.T_TXT, Ui.INK3);
+        }
+        var setFrom = row.n;
+        if (s.loggedNo > 0) {
+            row.put(t.setLabel + " " + s.loggedNo.toString(), Ui.T_TXT, Ui.INK3).put("·", Ui.T_TXT, Ui.INK3);
+        }
+        var setTo = row.n;
+        if (s.timed) {
+            if (s.secs > 0) {
+                row.put(s.secs.toString(), Ui.T_NUM, Ui.INK3).put(t.secsUnit, Ui.T_UNIT, Ui.INK3);
+            }
+        } else if (s.repsEditable()) {
+            row.put(t.repsLabel, Ui.T_TXT, col).put(s.reps.toString(), Ui.T_NUM, col);
+            row.put("", Ui.T_CHEV, edit ? Ui.INK : Ui.INK2);
+        }
+        if (row.n == setTo && setTo > setFrom) {
+            row.cutAt(setTo - 1); // no value: no trailing "·"
+        }
+        var xt = Graphics.FONT_XTINY;
+        if (setFrom > 0 && setTo > setFrom && row.n > setTo && !Ui.rowFits(dc, yy, row, xt, xt, xt, _r)) {
+            // A PR row that does not fit: "סט 2 ·" goes first.
+            for (var i = setTo; i < row.n; i++) {
+                row.txt[i - 2] = row.txt[i];
+                row.kind[i - 2] = row.kind[i];
+                row.col[i - 2] = row.col[i];
+            }
+            row.cutAt(row.n - 2);
+        }
+        Ui.flow(dc, yy, row, _fCap, _fCap, _fCap, _r, _rtl);
+    }
+
+    // ---- A rest before the next exercise: its name is what matters -------------------------
+
+    private function drawTrans(dc as Graphics.Dc, now as Number) as Void {
+        var s = _s;
+        var t = s.txt;
+        Ui.ring(dc, s.restFrac(now), Ui.SKY);
+        var yt = y(0.175);
+        var repsToast = "";
+        if (editing() && _now - _editAt < REPS_TOAST_MS && s.repsEditable()) {
+            repsToast = t.repsLabel + " " + s.reps.toString();
+        }
+        if (!topBusy(dc, now, yt, repsToast)) {
+            var tr = _row.reset();
+            tr.put(t.restLabel, Ui.T_TXT, Ui.SKY);
+            flowTop(dc, yt, addHr(now, Ui.INK2));
+        }
+        var left = s.restShown(now);
+        var over = s.overtime(now);
+        var color = over || left <= 10 ? Ui.WARN : Ui.INK;
+        Ui.textRow(dc, y(0.30), _r, (over ? "+" : "") + Ui.clock(left < 0 ? 0 : left), _fCountT, color, false, false);
+
+        var row = _row.reset();
+        row.put(t.nextLabel, Ui.T_TXT, Ui.INK3);
+        if (s.exCount > 0) {
+            row.put("·", Ui.T_TXT, Ui.INK3).put(t.exerciseLabel + " " + fraction(s.exNo, s.exCount), Ui.T_TXT, Ui.INK3);
+        }
+        Ui.flow(dc, y(0.42), row, _fCap, _fCap, _fCap, _r, _rtl);
+
+        Ui.lines(dc, y(0.56), y(0.504), y(0.616), _r, s.exName, _fMed, _fTwo, Ui.INK, _rtl);
+
+        if (s.memo.length() > 0) {
+            Ui.textRow(dc, y(0.725), _r, s.memo, _fCap, Ui.INK2, _rtl, true);
+        } else {
+            row = _row.reset();
+            addNext(row, Ui.INK2, Ui.INK2);
+            Ui.flow(dc, y(0.725), row, _fCap, _fCap, _fCap, _r, _rtl);
+        }
+    }
+
+    // ---- DONE: the result, and how to save it ----------------------------------------------
+
+    private function drawDone(dc as Graphics.Dc, now as Number) as Void {
+        var s = _s;
+        var t = s.txt;
+        topBusy(dc, now, y(0.165), "");
+        var w = _h / 10;
+        Ui.checkIcon(dc, _cx - w / 2, y(0.265), w, Ui.GO);
+        Ui.textRow(dc, y(0.38), _r, t.doneTitle, _fMedSmall, Ui.INK, _rtl, false);
+
+        // Tiles in reading order: sets on the right in Hebrew, then time; average HR, then kcal.
+        var first = _rtl ? 0.68 : 0.32;
+        var second = _rtl ? 0.32 : 0.68;
+        var sets = s.setsTotal > 0 ? fraction(s.setsDone, s.setsTotal) : s.setsDone.toString();
+        tile(dc, first, 0.49, sets, s.autoPace ? t.holdsLabel : t.setsLabel, false);
+        tile(dc, second, 0.49, Ui.clock(s.workoutSecs(now)), t.timeLabel, false);
+        var hr = _avgHr;
+        var kc = _kcal;
+        if (hr > 0 && kc > 0) {
+            tile(dc, first, 0.655, hr.toString(), t.avgHr, true);
+            tile(dc, second, 0.655, kc.toString(), t.kcal, false);
+        } else if (hr > 0) {
+            tile(dc, 0.5, 0.655, hr.toString(), t.avgHr, true);
+        } else if (kc > 0) {
+            tile(dc, 0.5, 0.655, kc.toString(), t.kcal, false);
+        }
+    }
+
+    // A number (SMALL, INK; a heart before an average HR) over its caption (TINY, INK3).
+    private function tile(dc as Graphics.Dc, xf as Float, yf as Float, value as String, caption as String,
+            heart as Boolean) as Void {
+        var x = (_h * xf).toNumber();
+        var yv = y(yf);
+        var f = Graphics.FONT_SMALL;
+        var vw = dc.getTextWidthInPixels(value, f);
+        var hw = heart ? dc.getFontHeight(Graphics.FONT_TINY) * 2 / 5 : 0;
+        var gp = heart ? _h / 60 : 0;
+        var x0 = x - (hw + gp + vw) / 2;
+        var xv = x0;
+        var xh = x0 + vw + gp;
+        if (!_rtl) {
+            xh = x0;
+            xv = x0 + hw + gp;
+        }
+        if (heart) {
+            Ui.heart(dc, xh + hw / 2, yv, hw / 2, Ui.INK2);
+        }
+        dc.setColor(Ui.INK, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(xv, yv, f, value, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        var yc = y(yf + 0.08);
+        var cf = Graphics.FONT_TINY;
+        if (dc.getTextWidthInPixels(caption, cf) > _h * 33 / 100) {
+            cf = Graphics.FONT_XTINY;
+        }
+        dc.setColor(Ui.INK3, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(x, yc, cf, caption, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+    }
+
+    // ---- Stretch on auto pace: a hold, or the countdown before one -------------------------
 
     private function drawAuto(dc as Graphics.Dc, now as Number) as Void {
         var s = _s;
         var t = s.txt;
         var hold = s.phase == Proto.PH_WORKING;
         var left = s.autoLeft(now);
-        var ringColor = hold ? Ui.GO : Ui.ACCENT;
+        var ringColor = hold ? Ui.GO : Ui.SKY;
         if (s.paused) {
             ringColor = Ui.INK3;
         }
-        drawRingIn(dc, s.autoFrac(now), ringColor);
-        var r = textR(true);
+        Ui.ring(dc, s.autoFrac(now), ringColor);
 
-        var top = "";
-        var topColor = Ui.INK2;
-        if (s.paused) {
-            top = t.paused;
-            topColor = Ui.ACCENT;
-        } else if (hold) {
-            top = s.sideWord(s.side);
-            if (s.setCount > 1) {
-                var n = fraction(s.setNo, s.setCount);
-                top = top.length() > 0 ? top + " · " + n : n;
+        var yt = y(0.175);
+        if (!topBusy(dc, now, yt, "")) {
+            var tr = _row.reset();
+            if (s.paused) {
+                tr.put(t.paused, Ui.T_TXT, Ui.SKY);
+            } else if (!hold) {
+                tr.put(s.switching ? t.switchSide : t.prepare, Ui.T_TXT, Ui.SKY);
+            } else {
+                var side = s.sideWord(s.side);
+                if (side.length() > 0) {
+                    tr.put(side, Ui.T_TXT, Ui.INK2);
+                }
+                if (s.setCount > 1) {
+                    if (tr.n > 0) {
+                        tr.put("·", Ui.T_TXT, Ui.INK2);
+                    }
+                    tr.put(t.setLabel + " " + fraction(s.setNo, s.setCount), Ui.T_TXT, Ui.INK2);
+                }
+                if (tr.n == 0 && s.exCount > 0) {
+                    tr.put(t.exerciseLabel + " " + fraction(s.exNo, s.exCount), Ui.T_TXT, Ui.INK2);
+                }
             }
-            if (top.length() == 0) {
-                top = t.exerciseLabel + " " + fraction(s.exNo, s.exCount);
-            }
-        } else {
-            top = s.switching ? t.switchSide : t.nextLabel;
-            topColor = Ui.INK3;
+            flowTop(dc, yt, addHr(now, Ui.INK2));
         }
-        topLine(dc, now, r, top, topColor);
 
-        var clockColor = Ui.INK;
+        var color = Ui.INK;
         if (s.paused) {
-            clockColor = Ui.INK3;
+            color = Ui.INK3;
         } else if (!hold && left <= 5) {
-            clockColor = Ui.ACCENT;
+            color = Ui.WARN;
         }
-        Ui.line(dc, _cx, y(0.33), r, Ui.clock(left), _fRestClock, clockColor);
-        drawBadges(dc, y(0.475), false, s.heartRate(now));
-        Ui.twoLines(dc, y(0.6), r, s.exName, _fSmall, Ui.INK);
+        Ui.textRow(dc, y(0.335), _r, Ui.clock(left), _fCount, color, false, false);
+        Ui.lines(dc, y(0.53), y(0.474), y(0.586), _r, s.exName, _fMed, _fTwo, Ui.INK, _rtl);
 
-        var after = "";
+        var row = _row.reset();
         if (hold) {
             if (s.nextText.length() == 0) {
-                after = t.lastHold;
+                row.put(t.lastHold, Ui.T_TXT, Ui.INK2);
             } else if (s.switching) {
+                row.put(t.switchSide, Ui.T_TXT, Ui.INK2);
                 var ns = s.sideWord(s.nextSide);
-                after = ns.length() > 0 ? t.switchSide + " · " + ns : t.switchSide;
-            } else {
-                after = t.nextLabel + ": " + s.nextName();
-            }
-        } else {
-            after = s.sideWord(s.side);
-            if (s.nextHold > 0) {
-                var len = s.nextHold.toString() + " " + t.secsUnit;
-                after = after.length() > 0 ? after + " · " + len : len;
-            }
-        }
-        Ui.line(dc, _cx, y(0.76), r, after, _fTiny, Ui.INK2);
-    }
-
-    // The ring drains clockwise from 12 o'clock as the rest runs out.
-    private function drawRing(dc as Graphics.Dc, frac as Float) as Void {
-        drawRingIn(dc, frac, Ui.ACCENT);
-    }
-
-    private function drawRingIn(dc as Graphics.Dc, frac as Float, color as Number) as Void {
-        var pen = _h / 42;
-        var rr = _cy - 12 - pen / 2;
-        dc.setPenWidth(pen);
-        dc.setColor(Ui.TRACK, Graphics.COLOR_TRANSPARENT);
-        dc.drawCircle(_cx, _cy, rr);
-        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-        if (frac >= 0.999) {
-            dc.drawCircle(_cx, _cy, rr);
-        } else {
-            var sweep = (frac * 360.0).toNumber();
-            if (sweep >= 1) {
-                var end = 90 - sweep;
-                if (end < 0) {
-                    end += 360;
+                if (ns.length() > 0) {
+                    row.put("·", Ui.T_TXT, Ui.INK2).put(ns, Ui.T_TXT, Ui.INK2);
                 }
-                dc.drawArc(_cx, _cy, rr, Graphics.ARC_CLOCKWISE, 90, end);
+            } else {
+                // "Next · <name>": the name may be cut, with the dots on its end side.
+                var head = t.nextLabel + " · ";
+                Ui.textRow(dc, y(0.69), _r, head + s.nextName(), _fCap, Ui.INK2, _rtl, true);
+                return;
+            }
+        } else {
+            var side = s.sideWord(s.side);
+            if (side.length() > 0) {
+                row.put(side, Ui.T_TXT, Ui.INK2);
+            }
+            if (s.nextHold > 0) {
+                if (row.n > 0) {
+                    row.put("·", Ui.T_TXT, Ui.INK2);
+                }
+                row.put(s.nextHold.toString(), Ui.T_NUM, Ui.INK2).put(t.secsUnit, Ui.T_UNIT, Ui.INK2);
             }
         }
-        dc.setPenWidth(1);
+        Ui.flow(dc, y(0.69), row, _fCap, _fCap, _fCap, _r, _rtl);
     }
 
-    // "^v 8 reps" (or "47 sec" without chevrons): the chevrons sit on the left,
-    // the side of the UP / DOWN buttons. The number and the word are two draws
-    // (two fonts), so the firmware cannot order them: in Hebrew the number goes to
-    // the right of the word ("^v חזרות 8", read right to left as "8 חזרות").
-    private function drawValue(dc as Graphics.Dc, yr as Number, num as String, unit as String,
-            chevrons as Boolean) as Void {
-        var s = _s;
-        var nf = Graphics.FONT_NUMBER_MILD;
-        var uf = Graphics.FONT_TINY;
-        var nw = dc.getTextWidthInPixels(num, nf);
-        var uw = dc.getTextWidthInPixels(unit, uf);
-        var gap = _h / 32;
-        var chev = chevrons ? _h / 22 : 0;
-        var lead = chevrons ? chev + gap : 0;
-        var x0 = _cx - (lead + nw + gap + uw) / 2;
+    // ---- The drawn menu (spec §4) -----------------------------------------------------------
 
-        if (chevrons) {
-            var pen = _h / 110;
-            dc.setPenWidth(pen < 3 ? 3 : pen);
-            dc.setColor(Ui.INK2, Graphics.COLOR_TRANSPARENT);
-            var cxv = x0 + chev / 2;
-            var dy = _h / 26;
-            Ui.chevron(dc, cxv, yr - dy, chev / 2, chev / 4, true);
-            Ui.chevron(dc, cxv, yr + dy, chev / 2, chev / 4, false);
-            dc.setPenWidth(1);
-        }
-
-        var xn = x0 + lead;
-        var xu = xn + nw + gap;
-        if (s.txt.rtl) {
-            xu = x0 + lead;
-            xn = xu + uw + gap;
-        }
-        var jl = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
-        dc.setColor(Ui.INK, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(xn, yr, nf, num, jl);
-        dc.setColor(Ui.INK3, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(xu, yr, uf, unit, jl);
-    }
-
-    // ---- DONE: every set logged; START finishes and saves ---------------------
-
-    private function drawDone(dc as Graphics.Dc, now as Number) as Void {
+    private function label(id as Number) as String {
         var s = _s;
         var t = s.txt;
-        var r = textR(false);
-        var toast = s.toast;
-        if (toast != null || s.linkLost(now)) {
-            topLine(dc, now, r, "", Ui.INK3);
+        if (id == MenuModel.I_BACK) {
+            return s.isActive() && s.phase != Proto.PH_DONE ? t.backToWorkout : t.back;
         }
-        drawCheck(dc, y(0.275));
-        Ui.line(dc, _cx, y(0.43), r, t.doneTitle, _fName, Ui.INK);
-        Ui.line(dc, _cx, y(0.555), r, t.setsLabel + " " + fraction(s.setsDone, s.setsTotal), _fSmall, Ui.INK2);
-        Ui.line(dc, _cx, y(0.655), r, t.timeLabel + " " + Ui.clock(s.workoutSecs(now)), _fSmall, Ui.INK2);
-        // "START = finish and save": the START hint's "Finish" in words (owner directive 2).
-        Ui.line(dc, _cx, y(0.79), r, t.finishSave, _fTiny, Ui.ACCENT);
+        if (id == MenuModel.I_KEYS) {
+            return t.keys;
+        }
+        if (id == MenuModel.I_UNDO) {
+            return t.undoLast;
+        }
+        if (id == MenuModel.I_UNDO_HOLD) {
+            return t.undoLastHold;
+        }
+        if (id == MenuModel.I_ALREADY_DONE) {
+            return Ui.fillSetNo(t.alreadyDoneFmt, Modal.setNo);
+        }
+        if (id == MenuModel.I_CANCEL_SET) {
+            return Ui.fillSetNo(t.cancelSetFmt, Modal.setNo);
+        }
+        if (id == MenuModel.I_END_REST) {
+            return t.endRest;
+        }
+        if (id == MenuModel.I_PAUSE) {
+            return t.pause;
+        }
+        if (id == MenuModel.I_RESUME) {
+            return t.resume;
+        }
+        if (id == MenuModel.I_END) {
+            return t.endWorkout;
+        }
+        if (id == MenuModel.I_FINISH) {
+            return t.finishSave;
+        }
+        return t.exitApp;
     }
 
-    private function drawCheck(dc as Graphics.Dc, yc as Number) as Void {
-        var u = _h / 100;
-        var pen = _h / 55;
-        dc.setPenWidth(pen);
-        dc.setColor(Ui.ACCENT, Graphics.COLOR_TRANSPARENT);
-        dc.drawLine(_cx - 7 * u, yc, _cx - 2 * u, yc + 5 * u);
-        dc.drawLine(_cx - 2 * u, yc + 5 * u, _cx + 8 * u, yc - 5 * u);
-        dc.setPenWidth(1);
+    // The line above the menu and the confirm: where the workout is (mono: all INK3).
+    private function context(dc as Graphics.Dc, screen as Number, now as Number, mono as Boolean) as Void {
+        var s = _s;
+        var t = s.txt;
+        var row = _row.reset();
+        var c2 = mono ? Ui.INK3 : Ui.INK2;
+        if (screen == S_IDLE || screen == S_UPDATE) {
+            row.put(t.appName, Ui.T_TXT, Ui.INK3);
+        } else if (screen == S_DONE) {
+            row.put(t.doneTitle, Ui.T_TXT, Ui.INK3);
+        } else if (screen == S_AUTO) {
+            var side = s.sideWord(s.side);
+            if (side.length() > 0) {
+                row.put(side, Ui.T_TXT, c2).put("·", Ui.T_TXT, c2);
+            }
+            row.put(Ui.clock(s.autoLeft(now)), Ui.T_NUM, c2);
+        } else if (screen == S_WORKING) {
+            var set = setTok();
+            if (set.length() > 0) {
+                row.put(set, Ui.T_TXT, c2).put("·", Ui.T_TXT, c2);
+            }
+            row.put(Ui.clock(s.elapsed(now)), Ui.T_NUM, mono ? Ui.INK3 : Ui.GO);
+        } else if (screen == S_GO) {
+            row.put(t.nowLabel, Ui.T_TXT, mono ? Ui.INK3 : Ui.GO);
+            var set = setTok();
+            if (set.length() > 0) {
+                row.put("·", Ui.T_TXT, c2).put(set, Ui.T_TXT, c2);
+            }
+        } else {
+            row.put(t.restLabel, Ui.T_TXT, mono ? Ui.INK3 : Ui.SKY);
+            var left = s.restShown(now);
+            if (left >= 0) {
+                row.put("·", Ui.T_TXT, c2).put(Ui.clock(left), Ui.T_NUM, c2);
+            }
+        }
+        Ui.flow(dc, y(0.165), row, _fCap, _fCap, _fCap, _r, _rtl);
     }
+
+    private function menuY(i as Number, n as Number) as Number {
+        return (_h * (0.495 + (i.toFloat() - (n - 1).toFloat() / 2.0) * 0.09)).toNumber();
+    }
+
+    private function drawMenu(dc as Graphics.Dc, screen as Number, now as Number) as Void {
+        var s = _s;
+        var t = s.txt;
+        var ids = Modal.ids;
+        var n = ids.size();
+        var sel = Modal.sel < n ? Modal.sel : 0;
+        var selId = n > 0 ? ids[sel] : MenuModel.I_BACK;
+        if (s.isActive() && (selId == MenuModel.I_EXIT_ON || selId == MenuModel.I_EXIT_REC)) {
+            Ui.textRow(dc, y(0.165), _r, t.goesOn, _fCap, Ui.INK3, _rtl, true); // what Exit leaves running
+        } else {
+            context(dc, screen, now, false);
+        }
+
+        // One size for every row: SMALL, or TINY when any label does not fit its row in SMALL.
+        var f = Graphics.FONT_SMALL;
+        for (var i = 0; i < n; i++) {
+            if (dc.getTextWidthInPixels(label(ids[i]), f) > Ui.cw(dc, f, menuY(i, n), _r)) {
+                f = Graphics.FONT_TINY;
+            }
+        }
+        var pillH = Ui.inkH(dc, f) + 2 * ((_h + 45) / 90);
+        var just = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+        for (var i = 0; i < n; i++) {
+            var yi = menuY(i, n);
+            var text = label(ids[i]);
+            var danger = MenuModel.role(ids[i]) == MenuModel.R_DANGER;
+            if (i == sel) {
+                var w = dc.getTextWidthInPixels(text, f) + 2 * _h / 30;
+                var maxW = Ui.cw(dc, f, yi, _r) + 12;
+                Ui.pill(dc, yi, w < maxW ? w : maxW, pillH);
+            }
+            dc.setColor(danger ? Ui.DANGER : (i == sel ? Ui.INK : Ui.INK2), Graphics.COLOR_TRANSPARENT);
+            dc.drawText(_cx, yi, f, text, just);
+        }
+
+        // The bottom line: what START does now.
+        var role = MenuModel.role(selId);
+        if (role == MenuModel.R_DANGER) {
+            Ui.action(dc, Ui.IC_NONE, label(selId), Ui.DANGER, _r, _rtl);
+        } else if (role == MenuModel.R_GO) {
+            Ui.action(dc, Ui.IC_CHECK, label(selId), Ui.GO, _r, _rtl);
+        } else if (selId == MenuModel.I_EXIT || selId == MenuModel.I_EXIT_ON || selId == MenuModel.I_EXIT_REC) {
+            Ui.action(dc, Ui.IC_NONE, t.exitAct, Ui.INK2, _r, _rtl);
+        } else {
+            Ui.action(dc, Ui.IC_PLAY, label(selId), Ui.INK2, _r, _rtl);
+        }
+    }
+
+    // ---- The drawn confirm (spec §5) -------------------------------------------------------
+
+    private function drawConfirm(dc as Graphics.Dc, screen as Number, now as Number) as Void {
+        var s = _s;
+        var t = s.txt;
+        context(dc, screen, now, true);
+        var end = Modal.kind == Modal.CF_END;
+        var title = end ? t.confirmEnd : t.confirmExit;
+        confirmTitle(dc, title);
+        var sub = end ? (s.recording() ? t.confirmEndRec : "") : t.confirmExitSub;
+        Ui.textRow(dc, y(0.585), _r, sub, _fCap, Ui.INK2, _rtl, false);
+
+        // "Cancel" beside BACK, right-aligned on the verb radius.
+        var p = Ui.at(dc, Ui.K_BACK, _cy - 64 * _h / 454);
+        dc.setColor(Ui.INK3, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(p[0], p[1], Graphics.FONT_TINY, t.cancel, Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER);
+        Ui.keyArc(dc, Ui.K_BACK, Ui.INK3);
+
+        if (end) {
+            Ui.action(dc, Ui.IC_CHECK, t.finishSave, Ui.GO, _r, _rtl);
+        } else {
+            Ui.action(dc, Ui.IC_NONE, t.exitAct, Ui.INK, _r, _rtl);
+        }
+    }
+
+    // The title with its "?" as a token on the end side: one line at 0.42 in MEDIUM, else two
+    // lines (0.364, 0.476) in MEDIUM, then SMALL.
+    private function confirmTitle(dc as Graphics.Dc, title as String) as Void {
+        var row = _row;
+        var fm = Graphics.FONT_MEDIUM;
+        var y1 = y(0.42);
+        row.reset().put(title, Ui.T_TXT, Ui.INK).put("?", Ui.T_MARK, Ui.INK);
+        if (Ui.rowFits(dc, y1, row, fm, fm, fm, _r)) {
+            Ui.flow(dc, y1, row, _fMed, _fMed, _fMed, _r, _rtl);
+            return;
+        }
+        var yA = y(0.364);
+        var yB = y(0.476);
+        var fonts = [Graphics.FONT_MEDIUM, Graphics.FONT_SMALL] as Array<Graphics.FontDefinition>;
+        for (var i = 0; i < fonts.size(); i++) {
+            var f = fonts[i];
+            var qw = dc.getTextWidthInPixels("?", f) + Ui.maxN(2, _h / 150);
+            var cut = Ui.breakAt(dc, title, f, Ui.cw(dc, f, yA, _r), Ui.cw(dc, f, yB, _r) - qw, i == fonts.size() - 1);
+            if (cut > 0) {
+                var a = title.substring(0, cut);
+                var b = title.substring(cut + 1, title.length());
+                if (a != null && b != null) {
+                    dc.setColor(Ui.INK, Graphics.COLOR_TRANSPARENT);
+                    dc.drawText(_cx, yA, f, a, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+                    row.reset().put(b, Ui.T_TXT, Ui.INK).put("?", Ui.T_MARK, Ui.INK);
+                    var one = [f] as Array<Graphics.FontDefinition>;
+                    Ui.flow(dc, yB, row, one, one, one, _r, _rtl);
+                    return;
+                }
+            }
+        }
+        Ui.flow(dc, y1, row, _fTwo, _fTwo, _fTwo, _r, _rtl);
+    }
+
+    // ---- The key map (spec §6) ---------------------------------------------------------------
+
+    // modal: opened from the menu (any key closes it, START's line is "Back"); else the first-run
+    // map over a workout screen (a press closes it and acts, so START's line is the screen's).
+    private function drawKeys(dc as Graphics.Dc, screen as Number, modal as Boolean) as Void {
+        var s = _s;
+        var t = s.txt;
+        var top = t.keysNote;
+        if (modal) {
+            top = screen == S_IDLE || screen == S_UPDATE ? t.keysIdle : t.keys;
+        }
+        Ui.textRow(dc, y(0.165), _r, top, _fCap, Ui.INK2, _rtl, false);
+
+        var auto = s.isActive() && s.autoPace;
+        var v2 = s.isActive() && !s.oneTap && !s.autoPace;
+        var startVerb = t.keyStartDone;
+        var startCol = Ui.GO;
+        if (auto) {
+            startVerb = t.keyPauseResume;
+            startCol = Ui.INK;
+        } else if (v2) {
+            startVerb = t.keyStartEnd;
+        }
+        var wSB = _h / 2;
+        var wUD = _h * 46 / 100;
+        var xr = _h * 80 / 100;
+        // START: its verb, "or tap the screen" (manual and v2).
+        verb(dc, xr, y(0.30), true, 0, startVerb, startCol, wSB, Graphics.FONT_TINY);
+        if (!auto) {
+            verb(dc, xr, y(0.36), true, 0, t.keyTap, Ui.INK3, wSB, Graphics.FONT_XTINY);
+        }
+        // BACK: the same as START in manual pace; undo on a v2 phone and in auto pace.
+        var xb = _h * 81 / 100;
+        if (auto || v2) {
+            verb(dc, xb, y(0.61), true, 3, t.undoLabel, Ui.INK, wSB, Graphics.FONT_TINY);
+            Ui.keyArc(dc, Ui.K_BACK, Ui.INK);
+        } else {
+            verb(dc, xb, y(0.61), true, 0, t.keyStartDone, Ui.GO, wSB, Graphics.FONT_TINY);
+            Ui.keyArc(dc, Ui.K_BACK, Ui.GO);
+        }
+        verb(dc, xb, y(0.675), true, 0, t.keyHoldMenu, Ui.INK3, wSB, Graphics.FONT_XTINY);
+        // UP and DOWN.
+        var xu = _h * 14 / 100;
+        var xd = _h * 19 / 100;
+        if (auto) {
+            verb(dc, xu, y(0.50), false, 0, t.keyMore10, Ui.INK, wUD, Graphics.FONT_TINY);
+            verb(dc, xd, y(0.745), false, 4, t.keySkip, Ui.INK, wUD, Graphics.FONT_TINY);
+        } else {
+            verb(dc, xu, y(0.50), false, 1, t.keyReps, Ui.INK, wUD, Graphics.FONT_TINY);
+            verb(dc, xd, y(0.745), false, 2, t.keyReps, Ui.INK, wUD, Graphics.FONT_TINY);
+        }
+        verb(dc, xu, y(0.435), false, 0, v2 ? t.keyInRest : t.keyHoldMenu, Ui.INK3, wUD, Graphics.FONT_XTINY);
+        Ui.keyArc(dc, Ui.K_UP, Ui.INK);
+        Ui.keyArc(dc, Ui.K_DOWN, Ui.INK);
+
+        if (modal) {
+            Ui.action(dc, Ui.IC_NONE, t.back, Ui.INK2, _r, _rtl);
+        } else if (_aText.length() > 0) {
+            Ui.action(dc, _aIcon, _aText, _aCol, _r, _rtl);
+        }
+    }
+
+    // A verb beside its key: anchored at x by its right edge (right) or its left edge, with a
+    // glyph on the key's side (1 ▲, 2 ▼, 3 ↶, 4 ▶|). Its font steps down to XTINY, never cut.
+    private function verb(dc as Graphics.Dc, ax as Number, yv as Number, right as Boolean, glyph as Number,
+            text as String, color as Number, maxW as Number, font as Graphics.FontDefinition) as Void {
+        var f = font;
+        var gw = glyph > 0 ? Ui.glyphG(dc) : 0;
+        var gp = glyph > 0 ? _h / 60 : 0;
+        if (gw + gp + dc.getTextWidthInPixels(text, f) > maxW) {
+            f = Graphics.FONT_XTINY;
+        }
+        var tw = dc.getTextWidthInPixels(text, f);
+        var total = gw + gp + tw;
+        var x0 = right ? ax - total : ax;
+        var xt = right ? x0 : x0 + gw + gp;
+        var xg = right ? x0 + tw + gp + gw / 2 : x0 + gw / 2;
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(xt, yv, f, text, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        if (glyph == 1 || glyph == 2) {
+            dc.setPenWidth(Ui.maxN(3, _h / 120));
+            Ui.chevron(dc, xg, yv, gw / 2, gw / 3, glyph == 1);
+            dc.setPenWidth(1);
+        } else if (glyph == 3) {
+            Ui.undoAt(dc, xg, yv, color);
+        } else if (glyph == 4) {
+            Ui.skipAt(dc, xg, yv, color);
+        }
+    }
+}
+
+// Stand-ins the screenshot gallery sets for what the simulator cannot give (Gallery.mc): DONE's
+// average heart rate and kcal. Zero in the app.
+module Shots {
+    var avgHr as Number = 0;
+    var kcal as Number = 0;
 }

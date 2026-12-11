@@ -19,7 +19,7 @@ const APP = resolve(GARMIN, '..')
 // [file under garmin/, text to find (first occurrence), replacement]
 const MUTATIONS = [
   // Toybox members and symbols
-  ['source/MainView.mc', 'dc.drawArc(', 'dc.drawArcc('],
+  ['source/Ui.mc', 'dc.drawArc(', 'dc.drawArcc('],
   ['source/MainDelegate.mc', 'evt.getKey()', 'evt.getKeys()'],
   ['source/Menus.mc', 'item.getId()', 'item.getIdd()'],
   // monkeyc: "Invalid explicit typing of a local variable" (CI on e58fe8f).
@@ -43,8 +43,8 @@ const MUTATIONS = [
   ['source/Txt.mc', 'Rez.Strings.Rtl', 'Rez.Strings.RTL'],
   ['source/Link.mc', 'new LinkListener(self, seq)', 'new LinkListenr(self, seq)'],
   ['source/MainView.mc', 's.txt.rtl', 's.txt.rtll'],
-  ['source/MainView.mc', 'Ui.twoLines(', 'Ui.twoLine('],
-  ['source/MainView.mc', 's.goText()', 's.goTxt()'],
+  ['source/MainView.mc', 'Ui.lines(', 'Ui.linez('],
+  ['source/MainView.mc', 's.goReps()', 's.goRep()'],
   ['source/MainDelegate.mc', 'ButtonMap.B_DOWN', 'ButtonMap.B_DOWNN'],
   // method(:name) symbols and the arguments their Toybox caller passes
   ['source/Session.mc', 'method(:onTick)', 'method(:onTik)'],
@@ -57,7 +57,7 @@ const MUTATIONS = [
   ['source/MainDelegate.mc', '_s.press(ButtonMap.B_DOWN)', '_s.press()'],
   ['source/Session.mc', 'ButtonMap.cmd(button, phase, overtime(now), oneTap, autoPace)', 'ButtonMap.cmd(button, phase, overtime(now), oneTap)'],
   ['source/Link.mc', 'rec.onHrSent(ok)', 'rec.onHrSent()'],
-  ['source/MainView.mc', 'Ui.startCue(dc, cue)', 'Ui.startCue(dc)'],
+  ['source/MainView.mc', 'Ui.action(dc, _aIcon, _aText, _aCol, _r, _rtl)', 'Ui.action(dc, _aIcon, _aText, _aCol, _r)'],
   // The recording (V3-SPEC §5.6, §7.1, §7.2)
   ['source/Recorder.mc', 's.start(); // heal', 's.stop(); // heal'],
   ['source/Recorder.mc', 'ok = save ? s.save() : s.discard();', 'ok = true;'],
@@ -87,10 +87,10 @@ const MUTATIONS = [
   ['source/Session.mc', 'MenuModel.items(isActive(), phase, setsDone > 0, autoPace, paused, recording(),\n            oneTap, stepKey != null && goReps() != null)', 'MenuModel.items(isActive(), phase, setsDone > 0, autoPace, paused, recording(),\n            oneTap)'],
   ['source/Session.mc', 'var ids = MenuModel.items(isActive(), phase, setsDone > 0, autoPace, paused, recording(),\n            oneTap, stepKey != null && goReps() != null);\n        for (var i = 0; i < ids.size(); i++) {\n            menu.addItem(menuItem(ids[i]));\n        }', 'menu.addItem(new WatchUi.MenuItem(txt.exitApp, null, :exitApp, null));'],
   ['source/Menus.mc', 'MenuModel.I_EXIT_REC', 'MenuModel.I_EXIT_RECC'],
-  ['source/MainView.mc', 'Ui.menuSign(dc, sign, Ui.INK2);', 'Ui.menuSign(dc, Ui.INK2);'],
-  ['source/MainView.mc', 'Ui.startLabelBox(dc, label, inner)', 'Ui.startLabelBox(dc, label)'],
+  ['source/MainView.mc', 'Ui.menuSign(dc, sign, signColor);', 'Ui.menuSign(dc, signColor);'],
+  ['source/MainView.mc', 'Ui.flow(dc, y(0.53), row, _hN, _hU, _hU, _r, _rtl)', 'Ui.flow(dc, y(0.53), row, _hN, _hU, _hU, _r)'],
   ['resources-heb/strings/strings.xml', '<string id="StartEndSet">סיום סט</string>', '<string id="StartEndSet">סיום הסט הנוכחי</string>'],
-  ['resources/strings/strings.xml', '<string id="HintUp">Hold UP = menu</string>', ''],
+  ['resources/strings/strings.xml', '<string id="KeysNote">Presses act at once</string>', ''],
   // Sync v4: the pure modules (their tests and the pure-module rules)
   ['source/Clock.mc', 'return (a - a % b) / b;', 'return a / b;'],
   ['source/Clock.mc', 'gap > JUMP_MS || gap < -JUMP_MS', 'gap > JUMP_MS'],
@@ -107,6 +107,12 @@ const MUTATIONS = [
   ['source/Session.mc', 'const SET_GUARD_MS = 3000;', 'const SET_GUARD_MS = 2000;'],
   // Resources, manifest, brackets
   ['resources-heb/strings/strings.xml', '<string id="SecsUnit">', '<string id="SecUnit">'],
+  // The bidi lint (redesign spec §8.5): a sign at the end, a digit at the start, an unknown set
+  // number that leaves a stray space, a Latin word.
+  ['resources-heb/strings/strings.xml', '<string id="ConfirmEnd">לסיים ולשמור את האימון</string>', '<string id="ConfirmEnd">לסיים ולשמור את האימון?</string>'],
+  ['resources-heb/strings/strings.xml', '<string id="KeyMore10">עוד 10 שניות</string>', '<string id="KeyMore10">10 שניות עוד</string>'],
+  ['resources-heb/strings/strings.xml', '<string id="StartSetFmt">התחלת סט #</string>', '<string id="StartSetFmt">התחלת סט  #</string>'],
+  ['resources-heb/strings/strings.xml', '<string id="UndoHint">ביטול סט: בתפריט</string>', '<string id="UndoHint">ביטול: החזקת BACK</string>'],
   ['manifest.xml', 'd486cfd7-3e24-43ad-9edf-33c6edf910d5', 'd486cfd7-3e24-43ad-9edf-33c6edf910d6'],
   ['source/Protocol.mc', 'return PH_IDLE;\n    }', 'return PH_IDLE;\n'],
 ]

@@ -31,15 +31,11 @@ class Txt {
     var undoLabel as String;
     // v3: the one-tap map (V3-WORKOUT-UX §2.8) and the recording (V3-SPEC §5.6).
     var nowLabel as String;
-    var loggedLabel as String;
     var loggedFmt as String; // "#" stands for the reps
     var lateFmt as String;   // "#" stands for the time past the rest end
     var prLabel as String;
     var undoLast as String;
     var undoHint as String;
-    var hintStart as String;
-    var hintLap as String;
-    var hintBack as String;
     var confirmExit as String;
     // What START does now, and the menu (owner directive 2).
     var startStart as String;
@@ -49,7 +45,6 @@ class Txt {
     var pause as String;
     var resume as String;
     var goesOn as String;
-    var hintUp as String;
     var left as String;       // stretch auto pace: the side of the hold
     var right as String;
     var switchSide as String;
@@ -65,6 +60,36 @@ class Txt {
     var phoneFmt as String;   // "#" stands for what the phone shows: the phone's state won
     var setDoneFmt as String; // "#" stands for the set number
     var nextSet as String;    // the rest after a done, before the phone's state names the set
+    var noLink as String;  // the short top line while the link is lost
+    var tryAgain as String;
+    var holdsLabel as String;
+    var avgHr as String;
+    var kcal as String;
+    var backToWorkout as String;
+    var back as String;
+    var keys as String;
+    var keysIdle as String;
+    var confirmEndRec as String;
+    var confirmExitSub as String;
+    var exitAct as String;
+    var cancel as String;
+    var startSetFmt as String;  // "#" stands for the set number
+    var targetSecsFmt as String;  // "#" stands for the seconds
+    var kept as String;
+    var prepare as String;
+    var keyStartDone as String;
+    var keyTap as String;
+    var keyHoldMenu as String;
+    var keyReps as String;
+    var keyPauseResume as String;
+    var keyMore10 as String;
+    var keySkip as String;
+    var keyStartEnd as String;
+    var keyInRest as String;
+    var keysNote as String;
+    var undoLastHold as String;
+    var repsLabel as String;
+    var undoingWord as String;  // the undo toast, drawn with the waiting dots
     var rtl as Boolean; // the strings read right to left (Hebrew)
 
     function initialize() {
@@ -94,15 +119,11 @@ class Txt {
         confirmEnd = WatchUi.loadResource(Rez.Strings.ConfirmEnd) as String;
         undoLabel = WatchUi.loadResource(Rez.Strings.Undo) as String;
         nowLabel = WatchUi.loadResource(Rez.Strings.Now) as String;
-        loggedLabel = WatchUi.loadResource(Rez.Strings.Logged) as String;
         loggedFmt = WatchUi.loadResource(Rez.Strings.LoggedFmt) as String;
         lateFmt = WatchUi.loadResource(Rez.Strings.LateFmt) as String;
         prLabel = WatchUi.loadResource(Rez.Strings.Pr) as String;
         undoLast = WatchUi.loadResource(Rez.Strings.UndoLast) as String;
         undoHint = WatchUi.loadResource(Rez.Strings.UndoHint) as String;
-        hintStart = WatchUi.loadResource(Rez.Strings.HintStart) as String;
-        hintLap = WatchUi.loadResource(Rez.Strings.HintLap) as String;
-        hintBack = WatchUi.loadResource(Rez.Strings.HintBack) as String;
         confirmExit = WatchUi.loadResource(Rez.Strings.ConfirmExit) as String;
         startStart = WatchUi.loadResource(Rez.Strings.StartStart) as String;
         startDone = WatchUi.loadResource(Rez.Strings.StartDone) as String;
@@ -111,7 +132,6 @@ class Txt {
         pause = WatchUi.loadResource(Rez.Strings.Pause) as String;
         resume = WatchUi.loadResource(Rez.Strings.Resume) as String;
         goesOn = WatchUi.loadResource(Rez.Strings.GoesOn) as String;
-        hintUp = WatchUi.loadResource(Rez.Strings.HintUp) as String;
         left = WatchUi.loadResource(Rez.Strings.Left) as String;
         right = WatchUi.loadResource(Rez.Strings.Right) as String;
         switchSide = WatchUi.loadResource(Rez.Strings.SwitchSide) as String;
@@ -126,6 +146,36 @@ class Txt {
         phoneFmt = WatchUi.loadResource(Rez.Strings.PhoneFmt) as String;
         setDoneFmt = WatchUi.loadResource(Rez.Strings.SetDoneFmt) as String;
         nextSet = WatchUi.loadResource(Rez.Strings.NextSet) as String;
+        noLink = WatchUi.loadResource(Rez.Strings.NoLink) as String;
+        tryAgain = WatchUi.loadResource(Rez.Strings.TryAgain) as String;
+        holdsLabel = WatchUi.loadResource(Rez.Strings.Holds) as String;
+        avgHr = WatchUi.loadResource(Rez.Strings.AvgHr) as String;
+        kcal = WatchUi.loadResource(Rez.Strings.Kcal) as String;
+        backToWorkout = WatchUi.loadResource(Rez.Strings.BackToWorkout) as String;
+        back = WatchUi.loadResource(Rez.Strings.Back) as String;
+        keys = WatchUi.loadResource(Rez.Strings.Keys) as String;
+        keysIdle = WatchUi.loadResource(Rez.Strings.KeysIdle) as String;
+        confirmEndRec = WatchUi.loadResource(Rez.Strings.ConfirmEndRec) as String;
+        confirmExitSub = WatchUi.loadResource(Rez.Strings.ConfirmExitSub) as String;
+        exitAct = WatchUi.loadResource(Rez.Strings.ExitAct) as String;
+        cancel = WatchUi.loadResource(Rez.Strings.Cancel) as String;
+        startSetFmt = WatchUi.loadResource(Rez.Strings.StartSetFmt) as String;
+        targetSecsFmt = WatchUi.loadResource(Rez.Strings.TargetSecsFmt) as String;
+        kept = WatchUi.loadResource(Rez.Strings.Kept) as String;
+        prepare = WatchUi.loadResource(Rez.Strings.Prepare) as String;
+        keyStartDone = WatchUi.loadResource(Rez.Strings.KeyStartDone) as String;
+        keyTap = WatchUi.loadResource(Rez.Strings.KeyTap) as String;
+        keyHoldMenu = WatchUi.loadResource(Rez.Strings.KeyHoldMenu) as String;
+        keyReps = WatchUi.loadResource(Rez.Strings.KeyReps) as String;
+        keyPauseResume = WatchUi.loadResource(Rez.Strings.KeyPauseResume) as String;
+        keyMore10 = WatchUi.loadResource(Rez.Strings.KeyMore10) as String;
+        keySkip = WatchUi.loadResource(Rez.Strings.KeySkip) as String;
+        keyStartEnd = WatchUi.loadResource(Rez.Strings.KeyStartEnd) as String;
+        keyInRest = WatchUi.loadResource(Rez.Strings.KeyInRest) as String;
+        keysNote = WatchUi.loadResource(Rez.Strings.KeysNote) as String;
+        undoLastHold = WatchUi.loadResource(Rez.Strings.UndoLastHold) as String;
+        repsLabel = WatchUi.loadResource(Rez.Strings.RepsLabel) as String;
+        undoingWord = WatchUi.loadResource(Rez.Strings.UndoingWord) as String;
         rtl = (WatchUi.loadResource(Rez.Strings.Rtl) as String).equals("1");
     }
 }
