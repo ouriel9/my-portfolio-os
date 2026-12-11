@@ -968,7 +968,10 @@ at_i    = max(max(lo_i, floor_i), min(raw_i − over, hi_i))   // the lower boun
 
 - **`WatchAck`**, per device id, persisted (Java: SharedPreferences `watchAck.<id>` with `apply()`):
   `{ws, lastQ, dq, dseq, lastAt, echoT0, echoAt}`. A different `ws` resets `lastQ`, `dq` and `dseq`;
-  every message with `t0` updates the echo (`watchAckOnMessage`).
+  every message with `t0` updates the echo (`watchAckOnMessage`). Java writes it only when a field other
+  than the echo changes: the echo alone (every message, an `hr` batch every 5 s) stays in memory, so the
+  prefs file with the plan, snapshot and queue is not rewritten every 5 s; after a restart the next
+  message brings the echo back.
 - A `cmd` with `cs` bypasses `isDuplicate`: the list repeats entries by design and `lastQ` decides.
 - Re-applying is safe anyway: a start is phase-checked; log, undo and skip are bound to the set, and the
   cursor has moved on after the first time; reps and nreps carry absolute values. Persisting the ack is

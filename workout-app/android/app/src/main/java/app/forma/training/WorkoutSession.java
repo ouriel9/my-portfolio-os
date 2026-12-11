@@ -1025,10 +1025,18 @@ final class WorkoutSession {
         return a;
     }
 
-    /** Under LOCK: in memory at once (the next send reads it), persisted with apply(). */
+    /**
+     * Under LOCK: in memory at once (the next send reads it), persisted with apply() unless only the
+     * echo moved: that comes with every message (an hr batch every 5 s), and each write rewrites the
+     * whole prefs file with the plan, the snapshot and the queue. After a restart the next message
+     * brings the echo back.
+     */
     private static void putAckLocked(Host h, long deviceId, WatchSync.Ack a) {
-        if (a == null || a.equals(acks.get(deviceId))) return;
+        if (a == null) return;
+        WatchSync.Ack had = acks.get(deviceId);
+        if (a.equals(had)) return;
         acks.put(deviceId, a);
+        if (a.sameButEcho(had)) return;
         h.prefs().edit().putString(K_WATCH_ACK + deviceId, a.toJson().toString()).apply();
     }
 

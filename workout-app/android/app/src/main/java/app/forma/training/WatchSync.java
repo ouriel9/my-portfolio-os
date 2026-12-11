@@ -82,6 +82,11 @@ final class WatchSync {
             return o.has(k) && !o.isNull(k) ? o.optLong(k) : null;
         }
 
+        /** Equal but for the echo ({@code echoT0}, {@code echoAt}), which moves with every message. */
+        boolean sameButEcho(Ack a) {
+            return a != null && ws == a.ws && lastQ == a.lastQ && dq == a.dq && dseq == a.dseq && lastAt == a.lastAt;
+        }
+
         @Override
         public boolean equals(Object x) {
             if (!(x instanceof Ack)) return false;

@@ -795,6 +795,23 @@ public class WorkoutSessionTest {
         assertFalse(h.prefs.getBoolean("pendingSave", false));
     }
 
+    @Test
+    public void theEchoAloneIsNotWrittenToDisk() throws Exception {
+        // every watch message moves the echo (an hr batch every 5 s): it stays in memory, and the
+        // prefs file with the plan, the snapshot and the queue is rewritten only when the ack moves
+        start("s1");
+        WorkoutSession.onWatchMessage(null, DEVICE, 9L, 10_000L, h.now);
+        String stored = h.prefs.getString("watchAck." + DEVICE, null);
+        assertNotNull("a new run is written", stored);
+        for (int i = 1; i <= 3; i++) WorkoutSession.onWatchMessage(null, DEVICE, 9L, 10_000L + i * 5_000L, h.now + i * 5_000L);
+        assertEquals(Long.valueOf(25_000L), WorkoutSession.watchAck(null, DEVICE).echoT0);
+        assertEquals(stored, h.prefs.getString("watchAck." + DEVICE, null));
+        WorkoutSession.pressWatchBatch(null, DEVICE, batch(9, 30_000, "s1", new Object[] {1, "log", 1, 0, 70_000, "", 29_000}), h.now + 20_000L);
+        assertNotEquals("lastQ moved", stored, h.prefs.getString("watchAck." + DEVICE, null));
+        WorkoutSession.resetForTest(); // a new process
+        assertEquals(1, WorkoutSession.watchAck(null, DEVICE).lastQ);
+    }
+
     static Map<String, Object> msg(Object... kv) {
         Map<String, Object> m = new HashMap<>();
         for (int i = 0; i + 1 < kv.length; i += 2) m.put((String) kv[i], kv[i + 1]);
