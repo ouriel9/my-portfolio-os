@@ -1404,7 +1404,7 @@ class Session {
         _cntAt = now;
         _pauseAt = null;
         _prevRlMs = null;
-        showToastFor(Ui.fill(txt.setDoneFmt, no.toString()), DONE_TOAST_MS, now);
+        showToastFor(fillSetNo(txt.setDoneFmt, no), DONE_TOAST_MS, now);
     }
 
     // UP / DOWN on GO: the reps of the GO target, sent as an absolute value with its `sk`.
@@ -1559,15 +1559,42 @@ class Session {
         WatchUi.pushView(menu, new MenuDelegate(self), WatchUi.SLIDE_UP);
     }
 
+    // `fmt` with its "#" replaced by the set number. A set the watch only guessed (0: a start
+    // on the rest guessed after a done) has no number: the "#" goes with one space next to it,
+    // "Cancel set" and "Set done", never "set 0".
+    private function fillSetNo(fmt as String, n as Number) as String {
+        if (n > 0) {
+            return Ui.fill(fmt, n.toString());
+        }
+        var at = fmt.find("#");
+        if (at == null) {
+            return fmt;
+        }
+        var head = fmt.substring(0, at);
+        var tail = fmt.substring(at + 1, fmt.length());
+        var a = head != null ? head : "";
+        var b = tail != null ? tail : "";
+        var first = b.length() > 0 ? b.substring(0, 1) : null;
+        var last = a.length() > 0 ? a.substring(a.length() - 1, a.length()) : null;
+        if (first != null && first.equals(" ")) {
+            var restB = b.substring(1, b.length());
+            b = restB != null ? restB : "";
+        } else if (last != null && last.equals(" ")) {
+            var restA = a.substring(0, a.length() - 1);
+            a = restA != null ? restA : "";
+        }
+        return a + b;
+    }
+
     private function menuItem(id as Number) as WatchUi.MenuItem {
         var label = txt.exitApp;
         var sub = null;
         if (id == MenuModel.I_UNDO) {
             label = txt.undoLast;
         } else if (id == MenuModel.I_ALREADY_DONE) {
-            label = Ui.fill(txt.alreadyDoneFmt, setNo.toString());
+            label = fillSetNo(txt.alreadyDoneFmt, setNo);
         } else if (id == MenuModel.I_CANCEL_SET) {
-            label = Ui.fill(txt.cancelSetFmt, setNo.toString());
+            label = fillSetNo(txt.cancelSetFmt, setNo);
         } else if (id == MenuModel.I_END_REST) {
             label = txt.endRest;
         } else if (id == MenuModel.I_PAUSE) {

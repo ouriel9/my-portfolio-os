@@ -154,4 +154,19 @@ t.test('ignored states still keep the link alive', () => {
   t.eq('not lost', x.s.linkLost(x.env.now), false)
 })
 
+// The rest guessed after a done (no state from the phone yet) names no set: nothing on the
+// watch may read "set 0".
+t.test('a start and a done made on the guessed rest never show set 0', () => {
+  const x = makeSim().deliver().state(working({ el: 10 })).clear()
+  x.press('B_START') // done: the rest is guessed
+  x.deliver().wait(2100).press('B_START') // start from the guessed rest
+  x.deliver()
+  x.wait(3100)
+  t.eq('the set is going', [x.sentCmds(), x.s.phase], [['log:1', 'start'], x.P.PH_WORKING])
+  const menu = x.menu()
+  t.ok('menu: "Cancel set" without a number', menu[0] === 'Cancel set', JSON.stringify(menu))
+  x.press('B_START') // done again, still no state from the phone
+  t.ok('toast: "Set done" without a number', x.toast() === 'Set done', JSON.stringify(x.toast()))
+})
+
 t.done()
