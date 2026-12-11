@@ -101,6 +101,10 @@ const MUTATIONS = [
   ['source/Cycle.mc', 'gn != null && gn > 0', 'd.hasKey("gn") && gn > 0'],
   ['source/Cycle.mc', 'return s["k"] == 1 ? s : done(s, pt);', 'return done(s, pt);'],
   ['source/Cycle.mc', '(sa != sb && sa != -1 && sb != -1)', '(sa != sb)'],
+  // Link and Session run as JavaScript (tools/link.test.mjs, session.test.mjs): a broken
+  // press rule must fail check.mjs too (D38).
+  ['source/Link.mc', 'const LOG_GAP_MS = 2200;', 'const LOG_GAP_MS = 200;'],
+  ['source/Session.mc', 'const SET_GUARD_MS = 3000;', 'const SET_GUARD_MS = 2000;'],
   // Resources, manifest, brackets
   ['resources-heb/strings/strings.xml', '<string id="SecsUnit">', '<string id="SecUnit">'],
   ['manifest.xml', 'd486cfd7-3e24-43ad-9edf-33c6edf910d5', 'd486cfd7-3e24-43ad-9edf-33c6edf910d6'],

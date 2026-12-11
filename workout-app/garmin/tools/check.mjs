@@ -36,7 +36,9 @@
 //      tools/auto-edge.test.mjs runs the auto-pace edge resend of source/AutoEdge.mc;
 //      tools/clock.test.mjs, sync.test.mjs and cycle.test.mjs run the sync v4 modules
 //      (source/Clock.mc, Sync.mc, Cycle.mc: the phone's clock, the pending presses and
-//      the predicted screen).
+//      the predicted screen); tools/link.test.mjs and session.test.mjs run source/Link.mc
+//      and Session.mc as JavaScript (tools/mc-class.mjs, tools/watch-sim.mjs) against a
+//      stand-in phone, clock and transmit (decision D38: presses, guards, the link pump).
 //
 // Usage: node workout-app/garmin/tools/check.mjs   (exit code 1 on any error)
 // Its own regression test: node workout-app/garmin/tools/check-mutations.mjs
@@ -670,10 +672,11 @@ const ascii = (t) => /^[\x20-\x7e]*$/.test(t)
   }
 }
 
-// ---- 8. the button map, the menu, the auto-edge resend and the sync modules ----
+// ---- 8. the button map, the menu, the auto-edge resend, the sync modules, Link and Session ----
 
 for (const [test, file] of [['tools/button-map.test.mjs', 'ButtonMap.mc'], ['tools/menu-model.test.mjs', 'MenuModel.mc'], ['tools/auto-edge.test.mjs', 'AutoEdge.mc'],
-  ['tools/clock.test.mjs', 'Clock.mc'], ['tools/sync.test.mjs', 'Sync.mc'], ['tools/cycle.test.mjs', 'Cycle.mc']]) {
+  ['tools/clock.test.mjs', 'Clock.mc'], ['tools/sync.test.mjs', 'Sync.mc'], ['tools/cycle.test.mjs', 'Cycle.mc'],
+  ['tools/link.test.mjs', 'Link.mc'], ['tools/session.test.mjs', 'Session.mc']]) {
   const r = spawnSync(process.execPath, [join(GARMIN, test)], { encoding: 'utf8' })
   if (r.status !== 0) {
     for (const line of `${r.stdout}${r.stderr}`.split('\n').filter((l) => l.includes('✗') || /Error/.test(l))) err(file, line.trim())

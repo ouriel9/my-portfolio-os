@@ -46,6 +46,16 @@ t.test('REST: start is refused for 2 s after the log (the rest on screen began)'
   t.eq('2.1 s in: started', [x.sentCmds(), x.s.phase], [['start:1'], x.P.PH_WORKING])
 })
 
+t.test('WORKING: done is refused until the set on screen has run 3 s', () => {
+  const x = makeSim().deliver().state(working({ el: 0 })).wait(2900).clear()
+  x.press('B_START')
+  x.deliver()
+  t.eq('2.9 s in: refused', [x.sentCmds(), x.vibs(), x.s.phase], [[], ['nope'], x.P.PH_WORKING])
+  x.wait(100).clear().press('B_START')
+  x.deliver()
+  t.eq('3.0 s in: done', [x.sentCmds(), x.vibs(), x.s.phase], [['log:1'], ['done'], x.P.PH_REST])
+})
+
 t.test('READY: start is never refused; done is, for 3 s', () => {
   const x = makeSim().deliver().state(ready()).clear()
   x.press('B_START')
