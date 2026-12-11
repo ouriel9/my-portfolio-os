@@ -164,6 +164,7 @@ class GallerySteps {
         "28b-rest-next-reps",
         "29-go-long-name",
         "30-working-long-name",
+        "30b-working-link-lost",
         "31-rest-link-lost",
         "32-rest-undo",
         "33-undone",
@@ -177,6 +178,7 @@ class GallerySteps {
         "40-go-bodyweight",
         "41-menu-go",
         "42-go-sync-late",
+        "42b-menu-sync-late",
         "43-rest-timed",
         "44-working-timed",
         "45-working-timed-over",
@@ -418,6 +420,8 @@ class GallerySteps {
             kv("el", 31);
             kv("wt", 1000);
             send();
+        } else if (name.equals("30b-working-link-lost")) {
+            _link.failed = true; // the red top line on every workout screen, not only a rest
         } else if (name.equals("31-rest-link-lost")) {
             restRow(row, hand, rowNx, 20, 70, 1080);
             _s.galleryBpm(128);
@@ -473,6 +477,9 @@ class GallerySteps {
             showMenu();
         } else if (name.equals("42-go-sync-late")) {
             Ui.forceLate = true;
+        } else if (name.equals("42b-menu-sync-late")) {
+            Ui.forceLate = true; // the mark stays on a menu over a workout
+            showMenu();
         } else if (name.equals("43-rest-timed")) {
             msg("rest", plank, 2, 3, 4, "", 0, 12);
             v3(301);
