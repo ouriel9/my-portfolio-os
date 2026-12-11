@@ -751,6 +751,17 @@ describe('review: a match continued hours after a restore is matched by its part
     expect((await one(d, MID)).importKeys).toContain('hc:d2')
   })
 
+  it('a deleted match dismisses each part’s span, not the hours between them', async () => {
+    const d = await fresh()
+    await syncAt(d, LATER, continued())
+    await deleteActivity(MID, d)
+    const keys = await dismissed(d)
+    expect(keys).toEqual(expect.arrayContaining([`watch:${MID}`, `wspan:${C1[0]}-${C1[1]}`, `wspan:${C2[0]}-${C2[1]}`]))
+    expect(keys).not.toContain(`wspan:${A}-${C2[1]}`)
+    expect(await applyCandidates([hc('c2', ...ms(C2))], { d, now: LATER })).toMatchObject({ skipped: 1, added: [] })
+    expect((await applyCandidates([hc('gap', ...ms(GAP))], { d, now: LATER })).added).toHaveLength(1)
+  })
+
   it('the deleted "Spotter Tennis" record of part 1 drops the continued summary (most of its time played)', async () => {
     const d = await fresh()
     await applyCandidates([hc('c1', ...ms(C1), { title: 'Spotter Tennis' })], { d, now: LATER })

@@ -12,7 +12,7 @@ import { db, type FormaDB } from './db'
 import { IMPORT_HC_KEY, readCursor, withDismissed, withoutDismissed } from './importCursor'
 import type { MetaRow } from './migrations'
 import { uid } from './id'
-import { watchKey, watchSpanKey } from './tennisScore'
+import { matchSpans, watchKey, watchSpanKey } from './tennisScore'
 import type { Activity, ActivitySource, HeartRateSeries, ID } from './types'
 
 /* ───────────────────────── Normalising ───────────────────────── */
@@ -166,8 +166,9 @@ export interface ActivitySnapshot {
  * is the lifter's own choice. Undo needs nothing more: a restored row is a known key again.
  *
  * A match kept on the watch (`tennis.watch`) also leaves `watch:<mid>` (a late summary of it is
- * dropped) and its span `wspan:<startSec>-<endSec>` (a Health Connect record of it is skipped,
- * tennis-on-the-watch design §5.6). `restoreActivity` takes those two back.
+ * dropped) and its span `wspan:<startSec>-<endSec>`, one per recording part (a Health Connect record
+ * of it is skipped, tennis-on-the-watch design §5.6; a record between two parts is not the match's).
+ * `restoreActivity` takes those back.
  */
 export async function deleteActivity(id: ID, d: FormaDB = db): Promise<ActivitySnapshot | null> {
   return d.transaction('rw', d.activities, d.heartRate, d.meta, async () => {
@@ -191,14 +192,17 @@ export async function deleteActivity(id: ID, d: FormaDB = db): Promise<ActivityS
 }
 
 /**
- * The dismissal keys of a watch match: `watch:<mid>` and its span. An imported "Spotter Tennis" record
- * still waiting for its score (`watchPending`) leaves its span, so the match does not come back when
- * the summary or the FIT file arrives. None for any other activity.
+ * The dismissal keys of a watch match: `watch:<mid>` and the span of each recording part
+ * (`matchSpans`). An imported "Spotter Tennis" record still waiting for its score (`watchPending`)
+ * leaves its span, so the match does not come back when the summary or the FIT file arrives. None for
+ * any other activity.
  */
 function watchMatchKeys(a: Activity): string[] {
   const w = a.tennis?.watch
   const keys = w && typeof w.mid === 'string' ? [watchKey(w.mid)] : []
-  if ((keys.length || a.tennis?.watchPending === true) && a.endedAt != null && a.endedAt > a.startedAt) keys.push(watchSpanKey(a.startedAt / 1000, a.endedAt / 1000))
+  if ((keys.length || a.tennis?.watchPending === true) && a.endedAt != null && a.endedAt > a.startedAt) {
+    for (const [start, end] of matchSpans(w, a.startedAt, a.endedAt)) keys.push(watchSpanKey(start / 1000, end / 1000))
+  }
   return keys
 }
 
