@@ -60,10 +60,10 @@ export function useRestClock(): RestClock {
       startedAt: x.startedAt,
     })),
   )
-  const [now, setNow] = useState(() => Date.now())
+  // A re-render trigger only (the clock itself is read below).
+  const [, setNow] = useState(() => Date.now())
 
   useEffect(() => {
-    setNow(Date.now())
     if (s.endsAt == null) return
     const endsAt = s.endsAt
     let timer: ReturnType<typeof setTimeout>
@@ -90,5 +90,10 @@ export function useRestClock(): RestClock {
     }
   }, [s.endsAt])
 
-  return readClock(s, s.endsAt != null ? now : Date.now())
+  // Always the wall clock of this render, never the last tick's. Nothing ticks while no rest runs
+  // (idle, paused, or the dock's green "rest is over" state), so on the render where a rest starts
+  // ("עוד 30 שנ׳" from overtime, the first set's tick, resume) the last tick is as old as that pause.
+  // It showed "0:30 + the overtime" for a frame, and the drain bar, created on that frame, kept the
+  // longer duration for the whole rest. The tick only decides when to render again.
+  return readClock(s, Date.now())
 }
