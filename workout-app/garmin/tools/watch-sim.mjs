@@ -66,10 +66,10 @@ function build(env) {
   const Rez = { Strings: new Proxy({}, { get: (_, k) => k }) }
   const System = {
     getTimer: () => env.now,
-    getDeviceSettings: () => ({ phoneConnected: true, vibrateOn: true, tonesOn: false }),
+    getDeviceSettings: () => ({ phoneConnected: env.connected !== false, vibrateOn: true, tonesOn: false }),
     exit: () => { env.exited = true },
   }
-  const Time = { now: () => ({ value: () => EPOCH + Math.floor((env.now - T0) / 1000) }) }
+  const Time = { now: () => ({ value: () => (env.epochS ? env.epochS() : EPOCH + Math.floor((env.now - T0) / 1000)) }) }
   const Timer = { Timer: class { start() {} stop() {} } }
   const Application = {
     Storage: {
@@ -83,6 +83,10 @@ function build(env) {
     registerForPhoneAppMessages() {},
     transmit(msg, _opts, listener) {
       if (env.tx === 'throw') throw new Error('transmit refused')
+      if (env.tx === 'radio') {
+        env.radio(JSON.parse(JSON.stringify(msg)), listener) // the message as it left
+        return
+      }
       env.sent.push({ at: env.now, msg: JSON.parse(JSON.stringify(msg)) })
       if (env.tx === 'ok') listener.onComplete()
       else if (env.tx === 'error') listener.onError()
@@ -188,6 +192,31 @@ export function makeSim({ tx = 'async' } = {}) {
     },
   }
   return sim
+}
+
+/**
+ * The watch app on a radio the caller runs (src/features/focus/watchCycle.sim.test.ts). Every
+ * transmit goes to `env.radio(msg, listener)` as a copy of the message as it left; System's
+ * phoneConnected reads `env.connected`, Time.now reads `env.epochS()`, and the caller moves
+ * `env.now` (System.getTimer) and calls onTick. `launch()` starts the app as the watch does: a new
+ * Session on the same storage, so what stop() or leave() saved comes back. The classes are built
+ * once; `reset()` makes it a new watch (empty storage, no vibrations) for the next run.
+ */
+export function makeRadioWatch() {
+  const env = newEnv('radio')
+  const x = build(env)
+  return {
+    env, P: x.P, Proto: x.Proto, ButtonMap: x.ButtonMap, MenuModel: x.MenuModel, Clock: x.Clock, Sync: x.Sync, Cycle: x.Cycle,
+    reset({ now, epochS, radio }) {
+      Object.assign(env, newEnv('radio'), { now, epochS, radio, connected: true })
+    },
+    launch() {
+      const s = new x.Session()
+      s.viewVisible = true
+      s.start()
+      return s
+    },
+  }
 }
 
 /** Link.mc alone, with the same transmit stand-in and clock as makeSim. */
