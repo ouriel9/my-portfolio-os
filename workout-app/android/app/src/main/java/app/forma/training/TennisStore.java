@@ -70,8 +70,8 @@ final class TennisStore {
 
     /**
      * An fsync of the directory itself, through a read-only channel. Best effort: where a directory
-     * cannot be opened (a Windows JVM) nothing is synced, and the rename reaches the disk at the file
-     * system's next commit.
+     * cannot be opened (a Windows JVM) nothing is synced, the rename reaches the disk at the file
+     * system's next commit, and a power cut before that leaves the whole .tmp to {@link #settle}.
      */
     static final DirSync FSYNC_DIR = d -> {
         try (FileChannel ch = FileChannel.open(d.toPath(), StandardOpenOption.READ)) {
@@ -239,23 +239,23 @@ final class TennisStore {
     }
 
     /**
-     * Drops what JS will never take: leftovers of a cut write, unreadable files, malformed
-     * summaries past {@link #BAD_KEEP_MS} or beyond {@link #MAX_BAD}, any summary past
+     * Drops what JS will never take: leftovers of a cut write ({@link #settle}), unreadable files,
+     * malformed summaries past {@link #BAD_KEEP_MS} or beyond {@link #MAX_BAD}, any summary past
      * {@link #KEEP_MS} or beyond {@link #MAX_FILES} (the oldest received first). Each dropped
      * summary leaves its tombstone.
      */
     synchronized void prune(long now) {
         File[] files = dir.listFiles();
         if (files == null) return;
+        for (File f : files) if (f.getName().endsWith(".tmp")) settle(f);
+        files = dir.listFiles();
+        if (files == null) return;
         List<Entry> bad = new ArrayList<>();
         List<Entry> all = new ArrayList<>();
         for (File f : files) {
             String name = f.getName();
             String mid = name.endsWith(".json") ? name.substring(0, name.length() - ".json".length()) : null;
-            if (!WorkoutWatch.isMatchId(mid)) {
-                if (name.endsWith(".tmp")) f.delete();
-                continue;
-            }
+            if (!WorkoutWatch.isMatchId(mid)) continue;
             Entry e = read(mid);
             if (e == null) {
                 f.delete();
@@ -370,9 +370,29 @@ final class TennisStore {
         fileOf(mid).delete();
     }
 
+    /**
+     * A temporary file a write left: a whole revision newer than the match's tombstone and than what
+     * its file holds is put in place (the rename never reached the disk, but the watch was told and
+     * dropped its copy); anything else, a cut write or one already done with, goes.
+     */
+    private void settle(File tmp) {
+        String name = tmp.getName();
+        String mid = name.endsWith(".json.tmp") ? name.substring(0, name.length() - ".json.tmp".length()) : null;
+        Entry e = WorkoutWatch.isMatchId(mid) ? read(tmp, mid) : null;
+        if (e != null && e.v > tombstone(mid)) {
+            Entry cur = read(mid);
+            if ((cur == null || e.v > cur.v) && move(tmp, fileOf(mid))) return;
+        }
+        tmp.delete();
+    }
+
     /** The stored entry of {@code mid}, or null when there is none or it cannot be read. */
     private Entry read(String mid) {
-        File f = fileOf(mid);
+        return read(fileOf(mid), mid);
+    }
+
+    /** The entry file {@code f} holds for {@code mid}, or null when it cannot be read. */
+    private static Entry read(File f, String mid) {
         if (!f.isFile()) return null;
         StringBuilder sb = new StringBuilder();
         try (BufferedReader r = new BufferedReader(new InputStreamReader(new FileInputStream(f), StandardCharsets.UTF_8))) {

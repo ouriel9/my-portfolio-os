@@ -271,7 +271,7 @@ public class TennisStoreTest {
         write(MID2 + ".json", "{not json");
         write("tw1765600000.json", new JSONObject().put("mid", "tw1765600001").put("v", 1).put("json", "{}").put("at", T).toString());
         write("tw1765700000.json", new JSONObject().put("mid", "tw1765700000").put("v", 0).put("json", "{}").put("at", T).toString());
-        write("tw1765800000.json.tmp", "{");
+        write("tw1765800000.json.tmp", "{"); // a cut write: never put in place
         write("notes.txt", "x");
         assertEquals(1, s.list().size());
         // a summary arriving over a broken file replaces it
@@ -308,6 +308,50 @@ public class TennisStoreTest {
         // the store's default: a summary is stored and acknowledged whether the sync could run or not
         assertReceived(store().receive(good(MID, 1), T), true, 1, true);
         assertTrue(new File(dir, MID + ".json").isFile());
+    }
+
+    @Test
+    public void aWholeSummaryLeftInItsTemporaryFileIsPutInPlace() throws Exception {
+        // a power cut after tk, before the rename reached the disk: only the synced .tmp is left, and
+        // the watch has dropped its copy
+        TennisStore s = store();
+        s.receive(good(MID, 1), T);
+        write(MID + ".json.tmp", stored(MID, 2, T + 1_000));
+        write(MID2 + ".json.tmp", stored(MID2, 1, T + 2_000));
+        TennisStore again = store(); // the next process
+        again.prune(T + 3_000);
+        assertFalse(new File(dir, MID + ".json.tmp").exists());
+        assertFalse(new File(dir, MID2 + ".json.tmp").exists());
+        List<TennisStore.Entry> l = again.list();
+        assertEquals(2, l.size());
+        assertEquals("over the older revision", 2, l.get(0).v);
+        assertEquals(T + 1_000, l.get(0).at);
+        assertEquals(MID, new JSONObject(l.get(0).json).getString("m"));
+        assertEquals("where the match had no file yet", MID2, l.get(1).mid);
+        // the watch's resend of it (a tk lost too) is acknowledged, not stored again
+        assertReceived(again.receive(good(MID, 2), T + 4_000), true, 2, false);
+    }
+
+    @Test
+    public void aTemporaryFileNoNewerThanWhatTheMatchHoldsGoes() throws Exception {
+        TennisStore s = store();
+        s.receive(good(MID, 2), T);
+        assertTrue(s.ack(MID2, 1));
+        write(MID + ".json.tmp", stored(MID, 2, T + 1_000)); // the stored revision
+        write(MID2 + ".json.tmp", stored(MID2, 1, T)); // JS finished with it
+        write("tw1765600000.json.tmp", stored("tw1765600001", 3, T)); // another match's body
+        write("tw1765700000.tmp", stored("tw1765700000", 1, T)); // not a summary's name
+        s.prune(T + 2_000);
+        for (String name : new String[] {MID + ".json.tmp", MID2 + ".json.tmp", "tw1765600000.json.tmp", "tw1765700000.tmp"}) {
+            assertFalse(name, new File(dir, name).exists());
+        }
+        List<TennisStore.Entry> l = s.list();
+        assertEquals(1, l.size());
+        assertEquals(2, l.get(0).v);
+        assertEquals("the stored file is not replaced", T, l.get(0).at);
+        assertFalse(new File(dir, MID2 + ".json").exists());
+        assertFalse(new File(dir, "tw1765600000.json").exists());
+        assertFalse(new File(dir, "tw1765600001.json").exists());
     }
 
     @Test
@@ -357,6 +401,11 @@ public class TennisStoreTest {
             assertTrue("json is text", m.get("json") instanceof String);
         }
         assertTrue(a.getJSONObject(1).getBoolean("bad"));
+    }
+
+    /** A stored summary's file, as TennisStore writes it. */
+    static String stored(String mid, int v, long at) throws Exception {
+        return new JSONObject().put("mid", mid).put("v", v).put("at", at).put("json", good(mid, v).json).toString();
     }
 
     private void write(String name, String text) throws IOException {
