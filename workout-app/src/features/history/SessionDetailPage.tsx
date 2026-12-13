@@ -569,7 +569,7 @@ export default function SessionDetailPage() {
         onOpenChange={(o) => setSheet(o ? 'delete' : null)}
         title={stretch ? st.deleteSessionTitle(dateShort) : s.deleteTitle(name, dateShort)}
         description={lastExercise ? s.deleteLastBody : s.deleteBody}
-        confirmLabel={s.deleteWorkout(name)}
+        confirmLabel={stretch ? st.deleteSession : s.deleteWorkout(name)}
         onConfirm={() => deleteWorkout('keep')}
       />
       {/* With linked warm-ups: keep them (the default, first) or delete them too. */}
