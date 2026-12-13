@@ -27,6 +27,18 @@ import { Switch } from './Switch'
 
 const GroupCtx = createContext<{ inset: boolean }>({ inset: true })
 
+/**
+ * Inside a Collapsible whose header already names the group (Settings): a ListGroup with that same
+ * title drops its heading and its hairlines, so the panel does not repeat itself.
+ *
+ *   <Collapsible title={t.data}><ListGroupTitleScope title={t.data}><DataSection /></ListGroupTitleScope></Collapsible>
+ */
+const TitleScope = createContext<ReactNode>(null)
+
+export function ListGroupTitleScope({ title, children }: { title: ReactNode; children: ReactNode }) {
+  return <TitleScope.Provider value={title}>{children}</TitleScope.Provider>
+}
+
 export interface ListGroupProps {
   /** Short group heading (sentence case, no caps, no kicker styling). */
   title?: ReactNode
@@ -42,8 +54,12 @@ export interface ListGroupProps {
   children: ReactNode
 }
 
-export function ListGroup({ title, footer, action, insetDividers = true, bare, className, children }: ListGroupProps) {
+export function ListGroup({ title: ownTitle, footer, action, insetDividers = true, bare: ownBare, className, children }: ListGroupProps) {
   const id = useId()
+  const scoped = useContext(TitleScope)
+  const named = scoped != null && ownTitle != null && ownTitle === scoped
+  const title = named ? undefined : ownTitle
+  const bare = ownBare || named
   return (
     <section data-list-group="" aria-labelledby={title ? id : undefined} className={cn('flex flex-col', className)}>
       {(title || action) && (

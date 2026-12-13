@@ -200,23 +200,25 @@ export function DataSection() {
             ) : storage.persisted ? (
               t.storageProtected
             ) : (
-              t.storageUnprotected
+              // "Protect the data" belongs to this row: under its line, aligned with its label.
+              <span className="flex flex-col items-start gap-2 pb-1">
+                <span>{t.storageUnprotected}</span>
+                {storage.canPersist && (
+                  <Button
+                    variant="secondary"
+                    size="md"
+                    className="h-auto! min-h-11 max-w-full whitespace-normal! py-2"
+                    onClick={() => void storage.protect()}
+                  >
+                    {t.protect}
+                  </Button>
+                )}
+                {storage.denied && <span className="text-ink-2">{t.protectFailed}</span>}
+              </span>
             )
           }
           detail={storage === null ? undefined : usage ? <Num value={`${formatNum(usage.value)} ${usage.unit}`} /> : undefined}
         />
-        {storage && storage.persisted === false && storage.canPersist && (
-          <li className="px-4 pb-3 ps-13">
-            <Button
-              variant="secondary"
-              className="h-auto! min-h-11 max-w-full whitespace-normal! py-2"
-              onClick={() => void storage.protect()}
-            >
-              {t.protect}
-            </Button>
-            {storage.denied && <p className="mt-2 text-caption text-ink-2">{t.protectFailed}</p>}
-          </li>
-        )}
       </ListGroup>
 
       <ListGroup>
