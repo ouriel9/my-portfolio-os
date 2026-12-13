@@ -4,7 +4,7 @@
     <string id="Rtl">0</string>
 
     <string id="Idle">Start a workout on the phone</string>
-    <string id="Connecting">Connecting to the phone</string>
+    <string id="Connecting">Connecting to phone</string>
     <string id="NoPhone">Phone not connected</string>
     <string id="NoPhoneHint">Open Spotter on the phone</string>
 

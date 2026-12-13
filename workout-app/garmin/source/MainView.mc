@@ -848,16 +848,17 @@ class MainView extends WatchUi.View {
         var hr = _avgHr;
         var kc = _kcal;
         if (hr > 0 && kc > 0) {
-            tile(dc, first, 0.655, hr.toString(), t.avgHr, true);
-            tile(dc, second, 0.655, kc.toString(), t.kcal, false);
+            tile(dc, first, 0.66, hr.toString(), t.avgHr, true);
+            tile(dc, second, 0.66, kc.toString(), t.kcal, false);
         } else if (hr > 0) {
-            tile(dc, 0.5, 0.655, hr.toString(), t.avgHr, true);
+            tile(dc, 0.5, 0.66, hr.toString(), t.avgHr, true);
         } else if (kc > 0) {
-            tile(dc, 0.5, 0.655, kc.toString(), t.kcal, false);
+            tile(dc, 0.5, 0.66, kc.toString(), t.kcal, false);
         }
     }
 
-    // A number (SMALL, INK; a heart before an average HR) over its caption (TINY, INK3).
+    // A number (SMALL, INK; a heart before an average HR) over its caption (XTINY, INK3: smaller
+    // than the number, so the four lines of two tile rows read as two rows, not one stack).
     private function tile(dc as Graphics.Dc, xf as Float, yf as Float, value as String, caption as String,
             heart as Boolean) as Void {
         var x = (_h * xf).toNumber();
@@ -878,11 +879,8 @@ class MainView extends WatchUi.View {
         }
         dc.setColor(Ui.INK, Graphics.COLOR_TRANSPARENT);
         dc.drawText(xv, yv, f, value, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
-        var yc = y(yf + 0.08);
-        var cf = Graphics.FONT_TINY;
-        if (dc.getTextWidthInPixels(caption, cf) > _h * 33 / 100) {
-            cf = Graphics.FONT_XTINY;
-        }
+        var yc = y(yf + 0.075);
+        var cf = Graphics.FONT_XTINY;
         dc.setColor(Ui.INK3, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x, yc, cf, caption, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
@@ -931,7 +929,8 @@ class MainView extends WatchUi.View {
         } else if (!hold && left <= 5) {
             color = Ui.WARN;
         }
-        Ui.textRow(dc, y(0.335), _r, Ui.clock(left), _fCount, color, false, false);
+        // 0.325: a two-line name (0.474 / 0.586) keeps a clear gap below the digits.
+        Ui.textRow(dc, y(0.325), _r, Ui.clock(left), _fCount, color, false, false);
         Ui.lines(dc, y(0.53), y(0.474), y(0.586), _r, s.exName, _fMed, _fName2, Ui.INK, _rtl);
 
         var row = _row.reset();
