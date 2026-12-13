@@ -19,6 +19,9 @@
  * Large text (useLargeText): one compact row, digits + status + skip; the words live in the scoreboard.
  * `hidden`: the workout screen folds the dock into the keypad header while typing at large
  * text (the scoreboard and the "rest over" announcement keep working).
+ * `slim`: while the keypad is open (normal text) the dock is one 48 px strip, "מנוחה · סט 3 · …",
+ * the digits and skip (green when the rest is over: "עכשיו · סט 3", the late count and ×), so the
+ * keypad and the row being typed both fit at 360 × 780. A tap on the strip opens the scoreboard.
  * Digits update once per second from `endsAt` and do not roll (no NumberFlow: a rolling digit
  * every second is exactly the motion design-principles §4 rules out; the tabular, compressed
  * face keeps the width steady, and a change is acknowledged by the bar jump + a haptic).
@@ -48,11 +51,14 @@ export const REST_OVER_MAX_MS = 30 * 60_000
 export function RestDock({
   className,
   hidden = false,
+  slim = false,
   log,
   sessionId,
 }: {
   className?: string
   hidden?: boolean
+  /** One 48 px strip (the workout screen's keypad is open). */
+  slim?: boolean
   /** The workout on screen: a rest that ended in another workout never shows as "now". */
   sessionId?: string
   /** The workout screen's one action, for the scoreboard ("✓ סט 3 בוצע"). */
@@ -184,7 +190,30 @@ export function RestDock({
           >
             <FinishFlash at={finished ? finishedShown : null} />
             {!green && <DrainBar clock={clock} finished={finished} className="h-1" />}
-            {green ? (
+            {slim ? (
+              <div data-rest-slim="" className={cn('mx-auto flex max-w-xl items-center gap-2 ps-4 pe-2', green ? 'h-12' : 'h-11')}>
+                {green && <PlayIcon aria-hidden size={16} weight="fill" className="shrink-0" />}
+                <p className={cn('min-w-0 flex-1 truncate text-caption', green ? 'font-bold' : 'text-ink-2')}>
+                  <bdi>{green ? [t.now, next || meta?.label].filter(Boolean).join(' · ') : [head, next || meta?.label].filter(Boolean).join(' · ')}</bdi>
+                </p>
+                <span role="timer" className={cn('shrink-0 text-[24px] leading-none font-extrabold', !green && (clock.paused || finished ? 'text-ink-2' : 'text-ink'))}>
+                  <Duration seconds={green ? (over ?? 0) : clock.remainingSec} condensed="compressed" />
+                </span>
+                {(clock.active || green) && (
+                  <IconButton
+                    variant="ghost"
+                    label={green ? t.dismiss : t.skip}
+                    icon={green ? <XIcon weight="bold" /> : <SkipForwardIcon weight="fill" />}
+                    className={cn('shrink-0', green && 'text-go-ink')}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      tap()
+                      skipRest()
+                    }}
+                  />
+                )}
+              </div>
+            ) : green ? (
               <div className="mx-auto max-w-xl px-4 pt-1 pb-3">
                 <div className="flex items-center gap-2">
                   <p className="flex min-w-0 flex-1 items-center gap-1.5 text-[18px] leading-tight font-bold">
