@@ -33,6 +33,8 @@ function compile() {
   const sources = {
     Proto: translateModule('source/Protocol.mc', 'Proto'),
     Ui: translateModule('source/Ui.mc', 'Ui', { only: ['fill', 'absN'] }),
+    // The drawn menu and confirm (Menus.mc), driven the way MainDelegate drives them.
+    Modal: translateModule('source/Menus.mc', 'Modal'),
     classes: [
       translateClass('source/Txt.mc', 'Txt'),
       translateClass('source/Link.mc', 'Link'),
@@ -121,7 +123,8 @@ function build(env) {
 const Proto = ${sources.Proto};
 const Ui = ${sources.Ui};
 ${sources.classes}
-return { Proto, Session, Link };`)
+const Modal = ${sources.Modal};
+return { Proto, Session, Link, Modal };`)
   return { P, ButtonMap, MenuModel, Clock, Sync, Cycle, ...make(...Object.values(scope)) }
 }
 
@@ -132,13 +135,13 @@ return { Proto, Session, Link };`)
  */
 export function makeSim({ tx = 'async' } = {}) {
   const env = newEnv(tx)
-  const { P, ButtonMap, MenuModel, Clock, Sync, Cycle, Proto, Session } = build(env)
+  const { P, ButtonMap, MenuModel, Clock, Sync, Cycle, Proto, Session, Modal } = build(env)
   const s = new Session()
   s.viewVisible = true
   s.start()
   const ts = () => EPOCH + Math.floor((env.now - T0) / 1000)
   const sim = {
-    env, s, P, Proto, ButtonMap, MenuModel, Clock, Sync, Cycle,
+    env, s, P, Proto, ButtonMap, MenuModel, Clock, Sync, Cycle, Modal,
     get link() { return s._link },
     get rec() { return s._rec },
     /** Moves the clock by `ms`, ticking every 250 ms as the watch does. */

@@ -125,6 +125,19 @@ t.test('WORKING menu: "Cancel set 2" sends a plain undo', () => {
   t.eq('undo sent', [x.sentCmds(), x.toast()], [['undo'], 'Undoing...'])
 })
 
+t.test('the drawn menu (menuOpened): "Set 2 already done" logs, a later phase refuses', () => {
+  const x = inRest()
+  x.s.menuOpened()
+  x.s.menuAction(x.MenuModel.I_ALREADY_DONE)
+  x.wait(2500).deliver()
+  t.eq('log sent, done felt', [x.sentCmds(), x.vibs()], [['log:1'], ['done']])
+  const y = inRest()
+  y.s.menuOpened()
+  y.state(working({ rv: 12 }))
+  y.s.menuAction(y.MenuModel.I_ALREADY_DONE)
+  t.eq('refused', [y.sentCmds(), y.vibs(), y.toast()], [[], ['nope'], 'Not now'])
+})
+
 t.test('a menu item for a phase that has passed does nothing', () => {
   const x = inRest()
   x.s.openMenu()
@@ -322,6 +335,33 @@ t.test('v4: the late dot after 5 s, the heart-rate gate for 10 s', () => {
   x.state(v4(x, rest({ sk: 2, sn: 3, gn: 2, sd: 2, ps: pn(x) - 10_000, re: pn(x) + 80_000, rv: 13 }), 1))
   x.wait(250)
   t.eq('acknowledged', [x.s.syncLate(x.env.now), x.link.cmdWaits], [false, false])
+})
+
+// The drawn menu (Menus.mc: Modal) chooses through Session as the system menu did: its last
+// row in a set is "Cancel set" (undo x "s", not the last set's "l"), and "Set N already done"
+// logs (Session.menuOpened records the set the menu opened on).
+const choose = (x, id) => {
+  const M = x.Modal
+  M.openMenu(x.s, x.env.now)
+  const ids = [...M.ids]
+  while (M.ids[M.sel] !== id && M.sel < ids.length - 1) M.move(1, x.env.now)
+  t.eq(`drawn menu has ${id}`, M.ids[M.sel], id)
+  M.enter(x.s, x.env.now)
+  return ids
+}
+
+t.test('v4 drawn menu: "Cancel set" is undo x "s"', () => {
+  const x = inWorking()
+  const ids = choose(x, x.MenuModel.I_CANCEL_SET)
+  t.eq('last row', ids.at(-1), x.MenuModel.I_CANCEL_SET)
+  t.eq('sent, closed', [lastCs(x), x.toast(), x.Modal.isOpen()], [['1:undo:1:s'], 'Undoing...', false])
+})
+
+t.test('drawn menu: "Set 2 already done" logs the set', () => {
+  const x = inRest()
+  choose(x, x.MenuModel.I_ALREADY_DONE)
+  x.wait(2500).deliver()
+  t.eq('log sent, done felt', [x.sentCmds(), x.vibs()], [['log:1'], ['tap', 'done']])
 })
 
 t.test('v4: "Cancel set" is undo x "s"; presses wait for its answer; "Undone"', () => {

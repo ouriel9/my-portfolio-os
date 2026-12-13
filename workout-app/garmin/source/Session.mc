@@ -2109,6 +2109,13 @@ class Session {
         WatchUi.pushView(menu, new MenuDelegate(self), WatchUi.SLIDE_UP);
     }
 
+    // The drawn menu (Menus.mc: Modal) opened: what its set rows are about, recorded as openMenu
+    // records it, so menuAction checks "Set N already done" and "Cancel set N" the same way.
+    function menuOpened() as Void {
+        _menuPh = phase;
+        _menuSk = stepKey;
+    }
+
     // `fmt` with its "#" replaced by the set number. A set the watch only guessed (0: a start
     // on the rest guessed after a done) has no number: the "#" goes with one space next to it,
     // "Cancel set" and "Set done", never "set 0".

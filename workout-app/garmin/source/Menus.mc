@@ -14,10 +14,9 @@ import Toybox.WatchUi;
 //   KEYS     the key map from the menu: any key closes it.
 // Each closes itself after 10 s without a key.
 //
-// Everything acts through Session's public functions. "Set N already done" needs Session's
-// own record of the open menu (menuAction checks the phase and set it was opened on), which
-// only Session.openMenu sets; until Session takes a one-line hook for the drawn menu, that
-// row answers "Not now" (see alreadyDone).
+// Everything acts through Session's public functions. "Set N already done" and "Cancel set N"
+// go through Session.menuAction, as from the system menu: it checks them against the phase and
+// set the menu opened on (Session.menuOpened records them) and sends a v4 phone the right undo.
 module Modal {
     const NONE = 0;
     const MENU = 1;
@@ -58,6 +57,7 @@ module Modal {
         ph = _s.phase;
         sk = _s.stepKey;
         setNo = _s.setNo;
+        _s.menuOpened();
         mode = MENU;
         openedAt = now;
         keyAt = now;
@@ -173,26 +173,21 @@ module Modal {
         } else if (id == MenuModel.I_EXIT || id == MenuModel.I_EXIT_ON) {
             close();
             _s.leave(); // tells the phone first, then exits
-        } else if (id == MenuModel.I_UNDO || id == MenuModel.I_UNDO_HOLD || id == MenuModel.I_CANCEL_SET) {
+        } else if (id == MenuModel.I_UNDO || id == MenuModel.I_UNDO_HOLD) {
             close();
-            _s.undo(); // in a set the newest change on the phone is its start: Cancel set
+            _s.undo();
+        } else if (id == MenuModel.I_ALREADY_DONE || id == MenuModel.I_CANCEL_SET) {
+            close();
+            _s.menuAction(id); // a v4 phone's Cancel set is undo "s", not Undo last set's "l"
         } else if (id == MenuModel.I_END_REST) {
             close();
             _s.endRest();
         } else if (id == MenuModel.I_PAUSE || id == MenuModel.I_RESUME) {
             close();
             _s.togglePause();
-        } else if (id == MenuModel.I_ALREADY_DONE) {
-            close();
-            alreadyDone(_s);
         } else {
             close();
         }
-    }
-
-    // "Set N already done": Session logs it only for the menu it opened itself.
-    function alreadyDone(_s as Session) as Void {
-        _s.menuAction(MenuModel.I_ALREADY_DONE); // W2b: menuOpened (Session must record ph / sk when the drawn menu opens)
     }
 
     // A row is chosen only while the state still offers it, and a row about a set only while
