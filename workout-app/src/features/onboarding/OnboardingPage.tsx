@@ -333,6 +333,7 @@ function ProgramOptions({ value, onChange }: { value: ProgramChoice; onChange: (
   const locale = useLocale()
   // Build each template once per language for the preview (build() mints ids).
   const built = useMemo(() => new Map(TEMPLATES.map((tpl) => [tpl.id, tpl.build(locale)])), [locale])
+  const [namesOpen, setNamesOpen] = useState(false)
   return (
     <Options label={t.programTitle}>
       {TEMPLATES.map((tpl) => {
@@ -349,22 +350,30 @@ function ProgramOptions({ value, onChange }: { value: ProgramChoice; onChange: (
           >
             <div className="flex flex-col gap-4 px-4 pb-4">
               <p className="text-body text-ink-2">{tpl.description[locale]}</p>
+              {/* Each workout as its focus and a count; the names wait behind one expander (V3-WORKOUT-UX §3.16). */}
               {p.workouts.map((w, i) => (
                 <div key={w.id} className="flex gap-3">
                   <DayTag index={i} label={w.name} size="md" className="mt-0.5" />
                   <div className="flex min-w-0 flex-col">
                     <span className="text-label text-ink">{w.focus}</span>
-                    <span className="text-caption text-ink-2">
-                      {w.exercises.map((e, i) => (
-                        <Fragment key={e.id}>
-                          {i > 0 && ' · '}
-                          <BidiText text={getBuiltinExercise(e.exerciseId)?.name[locale] ?? e.exerciseId} />
-                        </Fragment>
-                      ))}
-                    </span>
+                    {namesOpen ? (
+                      <span className="text-caption text-ink-2">
+                        {w.exercises.map((e, i) => (
+                          <Fragment key={e.id}>
+                            {i > 0 && ' · '}
+                            <BidiText text={getBuiltinExercise(e.exerciseId)?.name[locale] ?? e.exerciseId} />
+                          </Fragment>
+                        ))}
+                      </span>
+                    ) : (
+                      <span className="text-caption text-ink-2">{t.exercises(w.exercises.length)}</span>
+                    )}
                   </div>
                 </div>
               ))}
+              <Button variant="ghost" size="md" aria-expanded={namesOpen} className="-ms-3 -mt-2 self-start" onClick={() => setNamesOpen((o) => !o)}>
+                {namesOpen ? t.hideExercises : t.showExercises}
+              </Button>
             </div>
           </Option>
         )
