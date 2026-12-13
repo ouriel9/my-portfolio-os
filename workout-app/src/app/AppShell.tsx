@@ -5,7 +5,8 @@
  * Pages render inside <main>; they start with <PageHeader> (which owns the top
  * safe area) and need no bottom padding: <main> already clears the bottom chrome
  * via `pb-shell` (the chrome height is measured into --shell-bottom).
- * The tab bar is hidden on /workout*, /focus*, /onboarding, /dev/* and (v3) /activity/*.
+ * The tab bar is hidden on /workout*, /focus*, /onboarding, /dev/* and (v3) /activity/*, but
+ * shown on the workout summary (/workout/summary/:id), which has no "Done": back or a tab leaves it.
  *
  * Android: while a workout is open OUTSIDE focus mode (the full log, any tab), <FocusNativeSync>
  * keeps the native session (ongoing notification, music buttons, watch) in step with it and
@@ -30,12 +31,14 @@ import { BarbellIcon, BookOpenTextIcon, ChartLineUpIcon, ClockCounterClockwiseIc
 import { m, spring } from '@/ui/motion'
 import { ActiveWorkoutBar } from './ActiveWorkoutBar'
 import { initAndroidBack } from './backButton'
-import { isPopNavigation, trackNavigation } from './navigation'
+import { goBack, isPopNavigation, trackNavigation } from './navigation'
 import { routes } from './routes'
 import { shellStrings } from './strings'
 
 // v3: the activity log form and the live stopwatch (/activity/*) have their own bottom action.
-const HIDE_CHROME = /^\/(workout|focus|onboarding|dev|activity)(\/|$)/
+// The workout summary keeps the tabs: it has nothing to confirm, a tab (or back) leaves it.
+const HIDE_CHROME = /^\/(workout(?!\/summary\/)|focus|onboarding|dev|activity)(\/|$)/
+const isSummary = (path: string) => path.startsWith('/workout/summary/')
 
 /** Native only, loaded on first use (the focus controller, not the 3D code). */
 const FocusNativeSync = lazy(() => import('@/features/focus/FocusNativeSync').then((m) => ({ default: m.FocusNativeSync })))
@@ -178,12 +181,18 @@ export function TabBar({ location }: { location: string }) {
               <Link
                 href={tab.path}
                 // Switching between root tabs replaces history (Android back goes to Train, not through tabs).
-                replace={isRootTab(location)}
+                // The workout summary is left behind too: it replaced /workout and is never returned to.
+                replace={isRootTab(location) || isSummary(location)}
                 aria-current={isActive ? 'page' : undefined}
                 onClick={(e) => {
                   if (location === tab.path) {
                     e.preventDefault()
                     window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+                  } else if (tab.path === '/' && isSummary(location)) {
+                    // Train from the summary = back to the Train entry the workout was started from.
+                    e.preventDefault()
+                    select()
+                    goBack('/')
                   } else select()
                 }}
                 className={cn(
