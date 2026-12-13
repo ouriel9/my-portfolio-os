@@ -71,11 +71,18 @@ test('Demo opens the viewer in a sheet, closing it returns to the same set and t
   expect(before - after).toBeLessThanOrEqual(15)
 })
 
-test('the viewer is also at the top of the details', async ({ page }) => {
+test('the viewer is also at the top of the details (one tap opens it); Sets and Previous sessions are open', async ({ page }) => {
   await startFocus(page)
   await page.locator('[data-utility="details"]').click()
   await expect(page).toHaveURL(/#\/focus\/details$/)
   const details = page.locator('[data-focus-details]')
+  const row = (name: string) => details.getByRole('button', { name, exact: true })
+  // The accordion: the sets and the last sessions open, the rest closed.
+  await expect(row('סטים')).toHaveAttribute('aria-expanded', 'true')
+  await expect(row('אימונים קודמים')).toHaveAttribute('aria-expanded', 'true')
+  for (const name of ['הדגמה', 'טכניקה', 'כיוון והתמקמות', 'הערות']) await expect(row(name)).toHaveAttribute('aria-expanded', 'false')
+  await expect(details.locator('canvas')).toHaveCount(0)
+  await row('הדגמה').click()
   const viewer = details.locator('[data-focus-details-demo]')
   await expect(viewer.locator('[data-anatomy] canvas')).toBeVisible()
   // It comes before the technique cues and the setup card.
@@ -110,6 +117,7 @@ test('the sheet and the details open on the whole figure (Clay) whatever mode th
   // The viewer in the details: the same.
   await page.locator('[data-utility="details"]').click()
   await expect(page).toHaveURL(/#\/focus\/details$/)
+  await page.getByRole('button', { name: 'הדגמה', exact: true }).click()
   const viewer = page.locator('[data-focus-details-demo]')
   await expect(viewer.locator('[data-anatomy] canvas')).toBeVisible()
   await expect(modes(viewer).getByRole('button', { name: 'חימר', exact: true })).toHaveAttribute('aria-pressed', 'true')
@@ -118,6 +126,7 @@ test('the sheet and the details open on the whole figure (Clay) whatever mode th
   // The exercise page still opens on what the device remembers.
   await page.goto('./#/exercises/barbell-bench-press')
   await expect(page.getByRole('heading', { level: 1, name: BENCH })).toBeVisible()
+  await page.getByRole('button', { name: 'הדגמה', exact: true }).click()
   await expect(modes(page.locator('main')).getByRole('button', { name: 'מפת עבודה', exact: true })).toHaveAttribute('aria-pressed', 'true')
 })
 
