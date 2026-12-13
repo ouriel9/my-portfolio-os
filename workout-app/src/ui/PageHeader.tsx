@@ -1,6 +1,8 @@
 /**
  * PageHeader — large condensed screen title + a sticky top bar (back, actions).
- * When the large title scrolls away, the bar shows a compact title and a hairline.
+ * As soon as the large title starts under the bar, the bar shows a compact title and a hairline,
+ * and the large title fades out, so no sliver of it shows below the bar (the plates tool scrolled
+ * to its end used to show the glyphs' feet as stray marks).
  * Solid background, no blur (component-libs: no backdrop-filter on sticky headers).
  *
  *   <PageHeader title={t.nav.history} actions={<IconButton label="סינון" icon={<FunnelIcon />} />} />
@@ -56,6 +58,7 @@ export function PageHeader({
   const t = useStrings(uiStrings)
   const barRef = useRef<HTMLDivElement>(null)
   const titleRef = useRef<HTMLDivElement>(null)
+  const titleRowRef = useRef<HTMLDivElement>(null)
   const rowRef = useRef<HTMLDivElement>(null)
   const [collapsed, setCollapsed] = useState(!!compact)
   const tight = useTightRow(rowRef)
@@ -69,9 +72,9 @@ export function PageHeader({
     const check = () => {
       raf = 0
       const bar = barRef.current
-      const big = titleRef.current
+      const big = titleRowRef.current ?? titleRef.current
       if (!bar || !big) return
-      setCollapsed(big.getBoundingClientRect().bottom <= bar.getBoundingClientRect().bottom + 4)
+      setCollapsed(big.getBoundingClientRect().top < bar.getBoundingClientRect().bottom - 1)
     }
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(check)
@@ -143,7 +146,10 @@ export function PageHeader({
       {!compact && (
         <div ref={titleRef} className="px-4 pb-4 pt-1">
           {/* Large text: a leading plate takes its own line and long words break instead of overflowing. */}
-          <div className="flex flex-wrap items-center gap-3">
+          <div
+            ref={titleRowRef}
+            className={cn('flex flex-wrap items-center gap-3 transition-opacity duration-moderate', collapsed && 'opacity-0')}
+          >
             {leading}
             <h1 className="min-w-0 text-screen-title font-condensed text-ink [overflow-wrap:anywhere]">{title}</h1>
           </div>
