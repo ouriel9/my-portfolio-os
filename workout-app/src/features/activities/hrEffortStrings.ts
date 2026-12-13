@@ -34,6 +34,8 @@ export const hrEffortStrings = defineStrings({
     // Why there is no heart-rate effort.
     missing: {
       'no-hr': 'This entry has no heart rate.',
+      /** An average and a maximum without the readings over time (a typed or summary-only entry). */
+      'avg-only': 'Only an average and a maximum here, no readings over time to work out the effort from.',
       'too-short': 'Less than 10 minutes of heart rate.',
       gaps: 'Heart rate is missing for more than half of the time.',
       'no-max': 'Needs a maximum heart rate or a birth year in the profile.',
@@ -113,6 +115,7 @@ export const hrEffortStrings = defineStrings({
     howRule: 'העומס השבועי סופר את הדירוג לפי תחושה כשיש, ואחרת את המאמץ לפי דופק.',
     missing: {
       'no-hr': 'אין דופק ברשומה הזו.',
+      'avg-only': 'יש כאן רק ממוצע ומרבי, בלי דופק לאורך הזמן, ולכן אין ממה לחשב מאמץ.',
       'too-short': 'פחות מ־10 דקות של דופק.',
       gaps: 'חסר דופק ביותר ממחצית הזמן.',
       'no-max': 'צריך דופק מרבי או שנת לידה בפרופיל.',

@@ -64,3 +64,49 @@ export function median(values: readonly number[]): number | null {
   const mid = s.length >> 1
   return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2
 }
+
+/** What "Repeat last" fills in: the newest finished stand-alone entry (a linked warm-up is part of its workout). */
+export interface RepeatLast {
+  type: ActivityTypeId
+  label: string | null
+  variant: 'singles' | 'doubles' | null
+  mode: 'match' | 'practice' | null
+  intensity: Activity['intensity'] | null
+  durationSec: number | null
+}
+
+export function lastRepeatable(
+  activities: ReadonlyArray<Pick<Activity, 'type' | 'label' | 'variant' | 'mode' | 'intensity' | 'startedAt' | 'endedAt' | 'durationSec' | 'sessionId'>>,
+): RepeatLast | null {
+  const a = newestFirst(activities).find((x) => x.endedAt != null && !x.sessionId)
+  if (!a) return null
+  const type = activityTypeOf(a)
+  return {
+    type,
+    label: type === 'other' ? a.label?.trim() || null : null,
+    variant: a.variant === 'singles' || a.variant === 'doubles' ? a.variant : null,
+    mode: a.mode === 'match' || a.mode === 'practice' ? a.mode : null,
+    intensity: a.intensity ?? null,
+    durationSec: a.durationSec >= MIN_ACTIVITY_SEC ? Math.round(a.durationSec / 60) * 60 : null,
+  }
+}
+
+/** Typical lengths per type (seconds): a match or a class runs in hours, a run in half hours, a rope set in minutes. */
+export function durationPresets(type: ActivityTypeId): readonly number[] {
+  if (type === 'run') return [1800, 2700, 3600]
+  if (type === 'treadmill') return [1200, 1800, 2700]
+  if (type === 'jump-rope') return [300, 600, 900]
+  return [3600, 5400, 7200]
+}
+
+/**
+ * The log form's duration chips: the type's last duration first, then its presets (tennis:
+ * 1:00 · 1:30 · 2:00), no repeats. Whole minutes.
+ */
+export function durationChips(last: number | null | undefined, presets: readonly number[]): number[] {
+  const out: number[] = []
+  const lastMin = last != null && last >= MIN_ACTIVITY_SEC ? Math.round(last / 60) * 60 : null
+  if (lastMin) out.push(lastMin)
+  for (const p of presets) if (!out.includes(p)) out.push(p)
+  return out
+}

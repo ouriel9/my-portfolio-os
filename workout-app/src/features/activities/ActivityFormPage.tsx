@@ -1,8 +1,9 @@
 /**
  * Log activity (V3-SPEC §6.1, §10.1 row 3): /activity/new/:type[/:sessionId], /activity/edit/:id
  * and /activity/end/:id (the live stopwatch ended, prefilled).
- *  - the type block first (TypeFields), then When · Heart rate · Calories · Session effort ·
- *    Notes · Part of today's workout;
+ *  - the type block first (TypeFields, with one-tap duration chips on a new entry), then When,
+ *    then "More details" (Heart rate · Calories · Session effort · Notes; closed on a new entry,
+ *    V3-WORKOUT-UX §3.16) and Part of today's workout;
  *  - the calorie line updates as the form fills ("≈ 555 קק״ל · לפי קצב") and opens the
  *    calorie sheet;
  *  - Save is sticky at the bottom. Blocking errors show on Save and focus the first one; soft
@@ -30,6 +31,7 @@ import { EmptyScreen } from '@/features/progress/components/EmptyScreen'
 import { Interp } from '@/features/programs/components/Interp'
 import { Button } from '@/ui/Button'
 import { CalendarBlankIcon, HeartbeatIcon, InfoIcon, WatchIcon } from '@/ui/icons'
+import { Collapsible } from '@/ui/Collapsible'
 import { PageHeader } from '@/ui/PageHeader'
 import { SkeletonGroup, SkeletonText } from '@/ui/Skeleton'
 import { Switch } from '@/ui/Switch'
@@ -44,7 +46,8 @@ import { useActivity, useEnergyContext, useLinkableSession, useLiveActivity, use
 import { checkDraft, clampEndToNow, draftDurationSec, draftEnergy, draftFromActivity, draftValues, keepTennisDetail, newDraft, setStart, withoutDeviceFields, type ActivityDraft } from './lib/draft'
 import { canEndAt, END_AGO_MIN, endDraft, setLiveEnd } from './lib/live'
 import type { ActivityIssue } from './lib/validate'
-import { clearPending, peekPendingEnd, peekPendingLabel } from './pending'
+import { clearPending, peekPendingEnd, peekPendingLabel, peekPendingRepeat } from './pending'
+import { durationChips, durationPresets, recentDurations } from './lib/recent'
 import { activityStrings } from './strings'
 
 type FormMode = 'new' | 'edit' | 'end'
@@ -114,6 +117,7 @@ export default function ActivityFormPage() {
         recent: recent ?? [],
         label: newType === 'other' ? (peekPendingLabel() ?? undefined) : undefined,
         sessionId: linkTo,
+        repeat: peekPendingRepeat(newType),
       })
     }
     const a = activity!
@@ -133,6 +137,7 @@ export default function ActivityFormPage() {
       linkable={linkable ?? null}
       liveState={liveState}
       endChip={pendingEnd == null ? 0 : null}
+      chips={mode === 'new' ? durationChips(recentDurations(recent ?? [], activityTypeOf({ type: newType }), 1)[0], durationPresets(activityTypeOf({ type: newType }))) : undefined}
     />
   )
 }
@@ -144,6 +149,7 @@ function ActivityForm({
   linkable,
   liveState,
   endChip: initialEndChip,
+  chips,
 }: {
   mode: FormMode
   init: () => ActivityDraft
@@ -153,6 +159,8 @@ function ActivityForm({
   liveState?: LiveActivityState
   /** End mode: the chip picked when the form opens (minutes before now), null for none. */
   endChip?: number | null
+  /** A new entry: the duration chips. */
+  chips?: readonly number[]
 }) {
   const t = useStrings(activityStrings)
   const hs = useStrings(historyStrings)
@@ -166,6 +174,13 @@ function ActivityForm({
   const [saving, setSaving] = useState(false)
   const [sheet, setSheet] = useState<'when' | 'kcal' | null>(null)
   const [hrOpen, setHrOpen] = useState(() => d.hrAvg != null || d.hrMax != null)
+  // "More details" opens by itself on an entry that already has any of them (edit, end), and on
+  // an imported or watch entry, whose heart rate and calories come from the device.
+  const [moreOpen, setMoreOpen] = useState(
+    () =>
+      mode !== 'new' &&
+      ((!!base && (isImported(base) || !!base.tennis?.watch)) || d.hrAvg != null || d.hrMax != null || d.kcal != null || d.effort != null || !!d.notes.trim()),
+  )
   // The speed unit is per entry (the treadmill switch); it starts at the setting.
   const [speedUnit, setSpeedUnit] = useState(settings.treadmillSpeedUnit)
   const [endChip, setEndChip] = useState<number | null>(initialEndChip ?? null)
@@ -266,6 +281,7 @@ function ActivityForm({
           distanceUnit={settings.distanceUnit}
           speedUnit={speedUnit}
           onSpeedUnitChange={setSpeedUnit}
+          durationChips={chips}
         />
 
         <FieldBlock label={t.when}>
@@ -302,66 +318,79 @@ function ActivityForm({
           </FieldBlock>
         )}
 
-        {hrOpen ? (
-          <FieldBlock label={`${t.heartRate} · ${t.bpm}`}>
-            <div className="grid grid-cols-2 gap-3">
-              <NumberField label={t.hrAvg} size="md" integer max={260} value={d.hrAvg} onChange={(v) => update((x) => ({ ...x, hrAvg: v }))} readOnly={locked} />
-              <NumberField label={t.hrMax} size="md" integer max={260} value={d.hrMax} onChange={(v) => update((x) => ({ ...x, hrMax: v }))} readOnly={locked} />
-            </div>
-            {hrWarning('hrAvg') && <WarningLine>{hrWarning('hrAvg')}</WarningLine>}
-            {!hrWarning('hrAvg') && hrWarning('hrMax') && <WarningLine>{hrWarning('hrMax')}</WarningLine>}
-          </FieldBlock>
-        ) : locked ? null : (
-          <Button variant="secondary" icon={<HeartbeatIcon />} onClick={() => setHrOpen(true)} className="self-start">
-            {t.addHeartRate}
-          </Button>
-        )}
+      </div>
 
-        <FieldBlock label={t.calories}>
-          {head ? (
-            <button
-              type="button"
-              onClick={() => setSheet('kcal')}
-              aria-label={`${t.estimateOpen}: ${head.method === 'typed' || head.method === 'device' ? '' : '≈ '}${Math.round(head.kcal)} ${t.kcal}, ${methodLabel(head)}`}
-              className="press flex min-h-14 items-center gap-3 rounded-md bg-tonal px-4 text-start outline-offset-2 active:bg-press"
-            >
-              <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2">
-                <KcalValue e={head} className="text-title font-normal text-ink" />
-                <span className="text-body text-ink-2">· {methodLabel(head)}</span>
-              </span>
-              <InfoIcon aria-hidden size={20} className="shrink-0 text-ink-2" />
-            </button>
-          ) : (
-            <p className="flex min-h-14 items-center rounded-md bg-tonal px-4 text-body text-ink-2">{t.kcalPending}</p>
+      <Collapsible
+        className="mt-6 border-t"
+        title={t.moreDetails}
+        summary={t.moreDetailsSummary}
+        open={moreOpen}
+        onOpenChange={setMoreOpen}
+        lazy={false}
+        panelClassName="flex flex-col gap-6 px-4 pb-6 pt-2"
+      >
+          {hrOpen ? (
+            <FieldBlock label={`${t.heartRate} · ${t.bpm}`}>
+              <div className="grid grid-cols-2 gap-3">
+                <NumberField label={t.hrAvg} size="md" integer max={260} value={d.hrAvg} onChange={(v) => update((x) => ({ ...x, hrAvg: v }))} readOnly={locked} />
+                <NumberField label={t.hrMax} size="md" integer max={260} value={d.hrMax} onChange={(v) => update((x) => ({ ...x, hrMax: v }))} readOnly={locked} />
+              </div>
+              {hrWarning('hrAvg') && <WarningLine>{hrWarning('hrAvg')}</WarningLine>}
+              {!hrWarning('hrAvg') && hrWarning('hrMax') && <WarningLine>{hrWarning('hrMax')}</WarningLine>}
+            </FieldBlock>
+          ) : locked ? null : (
+            <Button variant="secondary" icon={<HeartbeatIcon />} onClick={() => setHrOpen(true)} className="self-start">
+              {t.addHeartRate}
+            </Button>
           )}
-        </FieldBlock>
-        <NumberField
-          label={t.kcalTyped}
-          size="md"
-          integer
-          max={5000}
-          value={d.kcal}
-          onChange={(v) => update((x) => ({ ...x, kcal: v }))}
-          unit={t.kcal}
-          hint={t.kcalTypedHint}
-          readOnly={locked}
-        />
 
-        <FieldBlock
-          label={t.effort}
-          trailing={
-            d.effort != null ? (
-              <Button variant="ghost" size="md" onClick={() => update((x) => ({ ...x, effort: null }))} className="-my-2 -me-3">
-                {t.effortClear}
-              </Button>
-            ) : undefined
-          }
-        >
-          <EffortScale value={d.effort} onChange={(v) => update((x) => ({ ...x, effort: v }))} label={t.effort} />
-        </FieldBlock>
+          <FieldBlock label={t.calories}>
+            {head ? (
+              <button
+                type="button"
+                onClick={() => setSheet('kcal')}
+                aria-label={`${t.estimateOpen}: ${head.method === 'typed' || head.method === 'device' ? '' : '≈ '}${Math.round(head.kcal)} ${t.kcal}, ${methodLabel(head)}`}
+                className="press flex min-h-14 items-center gap-3 rounded-md bg-tonal px-4 text-start outline-offset-2 active:bg-press"
+              >
+                <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2">
+                  <KcalValue e={head} className="text-title font-normal text-ink" />
+                  <span className="text-body text-ink-2">· {methodLabel(head)}</span>
+                </span>
+                <InfoIcon aria-hidden size={20} className="shrink-0 text-ink-2" />
+              </button>
+            ) : (
+              <p className="flex min-h-14 items-center rounded-md bg-tonal px-4 text-body text-ink-2">{t.kcalPending}</p>
+            )}
+          </FieldBlock>
+          <NumberField
+            label={t.kcalTyped}
+            size="md"
+            integer
+            max={5000}
+            value={d.kcal}
+            onChange={(v) => update((x) => ({ ...x, kcal: v }))}
+            unit={t.kcal}
+            hint={t.kcalTypedHint}
+            readOnly={locked}
+          />
 
-        <TextArea label={t.notes} value={d.notes} placeholder={t.notesPlaceholder} dir="auto" maxLength={1000} onValueChange={(v) => update((x) => ({ ...x, notes: v }))} />
+          <FieldBlock
+            label={t.effort}
+            trailing={
+              d.effort != null ? (
+                <Button variant="ghost" size="md" onClick={() => update((x) => ({ ...x, effort: null }))} className="-my-2 -me-3">
+                  {t.effortClear}
+                </Button>
+              ) : undefined
+            }
+          >
+            <EffortScale value={d.effort} onChange={(v) => update((x) => ({ ...x, effort: v }))} label={t.effort} />
+          </FieldBlock>
 
+          <TextArea label={t.notes} value={d.notes} placeholder={t.notesPlaceholder} dir="auto" maxLength={1000} onValueChange={(v) => update((x) => ({ ...x, notes: v }))} />
+      </Collapsible>
+
+      <div className="flex flex-col gap-6 px-4 pt-4 empty:hidden">
         {session && (
           <label className="flex min-h-14 items-center justify-between gap-4 py-2">
             <span className="flex min-w-0 flex-col gap-0.5">

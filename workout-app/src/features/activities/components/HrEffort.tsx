@@ -98,6 +98,8 @@ export function EffortGroup({ activity: a, hr, className }: { activity: Activity
   const ok = hr?.status === 'ok' ? hr : null
   const missing = hr?.status === 'none' ? hr.reason : hr == null && tennis ? 'no-hr' : null
   const fixable = missing === 'no-max' || (tennis && missing === 'no-hr')
+  // An entry with an average (typed, or a summary-only import) has heart rate, just not over time.
+  const missingText = missing === 'no-hr' && (a.hrAvg != null || a.hrMax != null) ? t.missing['avg-only'] : missing ? t.missing[missing] : undefined
 
   // The rating by feel as it was given: its word only on an anchor, like the rating chips (§6.4).
   const feelWord = feel != null ? effortWord(feel, locale) : null
@@ -131,7 +133,7 @@ export function EffortGroup({ activity: a, hr, className }: { activity: Activity
               </p>
             </li>
           ) : (
-            <ListRow size="md" label={t.hrEffort} description={missing ? t.missing[missing] : undefined} detail={<Num value={null} />} />
+            <ListRow size="md" label={t.hrEffort} description={missingText} detail={<Num value={null} />} />
           ))}
         <ListRow size="md" label={withHr ? t.byFeel : t.title} detail={feelDetail} />
         {counted?.load != null && (

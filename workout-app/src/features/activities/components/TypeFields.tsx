@@ -22,7 +22,9 @@ import { PlusIcon, XIcon } from '@/ui/icons'
 import { SegmentedControl } from '@/ui/SegmentedControl'
 import { Switch } from '@/ui/Switch'
 import { TextField } from '@/ui/TextField'
-import { paceFromUnit, paceInUnit } from '../format'
+import { ActivityDuration, paceFromUnit, paceInUnit } from '../format'
+import { select } from '@/native/haptics'
+import { cn } from '@/ui/cn'
 import {
   addDraftSegment,
   removeDraftSegment,
@@ -49,6 +51,8 @@ export interface TypeFieldsProps {
   onSpeedUnitChange: (u: SpeedUnit) => void
   /** An imported activity: the device's fields (time, distance, pace, elevation, segments) are shown, not editable (§7.5 rule 3). */
   locked?: boolean
+  /** A new entry: one-tap durations under the duration field (the type's last one, then its presets). */
+  durationChips?: readonly number[]
 }
 
 /** The duration's parts per type: seconds where a pace depends on them. */
@@ -76,13 +80,13 @@ function useParts() {
   return { h: t.hours, m: t.minutes, s: t.seconds } as const
 }
 
-function DurationInput({ d, update, errors, warnings, message, label, locked }: TypeFieldsProps & { label?: string }) {
+function DurationInput({ d, update, errors, warnings, message, label, locked, durationChips }: TypeFieldsProps & { label?: string }) {
   const t = useStrings(activityStrings)
   const parts = useParts()
   const err = firstOf(errors, 'duration')
   const warn = firstOf(warnings, 'duration')
   const segs = d.segments.length > 1
-  return (
+  const field = (
     <ClockField
       label={label ?? t.duration}
       value={d.durationSec}
@@ -95,6 +99,35 @@ function DurationInput({ d, update, errors, warnings, message, label, locked }: 
       hint={segs ? t.segmentsHint : undefined}
       readOnly={locked}
     />
+  )
+  if (!durationChips?.length || locked || segs) return field
+  return (
+    <div className="flex flex-col gap-2">
+      {field}
+      {/* V3-WORKOUT-UX §3.16: the usual lengths in one tap (the field above stays typeable). */}
+      <div role="group" aria-label={t.durationChipsLabel} className="flex flex-wrap gap-2">
+        {durationChips.map((sec) => {
+          const on = d.durationSec === sec
+          return (
+            <button
+              key={sec}
+              type="button"
+              aria-pressed={on}
+              onClick={() => {
+                select()
+                update((x) => setDuration(x, sec))
+              }}
+              className={cn(
+                'press inline-flex h-11 shrink-0 items-center justify-center rounded-full px-4 text-label outline-offset-2 transition-colors duration-fast select-none',
+                on ? 'bg-primary text-on-primary' : 'bg-tonal text-ink active:bg-press',
+              )}
+            >
+              <ActivityDuration seconds={sec} />
+            </button>
+          )
+        })}
+      </div>
+    </div>
   )
 }
 
@@ -125,18 +158,11 @@ function derivedRunField(d: ActivityDraft): 'distance' | 'duration' | 'pace' | n
   return (['distance', 'duration', 'pace'] as const).find((f) => !recent.includes(f)) ?? null
 }
 
-/** "קצב /ק״מ": half a row at 360 px, so the unit sits with the label, not after the boxes. */
+/** "קצב (דק׳ לק״מ)" / "Pace (min/km)": half a row at 360 px, so the unit sits with the label, not after the boxes. */
 function PaceLabel({ unit }: { unit: DistanceUnit }) {
   const { locale } = useL()
   const t = useStrings(activityStrings)
-  return (
-    <>
-      {t.pace}{' '}
-      <span dir="ltr" className="text-ink-3">
-        /{DISTANCE_UNIT_LABEL[unit][locale]}
-      </span>
-    </>
-  )
+  return <>{t.paceLabel(DISTANCE_UNIT_LABEL[unit][locale])}</>
 }
 
 /* ───────────────────────── Run ───────────────────────── */
