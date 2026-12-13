@@ -664,4 +664,123 @@ public class GarminLinkTest {
         // the anchors still count: a moved phase start is a change
         assertNotEquals(GarminLink.contentKey(built), GarminLink.contentKey(built, new WorkoutWatch.Anchors(1, 2, null, null, false)));
     }
+    // ---- tennis on the watch (the tennis design §5.2, §5.4) ------------------------------------------
+
+    static WorkoutWatch.Message watchMsg(Object... kv) {
+        Map<String, Object> m = new HashMap<>();
+        m.put("p", 1);
+        for (int k = 0; k < kv.length; k += 2) m.put((String) kv[k], kv[k + 1]);
+        return WorkoutWatch.parse(m);
+    }
+
+    static final String MID = "tw1765432100";
+
+    @Test
+    public void aSummaryIsAnsweredWithAForcedState() {
+        WorkoutWatch.Message t = WorkoutWatch.parse(WorkoutWatchTennisTest.summary());
+        assertTrue(t.isTennis());
+        assertEquals(GarminLink.REPLY, GarminLink.replyTo(t));
+        GarminLink.Lane lane = new GarminLink.Lane();
+        assertTrue(GarminLink.replyDue(GarminLink.REPLY, lane, lane.started, NOW));
+    }
+
+    @Test
+    public void tennisTrafficIsNotTheWatchShowingTheWorkout() {
+        assertFalse("a summary", GarminLink.showsWorkout(WorkoutWatch.parse(WorkoutWatchTennisTest.summary())));
+        assertFalse("a malformed summary", GarminLink.showsWorkout(WorkoutWatch.parse(WorkoutWatchTennisTest.with("r", 9))));
+        WorkoutWatch.Message hr = watchMsg("t", "hr", "sid", MID, "g", 1, "o", 0, "e", 1_000, "h", WorkoutWatchTennisTest.list(120));
+        assertFalse("a match's heart rate", GarminLink.showsWorkout(hr));
+        assertFalse("a match's recording", GarminLink.showsWorkout(watchMsg("t", "rec", "sid", MID, "st", "started")));
+        assertFalse(GarminLink.showsWorkout(null));
+        // a phone session's traffic, a hello and a press still do
+        assertTrue(GarminLink.showsWorkout(watchMsg("t", "hr", "sid", "aB3dE5gH7jK9", "g", 1, "o", 0, "e", 1_000, "h", WorkoutWatchTennisTest.list(120))));
+        assertTrue(GarminLink.showsWorkout(watchMsg("t", "rec", "sid", "aB3dE5gH7jK9", "st", "started")));
+        assertTrue(GarminLink.showsWorkout(watchMsg("t", "hello", "av", 4)));
+        assertTrue(GarminLink.showsWorkout(cmd("c", "start")));
+        // the bye is handled before (it clears the mark)
+        assertTrue(GarminLink.showsWorkout(watchMsg("t", "bye")));
+        // the recorder refusing the phone session because a match records (§6.2)
+        assertFalse(GarminLink.showsWorkout(watchMsg("t", "rec", "sid", "aB3dE5gH7jK9", "st", "failed", "err", "busy")));
+        assertTrue("another failure still counts", GarminLink.showsWorkout(watchMsg("t", "rec", "sid", "aB3dE5gH7jK9", "st", "failed", "err", "sensor")));
+        // any message the watch marks tn:1 (tennis on its screen), a hello too
+        assertFalse(GarminLink.showsWorkout(watchMsg("t", "hello", "av", 4, "tn", 1)));
+        assertFalse(GarminLink.showsWorkout(watchMsg("t", "cmd", "c", "start", "tn", 1)));
+        assertTrue("tn 0 or anything else is no mark", GarminLink.showsWorkout(watchMsg("t", "hello", "av", 4, "tn", 0)));
+        assertTrue(GarminLink.showsWorkout(watchMsg("t", "hello", "av", 4, "tn", "1")));
+    }
+
+    @Test
+    public void eachWatchGetsItsTkForTenMinutes() {
+        GarminLink.TennisAcks acks = new GarminLink.TennisAcks();
+        assertNull(acks.of(1L, NOW));
+        acks.put(1L, MID, 1, NOW);
+        GarminLink.TennisAck a = acks.of(1L, NOW + 1);
+        assertEquals(MID, a.mid);
+        assertEquals(1, a.v);
+        assertNull("another watch gets none", acks.of(2L, NOW + 1));
+        assertSame(a, acks.of(1L, NOW + GarminLink.TENNIS_ACK_MS - 1));
+        assertNull("after 10 minutes it is gone", acks.of(1L, NOW + GarminLink.TENNIS_ACK_MS));
+        assertNull(acks.of(1L, NOW + 1));
+        // a resend acknowledged again starts the 10 minutes again
+        acks.put(1L, MID, 1, NOW);
+        acks.put(1L, MID, 1, NOW + 9 * 60_000L);
+        assertTrue(acks.of(1L, NOW + 18 * 60_000L) != null);
+        // the newest summary on a device is the one its states carry; the other device keeps its own
+        acks.put(2L, "tw1765500000", 3, NOW);
+        acks.put(1L, "tw1765600000", 2, NOW + 9 * 60_000L + 1);
+        assertEquals("tw1765600000", acks.of(1L, NOW + 9 * 60_000L + 2).mid);
+        assertEquals("tw1765500000", acks.of(2L, NOW + 9 * 60_000L + 2).mid);
+        assertEquals(3, acks.of(2L, NOW + 9 * 60_000L + 2).v);
+    }
+
+    @Test
+    public void tkRidesOnTheStateWithTheMatchsHeartRateAck() {
+        Map<String, Object> idle = GarminLink.outgoing(WorkoutWatch.idle(NOW, 3), null, NOW);
+        GarminLink.TennisAck tk = new GarminLink.TennisAck(MID, 2, NOW);
+        Map<String, Object> sent = GarminLink.withTennisAck(new java.util.LinkedHashMap<>(idle), tk, new int[] {1, 540});
+        assertEquals(java.util.Arrays.asList(MID, 2, 1, 540), sent.get("tk"));
+        assertEquals("the rest of the state is as it was", "idle", sent.get("ph"));
+        Map<String, Object> none = GarminLink.withTennisAck(new java.util.LinkedHashMap<>(idle), tk, null);
+        assertEquals("nothing stored: -1, -1", java.util.Arrays.asList(MID, 2, -1, -1), none.get("tk"));
+        Map<String, Object> plain = new java.util.LinkedHashMap<>(idle);
+        assertSame(plain, GarminLink.withTennisAck(plain, null, new int[] {1, 2}));
+        assertFalse(plain.containsKey("tk"));
+        assertNull(GarminLink.withTennisAck(null, tk, null));
+        // a watch below sync level 4 gets it too (the tennis watch app reads it; an older one ignores it)
+        Map<String, Object> v3 = GarminLink.withTennisAck(GarminLink.outgoing(WorkoutWatch.idle(NOW, 3), null, null, 3, NOW), tk, null);
+        assertTrue(v3.containsKey("tk"));
+        assertFalse(v3.containsKey("cy"));
+    }
+
+    @Test
+    public void tkCountsAsContentByItsMatchAndRevision() {
+        Map<String, Object> idle = GarminLink.outgoing(WorkoutWatch.idle(NOW, 3), null, NOW);
+        String plain = GarminLink.contentKey(idle);
+        String k1 = GarminLink.contentKey(GarminLink.withTennisAck(new java.util.LinkedHashMap<>(idle), new GarminLink.TennisAck(MID, 1, NOW), null));
+        assertNotEquals("an idle state equal to the last one delivered is news with a tk", plain, k1);
+        String k1hr = GarminLink.contentKey(GarminLink.withTennisAck(new java.util.LinkedHashMap<>(idle), new GarminLink.TennisAck(MID, 1, NOW), new int[] {1, 300}));
+        assertEquals("its heart-rate ack rides along", k1, k1hr);
+        String k2 = GarminLink.contentKey(GarminLink.withTennisAck(new java.util.LinkedHashMap<>(idle), new GarminLink.TennisAck(MID, 2, NOW), null));
+        assertNotEquals("a new revision is news", k1, k2);
+        String other = GarminLink.contentKey(GarminLink.withTennisAck(new java.util.LinkedHashMap<>(idle), new GarminLink.TennisAck("tw1765500000", 1, NOW), null));
+        assertNotEquals("another match is news", k1, other);
+        assertFalse(GarminLink.CLOCK_KEYS.contains("tk"));
+        // on the lane: the idle state was delivered; the same idle with tk goes without forcing,
+        // the same tk again does not, and its end (after 10 minutes) goes again
+        GarminLink.Lane lane = new GarminLink.Lane();
+        lane.begin(1, plain, false, 1_000L);
+        lane.end(1, true, 2_000L);
+        assertFalse(lane.want(plain, false));
+        assertTrue(lane.want(k1, false));
+        lane.begin(2, k1, false, 3_000L);
+        lane.end(2, true, 4_000L);
+        assertFalse("a repeated tk is no change", lane.want(k1hr, false));
+        assertTrue(lane.want(plain, false));
+        // a malformed tk value (never built here) still makes a key
+        Map<String, Object> odd = new java.util.LinkedHashMap<>(idle);
+        odd.put("tk", "x");
+        assertNotEquals(plain, GarminLink.contentKey(odd));
+        odd.put("tk", new ArrayList<>(java.util.Collections.singletonList(MID)));
+        assertNotEquals(plain, GarminLink.contentKey(odd));
+    }
 }

@@ -31,7 +31,8 @@ function useLastImportedTennis(): { startedAt: number; hasHr: boolean } | null |
     const last = await db.activities
       .orderBy('startedAt')
       .reverse()
-      .filter((a) => a.type === 'tennis' && a.endedAt != null && (a.source === 'health-connect' || a.source === 'fit'))
+      // Tennis on the watch (design §5.7): a Spotter match counts too; its heart rate arrives live or with the import.
+      .filter((a) => a.type === 'tennis' && a.endedAt != null && (a.source === 'health-connect' || a.source === 'fit' || !!a.tennis?.watch))
       .first()
     if (!last) return null
     return { startedAt: last.startedAt, hasHr: (await db.heartRate.where('ownerId').equals(last.id).count()) > 0 }

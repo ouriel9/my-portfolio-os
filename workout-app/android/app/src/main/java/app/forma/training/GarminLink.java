@@ -44,7 +44,12 @@ import java.util.concurrent.ConcurrentHashMap;
  *   <li>sync v4 (D38, the sync design §5): a watch at level 4 ({@code av} 4, or any message with
  *       {@code ws}) sends its presses as one acknowledged batch ({@code cs}), which
  *       WorkoutSession.pressWatchBatch applies; each send to it carries the sync keys
- *       ({@link #outgoing}), and an older watch gets the state without them.</li>
+ *       ({@link #outgoing}), and an older watch gets the state without them;</li>
+ *   <li>tennis on the watch (the tennis design §5.2, §5.4): a match summary ({t:'tennis'}) goes to
+ *       TennisStore and JS hears 'tennis'; the watch that sent it gets {@code tk} [mid, v, hg, hn]
+ *       on a forced reply and on every state sent to it for {@link #TENNIS_ACK_MS}
+ *       ({@link TennisAcks}). Tennis traffic does not count as the watch app showing the workout
+ *       ({@link #showsWorkout}).</li>
  * </ul>
  * Garmin Connect missing, too old, or the SDK failing in any way only makes the status
  * 'unavailable': nothing here may break the workout. Every SDK call runs on the main thread
@@ -110,6 +115,9 @@ final class GarminLink {
     /** The watch app's feature level in its hello: 3 = one-tap map, recording and heart rate (Garmin 2b). */
     static final int WATCH_APP_V3 = 3;
 
+    /** How long a watch gets the {@code tk} of a summary on every state sent to it (the tennis design §5.2). */
+    static final long TENNIS_ACK_MS = 10L * 60_000L;
+
     private static final String PREFS = "garmin_link";
     private static final String K_OPEN_ASKED = "openAskedSid";
     private static final String K_OPEN_RESULT = "openResult";
@@ -171,6 +179,8 @@ final class GarminLink {
     /** Per device: when the unanswered app-info request was sent (elapsedRealtime). */
     private final Map<Long, Long> appInfoAskedAt = new HashMap<>();
     private final Latest latest = new Latest();
+    /** Per device: the tennis summary ack its states carry ({@code tk}). */
+    private final TennisAcks tennisAcks = new TennisAcks();
     private boolean sessionActive;
     private WorkoutWatch.Message lastCmd;
     private long lastCmdAt;
@@ -689,7 +699,8 @@ final class GarminLink {
             watchHeardAt = 0L; // the watch app is closing: the phone alerts at rest end again, at once
             return;
         }
-        watchHeardAt = SystemClock.elapsedRealtime(); // the app is open (see watchAppOpen)
+        // the app is open (see watchAppOpen), unless the message is tennis: then the watch shows the match
+        if (showsWorkout(m)) watchHeardAt = SystemClock.elapsedRealtime();
         // no device on the message (the SDK gave none) with one watch known: it is that watch (its
         // level and its ack are per device)
         if (deviceId < 0 && devices.size() == 1) deviceId = devices.keySet().iterator().next();
@@ -708,6 +719,10 @@ final class GarminLink {
                 return;
             }
             WorkoutSession.onWatchMessage(app, deviceId, m.ws, m.t0, System.currentTimeMillis());
+        }
+        if (m.isTennis()) {
+            onTennis(deviceId, m.tennis); // answered with a forced state that carries tk (answer)
+            return;
         }
         if (m.isHr() || m.isRec()) onMetrics(m); // Garmin 2b: stored for JS, the 'metrics' event
         if (m.isRec()) {
@@ -788,6 +803,93 @@ final class GarminLink {
         return true;
     }
 
+    /**
+     * Pure (GarminLinkTest): the message counts as the watch app showing the phone workout
+     * ({@link #watchAppOpen}: the phone then leaves the rest-end alert to the watch). Not a tennis
+     * summary, nor the heart rate or recording of a match ({@code tw…}): during a match the watch
+     * shows tennis and Session's buzzes are muted, so the phone must alert itself (the tennis
+     * design §5.4, §6.2). Nor the recorder's refusal of a phone session while a match records
+     * ({@code rec failed err:'busy'}, §6.2), nor any message marked {@code tn:1} (the watch app
+     * says tennis is on its screen).
+     */
+    static boolean showsWorkout(WorkoutWatch.Message m) {
+        if (m == null || m.isTennis() || m.tennisOnTop) return false;
+        if ((m.isHr() || m.isRec()) && WorkoutWatch.isTennisSid(m.sid)) return false;
+        return !(m.isRec() && m.rec != null && "failed".equals(m.rec.st) && WorkoutWatch.ERR_BUSY.equals(m.rec.err));
+    }
+
+    /**
+     * A match summary: stored (TennisStore), JS told ('tennis') when it is new, and the watch that
+     * sent it ({@code deviceId}; every known watch when the SDK named none) gets its {@code tk} from
+     * now on for {@link #TENNIS_ACK_MS}. A summary that could not be written gets none, so the watch
+     * sends it again. Main thread.
+     */
+    private void onTennis(long deviceId, WorkoutWatch.Tennis t) {
+        TennisStore.Received r = TennisStore.get(app).receive(t, System.currentTimeMillis());
+        if (r.ack) {
+            long now = SystemClock.elapsedRealtime();
+            if (deviceId >= 0) tennisAcks.put(deviceId, t.mid, r.v, now);
+            else for (Long id : devices.keySet()) tennisAcks.put(id, t.mid, r.v, now);
+        }
+        if (r.stored) WorkoutSessionPlugin.emitTennis(t.mid, t.v);
+    }
+
+    /**
+     * The tennis summary acks per device (pure, GarminLinkTest): the newest one put for a device is
+     * on every state sent to it for {@link #TENNIS_ACK_MS} after it was put. A summary the watch
+     * sends again puts it again, so a lost reply is mended by the next state (a hello's answer, the
+     * heartbeat) or by the next resend. Kept in memory: after a restart of the phone's process the
+     * watch's resend brings it back. Main thread.
+     */
+    static final class TennisAcks {
+        private final Map<Long, TennisAck> byDevice = new HashMap<>();
+
+        void put(long deviceId, String mid, int v, long now) {
+            byDevice.put(deviceId, new TennisAck(mid, v, now));
+        }
+
+        /** The ack device {@code deviceId} gets at {@code now}, or null (none, or older than {@link #TENNIS_ACK_MS}). */
+        TennisAck of(long deviceId, long now) {
+            TennisAck a = byDevice.get(deviceId);
+            if (a == null) return null;
+            if (now - a.at >= TENNIS_ACK_MS || now < a.at) {
+                byDevice.remove(deviceId);
+                return null;
+            }
+            return a;
+        }
+    }
+
+    /** One summary ack: the match, the revision acknowledged, when (elapsedRealtime). */
+    static final class TennisAck {
+        final String mid;
+        final int v;
+        final long at;
+
+        TennisAck(String mid, int v, long at) {
+            this.mid = mid;
+            this.v = v;
+            this.at = at;
+        }
+    }
+
+    /**
+     * {@code msg} with {@code tk: [mid, v, hg, hn]} (pure, GarminLinkTest): the summary ack and the
+     * heart-rate ack of the match ({@code hr}, WatchMetrics.ackFor(mid); -1, -1 when nothing is
+     * stored), so the watch drops the summary and rewinds the match's stream if the phone missed
+     * lines. {@code msg} itself when {@code tk} is null. Changes {@code msg} in place.
+     */
+    static Map<String, Object> withTennisAck(Map<String, Object> msg, TennisAck tk, int[] hr) {
+        if (msg == null || tk == null) return msg;
+        List<Object> l = new ArrayList<>(4);
+        l.add(tk.mid);
+        l.add(tk.v);
+        l.add(hr != null ? hr[0] : -1);
+        l.add(hr != null ? hr[1] : -1);
+        msg.put("tk", l);
+        return msg;
+    }
+
     /** An hr batch or a rec change: WatchMetrics stores it; JS hears it as 'metrics'. Main thread. */
     private void onMetrics(WorkoutWatch.Message m) {
         long now = System.currentTimeMillis();
@@ -855,6 +957,8 @@ final class GarminLink {
         Lane lane = laneOf(id);
         // What this device gets (its level, its ack), built now: the content key is of that message.
         Map<String, Object> msg = outgoingTo(id, latest.state, ackFor(latest.state), WorkoutSession.watchAck(app, id), levels.of(id), System.currentTimeMillis());
+        TennisAck tk = tennisAcks.of(id, SystemClock.elapsedRealtime());
+        withTennisAck(msg, tk, tk != null ? WatchMetrics.get(app).ackFor(tk.mid) : null);
         String key = contentKey(msg, WorkoutWatch.anchorsOf(latest.state));
         if (!lane.want(key, force)) return;
         if (++sends == 0) sends = 1;
@@ -993,14 +1097,17 @@ final class GarminLink {
      * The key of a message built for one device ({@link #outgoing}: no anchors of its own) with the
      * anchors {@code a} of the state it was built from. Its sync keys count: a new {@code aq},
      * {@code aw} or {@code ad} is a change for that watch (each batch's answer is forced anyway;
-     * a deferred undo that ends needs no forced push).
+     * a deferred undo that ends needs no forced push). So does a tennis {@code tk}, by its match and
+     * revision: its heart-rate ack rides along like {@code hg} / {@code hn}.
      */
     static String contentKey(Map<String, Object> state, WorkoutWatch.Anchors a) {
         if (state == null) return null;
         StringBuilder b = new StringBuilder();
         for (String k : new TreeSet<>(state.keySet())) {
             if (CLOCK_KEYS.contains(k)) continue;
-            String v = String.valueOf(state.get(k));
+            Object val = state.get(k);
+            if ("tk".equals(k) && val instanceof List && ((List<?>) val).size() >= 2) val = ((List<?>) val).subList(0, 2);
+            String v = String.valueOf(val);
             b.append(k).append('=').append(v.length()).append(':').append(v).append(';');
         }
         if (a != null) b.append('@').append(a.key());

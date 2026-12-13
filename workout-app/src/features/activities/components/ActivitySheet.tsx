@@ -5,6 +5,8 @@
  *    the last "other" labels ([act §3.3]), with the one line on concurrent training (§6.3).
  * Log and "Add cardio" open the log form (cardio linked to the live workout); Start starts the
  * phone stopwatch and opens it.
+ * Tennis on the watch (design §1.1): with Garmin on, Start → Tennis also offers Spotter's watch app,
+ * which keeps the score; it asks the watch to open Spotter and shows the two presses that start a match.
  */
 import { useState } from 'react'
 import { useLocation } from 'wouter'
@@ -14,7 +16,10 @@ import { startActivity } from '@/core/activities'
 import type { ActivityTypeId, ID } from '@/core/types'
 import { ACTIVITY_CATALOG, ACTIVITY_ORDER } from '@/data/activities'
 import { useL, useStrings } from '@/i18n'
+import { common } from '@/i18n/common'
+import { focusStrings } from '@/features/focus/strings'
 import { tap } from '@/native/haptics'
+import { getWatchMetrics, type OpenWatchStatus } from '@/native/watchMetrics'
 import { cn } from '@/ui/cn'
 import { Button } from '@/ui/Button'
 import { PersonSimpleTaiChiIcon, PlayIcon, PlusIcon, TimerIcon, WatchIcon } from '@/ui/icons'
@@ -26,6 +31,7 @@ import { activityIcon } from '../icons'
 import { lastTennisChoice, recentOtherLabels } from '../lib/recent'
 import { activityTitle } from '../lib/stats'
 import { setPendingLabel } from '../pending'
+import { askSentence } from './TennisDetail'
 import { activityStrings } from '../strings'
 
 export type ActivitySheetStep = 'menu' | 'log' | 'start' | 'cardio'
@@ -51,14 +57,27 @@ export function ActivitySheet({
   const [step, setStep] = useState<ActivitySheetStep>(initialStep)
   const [busy, setBusy] = useState(false)
   // v3 (V3-WORKOUT-UX §4.16): Start, for a type Health Connect imports: watch only (the default) or also the phone.
-  const { healthConnectImport: hc } = useSettings()
+  const { healthConnectImport: hc, garminEnabled } = useSettings()
   const [source, setSource] = useState<{ type: ActivityTypeId; label?: string } | null>(null)
+  // Tennis on the watch: Spotter's watch app keeps the score (only with the Garmin companion on).
+  const fs = useStrings(focusStrings)
+  const c = useStrings(common)
+  const garmin = garminEnabled && getWatchMetrics().available
+  const [steps, setSteps] = useState<{ status: OpenWatchStatus | null } | null>(null)
+  const hcAuto = (type: ActivityTypeId) => hc.enabled && hc.auto.includes(type)
+  const openSpotter = () => {
+    tap()
+    setSteps({ status: null })
+    void getWatchMetrics()
+      .openWatchApp()
+      .then((status) => setSteps({ status }))
+  }
 
   const pick = async (type: ActivityTypeId, label?: string, phone = false) => {
     tap()
     if (step === 'start') {
       if (busy) return
-      if (!phone && hc.enabled && hc.auto.includes(type)) {
+      if (!phone && (hcAuto(type) || (type === 'tennis' && garmin))) {
         setSource({ type, ...(label ? { label } : {}) })
         return
       }
@@ -97,28 +116,50 @@ export function ActivitySheet({
         if (!o) {
           setStep(initialStep)
           setSource(null)
+          setSteps(null)
         }
       }}
-      title={source ? ACTIVITY_CATALOG[source.type].name[locale] : title}
+      title={steps ? t.watchScoreTitle : source ? ACTIVITY_CATALOG[source.type].name[locale] : title}
       description={step === 'cardio' ? t.pickCardioHelp : undefined}
     >
-      {source ? (
+      {steps ? (
+        <div className="flex flex-col gap-4" data-watch-steps="">
+          <p className="text-body text-ink">{t.watchScoreSteps}</p>
+          <p role="status" className="min-h-[1lh] text-caption text-ink-2" data-watch-ask={steps.status ?? 'asking'}>
+            {steps.status ? askSentence(fs.watchAskStatus[steps.status]) : fs.watchAsking}
+          </p>
+          <Button size="lg" variant="secondary" block onClick={() => onOpenChange(false)}>
+            {c.done}
+          </Button>
+        </div>
+      ) : source ? (
         <div className="flex flex-col gap-4" data-start-source="">
-          <div className="flex flex-col gap-1.5">
-            <Button
-              size="lg"
-              block
-              icon={<WatchIcon weight="bold" />}
-              onClick={() => {
-                tap()
-                onOpenChange(false)
-                toast(t.watchOnlyDone)
-              }}
-            >
-              {t.watchOnly}
-            </Button>
-            <p className="text-caption text-ink-2">{t.watchOnlyHelp}</p>
-          </div>
+          {source.type === 'tennis' && garmin && (
+            <div className="flex flex-col gap-1.5">
+              <Button size="lg" block icon={<WatchIcon weight="bold" />} onClick={openSpotter} data-watch-score="">
+                {t.watchScore}
+              </Button>
+              <p className="text-caption text-ink-2">{t.watchScoreHelp}</p>
+            </div>
+          )}
+          {hcAuto(source.type) && (
+            <div className="flex flex-col gap-1.5">
+              <Button
+                size="lg"
+                variant={source.type === 'tennis' && garmin ? 'secondary' : 'primary'}
+                block
+                icon={<WatchIcon weight="bold" />}
+                onClick={() => {
+                  tap()
+                  onOpenChange(false)
+                  toast(t.watchOnlyDone)
+                }}
+              >
+                {t.watchOnly}
+              </Button>
+              <p className="text-caption text-ink-2">{t.watchOnlyHelp}</p>
+            </div>
+          )}
           <div className="flex flex-col gap-1.5">
             <Button size="lg" variant="secondary" block disabled={busy} icon={<TimerIcon weight="bold" />} onClick={() => void pick(source.type, source.label, true)}>
               {t.alsoPhone}

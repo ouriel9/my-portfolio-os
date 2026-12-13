@@ -10,12 +10,13 @@ import { LOOP_MAX_CSS, exerciseLoop, exerciseLoopBytes, exerciseLoops, hasExerci
 const HERE = import.meta.url
 const DIR = new URL('../../assets/exercise-loops/', HERE)
 interface Fs {
-  readdirSync(path: string): string[]
-  statSync(path: string): { size: number }
-  readFileSync(path: string): Uint8Array
+  readdirSync(path: URL): string[]
+  statSync(path: URL): { size: number }
+  readFileSync(path: URL): Uint8Array
 }
 const fsOnly = async () => (await import(/* @vite-ignore */ 'node:fs' as string)) as Fs
-const at = (file: string) => decodeURIComponent(new URL(file, DIR).pathname)
+// a file URL, not its pathname: on Windows the pathname is "/C:/...", which fs reads as C:\C:\...
+const at = (file: string) => new URL(file, DIR)
 /** The neutral pose the viewer falls back to: not an exercise. */
 const LIFTING = listClipIds().filter((id) => id !== 'idle-stand')
 

@@ -10,6 +10,8 @@ import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -45,6 +47,12 @@ final class WatchMetrics {
     static final int MAX_LINES = 5_000;
     /** Files nobody touched for this long are deleted when the store opens (a session JS never drained). */
     static final long STALE_FILE_MS = 30L * 24L * 60L * 60_000L;
+    /**
+     * The same for a tennis match's heart rate ({@code tw…}, the tennis design §5.6). JS leaves those
+     * lines unacknowledged while the match has no entry in the log (its summary may come later) and
+     * gives up on them after 3 days, so a match whose summary never came would otherwise sit here.
+     */
+    static final long TENNIS_STALE_MS = 7L * 24L * 60L * 60_000L;
 
     private static WatchMetrics instance;
 
@@ -321,7 +329,11 @@ final class WatchMetrics {
         return keep.size();
     }
 
-    /** dropWatchMetrics({keepSids}): deletes every session's files except these (after a backup restore, V3-SPEC §4.4). */
+    /**
+     * dropWatchMetrics({keepSids}): deletes every session's files except these (after a backup
+     * restore, V3-SPEC §4.4), and except every tennis match's ({@code tw…}): JS cannot list a match
+     * whose summary has not arrived yet, and its heart rate waits for it (the tennis design §5.5).
+     */
     synchronized int drop(Collection<String> keepSids) {
         Set<String> keep = new HashSet<>(keepSids != null ? keepSids : new ArrayList<>());
         int dropped = 0;
@@ -330,7 +342,7 @@ final class WatchMetrics {
         Set<String> sids = new HashSet<>();
         for (File f : files) {
             String sid = sidOf(f.getName());
-            if (sid != null && !keep.contains(sid)) {
+            if (sid != null && !keep.contains(sid) && !WorkoutWatch.isTennisSid(sid)) {
                 sids.add(sid);
                 if (f.delete()) dropped++;
             }
@@ -342,13 +354,13 @@ final class WatchMetrics {
         return dropped;
     }
 
-    /** Deletes the files of sessions not written for {@link #STALE_FILE_MS}. */
+    /** Deletes the files of sessions not written for {@link #STALE_FILE_MS} (a tennis match's: {@link #TENNIS_STALE_MS}). */
     synchronized void pruneStale(long now) {
         File[] files = dir.listFiles();
         if (files == null) return;
         for (File f : files) {
             String sid = sidOf(f.getName());
-            if (sid == null || now - f.lastModified() < STALE_FILE_MS) continue;
+            if (sid == null || now - f.lastModified() < staleAfter(sid)) continue;
             if (f.delete()) {
                 cache.remove(sid);
                 live.remove(sid);
@@ -357,6 +369,11 @@ final class WatchMetrics {
     }
 
     // ---- pure rules (WatchMetricsTest) ----------------------------------------------------------
+
+    /** How long the files of {@code sid} may go unwritten before {@link #pruneStale} deletes them. */
+    static long staleAfter(String sid) {
+        return WorkoutWatch.isTennisSid(sid) ? TENNIS_STALE_MS : STALE_FILE_MS;
+    }
 
     /** V3-SPEC §7.3: the anchor of a segment is min(receivedAt − e). */
     static long anchorOf(long current, long receivedAt, long e) {
@@ -498,7 +515,7 @@ final class WatchMetrics {
             tmp.delete();
             return;
         }
-        if (!tmp.renameTo(f)) tmp.delete();
+        if (!move(tmp, f)) tmp.delete();
     }
 
     private void saveMeta(String sid, Meta m) {
@@ -529,7 +546,7 @@ final class WatchMetrics {
             tmp.delete();
             return;
         }
-        if (!tmp.renameTo(f)) tmp.delete();
+        if (!move(tmp, f)) tmp.delete();
     }
 
     /** The meta file; rebuilt from the lines when it is missing or broken (process death between the two writes). Null when neither exists. */
@@ -604,6 +621,19 @@ final class WatchMetrics {
             return m;
         } catch (JSONException e) {
             return null;
+        }
+    }
+
+    /**
+     * {@code from} renamed to {@code to} in one step, replacing it: rename(2) on the phone, as
+     * File.renameTo there, but also where renameTo cannot replace a file (a Windows JVM in the tests).
+     */
+    private static boolean move(File from, File to) {
+        try {
+            Files.move(from.toPath(), to.toPath(), StandardCopyOption.ATOMIC_MOVE);
+            return true;
+        } catch (IOException | RuntimeException e) {
+            return false;
         }
     }
 }

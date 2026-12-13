@@ -6,6 +6,7 @@
  * saved and the screen closed. Renders nothing.
  */
 import { useEffect } from 'react'
+import { db } from '@/core/db'
 import { getWatchMetrics } from '@/native/watchMetrics'
 import { noteWatchRead, noteWatchUpdate } from './watchLive'
 import { createWatchDrainer, drainWatchMetrics, recentWatchSessions } from './watchSync'
@@ -28,7 +29,8 @@ export function WatchMetricsSync() {
       }),
     )
     const all = () =>
-      void recentWatchSessions()
+      void Promise.all([recentWatchSessions(), import('@/features/activities/tennisWatchDrain').then((m) => m.recentWatchTennis(db))])
+        .then(([sessions, matches]) => [...sessions, ...matches])
         .then((ids) => {
           if (alive) for (const id of ids) void drainer.now(id)
         })

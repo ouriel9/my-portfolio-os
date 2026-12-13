@@ -18,7 +18,7 @@ import type { StillSide } from './types'
 // the base is a variable so Vite does not rewrite this `new URL` into an asset URL
 const HERE = import.meta.url
 const ASSETS = new URL('../../../assets/stretch-stills/', HERE)
-type Fs = { existsSync(path: string): boolean; statSync(path: string): { size: number } }
+type Fs = { existsSync(path: URL): boolean; statSync(path: URL): { size: number } }
 const fsOnly = async () => (await import(/* @vite-ignore */ 'node:fs' as string)) as Fs
 const TEXT_ONLY = [16, 17, 27, 28, 29, 30]
 
@@ -130,7 +130,7 @@ describe('committed stretch stills', () => {
     const want = new Set(cases.map(({ def, side, k }) => `${def.slug}-${side}-${k + 1}.webp`))
     expect(new Set(STRETCH_STILL_DATA.map((e) => e.file))).toEqual(want)
     for (const e of STRETCH_STILL_DATA) {
-      const path = decodeURIComponent(new URL(e.file, ASSETS).pathname)
+      const path = new URL(e.file, ASSETS) // a file URL: its pathname is "/C:/..." on Windows
       expect(fs.existsSync(path), e.file).toBe(true)
       expect(fs.statSync(path).size, e.file).toBe(e.bytes)
       expect(e.px).toBe(640)

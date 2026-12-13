@@ -487,6 +487,25 @@ public class WorkoutSessionTest {
     }
 
     @Test
+    public void aTennisMatchsRecordingDoesNotTouchTheSession() throws Exception {
+        // the tennis design §5.4: a match's rec goes to WatchMetrics only; the session waits for its own
+        walkToDone();
+        h.watchAppOpen = true;
+        WorkoutSession.pressFromCard(null, WorkoutCopy.C_SAVE, null, "save", null, null, false, "s1");
+        h.forget();
+        for (String st : new String[] {"started", "saved", "discarded", "failed"}) WorkoutSession.onWatchRec(null, "tw1765432100", st);
+        assertEquals("the session is not saved by a match's rec", 0, h.saved);
+        assertTrue("its grace still runs", h.timers.containsKey(WorkoutSession.T_GRACE));
+        assertKept(2);
+        WorkoutSession.onWatchRec(null, "s1", "saved");
+        assertEquals(1, h.saved);
+        // after the save: the idle keys of s1 are not ended by a match's rec either
+        long until = h.prefs.getLong("idleUntil", 0L);
+        WorkoutSession.onWatchRec(null, "tw1765432100", "saved");
+        assertEquals(until, h.prefs.getLong("idleUntil", 0L));
+    }
+
+    @Test
     public void theSaveGraceEndsWithTheSavedCard() throws Exception {
         walkToDone();
         h.watchAppOpen = true;

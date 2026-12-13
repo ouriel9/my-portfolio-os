@@ -3,6 +3,8 @@
  * calories (the calorie sheet), effort and load (effort × minutes), notes, the workout it warmed up
  * for, Edit, and Delete with undo.
  * 3.1.0 (§18.3): the effort group shows the effort from heart rate next to the rating by feel.
+ * Tennis on the watch (design §5.7): the score through `ScoreText`, one row per set, points won,
+ * format, the parts it was recorded in, and the open-on-watch hint while the score is missing.
  */
 import { useMemo, useState, type ReactNode } from 'react'
 import { useLocation, useParams } from 'wouter'
@@ -34,6 +36,8 @@ import { activityChoiceNames, activityDistanceM, activityPaceSecPerKm, activityS
 import { activityStrings } from './strings'
 import { ImportedHeartRate } from '@/features/imports/components/ImportedHeartRate'
 import { EffortGroup } from './components/HrEffort'
+import { ScoreText } from './components/ScoreText'
+import { ScorePending, tennisRows, type DetailRow } from './components/TennisDetail'
 import { useHrEffort } from './useHrEffort'
 
 export default function ActivityDetailPage() {
@@ -108,11 +112,12 @@ function Detail({ a, ctx }: { a: Activity; ctx: NonNullable<ReturnType<typeof us
       })
   }
 
-  const rows: Array<{ label: string; detail: ReactNode }> = []
+  const rows: DetailRow[] = []
   const add = (label: string, detail: ReactNode) => rows.push({ label, detail })
   if (choices.length) add(t.type, choices.join(' · '))
   if (a.tennis?.result) add(t.result, TENNIS_RESULT_NAMES[a.tennis.result][locale])
-  if (a.tennis?.score) add(t.score, <bdi dir="ltr">{a.tennis.score}</bdi>)
+  if (a.tennis?.score) add(t.score, <ScoreText score={a.tennis.score} />)
+  rows.push(...tennisRows(a, t))
   if (distance != null) add(type === 'treadmill' ? t.distanceDisplay : t.distance, <Distance m={distance} unit={distanceUnit} />)
   if (pace != null) add(t.avgPace, <Pace secPerKm={pace} unit={distanceUnit} />)
   if (speed != null && (type === 'run' || type === 'treadmill')) add(t.avgSpeed, <Speed kmh={speed} unit={treadmillSpeedUnit} />)
@@ -163,7 +168,9 @@ function Detail({ a, ctx }: { a: Activity; ctx: NonNullable<ReturnType<typeof us
           </button>
         )}
         <span>{t.source[a.source]}</span>
+        {(a.tennis?.watch?.parts.length ?? 0) > 1 && <span>{t.recordedParts(a.tennis!.watch!.parts.length)}</span>}
       </MetaLine>
+      <ScorePending activity={a} className="mt-4" />
       {a.notes && (
         <p className="mt-3 whitespace-pre-line px-4 text-body text-ink" dir="auto">
           {a.notes}
@@ -173,7 +180,13 @@ function Detail({ a, ctx }: { a: Activity; ctx: NonNullable<ReturnType<typeof us
       {rows.length > 0 && (
         <ListGroup title={t.details} className="mt-6">
           {rows.map((r) => (
-            <ListRow key={r.label} size="md" label={r.label} detail={<span className="text-ink">{r.detail}</span>} />
+            <ListRow
+              key={r.label}
+              size="md"
+              label={r.label}
+              description={r.description}
+              detail={r.detail != null ? <span className="text-ink">{r.detail}</span> : undefined}
+            />
           ))}
         </ListGroup>
       )}
