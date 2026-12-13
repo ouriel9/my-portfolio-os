@@ -12,7 +12,7 @@ import { importStrings } from '../strings'
 
 /**
  * Every number in the toast as its own LTR isolate. Bare counts sit next to "Garmin" here
- * ("…מ-Garmin, 3 מחכות…"), and without the isolate the bidi algorithm joins "Garmin, 3" into one
+ * ("…מ‑Garmin, 3 מחכות…"), and without the isolate the bidi algorithm joins "Garmin, 3" into one
  * LTR run, so the 3 lands beside "מ-" and reads "from 3". (isolateNumberRuns covers ranges and units only.)
  */
 export function isolateCounts(text: string): string {

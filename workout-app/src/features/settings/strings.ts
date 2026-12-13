@@ -227,7 +227,7 @@ export const settingsStrings = defineStrings({
     importBackupHelp: 'מחליף את הנתונים שבמכשיר',
     importText: 'ייבוא מטקסט',
     importTextHelp: 'הדבקת גיבוי שהועתק כטקסט',
-    exportCsv: 'ייצוא סטים ל־CSV',
+    exportCsv: 'ייצוא סטים ל‑CSV',
     exportCsvHelp: 'לגיליון אלקטרוני',
     storage: 'אחסון במכשיר',
     storageProtected: 'מוגן מפני מחיקה אוטומטית',
@@ -291,7 +291,7 @@ export const settingsStrings = defineStrings({
     restoredSummary: (sessions: number, sets: number) =>
       `${sessions === 1 ? 'אימון אחד' : '{sessions} אימונים'} · ${sets === 1 ? 'סט אחד' : '{sets} סטים'}`,
     importErrors: {
-      format: 'הקובץ הזה אינו גיבוי של Spotter. יש לבחור קובץ בשם {file}, או {oldFile} מ־Forma.',
+      format: 'הקובץ הזה אינו גיבוי של Spotter. יש לבחור קובץ בשם {file}, או {oldFile} מ‑Forma.',
       version: 'הגיבוי נוצר בגרסה חדשה יותר של Spotter. יש לעדכן את האפליקציה ולייבא שוב.',
       damaged: 'קובץ הגיבוי פגום ולא נקרא. כדאי לנסות עותק אחר.',
       read: 'הקובץ לא נפתח. אפשר לנסות שוב.',
@@ -315,7 +315,7 @@ export const settingsStrings = defineStrings({
     version: 'גרסה',
     privacy: 'הנתונים נשמרים רק במכשיר. בלי חשבון, בלי מעקב, עובד גם בלי רשת.',
     licences: 'רישיונות וקרדיטים',
-    licencesHelp: 'האפליקציה בנויה בעזרת פרויקטי הקוד הפתוח האלה וה־SDK של Garmin Connect IQ.',
+    licencesHelp: 'האפליקציה בנויה בעזרת פרויקטי הקוד הפתוח האלה וה‑SDK של Garmin Connect IQ.',
     demosCredit: 'ההדגמות של התרגילים משתמשות בבובת התלת־ממד של Spotter.',
   },
 })

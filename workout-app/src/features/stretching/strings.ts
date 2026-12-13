@@ -173,7 +173,7 @@ export const stretchStrings = defineStrings({
     min: '{n} דק׳',
     items: '{n} פריטים',
     item1: 'פריט אחד',
-    guideOnly: 'הדרכה בלבד, בלי הקלטה ב-Garmin',
+    guideOnly: 'הדרכה בלבד, בלי הקלטה ב‑Garmin',
     watchLed: 'השעון מוביל והטלפון יכול להישאר בתיק.',
     noDays: 'בלי ימים קבועים',
     daysLabel: 'ימים',

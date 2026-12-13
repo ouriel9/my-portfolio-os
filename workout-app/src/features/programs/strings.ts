@@ -132,7 +132,7 @@ export const programStrings = defineStrings({
     save: 'שמירה',
     programActions: (name: string) => `פעולות לתוכנית ${name}`,
     emptyTitle: 'עוד אין תוכניות',
-    emptyBody: 'תוכנית היא סבב של אימונים, למשל A ו־B לסירוגין.',
+    emptyBody: 'תוכנית היא סבב של אימונים, למשל A ו‑B לסירוגין.',
     programMeta: (n: number) =>
       n === 0 ? '{split} · עוד אין תרגילים' : n === 1 ? '{split} · תרגיל אחד' : '{split} · {n} תרגילים',
     workouts: 'אימונים',

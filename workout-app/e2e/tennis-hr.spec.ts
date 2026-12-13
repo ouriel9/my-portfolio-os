@@ -75,7 +75,7 @@ test.describe('tennis with heart rate (3.1.0)', () => {
     await installHealthConnect(page, { sessions: [tennis] })
     await onboard(page)
     await connect(page)
-    await expect(toastText(page, /מ-Garmin/)).toBeVisible()
+    await expect(toastText(page, /מ‑Garmin/)).toBeVisible()
 
     // T5: without a maximum heart rate there is no effort yet; the entry says why and links the check.
     await page.goto('./#/history')
@@ -134,7 +134,7 @@ test.describe('tennis with heart rate (3.1.0)', () => {
 
     // T4: a rating by feel wins the weekly load; both stay on screen, never merged.
     await page.goto('./#/history')
-    const inbox = page.getByRole('region', { name: 'מ-Garmin' })
+    const inbox = page.getByRole('region', { name: 'מ‑Garmin' })
     await inbox.getByRole('radiogroup', { name: 'יחידים או זוגות?' }).getByRole('radio', { name: 'יחידים' }).click()
     await inbox.getByRole('radiogroup', { name: /טניס .*: כמה קשה היה\?/ }).getByRole('radio', { name: /^3(,|$)/ }).click()
     await expect(toastText(page, 'המאמץ נשמר')).toBeVisible()
@@ -166,7 +166,7 @@ for (const locale of ['he', 'en'] as const)
         await installHealthConnect(page, { sessions: [tennis] })
         await onboard(page)
         await connect(page)
-        await expect(toastText(page, /מ-Garmin/)).toBeVisible()
+        await expect(toastText(page, /מ‑Garmin/)).toBeVisible()
         await page.goto('./#/history')
         const href = await tennisLink(page).getAttribute('href')
         // A reload clears the import's toasts (and switches the language for the English set).
@@ -220,7 +220,7 @@ for (const locale of ['he', 'en'] as const)
 
         // Rated 4 by feel: both numbers side by side; the rating keeps no word between anchors.
         await page.goto('./#/history')
-        const inbox = page.getByRole('region', { name: /^(מ-Garmin|From Garmin)$/ })
+        const inbox = page.getByRole('region', { name: /^(מ‑Garmin|From Garmin)$/ })
         await inbox.getByRole('radiogroup', { name: /יחידים או זוגות\?|Singles or doubles\?/ }).getByRole('radio').first().click()
         await inbox.getByRole('radiogroup', { name: /כמה קשה היה\?|How hard was/ }).getByRole('radio', { name: /^4(,|$)/ }).click()
         await expect(toastText(page, /המאמץ נשמר|Effort saved/)).toBeVisible()

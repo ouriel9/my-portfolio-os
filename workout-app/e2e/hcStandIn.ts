@@ -111,13 +111,13 @@ export const toastText = (page: Page, text: string | RegExp) => page.locator('[d
 /** Settings › Import from Garmin › the switch › the rationale sheet › Health Connect's screen (the stand-in grants). */
 export async function connect(page: Page) {
   await page.goto('./#/settings')
-  const row = page.getByRole('link', { name: /ייבוא מ-Garmin דרך Health Connect/ })
+  const row = page.getByRole('link', { name: /ייבוא מ‑Garmin דרך Health Connect/ })
   await expect(row).toContainText('לא מחובר')
   await row.click()
   await expect(page).toHaveURL(/#\/settings\/imports$/)
-  await expect(page.getByRole('heading', { level: 1, name: 'ייבוא מ-Garmin' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'ייבוא מ‑Garmin' })).toBeVisible()
   await page.getByRole('switch').first().click()
-  const sheet = page.getByRole('dialog', { name: 'חיבור ל-Health Connect' })
+  const sheet = page.getByRole('dialog', { name: 'חיבור ל‑Health Connect' })
   await expect(sheet).toBeVisible()
   await expect(sheet).toContainText('היא לא כותבת דבר, ושום מידע לא יוצא מהטלפון')
   await sheet.getByRole('button', { name: 'מעבר לאישור ההרשאות' }).click()
