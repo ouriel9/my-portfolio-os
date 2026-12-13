@@ -398,7 +398,16 @@ function audit(page: Page) {
       if (!vis(el)) continue
       const r = el.getBoundingClientRect()
       if (r.bottom < 0 || r.top > innerHeight) continue
-      if (r.width < 40 || r.height < 40) small.push(`${txt(el) || el.tagName} ${Math.round(r.width)}x${Math.round(r.height)}`)
+      // The tap area, not the drawing: a positioned ::before / ::after (hit slop, `hit-44`) counts.
+      let w = r.width
+      let h = r.height
+      for (const p of ['::before', '::after']) {
+        const ps = getComputedStyle(el, p)
+        if (ps.content === 'none' || ps.content === 'normal' || ps.position !== 'absolute' || ps.pointerEvents === 'none') continue
+        w = Math.max(w, parseFloat(ps.width) || 0)
+        h = Math.max(h, parseFloat(ps.height) || 0)
+      }
+      if (w < 40 || h < 40) small.push(`${txt(el) || el.tagName} ${Math.round(w)}x${Math.round(h)}`)
     }
     const top = scroller === document.scrollingElement ? 0 : scroller.getBoundingClientRect().top
     const headings = [...document.querySelectorAll('h1, h2, h3, [role="heading"]')]

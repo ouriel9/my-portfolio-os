@@ -290,7 +290,7 @@ export default function SessionDetailPage() {
             type="button"
             aria-label={device?.active != null ? h.energyOpenDevice : s.energyOpen}
             onClick={() => setSheet('energy')}
-            className="press hit-44 inline-flex items-center gap-1 rounded-sm text-ink-2 underline decoration-control decoration-dotted underline-offset-4"
+            className="press tap-44 inline-flex items-center gap-1 rounded-sm text-ink-2 underline decoration-control decoration-dotted underline-offset-4"
           >
             {device?.active != null ? <Num value={device.active} unit={h.kcal} /> : energy && <Kcal value={energy.kcal} />}
             <InfoIcon aria-hidden size={16} className="text-ink-3" />

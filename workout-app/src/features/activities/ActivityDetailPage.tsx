@@ -161,7 +161,7 @@ function Detail({ a, ctx }: { a: Activity; ctx: NonNullable<ReturnType<typeof us
             type="button"
             aria-label={t.estimateOpen}
             onClick={() => setKcalOpen(true)}
-            className="press hit-44 inline-flex items-center gap-1 rounded-sm text-ink-2 underline decoration-control decoration-dotted underline-offset-4"
+            className="press tap-44 inline-flex items-center gap-1 rounded-sm text-ink-2 underline decoration-control decoration-dotted underline-offset-4"
           >
             <KcalValue e={head} />
             <InfoIcon aria-hidden size={16} className="text-ink-3" />
