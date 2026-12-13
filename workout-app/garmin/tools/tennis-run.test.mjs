@@ -386,5 +386,17 @@ t.test('later keeps the match', () => {
   t.eq('later: after delete, START opens SETUP', [w.top(), w.T.screen, w.env.storage.tnLive], ['tennis', SC(w, 'SETUP'), undefined])
 })
 
+// ---- 11. The UPDATE screen: START asks the phone again (its line says so); tennis is in the menu --
+t.test('update screen', () => {
+  const w = watch()
+  w.wait(300)
+  w.sim.s.onPhone({ data: { t: 'state', p: 0 } }) // an older phone
+  t.eq('update: the watch shows UPDATE', w.sim.s.proto, w.sim.Proto.PHONE_OLD)
+  w.sim.press('B_START')
+  w.wait(500)
+  t.eq('update: START does not open tennis', w.top(), undefined)
+  t.ok('update: the idle menu offers Tennis', w.sim.Modal.rowsNow(w.sim.s, w.env.now).includes(w.sim.MenuModel.I_TENNIS))
+})
+
 if (golden) console.log(`  · golden summary: ${golden.pn} points, points won ${golden.pw.join('-')}`)
 t.done()

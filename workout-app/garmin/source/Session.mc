@@ -1693,9 +1693,13 @@ class Session {
         var now = System.getTimer();
         if (!isActive()) {
             if (button == ButtonMap.B_START) {
-                if (proto == Proto.OK) {
-                    hello(now);
+                if (proto != Proto.OK) {
+                    // UPDATE: START asks the phone again (MainDelegate's hello), as its line
+                    // says; tennis is in the idle menu there (the tennis design §1.1).
+                    redraw(now);
+                    return true;
                 }
+                hello(now);
                 TennisRun.openSetup(); // "▶ Tennis": a match needs no phone
                 return true;
             }
