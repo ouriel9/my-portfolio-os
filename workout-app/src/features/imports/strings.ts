@@ -79,7 +79,7 @@ export const importStrings = defineStrings({
 
     /* ── Permission sheet (row 23, before the system screen) ── */
     permTitle: 'Connect to Health Connect',
-    permRead: 'Spotter reads only workouts, heart rate, calories, distance and speed that Garmin Connect recorded. It writes nothing, and nothing leaves the phone.',
+    permRead: 'Spotter reads only workouts, heart rate, resting heart rate, calories, distance and speed that Garmin Connect recorded. It writes nothing, and nothing leaves the phone.',
     permUse: 'Garmin runs, matches and other activities join the training log, and workouts recorded in Spotter get their heart rate and calories.',
     permHistory: 'Activities older than 30 days are read only if the extra “past data” permission is allowed.',
     permRevoke: 'Access can be removed at any time in Health Connect’s settings.',
@@ -218,7 +218,7 @@ export const importStrings = defineStrings({
     viewHistory: 'הצגה',
 
     permTitle: 'חיבור ל-Health Connect',
-    permRead: 'האפליקציה קוראת מ-Health Connect רק אימונים, דופק, קלוריות, מרחק ומהירות שנרשמו ב-Garmin Connect. היא לא כותבת דבר, ושום מידע לא יוצא מהטלפון.',
+    permRead: 'האפליקציה קוראת מ-Health Connect רק אימונים, דופק, דופק במנוחה, קלוריות, מרחק ומהירות שנרשמו ב-Garmin Connect. היא לא כותבת דבר, ושום מידע לא יוצא מהטלפון.',
     permUse: 'ריצות, משחקים ופעילויות אחרות מ-Garmin נכנסים ליומן האימונים, ואימונים שנרשמו בספוטר מקבלים את הדופק והקלוריות שלהם.',
     permHistory: 'פעילויות מלפני יותר מ-30 יום נקראות רק אם ניתנת גם ההרשאה לנתוני עבר.',
     permRevoke: 'אפשר לבטל את הגישה בכל עת בהגדרות Health Connect.',

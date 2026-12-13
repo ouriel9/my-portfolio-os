@@ -117,8 +117,9 @@ async function backfillSession(session: Session, c: ImportCandidate, d: FormaDB,
 /**
  * Tennis on the watch, rule 2w (design §5.6): a record of a match kept on the watch. Its key joins the
  * match's row, its heart rate merges into segment 0 by time (a match in two parts has two records),
- * and its kcal fill in only when the row has none. Score, result, sets, effort, notes, variant, mode,
- * times, duration and source stay, except a later FIT part of a match whose score came from FIT.
+ * and its kcal and Garmin's resting heart rate fill in only when the row has none. Score, result,
+ * sets, effort, notes, variant, mode, times, duration and source stay, except a later FIT part of a
+ * match whose score came from FIT.
  */
 async function backfillMatch(target: Activity, c: ImportCandidate, d: FormaDB, now: number): Promise<void> {
   const current = (await getActivity(target.id, d)) ?? target
@@ -136,6 +137,8 @@ async function backfillMatch(target: Activity, c: ImportCandidate, d: FormaDB, n
     }
   }
   if (c.metrics.modifiedAt != null && (m?.modifiedAt ?? 0) < c.metrics.modifiedAt) patch.metrics = { ...(patch.metrics ?? m ?? { source: c.source }), modifiedAt: c.metrics.modifiedAt }
+  // Garmin's resting heart rate of the day: the match's zones and effort take it when the profile has none.
+  if (c.metrics.hrRest != null && m?.hrRest == null) patch.metrics = { ...(patch.metrics ?? m ?? { source: c.source }), hrRest: c.metrics.hrRest }
   await updateActivity(target.id, patch, d, now)
   if (c.hr) await mergeImportedHeartRate(target.id, 'activity', { t0: c.hr.t0, bpm: c.hr.bpm, source: c.source }, d, now)
   // The match now reaches into a later part: that part's records, added on their own before, join it.

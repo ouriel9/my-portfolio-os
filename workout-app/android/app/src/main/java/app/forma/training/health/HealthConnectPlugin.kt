@@ -16,6 +16,7 @@ import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeartRateRecord
+import androidx.health.connect.client.records.RestingHeartRateRecord
 import androidx.health.connect.client.records.SpeedRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.records.metadata.DataOrigin
@@ -42,9 +43,10 @@ import kotlinx.coroutines.launch
  * registerPlugin('HealthConnect') in src/native/healthConnect.ts, which documents every method.
  *
  * It reads only what Garmin Connect wrote (data origin [HealthConnectRules.GARMIN_ORIGIN]): exercise
- * sessions, their heart rate, total and active calories, distance and speed. It never writes. The
- * import pipeline (dedupe, mapping, the cursor) is JS; this class only answers reads, one page at a
- * time, so a long backfill never holds a large response in one bridge message.
+ * sessions, their heart rate, the resting heart rate of the day, total and active calories, distance
+ * and speed. It never writes. The import pipeline (dedupe, mapping, the cursor) is JS; this class only
+ * answers reads, one page at a time, so a long backfill never holds a large response in one bridge
+ * message.
  *
  * Each call runs on a coroutine (the client is a suspend API) and resolves or rejects exactly once.
  * Reject codes: UNAVAILABLE (no Health Connect, or it needs an update), PERMISSION, RATE_LIMITED, IO,
@@ -306,7 +308,8 @@ class HealthConnectPlugin : Plugin() {
 
     /**
      * Garmin's heart rate, calories, distance and average speed in [start, end] (one exercise
-     * session): { hr: { t: number[], bpm: number[] }, kcalTotal?, kcalActive?, distanceM?, speedMps? }.
+     * session), and its resting heart rate nearest the session (within 7 days):
+     * { hr: { t: number[], bpm: number[] }, kcalTotal?, kcalActive?, distanceM?, speedMps?, restingBpm? }.
      * A metric whose permission is not granted is left out (the aggregate would throw).
      */
     @PluginMethod
@@ -341,6 +344,16 @@ class HealthConnectPlugin : Plugin() {
                 }
             }
             r.put("hr", JSObject().put("t", t).put("bpm", bpm))
+
+            if (HealthConnectRules.PERMISSIONS.getValue("restingHeartRate") in granted) {
+                val around = TimeRangeFilter.between(
+                    Instant.ofEpochMilli(start - HealthConnectRules.REST_WINDOW_MS),
+                    Instant.ofEpochMilli(end + HealthConnectRules.REST_WINDOW_MS),
+                )
+                val res = client.readRecords(ReadRecordsRequest(RestingHeartRateRecord::class, around, garmin, true, REST_PAGE_SIZE, null))
+                val readings = res.records.map { HealthConnectRules.Sample(it.time.toEpochMilli(), it.beatsPerMinute) }
+                HealthConnectRules.nearestResting(readings, start)?.let { r.put("restingBpm", it) }
+            }
 
             val metrics = HashSet<AggregateMetric<*>>()
             if (HealthConnectRules.PERMISSIONS.getValue("totalCalories") in granted) metrics.add(TotalCaloriesBurnedRecord.ENERGY_TOTAL)
@@ -393,5 +406,7 @@ class HealthConnectPlugin : Plugin() {
         const val HR_PAGE_SIZE = 1000
         /** Heart-rate pages per session: 50 000 records, over 13 hours even at one reading each. */
         const val MAX_HR_PAGES = 50
+        /** Resting heart-rate records in the two weeks around a session: one a day, so one page. */
+        const val REST_PAGE_SIZE = 100
     }
 }

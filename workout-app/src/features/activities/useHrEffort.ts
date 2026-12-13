@@ -11,7 +11,7 @@ import { hrEffort, hrEffortApplies, type HrEffortResult } from '@/core/hrEffort'
 import { combinedHeartRate } from '@/core/importMap'
 import type { Activity, HeartRateSeries } from '@/core/types'
 
-type EffortSource = Pick<Activity, 'id' | 'type' | 'label' | 'startedAt' | 'endedAt' | 'durationSec'>
+type EffortSource = Pick<Activity, 'id' | 'type' | 'label' | 'startedAt' | 'endedAt' | 'durationSec' | 'metrics'>
 
 /**
  * The heart-rate effort of each finished activity that has a series, by id (an activity without a
@@ -35,7 +35,7 @@ export function useHrEfforts(activities: readonly EffortSource[] | null | undefi
       const series = byOwner.get(a.id)
       if (!series || a.endedAt == null || out.has(a.id) || !hrEffortApplies(a)) continue
       const hr = combinedHeartRate(series)
-      out.set(a.id, hrEffort({ bpm: hr?.bpm, durationSec: a.durationSec, profile, at: a.startedAt }))
+      out.set(a.id, hrEffort({ bpm: hr?.bpm, durationSec: a.durationSec, profile, at: a.startedAt, measuredRest: a.metrics?.hrRest }))
     }
     return out
   }, [activities, rows, profile])

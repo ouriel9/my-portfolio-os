@@ -32,6 +32,7 @@ object HealthConnectRules {
         "activeCalories" to "android.permission.health.READ_ACTIVE_CALORIES_BURNED",
         "distance" to "android.permission.health.READ_DISTANCE",
         "speed" to "android.permission.health.READ_SPEED",
+        "restingHeartRate" to "android.permission.health.READ_RESTING_HEART_RATE",
         "history" to "android.permission.health.READ_HEALTH_DATA_HISTORY",
     )
 
@@ -64,6 +65,23 @@ object HealthConnectRules {
         }
         return byTime.map { (t, bpm) -> Sample(t, bpm) }
     }
+
+    /** A plausible resting heart rate, bpm (the profile's own bounds, src/features/settings/profile.ts). */
+    const val REST_MIN = 25L
+    const val REST_MAX = 120L
+
+    /** How far from a session a resting reading may lie: Garmin writes one a day. */
+    const val REST_WINDOW_MS = 7L * 24 * 60 * 60 * 1000
+
+    /**
+     * The resting heart rate for a session that starts at [at]: the plausible reading nearest to it
+     * within [windowMs] (the day's own when Garmin wrote it), or null.
+     */
+    fun nearestResting(readings: List<Sample>, at: Long, windowMs: Long = REST_WINDOW_MS): Long? =
+        readings
+            .filter { it.bpm in REST_MIN..REST_MAX && Math.abs(it.t - at) <= windowMs }
+            .minByOrNull { Math.abs(it.t - at) }
+            ?.bpm
 
     /**
      * Whether an error from getChanges means the token can no longer be used (expired, or unknown

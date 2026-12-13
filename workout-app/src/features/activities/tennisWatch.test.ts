@@ -69,12 +69,12 @@ async function sync(d: FormaDB, ...summaries: Array<Record<string, unknown>>) {
 }
 
 /** A Health Connect record (heart rate every 5 s at `bpm`). */
-function hc(id: string, start: number, end: number, o: { type?: number; bpm?: number; modified?: number; title?: string; kcal?: number } = {}): ImportCandidate {
+function hc(id: string, start: number, end: number, o: { type?: number; bpm?: number; modified?: number; title?: string; kcal?: number; rest?: number } = {}): ImportCandidate {
   const t: number[] = []
   for (let x = start; x < end; x += 5000) t.push(x)
   return candidateFromHealthConnect(
     { id, start, end, type: o.type ?? HC_TYPE.TENNIS, modified: o.modified ?? end, ...(o.title ? { title: o.title } : {}) },
-    { hr: { t, bpm: t.map(() => o.bpm ?? 120) }, kcalTotal: o.kcal ?? 700 },
+    { hr: { t, bpm: t.map(() => o.bpm ?? 120) }, kcalTotal: o.kcal ?? 700, ...(o.rest ? { restingBpm: o.rest } : {}) },
   )
 }
 
@@ -355,15 +355,17 @@ describe('the FIT file of a match (Spotter developer fields)', () => {
 /* ───────────────────────── imports around a watch match ───────────────────────── */
 
 describe('imports around a watch match (2w, rule 1 redirect, dismissed span)', () => {
-  it('2w: a Health Connect tennis record of the match joins it; kcal and duration stay the watch’s', async () => {
+  it('2w: a Health Connect tennis record of the match joins it; kcal and duration stay the watch’s, its resting HR fills in once', async () => {
     const d = await fresh()
     await sync(d, summary())
     const before = await one(d, MID)
-    expect(await applyCandidates([hc('r1', A * S, B * S, { kcal: 999 })], { d, now: NOW })).toMatchObject({ merged: [MID], added: [] })
+    expect(await applyCandidates([hc('r1', A * S, B * S, { kcal: 999, rest: 54 })], { d, now: NOW })).toMatchObject({ merged: [MID], added: [] })
     const a = await one(d, MID)
     expect(a.importKeys).toEqual(expect.arrayContaining([`watch:${MID}`, 'hc:r1']))
-    expect(a).toMatchObject({ durationSec: 5680, source: 'watch', metrics: { kcalTotal: 812, garmin: before.metrics!.garmin } })
+    expect(a).toMatchObject({ durationSec: 5680, source: 'watch', metrics: { kcalTotal: 812, hrRest: 54, garmin: before.metrics!.garmin } })
     expect(await seg0At(d, MID, A * S + 30 * S)).toBe(120)
+    await applyCandidates([hc('r1', A * S, B * S, { kcal: 999, rest: 61, modified: B * S + 1 })], { d, now: NOW })
+    expect((await one(d, MID)).metrics?.hrRest).toBe(54)
   })
 
   it('2w: a generic record of the match ("other workout") joins it too, also from the review queue', async () => {

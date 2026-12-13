@@ -2,7 +2,7 @@
  * Bridge to the local Android plugin `HealthConnect` (Kotlin,
  * android/app/src/main/java/app/forma/training/health/HealthConnectPlugin.kt; V3-SPEC §7.5,
  * docs/V3-CONTRACTS.md "Garmin 2a"). Read only: it reads what Garmin Connect wrote to Health Connect
- * (exercise sessions, heart rate, calories, distance, speed) and never writes.
+ * (exercise sessions, heart rate, resting heart rate, calories, distance, speed) and never writes.
  *
  * `getHealthConnect()` returns:
  *  - the plugin in the Android app;
@@ -16,12 +16,12 @@
 import { Capacitor, registerPlugin } from '@capacitor/core'
 
 /** The read permissions, by the plugin's short names (HealthConnectRules.PERMISSIONS). */
-export type HcPermission = 'exercise' | 'heartRate' | 'totalCalories' | 'activeCalories' | 'distance' | 'speed' | 'history'
+export type HcPermission = 'exercise' | 'heartRate' | 'totalCalories' | 'activeCalories' | 'distance' | 'speed' | 'restingHeartRate' | 'history'
 
 /** What the import cannot work without. The rest only add detail (heart rate, kcal…). */
 export const HC_REQUIRED: readonly HcPermission[] = ['exercise']
 /** Every record read the import uses (the permission screen asks for all of them). */
-export const HC_READS: readonly HcPermission[] = ['exercise', 'heartRate', 'totalCalories', 'activeCalories', 'distance', 'speed']
+export const HC_READS: readonly HcPermission[] = ['exercise', 'heartRate', 'totalCalories', 'activeCalories', 'distance', 'speed', 'restingHeartRate']
 
 export type HcSdkStatus = 'available' | 'update-required' | 'unavailable'
 
@@ -93,6 +93,11 @@ export interface HcDetails {
   kcalActive?: number
   distanceM?: number
   speedMps?: number
+  /**
+   * Garmin's resting heart rate nearest the session (one a day, within 7 days), plausible values only
+   * (25–120 bpm). Missing without the resting heart-rate read or a reading near enough.
+   */
+  restingBpm?: number
 }
 
 export type HcOpenTarget = 'settings' | 'store' | 'garmin'
@@ -158,7 +163,7 @@ export const webHealthConnect: HealthConnectApi = {
   readDetails: unavailable,
 }
 
-const PERMISSIONS: readonly HcPermission[] = ['exercise', 'heartRate', 'totalCalories', 'activeCalories', 'distance', 'speed', 'history']
+const PERMISSIONS: readonly HcPermission[] = ['exercise', 'heartRate', 'totalCalories', 'activeCalories', 'distance', 'speed', 'restingHeartRate', 'history']
 const num = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : undefined)
 
 /** The plugin's status, with every field checked (a missing one reads as "no"). */
@@ -224,6 +229,7 @@ function wrap(p: HealthConnectApi, native: boolean): HealthConnectApi {
           ...(num(r?.kcalActive) != null ? { kcalActive: r.kcalActive } : {}),
           ...(num(r?.distanceM) != null ? { distanceM: r.distanceM } : {}),
           ...(num(r?.speedMps) != null ? { speedMps: r.speedMps } : {}),
+          ...(num(r?.restingBpm) != null ? { restingBpm: r.restingBpm } : {}),
         }
       }),
   }

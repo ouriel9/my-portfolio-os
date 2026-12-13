@@ -498,8 +498,9 @@ the JS test fails when the file and the generator differ.
   `HealthConnectRules.kt` (pure rules, unit tested), `HealthPermissionsRationaleActivity.kt` and
   `res/layout/hc_rationale.xml`, `res/values{,-iw,-night}/health_connect*.xml`. Client
   `androidx.health.connect:connect-client` 1.1.0; the app module builds Kotlin; `minSdk` 26.
-- Manifest: exactly seven reads (`READ_EXERCISE`, `READ_HEART_RATE`, `READ_TOTAL_CALORIES_BURNED`,
-  `READ_ACTIVE_CALORIES_BURNED`, `READ_DISTANCE`, `READ_SPEED`, `READ_HEALTH_DATA_HISTORY`); no
+- Manifest: exactly eight reads (`READ_EXERCISE`, `READ_HEART_RATE`, `READ_TOTAL_CALORIES_BURNED`,
+  `READ_ACTIVE_CALORIES_BURNED`, `READ_DISTANCE`, `READ_SPEED`, `READ_RESTING_HEART_RATE`,
+  `READ_HEALTH_DATA_HISTORY`); no
   background read, no route, no write. `<queries>` for `com.google.android.apps.healthdata`; the
   rationale activity on `androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE`; the Android 14+
   `activity-alias` `.ViewPermissionUsageActivity` (`VIEW_PERMISSION_USAGE` +

@@ -6,6 +6,9 @@ import {
   HC_TYPE,
   hcMovingSec,
   heartRateSummary,
+  HR_FILL_GAP_SEC,
+  HR_FILL_MAX_SEC,
+  hrFillGapSec,
   IMPORT_LABELS,
   mapFitSport,
   mapHealthConnectType,
@@ -93,6 +96,34 @@ describe('moving time and heart rate', () => {
     expect(heartRateSummary([0])).toBeNull()
   })
 
+  it('the fill follows the series’ own spacing: 10 s for 1 s readings, 2.5 spacings for a sparser one, at most 60 s', () => {
+    const every = (sec: number, n: number) => Array.from({ length: n }, (_, i) => S + i * sec * 1000)
+    expect(hrFillGapSec([])).toBe(HR_FILL_GAP_SEC)
+    expect(hrFillGapSec([S])).toBe(HR_FILL_GAP_SEC)
+    expect(hrFillGapSec(every(1, 60))).toBe(10)
+    expect(hrFillGapSec(every(5, 60))).toBe(13)
+    expect(hrFillGapSec(every(15, 60))).toBe(38)
+    expect(hrFillGapSec(every(30, 60))).toBe(HR_FILL_MAX_SEC)
+    // the typical step is the lower median: a few long holes do not stretch it
+    expect(hrFillGapSec([S, S + 1000, S + 2000, S + 3000, S + 63_000, S + 123_000])).toBe(10)
+    expect(hrFillGapSec([S, S + 4000, S + 30_000])).toBe(10)
+  })
+
+  it('resampling a Health Connect series with a reading every 15 s: the steps are filled, a 2-minute hole is not', () => {
+    const t = [0, 15, 30, 45, 60, 180, 195].map((s) => S + s * 1000)
+    const bpm = [120, 135, 150, 150, 120, 130, 160]
+    const hr = resampleHeartRate(
+      t.map((x, i) => ({ t: x, bpm: bpm[i] })),
+      S,
+      S + 200_000,
+    )!
+    expect(hr.bpm.slice(0, 61).every((x) => x > 0)).toBe(true)
+    expect(hr.bpm.slice(13, 18)).toEqual([133, 134, 135, 136, 137])
+    expect(hr.bpm.slice(61, 180).every((x) => x === 0)).toBe(true)
+    expect(hr.bpm.slice(180, 196).every((x) => x > 0)).toBe(true)
+    expect(hr.bpm[196]).toBe(0)
+  })
+
   it('combined view: watch segments first, segment 0 only fills their gaps (X17)', () => {
     const c = combinedHeartRate([
       { segment: 0, t0: S, stepSec: 1, bpm: [90, 91, 92, 93, 94, 95] },
@@ -117,6 +148,11 @@ describe('moving time and heart rate', () => {
     expect(zoneProfile({ maxHr: 190 }, now)).toEqual({ maxHr: 190, restingHr: null })
     expect(zoneProfile({ birthYear: 1996, restingHr: 60 }, now)).toEqual({ maxHr: 187, restingHr: null })
     expect(zoneProfile({}, now)).toEqual({ maxHr: null, restingHr: null })
+    // Garmin's resting value of the day counts when the profile has none, under the same rule
+    expect(zoneProfile({ maxHr: 190 }, now, 52)).toEqual({ maxHr: 190, restingHr: 52 })
+    expect(zoneProfile({ maxHr: 190, restingHr: 60 }, now, 52)).toEqual({ maxHr: 190, restingHr: 60 })
+    expect(zoneProfile({ birthYear: 1996 }, now, 52)).toEqual({ maxHr: 187, restingHr: null })
+    expect(zoneProfile({ maxHr: 190 }, now, null)).toEqual({ maxHr: 190, restingHr: null })
     // Bounds 125 / 138 / 151 / 164 / 177 for rest 60, max 190.
     expect(zoneSeconds([100, 125, 140, 160, 170, 185], 190, 60)).toEqual([1, 1, 1, 1, 1])
     expect(zoneSeconds([100, 125, 140, 160, 170, 185], 190)).toEqual([1, 1, 1, 2, 1])
@@ -144,6 +180,14 @@ describe('a Health Connect session as a candidate', () => {
       title: 'Morning Run',
     })
     expect(c.hr?.bpm.slice(0, 5)).toEqual([120, 125, 130, 135, 140])
+  })
+
+  it('Garmin’s resting heart rate of the day is kept, rounded; an implausible one is not', () => {
+    const at = (restingBpm: number) => candidateFromHealthConnect({ id: 'r', start: S, end: S + 600_000, type: 76 }, { restingBpm }).metrics.hrRest
+    expect(at(52.4)).toBe(52)
+    expect(at(24)).toBeUndefined()
+    expect(at(121)).toBeUndefined()
+    expect(at(Number.NaN)).toBeUndefined()
   })
 
   it('no reads: no heart rate, no numbers', () => {

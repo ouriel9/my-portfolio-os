@@ -6,6 +6,7 @@ import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeartRateRecord
+import androidx.health.connect.client.records.RestingHeartRateRecord
 import androidx.health.connect.client.records.SpeedRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import java.io.File
@@ -25,8 +26,9 @@ class HealthConnectRulesTest {
         assertEquals(HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class), p["activeCalories"])
         assertEquals(HealthPermission.getReadPermission(DistanceRecord::class), p["distance"])
         assertEquals(HealthPermission.getReadPermission(SpeedRecord::class), p["speed"])
+        assertEquals(HealthPermission.getReadPermission(RestingHeartRateRecord::class), p["restingHeartRate"])
         assertEquals(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY, p["history"])
-        assertEquals(7, p.size)
+        assertEquals(8, p.size)
     }
 
     @Test
@@ -59,8 +61,8 @@ class HealthConnectRulesTest {
     fun requestedLeavesHistoryOutWhenUnavailable() {
         val all = HealthConnectRules.requested(true)
         val noHistory = HealthConnectRules.requested(false)
-        assertEquals(7, all.size)
-        assertEquals(6, noHistory.size)
+        assertEquals(8, all.size)
+        assertEquals(7, noHistory.size)
         assertFalse(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY in noHistory)
     }
 
@@ -98,6 +100,23 @@ class HealthConnectRulesTest {
             ),
             out,
         )
+    }
+
+    @Test
+    fun nearestRestingTakesThePlausibleReadingClosestToTheSession() {
+        val day = 24L * 60 * 60 * 1000
+        val at = 100 * day
+        val readings = listOf(
+            HealthConnectRules.Sample(at - 3 * day, 58),
+            HealthConnectRules.Sample(at - day / 2, 54),
+            HealthConnectRules.Sample(at + day / 4, 200),
+            HealthConnectRules.Sample(at + day, 56),
+        )
+        assertEquals(54L, HealthConnectRules.nearestResting(readings, at))
+        // too far: only a reading within the window counts
+        assertEquals(null, HealthConnectRules.nearestResting(listOf(HealthConnectRules.Sample(at - 8 * day, 55)), at))
+        assertEquals(null, HealthConnectRules.nearestResting(listOf(HealthConnectRules.Sample(at, 24), HealthConnectRules.Sample(at, 121)), at))
+        assertEquals(null, HealthConnectRules.nearestResting(emptyList(), at))
     }
 
     @Test

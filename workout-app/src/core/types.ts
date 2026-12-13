@@ -519,6 +519,11 @@ export interface SessionMetrics {
   kcalActive?: number
   hrAvg?: number
   hrMax?: number
+  /**
+   * Garmin's resting heart rate of the day (Health Connect `RestingHeartRateRecord`): the zones and
+   * the effort take it when the profile has no resting value of its own (`zoneProfile`).
+   */
+  hrRest?: number
   /** The watch's zone bounds (`z`), 6 numbers. */
   zones?: number[]
   /** Derived cache: seconds in zones 1–5. */
