@@ -13,9 +13,13 @@ import Toybox.WatchUi;
 //
 // While a modal is open: onSelect returns false, so the button's KEY_ENTER goes on to onKey,
 // which chooses or confirms, and a tap goes on to onTap, which ignores it. UP moves up on its
-// release (or its onKey, whichever comes first), DOWN moves down on onKey (the page
-// behaviours return false so that it arrives), BACK closes (also outside a workout, so it
-// never exits the app there), and nothing else acts.
+// release or its onKey, whichever comes first (once per press), DOWN moves down on onKey (the
+// page behaviours return false so that it arrives), BACK closes on its release, behaviour or
+// onKey, whichever comes first (also outside a workout, so it never exits the app there), and
+// nothing else acts; holding UP in the menu does nothing.
+//
+// A hold opens the drawn menu also when its behaviour or onKey comes before its release (then
+// Session never hears that press end, as with a release).
 //
 // A press whose release this delegate kept from Session (the hold that opened the menu) leaves
 // Session holding it as down for up to 4 s (Session forgets it then); until then the trailing
@@ -36,6 +40,10 @@ class MainDelegate extends WatchUi.BehaviorDelegate {
     private var _escToS as Boolean = false;
     private var _escDoneAt as Number = -100000;
     private var _escStaleUntil as Number or Null = null;
+    // A press seen going down while a modal was open, not yet acted on: the first of its
+    // release, behaviour and onKey acts, the others do nothing.
+    private var _upPend as Boolean = false;
+    private var _escPend as Boolean = false;
 
     function initialize(s as Session) {
         BehaviorDelegate.initialize();
@@ -83,6 +91,7 @@ class MainDelegate extends WatchUi.BehaviorDelegate {
     // swallowed (it must not move the menu or change reps).
     function onMenu() as Boolean {
         if (Modal.isOpen()) {
+            _upPend = false; // hold UP in the menu: its release does not move it
             return true;
         }
         if (_upAt != null) {
@@ -103,10 +112,7 @@ class MainDelegate extends WatchUi.BehaviorDelegate {
     function onBack() as Boolean {
         var now = System.getTimer();
         if (Modal.isOpen()) {
-            if (now - _escDoneAt >= SWALLOW_MS) {
-                _escDoneAt = now;
-                Modal.back(now);
-            }
+            modalBack(now);
             return true;
         }
         if (now - _escDoneAt < SWALLOW_MS) {
@@ -114,6 +120,9 @@ class MainDelegate extends WatchUi.BehaviorDelegate {
         }
         if (!_escToS && staleEsc(now)) {
             return _s.isActive();
+        }
+        if (heldEsc(now)) {
+            return true;
         }
         var used = _s.backBehavior();
         if (_escToS) {
@@ -134,20 +143,21 @@ class MainDelegate extends WatchUi.BehaviorDelegate {
             } else if (key == WatchUi.KEY_DOWN) {
                 Modal.move(1, now);
             } else if (key == WatchUi.KEY_UP) {
-                if (now - _upDoneAt >= SWALLOW_MS) {
+                if (_upPend || (_upAt == null && now - _upDoneAt >= SWALLOW_MS)) {
+                    _upPend = false;
                     _upDoneAt = now;
                     Modal.move(-1, now);
                 }
             } else if (key == WatchUi.KEY_ESC) {
-                if (now - _escDoneAt >= SWALLOW_MS) {
-                    _escDoneAt = now;
-                    Modal.back(now);
-                }
+                modalBack(now);
             }
             return true;
         }
         if (key == WatchUi.KEY_UP) {
             if (now - _upDoneAt < SWALLOW_MS || staleUp(now)) {
+                return true;
+            }
+            if (heldUp(now)) {
                 return true;
             }
             return _s.upKey();
@@ -162,7 +172,17 @@ class MainDelegate extends WatchUi.BehaviorDelegate {
             if (!_escToS && staleEsc(now)) {
                 return _s.isActive();
             }
-            return _s.escKey();
+            if (heldEsc(now)) {
+                return true;
+            }
+            var used = _s.escKey();
+            if (_escToS) {
+                // Session took this press now (onKey came before the release): the release
+                // must not open the menu, as in onBack.
+                _escToS = false;
+                _escAt = null;
+            }
+            return used;
         }
         return false;
     }
@@ -177,7 +197,9 @@ class MainDelegate extends WatchUi.BehaviorDelegate {
         if (key == WatchUi.KEY_ESC) {
             _escAt = now;
             _escToS = false;
+            _escPend = false;
             if (Modal.isOpen()) {
+                _escPend = true;
                 return true;
             }
             _escToS = _s.escPressed();
@@ -190,7 +212,9 @@ class MainDelegate extends WatchUi.BehaviorDelegate {
             _upAt = now;
             _upTaken = false;
             _upToS = false;
+            _upPend = false;
             if (Modal.isOpen()) {
+                _upPend = true;
                 return true;
             }
             _upToS = true;
@@ -210,8 +234,11 @@ class MainDelegate extends WatchUi.BehaviorDelegate {
             _escToS = false;
             if (Modal.isOpen()) {
                 if (down != null) {
+                    if (_escPend) {
+                        Modal.back(now);
+                    }
+                    _escPend = false;
                     _escDoneAt = now;
-                    Modal.back(now);
                 }
                 return true;
             }
@@ -248,8 +275,11 @@ class MainDelegate extends WatchUi.BehaviorDelegate {
             }
             if (Modal.isOpen()) {
                 if (down != null) {
+                    if (_upPend) {
+                        Modal.move(-1, now);
+                    }
+                    _upPend = false;
                     _upDoneAt = now;
-                    Modal.move(-1, now);
                 }
                 return true;
             }
@@ -265,6 +295,51 @@ class MainDelegate extends WatchUi.BehaviorDelegate {
             return _s.upReleased();
         }
         return false;
+    }
+
+    // BACK in a modal (its release, behaviour or onKey, whichever comes first): one step back. A
+    // behaviour with no press seen going down (the edge swipe) acts unless a release just did.
+    private function modalBack(now as Number) as Void {
+        if (_escPend || (_escAt == null && now - _escDoneAt >= SWALLOW_MS)) {
+            _escPend = false;
+            _escDoneAt = now;
+            Modal.back(now);
+        }
+    }
+
+    // BACK held, its behaviour or onKey ahead of its release: the drawn menu now, as its release
+    // would open it. Session never hears this press end (its own menu stays shut).
+    private function heldEsc(now as Number) as Boolean {
+        var down = _escAt;
+        if (!_escToS || down == null) {
+            return false;
+        }
+        if (now - down < HOLD_MS) {
+            return false;
+        }
+        _escStaleUntil = down + STALE_MS;
+        _escAt = null;
+        _escToS = false;
+        _escDoneAt = now;
+        Modal.openMenu(_s, now);
+        return true;
+    }
+
+    // The same for UP when its onKey comes ahead of its release without a menu behaviour.
+    private function heldUp(now as Number) as Boolean {
+        var down = _upAt;
+        if (!_upToS || down == null) {
+            return false;
+        }
+        if (now - down < HOLD_MS) {
+            return false;
+        }
+        _upStaleUntil = down + STALE_MS;
+        _upAt = null;
+        _upToS = false;
+        _upDoneAt = now;
+        Modal.openMenu(_s, now);
+        return true;
     }
 
     private function staleUp(now as Number) as Boolean {
