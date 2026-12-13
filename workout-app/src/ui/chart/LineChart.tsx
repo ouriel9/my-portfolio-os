@@ -17,8 +17,8 @@
  *    next to the newest data (Stocks-app style).
  *  - 2 px line, visible points, PR points = red diamond (shape + colour) with a direct
  *    "PR" label on the latest one, low-confidence points hollow. No area fill, no legend.
- *  - Tabular tick labels, unit as the axis title, and a note whenever the axis does not
- *    start at 0. `minSpan` keeps a zoomed axis from turning a small change into the full
+ *  - Tabular tick labels, unit as the axis title, and a screen-reader note whenever the axis
+ *    does not start at 0 (its lowest tick shows it on screen). `minSpan` keeps a zoomed axis from turning a small change into the full
  *    plot height. One point: the axis starts at 0.
  *  - Scrubbing: touch-action pan-y + pointer capture, nearest point by binary search,
  *    haptic select() per step, ←/→/Home/End/Escape on the keyboard, an aria-live readout,
@@ -26,7 +26,7 @@
  *  - Straight segments between sessions (D6: no smoothed curves) — each point is one
  *    logged session, nothing is implied between them.
  *  - 1–2 points: an honest "log one more session" note (a caller can word it for its own
- *    data through `sparseNote`, e.g. weigh-ins), shown together with the axis note and
+ *    data through `sparseNote`, e.g. weigh-ins), shown together with
  *    any `footnote` — notes add up, none replaces another (D6).
  *  - 2–3 points: the x-axis labels are the points' own dates, not calendar ticks.
  *  - Draws in once on first mount (pathLength), skipped under reduced motion.
@@ -254,11 +254,13 @@ export function LineChart<D = unknown>({
       }`
     : ''
 
-  // Honesty notes (D6) add up: few points, a zoomed axis, then the caller's footnote.
+  // Honesty notes (D6) add up: few points, then the caller's footnote.
   const fewNote = sparseNote === null ? null : n === 1 ? (sparseNote?.one ?? s.onePoint) : n === 2 ? (sparseNote?.two ?? s.twoPoints) : null
   // An inverted axis (pace: faster is up) has no zero to start from, so it says nothing about one.
   const axisNote = n >= 2 && !dom.includesZero && !invertY ? s.axisFrom(formatTick(dom.domain[0])) : null
-  const notes = [fewNote, axisNote, footnote].filter((x) => x != null && x !== false && x !== '')
+  // The zoomed axis is said to screen readers only: the lowest tick label already shows where the
+  // axis starts, and a line under every chart read as clutter (V3-WORKOUT-UX §3.16).
+  const notes = [fewNote, footnote].filter((x) => x != null && x !== false && x !== '')
   const tablePoints = points.length <= 400 ? points : plotted
 
   const crisp = (v: number) => Math.round(v) + 0.5
@@ -476,11 +478,12 @@ export function LineChart<D = unknown>({
         )}
       </div>
 
-      {notes.length > 0 && (
+      {(notes.length > 0 || axisNote) && (
         <figcaption className="mt-1 flex flex-col gap-0.5 text-caption text-ink-3">
           {notes.map((note, i) => (
             <span key={i}>{note}</span>
           ))}
+          {axisNote && <span className="sr-only">{axisNote}</span>}
         </figcaption>
       )}
 

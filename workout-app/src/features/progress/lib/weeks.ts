@@ -5,7 +5,7 @@
  * Hebrew, Monday in English: v2 spec §4); once the lifter picks a day in Settings, that day
  * wins in every language.
  */
-import { addDays, startOfWeek } from '@/core/dates'
+import { addDays, startOfDay, startOfWeek } from '@/core/dates'
 import { isLifting } from '@/core/kinds'
 import { isHardSet, volumeBand, type VolumeBand } from '@/core/stats'
 import { MUSCLES, WEEK_START, type Locale, type MuscleId, type Session, type WorkoutSet, type WeekStartPref } from '@/core/types'
@@ -86,4 +86,29 @@ export function weekWorkouts(sessions: Session[], sets: WorkoutSet[], start: num
   const workouts = [...bySession].map(([id, own]) => ({ session: inWeek.get(id)!, sets: own }))
   const all = workouts.flatMap((w) => w.sets)
   return { workouts, sets: all, hardSets: all.filter(isHardSet).length }
+}
+
+/** [start, end) of the last seven days: six days back from today's midnight to tomorrow's. */
+export function lastSevenDays(now: number): { start: number; end: number } {
+  const today = startOfDay(now)
+  return { start: addDays(today, -6), end: addDays(today, 1) }
+}
+
+/**
+ * The window of "Sets per muscle" (V3-WORKOUT-UX §3.16). A past week is that calendar week. This
+ * week too, unless it has no lifting yet (a Sunday, say) while the last seven days do: then the
+ * last seven days, so the card is never empty on the first day of the week.
+ * `sessions` / `sets` must cover both windows.
+ */
+export function muscleWindow(
+  sessions: Session[],
+  sets: WorkoutSet[],
+  calendar: { start: number; end: number },
+  offset: number,
+  now: number,
+): { start: number; end: number; rolling: boolean } {
+  if (offset !== 0 || weekWorkouts(sessions, sets, calendar.start, calendar.end).workouts.length > 0) return { ...calendar, rolling: false }
+  const roll = lastSevenDays(now)
+  if (weekWorkouts(sessions, sets, roll.start, roll.end).workouts.length === 0) return { ...calendar, rolling: false }
+  return { ...roll, rolling: true }
 }

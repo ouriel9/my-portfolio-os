@@ -6,6 +6,7 @@
  * (lib/weeks.weekWorkouts), so a workout past midnight at the week's end is counted once.
  * v3 (§10.1 row 13): the activities row, kcal = lifting + activities (a linked warm-up's minutes
  * leave its workout's estimate), and the weekly load against the 4-week average (lib/load).
+ * This week with no lifting yet (a Sunday) shows the last seven days instead (lib/weeks.muscleWindow).
  */
 import { useMemo, useState } from 'react'
 import { startOfWeek } from '@/core/dates'
@@ -33,7 +34,7 @@ import { BidiText } from '@/features/exercises/components/BidiText'
 import { Kcal } from './Kcal'
 import { MetaLine } from './MetaLine'
 import { weekMuscleRows, workoutKcal } from '../lib/weekVolume'
-import { groupByBand, shiftWeek, weekStartFor, weekWorkouts, type BandGroup } from '../lib/weeks'
+import { groupByBand, lastSevenDays, muscleWindow, shiftWeek, weekStartFor, weekWorkouts, type BandGroup } from '../lib/weeks'
 import { progressStrings } from '../strings'
 
 export function WeeklyMuscleSets({ bodyweights }: { bodyweights: BodyweightEntry[] }) {
@@ -44,10 +45,17 @@ export function WeeklyMuscleSets({ bodyweights }: { bodyweights: BodyweightEntry
   const lookup = useExerciseLookup()
   const ws = weekStartFor(locale, settings.weekStartsOn)
   const [offset, setOffset] = useState(0)
-  const start = shiftWeek(startOfWeek(Date.now(), ws), offset)
-  const end = shiftWeek(start, 1)
+  const calStart = shiftWeek(startOfWeek(Date.now(), ws), offset)
+  const calEnd = shiftWeek(calStart, 1)
+  // This week reads the last seven days too, for the fallback when the week has no lifting yet.
+  const rollStart = lastSevenDays(Date.now()).start
+  const week = useWeekSessions(offset === 0 ? Math.min(calStart, rollStart) : calStart, calEnd)
+  const win = useMemo(
+    () => (week ? muscleWindow(week.sessions, week.sets, { start: calStart, end: calEnd }, offset, Date.now()) : { start: calStart, end: calEnd, rolling: false }),
+    [week, calStart, calEnd, offset],
+  )
+  const { start, end, rolling } = win
 
-  const week = useWeekSessions(start, end)
   const weekSets = week?.sets
   const groupOf = useGroupOf()
   const bwAt = useMemo(() => makeBodyweightAt(bodyweights), [bodyweights])
@@ -111,9 +119,9 @@ export function WeeklyMuscleSets({ bodyweights }: { bodyweights: BodyweightEntry
   const pct = (v: number) => `${(Math.min(v, max) / max) * 100}%`
   const range = new Intl.DateTimeFormat(locale === 'he' ? 'he-IL' : 'en-GB', { day: 'numeric', month: 'short' }).formatRange(
     new Date(start),
-    new Date(shiftWeek(start, 1) - 864e5 / 2),
+    new Date(end - 864e5 / 2),
   )
-  const weekName = offset === 0 ? s.thisWeek : offset === -1 ? s.lastWeek : null
+  const weekName = rolling ? s.last7Days : offset === 0 ? s.thisWeek : offset === -1 ? s.lastWeek : null
   const groupTitle: Record<BandGroup, string> = { above: s.bandAbove, in: s.bandIn, below: s.bandBelow }
 
   return (

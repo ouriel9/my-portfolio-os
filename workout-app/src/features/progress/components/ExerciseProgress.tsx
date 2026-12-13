@@ -241,8 +241,17 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string }) {
         </div>
       )}
 
+      {/* The range sits with the metric, above the chart (V3-WORKOUT-UX §3.16): both choices in one place. */}
+      <SegmentedControl
+        className={metrics.length > 1 || metric === 'volume' ? 'mt-2' : undefined}
+        label={s.rangeLabel}
+        value={range}
+        onValueChange={setRange}
+        options={RANGES.map((r) => ({ value: r, label: s.ranges[r] }))}
+      />
+
       <LineChart
-        className={metrics.length > 1 ? 'mt-5' : undefined}
+        className="mt-5"
         points={points}
         label={s.chartLabel(longLabel, exName)}
         unit={unit}
@@ -264,13 +273,6 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string }) {
         }
       />
 
-      <SegmentedControl
-        className="mt-4"
-        label={s.rangeLabel}
-        value={range}
-        onValueChange={setRange}
-        options={RANGES.map((r) => ({ value: r, label: s.ranges[r] }))}
-      />
 
       {notes.length > 0 && (
         <div className="mt-4 flex flex-col gap-1.5 text-caption text-ink-3">
