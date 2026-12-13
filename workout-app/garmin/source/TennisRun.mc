@@ -192,9 +192,14 @@ module TennisRun {
     // ---- Entry points ----------------------------------------------------------
 
     // Idle START (Session.press): the "who serves first?" screen; the open match if there is one.
+    // A match left on RESTORE with "later" is still in tnLive: START brings RESTORE back, since
+    // a new match would overwrite it there.
     function openSetup() as Void {
         ensure();
-        if (!inMatch()) {
+        if (screen == TennisMap.SC_RESTORE) {
+            restoreOld = Time.now().value() - _parts[_parts.size() - 1][1] >= OLD_S;
+            sel = restoreOld || !canContinue() ? restoreAt(RI_SAVE) : 0;
+        } else if (!inMatch()) {
             screen = TennisMap.SC_SETUP;
             sel = 0;
         }

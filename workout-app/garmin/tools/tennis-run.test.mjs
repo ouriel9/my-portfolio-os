@@ -364,5 +364,27 @@ t.test('recorder guards', () => {
   t.eq('guards: on SETUP a phone workout takes the screen', x.T.onTop(), false)
 })
 
+// ---- 10. "Later" on RESTORE keeps the match: idle START brings RESTORE back, never a new match --
+t.test('later keeps the match', () => {
+  const live = { m: MID, v: 1, f: G.fmt, a: A, pl: G.summary.pl.slice(0, 2), pn: 30, ps: [[A, A + 600, 1, 1]], pz: [], g: 1, ro: -1, sc: 'play' }
+  const w = watch({ storage: { tnLive: copy(live) }, ep: A + H })
+  w.wait(600)
+  t.eq('later: RESTORE at launch', w.T.screen, SC(w, 'RESTORE'))
+  w.key('BACK') // later
+  w.wait(1500)
+  t.eq('later: idle, the match still stored', [w.top(), w.env.storage.tnLive?.m], [undefined, MID])
+  w.open()
+  t.eq('later: idle START shows RESTORE again, not SETUP', [w.top(), w.T.screen, w.T.restoreRows()[w.T.sel]], ['tennis', SC(w, 'RESTORE'), w.T.RI_CONTINUE])
+  w.key('UP') // a press that would start a new match on SETUP
+  w.wait(1500)
+  t.eq('later: the stored match is not overwritten', [w.env.storage.tnLive?.m, w.env.storage.tnLive?.pn], [MID, 30])
+  w.key('DOWN')
+  w.key('DOWN')
+  w.key('START') // delete
+  w.wait(1500)
+  w.open()
+  t.eq('later: after delete, START opens SETUP', [w.top(), w.T.screen, w.env.storage.tnLive], ['tennis', SC(w, 'SETUP'), undefined])
+})
+
 if (golden) console.log(`  · golden summary: ${golden.pn} points, points won ${golden.pw.join('-')}`)
 t.done()
