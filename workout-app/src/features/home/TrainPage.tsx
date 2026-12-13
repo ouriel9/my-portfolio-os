@@ -690,6 +690,7 @@ function ActiveHero({ snap, session }: { snap: TrainSnapshot; session: Session }
 
   const items = session.exercises.map((e) => ({
     id: e.id,
+    exerciseId: e.exerciseId,
     name: text(lookup(e.exerciseId).name),
     done: snap.progress?.byExercise[e.id]?.done ?? 0,
     total: snap.progress?.byExercise[e.id]?.total ?? 0,
