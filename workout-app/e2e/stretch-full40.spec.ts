@@ -12,7 +12,7 @@
  * twist).
  */
 import { expect, test, type Page } from '@playwright/test'
-import { clockToSec, expectNoHorizontalScroll, onboard, skipEffort } from './support'
+import { clockToSec, expectNoHorizontalScroll, onboard, skipEffort, settingsGroup } from './support'
 
 test.use({ reducedMotion: 'reduce' })
 
@@ -99,9 +99,9 @@ test('listed with its length and what to expect; a weekday; start → the first 
   await chip.click()
   await expect(chip).toBeChecked()
   await page.goto('./#/')
-  const card = page.getByTestId('train-stretch')
+  const card = page.getByTestId('train-stretch-today')
   await expect(card).toBeVisible()
-  await expect(card.getByText('מתיחות לכל הגוף', { exact: true })).toBeVisible()
+  await expect(card.getByRole('button', { name: /^התחלה: מתיחות לכל הגוף/ })).toBeVisible()
   await page.goto('./#/stretching')
   await expect(row(page)).toContainText(await todayName(page))
 
@@ -176,6 +176,7 @@ test('English: the row and the routine page say the length and what to expect @s
 test('the opt-in sleeper, switched on before the Stretching screen is first opened, joins the routine in its floor part @small', async ({ page }) => {
   await onboard(page, { startMode: 'focus' })
   await page.goto('./#/settings')
+  await settingsGroup(page, 'מתיחות')
   await page.getByRole('switch', { name: /סליפר/ }).click({ force: true })
   await expect(page.getByTestId('stretch-sleeper-sheet')).toBeVisible()
   await page.getByRole('button', { name: 'הפעלה' }).click()

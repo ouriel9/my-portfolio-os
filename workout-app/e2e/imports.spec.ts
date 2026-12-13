@@ -11,7 +11,7 @@ import { expect, test } from '@playwright/test'
 import { zipSync } from 'fflate'
 import { buildActivityFit } from '../src/core/fit/testing/fitWriter'
 import { connect, DAY, garminWeek, installHealthConnect, mockState, toastText } from './hcStandIn'
-import { onboard } from './support'
+import { onboard, settingsGroup } from './support'
 
 /** A FIT run built in the test. */
 function fitRun(start: number, minutes: number, distanceM: number) {
@@ -43,6 +43,7 @@ test.describe('imports from Garmin', () => {
 
     // Settings shows the status and the auto list.
     await page.goto('./#/settings')
+    await settingsGroup(page, 'שעון ושליטה')
     const row = page.getByRole('link', { name: /ייבוא מ‑Garmin דרך Health Connect/ })
     await expect(row).toContainText('מחובר · ייבוא אחרון ממש עכשיו')
     await expect(row).toContainText('נכנסים אוטומטית: ריצה, הליכון, טניס')
@@ -165,6 +166,7 @@ test.describe('imports from Garmin', () => {
     const start = Date.now() - 2 * DAY
     // Settings' file row opens the picker at once.
     await page.goto('./#/settings')
+    await settingsGroup(page, 'שעון ושליטה')
     const chooser = page.waitForEvent('filechooser')
     await page.getByRole('region', { name: 'שעון ושליטה' }).getByRole('button', { name: /ייבוא קובץ FIT או ZIP/ }).click()
     await (await chooser).setFiles({ name: 'morning-run.fit', mimeType: 'application/octet-stream', buffer: Buffer.from(fitRun(start, 35, 6200)) })

@@ -6,7 +6,7 @@
  * sources. The page's sections start closed: the demo and the muscle list are opened first.
  */
 import { expect, test, type Page } from '@playwright/test'
-import { BENCH, onboard } from './support'
+import { BENCH, onboard, settingsGroup } from './support'
 
 const open = async (page: Page, name: string) => {
   const b = page.getByRole('button', { name, exact: true })
@@ -101,6 +101,7 @@ test('anatomy settings: volume switch with its change sheet, reasoning-only spli
 
   await page.goto('./#/settings')
   await expect(page.getByRole('heading', { level: 1, name: 'הגדרות' })).toBeVisible()
+  await settingsGroup(page, 'אימונים')
   const volume = page.getByRole('switch', { name: /ספירת נפח לפי מפת העבודה/ })
   // the rows sit in Settings › Training
   const training = page.getByRole('region', { name: 'אימונים', exact: true })
@@ -125,6 +126,7 @@ test('anatomy settings: volume switch with its change sheet, reasoning-only spli
   await expect(sheet).toHaveCount(0)
   await expect(volume).toBeChecked()
   await page.reload()
+  await settingsGroup(page, 'אימונים')
   await expect(volume).toBeChecked()
 
   // off applies at once, no sheet
@@ -151,6 +153,7 @@ test('anatomy settings: volume switch with its change sheet, reasoning-only spli
   }
   await expect(await longHead()).toContainText('גבוה')
   await page.goto('./#/settings')
+  await settingsGroup(page, 'אימונים')
   await splits.click()
   await expect(splits).toBeChecked()
   await expect(await longHead()).toContainText('בינוני')

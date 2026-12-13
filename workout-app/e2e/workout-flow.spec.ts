@@ -134,7 +134,9 @@ test.describe('history-backed', () => {
     await expect(row).toContainText('1,920')
     await row.click()
     await expect(page).toHaveURL(/#\/history\/[^/]+$/)
-    // Tap set 1 of bench → set editor sheet.
+    // Open bench's card (closed: its sets on one line), tap set 1 → set editor sheet.
+    await expect(page.locator('[data-sets-line]').first()).toHaveText('60 × 8 · 60 × 8 · 60 × 8 · 60 × 8')
+    await page.getByRole('button', { name: BENCH, exact: true }).click()
     await page.getByRole('button', { name: /סט 1/ }).first().click()
     const sheet = page.getByRole('dialog', { name: new RegExp(`סט 1 · ${BENCH}`) })
     await expect(sheet).toBeVisible()

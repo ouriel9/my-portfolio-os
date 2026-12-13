@@ -33,6 +33,11 @@ test.describe('first run', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'תוכנית אימונים' })).toBeVisible()
     const mine = page.getByRole('radio', { name: 'התוכנית שלי · A/B' })
     await expect(mine).toHaveAttribute('aria-checked', 'true')
+    // Each workout as a count (8 and 13 exercises); the names behind one expander.
+    await expect(page.getByText('8 תרגילים')).toBeVisible()
+    await expect(page.getByText('13 תרגילים')).toBeVisible()
+    await expect(page.getByText(BENCH)).toHaveCount(0)
+    await page.getByRole('button', { name: 'הצגת התרגילים' }).click()
     await expect(page.getByText(BENCH).first()).toBeVisible()
     await expectNoHorizontalScroll(page)
     await page.getByRole('button', { name: 'המשך', exact: true }).click()

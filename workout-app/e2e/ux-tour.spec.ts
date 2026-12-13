@@ -545,14 +545,24 @@ test.describe('UX tour', () => {
       await page.getByRole('button', { name: 'הוספת פעילות', exact: true }).click()
       await expect(dialog('הוספת פעילות')).toBeVisible()
       await shot('add-activity-sheet')
-      await dialog('הוספת פעילות')
-        .getByRole('button', { name: /^רישום פעילות/ })
-        .click()
-      await expect(dialog('רישום פעילות')).toBeVisible()
-      await shot('log-activity-picker')
-      await dialog('רישום פעילות').getByRole('button', { name: 'טניס', exact: true }).click()
+      await small('add-activity-sheet', async () => {
+        await go('/')
+        await page.getByRole('button', { name: 'הוספת פעילות', exact: true }).click()
+        await expect(dialog('הוספת פעילות')).toBeVisible()
+      })
+      await go('/')
+      await page.getByRole('button', { name: 'הוספת פעילות', exact: true }).click()
+      await dialog('הוספת פעילות').getByRole('button', { name: 'טניס', exact: true }).click()
       await expect(page).toHaveURL(/#\/activity\/new\/tennis/)
       await shot('activity-form-tennis-new', { bottom: true })
+      await page.getByRole('button', { name: 'פרטים נוספים', exact: true }).click()
+      await shot('activity-form-tennis-more-details')
+      // "Repeat last": the form filled with the last entry's choices and duration.
+      await go('/')
+      await page.getByRole('button', { name: 'הוספת פעילות', exact: true }).click()
+      await dialog('הוספת פעילות').locator('[data-repeat-last]').click()
+      await expect(page).toHaveURL(/#\/activity\/new\//)
+      await shot('activity-form-repeat-last')
     })
     await step('pick another workout', async () => {
       await go('/')
@@ -566,6 +576,10 @@ test.describe('UX tour', () => {
       await go('/history')
       await shot('history', { bottom: true })
       await small('history', () => go('/history'))
+      await go('/history')
+      await page.getByRole('button', { name: 'חודש', exact: true }).click()
+      await shot('history-month')
+      await page.getByRole('button', { name: 'שבוע', exact: true }).click()
     })
     await step('session detail', async () => {
       await go('/history')
@@ -573,6 +587,9 @@ test.describe('UX tour', () => {
       await go(href!.slice(1))
       await shot('session-detail', { bottom: true })
       await small('session-detail', () => go(href!.slice(1)))
+      await go(href!.slice(1))
+      await page.getByRole('main').locator('[data-collapsible] button[aria-expanded]').first().click()
+      await shot('session-detail-card-open')
     })
     await step('stretch session detail', async () => {
       await go('/history')
@@ -685,6 +702,11 @@ test.describe('UX tour', () => {
     await step('settings', async () => {
       await go('/settings')
       await shot('settings', { bottom: true })
+      await small('settings', () => go('/settings'))
+      await go('/settings')
+      await page.getByRole('button', { name: 'נתונים', exact: true }).click()
+      await page.getByRole('button', { name: 'נתונים', exact: true }).scrollIntoViewIfNeeded()
+      await shot('settings-data-open')
       await go('/settings/imports')
       await shot('imports', { bottom: true })
     })
@@ -697,6 +719,9 @@ test.describe('UX tour', () => {
       await shot('routine', { bottom: true })
       await go(`/stretching/${s.routineId}/edit`)
       await shot('routine-edit', { bottom: true })
+      await go(`/stretching/${s.routineId}/edit`)
+      await page.getByTestId('stretch-slots').locator('li').first().locator('button[aria-expanded]').click()
+      await shot('routine-edit-item-open')
     })
 
     /* Tools. */
@@ -797,11 +822,7 @@ test.describe('UX tour', () => {
     /* The weekly stretch, planned for today: Start from Train. */
     await step('stretch start', async () => {
       await go('/')
-      const start = page
-        .getByRole('button', { name: /^התחל|^התחלה/ })
-        .filter({ hasNotText: /אימון/ })
-        .first()
-      await start.scrollIntoViewIfNeeded()
+      const start = page.getByTestId('train-stretch-today').getByRole('button').first()
       await shot('train-stretch-card')
       await start.click()
       await page.waitForTimeout(1200)
@@ -819,9 +840,7 @@ test.describe('UX tour', () => {
     await step('live activity', async () => {
       await go('/')
       await page.getByRole('button', { name: 'הוספת פעילות', exact: true }).click()
-      await dialog('הוספת פעילות')
-        .getByRole('button', { name: /^התחלת פעילות/ })
-        .click()
+      await dialog('הוספת פעילות').getByRole('button', { name: 'התחלה עכשיו', exact: true }).click()
       await shot('start-activity-picker')
       await page.getByRole('dialog').getByRole('button', { name: 'ריצה', exact: true }).click()
       await expect(page).toHaveURL(/#\/activity\/live/)

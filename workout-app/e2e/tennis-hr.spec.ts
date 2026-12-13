@@ -9,7 +9,7 @@
  */
 import { expect, test, type Page } from '@playwright/test'
 import { connect, garminWeek, installHealthConnect, toastText } from './hcStandIn'
-import { onboard } from './support'
+import { onboard, settingsGroup } from './support'
 
 /** Garmin's tennis two days ago at 18:00, 75 minutes. */
 const tennisSession = () => garminWeek()[1]
@@ -89,6 +89,7 @@ test.describe('tennis with heart rate (3.1.0)', () => {
 
     // T6: Settings › "שעון ושליטה" › "טניס עם דופק": one thing is missing; each line says what to do.
     await page.goto('./#/settings')
+    await settingsGroup(page, 'שעון ושליטה')
     const watchGroup = page.getByRole('region', { name: 'שעון ושליטה' })
     const row = watchGroup.getByRole('button', { name: /טניס עם דופק/ })
     await expect(row).toContainText('חסר דבר אחד')
@@ -184,6 +185,7 @@ for (const locale of ['he', 'en'] as const)
         await page.getByRole('region', { name: /^(מאמץ|Effort)$/ }).scrollIntoViewIfNeeded()
         await shot('1-detail-no-max')
         await page.goto('./#/settings')
+        await settingsGroup(page, /^(שעון ושליטה|Watch and controls)$/)
         const row = page.getByRole('button', { name: /טניס עם דופק|Tennis with heart rate/ })
         await row.scrollIntoViewIfNeeded()
         await shot('2-settings-row')
@@ -215,6 +217,7 @@ for (const locale of ['he', 'en'] as const)
         await page.evaluate(() => window.scrollBy(0, 120))
         await shot('8-weekly-load')
         await page.goto('./#/settings')
+        await settingsGroup(page, /^(שעון ושליטה|Watch and controls)$/)
         await page.getByRole('button', { name: /טניס עם דופק|Tennis with heart rate/ }).click()
         await shot('9-setup-ready')
 

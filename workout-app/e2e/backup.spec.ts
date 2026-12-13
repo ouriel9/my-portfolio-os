@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
-import { BENCH, benchSession, onboard } from './support'
+import { BENCH, benchSession, onboard, settingsGroup } from './support'
 
 test.describe('backup', () => {
   test('export JSON → delete all data → import restores everything', async ({ page }, testInfo) => {
@@ -11,6 +11,7 @@ test.describe('backup', () => {
 
     // Export: Settings › Data › Export backup → Save file (a real download).
     await page.getByRole('link', { name: 'הגדרות' }).click()
+    await settingsGroup(page, 'נתונים')
     await page.getByRole('button', { name: /^ייצוא גיבוי/ }).click()
     const sheet = page.getByRole('dialog', { name: 'ייצוא גיבוי' })
     await expect(sheet).toBeVisible()
@@ -50,6 +51,7 @@ test.describe('backup', () => {
     // Import the file: confirm summarises it, then everything is back.
     await page.getByRole('navigation', { name: 'ניווט ראשי' }).getByRole('link', { name: 'אימון' }).click()
     await page.getByRole('link', { name: 'הגדרות' }).click()
+    await settingsGroup(page, 'נתונים')
     await page.getByTestId('backup-file').setInputFiles(file)
     const importDialog = page.getByRole('alertdialog', { name: 'החלפת כל הנתונים בגיבוי?' })
     await expect(importDialog).toBeVisible()
@@ -74,6 +76,7 @@ test.describe('backup', () => {
   test('a file that is not a Spotter backup is rejected with a clear error', async ({ page }, testInfo) => {
     await onboard(page)
     await page.getByRole('link', { name: 'הגדרות' }).click()
+    await settingsGroup(page, 'נתונים')
     const bogus = testInfo.outputPath('not-a-backup.json')
     await import('node:fs/promises').then((fs) => fs.writeFile(bogus, JSON.stringify({ hello: 'world' })))
     await page.getByTestId('backup-file').setInputFiles(bogus)

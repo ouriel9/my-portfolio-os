@@ -76,12 +76,12 @@ test.describe('program editor', () => {
     await expect(sets).toHaveAttribute('aria-valuenow', '5')
     await slot.getByRole('button', { name: 'סיום', exact: true }).click()
     await expect(slot).toBeHidden()
-    await expect(rows.first()).toContainText(/5 × /)
+    await expect(rows.first()).toContainText(/ × 5(?!\d)/)
 
     // The order survives a reload (persisted, not just local state).
     await page.reload()
     await expect(rows.first()).toContainText(SQUAT)
-    await expect(rows.first()).toContainText(/5 × /)
+    await expect(rows.first()).toContainText(/ × 5(?!\d)/)
     await expect(rows.nth(1)).toContainText(DECLINE)
     await expect(rows.nth(2)).toContainText(BENCH)
 
@@ -92,7 +92,7 @@ test.describe('program editor', () => {
     await expect(page.getByText('9 תרגילים')).toBeVisible()
     const preview = page.getByRole('main').getByRole('list').first().getByRole('listitem')
     await expect(preview.first()).toContainText(SQUAT)
-    await expect(preview.first()).toContainText(/5 × /)
+    await expect(preview.first()).toContainText(/ × 5(?!\d)/)
     await expect(preview.nth(1)).toContainText(DECLINE)
     await expect(preview.nth(2)).toContainText(BENCH)
 

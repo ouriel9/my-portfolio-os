@@ -13,7 +13,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import { connect, DAY, installHealthConnect } from './hcStandIn'
-import { expectNoHorizontalScroll, onboard } from './support'
+import { activitySheet, expectNoHorizontalScroll, onboard } from './support'
 
 test.use({ reducedMotion: 'reduce' })
 
@@ -265,9 +265,7 @@ test.describe('tennis on the watch (phone)', () => {
     await installWatchMetrics(page)
     await onboard(page)
     await patchSettings(page, { garminEnabled: true })
-    await page.getByRole('button', { name: 'הוספת פעילות', exact: true }).click()
-    await page.getByRole('dialog', { name: 'הוספת פעילות' }).getByRole('button', { name: /^התחלת פעילות/ }).click()
-    await page.getByRole('dialog', { name: 'התחלת פעילות' }).getByRole('button', { name: 'טניס', exact: true }).click()
+    await (await activitySheet(page, 'start')).getByRole('button', { name: 'טניס', exact: true }).click()
     const sheet = page.getByRole('dialog', { name: 'טניס' })
     await sheet.getByRole('button', { name: 'בשעון עם ניקוד · ספוטר' }).click()
     const steps = page.getByRole('dialog', { name: 'טניס בשעון' })
@@ -330,9 +328,7 @@ for (const locale of ['he', 'en'] as const)
         await shot('4-detail-pending')
 
         await page.goto('./#/')
-        await page.getByRole('button', { name: locale === 'he' ? 'הוספת פעילות' : 'Add activity', exact: true }).click()
-        await page.getByRole('dialog').getByRole('button', { name: locale === 'he' ? /^התחלת פעילות/ : /^Start activity/ }).click()
-        await page.getByRole('dialog').getByRole('button', { name: locale === 'he' ? 'טניס' : 'Tennis', exact: true }).click()
+        await (await activitySheet(page, 'start', locale)).getByRole('button', { name: locale === 'he' ? 'טניס' : 'Tennis', exact: true }).click()
         await expect(page.locator('[data-watch-score]')).toBeVisible()
         await shot('5-start-sheet')
         await page.locator('[data-watch-score]').click()

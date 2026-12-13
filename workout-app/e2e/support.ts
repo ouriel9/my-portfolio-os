@@ -73,6 +73,29 @@ export async function setStartMode(page: Page, mode: 'focus' | 'classic') {
 
 /* ───────────────────────── Train ───────────────────────── */
 
+/**
+ * Train "+" on "Log" or "Start now" (V3-WORKOUT-UX §3.16: one sheet, the mode remembered on the
+ * phone); returns the open sheet.
+ */
+export async function activitySheet(page: Page, mode: 'log' | 'start', locale: 'he' | 'en' = 'he') {
+  const he = locale === 'he'
+  await page.getByRole('button', { name: he ? 'הוספת פעילות' : 'Add activity', exact: true }).click()
+  const sheet = page.getByRole('dialog', { name: he ? 'הוספת פעילות' : 'Add activity' })
+  await expect(sheet).toBeVisible()
+  const toggle = sheet.getByRole('button', { name: mode === 'log' ? (he ? 'רישום' : 'Log') : he ? 'התחלה עכשיו' : 'Start now', exact: true })
+  if ((await toggle.getAttribute('aria-pressed')) !== 'true') await toggle.click()
+  return sheet
+}
+
+/** Settings: open one of its closed groups (V3-WORKOUT-UX §3.16) by its name. */
+export async function settingsGroup(page: Page, name: string | RegExp) {
+  const header = page.getByRole('main').getByRole('button', { name, exact: typeof name === 'string' }).first()
+  await expect(header).toBeVisible()
+  if ((await header.getAttribute('aria-expanded')) !== 'true') await header.click()
+  await expect(header).toHaveAttribute('aria-expanded', 'true')
+}
+
+
 export async function startWorkout(page: Page, name = 'A') {
   await page.getByRole('button', { name: `התחלת אימון ${name}`, exact: true }).click()
   await expect(page).toHaveURL(/#\/workout$/)

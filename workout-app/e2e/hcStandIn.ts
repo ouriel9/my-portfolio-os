@@ -111,6 +111,9 @@ export const toastText = (page: Page, text: string | RegExp) => page.locator('[d
 /** Settings › Import from Garmin › the switch › the rationale sheet › Health Connect's screen (the stand-in grants). */
 export async function connect(page: Page) {
   await page.goto('./#/settings')
+  // the row sits in the closed "Watch and controls" group (V3-WORKOUT-UX §3.16)
+  const group = page.getByRole('main').getByRole('button', { name: 'שעון ושליטה', exact: true })
+  if ((await group.getAttribute('aria-expanded')) !== 'true') await group.click()
   const row = page.getByRole('link', { name: /ייבוא מ‑Garmin דרך Health Connect/ })
   await expect(row).toContainText('לא מחובר')
   await row.click()
