@@ -99,7 +99,9 @@ export function MonthCalendar({
             {activityCount > 0 && ` · ${s.monthActivities(activityCount)}`}
           </p>
         </div>
-        <Button variant="ghost" size="md" aria-pressed={!isWeek} onClick={() => onViewChange(isWeek ? 'month' : 'week')}>
+        {/* The label names the view it switches to, so it is no toggle (aria-pressed would read
+            "Week, pressed" while the month shows). */}
+        <Button variant="ghost" size="md" onClick={() => onViewChange(isWeek ? 'month' : 'week')}>
           {isWeek ? s.viewMonth : s.viewWeek}
         </Button>
         {isWeek ? (
