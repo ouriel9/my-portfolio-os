@@ -233,15 +233,22 @@ export function ActivitySheet({
               className="press flex min-h-12 w-full items-center gap-3 rounded-lg border border-line px-4 py-2 text-start text-ink outline-offset-2 transition-colors duration-fast active:bg-press disabled:opacity-60"
             >
               <RepeatIcon aria-hidden size={20} className="shrink-0 text-ink-2" />
-              <span className="min-w-0 flex-1 text-body">
-                <span className="text-ink-2">{t.repeatLast}: </span>
-                <bdi className="font-semibold">{lastName}</bdi>
-                {mode === 'log' && last.durationSec != null && (
-                  <>
-                    <span className="text-ink-3"> · </span>
-                    <ActivityDuration seconds={last.durationSec} className="font-semibold" />
-                  </>
-                )}
+              {/* Two lines: what it is, then the entry; the duration keeps the end side (no "·" left
+                  dangling where a long name wraps). */}
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="text-caption text-ink-2">
+                  {t.repeatLast}
+                  <span className="sr-only">: </span>
+                </span>
+                <span className="flex min-w-0 items-baseline gap-3 text-body">
+                  <bdi className="min-w-0 flex-1 truncate font-semibold">{lastName}</bdi>
+                  {mode === 'log' && last.durationSec != null && (
+                    <>
+                      <span className="sr-only"> · </span>
+                      <ActivityDuration seconds={last.durationSec} className="shrink-0 font-semibold" />
+                    </>
+                  )}
+                </span>
               </span>
             </button>
           )}
