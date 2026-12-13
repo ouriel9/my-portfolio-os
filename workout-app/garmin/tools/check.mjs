@@ -35,6 +35,9 @@
 //      tools/menu-model.test.mjs every menu row and START label of source/MenuModel.mc;
 //      UP is tracked by press and release, and every menu comes from MenuModel;
 //      tools/auto-edge.test.mjs runs the auto-pace edge resend of source/AutoEdge.mc;
+//      tools/tennis.test.mjs runs the tennis scoring engine source/Tennis.mc (with the
+//      golden fixture tools/fixtures/tennis-golden.json) and tools/tennis-map.test.mjs
+//      the tennis key map and key rules of source/TennisMap.mc;
 //      tools/clock.test.mjs, sync.test.mjs and cycle.test.mjs run the sync v4 modules
 //      (source/Clock.mc, Sync.mc, Cycle.mc: the phone's clock, the pending presses and
 //      the predicted screen); tools/link.test.mjs and session.test.mjs run source/Link.mc
@@ -708,7 +711,8 @@ const ascii = (t) => /^[\x20-\x7e]*$/.test(t)
 
 for (const [test, file] of [['tools/button-map.test.mjs', 'ButtonMap.mc'], ['tools/menu-model.test.mjs', 'MenuModel.mc'], ['tools/auto-edge.test.mjs', 'AutoEdge.mc'],
   ['tools/clock.test.mjs', 'Clock.mc'], ['tools/sync.test.mjs', 'Sync.mc'], ['tools/cycle.test.mjs', 'Cycle.mc'],
-  ['tools/link.test.mjs', 'Link.mc'], ['tools/session.test.mjs', 'Session.mc'], ['tools/watch-cases.test.mjs', 'Session.mc']]) {
+  ['tools/link.test.mjs', 'Link.mc'], ['tools/session.test.mjs', 'Session.mc'], ['tools/watch-cases.test.mjs', 'Session.mc'],
+  ['tools/tennis.test.mjs', 'Tennis.mc'], ['tools/tennis-map.test.mjs', 'TennisMap.mc']]) {
   const r = spawnSync(process.execPath, [join(GARMIN, test)], { encoding: 'utf8' })
   if (r.status !== 0) {
     for (const line of `${r.stdout}${r.stderr}`.split('\n').filter((l) => l.includes('✗') || /Error/.test(l))) err(file, line.trim())

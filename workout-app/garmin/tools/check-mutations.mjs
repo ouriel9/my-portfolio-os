@@ -167,6 +167,25 @@ const MUTATIONS = [
   ['source/Session.mc', 'Proto.cmdSk("start", null, rev, sk != null ? sk : -1)', 'Proto.cmdSk("start", null, rev, sk)'],
   ['source/Session.mc', 'if (now - _edgeAt >= EDGE_WAIT_MS && _edgeSent != key) {', 'if (now - _edgeAt >= EDGE_WAIT_MS) {'],
   ['source/Session.mc', '        if (Sync.due(_sync, _pend, now)) {\n            sendV4(now, false);\n        }\n', ''],
+  // Tennis: the scoring engine and the key map (tennis design §3, §2.2)
+  ['source/Tennis.mc', 'return (k + 1) % 4 < 2 ? st[S_TBF] : 1 - st[S_TBF];', 'return k % 2 == 0 ? st[S_TBF] : 1 - st[S_TBF];'],
+  ['source/Tennis.mc', 'if (pw >= target && pw - pl >= 2) {', 'if (pw >= target) {'],
+  ['source/Tennis.mc', 'var target = st[S_TB] == TB_10 ? 10 : 7;', 'var target = 7;'],
+  ['source/Tennis.mc', 'var won = fmt[F_AD] != 0 ? (pw >= 4 && pw - pl >= 2) : pw >= 4;', 'var won = pw >= 4 && pw - pl >= 2;'],
+  ['source/Tennis.mc', 'if (gw >= 6 && gw - gl >= 2) {', 'if (gw >= 6 && gw - gl >= 1) {'],
+  ['source/Tennis.mc', 'if (total > 1) {', 'if (total > 0) {'],
+  ['source/Tennis.mc', 'st[S_SRV] = 1 - st[S_TBF];', 'st[S_SRV] = st[S_TBF];'],
+  ['source/Tennis.mc', 'st[S_TBF] = st[S_SRV];\n            ev = ev | E_MTB;', 'st[S_TBF] = 1 - st[S_SRV];\n            ev = ev | E_MTB;'],
+  ['source/Tennis.mc', 'return (pw + pl) % 6 == 0 ? (E_POINT | E_ENDS) : E_POINT;', 'return (pw + pl) % 4 == 0 ? (E_POINT | E_ENDS) : E_POINT;'],
+  ['source/Tennis.mc', 'st[S_CK] = st[S_N];', 'st[S_CK] = st[S_N] - 1;'],
+  ['source/Tennis.mc', 'p = (p - d) / 4;', 'p = (p - d) / 3;'],
+  ['source/TennisMap.mc', 'return wrist == W_RIGHT ? (key + 2) % 4 : key;', 'return key;'],
+  ['source/TennisMap.mc', 'return held ? A_MENU : A_KEYMAP;', 'return A_MENU;'],
+  ['source/TennisMap.mc', 'if (ks[KS_DOWN + logical(K_BACK, wrist)] != 0 || now - ks[KS_BACK_AT] < BEND_MS) {', 'if (now - ks[KS_BACK_AT] < BEND_MS) {'],
+  ['source/TennisMap.mc', 'return undone != 0 ? A_BEND : A_NOPE;', 'return A_BEND;'],
+  ['source/TennisMap.mc', 'ks[KS_HOLD + b] = 0;', ''],
+  ['source/TennisMap.mc', 'if (ks[KS_SEEN + key] != 0 || now - ks[KS_ENTER] < ENTRY_MS || ks[KS_LEAVE] != 0) {', 'if (ks[KS_SEEN + key] != 0 || ks[KS_LEAVE] != 0) {'],
+  ['source/TennisMap.mc', 'if (since >= LEAVE_MAX_MS || (since >= LEAVE_MS && !anyDown(ks))) {', 'if (since >= LEAVE_MS) {'],
   // Resources, manifest, brackets
   ['resources-heb/strings/strings.xml', '<string id="SecsUnit">', '<string id="SecUnit">'],
   // The bidi lint (redesign spec §8.5): a sign at the end, a digit at the start, an unknown set
@@ -193,7 +212,8 @@ function copyApp() {
 }
 
 function check(root) {
-  const r = spawnSync(process.execPath, [join(root, 'garmin/tools/check.mjs')], { encoding: 'utf8' })
+  // A smaller tennis fuzz per mutation (tools/tennis.test.mjs); the plain check runs all 2,000 matches.
+  const r = spawnSync(process.execPath, [join(root, 'garmin/tools/check.mjs')], { encoding: 'utf8', env: { ...process.env, TENNIS_FUZZ_MATCHES: '300' } })
   const first = (r.stderr.split('\n').find((l) => l.includes('✗')) || '').trim()
   return { ok: r.status === 0, first }
 }

@@ -202,7 +202,33 @@ class GallerySteps {
         "63-v4-rest",
         "64-v4-working-late",
         "65-v4-menu-working",
-        "66-v4-rest-degraded"
+        "66-v4-rest-degraded",
+        // Tennis (TennisShots in TennisRun.mc).
+        "67-tn-setup",
+        "68-tn-format",
+        "69-tn-fail",
+        "70-tn-play",
+        "71-tn-deuce",
+        "72-tn-advantage",
+        "73-tn-tiebreak",
+        "74-tn-changeover",
+        "75-tn-set-end",
+        "76-tn-match-point",
+        "77-tn-undo",
+        "78-tn-keymap",
+        "79-tn-right-wrist",
+        "80-tn-menu",
+        "81-tn-confirm-delete",
+        "82-tn-paused",
+        "83-tn-result-won",
+        "84-tn-result-open",
+        "85-tn-saved",
+        "86-tn-saved-failed",
+        "87-tn-saved-phone",
+        "88-tn-saved-waiting",
+        "89-tn-restore",
+        "90-tn-idle-note",
+        "91-tn-saved-score"
     ] as Array<String>;
 
     private var _s as Session;
@@ -657,6 +683,12 @@ class GallerySteps {
             send();
             _s.press(ButtonMap.B_START);
             _settle = 700;
+        } else if (name.find("-tn-") != null) {
+            // Tennis, over an idle main screen.
+            endRecording();
+            idle();
+            send();
+            _top = new TennisShots(_s).enter(name);
         }
     }
 
