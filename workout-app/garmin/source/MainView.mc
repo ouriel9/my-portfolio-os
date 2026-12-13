@@ -26,6 +26,8 @@ class MainView extends WatchUi.View {
     // Font ladders, largest first.
     private var _fCap as Array<Graphics.FontDefinition> =
         [Graphics.FONT_TINY, Graphics.FONT_XTINY] as Array<Graphics.FontDefinition>;
+    private var _fX as Array<Graphics.FontDefinition> =
+        [Graphics.FONT_XTINY] as Array<Graphics.FontDefinition>;
     private var _fBody as Array<Graphics.FontDefinition> =
         [Graphics.FONT_SMALL, Graphics.FONT_TINY] as Array<Graphics.FontDefinition>;
     private var _fMed as Array<Graphics.FontDefinition> =
@@ -34,6 +36,11 @@ class MainView extends WatchUi.View {
         [Graphics.FONT_MEDIUM, Graphics.FONT_SMALL] as Array<Graphics.FontDefinition>;
     private var _fTwo as Array<Graphics.FontDefinition> =
         [Graphics.FONT_SMALL, Graphics.FONT_TINY] as Array<Graphics.FontDefinition>;
+    // An exercise name on two lines: SMALL, TINY, then XTINY before line B is ever cut (spec
+    // §2.8 never cuts a name; the longest catalogue names need XTINY where the Hebrew font is
+    // wide, and on the transition, where the menu sign narrows line A).
+    private var _fName2 as Array<Graphics.FontDefinition> =
+        [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_XTINY] as Array<Graphics.FontDefinition>;
     private var _fLarge as Array<Graphics.FontDefinition> =
         [Graphics.FONT_LARGE, Graphics.FONT_MEDIUM] as Array<Graphics.FontDefinition>;
     private var _fClock as Array<Graphics.FontDefinition> =
@@ -612,7 +619,8 @@ class MainView extends WatchUi.View {
             }
             flowTop(dc, yt, -1);
         }
-        Ui.lines(dc, y(0.31), y(0.254), y(0.366), _r, s.exName, _fMed, _fTwo, Ui.INK, _rtl);
+        Ui.lines(dc, y(0.31), y(0.254), y(0.366), _r, s.exName, _fMed, _fName2, Ui.INK, _rtl);
+        var nameFont = Ui.linesFont;
 
         var row = _row.reset();
         if (s.autoPace) {
@@ -634,7 +642,7 @@ class MainView extends WatchUi.View {
                 color = Ui.INK3;
             }
         }
-        Ui.textRow(dc, y(0.69), _r, detail, _fCap, color, _rtl, true);
+        Ui.textRow(dc, y(0.69), _r, detail, capFor(nameFont), color, _rtl, true);
     }
 
     // ---- WORKING: the set is running --------------------------------------------------------
@@ -658,7 +666,7 @@ class MainView extends WatchUi.View {
             }
             flowTop(dc, yt, addHr(now, Ui.INK2));
         }
-        var lines = Ui.lines(dc, y(0.31), y(0.254), y(0.366), _r, s.exName, _fMed, _fTwo, Ui.INK, _rtl);
+        var lines = Ui.lines(dc, y(0.31), y(0.254), y(0.366), _r, s.exName, _fMed, _fName2, Ui.INK, _rtl);
         Ui.textRow(dc, y(0.54), _r, Ui.clock(s.elapsed(now)), lines > 1 ? _fClock2 : _fClock, Ui.GO, false, false);
 
         var row = _row.reset();
@@ -788,22 +796,29 @@ class MainView extends WatchUi.View {
         var color = over || left <= 10 ? Ui.WARN : Ui.INK;
         Ui.textRow(dc, y(0.30), _r, (over ? "+" : "") + Ui.clock(left < 0 ? 0 : left), _fCountT, color, false, false);
 
+        // The name is what matters here: the caption and the detail are never larger than it.
+        Ui.lines(dc, y(0.56), y(0.504), y(0.616), _r, s.exName, _fMed, _fName2, Ui.INK, _rtl);
+        var cap = capFor(Ui.linesFont);
+
         var row = _row.reset();
         row.put(t.nextLabel, Ui.T_TXT, Ui.INK3);
         if (s.exCount > 0) {
             row.put("·", Ui.T_TXT, Ui.INK3).put(t.exerciseLabel + " " + fraction(s.exNo, s.exCount), Ui.T_TXT, Ui.INK3);
         }
-        Ui.flow(dc, y(0.42), row, _fCap, _fCap, _fCap, _r, _rtl);
-
-        Ui.lines(dc, y(0.56), y(0.504), y(0.616), _r, s.exName, _fMed, _fTwo, Ui.INK, _rtl);
+        Ui.flow(dc, y(0.42), row, cap, cap, cap, _r, _rtl);
 
         if (s.memo.length() > 0) {
-            Ui.textRow(dc, y(0.725), _r, s.memo, _fCap, Ui.INK2, _rtl, true);
+            Ui.textRow(dc, y(0.725), _r, s.memo, cap, Ui.INK2, _rtl, true);
         } else {
             row = _row.reset();
             addNext(row, Ui.INK2, Ui.INK2);
-            Ui.flow(dc, y(0.725), row, _fCap, _fCap, _fCap, _r, _rtl);
+            Ui.flow(dc, y(0.725), row, cap, cap, cap, _r, _rtl);
         }
+    }
+
+    // The caption ladder under a name drawn in `nameFont`: XTINY alone when the name is XTINY.
+    private function capFor(nameFont as Graphics.FontDefinition) as Array<Graphics.FontDefinition> {
+        return nameFont == Graphics.FONT_XTINY ? _fX : _fCap;
     }
 
     // ---- DONE: the result, and how to save it ----------------------------------------------
@@ -909,7 +924,7 @@ class MainView extends WatchUi.View {
             color = Ui.WARN;
         }
         Ui.textRow(dc, y(0.335), _r, Ui.clock(left), _fCount, color, false, false);
-        Ui.lines(dc, y(0.53), y(0.474), y(0.586), _r, s.exName, _fMed, _fTwo, Ui.INK, _rtl);
+        Ui.lines(dc, y(0.53), y(0.474), y(0.586), _r, s.exName, _fMed, _fName2, Ui.INK, _rtl);
 
         var row = _row.reset();
         if (hold) {

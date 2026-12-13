@@ -62,6 +62,8 @@ module Ui {
     var animStep as Number = 0;
     // The screenshot gallery shows the sync-late mark with this; the app never sets it.
     var forceLate as Boolean = false;
+    // The font the last `lines` drew in: a line that supports a name is never larger than it.
+    var linesFont as Graphics.FontDefinition = Graphics.FONT_MEDIUM;
 
     function setKeepOut(boxes as Array<Array<Number> >) as Void {
         _keepOut = boxes;
@@ -332,10 +334,12 @@ module Ui {
         line(dc, x, y1, r, text, [fonts[n - 1]] as Array<Graphics.FontDefinition>, color);
     }
 
-    // A text on one line at y1 in the first of `fonts` that fits, else on two lines at yA and
-    // yB in the first that fits there (broken where the two lines are most even); in the last
-    // font line B is cut, with the ellipsis token, only when nothing else works. An exercise
-    // name is never cut that way at 454 or 416 px (spec §2.8). Returns the lines it took.
+    // A text on one line at y1 in the first of `fonts` that fits, else on two lines in the
+    // first of `two` that fits there (broken where the two lines are most even); in the last
+    // font line B is cut, with the ellipsis token, only when nothing else works (spec §2.8).
+    // yA and yB are the two lines of the largest font; a smaller font keeps their middle and
+    // its own line pitch, so its lines move in, where the circle is wider, and read as one
+    // name. Returns the lines it took.
     function lines(dc as Graphics.Dc, y1 as Number, yA as Number, yB as Number, r as Number,
             text as String, one as Array<Graphics.FontDefinition>, two as Array<Graphics.FontDefinition>,
             color as Number, rtl as Boolean) as Number {
@@ -348,24 +352,35 @@ module Ui {
         for (var i = 0; i < one.size(); i++) {
             if (dc.getTextWidthInPixels(text, one[i]) <= cw(dc, one[i], y1, r)) {
                 dc.drawText(x, y1, one[i], text, just);
+                linesFont = one[i];
                 return 1;
             }
         }
         var n = two.size();
+        var mid = (yA + yB) / 2;
+        linesFont = two[n - 1];
         for (var i = 0; i < n; i++) {
             var f = two[i];
-            var wB = cw(dc, f, yB, r);
-            var cut = breakAt(dc, text, f, cw(dc, f, yA, r), wB, i == n - 1);
+            var pitch = yB - yA;
+            var fh = dc.getFontHeight(f);
+            if (fh < pitch) {
+                pitch = fh;
+            }
+            var ya = mid - pitch / 2;
+            var yb = ya + pitch;
+            var wB = cw(dc, f, yb, r);
+            var cut = breakAt(dc, text, f, cw(dc, f, ya, r), wB, i == n - 1);
             if (cut > 0) {
                 var a = text.substring(0, cut);
                 var b = text.substring(cut + 1, text.length());
                 if (a != null && b != null) {
+                    linesFont = f;
                     dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-                    dc.drawText(x, yA, f, a, just);
+                    dc.drawText(x, ya, f, a, just);
                     if (dc.getTextWidthInPixels(b, f) <= wB) {
-                        dc.drawText(x, yB, f, b, just);
+                        dc.drawText(x, yb, f, b, just);
                     } else {
-                        drawCut(dc, x, yB, wB, b, f, color, rtl);
+                        drawCut(dc, x, yb, wB, b, f, color, rtl);
                     }
                     return 2;
                 }
@@ -377,15 +392,18 @@ module Ui {
     }
 
     // The space to break `text` at: the part before it fits maxA, the part after
-    // it fits maxB, and the longer of the two is as short as it can be (even
-    // lines). When no space gives that and `longTail` is set, the last space whose
-    // first part fits (the second line gets shortened). -1 when nothing works.
+    // it fits maxB, and the fuller of the two lines (its width over its room) is as
+    // empty as it can be (spec §2.8). When no space gives that and `longTail` is set, the
+    // last space whose first part fits (the second line gets shortened). -1 when nothing
+    // works.
     function breakAt(dc as Graphics.Dc, text as String, f as Graphics.FontDefinition,
             maxA as Number, maxB as Number, longTail as Boolean) as Number {
         var chars = text.toCharArray();
         var cut = -1;
         var best = 0;
         var last = -1;
+        var ra = maxA > 0 ? maxA : 1;
+        var rb = maxB > 0 ? maxB : 1;
         for (var i = 1; i < chars.size(); i++) {
             if (chars[i] == ' ') {
                 var head = text.substring(0, i);
@@ -399,7 +417,9 @@ module Ui {
                 }
                 last = i;
                 var wb = dc.getTextWidthInPixels(tail, f);
-                var worst = wa > wb ? wa : wb;
+                var fa = wa * 1000 / ra;
+                var fb = wb * 1000 / rb;
+                var worst = fa > fb ? fa : fb;
                 if (wb <= maxB && (cut < 0 || worst < best)) {
                     cut = i;
                     best = worst;
