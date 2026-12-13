@@ -25,6 +25,8 @@ export const onboardingStrings = defineStrings({
     buildOwn: 'I’ll build my own later',
     buildOwnBody: 'Start with no program',
     exercises: (n: number) => `${n} exercises`,
+    showExercises: 'Show the exercises',
+    hideExercises: 'Hide the exercises',
 
     alertsTitle: 'Rest timer alerts',
     alertsBody: 'So you know rest is over, even with the screen off or another app open.',
@@ -59,6 +61,8 @@ export const onboardingStrings = defineStrings({
     buildOwn: 'אבנה תוכנית משלי בהמשך',
     buildOwnBody: 'מתחילים בלי תוכנית',
     exercises: (n: number) => `${n} תרגילים`,
+    showExercises: 'הצגת התרגילים',
+    hideExercises: 'הסתרת התרגילים',
 
     alertsTitle: 'התראה בסוף המנוחה',
     alertsBody: 'כדי לדעת שהמנוחה נגמרה גם כשהמסך כבוי או כשאפליקציה אחרת פתוחה.',

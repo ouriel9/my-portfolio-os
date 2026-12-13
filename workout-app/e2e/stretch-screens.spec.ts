@@ -6,7 +6,7 @@
  * Hebrew, the default locale; one English check.
  */
 import { expect, test, type Page } from '@playwright/test'
-import { onboard } from './support'
+import { onboard, settingsGroup } from './support'
 
 const stretchSessions = (page: Page) =>
   page.evaluate(
@@ -63,10 +63,11 @@ test.describe('Stretching screens', () => {
     await chip.click()
     await expect(chip).toBeChecked()
     await page.goto('./#/')
-    const card = page.getByTestId('train-stretch')
-    await expect(card).toBeVisible()
-    await expect(card.getByText('ניידות', { exact: true })).toBeVisible()
-    await expect(card.getByRole('button', { name: 'התחלה' })).toBeVisible()
+    // Planned and not done: one compact row right under Start; the lower card keeps the way in.
+    const today = page.getByTestId('train-stretch-today')
+    await expect(today).toBeVisible()
+    await expect(today.getByRole('button', { name: /^התחלה: ניידות/ })).toBeVisible()
+    await expect(page.getByTestId('train-stretch').getByRole('link', { name: /מתיחות וניידות/ })).toBeVisible()
     await expect(page.locator('[data-stretch="planned"]').first()).toBeVisible()
     await expect(page.getByText(/הוחמץ|missed/i)).toHaveCount(0)
   })
@@ -92,8 +93,13 @@ test.describe('Stretching screens', () => {
     await editor.getByRole('button', { name: 'הוספת פריט' }).click()
     await page.getByRole('dialog').getByRole('button').nth(1).click()
     await expect(page.getByTestId('stretch-slots').locator('li')).toHaveCount(before + 1)
+    // Each item is a closed row; a tap opens its controls (one at a time).
     const first = page.getByTestId('stretch-slots').locator('li').first()
+    await expect(first.getByRole('button', { name: 'הוספה' })).toHaveCount(0)
+    await first.locator('button[aria-expanded]').click()
     await first.getByRole('button', { name: 'הוספה' }).first().click()
+    await page.getByTestId('stretch-slots').locator('li').nth(1).locator('button[aria-expanded]').click()
+    await expect(first.getByRole('button', { name: 'הוספה' })).toHaveCount(0)
     await editor.getByRole('textbox', { name: 'שם' }).fill('הניידות שלי')
     await editor.getByRole('textbox', { name: 'שם' }).blur()
     await page.getByRole('button', { name: 'נשמר' }).click()
@@ -111,7 +117,7 @@ test.describe('Stretching screens', () => {
 
   test('Settings: hand, backhand, the sleeper behind its safety sheet, 3-2-1 ticks', async ({ page }) => {
     await page.goto('./#/settings')
-    await expect(page.getByRole('heading', { name: 'מתיחות', exact: true })).toBeVisible()
+    await settingsGroup(page, 'מתיחות')
     await page.getByRole('button', { name: /יד דומיננטית/ }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'שמאל' }).click()
     await expect(page.getByRole('button', { name: /יד דומיננטית/ })).toContainText('שמאל')

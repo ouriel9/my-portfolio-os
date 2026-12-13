@@ -10,7 +10,7 @@
  *    Start sheet's "watch only" default for a type Health Connect imports.
  */
 import { expect, test, type Page } from '@playwright/test'
-import { onboard, skipEffort } from './support'
+import { activitySheet, onboard, skipEffort } from './support'
 
 test.use({ reducedMotion: 'reduce' })
 
@@ -238,7 +238,7 @@ test('the workout screen with the watch: strip, open request, heart rate, kcal, 
   await expect(page).toHaveURL(/#\/workout\/summary\/[^/]+$/)
   await push(page, sid, { t: 'rec', g: 1, st: 'saved', dur: 140_000, kc: 45, ha: 138, hm: 160 })
   // V3 row 19: the summary says how the recording ended; the watch restarted once, so it is two parts.
-  await expect(page.locator('[data-recording-outcome]')).toHaveText('נשמר ב-Garmin Connect')
+  await expect(page.locator('[data-recording-outcome]')).toHaveText('נשמר ב‑Garmin Connect')
   await push(page, sid, { t: 'rec', g: 2, st: 'saved', dur: 30_000, kc: 8, ha: 120, hm: 140, partial: true })
   await expect(page.locator('[data-recording-outcome]')).toHaveText('נשמר בשני חלקים')
 
@@ -247,7 +247,7 @@ test('the workout screen with the watch: strip, open request, heart rate, kcal, 
   const card = page.locator('[data-session-hr]')
   await expect(card).toBeVisible()
   await expect(card.locator('[data-hr-readout]')).toContainText('ממוצע')
-  await expect(card).toContainText('מהשעון: ספוטר ב-Garmin')
+  await expect(card).toContainText('מהשעון: ספוטר ב‑Garmin')
   const mark = card.locator('[data-set-mark]').first()
   const box = (await mark.boundingBox())!
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
@@ -282,9 +282,7 @@ const calls = (page: Page) => page.evaluate(() => (window as unknown as { __laMo
 test('the live activity card: start, a pause in the app, a Resume pressed on the card, stop on End', async ({ page }) => {
   await installActivityMock(page)
   await onboard(page)
-  await page.getByRole('button', { name: 'הוספת פעילות', exact: true }).click()
-  await page.getByRole('dialog', { name: 'הוספת פעילות' }).getByRole('button', { name: /^התחלת פעילות/ }).click()
-  await page.getByRole('dialog', { name: 'התחלת פעילות' }).getByRole('button', { name: 'ריצה', exact: true }).click()
+  await (await activitySheet(page, 'start')).getByRole('button', { name: 'ריצה', exact: true }).click()
   await expect(page).toHaveURL(/#\/activity\/live$/)
 
   await expect.poll(async () => (await calls(page)).filter((c) => c.m === 'start').length).toBe(1)
@@ -314,9 +312,7 @@ test('Start for a type Health Connect imports defaults to the watch only; "Also 
   await onboard(page)
   await patchSettings(page, { healthConnectImport: { enabled: true, auto: ['run', 'treadmill', 'tennis'], walks: false } })
   const openStart = async () => {
-    await page.getByRole('button', { name: 'הוספת פעילות', exact: true }).click()
-    await page.getByRole('dialog', { name: 'הוספת פעילות' }).getByRole('button', { name: /^התחלת פעילות/ }).click()
-    await page.getByRole('dialog', { name: 'התחלת פעילות' }).getByRole('button', { name: 'טניס', exact: true }).click()
+    await (await activitySheet(page, 'start')).getByRole('button', { name: 'טניס', exact: true }).click()
     const sheet = page.getByRole('dialog', { name: 'טניס' })
     await expect(sheet.locator('[data-start-source]')).toBeVisible()
     return sheet
@@ -326,7 +322,7 @@ test('Start for a type Health Connect imports defaults to the watch only; "Also 
   await expect(buttons.first()).toHaveText('רק בשעון · ייבוא אוטומטי')
   await buttons.first().click()
   await expect(sheet).toBeHidden()
-  await expect(page.getByText('ההקלטה ב-Garmin. הפעילות תיכנס לכאן אחרי הסנכרון.')).toBeVisible()
+  await expect(page.getByText('ההקלטה ב‑Garmin. הפעילות תיכנס לכאן אחרי הסנכרון.')).toBeVisible()
   await expect(page).toHaveURL(/#\/$/)
   expect(await calls(page)).toEqual([])
 

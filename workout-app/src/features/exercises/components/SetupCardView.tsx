@@ -8,7 +8,8 @@
  *   <SetupCardView exerciseId={id} compact editableMemo={false} />       // one line: "פולי: מעט מעל הכתף · שלי: 14"
  *   <SetupCardView exerciseId={id} editableMemo={false} />               // read-only memos
  *   <SetupCardView exerciseId={id} heading={false} />                    // inside a caller's titled section
- *   <SetupSummary exerciseId={id} />                                     // exercise page, under the tabs
+ *   <SetupCardView exerciseId={id} heading={false} framed={false} />     // inside a Collapsible panel
+ *   <SetupSummary exerciseId={id} bare />                                // the exercise page's summary card
  *
  * Without a setup card and without memos it collapses to the "My numbers" add chips (or to
  * nothing when editableMemo is false). Memos: features/exercises/useExerciseMemos.
@@ -37,10 +38,12 @@ export interface SetupCardViewProps {
    * has a title (focus details): the card then is no section of its own.
    */
   heading?: boolean
+  /** Hairlines above and below the card. Default true; false inside a Collapsible panel. */
+  framed?: boolean
   className?: string
 }
 
-export function SetupCardView({ exerciseId, compact, editableMemo = true, heading = true, className }: SetupCardViewProps) {
+export function SetupCardView({ exerciseId, compact, editableMemo = true, heading = true, framed = true, className }: SetupCardViewProps) {
   const exercise = useExerciseById(exerciseId)
   const memos = useExerciseMemos(exerciseId)
   if (exercise === undefined || memos.loading) return null
@@ -56,6 +59,7 @@ export function SetupCardView({ exerciseId, compact, editableMemo = true, headin
       suggestions={suggestions}
       hasMemos={memos.items.length > 0}
       heading={heading}
+      framed={framed}
       className={className}
     />
   )
@@ -77,6 +81,7 @@ function FullSetup({
   suggestions,
   hasMemos,
   heading,
+  framed,
   className,
 }: {
   exerciseId: string
@@ -85,6 +90,7 @@ function FullSetup({
   suggestions: ReturnType<typeof suggestedMemoKeys>
   hasMemos: boolean
   heading: boolean
+  framed: boolean
   className?: string
 }) {
   const t = useStrings(exStrings)
@@ -108,7 +114,7 @@ function FullSetup({
   )
 
   const body = (
-    <div className="border-y border-line">
+    <div className={cn(framed && 'border-y border-line')}>
       {card?.pulley && (
         // The figure keeps its pixel size at any text size; when the text column beside it would
         // get narrow (large text), the figure moves above the words instead.
@@ -170,7 +176,7 @@ function FullSetup({
  * the pulley in words and their own numbers ("פולי: מעט מעל הכתף · שלי: 14 · מושב: 3"), edited
  * in the full card further down. Nothing when there is neither.
  */
-export function SetupSummary({ exerciseId, className }: { exerciseId: string; className?: string }) {
+export function SetupSummary({ exerciseId, bare, className }: { exerciseId: string; bare?: boolean; className?: string }) {
   const t = useStrings(exStrings)
   const d = useStrings(diagramStrings)
   const exercise = useExerciseById(exerciseId)
@@ -179,7 +185,7 @@ export function SetupSummary({ exerciseId, className }: { exerciseId: string; cl
   const parts = exercise ? compactSummary(pulley ? d.pulleyShort[pulley.height] : null, items, t) : []
   if (!parts.length) return null
   return (
-    <p className={cn('flex items-center gap-3 rounded-lg bg-tonal px-3 py-2 text-body text-ink', className)}>
+    <p className={cn('flex items-center gap-3 text-body text-ink', !bare && 'rounded-lg bg-tonal px-3 py-2', className)}>
       {pulley && <PulleyFigure height={pulley.height} towers={pulley.towers} className="w-7 shrink-0" />}
       <span className="min-w-0">
         {parts.map((p, i) => (

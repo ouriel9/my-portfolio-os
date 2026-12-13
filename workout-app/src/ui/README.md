@@ -72,7 +72,7 @@ NumberPad({ value: string, onValueChange, allowDecimal? = true, maxDecimals? = 2
             min? = 0, max?, onNext?, onDone?, nextLabel?, doneLabel?, decimalKey?: '.'|',', editKey?,
             captureKeyboard?, disabled?, compact? })   // keys capped at 56 px; compact: 44–56 px
 NumberPadDisplay({ value: string, placeholder?, unit?, label, active?, invalid?, error?, onClick?, size?: 'num'|'md' })
-ListGroup({ title?, footer?, action?, insetDividers? = true, children })
+ListGroup({ title?, footer?, action?, insetDividers? = true, bare?, children })   // bare: no hairlines above/below (inside a Collapsible)
 ListRow({ label, description?, detail?, icon?, onClick?, href?, chevron?, switch?: {checked, onCheckedChange},
           trailing?, selected?, destructive?, disabled?, size?: 'lg'|'md' })
 PageHeader({ title, compactTitle?, compactTitleShort?, back?: boolean|string|(() => void), backLabel?, actions?, subtitle?, leading?, compact? })
@@ -81,6 +81,9 @@ PageHeader({ title, compactTitle?, compactTitleShort?, back?: boolean|string|(()
                                                        // data-tight (actions may wrap) when even back + actions don't fit:
                                                        // hide secondary actions there with `[[data-tight]_&]:hidden`
 Section({ title?, description?, action?, gutter? = true, children })
+Collapsible({ title, summary?, meta?, leading?, open?, defaultOpen?, onOpenChange?, lazy? = true, level?, id?, panelClassName?, children })
+                                                       // accordion row: 56 px header, summary while closed, animated height;
+                                                       // children mount on first open. CollapsibleGroup = hairline above the first row
 DayTag({ index, label, size?: 'sm'|'md'|'lg', variant?: 'chip'|'dot' })  · dayTone(i) · dayColorVar(i)
 SetKindBadge({ kind: SetKind, number?, done? })
 PRMark({ children?, animate?, hideLabel? })

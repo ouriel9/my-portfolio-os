@@ -2,12 +2,14 @@
  * Workout summary (/workout/summary/:sessionId). Calm: date, duration, volume,
  * sets; the PR list (the one authored moment: load records drawn in on the slow
  * spring, rep records in one quiet line); each exercise's best set with a delta vs
- * last time (sign + arrow, in ink); optional bodyweight; Done → back to the screen
- * the workout was opened from (normally Train; the summary replaced /workout, so no
- * second Train entry is left behind). (Program target weights are a starting point
- * only — history leads afterwards — so the summary no longer offers to overwrite them.)
+ * last time (sign + arrow, in ink); optional bodyweight. Nothing to confirm: there is no
+ * "Done" (V3-WORKOUT-UX §3.15). Back returns to the screen the workout was opened from
+ * (normally Train; the summary replaced /workout, so no second Train entry is left behind),
+ * and the tab bar is shown here, so any tab leaves it too. (Program target weights are a
+ * starting point only — history leads afterwards — so the summary no longer offers to
+ * overwrite them.)
  */
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useParams } from 'wouter'
 import { navigate } from 'wouter/use-hash-location'
@@ -22,7 +24,7 @@ import { formatWeight, fromDisplay, parseDecimal } from '@/core/units'
 import { useExerciseLookup } from '@/data/library'
 import { fmtDate, useL, useLocale, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
-import { success, tap } from '@/native/haptics'
+import { success } from '@/native/haptics'
 import { Button } from '@/ui/Button'
 import { DayTag } from '@/ui/DayTag'
 import { EmptyState } from '@/ui/EmptyState'
@@ -37,7 +39,6 @@ import { Sheet } from '@/ui/Sheet'
 import { Skeleton, SkeletonGroup, SkeletonRow } from '@/ui/Skeleton'
 import { Weight } from '@/ui/Weight'
 import { useUnitLabel, useUnits } from '@/ui/units'
-import { useStickyActionInset } from '@/ui/useStickyActionInset'
 import { RecordingOutcomeLine } from '@/features/history/components/RecordingOutcome'
 import { EnergySheet, EnergyValue, useSessionEnergy } from './components/Energy'
 import { LoadText, MinutesText, VolumeText } from './components/LoadText'
@@ -81,8 +82,6 @@ function Summary({ session, sets }: { session: Session; sets: WorkoutSet[] }) {
   const latestBw = useLatestBodyweight() ?? null
   const [bwOpen, setBwOpen] = useState(false)
   const [energyOpen, setEnergyOpen] = useState(false)
-  const bar = useRef<HTMLDivElement>(null)
-  useStickyActionInset(bar)
 
   const done = useMemo(() => sets.filter((s) => s.done), [sets])
   const energy = useSessionEnergy(session, done)
@@ -250,22 +249,6 @@ function Summary({ session, sets }: { session: Session; sets: WorkoutSet[] }) {
           />
         </ListGroup>
       </Section>
-
-      <div aria-hidden className="h-24" />
-      <div ref={bar} className="fixed inset-x-0 bottom-0 z-sticky border-t border-line bg-bg px-4 pb-[calc(0.75rem+var(--safe-bottom))] pt-3">
-        <div className="mx-auto max-w-xl">
-          <Button
-            size="lg"
-            block
-            onClick={() => {
-              tap()
-              leave()
-            }}
-          >
-            {t.summaryDone}
-          </Button>
-        </div>
-      </div>
 
       <EnergySheet
         open={energyOpen}

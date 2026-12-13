@@ -1,10 +1,13 @@
 /**
- * Train "+" and the type picker (V3-SPEC §10.1 rows 1, 2, 8, 9). One sheet, two steps:
- *  - `menu`: "Log activity" · "Start activity" (or, while one is live, a row that opens it);
- *  - the type picker: five large tiles (Run · Treadmill · Tennis · Jump rope · Other) and chips for
- *    the last "other" labels ([act §3.3]), with the one line on concurrent training (§6.3).
- * Log and "Add cardio" open the log form (cardio linked to the live workout); Start starts the
- * phone stopwatch and opens it.
+ * Train "+" (V3-SPEC §10.1 rows 1, 2, 8, 9; V3-WORKOUT-UX §3.16). One sheet, one step:
+ *  - "Log | Start now", remembered on this phone (lib/sheetMode); while an activity is live the
+ *    toggle gives way to a row that opens it, and the sheet logs;
+ *  - "Repeat last: Tennis · Singles · 1:30 h": the newest stand-alone entry again (Log opens the
+ *    form filled with its choices and duration; Start starts it);
+ *  - the type grid (Run · Treadmill · Tennis · Jump rope · Other), chips for the last "other"
+ *    labels ([act §3.3]) and the one line on concurrent training (§6.3);
+ *  - the row into Stretching.
+ * "Add cardio" (`step="cardio"`) is the picker alone, linked to the live workout.
  * Tennis on the watch (design §1.1): with Garmin on, Start → Tennis also offers Spotter's watch app,
  * which keeps the score; it asks the watch to open Spotter and shows the two presses that start a match.
  */
@@ -22,18 +25,22 @@ import { tap } from '@/native/haptics'
 import { getWatchMetrics, type OpenWatchStatus } from '@/native/watchMetrics'
 import { cn } from '@/ui/cn'
 import { Button } from '@/ui/Button'
-import { PersonSimpleTaiChiIcon, PlayIcon, PlusIcon, TimerIcon, WatchIcon } from '@/ui/icons'
+import { PersonSimpleTaiChiIcon, RepeatIcon, TimerIcon, WatchIcon } from '@/ui/icons'
 import { ListGroup, ListRow } from '@/ui/List'
+import { SegmentedControl } from '@/ui/SegmentedControl'
 import { Sheet } from '@/ui/Sheet'
 import { toast, toastError } from '@/ui/Toaster'
 import { useLiveActivity, useRecentActivities } from '../hooks'
 import { activityIcon } from '../icons'
-import { lastTennisChoice, recentOtherLabels } from '../lib/recent'
-import { activityTitle } from '../lib/stats'
-import { setPendingLabel } from '../pending'
+import { lastRepeatable, lastTennisChoice, recentOtherLabels } from '../lib/recent'
+import { loadSheetMode, saveSheetMode, type SheetMode } from '../lib/sheetMode'
+import { activityChoiceNames, activityTitle } from '../lib/stats'
+import { setPendingLabel, setPendingRepeat } from '../pending'
+import { ActivityDuration } from '../format'
 import { askSentence } from './TennisDetail'
 import { activityStrings } from '../strings'
 
+/** `menu`: the remembered mode; `log` / `start`: open on that mode; `cardio`: "Add cardio". */
 export type ActivitySheetStep = 'menu' | 'log' | 'start' | 'cardio'
 
 export function ActivitySheet({
@@ -44,7 +51,7 @@ export function ActivitySheet({
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  /** Where the sheet opens: the Train "+" menu, or straight on the picker. */
+  /** How the sheet opens: the remembered mode, a given one, or "Add cardio". */
   step?: ActivitySheetStep
   /** "Add cardio": the live lifting session the entry is linked to. */
   sessionId?: ID
@@ -54,7 +61,19 @@ export function ActivitySheet({
   const [, navigate] = useLocation()
   const live = useLiveActivity()
   const recent = useRecentActivities()
-  const [step, setStep] = useState<ActivitySheetStep>(initialStep)
+  const cardio = initialStep === 'cardio'
+  const openMode = (): SheetMode => (initialStep === 'log' || initialStep === 'start' ? initialStep : loadSheetMode())
+  const [chosen, setChosen] = useState<SheetMode>(openMode)
+  // Read again on every open: Train mounts two of these sheets ("+" and "Log activity"), and a mode
+  // picked in one must be the one the other opens on.
+  const [wasOpen, setWasOpen] = useState(open)
+  if (wasOpen !== open) {
+    setWasOpen(open)
+    if (open) setChosen(openMode())
+  }
+  // One live activity at a time: while one runs, the sheet logs (its row opens the live one).
+  const mode: SheetMode = cardio || live ? 'log' : chosen
+  const step = cardio ? 'cardio' : mode
   const [busy, setBusy] = useState(false)
   // v3 (V3-WORKOUT-UX §4.16): Start, for a type Health Connect imports: watch only (the default) or also the phone.
   const { healthConnectImport: hc, garminEnabled } = useSettings()
@@ -100,13 +119,30 @@ export function ActivitySheet({
       return
     }
     setPendingLabel(label ?? null)
+    setPendingRepeat(null)
     onOpenChange(false)
     navigate(routes.activityNew(type, step === 'cardio' ? sessionId : undefined))
   }
 
-  const title = step === 'menu' ? t.addActivity : step === 'start' ? t.pickStart : step === 'cardio' ? t.pickCardio : t.pickLog
   const labels = recentOtherLabels(recent ?? [])
   const liveName = live ? activityTitle(live.activity, locale).name : null
+  const last = cardio ? null : lastRepeatable(recent ?? [])
+  const lastName = last
+    ? [activityTitle({ type: last.type, label: last.label ?? undefined }, locale).name, ...activityChoiceNames({ type: last.type, variant: last.variant ?? undefined, mode: last.mode ?? undefined }, locale)].join(' · ')
+    : ''
+  const repeat = () => {
+    if (!last) return
+    if (mode === 'start') return void pick(last.type, last.label ?? undefined)
+    tap()
+    setPendingLabel(last.label)
+    setPendingRepeat(last)
+    onOpenChange(false)
+    navigate(routes.activityNew(last.type))
+  }
+  const changeMode = (m: SheetMode) => {
+    setChosen(m)
+    saveSheetMode(m)
+  }
 
   return (
     <Sheet
@@ -114,13 +150,13 @@ export function ActivitySheet({
       onOpenChange={onOpenChange}
       onOpenChangeComplete={(o) => {
         if (!o) {
-          setStep(initialStep)
+          setChosen(openMode())
           setSource(null)
           setSteps(null)
         }
       }}
-      title={steps ? t.watchScoreTitle : source ? ACTIVITY_CATALOG[source.type].name[locale] : title}
-      description={step === 'cardio' ? t.pickCardioHelp : undefined}
+      title={steps ? t.watchScoreTitle : source ? ACTIVITY_CATALOG[source.type].name[locale] : cardio ? t.pickCardio : t.addActivity}
+      description={cardio ? t.pickCardioHelp : undefined}
     >
       {steps ? (
         <div className="flex flex-col gap-4" data-watch-steps="">
@@ -167,36 +203,62 @@ export function ActivitySheet({
             <p className="text-caption text-ink-2">{t.alsoPhoneHelp}</p>
           </div>
         </div>
-      ) : step === 'menu' ? (
-        <ListGroup insetDividers={false}>
-          <ListRow icon={<PlusIcon />} label={t.logActivity} description={t.logActivityHelp} chevron onClick={() => setStep('log')} />
-          {live && liveName ? (
-            <ListRow
-              icon={<TimerIcon />}
-              label={t.openLive(liveName)}
-              description={t.openLiveHelp}
-              chevron
-              onClick={() => {
-                onOpenChange(false)
-                navigate(routes.activityLive)
-              }}
-            />
-          ) : (
-            <ListRow icon={<PlayIcon />} label={t.startActivity} description={t.startActivityHelp} chevron onClick={() => setStep('start')} />
-          )}
-          <ListRow
-            icon={<PersonSimpleTaiChiIcon />}
-            label={t.stretchRow}
-            description={t.stretchRowHelp}
-            chevron
-            onClick={() => {
-              onOpenChange(false)
-              navigate(routes.stretching)
-            }}
-          />
-        </ListGroup>
       ) : (
         <div className="flex flex-col gap-5">
+          {!cardio &&
+            (live && liveName ? (
+              <ListGroup insetDividers={false}>
+                <ListRow
+                  icon={<TimerIcon />}
+                  label={t.openLive(liveName)}
+                  description={t.openLiveHelp}
+                  chevron
+                  onClick={() => {
+                    onOpenChange(false)
+                    navigate(routes.activityLive)
+                  }}
+                />
+              </ListGroup>
+            ) : (
+              <SegmentedControl<SheetMode>
+                size="md"
+                label={t.modeLabel}
+                value={mode}
+                onValueChange={changeMode}
+                options={[
+                  { value: 'log', label: t.modeLog },
+                  { value: 'start', label: t.modeStart },
+                ]}
+              />
+            ))}
+          {last && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={repeat}
+              data-repeat-last=""
+              className="press flex min-h-12 w-full items-center gap-3 rounded-lg border border-line px-4 py-2 text-start text-ink outline-offset-2 transition-colors duration-fast active:bg-press disabled:opacity-60"
+            >
+              <RepeatIcon aria-hidden size={20} className="shrink-0 text-ink-2" />
+              {/* Two lines: what it is, then the entry; the duration keeps the end side (no "·" left
+                  dangling where a long name wraps). */}
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="text-caption text-ink-2">
+                  {t.repeatLast}
+                  <span className="sr-only">: </span>
+                </span>
+                <span className="flex min-w-0 items-baseline gap-3 text-body">
+                  <bdi className="min-w-0 flex-1 truncate font-semibold">{lastName}</bdi>
+                  {mode === 'log' && last.durationSec != null && (
+                    <>
+                      <span className="sr-only"> · </span>
+                      <ActivityDuration seconds={last.durationSec} className="shrink-0 font-semibold" />
+                    </>
+                  )}
+                </span>
+              </span>
+            </button>
+          )}
           <div className="grid grid-cols-2 gap-3">
             {ACTIVITY_ORDER.map((type, i) => {
               const Icon = activityIcon(type)
@@ -239,7 +301,21 @@ export function ActivitySheet({
               </div>
             </div>
           )}
-          {step !== 'cardio' && <p className="text-caption text-ink-3">{t.concurrentNote}</p>}
+          {!cardio && <p className="text-caption text-ink-3">{t.concurrentNote}</p>}
+          {!cardio && (
+            <ListGroup insetDividers={false} className="-mt-2">
+              <ListRow
+                icon={<PersonSimpleTaiChiIcon />}
+                label={t.stretchRow}
+                description={t.stretchRowHelp}
+                chevron
+                onClick={() => {
+                  onOpenChange(false)
+                  navigate(routes.stretching)
+                }}
+              />
+            </ListGroup>
+          )}
         </div>
       )}
     </Sheet>

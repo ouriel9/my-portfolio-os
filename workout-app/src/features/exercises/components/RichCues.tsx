@@ -32,6 +32,8 @@ export interface RichCuesProps {
   limit?: number
   /** Compact rows (focus mode details). */
   compact?: boolean
+  /** No hairlines above and below the list (inside a Collapsible panel). */
+  bare?: boolean
   className?: string
 }
 
@@ -47,7 +49,7 @@ const HAIRLINE = cn(
   'last:after:hidden',
 )
 
-export function RichCues({ exerciseId, cues, limit, compact, className }: RichCuesProps) {
+export function RichCues({ exerciseId, cues, limit, compact, bare, className }: RichCuesProps) {
   const t = useStrings(exStrings)
   const L = useL()
   const content = getBuiltinExercise(exerciseId)?.content
@@ -79,7 +81,7 @@ export function RichCues({ exerciseId, cues, limit, compact, className }: RichCu
 
   return (
     <div className={className}>
-      <ol role="list" className="border-y border-line">
+      <ol role="list" className={cn(!bare && 'border-y border-line')}>
         {rich?.length
           ? rich.slice(0, cut).map((c, i) => {
               const text = L.text(c.text)

@@ -16,6 +16,7 @@ import { BidiText } from '@/features/exercises/components/BidiText'
 import { ExercisePickerSheet } from '@/features/exercises/components/ExercisePickerSheet'
 import { useL, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
+import { SchemeText } from '@/ui/SchemeText'
 import {
   Button,
   DayTag,
@@ -233,17 +234,15 @@ function WorkoutEditor({ program, workout, index }: { program: Program; workout:
   )
 }
 
-/** "4 × 6–10 · 2:00 rest" (seconds range for timed exercises). */
+/** "6–10 × 4 · 2:00 rest" (seconds range for timed exercises): reps first, then the sets. */
 function SlotMeta({ slot, duration }: { slot: ProgramExercise; duration?: boolean }) {
   const t = useStrings(programStrings)
-  const c = useStrings(common)
-  const reps = slot.repMin === slot.repMax ? `${slot.repMin}` : `${slot.repMin}–${slot.repMax}`
   return (
     <span>
       <Interp
         text={slot.restSec > 0 ? t.slotMeta : t.slotMetaNoRest}
         values={{
-          scheme: <Num value={`${slot.sets} × ${reps}`} unit={duration ? c.sec : undefined} />,
+          scheme: <SchemeText sets={slot.sets} repMin={slot.repMin} repMax={slot.repMax} duration={duration} />,
           rest: <Duration seconds={slot.restSec} />,
         }}
       />

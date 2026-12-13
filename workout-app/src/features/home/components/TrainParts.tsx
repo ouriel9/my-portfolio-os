@@ -10,11 +10,12 @@ import { useUnits } from '@/ui/units'
 import { routes } from '@/app/routes'
 import { fmtDate, fmtRelativeDays, useL, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
+import { SchemeText } from '@/ui/SchemeText'
 import { select } from '@/native/haptics'
 import { DayTag, dayTone, Duration, Num, Sheet, Weight } from '@/ui'
 import { cn } from '@/ui/cn'
 import { useStickyActionInset } from '@/ui/useStickyActionInset'
-import { CheckIcon } from '@/ui/icons'
+import { CheckIcon, ForwardIcon } from '@/ui/icons'
 import { BidiText } from '@/features/exercises/components/BidiText'
 import { Interp } from '@/features/programs/components/Interp'
 import { plateLabel } from '@/features/programs/model'
@@ -143,6 +144,8 @@ export function ExercisePreview({
   return (
     <CollapsibleList
       items={slots}
+      // One tap from the plan to the exercise's page: its last session, best set and technique.
+      href={(s) => routes.exercise(s.exerciseId)}
       render={(s) => {
         const ex = lookup(s.exerciseId)
         return (
@@ -170,8 +173,22 @@ export function ExercisePreview({
  */
 const NAME_COLUMN = 'flex min-w-[min(10rem,100%)] flex-1 basis-0 flex-col'
 
-/** Hairline rows showing the first 5 items, with an inline "+N more" / "Show fewer" toggle. */
-function CollapsibleList<T extends { id: string }>({ items, render }: { items: T[]; render: (item: T) => ReactNode }) {
+/** A preview row's own layout: name column, then the value (wraps under the name at large text). */
+const ROW = 'flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2'
+
+/**
+ * Hairline rows showing the first 5 items, with an inline "+N more" / "Show fewer" toggle. With
+ * `href` each row is a link (the whole row, a chevron at its end).
+ */
+function CollapsibleList<T extends { id: string }>({
+  items,
+  render,
+  href,
+}: {
+  items: T[]
+  render: (item: T) => ReactNode
+  href?: (item: T) => string
+}) {
   const t = useStrings(homeStrings)
   const [expanded, setExpanded] = useState(false)
   // Show everything when only one row would be hidden ("+1 more" wastes a row).
@@ -184,9 +201,22 @@ function CollapsibleList<T extends { id: string }>({ items, render }: { items: T
         {shown.map((it) => (
           <li
             key={it.id}
-            className="relative flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 after:absolute after:bottom-0 after:end-0 after:start-4 after:h-px after:bg-line after:content-[''] last:after:hidden"
+            className={cn(
+              "relative after:pointer-events-none after:absolute after:bottom-0 after:end-0 after:start-4 after:h-px after:bg-line after:content-[''] last:after:hidden",
+              !href && ROW,
+            )}
           >
-            {render(it)}
+            {href ? (
+              <Link
+                href={href(it)}
+                className="flex min-h-14 items-center gap-2 pe-3 outline-offset-[-2px] transition-colors duration-fast active:bg-press"
+              >
+                <span className={cn(ROW, 'min-w-0 flex-1 pe-0')}>{render(it)}</span>
+                <ForwardIcon aria-hidden size={16} className="shrink-0 text-ink-3" />
+              </Link>
+            ) : (
+              render(it)
+            )}
           </li>
         ))}
       </ul>
@@ -204,10 +234,9 @@ function CollapsibleList<T extends { id: string }>({ items, render }: { items: T
   )
 }
 
+/** "10–15 × 4": reps first, then the sets (core/setText), one LTR formula. */
 function Scheme({ slot, duration }: { slot: Pick<ProgramExercise, 'sets' | 'repMin' | 'repMax'>; duration?: boolean }) {
-  const c = useStrings(common)
-  const reps = slot.repMin === slot.repMax ? `${slot.repMin}` : `${slot.repMin}–${slot.repMax}`
-  return <Num value={`${slot.sets} × ${reps}`} unit={duration ? c.sec : undefined} />
+  return <SchemeText sets={slot.sets} repMin={slot.repMin} repMax={slot.repMax} duration={duration} />
 }
 
 function LastValue({ ex, last, restartKg }: { ex: ExerciseDef; last: LastLoad | undefined; restartKg: number | null }) {
@@ -262,12 +291,13 @@ function LastValue({ ex, last, restartKg }: { ex: ExerciseDef; last: LastLoad | 
 export function SessionExerciseList({
   items,
 }: {
-  items: Array<{ id: string; name: string; done: number; total: number }>
+  items: Array<{ id: string; exerciseId?: string; name: string; done: number; total: number }>
 }) {
   const t = useStrings(homeStrings)
   return (
     <CollapsibleList
       items={items}
+      href={items.every((it) => it.exerciseId) ? (it) => routes.exercise(it.exerciseId!) : undefined}
       render={(it) => {
         const complete = it.total > 0 && it.done >= it.total
         return (

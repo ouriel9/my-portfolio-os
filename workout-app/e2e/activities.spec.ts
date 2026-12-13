@@ -6,18 +6,13 @@
  */
 import { readFile, writeFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
-import { benchSession, onboard, startWorkout, tickSet, BENCH, expectNoHorizontalScroll, leaveSummary } from './support'
+import { benchSession, onboard, startWorkout, tickSet, BENCH, expectNoHorizontalScroll, leaveSummary, activitySheet, settingsGroup } from './support'
 
 const nav = (page: Page) => page.getByRole('navigation', { name: 'ניווט ראשי' })
 
 /** Train › "+" › Log activity › a type tile → the log form. */
 async function openLogForm(page: Page, type: string) {
-  await page.getByRole('button', { name: 'הוספת פעילות', exact: true }).click()
-  const menu = page.getByRole('dialog', { name: 'הוספת פעילות' })
-  await expect(menu).toBeVisible()
-  await menu.getByRole('button', { name: /^רישום פעילות/ }).click()
-  const picker = page.getByRole('dialog', { name: 'רישום פעילות' })
-  await expect(picker).toBeVisible()
+  const picker = await activitySheet(page, 'log')
   await picker.getByRole('button', { name: type, exact: true }).click()
   await expect(page).toHaveURL(/#\/activity\/new\//)
   await expect(page.getByRole('heading', { level: 1, name: type })).toBeVisible()
@@ -61,7 +56,9 @@ test.describe('activities', () => {
     await expect(pace.getByLabel('דקות', { exact: true })).toHaveValue('5')
     await expect(pace.getByLabel('שניות', { exact: true })).toHaveValue('00')
     await expect(page.getByText('חושב', { exact: true })).toBeVisible()
-    // The calorie estimate shows as soon as there is a duration.
+    // The calorie estimate shows as soon as there is a duration (under "More details", closed on a new entry).
+    await expect(page.getByRole('button', { name: /איך חושבו הקלוריות/ })).toBeHidden()
+    await page.getByRole('button', { name: 'פרטים נוספים', exact: true }).click()
     await expect(page.getByRole('button', { name: /איך חושבו הקלוריות/ })).toBeVisible()
     await expectNoHorizontalScroll(page)
     await save(page)
@@ -112,9 +109,7 @@ test.describe('activities', () => {
     await expect(activityRows(page).filter({ hasText: 'ריצה' })).toContainText('5.0')
     // "Other" is offered again as a recent label.
     await nav(page).getByRole('link', { name: 'אימון' }).click()
-    await page.getByRole('button', { name: 'הוספת פעילות', exact: true }).click()
-    await page.getByRole('dialog', { name: 'הוספת פעילות' }).getByRole('button', { name: /^רישום פעילות/ }).click()
-    await expect(page.getByRole('dialog', { name: 'רישום פעילות' }).getByRole('button', { name: 'פאדל', exact: true })).toBeVisible()
+    await expect((await activitySheet(page, 'log')).getByRole('button', { name: 'פאדל', exact: true })).toBeVisible()
   })
 
   test('run and treadmill: pace and speed both, either one typed @small', async ({ page }) => {
@@ -181,9 +176,7 @@ test.describe('activities', () => {
   })
 
   test('the live stopwatch pauses, resumes and ends into the prefilled form', async ({ page }) => {
-    await page.getByRole('button', { name: 'הוספת פעילות', exact: true }).click()
-    await page.getByRole('dialog', { name: 'הוספת פעילות' }).getByRole('button', { name: /^התחלת פעילות/ }).click()
-    await page.getByRole('dialog', { name: 'התחלת פעילות' }).getByRole('button', { name: 'ריצה', exact: true }).click()
+    await (await activitySheet(page, 'start')).getByRole('button', { name: 'ריצה', exact: true }).click()
     await expect(page).toHaveURL(/#\/activity\/live$/)
     await expect(page.getByText('בתהליך', { exact: true })).toBeVisible()
 
@@ -222,9 +215,7 @@ test.describe('activities', () => {
     // A fake clock, so the run can be 35 minutes old.
     await page.clock.install()
     await page.reload()
-    await page.getByRole('button', { name: 'הוספת פעילות', exact: true }).click()
-    await page.getByRole('dialog', { name: 'הוספת פעילות' }).getByRole('button', { name: /^התחלת פעילות/ }).click()
-    await page.getByRole('dialog', { name: 'התחלת פעילות' }).getByRole('button', { name: 'ריצה', exact: true }).click()
+    await (await activitySheet(page, 'start')).getByRole('button', { name: 'ריצה', exact: true }).click()
     await expect(page).toHaveURL(/#\/activity\/live$/)
     await page.clock.fastForward('35:00')
 
@@ -270,6 +261,51 @@ test.describe('activities', () => {
     await row.click()
     await expect(page).toHaveURL(/#\/stretching$/)
     await expect(menu).toBeHidden()
+  })
+
+  test('"+" keeps Log or Start; a duration chip logs tennis; "Repeat last" opens the form filled', async ({ page }) => {
+    // "+" → Tennis → a chip → Save (V3-WORKOUT-UX §3.16).
+    await openLogForm(page, 'טניס')
+    await page.getByRole('radio', { name: 'יחידים' }).click()
+    const chips = page.getByRole('group', { name: 'משכים נפוצים' })
+    await chips.getByRole('button', { name: /^1:30/ }).click()
+    await expect(chips.getByRole('button', { name: /^1:30/ })).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('group', { name: 'זמן במגרש' }).getByLabel('דקות', { exact: true })).toHaveValue('30')
+    await save(page)
+
+    // The sheet opens on the mode last picked.
+    await activitySheet(page, 'start')
+    await page.keyboard.press('Escape')
+    await page.getByRole('button', { name: 'הוספת פעילות', exact: true }).click()
+    const sheet = page.getByRole('dialog', { name: 'הוספת פעילות' })
+    await expect(sheet.getByRole('button', { name: 'התחלה עכשיו', exact: true })).toHaveAttribute('aria-pressed', 'true')
+
+    // Back on Log, "Repeat last" names the entry and opens the form with its choices and length.
+    await sheet.getByRole('button', { name: 'רישום', exact: true }).click()
+    const repeat = sheet.locator('[data-repeat-last]')
+    await expect(repeat).toContainText('טניס')
+    await expect(repeat).toContainText('1:30')
+    await repeat.click()
+    await expect(page).toHaveURL(/#\/activity\/new\/tennis/)
+    await expect(page.getByRole('radio', { name: 'יחידים' })).toBeChecked()
+    await expect(page.getByRole('group', { name: 'זמן במגרש' }).getByLabel('דקות', { exact: true })).toHaveValue('30')
+    await save(page)
+    await nav(page).getByRole('link', { name: 'היסטוריה' }).click()
+    await expect(activityRows(page)).toHaveCount(2)
+  })
+
+  test('a mode picked in the "Log activity" sheet is the one "+" opens on', async ({ page }) => {
+    // Train mounts two sheets; both read the remembered mode when they open.
+    await page.getByRole('main').getByRole('button', { name: 'רישום פעילות', exact: true }).first().click()
+    const sheet = page.getByRole('dialog', { name: 'הוספת פעילות' })
+    const start = sheet.getByRole('button', { name: 'התחלה עכשיו', exact: true })
+    await expect(start).toHaveAttribute('aria-pressed', 'false')
+    await start.click()
+    await expect(start).toHaveAttribute('aria-pressed', 'true')
+    await page.keyboard.press('Escape')
+    await expect(sheet).toBeHidden()
+    await page.getByRole('button', { name: 'הוספת פעילות', exact: true }).click()
+    await expect(start).toHaveAttribute('aria-pressed', 'true')
   })
 
   test('History merges workouts and activities and filters them', async ({ page }) => {
@@ -323,6 +359,7 @@ test.describe('activities', () => {
 
   test('Settings: profile with its privacy note, distance unit and the effort question', async ({ page }) => {
     await page.getByRole('link', { name: 'הגדרות' }).click()
+    await settingsGroup(page, 'פרופיל')
     await expect(page.getByText('משמש רק להערכת קלוריות ואזורי דופק. נשמר בטלפון הזה ובקובצי הגיבוי, ולא נשלח לשום מקום.')).toBeVisible()
 
     // Birth year on the number sheet.
@@ -341,6 +378,7 @@ test.describe('activities', () => {
     await expect(page.getByRole('button', { name: /^מרחק/ })).toContainText('מייל')
 
     // The effort question can be turned off.
+    await settingsGroup(page, 'רישום')
     const ask = page.getByRole('switch', { name: /שאלה על קושי האימון/ })
     await expect(ask).toBeChecked()
     await ask.click()
@@ -361,9 +399,9 @@ test.describe('activities', () => {
     await nav(page).getByRole('link', { name: 'אימון' }).click()
     await startWorkout(page, 'B')
     await page.getByRole('button', { name: 'סימון סט 1 כבוצע', exact: true }).first().click()
+    // One sheet, two taps: the finish sheet asks the effort; a chip saves it and finishes.
     await page.getByRole('button', { name: 'סיום אימון', exact: true }).click()
-    await page.getByRole('dialog', { name: 'סיום אימון B' }).getByRole('button', { name: 'סיום אימון', exact: true }).click()
-    const effort = page.getByRole('dialog', { name: 'כמה קשה היה האימון?' })
+    const effort = page.getByRole('dialog', { name: 'סיום אימון B' }).getByRole('radiogroup', { name: 'כמה קשה היה האימון?' })
     await expect(effort).toBeVisible()
     await expect(effort).toContainText('קשה מאוד')
     await expect(effort).toContainText('מרבי')
@@ -373,12 +411,15 @@ test.describe('activities', () => {
 
     // Turned off in Settings: Finish goes straight to the summary.
     await page.getByRole('link', { name: 'הגדרות' }).click()
+    await settingsGroup(page, 'רישום')
     await page.getByRole('switch', { name: /שאלה על קושי האימון/ }).click()
     await page.getByRole('button', { name: 'חזרה', exact: true }).click()
     await startWorkout(page, 'A')
     await tickSet(page, BENCH, 1)
     await page.getByRole('button', { name: 'סיום אימון', exact: true }).click()
-    await page.getByRole('dialog', { name: 'סיום אימון A' }).getByRole('button', { name: 'סיום אימון', exact: true }).click()
+    const sheetA = page.getByRole('dialog', { name: 'סיום אימון A' })
+    await expect(sheetA.getByRole('radiogroup')).toHaveCount(0)
+    await sheetA.getByRole('button', { name: 'סיום אימון', exact: true }).click()
     await expect(page).toHaveURL(/#\/workout\/summary\/[^/]+$/)
   })
 
@@ -386,6 +427,7 @@ test.describe('activities', () => {
     await logRun(page, '5', '25')
 
     await page.getByRole('link', { name: 'הגדרות' }).click()
+    await settingsGroup(page, 'נתונים')
     await page.getByRole('button', { name: /^ייצוא גיבוי/ }).click()
     const sheet = page.getByRole('dialog', { name: 'ייצוא גיבוי' })
     const [download] = await Promise.all([page.waitForEvent('download'), sheet.getByRole('button', { name: 'שמירת הקובץ' }).click()])
@@ -400,6 +442,7 @@ test.describe('activities', () => {
     await page.getByRole('button', { name: 'חזרה', exact: true }).click()
     await logRun(page, '3', '20')
     await page.getByRole('link', { name: 'הגדרות' }).click()
+    await settingsGroup(page, 'נתונים')
     await page.getByTestId('backup-file').setInputFiles(file)
     const dialog = page.getByRole('alertdialog', { name: 'החלפת כל הנתונים בגיבוי?' })
     await expect(dialog).toBeVisible()
@@ -431,6 +474,7 @@ test.describe('activities', () => {
     await writeFile(editedFile, JSON.stringify(edited))
     await nav(page).getByRole('link', { name: 'אימון' }).click()
     await page.getByRole('link', { name: 'הגדרות' }).click()
+    await settingsGroup(page, 'נתונים')
     await page.getByTestId('backup-file').setInputFiles(editedFile)
     await expect(dialog).toBeVisible()
     await expect(dialog).toContainText('פעילות אחת מופיעה בקובץ פעמיים; רק העותק החדש ביותר שלה ייובא.')

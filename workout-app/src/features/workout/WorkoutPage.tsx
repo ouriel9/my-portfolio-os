@@ -96,7 +96,7 @@ import {
   supersetWithNext,
 } from './data'
 import { prefersReducedMotion, useNow, usePrefsMap, useSheetState, useWorkoutIndex } from './hooks'
-import { afterTick, effective, groupBlocks, nextSetText, prsForLiveSet, warmupsFor, workoutOrder } from './logic'
+import { afterTick, effective, groupBlocks, nextSetText, prsForLiveSet, warmupsFor, workoutOrder, type Values } from './logic'
 import { heldSeconds, useStopwatch } from './stopwatch'
 import { tplText } from './tpl'
 import { workoutStrings } from './strings'
@@ -198,7 +198,8 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
   /* ── helpers ── */
 
   /**
-   * Keep a set row clear of the sticky bar and the docked keypad/rest timer.
+   * Keep a set row clear of the sticky bar and the bottom chrome: the docked keypad, the rest
+   * timer and the log bar (the bar is hidden while the keypad is open; its height is then 0).
    * 'nearest' scrolls the least; 'focus' (superset hand-off) brings the row to
    * about a third of the free area so the partner's header is visible too.
    */
@@ -213,7 +214,8 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
       const css = getComputedStyle(document.documentElement)
       const dock =
         (parseFloat(css.getPropertyValue('--rest-dock-h')) || 0) +
-        (parseFloat(css.getPropertyValue('--pad-dock-h')) || 0)
+        (parseFloat(css.getPropertyValue('--pad-dock-h')) || 0) +
+        (parseFloat(css.getPropertyValue('--log-bar-h')) || 0)
       const r = el.getBoundingClientRect()
       const topLimit = 72
       const bottomLimit = window.innerHeight - dock - 12
@@ -292,6 +294,16 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
     [ensureVisible],
   )
 
+  // While typing, the row being edited stays above the keypad when the screen changes size (the
+  // phone rotates, the browser bar slides, the window is resized).
+  const padSetId = pad?.setId ?? null
+  useEffect(() => {
+    if (!padSetId) return
+    const keep = () => ensureVisible(padSetId, false)
+    window.addEventListener('resize', keep)
+    return () => window.removeEventListener('resize', keep)
+  }, [padSetId, ensureVisible])
+
   /* ── the ✓ ── */
 
   // Undo toasts this workout raised ("Set 2 deleted"): dismissed (and only these) once it ends.
@@ -312,11 +324,11 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
   const inFlight = useRef(new Set<string>())
 
   const toggle = useCallback(
-    async (setId: string) => {
+    async (setId: string, typed?: Partial<Values>) => {
       if (inFlight.current.has(setId)) return
       inFlight.current.add(setId)
       try {
-        await commitToggle(setId)
+        await commitToggle(setId, typed)
       } finally {
         // Let the live query catch up before the same ✓ is accepted again.
         setTimeout(() => inFlight.current.delete(setId), 250)
@@ -325,10 +337,12 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
     [],
   )
 
-  const commitToggle = async (setId: string) => {
+  /** `typed`: values the keypad just wrote ("✓ רישום"), which the live sets may not show yet. */
+  const commitToggle = async (setId: string, typed?: Partial<Values>) => {
     const { session, sets, settings, units, locale, stopwatch, unitLabel } = latest.current
     const t = workoutStrings[locale]
-    const s = sets.find((x) => x.id === setId)
+    const found = sets.find((x) => x.id === setId)
+    const s = found && typed ? { ...found, ...withoutNulls(typed) } : found
     const info = s && registry.current.get(s.sessionExerciseId)
     if (!s || !info) return
     if (s.done) {
@@ -638,6 +652,14 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
 
   const padSet = pad ? sets?.find((s) => s.id === pad.setId) : undefined
   const padInfo = padSet ? registry.current.get(padSet.sessionExerciseId) : undefined
+  // "✓ רישום" on the last field of an open set: tick it with what was typed (closes the pad, starts the rest).
+  const padLog = useMemo(() => {
+    if (!pad || !padSet || !padInfo || padSet.done) return null
+    const last = padInfo.ex.logType === 'duration' ? pad.field === 'duration' : pad.field === 'reps'
+    if (!last) return null
+    const setId = pad.setId
+    return (typed: Partial<Values>) => void toggle(setId, typed)
+  }, [pad, padSet, padInfo, toggle])
   const padNext = useMemo(() => {
     if (!pad || !padSet || !padInfo) return null
     if (pad.field === 'weight') return () => setPad({ setId: pad.setId, field: 'reps' })
@@ -662,7 +684,7 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
     if (!set || !info || !info.ready) return null
     const number = info.numbers.get(set.id) ?? set.index + 1
     const label = nextSetText({ locale, units, kind: set.kind, number, logType: info.ex.logType, values: effective(set, info.ghosts.get(set.id)), perHand: info.ex.perHand })
-    return { setId: set.id, number, warmup: set.kind === 'warmup', label }
+    return { setId: set.id, number, warmup: set.kind === 'warmup', label, exercise: info.name }
   })()
   const logNext = nextUp ? () => void toggle(nextUp.setId) : null
   const openFinish = () => {
@@ -805,10 +827,12 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
         className="h-[calc(var(--rest-dock-h,0px)+var(--pad-dock-h,0px)+var(--log-bar-h,0px)+1.5rem+var(--safe-bottom))] shrink-0"
       />
 
-      {nextUp && logNext && !pad && <LogBar label={nextUp.label} action={t.logBarAction} resting={resting} onLog={logNext} />}
-      {/* At large text the countdown folds into the keypad header while typing. */}
+      {nextUp && logNext && !pad && <LogBar label={nextUp.label} exercise={nextUp.exercise} action={t.logBarAction} resting={resting} onLog={logNext} />}
+      {/* While typing the rest is a slim strip under the keypad; at large text the countdown folds
+          into the keypad header instead. */}
       <RestDock
         hidden={largeText && !!pad}
+        slim={!largeText && !!pad}
         sessionId={session.id}
         log={
           nextUp && logNext
@@ -828,6 +852,7 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
             incrementKg={padInfo.incrementKg}
             units={units}
             onNext={padNext}
+            onLog={padLog}
             onClose={() => setPad(null)}
             onPlates={(kg) => plates.show(kg)}
             captureKeyboard={!plates.open}
@@ -959,6 +984,15 @@ function leaveWorkout() {
     goBack('/')
   }
   go()
+}
+
+/** The keypad's typed values that are set (an empty field leaves the stored value alone). */
+function withoutNulls(v: Partial<Values>): Partial<WorkoutSet> {
+  const out: Partial<WorkoutSet> = {}
+  if (v.weightKg != null) out.weightKg = v.weightKg
+  if (v.reps != null) out.reps = v.reps
+  if (v.durationSec != null) out.durationSec = v.durationSec
+  return out
 }
 
 function groupBySe(session: Session, sets: WorkoutSet[]) {

@@ -3,9 +3,12 @@
  * ones, the weekly whole-body one with its honest expect line (§9.8), and the lifter's own) with a still of their first items, this week's seconds per area and
  * side against a soft target (shown, never nagged), the progression offers of weeks 3 to 6, the
  * hidden routines and "New routine". A routine opens its own page (preview, days, start, editor).
+ * V3-WORKOUT-UX §3.16: each routine row has its own ▶ (start without opening the page); "This week"
+ * is one line until something is stretched, then a closed row ("2 of 8 areas at the target") over
+ * the areas, each read right side first (the dominant side first for the shoulder).
  */
-import { useMemo, useState } from 'react'
-import { useLocation } from 'wouter'
+import { useMemo, useState, type ReactNode } from 'react'
+import { Link, useLocation } from 'wouter'
 import { routes } from '@/app/routes'
 import { useSettings } from '@/app/settings'
 import { db } from '@/core/db'
@@ -13,8 +16,10 @@ import { STRETCH_TARGETS, WEEKLY_TARGET_SEC, type StretchTargetId } from '@/data
 import { useL, useStrings } from '@/i18n'
 import { tap } from '@/native/haptics'
 import { Interp } from '@/features/programs/components/Interp'
-import { Button, Duration, ListGroup, ListRow, Num, PageHeader, Sheet, SkeletonGroup, SkeletonRow, TextField, toast } from '@/ui'
-import { EyeIcon, PlusIcon } from '@/ui/icons'
+import { Button, Duration, IconButton, ListGroup, ListRow, Num, PageHeader, Sheet, SkeletonGroup, SkeletonRow, TextField, toast } from '@/ui'
+import { Collapsible } from '@/ui/Collapsible'
+import { EyeIcon, PlayIcon, PlusIcon } from '@/ui/icons'
+import { useStartStretch } from './useStartStretch'
 import { Thumb, useWeekdayNames } from './components/shared'
 import { useProgressionOffers, useRoutines, useStretchWeek } from './hooks'
 import { dominantSide } from './lib/expand'
@@ -26,7 +31,7 @@ import { stretchStrings } from './strings'
 
 export default function StretchingPage() {
   const t = useStrings(stretchStrings)
-  const { locale, text } = useL()
+  const { locale } = useL()
   const settings = useSettings()
   const [, go] = useLocation()
   const now = useMemo(() => Date.now(), [])
@@ -37,6 +42,7 @@ export default function StretchingPage() {
   const [hiddenOpen, setHiddenOpen] = useState(false)
   const [newOpen, setNewOpen] = useState(false)
   const dominant = dominantSide(settings.dominantHand)
+  const { start, starting, sheet: startSheet } = useStartStretch()
 
   const shown = rows ? shownRoutines(rows) : []
   const hidden = rows ? hiddenRoutines(rows) : []
@@ -62,10 +68,19 @@ export default function StretchingPage() {
               const dayLabel = (r.days ?? []).length ? (r.days ?? []).map((d) => days[d]).join(' ') : ''
               const expect = routineExpect(r, locale)
               return (
-                <ListRow
+                <RoutineRow
                   key={r.id}
                   href={routes.stretchRoutine(r.id)}
                   label={name}
+                  play={
+                    <IconButton
+                      label={t.startRoutine(name)}
+                      icon={<PlayIcon weight="fill" />}
+                      disabled={starting || slots.length === 0}
+                      onClick={() => start(r.id)}
+                      className="-me-1"
+                    />
+                  }
                   description={
                     <>
                       <Interp text={t.min} values={{ n: <Num value={meta.min} /> }} />
@@ -90,7 +105,7 @@ export default function StretchingPage() {
                       )}
                     </>
                   }
-                  trailing={
+                  thumbs={
                     <span className="flex shrink-0 items-center gap-1 empty:hidden" aria-hidden>
                       {slots.slice(0, 2).map((s) => (
                         <Thumb key={s.id} item={s.exerciseId} label="" size={36} />
@@ -104,43 +119,7 @@ export default function StretchingPage() {
           </ListGroup>
         )}
 
-        {week && (
-          <ListGroup title={t.week} footer={week.anySec > 0 ? t.weekFooter : t.weekEmpty}>
-            {STRETCH_TARGETS.map((tg) => {
-              const row = week.totals[tg.id]
-              const a = tg.dominance ? row.dominant : row.left
-              const b = tg.dominance ? row.other : row.right
-              const la = tg.dominance ? t.side.dominant : t.side.left
-              const lb = tg.dominance ? t.side.other : t.side.right
-              const share = Math.min(targetShare(a), targetShare(b))
-              return (
-                <ListRow
-                  key={tg.id}
-                  label={text(tg.name)}
-                  description={
-                    <span className="flex flex-col gap-1">
-                      <span>
-                        {la} <Duration seconds={a} /> · {lb} <Duration seconds={b} />
-                      </span>
-                      <span aria-hidden className="block h-1 w-full overflow-hidden rounded-full bg-sunk">
-                        <span className="block h-full rounded-full bg-ink-2" style={{ width: `${Math.round(share * 100)}%` }} />
-                      </span>
-                    </span>
-                  }
-                  detail={
-                    <Interp
-                      text={t.targetOf}
-                      values={{
-                        sec: <Duration seconds={Math.min(a, b)} />,
-                        goal: <Duration seconds={WEEKLY_TARGET_SEC} />,
-                      }}
-                    />
-                  }
-                />
-              )
-            })}
-          </ListGroup>
-        )}
+        {week && <WeekGroup week={week} />}
 
         {offers.length > 0 && (
           <ListGroup title={t.progress} footer={t.progressBody}>
@@ -183,6 +162,8 @@ export default function StretchingPage() {
         </ListGroup>
       </Sheet>
 
+      {startSheet}
+
       <NewRoutineSheet
         open={newOpen}
         onOpenChange={setNewOpen}
@@ -195,6 +176,91 @@ export default function StretchingPage() {
         }}
       />
     </>
+  )
+}
+
+/** A routine row: the row opens its page; its ▶ starts it (a sibling, never a button inside the link). */
+function RoutineRow({ href, label, description, thumbs, play }: { href: string; label: ReactNode; description: ReactNode; thumbs: ReactNode; play: ReactNode }) {
+  return (
+    <li className="relative flex items-center after:pointer-events-none after:absolute after:bottom-0 after:end-0 after:start-4 after:h-px after:bg-line after:content-[''] last:after:hidden">
+      <Link href={href} className="flex min-h-14 min-w-0 flex-1 select-none items-center gap-3 py-2 ps-4 text-start outline-offset-[-2px] transition-colors duration-fast active:bg-press">
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="text-body break-words text-ink">{label}</span>
+          <span className="text-caption text-ink-2 break-words">{description}</span>
+        </span>
+        {thumbs}
+      </Link>
+      <span className="shrink-0 pe-3 ps-1">{play}</span>
+    </li>
+  )
+}
+
+/**
+ * "This week": nothing done reads as one line; otherwise a closed row ("2 of 8 areas at the target")
+ * over one row per area. Every area reads right side first; the shoulder's dominant / other become
+ * right / left once the dominant hand is known, so all rows share one order.
+ */
+function WeekGroup({ week }: { week: NonNullable<ReturnType<typeof useStretchWeek>> }) {
+  const t = useStrings(stretchStrings)
+  const { text } = useL()
+  const { dominantHand } = useSettings()
+  if (week.anySec <= 0) {
+    return (
+      <section aria-labelledby="stretch-week" className="flex flex-col">
+        <h2 id="stretch-week" className="flex min-h-11 items-end px-4 pb-1 text-label text-ink-2">
+          {t.week}
+        </h2>
+        <p className="border-y border-line px-4 py-3 text-body text-ink-2" data-testid="stretch-week-empty">
+          {t.weekNone}
+        </p>
+      </section>
+    )
+  }
+  const rows = STRETCH_TARGETS.map((tg) => {
+    const row = week.totals[tg.id]
+    // [label, seconds] pairs, right side first.
+    let sides: Array<[string, number]>
+    if (!tg.dominance) sides = [[t.side.right, row.right], [t.side.left, row.left]]
+    else if (dominantHand === 'right') sides = [[t.side.right, row.dominant], [t.side.left, row.other]]
+    else if (dominantHand === 'left') sides = [[t.side.right, row.other], [t.side.left, row.dominant]]
+    else sides = [[t.side.dominant, row.dominant], [t.side.other, row.other]]
+    const share = Math.min(targetShare(sides[0][1]), targetShare(sides[1][1]))
+    return { tg, sides, share }
+  })
+  const atTarget = rows.filter((r) => r.share >= 1).length
+  return (
+    <section className="flex flex-col">
+      <h2 className="flex min-h-11 items-end px-4 pb-1 text-label text-ink-2">{t.week}</h2>
+      <Collapsible className="border-t" level={3} title={t.weekAtTarget(atTarget, rows.length)} panelClassName="pb-2">
+        <ListGroup bare footer={t.weekFooter}>
+          {rows.map(({ tg, sides, share }) => (
+            <ListRow
+              key={tg.id}
+              label={text(tg.name)}
+              description={
+                <span className="flex flex-col gap-1">
+                  <span>
+                    {sides[0][0]} <Duration seconds={sides[0][1]} /> · {sides[1][0]} <Duration seconds={sides[1][1]} />
+                  </span>
+                  <span aria-hidden className="block h-1 w-full overflow-hidden rounded-full bg-sunk">
+                    <span className="block h-full rounded-full bg-ink-2" style={{ width: `${Math.round(Math.min(1, share) * 100)}%` }} />
+                  </span>
+                </span>
+              }
+              detail={
+                <Interp
+                  text={t.targetOf}
+                  values={{
+                    sec: <Duration seconds={Math.min(sides[0][1], sides[1][1])} />,
+                    goal: <Duration seconds={WEEKLY_TARGET_SEC} />,
+                  }}
+                />
+              }
+            />
+          ))}
+        </ListGroup>
+      </Collapsible>
+    </section>
   )
 }
 

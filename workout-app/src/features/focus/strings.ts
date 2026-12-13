@@ -176,6 +176,9 @@ export const focusStrings = defineStrings({
     // 3.0.1 (§2.5): outside a set the big button starts it; inside, it logs it ("Set 3 done").
     primaryStart: 'Start set {n}',
     primaryStartWarmup: 'Start warm-up {n}',
+    // In the rest the button ends it early and starts the set: an enabled secondary, not the green one.
+    primarySkipRest: 'Skip rest · set {n}',
+    primarySkipRestWarmup: 'Skip rest · warm-up {n}',
     stateInSet: 'In set',
     restLess: '−15 s',
     restMore: '+30 s',
@@ -456,6 +459,9 @@ export const focusStrings = defineStrings({
     // 3.0.1 (§2.5): מחוץ לסט הכפתור הגדול מתחיל אותו; בתוכו הוא רושם אותו ("סט 3 בוצע").
     primaryStart: 'התחלת סט {n}',
     primaryStartWarmup: 'התחלת חימום {n}',
+    // במנוחה הכפתור מסיים אותה מוקדם ומתחיל את הסט: כפתור משני פעיל, לא הירוק.
+    primarySkipRest: 'דילוג על המנוחה · סט {n}',
+    primarySkipRestWarmup: 'דילוג על המנוחה · חימום {n}',
     stateInSet: 'בסט',
     restLess: 'פחות 15 שנ׳',
     restMore: 'עוד 30 שנ׳',
@@ -501,7 +507,7 @@ export const focusStrings = defineStrings({
     watchFailed: 'ההקלטה בשעון נכשלה',
     watchRecording: 'מקליט בשעון',
     watchHelpTitle: 'הקלטה בשעון',
-    watchHelpBody: 'צריך לפתוח את ספוטר בשעון לפני הסט הראשון. השעון מקליט דופק וקלוריות, ושומר את האימון ב-Garmin Connect כשהאימון נשמר כאן.',
+    watchHelpBody: 'צריך לפתוח את ספוטר בשעון לפני הסט הראשון. השעון מקליט דופק וקלוריות, ושומר את האימון ב‑Garmin Connect כשהאימון נשמר כאן.',
     doneTitleV3: 'אימון {name} הושלם',
     doneTitlePlain: 'האימון הושלם',
     doneTitleSkips: 'האימון נגמר',

@@ -45,6 +45,12 @@ export interface NumberPadProps {
   onDone?: () => void
   nextLabel?: string
   doneLabel?: string
+  /**
+   * The Next key as a commit ("✓ רישום" on the workout's last field): an icon above the label and
+   * the GO green, so it reads as the action that logs, not as a move to another field.
+   */
+  nextIcon?: ReactNode
+  nextTone?: 'primary' | 'go'
   /** Face of the decimal key ('.' default; ',' for comma locales). The value always uses '.'. */
   decimalKey?: '.' | ','
   /** Change to start a fresh edit (next key replaces the value), e.g. the active field id. */
@@ -72,6 +78,8 @@ export function NumberPad({
   onDone,
   nextLabel,
   doneLabel,
+  nextIcon,
+  nextTone = 'primary',
   decimalKey = '.',
   editKey,
   captureKeyboard,
@@ -137,7 +145,11 @@ export function NumberPad({
     emit(formatNumber(next, maxDecimals))
   }
 
-  const action = onNext ? { label: nextLabel ?? t.next, run: onNext } : onDone ? { label: doneLabel ?? t.done, run: onDone } : null
+  const action = onNext
+    ? { label: nextLabel ?? t.next, run: onNext, icon: nextIcon, tone: nextTone }
+    : onDone
+      ? { label: doneLabel ?? t.done, run: onDone, icon: undefined, tone: 'primary' as const }
+      : null
 
   // Hardware keyboard support.
   useEffect(() => {
@@ -197,7 +209,7 @@ export function NumberPad({
         </PadKey>
       ))}
       {step && action ? (
-        <ActionKey label={action.label} disabled={disabled} className={small} onPress={() => action.run()} />
+        <ActionKey label={action.label} icon={action.icon} tone={action.tone} disabled={disabled} className={small} onPress={() => action.run()} />
       ) : step ? (
         <span className="row-span-2" aria-hidden />
       ) : null}
@@ -237,12 +249,26 @@ export function NumberPad({
  * or broken inside a word); a word that is still wider than the key is scaled down to fit (not
  * below 11 px). Keep labels short ("Next", "Save"): the sheet title already names what is saved.
  */
-function ActionKey({ label, disabled, className, onPress }: { label: string; disabled?: boolean; className: string; onPress: () => void }) {
+function ActionKey({
+  label,
+  icon,
+  tone = 'primary',
+  disabled,
+  className,
+  onPress,
+}: {
+  label: string
+  icon?: ReactNode
+  tone?: 'primary' | 'go'
+  disabled?: boolean
+  className: string
+  onPress: () => void
+}) {
   const ref = useRef<HTMLButtonElement>(null)
   const [fitPx, setFitPx] = useState<number | null>(null)
   useLayoutEffect(() => {
     const el = ref.current
-    const text = el?.firstElementChild as HTMLElement | null
+    const text = el?.querySelector<HTMLElement>('[data-key-label]') ?? null
     if (!el || !text || typeof ResizeObserver === 'undefined') return
     const check = () => {
       // Measure at the regular size: the widest word decides.
@@ -270,12 +296,19 @@ function ActionKey({ label, disabled, className, onPress }: { label: string; dis
         onPress()
       }}
       className={cn(
-        'press row-span-2 grid min-w-0 place-items-center overflow-hidden rounded-md bg-primary px-1 text-center text-on-primary',
+        'press row-span-2 flex min-w-0 flex-col items-center justify-center gap-1 overflow-hidden rounded-md px-1 text-center',
+        tone === 'go' ? 'border border-go-edge bg-go text-go-ink' : 'bg-primary text-on-primary',
         'active:opacity-90 disabled:opacity-40',
         className,
       )}
     >
+      {icon && (
+        <span aria-hidden className="grid place-items-center [&_svg]:size-7">
+          {icon}
+        </span>
+      )}
       <span
+        data-key-label=""
         className="block max-w-full text-balance break-normal hyphens-none"
         style={fitPx != null ? { fontSize: `${fitPx}px` } : undefined}
       >

@@ -47,7 +47,7 @@ import { success, tap as tapHaptic } from '@/native/haptics'
 import { acquireKeepAwake } from '@/native/keepAwake'
 import { cn } from '@/ui/cn'
 import { Duration, formatClock } from '@/ui/Duration'
-import { CaretDownIcon, CheckCircleIcon, CheckIcon, PlayIcon, StopIcon } from '@/ui/icons'
+import { CaretDownIcon, CheckCircleIcon, CheckIcon, PlayIcon, SkipForwardIcon, StopIcon } from '@/ui/icons'
 import { IconButton } from '@/ui/IconButton'
 import { useReducedMotion } from '@/ui/motion'
 import { Num } from '@/ui/Num'
@@ -750,8 +750,10 @@ function Primary({
 }) {
   const go = screen.kind === 'go'
   const hold = screen.kind === 'hold'
+  // REST: "דילוג על המנוחה · סט 2", a clearly enabled secondary in the rest's sky (not grey on grey).
+  const rest = screen.kind === 'rest'
   const starts = screen.timed ? !hold : !screen.inSet
-  const icon = hold ? <StopIcon weight="fill" /> : starts ? <PlayIcon weight="fill" /> : <CheckIcon weight="bold" />
+  const icon = hold ? <StopIcon weight="fill" /> : rest ? <SkipForwardIcon weight="fill" /> : starts ? <PlayIcon weight="fill" /> : <CheckIcon weight="bold" />
   return (
     <button
       type="button"
@@ -764,7 +766,11 @@ function Primary({
       className={cn(
         'relative isolate flex w-full select-none flex-col items-center justify-center gap-1.5 overflow-hidden rounded-xl px-6 text-center outline-offset-4',
         'transition-[transform,opacity] duration-fast ease-spring active:opacity-90 motion-safe:active:scale-[0.985]',
-        go ? 'border border-go-edge text-go-ink' : 'border border-line bg-raised text-ink light:bg-surface',
+        go
+          ? 'border border-go-edge text-go-ink'
+          : rest
+            ? 'border-2 border-rest bg-rest/15 text-ink light:bg-rest/10'
+            : 'border border-line bg-raised text-ink light:bg-surface',
         settling && 'opacity-60',
       )}
     >
@@ -772,7 +778,7 @@ function Primary({
         // REST → GO: the green sweeps in from the start side (no sweep with reduced motion).
         <span aria-hidden className="absolute inset-0 -z-10 bg-go motion-safe:ltr:animate-[focus-sweep_240ms_ease-out] motion-safe:rtl:animate-[focus-sweep-rtl_240ms_ease-out]" />
       )}
-      <span className="flex items-center gap-2.5 text-[28px] leading-tight font-bold [&_svg]:size-7 [&_svg]:shrink-0">
+      <span className={cn('flex items-center gap-2.5 leading-tight font-bold [&_svg]:shrink-0', rest ? 'text-[24px] [&_svg]:size-6' : 'text-[28px] [&_svg]:size-7')}>
         {icon}
         <span className="[overflow-wrap:anywhere]">{label}</span>
       </span>
@@ -792,9 +798,10 @@ function Primary({
 
 function primaryLabel(s: FocusScreen, t: T): string {
   if (s.kind === 'hold') return t.primaryHoldEnd
-  if (s.timed) return t.primaryHoldStart
   const set = s.set!
   const warm = set.kind === 'warmup'
+  if (s.kind === 'rest') return tplText(warm ? t.primarySkipRestWarmup : t.primarySkipRest, { n: set.number })
+  if (s.timed) return t.primaryHoldStart
   if (!s.inSet) return tplText(warm ? t.primaryStartWarmup : t.primaryStart, { n: set.number })
   return tplText(warm ? t.primaryLogWarmup : t.primaryLog, { n: set.number })
 }

@@ -223,11 +223,11 @@
     scrollbar-color: var(--color-line) transparent;
     scrollbar-gutter: auto;
     /* Keyboard focus and scrollIntoView never leave a control under the sticky top bar or the
-       fixed bottom chrome: tab bar + workout bar, rest dock, docked keypad (WCAG 2.4.11). All
-       measured at runtime (PageHeader, AppShell, RestDock, WorkoutPage). */
+       fixed bottom chrome: tab bar + workout bar, rest dock, docked keypad, the workout's log bar
+       (WCAG 2.4.11). All measured at runtime (PageHeader, AppShell, RestDock, WorkoutPage, LogBar). */
     scroll-padding-block-start: calc(max(var(--top-bar-h, 0px), var(--safe-top, 0px)) + 0.5rem);
     scroll-padding-block-end: calc(
-      max(var(--shell-bottom, 0px) + var(--rest-dock-h, 0px) + var(--pad-dock-h, 0px), var(--safe-bottom, 0px)) + 0.5rem
+      max(var(--shell-bottom, 0px) + var(--rest-dock-h, 0px) + var(--pad-dock-h, 0px) + var(--log-bar-h, 0px), var(--safe-bottom, 0px)) + 0.5rem
     );
   }
 
@@ -445,6 +445,14 @@
 }
 
 /* Extends a small control's hit area to at least 44x44 without changing layout (X1). */
+/* A 44 px tall box around one line of inline text, without moving the line (a link or a chip
+   inside a caption row): the padding grows the box to 44 px and the negative margin gives the
+   same amount back to the layout. Measurable (the box itself is 44 px, not a pseudo-element). */
+@utility tap-44 {
+  padding-block: calc((44px - 1lh) / 2);
+  margin-block: calc((1lh - 44px) / 2);
+}
+
 @utility hit-44 {
   position: relative;
   &::after {

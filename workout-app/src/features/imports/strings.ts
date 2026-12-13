@@ -148,10 +148,10 @@ export const importStrings = defineStrings({
     bpm: 'bpm',
   },
   he: {
-    group: 'ייבוא מ-Garmin',
-    hcRow: 'ייבוא מ-Garmin דרך Health Connect',
+    group: 'ייבוא מ‑Garmin',
+    hcRow: 'ייבוא מ‑Garmin דרך Health Connect',
     fileRow: 'ייבוא קובץ FIT או ZIP',
-    fileRowHelp: 'פעילות שיוצאה מ-Garmin Connect באתר',
+    fileRowHelp: 'פעילות שיוצאה מ‑Garmin Connect באתר',
     statusConnected: 'מחובר',
     statusConnectedAgo: 'מחובר · ייבוא אחרון {ago}',
     statusOff: 'כבוי',
@@ -164,15 +164,15 @@ export const importStrings = defineStrings({
     statusUnavailable: 'Health Connect לא זמין בטלפון הזה',
     autoLine: (list: string) => `נכנסים אוטומטית: ${list}`,
     autoNone: 'כל ייבוא מחכה לבדיקה בהיסטוריה',
-    oldAndroid: 'השיתוף של Garmin עם Health Connect דורש אנדרואיד 14 ומעלה. אפשר לייבא קובץ מ-Garmin Connect באתר.',
+    oldAndroid: 'השיתוף של Garmin עם Health Connect דורש אנדרואיד 14 ומעלה. אפשר לייבא קובץ מ‑Garmin Connect באתר.',
     agoNow: 'ממש עכשיו',
     agoMin: (_n: number) => 'לפני {n} דק׳',
     agoHours: (n: number) => (n === 1 ? 'לפני שעה' : n === 2 ? 'לפני שעתיים' : 'לפני {n} שעות'),
     agoDays: (n: number) => (n === 1 ? 'אתמול' : n === 2 ? 'לפני יומיים' : 'לפני {n} ימים'),
 
-    title: 'ייבוא מ-Garmin',
+    title: 'ייבוא מ‑Garmin',
     hcGroup: 'Health Connect',
-    hcHelp: 'Garmin Connect משתפת כל פעילות שסונכרנה עם Health Connect. ההפעלה נעשית ב-Garmin Connect › הגדרות › Health Connect.',
+    hcHelp: 'Garmin Connect משתפת כל פעילות שסונכרנה עם Health Connect. ההפעלה נעשית ב‑Garmin Connect › הגדרות › Health Connect.',
     importNow: 'ייבוא עכשיו',
     importing: 'הייבוא מתבצע…',
     autoImportHelp: 'לכל היותר פעם ב-15 דקות, ורק כשהאפליקציה פתוחה. שום דבר לא רץ ברקע.',
@@ -194,32 +194,32 @@ export const importStrings = defineStrings({
     backfilledLine: (n: number) => (n === 1 ? 'דופק וקלוריות נוספו לאימון אחד' : 'דופק וקלוריות נוספו ל-{n} אימונים'),
     pendingInHistory: (n: number) => (n === 1 ? 'פעילות אחת מחכה בהיסטוריה' : '{n} פעילויות מחכות בהיסטוריה'),
     pendingHelp: 'שם אפשר להוסיף, למזג או להתעלם מכל אחת.',
-    privacy: 'הקריאה נעשית בטלפון בלבד. האפליקציה לא כותבת דבר ל-Health Connect, ושום מידע לא יוצא מהטלפון.',
+    privacy: 'הקריאה נעשית בטלפון בלבד. האפליקציה לא כותבת דבר ל‑Health Connect, ושום מידע לא יוצא מהטלפון.',
     errors: {
-      PERMISSION: 'אין הרשאה לקרוא מ-Health Connect. אפשר לאשר בהגדרות Health Connect.',
+      PERMISSION: 'אין הרשאה לקרוא מ‑Health Connect. אפשר לאשר בהגדרות Health Connect.',
       RATE_LIMITED: 'Health Connect ביקש להמתין. הייבוא ינסה שוב מאוחר יותר.',
       UNAVAILABLE: 'Health Connect לא זמין בטלפון הזה.',
-      IO: 'הקריאה מ-Health Connect נכשלה. אפשר לנסות שוב.',
-      INVALID_ARGUMENT: 'הקריאה מ-Health Connect נכשלה. אפשר לנסות שוב.',
-      FAILED: 'הקריאה מ-Health Connect נכשלה. אפשר לנסות שוב.',
+      IO: 'הקריאה מ‑Health Connect נכשלה. אפשר לנסות שוב.',
+      INVALID_ARGUMENT: 'הקריאה מ‑Health Connect נכשלה. אפשר לנסות שוב.',
+      FAILED: 'הקריאה מ‑Health Connect נכשלה. אפשר לנסות שוב.',
     } as Record<string, string>,
     doneToast: (added: number, queued: number) =>
       added + queued === 0
-        ? 'אין פעילויות חדשות מ-Garmin'
+        ? 'אין פעילויות חדשות מ‑Garmin'
         : added && queued
-          ? `${added === 1 ? 'נוספה פעילות אחת' : `נוספו ${added} פעילויות`} מ-Garmin, ${queued === 1 ? 'ועוד אחת מחכה בהיסטוריה' : `${queued} מחכות בהיסטוריה`}`
+          ? `${added === 1 ? 'נוספה פעילות אחת' : `נוספו ${added} פעילויות`} מ‑Garmin, ${queued === 1 ? 'ועוד אחת מחכה בהיסטוריה' : `${queued} מחכות בהיסטוריה`}`
           : added
             ? added === 1
-              ? 'נוספה פעילות אחת מ-Garmin'
-              : `נוספו ${added} פעילויות מ-Garmin`
+              ? 'נוספה פעילות אחת מ‑Garmin'
+              : `נוספו ${added} פעילויות מ‑Garmin`
             : queued === 1
-              ? 'פעילות אחת מ-Garmin מחכה בהיסטוריה'
-              : `${queued} פעילויות מ-Garmin מחכות בהיסטוריה`,
+              ? 'פעילות אחת מ‑Garmin מחכה בהיסטוריה'
+              : `${queued} פעילויות מ‑Garmin מחכות בהיסטוריה`,
     viewHistory: 'הצגה',
 
-    permTitle: 'חיבור ל-Health Connect',
-    permRead: 'האפליקציה קוראת מ-Health Connect רק אימונים, דופק, קלוריות, מרחק ומהירות שנרשמו ב-Garmin Connect. היא לא כותבת דבר, ושום מידע לא יוצא מהטלפון.',
-    permUse: 'ריצות, משחקים ופעילויות אחרות מ-Garmin נכנסים ליומן האימונים, ואימונים שנרשמו בספוטר מקבלים את הדופק והקלוריות שלהם.',
+    permTitle: 'חיבור ל‑Health Connect',
+    permRead: 'האפליקציה קוראת מ‑Health Connect רק אימונים, דופק, קלוריות, מרחק ומהירות שנרשמו ב‑Garmin Connect. היא לא כותבת דבר, ושום מידע לא יוצא מהטלפון.',
+    permUse: 'ריצות, משחקים ופעילויות אחרות מ‑Garmin נכנסים ליומן האימונים, ואימונים שנרשמו בספוטר מקבלים את הדופק והקלוריות שלהם.',
     permHistory: 'פעילויות מלפני יותר מ-30 יום נקראות רק אם ניתנת גם ההרשאה לנתוני עבר.',
     permRevoke: 'אפשר לבטל את הגישה בכל עת בהגדרות Health Connect.',
     permContinue: 'מעבר לאישור ההרשאות',
@@ -228,8 +228,8 @@ export const importStrings = defineStrings({
     permDone: 'מחובר. הייבוא הראשון קורא את 30 הימים האחרונים.',
     permSideload: 'מסך ההרשאות לא נפתח. אפשר לאשר את ספוטר בהגדרות Health Connect.',
 
-    fileGroup: 'קובץ מ-Garmin Connect',
-    fileHelp: 'ב-Garmin Connect באתר: פתיחת פעילות › תפריט גלגל השיניים › ייצוא הקובץ המקורי. קובץ ה-ZIP נכנס כמו שהוא; גם קובץ FIT מהשעון מתאים.',
+    fileGroup: 'קובץ מ‑Garmin Connect',
+    fileHelp: 'ב‑Garmin Connect באתר: פתיחת פעילות › תפריט גלגל השיניים › ייצוא הקובץ המקורי. קובץ ה‑ZIP נכנס כמו שהוא; גם קובץ FIT מהשעון מתאים.',
     choose: 'בחירת קובץ FIT או ZIP',
     reading: 'הקריאה מתבצעת…',
     fileFound: (n: number) => (n === 1 ? 'פעילות אחת בקובץ' : n === 0 ? 'אין פעילות בקובץ' : '{n} פעילויות בקבצים'),
@@ -238,27 +238,27 @@ export const importStrings = defineStrings({
       damaged: 'הקובץ פגום.',
       'not-activity': 'הקובץ אינו פעילות (למשל מסלול או אימון מתוכנן).',
       empty: 'אין בקובץ פעילות לייבוא.',
-      'no-fit-in-zip': 'אין קובץ FIT בתוך ה-ZIP.',
-      'bad-zip': 'קובץ ה-ZIP פגום.',
+      'no-fit-in-zip': 'אין קובץ FIT בתוך ה‑ZIP.',
+      'bad-zip': 'קובץ ה‑ZIP פגום.',
       'too-large': 'הקובץ גדול מדי.',
       unsupported: 'הקובץ אינו FIT או ZIP.',
     } as Record<string, string>,
     partial: 'סוף הקובץ חסר; יובא מה שנמצא בו.',
     readFailed: 'לא ניתן היה לקרוא את הקובץ. אפשר לנסות שוב.',
 
-    inboxTitle: 'מ-Garmin',
-    fromGarmin: (name: string) => `מ-Garmin: ${name}`,
+    inboxTitle: 'מ‑Garmin',
+    fromGarmin: (name: string) => `מ‑Garmin: ${name}`,
     add: 'הוספה',
     dismiss: 'התעלמות',
     mergeQuestion: 'מיזוג עם הרישום הידני?',
-    mergeHelp: (name: string) => `הרישום ״${name}״ שומר את המאמץ וההערות ומקבל מ-Garmin את הזמן, הדופק והקלוריות.`,
+    mergeHelp: (name: string) => `הרישום ״${name}״ שומר את המאמץ וההערות ומקבל מ‑Garmin את הזמן, הדופק והקלוריות.`,
     merge: 'מיזוג',
     addSeparately: 'הוספה בנפרד',
-    whichType: 'אימון מ-Garmin, {time}: איזה סוג?',
+    whichType: 'אימון מ‑Garmin, {time}: איזה סוג?',
     typeLabel: 'סוג הפעילות',
     mergedToast: 'מוזג עם הרישום',
     singlesOrDoubles: 'יחידים או זוגות?',
-    removedQuestion: 'הפעילות נמחקה ב-Garmin Connect. למחוק גם כאן?',
+    removedQuestion: 'הפעילות נמחקה ב‑Garmin Connect. למחוק גם כאן?',
     remove: 'מחיקה',
     keep: 'השארה',
     removedToast: 'הפעילות נמחקה',

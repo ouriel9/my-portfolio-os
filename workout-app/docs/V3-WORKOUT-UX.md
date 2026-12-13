@@ -1194,8 +1194,10 @@ top of the range).
 | primaryLog (in a set, 3.0.1) | ✓ סט %d בוצע | ✓ Set %d done |
 | primaryHoldStart | ▶ התחלת החזקה | ▶ Start hold |
 | primaryHoldEnd | ■ סיום החזקה | ■ End hold |
-| primaryStart (3.0.1) | ▶ התחלת סט %d | ▶ Start set %d |
-| primaryStartWarmup (3.0.1) | ▶ התחלת חימום %d | ▶ Start warm-up %d |
+| primaryStart (3.0.1; GO only since §3.15) | ▶ התחלת סט %d | ▶ Start set %d |
+| primaryStartWarmup (3.0.1; GO only since §3.15) | ▶ התחלת חימום %d | ▶ Start warm-up %d |
+| primarySkipRest (REST, §3.15) | דילוג על המנוחה · סט %d | Skip rest · set %d |
+| primarySkipRestWarmup (REST, §3.15) | דילוג על המנוחה · חימום %d | Skip rest · warm-up %d |
 | stateInSet (3.0.1) | בסט | In set |
 | setTimer (in a set, 3.0.1) | זמן הסט | Set time |
 | targetLine (in a set, 3.0.1) | יעד %s | Target %s |
@@ -1261,7 +1263,8 @@ The ordinal for `doneWeek` (he) agrees with "אימון": ראשון, שני, ש
 
 Classic mode is the list view (`WorkoutPage`).
 1. **A sticky bottom bar** "✓ סט 2 · 70 ק״ג × 10" / "✓ Set 2 · 70 kg × 10" ticks the current set, so classic
-   is also one tap in the app. It sits above the RestDock.
+   is also one tap in the app. It sits above the RestDock, and names its exercise on a caption line (§3.15).
+   The keypad's "✓ רישום" logs a typed set in one tap (§3.15).
 2. **RestDock and RestScoreboard:**
    - they use the same `פחות 15 שנ׳` / `עוד 30 שנ׳` words;
    - at 0 they turn green with "עכשיו · סט 3" and the late line, instead of disappearing;
@@ -1337,6 +1340,154 @@ Acceptance (add to §5.3): `e2e/focus-preview.spec.ts`: the big loop in GO · fi
 none on a REST of the same exercise, the next exercise's loop in the station card on REST · next exercise,
 a tap opens that exercise's demo, only the shown exercise's strip is fetched, a still frame under reduced
 motion, and at 360 × 640 the loop has its 44 px tap area and no overlap of its own.
+
+### 3.14 The exercise page and the focus details: one page, collapsible sections
+
+The owner's rule: an exercise page is one short page, not a long list, and what is needed most often takes
+the fewest taps. `/exercises/:id` has no tabs:
+
+1. **Header**: the name, the caption (muscles · equipment), the English name in Hebrew.
+2. **Summary card** (always open, about 120 px, `ExerciseSummaryCard`): the last session (date, and its
+   working sets "80 × 9 · 80 × 8 · …", each set an LTR isolate with the weight first, in reading order as in
+   the history list), the best set with the PR colour (`text-pr`, the PR role's red, with a trophy) and the
+   best estimated 1RM, then the setup line (pulley in words + "my numbers") when there is one. Never logged:
+   one sentence and the "Log this exercise" / "Add to current workout" action.
+3. **Sections** (`ui/Collapsible`, `ExerciseSections`), **all closed on every visit** (nothing is
+   remembered). A row is ≥ 56 px: the title, a one-line summary while closed, a count where it helps, a
+   chevron; one tap opens or closes it, the height animates (it snaps under reduced motion), the header is a
+   button with `aria-expanded` / `aria-controls` and the panel a region named by the title. A panel mounts
+   on its first open (the 3D viewer, the chart and the history load only then). Order: הדגמה (3D viewer,
+   Clay / Muscles / Work map, view angles, legend; the closed row shows the exercise loop) · דגשים (count) ·
+   כיוון והתמקמות + המספרים שלי · הכנה וביצוע · טעויות נפוצות · נשימה וקצב · הערות מאמן · השרירים בתרגיל ·
+   התקדמות ("≈ 103 ק״ג · +12") · היסטוריה (last date + sets) · שיאים · הערה אישית (its first line) ·
+   ברירות מחדל וחלופות · מקורות. A section with nothing to show for the exercise is left out; progress,
+   history and records need a logged set.
+
+The old tab URLs stay: `/exercises/:id/progress | history | records` (links from a session, the PR list,
+the trained exercises) open the page with that one section open and scrolled under the top bar;
+`/technique` opens it closed. Train: each exercise row of the workout on the Train page links to its page.
+
+**Focus details** (`/focus/details`) uses the same rows: Sets and Previous sessions open by default; Demo,
+Technique, Setup and Notes closed with their summary; "Replace exercise" stays below the list.
+
+Acceptance: `e2e/exercises.spec.ts` (closed rows ≥ 56 px, one tap opens and closes, the viewer mounts on
+open, nothing remembered after a reload, 360 px), `anatomy.spec.ts`, `cues.spec.ts`, `focus-demo.spec.ts`,
+the old URLs in `workout.spec.ts`; unit: `ui/Collapsible.test.tsx`, `ExerciseSummaryCard.test.tsx`.
+
+### 3.15 Fewer taps for the frequent actions (UX batch 2)
+
+The owner's rule: the basic, frequent actions take the fewest taps. These override the older text where
+they differ (D39).
+
+1. **Finish in two taps.** "סיום אימון" opens the finish sheet, which holds everything: the preview of what
+   will be saved, the guard ("N סטים לא סומנו ולא יישמרו", in ink, not muted), and, when
+   `askSessionEffort` is on, the effort scale 0–10 ("כמה קשה היה האימון?" with "הקשה על מספר שומרת אותו
+   ומסיימת. נכנס לעומס השבועי."). **Tapping a number saves it and finishes.** The footer offers "סיום בלי
+   דירוג" / "Finish without a rating" (secondary) and "מחיקת האימון" (destructive, behind its confirm).
+   With the question off, the footer's primary is "סיום אימון". Nothing ticked: "המשך רישום" and the
+   discard only. There is no separate effort step (`FinishSheet.tsx`). Focus mode: DONE's "Save" opens
+   the effort sheet (a number finishes; "סיום בלי דירוג" finishes without one); the menu's "End workout"
+   opens the same finish sheet as classic.
+2. **The summary has no "Done".** It shows the tab bar; back or any tab leaves it. Its Train tab goes back
+   to the Train entry the workout started from (`goBack('/')`), and a tab from the summary replaces the
+   history entry, so back never returns to a finished workout (`AppShell.tsx`).
+3. **The keypad logs.** On the last field of an open set (reps, or the duration of a timed set), the pad's
+   primary key is "✓ רישום" / "✓ Log" in the GO green: one tap saves the typed value, ticks the set,
+   closes the pad and starts the rest. The weight field keeps "הבא", and a ticked set keeps "הבא" (an
+   edit, not a log). Typed set: weight cell → digits → הבא → digits → ✓ רישום (`PadDock` `onLog`).
+4. **Typing during a rest.** While the keypad is open the rest dock is one slim strip (44 px: the state,
+   the next set, the clock and a skip button), the log bar hides, and the row being typed scrolls above
+   the pad, also after a resize (`RestDock` `slim`). With large text the dock hides as before.
+5. **The log bar names its exercise** on a caption line above "✓ סט 2 · 70 × 10", so it never refers to an
+   exercise scrolled off screen. Its accessible name keeps the action first: "סט 2 · 70 × 10, <exercise>,
+   סימון כבוצע". The list's bottom padding counts the dock and the bar, so the bar never covers the next
+   exercise's heading.
+6. **One set formatter, weight first, one LTR formula** (`core/setText.ts`): "80 × 9", "+10 × 8" (added),
+   "−20 × 6" (assisted), "12" (bodyweight); a scheme reads "10–15 × 4" (reps × sets) everywhere: the Train
+   rows, the workout editor and the workout's exercise header (`ui/SchemeText.tsx`). Each is a
+   `<bdi dir="ltr">`, so in Hebrew the weight is on the left as in History. The workout's "previous"
+   column uses the same order. Notification sentences keep their own bidi rules (§4.19).
+7. **"פחות מדקה" / "under a minute"** replaces "0 דק׳" for a duration under 60 s (`ui/Duration`).
+8. **Focus: the exercise name** takes up to two lines at a smaller size (22 px with the loop, 19 px
+   without) instead of truncating.
+9. **Focus REST's big button** reads "דילוג על המנוחה · סט 2" / "Skip rest · set 2" (a warm-up: "· חימום
+   2"), a clearly enabled secondary in the rest's sky (2 px sky border, sky tint, skip icon). It keeps its
+   behaviour: a press ends the rest and starts set 2 (AC-P3). GO keeps "▶ התחלת סט 2".
+10. **Tap targets:** the calorie chips (focus, session and activity pages) are 44 px boxes; the Demo pill
+    keeps its 34 px look with a 46 px hit area (a 44 px box would overlap its neighbours).
+
+Taps: finish 4 → 2 (classic and the focus menu: Finish → a number or "סיום בלי דירוג"; focus DONE: Save
+→ a number); a typed set saves a tap: "✓ רישום" replaces closing the pad and the separate ✓ ("60 × 8":
+7 → 6, and the row being ticked is never hidden under the pad).
+
+Acceptance: `e2e/workout.spec.ts` (the keypad log, the slim strip, the bar's exercise, 360 px),
+`activities.spec.ts`, `focus.spec.ts`, `safety.spec.ts`, `workout-flow.spec.ts`, `onboarding.spec.ts`;
+unit: `FinishSheet.test.tsx`, `PadDock.test.tsx`, `core/setText.test.ts`, `ui/Duration.test.tsx`.
+
+### 3.16 Shorter screens and fewer taps around the workout (UX batch 3)
+
+The owner's rules: the frequent actions take the fewest taps, and a long list becomes closed sections
+(`ui/Collapsible`), the first open where it helps. These override the older text where they differ (D46).
+
+1. **Train.** The header has no wrench; the tools stay in Settings › אימונים › "כלים". Under the
+   workout's Start, a routine planned for today and not yet done is one compact row: tai-chi icon, name,
+   "40 דק׳ · מתוכנן להיום" and a round ▶ (one tap starts it; `TodayStretch`). A visible "רישום פעילות"
+   (ghost, beside "אימון אחר") opens the "+" sheet on Log; on a rest day it sits under the hero. The
+   Stretching section lists only routines done or in progress, without Start buttons. Sections are 24 px
+   apart (was 32).
+2. **One "+" sheet** ("הוספת פעילות"): a segmented "רישום | התחלה עכשיו" remembered on the phone
+   (`spotter.activitySheet.mode`, a per-viewer convenience; while an activity is live the row opens it
+   instead), a "חזרה על האחרון" row (a caption over "טניס · זוגות · משחק", the duration on the end
+   side), the type grid, recent "other" labels and the "מתיחות וניידות" row. The repeat takes the
+   newest finished stand-alone entry, rounded to whole minutes, and opens the form filled; it never
+   saves by itself. A missing tennis choice falls back to the last one (`lib/recent.lastRepeatable`,
+   `lib/sheetMode.ts`).
+3. **The log form** shows when, duration, the type's fields and Save. Duration has chips: the last
+   duration of the type first, then presets (tennis 1:00 / 1:30 / 2:00 שע׳; run 30 / 45 / 60 דק׳;
+   treadmill 20 / 30 / 45; jump rope 5 / 10 / 15; `durationChips`). Heart rate, calories, the typed
+   kcal, effort and notes sit under a closed "פרטים נוספים" ("דופק, קלוריות, מאמץ, הערות"); an edit
+   or an end with any of them, or an imported or watch entry, opens it. The pace label is "קצב (דק׳
+   לק״מ)" / "Pace (min/km)".
+4. **History.** The calendar opens as a week strip ("השבוע", arrows by week) with a "חודש" / "שבוע"
+   toggle remembered on the phone (`spotter.history.calendarView`; `lib/calendar.weekRow`). The filter
+   chips row fades at the edge that has more. A workout row reads "אימון A" with its focus muscles in
+   the caption.
+5. **Session detail.** Each exercise is a closed card: its name, one line of its working sets in the
+   set formatter ("60 × 8 · 60 × 8 · 60 × 8 · 60 × 8 ק״ג", seconds for a timed exercise) and a PR mark;
+   it opens to the sets, "הוספת סט", the exercise's history and its menu. An exercise added on this page
+   opens. A stretch session's title is its routine ("ניידות"), never "אימון", with the tai-chi tile and
+   "מחיקת הסשן".
+6. **Stretching.** The routine page's Start is a sticky bottom action, "התחלה · 40 דק׳". Each routine
+   row on the Stretching screen has its own ▶. The editor's items are closed rows (name, hold, sides),
+   one open at a time, with ↑ ↓ and delete on the row (no drag); the open row holds "איך עושים", hold,
+   sides and PNF. "השבוע" is one line while nothing is stretched; after that a closed section
+   "N מתוך M אזורים ביעד" lists each area with the right side first (the shoulder's dominant / other
+   follow the dominant hand), in both languages.
+7. **Progress.** "Sets per muscle" for this week shows the last 7 days ("7 הימים האחרונים") while the
+   calendar week has no lifting yet and those days do (`lib/weeks.muscleWindow`). The chart's axis
+   footnote is read to screen readers only. The range control sits under the metric control, above
+   the chart.
+8. **Settings** is ten closed groups, each with its icon and what it holds: כללי (open, its values as
+   the summary), רישום, טיימר מנוחה, שעון ושליטה, מוט ופלטות, אימונים, מתיחות, פרופיל, נתונים, אודות.
+   A section's own heading is dropped inside its group (`ListGroupTitleScope`). "הגנה על הנתונים" sits
+   under the storage line, aligned with it.
+9. **Onboarding step 3** shows each workout's focus and "8 תרגילים", with "הצגת התרגילים" to list them.
+10. **Copy.** With an average or maximum but no heart-rate series, the effort card says "יש כאן רק ממוצע
+    ומרבי, בלי דופק לאורך הזמן, ולכן אין ממה לחשב מאמץ." instead of "no heart rate". A Hebrew prefix
+    before a Latin word uses U+2011 (non-breaking hyphen: "מ‑Garmin"), so the line never breaks there.
+11. **Page headers.** The compact title and the hairline appear as soon as the large title starts under
+    the bar, and the large title fades out, so no sliver of it shows below the bar (`ui/PageHeader`; the
+    plates tool scrolled to its end showed the glyphs' feet as stray marks).
+
+Taps: log tennis 4 + typing the duration → 4 ("+" → טניס → a duration chip → שמירה), or 3 with "חזרה
+על האחרון"; start a stretch routine that is not planned 4 + a scroll → 3 ("+" → מתיחות וניידות → the
+routine's ▶); the weekly routine planned today: a scroll + Start → 1 (the row under Start).
+
+Acceptance: `e2e/activities.spec.ts` (the sheet, "פרטים נוספים", settings groups),
+`stretch-screens.spec.ts` (the Train row, one open editor row), `stretch-full40.spec.ts`,
+`workout-flow.spec.ts` (the card's sets line), `onboarding.spec.ts`, `imports.spec.ts`,
+`anatomy.spec.ts`, `backup.spec.ts`, `tennis-hr.spec.ts`, `garmin-live.spec.ts`; unit:
+`activities/lib/repeatLast.test.ts`, `history/lib/calendar.test.ts`, `progress/lib/muscleWindow.test.ts`.
 
 ## 4. The notification system
 

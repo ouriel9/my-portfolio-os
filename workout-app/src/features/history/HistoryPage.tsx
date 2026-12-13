@@ -1,6 +1,7 @@
 /**
- * History tab (/history): month calendar (workout dots in plate colours, tap a day to
- * filter) and every finished workout, newest first, grouped by month.
+ * History tab (/history): the calendar, one week by default with "Month" for the grid (workout
+ * dots in plate colours, tap a day to filter; V3-WORKOUT-UX §3.16), and every finished workout,
+ * newest first, grouped by month.
  * v3 (§10.1 row 11): one timeline of workouts and activities (lib/timeline), filter chips
  * (All · Lifting · Activities · each type present · Singles / Doubles) remembered on this
  * phone, activity rows, warm-ups folded into their workout, and calendar glyphs.
@@ -39,7 +40,7 @@ import { PageHeader } from '@/ui/PageHeader'
 import { Skeleton, SkeletonGroup, SkeletonRow } from '@/ui/Skeleton'
 import { MonthCalendar } from './components/MonthCalendar'
 import { SessionRow } from './components/SessionRow'
-import { addMonths, monthOf } from './lib/calendar'
+import { addMonths, addWeeks, loadCalendarView, monthOf, saveCalendarView, weekStartOf, type CalendarView } from './lib/calendar'
 import { historyStrings } from './strings'
 import { ImportInbox } from '@/features/imports/components/ImportInbox'
 
@@ -57,6 +58,16 @@ export default function HistoryPage() {
   const [, navigate] = useLocation()
   const liveRoute = useLiveWorkoutRoute()
   const [ym, setYm] = useState(() => monthOf(Date.now()))
+  const ws = weekStartFor(locale, settings.weekStartsOn)
+  const [view, setViewState] = useState<CalendarView>(loadCalendarView)
+  const [wk, setWk] = useState(() => weekStartOf(Date.now(), ws))
+  const setView = (v: CalendarView) => {
+    setViewState(v)
+    saveCalendarView(v)
+    // The month of the week shown, or this week (the strip is about now).
+    if (v === 'month') setYm(monthOf(wk + 3 * 864e5))
+    else setWk(weekStartOf(Date.now(), ws))
+  }
   const [day, setDay] = useState<string | null>(null)
   const [chunks, setChunks] = useState(1)
   const sentinel = useRef<HTMLDivElement>(null)
@@ -146,6 +157,10 @@ export default function HistoryPage() {
       {/* v3 (§10.2 rows 24, 46): Garmin imports waiting for an answer, and their effort question. */}
       <ImportInbox />
       <MonthCalendar
+        view={view}
+        onViewChange={setView}
+        weekStart={weekStartOf(wk, ws)}
+        onWeekChange={(d) => setWk((v) => addWeeks(v, d))}
         year={ym.year}
         month={ym.month}
         canGoNext={canGoNext}
@@ -157,7 +172,7 @@ export default function HistoryPage() {
           setDay(k)
           setChunks(1)
         }}
-        weekStartsOn={weekStartFor(locale, settings.weekStartsOn)}
+        weekStartsOn={ws}
       />
 
       {chips.length > 2 && (

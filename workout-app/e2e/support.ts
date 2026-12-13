@@ -73,6 +73,29 @@ export async function setStartMode(page: Page, mode: 'focus' | 'classic') {
 
 /* ───────────────────────── Train ───────────────────────── */
 
+/**
+ * Train "+" on "Log" or "Start now" (V3-WORKOUT-UX §3.16: one sheet, the mode remembered on the
+ * phone); returns the open sheet.
+ */
+export async function activitySheet(page: Page, mode: 'log' | 'start', locale: 'he' | 'en' = 'he') {
+  const he = locale === 'he'
+  await page.getByRole('button', { name: he ? 'הוספת פעילות' : 'Add activity', exact: true }).click()
+  const sheet = page.getByRole('dialog', { name: he ? 'הוספת פעילות' : 'Add activity' })
+  await expect(sheet).toBeVisible()
+  const toggle = sheet.getByRole('button', { name: mode === 'log' ? (he ? 'רישום' : 'Log') : he ? 'התחלה עכשיו' : 'Start now', exact: true })
+  if ((await toggle.getAttribute('aria-pressed')) !== 'true') await toggle.click()
+  return sheet
+}
+
+/** Settings: open one of its closed groups (V3-WORKOUT-UX §3.16) by its name. */
+export async function settingsGroup(page: Page, name: string | RegExp) {
+  const header = page.getByRole('main').getByRole('button', { name, exact: typeof name === 'string' }).first()
+  await expect(header).toBeVisible()
+  if ((await header.getAttribute('aria-expanded')) !== 'true') await header.click()
+  await expect(header).toHaveAttribute('aria-expanded', 'true')
+}
+
+
 export async function startWorkout(page: Page, name = 'A') {
   await page.getByRole('button', { name: `התחלת אימון ${name}`, exact: true }).click()
   await expect(page).toHaveURL(/#\/workout$/)
@@ -141,22 +164,26 @@ export function clockToSec(text: string): number {
 }
 
 /**
- * v3: "Finish workout" first asks how hard the session was (Settings › askSessionEffort, on by
- * default). Skips it; the workout then finishes without a rating.
+ * v3: finishing asks how hard the session was (Settings › askSessionEffort, on by default): in
+ * the finish sheet itself, or after focus mode's DONE "Save" in its own sheet. Finishes without a
+ * rating ("סיום בלי דירוג").
  */
 export async function skipEffort(page: Page) {
-  const effort = page.getByRole('dialog', { name: 'כמה קשה היה האימון?' })
-  await expect(effort).toBeVisible()
-  await effort.getByRole('button', { name: 'דילוג', exact: true }).click()
+  const finish = page.getByRole('dialog').getByRole('button', { name: 'סיום בלי דירוג', exact: true })
+  await expect(finish).toBeVisible()
+  await finish.click()
 }
 
-/** Opens the finish sheet from the bottom button, confirms and skips the effort step. Lands on the summary. */
+/**
+ * Opens the finish sheet from the bottom button and finishes without a rating (two taps,
+ * V3-WORKOUT-UX §3.15). Lands on the summary.
+ */
 export async function finishWorkout(page: Page, name = 'A') {
   await page.getByRole('button', { name: 'סיום אימון', exact: true }).click()
   const sheet = page.getByRole('dialog', { name: `סיום אימון ${name}` })
   await expect(sheet).toBeVisible()
-  await sheet.getByRole('button', { name: 'סיום אימון', exact: true }).click()
-  await skipEffort(page)
+  await expect(sheet.getByRole('radiogroup', { name: 'כמה קשה היה האימון?' })).toBeVisible()
+  await sheet.getByRole('button', { name: 'סיום בלי דירוג', exact: true }).click()
   await expect(page).toHaveURL(/#\/workout\/summary\/[^/]+$/)
   return sheet
 }
@@ -169,12 +196,12 @@ export function listRow(scope: Page | Locator, label: string) {
 }
 
 /**
- * Summary → "Done" → back on Train. The summary swallows taps for 400 ms after "Done" (a double
- * tap must not land on the tab bar that appears in the same spot), so wait that out before the
- * next tap, as a person would.
+ * Summary → back on Train through the tab bar (the summary has no "Done", V3-WORKOUT-UX §3.15:
+ * its Train tab goes back to the Train entry the workout was started from).
  */
 export async function leaveSummary(page: Page) {
-  await page.getByRole('button', { name: 'סיום', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'סיום', exact: true })).toHaveCount(0)
+  await page.getByRole('navigation', { name: 'ניווט ראשי' }).getByRole('link', { name: 'אימון', exact: true }).click()
   await expect(page).toHaveURL(/#\/$/)
   await page.waitForTimeout(450)
 }

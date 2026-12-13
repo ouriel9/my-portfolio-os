@@ -9,7 +9,7 @@
  */
 import { expect, test, type Page } from '@playwright/test'
 import { connect, garminWeek, installHealthConnect, toastText } from './hcStandIn'
-import { onboard } from './support'
+import { onboard, settingsGroup } from './support'
 
 /** Garmin's tennis two days ago at 18:00, 75 minutes. */
 const tennisSession = () => garminWeek()[1]
@@ -75,7 +75,7 @@ test.describe('tennis with heart rate (3.1.0)', () => {
     await installHealthConnect(page, { sessions: [tennis] })
     await onboard(page)
     await connect(page)
-    await expect(toastText(page, /מ-Garmin/)).toBeVisible()
+    await expect(toastText(page, /מ‑Garmin/)).toBeVisible()
 
     // T5: without a maximum heart rate there is no effort yet; the entry says why and links the check.
     await page.goto('./#/history')
@@ -89,6 +89,7 @@ test.describe('tennis with heart rate (3.1.0)', () => {
 
     // T6: Settings › "שעון ושליטה" › "טניס עם דופק": one thing is missing; each line says what to do.
     await page.goto('./#/settings')
+    await settingsGroup(page, 'שעון ושליטה')
     const watchGroup = page.getByRole('region', { name: 'שעון ושליטה' })
     const row = watchGroup.getByRole('button', { name: /טניס עם דופק/ })
     await expect(row).toContainText('חסר דבר אחד')
@@ -134,7 +135,7 @@ test.describe('tennis with heart rate (3.1.0)', () => {
 
     // T4: a rating by feel wins the weekly load; both stay on screen, never merged.
     await page.goto('./#/history')
-    const inbox = page.getByRole('region', { name: 'מ-Garmin' })
+    const inbox = page.getByRole('region', { name: 'מ‑Garmin' })
     await inbox.getByRole('radiogroup', { name: 'יחידים או זוגות?' }).getByRole('radio', { name: 'יחידים' }).click()
     await inbox.getByRole('radiogroup', { name: /טניס .*: כמה קשה היה\?/ }).getByRole('radio', { name: /^3(,|$)/ }).click()
     await expect(toastText(page, 'המאמץ נשמר')).toBeVisible()
@@ -166,7 +167,7 @@ for (const locale of ['he', 'en'] as const)
         await installHealthConnect(page, { sessions: [tennis] })
         await onboard(page)
         await connect(page)
-        await expect(toastText(page, /מ-Garmin/)).toBeVisible()
+        await expect(toastText(page, /מ‑Garmin/)).toBeVisible()
         await page.goto('./#/history')
         const href = await tennisLink(page).getAttribute('href')
         // A reload clears the import's toasts (and switches the language for the English set).
@@ -184,6 +185,7 @@ for (const locale of ['he', 'en'] as const)
         await page.getByRole('region', { name: /^(מאמץ|Effort)$/ }).scrollIntoViewIfNeeded()
         await shot('1-detail-no-max')
         await page.goto('./#/settings')
+        await settingsGroup(page, /^(שעון ושליטה|Watch and controls)$/)
         const row = page.getByRole('button', { name: /טניס עם דופק|Tennis with heart rate/ })
         await row.scrollIntoViewIfNeeded()
         await shot('2-settings-row')
@@ -215,12 +217,13 @@ for (const locale of ['he', 'en'] as const)
         await page.evaluate(() => window.scrollBy(0, 120))
         await shot('8-weekly-load')
         await page.goto('./#/settings')
+        await settingsGroup(page, /^(שעון ושליטה|Watch and controls)$/)
         await page.getByRole('button', { name: /טניס עם דופק|Tennis with heart rate/ }).click()
         await shot('9-setup-ready')
 
         // Rated 4 by feel: both numbers side by side; the rating keeps no word between anchors.
         await page.goto('./#/history')
-        const inbox = page.getByRole('region', { name: /^(מ-Garmin|From Garmin)$/ })
+        const inbox = page.getByRole('region', { name: /^(מ‑Garmin|From Garmin)$/ })
         await inbox.getByRole('radiogroup', { name: /יחידים או זוגות\?|Singles or doubles\?/ }).getByRole('radio').first().click()
         await inbox.getByRole('radiogroup', { name: /כמה קשה היה\?|How hard was/ }).getByRole('radio', { name: /^4(,|$)/ }).click()
         await expect(toastText(page, /המאמץ נשמר|Effort saved/)).toBeVisible()

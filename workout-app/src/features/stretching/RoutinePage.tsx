@@ -3,8 +3,11 @@
  * still and the dose of each (a tap opens the item), the weekday slots (its own, separate from
  * the lifting plan, never "missed"), the safety line and "Start". Edit: rename, hold, sides, PNF
  * cycles, reorder, add and remove items; a bundled routine is hidden, never deleted.
+ * V3-WORKOUT-UX §3.16: "Start · 40 min" stays at the bottom of the screen while the preview scrolls;
+ * in the editor each item is one closed row ("60 s per side", ↑ ↓ and remove), and a tap opens its
+ * hold, sides and PNF controls, one item at a time (no drag to reorder).
  */
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useLocation, useParams } from 'wouter'
 import { useActiveProgram } from '@/app/hooks'
 import { routes } from '@/app/routes'
@@ -32,9 +35,10 @@ import {
   Stepper,
   TextField,
   toast,
-  useStickyActionInset,
 } from '@/ui'
-import { ArrowDownIcon, ArrowUpIcon, CopyIcon, EyeIcon, PlusIcon, TrashIcon } from '@/ui/icons'
+import { cn } from '@/ui/cn'
+import { ArrowDownIcon, ArrowUpIcon, CaretDownIcon, CopyIcon, EyeIcon, InfoIcon, PlusIcon, TrashIcon } from '@/ui/icons'
+import { StickyAction } from '@/features/home/components/TrainParts'
 import { ItemSheet } from './components/ItemSheet'
 import { useRoutines } from './hooks'
 import { DoseText, Thumb, useWeekdayNames } from './components/shared'
@@ -91,8 +95,8 @@ function Routine({ routine, edit }: { routine: StretchRoutine; edit: boolean }) 
   const [itemId, setItemId] = useState<string | null>(null)
   const [pickerOpen, setPickerOpen] = useState(false)
   const { start, starting, sheet: startSheet } = useStartStretch()
-  const startRef = useRef<HTMLDivElement>(null)
-  useStickyActionInset(startRef, !edit)
+  // The editor's one open item (an accordion: opening one closes the other).
+  const [openSlot, setOpenSlot] = useState<string | null>(null)
 
   const dominant = dominantSide(settings.dominantHand)
   const slots = visibleSlots(routine, settings.stretchSleeper)
@@ -158,7 +162,9 @@ function Routine({ routine, edit }: { routine: StretchRoutine; edit: boolean }) 
                   last={i === slots.length - 1}
                   onChange={save}
                   routine={routine}
-                  onOpen={() => setItemId(s.exerciseId)}
+                  open={openSlot === s.id}
+                  onToggle={() => setOpenSlot((o) => (o === s.id ? null : s.id))}
+                  onInfo={() => setItemId(s.exerciseId)}
                 />
               ))}
             </ul>
@@ -234,11 +240,11 @@ function Routine({ routine, edit }: { routine: StretchRoutine; edit: boolean }) 
                 })}
               </ListGroup>
             )}
-            <div ref={startRef} className="px-4">
+            <StickyAction>
               <Button size="lg" block loading={starting} disabled={slots.length === 0} onClick={() => start(routine.id)} data-testid="stretch-start">
-                {t.start}
+                <Interp text={t.startMin} values={{ n: <Num value={meta.min} /> }} />
               </Button>
-            </div>
+            </StickyAction>
             <DaysGroup routine={routine} dayNames={dayNames} onChange={save} />
           </>
         )}
@@ -301,73 +307,96 @@ function SlotEditor({
   first,
   last,
   onChange,
-  onOpen,
+  open,
+  onToggle,
+  onInfo,
 }: {
   slot: ProgramExercise
   routine: StretchRoutine
   first: boolean
   last: boolean
   onChange: (r: StretchRoutine) => void
-  onOpen: () => void
+  /** This item's controls are showing. */
+  open: boolean
+  onToggle: () => void
+  /** The item's how-to sheet. */
+  onInfo: () => void
 }) {
   const t = useStrings(stretchStrings)
   const { text } = useL()
   const item = getStretchItem(slot.exerciseId)
   if (!item) return null
   const policy: SidePolicy = slot.sidePolicy ?? 'both'
+  const panelId = `slot-${slot.id}`
   return (
-    <li className="flex flex-col gap-3 border-b border-line px-4 py-3 last:border-b-0" data-slot={slot.exerciseId}>
-      <div className="flex items-center gap-1">
-        <button type="button" onClick={onOpen} className="flex min-h-11 min-w-0 flex-1 flex-col text-start">
-          <span className="text-body break-words text-ink">{text(item.name)}</span>
-          <span className="text-caption text-ink-2">
-            <DoseText dose={slotDose(slot, item)} />
+    <li className="flex flex-col border-b border-line last:border-b-0" data-slot={slot.exerciseId} data-open={open || undefined}>
+      <div className="flex items-center gap-1 pe-3">
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={open}
+          aria-controls={panelId}
+          className="flex min-h-14 min-w-0 flex-1 items-center gap-2 py-2 ps-4 text-start outline-offset-[-2px] transition-colors duration-fast active:bg-press"
+        >
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-body break-words text-ink">{text(item.name)}</span>
+            <span className="text-caption text-ink-2">
+              <DoseText dose={slotDose(slot, item)} />
+            </span>
           </span>
+          <CaretDownIcon aria-hidden size={18} className={cn('shrink-0 text-ink-3 transition-transform duration-moderate motion-reduce:transition-none', open && 'rotate-180')} />
         </button>
         <IconButton label={t.moveUp} icon={<ArrowUpIcon />} size="sm" disabled={first} onClick={() => onChange(moveSlot(routine, slot.id, -1))} />
         <IconButton label={t.moveDown} icon={<ArrowDownIcon />} size="sm" disabled={last} onClick={() => onChange(moveSlot(routine, slot.id, 1))} />
         <IconButton label={t.remove} icon={<TrashIcon />} size="sm" onClick={() => onChange(removeSlot(routine, slot.id))} />
       </div>
-      <div className="flex flex-col gap-2">
-        <span className="text-label text-ink-2">{t.holdSec}</span>
-        <Stepper
-          className="w-full"
-          size="md"
-          label={t.holdSec}
-          value={slotHoldSec(slot, item)}
-          step={5}
-          min={HOLD_MIN_SEC}
-          max={HOLD_LIMIT_SEC}
-          onValueChange={(v) => onChange(setHold(routine, slot.id, v))}
-        />
-      </div>
-      {item.perSide && (
-        <div className="flex flex-col gap-2">
-          <span className="text-label text-ink-2">{t.sidesPolicy}</span>
-          <SegmentedControl<SidePolicy>
-            label={t.sidesPolicy}
-            value={policy}
-            onValueChange={(v) => onChange(setPolicy(routine, slot.id, v))}
-            options={[
-              { value: 'both', label: t.both },
-              { value: 'dominant-extra', label: t.dominantExtra },
-              { value: 'dominant-only', label: t.dominantOnly },
-            ]}
-          />
-        </div>
-      )}
-      {hasPnf(slot.exerciseId) && (
-        <div className="flex flex-col gap-2">
-          <span className="text-label text-ink-2">{t.pnfCycles}</span>
-          <Stepper
-            className="w-full"
-            size="md"
-            label={t.pnfCycles}
-            value={slot.pnfCycles ?? 0}
-            min={0}
-            max={PNF_LIMIT}
-            onValueChange={(v) => onChange(setPnf(routine, slot.id, v))}
-          />
+      {open && (
+        <div id={panelId} className="flex flex-col gap-3 px-4 pb-4">
+          <Button variant="ghost" size="md" icon={<InfoIcon />} className="-ms-3 self-start" onClick={onInfo}>
+            {t.itemInfo}
+          </Button>
+          <div className="flex flex-col gap-2">
+            <span className="text-label text-ink-2">{t.holdSec}</span>
+            <Stepper
+              className="w-full"
+              size="md"
+              label={t.holdSec}
+              value={slotHoldSec(slot, item)}
+              step={5}
+              min={HOLD_MIN_SEC}
+              max={HOLD_LIMIT_SEC}
+              onValueChange={(v) => onChange(setHold(routine, slot.id, v))}
+            />
+          </div>
+          {item.perSide && (
+            <div className="flex flex-col gap-2">
+              <span className="text-label text-ink-2">{t.sidesPolicy}</span>
+              <SegmentedControl<SidePolicy>
+                label={t.sidesPolicy}
+                value={policy}
+                onValueChange={(v) => onChange(setPolicy(routine, slot.id, v))}
+                options={[
+                  { value: 'both', label: t.both },
+                  { value: 'dominant-extra', label: t.dominantExtra },
+                  { value: 'dominant-only', label: t.dominantOnly },
+                ]}
+              />
+            </div>
+          )}
+          {hasPnf(slot.exerciseId) && (
+            <div className="flex flex-col gap-2">
+              <span className="text-label text-ink-2">{t.pnfCycles}</span>
+              <Stepper
+                className="w-full"
+                size="md"
+                label={t.pnfCycles}
+                value={slot.pnfCycles ?? 0}
+                min={0}
+                max={PNF_LIMIT}
+                onValueChange={(v) => onChange(setPnf(routine, slot.id, v))}
+              />
+            </div>
+          )}
         </div>
       )}
     </li>

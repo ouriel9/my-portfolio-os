@@ -144,7 +144,9 @@ export const workoutStrings = defineStrings({
     /* v3 (§10.1 row 10): session effort after "Finish workout". */
     effortTitle: 'How hard was the session?',
     effortHelp: 'Session effort, 0 to 10. It feeds the weekly load.',
-    effortSkip: 'Skip',
+    // The finish sheet: a chip saves the rating and finishes (C4).
+    effortTapToFinish: 'Tap a number to save it and finish. It feeds the weekly load.',
+    finishNoRating: 'Finish without a rating',
 
     emptyTitle: 'No exercises in this workout yet',
     emptyBody: 'Add the first exercise to start logging.',
@@ -166,6 +168,8 @@ export const workoutStrings = defineStrings({
     padClose: 'Close keypad',
     padNext: 'Next',
     padDone: 'Done',
+    // The reps (or time) key of an open set: saves, ticks the set and starts the rest.
+    padLog: 'Log',
     plates: 'Plate calculator',
     loadMode: 'Load type',
 
@@ -174,7 +178,6 @@ export const workoutStrings = defineStrings({
     stopwatchRunning: 'stopwatch running',
 
     // Summary
-    summaryDone: 'Done',
     setsCount: (n: number) => (n === 1 ? 'One set' : '{n} sets'),
     summaryCompleted: 'Workout summary',
     summaryExercises: 'Exercises',
@@ -354,7 +357,8 @@ export const workoutStrings = defineStrings({
     keepLogging: 'המשך רישום',
     effortTitle: 'כמה קשה היה האימון?',
     effortHelp: 'המאמץ באימון, מ־0 עד 10. נכנס לעומס השבועי.',
-    effortSkip: 'דילוג',
+    effortTapToFinish: 'הקשה על מספר שומרת אותו ומסיימת. נכנס לעומס השבועי.',
+    finishNoRating: 'סיום בלי דירוג',
 
     emptyTitle: 'אין עדיין תרגילים באימון',
     emptyBody: 'מוסיפים תרגיל ראשון ומתחילים לרשום.',
@@ -376,6 +380,7 @@ export const workoutStrings = defineStrings({
     padClose: 'סגירת המקלדת',
     padNext: 'הבא',
     padDone: 'סיום',
+    padLog: 'רישום',
     plates: 'מחשבון פלטות',
     loadMode: 'סוג עומס',
 
@@ -383,7 +388,6 @@ export const workoutStrings = defineStrings({
     stopwatchStop: 'עצירת סטופר',
     stopwatchRunning: 'הסטופר פועל',
 
-    summaryDone: 'סיום',
     setsCount: (n: number) => (n === 1 ? 'סט אחד' : '{n} סטים'),
     summaryCompleted: 'סיכום אימון',
     summaryExercises: 'תרגילים',

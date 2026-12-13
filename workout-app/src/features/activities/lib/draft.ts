@@ -15,7 +15,7 @@ import { clampEffort } from '@/core/effort'
 import { activityTypeOf } from '@/core/kinds'
 import type { Activity, ActivityIntensity, ActivityTypeId, ID } from '@/core/types'
 import type { TennisResult } from '@/data/activities'
-import { lastTennisChoice } from './recent'
+import { lastTennisChoice, type RepeatLast } from './recent'
 import { addSegment, draftSegmentsOf, emptySegment, normalizeSegments, removeSegment, segmentComplete, type DraftSegment } from './treadmill'
 import { checkActivity, FUTURE_SLACK_MS, type ActivityCheck } from './validate'
 
@@ -72,13 +72,17 @@ export interface NewDraftOptions {
   label?: string
   /** "Add cardio" from a live workout: linked from the start. */
   sessionId?: ID | null
+  /** "Repeat last" from the "+" sheet: the last entry's choices and duration. */
+  repeat?: Pick<RepeatLast, 'variant' | 'mode' | 'intensity' | 'durationSec'> | null
 }
 
 /** An empty log form for a catalog type. */
 export function newDraft(type: ActivityTypeId, opts: NewDraftOptions = {}): ActivityDraft {
   const now = opts.now ?? Date.now()
-  const tennis = type === 'tennis' && opts.recent ? lastTennisChoice(opts.recent) : { variant: null, mode: null }
-  return {
+  const r = opts.repeat
+  const last = type === 'tennis' && opts.recent ? lastTennisChoice(opts.recent) : { variant: null, mode: null }
+  const tennis = { variant: r?.variant ?? last.variant, mode: r?.mode ?? last.mode }
+  const draft: ActivityDraft = {
     type,
     id: null,
     live: false,
@@ -101,7 +105,7 @@ export function newDraft(type: ActivityTypeId, opts: NewDraftOptions = {}): Acti
     workSec: null,
     doubleUnders: false,
     label: opts.label?.trim() ?? '',
-    intensity: null,
+    intensity: r?.intensity ?? null,
     hrAvg: null,
     hrMax: null,
     kcal: null,
@@ -109,6 +113,8 @@ export function newDraft(type: ActivityTypeId, opts: NewDraftOptions = {}): Acti
     notes: '',
     sessionId: opts.sessionId ?? null,
   }
+  // A repeated entry: its duration, its end at now (the start follows until a time is picked).
+  return r?.durationSec ? setDuration(draft, r.durationSec) : draft
 }
 
 /**

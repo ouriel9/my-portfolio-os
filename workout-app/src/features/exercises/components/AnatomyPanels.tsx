@@ -72,18 +72,21 @@ export function ExerciseMuscleList({
   cited,
   ramp,
   onOpen,
+  embedded,
 }: {
   rows: readonly MuscleRow[]
   cited: boolean
   ramp: WorkRamp
   onOpen: (row: MuscleRow) => void
+  /** Inside a section titled by the caller (a Collapsible): no title, no outer hairlines, no bleed. */
+  embedded?: boolean
 }) {
   const t = useStrings(anatomyStrings)
   const L = useL()
   if (!rows.length) return null
   return (
-    <div data-anatomy-list className="-mx-4 flex flex-col gap-1">
-      <ListGroup title={t.listTitle} footer={cited ? undefined : t.noMap}>
+    <div data-anatomy-list className={cn('flex flex-col gap-1', !embedded && '-mx-4')}>
+      <ListGroup title={embedded ? undefined : t.listTitle} bare={embedded} footer={cited ? undefined : t.noMap}>
         {rows.map((r) => {
           const level = r.stabiliser ? t.stabiliser : t.levels[r.level]
           const bits = [

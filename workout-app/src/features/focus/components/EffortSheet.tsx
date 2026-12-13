@@ -1,7 +1,8 @@
 /**
  * DONE's "שמירה וסיום" with Settings › askSessionEffort on: the same "How hard was the session?"
- * step as the finish sheet (0–10, the CR-10 words; session effort, never the set RPE). One tap on
- * the scale rates and saves; "דילוג" saves without a rating. Closing the sheet saves nothing.
+ * question as the finish sheet (0–10, the CR-10 words; session effort, never the set RPE). One tap on
+ * the scale rates, saves and opens the summary (which needs no "Done"), so DONE is two taps; "סיום
+ * בלי דירוג" saves without a rating. Closing the sheet saves nothing.
  */
 import { useState } from 'react'
 import { EffortScale } from '@/features/activities/components/fields'
@@ -42,8 +43,8 @@ export function EffortSheet({
       title={t.effortTitle}
       description={t.effortHelp}
       footer={
-        <Button size="lg" block variant="ghost" disabled={busy} onClick={() => void save(null)}>
-          {t.effortSkip}
+        <Button size="lg" block variant="secondary" disabled={busy} onClick={() => void save(null)}>
+          {t.finishNoRating}
         </Button>
       }
     >

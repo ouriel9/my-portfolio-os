@@ -1,5 +1,7 @@
 /**
- * Month calendar for the History tab. Weeks follow the locale (Sunday-first in Hebrew),
+ * The History calendar (V3-WORKOUT-UX §3.16): one week by default (the week strip, ~130 px), the
+ * month grid one tap away ("Month" / "Week", remembered on this phone). Weeks follow the locale
+ * (Sunday-first in Hebrew),
  * the grid follows the reading direction (Hebrew calendars run right to left).
  * Workout days carry one dot per session in its plate colour (A blue, B yellow, C green).
  * Tapping a workout day filters the list to it; tapping it again clears the filter.
@@ -18,16 +20,22 @@ import { cn } from '@/ui/cn'
 import { dayTone } from '@/ui/DayTag'
 import { IconButton } from '@/ui/IconButton'
 import { BackIcon, ForwardIcon, PersonSimpleTaiChiIcon } from '@/ui/icons'
-import { monthGrid, weekdayOrder } from '../lib/calendar'
+import { Button } from '@/ui/Button'
+import { addWeeks, monthGrid, weekdayOrder, weekRow, weekStartOf, type CalendarView } from '../lib/calendar'
 import { historyStrings } from '../strings'
 
 const DOT: Record<string, string> = { a: 'bg-day-a', b: 'bg-day-b', c: 'bg-day-c', neutral: 'bg-ink-3' }
 
 export interface MonthCalendarProps {
+  view: CalendarView
+  onViewChange: (v: CalendarView) => void
   year: number
   month: number
   onMonthChange: (delta: 1 | -1) => void
   canGoNext: boolean
+  /** Week view: the first day of the week shown (local midnight). */
+  weekStart: number
+  onWeekChange: (delta: 1 | -1) => void
   /** Per day: lifting sessions (dots) and glyphs (`calendarMarks`). */
   marks: Map<string, DayMarks<Session>>
   dayIndex: (s: Session) => number
@@ -36,12 +44,41 @@ export interface MonthCalendarProps {
   weekStartsOn: 0 | 1
 }
 
-export function MonthCalendar({ year, month, onMonthChange, canGoNext, marks, dayIndex, selected, onSelect, weekStartsOn }: MonthCalendarProps) {
+export function MonthCalendar({
+  view,
+  onViewChange,
+  year,
+  month,
+  onMonthChange,
+  canGoNext,
+  weekStart,
+  onWeekChange,
+  marks,
+  dayIndex,
+  selected,
+  onSelect,
+  weekStartsOn,
+}: MonthCalendarProps) {
   const s = useStrings(historyStrings)
   const locale = useLocale()
-  const weeks = useMemo(() => monthGrid(year, month, weekStartsOn), [year, month, weekStartsOn])
+  const isWeek = view === 'week'
+  const weeks = useMemo(
+    () => (isWeek ? [weekRow(weekStart, weekStartsOn)] : monthGrid(year, month, weekStartsOn)),
+    [isWeek, weekStart, year, month, weekStartsOn],
+  )
   const today = dayKey()
   const first = new Date(year, month, 1).getTime()
+  const thisWeek = weekStartOf(Date.now(), weekStartsOn)
+  const canGoNextWeek = weekStart < thisWeek
+  // "This week", else the week's dates ("7–13 Dec"), low to high in both languages.
+  const weekTitle =
+    weekStart === thisWeek
+      ? s.thisWeek
+      : new Intl.DateTimeFormat(locale === 'he' ? 'he-IL' : 'en-GB', { day: 'numeric', month: 'short' }).formatRange(
+          new Date(weekStart),
+          new Date(addWeeks(weekStart, 1) - 864e5 / 2),
+        )
+  const heading = isWeek ? weekTitle : fmtDate(first, locale, { month: 'long', year: 'numeric' })
   const count = weeks.flat().reduce((n, d) => n + (d.inMonth ? (marks.get(d.key)?.lifting.length ?? 0) : 0), 0)
   const activityCount = weeks.flat().reduce((n, d) => n + (d.inMonth ? (marks.get(d.key)?.activities.length ?? 0) : 0), 0)
   // A month with glyphs gets their row in every cell, so the day numbers stay on one line.
@@ -51,17 +88,33 @@ export function MonthCalendar({ year, month, onMonthChange, canGoNext, marks, da
   const weekdayName = (n: number) => wd.format(new Date(2026, 10, 29 + n))
 
   return (
-    <section aria-label={fmtDate(first, locale, { month: 'long', year: 'numeric' })} className="px-4">
-      <div className="flex items-center gap-2">
+    <section aria-label={heading} className="px-4" data-calendar-view={view}>
+      <div className="flex items-center gap-1">
         <div className="min-w-0 flex-1">
-          <h2 className="text-title text-ink">{fmtDate(first, locale, { month: 'long', year: 'numeric' })}</h2>
+          <h2 className="text-title text-ink">
+            <bdi>{heading}</bdi>
+          </h2>
           <p className="text-caption text-ink-2">
             {s.monthSummary(count)}
             {activityCount > 0 && ` · ${s.monthActivities(activityCount)}`}
           </p>
         </div>
-        <IconButton label={s.prevMonth} icon={<BackIcon />} onClick={() => onMonthChange(-1)} />
-        <IconButton label={s.nextMonth} icon={<ForwardIcon />} disabled={!canGoNext} onClick={() => onMonthChange(1)} />
+        {/* The label names the view it switches to, so it is no toggle (aria-pressed would read
+            "Week, pressed" while the month shows). */}
+        <Button variant="ghost" size="md" onClick={() => onViewChange(isWeek ? 'month' : 'week')}>
+          {isWeek ? s.viewMonth : s.viewWeek}
+        </Button>
+        {isWeek ? (
+          <>
+            <IconButton label={s.prevWeek} icon={<BackIcon />} onClick={() => onWeekChange(-1)} />
+            <IconButton label={s.nextWeek} icon={<ForwardIcon />} disabled={!canGoNextWeek} onClick={() => onWeekChange(1)} />
+          </>
+        ) : (
+          <>
+            <IconButton label={s.prevMonth} icon={<BackIcon />} onClick={() => onMonthChange(-1)} />
+            <IconButton label={s.nextMonth} icon={<ForwardIcon />} disabled={!canGoNext} onClick={() => onMonthChange(1)} />
+          </>
+        )}
       </div>
 
       <div role="grid" className="mt-3 select-none">

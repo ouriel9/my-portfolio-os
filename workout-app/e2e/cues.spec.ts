@@ -1,9 +1,10 @@
 /**
  * Exercise page › rich cues and the setup card: a cue's "?" opens its explanation sheet with a
  * diagram (prev / next inside the sheet), and the lifter's own number ("גובה פולי · 14") is
- * edited in place and survives a reload.
+ * edited in place and survives a reload. The page's sections start closed: one tap opens the cues,
+ * one the setup card.
  */
-import { expect, test, type Locator } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { onboard } from './support'
 
 const NAME = 'פרפר הפוך בפולי'
@@ -12,6 +13,13 @@ const NAME = 'פרפר הפוך בפולי'
 async function tap(target: Locator) {
   await target.evaluate((el) => el.scrollIntoView({ block: 'center' }))
   await target.click()
+}
+
+/** Opens a section of the exercise page by its title. */
+async function open(page: Page, name: string) {
+  const b = page.getByRole('button', { name, exact: true })
+  await tap(b)
+  await expect(b).toHaveAttribute('aria-expanded', 'true')
 }
 
 test('cue sheet with a diagram, and a setup memo that persists', async ({ page }) => {
@@ -26,6 +34,7 @@ test('cue sheet with a diagram, and a setup memo that persists', async ({ page }
   await expect(page.getByRole('heading', { level: 1, name: NAME })).toBeVisible()
 
   // Rich cues: numbered rows, each with a 44 px "?" that names the cue it explains.
+  await open(page, 'דגשים')
   const cues = page.getByRole('region', { name: 'דגשים' })
   const explain = cues.getByRole('button', { name: /^הסבר: / })
   await expect(explain.first()).toBeVisible()
@@ -62,6 +71,7 @@ test('cue sheet with a diagram, and a setup memo that persists', async ({ page }
   await expect(sheet).toBeHidden()
 
   // My numbers: "+ גובה פולי" opens a numeric field in place; Enter saves it as a chip.
+  await open(page, 'כיוון והתמקמות')
   const mine = page.getByRole('group', { name: 'המספרים שלי' })
   await tap(mine.getByRole('button', { name: 'הוספת גובה פולי' }))
   const field = mine.getByRole('textbox', { name: 'גובה פולי' })
@@ -74,8 +84,8 @@ test('cue sheet with a diagram, and a setup memo that persists', async ({ page }
   await expect(chip).toBeFocused()
   await expect(mine.getByRole('button', { name: 'הוספת גובה פולי' })).toHaveCount(0)
 
-  // The pulley and the number also show in one line above the 3D viewer.
-  await expect(page.getByText(/פולי: .+ · שלי: 14/)).toBeVisible()
+  // The pulley and the number also show in one line on the summary card at the top.
+  await expect(page.getByRole('region', { name: 'סיכום' }).getByText(/פולי: .+ · שלי: 14/)).toBeVisible()
 
   // A custom setting needs a name that is not taken.
   await tap(mine.getByRole('button', { name: 'הוספת הגדרה אחרת' }))
@@ -106,6 +116,7 @@ test('cue sheet with a diagram, and a setup memo that persists', async ({ page }
   // A saved value shows at once; the reload waits until the database has it (data-pending gone).
   await expect(mine.locator('[data-pending]')).toHaveCount(0)
   await page.reload()
+  await open(page, 'כיוון והתמקמות')
   const after = page.getByRole('group', { name: 'המספרים שלי' })
   await expect(after.getByRole('button', { name: 'עריכת גובה פולי: 15' })).toBeVisible()
   await expect(after.getByRole('button', { name: 'עריכת ידית: חבל' })).toBeVisible()
@@ -122,6 +133,7 @@ test('at 200 % text the cue sheet keeps its explanation in view and the setup ca
 
   // The 4th cue (right vs wrong): its title moves into the scrolling body, the footer is two
   // icon buttons around the counter, and together they leave most of the sheet to the text.
+  await open(page, 'דגשים')
   const explain = page.getByRole('region', { name: 'דגשים' }).getByRole('button', { name: /^הסבר: / })
   const cue = (await explain.nth(3).getAttribute('aria-label'))!.replace(/^הסבר: /, '')
   await tap(explain.nth(3))
@@ -142,6 +154,7 @@ test('at 200 % text the cue sheet keeps its explanation in view and the setup ca
   await expect(sheet).toBeHidden()
 
   // The pulley figure keeps its size; the words beside it are not squeezed into a ribbon.
+  await open(page, 'כיוון והתמקמות')
   const pulley = page.locator('[data-setup-pulley]')
   const height = pulley.getByText('מעט מעל הכתף', { exact: true })
   await height.evaluate((el) => el.scrollIntoView({ block: 'center' }))

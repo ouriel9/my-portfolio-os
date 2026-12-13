@@ -1,5 +1,5 @@
 /**
- * v3 (Garmin 2b, V3 row 19): one line on how the watch's recording ended ("נשמר ב-Garmin Connect",
+ * v3 (Garmin 2b, V3 row 19): one line on how the watch's recording ended ("נשמר ב‑Garmin Connect",
  * "נשמר בשני חלקים", "ההקלטה בשעון נכשלה", "לא הוקלט בשעון"). Draws nothing without an outcome.
  */
 import { useSettings } from '@/app/settings'

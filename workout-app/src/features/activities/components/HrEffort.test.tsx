@@ -62,6 +62,7 @@ describe('EffortGroup', () => {
       const host = await show(run(null), steady())
       const line = host.querySelector('[data-testid="hr-effort"] p')?.textContent ?? ''
       expect(line).not.toContain('<1')
+      expect(line).not.toContain(locale === 'en' ? 'under a minute' : 'פחות מדקה')
       expect(line).toMatch(/: ?0(?!\d)/)
     })
     it(`${locale}: a sparse series says it was filled between readings`, async () => {

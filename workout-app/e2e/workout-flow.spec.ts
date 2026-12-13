@@ -65,7 +65,13 @@ test('an exercise added mid-workout shows last time’s values', async ({ page }
   // Next A: decline press shows 55 × 9 as PREVIOUS and as the ghost of set 1.
   await startWorkout(page, 'A')
   const again = exercise(page, DECLINE)
-  await expect(again.getByRole('button', { name: /העתקת הערכים הקודמים/ }).first()).toContainText(/55\s*×\s*9/)
+  const prev = again.getByRole('button', { name: /העתקת הערכים הקודמים/ }).first()
+  await expect(prev).toContainText(/55\s*×\s*9/)
+  // Weight first on screen too, as History writes it: one LTR formula, "55" left of "9" (C7).
+  const formula = prev.locator('bdi[dir="ltr"]')
+  const w = await formula.locator('span.text-end').boundingBox()
+  const r = await formula.locator('span.text-start').boundingBox()
+  expect(w!.x).toBeLessThan(r!.x)
   await expect(weightCell(again, 1)).toHaveText('55')
 })
 
@@ -128,7 +134,9 @@ test.describe('history-backed', () => {
     await expect(row).toContainText('1,920')
     await row.click()
     await expect(page).toHaveURL(/#\/history\/[^/]+$/)
-    // Tap set 1 of bench → set editor sheet.
+    // Open bench's card (closed: its sets on one line), tap set 1 → set editor sheet.
+    await expect(page.locator('[data-sets-line]').first()).toHaveText('60 × 8 · 60 × 8 · 60 × 8 · 60 × 8')
+    await page.getByRole('button', { name: BENCH, exact: true }).click()
     await page.getByRole('button', { name: /סט 1/ }).first().click()
     const sheet = page.getByRole('dialog', { name: new RegExp(`סט 1 · ${BENCH}`) })
     await expect(sheet).toBeVisible()

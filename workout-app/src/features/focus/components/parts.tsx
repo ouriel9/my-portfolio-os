@@ -89,7 +89,8 @@ export function SetDots({ plan, state, set }: { plan: FocusPlan; state: FocusSta
 
 /**
  * 412: the name (24 px, at most 2 lines) over "סט 3 מתוך 4 ●●◐○" (18 px), with the "סט אחרון" pill
- * on the last set in GO. Narrow (360): one line, the name ellipsised and the set kept.
+ * on the last set in GO. Narrow (360): the name at 19 px on up to two lines (never cut after one
+ * line), the set kept beside it.
  * `lead` (the exercise loop, §3.13) sits at the start side, centred on the block: narrow, the block
  * is then two lines (the name over the set) so the loop does not take the name's width; beside the big
  * loop (`leadBig`) the name may take two lines.
@@ -124,7 +125,7 @@ export function ExerciseBlock({
       <div data-exercise-block="" data-with-loop="" className="flex min-h-12 shrink-0 items-center gap-2.5">
         {lead}
         <div className="flex min-w-0 flex-1 flex-col">
-          <h1 className={cn('text-[22px] leading-tight font-semibold text-ink', leadBig ? 'line-clamp-2 [overflow-wrap:anywhere]' : 'truncate')}>{name}</h1>
+          <h1 className={cn('line-clamp-2 font-semibold text-ink [overflow-wrap:anywhere]', leadBig ? 'text-[22px] leading-tight' : 'text-[19px] leading-[1.2]')}>{name}</h1>
           <div className="flex min-w-0 items-center gap-2">
             <span className="shrink-0 text-[18px] leading-tight text-ink-2">{setText}</span>
             {pill}
@@ -149,7 +150,7 @@ export function ExerciseBlock({
   if (narrow)
     return (
       <div data-exercise-block="" className="flex min-h-[46px] shrink-0 items-center gap-2">
-        <h1 className="min-w-0 truncate text-[22px] leading-tight font-semibold text-ink">{name}</h1>
+        <h1 className="line-clamp-2 min-w-0 text-[19px] leading-[1.2] font-semibold text-ink [overflow-wrap:anywhere]">{name}</h1>
         <span aria-hidden className="shrink-0 text-ink-3">
           ·
         </span>
