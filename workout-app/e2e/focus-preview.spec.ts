@@ -8,7 +8,7 @@
  * Opt-in: PREVIEW_SHOTS=<dir> also saves screenshots of GO, in a set and REST · next exercise, dark
  * and light (the phone-390 and phone-360 projects), for a look.
  */
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { BENCH, DECLINE, clockToSec, expectNoHorizontalScroll, onboard } from './support'
 
 const root = (page: Page) => page.locator('[data-focus-state]')
@@ -38,6 +38,26 @@ async function doSet(page: Page) {
 }
 
 const box = async (page: Page, sel: string) => (await page.locator(sel).first().boundingBox())!
+
+/**
+ * A tap on `button` opens the demo sheet of `name` with its 3D viewer; closing it takes the sheet
+ * away. The viewer opens still (reduced motion, as in focus-demo.spec): playing, it draws on every
+ * animation frame, and on Playwright's running clock a frame that takes longer than its 16 ms (a busy
+ * machine) makes the clock replay the missed frames back to back. The page then gets no rendering
+ * turn, the sheet's closing transition, which Base UI waits for before it unmounts the sheet, does
+ * not end, and the sheet stays up past the timeout. The loop's own motion is checked before; motion
+ * is back on once the sheet is gone.
+ */
+async function demoOpensAndCloses(page: Page, button: Locator, name: string) {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await button.click()
+  const sheet = demoSheet(page, name)
+  await expect(sheet).toBeVisible()
+  await expect(sheet.locator('[data-anatomy] canvas')).toBeVisible()
+  await sheet.getByRole('button', { name: 'סגירה', exact: true }).click()
+  await expect(sheet).toBeHidden()
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+}
 
 test.describe('the loop, with motion', () => {
   test('GO · first set: a big loop that plays, then the small one in the set; a tap opens the demo (@small)', async ({ page }) => {
@@ -78,12 +98,7 @@ test.describe('the loop, with motion', () => {
     expect(strips.filter((s) => /^[a-z-]+-[\w-]{8}\.webp$/.test(s) && !/^icon/.test(s))).toEqual([expect.stringMatching(/^barbell-bench-press-/)])
 
     // A tap opens the demo sheet (the same as the Demo button); closing it leaves the set as it was.
-    await big.click()
-    const sheet = demoSheet(page, BENCH)
-    await expect(sheet).toBeVisible()
-    await expect(sheet.locator('[data-anatomy] canvas')).toBeVisible()
-    await sheet.getByRole('button', { name: 'סגירה', exact: true }).click()
-    await expect(sheet).toBeHidden()
+    await demoOpensAndCloses(page, big, BENCH)
     await expect(root(page)).toHaveAttribute('data-focus-state', 'go')
     await expect(root(page)).not.toHaveAttribute('data-started', /.*/)
 
@@ -100,10 +115,7 @@ test.describe('the loop, with motion', () => {
     // next to the name, on the start side (the right in Hebrew)
     const h1 = await box(page, '[data-exercise-block] h1')
     expect(s.x).toBeGreaterThan(h1.x + h1.width - 1)
-    await small.click()
-    await expect(sheet).toBeVisible()
-    await sheet.getByRole('button', { name: 'סגירה', exact: true }).click()
-    await expect(sheet).toBeHidden()
+    await demoOpensAndCloses(page, small, BENCH)
     await expect(root(page)).toHaveAttribute('data-started', 'true')
   })
 
@@ -140,12 +152,7 @@ test.describe('the loop, with motion', () => {
 
     // The tap opens the NEXT exercise's demo, and the rest runs on.
     const before = clockToSec(await page.locator('[data-hero="clock"]').innerText())
-    await big.click()
-    const sheet = demoSheet(page, DECLINE)
-    await expect(sheet).toBeVisible()
-    await expect(sheet.locator('[data-anatomy] canvas')).toBeVisible()
-    await sheet.getByRole('button', { name: 'סגירה', exact: true }).click()
-    await expect(sheet).toBeHidden()
+    await demoOpensAndCloses(page, big, DECLINE)
     await expect(root(page)).toHaveAttribute('data-focus-state', 'rest')
     expect(clockToSec(await page.locator('[data-hero="clock"]').innerText())).toBeLessThanOrEqual(before)
 
