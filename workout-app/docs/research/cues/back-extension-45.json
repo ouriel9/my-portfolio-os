@@ -1,0 +1,242 @@
+{
+  "id": "back-extension-45",
+  "cues": [
+    {
+      "id": "pad-height",
+      "text": {
+        "he": "הקצה העליון של הכרית ממש מתחת לקפל המפשעה",
+        "en": "Top edge of the pad just below your hip crease"
+      },
+      "detail": {
+        "he": "לכוונן את כרית הירכיים כך שהקצה העליון שלה נמצא ממש מתחת לקפל המפשעה – הקו שבו הירך מתחברת לגוף – והעצמות הבולטות בקדמת האגן חופשיות מעליה. כך הציר של התנועה הוא מפרק הירך, והישבן והירך האחורית עושים את העבודה. כרית גבוהה מדי (על האגן או על הבטן) חוסמת את מפרק הירך, והתנועה יכולה להגיע רק מכיפוף של הגב התחתון. בדיקה: כשמתכופפים, האגן נוטה קדימה בחופשיות מעל הכרית, ולא מרגישים אותה ננעצת בבטן או בעצמות האגן.",
+        "en": "Set the thigh pad so its top edge sits just below your hip crease – the fold where the thigh meets the body – with the bony points at the front of your pelvis clear above it. That makes the hip joint the pivot, so the glutes and hamstrings do the work. A pad set too high (on the pelvis or belly) blocks the hips, and the movement can only come from bending the lower back. Self-check: as you bend, your pelvis tips forward freely over the pad and you don't feel it jamming into your belly or hip bones."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.91,
+        "view": "side",
+        "highlight": [
+          "lUpperThigh",
+          "lHip"
+        ]
+      }
+    },
+    {
+      "id": "feet-and-roller",
+      "text": {
+        "he": "כפות רגליים על המשטח, הרולר נועל מאחורי השוקיים, רגליים ישרות",
+        "en": "Feet flat on the plate, roller locked behind your lower calves, legs straight"
+      },
+      "detail": {
+        "he": "להניח את כפות הרגליים במלואן על המשטח ולנעול את החלק התחתון של השוקיים, ממש מעל העקבים, מתחת לרולר. הרגליים ישרות לאורך כל התרגיל – הן ה'עוגן' שממנו הגו מסתובב. ברכיים כפופות מקצרות את המתיחה של הירך האחורית וגורמות לגוף 'לשקוע' על הכרית. בדיקה: אפשר לדחוף קלות את העקבים לאחור אל הרולר ולהרגיש יציבות מלאה.",
+        "en": "Place your feet flat on the plate and lock your lower calves, just above the heels, under the roller. Your legs stay straight for the whole exercise – they're the anchor your torso pivots from. Bent knees shorten the hamstring stretch and let your body sag on the pad. Self-check: you can press your heels back lightly into the roller and feel completely stable."
+      }
+    },
+    {
+      "id": "arms-crossed",
+      "text": {
+        "he": "ידיים משולבות על החזה, או פלטה צמודה לחזה",
+        "en": "Arms crossed on your chest, or a plate hugged to it"
+      },
+      "detail": {
+        "he": "לשלב ידיים על החזה, כפות הידיים על הכתפיים הנגדיות. כשהתרגיל קל מדי, להחזיק פלטה או משקולת צמודה לעצם החזה ולרשום אותה כתוספת ק״ג; ידיים מאחורי הראש מקשות גם בלי משקל, כי המשקל של הידיים רחוק יותר מהציר. לא למשוך בראש עם הידיים – הצוואר נשאר רגוע. משקל צמוד לחזה לא מתנדנד ולא מושך את הגוף מהקו.",
+        "en": "Cross your arms on your chest, hands on the opposite shoulders. When it gets too easy, hug a plate or dumbbell to your breastbone and log it as added kg; hands behind the head also make it harder without any weight, because the arms' weight sits further from the pivot. Never pull on your head with your hands – the neck stays relaxed. A weight held tight to the chest doesn't swing or pull you out of line."
+      }
+    },
+    {
+      "id": "hinge-not-fold",
+      "text": {
+        "he": "להתכופף מהירכיים – הגב נשאר יחידה אחת ישרה",
+        "en": "Hinge at the hips – your back stays one straight piece"
+      },
+      "detail": {
+        "he": "הגו והאגן מסתובבים יחד סביב מפרק הירך, כמו קרש שמסתובב על ציר, ועמוד השדרה לא משנה צורה. בגרסה הזו הישבן והירך האחורית מזיזים את המשקל, ושרירי הגב התחתון עובדים כדי להחזיק את הגב ישר – בדיוק התפקיד שלהם בהרמות. קיפול של הגב התחתון בכל חזרה מעביר את העומס לחוליות ולדיסקים. בדיקה: לדמיין מקל מטאטא לאורך הגב שנוגע בראש, בין השכמות ובעצם הזנב – הוא לא מתנתק מאף נקודה.",
+        "en": "Your torso and pelvis rotate together around the hip joint, like a plank turning on a hinge, and your spine doesn't change shape. In this version the glutes and hamstrings move the load, and the lower-back muscles work to hold the back straight – exactly their job in lifts. Folding the lower back on every rep moves the load onto the vertebrae and discs. Self-check: imagine a broomstick along your back touching your head, between your shoulder blades and your tailbone – it never loses contact."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.5,
+        "view": "side",
+        "highlight": [
+          "lHip",
+          "lumbar",
+          "thorax"
+        ],
+        "overlays": [
+          {
+            "type": "angle",
+            "joint": "lHip"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lower-to-stretch",
+      "text": {
+        "he": "לרדת לאט עד מתיחה חזקה בירך האחורית",
+        "en": "Lower slowly until you feel a strong hamstring stretch"
+      },
+      "detail": {
+        "he": "להוריד את הגו לאט, בערך שתי שניות, עד שמרגישים מתיחה חזקה מאחורי הירכיים – אצל רוב האנשים זה בערך כשהירך כפופה ל־90 מעלות והגו מצביע באלכסון אל הרצפה. העומק נקבע לפי הירך האחורית, לא לפי הגב: הרגע שבו הגב התחתון מתחיל להתעגל כדי להמשיך לרדת הוא נקודת התחתית. לעצור שם שנייה. הטעות הנפוצה: 'ליפול' למטה ולהקפיץ את הגוף חזרה.",
+        "en": "Lower your torso slowly, over about two seconds, until you feel a strong stretch behind your thighs – for most people that is around 90° of hip bend, with the torso pointing diagonally down at the floor. Depth is set by the hamstrings, not the back: the moment your lower back starts rounding to go further is your bottom. Pause there for a second. The usual mistake is dropping down and bouncing back up."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.5,
+        "view": "side",
+        "highlight": [
+          "hamstrings",
+          "lHip"
+        ]
+      }
+    },
+    {
+      "id": "glutes-drive",
+      "text": {
+        "he": "לעלות בכיווץ ישבן ודחיפת האגן אל הכרית",
+        "en": "Rise by squeezing your glutes and pressing your hips into the pad"
+      },
+      "detail": {
+        "he": "כדי לעלות, לכווץ את הישבן ולדחוף את קדמת האגן אל הכרית – כאילו מנסים 'לקבור' את עצמות האגן בתוכה. המחשבה הזו מעבירה את העבודה לישבן ולירך האחורית במקום למשוך עם הגב. התחושה: הישבן מתכווץ חזק בחלק העליון של התנועה, והגב התחתון עובד רק כדי להחזיק את הקו. אם מרגישים בעיקר את הגב התחתון 'נשרף', לבדוק שוב את גובה הכרית.",
+        "en": "To come up, squeeze your glutes and press the front of your hips into the pad – as if trying to bury your hip bones in it. This thought shifts the work to the glutes and hamstrings instead of pulling with your back. The feel: your glutes contract hard in the top part of the movement, and the lower back works only to hold the line. If you mostly feel your lower back burning, check the pad height again."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.7,
+        "view": "side",
+        "highlight": [
+          "glutes",
+          "hipFront"
+        ]
+      }
+    },
+    {
+      "id": "straight-line-top",
+      "text": {
+        "he": "לעצור בקו ישר – בלי לקשת את הגב מעבר לו",
+        "en": "Stop at a straight line – no arching past it"
+      },
+      "detail": {
+        "he": "למעלה העקבים, האגן, הכתפיים והראש בקו ישר אחד, בשיפוע של 45 מעלות, ושם לעצור ולהחזיק שנייה. המשך העלייה מעבר לקו לא מוסיף עבודה לישבן – רק מקמר את הגב התחתון ולוחץ על המפרקים הקטנים שבין החוליות. בדיקה: למעלה הגוף נראה כמו קרש ישר ולא כמו 'בננה'. אם צריך תנופה כדי להגיע לקו, המשקל כבד מדי.",
+        "en": "At the top, heels, hips, shoulders and head form one straight line at a 45° slope – stop there and hold for a second. Going past that line adds no work for the glutes – it just arches the lower back and squeezes the small joints between the vertebrae. Self-check: at the top your body looks like a straight plank, not a banana. If you need momentum to reach the line, the load is too heavy."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.91,
+        "view": "side",
+        "highlight": [
+          "lumbar",
+          "lHip"
+        ],
+        "overlays": [
+          {
+            "type": "angle",
+            "joint": "lHip"
+          }
+        ]
+      }
+    },
+    {
+      "id": "neck-neutral",
+      "text": {
+        "he": "סנטר אסוף מעט, מבט לרצפה – הצוואר בהמשך הגב",
+        "en": "Chin slightly tucked, eyes on the floor – neck in line with your back"
+      },
+      "detail": {
+        "he": "הראש נשאר בהמשך הקו של הגב לכל אורך התנועה, עם סנטר מעט אסוף והמבט לרצפה. הרמת הראש כדי להסתכל קדימה מקמרת את הצוואר, ולרוב גם מושכת את הגב התחתון לקשת. התחושה: עורף ארוך, כאילו מחזיקים ביצה קטנה בין הסנטר לצוואר. בנקודה העליונה המבט פונה לרצפה מעט לפני הספסל, לא לקיר.",
+        "en": "Your head stays in line with your back throughout, chin slightly tucked and eyes on the floor. Lifting your head to look forward arches the neck and usually pulls the lower back into an arch too. The feel: a long back of the neck, as if holding a small egg between chin and throat. At the top your gaze points at the floor just ahead of the bench, not at the wall."
+      }
+    },
+    {
+      "id": "tempo",
+      "text": {
+        "he": "2 שניות ירידה, שנייה במתיחה, עלייה ושנייה של החזקה בקו",
+        "en": "2 s down, 1 s in the stretch, rise, then hold the line 1 s"
+      },
+      "detail": {
+        "he": "קצב קבוע הופך את התרגיל ממשהו שעושים 'בתנופה' לעבודה אמיתית של השרירים. הירידה האיטית שומרת על הירך האחורית תחת עומס, העצירה בתחתית מבטלת את הקפיצה, וההחזקה למעלה מוודאת שהגוף נעצר בקו ולא עף מעבר לו. תנופה היא האויב של הגב בתרגיל הזה – היא מעבירה עומס לעמוד השדרה בדיוק בנקודות הקצה. בדיקה: לספור את הקצב בראש בכל חזרה.",
+        "en": "A steady tempo turns this from something done 'with a swing' into real muscle work. The slow lowering keeps the hamstrings loaded, the pause at the bottom kills the bounce, and the hold at the top proves you stopped at the line instead of flying past it. Momentum is your back's enemy here – it loads the spine right at the end points. Self-check: count the tempo in your head on every rep."
+      },
+      "diagram": {
+        "kind": "tempo",
+        "phases": [
+          {
+            "label": {
+              "he": "ירידה",
+              "en": "Lower"
+            },
+            "sec": 2
+          },
+          {
+            "label": {
+              "he": "מתיחה",
+              "en": "Stretch"
+            },
+            "sec": 1
+          },
+          {
+            "label": {
+              "he": "עלייה",
+              "en": "Rise"
+            },
+            "sec": 1
+          },
+          {
+            "label": {
+              "he": "החזקה בקו",
+              "en": "Hold the line"
+            },
+            "sec": 1
+          }
+        ]
+      }
+    }
+  ],
+  "setupCard": {
+    "stance": {
+      "he": "רגליים ישרות, כפות רגליים במלואן על המשטח ברוחב האגן, השוקיים נעולות מתחת לרולר ממש מעל העקבים.",
+      "en": "Legs straight, feet flat on the plate hip-width apart, lower calves locked under the roller just above the heels."
+    },
+    "position": {
+      "he": "קדמת הירכיים על הכרית, הקצה העליון שלה ממש מתחת לקפל המפשעה; ידיים משולבות על החזה. נקודת ההתחלה: גוף בקו ישר אחד בשיפוע 45°.",
+      "en": "Front of the thighs on the pad, its top edge just below the hip crease; arms crossed on the chest. Start: body in one straight line on the 45° slope."
+    },
+    "machine": [
+      {
+        "label": {
+          "he": "גובה כרית הירכיים",
+          "en": "Thigh-pad height"
+        },
+        "value": {
+          "he": "הקצה העליון ממש מתחת לקפל המפשעה; העצמות הבולטות בקדמת האגן מעל הכרית",
+          "en": "Top edge just below the hip crease; the bony points at the front of the pelvis clear above it"
+        }
+      },
+      {
+        "label": {
+          "he": "רולר קרסוליים",
+          "en": "Ankle roller"
+        },
+        "value": {
+          "he": "מאחורי החלק התחתון של השוקיים, ממש מעל העקבים",
+          "en": "Behind the lower calves, just above the heels"
+        }
+      },
+      {
+        "label": {
+          "he": "תוספת משקל",
+          "en": "Added weight"
+        },
+        "value": {
+          "he": "פלטה או משקולת צמודה לחזה; נרשם כפלוס ק״ג",
+          "en": "Plate or dumbbell held to the chest; log as plus kg"
+        }
+      }
+    ]
+  },
+  "sources": [
+    "https://exrx.net/WeightExercises/Hamstrings/Wt45Hyperextension",
+    "https://www.lookgreatnaked.com/articles/are_all_hip_extension_exercises_created_equal.pdf",
+    "https://www.muscleandstrength.com/exercises/weighted-hyperextension"
+  ]
+}

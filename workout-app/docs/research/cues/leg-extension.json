@@ -1,0 +1,229 @@
+{
+  "id": "leg-extension",
+  "cues": [
+    {
+      "id": "knee-on-pivot",
+      "text": {
+        "he": "מפרק הברך מול ציר המכונה",
+        "en": "Line your knee joint up with the machine's pivot"
+      },
+      "detail": {
+        "he": "לכוונן את משענת הגב קדימה או אחורה עד שהצד של מפרק הברך נמצא בדיוק מול הציר שעליו מסתובבת הזרוע של המכונה – בדרך כלל מסומן בנקודה צבעונית. החלק האחורי של הברך נוגע בקצה המושב. כשהברך והציר לא מיושרים, הכרית מחליקה לאורך השוק במהלך החזרה, ההתנגדות לא אחידה והברך מקבלת עומס מיותר. בדיקה: לאורך כל החזרה הכרית נשארת באותה נקודה על השוק ולא נוסעת למעלה או למטה.",
+        "en": "Move the backrest forward or back until the side of your knee joint lines up exactly with the axis the machine's arm rotates around – usually marked with a coloured dot. The back of your knee touches the front edge of the seat. When knee and pivot don't line up, the pad slides along your shin during the rep, resistance becomes uneven and the knee takes unnecessary stress. Self-check: throughout the rep the pad stays on the same spot of your shin and doesn't travel up or down."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.965,
+        "view": "side",
+        "highlight": [
+          "lKnee"
+        ]
+      }
+    },
+    {
+      "id": "shin-pad-low",
+      "text": {
+        "he": "כרית השוק על החלק התחתון של השוק, ממש מעל הקרסול",
+        "en": "Shin pad low on the shin, just above the ankle"
+      },
+      "detail": {
+        "he": "לכוונן את כרית השוק כך שהיא נשענת על החלק הקדמי התחתון של השוק, בערך 3-5 ס״מ מעל מפרק הקרסול. כרית גבוהה (באמצע השוק) מקצרת את המנוף – אותו משקל מרגיש קל יותר, ואם הנקודה משתנה מאימון לאימון המספרים כבר לא בני השוואה. כרית על כף הרגל לוחצת על הקרסול. במקום הנכון הכרית מרגישה יציבה ולא לוחצת על העצם. אם הכרית לא נוחה, מותר להוסיף מגבת – אבל נקודת המגע נשארת מעל הקרסול.",
+        "en": "Adjust the shin pad so it rests on the lower front of your shin, about 3–5 cm above the ankle joint. A pad set high (mid-shin) shortens the lever – the same weight feels lighter, and if the spot changes between sessions your numbers stop being comparable. A pad on the foot presses into the ankle. In the right spot the pad feels stable and doesn't dig into the bone. If the pad is uncomfortable you can add a towel – but the contact point stays above the ankle."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.965,
+        "view": "side",
+        "highlight": [
+          "lAnkle",
+          "lKnee"
+        ]
+      }
+    },
+    {
+      "id": "lean-back",
+      "text": {
+        "he": "אם המשענת מאפשרת – להטות אותה מעט לאחור",
+        "en": "If the backrest allows it, recline it a little"
+      },
+      "detail": {
+        "he": "השריר הישר הירכי (רקטוס פמוריס), אחד מארבעת ראשי הארבע־ראשי, חוצה גם את מפרק הירך. כשנשענים לאחור מפרק הירך נפתח, והראש הזה עובד במצב מוארך יותר. מחקר מ־2025 השווה ישיבה שכובה מאוד (מפרק הירך כפוף 40 מעלות בלבד) לישיבה זקופה (90 מעלות): הישר הירכי גדל יותר בישיבה השכובה, ושאר הראשים גדלו באותה מידה. ברוב המכונות אפשר להטות את המשענת רק 10-30 מעלות – זה אותו כיוון, בהשפעה קטנה יותר. התחושה: מתיחה קלה בחלק העליון של קדמת הירך, ליד המפשעה. אם המשענת לא מתכווננת – לשבת זקוף עם הגב צמוד אליה, וזה עדיין תרגיל מצוין.",
+        "en": "One of the four quad heads, the rectus femoris, also crosses the hip joint. When you lean back your hip opens, so this head works at a longer length. A 2025 study compared a strongly reclined seat (hip bent only 40°) with upright sitting (90°): the rectus femoris grew more when reclined, and the other heads grew the same. Most machines only recline 10–30°, which moves you the same way, just less. The feel: a light stretch high on the front of the thigh, near the groin. If the backrest doesn't adjust, sit upright with your back against it – it's still an excellent exercise."
+      },
+      "diagram": {
+        "kind": "angle",
+        "from": -10,
+        "to": -30,
+        "subject": "torso",
+        "label": {
+          "he": "נטייה של 10-30° לאחור",
+          "en": "10–30° of recline"
+        }
+      }
+    },
+    {
+      "id": "hips-down",
+      "text": {
+        "he": "לאחוז בידיות ולהשאיר את האגן צמוד למושב",
+        "en": "Hold the handles and keep your hips pressed into the seat"
+      },
+      "detail": {
+        "he": "לאחוז בידיות שבצדי המושב ולמשוך אותן מעט למטה – כך האגן נשאר 'נעול' במושב. כשהמשקל כבד, הגוף נוטה להרים את הישבן כדי לעזור לרגליים לסיים את החזרה; זה מוציא את הברך מהקו של הציר ומוריד עבודה מהארבע־ראשי. בדיקה: הישבן לא מתנתק מהמושב אפילו בחזרה האחרונה. אם הוא מתרומם – להוריד משקל.",
+        "en": "Grip the handles beside the seat and pull them slightly down – this keeps your hips 'locked' into the seat. When the weight is heavy, the body tends to lift the buttocks to help the legs finish the rep; that pulls the knee off the pivot line and takes work away from the quads. Self-check: your buttocks don't leave the seat, even on the last rep. If they lift, reduce the weight."
+      }
+    },
+    {
+      "id": "full-extension-hold",
+      "text": {
+        "he": "ליישר את הברכיים עד הסוף בשליטה ולהחזיק שנייה בכיווץ",
+        "en": "Extend until your legs are straight and hold the squeeze for a second"
+      },
+      "detail": {
+        "he": "ליישר את הרגליים עד שהן ישרות או כמעט ישרות, ולהחזיק שנייה שלמה עם כיווץ חזק של הארבע־ראשי. בנקודה הזו השריר בכיווץ המקסימלי, וההחזקה מבטיחה שהמשקל עלה בשליטה ולא ב'בעיטה'. התחושה: פיקת הברך נמשכת למעלה והירך קשה כמו אבן. בדיקה: אם אי אפשר לעצור שנייה למעלה – המשקל כבד מדי.",
+        "en": "Straighten your legs until they're straight or within a few degrees of it, and hold a full second with a hard quad squeeze. This is where the muscle is fully contracted, and the hold ensures you controlled the weight rather than kicking it up. The feel: your kneecap is drawn up and the thigh is rock-hard. Self-check: if you can't pause for a second at the top, the weight is too heavy."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.32,
+        "view": "side",
+        "highlight": [
+          "lKnee"
+        ],
+        "overlays": [
+          {
+            "type": "angle",
+            "joint": "lKnee"
+          }
+        ]
+      }
+    },
+    {
+      "id": "toes-up",
+      "text": {
+        "he": "אצבעות רגליים מכוונות למעלה, קרסול יציב",
+        "en": "Toes pointing up, ankles steady"
+      },
+      "detail": {
+        "he": "לשמור את כפות הרגליים בזווית ישרה לשוק, עם האצבעות מכוונות למעלה ולכיוון הגוף. קרסול יציב שומר על הכרית במקום קבוע על השוק ומונע ממנה לגלוש לכיוון כף הרגל. זה לא משנה דרמטית את העבודה של הארבע־ראשי – זו פשוט 'נקודת אחיזה' יציבה לכרית. הטעות הנפוצה: לבעוט עם קצות האצבעות מתוחות, והכרית מחליקה.",
+        "en": "Keep your feet at a right angle to your shins, toes pointing up and toward you. A steady ankle keeps the pad on a fixed spot of the shin and stops it sliding toward the foot. It doesn't change the quads' work dramatically – it just gives the pad a stable contact point. The usual mistake is kicking with pointed toes, and the pad slides."
+      }
+    },
+    {
+      "id": "slow-lowering",
+      "text": {
+        "he": "להוריד לאט, 3 שניות, עד כיפוף של 90 מעלות לפחות",
+        "en": "Lower slowly, over 3 seconds, to at least 90° of knee bend"
+      },
+      "detail": {
+        "he": "אחרי ההחזקה להוריד את המשקל לאט עד שהברכיים כפופות לפחות ל־90 מעלות – השוק מעט מתחת למושב. הירידה המבוקרת משאירה את הארבע־ראשי תחת עומס לאורך כל הדרך, והחלק התחתון של הטווח הוא המקום שבו השריר מוארך ועובד קשה. חזרות שעוצרות ב־45 מעלות מפספסות את החלק הזה. בדיקה: לספור שלוש בירידה; אם המשקל 'נופל', להוריד ממנו.",
+        "en": "After the hold, lower the weight slowly until your knees are bent to at least 90° – shins slightly under the seat. A controlled lowering keeps your quads loaded all the way down, and the bottom of the range is where the muscle is long and working hard. Reps that stop at 45° miss that part. Self-check: count three on the way down; if the weight 'drops', take some off."
+      },
+      "diagram": {
+        "kind": "tempo",
+        "phases": [
+          {
+            "label": {
+              "he": "יישור",
+              "en": "Extend"
+            },
+            "sec": 1
+          },
+          {
+            "label": {
+              "he": "החזקה",
+              "en": "Hold"
+            },
+            "sec": 1
+          },
+          {
+            "label": {
+              "he": "הורדה",
+              "en": "Lower"
+            },
+            "sec": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "no-rest-bottom",
+      "text": {
+        "he": "לא להניח את המשקולות בין החזרות",
+        "en": "Don't let the weights touch down between reps"
+      },
+      "detail": {
+        "he": "בתחתית להתחיל את החזרה הבאה רגע לפני שהמשקולות נוגעות בערימה. ברגע שהמשקל נח, השריר מקבל הפסקה קטנה, והחזרה הבאה מתחילה בטלטלה במקום בתנועה חלקה. מתח רציף לאורך כל הסט הוא מה שהופך את פשיטת הברכיים לתרגיל יעיל גם במשקלים בינוניים. בדיקה: לא שומעים נקישה של משקולות עד סוף הסט.",
+        "en": "At the bottom, start the next rep just before the plates touch the stack. The moment the weight rests, the muscle gets a small break, and the next rep starts with a jerk instead of a smooth motion. Constant tension through the whole set is what makes the leg extension effective even with moderate weights. Self-check: you hear no clank of plates until the set is done."
+      }
+    },
+    {
+      "id": "knee-pain",
+      "text": {
+        "he": "כאב חד בברך? לקצר טווח ולהוריד משקל – לא להמשיך עם כאב",
+        "en": "Sharp knee pain? Shorten the range and lighten the load – don't push through"
+      },
+      "detail": {
+        "he": "צריבה בשריר הירך היא סימן טוב; כאב חד בתוך הברך או מאחורי הפיקה הוא לא. במקרה כזה לבדוק קודם את ההתאמה של הברך לציר ואת מיקום הכרית, ואז להוריד משקל ולעבוד בטווח שלא מכאיב – למשל לא לרדת עד הסוף, או לא ליישר עד הסוף. פשיטת ברכיים היא תרגיל סטנדרטי בשיקום ברך, כך שבדרך כלל אפשר להתאים אותה במקום לוותר עליה. כאב שחוזר בכל אימון – להתייעץ עם פיזיותרפיסט.",
+        "en": "A burn in the thigh muscle is a good sign; sharp pain inside the knee or behind the kneecap is not. If it happens, first check the knee–pivot alignment and the pad position, then reduce the weight and work in a pain-free range – for example, not going all the way down, or not straightening all the way. The leg extension is a standard knee-rehab exercise, so it can usually be adjusted rather than dropped. Pain that comes back every session – see a physiotherapist."
+      }
+    }
+  ],
+  "setupCard": {
+    "stance": {
+      "he": "ישיבה עם הגב על המשענת, החלק האחורי של הברכיים בקצה המושב, ברכיים ברוחב האגן, ידיים על הידיות.",
+      "en": "Seated with your back on the backrest, the backs of your knees at the front edge of the seat, knees hip-width, hands on the handles."
+    },
+    "position": {
+      "he": "מפרק הברך מול ציר המכונה (הנקודה המסומנת), כרית השוק 3-5 ס״מ מעל הקרסול.",
+      "en": "Knee joint in line with the machine's pivot (the marked dot), shin pad 3–5 cm above the ankle."
+    },
+    "machine": [
+      {
+        "label": {
+          "he": "משענת גב (קדימה/אחורה)",
+          "en": "Backrest (fore/aft)"
+        },
+        "value": {
+          "he": "עד שהברך מול הציר והחלק האחורי שלה נוגע בקצה המושב",
+          "en": "Until the knee is on the pivot and the back of the knee touches the seat edge"
+        }
+      },
+      {
+        "label": {
+          "he": "זווית משענת",
+          "en": "Backrest angle"
+        },
+        "value": {
+          "he": "אם מתכווננת – נטייה של 10-30° לאחור (פחות כיפוף בירך)",
+          "en": "If adjustable – recline 10–30° (less hip flexion)"
+        }
+      },
+      {
+        "label": {
+          "he": "כרית שוק",
+          "en": "Shin pad"
+        },
+        "value": {
+          "he": "על החלק הקדמי התחתון של השוק, ממש מעל הקרסול",
+          "en": "On the lower front of the shin, just above the ankle"
+        }
+      },
+      {
+        "label": {
+          "he": "נקודת התחלה",
+          "en": "Start position"
+        },
+        "value": {
+          "he": "כך שהברך כפופה בערך 90-100 מעלות בהתחלה והמשקל לא נח",
+          "en": "So the knee starts at about 90–100° of bend with the stack off its rest"
+        }
+      }
+    ]
+  },
+  "sources": [
+    "https://pubmed.ncbi.nlm.nih.gov/39699974/",
+    "https://www.bodybuilding.com/content/the-quad-guys-guide-to-the-leg-extension.html",
+    "https://powerliftingtechnique.com/how-to-do-leg-extensions-the-right-way/",
+    "https://exrx.net/Lists/ExList/ThighWt"
+  ]
+}

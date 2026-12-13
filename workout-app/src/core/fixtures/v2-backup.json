@@ -1,0 +1,1355 @@
+{
+ "format": "forma-backup",
+ "version": 1,
+ "exportedAt": 1796811645738,
+ "data": {
+  "programs": [
+   {
+    "id": "7s3cu6AzLmYA",
+    "name": "התוכנית שלי",
+    "workouts": [
+     {
+      "id": "VhBS56PS5YIX",
+      "name": "A",
+      "focus": "חזה · יד אחורית · כתפיים · בטן",
+      "exercises": [
+       {
+        "id": "7ND9iQkdOzFz",
+        "exerciseId": "barbell-bench-press",
+        "sets": 4,
+        "repMin": 6,
+        "repMax": 10,
+        "restSec": 180
+       },
+       {
+        "id": "JqfFvPrWCXwN",
+        "exerciseId": "decline-barbell-bench-press",
+        "sets": 4,
+        "repMin": 8,
+        "repMax": 12,
+        "restSec": 150
+       },
+       {
+        "id": "7PmHZQqqUVJ6",
+        "exerciseId": "pec-deck",
+        "sets": 4,
+        "repMin": 10,
+        "repMax": 15,
+        "restSec": 90
+       },
+       {
+        "id": "6mEWHdtWiGwf",
+        "exerciseId": "rope-triceps-pushdown",
+        "sets": 4,
+        "repMin": 10,
+        "repMax": 15,
+        "restSec": 90
+       },
+       {
+        "id": "e0gjQgIhtOVH",
+        "exerciseId": "overhead-cable-triceps-extension",
+        "sets": 4,
+        "repMin": 10,
+        "repMax": 15,
+        "restSec": 90
+       },
+       {
+        "id": "mAMBElGcPyrL",
+        "exerciseId": "cable-lateral-raise-bilateral",
+        "sets": 4,
+        "repMin": 12,
+        "repMax": 20,
+        "restSec": 60
+       },
+       {
+        "id": "3iKA20754W2E",
+        "exerciseId": "cable-reverse-fly",
+        "sets": 4,
+        "repMin": 12,
+        "repMax": 20,
+        "restSec": 60
+       },
+       {
+        "id": "4u47T62SqKK6",
+        "exerciseId": "ab-crunch-machine",
+        "sets": 4,
+        "repMin": 10,
+        "repMax": 15,
+        "restSec": 60
+       }
+      ]
+     },
+     {
+      "id": "rPjNx7TuocIw",
+      "name": "B",
+      "focus": "גב · יד קדמית · רגליים",
+      "exercises": [
+       {
+        "id": "ntnTVbOtfffd",
+        "exerciseId": "pull-up",
+        "sets": 8,
+        "repMin": 5,
+        "repMax": 12,
+        "restSec": 120
+       },
+       {
+        "id": "ME57PAHZIVEZ",
+        "exerciseId": "seated-cable-row",
+        "sets": 4,
+        "repMin": 8,
+        "repMax": 12,
+        "restSec": 120
+       },
+       {
+        "id": "wqmsj9fdmJO3",
+        "exerciseId": "seated-dumbbell-curl",
+        "sets": 4,
+        "repMin": 8,
+        "repMax": 12,
+        "restSec": 90
+       },
+       {
+        "id": "FvMyxzZNHgg0",
+        "exerciseId": "seated-hammer-curl",
+        "sets": 4,
+        "repMin": 8,
+        "repMax": 12,
+        "restSec": 90
+       },
+       {
+        "id": "XEyS455W1Xdn",
+        "exerciseId": "preacher-curl-machine",
+        "sets": 4,
+        "repMin": 10,
+        "repMax": 15,
+        "restSec": 90
+       },
+       {
+        "id": "fQBA0w3P5MRO",
+        "exerciseId": "leg-press",
+        "sets": 4,
+        "repMin": 8,
+        "repMax": 12,
+        "restSec": 150
+       },
+       {
+        "id": "dENwr3qh1mQx",
+        "exerciseId": "leg-press-calf-raise",
+        "sets": 4,
+        "repMin": 12,
+        "repMax": 20,
+        "restSec": 60
+       },
+       {
+        "id": "aZHluEmxcZ89",
+        "exerciseId": "leg-extension",
+        "sets": 4,
+        "repMin": 10,
+        "repMax": 15,
+        "restSec": 90
+       },
+       {
+        "id": "0X2DrQ3Xogjb",
+        "exerciseId": "seated-leg-curl",
+        "sets": 4,
+        "repMin": 10,
+        "repMax": 15,
+        "restSec": 90
+       },
+       {
+        "id": "PtopufvFoMkf",
+        "exerciseId": "hip-abduction-machine",
+        "sets": 4,
+        "repMin": 12,
+        "repMax": 20,
+        "restSec": 60
+       },
+       {
+        "id": "JqXdyrC00okZ",
+        "exerciseId": "hip-adduction-machine",
+        "sets": 4,
+        "repMin": 12,
+        "repMax": 20,
+        "restSec": 60
+       },
+       {
+        "id": "OHNpLSg6KgNE",
+        "exerciseId": "back-extension-45",
+        "sets": 4,
+        "repMin": 10,
+        "repMax": 15,
+        "restSec": 60
+       },
+       {
+        "id": "d7tCy2qDJv2q",
+        "exerciseId": "side-back-extension",
+        "sets": 4,
+        "repMin": 12,
+        "repMax": 15,
+        "restSec": 60
+       }
+      ]
+     }
+    ],
+    "createdAt": 1796811645717,
+    "updatedAt": 1796811645717,
+    "templateId": "my-ab",
+    "schedule": {
+     "mode": "weekdays",
+     "days": [
+      "VhBS56PS5YIX",
+      null,
+      "rPjNx7TuocIw",
+      null,
+      "VhBS56PS5YIX",
+      null,
+      null
+     ],
+     "reminder": {
+      "enabled": true,
+      "time": "07:30"
+     }
+    }
+   }
+  ],
+  "sessions": [
+   {
+    "id": "YE5ocpK5UlIF",
+    "programId": "7s3cu6AzLmYA",
+    "workoutId": "VhBS56PS5YIX",
+    "title": "A",
+    "focus": "חזה · יד אחורית · כתפיים · בטן",
+    "startedAt": 1796811645724,
+    "endedAt": 1796811645731,
+    "exercises": [
+     {
+      "id": "yxzapYAugZH3",
+      "exerciseId": "barbell-bench-press",
+      "slotId": "7ND9iQkdOzFz",
+      "repMin": 6,
+      "repMax": 10,
+      "restSec": 180,
+      "supersetGroup": null
+     },
+     {
+      "id": "MHnQISyesqBi",
+      "exerciseId": "pec-deck",
+      "slotId": "7PmHZQqqUVJ6",
+      "repMin": 10,
+      "repMax": 15,
+      "restSec": 90,
+      "supersetGroup": null
+     },
+     {
+      "id": "QoMl4y2B5QTC",
+      "exerciseId": "cable-lateral-raise-bilateral",
+      "slotId": "mAMBElGcPyrL",
+      "repMin": 12,
+      "repMax": 20,
+      "restSec": 60,
+      "supersetGroup": null
+     },
+     {
+      "id": "LDE7O1J5oEaN",
+      "exerciseId": "cable-reverse-fly",
+      "slotId": "3iKA20754W2E",
+      "repMin": 12,
+      "repMax": 20,
+      "restSec": 60,
+      "supersetGroup": null
+     },
+     {
+      "id": "Gr8d4woRHpqi",
+      "exerciseId": "ab-crunch-machine",
+      "slotId": "4u47T62SqKK6",
+      "repMin": 10,
+      "repMax": 15,
+      "restSec": 60,
+      "supersetGroup": null
+     }
+    ]
+   },
+   {
+    "id": "dgs6m6Pd2aUG",
+    "programId": "7s3cu6AzLmYA",
+    "workoutId": "rPjNx7TuocIw",
+    "title": "B",
+    "focus": "גב · יד קדמית · רגליים",
+    "startedAt": 1796811645735,
+    "endedAt": null,
+    "exercises": [
+     {
+      "id": "xkT6rYF6mGU4",
+      "exerciseId": "pull-up",
+      "slotId": "ntnTVbOtfffd",
+      "repMin": 5,
+      "repMax": 12,
+      "restSec": 120,
+      "supersetGroup": null
+     },
+     {
+      "id": "cJp2zwqNSy7f",
+      "exerciseId": "seated-cable-row",
+      "slotId": "ME57PAHZIVEZ",
+      "repMin": 8,
+      "repMax": 12,
+      "restSec": 120,
+      "supersetGroup": null
+     },
+     {
+      "id": "0sCZSOASZuOu",
+      "exerciseId": "seated-dumbbell-curl",
+      "slotId": "wqmsj9fdmJO3",
+      "repMin": 8,
+      "repMax": 12,
+      "restSec": 90,
+      "supersetGroup": null
+     },
+     {
+      "id": "lSWhFoH0boeN",
+      "exerciseId": "seated-hammer-curl",
+      "slotId": "FvMyxzZNHgg0",
+      "repMin": 8,
+      "repMax": 12,
+      "restSec": 90,
+      "supersetGroup": null
+     },
+     {
+      "id": "465sEL4Da275",
+      "exerciseId": "preacher-curl-machine",
+      "slotId": "XEyS455W1Xdn",
+      "repMin": 10,
+      "repMax": 15,
+      "restSec": 90,
+      "supersetGroup": null
+     },
+     {
+      "id": "x3uJFLsmrbgu",
+      "exerciseId": "leg-press",
+      "slotId": "fQBA0w3P5MRO",
+      "repMin": 8,
+      "repMax": 12,
+      "restSec": 150,
+      "supersetGroup": null
+     },
+     {
+      "id": "LVwVxV9VW1AQ",
+      "exerciseId": "leg-press-calf-raise",
+      "slotId": "dENwr3qh1mQx",
+      "repMin": 12,
+      "repMax": 20,
+      "restSec": 60,
+      "supersetGroup": null
+     },
+     {
+      "id": "74i7n57nBNwM",
+      "exerciseId": "leg-extension",
+      "slotId": "aZHluEmxcZ89",
+      "repMin": 10,
+      "repMax": 15,
+      "restSec": 90,
+      "supersetGroup": null
+     },
+     {
+      "id": "ev381eof3y4L",
+      "exerciseId": "seated-leg-curl",
+      "slotId": "0X2DrQ3Xogjb",
+      "repMin": 10,
+      "repMax": 15,
+      "restSec": 90,
+      "supersetGroup": null
+     },
+     {
+      "id": "b3NkeOF5dh2T",
+      "exerciseId": "hip-abduction-machine",
+      "slotId": "PtopufvFoMkf",
+      "repMin": 12,
+      "repMax": 20,
+      "restSec": 60,
+      "supersetGroup": null
+     },
+     {
+      "id": "rRlfNF8ht21V",
+      "exerciseId": "hip-adduction-machine",
+      "slotId": "JqXdyrC00okZ",
+      "repMin": 12,
+      "repMax": 20,
+      "restSec": 60,
+      "supersetGroup": null
+     },
+     {
+      "id": "vSFSwGEY6nOe",
+      "exerciseId": "back-extension-45",
+      "slotId": "OHNpLSg6KgNE",
+      "repMin": 10,
+      "repMax": 15,
+      "restSec": 60,
+      "supersetGroup": null
+     },
+     {
+      "id": "LyZUf5jCZmrs",
+      "exerciseId": "side-back-extension",
+      "slotId": "d7tCy2qDJv2q",
+      "repMin": 12,
+      "repMax": 15,
+      "restSec": 60,
+      "supersetGroup": null
+     }
+    ]
+   }
+  ],
+  "sets": [
+   {
+    "id": "01HwEP8sLwy8",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "rRlfNF8ht21V",
+    "exerciseId": "hip-adduction-machine",
+    "index": 2,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "0C60vIIolRDB",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "vSFSwGEY6nOe",
+    "exerciseId": "back-extension-45",
+    "index": 3,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "1nVq0wc61phc",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "rRlfNF8ht21V",
+    "exerciseId": "hip-adduction-machine",
+    "index": 3,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "2Dwxddxh17y9",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "LVwVxV9VW1AQ",
+    "exerciseId": "leg-press-calf-raise",
+    "index": 2,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "2eWOHGP2W0qv",
+    "sessionId": "YE5ocpK5UlIF",
+    "sessionExerciseId": "QoMl4y2B5QTC",
+    "exerciseId": "cable-lateral-raise-bilateral",
+    "index": 0,
+    "kind": "normal",
+    "weightKg": 60,
+    "reps": 10,
+    "rpe": null,
+    "done": true,
+    "completedAt": 1796811645728,
+    "createdAt": 1796811645724,
+    "durationSec": null
+   },
+   {
+    "id": "37RMC6wtI6EY",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "465sEL4Da275",
+    "exerciseId": "preacher-curl-machine",
+    "index": 1,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "3LgxQRYP96wW",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "lSWhFoH0boeN",
+    "exerciseId": "seated-hammer-curl",
+    "index": 3,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "4X45klbUAYsa",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "x3uJFLsmrbgu",
+    "exerciseId": "leg-press",
+    "index": 2,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "5vhwy04dQ1ba",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "xkT6rYF6mGU4",
+    "exerciseId": "pull-up",
+    "index": 1,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "6ZBzqG85b8na",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "74i7n57nBNwM",
+    "exerciseId": "leg-extension",
+    "index": 0,
+    "kind": "normal",
+    "weightKg": 40,
+    "reps": 12,
+    "rpe": null,
+    "done": true,
+    "completedAt": 1796811645737,
+    "createdAt": 1796811645735,
+    "durationSec": null
+   },
+   {
+    "id": "6aTqI2nD11nE",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "xkT6rYF6mGU4",
+    "exerciseId": "pull-up",
+    "index": 6,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "75Vt9xX6eUgl",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "LVwVxV9VW1AQ",
+    "exerciseId": "leg-press-calf-raise",
+    "index": 3,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "78AGQ2ZnybuZ",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "74i7n57nBNwM",
+    "exerciseId": "leg-extension",
+    "index": 3,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "7iw4quRYRaeA",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "LyZUf5jCZmrs",
+    "exerciseId": "side-back-extension",
+    "index": 0,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "A1mPE0bgzmJK",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "0sCZSOASZuOu",
+    "exerciseId": "seated-dumbbell-curl",
+    "index": 0,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "CRVTrjUGPMx2",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "465sEL4Da275",
+    "exerciseId": "preacher-curl-machine",
+    "index": 0,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "EVSxiTtTn4tT",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "xkT6rYF6mGU4",
+    "exerciseId": "pull-up",
+    "index": 5,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "FslKsVLijQT5",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "LyZUf5jCZmrs",
+    "exerciseId": "side-back-extension",
+    "index": 3,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "HIRknXZ851aL",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "rRlfNF8ht21V",
+    "exerciseId": "hip-adduction-machine",
+    "index": 0,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "ImqBIanhjb3Y",
+    "sessionId": "YE5ocpK5UlIF",
+    "sessionExerciseId": "yxzapYAugZH3",
+    "exerciseId": "barbell-bench-press",
+    "index": 0,
+    "kind": "normal",
+    "weightKg": 60,
+    "reps": 10,
+    "rpe": null,
+    "done": true,
+    "completedAt": 1796811645729,
+    "createdAt": 1796811645724,
+    "durationSec": null
+   },
+   {
+    "id": "J6UJgOcHy5kE",
+    "sessionId": "YE5ocpK5UlIF",
+    "sessionExerciseId": "MHnQISyesqBi",
+    "exerciseId": "pec-deck",
+    "index": 0,
+    "kind": "normal",
+    "weightKg": 60,
+    "reps": 10,
+    "rpe": null,
+    "done": true,
+    "completedAt": 1796811645730,
+    "createdAt": 1796811645724,
+    "durationSec": null
+   },
+   {
+    "id": "MpcWrN46wQqR",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "ev381eof3y4L",
+    "exerciseId": "seated-leg-curl",
+    "index": 1,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "Mr8ptQ1HqeFb",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "xkT6rYF6mGU4",
+    "exerciseId": "pull-up",
+    "index": 0,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "Oo8MwT5946cy",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "ev381eof3y4L",
+    "exerciseId": "seated-leg-curl",
+    "index": 3,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "P30u9WVY6d5W",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "cJp2zwqNSy7f",
+    "exerciseId": "seated-cable-row",
+    "index": 2,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "QAGozB3adFSn",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "cJp2zwqNSy7f",
+    "exerciseId": "seated-cable-row",
+    "index": 0,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "Qn5bunpWgcnV",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "rRlfNF8ht21V",
+    "exerciseId": "hip-adduction-machine",
+    "index": 1,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "SXQGstyGAWyt",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "ev381eof3y4L",
+    "exerciseId": "seated-leg-curl",
+    "index": 2,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "Sb4Aa6ETUCTi",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "ev381eof3y4L",
+    "exerciseId": "seated-leg-curl",
+    "index": 0,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "U3U9aMjGqM1l",
+    "sessionId": "YE5ocpK5UlIF",
+    "sessionExerciseId": "LDE7O1J5oEaN",
+    "exerciseId": "cable-reverse-fly",
+    "index": 0,
+    "kind": "normal",
+    "weightKg": 60,
+    "reps": 10,
+    "rpe": null,
+    "done": true,
+    "completedAt": 1796811645730,
+    "createdAt": 1796811645724,
+    "durationSec": null
+   },
+   {
+    "id": "VbqDa49c7xM2",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "xkT6rYF6mGU4",
+    "exerciseId": "pull-up",
+    "index": 3,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "WU5lTU5WlCGY",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "vSFSwGEY6nOe",
+    "exerciseId": "back-extension-45",
+    "index": 0,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "Wz0Y37o0PU5E",
+    "sessionId": "YE5ocpK5UlIF",
+    "sessionExerciseId": "Gr8d4woRHpqi",
+    "exerciseId": "ab-crunch-machine",
+    "index": 0,
+    "kind": "normal",
+    "weightKg": 60,
+    "reps": 10,
+    "rpe": null,
+    "done": true,
+    "completedAt": 1796811645731,
+    "createdAt": 1796811645724,
+    "durationSec": null
+   },
+   {
+    "id": "XS33PqYEu1gv",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "LVwVxV9VW1AQ",
+    "exerciseId": "leg-press-calf-raise",
+    "index": 0,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "Y3ixOqz78F1P",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "465sEL4Da275",
+    "exerciseId": "preacher-curl-machine",
+    "index": 3,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "ZLeOzc0DLazn",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "lSWhFoH0boeN",
+    "exerciseId": "seated-hammer-curl",
+    "index": 2,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "dgEqfEsBt6Qn",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "x3uJFLsmrbgu",
+    "exerciseId": "leg-press",
+    "index": 0,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "dnunIV0T5BxN",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "LyZUf5jCZmrs",
+    "exerciseId": "side-back-extension",
+    "index": 2,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "f1HGjdvpt4bI",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "xkT6rYF6mGU4",
+    "exerciseId": "pull-up",
+    "index": 2,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "fdl4GFz5BZNX",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "0sCZSOASZuOu",
+    "exerciseId": "seated-dumbbell-curl",
+    "index": 1,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "fn2vyn49g90s",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "b3NkeOF5dh2T",
+    "exerciseId": "hip-abduction-machine",
+    "index": 2,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "gXE2DDXL3oPS",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "xkT6rYF6mGU4",
+    "exerciseId": "pull-up",
+    "index": 7,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "gZaet8BtUMhL",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "LVwVxV9VW1AQ",
+    "exerciseId": "leg-press-calf-raise",
+    "index": 1,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "ge9dMCpre9AX",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "74i7n57nBNwM",
+    "exerciseId": "leg-extension",
+    "index": 1,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "gpQGY3D72Xca",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "x3uJFLsmrbgu",
+    "exerciseId": "leg-press",
+    "index": 3,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "hoZNk6dvFGEp",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "xkT6rYF6mGU4",
+    "exerciseId": "pull-up",
+    "index": 4,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "ht0RGM2hY1co",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "vSFSwGEY6nOe",
+    "exerciseId": "back-extension-45",
+    "index": 1,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "i2n6hqU259ts",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "lSWhFoH0boeN",
+    "exerciseId": "seated-hammer-curl",
+    "index": 1,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "ib6TP889oblo",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "0sCZSOASZuOu",
+    "exerciseId": "seated-dumbbell-curl",
+    "index": 3,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "idstODDJRydI",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "b3NkeOF5dh2T",
+    "exerciseId": "hip-abduction-machine",
+    "index": 3,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "ipV80U6bx5Hq",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "465sEL4Da275",
+    "exerciseId": "preacher-curl-machine",
+    "index": 2,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "ix1FFk9RBkRT",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "74i7n57nBNwM",
+    "exerciseId": "leg-extension",
+    "index": 2,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "pyUHt1bRiQXO",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "vSFSwGEY6nOe",
+    "exerciseId": "back-extension-45",
+    "index": 2,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "r9QjQSS1bPVB",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "0sCZSOASZuOu",
+    "exerciseId": "seated-dumbbell-curl",
+    "index": 2,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "rhemkRpCVK6u",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "b3NkeOF5dh2T",
+    "exerciseId": "hip-abduction-machine",
+    "index": 0,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "uN7HhYS0MEjV",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "cJp2zwqNSy7f",
+    "exerciseId": "seated-cable-row",
+    "index": 3,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "vucmneq8lofA",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "x3uJFLsmrbgu",
+    "exerciseId": "leg-press",
+    "index": 1,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "w75QnRxY8jqu",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "cJp2zwqNSy7f",
+    "exerciseId": "seated-cable-row",
+    "index": 1,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "ypuYnGgg8msg",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "lSWhFoH0boeN",
+    "exerciseId": "seated-hammer-curl",
+    "index": 0,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "zevabUXNFHL2",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "LyZUf5jCZmrs",
+    "exerciseId": "side-back-extension",
+    "index": 1,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   },
+   {
+    "id": "zjnB0qhZpc5j",
+    "sessionId": "dgs6m6Pd2aUG",
+    "sessionExerciseId": "b3NkeOF5dh2T",
+    "exerciseId": "hip-abduction-machine",
+    "index": 1,
+    "kind": "normal",
+    "weightKg": null,
+    "reps": null,
+    "rpe": null,
+    "done": false,
+    "completedAt": 0,
+    "createdAt": 1796811645735
+   }
+  ],
+  "bodyweights": [
+   {
+    "id": "YYvpfY2rKzPR",
+    "day": "2026-12-01",
+    "kg": 81.4,
+    "createdAt": 1796811645722
+   }
+  ],
+  "customExercises": [
+   {
+    "id": "custom-landmine",
+    "name": {
+     "he": "לנדמיין",
+     "en": "Landmine press"
+    },
+    "equipment": "barbell",
+    "category": "compound",
+    "group": "shoulders",
+    "primary": [
+     "front-delts"
+    ],
+    "secondary": [
+     "triceps"
+    ],
+    "logType": "weight_reps",
+    "repRange": [
+     8,
+     12
+    ],
+    "restSec": 90,
+    "incrementKg": 2.5,
+    "animation": null,
+    "custom": true
+   }
+  ],
+  "settings": [
+   {
+    "id": "app",
+    "locale": "he",
+    "units": "kg",
+    "theme": "system",
+    "activeProgramId": "7s3cu6AzLmYA",
+    "defaultRestSec": 120,
+    "autoStartRest": true,
+    "restSound": true,
+    "restVibration": true,
+    "keepScreenOn": true,
+    "barKg": 20,
+    "platesKg": [
+     25,
+     20,
+     15,
+     10,
+     5,
+     2.5,
+     1.25
+    ],
+    "weekStartsOn": 0,
+    "onboarded": true,
+    "showRpe": false,
+    "defaultStartMode": "focus",
+    "watchMediaControl": false,
+    "garminEnabled": true,
+    "watchLanguage": "en"
+   }
+  ],
+  "exercisePrefs": [
+   {
+    "exerciseId": "cable-reverse-fly",
+    "setup": [
+     {
+      "label": "גובה פולי",
+      "value": "14"
+     }
+    ],
+    "updatedAt": 1796811645723
+   }
+  ],
+  "exerciseMemos": [
+   {
+    "exerciseId": "cable-reverse-fly",
+    "items": [
+     {
+      "key": "גובה פולי",
+      "value": "14"
+     }
+    ],
+    "updatedAt": 1796811645723
+   }
+  ],
+  "restAlertMode": "standard"
+ }
+}

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Health Connect privacy screen, dark shade (values/health_connect.xml). -->
+<resources>
+    <color name="hc_background">#151211</color>
+    <color name="hc_ink">#F3EEE7</color>
+    <color name="hc_ink_secondary">#C9C0B8</color>
+    <color name="hc_accent">#F6D236</color>
+</resources>

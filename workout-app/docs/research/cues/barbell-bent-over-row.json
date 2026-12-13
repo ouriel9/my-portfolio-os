@@ -1,0 +1,185 @@
+{
+  "id": "barbell-bent-over-row",
+  "cues": [
+    {
+      "id": "stance-grip",
+      "text": {
+        "he": "רגליים ברוחב אגן, אחיזה עליונה מעט רחבה מהכתפיים",
+        "en": "Feet hip width, overhand grip just wider than your shoulders"
+      },
+      "detail": {
+        "he": "להרים את המוט מהרצפה כמו בדדליפט, או להוציא אותו ממתקן בגובה אמצע הירך, ולעמוד עם רגליים ברוחב אגן, אצבעות מעט החוצה. לאחוז באחיזה עליונה (כפות הידיים פונות אל הגוף), מעט רחבה מהכתפיים, עם אגודל סגור. עמידה ברוחב אגן נותנת בסיס יציב להתקפלות, והאחיזה הזו מאפשרת למרפקים לנוע לאחור בזווית נוחה ולמוט להגיע לבטן. בדיקה: כשהמוט תלוי, הידיים מעט מחוץ לקו הכתפיים והזרועות תלויות ישר למטה. הטעות הנפוצה: אחיזה רחבה מאוד, שמושכת את המוט אל החזה ומקצרת את התנועה.",
+        "en": "Lift the bar off the floor as in a deadlift, or take it from a rack at mid-thigh height, and stand with your feet hip width, toes slightly out. Take an overhand grip (palms facing your body), a little wider than your shoulders, thumbs wrapped. A hip-width stance gives you a stable base for the hinge, and this grip lets the elbows travel back at a comfortable angle so the bar reaches your belly. Self-check: with the bar hanging, your hands are a little outside your shoulders and your arms hang straight down. The common mistake is a very wide grip, which pulls the bar toward the chest and shortens the movement."
+      }
+    },
+    {
+      "id": "hinge-angle",
+      "text": {
+        "he": "ברכיים רכות, להתקפל מהאגן עד הטיה של כ־45–60 מעלות",
+        "en": "Soft knees, hinge at the hips to a 45–60° forward lean"
+      },
+      "detail": {
+        "he": "לשחרר מעט את הברכיים, כך שהשוקיים כמעט אנכיות, ולדחוף את האגן לאחור – כאילו סוגרים דלת של רכב עם הישבן – עד שהגו נוטה קדימה כ־45 עד 60 מעלות מהעמידה. במילים אחרות: החזה בערך 30–45 מעלות מעל המקביל לרצפה, קרוב יותר לאופקי מאשר לזקוף. בזווית הזו הגב מקבל משיכה ארוכה, והגב התחתון עדיין מסוגל להחזיק את המנח לאורך כל הסט. בדיקה: במראה מהצד, המוט תלוי ממש לפני הברכיים והמשקל באמצע כף הרגל. הטעות הנפוצה: לכרוע עם הברכיים במקום להתקפל מהאגן – ואז המוט נתקע בברכיים.",
+        "en": "Unlock your knees slightly, so your shins are nearly vertical, and push your hips back – as if closing a car door with your backside – until your torso leans forward about 45 to 60° from standing. In other words, your chest is about 30–45° above parallel to the floor, closer to horizontal than upright. At this angle the back gets a long pull while the lower back can still hold the position for the whole set. Self-check: in a side mirror, the bar hangs just in front of your knees and your weight is over mid-foot. The common mistake is squatting down with the knees instead of hinging at the hips – then the bar runs into the knees."
+      },
+      "diagram": {
+        "kind": "angle",
+        "subject": "torso",
+        "from": 45,
+        "to": 60,
+        "label": { "he": "הטיה קדימה מהאנך", "en": "Forward lean from vertical" }
+      }
+    },
+    {
+      "id": "flat-back",
+      "text": {
+        "he": "גב ישר מהאגן ועד הראש, מבט לרצפה כמטר קדימה",
+        "en": "Flat back from hips to head, eyes on the floor a metre ahead"
+      },
+      "detail": {
+        "he": "לשמור על עמוד שדרה ארוך וניטרלי, כמו קרש – לא מעוגל ולא מקושת יותר מדי. הראש ממשיך את קו הגב, והמבט על הרצפה בערך מטר לפני כפות הרגליים. בתנוחה רכונה עם משקל, גב תחתון שמתעגל הוא הסיכון העיקרי לפציעה; הרמת הראש למראה מקפלת את הצוואר לאחור. בדיקה: מקל שמונח לאורך הגב היה נוגע בעצם הזנב, בגב העליון ובעורף. הטעות הנפוצה: לעגל את הגב התחתון כשהסט נעשה קשה, או למתוח את הראש למעלה כדי לראות את המראה.",
+        "en": "Keep your spine long and neutral, like a plank – not rounded and not over-arched. Your head continues the line of your back, eyes on the floor about a metre in front of your feet. In a bent-over position under load, a rounding lower back is the main injury risk; lifting the head to the mirror folds the neck backward. Self-check: a stick laid along your back would touch your tailbone, upper back and the back of your head. The common mistake is rounding the lower back as the set gets hard, or craning the head up to see the mirror."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.95,
+        "view": "side",
+        "highlight": ["lumbar", "thorax", "headPivot"]
+      }
+    },
+    {
+      "id": "brace-breathe",
+      "text": {
+        "he": "לשאוף ולהדק בטן לפני כל חזרה, לנשוף כשהמוט מגיע לגוף",
+        "en": "Breathe in and brace before each rep, out as the bar reaches you"
+      },
+      "detail": {
+        "he": "כשהמוט תלוי למטה, לקחת נשימה עמוקה אל הבטן ולהדק את כל הגו, כמו לקראת מכה בבטן. להחזיק את ההידוק לאורך המשיכה, לנשוף כשהמוט מגיע לגוף, ולשאוף שוב בדרך למטה או בתחתית. ההידוק הוא מה שמגן על הגב התחתון בתנוחה הרכונה: גו 'מלא' ומהודק לא מתעגל. בדיקה: זווית הגו לא משתנה ברגע שמתחילים למשוך. הטעות הנפוצה: לשחרר את כל האוויר בתחילת המשיכה, ואז הגב מאבד את המנח.",
+        "en": "With the bar hanging, take a deep breath into your belly and tighten your whole trunk, as if bracing for a punch. Hold the brace through the pull, breathe out as the bar reaches your body, and breathe in again on the way down or at the bottom. The brace is what protects the lower back in the bent-over position: a 'full', tight torso doesn't round. Self-check: your torso angle doesn't change the moment you start pulling. The common mistake is letting all the air out at the start of the pull, so the back loses its position."
+      }
+    },
+    {
+      "id": "elbows-back",
+      "text": {
+        "he": "להוביל עם המרפקים אחורה, כ־45 מעלות מהגוף",
+        "en": "Drive your elbows back, about 45° out from your body"
+      },
+      "detail": {
+        "he": "לחשוב על הידיים כעל ווים ולמשוך עם המרפקים: הם נעים לאחור ולמעלה, אל מעבר לגו, בערך 45 מעלות מצדי הגוף – בין צמודים לגמרי לבין פתוחים לצדדים. בזווית הזו עובדים גם הרחב הגבי וגם שרירי הגב העליון שבין השכמות. מרפקים צמודים לגוף מעבירים את הדגש לרחב הגבי, ומרפקים פתוחים ל־90 מעלות מושכים את המוט אל החזה ומעבירים עבודה לכתף האחורית. בדיקה: למעלה המרפקים מעל קו הגב, והאמות בערך מאונכות לרצפה. הטעות הנפוצה: למשוך 'בידיים' – פרקי כף היד מתכופפים והמרפקים נעצרים מוקדם.",
+        "en": "Think of your hands as hooks and pull with your elbows: they travel back and up past your torso, about 45° out from your sides – between tucked in and flared out. At this angle both the lats and the upper-back muscles between the shoulder blades work. Elbows pinned to the body shift the emphasis to the lats, while elbows flared to 90° pull the bar toward the chest and shift work to the rear delts. Self-check: at the top your elbows are above the line of your back and your forearms are roughly perpendicular to the floor. The common mistake is pulling 'with the hands' – the wrists curl and the elbows stop short."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.32,
+        "view": "three-quarter",
+        "highlight": ["lElbow", "rElbow"]
+      }
+    },
+    {
+      "id": "pull-to-belly",
+      "text": {
+        "he": "למשוך את המוט לבטן העליונה, בין הצלעות לטבור",
+        "en": "Pull the bar to your upper belly, between your ribs and navel"
+      },
+      "detail": {
+        "he": "המוט נוגע, או כמעט נוגע, בבטן העליונה – בין תחתית הצלעות לטבור. בנקודה הזו האמות נשארות כמעט אנכיות, והמרפקים יכולים לנוע לאחור עד הסוף. משיכה גבוהה יותר, אל החזה, פותחת את המרפקים לצדדים ושולחת את המוט קדימה, אל מחוץ לאמצע כף הרגל. בדיקה: המוט נוגע בחולצה באותה נקודה בכל חזרה. הטעות הנפוצה: לעצור כמה סנטימטרים לפני הגוף – חצאי חזרות.",
+        "en": "The bar touches, or almost touches, your upper belly – between the bottom of your ribs and your navel. At this point your forearms stay nearly vertical and your elbows can travel all the way back. Pulling higher, toward the chest, flares the elbows and sends the bar forward, off the mid-foot. Self-check: the bar touches your shirt at the same spot every rep. The common mistake is stopping a few centimetres short of the body – half reps."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.32,
+        "view": "side",
+        "highlight": ["belly", "lGrip", "lElbow"]
+      }
+    },
+    {
+      "id": "squeeze-blades",
+      "text": {
+        "he": "למעלה לקרב את השכמות ולהחזיק שנייה",
+        "en": "Squeeze your shoulder blades together at the top for a second"
+      },
+      "detail": {
+        "he": "כשהמוט מגיע לבטן, לקרב את השכמות זו לזו – כאילו מחזיקים עיפרון ביניהן – ולהחזיק בערך שנייה. בתחתית, כשהידיים מתיישרות, לתת לשכמות להיפתח ולהתרחק זו מזו; התנועה המלאה הזו של השכמות היא מה שמאמן את הגב העליון. בזמן הכיווץ הכתפיים נשארות רחוקות מהאוזניים – השכמות זזות אחורה, לא למעלה. התחושה הנכונה: השרירים שבין השכמות מתקשים. הטעות הנפוצה: למשוך את המוט בכתפיים למעלה, לכיוון הצוואר.",
+        "en": "When the bar reaches your belly, squeeze your shoulder blades together – as if holding a pencil between them – and hold for about a second. At the bottom, as your arms straighten, let the shoulder blades spread apart; this full movement of the blades is what trains the upper back. During the squeeze your shoulders stay away from your ears – the blades move back, not up. The right feel: the muscles between your shoulder blades go hard. The common mistake is shrugging the bar up toward the neck."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.32,
+        "view": "top",
+        "highlight": ["upper-back"]
+      }
+    },
+    {
+      "id": "bar-path",
+      "text": {
+        "he": "המוט עולה ויורד בקו ישר, קרוב לרגליים",
+        "en": "The bar moves up and down in a straight line, close to your legs"
+      },
+      "detail": {
+        "he": "המוט תלוי מתחת לכתפיים, ממש לפני הברכיים, ונע בקו כמעט אנכי עד הבטן וחזרה – נוטה מעט לכיוון הגוף ונשאר מעל אמצע כף הרגל. כשהמוט בורח קדימה, הוא מושך את הגוף איתו, המשקל עובר לבהונות והגב התחתון סופג עומס. בדיקה: המשקל נשאר באמצע כף הרגל, לא בבהונות ולא בעקבים, והמוט לא נתקל בברכיים. הטעות הנפוצה: להניף את המוט בקשת קדימה ולמעלה.",
+        "en": "The bar hangs under your shoulders, just in front of your knees, and moves in a near-vertical line up to your belly and back – slanting slightly toward your body and staying over mid-foot. When the bar drifts forward, it pulls your body with it, your weight shifts to your toes and the lower back takes the load. Self-check: your weight stays over mid-foot, not the toes or heels, and the bar doesn't hit your knees. The common mistake is swinging the bar in an arc forward and up."
+      },
+      "diagram": {
+        "kind": "path",
+        "shape": "vertical",
+        "label": { "he": "קו כמעט אנכי, מעל אמצע כף הרגל", "en": "Near-vertical line, over mid-foot" }
+      }
+    },
+    {
+      "id": "no-heaving",
+      "text": {
+        "he": "הגו נשאר קבוע – לא להזדקף ולא לזרוק עם האגן",
+        "en": "Keep your torso still – no standing up or heaving with the hips"
+      },
+      "detail": {
+        "he": "זווית הגו נשארת זהה מהחזרה הראשונה ועד האחרונה; רק הידיים והשכמות זזות. כשמזדקפים קצת בכל חזרה וזורקים עם האגן, התנופה מרימה את המוט במקום הגב, והגב התחתון חוטף טלטלה בכל חזרה. אם אי אפשר לחתור בלי תנופה, המשקל כבד מדי – להוריד משקל או לעבור לחתירה עם תמיכת חזה. בדיקה: הראש נשאר באותו גובה לאורך כל החזרה. הטעות הנפוצה: הגו מזדקף יותר ויותר ככל שהסט מתקדם.",
+        "en": "Your torso angle stays the same from the first rep to the last; only your arms and shoulder blades move. When you stand up a little on every rep and throw your hips, momentum lifts the bar instead of your back, and the lower back gets jolted on every rep. If you can't row without heaving, the weight is too heavy – lower it or switch to a chest-supported row. Self-check: your head stays at the same height throughout the rep. The common mistake is the torso getting more and more upright as the set goes on."
+      }
+    },
+    {
+      "id": "tempo",
+      "text": {
+        "he": "משיכה חדה, שנייה למעלה, שתי שניות למטה",
+        "en": "Pull crisply, hold a second at the top, lower in 2 seconds"
+      },
+      "detail": {
+        "he": "למשוך בחדות, בערך בשנייה, להחזיק את הכיווץ שנייה, ולהוריד בשליטה בערך שתי שניות עד ידיים ישרות, שם השכמות נפתחות. ההורדה המבוקרת שומרת על גו יציב; כשנותנים למוט ליפול, הוא מושך את הגב ממקומו. אפשר לספור: 'משיכה', 'עצירה', 'אחת־שתיים' למטה. הטעות הנפוצה: להפיל את המוט ולהקפיץ אותו ישר לחזרה הבאה.",
+        "en": "Pull crisply, in about a second, hold the squeeze for a second, and lower under control over about two seconds to straight arms, where the shoulder blades spread. The controlled lowering keeps your torso steady; when you let the bar drop, it yanks your back out of position. Count: 'pull', 'hold', 'one-two' down. The common mistake is dropping the bar and bouncing it straight into the next rep."
+      },
+      "diagram": {
+        "kind": "tempo",
+        "phases": [
+          { "label": { "he": "משיכה", "en": "Pull" }, "sec": 1 },
+          { "label": { "he": "עצירה", "en": "Squeeze" }, "sec": 1 },
+          { "label": { "he": "הורדה", "en": "Lower" }, "sec": 2 }
+        ]
+      }
+    }
+  ],
+  "setupCard": {
+    "stance": {
+      "he": "רגליים ברוחב אגן, אצבעות מעט החוצה; ברכיים כפופות קלות, שוקיים כמעט אנכיות.",
+      "en": "Feet hip width, toes slightly out; knees softly bent, shins nearly vertical."
+    },
+    "position": {
+      "he": "גו נוטה קדימה כ־45–60 מעלות מהאנך, גב ישר; המוט תלוי בידיים ישרות מתחת לכתפיים, ממש לפני הברכיים.",
+      "en": "Torso leaning forward about 45–60° from vertical, flat back; the bar hangs at arm's length under the shoulders, just in front of the knees."
+    },
+    "machine": [
+      {
+        "label": { "he": "ווים במתקן", "en": "Rack hooks" },
+        "value": { "he": "באמצע הירך – או להרים את המוט מהרצפה כמו בדדליפט", "en": "At mid-thigh – or lift the bar from the floor like a deadlift" }
+      },
+      {
+        "label": { "he": "אחיזה", "en": "Grip" },
+        "value": { "he": "עליונה, מעט רחבה מהכתפיים, אגודל סגור", "en": "Overhand, a little wider than the shoulders, thumbs wrapped" }
+      }
+    ]
+  },
+  "sources": [
+    "https://exrx.net/WeightExercises/BackGeneral/BBBentOverRow",
+    "https://stronglifts.com/barbell-row/",
+    "https://barbend.com/barbell-row/",
+    "https://us.humankinetics.com/blogs/excerpt/bent-over-row"
+  ]
+}

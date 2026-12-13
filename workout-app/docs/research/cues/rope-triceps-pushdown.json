@@ -1,0 +1,167 @@
+{
+  "id": "rope-triceps-pushdown",
+  "cues": [
+    {
+      "id": "rope-on-top-pulley",
+      "text": {
+        "he": "לחבר את החבל לפולי בגובה הגבוה ביותר",
+        "en": "Clip the rope to the pulley at its highest setting"
+      },
+      "detail": {
+        "he": "לכוון את הפולי לראש המגדל ולחבר חבל. מהגובה הזה הכבל יורד כמעט ישר אל הידיים, ולכן הוא מושך בדיוק נגד יישור המרפקים לאורך כל הטווח. פולי נמוך יותר מושך את הידיים לכיוון המכונה ולא כלפי מעלה, משנה את העומס ומפתה להישען קדימה. לאחוז בחבל כשהאגודלים למעלה (כפות הידיים פונות זו לזו), הידיים ממש מעל קצוות הגומי (הקצוות מתחת לזרת), כדי שיהיה מקום לפתוח את החבל למטה.",
+        "en": "Set the pulley at the very top of the tower and attach a rope. From up there the cable hangs almost straight down to your hands, so it pulls directly against your elbows straightening through the whole range. A lower pulley pulls your hands toward the machine instead of up, which changes the load and tempts you to lean in. Hold the rope with your thumbs up (palms facing each other), hands just above the rubber end knobs (the knobs under your little fingers), so there's room to spread the rope at the bottom."
+      },
+      "diagram": { "kind": "pulley", "height": "top", "towers": 1 }
+    },
+    {
+      "id": "stance-slight-lean",
+      "text": {
+        "he": "לעמוד צעד קטן מהמגדל, גו מוטה מעט קדימה, ברכיים רכות",
+        "en": "Stand a short step from the tower, lean forward slightly, knees soft"
+      },
+      "detail": {
+        "he": "לעמוד מול המגדל כשהבהונות במרחק של כ־40–60 ס״מ ממנו, רגליים ברוחב האגן (או רגל אחת מעט קדימה) וברכיים מעט כפופות. להתכופף מהירכיים בכ־10–15 מעלות ולנעול בטן, גב ניטרלי ומבט קדימה־מטה אל החבל. ההטיה הקטנה מאפשרת לזרועות להיות תלויות ישר למטה לצד הגוף, כשהכבל נשאר מלפנים. הטיה גדולה מדי הופכת את החזרה לדחיפה עם משקל הגוף; עמידה זקופה לגמרי נוטה לדחוף את המרפקים קדימה.",
+        "en": "Face the tower with your toes about 40–60 cm from it, feet hip-width (or one foot slightly forward) and knees a little bent. Hinge forward at the hips by about 10–15° and brace your abs, with a neutral back and your eyes forward-down on the rope. That small lean lets your upper arms hang straight down beside your body while the cable stays in front of you. Too much lean turns the rep into pushing with your bodyweight; standing bolt upright tends to push the elbows forward."
+      },
+      "diagram": {
+        "kind": "angle",
+        "from": 10,
+        "to": 15,
+        "subject": "torso",
+        "label": { "he": "הטיה של כ־10–15° קדימה", "en": "≈10–15° forward lean" }
+      }
+    },
+    {
+      "id": "elbows-pinned",
+      "text": {
+        "he": "להצמיד את המרפקים לצידי הצלעות ולהשאיר אותם שם",
+        "en": "Pin your elbows to the sides of your ribs and keep them there"
+      },
+      "detail": {
+        "he": "הזרועות תלויות אנכית והמרפקים נוגעים בצידי הצלעות, ונשארים שם לאורך כל הסט. התפקיד של היד האחורית הוא ליישר את המרפק, והמרפק יכול לשמש ציר רק אם הוא לא זז. כשהמרפקים בורחים קדימה או למעלה בחזרה, הגב הרחב והכתפיים לוקחים חלק מהעומס והיד האחורית מאבדת מתח. בדיקה: לדמיין מגבת קטנה תחובה בין כל מרפק לצלעות – אסור לה ליפול.",
+        "en": "Your upper arms hang vertically with the elbows touching the sides of your ribs, and they stay there for the whole set. The triceps' job is to straighten the elbow, and the elbow can only act as the hinge if it doesn't move. When the elbows drift forward or up on the way back, the lats and shoulders take part of the load and the triceps lose tension. Self-check: imagine a small towel tucked between each elbow and your ribs – it must not fall."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.34,
+        "view": "side",
+        "highlight": ["lShoulder", "lElbow", "triceps"]
+      }
+    },
+    {
+      "id": "start-at-90",
+      "text": {
+        "he": "להתחיל כל חזרה כשהאמות מעט מעל המקביל – זווית מרפק קצת פחות מ־90°",
+        "en": "Start each rep with the forearms just above parallel – elbows a bit tighter than 90°"
+      },
+      "detail": {
+        "he": "בנקודה העליונה של כל חזרה האמות מעט מעל המקביל לרצפה, כך שהזווית במרפק קצת פחות מ־90 מעלות, הידיים בגובה החזה התחתון, והמשקל עדיין מורם מהערימה. זה הטווח הארוך ביותר שהיד האחורית יכולה לעבוד בו כשהמרפקים נשארים צמודים. אם הידיים עולות גבוה יותר, עד הפנים, המרפקים נאלצים לזוז קדימה ולמעלה והמתח יורד מהיד האחורית. כבר לפני הדחיפה צריך להרגיש עומס בגב הזרוע.",
+        "en": "At the top of each rep your forearms are just above parallel to the floor, so the elbow angle is a little under 90°, hands at lower-chest height, with the weight still lifted off the stack. That is the longest range the triceps can work through while the elbows stay pinned. If you let your hands rise higher, up to your face, the elbows are forced forward and up and the triceps lose tension. You should already feel the back of your arm loaded before you push."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.96,
+        "view": "side",
+        "highlight": ["lElbow"],
+        "overlays": [{ "type": "angle", "joint": "lElbow" }]
+      }
+    },
+    {
+      "id": "only-forearms-move",
+      "text": {
+        "he": "לדחוף למטה על ידי יישור המרפקים – רק האמות זזות",
+        "en": "Push down by straightening the elbows – only the forearms move"
+      },
+      "detail": {
+        "he": "לדמיין כל אמה כמחוג של שעון שמסתובב סביב המרפק: הידיים נעות בקשת למטה ולאחור עד שהן מגיעות לחזית הירכיים. הכתפיים, הזרועות והגו נשארים במקום. בדיקה: בסוף הדחיפה הידיים ליד חזית הירכיים – אם הן מסיימות רחוק לפני הגוף, המרפקים זזו קדימה. לנשוף בזמן הדחיפה למטה.",
+        "en": "Picture each forearm as the hand of a clock turning around the elbow: your hands travel down and back in an arc until they reach the front of your thighs. Shoulders, upper arms and torso stay where they are. Self-check: at the end of the push your hands are beside the front of your thighs – if they finish far in front of you, your elbows have moved forward. Breathe out as you push down."
+      }
+    },
+    {
+      "id": "spread-the-rope",
+      "text": {
+        "he": "לפתוח את החבל לצדדים ליד הירכיים בתחתית",
+        "en": "Spread the rope apart beside your thighs at the bottom"
+      },
+      "detail": {
+        "he": "בחלק האחרון של הדחיפה למשוך את שני קצוות החבל זה מזה ומעט החוצה, כך שהידיים מסיימות ליד חזית הירכיים, במרחק של כ־30 ס״מ זו מזו. הפתיחה מאפשרת למרפקים להתיישר עד הסוף ולהגיע לכיווץ מלא של היד האחורית, וזה היתרון של חבל על פני מוט ישר. שורשי כף היד נשארים ישרים בזמן הפתיחה – הידיים נפתחות כי האמה כולה נוטה מעט החוצה, לא כי שורש כף היד מתכופף. הטעות הנפוצה: לעצור כשהידיים עדיין צמודות מול הבטן.",
+        "en": "Over the last part of the push, pull the two ends of the rope apart and slightly outward so your hands finish beside the front of your thighs, about 30 cm apart. The spread lets the elbows straighten fully and the triceps reach a complete contraction, which is what a rope gives you over a straight bar. Keep your wrists straight while you spread – the hands move apart because the whole forearm angles slightly outward, not because the wrists bend. The usual mistake is stopping with the hands still together in front of the belly."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.34,
+        "view": "front",
+        "highlight": ["lWrist", "rWrist"],
+        "overlays": [
+          { "type": "arrow", "joint": "lWrist", "dir": "out" },
+          { "type": "arrow", "joint": "rWrist", "dir": "out" }
+        ]
+      }
+    },
+    {
+      "id": "lockout-squeeze",
+      "text": {
+        "he": "ליישר את המרפקים עד הסוף ולכווץ את גב הזרועות לשנייה",
+        "en": "Lock the elbows fully and squeeze the backs of your arms for a second"
+      },
+      "detail": {
+        "he": "בתחתית ליישר את המרפקים לגמרי, בשליטה ובלי 'לטרוק' אותם, ולהחזיק כשנייה תוך כיווץ חזק של גב הזרועות. ביישור מלא היד האחורית מקוצרת עד הסוף, והעצירה שם מבטיחה שכל חזרה מנצלת את כל הטווח ומלמדת את השריר להתכווץ חזק. בנקודה הזו הכבל מרגיש קל יחסית, אז אין סיבה לוותר עליה. התחושה: כיווץ קשה ומלא בגב הזרוע, ממש מעל המרפק. חצאי חזרות שעוצרים לפני היישור הם הטעות הנפוצה ביותר בתרגיל.",
+        "en": "At the bottom, straighten your elbows completely – under control, without snapping them – and hold for about a second while tightening the backs of your arms hard. At full extension the triceps are fully shortened, and pausing there makes every rep use the whole range and teaches the muscle to contract hard. The cable feels relatively light at this point, so there's no reason to skip it. It should feel like a hard, full contraction just above the elbow. Half reps that stop short of lockout are the most common mistake on this exercise."
+      }
+    },
+    {
+      "id": "slow-return",
+      "text": {
+        "he": "לתת לחבל לעלות לאט (כ־2 שניות) – המרפקים נשארים במקום",
+        "en": "Let the rope rise slowly (about 2 s) – the elbows stay put"
+      },
+      "detail": {
+        "he": "לשלוט בחבל בעלייה במשך כשתי שניות, עד שהאמות חוזרות לערך מקביל, ולשאוף בזמן העלייה. גם החצי הזה של החזרה בונה שריר, וחזרה איטית מונעת מהמשקל למשוך את המרפקים קדימה ולמעלה. לא לתת לערימה לנחות בין חזרות – המתח נשאר. אם המרפקים מתחילים לזחול קדימה כשהידיים עולות, לעצור את העלייה מעט נמוך יותר.",
+        "en": "Control the rope on the way up for about two seconds, until your forearms are back at about parallel, and breathe in as they rise. This half of the rep builds muscle too, and a slow return stops the weight from yanking your elbows forward and up. Don't let the stack touch down between reps – keep the tension on. If your elbows start creeping forward as your hands rise, stop the return a little lower."
+      },
+      "diagram": {
+        "kind": "tempo",
+        "phases": [
+          { "label": { "he": "דחיפה", "en": "Push" }, "sec": 1 },
+          { "label": { "he": "כיווץ", "en": "Squeeze" }, "sec": 1 },
+          { "label": { "he": "עלייה", "en": "Return" }, "sec": 2 }
+        ]
+      }
+    },
+    {
+      "id": "no-body-swing",
+      "text": {
+        "he": "חזה פתוח, בטן נעולה – בלי לנדנד את הגוף כדי להזיז את המשקל",
+        "en": "Chest tall, abs tight – no rocking your body to move the weight"
+      },
+      "detail": {
+        "he": "לשמור על חזה פתוח ובטן נעולה, כך שהגו נשאר באותה הטיה קטנה מהחזרה הראשונה ועד האחרונה. כשהמשקל נהיה כבד, מתחילים להוריד את הגו ולגלגל את הכתפיים מעל החבל, וזה הופך את התרגיל לדחיפה של כל הגוף ולוקח עבודה מהיד האחורית. אם אי אפשר לסיים חזרה בלי לנדנד, הסט נגמר או שהמשקל כבד מדי. בדיקה טובה: להסתכל במראה מהצד – רק האמות אמורות לזוז.",
+        "en": "Keep your chest open and your abs braced so your torso holds the same small lean from the first rep to the last. When the weight gets heavy, people start dipping the torso and rolling the shoulders over the rope, which turns it into a whole-body press-down and takes work away from the triceps. If you can't finish a rep without rocking, the set is over or the weight is too heavy. A good check is to watch yourself side-on in a mirror: only your forearms should move."
+      }
+    }
+  ],
+  "setupCard": {
+    "pulley": {
+      "height": "top",
+      "towers": 1,
+      "attachment": { "he": "חבל", "en": "Rope" },
+      "note": {
+        "he": "החור הגבוה ביותר – הכבל יורד כמעט ישר אל הידיים.",
+        "en": "Highest hole – the cable hangs almost straight down to your hands."
+      }
+    },
+    "stance": {
+      "he": "רגליים ברוחב האגן (או רגל אחת מעט קדימה), ברכיים רכות, גו מוטה מהירכיים כ־10–15 מעלות קדימה, בטן נעולה.",
+      "en": "Feet hip-width (or one foot slightly forward), knees soft, hips hinged about 10–15° forward, abs braced."
+    },
+    "position": {
+      "he": "מול המגדל, הבהונות במרחק של כ־40–60 ס״מ ממנו (צעד קטן).",
+      "en": "Facing the tower, toes about 40–60 cm (a short step) from it."
+    }
+  },
+  "sources": [
+    "https://exrx.net/WeightExercises/Triceps/CBPushdown",
+    "https://doi.org/10.1080/17461391.2022.2100279",
+    "https://doi.org/10.3390/sports9020032"
+  ]
+}

@@ -1,0 +1,10 @@
+# The screenshot gallery in English (source/Gallery.mc, .github/workflows/watch-shots.yml):
+# the app with GalleryApp as its entry, which steps through every screen on a timer.
+# shots-manifest.xml is manifest.xml with entry="GalleryApp"; the workflow writes it:
+#   sed 's/entry="FormaApp"/entry="GalleryApp"/' manifest.xml > shots-manifest.xml
+#   monkeyc -d epix2pro51mm -f shots.jungle -o gallery-en.prg -y <developer_key.der> -w
+# The English strings whatever the simulator's language. Hebrew: shots-he.jungle.
+project.manifest = shots-manifest.xml
+
+base.sourcePath = source
+base.resourcePath = resources

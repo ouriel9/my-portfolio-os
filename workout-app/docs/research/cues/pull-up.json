@@ -1,0 +1,262 @@
+{
+  "id": "pull-up",
+  "cues": [
+    {
+      "id": "grip-width",
+      "text": {
+        "he": "לאחוז במוט קצת יותר רחב מהכתפיים, אגודל סגור סביבו",
+        "en": "Grip a little wider than your shoulders, thumbs wrapped around the bar"
+      },
+      "detail": {
+        "he": "לאחוז במוט באחיזה עליונה (כפות הידיים קדימה), קצת יותר רחב מהכתפיים – בערך 55-65 ס״מ בין הידיים. הבדיקה הכי פשוטה: בנקודה העליונה האמות צריכות להיות כמעט אנכיות כשמסתכלים מלפנים. אחיזה רחבה מדי מקצרת את טווח התנועה ומעמיסה על מפרק הכתף, ולא בונה גב 'רחב יותר' כמו שנהוג לחשוב. לסגור את האגודל סביב המוט וללחוץ חזק – אחיזה יציבה מאפשרת לגב לעבוד, במקום שהאמות יתעייפו ראשונות.",
+        "en": "Take an overhand grip (palms facing away) a little wider than your shoulders – roughly 55–65 cm between the hands. The simplest check: at the top, your forearms should look close to vertical from the front. A very wide grip shortens the range and loads the shoulder joint, and it does not build a 'wider' back as people often believe. Wrap the thumbs around the bar and squeeze hard – a secure grip lets your back do the work instead of your forearms giving out first."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.33,
+        "view": "front",
+        "highlight": [
+          "lElbow",
+          "rElbow",
+          "lWrist",
+          "rWrist"
+        ]
+      }
+    },
+    {
+      "id": "dead-hang",
+      "text": {
+        "he": "כל חזרה מתחילה מתלייה מלאה, מרפקים ישרים",
+        "en": "Start every rep from a full hang, elbows straight"
+      },
+      "detail": {
+        "he": "בתחתית לתת למרפקים להתיישר עד הסוף ולהחזיק שם שנייה. במצב הזה הגב הרחב נמצא במתיחה מלאה, ועבודה דרך המתיחה הזו היא חלק גדול ממה שבונה אותו. חצאי חזרות 'מנפחים' את מספר החזרות אבל נותנים פחות גירוי לשריר. מרגישים מתיחה לאורך הצדדים של הגב, מתחת לבתי השחי. הטעות הנפוצה: להתחיל את החזרה הבאה עוד לפני שהמרפקים התיישרו.",
+        "en": "At the bottom, let your elbows straighten completely and stay there for a second. In this position your lats are fully stretched, and working through that stretch is a big part of what builds them. Half reps inflate your rep count but give the muscle less stimulus. You should feel a stretch along the sides of your back, under the armpits. The usual mistake is bouncing into the next rep while the elbows are still bent."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.92,
+        "view": "side",
+        "highlight": [
+          "lElbow",
+          "lShoulder"
+        ],
+        "overlays": [
+          {
+            "type": "angle",
+            "joint": "lElbow"
+          }
+        ]
+      }
+    },
+    {
+      "id": "scapular-set",
+      "text": {
+        "he": "לפני כיפוף המרפקים – למשוך כתפיים למטה, רחוק מהאוזניים",
+        "en": "Before the elbows bend, pull your shoulders down away from your ears"
+      },
+      "detail": {
+        "he": "התנועה הראשונה בכל חזרה היא של השכמות, לא של הידיים: עם ידיים ישרות למשוך את השכמות למטה ומעט לאחור, והגוף עולה 3-5 ס״מ. זה מפעיל את הגב הרחב ואת הטרפז התחתון ומעמיד את מפרק הכתף במצב יציב ובטוח, כך שהטרפז העליון לא משתלט על התנועה. התחושה: כאילו מכניסים את השכמות לכיסים האחוריים, והצוואר 'מתארך'. בדיקה: לתרגל כמה 'משיכות שכמות' – הגוף עולה מעט בלי שהמרפקים מתכופפים. הטעות הנפוצה: להתחיל למשוך עם הזרועות כשהכתפיים צמודות לאוזניים.",
+        "en": "The first movement of every rep belongs to the shoulder blades, not the arms: with straight arms, pull the shoulder blades down and slightly back, and your body rises 3–5 cm. This switches on the lats and lower traps and puts the shoulder joint in a stable, safe position, so the upper traps don't take over. It should feel like sliding your shoulder blades into your back pockets while your neck gets 'longer'. Self-check: practise a few scapular pulls – the body rises a little without any elbow bend. The usual mistake is yanking with the arms while the shoulders are hunched up by the ears."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.07,
+        "view": "back",
+        "highlight": [
+          "lShoulder",
+          "rShoulder"
+        ],
+        "overlays": [
+          {
+            "type": "arrow",
+            "joint": "lShoulder",
+            "dir": "down"
+          },
+          {
+            "type": "arrow",
+            "joint": "rShoulder",
+            "dir": "down"
+          }
+        ]
+      }
+    },
+    {
+      "id": "body-tight",
+      "text": {
+        "he": "ישבן מכווץ, צלעות למטה, רגליים צמודות ושקטות",
+        "en": "Squeeze your glutes, ribs down, legs together and quiet"
+      },
+      "detail": {
+        "he": "הגוף צריך להיות יחידה אחת קשיחה: לכווץ ישבן, להדק את הבטן כאילו עומדים לחטוף אגרוף, והרגליים צמודות ומעט לפנים (או ברכיים כפופות וקרסוליים משולבים). כשהגוף רופף הוא מתנדנד כמו מטוטלת, והתנופה עושה חלק מהעבודה במקום הגב. קשת חזקה בגב התחתון גם מעמיסה עליו ומקשה על הבטן לייצב. בדיקה: בין החזרות הגוף לא אמור להתנדנד – אם הוא מתנדנד, לעצור שנייה בתלייה עד שהוא נרגע.",
+        "en": "Make your body one rigid unit: squeeze your glutes, brace your abs as if someone is about to punch you, and keep the legs together and slightly in front (or knees bent with ankles crossed). A loose body swings like a pendulum, and the swing does part of the work instead of your back. A big arch in the lower back also loads it and makes the abs' job harder. Self-check: your body shouldn't swing between reps – if it does, pause in the hang until it settles."
+      }
+    },
+    {
+      "id": "elbows-to-pockets",
+      "text": {
+        "he": "להוביל עם המרפקים למטה, לכיוון הכיסים האחוריים",
+        "en": "Drive your elbows down toward your back pockets"
+      },
+      "detail": {
+        "he": "לחשוב על הידיים כעל ווים שרק מחזיקים את המוט, ועל המרפקים כמי שעושים את המשיכה – להוריד אותם למטה ומעט לאחור אל הצלעות. התפקיד העיקרי של הגב הרחב הוא בדיוק זה: להוריד את הזרוע אל הגוף. כשחושבים 'ידיים' הבייספס משתלט; כשחושבים 'מרפקים' הגב עושה את העבודה. מרגישים את הצדדים של הגב, מתחת לבתי השחי, עובדים חזק. בנקודה העליונה המרפקים צמודים לצלעות התחתונות.",
+        "en": "Think of your hands as hooks that only hold the bar, and of your elbows as the part that pulls – drive them down and slightly back toward your ribs. That is exactly the lats' main job: bringing the upper arm down to the body. When you think 'hands', the biceps take over; when you think 'elbows', the back does the work. You should feel the sides of your back, under the armpits, working hard. At the top the elbows sit close to the lower ribs."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.13,
+        "view": "front",
+        "highlight": [
+          "lElbow",
+          "rElbow"
+        ],
+        "overlays": [
+          {
+            "type": "arrow",
+            "joint": "lElbow",
+            "dir": "down"
+          },
+          {
+            "type": "arrow",
+            "joint": "rElbow",
+            "dir": "down"
+          }
+        ]
+      }
+    },
+    {
+      "id": "chest-to-bar",
+      "text": {
+        "he": "חזה אל המוט: נטייה קלה לאחור, עד שהסנטר מעל המוט",
+        "en": "Chest to the bar: lean back slightly until your chin clears it"
+      },
+      "detail": {
+        "he": "בחלק העליון של המשיכה להרים את החזה ולהטות את הגוף מעט לאחור (בערך 10-15 מעלות), כך שהחזה העליון – לא הפנים – מתקרב למוט. הנטייה הזו מאפשרת לשכמות להתקרב עד הסוף ולמרפקים לרדת עמוק, ולכן גם הגב העליון עובד. החזרה נחשבת כשהסנטר עובר את גובה המוט. בדיקה: בנקודה העליונה המוט נמצא בערך 5-10 ס״מ לפני הגרון. הטעות הנפוצה: לעצור כשהעיניים בגובה המוט ולמתוח את הסנטר כדי 'להגיע'.",
+        "en": "In the top part of the pull, lift your chest and lean back a little (about 10–15°) so your upper chest – not your face – comes toward the bar. This lean lets the shoulder blades squeeze fully and the elbows travel all the way down, so your upper back works too. A rep counts when your chin clears the bar. Self-check: at the top the bar sits about 5–10 cm in front of your throat. The usual mistake is stopping with the eyes at bar height and stretching the chin up to 'make it'."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.33,
+        "view": "side",
+        "highlight": [
+          "thorax",
+          "lElbow"
+        ]
+      }
+    },
+    {
+      "id": "neck-neutral",
+      "text": {
+        "he": "צוואר ארוך וניטרלי – לא למתוח את הסנטר אל המוט",
+        "en": "Keep your neck long and neutral – don't crane your chin at the bar"
+      },
+      "detail": {
+        "he": "הראש נשאר בהמשך עמוד השדרה, המבט קדימה ומעט למעלה. מתיחת הסנטר קדימה ולמעלה לא מוסיפה שום עבודה לגב – היא רק מקצרת את החזרה באופן מלאכותי ולוחצת על הצוואר. אם צריך למתוח את הצוואר כדי לעבור את המוט, החזרה לא הושלמה, וכדאי להוסיף עזרה או להוריד משקל. התחושה הנכונה: הגוף כולו עולה, הצוואר רגוע.",
+        "en": "Your head stays in line with your spine, eyes forward and slightly up. Poking the chin forward and up adds no work for the back – it just shortens the rep artificially and strains the neck. If you need to crane your neck to clear the bar, the rep wasn't finished, so add assistance or take weight off. The right feel: your whole body rises while your neck stays relaxed."
+      }
+    },
+    {
+      "id": "slow-lowering",
+      "text": {
+        "he": "לרדת לאט, 2-3 שניות, עד ידיים ישרות",
+        "en": "Lower slowly, over 2–3 seconds, all the way to straight arms"
+      },
+      "detail": {
+        "he": "הירידה היא חצי מהחזרה, לא הפסקה. כשהירידה מבוקרת, הגב ממשיך לעבוד לאורך כל הדרך למטה. נפילה חופשית לתלייה יוצרת טלטלה במרפקים ובכתפיים, ובמתח עם משקל זו סיבה נפוצה לגירוי במרפק. בדיקה: לספור לאט 'אחת... שתיים...' בירידה, שנייה לכל מספר. בסוף הירידה – שנייה בתלייה מלאה, ורק אז החזרה הבאה.",
+        "en": "The lowering is half the rep, not a break. When you control it, your back keeps working all the way to the bottom. Dropping into the hang jolts the elbows and shoulders, and with added weight that is a common cause of elbow irritation. Self-check: count 'one-thousand, two-thousand' on the way down. At the bottom, one second in a full hang, then the next rep."
+      },
+      "diagram": {
+        "kind": "tempo",
+        "phases": [
+          {
+            "label": {
+              "he": "משיכה",
+              "en": "Pull"
+            },
+            "sec": 1
+          },
+          {
+            "label": {
+              "he": "החזקה למעלה",
+              "en": "Hold at top"
+            },
+            "sec": 1
+          },
+          {
+            "label": {
+              "he": "ירידה",
+              "en": "Lower"
+            },
+            "sec": 2
+          },
+          {
+            "label": {
+              "he": "תלייה",
+              "en": "Hang"
+            },
+            "sec": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "breathing",
+      "text": {
+        "he": "לשאוף ולנעול בטן בתלייה, לנשוף אחרי החלק הקשה",
+        "en": "Breathe in and brace in the hang, exhale past the hardest part"
+      },
+      "detail": {
+        "he": "בתלייה לקחת נשימה לבטן ולהדק אותה – הבטן הנעולה מקשיחה את הגוף ומונעת נדנוד. להחזיק את הנשימה במשיכה ולנשוף כשעוברים את החלק הקשה, בדרך כלל כשהסנטר מתקרב למוט. לשאוף שוב בירידה. אם יש לחץ דם גבוה או סחרחורת, לא לעצור את הנשימה – לנשוף לאט לאורך כל המשיכה.",
+        "en": "In the hang, take a breath into your belly and brace – a braced trunk stiffens the body and stops the swing. Hold that breath through the pull and exhale once you're past the hardest part, usually as the chin nears the bar. Breathe in again on the way down. If you have high blood pressure or feel dizzy, don't hold your breath – exhale slowly through the whole pull instead."
+      }
+    }
+  ],
+  "setupCard": {
+    "stance": {
+      "he": "תלייה עם רגליים צמודות, מעט לפני הגוף וברכיים רכות – או ברכיים כפופות וקרסוליים משולבים מאחור. הגוף אנכי ושקט.",
+      "en": "Hang with legs together, slightly in front of the body, knees soft – or knees bent with ankles crossed behind. Body vertical and still."
+    },
+    "position": {
+      "he": "לעמוד ממש מתחת למוט, כך שהוא מעל הכתפיים. לעלות על מדרגה או לקפוץ קלות כדי לאחוז – ולהתחיל את החזרה הראשונה רק מתלייה שקטה, לא מתוך הקפיצה.",
+      "en": "Stand directly under the bar so it is above your shoulders. Step up or hop lightly to grab it – and start the first rep only from a still hang, not out of the jump."
+    },
+    "machine": [
+      {
+        "label": {
+          "he": "רוחב אחיזה",
+          "en": "Grip width"
+        },
+        "value": {
+          "he": "פי 1.2-1.5 מרוחב הכתפיים (כ־55-65 ס״מ בין הידיים), אחיזה עליונה",
+          "en": "1.2–1.5× shoulder width (about 55–65 cm between hands), overhand"
+        }
+      },
+      {
+        "label": {
+          "he": "מכונת עזרה",
+          "en": "Assisted machine"
+        },
+        "value": {
+          "he": "להניח את הברכיים על המשטח; העזרה נרשמת כמינוס ק״ג (עזרה של 20 ק״ג = מינוס 20 ק״ג)",
+          "en": "Rest your knees on the pad; log the assistance as negative kg (20 kg assist = −20 kg)"
+        }
+      },
+      {
+        "label": {
+          "he": "תוספת משקל",
+          "en": "Added weight"
+        },
+        "value": {
+          "he": "חגורת משקולות עם המשקולת בין הירכיים, או אפוד; נרשם כפלוס ק״ג",
+          "en": "Dip belt with the weight between the thighs, or a vest; log as plus kg"
+        }
+      }
+    ]
+  },
+  "sources": [
+    "https://exrx.net/WeightExercises/LatissimusDorsi/BWPullup.html",
+    "https://www.nasm.org/resource-center/exercise-library/pull-up",
+    "https://pubmed.ncbi.nlm.nih.gov/26383875/",
+    "https://barbend.com/weighted-pull-up"
+  ]
+}

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Workout card colours (docs/V3-WORKOUT-UX.md §4.4). The card paints its own state colour and
+     sets every text to ws_on_card, so it reads the same in light and dark shades.
+     REST is sky blue (תכלת, 3.0.1): #7DD3F8 on the card, a deeper #2A9DDC for the LIVE chip on a light shade. -->
+<resources>
+    <color name="ws_accent">#2A9DDC</color>
+    <color name="ws_on_accent">#1C1716</color>
+    <color name="ws_track">#402A9DDC</color>
+    <!-- Ink on the painted card (contrast on #7DD3F8: ws_ink 10.6:1, ws_ink_secondary 8.2:1). The secondary is a cool
+         dark navy; on the LIVE accent #2A9DDC the chip text ws_on_accent is 5.9:1. -->
+    <color name="ws_ink">#1C1716</color>
+    <color name="ws_ink_secondary">#0F3047</color>
+    <color name="ws_ink_track">#331C1716</color>
+
+    <!-- v3 state colours -->
+    <color name="ws_go">#4CC779</color>
+    <color name="ws_go_bar">#2E9E5B</color>
+    <color name="ws_hold_bar">#7A7066</color>
+    <color name="ws_on_card">#1C1716</color>
+    <color name="ws_card_rest">#7DD3F8</color>
+    <color name="ws_card_go">#4CC779</color>
+    <color name="ws_card_hold">#EDE6D6</color>
+    <!-- Buttons on the card: the primary is ink with card-coloured text; the tonal ones ink at 12 %. -->
+    <color name="ws_btn_ink">#1C1716</color>
+    <color name="ws_btn_ink_pressed">#3D3431</color>
+    <color name="ws_btn_tonal">#1F1C1716</color>
+    <color name="ws_btn_tonal_pressed">#3D1C1716</color>
+    <color name="ws_ripple_on_ink">#40FFFFFF</color>
+    <color name="ws_ripple_on_card">#331C1716</color>
+</resources>

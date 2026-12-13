@@ -1,0 +1,156 @@
+{
+  "id": "plank",
+  "cues": [
+    {
+      "id": "elbows-under-shoulders",
+      "text": {
+        "he": "מרפקים בדיוק מתחת לכתפיים, אמות מקבילות",
+        "en": "Elbows directly under the shoulders, forearms parallel"
+      },
+      "detail": {
+        "he": "להניח את המרפקים על המזרן ממש מתחת למפרקי הכתפיים, כך שהזרועות אנכיות והאמות מכוונות קדימה. במנח הזה עצמות הידיים נושאות את פלג הגוף העליון כמו עמודים, והכתפיים לא מתאמצות. מרפקים רחוקים מדי לאחור, מתחת לחזה, מעמיסים על הכתפיים; מרפקים קדימה יותר מקשים מאוד את הפלאנק — זו התקדמות, לא נקודת ההתחלה. לבדוק מהצד במראה: הזרוע אנכית, בקו ישר מהכתף אל המרפק.",
+        "en": "Place the elbows on the mat right below the shoulder joints, so the upper arms are vertical and the forearms point forward. In this position the arm bones carry the upper body like pillars and the shoulders don't strain. Elbows too far back, under the chest, load the shoulders; elbows farther forward make the plank much harder — that's a progression, not the starting point. Check from the side in a mirror: the upper arm is straight up and down."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0,
+        "view": "side",
+        "highlight": [
+          "lShoulder",
+          "lElbow"
+        ]
+      }
+    },
+    {
+      "id": "straight-line",
+      "text": {
+        "he": "קו ישר אחד מהראש ועד העקבים",
+        "en": "One straight line from head to heels"
+      },
+      "detail": {
+        "he": "אוזניים, כתפיים, אגן, ברכיים וקרסוליים בקו אחד — האגן לא שוקע לרצפה ולא מורם לתקרה. אגן ששוקע תולה את משקל הגוף על הגב התחתון; אגן מורם מוציא את הבטן מהתרגיל. לדמיין מקל מטאטא שמונח לאורך הגב: הוא צריך לגעת בעורף, בגב העליון ובישבן. סרטון קצר מהצד הוא הדרך הכי קלה לבדוק.",
+        "en": "Ears, shoulders, hips, knees and ankles form one line — the hips neither sag toward the floor nor pike toward the ceiling. Sagging hips hang your body weight on the lower back; piked hips take the abs out of the exercise. Imagine a broomstick resting along your back: it should touch the back of the head, the upper back and the buttocks. A short video from the side is the easiest way to check."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.5,
+        "view": "side",
+        "highlight": [
+          "headPivot",
+          "pelvis",
+          "lAnkle"
+        ]
+      }
+    },
+    {
+      "id": "glutes-and-quads",
+      "text": {
+        "he": "לכווץ את הישבן וליישר חזק את הברכיים",
+        "en": "Squeeze the glutes and lock the knees straight"
+      },
+      "detail": {
+        "he": "לכווץ את הישבן ואת קדמת הירכיים, כאילו מנסים לדחוף את העקבים לאחור. ישבן מכווץ מחזיק את האגן במקום כך שהגב התחתון לא מתקשת, ורגליים ישרות ומתוחות הופכות את הגוף לגוש אחד. רוב האנשים חושבים רק על הבטן ומשאירים את הרגליים רפויות, ואז האגן צונח ברגע שמגיעה העייפות. מרגישים את כל הגוף עובד, לא רק את הבטן.",
+        "en": "Tighten your buttocks and the front of your thighs, as if trying to push your heels backward. Firm glutes hold the pelvis in place so the lower back doesn't arch, and straight, tight legs turn the body into one solid piece. Most people think only about the abs and leave the legs soft, which lets the hips drop as soon as fatigue sets in. You should feel the whole body working, not just the stomach."
+      }
+    },
+    {
+      "id": "ribs-down-tilt",
+      "text": {
+        "he": "צלעות למטה, להכניס מעט את האגן",
+        "en": "Ribs down, tuck the pelvis slightly"
+      },
+      "detail": {
+        "he": "לקרב בעדינות את הצלעות התחתונות לאגן ולהטות את האגן מעט לאחור, כאילו מושכים את אבזם החגורה לכיוון הסנטר. ההטיה הקטנה הזאת משטיחה את הגב התחתון ומכריחה את שרירי הבטן לעבוד קשה יותר — במחקר EMG ההטיה הזאת העלתה את הפעילות של שרירי הבטן האלכסוניים לעומת פלאנק רגיל. מרגישים מיד את הבטן התחתונה מתכווצת. לא להגזים עד גב עגול; מדובר בתנועה של כמה סנטימטרים.",
+        "en": "Gently bring the lower ribs toward the hips and tilt the pelvis slightly backward, as if pulling your belt buckle toward your chin. This small tilt flattens the lower back and makes the abdominal muscles work harder — in an EMG study the tilt raised oblique activity compared with a regular plank. You should feel the lower abs tighten right away. Don't overdo it into a rounded back; it's a movement of a few centimeters."
+      }
+    },
+    {
+      "id": "push-floor-away",
+      "text": {
+        "he": "להרחיק את הרצפה עם האמות",
+        "en": "Push the floor away with your forearms"
+      },
+      "detail": {
+        "he": "ללחוץ את האמות למזרן כך שהשכמות מתרחקות מעט זו מזו והגב העליון ״מתמלא״. בלי זה, הגב העליון שוקע בין השכמות והמשקל נתלה על מפרקי הכתפיים. לחשוב על הרחקת הרצפה בעוד סנטימטר אחד. האזור שבין השכמות צריך להרגיש מלא ויציב, לא שקוע.",
+        "en": "Press the forearms into the mat so the shoulder blades spread slightly and the upper back fills out. Without this, the upper back sags between the shoulder blades and your weight hangs on the shoulder joints. Think of pushing the floor one centimeter away from you. The area between the shoulder blades should feel full and firm, not hollow."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.5,
+        "view": "side",
+        "highlight": [
+          "upperBack",
+          "lShoulder"
+        ]
+      }
+    },
+    {
+      "id": "neutral-neck",
+      "text": {
+        "he": "צוואר ניטרלי, מבט לרצפה בין הידיים",
+        "en": "Neck neutral, eyes on the floor between your hands"
+      },
+      "detail": {
+        "he": "להשאיר את הראש בהמשך לעמוד השדרה — להסתכל לרצפה בין הידיים, לא למעלה למראה ולא אחורה לרגליים. הרמת הראש מעמיסה על הצוואר; הורדה שלו מעגלת את הגב העליון. לדמיין מוט ישר מהעורף ועד עצם הזנב. אם הצוואר מתעייף לפני הבטן — לבדוק את מנח הראש.",
+        "en": "Keep your head in line with your spine — look at the floor between your hands, not up at the mirror and not back at your feet. Lifting the head strains the neck; dropping it rounds the upper back. Imagine a straight rod from the back of your head to your tailbone. If your neck tires before your abs, check your head position."
+      }
+    },
+    {
+      "id": "keep-breathing",
+      "text": {
+        "he": "להמשיך לנשום: נשימות קצרות ורגועות, והבטן נשארת נעולה",
+        "en": "Keep breathing: short, calm breaths while the belly stays tight"
+      },
+      "detail": {
+        "he": "לא לעצור את הנשימה אף פעם. לנשום לאט, ולתת לאוויר להיכנס לצדדים ולגב של בית החזה בזמן שהבטן נשארת נעולה. עצירת נשימה מעלה את לחץ הדם וגורמת לוותר מוקדם יותר. היכולת לנשום ובו בזמן להישאר נעול היא בדיוק המיומנות שהפלאנק מאמן: גו יציב שלא תלוי בעצירת נשימה.",
+        "en": "Never hold your breath. Breathe slowly, letting the air move into the sides and back of the ribs while the belly stays tight. Holding your breath raises blood pressure and makes you quit sooner. Breathing while staying braced is exactly the skill the plank trains: a stiff trunk that doesn't depend on a held breath."
+      },
+      "diagram": {
+        "kind": "tempo",
+        "phases": [
+          {
+            "label": {
+              "he": "שאיפה",
+              "en": "Inhale"
+            },
+            "sec": 2
+          },
+          {
+            "label": {
+              "he": "נשיפה",
+              "en": "Exhale"
+            },
+            "sec": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "quality-over-time",
+      "text": {
+        "he": "לסיים כשהטכניקה נשברת — לא כשהשעון אומר",
+        "en": "End the set when the form breaks, not when the clock says"
+      },
+      "detail": {
+        "he": "ההחזקה נחשבת רק כל עוד המנח נכון. ברגע שהאגן שוקע, הגב מתקשת או שמתחילים לרעוד ולצאת מהמנח — הסט נגמר. 30–60 שניות של פלאנק מושלם שוות יותר משתי דקות של אגן צונח. כש־60 שניות קלות — להקשות (כיווץ מקסימלי של כל הגוף בסגנון RKC, מרפקים קדימה יותר או הרמת רגל אחת) במקום להחזיק יותר זמן.",
+        "en": "The hold only counts while the position is right. As soon as the hips sag, the back arches or you start shaking out of position, the set is over. 30–60 seconds of a perfect plank is worth more than two minutes of sagging. Once 60 seconds is easy, make it harder — squeeze everything as hard as you can (an RKC plank), move the elbows forward or lift one foot — instead of holding longer."
+      }
+    }
+  ],
+  "setupCard": {
+    "stance": {
+      "he": "רגליים ישרות, ברוחב האגן, על כריות כפות הרגליים כשהאצבעות מקופלות.",
+      "en": "Legs straight, feet hip width, on the balls of the feet with the toes tucked."
+    },
+    "position": {
+      "he": "פנים לרצפה על מזרן, על האמות: מרפקים מתחת לכתפיים, אמות מקבילות ומכוונות קדימה (או כפות ידיים נוגעות קלות זו בזו).",
+      "en": "Face down on a mat, on your forearms: elbows under the shoulders, forearms parallel and pointing forward (or hands lightly together)."
+    }
+  },
+  "sources": [
+    "https://acefitness.org/resources/everyone/exercise-library/32/front-plank/",
+    "https://pubmed.ncbi.nlm.nih.gov/25325773/",
+    "https://pubmed.ncbi.nlm.nih.gov/15085209/",
+    "https://www.columbiadoctors.org/health-library/multimedia/front-plank/"
+  ]
+}

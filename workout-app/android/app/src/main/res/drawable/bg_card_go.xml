@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Card field: GO (green, #4CC779), behind ink text. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/ws_card_go" />
+    <corners android:radius="16dp" />
+</shape>

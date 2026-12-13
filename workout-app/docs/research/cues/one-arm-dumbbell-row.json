@@ -1,0 +1,248 @@
+{
+  "id": "one-arm-dumbbell-row",
+  "cues": [
+    {
+      "id": "knee-hand-on-bench",
+      "text": {
+        "he": "ברך ויד על הספסל, יד התמיכה מתחת לכתף",
+        "en": "Knee and hand on the bench, support hand under the shoulder"
+      },
+      "detail": {
+        "he": "להניח על ספסל שטוח את הברך והיד של הצד שלא עובד (ברך ויד שמאל כשחותרים ביד ימין), ואת כף הרגל השנייה על הרצפה, מעט הצידה ולאחור. יד התמיכה ישרה וכף היד מתחת לכתף או מעט לפניה, כך שהזרוע משמשת עמוד שמחזיק את פלג הגוף העליון. הבסיס של שלוש נקודות מוריד עומס מהגב התחתון ומאפשר להתרכז רק ביד שמושכת. התחושה היא של יציבות מלאה: אפשר להזיז את היד העובדת בלי שהגו יזוז בכלל. כשכף היד רחוקה מדי קדימה או שהמרפק שלה רפוי, הגו צונח או מתחיל להסתובב בכל חזרה.",
+        "en": "Put the knee and hand of the non-working side on a flat bench (left knee and left hand when rowing with the right arm), and the other foot on the floor, a little out to the side and back. The support arm is straight with the hand under the shoulder or just ahead of it, so it works like a pillar holding up your upper body. This three-point base takes load off the lower back and lets you focus only on the pulling arm. It should feel completely stable: you can move the working arm without the torso moving at all. When the support hand is too far forward or its elbow goes soft, the torso sags or starts to twist with every rep."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.92,
+        "view": "three-quarter",
+        "highlight": [
+          "lShoulder",
+          "lWrist",
+          "lKnee"
+        ]
+      }
+    },
+    {
+      "id": "flat-back-square",
+      "text": {
+        "he": "גב ישר, אגן וכתפיים ישרים ומקבילים לרצפה",
+        "en": "Flat back, hips and shoulders level and square to the floor"
+      },
+      "detail": {
+        "he": "הגב ישר מעצם הזנב ועד הראש וקרוב למקביל לרצפה, כשצד הראש מעט גבוה יותר. שני צדי האגן ושתי הכתפיים באותו גובה — כמו שולחן שאפשר להניח עליו כוס מים. כך עמוד השדרה נשאר במצב ניטרלי ובטוח, ושרירי הגב, ולא סיבוב של הגו, מזיזים את המשקל. לבדוק במראה או בסרטון: הקו בין הכתפיים נשאר ישר גם בשיא המשיכה. הטעות הנפוצה היא לתת לכתף ולאגן של הצד העובד לעלות יחד עם המשקולת.",
+        "en": "Your back is straight from the tailbone to the head and close to parallel with the floor, with the head end slightly higher. Both hips and both shoulders are level, like a table top you could put a glass of water on. This keeps the spine in a safe, neutral position and makes the back muscles, not a twist of the trunk, move the weight. Check in a mirror or a video: the line across your shoulders stays level even at the top of the rep. The typical mistake is letting the working-side shoulder and hip rise with the dumbbell."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.32,
+        "view": "back",
+        "highlight": [
+          "lShoulder",
+          "rShoulder",
+          "lHip",
+          "rHip"
+        ],
+        "overlays": [
+          {
+            "type": "level",
+            "at": "shoulder"
+          },
+          {
+            "type": "level",
+            "at": "hip"
+          }
+        ]
+      }
+    },
+    {
+      "id": "neutral-neck",
+      "text": {
+        "he": "צוואר ארוך, מבט לרצפה מעט לפני הראש",
+        "en": "Long neck, eyes on the floor slightly ahead of your head"
+      },
+      "detail": {
+        "he": "לשמור על הראש בהמשך לעמוד השדרה ולהסתכל על נקודה ברצפה, כחצי מטר לפני הראש. הרמת הראש כדי להסתכל במראה מקפלת את הצוואר לאחור; הורדה שלו גורמת לגב העליון להתעגל. צוואר ניטרלי עוזר לכל עמוד השדרה להישאר ישר ומוריד מתח מהצוואר ומהחלק העליון של הכתפיים. לדמיין כדור טניס שמוחזק בעדינות מתחת לסנטר — לא למעוך אותו ולא להפיל אותו.",
+        "en": "Keep your head in line with your spine and look at a spot on the floor about half a meter ahead of your head. Lifting the head to watch yourself in the mirror folds the neck back; dropping it lets the upper back round. A neutral neck helps the whole spine stay straight and keeps tension out of the neck and the top of the shoulders. Imagine holding a tennis ball lightly under your chin — not crushing it and not dropping it."
+      }
+    },
+    {
+      "id": "hang-and-stretch",
+      "text": {
+        "he": "להתחיל כל חזרה מיד ישרה ומתיחה מלאה מתחת לבית השחי",
+        "en": "Start every rep from a straight arm and a full stretch under the armpit"
+      },
+      "detail": {
+        "he": "בתחתית, לתת ליד להיתלות ישרה ולשכמה לגלוש מטה לכיוון הרצפה, עד שמרגישים מתיחה מתחת לבית השחי ולאורך צד הגב. כאן הרחב הגבי במצב הארוך ביותר שלו, ועבודה דרך המתיחה קשורה לצמיחת שריר טובה יותר. רק השכמה זזה — הגו לא צונח ולא מסתובב. להחזיק את המתיחה כשנייה, כך שהמשיכה הבאה מתחילה בלי תנופה. הטעות הנפוצה היא לעצור כל חזרה כשהמרפק עדיין כפוף.",
+        "en": "At the bottom, let the arm hang straight and let the shoulder blade glide down toward the floor until you feel a stretch under the armpit and along the side of your back. This is where the lats are at their longest, and training through the stretch is linked to better muscle growth. Only the shoulder blade moves — the torso doesn't drop or turn. Hold the stretch for about a second so the next pull starts without momentum. The common mistake is ending every rep with the elbow still bent."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.92,
+        "view": "side",
+        "highlight": [
+          "rShoulder"
+        ],
+        "overlays": [
+          {
+            "type": "arrow",
+            "joint": "rShoulder",
+            "dir": "down"
+          }
+        ]
+      }
+    },
+    {
+      "id": "elbow-to-hip",
+      "text": {
+        "he": "להוביל את המרפק למעלה ולאחור, לכיוון הכיס האחורי",
+        "en": "Drive the elbow up and back toward your hip pocket"
+      },
+      "detail": {
+        "he": "לחשוב על הזזת המרפק, לא המשקולת: המרפק נע למעלה ולאחור לאורך הגוף, לכיוון הכיס האחורי של המכנסיים. הרחב הגבי מתחבר מהזרוע ועד הגב התחתון והאגן, ולכן משיכה לכיוון האגן מיישרת את היד בכיוון שלו ונותנת לו לעשות את רוב העבודה. המשקולת עוברת בקשת קלה לאחור — לא בקו ישר למעלה אל החזה. התחושה צריכה להיות בצד הגב, מתחת לבית השחי. אם מרגישים בעיקר בין הצוואר לכתף, המשיכה גבוהה מדי.",
+        "en": "Think about moving the elbow, not the dumbbell: the elbow travels up and back along your side, toward the back pocket of your pants. The lats run from the upper arm down to the lower back and pelvis, so pulling toward the hip lines the arm up with them and lets them do most of the work. The dumbbell follows a slight arc backward, not a straight line up to the chest. You should feel it in the side of your back, under the armpit. If you feel it mostly between the neck and the shoulder, you're pulling too high."
+      },
+      "diagram": {
+        "kind": "path",
+        "shape": "arc",
+        "label": {
+          "he": "קשת קלה למעלה ולאחור, לכיוון האגן",
+          "en": "A slight arc up and back toward the hip"
+        }
+      }
+    },
+    {
+      "id": "elbow-close",
+      "text": {
+        "he": "מרפק קרוב לצלעות, לא פתוח לצד",
+        "en": "Elbow close to the ribs, not flared out to the side"
+      },
+      "detail": {
+        "he": "לתת לזרוע לעבור צמוד לצד הגוף, עם רווח קטן — בערך אגרוף — בין המרפק לצלעות. מרפק צמוד משאיר את העבודה ברחב הגבי; מרפק שנפתח לצד, כמו באות T, מעביר אותה לגב העליון ולכתף האחורית. שתי הגרסאות הן תרגילים לגיטימיים, אבל החתירה הזאת מכוונת לרחב הגבי, אז נשארים צמודים. בשיא התנועה המרפק נמצא ליד הצלעות, לא מעל הספסל.",
+        "en": "Let the upper arm brush past your side, with only a small gap — about a fist — between the elbow and the ribs. A tucked elbow keeps the work on the lats; an elbow flared out to the side, like a T, shifts it to the upper back and rear shoulder. Both are real exercises, but this row is aimed at the lats, so stay tucked. At the top, the elbow sits beside the ribs, not out over the bench."
+      }
+    },
+    {
+      "id": "hand-is-hook",
+      "text": {
+        "he": "היד היא וו: אמה אנכית ושורש כף יד ישר",
+        "en": "The hand is a hook: forearm vertical, wrist straight"
+      },
+      "detail": {
+        "he": "לאחוז במשקולת בחוזקה אבל בלי למעוך אותה, ולתת לאמה להישאר תלויה בערך אנכית לאורך כל המשיכה. כשהאמה אנכית, כף היד היא רק וו שמחבר את המשקולת למרפק, והגב עושה את רוב המשיכה במקום שהיד הקדמית ״תכופף״ את המשקל למעלה. שורש כף היד ישר — לא מקופל פנימה ולא מכופף לאחור. בדיקה למעלה: המשקולת נמצאת ממש מתחת למרפק, לא לפניו. אחיזה מעוכה ושורש כף יד מקופל הם בדרך כלל סימן שהיד לקחה פיקוד.",
+        "en": "Hold the dumbbell firmly without crushing it, and let the forearm hang roughly vertical through the whole pull. With the forearm vertical, the hand is just a hook connecting the dumbbell to the elbow, so the back does most of the pulling instead of the biceps curling the weight up. Keep the wrist straight — not curled in and not bent back. Check at the top: the dumbbell is right under the elbow, not in front of it. A white-knuckle grip and a curled wrist usually mean the arm has taken over."
+      },
+      "diagram": {
+        "kind": "pose",
+        "phase": 0.32,
+        "view": "side",
+        "highlight": [
+          "rElbow",
+          "rWrist"
+        ]
+      }
+    },
+    {
+      "id": "no-twist",
+      "text": {
+        "he": "לא לסובב את הגו כדי להרים את המשקולת",
+        "en": "Don't twist the torso open to lift the weight"
+      },
+      "detail": {
+        "he": "במהלך המשיכה החזה ממשיך להיות מופנה לרצפה; רק הכתף והמרפק זזים. סיבוב של הגו מאפשר להרים את המשקולת גבוה יותר, אבל הוא מוציא את שרירי הגב מהעבודה ומעמיס עומס סיבובי על הגב התחתון. סיבוב קטן של כמה מעלות הוא טבעי — סיבוב בולט של הכתפיים לא. אם צריך להסתובב כדי לסיים חזרה, המשקולת כבדה מדי: לרדת במשקל ולעבוד בטווח מלא.",
+        "en": "As you pull, the chest keeps facing the floor; only the shoulder and the elbow move. Twisting the trunk open lets the dumbbell come higher, but it switches the back muscles off and puts a twisting load on the lower back. A few degrees of turn is natural; a visible rotation of the shoulders is not. If you have to twist to finish a rep, the dumbbell is too heavy — go lighter and own the full range."
+      }
+    },
+    {
+      "id": "pause-and-lower",
+      "text": {
+        "he": "לעצור שנייה למעלה, ואז להוריד לאט — כשתי שניות",
+        "en": "Pause a second at the top, then lower in about two seconds"
+      },
+      "detail": {
+        "he": "למשוך למעלה תוך כשנייה, להחזיק למעלה שנייה כשהשכמה צמודה לכיוון עמוד השדרה, ואז להוריד לאט, במשך כשתי שניות, עד המתיחה המלאה. העצירה מוכיחה שהמשקל בשליטה ולא ״נזרק״ למעלה, וההורדה האיטית משאירה את הגב במתח זמן רב יותר. לנשוף במשיכה ולשאוף בהורדה, כשהבטן נשארת נעולה. אם אי אפשר לעצור למעלה, המשקל כבד מדי.",
+        "en": "Pull up in about a second, hold the top for a second with the shoulder blade drawn toward the spine, then lower slowly over about two seconds back to the full stretch. The pause proves you controlled the weight rather than threw it, and the slow lowering keeps the back under tension for longer. Exhale as you pull and inhale as you lower, keeping the belly braced. If you can't pause at the top, the weight is too heavy."
+      },
+      "diagram": {
+        "kind": "tempo",
+        "phases": [
+          {
+            "label": {
+              "he": "משיכה",
+              "en": "Pull"
+            },
+            "sec": 1
+          },
+          {
+            "label": {
+              "he": "החזקה",
+              "en": "Hold"
+            },
+            "sec": 1
+          },
+          {
+            "label": {
+              "he": "הורדה",
+              "en": "Lower"
+            },
+            "sec": 2
+          },
+          {
+            "label": {
+              "he": "מתיחה",
+              "en": "Stretch"
+            },
+            "sec": 1
+          }
+        ]
+      }
+    }
+  ],
+  "setupCard": {
+    "stance": {
+      "he": "חתירה ביד ימין: ברך ויד שמאל על הספסל, כף רגל ימין על הרצפה מעט הצידה ואחורה, ברך רכה. ביד שמאל — הפוך.",
+      "en": "Rowing with the right arm: left knee and left hand on the bench, right foot on the floor a little out to the side and back, knee soft. Mirror it for the left arm."
+    },
+    "position": {
+      "he": "לצד ספסל שטוח, הגו קרוב למקביל לרצפה. יד התמיכה ישרה, מתחת לכתף או מעט לפניה. המשקולת תלויה ישר מתחת לכתף העובדת.",
+      "en": "Beside a flat bench, torso close to parallel to the floor. Support arm straight, hand under the shoulder or just ahead of it. The dumbbell hangs straight under the working shoulder."
+    },
+    "machine": [
+      {
+        "label": {
+          "he": "ספסל",
+          "en": "Bench"
+        },
+        "value": {
+          "he": "שטוח (0°), גובה רגיל (כ־45 ס״מ)",
+          "en": "Flat (0°), standard height (~45 cm)"
+        }
+      },
+      {
+        "label": {
+          "he": "ברך על הספסל",
+          "en": "Knee on the bench"
+        },
+        "value": {
+          "he": "מתחת לאגן, השוק שטוחה על הריפוד",
+          "en": "Under the hip, shin flat on the pad"
+        }
+      },
+      {
+        "label": {
+          "he": "אחיזה",
+          "en": "Grip"
+        },
+        "value": {
+          "he": "ניטרלית — כף היד פונה פנימה, הידית מקבילה לספסל",
+          "en": "Neutral — palm facing in, handle parallel to the bench"
+        }
+      }
+    ]
+  },
+  "sources": [
+    "https://www.nsca.com/education/videos/exercise-technique-bent-over-rowsingle-arm/",
+    "https://acefitness.org/acefit/exercise-library-details/3/126",
+    "https://barbend.com/dumbbell-row/",
+    "https://experiencelife.lifetime.life/article/break-it-down-the-bent-over-row/"
+  ]
+}
