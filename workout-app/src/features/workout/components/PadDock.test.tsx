@@ -40,6 +40,8 @@ beforeAll(() => {
       observe() {}
       disconnect() {}
     }
+  // jsdom has no CSS.escape (the pad finds the edited cell with it).
+  if (!globalThis.CSS?.escape) (globalThis as { CSS?: unknown }).CSS = { ...globalThis.CSS, escape: (s: string) => s.replace(/["\\]/g, '\\$&') }
   setLocale('en')
 })
 
@@ -100,6 +102,26 @@ describe('PadDock action key', () => {
     await mount({ onLog })
     await press(t.padLog)
     expect(onLog).toHaveBeenCalledWith({ reps: 10 })
+  })
+
+  it('hands focus back to the edited cell before the pad closes', async () => {
+    const row = document.createElement('div')
+    row.setAttribute('data-set-id', SET.id)
+    const cell = document.createElement('button')
+    cell.setAttribute('data-field', 'reps')
+    row.appendChild(cell)
+    document.body.appendChild(row)
+    try {
+      let focusedAtLog: Element | null = null
+      await mount({ onLog: () => (focusedAtLog = document.activeElement) })
+      // The pad took focus when it opened.
+      expect(host!.contains(document.activeElement)).toBe(true)
+      await press(t.padLog)
+      expect(focusedAtLog).toBe(cell)
+      expect(document.activeElement).toBe(cell)
+    } finally {
+      row.remove()
+    }
   })
 
   it('without onLog (the weight field, a ticked set) the key stays "Next"', async () => {

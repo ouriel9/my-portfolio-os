@@ -231,6 +231,10 @@ export function PadDock(props: PadDockProps) {
     ? () => {
         const v = parseDecimal(draft)
         const n = v == null ? null : Math.round(v)
+        // The tick closes the pad: hand focus back to the edited cell first (as Done does), or it
+        // is lost with the key that held it.
+        const a = document.activeElement
+        if (!a || a === document.body || root?.contains(a)) cellOf(set.id, field)?.focus({ preventScroll: true })
         onLog(field === 'reps' ? { reps: n } : field === 'duration' ? { durationSec: n } : {})
       }
     : null
