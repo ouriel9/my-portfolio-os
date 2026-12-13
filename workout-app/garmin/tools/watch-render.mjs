@@ -7,10 +7,19 @@
 // seconds instead of minutes.
 //
 //   node workout-app/garmin/tools/watch-render.mjs [--device epix2pro51mm] [--lang en,he]
-//        [--steps 20-working,21] [--out DIR]
+//        [--steps 20-working,21] [--out DIR] [--log]
 //
 // Writes <out>/<lang>-<step>.png for every step (or those named, by name or number prefix) and
-// <out>/contact-<lang>.png. Default out: %TEMP%/spotter-watch-render.
+// <out>/contact-<lang>.png. Default out: %TEMP%/spotter-watch-render. --log prints what the app
+// printed (System.println).
+//
+// The box check (spec §10.0) writes <out>/check-<lang>.txt (every box: <out>/boxes-<lang>.json)
+// and prints its count: every text's
+// ink box that comes within 12 px of a round screen's rim, and every two boxes (texts, filled
+// rounded rectangles: the menu's pill, the menu sign's bars, the brand bar) that share columns and
+// are less than 6 / 5 / 4 px apart (454 / 416 / 390) or overlap.
+// The ink is the stand-in fonts' (Noto Sans Hebrew is wider than the watch's Hebrew), so it is a
+// guide with a margin, not the device.
 //
 // The device's size, shape and font table are read from the SDK's Device_Reference page
 // (%APPDATA%/Garmin/ConnectIQ/Sdks/<newest>/doc/docs/Device_Reference/<device>.html; CIQ_SDK
@@ -37,8 +46,12 @@ const ORDER = ['FONT_XTINY', 'FONT_TINY', 'FONT_SMALL', 'FONT_MEDIUM', 'FONT_LAR
 const RC_URL = 'https://raw.githubusercontent.com/google/fonts/main/ofl/robotocondensed/RobotoCondensed%5Bwght%5D.ttf'
 
 function args(argv) {
-  const o = { device: 'epix2pro51mm', lang: ['en', 'he'], steps: null, out: join(tmpdir(), 'spotter-watch-render') }
+  const o = { device: 'epix2pro51mm', lang: ['en', 'he'], steps: null, out: join(tmpdir(), 'spotter-watch-render'), log: false }
   for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === '--log') {
+      o.log = true
+      continue
+    }
     const [k, v] = argv[i].includes('=') ? argv[i].split(/=(.*)/s) : [argv[i], argv[++i]]
     if (v == null) throw new Error(`watch-render: ${k} needs a value`)
     if (k === '--device') o.device = v
@@ -93,6 +106,41 @@ export function readDevice(device) {
     if (Number.isNaN(f.digits)) throw new Error(`watch-render: no digit height in the name of ${f.sym}`)
   }
   return d
+}
+
+const RIM = 12
+
+/**
+ * What the box check finds on one shot: texts within RIM px of a round screen's rim, and boxes
+ * that share columns with less than `gap` px between them (a text inside a rectangle is its label).
+ */
+export function checkBoxes(boxes, w, h, round) {
+  const out = []
+  const gap = w >= 450 ? 6 : w >= 410 ? 5 : 4
+  const q = (b) => (b.k === 'rect' ? `rect@${Math.round(b.x0)},${Math.round(b.y0)}` : JSON.stringify(b.t))
+  if (round) {
+    const cx = w / 2
+    const cy = h / 2
+    for (const b of boxes) {
+      if (b.k !== 'text') continue
+      const far = Math.max(...[[b.x0, b.y0], [b.x1, b.y0], [b.x0, b.y1], [b.x1, b.y1]].map(([x, y]) => Math.hypot(x - cx, y - cy)))
+      const room = Math.round(w / 2 - far)
+      if (room < RIM) out.push(`rim ${room}px ${q(b)} (${b.f})`)
+    }
+  }
+  const inside = (a, p) => a.x0 >= p.x0 - 1 && a.x1 <= p.x1 + 1 && a.y0 >= p.y0 - 1 && a.y1 <= p.y1 + 1
+  for (let i = 0; i < boxes.length; i++) {
+    for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i]
+      const b = boxes[j]
+      if (a.k === 'rect' && b.k === 'rect') continue
+      if ((a.k === 'rect' && inside(b, a)) || (b.k === 'rect' && inside(a, b))) continue
+      const xo = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)
+      const yg = Math.max(a.y0, b.y0) - Math.min(a.y1, b.y1)
+      if (xo > 0 && yg < gap) out.push(`${yg < 0 ? 'overlap' : `gap ${yg}px`} ${q(a)} / ${q(b)}`)
+    }
+  }
+  return out
 }
 
 /** Roboto Condensed and Noto Sans Hebrew, as base64. */
@@ -189,10 +237,18 @@ async function main() {
       const t = Date.now()
       const cfg = { w: device.w, h: device.h, round: device.shape === 'round', fonts: device.fonts, strings: strings(lang), phDone, capture: o.steps }
       const r = await page.evaluate((c) => window.watchRender(c), cfg)
-      for (const s of r.shots) writeFileSync(join(o.out, `${lang}-${s.name}.png`), Buffer.from(s.url.split(',')[1], 'base64'))
+      const report = []
+      for (const s of r.shots) {
+        writeFileSync(join(o.out, `${lang}-${s.name}.png`), Buffer.from(s.url.split(',')[1], 'base64'))
+        if (s.name === '00-cal') continue
+        for (const line of checkBoxes(s.boxes, device.w, device.h, device.shape === 'round')) report.push(`${s.name}: ${line}`)
+      }
+      writeFileSync(join(o.out, `check-${lang}.txt`), report.map((l) => `${l}\n`).join(''))
+      writeFileSync(join(o.out, `boxes-${lang}.json`), JSON.stringify(Object.fromEntries(r.shots.map((s) => [s.name, s.boxes]))))
+      if (o.log) for (const line of r.log) console.log(line)
       if (r.contact) writeFileSync(join(o.out, `contact-${lang}.png`), Buffer.from(r.contact.split(',')[1], 'base64'))
       if (o.steps && r.shots.length === 0) throw new Error(`watch-render: no step matches ${o.steps.join(',')}`)
-      console.log(`watch-render: ${lang} ${device.device} ${device.w}x${device.h}: ${r.shots.length} shots in ${((Date.now() - t) / 1000).toFixed(1)} s`)
+      console.log(`watch-render: ${lang} ${device.device} ${device.w}x${device.h}: ${r.shots.length} shots in ${((Date.now() - t) / 1000).toFixed(1)} s, box check ${report.length}`)
     }
     console.log(`watch-render: ${o.out} (${((Date.now() - started) / 1000).toFixed(1)} s)`)
   } finally {

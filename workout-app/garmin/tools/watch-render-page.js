@@ -52,7 +52,7 @@
   /** Graphics.Dc on a 2D context. A call it does not have fails as a TypeError. */
   class Dc {
     constructor(ctx, w, h, fonts) {
-      Object.assign(this, { ctx, w, h, fonts, fg: 0xffffff, bg: 0, pen: 1, clipped: false })
+      Object.assign(this, { ctx, w, h, fonts, fg: 0xffffff, bg: 0, pen: 1, clipped: false, boxes: [] })
     }
     font(f) {
       const m = this.fonts[f]
@@ -87,6 +87,7 @@
     }
     fillRoundedRectangle(x, y, w, h, r) {
       if (this.fg === -1) return
+      this.boxes.push({ k: 'rect', x0: x, y0: y, x1: x + w, y1: y + h })
       this.fill(this.fg)
       this.ctx.beginPath()
       this.ctx.roundRect(x, y, w, h, Math.max(0, Math.min(r, w / 2, h / 2)))
@@ -172,6 +173,13 @@
       this.ctx.textAlign = 'left'
       this.ctx.textBaseline = 'alphabetic'
       this.ctx.fillText(s, left, top + m.ascent)
+      // The ink box, for the box check of watch-render.mjs (--check).
+      const ink = this.ctx.measureText(s)
+      const base = top + m.ascent
+      if (s.trim()) {
+        this.boxes.push({ k: 'text', t: s, f: m.sym, x0: Math.round(left - ink.actualBoundingBoxLeft), x1: Math.round(left + ink.actualBoundingBoxRight),
+          y0: Math.round(base - ink.actualBoundingBoxAscent), y1: Math.round(base + ink.actualBoundingBoxDescent) })
+      }
     }
   }
 
@@ -316,6 +324,7 @@
     const want = (name) => !cfg.capture || cfg.capture.some((c) => name === c || name.startsWith(`${c}-`))
     const draw = () => {
       env.dirty = false
+      dc.boxes = []
       run('onUpdate', () => top().onUpdate(dc))
       dc.clearClip()
     }
@@ -347,12 +356,12 @@
       run('timer', e.cb)
       if (env.dirty && !env.exited) draw()
       if (env.shot) {
-        if (want(env.shot)) shots.push({ name: env.shot, canvas: grab() })
+        if (want(env.shot)) shots.push({ name: env.shot, canvas: grab(), boxes: dc.boxes })
         env.shot = null
       }
       if (env.now - T0 > 3_600_000) throw new Error('watch-render: the gallery ran an hour without ending')
     }
-    return { shots: shots.map(({ name, canvas: c }) => ({ name, url: c.toDataURL('image/png') })), contact: contact(shots, cfg), log: env.log }
+    return { shots: shots.map(({ name, canvas: c, boxes }) => ({ name, url: c.toDataURL('image/png'), boxes })), contact: contact(shots, cfg), log: env.log }
   }
 
   /** Every shot but the calibration one, half size, named, 8 to a row. */
