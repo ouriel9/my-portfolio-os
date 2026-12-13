@@ -305,7 +305,8 @@ monkeyc -d epix2pro51mm -f monkey.jungle -o spotter.prg -y /path/to/developer_ke
 
 ## Tennis on the watch (D40–D44)
 
-The watch keeps the score and records the match itself (D40). From idle, START (or a tap) opens
+The watch keeps the score and records the match itself (D40). From idle, START (not a tap: a stray
+tap on the wrist must not start a match) opens
 "▶ טניס" / "Tennis": who serves first (UP me, DOWN the opponent; START for the format). A match
 left on RESTORE with "later" stays stored, and START brings RESTORE back instead (a new match
 would overwrite it). On the UPDATE screen START only asks the phone again; Tennis is in the idle

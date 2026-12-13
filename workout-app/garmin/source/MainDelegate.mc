@@ -5,9 +5,9 @@ import Toybox.WatchUi;
 // The buttons of the workout screen (V3-WORKOUT-UX §2.8, D38) and of the drawn menu, confirm
 // and key map on top of it (watch redesign spec §4.4, §5, §6; Menus.mc: Modal).
 //
-// Outside a modal every press goes to Session as before: START (and a tap) is START, a short
-// BACK is LAP, UP and DOWN are reps, and the menu opens on hold UP, hold BACK or touch and
-// hold. The menu is the drawn one: this delegate times the UP and BACK holds itself and opens
+// Outside a modal every press goes to Session as before: START (and a tap, but not on the idle
+// screen) is START, a short BACK is LAP, UP and DOWN are reps, and the menu opens on hold UP,
+// hold BACK or touch and hold. The menu is the drawn one: this delegate times the UP and BACK holds itself and opens
 // it on the release (a hold Session never sees released, so Session's own system menu never
 // opens), and START on DONE opens the drawn End confirm.
 //
@@ -72,8 +72,11 @@ class MainDelegate extends WatchUi.BehaviorDelegate {
         return true;
     }
 
+    // A tap is START too, except on the idle screen with a current phone: there START opens
+    // tennis, and a stray tap on the right wrist must not (only the button opens it). On the
+    // update screen a tap still means "Try again".
     function onTap(click as WatchUi.ClickEvent) as Boolean {
-        return Modal.isOpen();
+        return Modal.isOpen() || (!_s.isActive() && _s.proto == Proto.OK);
     }
 
     function onRelease(click as WatchUi.ClickEvent) as Boolean {
