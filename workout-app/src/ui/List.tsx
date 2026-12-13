@@ -36,11 +36,13 @@ export interface ListGroupProps {
   action?: ReactNode
   /** Dividers start after the leading icon column (default true). */
   insetDividers?: boolean
+  /** No hairlines above and below the group (inside a Collapsible panel, whose row draws them). */
+  bare?: boolean
   className?: string
   children: ReactNode
 }
 
-export function ListGroup({ title, footer, action, insetDividers = true, className, children }: ListGroupProps) {
+export function ListGroup({ title, footer, action, insetDividers = true, bare, className, children }: ListGroupProps) {
   const id = useId()
   return (
     <section data-list-group="" aria-labelledby={title ? id : undefined} className={cn('flex flex-col', className)}>
@@ -55,7 +57,7 @@ export function ListGroup({ title, footer, action, insetDividers = true, classNa
         </div>
       )}
       <GroupCtx.Provider value={{ inset: insetDividers }}>
-        <ul role="list" className="flex flex-col border-y border-line">
+        <ul role="list" className={cn('flex flex-col', !bare && 'border-y border-line')}>
           {children}
         </ul>
       </GroupCtx.Provider>

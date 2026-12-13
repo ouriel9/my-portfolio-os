@@ -16,6 +16,7 @@ export { NumberPad, NumberPadDisplay, type NumberPadProps, type NumberPadDisplay
 export { ListGroup, ListRow, type ListGroupProps, type ListRowProps } from './List'
 export { PageHeader, type PageHeaderProps } from './PageHeader'
 export { Section, type SectionProps } from './Section'
+export { Collapsible, CollapsibleGroup, type CollapsibleProps } from './Collapsible'
 export { DayTag, dayTone, dayColorVar, type DayTagProps, type DayTone } from './DayTag'
 export { SetKindBadge, type SetKindBadgeProps } from './SetKindBadge'
 export { PRMark, type PRMarkProps } from './PRMark'
