@@ -306,7 +306,10 @@ monkeyc -d epix2pro51mm -f monkey.jungle -o spotter.prg -y /path/to/developer_ke
 ## Tennis on the watch (D40–D44)
 
 The watch keeps the score and records the match itself (D40). From idle, START (or a tap) opens
-"▶ טניס" / "Tennis": the format, then who serves first (UP me, DOWN the opponent).
+"▶ טניס" / "Tennis": who serves first (UP me, DOWN the opponent; START for the format). A match
+left on RESTORE with "later" stays stored, and START brings RESTORE back instead (a new match
+would overwrite it). On the UPDATE screen START only asks the phone again; Tennis is in the idle
+menu there.
 
 **Keys while playing** (left wrist, the default; the format row "watch wrist" mirrors them):
 
@@ -321,39 +324,45 @@ Points score on key-down, one per press, with no hold. START and BACK pressed to
 0.15 s change nothing (the wrist-bend guard). Touch is ignored. Every press buzzes in its own
 pattern (me, opponent, game, set, undo). At match point the result screen comes by itself; START
 saves. The menu (back to the match, switch server, pause, the key map, end the match, delete the
-match) and its confirms are drawn in the watch's own style: the "?" is a token and BACK cancels. Phone workout buzzes are muted while tennis
-is on the screen.
+match) and its confirms are drawn in the watch's own style: the "?" is a token and BACK cancels;
+a START within 0.5 s of a confirm opening is ignored (a double press never deletes). The log
+holds 960 entries (64 packed numbers, the phone's limit): a point past that is refused with the
+"nope" buzz, and the match can still be ended and saved. Phone workout buzzes are muted while
+tennis is on the screen.
 
 **Recording.** Tennis activity (generic sport if the watch refuses Tennis), name "Spotter Tennis",
 one lap per set. Developer fields: lap 20–23 `games_me`, `games_opp`, `tb_me`, `tb_opp`; session
-30–36 `sets_me`, `sets_opp`, `result` (0 lost, 1 won, 2 unfinished), `points_me`, `points_opp`,
+30–36 `sets_me`, `sets_opp`, `result` (0 unfinished, 1 won, 2 lost), `points_me`, `points_opp`,
 `match_id` (the epoch seconds in the id), `format` (`sets + 10·ad + 100·tb + 1000·mtb +
 10000·dbl + 100000·first`). Starting a match closes a phone workout's recording first (what was
 recorded is kept); while a match records, a phone recording is refused with `rec failed
 err:"busy"`.
 
 **Parts.** An app exit, a lock or a crash ends a part; the next start shows RESTORE ("continue",
-"end and save", "delete"). Continue starts part `g + 1`. At most 8 parts, each at most 12 h (a
+"end and save", "delete"). Continue starts part `g + 1` and the match's next revision (`v + 1`). At most 8 parts, each at most 12 h (a
 part is saved at 12 h), and the match spans at most 7 days, so continue is offered only while a
-full part still fits. A part cut by a crash is listed with `saved = 0`.
+full part still fits. A part cut by a crash is listed with `saved = 0`. `tnLive` also keeps the
+earlier parts' kcal and heart-rate sample sums (`hr`), so the summary covers every part.
 
 **The summary (watch → phone, as sent):**
 
 ```
 {t:"tennis", p:1, ws, t0, m:"tw<epoch s>", v, st:"end",
- a, b,            start / end, epoch s (b − a ≤ 12 h per part)
+ a, b,            start / end, epoch s (each part ≤ 12 h, the match ≤ 7 days)
  du,              moving seconds (pauses out)
  f:[sets, ad, tb, mtb, first, dbl],
  g:[[gm, go, tbm, tbo, kind], …],   kind 0 games, 1 7-6 tiebreak, 2 match tiebreak, 3 unfinished
- r,               0 lost, 1 won, 2 unfinished
+ r,               0 unfinished, 1 won, 2 lost
  pw:[me, opp],    points won
  pl:[…], pn,      the point log, base 4 (0 me, 1 opp, 2 server switch), 15 codes per number
  ps:[[start, end, g, saved], …],    up to 8 parts
  pz:[[a, b], …],  pauses
- kc, ha, hm}      kcal, average and maximum heart rate (Activity info at the end)
+ kc, ha, hm}      kcal of every part; heart rate: Garmin's for one part, else the samples
+                  of every part; each left out when unknown (never 0)
 ```
 
-- Kept in `tnPend` (up to 10, survives restarts). Sent in rounds: one summary every 1.5 s, a round
+- Kept in `tnPend` (up to 10, survives restarts); the match leaves `tnLive` only once `tnPend`
+  holds its summary, so a storage write that fails keeps the match for RESTORE. Sent in rounds: one summary every 1.5 s, a round
   every 30 s (every 10 min after 20 rounds); a phone message starts a round at once, at most every
   10 s.
 - The phone answers with a state carrying `tk:[mid, v, hg, hn]` (for 10 min). The watch drops
@@ -369,7 +378,8 @@ full part still fits. A part cut by a crash is listed with `saved = 0`.
 **Tests.** `node garmin/tools/check.mjs` runs `tennis.test.mjs` (engine, fuzz),
 `tennis-map.test.mjs` (keys) and `tennis-run.test.mjs` (the app in the Node harness with the real
 Recorder over stand-ins: golden run, undo, restart and parts, phone absent, touch, exit, corrupt
-restore, recorder guards). Screens: the gallery steps `67-tn-setup` to `91-tn-saved-score`, e.g. `node
+restore, recorder guards, "later", the UPDATE screen, storage full, the log cap, kcal over parts,
+the confirm guard). Screens: the gallery steps `67-tn-setup` to `91-tn-saved-score`, e.g. `node
 garmin/tools/watch-render.mjs --steps 67,68,69 --lang he,en --device epix2pro47mm` (51mm, 47mm, 42mm).
 
 ### Device checks for tennis (epix Pro)
