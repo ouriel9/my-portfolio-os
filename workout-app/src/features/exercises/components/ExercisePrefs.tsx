@@ -4,7 +4,8 @@
  * Since v2 the setup values are "my numbers" in <SetupCardView> (exerciseMemos, mirrored into
  * `exercisePrefs.setup`), so the exercise page's personal section shows the note only.
  *
- *   <PersonalSection exercise={ex} />                       // note heading + text + editor (exercise page, technique sheet)
+ *   <PersonalSection exercise={ex} />                       // note heading + text + editor (technique sheet)
+ *   <PersonalNote exercise={ex} />                          // text + editor, no heading (exercise page section)
  *   <ExercisePrefsSummary exerciseId={id} onEdit={open} />   // just the values (e.g. the workout card)
  *   <ExercisePrefsSheet exerciseId={id} open={o} onOpenChange={setO} />            // note + setup rows
  *   <ExercisePrefsSheet exerciseId={id} noteOnly open={o} onOpenChange={setO} />   // the note alone
@@ -95,6 +96,41 @@ export function PersonalSection({ exercise, className }: { exercise: ExerciseDef
         onOpenChange={setOpen}
       />
     </section>
+  )
+}
+
+/** The note alone, in a section the caller titles (the exercise page's collapsible "My note"). */
+export function PersonalNote({ exercise }: { exercise: ExerciseDef }) {
+  const t = useStrings(exStrings)
+  const prefs = useExercisePrefs(exercise.id)
+  const [open, setOpen] = useState(false)
+  const L = useL()
+  if (prefs === undefined) return <div className="min-h-14" aria-hidden />
+  const note = prefs?.note?.trim()
+  return (
+    <>
+      {note ? (
+        <div className="flex flex-col items-start gap-1 px-4">
+          <p className="whitespace-pre-line text-body text-ink">{note}</p>
+          <Button variant="ghost" className="-ms-4" icon={<NotePencilIcon />} onClick={() => setOpen(true)}>
+            {t.edit}
+          </Button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="flex w-full items-center gap-3 px-4 py-2 text-start outline-offset-[-2px] transition-colors duration-fast active:bg-press"
+        >
+          <PlusIcon aria-hidden className="size-6 shrink-0 text-ink-2" />
+          <span className="flex min-w-0 flex-col">
+            <span className="text-body text-ink">{t.addNote}</span>
+            <span className="text-caption text-ink-2">{t.addNoteHint}</span>
+          </span>
+        </button>
+      )}
+      <ExercisePrefsSheet exerciseId={exercise.id} exerciseName={L.text(exercise.name)} prefs={prefs} noteOnly open={open} onOpenChange={setOpen} />
+    </>
   )
 }
 

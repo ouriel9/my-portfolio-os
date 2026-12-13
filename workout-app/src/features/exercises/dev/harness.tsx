@@ -69,7 +69,7 @@ function TechniqueSheetDemo({ id }: { id: string }) {
   const [open, setOpen] = useState(true)
   return (
     <Sheet open={open} onOpenChange={setOpen} title={id} fullHeight>
-      <ExerciseTechnique exerciseId={id} compact />
+      <ExerciseTechnique exerciseId={id} />
     </Sheet>
   )
 }

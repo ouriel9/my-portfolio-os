@@ -70,10 +70,15 @@ export interface TechniqueViewerProps {
    * viewer holds for this viewer only.
    */
   openMode?: ViewerMode
+  /**
+   * The "Muscles in this exercise" list under the Muscles and Work map views. Default true; false on
+   * the exercise page, which shows that list in a section of its own (the Clay legend stays).
+   */
+  muscleList?: boolean
   className?: string
 }
 
-export function TechniqueViewer({ exercise, compact, tall, below, openMode, className }: TechniqueViewerProps) {
+export function TechniqueViewer({ exercise, compact, tall, below, openMode, muscleList = true, className }: TechniqueViewerProps) {
   const t = useStrings(exStrings)
   const c = useStrings(common)
   const ta = useStrings(anatomyStrings)
@@ -350,9 +355,9 @@ export function TechniqueViewer({ exercise, compact, tall, below, openMode, clas
 
       {mode === 'clay' || status === 'error' || status === 'none' ? (
         <MuscleLegend exercise={exercise} compact={compact} labels={{ primary: t.primary, secondary: t.secondary, title: t.musclesLabel }} muscles={c.muscles} />
-      ) : (
+      ) : muscleList ? (
         <ExerciseMuscleList rows={anatomy.rows} cited={!!anatomy.map} ramp={ramp} onOpen={(row) => setRegion({ kind: 'row', row })} />
-      )}
+      ) : null}
       <RegionSheet target={region} ramp={ramp} onClose={() => setRegion(null)} />
 
       {customNoDemo && !compact && (

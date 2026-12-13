@@ -1,6 +1,6 @@
 /**
- * CONTRACT (owned by the progress/history module): the exercise page's History tab.
- * <ExerciseHistory exerciseId="barbell-bench-press" /> — full-width panel, no page header.
+ * CONTRACT (owned by the progress/history module): the exercise page's History section.
+ * <ExerciseHistory exerciseId="barbell-bench-press" embedded /> — full-width panel, no page header.
  *
  * Sessions newest first, each as a compact set list ("60 × 8 · 60 × 8 · 62.5 × 6", or
  * "45 שנ׳ · 50 שנ׳" for timed exercises) with the date and workout tag. PR sets are underlined in red with the word "PR" once per row.
@@ -34,7 +34,7 @@ import { MetaLine } from './MetaLine'
 
 const PAGE = 20
 
-export function ExerciseHistory({ exerciseId }: { exerciseId: string }) {
+export function ExerciseHistory({ exerciseId, embedded }: { exerciseId: string; /** In a Collapsible panel: no outer hairlines. */ embedded?: boolean }) {
   const s = useStrings(progressStrings)
   const c = useStrings(common)
   const locale = useLocale()
@@ -104,7 +104,7 @@ export function ExerciseHistory({ exerciseId }: { exerciseId: string }) {
           {traits.perHand ? ` · ${c.perHand}` : ''}
         </p>
       )}
-      <ul role="list" className="border-y border-line">
+      <ul role="list" className={embedded ? undefined : 'border-y border-line'}>
         {page!.map((g) => {
           const session = sessions.get(g.sessionId)
           const live = session && session.endedAt == null

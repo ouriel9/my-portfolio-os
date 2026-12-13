@@ -1,3 +1,4 @@
+/** A section of the exercise page that a link opens (the page's former tabs; 'technique' opens it closed). */
 export type ExerciseTab = 'technique' | 'progress' | 'history' | 'records'
 export type ToolId = 'plates' | 'e1rm' | 'warmup'
 
@@ -25,7 +26,7 @@ export const routes = {
   activity: (id: string) => `/history/activity/${id}`,
   activityProgress: (family: string) => `/progress/activity/${family}`,
   exercises: '/exercises',
-  /** Exercise detail. Tabs are path segments (hash routing + query strings don't mix well). */
+  /** Exercise page. A section segment opens that section and scrolls to it (hash routing + query strings don't mix well). */
   exercise: (id: string, tab?: ExerciseTab) => `/exercises/${encodeURIComponent(id)}${tab ? `/${tab}` : ''}`,
   /** v3 (row 45): a stretch item's page, opened from the library's Stretching chip. */
   stretchItem: (id: string) => `/exercises/stretch/${encodeURIComponent(id)}`,

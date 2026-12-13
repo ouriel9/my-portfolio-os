@@ -1,5 +1,5 @@
 /**
- * CONTRACT (owned by the progress/history module): the exercise page's Records tab.
+ * CONTRACT (owned by the progress/history module): the exercise page's Records section.
  * <ExerciseRecords exerciseId="barbell-bench-press" /> — full-width panel, no page header.
  *
  * PR book (core/stats.buildPRBook): best e1RM, heaviest, best session volume, least

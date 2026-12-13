@@ -255,13 +255,16 @@ test.describe('workout logging — history-backed', () => {
     await expect(page.getByText(BENCH).first()).toBeVisible()
     await page.goBack()
 
-    // Exercise library → bench → Charts tab.
+    // Exercise library → bench: the summary card shows the last session; one tap opens Progress.
     await page.getByRole('navigation', { name: 'ניווט ראשי' }).getByRole('link', { name: 'תרגילים' }).click()
     await page.getByRole('searchbox').or(page.getByRole('textbox')).first().fill('לחיצת חזה במוט')
     await page.getByRole('link', { name: new RegExp(BENCH) }).or(page.getByRole('button', { name: new RegExp(BENCH) })).first().click()
     await expect(page).toHaveURL(/#\/exercises\/barbell-bench-press/)
-    await page.getByRole('group', { name: 'חלקי התרגיל' }).getByRole('button', { name: 'גרפים' }).click()
-    await expect(page).toHaveURL(/#\/exercises\/barbell-bench-press\/progress$/)
+    const summary = page.getByRole('region', { name: 'סיכום' })
+    await expect(summary).toContainText('אימון אחרון')
+    await expect(summary.locator('[data-summary-sets] bdi[dir="ltr"]').first()).toHaveText('62.5 × 8')
+    await expect(summary).toContainText('1RM משוער')
+    await page.getByRole('button', { name: 'התקדמות', exact: true }).click()
 
     const chart = page.getByRole('group', { name: new RegExp(BENCH) })
     await expect(chart).toBeVisible()
@@ -271,5 +274,21 @@ test.describe('workout logging — history-backed', () => {
     await expect(chart.locator('svg path[stroke="var(--color-ink)"]')).toHaveCount(1)
     expect(await chart.locator('svg circle, svg path[fill="var(--color-pr)"]').count()).toBeGreaterThanOrEqual(2)
     await expectNoHorizontalScroll(page)
+
+    // The old tab URLs (session detail, the PR list, trained exercises link to them) open their one
+    // section, scrolled into view, the others closed.
+    for (const [slug, name] of [
+      ['history', 'היסטוריה'],
+      ['records', 'שיאים'],
+      ['progress', 'התקדמות'],
+    ] as const) {
+      await page.goto(`./#/exercises/barbell-bench-press/${slug}`)
+      const row = page.getByRole('button', { name, exact: true })
+      await expect(row).toHaveAttribute('aria-expanded', 'true')
+      await expect(page.locator('[data-collapsible] > h2 > button[aria-expanded="true"]')).toHaveCount(1)
+      await expect(page.getByRole('region', { name })).toBeVisible()
+      await expect(row).toBeInViewport()
+    }
+    await expect(page.getByRole('region', { name: 'היסטוריה' })).toHaveCount(0)
   })
 })

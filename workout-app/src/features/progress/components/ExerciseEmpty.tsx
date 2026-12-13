@@ -19,7 +19,12 @@ import { PlusIcon } from '@/ui/icons'
 import { progressStrings } from '../strings'
 import { EmptyScreen } from './EmptyScreen'
 
-export function ExerciseEmpty({ exerciseId, title, description }: { exerciseId: string; title: string; description: string }) {
+/**
+ * Logging this exercise from its page: `log()` adds it to the open workout or starts the next one
+ * with it (see above); `label` names that action; `available` is false while the exercise loads and
+ * for an archived exercise.
+ */
+export function useLogExercise(exerciseId: string) {
   const s = useStrings(progressStrings)
   const [, navigate] = useLocation()
   const ex = useExercise(exerciseId)
@@ -47,16 +52,17 @@ export function ExerciseEmpty({ exerciseId, title, description }: { exerciseId: 
     }
   }
 
+  return { log: () => void log(), loading, label: active ? s.addToWorkout : s.logExercise, available: !!ex && !ex.archived }
+}
+
+export function ExerciseEmpty({ exerciseId, title, description }: { exerciseId: string; title: string; description: string }) {
+  const { log, loading, label, available } = useLogExercise(exerciseId)
   return (
     <EmptyScreen
       embedded
       title={title}
       description={description}
-      action={
-        ex && !ex.archived
-          ? { label: active ? s.addToWorkout : s.logExercise, onClick: () => void log(), icon: <PlusIcon weight="bold" />, loading }
-          : undefined
-      }
+      action={available ? { label, onClick: log, icon: <PlusIcon weight="bold" />, loading } : undefined}
     />
   )
 }

@@ -1,5 +1,5 @@
 /**
- * CONTRACT (owned by the progress/history module): the exercise page's Progress tab.
+ * CONTRACT (owned by the progress/history module): the exercise page's Progress section.
  * <ExerciseProgress exerciseId="barbell-bench-press" /> — full-width panel, brings its own
  * 16-px gutter; no page header.
  *
@@ -306,4 +306,48 @@ function ReadoutFrame({ label, value, line3 }: { label: React.ReactNode; value: 
       <div className="mt-1 h-5 truncate text-caption text-ink-2">{line3}</div>
     </div>
   )
+}
+
+export interface ProgressHeadline {
+  /** The value is an estimate (e1RM): shown with "≈". */
+  estimate: boolean
+  /** The latest value as the chart shows it, without its unit. */
+  text: string
+  unit: string
+  /** Change since the start of the remembered range, in shown units (null: under two sessions in it). */
+  delta: number | null
+}
+
+/**
+ * The chart's headline for the exercise page's closed Progress row: the latest value of the metric
+ * the chart opens on and its change over the remembered range ("≈ 103 ק״ג · +12"). undefined while
+ * loading, null without history.
+ */
+export function useProgressHeadline(exerciseId: string): ProgressHeadline | null | undefined {
+  const fmt = useProgressFormat()
+  const ex = useExercise(exerciseId)
+  const sets = useExerciseSets(exerciseId)
+  const bodyweights = useBodyweights()
+  return useMemo(() => {
+    if (!sets || !bodyweights) return undefined
+    const traits = traitsOf(ex)
+    const timed = ex?.logType === 'duration'
+    const series = withDurations(exerciseSeries(sets, traits, makeBodyweightAt(bodyweights)), sets)
+    if (!series.length) return null
+    const metrics = availableMetrics(traits, bodyweights.length > 0, timed)
+    const preferred = defaultMetricFor(series, sets, traits, timed)
+    const metric = metrics.includes(preferred) ? preferred : metrics[0]
+    const kind = METRIC_KIND[metric]
+    const estimate = metric === 'e1rm'
+    const full = metricSeries(series, metric)
+    const visible = inRange(full, readRange())
+    const last = visible[visible.length - 1] ?? full[full.length - 1]
+    if (!last) return null
+    const shown = (p: MetricPoint) => fmt.round(kind, fmt.toUnit(kind, p.value), { estimate })
+    const delta = visible.length >= 2 ? shown(last) - shown(visible[0]) : null
+    const v = fmt.toUnit(kind, last.value)
+    return { estimate, text: fmt.value(kind, v, { estimate }), unit: fmt.unitFor(kind, shown(last)), delta }
+    // fmt is rebuilt every render; its output depends on the units only
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sets, bodyweights, ex, fmt.units])
 }

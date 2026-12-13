@@ -382,7 +382,7 @@ export function TechniqueSheet({
 }) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title={name} fullHeight>
-      {exerciseId && <ExerciseTechnique exerciseId={exerciseId} compact />}
+      {exerciseId && <ExerciseTechnique exerciseId={exerciseId} />}
     </Sheet>
   )
 }
