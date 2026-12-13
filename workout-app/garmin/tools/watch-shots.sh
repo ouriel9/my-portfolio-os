@@ -12,7 +12,8 @@
 # circle). Writes <out-dir>/<lang>-<name>.png, <out-dir>/contact-<lang>.png, and the logs and
 # raw screens under <out-dir>/debug. Each call starts its own simulator, so a call per language
 # can change the device's simulator files in between (the Hebrew fonts: sim-hebrew-fonts.py).
-# Exit code 1 when a gallery did not reach its end.
+# Exit code 1 when a gallery did not reach its end. Without the simulator: tools/watch-render.mjs
+# draws the same gallery in headless Chromium (estimated fonts), in seconds.
 set -uo pipefail
 
 OUT=${1:?out-dir}

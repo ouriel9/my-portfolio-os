@@ -23,6 +23,17 @@ export function phases() {
  * may use (for example { Proto, ButtonMap }).
  */
 export function loadModule(file, name, scope = {}) {
+  const keys = Object.keys(scope)
+  // eslint-disable-next-line no-new-func
+  return new Function(...keys, moduleJs(file, name, keys))(...keys.map((k) => scope[k]))
+}
+
+/**
+ * The body of the function loadModule runs: the module with the modules named in `keys` as
+ * its parameters, returning its consts and functions. `fix` rewrites the translated body
+ * last (tools/watch-render.mjs: Monkey C's integer division).
+ */
+export function moduleJs(file, name, keys = [], { fix = (js) => js } = {}) {
   let src = read(file)
     .replace(/\/\/.*$/gm, '')
     .replace(/^\s*import\s+[\w.]+\s*;\s*$/gm, '')
@@ -40,12 +51,10 @@ export function loadModule(file, name, scope = {}) {
   }
   if (/\.\s*size\s*\(\s*[^\s)]/.test(body)) throw new Error(`${file}: size() takes no arguments`)
   const names = [...body.matchAll(/\b(?:const|function)\s+(\w+)/g)].map((m) => m[1])
-  const keys = Object.keys(scope)
   // Another module's own function named add or size (Sync.add) stays a call.
   const notModule = keys.length ? `(?<!\\b(?:${keys.join('|')})\\s*)` : ''
   const js = body
     .replace(new RegExp(`${notModule}\\.add\\(`, 'g'), '.push(')
     .replace(new RegExp(`${notModule}\\.size\\(\\s*\\)`, 'g'), '.length')
-  // eslint-disable-next-line no-new-func
-  return new Function(...keys, `"use strict";\n${js}\nreturn { ${names.join(', ')} };`)(...keys.map((k) => scope[k]))
+  return `"use strict";\n${fix(js)}\nreturn { ${names.join(', ')} };`
 }

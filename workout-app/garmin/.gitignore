@@ -7,3 +7,5 @@ bin/
 developer_key*
 # The gallery builds' manifest (shots.jungle), written from manifest.xml.
 shots-manifest.xml
+# Roboto Condensed (OFL), downloaded by tools/watch-render.mjs.
+tools/.font-cache/

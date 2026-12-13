@@ -1,7 +1,9 @@
-// Runs a Monkey C class or module with state (source/Link.mc, source/Session.mc) as JavaScript,
+// Runs a Monkey C class or module with state (source/Link.mc, source/Session.mc; MainView, Ui,
+// Menus and Gallery for tools/watch-render.mjs) as JavaScript,
 // for the Node tests next to this file. tools/mc-module.mjs runs the plain modules; this one
 // takes the rest of the language the two classes use: fields, `self`, `method(:x)`, `instanceof`,
-// dictionaries, `has`, integer division by a constant and the library calls listed in installLib.
+// dictionaries, `has`, integer division by a constant (with `div`: every division, typed at run
+// time) and the library calls listed in installLib.
 // It is a test harness, not a compiler: a construct it does not know fails loudly in the test.
 
 import { readFileSync } from 'node:fs'
@@ -72,9 +74,78 @@ function matchBrace(src, open) {
   throw new Error('mc-class: unbalanced braces')
 }
 
-/** The library and language bits of a method body, in JavaScript. */
-function fixLib(code) {
-  return code
+const TOKEN = /\s+|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|0x[0-9a-fA-F]+|\d+(?:\.\d+)?(?:[eE][-+]?\d+)?[lLdf]?|[A-Za-z_$][\w$]*|=>|[=!]==?|[<>]=|&&|\|\||<<|>>|\+\+|--|[-+*/%&|^]=|[\s\S]/g
+const OPERAND_WORDS = new Set(['this', 'null', 'true', 'false'])
+const isWord = (t) => /^[A-Za-z_$]/.test(t) && (OPERAND_WORDS.has(t) || !KEYWORDS.has(t))
+const isAtom = (t) => t != null && (isWord(t) || /^["'\d]/.test(t) || t.startsWith('\u0000'))
+
+/**
+ * Monkey C's `/`: an integer divided by an integer is truncated. Every division becomes
+ * __div(a, b), which truncates when both values are integral, or stays `/` when an operand is
+ * a float by its text (a float literal, toFloat(), Math). The operands are found by precedence:
+ * the multiplicative chain on the left (a * b / c is (a * b) / c), one unary term on the right.
+ */
+export function divisions(code) {
+  const t = code.match(TOKEN) ?? []
+  const prev = (j) => { for (j--; j >= 0 && /^\s+$/.test(t[j]); j--); return j }
+  const next = (j) => { for (j++; j < t.length && /^\s+$/.test(t[j]); j++); return j }
+  const match = (j, dir) => {
+    for (let depth = 0; j >= 0 && j < t.length; j += dir) {
+      if (t[j] === '(' || t[j] === '[') depth += dir
+      if (t[j] === ')' || t[j] === ']') depth -= dir
+      if (depth === 0) return j
+    }
+    throw new Error('mc-class: unbalanced brackets around a division')
+  }
+  const fail = (i) => { throw new Error(`mc-class: cannot read the operands of "/" in: ${t.slice(Math.max(0, i - 12), i + 12).join('')}`) }
+  const unary = (j) => (t[j] === '-' || t[j] === '!' || t[j] === '~' || t[j] === '+') && !(isAtom(t[prev(j)]) || t[prev(j)] === ')' || t[prev(j)] === ']')
+  const termStart = (j, i) => {
+    let start
+    for (;;) {
+      if (t[j] === ')' || t[j] === ']') {
+        j = match(j, -1)
+        const p = prev(j)
+        if (p >= 0 && (isAtom(t[p]) || t[p] === ')' || t[p] === ']')) { j = p; continue } // a call or an index
+        start = j
+        break
+      }
+      if (!isAtom(t[j])) fail(i)
+      start = j
+      const p = prev(j)
+      if (p >= 0 && t[p] === '.') { j = prev(p); continue }
+      break
+    }
+    for (let p = prev(start); p >= 0 && unary(p); p = prev(p)) start = p
+    if (t[prev(start)] === 'new') start = prev(start)
+    return start
+  }
+  for (let i = 0; i < t.length; i++) {
+    if (t[i] === '/=') throw new Error('mc-class: "/=" is not known to the harness')
+    if (t[i] !== '/') continue
+    let a = termStart(prev(i), i)
+    for (let q = prev(a); q >= 0 && (t[q] === '*' || t[q] === '%'); q = prev(a)) a = termStart(prev(q), i)
+    let b = next(i)
+    while (t[b] === '-' || t[b] === '!' || t[b] === '~' || t[b] === '+') b = next(b)
+    if (t[b] === 'new') b = next(b)
+    if (t[b] === '(' || t[b] === '[') b = match(b, 1)
+    else if (!isAtom(t[b])) fail(i)
+    for (let n = next(b); n < t.length; n = next(b)) {
+      if (t[n] === '.' && isAtom(t[next(n)])) b = next(n)
+      else if (t[n] === '(' || t[n] === '[') b = match(n, 1)
+      else break
+    }
+    const left = t.slice(a, i).join('').trim()
+    const right = t.slice(i + 1, b + 1).join('').trim()
+    const float = /\d\.\d|\.toFloat\(\)|\bMath\.\w+\(/.test(left + right)
+    t.splice(a, b + 1 - a, `\u0000${float ? `(${left}) / (${right})` : `__div(${left}, ${right})`}`)
+    i = a
+  }
+  return t.join('').replace(/\u0000/g, '')
+}
+
+/** The library and language bits of a method body, in JavaScript. With `div`, every `/` is Monkey C's (divisions). */
+function fixLib(code, div = false) {
+  const js = code
     .replace(/\.size\(\)/g, '.length')
     .replace(/\.length\(\)/g, '.length')
     .replace(/(?<!\b[A-Z]\w*)\.add\(/g, '.push(') // a module's own add (Sync.add) stays a call
@@ -84,7 +155,9 @@ function fixLib(code) {
     .replace(/\{([^{}]*=>[^{}]*)\}/g, (_, d) => `({${d.replace(/:(\w+)\s*=>/g, '"$1" =>').replace(/=>/g, ':')}})`)
     .replace(/([\w.\]\[]+)\s+instanceof\s+(?:Lang\.)?(\w+)/g, '__is($1, "$2")')
     .replace(/([\w.]+)\s+has\s+:(\w+)/g, '__has($1, "$2")')
-    // Integer division by a constant: (a + b) / 1000, x / 2. Float division (x.toFloat() / y) stays.
+  if (div) return divisions(js)
+  // Integer division by a constant: (a + b) / 1000, x / 2. Float division (x.toFloat() / y) stays.
+  return js
     .replace(/(?<![\w.)\]])(\((?:[^()]|\([^()]*\))*\))\s*\/\s*(\d+)\b/g, '__idiv($1, $2)')
     .replace(/(?<![\w.)\]])\b([A-Za-z_]\w*)\s*\/\s*(\d+)\b/g, '__idiv($1, $2)')
 }
@@ -121,8 +194,12 @@ function members(body, where) {
 
 const KEYWORDS = new Set(['this', 'null', 'true', 'false', 'new', 'return', 'if', 'else', 'for', 'while', 'var', 'function', 'try', 'catch', 'break', 'continue', 'typeof'])
 
-/** `class <name>` of `file` as the source of a JavaScript class expression. */
-export function translateClass(file, name, { extendsJs = null } = {}) {
+/**
+ * `class <name>` of `file` as the source of a JavaScript class expression. With `extendsJs`,
+ * the parent's calls (`Link.initialize()`) become super calls, and `initialize` runs once, from
+ * the class that was instantiated. `div`: Monkey C's division everywhere (divisions).
+ */
+export function translateClass(file, name, { extendsJs = null, div = false } = {}) {
   const src = prepare(file)
   const head = new RegExp(`\\bclass\\s+${name}\\b[^{]*\\{`).exec(src)
   if (!head) throw new Error(`mc-class: class ${name} not found in ${file}`)
@@ -146,16 +223,21 @@ export function translateClass(file, name, { extendsJs = null } = {}) {
     ...[...code.matchAll(/\bvar\s+(\w+)/g)].map((m) => m[1]),
     ...[...code.matchAll(/catch\s*\(\s*(\w+)/g)].map((m) => m[1]),
   ])
+  const parent = (code) => (extendsJs ? code.replace(new RegExp(`\\b${extendsJs}\\.(\\w+)\\(`, 'g'), 'super.$1(') : code)
   let js = `class ${name}${extendsJs ? ` extends ${extendsJs}` : ''} {\n  constructor(...a) {\n`
   if (extendsJs) js += '    super(...a);\n'
-  for (const [n, v] of [...consts, ...fields]) js += `    this.${n} = ${fixLib(rewrite(v, new Set()))};\n`
-  js += '    if (this.initialize) this.initialize(...a);\n  }\n'
-  for (const [n, params, code] of methods) js += `  ${n}(${params}) {${fixLib(rewrite(code, localsOf(params, code)))}}\n`
+  for (const [n, v] of [...consts, ...fields]) js += `    this.${n} = ${fixLib(rewrite(v, new Set()), div)};\n`
+  js += `    if (this.initialize && new.target === ${name}) this.initialize(...a);\n  }\n`
+  for (const [n, params, code] of methods) js += `  ${n}(${params}) {${fixLib(parent(rewrite(code, localsOf(params, code))), div)}}\n`
   return `${js}}\n`
 }
 
-/** `module <name>` of `file` (or only the functions in `only`) as the source of a JavaScript object expression. */
-export function translateModule(file, name, { only = null } = {}) {
+/**
+ * `module <name>` of `file` (or only the functions in `only`) as the source of a JavaScript
+ * object expression. Its vars are properties that read and write the module's own
+ * (Modal.mode = Modal.KEYS). `div`: Monkey C's division everywhere (divisions).
+ */
+export function translateModule(file, name, { only = null, div = false } = {}) {
   const src = prepare(file)
   const head = new RegExp(`\\bmodule\\s+${name}\\s*\\{`).exec(src)
   if (!head) throw new Error(`mc-class: module ${name} not found in ${file}`)
@@ -166,10 +248,12 @@ export function translateModule(file, name, { only = null } = {}) {
     fields = []
   }
   let js = '(() => {\n'
-  for (const [n, v] of consts) js += `  const ${n} = ${fixLib(v)};\n`
-  for (const [n, v] of fields) js += `  let ${n} = ${fixLib(v)};\n`
-  for (const [n, params, code] of methods) js += `  function ${n}(${params}) {${fixLib(code)}}\n`
-  return `${js}  return { ${[...consts, ...methods].map(([n]) => n).join(', ')} };\n})()`
+  for (const [n, v] of consts) js += `  const ${n} = ${fixLib(v, div)};\n`
+  for (const [n, v] of fields) js += `  let ${n} = ${fixLib(v, div)};\n`
+  for (const [n, params, code] of methods) js += `  function ${n}(${params}) {${fixLib(code, div)}}\n`
+  const props = [...consts, ...methods].map(([n]) => `    ${n},\n`)
+  for (const [n] of fields) props.push(`    get ${n}() { return ${n} },\n    set ${n}(v) { ${n} = v },\n`)
+  return `${js}  return {\n${props.join('')}  };\n})()`
 }
 
 /**
