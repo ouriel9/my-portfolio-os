@@ -126,6 +126,7 @@ module TennisRun {
     var kcal as Number = 0;
     var _hrSum as Number = 0;
     var _hrN as Number = 0;
+    var _kcPrev as Number = 0;   // kcal of the parts closed before this one (tnLive keeps it)
 
     // ---- What the screen shows (derive) ----------------------------------------
 
@@ -285,6 +286,7 @@ module TennisRun {
             if (wasRec) {
                 _parts[_parts.size() - 1][3] = res[0];
             }
+            _kcPrev += res[1];
             _liveDirty = false;
             writeLive(Time.now().value());
             _liveAt = now;
@@ -528,6 +530,7 @@ module TennisRun {
         ro = Tennis.RES_OPEN;
         _hrSum = 0;
         _hrN = 0;
+        _kcPrev = 0;
         hrAvg = 0;
         hrMax = 0;
         kcal = 0;
@@ -840,11 +843,15 @@ module TennisRun {
             _parts[last][3] = res[0];
             saveFailed = res[0] == 0;
         }
-        if (res[1] > 0) {
-            kcal = res[1];
+        // kcal: every part's; heart rate: Garmin's own for one part, else the samples of every
+        // part (tnLive keeps their sums across the restart).
+        if (res[1] + _kcPrev > 0) {
+            kcal = res[1] + _kcPrev;
         }
-        if (res[2] > 0) {
+        if (res[2] > 0 && last == 0) {
             hrAvg = res[2];
+            hrMax = res[3];
+        } else if (res[3] > hrMax) {
             hrMax = res[3];
         }
         noFit = true;
@@ -941,15 +948,23 @@ module TennisRun {
         return early ? ro : Tennis.result(st);
     }
 
-    // The match summary for the phone (design §5.2). Untyped: Link takes it as it is.
+    // The match summary for the phone (design §5.2). Untyped: Link takes it as it is. kc, ha and
+    // hm only when known: the phone would take a 0 kcal over an import's.
     function summary(b as Number) {
-        return {
+        var d = {
             "t" => "tennis", "p" => 1, "m" => mid, "v" => ver, "st" => "end",
             "a" => _a, "b" => b, "du" => movingSecs(b), "f" => fmt, "g" => Tennis.sets(st),
             "r" => resultNow(), "pw" => [st[Tennis.S_TPM], st[Tennis.S_TPO]],
-            "pl" => Tennis.pack(_log, _n), "pn" => _n, "ps" => _parts, "pz" => _pz,
-            "kc" => kcal, "ha" => hrAvg, "hm" => hrMax
+            "pl" => Tennis.pack(_log, _n), "pn" => _n, "ps" => _parts, "pz" => _pz
         };
+        if (kcal > 0) {
+            d.put("kc", kcal);
+        }
+        if (hrAvg > 0) {
+            d.put("ha", hrAvg);
+            d.put("hm", hrMax);
+        }
+        return d;
     }
 
     // RESTORE's START.
@@ -1332,7 +1347,7 @@ module TennisRun {
             Application.Storage.setValue("tnLive", {
                 "m" => mid, "v" => ver, "f" => fmt, "a" => _a, "pl" => Tennis.pack(_log, _n), "pn" => _n,
                 "ps" => _parts, "pz" => pz, "g" => _parts[last][2], "ro" => early ? ro : -1, "sc" => sc,
-                "rc" => recOn ? 1 : 0
+                "rc" => recOn ? 1 : 0, "hr" => [_hrSum, _hrN, hrMax, _kcPrev]
             });
         } catch (e) {
         }
@@ -1438,8 +1453,17 @@ module TennisRun {
         ro = r >= 0 ? r : Tennis.RES_OPEN;
         recOn = false;
         _liveScreen = scr;
-        _hrSum = 0;
-        _hrN = 0;
+        // The heart-rate samples and kcal of the earlier parts (absent in an older tnLive).
+        var hr = nums(d["hr"], 4, 4);
+        if (hr == null || hr[0] < 0 || hr[1] < 0 || hr[2] < 0 || hr[3] < 0) {
+            hr = [0, 0, 0, 0] as Array<Number>;
+        }
+        _hrSum = hr[0];
+        _hrN = hr[1];
+        hrAvg = _hrN > 0 ? _hrSum / _hrN : 0;
+        hrMax = hr[2];
+        _kcPrev = hr[3];
+        kcal = 0;
         quiet();
         _bootClear = false;
         return true;

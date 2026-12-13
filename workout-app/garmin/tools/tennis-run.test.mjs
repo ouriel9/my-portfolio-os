@@ -454,5 +454,35 @@ t.test('log cap', () => {
   t.eq('cap: the summary within the phone\'s limits', [s?.pn, s?.pl?.length <= 64], [960, true])
 })
 
+// ---- 14. kcal and heart rate cover every part; unknown ones are left out, never sent as 0 -------
+t.test('kcal over parts', () => {
+  const play = (killed) => {
+    const w = watch().open()
+    w.ep = A
+    w.key('UP')
+    for (const c of G.log.slice(0, 20)) { w.ep += 20; w.point(c) }
+    w.wait(61000) // tnLive rewritten without a change (LIVE_KEEP_MS), with the samples so far
+    if (!killed) w.sim.s.stop()
+    return watch({ storage: copy(w.env.storage), ep: w.ep + 600 }).wait(600)
+  }
+  let w = play(false)
+  w.key('START') // continue: part 2
+  for (const c of G.log.slice(20, 24)) { w.ep += 20; w.point(c) }
+  w.menu(4)
+  w.key('START')
+  w.key('START') // save
+  w.wait(1500)
+  let s = w.sent('tennis').at(-1)
+  t.eq('parts: kcal of both parts', [s?.kc, s?.hm], [812 * 2, 178])
+  t.ok('parts: the heart-rate average of the samples', s?.ha > 0 && s?.ha <= 178, `ha ${s?.ha}`)
+  w = play(true) // a crash: part 1's kcal is unknown
+  w.key('DOWN')
+  w.key('START') // end and save, no part open
+  w.wait(1500)
+  s = w.sent('tennis').at(-1)
+  t.eq('parts: unknown kcal left out, not 0', [s?.pn, 'kc' in (s ?? {})], [20, false])
+  t.ok('parts: the heart rate of part 1 from tnLive', s?.ha > 0, `ha ${s?.ha}`)
+})
+
 if (golden) console.log(`  · golden summary: ${golden.pn} points, points won ${golden.pw.join('-')}`)
 t.done()
