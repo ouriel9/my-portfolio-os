@@ -42,6 +42,8 @@ function watch(o = {}) {
     for (let i = 0; i < down; i++) w.key('DOWN')
     return w.key('START')
   }
+  /** START on CONFIRM, after its guard against a double press. */
+  w.confirm = () => w.wait(300).key('START')
   w.point = (code) => w.key(code === 0 ? 'UP' : 'DOWN')
   w.sent = (type) => w.env.sent.filter((x) => x.msg.t === type).map((x) => x.msg)
   return w
@@ -298,7 +300,7 @@ t.test('exit leak', () => {
     w.key('DOWN') // the opponent serves
     for (const c of G.log.slice(0, 4)) w.point(c)
     w.menu(4) // End match
-    w.key('START') // confirm
+    w.confirm()
     t.eq(`exit: RESULT after End match (${k})`, w.T.screen, SC(w, 'RESULT'))
     w.key('START') // save
     t.eq(`exit: SAVED (${k})`, w.T.screen, SC(w, 'SAVED'))
@@ -407,7 +409,7 @@ t.test('storage full at save', () => {
   w.wait(1500)
   w.env.full = ['tnPend']
   w.menu(4) // End match
-  w.key('START') // confirm
+  w.confirm()
   w.ep += 10
   w.key('START') // save
   w.wait(1500)
@@ -423,7 +425,7 @@ t.test('storage full at save', () => {
   w3.key('START') // continue: part 2
   for (const c of G.log.slice(20, 24)) { w3.ep += 20; w3.point(c) }
   w3.menu(4)
-  w3.key('START')
+  w3.confirm()
   w3.key('START') // save
   w3.wait(1500)
   t.eq('full: freed: tnPend written, then tnLive cleared', [w3.env.storage.tnPend?.map((d) => [d.m, d.v, d.pn]), w3.env.storage.tnLive], [[[MID, 2, 24]], undefined])
@@ -447,7 +449,7 @@ t.test('log cap', () => {
   w2.wait(600)
   t.eq('cap: the stored match restores', [w2.T.screen, w2.T._n], [SC(w2, 'RESTORE'), 960])
   w.menu(4)
-  w.key('START')
+  w.confirm()
   w.key('START') // save
   w.wait(1500)
   const s = w.sent('tennis').at(-1)
@@ -469,7 +471,7 @@ t.test('kcal over parts', () => {
   w.key('START') // continue: part 2
   for (const c of G.log.slice(20, 24)) { w.ep += 20; w.point(c) }
   w.menu(4)
-  w.key('START')
+  w.confirm()
   w.key('START') // save
   w.wait(1500)
   let s = w.sent('tennis').at(-1)
@@ -482,6 +484,21 @@ t.test('kcal over parts', () => {
   s = w.sent('tennis').at(-1)
   t.eq('parts: unknown kcal left out, not 0', [s?.pn, 'kc' in (s ?? {})], [20, false])
   t.ok('parts: the heart rate of part 1 from tnLive', s?.ha > 0, `ha ${s?.ha}`)
+})
+
+// ---- 15. CONFIRM: a double START on "Delete match" does not delete -----------------------------
+t.test('confirm guard', () => {
+  const w = watch().open()
+  w.ep = A
+  w.key('UP')
+  for (const c of G.log.slice(0, 6)) w.point(c)
+  w.menu(5) // Delete match
+  t.eq('guard: CONFIRM', [w.T.screen, w.T.confirm], [SC(w, 'CONFIRM'), w.T.CF_DELETE])
+  w.key('START') // the second press of a double START, 250 ms on
+  t.eq('guard: still CONFIRM, the match kept', [w.T.screen, w.T._n, w.env.fit[0]?.saved], [SC(w, 'CONFIRM'), 6, null])
+  w.confirm()
+  w.wait(1500)
+  t.eq('guard: a deliberate START deletes', [w.top(), w.env.storage.tnLive], [undefined, undefined])
 })
 
 if (golden) console.log(`  · golden summary: ${golden.pn} points, points won ${golden.pw.join('-')}`)

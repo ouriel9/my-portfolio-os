@@ -41,6 +41,7 @@ module TennisRun {
     const SET_MS = 4000;         // the set-end notice
     const NOTE_MS = 2500;        // the server-switch notice
     const MENU_IDLE_MS = 10000;  // the menu closes, a confirmation cancels
+    const CONFIRM_GUARD_MS = 500; // START on CONFIRM this soon is the press that chose the row, again
     const RESULT_SAVE_MS = 300000;
     const SAVED_IDLE_MS = 60000;
     const SYNC_WAIT_MS = 20000;  // then "syncs when the phone connects"
@@ -464,7 +465,11 @@ module TennisRun {
             screen = TennisMap.SC_PLAY;
             TennisFeedback.tap();
         } else if (a == TennisMap.A_CONFIRM) {
-            confirmed(now);
+            // A double START on "Delete match" must not delete at once (as Modal's confirm):
+            // swallowed, no nope.
+            if (now - _menuAt >= CONFIRM_GUARD_MS) {
+                confirmed(now);
+            }
         } else if (a == TennisMap.A_CANCEL) {
             screen = TennisMap.SC_MENU;
             _menuAt = now;
@@ -1942,7 +1947,7 @@ class TennisShots {
                 tap(TennisMap.K_DOWN);
             }
             tap(TennisMap.K_START);
-            tap(TennisMap.K_START); // ended early: the result can be set
+            TennisRun.confirmed(System.getTimer()); // ended early: the result can be set (no wait for the confirm guard)
         } else if (name.equals("85-tn-saved")) {
             result();
             tap(TennisMap.K_START);
