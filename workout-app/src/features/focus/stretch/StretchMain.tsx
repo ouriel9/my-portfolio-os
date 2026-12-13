@@ -352,18 +352,24 @@ function VisualZone({ s, itemId, name, t, w, h }: { s: StretchScreen; itemId: st
     )
   } else {
     // prep / again / ready: row 35, the still (or a clean text card), the first cue, the equipment.
+    // The words under a still stay laid out (and measured) whether the still fits or not: when it
+    // does not fit above them (a short phone), they stand alone and the cue is never cut. Mounting
+    // them only beside the still made the measure flip between the two and leave the still on top
+    // of a cut cue (360 × 640, the "again" countdown).
     const first = cues[0] ?? null
-    const size = frames > 0 ? stillSize(box, first || equipment ? textBox.h : 0, 280, frames) : 0
+    const words =
+      first || equipment ? (
+        <div ref={text} className="flex max-w-full flex-col items-center gap-2">
+          {first && <p className="line-clamp-3 text-center text-[18px] leading-snug text-ink-2">{side ? `${t.side[side]}: ${first}` : first}</p>}
+          {equipment && <p className="text-center text-[16px] leading-tight text-ink-2">{tpl(t.needs, { what: equipment })}</p>}
+        </div>
+      ) : null
+    const size = frames > 0 ? stillSize(box, words ? textBox.h : 0, 280, frames) : 0
     body =
-      size > 0 ? (
+      size > 0 || (frames > 0 && words) ? (
         <>
-          <StretchStill item={itemId} side={side ?? undefined} label={name} size={size} />
-          {(first || equipment) && (
-            <div ref={text} className="flex max-w-full flex-col items-center gap-2">
-              {first && <p className="line-clamp-3 text-center text-[18px] leading-snug text-ink-2">{side ? `${t.side[side]}: ${first}` : first}</p>}
-              {equipment && <p className="text-center text-[16px] leading-tight text-ink-2">{tpl(t.needs, { what: equipment })}</p>}
-            </div>
-          )}
+          {size > 0 && <StretchStill item={itemId} side={side ?? undefined} label={name} size={size} />}
+          {words}
         </>
       ) : (
         <TextCard setup={setup[0] ?? null} cue={first} sideRef={side && sideRef ? `${t.side[side]}: ${sideRef}` : null} equipment={equipment} t={t} />
