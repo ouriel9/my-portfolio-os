@@ -12,6 +12,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { routes } from '@/app/routes'
 import { useExerciseSets } from '@/app/hooks'
 import { db } from '@/core/db'
+import { setText } from '@/core/setText'
 import { traitsOf } from '@/core/stats'
 import type { Session, WorkoutSet } from '@/core/types'
 import { useExercise } from '@/data/library'
@@ -90,11 +91,7 @@ export function ExerciseHistory({ exerciseId, embedded }: { exerciseId: string; 
   const bw = !!traits.bodyweight
   const timed = ex?.logType === 'duration'
   const anyLoad = !bw || sets!.some((x) => (x.weightKg ?? 0) !== 0)
-  const setLabel = (x: WorkoutSet) => {
-    if (bw && !x.weightKg) return String(x.reps ?? '–')
-    const w = x.weightKg ?? 0
-    return `${w < 0 ? '−' : bw ? '+' : ''}${fmt.weight(Math.abs(w))} × ${x.reps ?? '–'}`
-  }
+  const setLabel = (x: WorkoutSet) => setText(x, fmt.weight, bw)
 
   return (
     <div className="flex flex-col">

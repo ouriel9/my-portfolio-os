@@ -35,6 +35,11 @@ export interface NumProps {
   unitClassName?: string
   /** false: no thousands separator (a year, "1990"). Default true ("4,240"). */
   grouping?: boolean
+  /**
+   * The unit follows the number on the right in Hebrew too ("80 ק״ג"), for a value inside an LTR
+   * formula such as "80 ק״ג × 10" (LoadText, a scheme in seconds). Without a unit it changes nothing.
+   */
+  ltr?: boolean
 }
 
 const sizes: Record<NumSize, string> = {
@@ -90,9 +95,10 @@ export function Num({
   className,
   unitClassName,
   grouping = true,
+  ltr = false,
 }: NumProps) {
   const hasUnit = unit != null && unit !== ''
-  const rtl = useLocale() === 'he' && hasUnit
+  const rtl = useLocale() === 'he' && hasUnit && !ltr
   const text = grouping || value == null || value === '' ? formatNum(value, maxDecimals, sign, placeholder) : String(value)
   return (
     <bdi

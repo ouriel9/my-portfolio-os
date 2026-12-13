@@ -18,6 +18,7 @@ import { Duration } from '@/ui/Duration'
 import { IconButton } from '@/ui/IconButton'
 import { DotsThreeIcon, EqualsIcon, NoteIcon, PlusIcon, TimerIcon, TrendDownIcon, TrendUpIcon, WrenchIcon } from '@/ui/icons'
 import { Num } from '@/ui/Num'
+import { SchemeText } from '@/ui/SchemeText'
 import { Weight } from '@/ui/Weight'
 import { useUnitLabel, useUnits } from '@/ui/units'
 import { useWorkout } from '../context'
@@ -136,13 +137,9 @@ export function ExerciseBlock({ se, ex, sets, prefs, supersetIndex, targetKg = n
                 </>
               )}
             </bdi>
-          ) : logType === 'duration' ? (
-            // Sets × seconds: the unit belongs to the range, so each part is its own island.
-            <bdi dir={rtl ? 'rtl' : 'ltr'} className="whitespace-nowrap font-semibold text-ink">
-              <Num value={working} /> × <Num value={`${se.repMin}–${se.repMax}`} unit={c.sec} />
-            </bdi>
           ) : (
-            <Num value={`${working} × ${se.repMin}–${se.repMax}`} className="font-semibold text-ink" />
+            // Reps first, then the sets ("6–10 × 4"; timed "30–45 שנ׳ × 4"), as everywhere.
+            <SchemeText sets={working} repMin={se.repMin} repMax={se.repMax} duration={logType === 'duration'} className="font-semibold text-ink" />
           )}
           {muscle && <> · {muscle}</>}
           {' · '}

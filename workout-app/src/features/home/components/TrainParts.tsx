@@ -10,6 +10,7 @@ import { useUnits } from '@/ui/units'
 import { routes } from '@/app/routes'
 import { fmtDate, fmtRelativeDays, useL, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
+import { SchemeText } from '@/ui/SchemeText'
 import { select } from '@/native/haptics'
 import { DayTag, dayTone, Duration, Num, Sheet, Weight } from '@/ui'
 import { cn } from '@/ui/cn'
@@ -233,10 +234,9 @@ function CollapsibleList<T extends { id: string }>({
   )
 }
 
+/** "10–15 × 4": reps first, then the sets (core/setText), one LTR formula. */
 function Scheme({ slot, duration }: { slot: Pick<ProgramExercise, 'sets' | 'repMin' | 'repMax'>; duration?: boolean }) {
-  const c = useStrings(common)
-  const reps = slot.repMin === slot.repMax ? `${slot.repMin}` : `${slot.repMin}–${slot.repMax}`
-  return <Num value={`${slot.sets} × ${reps}`} unit={duration ? c.sec : undefined} />
+  return <SchemeText sets={slot.sets} repMin={slot.repMin} repMax={slot.repMax} duration={duration} />
 }
 
 function LastValue({ ex, last, restartKg }: { ex: ExerciseDef; last: LastLoad | undefined; restartKg: number | null }) {

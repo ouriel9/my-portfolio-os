@@ -61,12 +61,5 @@ export function exerciseSnapshot(sets: readonly WorkoutSet[], traits: LoadTraits
   }
 }
 
-/**
- * "80 × 9", "+10 × 8" (added load), "12" (bodyweight reps), "−20 × 6" (assistance): weight first,
- * as the history list writes a set. `weight` formats kg in the user's unit without the unit.
- */
-export function setText(s: WorkoutSet, weight: (kg: number) => string, bodyweight = false): string {
-  const w = s.weightKg ?? 0
-  if (bodyweight && !w) return String(s.reps ?? '–')
-  return `${w < 0 ? '−' : bodyweight ? '+' : ''}${weight(Math.abs(w))} × ${s.reps ?? '–'}`
-}
+/** "80 × 9", "+10 × 8", "12", "−20 × 6": the app's one set formatter (core/setText). */
+export { setText } from '@/core/setText'

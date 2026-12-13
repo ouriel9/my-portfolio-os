@@ -9,6 +9,7 @@
  */
 import { memo, type ReactNode } from 'react'
 import type { PRKind } from '@/core/stats'
+import { loadRepsText } from '@/core/setText'
 import type { LogType, WorkoutSet } from '@/core/types'
 import { formatWeight } from '@/core/units'
 import { useStrings } from '@/i18n'
@@ -272,9 +273,9 @@ export const SetRow = memo(function SetRow({ set, ghost, previous, number, logTy
 })
 
 /**
- * Last time's values. Weight and reps sit on either side of a centred "×", so the "×"
- * lines up from row to row, and the weight sits on the same side as the KG column in
- * both directions (the grid follows the reading direction; each number is an LTR island).
+ * Last time's values, written the one way the app writes a set (core/setText): weight first,
+ * "80 × 9", as one LTR formula in both languages (History and the exercise page read the same).
+ * Weight and reps sit on either side of a centred "×", so the "×" lines up from row to row.
  * Bodyweight sets with no added load read just the reps ("12 reps" / "12 חזרות"), weighted
  * ones "+5 × 8", assisted ones "−15 × 8".
  */
@@ -292,16 +293,17 @@ function PrevValue({
   if (logType === 'duration') return <Num value={formatClock(p.durationSec ?? 0)} />
   const w = p.weightKg ?? 0
   if (logType === 'bodyweight_reps' && w === 0) return <Num value={p.reps ?? 0} unit={repUnit(p.reps ?? 0)} />
-  const load: ReactNode =
-    logType === 'bodyweight_reps' ? <Num value={`${w < 0 ? '−' : '+'}${fmtW(w)}`} /> : <Num value={fmtW(w)} />
+  const [load, reps] = loadRepsText(w, p.reps, fmtW, logType === 'bodyweight_reps').split(' × ')
   return (
-    <span className="grid w-full grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-baseline gap-x-1">
-      <span className="text-end">{load}</span>
+    <bdi dir="ltr" className="grid w-full grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-baseline gap-x-1">
+      <span className="text-end">
+        <Num value={load} />
+      </span>
       <span aria-hidden>×</span>
       <span className="text-start">
-        <Num value={p.reps ?? 0} />
+        <Num value={reps} />
       </span>
-    </span>
+    </bdi>
   )
 }
 

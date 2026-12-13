@@ -54,7 +54,7 @@ test.describe('first run', () => {
     await expect(page.getByText('8 תרגילים')).toBeVisible()
     const preview = page.getByRole('main').getByRole('list').first()
     await expect(preview.getByRole('listitem').first()).toContainText(BENCH)
-    await expect(preview.getByRole('listitem').first()).toContainText('4 × 6–10')
+    await expect(preview.getByRole('listitem').first()).toContainText('6–10 × 4')
     await expect(page.getByRole('button', { name: 'התחלת אימון A', exact: true })).toBeVisible()
     await expect(page.getByRole('link', { name: /התוכנית שלי/ })).toContainText('A/B')
     await expect(page.getByRole('navigation', { name: 'ניווט ראשי' }).getByRole('link')).toHaveCount(4)
