@@ -214,7 +214,8 @@ jobs:
           note="${NOTE:-}"
           [ -n "$note" ] || note=$(printf '%s\n' "$msg" | sed -n 's/^Telegram:[[:space:]]*//p' | head -n 1)
           [ -n "$note" ] || note=$(printf '%s\n' "$msg" | head -n 1 | sed 's/\[telegram\]//g; s/[[:space:]]*$//')
-          caption="Spotter 2.0 · build ${RUN_NUMBER} (${kind}) · ${GITHUB_SHA::7}
+          ver=$(node -p "require('./package.json').version" 2>/dev/null || true)
+          caption="Spotter ${ver:-3} · build ${RUN_NUMBER} (${kind}) · ${GITHUB_SHA::7}
           ${note}"
           tok=$(printf '%s' "$TELEGRAM_BOT_TOKEN" | tr -d '[:space:]'); tok="${tok#bot}"
           chat=$(printf '%s' "$TELEGRAM_CHAT_ID" | tr -d '[:space:]')
