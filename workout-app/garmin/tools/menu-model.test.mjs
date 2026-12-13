@@ -19,7 +19,7 @@ const phaseName = Object.fromEntries(Object.entries(P).map(([k, v]) => [v, k]))
 const named = (prefix) => Object.fromEntries(Object.entries(M).filter(([k]) => k.startsWith(prefix)).map(([k, v]) => [v, k]))
 const itemName = named('I_')
 const labelName = named('L_')
-const { I_UNDO, I_END_REST, I_PAUSE, I_RESUME, I_END, I_EXIT, I_EXIT_ON, I_EXIT_REC, I_ALREADY_DONE, I_CANCEL_SET } = M
+const { I_UNDO, I_END_REST, I_PAUSE, I_RESUME, I_END, I_EXIT, I_EXIT_ON, I_EXIT_REC, I_ALREADY_DONE, I_CANCEL_SET, I_TENNIS, I_DROP_SAVED } = M
 const { L_NONE, L_START, L_DONE, L_END_SET, L_FINISH, L_PAUSE, L_RESUME } = M
 
 for (const prefix of ['I_', 'L_']) {
@@ -47,10 +47,10 @@ function label(phase, over, ot, au, paused, want, why) {
 }
 
 // ---- The menu, row by row ------------------------------------------------------------
-// Outside a workout (idle, connecting, no phone, the update screen): Exit app alone.
-for (const ph of PHASES) menu(false, ph, false, false, false, false, [I_EXIT], 'outside a workout: Exit app alone')
-menu(false, PH_IDLE, true, true, true, true, [I_EXIT], 'outside a workout nothing else applies')
-menu(true, PH_IDLE, true, false, false, false, [I_EXIT], 'an idle phase is outside a workout')
+// Outside a workout (idle, connecting, no phone, the update screen): Tennis, then Exit app.
+for (const ph of PHASES) menu(false, ph, false, false, false, false, [I_TENNIS, I_EXIT], 'outside a workout: Tennis, Exit app')
+menu(false, PH_IDLE, true, true, true, true, [I_TENNIS, I_EXIT], 'outside a workout nothing else applies')
+menu(true, PH_IDLE, true, false, false, false, [I_TENNIS, I_EXIT], 'an idle phase is outside a workout')
 // 1. Undo last set: a set was logged (not in a set of the one-tap map: Cancel set there).
 // 2. Set N already done (D38): the one-tap map before a set, a set counted in reps.
 menu(true, PH_READY, false, false, false, false, [I_ALREADY_DONE, I_END, I_EXIT_ON], 'the first set: nothing to undo; already done')
@@ -81,7 +81,7 @@ menu(true, PH_REST, true, true, true, true, [I_UNDO, I_END_REST, I_RESUME, I_END
 menu(true, PH_REST, true, false, false, true, [I_UNDO, I_ALREADY_DONE, I_END_REST, I_END, I_EXIT_REC], 'one-tap REST while recording, in order')
 
 // ---- Every input -----------------------------------------------------------------------
-const ORDER = [I_UNDO, I_ALREADY_DONE, I_CANCEL_SET, I_END_REST, I_PAUSE, I_RESUME, I_END, I_EXIT, I_EXIT_ON, I_EXIT_REC]
+const ORDER = [I_TENNIS, I_UNDO, I_ALREADY_DONE, I_CANCEL_SET, I_END_REST, I_PAUSE, I_RESUME, I_END, I_EXIT, I_EXIT_ON, I_EXIT_REC]
 const BOOLS = [false, true]
 for (const active of BOOLS) for (const ph of PHASES) for (const logged of BOOLS) for (const au of BOOLS) {
   for (const paused of BOOLS) for (const rec of BOOLS) for (const ot of BOOLS) for (const repsSet of BOOLS) {
@@ -96,7 +96,8 @@ for (const active of BOOLS) for (const ph of PHASES) for (const logged of BOOLS)
     if (pos.some((p, k) => k > 0 && p < pos[k - 1])) failures.push(`${at}: out of the directive's order`)
     const exits = got.filter((i) => i === I_EXIT || i === I_EXIT_ON || i === I_EXIT_REC)
     if (exits.length !== 1 || got[got.length - 1] !== exits[0]) failures.push(`${at}: exactly one Exit app, last`)
-    if (!inWorkout && got.length !== 1) failures.push(`${at}: outside a workout only Exit app`)
+    if (!inWorkout && (got.length !== 2 || got[0] !== I_TENNIS)) failures.push(`${at}: outside a workout only Tennis and Exit app`)
+    if (inWorkout && got.includes(I_TENNIS)) failures.push(`${at}: no Tennis during a phone workout`)
     if (!inWorkout) continue
     if (!got.includes(I_END)) failures.push(`${at}: a workout can always be ended from the watch`)
     const undo = logged && !(oneTap && ph === PH_WORKING)
@@ -161,15 +162,17 @@ for (const ph of PHASES) {
 
 // ---- The drawn menu (redesign spec §4.2 to §4.4): rows(), role(), step() ----------------
 const { I_BACK, I_KEYS, I_FINISH, I_UNDO_HOLD, R_SAFE, R_DANGER, MAX_ROWS } = M
-function rows(active, phase, logged, au, paused, recording, ot, repsSet, over, want, why) {
+function rows(active, phase, logged, au, paused, recording, ot, repsSet, over, want, why, savedBad = false) {
   checked++
-  const got = M.rows(active, phase, logged, au, paused, recording, ot, repsSet, over)
+  const got = M.rows(active, phase, logged, au, paused, recording, ot, repsSet, over, savedBad)
   if (JSON.stringify(got) !== JSON.stringify(want)) {
     failures.push(`${why}: rows(active=${active}, ${phaseName[phase]}, logged=${logged}, au=${au}, paused=${paused}, rec=${recording}, ot=${ot}, repsSet=${repsSet}, over=${over}) = ${show(got)}, want ${show(want)}`)
   }
 }
 // The states of §4.3.
-for (const ph of PHASES) rows(false, ph, false, false, false, false, true, true, false, [I_BACK, I_KEYS, I_EXIT], 'idle, connecting, update: Back, Keys, Exit app')
+for (const ph of PHASES) rows(false, ph, false, false, false, false, true, true, false, [I_BACK, I_TENNIS, I_KEYS, I_EXIT], 'idle, connecting, update: Back, Tennis, Keys, Exit app')
+rows(false, PH_IDLE, false, false, false, false, true, true, false, [I_BACK, I_TENNIS, I_KEYS, I_EXIT, I_DROP_SAVED], 'a stored match not loaded: Delete the saved match, last', true)
+rows(true, PH_REST, true, false, false, false, true, true, false, [I_BACK, I_END_REST, I_ALREADY_DONE, I_END, I_EXIT_ON, I_UNDO], 'a workout: no tennis rows, even with a stored match not loaded', true)
 rows(true, PH_READY, true, false, false, false, true, true, false, [I_BACK, I_ALREADY_DONE, I_KEYS, I_END, I_EXIT_ON, I_UNDO], 'GO (READY): no End rest, Keys fits, undo last')
 rows(true, PH_REST, true, false, false, false, true, true, true, [I_BACK, I_ALREADY_DONE, I_KEYS, I_END, I_EXIT_ON, I_UNDO], 'GO (a rest whose count reached 0): no End rest')
 rows(true, PH_REST, true, false, false, false, true, true, false, [I_BACK, I_END_REST, I_ALREADY_DONE, I_END, I_EXIT_ON, I_UNDO], 'REST, count running: End rest; Keys dropped by the cap')
@@ -185,9 +188,9 @@ rows(true, PH_READY, false, true, false, false, true, true, false, [I_BACK, I_PA
 // The rules, over every input.
 for (const active of [false, true]) for (const ph of PHASES) for (const logged of [false, true]) for (const au of [false, true])
   for (const paused of [false, true]) for (const rec of [false, true]) for (const ot of [false, true]) for (const rs of [false, true])
-    for (const over of [false, true]) {
+    for (const over of [false, true]) for (const bad of [false, true]) {
       checked++
-      const got = M.rows(active, ph, logged, au, paused, rec, ot, rs, over)
+      const got = M.rows(active, ph, logged, au, paused, rec, ot, rs, over, bad)
       const at = `rows(active=${active}, ${phaseName[ph]}, logged=${logged}, au=${au}, paused=${paused}, rec=${rec}, ot=${ot}, rs=${rs}, over=${over}) = ${show(got)}`
       if (got[0] !== I_BACK) failures.push(`${at}: the first row is Back`)
       if (got.length > MAX_ROWS) failures.push(`${at}: more than ${MAX_ROWS} rows`)
@@ -197,13 +200,16 @@ for (const active of [false, true]) for (const ph of PHASES) for (const logged o
       if (got.includes(I_END_REST) && (ph !== PH_REST || au || (ot && over))) failures.push(`${at}: End rest only while a rest counts`)
       if (got.includes(I_UNDO) && au) failures.push(`${at}: auto pace undoes a hold`)
       if (!got.includes(I_EXIT) && !got.includes(I_EXIT_ON) && !got.includes(I_EXIT_REC)) failures.push(`${at}: Exit app always`)
+      const idle = !active || ph === PH_IDLE
+      if (got.includes(I_TENNIS) !== idle) failures.push(`${at}: Tennis exactly outside a workout`)
+      if (got.includes(I_DROP_SAVED) !== (idle && bad)) failures.push(`${at}: Delete the saved match exactly outside a workout with a stored match not loaded`)
       // The drawn menu offers what the system menu offered, plus Back, Keys and Finish.
       const old = M.items(active, ph, logged, au, paused, rec, ot, rs).filter((id) => id !== I_END_REST && !(ph === PH_DONE && id === I_END))
         .map((id) => (au && id === I_UNDO ? I_UNDO_HOLD : id))
       for (const id of old) if (!got.includes(id) && id !== I_KEYS) failures.push(`${at}: lost ${itemName[id]}`)
     }
 for (const id of [I_BACK, I_KEYS]) { checked++; if (M.role(id) !== R_SAFE) failures.push(`role(${itemName[id]}) is safe`) }
-for (const id of [I_UNDO, I_UNDO_HOLD, I_CANCEL_SET]) { checked++; if (M.role(id) !== R_DANGER) failures.push(`role(${itemName[id]}) is danger`) }
+for (const id of [I_UNDO, I_UNDO_HOLD, I_CANCEL_SET, I_DROP_SAVED]) { checked++; if (M.role(id) !== R_DANGER) failures.push(`role(${itemName[id]}) is danger`) }
 // step(): no wrap.
 for (const [sel, n, dir, want] of [[0, 5, -1, 0], [0, 5, 1, 1], [4, 5, 1, 4], [4, 5, -1, 3], [2, 3, 1, 2], [0, 1, 1, 0], [0, 0, 1, 0]]) {
   checked++

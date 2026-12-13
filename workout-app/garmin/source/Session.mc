@@ -191,6 +191,8 @@ class Session {
     // Leaving: `bye` sent once; Exit app exits at _exitAt (sooner when it is out).
     private var _byeSent as Boolean = false;
     private var _exitAt as Number or Null = null;
+    // A match the app was closed in comes back on the first tick (after the first frame).
+    private var _tnBoot as Boolean = true;
 
     function initialize() {
         txt = new Txt();
@@ -212,11 +214,15 @@ class Session {
         _connected = System.getDeviceSettings().phoneConnected;
         Communications.registerForPhoneAppMessages(method(:onPhone));
         _timer.start(method(:onTick), TICK_MS, true);
+        TennisRun.attach(_link);
+        TennisRun.useRec(new TennisRec(_rec));
         hello(System.getTimer());
     }
 
-    // The app is closing: the recording so far is saved first (V3-SPEC §7.1).
+    // The app is closing: the recording so far is saved first (V3-SPEC §7.1); a match's part
+    // first of all (it owns the recorder while it records).
     function stop() as Void {
+        TennisRun.appStopping();
         _rec.appStopping();
         syncSave();
         syncSaveTp();
@@ -495,8 +501,12 @@ class Session {
             proto = Proto.OK;
             _dirty = true;
         }
+        TennisRun.onPhone(data); // tk, and the pending summaries go out again
         if (Proto.str(data["t"], "").equals("state")) {
             applyState(data, now);
+            if (isActive()) {
+                TennisRun.yieldToPhone(); // a phone workout: tennis gives up the screen before a match
+            }
         } else {
             _lastMsgAt = now;
         }
@@ -1034,7 +1044,7 @@ class Session {
             return;
         }
         Sync.stamp(_pend, _clock, _runQ);
-        _link.send(Proto.cmdV4(_ws, rev, _sid, _pend, Clock.tight(_clock)));
+        tx(Proto.cmdV4(_ws, rev, _sid, _pend, Clock.tight(_clock)));
         Sync.sent(_sync, now, press);
     }
 
@@ -1318,6 +1328,7 @@ class Session {
         }
         _link.tick(now);
         syncTick(now);
+        tennisTick();
 
         var connected = System.getDeviceSettings().phoneConnected;
         if (connected != _connected) {
@@ -1501,7 +1512,7 @@ class Session {
             _edgeSends = _edgeSent == key ? _edgeSends + 1 : 1;
             _edgeSent = key;
             _edgeSentAt = now;
-            _link.send(Proto.cmdSk(phase == Proto.PH_WORKING ? "ae" : "as", null, rev, sk));
+            tx(Proto.cmdSk(phase == Proto.PH_WORKING ? "ae" : "as", null, rev, sk));
             hold(now);
             rollOver(now);
         }
@@ -1627,7 +1638,7 @@ class Session {
             }
             _restTotal = v;
         }
-        _link.send(Proto.holdCmd(v, rev, sk, phase == Proto.PH_WORKING));
+        tx(Proto.holdCmd(v, rev, sk, phase == Proto.PH_WORKING));
         hold(now);
         Feedback.tap();
     }
@@ -1685,7 +1696,7 @@ class Session {
                 if (proto == Proto.OK) {
                     hello(now);
                 }
-                redraw(now);
+                TennisRun.openSetup(); // "▶ Tennis": a match needs no phone
                 return true;
             }
             return false;
@@ -1782,7 +1793,7 @@ class Session {
         var sk = stepKey;
         // `sk` names the set the screen shows, -1 when it does not know it (a phone before sync v4
         // starts its cursor anyway).
-        _link.send(Proto.cmdSk("start", null, rev, sk != null ? sk : -1));
+        tx(Proto.cmdSk("start", null, rev, sk != null ? sk : -1));
         _rec.boundary(sk);
         var g = goReps();
         if (phase == Proto.PH_REST) {
@@ -1863,7 +1874,7 @@ class Session {
         }
         flushReps();
         flushNreps();
-        _link.send(sk != null ? Proto.cmdSk("log", null, rev, sk) : Proto.cmd("finish", null, rev));
+        tx(sk != null ? Proto.cmdSk("log", null, rev, sk) : Proto.cmd("finish", null, rev));
         _rec.boundary(sk); // the watch's own log in a rest (§2.7 case 2); in GO the lap is open
         expect(EXP_DONE, sk, now);
 
@@ -2030,12 +2041,18 @@ class Session {
     }
 
     function confirmEnd() as Void {
+        if (TennisRun.onTop()) {
+            return; // tennis has the screen
+        }
         WatchUi.pushView(new WatchUi.Confirmation(txt.confirmEnd), new EndConfirmDelegate(self),
             WatchUi.SLIDE_IMMEDIATE);
     }
 
     // Exit app while the watch records (V3-SPEC §5.6): the recording so far is saved.
     function confirmExit() as Void {
+        if (TennisRun.onTop()) {
+            return;
+        }
         WatchUi.pushView(new WatchUi.Confirmation(txt.confirmExit), new ExitConfirmDelegate(self),
             WatchUi.SLIDE_IMMEDIATE);
     }
@@ -2088,6 +2105,9 @@ class Session {
     // The menu (MenuModel): hold UP, hold BACK, or touch and hold, in every state. Outside a
     // workout it holds Exit app alone.
     function openMenu() as Void {
+        if (TennisRun.onTop()) {
+            return;
+        }
         var now = System.getTimer();
         var shown = _menuShownAt;
         if (shown != null && now - shown < MENU_GUARD_MS) {
@@ -2146,7 +2166,9 @@ class Session {
     private function menuItem(id as Number) as WatchUi.MenuItem {
         var label = txt.exitApp;
         var sub = null;
-        if (id == MenuModel.I_UNDO) {
+        if (id == MenuModel.I_TENNIS) {
+            label = txt.tennis;
+        } else if (id == MenuModel.I_UNDO) {
             label = txt.undoLast;
         } else if (id == MenuModel.I_ALREADY_DONE) {
             label = fillSetNo(txt.alreadyDoneFmt, setNo);
@@ -2342,6 +2364,7 @@ class Session {
             return;
         }
         _exitAt = System.getTimer() + BYE_MS;
+        TennisRun.appStopping();
         _rec.appStopping(); // the recording so far is saved, before the phone hears `bye`
         syncSave();
         sendBye();
@@ -2370,13 +2393,34 @@ class Session {
 
     function hello(now as Number) as Void {
         _lastHelloAt = now;
-        _link.send(Proto.hello(_ws));
+        tx(Proto.hello(_ws));
+    }
+
+    // ---- Tennis hooks -----------------------------------------------------------
+    // TennisRun keeps the match; Session hands it the link, the recorder, the tick and the
+    // phone's messages, and stays off the screen while tennis is on top.
+
+    // Every message Session sends: marked tn:1 while tennis is on the screen, so the phone does
+    // not count it as the watch showing its workout (GarminLink.showsWorkout).
+    private function tx(m as Dictionary) as Void {
+        if (TennisRun.onTop()) {
+            m.put("tn", 1);
+        }
+        _link.send(m);
+    }
+
+    private function tennisTick() as Void {
+        if (_tnBoot) {
+            _tnBoot = false;
+            TennisRun.restore();
+        }
+        TennisRun.tick();
     }
 
     private function sendCmd(c as String, v as Number or Null) as Void {
         flushReps();
         flushNreps();
-        _link.send(Proto.cmd(c, v, rev));
+        tx(Proto.cmd(c, v, rev));
     }
 
     private function flushReps() as Void {
@@ -2384,7 +2428,7 @@ class Session {
             return;
         }
         _repsSendAt = null;
-        _link.send(Proto.cmd("reps", reps, rev));
+        tx(Proto.cmd("reps", reps, rev));
         var now = System.getTimer();
         _holdRv = rev;
         _holdUntil = now + HOLD_MS;
@@ -2398,7 +2442,7 @@ class Session {
             return;
         }
         _nrSendAt = null;
-        _link.send(Proto.cmdSk("nreps", v, rev, _nrSk));
+        tx(Proto.cmdSk("nreps", v, rev, _nrSk));
         var now = System.getTimer();
         _holdRv = rev;
         _holdUntil = now + HOLD_MS;
@@ -2559,6 +2603,7 @@ class Session {
         _link = link;
         link.ws = _ws;
         _rec = new Recorder(link);
+        _tnBoot = false; // the tennis steps set up their own match (TennisShots)
     }
 
     // A message, as if the phone had sent it.

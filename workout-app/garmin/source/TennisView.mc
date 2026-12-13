@@ -2,7 +2,6 @@ import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.System;
 import Toybox.Time;
-import Toybox.Timer;
 import Toybox.WatchUi;
 
 // The tennis screens (design §2.4), drawn from what TennisRun caches after each press, so a
@@ -25,12 +24,12 @@ class TennisView extends WatchUi.View {
     const IC_PLAY = 1;
     const IC_CHECK = 2;
 
-    private var _timer as Timer.Timer or Null = null;
     private var _h as Number = 454;
     private var _w as Number = 454;
     private var _cx as Number = 227;
     private var _cy as Number = 227;
     private var _rtl as Boolean = false;
+    private var _row as Row;
 
     // Font ladders, largest first: a line takes the first one that fits.
     private var _fTop as Array<Graphics.FontDefinition> =
@@ -43,32 +42,24 @@ class TennisView extends WatchUi.View {
         [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_XTINY] as Array<Graphics.FontDefinition>;
     private var _fTiny as Array<Graphics.FontDefinition> =
         [Graphics.FONT_TINY, Graphics.FONT_XTINY] as Array<Graphics.FontDefinition>;
+    private var _fCap as Array<Graphics.FontDefinition> =
+        [Graphics.FONT_TINY, Graphics.FONT_XTINY] as Array<Graphics.FontDefinition>;
+    private var _fMed as Array<Graphics.FontDefinition> = [Graphics.FONT_MEDIUM] as Array<Graphics.FontDefinition>;
+    private var _fTwo as Array<Graphics.FontDefinition> =
+        [Graphics.FONT_SMALL, Graphics.FONT_TINY] as Array<Graphics.FontDefinition>;
 
     function initialize() {
         View.initialize();
+        _row = new Row();
     }
 
-    // The view's own tick while it shows (T-W2b may forward Session's instead).
+    // Session's timer ticks the match (TennisRun.tick), shown or not.
     function onShow() as Void {
         TennisRun.shownChanged(true);
-        var t = _timer;
-        if (t == null) {
-            t = new Timer.Timer();
-            _timer = t;
-        }
-        t.start(method(:onTick), TennisRun.TICK_MS, true);
     }
 
     function onHide() as Void {
-        var t = _timer;
-        if (t != null) {
-            t.stop();
-        }
         TennisRun.shownChanged(false);
-    }
-
-    function onTick() as Void {
-        TennisRun.tick();
     }
 
     function onUpdate(dc as Graphics.Dc) as Void {
@@ -117,7 +108,7 @@ class TennisView extends WatchUi.View {
     private function drawSetup(dc as Graphics.Dc, t as TennisTxt) as Void {
         var r = _cy - 12;
         var vib = TennisFeedback.vibeOn();
-        Ui.line(dc, _cx, y(0.165), r, vib ? t.title : t.vibeOff, _fTop, vib ? Ui.INK2 : Ui.ACCENT);
+        Ui.line(dc, _cx, y(0.165), r, vib ? t.title : t.vibeOff, _fTop, vib ? Ui.INK2 : Ui.WARN);
         var dbl = TennisRun.form[TennisRun.FR_TYPE] != 0;
         var mine = dbl ? t.us : t.meWord;
         var theirs = dbl ? t.them : t.opp;
@@ -128,8 +119,8 @@ class TennisView extends WatchUi.View {
         Ui.line(dc, _cx, y(0.265), r, t.whoServes, _fTitle, Ui.INK);
         // The format in two lines of one size: the larger one when both fit it.
         var fl = TennisRun.formatLines();
-        var y1 = y(0.355);
-        var y2 = y(0.425);
+        var y1 = y(0.365);
+        var y2 = y(0.445);
         var ff = Graphics.FONT_TINY;
         if (dc.getTextWidthInPixels(fl[0], ff) > Ui.roomFor(dc, ff, _cx, y1, r)
                 || dc.getTextWidthInPixels(fl[1], ff) > Ui.roomFor(dc, ff, _cx, y2, r)) {
@@ -163,12 +154,12 @@ class TennisView extends WatchUi.View {
         // One size for every row: the larger one when all of them fit it.
         var font = Graphics.FONT_TINY;
         for (var i = 0; i < TennisRun.FORMAT_N; i++) {
-            if (!pairFits(dc, y(0.27 + 0.09 * i), r, labels[i], values[i], font)) {
+            if (!pairFits(dc, y(0.25 + 0.097 * i), r, labels[i], values[i], font)) {
                 font = Graphics.FONT_XTINY;
             }
         }
         for (var i = 0; i < TennisRun.FORMAT_N; i++) {
-            var yy = y(0.27 + 0.09 * i);
+            var yy = y(0.25 + 0.097 * i);
             var on = i == TennisRun.sel;
             var off = i == TennisRun.FR_FINAL && form[TennisRun.FR_SETS] == 1;
             if (on) {
@@ -240,7 +231,7 @@ class TennisView extends WatchUi.View {
             for (var i = 0; i < 4; i++) {
                 var a = angle(keys[i]);
                 var f = a == 210 || a == 330 ? low : Graphics.FONT_SMALL;
-                var dy = a == 210 ? _h / 24 : (a == 330 ? -_h / 30 : 0);
+                var dy = a == 210 ? _h / 18 : (a == 330 ? -_h / 22 : 0);
                 drawVerb(dc, verbBox(dc, keys[i], words[i], f, dy), words[i], f, colors[i], false);
             }
         }
@@ -248,41 +239,134 @@ class TennisView extends WatchUi.View {
     }
 
     // MENU: six rows; the bottom line says what START does with the highlighted one.
+    // MENU: the main menu's drawing (MainView.drawMenu): a window of at most four rows that
+    // follows the highlight, one font for every row, the pill, the scroll mark by UP and DOWN.
     private function drawMenu(dc as Graphics.Dc, t as TennisTxt) as Void {
         var r = _cy - 12;
         flow(dc, y(0.165), scoreItems(), _fTop, r, Ui.INK3, true);
         var items = [t.mnBack, t.mnSwap, t.mnPause, t.mnKeys, t.mnEnd, t.mnDelete] as Array<String>;
         var sel = TennisRun.sel;
-        for (var i = 0; i < TennisRun.MENU_N; i++) {
-            var yy = y(0.27 + 0.09 * i);
-            var on = i == sel;
-            if (on) {
-                pillFor(dc, yy, items[i], Graphics.FONT_SMALL, r);
-            }
-            var c = on ? Ui.INK : Ui.INK2;
-            if (i == TennisRun.MI_DELETE) {
-                c = Ui.DANGER;
-            }
-            Ui.line(dc, _cx, yy, r, items[i], on ? _fSmall : _fTiny, c);
-        }
+        list(dc, items, sel, TennisRun.MI_DELETE, r);
         var del = sel == TennisRun.MI_DELETE;
         action(dc, del ? IC_NONE : IC_PLAY, items[sel], del ? Ui.DANGER : Ui.INK2);
         recDot(dc, false);
     }
 
-    // CONFIRM: end (green) or delete (red).
+    // A list as the main menu draws it; the row `danger` in red (-1: none).
+    private function list(dc as Graphics.Dc, items as Array<String>, sel as Number, danger as Number,
+            r as Number) as Void {
+        var n = items.size();
+        var m = n < MenuModel.VISIBLE ? n : MenuModel.VISIBLE;
+        var top = MenuModel.first(sel, n);
+        var f = Graphics.FONT_SMALL;
+        for (var i = 0; i < n && f == Graphics.FONT_SMALL; i++) {
+            var w = dc.getTextWidthInPixels(items[i], f);
+            for (var j = 0; j < n; j++) {
+                var k = i - MenuModel.first(j, n);
+                if (k >= 0 && k < m && w > Ui.cw(dc, f, rowY(k, m), r)) {
+                    f = Graphics.FONT_TINY;
+                    break;
+                }
+            }
+        }
+        var pillH = Ui.inkH(dc, f) + 2 * (_h / 50);
+        var just = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+        for (var k = 0; k < m; k++) {
+            var i = top + k;
+            var yi = rowY(k, m);
+            if (i == sel) {
+                var w = dc.getTextWidthInPixels(items[i], f) + 2 * _h / 30;
+                var maxW = Ui.cw(dc, f, yi, r) + 12;
+                Ui.pill(dc, yi, w < maxW ? w : maxW, pillH);
+            }
+            dc.setColor(i == danger ? Ui.DANGER : (i == sel ? Ui.INK : Ui.INK2), Graphics.COLOR_TRANSPARENT);
+            dc.drawText(_cx, yi, f, items[i], just);
+        }
+        if (m < n) {
+            scrollArc(dc, top, m, n);
+        }
+    }
+
+    // The y of row k of a window of m rows (MainView.menuY).
+    private function rowY(k as Number, m as Number) as Number {
+        return (_h * (0.495 + (k.toFloat() - (m - 1).toFloat() / 2.0) * 0.12)).toNumber();
+    }
+
+    // Ui.scrollArc by this wrist's UP and DOWN: the left of the bezel, or the right on the
+    // right wrist; the list's top up on both.
+    private function scrollArc(dc as Graphics.Dc, top as Number, m as Number, n as Number) as Void {
+        if (TennisRun.wrist != TennisMap.W_RIGHT) {
+            Ui.scrollArc(dc, top, m, n);
+            return;
+        }
+        var pen = Ui.maxN(3, _h / 100);
+        var rr = _h / 2 - Ui.maxN(4, _h / 70) / 2 - 2;
+        var span = 50;
+        var a1 = 25;
+        dc.setPenWidth(pen);
+        dc.setColor(Ui.DIM, Graphics.COLOR_TRANSPARENT);
+        dc.drawArc(_cx, _cy, rr, Graphics.ARC_COUNTER_CLOCKWISE, a1 - span, a1);
+        dc.setColor(Ui.INK2, Graphics.COLOR_TRANSPARENT);
+        dc.drawArc(_cx, _cy, rr, Graphics.ARC_COUNTER_CLOCKWISE, a1 - span * (top + m) / n, a1 - span * top / n);
+        dc.setPenWidth(1);
+    }
+
+    // CONFIRM: the redesign's drawn confirm (MainView.drawConfirm): the question with its "?"
+    // as a token, "Cancel" beside BACK, what START does on the bottom line; end (green) or
+    // delete (red).
     private function drawConfirm(dc as Graphics.Dc, t as TennisTxt) as Void {
         var r = _cy - 12;
         flow(dc, y(0.165), scoreItems(), _fTop, r, Ui.INK3, true);
-        if (TennisRun.confirm == TennisRun.CF_END) {
-            Ui.twoLines(dc, y(0.46), r, t.cfEnd, _fTitle, Ui.INK);
+        var end = TennisRun.confirm == TennisRun.CF_END;
+        confirmTitle(dc, end ? t.cfEnd : t.cfDelete, r);
+        if (!end) {
+            Ui.textRow(dc, y(0.585), r, t.cfDeleteSub, _fCap, Ui.INK2, _rtl, false);
+        }
+        var p = at(TennisMap.K_BACK, _cy - 64 * _h / 454);
+        dc.setColor(Ui.INK3, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(p[0], p[1], Graphics.FONT_TINY, t.cancel,
+            (p[0] < _cx ? Graphics.TEXT_JUSTIFY_LEFT : Graphics.TEXT_JUSTIFY_RIGHT) | Graphics.TEXT_JUSTIFY_VCENTER);
+        keyArc(dc, TennisMap.K_BACK, Ui.INK3);
+        if (end) {
             action(dc, IC_CHECK, t.cfEndAct, Ui.GO);
         } else {
-            Ui.twoLines(dc, y(0.40), r, t.cfDelete, _fTitle, Ui.DANGER);
-            Ui.twoLines(dc, y(0.58), r, t.cfDeleteSub, _fTiny, Ui.INK2);
             action(dc, IC_NONE, t.cfDeleteAct, Ui.DANGER);
         }
         recDot(dc, false);
+    }
+
+    // The question with its "?" as a token on the end side (MainView.confirmTitle): one line
+    // at 0.42 in MEDIUM, else two lines (0.364, 0.476) in MEDIUM, then SMALL.
+    private function confirmTitle(dc as Graphics.Dc, title as String, r as Number) as Void {
+        var row = _row;
+        var fm = Graphics.FONT_MEDIUM;
+        var y1 = y(0.42);
+        row.reset().put(title, Ui.T_TXT, Ui.INK).put("?", Ui.T_MARK, Ui.INK);
+        if (Ui.rowFits(dc, y1, row, fm, fm, fm, r)) {
+            Ui.flow(dc, y1, row, _fMed, _fMed, _fMed, r, _rtl);
+            return;
+        }
+        var yA = y(0.364);
+        var yB = y(0.476);
+        var fonts = [Graphics.FONT_MEDIUM, Graphics.FONT_SMALL] as Array<Graphics.FontDefinition>;
+        for (var i = 0; i < fonts.size(); i++) {
+            var f = fonts[i];
+            var qw = dc.getTextWidthInPixels("?", f) + Ui.maxN(2, _h / 150);
+            var cut = Ui.breakAt(dc, title, f, Ui.cw(dc, f, yA, r), Ui.cw(dc, f, yB, r) - qw, i == fonts.size() - 1);
+            if (cut > 0) {
+                var a = title.substring(0, cut);
+                var b = title.substring(cut + 1, title.length());
+                if (a != null && b != null) {
+                    dc.setColor(Ui.INK, Graphics.COLOR_TRANSPARENT);
+                    dc.drawText(_cx, yA, f, a, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+                    row.reset().put(b, Ui.T_TXT, Ui.INK).put("?", Ui.T_MARK, Ui.INK);
+                    var one = [f] as Array<Graphics.FontDefinition>;
+                    Ui.flow(dc, yB, row, one, one, one, r, _rtl);
+                    return;
+                }
+            }
+        }
+        Ui.flow(dc, y1, row, _fTwo, _fTwo, _fTwo, r, _rtl);
     }
 
     // PAUSED: sky blue; the recording goes on.
@@ -319,7 +403,8 @@ class TennisView extends WatchUi.View {
             keyArc(dc, TennisMap.K_UP, Ui.INK2);
             keyArc(dc, TennisMap.K_DOWN, Ui.INK2);
         }
-        Ui.line(dc, _cx, y(0.21 + dy * 1.15), r, word, _fBig, c);
+        // Under "Result" after an early end; else higher, clear of a match tiebreak's frame.
+        Ui.line(dc, _cx, y(early ? 0.25 : 0.19), r, word, _fBig, c);
         drawSets(dc, y(0.36 + dy), y(0.505 + dy));
         var items = [Ui.clock(TennisRun.movingSecs(Time.now().value()))] as Array<String>;
         if (TennisRun.hasHr()) {
@@ -345,7 +430,7 @@ class TennisView extends WatchUi.View {
         var ys = 0.50;
         if (failed) {
             Ui.line(dc, _cx, y(0.32), r, t.saveFailed, _fSmall, Ui.DANGER);
-            Ui.line(dc, _cx, y(0.415), r, t.scoreKept, _fTiny, Ui.INK2);
+            Ui.line(dc, _cx, y(0.43), r, t.scoreKept, _fTiny, Ui.INK2);
             ys = 0.535;
         } else {
             // Nothing was recorded (scored without a recording): only the score was kept.
@@ -355,8 +440,8 @@ class TennisView extends WatchUi.View {
         if (sy == TennisRun.SY_PHONE) {
             iconLine(dc, y(ys), IC_CHECK, t.onPhone, _fTiny, Ui.GO);
         } else if (sy == TennisRun.SY_WAITING) {
-            Ui.line(dc, _cx, y(ys), r, t.syncLater, _fTiny, Ui.ACCENT);
-            Ui.line(dc, _cx, y(ys + 0.08), r, t.openPhone, _fTiny, Ui.ACCENT);
+            Ui.line(dc, _cx, y(ys), r, t.syncLater, _fTiny, Ui.WARN);
+            Ui.line(dc, _cx, y(ys + 0.09), r, t.openPhone, _fTiny, Ui.WARN);
         } else {
             Ui.line(dc, _cx, y(ys), r, t.sending, _fTiny, Ui.INK2);
         }
@@ -368,23 +453,29 @@ class TennisView extends WatchUi.View {
         var r = _cy - 12;
         Ui.line(dc, _cx, y(0.165), r, t.savedMatch, _fTop, Ui.INK2);
         flow(dc, y(0.285), scoreItems(), _fSmall, r, Ui.INK, true);
-        var items = [t.cont, t.endSave, t.del] as Array<String>;
-        var sel = TennisRun.sel;
-        for (var i = 0; i < TennisRun.RESTORE_N; i++) {
-            var yy = y(0.445 + 0.1 * i);
+        // "Continue" only while a part more fits (TennisRun.restoreRows).
+        var ri = TennisRun.restoreRows();
+        var names = [t.cont, t.endSave, t.del] as Array<String>;
+        var items = [] as Array<String>;
+        for (var i = 0; i < ri.size(); i++) {
+            items.add(names[ri[i]]);
+        }
+        var sel = TennisRun.sel < ri.size() ? TennisRun.sel : 0;
+        for (var i = 0; i < ri.size(); i++) {
+            var yy = y(0.445 + 0.11 * i);
             var on = i == sel;
             if (on) {
                 pillFor(dc, yy, items[i], Graphics.FONT_SMALL, r);
             }
             var c = on ? Ui.INK : Ui.INK2;
-            if (i == TennisRun.RI_DELETE) {
+            if (ri[i] == TennisRun.RI_DELETE) {
                 c = Ui.DANGER;
             }
             Ui.line(dc, _cx, yy, r, items[i], _fSmall, c);
         }
-        if (sel == TennisRun.RI_CONTINUE) {
+        if (ri[sel] == TennisRun.RI_CONTINUE) {
             action(dc, IC_PLAY, items[sel], Ui.GO);
-        } else if (sel == TennisRun.RI_SAVE) {
+        } else if (ri[sel] == TennisRun.RI_SAVE) {
             action(dc, IC_CHECK, items[sel], Ui.GO);
         } else {
             action(dc, IC_NONE, items[sel], Ui.DANGER);
@@ -520,8 +611,8 @@ class TennisView extends WatchUi.View {
             var b = mtb ? row[3] : row[1];
             if (mtb) {
                 var cw = dc.getTextWidthInPixels("10", mf) + _h / 18;
-                var top = y1 - band / 2 - _h / 45;
-                var hh = y2 - y1 + band + 2 * (_h / 45);
+                var top = y1 - band / 2 - _h / 90;
+                var hh = y2 - y1 + band + 2 * (_h / 90);
                 dc.setColor(Ui.INK3, Graphics.COLOR_TRANSPARENT);
                 dc.fillRoundedRectangle(xx - cw / 2, top, cw, hh, _h / 40);
                 dc.setColor(Ui.BG, Graphics.COLOR_TRANSPARENT);
@@ -676,7 +767,7 @@ class TennisView extends WatchUi.View {
 
     // The highlight of a list row.
     private function pill(dc as Graphics.Dc, yy as Number, font as Graphics.FontDefinition, r as Number) as Void {
-        var ph = Ui.band(dc, font) + 6;
+        var ph = Ui.band(dc, font) + 2;
         var sp = Ui.span(dc, font, yy, r);
         dc.setColor(Ui.TRACK, Graphics.COLOR_TRANSPARENT);
         dc.fillRoundedRectangle(sp[0] - 6, yy - ph / 2, sp[1] - sp[0] + 12, ph, ph / 2);
@@ -860,7 +951,7 @@ class TennisView extends WatchUi.View {
     }
 }
 
-// What other screens draw of tennis (T-W2b: MainView's idle calls idleNote).
+// What other screens draw of tennis: MainView's idle calls idleNote.
 module TennisDraw {
     // The idle screen's top line while a saved match could not be loaded (amber), else nothing.
     function idleNote(dc as Graphics.Dc) as Void {
@@ -868,20 +959,8 @@ module TennisDraw {
         if (s.length() > 0) {
             var h = dc.getHeight();
             Ui.line(dc, dc.getWidth() / 2, (h * 0.2).toNumber(), h / 2 - 12, s,
-                [Graphics.FONT_TINY, Graphics.FONT_XTINY] as Array<Graphics.FontDefinition>, Ui.ACCENT);
+                [Graphics.FONT_TINY, Graphics.FONT_XTINY] as Array<Graphics.FontDefinition>, Ui.WARN);
         }
     }
 }
 
-// The gallery's idle screen with the crash-guard line, as T-W2b's MainView hook will draw it.
-(:gallery)
-class GalleryTennisIdle extends MainView {
-    function initialize(s as Session) {
-        MainView.initialize(s);
-    }
-
-    function onUpdate(dc as Graphics.Dc) as Void {
-        MainView.onUpdate(dc);
-        TennisDraw.idleNote(dc);
-    }
-}

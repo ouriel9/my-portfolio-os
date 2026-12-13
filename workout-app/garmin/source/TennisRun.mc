@@ -6,8 +6,8 @@ import Toybox.Time;
 import Toybox.WatchUi;
 
 // Tennis on the watch: the match the screens show (TennisView) and the presses act on
-// (TennisDelegate), as one module, so the hooks in Session (T-W2b) are single calls:
-// openSetup(), restore(), tick(), onPhone(), appStopping(), yieldToPhone(), onTop().
+// (TennisDelegate), as one module, so the hooks in Session are single calls: openSetup(),
+// restore(), tick(), onPhone(), appStopping(), yieldToPhone(), onTop(), attach(), useRec().
 //
 // Every press acts on key-down: press() asks TennisMap what the key does on this screen
 // (the press table and every key rule live there, tested in Node), runs it through the
@@ -19,8 +19,14 @@ import Toybox.WatchUi;
 // entry before it (the set-end notice, a change of ends). A new entry after an undo
 // overwrites `_log[_n]`; the wrist-bend guard redoes it.
 //
-// Recording goes through TennisRec (below), a seam that does nothing until T-W2b wires it to
-// Recorder. Messages go through the Link that attach() hands in (none until T-W2b).
+// Recording goes through TennisRec (below), which forwards to the Recorder's tennis region
+// (ActivityRecording stays in Recorder.mc). Messages go through Session's Link (attach()).
+//
+// Parts: each app run that records the match is a part [start, end, g, FIT saved]. A part is
+// at most PART_MAX_S long (the phone's rule): at that length the match is saved as it stands.
+// "Continue" on RESTORE adds a part only while there is room (PARTS_MAX) and the whole match
+// still fits SPAN_MAX_S; otherwise RESTORE offers only "end and save" and "delete", so a part
+// is never stretched over the gap the app was closed for.
 //
 // Storage: tnFmt the format list [sets, ad, tb, mtb, dbl, wrist]; tnLive the open match,
 // written on the tick at most once a second; tnPend the saved summaries the phone has not
@@ -51,6 +57,8 @@ module TennisRun {
     const PARTS_MAX = 8;
     const PACKED_MAX = 64;       // pn <= 15 x 64 = 960
     const OLD_S = 43200;         // a match left this long: the restore offers "end and save" first
+    const PART_MAX_S = 43200;    // a part's longest span (the phone refuses a longer one)
+    const SPAN_MAX_S = 604800;   // start to end of a match of several parts (the phone's 7 days)
 
     // MENU items.
     const MI_BACK = 0;
@@ -97,6 +105,7 @@ module TennisRun {
     var early as Boolean = false;      // the menu ended the match: UP / DOWN set the result
     var ro as Number = 0;              // that result (Tennis.RES_*)
     var recOn as Boolean = false;      // this part is being recorded
+    var _open as Boolean = false;      // TennisRec started this part (the recorder belongs to it)
     var mid as String = "";
     var ver as Number = 1;
     var _log as Array<Number> = [] as Array<Number>;
@@ -182,7 +191,7 @@ module TennisRun {
 
     // ---- Entry points ----------------------------------------------------------
 
-    // Idle START (T-W2b): the "who serves first?" screen; the open match if there is one.
+    // Idle START (Session.press): the "who serves first?" screen; the open match if there is one.
     function openSetup() as Void {
         ensure();
         if (!inMatch()) {
@@ -192,7 +201,7 @@ module TennisRun {
         show();
     }
 
-    // At app start (T-W2b): a match the app was closed in comes back on RESTORE. True when it
+    // At app start (Session's first tick): a match the app was closed in comes back on RESTORE. True when it
     // did. A tnLive that fails its checks goes to tnBad; a restore that crashed twice is
     // skipped (the idle screen says so, idleNote()).
     function restore() as Boolean {
@@ -233,18 +242,23 @@ module TennisRun {
         restoreOld = Time.now().value() - _parts[_parts.size() - 1][1] >= OLD_S;
         _bootArm = true;
         screen = TennisMap.SC_RESTORE;
-        sel = restoreOld ? RI_SAVE : RI_CONTINUE;
+        sel = restoreOld || !canContinue() ? restoreAt(RI_SAVE) : 0;
         derive();
         show();
         return true;
     }
 
-    // The idle screen's top line while a saved match could not be loaded (T-W2b), else "".
+    // The idle screen's top line while a saved match could not be loaded, else "".
     function idleNote() as String {
         return bootBad ? txt().bootBad : "";
     }
 
-    // The idle menu's "delete the saved match" (T-W2b).
+    // The idle menu offers "delete the saved match" (MenuModel I_DROP_SAVED).
+    function savedBad() as Boolean {
+        return bootBad;
+    }
+
+    // The idle menu's "delete the saved match".
     function dropSaved() as Void {
         bootBad = false;
         try {
@@ -254,19 +268,28 @@ module TennisRun {
         }
     }
 
-    // The app is closing (T-W2b, before the recorder saves): the match stays in tnLive, and
+    // The app is closing (Session.stop and leave, before the recorder saves): the match stays in tnLive, and
     // what waited for the next tick (a saved summary, a cleared match, the format) is written.
+    // The part being recorded is saved here, with its score in the FIT fields (the phone hears
+    // it directly: the app may be gone before the link's next tick), and tnLive says so.
     function appStopping() as Void {
         var now = System.getTimer();
         if (inMatch() && _parts.size() > 0) {
+            var wasRec = recOn;
+            var res = closeRec(true, true);
+            if (wasRec) {
+                _parts[_parts.size() - 1][3] = res[0];
+            }
             _liveDirty = false;
             writeLive(Time.now().value());
             _liveAt = now;
+        } else if (_open) {
+            closeRec(false, true);
         }
         store(now);
     }
 
-    // A phone workout wants the screen (T-W2b): tennis gives it up before a match starts.
+    // A phone workout wants the screen (Session, on an active state): tennis gives it up before a match starts.
     function yieldToPhone() as Void {
         if (shown && (screen == TennisMap.SC_SETUP || screen == TennisMap.SC_FORMAT)) {
             TennisMap.leave(_ks, System.getTimer());
@@ -277,7 +300,7 @@ module TennisRun {
         return shown;
     }
 
-    // The link to the phone (T-W2b: Session's), for the summaries.
+    // The link to the phone (Session's), for the summaries.
     function attach(link as Link or Null) as Void {
         var now = System.getTimer();
         _link = link;
@@ -286,12 +309,12 @@ module TennisRun {
         _roundAt = now - PHONE_RESEND_MS;
     }
 
-    // The recording (T-W2b: one that forwards to Recorder).
+    // The recording (Session.start: a TennisRec on its Recorder).
     function useRec(r as TennisRec) as Void {
         _rec = r;
     }
 
-    // A phone message (T-W2b forwards every one): pending summaries go out again at once, and
+    // A phone message (Session forwards every one): pending summaries go out again at once, and
     // `tk` [mid, v, hg, hn] acknowledges one.
     function onPhone(data as Dictionary) as Void {
         var now = System.getTimer();
@@ -318,6 +341,10 @@ module TennisRun {
         }
         if (v < 1) {
             return;
+        }
+        if (tk.size() >= 4) {
+            // The match's heart-rate ack (-1, -1: nothing stored; the recorder ignores g < 1).
+            rec().ack(m, Proto.num(tk[2], -1), Proto.num(tk[3], -1));
         }
         var pend = loadPend();
         var keep = [] as Array<Dictionary>;
@@ -445,6 +472,7 @@ module TennisRun {
         } else if (a == TennisMap.A_NO_REC) {
             play(now);
         } else if (a == TennisMap.A_TO_SETUP) {
+            closeRec(false, false); // the recording never started: the stream stops too
             screen = TennisMap.SC_SETUP;
             TennisFeedback.tap();
         }
@@ -469,6 +497,7 @@ module TennisRun {
         bootBad = false;
         _bootClear = true;
         recOn = rec().start(mid, 1);
+        _open = true;
         if (!recOn) {
             _parts[0][3] = 0;
             screen = TennisMap.SC_FAIL;
@@ -625,7 +654,7 @@ module TennisRun {
         }
         var t = txt();
         toast = code == Tennis.L_SWAP ? t.undidSwap : t.undid + " · " + toWho(code);
-        toastColor = Ui.ACCENT;
+        toastColor = Ui.WARN;
         _toastUntil = now + UNDO_MS;
         derive();
         TennisFeedback.undo();
@@ -681,10 +710,10 @@ module TennisRun {
                 sel = (sel + d + FORMAT_N) % FORMAT_N; // the deciding set: only in a best of 3
             }
         } else if (screen == TennisMap.SC_MENU) {
-            sel = (sel + d + MENU_N) % MENU_N;
+            sel = MenuModel.step(sel, MENU_N, d); // no wrap, as the main menu (redesign §4.4)
             _menuAt = now;
         } else if (screen == TennisMap.SC_RESTORE) {
-            sel = (sel + d + RESTORE_N) % RESTORE_N;
+            sel = MenuModel.step(sel, restoreRows().size(), d);
         } else if (screen == TennisMap.SC_RESULT) {
             // Not finished -> won -> lost.
             ro = (ro + d + 3) % 3;
@@ -748,10 +777,7 @@ module TennisRun {
 
     // The recording and the stored match are dropped; nothing goes to the phone.
     function discard() as Void {
-        if (recOn) {
-            rec().finish(false, totals());
-            recOn = false;
-        }
+        closeRec(false, false);
         _liveClear = true;
         _liveDirty = false;
         screen = TennisMap.SC_SAVED; // never drawn: the view closes
@@ -789,23 +815,22 @@ module TennisRun {
         var last = _parts.size() - 1;
         var t = _parts[last][1];
         if (live) {
-            t = Time.now().value();
+            t = partEnd(Time.now().value());
             _parts[last][1] = t;
         }
-        if (recOn) {
-            var res = rec().finish(true, totals());
+        var wasRec = recOn;
+        var res = closeRec(true, false);
+        saveFailed = false;
+        if (wasRec) {
             _parts[last][3] = res[0];
             saveFailed = res[0] == 0;
-            if (res[1] > 0) {
-                kcal = res[1];
-            }
-            if (res[2] > 0) {
-                hrAvg = res[2];
-                hrMax = res[3];
-            }
-            recOn = false;
-        } else {
-            saveFailed = false;
+        }
+        if (res[1] > 0) {
+            kcal = res[1];
+        }
+        if (res[2] > 0) {
+            hrAvg = res[2];
+            hrMax = res[3];
         }
         noFit = true;
         for (var i = 0; i <= last; i++) {
@@ -830,9 +855,70 @@ module TennisRun {
         TennisFeedback.start();
     }
 
-    // [sets me, sets opp, result, points me, points opp] for the recording's session fields.
+    // [sets me, sets opp, result, points me, points opp, format] for the recording's session
+    // fields; the format as one number (sets + 10 ad + 100 tb + 1000 mtb + 10000 dbl +
+    // 100000 first, the tennis design §4.4).
     function totals() as Array<Number> {
-        return [st[Tennis.S_SM], st[Tennis.S_SO], resultNow(), st[Tennis.S_TPM], st[Tennis.S_TPO]] as Array<Number>;
+        var code = fmt[Tennis.F_SETS] + 10 * fmt[Tennis.F_AD] + 100 * fmt[Tennis.F_TB] + 1000 * fmt[Tennis.F_MTB]
+            + 10000 * fmt[Tennis.F_DBL] + 100000 * fmt[Tennis.F_FIRST];
+        return [st[Tennis.S_SM], st[Tennis.S_SO], resultNow(), st[Tennis.S_TPM], st[Tennis.S_TPO], code] as Array<Number>;
+    }
+
+    // The part is over: TennisRec closes it (saved or discarded; `partial`: the app is closing).
+    // Every finished set without a lap gets one first; the set in play goes with the last lap.
+    // [FIT saved 1 / 0, kcal, HR average, HR max], zeros when no part was open.
+    function closeRec(save as Boolean, partial as Boolean) as Array<Number> {
+        var res = [0, 0, 0, 0] as Array<Number>;
+        if (_open) {
+            _open = false;
+            var rs = Tennis.sets(st);
+            var r = rec();
+            while (_lapped < rs.size() - 1) {
+                var row = rs[_lapped];
+                r.lap(_lapped, row[0], row[1], row[2], row[3]);
+                _lapped += 1;
+            }
+            var lastLap = null;
+            if (_lapped < rs.size()) {
+                var lr = rs[_lapped];
+                lastLap = [lr[0], lr[1], lr[2], lr[3]] as Array<Number>;
+            }
+            _lapDue = false;
+            res = r.finish(save && recOn, totals(), lastLap, partial);
+        }
+        recOn = false;
+        return res;
+    }
+
+    // The end of the part in play at epoch `t`: at most PART_MAX_S after its start.
+    function partEnd(t as Number) as Number {
+        var cap = _parts[_parts.size() - 1][0] + PART_MAX_S;
+        return t > cap ? cap : t;
+    }
+
+    // RESTORE may add a part: there is room for one, and the match, with a whole part more,
+    // still fits SPAN_MAX_S from its start.
+    function canContinue() as Boolean {
+        return _parts.size() < PARTS_MAX && Time.now().value() - _a <= SPAN_MAX_S - PART_MAX_S;
+    }
+
+    // RESTORE's rows (RI_*): "continue" only when canContinue().
+    function restoreRows() as Array<Number> {
+        if (canContinue()) {
+            return [RI_CONTINUE, RI_SAVE, RI_DELETE] as Array<Number>;
+        }
+        return [RI_SAVE, RI_DELETE] as Array<Number>;
+    }
+
+    // The row of `ri` on RESTORE.
+    function restoreAt(ri as Number) as Number {
+        var rows = restoreRows();
+        for (var i = 0; i < rows.size(); i++) {
+            if (rows[i] == ri) {
+                return i;
+            }
+        }
+        return 0;
     }
 
     // The result as it stands: the engine's, or the owner's after an early end.
@@ -853,26 +939,26 @@ module TennisRun {
 
     // RESTORE's START.
     function chooseRestore(now as Number) as Void {
-        if (sel == RI_SAVE) {
+        var rows = restoreRows();
+        var ri = rows[sel < rows.size() ? sel : 0];
+        if (ri == RI_SAVE) {
             save(now, false);
             return;
         }
-        if (sel == RI_DELETE) {
+        if (ri == RI_DELETE) {
             discard();
             TennisMap.leave(_ks, now);
             TennisFeedback.undo();
             return;
         }
-        // Continue: a new part of the same match.
+        // Continue: a new part of the same match (restoreRows offers it only when it fits).
         var t = Time.now().value();
         var g = _parts[_parts.size() - 1][2] + 1;
-        var added = _parts.size() < PARTS_MAX;
-        if (added) {
-            _parts.add([t, t, g, 1] as Array<Number>);
-        }
+        _parts.add([t, t, g, 1] as Array<Number>);
         recOn = rec().start(mid, g);
-        if (!recOn && added) {
-            _parts[_parts.size() - 1][3] = 0; // never the earlier part's flag
+        _open = true;
+        if (!recOn) {
+            _parts[_parts.size() - 1][3] = 0;
         }
         screen = _liveScreen;
         if (screen == TennisMap.SC_PAUSED) {
@@ -992,7 +1078,7 @@ module TennisRun {
         var s = 0;
         var last = _parts.size() - 1;
         for (var i = 0; i <= last; i++) {
-            var b = i == last && inMatch() ? t : _parts[i][1];
+            var b = i == last && inMatch() ? partEnd(t) : _parts[i][1];
             s += b - _parts[i][0];
         }
         for (var i = 0; i < _pz.size(); i++) {
@@ -1034,13 +1120,16 @@ module TennisRun {
         return sync;
     }
 
-    // ---- The tick (TennisView's timer while it shows; T-W2b: Session's) --------
+    // ---- The tick (Session's timer, shown or not) ------------------------------
 
     function tick() as Void {
         ensure();
         var now = System.getTimer();
         perform(TennisMap.holdDue(_ks, now, screen, wrist, flags()), now);
         if (TennisMap.leaveDue(_ks, now)) {
+            if (_open && !inMatch()) {
+                closeRec(false, false);
+            }
             store(now); // a delete or a save just before the exit is written first
             if (shown) {
                 WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
@@ -1095,6 +1184,10 @@ module TennisRun {
         }
         if (screen == TennisMap.SC_RESULT && now - _resultAt >= RESULT_SAVE_MS) {
             save(now, true);
+            _dirty = true;
+        }
+        if (inMatch() && _parts.size() > 0 && Time.now().value() - _parts[_parts.size() - 1][0] >= PART_MAX_S) {
+            save(now, true); // a part as long as the phone takes: the match is saved as it stands
             _dirty = true;
         }
         if (screen == TennisMap.SC_SAVED && shown && now - savedAt >= SAVED_IDLE_MS) {
@@ -1168,7 +1261,12 @@ module TennisRun {
         if (_sendIx == 0) {
             _roundAt = now;
         }
-        link.send(pend[_sendIx]);
+        // This run's ws (a summary saved in an earlier run carried that run's), and t0, which
+        // Link sets at each transmit.
+        var d = pend[_sendIx];
+        d.put("ws", link.ws);
+        d.put(Proto.T0_KEY, now);
+        link.send(d);
         _sendIx += 1;
         if (_sendIx < pend.size()) {
             _sendAt = now + RESEND_GAP_MS;
@@ -1186,7 +1284,7 @@ module TennisRun {
         if (last < 0) {
             return;
         }
-        _parts[last][1] = t;
+        _parts[last][1] = partEnd(t);
         var sc = "play";
         if (screen == TennisMap.SC_PAUSED) {
             sc = "paused";
@@ -1207,7 +1305,8 @@ module TennisRun {
         try {
             Application.Storage.setValue("tnLive", {
                 "m" => mid, "v" => ver, "f" => fmt, "a" => _a, "pl" => Tennis.pack(_log, _n), "pn" => _n,
-                "ps" => _parts, "pz" => pz, "g" => _parts[last][2], "ro" => early ? ro : -1, "sc" => sc
+                "ps" => _parts, "pz" => pz, "g" => _parts[last][2], "ro" => early ? ro : -1, "sc" => sc,
+                "rc" => recOn ? 1 : 0
             });
         } catch (e) {
         }
@@ -1301,6 +1400,11 @@ module TennisRun {
         ver = v;
         _a = a;
         _parts = ps;
+        if (Proto.num(d["rc"], 0) == 1) {
+            // The part was still recording when the app stopped without closing it (a crash):
+            // its FIT was never saved.
+            _parts[_parts.size() - 1][3] = 0;
+        }
         _pz = pz;
         _lapped = s[Tennis.S_SET]; // laps of the earlier part are in its FIT
         _lapDue = false;
@@ -1414,7 +1518,7 @@ module TennisRun {
     function rec() as TennisRec {
         var r = _rec;
         if (r == null) {
-            r = new TennisRec();
+            r = new TennisRec(null);
             _rec = r;
         }
         return r;
@@ -1501,6 +1605,7 @@ module TennisRun {
         ver = 1;
         _parts = [[t, t, 1, 1] as Array<Number>] as Array<Array<Number> >;
         recOn = rec().start(mid, 1);
+        _open = true;
         if (!recOn) {
             _parts[0][3] = 0; // scored without a recording, as after FAIL
         }
@@ -1561,32 +1666,62 @@ module TennisRun {
     }
 }
 
-// The recording seam (design §7.1): T-W2a scores without recording; T-W2b forwards these to the
-// Recorder's tennis region (ActivityRecording stays in Recorder.mc).
+// The recording seam (design §7.1): it forwards to the Recorder's tennis region
+// (ActivityRecording stays in Recorder.mc). Without a Recorder (null) nothing records, and it
+// says so (no red dot, no "saved on the watch" for a recording that never ran).
 class TennisRec {
-    function initialize() {
+    private var _r as Recorder or Null;
+
+    function initialize(r as Recorder or Null) {
+        _r = r;
     }
 
-    // Starts recording part `g` of match `mid`. False when the recording could not start: the
-    // FAIL screen then offers scoring without it. Unwired, nothing records, so it says so
-    // (no red dot, no "saved on the watch" for a recording that never ran).
+    // Starts part `g` of match `mid`: the heart-rate stream (sid = mid) and the FIT recording.
+    // False when the recording could not start: the FAIL screen then offers scoring without it.
     function start(mid as String, g as Number) as Boolean {
-        return false;
+        var r = _r;
+        if (r == null) {
+            return false;
+        }
+        return r.tennisStart(mid, g, System.getTimer());
     }
 
     // Set `set` (from 0) is over: its lap, with its games and tiebreak points.
     function lap(set as Number, gm as Number, go as Number, tbm as Number, tbo as Number) as Void {
+        var r = _r;
+        if (r != null) {
+            r.tennisLap(set, gm, go, tbm, tbo);
+        }
     }
 
-    // Closes the part: saved (`save`) or discarded. `totals` = [sets me, sets opp, result,
-    // points me, points opp]. Returns [FIT saved 1 / 0, kcal, HR average, HR max] (0: unknown).
-    function finish(save as Boolean, totals as Array<Number>) as Array<Number> {
-        return [0, 0, 0, 0] as Array<Number>;
+    // Closes the part: saved (`save`) or discarded; `partial`: the app is closing. `totals` =
+    // [sets me, sets opp, result, points me, points opp, format]; `last` the set in play for the
+    // last lap [games me, games opp, tb me, tb opp] or null. Returns [FIT saved 1 / 0, kcal,
+    // HR average, HR max] (0: unknown).
+    function finish(save as Boolean, totals as Array<Number>, last as Array<Number> or Null,
+            partial as Boolean) as Array<Number> {
+        var r = _r;
+        if (r == null) {
+            return [0, 0, 0, 0] as Array<Number>;
+        }
+        return r.tennisEnd(save, totals, last, partial);
+    }
+
+    // The phone's heart-rate ack of the match (`tk`'s hg / hn).
+    function ack(mid as String, hg as Number, hn as Number) as Void {
+        var r = _r;
+        if (r != null) {
+            r.onAck(mid, hg, hn, System.getTimer());
+        }
     }
 
     // The heart rate now, 0 when there is none.
     function bpm() as Number {
-        return 0;
+        var r = _r;
+        if (r == null) {
+            return 0;
+        }
+        return r.liveBpm(System.getTimer());
     }
 }
 
@@ -1663,10 +1798,8 @@ module TennisFeedback {
 // menu, the confirmations, the save and the restore are the app's own.
 (:gallery)
 class TennisShots {
-    private var _s as Session;
-
+    // The gallery's session: the steps reach it through TennisRun and the views.
     function initialize(s as Session) {
-        _s = s;
     }
 
     // The step `name`; true when it put a view over the main one.
@@ -1786,8 +1919,8 @@ class TennisShots {
             TennisRun.galleryKeepLive();
             TennisRun.galleryBoot(2); // the restore failed twice
             TennisRun.restore();
-            WatchUi.pushView(new GalleryTennisIdle(_s), null, WatchUi.SLIDE_IMMEDIATE);
-            return true;
+            WatchUi.requestUpdate(); // MainView's idle draws the line (TennisDraw.idleNote)
+            return false;
         } else {
             return false;
         }
@@ -1857,7 +1990,7 @@ class GalleryTennisRec extends TennisRec {
     private var _failSave as Boolean;
 
     function initialize(bpm as Number, failStart as Boolean, failSave as Boolean) {
-        TennisRec.initialize();
+        TennisRec.initialize(null);
         _bpm = bpm;
         _failStart = failStart;
         _failSave = failSave;
@@ -1867,7 +2000,8 @@ class GalleryTennisRec extends TennisRec {
         return !_failStart;
     }
 
-    function finish(save as Boolean, totals as Array<Number>) as Array<Number> {
+    function finish(save as Boolean, totals as Array<Number>, last as Array<Number> or Null,
+            partial as Boolean) as Array<Number> {
         return [save && !_failSave ? 1 : 0, 812, 141, 178] as Array<Number>;
     }
 

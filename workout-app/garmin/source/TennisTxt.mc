@@ -75,6 +75,7 @@ class TennisTxt {
     var cfDelete as String;
     var cfDeleteSub as String;
     var cfDeleteAct as String;
+    var cancel as String;
     var paused as String;
     var stillRec as String;
     var resume as String;
@@ -174,6 +175,7 @@ class TennisTxt {
         cfDelete = WatchUi.loadResource(Rez.Strings.TnCfDelete) as String;
         cfDeleteSub = WatchUi.loadResource(Rez.Strings.TnCfDeleteSub) as String;
         cfDeleteAct = WatchUi.loadResource(Rez.Strings.TnCfDeleteAct) as String;
+        cancel = WatchUi.loadResource(Rez.Strings.Cancel) as String;
         paused = WatchUi.loadResource(Rez.Strings.TnPaused) as String;
         stillRec = WatchUi.loadResource(Rez.Strings.TnStillRec) as String;
         resume = WatchUi.loadResource(Rez.Strings.TnResume) as String;

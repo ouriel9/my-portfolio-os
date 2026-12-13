@@ -8,7 +8,8 @@ import Toybox.WatchUi;
 //
 //   MENU     rows from MenuModel.rows, frozen while open; UP / DOWN move without wrapping,
 //            START chooses, BACK closes. A row that went stale says "Not now".
-//   CONFIRM  End workout (also START on DONE) and Exit app while recording: START confirms,
+//   CONFIRM  End workout (also START on DONE), Exit app while recording and, outside a workout,
+//            Delete the saved match (a stored tennis match the app could not load): START confirms,
 //            after a 500 ms guard (START, START on DONE must not save at once); BACK goes back
 //            to the menu it came from (or closes).
 //   KEYS     the key map from the menu: any key closes it.
@@ -25,6 +26,7 @@ module Modal {
 
     const CF_END = 1;
     const CF_EXIT = 2;
+    const CF_DROP = 3;   // Delete the saved match (TennisRun.dropSaved)
 
     const TIMEOUT_MS = 10000;
     const CONFIRM_GUARD_MS = 500;
@@ -68,7 +70,8 @@ module Modal {
     // The rows the state offers now.
     function rowsNow(_s as Session, now as Number) as Array<Number> {
         return MenuModel.rows(_s.isActive(), _s.phase, _s.setsDone > 0, _s.autoPace, _s.paused,
-            _s.recording(), _s.oneTap, _s.stepKey != null && _s.goReps() != null, _s.overtime(now));
+            _s.recording(), _s.oneTap, _s.stepKey != null && _s.goReps() != null, _s.overtime(now),
+            TennisRun.savedBad());
     }
 
     function openConfirm(k as Number, menu as Boolean, now as Number) as Void {
@@ -143,6 +146,8 @@ module Modal {
             close();
             if (k == CF_END) {
                 _s.endWorkout();
+            } else if (k == CF_DROP) {
+                TennisRun.dropSaved();
             } else {
                 _s.leave();
             }
@@ -166,7 +171,12 @@ module Modal {
             _s.menuAction(0); // "Not now": the nope and the toast
             return;
         }
-        if (id == MenuModel.I_END || id == MenuModel.I_FINISH) {
+        if (id == MenuModel.I_TENNIS) {
+            close();
+            TennisRun.openSetup(); // a match needs no phone
+        } else if (id == MenuModel.I_DROP_SAVED) {
+            openConfirm(CF_DROP, true, now);
+        } else if (id == MenuModel.I_END || id == MenuModel.I_FINISH) {
             openConfirm(CF_END, true, now);
         } else if (id == MenuModel.I_EXIT_REC) {
             openConfirm(CF_EXIT, true, now);
@@ -227,7 +237,10 @@ class MenuDelegate extends WatchUi.Menu2InputDelegate {
             return;
         }
         var id = raw as Number;
-        if (id == MenuModel.I_UNDO) {
+        if (id == MenuModel.I_TENNIS) {
+            WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
+            TennisRun.openSetup();
+        } else if (id == MenuModel.I_UNDO) {
             WatchUi.popView(WatchUi.SLIDE_DOWN);
             _s.undo();
         } else if (id == MenuModel.I_ALREADY_DONE || id == MenuModel.I_CANCEL_SET) {

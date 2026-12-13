@@ -27,6 +27,11 @@ class Txt {
     var endRest as String;
     var endWorkout as String;
     var exitApp as String;
+    // Tennis outside a workout (the strings live in tennis.xml).
+    var tennis as String;
+    var dropSaved as String;
+    var cfDropSaved as String;
+    var deleteAct as String;
     var confirmEnd as String;
     var undoLabel as String;
     // v3: the one-tap map (V3-WORKOUT-UX §2.8) and the recording (V3-SPEC §5.6).
@@ -118,6 +123,10 @@ class Txt {
         endRest = WatchUi.loadResource(Rez.Strings.EndRest) as String;
         endWorkout = WatchUi.loadResource(Rez.Strings.EndWorkout) as String;
         exitApp = WatchUi.loadResource(Rez.Strings.ExitApp) as String;
+        tennis = WatchUi.loadResource(Rez.Strings.TnTitle) as String;
+        dropSaved = WatchUi.loadResource(Rez.Strings.TnDropSaved) as String;
+        cfDropSaved = WatchUi.loadResource(Rez.Strings.TnCfDropSaved) as String;
+        deleteAct = WatchUi.loadResource(Rez.Strings.TnCfDeleteAct) as String;
         confirmEnd = WatchUi.loadResource(Rez.Strings.ConfirmEnd) as String;
         undoLabel = WatchUi.loadResource(Rez.Strings.Undo) as String;
         nowLabel = WatchUi.loadResource(Rez.Strings.Now) as String;

@@ -352,9 +352,9 @@ class MainView extends WatchUi.View {
         var manual = s.oneTap && !s.autoPace;
         var dim = startDim(now);
         if (screen == S_IDLE) {
-            if (!s.hasState && (s.waitedLong(now) || s.linkLost(now))) {
-                _aText = t.tryAgain;
-            }
+            // START opens tennis (a match needs no phone) and asks the phone again.
+            _aText = t.tennis;
+            _aCol = Ui.GO;
         } else if (screen == S_UPDATE) {
             if (s.proto == Proto.PHONE_OLD) {
                 _aText = t.tryAgain;
@@ -580,6 +580,7 @@ class MainView extends WatchUi.View {
         } else {
             Ui.lines(dc, y(0.555), y(0.50), y(0.61), _r, t.idle, _fBody, _fBody, Ui.INK2, _rtl);
         }
+        TennisDraw.idleNote(dc); // a stored match the app could not load (amber, above the name)
     }
 
     private function wordmark(dc as Graphics.Dc) as Void {
@@ -1002,6 +1003,12 @@ class MainView extends WatchUi.View {
         if (id == MenuModel.I_FINISH) {
             return t.finishSave;
         }
+        if (id == MenuModel.I_TENNIS) {
+            return t.tennis;
+        }
+        if (id == MenuModel.I_DROP_SAVED) {
+            return t.dropSaved;
+        }
         return t.exitApp;
     }
 
@@ -1105,6 +1112,8 @@ class MainView extends WatchUi.View {
             Ui.action(dc, Ui.IC_NONE, label(selId), Ui.DANGER, _r, _rtl);
         } else if (role == MenuModel.R_GO) {
             Ui.action(dc, Ui.IC_CHECK, label(selId), Ui.GO, _r, _rtl);
+        } else if (selId == MenuModel.I_TENNIS) {
+            Ui.action(dc, Ui.IC_PLAY, label(selId), Ui.GO, _r, _rtl);
         } else if (selId == MenuModel.I_EXIT || selId == MenuModel.I_EXIT_ON || selId == MenuModel.I_EXIT_REC) {
             Ui.action(dc, Ui.IC_NONE, t.exitAct, Ui.INK2, _r, _rtl);
         } else {
@@ -1119,9 +1128,10 @@ class MainView extends WatchUi.View {
         var t = s.txt;
         context(dc, screen, now, true);
         var end = Modal.kind == Modal.CF_END;
-        var title = end ? t.confirmEnd : t.confirmExit;
+        var drop = Modal.kind == Modal.CF_DROP;
+        var title = end ? t.confirmEnd : (drop ? t.cfDropSaved : t.confirmExit);
         confirmTitle(dc, title);
-        var sub = end ? (s.recording() ? t.confirmEndRec : "") : t.confirmExitSub;
+        var sub = end ? (s.recording() ? t.confirmEndRec : "") : (drop ? "" : t.confirmExitSub);
         Ui.textRow(dc, y(0.585), _r, sub, _fCap, Ui.INK2, _rtl, false);
 
         // "Cancel" beside BACK, right-aligned on the verb radius.
@@ -1132,6 +1142,8 @@ class MainView extends WatchUi.View {
 
         if (end) {
             Ui.action(dc, Ui.IC_CHECK, t.finishSave, Ui.GO, _r, _rtl);
+        } else if (drop) {
+            Ui.action(dc, Ui.IC_NONE, t.deleteAct, Ui.DANGER, _r, _rtl);
         } else {
             Ui.action(dc, Ui.IC_NONE, t.exitAct, Ui.INK, _r, _rtl);
         }

@@ -18,7 +18,8 @@ import Toybox.Lang;
 //   Exit app         always. During a workout its sub-label says the workout goes on on
 //                    the phone; while the watch records it asks first, and the recording
 //                    so far is saved (V3-SPEC §7.1)
-// Outside a workout the menu holds Exit app alone.
+// Outside a workout the menu holds Tennis (a match scored on the watch, the tennis design
+// §1.1) and Exit app.
 //
 // The START hint names what START does now: the action ButtonMap.cmd gives START.
 //
@@ -40,6 +41,9 @@ module MenuModel {
     const I_KEYS = 12;        // "Keys": the key map
     const I_FINISH = 13;      // DONE: "Finish and save" (the End confirm)
     const I_UNDO_HOLD = 14;   // auto pace: "Undo last hold"
+    // Tennis (TennisRun) outside a workout.
+    const I_TENNIS = 15;      // "Tennis": the match setup
+    const I_DROP_SAVED = 16;  // "Delete the saved match": a stored match the app could not load
 
     // What a row is, for its colour and the bottom line.
     const R_SAFE = 0;     // closes or shows something
@@ -71,6 +75,7 @@ module MenuModel {
             paused as Boolean, recording as Boolean, ot as Boolean, repsSet as Boolean) as Array<Number> {
         var out = [] as Array<Number>;
         if (!active || phase == Proto.PH_IDLE) {
+            out.add(I_TENNIS);
             out.add(I_EXIT);
             return out;
         }
@@ -121,13 +126,19 @@ module MenuModel {
     // Keys, End workout, Exit app, then the undoing rows, last; at most six, Keys dropped
     // first. countdownOver: a REST whose count reached 0 (GO), where End rest has nothing to
     // end. In auto pace the countdown is skipped with DOWN, so it has no End rest either.
+    // Outside a workout: Back, Tennis, Keys, Exit app, and "Delete the saved match" last while
+    // a stored match could not be loaded (savedBad, TennisRun's crash guard).
     function rows(active as Boolean, phase as Number, logged as Boolean, au as Boolean,
             paused as Boolean, recording as Boolean, ot as Boolean, repsSet as Boolean,
-            countdownOver as Boolean) as Array<Number> {
+            countdownOver as Boolean, savedBad as Boolean) as Array<Number> {
         var out = [I_BACK] as Array<Number>;
         if (!active || phase == Proto.PH_IDLE) {
+            out.add(I_TENNIS);
             out.add(I_KEYS);
             out.add(I_EXIT);
+            if (savedBad) {
+                out.add(I_DROP_SAVED);
+            }
             return out;
         }
         var exit = recording ? I_EXIT_REC : I_EXIT_ON;
@@ -170,7 +181,7 @@ module MenuModel {
     }
 
     function role(id as Number) as Number {
-        if (id == I_UNDO || id == I_UNDO_HOLD || id == I_CANCEL_SET) {
+        if (id == I_UNDO || id == I_UNDO_HOLD || id == I_CANCEL_SET || id == I_DROP_SAVED) {
             return R_DANGER;
         }
         if (id == I_FINISH) {

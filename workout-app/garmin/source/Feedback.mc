@@ -8,6 +8,9 @@ module Feedback {
     // The rest countdown reached zero: one long buzz, a tone when watch tones
     // are on, and the screen on.
     function restEnd() as Void {
+        if (TennisRun.onTop()) {
+            return; // tennis has the screen: the phone alerts its workout itself (tn:1)
+        }
         var ds = System.getDeviceSettings();
         if (Attention has :vibrate && ds.vibrateOn) {
             Attention.vibrate([new Attention.VibeProfile(100, 800)]);
@@ -32,6 +35,9 @@ module Feedback {
     // short; the next hold starts → 1 short; a new item → 1 long; the session ends → 3 long.
     // Vibration only: a quiet session (no tone, no screen wake-up).
     function buzz(count as Number, ms as Number) as Void {
+        if (TennisRun.onTop()) {
+            return;
+        }
         var ds = System.getDeviceSettings();
         if (!(Attention has :vibrate) || !ds.vibrateOn || count <= 0) {
             return;
@@ -80,6 +86,9 @@ module Feedback {
 
     // A vibration pattern, when the watch vibrates and its vibration setting is on.
     function vibe(seq as Array<Attention.VibeProfile>) as Void {
+        if (TennisRun.onTop()) {
+            return;
+        }
         var ds = System.getDeviceSettings();
         if (Attention has :vibrate && ds.vibrateOn) {
             Attention.vibrate(seq);

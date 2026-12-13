@@ -73,9 +73,9 @@
     <string id="TnMnKeys">Keys</string>
     <string id="TnMnEnd">End match</string>
     <string id="TnMnDelete">Delete match</string>
-    <string id="TnCfEnd">End the match?</string>
+    <string id="TnCfEnd">End the match</string>
     <string id="TnCfEndAct">End</string>
-    <string id="TnCfDelete">Delete the match?</string>
+    <string id="TnCfDelete">Delete the match</string>
     <string id="TnCfDeleteSub">The recording is not kept</string>
     <string id="TnCfDeleteAct">Delete</string>
 
@@ -107,5 +107,7 @@
     <string id="TnCantRecord">Can't record</string>
     <string id="TnNoRecOk">Scoring works without it</string>
     <string id="TnNoRec">Score anyway</string>
+    <string id="TnDropSaved">Delete saved match</string>
+    <string id="TnCfDropSaved">Delete the saved match</string>
     <string id="TnBootBad">Saved match not loaded</string>
 </strings>

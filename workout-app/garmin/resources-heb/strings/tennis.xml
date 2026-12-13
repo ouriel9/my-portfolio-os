@@ -98,5 +98,7 @@
     <string id="TnCantRecord">לא ניתן להקליט</string>
     <string id="TnNoRecOk">אפשר לנקד בלי הקלטה</string>
     <string id="TnNoRec">ניקוד בלי הקלטה</string>
+    <string id="TnDropSaved">מחיקת המשחק השמור</string>
+    <string id="TnCfDropSaved">למחוק את המשחק השמור</string>
     <string id="TnBootBad">משחק שמור לא נטען</string>
 </strings>
