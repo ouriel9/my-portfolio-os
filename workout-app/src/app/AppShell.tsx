@@ -39,6 +39,15 @@ import { shellStrings } from './strings'
 // The workout summary keeps the tabs: it has nothing to confirm, a tab (or back) leaves it.
 const HIDE_CHROME = /^\/(workout(?!\/summary\/)|focus|onboarding|dev|activity)(\/|$)/
 const isSummary = (path: string) => path.startsWith('/workout/summary/')
+const inWorkout = (path: string) => /^\/(workout|focus)(\/|$)/.test(path) && !isSummary(path)
+
+/**
+ * The page a live workout was last opened from (by a push, not a back onto it). The summary's Train
+ * tab steps back to it when it is Train, so no second Train entry is left behind; opened from
+ * anywhere else (an exercise page, History through the workout bar) Train replaces the summary, so
+ * the tab always lands on Train.
+ */
+let workoutFrom: string | null = null
 
 /** Native only, loaded on first use (the focus controller, not the 3D code). */
 const FocusNativeSync = lazy(() => import('@/features/focus/FocusNativeSync').then((m) => ({ default: m.FocusNativeSync })))
@@ -86,8 +95,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [showChrome])
 
   useScrollRestoration(location)
+  const prevLocation = useRef(location)
   useLayoutEffect(() => {
     navigatedAt = performance.now()
+    const from = prevLocation.current
+    prevLocation.current = location
+    if (inWorkout(location) && !inWorkout(from) && !isPopNavigation()) workoutFrom = from
   }, [location])
 
   return (
@@ -188,8 +201,9 @@ export function TabBar({ location }: { location: string }) {
                   if (location === tab.path) {
                     e.preventDefault()
                     window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
-                  } else if (tab.path === '/' && isSummary(location)) {
-                    // Train from the summary = back to the Train entry the workout was started from.
+                  } else if (tab.path === '/' && isSummary(location) && workoutFrom === '/') {
+                    // Train from the summary = back to the Train entry the workout was started from
+                    // (from another page, the link replaces the summary with Train instead).
                     e.preventDefault()
                     select()
                     goBack('/')

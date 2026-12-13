@@ -239,6 +239,24 @@ test.describe('workout logging', () => {
     await expect(weightCell(exercise(page, BENCH), 2)).toHaveText('62.5')
   })
 
+  test('the summary Train tab lands on Train when the workout was resumed from another tab', async ({ page }) => {
+    await startWorkout(page, 'A')
+    await enterSet(page, BENCH, 1, '60', '8')
+    await tickSet(page, BENCH, 1)
+    await page.getByRole('button', { name: 'חזרה למסך הראשי' }).click()
+    await expect(page).toHaveURL(/#\/$/)
+    const tabs = page.getByRole('navigation', { name: 'ניווט ראשי' })
+    await tabs.getByRole('link', { name: 'היסטוריה', exact: true }).click()
+    await expect(page).toHaveURL(/#\/history$/)
+    // Resumed from History through the workout bar: the entry under the summary is History.
+    await page.getByRole('link', { name: /המשך רישום: אימון A/ }).click()
+    await expect(page).toHaveURL(/#\/workout$/)
+    await finishWorkout(page, 'A')
+    await page.waitForTimeout(400)
+    await tabs.getByRole('link', { name: 'אימון', exact: true }).click()
+    await expect(page).toHaveURL(/#\/$/)
+  })
+
   test('beating a previous best shows the PR banner without blocking logging', async ({ page }) => {
     // Session 1 sets the baseline; a first-ever set is never a PR.
     await startWorkout(page, 'A')
