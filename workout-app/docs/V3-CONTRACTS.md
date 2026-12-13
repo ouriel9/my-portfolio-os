@@ -680,6 +680,13 @@ is in flight, and `hn` changed or 60 s passed since the last rewind. A new segme
 
 ### 13.4 The watch's buttons, menu and START hint
 
+**Since the watch redesign (D45)** the menu and its confirms are drawn by the app (`Menus.mc`
+`Modal`, rows from `MenuModel.rows`, keys in `MainDelegate`), not Menu2 and the system confirm: the
+first row is "Back to workout" ("Back" outside a workout and on DONE), then the state's actions, "Keys",
+End workout, Exit app, and the undo row last in red; at most 6 rows, 4 in view, no wrap. The START hint
+is the bottom action line (y 0.83). The current key map is in `GARMIN.md` "כפתורים". Where the bullets
+below differ (the menu's order, the START hint), this paragraph wins.
+
 - **Buttons:** `ButtonMap.cmd(button, phase, countdownOver, ot, au)` (pure; every cell in
   `tools/button-map.test.mjs`). With `ot` (D38): START and LAP (a short BACK) start the set in READY,
   GO and REST (`A_START`) and mark it done in WORKING (`A_DONE`, 12); in DONE START confirms the end

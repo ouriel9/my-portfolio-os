@@ -15,21 +15,24 @@
 
 | מסך | מה מוצג |
 |---|---|
-| **אין אימון** | „אפשר להתחיל אימון בטלפון“, או מצב החיבור לטלפון |
+| **אין אימון** | „אפשר להתחיל אימון בטלפון“, או מצב החיבור לטלפון; בתחתית „▶ טניס“ (START פותח משחק טניס, D40) |
 | **לפני סט** | התרגיל (מספר מתוך כמה), סט n מתוך N, משקל × חזרות (בלי משקל: „8 חזרות“) |
 | **סט פעיל** | שם התרגיל (עד שתי שורות), סט n/N, שעון סט גדול, היעד |
 | **מנוחה** | טבעת שמתרוקנת עם הזמן, ספירה לאחור גדולה (בצהוב כשהמנוחה נגמרה והזמן עובר), חזרות הסט שנרשם (אפשר לתקן), והסט הבא |
 | **עכשיו (GO)** | עם טלפון v3: כשהספירה מגיעה ל־0, „עכשיו“ בירוק, התרגיל, „סט 3/4 · 80×8“ (UP / DOWN משנים את החזרות), וכמה זמן עבר מסוף המנוחה |
-| **האימון הושלם** | סטים שבוצעו, זמן האימון, „START = סיום ושמירה“ |
+| **האימון הושלם** | סטים שבוצעו, זמן האימון, ודופק ממוצע וקלוריות כשהם ידועים; בתחתית „✓ סיום ושמירה“ (START פותח את שאלת האישור) |
 
 **בכל מסך רואים מה אפשר לעשות ממנו:**
 - **סימן תפריט** (שלושה קווים קצרים) בקצה השמאלי, ליד UP, בכל מסך: לחיצה ארוכה על UP פותחת את
-  התפריט, גם כשאין אימון (ואז יש בו רק „יציאה מהאפליקציה“).
-- **רמז START**: קשת צהובה על המסגרת ליד כפתור START (ימין למעלה), ולידה מה START עושה עכשיו:
-  „התחלה“ (לפני סט, במנוחה ובמסך „עכשיו“), „בוצע“ (סט פעיל; באפור בשלוש השניות הראשונות של הסט),
-  „סיום“ (האימון הושלם), „השהיה“ / „המשך“ (קצב אוטומטי). הטקסט של המסך מתרחק מהסימנים, כך שהם לא מסתירים את הספירה.
-- בפעם הראשונה עם טלפון v3 מוצג לכמה שניות הסבר בארבע שורות: START, ‏LAP, החזקת BACK, החזקת UP.
-  אחרי העדכון של D38 ההסבר מוצג פעם אחת נוספת, עם המפה החדשה („START = התחלה / בוצע“).
+  התפריט, גם כשאין אימון.
+- **שורת הפעולה** בתחתית המסך אומרת מה START עושה עכשיו, בצבע של הפעולה, וקשת באותו צבע על המסגרת
+  ליד START (במפת לחיצה אחת גם ליד BACK, שעושה אותו דבר): „▶ טניס“ כשאין אימון, „▶ התחלת סט 3“
+  (במסך „עכשיו“ בירוק, במנוחה באפור), „✓ סט 3 בוצע“ בסט פעיל (מעומעם בשלוש השניות הראשונות של הסט),
+  „✓ סיום ושמירה“ באימון שהושלם, „‖ השהיה“ / „▶ המשך“ בקצב אוטומטי. הטקסט של המסך מתרחק מהסימנים, כך
+  שהם לא מסתירים את הספירה.
+- **מפת המקשים**: בפעם הראשונה עם טלפון v3 (ופעם אחת נוספת אחרי העדכון של D38) מוצגת לשש שניות
+  מפה שבה ליד כל כפתור כתוב מה הוא עושה, ובראש המסך „כל לחיצה פועלת מיד“: לחיצה סוגרת את המפה וגם
+  פועלת. מהתפריט („מקשים“) אפשר לפתוח אותה שוב; שם כל כפתור רק סוגר אותה.
 
 בתרגיל בזמן (כמו פלאנק) אין חזרות לתקן: במנוחה אחריו מוצג הזמן שהוחזק („47 שניות“) במקום שורת
 החזרות, ו־UP / DOWN לא עושים כלום. במסכי „לפני סט“ ו„סט פעיל“ היעד מופיע בשניות („45 שניות“, או
@@ -47,16 +50,36 @@
 - ביטול שמחזיר מנוחה (למשל אחרי START בטעות) מחזיר גם את הרטט בסוף שלה.
 - איך הלחיצות מגיעות לטלפון, ומה קורה כשהחיבור נקטע: „סנכרון עם הטלפון“ למטה.
 
+### העיצוב של המסכים (D45)
+
+מאז העיצוב החדש לכל המסכים, כולל הטניס, שפה חזותית אחת. שורת פעולה אחת בתחתית אומרת מה START
+עושה עכשיו, והקשת של START באותו צבע; בטקסט אין שמות של כפתורים. הצבע לפי התפקיד: ירוק להתחלה
+ולהצלחה, תכלת למנוחה ולהשהיה, כתום רק לאזהרות, אדום לשגיאות ולפעולות שמוחקות או מבטלות. התפריט
+ושאלת האישור מצוירים בידי האפליקציה, במקום התפריט והדיאלוג של המערכת, שלא תורגמו לעברית ונתנו
+לנגיעה לבחור: עכשיו נגיעה במסך לא בוחרת ולא מאשרת. בטקסט העברי של השעון שורה לא מתחילה בספרה, לא
+נגמרת ב־„?“ או ב־„…“, ואין בה מקף עברי; `tools/check.mjs` בודק את זה. `tools/watch-render.mjs` מצייר
+את המסכים בלי סימולטור, בשלושת הגדלים (51, 47 ו־42 מ״מ).
+
 ### כפתורים
 
-עם טלפון v3 (המפה של לחיצה אחת, V3-WORKOUT-UX §2.8):
+עם טלפון v3 (המפה של לחיצה אחת, V3-WORKOUT-UX §2.8, והעיצוב של D45):
 
 | כפתור | פעולה |
 |---|---|
-| **START** (ימין למעלה) או נגיעה במסך | לפני סט, במנוחה ובמסך „עכשיו“: התחלת הסט. בסט פעיל: הסט בוצע, והמנוחה שאחריו מוצגת מיד (בסט האחרון: האימון הושלם). באימון שהושלם: סיום ושמירה, אחרי אישור |
-| **BACK / LAP** (ימין למטה), לחיצה קצרה | כמו START: התחלה, ואז בוצע (הקצב של Garmin). באימון שהושלם: הרמז „ביטול: החזקת BACK“. כשאין אימון: יציאה מהאפליקציה |
+| **START** (ימין למעלה) או נגיעה במסך | כשאין אימון: טניס (רק הכפתור; נגיעה במסך לא פותחת טניס). לפני סט, במנוחה ובמסך „עכשיו“: התחלת הסט. בסט פעיל: הסט בוצע, והמנוחה שאחריו מוצגת מיד (בסט האחרון: האימון הושלם). באימון שהושלם: שאלת האישור „לסיים ולשמור את האימון“ |
+| **BACK / LAP** (ימין למטה), לחיצה קצרה | כמו START: התחלה, ואז בוצע (הקצב של Garmin). באימון שהושלם: הרמז „ביטול סט: בתפריט“. כשאין אימון: יציאה מהאפליקציה |
 | **UP / DOWN** (שמאל) | במנוחה: חזרות הסט שנרשם; במסך „עכשיו“: חזרות הסט הבא, ‎+1 / ‎−1 |
-| **לחיצה ארוכה על UP או על BACK**, או נגיעה ארוכה | התפריט, בכל מסך. לחיצה ארוכה על UP לא משנה חזרות |
+| **לחיצה ארוכה על UP או על BACK**, או נגיעה ארוכה | התפריט, בכל מסך. השחרור של הלחיצה שפתחה אותו לא משנה חזרות ולא זז בתפריט |
+
+**בתוך התפריט:** UP ו־DOWN עוברים שורה למעלה או למטה, בלי לחזור מהסוף להתחלה (בקצה: טיק,
+והבחירה נשארת), כך שלשורה האדומה האחרונה מגיעים רק בכמה לחיצות מכוונות. START בוחר. BACK, קצר או
+ארוך, סוגר את התפריט (לא יוצא מהאפליקציה ולא מתחיל סט). נגיעה, החלקה והחזקת UP לא עושות כלום.
+אחרי 10 שניות בלי לחיצה התפריט נסגר.
+
+**שאלת אישור** (סיום אימון, יציאה בזמן הקלטה, מחיקת משחק שמור): השאלה עם „?“ בסופה, ומתחתיה מה
+יקרה. START מאשר, אבל לא בחצי השנייה הראשונה, כך ש־START כפול באימון שהושלם לא שומר מיד. BACK
+(„ביטול“) חוזר לתפריט, או למסך „האימון הושלם“ אם השאלה נפתחה משם. UP ו־DOWN: שלוש רטיטות חלשות.
+אחרי 10 שניות בלי לחיצה: חזרה לתפריט.
 
 **הגנה מלחיצה כפולה (D38):** „בוצע“ לא נקלט בשלוש השניות הראשונות של הסט, והתחלה ממנוחה לא
 נקלטת בשתי השניות הראשונות אחרי הרישום. לחיצה שלא נקלטה לא משנה דבר ומסומנת בשלוש רטיטות חלשות.
@@ -64,12 +87,17 @@
 חזרות — טיק קצר; הטלפון הכריע אחרת — רטט ארוך. כל הרטטים לפי הגדרת הרטט של השעון. הטבלה המלאה:
 V3-WORKOUT-UX §2.8.
 
-**התפריט**, רק הפריטים שרלוונטיים, בסדר הזה: „ביטול סט אחרון“ (אחרי שנרשם סט; בסט פעיל במקומו
-„ביטול סט 3“, שמחזיר למצב שלפני ההתחלה), „סט 3 כבר בוצע“ (לפני סט, במנוחה ובמסך „עכשיו“, בסט שנספר
-בחזרות: רישום בלחיצה אחת, מה ש־START עשה עד D38), „סיום מנוחה“ (במנוחה), „השהיה“ / „המשך“
-(בקצב אוטומטי), „סיום אימון“ (שאלה אחת: „לסיים ולשמור את האימון?“; גם
-ההקלטה בשעון נשמרת, בלי שאלה נוספת), „יציאה מהאפליקציה“ (באימון, עם השורה „האימון ממשיך בטלפון“;
-כשהשעון מקליט, קודם שאלה, וההקלטה עד אותו רגע נשמרת).
+**התפריט**, רק השורות שרלוונטיות, עד שש, וארבע מהן על המסך בכל רגע. הראשונה תמיד „חזרה לאימון“
+(כשאין אימון ובאימון שהושלם: „חזרה“), והיא המסומנת כשהתפריט נפתח. אחריה, בסדר הזה: „סיום מנוחה“
+(במנוחה, כל עוד הספירה רצה), „סט 3 כבר בוצע“ (לפני סט, במנוחה ובמסך „עכשיו“, בסט שנספר בחזרות:
+רישום בלחיצה אחת, מה ש־START עשה עד D38), „השהיה“ / „המשך“ (בקצב אוטומטי), „מקשים“ (מפת המקשים;
+היא יורדת ראשונה כשאין מקום), „סיום אימון“ (שאלת אישור אחת, ומתחתיה „גם ההקלטה בשעון תישמר“ כשהשעון
+מקליט), „יציאה מהאפליקציה“ (כשהשורה מסומנת, בראש המסך: „ממשיך בטלפון“; כשהשעון מקליט, קודם שאלה,
+וההקלטה עד אותו רגע נשמרת), ואחרונה, באדום, שורת הביטול: „ביטול סט אחרון“ (אחרי שנרשם סט), „ביטול
+סט 3“ בסט פעיל (מחזיר למצב שלפני ההתחלה) או „ביטול החזקה אחרונה“ (בקצב אוטומטי). באימון שהושלם:
+חזרה · מקשים · סיום ושמירה · יציאה מהאפליקציה · ביטול סט אחרון. כשאין אימון: חזרה · טניס · מקשים ·
+יציאה מהאפליקציה, ובאדום „מחיקת המשחק השמור“ כשמשחק טניס שמור לא נטען. שורה שכבר לא מתאימה למצב
+ברגע הבחירה לא עושה דבר ומציגה „לא עכשיו“.
 
 עם טלפון v2 הכפתורים עובדים כמו קודם: START מתחיל ומסיים סט, BACK מבטל את הפעולה האחרונה.
 
@@ -416,20 +444,33 @@ garmin/tools/watch-render.mjs --steps 67,68,69 --lang he,en --device epix2pro47m
   keys `k` / `d`, `docs/V2-CONTRACTS.md` §7). Long exercise names go on two lines on the set
   screen instead of being cut.
 - **v3 (one-tap map, V3-WORKOUT-UX §2.8, owner directive 2 and D38):** START (or a tap) starts the
-  set in READY, GO and REST and marks it done in WORKING, showing the next rest at once (DONE: finish
-  and save after one question); a short BACK is LAP and does the same as START (DONE: the undo hint);
-  UP / DOWN change the logged set's reps in REST and the next set's on GO; hold UP, hold BACK or touch
-  and hold opens the menu in every state (Undo last set, or Cancel set N in a set / Set N already done,
-  the one-press log, before a set counted in reps / End rest / Pause or Resume in auto pace / End
-  workout / Exit app, only the items that apply; Exit says "The workout goes on on the phone" and asks
-  first while the watch records). Guards on the watch's own screen: done is refused for the first 3 s
-  of a set (the START label "Done" is dimmed meanwhile), a start for 2 s after a log; a refused press
-  changes nothing and gives three weak ticks. Every press redraws at once with its own haptic (start 1
-  tick, done 2, refused 3 weak, a reps edit a short tap, the phone overriding a press 350 ms). Every screen shows a
-  menu sign beside UP (9 o'clock) and, during a workout, a START hint (an accent arc at 2 o'clock
-  with what START does now: Start, Done, End set, Finish, Pause, Resume); text keeps clear of both.
-  UP acts on its release, so a hold never also changes reps. The menu and the START labels are
-  `source/MenuModel.mc`, tested row by row by `tools/menu-model.test.mjs`.
+  set in READY, GO and REST and marks it done in WORKING, showing the next rest at once (DONE: the
+  End confirm); on idle START opens Tennis (a tap there does not); a short BACK is LAP and does the
+  same as START (DONE: the undo hint "Undo a set: in the menu"); UP / DOWN change the logged set's reps
+  in REST and the next set's on GO; hold UP, hold BACK or touch and hold opens the menu in every state.
+  Guards on the watch's own screen: done is refused for the first 3 s of a set (the action line is
+  dimmed meanwhile), a start for 2 s after a log; a refused press changes nothing and gives three weak
+  ticks. Every press redraws at once with its own haptic (start 1 tick, done 2, refused 3 weak, a reps
+  edit a short tap, the phone overriding a press 350 ms). UP acts on its release, so a hold never also
+  changes reps. The menu rows and the START labels are `source/MenuModel.mc`, tested row by row by
+  `tools/menu-model.test.mjs`.
+- **Watch redesign (D45):** every screen, tennis included, has one visual language: one bottom action
+  line (y 0.83) that says what START does now ("▶ Start set 3", "✓ Set 3 done", "✓ Finish and save",
+  "▶ Tennis" on idle), with the START bezel arc in its colour and no key names in text; a menu sign
+  beside UP (9 o'clock); colour by role (green go or done, sky rest or paused, amber warnings, red
+  errors and destructive rows). The menu is drawn by the app (`source/Menus.mc`), not Menu2: up to 6
+  rows, 4 in view; the first row is Back to workout ("Back" on idle and DONE) and is selected when it
+  opens; then End rest / Set N already done / Pause or Resume / Keys / End workout / Exit app, only
+  the rows that apply ("Keys" drops first when over 6); the undo row (Undo last set, Cancel set N, Undo
+  last hold) is last and red. Idle: Back · Tennis · Keys · Exit app (+ Delete saved match, red). In
+  the menu UP / DOWN move without wrapping, START chooses, BACK closes (never exits), a tap, a swipe and
+  hold UP do nothing, and it closes after 10 s. The confirm (End workout, Exit app while recording,
+  Delete the saved match) is drawn too: the question with "?" as its own token, the consequence under
+  it, START confirms (not within 0.5 s of opening, so START, START on DONE never saves at once), BACK
+  ("Cancel") returns to the menu or to DONE. The key map shows once on the first workout screen for 6 s
+  ("Presses act at once": a press closes it and acts) and from the menu's Keys (any key closes it).
+  Hebrew lines never start with a digit, never end with "?" or "…" and hold no maqaf (`check.mjs`).
+  `tools/watch-render.mjs` renders every screen without the simulator on all three sizes.
 - **Stretch auto pace (v3, `V3-CONTRACTS.md` §14.5):** the watch counts each hold and countdown
   down from the last state, so the session goes on with the phone's screen off. At zero it
   vibrates, waits 1.5 s for a newer state, then sends `ae` / `as` with the step key and shows the
