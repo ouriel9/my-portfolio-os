@@ -1542,6 +1542,13 @@ Copy rules:
 | 15 | Settings | Units → distance; new Profile group | מרחק: ק״מ / מייל · פרופיל · מין · שנת לידה · דופק במנוחה · דופק מרבי · משמש רק להערכת קלוריות ואזורי דופק. נשמר בטלפון הזה ובקובצי הגיבוי, ולא נשלח לשום מקום | Distance: km / mi · Profile · Sex · Birth year · Resting heart rate · Maximum heart rate · Used only for calorie and heart-rate-zone estimates. Kept on this phone and in your backup files, and never sent anywhere |
 | 16 | Backup import confirmation | counts what replace-all removes | בטלפון יש 12 פעילויות שאינן בגיבוי הזה, והן יימחקו. | 12 activities on this phone are not in this backup and will be removed. |
 
+**UX batch 3 (V3-WORKOUT-UX §3.16, D46).** Rows 1–2: one sheet, "הוספת פעילות", with a remembered
+"רישום | התחלה עכשיו", "חזרה על האחרון", the type grid and the stretching row. Row 3: duration chips;
+heart rate, calories, effort and notes under a closed "פרטים נוספים"; "קצב (דק׳ לק״מ)". Row 8: a
+visible "רישום פעילות" on Train on any day; the Train header has no tools button. Row 11: a week
+strip with a "חודש" toggle; workout rows read "אימון A". Row 15: Settings is ten closed groups (General
+open).
+
 ### 10.2 Phases 2a and 2b: Garmin
 
 Rows 22 (the import part), 23, 24, 25 and 46 come in phase 2a; the rest in 2b.
@@ -1590,6 +1597,11 @@ Focus mode's 3D background stays clay, dimmed as today.
 | 43 | History | stretch card; cool-down under its workout | ניידות · 19 דק׳ · 12 פריטים | Mobility · 19 min · 12 items |
 | 44 | Notification and watch | "Hip flexor · Right · 0:23" [Pause] [Skip]; the watch's auto-pace screens and button map (§9.6) | מכופפי ירך · ימין · השהיה · דילוג | Hip flexor · Right · Pause · Skip |
 | 45 | Library | "Stretching" filter chip; stretch items' pages show the hold, sides and contraindications | מתיחות · מתי לעצור | Stretching · When to stop |
+
+**UX batch 3 (V3-WORKOUT-UX §3.16).** Row 33: a routine planned for today is one ▶ row under the
+workout's Start; the Stretching screen's rows have their own ▶. Row 41: the routine's Start is a
+sticky "התחלה · 40 דק׳"; the editor's items are closed rows, one open at a time, with ↑ ↓ (no drag).
+Row 43: a stretch session's page is titled by its routine, never "אימון".
 
 **Item names.** Hebrew drafts are in [str §6.1]; the owner reviews them.
 
