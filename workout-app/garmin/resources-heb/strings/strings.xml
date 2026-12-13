@@ -86,13 +86,13 @@
     <string id="Kept">נשמר בשעון</string>
     <string id="Prepare">הכנה</string>
     <string id="KeyStartDone">התחלה · בוצע</string>
-    <string id="KeyTap">גם נגיעה במסך</string>
+    <string id="KeyTap">גם נגיעה</string>
     <string id="KeyHoldMenu">החזקה: תפריט</string>
     <string id="KeyReps">חזרות</string>
     <string id="KeyPauseResume">השהיה · המשך</string>
     <string id="KeyMore10">עוד 10 שניות</string>
     <string id="KeySkip">דילוג</string>
-    <string id="KeyStartEnd">התחלה · סיום סט</string>
+    <string id="KeyStartEnd">התחלה · סיום</string>
     <string id="KeyInRest">במנוחה</string>
     <string id="KeysNote">כל לחיצה פועלת מיד</string>
     <string id="UndoLastHold">ביטול החזקה אחרונה</string>

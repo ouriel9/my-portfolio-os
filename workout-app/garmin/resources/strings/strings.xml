@@ -92,13 +92,13 @@
     <string id="Kept">Kept on the watch</string>
     <string id="Prepare">Get ready</string>
     <string id="KeyStartDone">Start · Done</string>
-    <string id="KeyTap">Or tap the screen</string>
+    <string id="KeyTap">Or tap</string>
     <string id="KeyHoldMenu">Hold: menu</string>
     <string id="KeyReps">Reps</string>
     <string id="KeyPauseResume">Pause · Resume</string>
     <string id="KeyMore10">+10 sec</string>
     <string id="KeySkip">Skip</string>
-    <string id="KeyStartEnd">Start · End set</string>
+    <string id="KeyStartEnd">Start · End</string>
     <string id="KeyInRest">In rest</string>
     <string id="KeysNote">Presses act at once</string>
     <string id="UndoLastHold">Undo last hold</string>

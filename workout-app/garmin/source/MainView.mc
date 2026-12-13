@@ -28,6 +28,9 @@ class MainView extends WatchUi.View {
         [Graphics.FONT_TINY, Graphics.FONT_XTINY] as Array<Graphics.FontDefinition>;
     private var _fX as Array<Graphics.FontDefinition> =
         [Graphics.FONT_XTINY] as Array<Graphics.FontDefinition>;
+    // A verb beside its key on the key map; the connecting status with its dots.
+    private var _fVerb as Array<Graphics.FontDefinition> =
+        [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_XTINY] as Array<Graphics.FontDefinition>;
     private var _fBody as Array<Graphics.FontDefinition> =
         [Graphics.FONT_SMALL, Graphics.FONT_TINY] as Array<Graphics.FontDefinition>;
     private var _fMed as Array<Graphics.FontDefinition> =
@@ -1168,6 +1171,11 @@ class MainView extends WatchUi.View {
 
     // modal: opened from the menu (any key closes it, START's line is "Back"); else the first-run
     // map over a workout screen (a press closes it and acts, so START's line is the screen's).
+    // Each key has a short label beside it: a verb (SMALL, then TINY, then XTINY), right-aligned
+    // at the rim by START and BACK, left-aligned at the rim by UP and DOWN; START has a note
+    // under it ("or tap") and UP one over it ("hold: menu", the menu sign's key; holding BACK
+    // does the same, said once). Each label takes its own band: START 0.265 / 0.345, UP 0.415 /
+    // 0.505, BACK 0.64, DOWN 0.73 (beside its key), so no two touch on any size.
     private function drawKeys(dc as Graphics.Dc, screen as Number, modal as Boolean) as Void {
         var s = _s;
         var t = s.txt;
@@ -1187,35 +1195,45 @@ class MainView extends WatchUi.View {
         } else if (v2) {
             startVerb = t.keyStartEnd;
         }
-        var wSB = _h / 2;
-        var wUD = _h * 46 / 100;
-        var xr = _h * 80 / 100;
-        // START: its verb, "or tap the screen" (manual and v2).
-        verb(dc, xr, y(0.30), true, 0, startVerb, startCol, wSB, Graphics.FONT_TINY);
+        var maxW = _h * 62 / 100;
+        var vf = Graphics.FONT_SMALL;
+        var nf = Graphics.FONT_TINY;
+        // START: its verb, "or tap" (manual and v2).
+        var yv = y(0.265);
+        var yn = y(0.345);
+        var ax = rimX(dc, yv, vf, yn, nf, true);
+        keyLabel(dc, ax, yv, true, 0, startVerb, startCol, maxW, _fVerb);
         if (!auto) {
-            verb(dc, xr, y(0.36), true, 0, t.keyTap, Ui.INK3, wSB, Graphics.FONT_XTINY);
+            keyLabel(dc, ax, yn, true, 0, t.keyTap, Ui.INK3, maxW, _fCap);
+        }
+        // UP: "hold: menu" (a v2 phone: "in rest") over its verb.
+        yv = y(0.505);
+        yn = y(0.415);
+        ax = rimX(dc, yv, vf, yn, nf, false);
+        keyLabel(dc, ax, yn, false, 0, v2 ? t.keyInRest : t.keyHoldMenu, Ui.INK3, maxW, _fCap);
+        if (auto) {
+            keyLabel(dc, ax, yv, false, 0, t.keyMore10, Ui.INK, maxW, _fVerb);
+        } else {
+            keyLabel(dc, ax, yv, false, 1, t.keyReps, Ui.INK, maxW, _fVerb);
         }
         // BACK: the same as START in manual pace; undo on a v2 phone and in auto pace.
-        var xb = _h * 81 / 100;
+        yv = y(0.64);
+        ax = rimX(dc, yv, vf, yv, vf, true);
         if (auto || v2) {
-            verb(dc, xb, y(0.61), true, 3, t.undoLabel, Ui.INK, wSB, Graphics.FONT_TINY);
+            keyLabel(dc, ax, yv, true, 3, t.undoLabel, Ui.INK, maxW, _fVerb);
             Ui.keyArc(dc, Ui.K_BACK, Ui.INK);
         } else {
-            verb(dc, xb, y(0.61), true, 0, t.keyStartDone, Ui.GO, wSB, Graphics.FONT_TINY);
+            keyLabel(dc, ax, yv, true, 0, t.keyStartDone, Ui.GO, maxW, _fVerb);
             Ui.keyArc(dc, Ui.K_BACK, Ui.GO);
         }
-        verb(dc, xb, y(0.675), true, 0, t.keyHoldMenu, Ui.INK3, wSB, Graphics.FONT_XTINY);
-        // UP and DOWN.
-        var xu = _h * 14 / 100;
-        var xd = _h * 19 / 100;
+        // DOWN.
+        yv = y(0.73);
+        ax = rimX(dc, yv, vf, yv, vf, false);
         if (auto) {
-            verb(dc, xu, y(0.50), false, 0, t.keyMore10, Ui.INK, wUD, Graphics.FONT_TINY);
-            verb(dc, xd, y(0.745), false, 4, t.keySkip, Ui.INK, wUD, Graphics.FONT_TINY);
+            keyLabel(dc, ax, yv, false, 4, t.keySkip, Ui.INK, maxW, _fVerb);
         } else {
-            verb(dc, xu, y(0.50), false, 1, t.keyReps, Ui.INK, wUD, Graphics.FONT_TINY);
-            verb(dc, xd, y(0.745), false, 2, t.keyReps, Ui.INK, wUD, Graphics.FONT_TINY);
+            keyLabel(dc, ax, yv, false, 2, t.keyReps, Ui.INK, maxW, _fVerb);
         }
-        verb(dc, xu, y(0.435), false, 0, v2 ? t.keyInRest : t.keyHoldMenu, Ui.INK3, wUD, Graphics.FONT_XTINY);
         Ui.keyArc(dc, Ui.K_UP, Ui.INK);
         Ui.keyArc(dc, Ui.K_DOWN, Ui.INK);
 
@@ -1226,15 +1244,31 @@ class MainView extends WatchUi.View {
         }
     }
 
-    // A verb beside its key: anchored at x by its right edge (right) or its left edge, with a
-    // glyph on the key's side (1 ▲, 2 ▼, 3 ↶, 4 ▶|). Its font steps down to XTINY, never cut.
-    private function verb(dc as Graphics.Dc, ax as Number, yv as Number, right as Boolean, glyph as Number,
-            text as String, color as Number, maxW as Number, font as Graphics.FontDefinition) as Void {
-        var f = font;
+    // The x a block of two rows (at ya in fa, at yb in fb) is aligned to: the inner of the two
+    // rim edges, on the right (right) or the left side.
+    private function rimX(dc as Graphics.Dc, ya as Number, fa as Graphics.FontDefinition, yb as Number,
+            fb as Graphics.FontDefinition, right as Boolean) as Number {
+        var a = Ui.span(dc, fa, ya, _r);
+        var b = Ui.span(dc, fb, yb, _r);
+        if (right) {
+            return a[1] < b[1] ? a[1] : b[1];
+        }
+        return a[0] > b[0] ? a[0] : b[0];
+    }
+
+    // A label beside its key: anchored at ax by its right edge (right) or its left edge, with a
+    // glyph on the key's side (1 ▲, 2 ▼, 3 ↶, 4 ▶|), in the first of `fonts` that keeps it
+    // within maxW; never cut.
+    private function keyLabel(dc as Graphics.Dc, ax as Number, yv as Number, right as Boolean, glyph as Number,
+            text as String, color as Number, maxW as Number, fonts as Array<Graphics.FontDefinition>) as Void {
         var gw = glyph > 0 ? Ui.glyphG(dc) : 0;
         var gp = glyph > 0 ? _h / 60 : 0;
-        if (gw + gp + dc.getTextWidthInPixels(text, f) > maxW) {
-            f = Graphics.FONT_XTINY;
+        var f = fonts[fonts.size() - 1];
+        for (var i = 0; i < fonts.size(); i++) {
+            if (gw + gp + dc.getTextWidthInPixels(text, fonts[i]) <= maxW) {
+                f = fonts[i];
+                break;
+            }
         }
         var tw = dc.getTextWidthInPixels(text, f);
         var total = gw + gp + tw;
@@ -1244,7 +1278,7 @@ class MainView extends WatchUi.View {
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
         dc.drawText(xt, yv, f, text, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
         if (glyph == 1 || glyph == 2) {
-            dc.setPenWidth(Ui.maxN(3, _h / 120));
+            dc.setPenWidth(Ui.maxN(3, _h / 100));
             Ui.chevron(dc, xg, yv, gw / 2, gw / 3, glyph == 1);
             dc.setPenWidth(1);
         } else if (glyph == 3) {
