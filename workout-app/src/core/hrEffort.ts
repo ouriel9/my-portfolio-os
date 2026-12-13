@@ -25,9 +25,10 @@ export const HR_EFFORT_MIN_COVERAGE = 0.5
 export const HR_EFFORT_GOOD_COVERAGE = 0.8
 /**
  * A gap of up to this many seconds between two readings is filled in a straight line before anything is
- * worked out. The import's 1 s series fills only gaps up to 10 s (`HR_FILL_GAP_SEC`); a Health Connect
- * series may hold one reading every 15–60 s (its sample spacing from Garmin is not documented), and
- * heart rate moves little within a minute. Longer gaps stay missing (research §4).
+ * worked out. The import fills by the series' own spacing (`hrFillGapSec`), but a series stored before
+ * it was filled only up to 10 s, and a Health Connect series may hold one reading every 15–60 s (its
+ * sample spacing from Garmin is not documented); heart rate moves little within a minute. Longer gaps
+ * stay missing (research §4).
  */
 export const HR_EFFORT_FILL_SEC = 60
 /** Filled seconds above this share of the time with heart rate: the series was sparse (approximate). */
@@ -129,6 +130,8 @@ export interface HrEffortInput {
   profile: Profile | null | undefined
   /** When the activity happened (epoch ms): the age for an estimated maximum. */
   at: number
+  /** Garmin's resting heart rate of that day (`SessionMetrics.hrRest`): used when the profile has none. */
+  measuredRest?: number | null
 }
 
 /**
@@ -158,7 +161,7 @@ export function fillHrGaps(bpm: readonly number[], maxGap = HR_EFFORT_FILL_SEC):
 export const hrEffortApplies = (a: Pick<Activity, 'type' | 'label'>): boolean => !(a.type === 'other' && isGarminStrengthLabel(a.label))
 
 /** The effort from heart rate, or why there is none (research §7.1). */
-export function hrEffort({ bpm: raw, durationSec, profile, at }: HrEffortInput): HrEffortResult {
+export function hrEffort({ bpm: raw, durationSec, profile, at, measuredRest }: HrEffortInput): HrEffortResult {
   const { bpm, filled } = fillHrGaps(raw ?? [])
   let hrSec = 0
   for (const v of bpm) if (v > 0) hrSec++
@@ -168,7 +171,7 @@ export function hrEffort({ bpm: raw, durationSec, profile, at }: HrEffortInput):
   if (!hrSec) return none('no-hr')
   if (hrSec < HR_EFFORT_MIN_SEC) return none('too-short')
   if (coverage < HR_EFFORT_MIN_COVERAGE) return none('gaps')
-  const { maxHr, restingHr } = zoneProfile(profile ?? {}, at)
+  const { maxHr, restingHr } = zoneProfile(profile ?? {}, at, measuredRest)
   if (maxHr == null) return none('no-max')
   const maxSource: HrEffortOk['maxSource'] = profile?.maxHr != null && Math.round(profile.maxHr) === maxHr ? 'profile' : 'age'
 

@@ -185,6 +185,15 @@ describe('hrEffort: inputs that make it approximate', () => {
     expect(r.effort).toBe(5)
     expect(r.bounds).toEqual([95, 114, 133, 152, 171, 190])
   })
+  it('Garmin’s resting HR of the day (Health Connect) stands in for a missing profile value, never over a typed one', () => {
+    const r = ok(hrEffort({ bpm: steady(130, 3600), durationSec: 3600, profile: { maxHr: 190 }, at: AT, measuredRest: 60 }))
+    expect(r).toMatchObject({ basis: 'reserve', restingHr: 60, notes: [], approximate: false, effort: 4 })
+    expect(r.bounds).toEqual([125, 138, 151, 164, 177, 190])
+    expect(ok(hrEffort({ bpm: steady(130, 3600), durationSec: 3600, profile: OWN, at: AT, measuredRest: 50 })).restingHr).toBe(60)
+    // with an estimated maximum it is left out, as a typed one is
+    const birthYear = new Date(AT).getFullYear() - 40
+    expect(ok(hrEffort({ bpm: steady(140, 3600), durationSec: 3600, profile: { birthYear }, at: AT, measuredRest: 55 })).notes).toEqual(['age-max', 'no-rest'])
+  })
   it('an age-based maximum (Tanaka, at the activity’s year), with the typed resting HR left out', () => {
     const birthYear = new Date(AT).getFullYear() - 40
     const r = ok(hrEffort({ bpm: steady(140, 3600), durationSec: 3600, profile: { birthYear, restingHr: 55 }, at: AT }))

@@ -4,7 +4,7 @@
      permission usage view (VIEW_PERMISSION_USAGE). values-iw holds the Hebrew. -->
 <resources>
     <string name="hc_rationale_title">Spotter and Health Connect</string>
-    <string name="hc_rationale_read">Spotter reads only workouts, heart rate, calories, distance and speed that Garmin Connect recorded. It writes nothing, and nothing leaves the phone.</string>
+    <string name="hc_rationale_read">Spotter reads only workouts, heart rate, resting heart rate, calories, distance and speed that Garmin Connect recorded. It writes nothing, and nothing leaves the phone.</string>
     <string name="hc_rationale_use">The data adds Garmin workouts to the training log and shows heart rate and calories for workouts recorded in Spotter. It is read only while the app is open, never in the background.</string>
     <string name="hc_rationale_revoke">Access can be removed at any time in Health Connect\'s settings. Workouts already imported stay in the log.</string>
     <string name="hc_rationale_settings">Health Connect settings</string>

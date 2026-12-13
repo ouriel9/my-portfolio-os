@@ -236,6 +236,7 @@ export interface HcDetailsLike {
   kcalActive?: number
   distanceM?: number
   speedMps?: number
+  restingBpm?: number
 }
 
 const posRound = (v: number | undefined, digits = 0): number | undefined => {
@@ -246,8 +247,9 @@ const posRound = (v: number | undefined, digits = 0): number | undefined => {
 
 /**
  * A Health Connect session and its reads as an import candidate (§7.5): the mapped type, the moving
- * time (pause segments out), the 1 Hz heart rate, and the device summary stored raw (X4: total kcal as
- * Garmin reports it, active kcal only when Health Connect states it).
+ * time (pause segments out), the 1 Hz heart rate, Garmin's resting heart rate of the day, and the
+ * device summary stored raw (X4: total kcal as Garmin reports it, active kcal only when Health Connect
+ * states it).
  */
 export function candidateFromHealthConnect(s: HcSessionLike, d: HcDetailsLike = {}): ImportCandidate {
   const mapped = mapHealthConnectType(s.type)
@@ -264,6 +266,8 @@ export function candidateFromHealthConnect(s: HcSessionLike, d: HcDetailsLike = 
     metrics.hrAvg = sum.avg
     metrics.hrMax = sum.max
   }
+  const rest = d.restingBpm
+  if (rest != null && Number.isFinite(rest) && rest >= HR_MIN && rest <= HR_REST_MAX) metrics.hrRest = Math.round(rest)
   if (distanceM != null) metrics.distanceM = distanceM
   if (s.modified != null && s.modified > 0) metrics.modifiedAt = s.modified
   const title = s.title?.trim()
@@ -441,13 +445,38 @@ export const overlapMs = (a0: number, a1: number, b0: number, b1: number) => Mat
 /** Readings outside this range are dropped (a lost wrist contact, a sensor glitch). */
 export const HR_MIN = 25
 export const HR_MAX = 250
-/** A gap up to this long between two readings is filled by linear interpolation; longer stays 0. */
+/** A resting heart rate above this is not one (the profile's own bound, settings/profile.ts). */
+export const HR_REST_MAX = 120
+/** The shortest fill: a gap up to this long between two readings is always filled (a 1 s FIT series). */
 export const HR_FILL_GAP_SEC = 10
+/** The longest fill, whatever the spacing: heart rate moves little within a minute (research §4). */
+export const HR_FILL_MAX_SEC = 60
+/** The fill reaches this many typical spacings: one reading missed (twice the spacing) still fills. */
+export const HR_FILL_SPACINGS = 2.5
+
+/**
+ * How long a gap between two readings is filled, from the series' own spacing: a FIT series holds a
+ * reading a second, a Health Connect one from Garmin may hold one every 15–60 s (not documented). The
+ * typical spacing is the lower median of the steps between readings; the fill is `HR_FILL_SPACINGS` of
+ * it, at least `HR_FILL_GAP_SEC` and at most `HR_FILL_MAX_SEC` seconds.
+ */
+export function hrFillGapSec(times: readonly number[]): number {
+  const steps: number[] = []
+  for (let k = 1; k < times.length; k++) {
+    const d = (times[k] - times[k - 1]) / 1000
+    if (d > 0) steps.push(d)
+  }
+  if (!steps.length) return HR_FILL_GAP_SEC
+  steps.sort((a, b) => a - b)
+  const typical = steps[(steps.length - 1) >> 1]
+  return Math.min(HR_FILL_MAX_SEC, Math.max(HR_FILL_GAP_SEC, Math.ceil(typical * HR_FILL_SPACINGS)))
+}
 
 /**
  * Resamples irregular heart-rate readings to 1 s over [start, end) (X17: imports are stored at 1 Hz).
  * Each second takes the reading at that second, else a linear fill between the readings around it when
- * they are at most `HR_FILL_GAP_SEC` apart, else 0 (no reading). Returns null when no reading is valid.
+ * they are at most `hrFillGapSec` apart (the series' own spacing), else 0 (no reading). Returns null
+ * when no reading is valid.
  */
 export function resampleHeartRate(
   samples: ReadonlyArray<{ t: number; bpm: number }>,
@@ -467,11 +496,12 @@ export function resampleHeartRate(
     if (i >= 0 && i < n) bpm[i] = Math.round(s.bpm)
   }
   // Short gaps between consecutive readings: linear fill.
+  const fillSec = hrFillGapSec(valid.map((s) => s.t))
   for (let k = 1; k < valid.length; k++) {
     const a = valid[k - 1]
     const b = valid[k]
     const gap = (b.t - a.t) / 1000
-    if (gap <= 1 || gap > HR_FILL_GAP_SEC) continue
+    if (gap <= 1 || gap > fillSec) continue
     const ia = Math.round((a.t - start) / 1000)
     const ib = Math.round((b.t - start) / 1000)
     for (let i = Math.max(0, ia + 1); i < Math.min(n, ib); i++) {
@@ -550,14 +580,20 @@ export function zoneMaxHr(profile: { maxHr?: number; birthYear?: number }, now =
 export const ZONE_FRACTIONS = [0.5, 0.6, 0.7, 0.8, 0.9] as const
 
 /**
- * What zones are computed from (W3-A17): the profile's maximum, and its resting heart rate only when
- * both are the lifter's own (a Tanaka estimate of the maximum has no matching resting value). With
- * both, the bounds are percentages of the heart-rate reserve (Karvonen); with one, of the maximum.
+ * What zones are computed from (W3-A17): the profile's maximum, and a resting heart rate only when
+ * the maximum is the lifter's own (a Tanaka estimate of the maximum has no matching resting value).
+ * The resting value is the profile's, else `measuredRest`: Garmin's of the day, stored with an
+ * imported activity (`SessionMetrics.hrRest`). With both, the bounds are percentages of the heart-rate
+ * reserve (Karvonen); with one, of the maximum.
  */
-export function zoneProfile(profile: { maxHr?: number; birthYear?: number; restingHr?: number }, now = Date.now()): { maxHr: number | null; restingHr: number | null } {
+export function zoneProfile(
+  profile: { maxHr?: number; birthYear?: number; restingHr?: number },
+  now = Date.now(),
+  measuredRest?: number | null,
+): { maxHr: number | null; restingHr: number | null } {
   const maxHr = zoneMaxHr(profile, now)
   const own = !!profile.maxHr && maxHr === Math.round(profile.maxHr)
-  const rest = profile.restingHr
+  const rest = profile.restingHr ?? measuredRest ?? undefined
   return { maxHr, restingHr: own && maxHr != null && rest != null && rest >= 25 && rest < maxHr - 20 ? Math.round(rest) : null }
 }
 

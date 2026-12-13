@@ -9,7 +9,7 @@ import { expect, type Page } from '@playwright/test'
 export const MIN = 60_000
 export const HOUR = 60 * MIN
 export const DAY = 24 * HOUR
-export const READS = ['exercise', 'heartRate', 'totalCalories', 'activeCalories', 'distance', 'speed']
+export const READS = ['exercise', 'heartRate', 'totalCalories', 'activeCalories', 'distance', 'speed', 'restingHeartRate']
 
 export interface MockSession {
   id: string
@@ -17,6 +17,8 @@ export interface MockSession {
   end: number
   type: number
   distanceM?: number
+  /** Garmin's resting heart rate of that day (the plugin's `restingBpm`); none when left out. */
+  restingBpm?: number
 }
 
 export interface MockState {
@@ -93,7 +95,12 @@ export async function installHealthConnect(page: Page, init: Partial<MockState> 
           bpm.push(Math.round(138 + 18 * Math.sin((x - start) / 240_000)))
         }
         const s = sessionAt(start)
-        return { hr: { t, bpm }, kcalTotal: Math.round((end - start) / 6000), ...(s?.distanceM ? { distanceM: s.distanceM } : {}) }
+        return {
+          hr: { t, bpm },
+          kcalTotal: Math.round((end - start) / 6000),
+          ...(s?.distanceM ? { distanceM: s.distanceM } : {}),
+          ...(s?.restingBpm ? { restingBpm: s.restingBpm } : {}),
+        }
       },
     }
   }, state)

@@ -9,7 +9,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { setLocale } from '@/i18n'
 import { ExerciseLoop } from './ExerciseLoop'
-import { LOOP_REP_MS, exerciseLoop, peekLoopUrl } from './exerciseLoops'
+import { LOOP_REP_MS, exerciseLoop, loadLoopUrl, peekLoopUrl } from './exerciseLoops'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -33,16 +33,21 @@ function mockMotion(reduce: boolean) {
 
 let root: Root | null = null
 let host: HTMLDivElement | null = null
-const flush = () => act(async () => void (await new Promise((r) => setTimeout(r, 20))))
 
 async function mount(el: React.ReactElement) {
   host = document.createElement('div')
   document.body.appendChild(host)
   root = createRoot(host)
   await act(async () => root!.render(el))
-  await flush()
   return host
 }
+
+/**
+ * Waits for the strip a mounted loop asked for: the load in flight is one shared promise, and the
+ * loop's own callback was attached first, so its URL is set when this resolves. No clock: a slow
+ * import (a busy machine) only takes longer.
+ */
+const stripLoaded = (clipId: string) => act(async () => void (await loadLoopUrl(exerciseLoop(clipId)!)))
 
 beforeAll(() => setLocale('he'))
 afterEach(() => {
@@ -68,6 +73,7 @@ describe('ExerciseLoop', () => {
   it('is one image for assistive tech, labelled "<name> · הדגמה" in Hebrew and "<name> · demo" in English', async () => {
     mockMotion(false)
     let h = await mount(<ExerciseLoop clipId="barbell-bench-press" name="לחיצת חזה" />)
+    await stripLoaded('barbell-bench-press')
     const el = h.querySelector('[role="img"]')!
     expect(el.getAttribute('aria-label')).toBe('לחיצת חזה · הדגמה')
     // the strip itself is decoration: it has no name of its own
@@ -84,6 +90,7 @@ describe('ExerciseLoop', () => {
     mockMotion(false)
     const loop = exerciseLoop('barbell-bench-press')!
     const h = await mount(<ExerciseLoop clipId="barbell-bench-press" name="n" size={88} />)
+    await stripLoaded('barbell-bench-press')
     const box = h.querySelector<HTMLElement>('[data-exercise-loop]')!
     expect(box.dataset.motion).toBe('play')
     expect([box.style.width, box.style.height]).toEqual(['88px', '88px'])
@@ -103,7 +110,9 @@ describe('ExerciseLoop', () => {
 
   it('fetches only the strip of the clip it shows', async () => {
     mockMotion(false)
-    await mount(<ExerciseLoop clipId="lat-pulldown" name="n" />)
+    const h = await mount(<ExerciseLoop clipId="lat-pulldown" name="n" />)
+    await stripLoaded('lat-pulldown')
+    expect(h.querySelector('img[data-loop-strip]')!.getAttribute('src')).toMatch(/lat-pulldown/)
     expect(peekLoopUrl(exerciseLoop('lat-pulldown')!)).toMatch(/lat-pulldown/)
     expect(peekLoopUrl(exerciseLoop('face-pull')!)).toBeUndefined()
   })

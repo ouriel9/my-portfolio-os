@@ -27,13 +27,13 @@ import { importStrings } from '../strings'
 const HEIGHT = 128
 const PAD = { top: 8, bottom: 22, start: 8, end: 36 }
 
-export function ImportedHeartRate({ activity }: { activity: Pick<Activity, 'id'> }) {
+export function ImportedHeartRate({ activity }: { activity: Pick<Activity, 'id' | 'metrics'> }) {
   const t = useStrings(importStrings)
   const { profile } = useSettings()
   const series = useLiveQuery(() => getHeartRate(activity.id), [activity.id])
   const hr = useMemo(() => (series?.length ? combinedHeartRate(series) : null), [series])
   const sum = useMemo(() => (hr ? heartRateSummary(hr.bpm) : null), [hr])
-  const { maxHr, restingHr } = zoneProfile(profile ?? {})
+  const { maxHr, restingHr } = zoneProfile(profile ?? {}, undefined, activity.metrics?.hrRest)
   const zones = useMemo(() => (hr && maxHr ? zoneSeconds(hr.bpm, maxHr, restingHr) : null), [hr, maxHr, restingHr])
   if (!hr || !sum) return null
 

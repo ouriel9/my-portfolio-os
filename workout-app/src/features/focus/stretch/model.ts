@@ -32,6 +32,11 @@ export interface StretchScreen {
   itemNo: number
   itemCount: number
   side: Side | null
+  /**
+   * The hold's place among the item's holds on its side ("set 1 of 2" next to the side badge), and
+   * whether those holds are PNF cycles (three cycles a side read "cycle 1 of 3", not "set 1 of 6").
+   */
+  round: { n: number; m: number; pnf: boolean } | null
   /** Countdown / hold: whole seconds to go (a hold without a target: seconds held). */
   leftSec: number
   /** The countdown's or the hold's whole length, seconds (0 when unknown). */
@@ -52,6 +57,14 @@ export interface StretchScreen {
 
 const sideOf = (set: PlanSet | null | undefined): Side | null => (set?.side === 'left' || set?.side === 'right' ? set.side : null)
 
+/** The set's place among the sets of its item on the same side (an item without sides: all its sets). */
+function roundOf(set: PlanSet | null, exercise: PlanExercise | null): StretchScreen['round'] {
+  if (!set || !exercise) return null
+  const same = exercise.sets.filter((x) => sideOf(x) === sideOf(set))
+  const n = same.findIndex((x) => x.setId === set.setId) + 1
+  return n > 0 ? { n, m: same.length, pnf: (exercise.pnfCycles ?? 0) > 0 } : null
+}
+
 export function stretchScreen(plan: FocusPlan, state: FocusState, now: number): StretchScreen {
   const c = state.cursor
   const set = currentSet(plan, state)
@@ -65,6 +78,7 @@ export function stretchScreen(plan: FocusPlan, state: FocusState, now: number): 
     itemNo: set ? set.exerciseIndex + 1 : plan.exercises.length,
     itemCount: plan.exercises.length,
     side: sideOf(set),
+    round: roundOf(set, exercise),
     leftSec: 0,
     totalSec: 0,
     drain: 0,

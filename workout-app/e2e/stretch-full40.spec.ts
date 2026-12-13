@@ -162,6 +162,31 @@ test('listed with its length and what to expect; a weekday; start → the first 
   expect(sessions[0].endedAt).not.toBeNull()
 })
 
+test('360 × 640: the PNF hamstring reads "cycle n of 3", and its "again" countdown shows the whole cue @small', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  await page.clock.install()
+  await onboard(page, { startMode: 'focus' })
+  await start(page)
+  for (let i = 0; i < 20 && !/ירך אחורית/.test(await itemName(page).innerText()); i++) await skipItem(page)
+  await inState(page, 'prep')
+  await expect(page.locator('[data-exercise-block]')).toContainText('מחזור 1 מתוך 3')
+  await waitOut(page)
+  await inState(page, 'hold')
+  await waitOut(page)
+  await inState(page, 'again')
+  await expect(page.locator('[data-exercise-block]')).toContainText('מחזור 2 מתוך 3')
+  // no room for the still above the cue: the cue stands alone, whole, inside the zone
+  const zone = page.locator('[data-visual-zone="again"]')
+  const cue = zone.locator('p').first()
+  await expect(cue).toContainText('בגב הירך')
+  const z = (await zone.boundingBox())!
+  const c = (await cue.boundingBox())!
+  expect(c.y).toBeGreaterThanOrEqual(z.y - 0.5)
+  expect(c.y + c.height).toBeLessThanOrEqual(z.y + z.height + 0.5)
+  expect(await cue.evaluate((p) => p.scrollHeight <= p.clientHeight + 1)).toBe(true)
+  await expectNoHorizontalScroll(page)
+})
+
 test('English: the row and the routine page say the length and what to expect @small', async ({ page }) => {
   await onboard(page, { locale: 'en', startMode: 'focus' })
   await page.goto('./#/stretching')

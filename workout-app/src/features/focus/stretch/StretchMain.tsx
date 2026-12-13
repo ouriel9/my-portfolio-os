@@ -5,7 +5,7 @@
  *
  *   top bar 48       "Mobility · 12:04 · 3/8" · ⌄
  *   ticks 4          one per hold
- *   item             name (24 px) · [ימין] · "סט 1 מתוך 2"
+ *   item             name (24 px) · [ימין] · "סט 1 מתוך 2" (per side; PNF: "מחזור 1 מתוך 3")
  *   state label      החזקה / התכוננות / החלפת צד / בהשהיה
  *   visual zone      get-ready: the still (or a clean text card), the first cue, the equipment ·
  *                    hold: a smaller still and the rotating cue (PNF: the push, then relax) ·
@@ -152,7 +152,7 @@ export function StretchMain({ session, c }: { session: Session; c: FocusControll
       ) : s.set && ex ? (
         <>
           <div data-focus-column="" className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden px-4 pt-3 pb-2">
-            <ItemHeader name={name} side={s.side} n={s.set.number} m={s.set.of} narrow={narrow} t={t} />
+            <ItemHeader name={name} side={s.side} round={s.round} narrow={narrow} t={t} />
             <StretchLabel s={s} t={t} />
             <VisualZone s={s} itemId={ex.exerciseId} name={name} t={t} w={w} h={h} />
             <Clock s={s} t={t} w={w} h={h} onPlus={press(plus10)} />
@@ -259,13 +259,17 @@ function SideBadge({ side, t, big }: { side: Side; t: T; big?: boolean }) {
   )
 }
 
-function ItemHeader({ name, side, n, m, narrow, t }: { name: string; side: Side | null; n: number; m: number; narrow: boolean; t: T }) {
+function ItemHeader({ name, side, round, narrow, t }: { name: string; side: Side | null; round: StretchScreen['round']; narrow: boolean; t: T }) {
   return (
     <div data-exercise-block="" className="flex shrink-0 flex-col gap-1.5">
       <h1 className={cn('line-clamp-2 leading-[1.2] font-semibold text-ink [overflow-wrap:anywhere]', narrow ? 'text-[22px]' : 'text-[24px]')}>{name}</h1>
       <div className="flex min-h-8 flex-wrap items-center gap-x-3 gap-y-1">
         {side && <SideBadge side={side} t={t} big={!narrow} />}
-        {m > 1 && <span className="text-[18px] leading-tight text-ink-2">{tpl(t.setOf, { n: <Num value={n} />, m: <Num value={m} /> })}</span>}
+        {round && round.m > 1 && (
+          <span data-round={round.pnf ? 'pnf' : 'set'} className="text-[18px] leading-tight text-ink-2">
+            {tpl(round.pnf ? t.cycleOf : t.setOf, { n: <Num value={round.n} />, m: <Num value={round.m} /> })}
+          </span>
+        )}
       </div>
     </div>
   )
@@ -348,18 +352,24 @@ function VisualZone({ s, itemId, name, t, w, h }: { s: StretchScreen; itemId: st
     )
   } else {
     // prep / again / ready: row 35, the still (or a clean text card), the first cue, the equipment.
+    // The words under a still stay laid out (and measured) whether the still fits or not: when it
+    // does not fit above them (a short phone), they stand alone and the cue is never cut. Mounting
+    // them only beside the still made the measure flip between the two and leave the still on top
+    // of a cut cue (360 × 640, the "again" countdown).
     const first = cues[0] ?? null
-    const size = frames > 0 ? stillSize(box, first || equipment ? textBox.h : 0, 280, frames) : 0
+    const words =
+      first || equipment ? (
+        <div ref={text} className="flex max-w-full flex-col items-center gap-2">
+          {first && <p className="line-clamp-3 text-center text-[18px] leading-snug text-ink-2">{side ? `${t.side[side]}: ${first}` : first}</p>}
+          {equipment && <p className="text-center text-[16px] leading-tight text-ink-2">{tpl(t.needs, { what: equipment })}</p>}
+        </div>
+      ) : null
+    const size = frames > 0 ? stillSize(box, words ? textBox.h : 0, 280, frames) : 0
     body =
-      size > 0 ? (
+      size > 0 || (frames > 0 && words) ? (
         <>
-          <StretchStill item={itemId} side={side ?? undefined} label={name} size={size} />
-          {(first || equipment) && (
-            <div ref={text} className="flex max-w-full flex-col items-center gap-2">
-              {first && <p className="line-clamp-3 text-center text-[18px] leading-snug text-ink-2">{side ? `${t.side[side]}: ${first}` : first}</p>}
-              {equipment && <p className="text-center text-[16px] leading-tight text-ink-2">{tpl(t.needs, { what: equipment })}</p>}
-            </div>
-          )}
+          {size > 0 && <StretchStill item={itemId} side={side ?? undefined} label={name} size={size} />}
+          {words}
         </>
       ) : (
         <TextCard setup={setup[0] ?? null} cue={first} sideRef={side && sideRef ? `${t.side[side]}: ${sideRef}` : null} equipment={equipment} t={t} />

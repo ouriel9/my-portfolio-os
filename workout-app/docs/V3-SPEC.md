@@ -891,11 +891,15 @@ Heart rate, calories and time are native.
 - After each watch sync, it writes the exercise session, heart rate, calories, distance and speed.
 - On first enable, it backfills about 2 weeks.
 - Garmin types with no Health Connect equivalent arrive as a generic workout.
-- **The spacing of activity HR samples is unknown** [device].
+- **The spacing of activity HR samples is unknown** [device]. The import does not assume one: it fills
+  a gap between two readings up to 2.5 times the series' typical spacing (the lower median of its steps),
+  at least 10 s and at most 60 s (`hrFillGapSec`), so a 1 s FIT series fills 10 s and a 15 s Health
+  Connect series 38 s.
 
 **The app side:**
 - **Permissions (read only):** `READ_EXERCISE`, `READ_HEART_RATE`, `READ_TOTAL_CALORIES_BURNED`,
-  `READ_ACTIVE_CALORIES_BURNED`, `READ_DISTANCE`, `READ_SPEED`, and optionally
+  `READ_ACTIVE_CALORIES_BURNED`, `READ_DISTANCE`, `READ_SPEED`, `READ_RESTING_HEART_RATE` (3.1.0, the
+  resting value of the day nearest the session, within 7 days, stored as `metrics.hrRest`), and optionally
   `READ_HEALTH_DATA_HISTORY` (otherwise only the last 30 days are readable).
   - No background permission and no route permission.
   - The manifest adds a rationale activity (`ACTION_SHOW_PERMISSIONS_RATIONALE`), an `activity-alias`
@@ -2429,11 +2433,11 @@ schema change, no new permission, nothing stored.
 ### 18.1 What is worked out (`src/core/hrEffort.ts`, pure)
 
 - **Input:** the activity's combined heart-rate series (`combinedHeartRate`, 1 s), its moving seconds,
-  and the profile. A gap of up to 60 s between two readings is filled in a straight line first (a Health
-  Connect series may be sparser than the import's 10 s fill) [hr §4]. Maximum and resting heart rate come from `zoneProfile` (§7.4): the profile's own
-  maximum first, else Tanaka from the birth year; the resting value counts only with an own maximum.
-  Health Connect gives no resting heart rate to this import (its permissions are exercise, heart rate,
-  calories, distance and speed), so the profile is the only source [hr §5].
+  and the profile. A gap of up to 60 s between two readings is filled in a straight line first (the
+  import fills by the series' own spacing, but a series stored before that was filled only up to 10 s)
+  [hr §4]. Maximum and resting heart rate come from `zoneProfile` (§7.4): the profile's own
+  maximum first, else Tanaka from the birth year; the resting value is the profile's, else Garmin's of
+  that day read from Health Connect (`metrics.hrRest`), and either counts only with an own maximum [hr §5].
 - **Per second:** the share of the heart-rate reserve (Karvonen) with a resting value; without one,
   %HRR ≈ (%HRmax − 37 %) / 0.64 (Swain 1994) [hr §3.1].
 - **To CR-10:** piecewise linear through the ACSM bands on Foster's words: 0 % → 0, 30 % → 1.5,
@@ -2496,7 +2500,10 @@ The footer recommends a chest strap for tennis [hr §4].
 - Garmin's FIT `total_training_effect`, `total_anaerobic_training_effect` and `training_load_peak`
   (session fields 24, 137, 168) are not read or shown: they use Firstbeat's own model and scale, and
   Health Connect does not carry them [hr §6].
-- No resting heart rate from Health Connect (needs a new permission and a native change).
+- Health Connect's resting heart rate reaches an entry imported or backfilled after 3.1.0, and only once
+  the lifter has granted the new read: Health Connect's screen asks for it with the other reads when
+  the import connects; a phone connected before 3.1.0 allows it in Health Connect's permissions for
+  Spotter.
 - The mapping is the general ACSM one, not fitted to tennis; in match play it is expected to read the
   same as the rating by feel or up to about two points above it [hr §3.3].
 

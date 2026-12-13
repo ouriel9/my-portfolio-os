@@ -8,7 +8,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { setLocale } from '@/i18n'
 import { ExerciseLoop } from './ExerciseLoop'
-import { exerciseLoop, stillFrame } from './exerciseLoops'
+import { exerciseLoop, loadLoopUrl, stillFrame } from './exerciseLoops'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -46,7 +46,8 @@ describe('ExerciseLoop with reduced motion', () => {
     document.body.appendChild(host)
     root = createRoot(host)
     await act(async () => root!.render(<ExerciseLoop clipId="barbell-bench-press" name="לחיצת חזה" size={96} />))
-    await act(async () => void (await new Promise((r) => setTimeout(r, 20))))
+    // the strip's load in flight is one shared promise: the loop has its URL when this resolves
+    await act(async () => void (await loadLoopUrl(loop)))
     const box = host.querySelector<HTMLElement>('[data-exercise-loop]')!
     expect(box.dataset.motion).toBe('still')
     expect(box.getAttribute('aria-label')).toBe('לחיצת חזה · הדגמה')
