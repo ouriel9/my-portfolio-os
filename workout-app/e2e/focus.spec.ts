@@ -175,7 +175,9 @@ test('two presses per set on a fake clock: start, the guards, done, undo in the 
   await expect(loggedCard(page)).toHaveAccessibleName('סט 1 נרשם')
   await expect(loggedWeight(page)).toContainText('80')
   await expect(primary(page)).toHaveAttribute('data-primary-action', 'start')
-  await expect(primary(page)).toContainText('התחלת סט 2')
+  // In the rest it is an enabled secondary that skips the rest into set 2 (C9).
+  await expect(primary(page)).toContainText('דילוג על המנוחה · סט 2')
+  await expect(primary(page)).toHaveAttribute('data-focus-primary', 'tonal')
 
   // AC-P3: a press in the rest starts set 2 at once (the rest ends); undo brings back set 1's rest where it was.
   await page.clock.fastForward(1_000)
@@ -250,8 +252,8 @@ for (const locale of ['he', 'en'] as const)
   test(`start → done → rest → start: the set clock counts up, the rest counts down, the big button never undoes (${locale}) @small`, async ({ page }) => {
     const L =
       locale === 'he'
-        ? { start1: 'התחלת סט 1', inSet: 'בסט', done1: 'סט 1 בוצע', rest: 'מנוחה', start2: 'התחלת סט 2', done2: 'סט 2 בוצע', undo: 'ביטול' }
-        : { start1: 'Start set 1', inSet: 'In set', done1: 'Set 1 done', rest: 'Rest', start2: 'Start set 2', done2: 'Set 2 done', undo: 'Undo' }
+        ? { start1: 'התחלת סט 1', inSet: 'בסט', done1: 'סט 1 בוצע', rest: 'מנוחה', start2: 'דילוג על המנוחה · סט 2', done2: 'סט 2 בוצע', undo: 'ביטול', skip3: 'דילוג על המנוחה · סט 3' }
+        : { start1: 'Start set 1', inSet: 'In set', done1: 'Set 1 done', rest: 'Rest', start2: 'Skip rest · set 2', done2: 'Set 2 done', undo: 'Undo', skip3: 'Skip rest · set 3' }
     await page.clock.install()
     await startFocus(page, locale)
 
@@ -271,7 +273,7 @@ for (const locale of ['he', 'en'] as const)
     await expect(primary(page)).toHaveText(L.done1)
     await loggedSets(page, 0)
 
-    // Done: set 1 is logged and the rest counts down; the button offers "▶ התחלת סט 2".
+    // Done: set 1 is logged and the rest counts down; the button offers "דילוג על המנוחה · סט 2".
     await primary(page).click()
     await inState(page, 'rest')
     await loggedSets(page, 1)
@@ -296,7 +298,7 @@ for (const locale of ['he', 'en'] as const)
     await primary(page).click()
     await inState(page, 'rest')
     await loggedSets(page, 2)
-    await expect(primary(page)).toContainText(locale === 'he' ? 'התחלת סט 3' : 'Start set 3')
+    await expect(primary(page)).toContainText(L.skip3)
   })
 
 test('GO edit changes only the set on screen; a slip like 725 asks before anything is logged', async ({ page }) => {
@@ -377,7 +379,7 @@ test('DONE with skips: amber icon, what was logged and skipped, back to the skip
   await expect(page.locator('[data-exercise-block]')).toContainText('סט 3 מתוך 4')
   await loggedSets(page, 6)
 
-  // Skip again and save from DONE: the effort question, then the summary.
+  // Skip again and save from DONE: the effort question (finish without a rating), then the summary.
   await skipAll()
   await page.locator('[data-done-save]').click()
   await skipEffort(page)
@@ -610,14 +612,16 @@ test('reload, the full log, details and minimise keep the same workout; finish f
   await expect(page).toHaveURL(/#\/focus$/)
   await inState(page, 'rest')
 
-  // End the workout from the menu: the finish sheet, the effort question, the summary.
+  // End the workout from the menu: the finish sheet asks the effort itself; a chip saves and finishes.
   await page.getByRole('button', { name: 'עוד', exact: true }).click()
   await page.locator('[data-focus-menu]').getByRole('button', { name: 'סיום אימון' }).click()
   const finish = page.getByRole('dialog', { name: 'סיום אימון A' })
   await expect(finish).toBeVisible()
-  await finish.getByRole('button', { name: 'סיום אימון', exact: true }).click()
-  await skipEffort(page)
+  await finish.getByRole('radiogroup', { name: 'כמה קשה היה האימון?' }).getByRole('radio', { name: /^6/ }).click()
   await expect(page).toHaveURL(/#\/workout\/summary\/[^/]+$/)
+  // The summary has nothing to confirm: no "Done", the tab bar is there.
+  await expect(page.getByRole('button', { name: 'סיום', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('navigation', { name: 'ניווט ראשי' })).toBeVisible()
 })
 
 test('nothing logged: discard from the finish sheet; /focus without a workout goes to Train', async ({ page }) => {

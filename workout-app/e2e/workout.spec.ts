@@ -29,6 +29,50 @@ test.describe('workout logging', () => {
     await onboard(page)
   })
 
+  test('keypad "✓ רישום" logs in one tap; a slim rest strip while typing; the log bar names its exercise @small', async ({ page }) => {
+    await startWorkout(page, 'A')
+    const bench = exercise(page, BENCH)
+    // The log bar says which exercise the set it ticks belongs to (C3).
+    const bar = page.locator('[data-log-bar]')
+    await expect(bar.locator('[data-log-bar-exercise]')).toHaveText(BENCH)
+    await expect(bar).toContainText('סט 1')
+
+    await weightCell(bench, 1).click()
+    const w = pad(page, BENCH, 'משקל')
+    await typeOnPad(w, '60')
+    // The weight field moves on; the reps field of an open set logs it (C5).
+    await expect(w.getByRole('button', { name: 'רישום', exact: true })).toHaveCount(0)
+    await w.getByRole('button', { name: 'הבא', exact: true }).click()
+    const r = pad(page, BENCH, 'חזרות')
+    await expect(bar).toBeHidden()
+    await typeOnPad(r, '8')
+    await r.getByRole('button', { name: 'רישום', exact: true }).click()
+    await expect(r).toBeHidden()
+    await expect(untick(bench, 1)).toHaveAttribute('aria-pressed', 'true')
+    await expect(weightCell(bench, 1)).toHaveText('60')
+    await expect(repsCell(bench, 1)).toHaveText('8')
+    const dock = restDock(page)
+    await expect(dock).toBeVisible()
+    await expect(bar).toContainText('סט 2')
+
+    // Typing during the rest (C2): the dock is one slim strip, and the row being typed stays
+    // above the keypad.
+    await weightCell(bench, 2).click()
+    await expect(w).toBeVisible()
+    await expect(dock.locator('[data-rest-slim]')).toBeVisible()
+    expect((await dock.boundingBox())!.height).toBeLessThanOrEqual(52)
+    await expect(dock.getByRole('button', { name: 'דילוג על המנוחה' })).toBeVisible()
+    const cell = (await weightCell(bench, 2).boundingBox())!
+    expect(cell.y + cell.height).toBeLessThanOrEqual((await w.boundingBox())!.y + 1)
+    await w.getByRole('button', { name: 'סגירת המקלדת' }).click()
+    await expect(dock.locator('[data-rest-slim]')).toHaveCount(0)
+
+    // A ticked set's reps keep "Next" (an edit, not a log).
+    await repsCell(bench, 1).click()
+    await expect(r.getByRole('button', { name: 'רישום', exact: true })).toHaveCount(0)
+    await expect(r.getByRole('button', { name: 'הבא', exact: true })).toBeVisible()
+  })
+
   test('log 4 bench sets (typed + ghosts), rest countdown, finish → summary @small', async ({ page }) => {
     await startWorkout(page, 'A')
     const bench = exercise(page, BENCH)
@@ -86,7 +130,7 @@ test.describe('workout logging', () => {
     await expect(listRow(sheet, 'סטים')).toContainText('4')
     await expect(listRow(sheet, 'נפח')).toContainText('1,920')
     await expect(sheet.getByText(/סטים לא סומנו ולא יישמרו/)).toBeVisible()
-    await sheet.getByRole('button', { name: 'סיום אימון', exact: true }).click()
+    // Two taps: the effort scale is in the same sheet as the preview and the guard.
     await skipEffort(page)
 
     await expect(page).toHaveURL(/#\/workout\/summary\/[^/]+$/)
@@ -101,8 +145,10 @@ test.describe('workout logging', () => {
     await expect(restDock(page)).toBeHidden()
     await expectNoHorizontalScroll(page)
 
-    // Done → Train, where B is next in the rotation.
-    await leaveSummary(page)
+    // No "Done": back on the summary returns to Train, where B is next in the rotation.
+    await expect(page.getByRole('navigation', { name: 'ניווט ראשי' })).toBeVisible()
+    await page.getByRole('button', { name: 'חזרה', exact: true }).click()
+    await expect(page).toHaveURL(/#\/$/)
     await expect(page.getByRole('heading', { level: 1, name: 'אימון B' })).toBeVisible()
   })
 
@@ -118,7 +164,7 @@ test.describe('workout logging', () => {
     const bar = page.locator('[data-log-bar]')
     await expect(bar).toBeVisible()
     const log = bar.getByRole('button')
-    await expect(log).toHaveAccessibleName(/^סט 1 · .*60.*×.*8.*, סימון כבוצע$/)
+    await expect(log).toHaveAccessibleName(new RegExp(`^סט 1 · .*60.*×.*8.*, ${BENCH}, סימון כבוצע$`))
     await log.click()
     await expect(untick(bench, 1)).toHaveAttribute('aria-pressed', 'true')
     const dock = restDock(page)

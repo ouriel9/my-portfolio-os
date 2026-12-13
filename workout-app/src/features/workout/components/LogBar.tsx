@@ -59,12 +59,13 @@ export function LogBar({
       >
         <CheckIcon aria-hidden size={22} weight="bold" className="shrink-0" />
         <span className="flex min-w-0 flex-col items-center">
-          <span data-log-bar-exercise="" className="max-w-full truncate text-[14px] leading-tight font-medium opacity-80">
+          <span aria-hidden data-log-bar-exercise="" className="max-w-full truncate text-[14px] leading-tight font-medium opacity-80">
             {exercise}
           </span>
           <bdi className="min-w-0 text-center text-[18px] leading-tight">{label}</bdi>
         </span>
-        <span className="sr-only">{`, ${action}`}</span>
+        {/* Heard as "סט 2 · 70 ק״ג × 10, <exercise>, סימון כבוצע": the set first, as on screen. */}
+        <span className="sr-only">{`, ${exercise}, ${action}`}</span>
       </button>
     </div>
   )

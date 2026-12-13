@@ -361,9 +361,9 @@ test.describe('activities', () => {
     await nav(page).getByRole('link', { name: 'אימון' }).click()
     await startWorkout(page, 'B')
     await page.getByRole('button', { name: 'סימון סט 1 כבוצע', exact: true }).first().click()
+    // One sheet, two taps: the finish sheet asks the effort; a chip saves it and finishes.
     await page.getByRole('button', { name: 'סיום אימון', exact: true }).click()
-    await page.getByRole('dialog', { name: 'סיום אימון B' }).getByRole('button', { name: 'סיום אימון', exact: true }).click()
-    const effort = page.getByRole('dialog', { name: 'כמה קשה היה האימון?' })
+    const effort = page.getByRole('dialog', { name: 'סיום אימון B' }).getByRole('radiogroup', { name: 'כמה קשה היה האימון?' })
     await expect(effort).toBeVisible()
     await expect(effort).toContainText('קשה מאוד')
     await expect(effort).toContainText('מרבי')
@@ -378,7 +378,9 @@ test.describe('activities', () => {
     await startWorkout(page, 'A')
     await tickSet(page, BENCH, 1)
     await page.getByRole('button', { name: 'סיום אימון', exact: true }).click()
-    await page.getByRole('dialog', { name: 'סיום אימון A' }).getByRole('button', { name: 'סיום אימון', exact: true }).click()
+    const sheetA = page.getByRole('dialog', { name: 'סיום אימון A' })
+    await expect(sheetA.getByRole('radiogroup')).toHaveCount(0)
+    await sheetA.getByRole('button', { name: 'סיום אימון', exact: true }).click()
     await expect(page).toHaveURL(/#\/workout\/summary\/[^/]+$/)
   })
 
