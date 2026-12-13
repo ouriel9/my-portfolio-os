@@ -23,6 +23,18 @@
         <string id="FitUnitKg">kg</string>
         <string id="FitUnitSec">s</string>
         <string id="FitUnitSets">sets</string>
+        <!-- Tennis (the tennis design §4.4), made only while a match records. -->
+        <string id="FitTnGamesMe">Games me</string>
+        <string id="FitTnGamesOpp">Games opp</string>
+        <string id="FitTnTbMe">Tiebreak me</string>
+        <string id="FitTnTbOpp">Tiebreak opp</string>
+        <string id="FitTnSetsMe">Sets me</string>
+        <string id="FitTnSetsOpp">Sets opp</string>
+        <string id="FitTnResult">Result</string>
+        <string id="FitTnPointsMe">Points me</string>
+        <string id="FitTnPointsOpp">Points opp</string>
+        <string id="FitTnMatchId">Match id</string>
+        <string id="FitTnFormat">Format</string>
     </strings>
     <fitContributions>
         <!-- Laps: one set and the rest after it (docs/V3-WORKOUT-UX.md section 2.7). -->
@@ -43,5 +55,29 @@
             sortOrder="11" precision="0" dataLabel="@Strings.FitTotalReps" unitLabel="@Strings.FitUnitReps"/>
         <fitField id="12" displayInChart="false" displayInActivityLaps="false" displayInActivitySummary="true"
             sortOrder="12" precision="0" dataLabel="@Strings.FitVolume" unitLabel="@Strings.FitUnitKg"/>
+        <!-- Tennis laps: one set and the break after it. -->
+        <fitField id="20" displayInChart="false" displayInActivityLaps="true" displayInActivitySummary="false"
+            sortOrder="20" precision="0" dataLabel="@Strings.FitTnGamesMe" unitLabel="@Strings.FitUnitNumber"/>
+        <fitField id="21" displayInChart="false" displayInActivityLaps="true" displayInActivitySummary="false"
+            sortOrder="21" precision="0" dataLabel="@Strings.FitTnGamesOpp" unitLabel="@Strings.FitUnitNumber"/>
+        <fitField id="22" displayInChart="false" displayInActivityLaps="true" displayInActivitySummary="false"
+            sortOrder="22" precision="0" dataLabel="@Strings.FitTnTbMe" unitLabel="@Strings.FitUnitNumber"/>
+        <fitField id="23" displayInChart="false" displayInActivityLaps="true" displayInActivitySummary="false"
+            sortOrder="23" precision="0" dataLabel="@Strings.FitTnTbOpp" unitLabel="@Strings.FitUnitNumber"/>
+        <!-- The tennis session. -->
+        <fitField id="30" displayInChart="false" displayInActivityLaps="false" displayInActivitySummary="true"
+            sortOrder="30" precision="0" dataLabel="@Strings.FitTnSetsMe" unitLabel="@Strings.FitUnitNumber"/>
+        <fitField id="31" displayInChart="false" displayInActivityLaps="false" displayInActivitySummary="true"
+            sortOrder="31" precision="0" dataLabel="@Strings.FitTnSetsOpp" unitLabel="@Strings.FitUnitNumber"/>
+        <fitField id="32" displayInChart="false" displayInActivityLaps="false" displayInActivitySummary="true"
+            sortOrder="32" precision="0" dataLabel="@Strings.FitTnResult" unitLabel="@Strings.FitUnitNumber"/>
+        <fitField id="33" displayInChart="false" displayInActivityLaps="false" displayInActivitySummary="true"
+            sortOrder="33" precision="0" dataLabel="@Strings.FitTnPointsMe" unitLabel="@Strings.FitUnitNumber"/>
+        <fitField id="34" displayInChart="false" displayInActivityLaps="false" displayInActivitySummary="true"
+            sortOrder="34" precision="0" dataLabel="@Strings.FitTnPointsOpp" unitLabel="@Strings.FitUnitNumber"/>
+        <fitField id="35" displayInChart="false" displayInActivityLaps="false" displayInActivitySummary="true"
+            sortOrder="35" precision="0" dataLabel="@Strings.FitTnMatchId" unitLabel="@Strings.FitUnitNumber"/>
+        <fitField id="36" displayInChart="false" displayInActivityLaps="false" displayInActivitySummary="true"
+            sortOrder="36" precision="0" dataLabel="@Strings.FitTnFormat" unitLabel="@Strings.FitUnitNumber"/>
     </fitContributions>
 </resources>

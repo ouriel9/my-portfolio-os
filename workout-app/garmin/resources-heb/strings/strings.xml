@@ -113,4 +113,15 @@
     <string id="FitUnitKg">kg</string>
     <string id="FitUnitSec">s</string>
     <string id="FitUnitSets">sets</string>
+    <string id="FitTnGamesMe">Games me</string>
+    <string id="FitTnGamesOpp">Games opp</string>
+    <string id="FitTnTbMe">Tiebreak me</string>
+    <string id="FitTnTbOpp">Tiebreak opp</string>
+    <string id="FitTnSetsMe">Sets me</string>
+    <string id="FitTnSetsOpp">Sets opp</string>
+    <string id="FitTnResult">Result</string>
+    <string id="FitTnPointsMe">Points me</string>
+    <string id="FitTnPointsOpp">Points opp</string>
+    <string id="FitTnMatchId">Match id</string>
+    <string id="FitTnFormat">Format</string>
 </strings>
