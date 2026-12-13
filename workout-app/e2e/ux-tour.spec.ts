@@ -10,11 +10,15 @@
  * { step, error } and the tour goes on, so one run gives as many screens as it can.
  *
  *   UX_TOUR=/tmp/tour E2E_BASE_URL=http://localhost:5392/ npx playwright test e2e/ux-tour.spec.ts --project=phone-390
+ *
+ * UX_TOUR_ONLY=<regex> runs only the steps whose name matches (onboarding and seeding still run, unshot):
+ *   UX_TOUR_ONLY='^exercise' UX_TOUR=/tmp/tour … (the exercise page: closed, two sections open, old tab URLs)
  */
 import { appendFileSync, mkdirSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 
 const DIR = process.env.UX_TOUR
+const ONLY = process.env.UX_TOUR_ONLY ? new RegExp(process.env.UX_TOUR_ONLY) : null
 const SMALL = { width: 360, height: 780 }
 
 test.use({
@@ -425,8 +429,11 @@ async function scrollToBottom(page: Page) {
 
 function tour(page: Page, project: string) {
   let n = 0
+  // With UX_TOUR_ONLY, shots are taken inside the matching steps only.
+  let inStep = !ONLY
   const log = (o: unknown) => appendFileSync(`${DIR}/metrics.jsonl`, JSON.stringify(o) + '\n')
   const shot = async (name: string, opts: { bottom?: boolean } = {}) => {
+    if (!inStep) return
     await page.addStyleTag({
       content: '[data-sonner-toaster]{display:none!important}',
     })
@@ -452,10 +459,14 @@ function tour(page: Page, project: string) {
   }
   /** One soft step: a failure is logged and the tour goes on. */
   const step = async (name: string, fn: () => Promise<void>) => {
+    if (ONLY && !ONLY.test(name)) return
+    inStep = true
     try {
       await fn()
     } catch (e) {
       log({ step: name, error: String(e).split('\n').slice(0, 3).join(' | ') })
+    } finally {
+      inStep = !ONLY
     }
   }
   const go = async (hash: string) => {
@@ -589,28 +600,61 @@ test.describe('UX tour', () => {
       await go('/exercises')
       await shot('library', { bottom: true })
     })
-    for (const tab of ['', '/progress', '/history', '/records'])
-      await step(`exercise ${tab}`, async () => {
-        await go(`/exercises/barbell-bench-press${tab}`)
-        await page.waitForTimeout(tab ? 300 : 1500) // the technique viewer
-        await shot(`exercise-bench${tab.replace('/', '-') || '-technique'}`, {
-          bottom: true,
-        })
-        if (!tab) await small('exercise-technique', () => go('/exercises/barbell-bench-press'))
-      })
-    await step('exercise technique, middle', async () => {
-      await go('/exercises/barbell-bench-press')
-      await page.waitForTimeout(800)
-      for (const f of [1, 2, 3]) {
-        await page.evaluate((k) => window.scrollTo(0, innerHeight * 0.85 * k), f)
-        await page.waitForTimeout(300)
-        await shot(`exercise-bench-technique-scroll${f}`)
-      }
+    // The exercise page: every section closed (the summary card on top), then two sections open.
+    const bench = '/exercises/barbell-bench-press'
+    const header = (name: string) => page.getByRole('button', { name, exact: true })
+    // The same hash keeps the page mounted (and its open sections): leave it first, so it starts closed.
+    const fresh = async (hash: string) => {
+      await go('/exercises')
+      await go(hash)
+    }
+    await step('exercise, closed', async () => {
+      await fresh(bench)
+      await shot('exercise-bench', { bottom: true })
+      await small('exercise-bench', () => fresh(bench))
     })
-    await step('cable exercise', async () => {
-      await go('/exercises/cable-lateral-raise-bilateral')
-      await page.waitForTimeout(1500)
-      await shot('exercise-cable-technique')
+    const twoOpen = async () => {
+      await fresh(bench)
+      await header('דגשים').click()
+      await header('היסטוריה').click()
+      await page.waitForTimeout(500)
+    }
+    await step('exercise, two sections open', async () => {
+      await twoOpen()
+      await shot('exercise-bench-open2')
+      await page.evaluate(() => window.scrollTo(0, innerHeight * 0.85))
+      await shot('exercise-bench-open2-scroll')
+      await small('exercise-bench-open2', twoOpen)
+    })
+    await step('exercise, demo open', async () => {
+      const demo = async () => {
+        await fresh(bench)
+        await header('הדגמה').click()
+        await page.waitForTimeout(2500) // the 3D viewer
+      }
+      await demo()
+      await shot('exercise-bench-demo')
+      await small('exercise-bench-demo', demo)
+    })
+    // The old tab URLs open their one section, scrolled into view (no go(): it scrolls to the top).
+    for (const tab of ['progress', 'history', 'records'])
+      await step(`exercise /${tab}`, async () => {
+        await page.goto(`./#${bench}/${tab}`)
+        await expect(page.getByRole('main').first()).toBeVisible()
+        await page.waitForTimeout(1200)
+        await shot(`exercise-bench-${tab}`)
+      })
+    await step('exercise, cable', async () => {
+      await fresh('/exercises/cable-lateral-raise-bilateral')
+      await shot('exercise-cable')
+      await header('כיוון והתמקמות').click()
+      await page.waitForTimeout(400)
+      await shot('exercise-cable-setup')
+    })
+    await step('exercise, never logged', async () => {
+      await go('/exercises/face-pull')
+      await shot('exercise-never-logged')
+      await small('exercise-never-logged', () => go('/exercises/face-pull'))
     })
     await step('stretch item', async () => {
       await go(`/exercises/stretch/${encodeURIComponent(s.stretchItem)}`)
