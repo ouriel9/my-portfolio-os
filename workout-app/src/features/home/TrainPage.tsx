@@ -2,9 +2,10 @@
  * Train tab (route "/") — rotation first. The screen title IS the next workout
  * (big plate letter, focus, when it was last done), followed by what it
  * contains, one primary "Start workout A" in the thumb zone and a quiet
- * "Pick another workout". While a session runs, the same hero becomes
- * "Resume" with elapsed time and set progress. Below: this week (inline, no
- * tiles) and the active program.
+ * "Pick another workout" beside "Log activity". A stretch routine planned for today sits right
+ * under Start as one compact row (V3-WORKOUT-UX §3.16). While a session runs, the same hero becomes
+ * "Resume" with elapsed time and set progress. Below: this week (inline, no tiles), stretching and
+ * the active program. The header keeps "+" and Settings (Tools is in Settings).
  */
 import { useCallback, useMemo, useState, type ComponentProps, type ReactNode } from 'react'
 import { useLocation } from 'wouter'
@@ -20,7 +21,7 @@ import { fmtDate, useL, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
 import { select, tap } from '@/native/haptics'
 import { Button, EmptyState, IconButton, ListGroup, ListRow, Num, PageHeader, Skeleton, SkeletonGroup, SkeletonRow, toastError } from '@/ui'
-import { BarbellIcon, CheckIcon, GearIcon, MoonIcon, PlusIcon, SwapIcon, WrenchIcon, XIcon } from '@/ui/icons'
+import { BarbellIcon, CheckIcon, GearIcon, MoonIcon, PlusIcon, SwapIcon, XIcon } from '@/ui/icons'
 import { cn } from '@/ui/cn'
 import { useUnits } from '@/ui/units'
 import { BidiText } from '@/features/exercises/components/BidiText'
@@ -37,7 +38,7 @@ import { whenPhrase } from '@/features/schedule/format'
 import { activityClause, isWeekdays, scheduleWeek, weekProgress, type ScheduledDay, type ScheduleDay } from '@/features/schedule/schedule'
 import { scheduleStrings } from '@/features/schedule/strings'
 import { useDayKey } from '@/features/schedule/useDayKey'
-import { StretchTrainSection } from '@/features/stretching/components/StretchTrainSection'
+import { StretchTrainSection, TodayStretch } from '@/features/stretching/components/StretchTrainSection'
 import { ActivityClause } from '@/features/activities/components/ActivityMarks'
 import { ActivitySheet } from '@/features/activities/components/ActivitySheet'
 import { LiveActivityCard } from '@/features/activities/components/LiveActivity'
@@ -95,7 +96,6 @@ function HeaderActions() {
     <>
       {/* v3 (§10.1 row 1): log an activity or start the phone stopwatch. */}
       <IconButton label={a.addActivity} icon={<PlusIcon />} onClick={() => setOpen(true)} className="[&_svg]:size-6" />
-      <IconLink href={routes.tools()} label={t.tools} icon={<WrenchIcon />} />
       <IconLink href={routes.settings} label={t.settings} icon={<GearIcon />} />
       <ActivitySheet open={open} onOpenChange={setOpen} />
     </>
@@ -333,13 +333,15 @@ function WorkoutHero({
           </StickyAction>
         </>
       )}
-      {program.workouts.length > 1 && (
-        <div className="px-4">
-          <Button variant="ghost" block icon={<SwapIcon />} onClick={() => setPickOpen(true)}>
+      <TodayStretch routines={snap.routines} sessions={snap.recent} className="mt-2" />
+      <div className="mt-1 flex flex-wrap justify-center gap-x-1 px-4">
+        {program.workouts.length > 1 && (
+          <Button variant="ghost" icon={<SwapIcon />} onClick={() => setPickOpen(true)}>
             {t.pickAnother}
           </Button>
-        </div>
-      )}
+        )}
+        <LogActivityButton variant="ghost" />
+      </div>
 
       {after}
       <StretchTrainSection routines={snap.routines} sessions={snap.recent} />
@@ -504,7 +506,10 @@ function DayOffHero({
       <LiveSlot snap={snap} />
       {strip}
       {prompt}
-      <LogActivityButton />
+      <TodayStretch routines={snap.routines} sessions={snap.recent} className="mt-4" />
+      <div className="mt-4 px-4">
+        <LogActivityButton />
+      </div>
       {workout ? (
         <>
           {workout.exercises.length > 0 && (
@@ -654,17 +659,20 @@ function WeekStripSection({ days, program, className }: { days: ScheduleDay[]; p
   )
 }
 
-/** v3 (§10.1 row 8): "Log an activity" on a rest day (and once today's workout is done). */
-function LogActivityButton() {
+/**
+ * v3 (§10.1 row 8): "Log an activity" in the body of Train (V3-WORKOUT-UX §3.16): beside "Pick
+ * another workout", and on a rest day (or once today's workout is done). The sheet opens on Log.
+ */
+function LogActivityButton({ variant = 'secondary' }: { variant?: 'secondary' | 'ghost' }) {
   const a = useStrings(activityStrings)
   const [open, setOpen] = useState(false)
   return (
-    <div className="mt-4 px-4">
-      <Button variant="secondary" icon={<PlusIcon />} onClick={() => setOpen(true)}>
+    <>
+      <Button variant={variant} icon={<PlusIcon />} onClick={() => setOpen(true)}>
         {a.logAnActivity}
       </Button>
       <ActivitySheet open={open} onOpenChange={setOpen} step="log" />
-    </div>
+    </>
   )
 }
 
@@ -770,7 +778,7 @@ function WeekSection({ snap, program }: { snap: TrainSnapshot; program: Program 
   if (days && program) {
     // Fixed days (a workout in progress): the planned week, as on the hero screens.
     return (
-      <section aria-labelledby="train-week" className="mt-8">
+      <section aria-labelledby="train-week" className="mt-6">
         <h2 id="train-week" className="mb-2 flex min-h-11 items-end px-4 pb-1 text-label text-ink-2">
           {t.thisWeek}
         </h2>
@@ -781,7 +789,7 @@ function WeekSection({ snap, program }: { snap: TrainSnapshot; program: Program 
   return (
     // Same heading role as the Program group below (the ListGroup label): both are quiet
     // context under the hero, so neither competes with the next workout's title.
-    <section aria-labelledby="train-week" className="mt-8 px-4">
+    <section aria-labelledby="train-week" className="mt-6 px-4">
       <h2 id="train-week" className="mb-2 flex min-h-11 items-end pb-1 text-label text-ink-2">
         {t.thisWeek}
       </h2>
@@ -805,7 +813,7 @@ function ProgramSection({ program }: { program: Program }) {
   const p = useStrings(programStrings)
   const exercises = program.workouts.reduce((n, w) => n + w.exercises.length, 0)
   return (
-    <ListGroup title={t.program} className="mt-8">
+    <ListGroup title={t.program} className="mt-6">
       <ListRow
         label={program.name}
         description={
