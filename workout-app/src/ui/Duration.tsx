@@ -3,11 +3,12 @@
  * Clocks are time: never mirrored, always LTR, tabular.
  *
  *   <Duration seconds={rest} />                          // "2:00"
- *   <Duration seconds={session.length} format="minutes" />  // "62 דק׳" ("<1 דק׳" under a minute)
+ *   <Duration seconds={session.length} format="minutes" />  // "62 דק׳" ("פחות מדקה" under a minute)
  *   <Duration seconds={left} size="timer" condensed="compressed" />
  */
 import { useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
+import { cn } from './cn'
 import { Num, type NumProps } from './Num'
 
 /** 95 → "1:35"; 3725 → "1:02:05"; negative values clamp to 0. */
@@ -29,8 +30,14 @@ export interface DurationProps extends Omit<NumProps, 'value' | 'unit' | 'sign'>
 export function Duration({ seconds, format = 'clock', ...rest }: DurationProps) {
   const t = useStrings(common)
   if (seconds == null || !Number.isFinite(seconds)) return <Num value={null} {...rest} />
-  // Under a minute reads "<1 min", never "0 min" (the summary, History and session detail agree).
-  if (format === 'minutes') return <Num value={seconds < 60 ? '<1' : Math.round(seconds / 60)} unit={t.min} {...rest} />
+  // Under a minute reads "under a minute" / "פחות מדקה", never "0 min" or "<1 min" (the bare "<"
+  // flips to "1>" in Hebrew; the summary, History and session detail agree).
+  if (format === 'minutes')
+    return seconds < 60 ? (
+      <span className={cn('whitespace-nowrap', rest.className)}>{t.underMinute}</span>
+    ) : (
+      <Num value={Math.round(seconds / 60)} unit={t.min} {...rest} />
+    )
   if (format === 'seconds') return <Num value={Math.max(0, Math.round(seconds))} unit={t.sec} {...rest} />
   return <Num value={formatClock(seconds)} {...rest} />
 }

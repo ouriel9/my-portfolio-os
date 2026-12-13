@@ -25,7 +25,7 @@ import { familyOf } from '../lib/stats'
 /** Ink share per zone (1 → 5): a sequential ramp of the one accent, light to full. */
 const ZONE_INK = [22, 38, 56, 76, 100] as const
 
-/** Minutes in a zone: "0 min" when there was none (Duration reads anything under a minute as "<1 min"). */
+/** Minutes in a zone: "0 min" when there was none (Duration reads anything under a minute as "under a minute"). */
 function ZoneMinutes({ seconds }: { seconds: number }) {
   const c = useStrings(common)
   return seconds > 0 ? <Duration seconds={seconds} format="minutes" /> : <Num value={0} unit={c.min} />

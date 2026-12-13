@@ -34,6 +34,8 @@ export const common = defineStrings({
     bodyweight: 'Bodyweight',
     perHand: 'per hand',
     min: 'min',
+    /** A duration under a minute (Duration format="minutes"). */
+    underMinute: 'under a minute',
     sec: 'sec',
     nav: { train: 'Train', history: 'History', progress: 'Progress', exercises: 'Exercises' },
     groups: { chest: 'Chest', back: 'Back', shoulders: 'Shoulders', arms: 'Arms', legs: 'Legs', core: 'Core', mobility: 'Mobility' },
@@ -75,6 +77,7 @@ export const common = defineStrings({
     bodyweight: 'משקל גוף',
     perHand: 'לכל יד',
     min: 'דק׳',
+    underMinute: 'פחות מדקה',
     sec: 'שנ׳',
     nav: { train: 'אימון', history: 'היסטוריה', progress: 'התקדמות', exercises: 'תרגילים' },
     groups: { chest: 'חזה', back: 'גב', shoulders: 'כתפיים', arms: 'ידיים', legs: 'רגליים', core: 'בטן', mobility: 'ניידות' },
