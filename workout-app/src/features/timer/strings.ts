@@ -233,7 +233,7 @@ export const timerStrings = defineStrings({
       notifPermission: 'הרשאת התראות',
       notifStatus: { granted: 'מופעלות', denied: 'כבויות', prompt: 'עדיין לא אושרו', unsupported: 'לא זמינות' },
       notifWhyAndroid: 'ספירה לאחור חיה במסך הנעילה עם כפתורים להוספה, להפחתה ולדילוג, והתראה כשהמנוחה נגמרת.',
-      notifWhyWeb: 'מאפשר לדפדפן להציג „המנוחה הסתיימה” כש-Spotter ברקע.',
+      notifWhyWeb: 'מאפשר לדפדפן להציג „המנוחה הסתיימה” כש‑Spotter ברקע.',
       notifDenied: 'הטיימר ממשיך לעבוד באפליקציה. כדי לראות אותו במסך הנעילה צריך להפעיל התראות בהגדרות המערכת.',
       notifDeniedWeb: 'ההתראות חסומות לאתר הזה. אפשר להתיר אותן בהגדרות האתר בדפדפן.',
       allowNotifications: 'הפעלת התראות',
