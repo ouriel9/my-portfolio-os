@@ -28,6 +28,8 @@ class MainView extends WatchUi.View {
         [Graphics.FONT_TINY, Graphics.FONT_XTINY] as Array<Graphics.FontDefinition>;
     private var _fX as Array<Graphics.FontDefinition> =
         [Graphics.FONT_XTINY] as Array<Graphics.FontDefinition>;
+    private var _fTiny as Array<Graphics.FontDefinition> =
+        [Graphics.FONT_TINY] as Array<Graphics.FontDefinition>;
     // A verb beside its key on the key map; the connecting status with its dots.
     private var _fVerb as Array<Graphics.FontDefinition> =
         [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_XTINY] as Array<Graphics.FontDefinition>;
@@ -562,15 +564,18 @@ class MainView extends WatchUi.View {
         var s = _s;
         var t = s.txt;
         wordmark(dc);
+        // The status at 0.52 (while connecting, with the waiting dots on its end side) and the
+        // hint: TINY on one line at 0.685, else on two at 0.635 / 0.735, a line apart, with a
+        // clear gap above the action line; XTINY only when TINY does not fit on two lines.
         if (s.linkLost(now)) {
-            Ui.textRow(dc, y(0.54), _r, t.noPhone, _fBody, Ui.DANGER, _rtl, false);
-            Ui.lines(dc, y(0.705), y(0.68), y(0.745), _r, t.noPhoneHint, _fCap, _fCap, Ui.INK3, _rtl);
+            Ui.textRow(dc, y(0.52), _r, t.noPhone, _fBody, Ui.DANGER, _rtl, false);
+            Ui.lines(dc, y(0.685), y(0.635), y(0.735), _r, t.noPhoneHint, _fTiny, _fCap, Ui.INK3, _rtl);
         } else if (!s.hasState) {
-            Ui.textRow(dc, y(0.54), _r, t.connecting, _fBody, Ui.INK2, _rtl, false);
-            var dr = Ui.maxN(3, _h / 90);
-            Ui.dots(dc, _cx - 4 * dr, y(0.63), dr, Ui.animStep + 1, Ui.INK2, Ui.DIM);
+            var row = _row.reset();
+            row.put(t.connecting, Ui.T_TXT, Ui.INK2).put("~", Ui.T_DOTS, Ui.INK2);
+            Ui.flow(dc, y(0.52), row, _fVerb, _fVerb, _fVerb, _r, _rtl);
             if (s.waitedLong(now)) {
-                Ui.lines(dc, y(0.705), y(0.68), y(0.745), _r, t.noPhoneHint, _fCap, _fCap, Ui.INK3, _rtl);
+                Ui.lines(dc, y(0.685), y(0.635), y(0.735), _r, t.noPhoneHint, _fTiny, _fCap, Ui.INK3, _rtl);
             }
         } else {
             Ui.lines(dc, y(0.555), y(0.50), y(0.61), _r, t.idle, _fBody, _fBody, Ui.INK2, _rtl);
