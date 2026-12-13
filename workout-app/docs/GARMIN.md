@@ -303,6 +303,96 @@ monkeyc -d epix2pro51mm -f monkey.jungle -o spotter.prg -y /path/to/developer_ke
 | C11 | פתיחה ראשונה אחרי העדכון | ההסבר („START = התחלה / בוצע“) מוצג פעם אחת, אם גרסה קודמת של D38 לא הציגה אותו כבר |
 | C12 | באמצע אימון: לצאת מאפליקציית השעון מיד אחרי לחיצה ולפתוח שוב; ובנפרד, לסגור את Spotter בטלפון בכוח ולפתוח מחדש | שום לחיצה לא הולכת לאיבוד ושום לחיצה לא נרשמת פעמיים; השעון נשאר בסנכרון (במנוחה לא מופיע „--“) |
 
+## Tennis on the watch (D40–D44)
+
+The watch keeps the score and records the match itself (D40). From idle, START (or a tap) opens
+"▶ טניס" / "Tennis": the format, then who serves first (UP me, DOWN the opponent).
+
+**Keys while playing** (left wrist, the default; the format row "watch wrist" mirrors them):
+
+| Key | Left wrist | Right wrist |
+|---|---|---|
+| My point | UP | START |
+| Opponent's point | DOWN | BACK |
+| Undo the last point | BACK | DOWN |
+| Key map for 3 s (short) / match menu (held 0.6 s) | START | UP |
+
+Points score on key-down, one per press, with no hold. START and BACK pressed together within
+0.15 s change nothing (the wrist-bend guard). Touch is ignored. Every press buzzes in its own
+pattern (me, opponent, game, set, undo). At match point the result screen comes by itself; START
+saves. The menu (back to the match, switch server, pause, the key map, end the match, delete the
+match) and its confirms are drawn in the watch's own style: the "?" is a token and BACK cancels. Phone workout buzzes are muted while tennis
+is on the screen.
+
+**Recording.** Tennis activity (generic sport if the watch refuses Tennis), name "Spotter Tennis",
+one lap per set. Developer fields: lap 20–23 `games_me`, `games_opp`, `tb_me`, `tb_opp`; session
+30–36 `sets_me`, `sets_opp`, `result` (0 lost, 1 won, 2 unfinished), `points_me`, `points_opp`,
+`match_id` (the epoch seconds in the id), `format` (`sets + 10·ad + 100·tb + 1000·mtb +
+10000·dbl + 100000·first`). Starting a match closes a phone workout's recording first (what was
+recorded is kept); while a match records, a phone recording is refused with `rec failed
+err:"busy"`.
+
+**Parts.** An app exit, a lock or a crash ends a part; the next start shows RESTORE ("continue",
+"end and save", "delete"). Continue starts part `g + 1`. At most 8 parts, each at most 12 h (a
+part is saved at 12 h), and the match spans at most 7 days, so continue is offered only while a
+full part still fits. A part cut by a crash is listed with `saved = 0`.
+
+**The summary (watch → phone, as sent):**
+
+```
+{t:"tennis", p:1, ws, t0, m:"tw<epoch s>", v, st:"end",
+ a, b,            start / end, epoch s (b − a ≤ 12 h per part)
+ du,              moving seconds (pauses out)
+ f:[sets, ad, tb, mtb, first, dbl],
+ g:[[gm, go, tbm, tbo, kind], …],   kind 0 games, 1 7-6 tiebreak, 2 match tiebreak, 3 unfinished
+ r,               0 lost, 1 won, 2 unfinished
+ pw:[me, opp],    points won
+ pl:[…], pn,      the point log, base 4 (0 me, 1 opp, 2 server switch), 15 codes per number
+ ps:[[start, end, g, saved], …],    up to 8 parts
+ pz:[[a, b], …],  pauses
+ kc, ha, hm}      kcal, average and maximum heart rate (Activity info at the end)
+```
+
+- Kept in `tnPend` (up to 10, survives restarts). Sent in rounds: one summary every 1.5 s, a round
+  every 30 s (every 10 min after 20 rounds); a phone message starts a round at once, at most every
+  10 s.
+- The phone answers with a state carrying `tk:[mid, v, hg, hn]` (for 10 min). The watch drops
+  every pending summary with `m == mid` and `v ≤ tk.v`, and passes `hg`/`hn` to the heart-rate
+  stream of `sid = mid` (ignored when `hg < 1`). That stream never waits for any other ack.
+- Never `st:"live"`. No live score on the phone (D44).
+- While tennis is on the screen, every other watch message carries `tn:1`; the phone then does not
+  treat the watch app as showing a phone workout and keeps its own rest-end alert.
+- The single golden match is `garmin/tools/fixtures/tennis-golden.json`: the watch engine tests
+  replay its log, `tools/tennis-run.test.mjs` plays it key by key and must send its `summary`, the
+  phone's tests (vitest, JUnit `WorkoutWatchTennisTest`, e2e) parse the same `summary`.
+
+**Tests.** `node garmin/tools/check.mjs` runs `tennis.test.mjs` (engine, fuzz),
+`tennis-map.test.mjs` (keys) and `tennis-run.test.mjs` (the app in the Node harness with the real
+Recorder over stand-ins: golden run, undo, restart and parts, phone absent, touch, exit, corrupt
+restore, recorder guards). Screens: the gallery steps `67-tn-setup` to `91-tn-saved-score`, e.g. `node
+garmin/tools/watch-render.mjs --steps 67,68,69 --lang he,en --device epix2pro47mm` (51mm, 47mm, 42mm).
+
+### Device checks for tennis (epix Pro)
+
+| # | Check | Pass |
+|---|---|---|
+| C1 | 2 min of Garmin's own Tennis; read its FIT (import diagnostics "fit 8/x") | Note the sub-sport. Use 22 only if Garmin does. |
+| C2 | A Spotter match in Connect | Type Tennis, name "Spotter Tennis", laps per set |
+| C3 | Health Connect after sync | One entry with the score, no duplicate; note the exercise type |
+| C4 | First press with the display dark, AOD on and off | The press scores (buzz). If it only wakes the screen, set "always on during activity". |
+| C5 | On court: serve toss, two-handed backhand, leaning on the racket | No phantom points, no menu. Count phantom undos and key-map flashes. |
+| C5b | 5 presses in 2 s | Five points, five buzzes, screen in step |
+| C6 | Haptics while moving | Me / opponent / game / set / undo told apart without looking |
+| C7 | Battery over 90 min | Note the % (compare with Garmin's Tennis) |
+| C8 | Take the watch off or let it lock mid-match, reopen Spotter | RESTORE; continue works; both parts reach the phone |
+| C9 | A towel on the screen during play | Nothing scores |
+| C10 | Phone in the bag, Spotter closed; open it afterwards with the watch app open | "✓ בטלפון" within 30 s; the entry has the score |
+| C11 | Changeover cues against the real ends | Match the court |
+| C12 | HR effort on the phone after saving and after the Garmin import | Effort shown; no gap in the HR chart |
+| C13 | Watch setting "Auto Lock during activity" | Off, or touch only |
+| C14 | Each key short and held 2 s on PLAY; BACK on SETUP; START and BACK on SAVED | One action and one buzz per press; held UP scores once; held START opens the menu once. Leaving never exits the app or reopens setup. |
+| C15 | Debug build: force an uncaught error mid-match (`onStop` does not run) | Note whether part 1's FIT is kept. RESTORE on reopen either way. |
+
 ## English summary
 
 - **What it is:** a Connect IQ watch app for the Epix Pro (Gen 2) 51 mm (`epix2pro51mm`, also
