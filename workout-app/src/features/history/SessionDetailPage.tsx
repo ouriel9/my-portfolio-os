@@ -1,5 +1,9 @@
 /**
  * Session detail (/history/:sessionId): every set of a finished workout, all editable.
+ *  - each exercise is a closed card with its sets on one line ("80 × 9 · 80 × 8 · 77.5 × 8", the
+ *    PR mark at its end); opening it shows the sets to edit, "Add set" and its menu
+ *    (V3-WORKOUT-UX §3.16). An exercise added here opens by itself;
+ *  - a stretch session reads as itself: its routine's name and the stretch glyph, never "Workout";
  *  - tap a set → weight / reps (seconds for timed exercises) / type on the NumberPad
  *    (SetEditorSheet); add a set (written only when saved); delete a set with undo;
  *  - add a forgotten exercise (ExercisePickerSheet → its first set), remove an exercise
@@ -48,7 +52,13 @@ import { ConfirmDialog } from '@/ui/ConfirmDialog'
 import { DayTag } from '@/ui/DayTag'
 import { Duration } from '@/ui/Duration'
 import { IconButton } from '@/ui/IconButton'
-import { CalendarBlankIcon, ChartLineIcon, DotsThreeIcon, InfoIcon, NoteIcon, PlusIcon, ScalesIcon, TimerIcon, TrashIcon } from '@/ui/icons'
+import { CalendarBlankIcon, ChartLineIcon, DotsThreeIcon, InfoIcon, NoteIcon, PersonSimpleTaiChiIcon, PlusIcon, ScalesIcon, TimerIcon, TrashIcon } from '@/ui/icons'
+import { Collapsible, CollapsibleGroup } from '@/ui/Collapsible'
+import { setText } from '@/core/setText'
+import { isStretch } from '@/core/kinds'
+import { PRDiamond } from '@/features/progress/components/RecentPRs'
+import { routineName } from '@/features/stretching/lib/seed'
+import { stretchStrings } from '@/features/stretching/strings'
 import { ListGroup, ListRow } from '@/ui/List'
 import { Num } from '@/ui/Num'
 import { PageHeader } from '@/ui/PageHeader'
@@ -114,6 +124,10 @@ export default function SessionDetailPage() {
   const unit = useUnitLabel()
   const fmt = useProgressFormat()
   const groupOf = useGroupOf()
+  const st = useStrings(stretchStrings)
+  // The exercises there when the page first showed them: one added later opens by itself.
+  const seen = useRef<Set<string> | null>(null)
+  if (!seen.current && session) seen.current = new Set(session.exercises.map((e) => e.id))
 
   const [editing, setEditing] = useState<SetEditing | null>(null)
   const [editorOpen, setEditorOpen] = useState(false)
@@ -188,7 +202,9 @@ export default function SessionDetailPage() {
   const traitsFor = (id: string) => traitsOf(lookup(id))
   const summary = sessionSummary(session, sets, traitsFor, bwAt)
   const prCount = session.exercises.filter((e) => sets.some((x) => x.sessionExerciseId === e.id && prKinds.has(x.id))).length
-  const name = session.title || '–'
+  const stretch = isStretch(session)
+  const name = session.title || (stretch ? routineName({ templateId: session.templateId }, locale) || st.sessionOfRoutine : '–')
+  const heading = stretch ? name : s.workout(name)
   const dateLong = fmtDate(session.startedAt, locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
   const time = fmtDate(session.startedAt, locale, { hour: '2-digit', minute: '2-digit' })
   const dateShort = fmtDate(session.startedAt, locale, { day: 'numeric', month: 'short' })
@@ -270,9 +286,17 @@ export default function SessionDetailPage() {
   return (
     <>
       <PageHeader
-        title={s.workout(name)}
+        title={heading}
         back={routes.history}
-        leading={<DayTag index={dayIndexOf(session, programs)} label={name} size="lg" />}
+        leading={
+          stretch ? (
+            <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-lg bg-tonal text-ink-2">
+              <PersonSimpleTaiChiIcon size={28} />
+            </span>
+          ) : (
+            <DayTag index={dayIndexOf(session, programs)} label={name} size="lg" />
+          )
+        }
         subtitle={
           <MetaLine>
             <span>{dateLong}</span>
@@ -300,63 +324,85 @@ export default function SessionDetailPage() {
       </MetaLine>
       {session.notes && <p className="mt-3 whitespace-pre-line px-4 text-body text-ink" dir="auto">{session.notes}</p>}
 
-      {session.exercises.map((se) => {
-        const ex = lookup(se.exerciseId)
-        const traits = traitsOf(ex)
-        const exSets = sets.filter((x) => x.sessionExerciseId === se.id)
-        let n = 0
-        const timed = ex.logType === 'duration'
-        return (
-          <section key={se.id} className="mt-8" aria-label={text(ex.name)}>
-            <div className="flex items-center gap-1 pe-2">
-              <Link
-                href={routes.exercise(se.exerciseId, 'history')}
-                aria-label={s.openExercise(text(ex.name))}
-                className="flex min-h-11 min-w-0 flex-1 items-center ps-4 outline-offset-[-2px] active:opacity-70"
-              >
-                <h2 className="min-w-0 break-words text-title text-ink [text-align:match-parent]" dir="auto">
-                  {text(ex.name)}
-                </h2>
-              </Link>
-              <IconButton label={s.more(text(ex.name))} icon={<DotsThreeIcon weight="bold" />} onClick={() => setMenu({ se, open: true })} />
-            </div>
-            {traits.perHand && <p className="px-4 text-caption text-ink-3">{s.perHand}</p>}
-            <ul role="list" className="mt-1 border-y border-line">
-              {exSets.map((x) => {
-                const number = x.kind === 'warmup' ? 0 : ++n
-                const pr = prKinds.has(x.id)
-                const value = <SetValue kg={x.weightKg} reps={x.reps} bodyweight={traits.bodyweight} timed={timed} durationSec={x.durationSec} />
-                return (
-                  <li key={x.id} className="relative not-last:after:absolute not-last:after:inset-x-0 not-last:after:bottom-0 not-last:after:ms-14 not-last:after:h-px not-last:after:bg-line">
-                    <button
-                      type="button"
-                      onClick={() => openSet(x, number || x.index + 1)}
-                      className="flex min-h-14 w-full items-center gap-3 px-4 text-start outline-offset-[-2px] transition-colors duration-fast active:bg-press"
-                    >
-                      <span className="sr-only">{s.editSetLabel(number || x.index + 1)}: </span>
-                      <SetKindBadge kind={x.kind} number={number} done />
-                      <span className={x.kind === 'warmup' ? 'text-body text-ink-2' : 'text-body text-ink'}>
-                        {pr ? <PRMark>{value}</PRMark> : value}
+      <CollapsibleGroup className="mt-6">
+        {session.exercises.map((se) => {
+          const ex = lookup(se.exerciseId)
+          const traits = traitsOf(ex)
+          const exSets = sets.filter((x) => x.sessionExerciseId === se.id)
+          const working = exSets.filter((x) => x.kind !== 'warmup')
+          const prs = exSets.some((x) => prKinds.has(x.id))
+          let n = 0
+          const timed = ex.logType === 'duration'
+          // One line of the working sets: "80 × 9 · 80 × 8", bodyweight reps "12 · 10", holds "45 · 30 s".
+          const line = working.map((x) => (timed ? String(Math.round(x.durationSec ?? 0)) : setText(x, fmt.weight, traits.bodyweight)))
+          const unitWord = timed ? c.sec : traits.bodyweight && working.every((x) => !x.weightKg) ? c.reps : null
+          return (
+            <Collapsible
+              key={se.id}
+              level={2}
+              defaultOpen={!!seen.current && !seen.current.has(se.id)}
+              title={<bdi dir="auto">{text(ex.name)}</bdi>}
+              summary={
+                line.length ? (
+                  <span data-sets-line="">
+                    {line.map((v, i) => (
+                      <span key={i}>
+                        {i > 0 && <span className="text-ink-3"> · </span>}
+                        <bdi dir="ltr" className="num whitespace-nowrap">
+                          {v}
+                        </bdi>
                       </span>
-                    </button>
-                  </li>
+                    ))}
+                    {unitWord && <span> {unitWord}</span>}
+                  </span>
+                ) : (
+                  s.noSets
                 )
-              })}
-            </ul>
-            {!exSets.length && <p className="px-4 pt-3 text-body text-ink-2">{s.noSets}</p>}
-            <div className="px-4 pt-2">
-              <Button
-                variant="ghost"
-                className="-ms-4"
-                icon={<PlusIcon weight="bold" />}
-                onClick={() => openNewSet(se, exSets)}
-              >
-                {s.addSet}
-              </Button>
-            </div>
-          </section>
-        )
-      })}
+              }
+              meta={prs ? <PRDiamond className="size-3.5" /> : undefined}
+              panelClassName="pb-2"
+            >
+              {traits.perHand && <p className="px-4 pb-1 text-caption text-ink-3">{s.perHand}</p>}
+              <ul role="list" className="border-t border-line" aria-label={text(ex.name)}>
+                {exSets.map((x) => {
+                  const number = x.kind === 'warmup' ? 0 : ++n
+                  const pr = prKinds.has(x.id)
+                  const value = <SetValue kg={x.weightKg} reps={x.reps} bodyweight={traits.bodyweight} timed={timed} durationSec={x.durationSec} />
+                  return (
+                    <li key={x.id} className="relative after:absolute after:inset-x-0 after:bottom-0 after:ms-14 after:h-px after:bg-line">
+                      <button
+                        type="button"
+                        onClick={() => openSet(x, number || x.index + 1)}
+                        className="flex min-h-14 w-full items-center gap-3 px-4 text-start outline-offset-[-2px] transition-colors duration-fast active:bg-press"
+                      >
+                        <span className="sr-only">{s.editSetLabel(number || x.index + 1)}: </span>
+                        <SetKindBadge kind={x.kind} number={number} done />
+                        <span className={x.kind === 'warmup' ? 'text-body text-ink-2' : 'text-body text-ink'}>
+                          {pr ? <PRMark>{value}</PRMark> : value}
+                        </span>
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+              {!exSets.length && <p className="px-4 pt-3 text-body text-ink-2">{s.noSets}</p>}
+              <div className="flex items-center gap-1 px-4 pt-1">
+                <Button variant="ghost" className="-ms-4 me-auto" icon={<PlusIcon weight="bold" />} onClick={() => openNewSet(se, exSets)}>
+                  {s.addSet}
+                </Button>
+                <Link
+                  href={routes.exercise(se.exerciseId, 'history')}
+                  aria-label={s.openExercise(text(ex.name))}
+                  className="press tap-44 grid size-11 place-items-center rounded-full text-ink-2 outline-offset-2 active:bg-press"
+                >
+                  <ChartLineIcon aria-hidden size={22} />
+                </Link>
+                <IconButton className="-me-3" label={s.more(text(ex.name))} icon={<DotsThreeIcon weight="bold" />} onClick={() => setMenu({ se, open: true })} />
+              </div>
+            </Collapsible>
+          )
+        })}
+      </CollapsibleGroup>
 
       {!session.exercises.length && <p className="mt-8 px-4 text-body text-ink-2">{s.noExercises}</p>}
       <div ref={addRef} className="mt-8 px-4">
@@ -408,7 +454,7 @@ export default function SessionDetailPage() {
           />
           <ListRow
             icon={<TrashIcon />}
-            label={s.deleteWorkout(name)}
+            label={stretch ? st.deleteSession : s.deleteWorkout(name)}
             destructive
             onClick={() => {
               setLastExercise(false)
@@ -521,7 +567,7 @@ export default function SessionDetailPage() {
       <ConfirmDialog
         open={sheet === 'delete' && !linked.length}
         onOpenChange={(o) => setSheet(o ? 'delete' : null)}
-        title={s.deleteTitle(name, dateShort)}
+        title={stretch ? st.deleteSessionTitle(dateShort) : s.deleteTitle(name, dateShort)}
         description={lastExercise ? s.deleteLastBody : s.deleteBody}
         confirmLabel={s.deleteWorkout(name)}
         onConfirm={() => deleteWorkout('keep')}
@@ -530,7 +576,7 @@ export default function SessionDetailPage() {
       <Sheet
         open={sheet === 'delete' && linked.length > 0}
         onOpenChange={(o) => setSheet(o ? 'delete' : null)}
-        title={s.deleteTitle(name, dateShort)}
+        title={stretch ? st.deleteSessionTitle(dateShort) : s.deleteTitle(name, dateShort)}
         description={`${lastExercise ? s.deleteLastBody : s.deleteBody} ${s.deleteWarmupsBody(linked.map((a) => activityTitle(a, locale).name).join(', '))}`}
         footer={
           <div className="flex flex-col gap-1">

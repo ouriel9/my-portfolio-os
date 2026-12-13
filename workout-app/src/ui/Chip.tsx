@@ -16,7 +16,7 @@
  * that scrolls sideways (History's filter row, up to 10 chips at 360 px).
  * (Moved here from features/exercises/components/Chip, which re-exports it.)
  */
-import type { ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { select } from '@/native/haptics'
 import { cn } from './cn'
 
@@ -91,17 +91,62 @@ export function ChipGroup({
   label: string
   children: ReactNode
   single?: boolean
-  /** One line that scrolls sideways (no scrollbar) instead of wrapping. */
+  /** One line that scrolls sideways (no scrollbar) instead of wrapping; an edge with more chips past it fades. */
   scroll?: boolean
   className?: string
 }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const fade = useEdgeFade(ref, !!scroll)
   return (
     <div
+      ref={ref}
       role={single ? 'radiogroup' : 'group'}
       aria-label={label}
+      onScroll={scroll ? fade.update : undefined}
+      style={
+        scroll && (fade.left || fade.right)
+          ? {
+              maskImage: `linear-gradient(to right, transparent 0, #000 ${fade.left ? FADE : '0px'}, #000 calc(100% - ${fade.right ? FADE : '0px'}), transparent 100%)`,
+            }
+          : undefined
+      }
       className={cn('flex gap-2', scroll ? 'flex-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden' : 'flex-wrap', className)}
     >
       {children}
     </div>
   )
+}
+
+const FADE = '2rem'
+
+/** Which physical edges of a sideways scroller have more content past them (RTL-aware). */
+function useEdgeFade(ref: React.RefObject<HTMLDivElement | null>, on: boolean) {
+  const [edges, setEdges] = useState({ left: false, right: false })
+  const update = () => {
+    const el = ref.current
+    if (!el) return
+    const max = el.scrollWidth - el.clientWidth
+    // RTL scrollers count scrollLeft from 0 down to −max; LTR from 0 up to max.
+    const rtl = getComputedStyle(el).direction === 'rtl'
+    const pos = Math.abs(el.scrollLeft)
+    const fromStart = pos > 1
+    const beforeEnd = max > 1 && pos < max - 1
+    const next = rtl ? { left: beforeEnd, right: fromStart } : { left: fromStart, right: beforeEnd }
+    setEdges((cur) => (cur.left === next.left && cur.right === next.right ? cur : next))
+  }
+  useEffect(() => {
+    if (!on) return
+    update()
+    const el = ref.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    return () => ro.disconnect()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [on])
+  // Chips added or removed change the content width, not the box: check after every render.
+  useEffect(() => {
+    if (on) update()
+  })
+  return { ...edges, update }
 }
