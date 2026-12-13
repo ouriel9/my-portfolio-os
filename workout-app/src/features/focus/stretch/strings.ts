@@ -14,6 +14,8 @@ export const stretchRunStrings = defineStrings({
     progress: 'Session progress',
     itemOf: 'Item {n} of {m}',
     setOf: 'Set {n} of {m}',
+    /** A PNF item's holds, counted per side (each hold is one contract–relax cycle). */
+    cycleOf: 'Cycle {n} of {m}',
     side: { left: 'Left', right: 'Right' },
     sideA11y: 'Side: {side}',
 
@@ -108,6 +110,7 @@ export const stretchRunStrings = defineStrings({
     progress: 'התקדמות הסשן',
     itemOf: 'פריט {n} מתוך {m}',
     setOf: 'סט {n} מתוך {m}',
+    cycleOf: 'מחזור {n} מתוך {m}',
     side: { left: 'שמאל', right: 'ימין' },
     sideA11y: 'צד: {side}',
 

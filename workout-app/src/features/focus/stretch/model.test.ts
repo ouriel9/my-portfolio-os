@@ -94,6 +94,32 @@ describe('stretchScreen', () => {
     expect(stretchScreen(plan, s, T0 + 150 * S).pnf).toEqual({ phase: 'relax', leftSec: 21 })
   })
 
+  it('counts the holds per side: one a side is no count, two rounds are "set n of 2"', () => {
+    expect(stretchScreen(plan, holdCR, T0 + 6 * S).round).toEqual({ n: 1, m: 1, pnf: false })
+    expect(stretchScreen(plan, holdCL, T0 + 40 * S).round).toEqual({ n: 1, m: 1, pnf: false })
+    expect(stretchScreen(plan, holdP1, T0 + 74 * S).round).toEqual({ n: 1, m: 2, pnf: false })
+    expect(stretchScreen(plan, againP2, T0 + 104 * S).round).toEqual({ n: 2, m: 2, pnf: false })
+  })
+
+  it('PNF, three cycles a side: "cycle n of 3" on each side, never "set n of 6"', () => {
+    const rows = ['R1', 'R2', 'R3', 'L1', 'L2', 'L3'].map((id, i) => row(id, 'ham', i, id[0] === 'R' ? 'right' : 'left'))
+    const pnf = (done: number) =>
+      buildPlan({
+        session: { id: 's', startedAt: T0, title: 'Hamstrings', exercises: [slot({ id: 'ham', pace: 'auto', holdSec: 30, transitionSec: 5, pnfCycles: 3 })] },
+        sets: rows.map((r, i) => ({ ...r, done: i < done })),
+        exercise: (id) => DEFS[id],
+        ghosts: {},
+      })
+    const at = (done: number) => {
+      const p = pnf(done)
+      return stretchScreen(p, initFocusState(p, T0), T0)
+    }
+    expect(at(0)).toMatchObject({ side: 'right', round: { n: 1, m: 3, pnf: true } })
+    expect(at(2)).toMatchObject({ side: 'right', round: { n: 3, m: 3, pnf: true } })
+    expect(at(3)).toMatchObject({ side: 'left', round: { n: 1, m: 3, pnf: true } })
+    expect(at(5)).toMatchObject({ side: 'left', round: { n: 3, m: 3, pnf: true } })
+  })
+
   it('paused: the clock freezes at the pause', () => {
     const paused = step(holdCR, { type: 'PAUSE', at: T0 + 10 * S })
     const a = stretchScreen(plan, paused, T0 + 11 * S)
