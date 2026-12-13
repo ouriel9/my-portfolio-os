@@ -53,10 +53,26 @@ const LOADED = new Map<string, string>()
 /** The strip's URL if it has been loaded before, else undefined (no fetch). */
 export const peekLoopUrl = (loop: ExerciseLoopEntry): string | undefined => LOADED.get(loop.id)
 
-/** The strip's image URL (Vite asset URL), loaded on demand; null when the file is missing. */
-export async function loadLoopUrl(loop: ExerciseLoopEntry): Promise<string | null> {
+/** Loads in flight: every caller of the same strip shares one promise (and one fetch). */
+const PENDING = new Map<string, Promise<string | null>>()
+
+/**
+ * The strip's image URL (Vite asset URL), loaded on demand; null when the file is missing. A strip
+ * already loading returns the same promise, so a caller that awaits it after a mounted loop asked for
+ * it resumes only after that loop has its URL.
+ */
+export function loadLoopUrl(loop: ExerciseLoopEntry): Promise<string | null> {
   const hit = LOADED.get(loop.id)
-  if (hit) return hit
+  if (hit) return Promise.resolve(hit)
+  let pending = PENDING.get(loop.id)
+  if (!pending) {
+    pending = fetchStrip(loop).finally(() => PENDING.delete(loop.id))
+    PENDING.set(loop.id, pending)
+  }
+  return pending
+}
+
+async function fetchStrip(loop: ExerciseLoopEntry): Promise<string | null> {
   const load = STRIPS[`../../assets/exercise-loops/${loop.file}`]
   if (!load) return null
   try {
