@@ -180,7 +180,8 @@ jobs:
           set -euo pipefail
           tok=$(printf '%s' "$TELEGRAM_BOT_TOKEN" | tr -d '[:space:]'); tok="${tok#bot}"
           chat=$(printf '%s' "$TELEGRAM_CHAT_ID" | tr -d '[:space:]')
-          caption="Spotter לשעון · build ${RUN_NUMBER} · ${GITHUB_SHA::7}
+          ver=$(node -p "require(process.env.GITHUB_WORKSPACE + '/workout-app/package.json').version" 2>/dev/null || true)
+          caption="Spotter ${ver:-3} לשעון · build ${RUN_NUMBER} · ${GITHUB_SHA::7}
           להעתיק את spotter.prg לתיקייה GARMIN/APPS בשעון (ולמחוק משם forma.prg אם יש)."
           code=$(curl -sS -o "$RUNNER_TEMP/telegram.json" -w '%{http_code}' \
             --form-string "chat_id=${chat}" \
