@@ -166,6 +166,8 @@ export const workoutStrings = defineStrings({
     padClose: 'Close keypad',
     padNext: 'Next',
     padDone: 'Done',
+    // The reps (or time) key of an open set: saves, ticks the set and starts the rest.
+    padLog: 'Log',
     plates: 'Plate calculator',
     loadMode: 'Load type',
 
@@ -376,6 +378,7 @@ export const workoutStrings = defineStrings({
     padClose: 'סגירת המקלדת',
     padNext: 'הבא',
     padDone: 'סיום',
+    padLog: 'רישום',
     plates: 'מחשבון פלטות',
     loadMode: 'סוג עומס',
 

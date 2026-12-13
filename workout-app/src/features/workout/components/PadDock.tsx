@@ -9,6 +9,10 @@
  * viewport, the header shows the value being typed, and the rest countdown folds into the
  * header (the page hides the rest dock meanwhile), so nothing the lifter needs is off-screen.
  *
+ * The last field of an open set (reps; the time of a timed set) has "✓ רישום" for its action key:
+ * one tap saves what was typed, ticks the set and starts the rest (the page closes the pad), like
+ * the row's ✓. A ticked set keeps "Next" (to the next open set) or "Done".
+ *
  * Keyboard: opening the pad moves focus into it (the region), and Tab from the edited cell goes
  * to the pad's controls and on to the rest of the row (as if the pad sat right after the cell).
  * Typed digits, Backspace and Enter (= Next) only reach the pad while focus is inside it, on the
@@ -23,7 +27,7 @@ import { formatWeight, fromDisplay, fromDisplayClean, parseDecimal, stepFor } fr
 import { useLargeText, useRestClock } from '@/features/timer/api'
 import { useStrings } from '@/i18n'
 import { formatClock } from '@/ui/Duration'
-import { CalculatorIcon, TimerIcon, XIcon } from '@/ui/icons'
+import { CalculatorIcon, CheckIcon, TimerIcon, XIcon } from '@/ui/icons'
 import { IconButton } from '@/ui/IconButton'
 import { m, spring } from '@/ui/motion'
 import { NumberPad } from '@/ui/NumberPad'
@@ -53,6 +57,11 @@ export interface PadDockProps {
   units: Units
   /** Move to the next field/set; null on the very last field (shows "Done"). */
   onNext: (() => void) | null
+  /**
+   * The last field of an open set: "✓ רישום" ticks it with the typed value (passed along, so a
+   * value typed a moment ago is never lost to a stale read). Takes the place of Next.
+   */
+  onLog?: ((typed: Partial<Values>) => void) | null
   onClose: () => void
   onPlates: (targetKg: number | null) => void
   /** Pause hardware-keyboard capture while another layer (plates sheet) is on top. */
@@ -73,7 +82,7 @@ function initialDraft(set: WorkoutSet, field: PadField, ghost: Values | undefine
 }
 
 export function PadDock(props: PadDockProps) {
-  const { set, field, ex, exerciseName, number, ghost, incrementKg, units, onNext, onClose, onPlates, captureKeyboard } = props
+  const { set, field, ex, exerciseName, number, ghost, incrementKg, units, onNext, onLog, onClose, onPlates, captureKeyboard } = props
   const t = useStrings(workoutStrings)
   const unit = useUnitLabel()
   const compact = useLargeText()
@@ -218,6 +227,13 @@ export function PadDock(props: PadDockProps) {
   const readout = `${fieldLabel}: ${signedDraft ? `${signedDraft}${valueUnit ? ` ${valueUnit}` : ''}` : t.cellEmpty}`
   const step = field === 'weight' ? stepFor(units, incrementKg) : field === 'reps' ? 1 : 5
   const showPlates = field === 'weight' && BARBELLS.includes(ex.equipment)
+  const log = onLog
+    ? () => {
+        const v = parseDecimal(draft)
+        const n = v == null ? null : Math.round(v)
+        onLog(field === 'reps' ? { reps: n } : field === 'duration' ? { durationSec: n } : {})
+      }
+    : null
 
   return (
     <m.div
@@ -296,9 +312,11 @@ export function PadDock(props: PadDockProps) {
           allowDecimal={field === 'weight'}
           maxDecimals={field === 'weight' ? 2 : 0}
           maxIntegerDigits={field === 'weight' ? 4 : 3}
-          onNext={onNext ?? undefined}
-          onDone={onNext ? undefined : close}
-          nextLabel={t.padNext}
+          onNext={log ?? onNext ?? undefined}
+          onDone={log || onNext ? undefined : close}
+          nextLabel={log ? t.padLog : t.padNext}
+          nextIcon={log ? <CheckIcon weight="bold" /> : undefined}
+          nextTone={log ? 'go' : 'primary'}
           doneLabel={t.padDone}
           captureKeyboard={capture}
         />

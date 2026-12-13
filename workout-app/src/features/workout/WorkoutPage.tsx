@@ -96,7 +96,7 @@ import {
   supersetWithNext,
 } from './data'
 import { prefersReducedMotion, useNow, usePrefsMap, useSheetState, useWorkoutIndex } from './hooks'
-import { afterTick, effective, groupBlocks, nextSetText, prsForLiveSet, warmupsFor, workoutOrder } from './logic'
+import { afterTick, effective, groupBlocks, nextSetText, prsForLiveSet, warmupsFor, workoutOrder, type Values } from './logic'
 import { heldSeconds, useStopwatch } from './stopwatch'
 import { tplText } from './tpl'
 import { workoutStrings } from './strings'
@@ -324,11 +324,11 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
   const inFlight = useRef(new Set<string>())
 
   const toggle = useCallback(
-    async (setId: string) => {
+    async (setId: string, typed?: Partial<Values>) => {
       if (inFlight.current.has(setId)) return
       inFlight.current.add(setId)
       try {
-        await commitToggle(setId)
+        await commitToggle(setId, typed)
       } finally {
         // Let the live query catch up before the same ✓ is accepted again.
         setTimeout(() => inFlight.current.delete(setId), 250)
@@ -337,10 +337,12 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
     [],
   )
 
-  const commitToggle = async (setId: string) => {
+  /** `typed`: values the keypad just wrote ("✓ רישום"), which the live sets may not show yet. */
+  const commitToggle = async (setId: string, typed?: Partial<Values>) => {
     const { session, sets, settings, units, locale, stopwatch, unitLabel } = latest.current
     const t = workoutStrings[locale]
-    const s = sets.find((x) => x.id === setId)
+    const found = sets.find((x) => x.id === setId)
+    const s = found && typed ? { ...found, ...withoutNulls(typed) } : found
     const info = s && registry.current.get(s.sessionExerciseId)
     if (!s || !info) return
     if (s.done) {
@@ -650,6 +652,14 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
 
   const padSet = pad ? sets?.find((s) => s.id === pad.setId) : undefined
   const padInfo = padSet ? registry.current.get(padSet.sessionExerciseId) : undefined
+  // "✓ רישום" on the last field of an open set: tick it with what was typed (closes the pad, starts the rest).
+  const padLog = useMemo(() => {
+    if (!pad || !padSet || !padInfo || padSet.done) return null
+    const last = padInfo.ex.logType === 'duration' ? pad.field === 'duration' : pad.field === 'reps'
+    if (!last) return null
+    const setId = pad.setId
+    return (typed: Partial<Values>) => void toggle(setId, typed)
+  }, [pad, padSet, padInfo, toggle])
   const padNext = useMemo(() => {
     if (!pad || !padSet || !padInfo) return null
     if (pad.field === 'weight') return () => setPad({ setId: pad.setId, field: 'reps' })
@@ -842,6 +852,7 @@ function ActiveWorkout({ session, leaving }: { session: Session; leaving: Mutabl
             incrementKg={padInfo.incrementKg}
             units={units}
             onNext={padNext}
+            onLog={padLog}
             onClose={() => setPad(null)}
             onPlates={(kg) => plates.show(kg)}
             captureKeyboard={!plates.open}
@@ -973,6 +984,15 @@ function leaveWorkout() {
     goBack('/')
   }
   go()
+}
+
+/** The keypad's typed values that are set (an empty field leaves the stored value alone). */
+function withoutNulls(v: Partial<Values>): Partial<WorkoutSet> {
+  const out: Partial<WorkoutSet> = {}
+  if (v.weightKg != null) out.weightKg = v.weightKg
+  if (v.reps != null) out.reps = v.reps
+  if (v.durationSec != null) out.durationSec = v.durationSec
+  return out
 }
 
 function groupBySe(session: Session, sets: WorkoutSet[]) {
