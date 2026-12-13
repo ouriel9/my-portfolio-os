@@ -429,5 +429,30 @@ t.test('storage full at save', () => {
   t.eq('full: freed: tnPend written, then tnLive cleared', [w3.env.storage.tnPend?.map((d) => [d.m, d.v, d.pn]), w3.env.storage.tnLive], [[[MID, 2, 24]], undefined])
 })
 
+// ---- 13. The log stops at 960 entries: the summary and the restore still take the match -------
+t.test('log cap', () => {
+  const w = watch().open()
+  w.ep = A
+  w.key('UP')
+  // Ad scoring, the points alternating: deuce for ever, the match never ends.
+  for (let i = 0; i < 1000; i++) w.T.score(i % 2, w.env.now)
+  t.eq('cap: 960 entries kept, the rest refused', [w.T._n, w.T.st[w.sim.Tennis.S_TPM] + w.T.st[w.sim.Tennis.S_TPO]], [960, 960])
+  w.T.sel = w.T.MI_SWAP
+  w.T.screen = SC(w, 'MENU')
+  w.T.choose(w.env.now)
+  t.eq('cap: a server switch is refused too', [w.T._n, w.T.screen], [960, SC(w, 'PLAY')])
+  w.ep += 600
+  w.wait(1500)
+  const w2 = watch({ storage: copy(w.env.storage), ep: w.ep + 60 })
+  w2.wait(600)
+  t.eq('cap: the stored match restores', [w2.T.screen, w2.T._n], [SC(w2, 'RESTORE'), 960])
+  w.menu(4)
+  w.key('START')
+  w.key('START') // save
+  w.wait(1500)
+  const s = w.sent('tennis').at(-1)
+  t.eq('cap: the summary within the phone\'s limits', [s?.pn, s?.pl?.length <= 64], [960, true])
+})
+
 if (golden) console.log(`  · golden summary: ${golden.pn} points, points won ${golden.pw.join('-')}`)
 t.done()

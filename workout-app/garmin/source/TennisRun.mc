@@ -554,7 +554,12 @@ module TennisRun {
     }
 
     // A log entry: applied, logged, a checkpoint at a set start. Its events (E_REFUSED: none).
+    // The log holds PACKED_MAX x Tennis.PACK entries at most: a longer one would fail the
+    // phone's check (pl <= 64) and the restore's, and the match would be lost.
     function enter(code as Number) as Number {
+        if (_n >= PACKED_MAX * Tennis.PACK) {
+            return Tennis.E_REFUSED;
+        }
         var ev = Tennis.apply(fmt, st, code);
         if (Tennis.hit(ev, Tennis.E_REFUSED)) {
             return ev;
@@ -741,7 +746,11 @@ module TennisRun {
     // START on MENU.
     function choose(now as Number) as Void {
         if (sel == MI_SWAP) {
-            enter(Tennis.L_SWAP);
+            if (Tennis.hit(enter(Tennis.L_SWAP), Tennis.E_REFUSED)) {
+                screen = TennisMap.SC_PLAY;
+                TennisFeedback.nope();
+                return;
+            }
             derive();
             toast = txt().swapped;
             toastColor = Ui.INK2;
