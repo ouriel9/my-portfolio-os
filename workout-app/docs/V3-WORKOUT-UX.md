@@ -1194,8 +1194,10 @@ top of the range).
 | primaryLog (in a set, 3.0.1) | ✓ סט %d בוצע | ✓ Set %d done |
 | primaryHoldStart | ▶ התחלת החזקה | ▶ Start hold |
 | primaryHoldEnd | ■ סיום החזקה | ■ End hold |
-| primaryStart (3.0.1) | ▶ התחלת סט %d | ▶ Start set %d |
-| primaryStartWarmup (3.0.1) | ▶ התחלת חימום %d | ▶ Start warm-up %d |
+| primaryStart (3.0.1; GO only since §3.15) | ▶ התחלת סט %d | ▶ Start set %d |
+| primaryStartWarmup (3.0.1; GO only since §3.15) | ▶ התחלת חימום %d | ▶ Start warm-up %d |
+| primarySkipRest (REST, §3.15) | דילוג על המנוחה · סט %d | Skip rest · set %d |
+| primarySkipRestWarmup (REST, §3.15) | דילוג על המנוחה · חימום %d | Skip rest · warm-up %d |
 | stateInSet (3.0.1) | בסט | In set |
 | setTimer (in a set, 3.0.1) | זמן הסט | Set time |
 | targetLine (in a set, 3.0.1) | יעד %s | Target %s |
@@ -1261,7 +1263,8 @@ The ordinal for `doneWeek` (he) agrees with "אימון": ראשון, שני, ש
 
 Classic mode is the list view (`WorkoutPage`).
 1. **A sticky bottom bar** "✓ סט 2 · 70 ק״ג × 10" / "✓ Set 2 · 70 kg × 10" ticks the current set, so classic
-   is also one tap in the app. It sits above the RestDock.
+   is also one tap in the app. It sits above the RestDock, and names its exercise on a caption line (§3.15).
+   The keypad's "✓ רישום" logs a typed set in one tap (§3.15).
 2. **RestDock and RestScoreboard:**
    - they use the same `פחות 15 שנ׳` / `עוד 30 שנ׳` words;
    - at 0 they turn green with "עכשיו · סט 3" and the late line, instead of disappearing;
@@ -1370,6 +1373,56 @@ Technique, Setup and Notes closed with their summary; "Replace exercise" stays b
 Acceptance: `e2e/exercises.spec.ts` (closed rows ≥ 56 px, one tap opens and closes, the viewer mounts on
 open, nothing remembered after a reload, 360 px), `anatomy.spec.ts`, `cues.spec.ts`, `focus-demo.spec.ts`,
 the old URLs in `workout.spec.ts`; unit: `ui/Collapsible.test.tsx`, `ExerciseSummaryCard.test.tsx`.
+
+### 3.15 Fewer taps for the frequent actions (UX batch 2)
+
+The owner's rule: the basic, frequent actions take the fewest taps. These override the older text where
+they differ (D39).
+
+1. **Finish in two taps.** "סיום אימון" opens the finish sheet, which holds everything: the preview of what
+   will be saved, the guard ("N סטים לא סומנו ולא יישמרו", in ink, not muted), and, when
+   `askSessionEffort` is on, the effort scale 0–10 ("כמה קשה היה האימון?" with "הקשה על מספר שומרת אותו
+   ומסיימת. נכנס לעומס השבועי."). **Tapping a number saves it and finishes.** The footer offers "סיום בלי
+   דירוג" / "Finish without a rating" (secondary) and "מחיקת האימון" (destructive, behind its confirm).
+   With the question off, the footer's primary is "סיום אימון". Nothing ticked: "המשך רישום" and the
+   discard only. There is no separate effort step (`FinishSheet.tsx`). Focus mode: DONE's "Save" opens
+   the effort sheet (a number finishes; "סיום בלי דירוג" finishes without one); the menu's "End workout"
+   opens the same finish sheet as classic.
+2. **The summary has no "Done".** It shows the tab bar; back or any tab leaves it. Its Train tab goes back
+   to the Train entry the workout started from (`goBack('/')`), and a tab from the summary replaces the
+   history entry, so back never returns to a finished workout (`AppShell.tsx`).
+3. **The keypad logs.** On the last field of an open set (reps, or the duration of a timed set), the pad's
+   primary key is "✓ רישום" / "✓ Log" in the GO green: one tap saves the typed value, ticks the set,
+   closes the pad and starts the rest. The weight field keeps "הבא", and a ticked set keeps "הבא" (an
+   edit, not a log). Typed set: weight cell → digits → הבא → digits → ✓ רישום (`PadDock` `onLog`).
+4. **Typing during a rest.** While the keypad is open the rest dock is one slim strip (44 px: the state,
+   the next set, the clock and a skip button), the log bar hides, and the row being typed scrolls above
+   the pad, also after a resize (`RestDock` `slim`). With large text the dock hides as before.
+5. **The log bar names its exercise** on a caption line above "✓ סט 2 · 70 × 10", so it never refers to an
+   exercise scrolled off screen. Its accessible name keeps the action first: "סט 2 · 70 × 10, <exercise>,
+   סימון כבוצע". The list's bottom padding counts the dock and the bar, so the bar never covers the next
+   exercise's heading.
+6. **One set formatter, weight first, one LTR formula** (`core/setText.ts`): "80 × 9", "+10 × 8" (added),
+   "−20 × 6" (assisted), "12" (bodyweight); a scheme reads "10–15 × 4" (reps × sets) everywhere: the Train
+   rows, the workout editor and the workout's exercise header (`ui/SchemeText.tsx`). Each is a
+   `<bdi dir="ltr">`, so in Hebrew the weight is on the left as in History. The workout's "previous"
+   column uses the same order. Notification sentences keep their own bidi rules (§4.19).
+7. **"פחות מדקה" / "under a minute"** replaces "0 דק׳" for a duration under 60 s (`ui/Duration`).
+8. **Focus: the exercise name** takes up to two lines at a smaller size (22 px with the loop, 19 px
+   without) instead of truncating.
+9. **Focus REST's big button** reads "דילוג על המנוחה · סט 2" / "Skip rest · set 2" (a warm-up: "· חימום
+   2"), a clearly enabled secondary in the rest's sky (2 px sky border, sky tint, skip icon). It keeps its
+   behaviour: a press ends the rest and starts set 2 (AC-P3). GO keeps "▶ התחלת סט 2".
+10. **Tap targets:** the calorie chips (focus, session and activity pages) are 44 px boxes; the Demo pill
+    keeps its 34 px look with a 46 px hit area (a 44 px box would overlap its neighbours).
+
+Taps: finish 4 → 2 (classic and the focus menu: Finish → a number or "סיום בלי דירוג"; focus DONE: Save
+→ a number); a typed set saves a tap: "✓ רישום" replaces closing the pad and the separate ✓ ("60 × 8":
+7 → 6, and the row being ticked is never hidden under the pad).
+
+Acceptance: `e2e/workout.spec.ts` (the keypad log, the slim strip, the bar's exercise, 360 px),
+`activities.spec.ts`, `focus.spec.ts`, `safety.spec.ts`, `workout-flow.spec.ts`, `onboarding.spec.ts`;
+unit: `FinishSheet.test.tsx`, `PadDock.test.tsx`, `core/setText.test.ts`, `ui/Duration.test.tsx`.
 
 ## 4. The notification system
 
