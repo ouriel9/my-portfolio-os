@@ -64,6 +64,13 @@ export function ActivitySheet({
   const cardio = initialStep === 'cardio'
   const openMode = (): SheetMode => (initialStep === 'log' || initialStep === 'start' ? initialStep : loadSheetMode())
   const [chosen, setChosen] = useState<SheetMode>(openMode)
+  // Read again on every open: Train mounts two of these sheets ("+" and "Log activity"), and a mode
+  // picked in one must be the one the other opens on.
+  const [wasOpen, setWasOpen] = useState(open)
+  if (wasOpen !== open) {
+    setWasOpen(open)
+    if (open) setChosen(openMode())
+  }
   // One live activity at a time: while one runs, the sheet logs (its row opens the live one).
   const mode: SheetMode = cardio || live ? 'log' : chosen
   const step = cardio ? 'cardio' : mode

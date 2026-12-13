@@ -294,6 +294,20 @@ test.describe('activities', () => {
     await expect(activityRows(page)).toHaveCount(2)
   })
 
+  test('a mode picked in the "Log activity" sheet is the one "+" opens on', async ({ page }) => {
+    // Train mounts two sheets; both read the remembered mode when they open.
+    await page.getByRole('main').getByRole('button', { name: 'רישום פעילות', exact: true }).first().click()
+    const sheet = page.getByRole('dialog', { name: 'הוספת פעילות' })
+    const start = sheet.getByRole('button', { name: 'התחלה עכשיו', exact: true })
+    await expect(start).toHaveAttribute('aria-pressed', 'false')
+    await start.click()
+    await expect(start).toHaveAttribute('aria-pressed', 'true')
+    await page.keyboard.press('Escape')
+    await expect(sheet).toBeHidden()
+    await page.getByRole('button', { name: 'הוספת פעילות', exact: true }).click()
+    await expect(start).toHaveAttribute('aria-pressed', 'true')
+  })
+
   test('History merges workouts and activities and filters them', async ({ page }) => {
     await benchSession(page, '60', '8')
     await logRun(page, '5', '25')
