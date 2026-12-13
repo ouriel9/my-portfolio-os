@@ -291,6 +291,11 @@
       liveBpm(now) { return this._bpm > 0 && now - this._bpmAt <= 5000 ? this._bpm : 0 }
       galleryBpm(bpm, now) { this._bpm = bpm; this._bpmAt = now }
       onAck() {} onLogged() {} boundary() {} pressed() {} tick() {} appStopping() {}
+      // Tennis: the gallery records through GalleryTennisRec (TennisShots), never here.
+      tennisStart() { return false }
+      tennisLap() {}
+      tennisEnd() { return [0, 0, 0, 0] }
+      inTennis() { return false }
     }
     const stand = (kind) => class { constructor(s) { this.s = s; this.kind = kind } }
     const T = {
@@ -298,6 +303,8 @@
       Activity: { getActivityInfo: () => ({ averageHeartRate: null, calories: null, currentHeartRate: null }) },
       Math, Lang: {}, Rez: { Strings: new Proxy({}, { get: (_, k) => k }) }, View: { initialize() {} },
       MenuDelegate: stand('menu'), EndConfirmDelegate: stand('end'), ExitConfirmDelegate: stand('exit'),
+      Attention: { VibeProfile: class { constructor(d, ms) { this.d = d; this.ms = ms } }, vibrate() {} },
+      BehaviorDelegate: class { initialize() {} },
     }
     const K = window.__build(T)
 

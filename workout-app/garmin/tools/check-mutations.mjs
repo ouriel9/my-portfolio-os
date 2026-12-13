@@ -185,7 +185,19 @@ const MUTATIONS = [
   ['source/TennisMap.mc', 'return undone != 0 ? A_BEND : A_NOPE;', 'return A_BEND;'],
   ['source/TennisMap.mc', 'ks[KS_HOLD + b] = 0;', ''],
   ['source/TennisMap.mc', 'if (ks[KS_SEEN + key] != 0 || now - ks[KS_ENTER] < ENTRY_MS || ks[KS_LEAVE] != 0) {', 'if (ks[KS_SEEN + key] != 0 || ks[KS_LEAVE] != 0) {'],
-  ['source/TennisMap.mc', 'if (since >= LEAVE_MAX_MS || (since >= LEAVE_MS && !anyDown(ks))) {', 'if (since >= LEAVE_MS) {'],
+  ['source/TennisMap.mc', '|| (since >= LEAVE_MS && !anyDown(ks))) {', '|| since >= LEAVE_MS) {'],
+  // Tennis wired in (T-W2b): the delegate rule, the frozen FIT ids, the recorder's one stop
+  ['source/TennisDelegate.mc', '            TennisRun.release(k);\n        }\n        return false;', '            TennisRun.press(k);\n        }\n        return false;'],
+  ['source/Recorder.mc', 'const F_TN_FORMAT = 36;', 'const F_TN_FORMAT = 37;'],
+  ['source/Recorder.mc', '        _session = null;\n            var res = close(s, save, partial);', '        _session = null;\n            s.stop();\n            var res = close(s, save, partial);'],
+  ['source/Recorder.mc', 'ok = tryCreate(Activity.SPORT_TENNIS, Activity.SUB_SPORT_GENERIC, 8, 0, true);', 'ok = tryCreate(Activity.SPORT_TENIS, Activity.SUB_SPORT_GENERIC, 8, 0, true);'],
+  ['source/Recorder.mc', 'const MATCH_NAME = "Spotter Tennis";', 'const MATCH_NAME = "Spotter טניס";'],
+  ['source/Session.mc', '        TennisRun.onPhone(data); // tk', '        // tk'],
+  ['source/Session.mc', '        TennisRun.appStopping();\n        _rec.appStopping();\n        syncSave();\n        syncSaveTp();', '        _rec.appStopping();\n        syncSave();\n        syncSaveTp();'],
+  ['source/Session.mc', '        if (TennisRun.onTop()) {\n            m.put("tn", 1);\n        }', ''],
+  ['source/TennisRun.mc', '        d.put("ws", link.ws);', ''],
+  ['source/TennisRun.mc', '        return _parts.size() < PARTS_MAX && Time.now().value() - _a <= SPAN_MAX_S - PART_MAX_S;', '        return true;'],
+  ['source/TennisRun.mc', '            rec().ack(m, Proto.num(tk[2], -1), Proto.num(tk[3], -1));', ''],
   // Resources, manifest, brackets
   ['resources-heb/strings/strings.xml', '<string id="SecsUnit">', '<string id="SecUnit">'],
   // The bidi lint (redesign spec §8.5): a sign at the end, a digit at the start, an unknown set

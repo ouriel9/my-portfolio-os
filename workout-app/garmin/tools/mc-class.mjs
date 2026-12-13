@@ -151,6 +151,9 @@ function fixLib(code, div = false) {
     .replace(/(?<!\b[A-Z]\w*)\.add\(/g, '.push(') // a module's own add (Sync.add) stays a call
     .replace(/\.slice\(([^,()]+),\s*null\)/g, '.slice($1)')
     .replace(/(=|return)\s*\{\s*\}/g, '$1 ({})')
+    // Sized arrays: new [n]b (a ByteArray of zeros), new [n] (nulls).
+    .replace(/\bnew\s+\[([^\]]+)\]b\b/g, 'new Array($1).fill(0)')
+    .replace(/\bnew\s+\[([^\]]+)\]/g, 'new Array($1).fill(null)')
     // Dictionary literals (one level): { "a" => 1, :b => 2 }
     .replace(/\{([^{}]*=>[^{}]*)\}/g, (_, d) => `({${d.replace(/:(\w+)\s*=>/g, '"$1" =>').replace(/=>/g, ':')}})`)
     .replace(/([\w.\]\[]+)\s+instanceof\s+(?:Lang\.)?(\w+)/g, '__is($1, "$2")')
@@ -281,6 +284,7 @@ export function installLib() {
   const def = (proto, name, value) => Object.defineProperty(proto, name, { value, writable: true, configurable: true })
   def(Object.prototype, 'put', function put(k, v) { this[k] = v })
   def(Object.prototype, 'hasKey', function hasKey(k) { return Object.prototype.hasOwnProperty.call(this, k) })
+  def(Object.prototype, 'keys', function keys() { return Object.keys(this) })
   def(String.prototype, 'equals', function equals(o) { return typeof o === 'string' && o === String(this) })
   def(String.prototype, 'find', function find(s) { const i = this.indexOf(s); return i < 0 ? null : i })
   // A Char compares equal to its one-letter string ('.' == chars[i]) and toNumber() is its code.

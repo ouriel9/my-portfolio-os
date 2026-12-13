@@ -163,7 +163,7 @@ async function fonts() {
 function strings(lang) {
   const out = {}
   for (const dir of lang === 'he' ? ['resources', 'resources-heb'] : ['resources']) {
-    for (const m of readFileSync(join(GARMIN, dir, 'strings', 'strings.xml'), 'utf8').matchAll(/<string id="(\w+)">([^<]*)<\/string>/g)) {
+    for (const m of ['strings', 'tennis'].map((n) => readFileSync(join(GARMIN, dir, 'strings', `${n}.xml`), 'utf8')).join('\n').matchAll(/<string id="(\w+)">([^<]*)<\/string>/g)) {
       out[m[1]] = m[2].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&')
     }
   }
@@ -179,7 +179,8 @@ function bundle() {
   const div = { div: true }
   const plain = (file, name, deps) => `(function (${deps.join(', ')}) {\n${moduleJs(file, name, deps, { fix: divisions })}\n})(${deps.join(', ')})`
   const toybox = ['Graphics', 'WatchUi', 'System', 'Time', 'Timer', 'Application', 'Communications', 'Feedback', 'Recorder',
-    'Activity', 'Math', 'Lang', 'Rez', 'View', 'MenuDelegate', 'EndConfirmDelegate', 'ExitConfirmDelegate']
+    'Activity', 'Math', 'Lang', 'Rez', 'View', 'MenuDelegate', 'EndConfirmDelegate', 'ExitConfirmDelegate',
+    'Attention', 'BehaviorDelegate']
   const app = `(${installLib})();
 window.__div = (a, b) => {
   if (!Number.isInteger(a) || !Number.isInteger(b)) return a / b;
@@ -210,7 +211,18 @@ ${translateClass('source/MainView.mc', 'MainView', div)}
 ${translateClass('source/Gallery.mc', 'GalleryLink', { ...div, extendsJs: 'Link' })}
 ${translateClass('source/Gallery.mc', 'GalleryCal', div)}
 ${translateClass('source/Gallery.mc', 'GallerySteps', div)}
-return { Proto, Ui, Modal, Shots, Session, MainView, GalleryLink, GalleryCal, GallerySteps };
+const Tennis = ${plain('source/Tennis.mc', 'Tennis', [])};
+const TennisMap = ${plain('source/TennisMap.mc', 'TennisMap', [])};
+${translateClass('source/TennisTxt.mc', 'TennisTxt', div)}
+${translateClass('source/TennisRun.mc', 'TennisRec', div)}
+${translateClass('source/TennisRun.mc', 'GalleryTennisRec', { ...div, extendsJs: 'TennisRec' })}
+${translateClass('source/TennisDelegate.mc', 'TennisDelegate', { ...div, extendsJs: 'BehaviorDelegate' })}
+${translateClass('source/TennisView.mc', 'TennisView', div)}
+${translateClass('source/TennisRun.mc', 'TennisShots', div)}
+const TennisFeedback = ${translateModule('source/TennisRun.mc', 'TennisFeedback', div)};
+const TennisRun = ${translateModule('source/TennisRun.mc', 'TennisRun', div)};
+const TennisDraw = ${translateModule('source/TennisView.mc', 'TennisDraw', div)};
+return { Proto, Ui, Modal, Shots, Session, MainView, GalleryLink, GalleryCal, GallerySteps, TennisRun };
 };
 `
   return app.replace(/\bcatch\s*\(\s*(\w+)\s*\)\s*\{/g, 'catch ($1) { if ($1 instanceof TypeError || $1 instanceof ReferenceError) throw $1;')

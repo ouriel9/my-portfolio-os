@@ -1,8 +1,11 @@
 // A phone, a clock and buttons around source/Session.mc and source/Link.mc, run as JavaScript
-// (tools/mc-class.mjs), for tools/session.test.mjs and tools/link.test.mjs. Protocol.mc,
-// ButtonMap.mc, MenuModel.mc, AutoEdge.mc, Txt.mc and Ui.fill are the real ones; the watch's
-// own services (vibration, timer, storage, menus, the recorder) are stand-ins that log what
-// they were asked to do.
+// (tools/mc-class.mjs), for tools/session.test.mjs, tools/link.test.mjs and
+// tools/tennis-run.test.mjs. Protocol.mc, ButtonMap.mc, MenuModel.mc, AutoEdge.mc, Txt.mc,
+// Ui.fill and tennis (TennisRun, TennisRec, TennisTxt, TennisDelegate, Tennis, TennisMap) are
+// the real ones; the watch's own services (vibration, timer, storage, menus, the recorder) are
+// stand-ins that log what they were asked to do. With `recorder: 'real'` Recorder.mc is the
+// real one too, over stand-ins of ActivityRecording, FitContributor, Sensor and Activity that
+// keep what a FIT file would hold (env.fit).
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -13,7 +16,7 @@ const T0 = 100000 // System.getTimer() at the start: any value, the code only ta
 const EPOCH = 1_700_000_000
 
 const strings = {}
-for (const m of readFileSync(join(GARMIN, 'resources/strings/strings.xml'), 'utf8').matchAll(/<string id="(\w+)">([^<]*)<\/string>/g)) {
+for (const m of ['strings', 'tennis'].map((n) => readFileSync(join(GARMIN, `resources/strings/${n}.xml`), 'utf8')).join('\n').matchAll(/<string id="(\w+)">([^<]*)<\/string>/g)) {
   strings[m[1]] = m[2].replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
 }
 
@@ -30,6 +33,12 @@ function compile() {
   const Clock = loadModule('source/Clock.mc', 'Clock', {})
   const Sync = loadModule('source/Sync.mc', 'Sync', { Clock })
   const Cycle = loadModule('source/Cycle.mc', 'Cycle', { Proto: P, Sync, Clock })
+  const Tennis = loadModule('source/Tennis.mc', 'Tennis')
+  const TennisMap = loadModule('source/TennisMap.mc', 'TennisMap')
+  const div = { div: true }
+  // A TypeError or ReferenceError inside the app's own try / catch is the harness's (a stand-in
+  // missing): it is thrown on (as in tools/watch-render.mjs).
+  const loud = (js) => js.replace(/\bcatch\s*\(\s*(\w+)\s*\)\s*\{/g, 'catch ($1) { if ($1 instanceof TypeError || $1 instanceof ReferenceError) throw $1;')
   const sources = {
     Proto: translateModule('source/Protocol.mc', 'Proto'),
     Ui: translateModule('source/Ui.mc', 'Ui', { only: ['fill', 'absN'] }),
@@ -42,24 +51,44 @@ function compile() {
       translateClass('source/Link.mc', 'ByeListener'),
       translateClass('source/Session.mc', 'Session'),
     ].join('\n'),
+    tennis: loud([
+      translateClass('source/TennisTxt.mc', 'TennisTxt', div),
+      translateClass('source/TennisRun.mc', 'TennisRec', div),
+      translateClass('source/TennisDelegate.mc', 'TennisDelegate', { ...div, extendsJs: 'BehaviorDelegate' }),
+      `const TennisFeedback = ${translateModule('source/TennisRun.mc', 'TennisFeedback', div)};`,
+      `const TennisRun = ${translateModule('source/TennisRun.mc', 'TennisRun', div)};`,
+    ].join('\n')),
+    Recorder: loud(translateClass('source/Recorder.mc', 'Recorder', div)),
   }
-  compiled = { P, ButtonMap, MenuModel, AutoEdge, Clock, Sync, Cycle, sources }
+  compiled = { P, ButtonMap, MenuModel, AutoEdge, Clock, Sync, Cycle, Tennis, TennisMap, sources }
   return compiled
 }
 
-const newEnv = (tx) => ({ now: T0, sent: [], pending: [], vib: [], views: [], storage: {}, tx, updates: 0 })
+const newEnv = (tx) => ({ now: T0, sent: [], pending: [], vib: [], views: [], dels: [], storage: {}, tx, updates: 0, fit: [], sensors: [] })
 
-/** The classes, run against the stand-ins of `env`. */
-function build(env) {
-  const { P, ButtonMap, MenuModel, AutoEdge, Clock, Sync, Cycle, sources } = compile()
+/** The classes, run against the stand-ins of `env`; `realRec`: Recorder.mc itself. */
+function build(env, { realRec = false } = {}) {
+  const { P, ButtonMap, MenuModel, AutoEdge, Clock, Sync, Cycle, Tennis, TennisMap, sources } = compile()
   const WatchUi = {
     loadResource: (id) => {
       if (!(id in strings)) throw new Error(`watch-sim: no string ${id}`)
       return strings[id]
     },
     requestUpdate: () => { env.updates++ },
-    pushView: (v) => { env.views.push(v) },
-    popView: () => { env.views.pop() },
+    // The view that stops being on top hears onHide, the one that becomes it onShow.
+    pushView: (v, d) => {
+      env.views.at(-1)?.onHide?.()
+      env.views.push(v)
+      env.dels.push(d)
+      v.onShow?.()
+    },
+    popView: () => {
+      const v = env.views.pop()
+      env.dels.pop()
+      v?.onHide?.()
+      env.views.at(-1)?.onShow?.()
+    },
+    KEY_UP: 13, KEY_DOWN: 8, KEY_ENTER: 4, KEY_ESC: 5,
     Menu2: class { constructor(o) { this.title = o?.title; this.items = [] } addItem(i) { this.items.push(i) } },
     MenuItem: class { constructor(label, sub, id) { this.label = label; this.sub = sub; this.id = id } },
     Confirmation: class { constructor(t) { this.text = t } },
@@ -96,13 +125,57 @@ function build(env) {
     },
   }
   const feel = (name) => () => { env.vib.push(name) }
+  // Feedback.mc's own rule: silent while tennis is on the screen (TennisRun is made below).
+  let tennisOnTop = () => false
+  const muted = (fn) => (...a) => { if (!tennisOnTop()) fn(...a) }
   const Feedback = {
     SHORT_MS: 250, LONG_MS: 800,
-    tap: feel('tap'), start: feel('start'), done: feel('done'), nope: feel('nope'),
-    override: feel('override'), restEnd: feel('restEnd'),
-    buzz: (n, ms) => { env.vib.push(`buzz${n}x${ms}`) },
+    tap: muted(feel('tap')), start: muted(feel('start')), done: muted(feel('done')), nope: muted(feel('nope')),
+    override: muted(feel('override')), restEnd: muted(feel('restEnd')),
+    buzz: muted((n, ms) => { env.vib.push(`buzz${n}x${ms}`) }),
   }
-  class Recorder {
+  const Attention = {
+    VibeProfile: class { constructor(duty, ms) { this.duty = duty; this.ms = ms } },
+    vibrate: (seq) => { env.vib.push(`tennis:${seq.map((v) => `${v.duty}/${v.ms}`).join(',')}`) },
+  }
+  // What a FIT file would hold: one entry per createSession, its laps and session values as
+  // the fields read when addLap() and save() ran.
+  const ActivityRecording = {
+    createSession(o) {
+      if (env.recRefuse) return null
+      const fields = []
+      const read = (mesg) => Object.fromEntries(fields.filter((x) => x.mesg === mesg).map((x) => [x.name, x.value]))
+      const ses = {
+        opts: o, fields, laps: [], started: false, saved: null, final: null,
+        createField(name, id, type, fo) { const x = { name, id, type, mesg: fo.mesgType, value: null, setData(v) { x.value = v } }; fields.push(x); return x },
+        start() { if (env.recNoStart) return false; ses.started = true; return true },
+        stop() { ses.started = false; return true },
+        isRecording() { return ses.started },
+        addLap() { ses.laps.push(read('lap')); return true },
+        save() { if (env.recNoSave) return false; ses.laps.push(read('lap')); ses.final = read('session'); ses.saved = true; return true },
+        discard() { ses.saved = false; return true },
+      }
+      env.fit.push(ses)
+      return ses
+    },
+  }
+  const FitContributor = {
+    DATA_TYPE_UINT8: 'u8', DATA_TYPE_UINT16: 'u16', DATA_TYPE_UINT32: 'u32', DATA_TYPE_FLOAT: 'f',
+    MESG_TYPE_LAP: 'lap', MESG_TYPE_SESSION: 'session',
+  }
+  const Activity = {
+    SPORT_GENERIC: 0, SPORT_TRAINING: 10, SPORT_TENNIS: 8,
+    SUB_SPORT_GENERIC: 0, SUB_SPORT_STRENGTH_TRAINING: 20, SUB_SPORT_FLEXIBILITY_TRAINING: 19, SUB_SPORT_YOGA: 43,
+    getActivityInfo: () => ({ timerTime: env.timerMs ?? 0, calories: env.kcal ?? 812, averageHeartRate: 141, maxHeartRate: 178, currentHeartRate: env.bpm ?? 120 }),
+  }
+  const Sensor = {
+    SENSOR_HEARTRATE: 1,
+    getInfo: () => ({ heartRate: env.bpm ?? 120 }),
+    setEnabledSensors: (a) => { env.sensors.push(a.length) },
+  }
+  const UserProfile = { HR_ZONE_SPORT_GENERIC: 0, getHeartRateZones: () => [100, 120, 140, 160, 180, 200] }
+  class BehaviorDelegate { initialize() {} }
+  class RecorderStand {
     constructor() { this.laps = []; this.logged = [] }
     pressed() {}
     boundary(sk) { this.laps.push(sk) }
@@ -112,20 +185,40 @@ function build(env) {
     isRecording() { return false }
     liveBpm() { return 0 }
     galleryBpm() {}
+    tennisStart() { return false }
+    tennisLap() {}
+    tennisEnd() { return [0, 0, 0, 0] }
+    inTennis() { return false }
   }
   const stand = (n) => class { constructor(s) { this.s = s; this.kind = n } }
   const scope = {
-    ButtonMap, MenuModel, AutoEdge, Clock, Sync, Cycle, WatchUi, Rez, System, Time, Timer, Application, Communications,
-    Feedback, Recorder, Lang: {}, MenuDelegate: stand('menu'), EndConfirmDelegate: stand('end'), ExitConfirmDelegate: stand('exit'),
+    ButtonMap, MenuModel, AutoEdge, Clock, Sync, Cycle, Tennis, TennisMap, WatchUi, Rez, System, Time, Timer, Application,
+    Communications, Feedback, Attention, ActivityRecording, FitContributor, Activity, Sensor, UserProfile, BehaviorDelegate,
+    RecorderStand, Lang: {}, MenuDelegate: stand('menu'), EndConfirmDelegate: stand('end'), ExitConfirmDelegate: stand('exit'),
+    setOnTop: (fn) => { tennisOnTop = fn },
   }
   // eslint-disable-next-line no-new-func
   const make = new Function(...Object.keys(scope), `"use strict";
+const __div = (a, b) => {
+  if (!Number.isInteger(a) || !Number.isInteger(b)) return a / b;
+  if (b === 0) throw new Error('Division by zero');
+  return Math.trunc(a / b);
+};
 const Proto = ${sources.Proto};
 const Ui = ${sources.Ui};
+const Recorder = ${realRec ? `(${sources.Recorder})` : 'RecorderStand'};
 ${sources.classes}
 const Modal = ${sources.Modal};
-return { Proto, Session, Link, Modal };`)
-  return { P, ButtonMap, MenuModel, Clock, Sync, Cycle, ...make(...Object.values(scope)) }
+${sources.tennis}
+// TennisView draws only on the watch: here it tells TennisRun when it is on top.
+class TennisView {
+  constructor() { this.kind = 'tennis' }
+  onShow() { TennisRun.shownChanged(true) }
+  onHide() { TennisRun.shownChanged(false) }
+}
+setOnTop(() => TennisRun.onTop());
+return { Proto, Session, Link, Modal, TennisRun, TennisRec, TennisDelegate, TennisView, Recorder };`)
+  return { P, ButtonMap, MenuModel, Clock, Sync, Cycle, Tennis, TennisMap, ...make(...Object.values(scope)) }
 }
 
 /**
@@ -133,17 +226,45 @@ return { Proto, Session, Link, Modal };`)
  * Communications.transmit behaves: "async" keeps the listener until deliver() or fail(),
  * "ok" completes inside transmit(), "error" fails inside it, "throw" throws from it.
  */
-export function makeSim({ tx = 'async' } = {}) {
+export function makeSim({ tx = 'async', recorder = 'stand', storage = null, now = null, epochS = null } = {}) {
   const env = newEnv(tx)
-  const { P, ButtonMap, MenuModel, Clock, Sync, Cycle, Proto, Session, Modal } = build(env)
+  if (storage) env.storage = storage // a watch that ran before: the next launch
+  if (now != null) env.now = now
+  if (epochS) env.epochS = epochS // Time.now(), when the test sets the date itself
+  const x = build(env, { realRec: recorder === 'real' })
+  const { P, ButtonMap, MenuModel, Clock, Sync, Cycle, Proto, Session, Modal, TennisRun, Tennis, TennisMap } = x
   const s = new Session()
   s.viewVisible = true
   s.start()
   const ts = () => EPOCH + Math.floor((env.now - T0) / 1000)
+  const KEYS = { UP: 13, DOWN: 8, START: 4, BACK: 5 }
   const sim = {
-    env, s, P, Proto, ButtonMap, MenuModel, Clock, Sync, Cycle, Modal,
+    env, s, P, Proto, ButtonMap, MenuModel, Clock, Sync, Cycle, Modal, TennisRun, Tennis, TennisMap,
     get link() { return s._link },
     get rec() { return s._rec },
+    /** The delegate of the top view (TennisDelegate while tennis shows). */
+    get del() { return env.dels.at(-1) },
+    /**
+     * A key on the watch while tennis shows: onKeyPressed, `ms` of ticks, onKeyReleased and,
+     * when that is not used, the behaviour; then onKey (the firmware's order).
+     */
+    key(name, ms = 80) {
+      const k = KEYS[name]
+      if (k == null) throw new Error(`watch-sim: no key ${name}`)
+      const evt = { getKey: () => k }
+      const d = env.dels.at(-1)
+      if (!d || !d.onKeyPressed) throw new Error('watch-sim: tennis is not on top')
+      d.onKeyPressed(evt)
+      sim.wait(ms)
+      if (!d.onKeyReleased(evt)) {
+        const b = { UP: 'onPreviousPage', DOWN: 'onNextPage', START: 'onSelect', BACK: 'onBack' }[name]
+        d[b]()
+      }
+      d.onKey(evt)
+      return sim
+    },
+    /** A tennis message the watch sent, newest last. */
+    tennisSent() { return env.sent.filter((m) => m.msg.t === 'tennis').map((m) => m.msg) },
     /** Moves the clock by `ms`, ticking every 250 ms as the watch does. */
     wait(ms) {
       const end = env.now + ms
@@ -212,6 +333,7 @@ export function makeRadioWatch() {
   const x = build(env)
   return {
     env, P: x.P, Proto: x.Proto, ButtonMap: x.ButtonMap, MenuModel: x.MenuModel, Clock: x.Clock, Sync: x.Sync, Cycle: x.Cycle,
+    TennisRun: x.TennisRun,
     reset({ now, epochS, radio }) {
       Object.assign(env, newEnv('radio'), { now, epochS, radio, connected: true })
     },

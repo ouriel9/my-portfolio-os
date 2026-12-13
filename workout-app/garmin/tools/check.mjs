@@ -36,8 +36,11 @@
 //      UP is tracked by press and release, and every menu comes from MenuModel;
 //      tools/auto-edge.test.mjs runs the auto-pace edge resend of source/AutoEdge.mc;
 //      tools/tennis.test.mjs runs the tennis scoring engine source/Tennis.mc (with the
-//      golden fixture tools/fixtures/tennis-golden.json) and tools/tennis-map.test.mjs
-//      the tennis key map and key rules of source/TennisMap.mc;
+//      golden fixture tools/fixtures/tennis-golden.json), tools/tennis-map.test.mjs
+//      the tennis key map and key rules of source/TennisMap.mc, and tools/tennis-run.test.mjs
+//      the tennis acceptance (design §7.4) through the real TennisRun, Recorder and
+//      Session; in TennisDelegate.mc, TennisRun.press is called from onKeyPressed (and
+//      onKey) only;
 //      tools/clock.test.mjs, sync.test.mjs and cycle.test.mjs run the sync v4 modules
 //      (source/Clock.mc, Sync.mc, Cycle.mc: the phone's clock, the pending presses and
 //      the predicted screen); tools/link.test.mjs and session.test.mjs run source/Link.mc
@@ -74,7 +77,7 @@ const EXPECTED_LANGUAGES = ['eng']
 // docs, then add it here.
 const VERIFIED_API = new Set([
   'Activity.Info', 'Activity.Sport', 'Activity.SubSport', 'Activity.SPORT_GENERIC',
-  'Activity.SPORT_TRAINING', 'Activity.SUB_SPORT_FLEXIBILITY_TRAINING', 'Activity.SUB_SPORT_GENERIC',
+  'Activity.SPORT_TENNIS', 'Activity.SPORT_TRAINING', 'Activity.SUB_SPORT_FLEXIBILITY_TRAINING', 'Activity.SUB_SPORT_GENERIC',
   'Activity.SUB_SPORT_STRENGTH_TRAINING', 'Activity.SUB_SPORT_YOGA', 'Activity.getActivityInfo',
   'ActivityRecording.Session', 'ActivityRecording.createSession',
   'Application.AppBase', 'Application.Storage',
@@ -614,7 +617,9 @@ for (const { file, code } of lexed) {
 // ---- 7. Garmin recording -----------------------------------------------------
 
 // Ids frozen once shipped (V3-SPEC §7.2): Spotter's FIT import reads them by number.
-const FROZEN_FIT_FIELDS = { 1: 'lap', 2: 'lap', 3: 'lap', 4: 'lap', 5: 'lap', 10: 'session', 11: 'session', 12: 'session' }
+// Tennis (the tennis design §4.4): laps 20-23, the session 30-36 (src/core/fit/activity.ts reads them).
+const FROZEN_FIT_FIELDS = { 1: 'lap', 2: 'lap', 3: 'lap', 4: 'lap', 5: 'lap', 10: 'session', 11: 'session', 12: 'session',
+  20: 'lap', 21: 'lap', 22: 'lap', 23: 'lap', 30: 'session', 31: 'session', 32: 'session', 33: 'session', 34: 'session', 35: 'session', 36: 'session' }
 const ascii = (t) => /^[\x20-\x7e]*$/.test(t)
 {
   const recFile = sources.find((f) => f.endsWith('/Recorder.mc'))
@@ -636,6 +641,16 @@ const ascii = (t) => /^[\x20-\x7e]*$/.test(t)
         if (open < i && i < end) name = m[1]
       }
       return name
+    }
+    if (file.endsWith('/TennisDelegate.mc')) {
+      // Tennis design §2.2: a point is scored on the press itself (onKeyPressed, or the guarded
+      // fallback in onKey), never on a release or a behaviour that arrives after it.
+      const presses = [...code.matchAll(/\bTennisRun\s*\.\s*press\s*\(/g)]
+      for (const m of presses) {
+        const fn = fnAt(m.index)
+        if (fn !== 'onKeyPressed' && fn !== 'onKey') err(where(m.index), `TennisRun.press is called in onKeyPressed and onKey only, not in ${fn ?? 'the class body'} (tennis design §2.2)`)
+      }
+      if (!presses.some((m) => fnAt(m.index) === 'onKeyPressed')) err(rel(file), 'onKeyPressed must call TennisRun.press (tennis design §2.2)')
     }
     if (file !== recFile) {
       // The recording lives in Recorder.mc only, so nothing else can stop it.
@@ -712,7 +727,7 @@ const ascii = (t) => /^[\x20-\x7e]*$/.test(t)
 for (const [test, file] of [['tools/button-map.test.mjs', 'ButtonMap.mc'], ['tools/menu-model.test.mjs', 'MenuModel.mc'], ['tools/auto-edge.test.mjs', 'AutoEdge.mc'],
   ['tools/clock.test.mjs', 'Clock.mc'], ['tools/sync.test.mjs', 'Sync.mc'], ['tools/cycle.test.mjs', 'Cycle.mc'],
   ['tools/link.test.mjs', 'Link.mc'], ['tools/session.test.mjs', 'Session.mc'], ['tools/watch-cases.test.mjs', 'Session.mc'],
-  ['tools/tennis.test.mjs', 'Tennis.mc'], ['tools/tennis-map.test.mjs', 'TennisMap.mc']]) {
+  ['tools/tennis.test.mjs', 'Tennis.mc'], ['tools/tennis-map.test.mjs', 'TennisMap.mc'], ['tools/tennis-run.test.mjs', 'TennisRun.mc']]) {
   const r = spawnSync(process.execPath, [join(GARMIN, test)], { encoding: 'utf8' })
   if (r.status !== 0) {
     for (const line of `${r.stdout}${r.stderr}`.split('\n').filter((l) => l.includes('✗') || /Error/.test(l))) err(file, line.trim())
