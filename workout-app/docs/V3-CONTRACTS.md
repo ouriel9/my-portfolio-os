@@ -1201,3 +1201,100 @@ hold the true offset, no back-dated time is later than its receipt, the watch ne
 - The sim's Lane is a port of `GarminLink.Lane`: a change to the Java Lane must be copied into it.
 - Not modelled: presses before the first v4 state (they go the legacy way), and the notification
   card's presses.
+
+## 16. Tennis on the watch (D40–D44; V3-SPEC §7.10)
+
+Code: `garmin/source/TennisRun.mc`, `Tennis.mc`, `Recorder.mc` (watch); `android/.../WorkoutWatch.java`,
+`TennisStore.java`, `GarminLink.java`, `WatchMetrics.java`, `WorkoutSessionPlugin.java` (phone native);
+`src/native/tennisWatch.ts`, `src/core/tennisScore.ts`, `src/features/activities/tennisWatch*.ts` (JS).
+`p` stays 1. The summary layout as the watch sends it, and the key map: `GARMIN.md` "Tennis on the watch".
+
+### 16.1 Messages (as built)
+
+| Direction | Message | Notes |
+|---|---|---|
+| watch → phone | `{t:'tennis', p:1, ws, t0, m, v, st, a, b, du, f, g, r, pw, pl, pn, ps, pz, kc?, ha?, hm?}` | the match summary (D42), bounds in §16.2. Gets the D38 `ws` / `t0` echo like every level-4 message, then a forced state in reply (the idle state when no phone workout runs) |
+| watch → phone | `{t:'hr', p:1, sid, g, …}`, `{t:'rec', p:1, sid, g, st, …}` | as §13.1, with `sid` = the match id and `g` = the part. Keyed by `sid` in `WatchMetrics`; `WorkoutSession.onWatchRec` ignores a `tw…` sid |
+| watch → phone | `{t:'rec', p:1, sid, st:'failed', err:'busy'}` | a phone session's `rec: 1` while a match records, once per `sid` |
+| watch → phone | `tn: 1` on any message | tennis is on the watch's screen. Old phones ignore it |
+| phone → watch | `state` key `tk: [mid, v, hg, hn]` | §16.3 |
+
+**`watchHeardAt`** (`GarminLink.showsWorkout`) is not refreshed by a summary, an `hr` or `rec` whose
+`sid` is `^tw\d+$`, `rec failed err:'busy'`, or any message with `tn: 1`, so the phone keeps its own
+rest-end alert for a phone workout running under a match. Everything else refreshes it as before.
+
+### 16.2 The summary as native reads it (`WorkoutWatch.parse`)
+
+The rules are those of `parseSummary` in `src/core/tennisScore.ts`, so JS can read any body native keeps
+as good (`tennisWatch.test.ts` checks the shared limits).
+
+| Key | Rule |
+|---|---|
+| `m` | `^tw\d{9,11}$`: "tw" and the start in epoch seconds (10 digits until 2286). Otherwise not a message: no store, no ack |
+| `v` | a whole number 1–999 (1 for the first save, + 1 per continued part). Otherwise not a message |
+| `st` | absent or `"end"`. `"live"` is not a message: not stored, not acknowledged |
+| `a`, `b` | whole epoch seconds ≥ 1; 0 < b − a ≤ 7 days when `ps` is listed, else ≤ 12 h |
+| `f` | ≥ 6 numbers `[sets 1 or 3, ad, tb, mtb, first, dbl]`, the last five 0 or 1 |
+| `g` | ≤ 3 rows of exactly 5 whole numbers 0–99 `[gm, go, tbm, tbo, kind]`, kind ≤ 3 |
+| `r` | 0 unfinished, 1 won, 2 lost |
+| `pw` | 2 numbers 0–9999 |
+| `pl`, `pn` | `pl` ≤ 64 numbers 0–2³¹−1 (base 4, 15 codes each); `pn` ≤ 15 × the length of `pl` |
+| `ps` | ≤ 8 rows `[start, end, g ≥ 1, saved 0 or 1]`, start ≤ end ≤ start + 12 h: each part ≤ 12 h |
+| `pz` | ≤ 8 rows `[a, b ≥ a]` |
+| `du`, `kc`, `ha`, `hm`, `ws`, `t0` | not checked, kept only as numbers; JS clamps `du` to b − a and drops a `kc`, `ha` or `hm` out of range |
+
+- Only these keys are stored: `t p ws t0 m v st a b du f g r pw pl pn ps pz kc ha hm`.
+- A body that fails a rule with a valid `m` and `v` is still a tennis message: flagged `bad` with the
+  first key that failed (`why`), stored as it came within bounds (depth 6, 1,024 values, strings cut to
+  256 characters, at most 8 KB of JSON, beyond that only `{t, m, v, cut}`) and acknowledged to the
+  watch, so the watch stops sending it.
+- `parse` never throws: any input gives null or a tennis message (a `RuntimeException` gives null).
+
+### 16.3 Phone store, ack and plugin (`TennisStore`, `GarminLink`, `WorkoutSessionPlugin`)
+
+- **File** `files/tennis/<mid>.json`: `{mid, v, at, json, bad?}` (`json` the summary as text, `at` the
+  receive time in epoch ms), written to a temp file and renamed.
+- **Receive**, in this order:
+  1. `v` ≤ the match's tombstone → acknowledged again with the tombstone's `v`; not stored, no event;
+  2. `v` ≤ the stored `v` → acknowledged again with the stored `v`; no event;
+  3. a malformed `v` over a good stored one JS has not taken → acknowledged with its own `v` and
+     dropped (once JS has taken the good one, a malformed revision is stored for diagnostics);
+  4. otherwise written, and the event `'tennis'` `{mid, v}` fires;
+  5. a write that fails gets no acknowledgement, so the watch sends it again.
+- **`tk: [mid, v, hg, hn]`** goes on the forced reply and on every state sent to the device that sent the
+  summary (every known device when the SDK named none) for **10 minutes** after the last store or re-ack
+  (`TENNIS_ACK_MS`). `v` is the highest revision the phone holds or has finished for the match (the
+  incoming one, the stored one or the tombstone). `hg` / `hn` are `WatchMetrics.ackFor(mid)` at the
+  send, or `-1, -1` when nothing is stored. One `tk` per device (the newest), in memory only (after a
+  process restart the watch's next resend brings it back), not stripped for a watch below level 4. In
+  `contentKey`, `tk` counts by `[mid, v]`, so an idle state equal to the last one still goes out when
+  `tk` is new. The watch drops every pending summary with `m == mid` and `v ≤ tk.v` and ignores
+  `hg < 1`; a repeated or stale `tk` is a no-op.
+- **`getTennisMatches() → {matches: [{mid, v, json, bad?, why?}]}`**, the oldest match first (by the start
+  in its id); `json` is always text; `why` is for diagnostics only.
+- **`ackTennisMatch({mid, v}) → {ok}`**: deletes the file only when the stored `v` ≤ `v` (a newer
+  revision stored between the list and the ack survives) and sets the tombstone to `max(tombstone,
+  v)`. `{ok: false}` when `mid` is not a match id or `v` is not a whole number 1–999.
+- **Event `'tennis'`** `{mid, v}`: a new summary or revision was stored.
+- **Tombstones:** SharedPreferences `spotter_tennis`, key `tombs`, `[[mid, v], …]` oldest first; the
+  newest 200 are kept, and a re-ack makes one the newest again. An unreadable value counts as none.
+- **Caps and expiry**, when the store opens and after each write; each summary dropped this way leaves
+  its tombstone: malformed summaries 7 days and at most 10; all summaries 60 days and at most 50;
+  unreadable files and leftover `.tmp` files are deleted.
+- **`WatchMetrics`:** a match id is a valid `sid`; `dropWatchMetrics({keepSids})` keeps every `tw…` id;
+  a `tw…` id's files go 7 days after their last write (`TENNIS_STALE_MS`; a session's after 30 days).
+
+### 16.4 JS (`src/native/tennisWatch.ts`)
+
+- `getTennisWatch() → {available, list(), ack(mid, v), addListener(fn)}` over the three calls above.
+  Everything is parsed defensively and no call rejects: an older native build without the methods, the
+  web and iOS read as "nothing". JS's `parseMatches` also takes `v` 0, which native never lists. The
+  e2e stand-in is `window.__spotterTennisWatch` (web builds only).
+- The sync pass (`tennisWatchSyncer.ts`) acknowledges with the `v` native listed, after the row is
+  written, and only when the summary's own `m` and `v` equal the listed ones; a mismatch waits for the
+  next pass. It never acknowledges a `bad` entry, one that fails `parseSummary`, or `st: "live"`. One
+  summary that fails to write is skipped; the others still go through.
+- The heart-rate drain (`tennisWatchDrain.ts`) leaves the lines of a match id with no activity
+  unacknowledged for up to 3 days (`WATCH_MATCH_WAIT_MS`), then drops them.
+- Restore: `dropWatchMetrics` gets the session ids, every activity id and every `tennis.watch.mid`
+  (`watchMetricsKeep`); native also keeps every `tw…` id, for a match whose summary has not arrived.

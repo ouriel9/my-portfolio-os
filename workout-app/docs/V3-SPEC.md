@@ -339,7 +339,8 @@ interface Activity {
   elevationGainM?: number | null
   segments?: { durationSec: number; speedKmh: number; inclinePct: number }[]   // treadmill
   jumps?: { count?: number | null; rounds?: number | null; workSec?: number | null; doubleUnders?: boolean }
-  tennis?: { result?: 'won' | 'lost' | 'unfinished' | null; score?: string | null }
+  tennis?: { result?: 'won' | 'lost' | 'unfinished' | null; score?: string | null
+             sets?; format?; points?; watch?; watchPending? }   // the last five: a match kept on the watch (3.1.0, §7.10)
   intensity?: 'light' | 'moderate' | 'vigorous' | null
   hrAvg?: number | null
   hrMax?: number | null                   // typed by the lifter
@@ -761,6 +762,13 @@ Impellizzeri 2020 [reported].
 
 ### 7.1 Recording lifecycle (watch, `Recorder.mc`)
 
+The watch records in two cases. A **phone session** is driven by the phone's states (the table below).
+From 3.1.0 a **tennis match** started and scored on the watch is driven by `TennisRun` through the same
+Recorder, with the match id as its `sid` and each part as a segment `g` (§7.10). One recording runs at a
+time: starting a match first saves a phone session's recording (what was recorded is kept), and while
+a match records, a phone state with `rec: 1` gets `rec failed` with `err: "busy"` once per `sid` and
+changes no recording, segment or sensor. The rows below are the phone-session case.
+
 | Event | Action |
 |---|---|
 | A `state` with `sid`, `rec: 1`, an active phase, and no recording for that `sid` | `Sensor.setEnabledSensors([HR])`, then `createSession` with the sport for `ak` and the fallback chain (sport, sub) → (sport, generic) → (training, generic) → generic, each attempt in try/catch. Then `start()`, create the fields, and send `rec started`. If every attempt fails: send `rec failed` and keep streaming HR from `Sensor` |
@@ -778,11 +786,11 @@ Impellizzeri 2020 [reported].
 | stretch | `training` 10 / `flexibility_training` 19 | `yoga` 43 |
 | treadmill | `running` 1 / `treadmill` 1 | `indoor_running` 45 |
 | jump rope | `jump_rope` 84 | `training` / `cardio_training` 26 |
-| tennis | `tennis` 8 | — |
+| tennis | `tennis` 8 / generic 0 | `generic` 0 (a match kept on the watch) |
 | other | `training` / `cardio_training` 26 | — |
 
-Only the rows for strength and stretch are recorded by the Spotter watch app in v3. The other rows are
-needed for imports and for phase 6.
+The Spotter watch app records the rows for strength and stretch (phone sessions) and, from 3.1.0,
+tennis (a match kept on the watch, §7.10). The other rows are needed for imports and for phase 6.
 
 ### 7.2 FIT content (ids frozen once shipped)
 
@@ -796,6 +804,9 @@ needed for imports and for phase 6.
 | 10 | session | `sets` | UINT16 | sets in the session |
 | 11 | session | `reps` | UINT16 | reps in the session |
 | 12 | session | `volume` | UINT32, kg | volume in the session |
+
+A tennis match adds lap ids 20–23 and session ids 30–36 (§7.10). `garmin/tools/check.mjs`
+(`FROZEN_FIT_FIELDS`) fails when the ids in `Recorder.mc` differ from the frozen list.
 
 Not written: string fields, `:nativeNum` (until confirmed on the device), and record-level fields.
 Heart rate, calories and time are native.
@@ -1023,6 +1034,107 @@ Recording and heart rate both depend on the Spotter watch app being open, and to
   and only the chip below remains.
 - **Always:** while no `hello` has arrived, focus mode shows a chip, "Open Spotter on the watch to
   record" (or "…to see heart rate" when recording is off), which disappears on the first message.
+
+### 7.10 Tennis on the watch (3.1.0)
+
+The owner can keep a match's score on the watch. Spotter's watch app then records the match itself and
+sends the phone one summary when the match ends; the phone turns it into one tennis activity. The
+decisions are D40 (the watch records), D41 (key map), D42 (summary and ack), D43 (format defaults) and
+D44 (no live score). The key map, screens, summary layout, tests and the owner's device checks are in
+`GARMIN.md` "Tennis on the watch (D40–D44)"; the native and JS interfaces are in V3-CONTRACTS §16.
+
+- **On the watch.**
+  - Idle START (not a tap) opens setup: who serves first, START for the format. Choosing the server
+    starts the match and its recording: sport Tennis (generic when the watch refuses it), named
+    "Spotter Tennis", one lap per set. When the recording cannot start, the watch says so and the
+    match can still be scored ("Score anyway").
+  - The engine is `Tennis.mc` (pure): the state is 31 Numbers, the log holds codes 0 (point to me),
+    1 (point to the opponent) and 2 (server switch). After a 7-6 tiebreak set, the player who served
+    first in the tiebreak receives first in the next set; a match tiebreak is served by the next server
+    in turn; ends change after the odd games of a set (90 s rest, none after a set's first game) and at
+    a set end when that set's game total is odd; every set end that does not end the match has a
+    120 s break; nothing follows the deciding set. Score text: owner first, ASCII hyphens, "7-6(5)",
+    a match tiebreak as "10-8", an unfinished set as it stood.
+  - **Parts.** An app exit, a lock or a crash ends a part; the next start shows RESTORE ("continue",
+    "end and save", "delete"). "Continue" starts part `g + 1` and revision `v + 1`. At most 8 parts,
+    each at most 12 h, the match at most 7 days. "End and save" from RESTORE ends the match at its
+    last stored time (`tnLive`), not at the save: hours may pass, and the phone matches Garmin records
+    to the match by its span.
+  - While a match is open, a phone workout's state updates Session underneath but does not take the
+    screen or buzz.
+- **The summary and its ack.** `{t:"tennis", p:1, m:"tw<epoch s>", v, st:"end", a, b, du, f, g, r,
+  pw, pl, pn, ps, pz, kc, ha, hm}` plus `ws` / `t0`. The watch keeps it in `tnPend` (up to 10,
+  across restarts) and resends it in rounds until a phone state carries `tk:[mid, v, hg, hn]` with
+  `v` ≥ the sent one. The match's heart rate streams as `hr` with `sid = mid` and is acknowledged only
+  through `tk`'s `hg` / `hn`. `st:"live"` is never sent. While tennis is on the screen every other
+  watch message carries `tn:1`, so the phone keeps its own rest-end alert for a phone workout.
+- **Phone native (`TennisStore.java`).** `WorkoutWatch.parse` checks the summary (the bounds of
+  `parseSummary` in `src/core/tennisScore.ts`). The store keeps the newest revision per match in
+  `files/tennis/<mid>.json`, `GarminLink` acknowledges it with `tk` for 10 minutes, and JS hears the
+  event `'tennis'`. A malformed body with a valid `m` and `v` is kept for diagnostics and acknowledged
+  to the watch, but never replaces a good revision JS has not taken. After JS acknowledges a match, a
+  tombstone answers its resends. Caps: malformed summaries 7 days or 10, all summaries 60 days or 50,
+  a match's heart-rate files 7 days.
+- **Phone JS: the upsert** (`tennisWatchSyncer.ts`, `tennisWatchMatch.ts`). It runs on app start, on
+  resume and on `'tennis'`, inside the import turn. For each listed summary:
+  - Step 1: deleted (`watch:<mid>` dismissed, or the parts inside a dismissed `wspan:` span) →
+    acknowledged and dropped.
+  - Steps 2–3: the activity with id = `mid`, else the one holding the key `watch:<mid>` → a newer
+    revision replaces the watch's fields.
+  - Step 4: imported tennis or generic activities with ≥ 50 % of their own span inside the match's
+    parts → the watch's fields go into the one with the most overlap (its id stays, `watch:<mid>` joins
+    its keys); each other one is absorbed (keys and heart rate join, the row goes) unless the lifter
+    rated, noted or named it.
+  - Step 5: a hand-logged or live phone-timer tennis entry over the match does not stop it: the match
+    is added next to it, and the entry is never changed.
+  - Step 6: otherwise a new activity with id = `mid` and `source: 'watch'`.
+
+  Then JS acknowledges with the `v` native listed (only when the summary's own `v` is that one) and
+  drains the match's heart rate. A summary that native flagged `bad`, that fails `parseSummary`, or
+  whose id differs from the listed one is never acknowledged. The watch owns score, result, sets,
+  points, format, parts, times, duration and the device summary; the lifter owns notes, effort,
+  intensity, variant, mode and label. In the form, a watch match's time, duration, heart rate and kcal
+  are read-only (as for an import); an edit keeps sets, points, format and `watch`, and a retyped score
+  hides the per-set rows.
+- **Schema** (`Activity.tennis`, additive, no Dexie version change): `sets` (rows `[games me, games
+  opp, tiebreak me, tiebreak opp, kind]`, kind 0 games, 1 7-6 tiebreak, 2 match tiebreak, 3
+  unfinished), `format`, `points`, `watch {mid, v, from: 'summary' | 'fit', parts, pauses?, log?, n?}`
+  and `watchPending`. A backup row with malformed tennis detail fields (or a `result` other than won,
+  lost or unfinished) keeps the activity without them and counts them (`droppedTennisFields`).
+- **Heart rate.** The lines of a `tw…` id go to the activity with that id or key. With no activity yet
+  they wait unacknowledged for up to 3 days. `dropWatchMetrics` after a restore keeps every `tw…` id.
+- **Dedupe with Health Connect and FIT** (`importDedupe.ts`; adds to the rules of §7.5). Order: 1 (with
+  the redirect) → the FIT of a match → 2w → the dismissed span → 2 → 3 → live → 4.
+  - Rule 1 redirect: a refreshed known key on a watch match backfills it instead of merging, so a
+    re-read never replaces the watch's moving time or device summary.
+  - The FIT of a match (Spotter's match fields): `match_id` gives the `mid`. The activity with that id or
+    key is backfilled. With none, and `watch:<mid>` not dismissed, the activity is made from the FIT
+    fields (`watch-fit`, `watch.from: 'fit'`), so the score survives a summary that never arrives. A
+    FIT file of a later part updates a FIT-derived score (and adds its kcal and heart rate); an earlier
+    part arriving late does not change it. A summary always replaces FIT-derived fields.
+  - 2w: a tennis or generic record with ≥ 50 % of its own span inside a watch match's parts →
+    `backfill-activity`. Its key and heart rate join the match, kcal only when the row has neither
+    total nor active kcal. Score, times, duration, source and the lifter's fields are never touched.
+  - The dismissed span: such a record mostly inside a deleted match (`wspan:<startSec>-<endSec>`, one
+    per part) is skipped.
+  - Rule 3 on a watch match backfills it (never `merge`).
+  - A "Spotter Tennis" record that arrives before its summary is added with `tennis.watchPending` and
+    the hint "כדי להוסיף את הניקוד, צריך לפתוח את ספוטר בשעון." The summary then merges into it (step 4).
+  - Deleting a watch match, or a pending "Spotter Tennis" entry, dismisses `watch:<mid>` and its
+    `wspan:` spans; undo removes them.
+- **FIT developer fields** (`F_TN_*` in `Recorder.mc`; ids frozen with §7.2's):
+
+  | Id | Message | Name | Type | Value |
+  |---|---|---|---|---|
+  | 20, 21 | lap | `games_me`, `games_opp` | UINT8 | games in the set |
+  | 22, 23 | lap | `tb_me`, `tb_opp` | UINT8 | tiebreak points in the set |
+  | 30, 31 | session | `sets_me`, `sets_opp` | UINT8 | sets won |
+  | 32 | session | `result` | UINT8 | 0 unfinished, 1 won, 2 lost |
+  | 33, 34 | session | `points_me`, `points_opp` | UINT16 | points won |
+  | 35 | session | `match_id` | UINT32 | the epoch seconds in the match id |
+  | 36 | session | `format` | UINT32 | `sets + 10·ad + 100·tb + 1000·mtb + 10000·dbl + 100000·first` |
+- **Not in 3.1.0:** a live score on the phone (D44); a merge offer between a watch match and a
+  hand-logged entry over it (a follow-up); a "waiting for the Garmin import" hint.
 
 ---
 
@@ -2038,6 +2150,10 @@ the code and the research files before it was accepted; none was rejected.
 open Spotter) and 28 (clip motion). The old 20–25 are now 22–27, the old 26–27 are now 29–30, and the
 old 28–39 are now 31–42.
 
+**13 December 2026, release 3.1.0.** Tennis kept on the watch (D40–D44): new §7.10; §7.1 covers a
+match's recording; §7.2 points to the tennis FIT ids; §4.1 adds the watch's `tennis` fields; §18.5
+line 4 counts a watch match. The watch redesign is D45, described in `GARMIN.md`.
+
 ---
 
 ## 17. החלטות שמחכות לבעלים
@@ -2367,7 +2483,9 @@ in the sheet:
 1. Garmin Connect shares with Health Connect: the import's status (§7.5); in a browser, the FIT route.
 2. Heart rate read from Health Connect: the permission (only once connected).
 3. Tennis is added automatically: a switch on `healthConnectImport.auto`.
-4. Last imported tennis: its date and whether its heart rate arrived.
+4. Last tennis: its date and whether its heart rate arrived. It counts an import (Health Connect or
+   FIT) and, from 3.1.0, a match kept on the watch (`tennis.watch` set, §7.10), whose heart rate
+   arrives live or with the import.
 5. Maximum heart rate: own (ready), from the birth year (approximate) or missing; opens the number sheet.
 6. Resting heart rate: own (ready) or missing (approximate); opens the number sheet.
 
