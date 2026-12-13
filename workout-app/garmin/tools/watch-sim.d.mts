@@ -20,6 +20,8 @@ export interface RadioEnv {
   views: Array<{ items?: Array<{ id: number }> }>
   /** Application.Storage. */
   storage: Record<string, unknown>
+  /** Storage keys whose setValue throws, as on a full storage. */
+  full?: string[]
   /** System.exit() was called. */
   exited?: boolean
   epochS?: () => number

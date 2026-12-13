@@ -501,6 +501,7 @@ module TennisRun {
         // idle line goes and the guard starts again (else this match could not be restored).
         bootBad = false;
         _bootClear = true;
+        _liveClear = false; // the new match takes tnLive (a summary not yet written stays in _pend)
         recOn = rec().start(mid, 1);
         _open = true;
         if (!recOn) {
@@ -956,7 +957,11 @@ module TennisRun {
             TennisFeedback.undo();
             return;
         }
-        // Continue: a new part of the same match (restoreRows offers it only when it fits).
+        // Continue: a new part of the same match (restoreRows offers it only when it fits), and a
+        // new revision, so its summary replaces any the phone has of the match (design §5.2).
+        if (ver < 999) {
+            ver += 1;
+        }
         var t = Time.now().value();
         var g = _parts[_parts.size() - 1][2] + 1;
         _parts.add([t, t, g, 1] as Array<Number>);
@@ -1216,17 +1221,29 @@ module TennisRun {
         }
     }
 
-    // Storage, never in a key handler.
+    // Storage, never in a key handler. A saved summary is written before its match leaves
+    // tnLive: when tnPend cannot be written (storage full), the match stays there for the
+    // restore, and both are tried again on the next tick.
     function store(now as Number) as Void {
+        var pend = _pend;
+        if (_pendDirty && pend != null) {
+            try {
+                Application.Storage.setValue("tnPend", pend);
+                _pendDirty = false;
+            } catch (e) {
+            }
+        }
         try {
             if (_formDirty) {
                 _formDirty = false;
                 Application.Storage.setValue("tnFmt", form);
             }
             if (_liveClear) {
-                _liveClear = false;
-                Application.Storage.deleteValue("tnLive");
-                Application.Storage.deleteValue("tnBoot");
+                if (!_pendDirty) {
+                    _liveClear = false;
+                    Application.Storage.deleteValue("tnLive");
+                    Application.Storage.deleteValue("tnBoot");
+                }
             } else if (inMatch() && now - _liveAt >= (_liveDirty ? LIVE_MS : LIVE_KEEP_MS)) {
                 _liveDirty = false;
                 writeLive(Time.now().value());
@@ -1235,11 +1252,6 @@ module TennisRun {
             if (_bootClear) {
                 _bootClear = false;
                 Application.Storage.deleteValue("tnBoot");
-            }
-            var pend = _pend;
-            if (_pendDirty && pend != null) {
-                _pendDirty = false;
-                Application.Storage.setValue("tnPend", pend);
             }
         } catch (e) {
         }

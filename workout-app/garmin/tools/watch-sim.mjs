@@ -105,7 +105,10 @@ function build(env, { realRec = false } = {}) {
   const Application = {
     Storage: {
       getValue: (k) => env.storage[k] ?? null,
-      setValue: (k, v) => { env.storage[k] = v },
+      setValue: (k, v) => {
+        if (env.full?.includes(k)) throw new Error('watch-sim: storage full') // a test fills it
+        env.storage[k] = v
+      },
       deleteValue: (k) => { delete env.storage[k] },
     },
   }

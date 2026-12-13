@@ -398,5 +398,36 @@ t.test('update screen', () => {
   t.ok('update: the idle menu offers Tennis', w.sim.Modal.rowsNow(w.sim.s, w.env.now).includes(w.sim.MenuModel.I_TENNIS))
 })
 
+// ---- 12. A summary that cannot be stored keeps its match in tnLive; a continued match is v + 1 --
+t.test('storage full at save', () => {
+  const w = watch().open()
+  w.ep = A
+  w.key('UP')
+  for (const c of G.log.slice(0, 20)) { w.ep += 20; w.point(c) }
+  w.wait(1500)
+  w.env.full = ['tnPend']
+  w.menu(4) // End match
+  w.key('START') // confirm
+  w.ep += 10
+  w.key('START') // save
+  w.wait(1500)
+  t.eq('full: tnPend not written, the match stays in tnLive', [w.env.storage.tnPend, w.env.storage.tnLive?.m], [undefined, MID])
+  // The app closes before the storage frees up: the next launch offers the match again.
+  w.sim.s.stop()
+  const w2 = watch({ storage: copy(w.env.storage), ep: w.ep + 600 })
+  w2.wait(600)
+  t.eq('full: after a restart the match is on RESTORE', [w2.top(), w2.T.screen, w2.T.mid], ['tennis', SC(w2, 'RESTORE'), MID])
+  w.env.full = []
+  const w3 = watch({ storage: copy(w.env.storage), ep: w.ep + 600 })
+  w3.wait(600)
+  w3.key('START') // continue: part 2
+  for (const c of G.log.slice(20, 24)) { w3.ep += 20; w3.point(c) }
+  w3.menu(4)
+  w3.key('START')
+  w3.key('START') // save
+  w3.wait(1500)
+  t.eq('full: freed: tnPend written, then tnLive cleared', [w3.env.storage.tnPend?.map((d) => [d.m, d.v, d.pn]), w3.env.storage.tnLive], [[[MID, 2, 24]], undefined])
+})
+
 if (golden) console.log(`  · golden summary: ${golden.pn} points, points won ${golden.pw.join('-')}`)
 t.done()
