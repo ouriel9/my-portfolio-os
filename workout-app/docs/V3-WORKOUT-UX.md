@@ -1338,6 +1338,39 @@ none on a REST of the same exercise, the next exercise's loop in the station car
 a tap opens that exercise's demo, only the shown exercise's strip is fetched, a still frame under reduced
 motion, and at 360 × 640 the loop has its 44 px tap area and no overlap of its own.
 
+### 3.14 The exercise page and the focus details: one page, collapsible sections
+
+The owner's rule: an exercise page is one short page, not a long list, and what is needed most often takes
+the fewest taps. `/exercises/:id` has no tabs:
+
+1. **Header**: the name, the caption (muscles · equipment), the English name in Hebrew.
+2. **Summary card** (always open, about 120 px, `ExerciseSummaryCard`): the last session (date, and its
+   working sets "80 × 9 · 80 × 8 · …", each set an LTR isolate with the weight first, in reading order as in
+   the history list), the best set with the PR colour (`text-pr`, the PR role's red, with a trophy) and the
+   best estimated 1RM, then the setup line (pulley in words + "my numbers") when there is one. Never logged:
+   one sentence and the "Log this exercise" / "Add to current workout" action.
+3. **Sections** (`ui/Collapsible`, `ExerciseSections`), **all closed on every visit** (nothing is
+   remembered). A row is ≥ 56 px: the title, a one-line summary while closed, a count where it helps, a
+   chevron; one tap opens or closes it, the height animates (it snaps under reduced motion), the header is a
+   button with `aria-expanded` / `aria-controls` and the panel a region named by the title. A panel mounts
+   on its first open (the 3D viewer, the chart and the history load only then). Order: הדגמה (3D viewer,
+   Clay / Muscles / Work map, view angles, legend; the closed row shows the exercise loop) · דגשים (count) ·
+   כיוון והתמקמות + המספרים שלי · הכנה וביצוע · טעויות נפוצות · נשימה וקצב · הערות מאמן · השרירים בתרגיל ·
+   התקדמות ("≈ 103 ק״ג · +12") · היסטוריה (last date + sets) · שיאים · הערה אישית (its first line) ·
+   ברירות מחדל וחלופות · מקורות. A section with nothing to show for the exercise is left out; progress,
+   history and records need a logged set.
+
+The old tab URLs stay: `/exercises/:id/progress | history | records` (links from a session, the PR list,
+the trained exercises) open the page with that one section open and scrolled under the top bar;
+`/technique` opens it closed. Train: each exercise row of the workout on the Train page links to its page.
+
+**Focus details** (`/focus/details`) uses the same rows: Sets and Previous sessions open by default; Demo,
+Technique, Setup and Notes closed with their summary; "Replace exercise" stays below the list.
+
+Acceptance: `e2e/exercises.spec.ts` (closed rows ≥ 56 px, one tap opens and closes, the viewer mounts on
+open, nothing remembered after a reload, 360 px), `anatomy.spec.ts`, `cues.spec.ts`, `focus-demo.spec.ts`,
+the old URLs in `workout.spec.ts`; unit: `ui/Collapsible.test.tsx`, `ExerciseSummaryCard.test.tsx`.
+
 ## 4. The notification system
 
 ### 4.1 Inventory

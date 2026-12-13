@@ -27,7 +27,7 @@ src/
     programs/    program list, program editor, workout editor (add/reorder/sets/reps/rest), templates
     history/     calendar + session list, session detail (editable)
     progress/    overview (weekly sets per muscle, PR feed, bodyweight), charts
-    exercises/   library (search/filter), exercise page: Technique (3D + cues) / Progress / History / Records, custom exercises
+    exercises/   library (search/filter), exercise page (summary card + collapsible sections, V3-WORKOUT-UX §3.14), custom exercises
     settings/    preferences, units, language, theme, rest defaults, backup/restore/CSV, about
     tools/       plate calculator, 1RM calculator, warm-up ramp
     onboarding/  language → units → program (owner's A/B preselected) → notifications permission
