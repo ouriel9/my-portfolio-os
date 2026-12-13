@@ -49,6 +49,9 @@ module MenuModel {
 
     // At most this many rows; "Keys" goes first when there are more.
     const MAX_ROWS = 6;
+    // The drawn menu shows at most this many rows at a time (a window that follows the
+    // highlight), so every row keeps a calm pitch on the 42 mm screen.
+    const VISIBLE = 4;
 
     // START hint labels (at most 8 characters each).
     const L_NONE = 0;
@@ -177,6 +180,18 @@ module MenuModel {
             return R_SAFE;
         }
         return R_NORMAL;
+    }
+
+    // The first row the window shows while row `sel` of `n` is highlighted: the highlight
+    // keeps one row above it in view and, while there are rows below, two of them, so the
+    // red undo row at the end shows two presses before it can be reached. The menu opens on
+    // the first row with the window at the top.
+    function first(sel as Number, n as Number) as Number {
+        var top = sel - 1;
+        if (top > n - VISIBLE) {
+            top = n - VISIBLE;
+        }
+        return top > 0 ? top : 0;
     }
 
     // The highlighted row after UP (dir -1) or DOWN (+1): it stops at both ends (no wrap,

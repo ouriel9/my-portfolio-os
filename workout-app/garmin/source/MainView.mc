@@ -1036,8 +1036,10 @@ class MainView extends WatchUi.View {
         Ui.flow(dc, y(0.165), row, _fCap, _fCap, _fCap, _r, _rtl);
     }
 
-    private function menuY(i as Number, n as Number) as Number {
-        return (_h * (0.495 + (i.toFloat() - (n - 1).toFloat() / 2.0) * 0.09)).toNumber();
+    // Slot k of the menu's window of m rows (at most MenuModel.VISIBLE): centred at 0.495,
+    // 0.12 D apart, so the pill keeps a clear gap to the rows beside it on every size.
+    private function menuY(k as Number, m as Number) as Number {
+        return (_h * (0.495 + (k.toFloat() - (m - 1).toFloat() / 2.0) * 0.12)).toNumber();
     }
 
     private function drawMenu(dc as Graphics.Dc, screen as Number, now as Number) as Void {
@@ -1053,17 +1055,28 @@ class MainView extends WatchUi.View {
             context(dc, screen, now, false);
         }
 
-        // One size for every row: SMALL, or TINY when any label does not fit its row in SMALL.
+        // A window of at most four rows that follows the highlight (MenuModel.first).
+        var m = n < MenuModel.VISIBLE ? n : MenuModel.VISIBLE;
+        var top = MenuModel.first(sel, n);
+        // One size for every row: SMALL, or TINY when any label does not fit in SMALL on a
+        // slot the window can show it in.
         var f = Graphics.FONT_SMALL;
-        for (var i = 0; i < n; i++) {
-            if (dc.getTextWidthInPixels(label(ids[i]), f) > Ui.cw(dc, f, menuY(i, n), _r)) {
-                f = Graphics.FONT_TINY;
+        for (var i = 0; i < n && f == Graphics.FONT_SMALL; i++) {
+            var w = dc.getTextWidthInPixels(label(ids[i]), f);
+            for (var j = 0; j < n; j++) {
+                var k = i - MenuModel.first(j, n);
+                if (k >= 0 && k < m && w > Ui.cw(dc, f, menuY(k, m), _r)) {
+                    f = Graphics.FONT_TINY;
+                    break;
+                }
             }
         }
-        var pillH = Ui.inkH(dc, f) + 2 * ((_h + 45) / 90);
+        var pad = _h / 50;
+        var pillH = Ui.inkH(dc, f) + 2 * pad;
         var just = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
-        for (var i = 0; i < n; i++) {
-            var yi = menuY(i, n);
+        for (var k = 0; k < m; k++) {
+            var i = top + k;
+            var yi = menuY(k, m);
             var text = label(ids[i]);
             var danger = MenuModel.role(ids[i]) == MenuModel.R_DANGER;
             if (i == sel) {
@@ -1073,6 +1086,10 @@ class MainView extends WatchUi.View {
             }
             dc.setColor(danger ? Ui.DANGER : (i == sel ? Ui.INK : Ui.INK2), Graphics.COLOR_TRANSPARENT);
             dc.drawText(_cx, yi, f, text, just);
+        }
+        // More rows than the window shows: the scroll mark by UP and DOWN.
+        if (m < n) {
+            Ui.scrollArc(dc, top, m, n);
         }
 
         // The bottom line: what START does now.

@@ -82,6 +82,9 @@ const MUTATIONS = [
   ['source/MenuModel.mc', 'return L_END_SET;', 'return L_FINISH;'],
   ['source/MenuModel.mc', 'if (logged && !(oneTap && phase == Proto.PH_WORKING)) {', 'if (logged) {'],
   ['source/MenuModel.mc', 'out.add(recording ? I_EXIT_REC : I_EXIT_ON);', 'out.add(I_EXIT);'],
+  // The drawn menu's window: the highlight keeps two rows below it in view, and stays inside the list
+  ['source/MenuModel.mc', 'var top = sel - 1;', 'var top = sel;'],
+  ['source/MenuModel.mc', 'if (top > n - VISIBLE) {', 'if (top > n) {'],
   ['source/MainDelegate.mc', 'return _s.upReleased();', 'return _s.press(ButtonMap.B_UP);'],
   ['source/MainDelegate.mc', 'return _s.upPressed();', 'return false;'],
   ['source/Session.mc', 'var ids = MenuModel.items(', 'var ids = MenuModel.itemz('],

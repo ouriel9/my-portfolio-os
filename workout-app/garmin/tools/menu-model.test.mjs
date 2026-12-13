@@ -210,6 +210,31 @@ for (const [sel, n, dir, want] of [[0, 5, -1, 0], [0, 5, 1, 1], [4, 5, 1, 4], [4
   const got = M.step(sel, n, dir)
   if (got !== want) failures.push(`step(${sel}, ${n}, ${dir}) = ${got}, want ${want}`)
 }
+// first(): the window of VISIBLE rows keeps the highlight in view, with a row above it and
+// two below while there are more, and stays inside the list.
+const VISIBLE = M.VISIBLE
+checked++
+if (VISIBLE !== 4) failures.push(`VISIBLE is ${VISIBLE}, want 4 (spec §4.1)`)
+for (const [sel, n, want] of [[0, 6, 0], [1, 6, 0], [2, 6, 1], [3, 6, 2], [4, 6, 2], [5, 6, 2], [0, 3, 0], [2, 3, 0], [0, 4, 0], [3, 4, 0], [3, 5, 1], [4, 5, 1], [0, 0, 0]]) {
+  checked++
+  const got = M.first(sel, n)
+  if (got !== want) failures.push(`first(${sel}, ${n}) = ${got}, want ${want}`)
+}
+for (let n = 0; n <= MAX_ROWS; n++) {
+  let sel = 0
+  const walk = (dir) => {
+    for (let k = 0; k < n + 1; k++) {
+      sel = M.step(sel, n, dir)
+      checked++
+      const top = M.first(sel, n)
+      if (top < 0 || top > Math.max(0, n - VISIBLE)) failures.push(`first(${sel}, ${n}) = ${top} leaves the list`)
+      if (n > 0 && (sel < top || sel >= top + VISIBLE)) failures.push(`first(${sel}, ${n}) = ${top} hides the highlight`)
+      if (sel + 2 < n && sel + 2 >= top + VISIBLE) failures.push(`first(${sel}, ${n}) = ${top}: the next two rows are not in view`)
+    }
+  }
+  walk(1)
+  walk(-1)
+}
 
 // ---- The words: at most 8 characters per START label, in both languages ---------------
 const LABEL_IDS = ['StartStart', 'StartDone', 'StartEndSet', 'StartFinish', 'Pause', 'Resume']

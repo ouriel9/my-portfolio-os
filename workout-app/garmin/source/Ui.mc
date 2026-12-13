@@ -770,6 +770,23 @@ module Ui {
         dc.setPenWidth(1);
     }
 
+    // The menu's scroll mark, by UP and DOWN on the left of the bezel: a dim track over 50°
+    // around 9 o'clock and, on it, the part of the list the window shows (its top up).
+    function scrollArc(dc as Graphics.Dc, top as Number, m as Number, n as Number) as Void {
+        var h = dc.getHeight();
+        var pen = maxN(3, h / 100);
+        var rr = h / 2 - maxN(4, h / 70) / 2 - 2;
+        var a0 = 155;
+        var span = 50;
+        dc.setPenWidth(pen);
+        dc.setColor(DIM, Graphics.COLOR_TRANSPARENT);
+        dc.drawArc(dc.getWidth() / 2, h / 2, rr, Graphics.ARC_COUNTER_CLOCKWISE, a0, a0 + span);
+        dc.setColor(INK2, Graphics.COLOR_TRANSPARENT);
+        dc.drawArc(dc.getWidth() / 2, h / 2, rr, Graphics.ARC_COUNTER_CLOCKWISE,
+            a0 + span * top / n, a0 + span * (top + m) / n);
+        dc.setPenWidth(1);
+    }
+
     // The bezel glyph box size (↶ at BACK, ▶| at DOWN) and its centre radius: inside the ring
     // on a ring screen.
     function glyphG(dc as Graphics.Dc) as Number {
