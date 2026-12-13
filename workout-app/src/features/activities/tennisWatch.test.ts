@@ -285,6 +285,21 @@ describe('upsert of a watch summary (§5.6)', () => {
 
 /* ───────────────────────── FIT parts ───────────────────────── */
 
+describe('the summary as the watch sends it (garmin/tools/tennis-run.test.mjs)', () => {
+  it('with its run’s ws and t0: one activity; its Health Connect record and a resend from a later run add none', async () => {
+    const d = await fresh()
+    const sent = { ...summary(), ws: 1765432000, t0: 123456 }
+    const r = await sync(d, sent)
+    expect(r.acks).toEqual([[MID, 1]])
+    expect(await applyCandidates([hc('r1', A * S, B * S)], { d, now: NOW })).toMatchObject({ merged: [MID], added: [] })
+    const again = await sync(d, { ...sent, ws: 1765439999, t0: 999 })
+    expect(again.acks).toEqual([[MID, 1]])
+    const rows = (await d.activities.toArray()).filter((x) => x.type === 'tennis')
+    expect(rows.map((x) => x.id)).toEqual([MID])
+    expect(rows[0]).toMatchObject({ durationSec: 5680, source: 'watch', tennis: { score: '6-4 3-6 10-8', points: [78, 65] } })
+  })
+})
+
 describe('the FIT file of a match (Spotter developer fields)', () => {
   it('part 1 alone → an unfinished score; part 2 → the final score; then the summary → from "summary"', async () => {
     const d = await fresh()

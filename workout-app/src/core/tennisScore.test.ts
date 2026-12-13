@@ -67,6 +67,13 @@ describe('the summary', () => {
     expect(t).toMatchObject({ result: 'won', score: '6-4 3-6 10-8', points: [78, 65], watch: { mid: 'tw1765432100', v: 1, from: 'summary', parts: [[1765432100, 1765437900, 1, 1]], n: 143 } })
   })
 
+  it('the summary as the watch sends it (its run’s ws, the transmit time t0) parses the same', () => {
+    // garmin/tools/tennis-run.test.mjs: the watch app sends the fixture's summary plus ws and t0.
+    const sent = { ...golden.summary, ws: 1765432000, t0: 123456 }
+    expect(parseSummary(sent)).toEqual(parseSummary(golden.summary))
+    expect(parseSummary(JSON.stringify(sent))).toEqual(parseSummary(golden.summary))
+  })
+
   it('the golden log holds as many points as the points won', () => {
     expect(golden.log.filter((c) => c === 0).length).toBe(golden.summary.pw && (golden.summary.pw as number[])[0])
     expect(golden.log.filter((c) => c === 1).length).toBe((golden.summary.pw as number[])[1])

@@ -10,7 +10,7 @@
  *
  * TJ_SHOTS=<dir> also writes the screenshot gallery (he/en × dark/light × 360×640 / 412×915) there.
  */
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import { connect, DAY, installHealthConnect } from './hcStandIn'
 import { expectNoHorizontalScroll, onboard } from './support'
@@ -20,8 +20,8 @@ test.use({ reducedMotion: 'reduce' })
 /* ───────────────────────── the golden match ───────────────────────── */
 
 const at = (rel: string) => new URL(rel, import.meta.url)
-const SHARED = at('../garmin/tools/fixtures/tennis-golden.json')
-const GOLDEN = JSON.parse(readFileSync(existsSync(SHARED) ? SHARED : at('../src/core/__fixtures__/tennis-golden.json'), 'utf8')) as {
+// The one golden fixture (garmin/tools/tennis-run.test.mjs checks the watch sends this summary).
+const GOLDEN = JSON.parse(readFileSync(at('../garmin/tools/fixtures/tennis-golden.json'), 'utf8')) as {
   summary: Record<string, unknown> & { a: number; b: number; ps: number[][]; pz: number[][] }
 }
 

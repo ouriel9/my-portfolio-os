@@ -449,18 +449,17 @@ public class WorkoutWatchTennisTest {
     // ---- the shared golden fixture ---------------------------------------------------------------
 
     /**
-     * The golden fixture's summary: the engine's file (garmin/tools/fixtures) when it carries one,
-     * else the phone's copy (src/core/__fixtures__). Null when neither is found.
+     * The golden fixture's summary (garmin/tools/fixtures/tennis-golden.json, the one fixture every
+     * side reads): garmin/tools/tennis-run.test.mjs plays the golden log through the watch app's
+     * TennisRun, Recorder, Session and Link and checks that the summary it sends is this one, ws and
+     * t0 aside. Null when the file is not found.
      */
     static JSONObject goldenSummary() throws Exception {
-        String[] rels = {"garmin/tools/fixtures/tennis-golden.json", "src/core/__fixtures__/tennis-golden.json"};
-        for (String rel : rels) {
-            for (String base : new String[] {"../..", "../../workout-app", ".", "workout-app"}) {
-                File f = new File(base, rel);
-                if (!f.isFile()) continue;
-                JSONObject root = new JSONObject(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
-                if (root.has("summary")) return root.getJSONObject("summary");
-            }
+        for (String base : new String[] {"../..", "../../workout-app", ".", "workout-app"}) {
+            File f = new File(base, "garmin/tools/fixtures/tennis-golden.json");
+            if (!f.isFile()) continue;
+            JSONObject root = new JSONObject(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
+            if (root.has("summary")) return root.getJSONObject("summary");
         }
         return null;
     }
@@ -500,6 +499,40 @@ public class WorkoutWatchTennisTest {
         for (String k : new String[] {"m", "v", "a", "b", "du", "f", "g", "r", "pw", "pl", "pn", "ps", "pz", "kc", "ha", "hm"}) {
             assertEquals(k, s.get(k).toString(), back.get(k).toString());
         }
+    }
+
+    /**
+     * The summary as the watch sends it (TennisRun.resend puts this run's ws and t0 in) parses as a
+     * match, not as the watch showing the phone workout; a hello marked tn:1 does not count either.
+     */
+    @Test
+    public void theSummaryAsTheWatchSendsItParses() throws Exception {
+        JSONObject s = goldenSummary();
+        assertNotNull("no tennis-golden.json with a summary", s);
+        Map<String, Object> sent = cast(watchValue(s));
+        sent.put("ws", 1765432000);
+        sent.put("t0", 123456);
+        WorkoutWatch.Message msg = WorkoutWatch.parse(sent);
+        assertNotNull(msg);
+        assertTrue(msg.isTennis());
+        assertNull(msg.tennis.bad);
+        assertEquals(Long.valueOf(1765432000L), msg.ws);
+        assertEquals(Long.valueOf(123456L), msg.t0);
+        assertFalse(msg.tennisOnTop);
+        assertFalse(GarminLink.showsWorkout(msg));
+        assertEquals("tw1765432100", msg.tennis.mid);
+
+        Map<String, Object> hello = new HashMap<>();
+        hello.put("t", "hello");
+        hello.put("p", 1);
+        hello.put("ws", 1765432000);
+        hello.put("tn", 1);
+        WorkoutWatch.Message h = WorkoutWatch.parse(hello);
+        assertNotNull(h);
+        assertTrue(h.tennisOnTop);
+        assertFalse(GarminLink.showsWorkout(h));
+        hello.remove("tn");
+        assertTrue(GarminLink.showsWorkout(WorkoutWatch.parse(hello)));
     }
 
     @SuppressWarnings("unchecked")
