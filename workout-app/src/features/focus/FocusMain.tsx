@@ -61,6 +61,8 @@ import { EffortSheet } from './components/EffortSheet'
 import { FocusMenu, JumpSheet, ReplaceSheet } from './components/FocusMenu'
 import { HrChip, KcalChip, WatchStrip, type FocusLive } from './components/GarminChips'
 import { useFocusLive } from './useFocusLive'
+import { useWorkoutEnd } from '@/features/workout/useWorkoutEnd'
+import { EndEstimate } from '@/features/workout/components/EndEstimate'
 import { doneHrFrom } from './watchLive'
 import { CoolDownOffer } from './stretch/CoolDownOffer'
 import { stretchRunStrings } from './stretch/strings'
@@ -109,6 +111,17 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
   const state = c.state!
   const { w, h } = useViewport()
   const narrow = w < NARROW_PX
+
+  /* ── 3.2 (requests §17): the estimated end, from the sets left, this workout's pace and the rests ── */
+  const etaLive = useMemo(
+    () => ({
+      skipped: Object.keys(state.status).filter((id) => state.status[id] === 'skipped'),
+      current: state.cursor.phase === 'working' && state.cursor.setId ? { setId: state.cursor.setId, startedAt: state.cursor.phaseStartedAt } : null,
+      restEndsAt: state.cursor.phase === 'rest' ? (state.cursor.restEndsAt ?? null) : null,
+    }),
+    [state.status, state.cursor],
+  )
+  const endsAt = useWorkoutEnd(session, etaLive)
 
   /* ── the model: the same display state the card and the watch get ── */
   const sp = useMemo(
@@ -380,7 +393,17 @@ export function FocusMain({ session, c }: { session: Session; c: FocusController
     >
       <LiveRegion text={announce} />
       <div ref={topRef} className="shrink-0 pt-safe">
-        <TopBar plan={plan} narrow={narrow} setsDone={p.setsDone} setsTotal={p.setsTotal} live={live} watchChip={shrink >= 6} onMinimise={() => goBack(routes.train)} />
+        <TopBar
+          plan={plan}
+          narrow={narrow}
+          setsDone={p.setsDone}
+          setsTotal={p.setsTotal}
+          endsAt={done ? null : endsAt}
+          shortEnd={w < 380}
+          live={live}
+          watchChip={shrink >= 6}
+          onMinimise={() => goBack(routes.train)}
+        />
         {shrink < 6 && <WatchStrip live={live} />}
         <ProgressTicks plan={plan} state={state} label={`${t.progress}: ${p.setsDone}/${p.setsTotal}`} />
       </div>
@@ -637,6 +660,8 @@ function TopBar({
   narrow,
   setsDone,
   setsTotal,
+  endsAt,
+  shortEnd,
   live,
   watchChip,
   onMinimise,
@@ -645,6 +670,10 @@ function TopBar({
   narrow: boolean
   setsDone: number
   setsTotal: number
+  /** The estimated end (null when there is none to show). */
+  endsAt: number | null
+  /** A tight line: "ends 19:52". */
+  shortEnd: boolean
   live: FocusLive | null
   watchChip: boolean
   onMinimise: () => void
@@ -669,6 +698,14 @@ function TopBar({
           ·
         </span>
         <Num value={`${setsDone}/${setsTotal}`} className="text-ink-2" />
+        {endsAt != null && (
+          <>
+            <span aria-hidden className="text-ink-3">
+              ·
+            </span>
+            <EndEstimate at={endsAt} short={shortEnd} className="shrink-0 text-caption font-normal text-ink-3" />
+          </>
+        )}
       </p>
       {!narrow && <KcalChip live={live} />}
       <HrChip live={live} now={now} />

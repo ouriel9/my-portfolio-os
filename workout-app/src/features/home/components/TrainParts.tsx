@@ -57,6 +57,14 @@ export function DayPlate({ index, label }: { index: number; label: ReactNode }) 
   )
 }
 
+/**
+ * A quiet text action on a group's title line ("Edit today", "Weekly plan ›"): 44 px tall to tap.
+ * On a title line that aligns its items to the bottom, pull it down so its text sits on the title's
+ * line (`-mb-3` beside a ListGroup title).
+ */
+export const titleAction =
+  'inline-flex min-h-11 shrink-0 select-none items-center gap-1 rounded-md px-2 -me-2 text-label text-ink-2 outline-offset-2 transition-colors duration-fast active:bg-press'
+
 /** Icon-only navigation link with the IconButton look (44 px, labelled). */
 export function IconLink({ href, label, icon }: { href: string; label: string; icon: ReactNode }) {
   return (

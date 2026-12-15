@@ -15,6 +15,11 @@
     <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
     <title>Spotter</title>
+    <!-- The page colour before the stylesheet arrives (no white frame at launch). -->
+    <style>
+      html { background: #100e0d; }
+      html[data-theme='light'] { background: #f8f6f5; }
+    </style>
     <script>
       // Set language, direction and colour scheme before first paint (no flash).
       (function () {

@@ -61,6 +61,8 @@ export const planStrings = defineStrings({
     endsAround: 'done around {time}',
     /** During the workout, in the top line. */
     endsEstimate: 'est. finish {time}',
+    /** The same where the line is tight. */
+    endsShort: 'ends {time}',
     endsEstimateLabel: (time: string) => `Estimated finish ${time}`,
 
     /* ── Library ── */
@@ -94,7 +96,8 @@ export const planStrings = defineStrings({
     dayRow: (day: string, what: string) => `${day}: ${what}`,
 
     scopeLabel: 'על מה חל השינוי',
-    scopeWeekly: (weekday: string) => `כל יום ${weekday}`,
+    /** `weekday` is the full name ("יום רביעי"). */
+    scopeWeekly: (weekday: string) => `כל ${weekday}`,
     scopeDate: (date: string) => `רק ב‑${date}`,
     add: 'הוספה',
     moveUp: 'הזזה למעלה',
@@ -126,6 +129,7 @@ export const planStrings = defineStrings({
     weekPlan: 'לוח שבועי',
     endsAround: 'סיום בערך ב‑{time}',
     endsEstimate: 'סיום משוער {time}',
+    endsShort: 'סיום {time}',
     endsEstimateLabel: (time: string) => `סיום משוער ${time}`,
 
     libraryTitle: 'ספרייה',

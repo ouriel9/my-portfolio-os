@@ -279,3 +279,15 @@ export function routineWeekdays(week: readonly WeekPlanDay[] | undefined, routin
     .map((r) => r.weekday)
     .sort((a, b) => a - b)
 }
+
+const LEAD_ORDER: Record<DayItemKind, number> = { lifting: 0, activity: 1, routine: 2 }
+
+/**
+ * The item a day leads with (Today's hero, 3.2): the first open one by weight (a strength workout,
+ * then an activity, then a routine), in plan order within a kind. Null when nothing is left open.
+ */
+export function leadItem<T extends DayItemState>(items: readonly T[]): T | null {
+  let best: T | null = null
+  for (const i of items) if (i.status === 'open' && (!best || LEAD_ORDER[i.kind] < LEAD_ORDER[best.kind])) best = i
+  return best
+}

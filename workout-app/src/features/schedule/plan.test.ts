@@ -20,6 +20,8 @@ import {
   weeklyDay,
   weekSummary,
   routineWeekdays,
+  leadItem,
+  type DayItemState,
   type PlanSource,
 } from './plan'
 import { missedWorkout, nextTrainingDay, scheduleWeek, todayPlan } from './schedule'
@@ -238,5 +240,19 @@ describe('a routine in the week', () => {
     expect(routineWeekdays(week, 'warm')).toEqual([0])
     expect(routineWeekdays(week, 'none')).toEqual([])
     expect(routineWeekdays(undefined, 'cool')).toEqual([])
+  })
+})
+
+describe('what a day leads with', () => {
+  const item = (key: string, kind: DayItemState['kind'], status: DayItemState['status'] = 'open'): DayItemState => ({ key, kind, status })
+  it('a strength workout, then an activity, then a routine; plan order within a kind', () => {
+    expect(leadItem([item('s', 'routine'), item('t', 'activity'), item('L', 'lifting')])?.key).toBe('L')
+    expect(leadItem([item('s', 'routine'), item('t', 'activity'), item('r', 'activity')])?.key).toBe('t')
+    expect(leadItem([item('s', 'routine'), item('c', 'routine')])?.key).toBe('s')
+  })
+  it('only what is still open', () => {
+    expect(leadItem([item('L', 'lifting', 'done'), item('t', 'activity', 'live'), item('s', 'routine')])?.key).toBe('s')
+    expect(leadItem([item('L', 'lifting', 'done')])).toBeNull()
+    expect(leadItem([])).toBeNull()
   })
 })

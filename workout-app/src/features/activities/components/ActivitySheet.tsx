@@ -15,7 +15,6 @@ import { useState } from 'react'
 import { useLocation } from 'wouter'
 import { routes } from '@/app/routes'
 import { useSettings } from '@/app/settings'
-import { startActivity } from '@/core/activities'
 import type { ActivityTypeId, ID } from '@/core/types'
 import { ACTIVITY_CATALOG, ACTIVITY_ORDER } from '@/data/activities'
 import { useL, useStrings } from '@/i18n'
@@ -23,6 +22,7 @@ import { common } from '@/i18n/common'
 import { focusStrings } from '@/features/focus/strings'
 import { tap } from '@/native/haptics'
 import { getWatchMetrics, type OpenWatchStatus } from '@/native/watchMetrics'
+import { useStartNow } from '../useStartNow'
 import { cn } from '@/ui/cn'
 import { Button } from '@/ui/Button'
 import { PersonSimpleTaiChiIcon, RepeatIcon, TimerIcon, WatchIcon } from '@/ui/icons'
@@ -32,7 +32,7 @@ import { Sheet } from '@/ui/Sheet'
 import { toast, toastError } from '@/ui/Toaster'
 import { useLiveActivity, useRecentActivities } from '../hooks'
 import { activityIcon } from '../icons'
-import { lastRepeatable, lastTennisChoice, recentOtherLabels } from '../lib/recent'
+import { lastRepeatable, recentOtherLabels } from '../lib/recent'
 import { loadSheetMode, saveSheetMode, type SheetMode } from '../lib/sheetMode'
 import { activityChoiceNames, activityTitle } from '../lib/stats'
 import { setPendingLabel, setPendingRepeat } from '../pending'
@@ -48,6 +48,7 @@ export function ActivitySheet({
   onOpenChange,
   step: initialStep = 'menu',
   sessionId,
+  startSource,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -55,6 +56,8 @@ export function ActivitySheet({
   step?: ActivitySheetStep
   /** "Add cardio": the live lifting session the entry is linked to. */
   sessionId?: ID
+  /** 3.2: Start of a planned activity on Today: the sheet opens on where it is recorded. */
+  startSource?: { type: ActivityTypeId; label?: string }
 }) {
   const t = useStrings(activityStrings)
   const { locale } = useL()
@@ -66,22 +69,26 @@ export function ActivitySheet({
   const [chosen, setChosen] = useState<SheetMode>(openMode)
   // Read again on every open: Train mounts two of these sheets ("+" and "Log activity"), and a mode
   // picked in one must be the one the other opens on.
+  // The Start step's "where is it recorded" (a type the watch records).
+  const [source, setSource] = useState<{ type: ActivityTypeId; label?: string } | null>(startSource ?? null)
   const [wasOpen, setWasOpen] = useState(open)
   if (wasOpen !== open) {
     setWasOpen(open)
-    if (open) setChosen(openMode())
+    if (open) {
+      setChosen(openMode())
+      if (startSource) setSource(startSource)
+    }
   }
   // One live activity at a time: while one runs, the sheet logs (its row opens the live one).
   const mode: SheetMode = cardio || live ? 'log' : chosen
   const step = cardio ? 'cardio' : mode
   const [busy, setBusy] = useState(false)
   // v3 (V3-WORKOUT-UX §4.16): Start, for a type Health Connect imports: watch only (the default) or also the phone.
-  const { healthConnectImport: hc, garminEnabled } = useSettings()
-  const [source, setSource] = useState<{ type: ActivityTypeId; label?: string } | null>(null)
+  const { healthConnectImport: hc } = useSettings()
   // Tennis on the watch: Spotter's watch app keeps the score (only with the Garmin companion on).
   const fs = useStrings(focusStrings)
   const c = useStrings(common)
-  const garmin = garminEnabled && getWatchMetrics().available
+  const { needsSource, start: startNow, garmin } = useStartNow()
   const [steps, setSteps] = useState<{ status: OpenWatchStatus | null } | null>(null)
   const hcAuto = (type: ActivityTypeId) => hc.enabled && hc.auto.includes(type)
   const openSpotter = () => {
@@ -96,19 +103,13 @@ export function ActivitySheet({
     tap()
     if (step === 'start') {
       if (busy) return
-      if (!phone && (hcAuto(type) || (type === 'tennis' && garmin))) {
+      if (!phone && needsSource(type)) {
         setSource({ type, ...(label ? { label } : {}) })
         return
       }
       setBusy(true)
       try {
-        const tennis = type === 'tennis' ? lastTennisChoice(recent ?? []) : null
-        await startActivity({
-          type,
-          ...(label ? { label } : {}),
-          ...(tennis?.variant ? { variant: tennis.variant } : {}),
-          ...(tennis?.mode ? { mode: tennis.mode } : {}),
-        })
+        await startNow(type, label)
         onOpenChange(false)
         navigate(routes.activityLive)
       } catch {

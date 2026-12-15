@@ -1,27 +1,31 @@
 /**
- * Train tab (route "/") — rotation first. The screen title IS the next workout
- * (big plate letter, focus, when it was last done), followed by what it
- * contains, one primary "Start workout A" in the thumb zone and a quiet
- * "Pick another workout" beside "Log activity". A stretch routine planned for today sits right
- * under Start as one compact row (V3-WORKOUT-UX §3.16). While a session runs, the same hero becomes
- * "Resume" with elapsed time and set progress. Below: this week (inline, no tiles), stretching and
- * the active program. The header keeps "+" and Settings (Tools is in Settings).
+ * Today tab (route "/"; 3.2, requests §0 and §2: "what do I do today?"). The screen leads with the
+ * one thing that matters most today: the strength workout (big plate letter, focus, when it was
+ * last done, about how long and when it would end), what it contains and one primary "Start
+ * workout A" in the thumb zone, with a quiet "Pick another workout" under it. On a day without a
+ * workout left, a planned activity or routine leads instead, with its own primary action.
+ * Everything else planned for today follows in plan order, each with its own action
+ * (`TodayList`, "Edit today"). While a session runs, the hero becomes "Resume" with elapsed time
+ * and set progress. Below: this week with the row into the weekly plan. The header keeps "+"
+ * (log or start anything not planned) and Settings; the program, stretching and the tools live in
+ * the Library.
  */
-import { useCallback, useMemo, useState, type ComponentProps, type ReactNode } from 'react'
-import { useLocation } from 'wouter'
+import { useCallback, useEffect, useMemo, useState, type ComponentProps, type ReactNode } from 'react'
+import { Link, useLocation } from 'wouter'
 import { dayKey, weekStreak } from '@/core/dates'
 import { startSession } from '@/core/repo'
-import type { Program, ProgramWorkout, Session } from '@/core/types'
+import type { ActivityTypeId, Program, ProgramWorkout, Session, WeekdayIndex } from '@/core/types'
 import { useSettings } from '@/app/settings'
 import { useLatestBodyweight } from '@/app/hooks'
 import { routes } from '@/app/routes'
+import { markFirstScreenReady } from '@/app/launch'
 import { liveWorkoutRouteNow, useLiveWorkoutRoute } from '@/app/liveRoute'
 import { useExerciseLookup } from '@/data/library'
 import { fmtDate, useL, useStrings } from '@/i18n'
 import { common } from '@/i18n/common'
 import { select, tap } from '@/native/haptics'
-import { Button, EmptyState, IconButton, ListGroup, ListRow, Num, PageHeader, Skeleton, SkeletonGroup, SkeletonRow, toastError } from '@/ui'
-import { BarbellIcon, CheckIcon, GearIcon, MoonIcon, PlusIcon, SwapIcon, XIcon } from '@/ui/icons'
+import { Button, EmptyState, IconButton, Num, PageHeader, Skeleton, SkeletonGroup, SkeletonRow, toastError } from '@/ui'
+import { BarbellIcon, CheckIcon, ForwardIcon, GearIcon, MoonIcon, PersonSimpleTaiChiIcon, PlayIcon, PlusIcon, SwapIcon, XIcon } from '@/ui/icons'
 import { cn } from '@/ui/cn'
 import { useUnits } from '@/ui/units'
 import { BidiText } from '@/features/exercises/components/BidiText'
@@ -30,16 +34,27 @@ import { localizedFocus } from '@/features/history/lib/focus'
 import { MetaLine } from '@/features/progress/components/MetaLine'
 import { Interp } from '@/features/programs/components/Interp'
 import { NewProgramSheet } from '@/features/programs/components/NewProgramSheet'
-import { isShortName, letterFor, plateLabel, splitLabel } from '@/features/programs/model'
+import { isShortName, letterFor, plateLabel } from '@/features/programs/model'
 import { programStrings } from '@/features/programs/strings'
 import { ScheduleStrip } from '@/features/schedule/components/ScheduleStrip'
 import { dismissMissed, useMissedDismissed } from '@/features/schedule/dismiss'
 import { whenPhrase } from '@/features/schedule/format'
-import { activityClause, isWeekdays, scheduleWeek, weekProgress, type ScheduledDay, type ScheduleDay } from '@/features/schedule/schedule'
+import { activityClause, dayItemStates, isWeekdays, scheduleWeek, weekdayOf, weekProgress, type ScheduledDay, type ScheduleDay } from '@/features/schedule/schedule'
+import { leadItem, type DayItemState } from '@/features/schedule/plan'
+import { planStrings } from '@/features/schedule/planStrings'
+import { usePlanItemName } from '@/features/schedule/components/PlanItemParts'
 import { scheduleStrings } from '@/features/schedule/strings'
 import { useDayKey } from '@/features/schedule/useDayKey'
-import { StretchTrainSection, TodayStretch } from '@/features/stretching/components/StretchTrainSection'
 import { ActivityClause } from '@/features/activities/components/ActivityMarks'
+import { activityIcon } from '@/features/activities/icons'
+import { setPendingLabel, setPendingRepeat } from '@/features/activities/pending'
+import { useStartNow } from '@/features/activities/useStartNow'
+import { useStartStretch } from '@/features/stretching/useStartStretch'
+import { dominantSide } from '@/features/stretching/lib/expand'
+import { routineMeta } from '@/features/stretching/lib/model'
+import { stretchStrings } from '@/features/stretching/strings'
+import { plannedEnd } from '@/core/endEstimate'
+import { useNow } from '@/features/workout/hooks'
 import { ActivitySheet } from '@/features/activities/components/ActivitySheet'
 import { LiveActivityCard } from '@/features/activities/components/LiveActivity'
 import { TrainEffortPrompt } from '@/features/imports/components/EffortPrompt'
@@ -57,8 +72,10 @@ import {
   SessionExerciseList,
   StickyAction,
   useLastDoneLabel,
+  titleAction,
   WeekStrip,
 } from './components/TrainParts'
+import { TodayList } from './components/TodayList'
 import { setNextOverride, useNextOverride } from './nextOverride'
 import { homeStrings } from './strings'
 import {
@@ -77,6 +94,10 @@ export default function TrainPage() {
   // Today's date as state: the screen moves on at midnight and when the app comes back.
   const day = useDayKey()
   const snap = useTrainSnapshot(day)
+  // The launch splash leaves once this screen has its content (app/launch).
+  useEffect(() => {
+    if (snap) markFirstScreenReady()
+  }, [snap])
   if (!snap) return <TrainSkeleton />
   if (snap.active) return <ActiveHero snap={snap} session={snap.active} />
   if (!snap.program) return <NoProgram />
@@ -157,7 +178,6 @@ function NoWorkouts({ program }: { program: Program }) {
           {t.editProgram}
         </Button>
       </StickyAction>
-      <ProgramSection program={program} />
     </>
   )
 }
@@ -208,6 +228,7 @@ function WorkoutHero({
   const t = useStrings(homeStrings)
   const p = useStrings(programStrings)
   const c = useStrings(common)
+  const pt = useStrings(planStrings)
   const [, navigate] = useLocation()
   const lookup = useExerciseLookup()
   const lastDone = useLastDoneLabel()
@@ -237,6 +258,7 @@ function WorkoutHero({
   const heading = p.workout(workout.name)
   const info = snap.byWorkout[workout.id]
   const minutes = typicalMinutes(info?.durations ?? [])
+  const endsAt = useEndsAround(minutes)
   const kcal = typicalKcal ?? null
   // Waits for the suggestions (loads) so the note never flips from one count to another.
   const welcome = loads ? breakNote(snap.lastFinishedAt, Object.values(suggestions)) : null
@@ -266,6 +288,12 @@ function WorkoutHero({
               minutes != null && (
                 <span key="min">
                   <Interp text={t.aboutMinutes} values={{ n: <Num value={minutes} unit={c.min} /> }} />
+                </span>
+              ),
+              // 3.2 (requests §17): when it would end if started now; moves with the minute.
+              endsAt && (
+                <span key="end" data-testid="ends-around">
+                  <Interp text={pt.endsAround} values={{ time: <Num value={endsAt} /> }} />
                 </span>
               ),
               kcal != null && (
@@ -333,19 +361,16 @@ function WorkoutHero({
           </StickyAction>
         </>
       )}
-      <TodayStretch routines={snap.routines} sessions={snap.recent} plan={snap.plan} className="mt-2" />
-      <div className="mt-1 flex flex-wrap justify-center gap-x-1 px-4">
-        {program.workouts.length > 1 && (
+      {program.workouts.length > 1 && (
+        <div className="mt-1 flex justify-center px-4">
           <Button variant="ghost" icon={<SwapIcon />} onClick={() => setPickOpen(true)}>
             {t.pickAnother}
           </Button>
-        )}
-        <LogActivityButton variant="ghost" />
-      </div>
+        </div>
+      )}
+      <TodayRest snap={snap} without={(i) => i.kind === 'lifting'} title={pt.alsoToday} className="mt-6" />
 
       {after}
-      <StretchTrainSection routines={snap.routines} sessions={snap.recent} plan={snap.plan} />
-      <ProgramSection program={program} />
 
       <PickWorkoutSheet
         {...pick}
@@ -477,6 +502,7 @@ function DayOffHero({
   const s = useStrings(scheduleStrings)
   const p = useStrings(programStrings)
   const t = useStrings(homeStrings)
+  const pt = useStrings(planStrings)
   const { locale } = useL()
   const [, navigate] = useLocation()
   const lookup = useExerciseLookup()
@@ -489,15 +515,21 @@ function DayOffHero({
   const trainedIndex = done ? program.workouts.findIndex((w) => w.id === snap.recent.find((x) => x.endedAt != null && x.programId === program.id && dayKey(x.startedAt) === dayKey(Date.now()))?.workoutId) : -1
 
   const nextLine = workout && next ? s.next(workout.name.trim(), whenPhrase(next.daysAway, next.weekday, locale, s)) : undefined
+  const items = useTodayItems(snap)
+  const lead = leadItem(items)
+  // Everything planned today is done (and there was more than the workout): say so.
+  const allDone = !lead && items.length > 0 && items.every((i) => i.status === 'done') && items.some((i) => i.kind !== 'lifting')
+
+  if (lead) return <PlannedHero snap={snap} program={program} lead={lead} items={items} strip={strip} prompt={prompt} nextLine={nextLine} planned={planned} />
 
   return (
     <>
       <PageHeader
-        title={done ? s.doneTitle : s.restTitle}
+        title={allDone ? pt.allDoneTitle : done ? s.doneTitle : s.restTitle}
         leading={
           <DayPlate
             index={done ? trainedIndex : -1}
-            label={done ? <CheckIcon size={28} weight="bold" /> : <MoonIcon size={28} weight="bold" />}
+            label={done || allDone ? <CheckIcon size={28} weight="bold" /> : <MoonIcon size={28} weight="bold" />}
           />
         }
         subtitle={nextLine}
@@ -506,10 +538,7 @@ function DayOffHero({
       <LiveSlot snap={snap} />
       {strip}
       {prompt}
-      <TodayStretch routines={snap.routines} sessions={snap.recent} plan={snap.plan} className="mt-4" />
-      <div className="mt-4 px-4">
-        <LogActivityButton />
-      </div>
+      <TodayRest snap={snap} title={pt.plannedToday} className="mt-6" />
       {workout ? (
         <>
           {workout.exercises.length > 0 && (
@@ -543,8 +572,6 @@ function DayOffHero({
           </Button>
         </div>
       )}
-      <StretchTrainSection routines={snap.routines} sessions={snap.recent} plan={snap.plan} />
-      <ProgramSection program={program} />
       {/* Done today: any pick (today's own workout too) becomes a second workout for today. */}
       <PickWorkoutSheet
         open={pickOpen}
@@ -634,9 +661,10 @@ function WeekStripSection({ days, program, className }: { days: ScheduleDay[]; p
   return (
     <section aria-label={s.section} className={cn('mt-4 px-4', className)}>
       <ScheduleStrip days={days} program={program} />
+      <div className="mt-1 flex items-center justify-between gap-2">
       {/* No training day: nothing to count ("0/0" says nothing). */}
-      {planned > 0 && (
-        <p className="mt-2 text-caption text-ink-2">
+      {planned > 0 ? (
+        <p className="min-w-0 text-caption text-ink-2">
           <MetaLine>
             {[
               <span key="n">
@@ -654,25 +682,12 @@ function WeekStripSection({ days, program, className }: { days: ScheduleDay[]; p
             ].filter(Boolean)}
           </MetaLine>
         </p>
+      ) : (
+        <span />
       )}
+      <WeekPlanLink />
+      </div>
     </section>
-  )
-}
-
-/**
- * v3 (§10.1 row 8): "Log an activity" in the body of Train (V3-WORKOUT-UX §3.16): beside "Pick
- * another workout", and on a rest day (or once today's workout is done). The sheet opens on Log.
- */
-function LogActivityButton({ variant = 'secondary' }: { variant?: 'secondary' | 'ghost' }) {
-  const a = useStrings(activityStrings)
-  const [open, setOpen] = useState(false)
-  return (
-    <>
-      <Button variant={variant} icon={<PlusIcon />} onClick={() => setOpen(true)}>
-        {a.logAnActivity}
-      </Button>
-      <ActivitySheet open={open} onOpenChange={setOpen} step="log" />
-    </>
   )
 }
 
@@ -681,8 +696,8 @@ function LogActivityButton({ variant = 'secondary' }: { variant?: 'secondary' | 
 function ActiveHero({ snap, session }: { snap: TrainSnapshot; session: Session }) {
   const liveRoute = useLiveWorkoutRoute()
   const t = useStrings(homeStrings)
+  const pt = useStrings(planStrings)
   const p = useStrings(programStrings)
-  const c = useStrings(common)
   const { text, locale } = useL()
   const [, navigate] = useLocation()
   const lookup = useExerciseLookup()
@@ -690,7 +705,7 @@ function ActiveHero({ snap, session }: { snap: TrainSnapshot; session: Session }
   const program = snap.program && snap.program.id === session.programId ? snap.program : null
   const index = program ? program.workouts.findIndex((w) => w.id === session.workoutId) : -1
   const title = session.title.trim()
-  const heading = title ? p.workout(title) : c.nav.train
+  const heading = title ? p.workout(title) : t.workoutGeneric
   const label = isShortName(title) ? title : index >= 0 ? letterFor(index) : <BarbellIcon size={28} weight="bold" />
   const done = snap.progress?.done ?? 0
   const total = snap.progress?.total ?? 0
@@ -752,9 +767,8 @@ function ActiveHero({ snap, session }: { snap: TrainSnapshot; session: Session }
         </Button>
       </StickyAction>
 
+      <TodayRest snap={snap} without={(i) => i.kind === 'lifting' || i.doneId === session.id} title={pt.alsoToday} busy className="mt-6" />
       <WeekSection snap={snap} program={snap.program} />
-      <StretchTrainSection routines={snap.routines} sessions={snap.recent} plan={snap.plan} busy />
-      {snap.program && <ProgramSection program={snap.program} />}
     </>
   )
 }
@@ -790,9 +804,12 @@ function WeekSection({ snap, program }: { snap: TrainSnapshot; program: Program 
     // Same heading role as the Program group below (the ListGroup label): both are quiet
     // context under the hero, so neither competes with the next workout's title.
     <section aria-labelledby="train-week" className="mt-6 px-4">
-      <h2 id="train-week" className="mb-2 flex min-h-11 items-end pb-1 text-label text-ink-2">
-        {t.thisWeek}
-      </h2>
+      <div className="mb-2 flex min-h-11 items-end justify-between gap-2">
+        <h2 id="train-week" className="pb-1 text-label text-ink-2">
+          {t.thisWeek}
+        </h2>
+        <WeekPlanLink className="-mb-2" />
+      </div>
       <WeekStrip days={week} program={program} />
       <p className="mt-3 text-body text-ink-2">
         <MetaLine>
@@ -808,24 +825,183 @@ function WeekSection({ snap, program }: { snap: TrainSnapshot; program: Program 
   )
 }
 
-function ProgramSection({ program }: { program: Program }) {
+/* ───────────────────────── Today's plan ───────────────────────── */
+
+/** Today's planned items with their status (what was done closes them; 3.2, requests §6). */
+function useTodayItems(snap: TrainSnapshot): DayItemState[] {
+  const day = dayKey(Date.now())
+  return useMemo(
+    () => dayItemStates(snap.program, day, weekdayOf(Date.now()) as WeekdayIndex, snap.plan, snap.recent, snap.activities),
+    [snap.program, snap.plan, snap.recent, snap.activities, day],
+  )
+}
+
+/** The rest of today's plan under the hero ("Also today"), or the whole day on its own. Nothing planned: nothing. */
+function TodayRest({
+  snap,
+  without,
+  title,
+  busy,
+  className,
+}: {
+  snap: TrainSnapshot
+  /** What the hero already shows. */
+  without?: (item: DayItemState) => boolean
+  title: string
+  busy?: boolean
+  className?: string
+}) {
+  const all = useTodayItems(snap)
+  const items = without ? all.filter((i) => !without(i)) : all
+  if (!items.length) return null
+  return <TodayList items={items} program={snap.program} routines={snap.routines} plan={snap.plan} title={title} busy={busy} className={className} />
+}
+
+/** "done around 19:45": now plus the typical length, as a clock time that moves with the minute. */
+function useEndsAround(minutes: number | null): string | null {
+  const { locale } = useL()
+  const now = useNow(60_000, minutes != null)
+  const end = plannedEnd(now, minutes)
+  return end == null ? null : fmtDate(end, locale, { hour: '2-digit', minute: '2-digit' })
+}
+
+/**
+ * No strength workout left today but an activity or a routine is planned: it leads, with its own
+ * primary action ("Log tennis", "Start <routine>"); the rest of today follows. "Pick another
+ * workout" still trains on the day (it becomes today's workout).
+ */
+function PlannedHero({
+  snap,
+  program,
+  lead,
+  items,
+  strip,
+  prompt,
+  nextLine,
+  planned,
+}: {
+  snap: TrainSnapshot
+  program: Program
+  lead: DayItemState
+  items: readonly DayItemState[]
+  strip: ReactNode
+  prompt: ReactNode
+  nextLine: string | undefined
+  planned: ProgramWorkout | null
+}) {
+  const s = useStrings(scheduleStrings)
   const t = useStrings(homeStrings)
-  const p = useStrings(programStrings)
-  const exercises = program.workouts.reduce((n, w) => n + w.exercises.length, 0)
+  const pt = useStrings(planStrings)
+  const st = useStrings(stretchStrings)
+  const a = useStrings(activityStrings)
+  const settings = useSettings()
+  const [, navigate] = useLocation()
+  const nameOf = usePlanItemName(program, snap.routines)
+  const name = nameOf(lead)
+  const [pickOpen, setPickOpen] = useState(false)
+  const [sourceOpen, setSourceOpen] = useState(false)
+  const [starting, setStarting] = useState(false)
+  const stretch = useStartStretch()
+  const { needsSource, start } = useStartNow()
+  const routine = lead.kind === 'routine' ? snap.routines.find((r) => r.id === lead.routineId) : undefined
+  const minutes = routine ? routineMeta(routine, dominantSide(settings.dominantHand), settings.stretchSleeper).min : null
+  const type = (lead.type ?? 'other') as ActivityTypeId
+  const Icon = lead.kind === 'routine' ? PersonSimpleTaiChiIcon : activityIcon(type)
+
+  const log = () => {
+    tap()
+    setPendingLabel(lead.label ?? null)
+    setPendingRepeat(null)
+    navigate(routes.activityNew(type))
+  }
+  const startNow = async () => {
+    tap()
+    if (needsSource(type)) return setSourceOpen(true)
+    setStarting(true)
+    try {
+      await start(type, lead.label)
+      navigate(routes.activityLive)
+    } catch {
+      toastError(a.startError)
+      setStarting(false)
+    }
+  }
+
   return (
-    <ListGroup title={t.program} className="mt-6">
-      <ListRow
-        label={program.name}
-        description={
-          <Interp
-            text={p.programMeta(exercises)}
-            values={{ split: <Num value={splitLabel(program.workouts)} />, n: <Num value={exercises} /> }}
-          />
+    <>
+      <PageHeader
+        title={name}
+        leading={<DayPlate index={-1} label={<Icon size={28} weight="bold" />} />}
+        subtitle={
+          <MetaLine>
+            {[
+              <span key="p">{pt.plannedToday}</span>,
+              minutes != null && (
+                <span key="m">
+                  <Interp text={st.min} values={{ n: <Num value={minutes} /> }} />
+                </span>
+              ),
+            ].filter(Boolean)}
+          </MetaLine>
         }
-        detail={t.allPrograms}
-        href={routes.programs}
+        actions={<HeaderActions />}
       />
-    </ListGroup>
+      {nextLine && <p className="-mt-2 px-4 text-caption text-ink-2">{nextLine}</p>}
+      <LiveSlot snap={snap} />
+      {strip}
+      {prompt}
+      <TodayRest snap={snap} without={(i) => i.key === lead.key} title={pt.alsoToday} className="mt-6" />
+      <div className="flex-1" />
+      <StickyAction>
+        {lead.kind === 'routine' ? (
+          <Button size="lg" block icon={<PlayIcon weight="fill" />} loading={stretch.starting} onClick={() => routine && stretch.start(routine.id)}>
+            {pt.startNamed(name)}
+          </Button>
+        ) : (
+          <Button size="lg" block onClick={log}>
+            {pt.logNamed(name)}
+          </Button>
+        )}
+      </StickyAction>
+      <div className="mt-1 flex flex-wrap justify-center gap-x-1 px-4">
+        {lead.kind === 'activity' && !snap.live && (
+          <Button variant="ghost" icon={<PlayIcon weight="fill" />} loading={starting} onClick={() => void startNow()}>
+            {pt.startNow}
+          </Button>
+        )}
+        {program.workouts.length > 0 && (
+          <Button variant="ghost" icon={<SwapIcon />} onClick={() => setPickOpen(true)}>
+            {t.pickAnother}
+          </Button>
+        )}
+      </div>
+      {stretch.sheet}
+      {lead.kind === 'activity' && (
+        <ActivitySheet open={sourceOpen} onOpenChange={setSourceOpen} step="start" startSource={{ type, ...(lead.label ? { label: lead.label } : {}) }} />
+      )}
+      <PickWorkoutSheet
+        open={pickOpen}
+        onOpenChange={setPickOpen}
+        program={program}
+        current={null}
+        rotation={items.some((i) => i.kind === 'lifting' && i.status === 'done') ? null : planned}
+        defaultLabel={planned ? s.plannedToday : undefined}
+        description={planned ? s.pickDescriptionDays : s.pickDescriptionRest}
+        rest={{ label: s.restDay }}
+        lastDoneOf={(wid) => snap.byWorkout[wid]?.lastEndedAt ?? null}
+      />
+    </>
+  )
+}
+
+/** The row into the weekly plan (Today's week shortcut; the plan's home is the Library). */
+function WeekPlanLink({ className }: { className?: string }) {
+  const pt = useStrings(planStrings)
+  return (
+    <Link href={routes.schedule} className={cn(titleAction, className)}>
+      {pt.weekPlan}
+      <ForwardIcon aria-hidden size={16} className="shrink-0" />
+    </Link>
   )
 }
 
@@ -852,7 +1028,8 @@ function NoProgram() {
 
 function TrainSkeleton() {
   return (
-    <div className="pt-safe">
+    // Shown only when loading takes a moment: a fast open goes straight to the content.
+    <div className="pt-safe" style={{ animation: 'skeleton-late 160ms ease-out 250ms both' }}>
       <div className="h-12" />
       <SkeletonGroup>
         <div className="flex items-center gap-3 px-4 pb-4 pt-1">

@@ -35,11 +35,12 @@ export function LibraryHome({ program }: { program: Program | null }) {
             program ? (
               <MetaLine>
                 {[
-                  <bdi key="n">{program.name}</bdi>,
+                  // The default program is called "My program": its name would only repeat the label.
+                  program.name.trim() !== t.myProgram && <bdi key="n">{program.name}</bdi>,
                   <span key="m">
                     <Interp text={p.programMeta(exercises)} values={{ split: <Num value={splitLabel(program.workouts)} />, n: <Num value={exercises} /> }} />
                   </span>,
-                ]}
+                ].filter(Boolean)}
               </MetaLine>
             ) : (
               t.chooseProgram

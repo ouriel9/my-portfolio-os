@@ -13,6 +13,8 @@
  *
  * UX_TOUR_ONLY=<regex> runs only the steps whose name matches (onboarding and seeding still run, unshot):
  *   UX_TOUR_ONLY='^exercise' UX_TOUR=/tmp/tour … (the exercise page: closed, two sections open, old tab URLs)
+ * UX_TOUR_SCHEME=light shoots the light theme (dark by default); UX_TOUR_WIDTH=360 shoots the whole
+ * tour at 360 × 780 (the phone-390 project, resized).
  */
 import { appendFileSync, mkdirSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
@@ -20,10 +22,12 @@ import { expect, test, type Page } from '@playwright/test'
 const DIR = process.env.UX_TOUR
 const ONLY = process.env.UX_TOUR_ONLY ? new RegExp(process.env.UX_TOUR_ONLY) : null
 const SMALL = { width: 360, height: 780 }
+const BASE = process.env.UX_TOUR_WIDTH === '360' ? SMALL : { width: 390, height: 844 }
 
 test.use({
   reducedMotion: 'reduce',
-  colorScheme: 'dark',
+  colorScheme: process.env.UX_TOUR_SCHEME === 'light' ? 'light' : 'dark',
+  viewport: BASE,
   actionTimeout: 8_000,
   navigationTimeout: 15_000,
 })
@@ -68,7 +72,7 @@ type Seeded = {
  * Writes the history straight into IndexedDB (the app's own tables, see src/core/types.ts):
  * lifting sessions on alternating A/B days over five weeks with weights rising weekly (so the
  * last sessions are PRs), a stretch session, tennis matches, a run and a treadmill run, a few
- * bodyweights, and today in the weekly stretch routine's days.
+ * bodyweights, and today's weekly plan: tennis and the weekly stretch routine.
  */
 async function seed(page: Page, baseKg: Record<string, number | null>): Promise<Seeded> {
   return page.evaluate(
@@ -330,15 +334,19 @@ async function seed(page: Page, baseKg: Record<string, number | null>): Promise<
                 kg: 83 - i * 0.6,
                 createdAt: now,
               }))
-              const wr = idb.transaction(['sessions', 'sets', 'activities', 'bodyweights', 'routines'], 'readwrite')
+              const wr = idb.transaction(['sessions', 'sets', 'activities', 'bodyweights', 'weekPlan'], 'readwrite')
               for (const s of sessions) wr.objectStore('sessions').put(s)
               for (const s of sets) wr.objectStore('sets').put(s)
               for (const a of activities) wr.objectStore('activities').put(a)
               for (const b of bodyweights) wr.objectStore('bodyweights').put(b)
-              // The weekly stretch is planned for today, so Train offers it.
-              wr.objectStore('routines').put({
-                ...weekly,
-                days: [new Date().getDay()],
+              // Tennis and the weekly stretch are planned for today, so Today lists them.
+              wr.objectStore('weekPlan').put({
+                weekday: new Date().getDay(),
+                items: [
+                  { id: rid(), kind: 'activity', type: 'tennis' },
+                  { id: rid(), kind: 'routine', routineId: weekly.id },
+                ],
+                updatedAt: now,
               })
               wr.onerror = () => reject(wr.error)
               wr.oncomplete = () => {
@@ -491,7 +499,7 @@ function tour(page: Page, project: string) {
       await fn()
       await shot(`360-${name}`)
     } finally {
-      await page.setViewportSize({ width: 390, height: 844 })
+      await page.setViewportSize(BASE)
     }
   }
   return { shot, step, go, small, log }
@@ -698,6 +706,65 @@ test.describe('UX tour', () => {
       await shot('workout-editor', { bottom: true })
     })
 
+    /* The weekly plan (3.2). */
+    await step('schedule', async () => {
+      await go('/schedule')
+      await shot('schedule', { bottom: true })
+      await small('schedule', () => go('/schedule'))
+      await go('/schedule')
+      await page.getByTestId('week-plan').locator('li[aria-current="date"] button').click()
+      await page.waitForTimeout(500)
+      await shot('schedule-day-sheet')
+      await page.getByRole('dialog').getByRole('button', { name: /^רק ב/ }).click()
+      await page.waitForTimeout(300)
+      await shot('schedule-day-sheet-date')
+      await page.getByRole('dialog').getByRole('button', { name: 'הוספה', exact: true }).click()
+      await page.waitForTimeout(400)
+      await shot('schedule-add-picker', { bottom: true })
+    })
+
+    /* Today on fixed days (3.2): a workout day with the rest of today, then a rest day that leads with tennis. */
+    await step('today fixed', async () => {
+      const setDays = (mode: 'weekdays' | 'rotation', todayWorkout: boolean) =>
+        page.evaluate(
+          ([pid, wids, mode, todayWorkout]) =>
+            new Promise<void>((resolve, reject) => {
+              const open = indexedDB.open('forma')
+              open.onerror = () => reject(open.error)
+              open.onsuccess = () => {
+                const idb = open.result
+                const tx = idb.transaction(['programs'], 'readwrite')
+                const store = tx.objectStore('programs')
+                store.get(pid).onsuccess = (e) => {
+                  const p = (e.target as IDBRequest).result
+                  const today = new Date().getDay()
+                  // A on today and two days on, B the day after; today a rest day when asked.
+                  const days = Array.from({ length: 7 }, (_, d) => ((d - today + 7) % 7 === 0 ? (todayWorkout ? wids[0] : null) : (d - today + 7) % 7 === 1 ? wids[1] : (d - today + 7) % 7 === 3 ? wids[0] : null))
+                  store.put({ ...p, schedule: mode === 'weekdays' ? { mode, days } : { mode } })
+                }
+                tx.oncomplete = () => {
+                  idb.close()
+                  resolve()
+                }
+                tx.onerror = () => reject(tx.error)
+              }
+            }),
+          [s.pid, s.wids, mode, todayWorkout] as const,
+        )
+      await setDays('weekdays', true)
+      await page.reload()
+      await go('/')
+      await shot('today-fixed', { bottom: true })
+      await small('today-fixed', () => go('/'))
+      await setDays('weekdays', false)
+      await page.reload()
+      await go('/')
+      await shot('today-planned-lead', { bottom: true })
+      await small('today-planned-lead', () => go('/'))
+      await setDays('rotation', false)
+      await page.reload()
+    })
+
     /* Settings. */
     await step('settings', async () => {
       await go('/settings')
@@ -813,7 +880,7 @@ test.describe('UX tour', () => {
       await shot('summary', { bottom: true })
       await small('summary', async () => {})
       // No "Done": the Train tab goes back.
-      await page.getByRole('navigation', { name: 'ניווט ראשי' }).getByRole('link', { name: 'אימון', exact: true }).click()
+      await page.getByRole('navigation', { name: 'ניווט ראשי' }).getByRole('link', { name: 'היום', exact: true }).click()
       await expect(page).toHaveURL(/#\/$/)
       await page.waitForTimeout(500)
       await shot('train-after-workout')
@@ -822,7 +889,7 @@ test.describe('UX tour', () => {
     /* The weekly stretch, planned for today: Start from Train. */
     await step('stretch start', async () => {
       await go('/')
-      const start = page.getByTestId('train-stretch-today').getByRole('button').first()
+      const start = page.getByRole('region', { name: 'עוד היום' }).getByRole('button', { name: /^התחלת / }).first()
       await shot('train-stretch-card')
       await start.click()
       await page.waitForTimeout(1200)
