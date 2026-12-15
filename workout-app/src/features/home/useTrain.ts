@@ -24,10 +24,12 @@ import type { Activity, Program, Session, Settings, StretchRoutine, WorkoutSet }
 import { mainWorkingLoad } from '@/features/workout/suggest'
 import { weekStartFor } from '@/features/progress/lib/weeks'
 import { keepActiveRecord, loadActiveHistory } from '@/features/schedule/history'
+import type { PlanSource } from '@/features/schedule/plan'
+import { loadPlan } from '@/features/schedule/planData'
 import type { ActiveRecord, PlanHistory } from '@/features/schedule/schedule'
 import { liftingStreakStarts, medianKcal } from './train'
 
-export type SessionLite = Pick<Session, 'id' | 'programId' | 'workoutId' | 'startedAt' | 'endedAt' | 'title' | 'kind'>
+export type SessionLite = Pick<Session, 'id' | 'programId' | 'workoutId' | 'startedAt' | 'endedAt' | 'title' | 'kind' | 'routineId'>
 
 export interface TrainSnapshot {
   settings: Settings
@@ -65,8 +67,10 @@ export interface TrainSnapshot {
   activities: Activity[]
   /** v3: the live phone-timer activity and its pauses (the Train live card), or null. */
   live: { activity: Activity; state: LiveActivityState } | null
-  /** v3 (phase 4): the stretch routines (their weekday slots for the strip, today's card). Oldest first. */
+  /** v3 (phase 4): the stretch routines (names, durations; hidden ones are not planned). Oldest first. */
   routines: StretchRoutine[]
+  /** 3.2: the weekly plan and the dates with their own list, with `routines` (a `PlanSource`). */
+  plan: PlanSource
 }
 
 const lite = (s: Session): SessionLite => ({
@@ -77,6 +81,7 @@ const lite = (s: Session): SessionLite => ({
   endedAt: s.endedAt,
   title: s.title,
   ...(s.kind ? { kind: s.kind } : {}),
+  ...(s.routineId ? { routineId: s.routineId } : {}),
 })
 
 async function loadTrain(): Promise<TrainSnapshot> {
@@ -152,6 +157,7 @@ async function loadTrain(): Promise<TrainSnapshot> {
   const liveActivity = await getLiveActivity()
   const live = liveActivity ? { activity: liveActivity, state: await getLiveState(liveActivity.id) } : null
   const routines = (await db.routines.toArray()).sort((a, b) => a.createdAt - b.createdAt)
+  const plan: PlanSource = { ...(await loadPlan()), routines }
   return {
     settings,
     program,
@@ -168,6 +174,7 @@ async function loadTrain(): Promise<TrainSnapshot> {
     activities,
     live,
     routines,
+    plan,
   }
 }
 

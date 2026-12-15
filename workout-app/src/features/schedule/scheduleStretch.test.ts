@@ -6,7 +6,9 @@
 import { describe, expect, it } from 'vitest'
 import { dayKey } from '@/core/dates'
 import type { Program, Session, StretchRoutine, WeekdayPlan } from '@/core/types'
-import { activityClause, missedWorkout, routinesOnWeekday, scheduleWeek, stretchDay, trainedOn, weekProgress } from './schedule'
+import { planFromRoutines } from '@/core/migrations'
+import { routinesOnDate, type PlanSource } from './plan'
+import { activityClause, missedWorkout, scheduleWeek, stretchDay, trainedOn, weekProgress } from './schedule'
 
 const at = (y: number, m: number, d: number, h = 10) => new Date(y, m - 1, d, h).getTime()
 // 2026-12-06 is a Sunday.
@@ -41,6 +43,9 @@ const session = (startedAt: number, over: Partial<Session> = {}): Session => ({
 const stretchSession = (startedAt: number) => session(startedAt, { kind: 'stretch', programId: null, workoutId: null, title: 'Mobility' })
 
 const routine = (id: string, days: StretchRoutine['days'], hidden = false): StretchRoutine => ({ id, role: 'mobility', exercises: [], days, hidden, createdAt: 0, updatedAt: 0 })
+/** 3.2: the weekly plan that holds the routines' old weekday slots (as the v4 upgrade writes it). */
+let ids = 0
+const planOf = (routines: StretchRoutine[]): PlanSource => ({ week: planFromRoutines(routines, () => `i${++ids}`, 0), routines })
 
 describe('trainedOn per kind', () => {
   it('a stretch session never marks a lifting day, a lifting one never marks a stretch slot', () => {
@@ -60,15 +65,16 @@ describe('stretch slots in the week', () => {
   const routines = [routine('r1', [1, 4]), routine('r2', [4]), routine('hidden', [1], true), routine('none', [])]
 
   it('lists the visible routines planned on each weekday, independent of the lifting plan', () => {
-    expect(routinesOnWeekday(routines, 1)).toEqual(['r1'])
-    expect(routinesOnWeekday(routines, 4)).toEqual(['r1', 'r2'])
-    expect(routinesOnWeekday(routines, 3)).toEqual([])
-    expect(routinesOnWeekday(undefined, 1)).toEqual([])
+    const plan = planOf(routines)
+    expect(routinesOnDate(program, dayKey(MON), 1, plan)).toEqual(['r1'])
+    expect(routinesOnDate(program, '2026-12-10', 4, plan)).toEqual(['r1', 'r2'])
+    expect(routinesOnDate(program, dayKey(WED), 3, plan)).toEqual([])
+    expect(routinesOnDate(program, dayKey(MON), 1, {})).toEqual([])
   })
 
   it('scheduleWeek carries the stretch mark and never changes a day state', () => {
     const plain = scheduleWeek(program, [], WED, 0)
-    const withRoutines = scheduleWeek(program, [], WED, 0, {}, undefined, routines)
+    const withRoutines = scheduleWeek(program, [], WED, 0, {}, undefined, planOf(routines))
     expect(withRoutines.map((d) => d.state)).toEqual(plain.map((d) => d.state))
     expect(withRoutines.map((d) => d.stretch?.routineIds ?? null)).toEqual([null, ['r1'], null, null, ['r1', 'r2'], null, null])
     // Without routines the key is absent (every v2 and phase 1 caller sees no change).
@@ -76,7 +82,7 @@ describe('stretch slots in the week', () => {
   })
 
   it('a stretch slot on a lifting day or a rest day leaves the lifting plan alone', () => {
-    const week = scheduleWeek(program, [], WED, 0, {}, undefined, [routine('r', [1, 2])])
+    const week = scheduleWeek(program, [], WED, 0, {}, undefined, planOf([routine('r', [1, 2])]))
     expect(week[1]).toMatchObject({ planned: 'b', state: 'missed' }) // Monday B was planned and not trained
     expect(week[2]).toMatchObject({ planned: null, state: 'rest' }) // Tuesday stays a rest day
     expect(week[1].stretch).toEqual({ routineIds: ['r'], done: false })
@@ -84,7 +90,7 @@ describe('stretch slots in the week', () => {
   })
 
   it('a finished stretch session makes its day done for the stretch slot only (and shows even when unplanned)', () => {
-    const week = scheduleWeek(program, [stretchSession(TUE)], WED, 0, {}, undefined, [routine('r', [1])])
+    const week = scheduleWeek(program, [stretchSession(TUE)], WED, 0, {}, undefined, planOf([routine('r', [1])]))
     expect(week[2]).toMatchObject({ state: 'rest', stretch: { routineIds: [], done: true } })
     expect(week[1].stretch).toEqual({ routineIds: ['r'], done: false })
     expect(week[2].sessions).toEqual([])
@@ -93,7 +99,7 @@ describe('stretch slots in the week', () => {
   it('a stretch slot is never missed: weekProgress and missedWorkout ignore it', () => {
     const routines2 = [routine('r', [0, 1, 2, 3, 4, 5, 6])]
     const noStretch = scheduleWeek(program, [], WED, 0)
-    const withStretch = scheduleWeek(program, [], WED, 0, {}, undefined, routines2)
+    const withStretch = scheduleWeek(program, [], WED, 0, {}, undefined, planOf(routines2))
     expect(weekProgress(withStretch)).toEqual(weekProgress(noStretch))
     // Monday's B is missed; a stretch session on Tuesday does not make it up.
     expect(missedWorkout(program, [stretchSession(TUE)], WED, 2)?.workoutId).toBe('b')
@@ -101,9 +107,9 @@ describe('stretch slots in the week', () => {
   })
 
   it('stretchDay is undefined with nothing planned and nothing done', () => {
-    expect(stretchDay([routine('r', [3])], [], dayKey(MON), 1)).toBeUndefined()
-    expect(stretchDay([routine('r', [1])], [], dayKey(MON), 1)).toEqual({ routineIds: ['r'], done: false })
-    expect(stretchDay([], [stretchSession(SUN)], dayKey(SUN), 0)).toEqual({ routineIds: [], done: true, doneSec: [3600] })
+    expect(stretchDay([], [], dayKey(MON))).toBeUndefined()
+    expect(stretchDay(['r'], [], dayKey(MON))).toEqual({ routineIds: ['r'], done: false })
+    expect(stretchDay([], [stretchSession(SUN)], dayKey(SUN))).toEqual({ routineIds: [], done: true, doneSec: [3600] })
   })
 })
 
@@ -112,12 +118,12 @@ describe('stretch sessions in the week\'s "+ n" clause (§6.3 phase 4)', () => {
   const tennis = [{ id: 't', type: 'tennis' as const, startedAt: MON, endedAt: MON + 90 * 60_000, durationSec: 90 * 60 }]
 
   it('1 tennis (90 min) + 1 stretch session (19 min) = 2 activities, 109 min', () => {
-    const week = scheduleWeek(program, [stretchFor(TUE, 19)], WED, 0, {}, tennis, [routine('r', [2])])
+    const week = scheduleWeek(program, [stretchFor(TUE, 19)], WED, 0, {}, tennis, planOf([routine('r', [2])]))
     expect(activityClause(week)).toEqual({ count: 2, totalSec: 109 * 60 })
   })
   it('counts each finished stretch session; an unfinished one and a week without any add nothing', () => {
-    const week = scheduleWeek(program, [stretchFor(TUE, 10), stretchFor(TUE + 3_600_000, 5), { ...stretchSession(WED), endedAt: null }], WED, 0, {}, undefined, [])
+    const week = scheduleWeek(program, [stretchFor(TUE, 10), stretchFor(TUE + 3_600_000, 5), { ...stretchSession(WED), endedAt: null }], WED, 0, {}, undefined, planOf([]))
     expect(activityClause(week)).toEqual({ count: 2, totalSec: 15 * 60 })
-    expect(activityClause(scheduleWeek(program, [], WED, 0, {}, undefined, []))).toEqual({ count: 0, totalSec: 0 })
+    expect(activityClause(scheduleWeek(program, [], WED, 0, {}, undefined, planOf([])))).toEqual({ count: 0, totalSec: 0 })
   })
 })

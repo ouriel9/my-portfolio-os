@@ -8,7 +8,7 @@ import { uid } from './id'
 import { dayKey } from './dates'
 import { DEFAULT_PLATES_KG } from './lifting'
 import { backupShapeOk, cleanV3Data, dropOrphanSets, type V3Repairs } from './backupShape'
-import { reverseFlyProgram, type MetaRow } from './migrations'
+import { planFromRoutines, reverseFlyProgram, withoutDays, type MetaRow } from './migrations'
 import { activityLiveKey, unlinkSessionActivities } from './activities'
 import { cursorAfterRestore, IMPORT_HC_KEY, type HcImportCursor } from './importCursor'
 import { isPendingOwner } from './heartRateStore'
@@ -27,6 +27,7 @@ import type {
   Activity,
   ActivityTypeId,
   BodyweightEntry,
+  DayPlan,
   DistanceUnit,
   ExerciseDef,
   ExerciseMemo,
@@ -41,6 +42,7 @@ import type {
   SetKind,
   StretchRoutine,
   Units,
+  WeekPlanDay,
   WorkoutSet,
 } from './types'
 import { ACTIVITY_TYPES, WEEK_START } from './types'
@@ -944,6 +946,13 @@ export interface Backup {
     heartRate?: HeartRateSeries[]
     /** v3: stretch routines (phase 4 fills the table). */
     routines?: StretchRoutine[]
+    /**
+     * 3.2: the weekly plan and the dates with their own list. Optional: a file made before 3.2 has
+     * none (its routines carry their weekday slots, `days`, which the import moves into the plan),
+     * and an older build ignores them.
+     */
+    weekPlan?: WeekPlanDay[]
+    dayPlans?: DayPlan[]
   }
 }
 
@@ -961,8 +970,10 @@ export async function exportBackup(d: FormaDB = db): Promise<Backup> {
     d.activities,
     d.heartRate,
     d.routines,
+    d.weekPlan,
+    d.dayPlans,
   ]
-  const [programs, sessions, sets, bodyweights, customExercises, settings, exercisePrefs, exerciseMemos, activities, heartRate, routines] =
+  const [programs, sessions, sets, bodyweights, customExercises, settings, exercisePrefs, exerciseMemos, activities, heartRate, routines, weekPlan, dayPlans] =
     await d.transaction('r', tables, () =>
       Promise.all([
         d.programs.toArray(),
@@ -976,6 +987,8 @@ export async function exportBackup(d: FormaDB = db): Promise<Backup> {
         d.activities.toArray(),
         d.heartRate.filter((h) => !isPendingOwner(h.ownerId)).toArray(),
         d.routines.toArray(),
+        d.weekPlan.toArray(),
+        d.dayPlans.toArray(),
       ]),
     )
   return {
@@ -995,6 +1008,8 @@ export async function exportBackup(d: FormaDB = db): Promise<Backup> {
       activities,
       heartRate,
       routines,
+      weekPlan,
+      dayPlans,
     },
   }
 }
@@ -1056,6 +1071,8 @@ export async function importBackup(raw: unknown, d: FormaDB = db) {
     d.activities,
     d.heartRate,
     d.routines,
+    d.weekPlan,
+    d.dayPlans,
   ]
   await d.transaction('rw', [...replaced, d.meta], async () => {
     await Promise.all(replaced.map((t) => t.clear()))
@@ -1081,7 +1098,13 @@ export async function importBackup(raw: unknown, d: FormaDB = db) {
     await d.exerciseMemos.bulkPut(b.data.exerciseMemos ?? memosFromPrefs(b.data.exercisePrefs ?? []))
     await d.activities.bulkPut(b.data.activities ?? [])
     await d.heartRate.bulkPut(b.data.heartRate ?? [])
-    await d.routines.bulkPut(b.data.routines ?? [])
+    // 3.2: a file made before the weekly plan carries the routines' weekday slots: they move into
+    // the plan, exactly as the v4 upgrade moves them (core/migrations.ts).
+    const routines = b.data.routines ?? []
+    const before32 = b.data.weekPlan === undefined
+    await d.routines.bulkPut(before32 ? routines.map(withoutDays) : routines)
+    await d.weekPlan.bulkPut(before32 ? planFromRoutines(routines, uid, Date.now()) : (b.data.weekPlan ?? []))
+    await d.dayPlans.bulkPut(b.data.dayPlans ?? [])
     const cursor = cursorAfterRestore(await getMeta<Partial<HcImportCursor>>(IMPORT_HC_KEY, d), b.data.activities ?? [])
     if (cursor) await setMeta<HcImportCursor>(IMPORT_HC_KEY, cursor, d)
   })

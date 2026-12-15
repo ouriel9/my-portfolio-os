@@ -12,7 +12,8 @@ import { isStretch } from '@/core/kinds'
 import type { Session, StretchRoutine } from '@/core/types'
 import { useL, useStrings } from '@/i18n'
 import { Interp } from '@/features/programs/components/Interp'
-import { routinesOnWeekday, weekdayOf } from '@/features/schedule/schedule'
+import { weekdayOf } from '@/features/schedule/schedule'
+import { routinesOnDate, type PlanSource } from '@/features/schedule/plan'
 import { ListGroup, ListRow, Num } from '@/ui'
 import { cn } from '@/ui/cn'
 import { CircleNotchIcon, PersonSimpleTaiChiIcon, PlayIcon } from '@/ui/icons'
@@ -26,10 +27,10 @@ import { useStartStretch } from '../useStartStretch'
 type SessionLike = Pick<Session, 'kind' | 'startedAt' | 'endedAt'>
 
 /** Today's planned routines and whether a stretch session was finished today. */
-function useToday(routines: readonly StretchRoutine[], sessions: readonly SessionLike[]) {
+function useToday(routines: readonly StretchRoutine[], sessions: readonly SessionLike[], plan: PlanSource) {
   const now = Date.now()
   const today = dayKey(now)
-  const ids = routinesOnWeekday(routines, weekdayOf(now))
+  const ids = routinesOnDate(null, today, weekdayOf(now), plan)
   const planned = routines.filter((r) => ids.includes(r.id))
   const done = sessions.some((s) => isStretch(s) && s.endedAt != null && dayKey(s.startedAt) === today)
   return { planned, done }
@@ -39,17 +40,19 @@ function useToday(routines: readonly StretchRoutine[], sessions: readonly Sessio
 export function TodayStretch({
   routines,
   sessions,
+  plan,
   className,
 }: {
   routines: readonly StretchRoutine[]
   sessions: readonly SessionLike[]
+  plan: PlanSource
   className?: string
 }) {
   const t = useStrings(stretchStrings)
   const { locale } = useL()
   const settings = useSettings()
   const { start, starting, sheet } = useStartStretch()
-  const { planned, done } = useToday(routines, sessions)
+  const { planned, done } = useToday(routines, sessions, plan)
   if (done || !planned.length) return null
   const dominant = dominantSide(settings.dominantHand)
   return (
@@ -90,17 +93,19 @@ export function TodayStretch({
 export function StretchTrainSection({
   routines,
   sessions,
+  plan,
   busy,
 }: {
   routines: readonly StretchRoutine[]
   sessions: readonly SessionLike[]
+  plan: PlanSource
   /** A session is in progress: today's routines show here, without Start. */
   busy?: boolean
 }) {
   const t = useStrings(stretchStrings)
   const { locale } = useL()
   const settings = useSettings()
-  const { planned, done } = useToday(routines, sessions)
+  const { planned, done } = useToday(routines, sessions, plan)
   // Startable ones sit under Start (TodayStretch); here only what has nothing to start.
   const listed = done || busy ? planned : []
   const dominant = dominantSide(settings.dominantHand)

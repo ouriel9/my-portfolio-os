@@ -88,7 +88,7 @@ describe('Dexie v3', () => {
 
     const d = new FormaDB(dbName)
     await d.open()
-    expect(d.verno).toBe(3)
+    expect(d.verno).toBe(4)
     expect(await d.programs.get('p1')).toEqual(program)
     expect(await d.sessions.get('s-done')).toEqual(finished)
     expect(await d.sessions.get('s-live')).toEqual(live)
@@ -107,10 +107,10 @@ describe('Dexie v3', () => {
   it('a fresh database opens at v3 with every table', async () => {
     const d = new FormaDB(name('fresh'))
     await d.open()
-    expect(d.verno).toBe(3)
+    expect(d.verno).toBe(4)
     // "Delete all data" clears d.tables, so it covers the new tables with no change.
     expect(d.tables.map((t) => t.name).sort()).toEqual(
-      ['activities', 'bodyweights', 'customExercises', 'exerciseMemos', 'exercisePrefs', 'heartRate', 'meta', 'programs', 'routines', 'sessions', 'sets', 'settings'].sort(),
+      ['activities', 'bodyweights', 'customExercises', 'dayPlans', 'exerciseMemos', 'exercisePrefs', 'heartRate', 'meta', 'programs', 'routines', 'sessions', 'sets', 'settings', 'weekPlan'].sort(),
     )
     expect(d.activities.schema.indexes.map((i) => i.name).sort()).toEqual(['externalKey', 'sessionId', 'startedAt', 'type'])
     expect(d.activities.schema.indexes.find((i) => i.name === 'externalKey')!.unique).toBe(true)

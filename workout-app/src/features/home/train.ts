@@ -8,7 +8,7 @@ import { addDays, calendarDaysBetween, dayKey, startOfDay, startOfWeek } from '@
 import { isLifting } from '@/core/kinds'
 import { suggestNext, type SessionSets, type Suggestion } from '@/core/progression'
 import { nextWorkout } from '@/core/rotation'
-import type { Activity, ExerciseDef, Program, ProgramWorkout, Session, StretchRoutine, Units } from '@/core/types'
+import type { Activity, ExerciseDef, Program, ProgramWorkout, Session, Units } from '@/core/types'
 import { deloadFloorOf, suggestionIncrementKg } from '@/features/workout/suggest'
 import {
   activitiesOn,
@@ -18,11 +18,13 @@ import {
   todayPlan,
   trainedOn,
   weekdayOf,
+  dayItemStates,
   type ActivityRef,
   type PlanHistory,
   type ScheduledDay,
   type StretchDay,
 } from '@/features/schedule/schedule'
+import { routinesOnDate, type DayItemState, type PlanSource } from '@/features/schedule/plan'
 
 /** Days without any finished lifting session before the "welcome back" note shows (activities never reset it, §4.5). */
 export const BREAK_DAYS = 14
@@ -144,11 +146,13 @@ export function resolveScheduledToday(args: {
   history?: PlanHistory
   /** The day the missed prompt was dismissed ('YYYY-MM-DD'). */
   dismissed?: string | null
+  /** 3.2: the weekly plan and the dates with their own list (a one-off skip, swap or addition). */
+  plan?: PlanSource
   now?: number
 }): ScheduledToday {
-  const { program, sessions, override, lastFinished, history, dismissed } = args
+  const { program, sessions, override, lastFinished, history, dismissed, plan } = args
   const now = args.now ?? Date.now()
-  const today = todayPlan(program, now)
+  const today = todayPlan(program, now, plan)
   const planned = today.mode === 'weekdays' ? today.workoutId : null
   const todayKey = dayKey(now)
   const doneToday = trainedOn(sessions, todayKey)
@@ -162,7 +166,7 @@ export function resolveScheduledToday(args: {
     }
   else if (planned && !doneToday) hero = { workoutId: planned, reason: 'planned' }
 
-  const lost = missedWorkout(program, sessions, now, 1, history)
+  const lost = missedWorkout(program, sessions, now, 1, history, plan)
   const missed =
     lost && !doneToday && !picked && lost.workoutId !== planned && dismissed !== todayKey ? lost : null
 
@@ -172,7 +176,7 @@ export function resolveScheduledToday(args: {
     hero,
     missed,
     missedActivities: missed ? activitiesOn(args.activities, missed.day).filter((a) => !a.live) : [],
-    next: nextTrainingDay(program, now, { includeToday: false }),
+    next: nextTrainingDay(program, now, { includeToday: false }, plan),
   }
 }
 
@@ -285,8 +289,10 @@ export interface WeekDay {
   dots: WeekDot[]
   /** v3: stand-alone activities started that day (the activity mark; §6.3). Never dots. */
   activities: ActivityRef[]
-  /** v3 (phase 4): the routines planned that weekday and whether a stretch session was done (§6.3). Never dots. */
+  /** v3 (phase 4): the routines planned that day and whether a stretch session was done (§6.3). Never dots. */
   stretch?: StretchDay
+  /** 3.2: everything planned that day, in order, each closed by what was done. Present when a plan was passed. */
+  items?: DayItemState[]
 }
 
 /**
@@ -294,19 +300,29 @@ export interface WeekDay {
  * first) and, v3, the stand-alone activities (`activities`, optional), which never become dots.
  */
 export function buildWeek(
-  sessions: readonly (Pick<Session, 'id' | 'programId' | 'workoutId' | 'startedAt' | 'endedAt' | 'title'> & Partial<Pick<Session, 'kind'>>)[],
-  program: Pick<Program, 'id' | 'workouts'> | null,
+  sessions: readonly (Pick<Session, 'id' | 'programId' | 'workoutId' | 'startedAt' | 'endedAt' | 'title'> & Partial<Pick<Session, 'kind' | 'routineId'>>)[],
+  program: Pick<Program, 'id' | 'workouts'> & Partial<Pick<Program, 'schedule'>> | null,
   now = Date.now(),
   weekStartsOn: 0 | 1 = 0,
   activities?: readonly Pick<Activity, 'id' | 'type' | 'startedAt' | 'endedAt' | 'durationSec' | 'label' | 'variant' | 'sessionId'>[],
-  routines?: readonly Pick<StretchRoutine, 'id' | 'days' | 'hidden'>[],
+  plan?: PlanSource,
 ): WeekDay[] {
   const first = startOfWeek(now, weekStartsOn)
   const today = startOfDay(now)
   const days: WeekDay[] = Array.from({ length: 7 }, (_, i) => {
     const start = addDays(first, i)
-    const stretch = stretchDay(routines, sessions, dayKey(start), weekdayOf(start))
-    return { start, isToday: start === today, isFuture: start > today, dots: [], activities: activitiesOn(activities, dayKey(start)), ...(stretch ? { stretch } : {}) }
+    const day = dayKey(start)
+    const weekday = weekdayOf(start)
+    const stretch = plan ? stretchDay(routinesOnDate(program, day, weekday, plan), sessions, day) : undefined
+    return {
+      start,
+      isToday: start === today,
+      isFuture: start > today,
+      dots: [],
+      activities: activitiesOn(activities, day),
+      ...(stretch ? { stretch } : {}),
+      ...(plan ? { items: dayItemStates(program, day, weekday, plan, sessions, activities) } : {}),
+    }
   })
   const sorted = sessions.filter(isLifting).sort((a, b) => a.startedAt - b.startedAt)
   for (const s of sorted) {

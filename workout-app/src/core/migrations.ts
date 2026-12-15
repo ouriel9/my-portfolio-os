@@ -6,7 +6,7 @@
  *
  * Unit-tested in migrations.test.ts.
  */
-import type { ExerciseMemo, ExercisePrefs, Program } from './types'
+import type { ExerciseMemo, ExercisePrefs, PlanItem, Program, StretchRoutine, WeekdayIndex, WeekPlanDay } from './types'
 
 /** A row of the key/value `meta` table. */
 export interface MetaRow<T = unknown> {
@@ -92,4 +92,63 @@ export async function migrateSetupMemos(t: MigrationTables, now = Date.now()): P
 export async function migrateToV2(t: MigrationTables, now = Date.now()) {
   await migrateReverseFlySlots(t, now)
   await migrateSetupMemos(t, now)
+}
+
+/* ───────────────────────── v4 (3.2): the weekly plan ───────────────────────── */
+
+/** v4: stretch routines' weekday slots moved into the weekly plan. */
+export const PLAN_FLAG = 'migration.v4.weekPlan'
+
+type RoutineSlots = Pick<StretchRoutine, 'id' | 'role' | 'days' | 'hidden'>
+
+/**
+ * Pure: the weekly plan that holds every visible routine's weekday slots (3.2, requests §6). On a
+ * day, warm-up routines come before the lifting workout (a lifting item marks its place) and the
+ * others after it, each group in `routines` order (oldest first, as the Train tab listed them).
+ * Days with no routine get no row. `id` makes the item ids (uid in the app, fixed in tests).
+ */
+export function planFromRoutines(routines: readonly RoutineSlots[], id: () => string, now: number): WeekPlanDay[] {
+  const out: WeekPlanDay[] = []
+  for (const weekday of [0, 1, 2, 3, 4, 5, 6] as WeekdayIndex[]) {
+    const on = routines.filter((r) => !r.hidden && Array.isArray(r.days) && r.days.includes(weekday))
+    if (!on.length) continue
+    const warm = on.filter((r) => r.role === 'warm-up')
+    const rest = on.filter((r) => r.role !== 'warm-up')
+    const item = (r: RoutineSlots): PlanItem => ({ id: id(), kind: 'routine', routineId: r.id })
+    out.push({
+      weekday,
+      items: [...warm.map(item), ...(warm.length ? [{ id: id(), kind: 'lifting' } as PlanItem] : []), ...rest.map(item)],
+      updatedAt: now,
+    })
+  }
+  return out
+}
+
+/** A routine without its old weekday slots (the plan holds them now). */
+export function withoutDays<R extends { days?: unknown }>(r: R): R {
+  if (!('days' in r)) return r
+  const { days: _days, ...rest } = r
+  return rest as R
+}
+
+export interface PlanTables {
+  routines: MinTable<StretchRoutine>
+  weekPlan: Pick<MinTable<WeekPlanDay>, 'put' | 'toArray'>
+  meta: MinTable<MetaRow>
+}
+
+/**
+ * v4: every routine's weekday slots move into the weekly plan, and the routines lose `days` (one
+ * place for the plan). Lifting days stay on their programs. Idempotent (flag in `meta`); a weekday
+ * that already has a plan row is left as it is. Returns the number of plan rows written.
+ */
+export async function migrateRoutineDaysToPlan(t: PlanTables, id: () => string, now = Date.now()): Promise<number> {
+  if (await t.meta.get(PLAN_FLAG)) return 0
+  const routines = await t.routines.toArray()
+  const have = new Set((await t.weekPlan.toArray()).map((r) => r.weekday))
+  const rows = planFromRoutines(routines, id, now).filter((r) => !have.has(r.weekday))
+  for (const r of rows) await t.weekPlan.put(r)
+  for (const r of routines) if ('days' in r) await t.routines.put(withoutDays(r))
+  await t.meta.put({ key: PLAN_FLAG, value: now, updatedAt: now })
+  return rows.length
 }
