@@ -40,7 +40,7 @@ describe('seedRoutines', () => {
     expect(rows.find((r) => r.templateId === 't2-a-cooldown')!.offerAfter).toEqual(['wA'])
     expect(rows.find((r) => r.templateId === 't2-b-cooldown')!.offerAfter).toEqual(['wB'])
     expect(rows.find((r) => r.templateId === 't3-mobility')!.offerAfter).toBeUndefined()
-    expect(rows.find((r) => r.templateId === 't4-full-40')).toMatchObject({ role: 'mobility', record: true, days: [] })
+    expect(rows.find((r) => r.templateId === 't4-full-40')).toMatchObject({ role: 'mobility', record: true })
     expect(rows.find((r) => r.templateId === 't4-full-40')!.offerAfter).toBeUndefined()
     expect(JSON.stringify(await d.programs.toArray())).toBe(before)
   })

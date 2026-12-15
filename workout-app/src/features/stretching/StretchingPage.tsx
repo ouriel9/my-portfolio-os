@@ -20,6 +20,8 @@ import { Button, Duration, IconButton, ListGroup, ListRow, Num, PageHeader, Shee
 import { Collapsible } from '@/ui/Collapsible'
 import { EyeIcon, PlayIcon, PlusIcon } from '@/ui/icons'
 import { useStartStretch } from './useStartStretch'
+import { routineWeekdays } from '@/features/schedule/plan'
+import { usePlan } from '@/features/schedule/planData'
 import { Thumb, useWeekdayNames } from './components/shared'
 import { useProgressionOffers, useRoutines, useStretchWeek } from './hooks'
 import { dominantSide } from './lib/expand'
@@ -39,6 +41,8 @@ export default function StretchingPage() {
   const week = useStretchWeek(now)
   const offers = useProgressionOffers(rows, week, now)
   const days = useWeekdayNames()
+  // 3.2: a routine's days are the weekly plan's (Library › Weekly plan changes them).
+  const plan = usePlan()
   const [hiddenOpen, setHiddenOpen] = useState(false)
   const [newOpen, setNewOpen] = useState(false)
   const dominant = dominantSide(settings.dominantHand)
@@ -49,7 +53,7 @@ export default function StretchingPage() {
 
   return (
     <>
-      <PageHeader title={t.title} back={routes.train} />
+      <PageHeader title={t.title} back={routes.exercises} />
       <div className="flex flex-col gap-6 pb-6" data-testid="stretching-page">
         <p className="px-4 text-body text-ink-2">{t.intro}</p>
 
@@ -65,7 +69,9 @@ export default function StretchingPage() {
               const meta = routineMeta(r, dominant, settings.stretchSleeper)
               const slots = visibleSlots(r, settings.stretchSleeper)
               const name = routineName(r, locale)
-              const dayLabel = (r.days ?? []).length ? (r.days ?? []).map((d) => days[d]).join(' ') : ''
+              const dayLabel = routineWeekdays(plan?.week, r.id)
+                .map((d) => days[d])
+                .join(' ')
               const expect = routineExpect(r, locale)
               return (
                 <RoutineRow

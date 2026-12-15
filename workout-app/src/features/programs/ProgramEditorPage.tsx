@@ -2,6 +2,8 @@
  * /programs/:pid — program name, its workouts in rotation order (drag the handle
  * or use arrow keys to reorder), add / rename / duplicate / delete workouts,
  * and the program-level actions (rename, set active, duplicate, delete).
+ * 3.2 (requests §0): the active program's days live in the weekly plan (one row into it), with a
+ * row to all the programs; another program keeps its own schedule section here.
  */
 import { useState } from 'react'
 import { Link, useLocation, useParams } from 'wouter'
@@ -28,7 +30,7 @@ import {
   toast,
   toastUndo,
 } from '@/ui'
-import { CheckCircleIcon, CopyIcon, DotsThreeIcon, PencilSimpleIcon, PlusIcon, TrashIcon } from '@/ui/icons'
+import { CalendarBlankIcon, CheckCircleIcon, CopyIcon, DotsThreeIcon, NoteIcon, PencilSimpleIcon, PlusIcon, TrashIcon } from '@/ui/icons'
 import { archiveProgram, duplicateProgramKeepingDays, restoreProgram, setActiveProgram, updateProgram } from './data'
 import { ListGroupShell, rowDivider, WorkoutCounts } from './components/ListShell'
 import { metaParts } from '@/features/exercises/text'
@@ -38,6 +40,8 @@ import { SortableList } from './components/SortableList'
 import { addWorkout, duplicateWorkout, plateLabel, removeWorkout, reorderWorkouts, splitLabel } from './model'
 import { programStrings } from './strings'
 import { ScheduleSection } from '@/features/schedule/components/ScheduleSection'
+import { usePlanSummary } from '@/features/schedule/components/PlanSummary'
+import { planStrings } from '@/features/schedule/planStrings'
 import { resolveDays, scheduleOf } from '@/features/schedule/schedule'
 import { scheduleStrings } from '@/features/schedule/strings'
 
@@ -82,6 +86,8 @@ function Editor({ program }: { program: Program }) {
   const [, navigate] = useLocation()
   const { activeProgramId } = useSettings()
   const active = program.id === activeProgramId
+  const pt = useStrings(planStrings)
+  const planLine = usePlanSummary(active ? program : null)
 
   const [renameOpen, setRenameOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -174,7 +180,14 @@ function Editor({ program }: { program: Program }) {
         </Button>
       </div>
 
-      <ScheduleSection program={program} className="mt-8" />
+      {active ? (
+        <ListGroup className="mt-8">
+          <ListRow icon={<CalendarBlankIcon />} label={pt.weekPlan} description={planLine} href={routes.schedule} />
+          <ListRow icon={<NoteIcon />} label={pt.allPrograms} href={routes.programs} />
+        </ListGroup>
+      ) : (
+        <ScheduleSection program={program} className="mt-8" />
+      )}
 
       {!active && (
         <div className="mt-auto px-4 pt-8">

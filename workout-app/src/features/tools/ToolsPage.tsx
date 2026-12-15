@@ -33,7 +33,7 @@ function ToolsHub() {
   }
   return (
     <>
-      <PageHeader title={t.title} back="/" />
+      <PageHeader title={t.title} back={routes.exercises} />
       <ListGroup>
         {TOOLS.map((id) => (
           <ListRow key={id} icon={meta[id].icon} label={meta[id].label} description={meta[id].desc} href={routes.tools(id)} />

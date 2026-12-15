@@ -494,7 +494,10 @@ export interface StretchRoutine {
   role: StretchRole
   /** Same slot shape as a lifting workout (pace, holdSec, sidePolicy…). */
   exercises: ProgramExercise[]
-  /** Its own weekday slot, independent of the lifting WeekdayPlan. */
+  /**
+   * Before 3.2: its own weekday slots. Dexie v4 moved them into the weekly plan (`WeekPlanDay`) and
+   * dropped the field; only a backup from before 3.2 still carries it (importBackup converts it).
+   */
   days?: WeekdayIndex[]
   /** Lifting ProgramWorkout ids whose done view offers this cool-down. */
   offerAfter?: ID[]

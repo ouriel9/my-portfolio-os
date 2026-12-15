@@ -254,3 +254,28 @@ export function sameItems(a: readonly DayItem[], b: readonly DayItem[]): boolean
     return x.kind === y.kind && x.workoutId === y.workoutId && x.routineId === y.routineId && x.type === y.type && (x.label ?? '') === (y.label ?? '')
   })
 }
+
+/**
+ * What a weekly plan holds, for a one-line summary: the strength days (null in rotation mode, which
+ * plans no lifting on a day) and how many other items (activities and routines) a week has.
+ */
+export function weekSummary(program: ProgramLike | null | undefined, plan: PlanSource = {}): { liftingDays: number | null; others: number } {
+  const fixed = !!program && scheduleOf(program).mode === 'weekdays'
+  let liftingDays = 0
+  let others = 0
+  for (let d = 0; d < 7; d++) {
+    for (const item of weeklyDay(program, d as WeekdayIndex, plan)) {
+      if (item.kind === 'lifting') liftingDays++
+      else others++
+    }
+  }
+  return { liftingDays: fixed ? liftingDays : null, others }
+}
+
+/** The weekdays whose weekly plan holds a routine (Sunday = 0, ascending). */
+export function routineWeekdays(week: readonly WeekPlanDay[] | undefined, routineId: ID): WeekdayIndex[] {
+  return (week ?? [])
+    .filter((r) => r.items.some((i) => i.kind === 'routine' && i.routineId === routineId))
+    .map((r) => r.weekday)
+    .sort((a, b) => a - b)
+}

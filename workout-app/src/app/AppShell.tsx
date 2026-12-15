@@ -153,9 +153,16 @@ const TABS: Tab[] = [
   { path: '/exercises', key: 'exercises', icon: BookOpenTextIcon },
 ]
 
-/** Which tab owns a path. Programs, settings and tools live under Train. */
+/**
+ * The Library tab's own screens besides /exercises (3.2, requests §0): the program, stretching and
+ * the tools have their one home there. The weekly plan and Settings stay under Today.
+ */
+const LIBRARY_PATHS = ['/programs', '/stretching', '/tools']
+
+/** Which tab owns a path. */
 export function tabForPath(path: string): Tab['path'] {
   for (const t of TABS) if (t.path !== '/' && (path === t.path || path.startsWith(t.path + '/'))) return t.path
+  if (LIBRARY_PATHS.some((p) => path === p || path.startsWith(p + '/'))) return '/exercises'
   return '/'
 }
 

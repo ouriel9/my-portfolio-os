@@ -6,11 +6,10 @@
  */
 import { useState } from 'react'
 import { setSettings, useSettings } from '@/app/settings'
-import { routes } from '@/app/routes'
 import { ChoiceSheet } from '@/features/settings/components/ChoiceSheet'
 import { useStrings } from '@/i18n'
 import { Button, ListGroup, ListRow, Sheet } from '@/ui'
-import { PersonSimpleTaiChiIcon, TimerIcon, WarningCircleIcon } from '@/ui/icons'
+import { TimerIcon, WarningCircleIcon } from '@/ui/icons'
 import { syncSleeper } from './lib/seed'
 import { stretchStrings } from './strings'
 
@@ -30,7 +29,6 @@ export function StretchingSettings() {
   return (
     <>
       <ListGroup title={t.settingsGroup} footer={t.settingsFooter}>
-        <ListRow icon={<PersonSimpleTaiChiIcon />} label={t.openScreen} href={routes.stretching} />
         <ListRow label={t.settingsHand} detail={s.dominantHand ? t[s.dominantHand] : t.settingsNotAsked} onClick={() => setPicker('hand')} chevron />
         <ListRow
           label={t.settingsBackhand}

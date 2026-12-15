@@ -18,6 +18,8 @@ import {
   skippedOn,
   toPlanItems,
   weeklyDay,
+  weekSummary,
+  routineWeekdays,
   type PlanSource,
 } from './plan'
 import { missedWorkout, nextTrainingDay, scheduleWeek, todayPlan } from './schedule'
@@ -214,5 +216,27 @@ describe('editing a list', () => {
     const day = weeklyDay(program, 1, plan)
     expect(sameItems(day, itemsOn(program, dayKey(MON), 1, plan))).toBe(true)
     expect(sameItems(day, day.slice(1))).toBe(false)
+  })
+})
+
+describe('the week in one line', () => {
+  it('counts the strength days and the other items of a week', () => {
+    // Sunday A, Monday B, Wednesday A; warm-up, cool-down, tennis, run and stretching besides.
+    expect(weekSummary(program, plan)).toEqual({ liftingDays: 3, others: 5 })
+  })
+  it('rotation mode plans no strength day', () => {
+    expect(weekSummary(rotation, plan)).toEqual({ liftingDays: null, others: 5 })
+  })
+  it('an empty plan with no program', () => {
+    expect(weekSummary(null, {})).toEqual({ liftingDays: null, others: 0 })
+  })
+})
+
+describe('a routine in the week', () => {
+  it('lists the weekdays that plan it, in order', () => {
+    expect(routineWeekdays(week, 'cool')).toEqual([0, 2])
+    expect(routineWeekdays(week, 'warm')).toEqual([0])
+    expect(routineWeekdays(week, 'none')).toEqual([])
+    expect(routineWeekdays(undefined, 'cool')).toEqual([])
   })
 })

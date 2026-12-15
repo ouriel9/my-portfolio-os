@@ -42,7 +42,18 @@ import { weekStartFor } from '@/features/progress/lib/weeks'
 
 type Mode = 'rotation' | 'weekdays'
 
-export function ScheduleSection({ program, className }: { program: Program; className?: string }) {
+export function ScheduleSection({
+  program,
+  className,
+  chips = true,
+  title,
+}: {
+  program: Program
+  className?: string
+  /** false: no day chips (the weekly plan screen shows the days itself). */
+  chips?: boolean
+  title?: string
+}) {
   const t = useStrings(scheduleStrings)
   const { locale } = useL()
   const settings = useSettings()
@@ -96,7 +107,7 @@ export function ScheduleSection({ program, className }: { program: Program; clas
 
   return (
     <>
-      <ListGroupShell title={t.section} footer={weekdays ? undefined : t.rotationFooter} className={className}>
+      <ListGroupShell title={title ?? t.section} footer={weekdays ? undefined : t.rotationFooter} className={className}>
         <div className="px-4">
           <SegmentedControl<Mode>
             label={t.modeLabel}
@@ -108,7 +119,7 @@ export function ScheduleSection({ program, className }: { program: Program; clas
             ]}
           />
         </div>
-        {weekdays && (
+        {weekdays && chips && (
           <>
             <DayChips
               program={program}
@@ -119,6 +130,10 @@ export function ScheduleSection({ program, className }: { program: Program; clas
               }}
             />
             <p className="px-4 pt-2 text-caption text-ink-3">{t.weekdaysFooter}</p>
+          </>
+        )}
+        {weekdays && (
+          <>
             {stale.length > 0 && (
               <p className="flex gap-2 px-4 pt-2 text-caption text-ink-2">
                 <WarningCircleIcon aria-hidden size={18} className="mt-px shrink-0" />
