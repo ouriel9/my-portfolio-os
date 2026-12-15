@@ -85,7 +85,6 @@ class Txt {
     var kept as String;
     var prepare as String;
     var keyStartDone as String;
-    var keyTap as String;
     var keyHoldMenu as String;
     var keyReps as String;
     var keyPauseResume as String;
@@ -177,7 +176,6 @@ class Txt {
         kept = WatchUi.loadResource(Rez.Strings.Kept) as String;
         prepare = WatchUi.loadResource(Rez.Strings.Prepare) as String;
         keyStartDone = WatchUi.loadResource(Rez.Strings.KeyStartDone) as String;
-        keyTap = WatchUi.loadResource(Rez.Strings.KeyTap) as String;
         keyHoldMenu = WatchUi.loadResource(Rez.Strings.KeyHoldMenu) as String;
         keyReps = WatchUi.loadResource(Rez.Strings.KeyReps) as String;
         keyPauseResume = WatchUi.loadResource(Rez.Strings.KeyPauseResume) as String;

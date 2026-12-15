@@ -87,6 +87,10 @@ const MUTATIONS = [
   ['source/MenuModel.mc', 'if (top > n - VISIBLE) {', 'if (top > n) {'],
   ['source/MainDelegate.mc', 'return _s.upReleased();', 'return _s.press(ButtonMap.B_UP);'],
   ['source/MainDelegate.mc', 'return _s.upPressed();', 'return false;'],
+  // D53: a tap acts again; D54: START back on its release only.
+  ['source/MainDelegate.mc', '    function onTap(click as WatchUi.ClickEvent) as Boolean {\n        return true;', '    function onTap(click as WatchUi.ClickEvent) as Boolean {\n        _s.press(ButtonMap.B_START);\n        return true;'],
+  ['source/MainDelegate.mc', '    function onHold(click as WatchUi.ClickEvent) as Boolean {\n        return true;', '    function onHold(click as WatchUi.ClickEvent) as Boolean {\n        Modal.openMenu(_s, System.getTimer());\n        return true;'],
+  ['source/MainDelegate.mc', '            startPress(now); // the set starts', '            _enterTaken = false; // the set starts'],
   ['source/Session.mc', 'var ids = MenuModel.items(', 'var ids = MenuModel.itemz('],
   ['source/Session.mc', 'MenuModel.items(isActive(), phase, setsDone > 0, autoPace, paused, recording(),\n            oneTap, stepKey != null && goReps() != null)', 'MenuModel.items(isActive(), phase, setsDone > 0, autoPace, paused, recording(),\n            oneTap)'],
   ['source/Session.mc', 'var ids = MenuModel.items(isActive(), phase, setsDone > 0, autoPace, paused, recording(),\n            oneTap, stepKey != null && goReps() != null);\n        for (var i = 0; i < ids.size(); i++) {\n            menu.addItem(menuItem(ids[i]));\n        }', 'menu.addItem(new WatchUi.MenuItem(txt.exitApp, null, :exitApp, null));'],

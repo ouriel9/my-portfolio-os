@@ -82,7 +82,8 @@ from it:
   בטלפון", "צריך לפתוח את האפליקציה בטלפון") and shows the menu sign. The menu holds "יציאה מהאפליקציה".
   Starting a workout from the watch is not part of v3: the phone starts it and asks the watch to open
   Spotter (V3-SPEC §7.9).
-- **Touch:** touch and hold keeps opening the menu. During a workout, swipes stay ignored (the v2 rule).
+- **Touch:** D53 (3.2.0) supersedes this: touch does nothing on any watch screen, touch and hold
+  included; the menu opens on hold UP or hold BACK. During a workout, swipes stay ignored (the v2 rule).
 - **Acceptance:** the Node test covers every menu row and every START label; the garmin-watch CI build
   compiles for every product in the manifest; [device] on the Epix Pro: the menu sign and the START hint
   can be seen in every state, holding UP opens the menu in every state without changing reps, and End
@@ -524,7 +525,7 @@ Rules:
 The v2 keys keep their meaning: in rest, `r` is the logged set's reps and `w` is the cursor set's load.
 
 **New watch → phone commands**, sent only when the last `state` had `ot`:
-- `{t:'cmd', c:'start', rv, sk}`: START, a tap or LAP outside a set (D38) → `TAP` in `ready` / `rest`. A
+- `{t:'cmd', c:'start', rv, sk}`: START or LAP outside a set (D38; a tap does nothing since D53) → `TAP` in `ready` / `rest`. A
   3.0.x phone ignores `sk`.
 - `{t:'cmd', c:'log', rv, sk}`: LOG for the set that `sk` names: done in WORKING, and the menu's "Set N
   already done" in READY, GO and REST (the one-step start + log). The phone turns `sk` into the set id
@@ -544,26 +545,30 @@ cursor set the watch is showing.
 
 | Button | What it is |
 |---|---|
-| START | Top right, or a tap on the screen (`MainDelegate.onSelect`) |
+| START | Top right. During a workout it acts on key-down (`MainDelegate.onKeyPressed`, D54); idle and update on its `onKey`. A tap on the screen does nothing (D53) |
 | LAP | BACK pressed briefly (`B_LAP`) |
 | UP | Middle left, acts on release |
 | DOWN | Bottom left |
-| MENU | Long BACK (`B_LONG_BACK`), long UP (`onMenu`) or a long touch (`onHold`), all through `Session.openMenu` |
+| MENU | Long BACK (`B_LONG_BACK`) or long UP (`onMenu`); a long touch does nothing (D53) |
 
 | Haptic | Pattern |
 |---|---|
-| start | 1 tick (60 %, 60 ms) |
-| done | 2 ticks (60 / 60, gap 90, 60 / 60) |
+| start | 1 short buzz (100 %, 150 ms) (D54) |
+| done | 2 short buzzes (100 / 150, gap 250, 100 / 150) (D54) |
 | nope | 3 weak ticks (25 / 30, gaps 60) |
 | edit | `tap()` (40 / 40) |
-| override | 350 ms at 70 % |
+| override | 500 ms at 70 % (D54) |
 
 Every haptic follows the watch's vibration setting. Every press redraws in the same frame
-(`WatchUi.requestUpdate` in the key handler), and the haptic plays before anything is sent.
+(`WatchUi.requestUpdate` in the key handler), and the haptic plays before anything is sent. D54: the
+start and done patterns are also played when the phone starts or marks the set (a state that moves
+READY / REST → WORKING, or WORKING → REST / DONE with one more set done, and is not the answer to a
+watch press, an override, an undo, the first state after a silence of 75 s or a mailbox state), and
+for stretch holds (every hold starts with 1 short, ends with 2 short).
 
 **2.8.1 Manual pace (`ot`, no `au`).**
 
-| Screen (phase) | START or tap | LAP (BACK short) | UP | DOWN | MENU |
+| Screen (phase) | START | LAP (BACK short) | UP | DOWN | MENU |
 |---|---|---|---|---|---|
 | **READY**: before the first set | **Start set N**: `start {sk}`. WORKING at once, timer from 0. Haptic: start. No guard | Same as START | Next reps +1: `nreps {sk, v}`. Haptic: edit | Next reps −1 (`nreps`). Haptic: edit | Menu (§2.8.3) |
 | **REST**, countdown running | **Start set N early**: `start {sk}`. WORKING at once. Haptic: start. **Guard:** nope for the first 2 s after the log on screen | Same as START | Logged set's reps +1: `reps {sk, v}` (the phone applies it to the logged set of cursor `sk`). Haptic: edit | Logged set's reps −1 (`reps`). Haptic: edit | Menu |

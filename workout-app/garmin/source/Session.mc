@@ -558,6 +558,7 @@ class Session {
         }
         // The phone was last heard when it sent this: a state that waited in the
         // mailbox counts that much older (stale after STALE_MS from its sending).
+        var live = hasState && now - _lastMsgAt <= STALE_MS;
         var late = lateBy(ts, now);
         var ageMs = late * 1000;
         _lastMsgAt = now - (ageMs > STALE_MS ? STALE_MS + 1 : ageMs);
@@ -602,6 +603,7 @@ class Session {
         var prevEn = exNo;
         var prevSk = stepKey;
         var hadState = hasState;
+        var prevSd = setsDone;
 
         _prevPh = hadState ? phase : -1;
         phase = ph;
@@ -678,8 +680,25 @@ class Session {
             Feedback.override();
             showToastFor(Ui.fill(txt.phoneFmt, phaseWord()), DONE_TOAST_MS, now);
         }
+        phoneMarked(_prevPh, prevSd, _ownPress || overridden || _undoUntil != null, live && late == 0);
         undoAnswer(guessed && (sameRest || ph == Proto.PH_DONE), now);
         redraw(now);
+    }
+
+    // The phone started or finished the set on screen by itself (its card, its app; requests §8,
+    // D54): the same buzz as the watch's own press, one short or two short. Not for a state that
+    // answers or overrides a press of the watch's or an undo (`own`), comes after a silence or
+    // waited in the mailbox (`live` false), not for an undo on the phone (the count of sets done
+    // fell, or a set ended without one more done), and not in auto pace (its edges buzz).
+    private function phoneMarked(prevPh as Number, prevSd as Number, own as Boolean, live as Boolean) as Void {
+        if (own || !live || autoPace || prevPh < 0 || prevPh == phase) {
+            return;
+        }
+        if (phase == Proto.PH_WORKING && (prevPh == Proto.PH_READY || prevPh == Proto.PH_REST) && setsDone == prevSd) {
+            Feedback.start();
+        } else if (prevPh == Proto.PH_WORKING && (phase == Proto.PH_REST || phase == Proto.PH_DONE) && setsDone > prevSd) {
+            Feedback.done();
+        }
     }
 
     // A state after an undo: the screen changed, so the phone undid it ("Undone"); still the
@@ -794,7 +813,6 @@ class Session {
         keepNreps(sk, nr, now);
         oneTap = Proto.num(d["ot"], 0) == 1;
         var wasAuto = _wasAuto;
-        var wasSwitch = switching;
         autoPace = Proto.num(d["au"], 0) == 1;
         paused = Proto.num(d["pz"], 0) == 1;
         _pauseAt = null;
@@ -819,7 +837,7 @@ class Session {
                 Feedback.buzz(3, Feedback.LONG_MS); // the guided session is done (V3-SPEC §9.5)
             }
         } else if (wasAuto && autoPace && !_ownPress && prevSk != null) {
-            autoBoundary(prevSk * 8 + _prevPh, sk, wasSwitch);
+            autoBoundary(prevSk * 8 + _prevPh, sk);
         }
         _wasAuto = autoPace;
         if (phase != Proto.PH_DONE && (sk == null || sk * 8 + phase != _edgeKey)) {
@@ -1164,6 +1182,7 @@ class Session {
         if (hasState && !sid.equals(_sid) && ts < _lastTs && (_lastTs - ts <= 3600 || now - _startedAt <= BOOT_MS)) {
             return;
         }
+        var live = hasState && now - _lastMsgAt <= STALE_MS;
         var late = lateBy(ts, now);
         var ageMs = late * 1000;
         _lastMsgAt = now - (ageMs > STALE_MS ? STALE_MS + 1 : ageMs);
@@ -1213,6 +1232,7 @@ class Session {
         var hadState = hasState;
         var wasRest = hadState && phase == Proto.PH_REST;
         var gn = loggedNo;
+        var prevSd = setsDone;
         _prevPh = hadState ? phase : -1;
         hasState = true;
         rev = Proto.num(d["rv"], 0);
@@ -1238,6 +1258,7 @@ class Session {
             Feedback.override();
             showToastFor(Ui.fill(txt.phoneFmt, phaseWord()), DONE_TOAST_MS, now);
         }
+        phoneMarked(_prevPh, prevSd, _ownPress || resolved || Sync.undoBusy(_sync, now), live && late == 0);
         redraw(now);
     }
 
@@ -1518,31 +1539,30 @@ class Session {
         }
     }
 
-    // §9.5: a hold ends → 2 short (the last one: the session is done, 3 long); a countdown ends
-    // into the same item's next side → 1 short (the hold starts), into a new item → 1 long.
+    // The set patterns of D54 (V3-SPEC §9.5 as changed there): a hold ends → done, 2 short (the
+    // last one: the session is done, 3 long); a countdown ends and the next hold starts → start,
+    // 1 short, the same for the item's other side and for a new item.
     private function edgeBuzz() as Void {
         if (phase == Proto.PH_WORKING && nextText.length() == 0 && _nextRest == null) {
             Feedback.buzz(3, Feedback.LONG_MS);
             _doneBuzzed = true;
         } else if (phase == Proto.PH_WORKING) {
-            Feedback.buzz(2, Feedback.SHORT_MS);
-        } else if (switching) {
-            Feedback.buzz(1, Feedback.SHORT_MS);
+            Feedback.done();
         } else {
-            Feedback.buzz(1, Feedback.LONG_MS);
+            Feedback.start();
         }
     }
 
     // The phone crossed a boundary before the watch's own count did (it ran a little ahead, or
     // a press on the phone): the same vibration as at a local 0, once.
-    private function autoBoundary(prevKey as Number, sk as Number or Null, wasSwitch as Boolean) as Void {
+    private function autoBoundary(prevKey as Number, sk as Number or Null) as Void {
         if (sk == null || _edgeKey == prevKey || sk * 8 + phase == prevKey) {
             return;
         }
         if (_prevPh == Proto.PH_WORKING && phase == Proto.PH_REST) {
-            Feedback.buzz(2, Feedback.SHORT_MS);
+            Feedback.done();
         } else if (phase == Proto.PH_WORKING && _prevPh == Proto.PH_REST) {
-            Feedback.buzz(1, wasSwitch ? Feedback.SHORT_MS : Feedback.LONG_MS);
+            Feedback.start();
         }
     }
 

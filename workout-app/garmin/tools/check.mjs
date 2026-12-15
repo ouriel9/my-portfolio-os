@@ -727,6 +727,7 @@ const ascii = (t) => /^[\x20-\x7e]*$/.test(t)
 for (const [test, file] of [['tools/button-map.test.mjs', 'ButtonMap.mc'], ['tools/menu-model.test.mjs', 'MenuModel.mc'], ['tools/auto-edge.test.mjs', 'AutoEdge.mc'],
   ['tools/clock.test.mjs', 'Clock.mc'], ['tools/sync.test.mjs', 'Sync.mc'], ['tools/cycle.test.mjs', 'Cycle.mc'],
   ['tools/link.test.mjs', 'Link.mc'], ['tools/session.test.mjs', 'Session.mc'], ['tools/watch-cases.test.mjs', 'Session.mc'],
+  ['tools/main-delegate.test.mjs', 'MainDelegate.mc'],
   ['tools/tennis.test.mjs', 'Tennis.mc'], ['tools/tennis-map.test.mjs', 'TennisMap.mc'], ['tools/tennis-run.test.mjs', 'TennisRun.mc']]) {
   const r = spawnSync(process.execPath, [join(GARMIN, test)], { encoding: 'utf8' })
   if (r.status !== 0) {
@@ -742,6 +743,25 @@ for (const [test, file] of [['tools/button-map.test.mjs', 'ButtonMap.mc'], ['too
   if (!/function onKeyPressed[\s\S]*?KEY_UP[\s\S]*?upPressed\(\)/.test(delegate)) err('MainDelegate.mc', 'UP pressed down must be tracked (Session.upPressed)')
   if (!/function onKeyReleased[\s\S]*?KEY_UP[\s\S]*?upReleased\(\)/.test(delegate)) err('MainDelegate.mc', 'UP released must act (Session.upReleased)')
   if (/press\(ButtonMap\.B_UP\)/.test(delegate)) err('MainDelegate.mc', 'UP must not act on onKey directly: a hold would also change reps')
+  // D53: touch never acts. The touch handlers only take the event; onSelect (the behaviour of a
+  // tap and of START alike) never acts. D54: START acts on key-down (onKeyPressed calls
+  // startPress); tools/main-delegate.test.mjs drives every state with the firmware's order.
+  const body = (name) => {
+    const at = delegate.search(new RegExp(`\\bfunction\\s+${name}\\s*\\(`))
+    if (at < 0) return null
+    const open = delegate.indexOf('{', at)
+    let depth = 0
+    for (let i = open; i < delegate.length; i++) {
+      if (delegate[i] === '{') depth++
+      else if (delegate[i] === '}' && --depth === 0) return delegate.slice(open + 1, i).replace(/\/\/.*$/gm, '').trim()
+    }
+    return null
+  }
+  for (const name of ['onTap', 'onHold', 'onRelease']) {
+    if (body(name) !== 'return true;') err('MainDelegate.mc', `${name} must only take the touch (return true;): a touch never acts (D53)`)
+  }
+  if (body('onSelect') !== 'return false;') err('MainDelegate.mc', 'onSelect must return false and do nothing: it is the behaviour of a tap as well as of START (D53)')
+  if (!/KEY_ENTER[\s\S]*?startPress\(now\)/.test(body('onKeyPressed') ?? '')) err('MainDelegate.mc', 'onKeyPressed must act on START during a workout (startPress): START acts on key-down (D54)')
   for (const file of sources) {
     const text = read(file)
     if (/new\s+WatchUi\.Menu2\b/.test(text) && !/MenuModel\.items\(/.test(text)) err(rel(file), 'a Menu2 built without MenuModel.items')

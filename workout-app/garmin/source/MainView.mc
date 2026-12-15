@@ -1188,9 +1188,8 @@ class MainView extends WatchUi.View {
     // modal: opened from the menu (any key closes it, START's line is "Back"); else the first-run
     // map over a workout screen (a press closes it and acts, so START's line is the screen's).
     // Each key has a short label beside it: a verb (SMALL, then TINY, then XTINY), right-aligned
-    // at the rim by START and BACK, left-aligned at the rim by UP and DOWN; START has a note
-    // under it ("or tap") and UP one over it ("hold: menu", the menu sign's key; holding BACK
-    // does the same, said once). Each label takes its own band: START 0.265 / 0.345, UP 0.415 /
+    // at the rim by START and BACK, left-aligned at the rim by UP and DOWN; UP has a note over
+    // it ("hold: menu", the menu sign's key; holding BACK does the same, said once). Each label takes its own band: START 0.265 / 0.345, UP 0.415 /
     // 0.505, BACK 0.64, DOWN 0.73 (beside its key), so no two touch on any size.
     private function drawKeys(dc as Graphics.Dc, screen as Number, modal as Boolean) as Void {
         var s = _s;
@@ -1214,14 +1213,11 @@ class MainView extends WatchUi.View {
         var maxW = _h * 62 / 100;
         var vf = Graphics.FONT_SMALL;
         var nf = Graphics.FONT_TINY;
-        // START: its verb, "or tap" (manual and v2).
+        // START: its verb (a tap does nothing, D53, so there is no "or tap" under it).
         var yv = y(0.265);
         var yn = y(0.345);
         var ax = rimX(dc, yv, vf, yn, nf, true);
         keyLabel(dc, ax, yv, true, 0, startVerb, startCol, maxW, _fVerb);
-        if (!auto) {
-            keyLabel(dc, ax, yn, true, 0, t.keyTap, Ui.INK3, maxW, _fCap);
-        }
         // UP: "hold: menu" (a v2 phone: "in rest") over its verb.
         yv = y(0.505);
         yn = y(0.415);

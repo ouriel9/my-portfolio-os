@@ -535,7 +535,7 @@ them changes. Two contract tests guard this:
 | `lr` | `'l' \| 'r'`? | 4 | Side of the set the screen is about |
 | `cu` | number[]? | 4 | Sub-cue offsets inside the current hold, in seconds (PNF: `[5]`) |
 | `pz` | `1`? | 4 | Paused: freeze `el` / `rl` at their sent values |
-| `sw` | `1`? | 4 | This countdown is a side switch (same item next), which picks the vibration pattern |
+| `sw` | `1`? | 4 | This countdown is a side switch (same item next), which picks the countdown's words (D54: no longer the vibration) |
 | `sk` | number? | 4 | Step key of the set the screen is about: `exerciseIndex × 100 + setIndex` |
 
 None of these collide with the v2 keys. The v2 keys are `t p ts ph ex sn sc en ec w r k d el rl nx sd
@@ -1509,7 +1509,7 @@ T2 and T3. Items are ordered by body position.
 | Hold starts | one short high tone | tap | 1 short |
 | PNF push → relax | one soft mid tone | select | 1 short |
 | Hold ends → side switch | two tones | double tap | 2 short |
-| Countdown ends → next item | the existing A5-A5-E6 beep | success | 1 long |
+| Countdown ends → next item | the existing A5-A5-E6 beep | success | 1 short (D54: every hold starts as a set starts; was 1 long) |
 | Session done | beep + rising tone | success | 3 long |
 
 - 3-2-1 ticks are optional and off by default.

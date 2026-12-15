@@ -50,6 +50,8 @@ function compile() {
       translateClass('source/Link.mc', 'LinkListener'),
       translateClass('source/Link.mc', 'ByeListener'),
       translateClass('source/Session.mc', 'Session'),
+      // The workout screen's keys and touch (D53, D54), driven by mainKey() and touch().
+      translateClass('source/MainDelegate.mc', 'MainDelegate', { extendsJs: 'BehaviorDelegate' }),
     ].join('\n'),
     tennis: loud([
       translateClass('source/TennisTxt.mc', 'TennisTxt', div),
@@ -64,7 +66,9 @@ function compile() {
   return compiled
 }
 
-const newEnv = (tx) => ({ now: T0, sent: [], pending: [], vib: [], views: [], dels: [], storage: {}, tx, updates: 0, fit: [], sensors: [] })
+// seq: the vibrations, redraw requests and transmits in the order they happened ("vib:start",
+// "draw", "tx:cmd"), so a test can tell that a press buzzed and drew before it sent.
+const newEnv = (tx) => ({ now: T0, sent: [], pending: [], vib: [], views: [], dels: [], storage: {}, tx, updates: 0, fit: [], sensors: [], seq: [] })
 
 /** The classes, run against the stand-ins of `env`; `realRec`: Recorder.mc itself. */
 function build(env, { realRec = false } = {}) {
@@ -74,7 +78,10 @@ function build(env, { realRec = false } = {}) {
       if (!(id in strings)) throw new Error(`watch-sim: no string ${id}`)
       return strings[id]
     },
-    requestUpdate: () => { env.updates++ },
+    requestUpdate: () => {
+      env.updates++
+      env.seq.push('draw')
+    },
     // The view that stops being on top hears onHide, the one that becomes it onShow.
     pushView: (v, d) => {
       env.views.at(-1)?.onHide?.()
@@ -122,17 +129,21 @@ function build(env, { realRec = false } = {}) {
         return
       }
       env.sent.push({ at: env.now, msg: JSON.parse(JSON.stringify(msg)) })
+      env.seq.push(`tx:${msg.t}`)
       if (env.tx === 'ok') listener.onComplete()
       else if (env.tx === 'error') listener.onError()
       else env.pending.push(listener)
     },
   }
-  const feel = (name) => () => { env.vib.push(name) }
+  const feel = (name) => () => {
+    env.vib.push(name)
+    env.seq.push(`vib:${name}`)
+  }
   // Feedback.mc's own rule: silent while tennis is on the screen (TennisRun is made below).
   let tennisOnTop = () => false
   const muted = (fn) => (...a) => { if (!tennisOnTop()) fn(...a) }
   const Feedback = {
-    SHORT_MS: 250, LONG_MS: 800,
+    SHORT_MS: 150, LONG_MS: 800,
     tap: muted(feel('tap')), start: muted(feel('start')), done: muted(feel('done')), nope: muted(feel('nope')),
     override: muted(feel('override')), restEnd: muted(feel('restEnd')),
     buzz: muted((n, ms) => { env.vib.push(`buzz${n}x${ms}`) }),
@@ -220,7 +231,7 @@ class TennisView {
   onHide() { TennisRun.shownChanged(false) }
 }
 setOnTop(() => TennisRun.onTop());
-return { Proto, Session, Link, Modal, TennisRun, TennisRec, TennisDelegate, TennisView, Recorder };`)
+return { Proto, Session, Link, Modal, TennisRun, TennisRec, TennisDelegate, TennisView, Recorder, MainDelegate };`)
   return { P, ButtonMap, MenuModel, Clock, Sync, Cycle, Tennis, TennisMap, ...make(...Object.values(scope)) }
 }
 
@@ -235,10 +246,12 @@ export function makeSim({ tx = 'async', recorder = 'stand', storage = null, now 
   if (now != null) env.now = now
   if (epochS) env.epochS = epochS // Time.now(), when the test sets the date itself
   const x = build(env, { realRec: recorder === 'real' })
-  const { P, ButtonMap, MenuModel, Clock, Sync, Cycle, Proto, Session, Modal, TennisRun, Tennis, TennisMap } = x
+  const { P, ButtonMap, MenuModel, Clock, Sync, Cycle, Proto, Session, Modal, TennisRun, Tennis, TennisMap, MainDelegate } = x
   const s = new Session()
   s.viewVisible = true
   s.start()
+  const main = new MainDelegate(s)
+  const BEHAVIOUR = { UP: 'onPreviousPage', DOWN: 'onNextPage', START: 'onSelect', BACK: 'onBack' }
   const ts = () => EPOCH + Math.floor((env.now - T0) / 1000)
   const KEYS = { UP: 13, DOWN: 8, START: 4, BACK: 5 }
   const sim = {
@@ -265,6 +278,47 @@ export function makeSim({ tx = 'async', recorder = 'stand', storage = null, now 
       }
       d.onKey(evt)
       return sim
+    },
+    /** The workout screen's delegate (MainDelegate.mc). */
+    main,
+    /**
+     * A key on the workout screen as the firmware sends it: onKeyPressed (unless `down` is
+     * false: a firmware without key-down), `ms` of ticks, onKeyReleased; then, when the release
+     * is not used, the behaviour, and onKey when the behaviour is not used. `order: 'keyFirst'`
+     * sends the behaviour and onKey before the release. Returns what each handler returned.
+     */
+    mainKey(name, ms = 80, { down = true, order = 'release' } = {}) {
+      const k = KEYS[name]
+      if (k == null) throw new Error(`watch-sim: no key ${name}`)
+      const evt = { getKey: () => k }
+      const got = {}
+      if (down) got.pressed = main.onKeyPressed(evt)
+      sim.wait(ms)
+      const tail = () => {
+        got.behaviour = main[BEHAVIOUR[name]]()
+        if (!got.behaviour) got.key = main.onKey(evt)
+      }
+      if (order === 'keyFirst') {
+        tail()
+        if (down) got.released = main.onKeyReleased(evt)
+      } else {
+        got.released = down ? main.onKeyReleased(evt) : false
+        if (!got.released) tail()
+      }
+      return got
+    },
+    /**
+     * Touch on the workout screen as the firmware sends it: a tap is the select behaviour, then
+     * onTap when that is not used; 'hold' is onHold, 'release' onRelease, 'swipe' onSwipe.
+     * Returns whether the last handler used it.
+     */
+    touch(kind = 'tap') {
+      const click = { getType: () => 0, getCoordinates: () => [227, 227] }
+      if (kind === 'tap') return main.onSelect() || main.onTap(click)
+      if (kind === 'hold') return main.onHold(click)
+      if (kind === 'release') return main.onRelease(click)
+      if (kind === 'swipe') return main.onSwipe({ getDirection: () => 1 })
+      throw new Error(`watch-sim: no touch ${kind}`)
     },
     /** A tennis message the watch sent, newest last. */
     tennisSent() { return env.sent.filter((m) => m.msg.t === 'tennis').map((m) => m.msg) },
@@ -306,6 +360,7 @@ export function makeSim({ tx = 'async', recorder = 'stand', storage = null, now 
     clear() {
       env.sent.length = 0
       env.vib.length = 0
+      env.seq.length = 0
       return sim
     },
     /** The menu's items as shown ("label" or "label (sub)"), closed again. */

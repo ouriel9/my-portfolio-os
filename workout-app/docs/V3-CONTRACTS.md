@@ -701,7 +701,7 @@ below differ (the menu's order, the START hint), this paragraph wins.
   before DONE), End workout (one confirmation, then `end`; the recording is saved by the idle `ls` /
   `le`), Exit app (during a workout with the sub-label "The workout goes on on the phone"; while
   recording it asks "Exit? The recording so far is saved" first). Outside a workout: Exit app alone.
-  Hold UP, hold BACK or touch and hold opens it in every state.
+  Hold UP or hold BACK opens it in every state (touch does nothing since D53).
 - **START hint:** `MenuModel.startLabel(...)` names `ButtonMap.cmd(START, ...)`: Start / Done (`A_DONE`,
   drawn in the dim ink while `Session.startHintDim` holds the 3 s done guard) / End set (a v2 phone) /
   Finish / Pause / Resume (at most 8 characters, both languages), drawn in the accent colour inside the
@@ -802,11 +802,11 @@ these rules; the requests are in `docs/v3-requests/focus-app.md`.
   (countdown) once per `sk` and phase. A state after that send that still shows the same `sk` and
   phase (the edge was lost on the way) sends it again 5 s after the last send, 3 sends in all
   (`source/AutoEdge.mc`, run in Node by `tools/auto-edge.test.mjs`).
-- **Vibration (§9.5):** hold starts → 1 short; a PNF cue offset → 1 short; hold ends before a side switch
-  → 2 short; countdown ends into a new item → 1 long; session done → 3 long (at the last hold's 0, once;
-  the DONE state then adds none). A boundary the phone crosses first (its count ran ahead, or a press on
-  the phone) vibrates the same, once; the watch's own presses do not. Vibration only: no tone, no
-  backlight.
+- **Vibration (§9.5, D54):** a hold starts → 1 short, the next side and a new item alike (as a set
+  starts); a PNF cue offset → 1 short; a hold ends → 2 short (as a set ends); session done → 3 long (at
+  the last hold's 0, once; the DONE state then adds none). A boundary the phone crosses first (its count
+  ran ahead, or a press on the phone) vibrates the same, once; the watch's own skip (DOWN) gives its
+  press's own buzz instead, the same patterns. Vibration only: no tone, no backlight.
 - **Recorder (`ak: stretch`):** one lap per item (`sk / 100`), not per hold; the lap's `seconds` sums the
   item's holds. A cool-down is its own session (`sid`), so it records as its own short flexibility
   activity. Mobility and Quick 5 record as flexibility. No `rec: 1` (T1) records nothing.

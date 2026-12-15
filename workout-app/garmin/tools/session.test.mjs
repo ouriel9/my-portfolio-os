@@ -133,18 +133,18 @@ t.test('the drawn menu (menuOpened): "Set 2 already done" logs, a later phase re
   t.eq('log sent, done felt', [x.sentCmds(), x.vibs()], [['log:1'], ['done']])
   const y = inRest()
   y.s.menuOpened()
-  y.state(working({ rv: 12 }))
+  y.state(working({ rv: 12 })) // the phone's card started the set: its buzz (D54)
   y.s.menuAction(y.MenuModel.I_ALREADY_DONE)
-  t.eq('refused', [y.sentCmds(), y.vibs(), y.toast()], [[], ['nope'], 'Not now'])
+  t.eq('refused', [y.sentCmds(), y.vibs(), y.toast()], [[], ['start', 'nope'], 'Not now'])
 })
 
 t.test('a menu item for a phase that has passed does nothing', () => {
   const x = inRest()
   x.s.openMenu()
   x.env.views.pop()
-  x.state(working({ rv: 12 })) // the phone's card started the set meanwhile
+  x.state(working({ rv: 12 })) // the phone's card started the set meanwhile (its buzz, D54)
   x.s.menuAction(x.MenuModel.I_ALREADY_DONE)
-  t.eq('refused', [x.sentCmds(), x.vibs(), x.toast()], [[], ['nope'], 'Not now'])
+  t.eq('refused', [x.sentCmds(), x.vibs(), x.toast()], [[], ['start', 'nope'], 'Not now'])
 })
 
 t.test('a 2.x phone (no ot): the old map', () => {
@@ -711,7 +711,7 @@ t.test('v4 auto pace: the hold\'s 0 sends ae once; the phone\'s state moves on',
   const x = v4sim()
   x.state(v4(x, hold(x))).clear()
   x.wait(1000)
-  t.eq('0: the buzz', x.vibs(), ['buzz2x250'])
+  t.eq('0: the buzz (done: 2 short)', x.vibs(), ['done'])
   x.wait(1600)
   t.eq('ae after the wait', lastCs(x), ['1:ae:0'])
   x.wait(400).state(v4(x, hold(x, { rv: 6, ps: pn(x) - 32_000 }), 0)) // sent before the phone saw it
@@ -815,6 +815,50 @@ t.test('v4: a state of the previous plan that arrives after the new plan\'s is i
   t.eq('the clock kept', bounds(), clock)
   x.wait(1000).state({ ...stale, ts: tsOld + 3 })
   t.eq('a later state of the old plan is the phone\'s plan again', [x.s._sid, x.s.rev], ['s1', 12])
+})
+
+// Requests §8, D54: a set the phone starts or marks done buzzes the same as the watch's own press.
+t.test('the phone starts and finishes the set: start, then done (legacy)', () => {
+  const x = inRest()
+  x.state(working({ rv: 11 }))
+  t.eq('the card started it: one short', x.vibs(), ['start'])
+  x.clear().wait(20_000).state(rest({ rv: 12, sk: 2, sn: 3, gn: 2, sd: 2, el: 0 }))
+  t.eq('the card logged it: two short', x.vibs(), ['done'])
+  x.clear().wait(3000).state(rest({ rv: 13, sk: 2, sn: 3, gn: 2, sd: 2, el: 3 }))
+  t.eq('a refresh: nothing', x.vibs(), [])
+})
+
+t.test('the phone undoes a start, ends the workout, or is heard after a silence: no set buzz', () => {
+  const x = makeSim().deliver().state(working({ el: 30 })).wait(2000).clear()
+  x.state(rest({ rv: 12 }))
+  t.eq('WORKING back to REST, no set more done: an undo, no buzz', x.vibs(), [])
+  const y = makeSim().deliver().state(rest()).wait(2000).clear()
+  y.state({ ph: 'done', rv: 12, sd: 1, st: 12, ot: 1, sid: 's1' })
+  t.eq('REST to DONE: no set buzz', y.vibs(), [])
+  const z = makeSim().deliver().state(rest()).wait(80_000).clear()
+  z.state(working({ rv: 15 }))
+  t.eq('after 80 s without the phone: no buzz for what happened meanwhile', z.vibs(), [])
+})
+
+t.test('v4: the phone starts and finishes the set: start, then done; its ack of a watch press: none', () => {
+  const x = v4sim()
+  x.state(v4(x, rest({ ps: pn(x) - 30_000, re: pn(x) + 60_000, nn: NN3 }))).clear()
+  x.wait(1000).state(v4(x, working({ rv: 11, ps: pn(x) - 200, nn: NN3 })))
+  t.eq('the card started it', x.vibs(), ['start'])
+  x.clear().wait(20_000).state(v4(x, rest({ rv: 12, sk: 2, sn: 3, gn: 2, sd: 2, ps: pn(x) - 300, re: pn(x) + 89_700, nn: NN3 })))
+  t.eq('the card logged it', x.vibs(), ['done'])
+  x.clear().wait(3000).press('B_START')
+  t.eq("the watch's own start: one short", x.vibs(), ['start'])
+  x.clear().wait(300).state(v4(x, working({ rv: 13, sk: 2, sn: 3, sd: 2, ps: pn(x) - 300, nn: NN3 }), 1))
+  t.eq('the phone acknowledges it: no second buzz', x.vibs(), [])
+})
+
+t.test('v4 auto pace: a hold the phone ends buzzes done once, not twice', () => {
+  const x = v4sim()
+  const hold = { ph: 'working', ex: 'Hamstrings', sn: 1, sc: 1, en: 1, ec: 6, r: 0, k: 'time', d: 30, sd: 0, st: 6, rv: 5, ot: 1, au: 1, sk: 0, sid: 's1', nrs: 10, nx: 'Quads' }
+  x.state(v4(x, { ...hold, ps: pn(x) - 10_000 })).clear()
+  x.wait(500).state(v4(x, { ...hold, rv: 6, ph: 'rest', sk: 1, ex: 'Quads', sd: 1, ps: pn(x) - 100, re: pn(x) + 9900, nd: 30 }))
+  t.eq('one done', x.vibs(), ['done'])
 })
 
 t.done()
