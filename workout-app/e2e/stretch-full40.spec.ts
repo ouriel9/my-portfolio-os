@@ -93,7 +93,7 @@ test('listed with its length and what to expect; a weekday; start → the first 
   await expect(page.getByTestId('stretch-routine')).toBeVisible()
   await expect(page.getByTestId('stretch-routine')).toContainText('כל הגוף בסשן אחד בשבוע')
   await expect(page.getByTestId('stretch-routine').getByTestId('routine-expect')).toContainText('פעם בשבוע עדיף על כלום')
-  await expect(page.getByTestId('stretch-routine').getByRole('button').first()).toContainText('מתיחת צוואר לצד')
+  await expect(page.getByTestId('stretch-routine').getByRole('button').first()).toContainText('מתיחת טרפז עליון')
   await planRoutineToday(page, 'מתיחות לכל הגוף')
   await page.goto('./#/')
   await expect(page.getByRole('region', { name: 'עוד היום' }).getByRole('button', { name: 'התחלת מתיחות לכל הגוף' })).toBeVisible()
@@ -103,7 +103,7 @@ test('listed with its length and what to expect; a weekday; start → the first 
   // Start: the guided runtime, the side neck stretch first (still and all), 60 s on the right.
   await start(page)
   await inState(page, 'prep')
-  await expect(itemName(page)).toHaveText('מתיחת צוואר לצד')
+  await expect(itemName(page)).toHaveText('מתיחת טרפז עליון')
   await expect(page.locator('[data-stretch-still="neck-side"]')).toBeVisible()
   await expect(page.locator('[data-stretch-still="neck-side"]')).toHaveAttribute('data-side', 'r')
   await waitOut(page)
