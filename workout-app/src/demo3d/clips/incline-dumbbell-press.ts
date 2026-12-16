@@ -6,8 +6,9 @@
  *   - handles turned ~20° in from pronated,
  *   - bottom: dumbbells beside the UPPER chest, forearms vertical, elbows
  *     ~55° from the torso and a little below the bench plane,
- *   - press up and slightly in to straight (soft) arms over the upper chest /
- *     collarbones, dumbbells a few cm apart.
+ *   - press up and slightly in to straight (soft) arms vertical to the floor
+ *     over the shoulder joints (over the collarbones), dumbbells a few cm
+ *     apart.
  */
 import { Bench, Dumbbell } from '../props'
 import { makeDumbbellPress, settleSupine } from './b1-bench-body'
@@ -22,9 +23,9 @@ const dbR = new Dumbbell()
 const setup = settleSupine(bench, { tilt: 7, seat: true })
 const press = makeDumbbellPress(setup, {
   touchR: 0.44, // upper chest
-  topToward: 0.5, // over the upper chest / collarbones
+  topToward: 1, // arms vertical to the floor over the shoulder joints (over the collarbones)
   handleTurn: 20,
-  bottomDrop: 0.04, // handles level with the upper chest, not below it
+  bottomDrop: 0, // handles level with the upper chest (spec: level to ~5 cm below)
   bow: 0.08,
 })
 

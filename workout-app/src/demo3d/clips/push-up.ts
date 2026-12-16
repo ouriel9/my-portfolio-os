@@ -10,7 +10,7 @@
  *            toward the feet from under the shoulders, arms ~15° off
  *            vertical), then the shoulder blades spread around the ribs
  *            (serratus finish),
- *   bottom — body almost horizontal with the chest about a fist off the mat,
+ *   bottom — body almost horizontal with the chest ~5 cm off the mat,
  *            elbows travelling back at ~40° from the torso (arrow, not T),
  *            hands beside the lower chest, wrists under the elbows (forearms
  *            within ~9° of vertical from the front, ~11° from the side),
@@ -89,8 +89,8 @@ for (let i = 0; i < 4; i++) {
   HAND_Z = shoulderZ(BETA_TOP) - HAND_BEHIND
 }
 const WRISTS = { l: [HAND_X, WRIST_Y, HAND_Z] as V3, r: [-HAND_X, WRIST_Y, HAND_Z] as V3 }
-// ── bottom: chest about a fist (~8.5 cm) above the mat
-const BETA_BOTTOM = solve1d((b) => landmark(solvePose(board(b, PROT_BOTTOM)), 'chest')[1] - (SURF + 0.085), -4, 10)
+// ── bottom: chest ~5 cm above the mat (spec 3–8 cm: "chest a few cm off the floor")
+const BETA_BOTTOM = solve1d((b) => landmark(solvePose(board(b, PROT_BOTTOM)), 'chest')[1] - (SURF + 0.05), -4, 10)
 
 export const pushUp = defineClip({
   id: 'push-up',

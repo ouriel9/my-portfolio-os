@@ -7,8 +7,9 @@
  *   - bottom: dumbbells beside the lower chest, a few cm under the nipple
  *     line, forearms vertical, upper arms ~55–60° from the torso (elbows
  *     tucked, not flared to a T), elbows below the bench top,
- *   - press up and slightly in along a gentle arc, finishing with straight
- *     (soft) arms over the chest, the dumbbells a few cm apart.
+ *   - press up and slightly in (and a little toward the head) along a gentle
+ *     arc, finishing with straight (soft) arms vertical over the shoulder
+ *     joints, the dumbbells a few cm apart.
  */
 import { Bench, Dumbbell } from '../props'
 import { makeDumbbellPress, settleSupine } from './b1-bench-body'
@@ -25,7 +26,7 @@ const press = makeDumbbellPress(setup, {
   // lower chest, ~8 cm under the nipple line (r 0.36): with vertical forearms this keeps the
   // upper arms ~59° from the torso (r 0.32 gave ~67°, the nipple line ~74°)
   touchR: 0.28,
-  topToward: 0.55, // top: between the touch line (0) and over the shoulder joints (1) ≈ over the nipple line
+  topToward: 1, // top: arms vertical over the shoulder joints (not tilted toward the feet)
   handleTurn: 30, // handles turned ~30° in from pronated: helps the elbow tuck
   poleOut: 0, // elbows straight under the handles, not pushed outward
   bow: 0.08, // hands stay wide longer, converge near lockout
